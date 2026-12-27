@@ -269,7 +269,7 @@ func (f *fieldSession) initQuests(dir string) error {
 	watch := f.rules.Watch
 	q := watch.Quest
 	patrol := f.foe(watch.Patrol)
-	if q.RecommendFromSize != 2 || q.PartyGuide == "" || q.PartyAdvice == "" || watch.LegacyLevel < q.Level || watch.LegacyLevel > len(f.rules.Levels) {
+	if q.RecommendFromSize != 2 || q.PartyGuide == "" || q.PartyAdvice == "" || watch.HealAdvice == "" || watch.LegacyLevel < q.Level || watch.LegacyLevel > len(f.rules.Levels) {
 		return fmt.Errorf("invalid watch party or level %q", q.ID)
 	}
 	if q.ID == "" || q.Name == "" || q.Event == "" || q.Level < 1 || q.Level > f.rules.SignatureLevel || q.Goal != 2 || q.Gold < 1 || q.XP < 1 || q.Description == "" || q.Objective == "" || q.Coda == "" || q.ReadyLine == "" || q.ReturnNote == "" || f.place(q.NPC).Kind != "npc" || f.place(q.To).Kind != "search" || patrol == nil || patrol.dist(f.place(q.To).point) > 8 {

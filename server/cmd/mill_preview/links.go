@@ -67,6 +67,7 @@ func (f *fieldSession) checkLinks() error {
 type watchLesson struct {
 	Quest        questDef
 	LegacyLevel  int
+	HealAdvice   string
 	Patrol       string
 	Instructions string
 	Success      string
@@ -113,6 +114,9 @@ func (f *fieldSession) watchQuest(book []questDef) []questDef {
 		q.OriginPartyStart = true
 	}
 	if !f.done(q.ID) && f.Marks[q.Event+":link"] == 0 {
+		if link := f.duet(); link != nil && (link.Start == "mend" || link.Finish == "mend") {
+			q.PartyAdvice = f.rules.Watch.HealAdvice
+		}
 		action := f.watchObjective()
 		if f.Marks[q.Event+":patrol"] > 0 {
 			q.To = ""
@@ -165,6 +169,9 @@ func (f *fieldSession) duetHint(s *fieldSkill, l *partyLink) {
 	finish := f.ability(f.tacticSkill(l.Finish))
 	s.Link = fmt.Sprintf("Pair · Lv %d · %s\n%s then %s within %.0fs to %s.", l.Level, l.Name, start.Name, finish.Name, l.Window, l.Detail)
 	if s.ID == l.Finish && f.Progress.HP[0] > 0 && f.Progress.HP[1] > 0 && f.level() >= l.Level {
+		if s.ID == "mend" && f.Cooldowns[duetWindow] > 0 && f.visiblePatient(s.Owner, 0) < 0 {
+			return
+		}
 		f.promptLink(s, l.Name, f.Cooldowns[duetWindow])
 	}
 }

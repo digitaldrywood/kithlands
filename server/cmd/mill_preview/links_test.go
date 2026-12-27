@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"os"
 	"path/filepath"
 	"slices"
@@ -143,7 +144,7 @@ func TestSecondLanternRecruitment(t *testing.T) {
 			if p.v.Guidance != q.ID || p.v.Pinned != "" || p.f.Marks["accepted:"+q.ID] != 0 {
 				t.Fatal("expected an unpinned offer", p.v.Guidance, p.v.Pinned)
 			}
-			if out := os.Getenv("KITHLANDS_FIRST_PAIR"); pair.link == "Breach" && out != "" {
+			if out := os.Getenv("KITHLANDS_FIRST_PAIR"); out != "" && pair.link == cmp.Or(os.Getenv("KITHLANDS_PAIR_LINK"), "Breach") {
 				if err := os.Link(path, out); err != nil {
 					t.Fatal(err)
 				}
@@ -158,7 +159,55 @@ func TestSecondLanternRecruitment(t *testing.T) {
 			if p.v.Pinned != q.ID || p.f.Marks["accepted:"+q.ID] == 0 || p.f.progress(q) != 0 {
 				t.Fatal("lost new pair quest", p.v.Pinned, p.v.Guidance)
 			}
+			for _, mode := range []string{"basic", "combo"} {
+				t.Run(mode, func(t *testing.T) {
+					playWolfLesson(t, path, mode)
+				})
+			}
 		})
+	}
+}
+
+func playWolfLesson(t *testing.T, path, mode string) {
+	t.Helper()
+	c := ferryCheckpoint(t, path)
+	link := c.f.duet()
+	q := c.f.rules.Watch.Quest
+	foe := c.f.foe(c.f.rules.Watch.Patrol)
+	for range 120 {
+		if foe.HP <= 0 || c.wipes > 0 {
+			break
+		}
+		if !c.v.Combat {
+			if foe.dist(c.f.anchor()) > 10 {
+				c.input(fieldCommand{Go: true, point: c.f.place(q.To).point})
+			} else {
+				c.turn("engage:" + foe.ID)
+			}
+			continue
+		}
+		action := ""
+		if mode == "combo" && c.f.Marks[q.Event+":link"] == 0 {
+			want := link.Start
+			if c.f.Cooldowns[duetWindow] > 0 {
+				want = link.Finish
+			}
+			for _, s := range c.v.Skills {
+				if s.ID == want && s.Reason == "" && (want != "mend" || c.f.visiblePatient(s.Owner, 0) >= 0) {
+					action = want
+				}
+			}
+		}
+		c.turn(action)
+	}
+	t.Logf("WOLF %s %s combat=%d low=%d downs=%d patrol=%d combo=%d", link.Name, mode, c.combat, c.low, c.downs, c.f.Marks[q.Event+":patrol"], c.f.Marks[q.Event+":link"])
+	if foe.HP > 0 || c.wipes > 0 || c.f.Marks[q.Event+":patrol"] != 1 || (c.f.Marks[q.Event+":link"] == 1) != (mode == "combo") {
+		c.fail("wolf lesson")
+	}
+	if mode == "combo" {
+		c.visit(q.NPC)
+		c.claim(q.ID)
+		t.Logf("Return %s level %d guidance %q", link.Name, c.v.Level, c.v.Guidance)
 	}
 }
 
@@ -416,6 +465,20 @@ func TestHavenStartDeadline(t *testing.T) {
 		if f.Progress.HP[tank] <= 15 || strings.Contains(f.Progress.Message, "Haven") != early {
 			t.Fatal("heal result did not match prompt", early, f.Progress.HP, f.Progress.Message)
 		}
+	}
+}
+
+func TestBraceInjuryWindow(t *testing.T) {
+	f, _ := pairFight(t, "Brace")
+	f.rest(&f.Progress)
+	f.Cooldowns[duetWindow] = 4
+	if s := f.frame(false).Skills[3]; s.ID != "mend" || s.LinkTime != 0 || s.LinkName != "" {
+		t.Fatal("unusable heal highlighted", s)
+	}
+	f.Progress.HP[0]--
+	f.Cooldowns[duetWindow] = 3
+	if s := f.frame(false).Skills[3]; s.LinkTime != 3 || s.LinkName != "Brace" {
+		t.Fatal("missing remaining heal window", s)
 	}
 }
 

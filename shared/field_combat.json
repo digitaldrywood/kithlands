@@ -50,6 +50,7 @@
   }},
   "watch":{
     "legacyLevel":3,
+    "healAdvice":"Pair · Wait for a hit. Your heal must restore missing health.",
     "patrol":"wood_wolf",
     "instructions":"Complete a party combo in any fight and clear the rise, in either order.",
     "success":"Wolf rise is clear. The recruits know your signal.",

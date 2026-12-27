@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Healing during the first patrol
+
+[Elin explains when to heal](proofs/expedition-wolf-lyKgMwYo/brace.webp). Brace now hides its heal prompt until an injured ally is in sight. Taking a hit reveals only the remaining time. On seed 2048 the three pairs walked from Elin, defeated the Briar Wolf and returned to collect the reward. Basic attacks alone earned patrol credit but never combo credit. Breach took 7.9 combat seconds instead of 8.6, Surge 10.2 instead of 11.2 and Brace 11.3 instead of 13.1. All three emerged at level 3 with the tracker pointing back to the level 1 solo letter.
+
+From server run go test ./cmd/mill_preview -count=1 -v -run '^Test(BraceInjuryWindow|ComboPromptAvailability|SecondLantern.*|FirstPair|InvestigationAdvice|WatchBeforeFerry|WatchFollowupPriority|Pair.*|SurgeLastHit|LanternFinishingBlow)$' and go vet ./cmd/mill_preview. All 13 passed. The earlier 11d933b8e full suite failed the quarry guard check because the test compared a named Scree Bat to the generic species. The corrected check now verifies the individual enemy’s name in the quest text. From the root run make validate-data, make balance-sim and node client/e2e/expedition-council.mjs 26368 alden --first-pair --brace --keyboard. Chrome used the web assets from 26366 with the updated local Go server.
+
 ## December 26 · The second lantern at level two
 
 When [Brin joins Alden](proofs/expedition-duo-fiaQ9NP7/joined.webp), the tracker points to Warden Elin. The [offer](proofs/expedition-duo-fiaQ9NP7/pair-offer.webp) names the pair’s two skills. Accepting [pins Wolf rise](proofs/expedition-duo-fiaQ9NP7/pair-route.webp) without moving the party. The level 2 Briar Wolf and a successful combo each count once. You can do them in either order. Elin still honors an earlier level 3 acceptance, worth 24 XP to a level 8 hero compared with 20 XP for a new acceptance. A third hero changes the combo requirement to a level 4 signature.

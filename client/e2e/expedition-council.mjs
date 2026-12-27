@@ -66,6 +66,7 @@ const quarryReturn =
 const ferryReturn = process.argv.includes("--ferry-return");
 const ferryIntro = process.argv.includes("--ferry-intro");
 const firstPair = process.argv.includes("--first-pair");
+const pairLink = process.argv.includes("--brace") ? "Brace" : "Breach";
 const firstParty = process.argv.includes("--first-party");
 const shore = ["solo", "duo"].find((size) =>
   process.argv.includes("--shore-" + size),
@@ -121,7 +122,7 @@ const dir = mkdtempSync(join(root, "client/tmp/council-"));
 console.log(dir);
 const save = join(dir, "fixture.json");
 const test = firstPair
-  ? "TestSecondLanternRecruitment$/^Breach"
+  ? "TestSecondLanternRecruitment$/^" + pairLink
   : firstParty
     ? "TestFirstPartyCrossing"
     : "TestCouncilFixture";
@@ -131,6 +132,7 @@ execFileSync("go", ["test", ".", "-run", `^${test}$`, "-count=1"], {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
     KITHLANDS_FIRST_PAIR: firstPair ? save : "",
+    KITHLANDS_PAIR_LINK: pairLink,
     KITHLANDS_FIRST_PARTY: firstParty ? save : "",
     KITHLANDS_COUNCIL_BELLS: vaultDoor
       ? "seal"
@@ -2123,6 +2125,9 @@ async function run() {
     assert.equal(offer.alternate_quest.id, "letter");
     const card = await open();
     await shot("pair-offer");
+    if (pairLink === "Brace")
+      assert.match(card.errand.work, /heal must restore missing health/);
+    else assert.doesNotMatch(card.errand.work, /heal must restore/);
     assert.equal(card.selected, offer.id);
     assert.equal(card.topics[0].id, offer.id);
     assert.equal(card.topics[0].party_start, true);
