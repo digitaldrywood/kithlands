@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Settlement and landmark review
+
+Reviewed all [nine market comparisons](proofs/expedition-market-D51VBm0v/), the [five roadside kitchens](proofs/expedition-places-VmR50PFg/approach.webp) and [road approaches](proofs/expedition-portraits-xTFK5MO5/roads-views.webp). Brin’s rails and crystal carts, Mira’s flower trellis and Alden’s bakery carry the local trade into the plaza. The [quarry cage](proofs/expedition-rescue-jIZhNfRj/mid.webp), [gallery emblems](proofs/expedition-gallery-fRoDsPYC/metal.webp) and [crossing bells](proofs/expedition-relay-DDyg6rlO/chrome.webp) give each destination a visible interaction or consequence. Unaided discovery by new players remains unmeasured.
+
+Run godot --headless --path godot --rendering-method forward_plus --script "$PWD/scripts/field_settlement_test.gd" and repeat with field_outpost_test.gd -- "$PWD/shared/field_detours.json". Repeat both with gl_compatibility. Both configurations checked nine markets, nine outposts and 27 mechanisms in eight light states for the outposts. The largest market used 2,824 triangles. From server run GOMAXPROCS=2 go test ./cmd/mill_preview -count=1 -parallel=2 -run '^Test(Workshop.*|StarterRecipeAtEveryWorkshop|StorageTownMail|GardenLandmark.*|SmugglerGalleryRoundTrip|HuntWorkshopAccess|Crossing.*)$' -v. All 19 tests passed.
+
 ## December 26 · A second chance after Wolf rise
 
 The level 2 patrol stays gentle. On seed 2048 all 54 default recruitment orders survived with basics and again with manual combos. Median combat time from Elin through the wolf fell from 9.65 to 8.35 seconds, including incidental combat. Median lowest party health rose from 76% to 80%. The runs tried the follow-up after 0.4 seconds. Slower human decisions can still miss the opening.
