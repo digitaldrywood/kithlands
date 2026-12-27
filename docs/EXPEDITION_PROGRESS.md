@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 26 · Preparing shaders on return
+
+[Glasshouse Hollow](proofs/expedition-lessons-session-oGQvEOuy/glasshouse.webp) took 10.12 seconds cold and 6.73 seconds to reload in headless desktop Chrome on build 26435 with node client/e2e/expedition-return.mjs 26435 fenn --graphics. In a separate [matched comparison](proofs/expedition-lessons-session-oGQvEOuy/cache.csv) on a private build, the same region reloaded in 8.78 seconds with the cache disabled and 7.29 seconds enabled. Both reloads transferred 134,128 bytes. Ashfall Orchard took 21.26 seconds cold and 7.07 seconds on reload under simulated 20 Mbps and 60 ms latency. These are individual samples. Cold startup, travel and physical tablet performance remain open.
+
+Returning browsers can prepare previously used shader sources while the world loads. The optional cache holds one build, stores no game data and rejects payloads above 2 MiB. Append ?shaderCache=off to the local game URL to compare without it. node --test scripts/expedition_shaders_test.mjs passed eleven checks including stale builds, interrupted setup and resource cleanup.
+
+## December 26 · Ingredients from resident lessons
+
+The first answer and the final retry earn the same local ingredient, once. [Rook received a Russet apple](proofs/expedition-lessons-session-oGQvEOuy/rook.webp) after two hints instead of the previous uncommon charm. [Alden received Brook trout](proofs/expedition-lessons-session-oGQvEOuy/recipe.webp) and a tip to add River mint. The training choice remains free. All nine former gear templates remain available as equipment drops. Existing characters retain earlier gear and receipts.
+
+The campaign simulator previously missed three heirlooms in the seed 2048 crossing. All three were equipped by the ferry. The optional detour counted once and the resident lesson now contributes no equipment. At Back on watch the party had received four pieces and equipped three. TestCampaignGearSources, TestFirstPartyCrossing and TestNightFerryJourney passed.
+
+Ran node client/e2e/expedition-council.mjs with 26434 rook --hints --keyboard and 26435 alden --hints --phone. Both checked reward previews and receipts and reopened training without duplicating the grant. The Go resident tests covered earlier saves and full bags. make validate-data, make balance-sim and go vet ./cmd/mill_preview passed. All nine starter quests and save reloads passed in the local Mac app. The new browser package decoded 47 scenes and 1,772 surfaces and passed the Black Flood touch retry. Both browser campaign files matched their pre-update backups.
+
 ## December 26 · Loading the creator before the field
 
 [Hero creation and arrival](proofs/expedition-lantern-session-oGQvEOuy/arrival.webp) in fresh Chrome on 26432 requested the region only after Begin adventure. Relative to 26430 the Brotli core fell from 12,058,472 to 11,316,835 bytes. The region grew from 8,317,059 to 9,100,903 bytes. Players see a 741,637 byte smaller core before choosing a hero and transfer 42,207 bytes more across both packs. Headless Godot loaded the three menu sounds before mounting and all 67 effects and three portrait sheets afterward. python3 -B scripts/expedition_scenes_test.py passed all 14 tests.

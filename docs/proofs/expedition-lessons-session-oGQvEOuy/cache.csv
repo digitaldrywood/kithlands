@@ -1,0 +1,9 @@
+hero,shader_cache,mode,visit,reveal_ms,overlay_removed_ms,bytes_to_reveal,checks_ms,linked,link_checks
+fenn,off,local,cold,10429,11291,29822957,3850.5,305,304
+fenn,off,local,reload,8780,9328,134128,3608.1,304,303
+fenn,on,local,cold,10086,10831,29822836,3739.1,305,304
+fenn,on,local,reload,7294,7998,134128,696.9,305,304
+rook,on,local,cold,10202,11047,29099317,3870.1,300,299
+rook,on,local,reload,6957,7661,134091,616.3,300,299
+rook,on,20Mbps_60ms,cold,21258,21784,29099349,,,
+rook,on,20Mbps_60ms,reload,7065,7582,134164,,,
