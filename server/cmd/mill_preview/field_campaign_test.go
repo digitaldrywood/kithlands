@@ -1163,6 +1163,11 @@ func nightFerryJourney(t *testing.T, seed int64) {
 	if p.wipes > 0 || !p.f.done("night_ferry") || p.f.Marks["accepted:watch"] != 0 {
 		p.fail("ferry detour disrupted the main route")
 	}
+	if os.Getenv("KITHLANDS_FERRY_COMPARE") == "1" {
+		vault := ferryCheckpoint(t, path)
+		vault.patrolQuests("mine")
+		vault.ferryVault("compare")
+	}
 	if os.Getenv("KITHLANDS_FERRY_CHESTS") == "1" {
 		vault := ferryCheckpoint(t, path)
 		vault.patrolQuests("mine")
@@ -1220,6 +1225,7 @@ func nightFerryJourney(t *testing.T, seed int64) {
 
 func (c *campaign) ferryVault(mode string) {
 	c.t.Helper()
+	collect := mode == "chests" || mode == "compare"
 	chests := map[string]string{}
 	open := func(site string) {
 		c.t.Helper()
@@ -1244,11 +1250,11 @@ func (c *campaign) ferryVault(mode string) {
 		c.visit("gateway")
 		if id == "bells" {
 			c.visit("dawn")
-			if mode == "chests" {
+			if collect {
 				open("strongbox")
 			}
 			c.visit("dusk")
-			if mode == "chests" {
+			if collect {
 				open("reliquary")
 			}
 			c.visit("vault_exit")
@@ -1269,6 +1275,10 @@ func (c *campaign) ferryVault(mode string) {
 				}
 			}
 		}
+		if mode == "compare" {
+			c.compareFerryQueen(chests)
+			return
+		}
 		c.visit("vault_seal")
 		if c.wipes > 0 {
 			c.fail("defeat before the Queen")
@@ -1280,6 +1290,72 @@ func (c *campaign) ferryVault(mode string) {
 		}
 		c.visit("vault_return")
 		c.claim(id)
+	}
+}
+
+func (c *campaign) compareFerryQueen(chests map[string]string) {
+	if len(chests) != 2 || c.v.Combat {
+		c.fail("expected two chest rewards and a safe Queen checkpoint")
+	}
+	path := filepath.Join(c.t.TempDir(), "gateway.json")
+	if err := c.f.save(path); err != nil {
+		c.t.Fatal(err)
+	}
+	bagTicks := map[bool]int{}
+	for _, trial := range []struct {
+		name         string
+		equip, hints bool
+	}{
+		{"bag-active", false, false},
+		{"bag-hints", false, true},
+		{"equipped-active", true, false},
+		{"equipped-hints", true, true},
+	} {
+		c.t.Run(trial.name, func(t *testing.T) {
+			q := ferryCheckpoint(t, path)
+			f := q.f
+			if f.Progress.HP != c.f.Progress.HP || f.Mana != c.f.Mana || f.Members != c.f.Members || f.Lineup != c.f.Lineup || f.Elapsed != c.f.Elapsed {
+				t.Fatal("Queen checkpoint changed on load")
+			}
+			for _, item := range c.f.Equipment {
+				if chests[item.ID] == "" {
+					continue
+				}
+				action := ""
+				if trial.equip {
+					action = "equip:" + item.ID
+				}
+				q.tick(action)
+			}
+			var rewards []string
+			for _, item := range f.Equipment {
+				if chests[item.ID] != "" {
+					rewards = append(rewards, item.Name)
+					if item.Equipped != trial.equip {
+						t.Fatalf("unexpected equipment state for %s: %s", item.Name, q.v.Message)
+					}
+				}
+			}
+			if len(rewards) != 2 || q.v.Combat {
+				q.fail("lost rewards or entered combat during setup")
+			}
+			q.dodgeWarnings = true
+			q.followGuardHint = trial.hints
+			q.low = 100
+			q.visit("vault_seal")
+			t.Logf("seal at %.1fs HP=%v mana=%v rewards=%v", f.Elapsed, f.Progress.HP, f.Mana, rewards)
+			level := q.v.Level
+			q.vaultFight(f.reprise.Boss, false, false)
+			t.Logf("FERRY_COMPARE seed=%d mode=%s level=%d seconds=%.1f low=%d downs=%d wipes=%d counters=%d aftershocks=%d echoHits=%d", f.Seed, trial.name, level, float64(q.combat)/10, q.low, q.downs, q.wipes, q.counters, q.aftershocks, q.echoHits)
+			if f.Progress.BossWins != 1 || q.wipes != 0 {
+				q.fail("unexpected Queen outcome")
+			}
+			if !trial.equip {
+				bagTicks[trial.hints] = q.combat
+			} else if q.combat >= bagTicks[trial.hints] {
+				t.Fatalf("chest rewards took %d ticks against %d without them", q.combat, bagTicks[trial.hints])
+			}
+		})
 	}
 }
 

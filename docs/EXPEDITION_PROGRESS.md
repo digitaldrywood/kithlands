@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 27 · Two upgrades at the Belfry
+
+The level-six Queen replay now compares the same party from a single checkpoint with both chest rewards in their bags or equipped. It repeats both with Guard hints enabled. The two waits in the bag run cost as much time as the two equip commands. All four approaches reached the seal at 668.8 seconds with HP 65, 55 and 58 and identical mana.
+
+On seed 2048 Stonecut edge of the Kingfisher and Bracken mail of the Oak reduced combat time from 73.5 seconds to 57.5 seconds and counters from ten to nine. All four runs reached 36% minimum health with zero knockdowns, two aftershocks and no echo hits. Guard hints made no difference on this seed. The earlier direct route started from a different checkpoint and does not isolate the effect of equipment.
+
+From server run GOMAXPROCS=2 KITHLANDS_FERRY_COMPARE=1 go test ./cmd/mill_preview -count=1 -v -run '^TestNightFerryJourney$/^2048$'. The comparison checks equipment state and fails if either equipped replay no longer wins faster than its matching bag replay.
+
 ## December 27 · A third lantern on the road
 
 Commit aa8be32bd is live on 19728 with the existing save backed up before switching the idle server. Build 26468 pairs the updated host with 26466’s unchanged renderer. All seven practice and drill fixtures started in separate processes with the packaged host. Mac build 26467 passed codesign --verify --deep --strict and all nine --headless --origin runs through the first quest and reload. The previously installed app remains available for rollback.
