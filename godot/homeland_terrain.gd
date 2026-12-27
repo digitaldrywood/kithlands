@@ -267,6 +267,16 @@ static func build(
 		clusters = saved.clusters
 		runners = saved.runners
 		region.rng.state = saved.next_state
+	var columns := PackedFloat32Array()
+	var spans := PackedFloat32Array()
+	columns.resize(N)
+	spans.resize(N)
+	for col in N:
+		columns[col] = _outer(col - 46)
+	for col in range(1, N - 1):
+		spans[col] = columns[col + 1] - columns[col - 1]
+	normals.resize(N * 155)
+	normals.fill(Vector3.UP)
 	var blocks := []
 	for j in 155:
 		var z := _outer(j - 77, 75)
@@ -276,12 +286,11 @@ static func build(
 		if reuse:
 			for col in N:
 				var height := shore[j * N + col].y
-				points.append(Vector3(focus.x + _outer(col - 46), height, focus.y + z))
-				normals.append(Vector3.UP)
+				points.append(Vector3(focus.x + columns[col], height, focus.y + z))
 			continue
 		for i in N:
 			var nearby: Array[Patch] = blocks[floori(float(i) / BLOCK)]
-			var p := focus + Vector2(_outer(i - 46), z)
+			var p := focus + Vector2(columns[i], z)
 			var bank := 100.0
 			var margin := 10.
 			var built := false
@@ -384,7 +393,6 @@ static func build(
 					var tip := patch + Vector2.from_angle(heading) * 0.43
 					clusters.append(Vector4(tip.x, tip.y, tuft_size * 0.72, heading + 2.4))
 			points.append(Vector3(p.x, h, p.y))
-			normals.append(Vector3.UP)
 	if not reuse:
 		if not apron.is_empty():
 			_round_bank(shore, points, apron)
@@ -402,7 +410,7 @@ static func build(
 		var span_z := _outer(row - 76, 75) - _outer(row - 78, 75)
 		for col in range(1, N - 1):
 			var k := row * N + col
-			var span_x := _outer(col - 45) - _outer(col - 47)
+			var span_x := spans[col]
 			normals[k] = (
 				Vector3(
 					(shore[k - 1].y - shore[k + 1].y) / span_x,
@@ -545,11 +553,19 @@ static func _exposed(
 static func _grid(w: int, h: int) -> PackedInt32Array:
 	# Same split as height_at(). Reuse this layout for all tiles of the same size.
 	var indices := PackedInt32Array()
+	indices.resize(w * h * 6)
+	var index := 0
 	for z in h:
 		for x in w:
 			var a := z * (w + 1) + x
 			var b := a + w + 1
-			indices.append_array(PackedInt32Array([a, a + 1, b + 1, a, b + 1, b]))
+			indices[index] = a
+			indices[index + 1] = a + 1
+			indices[index + 2] = b + 1
+			indices[index + 3] = a
+			indices[index + 4] = b + 1
+			indices[index + 5] = b
+			index += 6
 	return indices
 
 
