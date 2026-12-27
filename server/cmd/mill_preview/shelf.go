@@ -4,11 +4,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log"
 	"math"
 	"net/http"
 	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -16,12 +14,20 @@ import (
 
 // The original save remains slot one. Numbered siblings are independent
 // companies, including their world clock, economy and story state.
-const maxCompanies = 9
+const (
+	companyPageSize = 9
+	maxCompanies    = 99
+)
 
 type shelf struct {
 	game      *game
 	dir, base string
 	sessions  [maxCompanies]*fieldSession
+	conflicts [maxCompanies]bool
+	previews  [maxCompanies]struct {
+		file os.FileInfo
+		card saveCard
+	}
 }
 type saveCard struct {
 	Location  string `json:"location,omitempty"`
@@ -47,12 +53,44 @@ func newShelf(g *game, dir, base string, first *fieldSession) *shelf {
 	s.sessions[0] = first
 	return s
 }
-func (s *shelf) slot(raw string) (int, bool) {
+func (s *shelf) cardCount(active *fieldSession, pages bool) int {
+	if s.base == "" || !s.game.chooseFounder {
+		return 1
+	}
+	if !pages {
+		return companyPageSize
+	}
+	last, occupied := 0, 0
+	for i, session := range s.sessions {
+		if session != nil && session == active {
+			last = max(last, i+1)
+		}
+		if session == nil || session.creating {
+			if _, err := os.Lstat(s.path(i)); os.IsNotExist(err) {
+				continue
+			}
+		}
+		last = i + 1
+		occupied++
+	}
+	if last == occupied && last < maxCompanies {
+		last++
+	}
+	return (last + companyPageSize - 1) / companyPageSize * companyPageSize
+}
+
+func (s *shelf) slot(raw string, pages bool) (int, bool) {
 	if raw == "" {
 		return 0, true
 	}
 	n, err := strconv.Atoi(raw)
-	return n - 1, err == nil && n >= 1 && n <= maxCompanies && (n == 1 || s.base != "" && s.game.chooseFounder)
+	if err != nil || n < 1 || n > maxCompanies {
+		return 0, false
+	}
+	if n <= companyPageSize {
+		return n - 1, n == 1 || s.base != "" && s.game.chooseFounder
+	}
+	return n - 1, pages && (s.sessions[n-1] != nil || n <= s.cardCount(nil, true))
 }
 func (s *shelf) path(i int) string {
 	if i == 0 {
@@ -61,6 +99,9 @@ func (s *shelf) path(i int) string {
 	return fmt.Sprintf("%s.company-%02d.json", s.base, i+1)
 }
 func (s *shelf) open(i int) (*fieldSession, error) {
+	if s.conflicts[i] {
+		return nil, errors.New("company created by another host")
+	}
 	if s.sessions[i] == nil {
 		f, err := s.game.newField(s.dir, s.path(i))
 		if err != nil {
@@ -70,7 +111,7 @@ func (s *shelf) open(i int) (*fieldSession, error) {
 	}
 	return s.sessions[i], nil
 }
-func (s *shelf) list(w http.ResponseWriter, current *fieldSession, path string) {
+func (s *shelf) list(w http.ResponseWriter, current *fieldSession, path string, pages bool) {
 	w.Header().Set("Cache-Control", "no-store")
 	if !current.creating && path != "" {
 		if err := current.save(path); err != nil {
@@ -80,66 +121,72 @@ func (s *shelf) list(w http.ResponseWriter, current *fieldSession, path string) 
 		current.saved = time.Now()
 		current.dirty = false
 	}
-	var cards []saveCard
-	for i, f := range s.sessions {
-		if i > 0 && (s.base == "" || !s.game.chooseFounder) {
-			break
-		}
-		card := saveCard{Slot: i + 1}
-		if f == nil {
-			if _, err := os.Stat(s.path(i)); !os.IsNotExist(err) {
-				f, err = s.open(i)
-				card.Unavailable = err != nil
-			}
-		}
-		if f != nil && !f.creating {
-			id := f.Founder
-			if id == "" {
-				id = f.Lineup[f.Leader]
-			}
-			h := f.hero(id)
-			card.Hero = id
-			style := f.styleFor(id)
-			card.Appearance, card.Headwear = style.Look, style.Hat
-			card.Name = h.Name
-			card.Career = h.Title
-			card.Level = f.heroLevel(id)
-			card.Minutes = int(f.Elapsed / 60)
-			card.Party = f.Progress.Size
-			v := f.frame(false)
-			card.Chapter, card.Objective = v.resumeNote()
-			card.Location = f.resumeLocation(&v)
-			card.Recap = shortRecap(f.resumeRecap(&v))
-		}
-		cards = append(cards, card)
+	cards := make([]saveCard, s.cardCount(current, pages))
+	for i := range cards {
+		cards[i] = s.card(i)
 	}
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(cards)
 }
 
+func (s *shelf) card(i int) saveCard {
+	card := saveCard{Slot: i + 1}
+	if s.conflicts[i] {
+		card.Unavailable = true
+		return card
+	}
+	f := s.sessions[i]
+	var file os.FileInfo
+	if f == nil {
+		path := s.path(i)
+		var err error
+		file, err = os.Lstat(path)
+		if err != nil || !file.Mode().IsRegular() {
+			card.Unavailable = !os.IsNotExist(err)
+			return card
+		}
+		cached := s.previews[i]
+		if cached.file != nil && os.SameFile(file, cached.file) && cached.file.Size() == file.Size() && cached.file.ModTime().Equal(file.ModTime()) {
+			return cached.card
+		}
+		f, err = s.game.newField(s.dir, path)
+		card.Unavailable = err != nil
+	}
+	if f != nil && !f.creating {
+		id := f.Founder
+		if id == "" {
+			id = f.Lineup[f.Leader]
+		}
+		h := f.hero(id)
+		card.Hero = id
+		style := f.styleFor(id)
+		card.Appearance, card.Headwear = style.Look, style.Hat
+		card.Name = h.Name
+		card.Career = h.Title
+		card.Level = f.heroLevel(id)
+		card.Minutes = int(f.Elapsed / 60)
+		card.Party = f.Progress.Size
+		v := f.frame(false)
+		card.Chapter, card.Objective = v.resumeNote()
+		card.Location = f.resumeLocation(&v)
+		card.Recap = shortRecap(f.resumeRecap(&v))
+	}
+	if file != nil && !card.Unavailable {
+		s.previews[i].file = file
+		s.previews[i].card = card
+	}
+	return card
+}
+
 // duplicate writes a new independent snapshot. Even if an occupied or
 // unreadable save was not loaded in this process, it must not be replaced.
-func (s *shelf) duplicate(current *fieldSession, raw string) error {
-	i, ok := s.slot(raw)
-	if !ok || raw == "" || s.base == "" || current.creating || !s.game.chooseFounder ||
+func (s *shelf) duplicate(current *fieldSession, raw string, pages bool) error {
+	i, ok := s.slot(raw, pages)
+	if !ok || raw == "" || s.conflicts[i] || s.base == "" || current.creating || !s.game.chooseFounder ||
 		(s.sessions[i] != nil && !s.sessions[i].creating) {
 		return fmt.Errorf("cannot copy adventure")
 	}
-	dest := s.path(i)
-	tmp, err := os.CreateTemp(filepath.Dir(dest), ".company-*")
-	if err != nil {
-		return err
-	}
-	defer func() {
-		if e := os.Remove(tmp.Name()); e != nil && !os.IsNotExist(e) {
-			log.Printf("clean adventure copy: %v", e)
-		}
-	}()
-	if err = errors.Join(json.NewEncoder(tmp).Encode(current.expedition), tmp.Close()); err != nil {
-		return err
-	}
-	// Publish only complete files. Link fails if the destination already exists.
-	if err = os.Link(tmp.Name(), dest); err != nil {
+	if err := current.writeSave(s.path(i), os.Link); err != nil {
 		return err
 	}
 	s.sessions[i] = nil

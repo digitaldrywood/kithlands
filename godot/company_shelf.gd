@@ -7,16 +7,24 @@ const HUD := preload("res://field_hud.gd")
 const GOLD := Color("efd095")
 const IVORY := Color("f9f1dc")
 const FULL_RECAP_HEIGHT := 155.
+const PAGE_SIZE := 9
+const MAX_SLOTS := 99
 const DrillMenu := preload("res://drill_menu.gd")
+const Preferences := preload("res://preferences.gd")
 var drill: DrillMenu
 var direct_settings := false
-var settings := preload("res://preferences.gd").new()
+var settings: Preferences
 var tune := Button.new()
 var duplicate_save := Button.new()
 var fresh := Button.new()
 var empty_slot := 0
 var confirming := false
 var cards: Array = []
+var first := 0
+var return_first := 0
+var previous_page := Button.new()
+var next_page := Button.new()
+var page_label: Label
 var selecting_copy := false
 var destination := 0
 var game: Node
@@ -40,6 +48,10 @@ var place := Label.new()
 var chapter := Label.new()
 var recap := Label.new()
 var next_step := Label.new()
+
+
+func _init(options: Preferences = Preferences.new()) -> void:
+	settings = options
 
 
 func _ready() -> void:
@@ -72,17 +84,24 @@ func _ready() -> void:
 	duplicate_save.pressed.connect(_start_copy)
 	_button(fresh, "Start fresh", page)
 	fresh.pressed.connect(_fresh)
-	_label("K I T H L A N D S", 15, 16, GOLD)
+	page_label = _label("K I T H L A N D S", 15, 16, GOLD)
 	_label("Your adventures", 32, 43, IVORY)
 	page.add_child(saved)
 	saved.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	saved.position.y = 94
 	saved.add_theme_font_size_override("font_size", 16)
 	saved.add_theme_color_override("font_color", Color("9ce8d5"))
-	for i in 9:
+	for button in [previous_page, next_page]:
+		var direction := -1 if button == previous_page else 1
+		_button(button, "", page)
+		button.accessibility_name = "Previous page" if direction < 0 else "Next page"
+		button.tooltip_text = "Previous page  [Page Up]" if direction < 0 else "Next page  [Page Down]"
+		button.pressed.connect(_turn_page.bind(direction))
+		button.hide()
+	for i in PAGE_SIZE:
 		var row := Card.new()
 		_button(row, "", page)
-		row.pressed.connect(_choose.bind(i + 1))
+		row.pressed.connect(_choose_row.bind(i))
 		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		row.mouse_entered.connect(_inspect.bind(i))
 		row.mouse_exited.connect(_leave_card)
@@ -163,7 +182,7 @@ func _button(b: Button, title: String, parent: Node) -> void:
 		b.add_theme_stylebox_override(mode, box)
 
 
-func _label(title: String, pt: int, y: int, color: Color) -> void:
+func _label(title: String, pt: int, y: int, color: Color) -> Label:
 	var label := Label.new()
 	label.text = title
 	if pt >= 30:
@@ -173,6 +192,7 @@ func _label(title: String, pt: int, y: int, color: Color) -> void:
 	label.add_theme_font_size_override("font_size", pt)
 	label.add_theme_color_override("font_color", color)
 	page.add_child(label)
+	return label
 
 
 func _build_preview() -> void:
@@ -211,11 +231,12 @@ func _build_preview() -> void:
 func _arrange_slots() -> void:
 	var wide := page.size.x > 600.
 	var columns := 3 if wide else 1
-	var last := active
-	for card in cards:
+	var last := active - first if active > first and active <= first + PAGE_SIZE else 0
+	var visible_cards := cards.slice(first, first + PAGE_SIZE)
+	for card in visible_cards:
 		if card.has("hero") or card.get("unavailable"):
-			last = maxi(last, int(card.slot))
-	var full := 9 if selecting_copy or confirming or last > 6 or not cards.any(func(c): return c.has("hero")) else (6 if last > 3 else 3)
+			last = maxi(last, int(card.slot) - first)
+	var full := PAGE_SIZE if selecting_copy or confirming or last > 6 or not visible_cards.any(func(c): return c.has("hero")) else (6 if last > 3 else 3)
 	var pitch := Vector2((page.size.x - 40) / columns, 130 if wide else 90)
 	for i in rows.size():
 		var row := rows[i]
@@ -233,7 +254,7 @@ func _arrange_slots() -> void:
 
 func _preview_card(index: int) -> void:
 	preview.hide()
-	if index < 0 or index >= cards.size() or selecting_copy or confirming:
+	if index < first or index >= mini(first + PAGE_SIZE, cards.size()) or selecting_copy or confirming:
 		return
 	var card: Dictionary = cards[index]
 	if not card.has("hero") or card.get("unavailable"):
@@ -297,6 +318,12 @@ func _layout() -> void:
 	page.size = Vector2(970, 645) if columns == 3 else Vector2(530, 1146)
 	page.scale = Vector2.ONE * minf(screen.x / page.size.x, screen.y / page.size.y)
 	page.position = (screen - page.size * page.scale) * .5
+	for button in [previous_page, next_page]:
+		var left: bool = button == previous_page
+		button.text = ("Previous" if left else "Next") if columns == 3 else ("‹" if left else "›")
+		button.add_theme_font_size_override("font_size", 16 if columns == 3 else 29)
+		button.size = Vector2(128, 48) if columns == 3 else Vector2(70, 70)
+		button.position = Vector2(26 if left else page.size.x - 26 - button.size.x, 54 - button.size.y / 2)
 	for label in page.get_children():
 		if label is Label:
 			label.size.x = page.size.x
@@ -429,9 +456,11 @@ func _input(event: InputEvent) -> void:
 			_close()
 		elif trigger.visible and event.keycode == KEY_F8:
 			_open()
+		elif page.is_visible_in_tree() and event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
+			_turn_page(-1 if event.keycode == KEY_PAGEUP else 1)
 		elif page.is_visible_in_tree() and event.keycode >= KEY_1 and event.keycode <= KEY_9:
 			var index: int = event.keycode - KEY_1
-			if index < cards.size() and not rows[index].disabled:
+			if first + index < cards.size() and not rows[index].disabled:
 				rows[index].grab_focus()
 		elif page.is_visible_in_tree() and event.keycode in [
 			KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_TAB, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE
@@ -439,11 +468,11 @@ func _input(event: InputEvent) -> void:
 			var focus := get_viewport().gui_get_focus_owner()
 			if focus and page.is_ancestor_of(focus):
 				return
-			var first := rows[active - 1]
-			if first.disabled:
+			var initial := rows[active - first - 1] if active > first and active <= first + PAGE_SIZE else rows[0]
+			if initial.disabled:
 				page.get_node("Return").grab_focus()
 			else:
-				first.grab_focus()
+				initial.grab_focus()
 		elif drill and drill.is_visible_in_tree():
 			return
 		elif not veil.visible:
@@ -496,6 +525,10 @@ func _invalidate_cards() -> void:
 	back.text = "Return"
 	back.tooltip_text = ""
 	cards = []
+	first = 0
+	previous_page.hide()
+	next_page.hide()
+	page_label.text = "K I T H L A N D S"
 	empty_slot = 0
 	selecting_copy = false
 	destination = 0
@@ -530,14 +563,22 @@ func _received(result: int, code: int, _headers: PackedStringArray, body: Packed
 		_failed()
 		return
 	var data = JSON.parse_string(body.get_string_from_utf8())
-	if not data is Array or data.size() not in [1, rows.size()] or active > data.size():
+	if not data is Array or active < 1 or active > data.size() or data.size() > MAX_SLOTS or (data.size() != 1 and data.size() % PAGE_SIZE != 0):
 		_failed()
 		return
 	for i in data.size():
 		if not data[i] is Dictionary or data[i].get("slot", 0) != i + 1:
 			_failed()
 			return
+	if destination and (destination > data.size() or not data[destination - 1].has("hero") or data[destination - 1].get("unavailable", false)):
+		_failed()
+		return
 	cards = data
+	for button in rows:
+		button.hide()
+		button.disabled = true
+	first = _page_start(destination if destination else active)
+	confirming = false
 	status.text = ""
 	back.disabled = false
 	var homeland: String = cards[active - 1].get("hero", "")
@@ -564,36 +605,69 @@ func _received(result: int, code: int, _headers: PackedStringArray, body: Packed
 	destination = 0
 
 
+static func _page_start(slot: int) -> int:
+	return slot - 1 - (slot - 1) % PAGE_SIZE
+
+
+func _turn_page(direction: int) -> void:
+	var target := first + direction * PAGE_SIZE
+	if loading or confirming or target < 0 or target >= cards.size():
+		return
+	first = target
+	_draw_cards()
+
+
 func _fresh() -> void:
-	if loading or not empty_slot or selecting_copy:
+	if loading or fresh.disabled or not empty_slot or selecting_copy:
 		return
 	if confirming:
 		_choose(empty_slot)
 		return
+	return_first = first
+	first = _page_start(empty_slot)
 	confirming = true
 	_draw_cards()
 
 
 func _start_copy() -> void:
+	if loading or duplicate_save.disabled or not empty_slot:
+		return
+	return_first = first
+	first = _page_start(empty_slot)
 	selecting_copy = true
 	_draw_cards()
+
+
+func _available_slot() -> int:
+	var fallback := 0
+	for card in cards:
+		var slot := int(card.slot)
+		if slot == active or card.has("hero") or card.get("unavailable", false):
+			continue
+		if _page_start(slot) == first:
+			return slot
+		if not fallback:
+			fallback = slot
+	return fallback
 
 
 func _draw_cards() -> void:
 	preview.hide()
 	_arrange_slots()
-	empty_slot = 0
-	var can_copy := false
-	for card in cards:
+	var multiple := cards.size() > PAGE_SIZE
+	previous_page.visible = multiple
+	next_page.visible = multiple
+	previous_page.disabled = confirming or first == 0
+	next_page.disabled = confirming or first + PAGE_SIZE >= cards.size()
+	page_label.text = "Page %d of %d" % [1 + first / PAGE_SIZE, cards.size() / PAGE_SIZE] if multiple else "K I T H L A N D S"
+	empty_slot = _available_slot()
+	var can_copy: bool = cards[active - 1].has("hero") and not cards[active - 1].get("unavailable", false)
+	for card in cards.slice(first, first + PAGE_SIZE):
 		var slot := int(card.slot)
-		var row := rows[slot - 1]
+		var row := rows[slot - first - 1]
 		row.show()
 		var occupied: bool = card.has("hero")
 		row.disabled = card.get("unavailable", false) or confirming or (selecting_copy and occupied)
-		if slot == active:
-			can_copy = occupied
-		elif not empty_slot and not occupied and not card.get("unavailable", false):
-			empty_slot = slot
 		row.present(card, slot == active, selecting_copy, slot == empty_slot, preview.size.y >= FULL_RECAP_HEIGHT)
 		if occupied and not card.get("unavailable", false):
 			row.icon = HUD.PORTRAITS.get(card.hero)
@@ -637,6 +711,7 @@ func _rest_note() -> String:
 
 
 func _inspect(index: int) -> void:
+	index += first
 	if loading or selecting_copy or confirming or index >= cards.size():
 		return
 	if cards[index].has("hero"):
@@ -677,6 +752,7 @@ func _close() -> void:
 	if loading:
 		return
 	if confirming or selecting_copy:
+		first = return_first
 		confirming = false
 		selecting_copy = false
 		_draw_cards()
@@ -689,14 +765,23 @@ func _close() -> void:
 	game.link.menu_open = false
 
 
+func _choose_row(index: int) -> void:
+	if not confirming:
+		_choose(first + index + 1)
+
+
 func _choose(slot: int) -> void:
-	if loading or slot < 1 or slot > cards.size() or cards[slot - 1].get("unavailable", false):
+	if loading or slot <= first or slot > mini(first + PAGE_SIZE, cards.size()) or cards[slot - 1].get("unavailable", false):
 		return
-	if selecting_copy and cards[slot - 1].has("hero"):
+	if confirming and slot != empty_slot:
+		return
+	if (confirming or selecting_copy) and (slot == active or cards[slot - 1].has("hero")):
 		return
 	if selecting_copy:
 		destination = slot
 		loading = true
+		previous_page.disabled = true
+		next_page.disabled = true
 		back.disabled = true
 		for row in rows:
 			row.disabled = true

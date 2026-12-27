@@ -4,10 +4,10 @@ The [short swipe fix](EXPEDITION_PROGRESS.md#december-26--short-swipes-during-a-
 
 ## Measure the browser game on a tablet
 
-Connect one USB-authorized Android tablet with Chrome. Use the port of a local browser build, for example 26455. The runner starts its own server and temporary party. It does not install an APK or touch an existing character.
+Connect one USB-authorized Android tablet with Chrome. Use the port of a local browser build, for example 26456. The runner starts its own server and temporary party. It does not install an APK or touch an existing character.
 
 ```sh
-node scripts/expedition_android_metrics.mjs 26455 15
+node scripts/expedition_android_metrics.mjs 26456 15
 ```
 
 Open the printed localhost address in tablet Chrome. The timer starts at the first game-ready signal. Move with the stick, change the party leader, fight, rotate the tablet and try a two-finger gesture. Switch apps while moving. On return check for unwanted movement, then steer again. Repeat the route and reload once before the timer ends. For a manual check, try interrupting a seated pose, approaching a workshop near a slope and tapping it in portrait. Record what you saw separately.
@@ -61,21 +61,21 @@ Close the emulator or press Ctrl+C to end the session. The launcher removes the 
 
 ## Install the current build over USB
 
-The December 26 development package with the revised combat warning on this Mac is `client/tmp/expedition-android-HroTcLEl`. It contains the ARM64 debug APK, its matching Mac host and the shared game data. The APK is 103,016,227 bytes with SHA-256 `e9ff8bddd7ef55abb8e18904456a7a6c0ae9c5ed7ad54bc9ad40e67c80a21c14`. Physical USB installation, touch response and tablet performance remain unverified.
+The December 27 development package with paged adventures on this Mac is `client/tmp/expedition-android-RkpiBiJo`. It contains the ARM64 debug APK, its matching Mac host and the shared game data. The APK is 103,020,323 bytes with SHA-256 `3d4451064584918d069df66b7778dbf8fb981b32495d9addbc64f9879cd1ee20`. Physical USB installation, touch response and tablet performance remain unverified.
 
 Connect one USB-authorized ARM64 Android device. Open two terminals at the repository root with Android platform tools (`adb`) on your PATH. If a different build of `org.kithlands.fieldqa` is installed, use a fresh device or [play in Chrome](#measure-the-browser-game-on-a-tablet). Each export uses a different signing key.
 
 In the first terminal, start the bundled host. Leave it running and note the port number it prints.
 
 ```bash
-pair="$PWD/client/tmp/expedition-android-HroTcLEl"
+pair="$PWD/client/tmp/expedition-android-RkpiBiJo"
 "$pair/field" -field -create -shared "$pair/shared" -port 0 -report-port -save "$pair/qa.json"
 ```
 
 In the second terminal, use the same folder and replace HOST_PORT with the printed number. The tablet reaches the host through the USB connection.
 
 ```bash
-pair="$PWD/client/tmp/expedition-android-HroTcLEl"
+pair="$PWD/client/tmp/expedition-android-RkpiBiJo"
 adb -d install --no-incremental -t "$pair/field.apk" &&
   adb -d reverse --no-rebind tcp:18772 tcp:HOST_PORT &&
   adb -d shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p org.kithlands.fieldqa

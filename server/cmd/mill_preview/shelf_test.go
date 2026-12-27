@@ -61,6 +61,141 @@ func TestIndependentCompanies(t *testing.T) {
 	}
 }
 
+func TestShelfPages(t *testing.T) {
+	g := testGame(t)
+	g.chooseFounder = true
+	path := filepath.Join(t.TempDir(), "founders.json")
+	h, err := g.fieldHandler(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	step := func(query, body string, want int) []byte {
+		t.Helper()
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("POST", "/step?"+query, strings.NewReader(body)))
+		if w.Code != want {
+			t.Fatalf("%s: got %d, want %d", query, w.Code, want)
+		}
+		return w.Body.Bytes()
+	}
+	list := func(query string, count int) []saveCard {
+		t.Helper()
+		var cards []saveCard
+		if err := json.Unmarshal(step("list=1&"+query, "{}", 200), &cards); err != nil || len(cards) != count {
+			t.Fatalf("%s: got %d cards, want %d, error %v", query, len(cards), count, err)
+		}
+		for i, card := range cards {
+			if card.Slot != i+1 {
+				t.Fatalf("card %d has slot %d", i, card.Slot)
+			}
+		}
+		return cards
+	}
+	read := func(name string) []byte {
+		t.Helper()
+		b, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	step("pages=1", `{"action":"create:alden:cleave:Rowan"}`, 200)
+	list("pages=1", 9)
+	step("pages=1&slot=10", "{}", 400)
+	step("pages=1&list=1&copy=10", "{}", 409)
+	for n := 2; n <= 9; n++ {
+		if err := os.WriteFile(fmt.Sprintf("%s.company-%02d.json", path, n), read(path), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	list("slot=1", 9)
+	cards := list("slot=1&pages=1", 18)
+	if cards[8].Name != "Rowan" || cards[9].Hero != "" || cards[9].Unavailable {
+		t.Fatal(cards)
+	}
+	original := read(path)
+	for _, query := range []string{"slot=10", "slot=10&pages=0", "pages=1&slot=19", "pages=1&slot=100", "pages=1&slot=-1"} {
+		step(query, "{}", 400)
+	}
+	step("list=1&copy=10", "{}", 409)
+	step("pages=1&list=1&copy=19", "{}", 409)
+	const tenth = "slot=10&pages=1"
+	if !strings.Contains(string(step(tenth, `{"init":true}`, 200)), `"creating":true`) {
+		t.Fatal("slot ten did not open the creator")
+	}
+	if list(tenth, 18)[9].Hero != "" {
+		t.Fatal("blank company already occupied")
+	}
+	if _, err := os.Stat(path + ".company-10.json"); !os.IsNotExist(err) {
+		t.Fatal("opening the creator wrote a save")
+	}
+	const collision = "slot=11&pages=1"
+	step(collision, `{"init":true}`, 200)
+	other := path + ".company-11.json"
+	if err := os.WriteFile(other, original, 0600); err != nil {
+		t.Fatal(err)
+	}
+	step(collision, `{"action":"create:kest:chain:Wren"}`, 409)
+	step(collision, `{"action":"loot-auto:on"}`, 409)
+	step(collision, `{"init":true}`, 409)
+	step(collision+"&list=1", "{}", 409)
+	if !slices.Equal(read(other), original) || !list(tenth, 18)[10].Unavailable {
+		t.Fatal("stale client modified the other company's save")
+	}
+	step(tenth, `{"action":"create:kest:chain:Wren"}`, 200)
+	if cards := list(tenth+"&copy=18", 18); cards[9].Name != "Wren" || cards[17].Name != "Wren" || cards[11].Hero != "" {
+		t.Fatal("paged copy did not preserve the gap", cards)
+	}
+	step(tenth+"&list=1&copy=1", "{}", 409)
+	step("slot=18&pages=1&list=1&copy=10", "{}", 409)
+	if !slices.Equal(read(path), original) {
+		t.Fatal("creating another company changed slot one")
+	}
+	h, err = g.fieldHandler(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cards := list(tenth, 18); cards[0].Name != "Rowan" || cards[9].Name != "Wren" || cards[9].Level != 1 || cards[10].Name != "Rowan" || cards[17].Name != "Wren" {
+		t.Fatal("lost a company after restart", cards)
+	}
+	step("slot=10", "{}", 400)
+	list("slot=1", 9)
+	g.drillSeed = original
+	h, err = g.fieldHandler(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list("pages=1", 1)
+	step(tenth, "{}", 400)
+	step("pages=1&list=1&copy=10", "{}", 409)
+}
+
+func TestShelfPageBoundaries(t *testing.T) {
+	g := testGame(t)
+	g.chooseFounder = true
+	s := newShelf(g, fieldShared, filepath.Join(t.TempDir(), "party.json"), &fieldSession{})
+	for i := 1; i < maxCompanies; i++ {
+		if err := os.WriteFile(s.path(i), []byte("invalid"), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if n := s.cardCount(s.sessions[0], true); n != min(maxCompanies, ((i+1)/9+1)*9) {
+			t.Fatalf("%d occupied, %d visible", i+1, n)
+		}
+	}
+	if _, ok := s.slot("99", true); !ok {
+		t.Fatal("last page inaccessible")
+	}
+	if _, ok := s.slot("100", true); ok {
+		t.Fatal("advanced beyond the last page")
+	}
+	if card := s.card(98); !card.Unavailable || s.sessions[98] != nil {
+		t.Fatal("unreadable save reported free or opened a session")
+	}
+	if err := s.duplicate(s.sessions[0], "99", true); err == nil {
+		t.Fatal("overwrote an unreadable company")
+	}
+}
+
 func TestCopyAdventure(t *testing.T) {
 	g := testGame(t)
 	g.chooseFounder = true
@@ -70,7 +205,7 @@ func TestCopyAdventure(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := newShelf(g, fieldShared, path, f)
-	if s.duplicate(f, "2") == nil {
+	if s.duplicate(f, "2", false) == nil {
 		t.Fatal("empty source")
 	}
 	pulse(f, fieldCommand{Action: "create:alden:cleave:Rowan"})
@@ -80,12 +215,12 @@ func TestCopyAdventure(t *testing.T) {
 	if _, err = s.open(1); err != nil {
 		t.Fatal(err)
 	}
-	if err = s.duplicate(f, "2"); err != nil {
+	if err = s.duplicate(f, "2", false); err != nil {
 		t.Fatal(err)
 	}
 	f.Gold += 17
 	for _, dest := range []string{"", "1", "2", "10", "-1", "../"} {
-		if s.duplicate(f, dest) == nil {
+		if s.duplicate(f, dest, false) == nil {
 			t.Fatal(dest)
 		}
 	}
@@ -117,7 +252,7 @@ func TestShelfMatchesDisplayedHero(t *testing.T) {
 	check := func(want heroStyle) {
 		t.Helper()
 		w := httptest.NewRecorder()
-		s.list(w, f, "")
+		s.list(w, f, "", false)
 		var cards []saveCard
 		if err := json.Unmarshal(w.Body.Bytes(), &cards); err != nil || len(cards) != 1 {
 			t.Fatalf("list: %s", w.Body.String())

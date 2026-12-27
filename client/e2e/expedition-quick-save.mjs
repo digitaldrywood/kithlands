@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -229,6 +229,109 @@ try {
     await shot("portrait-" + slot);
     await page.setViewportSize(landscape);
     await page.waitForTimeout(450);
+  }
+  if (process.argv.includes("--full")) {
+    const openShelf = async () => {
+      const result = page.waitForResponse(listing);
+      await page.keyboard.press("F8");
+      const reply = await result;
+      assert(reply.ok());
+      return reply.json();
+    };
+    await page.keyboard.press("Escape");
+    await active("2");
+    for (const slot of [3, 4, 5, 7, 8]) {
+      const result = await context.request.post(
+        base + "/step?slot=2&pages=1&list=1&copy=" + slot,
+        { data: {} },
+      );
+      assert(result.ok(), "Copy failed for " + slot);
+    }
+    const menu = await openShelf();
+    assert(menu.slice(0, 9).every((c) => c.party === 3));
+    await shot("full");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await shot("full-desktop");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await shot("full-phone");
+    await page.setViewportSize(landscape);
+    await page.waitForTimeout(400);
+    assert.equal(menu.length, 18);
+    const files = Array.from({ length: 9 }, (_, i) =>
+      i ? save + ".company-" + String(i + 1).padStart(2, "0") + ".json" : save,
+    );
+    const before = files.map((file) => readFileSync(file));
+    const tenth = save + ".company-10.json";
+    await page.mouse.click(528, 664);
+    await shot("confirm-new");
+    await page.keyboard.press("Escape");
+    await shot("cancelled");
+    assert(!existsSync(tenth));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(500);
+    await page.touchscreen.tap(345, 40);
+    await shot("second-phone");
+    await page.touchscreen.tap(45, 40);
+    await shot("first-phone");
+    await page.setViewportSize(landscape);
+    await page.waitForTimeout(450);
+    await page.mouse.click(528, 664);
+    await shot("confirm-again");
+    const begun = page.waitForResponse(
+      async (r) =>
+        moving(r) &&
+        params(r).get("slot") === "10" &&
+        r.ok() &&
+        (await r.json()).creating,
+      { timeout: 30000 },
+    );
+    await page.mouse.click(528, 664);
+    await begun;
+    await page.waitForTimeout(1800);
+    await shot("new-creator");
+    assert(!existsSync(tenth));
+    const freshCards = await openShelf();
+    assert.equal(freshCards.length, 18);
+    assert(!freshCards[9].hero);
+    await shot("empty-tenth");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(500);
+    const firstStep = () =>
+      page.waitForResponse(
+        async (r) =>
+          moving(r) &&
+          params(r).get("slot") === "10" &&
+          r.ok() &&
+          (await r.json()).party?.[0]?.level === 1,
+        { timeout: 60000 },
+      );
+    const created = firstStep();
+    await page.mouse.click(1040, 641);
+    await created;
+    await firstStep();
+    await shot("tenth-arrival");
+    await page.keyboard.press("Enter");
+    await firstStep();
+    const populated = await openShelf();
+    assert.equal(populated[9].level, 1);
+    assert.equal(populated[9].party, 1);
+    assert.equal(populated[1].party, 3);
+    assert(existsSync(tenth));
+    await shot("tenth-saved");
+    await page.keyboard.press("PageUp");
+    await shot("back-to-first");
+    await page.keyboard.press("1");
+    const resumedFirst = active("1");
+    await page.keyboard.press("Enter");
+    await resumedFirst;
+    await active("1");
+    await shot("first-resumed");
+    for (const i of [2, 3, 4, 5, 6, 7, 8])
+      assert.deepEqual(readFileSync(files[i]), before[i]);
+    assert(existsSync(tenth));
+    console.log(
+      "PASS · Cancel, start a tenth adventure and return to the first company",
+    );
   }
   assert.deepEqual(errors, []);
   console.log(

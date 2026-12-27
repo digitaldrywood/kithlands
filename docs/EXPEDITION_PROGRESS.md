@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 27 · A tenth adventure
+
+A full page of nine used to disable Start fresh. [The same nine parties](proofs/expedition-restart-p11RqDzQ/slots.webp) now have another page. Confirm the new slot number to begin at level one or cancel to stay with the active party. [Touch controls](proofs/expedition-restart-p11RqDzQ/phone.webp) change pages in portrait. The previous party keeps its slot, gear and quests. There is no delete command. The local limit is 99 companies. Legacy clients see only the first nine. Practice drills still use one disposable slot.
+
+In headless Chrome, node client/e2e/expedition-quick-save.mjs 26456 --full [canceled, created Alden in slot 10 and resumed the party from slot one](proofs/expedition-restart-p11RqDzQ/restart.webp). The untouched neighbors in slots three through nine matched byte for byte. Slot two was the active company during the first save. The old build 26455 returned only nine cards and failed this test. The screen checks used 1280×720, 1440×900 and 390×844. The separate expedition-shelf-failure.mjs test exercised a lost response and failed writes.
+
+The Go checks for IndependentCompanies, Shelf, CopyAdventure, DrillReplay, WebBuildReturningPlayer and FounderHTTP passed, including a competing first save that was preserved on restart. When two hosts try to create in the same slot, the losing host blocks that slot until restart. This does not support playing the same existing save concurrently in multiple hosts. The Godot field_save_queue_test.gd covers keyboard focus through 99, confirmation, settings and return. All 880 client tests and npm run build passed. The Mac app passed local signature verification and headless Alden and Fenn starts through quest and reload. The browser package passed two automated touch attempts at Black Flood. The [Android debug package](EXPEDITION_ANDROID.md#install-the-current-build-over-usb) includes the compiled save screen. Its host reopened a fresh Glasshouse Hollow save and the 207 shared data files matched. No physical tablet was attached.
+
 ## December 27 · Returning to basic attacks
 
 The basic campaign comparison used active controls on the Archivist retry and mistakenly kept them for the final 39 encounters. This affected the test harness only. The corrected [seed 2048 run](proofs/expedition-restart-p11RqDzQ/basic.csv) recorded 285 basic tank attacks after the retry. Total combat time rose from 1,151.9 to 1,258.4 seconds. The party still had nine knockdowns over 202 encounters and four equipment drops over 135 combat wins. The final contracts cost time but caused no further knockdowns.

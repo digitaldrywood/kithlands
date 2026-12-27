@@ -2,7 +2,13 @@
 
 ## December 27 playtest
 
-Browser build 26455 is queued for port 19728 when the existing campaign disconnects. The [local browser package](../client/tmp/Kithlands-Browser-APaUJAlO/) also includes [regional graphics preparation](EXPEDITION_PROGRESS.md#december-27--preparing-the-saved-homeland). Open Play.command for a separate campaign or Black Flood drill.command for a disposable fight. The Mac app remains on 26453. The December 24 checklist below is historical.
+[Play a level-three party](http://127.0.0.1:23415/) on browser build 26456. [Resume your campaign](http://127.0.0.1:19728/) for your original save. If the older campaign is open, save with F8 and close all tabs on 19728 to let the queued update run. The [local Mac app](../client/tmp/expedition-18768/Kithlands.app) is build 26457. Both builds support [starting again after nine saves](EXPEDITION_PROGRESS.md#december-27--a-tenth-adventure).
+
+In the [local browser package](../client/tmp/Kithlands-Browser-RfLgbeaB/), open Play.command for a separate campaign or Black Flood drill.command for a disposable fight. See [how to play](EXPEDITION_DELIVERY.md#your-first-quest), [Android installation](EXPEDITION_ANDROID.md#install-the-current-build-over-usb), [graphics and download measurements](EXPEDITION_PROGRESS.md#december-27--preparing-the-saved-homeland) and [the corrected campaign comparison](EXPEDITION_PROGRESS.md#december-27--returning-to-basic-attacks).
+
+### What to check next
+
+First, [compare two attempts at Black Flood](http://127.0.0.1:23418/#flood). Watch for Borrowed breath, press 5 to interrupt, then press F8 to see how much time remained. The automated trials show that the interrupt works. A player still needs to judge how easy the warning is to notice. Next, [measure performance on a physical Android tablet](EXPEDITION_ANDROID.md#measure-the-browser-game-on-a-tablet) and try the workshop on a slope in portrait orientation. On desktop, the next loading investigation should separate world construction, combat effects and the first draw. Even cached benchmark regions take nearly seven seconds to appear.
 
 ## December 26 playtest
 

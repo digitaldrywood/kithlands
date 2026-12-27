@@ -1,4 +1,141 @@
 extends SceneTree
+const Shelf := preload("res://company_shelf.gd")
+
+
+class LocalOptions extends "res://preferences.gd":
+	func _request(_body: Dictionary) -> void:
+		pass
+
+	func _apply() -> void:
+		pass
+
+
+class Adventure extends Node:
+	signal changed
+	var atlas := {"options": self}
+	var opacity := .75
+	var spirits = self
+	var hud := {"cameos": self}
+	var state := {}
+
+	func remember(_card: Dictionary, _button: Button) -> void:
+		pass
+
+	func departed() -> bool:
+		return false
+
+
+func _key(shelf: Shelf, code: Key) -> void:
+	var event := InputEventKey.new()
+	event.pressed = true
+	event.keycode = code
+	shelf._input(event)
+
+
+func _load_cards(shelf: Shelf, slots: int, filled: int, unavailable := 0) -> void:
+	var cards := []
+	for slot in range(1, slots + 1):
+		var card := {"slot": slot}
+		if slot == unavailable:
+			card.unavailable = true
+		elif slot <= filled:
+			card.merge({"hero": "alden", "name": "Hero %02d" % slot, "career": "Mill Warden", "level": 1, "objective": "Find Elin"})
+		cards.append(card)
+	shelf._received(HTTPRequest.RESULT_SUCCESS, 200, [], JSON.stringify(cards).to_utf8_buffer())
+
+
+func _check_pages() -> void:
+	var host := Adventure.new()
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	root.add_child(viewport)
+	viewport.add_child(host)
+	var shelf := Shelf.new(LocalOptions.new())
+	host.add_child(shelf)
+	shelf.set_process(false)
+	shelf.veil.show()
+	_load_cards(shelf, 9, 4)
+	assert(not shelf.previous_page.visible and not shelf.next_page.visible)
+	assert(shelf.empty_slot == 5 and shelf.first == 0)
+	_load_cards(shelf, 18, 9)
+	assert(shelf.previous_page.disabled and not shelf.next_page.disabled)
+	assert(shelf.empty_slot == 10 and not shelf.fresh.disabled)
+	assert(shelf.next_page.get_rect().has_point(Vector2(880, 54)))
+	shelf.fresh.pressed.emit()
+	assert(shelf.first == 9 and shelf.fresh.text == "Confirm slot 10")
+	assert(shelf.rows[0].disabled and shelf.rows[0].accessibility_name.begins_with("Slot 10"))
+	_key(shelf, KEY_PAGEUP)
+	assert(shelf.first == 9 and shelf.confirming)
+	viewport.size = Vector2i(360, 740)
+	assert(shelf.page.size.x == 530. and shelf.confirming)
+	assert(shelf.next_page.get_rect().has_point(Vector2(469, 54)))
+	assert(shelf.previous_page.get_rect().has_point(Vector2(61, 54)))
+	assert(shelf.previous_page.size.y * shelf.page.scale.y >= 44.)
+	assert(shelf.next_page.get_rect().end.y < shelf.saved.position.y)
+	for label in shelf.page.get_children():
+		if label is Label and label.text == "Your adventures":
+			var font: Font = label.get_theme_font("font")
+			var width := font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+			assert(width <= shelf.next_page.position.x - shelf.previous_page.get_rect().end.x)
+	_key(shelf, KEY_F9)
+	assert(shelf.settings.visible)
+	_key(shelf, KEY_ESCAPE)
+	assert(shelf.confirming and shelf.first == 9)
+	shelf.back.pressed.emit()
+	assert(shelf.first == 0 and not shelf.confirming)
+	shelf.duplicate_save.pressed.emit()
+	assert(shelf.first == 9 and shelf.selecting_copy)
+	shelf.previous_page.pressed.emit()
+	assert(shelf.first == 0 and shelf.rows.all(func(row): return row.disabled))
+	shelf._choose(2)
+	assert(not shelf.loading and not shelf.destination)
+	shelf.next_page.pressed.emit()
+	shelf.destination = 10
+	_load_cards(shelf, 18, 10)
+	assert(shelf.first == 9 and shelf.note.text.contains("Copied to 10"))
+	assert(shelf.rows[0].accessibility_name.contains("Hero 10"))
+	_key(shelf, KEY_1)
+	assert(shelf.rows[0].has_focus() and shelf.place.text == "Hero 10")
+	_key(shelf, KEY_9)
+	assert(shelf.rows[8].has_focus() and shelf.note.text.contains("18"))
+	_key(shelf, KEY_PAGEUP)
+	assert(shelf.first == 0)
+	_key(shelf, KEY_PAGEDOWN)
+	assert(shelf.page_label.text == "Page 2 of 2")
+	viewport.size = Vector2i(1280, 720)
+	assert(shelf.first == 9 and shelf.rows[0].accessibility_name.contains("Hero 10"))
+	_load_cards(shelf, 18, 9, 10)
+	shelf.fresh.pressed.emit()
+	assert(shelf.empty_slot == 11 and shelf.fresh.text == "Confirm slot 11")
+	shelf.back.pressed.emit()
+	shelf.duplicate_save.pressed.emit()
+	assert(shelf.rows[0].disabled and not shelf.rows[1].disabled)
+	shelf._choose(10)
+	assert(not shelf.destination and not shelf.loading)
+	shelf._close()
+	shelf.active = 99
+	_load_cards(shelf, 99, 99)
+	assert(shelf.first == 90 and shelf.rows[8].accessibility_name.contains("99   CURRENT"))
+	assert(shelf.fresh.disabled and shelf.duplicate_save.disabled and shelf.next_page.disabled)
+	for offset in range(90, -1, -9):
+		assert(shelf.first == offset)
+		for key in [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9]:
+			var index := int(key) - KEY_1
+			_key(shelf, key)
+			assert(shelf.rows[index].has_focus())
+			assert(shelf.rows[index].accessibility_name.contains("Hero %02d" % (offset + index + 1)))
+		_key(shelf, KEY_PAGEUP)
+	shelf._invalidate_cards()
+	assert(not shelf.previous_page.visible and not shelf.next_page.visible)
+	shelf.active = 1
+	for count in [10, 108]:
+		_load_cards(shelf, count, 0)
+		assert(shelf.cards.is_empty() and shelf.retry.visible)
+	_load_cards(shelf, 1, 1)
+	assert(not shelf.next_page.visible and not shelf.rows[1].visible and shelf.fresh.disabled)
+	viewport.free()
+
+
 ## Exercise menu suspension and transport failure without a player save.
 class Probe extends "res://field_link.gd":
 	var sent: Array = []
@@ -119,8 +256,12 @@ func _test() -> void:
 		assert(display.get_string_size("Your adventures").x > 0.)
 	title.free()
 	await _check_card()
+	_check_pages()
 	var link := Probe.new()
+	set_meta("company_slot", 99)
 	root.add_child(link)
+	remove_meta("company_slot")
+	assert(link.endpoint.ends_with("/step?slot=99&pages=1"))
 	link.intent.target = "scout:fox"
 	assert(link.pending_scout() == "fox")
 	link._take_intent()
@@ -184,5 +325,5 @@ func _test() -> void:
 	link.fail_at = 8
 	assert(not await link.prepare_save())
 	assert(await link.prepare_save() and link.sent.size() == 8)
-	print("PASS · Pending commands, profile saves, idle menu, handoff and failed pickup")
+	print("PASS · Adventures pages, pending commands, profile saves, idle menu, handoff and failed pickup")
 	quit()

@@ -451,6 +451,10 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 }
 
 func (f *fieldSession) save(path string) error {
+	return f.writeSave(path, os.Rename)
+}
+
+func (f *fieldSession) writeSave(path string, publish func(string, string) error) error {
 	if f.creating {
 		return errors.New("choose a founder before saving")
 	}
@@ -470,7 +474,7 @@ func (f *fieldSession) save(path string) error {
 	if err = errors.Join(json.NewEncoder(tmp).Encode(f.expedition), tmp.Close()); err != nil {
 		return err
 	}
-	return os.Rename(tmp.Name(), path)
+	return publish(tmp.Name(), path)
 }
 
 type fieldAPI struct {
@@ -503,12 +507,14 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 		}
 		lock.Lock()
 		defer lock.Unlock()
-		slot, ok := saves.slot(r.URL.Query().Get("slot"))
+		query := r.URL.Query()
+		pages := query.Get("pages") == "1"
+		slot, ok := saves.slot(query.Get("slot"), pages)
 		if !ok {
 			http.Error(w, "unknown adventure", http.StatusBadRequest)
 			return
 		}
-		if attempt > 0 && cmd.Init && cmd.Action == "retry-drill" && !r.URL.Query().Has("list") {
+		if attempt > 0 && cmd.Init && cmd.Action == "retry-drill" && !query.Has("list") {
 			replay, err := g.newField(sharedDir, "")
 			if err != nil {
 				http.Error(w, "Could not restart the drill.", http.StatusConflict)
@@ -524,20 +530,20 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 			return
 		}
 		savePath := saves.path(slot)
-		if r.URL.Query().Has("list") {
+		if query.Has("list") {
 			// Flush the active company's departure before saving or copying it.
 			if !f.creating {
 				f.settleRest(time.Now())
 			}
-			if r.URL.Query().Has("copy") {
-				if err := saves.duplicate(f, r.URL.Query().Get("copy")); err != nil {
+			if query.Has("copy") {
+				if err := saves.duplicate(f, query.Get("copy"), pages); err != nil {
 					http.Error(w, "Choose an empty adventure slot.", http.StatusConflict)
 					return
 				}
 			}
 			f.holdGuide = true
 			f.last = time.Time{}
-			saves.list(w, f, savePath)
+			saves.list(w, f, savePath, pages)
 			return
 		}
 		now := time.Now()
@@ -550,6 +556,7 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 			f.Progress.Message = "Move closer to interact."
 		}
 		f.holdGuide = f.holdGuide || cmd.Init
+		creating := f.creating
 		frame := f.step(cmd, now)
 		f.holdGuide = cmd.Init
 		frame.DrillAttempt = attempt
@@ -558,8 +565,22 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 			frame.StepLimit = 0
 			f.last = time.Time{}
 		}
-		if !f.creating && savePath != "" && (f.dirty || now.Sub(f.saved) >= time.Second*2) {
-			if err := f.save(savePath); err != nil {
+		if !f.creating && savePath != "" && (creating || f.dirty || now.Sub(f.saved) >= time.Second*2) {
+			publish := os.Rename
+			if creating {
+				publish = os.Link
+			}
+			if err := f.writeSave(savePath, publish); err != nil {
+				if creating {
+					saves.sessions[slot] = nil
+					if errors.Is(err, os.ErrExist) {
+						saves.conflicts[slot] = true
+						http.Error(w, "Another company took this slot. Restart to reload it.", http.StatusConflict)
+					} else {
+						http.Error(w, "Could not save the new adventure.", http.StatusInternalServerError)
+					}
+					return
+				}
 				log.Printf("field save: %v", err)
 				frame.Message = "Save failed. Check available disk space."
 			} else {

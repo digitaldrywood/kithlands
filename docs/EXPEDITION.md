@@ -139,16 +139,14 @@ Use Godot 4.8 with matching web templates, the Go version specified by server/go
   [the local expedition](http://127.0.0.1:18772/). Keep the server running.
   The client requires WebGL 2 and uses the same origin for Go requests.
   A static export alone cannot run the simulation.
-- Each local version supports nine companies. F8 opens Adventures.
-  **Start fresh** chooses the first empty slot. Confirm the slot number to open
-  the level-one creator, or use Return to cancel. The original company stays
-  available in F8. If every slot is occupied, the button is disabled.
+- F8 opens Adventures. The local game supports up to 99 companies in groups of nine. When a page fills, use the arrows or Page Up and Page Down to browse. The number keys 1–9 select a card on the current page.
+  **Start fresh** offers an empty slot on this page or the first available slot elsewhere. Confirm its number to open the level-one creator or choose Cancel. The old company stays in its original slot. Once all 99 slots are in use, creation and copying are disabled. There is no in-game deletion.
   The first web slot saves in
   `~/Library/Application Support/Kithlands/founders.json`. Mac uses
   `founders-mac.json` in the same directory. Both begin at creation when
   their file is missing. A new file is written only after confirmation.
   Previous Crownwater, Expedition and Old Mill files stay independent.
-  Slots 2–9 use numbered sibling files. Settings apply across slots.
+  Slots 2–99 use numbered sibling files. Settings apply across slots.
   Never direct automation at a player save.
 
 ## Tablets

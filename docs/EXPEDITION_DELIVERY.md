@@ -1,6 +1,6 @@
-# Play the December 26 expedition
+# Play the December 27 expedition
 
-[Open the playtest guide](EXPEDITION_HANDOFF.md#december-26-playtest) for the current builds, starter areas, armor comparisons and remaining checks. [Practice Black Flood](http://127.0.0.1:23418/#flood) to compare your interrupts without changing a campaign save.
+[Open the playtest guide](EXPEDITION_HANDOFF.md#december-27-playtest) for the current builds, starter areas, armor comparisons and remaining checks. [Practice Black Flood](http://127.0.0.1:23418/#flood) to compare your interrupts without changing a campaign save.
 
 [Practice in Hartwood](http://127.0.0.1:23416/) with [Rowan, Rook and Mira](proofs/expedition-pressure-nSvPIlZH/arrival.webp). Press F by Perrin, press Enter to accept [Honey on the road](proofs/expedition-pressure-nSvPIlZH/offer.webp), then press Escape to close the conversation. Try guarding the raider’s shot, then sidestep the wolf’s rush to leave it stunned. The hunt pays honey, gold and XP. The Hart of Ash guards the story reward. Press F8 and choose [Retry fight](proofs/expedition-pressure-nSvPIlZH/retry.webp) to return to Perrin. Practice does not change campaign saves.
 
@@ -192,7 +192,7 @@ On Choose Your Hero, open Compare and choose Outfits. Use [Inspect](proofs/exped
 
 ## Save and switch heroes
 
-Press F8 to save and open Adventures, press 1 or 2 to preview a company, then press Enter to resume it.
+Press F8 to save and open Adventures. Use Page Up and Page Down or the arrows to change pages. Press 1–9 to preview a card on the current page, then Enter to resume. Choose Start fresh and confirm the empty slot number to begin again while keeping the previous company. Press Escape to cancel.
 
 Press F1, F2 or F3 or tap a party portrait to switch heroes. The notice shows the new leader above the orders your previous hero resumed.
 

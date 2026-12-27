@@ -1,5 +1,7 @@
 # Expedition systems audit · December 12, 2026
 
+December 27 update. [Start fresh now opens another page after nine saves](EXPEDITION_PROGRESS.md#december-27--a-tenth-adventure). The old company stays playable in its own slot. There is no deletion or in-place replacement. The findings below describe December 12.
+
 Reviewed [the expedition checklist](EXPEDITION_GOAL.md) at `f93eb7ea` on `codex/old-mill-3d`. This is a review of the Godot expedition, Go field service, shared data and existing proof. The older Phaser and turn-based equipment screens do not count here. Go filenames below are under [server/cmd/mill_preview](../server/cmd/mill_preview). No new simulation, export or player-save mutation was needed for the audit.
 
 **Of 15 open lines in sections 6, 8, 9 and 10, eight have an implementation, five need narrower wording or further acceptance, and two lack the requested behavior.** One already checked item, gear level requirements, needs reopening. This review leaves the primary checklist unchanged. A working mechanism alone cannot establish that the whole presentation is polished.

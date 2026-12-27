@@ -946,7 +946,7 @@ Support:
 - [x] Character management
 - [x] Multiple characters
 - [x] Save and continue
-- [x] Clear, deliberate reset options
+- [x] [Confirm a fresh level-one adventure and keep the previous company](EXPEDITION_PROGRESS.md#december-27--a-tenth-adventure). No in-place deletion.
 
 All new characters begin at level one.
 
