@@ -53,6 +53,7 @@ function collect(hero, scratch) {
     "Invalid shader capture for " + hero,
   );
   console.log(hero, pairs.length, "arrival programs");
+  let total = 0;
   return pairs.map((pair) => {
     assert(Array.isArray(pair) && pair.length === 2);
     return pair.map((indices) => {
@@ -63,45 +64,62 @@ function collect(hero, scratch) {
           return blocks[i];
         })
         .join("\n\n");
+      const size = Buffer.byteLength(source) + 2;
       assert(
-        source.startsWith("#version 300 es\n") &&
-          source.length + 2 <= 256 * 1024,
+        source.startsWith("#version 300 es\n") && size <= 256 * 1024,
         "Invalid shader stage",
       );
+      total += size;
+      assert(total <= 48 * 1024 * 1024, "Shader budget exceeded for " + hero);
       return source;
     });
   });
 }
 
-function intersect(first, second) {
+function arrivalSeed(fenn, rook) {
   const remaining = new Map();
-  for (const [vertex, fragment] of second) {
+  for (const [vertex, fragment] of rook) {
     if (!remaining.has(vertex)) remaining.set(vertex, new Map());
     const variants = remaining.get(vertex);
     variants.set(fragment, (variants.get(fragment) ?? 0) + 1);
   }
   const blocks = new Map();
   const pairs = [];
+  const programs = [];
+  const identifiers = new Map();
+  function identify(pair) {
+    const encoded = pair.map(encode);
+    const key = JSON.stringify(encoded);
+    if (!identifiers.has(key)) {
+      identifiers.set(key, programs.length);
+      programs.push(encoded);
+    }
+    return identifiers.get(key);
+  }
   function encode(stage) {
     return stage.split("\n\n").map((block) => {
       if (!blocks.has(block)) blocks.set(block, blocks.size);
       return blocks.get(block);
     });
   }
-  for (const [vertex, fragment] of first) {
+  for (const [vertex, fragment] of fenn) {
     const variants = remaining.get(vertex);
     const count = variants?.get(fragment);
     if (!count) continue;
     variants.set(fragment, count - 1);
-    pairs.push([encode(vertex), encode(fragment)]);
+    pairs.push(identify([vertex, fragment]));
   }
   assert(pairs.length, "No common shader pairs across Fenn and Rook");
-  return { blocks: [...blocks.keys()], pairs };
+  const origins = {
+    fenn: fenn.map(identify),
+    rook: rook.map(identify),
+  };
+  return { blocks: [...blocks.keys()], programs, pairs, origins };
 }
 
 const scratch = mkdtempSync(join(tmp, "shader-samples-"));
 try {
-  const seed = intersect(collect("fenn", scratch), collect("rook", scratch));
+  const seed = arrivalSeed(collect("fenn", scratch), collect("rook", scratch));
   const raw = Buffer.from(JSON.stringify(seed));
   assert(raw.length <= 2 * 1024 * 1024, "Seed exceeds cache budget");
   const compressed = gzipSync(raw, { level: 9 });

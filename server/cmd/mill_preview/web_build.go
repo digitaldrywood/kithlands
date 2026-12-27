@@ -2,6 +2,7 @@ package main
 
 import (
 	"crypto/sha256"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -69,8 +70,14 @@ func mountBuild(mux *http.ServeMux, dir string, api http.Handler) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		body := page
-		if field != nil && field.returningPlayer() {
-			body = returningPage
+		if field != nil {
+			if origin, returning := field.arrival(); returning {
+				body = returningPage
+				if origin != "" {
+					id, _ := json.Marshal(origin)
+					body = strings.Replace(body, "const arrivalOrigin = '';", "const arrivalOrigin = "+string(id)+";", 1)
+				}
+			}
 		}
 		_, _ = io.WriteString(w, body)
 	}

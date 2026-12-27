@@ -14,6 +14,7 @@ import {
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
 import { chromium, expect, webkit } from "@playwright/test";
 import { closeProofBrowser } from "./expedition-cleanup.mjs";
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -173,6 +174,10 @@ try {
               arguments[1] === this.LINK_STATUS
             )
               window.arrivalCalls.linkChecks++;
+            if (name === "linkProgram" && sample.calls === 0)
+              queueMicrotask(() => {
+                window.arrivalCalls.earlyLinks = sample.calls;
+              });
             const start = performance.now();
             const result = method.apply(this, arguments);
             sample.calls++;
@@ -378,6 +383,19 @@ try {
       if (graphics) {
         assert(graphicsAtReveal?.getBufferSubData.calls > 0);
         assert(graphicsAtReveal.compileShader.calls > 0);
+        if (process.argv.includes("--verify-seed")) {
+          const seeds = resources.filter((r) => r.path === "/arrival.bin");
+          assert.equal(seeds.length, run === "cold" ? 1 : 0);
+          if (run === "cold") {
+            const archive = readFileSync(join(build, "web/arrival.bin"));
+            const data = JSON.parse(gunzipSync(archive));
+            const origin = await page.evaluate(() => arrivalOrigin);
+            assert.equal(origin, vale ? "" : hero);
+            const expected = data.origins[origin] ?? data.pairs;
+            assert.equal(seeds[0].decoded, archive.length);
+            assert.equal(graphicsAtReveal.earlyLinks, expected.length);
+          }
+        }
         console.log(run, "graphics", JSON.stringify(graphicsAtReveal));
         assert(
           graphicsAtReveal.linkProgram.calls <=

@@ -475,7 +475,7 @@ func (f *fieldSession) save(path string) error {
 
 type fieldAPI struct {
 	http.Handler
-	returningPlayer func() bool
+	arrival func() (origin string, returning bool)
 }
 
 func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
@@ -573,10 +573,22 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 			log.Printf("field response: %v", err)
 		}
 	})
-	return &fieldAPI{Handler: mux, returningPlayer: func() bool {
+	return &fieldAPI{Handler: mux, arrival: func() (string, bool) {
 		lock.Lock()
 		defer lock.Unlock()
-		return saves.sessions[0] != nil && !saves.sessions[0].creating
+		party := saves.sessions[0]
+		if party == nil || party.creating {
+			return "", false
+		}
+		x := party.anchor().X
+		for i := range party.storyDefs {
+			home := &party.storyDefs[i]
+			center := home.Start.X + 1 - home.Points[0].X
+			if math.Abs(x-center) < 48 {
+				return home.ID, true
+			}
+		}
+		return "", true
 	}}, nil
 }
 

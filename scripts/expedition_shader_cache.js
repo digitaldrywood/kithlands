@@ -23,7 +23,7 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
   }
 
   function restore(s, data) {
-    const { blocks, pairs } = data;
+    const { blocks, pairs, programs } = data;
     if (!Array.isArray(blocks) || !Array.isArray(pairs) || !pairs.length || pairs.length > maxPairs) return;
     let total = 0;
     function decode(indices) {
@@ -41,6 +41,10 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
       return code;
     }
     const sources = pairs.map((pair) => {
+      if (programs) {
+        if (!Array.isArray(programs) || !Number.isInteger(pair)) throw Error();
+        pair = programs[pair];
+      }
       if (!Array.isArray(pair) || pair.length !== 2) throw Error();
       return pair.map(decode);
     });
@@ -87,7 +91,7 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     }
   }
 
-  async function start(canvas, engine, pack, seed) {
+  async function start(canvas, engine, pack, seed, origin) {
     if (session || !/^kith-[a-f0-9]{64}$/.test(engine) || !/^kith-[a-f0-9]{64}\.pck$/.test(pack)) return;
     const s = session = {
       canvas, version: "1/" + engine + "/" + pack,
@@ -100,11 +104,13 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
       s.store = store;
       const response = await store.match(key);
       if (session !== s || s.drawing) return;
-      const body = response?.headers.get("X-Build") === s.version
+      s.local = response?.headers.get("X-Build") === s.version;
+      const body = s.local
         ? await response.blob()
         : await sharedSources(seed);
       if (!body || body.size > maxBytes || session !== s || s.drawing) return;
       const data = JSON.parse(await body.text());
+      if (data.origins && origin && Object.hasOwn(data.origins, origin)) data.pairs = data.origins[origin];
       if (session === s && !s.drawing) restore(s, data);
     } catch {
       release(s);
@@ -167,7 +173,7 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     if (!s) return;
     const matched = s.programs.filter((entry) => entry.used).length;
     release(s);
-    if (!save || !s.store || !s.pairs.length || matched >= s.pairs.length * .95) return;
+    if (!save || !s.store || !s.pairs.length || (s.local && matched >= s.pairs.length * .95)) return;
     try {
       const body = new Blob([JSON.stringify({ blocks: [...s.blocks.keys()], pairs: s.pairs })]);
       if (body.size > maxBytes) return;

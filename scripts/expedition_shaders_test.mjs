@@ -314,6 +314,45 @@ test("cold arrivals use verified common pairs until a local sample is available"
   }
 });
 
+test("cold arrivals prepare only the current homeland or shared fallback", async () => {
+  const saved = await savedShaders();
+  const data = await saved.response.clone().json();
+  data.programs = data.pairs;
+  data.origins = { fenn: [0, 1], rook: [1] };
+  data.pairs = [0];
+  const packed = gzipSync(JSON.stringify(data));
+  for (const origin of ["fenn", "rook", "alden", "", "constructor"]) {
+    const { gl, cache, link } = startup({ match: async () => undefined }, async () => new Response(packed));
+    await cache.start(gl.canvas, engine, pack, "1f".repeat(32), origin);
+    assert.equal(gl.links.length, origin === "fenn" ? 2 : 1);
+    const suffix = origin === "rook" ? " " : "";
+    assert.equal(link(fragment + suffix, vertex + suffix), gl.links[0]);
+    cache.finish(false);
+    assert.equal(gl.programs.size, 1);
+  }
+});
+
+test("a fully matched cold seed still saves a local copy for the next visit", async () => {
+  const sample = await savedShaders();
+  const packed = gzipSync(await sample.response.clone().text());
+  const store = {
+    match: async () => store.response?.clone(),
+    put: async (_, response) => { store.response = response; },
+  };
+  let requests = 0;
+  for (let visit = 0; visit < 2; visit++) {
+    const { gl, cache, link } = startup(store, async () => {
+      requests++;
+      return new Response(packed);
+    });
+    await cache.start(gl.canvas, engine, pack, "1f".repeat(32), "fenn");
+    assert.equal(gl.links.length, visit === 0 ? 2 : 1);
+    assert.equal(link(fragment, vertex), gl.links[0]);
+    await cache.finish(true);
+    assert.equal(requests, 1);
+  }
+});
+
 test("failed preparation and interrupted startup release all unclaimed resources", async () => {
   const store = await savedShaders();
   for (const mode of ["unsupported", "allocation", "cancel"]) {

@@ -1,5 +1,9 @@
 # Expedition handoff
 
+## December 27 playtest
+
+Browser build 26455 is queued for port 19728 when the existing campaign disconnects. The [local browser package](../client/tmp/Kithlands-Browser-APaUJAlO/) also includes [regional graphics preparation](EXPEDITION_PROGRESS.md#december-27--preparing-the-saved-homeland). Open Play.command for a separate campaign or Black Flood drill.command for a disposable fight. The Mac app remains on 26453. The December 24 checklist below is historical.
+
 ## December 26 playtest
 
 The [campaign](http://127.0.0.1:19728/) and [local Mac app](../client/tmp/expedition-18768/Kithlands.app) now include [party quest previews and the Cinder road ambush](EXPEDITION_PROGRESS.md#december-26--party-quests-at-camp). First boss clears give armor your active party can wear once they meet the level requirement. [Repeated Archivist hits](EXPEDITION_PROGRESS.md#december-26--earning-and-wearing-boss-rewards) reduce incoming healing. The practice previews, [Android package](EXPEDITION_ANDROID.md#install-the-current-build-over-usb) and Mac app also include the [revised combat warning](EXPEDITION_PROGRESS.md#december-26--when-the-escape-route-closes). An existing campaign tab may still show the old prompt until it disconnects and the server updates.

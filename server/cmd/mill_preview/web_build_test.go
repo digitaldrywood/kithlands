@@ -19,7 +19,8 @@ func webBuildFixture(t *testing.T) (string, func(string, string)) {
 	}
 	put(".html", `<script src="index.js"></script>
 const executable = 'index', mainPack = 'index.pck';
-const returningPlayer = false;`)
+const returningPlayer = false;
+const arrivalOrigin = '';`)
 	for _, ext := range []string{".wasm", ".js", ".audio.worklet.js", ".audio.position.worklet.js", ".pck"} {
 		put(ext, "payload"+ext)
 	}
@@ -41,7 +42,7 @@ func TestWebBuild(t *testing.T) {
 			t.Fatal("generic web build requested field assets")
 		}
 		parts := strings.Split(r.Body.String(), "'")
-		if r.Header().Get("Cache-Control") != "no-store" || len(parts) != 5 || !strings.HasPrefix(parts[1], "kith-") || !strings.Contains(parts[0], parts[1]+".js") {
+		if r.Header().Get("Cache-Control") != "no-store" || len(parts) != 7 || !strings.HasPrefix(parts[1], "kith-") || !strings.Contains(parts[0], parts[1]+".js") {
 			t.Fatal(r.Body.String())
 		}
 		if fetch(h, "/index.html").Body.String() != r.Body.String() {
@@ -86,7 +87,7 @@ func TestWebBuildReturningPlayer(t *testing.T) {
 		return withWeb(api, dir)
 	}
 	h := start()
-	check := func(want string) {
+	check := func(want, origin string) {
 		t.Helper()
 		for _, url := range []string{"/", "/index.html"} {
 			w := httptest.NewRecorder()
@@ -94,9 +95,12 @@ func TestWebBuildReturningPlayer(t *testing.T) {
 			if w.Code != http.StatusOK || w.Header().Get("Cache-Control") != "no-store" || !strings.Contains(w.Body.String(), "const returningPlayer = "+want+";") {
 				t.Fatalf("%s expected returningPlayer %s, got %s", url, want, w.Body.String())
 			}
+			if !strings.Contains(w.Body.String(), "const arrivalOrigin = "+origin+";") || strings.Contains(w.Body.String(), "Rowan") {
+				t.Fatalf("%s expected only the location %s, got %s", url, origin, w.Body.String())
+			}
 		}
 	}
-	check("false")
+	check("false", "''")
 	for _, slot := range []string{"2", "1"} {
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/step?slot="+slot, strings.NewReader(`{"action":"create:alden:cleave:Rowan"}`)))
@@ -104,10 +108,40 @@ func TestWebBuildReturningPlayer(t *testing.T) {
 			t.Fatal(w.Code)
 		}
 		if slot == "2" {
-			check("false")
+			check("false", "''")
 		}
 	}
-	check("true")
+	check("true", `"alden"`)
 	h = start()
-	check("true")
+	check("true", `"alden"`)
+
+	f := contractParty(t, "rook")
+	store := func(origin string) {
+		t.Helper()
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		h = start()
+		check("true", origin)
+	}
+	store("''")
+	pulse(f, fieldCommand{Action: "story:visit:rook"})
+	leader := healer
+	pulse(f, fieldCommand{Leader: &leader})
+	if f.Leader != leader || f.Lineup[f.Leader] == "rook" || f.Visiting != "rook" {
+		t.Fatal("expected a different leader visiting Rook's homeland")
+	}
+	store(`"rook"`)
+}
+
+func TestWebBuildEscapedOrigin(t *testing.T) {
+	dir, _ := webBuildFixture(t)
+	h := withWeb(&fieldAPI{Handler: http.NotFoundHandler(), arrival: func() (string, bool) {
+		return `a"</script>`, true
+	}}, dir)
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/", nil))
+	if !strings.Contains(w.Body.String(), `const arrivalOrigin = "a\"\u003c/script\u003e";`) {
+		t.Fatal(w.Body.String())
+	}
 }

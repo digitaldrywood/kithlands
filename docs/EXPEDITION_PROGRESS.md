@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 27 · Preparing the saved homeland
+
+Build 26455 prepares the current homeland even when the leader is a visitor. The browser prepares 269 graphics programs for Fenn, 264 for Rook and 207 shared programs elsewhere. Both specific lists matched separate captures in source and order. The archive shares 321 unique programs and weighs 130,113 bytes compressed, 1,385,112 decoded. Reloads used local samples and skipped the archive.
+
+In [Chrome on a simulated 20 Mbps connection](proofs/expedition-tailor-KlswGhKl/graphics.csv), first reveal went from 18.02 to 17.18 seconds at Glasshouse Hollow and 18.02 to 16.29 at Ashfall Orchard. Synchronous graphics checks fell by 519 and 850 ms. Downloads also finished earlier, so the whole difference cannot be attributed to graphics. The [inspected captures](proofs/expedition-tailor-KlswGhKl/graphics.webp) show first reveal and reload for 26452, then 26455. Further physical tablet measurements are outstanding.
+
+Run node client/e2e/expedition-return.mjs 26455 fenn --tablet --graphics --verify-seed and repeat for rook. Mira used the shared 207 on cold arrival and skipped the download on reload with --timing --graphics --verify-seed. The early count measures the first synchronous group of links. Go TestWebBuild cases and 21 Node shader and region checks passed. The [standalone browser package](../client/tmp/Kithlands-Browser-APaUJAlO/) passed two [Black Flood attempts](proofs/expedition-tailor-KlswGhKl/flood.webp) with automated touch input. This does not establish human reaction time.
+
 ## December 26 · Sound after arrival
 
 Build 26452 requests the eight ambient loops after the field appears. With the new clothing packs, first reveal transferred 1,370,262 fewer bytes for Fenn and 1,338,682 fewer for Rook. [Chrome measurements](proofs/expedition-tailor-KlswGhKl/loading.csv) on a simulated 20 Mbps, 60 ms connection show little change in time to play. Both regions still took about 18 seconds. The [comparison](proofs/expedition-tailor-KlswGhKl/fields.webp) shows cold and reload for 26450 on the left, then cold and reload for 26452 on the right. Each sample used node client/e2e/expedition-return.mjs with the port, hero and --tablet --graphics.
