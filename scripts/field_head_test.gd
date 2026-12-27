@@ -235,7 +235,29 @@ func _neighbors_gallery(out: String) -> void:
 	stage.free()
 
 
+func _check_party_portraits() -> void:
+	var hud := preload("res://field_hud.gd").new()
+	root.add_child(hud)
+	var studio := hud.cameos
+	for id in ["alden", "mira", "rook"]:
+		studio.remember({"hero_id": id, "headwear": "laurel"})
+	studio.leader = "rook"
+	var key: String = studio.current.rook
+	_check(studio._next_key() == key, "leader in last slot waited for companions")
+	var portrait := GradientTexture1D.new()
+	hud._rail_layout.assign([1])
+	studio._finish(key, portrait)
+	_check(hud.portrait("rook") == portrait and hud._rail_layout.is_empty(), "portrait waited for another snapshot")
+	_check(studio._next_key() == studio.current.alden, "cached leader blocked companion portraits")
+	studio.leader = "mira"
+	_check(studio._next_key() == studio.current.mira, "handoff did not reprioritize pending portraits")
+	studio.gallery.erase(key)
+	studio.current.clear()
+	hud.free()
+
+
 func _run() -> void:
+	_check_party_portraits()
 	if "--neighbors" in OS.get_cmdline_user_args():
 		var out := OS.get_environment("STUDIO_OUT")
 		if out.is_empty() or not DirAccess.dir_exists_absolute(out) or not DirAccess.get_files_at(out).is_empty():

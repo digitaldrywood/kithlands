@@ -284,6 +284,7 @@ func _input(event: InputEvent) -> void:
 
 func _ready() -> void:
 	add_child(cameos)
+	cameos.party_portrait_ready.connect(_redraw)
 	add_child(reticle)
 	add_child(sheet)
 	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -969,6 +970,7 @@ func refresh(data: Dictionary) -> void:
 	var previous_foe := foe
 	var same_leader: bool = info.get("leader", -1) == data.leader
 	info = data
+	cameos.leader = data.party[int(data.leader)].get("hero_id", "")
 	attackers = PARTY_FRAME.attackers(data, distant_attackers)
 	tracked = preload("res://field_journal.gd").tracked(info)
 	foe = {}

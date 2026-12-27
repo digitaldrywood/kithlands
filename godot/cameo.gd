@@ -1,6 +1,7 @@
 extends Node
 ## One portrait per distinct appearance. Discard both render targets after capture.
 signal draft_changed
+signal party_portrait_ready
 const HEADS := {
 	"alden": [1.758, .435, "385b80"],
 	"rook": [1.74, .56, "9f4426"],
@@ -15,6 +16,7 @@ const HEADS := {
 static var gallery := {}
 static var current := {}
 var work := {}
+var leader := ""
 var _helmets := {}
 var rendering := false
 # A separate studio belongs to the creator. Its disposable portraits
@@ -111,13 +113,18 @@ func _frame(camera: Camera3D, rig: Node3D, hero: String, helmet: MeshInstance3D)
 	camera.size = span
 
 
+func _next_key() -> String:
+	var preferred: String = current.get(leader, "")
+	return preferred if not drafts_only and work.has(preferred) else work.keys()[0]
+
+
 func _process(_delta: float) -> void:
 	if work.is_empty():
 		set_process(false)
 		return
 	if rendering:
 		return
-	var key: String = work.keys()[0]
+	var key := _next_key()
 	var parts := key.split("/")
 	var hero := parts[0]
 	if drafts_only and _wanted.get(hero) != key:
@@ -165,6 +172,14 @@ func _process(_delta: float) -> void:
 	for n in 3:
 		await RenderingServer.frame_post_draw
 	var portrait := ImageTexture.create_from_image(frame.get_texture().get_image())
+	frame.queue_free()
+	stage.queue_free()
+	_finish(key, portrait)
+	rendering = false
+
+
+func _finish(key: String, portrait: Texture2D) -> void:
+	var hero := key.get_slice("/", 0)
 	if drafts_only:
 		if _wanted.get(hero) == key:
 			drafts[hero] = portrait
@@ -180,9 +195,8 @@ func _process(_delta: float) -> void:
 		if is_instance_valid(button) and button.get_meta("cameo", "") == key:
 			button.icon = portrait
 	work.erase(key)
-	frame.queue_free()
-	stage.queue_free()
-	rendering = false
+	if not drafts_only and current.get(hero) == key:
+		party_portrait_ready.emit()
 
 
 func _portrait_ready(_id: String, success: bool, key: String) -> void:
