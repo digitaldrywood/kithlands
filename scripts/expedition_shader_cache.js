@@ -1,0 +1,159 @@
+if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
+  const maxPairs = 320;
+  const maxBytes = 2 * 1024 * 1024;
+  const maxStage = 256 * 1024;
+  const maxTotal = 48 * 1024 * 1024;
+  const key = "/kithlands-arrival-shaders";
+  let session;
+
+  function spatial(code) {
+    return code.startsWith("#version 300 es\n#define DISABLE_REFLECTION_PROBE\n") ||
+      code.startsWith("#version 300 es\n#define DISABLE_LIGHTMAP\n");
+  }
+
+  function release(s) {
+    for (const entry of s.programs) {
+      if (!entry.used) s.gl.deleteProgram(entry.program);
+    }
+    for (const list of s.pending.values()) {
+      for (const item of list) s.gl.deleteShader(item.shader);
+    }
+    s.programs.length = 0;
+    s.pending.clear();
+  }
+
+  function restore(s, data) {
+    const { blocks, pairs } = data;
+    if (!Array.isArray(blocks) || !Array.isArray(pairs) || !pairs.length || pairs.length > maxPairs) return;
+    let total = 0;
+    function decode(indices) {
+      if (!Array.isArray(indices) || indices.length > 1024) throw Error();
+      let size = 0;
+      const code = indices.map((index) => {
+        const text = blocks[index];
+        if (!Number.isInteger(index) || typeof text !== "string") throw Error();
+        size += text.length + 2;
+        if (size > maxStage) throw Error();
+        return text;
+      }).join("\n\n");
+      total += size;
+      if (total > maxTotal || !spatial(code)) throw Error();
+      return code;
+    }
+    const sources = pairs.map((pair) => {
+      if (!Array.isArray(pair) || pair.length !== 2) throw Error();
+      return pair.map(decode);
+    });
+    const gl = s.canvas.getContext("webgl2", { alpha: false, antialias: false, preserveDrawingBuffer: true });
+    if (!gl || gl.isContextLost() || !gl.getExtension("KHR_parallel_shader_compile")) return;
+    s.gl = gl;
+    for (const [left, right] of sources) {
+      const entry = { program: gl.createProgram(), used: false };
+      if (!entry.program) throw Error();
+      s.programs.push(entry);
+      function prepare(type, code) {
+        const shader = gl.createShader(type);
+        if (!shader) throw Error();
+        if (!s.pending.has(code)) s.pending.set(code, []);
+        s.pending.get(code).push({ shader, type, entry });
+        gl.shaderSource(shader, code);
+        gl.compileShader(shader);
+        gl.attachShader(entry.program, shader);
+        return shader;
+      }
+      entry.a = prepare(gl.FRAGMENT_SHADER, left);
+      entry.b = prepare(gl.VERTEX_SHADER, right);
+      gl.linkProgram(entry.program);
+    }
+  }
+
+  async function start(canvas, engine, pack) {
+    if (session || !/^kith-[a-f0-9]{64}$/.test(engine) || !/^kith-[a-f0-9]{64}\.pck$/.test(pack)) return;
+    const s = session = {
+      canvas, version: "1/" + engine + "/" + pack,
+      pending: new Map(), programs: [], sources: new WeakMap(),
+      blocks: new Map(), pairs: [], total: 0,
+    };
+    try {
+      const store = await caches.open("kithlands-shaders");
+      if (session !== s || s.drawing) return;
+      s.store = store;
+      const response = await store.match(key);
+      if (!response || response.headers.get("X-Build") !== s.version) return;
+      const body = await response.blob();
+      if (body.size > maxBytes) return;
+      const data = JSON.parse(await body.text());
+      if (session === s && !s.drawing) restore(s, data);
+    } catch {
+      release(s);
+    }
+  }
+
+  function take(gl, type, code) {
+    const s = session;
+    if (!s || gl.canvas !== s.canvas) return;
+    s.drawing = true;
+    if (gl !== s.gl || gl.isContextLost()) return;
+    const list = s.pending.get(code);
+    if (list?.[0]?.type !== type) return;
+    const item = list.shift();
+    if (!list.length) s.pending.delete(code);
+    return item;
+  }
+
+  function record(gl, shader, type, code) {
+    const s = session;
+    if (!s?.store || gl.canvas !== s.canvas || s.pairs.length >= maxPairs) return;
+    if (type !== undefined && code.length + 2 <= maxStage && spatial(code)) {
+      s.sources.set(shader, { type, code });
+    } else {
+      s.sources.delete(shader);
+    }
+  }
+
+  function capture(gl, a, b) {
+    const s = session;
+    if (!s?.store || s.pairs.length >= maxPairs) return;
+    const left = s.sources.get(a), right = s.sources.get(b);
+    if (!left || !right || left.type !== gl.FRAGMENT_SHADER || right.type !== gl.VERTEX_SHADER) return;
+    if (!s.supported) {
+      const attrs = gl.getContextAttributes();
+      if (!attrs || attrs.alpha || attrs.antialias || !attrs.preserveDrawingBuffer ||
+          !attrs.depth || attrs.stencil || !attrs.premultipliedAlpha ||
+          !gl.getExtension("KHR_parallel_shader_compile")) {
+        s.store = null;
+        return;
+      }
+      s.supported = true;
+    }
+    s.total += left.code.length + right.code.length + 4;
+    if (s.total > maxTotal) return;
+    function encode(code) {
+      return code.split("\n\n").map((block) => {
+        if (!s.blocks.has(block)) s.blocks.set(block, s.blocks.size);
+        return s.blocks.get(block);
+      });
+    }
+    s.pairs.push([encode(left.code), encode(right.code)]);
+    s.sources.delete(a);
+    s.sources.delete(b);
+  }
+
+  function finish(save) {
+    const s = session;
+    session = null;
+    if (!s) return;
+    const matched = s.programs.filter((entry) => entry.used).length;
+    release(s);
+    if (!save || !s.store || !s.pairs.length || matched >= s.pairs.length * .95) return;
+    try {
+      const body = new Blob([JSON.stringify({ blocks: [...s.blocks.keys()], pairs: s.pairs })]);
+      if (body.size > maxBytes) return;
+      return s.store.put(key, new Response(body, { headers: { "X-Build": s.version } })).catch(() => {});
+    } catch {
+      return;
+    }
+  }
+
+  return { start, take, record, capture, finish };
+})();

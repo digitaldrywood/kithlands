@@ -81,7 +81,7 @@ def batch_shaders(source: str) -> str:
         raise ValueError("unrecognized shader bindings")
     for old, new in replacements:
         source = source.replace(old, new)
-    return source
+    return source + "\n" + Path(__file__).with_name("expedition_shader_cache.js").read_text()
 
 
 if __name__ == "__main__":

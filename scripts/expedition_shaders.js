@@ -1,4 +1,5 @@
 const fieldShaders = (() => {
+  const cache = globalThis.kithlandsShaderCache;
   const fresh = new WeakMap();
   const candidates = new WeakMap();
   const compiled = new WeakSet();
@@ -29,13 +30,26 @@ const fieldShaders = (() => {
   }
 
   function source(gl, shader, code) {
+    const type = fresh.get(shader);
+    const result = stage(gl, shader, code, type);
+    cache?.record(gl, result, type, code);
+    return result;
+  }
+
+  function stage(gl, shader, code, type) {
     groups.delete(shader);
     linked.delete(shader);
     compiled.delete(shader);
     candidates.delete(shader);
-    const type = fresh.get(shader);
     fresh.delete(shader);
     if (type !== undefined) {
+      const cached = cache?.take(gl, type, code);
+      if (cached) {
+        gl.deleteShader(shader);
+        compiled.add(cached.shader);
+        linked.set(cached.shader, cached.entry);
+        return cached.shader;
+      }
       const batches = contexts.get(gl);
       const batch = batches?.get(type);
       if (batch) {
@@ -114,6 +128,7 @@ const fieldShaders = (() => {
       return handle;
     }
     const [a, b] = pair;
+    cache?.capture(gl, a, b);
     const ready = linked.get(a);
     if (ready && ready === linked.get(b) && ready.a === a && ready.b === b) {
       ready.used = true;

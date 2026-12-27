@@ -290,6 +290,7 @@ function armTimeout() {
 window.kithlandsReady = () => {
     if (started) return;
     started = true;
+    window.kithlandsShaderCache?.finish(true);
     clearTimeout(slow);
     arrival.style.opacity = 0;
     arrival.style.pointerEvents = 'none';
@@ -297,6 +298,7 @@ window.kithlandsReady = () => {
     setTimeout(() => arrival.remove(), 400);
 };
 function failed(error) {
+    window.kithlandsShaderCache?.finish(false);
     console.error(error);
     clearTimeout(slow);
     amount.textContent = '';
@@ -334,6 +336,10 @@ function launch() {
         }).then(() => {
             if (!started && retry.hidden) prepare('Opening your adventures…');
         }).catch(failed);
+        if (returningPlayer && new URLSearchParams(location.search).get('shaderCache') !== 'off') {
+            window.kithlandsShaderCache?.start(lookCanvas, executable, mainPack);
+            window.addEventListener('pagehide', () => window.kithlandsShaderCache?.finish(false), {once:true});
+        }
     } catch (error) {
         failed(error);
     }

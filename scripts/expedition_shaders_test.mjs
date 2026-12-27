@@ -189,3 +189,119 @@ test("an expired shader batch cannot be linked later", async () => {
   assert.equal(scheduler.link(gl, handle), handle);
   assert.equal(gl.links.length, 1);
 });
+
+const cacheScript = readFileSync(new URL("expedition_shader_cache.js", import.meta.url), "utf8");
+const engine = "kith-" + "a".repeat(64);
+const pack = "kith-" + "b".repeat(64) + ".pck";
+const fragment = "#version 300 es\n#define DISABLE_LIGHTMAP\n\nvoid main() {}";
+const vertex = fragment + "\n";
+
+function startup(store) {
+  const env = { queueMicrotask, caches: { open: async () => store }, Blob, Response };
+  env.window = env;
+  const api = runInNewContext(cacheScript + "\n" + script + "\nfieldShaders", env);
+  const cache = env.kithlandsShaderCache;
+  const gl = {
+    ...renderer(),
+    FRAGMENT_SHADER: 1,
+    VERTEX_SHADER: 2,
+    getContextAttributes: () => ({ preserveDrawingBuffer: true, depth: true, premultipliedAlpha: true }),
+    getExtension: (name) => name === "KHR_parallel_shader_compile",
+  };
+  gl.canvas = { getContext: () => gl };
+  function link(frag, vert) {
+    const handle = api.program(gl);
+    for (const [type, code] of [[1, frag], [2, vert]]) {
+      const shader = api.source(gl, api.create(gl, type), code);
+      api.compile(gl, shader);
+      api.attach(gl, handle, shader);
+    }
+    return api.link(gl, handle);
+  }
+  return { gl, cache, link };
+}
+
+async function savedShaders() {
+  const store = {
+    match: async () => store.response?.clone(),
+    put: async (_, response) => { store.response = response; },
+  };
+  const { gl, cache, link } = startup(store);
+  await cache.start(gl.canvas, engine, pack);
+  link(fragment, vertex);
+  link(fragment + " ", vertex + " ");
+  await cache.finish(true);
+  assert(store.response);
+  return store;
+}
+
+test("returning shader cache reuses exact pairs once and deletes unused GPU handles", async () => {
+  const { gl, cache, link } = startup(await savedShaders());
+  await cache.start(gl.canvas, engine, pack);
+  assert.equal(gl.links.length, 2);
+  const original = link(fragment, vertex);
+  assert.equal(original, gl.links[0]);
+  assert.notEqual(link(fragment, vertex), original);
+  await cache.finish(true);
+  assert.equal(gl.links.length, 3);
+  assert.equal(gl.programs.size, 2);
+  assert.equal(gl.live.size, 4);
+});
+
+test("changed shader stage, order, or lost context cannot use a cached link", async () => {
+  const store = await savedShaders();
+  for (const [left, right, lost] of [[fragment, vertex + "  "], [vertex, fragment], [fragment, vertex, true]]) {
+    const { gl, cache, link } = startup(store);
+    await cache.start(gl.canvas, engine, pack);
+    if (lost) gl.isContextLost = () => true;
+    const handle = link(left, right);
+    assert.equal(handle, gl.links[2]);
+    assert.deepEqual(handle.stages.map((item) => item.code), [left, right]);
+    cache.finish(false);
+    assert.equal(gl.programs.size, 1);
+    assert.equal(gl.live.size, 2);
+  }
+});
+
+test("shader cache declines old builds, malformed data, denied storage and late reads", async () => {
+  const saved = await savedShaders();
+  const headers = saved.response.headers;
+  for (const store of [
+    { match: async () => new Response("{}", { headers }) },
+    { match: async () => new Response("not JSON", { headers }) },
+    { match: async () => new Response(" ".repeat(2097153), { headers }) },
+    { match: saved.match, changed: true },
+    { match: async () => { throw Error(); }, put: async () => { throw Error(); } },
+  ]) {
+    const { gl, cache, link } = startup(store);
+    await cache.start(gl.canvas, engine, store.changed ? engine + ".pck" : pack);
+    assert.equal(gl.links.length, 0);
+    link(fragment, vertex);
+    await cache.finish(true);
+    assert.equal(gl.programs.size, 1);
+  }
+  const { gl, cache, link } = startup(saved);
+  const pending = cache.start(gl.canvas, engine, pack);
+  link(fragment, vertex);
+  await pending;
+  assert.equal(gl.links.length, 1);
+  cache.finish(false);
+});
+
+test("failed preparation and interrupted startup release all unclaimed resources", async () => {
+  const store = await savedShaders();
+  for (const mode of ["unsupported", "allocation", "cancel"]) {
+    const { gl, cache } = startup(store);
+    if (mode === "unsupported") gl.getExtension = () => null;
+    if (mode === "allocation") {
+      const create = gl.createShader;
+      gl.createShader = (type) => gl.live.size === 3 ? null : create(type);
+    }
+    await cache.start(gl.canvas, engine, pack);
+    assert.equal(gl.live.size, mode === "cancel" ? 4 : 0);
+    cache.finish(false);
+    cache.finish(false);
+    assert.equal(gl.programs.size, 0);
+    assert.equal(gl.live.size, 0);
+  }
+});
