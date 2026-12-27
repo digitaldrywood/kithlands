@@ -120,7 +120,15 @@ func TestThirdLevelPressure(t *testing.T) {
 					if e == nil || e.Level != 3 || f.heroLevel(h.ID) != 3 {
 						t.Fatal("invalid fixture", id, h.ID)
 					}
-					f.warp(e.add(point{-1.5, 0}))
+					start := e.add(point{-1.5, 0})
+					if id == "ravens" {
+						index, _ := f.liveFoe(id)
+						route := f.currentPatrol(index)
+						e.point = point{route.ToX, route.ToZ}
+						start = e.add(point{3.1, 0})
+					}
+					f.warp(start)
+					bat := f.foe("ferry")
 					_, armor, _, _, _ := f.memberBonuses(0)
 					absorb := (f.member(f.Progress, 0).ArmorAbsorb + armor) / 3
 					maxArmor = max(maxArmor, absorb)
@@ -136,8 +144,17 @@ func TestThirdLevelPressure(t *testing.T) {
 						cmd := fieldCommand{}
 						if active && i%8 == 0 && f.Casting.Remaining <= 0 {
 							cmd.Action = founderBasic(v)
+							for _, skill := range v.Skills {
+								if skill.Counter {
+									cmd.Action = skill.ID
+									break
+								}
+							}
 						}
 						v = pulse(f, cmd)
+						if bat.Chasing {
+							t.Fatal("the ferry bat joined the solo trial")
+						}
 						low = min(low, 100*f.Progress.HP[0]/f.member(f.Progress, 0).MaxHP)
 						if e.HP == 0 {
 							wins++
