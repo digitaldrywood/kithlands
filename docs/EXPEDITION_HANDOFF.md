@@ -22,7 +22,7 @@ The daylight comparisons use a common traveler in [Alden, Rook and Mira’s town
 
 All nine Mac starts passed creation, arrival, first quest and reload. The browser package decoded 47 scenes and 1,772 surfaces. See [campaign progression](EXPEDITION_PROGRESS.md#december-22--work-and-rewards-across-the-campaign), [save recovery](EXPEDITION_PROGRESS.md#december-17--save-and-recovery-audit), [loot pickup](EXPEDITION_PROGRESS.md#december-26--checking-both-loot-piles) and [combat retries](EXPEDITION_PROGRESS.md#december-26--a-second-interrupt-in-chrome).
 
-Start with player feedback on interrupt windows and difficulty. Next check the [tablet route](EXPEDITION_ANDROID.md#measure-the-browser-game-on-a-tablet), including workshops on slopes and controls after an interruption. [Chrome startup](proofs/expedition-deferred-oGQvEOuy/startup.csv) still takes about ten seconds on the test Mac and transfers roughly 30–31.5 MB by first reveal. Crowded melee can obscure individual actors. Large warning rings can reach behind the action bar.
+The [Android emulator run](EXPEDITION_PROGRESS.md#december-26--aftershock-on-android-with-godot-48) stalled during the first fight. Use Mac or Chrome for feedback on interrupt windows and difficulty. Next check the [tablet route](EXPEDITION_ANDROID.md#measure-the-browser-game-on-a-tablet), including workshops on slopes and controls after an interruption. [Chrome startup](proofs/expedition-deferred-oGQvEOuy/startup.csv) still takes about ten seconds on the test Mac and transfers roughly 30–31.5 MB by first reveal. Crowded melee can obscure individual actors. Large warning rings can reach behind the action bar.
 
 ## December 24 pause
 

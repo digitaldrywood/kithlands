@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Aftershock on Android with Godot 4.8
+
+QA_HEADLESS=1 QA_AFTERSHOCK=1 nice -n 15 scripts/expedition-android-qa.command play built the host and a 103,008,035-byte ARM64 debug APK from the same checkout at c6d50be2. The v2 and v3 signatures passed and installation succeeded on an isolated API 36 emulator. SHA-256 was 3a18163c8e9a28d58b37810046874f606d0293c7bcbaf58a95d5b30c5c1592ba. The emulator ran Guest ANGLE, Godot 4.8 Compatibility and a fresh image at 1280 × 800. The [first encounter frame](proofs/expedition-deferred-oGQvEOuy/next10.webp) shows full health and 2.3 seconds of warning. The party [fell](proofs/expedition-deferred-oGQvEOuy/fightafter.webp) after an attempted joystick dodge. Release spirit [reached the graveyard](proofs/expedition-deferred-oGQvEOuy/releaseguest.webp) and a [second swipe](proofs/expedition-deferred-oGQvEOuy/further.webp) moved the leader. Godot logged no script errors.
+
+This fails the responsiveness check. SurfaceFlinger reported a 101.71 second gap on the game surface during startup and intervals of 2.98 and 3.70 seconds around the first fight. The GL thread and ANGLE workers were busy. A later 126-interval spirit sample averaged 27.2 FPS, including a 738 ms hitch. The next overlapping sample included a 3.60 second hitch. These are debug emulator measurements at reduced scheduling priority with concurrent Mac activity. Do not extrapolate to tablet hardware. Compare compilation stalls on a physical device before selecting new renderer settings.
+
 ## December 26 · Thirty Mac circuits in motion
 
 The [Mac movement samples](proofs/expedition-deferred-oGQvEOuy/visits.csv) cover 30 circuits through nine private saves in one embedded Metal process on 1c35bb575. Run FIELD_PORT=26414 FIELD_STRIDE_STUDY=1 FIELD_LIVE_FRAMES=1 FIELD_LIVE_LAPS=30 FIELD_LIVE_NO_CAPTURE=1 scripts/expedition.command mac --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 1280x720 --max-fps 60 on an unused port. The five seconds of movement per visit yielded 80,725 frames and 13,968 server snapshots. Each visit has a median resident size from one-second process samples. No orphan nodes or engine errors were reported.
