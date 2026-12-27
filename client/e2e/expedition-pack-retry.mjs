@@ -23,7 +23,10 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const slot = Number(process.argv[2]);
 assert(Number.isInteger(slot) && slot > 1023 && slot < 65536);
 const build = join(root, "client/tmp/expedition-" + slot);
-const nextSlot = process.argv[3] && Number(process.argv[3]);
+const enemy = process.argv.includes("--enemy");
+const slots = process.argv.slice(3).filter((arg) => arg !== "--enemy");
+assert(slots.length <= 1);
+const nextSlot = slots.length ? Number(slots[0]) : undefined;
 let nextWeb;
 if (nextSlot !== undefined) {
   assert(Number.isInteger(nextSlot) && nextSlot > 1023 && nextSlot <= 65535);
@@ -44,11 +47,15 @@ if (nextSlot !== undefined) {
     }
   }
 }
-const { region } = JSON.parse(
+const manifest = JSON.parse(
   readFileSync(join(build, "game/hero_index.json"), "utf8"),
 );
-assert.match(region.hash, /^[a-f0-9]{64}$/);
-const file = "packs/" + region.hash + ".zip";
+const worlds = JSON.parse(
+  readFileSync(join(build, "game/world_index.json"), "utf8"),
+);
+const target = enemy ? manifest.bat : manifest.region;
+assert.match(target.hash, /^[a-f0-9]{64}$/);
+const file = "packs/" + target.hash + ".zip";
 const dir = mkdtempSync(join(root, "client/tmp/pack-retry-"));
 console.log(dir);
 const web = join(dir, "web");
@@ -60,7 +67,7 @@ try {
     mode: constants.COPYFILE_FICLONE,
   });
   const pack = join(web, file);
-  writeFileSync(pack, Buffer.alloc(region.bytes));
+  writeFileSync(pack, Buffer.alloc(target.bytes));
   server = spawn(
     join(build, "field"),
     [
@@ -97,11 +104,12 @@ try {
   await network.send("Network.enable");
   let hits = 0;
   let creates = 0;
+  let steps = 0;
   network.on("Network.responseReceived", ({ response }) => {
     if (response.url === url + file) {
       hits++;
       console.log(
-        "Field",
+        enemy ? "Bat" : "Field",
         hits,
         "HTTP",
         response.status,
@@ -111,6 +119,7 @@ try {
     }
   });
   page.on("request", (r) => {
+    if (r.url().startsWith(url + "step?")) steps++;
     if (
       r.method() === "POST" &&
       r.url().startsWith(url + "step?") &&
@@ -142,17 +151,31 @@ try {
     downloadThroughput: 3000000,
     uploadThroughput: 1000000,
   });
+  const scenery = enemy
+    ? Promise.all(
+        [manifest.region, worlds.alden].map(async ({ hash }) => {
+          const response = await page.waitForResponse(
+            (r) => r.url() === url + "packs/" + hash + ".zip",
+          );
+          assert(response.ok());
+          await response.finished();
+        }),
+      )
+    : null;
   const [bad] = await Promise.all([
     reply(),
     play(),
     page.mouse.click(1040, 613),
   ]);
+  const paused = steps;
   await shot("loading");
   await bad.finished();
   assert.equal(bad.status(), 200);
   assert.match(bad.headers()["cache-control"], /immutable/);
-  assert.equal((await bad.body()).length, region.bytes);
+  assert.equal((await bad.body()).length, target.bytes);
+  await scenery;
   await shot("rejected");
+  if (enemy) assert.equal(steps, paused, "Game advanced without its enemy rig");
   assert.equal(hits, 1);
   copyFileSync(join(build, "web", file), pack);
   const [second] = await Promise.all([reply(), page.mouse.click(640, 390)]);
@@ -181,7 +204,11 @@ try {
   await shot("restored");
   assert.equal(hits, 2, "Unexpected extra field download");
   assert.equal(creates, 1, "Unexpected character creation count");
-  console.log("PASS · Immutable field retry and reload");
+  console.log(
+    enemy
+      ? "PASS · Immutable enemy retry and reload"
+      : "PASS · Immutable field retry and reload",
+  );
 } finally {
   server?.kill();
   await closeProofBrowser(ctx, dir);

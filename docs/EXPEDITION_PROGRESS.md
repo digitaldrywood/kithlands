@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Enemy models on approach
+
+Six ordinary enemy models now load within 48 m. At 26 m a missing model stops gameplay until it arrives. The [original Fenn reveal](proofs/expedition-fauna-2uyqLxHN/base-cold-field.webp) transferred 31,855,663 bytes. The [new reveal](proofs/expedition-fauna-2uyqLxHN/fenn-cold-field.webp) transferred 30,944,569 in the same throttled Chrome tablet test. All 160 packed files matched byte for byte on the isolated build. A single run cannot establish typical startup time. Visiting the full world can cost six additional requests.
+
+Run node client/e2e/expedition-return.mjs 26374 fenn --tablet and repeat with alden --timing on the isolated build. On the combined build run node client/e2e/expedition-pack-retry.mjs 26370 --enemy and repeat without --enemy. Chrome [rejected a broken bat download](proofs/expedition-fauna-2uyqLxHN/retry-rejected.webp), waited without advancing the game and [restored the field](proofs/expedition-fauna-2uyqLxHN/retry-restored.webp) on retry. The error still says company for a missing creature. A staging check now rejects mismatched loaders after the intermediate 26376 build mixed old and new assets. Build 26370 passed the nine-face Chrome creation and reload check, 47 web scenes and 1,772 surfaces. The local signed Mac app passed all nine headless origin checks.
+
 ## December 26 · From Wolf rise to the ferry
 
 A level 3 pair who finished The second lantern can [ask Elin about the ferry](proofs/expedition-wolf-lyKgMwYo/ship-shore-lead.webp) and [take the shore route](proofs/expedition-wolf-lyKgMwYo/ship-shore-offer.webp). The letter remains optional. The two level 1 crossings are still easy for an overleveled party. The new route lets pairs fight at their own level without changing the enemies. After a reload all three pairings defeated two bats separately from the two wolves. They reached level 4 with 22.2 to 52.7 seconds in combat and no downs on seed 2048. The direct trio route took 7.1 combat seconds at the landing. On basic attacks 14 of 27 trios had a down including two wipes. One stationary team lost a member using skills. All 27 finished intact with movement and skills.
@@ -10,7 +16,7 @@ From server run KITHLANDS_FERRY_TRIOS=1 GOMAXPROCS=2 go test ./cmd/mill_preview 
 
 Alden’s ears now have a recessed bowl and a folded rim joined to the head. Changes to the brow, cheekbones, beard and neck are visible in [Metal](proofs/expedition-alden-dysZFvvE/metal.webp) and [Chrome](proofs/expedition-alden-dysZFvvE/chrome.webp), with the previous version above the new model. Compare the [portraits](proofs/expedition-alden-dysZFvvE/portraits.png) and [eye movement](proofs/expedition-alden-dysZFvvE/eyes.webp). The hair still has angular edges.
 
-Run python3 -B scripts/rebuild_field_art.py --only forge_heroes --blender /Applications/Blender.app/Contents/MacOS/Blender and repeat with --only forge_kin. All nine models reproduced exactly. The Alden GLB fell from 3,291,976 to 3,280,220 bytes. Run node scripts/field_validate_models.cjs for the 57 models. Zero errors and three existing wardrobe warnings. Expression and gaze checks passed across nine heads and four presets. Run node client/e2e/expedition-headwear.mjs 26376 --faces for the creation view.
+Run python3 -B scripts/rebuild_field_art.py --only forge_heroes --blender /Applications/Blender.app/Contents/MacOS/Blender and repeat with --only forge_kin. All nine models reproduced exactly. The Alden GLB fell from 3,291,976 to 3,280,220 bytes. Run node scripts/field_validate_models.cjs for the 57 models. Zero errors and three existing wardrobe warnings. Expression and gaze checks passed across nine heads and four presets. Run node client/e2e/expedition-headwear.mjs 26370 --faces for the combined creation view and save reload.
 
 ## December 26 · Getting control back in combat
 

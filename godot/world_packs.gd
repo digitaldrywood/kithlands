@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Native builds and ordinary editor exports have all meshes on disk.
 const ACTOR_RADIUS := 26.
 const RELEASE_RADIUS := 35.
+const ENCOUNTER_RIGS := ["archivist", "bat", "boss", "goblin", "kiln_newt", "reef_mantis", "slime", "wolf"]
+const REGALIA := ["sovereigns", "sentinels", "river_crowns"]
 const HIDE_KIT := preload("res://field_hide.gd")
 const TERRAIN_TILE := 20
 const VALE_APPROACH := 230.
@@ -261,7 +263,7 @@ func _encounter(at: Dictionary, entity: Dictionary, contract := "") -> void:
 	if distance > 48. * 48.:
 		return
 	var model: String = entity.get("model", entity.kind)
-	if model in ["boss", "archivist"]:
+	if model in ENCOUNTER_RIGS:
 		_scout(model, distance, ACTOR_RADIUS)
 	if model in HIDE_KIT.NATIVE_FAUNA:
 		return
@@ -285,7 +287,7 @@ func _scout(pack: String, distance_squared: float, radius: float) -> void:
 
 
 func _missing_encounters() -> bool:
-	for pack in ["boss", "archivist", "sovereigns", "sentinels", "river_crowns"]:
+	for pack in ENCOUNTER_RIGS + REGALIA:
 		if heroes.missing.has(pack):
 			return true
 	return false

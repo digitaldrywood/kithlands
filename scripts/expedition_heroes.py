@@ -13,8 +13,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 FIELD = [
     *(f"assets/{name}.glb" for name in (
         "region", "civic", "specimens", "hedgerow", "artisan",
-        "bat", "goblin", "kiln_newt", "menagerie",
-        "reef_mantis", "slime", "wolf",
+        "menagerie",
         "buried", "region_vault", "verge", "crop", "plot",
     )),
     *(f"surfaces/{name}.png" for name in ("pelt", "oak", "cleft", "moraine", "millrace", "swell")),
@@ -74,7 +73,10 @@ def pack_sources(origins: Path) -> dict[str, list[str]]:
     packs["talent_art"] = ["gallery/talents.webp", "gallery/talent_icons.webp"]
     specimens = Path(__file__).resolve().parents[1] / "godot/specimens"
     packs["specimen_art"] = [f"specimens/{file.name}" for file in sorted(specimens.glob("*.webp"))]
-    for model in ("archivist", "boss", "sovereigns", "sentinels", "river_crowns"):
+    for model in (
+        "archivist", "bat", "boss", "goblin", "kiln_newt", "reef_mantis", "slime", "wolf",
+        "sovereigns", "sentinels", "river_crowns",
+    ):
         packs[model] = [f"assets/{model}.glb"]
     packs["region"] = FIELD
     packs["vale"] = VALE
@@ -103,6 +105,9 @@ def check_startup_preloads(game: Path, packs: dict[str, list[str]]) -> None:
 
 def export(root: Path, origins: Path) -> None:
     game = root / "game"
+    loader = Path(__file__).resolve().parents[1] / "godot/world_packs.gd"
+    if (game / loader.name).read_bytes() != loader.read_bytes():
+        raise ValueError("The landscape loader changed during staging. Restart the Web build.")
     output = root / "web" / "packs"
     manifest = {}
     packs = pack_sources(origins)

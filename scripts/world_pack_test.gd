@@ -83,9 +83,8 @@ func check_heroes(directory: String) -> void:
 		check(field.open(path) == OK, path)
 		var files := field.get_files()
 		var models := vale_models if id == "vale" else [
-			"region", "civic", "specimens", "hedgerow", "artisan", "bat",
-			"goblin", "kiln_newt", "menagerie", "reef_mantis",
-			"slime", "wolf", "buried", "region_vault", "verge", "crop", "plot"
+			"region", "civic", "specimens", "hedgerow", "artisan", "menagerie",
+			"buried", "region_vault", "verge", "crop", "plot"
 		]
 		var surfaces := [] if id == "vale" else ["pelt", "lithic", "sward", "strandline", "leaflets", "oak", "cleft", "moraine", "millrace", "swell"]
 		var tracks := [] if id == "vale" else ["river", "grove", "reef", "cavern", "caldera", "drizzle", "wind", "night"]
@@ -148,10 +147,12 @@ func check_heroes(directory: String) -> void:
 		index.erase("specimen_art")
 	var mounts := index.keys().filter(func(id): return id.begins_with("mount_"))
 	check(mounts.size() == 9, "Expected nine mount rigs")
-	check(index.has("boss") and index.has("archivist"), "Missing encounter rigs")
-	for library in ["sovereigns", "sentinels", "river_crowns"]:
+	const Packs := preload("res://world_packs.gd")
+	for rig in Packs.ENCOUNTER_RIGS:
+		check(index.has(rig), "Missing encounter rig " + rig)
+	for library in Packs.REGALIA:
 		check(index.has(library), "Missing regalia " + library)
-	check(index.size() - mounts.size() == 13, "Expected eight optional heroes, two encounters and three regalia libraries")
+	check(index.size() - mounts.size() == 8 + Packs.ENCOUNTER_RIGS.size() + Packs.REGALIA.size(), "Unexpected number of hero or encounter packs")
 	for id in index:
 		var path := directory.path_join(str(index[id].hash) + ".zip")
 		check(FileAccess.get_sha256(path) == index[id].hash, path)

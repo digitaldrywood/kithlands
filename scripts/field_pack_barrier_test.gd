@@ -44,9 +44,23 @@ func _run() -> void:
 	packs.bar = ProgressBar.new()
 	for control in [packs.message, packs.retry, packs.bar]:
 		packs.add_child(control)
-	for pack in ["boss", "archivist", "sovereigns", "sentinels", "river_crowns"]:
+	for pack in packs.ENCOUNTER_RIGS + packs.REGALIA:
 		packs.heroes.missing = {pack: {}}
 		assert(packs._missing_encounters())
+	for rig in ["bat", "goblin", "kiln_newt", "reef_mantis", "slime", "wolf"]:
+		packs.heroes.missing = {rig: {}}
+		packs.heroes.listeners = {rig: []}
+		var origin := {"x": 0., "z": 0.}
+		var creature := {"x": 0., "z": 49., "kind": rig}
+		packs._encounter(origin, creature)
+		assert(packs.heroes.listeners[rig].is_empty() and packs.assembling.is_empty())
+		creature.z = 48.
+		packs._encounter(origin, creature)
+		assert(packs.heroes.listeners[rig].size() == 1 and packs.assembling.is_empty())
+		creature.z = packs.ACTOR_RADIUS
+		packs._encounter(origin, creature)
+		assert(packs.assembling.has(rig) and packs.heroes.listeners[rig].size() == 1)
+		packs.assembling.clear()
 	packs.heroes.missing = {"boss": {}, "archivist": {}}
 	packs.heroes.listeners = {"boss": [], "archivist": []}
 	var leader := {"x": 3., "z": 7.}
@@ -167,6 +181,29 @@ func _run() -> void:
 		packs.add_child(control)
 	packs.summon.hide()
 	packs.index = {"frontier": {}}
+	for promoted in [false, true]:
+		game.received.clear()
+		packs.scouted.erase("wolf")
+		packs.heroes.missing = {"wolf": {"bytes": 300}}
+		packs.heroes.listeners = {"wolf": []}
+		var hunter := {"x": 29., "z": 7., "kind": "warden_hound", "model": "wolf"}
+		var frame := {"leader": 0, "party": [{"hero_id": "alden", "x": 3., "z": 7.}], "enemies": [hunter]}
+		if promoted:
+			hunter.x = 42.
+			assert(not packs.waiting(frame, {}) and game.link.is_processing())
+			assert(packs.heroes.listeners.wolf.size() == 1)
+			hunter.x = 29.
+		assert(packs.waiting(frame, {}) and not game.link.is_processing())
+		packs._joined("wolf", false)
+		assert(packs.retry.visible and game.received.is_empty() and not game.link.is_processing())
+		packs._retry()
+		assert(game.link.is_processing() and game.received == [frame])
+		assert(packs.waiting(frame, {}) and not game.link.is_processing())
+		packs.heroes.missing.erase("wolf")
+		packs._joined("wolf", true)
+		await _draw_ready_frame()
+		assert(game.link.is_processing() and game.received == [frame, frame])
+		assert(not packs.waiting(frame, {}))
 	for order in ["fast", "slow", "failed", "startup", "mixed"]:
 		game.booted = order != "startup"
 		game.received.clear()
