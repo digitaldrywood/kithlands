@@ -2,6 +2,8 @@
 
 ## December 27 · Preparing Kingfisher Vale
 
+The host built from 82288dd6a serves 26470 on 19728. The live shader archive matched the release byte for byte. All seven packaged drill and practice saves started on private ports. Additional unthrottled Chrome cold starts and reloads for Alden and Kest passed with --graphics --verify-seed. I inspected the field HUD and surrounding scene in both visits.
+
 The first [trio arrival](proofs/expedition-vale-1hv0TMgE/trio70.webp) in Chrome at 20 Mbps and 60 ms latency took 17.26 seconds, down from 18.23. The [solo ferry save](proofs/expedition-vale-1hv0TMgE/solo70.webp) took 16.28 seconds, down from 16.86. [Eight visits](proofs/expedition-vale-1hv0TMgE/loads.csv) include slower and faster reloads. The solo reload regressed by 99 ms and the trio improved by 400 ms. Each case was sampled once per build. The tests used a 1024 × 640 touch viewport on a Mac, so these numbers do not establish tablet performance.
 
 The host identifies the Vale from its authored areas. The seeded build captures a real Rook, Mira and Alden checkpoint in addition to the nine homeland visits. The initial Vale batch increased from 207 to 320 programs. The archive is 151,218 bytes. Browser shader and program checks fell from 1.96 to 0.86 seconds for the trio and 1.91 to 0.92 for the ferry. The vault and distant regions retain the shared list. No texture resolution changed.
