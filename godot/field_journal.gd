@@ -46,8 +46,8 @@ const NOTES := [
 			"Tap Look to face a foe. Tap to attack, then again to pursue. Hold a skill for details."
 		),
 		(
-			"Auto-attacks start in range. Dodge red circles or use Daze at level 3."
-			+ " Parties need a tank for Daze. Shading shows cooldown."
+			"Auto-attacks start in range. Move out of red circles or press the teal arrow to run clear."
+			+ " A level 3 tank can interrupt with Daze. Shading shows cooldown."
 		)
 	],
 	[

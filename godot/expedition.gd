@@ -1252,6 +1252,11 @@ func handle_click(event: InputEventMouseButton) -> void:
 			if ground != null:
 				navigate(Vector2(ground.x, ground.z))
 		return
+	if event.button_index == MOUSE_BUTTON_LEFT:
+		var exit: Vector2 = hud.reticle.escape_at(mouse)
+		if exit.is_finite():
+			navigate(exit)
+			return
 	var hit := _pick_field(mouse, prior)
 	if not hit.is_empty():
 		_apply_field_hit(hit, mouse, event.button_index == MOUSE_BUTTON_RIGHT, event.shift_pressed)

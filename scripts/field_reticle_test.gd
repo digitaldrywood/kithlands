@@ -400,6 +400,11 @@ func _stacked_party(scene: Dictionary, numbers: Node2D) -> void:
 	hud.info.leader = 0
 	hud.danger = 0
 	var front: Dictionary = hud.info.party[0]
+	var goal := Vector2(0., 3.)
+	check(Focus.live_escape(hud.info, .1, "0", goal) == goal, "escape did not use the server destination")
+	check(not Focus.live_escape(hud.info, .6, "0", goal).is_finite(), "expired escape still active")
+	check(not Focus.live_escape(hud.info, .1, "1", goal).is_finite(), "escape survived a leader change")
+	check(not Focus.live_escape(hud.info, .1, "0", -goal).is_finite(), "escape crossed to a different route")
 	front.impact_lethal = false
 	front.impact_damage = 12
 	check(not Focus.exposure_marks(scene, area, [])[0].tip.is_finite(), "single routine hit grew an arrow")

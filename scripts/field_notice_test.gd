@@ -58,6 +58,19 @@ func _check_overlaps() -> void:
 	hud.info.incoming = first
 	assert(FOCUS.impact_prompt(hud).ends_with("Clear both circles  ·  2.5 m"))
 	hero.erase("dodge_exit")
+	assert(FOCUS.impact_prompt(hud) == "[5] Daze  •  Move clear")
+	hud.touch = true
+	assert(FOCUS.impact_prompt(hud) == "Tap Daze  •  Move clear")
+	hud.touch = false
+	hud.foe = second
+	assert(FOCUS.impact_prompt(hud).ends_with("Clear both circles"))
+	hud.skills = [{"counter": true, "name": "Bulwark", "id": "guard"}]
+	second.exposed_slots = 3
+	assert(FOCUS.impact_prompt(hud).ends_with("Clear both circles"))
+	second.exposed_slots = 2
+	assert(FOCUS.impact_prompt(hud) == "[5] Bulwark  •  Move clear")
+	hud.foe = first
+	hud.skills[0].counter = false
 	assert(FOCUS.impact_prompt(hud).ends_with("Clear both circles"))
 	hud.info.enemies.append({"id": "third", "remaining": .2, "impact_slots": 2})
 	assert(FOCUS.impact_prompt(hud).ends_with("Clear all circles"))
@@ -103,6 +116,11 @@ func _run() -> void:
 	outside.erase("impact_slots")
 	assert(not FOCUS.covered_strike(outside, 0.))
 	assert(FOCUS.clear_instruction(outside, "Keep moving") == "Outside the circle")
+	var other := outside.merged({"id": "second", "remaining": .5}, true)
+	assert(FOCUS.clear_instruction(outside, "", [outside, other], .4) == "Outside both circles")
+	assert(FOCUS.clear_instruction(outside, "", [outside, other], .5) == "Outside the circle")
+	other.impact_slots = 1
+	assert(FOCUS.clear_instruction(outside, "", [outside, other], .4) == "Outside the circle")
 	var safe := outside.merged({"opening_clear": true})
 	assert(FOCUS.clear_instruction(safe, "Wait for the stun") == "Wait for the stun")
 	assert(FOCUS.clear_instruction(safe, "") == "Outside the circle")

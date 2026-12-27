@@ -25,7 +25,8 @@ assert(
   "Provide the build's FIELD_PORT",
 );
 const doubleCircle = process.argv.includes("--double-circle");
-const escapeRings = process.argv.includes("--escape");
+const arrow = process.argv.includes("--arrow");
+const escapeRings = arrow || process.argv.includes("--escape");
 if (escapeRings) assert(doubleCircle, "Use --escape with --double-circle");
 const chain = doubleCircle || process.argv.includes("--chain");
 const ripple = process.argv.includes("--ripple");
@@ -1638,11 +1639,16 @@ try {
           frame.rings.every(
             ([, cx, cz, radius]) => Math.hypot(a - cx, b - cz) > radius,
           );
-        if (tall) await page.touchscreen.tap(603, 845);
+        if (arrow) {
+          if (tall) await page.touchscreen.tap(516, 661);
+          else await page.mouse.click(673, 444);
+        } else if (tall) await page.touchscreen.tap(603, 845);
         else await page.mouse.click(769, 574);
         const walked = await waitFor((f) => f.walkTo || !f.timers[0]);
         assert(walked.walkTo, "Ground input never reached the field");
         const [gx, gz] = walked.walkTo;
+        if (arrow)
+          assert(Math.hypot(gx - x, gz - z) < 0.01, "Missed the escape marker");
         const alignment =
           ((gx - px) * (x - px) + (gz - pz) * (z - pz)) /
           (Math.hypot(gx - px, gz - pz) * Math.hypot(x - px, z - pz));

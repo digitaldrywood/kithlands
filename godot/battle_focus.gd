@@ -499,9 +499,18 @@ static func covered_strike(foe: Dictionary, age: float) -> bool:
 	)
 
 
-static func clear_instruction(foe: Dictionary, warning: String) -> String:
+static func clear_instruction(foe: Dictionary, warning: String, enemies: Array = [], age := 0.) -> String:
 	if foe.get("opening_clear") and warning:
 		return warning
+	var circles := 0
+	for enemy in enemies:
+		if enemy.get("remaining", 0.) <= age or enemy.get("radius", 0.) <= 0. or not enemy.get("cast", ""):
+			continue
+		if enemy.get("impact_slots", 0) or enemy.get("exposed_slots", 0) or enemy.get("pulse_risk", false):
+			return "Outside the circle"
+		circles += 1
+	if circles == 2:
+		return "Outside both circles"
 	return "Outside the circle"
 
 
@@ -563,6 +572,18 @@ static func lethal_combo(hud, compact := false) -> String:
 	return "" if totals.is_empty() else "Lethal  ·  " + "   ".join(totals)
 
 
+static func _counter_action(hud, slots: int) -> String:
+	for i in hud.skills.size():
+		var skill: Dictionary = hud.skills[i]
+		if not skill.get("counter", false):
+			continue
+		if skill.id == "guard" and not skill.get("aoe", false) and (slots & (slots - 1)) != 0:
+			break
+		var key := "Tap" if hud.touch else "[%s]" % hud.action_keys[i]
+		return "%s %s" % [key, skill.name]
+	return ""
+
+
 static func impact_prompt(hud) -> String:
 	var other := incoming_cast(hud)
 	var danger: Dictionary = other if other else hud.foe
@@ -585,6 +606,10 @@ static func impact_prompt(hud) -> String:
 				var exit: Dictionary = hero.dodge_exit
 				var distance := Vector2(exit.x - hero.x, exit.z - hero.z).length()
 				prompt += "  ·  %.1f m" % distance
+			elif hud.foe.get("remaining", 0.) > hud.age and (int(hud.foe.get("exposed_slots", 0)) & (1 << int(hud.info.leader))):
+				var counter := _counter_action(hud, int(hud.foe.exposed_slots))
+				if counter:
+					return "%s  •  Move clear" % counter
 			return "%s  •  %s" % [exposed, prompt]
 	var response := _escape_prompt(hud.info, danger) if threatened else "Leave the circle"
 	if not threatened:
@@ -610,17 +635,11 @@ static func impact_prompt(hud) -> String:
 					response = "Tap %s’s portrait" % name if hud.touch else "%s to control %s" % [switch_key, name]
 	if other:
 		return "%s  •  %s" % [exposed, response]
-	for i in hud.skills.size():
-		var skill: Dictionary = hud.skills[i]
-		if not skill.get("counter", false):
-			continue
-		if skill.id == "guard" and not skill.get("aoe", false) and (slots & (slots - 1)) != 0:
-			break
-		var key := "Tap" if hud.touch else "[%s]" % hud.action_keys[i]
+	var counter := _counter_action(hud, slots)
+	if counter:
 		if not threatened:
-			return "Protect %s  •  %s %s" % [exposed, key, skill.name]
-		response = "%s %s  or move clear" % [key, skill.name]
-		break
+			return "Protect %s  •  %s" % [exposed, counter]
+		response = "%s  or move clear" % counter
 	return "%s  •  %s" % [exposed, response]
 
 
@@ -727,7 +746,7 @@ static func draw_notice(hud, warning: String = "") -> void:
 				break
 		text = "Move clear to avoid damage"
 	elif clear:
-		prompt = clear_instruction(hud.foe, warning)
+		prompt = clear_instruction(hud.foe, warning, hud.info.get("enemies", []), hud.age)
 		text = "" if prompt == warning else warning
 	var lines := PackedStringArray()
 	var widest := 0.

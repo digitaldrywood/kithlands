@@ -14,7 +14,31 @@ var look_tip := Rect2()
 var look_target := ""
 var _marker := Rect2()
 var _marked := ""
+var _escape_center := Vector2.INF
+var _escape_radius := 0.
+var _escape_leader := ""
+var _escape_goal := Vector2.INF
 var hover_id := ""
+
+
+func escape_at(mouse: Vector2) -> Vector2:
+	if not is_visible_in_tree() or not hud.sheet.visible or hud.danger == 2:
+		return Vector2.INF
+	if not _escape_center.is_finite() or mouse.distance_to(_escape_center) > _escape_radius:
+		return Vector2.INF
+	return live_escape(hud.info, hud.age, _escape_leader, _escape_goal)
+
+
+static func live_escape(info: Dictionary, age: float, leader: String, goal: Vector2) -> Vector2:
+	if not info.get("combat"):
+		return Vector2.INF
+	var member: Dictionary = info.party[int(info.leader)]
+	if member.id != leader or member.get("hp", 0) <= 0 or member.get("impact", 0.) <= age:
+		return Vector2.INF
+	if not member.has("dodge_exit"):
+		return Vector2.INF
+	var destination := Vector2(member.dodge_exit.x, member.dodge_exit.z)
+	return destination if destination.distance_to(goal) < .25 else Vector2.INF
 
 
 func hits_marker(mouse: Vector2, target: String) -> bool:
@@ -232,6 +256,7 @@ static func flight_tip(
 func _draw_focus(marks: Array[Dictionary]) -> void:
 	look_target = ""
 	_marked = ""
+	_escape_center = Vector2.INF
 	if hud.loot_button and not hud.info.get("combat", false):
 		var drop = game.drops.shortcut_marker(hud.loot_button)
 		if drop:
@@ -652,6 +677,11 @@ func _draw_exit(foot: Vector2, end: Vector2, r: float) -> void:
 	var axis := foot.direction_to(end)
 	var side := axis.orthogonal() * r * .62
 	var stroke := maxf(3.5, r * .21)
+	_escape_center = end - axis * r * .6
+	_escape_radius = maxf(r + 4., (24. if hud.touch else 17.) * hud.sheet.scale.x)
+	var hovered: bool = not hud.touch and get_viewport().get_mouse_position().distance_to(_escape_center) <= _escape_radius
+	Frames.roundel(self, _escape_center, r + 2., Color("102125ef"))
+	Frames.roundel(self, _escape_center, r + 1., Color("ffe38d") if hovered else Color("66ddcf"), true)
 	for i in 2:
 		var tip := end - axis * r * .62 * i
 		var base := tip - axis * r * .52
@@ -716,6 +746,8 @@ func _exposure() -> void:
 		var r: float = mark.radius
 		var fraction: float = mark.fraction
 		if mark.tip.is_finite():
+			_escape_leader = member.id
+			_escape_goal = Vector2(member.dodge_exit.x, member.dodge_exit.z)
 			_draw_exit(foot, mark.tip, mark.reach)
 		if not spot.is_finite():
 			continue
