@@ -2,12 +2,14 @@
 
 The [short swipe fix](EXPEDITION_PROGRESS.md#december-26--short-swipes-during-a-delayed-response) passed in the API 36 emulator under a delayed server response. The [December 26 Godot 4.8 run](EXPEDITION_PROGRESS.md#december-26--aftershock-on-android-with-godot-48) installed and reached combat. Startup and combat stalled on the emulator. The older measurements below use different builds and scenes.
 
+The [native settings comparison](EXPEDITION_PROGRESS.md#december-27--sun-shadows-on-android) on December 27 measured 10–12 FPS in Sol’s plaza on the emulator. The [cotton wick run](EXPEDITION_PROGRESS.md#december-27--a-cotton-wick-on-android) covers portrait pickup and rotating during a swipe.
+
 ## Measure the browser game on a tablet
 
-Connect one USB-authorized Android tablet with Chrome. Use the port of a local browser build, for example 26470. The runner starts its own server and temporary party. It does not install an APK or touch an existing character.
+Connect one USB-authorized Android tablet with Chrome. Use the port of a local browser build, for example 26483. The runner starts its own server and temporary party. It does not install an APK or touch an existing character.
 
 ```sh
-node scripts/expedition_android_metrics.mjs 26470 15
+node scripts/expedition_android_metrics.mjs 26483 15
 ```
 
 Open the printed localhost address in tablet Chrome. The timer starts at the first game-ready signal. Move with the stick, change the party leader, fight, rotate the tablet and try a two-finger gesture. Switch apps while moving. On return check for unwanted movement, then steer again. Repeat the route and reload once before the timer ends. For a manual check, try interrupting a seated pose, approaching a workshop near a slope and tapping it in portrait. Record what you saw separately.
@@ -61,23 +63,23 @@ Close the emulator or press Ctrl+C to end the session. The launcher removes the 
 
 ## Install the current build over USB
 
-The December 27 development package on this Mac is `client/tmp/expedition-android-qmeR7xOr`. Its ARM64 debug APK targets Android API 36 and requires API 24 or newer. The APK is 103,024,419 bytes with SHA-256 `302b03cd5084a292c430601ee73bde6f9e228a27769b372f2a13de75c6eb4687`. Android Build Tools 36.1.0 verified the v2 and v3 signatures and 16 KiB page alignment.
+The December 27 development package on this Mac is `client/tmp/expedition-android-TuWCZwqN`. Its ARM64 debug APK targets Android API 36 and requires API 24 or newer. The APK is 103,024,419 bytes with SHA-256 `f71426738060bf2a0deb32b9ef82f242bd1319707ca3d663f91577daf6df80ec`. Android Build Tools 36.1.0 verified the v2 and v3 signatures and 16 KiB page alignment.
 
-The bundled Apple silicon host passed signature verification. All 207 shared JSON files matched the checkout at `42a4f201f`. The preceding build’s [Android rotation test](EXPEDITION_PROGRESS.md#december-27--android-portrait-play) used a disposable three-hero save on API 36. Physical USB installation, touch response and tablet performance remain unverified.
+The bundled Apple silicon host passed signature verification. All 207 shared JSON files matched the checkout at `8261b4d3e`. The [Android rotation test](EXPEDITION_PROGRESS.md#december-27--android-portrait-play) used a disposable three-hero save on API 36. Physical USB installation, touch response and tablet performance remain unverified.
 
 Connect one USB-authorized ARM64 Android device. Open two terminals at the repository root with Android platform tools (`adb`) on your PATH. If a different build of `org.kithlands.fieldqa` is installed, use a fresh device or [play in Chrome](#measure-the-browser-game-on-a-tablet). Each export uses a different signing key.
 
 In the first terminal, start the bundled host. Leave it running and note the port number it prints.
 
 ```bash
-pair="$PWD/client/tmp/expedition-android-qmeR7xOr"
+pair="$PWD/client/tmp/expedition-android-TuWCZwqN"
 "$pair/field" -field -create -shared "$pair/shared" -port 0 -report-port -save "$pair/qa.json"
 ```
 
 In the second terminal, use the same folder and replace HOST_PORT with the printed number. The tablet reaches the host through the USB connection.
 
 ```bash
-pair="$PWD/client/tmp/expedition-android-qmeR7xOr"
+pair="$PWD/client/tmp/expedition-android-TuWCZwqN"
 adb -d install --no-incremental -t "$pair/field.apk" &&
   adb -d reverse --no-rebind tcp:18772 tcp:HOST_PORT &&
   adb -d shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p org.kithlands.fieldqa

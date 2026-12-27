@@ -1,5 +1,22 @@
 # Expedition production ledger
 
+## December 27 · Sun shadows on Android
+
+I kept Sol’s trio at the cotton wick in a 1280 × 800 API 36 emulator on the Performance preset with Guest ANGLE and the Godot Compatibility renderer. SurfaceFlinger frame rates use consecutive valid presentation timestamps in column two, excluding zeros and pending frames. Each settled sample covers 124–126 intervals. The host was also running automated tests.
+
+| 3D detail | Sun shadows | Mean FPS | Median interval | Longest gap |
+| --- | --- | ---: | ---: | ---: |
+| [85%](proofs/expedition-android-settings-xtjy9dST/solbase1.webp) | On | [10.24](proofs/expedition-android-settings-xtjy9dST/default1.tsv) | 94.6 ms | 295 ms |
+| [85%](proofs/expedition-android-settings-xtjy9dST/sunoff5.webp) | Off | [11.97](proofs/expedition-android-settings-xtjy9dST/shadows2.tsv) | 79.4 ms | 275 ms |
+| [70%](proofs/expedition-android-settings-xtjy9dST/scale70play.webp) | Off | [12.22](proofs/expedition-android-settings-xtjy9dST/small.tsv) | 81.2 ms | 250 ms |
+| [70%](proofs/expedition-android-settings-xtjy9dST/sunsmallplay.webp) | On | [11.26](proofs/expedition-android-settings-xtjy9dST/smallShadow.tsv) | 88.0 ms | 286 ms |
+
+The first switch to no shadows caused a [32.60 second gap](proofs/expedition-android-settings-xtjy9dST/shadows1.tsv) with busy ANGLE workers. The longest gap is excluded from the settled comparison. None of the tested settings reached 30 FPS. I kept the original defaults pending hardware measurements.
+
+## December 27 · Forge and archive entrances
+
+Brin’s foundry now has a riveted brass portal. Vara’s archive has a pointed arch and a crystal pendant. Compare the [old and new approaches](proofs/expedition-court-VCLUuvNr/entrances.webp) and [cutaway views](proofs/expedition-court-VCLUuvNr/inside.webp). Both doors still clear the path. Each uses one additional surface sharing the cutaway wall. The settlement test passed on both rendering methods. Browser build 26483 passed cold arrival and reload checks on both heroes. The live pack and shader seed on 19728 matched it byte for byte. Seven private play and drill fixtures initialized. Mac app 26484 passed signature verification, both starter quests and both save reloads in headless mode.
+
 ## December 27 · A cotton wick on Android
 
 With the debug APK from 42a4f201f on a headless API 36 tablet I joined Sol, Rook and Mira on a missed supply run. A [portrait tap on the wick](proofs/expedition-android-wick-gIT0Rb7S/step4.webp) at 5 m gave directions without moving the party. The [joystick approach](proofs/expedition-android-wick-gIT0Rb7S/step5.webp) brought up Twist a cotton wick at 2 m. Tapping it [started work](proofs/expedition-android-wick-gIT0Rb7S/step6.webp) and [advanced to the sunstone](proofs/expedition-android-wick-gIT0Rb7S/step7.webp) with one of two materials.
