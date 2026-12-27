@@ -114,13 +114,12 @@ const NOTES := [
 	[
 		"herb",
 		"Gather and make",
-		"Fishing, plants, crops and recipes",
-		"Click ripples at the bank, a plant or an ore deposit. Press F nearby to gather. K opens Crafting. Search and press Enter, then use the arrow keys to browse results. Tab moves to actions.",
-		"Tap ripples at the bank, a plant or an ore deposit. You can also use the nearby action.",
+		"Craft at the station shown on the recipe",
+		"Click a plant, ore or ripples. Stand still. F uses the first prompt. K opens Crafting.",
+		"Tap a plant, ore or ripples and stand still. Check the nearby action before tapping it.",
 		(
-			"Stand still to gather. In Crafting, open Trades to learn a profession."
-			+ " Turn on Gathering in compass options, then search the shaded area by sight."
-			+ " Take ingredients to the station shown on the recipe."
+			"To track resources, open Compass settings › Gathering filters and turn on Gathering overlay."
+			+ " No filters? Learn a gathering skill in Crafting › Trades, fish once or farm once."
 		)
 	],
 	[
