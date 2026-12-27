@@ -61,6 +61,18 @@ For a ready-made control test, run `QA_PARTY=1 scripts/expedition-android-qa.com
 Close the emulator or press Ctrl+C to end the session. The launcher removes the temporary editor copy, isolated Android settings, AVD and debug key. It checks the emulator identity before installing, uses a separate adb daemon and forwards Android's loopback port 18772 to the fresh Go server's random loopback port using [adb reverse](https://developer.android.com/tools/adb). It does not require a physical device or LAN access. The separate `scripts/expedition-android.command` opens the browser version over USB.
 
 
+## Compare the Mobile renderer
+
+Use the same SDK settings as above. The default remains gl_compatibility. To build a separate test package, run the following command.
+
+```bash
+QA_RENDERER=mobile scripts/expedition-android-qa.command build
+```
+
+Check renderer.txt in the printed output folder for the requested mode. Verify the actual renderer in the Godot startup line with `adb logcat -s godot`. Each build uses a separate temporary signing key. Use a fresh test environment for each package and keep its host and shared data together.
+
+The [Vulkan comparison](EXPEDITION_PROGRESS.md#december-27--vulkan-on-the-tablet-emulator) reached 30 FPS on some visits but also dropped to 15 FPS after a restart. It used more memory than Compatibility. The optional build on this Mac is `client/tmp/expedition-android-mKycuYSV` with APK SHA-256 `e86024e0919c3450b21b557e6676ffc7852a146234a136a173b93cae7b4f10df`. The USB instructions below use the standard build.
+
 ## Install the current build over USB
 
 The December 27 development package on this Mac is `client/tmp/expedition-android-TuWCZwqN`. Its ARM64 debug APK targets Android API 36 and requires API 24 or newer. The APK is 103,024,419 bytes with SHA-256 `f71426738060bf2a0deb32b9ef82f242bd1319707ca3d663f91577daf6df80ec`. Android Build Tools 36.1.0 verified the v2 and v3 signatures and 16 KiB page alignment.

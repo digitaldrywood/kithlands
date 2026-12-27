@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 27 · Vulkan on the tablet emulator
+
+The [Android QA launcher](EXPEDITION_ANDROID.md#compare-the-mobile-renderer) accepts QA_RENDERER=mobile. The standard export keeps Compatibility. I validated both signed exports, the invalid renderer failure and the unchanged default project settings in the APK. Android reported Vulkan 1.3.0 on the Apple M1 Max for the Mobile variant. Both runs used a private API 36 emulator and Sol’s party 5 m from the cotton wick.
+
+With the GLES cache workaround still applied, the first Vulkan trial took about two minutes to [show the party](proofs/expedition-vulkan-s3fGStCK/vksettled.webp), including [an 86 second gap](proofs/expedition-vulkan-s3fGStCK/vkbase.tsv). Two settled samples reached [31.13](proofs/expedition-vulkan-s3fGStCK/vk3.tsv) and [30.03 FPS](proofs/expedition-vulkan-s3fGStCK/vk4.tsv). I [walked up](proofs/expedition-vulkan-s3fGStCK/vknear.webp), [twisted the wick](proofs/expedition-vulkan-s3fGStCK/vkwork.webp) and [reopened with that progress](proofs/expedition-vulkan-s3fGStCK/vkreopen1.webp). The [restart sample](proofs/expedition-vulkan-s3fGStCK/reload.tsv) was 14.78 FPS.
+
+The opt-in export leaves [Godot’s disk shader cache](https://docs.godotengine.org/en/stable/classes/class_projectsettings.html#class-projectsettings-property-rendering-shader-compiler-shader-cache-enabled) at its default. On a fresh virtual tablet the [first reveal](proofs/expedition-vulkan-s3fGStCK/cold.webp) took [36–40 seconds](proofs/expedition-vulkan-s3fGStCK/cold.csv) and the [process restart](proofs/expedition-vulkan-s3fGStCK/warm.webp) took [33–37 seconds](proofs/expedition-vulkan-s3fGStCK/warm.csv). These bounds use elapsed whole seconds and sampled screenshot sizes. Previous runs could warm the host graphics cache, so the comparison cannot isolate a cause.
+
+On the first visit [16 FPS](proofs/expedition-vulkan-s3fGStCK/cold1.tsv) rose to [29.95 FPS](proofs/expedition-vulkan-s3fGStCK/cold2.tsv). On restart [both](proofs/expedition-vulkan-s3fGStCK/warm1.tsv) [samples](proofs/expedition-vulkan-s3fGStCK/warm2.tsv) were about 15 FPS. Pressing Home produced VK_ERROR_SURFACE_LOST_KHR on the first visit. A second [background and resume](proofs/expedition-vulkan-s3fGStCK/background85.webp) preserved the process and reached [29.54 FPS](proofs/expedition-vulkan-s3fGStCK/resumed.tsv). A [1.44 second gap during movement](proofs/expedition-vulkan-s3fGStCK/movement.tsv) and 1,365,393 KiB proportional memory at [pickup](proofs/expedition-vulkan-s3fGStCK/works85.webp) remain concerns. The [pickup sample](proofs/expedition-vulkan-s3fGStCK/working.tsv) averaged 27.8 FPS. Keep the renderer optional pending testing on physical tablets.
+
 ## December 27 · Sun shadows on Android
 
 I kept Sol’s trio at the cotton wick in a 1280 × 800 API 36 emulator on the Performance preset with Guest ANGLE and the Godot Compatibility renderer. SurfaceFlinger frame rates use consecutive valid presentation timestamps in column two, excluding zeros and pending frames. Each settled sample covers 124–126 intervals. The host was also running automated tests.

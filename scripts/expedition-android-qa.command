@@ -4,6 +4,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 root="$PWD"
 mode="${1:-build}"
+renderer="${QA_RENDERER:-gl_compatibility}"
+case "$renderer" in
+  gl_compatibility|mobile) ;;
+  *) echo 'QA_RENDERER must be gl_compatibility or mobile' >&2; exit 2 ;;
+esac
 if [[ $# -gt 1 || ( "$mode" != build && "$mode" != play && "$mode" != check-editor ) ]]; then
   echo 'Usage: scripts/expedition-android-qa.command [build|play|check-editor]' >&2
   exit 2
@@ -93,6 +98,7 @@ fi
 mkdir -p client/tmp
 out="$(mktemp -d "$root/client/tmp/expedition-android-XXXXXXXX")"
 echo "QA output $out"
+printf '%s\n' "$renderer" > "$out/renderer.txt"
 (cd server && go build -o "$out/field" ./cmd/mill_preview)
 mkdir "$out/shared"
 rsync -a --include='*/' --include='*.json' --exclude='*' shared/ "$out/shared/"
@@ -165,15 +171,22 @@ game="$work/expedition-android/game"
 rsync -a --exclude=.godot/ godot/ "$game/"
 python3 scripts/expedition_mesh.py "$game"
 sed -i '' 's@res://mill.tscn@res://expedition.tscn@;s/Kithlands • The Old Mill/Kithlands QA/;s/msaa_3d=1/msaa_3d=0/' "$game/project.godot"
-# gfxstream on Apple reports a binary format but fails GLES program reads.
 sed -i '' '/^\[application\]$/a\
 config/icon="res://icons/compass.svg"
  /^\[display\]$/a\
 window/handheld/orientation=6
  /^\[rendering\]$/a\
-textures/vram_compression/import_etc2_astc=true\
+textures/vram_compression/import_etc2_astc=true
+' "$game/project.godot"
+if [[ "$renderer" == mobile ]]; then
+  sed -i '' 's@^renderer/rendering_method\.mobile=.*@renderer/rendering_method.mobile="mobile"@' "$game/project.godot"
+  [[ $(<"$game/project.godot") == *'renderer/rendering_method.mobile="mobile"'* ]] || exit 1
+else
+  # gfxstream on Apple reports a binary format but fails GLES program reads.
+  sed -i '' '/^\[rendering\]$/a\
 shader_compiler/shader_cache/enabled=false
 ' "$game/project.godot"
+fi
 sed -i '' 's@meshes/create_shadow_meshes=true@meshes/create_shadow_meshes=false@' "$game"/assets/*.glb.import
 cat >"$game/export_presets.cfg" <<EOF
 [preset.0]
