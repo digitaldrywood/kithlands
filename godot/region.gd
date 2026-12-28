@@ -133,6 +133,8 @@ const RETURN_JOBS := {
 	"wage": preload("res://wage.gd"),
 	"grovewalk": preload("res://grovewalk.gd"),
 }
+const UTILITIES := {"sluice": preload("res://sluice.gd")}
+var utilities := {}
 var return_jobs := {}
 const YardProps = preload("res://splitstone.gd")
 var yard: YardProps
@@ -274,6 +276,10 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 	add_child(hives)
 	yard = YardProps.new()
 	add_child(yard)
+	for kind in UTILITIES:
+		utilities[kind] = UTILITIES[kind].new()
+		utilities[kind].ground = footing
+		add_child(utilities[kind])
 	for kind in RETURN_JOBS:
 		return_jobs[kind] = RETURN_JOBS[kind].new()
 		return_jobs[kind].ground = footing
@@ -442,6 +448,9 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			assay.place(site, materials.Wood)
 			if site.id == "assay_board":
 				story_site({"id":"assay_tav","kind":"return","prop":"npc","model":"Hermit","story":"sol","x":site.x-1.5,"z":site.z})
+			continue
+		if site.kind == "utility":
+			utilities[site.id.get_slice("_", 1)].place(site, materials.Wood)
 			continue
 		if site.kind in return_jobs:
 			if site.get("prop") == "npc":
@@ -1342,6 +1351,8 @@ func refresh(data: Dictionary) -> void:
 	reedway.refresh(data.get("reedway", {}), still_apparatus)
 	residents.tav_home = data.get("assay", {}).get("returned", false)
 	assay.refresh(data.get("assay", {}), still_apparatus)
+	for kind in utilities:
+		utilities[kind].sync(data.get("utility", {}))
 	for kind in return_jobs:
 		return_jobs[kind].refresh(data.get(kind, {}), still_apparatus)
 	yard.refresh(data.get("plumb", {}), still_apparatus)

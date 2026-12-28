@@ -1,0 +1,56 @@
+{
+  "sluice":"vale",
+  "areas":[], "blocks":[], "patrols":[],
+  "sites":[
+    {"id":"utility_sluice_sill","name":"Mill cellar steps","kind":"utility","x":-7.1,"z":-5.2},
+    {"id":"utility_sluice_reed","name":"Basket maker’s bed","kind":"utility","x":-7.7,"z":-11.7},
+    {"id":"utility_sluice_west","name":"Blackpine spill wheel","kind":"utility","x":-7.5,"z":-20.6},
+    {"id":"utility_sluice_east","name":"Alderbank head gate","kind":"utility","x":7.9,"z":-20.6}
+  ],
+  "class":"cleave",
+  "quest":{
+    "id":"high_water","name":"The river in the cellar","npc":"warden","level":10,"icon":"armor",
+    "partyGuide":"Mill Warden · Field lesson",
+    "description":"Elin • Mae came in this morning with her boots in her hands. She’d gone down for flour and walked straight into the river. I used to tend those gates with my father. He always checked the cellar mark before he so much as touched a wheel. Start there.",
+    "objective":"Find the high water mark at the mill. Follow the west bank north to the abandoned sluice.",
+    "to":"utility_sluice_sill","goal":4,"gold":21,"xp":46,
+    "returnNote":"Take the broken shutter pin to Elin in Hearthvale.",
+    "readyLine":"That’s my father’s pin. See the little nick in the head? He used to split apples on it for us. Here, take his crank. It fits the chain drums on either bank.",
+    "benefit":"Operate the Blackpine and Alderbank sluices to cross the river.",
+    "coda":"Mae stores flour in the cellar again. Elin’s crank carries your party between the sluice drums north of the mill."
+  },
+  "steps":[
+    {"site":"utility_sluice_sill","action":"Read the iron rule","objective":"Read the rule on the cellar steps just north of camp.",
+     "question":"A thumb-wide stripe of flour runs across the iron at notch {mark}. The chalk beside it is still dry.",
+     "clue":"A miller has scratched a note into the step. “In a flood, leave the spill wheel at the flour line. Any lower and we strand the ferry.”",
+     "choices":["Copy the mark on the back of Mae’s letter"]},
+    {"site":"utility_sluice_reed","action":"Part the rushes","objective":"Follow the bank north to the basket maker’s reed bed.",
+     "question":"Upstream of the basket stakes, willow leaves lie plastered against the bank. Below them they spin in place. A strip of blue paint floats past.",
+     "clue":"The old head gate has blue shutters. Its spill wheel is on this bank. The ferry rope and the mill race are downstream.",
+     "choices":["Look for a jam in the head gate","Cut the ferry rope loose"]},
+    {"site":"utility_sluice_west","action":"Work the spill wheel","objective":"Set the Blackpine spill wheel to the flour line. Seat its locking pin.",
+     "question":"The float reads {head}. The brass wheel lets three notches of water out. The iron wheel feeds two back in.",
+     "clue":"Mae’s letter has a flour line at notch {mark}. Seat the locking pin there to take the strain off the blue shutters.",
+     "choices":["Open brass · lower by 3","Open iron · raise by 2","Seat the locking pin"]},
+    {"site":"utility_sluice_east","action":"Inspect the blue shutters","objective":"Use Pilgrim’s Crossing to the north. Walk south on the east bank to the blue shutters.",
+     "question":"One shutter has lost a strip of blue paint. Its bent pin still holds a butter churn wedged against the frame. The chain is slack.",
+     "clue":"A heel mark on the frame shows where the old keeper put his boot to hold the shutter shut.",
+     "choices":["Haul the shutter up with the churn still wedged","Brace the shutter, pull the pin and free the churn"]}
+  ],
+  "crossings":[
+    {"site":"utility_sluice_west","action":"Crank the chain drum","question":"The keeper’s cage is on this bank. Turn Elin’s crank to carry the company across?","choices":["Cross to Alderbank"]},
+    {"site":"utility_sluice_east","action":"Crank the chain drum","question":"The cage hangs clear of the shutters. Take the company to the west bank?","choices":["Cross to Blackpine"]}
+  ],
+  "start":10,"marks":[3,5,6],
+  "read":"Flour line at {mark}. Look for rushing water north of here.",
+  "unsafe":"The rope takes the ferry’s weight. Blue paint came from farther upstream.",
+  "safe":"A shred of shutter paint catches on your sleeve. Find the spill wheel on this bank.",
+  "stop":"The wheel meets the end of its travel. Try the other wheel.",
+  "recoil":"The pin springs out. The float returns to the top. Check Mae’s letter and try again.",
+  "latched":"The pin seats. The shutters across the river fall silent.",
+  "snag":"The churn handle catches on the frame. The shutter drops back into place.",
+  "freed":"The churn bobs free. Water runs through both shutters. Take the bent pin to Elin.",
+  "crossed":"The cage rolls to a stop at {bank}.",
+  "abandon":"Return the letter and abandon this lesson",
+  "abandoned":"Mae’s letter is back with Elin. Speak to her in Hearthvale to start again."
+}

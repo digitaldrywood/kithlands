@@ -1,0 +1,126 @@
+package main
+
+import (
+	"fmt"
+	"slices"
+)
+
+type utilityStop struct {
+	Site, Action, Objective, Question, Clue string
+	Choices                                 []string
+	Revision, Value                         int
+}
+
+type classUtility struct {
+	Class   string
+	Quest   questDef
+	stop    func(*fieldSession, questDef, string) utilityStop
+	resolve func(*fieldSession, questDef, utilityStop, int)
+}
+
+func (f *fieldSession) initClassUtilities(dir string) error {
+	f.classUtilities = map[string]classUtility{}
+	for _, load := range []func(*fieldSession, string) (classUtility, error){loadSluice} {
+		u, err := load(f, dir)
+		if err != nil {
+			return err
+		}
+		q := u.Quest
+		if _, exists := f.classUtilities[u.Class]; exists || !slices.ContainsFunc(f.heroes, func(h fieldHero) bool { return slices.Contains(h.Paths, u.Class) }) || q.ID == "" || q.Level != 10 || q.Level > len(f.rules.Levels) || q.Campaign || q.After != "" || q.Name == "" || q.Description == "" || q.ReturnNote == "" || q.Benefit == "" || q.Goal < 1 || q.XP <= 0 || f.place(q.NPC).Kind != "npc" || u.stop == nil || u.resolve == nil {
+			return fmt.Errorf("invalid field utility for %q", u.Class)
+		}
+		for _, other := range f.classUtilities {
+			if other.Quest.ID == q.ID {
+				return fmt.Errorf("duplicate field utility %q", q.ID)
+			}
+		}
+		f.classUtilities[u.Class] = u
+	}
+	return nil
+}
+
+func (f *fieldSession) currentUtility() (classUtility, questDef, bool) {
+	if !f.ExplicitOffers || f.Studies == nil || f.homelandID() != "" || f.Initiate != "" || f.Leader < 0 || f.Leader >= f.Progress.Size {
+		return classUtility{}, questDef{}, false
+	}
+	id := f.Lineup[f.Leader]
+	u, ok := f.classUtilities[f.hero(id).ClassID]
+	if !ok || f.heroLevel(id) < u.Quest.Level {
+		return classUtility{}, questDef{}, false
+	}
+	q := u.Quest
+	q.ID += "_" + id
+	q.Event = "utility:" + q.ID
+	return u, q, true
+}
+
+func (f *fieldSession) appendClassUtility(book []questDef) []questDef {
+	u, q, ok := f.currentUtility()
+	if !ok {
+		return book
+	}
+	if f.done(q.ID) || f.progress(q) >= q.Goal {
+		q.To, q.Objective = q.NPC, q.ReturnNote
+	} else if f.Marks["accepted:"+q.ID] > 0 {
+		step := u.stop(f, q, "")
+		q.To, q.Objective = step.Site, step.Objective
+		if step.Clue != "" {
+			q.Description += "\n" + step.Clue
+		}
+	}
+	return append(book, q)
+}
+
+func (f *fieldSession) utilityAt(site fieldSite) (classUtility, questDef, utilityStop, bool) {
+	u, q, ok := f.currentUtility()
+	if !ok || site.Kind != "utility" || !f.done(q.ID) && (f.Marks["accepted:"+q.ID] == 0 || f.progress(q) >= q.Goal) {
+		return classUtility{}, questDef{}, utilityStop{}, false
+	}
+	s := u.stop(f, q, site.ID)
+	return u, q, s, s.Site == site.ID
+}
+
+func (f *fieldSession) utilityOption(site fieldSite) (option, bool) {
+	_, _, s, ok := f.utilityAt(site)
+	if !ok {
+		return option{}, false
+	}
+	return option{ID: s.Site, Label: s.Action}, true
+}
+
+func (f *fieldSession) visitUtility(site fieldSite) {
+	if _, ok := f.utilityOption(site); !ok || f.inBattle() || !f.near(site) {
+		return
+	}
+	f.detourHost = site.ID
+	f.events = append(f.events, fieldEvent{Kind: "council", Target: site.ID})
+}
+
+func (f *fieldSession) utilityCard() *councilCard {
+	site := f.place(f.detourHost)
+	_, q, s, ok := f.utilityAt(site)
+	if !ok || f.inBattle() || !f.near(site) {
+		return nil
+	}
+	c := &councilCard{Name: site.Name, Quest: q.Name, HeroID: f.Lineup[f.Leader], Question: s.Question, Clue: s.Clue}
+	for i, label := range s.Choices {
+		id := fmt.Sprintf("%s:%s:%d:%d:%d", q.Event, site.ID, f.progress(q), s.Revision, i)
+		c.Replies = append(c.Replies, answer{ID: id, Label: label})
+	}
+	return c
+}
+
+func (f *fieldSession) utilityReply(action string) {
+	c := f.utilityCard()
+	if c == nil {
+		return
+	}
+	choice := slices.IndexFunc(c.Replies, func(a answer) bool { return action == "reply:"+a.ID })
+	if choice < 0 {
+		return
+	}
+	u, q, s, ok := f.utilityAt(f.place(f.detourHost))
+	if ok {
+		u.resolve(f, q, s, choice)
+	}
+}

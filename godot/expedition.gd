@@ -1427,7 +1427,7 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 			if Pick.story_object(camera, mouse, region.assay.bounds[id], hud.touch):
 				distance = 0.
 		if id in state.available:
-			var props = region.return_jobs.get(id.get_slice("_", 0))
+			var props = region.utilities.get(id.get_slice("_", 1)) if id.begins_with("utility_") else region.return_jobs.get(id.get_slice("_", 0))
 			if props and id in props.bounds and Pick.story_object(camera, mouse, props.bounds[id], hud.touch):
 				distance = 0.
 		if id in region.yard.bounds and id in state.available:

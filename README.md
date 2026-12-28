@@ -6,6 +6,10 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 [Start playing](docs/EXPEDITION_DELIVERY.md#your-first-quest) · [Build the game](#build-and-play-the-3d-game) · [Install on Android](docs/EXPEDITION_ANDROID.md)
 
+## Open the Blackpine crossing
+
+Lead with a level 10 Mill Warden and visit Elin. Read the flour line on the mill cellar steps before setting the wheel. Your party can use both banks after you report back.
+
 ## Work the second pier
 
 In Kingfisher Vale, help the cook, medic or builder, then choose who gets the second stall. Press F for the main action or open More to see nearby alternatives. At level 9, return to Fennel to open a wagon link to Candlefen. A level 12 hero with rank 2 Blacksmithing can take Linn’s kiln order.

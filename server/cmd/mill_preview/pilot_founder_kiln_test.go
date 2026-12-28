@@ -51,6 +51,12 @@ func TestFounderKiln(t *testing.T) {
 	}
 	p.study("Leatherworking", "Blacksmithing")
 	t.Logf("Smith rank %d · Alden level %d personal XP %d · level 12 threshold %d", p.f.tradeLevel("Blacksmithing"), p.f.heroLevel("alden"), p.f.Masteries["alden"].Training, p.f.rules.Levels[11])
+	pilotSluice(c)
+	p.checkpoint("Blackpine crossing")
+	if !c.f.done("high_water_alden") {
+		c.fail("lost Blackpine crossing after reload")
+	}
+	p.visit("camp")
 	pilotKiln(c)
 	p.checkpoint("Kiln tongs")
 	if q, ok := c.f.kilnQuest(); !ok || !c.f.done(q.ID) {

@@ -302,6 +302,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	f.prepareStoneMites()
 	f.prepareSilkHunter()
 	f.prepareTollLookout()
+	if err = f.initClassUtilities(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initMiningLesson(dir); err != nil {
 		return nil, err
 	}
@@ -1487,6 +1490,13 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		if action, ok := f.siteAction(site); ok {
 			site = f.guideSite(site)
 			frame.Available = append(frame.Available, site.ID)
+			if site.Kind == "utility" {
+				if frame.Utility == nil {
+					frame.Utility = make(map[string]int)
+				}
+				_, _, step, _ := f.utilityAt(site)
+				frame.Utility[site.ID] = step.Value
+			}
 			if site.Kind == "chest" && f.Marks["inspect:"+site.ID] > 0 {
 				frame.OpenChests = append(frame.OpenChests, site.ID)
 			}
@@ -1664,7 +1674,7 @@ func (f *fieldSession) activeQuestChest(site fieldSite) bool {
 
 func (site fieldSite) questSite() bool {
 	switch site.Kind {
-	case "ceremony", "ferry", "npc", "search", "wild", "secret", "story", "shift", "nursery", "apiary", "roost", "conch", "testimony", "reedway", "assay", "flue", "swarm", "quorum", "lift", "choir", "hearing", "grovewalk", "wage", "plumb", "toll", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
+	case "utility", "ceremony", "ferry", "npc", "search", "wild", "secret", "story", "shift", "nursery", "apiary", "roost", "conch", "testimony", "reedway", "assay", "flue", "swarm", "quorum", "lift", "choir", "hearing", "grovewalk", "wage", "plumb", "toll", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
 		return true
 	}
 	return false

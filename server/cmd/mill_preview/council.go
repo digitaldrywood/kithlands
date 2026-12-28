@@ -185,6 +185,9 @@ func (f *fieldSession) conversation() *councilCard {
 		return f.hostCard()
 	}
 	if f.detourHost != "" {
+		if strings.HasPrefix(f.detourHost, "utility_") {
+			return f.utilityCard()
+		}
 		if strings.HasPrefix(f.detourHost, "sample_cut_") {
 			return f.miningCard()
 		}
@@ -489,6 +492,10 @@ func (f *fieldSession) reply(action string) {
 	}
 	if strings.HasPrefix(action, "reply:toll:") {
 		f.tollReply(c, action)
+		return
+	}
+	if strings.HasPrefix(action, "reply:utility:") {
+		f.utilityReply(action)
 		return
 	}
 	if strings.HasPrefix(action, "reply:survey_cut:") {

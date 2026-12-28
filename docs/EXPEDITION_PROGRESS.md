@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Blackpine crossing
+
+CL01.2 gives Mill Wardens a permanent two-way crossing. [Browser checks](proofs/expedition-sluice-7fpERS1C/sluice.webp) show the gauge, reeds, wheel and open crossing. Four staged level 10 routes covered three specializations and an unspent build. KITHLANDS_KILN=1 TestFounderKiln earned the levels from a blank save, read notch three, finished the lesson in 52.6 simulated seconds, crossed twice, reloaded and delivered the kiln order. Company level 13 at the crossing. TestSluiceRetry and TestSluicePartyRights cover wrong settings, replay and handoff. Mac creation and reload passed. Human timing remains open.
+
 ## December 28 · The return freight
 
 Z01.26 is integrated via .17. At level 9, ask Fennel about the empty wagons, declare your supplier at Sailcloth Quay, then return with Moss’s seal. The wagon link stays open. [Browser checks](proofs/expedition-freight-cVSUVwkw/freight.webp) cover arrival, signing, filing and riding back. With KITHLANDS_PIER=1 and KITHLANDS_CHARTER=1, TestPilotPierRoute spent 205.1 simulated seconds on the charter and both leads, gained 95 XP and fought nine battles. Both leads are existing level 2 work. The alternate hearing path and appropriately challenging higher-level Candlefen work remain outstanding.

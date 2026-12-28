@@ -223,6 +223,9 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if strings.HasPrefix(site.ID, "sample_cut_") {
 		return f.miningOption(site)
 	}
+	if site.Kind == "utility" {
+		return f.utilityOption(site)
+	}
 	if site.Kind == "plumb" {
 		return f.plumbOption(site)
 	}
@@ -639,6 +642,10 @@ func (f *fieldSession) interact() {
 		}
 		if strings.HasPrefix(site.ID, "sample_cut_") {
 			f.visitMining(site)
+			return
+		}
+		if site.Kind == "utility" {
+			f.visitUtility(site)
 			return
 		}
 		if site.Kind == "plumb" {

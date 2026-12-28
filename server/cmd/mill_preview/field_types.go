@@ -462,6 +462,7 @@ type fieldFrame struct {
 	Apiary         *apiaryView      `json:"apiary,omitempty"`
 	Nursery        *nurseryView     `json:"nursery,omitempty"`
 	WatchScreen    *watchScreen     `json:"watch_screen,omitempty"`
+	Utility        map[string]int   `json:"utility,omitempty"`
 	LessonActor    *lessonActor     `json:"lesson_actor,omitempty"`
 	Blessings      []blessingAction `json:"blessings,omitempty"`
 	DrillCounter   *drillCounter    `json:"drill_counter,omitempty"`
@@ -669,6 +670,7 @@ type fieldSession struct {
 	economy           economyRules
 	wild              wildRoads
 	questBook         []questDef
+	classUtilities    map[string]classUtility
 	classLessons      []classLesson
 	supplyLessons     []supplyLesson
 	watchShift        watchShiftDef
