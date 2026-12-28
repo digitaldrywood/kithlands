@@ -14,6 +14,7 @@ const VOICES := {
 	"Glowcaps": ["ffd356", .57, .60],
 	"Anvil": ["ff7541", .49, .72],
 }
+var _tern_lights := {}
 var _witnesses := {}
 var specimens := {}
 var evidence := preload("res://road_props.gd").new()
@@ -200,6 +201,9 @@ func _station(site: Dictionary) -> void:
 			place("Rune", site.x, site.z - .57, .52, 0., .02)
 		lamp(site.x, site.z, Color("ffcb77"), 1.72, 1.48)
 		return
+	if site.id.begins_with("toll_pier_ice_") and site.prop == "Planks":
+		_tern_station(site)
+		return
 	if site.prop.begins_with("Road"):
 		evidence.mount(self, site)
 	elif site.prop == "npc":
@@ -343,6 +347,50 @@ func _landing(site: Dictionary, band: int) -> void:
 	_scenery(frame)
 
 
+func _tern_station(site: Dictionary) -> void:
+	var c := preload("res://wild_carving.gd").new(site.id)
+	var at := Vector3(site.x, 0., site.z)
+	at.y = footing.height(at)
+	for i in 5:
+		c.slab(Vector3(0., .08, -.38 - i * .25), Vector3(2.25, .115, .234), "95623e" if i % 2 else "865638")
+	for x in [-.95, .95]:
+		c.beam(Vector3(x, 0., -.45), Vector3(x, 1., -.45), .112, "583528")
+		for i in 3:
+			c.beam(Vector3(x, .71 + i * .061, -.45), Vector3(x, .76 + i * .061, -.45), .135, "debc81")
+	match site.id:
+		"toll_pier_ice_shed":
+			for i in 4:
+				var base := Vector3(-.52 + .34 * i, .18, -1.16)
+				c.beam(base, base + Vector3.UP * 1.94, .046, "edbf7e")
+				c.slab(base + Vector3.UP * 1.81, Vector3(.226, .63, .068), "86523a", -.33)
+				c.slab(base + Vector3.UP * 1.98, Vector3(.23, .088, .071), "93c5b5", -.33)
+			c.slab(Vector3(0., 1., -1.07), Vector3(2., .123, .155), "4b332d")
+		"toll_pier_ice_reed":
+			c.beam(Vector3(-.95, .68, -.45), Vector3(.95, .68, -.45), .16, "472b21")
+			for j in 16:
+				c.beam(Vector3(-.8 + .1 * j, .68, -.45), Vector3(-.703 + .1 * j, .68, -.45), .395, "c49d5f", .39, 14)
+			c.beam(Vector3(.95, .7, -.45), Vector3(.95, 1.82, -.76), .083, "536267")
+			c.slab(Vector3(.95, 1.8, -.76), Vector3(.35, .15, .18), "c7412b")
+		_:
+			c.beam(Vector3(.94, .1, -.45), Vector3(.94, 2.65, -.45), .072, "553829")
+			c.slab(Vector3(.64, 2.51, -.45), Vector3(.88, .115, .14), "996546")
+			c.beam(Vector3(.42, 1.86, -.45), Vector3(.42, 2.47, -.45), .19, "393838", .09)
+			c.beam(Vector3(.42, 1.96, -.45), Vector3(.42, 2.29, -.45), .2, "efb254")
+			var light := OmniLight3D.new()
+			light.light_color = Color("ffab4e")
+			light.omni_range = 4.
+			light.position = at + Vector3(.42, 2.12, -.45)
+			light.light_energy = 2.
+			add_child(light)
+			_tern_lights[site.id] = light
+	var shape := MeshInstance3D.new()
+	shape.mesh = c.finish()
+	shape.position = at
+	shape.material_override = materials.Craft
+	shape.visibility_range_end = 38.
+	_scenery(shape)
+
+
 func refresh(data: Dictionary) -> void:
 	_progress = data
 	if _initialized:
@@ -350,6 +398,8 @@ func refresh(data: Dictionary) -> void:
 
 
 func _sync() -> void:
+	for id in _tern_lights:
+		_tern_lights[id].visible = id == _progress.get("tern", "")
 	_outposts.still_flames(still_apparatus)
 	_light_witnesses(_progress.get("crossing_lit", []))
 	evidence.sync(_progress.get("quests", []))

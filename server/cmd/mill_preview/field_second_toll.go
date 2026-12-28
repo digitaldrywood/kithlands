@@ -20,6 +20,7 @@ const (
 )
 
 type secondTollDef struct {
+	tern                                                    winterBoat
 	walk                                                    ropewalk
 	hearing                                                 tollHearing
 	pier                                                    pierSupply
@@ -100,7 +101,10 @@ func (f *fieldSession) initSecondToll(dir string) error {
 	if err := f.initPierSupply(dir); err != nil {
 		return err
 	}
-	return f.initRopewalk(dir)
+	if err := f.initRopewalk(dir); err != nil {
+		return err
+	}
+	return f.initWinterBoat(dir)
 }
 
 func (f *fieldSession) tollAvailable() bool {
@@ -224,6 +228,9 @@ func (f *fieldSession) visitToll(site fieldSite) {
 }
 
 func (f *fieldSession) tollFrame(frame *fieldFrame) {
+	if f.done("winter_light") {
+		frame.Tern = f.ternLanding()
+	}
 	if !f.tollAvailable() {
 		return
 	}

@@ -140,6 +140,9 @@ const UTILITIES := {
 	"seam": preload("res://fieldcraft.gd"),
 	"capstan": preload("res://ridgecraft.gd"),
 	"beacon": preload("res://ridgecraft.gd"),
+	"stag": preload("res://trailcraft.gd"),
+	"floe": preload("res://trailcraft.gd"),
+	"ballad": preload("res://trailcraft.gd"),
 }
 var utilities := {}
 var return_jobs := {}

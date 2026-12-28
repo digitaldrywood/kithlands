@@ -10,6 +10,10 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 The Weir and Ashfall Orchard have extra invitations after local story milestones. You can leave an errand in progress and pick it up again. At level 10 a Stonebreaker can learn to find brittle seams from Linn. A Dusk Knight can follow the sentries’ trail from Elin at dusk.
 
+## Choose a crossing in Candlefen
+
+At level 3, take the Far Roads ferry and speak to Nim on Sailcloth Quay. Clear the path before you release the brake. If you miss the rescue window, return to the brake and try again. At level 4 choose which bank gets a permanent crossing.
+
 ## Repair Ruth’s barge
 
 After the first fare dispute, talk to Ruth on Roundroot Lane. Compare the hull marks, check the timber and free the raft. Find the missing crew to open a supply stop across the water. Watch for jellies at the landing.

@@ -1,0 +1,44 @@
+{
+  "floe":"vale","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"utility_floe_sled","name":"The beekeeper’s sledge","kind":"utility","x":-18,"z":-48},
+    {"id":"utility_floe_reeds","name":"Reed Run drift","kind":"utility","x":-14,"z":-37},
+    {"id":"utility_floe_willow","name":"Willow stump","kind":"utility","x":-8,"z":-38},
+    {"id":"utility_floe_arch","name":"Frozen arch","kind":"utility","x":0,"z":-36},
+    {"id":"utility_floe_rock","name":"The split boulder","kind":"utility","x":6,"z":-36},
+    {"id":"utility_floe_shed","name":"Sunward shelter","kind":"utility","x":13,"z":-40},
+    {"id":"utility_floe_west","name":"Roundroot ice","kind":"utility","x":-10,"z":15},
+    {"id":"utility_floe_east","name":"Willowbank ice","kind":"utility","x":8,"z":15}
+  ],
+  "class":"frost",
+  "quest":{
+    "id":"winter_hives","name":"Bees under the snow","npc":"hermit","level":10,"icon":"frost","partyGuide":"Frostblade · Field lesson",
+    "description":"Tor • Put an ear to that sledge by the Mirrormere. Hear that hum? Those are the last hives left from before the blight. We winter them on the sunny bank across the inlet, but the thaw caught me halfway. Will you take the rope?",
+    "to":"utility_floe_sled","goal":6,"objective":"Take the hive sledge from the Mirrormere south of Tor.","xp":48,"gold":22,
+    "returnNote":"Bring the empty hive covers back to Tor at Whispering Hollow.",
+    "readyLine":"They’ll be after the crocuses before we know it. Take the old ice chisel. Your blade can bring up the cold under Roundroot Lane. Touch the chisel to it and you’ll see a path over to Willowbank.",
+    "benefit":"Reveal a path over the winter ice between Roundroot Lane and Willowbank.",
+    "coda":"The hives are safe on the sunny bank. Read the ice patches at Roundroot Lane or Willowbank to cross with the whole party."
+  },
+  "steps":[
+    {"site":"utility_floe_sled","action":"Take the tow rope","objective":"Find the sledge at the Mirrormere south of Tor.","question":"The hives hum under a quilt. Two blue stones hang from the tow rope.","clue":"Spend one stone to mend a split in the ice. There are four stretches ahead and two splits. Listen for the hollow knock.","choices":["Hitch the sledge and take both stones"]},
+    {"site":"utility_floe_reeds","action":"Sound the reed drift","objective":"Bring the sledge onto the ice at Reed Run.","question":"Little air bubbles rise in the reeds. {sound}","clue":"{rule}","choices":["Tow the sledge across","Seal the split first"]},
+    {"site":"utility_floe_willow","action":"Sound the stump","objective":"Follow Reed Run east to the willow stump.","question":"A root sticks out of the snow. {sound}","clue":"{rule}","choices":["Tow the sledge across","Seal the split first"]},
+    {"site":"utility_floe_arch","action":"Sound the arch","objective":"Carry the hives over the ice at Pilgrim’s Crossing.","question":"Snow fills the arch to the rail. {sound}","clue":"{rule}","choices":["Tow the sledge across","Seal the split first"]},
+    {"site":"utility_floe_rock","action":"Sound the split boulder","objective":"Test the ice beside the split boulder in Coldwater Reach.","question":"A trickle runs over the stone. {sound}","clue":"{rule}","choices":["Tow the sledge across","Seal the split first"]},
+    {"site":"utility_floe_shed","action":"Set out the hives","objective":"Reach the shelter northeast of the boulder in Coldwater Reach.","question":"One side faces a sunlit slope. Frost covers the boards on the other.","clue":"Tor chose this bank for the morning sun.","choices":["Open the hives on the frosty side","Turn the hive doors to the sun"]}
+  ],
+  "answers":[0,0,1,1,0,1],
+  "faults":["","The runner catches. Test the edge before moving.","The bees stir. Go gently.","The rope goes taut. Listen again.","The sled lurches. Check the ice.","No warmth reaches the hives."],
+  "sounds":["The chisel rings like a bell.","A hollow knock comes back."],
+  "rule":"{stones} frost stones left. Mend hollow ice. Save your stones on ringing ice.",
+  "slip":"The runner drops through a split. Pull the sled back one stretch and try again.",
+  "save":"The chisel rings. Save that stone for a split.",
+  "safe":"A sleepy bee crawls out into the sunlight. The hum deepens.",
+  "banks":["utility_floe_west","utility_floe_east"],
+  "read":{"action":"Reveal ice patches","question":"The river runs fast beneath a pale skin of ice.","clue":"Touch Tor’s chisel to the bank to reveal a path to {bank}.","choices":["Trace the path with your blade"]},
+  "cross":{"action":"Cross the ice","question":"The chisel leaves a blue line through the {safe} patch.","clue":"Follow the blue line to {bank}. Everyone can cross together.","choices":["Take the upstream patch","Take the middle patch","Take the downstream patch"]},
+  "patches":["upstream","middle","downstream"],
+  "crack":"A crack runs ahead of your boot. Trace a fresh line.",
+  "arrived":"You lead the company over the blue line to {bank}."
+}

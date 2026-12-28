@@ -712,6 +712,16 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		if q.TrophySite != nil {
 			continue
 		}
+		if strings.HasPrefix(q.ID, "winter_") {
+			q.Region = f.charterRegion().Name
+			q.Local = f.inHuntDistrict(f.charterRegion(), pos)
+			if q.Offer || q.Ready {
+				f.routeToWildSite(q, f.place("winter_pilot"))
+			} else {
+				f.wildWaypoint(q)
+			}
+			continue
+		}
 		if inside && q.ID == f.secondToll.pier.Charter.Quest.ID && !q.Offer {
 			if !q.Ready {
 				f.wildWaypoint(q)

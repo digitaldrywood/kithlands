@@ -163,6 +163,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initHearing(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initGallerySide(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initGrovewalk(dir); err != nil {
 		return nil, err
 	}

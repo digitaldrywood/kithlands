@@ -1,0 +1,40 @@
+{
+  "ballad":"vale","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"utility_ballad_dock","name":"Empty net loft","kind":"utility","x":-17,"z":35},
+    {"id":"utility_ballad_cove","name":"The drowned keel","kind":"utility","x":-23,"z":49},
+    {"id":"utility_ballad_buoy","name":"The singing buoy","kind":"utility","x":16,"z":52},
+    {"id":"utility_ballad_reed","name":"Reed organ","kind":"utility","x":-35,"z":57},
+    {"id":"utility_ballad_pier","name":"The mill stair","kind":"utility","x":8,"z":3},
+    {"id":"utility_ballad_arbour","name":"Rose landing","kind":"utility","x":61,"z":32}
+  ],
+  "class":"song",
+  "quest":{
+    "id":"stolen_refrain","name":"The song they stole","npc":"warden","level":10,"icon":"song","partyGuide":"Skald · Field lesson",
+    "description":"Elin • We took a boatload of contraband last night. The smugglers had been calling the ferries with a tune I used to sing my boys to sleep. Now nobody dares answer it. Could you find out how they changed the ending? Start at the empty net loft on Ember Banks.",
+    "to":"utility_ballad_dock","goal":4,"objective":"Find the ferrymen’s pipes at Ember Banks.","xp":48,"gold":22,
+    "returnNote":"Take the old refrain to Elin in Hearthvale.",
+    "readyLine":"You found it. That last turn used to send the youngest one right off to sleep. Try it down at the mill stair. We’ve got friends there who still run across to the cove and Rose Arbour.",
+    "benefit":"Signal the hidden ferries between Wheelhouse Landing, Smuggler’s Cove and Rose Arbour.",
+    "coda":"Elin teaches the old song to the watch. Signal a ferryman from the mill stair, the drowned keel or Rose landing."
+  },
+  "steps":[
+    {"site":"utility_ballad_dock","action":"Read the pipe case","objective":"Inspect the pipe case at the net loft on Ember Banks.","question":"Two slots in a leather case are empty. Someone has scratched a message inside. “The keel calls first. The buoy answers. To send the boat home, play both notes backwards.”","clue":"Hear both notes, in either order. The drowned keel lies west of the river and the singing buoy lies east.","choices":["Start on the west bank","Start on the east bank"]},
+    {"site":"utility_ballad_cove","action":"Sound the keel pipe","objective":"Find the first note at the drowned keel in Smuggler’s Cove.","question":"A brass pipe sticks through the ribs of a wrecked boat. One ring is cut into the mouthpiece.","clue":"The keel calls first.","choices":["Blow the keel pipe"]},
+    {"site":"utility_ballad_buoy","action":"Sound the buoy pipe","objective":"Find the second note at the singing buoy on Ferry Landing.","question":"A cork float holds the second pipe clear of the current. The ferryman cut two rings into this one.","clue":"The buoy answers the keel.","choices":["Blow the buoy pipe"]},
+    {"site":"utility_ballad_reed","action":"Play the boat song","objective":"Play the restored tune on the reed organ west of Crow’s Cache.","question":"A single lamp bobs beyond the reeds. Play the four notes to guide the boat home.\nPlayed • {played}","clue":"{score}","choices":["Low","Middle","High"]}
+  ],
+  "notes":["low","middle","high"],
+  "score":"Keel • {keel}. Buoy • {buoy}. Play the pair once, then play them in reverse.",
+  "rest":"—",
+  "first":"Keel pipe • {note}",
+  "second":"Buoy pipe • {note}",
+  "off":"The lamp goes dark. Start again from the keel note.",
+  "returned":"A lantern rises from the reeds. Two children wave from the boat as it slides up the bank.",
+  "ports":["utility_ballad_pier","utility_ballad_cove","utility_ballad_arbour"],
+  "hail":{"action":"Call a hidden ferry","question":"A reed pipe hangs under the planks. Which boat will you signal?","clue":"The ferryman waits for your answer before taking the party across.","choices":["Low • Mill stair","Middle • Smuggler’s Cove","High • Rose landing"]},
+  "reply":{"action":"Answer the ferryman","question":"The {port} boat answers with a {note} note. Echo it to board?","clue":"Choose the same pitch to sail. A different note sends the boat back.","choices":["Low","Middle","High"]},
+  "same":"That’s the call for this landing. Try another pitch.",
+  "miss":"The boat slips into the reeds. Call again when you’re ready.",
+  "arrive":"The ferryman offers a hand as you step ashore at {port}."
+}

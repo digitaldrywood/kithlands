@@ -1,0 +1,187 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+)
+
+const (
+	ternBow      = "toll_pier_ice_bow"
+	ternEast     = "toll_pier_ice_east"
+	ternWest     = "toll_pier_ice_west"
+	ternDeadline = "tern:limit"
+	ternBank     = "tern:bank"
+)
+
+type winterBoat struct {
+	Jobs    []riverJob
+	Seconds int
+}
+
+func (f *fieldSession) initWinterBoat(dir string) error {
+	b, err := os.ReadFile(filepath.Join(dir, "field_winterboat.json"))
+	if err != nil {
+		return err
+	}
+	d := &f.secondToll.tern
+	if err = json.Unmarshal(b, d); err != nil {
+		return err
+	}
+	if len(d.Jobs) != 3 || d.Seconds < 10 {
+		return fmt.Errorf("invalid rescue boat")
+	}
+	prev := ""
+	for i, id := range []string{"winter_oar", "winter_brake", "winter_light"} {
+		j := &d.Jobs[i]
+		q := &j.Quest
+		if q.ID != id || q.NPC == "" || len(j.Steps) != []int{3, 2, 2}[i] || q.Description == "" || q.XP <= 0 || q.Level != []int{3, 3, 4}[i] || q.ReadyLine == "" || q.ReturnNote == "" {
+			return fmt.Errorf("invalid rescue job %s", id)
+		}
+		for _, s := range j.Steps {
+			if s.Task == "" || s.Line == "" || s.Correct < 0 || s.Correct >= len(s.Choices) {
+				return fmt.Errorf("invalid rescue step %s", id)
+			}
+		}
+		q.After, q.Goal, q.Event = prev, len(j.Steps), "tern:"+id
+		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
+		prev = id
+	}
+	return f.mergeRealms(realmLayer{"winterboat", b})
+}
+
+func (f *fieldSession) ternLanding() string {
+	if f.Marks[ternBank] == 2 {
+		return ternEast
+	}
+	return ternWest
+}
+
+func (f *fieldSession) winterStation(j riverJob, n int) riverStep {
+	s := j.Steps[n]
+	if n != 1 {
+		return s
+	}
+	switch j.Quest.ID {
+	case "winter_brake":
+		left := f.Marks[ternDeadline] - int(math.Floor(f.Elapsed))
+		if left <= 0 {
+			s = j.Steps[0]
+			s.Task = "The brake caught. Return north to reset the pawl."
+		} else {
+			s.Task = fmt.Sprintf("%d s · Take the line from Venn to the south.", left)
+		}
+	case "winter_light":
+		s.Site = f.ternLanding()
+		s.Task = "Raise the lamp at " + f.place(s.Site).Name + "."
+	}
+	return s
+}
+
+func (f *fieldSession) winterBook(book []questDef) []questDef {
+	for _, j := range f.secondToll.tern.Jobs {
+		q := j.Quest
+		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
+			break
+		}
+		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
+			q.To, q.Objective = q.NPC, q.ReturnNote
+		} else {
+			s := f.winterStation(j, n)
+			q.To, q.Objective = s.Site, s.Task
+		}
+		book = append(book, q)
+	}
+	return book
+}
+
+func (f *fieldSession) winterAction(site string) (questDef, int, riverStep) {
+	if f.tollAvailable() {
+		for _, j := range f.secondToll.tern.Jobs {
+			q := j.Quest
+			if f.done(q.ID) {
+				continue
+			}
+			if n := f.progress(q); f.done(q.After) && f.Marks["accepted:"+q.ID] > 0 && n >= 0 && n < q.Goal {
+				s := f.winterStation(j, n)
+				if site == s.Site {
+					return q, n, s
+				}
+			}
+			break
+		}
+	}
+	return questDef{}, 0, riverStep{}
+}
+
+func (f *fieldSession) ternCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+	if f.done("winter_light") && (site.ID == ternBow || site.ID == f.ternLanding()) && f.tollAvailable() {
+		dest := ternBow
+		if site.ID == ternBow {
+			dest = f.ternLanding()
+		}
+		c.Quest, c.Question = "The Tern", "Nim holds the painter. “Everyone aboard?”"
+		add("sail", "Cross to "+f.place(dest).Name)
+		return c
+	}
+	q, n, s := f.winterAction(site.ID)
+	if q.ID == "" {
+		return nil
+	}
+	c.Quest, c.Question, c.Clue = q.Name, s.Task, s.Line
+	if s.Retry != "" && f.Marks["retry:"+s.Site] > 0 {
+		c.Question = s.Retry
+	}
+	for i, label := range s.Choices {
+		add(fmt.Sprintf("%s:%d:%d", q.ID, n, i), label)
+	}
+	return c
+}
+
+func (f *fieldSession) ternReply(site, verb string) {
+	f.detourHost = ""
+	if verb == "sail" {
+		dest := ternBow
+		if site == ternBow {
+			dest = f.ternLanding()
+		}
+		f.warpInFormation(f.place(dest).point)
+		f.Progress.Message = "The Tern ties up at " + f.place(dest).Name + "."
+		f.dirty = true
+		return
+	}
+	q, n, s := f.winterAction(site)
+	if q.ID == "" {
+		return
+	}
+	for i := range s.Choices {
+		if verb != fmt.Sprintf("%s:%d:%d", q.ID, n, i) {
+			continue
+		}
+		switch {
+		case q.ID == "winter_light" && n == 0:
+			f.Marks[ternBank] = i + 1
+		case q.ID == "winter_brake" && site == f.secondToll.tern.Jobs[1].Steps[0].Site:
+			f.Marks[ternDeadline] = int(math.Ceil(f.Elapsed)) + f.secondToll.tern.Seconds
+			f.dirty = true
+			if n == 1 {
+				f.Progress.Message = "The rope runs free again. Run south to Venn."
+				return
+			}
+		case i != s.Correct:
+			f.Marks["retry:"+site] = 1
+			f.Progress.Message = s.Retry
+			f.dirty = true
+			return
+		}
+		f.questItem(q.Event, 1)
+		if n+1 == q.Goal {
+			f.Progress.Message = q.ReturnNote
+		} else {
+			f.Progress.Message = q.Name + " · " + s.Choices[i]
+		}
+		return
+	}
+}

@@ -80,3 +80,15 @@ This is an example of the resolution required before production. Titles are work
 **Pilot gate.** First implement only .01–.03. Accept either choice from a clean Alden save and a nonhuman healer, including a solo noncrafter. Log outbound time, time lost, optional fights and reward. Save after finding the die, after choosing a claimant and after first use of the new service. On each reload, exactly one outcome is active, the gate stays open, the other claimant has appropriate dialogue and repeated turn-in gives no second payment. Verify prior Vale saves have a deliberate entry rule. Capture browser and Mac proof before expanding to .04–.08.
 
 **Minimum quest record.** Record a stable game ID plus plan ID, owner, intended level, origin and class restrictions, prerequisite expression, giver and receiver, optional acceptance, clue text with tracking off, eligible targets and material sources, credit sharing, failure and retry state, abandon behavior, XP on first completion and repeat, item or gold choice, inventory overflow, persistent world change, migration, follow-up, localization and voice status, tests and proof. First test text and timing with placeholder audio. Record final voices only after acceptance.
+
+## Z02 arrival · Four wills
+
+Nim, the flood pilot at Sailcloth Quay, offers and closes each job. All classes and homelands may volunteer. The company shares the decision. Each pays XP once, with no inventory requirement. An old save can begin at the bow. The lantern and timetable are distinct from the level 2 lantern vigil and Moss’s level 9 charter. The boat runs only when the player elects to sail.
+
+| Seat and game ID | Gate | Problem and consequence | First base payout |
+|---|---|---|---|
+| Z02.01 winter_oar | Level 3 | Nim suspects an oar was stolen. Compare the cuts on the boat and the grip in the shed, then hear Venn’s account. A wrong grip gives a clue. The reed brake opens. | 17 XP, 3 gold |
+| Z02.02 winter_brake | Level 3 after .01 | Clear the wolf trail or risk the run. Ease the brake, run south and haul Brida ashore with Venn. If it locks, return to the brake. Brida supplies the dry wick. | 24 XP, 4 gold |
+| Z02.03 winter_light | Level 4 after .02 | Fit one shutter plate, hang the wick at the chosen landing and report to Nim. A reed or oil lamp stays lit. The boat connects that bank with the quay in both directions. | 27 XP, 5 gold |
+
+TestWinterBoat covers both banks and expired attempts. With KITHLANDS_TERN=1 and KITHLANDS_SIDE=1, TestPilotWinterBoat follows Alden and TestPilotTernHealer follows Mira from creation. Voice recording, mid-task abandonment review and unassisted timing remain open.

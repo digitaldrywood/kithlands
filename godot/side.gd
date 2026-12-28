@@ -6,16 +6,16 @@ const BRASS := "f0b756"
 const LINE := "c3a875"
 const IRON := "413b3b"
 const NETS := ["side_shirts_west", "side_shirts_middle", "side_shirts_east"]
-const Orchard := preload("res://side_orchard.gd")
-const Garden := preload("res://side_garden.gd")
-const Lodge := preload("res://side_lodge.gd")
-const Pines := preload("res://side_pines.gd")
-var pines := Pines.new()
-const Tide := preload("res://side_tide.gd")
-var tide := Tide.new()
-var lodge := Lodge.new()
-var garden := Garden.new()
-var orchard := Orchard.new()
+const GROUPS := {
+	"glass": preload("res://side_orchard.gd"),
+	"bowls": preload("res://side_garden.gd"),
+	"tin": preload("res://side_lodge.gd"),
+	"spool": preload("res://side_pines.gd"),
+	"beat": preload("res://side_tide.gd"),
+	"whisper": preload("res://side_gallery.gd")
+}
+const OTHER := {"newts":"glass", "wasps":"bowls", "ramp":"tin", "pins":"spool", "pearl":"beat", "masks":"whisper"}
+var groups := {}
 var props := {}
 var shirts := {}
 var sacks: Array[MeshInstance3D] = []
@@ -25,39 +25,20 @@ var rim: MeshInstance3D
 
 func _init() -> void:
 	visible = false
-	add_child(orchard)
-	add_child(garden)
-	add_child(lodge)
-	add_child(tide)
-	add_child(pines)
 
 
 func place(site: Dictionary, mat: Material) -> void:
 	var id: String = site.id
-	if id.begins_with("side_spool_") or id.begins_with("side_pins_"):
-		pines.ground = ground
-		pines.place(site, mat)
-		bounds[id] = pines.bounds[id]
-		return
-	if id.begins_with("side_beat_") or id.begins_with("side_pearl_"):
-		tide.ground = ground
-		tide.place(site, mat)
-		bounds[id] = tide.bounds[id]
-		return
-	if id.begins_with("side_ramp_") or id.begins_with("side_tin_"):
-		lodge.ground = ground
-		lodge.place(site, mat)
-		bounds[id] = lodge.bounds[id]
-		return
-	if id.begins_with("side_bowls_") or id.begins_with("side_wasps_"):
-		garden.ground = ground
-		garden.place(site, mat)
-		bounds[id] = garden.bounds[id]
-		return
-	if id.begins_with("side_glass_") or id.begins_with("side_newts_"):
-		orchard.ground = ground
-		orchard.place(site, mat)
-		bounds[id] = orchard.bounds[id]
+	var prefix := id.get_slice("_",1)
+	var key: String = OTHER.get(prefix,prefix)
+	if key in GROUPS:
+		if not key in groups:
+			var group: Node3D = GROUPS[key].new()
+			group.set("ground",ground)
+			add_child(group)
+			groups[key] = group
+		groups[key].place(site,mat)
+		bounds[id] = groups[key].bounds[id]
 		return
 	var prop := _site(site)
 	var c := Carving.new(id)
@@ -148,11 +129,11 @@ func refresh(v: Dictionary, still: bool) -> void:
 	visible = not v.is_empty()
 	if not visible:
 		return
-	pines.refresh(v)
-	tide.refresh(v,still)
-	lodge.refresh(v)
-	orchard.refresh(v)
-	garden.refresh(v,still)
+	for key in groups:
+		if key in ["bowls","beat"]:
+			groups[key].refresh(v,still)
+		else:
+			groups[key].refresh(v)
 	for id: String in props:
 		props[id].visible = v.has(id.rsplit("_",true,1)[0])
 	var net: Dictionary = v.get("side_shirts", {})

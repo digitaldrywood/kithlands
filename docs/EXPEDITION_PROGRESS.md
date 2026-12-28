@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Nim and the Tern
+
+Z02.01–03 add the first three individual Far Roads briefs, bringing the written total to 218 of 657 reserved seats. [The boat, oar shed, brake and two landings](proofs/expedition-tern-7MTOtnC9/tern.webp) use isolated browser saves. Nim was moved clear of the banner at the quay. TestWinterBoat forced expiry and retried the rescue on both banks. TestPilotWinterBoat took solo Alden west in 135.2 simulated seconds for the three jobs, two encounters, XP 163 to 249. TestPilotTernHealer took solo Mira east in 141.6 seconds, three encounters, XP 175 to 267 without purchases. Both round trips and reloads passed. The targeted formation and journal checks passed. No human time recorded.
+
+H07.07–08 and CL06.2–08.2 are integrated. [Gallery and class checks](proofs/expedition-trailcraft-KJCY6zSq/trailcraft.webp) cover Vara’s two side jobs plus the hunter’s trail, frost crossing and musician’s ferry. TestPilotGallerySide began at creation. Stag, Floe and Ballad builds used staged level 10 saves. Earning those lessons in normal progression still needs separate evidence.
+
 ## December 28 · The petition and the lost pearl
 
 H05 and H06 each have two independent side jobs, .07 and .08. Fresh Kest and Fenn completed the second hand-in at 472.7 and 414.3 simulated seconds respectively, both level 5. Z01.22 lets Elka petition after the ruling. TestRiverPetitions and TestPilotBarge cover the return, and TestFormationAtRegionalHosts passed. [Browser views](proofs/expedition-petitions-BZVrx0pB/petitions.webp) show the spool, lift, shutters, pearl and Elka’s doorstep. The added encounters have yet to be timed by a person.

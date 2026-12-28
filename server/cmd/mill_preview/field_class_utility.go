@@ -24,7 +24,7 @@ type classUtility struct {
 
 func (f *fieldSession) initClassUtilities(dir string) error {
 	f.classUtilities = map[string]classUtility{}
-	for _, load := range []func(*fieldSession, string) (classUtility, error){loadSluice, loadSeam, loadPrints, loadCapstan, loadBeacon} {
+	for _, load := range []func(*fieldSession, string) (classUtility, error){loadSluice, loadSeam, loadPrints, loadCapstan, loadBeacon, loadStag, loadFloe, loadBallad} {
 		u, err := load(f, dir)
 		if err != nil {
 			return err

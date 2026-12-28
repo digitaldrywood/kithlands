@@ -1,0 +1,50 @@
+{
+ "gallery_side":"vara","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"side_whisper_bailiff","name":"Grenn, gallery usher","kind":"side","prop":"npc","model":"Warden","story":"vara","x":-920,"z":-27},
+  {"id":"side_whisper_near","name":"Front reflector","kind":"side","prop":"treasure","story":"vara","x":-913,"z":-14},
+  {"id":"side_whisper_far","name":"Rear reflector","kind":"side","prop":"treasure","story":"vara","x":-918,"z":-8},
+  {"id":"side_whisper_bench","name":"Back bench","kind":"side","prop":"treasure","story":"vara","x":-913,"z":0},
+  {"id":"side_whisper_curtain","name":"Archive drape","kind":"side","prop":"treasure","story":"vara","x":-926,"z":-31},
+  {"id":"side_masks_repair","name":"Jin, mask mender","kind":"side","prop":"npc","model":"Weaver","story":"vara","x":-900,"z":-27.5},
+  {"id":"side_masks_table","name":"Loan counter","kind":"side","prop":"treasure","story":"vara","x":-904,"z":-22},
+  {"id":"side_masks_singer","name":"Soloist’s hook","kind":"side","prop":"treasure","story":"vara","x":-919,"z":-2},
+  {"id":"side_masks_clerk","name":"Copyist’s hook","kind":"side","prop":"treasure","story":"vara","x":-922,"z":-30},
+  {"id":"side_masks_guard","name":"Watch officer’s hook","kind":"side","prop":"treasure","story":"vara","x":-928,"z":-21}
+ ],
+ "whisper":{
+  "id":"side_whisper","host":"side_whisper_bailiff","previous":"testimony_frost","name":"A Cheap Seat","level":3,"xp":16,"item":"crystal","quantity":2,"reward":"Two polished hearing stones",
+  "hook":"I paid a week's wages to hear my sister speak. All I got was the sound of a man chewing ice. Would you try the back bench while I whisper into the horn?",
+  "goal":"Set both reflectors in the Gallery of Masks. Test from the back bench beyond the witness chair. Make the whisper clear without sending it back into the speaker’s ear.",
+  "plates":[
+   {"site":"side_whisper_near","task":"Set the front plate by the speaking mirror","line":"The broad face sends a voice as far as the street. The narrow face points straight at the far plate. A scratch reads, ‘Never set both broad.’","choices":["Use the broad face","Use the narrow face"]},
+   {"site":"side_whisper_far","task":"Aim the rear plate beside the chair","line":"The broad face gathers even a narrow beam. The narrow face sends a broad one down the aisles. Matched narrow faces leave a dead spot at the back.","choices":["Use the broad face","Use the narrow face"]}
+  ],
+  "bench":{"site":"side_whisper_bench","task":"Listen at the back bench","line":"You hear every word. ‘My sister's name was Iva.’","choices":["Fasten the reflectors"]},
+  "echo":"The sound comes howling back. Both broad faces are bouncing it between them. Narrow one.",
+  "quiet":"A little breath at the front. Nothing here. Open one of the narrow faces.",
+  "retry":"Unfasten the two plates",
+  "public":"You hear it from the street, too. The families waiting outside can hear their relatives, but so can the neighbours.",
+  "private":"The people outside are knocking on the glass. You can carry a felt drape from the archive to the door so the gallery can stay open without the street overhearing.",
+  "choose":["Keep the public setting for the queue","Hang the felt drape for private hearings"],
+  "drape":{"site":"side_whisper_curtain","task":"Collect felt at the Winter Archive","line":"There is just enough felt to hang a curtain across the gallery entrance. The room will still be open to anyone willing to sit inside.","choices":["Take the drape"]},
+  "finish":"My sister asked for that last row to be kept free of charge. I finally know why."
+ },
+ "masks":{
+  "id":"side_masks","host":"side_masks_repair","previous":"hearing_tube_test","name":"Loaned Faces","level":5,"xp":31,
+  "slot":"head","display":"Borrowed Moon","form":"court_mask","reward":"A fitted ivory half-mask",
+  "hook":"Somebody sorted the masks by colour. Lovely, except all three are white. I know what I mended. Could you match them back to the wearers before court opens?",
+  "goal":"Take one mask at a time from the loan counter. Compare each repair to the notes on the hooks. You can exchange a mask at the counter. When all three are back, decide what the loan book records.",
+  "table":{"site":"side_masks_table","task":"Inspect the masks at the loan counter","line":"Jin has marked the repairs. The singer wears a copper brace, the copyist writes with a pen behind one ear, and the watch officer lifts a visor.","choices":["Take the mask with a notched ear","Take the one with two brow holes","Take the one with a copper jaw"]},
+  "hooks":[
+   {"site":"side_masks_clerk","task":"Match the ear notch, brow holes or copper jaw","line":"The copyist’s note reads, ‘Please leave the pen slot over my right ear.’","choices":["Hang the mask","Leave the hook empty"],"hint":"Look for the pen notch. You can exchange the mask at the counter."},
+   {"site":"side_masks_guard","task":"Match the ear notch, brow holes or copper jaw","line":"The officer has left two spare visor rivets taped above the hook.","choices":["Hang the mask","Leave the hook empty"],"hint":"Two holes over the eyes take the visor rivets."},
+   {"site":"side_masks_singer","task":"Match the ear notch, brow holes or copper jaw","line":"‘Jin, I can open my mouth properly now. Thank you for the copper hinge.’","choices":["Hang the mask","Leave the hook empty"],"hint":"The singer needs the copper jaw hinge."}
+  ],
+  "directions":"The copyist hangs by the archive entrance, the officer by the west gate and the singer behind the gallery.",
+  "swap":"Put this one back",
+  "ledger":{"site":"side_masks_table","task":"Decide how Jin keeps the loan book","line":"The clerk wants names, so the next mix-up takes a minute. The singer says a list of who testifies here would fetch a price in the street.","choices":["Record the names for faster returns","Record only the repairs, to protect the witnesses"]},
+  "outcomes":["The counter keeps an open register","A wax seal protects the repair list"],
+  "finish":"Now when they ask me which mask I worked on, I can tell them without holding up the whole court."
+ }
+}

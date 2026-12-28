@@ -1,0 +1,41 @@
+{
+  "winterboat":"wild","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"winter_pilot","kind":"npc","name":"Nim, flood pilot","race":"fenn","prop":"npc","wild":true,"x":-8.8,"z":156.2},
+    {"id":"toll_pier_ice_bow","kind":"toll","name":"The Tern’s bow","prop":"Skiff","wild":true,"x":-9,"z":160},
+    {"id":"toll_pier_ice_shed","kind":"toll","name":"Oar shed","prop":"Planks","wild":true,"x":-62,"z":165},
+    {"id":"toll_pier_ice_boat","kind":"toll","name":"Oarsman Venn","prop":"npc","race":"brin","wild":true,"x":-70,"z":154},
+    {"id":"toll_pier_ice_reed","kind":"toll","name":"Reed ferry brake","prop":"Planks","wild":true,"x":-72,"z":135},
+    {"id":"toll_pier_ice_lamp","kind":"toll","name":"Smoke lantern","prop":"Planks","wild":true,"x":-5,"z":150},
+    {"id":"toll_pier_ice_west","kind":"toll","name":"Reed landing","prop":"Planks","wild":true,"x":-74,"z":164},
+    {"id":"toll_pier_ice_east","kind":"toll","name":"Chandlers’ landing","prop":"Planks","wild":true,"x":61,"z":155}
+  ],
+  "seconds":24,
+  "jobs":[
+    {"quest":{"id":"winter_oar","name":"A boat in four wills","level":3,"npc":"winter_pilot","icon":"bag","xp":17,"gold":3,
+      "description":"Nim • My father left his rescue boat to Candlefen. He also left it to Hartwood, Sootscar and Cloudbreak. Four wills. Same signature. You’d think they’d at least wait till he was buried before they took the oars. Look under the bow seat, then see Venn across the west causeway.",
+      "returnNote":"Return the marked oar to Nim at Sailcloth Quay.",
+      "readyLine":"Four repairs, four marks. He had every one of those towns keep a piece of the boat in order. Look at me, accusing Venn of stealing his own work.",
+      "benefit":"Venn opens the reed ferry brake."},
+     "steps":[
+       {"site":"toll_pier_ice_bow","task":"Examine the Tern at the west end of the quay.","line":"The underside of the bow seat bears a ring of four cuts. The seat above it has been planed smooth.","choices":["Take a rubbing of the cuts"],"correct":0},
+       {"site":"toll_pier_ice_shed","task":"Look among the oars in the shed beyond the west causeway.","line":"A dozen oars lean against the wall. Only one shows the same four cuts in a circle. Its leather grip has split.","choices":["Take a new oar with an ash handle","Unwrap the split grip"],"correct":1,"retry":"The new handle is too thick for the Tern’s locks. Check the repairs on the older pair."},
+       {"site":"toll_pier_ice_boat","task":"Take the leather strip to Venn, north of the oar shed.","line":"Venn runs his thumb along the stitches. “Been mending that grip since I was small enough to sit inside the locker. Why do you ask?”","choices":["Show him the four cuts"],"correct":0}]},
+    {"quest":{"id":"winter_brake","name":"The weight of an empty boat","level":3,"npc":"winter_pilot","icon":"armor","xp":24,"gold":4,
+      "description":"Nim • Venn’s sister is still out cutting reeds. The tide’s turned and her punt is hanging off the cable by one loop. Clear the path north first. Ease the brake, then run south to Venn before the rope runs out. He’ll haul her in if you can catch the line.",
+      "returnNote":"Tell Nim that Brida made it ashore.",
+      "readyLine":"She’s all right? Good. Last time we hauled her out she spent a month telling us that reeds are worth more after a flood. I suppose we’ll hear it again tonight.",
+      "benefit":"Brida lends you her storm lantern."},
+     "steps":[
+       {"site":"toll_pier_ice_reed","task":"Clear the north trail from Venn, then ease the brake at the reed beds.","line":"The rope bites into the drum. Venn waits by the causeway to the south. Once you release the pawl you have 24 seconds to reach him and take the line.","choices":["Ease the brake · begin the run"],"correct":0},
+       {"site":"toll_pier_ice_boat","task":"Run south to Venn and take the line before the brake locks.","line":"Venn braces one foot on the rail. “Here! Put your weight on it!”","choices":["Haul with Venn"],"correct":0}]},
+    {"quest":{"id":"winter_light","name":"One wick left","level":4,"npc":"winter_pilot","icon":"bag","xp":27,"gold":5,
+      "description":"Nim • Brida brought back one dry wick. The reed cutters west of here will use it to reach the night market. The chandlers in the east need it to ferry oil past the wolves. Hang the lantern where you want me to run the Tern. I can tend one route this season.",
+      "returnNote":"Report to Nim to begin regular crossings.",
+      "readyLine":"You can ride with me either way along that line. If you’re late, whistle. My father waited for the last straggler and so will I.",
+      "benefit":"A permanent return crossing between Sailcloth Quay and the chosen bank."},
+     "steps":[
+       {"site":"toll_pier_ice_lamp","task":"Collect the last dry wick from the lantern north of Nim.","line":"Two shutter plates lie next to the wick. The west landing is near Venn. The east landing is across the wolf trail. The boat can serve only one.","choices":["Fit the reed plate · west","Fit the oil plate · east"],"correct":0},
+       {"site":"toll_pier_ice_west","task":"Hang the lantern at the chosen landing.","line":"The wick catches at once. A second light answers from the quay.","choices":["Raise the lamp and signal the Tern"],"correct":0}]}
+  ]
+}

@@ -445,6 +445,7 @@ type drillCounter struct {
 }
 
 type fieldFrame struct {
+	Tern           string           `json:"tern,omitempty"`
 	Side           map[string]any   `json:"side,omitempty"`
 	Roost          *roostView       `json:"roost,omitempty"`
 	Conch          *conchView       `json:"conch,omitempty"`

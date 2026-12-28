@@ -1,0 +1,45 @@
+{
+  "stag":"vale","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"utility_stag_salt","name":"Broken salt lick","kind":"utility","x":-46,"z":-34},
+    {"id":"utility_stag_burrs","name":"Wool on the stile","kind":"utility","x":-55,"z":-19},
+    {"id":"utility_stag_west","name":"Western apple blind","kind":"utility","x":-65,"z":4},
+    {"id":"utility_stag_east","name":"Eastern apple blind","kind":"utility","x":-49,"z":4},
+    {"id":"utility_stag_gate","name":"The hurdle","kind":"utility","x":-56,"z":13},
+    {"id":"utility_stag_hart","name":"The limping hart","kind":"utility","x":-56,"z":21},
+    {"id":"utility_stag_glen","name":"Fresh prints in Hawthorn Glen","kind":"utility","x":18,"z":-2},
+    {"id":"utility_stag_rise","name":"Fresh prints at Hunters’ Rise","kind":"utility","x":36,"z":11},
+    {"id":"utility_stag_reed","name":"Fresh prints at Sedgewater","kind":"utility","x":20,"z":38}
+  ],
+  "class":"chain",
+  "quest":{
+    "id":"wool_hart","name":"A stag in sheep’s wool","npc":"farmer","level":10,"icon":"bow","partyGuide":"Pine Hunter · Field lesson",
+    "description":"Tess • The shepherds want my old stag shot. They say he’s lame and winter will finish him. But I saw a twist of blue wool round his foot yesterday, the very colour I use to mend the hurdles. Have a look at his tracks by the salt lick before anyone strings a bow.",
+    "to":"utility_stag_salt","goal":5,"objective":"Examine the broken salt lick east of Tess.","xp":48,"gold":22,
+    "returnNote":"Bring the broken snare to Tess at Sunspool Farm.",
+    "readyLine":"That’s my own double knot. I thought I’d pulled all that loose wool out of the hedge. I’ll use willow switches in future. See those little forked stakes? Follow the fresh prints beside them and you’ll know what’s hunting ahead.",
+    "benefit":"Read the live trail of nearby predators at forked stakes.",
+    "coda":"Tess weaves willow hurdles. Forked stakes mark fresh trails at Hawthorn Glen, Hunters’ Rise and Sedgewater."
+  },
+  "steps":[
+    {"site":"utility_stag_salt","action":"Compare hoof marks","objective":"Read the marks at the salt lick east of Tess.","question":"Several deer have passed. One trail has four even prints. Another shows three deep marks and a shallow scrape caught with blue strands.","clue":"An animal favouring one leg hardly puts weight on it.","choices":["Follow the deep, even prints","Take the uneven trail"]},
+    {"site":"utility_stag_burrs","action":"Test the air","objective":"Find the wool on the stile south along Westwind Road.","question":"A twist of blue wool clings to a thorn. Beyond it the stag limps into the apple trees, between two old blinds.","clue":"{wind} Follow the drifting wool to the downwind blind. From there he won’t smell you.","choices":["Release a tuft and watch it drift"]},
+    {"site":"utility_stag_west","action":"Watch from the blind","objective":"Reach the {side} apple blind in Russet Orchard.","question":"The stag lies in the long grass. A rope of blue wool trails from his foot. He’ll bolt if he catches your scent.","clue":"{wind} Keep the stag upwind. The wool should drift from him toward you.","choices":["Watch where he goes","Whistle to get his attention"]},
+    {"site":"utility_stag_gate","action":"Set the hurdle","objective":"Follow the stag south to the hurdle on Orchard Steps.","question":"The wool has caught on the hurdle. The stag pulls back every time the wood creaks.","clue":"He needs room to run once his foot is free.","choices":["Shut the hurdle across the path","Lift the hurdle clear and slacken the wool"]},
+    {"site":"utility_stag_hart","action":"Free the stag","objective":"Crouch beside the stag farther south on Orchard Steps.","question":"The wool runs tight across a swollen ankle. A loop hangs loose behind the hoof.","clue":"Pulling on the free end tightens Tess’s double knot.","choices":["Cut through the loose loop","Tug on the free end"]}
+  ],
+  "answers":[1,0,0,1,0],
+  "winds":["The wool drifts west.","The wool drifts east."],
+  "sides":["western","eastern"],
+  "blinds":["utility_stag_west","utility_stag_east"],
+  "faults":["Four even footprints lead straight back to the herd.","","He bolts into the brush. Go back to the stile and test the wind again.","He kicks the hurdle. Open the path.","The wool pinches his ankle. Ease it back."],
+  "freed":"The stag shakes his foot free and bounds down the steps. A length of blue wool lies in the grass.",
+  "track":{"action":"Read the fresh prints","question":"A forked stake marks a patch of soft earth. The edges of a fresh print are still sharp.","clue":"{pack}","choices":["Remember the signs"]},
+  "posts":[
+    {"site":"utility_stag_glen","quarry":["wood_wolf","stalker","scoria"]},
+    {"site":"utility_stag_rise","quarry":["briar","shade"]},
+    {"site":"utility_stag_reed","quarry":["ravens","ferry"]}
+  ],
+  "clear":"Rain and falling leaves have softened every edge. The trail is clear.",
+  "sign":"{name} · Lv {level} · {direction} · {distance} m"
+}

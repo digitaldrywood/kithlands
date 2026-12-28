@@ -69,6 +69,15 @@ func build(
 	match section:
 		"head":
 			_coronet(item.role, profile)
+			if item.get("form") == "court_mask":
+				for i in 14:
+					var a := -.96+i*.137
+					var start := Vector3(sin(a)*.174, .022, cos(a)*.182)
+					var end := Vector3(sin(a+.137)*.174,.022,cos(a+.137)*.182)
+					var edge := .11 if i in [0,1,6,7,12,13] else .044
+					_quad(start,end,end-UP*edge,start-UP*edge,Color("efe1bc"),.24)
+					_wand(start-UP*edge,end-UP*edge,.005,Color("ad7945"))
+				_gem(Vector3(.0,.012,.185),X*.017,UP*.021,Z*.009,Color("82cef3"))
 			if item.get("form") == "blue_feather":
 				var base := Vector3(.134,.024,.059)
 				var shaft := Vector3(.077,.215,-.145)
