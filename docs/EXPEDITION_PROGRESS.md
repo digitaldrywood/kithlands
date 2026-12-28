@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Tideglass recovery
+
+TestConchPressure replayed the same five solo founders at the shell under five tactics per founder before and after raising only the Crown snapclaw to fixed level 3. Standing through both fights without a break left minimum HP at 16–42%, down from 26–50%. One ration between fights raised the minimum to 40–54%. Dodging without counters or supplies kept 62–92%. All five still survived stationary, so the evidence supports a recovery incentive here, not a lethal double pull. All five uninterrupted TestConchEarly routes also passed. These are automated input comparisons.
+
 ## December 28 · Saved battle handoff
 
 The mirror save had 42 HP and 1.6s left before the first hit. The original idle Chrome run died. The [resume prompt](proofs/expedition-held-7CdjP8uE/resume.webp) now holds that initial state. On both a cold load and a reload, Chrome sent no gameplay requests during the six-second wait. Clicking the button and pressing W both preserved 42 HP and the 1.6s timer on the first resumed step. Verified on the Oren build at 98ced5b3d with this fix applied.

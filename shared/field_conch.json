@@ -18,7 +18,7 @@
   ],
   "patrols":[
     {"id":"conch_crab_1","name":"Pearl snapclaw","kind":"slime","level":2,"x":-834,"z":-14,"to_x":-833,"to_z":-13},
-    {"id":"conch_crab_2","name":"Crown snapclaw","kind":"bat","level":2,"x":-832,"z":-14,"to_x":-833,"to_z":-14}
+    {"id":"conch_crab_2","name":"Crown snapclaw","kind":"bat","level":3,"x":-832,"z":-14,"to_x":-833,"to_z":-14}
   ],
   "crabs":[
     {"id":"conch_crab_1","variant":"hatchling","cast":"Pearl dash","radius":1.6,"windup":2.05,"reach":3.8},

@@ -16,7 +16,7 @@ func pilotConch(c *campaign) {
 	pilotConchRoute(c, false)
 }
 
-func pilotConchRoute(c *campaign, early bool) {
+func pilotConchStart(c *campaign, early bool) (*homelandPilot, int) {
 	c.t.Helper()
 
 	p := newHomelandPilot(c, "B06", "fenn", "conch_", "board", early)
@@ -73,29 +73,14 @@ func pilotConchRoute(c *campaign, early bool) {
 	}
 	p.finish("conch_bubbles")
 	p.offer("conch_crabs", 3)
-	for i, enemy := range []string{"conch_crab_1", "conch_crab_2"} {
-		p.recover()
-		p.say("shell", idx)
-		action := "engage:" + enemy
-		if !c.v.Conch.Sounded || p.row("conch_crabs").Action != action {
-			c.fail("wrong snapclaw")
-		}
-		for range 300 {
-			if c.v.Conch == nil {
-				c.fail("left Tideglass during snapclaw fight")
-			}
-			if c.v.Combat {
-				c.fight()
-				continue
-			}
-			if c.v.Conch.Cleared == i+1 {
-				break
-			}
-			c.turn(action)
-		}
-		if c.v.Conch.Cleared != i+1 {
-			c.fail("could not clear " + enemy)
-		}
+	return p, idx
+}
+
+func pilotConchRoute(c *campaign, early bool) {
+	c.t.Helper()
+	p, idx := pilotConchStart(c, early)
+	if !pilotSnapclaws(p, idx, true) {
+		c.fail("snapclaw wipe")
 	}
 	p.say("grate", 1)
 	p.finish("conch_crabs")
