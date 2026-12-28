@@ -1,0 +1,35 @@
+{
+ "lodge_side":"brin","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"side_tin_cook","name":"Jit, press cook","kind":"side","prop":"npc","model":"Hermit","story":"brin","x":-620,"z":27},
+  {"id":"side_tin_lever","name":"Press handwheel","kind":"side","prop":"treasure","story":"brin","x":-627,"z":22},
+  {"id":"side_tin_drawer","name":"Bread drawer","kind":"side","prop":"treasure","story":"brin","x":-626,"z":26},
+  {"id":"side_ramp_saw","name":"Linnet, stone sawyer","kind":"side","prop":"npc","model":"Miner","story":"brin","x":-627,"z":18.7},
+  {"id":"side_ramp_heel","name":"Lodge ramp entrance","kind":"side","prop":"treasure","story":"brin","x":-624,"z":19.3},
+  {"id":"side_ramp_seam","name":"Middle riser","kind":"side","prop":"treasure","story":"brin","x":-624,"z":17.5},
+  {"id":"side_ramp_sill","name":"Lodge threshold","kind":"side","prop":"treasure","story":"brin","x":-624,"z":15.7},
+  {"id":"side_ramp_cart","name":"Sawyer’s barrow","kind":"side","prop":"treasure","story":"brin","x":-621.6,"z":19.3}
+ ],
+ "tin":{
+  "id":"side_tin","host":"side_tin_cook","previous":"plumb_footing","name":"Lunch at the Press","level":3,"xp":16,"item":"ration","quantity":3,"reward":"Jit’s lunch for the next shift",
+  "hook":"My first day on the press, I put a loaf in the warmer. Today I put it in the press. Nobody's heard yet. Can you get the tin out before the whistle?",
+  "goal":"Turn the press by hand until its white line meets the brass notch. Set the brake on that stroke, then pull the tin from the drawer.",
+  "finish":"Still warm. Don't tell Tarn. He'll have me making flatbread for the whole lodge.",
+  "lever":{"site":"side_tin_lever","task":"Line up the brass notch at the handwheel","choices":["Turn one stroke","Set the brake"]},
+  "strokes":["The ram is down. The white line is at the bottom.","The ram begins to rise. The white line climbs the left spoke.","The ram is up. The white line meets the brass notch.","The ram is falling. The line passes the right spoke."],
+  "open":2,"retry":"The brake won't seat here. Turn the wheel until the line reaches the notch. ",
+  "drawer":{"site":"side_tin_drawer","task":"Pull the tin from the bread drawer","line":"The pin is home. A warm crust pokes through the slats.","choices":["Lift out the tin with the wooden tongs"]}
+ },
+ "ramp":{
+  "id":"side_ramp","host":"side_ramp_saw","previous":"quorum_sight","name":"Stone Offcuts","level":5,"xp":31,"item":"silver","quantity":2,"reward":"A level approach to the lodge",
+  "hook":"See those chipped stones? They were supposed to be seats. The lodge still has three lips on the way in. Think we could get my barrow over them?",
+  "goal":"Fit the three offcuts to the uneven steps. Use each wedge once. Every joint must end six fingers above its bed. Test the ramp with the barrow.",
+  "finish":"The little wheel never caught once. I'll send for mortar before anyone gets ideas about those seats again.",
+  "cut":{"task":"Choose a wedge","choices":["One finger thick","Two fingers thick","Three fingers thick"],"hint":"Add the wedge to the bed depth. The sum should be six."},
+  "beds":[{"site":"side_ramp_heel","depth":4},{"site":"side_ramp_seam","depth":3},{"site":"side_ramp_sill","depth":5}],
+  "cart":{"site":"side_ramp_cart","task":"Test with Linnet’s barrow","line":"The wheel rolls cleanly over all three joints. Linnet waits at the far end.","choices":["Set the wedges in mortar"]},
+  "check":"The wheel catches on a lip. Pull back the offcuts and try another arrangement.",
+  "again":"Lift the three wedges",
+  "depth":"The bed at %s stands %d fingers high. The finished surface must be six fingers high."
+ }
+}

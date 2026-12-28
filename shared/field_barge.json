@@ -1,0 +1,92 @@
+{
+  "barge":"vale","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"toll_pier_hull_north","name":"Fore post","kind":"toll","prop":"treasure","x":-7.2,"z":6.8},
+    {"id":"toll_pier_hull_south","name":"Stern post","kind":"toll","prop":"treasure","x":-10.2,"z":39.9},
+    {"id":"toll_pier_hull_rack","name":"Builder’s cradle","kind":"toll","prop":"treasure","x":-10.8,"z":11.25},
+    {"id":"toll_pier_hull_raft","name":"Stranded timber raft","kind":"toll","prop":"treasure","x":-7.2,"z":26.8},
+    {"id":"toll_pier_hull_scar","name":"Scored willow","kind":"toll","prop":"treasure","x":5.2,"z":21.2},
+    {"id":"toll_pier_hull_wreck","name":"Split bow","kind":"toll","prop":"treasure","x":8.7,"z":10.5},
+    {"id":"toll_pier_hull_buyer","name":"Jory, boat buyer","kind":"toll","prop":"npc","model":"Trader","x":-38.3,"z":-1.7},
+    {"id":"toll_pier_hull_deck","name":"Lintel’s landing","kind":"toll","prop":"treasure","x":4.8,"z":26.8},
+    {"id":"toll_pier_hull_pilot","name":"Sal, stranded pilot","kind":"toll","prop":"treasure","x":5.8,"z":42.2},
+    {"id":"toll_pier_hull_mate","name":"Venn, stranded mate","kind":"toll","prop":"treasure","x":17.9,"z":51.3}
+  ],
+  "after":"toll_receipts","owner":"pier_builder",
+  "trade":"Logging","cache":{"id":"plank","quantity":2},
+  "bypass":"Logging · Read the grain instead",
+  "look":"The split threads through the black knot in the middle board. You can see the seam curling round the knot even without a weight on it.",
+  "identify":"Mark the middle board for scrap",
+  "invite":"Ruth’s looking for that same mark on a broken boat. Try the builder’s yard just south of the mill at level 4.",
+  "west":{"x":-8.6,"z":26.8},"east":{"x":6.2,"z":26.8},
+  "out":"Follow the cleared line to Willowbank","back":"Take the line back to Roundroot Lane",
+  "guide":"A rope runs between the old raft and Lintel’s landing. A dry crossing, even with a pack.",
+  "stock":"Sal opens a hatch. “Don’t touch the tin with the blue lid. That’s my lunch.”",
+  "goods":[{"id":"ration","price":1},{"id":"water","price":1},{"id":"bandage","price":2}],
+  "jobs":[
+    {
+      "quest":{"id":"hull_posts","name":"A crack on both banks","level":4,"xp":21,"gold":4,"icon":"timber",
+        "description":"Ruth • The Lintel came back with a hole in her nose. Jory says my joints gave out. I drove every peg myself. Take this chalk and paper. Rub the dents on the fore post by the mill and the stern post at Ember Banks. Let’s see what hit her.",
+        "readyLine":"There. See those three lines? I drew them on every board I sold Jory in the spring. Something’s been eating through the middle one.",
+        "returnNote":"Show Ruth the two rubbings on Roundroot Lane.","benefit":"A repair drawing for the Lintel.","coda":"Ruth sketches the seams over your rubbings."},
+      "steps":[
+        {"site":"toll_pier_hull_north","task":"Rub the post just south of the mill by the pier receipts.","line":"You press the paper flat. Three parallel grooves run through the dent, the middle one deeper than the others.","choices":["Shade across the grooves"]},
+        {"site":"toll_pier_hull_south","task":"Match the post on Ember Banks, east of Pell along the shore.","line":"The stern print has the same three grooves reversed. Two nail heads mark the top edge.","choices":["Fold the paper along the nail heads","Trace the rope burns below"],"retry":"The ropes run across the grooves. Line up the nails at the top."}
+      ]
+    },
+    {
+      "quest":{"id":"hull_load","name":"A stone for a passenger","level":4,"xp":24,"gold":4,"icon":"timber",
+        "description":"Ruth • Jory sent three boards back. Set my stone on each in the cradle opposite the freight desk. A good board bows and springs back. The bad one will keep its bend. A logger might tell just by looking.",
+        "readyLine":"There’s your crack. I’ll keep the middle one to show Jory. Take the two sound ones for your trouble. I’ve a stack under cover for the deck.",
+        "returnNote":"Tell Ruth which plank kept its bend.","benefit":"Two seasoned planks from the dry cache.","coda":"Ruth locks the damaged board away."},
+      "steps":[
+        {"site":"toll_pier_hull_rack","task":"Test the boards on the cradle beside the freight desk.","line":"Three boards lie side by side. Ruth’s stone has a loop so you can haul it back.","choices":["Lower the stone onto the left board"]},
+        {"site":"toll_pier_hull_rack","task":"Load the middle board.","line":"The left board snaps straight as you haul the stone clear.","choices":["Slide the stone across to the middle"]},
+        {"site":"toll_pier_hull_rack","task":"Load the last board.","line":"The middle board cracks under a black knot. When you lift the stone, the knot still dips below the rail.","choices":["Lower the stone onto the right board"]},
+        {"site":"toll_pier_hull_rack","task":"Mark the board that stayed bent.","line":"The right board flattens again. Which board would flood the hold?","choices":["Left","Middle","Right"],"correct":1,"retry":"Check the black knot. You can still see daylight under it."}
+      ]
+    },
+    {
+      "quest":{"id":"hull_lines","name":"When the river pulls","level":5,"xp":29,"gold":6,"icon":"timber",
+        "description":"Ruth • My timber raft’s snagged below Lower Spring. It’ll spin if you cut the bow loose first. Take off the little white safety line. Let the stern come round, then free the bow. Bring me the iron hook.",
+        "readyLine":"This is Sal’s. She always winds green thread round the handle. She must have made it to shore after all.",
+        "returnNote":"Bring the tow hook back to Ruth on Roundroot Lane.","benefit":"A tow hook for clearing the next crossing."},
+      "steps":[
+        {"site":"toll_pier_hull_raft","task":"Free the little safety line south of Lower Spring.","line":"The red line holds the bow upstream. The blue line is tight at the stern. A thin white cord loops around both.","choices":["Cut red","Cut blue","Untie white"],"correct":2,"retry":"A gust pulls the rope from your hands. Start with the white cord that binds both lines."},
+        {"site":"toll_pier_hull_raft","task":"Swing the stern out.","line":"Only the stern can swing clear of the rocks. The blue line sings against your knife.","choices":["Cut the red bow line","Ease off the blue stern line"],"correct":1,"retry":"That would swing the bow onto the rocks. Follow the blue line back."},
+        {"site":"toll_pier_hull_raft","task":"Release the bow and recover Sal’s hook.","line":"The raft swings alongside the bank. You can reach a green-wrapped hook on the bow.","choices":["Free the bow and catch the hook"]}
+      ]
+    },
+    {
+      "quest":{"id":"hull_wreck","name":"Green thread in the willows","level":5,"xp":32,"gold":6,"icon":"timber",
+        "description":"Ruth • Look across from the raft. The loose timber’s caught in a willow. Cross at Kingfisher Bridge, walk south along Willowbank and follow the dents upstream. If the Lintel’s there, catch her bow rope with Sal’s hook.",
+        "readyLine":"Sal must have cut her own boat loose to save the raft. You can haul yourself across on that line now. Tie a second knot if you’ve got wet hands.",
+        "returnNote":"Report to Ruth at the yard on Roundroot Lane.","benefit":"A protected crossing from the raft to Willowbank.","coda":"A line now runs from the raft to Lintel’s landing to the east. Ruth needs a level 6 hand for the deck."},
+      "steps":[
+        {"site":"toll_pier_hull_scar","task":"Find the scored willow in the middle of Willowbank.","line":"The branch holds a board with three deep grooves. A strip of green thread hangs from a splinter on its north side.","choices":["Follow the thread north"]},
+        {"site":"toll_pier_hull_wreck","task":"Find the split bow just south of Wheelhouse Landing.","line":"The bow rests on its side. A hook would tear through the broken boards. The iron ring under the rail still has a length of sound rope.","choices":["Hook a cracked board","Catch the ring and haul the rope ashore"],"correct":1,"retry":"The board crumbles. The iron ring looks sound."}
+      ]
+    },
+    {
+      "quest":{"id":"hull_launch","name":"A deck to stand on","level":6,"xp":42,"gold":8,"icon":"timber",
+        "description":"Ruth • Jory’s between the inn and the market in Hearthvale. Take him my drawing and the split board. If he signs for repairs, cross to Lintel’s landing at the south end of Willowbank. Set dry boards over the ribs and close the seams with pitch.",
+        "readyLine":"I can stand on her without getting my boots wet. Listen to that hull. I’d know her knock in the dark.",
+        "returnNote":"Tell Ruth the Lintel is afloat.","benefit":"The repaired Lintel at Willowbank.","coda":"The Lintel waits for a crew at Willowbank. Return to Ruth at level 7."},
+      "steps":[
+        {"site":"toll_pier_hull_buyer","task":"Show Jory the drawing and split board between the inn and Bram’s market.","line":"“I told Ruth to use every last board.” Jory turns the broken plank over twice. “I didn’t mean for her to use this. Give her my mark.”","choices":["Take his signed order"]},
+        {"site":"toll_pier_hull_deck","task":"Use the raft line or walk to Lintel’s landing on southern Willowbank.","line":"Ruth has the dry boards waiting. The ribs lie bare. A pot of pitch steams on the bank.","choices":["Pour pitch between the ribs","Seat the dry boards and seal the seams"],"correct":1,"retry":"Pitch needs a solid seam to set. Lay the boards across the ribs first."}
+      ]
+    },
+    {
+      "quest":{"id":"hull_crew","name":"Two knocks for home","level":7,"xp":43,"gold":9,"icon":"bag",
+        "description":"Ruth • Sal and Venn have been camping on the far bank. Sal knows how to bring her mate home in a fog. Find her on the south shore of Sedgewater, just east of Ravenglass Bridge. Then take their signal to Venn on Ferry Landing.",
+        "readyLine":"Can you hear that? Sal’s banging a spoon against the rail. There’ll be food and clean water in her hold next time you cross.",
+        "returnNote":"Report the new crew to Ruth on Roundroot Lane.","benefit":"Buy food, water and bandages on southern Willowbank.","coda":"The Lintel supplies travellers at the east end of the raft line."},
+      "steps":[
+        {"site":"toll_pier_hull_pilot","task":"Find Sal on the south shore just east of Ravenglass Bridge.","line":"“My mate won’t trust a passing voice in this fog. One knock for danger. Two quick knocks to come home. Tell him I kept his berth.”","choices":["Give Sal the helm"]},
+        {"site":"toll_pier_hull_mate","task":"Hail Venn on the south end of Ferry Landing.","line":"A voice carries from the reeds. “Sal? Give me the signal.”","choices":["One knock","Two quick knocks","Three slow knocks"],"correct":1,"retry":"One for danger, two to come home. Sal made you repeat it."},
+        {"site":"toll_pier_hull_deck","task":"Meet both sailors at Lintel’s landing on Willowbank.","line":"Sal hangs a brass pot on the rail. Venn raps twice against it. Two taps answer from a boat out on the water.","choices":["Sign both names in the log"]}
+      ]
+    }
+  ]
+}

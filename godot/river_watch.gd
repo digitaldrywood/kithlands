@@ -13,6 +13,9 @@ var _glass: StandardMaterial3D
 var _posts := {}
 var _people := {}
 var _shutter := ""
+var _berths := {}
+var _lintel: MeshInstance3D
+var _line: MeshInstance3D
 
 
 func marker(site: Dictionary, wood: Material) -> Node3D:
@@ -22,6 +25,61 @@ func marker(site: Dictionary, wood: Material) -> Node3D:
 	piece.visibility_range_end = 42.
 	var c := Carving.new(site.id)
 	match site.id:
+		"toll_pier_hull_north", "toll_pier_hull_south":
+			c.beam(Vector3.ZERO, Vector3.UP * 1.38, .21, OAK, .185, 9)
+			for row in 3:
+				c.beam(Vector3.UP * (.46 + .125 * row), Vector3.UP * (.515 + .125 * row), .223, "342623", .22, 9)
+			for side in [-1., 1.]:
+				c.slab(Vector3(.101 * side, .87, .164), Vector3(.06, .06, .09), METAL)
+			c.beam(Vector3.UP * 1.18, Vector3.UP * 1.25, .214, ROPE)
+		"toll_pier_hull_rack":
+			for side in [-1., 1.]:
+				c.slab(Vector3(.71 * side, .31, 0.), Vector3(.16, .62, 1.), OAK)
+			for row in 3:
+				c.slab(Vector3(0., .67, .284 * (row - 1)), Vector3(1.78, .12, .272), EDGE)
+			c.beam(Vector3.UP * .73, Vector3.UP * .742, .09, "483020")
+			c.beam(Vector3(.48, .73, .21), Vector3(.48, 1.18, .21), .216, "534e48", .147, 7)
+			c.rope(Vector3(.38, 1.18, .21), Vector3(.58, 1.18, .21), -.137, .026, ROPE)
+		"toll_pier_hull_raft", "toll_pier_hull_deck":
+			_berths[site.id] = at
+			var west: bool = site.id == "toll_pier_hull_raft"
+			var side := 1. if west else -1.
+			for row in 6:
+				c.slab(Vector3(.22 * side, .091, .271 * (row - 2.5)), Vector3(1.34, .17, .264), EDGE if row % 2 else OAK)
+			for edge in [-1., 1.]:
+				c.beam(Vector3(.62 * side, 0., edge * .62), Vector3(.62 * side, 1.04, edge * .62), .069, OAK)
+				c.beam(Vector3(.62 * side, .82, edge * .62), Vector3(.62 * side, .93, edge * .62), .08, ROPE)
+			if west:
+				for row in 3:
+					var from := Vector3(.62, .81, .62)
+					c.rope(from, Vector3(.62, .81, -.62), .58 - row * .18, .036, ["b84f36", "317cc8", "f6eacd"][row])
+			else:
+				_lintel = _launch(wood)
+				piece.add_child(_lintel)
+			if _berths.has("toll_pier_hull_raft") and _berths.has("toll_pier_hull_deck"):
+				var rope := Carving.new(site.id)
+				var start: Vector3 = _berths.toll_pier_hull_raft - at + Vector3(.62, .89, -.62)
+				var end: Vector3 = _berths.toll_pier_hull_deck - at + Vector3(-.62, .89, -.62)
+				rope.rope(start, end, .48, .031, ROPE)
+				_line = MeshInstance3D.new()
+				_line.mesh = rope.finish()
+				_line.material_override = wood
+				_line.hide()
+				piece.add_child(_line)
+		"toll_pier_hull_pilot", "toll_pier_hull_mate":
+			_berths[site.id] = at
+			c.beam(Vector3.ZERO, Vector3.UP * 1.31, .063, OAK)
+			c.slab(Vector3(0., 1.04, .15), Vector3(.19, .277, .188), "f8bd61")
+			for y in [.88, 1.2]:
+				c.slab(Vector3(0., y, .15), Vector3(.263, .069, .248), METAL)
+			c.beam(Vector3(.19, .16, .037), Vector3(.63, .16, .037), .152, "776e50")
+		"toll_pier_hull_scar", "toll_pier_hull_wreck":
+			for row in 4:
+				var z := (row - 1.5) * .159
+				c.beam(Vector3(-.21, .07, z), Vector3(.24, .98 - .17 * row, z), .095, OAK, .068)
+			for row in 3:
+				c.beam(Vector3(-.51, .48 + .094 * row, .01), Vector3(.29, .48 + .094 * row, .01), .052, EDGE)
+			c.rope(Vector3(-.49, .62, 0.), Vector3(-.17, .51, .26), .41, .044, "45916a")
 		"shift_pier", "shift_gull":
 			piece.hide()
 			_landings[site.id] = piece
@@ -272,6 +330,47 @@ func marker(site: Dictionary, wood: Material) -> Node3D:
 	return piece
 
 
+func _launch(wood: Material) -> MeshInstance3D:
+	var ship := MeshInstance3D.new()
+	var c := Carving.new("Lintel")
+	for row in 13:
+		var z := (row - 6.) * .307
+		var width := 1.6 - .235 * maxf(0., absf(row - 6.) - 3.)
+		c.slab(Vector3(0., .13, z), Vector3(width, .38, .307), OAK)
+		c.slab(Vector3(0., .348, z), Vector3(width, .076, .294), EDGE)
+		for side in [-1., 1.]:
+			c.slab(Vector3(width * .5 * side, .41, z), Vector3(.112, .51, .314), "235666")
+			c.slab(Vector3(width * .5 * side, .684, z), Vector3(.132, .064, .317), ROPE)
+	for z in [-1.18, 1.18]:
+		c.slab(Vector3(0., .514, z), Vector3(1.34, .1, .295), EDGE)
+	c.beam(Vector3.UP * .38, Vector3.UP * 2.16, .079, OAK)
+	c.slab(Vector3(.277, 1.88, 0.), Vector3(.544, .395, .066), "cd8841")
+	c.slab(Vector3(.277, 1.88, .001), Vector3(.547, .116, .074), "f4e5b8")
+	ship.mesh = c.finish()
+	ship.material_override = wood
+	ship.position = Vector3(-1.95, 0., 1.67)
+	ship.hide()
+	return ship
+
+
+func _barge(stage: int, residents: Node3D) -> void:
+	if _line:
+		_line.visible = stage >= 1
+	if not _lintel:
+		return
+	_lintel.visible = stage >= 2
+	if stage < 2:
+		return
+	for role in ["pilot", "mate"]:
+		var key: String = "toll_pier_hull_" + role
+		if not _berths.has(key):
+			continue
+		var site: String = "toll_pier_hull_deck" if stage == 3 else key
+		var at: Vector3 = _berths[site] + Vector3(.62, 0., (.72 if role == "mate" else -.72) if stage == 3 else 0.)
+		_post(residents, key, "Clerk" if role == "mate" else "Warden", at, site)
+		_people[key].talk_site = site
+
+
 func refresh(screen: Dictionary, residents: Node3D) -> void:
 	var tint: String = ["817263", "f4b73b", "317dd9"][screen.get("ruling", 0)]
 	for pennant in _pennants:
@@ -282,6 +381,7 @@ func refresh(screen: Dictionary, residents: Node3D) -> void:
 		_landings[key].visible = not crew.is_empty()
 	for person in _people.values():
 		person.rescue_target = Vector3.INF
+	_barge(screen.get("barge", 0), residents)
 	if crew:
 		for key in _posts:
 			_post(residents, key + crew, "Weaver" if crew == "families" else "Trader", _posts[key] + Vector3.RIGHT * .72, key)

@@ -5,7 +5,7 @@
     {"id":"toll_case_bell","name":"First watch bell","kind":"toll","prop":"treasure","x":-8.7,"z":-4.6},
     {"id":"toll_case_roll","name":"Relief register","kind":"toll","prop":"treasure","x":8.9,"z":-2.9},
     {"id":"toll_case_reeds","name":"Reed basket","kind":"toll","prop":"treasure","x":10,"z":16.4},
-    {"id":"toll_case_yard","name":"Stone drain","kind":"toll","prop":"treasure","x":-18.7,"z":-1.7},
+    {"id":"toll_case_yard","name":"Stone drain","kind":"toll","prop":"treasure","x":-17.7,"z":1.5},
     {"id":"toll_case_rope","name":"Millrace rope","kind":"toll","prop":"treasure","x":-2.25,"z":-0.38},
     {"id":"toll_case_oath","name":"Witness rail","kind":"toll","prop":"treasure","x":3.25,"z":0.39},
     {"id":"toll_case_book","name":"Dock ledger","kind":"toll","prop":"treasure","x":-32,"z":5.7},

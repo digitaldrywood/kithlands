@@ -31,29 +31,7 @@ func TestPilotHearing(t *testing.T) {
 					c.claim(j.Quest.ID)
 					p.checkpoint(j.Quest.Name)
 				}
-				c.acceptQuest(q.ID)
-				for _, s := range j.Steps {
-					c.visit(s.Site)
-					if s.Site == "toll_case_oath" {
-						for n := 0; n < 25 && c.v.Council != nil && len(c.v.Council.Replies) == 0; n++ {
-							c.turn("")
-						}
-					}
-					r := s.Correct
-					if s.Site == "toll_case_yard" || s.Site == "toll_case_hearing" {
-						r = i
-					}
-					if c.v.Council == nil || r >= len(c.v.Council.Replies) {
-						c.fail("missing witness or choice at " + s.Site)
-					}
-					c.turn("reply:" + c.v.Council.Replies[r].ID)
-					if s.Site == "toll_case_rope" {
-						p.checkpoint("Rope down")
-					}
-				}
-				c.visit(q.NPC)
-				c.claim(q.ID)
-				p.checkpoint(q.Name)
+				pilotRiverJob(p, j, i)
 			}
 			if c.f.paidRuling() != i+1 || c.f.PaidQuests["toll_verdict"].GearID == "" {
 				c.fail("missing ruling or fitted gloves")
@@ -66,4 +44,39 @@ func TestPilotHearing(t *testing.T) {
 			p.checkpoint("Hearing returned")
 		})
 	}
+}
+
+func pilotRiverJob(p *pilgrimage, j riverJob, i int) {
+	c, q := p.campaign, j.Quest
+	c.acceptQuest(q.ID)
+	for n, s := range j.Steps {
+		if s.Site == hullDeck {
+			pierChoice(c, hullRaft, ":out")
+		}
+		if n == 0 || j.Steps[n-1].Site != s.Site {
+			c.visit(s.Site)
+		}
+		if s.Site == "toll_case_oath" {
+			for n := 0; n < 25 && c.v.Council != nil && len(c.v.Council.Replies) == 0; n++ {
+				c.turn("")
+			}
+		}
+		r := s.Correct
+		if s.Site == "toll_case_yard" || s.Site == "toll_case_hearing" {
+			r = i
+		}
+		if c.v.Council == nil || r >= len(c.v.Council.Replies) {
+			c.fail("missing witness or choice at " + s.Site)
+		}
+		c.turn("reply:" + c.v.Council.Replies[r].ID)
+		if s.Site == "toll_case_rope" {
+			p.checkpoint("Rope down")
+		}
+	}
+	if j.Steps[len(j.Steps)-1].Site == hullDeck {
+		pierChoice(c, hullDeck, ":back")
+	}
+	c.visit(q.NPC)
+	c.claim(q.ID)
+	p.checkpoint(q.Name)
 }

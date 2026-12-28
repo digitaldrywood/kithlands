@@ -134,7 +134,13 @@ const RETURN_JOBS := {
 	"wage": preload("res://wage.gd"),
 	"grovewalk": preload("res://grovewalk.gd"),
 }
-const UTILITIES := {"sluice": preload("res://sluice.gd"), "print": preload("res://fieldcraft.gd"), "seam": preload("res://fieldcraft.gd")}
+const UTILITIES := {
+	"sluice": preload("res://sluice.gd"),
+	"print": preload("res://fieldcraft.gd"),
+	"seam": preload("res://fieldcraft.gd"),
+	"capstan": preload("res://ridgecraft.gd"),
+	"beacon": preload("res://ridgecraft.gd"),
+}
 var utilities := {}
 var return_jobs := {}
 const YardProps = preload("res://splitstone.gd")

@@ -8,6 +8,8 @@ const IRON := "413b3b"
 const NETS := ["side_shirts_west", "side_shirts_middle", "side_shirts_east"]
 const Orchard := preload("res://side_orchard.gd")
 const Garden := preload("res://side_garden.gd")
+const Lodge := preload("res://side_lodge.gd")
+var lodge := Lodge.new()
 var garden := Garden.new()
 var orchard := Orchard.new()
 var props := {}
@@ -21,10 +23,16 @@ func _init() -> void:
 	visible = false
 	add_child(orchard)
 	add_child(garden)
+	add_child(lodge)
 
 
 func place(site: Dictionary, mat: Material) -> void:
 	var id: String = site.id
+	if id.begins_with("side_ramp_") or id.begins_with("side_tin_"):
+		lodge.ground = ground
+		lodge.place(site, mat)
+		bounds[id] = lodge.bounds[id]
+		return
 	if id.begins_with("side_bowls_") or id.begins_with("side_wasps_"):
 		garden.ground = ground
 		garden.place(site, mat)
@@ -124,6 +132,7 @@ func refresh(v: Dictionary, still: bool) -> void:
 	visible = not v.is_empty()
 	if not visible:
 		return
+	lodge.refresh(v)
 	orchard.refresh(v)
 	garden.refresh(v,still)
 	for id: String in props:

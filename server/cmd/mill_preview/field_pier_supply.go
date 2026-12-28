@@ -24,6 +24,7 @@ type pierJob struct {
 }
 
 type pierSupply struct {
+	barge                                            bargeDef
 	Charter                                          pierCharter
 	Jobs                                             []pierJob
 	Run                                              questDef
@@ -45,7 +46,10 @@ func (f *fieldSession) initPierSupply(dir string) error {
 	}
 	p.Run.Goal, p.Run.Event, p.Run.To = 2, "pier:"+p.Run.ID, p.Desk
 	p.Charter.Quest.Goal, p.Charter.Quest.Event, p.Charter.Quest.To = 1, "pier:"+p.Charter.Quest.ID, p.Charter.Ferry
-	return f.mergeRealms(realmLayer{"pier_supply", b})
+	if err := f.mergeRealms(realmLayer{"pier_supply", b}); err != nil {
+		return err
+	}
+	return f.initBarge(dir)
 }
 
 func (f *fieldSession) checkPierSupply() error {
@@ -80,6 +84,9 @@ func (f *fieldSession) checkPierSupply() error {
 	}
 	if !valid(p.Charter.Quest) || !site(p.Charter.Road) || !site(p.Charter.Receiver) {
 		return fmt.Errorf("invalid charter")
+	}
+	if err := f.checkBarge(); err != nil {
+		return err
 	}
 	if err := f.checkHearing(); err != nil {
 		return err
@@ -122,6 +129,7 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 	p := &f.secondToll.pier
 	book = f.ropeBook(book)
 	supplied := false
+	book = f.appendBarge(book)
 	for i := range p.Jobs {
 		j := &p.Jobs[i]
 		q := j.Quest
@@ -153,6 +161,11 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 }
 
 func (f *fieldSession) payPierSupply(q questDef) {
+	if q.ID == "hull_load" {
+		cache := f.secondToll.pier.barge.Cache
+		f.give(cache.ID, cache.Quantity)
+		return
+	}
 	for _, j := range f.secondToll.pier.Jobs {
 		if q.ID == j.Quest.ID && j.Voucher == "" {
 			f.give(j.Gift, j.Quantity)
@@ -172,6 +185,9 @@ func (f *fieldSession) pierCard(site fieldSite) *councilCard {
 	}
 	if site.ID == p.Charter.Road || site.ID == p.Charter.Receiver {
 		return f.charterCard(site, c, add)
+	}
+	if strings.HasPrefix(site.ID, "toll_pier_hull_") {
+		return f.bargeCard(site, c, add)
 	}
 	for i := range p.Jobs {
 		j := &p.Jobs[i]
@@ -269,6 +285,10 @@ func (f *fieldSession) pierReply(action string) {
 		f.charterReply(verb)
 		return
 	}
+	if strings.HasPrefix(host, "toll_pier_hull_") {
+		f.bargeReply(host, verb)
+		return
+	}
 	for _, j := range p.Jobs {
 		q := j.Quest
 		if host != j.Source && host != j.Post {
@@ -307,19 +327,24 @@ func (f *fieldSession) pierReply(action string) {
 		f.questItem(p.Run.Event, 1)
 		f.Progress.Message = p.Open
 	} else {
-		for _, g := range f.pierContract().Goods {
-			if !strings.HasPrefix(verb, "buy:"+g.ID+":") {
-				continue
-			}
-			if f.Gold < g.Price {
-				f.Progress.Message = p.Empty
-				return
-			}
-			f.Gold -= g.Price
-			f.give(g.ID, 1)
-			f.Progress.Message = fmt.Sprintf("%s · −%d gold", f.material(g.ID).Name, g.Price)
-			return
-		}
+		f.buyPierGood(f.pierContract().Goods, verb)
+		return
 	}
 	f.detourHost = ""
+}
+
+func (f *fieldSession) buyPierGood(goods []pierGood, verb string) {
+	for _, g := range goods {
+		if !strings.HasPrefix(verb, "buy:"+g.ID+":") {
+			continue
+		}
+		if f.Gold < g.Price {
+			f.Progress.Message = f.secondToll.pier.Empty
+			return
+		}
+		f.Gold -= g.Price
+		f.give(g.ID, 1)
+		f.Progress.Message = fmt.Sprintf("%s · −%d gold", f.material(g.ID).Name, g.Price)
+		return
+	}
 }

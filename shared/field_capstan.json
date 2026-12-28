@@ -1,0 +1,37 @@
+{
+  "capstan":"vale","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"utility_capstan_drum","name":"The widow’s drum","kind":"utility","x":43,"z":-30},
+    {"id":"utility_capstan_shed","name":"Smith’s wreck","kind":"utility","x":57,"z":-41},
+    {"id":"utility_capstan_skid","name":"Timber skid","kind":"utility","x":64,"z":-48},
+    {"id":"utility_capstan_saddle","name":"Copper Saddle","kind":"utility","x":43,"z":-21},
+    {"id":"utility_capstan_pass","name":"Slate Pass","kind":"utility","x":41,"z":-54},
+    {"id":"utility_capstan_gate","name":"Drowned King’s Gate","kind":"utility","x":54,"z":-54}
+  ],
+  "class":"anchor",
+  "quest":{
+    "id":"widow_drum","name":"The widow’s drum","npc":"shaft","level":10,"icon":"armor","partyGuide":"Ironbound · Field lesson",
+    "description":"Linn • My mother built that winch on the south lip. They called it the widow’s drum because she set it up alone, the week we lost Da. Now there’s a load of timber hanging by one pin and she’s gone down there with a hammer. Please, get a boot on the brake before she starts.",
+    "objective":"Secure the south winch in Starfall Quarry.",
+    "to":"utility_capstan_drum","goal":5,"gold":22,"xp":48,
+    "returnNote":"Take the cracked pin back to Linn in Starfall Quarry.",
+    "readyLine":"You should hear her telling it. Apparently you two took the whole thing apart while the crew watched. Here, she sent you her brake key. Use it to let down the ladders at her winch and at the north end of Slate Pass.",
+    "benefit":"Lower chain ladders to Copper Saddle and the Drowned King’s Gate.",
+    "coda":"Linn’s mother runs the drum again. Use her key on the high side of each ladder, at the widow’s drum or the top of Slate Pass. Once lowered, climb either way."
+  },
+  "steps":[
+    {"site":"utility_capstan_drum","action":"Secure the brake","objective":"Brace the drum on the south lip of Starfall Quarry.","question":"An old woman sits astride the shaft. “Mind the little pin under my thumb. You’ll take the weight first, won’t you?”","clue":"The bent pin is all that keeps the timber from falling. The heel plate grips the rim.","choices":["Draw the pin","Stand on the heel plate and wedge it down"]},
+    {"site":"utility_capstan_shed","action":"Sort the spare catches","objective":"Find a catch at the ruined smithy in northeast Starfall Quarry.","question":"The smithy roof has fallen in. Two catches lie under the anvil, one for a rope spool and one with deep square teeth.","clue":"Each link leaves a square bite in the drum.","choices":["Take the square catch","Take the smooth rope catch"]},
+    {"site":"utility_capstan_skid","action":"Check the timber lashings","objective":"Check the timber skid by Lantern Descent, north of the smithy.","question":"One end of the load has slipped. Its rope is frayed through where it rubs the edge of the skid.","clue":"A coil of spare line and two leather sleeves hang from a nail. Sleeve the line before putting weight on it.","choices":["Haul on the old rope","Pad both edges and lash the beams level"]},
+    {"site":"utility_capstan_drum","action":"Wind the twin chains","objective":"At the south drum, wind the loose chain until both hooks seat. Lock them together.","question":"“I’ll set the catch. Take in one slack link at a time.”\nRed chain • {red} slack     Blue chain • {blue} slack","clue":"Wind the looser side. Either will do when equal. If one side has two more loose links than the other, the load slips.","choices":["Wind red","Wind blue","Lock both hooks"]},
+    {"site":"utility_capstan_saddle","action":"Catch the load","objective":"Go around to Copper Saddle below the winch. Set the chocks under the skid.","question":"At the foot of the slope a boy waves you over. “Gran said I could pull the chain off. Can I?” The first log rocks against your boot.","clue":"A pair of iron wedges lies in the gravel. Timber rolls downhill.","choices":["Chock the logs before unhooking","Give him the chain"]}
+  ],
+  "faults":["She catches your wrist. “Weight first.”","The smooth catch slides straight off the chain.","The line parts. Use the spare coil.","The drum jumps a tooth and runs back to the brake. Start again.","The log rolls. You catch it against your shin. Set the wedges."],
+  "ladders":[["utility_capstan_drum","utility_capstan_saddle"],["utility_capstan_pass","utility_capstan_gate"]],
+  "deploy":{"action":"Lower chain ladder","question":"Two iron rungs lie across the drum. Linn’s brake key fits the square slot.","clue":"Lower the chain once to open the climb to {dest} in both directions.","choices":["Let the ladder down"]},
+  "climb":{"action":"Climb chain ladder","question":"The chain is fast at both ends.","clue":"The whole party can climb to {dest}.","choices":["Take the ladder"]},
+  "secured":"Gran thumps the brake key with her hammer. The timber settles gently on the skid.",
+  "delivered":"The boy slips the chain off and gives you the broken pin for Linn.",
+  "opened":"The ladder settles into place. Climb it from either end.",
+  "arrived":"You climb to {dest}."
+}

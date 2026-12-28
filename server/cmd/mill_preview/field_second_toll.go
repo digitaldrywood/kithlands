@@ -482,6 +482,9 @@ func (f *fieldSession) tollReply(c *councilCard, action string) {
 		xp, training := f.awardQuestXP(q.Level, q.XP)
 		f.questReceipt(q.ID, q.Name, xp, 0, reward, training, "")
 		f.Progress.Message = q.Name + " · " + reward
+		if i == tollReceipts {
+			f.Progress.Message += " · " + f.secondToll.pier.barge.Invite
+		}
 		if i == tollClaim {
 			f.Progress.Message += " · " + f.secondToll.hearing.Follow
 		}

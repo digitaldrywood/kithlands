@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · A crew for the repaired barge
+
+Z01.09–13 and .23 now lead from Ruth’s cracked hull to an operating crossing and shop. KITHLANDS_BARGE=1 TestPilotBarge took 803.1 simulated seconds through the court, hull, survivors and onboard purchase. 19 encounters, 69% minimum health, 139 gold and level 7. [Browser views](proofs/expedition-shipwright-dWa4bdRM/shipwright.webp) include an active jelly attack at the landing. H04.07–08 took Brin to 309 XP at 491.5 seconds from creation.
+
+CL04.2 and CL05.2 passed the staged capstan and beacon tests. TestEarnedUtilityJourney used Kest, Rook and Mira from creation to level 10, completed both lessons and reloaded. 2,494.4 simulated seconds including 440.8 in combat. The party finished 111 encounters with zero downs and 63% minimum health. This route includes the early Far Roads and overlaps other pilots. It remains well short of the planned ten active hours by level 10. No human timing is included.
+
 ## December 28 · Testimony at the bridge
 
 Z01.04–08 add the register and free crossing rulings. A witness follows the party and the bridge is a checkpoint. [Browser checks](proofs/expedition-hearing-xoqUk3yF/hearing.webp) cover the garden errands, collector’s desk, bridge checkpoint and free crossing. TestPilotHearing ran from creation through camp twice with KITHLANDS_HEARING=1. Register took 628.5 simulated seconds and free crossing took 635.9. Both finished at level 6 with 70% minimum health and no downs. A pier shift can cover the gap before the hearing.

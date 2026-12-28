@@ -10,7 +10,7 @@ import (
 )
 
 type tollHearing struct {
-	Jobs                                                          []hearingJob
+	Jobs                                                          []riverJob
 	After, Slot                                                   string
 	Bonus, Discount                                               int
 	Home, Away                                                    point
@@ -18,12 +18,12 @@ type tollHearing struct {
 	Statement, Posted                                             []string
 }
 
-type hearingJob struct {
+type riverJob struct {
 	Quest questDef
-	Steps []hearingStep
+	Steps []riverStep
 }
 
-type hearingStep struct {
+type riverStep struct {
 	Site, Task, Line, Retry string
 	Choices                 []string
 	Correct                 int
@@ -138,7 +138,7 @@ func (f *fieldSession) appendHearing(book []questDef) []questDef {
 	return book
 }
 
-func (f *fieldSession) hearingStepAt(id string) (questDef, hearingStep) {
+func (f *fieldSession) hearingStepAt(id string) (questDef, riverStep) {
 	for _, j := range f.secondToll.hearing.Jobs {
 		q := j.Quest
 		if f.done(q.ID) {
@@ -149,7 +149,7 @@ func (f *fieldSession) hearingStepAt(id string) (questDef, hearingStep) {
 		}
 		break
 	}
-	return questDef{}, hearingStep{}
+	return questDef{}, riverStep{}
 }
 
 func (f *fieldSession) tollHearingCard(site fieldSite) *councilCard {

@@ -10,6 +10,10 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 The Weir and Ashfall Orchard have extra invitations after local story milestones. You can leave an errand in progress and pick it up again. At level 10 a Stonebreaker can learn to find brittle seams from Linn. A Dusk Knight can follow the sentries’ trail from Elin at dusk.
 
+## Repair Ruth’s barge
+
+After the first fare dispute, talk to Ruth on Roundroot Lane. Compare the hull marks, check the timber and free the raft. Find the missing crew to open a supply stop across the water. Watch for jellies at the landing.
+
 ## Follow the missing purses
 
 After the first toll dispute, look for Mae at the mill. Follow the witness to the bridge and compare the records before choosing a public register or a free crossing. A short shift with a pier worker can get you to level 6 for the hearing. Mira can also return to the Rain Conservatory for cooking and bee work.

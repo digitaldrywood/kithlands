@@ -1,0 +1,40 @@
+{
+  "beacon":"vale","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"utility_beacon_walk","name":"The first iron basket","kind":"utility","x":20,"z":-54},
+    {"id":"utility_beacon_moor","name":"The moor basket","kind":"utility","x":35,"z":-53},
+    {"id":"utility_beacon_descent","name":"Lantern basket","kind":"utility","x":61,"z":-43},
+    {"id":"utility_beacon_hill","name":"Honeyhill brazier","kind":"utility","x":-54,"z":-47},
+    {"id":"utility_beacon_fort","name":"Brokenwatch brazier","kind":"utility","x":64,"z":7},
+    {"id":"utility_beacon_marsh","name":"Briarwild brazier","kind":"utility","x":49,"z":42}
+  ],
+  "class":"flame",
+  "quest":{
+    "id":"ridge_signal","name":"Three fires for a midwife","npc":"hermit","level":10,"icon":"spark","partyGuide":"Ember Mage · Field lesson",
+    "description":"Tor • My daughter’s in labour at the quarry. The midwife’s cart is somewhere on the far side of that fog. If she sees our signal fires she’ll know which road to take. Will you go ahead? I’ve got one more blanket to fetch.",
+    "objective":"Read the streamers and signal the midwife from the three ridge baskets.",
+    "to":"utility_beacon_walk","goal":3,"gold":22,"xp":48,
+    "returnNote":"Tell Tor at Whispering Hollow that the midwife made it through.",
+    "readyLine":"A little girl! She’s got my nose, poor mite. The midwife asked me to give you this tinderbox. Belongs to the road wardens. They keep a stack of good dry pine under every basket with a copper band.",
+    "benefit":"Light roadside fires to restore health and mana between fights.",
+    "coda":"Tor takes a turn minding the baby. Warm your party at the copper-banded fires at Honeyhill, Brokenwatch and the south end of Briarwild."
+  },
+  "signals":[
+    {"site":"utility_beacon_walk","objective":"Set the first fire on the Cairnwalk north of Coldwater Reach.","question":"An axe has split the plank bridge. A cart couldn’t get across. A pale shape moves on the far bank.","answer":1},
+    {"site":"utility_beacon_moor","objective":"Reach the second basket on Windlass Moor.","question":"The fog lifts. The upper road is dry all the way to the quarry but a rockslide covers the lower bend. The white mare waits at the fork.","answer":2},
+    {"site":"utility_beacon_descent","objective":"Send the last signal from Lantern Descent east of Starfall Quarry.","question":"The cart stops above the quarry gate. The men have cleared the fallen timber and opened both gates. A woman in white raises her lantern.","answer":0}
+  ],
+  "wind":["The streamer trails east.","The streamer trails west.","The streamer trails south."],
+  "shield":{"action":"Turn the wind guard","question":"{wind} Which rim needs the guard?","clue":"The streamer points downwind. Keep the wind off the tinder by covering the opposite rim.","choices":["Shield the west rim","Shield the east rim","Shield the north rim"]},
+  "light":{"action":"Send the fire signal","clue":"The wardens cut a key into the rim. Pine burns gold for a clear road. Wet rushes mean stop. Blue salt points uphill.","choices":["Kindle pine","Smother with wet rushes","Scatter blue salt"]},
+  "blown":"A gust scatters the tinder. Turn the guard into the wind.",
+  "unsafe":"The midwife holds up a hand. The signal doesn’t match the road. The fire dies. Set the guard again.",
+  "guide":"The mare turns toward the next beacon.",
+  "arrival":"Warm light spills from the quarry gate. The cart rolls in and the midwife jumps down with her bag.",
+  "fires":["utility_beacon_hill","utility_beacon_fort","utility_beacon_marsh"],
+  "percent":25,"seconds":300,
+  "hearth":{"action":"Light a warden’s fire","question":"A copper band circles the basket. There’s enough split pine for one good blaze.","clue":"Recover {percent}% of maximum health and mana for each standing companion. New fuel arrives in {seconds} seconds.","choices":["Strike a spark"]},
+  "cooling":{"action":"Check the embers","question":"The last of the pine is still burning.","clue":"Fresh pine arrives in {seconds} seconds.","choices":["Leave the embers"]},
+  "warmed":"The pine catches. Each standing party member recovers up to {percent}% health and mana.",
+  "full":"Everyone is rested. Save the pine for another time."
+}

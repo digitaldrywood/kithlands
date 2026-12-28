@@ -71,12 +71,15 @@ func sideReceipt(p *pilgrimage, home, first, last, form string) {
 	p.turn("story:leave")
 	p.checkpoint("Both side jobs")
 	id := p.f.PaidQuests[last].GearID
-	if len(p.f.sideInvitations(home)) != 0 || p.f.PaidQuests[first].Loot == "" || id == "" || p.downs != 0 {
+	if len(p.f.sideInvitations(home)) != 0 || p.f.PaidQuests[first].Loot == "" || p.f.PaidQuests[last].Loot == "" || p.downs != 0 {
 		p.fail("missing side receipt or unsafe journey")
 	}
+	p.t.Logf("SIDE %s level=%d xp=%d total=%.1fs minimum=%d%% downs=%d", home, p.v.Level, p.f.Progress.XP, p.f.Elapsed, p.low, p.downs)
+	if form == "" {
+		return
+	}
 	for _, item := range p.f.Equipment {
-		if item.ID == id && item.Form == form && p.f.proficiency(p.f.hero(home), item) == "" {
-			p.t.Logf("SIDE %s level=%d xp=%d total=%.1fs minimum=%d%% downs=%d", home, p.v.Level, p.f.Progress.XP, p.f.Elapsed, p.low, p.downs)
+		if id != "" && item.ID == id && item.Form == form && p.f.proficiency(p.f.hero(home), item) == "" {
 			return
 		}
 	}
