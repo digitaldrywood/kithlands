@@ -127,6 +127,43 @@ rmdir "$(dirname "$KITHLANDS_CAMP_FIXTURE")"
 unset KITHLANDS_CAMP_FIXTURE
 ```
 
+## Founder stance comparison
+
+Run from server with `KITHLANDS_STANCE_MATRIX=1 go test ./cmd/mill_preview -count=1 -p 1 -parallel 1 -v -timeout=75m -run '^TestFounderStanceMatrix$'`.
+
+TestTalentBandActivation separately checks the opt-in loader. A fresh founder uses the new schedule. A previously capped trial at 7,321 XP keeps six purchased ranks and gets the seventh point on reaching level 16. An existing legacy build stays in place until the character confirms a free rebuild. A paid reset inside the trial still counts after restoring the old build. The live loader rejects trial saves.
+
+The 38 legal founder pairings earned level 3 through normal inputs in 7,028.3 simulated seconds combined, including 977.8 in combat. From those saves, staged XP advanced three separate builds per founder through levels 9 to 20. Each had zero points at 9 and spent one per level from 10 onward, including the first technique choice at 16. This verifies 1,254 rank purchases. It does not measure time to earn levels 4 to 20.
+
+A separate fork of each founder save started at staged level 20 with level 15 gear. All 38 completed their personal drill by player commands, selected the new stance at camp and reloaded, taking 3,183.8 simulated seconds combined. Test setup then supplied two companions and level 20 gear. Each of the three founder paths faced the same staged cf04 pursuit with and without the earned stance. Companions followed their first tree. The driver prioritized the founder’s signature skill, dodged warnings and re-engaged after melee dodges. Results include corrected reruns for the Mira brush prompt and Frostblade re-engagement.
+
+The 228 encounters took 5,726.9 simulated combat seconds with four downs and no wipes. Every founder issued at least one signature action. Each cell gives median combat seconds / lowest party HP percentage, in the tree order above. Changed counts paired fights where the stance changed the time, health floor or founder’s remaining mana at log precision. A difference does not imply an improvement. Compare within a class, since founder and party composition vary.
+
+| Class key | I | I alternate | II | II alternate | III | III alternate | Changed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| cleave | 26.2/66 | 26.2/66 | 26.6/54.5 | 26.6/54.5 | 26.1/54.5 | 26.1/54.5 | 0/12 |
+| ward | 24/83 | 24/82 | 23.9/83 | 24/83 | 24/83 | 24/83 | 11/12 |
+| leech | 26.4/59 | 26.4/65 | 27.3/57 | 27.3/52 | 27.3/54 | 27.3/52 | 9/9 |
+| anchor | 30.2/48 | 31.2/48 | 30.1/48 | 31.1/48 | 31.3/48 | 31.6/48 | 3/6 |
+| flame | 29.2/44 | 25.8/55 | 26.9/40 | 25.9/40 | 25/55 | 22.7/56 | 9/9 |
+| chain | 24.4/68 | 24.4/68 | 23.5/70 | 23.5/70 | 23.5/68 | 23.5/68 | 0/9 |
+| frost | 30.7/22 | 41.4/0 | 27.6/18 | 28.3/18 | 27.1/18 | 28.1/18 | 9/9 |
+| song | 19.6/62.5 | 21.6/59.5 | 21/68 | 22.2/65 | 20.9/68 | 23.1/65 | 12/12 |
+| spring | 24.1/27 | 24.1/27 | 22.8/59 | 22.8/59 | 22.3/59 | 22.3/59 | 3/9 |
+| barrier | 23.5/40.5 | 24/41.5 | 24.8/55 | 25.6/56 | 23.4/65.5 | 23.1/48 | 6/6 |
+| bloom | 22.7/41 | 22.7/61 | 25.1/54 | 24.5/69 | 23.2/54 | 23.2/62 | 9/9 |
+| oath | 23.3/57 | 23.3/57 | 23.4/60.5 | 23.4/60.5 | 24.1/56.5 | 24.1/56.5 | 4/12 |
+
+Frostblade had all four downs. Kest lost a party member in the alternate stance on trees I and II, and Vara did on both versions of tree I. Stonebreaker parties stayed above 80% health in 23 of 24 runs. Check pressure and positioning before changing either class. The Warden and Hunter pairs showed no difference on these measures. These are deterministic headless results, with no human play hours or live balance changes.
+
+## Warden and Hunter opening moves
+
+Run from server with `go test ./cmd/mill_preview -count=1 -v -run '^TestMaster(OpeningTradeoffs|Thread|DrillParty)$'`. TestMasterOpeningTradeoffs compares 16 isolated casts in a staged level 20 trio with two nearby enemies. Tests use the skill readiness check and resolve a single cast without advancing companions, basic attacks or enemy movement. These figures measure the immediate decision only.
+
+Alden spent 9 mana either way. Crescent dealt 39 damage to each foe and added 70.2 threat to the primary target. The healer kept that target’s attention. Keel strike dealt the same 39 to the primary and added 140.4 threat, drawing that foe off the healer. It left the second foe untouched. The focused strike buys threat on one target while sacrificing area damage and secondary threat. A larger threat deficit may require a taunt.
+
+Kest spent 18 mana per successful shot. Ricochet hit for 79 and bounced for 55 against two pursuing foes at up to 9 m in the fixture. Thread the eye dealt 79 to one enemy and could open against an idle target at 9.1, 11.5 and 12 m. Ricochet could not make those shots. Both rejected 12.1 m with no mana loss or cooldown. Use the extra reach before closing in. Staying within 9 m against a nearby pair forfeits the bounce without gaining damage.
+
 ## Before integrating
 
 - [ ] Approve a real level curve and technique unlock levels. Measure early class actions and alternative builds on solo, party, boss, retreat and resource-limited routes. Include both internal forks, both techniques, and different equipment and encounter ranges.

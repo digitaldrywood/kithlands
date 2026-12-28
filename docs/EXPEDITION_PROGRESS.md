@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 28 · Stance comparisons and carryover tests
+
+The [comparison log](EXPEDITION_TALENT_REHEARSAL.md) separates 38 opening runs from the higher-level fixtures. In 228 staged fights the party suffered four downs, all on Frostblade runs, and no wipes. In TestMasterOpeningTradeoffs the Warden could pull a foe off a healer by surrendering the second hit. The Hunter could hit out to 12 m by giving up the bounce. Both skills rejected invalid targets without spending mana.
+
+TestReserveProjection passed eight simulated source saves at levels 1, 9, 10, 14 and 15. The separate reserve records company and individual excess. It preserved the original bytes and restored lifetime totals after another earned level. It does not convert live saves. TestBandContested also passed.
+
+Trial Tidemarks attackers now have individual follow-ups. In TestShoalPressure the six unattended solos died with the founder’s earned gear. Active runs won with 70–76% minimum health. The optional lightship uses a chain snap and a resource drain. TestLightship and TestAlternateReplay passed after these changes.
+
 ## December 28 · Opening the trial talent book
 
 A fresh opt-in campaign now initializes its plan immediately. A returning opt-in character must pass validation under the previous cap and the new schedule before the book opens further. TestTalentBandActivation, TestTalentMixedCamp, TestTalentLegacyProjection, TestTalentCampOptIn, TestTalentDormantConversion, TestTalentLegacyFork, TestBandTwentyOverflow and TestTrialBandBoundary passed. The live book remains unchanged. Overflow still counts immediately in this comparison case.

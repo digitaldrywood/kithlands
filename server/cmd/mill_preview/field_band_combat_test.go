@@ -35,13 +35,14 @@ func newBandArena(t *testing.T, class string) bandArena {
 }
 
 type bandFight struct {
-	level   int
-	gear    int
-	pack    bool
-	live    bool
-	miss    bool
-	pursuit bool
-	surge   bool
+	focusSkill string
+	level      int
+	gear       int
+	pack       bool
+	live       bool
+	miss       bool
+	pursuit    bool
+	surge      bool
 }
 
 func (a bandArena) fight(t *testing.T, trial bandFight) int {
@@ -89,6 +90,11 @@ func (a bandArena) fight(t *testing.T, trial bandFight) int {
 			takeJourneyPoint(t, &f, id, 0, n)
 		}
 	}
+	return runBandEncounter(t, f, trial)
+}
+
+func runBandEncounter(t *testing.T, f fieldSession, trial bandFight) int {
+	t.Helper()
 	f.rest(&f.Progress)
 	f.Rescue = rescueState{Active: true, Reckoning: true, Clears: 2, Index: f.rescue.Boundary + 1, Secured: map[string]bool{}}
 	if trial.pursuit {
@@ -121,6 +127,7 @@ func (a bandArena) fight(t *testing.T, trial bandFight) int {
 	f.Facing = point{Z: -1}
 	f.warpInFormation(primary.add(point{Z: 4}))
 	c := &campaign{t: t, f: &f, v: f.frame(false), low: 100, pressure: &partyPressure{}, techniqueHits: map[string]int{}, dodgeWarnings: !trial.miss, ignoreCounters: trial.miss}
+	ordered := 0
 	for range 650 {
 		if c.wipes > 0 || c.kills == enemies {
 			break
@@ -131,6 +138,10 @@ func (a bandArena) fight(t *testing.T, trial bandFight) int {
 		}
 		if !c.v.Combat || c.v.Target != target && (c.v.Target == "" || c.v.Target == stage.Patrol) {
 			c.tick("engage:" + target)
+		} else if trial.focusSkill == "spark" && f.meleeDPS(f.Leader) && c.v.Focus != nil && !c.v.Focus.Closing && c.v.Party[f.Leader].DodgeExit == nil && c.v.Focus.Distance > f.attackReach(f.Leader) && c.v.Remaining <= 0 {
+			c.turn("engage:" + target)
+		} else if trial.focusSkill != "" && c.orderFounderSkill(trial.focusSkill) {
+			ordered++
 		} else {
 			c.fight()
 		}
@@ -141,6 +152,12 @@ func (a bandArena) fight(t *testing.T, trial bandFight) int {
 
 	if !trial.miss && trial.gear > 0 && (f.Progress.Size == 3 || !trial.pack) && (c.wipes > 0 || c.low >= 100) {
 		t.Error("matched pull did not provide a playable challenge")
+	}
+	if trial.focusSkill != "" {
+		if ordered == 0 {
+			t.Error("founder never cast the signature")
+		}
+		t.Logf("TRIAL actor=%d mana=%.1f skill=%s manual=%d lastPullDamage=%d lastPullHealing=%d lastPullPassive=%d", f.Leader, f.Mana[f.Leader], trial.focusSkill, ordered, c.pressure.damage, c.pressure.heal, c.pressure.passive)
 	}
 	t.Logf("BATTLE %s surge=%t level=%d size=%d pack=%t live=%t gear=%d miss=%t combat=%.1f minHP=%d leaderDamage=%d leaderHealing=%d mana=%.1f downs=%d kills=%d wipes=%d counters=%d techniques=%v", stage.ID, trial.surge, trial.level, f.Progress.Size, trial.pack, trial.live, trial.gear, trial.miss, float64(c.combat)/10, c.low, c.tankHits, c.tankHeals, f.Mana[0], c.downs, c.kills, c.wipes, c.counters, c.techniqueHits)
 	return c.low

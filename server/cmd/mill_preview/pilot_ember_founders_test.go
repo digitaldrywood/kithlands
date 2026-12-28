@@ -51,6 +51,8 @@ func lessonFounder(t *testing.T, id, job string) *pilgrimage {
 			c.fight()
 		case f.pending != "" || f.gathering != "" || c.v.Remaining > 0:
 			c.turn("")
+		case c.v.Council != nil && c.v.Council.Brush:
+			c.turn(brushReply(t, d, f.trail(d).next, c.v.Council))
 		case c.v.Council != nil && c.v.Council.Quest == d.Detour.Name && len(c.v.Council.Replies) > 0:
 			c.turn("reply:" + c.v.Council.Replies[0].ID)
 		default:

@@ -150,18 +150,7 @@ func pilotCaptain(p *pilgrimage, site string) {
 		if k > 20 && !c.v.Combat && len(c.f.path) == 0 {
 			c.fail("lost Haul")
 		}
-		counter := ""
-		for _, skill := range c.v.Skills {
-			if skill.Counter && (skill.ID == "interrupt" || c.v.Party[c.f.Leader].DodgeExit == nil) {
-				counter = skill.ID
-				break
-			}
-		}
-		if counter != "" {
-			c.turn(counter)
-		} else {
-			c.fight()
-		}
+		c.haulTurn()
 	}
 	c.t.Logf("Captain fight %.1fs HP %v min %d%% downs %d", c.f.Elapsed-start, c.f.Progress.HP, c.low, c.downs)
 	if c.f.Marks[lightActive] != 0 || e.LootID == "" || stock != c.f.count(d.Prize) {
@@ -176,4 +165,14 @@ func pilotCaptain(p *pilgrimage, site string) {
 		c.fail("missing amber")
 	}
 	c.collectNearby = pickup
+}
+
+func (c *campaign) haulTurn() {
+	for _, skill := range c.v.Skills {
+		if skill.Counter && (skill.ID == "interrupt" || c.v.Party[c.f.Leader].DodgeExit == nil) {
+			c.turn(skill.ID)
+			return
+		}
+	}
+	c.fight()
 }
