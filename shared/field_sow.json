@@ -1,0 +1,27 @@
+{
+ "sow":"vale","areas":[],"blocks":[],"patrols":[],
+ "sites":[{"id":"order_post_soup","name":"Cilla, kitchen gardener","kind":"work_order","prop":"npc","model":"Weaver","x":-38,"z":-3}],
+ "quest":{
+  "id":"seed_share","name":"One for the Garden","npc":"farmer","level":16,"icon":"crop","partyGuide":"Solo · Farming 3",
+  "description":"Tess • The kitchen’s asked for every squash we can spare. Cilla’s got a good heart, but last time she cooked the seed squash too. Grow a crop, then show her what to save. Her kitchen’s by the Blue Kettle.",
+  "objective":"Grow golden squash. Keep two for Cilla and a third to seed the next crop.",
+  "to":"bench","goal":2,"gold":19,"xp":66,
+  "readyLine":"There’s a tiny envelope in my apron with next season’s date on it. Cilla wrote it herself. Now come and sit down before the soup goes cold.",
+  "returnNote":"Tell Tess at Sunspool how Cilla will keep the garden planted.",
+  "benefit":"Keep seed to replant. Choose a daily kitchen or garden share.",
+  "coda":"A row of brown envelopes hangs over the kitchen door."
+ },
+ "recipe":"project_farming","rank":3,"prior":"first_dressing","post":"order_post_soup","crop":"pumpkin","fruit":"apple",
+ "training":"Train Farming to rank 3. Free flax, sage and apple beds all count.",
+ "rescue":"No seed? Bring Cilla two apples by the Blue Kettle. Grow them free in any bed, or buy squash seeds at Bram’s stall.",
+ "swap":"Trade two apples for one squash seed",
+ "grow":"Open Garden › Water. Connect every channel and choose Ripen now, then harvest the bed.",
+ "clear":"All beds are planted. Finish any crop in Garden › Water, harvest it and use the empty bed.",
+ "share":"Take three golden squash to Cilla beside the Blue Kettle.",
+ "short":"Bring three golden squash. Compost before watering for a bigger crop. Save a whole squash for the seed.",
+ "offer":"“I’ll dry seed from one squash for you. The other two can go straight in the pot. Or I could take just one and save the extra seed for the next family.”",
+ "choices":[
+   {"label":"Give two for soup and one for seed","benefit":"First squash harvest each day · Trail ration","bonus":"ration"},
+   {"label":"Give one for soup and two for seed","benefit":"First squash harvest each day · Extra squash seed","bonus":"pumpkin_seed"}
+ ]
+}

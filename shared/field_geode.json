@@ -1,0 +1,32 @@
+{
+ "geode":"vale","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"order_post_scree","name":"Hoy, cart foreman","kind":"work_order","prop":"npc","model":"Miner","x":-20,"z":-1.7},
+  {"id":"order_post_glass","name":"Ess, face worker","kind":"work_order","prop":"npc","model":"Miner","x":54,"z":-35}
+ ],
+ "quest":{
+  "id":"glass_knuckle","name":"A Thumb of Glass","npc":"warden","level":19,"icon":"ore","partyGuide":"Solo · Mining 3",
+  "description":"Elin • When the gate chain broke, the shield stopped it. The thumb loop didn’t. Reeve will be eating with his left hand for a while. He wants the next shield built around a single piece of crystal. Bring me a rubbing of the finished guard and I’ll put it in the order book.",
+  "objective":"Choose Hoy’s shallow seam on Cobbler’s Row for two iron or Ess’s guarded cut at Starfall Quarry for free.",
+  "to":"smith","goal":2,"gold":24,"xp":78,
+  "readyLine":"That ridge inside the curve will turn a chain. I’ll send the rubbing to the armoury. Keep the shield. Reeve wants you to try it before we order more.",
+  "returnNote":"Deliver the shield rubbing to Elin in Hearthvale.",
+  "benefit":"Choose which mining crew receives the order. Its first cut each day yields a spare tool.",
+  "coda":"Reeve holds the new shield steady while a friend taps the guard with a hammer."
+ },
+ "post":"order_post_scree","extra":["order_post_glass"],"recipe":"project_mining","rank":3,"prior":"hinge_iron",
+ "training":"Relearn Mining or a trade that grants it and train Mining to rank 3.",
+ "guard":"quarry","stone":"crystal","amber":"amber","price":21,
+ "shallow":"“Look at that blue seam under the iron. Lend us two bars to shore up the bank and we can cut you a piece for the guard. The mill boys will leave a split wedge beside your first roadside cut each day.”",
+ "deep":"“We sorted the best of the loose pieces while the bat was away. Take one. We’ll save a chip of rift glass for your first crystal cut each day if we get the contract.”",
+ "blocked":"Drive off the Scree Bat before Ess can reach the crystal.",
+ "cost":"Bring two iron. Mine on the mill road or buy from Bram.",
+ "brace":"Brace the shallow cut · Spend 2 iron for a crystal","dig":"Choose the guarded crystal cut",
+ "shop":"“The armoury needs the thumb loop marked in iron ink. I keep a pot for miners without an enchanter.”",
+ "buy":"Buy iron ink · %d gold","ink":"Grind iron ink at camp or buy one from your crew for %d gold.",
+ "find":"Mine amber at the western barrow. Watch for guards.",
+ "replace":"Recover a spare crystal or mine one at Starfall Quarry.",
+ "forge":"Make a Geode guard at Emberforge and take a rubbing of the loop.",
+ "shallowReward":"Your first roadside iron each day yields a split wedge.",
+ "deepReward":"Your first Starfall crystal each day yields extra rift glass."
+}

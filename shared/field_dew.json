@@ -1,0 +1,32 @@
+{
+ "dew":"vale","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"order_post_sap","name":"Gilly, fern gatherer","kind":"work_order","prop":"npc","model":"Courier","x":-12,"z":-30},
+  {"id":"order_post_bed","name":"Moss, nursery keeper","kind":"work_order","prop":"npc","model":"Weaver","x":-46,"z":-32}
+ ],
+ "quest":{
+  "id":"second_spring","name":"The Pear That Bled White","npc":"farmer","level":20,"icon":"herb","partyGuide":"Solo · Herbalism 3",
+  "description":"Tess • My mother used to catch the first drop of sap on her thumbnail. If it shone white after she wiped it away, she’d tie a ribbon round the branch. Gilly thinks she’s found one of those pears among the ferns. Bring Moss a slip for the nursery before the last of them goes.",
+  "objective":"Identify Dewheart with Gilly by the rusted fern or grow a slip with Moss at Sunspool.",
+  "to":"distillery","goal":2,"gold":22,"xp":81,
+  "readyLine":"I’ve saved Mother’s ribbon all these years. Look, it still goes round the branch twice. You can help yourself to what grows under that tree.",
+  "returnNote":"Show Tess the new graft at Sunspool Farm.",
+  "benefit":"Choose a nursery bed and collect one supply from Moss each day.",
+  "coda":"A narrow strip of blue linen flutters above the new bed."
+ },
+ "post":"order_post_sap","extra":["order_post_bed"],"recipe":"project_herbalism","rank":3,"prior":"white_ribbon",
+ "training":"Relearn Herbalism or a trade that grants it and train Herbalism to rank 3.",
+ "node":"fern","seed":"apple","stock":"mint","price":9,
+ "wild":"Gilly wipes two old cuts with her sleeve. The first leaves a white glow on her cuff. A clear bead forms on the second and rolls away without a mark.",
+ "right":"Clip the branch that left a glow","wrong":"Clip the branch with the clear bead","retry":"The bead runs straight off the knife. Gilly holds up her sleeve. “What did Tess tell you about the stain?”",
+ "empty":"The last of the sap is gone. Grow a slip with Moss at Sunspool Farm instead.",
+ "order":"“I’ve got a Mist pear under glass. I can root a piece now if you’ll bring an apple for the stock and a sprig of mint to grow beside it. Bram sells both.”",
+ "buy":"Root a nursery slip · 1 apple, 1 mint and %d gold",
+ "plant":"Leave the slip with Moss in the nursery at Sunspool Farm.",
+ "bed":"“That slip needs shade. I’ve room for one crop beneath it. Fern for your Mothwing pendant, or press paper to catch the blue oil? Once it takes, we can’t dig it up.”",
+ "beds":[
+  {"label":"Plant fern · Rusted fern each day","item":"fern"},
+  {"label":"Plant paper reed · Herb blotter each day","item":"blotter"}
+ ],
+ "collect":"Collect %s","grown":"Moss cuts your share from beneath the young pear tree."
+}

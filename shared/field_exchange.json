@@ -303,7 +303,7 @@
         "cargo_winter_straw": 1,
         "dewheart": 1
       },
-      "description": "Artifact commission."
+      "description": "Guildmaster commission."
     },
     {
       "id": "press_cargo_winter_straw",
@@ -331,7 +331,7 @@
         "cargo_pearl_lacquer": 1,
         "sunfibre": 1
       },
-      "description": "Artifact commission."
+      "description": "Guildmaster commission."
     },
     {
       "id": "press_cargo_pearl_lacquer",
@@ -359,7 +359,7 @@
         "cargo_sky_alloy": 1,
         "riverpearl": 1
       },
-      "description": "Artifact commission."
+      "description": "Guildmaster commission."
     },
     {
       "id": "press_cargo_sky_alloy",
@@ -387,7 +387,7 @@
         "cargo_blue_sailcloth": 1,
         "starslate": 1
       },
-      "description": "Artifact commission."
+      "description": "Guildmaster commission."
     },
     {
       "id": "press_cargo_blue_sailcloth",
@@ -415,7 +415,7 @@
         "cargo_resin_hide": 1,
         "mooncord": 1
       },
-      "description": "Artifact commission."
+      "description": "Guildmaster commission."
     },
     {
       "id": "press_cargo_resin_hide",
@@ -443,7 +443,7 @@
         "cargo_padded_silk": 1,
         "riverhide": 1
       },
-      "description": "Artifact commission."
+      "description": "Guildmaster commission."
     },
     {
       "id": "press_cargo_padded_silk",
@@ -471,7 +471,7 @@
         "cargo_froststeel": 1,
         "flaxlinen": 1
       },
-      "description": "Artifact commission."
+      "description": "Guildmaster commission."
     },
     {
       "id": "press_cargo_froststeel",
@@ -499,7 +499,7 @@
         "cargo_preserved_roots": 1,
         "blackglass": 1
       },
-      "description": "Artifact commission."
+      "description": "Guildmaster commission."
     },
     {
       "id": "press_cargo_preserved_roots",
@@ -583,7 +583,7 @@
         "cargo_elder_balsam": 1,
         "ironink": 1
       },
-      "description": "Artifact commission."
+      "description": "Guildmaster commission."
     },
     {
       "id": "press_cargo_staves",
@@ -612,7 +612,7 @@
         "cargo_blue_sailcloth": 1,
         "heartwood": 1
       },
-      "description": "Laminate a sluice shield in blue sailcloth. Artifact commission."
+      "description": "Laminate a sluice shield in blue sailcloth. Guildmaster commission."
     }
   ],
   "effects": {

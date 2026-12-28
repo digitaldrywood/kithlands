@@ -56,6 +56,8 @@ type fieldItem struct {
 	Level       int    `json:"level"`
 }
 type fieldRecipe struct {
+	rareInput     bool
+	pairedRelic   bool
 	SkillRequired int    `json:"skill_required,omitempty"`
 	Difficulty    string `json:"difficulty,omitempty"`
 	SkillHint     string `json:"skill_hint,omitempty"`
@@ -251,8 +253,9 @@ type economyRules struct {
 	Icons                map[string]string
 	Materials, Equipment []fieldItem
 	Vendor               map[string]int
-	MerchantCraftLimit   string `json:"merchant_craft_limit"`
-	WeaveLevels          []int  `json:"weave_levels"`
+	CraftBands           []craftBand `json:"craft_bands"`
+	MerchantCraftLimit   string      `json:"merchant_craft_limit"`
+	WeaveLevels          []int       `json:"weave_levels"`
 	FishingIncome        []struct{ Site, Landmark string }
 	Nodes                map[string]struct {
 		Item, Profession string
@@ -404,6 +407,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 			}
 		}
 		e.Recipes[i].Ingredients = strings.Join(parts, ", ")
+	}
+	if err = f.checkCraftBands(); err != nil {
+		return err
 	}
 	if err = f.checkProjects(); err != nil {
 		return err
@@ -1348,15 +1354,6 @@ func (f *fieldSession) sold(m fieldItem, vendor string) {
 	f.questItem("sell", 1)
 	f.dirty = true
 }
-func (f *fieldSession) craftRange(r fieldRecipe) (int, int) {
-	last := len(f.economy.Rarities) - 1
-	if f.recipeCost(r) > 0 {
-		last = slices.Index(f.economy.Rarities, f.economy.MerchantCraftLimit)
-	}
-	floor := min(f.craftQuality(r), last)
-	return floor, min(floor+1, last)
-}
-
 func (f *fieldSession) craftQuality(r fieldRecipe) int {
 	quality := max(1, r.Quality)
 	if rank := f.guildRank(r.Profession); rank >= 2 {

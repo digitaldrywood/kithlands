@@ -127,6 +127,7 @@ func (f *fieldSession) miningOption(site fieldSite) (option, bool) {
 }
 
 func (f *fieldSession) recordSurveyCut(id string) {
+	f.geodeBonus(id)
 	for _, cut := range f.miningLesson.Cuts {
 		if cut.Site != id && !slices.Contains(cut.Nodes, id) {
 			continue

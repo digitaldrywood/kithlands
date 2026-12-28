@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Workshop gear and trade trials
+
+Eight fresh routes earned and equipped gear at levels 4–7. [Six equipment views](proofs/expedition-makers-lSls1UnA/makers.webp) show the new projects. The crook took 668.8 simulated seconds from creation, the gloves 558.7, pendant 597.8, runners 754.9, shield 709.0 and fleece 558.3. The existing cloak and braid routes took 595.3 and 1,034.0. A maker below level 6 can roll at most rare on these projects. The separate TR06.B–TR11.B quest branches are staged above cap. Earning the gear does not complete those stories.
+
+The earlier full run on 65d25be7a failed eight checks. Backline withdrawal, party crossing, opening alternatives, second toll sites, the flue, visiting instructor, town projects and wild roads passed together after repairs. Data validation, balance simulation and the filtered crafting suite passed. Native creation, homeland arrival, first quest and save reload passed. The full suite still needs a clean run.
+
 ## December 28 · Coal Orchard, the meadow and Myra’s crew
 
 Z04.01–14 are available through level 15. The [orchard views](proofs/expedition-orchard-LWhOHD79/orchard.webp) include one later scene from a copied save. Z04.15–17 remain trial only. The regional plan now describes 95 jobs, bringing the written total to 284 of 657 across all categories. A planned job counts once even when it has multiple outcomes.

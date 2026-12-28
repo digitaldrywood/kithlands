@@ -66,7 +66,25 @@ func (f *fieldSession) checkKilnOrder() error {
 	if err := f.checkStormCloak(); err != nil {
 		return err
 	}
-	return f.checkLoanBrocade()
+	if err := f.checkLoanBrocade(); err != nil {
+		return err
+	}
+	if err := f.checkGeode(); err != nil {
+		return err
+	}
+	if err := f.checkDew(); err != nil {
+		return err
+	}
+	if err := f.checkCrook(); err != nil {
+		return err
+	}
+	if err := f.checkCurrent(); err != nil {
+		return err
+	}
+	if err := f.checkSow(); err != nil {
+		return err
+	}
+	return f.checkRunners()
 }
 
 func (f *fieldSession) kilnQuest() (questDef, bool) {
@@ -78,6 +96,12 @@ func (f *fieldSession) appendKilnOrder(book []questDef) []questDef {
 	book = f.appendFerryWeave(book)
 	book = f.appendStormCloak(book)
 	book = f.appendLoanBrocade(book)
+	book = f.appendRunners(book)
+	book = f.appendSow(book)
+	book = f.appendCurrent(book)
+	book = f.appendCrook(book)
+	book = f.appendDew(book)
+	book = f.appendGeode(book)
 	q, eligible := f.kilnQuest()
 	if q.ID == "" {
 		return book
@@ -121,6 +145,9 @@ func (f *fieldSession) appendKilnOrder(book []questDef) []questDef {
 }
 
 func (f *fieldSession) kilnClaims(add func(string, questDef, string, int)) {
+	f.sowClaims(add)
+	f.tradeOrderClaims(&f.studiesB.geode.tradeOrder, add)
+	f.tradeOrderClaims(&f.studiesB.crook.tradeOrder, add)
 	f.tradeOrderClaims(&f.studiesB.cloak.tradeOrder, add)
 	f.tradeOrderClaims(&f.studiesB.braid.tradeOrder, add)
 	f.tradeOrderClaims(&f.kiln.tradeOrder, add)
@@ -130,12 +157,35 @@ func (f *fieldSession) kilnClaims(add func(string, questDef, string, int)) {
 
 func (f *fieldSession) kilnCraft(r fieldRecipe) {
 	f.stormCraft(r)
+	if r.ID == f.studiesB.boots.Recipe || r.ID == f.studiesB.geode.Recipe || r.ID == f.studiesB.dew.Recipe || r.ID == f.studiesB.crook.Recipe || r.ID == f.studiesB.current.Recipe || r.ID == f.studiesB.sow.Recipe {
+		f.nameTradePiece(r)
+	}
+	f.finishTradePiece(&f.studiesB.geode.tradeOrder, r)
+	f.finishTradePiece(&f.studiesB.crook.tradeOrder, r)
 	f.tradeOrderCraft(&f.kiln.tradeOrder, r)
 	f.tradeOrderCraft(&f.studiesB.medicine.tradeOrder, r)
 	f.tradeOrderCraft(&f.studiesB.weave.tradeOrder, r)
 }
 
 func (f *fieldSession) kilnOption(site fieldSite) (option, bool) {
+	if f.studiesB.geode.owns(site.ID) {
+		return f.geodeOption(site)
+	}
+	if f.studiesB.dew.owns(site.ID) {
+		return f.dewOption(site)
+	}
+	if f.studiesB.crook.owns(site.ID) {
+		return f.crookOption(site)
+	}
+	if f.studiesB.current.owns(site.ID) {
+		return f.currentOption(site)
+	}
+	if f.studiesB.sow.owns(site.ID) {
+		return f.sowOption(site)
+	}
+	if f.studiesB.boots.owns(site.ID) {
+		return f.runnerOption(site)
+	}
 	if site.ID == f.studiesB.braid.Post {
 		return f.brocadeOption(site)
 	}
@@ -162,6 +212,24 @@ func (f *fieldSession) kilnOption(site fieldSite) (option, bool) {
 }
 
 func (f *fieldSession) kilnCard() *councilCard {
+	if f.studiesB.geode.owns(f.detourHost) {
+		return f.geodeCard()
+	}
+	if f.studiesB.dew.owns(f.detourHost) {
+		return f.dewCard()
+	}
+	if f.studiesB.crook.owns(f.detourHost) {
+		return f.crookCard()
+	}
+	if f.studiesB.current.owns(f.detourHost) {
+		return f.currentCard()
+	}
+	if f.studiesB.sow.owns(f.detourHost) {
+		return f.sowCard()
+	}
+	if f.studiesB.boots.owns(f.detourHost) {
+		return f.runnerCard()
+	}
 	if f.detourHost == f.studiesB.braid.Post {
 		return f.brocadeCard()
 	}
@@ -197,6 +265,30 @@ func (f *fieldSession) kilnCard() *councilCard {
 }
 
 func (f *fieldSession) kilnReply(action string) {
+	if f.studiesB.sow.owns(f.detourHost) {
+		f.sowReply(action)
+		return
+	}
+	if f.studiesB.current.owns(f.detourHost) {
+		f.currentReply(action)
+		return
+	}
+	if f.studiesB.crook.owns(f.detourHost) {
+		f.crookReply(action)
+		return
+	}
+	if f.studiesB.dew.owns(f.detourHost) {
+		f.dewReply(action)
+		return
+	}
+	if f.studiesB.geode.owns(f.detourHost) {
+		f.geodeReply(action)
+		return
+	}
+	if f.studiesB.boots.owns(f.detourHost) {
+		f.runnerReply(action)
+		return
+	}
 	if f.detourHost == f.studiesB.braid.Post {
 		f.brocadeReply(action)
 		return

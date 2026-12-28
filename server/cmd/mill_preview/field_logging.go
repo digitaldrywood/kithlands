@@ -99,4 +99,5 @@ func (f *fieldSession) gatherTimber(id string) {
 	}
 	f.Progress.Message += fmt.Sprintf("+%d %s • %s +%d", n, f.material(w.Yield).Name, w.Trade, xp)
 	f.discover(w.Trade, id)
+	f.crookBonus(id)
 }

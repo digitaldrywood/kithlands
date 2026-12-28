@@ -10,6 +10,12 @@ import (
 )
 
 type journeymanOrders struct {
+	sow      sowOrder
+	current  currentOrder
+	crook    crookOrder
+	dew      dewOrder
+	geode    geodeOrder
+	boots    runnerOrder
 	braid    loanBrocadeOrder
 	cloak    stormCloakOrder
 	medicine antitoxinOrder
@@ -17,12 +23,38 @@ type journeymanOrders struct {
 }
 
 type tradeOrder struct {
+	Rank                          int
 	Quest                         questDef
 	Recipe, Post, Training, Prior string
+	Extra                         []string
 	pattern                       fieldRecipe
 }
 
 func (f *fieldSession) initJourneymen(dir string) error {
+	sow := &f.studiesB.sow
+	if err := f.loadTradeOrder(dir, "sow", sow, &sow.tradeOrder); err != nil {
+		return err
+	}
+	current := &f.studiesB.current
+	if err := f.loadTradeOrder(dir, "current", current, &current.tradeOrder); err != nil {
+		return err
+	}
+	crook := &f.studiesB.crook
+	if err := f.loadTradeOrder(dir, "crook", crook, &crook.tradeOrder); err != nil {
+		return err
+	}
+	dew := &f.studiesB.dew
+	if err := f.loadTradeOrder(dir, "dew", dew, &dew.tradeOrder); err != nil {
+		return err
+	}
+	geode := &f.studiesB.geode
+	if err := f.loadTradeOrder(dir, "geode", geode, &geode.tradeOrder); err != nil {
+		return err
+	}
+	u := &f.studiesB.boots
+	if err := f.loadTradeOrder(dir, "flood_runners", u, &u.tradeOrder); err != nil {
+		return err
+	}
 	b := &f.studiesB.braid
 	if err := f.loadTradeOrder(dir, "loan_brocade", b, &b.tradeOrder); err != nil {
 		return err
@@ -51,8 +83,14 @@ func (f *fieldSession) loadTradeOrder(dir, key string, dst any, l *tradeOrder) e
 	if err = json.Unmarshal(raw, &sites); err != nil {
 		return err
 	}
-	if len(sites.Sites) != 1 || sites.Sites[0].ID != l.Post || !strings.HasPrefix(l.Post, "order_post_") || sites.Sites[0].Kind != "work_order" || f.place(l.Post).ID != "" {
-		return fmt.Errorf("invalid %s trade post", key)
+	ids := append([]string{l.Post}, l.Extra...)
+	if len(sites.Sites) != len(ids) {
+		return fmt.Errorf("wrong number of %s posts", key)
+	}
+	for i, id := range ids {
+		if sites.Sites[i].ID != id || !strings.HasPrefix(id, "order_post_") || sites.Sites[i].Kind != "work_order" || f.place(id).ID != "" || slices.Contains(ids[:i], id) {
+			return fmt.Errorf("invalid %s trade post", key)
+		}
 	}
 	if l.Quest.Level > len(f.rules.Levels) {
 		return nil
@@ -76,6 +114,25 @@ func (f *fieldSession) checkTradeOrder(l *tradeOrder) error {
 		rank, output = 3, r.fittedOutput != nil
 	}
 	prior := slices.ContainsFunc(f.workshopLessons.Orders, func(a workshopLesson) bool { return a.Quest.ID == l.Prior && a.pattern.Profession == r.Profession })
+	if l == &f.studiesB.geode.tradeOrder {
+		prior = l.Prior == f.miningLesson.Quest.ID && r.Profession == f.miningLesson.Trade
+		output = r.fittedOutput != nil
+	}
+	if l == &f.studiesB.dew.tradeOrder {
+		prior = l.Prior == f.herbLesson.Quest.ID && r.Profession == f.herbLesson.Trade
+		output = r.fittedOutput != nil
+	}
+	if l == &f.studiesB.crook.tradeOrder || l == &f.studiesB.sow.tradeOrder {
+		output = r.fittedOutput != nil
+	}
+	if l == &f.studiesB.current.tradeOrder {
+		prior = l.Prior == f.fishingLesson.Quest.ID && r.Profession == f.fishingLesson.fly.Profession
+		output = r.fittedOutput != nil
+	}
+	if l == &f.studiesB.boots.tradeOrder {
+		prior = l.Prior == f.leatherLesson.Quest.ID && r.Profession == f.leatherLesson.cure.Profession
+		output = r.fittedOutput != nil
+	}
 	if l == &f.studiesB.braid.tradeOrder {
 		prior = l.Prior == f.inkLesson.Quest.ID && r.Profession == f.inkLesson.ink.Profession
 		output = r.fittedOutput != nil
@@ -101,7 +158,7 @@ func (f *fieldSession) tradeOrderQuest(l *tradeOrder) (questDef, bool) {
 	if !f.done(l.Prior+"_"+hero) || f.heroLevel(hero) < l.Quest.Level {
 		return questDef{}, false
 	}
-	return l.forHero(hero), f.tradeLevel(l.pattern.Profession) >= l.pattern.Level
+	return l.forHero(hero), f.tradeLevel(l.pattern.Profession) >= max(l.Rank, l.pattern.Level)
 }
 
 func (f *fieldSession) tradeOrderLead(q *questDef, trade, sample string) {
@@ -177,7 +234,7 @@ func (f *fieldSession) tradeOrderCraft(l *tradeOrder, r fieldRecipe) {
 }
 
 func (f *fieldSession) journeymanPost(id string) bool {
-	return id != "" && (id == f.kiln.Post || id == f.studiesB.braid.Post || id == f.studiesB.cloak.Post || id == f.studiesB.medicine.Post || id == f.studiesB.weave.Post)
+	return id != "" && (f.studiesB.geode.owns(id) || f.studiesB.dew.owns(id) || f.studiesB.crook.owns(id) || f.studiesB.current.owns(id) || f.studiesB.sow.owns(id) || f.studiesB.boots.owns(id) || id == f.kiln.Post || id == f.studiesB.braid.Post || id == f.studiesB.cloak.Post || id == f.studiesB.medicine.Post || id == f.studiesB.weave.Post)
 }
 
 func (f *fieldSession) tradeOrderAt(l *tradeOrder) (questDef, bool) {
@@ -189,4 +246,28 @@ func (f *fieldSession) tradeOrderReview(l *tradeOrder, q questDef) (string, stri
 	id := l.pattern.Output
 	token, warning := f.supplyRisk(q.ID, map[string]int{id: 1})
 	return fmt.Sprintf("%s:%d%s", q.Event, f.count(id), token), warning
+}
+
+func (f *fieldSession) nameTradePiece(r fieldRecipe) {
+	if len(f.Equipment) == 0 {
+		return
+	}
+	g := &f.Equipment[len(f.Equipment)-1]
+	if g.TemplateID == r.Output {
+		g.Name = r.Name + " of the " + g.Affix
+		if r.Description != "" {
+			g.Description = r.Description
+		}
+		f.Progress.Message = g.Name
+	}
+}
+
+func (f *fieldSession) finishTradePiece(l *tradeOrder, r fieldRecipe) {
+	if r.ID != l.Recipe {
+		return
+	}
+	if q, ok := f.tradeOrderAt(l); ok && f.Marks[q.Event] == 1 && f.near(f.place(q.To)) {
+		f.questItem(q.Event, 1)
+		f.Progress.Message += " · " + q.ReturnNote
+	}
 }

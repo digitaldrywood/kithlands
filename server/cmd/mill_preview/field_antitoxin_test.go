@@ -30,7 +30,7 @@ func orderTrial(t *testing.T, f *fieldSession, key string, dst any, l *tradeOrde
 	f.warp(f.place("camp").point)
 	f.commerce("trade:learn:" + l.pattern.Profession)
 	f.questItem("done:"+l.Prior+"_"+hero, 1)
-	for rank := 1; rank < l.pattern.Level; rank++ {
+	for rank := 1; rank < max(l.Rank, l.pattern.Level); rank++ {
 		if _, ok := f.tradeOrderQuest(l); ok {
 			t.Fatal("early trade offer", rank)
 		}

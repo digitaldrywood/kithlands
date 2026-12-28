@@ -280,6 +280,7 @@ func (f *fieldSession) tend(plot string) {
 			f.Progress.Message += " • +1 " + item.Name
 		}
 		f.discover("Farming", s.ID)
+		f.sowHarvest(s.ID)
 		delete(f.Beds, plot)
 		if plot == "plot" {
 			f.Progress.Growth = 0

@@ -1,0 +1,26 @@
+{
+ "flood_runners":"vale","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+   {"id":"order_post_print","name":"Ned, ferryman","kind":"work_order","prop":"npc","model":"Courier","x":21,"z":35},
+   {"id":"order_post_ford","name":"Ruth, marsh guide","kind":"work_order","prop":"npc","model":"Weaver","x":47,"z":46}
+ ],
+ "quest":{
+   "id":"split_heel","name":"Only One Heel","npc":"farmer","level":24,"icon":"armor","partyGuide":"Solo · Leatherworking 3",
+   "description":"Tess • Ned’s back with a loose heel in his pocket. I told him I wasn’t mending those boots twice, but it’s his sister’s this time. He found it where the water comes up over the track to Mossy Hollow. Take a spare pair of leather boots down there and see which way she went.",
+   "objective":"Read the prints with Ned at the east edge of Sedgewater.",
+   "to":"bench","goal":2,"gold":31,"xp":106,
+   "readyLine":"Ruth used to make us walk the long way round. She said we’d lose a boot taking her shortcut. I’ll have to tell her she was right.",
+   "returnNote":"Tell Tess at Sunspool Farm where Ruth marked the flood trail.",
+   "benefit":"Open a guided crossing between Sedgewater and Moonrush Marsh.",
+   "coda":"Ned sets two dry pairs of boots beside the ferry rope."
+ },
+ "post":"order_post_print","extra":["order_post_ford"],"prior":"ferry_soles","recipe":"project_leatherworking","rank":3,"ore":"silver","wax":"honey",
+ "training":"Relearn Leatherworking at camp and train to rank 3.",
+ "clue":"Ned kneels in the mud. “Ruth lost her left heel. Look here. Two deep prints head west, but these to the east have only the right heel and a long smear where the left ought to be.”",
+ "wrong":"Follow both deep heels west","right":"Follow the dragging foot east","retry":"Ned presses the loose heel against the smear. “What made this print, then?”",
+ "visit":"Find Ruth above the reeds in Moonrush Marsh.",
+ "supply":"Lend Ruth spare leather boots from the company bag or make Cobbler’s runners with river hide, silver from Windlass Moor and honey from Honeyhill. Use plain, unlocked boots.",
+ "guide":"“I know every inch of this ford, but I can’t get a grip with one bare foot. Lend me your boots for a minute while I set out the stakes. You’ll get them straight back.”",
+ "lend":"Lend %s for the crossing","return":"Ruth steps back ashore, tips the water out of the boots and hands them back.",
+ "passage":"Follow the stakes to %s","open":"The white tips stand clear of the water. Ruth leads you across."
+}

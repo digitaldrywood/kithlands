@@ -75,7 +75,7 @@ func TestFieldArtisanBench(t *testing.T) {
 	}
 	f.Trades["Leatherworking"] = 15
 	f.commerce("make:guild_pinewatch_head")
-	if len(f.Equipment) != 2 || f.Equipment[1].Rarity != "artifact" || f.count("mooncord") != 0 {
+	if len(f.Equipment) != 2 || f.Equipment[1].Rarity != "rare" || f.count("mooncord") != 0 {
 		t.Fatal("quality floor or specialty missing", f.Progress.Message)
 	}
 	f.Trades["Enchanting"] = 10

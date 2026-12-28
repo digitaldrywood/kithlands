@@ -195,3 +195,36 @@ func TestFounderBrocade(t *testing.T) {
 		c.fail("wrong ring recipient")
 	}
 }
+
+func TestBrocadeResale(t *testing.T) {
+	f := fresh(t)
+	b := &f.studiesB.braid
+	ink := f.economy.Exchange.floors[f.inkLesson.ink.Output]
+	if ink <= 0 {
+		t.Fatal("missing iron ink cost")
+	}
+	checked := 0
+	for _, r := range f.economy.Recipes {
+		if r.Needs[b.Cloth] != 1 || r.Needs[f.inkLesson.ink.Output] != 1 {
+			continue
+		}
+		checked++
+		cost := b.Price + ink
+		for _, level := range []int{len(f.rules.Levels), 60} {
+			for quality := range f.economy.Rarities {
+				raw := gearPrice(quality, level)
+				g := fieldItem{ID: "gear-42", Value: raw}
+				f.craftPrice(r, &g)
+				for site := range f.economy.Exchange.Markets {
+					if f.localBid(f.material(b.Cloth), site) >= b.Price || f.localBid(g, site) != min(raw, cost-1) {
+						t.Fatal("incorrect resale", r.ID, level, quality, site)
+					}
+				}
+			}
+			t.Logf("%s L%d highest quality sale %d gold, cheapest inputs %d", r.ID, level, min(gearPrice(len(f.economy.Rarities)-1, level), cost-1), cost)
+		}
+	}
+	if checked < 3 {
+		t.Fatal("missing brocade recipes")
+	}
+}

@@ -251,7 +251,7 @@ func TestMerchantBindings(t *testing.T) {
 	}
 	for _, r := range f.economy.Recipes {
 		if r.ID == "reedrobe" {
-			if got := f.projectQuality(r); got != "rare or epic" {
+			if got := f.projectQuality(r); got != "rare" {
 				t.Fatal("gathered reeds should benefit from Master spinner", got)
 			}
 			return

@@ -1,0 +1,28 @@
+{
+ "current":"vale","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"order_post_kipper","name":"Sal, smokehouse keeper","kind":"work_order","prop":"npc","model":"Weaver","x":7,"z":38},
+  {"id":"order_post_inlay","name":"Orr, dock carver","kind":"work_order","prop":"npc","model":"Courier","x":6,"z":4}
+ ],
+ "quest":{
+  "id":"two_riffles","name":"Where the Line Bends","npc":"warden","level":18,"icon":"fish","partyGuide":"Solo · Fishing 3",
+  "description":"Elin • Sal says the shallows are empty. Orr says the deep run’s gone cold. I think they’re both fishing yesterday’s water. Let a trout pull you into the eddy, then put a line out for pike at the silver jetty. Take your catch to one of them. I’ll send another hand where it’ll do the most good.",
+  "objective":"Land the second bite at Willowbank or Pilgrim’s Crossing, and at the Silver pike jetty. Either order works.",
+  "to":"bench","goal":2,"gold":23,"xp":76,
+  "readyLine":"That explains it. They’ve been standing on the wrong side of the bend. Here, take this. I’d have spent twice that much on empty nets.",
+  "returnNote":"Tell Elin which crew you supplied.",
+  "benefit":"Your chosen crew rewards the first fish you land on the second bite each day.",
+  "coda":"Two sets of wet boot prints lead around the bend."
+ },
+ "recipe":"project_fishing","rank":3,"prior":"second_bite","post":"order_post_kipper","extra":["order_post_inlay"],
+ "training":"Learn Fishing and train to rank 3. Fishing leaves both primary slots free.",
+ "jetty":"jetty","shallow":"Read the eddy at Willowbank or Pilgrim’s Crossing.",
+ "deep":"Read the deep current by the Silver pike jetty in Sedgewater.",
+ "play":"Stay by the water. Open Garden › Fish. Keep tension between 1 and 7, then choose Land.",
+ "again":"The fish escaped. Your first catch is safe. Cast again when this bank is ready.",
+ "delivery":"Give Sal a pike by the jetty or take a river pearl to Orr at Wheelhouse Landing.",
+ "choices":[
+  {"item":"pike","clue":"“I save the thickest fillet for whoever finds the pike. Come by after your first good haul each day and I’ll wrap it in sage.”","take":"Supply the smokehouse · 1 pike","source":"Catch a pike at the silver jetty.","benefit":"First landing each day · Sage-wrapped pike","bonus":"pike_parcels"},
+  {"item":"riverpearl","clue":"“Put one silver pearl against this dark wood and a pilot can see the tiller mark on a moonless night. You’ll get the spare scales for your loom.”","take":"Supply the workshop · 1 river pearl","source":"Catch all three species at Willowbank, Pilgrim’s Crossing and the jetty to discover a pearl.","benefit":"First landing each day · Opal scale","bonus":"opalscale"}
+ ]
+}

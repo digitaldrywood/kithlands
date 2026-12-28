@@ -31,13 +31,10 @@ func TestCraftedGearTiers(t *testing.T) {
 		if r.ID != "bind_shard" {
 			continue
 		}
-		for _, tc := range []struct {
-			quality int
-			preview string
-		}{{0, "uncommon or rare"}, {2, "rare or epic"}, {3, "epic or legendary"}, {4, "legendary or artifact"}, {5, "artifact"}, {6, "artifact"}} {
-			r.Quality = tc.quality
-			if got := f.projectQuality(r); got != tc.preview {
-				t.Fatal(tc, got)
+		for quality := range 7 {
+			r.Quality = quality
+			if got := f.projectQuality(r); got != "uncommon or rare" {
+				t.Fatal(quality, got)
 			}
 			counts := map[string]int{}
 			for seed := range 1000 {
@@ -47,11 +44,9 @@ func TestCraftedGearTiers(t *testing.T) {
 				f.keepBatch(r)
 				counts[f.Equipment[0].Rarity]++
 			}
-			tiers := strings.Split(tc.preview, " or ")
-			if len(counts) != len(tiers) || counts[tiers[0]] == 0 || len(tiers) > 1 && (counts[tiers[1]] < 280 || counts[tiers[1]] > 390) {
-				t.Fatal(tc, counts)
+			if len(counts) != 2 || counts["uncommon"] == 0 || counts["rare"] < 280 || counts["rare"] > 390 {
+				t.Fatal(quality, counts)
 			}
-			t.Log(tc.preview, counts)
 		}
 		return
 	}
@@ -73,12 +68,13 @@ func TestGuildProjects(t *testing.T) {
 		if f.finishQuote(p, site) != nil {
 			t.Fatal(name, "missing catalyst accepted")
 		}
+		preview := f.projectQuality(r)
 		f.commerce("make:" + r.ID)
 		if !f.completedProject(p) {
 			t.Fatal(name, "project failed", f.Progress.Message)
 		}
 		g := f.Equipment[len(f.Equipment)-1]
-		if g.TemplateID != r.Output || slices.Index(f.economy.Rarities, g.Rarity) < 3 || g.Design != "" {
+		if g.TemplateID != r.Output || !slices.Contains(strings.Split(preview, " or "), g.Rarity) || !slices.Contains([]string{"uncommon", "rare"}, g.Rarity) || g.Design != "" {
 			t.Fatal(name, "poor project")
 		}
 		if p.Trigger == "" {
@@ -143,7 +139,7 @@ func TestGuildProjects(t *testing.T) {
 			t.Fatal("wrong charges", name, f.Progress.Message)
 		}
 		item := f.Equipment[before]
-		if item.Design != name || slices.Index(f.economy.Rarities, item.Rarity) < 4 || !strings.Contains(f.modifiers(item), p.Boost.label()) {
+		if item.Design != name || item.Rarity != "rare" || !strings.Contains(f.modifiers(item), p.Boost.label()) {
 			t.Fatal("wrong boost", item)
 		}
 	}

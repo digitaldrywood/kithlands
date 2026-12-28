@@ -87,7 +87,11 @@ func (f *fieldSession) hook(site string) {
 	}
 	n := f.nextFarmTurn()
 	offset := int((uint64(f.Seed) + uint64(n)) % uint64(len(w.Pulls)))
-	f.Lines[site] = lineRun{Turn: n, Offset: offset, Tension: 4, Lesson: f.lessonLine(site)}
+	lesson := f.lessonLine(site)
+	if lesson == "" {
+		lesson = f.currentLine(site)
+	}
+	f.Lines[site] = lineRun{Turn: n, Offset: offset, Tension: 4, Lesson: lesson}
 	f.Progress.Message += " • Second bite · Garden / Fish"
 }
 
@@ -117,6 +121,9 @@ func (f *fieldSession) drawLine(id string, turn int, op string) {
 		if r.Tension <= 0 || r.Tension >= 8 {
 			delete(f.Lines, id)
 			f.Progress.Message = "The fish slipped away. Your first catch is safe."
+			if r.Lesson != "" && r.Lesson == f.currentLine(id) {
+				f.Progress.Message = f.studiesB.current.Again
+			}
 			return
 		}
 		if r.Tension >= 3 && r.Tension <= 5 {
@@ -132,6 +139,7 @@ func (f *fieldSession) drawLine(id string, turn int, op string) {
 		f.give(item, w.Land)
 		f.Progress.Message = fmt.Sprintf("Landed %d %s", w.Land, f.material(item).Name)
 		f.landLessonFish(r.Lesson, id)
+		f.landCurrent(r.Lesson, id)
 	case "b":
 		xp := f.practice("Fishing", w.ReleaseXP)
 		f.Progress.Message = fmt.Sprintf("Released • Fishing +%d", xp)

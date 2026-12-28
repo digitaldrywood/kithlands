@@ -405,6 +405,13 @@
     "Moonlight":{"mana":3,"duration":150}
   },
   "weave_levels":[1,3,5,7,9],
+  "craft_bands":[
+    {"level":1,"base":"uncommon","peak":"rare","trained":3},
+    {"level":6,"base":"rare","peak":"epic","trained":4},
+    {"level":15,"base":"epic","peak":"epic"},
+    {"level":30,"base":"epic","peak":"legendary"},
+    {"level":60,"base":"epic","peak":"legendary","relics":true}
+  ],
   "merchant_craft_limit":"uncommon",
   "vendor":{"ration":1,"water":1,"market_spice":2,"cook_manual":12,"aid_manual":12,"potion":13,"mint":5,"flax":7,"iron":11,"apple":5,"trout":10,"sage":6,"brook":8,"redcap":13,"pumpkin_seed":7,"blossom_seed":9,"sunroot_seed":13},
   "plots":{"plot":"flax","farm":"flax","herbbed":"sage","orchard":"apple"},

@@ -1,0 +1,28 @@
+{
+ "crook":"vale","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"order_post_track","name":"Bess, rope maker","kind":"work_order","prop":"npc","model":"Weaver","x":-39,"z":32},
+  {"id":"order_post_trunk","name":"Leif, orchard sawyer","kind":"work_order","prop":"npc","model":"Miner","x":-58,"z":3},
+  {"id":"order_post_skiff","name":"Pip, boat breaker","kind":"work_order","prop":"npc","model":"Courier","x":-21,"z":54}
+ ],
+ "quest":{
+   "id":"amber_stain","name":"A Knot High Enough","npc":"hermit","level":23,"icon":"timber","partyGuide":"Solo · Logging 3",
+   "description":"Tor • I used to walk the ford with my staff held over my head to keep my bag dry. Now I lean on it. Could you cut me one with a high hook for the strap? Bess saw two loads of timber go past the nettles. Find her on the abbey road.",
+   "objective":"Follow the pitch marks with Bess by the eastern patch of Lantern nettle.",
+   "to":"bench","goal":2,"gold":32,"xp":98,
+   "readyLine":"That's a good hook. Here, let me try it with the bag full. There. I can even take the big flask again. Keep that one as a pattern. I’ll work mine from the offcut.",
+   "returnNote":"Show the finished crook to Tor at Whispering Hollow.",
+   "benefit":"Keep your crook and secure a share of the sawyer’s or boat breaker’s stock each day.",
+   "coda":"Tor ties his bag to the crook and wades ankle deep into the ford."
+ },
+ "recipe":"project_logging","rank":3,"prior":"loose_board","post":"order_post_track","extra":["order_post_trunk","order_post_skiff"],
+ "training":"Train Logging to rank 3 with fallen timber. Leatherworking also teaches Logging.",
+ "pitch":"“The sawyer’s cart leaves two black lines where the pitch runs off the axles. Straight north to the orchard. See that broad smear going southeast? That’s the tarred belly of Pip’s skiff. Neither lad will mind losing a length of wood. Which way are you going?”",
+ "choices":[
+  {"label":"Follow the wheels north","lead":"Find Leif in the west of Russet Orchard.","clue":"“We can lift a length of heartwood from the fallen trunk and leave the stump to sprout again. You’ll have to split your own plank.”","take":"Cut heartwood · Daily plank at the wild apple","grant":"heartwood","at":"apple","bonus":"plank","benefit":"The first wild apple you log each day yields a plank."},
+  {"label":"Follow the broad smear southeast","lead":"Find Pip by the stranded skiff in Smuggler’s Cove.","clue":"“We’re cutting up the skiff for scrap. Take a straight plank off the deck. You’ll still need good heartwood for the shaft.”","take":"Lift a plank · Daily pitch at Lantern nettle","grant":"plank","at":"moss","bonus":"pitch","benefit":"The first Lantern nettle you log each day yields pine pitch."}
+ ],
+ "turn":"Leave the wood and follow the other track","split":"Split two fallen timbers into a plank at camp. Gather by wild apple, coppercap or Lantern nettle.",
+ "sample":"Collect different timbers for heartwood · %d/%d · %s",
+ "carve":"Carve a Pilgrim’s crook at the camp workbench and keep it for Tor’s fitting."
+}

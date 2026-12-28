@@ -136,7 +136,20 @@ func (f *fieldSession) disposeBatch(list string, reclaim bool) {
 // If all ingredients can be bought in town, the merchant bids less for the
 // finished piece than the price of the bundle. Gathered ore keeps its value.
 func (f *fieldSession) craftPrice(r fieldRecipe, g *fieldItem) {
-	if cost := f.recipeCost(r); cost > 0 {
+	cost := f.recipeCost(r)
+	if b := &f.studiesB.braid; cost == 0 && r.Needs[b.Cloth] > 0 {
+		for id, n := range r.Needs {
+			price := f.economy.Exchange.floors[id]
+			if id == b.Cloth {
+				price = b.Price
+			}
+			if price <= 0 {
+				return
+			}
+			cost += n * price
+		}
+	}
+	if cost > 0 {
 		g.Value = min(g.Value, max(1, cost-1))
 	}
 }

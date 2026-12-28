@@ -110,7 +110,7 @@ func TestPatternCatalog(t *testing.T) {
 			}
 			g := f.Equipment[0]
 			b := gearStats{Power: g.Power - normal.Power, Armor: g.Armor - normal.Armor, Mana: g.Mana - normal.Mana}
-			if g.TemplateID != r.Output || g.SetName != normal.SetName || g.Affix != normal.Affix || g.ArmorType != normal.ArmorType || b != r.pattern.Bonus || !strings.HasPrefix(g.Name, r.Name) || slices.Index(f.economy.Rarities, g.Rarity) < r.Quality {
+			if g.TemplateID != r.Output || g.SetName != normal.SetName || g.Affix != normal.Affix || g.ArmorType != normal.ArmorType || b != r.pattern.Bonus || !strings.HasPrefix(g.Name, r.Name) || g.Rarity != normal.Rarity || slices.Index(f.economy.Rarities, g.Rarity) < min(2, r.Quality) {
 				t.Fatalf("wrong gear %+v, standard %+v", g, normal)
 			}
 			f.commerce("make:" + r.ID)

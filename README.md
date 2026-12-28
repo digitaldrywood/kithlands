@@ -277,6 +277,8 @@ After the two bells, ask Warden Elin for **Before the next toll**. The optional 
 
 In Kingfisher Vale, talk to Warden Elin for Cooking and Tess for First Aid at level 2. Accept before crafting, then use your ration or bandage when hurt. Finish the entire recovery before returning. Saving partway through preserves the remaining recovery. Moving interrupts it. Track the job to highlight missing ingredients and the matching recipe. At level 3, visit Elin with a Mill Warden, Pine Hunter, Springkeeper or Ember Mage in control. For **A wick on the wing**, cast at a moving Mill Bat from 8–9 metres away. Each gets a different combat exercise. You can skip every lesson.
 
+[Workshop equipment](docs/proofs/expedition-makers-lSls1UnA/makers.webp) can be worth making before the longer trade quests open. Train the profession, check the recipe in Crafting, and use the order board to practice. The maker’s own level limits equipment quality. A higher-level companion cannot turn a beginner’s materials into an artifact. Existing equipment keeps its quality.
+
 To build another lesson, compare the quest definitions in shared/field_class_lessons.json and shared/field_supply_lessons.json with the matching tests under server/cmd/mill_preview. The watch story uses shared/field_watch_shift.json. See the [road to 60](docs/EXPEDITION_LEVEL_60.md) for the remaining playtests.
 
 ## Your first upgrades
