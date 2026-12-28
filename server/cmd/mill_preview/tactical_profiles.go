@@ -38,7 +38,7 @@ func (f *fieldSession) elite(e *foeState) bool {
 func (f *fieldSession) bossEngaged() bool {
 	for k := range f.Foes {
 		e := &f.Foes[k]
-		if e.Chasing && e.HP > 0 && !e.Returning && f.elite(e) {
+		if e.Chasing && e.HP > 0 && !e.Returning && (f.elite(e) || len(f.combatSpec(e.fieldEnemy).Phases) != 0) {
 			return true
 		}
 	}

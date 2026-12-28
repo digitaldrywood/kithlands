@@ -59,13 +59,13 @@ func (f *fieldSession) readTraditions(dir string) error {
 		seen[d.Source] = true
 	}
 	id := "vale"
-	for i := 0; i < len(b.Towns)-1; i++ {
+	for i := 0; i < len(b.Towns)-2; i++ {
 		if i > 0 && id == "vale" {
 			return fmt.Errorf("short tradition chain")
 		}
 		id = b.Towns[id].Source
 	}
-	if id != "vale" || b.Towns["reach"].Source != "reach" {
+	if id != "vale" || b.Towns["reach"].Source != "reach" || b.Towns["coal"].Source != "coal" {
 		return fmt.Errorf("incomplete tradition chain")
 	}
 	return nil

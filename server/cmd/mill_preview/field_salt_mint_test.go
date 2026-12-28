@@ -141,6 +141,8 @@ func pilotMintWarden(p *pilgrimage, site string) {
 	if e == nil {
 		c.fail("no warden")
 	}
+	leader := c.f.Lineup[c.f.Leader]
+	c.input(fieldCommand{Order: &fieldOrder{Mode: "party_profiles", Hero: leader, Switch: "auto"}})
 	c.input(fieldCommand{Formation: "spread"})
 	start, stock, wipes := c.f.Elapsed, c.f.count(d.Crystal), c.wipes
 	pickup := c.collectNearby
@@ -154,7 +156,18 @@ func pilotMintWarden(p *pilgrimage, site string) {
 		if k > 20 && !c.v.Combat && len(c.f.path) == 0 {
 			c.fail("lost Vell")
 		}
-		c.fight()
+		counter := ""
+		for _, skill := range c.v.Skills {
+			if skill.Counter && (skill.ID == "interrupt" || c.v.Party[c.f.Leader].DodgeExit == nil) {
+				counter = skill.ID
+				break
+			}
+		}
+		if counter != "" {
+			c.turn(counter)
+		} else {
+			c.fight()
+		}
 	}
 	c.t.Logf("Warden fight %.1fs HP %v min %d%% downs %d", c.f.Elapsed-start, c.f.Progress.HP, c.low, c.downs)
 	if c.f.Marks[mintCalled] != 0 || e.LootID == "" || stock != c.f.count(d.Crystal) {

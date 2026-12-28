@@ -114,6 +114,9 @@ func (f *fieldSession) checkPierSupply() error {
 	if err := f.checkSaltMint(); err != nil {
 		return err
 	}
+	if err := f.checkCoalArrival(); err != nil {
+		return err
+	}
 	if err := f.checkSaltSound(); err != nil {
 		return err
 	}
@@ -188,6 +191,7 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 	book = f.worksBook(book)
 	book = f.soundBook(book)
 	book = f.mintBook(book)
+	book = f.coalBook(book)
 	book = f.reedBook(book)
 	book = f.cargoBook(book)
 	book = f.hindBook(book)
@@ -244,6 +248,9 @@ func (f *fieldSession) pierCard(site fieldSite) *councilCard {
 	c := &councilCard{Name: site.Name, HeroID: f.Lineup[f.Leader]}
 	add := func(id, label string) {
 		c.Replies = append(c.Replies, answer{ID: "toll:" + site.ID + ":" + id, Label: label})
+	}
+	if strings.HasPrefix(site.ID, coalPrefix) {
+		return f.coalCard(site, c, add)
 	}
 	if strings.HasPrefix(site.ID, mintPrefix) {
 		return f.mintCard(site, c, add)
@@ -378,6 +385,10 @@ func (f *fieldSession) pierReply(action string) {
 	}
 	verb := strings.TrimPrefix(action, "reply:toll:"+host+":")
 	p := &f.secondToll.pier
+	if strings.HasPrefix(host, coalPrefix) {
+		f.coalReply(host, verb)
+		return
+	}
 	if strings.HasPrefix(host, mintPrefix) {
 		f.mintReply(host, verb)
 		return

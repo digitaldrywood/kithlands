@@ -21,6 +21,7 @@ const (
 
 type secondTollDef struct {
 	mint                                                    saltMint
+	coal                                                    coalArrival
 	sound                                                   saltSound
 	works                                                   saltWorks
 	house                                                   saltHouse
@@ -117,6 +118,9 @@ func (f *fieldSession) initSecondToll(dir string) error {
 		return err
 	}
 	if err := f.initSaltMint(dir); err != nil {
+		return err
+	}
+	if err := f.initCoalArrival(dir); err != nil {
 		return err
 	}
 	if err := f.initSaltSound(dir); err != nil {

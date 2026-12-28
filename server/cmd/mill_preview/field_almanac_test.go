@@ -71,7 +71,7 @@ func TestAlmanacRoadFronts(t *testing.T) {
 		return v, current
 	}
 	f.SkyLook = "sun"
-	places := []string{"brine", "rowan", "clinker", "rime", "delta", "reach"}
+	places := []string{"brine", "rowan", "clinker", "rime", "delta", "reach", "coal"}
 	for _, moment := range []struct{ clock, slot int }{
 		{8 * 60, 3}, {23*60 - 1, 7}, {23 * 60, 0}, {24 * 60, 1}, {32 * 60, 4},
 	} {

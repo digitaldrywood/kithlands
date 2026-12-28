@@ -99,6 +99,19 @@ func sheltered(at: Vector3) -> bool:
 
 
 func _floor_zones(corner: Vector2, points: PackedVector3Array, districts: PackedVector2Array, colors: PackedColorArray) -> void:
+	if _world.has("coal") and _rectangle(_world.coal).intersects(Rect2(corner, Vector2.ONE * TILE)):
+		var bounds := _rectangle(_world.coal)
+		var ash := Color("4b4540").srgb_to_linear()
+		var loam := Color("956033").srgb_to_linear()
+		var grass := Color("788342").srgb_to_linear()
+		for index in points.size():
+			var p := Vector2(points[index].x, points[index].z)
+			if bounds.has_point(p):
+				var tint := ash.lerp(loam, smoothstep(-.28, .28, _growth.get_noise_2dv(p)))
+				var meadow := smoothstep(53., 68., -p.x) * (1. - smoothstep(1085., 1100., p.y))
+				tint = tint.lerp(grass, meadow * .82)
+				districts[index].x = 1.65 - meadow * .65
+				colors[index] = Color(tint.r, tint.g, tint.b, colors[index].a)
 	if _world.has("mint") and _rectangle(_world.mint).intersects(Rect2(corner, Vector2.ONE * TILE)):
 		var bounds := _rectangle(_world.mint)
 		var slate := Color("67767b").srgb_to_linear()
@@ -228,6 +241,9 @@ func _station(site: Dictionary) -> void:
 		return
 	if site.id == "salt_clerk":
 		preload("res://wild_salt.gd").customs(self, site)
+	if site.id.begins_with("toll_pier_coal_"):
+		preload("res://wild_coal.gd").place(self, site)
+		return
 	if site.id.begins_with("toll_pier_mint_"):
 		preload("res://wild_mint.gd").place(self, site)
 		return
@@ -497,6 +513,7 @@ func refresh(data: Dictionary) -> void:
 
 
 func _sync() -> void:
+	preload("res://wild_coal.gd").refresh(self, _progress)
 	preload("res://wild_rescue.gd").refresh(rescue_props, _progress.get("manifest", {}))
 	for kind in utilities:
 		utilities[kind].sync(_progress.get("utility", {}))
@@ -545,6 +562,16 @@ func _wilds(corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
 			var size := rng.randf_range(0.62, 1.6)
 			var angle := rng.randf() * TAU
 			var density := _growth.get_noise_2dv(p)
+			if _world.has("coal") and _rectangle(_world.coal).has_point(p):
+				if bank > 1.1 and bank < 14 and rng.randf() < .52:
+					var y := _elevation(p, clampf((bank - .42) * .78, 0, 1), bank)
+					if density < -.13 or y < -.41:
+						place("Basalt" if density < -.13 else "Slate", p.x, p.y, size, angle, y - .16)
+					else:
+						place("Maple" if rng.randf() < .7 else "Rosewood", p.x, p.y, size * .61, angle, y - .16)
+				elif absf(bank) < .85 and rng.randf() < .42:
+					place("Pebbles", p.x, p.y, size * .68, angle)
+				continue
 			if band == 4:
 				if not _sunwash:
 					continue

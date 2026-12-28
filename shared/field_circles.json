@@ -685,6 +685,25 @@
       }
     ]
   },
+  "coal": {
+    "race":"rook",
+    "roles":["Weaver","Courier"],
+    "hosts":["Tavi","Sull"],
+    "x":2.1,"z":2.3,
+    "begin":0,"end":2,
+    "title":"The last good pear",
+    "hours":[
+      {"act":"haul","line":"Tavi drags the fruit baskets in under the awning."},
+      {"act":"measure","line":"Sull holds the fruit against a wooden ring."},
+      {"act":"pass","line":"The pickers pass the last good pear from hand to hand."},
+      {"act":"tell","line":"Tavi reads the weight on the chalkboard."}
+    ],
+    "ask":"My father used to put a pear in every wagon. Just the one left today. Which driver gets it?",
+    "choices":[
+      {"label":"The night driver","token":"Pearwood moon","tint":"a2bacc","reply":"Sull found her asleep on a sack of ash. She’ll wake to a proper breakfast."},
+      {"label":"The school run","token":"Pearwood bell","tint":"f1ae51","reply":"They cut it into thin slices on the way to school. The children brought us a paper full of pips."}
+    ]
+  },
   "reach": {
     "race": "fenn",
     "roles": ["Courier", "Weaver"],

@@ -1,0 +1,140 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+)
+
+const (
+	coalLevel = "coal:level"
+	coalTool  = "coal:tool"
+	coalWater = "coal:water"
+	coalStall = coalPrefix + "leat_stall"
+)
+
+type coalSpill struct {
+	Jobs                                        []coalJob
+	Wind, Posted                                []string
+	Target, Raise, Bleed, Maximum               int
+	Meter, High, Low, Offer, Leave, Empty, Poor string
+	Wares                                       []struct {
+		Item  string
+		Price int
+	}
+}
+
+func (f *fieldSession) initCoalSpill(dir string) error {
+	b, err := os.ReadFile(filepath.Join(dir, "field_coal_spill.json"))
+	if err != nil {
+		return err
+	}
+	d := &f.secondToll.coal
+	r := &d.Spill
+	if err = json.Unmarshal(b, r); err != nil {
+		return err
+	}
+	if len(r.Jobs) != 5 || len(r.Wind) != 2 || len(r.Posted) != 2 || len(r.Wares) != 2 || r.Target < 1 || r.Bleed < 1 || r.Raise < 1 || r.Target+r.Bleed != r.Maximum || r.Maximum%r.Raise != 0 || r.Meter == "" || r.High == "" || r.Low == "" || r.Offer == "" || r.Leave == "" || r.Empty == "" || r.Poor == "" {
+		return fmt.Errorf("invalid beam engine")
+	}
+	for i, id := range []string{"coal_short", "coal_prime", "coal_lining", "coal_backburn", "coal_water"} {
+		j := r.Jobs[i]
+		q := &j.Quest
+		if q.ID != id || q.Level != 15 || q.Name == "" || q.Description == "" || q.ReadyLine == "" || q.ReturnNote == "" || q.Benefit == "" || q.XP <= 0 || q.Gold < 1 || len(j.Steps) != 2 || ((i == 0 || i == 2) != (j.Alternate.Site != "")) || (i == 3 && len(j.Reverse) != 2) || (i == 4 && j.Steps[1].Site != coalStall) {
+			return fmt.Errorf("invalid pump order %s", id)
+		}
+		q.After = d.Jobs[len(d.Jobs)-1].Quest.ID
+		q.Event, q.Goal, q.To, q.Objective = "coal:"+q.ID, 2, j.Steps[0].Site, j.Steps[0].Task
+		d.Jobs = append(d.Jobs, j)
+	}
+	r.Jobs = nil
+	return f.mergeRealms(realmLayer{"coal_spill", b})
+}
+
+func (f *fieldSession) adjustPump(bleed bool) bool {
+	r := &f.secondToll.coal.Spill
+	current := f.Marks[coalLevel]
+	next := current + r.Raise
+	if bleed {
+		next = current - r.Bleed
+	}
+	switch {
+	case next < 0:
+		next = current
+		f.Progress.Message = r.Low
+	case next > r.Maximum:
+		next = 0
+		f.Progress.Message = r.High
+	default:
+		f.Progress.Message = fmt.Sprintf(r.Meter, next, r.Maximum, r.Target)
+	}
+	f.Marks[coalLevel] = next
+	f.dirty = true
+	if next == r.Target {
+		return true
+	}
+	f.detourHost = coalPrefix + "leat_feed"
+	return false
+}
+
+func (f *fieldSession) spillStep(j coalJob, n int) riverStep {
+	r := &f.secondToll.coal.Spill
+	s := j.Steps[n]
+	switch j.Quest.ID {
+	case "coal_short":
+		if n == 0 && f.Marks[coalFirst] == 2 {
+			return j.Alternate
+		}
+	case "coal_prime":
+		if n == 0 {
+			s.Task = fmt.Sprintf(r.Meter, f.Marks[coalLevel], r.Maximum, r.Target) + " · " + s.Task
+		}
+	case "coal_lining":
+		if n == 1 && f.Marks[coalTool] == 2 {
+			return j.Alternate
+		}
+	case "coal_backburn":
+		wind := int(f.Seed & 1)
+		if wind != 0 {
+			s = j.Reverse[n]
+		}
+		if n == 0 {
+			s.Line = r.Wind[wind] + " " + s.Line
+		}
+	case "coal_water":
+		if k := f.Marks[coalWater]; n == 1 && k >= 1 && k <= 2 {
+			s.Line = r.Posted[k-1]
+		}
+	}
+	return s
+}
+
+func (f *fieldSession) shiftCard(c *councilCard, add func(string, string)) *councilCard {
+	r := &f.secondToll.coal.Spill
+	c.Clue = r.Empty
+	if k := f.Marks[coalWater]; f.done("coal_water") && k >= 1 && k <= 2 {
+		w := r.Wares[k-1]
+		c.Clue = r.Posted[k-1]
+		if f.Gold >= w.Price {
+			add("buy", fmt.Sprintf(r.Offer, f.material(w.Item).Name, w.Price))
+		} else {
+			c.Clue += " " + r.Poor
+		}
+	}
+	add("leave", r.Leave)
+	return c
+}
+
+func (f *fieldSession) buyShiftSupply() {
+	k := f.Marks[coalWater]
+	if k < 1 || k > 2 || !f.done("coal_water") {
+		return
+	}
+	w := f.secondToll.coal.Spill.Wares[k-1]
+	if f.Gold >= w.Price {
+		f.Gold -= w.Price
+		f.give(w.Item, 1)
+		f.Progress.Message = f.material(w.Item).Name
+	}
+}

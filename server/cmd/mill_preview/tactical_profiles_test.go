@@ -783,6 +783,29 @@ func TestAutoProfileRecruitment(t *testing.T) {
 	}
 }
 
+func TestRegionalBossProfiles(t *testing.T) {
+	f := marchingTrio(t)
+	f.command(fieldOrder{Mode: "party_profiles", Hero: f.Lineup[f.Leader], Switch: "auto"})
+	for _, id := range []string{mintWarden, soundTax, surveyGuardian} {
+		f.revivePatrol(id)
+		e := f.foe(id)
+		if e == nil {
+			t.Fatal("missing regional encounter", id)
+		}
+		e.Chasing = true
+		for i := range f.Progress.Size {
+			if plan := f.tacticCard(i); plan.Active != "boss" || plan.Switch != "auto" {
+				t.Fatal("missed regional boss", id, f.Lineup[i], plan)
+			}
+		}
+		e.Returning = true
+		if f.tacticCard(healer).Active != "normal" {
+			t.Fatal("boss orders persisted after disengaging", id)
+		}
+		e.Chasing = false
+	}
+}
+
 func TestAutoRecruitBossHandoff(t *testing.T) {
 	f := contractParty(t, "alden")
 	f.command(fieldOrder{Mode: "party_profiles", Hero: f.Lineup[f.Leader], Switch: "auto"})

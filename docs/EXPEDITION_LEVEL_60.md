@@ -4,7 +4,7 @@
 
 **Decision for the next build.** Keep the production cap at 15. Improve one playable path through existing levels, measure it, and use the results to improve the next path. Start with Alden at Kingfisher Weir. A player should see what happened to the watch, learn one useful class decision, make or buy supplies, and reach the Vale without guessing where to go. A second character should give that player a different problem to solve.
 
-The [production ledger](EXPEDITION_PROGRESS.md) records the pilot, nine homeland openings and returns, first class and trade lessons, Vale supply work and the kiln order. Later weaving and antitoxin orders have fixture coverage only and stay above the cap. The [existing goal](EXPEDITION_GOAL.md) remains the reference for input, rendering, platform and art requirements. The three-person party, active character switching, authored fixed-level encounters, automatic companion profiles and manual quest acceptance stay central.
+The [production ledger](EXPEDITION_PROGRESS.md) records the pilot, nine homeland openings and returns, earned level 10 class paths, trade lessons, the Far Roads, Saltglass Reach and the Coal Orchard crossing. Later trade orders and the 16–20 progression rehearsal stay above the production cap. The [existing goal](EXPEDITION_GOAL.md) remains the reference for input, rendering, platform and art requirements. The three-person party, active character switching, authored fixed-level encounters, automatic companion profiles and manual quest acceptance stay central.
 
 **[Latest baseline](EXPEDITION_PROGRESS.md#december-28--level-60-planning-baseline).** The prepared route finished at level 15 in 2 hours 7 minutes of simulated play with no downs. The grand route wiped on the Queen. Both reached the bells at the same level and XP. Six attempts from one save isolated the biggest difference. The original party, spread formation alone and healer tactics alone wiped. Equipping upgrades from the bags, combining all changes or taking Elin’s fitting quest each won. The production cap and combat rules are unchanged.
 
@@ -45,10 +45,10 @@ Count one minute in one place. A battle on the way to a quest is quest time. A c
 | H01–H09 | 6 core + 4 optional per origin | 90 | 90 |
 | CL01–CL12 | Lessons at 3, 10, 20, 40 and an optional mastery at 60 | 60 | 60 |
 | TR01–TR13 | First useful result, field decision, optional mastery | 39 | 39 |
-| Z01–Z18 | 26 assignments per shared region | 78 | 468 |
-| Total | Named or described work versus reserved capacity | 267 | 657 |
+| Z01–Z18 | 26 assignments per shared region | 95 | 468 |
+| Total | Named or described work versus reserved capacity | 284 | 657 |
 
-**390 regional assignments have no individual brief yet.** The original 215 briefs now have twenty-six companions on the Far Roads and twenty-six in Saltglass Reach. Each remaining region has a conflict, side activity, boss or challenge and a packet structure. Author its first three only when the preceding route is understood. These totals include redesigns of existing content. Never add the current journal count on top. Give an overlapping activity like the infirmary and First Aid lesson a single primary ID or genuinely different objectives. Count a choice, its alternate solution and its reload as one assignment.
+**373 regional assignments have no individual brief yet.** The original 215 briefs now have twenty-six companions on the Far Roads, twenty-six in Saltglass Reach and seventeen in Coal Orchard. Each remaining region has a conflict, side activity, boss or challenge and a packet structure. Author its first three only when the preceding route is understood. These totals include redesigns of existing content. Never add the current journal count on top. Give an overlapping activity like the infirmary and First Aid lesson a single primary ID or genuinely different objectives. Count a choice, its alternate solution and its reload as one assignment.
 
 ## First parallel dispatch
 

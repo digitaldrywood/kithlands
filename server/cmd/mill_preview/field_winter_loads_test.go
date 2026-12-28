@@ -209,6 +209,28 @@ func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
 					if os.Getenv("KITHLANDS_MINT") == "1" {
 						pilotMint(p, path, mode != "solo")
 						p.checkpoint("Paid shift")
+						if os.Getenv("KITHLANDS_COAL") == "1" {
+							if os.Getenv("KITHLANDS_MEADOW") == "1" {
+								pilotCoal(p, mode != "solo", 3-path, 2)
+								pilotMeadow(p, mode != "solo")
+							}
+							pilotCoal(p, mode != "solo", 3-path, 3)
+							pilotSpill(p, 3-path, path)
+							p.checkpoint("Orchard return")
+							if os.Getenv("KITHLANDS_HOIST") == "1" {
+								pilotYard(p, fieldShared, false, 1)
+								p.checkpoint("Glass reclaimed")
+								if os.Getenv("KITHLANDS_TRIAL_BAND") == "1" {
+									trial := *p
+									trial.path = filepath.Join(t.TempDir(), "copy.json")
+									branch := *c
+									trial.campaign = &branch
+									dir := trialBandDir(t)
+									trialCheckpoint(&trial, dir)
+									pilotYard(&trial, dir, false, 4)
+								}
+							}
+						}
 					}
 				}
 			}

@@ -1,0 +1,141 @@
+package main
+
+import (
+	"fmt"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func pilotSpill(p *pilgrimage, tool, water int) {
+	c := p.campaign
+	d := c.f.secondToll.coal
+	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
+	coalGuide(p, d.Jobs[3].Quest, coalTram, false)
+	pierChoice(c, coalTram, ":out")
+	c.visit("coal_camp")
+	for i := 3; i < 8; i++ {
+		q := d.Jobs[i].Quest
+		c.acceptQuest(q.ID)
+		for n := 0; n < 2; n++ {
+			s := c.f.coalStep(i, n)
+			coalGuide(p, q, s.Site, true)
+			choice := s.Correct
+			switch {
+			case q.ID == "coal_short" && n == 0:
+				if (c.f.Marks[coalFirst] == 2) != (s.Site == coalPrefix+"leat_grow") {
+					c.fail("missing first brake consequence")
+				}
+			case q.ID == "coal_prime" && n == 0:
+				for k := 1; k <= 4; k++ {
+					pierChoice(c, s.Site, ":0:0")
+					if c.f.Marks[coalLevel] != 2*k || c.f.progress(q) != 0 {
+						c.fail("wrong gauge")
+					}
+					if k == 2 {
+						p.checkpoint("Half a drum")
+					}
+				}
+				choice = 1
+			case q.ID == "coal_lining" && n == 0:
+				choice = tool - 1
+			case q.ID == "coal_backburn" && n == 0:
+				pierChoice(c, s.Site, fmt.Sprintf(":0:%d", 1-s.Correct))
+				if c.f.progress(q) != 0 {
+					c.fail("unsafe burn accepted")
+				}
+			case q.ID == "coal_water" && n == 0:
+				choice = water - 1
+			}
+			pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, choice))
+			if c.f.progress(q) != n+1 || c.wipes != wipes {
+				c.fail("lost " + q.ID)
+			}
+			if n == 0 && (i == 7 || i == 5) {
+				p.checkpoint(q.Name)
+			}
+		}
+		coalGuide(p, q, q.NPC, true)
+		c.visit(q.NPC)
+		c.claim(q.ID)
+	}
+	p.checkpoint("Water order")
+	if c.f.Marks[coalWater] != water || c.f.Marks[coalTool] != tool {
+		c.fail("lost decision")
+	}
+	w := d.Spill.Wares[water-1]
+	old, gold := c.f.count(w.Item), c.f.Gold
+	pierChoice(c, coalStall, ":buy")
+	c.turn("reply:toll:" + coalStall + ":buy")
+	if c.f.count(w.Item) != old+1 || c.f.Gold != gold-w.Price {
+		c.fail("wrong shift price")
+	}
+	pierChoice(c, coalHome, ":back")
+	if !c.f.near(c.f.place(coalTram)) {
+		c.fail("lost wage wagon")
+	}
+	c.t.Logf("Orchard water %d tool %d %.1fs XP %d to %d kills %d min HP %d%% downs %d", water, tool, c.f.Elapsed-start, xp, c.f.Progress.XP, c.kills-kills, c.low, c.downs)
+}
+
+func TestLeatOrders(t *testing.T) {
+	for i, mk := range []func(*testing.T) *fieldSession{fresh, marchingTrio} {
+		t.Run(fmt.Sprint(i), func(t *testing.T) {
+			f := mk(t)
+			f.openSchool()
+			f.awardXP(5230 - f.Progress.XP)
+			f.rest(&f.Progress)
+			f.warpInFormation(f.place("salt_clerk").point)
+			for _, id := range []string{diveFinal, "coal_wind", "coal_flue", "coal_brake"} {
+				f.questItem("done:"+id, 1)
+			}
+			f.questItem(coalFirst, i+1)
+			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, dodgeWarnings: true}
+			p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "leat.json")}
+			pilotSpill(p, i+1, 2-i)
+		})
+	}
+}
+
+func TestLeatPumpAndStall(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.awardXP(5220 - f.Progress.XP)
+	f.rest(&f.Progress)
+	for _, id := range []string{diveFinal, "coal_wind", "coal_flue", "coal_brake", "coal_short"} {
+		f.questItem("done:"+id, 1)
+	}
+	j := f.secondToll.coal.Jobs[4]
+	f.questItem("accepted:"+j.Quest.ID, 1)
+	site := j.Steps[0].Site
+	f.warp(f.place(site).point)
+	use(t, f, site)
+	action := "reply:toll:" + site + ":0:"
+	f.reply(action + "1")
+	if f.Marks[coalLevel] != 0 || f.Progress.Message != f.secondToll.coal.Spill.Low {
+		t.Fatal("empty pump bled")
+	}
+	for range 5 {
+		f.reply(action + "0")
+	}
+	if f.Marks[coalLevel] != 0 || f.progress(j.Quest) != 0 || f.Progress.Message != f.secondToll.coal.Spill.High || f.tollCard() == nil {
+		t.Fatal("overflow jammed pump")
+	}
+	f.warp(f.place(coalStall).point)
+	buy := "reply:toll:" + coalStall + ":buy"
+	f.Marks[coalWater] = 1
+	w := f.secondToll.coal.Spill.Wares[0]
+	f.Gold = w.Price
+	before := f.count(w.Item)
+	use(t, f, coalStall)
+	f.reply(buy)
+	if f.count(w.Item) != before || f.Gold != w.Price {
+		t.Fatal("kitchen opened before hand-in")
+	}
+	f.questItem("done:coal_water", 1)
+	f.Gold--
+	use(t, f, coalStall)
+	f.reply(buy)
+	if f.count(w.Item) != before || f.Gold != w.Price-1 {
+		t.Fatal("kitchen overdraft")
+	}
+}

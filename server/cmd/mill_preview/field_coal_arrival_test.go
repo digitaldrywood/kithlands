@@ -1,0 +1,185 @@
+package main
+
+import (
+	"fmt"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func coalGuide(p *pilgrimage, q questDef, site string, local bool) {
+	p.t.Helper()
+	for _, r := range p.v.Quests {
+		if r.ID != q.ID {
+			continue
+		}
+		if r.Action != "use:"+site || r.Local != local || r.Region != "Coal Orchard" {
+			p.t.Fatalf("wrong %s journal %s %t %s wanted %s %t", q.ID, r.Action, r.Local, r.Region, site, local)
+		}
+		return
+	}
+	p.fail("no orchard quest " + q.ID)
+}
+
+func pilotCoal(p *pilgrimage, hunt bool, side, limit int) {
+	c := p.campaign
+	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
+	d := c.f.secondToll.coal
+	if !c.f.done(d.Jobs[0].Quest.ID) {
+		coalGuide(p, d.Jobs[0].Quest, coalTram, false)
+	}
+	pierChoice(c, coalTram, ":out")
+	p.checkpoint("Ash wagon")
+	if c.f.skyReport().Place != "coal" {
+		c.fail("wrong orchard sky")
+	}
+	for i, j := range d.Jobs[:limit] {
+		q := j.Quest
+		if c.f.done(q.ID) {
+			continue
+		}
+		if c.v.Level < q.Level {
+			c.fail("underlevel " + q.ID)
+		}
+		if i > 0 {
+			p.visit("coal_camp")
+		}
+		c.acceptQuest(q.ID)
+		for n := 0; n < 2; n++ {
+			s := c.f.coalStep(i, n)
+			coalGuide(p, q, s.Site, true)
+			if i == 1 && n == 1 && hunt {
+				e := c.f.foe(coalClock)
+				if e == nil {
+					c.fail("no cinder clock")
+				}
+				stock := c.f.count(d.Prize)
+				pickup := c.collectNearby
+				c.collectNearby = false
+				c.input(fieldCommand{Go: true, point: c.f.place(s.Site).point})
+				for k := 0; k < 90 && e.dist(c.f.anchor()) > 12 && !c.v.Combat; k++ {
+					c.turn("")
+				}
+				c.turn("engage:" + coalClock)
+				for k := 0; k < 320 && c.wipes == wipes && c.f.progress(q) < 2; k++ {
+					c.fight()
+				}
+				if c.wipes != wipes || c.f.progress(q) != 2 || c.f.count(d.Prize) != stock || e.LootID == "" {
+					c.fail("missing clock ore")
+				}
+				c.turn("approach-loot:" + e.LootID)
+				for k := 0; k < 75 && c.f.lootWalk != nil; k++ {
+					c.turn("")
+				}
+				c.turn("loot:" + e.LootID + ":all")
+				if c.f.count(d.Prize) <= stock {
+					c.fail("failed to loot clock")
+				}
+				c.collectNearby = pickup
+				break
+			}
+			choice := s.Correct
+			if i == 1 && n == 0 {
+				choice = 1
+			}
+			if i == 2 && n == 0 {
+				choice = side - 1
+			}
+			if i == 0 && n == 0 {
+				pierChoice(c, s.Site, ":0:1")
+				if c.f.progress(q) != 0 {
+					c.fail("wrong wind accepted")
+				}
+			}
+			pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, choice))
+			if i == 1 && n == 0 && !hunt {
+				pierChoice(c, s.Site, ":1:0")
+			}
+			if n == 0 {
+				p.checkpoint("Orchard crossing")
+			}
+			if c.wipes != wipes || c.f.progress(q) != n+1 {
+				c.fail("stuck at " + s.Site)
+			}
+		}
+		coalGuide(p, q, q.NPC, true)
+		c.visit(q.NPC)
+		c.claim(q.ID)
+		p.checkpoint(q.Name)
+	}
+	if limit == 3 && c.f.Marks[coalFirst] != side {
+		c.fail("lost burn line")
+	}
+	pierChoice(c, coalHome, ":back")
+	if !c.f.near(c.f.place(coalTram)) || c.f.skyReport().Place != "reach" {
+		c.fail("lost wagon")
+	}
+	c.t.Logf("Coal arrival hunt %t side %d %.1fs XP %d to %d kills %d min HP %d%% downs %d", hunt, side, c.f.Elapsed-start, xp, c.f.Progress.XP, c.kills-kills, c.low, c.downs)
+}
+
+func TestCoalArrival(t *testing.T) {
+	for _, r := range []struct {
+		party           bool
+		side, limit, xp int
+	}{{false, 1, 3, 4708}, {true, 2, 3, 5647}, {false, 2, 2, 3920}} {
+		t.Run(fmt.Sprintf("%t-%d", r.party, r.limit), func(t *testing.T) {
+			mk := fresh
+			if r.party {
+				mk = marchingTrio
+			}
+			f := mk(t)
+			f.openSchool()
+			f.awardXP(r.xp - f.Progress.XP)
+			f.rest(&f.Progress)
+			f.warpInFormation(f.place("salt_clerk").point)
+			if r.limit == 2 {
+				f.questItem("done:"+diveFinal, 1)
+				f.questItem(diveRuling, 2)
+			} else {
+				f.questItem("done:salt_wages", 1)
+			}
+			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, dodgeWarnings: true}
+			p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "wagon.json")}
+			pilotCoal(p, r.party, r.side, r.limit)
+		})
+	}
+}
+
+func TestCoalEmber(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[14] - f.Progress.XP)
+	f.rest(&f.Progress)
+	d := f.secondToll.coal
+	if f.coalPass() >= 0 {
+		t.Fatal("missing ledger requirement")
+	}
+	f.questItem("done:"+diveFinal, 1)
+	f.questItem(diveRuling, 1)
+	f.questItem("done:coal_wind", 1)
+	f.questItem("done:coal_flue", 1)
+	j := d.Jobs[2]
+	f.questItem("accepted:"+j.Quest.ID, 1)
+	act := func(site, key string) {
+		f.warp(f.place(site).point)
+		use(t, f, site)
+		f.reply("reply:toll:" + site + ":" + key)
+	}
+	act(j.Steps[0].Site, "0:0")
+	if f.coalRemaining() != d.Seconds {
+		t.Fatalf("bad initial clock %d", f.coalRemaining())
+	}
+	f.Elapsed += float64(d.Seconds)
+	f = reloadOrders(t, f)
+	act(j.Steps[1].Site, "1:0")
+	if f.progress(j.Quest) != 1 || f.Marks[coalFirst] != 0 || f.coalStep(2, 1).Site != j.Steps[0].Site {
+		t.Fatal("cold ember credited")
+	}
+	act(j.Steps[0].Site, "1:1")
+	old := f.count(d.Gifts[1])
+	act(j.Alternate.Site, "1:0")
+	f.reply("reply:toll:" + j.Alternate.Site + ":1:0")
+	if f.progress(j.Quest) != 2 || f.Marks[coalFirst] != 2 || f.count(d.Gifts[1]) != old+1 {
+		t.Fatal("wrong replacement ember")
+	}
+}

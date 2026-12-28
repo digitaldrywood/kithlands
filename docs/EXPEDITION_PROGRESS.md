@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 28 · Coal Orchard, the meadow and Myra’s crew
+
+Z04.01–14 are available through level 15. The [orchard views](proofs/expedition-orchard-LWhOHD79/orchard.webp) include one later scene from a copied save. Z04.15–17 remain trial only. The regional plan now describes 95 jobs, bringing the written total to 284 of 657 across all categories. A planned job counts once even when it has multiple outcomes.
+
+TestPilotWinterLoads finished the fresh trio route with 8,605 XP, 75 encounters and zero downs in 4,067.3 simulated seconds. TestPilotVendorRoad finished solo with 7,857 XP, 61 encounters and zero downs in 4,045.4 seconds. The Warden took 49.1 seconds for the trio after Auto began recognizing the regional boss phases. Neither run measures human play time.
+
+Copied saves continued through the safety latch, signal and travelling oven. The trio took 296.1 more simulated seconds and reached level 18 with 10,376 XP. Solo took 448.7 seconds and reached 18 with 9,634 XP. The originals reloaded at 15. These routes reach 18 too quickly to justify opening the cap. We still need alternative routes, better rewards testing, and a measured progression curve through 20.
+
+The [camp comparison](proofs/expedition-talent-camp-gCmqnN8G/talent-camp.webp) shows the original and trial point budgets before a reset. Browser presentation used a staged party response. The talent change stays opt-in in test data.
+
 ## December 28 · Moving beside residents and testing the next cap
 
 The all-host formation check caught a movement regression after the click repair. [Repositioned residents](proofs/expedition-spacing-oy4jMyfV/spacing.webp) leave the bench and kitchen usable by all three formations. Glancing off a resident can no longer propel the leader farther than a single step. TestHostSlideBudget, TestHostClearance, TestFormationAtRegionalHosts, TestStoryHostSpacing, both TestFluePilot paths, TestPilotOrchardSide and TestPilotCloisterSide passed.

@@ -657,6 +657,10 @@ func (f *fieldSession) routeToWildSite(row *journalEntry, target fieldSite) {
 			return
 		}
 		next = "roads"
+	case f.inCoal(pos):
+		if !f.inCoal(target.point) {
+			next = coalHome
+		}
 	case f.inMint(pos):
 		if !f.inMint(target.point) {
 			next = mintReturn
@@ -718,6 +722,11 @@ func (row *journalEntry) via(stop fieldSite) {
 // through the ferry whenever target and party are on different landmasses.
 func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	pos := f.anchor()
+	if f.inCoal(pos) {
+		frame.CoalBurn = f.Marks[coalFirst]
+		frame.CoalKid = f.Marks[flockKid]
+		frame.CoalWater = f.Marks[coalWater]
+	}
 	inside := f.wild.Wilderness.inside(pos)
 	dungeon := !inside && pos.X > 150 && pos.X < 400 && !f.inLock() && !f.inBellRun()
 	if !inside && (pos.X > 150 && !dungeon || pos.X < -150 || f.soloID() != "" || f.Contract != nil) {
@@ -745,7 +754,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		if q.TrophySite != nil {
 			continue
 		}
-		if f.mintDirection(q, pos) {
+		if f.coalDirection(q, pos) || f.mintDirection(q, pos) {
 			continue
 		}
 		if strings.HasPrefix(q.ID, "salt_") {
@@ -808,7 +817,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		row := journalEntry{Level: r.Level, ID: r.ID, Name: r.Title, Description: fmt.Sprintf("%s · Level %d", r.Name, r.Level), Progress: fmt.Sprintf("%d / %d", max(0, i-1), len(r.Steps)-2), Reward: f.journalPrize(r.Level, r.XP, r.Gold, f.questGearLabel(r.ID, r.Quality)), Done: i == len(r.Steps)}
 		f.previewQuestGear(&row, r.Quality)
 		row.Region = r.Name
-		row.Local = inside && r.ID == regions[0].ID && !f.wild.Delta.Sunwash.inside(pos) && !f.wild.Reach.inside(pos) && !f.inMint(pos)
+		row.Local = inside && r.ID == regions[0].ID && !f.wild.Delta.Sunwash.inside(pos) && !f.wild.Reach.inside(pos) && !f.inMint(pos) && !f.inCoal(pos)
 		row.StepsDone = i
 		if i > 0 {
 			row.Description += "  •  " + f.routeClue(r, i)
@@ -888,7 +897,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 }
 
 func (f *fieldSession) inHuntDistrict(r wildRegion, p point) bool {
-	if !f.wild.Wilderness.inside(p) || f.wild.Delta.Sunwash.inside(p) || f.wild.Reach.inside(p) || f.inMint(p) {
+	if !f.wild.Wilderness.inside(p) || f.wild.Delta.Sunwash.inside(p) || f.wild.Reach.inside(p) || f.inMint(p) || f.inCoal(p) {
 		return false
 	}
 	for _, other := range f.wild.Regions {

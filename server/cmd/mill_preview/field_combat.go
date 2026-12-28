@@ -766,6 +766,7 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	showSupply := f.recoverSupply(e, &p)
 	f.reedDrop(e.ID, &p)
 	f.soundDrop(e, &p)
+	f.coalDrop(e, &p)
 	f.mintDrop(e, &p)
 	f.salvageQuest(e, &p)
 	f.evidenceDrop(e, &p)

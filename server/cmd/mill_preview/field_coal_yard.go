@@ -1,0 +1,230 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
+const yardPrefix = coalPrefix + "yard_"
+
+type coalYard struct {
+	Jobs                         []worksJob
+	Signals, Invoice, Shift, Pay []string
+	Slot                         string
+	Practice                     int
+}
+
+func (f *fieldSession) initCoalYard(dir string) error {
+	b, err := os.ReadFile(filepath.Join(dir, "field_coal_yard.json"))
+	if err != nil {
+		return err
+	}
+	d := &f.secondToll.coal.Yard
+	if err = json.Unmarshal(b, d); err != nil {
+		return err
+	}
+	if len(d.Jobs) != 4 || len(d.Signals) != 2 || len(d.Invoice) != 2 || len(d.Shift) != 2 || len(d.Pay) != 3 || d.Slot == "" || d.Practice < 1 {
+		return fmt.Errorf("incomplete hoist contract")
+	}
+	if f.wild.Resources == nil {
+		f.wild.Resources = make(map[string]string)
+	}
+	prev := "coal_water"
+	for i, id := range []string{"coal_smoke", "coal_catch", "coal_reflector", "coal_lift"} {
+		j := &d.Jobs[i]
+		q := &j.Quest
+		if q.ID != id || q.Level != [4]int{15, 16, 16, 17}[i] || q.Name == "" || q.Description == "" || q.ReadyLine == "" || q.ReturnNote == "" || q.Benefit == "" || q.XP <= 0 || q.Gold < 1 || len(j.Steps) != 4 {
+			return fmt.Errorf("invalid hoist order %s", id)
+		}
+		q.After, q.Goal, q.Event = prev, len(j.Steps), "yard:"+id
+		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
+		prev = id
+		if i < 3 {
+			if j.Resource == "" || j.Source == "" || j.Donate == "" || j.Hint == "" || f.wild.Resources[j.Resource] != "" {
+				return fmt.Errorf("invalid hoist source %s", id)
+			}
+			f.wild.Resources[j.Resource] = j.Source
+		}
+	}
+	var layer map[string]json.RawMessage
+	if err = json.Unmarshal(b, &layer); err != nil {
+		return err
+	}
+	var patrols []json.RawMessage
+	if err = json.Unmarshal(layer["patrols"], &patrols); err != nil {
+		return err
+	}
+	active := patrols[:0]
+	for _, raw := range patrols {
+		var p patrol
+		if err = json.Unmarshal(raw, &p); err != nil {
+			return err
+		}
+		if p.Level <= len(f.rules.Levels) {
+			active = append(active, raw)
+		}
+	}
+	if layer["patrols"], err = json.Marshal(active); err != nil {
+		return err
+	}
+	if b, err = json.Marshal(layer); err != nil {
+		return err
+	}
+	return f.mergeRealms(realmLayer{"coal_yard", b})
+}
+
+func (f *fieldSession) checkCoalYard() error {
+	d := &f.secondToll.coal.Yard
+	for i, j := range d.Jobs {
+		if f.place(j.Quest.NPC).Kind != "npc" {
+			return fmt.Errorf("missing hoist crew")
+		}
+		for _, s := range j.Steps {
+			station := f.place(s.Site)
+			if !strings.HasPrefix(s.Site, yardPrefix) || station.Kind != "toll" || !f.inCoal(station.point) || s.Task == "" || s.Line == "" || s.Correct < 0 || s.Correct >= len(s.Choices) || len(s.Choices) > 2 || len(s.Choices) == 2 && s.Retry == "" {
+				return fmt.Errorf("invalid hoist station %s", s.Site)
+			}
+		}
+		if i < 3 {
+			node := f.economy.Nodes[j.Source]
+			if f.place(j.Resource).Kind != f.place(j.Source).Kind || node.Profession == "" || f.material(d.Pay[i]).ID == "" {
+				return fmt.Errorf("invalid hoist feed %s", j.Resource)
+			}
+		}
+	}
+	q := d.Jobs[3].Quest
+	slots := f.economy.Drops.QuestSlots
+	if q.Keepsake == nil || q.Keepsake.Name == "" || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || slots[q.ID] != "" && slots[q.ID] != d.Slot {
+		return fmt.Errorf("invalid hoist gloves")
+	}
+	slots[q.ID] = d.Slot
+	return nil
+}
+
+func (f *fieldSession) hoistStep(j *worksJob, n int) riverStep {
+	d := &f.secondToll.coal.Yard
+	s := j.Steps[n]
+	switch j.Quest.ID {
+	case "coal_reflector":
+		if n >= 2 {
+			signal := int((f.Seed >> 2) & 1)
+			s.Line += " " + d.Signals[signal]
+			if n == 3 {
+				s.Correct = signal
+			}
+		}
+	case "coal_lift":
+		if n <= 1 {
+			cargo := int((f.Seed >> 3) & 1)
+			s.Line += " " + d.Invoice[cargo]
+			if n == 1 {
+				s.Correct = cargo
+			}
+		}
+	}
+	return s
+}
+
+func (f *fieldSession) hoistBook(book []questDef) []questDef {
+	d := &f.secondToll.coal.Yard
+	for i := range d.Jobs {
+		j := &d.Jobs[i]
+		q := j.Quest
+		if q.Level > len(f.rules.Levels) || !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
+			break
+		}
+		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
+			q.To, q.Objective = q.NPC, q.ReturnNote
+		} else {
+			s := f.hoistStep(j, n)
+			q.To, q.Objective = s.Site, s.Task
+			if n == 0 && j.Resource != "" {
+				q.Description += " " + j.Hint
+			}
+			if k := f.Marks[coalWater]; i == 0 && k >= 1 && k <= 2 {
+				q.Description += " " + d.Shift[k-1]
+			}
+		}
+		book = append(book, q)
+	}
+	return book
+}
+
+func (f *fieldSession) hoistJob(site string) (int, int) {
+	for i, j := range f.secondToll.coal.Yard.Jobs {
+		q := j.Quest
+		if f.done(q.ID) {
+			continue
+		}
+		if n := f.progress(q); q.Level <= len(f.rules.Levels) && f.done(q.After) && f.Marks["accepted:"+q.ID] > 0 && n < q.Goal && j.Steps[n].Site == site {
+			return i, n
+		}
+		break
+	}
+	return -1, 0
+}
+
+func (f *fieldSession) canSupplyYard(j *worksJob) bool {
+	node := f.economy.Nodes[j.Resource]
+	return j.Resource != "" && f.hasProfession(node.Profession) && f.count(node.Item) > f.ingredientClaims().needed(node.Item)
+}
+
+func (f *fieldSession) hoistCard(site string, c *councilCard, add func(string, string)) *councilCard {
+	i, n := f.hoistJob(site)
+	if i < 0 {
+		return nil
+	}
+	j := &f.secondToll.coal.Yard.Jobs[i]
+	s := f.hoistStep(j, n)
+	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
+	if f.Marks["retry:"+site] > 0 {
+		c.Question = s.Retry
+	}
+	for k, label := range s.Choices {
+		add(fmt.Sprintf("%d:%d", n, k), label)
+	}
+	if n == 0 && j.Resource != "" {
+		c.Clue += " " + j.Hint
+		if f.near(f.place(site)) && f.canSupplyYard(j) {
+			add("supply", j.Donate)
+		}
+	}
+	return c
+}
+
+func (f *fieldSession) hoistReply(site, verb string) {
+	i, n := f.hoistJob(site)
+	if i < 0 {
+		return
+	}
+	d := &f.secondToll.coal.Yard
+	j := &d.Jobs[i]
+	s := f.hoistStep(j, n)
+	count := 1
+	if verb == "supply" {
+		node := f.economy.Nodes[j.Resource]
+		if n != 0 || !f.canSupplyYard(j) || !f.take(node.Item, 1) {
+			return
+		}
+		f.gainTrade(node.Profession, d.Practice)
+		count = 2
+	} else if verb != fmt.Sprintf("%d:%d", n, s.Correct) {
+		f.Marks["retry:"+site] = 1
+		f.Progress.Message = s.Retry
+		f.dirty = true
+		return
+	}
+	f.questItem(j.Quest.Event, count)
+	if n+count < j.Quest.Goal {
+		f.Progress.Message = j.Steps[n+count].Task
+		return
+	}
+	f.Progress.Message = j.Quest.ReturnNote
+	if i < len(d.Pay) {
+		f.give(d.Pay[i], 1)
+		f.Progress.Message += " · " + f.material(d.Pay[i]).Name
+	}
+}

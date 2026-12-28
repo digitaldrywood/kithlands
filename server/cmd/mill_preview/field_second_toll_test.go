@@ -12,7 +12,9 @@ func TestSecondTollSites(t *testing.T) {
 			continue
 		}
 		at := f.place("camp").point
-		if f.inMint(s.point) {
+		if f.inCoal(s.point) {
+		at = f.place(coalHome).point
+		} else if f.inMint(s.point) {
 			at = f.place(mintReturn).point
 		} else if f.wild.Reach.inside(s.point) {
 			at = f.place("salt_back").point

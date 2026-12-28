@@ -148,3 +148,25 @@ The western households and the workers at the eastern pans both have a stake in 
 | Z03.24 salt_payroll | Level 14 after .23 | Reconcile the death roll with the stamp and reclaim the crew’s pay. | 202 XP, 21 gold |
 | Z03.25 salt_coiner | Optional group fight at level 15 after .24 | Evade the press and recover Vell’s stamp. | 245 XP, 29 gold and a collar choice |
 | Z03.26 salt_wages | Level 14 after .24 | Pay the sickroom or the kitchen first. Neither requires killing Vell. | 175 XP, 26 gold and a passage to Saffron |
+
+### Coal Orchard · Tip Yard and the leat
+
+| Assignment | Requirement | Objective | Reward |
+| --- | --- | --- | --- |
+| Z04.01 coal_wind | Level 14 with a customs ruling or Mint wages | Ride the ash wagon. Read the copper swallow and trace its dust to the pears or glass bins. | 176 XP, 17 gold |
+| Z04.02 coal_flue | Level 14 after .01 | Inspect the sieve, then hunt the winged thief or track its trail. | 184 XP, 18 gold |
+| Z04.03 coal_brake | Level 15 after .02 | Carry an ember to one of two firebreaks before it goes cold. | 201 XP, 19 gold |
+| Z04.04 coal_short | Level 15 after .03 | Search the damaged trough on the side left exposed. Weigh the plug to tell lime from clay. | 171 XP, 15 gold |
+| Z04.05 coal_prime | Level 15 after .04 | Use the beam engine to draw exactly five marks of water. | 182 XP, 16 gold |
+| Z04.06 coal_lining | Level 15 after .05 | Fit the last handle to a rake or shovel and clear the nursery grate or clay pit. | 213 XP, 19 gold |
+| Z04.07 coal_backburn | Level 15 after .06 | Soak the downwind hedge and burn toward the wet line. | 193 XP, 17 gold |
+| Z04.08 coal_water | Level 15 after .07 | Decide who gets the first water. Post an order to stock the kitchen with pike or compresses. | 215 XP, 22 gold |
+| Z04.09 coal_foldcount | Level 14 after .02 | Look for the missing kid’s cord on three gates in Slate Meadow. | 185 XP, 13 gold |
+| Z04.10 coal_hoof | Level 14 after .09 | Use Gwen’s cast of Pip’s hoof to separate his tracks from the rest of the herd. | 186 XP, 15 gold |
+| Z04.11 coal_call | Level 14 after .10 | Borrow the whistle, follow the tune on the milk pail and coax Pip down. | 195 XP, 14 gold |
+| Z04.12 coal_stray | Level 14 after .11 | Work out how the herd got through an inward-opening gate. | 193 XP, 16 gold |
+| Z04.13 coal_ragtooth | Level 15 after .12 | Divert the old sheepdog with a scent screen or challenge her at the blind. | 212 XP, 20 gold |
+| Z04.14 coal_smoke | Level 15 after .08 | Prepare a safe rinse and fit smoked glass for Myra’s crew. Keep supper for the crossing. | 420 XP, 21 gold |
+| Z04.15 coal_catch | Level 16 after .14, trial only | Fit the safety latch and test the hook. | 545 XP, 22 gold |
+| Z04.16 coal_reflector | Level 16 after .15, trial only | Repair the reflector and repeat the fireman’s two-part signal. | 565 XP, 23 gold |
+| Z04.17 coal_lift | Level 17 after .16, trial only | Balance a travelling oven including the trolley weight, then cross to the crew. | 590 XP, 28 gold and a choice of fitted gloves |

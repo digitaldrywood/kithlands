@@ -9,6 +9,14 @@
         {"form":"leaf","item":"mint","line":"Teb copied a leaf vein by vein. Even in the dark the ferry crews can feel which rolls hold mint."}
       ]
     },
+    "coal": {
+      "source": "coal", "watch": 3, "title": "The pearwood stamp",
+      "greeting": "Half the fruit froze on the road last night. Which mark shall we put on the wagons that need a blanket?",
+      "works": [
+        {"form":"lantern","item":"flax","line":"Tavi fixes a blue wick in every marked lamp. The night driver draws a blanket over the baskets."},
+        {"form":"chime","item":"iron","line":"Sull hangs a little bell beneath each axle. The children hear the wagon coming and run out with their quilts."}
+      ]
+    },
     "reach": {
       "source": "reach", "watch": 0, "title": "The morning post",
       "greeting": "Can I borrow the wax seal we saved? The boatmen need a mark they can read from the water.",

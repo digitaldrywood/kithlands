@@ -1,0 +1,71 @@
+{
+ "coal":{"name":"Coal Orchard","x":0,"z":1100,"w":218,"d":200},
+ "areas":[
+  {"id":"coal_tip","name":"The Tip Yard","x":0,"z":1020,"w":29,"d":25,"kind":"clearing","wild":true,"district":"coal"},
+  {"id":"coal_cut","name":"The Lime Line","x":0,"z":1045,"w":11,"d":40,"kind":"road","wild":true,"district":"coal"},
+  {"id":"coal_bar","name":"Burner’s Cross","x":0,"z":1057,"w":23,"d":18,"kind":"clearing","wild":true,"district":"coal"},
+  {"id":"coal_pale","name":"Pear Rows","x":-24,"z":1035,"w":47,"d":9,"kind":"road","wild":true,"district":"coal"},
+  {"id":"coal_bins","name":"Cullet Road","x":25,"z":1035,"w":50,"d":9,"kind":"road","wild":true,"district":"coal"},
+  {"id":"coal_slope","name":"The Picker’s Slope","x":-48,"z":1049,"w":12,"d":40,"kind":"road","wild":true,"district":"coal"},
+  {"id":"coal_fall","name":"The Glass Bank","x":48,"z":1049,"w":12,"d":40,"kind":"road","wild":true,"district":"coal"},
+  {"id":"coal_brake","name":"Lower Firebreak","x":0,"z":1064,"w":96,"d":10,"kind":"road","wild":true,"district":"coal"},
+  {"id":"coal_lode","name":"The Old Flue","x":71,"z":1044,"w":43,"d":10,"kind":"road","wild":true,"district":"coal"}
+ ],
+ "blocks":[],
+ "sites":[
+  {"id":"toll_pier_coal_tram","kind":"toll","prop":"Planks","name":"Ash wagon to Coal Orchard","x":8,"z":663,"wild":true},
+  {"id":"toll_pier_coal_home","kind":"toll","prop":"Planks","name":"Return wagon to Saltglass","x":0,"z":1014,"wild":true},
+  {"id":"coal_camp","kind":"rest","prop":"Kettle","name":"Pickers’ bunk","x":-8,"z":1021,"wild":true},
+  {"id":"coal_jori","kind":"npc","prop":"npc","race":"rook","name":"Jori, wind reader","x":7,"z":1022,"wild":true},
+  {"id":"toll_pier_coal_vane","kind":"toll","prop":"Planks","name":"The copper swallow","x":0,"z":1034,"wild":true},
+  {"id":"toll_pier_coal_pear","kind":"toll","prop":"Planks","name":"Pear gauze","x":-44,"z":1035,"wild":true},
+  {"id":"toll_pier_coal_bin","kind":"toll","prop":"Planks","name":"Cullet screen","x":44,"z":1035,"wild":true},
+  {"id":"toll_pier_coal_fork","kind":"toll","prop":"Planks","name":"Kiln sieve","x":48,"z":1046,"wild":true},
+  {"id":"toll_pier_coal_grub","kind":"toll","prop":"Planks","name":"Charred flue","x":85,"z":1044,"wild":true},
+  {"id":"toll_pier_coal_leaf","kind":"toll","prop":"Planks","name":"Cinder comb","x":-48,"z":1054,"wild":true},
+  {"id":"toll_pier_coal_brazier","kind":"toll","prop":"Planks","name":"Burner’s cradle","x":0,"z":1056,"wild":true},
+  {"id":"toll_pier_coal_roots","kind":"toll","prop":"Planks","name":"Root brake","x":-39,"z":1063,"wild":true},
+  {"id":"toll_pier_coal_kiln","kind":"toll","prop":"Planks","name":"Kiln brake","x":39,"z":1063,"wild":true}
+ ],
+ "patrols":[
+  {"id":"coal_clock","name":"Cinder clock","kind":"bat","level":14,"x":81,"z":1044,"to_x":88,"to_z":1044,"livery":"ff8729","bonusHP":315,
+   "opener":{"name":"Flue burst","warning":"Move clear of its dive. Blocking scatters sparks.","windup":2.35,"radius":3.1,"reach":7,"impact":9,"recovery":1.55,"followOnBlock":true},
+   "followUp":{"name":"Fire shower","cue":"rigging_echo","warning":"The sparks fall again. Get out of the circle.","windup":2.4,"radius":3,"impact":8}},
+  {"id":"coal_hound","name":"Pit hound","kind":"wolf","level":14,"x":-49,"z":1045,"to_x":-48,"to_z":1052,"livery":"9c6246","bonusHP":227,
+   "opener":{"name":"Raking rush","warning":"Dodge across the path or block the rush to prevent bleeding.","windup":2.15,"radius":2.95,"reach":6,"impact":6,"recovery":1.6,"woundOnHit":true}}
+ ],
+ "passage":"Level 14 · Settle Jessa’s ledger at the Dry Court or help Edda return the night shift’s wages. No group hunt required.",
+ "leave":"Step off","out":"Ride to the Tip Yard","back":"Return to the Customs Steps",
+ "writ":["The assayer has paid your fare out of the night crew’s purse.","The weight of Jessa’s printed pages buys a seat on the empty wagon.","The sealed ledger bears the divers’ mark. Their wagon stops at the Tip Yard."],
+ "winds":["The tail streams west toward the pear rows. Follow the tail to catch the ash.","The tail streams east toward the glass bins. Follow the tail to catch the ash."],
+ "seconds":28,"starter":"The ember went cold. Return to the cradle for another. No charge.",
+ "countdown":"%s · %d s left","prize":"iron",
+ "first":["The first line holds around the pear roots. The growers lend you a meal for the next shift.","The first line holds around the kiln. The glassmakers send a sage compress for a medic with First Aid 75."],
+ "gifts":["brook_skewer","sage_wrap"],
+ "jobs":[
+  {"quest":{"id":"coal_wind","level":14,"npc":"coal_jori","name":"The swallow’s tail","xp":176,"gold":17,"icon":"herb",
+    "description":"Jori • At dawn I could see the ridge through the pear trees. Now I can’t see the end of my sleeve. The glassmakers swear their chimneys are cold. Look at the copper bird on the lime road south of here and check the cloth downwind.",
+    "readyLine":"See these blue flecks? My father used to grind the same stuff for cobalt glass. Somebody lit a kiln in the night.",
+    "returnNote":"Take the ash sample to Jori in the Tip Yard.","benefit":"Identify the source of the glass ash."},
+   "steps":[
+    {"site":"toll_pier_coal_vane","task":"Read the copper swallow at the first fork south of the Tip Yard.","line":"The bird’s beak points into the wind. A ribbon trails behind it.","choices":["Follow the tail","Follow the beak"],"retry":"Where would the wind carry the ash?"},
+    {"site":"toll_pier_coal_pear","task":"Follow the west road to the gauze above the pears.","line":"Blue dust lies on the outer fold. The inner fold is still white.","choices":["Take the inner fold","Take the blue sample"],"correct":1,"retry":"Jori needs the material that fell in the night."}],
+   "alternate":{"site":"toll_pier_coal_bin","task":"Follow the east road to the screen by the glass bins.","line":"The screen has caught a blue powder above the older layer of clear glass chips.","choices":["Take the powder","Take the chips"],"retry":"Look at the most recent layer."}},
+  {"quest":{"id":"coal_flue","level":14,"npc":"coal_jori","name":"A fire with wings","xp":184,"gold":18,"icon":"ore",
+    "description":"Jori • I came up here to check the iron grates. A pair of red wings shot out of the ash and took half my eyebrow. Check the sieve on the east bank. You can hunt the thing in the flue or trace it by the tracks in the pear rows. Mind the pit hound there.",
+    "readyLine":"That’s a clock all right. You can hear them ticking just before they burst. They were after the damp roots. The glassmakers will have to move their ash heaps.",
+    "returnNote":"Show Jori how the cinder clock got out.","benefit":"Follow the iron tracks with no trade required or hunt the clock and loot its ore."},
+   "steps":[
+    {"site":"toll_pier_coal_fork","task":"Inspect the sieve south of the eastern glass bins.","line":"A lattice of iron has buckled outwards. A trail leads across the lower road to the west. A steady tick comes from the flue to the east.","choices":["Follow the tracks west","Hunt the clock east"]},
+    {"site":"toll_pier_coal_leaf","task":"Check the cinder comb west of Burner’s Cross. Watch for the pit hound.","line":"Red clay, still wet, fills the first few dents. There are blue flecks in the last three. A hard claw would have cut the wire.","choices":["A hound tore it","Hot slag pressed through"],"correct":1,"retry":"The wire bent where it got hot."}],
+   "alternate":{"site":"toll_pier_coal_grub","task":"Hunt the cinder clock east of the sieve or return to the sieve to follow tracks.","line":"A blue iron crust rings the old flue.","choices":["Watch the flue"]}},
+  {"quest":{"id":"coal_brake","level":15,"npc":"coal_jori","name":"One live coal","xp":201,"gold":19,"icon":"bag",
+    "description":"Jori • One bed of clean lime will keep the fire from crossing. I can give you an ember to wake either brake. Clear your route first. The ember only lasts twenty-eight seconds, so pick a side before you take it.",
+    "readyLine":"That white strip will hold until morning. The kiln master and the growers both want a word with you. I’d let them cool down first.",
+    "returnNote":"Report the burn line to Jori at the Tip Yard.","benefit":"Protect the western roots or the eastern kiln first. Cold embers are free to replace."},
+   "steps":[
+    {"site":"toll_pier_coal_brazier","task":"Choose a side at Burner’s Cross south of the swallow.","line":"The western ditch guards the pear roots. The eastern ditch guards the kiln. Take a live ember when ready, then carry it along the lower road within 28 seconds.","choices":["West · save roots","East · save kiln"]},
+    {"site":"toll_pier_coal_roots","task":"Carry the ember west along the lower road to the root brake.","line":"A channel runs across the line of lime. The clay cup fits the iron socket.","choices":["Wake the root brake"]}],
+   "alternate":{"site":"toll_pier_coal_kiln","task":"Carry the ember east along the lower road to the kiln brake.","line":"The lime is damp. The iron socket is still warm.","choices":["Wake the kiln brake"]}}
+ ]
+}
