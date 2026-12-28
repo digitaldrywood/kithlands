@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Bellringer’s Cut
+
+Z01.18, .19 and .21 are integrated. [Browser checks](proofs/expedition-drum-SC4U5ZjF/drum.webp) show the bell, post, bait and paused defense. Follow the sounding bell east, bait Tassel and defend a cable against two cutters and a hound. The hooks mark the controlled hero after an aiming delay. A missed call, a strike on the cable or retreat resets the fight without a farmable kill reward. The post stays usable after the first hand-in. A persistent map annotation and a crafting pattern remain outstanding.
+
+Run TestPilotPierRoute with KITHLANDS_PIER=1 and KITHLANDS_WINCH=1. Alden, Rook and Mira finished the three Della jobs in 49.1 simulated seconds on a fresh run. The company reached level 7, 54% lowest health, 40 encounters and 1,321 seconds total including the prior route. TestWinchDefense reached 46% minimum at a staged level 7. TestWinchRetreat covers failed defense and retry. No human timing yet.
+
 ## December 28 · Blackpine crossing
 
 CL01.2 gives Mill Wardens a permanent two-way crossing. [Browser checks](proofs/expedition-sluice-7fpERS1C/sluice.webp) show the gauge, reeds, wheel and open crossing. Four staged level 10 routes covered three specializations and an unspent build. KITHLANDS_KILN=1 TestFounderKiln earned the levels from a blank save, read notch three, finished the lesson in 52.6 simulated seconds, crossed twice, reloaded and delivered the kiln order. Company level 13 at the crossing. TestSluiceRetry and TestSluicePartyRights cover wrong settings, replay and handoff. Mac creation and reload passed. Human timing remains open.

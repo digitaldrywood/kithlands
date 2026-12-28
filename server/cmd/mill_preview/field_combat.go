@@ -677,6 +677,10 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	if f.Target == e.ID {
 		f.Target = ""
 	}
+	if strings.HasPrefix(e.ID, "ropewalk_") {
+		f.ropeDefeat()
+		return
+	}
 	if f.clearBellRetry(e.ID) {
 		return
 	}
@@ -936,6 +940,9 @@ func (f *fieldSession) attackTiming(phase fieldPhase, resonant bool) (fieldPhase
 
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
+	if e.HP == 0 && strings.HasPrefix(e.ID, "ropewalk_") {
+		return
+	}
 	if f.holdSnapclaw(e) || f.holdEcho(e) || f.holdMudfish(e) || f.holdScavenger(e) || f.holdKite(e) || f.holdGrateThief(e) || f.holdStoneMite(e) || f.holdSilkHunter(e) {
 		return
 	}
@@ -1086,6 +1093,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		// aftershock can replace it with a new warning on the same tick.
 		release := p.strikeCue(cast, spec.Release)
 		opening := p.Opener != nil && cast == p.Opener.Name
+		if opening && f.ropeStrike(e, center, radius) {
+			return
+		}
 		followUp := p.Opener != nil && p.FollowUp != nil && cast == p.FollowUp.Name
 		if (opening || followUp) && p.Opener.NextAttack > 0 {
 			e.Timer = min(e.Timer, p.Opener.NextAttack)
@@ -1230,6 +1240,13 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		return
 	} else {
 		e.Timer -= dt
+		if e.Hits == 0 && (e.ID == "ropewalk_left" || e.ID == "ropewalk_right") {
+			if e.Timer > 0 {
+				e.Status = "Aiming"
+				return
+			}
+			pos = f.anchor()
+		}
 		if f.bellAttack(e) {
 			return
 		}
@@ -1539,6 +1556,7 @@ func (f *fieldSession) advanceManualCasts(dt float64) {
 }
 
 func (f *fieldSession) fight(dt float64) {
+	f.checkRopeDefense()
 	if f.departed() {
 		return
 	}

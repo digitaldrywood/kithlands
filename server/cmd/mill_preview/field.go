@@ -302,6 +302,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	f.prepareStoneMites()
 	f.prepareSilkHunter()
 	f.prepareTollLookout()
+	f.endRope("")
 	if err = f.initClassUtilities(dir); err != nil {
 		return nil, err
 	}

@@ -105,6 +105,32 @@ func marker(site: Dictionary, wood: Material) -> Node3D:
 				c.beam(Vector3(x, 0, 0), Vector3(x, 1.41, 0), .094, OAK)
 				c.slab(Vector3(x, 1.14, .12), Vector3(.15, .27, .11), METAL)
 			c.slab(Vector3(0, 1.13, .18), Vector3(1.78, .119, .079), EDGE)
+		"toll_pier_bell":
+			for x in [-.63, .63]:
+				c.beam(Vector3(x, 0, 0), Vector3(x, 2.42, 0), .094, OAK)
+				c.beam(Vector3(x, .1, .45), Vector3(x, .8, 0), .07, EDGE)
+			c.slab(Vector3.UP * 2.38, Vector3(1.68, .17, .19), EDGE)
+			c.beam(Vector3.UP * 1.33, Vector3.UP * 2.36, .056, METAL)
+			c.beam(Vector3.UP * 1.51, Vector3.UP * 2.19, .38, "bf8135", .19, 14)
+			c.beam(Vector3.UP * 1.44, Vector3.UP * 1.6, .49, "ffd075", .34, 14)
+			c.beam(Vector3.UP * .47, Vector3.UP * 1.38, .035, ROPE)
+		"toll_pier_post":
+			c.beam(Vector3.ZERO, Vector3.UP * 1.29, .27, "73877d", .23, 6)
+			c.beam(Vector3.UP * 1.27, Vector3.UP * 1.46, .29, METAL, .05)
+			for x in [-.09, .09]:
+				for j in 3:
+					c.slab(Vector3(x, .67 + j * .19, .24), Vector3(.08, .08, .07), "ffc876")
+		"toll_pier_drum":
+			for x in [-.75, .75]:
+				c.slab(Vector3(x, .66, 0), Vector3(.2, 1.38, .21), OAK)
+				c.slab(Vector3(x, .13, 0), Vector3(.29, .22, 1.23), EDGE)
+				c.beam(Vector3(x, .99, 0), Vector3(x * .8, .99, 0), .51, METAL, .51, 14)
+			for j in 12:
+				c.beam(Vector3(j * .1 - .6, .99, 0), Vector3(j * .1 - .51, .99, 0), .36, ROPE, .36, 12)
+			c.beam(Vector3(.8, .99, 0), Vector3(1.03, .99, 0), .074, METAL)
+			c.beam(Vector3(1., .99, 0), Vector3(1., 1.44, 0), .064, EDGE)
+			c.beam(Vector3(1., 1.44, 0), Vector3(1.35, 1.44, 0), .07, OAK)
+			c.beam(Vector3(1.3, 1.44, 0), Vector3(1.3, 1.08, 0), .03, "cb3034", .11)
 		"toll_pier_anchor":
 			c.beam(Vector3.UP * .13, Vector3.UP * 1.32, .098, METAL, .071, 8)
 			c.slab(Vector3.UP * 1.08, Vector3(1.14, .12, .17), OAK)

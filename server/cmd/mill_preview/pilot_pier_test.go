@@ -32,6 +32,13 @@ func TestPilotPierRoute(t *testing.T) {
 	if c.f.pierContract() == nil || !c.f.done(c.f.secondToll.pier.Run.ID) {
 		c.fail("lost supplier")
 	}
+	if os.Getenv("KITHLANDS_WINCH") == "1" {
+		pilotWinch(c)
+		p.checkpoint("Winch secured")
+		if !p.f.done("two_hooks") || p.f.Marks[ropeActive] != 0 {
+			c.fail("lost winch defense after reload")
+		}
+	}
 	if os.Getenv("KITHLANDS_CHARTER") == "1" {
 		p.prepared = true
 		p.orders()

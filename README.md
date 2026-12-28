@@ -6,6 +6,10 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 [Start playing](docs/EXPEDITION_DELIVERY.md#your-first-quest) · [Build the game](#build-and-play-the-3d-game) · [Install on Android](docs/EXPEDITION_ANDROID.md)
 
+## Defend the winch
+
+At level 6, turn north off the Long Road west of Ember Banks. Della needs a sounding bell and a pair of shears. Her level 7 defense is optional. Start with a rested party, draw both hooks off the drum and stay within ten paces of it.
+
 ## Open the Blackpine crossing
 
 Lead with a level 10 Mill Warden and visit Elin. Read the flour line on the mill cellar steps before setting the wheel. Your party can use both banks after you report back.

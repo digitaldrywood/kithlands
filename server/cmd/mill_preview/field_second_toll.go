@@ -20,6 +20,7 @@ const (
 )
 
 type secondTollDef struct {
+	walk                                                    ropewalk
 	pier                                                    pierSupply
 	Greetings, After                                        map[string]string
 	Passage                                                 string
@@ -92,7 +93,10 @@ func (f *fieldSession) initSecondToll(dir string) error {
 	if w.duplicate == "" || w.whistle == "" {
 		return fmt.Errorf("missing duplicate or whistle")
 	}
-	return f.initPierSupply(dir)
+	if err := f.initPierSupply(dir); err != nil {
+		return err
+	}
+	return f.initRopewalk(dir)
 }
 
 func (f *fieldSession) tollAvailable() bool {

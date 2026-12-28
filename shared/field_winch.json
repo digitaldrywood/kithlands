@@ -1,0 +1,40 @@
+{
+  "ropewalk":"vale",
+  "areas":[{"id":"ropewalk","name":"Bellringer’s Cut","x":-23,"z":24,"w":12,"d":19}],
+  "blocks":[],
+  "sites":[
+    {"id":"bell_roper","name":"Della, rope maker","kind":"npc","model":"Weaver","x":-23.8,"z":32.1},
+    {"id":"toll_pier_bell","name":"Sounding bell","kind":"toll","prop":"treasure","x":-28,"z":28},
+    {"id":"toll_pier_post","name":"Sunken milepost","kind":"toll","prop":"treasure","x":-18,"z":26},
+    {"id":"toll_pier_drum","name":"Della’s winch","kind":"toll","prop":"treasure","x":-23,"z":20}
+  ],
+  "patrols":[
+    {"id":"ropewalk_caller","name":"Tassel, rope thief","kind":"goblin","x":-23.8,"z":20.4,"to_x":-23,"to_z":20,"level":6,
+      "opener":{"name":"Shrill call","warning":"Interrupt Tassel’s call or finish her before she calls for help.","windup":3.5,"radius":2,"reach":6,"recovery":1.5}},
+    {"id":"ropewalk_left","name":"West hook","kind":"goblin","x":-28,"z":19,"to_x":-27,"to_z":19,"level":7,
+      "opener":{"name":"Part the hawser","warning":"Draw the hook away from the winch or interrupt it.","windup":2.6,"radius":2.6,"reach":7,"recovery":1.5}},
+    {"id":"ropewalk_right","name":"East hook","kind":"goblin","x":-18,"z":19,"to_x":-19,"to_z":19,"level":7,
+      "opener":{"name":"Cut the brake","warning":"Keep the strike clear of the drum. Interrupt or draw it away.","windup":3.2,"radius":2.6,"reach":7,"recovery":1.5}},
+    {"id":"ropewalk_hound","name":"Towpath hound","kind":"wolf","x":-23,"z":15.5,"to_x":-23,"to_z":16,"level":7}
+  ],
+  "quests":[
+    {"id":"sunken_mile","name":"The bell below the bank","npc":"bell_roper","level":6,"xp":24,"gold":5,"icon":"bag",
+      "description":"Della • Before the river rose, I could walk to school by counting the mileposts. Now I need the sixth one to anchor a new line. Ring the brass bell up on the west ridge. Each post has a hollow iron cap. Listen for the echo.",
+      "objective":"Ring the sounding bell on the west rim of Bellringer’s Cut.",
+      "returnNote":"Tell Della where the sixth milepost stands.",
+      "readyLine":"That far east? Then my schoolhouse is right under those lilies. I used to get sent out for tying the benches together.",
+      "benefit":"The milepost becomes a permanent sounding point."},
+    {"id":"stolen_lay","name":"A taste for red wool","npc":"bell_roper","level":6,"xp":32,"gold":7,"icon":"bag",
+      "description":"Della • Every morning I tie a red tassel on the brake. Every evening I see it up in that nest. I’d like my good shears back before she takes the whole rope. Bait the winch with wool. Stop her call or she’ll slip away with the bait.",
+      "objective":"Bait the winch north of Della. Interrupt Shrill call or defeat Tassel before it finishes.",
+      "returnNote":"Bring the shears to Della by the road.",
+      "readyLine":"See the little bit of wool I left on the blade? That’s how much you need. Tie it down with two turns of the line, then tuck the end under.",
+      "benefit":"Della teaches the red wool lure for the winch defense."},
+    {"id":"two_hooks","name":"Both ends of the line","npc":"bell_roper","level":7,"xp":52,"gold":24,"icon":"armor",
+      "description":"Della • There are two cutters in the rushes and a dog trained to go for the brake. Think we can draw them out? Tie on the red wool. If either hook lands on the drum, we lose the cable. Pull them well clear or stop their swing. Bring friends.",
+      "objective":"Optional elite. The hooks aim at you. Wind the drum, move four paces south immediately, then fight both cutters and their hound. Stay within ten paces.",
+      "returnNote":"Collect the cutters’ salvage pay from Della.",
+      "readyLine":"Hear that? The ferry coming in under its own weight. First time in a month I haven’t had to pull it myself. You’ve earned the salvage.",
+      "benefit":"24 gold salvage pay. The crossing stays rigged."}
+  ]
+}

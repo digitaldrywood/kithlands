@@ -68,6 +68,16 @@ func (f *fieldSession) checkPierSupply() error {
 	if len(p.Jobs) != 3 || !valid(p.Run) || !site(p.Desk) || !site(p.Stall) || p.Bills == "" || p.Unload == "" || p.Open == "" || p.Counter == "" || p.Empty == "" {
 		return fmt.Errorf("invalid second pier freight run")
 	}
+	for _, q := range f.secondToll.walk.Quests {
+		if !valid(q) {
+			return fmt.Errorf("invalid winch quest %q", q.ID)
+		}
+	}
+	for _, id := range []string{ropeBell, ropePost, ropeDrum} {
+		if !site(id) {
+			return fmt.Errorf("missing ropewalk station %q", id)
+		}
+	}
 	if !valid(p.Charter.Quest) || !site(p.Charter.Road) || !site(p.Charter.Receiver) {
 		return fmt.Errorf("invalid charter")
 	}
@@ -107,6 +117,7 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 		return book
 	}
 	p := &f.secondToll.pier
+	book = f.ropeBook(book)
 	supplied := false
 	for i := range p.Jobs {
 		j := &p.Jobs[i]
@@ -152,6 +163,9 @@ func (f *fieldSession) pierCard(site fieldSite) *councilCard {
 	c := &councilCard{Name: site.Name, HeroID: f.Lineup[f.Leader]}
 	add := func(id, label string) {
 		c.Replies = append(c.Replies, answer{ID: "toll:" + site.ID + ":" + id, Label: label})
+	}
+	if site.ID == ropeBell || site.ID == ropePost || site.ID == ropeDrum {
+		return f.ropeCard(site.ID, c, add)
 	}
 	if site.ID == p.Charter.Road || site.ID == p.Charter.Receiver {
 		return f.charterCard(site, c, add)
@@ -244,6 +258,10 @@ func (f *fieldSession) pierReply(action string) {
 	}
 	verb := strings.TrimPrefix(action, "reply:toll:"+host+":")
 	p := &f.secondToll.pier
+	if host == ropeBell || host == ropePost || host == ropeDrum {
+		f.ropeReply(verb)
+		return
+	}
 	if host == p.Charter.Road || host == p.Charter.Receiver {
 		f.charterReply(verb)
 		return
