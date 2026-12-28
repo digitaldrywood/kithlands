@@ -238,7 +238,19 @@ func TestHusbandrySlip(t *testing.T) {
 }
 
 func TestHusbandryBrocade(t *testing.T) {
+	for _, level := range []int{1, 15} {
+		testBrocadeAtLevel(t, level)
+	}
+}
+
+func testBrocadeAtLevel(t *testing.T, level int) {
+	t.Helper()
 	f := fresh(t)
+	f.awardXP(f.rules.Levels[level-1] - f.Progress.XP)
+	low, high := 1, 2
+	if level == 15 {
+		low, high = 3, 3
+	}
 	f.Foes = nil
 	f.warp(f.place("bench").point)
 	f.Trades["Enchanting"] = 5
@@ -246,8 +258,11 @@ func TestHusbandryBrocade(t *testing.T) {
 		f.give("weircloth", 1)
 		f.give("ironink", 1)
 		f.commerce("make:" + id)
-		if len(f.Equipment) != i+1 || slices.Index(f.economy.Rarities, f.Equipment[i].Rarity) < 3 || f.count("weircloth") != 0 || f.count("ironink") != 0 {
+		if len(f.Equipment) != i+1 || f.count("weircloth") != 0 || f.count("ironink") != 0 {
 			t.Fatal("invalid ring", id, f.Progress.Message)
+		}
+		if rarity := slices.Index(f.economy.Rarities, f.Equipment[i].Rarity); rarity < low || rarity > high {
+			t.Fatal("wrong ring tier", level, id, f.Equipment[i].Rarity)
 		}
 	}
 	f.warp(f.place("brine_trade").point)

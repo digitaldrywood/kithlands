@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Brocade and formation checks
+
+The earlier full run caught a stale expectation that even a level 1 crafter always makes epic rings. TestHusbandryBrocade now makes all three rings twice, once at level 1 for uncommon or rare quality and again at level 15 for epic. Both tiers, all husbandry checks, TestCraftBandProgression, TestFormationAtSquareWorkers and TestCrosscutRoutes passed together. The complete older suite is still running.
+
 ## December 28 · Two alternatives to another patrol
 
 Z02.27 and Z03.47 bring the catalog to 315 planned assignments. Both new jobs are in the level 15 build. Anet’s [guide rope](proofs/expedition-handrail-oDBqky3l/handrail.webp) can run to the drivers for two bandages or the choir for two rations. Every step uses rope. A death sends the spirit to the Rime hospice and retains the last pin. Jessa’s [rescue winch](proofs/expedition-winch-wYgzTEbH/winch.webp) trades a permanent basket crossing for an extra eight gold if you sell the cable. Short and long pulls stay in one panel. The first browser rehearsal showed a clipped button and closed the panel on every pull. Both issues were corrected and rechecked with the mouse.
