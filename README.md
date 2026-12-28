@@ -6,6 +6,10 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 [Start playing](docs/EXPEDITION_DELIVERY.md#your-first-quest) · [Build the game](#build-and-play-the-3d-game) · [Install on Android](docs/EXPEDITION_ANDROID.md)
 
+## Test the island crossing
+
+The normal game ends its current leveling band at 15. In a disposable simulation, a solo founder can follow [the Tidemarks](docs/proofs/expedition-tidemarks-nDYBxePI/tidemarks.webp) from Saltglass to the lightship without entering the Mint. From the repository root, run `cd server && KITHLANDS_ALTERNATE=shore go test -timeout=20m -count=1 -v ./cmd/mill_preview -run '^TestAlternateFounder$'`. The test creates its own save, opens the private level 20 rules on a copy and reports simulated time at each level. See [regional assignments](docs/EXPEDITION_REGION_PLAN.md) for the route and [measured results](docs/EXPEDITION_PROGRESS.md) for remaining balance work.
+
 ## Return for optional work
 
 The Weir and Ashfall Orchard have extra invitations after local story milestones. You can leave an errand in progress and pick it up again. At level 10 a Stonebreaker can learn to find brittle seams from Linn. A Dusk Knight can follow the sentries’ trail from Elin at dusk.

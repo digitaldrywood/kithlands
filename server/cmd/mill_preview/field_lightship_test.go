@@ -1,0 +1,179 @@
+package main
+
+import (
+	"fmt"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func TestLightship(t *testing.T) {
+	dir := trialBandDir(t)
+	for i, mk := range []func(*testing.T) *fieldSession{fresh, marchingTrio} {
+		t.Run(fmt.Sprint(i), func(t *testing.T) {
+			f := mk(t)
+			f.openSchool()
+			f.awardXP(10287 - f.Progress.XP)
+			f.rest(&f.Progress)
+			if i == 1 {
+				pulse(f, fieldCommand{Action: "trade:learn:Weaving"})
+				f.give("flax", 1)
+			}
+			f.warpInFormation(f.place("salt_out").point)
+			f.questItem(shoalFirst, i+1)
+			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, dodgeWarnings: true}
+			p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "haul.json")}
+			trialCheckpoint(p, dir)
+			pierChoice(c, lightFerry, ":leave")
+			if c.f.inShoals(c.f.anchor()) {
+				t.Fatal("early crossing")
+			}
+			c.f.questItem("done:shoal_post", 1)
+			c.turn("")
+			if i == 1 && !c.f.lightSpliceReady() {
+				c.fail("no flax")
+			}
+			pilotLightship(p, dir, i)
+		})
+	}
+}
+func pilotLightship(p *pilgrimage, dir string, side int) {
+	c := p.campaign
+	d := c.f.secondToll.shoals
+	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
+	mintGuide(p, "shoal_hold", lightFerry, false)
+	pierChoice(c, lightFerry, ":cross")
+	trialCheckpoint(p, dir)
+	if grave, ok := c.f.graveyard(c.f.anchor()); !ok || grave != c.f.place("shoal_bunk").point {
+		c.fail("missing grave")
+	}
+	for i := 11; i < 17; i++ {
+		if i == 16 && side == 0 {
+			continue
+		}
+		j := d.Jobs[i]
+		q := j.Quest
+		if c.v.Level < q.Level {
+			c.fail(fmt.Sprintf("gap %s at %d", q.ID, c.f.Progress.XP))
+		}
+		p.visit("shoal_bunk")
+		c.acceptQuest(q.ID)
+		for n := range j.Steps {
+			if c.f.progress(q) > n {
+				continue
+			}
+			s := c.f.shoalStep(i, n)
+			mintGuide(p, q.ID, s.Site, true)
+			press := func(k int) { pierChoice(c, s.Site, fmt.Sprintf(":%d:%d:%d", n, k, c.f.shoalToken())) }
+			switch {
+			case i == 12 && n == 0 && c.f.lightSpliceReady():
+				before, skill := c.f.count(d.Lightship.Fiber), c.f.tradeXP(d.Lightship.Trade)
+				pierChoice(c, s.Site, ":splice")
+				c.turn("reply:toll:" + s.Site + ":splice")
+				if c.f.count(d.Lightship.Fiber) != before-1 || c.f.tradeXP(d.Lightship.Trade) != skill+d.Lightship.Practice || c.f.progress(q) != 2 {
+					c.fail("bad splice")
+				}
+				continue
+			case i == 12 && n == 2:
+				press(0)
+				press(0)
+				if c.f.shoalToken() != 0 {
+					c.fail("rope held")
+				}
+				for k := 0; k < d.Lightship.Tension; k++ {
+					press(0)
+					if k == 0 {
+						trialCheckpoint(p, dir)
+					}
+					press(1)
+				}
+			case i == 14 && n == 2:
+				press(side)
+			case i == 16 && n == 1:
+				pilotCaptain(p, s.Site)
+			default:
+				press(s.Correct)
+			}
+			if c.f.progress(q) != n+1 || c.wipes != wipes {
+				c.fail("bad drydock step " + s.Site)
+			}
+			if c.v.Party[0].HP*2 < c.v.Party[0].MaxHP && i != 16 {
+				p.visit("shoal_bunk")
+			}
+		}
+		mintGuide(p, q.ID, q.NPC, true)
+		c.visit(q.NPC)
+		if i == 16 {
+			c.tick("talk:" + q.ID)
+			card := c.v.Council
+			if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 {
+				c.fail("missing belt")
+			}
+			c.turn("reply:complete:" + q.ID + ":" + card.Errand.Choices[0].ID)
+			uid := c.f.PaidQuests[q.ID].GearID
+			if uid == "" {
+				c.fail("missing storm belt")
+			}
+			c.turn("equip:" + uid)
+		} else {
+			c.claim(q.ID)
+		}
+		trialCheckpoint(p, dir)
+		c.t.Logf("Drydock %s XP %d L%d at %.1fs", q.ID, c.f.Progress.XP, c.v.Level, c.f.Elapsed)
+	}
+	pierChoice(c, lightReturn, ":cross")
+	trialCheckpoint(p, dir)
+	if c.v.Level < 20 || !c.f.near(c.f.place(lightFerry)) || c.f.Marks[lightLens] != side+1 || c.f.foe(lightCaptain) != nil {
+		c.fail("stranded")
+	}
+	c.t.Logf("Drydock route %.1fs XP %d to %d, kills %d, min HP %d%% downs %d", c.f.Elapsed-start, xp, c.f.Progress.XP, c.kills-kills, c.low, c.downs)
+}
+func pilotCaptain(p *pilgrimage, site string) {
+	c := p.campaign
+	d := c.f.secondToll.shoals.Lightship
+	e := c.f.foe(lightCaptain)
+	if e == nil {
+		c.fail("no captain")
+	}
+	leader := c.f.Lineup[c.f.Leader]
+	c.input(fieldCommand{Order: &fieldOrder{Mode: "party_profiles", Hero: leader, Switch: "auto"}})
+	c.input(fieldCommand{Formation: "spread"})
+	start, stock, wipes := c.f.Elapsed, c.f.count(d.Prize), c.wipes
+	pickup := c.collectNearby
+	c.collectNearby = false
+	c.input(fieldCommand{Go: true, point: c.f.place(site).point})
+	for k := 0; k < 60 && e.dist(c.f.anchor()) > 12 && !c.v.Combat; k++ {
+		c.turn("")
+	}
+	c.turn("engage:" + lightCaptain)
+	for k := 0; k < 750 && c.f.Marks[lightActive] != 0 && c.wipes == wipes; k++ {
+		if k > 20 && !c.v.Combat && len(c.f.path) == 0 {
+			c.fail("lost Haul")
+		}
+		counter := ""
+		for _, skill := range c.v.Skills {
+			if skill.Counter && (skill.ID == "interrupt" || c.v.Party[c.f.Leader].DodgeExit == nil) {
+				counter = skill.ID
+				break
+			}
+		}
+		if counter != "" {
+			c.turn(counter)
+		} else {
+			c.fight()
+		}
+	}
+	c.t.Logf("Captain fight %.1fs HP %v min %d%% downs %d", c.f.Elapsed-start, c.f.Progress.HP, c.low, c.downs)
+	if c.f.Marks[lightActive] != 0 || e.LootID == "" || stock != c.f.count(d.Prize) {
+		c.fail("Haul survived or automatic loot")
+	}
+	c.turn("approach-loot:" + e.LootID)
+	for k := 0; k < 80 && c.f.lootWalk != nil; k++ {
+		c.turn("")
+	}
+	c.turn("loot:" + e.LootID + ":all")
+	if c.f.count(d.Prize) < stock+2 {
+		c.fail("missing amber")
+	}
+	c.collectNearby = pickup
+}

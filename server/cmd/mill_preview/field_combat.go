@@ -787,6 +787,7 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	f.soundDrop(e, &p)
 	f.coalDrop(e, &p)
 	f.mintDrop(e, &p)
+	f.lightshipDrop(e, &p)
 	f.salvageQuest(e, &p)
 	f.evidenceDrop(e, &p)
 	f.huntLoot(e, spec.Boss || (f.Rescue.Active && stage.Elite && stage.Patrol == e.ID), &p)
@@ -914,6 +915,7 @@ func (f *fieldSession) combatSpec(e fieldEnemy) foeSpec {
 	f.soundSpec(e.ID, &spec)
 	f.sowSpec(e.ID, &spec)
 	f.mintSpec(e.ID, &spec)
+	f.lightshipSpec(e.ID, &spec)
 	if e.ID == rushCrown {
 		spec.Phases = f.secondToll.reeds.wide
 		if f.Marks[rushNet] == 2 {
@@ -1011,7 +1013,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		e.HP, e.Chasing = 0, false
 		return
 	}
-	if f.mintDormant(e.ID) || f.sowDormant(e.ID) || f.reedDormant(e.ID) {
+	if f.mintDormant(e.ID) || f.lightshipDormant(e.ID) || f.sowDormant(e.ID) || f.reedDormant(e.ID) {
 		return
 	}
 	if e.HP == 0 && strings.HasPrefix(e.ID, "load_") {
@@ -1053,7 +1055,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		e.Chasing = false
 		return
 	}
-	if e.HP == 0 && (f.Contract.owns(e.ID) || f.questGuardianHeld(e.ID)) {
+	if e.HP == 0 && (f.Contract.owns(e.ID) || f.questGuardianHeld(e.ID) || f.shoalRecovery(e.ID)) {
 		return
 	}
 	spec := f.combatSpec(e.fieldEnemy)

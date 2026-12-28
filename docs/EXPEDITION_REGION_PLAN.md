@@ -31,7 +31,7 @@ D01 and D02 deepen existing locations. D03 takes crews below Saltglass to recove
 
 ## What to assign to a regional author
 
-Each region has 26 numbered seats in the catalog. A seat becomes a quest only after a writer supplies a premise, a real decision or skill, a consequence and an independent turn-in. Keep the identifiers stable for review. Use the regional conflict and secondary activity above to vary the local structure. Do not manufacture 18 copies of the Vale.
+Budget an average of 26 assignments per region. Saltglass includes 20 additional assignments for the alternate island route. A seat becomes a quest only after a writer supplies a premise, a real decision or skill, a consequence and an independent turn-in. Keep the identifiers stable for review. Use the regional conflict and secondary activity above to vary the local structure. Do not manufacture 18 copies of the Vale.
 
 | Seats | Count | Hand-off to the next worker |
 |---|---:|---|
@@ -148,6 +148,33 @@ The western households and the workers at the eastern pans both have a stake in 
 | Z03.24 salt_payroll | Level 14 after .23 | Reconcile the death roll with the stamp and reclaim the crew’s pay. | 202 XP, 21 gold |
 | Z03.25 salt_coiner | Optional group fight at level 15 after .24 | Evade the press and recover Vell’s stamp. | 245 XP, 29 gold and a collar choice |
 | Z03.26 salt_wages | Level 14 after .24 | Pay the sickroom or the kitchen first. Neither requires killing Vell. | 175 XP, 26 gold and a passage to Saffron |
+
+### The Tidemarks · Shore bills, three islands and the lightship
+
+This alternative to Coal Orchard starts after Saltglass. The shore claims help founders short of level 15. Crossing to Kite Island does not require a Mint clear or a shore settlement. The entire route is restricted to trial builds, including the optional level 20 crew fight.
+
+| Assignment | Requirement | Objective | Reward |
+| --- | --- | --- | --- |
+| Z03.27 shoal_paper | Level 14 after Saltglass | Recover the lost packet at the sluice and dry the bills by Customs Steps. | 192 XP, 14 gold |
+| Z03.28 shoal_pulp | Level 14 after .27 | Hold the wet bill to the light and compare its watermark against the rubbing. | 262 XP, 14 gold |
+| Z03.29 shoal_cedar | Level 14 after .28 | Check the smokehouse count against the cooper’s staves under guard. | 275 XP, 14 gold |
+| Z03.30 shoal_change | Level 14 after .29 | Decide how to repay eight households and send the cook your tally. | 303 XP, 14 gold |
+| Z03.31 shoal_writ | Level 15 after Saltglass | Check the dead man’s warrants against fishing tags and test the ink. | 390 XP, 22 gold |
+| Z03.32 shoal_snag | Level 15 after .31 | Recover the hook, match the chain number and clear the spillway. | 430 XP, 22 gold |
+| Z03.33 shoal_chain | Level 15 after .32 | Decide which evidence to keep and wind exactly eleven teeth. Earn boots. | 480 XP, 22 gold |
+| Z03.34 shoal_salt | Level 16 after .33 | Weigh a sample of misdirected cargo and clear the sick bay. | 455 XP, 23 gold |
+| Z03.35 shoal_shelter | Level 16 after .34 | Use the supplies from Kite Island to shelter patients in the loft. | 490 XP, 23 gold |
+| Z03.36 shoal_call | Level 16 after .35 | Repeat the lantern call on the bell and count the empty beds. | 530 XP, 23 gold |
+| Z03.37 shoal_pitch | Level 17 after .36 | Remove the hull splitter and patch the keel before the pitch cools. | 510 XP, 24 gold |
+| Z03.38 shoal_tow | Level 17 after .37 | Rig the chair and bring both deckhands ashore one at a time. | 550 XP, 24 gold |
+| Z03.39 shoal_reef | Level 17 after .38 | Expose the false pilot and restore the ferry light. Earn a mantle. | 585 XP, 24 gold |
+| Z03.40 shoal_post | Level 18 after .39 | Set a priority rule for the rescue boats and seal the licence. | 625 XP, 25 gold |
+| Z03.41 shoal_hold | Level 18 after .40 | Salvage the first ship’s flour and stack only dry sacks. | 600 XP, 28 gold |
+| Z03.42 shoal_rig | Level 18 after .41 | Recover the blocks and balance the cradle ropes before lifting. | 630 XP, 28 gold |
+| Z03.43 shoal_tiller | Level 19 after .42 | Read the waterline, free the rudder and recover the wedge. | 650 XP, 29 gold |
+| Z03.44 shoal_optic | Level 19 after .43 | Install a wick and align the mirror with the twin lanterns. | 680 XP, 29 gold |
+| Z03.45 shoal_light | Level 19 after .44 | Choose a stencil and check the signal from the steps. | 720 XP, 29 gold |
+| Z03.46 shoal_master | Level 20 after .45 with a party | Call Captain Haul at the shutter latch and fight at the helm for a storm belt and amber. | 750 XP, 30 gold |
 
 ### Coal Orchard · Tip Yard and the leat
 

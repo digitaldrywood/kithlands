@@ -45,8 +45,8 @@ Count one minute in one place. A battle on the way to a quest is quest time. A c
 | H01–H09 | 6 core + 4 optional per origin | 90 | 90 |
 | CL01–CL12 | Lessons at 3, 10, 20, 40 and an optional mastery at 60 | 60 | 60 |
 | TR01–TR13 | First useful result, field decision, optional mastery | 39 | 39 |
-| Z01–Z18 | 26 assignments per shared region | 104 | 468 |
-| Total | Named or described work versus reserved capacity | 293 | 657 |
+| Z01–Z18 | 26 assignments per shared region on average | 124 | 468 |
+| Total | Named or described work versus reserved capacity | 313 | 657 |
 
 **364 regional assignments have no individual brief yet.** The original 215 briefs now have twenty-six additions each in the Far Roads, Saltglass Reach and Coal Orchard. Each remaining region has a conflict, side activity, boss or challenge and a packet structure. Author its first three only when the preceding route is understood. These totals include redesigns of existing content. Never add the current journal count on top. Give an overlapping activity like the infirmary and First Aid lesson a single primary ID or genuinely different objectives. Count a choice, its alternate solution and its reload as one assignment.
 

@@ -1,0 +1,114 @@
+package main
+
+import (
+	"fmt"
+	"slices"
+)
+
+const (
+	lightFerry     = shoalPrefix + "pilotboat"
+	lightReturn    = shoalPrefix + "raft"
+	lightCaptain   = "shoal_liege"
+	lightActive    = "tidal:duel"
+	lightLens      = "tidal:lens"
+	lightPort      = "tidal:port"
+	lightStarboard = "tidal:starboard"
+)
+
+type lightshipDef struct {
+	Ride, Back, Locked, Rig, Fiber, Trade, Rope, Count, Helm, Prize, Slot string
+	Pay, Glass                                                            []string
+	Tension, Practice                                                     int
+	Radius, Delay                                                         float64
+	Phases                                                                []fieldPhase
+	broad                                                                 []fieldPhase
+}
+
+func (f *fieldSession) checkLightship() error {
+	d := &f.secondToll.shoals.Lightship
+	if d.Tension < 1 || d.Tension > 6 || d.Practice < 1 || d.Delay <= 0 || d.Radius <= 0 || len(d.Glass) != 2 || len(d.Pay) != 2 || len(d.Phases) != 3 || f.material(d.Fiber).ID == "" || f.material(d.Prize).ID == "" || slices.Contains([]string{d.Ride, d.Back, d.Locked, d.Rig, d.Trade, d.Rope, d.Count, d.Helm, d.Slot}, "") || f.place(lightFerry).Kind != "toll" || f.place(lightReturn).Kind != "toll" {
+		return fmt.Errorf("invalid lightship charts")
+	}
+	for i, p := range d.Phases {
+		if p.Name == "" || p.Levy.Warning == "" || p.Radius <= 0 || p.Interval <= 0 || p.Windup <= 0 || p.Frequency < 1 || p.Threshold <= 0 || i > 0 && d.Phases[i-1].Threshold <= p.Threshold {
+			return fmt.Errorf("invalid lightship strike")
+		}
+	}
+	d.broad = slices.Clone(d.Phases)
+	d.Phases[1].Radius = d.Radius
+	d.broad[2].Windup += d.Delay
+	if len(f.rules.Levels) >= 20 {
+		q := f.secondToll.shoals.Jobs[16].Quest
+		if q.Keepsake == nil || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == lightCaptain && p.Level == 20 && f.shoalIsland(p.point) == 4 }) {
+			return fmt.Errorf("missing captain")
+		}
+		f.economy.Drops.QuestSlots[q.ID] = d.Slot
+	}
+	return nil
+}
+func (f *fieldSession) lightSpliceReady() bool {
+	d := &f.secondToll.shoals.Lightship
+	return f.hasProfession(d.Trade) && f.count(d.Fiber) > f.ingredientClaims().needed(d.Fiber)
+}
+func (f *fieldSession) shoalToken() int {
+	return f.Marks[shoalSignal] + f.Marks[shoalClicks] + f.Marks[lightPort] + 8*f.Marks[lightStarboard]
+}
+func (f *fieldSession) lightReadout() string {
+	d := &f.secondToll.shoals.Lightship
+	return fmt.Sprintf(d.Count, f.Marks[lightPort], f.Marks[lightStarboard], d.Tension)
+}
+func (f *fieldSession) lightTurn(k int) bool {
+	d := &f.secondToll.shoals.Lightship
+	f.Marks[[2]string{lightPort, lightStarboard}[k]]++
+	f.dirty = true
+	a, b := f.Marks[lightPort], f.Marks[lightStarboard]
+	if max(a, b) > d.Tension || max(a, b)-min(a, b) > 1 {
+		delete(f.Marks, lightPort)
+		delete(f.Marks, lightStarboard)
+		f.Progress.Message = d.Rope
+		return false
+	}
+	if min(a, b) < d.Tension {
+		f.Progress.Message = f.lightReadout()
+		return false
+	}
+	delete(f.Marks, lightPort)
+	delete(f.Marks, lightStarboard)
+	return true
+}
+func (f *fieldSession) lightshipDormant(id string) bool {
+	return id == lightCaptain && f.Marks[lightActive] == 0
+}
+func (f *fieldSession) prepareLightship() {
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if f.lightshipDormant(e.ID) {
+			e.HP, e.Chasing, e.Returning = 0, false, false
+			if f.Target == e.ID {
+				f.Target = ""
+			}
+		}
+	}
+}
+func (f *fieldSession) lightshipSpec(id string, s *foeSpec) {
+	if id != lightCaptain {
+		return
+	}
+	d := &f.secondToll.shoals.Lightship
+	s.Phases = d.Phases
+	if f.Marks[lightLens] == 2 {
+		s.Phases = d.broad
+	}
+}
+func (f *fieldSession) lightshipDrop(e *foeState, p *lootPile) {
+	if e.ID != lightCaptain || f.Marks[lightActive] == 0 {
+		return
+	}
+	d := &f.secondToll.shoals
+	q := d.Jobs[16].Quest
+	if !f.done(q.ID) && f.progress(q) == 1 {
+		f.questItem(q.Event, 1)
+		p.Items = append(p.Items, f.lootMaterial(d.Lightship.Prize, 2))
+	}
+	delete(f.Marks, lightActive)
+}

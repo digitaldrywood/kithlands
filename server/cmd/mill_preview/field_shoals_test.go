@@ -1,0 +1,159 @@
+package main
+
+import (
+	"fmt"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func TestShoalCrossings(t *testing.T) {
+	dir := trialBandDir(t)
+	for i, mk := range []func(*testing.T) *fieldSession{fresh, marchingTrio} {
+		t.Run(fmt.Sprint(i), func(t *testing.T) {
+			f := mk(t)
+			if f.place(shoalFerry).ID != "" || f.inShoals(f.anchor()) {
+				t.Fatal("live ferry leak")
+			}
+			f.openSchool()
+			f.awardXP(4919 - f.Progress.XP)
+			f.rest(&f.Progress)
+			f.warpInFormation(f.place("salt_clerk").point)
+			f.questItem("done:"+diveFinal, 1)
+			f.questItem(diveRuling, i+1)
+			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, dodgeWarnings: true}
+			p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "tidal.json")}
+			trialCheckpoint(p, dir)
+			for _, id := range []string{shoalReturn, shoalPrefix + "kite", shoalPrefix + "bank"} {
+				point := c.f.place(id).point
+				grave, ok := c.f.graveyard(point)
+				if !ok || grave != c.f.shoalGrave(point).point || !c.f.wild.Wilderness.inside(point) {
+					t.Fatalf("isolated %s", id)
+				}
+			}
+			pilotShoals(p, dir, i)
+		})
+	}
+}
+
+func pilotShoals(p *pilgrimage, dir string, side int) {
+	c := p.campaign
+	d := c.f.secondToll.shoals
+	if len(d.Jobs) == 0 {
+		c.fail("no offer")
+	}
+	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
+	p.prepared = true
+	p.refit()
+	if !c.f.wild.Reach.inside(c.f.anchor()) {
+		p.route("roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out")
+	}
+	pierChoice(c, shoalFerry, ":leave")
+	for _, i := range []int{10, 17, 18, 19, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9} {
+		j := d.Jobs[i]
+		q := j.Quest
+		if c.f.done(q.ID) || (i == 10 || i >= 17) && c.v.Level >= 15 {
+			continue
+		}
+		if c.v.Level < q.Level {
+			c.fail(fmt.Sprintf("gap %s at %d XP", q.ID, c.f.Progress.XP))
+		}
+		switch i {
+		case 1:
+			pierChoice(c, shoalFerry, ":cross")
+		case 3:
+			pierChoice(c, shoalPrefix+"shale", ":cross")
+		case 6:
+			pierChoice(c, shoalPrefix+"cod", ":cross")
+		}
+		p.visit(c.f.shoalGrave(c.f.anchor()).ID)
+		c.acceptQuest(q.ID)
+		if i == 0 {
+			mintGuide(p, q.ID, shoalFerry, false)
+			pierChoice(c, shoalFerry, ":cross")
+		}
+		for n := range j.Steps {
+			s := c.f.shoalStep(i, n)
+			mintGuide(p, q.ID, s.Site, true)
+			press := func(k int) {
+				pierChoice(c, s.Site, fmt.Sprintf(":%d:%d:%d", n, k, c.f.Marks[shoalClicks]+c.f.Marks[shoalSignal]))
+			}
+			switch {
+			case i == 2 && n == 1:
+				for _, k := range []int{1, 1, 1} {
+					press(k)
+				}
+				if c.f.Marks[shoalClicks] != 0 || c.f.progress(q) != n {
+					c.fail("unsafe gear")
+				}
+				press(0)
+				trialCheckpoint(p, dir)
+				press(1)
+				press(1)
+			case i == 5 && n == 1:
+				tone := int(c.f.Seed & 1)
+				press(1 - tone)
+				press(tone)
+				trialCheckpoint(p, dir)
+				press(1 - tone)
+				press(tone)
+			case i == 6 && n == 2:
+				if side == 0 {
+					for k := 0; k < 500 && c.f.shoalTime() > 0; k++ {
+						c.turn("")
+					}
+					c.turn("")
+					s = c.f.shoalStep(i, n)
+					if s.Site != j.Steps[1].Site {
+						c.fail("pitch stayed hot")
+					}
+					press(0)
+					s = c.f.shoalStep(i, n)
+				}
+				press(0)
+			case i == 2 && (n == 0 || n == 2) || i == 9 && n == 1 || i == 19 && n == 0:
+				press(side)
+			default:
+				press(s.Correct)
+			}
+			if c.wipes != wipes || c.f.progress(q) != n+1 {
+				c.fail("lost island step " + s.Site)
+			}
+			if c.v.Party[0].HP*2 < c.v.Party[0].MaxHP && c.f.shoalTime() == 0 {
+				p.visit(c.f.shoalGrave(c.f.anchor()).ID)
+			}
+		}
+		if i == 0 {
+			mintGuide(p, q.ID, shoalReturn, false)
+			pierChoice(c, shoalReturn, ":cross")
+		}
+		mintGuide(p, q.ID, q.NPC, true)
+		c.visit(q.NPC)
+		if d.Slots[q.ID] == "" {
+			c.claim(q.ID)
+		} else {
+			c.tick("talk:" + q.ID)
+			card := c.v.Council
+			if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 {
+				c.fail("no gear")
+			}
+			c.turn("reply:complete:" + q.ID + ":" + card.Errand.Choices[side].ID)
+			gear := c.f.PaidQuests[q.ID].GearID
+			if gear == "" {
+				c.fail("missing gear")
+			}
+			c.turn("equip:" + gear)
+		}
+		if !c.f.done(q.ID) {
+			c.fail("not paid")
+		}
+		trialCheckpoint(p, dir)
+		c.t.Logf("Tidal %s XP %d L%d at %.1fs", q.ID, c.f.Progress.XP, c.v.Level, c.f.Elapsed)
+	}
+	pierChoice(c, shoalCoast, ":cross")
+	trialCheckpoint(p, dir)
+	if !c.f.near(c.f.place("salt_out")) || c.f.Marks[shoalFirst] != side+1 || c.f.Marks[shoalFreight] != side+1 {
+		c.fail("wrong coast")
+	}
+	c.t.Logf("Tidal route %.1fs XP %d to %d, kills %d, min HP %d%% downs %d", c.f.Elapsed-start, xp, c.f.Progress.XP, c.kills-kills, c.low, c.downs)
+}

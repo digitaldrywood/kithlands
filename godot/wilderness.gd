@@ -101,6 +101,19 @@ func sheltered(at: Vector3) -> bool:
 
 
 func _floor_zones(corner: Vector2, points: PackedVector3Array, districts: PackedVector2Array, colors: PackedColorArray) -> void:
+	if _world.has("shoals") and _rectangle(_world.shoals).intersects(Rect2(corner, Vector2.ONE * TILE)):
+		var shore := _rectangle(_world.shoals)
+		var shingle := Color("867968").srgb_to_linear()
+		var heath := Color("708850").srgb_to_linear()
+		var salt := Color("c3b287").srgb_to_linear()
+		for index in points.size():
+			var pos := Vector2(points[index].x, points[index].z)
+			if shore.has_point(pos):
+				var strand := smoothstep(.18, .49, absf(_growth.get_noise_2dv(pos * .71)))
+				var loam := shingle.lerp(heath, smoothstep(-.3, .42, _growth.get_noise_2dv(pos)))
+				var sand := loam.lerp(salt, strand)
+				districts[index] = Vector2(1.5, -1.)
+				colors[index] = Color(sand.r, sand.g, sand.b, colors[index].a)
 	if _world.has("choir") and _rectangle(_world.choir).intersects(Rect2(corner, Vector2.ONE * TILE)):
 		var bounds := _rectangle(_world.choir)
 		var coke := Color("322f32").srgb_to_linear()
@@ -259,6 +272,9 @@ func _station(site: Dictionary) -> void:
 		return
 	if site.id == "salt_clerk":
 		preload("res://wild_salt.gd").customs(self, site)
+	if site.id.begins_with("toll_pier_shoal_"):
+		preload("res://wild_shoals.gd").place(self, site)
+		return
 	if site.id.begins_with("toll_pier_choir_"):
 		preload("res://wild_choir.gd").place(self, site)
 		return
@@ -570,6 +586,60 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 	_stream(p)
 
 
+func _island_houses(tile: Rect2) -> void:
+	for island in 3:
+		for x in [-65., -9., 9., 65.]:
+			var anchor := Vector2(x, 1368. + island * 70. + (3. if absf(x) > 40. else 0.))
+			if not tile.has_point(anchor):
+				continue
+			var c := preload("res://wild_carving.gd").new(str(anchor))
+			var paint: String = ["39716a", "a4562b", "3b577b"][island]
+			var roof: String = ["4d5158", "713b2a", "34555c"][island]
+			var oak := "55382b"
+			var timber := "a3744f"
+			for side in [-1., 1.]:
+				for z in [-1.8, .3, 2.4]:
+					c.beam(Vector3(2.35 * side, -2.2, z), Vector3(2.35 * side, 3.05, z), .19, oak)
+				for row in 7:
+					var u := 2.43 - row * .334
+					c.slab(Vector3(u * side, 2.92 + row * .314, 0.), Vector3(.76, .14, 5.56), roof, 0., -side * .75)
+				c.beam(Vector3(side * 2.94, 2.57, 2.83), Vector3(0., 5.29, 2.83), .14, timber)
+				c.beam(Vector3(side * 2.36, 1.45, 2.42), Vector3(side * 1.19, 2.72, 2.42), .11, oak)
+				c.slab(Vector3(1.46 * side, 1.65, 2.19), Vector3(1., 1.12, .12), oak)
+				for k in 2:
+					for j in 2:
+						c.slab(Vector3(1.46 * side + .4 * k - .2, 1.43 + .44 * j, 2.28), Vector3(.34, .37, .09), "ffc269")
+			for i in 15:
+				var width := minf(4.7, (15. - i) * .71)
+				c.slab(Vector3(0., .51 + i * .309, 0.), Vector3(width, .303, 4.23), paint if i < 8 else timber)
+			c.slab(Vector3(0., .18, .56), Vector3(5.75, .31, 6.5), oak)
+			for i in 6:
+				c.slab(Vector3(0., .36, 2.31 + i * .27), Vector3(5.71, .09, .255), timber)
+			c.slab(Vector3(0., 1.48, 2.21), Vector3(1.39, 2.13, .17), oak)
+			c.slab(Vector3(0., 2.81, 2.28), Vector3(5.62, .23, .23), "ddc69a")
+			c.beam(Vector3(0., 5.17, -2.96), Vector3(0., 5.17, 2.98), .17, oak)
+			c.beam(Vector3(0., 3.54, 2.1), Vector3(0., 3.54, 2.32), .42, "d99854")
+			c.beam(Vector3(0., 3.54, 2.32), Vector3(0., 3.54, 2.35), .31, "233948")
+			for i in 3:
+				var base := Vector3(-2.15 + .68 * i, .41, 3.11)
+				c.beam(base, base + Vector3.UP * .8, .31, oak, .31, 10)
+				for y in [.11, .64]:
+					c.beam(base + Vector3.UP * y, base + Vector3.UP * (y + .07), .325, "40505a")
+			if island == 0:
+				c.beam(Vector3(1.4, 3.4, -.8), Vector3(1.4, 7., -.8), .088, oak)
+				for i in 4:
+					c.slab(Vector3(1.5 + i * .28, 6.45, -.74 + .1 * sin(i * 1.4)), Vector3(.32, .87 - .17 * i, .07), "d88545")
+			elif island == 1:
+				c.slab(Vector3(-1.44, 4., -.8), Vector3(.89, 3.3, .87), "67403a")
+				c.slab(Vector3(-1.44, 5.59, -.8), Vector3(1.09, .35, 1.08), "51312d")
+			else:
+				for side in [-1., 1.]:
+					c.beam(Vector3(side * 1.96, .3, 3.51), Vector3(side * 1.96, 2.82, 3.51), .11, oak)
+				for k in 12:
+					c.slab(Vector3(-2.2 + .4 * k, 2.78, 3.04), Vector3(.406, .1, 1.71), "e2d3b1" if k % 2 else paint)
+			preload("res://wild_salt.gd").add(self, c, Vector3(anchor.x, 0., anchor.y))
+
+
 func _kiln_bays(tile: Rect2) -> void:
 	var brick := ["64352b", "874831", "552e29", "9a5033"]
 	for row in [Vector2(0, 1216), Vector2(-48, 1242), Vector2(48, 1242), Vector2(-9, 1271), Vector2(9, 1271), Vector2(-11, 1293), Vector2(11, 1293)]:
@@ -620,6 +690,8 @@ func _kiln_bays(tile: Rect2) -> void:
 
 func _wilds(corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
 	_passages.mount(self, corner)
+	if _world.has("shoals") and corner.y + TILE >= 1360.:
+		_island_houses(Rect2(corner, Vector2.ONE * TILE))
 	if _world.has("choir"):
 		var tile := Rect2(corner, Vector2.ONE * TILE)
 		if _rectangle(_world.choir).intersects(tile):
@@ -640,6 +712,16 @@ func _wilds(corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
 			var size := rng.randf_range(0.62, 1.6)
 			var angle := rng.randf() * TAU
 			var density := _growth.get_noise_2dv(p)
+			if _world.has("shoals") and _rectangle(_world.shoals).has_point(p):
+				if bank > 1. and bank < 9. and rng.randf() < .53:
+					var y := _elevation(p, clampf((bank - .42) * .78, 0, 1), bank)
+					var plant := "Reeds" if density > -.19 else "Slate"
+					if y > -.35:
+						plant = "Fir" if density > .29 and bank > 4. else "Basalt"
+					place(plant, p.x, p.y, size * .87, angle, y - .14)
+				elif absf(bank) < 1. and rng.randf() < .65:
+					place("Pebbles" if density < .14 else "Fern", p.x, p.y, size * .48, angle)
+				continue
 			if _world.has("coal") and _rectangle(_world.coal).has_point(p):
 				if bank > 1.1 and bank < 14 and rng.randf() < .52:
 					var y := _elevation(p, clampf((bank - .42) * .78, 0, 1), bank)

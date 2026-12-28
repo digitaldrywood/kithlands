@@ -117,6 +117,9 @@ func (f *fieldSession) checkPierSupply() error {
 	if err := f.checkCoalArrival(); err != nil {
 		return err
 	}
+	if err := f.checkShoals(); err != nil {
+		return err
+	}
 	if err := f.checkSaltSound(); err != nil {
 		return err
 	}
@@ -191,6 +194,7 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 	book = f.worksBook(book)
 	book = f.soundBook(book)
 	book = f.mintBook(book)
+	book = f.shoalBook(book)
 	book = f.coalBook(book)
 	book = f.reedBook(book)
 	book = f.cargoBook(book)
@@ -251,6 +255,9 @@ func (f *fieldSession) pierCard(site fieldSite) *councilCard {
 	}
 	if strings.HasPrefix(site.ID, coalPrefix) || strings.HasPrefix(site.ID, sowPrefix) || strings.HasPrefix(site.ID, choirPrefix) {
 		return f.coalCard(site, c, add)
+	}
+	if strings.HasPrefix(site.ID, shoalPrefix) {
+		return f.shoalCard(site, c, add)
 	}
 	if strings.HasPrefix(site.ID, mintPrefix) {
 		return f.mintCard(site, c, add)
@@ -387,6 +394,10 @@ func (f *fieldSession) pierReply(action string) {
 	p := &f.secondToll.pier
 	if strings.HasPrefix(host, coalPrefix) || strings.HasPrefix(host, sowPrefix) || strings.HasPrefix(host, choirPrefix) {
 		f.coalReply(host, verb)
+		return
+	}
+	if strings.HasPrefix(host, shoalPrefix) {
+		f.shoalReply(host, verb)
 		return
 	}
 	if strings.HasPrefix(host, mintPrefix) {

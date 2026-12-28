@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 28 · The long route around the Mint
+
+Z03.27–46 cover four shore claims, ten orders on the islands and six drydock jobs. The [browser checks](proofs/expedition-tidemarks-nDYBxePI/tidemarks.webp) show Kite Island, Cod’s End, the loading crane and the helm. A staged check directly on a timber prop at Cod’s End showed character overlap. The island roads still need more detail.
+
+TestAlternateFounder with KITHLANDS_ALTERNATE=shore started fresh and copied the 4,125 XP solo founder into trial rules at 3,023.9 simulated seconds. The non-elite route reached 20 at 4,498.9 seconds without the Mint, Coal or Haul. By the return at 4,503.4 seconds, 654.6 were in combat. Minimum HP was 32%, with 72 encounters and no downs. TestIslandShoreLedger preserved both partial and finished Mint progress. TestLightship and TestShoalCrossings passed both branches. No new human hours measured.
+
+The Orchard trio reached the live cap and banked 3,585 excess XP. Loading that copy under extended thresholds immediately gave level 17. The trio eventually returned with 16,071 XP after 4,987.4 simulated seconds. Keep conversion and all Tidemarks content private while testing a fair transition and more late-game challenges. Rehearsals now consider equipment at camp and isolate wear and upgrade records between the original and trial copies. The plan checker counts 313 briefs against 657 planned. These are writing assignments, not a live quest total.
+
 ## December 28 · Class drills for all twelve careers
 
 CL05.3–CL12.3 add four damage and four healing trials. A Pine Hunter can surrender Ricochet’s bounce to reach a distant scout. A Fen Druid can trade immediate healing for three smaller pulses. A Springkeeper can heal through cover for less health. Ordinary Mend now ignores a hostile target when picking a patient.

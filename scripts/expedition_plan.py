@@ -63,6 +63,7 @@ def briefs():
                 yield f"{code}.{suffix}", gate, name, task, cells[3]
     require(not trades, f"Missing trades {trades}")
     regions = {}
+    shoals = {job["quest"]["id"]: job["quest"] for job in data("shoals")["jobs"]}
     for label, *cells in rows("REGION"):
         code = label.split(" ", 1)[0]
         if re.fullmatch(r"Z[0-9]{2}", code):
@@ -70,9 +71,13 @@ def briefs():
             regions[code] = label.removeprefix(code + " ")
         elif re.fullmatch(r"Z[0-9]{2}[.][0-9]{2}", code):
             region, seat = code.split(".")
-            require(region in regions and 1 <= int(seat) <= 26, f"Invalid regional seat {code}")
+            require(region in regions and 1 <= int(seat) <= (46 if region == "Z03" else 26), f"Invalid regional seat {code}")
             gate, objective, reward = cells
+            if region == "Z03" and int(seat) > 26:
+                quest = shoals.pop(label.split()[1], None)
+                require(quest and gate.startswith(f"Level {quest['level']} ") and reward == f"{quest['xp']} XP, {quest['gold']} gold", f"Island brief mismatch {label}")
             yield code, gate, regions[region], objective, reward
+    require(not shoals, f"Missing island assignments {list(shoals)}")
     require(set(regions) == {f"Z{i:02d}" for i in range(1, 19)}, "Missing region")
 
 
@@ -91,7 +96,7 @@ def main():
     ]:
         expected.update(f"{key}{i:02d}.{s}" for i in range(1, count + 1) for s in suffixes)
     expected.update(f"Z02.{i:02d}" for i in range(1, 27))
-    expected.update(f"Z03.{i:02d}" for i in range(1, 27))
+    expected.update(f"Z03.{i:02d}" for i in range(1, 47))
     expected.update(f"Z04.{i:02d}" for i in range(1, 27))
     actual = {row[0] for row in items}
     require(expected == actual and len(items) == len(actual), f"Duplicate or missing IDs. Check {expected ^ actual}")

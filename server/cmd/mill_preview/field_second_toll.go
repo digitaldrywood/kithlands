@@ -22,6 +22,7 @@ const (
 type secondTollDef struct {
 	mint                                                    saltMint
 	coal                                                    coalArrival
+	shoals                                                  tidalShoals
 	sound                                                   saltSound
 	works                                                   saltWorks
 	house                                                   saltHouse
@@ -123,6 +124,9 @@ func (f *fieldSession) initSecondToll(dir string) error {
 	if err := f.initCoalArrival(dir); err != nil {
 		return err
 	}
+	if err := f.initShoals(dir); err != nil {
+		return err
+	}
 	if err := f.initSaltSound(dir); err != nil {
 		return err
 	}
@@ -192,6 +196,7 @@ func (f *fieldSession) prepareTollLookout() {
 	f.prepareSaltRunner()
 	f.prepareReedCrown()
 	f.prepareMint()
+	f.prepareLightship()
 	f.prepareSow()
 	f.prepareSurveyKeeper()
 	for i := range f.Foes {

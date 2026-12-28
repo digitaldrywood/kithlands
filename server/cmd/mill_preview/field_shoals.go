@@ -1,0 +1,568 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
+const (
+	shoalPrefix   = "toll_pier_shoal_"
+	shoalFerry    = shoalPrefix + "ferry"
+	shoalReturn   = shoalPrefix + "return"
+	shoalCoast    = shoalPrefix + "coast"
+	shoalPass     = "shoal_writ"
+	shoalEvidence = "shoal:evidence"
+	shoalFreight  = "shoal:freight"
+	shoalClicks   = "shoal:clicks"
+	shoalSignal   = "shoal:signal"
+	shoalUntil    = "shoal:until"
+	shoalFirst    = "shoal:first"
+)
+
+type tidalShoals struct {
+	Lightship lightshipDef
+	Shore     struct{ Press, Ruling, Giving, Portions []string }
+	Shoals    struct {
+		fieldRect
+		Name, Anchor string
+		South        float64
+	}
+	Jobs                                                                          []coalJob
+	Crew, Paper, Cord, Prices, Health, Chimes, Office                             []string
+	Leave, Closed, Need, East, Back, Next, Fare, Haul, Signal, Miss, Dry, Expired string
+	Target, Seconds                                                               int
+	Pull                                                                          []int
+	Slots                                                                         map[string]string
+}
+
+var shoalOrders = [...]struct {
+	key                                  string
+	level, stops, alternates, host, zone int
+}{
+	{"writ", 15, 3, 2, 0, 1},
+	{"snag", 15, 3, 0, 1, 1},
+	{"chain", 15, 3, 0, 1, 1},
+	{"salt", 16, 3, 0, 2, 2},
+	{"shelter", 16, 3, 3, 2, 2},
+	{"call", 16, 3, 0, 2, 2},
+	{"pitch", 17, 3, 0, 3, 3},
+	{"tow", 17, 5, 0, 3, 3},
+	{"reef", 17, 3, 0, 3, 3},
+	{"post", 18, 3, 0, 3, 3},
+	{"paper", 14, 3, 0, 0, 0},
+	{"hold", 18, 3, 3, 4, 4},
+	{"rig", 18, 3, 0, 4, 4},
+	{"tiller", 19, 3, 0, 4, 4},
+	{"optic", 19, 3, 0, 4, 4},
+	{"light", 19, 4, 0, 4, 4},
+	{"master", 20, 2, 0, 4, 4},
+	{"pulp", 14, 3, 0, 0, 0},
+	{"cedar", 14, 3, 0, 0, 0},
+	{"change", 14, 3, 1, 0, 0},
+}
+
+func (f *fieldSession) initShoals(dir string) error {
+	if len(f.rules.Levels) < 16 {
+		return nil
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "field_shoals.json"))
+	if err != nil {
+		return err
+	}
+	d := &f.secondToll.shoals
+	if err = json.Unmarshal(b, d); err != nil {
+		return err
+	}
+	if len(d.Jobs) != len(shoalOrders) || len(d.Crew) != 3 || d.Shoals.Anchor != shoalReturn || d.Shoals.Name == "" || len(d.Pull) != 2 || d.Pull[0] <= 0 || d.Pull[1] <= 0 || d.Target != d.Pull[0]+2*d.Pull[1] || d.Seconds <= 0 || len(d.Slots) != 2 {
+		return fmt.Errorf("invalid Tidemarks")
+	}
+	for _, lines := range [][]string{d.Paper, d.Cord, d.Prices, d.Health, d.Chimes, d.Office, d.Shore.Press, d.Shore.Ruling, d.Shore.Giving, d.Shore.Portions} {
+		if len(lines) != 2 || slices.Contains(lines, "") {
+			return fmt.Errorf("missing island terms")
+		}
+	}
+	if slices.Contains([]string{d.Leave, d.Closed, d.Need, d.East, d.Back, d.Next, d.Fare, d.Haul, d.Signal, d.Miss, d.Dry, d.Expired}, "") {
+		return fmt.Errorf("missing island signs")
+	}
+	prev := diveFinal
+	for i, row := range shoalOrders {
+		j := &d.Jobs[i]
+		q := &j.Quest
+		if q.ID != "shoal_"+row.key || q.Level != row.level || q.Name == "" || q.Description == "" || q.ReadyLine == "" || q.ReturnNote == "" || q.Benefit == "" || q.XP <= 0 || q.Gold < 1 || len(j.Steps) != row.stops || len(j.Reverse) != row.alternates {
+			return fmt.Errorf("bad island order %s", row.key)
+		}
+		switch row.key {
+		case "hold":
+			prev = "shoal_post"
+		case "paper":
+			prev = diveFinal
+		case "pulp":
+			prev = "shoal_paper"
+		}
+		q.After, q.Event, q.Goal = prev, "tidal:"+q.ID, len(j.Steps)
+		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
+		prev = q.ID
+	}
+	return f.mergeCoalBand("shoals", b)
+}
+
+func (f *fieldSession) checkShoals() error {
+	d := &f.secondToll.shoals
+	if len(d.Jobs) == 0 {
+		return nil
+	}
+	if err := f.expandWildChart("shoals", d.Shoals.South); err != nil {
+		return err
+	}
+	for _, s := range []string{shoalFerry, shoalReturn, shoalPrefix + "kite", shoalPrefix + "shale", shoalPrefix + "bank", shoalPrefix + "cod", shoalCoast} {
+		if f.place(s).Kind != "toll" {
+			return fmt.Errorf("missing ferry %s", s)
+		}
+	}
+	for i, j := range d.Jobs {
+		q := j.Quest
+		if host := f.place(q.NPC); host.Kind != "npc" || f.shoalIsland(host.point) != shoalOrders[i].host {
+			return fmt.Errorf("wrong island for %s", q.NPC)
+		}
+		for _, s := range append(slices.Clip(j.Steps), j.Reverse...) {
+			site := f.place(s.Site)
+			if site.Kind != "toll" || !strings.HasPrefix(s.Site, shoalPrefix) || f.shoalIsland(site.point) != shoalOrders[i].zone || s.Task == "" || s.Line == "" || s.Correct < 0 || s.Correct >= len(s.Choices) || len(s.Choices) > 2 {
+				return fmt.Errorf("bad tidal station %s", s.Site)
+			}
+		}
+		if i == 2 || i == 8 {
+			if q.Keepsake == nil || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || d.Slots[q.ID] == "" {
+				return fmt.Errorf("missing tidal issue")
+			}
+			if q.Level <= len(f.rules.Levels) {
+				f.economy.Drops.QuestSlots[q.ID] = d.Slots[q.ID]
+			}
+		}
+	}
+	for _, item := range d.Shore.Portions {
+		if f.material(item).ID == "" {
+			return fmt.Errorf("missing shore stores %s", item)
+		}
+	}
+	return f.checkLightship()
+}
+
+func (f *fieldSession) inShoals(p point) bool {
+	r := f.secondToll.shoals.Shoals
+	return r.W > 0 && r.inside(p)
+}
+
+func (f *fieldSession) shoalIsland(p point) int {
+	if !f.inShoals(p) {
+		return 0
+	}
+	if p.Z >= f.place(lightReturn).Z-6 {
+		return 4
+	}
+	if p.Z >= f.place(shoalPrefix+"bank").Z-6 {
+		return 3
+	}
+	if p.Z >= f.place(shoalPrefix+"kite").Z-6 {
+		return 2
+	}
+	return 1
+}
+
+func (f *fieldSession) shoalGrave(p point) fieldSite {
+	return f.place([5]string{"reach_camp", "shoal_kite_cot", "shoal_shale_cot", "shoal_cod_cot", "shoal_bunk"}[f.shoalIsland(p)])
+}
+
+func (f *fieldSession) shoalDirection(q *journalEntry, pos point) bool {
+	on := f.shoalIsland(pos)
+	if !strings.HasPrefix(q.ID, "shoal_") && on == 0 {
+		return false
+	}
+	id, ok := strings.CutPrefix(q.Action, "use:")
+	if !ok {
+		id = q.Speaker
+	}
+	to := f.shoalIsland(f.place(id).point)
+	if to != 0 {
+		q.Region = f.secondToll.shoals.Shoals.Name
+	} else if strings.HasPrefix(q.ID, "shoal_") {
+		q.Region = f.almanac.Places["reach"].Name
+	}
+	q.Local = false
+	switch {
+	case on == 4 && to != 4:
+		q.via(f.place(lightReturn))
+	case on == 3 && to == 4:
+		q.via(f.place(shoalCoast))
+	case on == 0 && to == 4 && f.wild.Delta.Sunwash.inside(pos):
+		q.via(f.place(lightFerry))
+	case on == 0 && to == 4 && f.wild.Reach.inside(pos):
+		q.via(f.place("salt_back"))
+	case on == 3 && to == 0 && f.done("shoal_post") && !strings.HasPrefix(q.ID, "shoal_") && !strings.HasPrefix(q.ID, "salt_"):
+		q.via(f.place(shoalCoast))
+	case on > to:
+		q.via(f.place([4]string{"", shoalReturn, shoalPrefix + "kite", shoalPrefix + "bank"}[on]))
+	case on > 0 && on < to:
+		q.via(f.place([3]string{"", shoalPrefix + "shale", shoalPrefix + "cod"}[on]))
+	case on != 0:
+		q.Local = true
+	case f.wild.Reach.inside(pos) && to > 0:
+		q.via(f.place(shoalFerry))
+	case f.wild.Reach.inside(pos):
+		q.Local = true
+	case f.inMint(pos):
+		q.via(f.place(mintReturn))
+	case f.inCoal(pos):
+		return f.coalDirection(q, pos)
+	default:
+		if to == 4 {
+			f.routeToWildSite(q, f.place("salt_out"))
+		} else {
+			f.routeToWildSite(q, f.place("salt_back"))
+		}
+	}
+	return true
+}
+
+func (f *fieldSession) shoalPermit() bool {
+	return f.done(diveFinal) && (f.done(shoalPass) || f.Marks["accepted:"+shoalPass] > 0 && f.activeLevel() >= 15)
+}
+
+func (f *fieldSession) shoalTime() int {
+	return max(0, int(math.Ceil(float64(f.Marks[shoalUntil])/1000-f.Elapsed)))
+}
+
+func (f *fieldSession) shoalRecovery(id string) bool {
+	switch id {
+	case "shoal_crab":
+		return f.Marks["accepted:shoal_pitch"] > 0 && !f.done("shoal_pitch")
+	case "shoal_scavenger":
+		return f.Marks["accepted:shoal_tow"] > 0 && !f.done("shoal_tow")
+	}
+	return false
+}
+
+func (f *fieldSession) shoalStep(i, n int) riverStep {
+	d := &f.secondToll.shoals
+	j := d.Jobs[i]
+	s := j.Steps[n]
+	switch i {
+	case 0:
+		if n == 0 {
+			s.Line += " " + d.Paper[f.shoalIndex(diveRuling)]
+		} else if f.Marks[diveRuling] == 2 {
+			s = j.Reverse[n-1]
+		}
+	case 2:
+		if n == 1 {
+			s.Line += " " + fmt.Sprintf(d.Haul, f.Marks[shoalClicks], d.Target)
+		}
+	case 4:
+		if f.Marks[shoalFreight] == 2 {
+			s = j.Reverse[n]
+		}
+	case 5:
+		call := d.Chimes[int(f.Seed&1)]
+		if n == 0 {
+			s.Line += " " + call
+		}
+		if n == 1 {
+			s.Line += " " + fmt.Sprintf(d.Signal, f.Marks[shoalSignal]+1, call)
+			if f.Marks["retry:"+s.Site] > 0 {
+				s.Retry = d.Miss
+			}
+		}
+	case 11:
+		if f.Marks[shoalFirst] == 2 {
+			s = j.Reverse[n]
+		}
+	case 12:
+		if n == 2 {
+			s.Line += " " + f.lightReadout()
+		}
+	case 17:
+		mark := int(f.Seed >> 3 & 1)
+		if n == 0 {
+			s.Line += " " + d.Shore.Press[mark]
+		} else if n == 1 {
+			s.Correct = mark
+			s.Task += " " + d.Shore.Press[mark]
+		}
+	case 19:
+		if n == 1 && f.Marks["tidal:relief"] == 2 {
+			s = j.Reverse[0]
+		}
+	case 16:
+		s.Line += " " + d.Lightship.Helm
+	case 6:
+		if n == 2 {
+			if left := f.shoalTime(); left == 0 {
+				s = j.Steps[1]
+				s.Task = d.Expired
+			} else {
+				s.Task += " " + fmt.Sprintf(d.Dry, left)
+			}
+		}
+	}
+	return s
+}
+
+func (f *fieldSession) shoalIndex(id string) int {
+	if f.Marks[id] == 2 {
+		return 1
+	}
+	return 0
+}
+
+func (f *fieldSession) shoalBook(book []questDef) []questDef {
+	d := &f.secondToll.shoals
+	for i, j := range d.Jobs {
+		q := j.Quest
+		if q.Level > len(f.rules.Levels) || !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
+			continue
+		}
+		if i == 17 {
+			q.Description += " " + d.Shore.Ruling[f.shoalIndex(diveRuling)]
+		}
+		if i == 0 {
+			q.Description += " " + d.Paper[f.shoalIndex(diveRuling)]
+		}
+		if i == 11 {
+			q.Description += " " + d.Lightship.Pay[f.shoalIndex(shoalFirst)]
+		}
+		if i == 4 {
+			q.Description += " " + d.Prices[f.shoalIndex(shoalFreight)]
+		}
+		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
+			q.To, q.Objective = q.NPC, q.ReturnNote
+			switch i {
+			case 2:
+				q.Coda = d.Cord[f.shoalIndex(shoalEvidence)] + " " + d.Prices[f.shoalIndex(shoalFreight)]
+			case 4:
+				q.Coda = d.Health[f.shoalIndex(shoalFreight)]
+			case 19:
+				q.Coda = d.Shore.Giving[f.shoalIndex("tidal:relief")]
+			case 14:
+				q.Coda = d.Lightship.Glass[f.shoalIndex(lightLens)]
+			case 9:
+				q.Coda = d.Office[f.shoalIndex(shoalFirst)]
+			}
+			if q.Coda != "" {
+				q.ReadyLine += " " + q.Coda
+			}
+		} else {
+			s := f.shoalStep(i, n)
+			q.To, q.Objective = s.Site, s.Task
+		}
+		book = append(book, q)
+	}
+	return book
+}
+
+func (f *fieldSession) shoalCurrent(site string) (int, int) {
+	for i, j := range f.secondToll.shoals.Jobs {
+		q := j.Quest
+		if q.Level > len(f.rules.Levels) || !f.done(q.After) || f.done(q.ID) || f.Marks["accepted:"+q.ID] == 0 {
+			continue
+		}
+		if n := f.progress(q); n < q.Goal && f.shoalStep(i, n).Site == site {
+			return i, n
+		}
+	}
+	return -1, 0
+}
+
+func (f *fieldSession) shoalCrossing(id string) (string, string) {
+	d := &f.secondToll.shoals
+	switch id {
+	case lightFerry:
+		if f.done("shoal_post") && f.activeLevel() >= 18 {
+			return lightReturn, d.Lightship.Ride
+		}
+	case lightReturn:
+		return lightFerry, d.Lightship.Back
+	case shoalFerry:
+		if f.shoalPermit() {
+			return shoalReturn, d.East
+		}
+	case shoalReturn:
+		return shoalFerry, d.Back
+	case shoalPrefix + "shale":
+		if f.done("shoal_chain") && f.activeLevel() >= 16 {
+			return shoalPrefix + "kite", fmt.Sprintf(d.Next, d.Crew[1])
+		}
+	case shoalPrefix + "kite":
+		return shoalPrefix + "shale", fmt.Sprintf(d.Next, d.Crew[0])
+	case shoalPrefix + "cod":
+		if f.done("shoal_call") && f.activeLevel() >= 17 {
+			return shoalPrefix + "bank", fmt.Sprintf(d.Next, d.Crew[2])
+		}
+	case shoalPrefix + "bank":
+		return shoalPrefix + "cod", fmt.Sprintf(d.Next, d.Crew[1])
+	case shoalCoast:
+		if f.done("shoal_post") {
+			return "salt_out", d.Fare
+		}
+	default:
+		return "", ""
+	}
+	return "", d.Closed
+}
+
+func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+	d := &f.secondToll.shoals
+	c.Quest, c.Question = d.Shoals.Name, site.Name
+	i, n := f.shoalCurrent(site.ID)
+	if i >= 0 {
+		s := f.shoalStep(i, n)
+		c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
+		if s.Retry != "" && f.Marks["retry:"+site.ID] > 0 {
+			c.Question = s.Retry
+		}
+		if i == 12 && n == 0 && f.lightSpliceReady() {
+			add("splice", d.Lightship.Rig)
+		}
+		for k, v := range s.Choices {
+			add(fmt.Sprintf("%d:%d:%d", n, k, f.shoalToken()), v)
+		}
+		return c
+	}
+	dest, label := f.shoalCrossing(site.ID)
+	switch {
+	case label == "":
+		return nil
+	case dest == "":
+		c.Clue = d.Closed
+		if site.ID == lightFerry {
+			c.Clue = d.Lightship.Locked
+		}
+		if site.ID == shoalFerry {
+			c.Clue = d.Need
+		}
+		add("leave", d.Leave)
+	default:
+		c.Clue = label
+		if site.ID == shoalCoast {
+			c.Clue = d.Office[f.shoalIndex(shoalFirst)]
+		}
+		add("cross", label)
+	}
+	return c
+}
+
+func (f *fieldSession) shoalReply(site, verb string) {
+	f.detourHost = ""
+	if verb == "cross" {
+		if dest, _ := f.shoalCrossing(site); dest != "" {
+			f.warpInFormation(f.place(dest).point)
+			f.Progress.Message = f.place(dest).Name
+		}
+		return
+	}
+	i, n := f.shoalCurrent(site)
+	if i < 0 {
+		return
+	}
+	d := &f.secondToll.shoals
+	q := d.Jobs[i].Quest
+	s := f.shoalStep(i, n)
+	if i == 12 && n == 0 && verb == "splice" {
+		l := d.Lightship
+		if f.lightSpliceReady() && f.take(l.Fiber, 1) {
+			f.gainTrade(l.Trade, l.Practice)
+			f.questItem(q.Event, 2)
+			f.Progress.Message = d.Jobs[i].Steps[2].Task
+		}
+		return
+	}
+	k := slices.IndexFunc([]int{0, 1}, func(k int) bool {
+		return verb == fmt.Sprintf("%d:%d:%d", n, k, f.shoalToken())
+	})
+	if k < 0 || k >= len(s.Choices) {
+		return
+	}
+	switch {
+	case i == 2 && n == 0:
+		f.Marks[shoalEvidence] = k + 1
+	case i == 2 && n == 1:
+		next := f.Marks[shoalClicks] + d.Pull[k]
+		f.dirty = true
+		if next != d.Target {
+			if next > d.Target {
+				next = 0
+			}
+			if next == 0 {
+				delete(f.Marks, shoalClicks)
+			} else {
+				f.Marks[shoalClicks] = next
+			}
+			f.Progress.Message = fmt.Sprintf(d.Haul, next, d.Target)
+			return
+		}
+		delete(f.Marks, shoalClicks)
+	case i == 2 && n == 2:
+		f.Marks[shoalFreight] = k + 1
+	case i == 5 && n == 1:
+		f.dirty = true
+		beat := f.Marks[shoalSignal]
+		if k != int(f.Seed&1)^(beat%2) {
+			delete(f.Marks, shoalSignal)
+			f.Marks["retry:"+site] = 1
+			f.Progress.Message = d.Miss
+			return
+		}
+		delete(f.Marks, "retry:"+site)
+		if beat < 2 {
+			f.Marks[shoalSignal] = beat + 1
+			f.Progress.Message = f.shoalStep(i, n).Line
+			return
+		}
+		delete(f.Marks, shoalSignal)
+	case i == 6 && n == 1:
+		f.Marks[shoalUntil] = int(f.Elapsed*1000) + d.Seconds*1000
+	case i == 6 && n == 2:
+		if f.shoalTime() == 0 {
+			if site == d.Jobs[i].Steps[1].Site {
+				f.Marks[shoalUntil] = int(f.Elapsed*1000) + d.Seconds*1000
+				f.dirty = true
+				f.Progress.Message = f.shoalStep(i, n).Task
+			}
+			return
+		}
+		delete(f.Marks, shoalUntil)
+	case i == 9 && n == 1:
+		f.Marks[shoalFirst] = k + 1
+	case i == 12 && n == 2:
+		if !f.lightTurn(k) {
+			return
+		}
+	case i == 14 && n == 2:
+		f.Marks[lightLens] = k + 1
+	case i == 16:
+		if n == 0 {
+			f.questItem(lightActive, 1)
+			f.revivePatrol(lightCaptain)
+			f.questItem(q.Event, 1)
+		}
+		f.Progress.Message = d.Lightship.Helm
+		return
+	case i == 19 && n == 0:
+		f.Marks["tidal:relief"] = k + 1
+	case i == 19 && n == 2:
+		f.give(d.Shore.Portions[f.shoalIndex("tidal:relief")], 1)
+	case k != s.Correct:
+		f.Marks["retry:"+site] = 1
+		f.dirty = true
+		f.Progress.Message = s.Retry
+		return
+	}
+	f.questItem(q.Event, 1)
+	f.Progress.Message = q.ReturnNote
+	if n+1 < q.Goal {
+		f.Progress.Message = f.shoalStep(i, n+1).Task
+	}
+}
