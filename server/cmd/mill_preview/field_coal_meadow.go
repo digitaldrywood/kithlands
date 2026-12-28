@@ -18,6 +18,7 @@ const (
 )
 
 type coalMeadow struct {
+	Braid                                                      braidPattern
 	Jobs                                                       []coalJob
 	Tracker, Inspect, Bad, Again, Hunt, Danger, Retreat, Prize string
 	Calls                                                      [][]int
@@ -60,6 +61,9 @@ func (f *fieldSession) initCoalMeadow(dir string) error {
 }
 
 func (f *fieldSession) checkCoalMeadow() error {
+	if err := f.checkBraid(); err != nil {
+		return err
+	}
 	d := &f.secondToll.coal.Meadow
 	if f.material(d.Prize).ID == "" || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == flockWolf && p.Level == 15 && f.inCoal(p.point) }) {
 		return fmt.Errorf("missing meadow hunt")
@@ -121,6 +125,9 @@ func (f *fieldSession) flockBook(book []questDef) []questDef {
 			if k := f.Marks[flockHunt]; q.ID == "coal_ragtooth" && k >= 1 && k <= 2 {
 				q.Coda = d.Endings[k-1]
 				q.ReadyLine += " " + q.Coda
+				if f.Marks[braidMade] == 0 {
+					q.ReadyLine += " " + d.Braid.Hint
+				}
 			}
 		} else {
 			s := f.flockStep(j, n, "")
@@ -148,6 +155,9 @@ func (f *fieldSession) currentFlock() (*coalJob, int) {
 }
 
 func (f *fieldSession) flockCard(site string, c *councilCard, add func(string, string)) *councilCard {
+	if f.canBraid(site) {
+		return f.braidCard(c, add)
+	}
 	j, n := f.currentFlock()
 	if j == nil {
 		return nil
@@ -170,6 +180,10 @@ func (f *fieldSession) flockCard(site string, c *councilCard, add func(string, s
 }
 
 func (f *fieldSession) flockReply(site, verb string) {
+	if f.canBraid(site) {
+		f.finishBraid(verb)
+		return
+	}
 	j, n := f.currentFlock()
 	if j == nil {
 		return

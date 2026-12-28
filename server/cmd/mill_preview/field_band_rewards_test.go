@@ -165,7 +165,7 @@ func TestBandRewardRoute(t *testing.T) {
 		p.refit()
 		p.route("roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out")
 		pilotCoal(p, party, side+1, 2)
-		pilotMeadow(p, party)
+		pilotFlock(p, party, c.f.Lineup[c.f.Progress.Size-1])
 		pilotCoal(p, party, side+1, 3)
 		pilotSpill(p, side+1, 2-side)
 		pilotYard(p, fieldShared, false, 1)

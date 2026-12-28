@@ -43,6 +43,15 @@
  "danger":"A pale muzzle lifts in the dark. There’s still time to turn back.",
  "retreat":"Return to the pack for the screen",
  "prize":"hunters_stew",
+ "braid":{
+  "name":"Drover’s cuffs","slot":"wrists","affix":"Heron","quality":1,"price":36,"trade":"Leatherworking","rank":2,
+  "hint":"The Keeper’s pack just south of Gwen holds tools to turn the torn braid into one pair of cuffs.",
+  "story":"Gwen • There’s braid for one pair.",
+  "offer":"%s %d or %dg · You have %dg",
+  "make":"Stitch for %s","order":"Pay %d gold · %s","decline":"Keep the braid for later",
+  "full":"Free a bag slot before fitting the cuffs.","novice":"No one here can wear the cuffs yet. Bring a level %d companion.",
+  "ready":"%s for %s · Check Bags"
+ },
  "endings":["Ragtooth follows the scent trail away from the lower fold. Gwen leaves fresh wool on the line each morning.","Gwen lays the old collar on a peg above the door. ‘The finest sheepdog we ever had.’"],
  "jobs":[
   {"quest":{"id":"coal_foldcount","level":14,"name":"One short at milking","icon":"bag","xp":185,"gold":13,

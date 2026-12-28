@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · The Keeper’s pack
+
+After Gwen’s hunt, take the torn braid to her pack. Stitch one pair of Drover’s cuffs at Leatherworking 2 or commission them for 36 gold. A [browser walk from Gwen](proofs/expedition-drover-9dOkJGfl/drover.webp) showed the separate class comparisons, 874 → 838 gold and Mira equipping the cuffs from Bags to complete a two-piece set. Targeted checks covered both approaches, skill credit, stale commissions, full bags, reload and repeat attempts. Data validation and balance simulation passed.
+
+In the private Orchard trial the first trio upgrade moved from 963.2 to 348.5 simulated seconds. Mira used it for 1,244.7 seconds. The trio finished in 1,593.1 seconds, 64% minimum health with no downs. The solo founder wore the cuffs for 1,412.4 seconds and returned in 1,778.9 seconds at a 9% low, up from 3%. Both paths still allow saving the braid.
+
 ## December 28 · Earlier Orchard entry
 
 TestReserveOrchard now checks the complete private Coal Orchard route from two earned post-Mint saves. The solo founder reached 20 at 13,856 XP and returned after 1,743.2 simulated seconds with 14,536 lifetime XP. The trio reached 20 at 13,299 and returned after 1,559.4 seconds with 15,990 lifetime XP including its 597 held reserve. No downs occurred. The solo founder dropped to 3% during Tip Yard while the trio stayed above three quarters there, then fell to 23% during optional work. These runs predate the Keeper’s pack cuffs.

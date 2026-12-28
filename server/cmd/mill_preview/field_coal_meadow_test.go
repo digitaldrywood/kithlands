@@ -9,6 +9,10 @@ import (
 )
 
 func pilotMeadow(p *pilgrimage, hunt bool) {
+	pilotFlock(p, hunt, "")
+}
+
+func pilotFlock(p *pilgrimage, hunt bool, cuffs string) {
 	c := p.campaign
 	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
 	d := c.f.secondToll.coal.Meadow
@@ -87,6 +91,9 @@ func pilotMeadow(p *pilgrimage, hunt bool) {
 		c.visit(q.NPC)
 		c.claim(q.ID)
 		p.checkpoint(q.Name)
+	}
+	if cuffs != "" {
+		pilotBraid(p, cuffs)
 	}
 	if c.f.Marks[flockKid] != 2 || (c.f.Marks[flockHunt] == 2) != hunt {
 		c.fail("lost meadow outcome")
