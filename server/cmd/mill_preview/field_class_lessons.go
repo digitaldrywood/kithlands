@@ -34,6 +34,7 @@ type classLesson struct {
 	Distance                  float64
 	Quest                     questDef
 	hero                      string
+	recovery                  float64
 }
 
 func (f *fieldSession) initClassLessons(dir string) error {
@@ -55,29 +56,28 @@ func (f *fieldSession) initClassLessons(dir string) error {
 			return fmt.Errorf("invalid class lesson %q", q.ID)
 		}
 		switch l.Mode {
-		case "face", "isolate", "moving", "guard", "runner", "pursuit":
+		case "face", "isolate", "moving", "guard", "runner", "pursuit", "beat":
 			if l.Mode == "face" && (l.Actor == nil || l.Actor.Role == "" || l.Speed <= 0 || l.Actor.dist(l.Refuge) < 1 || !f.mesh.clear(l.Actor.point, l.Refuge)) {
 				return fmt.Errorf("invalid courier path %s", q.ID)
 			}
-			if !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == l.Target }) {
+			index := slices.IndexFunc(f.world.Patrols, func(p patrol) bool { return p.ID == l.Target })
+			if index < 0 {
 				return fmt.Errorf("invalid lesson patrol %q", l.Target)
 			}
+			p := f.world.Patrols[index]
 			if l.Mode == "runner" || l.Mode == "pursuit" {
 				a := l.Alarm
-				if a == nil || a.Name == "" || a.Warning == "" || a.Radius <= 0 || a.Windup <= 0 || l.Speed <= 0 || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
-					end := point{p.ToX, p.ToZ}
-					return p.ID == l.Target && min(p.dist(l.Refuge), end.dist(l.Refuge)) > l.Distance && f.mesh.clear(p.point, l.Refuge) && f.mesh.clear(end, l.Refuge)
-				}) {
+				end := point{p.ToX, p.ToZ}
+				if a == nil || a.Name == "" || a.Warning == "" || a.Radius <= 0 || a.Windup <= 0 || l.Speed <= 0 || min(p.dist(l.Refuge), end.dist(l.Refuge)) <= l.Distance || !f.mesh.clear(p.point, l.Refuge) || !f.mesh.clear(end, l.Refuge) {
 					return fmt.Errorf("invalid alarm run %s", q.ID)
 				}
 			}
-			if l.Mode == "guard" {
+			if l.Mode == "guard" || l.Mode == "beat" {
 				n := l.Guard
-				if n == nil || n.Cast == "" || n.Ready == "" || n.Hold == "" || n.Retry == "" || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
-					return p.ID == l.Target && p.Opener != nil && p.Opener.Name == n.Cast && p.dist(f.place(q.To).point) <= l.Distance
-				}) {
-					return fmt.Errorf("invalid guard lesson %q", q.ID)
+				if n == nil || n.Cast == "" || n.Ready == "" || n.Hold == "" || n.Retry == "" || p.Opener == nil || p.Opener.Name != n.Cast || p.dist(f.place(q.To).point) > l.Distance || l.Mode == "beat" && p.Opener.Recovery <= 0 {
+					return fmt.Errorf("invalid opener lesson %q", q.ID)
 				}
+				l.recovery = p.Opener.Recovery
 			}
 			if l.Mode == "moving" {
 				hazard := l.Sparks
@@ -174,7 +174,7 @@ func (f *fieldSession) classLessonBook(book []questDef) []questDef {
 		if l.Hazard != nil {
 			q.Objective = strings.ReplaceAll(q.Objective, "{spell}", f.ability(f.tacticSkill("mend")).Name)
 		}
-		if l.Mode == "moving" || l.Mode == "pursuit" {
+		if l.Mode == "moving" || l.Mode == "pursuit" || l.Mode == "beat" {
 			q.Objective = strings.ReplaceAll(q.Objective, "{spell}", f.ability(f.tacticSkill("spark")).Name)
 		}
 		book = append(book, q)
@@ -298,6 +298,9 @@ func (f *fieldSession) lessonAim(e *foeState, v *focusReadout) string {
 	}
 	if l.Mode == "runner" || l.Mode == "pursuit" {
 		return f.runnerHint(l, e, v)
+	}
+	if l.Mode == "beat" {
+		return f.beatHint(l, e)
 	}
 	if l.Mode != "moving" {
 		return ""

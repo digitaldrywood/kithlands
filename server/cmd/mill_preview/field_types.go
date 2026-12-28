@@ -448,6 +448,7 @@ type fieldFrame struct {
 	Roost          *roostView       `json:"roost,omitempty"`
 	Conch          *conchView       `json:"conch,omitempty"`
 	Testimony      *testimonyView   `json:"testimony,omitempty"`
+	Reedway        *reedwayView     `json:"reedway,omitempty"`
 	Plumb          *plumbView       `json:"plumb,omitempty"`
 	Apiary         *apiaryView      `json:"apiary,omitempty"`
 	Nursery        *nurseryView     `json:"nursery,omitempty"`
@@ -666,10 +667,12 @@ type fieldSession struct {
 	roost             roostDef
 	conch             conchDef
 	testimony         testimonyDef
+	reedway           reedwayDef
 	plumb             plumbDef
 	miningLesson      miningLesson
 	leatherLesson     leatherLesson
 	inkLesson         inkLesson
+	workshopLessons   workshopLessons
 	fishingLesson     fishingLesson
 	herbLesson        herbLesson
 	smithLesson       smithLesson

@@ -1,0 +1,39 @@
+{
+  "workshop_lessons":"vale",
+  "areas":[], "blocks":[], "patrols":[],
+  "sites":[
+    {"id":"order_post_deck","name":"Split boarding ramp","kind":"work_order","prop":"treasure","x":4.5,"z":5.65}
+  ],
+  "orders":[
+    {
+      "quest":{
+        "id":"loose_board",
+        "name":"Mind the third board",
+        "npc":"farmer",
+        "level":4,
+        "icon":"timber",
+        "partyGuide":"Solo · Logging",
+        "description":"Tess • My brother’s got a new way to count his passengers. He counts the curses when they step through the third board on the ramp. Bring in two fallen limbs, split a plank at camp and fit it over the gap at Wheelhouse Landing. Take the saw strip from under the old board. You’ll want it if you’re cutting pitch.",
+        "objective":"Split two fallen timbers into a plank at the camp workbench.",
+        "to":"bench",
+        "goal":2,
+        "gold":11,
+        "xp":23,
+        "readyLine":"His first load off the boat was a barrow of eggs. Every last one made it to market. Here’s your share.",
+        "returnNote":"Report the repair to Tess at Sunspool Farm.",
+        "benefit":"Pruning saw strip ×1 for the next cut",
+        "coda":"Passengers roll their handcarts straight down the ramp."
+      },
+      "recipe":"split_plank",
+      "materials":[{"item":"deadfall","sites":["apple","redcap","moss"]}],
+      "training":"Learn Logging or Leatherworking in Crafting › Trades.",
+      "replace":"No plank left? Split another two timbers or recover a plank from storage.",
+      "post":"order_post_deck",
+      "direction":"Fit the plank on the east bank at Wheelhouse Landing.",
+      "clue":"The ramp bows under your boot. A strip of toothed steel is wedged in the gap.",
+      "confirm":"Replace the third board · Spend 1 seasoned plank",
+      "result":"The ramp holds. Pack the saw strip in Garden › Fieldwork for pine pitch on your next cut.",
+      "reward":"sawstrip"
+    }
+  ]
+}

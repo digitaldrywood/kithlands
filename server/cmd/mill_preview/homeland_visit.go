@@ -56,6 +56,9 @@ func (f *fieldSession) pendingWatch(home string) *journalEntry {
 	if home == f.testimony.Home {
 		return f.pendingTestimony(home)
 	}
+	if home == f.reedway.Home {
+		return f.pendingReedway(home)
+	}
 	if home == f.plumb.Home {
 		return f.pendingPlumb(home)
 	}
@@ -207,6 +210,8 @@ func (f *fieldSession) localErrandFrame(d storyDef, frame *fieldFrame) {
 		f.apiaryFrame(frame)
 	} else if d.ID == f.plumb.Home {
 		f.plumbFrame(frame)
+	} else if d.ID == f.reedway.Home {
+		f.reedwayFrame(frame)
 	} else if d.ID == f.testimony.Home {
 		f.testimonyFrame(frame)
 	} else if d.ID == f.conch.Home {

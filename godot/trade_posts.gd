@@ -82,6 +82,14 @@ func _mooring(prop: MeshInstance3D, c: Carving, cracked: bool) -> void:
 
 
 func _ramp(prop: MeshInstance3D, c: Carving, mat: Material) -> void:
+	var walk := Carving.new("boarding")
+	for i in 6:
+		var board := Vector3(-2.26+i*.24,.074+i*.032,0)
+		walk.slab(board,Vector3(.232,.099,1.34),SAWN if i%2 else "855637")
+		for z in [-.48,.48]:
+			walk.slab(board+Vector3(0,.054,z),Vector3(.038,.015,.038),BAND)
+	var approach := _part(self,walk,mat)
+	approach.position = prop.position
 	for z in [-.48, .48]:
 		c.slab(Vector3(0, .115, z), Vector3(1.94, .18, .12), OAK)
 		for x in [-.84, .84]:

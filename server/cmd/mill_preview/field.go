@@ -109,6 +109,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initTestimony(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initReedway(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initPlumb(dir); err != nil {
 		return nil, err
 	}
@@ -278,10 +281,14 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	f.prepareWatchBats()
 	f.prepareSnapclaws()
 	f.prepareEcho()
+	f.prepareMudfish()
 	f.prepareStoneMites()
 	f.prepareSilkHunter()
 	f.prepareTollLookout()
 	if err = f.initMiningLesson(dir); err != nil {
+		return nil, err
+	}
+	if err = f.initWorkshopLessons(dir); err != nil {
 		return nil, err
 	}
 	if err = f.initInkLesson(dir); err != nil {
@@ -439,6 +446,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		f.prepareWatchBats()
 		f.prepareSnapclaws()
 		f.prepareEcho()
+		f.prepareMudfish()
 		f.prepareStoneMites()
 		f.prepareSilkHunter()
 		f.prepareTollLookout()
@@ -1614,7 +1622,7 @@ func (f *fieldSession) activeQuestChest(site fieldSite) bool {
 
 func (site fieldSite) questSite() bool {
 	switch site.Kind {
-	case "ceremony", "ferry", "npc", "search", "wild", "secret", "story", "shift", "nursery", "apiary", "roost", "conch", "testimony", "plumb", "toll", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
+	case "ceremony", "ferry", "npc", "search", "wild", "secret", "story", "shift", "nursery", "apiary", "roost", "conch", "testimony", "reedway", "plumb", "toll", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
 		return true
 	}
 	return false

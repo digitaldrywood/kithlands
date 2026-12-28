@@ -322,6 +322,7 @@ func (f *fieldSession) ingredientClaims() ingredientClaims {
 	f.smithClaims(add)
 	f.leatherClaims(add)
 	f.inkClaims(add)
+	f.workshopClaims(add)
 	f.fishingClaims(add)
 	for i := range f.supplyLessons {
 		l := &f.supplyLessons[i]

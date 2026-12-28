@@ -198,6 +198,8 @@ func spawn(info: Dictionary, enemy: bool, contracted := false) -> void:
 	if enemy:
 		_enemy_scene = template
 	rig = template.instantiate()
+	if enemy and actor_id.begins_with("reedway_fish_"):
+		preload("res://mudfish.gd").fit(rig, actor_id)
 	add_child(rig)
 	rig.scale = Vector3.ONE * {"brin": 0.84, "sol": 1.09, "fenn": 0.89, "oren": 1.03}.get(kind, 1.0)
 	if kind == "sol":

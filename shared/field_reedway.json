@@ -1,0 +1,60 @@
+{
+ "migration_channel":"oren","host":"reedway_board","profession":"Herbalism","trait":"Root lore",
+ "areas":[
+  {"id":"oren_trail_reedway_0","story":"oren","name":"Mud channel","x":-1000,"z":32,"w":5,"d":12},
+  {"id":"oren_trail_reedway_1","story":"oren","name":"Wicker bend","x":-995,"z":36,"w":11,"d":5},
+  {"id":"oren_trail_reedway_2","story":"oren","name":"Sapling pool","trail_label":true,"x":-988,"z":36,"w":11,"d":11}
+ ],
+ "blocks":[],
+ "sites":[
+  {"id":"reedway_board","name":"Nel’s survey table","kind":"reedway","story":"oren","prop":"treasure","x":-999,"z":10},
+  {"id":"reedway_alder","name":"Alder porch","kind":"reedway","story":"oren","prop":"treasure","x":-1004,"z":20},
+  {"id":"reedway_willow","name":"Willow porch","kind":"reedway","story":"oren","prop":"treasure","x":-996,"z":27},
+  {"id":"reedway_hoop","name":"Survey hoop","kind":"reedway","story":"oren","prop":"treasure","x":-990,"z":23},
+  {"id":"reedway_bank","name":"Bank roots","kind":"reedway","story":"oren","prop":"treasure","x":-1000,"z":29},
+  {"id":"reedway_bend","name":"Bend roots","kind":"reedway","story":"oren","prop":"treasure","x":-1000,"z":34},
+  {"id":"reedway_stone","name":"Stone roots","kind":"reedway","story":"oren","prop":"treasure","x":-995,"z":36},
+  {"id":"reedway_trap","name":"Discarded wicker trap","kind":"reedway","story":"oren","prop":"treasure","x":-987,"z":36}
+ ],
+ "patrols":[
+  {"id":"reedway_fish_1","name":"Mudfish fry","kind":"slime","level":2,"x":-990,"z":34,"to_x":-989,"to_z":35,"opener":{"name":"Mud spit","cue":"bolt","warning":"Step clear of the mud to stun the fry.","windup":2.1,"radius":1.7,"reach":5,"recovery":1.4}},
+  {"id":"reedway_fish_2","name":"Hookjaw mudfish","kind":"hookjaw","level":2,"x":-986,"z":39,"to_x":-989,"to_z":37,"opener":{"name":"Hookjaw rush","warning":"Dodge the bite to leave the mudfish stranded.","windup":2.3,"radius":1.9,"reach":5.5,"travel":0.5,"landing":1.45,"recovery":1.8}}
+ ],
+ "fish":["reedway_fish_1","reedway_fish_2"],
+ "quests":[
+  {"id":"reedway_porch","level":1,"xp":12,"item":"reed","quantity":3,"reward":"Survey cord",
+   "name":"A Door in the Wrong Place",
+   "hook":"I opened my door this morning and stepped straight into my neighbor’s wash. She laughed till I asked her how she’d got a tub up my stairs. Can you take a sight along both porch rails? The stones under them ought to stay put.",
+   "goal":"Sight the Alder porch northwest of the square and the Willow porch southeast of it. Slide each sight back over its stone. A house can drift one notch either way on its mooring. Tell Nel which went farther.",
+   "finish":"That’s my porch. The rope’s still tied and there’s hardly a breath of wind. Here, take my cord. If something under the floor is walking us across the marsh, I’d like to know its name."},
+  {"id":"reedway_roots","level":2,"xp":17,"item":"moss","quantity":2,"reward":"Rubbing of the root tips",
+   "name":"Feet Under the Floor",
+   "hook":"My mother used to lay a palm on the floor and tell us when the trees were coming through. I thought it was a trick to keep us still. Last night I felt a foot as small as my thumb.",
+   "goal":"Check all three root tips. Follow the bank south to the bend and east to the flat stone. Root lore or Herbalism reads the buds. Anyone can borrow a measuring hoop from the Willow Bindery to the east. Follow the two live tips to the pool.",
+   "finish":"Look here on the rubbing. That little fork only grows on a sapling’s first walk. They’re trying to reach the warm mud, and our houses are sitting right across their path."},
+  {"id":"reedway_pool","level":3,"xp":22,"reward":"A stable porch and a sapling trail",
+   "name":"The Mud That Bites",
+   "hook":"That’s an old eel trap of mine. I lost it the spring the village came loose. Tap each end before you try lifting it. A mudfish will take a finger as readily as a worm.",
+   "goal":"Return to the trap. Rattle each end separately to flush the snapping mudfish. Clear both, free the snagged wicker and let the first sapling pass.",
+   "finish":"The little one stopped at my door. Wouldn’t move till I took the washing down. We’ve a clear path now, and for the first time in a week I can step out into my own yard."}
+ ],
+ "porches":[
+  {"site":"reedway_alder","task":"Align the Alder sight on the northwest porch","line":"Through the rail you see the mooring stone a single notch west of the sight. An old blue mark still circles the stone.","choices":["Slide one notch west","Slide two notches west","Slide one notch east"],"hint":"Move the sight toward the stone. The gap is one notch."},
+  {"site":"reedway_willow","task":"Align the Willow sight on the southeast porch","line":"The mooring stone lies two notches east of the sight. A wet stocking hangs from the rail on your side of the boundary.","choices":["Slide two notches west","Slide one notch east","Slide two notches east"],"correct":2,"hint":"Count the two cuts between the sight and the eastern stone."}
+ ],
+ "report":{"site":"reedway_board","task":"Show Nel which house crossed the line","line":"Each mooring gives a house one notch of slack. Which one moved beyond it?","choices":["Alder porch","Willow porch"],"correct":1,"hint":"Only one sight had to move two notches."},
+ "hoop":{"site":"reedway_hoop","task":"Borrow the hoop in the Willow Bindery","line":"Nel has tied the cord through a hoop and colored the last ring green. A growing bud reaches past the ring. A dead tip comes up short.","choices":["Slip the hoop onto the survey cord"]},
+ "roots":[
+  {"site":"reedway_bank","task":"Check the root at the south bank","line":"A forked tip points south down the bank.","choices":["Mark a living root","Mark old wood"],"hint":"The new fork extends beyond the old bark."},
+  {"site":"reedway_bend","task":"Check the roots at the bend","line":"A fork of dark wood curls back toward the porches. It crumbles where the cord touches it.","choices":["Mark a living root","Mark old wood"],"correct":1,"hint":"The fork breaks apart in your hand."},
+  {"site":"reedway_stone","task":"Check the root under the flat stone to the east","line":"A fine tip curls east under the stone. The stone is warm on its eastern edge.","choices":["Mark a living root","Mark old wood"],"hint":"A tip pushing out from its bark is alive."}
+ ],
+ "measured":["The bud passes the green ring.","The tip stops well short of the green ring.","The tip extends two fingers past the green ring."],
+ "sensed":["The new fork is still opening.","There is no sap beneath the bark.","Sap pushes a fresh bud out of its sheath."],
+ "follow":{"site":"reedway_trap","task":"Follow the live tips east to Sapling pool","line":"You lay paper over the mud beside the trap. Nel wants the direction of travel pressed into the rubbing.","choices":["South, then east","South, then back to the porches","East, then west"],"hint":"Follow the two growing tips. The dead fork points back toward the porches."},
+ "rattles":[
+  {"site":"reedway_trap","task":"Rattle the north end of the wicker trap","line":"Small bubbles gather at the northern end. One bursts against a row of pointed teeth.","choices":["Tap the north rim with the stone"]},
+  {"site":"reedway_trap","task":"Draw out the second mudfish","line":"The south end bows under a much heavier weight. A hooked jaw closes on the wicker.","choices":["Rattle the south rim and step back"]}
+ ],
+ "lift":{"site":"reedway_trap","task":"Free the sapling beneath the trap","line":"A willow shoot has grown through a split in the wicker. The knots are loose on the north edge. Tugging straight up bends the shoot double.","choices":["Haul the trap straight up","Untie the north edge and slide the trap sideways"],"correct":1,"hint":"Leave the shoot upright while you free the wicker."}
+}

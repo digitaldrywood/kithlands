@@ -243,5 +243,37 @@
       "returnNote": "Bring the silver clasp back to Warden Elin.",
       "coda": "Elin sews a loop of stout thread around the new pin."
     }
+  },
+  {
+    "class":"song",
+    "mode":"beat",
+    "target":"slate",
+    "guard":{
+      "cast":"Slate sling",
+      "ready":"Step out of the ring · Hold your shot",
+      "hold":"Stay clear · Wait for the stone to land",
+      "retry":"Withdraw west, then draw the lookout again."
+    },
+    "distance":12,
+    "slot":"hands",
+    "prize":"minstrel_gloves",
+    "quest":{
+      "id":"missing_beat",
+      "name":"The missing beat",
+      "npc":"warden",
+      "level":3,
+      "icon":"song",
+      "partyGuide":"Skald · Solo",
+      "description":"Elin • We used to pay the lookout to drum at weddings. Now he keeps time for the quarry slingers. Listen to his stones hit the road. There’s a little pause while he reaches for the next one. Put an arrow through his drumhead then.",
+      "objective":"Draw the Slate Lookout west of the hoist. Step sideways out of Slate sling. After the stone lands, fire {spell} while he’s stunned, before the next volley. A basic shot won’t do.",
+      "to":"slate_pass",
+      "goal":1,
+      "quality":1,
+      "gold":8,
+      "xp":18,
+      "readyLine":"I could hear him shouting at the others to keep time. Here, try these on. There’s a gap in the mail where the string slips off your fingers.",
+      "returnNote":"Leave the quarry to the west and report to Warden Elin.",
+      "coda":"The next wagon makes the crossing in silence."
+    }
   }
 ]

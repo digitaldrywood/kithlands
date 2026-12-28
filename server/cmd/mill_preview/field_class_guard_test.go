@@ -57,7 +57,7 @@ func TestStonebreakerLesson(t *testing.T) {
 			if e.LessonGuard != q.ID || f.guardLessonHint(e) != l.Guard.Hold || f.progress(q) != 0 {
 				t.Fatal("missing pending block", f.Progress.Message)
 			}
-			f.lessonImpact(e, e.Cast, e.LessonGuard, 0)
+			f.lessonImpact(e, e.Cast, e.LessonGuard, 0, 1)
 			if f.progress(q) != 0 {
 				t.Fatal("dodging counted")
 			}

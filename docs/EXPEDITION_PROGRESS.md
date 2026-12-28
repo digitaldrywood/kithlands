@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 28 · Wicker Bend
+
+B08 integrates H08.01–03, CL08.1 and TR09.A after Vara at 68bd61f64. [The root trail, Hookjaw fight and loading ramp](proofs/expedition-reedway-AxfPah88/reedway.webp) were checked in Chrome. The wicker trap drops during the fight to clear the fish silhouette. The landing now faces the pier. The fry spits mud and the adult uses a closing lunge. Both use fins and a tail on the existing animated rig.
+
+The four routes reached level 4, repaired the landing, prepared the saw strip, obtained pitch and returned to camp. Automated times were 401.9s bloom, 405.7s cleave, 404.9s ward and 385.0s song. None fell. The Skald wore the lesson gloves for 122.7 seconds through the end of the route. No replacement occurred. Input instrumentation separates time worn, unused and benched and reports gold receipts and net purchases. Human time remains unmeasured.
+
+Reproduce with `cd server && go test ./cmd/mill_preview -run '^Test(Reedway.*|Skald.*|PilotSkaldFounders|StonebreakerLesson|LoggingLesson|PilotGearWear|PilotRestock|FormationAtRegionalHosts|FieldSaves)$' -count=1 -v`. Validation, balance simulation and filtered tests passed. The focused suite passed again after moving the ramp.
+
 ## December 28 · The speaking mirror
 
 B07 integrates H07.01–03, CL07.1 and TR05.A on codex/old-mill-3d. The preceding Fenn packet is f3e7e3b6b. [Headless Chrome proof of the mirror, lethal second cast and restored mooring](proofs/expedition-mirror-wUti54Yk/mirror.webp). An idle reload after exposing the echo lost 19 HP to the first bolt and 23 to the second, killing a 42 HP Frostblade. The warning appeared, but the first hit landed early in the capture. Check how much time players actually have after the loading screen.

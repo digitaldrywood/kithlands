@@ -515,7 +515,7 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 	case "slash":
 		f.castSlash(target)
 		if !automatic && target != nil && before > target.HP {
-			f.pinRunner(target, tank)
+			f.lessonSkillHit(target, tank)
 		}
 	case "interrupt":
 		if target != nil {
@@ -913,7 +913,7 @@ func (f *fieldSession) attackTiming(phase fieldPhase, resonant bool) (fieldPhase
 
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
-	if f.holdSnapclaw(e) || f.holdEcho(e) || f.holdStoneMite(e) || f.holdSilkHunter(e) {
+	if f.holdSnapclaw(e) || f.holdEcho(e) || f.holdMudfish(e) || f.holdStoneMite(e) || f.holdSilkHunter(e) {
 		return
 	}
 	if e.ID == "toll_lookout" && !f.tollGuardActive() {
@@ -1151,7 +1151,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				f.tideImpact(e, cast, j, loss)
 			}
 		}
-		f.lessonImpact(e, cast, lessonGuard, blocked)
+		f.lessonImpact(e, cast, lessonGuard, blocked, dodged)
 		if levy.Warning != "" && strings.HasSuffix(f.Progress.Message, levy.Warning) {
 			switch {
 			case caught == 0:

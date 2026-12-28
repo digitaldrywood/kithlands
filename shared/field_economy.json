@@ -653,6 +653,7 @@
     {"id":"frostpine_head","name":"Frostpine Frost hood","icon":"armor","slot":"head","role":"DPS","set_name":"Frostpine","armor_type":"Mail","power":1},
     {"id":"frostpine_shoulders","name":"Frostpine Rime guards","icon":"armor","slot":"shoulders","role":"DPS","set_name":"Frostpine","armor_type":"Mail","armor":1},
     {"id":"frostpine_cloak","name":"Frostpine Ice mantle","icon":"armor","slot":"cloak","role":"DPS","set_name":"Frostpine","armor_type":"Mail","power":1},
+    {"id":"minstrel_gloves","name":"Minstrel’s gloves","icon":"armor","slot":"hands","role":"DPS","armor_type":"Mail","power":1},
     {"id":"frostpine_hands","name":"Frostpine Chill gloves","icon":"armor","slot":"hands","role":"DPS","set_name":"Frostpine","armor_type":"Mail","power":1},
     {"id":"frostpine_waist","name":"Frostpine Winter belt","icon":"armor","slot":"waist","role":"DPS","set_name":"Frostpine","armor_type":"Mail","armor":1},
     {"id":"frostpine_legs","name":"Frostpine Linked chausses","icon":"armor","slot":"legs","role":"DPS","set_name":"Frostpine","armor_type":"Mail","power":1},

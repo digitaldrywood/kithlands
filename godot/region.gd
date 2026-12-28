@@ -115,6 +115,7 @@ var cliff_market := preload("res://cliff_market.gd").new()
 var concert := preload("res://concert_shell.gd").new()
 var trade_posts := preload("res://trade_posts.gd").new()
 var testimony := preload("res://testimony.gd").new()
+var reedway := preload("res://reedway.gd").new()
 var yard := preload("res://splitstone.gd").new()
 var hives := preload("res://briarwell_hives.gd").new()
 var nursery := preload("res://ash_nursery.gd").new()
@@ -249,6 +250,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 	add_child(nursery)
 	add_child(hives)
 	add_child(yard)
+	add_child(reedway)
 	add_child(testimony)
 	add_child(trade_posts)
 	add_child(concert)
@@ -397,6 +399,9 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			if site.prop == "npc":
 				story_site(site)
 			testimony.place(site, materials.Wood)
+			continue
+		if site.kind == "reedway":
+			reedway.place(site, materials.Wood)
 			continue
 		if site.kind == "plumb":
 			yard.place(site, materials.Wood)
@@ -1286,6 +1291,7 @@ func refresh(data: Dictionary) -> void:
 	concert.refresh(data.get("conch", {}), still_apparatus)
 	trade_posts.refresh(data, still_apparatus)
 	testimony.refresh(data.get("testimony", {}), still_apparatus)
+	reedway.refresh(data.get("reedway", {}), still_apparatus)
 	yard.refresh(data.get("plumb", {}), still_apparatus)
 	hives.refresh(data.get("apiary", {}), still_apparatus)
 	if _active_land and is_instance_valid(_heritage):

@@ -21,9 +21,22 @@ func (f *fieldSession) runAlarm(e *foeState, dt float64) bool {
 	return true
 }
 
-func (f *fieldSession) pinRunner(e *foeState, actor int) {
+func (f *fieldSession) lessonSkillHit(e *foeState, actor int) {
 	l := f.practicingLesson(actor)
-	if l == nil || l.Alarm == nil || l.Target != e.ID || e.Hits != 0 || e.Bind <= 0 && e.Stun <= 0 || e.dist(l.Refuge) <= l.Distance {
+	if l == nil || l.Target != e.ID {
+		return
+	}
+	switch l.Mode {
+	case "beat":
+		if !f.betweenVolleys(l, e) {
+			f.Progress.Message = f.beatHint(l, e)
+			return
+		}
+	case "runner", "pursuit":
+		if e.Hits != 0 || e.Bind <= 0 && e.Stun <= 0 || e.dist(l.Refuge) <= l.Distance {
+			return
+		}
+	default:
 		return
 	}
 	if l.Mode == "pursuit" && e.HP > 0 {

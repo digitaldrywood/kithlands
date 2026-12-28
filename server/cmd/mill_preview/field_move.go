@@ -226,8 +226,14 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if site.Kind == "plumb" {
 		return f.plumbOption(site)
 	}
+	if site.Kind == "reedway" {
+		return f.reedwayOption(site)
+	}
 	if site.Kind == "ward_marker" {
 		return f.inkOption(site)
+	}
+	if site.Kind == "work_order" {
+		return f.workshopOption(site)
 	}
 	if site.Kind == "testimony" {
 		return f.testimonyOption(site)
@@ -612,8 +618,16 @@ func (f *fieldSession) interact() {
 			f.visitPlumb(site)
 			return
 		}
+		if site.Kind == "reedway" {
+			f.visitReedway(site)
+			return
+		}
 		if site.Kind == "ward_marker" {
 			f.visitInk(site)
+			return
+		}
+		if site.Kind == "work_order" {
+			f.visitWorkshop(site)
 			return
 		}
 		if site.Kind == "testimony" {

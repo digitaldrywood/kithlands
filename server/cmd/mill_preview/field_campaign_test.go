@@ -95,6 +95,7 @@ func (c *campaign) input(cmd fieldCommand) {
 	before := c.f.anchor()
 	wins, serial := c.f.Progress.Wins, c.f.LootSerial
 	items := len(c.f.Equipment)
+	c.beginRewardInput()
 	v := pulse(c.f, cmd)
 	if c.wear != nil {
 		c.wear.observe(c, cmd.Action, v.Events)
@@ -1809,6 +1810,9 @@ func (c *campaign) followOrchard() {
 }
 
 func (c *campaign) report(label string) {
+	if c.wear != nil {
+		c.wear.reportGold(c.t, label)
+	}
 	c.t.Helper()
 	c.t.Logf("%s %.1fs / %.1fs combat, %d encounters, %d actions, %.0fm walked, level %d (%d XP), minimum HP %d%%, %d downs, %d gold, %d aftershocks (%d hits)", label, c.f.Elapsed, float64(c.combat)/10, c.encounters, c.actions, c.walked, c.v.Level, c.v.XP, c.low, c.downs, c.v.Gold, c.aftershocks, c.echoHits)
 	if c.collectNearby {

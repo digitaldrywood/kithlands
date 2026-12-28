@@ -54,7 +54,7 @@
       "warning":"Stormbreak • Spread out or interrupt. Paired patrols strike in sequence."}
   },
   "origin":{"health":0.78,"minimumHP":[35,68,94],"minimumPower":[0,5,5],"damage":[0.6,0.76,0.84],"clear":"Outside the ring. Wait for the stun, then strike.","warning":"Move out of the circle or interrupt the cast"},
-  "tracking":{"hunter":"chain","animals":["wolf","bat","reef_mantis","kiln_newt"]},
+  "tracking":{"hunter":"chain","animals":["wolf","bat","reef_mantis","kiln_newt","hookjaw"]},
   "rested":{"per_day":50,"min_away_seconds":60,"radius":2.3},
   "vale_patrol_xp":{"duo":67,"trio":50},
   "levels":[0,24,65,132,224,350,510,700,925,1190,1640,2240,3000,3920,5020],
@@ -201,6 +201,7 @@
   },
   "foes":{
     "bat":{"ordinaryGearPercent":50,"goldEvery":8,"goldMultiplier":3,"goldPiles":4,"name":"Mill Bat","monster":"mill_bat","cast":"Diving strike","release":"dive","hp":45,"power":4,"aggro":4.4,"speed":2.4,"interval":2.1,"respawn":46,"xp":12,"gold":6},
+    "hookjaw":{"ordinaryGearPercent":50,"goldEvery":8,"goldMultiplier":3,"goldPiles":4,"name":"Hookjaw mudfish","monster":"wolf","model":"slime","cast":"Snapping lunge","release":"dive","hp":72,"power":5,"aggro":5,"speed":2.85,"interval":2.2,"respawn":55,"xp":16,"gold":9},
     "slime":{"ordinaryGearPercent":50,"goldEvery":8,"goldMultiplier":3,"goldPiles":4,"name":"Moss Jelly","monster":"slime","cast":"Acid surge","release":"acid","projectile":"acid","reach":4.5,"hp":54,"power":4,"aggro":4,"speed":1.8,"interval":2.6,"respawn":42,"xp":13,"gold":7},
     "warden_hound":{"clearEpicPercent":10,"repeatWound":true,"release":"briar","name":"Vesper, Keeper of the Orchard","model":"wolf","livery":"d6e7f4","monster":"wolf","cast":"Briar circle","hp":1705,"power":10,"aggro":6,"speed":3.6,"interval":2.3,"respawn":135,"xp":48,"gold":68,"boss":true,
       "phases":[{"name":"Briar circle","threshold":100,"radius":2.5,"windup":2.4,"interval":2.3,"frequency":3,"power":2},

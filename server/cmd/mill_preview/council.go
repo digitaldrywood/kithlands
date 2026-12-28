@@ -197,8 +197,14 @@ func (f *fieldSession) conversation() *councilCard {
 		if strings.HasPrefix(f.detourHost, "testimony_") {
 			return f.testimonyCard()
 		}
+		if strings.HasPrefix(f.detourHost, "order_post_") {
+			return f.workshopCard()
+		}
 		if strings.HasPrefix(f.detourHost, "ward_marker_") {
 			return f.inkCard()
+		}
+		if strings.HasPrefix(f.detourHost, "reedway_") {
+			return f.reedwayCard()
 		}
 		if strings.HasPrefix(f.detourHost, "plumb_") {
 			return f.plumbCard()
@@ -474,8 +480,16 @@ func (f *fieldSession) reply(action string) {
 		f.testimonyReply(c, action)
 		return
 	}
+	if strings.HasPrefix(action, "reply:work_order:") {
+		f.workshopReply(c, action)
+		return
+	}
 	if strings.HasPrefix(action, "reply:ink:") {
 		f.inkReply(c, action)
+		return
+	}
+	if strings.HasPrefix(action, "reply:reedway:") {
+		f.reedwayReply(c, action)
 		return
 	}
 	if strings.HasPrefix(action, "reply:plumb:") {
