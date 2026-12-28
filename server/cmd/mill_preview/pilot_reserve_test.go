@@ -115,3 +115,50 @@ func TestReserveIslands(t *testing.T) {
 		})
 	}
 }
+
+func TestReserveCrew(t *testing.T) {
+	root := os.Getenv("KITHLANDS_RESERVE_DIR")
+	if root == "" {
+		t.Skip("set KITHLANDS_RESERVE_DIR to the trio183.json directory")
+	}
+	dir := trialBandDir(t)
+	p, hold := reservePilot(t, filepath.Join(root, "trio183.json"), dir)
+	if p.f.Progress.Size != 3 || p.f.Leader != 0 || p.f.done("shoal_writ") {
+		t.Fatal("expected fresh trio at the Tidemarks")
+	}
+	start, xp, count := p.f.Elapsed, p.f.Progress.XP, len(p.f.Equipment)
+	prior := maps.Clone(p.f.PaidQuests)
+	pilotShoalLeads(p, dir, 1, map[string]int{"shoal_chain": 1, "shoal_reef": 2})
+	reserveGear(p, hold)
+	pilotLightship(p, dir, 1)
+	trialCheckpoint(p, dir)
+	reserveGear(p, hold)
+	for id, receipt := range p.f.PaidQuests {
+		if receipt.GearID != "" && prior[id].GearID == "" {
+			count++
+		}
+	}
+	if p.v.Level != 20 || p.wipes != 0 || p.f.Leader != 0 || len(p.f.Equipment) != count {
+		p.fail("wrong return after switching leaders")
+	}
+	for lead, id := range []string{"shoal_master", "shoal_chain", "shoal_reef"} {
+		gear := p.f.PaidQuests[id].GearID
+		hero := p.f.Lineup[lead]
+		found := false
+		for _, g := range p.f.Equipment {
+			if g.ID != gear {
+				continue
+			}
+			found = true
+			wear := p.wear.items[g.ID]
+			if !g.Equipped || g.OwnerID != hero || g.Level < 15 || wear == nil || wear.worn <= 0 || wear.source != "quest" {
+				t.Fatal("missing earned companion upgrade", id, hero, g.ID)
+			}
+			t.Logf("Hand-in %s L%d %s %s %.1fs worn", hero, g.Level, id, g.Name, wear.worn)
+		}
+		if !found {
+			t.Fatal("missing payout", id)
+		}
+	}
+	t.Logf("Crew return %.1fs earned %d lifetime %d low HP %d%% downs %d", p.f.Elapsed-start, p.f.Progress.XP-xp, p.f.Progress.XP+hold.Company, p.low, p.downs)
+}

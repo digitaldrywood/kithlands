@@ -37,6 +37,10 @@ func TestShoalCrossings(t *testing.T) {
 }
 
 func pilotShoals(p *pilgrimage, dir string, side int) {
+	pilotShoalLeads(p, dir, side, nil)
+}
+
+func pilotShoalLeads(p *pilgrimage, dir string, side int, leads map[string]int) {
 	c := p.campaign
 	d := c.f.secondToll.shoals
 	if len(d.Jobs) == 0 {
@@ -128,6 +132,14 @@ func pilotShoals(p *pilgrimage, dir string, side int) {
 			pierChoice(c, shoalReturn, ":cross")
 		}
 		mintGuide(p, q.ID, q.NPC, true)
+		prior := c.f.Leader
+		recipient, switchLead := leads[q.ID]
+		if switchLead {
+			c.input(fieldCommand{Leader: &recipient})
+			if c.f.Leader != recipient {
+				c.fail("cannot lead for " + q.ID)
+			}
+		}
 		c.visit(q.NPC)
 		if d.Slots[q.ID] == "" {
 			c.claim(q.ID)
@@ -143,6 +155,12 @@ func pilotShoals(p *pilgrimage, dir string, side int) {
 				c.fail("missing gear")
 			}
 			c.turn("equip:" + gear)
+		}
+		if switchLead {
+			c.input(fieldCommand{Leader: &prior})
+			if c.f.Leader != prior {
+				c.fail("lost prior leader after " + q.ID)
+			}
 		}
 		if !c.f.done(q.ID) {
 			c.fail("not paid")

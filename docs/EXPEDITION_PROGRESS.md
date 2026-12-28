@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Companion comparisons on the level 20 trial
+
+The island replay with two manual leader switches and a return to Alden completed in 1,140.3 simulated seconds with a 69% health low and no downs. Five reward comparisons now check both the new wearer’s actual stats and the original leader’s remaining bonuses. In the Coal run with remote fitting, Rook used the gloves for 631.9 seconds and Mira got just 4.6 seconds with the necklace before the route ended. The first upgrade came 963 seconds into the run. Combat and reward spacing remain under review.
+
 ## December 28 · Choose a companion at the counter
 
 Eligible level 10+ keepsakes with a choice of stats let you preview and fit a reward for another active member while the leader keeps control. A [browser run at Linn’s counter](proofs/expedition-fitpilot-glryyOtu/fitpilot.webp) compared Alden, Rook and Mira, selected the Heron ring, inspected it and equipped it on Mira. Her power rose from 3 to 10 and armor from 2 to 3. A staged level 14 save provided the encounter. The server checks cover stale selections, unconfirmed previews, competing batch actions and reload.
