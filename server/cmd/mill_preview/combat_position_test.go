@@ -912,6 +912,7 @@ func TestBacklineWithdrawal(t *testing.T) {
 			t.Run(fmt.Sprint(member, "/", shape), func(t *testing.T) {
 				f := marchingTrio(t)
 				f.Formation = shape
+				f.storyHosts = nil
 				e := positionParty(f, point{X: 3})
 				e.Kind = "wolf"
 				f.Members[member] = point{X: 5.5}
