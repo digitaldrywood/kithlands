@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Solo healing and party pressure
+
+An effective direct heal pauses normal mana recovery for five seconds in solo combat. The remaining delay survives save and reload. Party healing, life drain, wasted heals and food are unchanged. TestPilotCombatGateSolo and TestPilotCombatGateParty replayed 78 scenarios. Six of twelve solo classes went down against both quarry guards. All twelve survived a prompt retreat. Spring Keeper finished the pair with 10.6 mana and Oathkeeper with 64.2. The trio finished at 62% minimum health.
+
+KITHLANDS_HOMECOMING=1 TestPilotHomecoming replayed eight fresh solos and three fresh parties for 8,461.6 simulated seconds combined. The routes overlap. All finished six local jobs, including the three return quests. Kest, Vara and Oren parties reached minima of 72%, 57% and 63%. No downs in this run. Solo results vary across runs. The Mac headless creation and first quest reload passed and the browser pack matched the deployed build. Human timings and sustained party challenges remain open.
+
 ## December 28 · A supplier for the second pier
 
 Z01.14–17 and TR02.B are integrated. [Browser views](proofs/expedition-suppliers-4ldQG67I/suppliers.webp) show the rescue post, kiln, crew and stall. F favors the tracked job over unrelated nearby work. More retains the other choices. TR01.B and TR03.B passed isolated tests above the cap and await playable routes.

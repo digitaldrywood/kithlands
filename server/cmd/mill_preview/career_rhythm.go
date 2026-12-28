@@ -253,6 +253,7 @@ func (f *fieldSession) prioritizeHeal(i int, target *foeState, canHit bool) bool
 }
 
 func (f *fieldSession) clearRhythms() {
+	delete(f.Cooldowns, soloHealingPause)
 	delete(f.Cooldowns, "solo-mend")
 	for key := range f.Cooldowns {
 		if strings.HasPrefix(key, "follow:") {

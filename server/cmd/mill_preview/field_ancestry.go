@@ -70,7 +70,7 @@ func (f *fieldSession) useHeritage(s ancestralSkill) {
 			if s.ID == "moonwell" {
 				f.Mana[i] = min(100, f.Mana[i]+float64(s.Strength))
 			} else {
-				f.heal(owner, i, f.tideBurst(s, owner))
+				f.directHeal(owner, i, f.tideBurst(s, owner))
 			}
 		}
 	case "caldera":

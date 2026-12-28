@@ -10,6 +10,7 @@ import (
 )
 
 const (
+	soloHealingPause  = "solo:healing-pause"
 	patrolAssistRange = 8
 	engageRange       = 26
 	scoutRange        = 14.0
@@ -205,11 +206,17 @@ func (f *fieldSession) spendMana(i int, cost float64) {
 func (f *fieldSession) manaDelay(i int, needed float64, bonus int) float64 {
 	rule := f.rules.ManaRecovery
 	slow := rule.Casting + float64(bonus)
-	wait := 0.
-	if f.Cooldowns["mana:"+f.Lineup[i]] > 0 && f.inBattle() {
-		wait = min(needed/slow, f.Cooldowns["mana:"+f.Lineup[i]])
+	if needed <= 0 {
+		return 0
 	}
-	return wait + max(0, needed-wait*slow)/(rule.Full+float64(bonus))
+	full := rule.Full + float64(bonus)
+	if !f.inBattle() {
+		return needed / full
+	}
+	pause := f.healingPause()
+	restricted := max(0, f.Cooldowns["mana:"+f.Lineup[i]]-pause)
+	wait := min(needed/slow, restricted)
+	return pause + wait + max(0, needed-wait*slow)/full
 }
 
 func (f *fieldSession) startCooldown(s fieldSkill) {
@@ -748,6 +755,21 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		s.Message += " • " + notice
 	}
 	f.dirty = true
+}
+
+func (f *fieldSession) healingPause() float64 {
+	if f.Progress.Size != 1 {
+		return 0
+	}
+	return f.Cooldowns[soloHealingPause]
+}
+
+func (f *fieldSession) directHeal(source, target, amount int) {
+	before := f.Progress.HP[target]
+	f.heal(source, target, amount)
+	if f.Progress.Size == 1 && f.Progress.HP[target] > before && f.inBattle() {
+		f.Cooldowns[soloHealingPause] = f.rules.ManaRecovery.Seconds
+	}
 }
 
 func (f *fieldSession) heal(source, target, amount int) {
@@ -1543,6 +1565,7 @@ func (f *fieldSession) fight(dt float64) {
 		f.Progress.Picked = false
 	}
 	f.Shield = max(0, f.Shield-dt)
+	paused := min(dt, f.healingPause())
 	var restricted [enemyID]float64
 	for i := range f.Progress.Size {
 		restricted[i] = min(dt, f.Cooldowns["mana:"+f.Lineup[i]])
@@ -1640,7 +1663,7 @@ func (f *fieldSession) fight(dt float64) {
 		rule := f.rules.ManaRecovery
 		gain := dt * (rule.Full + float64(regen))
 		if closest != nil {
-			gain -= restricted[i] * (rule.Full - rule.Casting)
+			gain -= paused*(rule.Full+float64(regen)) + max(0, restricted[i]-paused)*(rule.Full-rule.Casting)
 		}
 		f.Mana[i] = min(fieldMaxMana, f.Mana[i]+gain)
 		speed := f.attackSpeed(i, haste, f.Haste > 0)
@@ -1662,7 +1685,7 @@ func (f *fieldSession) fight(dt float64) {
 			if ally := f.automaticPatient(i, target, threshold); ally >= 0 {
 				level := f.heroLevel(f.Lineup[i])
 				f.decisions[i] = "Healing"
-				f.heal(i, ally, basicHealAmount(level))
+				f.directHeal(i, ally, basicHealAmount(level))
 				f.Attack[i] = 3.2 - carry
 				f.spendMana(i, 7)
 				if f.Progress.Size == 1 {

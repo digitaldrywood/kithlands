@@ -901,7 +901,7 @@ func (f *fieldSession) castMendFor(level int, automatic bool, patient string) {
 				f.Attack[i] = max(0, f.Attack[i]-a.Seconds)
 			}
 		}
-		f.heal(i, target, amount)
+		f.directHeal(i, target, amount)
 	}
 }
 
