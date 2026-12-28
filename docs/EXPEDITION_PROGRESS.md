@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · The Wrong Light · pilot inquiry
+
+In the level 20 copy, the papers and seal routes expose different frauds. The optional lookout choice carries through to a rescue and a free crossing to the pilot's home. The regular ferry remains available. [Browser check](proofs/expedition-tidemark-idi3esr3/pilot.webp) selected Orrick, confirmed Shale Bank and checked the updated mast objective and patient rescue. The alternate licensed boat offered Dobbin's route to Cod's End. Earned post-Mint runs took 1,069.3 seconds solo and 924.0 as a trio including 149.4 and 117.2 for the investigation. Neither party went down. No extra XP or new brief for this branch.
+
 ## December 28 · The honest measure · Z04.27
 
 A smith who stitched the kiln can follow the payroll evidence through Cora's assay, spend one nightsteel and two crystals and fit one epic off-hand at Linn. No XP or gold payout. On the private trio route the full smith sequence took 361.7 simulated seconds including 122.6 from the offer. Checked the two pay histories, invalid evidence, bag space, all legal fittings and persistence. In the [browser](proofs/expedition-measure-25bOOmTx/measure.webp) I changed Rowan's shield to Mira's codex, chose Heron and equipped it. Armor rose from 2 to 15 and Moondrop activated. The planning check now covers 359 briefs. This is trial evidence only.

@@ -168,7 +168,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.36 shoal_call | Level 16 after .35 | Repeat the lantern call on the bell and count the empty beds. | 530 XP, 23 gold |
 | Z03.37 shoal_pitch | Level 17 after .36 | Remove the hull splitter and patch the keel before the pitch cools. | 510 XP, 24 gold |
 | Z03.38 shoal_tow | Level 17 after .37 | Rig the chair and bring both deckhands ashore one at a time. | 550 XP, 24 gold |
-| Z03.39 shoal_reef | Level 17 after .38 | Expose the false pilot and restore the ferry light. Earn a mantle. | 585 XP, 24 gold |
+| Z03.39 shoal_reef | Level 17 after .38 | Trace the forged light with the earlier evidence. Optionally train a pilot whose home port opens after a rescue. Earn a mantle. | 585 XP, 24 gold |
 | Z03.40 shoal_post | Level 18 after .39 | Set a priority rule for the rescue boats and seal the licence. | 625 XP, 25 gold |
 | Z03.41 shoal_hold | Level 18 after .40 | Salvage the first ship’s flour and stack only dry sacks. | 600 XP, 28 gold |
 | Z03.42 shoal_rig | Level 18 after .41 | Recover the blocks and balance the cradle ropes before lifting. | 630 XP, 28 gold |

@@ -26,6 +26,7 @@ const (
 
 type tidalShoals struct {
 	Lightship lightshipDef
+	Inquiry   shoalInquiry
 	Shore     struct{ Press, Ruling, Giving, Portions []string }
 	Shoals    struct {
 		fieldRect
@@ -148,6 +149,9 @@ func (f *fieldSession) checkShoals() error {
 		if f.material(item).ID == "" {
 			return fmt.Errorf("missing shore stores %s", item)
 		}
+	}
+	if err := f.checkInquiry(); err != nil {
+		return err
 	}
 	return f.checkLightship()
 }
@@ -276,6 +280,10 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 				s.Retry = d.Miss
 			}
 		}
+	case 8:
+		if n == 2 {
+			return f.inquiryStep(s)
+		}
 	case 11:
 		if f.Marks[shoalFirst] == 2 {
 			s = j.Reverse[n]
@@ -348,8 +356,15 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 				q.Coda = d.Shore.Giving[f.shoalIndex("tidal:relief")]
 			case 14:
 				q.Coda = d.Lightship.Glass[f.shoalIndex(lightLens)]
+			case 8:
+				if f.Marks[shoalWatch] != 0 {
+					q.Coda = d.Inquiry.Watches[f.shoalIndex(shoalWatch)].Letter
+				}
 			case 9:
 				q.Coda = d.Office[f.shoalIndex(shoalFirst)]
+				if f.Marks[shoalWatch] != 0 && f.Marks[shoreSafe] == 0 {
+					q.Coda += " " + d.Inquiry.Lead
+				}
 			}
 			if q.Coda != "" {
 				q.ReadyLine += " " + q.Coda
@@ -420,6 +435,7 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 	if i >= 0 {
 		s := f.shoalStep(i, n)
 		c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
+		c.Pilots = i == 8 && n == 2 && f.Marks[shoalInquiryStage] == 2
 		if s.Retry != "" && f.Marks["retry:"+site.ID] > 0 {
 			c.Question = s.Retry
 		}
@@ -427,7 +443,7 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 			add("splice", d.Lightship.Rig)
 		}
 		for k, v := range s.Choices {
-			add(fmt.Sprintf("%d:%d:%d", n, k, f.shoalToken()), v)
+			add(fmt.Sprintf("%d:%d:%d", n, k, f.inquiryToken(i)), v)
 		}
 		return c
 	}
@@ -450,12 +466,19 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 			c.Clue = d.Office[f.shoalIndex(shoalFirst)]
 		}
 		add("cross", label)
+		if site.ID == lightFerry && f.Marks[shoalWatch] != 0 {
+			f.quayCard(c, add)
+		}
 	}
 	return c
 }
 
 func (f *fieldSession) shoalReply(site, verb string) {
 	f.detourHost = ""
+	if site == lightFerry && strings.HasPrefix(verb, "watch:") {
+		f.quayReply(verb)
+		return
+	}
 	if verb == "cross" {
 		if dest, _ := f.shoalCrossing(site); dest != "" {
 			f.warpInFormation(f.place(dest).point)
@@ -480,7 +503,7 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		return
 	}
 	k := slices.IndexFunc([]int{0, 1}, func(k int) bool {
-		return verb == fmt.Sprintf("%d:%d:%d", n, k, f.shoalToken())
+		return verb == fmt.Sprintf("%d:%d:%d", n, k, f.inquiryToken(i))
 	})
 	if k < 0 || k >= len(s.Choices) {
 		return
@@ -534,6 +557,8 @@ func (f *fieldSession) shoalReply(site, verb string) {
 			return
 		}
 		delete(f.Marks, shoalUntil)
+	case i == 8 && n == 2 && f.inquiryTurn(k):
+		return
 	case i == 9 && n == 1:
 		f.Marks[shoalFirst] = k + 1
 	case i == 12 && n == 2:
@@ -560,6 +585,7 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		f.Progress.Message = s.Retry
 		return
 	}
+	delete(f.Marks, "retry:"+site)
 	f.questItem(q.Event, 1)
 	f.Progress.Message = q.ReturnNote
 	if n+1 < q.Goal {

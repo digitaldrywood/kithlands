@@ -128,6 +128,41 @@
   {"id":"shore_hound","name":"Smoke hound","kind":"wolf","level":14,"x":66,"z":684,"to_x":68,"to_z":685,"wild":true,"bonusHP":204,"livery":"b4705e","opener":{"name":"Scalding bite","warning":"Guard or move aside to avoid the bite.","windup":2.46,"radius":3.16,"reach":6.8,"impact":11,"recovery":1.87,"woundOnHit":true}},
   {"id":"shore_clerk","name":"The tally thief","kind":"goblin","level":14,"x":-66,"z":682,"to_x":-64,"to_z":683,"wild":true,"bonusHP":193,"livery":"a68232","opener":{"name":"Flying rivets","warning":"Leave the spray of rivets.","windup":2.46,"radius":3.16,"reach":6.8,"impact":11,"recovery":1.87,"woundOnHit":false}}
  ],
+ "inquiry":{
+  "open":"Trace the false light · optional",
+  "lead":"Look for our distress call at Saffron Quay’s pilot boat.",
+  "evidence":[
+   {"site":"toll_pier_shoal_rope","task":"Match Cairn’s toll papers to the wreck line in the east.","line":"The wreck’s name is Starling. A receipt in her line bag says she paid for a tow on the fifth. Cairn’s list has her wrecked on the sixth.","choices":["Clear the tow company","Keep the dated receipt"],"correct":1,"retry":"Who sold a tow the day before the wreck?"},
+   {"site":"toll_pier_shoal_keel","task":"Check the false seal against the keel tag in the west.","line":"The forged seal Cairn saved has a split tail on its fish. The tow company’s lead tag bears that same split. The port inspector’s fish is whole.","choices":["Take the tow tag","Take the port tag"],"correct":0,"retry":"Match the split tail on the false seal."}
+  ],
+  "hire":{"site":"toll_pier_shoal_coast","task":"Choose a deckhand to train at the coast ferry.","line":"Beck • Those lads you pulled off the wreck saw the tow men light the decoy. I can pay one to keep watch. Dobbin knows the fog off Cod’s End. Orrick grew up on Shale Bank.","choices":["Dobbin · Cod’s End ferry","Orrick · Shale Bank ferry"]},
+  "watches":[
+   {
+    "letter":"Dobbin signed his statement. He’s still wearing the bell key round his neck.",
+    "berth":"toll_pier_shoal_bank","passage":"Ride with Dobbin to Cod’s End · Free",
+    "report":"Dobbin brings the boat alongside. He tosses you a coil of rope. “Tie her off, will you? I’m due back at Cod’s End. You coming?”",
+    "guide":[
+     {"site":"toll_pier_shoal_reef","task":"Teach Dobbin the flood bell on the western walk.","line":"Dobbin • That packet’s heading for the old light. It’s one stroke to stop her and two to bring her in. Shall I ring?","choices":["One stroke","Two strokes"],"correct":0,"retry":"Stop her short of the reef."},
+     {"site":"toll_pier_shoal_rock","task":"Read the running tide at the west ledge.","line":"A cork drifts left across the gap. The packet needs to hold the middle as she comes through.","choices":["Aim left of the gap","Aim right of the gap"],"correct":1,"retry":"Aim against the drift. The tide will bring her back."},
+     {"site":"toll_pier_shoal_reef","task":"Ring the packet through with Dobbin at the flood bell.","line":"Dobbin • He’s got the bow where you told him. Water enough under her now. What’s the call to bring him in?","choices":["Two strokes","One stroke"],"correct":0,"retry":"One to stop, two to come in."}
+    ]
+   },
+   {
+    "letter":"Orrick drew the tow men’s faces for court. I’d know either of them a mile off.",
+    "berth":"toll_pier_shoal_kite","passage":"Ride with Orrick to Shale Bank · Free",
+    "report":"Orrick nudges the bow against the wharf. “You should’ve seen us from the mast. We had a foot to spare. I’m bound for Shale if you fancy the ride.”",
+    "guide":[
+     {"site":"toll_pier_shoal_flag","task":"Teach Orrick the shutter at the eastern signal mast.","line":"Orrick • A steady lamp means come in. A blinking one means heave to. That packet’s still making for the rocks.","choices":["Hold the shutter open","Blink the lamp"],"correct":1,"retry":"Hold the packet offshore until you’ve read the tide."},
+     {"site":"toll_pier_shoal_rope","task":"Read the tide from the eastern wreck line.","line":"Orrick faces the incoming boat. The current sweeps foam to his right. He must wave the packet to his left to compensate. Which way should the skipper turn?","choices":["Left from the boat","Right from the boat"],"correct":1,"retry":"They face each other. Orrick’s left is the skipper’s right."},
+     {"site":"toll_pier_shoal_flag","task":"Bring the packet in from the eastern signal mast.","line":"Orrick • She’s lined up. I can see the skipper watching me through his glass. What’s our signal to come in?","choices":["Hold the shutter open","Blink the lamp"],"correct":0,"retry":"Blink to stop, steady to come in."}
+    ]
+   }
+  ],
+  "rescue":[
+   {"site":"toll_pier_shoal_pilotboat","task":"Land the meal boat before she grounds.","line":"The lookout signals for help. Sacks have shifted to the bow. It’s low in the water and the stern’s so high the rudder barely bites.","choices":["Move sacks aft","Stack sacks forward"],"correct":0,"retry":"Put weight over the rudder at the stern."},
+   {"site":"toll_pier_shoal_pilotboat","task":"Bring the sick ashore at Saffron Quay.","line":"Your lookout signals two stretchers aboard. The tide has dropped below the wharf. The ladder hangs clear but the floating steps have drifted out of reach.","choices":["Send them up the ladder","Haul in the floating steps"],"correct":1,"retry":"The stretchers must stay level."}
+  ]
+ },
  "jobs":[
   {"quest":{"id":"shoal_writ","level":15,"name":"A bill for the dead","npc":"salt_clerk","icon":"fish","xp":390,"gold":22,"description":"Tamsin • My father’s been buried nine years. This morning he got a bill for three nets and a boat. The packet east of me brought it from Kite Island. Ask Cairn to let you see the warrants.","readyLine":"That ink runs in fresh water. Our clerks use lampblack and oil. Someone’s collecting a second time.","returnNote":"Return to Tamsin by the Saltglass landing.","benefit":"Follow the consequences of your ruling to the Tidemarks."},"steps":[{"site":"toll_pier_shoal_case","task":"Take the packet east of Tamsin and inspect the warrants south of Cairn.","line":"Each slip has a fish scratched across one corner.","choices":["Lift one by the edge"]},{"site":"toll_pier_shoal_pot","task":"Compare the fishing tags west of the warrants.","line":"The 4 on the tag has a broken leg. The same nick appears on every bill.","choices":["Take a rubbing"]},{"site":"toll_pier_shoal_booth","task":"Test the ink at the bond booth east across the quay.","line":"A damp thumb draws a blue line through the signature.","choices":["Blot the page"]}],"reverse":[{"site":"toll_pier_shoal_booth","task":"Compare the wax at the old bond booth east of Cairn.","line":"A fish cut in the wax has one eye. The customs seal has two.","choices":["Keep the wax"]},{"site":"toll_pier_shoal_pot","task":"Look for a matching cut on a fish pot west across the quay.","line":"The red pot has a one-eyed fish for a latch. The collector stamped the bills here.","choices":["Take the latch"]}]},
   {"quest":{"id":"shoal_snag","level":15,"name":"A chain under strain","npc":"shoal_pilot","icon":"fish","xp":430,"gold":22,"description":"Cairn • The collector cut the ferry loose. The chain still runs through the spillway. If you can free the west end, I can haul the punt back.","readyLine":"That hook is longer than my arm. Good. I’ve got a job for it.","returnNote":"Bring the hook to Cairn on Kite Island.","benefit":"Recover a tool from the east pier and release the chain."},"steps":[{"site":"toll_pier_shoal_hook","task":"Take the salvor’s hook on the east pier. Watch for a hound.","line":"The hook holds a coil under tension. A retaining pin sticks out of its socket.","choices":["Pull the pin","Ease the coil"],"correct":1,"retry":"Take the weight off the pin first."},{"site":"toll_pier_shoal_case","task":"Check the chain number at the warrant box.","line":"The brass plate reads forty-six. A hook stamped forty-nine hangs next to it.","choices":["Remember 46"]},{"site":"toll_pier_shoal_cable","task":"Clear the west spillway. Beware of the chain runner.","line":"Two chains pass through the grate. One holds the ferry. The other holds the gate open.","choices":["Free 46","Free 49"],"correct":0,"retry":"Check the number by Cairn."}],"reverse":[]},
