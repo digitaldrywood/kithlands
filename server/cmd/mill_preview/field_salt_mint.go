@@ -24,7 +24,8 @@ const (
 )
 
 type saltMint struct {
-	Mint struct {
+	Dispute mintDispute
+	Mint    struct {
 		fieldRect
 		Name string
 	}
@@ -81,6 +82,9 @@ func (f *fieldSession) inMint(at point) bool { return f.secondToll.mint.Mint.ins
 
 func (f *fieldSession) checkSaltMint() error {
 	d := &f.secondToll.mint
+	if err := f.checkDispute(); err != nil {
+		return err
+	}
 	for _, item := range []string{d.Crystal, d.Salvage[0], d.Salvage[1]} {
 		if f.material(item).ID == "" {
 			return fmt.Errorf("missing mint reward %s", item)
@@ -163,6 +167,9 @@ func (f *fieldSession) mintStep(i, n int) riverStep {
 			s.Line = d.Paths[k-1] + " " + s.Line
 		}
 	}
+	if i == 4 && n == 1 {
+		return f.disputeStep(s)
+	}
 	if i == 4 && n == 0 {
 		s.Line = d.Stamps[f.mintLedger()] + " " + s.Line
 	}
@@ -190,6 +197,9 @@ func (f *fieldSession) mintBook(book []questDef) []questDef {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 			if k := f.Marks[mintWages]; i == 4 && (k == 1 || k == 2) {
 				q.ReadyLine += " " + d.Payments[k-1]
+				if route := f.disputeOutcome(); route != nil {
+					q.ReadyLine += " " + route.Receipt
+				}
 			}
 		} else {
 			s := f.mintStep(i, n)
@@ -224,6 +234,9 @@ func (f *fieldSession) mintAccess() bool {
 func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.mint
 	c.Quest, c.Question = d.Mint.Name, site.Name
+	if f.disputeCard(site.ID, c, add) {
+		return c
+	}
 	switch site.ID {
 	case mintLift:
 		if !f.mintAccess() {
@@ -239,6 +252,9 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 		add("ascend", d.Above)
 		if f.done(d.Jobs[4].Quest.ID) {
 			add("quay", d.Quay)
+			if route := f.disputeOutcome(); route != nil {
+				c.Clue = route.Receipt
+			}
 		}
 		return c
 	case d.Jobs[3].Steps[0].Site:
@@ -278,6 +294,10 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 func (f *fieldSession) mintReply(site, verb string) {
 	f.detourHost = ""
 	d := &f.secondToll.mint
+	if strings.HasPrefix(verb, "dispute:") {
+		f.disputeReply(site, verb)
+		return
+	}
 	switch verb {
 	case "leave":
 		return

@@ -82,6 +82,8 @@ static func place(land, site: Dictionary) -> void:
 	at.y = land.footing.height(at)
 	var key: String = site.id.trim_prefix("toll_pier_mint_")
 	var c := Carving.new(site.id)
+	if key == "cast":
+		at += Vector3(.75, 0., -1.25)
 	if key == "return":
 		_walls(land)
 	for i in 3:

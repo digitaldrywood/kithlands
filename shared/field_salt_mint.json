@@ -49,6 +49,27 @@
  "refund":4,"debit":3,"crack":"The die cracks · Vell loses %d health","recover":"Vell melts your payment · restores %d health","dry":"Dry press · Vell cannot recover health",
  "paths":["Settling valve closed. Vell can no longer heal.","Boiler vented. Vell’s final sweep is narrower."],
  "stamps":["A published list already gives the families a receipt. Edda can match the names in public.","The debts are sealed. Edda can pay by number without opening Jessa’s book.","Edda still has the old tally strips. Pay the workers by their marks."],
+ "dispute":{
+   "open":"Trace the missing share",
+   "wheel":{"site":"toll_pier_mint_cast","task":"Fit the split tally at the blanking wheel south of the window.","line":"Imrie kept the half with five teeth. Match it to blank 5. The wheel wraps from 7 to 1. A chalk arrow points to %d.","choices":["Advance three teeth","Reverse two teeth"]},
+   "target":5,
+   "teeth":7,
+   "turns":[3,-2],
+   "hearing":{"site":"toll_pier_mint_cast","task":"Hear Imrie at the blanking wheel.","line":"Imrie • Put me on the roll and I can keep my apprentice. The collector can find me, too. Pay me by number and I can leave on Maud’s boat tonight. Who’ll teach the girl?","choices":["Name her · trolley to the trial die","Use a number · boat to Maud"]},
+   "reconsider":"Go back to Imrie before signing",
+   "routes":[
+     {"proof":{"site":"toll_pier_mint_writ","task":"Reinstate Imrie on the west pay roll at the Counterwalk.","line":"Imrie’s apprentice has kept a thumb on the page. A line through the cross restores a worker. A line through the name closes the account. Signing here is final.","choices":["Strike the name","Strike the cross"],"correct":1,"retry":"The girl covers the name. “It’s the cross you want.”"},
+      "close":"Pay Imrie on the roll","settlement":"Imrie signs the roll. Her apprentice helps lift the second purse onto the pan.",
+      "receipt":"Imrie has her bench back. Her apprentice runs the shift trolley from the pay window.",
+      "posted":"Two names on the morning rota. The girl has signed her own for the first time. She rings the trolley bell twice.",
+      "ride":"Ride to the trial die","destination":"toll_pier_mint_test"},
+     {"proof":{"site":"toll_pier_mint_stamp","task":"Issue a bearer’s slip at the east pay stamp on the Counterwalk.","line":"A night boat takes the numbered half. The collector keeps the stub. A name on either piece gives Imrie away. Stamping here is final.","choices":["Stamp both with the tally number","Sign the stub in her name"],"retry":"Maud reads every stub before she casts off. Keep the name off both halves."},
+      "close":"Pay the bearer","settlement":"A boatman collects Imrie’s pay by number and leaves the apprentice her teacher’s tools.",
+      "receipt":"Maud took Imrie aboard. The night boat now calls at the pay window.",
+      "posted":"A rolled apron hangs from the empty peg. Its pocket holds a note for the girl. “The small hammer is yours. Don’t lend it out.”",
+      "ride":"Sail to Maud on Chain Walk","destination":"salt_netkeeper"}
+   ]
+ },
  "payments":["The sickroom sent you a sage compress.","The kitchen sent you a hot pike from the pan house."],
  "narrow":1.1,
  "phases":[
@@ -88,7 +109,7 @@
     "description":"Edda • I can get the night crew paid before the next boat leaves. The kitchen and the sickroom both have outstanding bills. Which gets the first purse? Leave it at the window and take the other bag to the receiving pan.",
     "readyLine":"You should see the way Linn checks every coin now. Give her my regards on the surface.","returnNote":"Tell Edda both purses are settled.","benefit":"Settle the lost wages. The cage opens a direct return to Saffron Quay even if you leave Vell alone."},
     "steps":[
-      {"site":"toll_pier_mint_pay","task":"Set the first purse on the pay window southeast of Edda.","line":"Both bills will be paid. The first crew will send a small parcel back.","choices":["Sickroom · sage compress","Kitchen · hot pike"]},
-      {"site":"toll_pier_mint_weigh","task":"Deliver the other purse to the receiving pan on the west side.","line":"Edda has signed both slips. A handful of silver dust remains on the pan.","choices":["Close the wage book"]}]}
+      {"site":"toll_pier_mint_pay","task":"Set the first purse on the pay window southeast of Edda.","line":"Both crews will be paid. Whoever gets the first purse sends a parcel back. Check the tally at the other pan.","choices":["Sickroom · sage compress","Kitchen · hot pike"]},
+      {"site":"toll_pier_mint_weigh","task":"Deliver the other purse to the receiving pan on the west side.","line":"Thirty crosses on the roll. Only twenty-nine full tallies in the pan. Imrie left half a brass tally here. You can pay both crews now and leave her share in trust.","choices":["Pay both crews · hold Imrie’s share"]}]}
  ]
 }

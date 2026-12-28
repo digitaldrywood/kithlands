@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Imrie’s half tally
+
+Back Pay now lets you investigate a missing wage before settling with both crews. Match the brass tally and decide whether Imrie can keep her apprentice or leave without giving the collector her name. You can reconsider before signing the proof. The receiving pan, pay window and transport change with that decision. The original ending remains available. The extra route added 51.6 simulated seconds on a fresh solo run while preserving the payout, 5,255 XP and 726 gold.
+
+[Browser inspection](proofs/expedition-backpay-wv7hYNXz/backpay.webp) caught a clipped second choice and a wheel overlapping the hero. Both choices and all three Court larder bundles now fit at 1280 × 720 with touch enabled. Separate checks covered the two objectives, wrong proof, reconsideration, rides, reload and both settlements. Data validation, balance simulation and the targeted server suite passed.
+
 ## December 28 · Companion comparisons on the level 20 trial
 
 The island replay with two manual leader switches and a return to Alden completed in 1,140.3 simulated seconds with a 69% health low and no downs. Five reward comparisons now check both the new wearer’s actual stats and the original leader’s remaining bonuses. In the Coal run with remote fitting, Rook used the gloves for 631.9 seconds and Mira got just 4.6 seconds with the necklace before the route ended. The first upgrade came 963 seconds into the run. Combat and reward spacing remain under review.
