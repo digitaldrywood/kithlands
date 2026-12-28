@@ -913,7 +913,7 @@ func (f *fieldSession) attackTiming(phase fieldPhase, resonant bool) (fieldPhase
 
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
-	if f.holdStoneMite(e) || f.holdSilkHunter(e) {
+	if f.holdSnapclaw(e) || f.holdStoneMite(e) || f.holdSilkHunter(e) {
 		return
 	}
 	if e.ID == "toll_lookout" && !f.tollGuardActive() {

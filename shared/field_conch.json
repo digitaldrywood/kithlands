@@ -1,0 +1,64 @@
+{
+  "concert_shell":"fenn","host":"conch_board","profession":"Alchemy","hold":1.5,
+  "areas":[
+    {"id":"fenn_trail_conch_0","story":"fenn","name":"Bubble channel","x":-827,"z":-12,"w":9,"d":4},
+    {"id":"fenn_trail_conch_1","story":"fenn","name":"Old Concert Court","trail_label":true,"x":-834,"z":-12,"w":11,"d":10}
+  ],
+  "blocks":[],
+  "sites":[
+    {"id":"conch_board","name":"Pip’s pressure board","kind":"conch","story":"fenn","prop":"treasure","x":-835.5,"z":-2},
+    {"id":"conch_pearl","name":"Pearl door","kind":"conch","story":"fenn","prop":"treasure","x":-829,"z":-4},
+    {"id":"conch_fan","name":"Fan door","kind":"conch","story":"fenn","prop":"treasure","x":-820,"z":-4},
+    {"id":"conch_spiral","name":"Spiral door","kind":"conch","story":"fenn","prop":"treasure","x":-819,"z":4},
+    {"id":"conch_tank","name":"Public test tank","kind":"conch","story":"fenn","prop":"treasure","x":-824,"z":11.2},
+    {"id":"conch_plume","name":"Sinking plume","kind":"conch","story":"fenn","prop":"treasure","x":-824,"z":-8},
+    {"id":"conch_eddy","name":"Bubble channel","kind":"conch","story":"fenn","prop":"treasure","x":-828,"z":-12},
+    {"id":"conch_shell","name":"Old concert shell","kind":"conch","story":"fenn","prop":"treasure","x":-837,"z":-12},
+    {"id":"conch_grate","name":"Intake grate","kind":"conch","story":"fenn","prop":"treasure","x":-833,"z":-15}
+  ],
+  "patrols":[
+    {"id":"conch_crab_1","name":"Pearl snapclaw","kind":"slime","level":2,"x":-834,"z":-14,"to_x":-833,"to_z":-13},
+    {"id":"conch_crab_2","name":"Crown snapclaw","kind":"bat","level":2,"x":-832,"z":-14,"to_x":-833,"to_z":-14}
+  ],
+  "crabs":[
+    {"id":"conch_crab_1","variant":"hatchling","cast":"Pearl dash","radius":1.6,"windup":2.05,"reach":3.8},
+    {"id":"conch_crab_2","variant":"hunter","cast":"Crown lunge","radius":1.9,"windup":1.85,"reach":4.2}
+  ],
+  "doors":[
+    {"site":"conch_pearl","where":"northwest","line":"A string of white pearls hangs in the doorway. Someone has wedged a folded song sheet into the seam."},
+    {"site":"conch_fan","where":"northeast","line":"A pink coral fan curves over the lintel. Inside, two glassblowers have set their pipes down to listen."},
+    {"site":"conch_spiral","where":"southeast","line":"A child follows the spiral round and round with her finger. She stops at a hairline crack in the rim."}
+  ],
+  "bands":[
+    {"name":"Bell air","band":"amber","shape":"ring","note":"low","clue":"The sound settles in your ribs. The broadest curl of the shell is humming."},
+    {"name":"Reef mist","band":"blue","shape":"triangle","note":"middle","clue":"The two outer curls are still. The middle lip quivers under your fingers."},
+    {"name":"Pearl breath","band":"violet","shape":"square","note":"high","clue":"A thin whistle escapes from the smallest curl at the very tip."}
+  ],
+  "quests":[
+    {"id":"conch_whistle","level":1,"xp":12,"item":"reed","quantity":3,"reward":"Pressure gauge on loan",
+     "name":"A House That Whistles",
+     "hook":"The Pearl house whistled all through breakfast. Then two others joined in. My niece thinks they’re trying to sing her part. I’d like to know which way the air is moving before she starts teaching them the words.",
+     "goal":"Test all three doors around the vial square. Hold a reed still at each seam. Mark the two doors that pull the reed inside, then report to Pip’s board in the Pearl Crucible west of the square.",
+     "finish":"Two houses drawing in at once. That means something downstream is taking their air. Borrow my gauge. You can read the shape on the dial even when the water goes cloudy."},
+    {"id":"conch_bubbles","level":2,"xp":17,"item":"crystal","quantity":2,"reward":"Concert shell’s tuning note",
+     "name":"Bubbles Going Down",
+     "hook":"I spent half my apprenticeship chasing bubbles to the roof. Today I watched one drop straight past my shoe. Catch one under the gauge at either marked door. I want to know which air line it came from.",
+     "goal":"Take a reading at either marked door. Tidal lore or Alchemy can identify the gas on the spot. The public tank in the Pearl Distillery south of the square has a key for everyone. Follow the sinking bubbles north, then west into the Old Concert Court.",
+     "finish":"That shell used to call us in for rehearsal. We’d come up through the floor in a great rush of bubbles. There’s a grate under the north rim. If something’s lodged in it, the whole court will draw air."},
+    {"id":"conch_crabs","level":3,"xp":22,"reward":"Quiet houses and a working concert shell",
+     "name":"An Audience of Crabs",
+     "hook":"I felt a claw close on my pipe when I tried to clear the grate. Two sets of eyes blinked back at me. Play the shell’s own note to draw the first one out. Give the other a chance to show its face before you reach in.",
+     "goal":"Return to the concert shell. Strike the tuning note and sidestep the snapclaw’s rush. Draw out the second with another strike. When both are clear, close the intake grate north of the shell and return to Pip.",
+     "finish":"Hear that? Just the kettle. My niece stood in the doorway waiting for her house to join in, then finished the song herself. She’d love to hear you try it at the shell."}
+  ],
+  "inward":"The tip bends inward and disappears through the seam.",
+  "outward":"The tip brushes your sleeve. Air is pushing out of this house.",
+  "interrupted":"The reed slipped away from the seam. Stay close until it settles.",
+  "tank":{"site":"conch_tank","task":"Identify the gas at the Pearl Distillery’s test tank","line":"Pip’s key is pressed into the glass. Bell air carries an amber ring. Reef mist carries a blue triangle. Pearl breath carries a violet square.","hint":"Read the shape as well as the band. The key is stamped on the tank."},
+  "trail":[
+    {"site":"conch_plume","task":"Inspect the plume north of the vial square","line":"Tiny bubbles cling to the underside of a coral ledge. Larger bubbles drift up towards the surface. One small bubble slips beneath the ledge and drops into a narrow channel.","choices":["Follow the large bubbles up","Watch the small bubble sink"],"correct":1,"hint":"The missing air went down. Check under the ledge."},
+    {"site":"conch_eddy","task":"Follow the channel north to the fork","line":"A drift of scales settles on the eastern lip. To the west, a line of bubbles runs downhill so fast it pulls your reed along.","choices":["Follow the current west","Search beneath the scales"],"hint":"The scales are still. Follow the pull on the reed."}
+  ],
+  "shell":{"site":"conch_shell","task":"Feel for a tuning note at the shell","line":"Three curls rise from the floor. The broad curl sounds low, the middle one carries a speaking voice and the tip sounds high.","choices":["Low · broad curl","Middle · inner lip","High · narrow tip"],"hint":"Read the part of the shell that vibrates against your hand."},
+  "grate":{"site":"conch_grate","task":"Close the grate on the north edge of the court","line":"The snapclaws left a chip of shell under the lower hinge. A silver safety pin hangs above the bolt. The lid won’t sit flat while that chip is there.","choices":["Drive the pin into the raised bolt","Slide the chip out, lower the lid and pin it"],"correct":1,"hint":"The lid must lie flat before the pin goes in."}
+}

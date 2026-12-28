@@ -63,7 +63,7 @@ func (f *fieldSession) mendForecast(s fieldSkill, party []fieldMember) string {
 	}
 	switch count {
 	case 0:
-		if f.cutterInReach(s.Owner) {
+		if f.lessonPatientInReach(s.Owner) {
 			return f.lessonActor().Hint
 		}
 		if f.injured(f.Progress) < 0 {

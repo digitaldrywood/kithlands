@@ -421,6 +421,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 	if err := f.checkMiningLesson(); err != nil {
 		return err
 	}
+	if err := f.initFishingLesson(dir); err != nil {
+		return err
+	}
 	if err := f.initLeatherLesson(dir); err != nil {
 		return err
 	}
@@ -1473,6 +1476,7 @@ func (f *fieldSession) makeBatch(r fieldRecipe, personal bool) bool {
 			}
 			f.supplyLessonCraft(r)
 			f.leatherCraft(r)
+			f.fishingCraft(r)
 		}
 	}
 	if _, ok := f.school.Secondary[r.Profession]; ok && f.Studies != nil {
@@ -1555,9 +1559,9 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		f.recordHerbSample(site.ID)
 		f.recordSurveyCut(site.ID)
 		f.recordRouteSupply(n.Item, site.ID)
+		f.hook(site.ID)
 		f.discover(n.Profession, n.Item)
 		f.gatherTimber(n.Item)
-		f.hook(site.ID)
 		f.exposeSeam(site.ID)
 		if n.Seed != "" && f.Marks["croft:"+site.ID] == 0 {
 			stock := f.seed(n.Seed).Stock

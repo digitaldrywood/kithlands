@@ -23,7 +23,10 @@ type husbandryBook struct {
 	Guide, Nursery string
 	Rotation       int
 }
-type lineRun struct{ Turn, Offset, Step, Tension, Marks int }
+type lineRun struct {
+	Turn, Offset, Step, Tension, Marks int
+	Lesson                             string `json:",omitempty"`
+}
 type channels struct {
 	Turn, Start, Wet, Moves int
 	Prize, Rotated          bool
@@ -84,7 +87,7 @@ func (f *fieldSession) hook(site string) {
 	}
 	n := f.nextFarmTurn()
 	offset := int((uint64(f.Seed) + uint64(n)) % uint64(len(w.Pulls)))
-	f.Lines[site] = lineRun{Turn: n, Offset: offset, Tension: 4}
+	f.Lines[site] = lineRun{Turn: n, Offset: offset, Tension: 4, Lesson: f.lessonLine(site)}
 	f.Progress.Message += " • Second bite · Garden / Fish"
 }
 
@@ -128,6 +131,7 @@ func (f *fieldSession) drawLine(id string, turn int, op string) {
 	case "a":
 		f.give(item, w.Land)
 		f.Progress.Message = fmt.Sprintf("Landed %d %s", w.Land, f.material(item).Name)
+		f.landLessonFish(r.Lesson, id)
 	case "b":
 		xp := f.practice("Fishing", w.ReleaseXP)
 		f.Progress.Message = fmt.Sprintf("Released • Fishing +%d", xp)

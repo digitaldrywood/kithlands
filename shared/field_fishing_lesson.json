@@ -1,0 +1,30 @@
+{
+  "quest": {
+    "id": "second_bite",
+    "name": "The one that got away",
+    "npc": "warden",
+    "level": 3,
+    "icon": "fish",
+    "goal": 3,
+    "gold": 15,
+    "xp": 21,
+    "partyGuide": "Solo · Fishing",
+    "description": "Elin • You’ll get a little trout on your first cast. That’s the one my nephew brings home. The big one follows it up to the bank, takes a look at his hook and swims away. Tie a pinch of sage into a flax fly and pack it before you cast. When the second fish bites, see if you can bring it in. Keep both for supper.",
+    "objective": "Tie a silver fly at the camp workbench.",
+    "to": "bench",
+    "returnNote": "Tell Elin how you landed the second bite. Keep your fish.",
+    "readyLine": "So the trick was to let him have a little line? I’ll tell the boy. Take your catch to Hearthvale Kitchen. A brook trout goes in the broth with mint. Brown trout’s better fried with sage.",
+    "benefit": "Keep both catches and the fly’s opal scale",
+    "coda": "Elin ties her nephew a silver fly for his next trip."
+  },
+  "recipe": "field_fly",
+  "vendor": "market",
+  "materials": ["flax", "sage"],
+  "banks": ["millrace", "crossing"],
+  "shopping": "Bram sells flax and sage. You can also grow both at Sunspool Farm.",
+  "replace": "Your fly is gone. Tie another at the camp workbench before you cast.",
+  "pack": "Pack the silver fly in Garden › Fieldwork before fishing.",
+  "cast": "Cast at Willowbank or Pilgrim’s Crossing.",
+  "play": "Stay by the bank. Open Garden › Fish and keep tension between 1 and 7. Choose Land at the end.",
+  "retry": "Fish either trout bank again. You can finish without another fly."
+}

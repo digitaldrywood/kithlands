@@ -107,7 +107,7 @@
     "class": "bloom",
     "mode": "thorns",
     "actor": {"role":"Weaver","name":"Tavi","x":5.5,"z":21,"hp":4,"max_hp":16},
-    "thorns": {"burst":2.5,"lull":3.5},
+    "hazard": {"burst":2.5,"lull":3.5,"warning":"Thorns · Wait","retry":"One hand healed · Wait"},
     "distance": 6,
     "slot": "wrists",
     "quest": {
@@ -186,6 +186,33 @@
       "readyLine": "All thirty accounted for. Thirty-one, actually. A little grey lamb wandered in with ours. Take these boots. The smith put fresh rivets in the soles this morning.",
       "returnNote": "Report the stopped runner to Warden Elin.",
       "coda": "Elin sends a runner to ask whose lamb is missing."
+    }
+  },
+  {
+    "class": "barrier",
+    "mode": "volley",
+    "actor": {"role":"Courier","name":"Nell","x":16,"z":2,"hp":5,"max_hp":18},
+    "hazard": {"burst":2,"lull":6,"seal":3.5,"warning":"Hot cinders · Wait","retry":"Let the burn cool · Wait"},
+    "distance": 5,
+    "slot": "body",
+    "prize": "waxed_apron",
+    "quest": {
+      "id": "flying_cinders",
+      "name": "A second skin",
+      "npc": "warden",
+      "level": 3,
+      "icon": "barrier",
+      "partyGuide": "Field Alchemist · Solo",
+      "description": "Elin • The kiln door blew clean off its hinges. Poor Nell put her arm up just in time to save her face. Every few breaths another volley of cinders comes down on the road. Let the burn cool first, then seal it before the next lot hits.",
+      "objective": "Stand within 5 m of Nell just west of East road bend. Wait for the cast cue in the last 3.5 seconds of a lull. Finish {spell} before the cinders fall. No Alchemy training needed.",
+      "to": "east_cut",
+      "goal": 1,
+      "quality": 1,
+      "gold": 8,
+      "xp": 18,
+      "readyLine": "She came straight here to ask if the post had gone out. I had to sit her down myself. Here, take my old apron. The wax keeps a hot spill off your skin.",
+      "returnNote": "Tell Warden Elin that Nell’s burn is dressed.",
+      "coda": "Nell takes the afternoon off. Elin carries the post."
     }
   }
 ]

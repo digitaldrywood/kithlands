@@ -294,6 +294,7 @@ func (f *fieldSession) visitRoost(site fieldSite) {
 		if v.Side == "" {
 			return
 		}
+		f.events = append(f.events, fieldEvent{Kind: "market_bell", Target: site.ID, X: site.X, Z: site.Z})
 		delete(f.Refill, d.Hang.Site)
 		f.dirty = true
 		if site.ID != "roost_"+v.Side {

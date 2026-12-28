@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 28 · Old Concert Court
+
+B06 integrates H06.01–03, CL10.1 and TR10.A. All five fresh Fenn routes completed the pressure readings, restored the shell and went fishing. Barrier also healed between kiln volleys. Times in simulated seconds were 276.3 barrier, 245.0 spring, 255.0 frost, 260.4 anchor and 240.6 song. All reached level 4 without a down. No human timing yet. We still need to assess reading time, audio clarity and whether players spot the correct doors on their own.
+
+Coral obscured the gauge on the spiral door. Moving the dial above the arch made it visible from the approach. [Inspected dial, bubble trail and shell](proofs/expedition-concert-o6FZHFjo/concert.webp). Kest’s bells now play separate pitches and the concert shell sounds the chosen tuning note. Text and shape clues remain available with sound off.
+
+Reproduce with `cd server && go test ./cmd/mill_preview -run '^Test(Conch.*|Alchemist.*|PilotAlchemistFounders|CutterLesson|PilotDruidFounders|Fishing.*|FormationAtRegionalHosts|FieldSaves)$' -count=1 -v`. The filtered package suite, balance simulation and data checks passed. Earlier packets on codex/old-mill-3d include B04 at 128a95b96 and B05 at 85c48cf62.
+
 ## December 28 · Cliff Market
 
 B05 integrates H05.01–03, CL04.1 and TR06.A. The four founder routes completed the market investigation, crossed into the Vale and repaired the boots at level 5. Anchor also intercepted the runner. Simulated totals were 480.4s chain, 491.1s frost, 492.4s bloom and 498.7s anchor. None fell. Headless Chrome showed [the scales, east marten approach and repaired stall](proofs/expedition-cliff-TWjNAxq4/cliff.webp). The final latch and Sen’s hand-in are separate. Stall purchases, failed clappers and return visits have regression checks.

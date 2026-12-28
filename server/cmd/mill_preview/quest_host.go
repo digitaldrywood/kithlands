@@ -187,6 +187,7 @@ func (f *fieldSession) huntStatus(h wildHunt) string {
 func (f *fieldSession) questHosts() map[string]string {
 	hosts := make(map[string]string)
 	f.roostHosts(hosts)
+	f.conchHosts(hosts)
 	f.plumbHosts(hosts)
 	f.apiaryHosts(hosts)
 	f.nurseryHosts(hosts)

@@ -50,6 +50,9 @@ func (f *fieldSession) pendingWatch(home string) *journalEntry {
 	if home == f.roost.Home {
 		return f.pendingRoost(home)
 	}
+	if home == f.conch.Home {
+		return f.pendingConch(home)
+	}
 	if home == f.plumb.Home {
 		return f.pendingPlumb(home)
 	}
@@ -201,6 +204,8 @@ func (f *fieldSession) localErrandFrame(d storyDef, frame *fieldFrame) {
 		f.apiaryFrame(frame)
 	} else if d.ID == f.plumb.Home {
 		f.plumbFrame(frame)
+	} else if d.ID == f.conch.Home {
+		f.conchFrame(frame)
 	} else if d.ID == f.roost.Home {
 		f.roostFrame(frame)
 	}

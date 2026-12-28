@@ -857,7 +857,7 @@ func (f *fieldSession) castMendFor(level int, automatic bool, patient string) {
 		return
 	}
 	if !automatic && patient == "" {
-		f.mendCutter(i)
+		f.mendLessonPatient(i)
 	}
 	trait := f.hero(f.Lineup[i]).Trait
 	group := f.signatures()

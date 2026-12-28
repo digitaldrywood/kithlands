@@ -586,6 +586,7 @@
     {"id":"feather","name":"Springtide seal","icon":"charm","slot":"charm","role":"Healer","power":2,"armor":1,"set_name":"Moondrop"},
     {"id":"cragplate","name":"Crag plate","icon":"armor","slot":"body","armor_type":"Plate","role":"Tank","armor":7,"set_name":"Crag"},
     {"id":"pinecoat","name":"Pine mail","icon":"armor","slot":"body","armor_type":"Mail","role":"DPS","armor":5,"power":1,"set_name":"Frostpine"},
+    {"id":"waxed_apron","name":"Waxed kiln apron","icon":"robe","slot":"body","armor_type":"Leather","role":"Healer","armor":4,"power":2},
     {"id":"reedcoat","name":"Reed leather","icon":"robe","slot":"body","armor_type":"Leather","role":"Healer","armor":4,"power":2,"set_name":"Tideglass"},
     {"id":"frostcoat","name":"Frost leather","icon":"armor","slot":"body","armor_type":"Leather","role":"DPS","armor":3,"power":3,"set_name":"Pinewatch"},
     {"id":"shard","name":"Smoldering eye","icon":"gem","slot":"charm","role":"DPS","power":2,"armor":1,"set_name":"Ashwing"},

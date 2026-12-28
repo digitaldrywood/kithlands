@@ -1410,6 +1410,9 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 		if id in region.cliff_market.bounds and id in state.available:
 			if Pick.story_object(camera, mouse, region.cliff_market.bounds[id], hud.touch):
 				distance = 0.
+		if id in region.concert.bounds and id in state.available:
+			if Pick.story_object(camera, mouse, region.concert.bounds[id], hud.touch):
+				distance = 0.
 		if id in region.yard.bounds and id in state.available:
 			if Pick.story_object(camera, mouse, region.yard.bounds[id], hud.touch):
 				distance = 0.
@@ -2089,6 +2092,11 @@ func play_event(hit: Dictionary) -> void:
 				nearest = gap
 				location = place
 		maker.handcraft(location, bag, hit.get("label", ""))
+	if hit.kind == "market_bell":
+		feedback.chapel_bell(Vector2(hit.x, hit.z), .63 if hit.target == "roost_east" else .47)
+	if hit.kind == "conch_note":
+		var pitch: float = {"low": .31, "middle": .39, "high": .465}.get(hit.label, .39)
+		feedback.chapel_bell(Vector2(hit.x, hit.z), pitch)
 	if hit.kind == "chime":
 		var site: Dictionary = sites.get(hit.get("target", ""), {})
 		var receipt = state.get("council")

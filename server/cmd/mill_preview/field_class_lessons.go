@@ -24,7 +24,8 @@ type lessonActor struct {
 type classLesson struct {
 	Actor                     *lessonActor
 	Sparks                    *patrolStrike
-	Thorns                    *thornCycle
+	Hazard                    *lessonHazard
+	Prize                     string
 	Guard                     *guardLessonNotes
 	Alarm                     *patrolStrike
 	Refuge                    point
@@ -84,12 +85,12 @@ func (f *fieldSession) initClassLessons(dir string) error {
 					return fmt.Errorf("invalid spark lesson %q", q.ID)
 				}
 			}
-		case "triage", "thorns":
+		case "triage", "thorns", "volley":
 			if l.Actor == nil || l.Actor.HP <= 0 || l.Actor.HP >= l.Actor.MaxHP || l.Actor.dist(f.place(q.To).point) > l.Distance {
 				return fmt.Errorf("invalid patient %s", q.ID)
 			}
-			if l.Mode == "thorns" && (l.Thorns == nil || l.Thorns.Burst <= 0 || l.Thorns.Lull <= f.tacticSkill("mend").Duration || l.Actor.MaxHP-l.Actor.HP < q.Goal || l.Actor.Name == "" || l.Actor.Role == "" || !f.mesh.clear(l.Actor.point, f.place(q.To).point)) {
-				return fmt.Errorf("invalid thorn cycle %s", q.ID)
+			if l.Mode != "triage" && (!l.Hazard.valid(f.tacticSkill("mend").Duration, q.Goal) || l.Actor.MaxHP-l.Actor.HP < q.Goal || l.Actor.Name == "" || l.Actor.Role == "" || !f.mesh.clear(l.Actor.point, f.place(q.To).point)) {
+				return fmt.Errorf("invalid treatment cycle %s", q.ID)
 			}
 		default:
 			return fmt.Errorf("invalid lesson mode %q", l.Mode)
@@ -101,7 +102,7 @@ func (f *fieldSession) initClassLessons(dir string) error {
 			}
 			matched = true
 			hero := f.specialize(h, l.Class)
-			piece := f.lessonArmor(hero, l.Slot)
+			piece := f.lessonArmor(hero, &l)
 			if piece.ID == "" || piece.ArmorType != hero.ArmorType || f.proficiency(hero, piece) != "" {
 				return fmt.Errorf("unwearable lesson prize for %s/%s", h.ID, l.Class)
 			}
@@ -123,16 +124,24 @@ func (f *fieldSession) initClassLessons(dir string) error {
 	return nil
 }
 
-func (f *fieldSession) lessonArmor(h fieldHero, slot string) fieldItem {
+func (f *fieldSession) lessonArmor(h fieldHero, l *classLesson) fieldItem {
+	if l.Prize != "" {
+		for _, item := range f.economy.Equipment {
+			if item.ID == l.Prize && item.Slot == l.Slot && item.Role == h.Role {
+				return item
+			}
+		}
+		return fieldItem{}
+	}
 	h.StarterArmor = h.ArmorType
-	return f.classPiece(h, slot)
+	return f.classPiece(h, l.Slot)
 }
 
 func (f *fieldSession) classLessonPrize(id string, h fieldHero) fieldItem {
 	for i := range f.classLessons {
 		l := &f.classLessons[i]
 		if l.Quest.ID == id && l.hero == h.ID && l.Class == h.ClassID {
-			return f.lessonArmor(h, l.Slot)
+			return f.lessonArmor(h, l)
 		}
 	}
 	return fieldItem{}
@@ -162,7 +171,7 @@ func (f *fieldSession) classLessonBook(book []questDef) []questDef {
 		if l.Mode == "runner" {
 			q.Objective = strings.ReplaceAll(q.Objective, "{spell}", f.ability(f.tacticSkill("slash")).Name)
 		}
-		if l.Mode == "thorns" {
+		if l.Hazard != nil {
 			q.Objective = strings.ReplaceAll(q.Objective, "{spell}", f.ability(f.tacticSkill("mend")).Name)
 		}
 		if l.Mode == "moving" {
@@ -196,8 +205,8 @@ func (f *fieldSession) lessonActor() *lessonActor {
 			elapsed := max(0, f.Elapsed-float64(f.Marks["crossing:"+l.Quest.ID]-1)/1000)
 			a.point = a.toward(l.Refuge, elapsed*l.Speed)
 		}
-	} else if l.Mode == "thorns" {
-		f.cutterView(l, &a)
+	} else if l.Hazard != nil {
+		f.treatmentView(l, &a)
 	}
 	return &a
 }
