@@ -2210,14 +2210,18 @@ func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 			c.report("Five contracts")
 		}
 	}
-	// Process ordinary market supplies using all three new trades.
 	c.visit("market")
-	for _, id := range []string{"trout", "sage", "flax", "mint", "iron", "sage"} {
+	for _, id := range []string{"trout", "sage", "flax", "mint", "iron", "sage", "flax"} {
 		c.turn("buy:" + id)
 	}
 	c.visit("bench")
 	for _, product := range []string{"riverhide", "flaxlinen", "ironink"} {
 		c.turn("make:guild_" + product)
+	}
+	flax, bandages, practice := f.count("flax"), f.count("bandage"), f.tradeXP("First Aid")
+	c.turn("make:bandage")
+	if f.count("flax") != flax-1 || f.count("bandage") <= bandages || f.tradeXP("First Aid") <= practice {
+		c.fail("failed to craft a flax bandage and gain First Aid experience")
 	}
 	for _, p := range c.v.Professions {
 		if p.Level == 1 && p.XP == 0 {
