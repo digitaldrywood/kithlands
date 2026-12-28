@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Upper-band crafting comparison
+
+TestFrontierCraft compared nine patterns across a Mill Warden, Pine Hunter and Springkeeper at levels 20, 22, 24, 27 and 30. In this private experiment, a full set at level 30 used twice as many materials as at 20. Against the same level 30 test opponent, switching from level 20 gear added just one or two points per basic attack and prevented two or three points on a heavy hit. That return is too small to justify doubling the cost. No live item tier or recipe changed.
+
 ## December 28 · West Bell and the Ragged Kite
 
 Added Z05.18–21 and Z06.18–21 in the private trial. The [loft and the northern ledges](proofs/expedition-loftkite-DpTSNuh5/loftkite.webp) give solo players investigation routes before each optional group fight. A sideways dodge keeps the pack in range at West Bell. Ragged Kite has three warnings and a wind mantle reward. TestWestBell, TestWestBellRejoin, TestShelfKite and both formation checks passed. Both mantle choices were equipped in staged tests. The tougher Kite run left only 15% health. The still images check landmarks and interactions, not combat readability.
