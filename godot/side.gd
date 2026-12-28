@@ -14,9 +14,10 @@ const GROUPS := {
 	"beat": preload("res://side_tide.gd"),
 	"whisper": preload("res://side_gallery.gd"),
 	"snails": preload("res://side_fen.gd"),
-	"salt": preload("res://side_cloister.gd")
+	"salt": preload("res://side_cloister.gd"),
+	"alarm": preload("res://side_weir_return.gd")
 }
-const OTHER := {"newts":"glass", "wasps":"bowls", "ramp":"tin", "pins":"spool", "pearl":"beat", "masks":"whisper", "chair":"snails", "ladle":"salt"}
+const OTHER := {"newts":"glass", "wasps":"bowls", "ramp":"tin", "pins":"spool", "pearl":"beat", "masks":"whisper", "chair":"snails", "ladle":"salt", "hook":"alarm"}
 var groups := {}
 var props := {}
 var shirts := {}

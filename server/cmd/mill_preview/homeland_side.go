@@ -2,10 +2,13 @@ package main
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
 type localSide struct {
+	service              func(*fieldSession, fieldSite, bool) string
+	road                 []string
 	bench                func(*fieldSession) string
 	home, previous, host string
 	quest                homelandJob
@@ -36,6 +39,16 @@ func (f *fieldSession) addSide(s *localSide, prompts ...jobPrompt) error {
 
 func (s *localSide) jobs(f *fieldSession) homelandJobs {
 	j := homelandJobs{f: f, home: s.home, previous: s.previous, host: s.host, kind: "side", quests: []homelandJob{s.quest}, speaker: f.place(s.host).Name}
+	j.road = s.isRoad(f)
+	if len(s.road) > 0 && f.errandID() == s.home {
+		j.detail = func(row *journalEntry, m jobStep) {
+			if slices.Contains(s.road, m.Site) {
+				row.Action = "story:leave"
+				row.Objective = "Leave homeland · " + m.Task
+				row.Label = row.Objective
+			}
+		}
+	}
 	j.task = func(q *homelandJob, requested string) jobStep { return s.task(f, requested) }
 	j.payout = func(q *homelandJob) (string, string, bool) {
 		if s.pay != nil {
@@ -55,7 +68,7 @@ func (s *localSide) jobs(f *fieldSession) homelandJobs {
 func (f *fieldSession) sideAt(id string) *localSide {
 	home := f.errandID()
 	for _, s := range f.sides {
-		if s.home == home && strings.HasPrefix(id, s.quest.ID+"_") && f.done(s.previous) {
+		if strings.HasPrefix(id, s.quest.ID+"_") && f.done(s.previous) && s.allows(f, home, id) {
 			return s
 		}
 	}

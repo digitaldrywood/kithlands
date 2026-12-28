@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 28 · Solo from the Weir to Sootscar
+
+Z02.09–13 bring the written budget to 228 of 657. [Leora’s census](proofs/expedition-hindcount-mJCc6wZG/hindcount.webp) includes a recount, freeing a fawn, a timed crossing and the pantry or guide decision. Tracks and dialogue carry the herd story. No animated herd has been verified.
+
+KITHLANDS_HIND=1 KITHLANDS_CLAIMS=1 TestPilotHind followed a fresh Alden through Nim’s rescue, Leora’s guide path and the winter key. A run that tried to hunt in Cloudbreak at level 7 wiped. Back in Sootscar another attempt relied on passive recovery despite carrying food and wiped. With two meals from five carried rations, the same character cleared Sootscar’s hunt, reached level 8 and opened the direct forge sailing. The successful journey reached 1,297.9 simulated seconds, 209.6 in combat, 29 encounters, 36% minimum HP and no downs. TestWildSupplyRecovery checks the patrol alternative to harvesting, including the new profession hint.
+
+H01.09–10 add [the mast and raft](proofs/expedition-weirhook-PoQmTGtr/weirhook.webp). TestWeirReturn covers both signal crews and reload. TestWeirReturnElite exercises alternating pilings, wipe recovery, manual loot and trophy persistence. These are level fixtures. Earned entry and player timing remain open.
+
+An unfiltered make test on the earlier 87ab2ca82-era snapshot reached the 55-minute timeout in TestWatchShiftReturn with 23 failed top-level tests. The unfinished portion is being run separately. Keep the full suite marked unresolved until all failures are reconciled.
+
 ## December 28 · All twelve field lessons in one party
 
 TestEarnedUtilityJourney on 106b5704b with the expanded journey and combat observer took 3,432.7 simulated seconds, including 509.7 in combat, over 10,351 m. The party completed all twelve level 10 lessons by changing classes and leaders. It reached level 11 after 162 encounters with 33% minimum HP and zero downs. Of the 150 encounters observed with a trio, 126 recorded a maximum chasing enemy level at least three levels below the leader and 98 recorded no incoming damage. The route repeatedly returns to low-level sites. Count this as lesson coverage on one save. It cannot establish on-level difficulty or human pacing.

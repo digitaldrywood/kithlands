@@ -624,6 +624,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	if e.HP <= 0 || e.Returning {
 		return
 	}
+	if e.Trial != nil && e.Trial.Open <= 0 {
+		return
+	}
 	if f.wardedPatrol(e) {
 		f.Target = f.frontierWard()
 		f.Progress.Message = "Defeat the guardians first."
@@ -752,6 +755,11 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	f.salvageQuest(e, &p)
 	f.evidenceDrop(e, &p)
 	f.huntLoot(e, spec.Boss || (f.Rescue.Active && stage.Elite && stage.Patrol == e.ID), &p)
+	if d := f.homelandElites[e.ID]; d != nil {
+		f.questItem(d.Enemy, 1)
+		p.Gold = max(p.Gold, 1)
+		e.Trial = nil
+	}
 	e.LootID = f.enemyDrop(p)
 	f.questKill(e)
 	e.PairedQuest = ""
@@ -829,6 +837,7 @@ func (f *fieldSession) healValue(source, target, amount int, balance *talentFrac
 }
 
 func (e *foeState) disengage() {
+	e.Trial = nil
 	e.LessonDuel = ""
 	e.PairedQuest = ""
 	e.LootID = ""
@@ -947,6 +956,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	if e.HP == 0 && strings.HasPrefix(e.ID, "ropewalk_") {
 		return
 	}
+	if d := f.homelandElites[e.ID]; d != nil && d.hold(f, e) {
+		return
+	}
 	if f.holdSnapclaw(e) || f.holdEcho(e) || f.holdMudfish(e) || f.holdScavenger(e) || f.holdKite(e) || f.holdGrateThief(e) || f.holdStoneMite(e) || f.holdSilkHunter(e) {
 		return
 	}
@@ -1038,6 +1050,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		e.disengage()
 		return
 	}
+	if e.Trial != nil && f.homelandElites[e.ID].update(f, e, dt) {
+		return
+	}
 	phase := fieldPhase{Name: spec.Cast, Radius: 2.35, Windup: 1.6, Frequency: 3, Interval: spec.Interval}
 	native := f.natives[e.ID]
 	if native != nil {
@@ -1098,6 +1113,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			phase.Power = f.rules.Resonance.Power
 		}
 		bonusPower += f.strikeBonus(p, cast, f.impactCount(center, radius))
+		if e.Trial != nil {
+			bonusPower += f.homelandElites[e.ID].Power
+		}
 		// Release the expired mark once, even on a clean dodge. A vent or
 		// aftershock can replace it with a new warning on the same tick.
 		release := p.strikeCue(cast, spec.Release)
@@ -1194,6 +1212,10 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 		}
 		f.lessonImpact(e, cast, lessonGuard, blocked, dodged)
+		if e.Trial != nil {
+			f.homelandElites[e.ID].impact(f, e, center)
+			return
+		}
 		if levy.Warning != "" && strings.HasSuffix(f.Progress.Message, levy.Warning) {
 			switch {
 			case caught == 0:

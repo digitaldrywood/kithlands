@@ -201,6 +201,9 @@ func _station(site: Dictionary) -> void:
 			place("Rune", site.x, site.z - .57, .52, 0., .02)
 		lamp(site.x, site.z, Color("ffcb77"), 1.72, 1.48)
 		return
+	if site.id.begins_with("toll_pier_hind_"):
+		preload("res://wild_hind.gd").place(self, site)
+		return
 	if site.id.begins_with("toll_pier_ice_") and site.prop == "Planks":
 		_tern_station(site)
 		return

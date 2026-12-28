@@ -252,6 +252,11 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	}
 	if site.Kind == "side" {
 		if s := f.sideAt(site.ID); s != nil {
+			if s.service != nil && f.done(s.quest.ID) {
+				if label := s.service(f, site, false); label != "" {
+					return option{ID: site.ID, Label: label}, true
+				}
+			}
 			if s.offersRest(f, site) {
 				return option{ID: site.ID, Label: "Rest at " + site.Name}, true
 			}
@@ -691,6 +696,9 @@ func (f *fieldSession) interact() {
 		}
 		if site.Kind == "side" {
 			if s := f.sideAt(site.ID); s != nil {
+				if s.service != nil && f.done(s.quest.ID) && !f.inBattle() && f.near(site) && s.service(f, site, true) != "" {
+					return
+				}
 				if s.offersRest(f, site) {
 					if !f.inBattle() && f.near(site) && f.sideRest() != "" {
 						f.restAtBench()

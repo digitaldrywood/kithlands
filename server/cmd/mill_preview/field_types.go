@@ -561,13 +561,14 @@ type fieldFrame struct {
 }
 
 type foeState struct {
-	LessonDuel  string `json:",omitempty"`
-	LessonGuard string `json:",omitempty"`
-	Moved       bool   `json:",omitempty"`
-	PairedQuest string `json:",omitempty"`
-	ExposedLast uint8  `json:",omitempty"`
-	Marked      uint8  `json:",omitempty"`
-	Aftershock  bool   `json:",omitempty"`
+	Trial       *eliteAttempt `json:"trial,omitempty"`
+	LessonDuel  string        `json:",omitempty"`
+	LessonGuard string        `json:",omitempty"`
+	Moved       bool          `json:",omitempty"`
+	PairedQuest string        `json:",omitempty"`
+	ExposedLast uint8         `json:",omitempty"`
+	Marked      uint8         `json:",omitempty"`
+	Aftershock  bool          `json:",omitempty"`
 	Threat      [3]float64
 	Bind        float64
 	fieldEnemy
@@ -685,6 +686,7 @@ type fieldSession struct {
 	reedway           reedwayDef
 	assay             assayDef
 	sides             []*localSide
+	homelandElites    map[string]*homelandElite
 	flue              flueDef
 	swarm             swarmDef
 	quorum            quorumDef

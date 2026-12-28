@@ -945,7 +945,11 @@ func puzzle_landmark(site: Dictionary) -> bool:
 func homeland_service(site: Dictionary) -> bool:
 	return (
 		story and site.get("story") == story.id
-		and (site.get("prop") == "gate" or site.id.ends_with("_-2"))
+		and (
+			site.get("prop") == "gate"
+			or site.id.ends_with("_-2")
+			or (site.id == "side_alarm_mast" and frame.get("side", {}).get("side_alarm", {}).get("raised", false))
+		)
 		and _on_layer(site) and fog.known(world_point(site))
 	)
 

@@ -1,0 +1,74 @@
+{
+  "hind":"wild","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"hind_counter","kind":"npc","prop":"npc","wild":true,"race":"mira","name":"Leora, herd keeper","x":-32.5,"z":250.5},
+    {"id":"toll_pier_hind_rail","kind":"toll","prop":"Planks","name":"Split rail","wild":true,"x":-4,"z":239},
+    {"id":"toll_pier_hind_salt","kind":"toll","prop":"Planks","name":"Salt lick","wild":true,"x":41,"z":242},
+    {"id":"toll_pier_hind_bend","kind":"toll","prop":"Planks","name":"Alder blind","wild":true,"x":-18,"z":213},
+    {"id":"toll_pier_hind_ford","kind":"toll","prop":"Planks","name":"Wet ford","wild":true,"x":-6,"z":201},
+    {"id":"toll_pier_hind_wire","kind":"toll","prop":"Planks","name":"Lost bow net","wild":true,"x":-59,"z":242},
+    {"id":"toll_pier_hind_horn","kind":"toll","prop":"Planks","name":"Low horn","wild":true,"x":-37,"z":239},
+    {"id":"toll_pier_hind_hut","kind":"toll","prop":"Planks","name":"Drovers’ hut","wild":true,"x":-16,"z":251}
+  ],
+  "goods":[{"id":"mint","price":3},{"id":"brook","price":5}],
+  "passage":"Walk the fenced path to ","pantry":"What’s going into your pot?",
+  "seconds":36,"late":"The herd turned back. Blow the low horn again west of Hind’s Rest.",
+  "hunter":"Hunter · Read the tracks here and spare a trip to the salt lick",
+  "guided":"You reach the other end of the fence. The fawns are asleep in the ditch.",
+  "jobs":[
+    {
+      "quest":{"id":"hind_tracks","name":"The boatman’s deer","icon":"quest","level":4,"xp":22,"gold":4,
+        "description":"Leora • A man came up from the quay asking what a boat costs. Said he’d seen half a herd lashed to the seats of the Tern. I counted twelve deer last month. Before I accuse anybody, look for their tracks on the broken rail east of town. You may need to follow them past the hive raiders.",
+        "returnNote":"Report your tracks to Leora in southwest Hind’s Rest.",
+        "readyLine":"A family, then. My brother took a doe across in a flood once. The little ones followed her straight into the water.",
+        "benefit":"Help Leora count the survivors."},
+      "steps":[
+        {"site":"toll_pier_hind_rail","task":"Examine the split rail east of Hind’s Rest.","line":"One broad print and several shallow ones. The tracks lead east towards a block of salt.","choices":["Follow the trail east"]},
+        {"site":"toll_pier_hind_salt","task":"Check the salt lick beyond the eastern hive raiders.","line":"The small prints end where the big ones do. A little milk lies on the salt.","choices":["A lone stag","A nursing doe with fawns"],"correct":1,"retry":"The little hooves barely dent the mud. Look again at the milk."}
+      ]
+    },
+    {
+      "quest":{"id":"hind_count","name":"The doe with one ear","icon":"quest","level":4,"xp":23,"gold":4,
+        "description":"Leora • Take my tally stick. Watch for the herd from the alder blind on the road north to Candlefen, then cross to the wet ford. Count each deer once. There’s one old girl you’ll know anywhere. A burr wolf took her left ear.",
+        "returnNote":"Take your count to Leora in southwest Hind’s Rest.",
+        "readyLine":"Eleven. That leaves one. Can you hear her? A fawn makes an awful sound when it’s caught.",
+        "benefit":"Locate the missing fawn west of town."},
+      "steps":[
+        {"site":"toll_pier_hind_bend","task":"Count the deer from the alder blind on the north road.","line":"Five does cross, the last one missing an ear. Two spotted fawns follow her.","choices":["Mark seven on the tally stick"]},
+        {"site":"toll_pier_hind_ford","task":"Count again at the ford around the bend to the east.","line":"The one-eared doe wades past with both spotted fawns. Four young stags follow. How many distinct deer did you see on the two banks?","choices":["Seven","Eleven","Fourteen"],"correct":1,"retry":"You saw seven at the blind. Only the four stags are new."}
+      ]
+    },
+    {
+      "quest":{"id":"hind_net","name":"Red wool on the knot","icon":"quest","level":4,"xp":27,"gold":5,
+        "description":"Leora • That cry is coming from the west road. Look beyond the raiders for a net caught between two alders. The ferrymen tie red wool to the quick release on their bow nets. Pull a black cord and you’ll cinch the whole thing shut.",
+        "returnNote":"Tell Leora in southwest Hind’s Rest who set the net.",
+        "readyLine":"My own initials. I stitched those nets. We took twelve deer off a flooded field last winter. They’d have drowned without the Tern. What’s left of my net nearly cost us one today.",
+        "benefit":"Free the twelfth deer and get the herd moving."},
+      "steps":[
+        {"site":"toll_pier_hind_wire","task":"Free the fawn west of the hive raiders.","line":"The fawn kicks as the net tightens. A red thread hangs off the upper knot. Black cords run under the fawn’s belly.","choices":["Pull a black cord","Release the upper knot"],"correct":1,"retry":"The black cords draw tight. Let go. Reach for the red wool."},
+        {"site":"toll_pier_hind_horn","task":"Compare the tag with the low horn to the east.","line":"The brass tag on the net bears the same letters as the horn. L. H., Hind’s Rest. Leora’s mark.","choices":["Take the tag to Leora"]}
+      ]
+    },
+    {
+      "quest":{"id":"hind_fog","name":"When the fog comes up","icon":"quest","level":5,"xp":30,"gold":5,
+        "description":"Leora • The fawn can walk. We need to get her across the road before another cart comes through. Sound the low horn west of town to stop the drivers. Head east past the split rail to the salt lick. Open the gate before the horn falls quiet. Clear the road first if you need to.",
+        "returnNote":"Tell Leora the fawn made it to the lick.",
+        "readyLine":"She went right up to the one-eared doe. I could’ve told you how this would end. I still held my breath.",
+        "benefit":"The drovers offer you the use of their hut."},
+      "steps":[
+        {"site":"toll_pier_hind_horn","task":"Prepare the east road, then sound the low horn west of town.","line":"The drovers will hold their carts for {seconds} seconds. The salt gate lies east, beyond the hive raiders.","choices":["Sound the low horn"]},
+        {"site":"toll_pier_hind_salt","task":"Open the salt gate beyond the east raiders.","line":"The fawn waits behind a hurdle. A cart rattles in the distance.","choices":["Lift the hurdle"]}
+      ]
+    },
+    {
+      "quest":{"id":"hind_pact","name":"A roof or a rail","icon":"quest","level":5,"xp":31,"gold":6,
+        "description":"Leora • The drovers owe us a dozen planks. Enough to fence the whole east trail or mend the smokehouse roof at their hut. The fence gives you a safe path to the salt. The smokehouse gives you trout and mint at a fair price. You saw what that road costs us. Where would you put the wood?",
+        "returnNote":"Return to Leora in southwest Hind’s Rest to open the service.",
+        "readyLine":"I’ve signed it. If you meet that fellow from the quay again, tell him I can account for all twelve.",
+        "benefit":"Choose a permanent crossing or a broth supplier."},
+      "steps":[
+        {"site":"toll_pier_hind_hut","task":"Assign the planks at the hut southeast of Hind’s Rest.","line":"The drovers are ready to saw. This choice is permanent.","choices":["Fence the path between rail and salt lick","Open the pantry · mint 3g, brook trout 5g"]}
+      ]
+    }
+  ]
+}

@@ -95,5 +95,10 @@ Nim, the flood pilot at Sailcloth Quay, offers and closes each job. All classes 
 | Z02.06 winter_chain | Level 6 after .05 | In Sootscar, submerge the hollow link and match the leak under the hammer mark. Thaw the trapped ice at Kes’s forge. | 49 XP, 9 gold |
 | Z02.07 winter_shelter | Level 7 after .06 | Read the vane and snow drift in Cloudbreak. Alis surrenders her claim when you show her that the sheltered channel fills with snow. | 55 XP, 11 gold |
 | Z02.08 winter_verdict | Level 8 after .07 | Grant the winter key to one of the two remaining towns. Fit the key there and bring the agreement to Alis. Nim will take passengers to that berth and back. | 70 XP, 14 gold |
+| Z02.09 hind_tracks | Level 4 after .01 | Leora fears poachers took half the herd. Check prints at the split rail and compare them with the salt lick. | 22 XP, 4 gold |
+| Z02.10 hind_count | Level 4 after .09 | Watch the bend and ford. Avoid counting the doe with one ear twice. | 23 XP, 4 gold |
+| Z02.11 hind_net | Level 4 after .10 | Pass the west patrol, release the net and coax the lost fawn out. | 27 XP, 5 gold |
+| Z02.12 hind_fog | Level 5 after .11 | Stop the drovers and guide the herd across the east road before the horn signal expires. Restart at the horn if late. | 30 XP, 5 gold |
+| Z02.13 hind_pact | Level 5 after .12 | Assign the timber to an escorted crossing or a pantry. The other service stays closed. | 31 XP, 6 gold |
 
 TestWinterBoat covers both banks and expired attempts. With KITHLANDS_TERN=1 and KITHLANDS_SIDE=1, TestPilotWinterBoat follows Alden and TestPilotTernHealer follows Mira from creation. Voice recording, mid-task abandonment review and unassisted timing remain open.

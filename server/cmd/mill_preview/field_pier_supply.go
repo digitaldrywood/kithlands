@@ -100,6 +100,9 @@ func (f *fieldSession) checkPierSupply() error {
 	if !valid(p.Charter.Quest) || !site(p.Charter.Road) || !site(p.Charter.Receiver) {
 		return fmt.Errorf("invalid charter")
 	}
+	if err := f.checkHind(); err != nil {
+		return err
+	}
 	if err := f.checkBarge(); err != nil {
 		return err
 	}
@@ -142,6 +145,7 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 		return book
 	}
 	p := &f.secondToll.pier
+	book = f.hindBook(book)
 	book = f.winterBook(f.ropeBook(book))
 	supplied := false
 	book = f.appendBarge(book)
@@ -194,6 +198,9 @@ func (f *fieldSession) pierCard(site fieldSite) *councilCard {
 	c := &councilCard{Name: site.Name, HeroID: f.Lineup[f.Leader]}
 	add := func(id, label string) {
 		c.Replies = append(c.Replies, answer{ID: "toll:" + site.ID + ":" + id, Label: label})
+	}
+	if strings.HasPrefix(site.ID, hindPrefix) {
+		return f.hindCard(site, c, add)
 	}
 	if strings.HasPrefix(site.ID, "toll_pier_ice_") {
 		return f.ternCard(site, c, add)
@@ -295,6 +302,10 @@ func (f *fieldSession) pierReply(action string) {
 	}
 	verb := strings.TrimPrefix(action, "reply:toll:"+host+":")
 	p := &f.secondToll.pier
+	if strings.HasPrefix(host, hindPrefix) {
+		f.hindReply(host, verb)
+		return
+	}
 	if strings.HasPrefix(host, "toll_pier_ice_") {
 		f.ternReply(host, verb)
 		return

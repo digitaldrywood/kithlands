@@ -103,6 +103,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initWeirSide(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initWeirReturn(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initRoost(dir); err != nil {
 		return nil, err
 	}
@@ -325,6 +328,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	f.prepareMudfish()
 	f.prepareScavenger()
 	f.prepareKites()
+	f.prepareHomelandElites()
 	f.prepareGrateThief()
 	f.prepareStoneMites()
 	f.prepareSilkHunter()
@@ -519,6 +523,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		f.prepareMudfish()
 		f.prepareScavenger()
 		f.prepareKites()
+		f.prepareHomelandElites()
 		f.prepareGrateThief()
 		f.prepareStoneMites()
 		f.prepareSilkHunter()
@@ -1645,6 +1650,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	f.wildFrame(&frame)
 	f.coachFrame(&frame)
 	f.storyFrame(&frame)
+	f.sideRoadFrame(&frame)
 	f.contractFrame(&frame)
 	f.frontierFrame(&frame)
 	f.completedErrands(&frame)

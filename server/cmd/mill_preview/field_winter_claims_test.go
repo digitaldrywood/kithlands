@@ -33,9 +33,29 @@ func pilotClaims(p *pilgrimage, berth string, pay bool) {
 		switch q.ID {
 		case "winter_chain":
 			c.visit("rowan_down")
-		case "winter_shelter":
+		}
+		if q.ID == "winter_shelter" && c.v.Level < 8 {
+			for _, r := range c.f.wild.Regions {
+				if !c.f.inHuntDistrict(r, c.f.anchor()) {
+					continue
+				}
+				p.visit(r.ID + "_camp")
+				p.refit()
+				p.visit(r.Hunt.Host)
+				p.turn("reply:accept:" + r.Hunt.Host)
+				if p.f.huntStatus(r.Hunt) != "active" {
+					p.fail("missed district contract " + r.ID)
+				}
+				p.completeDistrictHunt(r)
+				p.checkpoint(r.Name + " hunt")
+				p.refit()
+				break
+			}
+		}
+		if q.ID == "winter_shelter" {
 			c.visit("clinker_down")
 		}
+		c.t.Logf("Start %s level %d XP %d", q.ID, c.v.Level, c.f.Progress.XP)
 		c.acceptQuest(q.ID)
 		for n := 0; n < q.Goal; n++ {
 			s := c.f.winterStation(j, n)

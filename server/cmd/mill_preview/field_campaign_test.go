@@ -17,6 +17,7 @@ import (
 // client. No position changes, XP grants or inventory shortcuts. This is a
 // lower-bound pacing check, not a measurement of human reading or exploration.
 type campaign struct {
+	provisioned                               bool
 	pressure                                  *partyPressure
 	wear                                      *gearWearLog
 	patrolCasts                               map[string]int
@@ -402,6 +403,9 @@ func (c *campaign) turn(action string) {
 	}
 }
 func (c *campaign) catchBreath() {
+	if c.provisioned && !c.v.Combat && c.v.Afterlife == nil && len(c.v.Party) == 1 && c.v.Party[0].HP*5 < c.v.Party[0].MaxHP*3 {
+		(&homelandPilot{c: c}).recover()
+	}
 	if c.v.Combat || len(c.v.Party) != 1 || c.v.Party[0].HP*2 >= c.v.Party[0].MaxHP {
 		return
 	}
@@ -1515,6 +1519,16 @@ func soloDroverRoad(t *testing.T, seed int64) {
 		c.visit("farmer")
 		capture("dry")
 	}
+	c.visit("market")
+	const provisions = 12
+	initial := f.count("ration")
+	for range provisions {
+		c.turn("buy:ration")
+	}
+	if f.count("ration") != initial+provisions {
+		c.fail("could not stock food for the quarry road")
+	}
+	c.provisioned = true
 	road := pilgrimage{campaign: &c, prepared: true}
 	for _, id := range []string{"waterline", "drovers", "mine", "levy"} {
 		road.refit()
@@ -1523,6 +1537,11 @@ func soloDroverRoad(t *testing.T, seed int64) {
 			capture(id)
 		}
 		t.Logf("%s: level %d, %d fights, minimum HP %d%%, %.1f m", id, f.level(), c.encounters, c.low, c.walked)
+	}
+	used := initial + provisions - f.count("ration")
+	t.Logf("Quarry road rations used %d", used)
+	if used < 1 {
+		c.fail("did not use travel food")
 	}
 	if f.Marks["picked:levy:"+evidenceSource] != 0 {
 		c.fail("unlooted seal earned the coach discount")
@@ -1554,7 +1573,7 @@ func TestSoloOrchardApproach(t *testing.T) {
 		}
 		t.Fatal("missing orchard offer")
 	}
-	check(true)
+	check(p.f.activeLevel() < 3)
 	p.patrolQuests("letter")
 	p.patrolQuests("watch")
 	check(false)

@@ -20,6 +20,7 @@ const (
 )
 
 type secondTollDef struct {
+	hind                                                    hindCensus
 	tern                                                    winterBoat
 	walk                                                    ropewalk
 	survey                                                  surveyLiftDef
@@ -103,6 +104,9 @@ func (f *fieldSession) initSecondToll(dir string) error {
 		return err
 	}
 	if err := f.initRopewalk(dir); err != nil {
+		return err
+	}
+	if err := f.initHind(dir); err != nil {
 		return err
 	}
 	return f.initWinterBoat(dir)

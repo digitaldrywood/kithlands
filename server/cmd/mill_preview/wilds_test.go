@@ -960,6 +960,12 @@ func TestWildSupplyRecovery(t *testing.T) {
 					if dest.ID != e.ID+"_ground" || !strings.Contains(text, r.Hunt.Objective) || f.Marks[key] != j {
 						t.Fatal("missing patrol guidance", text, j)
 					}
+					if !f.hasProfession(f.economy.Nodes[s.Source].Profession) {
+						clue := f.routeClue(r, f.wildStep(r))
+						if !strings.Contains(clue, "loot the last body") || !strings.Contains(clue, f.material(s.Item).Name) {
+							t.Fatal("missing supply instructions", clue)
+						}
+					}
 					f.hit(e, 0, e.HP+100, "attack")
 					if j+1 < s.Recovery && f.lostSupply(r, s) != nil {
 						t.Fatal("early supply")

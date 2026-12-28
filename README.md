@@ -14,6 +14,10 @@ The Weir and Ashfall Orchard have extra invitations after local story milestones
 
 At level 3, take the Far Roads ferry and speak to Nim on Sailcloth Quay. Clear the path before you release the brake. If you miss the rescue window, return to the brake and try again. At level 4 choose which bank gets a permanent crossing. Find Siv in Hartwood to follow the trail of the Tern’s missing mast bill. At level 8 the winter key opens a second crossing to either Hartwood or Sootscar. Your choice is permanent.
 
+After Nim’s first job, look for Leora in Hartwood at level 4. The drovers have enough timber for a safer crossing or a pantry. On the Far Roads, if a story asks for a material you cannot gather, follow its patrol count and loot the final body.
+
+After the Weir vote, return to Sella at level 8 to raise a downstream alarm. At level 10, Tully offers an optional fight against Hookmaster Dravik. Draw his throw to one piling, dodge and strike. Use the opposite piling on the next throw.
+
 At level 10 each class has a field lesson. Springkeepers trace the source of a dye spill, Field Alchemists listen for glass under pressure, Fen Druids follow hidden roots and Oathkeepers restore shelters where you can earn rested XP.
 
 At level 7 visit Talla at the hill shrine. Survey the channel to reopen the lift, then bring back the marker at level 8. At level 9 you can challenge Vorra in the Sounding Chamber for a choice of compass settings.

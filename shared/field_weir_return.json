@@ -1,0 +1,48 @@
+{
+ "weir_return":"alden",
+ "areas":[{"id":"alden_trail_raft_0","story":"alden","name":"Toll raft","x":-267,"z":17,"w":16,"d":14},{"id":"alden_trail_raft_1","story":"alden","name":"Boarding plank","x":-278,"z":17,"w":12,"d":4}],"blocks":[],
+ "sites":[
+  {"id":"side_alarm_sella","name":"Signal keeper Sella","kind":"side","prop":"npc","model":"Weaver","story":"alden","x":-320,"z":2},
+  {"id":"side_alarm_wreck","name":"Splintered spar · Vale south bank","kind":"side","prop":"treasure","x":-16,"z":34},
+  {"id":"side_alarm_reeds","name":"Vane caught in reeds · Vale millrace","kind":"side","prop":"treasure","x":9,"z":29},
+  {"id":"side_alarm_jig","name":"Vane jig","kind":"side","prop":"treasure","story":"alden","x":-297,"z":25},
+  {"id":"side_alarm_mast","name":"Downstream alarm mast","kind":"side","prop":"treasure","story":"alden","x":-321,"z":44},
+  {"id":"side_alarm_crew","name":"Pier signal flags","kind":"side","prop":"treasure","story":"alden","x":-287,"z":20},
+  {"id":"side_hook_tully","name":"Tully, toll witness","kind":"side","prop":"npc","model":"Trader","story":"alden","x":-283,"z":13},
+  {"id":"side_hook_plank","name":"Toll raft challenge","kind":"side","prop":"treasure","story":"alden","x":-279,"z":17},
+  {"id":"side_hook_west","name":"West piling","kind":"side","prop":"treasure","story":"alden","x":-271,"z":17},
+  {"id":"side_hook_east","name":"East piling","kind":"side","prop":"treasure","story":"alden","x":-263,"z":17},
+  {"id":"side_hook_chain","name":"Hookmaster’s chain","kind":"side","prop":"treasure","story":"alden","x":-267,"z":14},
+  {"id":"side_hook_mount","name":"Hook bracket","kind":"side","prop":"treasure","story":"alden","x":-313,"z":18}
+ ],
+ "patrols":[{"id":"hook_venn","kind":"goblin","name":"Hookmaster Dravik","level":10,"bonusHP":135,"livery":"df904a","x":-267,"z":17,"to_x":-267,"to_z":17}],
+ "alarm":{
+  "id":"side_alarm","name":"The Alarm Downstream","host":"side_alarm_sella","level":8,"previous":"shift_vote","xp":57,
+  "reward":"A working alarm mast below Gull oven",
+  "hook":"Last flood, our warning came from a hen floating past on a door. We had a vane above the ferry once. Look for the broken spar on the Vale side of the river, will you?",
+  "goal":"Leave the Weir. Search the south bank in the Vale, then recover the vane. Return to the Weir, balance it and test the new mast with the crew you appointed.",
+  "road":[
+   {"site":"side_alarm_wreck","task":"Vale · Search the west bank by the lower bridge","line":"The spar is split clean through. A snag of blue thread runs east across the lower bridge. More of it glints in the millrace.","choices":["Unwind the thread and take the brass spindle"]},
+   {"site":"side_alarm_reeds","task":"Follow the millrace north of the lower bridge","line":"The vane is wound tight in reeds. Pull the tail and the thin copper will split. A loose pin holds the nose to the axle.","choices":["Pull the tail free","Slip out the pin and ease the nose back"],"correct":1,"hint":"Pulling on the tail will tear it. Free the nose first."}
+  ],
+  "jig":{"site":"side_alarm_jig","task":"Check the balance on the Ropewalk jig","line":"The short end tips down. A second hole lets you shift the spindle. The vane has to hang level to turn in a breeze.","choices":["Shift the spindle towards the heavy end","Move it towards the light end"],"hint":"Put the pivot closer to the heavy end."},
+  "test":{"site":"side_alarm_mast","task":"Set the signal at Gull oven","line":"You fit the vane to the new mast. Which signal will the crew recognise?","choices":["One long pull","Two short pulls"],"hint":"Check your crew’s flags. One stripe means a long pull. Two knots mean two short pulls."},
+  "crew":[
+   {"site":"side_alarm_crew","task":"Read the families’ signal at the dry pier","line":"Marn has sewn two knots into every flag. ‘Our children can count them by touch, even in fog.’","choices":["Take a two-knot flag"]},
+   {"site":"side_alarm_crew","task":"Read the ferrymen’s signal at the dry pier","line":"Hessa shows you one long stripe. ‘Two short pulls mean a request to cross. We need one long one for a flood.’","choices":["Take a striped flag"]}
+  ],
+  "finish":"Look downstream. Every shutter on the bank has closed. You can take the flag down now, before they start carrying the beds upstairs."
+ },
+ "hook":{
+  "id":"side_hook","name":"The Toll Collector","host":"side_hook_tully","level":10,"previous":"shift_vote","xp":92,
+  "reward":"Dravik’s brass hook on the Ropewalk",
+  "hook":"Dravik took my wedding ring as toll. He charges twice if you come back for change. See the brass hook on his chain? He can't raise that shield if you can tie it up.",
+  "goal":"Challenge Dravik at the plank. Bait his chain beside either piling, dodge out of the circle and strike aboard the raft. He needs a moment to pull his chain free. Switch sides to catch him again.",
+  "start":{"site":"side_hook_plank","task":"Challenge Dravik at the east plank","line":"Dravik bangs his shield. The chain follows your leader. Stand by a piling until he throws, step clear of the circle and board while the shield is down. Alternate pilings.","choices":["Call him out"]},
+  "hunt":{"site":"side_hook_west","task":"Bait the chain by a piling, dodge and board","line":"Switch pilings after every snag.","choices":["Fight"]},
+  "claim":{"site":"side_hook_chain","task":"Free the brass hook from the raft chain","line":"Tully’s ring is still threaded on the hook. A few other bands hang beside it.","choices":["Bag the rings for Tully and take the hook to the Ropewalk"]},
+  "finish":"This one’s mine. I know two of the others. We'll hang that hook above the door and let the rest come looking.",
+  "enemy":"hook_venn","marks":["side_hook_west","side_hook_east"],"near":1.8,"radius":2.45,"windup":2.2,"interval":2.1,"window":5.7,"power":12,
+  "cast":"Chain throw","opening":"Board and strike","warning":"Bait the chain near a free piling, then dodge","hit":"Chain snagged! Board now. Use the other piling next.","miss":"Dravik reels in. Stand by an intact piling when he throws."
+ }
+}

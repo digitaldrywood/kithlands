@@ -30,6 +30,7 @@ type jobStep struct {
 }
 
 type homelandJobs struct {
+	road             bool
 	speaker          string
 	previous         string
 	startLevel       int
@@ -63,7 +64,7 @@ func (j homelandJobs) next() *homelandJob {
 }
 
 func (j homelandJobs) canPin(id string) bool {
-	if j.f.errandID() != j.home {
+	if !j.road && j.f.errandID() != j.home {
 		return false
 	}
 	q := j.next()
@@ -102,7 +103,7 @@ func (j homelandJobs) hosts(hosts map[string]string) {
 }
 
 func (j homelandJobs) option(site fieldSite) (option, bool) {
-	if j.f.errandID() != j.home || site.Kind != j.kind || !j.f.done(j.previous) {
+	if !j.road && j.f.errandID() != j.home || site.Kind != j.kind || !j.f.done(j.previous) {
 		return option{}, false
 	}
 	if site.ID == j.host {

@@ -1,0 +1,158 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func TestPilotHind(t *testing.T) {
+	if os.Getenv("KITHLANDS_HIND") != "1" {
+		t.Skip("set KITHLANDS_HIND=1 for the Hartwood census")
+	}
+	c := pilotFounder(t, "cleave")
+	pilotLesson(c)
+	pilotSupply(c)
+	c.visit("camp")
+	p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "hind.json")}
+	p.checkpoint("Provisioned")
+	c.visit("roads")
+	pilotTern(c, ternWest, false)
+	p.checkpoint("Tern rescue")
+	c.visit("brine_down")
+	pilotHind(p, false)
+	if os.Getenv("KITHLANDS_CLAIMS") == "1" {
+		c.provisioned = true
+		brought := c.f.count("ration")
+		pilotClaims(p, ternForge, false)
+		c.t.Logf("Rations brought %d, remaining %d", brought, c.f.count("ration"))
+		p.checkpoint("Solo at the forge")
+	}
+}
+
+func TestHind(t *testing.T) {
+	f := marchingTrio(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[4] - f.Progress.XP)
+	f.rest(&f.Progress)
+	f.warp(f.place("hind_counter").point)
+	if f.questAction("quest:accept:hind_tracks") {
+		t.Fatal("available before the oar")
+	}
+	f.questItem("done:winter_oar", 1)
+	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100}
+	p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "census.json")}
+	pilotHind(p, true)
+}
+
+func pilotHind(p *pilgrimage, stall bool) {
+	c := p.campaign
+	start, xp, kills := c.f.Elapsed, c.f.Progress.XP, c.kills
+	for i, j := range c.f.secondToll.hind.Jobs {
+		q := j.Quest
+		c.t.Logf("start %s %.1fs XP %d level %d", q.ID, c.f.Elapsed, c.f.Progress.XP, c.v.Level)
+		c.acceptQuest(q.ID)
+		switch i {
+		case 0:
+			pierChoice(c, hindRail, ":hind_tracks:0:0")
+			pierChoice(c, hindSalt, ":hind_tracks:1:1")
+		case 1:
+			pierChoice(c, hindPrefix+"bend", ":hind_count:0:0")
+			pierChoice(c, hindPrefix+"ford", ":hind_count:1:2")
+			if c.f.progress(q) != 1 {
+				c.fail("counted the same doe twice")
+			}
+			p.checkpoint("Recount")
+			pierChoice(c, hindPrefix+"ford", ":hind_count:1:1")
+		case 2:
+			pierChoice(c, hindPrefix+"wire", ":hind_net:0:1")
+			pierChoice(c, hindPrefix+"horn", ":hind_net:1:0")
+		case 3:
+			pierChoice(c, hindPrefix+"horn", ":hind_fog:0:0")
+			if stall {
+				for k := 0; k < 600 && int(c.f.Elapsed) <= c.f.Marks[hindLimit]; k++ {
+					c.tick("")
+				}
+				if q, _, _ := c.f.hindActivity(hindSalt); q.ID != "" {
+					c.fail("expired herd gate")
+				}
+				pierChoice(c, hindPrefix+"horn", ":hind_fog:1:0")
+			}
+			pierChoice(c, hindSalt, ":hind_fog:1:0")
+		case 4:
+			if stall {
+				pierChoice(c, hindHut, ":hind_pact:0:1")
+			} else {
+				pierChoice(c, hindHut, ":hind_pact:0:0")
+			}
+			p.checkpoint("Planks assigned")
+			if c.f.hindDestination(hindRail) != "" {
+				c.fail("premature route")
+			}
+		}
+		c.visit(q.NPC)
+		c.claim(q.ID)
+	}
+	p.checkpoint("Drover pact")
+	if stall {
+		if c.f.hindDestination(hindRail) != "" {
+			c.fail("received both benefits")
+		}
+		coins, fish := c.f.Gold, c.f.count("brook")
+		c.visit(hindHut)
+		if c.v.Council == nil || len(c.v.Council.Replies) != 2 {
+			c.fail("no pantry")
+		}
+		c.turn("reply:" + c.v.Council.Replies[1].ID)
+		if c.f.count("brook") != fish+1 || c.f.Gold != coins-5 {
+			c.fail("bad pantry exchange")
+		}
+	} else {
+		pierChoice(c, hindRail, ":guide")
+		if !c.f.near(c.f.place(hindSalt)) {
+			c.fail("no east guide")
+		}
+		pierChoice(c, hindSalt, ":guide")
+		if !c.f.near(c.f.place(hindRail)) {
+			c.fail("no return guide")
+		}
+	}
+	p.checkpoint("Herd counted")
+	c.t.Logf("Hind census %.1fs, XP %d to %d, %d kills, %d downs, minHP %d%%", c.f.Elapsed-start, xp, c.f.Progress.XP, c.kills-kills, c.downs, c.low)
+}
+
+func TestHindHunter(t *testing.T) {
+	f := fresh(t)
+	f.unlock("kest")
+	f.openSchool()
+	f.awardXP(f.rules.Levels[3] - f.Progress.XP)
+	f.rest(&f.Progress)
+	f.questItem("done:winter_oar", 1)
+	f.warp(f.place("hind_counter").point)
+	if !f.questAction("quest:accept:hind_tracks") {
+		t.Fatal("missing census")
+	}
+	f.warp(f.place(hindRail).point)
+	use(t, f, hindRail)
+	fake := "reply:toll:" + hindRail + ":track"
+	pulse(f, fieldCommand{Action: fake})
+	if f.Marks["hind:hind_tracks"] != 0 {
+		t.Fatal("non-hunter bypassed census")
+	}
+	for i, id := range f.Lineup {
+		if id == "kest" {
+			pulse(f, fieldCommand{Leader: &i})
+			break
+		}
+	}
+	f.warp(f.place(hindRail).point)
+	use(t, f, hindRail)
+	if card := f.tollCard(); card == nil || len(card.Replies) != 2 || "reply:"+card.Replies[1].ID != fake {
+		t.Fatal("hunter shortcut absent")
+	}
+	pulse(f, fieldCommand{Action: fake})
+	if f.Marks["hind:hind_tracks"] != 2 {
+		t.Fatal("hunter shortcut failed")
+	}
+}

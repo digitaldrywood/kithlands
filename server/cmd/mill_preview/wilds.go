@@ -540,8 +540,18 @@ func (f *fieldSession) routeObjective(r wildRegion, step wildStep) (fieldSite, s
 func (f *fieldSession) routeClue(r wildRegion, i int) string {
 	if i < len(r.Steps) {
 		next := r.Steps[i]
-		if next.Item != "" && f.hasRouteSupply(next) {
-			return next.Supplied
+		if next.Item != "" {
+			if f.hasRouteSupply(next) {
+				return next.Supplied
+			}
+			name := f.material(next.Item).Name
+			if pile := f.lostSupply(r, next); pile != nil {
+				return "Loot " + pile.Name + " for " + name + ", then return to " + f.place(next.Site).Name + "."
+			}
+			profession := f.economy.Nodes[next.Source].Profession
+			if !f.hasProfession(profession) {
+				return fmt.Sprintf("%s is optional. Defeat %d patrol enemies in %s and loot the last body for %s.", profession, next.Recovery, r.Name, name)
+			}
 		}
 	}
 	return r.Steps[i-1].Text
