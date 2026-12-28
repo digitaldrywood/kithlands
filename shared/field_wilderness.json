@@ -10,15 +10,16 @@
     "id": "wild",
     "name": "The Far Roads",
     "x": 0,
-    "z": 381,
+    "z": 472,
     "w": 218,
-    "d": 530,
+    "d": 712,
     "charts": [
       {"id":"wild","name":"Candlefen","quest":"brine","anchor":"brine","x":0,"z":160,"w":169,"d":158,"south":200},
       {"id":"wild","name":"Hartwood","quest":"rowan","anchor":"rowan","x":0,"z":240,"w":203,"d":158,"south":280},
       {"id":"wild","name":"Sootscar","quest":"clinker","anchor":"clinker","x":0,"z":320,"w":215,"d":158,"south":360},
       {"id":"wild","name":"Cloudbreak","quest":"rime","anchor":"rime","x":0,"z":400,"w":215,"d":158,"south":440},
-      {"id":"wild","name":"Sunwash Delta","quest":"sunwash","anchor":"sun_home","x":0,"z":538,"w":203,"d":203,"south":646}
+      {"id":"wild","name":"Sunwash Delta","quest":"sunwash","anchor":"sun_home","x":0,"z":538,"w":203,"d":203,"south":646},
+      {"id":"wild","name":"Saltglass Reach","quest":"salt_names","anchor":"salt_back","x":0,"z":737,"w":210,"d":182,"south":828}
     ],
     "decor": [
       ["Planks", -6.8, 152.4, 0.94, 0, -0.087],

@@ -1,0 +1,282 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+const (
+	saltPrefix     = "toll_pier_salt_"
+	saltNames      = "salt_names"
+	saltWrit       = "salt_runner_note"
+	saltBell       = "salt_bell"
+	saltRunner     = "salt_runner"
+	saltSettlement = "salt:runner"
+	saltWeight     = "salt:weight"
+	saltRig        = "salt:rig"
+)
+
+type saltArrival struct {
+	Jobs                                                                        []riverJob
+	Depths                                                                      []struct{ Reading, Reach, House string }
+	Fee                                                                         int
+	Match, Account, Paid, Coaxed, Quiet, AfterFight, Force, Leave, Bribe, Short string
+	Prepared, Latch, Test                                                       []string
+}
+
+func (f *fieldSession) initSaltArrival(dir string) error {
+	b, err := os.ReadFile(filepath.Join(dir, "field_salt_arrival.json"))
+	if err != nil {
+		return err
+	}
+	d := &f.secondToll.salt
+	if err = json.Unmarshal(b, d); err != nil {
+		return err
+	}
+	if len(d.Jobs) != 3 || len(d.Depths) != 2 || d.Fee < 1 || d.Match == "" || d.Account == "" || d.Paid == "" || d.Coaxed == "" || d.Quiet == "" || d.AfterFight == "" || d.Force == "" || d.Leave == "" || d.Bribe == "" || d.Short == "" || len(d.Prepared) != 2 || len(d.Latch) != 2 || len(d.Test) != 2 {
+		return fmt.Errorf("incomplete customs arrival")
+	}
+	for i, row := range d.Depths {
+		if row.Reading == "" || row.Reach == "" || row.House == "" || d.Prepared[i] == "" || d.Latch[i] == "" || d.Test[i] == "" {
+			return fmt.Errorf("missing sounding %d", i)
+		}
+	}
+	prev := ""
+	for i, id := range []string{saltNames, saltWrit, saltBell} {
+		j := &d.Jobs[i]
+		q := &j.Quest
+		if q.ID != id || q.Name == "" || q.Description == "" || q.Level != 10 || q.XP <= 0 || q.Gold < 0 || q.ReadyLine == "" || q.ReturnNote == "" || q.Benefit == "" || len(j.Steps) != [3]int{2, 2, 3}[i] {
+			return fmt.Errorf("invalid customs job %q", id)
+		}
+		q.After, q.Goal, q.Event = prev, len(j.Steps), "customs:"+id
+		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
+		prev = id
+	}
+	return f.mergeRealms(realmLayer{"saltarrival", b})
+}
+
+func (f *fieldSession) checkSaltArrival() error {
+	d := &f.secondToll.salt
+	for _, j := range d.Jobs {
+		if f.place(j.Quest.NPC).Kind != "npc" {
+			return fmt.Errorf("missing customs contact %s", j.Quest.NPC)
+		}
+		for n, s := range j.Steps {
+			if !strings.HasPrefix(s.Site, saltPrefix) || f.place(s.Site).Kind != "toll" || s.Line == "" || s.Task == "" || len(s.Choices) != 2 || s.Correct < 0 || s.Correct > 1 || s.Retry == "" && (j.Quest.ID != saltBell || n == 1) {
+				return fmt.Errorf("invalid customs stop %q", s.Site)
+			}
+		}
+	}
+	rail, cache := f.place(d.Jobs[1].Steps[0].Site), f.place(d.Jobs[1].Steps[1].Site)
+	for _, p := range f.world.Patrols {
+		if p.ID == saltRunner && p.Level == 10 && p.dist(cache.point) < 6 && p.dist(rail.point) > 9 && rail.dist(point{p.ToX, p.ToZ}) > 9 {
+			return nil
+		}
+	}
+	return fmt.Errorf("missing runner or unsafe parley")
+}
+
+func (f *fieldSession) saltRunnerHeld(id string) bool {
+	return id == saltRunner && f.Marks[saltSettlement] != 0
+}
+
+func (f *fieldSession) prepareSaltRunner() {
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if f.saltRunnerHeld(e.ID) {
+			e.HP, e.Chasing, e.Returning = 0, false, false
+			if f.Target == e.ID {
+				f.Target = ""
+			}
+		}
+	}
+}
+
+func (f *fieldSession) saltRunnerDown() bool {
+	return slices.ContainsFunc(f.Foes, func(e foeState) bool { return e.ID == saltRunner && e.HP <= 0 })
+}
+
+func (f *fieldSession) saltDepth() int { return int(uint64(f.Seed) % 2) }
+
+func (f *fieldSession) saltStep(j riverJob, n int) riverStep {
+	d := &f.secondToll.salt
+	s := j.Steps[n]
+	row := d.Depths[f.saltDepth()]
+	switch j.Quest.ID {
+	case saltNames:
+		if n == 1 {
+			s.Correct = f.saltDepth()
+			s.Task += " " + row.Reach
+			s.Line = row.Reading + " " + s.Line
+		}
+	case saltWrit:
+		if n == 0 && f.saltRunnerDown() {
+			s = j.Steps[1]
+			s.Task = d.AfterFight
+		} else if n == 0 {
+			s.Correct = f.saltDepth()
+			s.Line += " " + fmt.Sprintf(d.Account, row.House)
+		} else {
+			s.Task = d.Quiet
+		}
+	case saltBell:
+		if rig := f.Marks[saltRig]; rig >= 1 && rig <= 2 {
+			if n == 1 {
+				s.Line = d.Prepared[rig-1] + " " + s.Line
+				s.Correct = rig - 1
+			}
+			if n == 2 {
+				s.Line = d.Latch[rig-1] + " " + s.Line
+			}
+		}
+	}
+	return s
+}
+
+func (f *fieldSession) saltBook(book []questDef) []questDef {
+	d := &f.secondToll.salt
+	for _, j := range d.Jobs {
+		q := j.Quest
+		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
+			break
+		}
+		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
+			q.To, q.Objective = q.NPC, q.ReturnNote
+			if q.ID == saltNames {
+				q.ReadyLine = fmt.Sprintf(d.Match, d.Depths[f.saltDepth()].House) + " " + q.ReadyLine
+			}
+			if q.ID == saltBell && f.Marks[saltWeight] >= 1 && f.Marks[saltWeight] <= 2 {
+				q.ReadyLine = d.Test[f.Marks[saltWeight]-1] + " " + q.ReadyLine
+			}
+		} else {
+			s := f.saltStep(j, n)
+			q.To, q.Objective = s.Site, s.Task
+		}
+		book = append(book, q)
+	}
+	return book
+}
+
+func (f *fieldSession) saltJob(site string) (*riverJob, int, riverStep) {
+	for i := range f.secondToll.salt.Jobs {
+		j := &f.secondToll.salt.Jobs[i]
+		q := j.Quest
+		n := f.progress(q)
+		if !f.done(q.After) || f.done(q.ID) || f.Marks["accepted:"+q.ID] == 0 || n >= q.Goal {
+			continue
+		}
+		s := f.saltStep(*j, n)
+		if site == s.Site {
+			return j, n, s
+		}
+		if q.ID == saltWrit && n == 0 && site == j.Steps[1].Site {
+			return j, n, j.Steps[1]
+		}
+	}
+	return nil, 0, riverStep{}
+}
+
+func (f *fieldSession) saltCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+	j, n, s := f.saltJob(site.ID)
+	if j == nil {
+		return nil
+	}
+	d := &f.secondToll.salt
+	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
+	if j.Quest.ID == saltWrit && n == 0 && site.ID == j.Steps[1].Site && !f.saltRunnerDown() {
+		c.Clue = d.Force
+		add("leave", d.Leave)
+		return c
+	}
+	if f.Marks["retry:"+site.ID] != 0 && s.Retry != "" {
+		c.Question = s.Retry
+	}
+	for i, label := range s.Choices {
+		add(fmt.Sprintf("%d:%d", n, i), label)
+	}
+	if j.Quest.ID == saltWrit && site.ID == j.Steps[0].Site {
+		if f.Gold >= d.Fee {
+			add("pay", fmt.Sprintf(d.Bribe, d.Fee))
+		} else {
+			c.Clue += " " + fmt.Sprintf(d.Short, d.Fee)
+		}
+	}
+	return c
+}
+
+func (f *fieldSession) saltReply(site, verb string) {
+	j, n, s := f.saltJob(site)
+	if j == nil {
+		return
+	}
+	f.detourHost = ""
+	d := &f.secondToll.salt
+	q := j.Quest
+	_, suffix, _ := strings.Cut(verb, ":")
+	k, err := strconv.Atoi(suffix)
+	if verb == "leave" {
+		f.Progress.Message = d.Force
+		return
+	}
+	if verb != "pay" && (err != nil || k < 0 || k >= len(s.Choices)) {
+		return
+	}
+	if q.ID == saltBell && n == 2 && k == 1 {
+		delete(f.Marks, q.Event)
+		delete(f.Marks, saltRig)
+		f.dirty = true
+		f.Progress.Message = j.Steps[0].Task
+		return
+	}
+	if q.ID == saltWrit && verb == "pay" {
+		if site != j.Steps[0].Site || f.Gold < d.Fee {
+			return
+		}
+		f.Gold -= d.Fee
+		f.questItem(saltSettlement, 2)
+	} else if q.ID == saltBell && n == 0 {
+		f.Marks[saltRig] = k + 1
+	} else if k != s.Correct {
+		f.questItem("retry:"+site, 1)
+		f.Progress.Message = s.Retry
+		return
+	} else if q.ID == saltWrit && n == 0 {
+		if site == j.Steps[0].Site {
+			f.questItem(saltSettlement, 1)
+		} else if f.saltRunnerDown() {
+			f.questItem(saltSettlement, 3)
+		} else {
+			return
+		}
+	} else if q.ID == saltBell && n == 2 {
+		if rig := f.Marks[saltRig]; rig >= 1 && rig <= 2 {
+			f.questItem(saltWeight, rig)
+		} else {
+			return
+		}
+	}
+	amount := 1
+	if q.ID == saltWrit && n == 0 {
+		f.prepareSaltRunner()
+		if site == j.Steps[1].Site {
+			amount = q.Goal
+		}
+	}
+	f.questItem(q.Event, amount)
+	f.Progress.Message = q.ReturnNote
+	if n+amount < q.Goal {
+		f.Progress.Message = f.saltStep(*j, n+amount).Task
+	}
+	if q.ID == saltWrit && n == 0 && amount == 1 {
+		if f.Marks[saltSettlement] == 1 {
+			f.Progress.Message = d.Coaxed
+		} else {
+			f.Progress.Message = d.Paid
+		}
+	}
+}

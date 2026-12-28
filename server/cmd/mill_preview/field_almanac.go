@@ -74,7 +74,7 @@ func (f *fieldSession) initAlmanac(dir string) error {
 		return err
 	}
 	a := f.almanac
-	if a.Reward <= 0 || len(a.Watches) != 4 || len(a.Places) != len(f.storyDefs)+len(f.wild.Regions)+2 {
+	if a.Reward <= 0 || len(a.Watches) != 4 || len(a.Places) != len(f.storyDefs)+len(f.wild.Regions)+3 {
 		return fmt.Errorf("invalid almanac")
 	}
 	for i, w := range a.Watches {
@@ -82,7 +82,7 @@ func (f *fieldSession) initAlmanac(dir string) error {
 			return fmt.Errorf("invalid watch %d", i)
 		}
 	}
-	centers := map[string]fieldSite{"vale": f.place("camp"), "delta": f.place("sun_camp")}
+	centers := map[string]fieldSite{"vale": f.place("camp"), "delta": f.place("sun_camp"), "reach": f.place("reach_camp")}
 	for _, d := range f.storyDefs {
 		centers[d.ID] = fieldSite{point: d.Start.add(point{1, 0}), Name: "arrival square"}
 	}
@@ -108,6 +108,7 @@ func (f *fieldSession) initAlmanac(dir string) error {
 			fronts[region.ID] = a.Places[region.ID].Weather[slot]
 		}
 		fronts["delta"] = a.Places["delta"].Weather[slot]
+		fronts["reach"] = a.Places["reach"].Weather[slot]
 		f.almanac.roadFronts[slot] = fronts
 	}
 	// Stable content travels with the initial world, not every movement frame.
@@ -166,7 +167,9 @@ func (f *fieldSession) skyReport() skyReport {
 	onRoad := false
 	if id == "" {
 		id = "vale"
-		if f.wild.Delta.Sunwash.inside(f.anchor()) {
+		if f.wild.Reach.inside(f.anchor()) {
+			id = "reach"
+		} else if f.wild.Delta.Sunwash.inside(f.anchor()) {
 			id = "delta"
 		} else if f.wild.Wilderness.inside(f.anchor()) {
 			nearest := 1e9

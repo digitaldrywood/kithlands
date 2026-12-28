@@ -18,9 +18,10 @@ const GROUPS := {
 	"alarm": preload("res://side_weir_return.gd"),
 	"cup": preload("res://side_orchard_return.gd"),
 	"pear": preload("res://side_garden_return.gd"),
-	"freight": preload("res://side_lodge_return.gd")
+	"freight": preload("res://side_lodge_return.gd"),
+	"parcel": preload("res://side_pines_return.gd")
 }
-const OTHER := {"newts":"glass", "wasps":"bowls", "ramp":"tin", "pins":"spool", "pearl":"beat", "masks":"whisper", "chair":"snails", "ladle":"salt", "hook":"alarm", "shell":"cup", "queen":"pear", "dissent":"freight"}
+const OTHER := {"newts":"glass", "wasps":"bowls", "ramp":"tin", "pins":"spool", "pearl":"beat", "masks":"whisper", "chair":"snails", "ladle":"salt", "hook":"alarm", "shell":"cup", "queen":"pear", "dissent":"freight", "ray":"parcel"}
 var groups := {}
 var props := {}
 var shirts := {}
@@ -136,7 +137,7 @@ func refresh(v: Dictionary, still: bool) -> void:
 	if not visible:
 		return
 	for key in groups:
-		if key in ["bowls","beat","freight"]:
+		if key in ["bowls","beat","freight","parcel"]:
 			groups[key].refresh(v,still)
 		else:
 			groups[key].refresh(v)

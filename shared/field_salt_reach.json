@@ -1,0 +1,21 @@
+{
+  "saltreach":{"name":"Saltglass Reach","x":0,"z":737,"w":218,"d":182},
+  "areas":[
+    {"id":"salt_customs","name":"Customs Steps","x":0,"z":671,"w":26,"d":24,"kind":"clearing","district":"reach","wild":true},
+    {"id":"salt_plank","name":"Salvage Walk","x":-19,"z":680,"w":24,"d":8,"kind":"road","district":"reach","wild":true},
+    {"id":"salt_spill","name":"The Drowned Register","x":-34,"z":685,"w":23,"d":24,"kind":"clearing","district":"reach","wild":true},
+    {"id":"salt_cross","name":"The Weighbridge","x":19,"z":676,"w":22,"d":7,"kind":"road","district":"reach","wild":true},
+    {"id":"salt_sluice","name":"East Sluice","x":34,"z":683,"w":22,"d":26,"kind":"clearing","district":"reach","wild":true}
+  ],
+  "sites":[
+    {"id":"salt_out","kind":"wild","name":"Launch to Saltglass Reach","prop":"Skiff","wild":true,"delta":true,"x":-6,"z":494,"to":"salt_back"},
+    {"id":"salt_back","kind":"wild","name":"Launch to Saffron Quay","prop":"Skiff","wild":true,"x":0,"z":670,"to":"salt_out"},
+    {"id":"reach_camp","kind":"rest","name":"Tally house cot","prop":"Kettle","wild":true,"x":-6,"z":665},
+    {"id":"salt_clerk","kind":"npc","prop":"npc","wild":true,"name":"Tamsin, customs tallywoman","race":"fenn","x":4,"z":670}
+  ],
+  "blocks":[],
+  "patrols":[
+    {"id":"salt_runner","kind":"goblin","name":"The ink runner","livery":"7abdb8","x":-30,"z":685,"to_x":-39,"to_z":685,"level":10,"bonusHP":245,
+     "opener":{"name":"Broken glass","warning":"Move clear of flying glass, then close on the runner.","windup":1.95,"radius":2.1,"reach":8,"recovery":1.9}}
+  ]
+}

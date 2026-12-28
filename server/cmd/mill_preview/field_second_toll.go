@@ -20,6 +20,8 @@ const (
 )
 
 type secondTollDef struct {
+	dive                                                    saltDive
+	salt                                                    saltArrival
 	freight                                                 freightRoute
 	reeds                                                   reedCrown
 	rescue                                                  winterRescue
@@ -110,6 +112,12 @@ func (f *fieldSession) initSecondToll(dir string) error {
 	if err := f.initRopewalk(dir); err != nil {
 		return err
 	}
+	if err := f.initSaltDive(dir); err != nil {
+		return err
+	}
+	if err := f.initSaltArrival(dir); err != nil {
+		return err
+	}
 	if err := f.initFreight(dir); err != nil {
 		return err
 	}
@@ -161,6 +169,7 @@ func (f *fieldSession) prepareTollLookout() {
 	if f.Marks[cargoDefense] == 0 {
 		f.endCargo("")
 	}
+	f.prepareSaltRunner()
 	f.prepareReedCrown()
 	f.prepareSurveyKeeper()
 	for i := range f.Foes {

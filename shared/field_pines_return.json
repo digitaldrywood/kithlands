@@ -1,0 +1,56 @@
+{
+ "pines_return":"kest",
+ "areas":[{"id":"kest_trail_ray_0","story":"kest","name":"Kite drum","x":-695,"z":45,"w":18,"d":18},{"id":"kest_trail_ray_1","story":"kest","name":"Bare spar","x":-705,"z":45,"w":7,"d":4}],
+ "blocks":[],
+ "sites":[
+  {"id":"side_parcel_oss","name":"Oss, night porter","kind":"side","prop":"npc","model":"Warden","story":"kest","x":-722,"z":29},
+  {"id":"side_parcel_book","name":"Cloudbreak dispatch box","kind":"side","prop":"treasure","x":-6,"z":396},
+  {"id":"side_parcel_bell","name":"Chime shed at Silent Choir","kind":"side","prop":"treasure","x":65,"z":405},
+  {"id":"side_parcel_glass","name":"Blue Stair lens works","kind":"side","prop":"treasure","x":-78,"z":396},
+  {"id":"side_parcel_wax","name":"Cloudbreak customs stamp","kind":"side","prop":"treasure","x":6,"z":402},
+  {"id":"side_parcel_rate","name":"Freight ticket window","kind":"side","prop":"treasure","story":"kest","x":-714,"z":37},
+  {"id":"side_parcel_load","name":"Twin freight hooks","kind":"side","prop":"treasure","story":"kest","x":-718.5,"z":51},
+  {"id":"side_parcel_tag","name":"Upper landing inspection","kind":"side","prop":"treasure","story":"kest","x":-708.5,"z":44},
+  {"id":"side_parcel_stall","name":"Cloudbreak stall","kind":"side","prop":"treasure","story":"kest","x":-727,"z":25},
+  {"id":"side_ray_vie","name":"Vie, line keeper","kind":"side","prop":"npc","model":"Weaver","story":"kest","x":-703.5,"z":44},
+  {"id":"side_ray_start","name":"Decoy kite","kind":"side","prop":"treasure","story":"kest","x":-702,"z":45},
+  {"id":"side_ray_west","name":"West winding cleat","kind":"side","prop":"treasure","story":"kest","x":-698.5,"z":45},
+  {"id":"side_ray_north","name":"North winding cleat","kind":"side","prop":"treasure","story":"kest","x":-695,"z":41.5},
+  {"id":"side_ray_east","name":"East winding cleat","kind":"side","prop":"treasure","story":"kest","x":-691.5,"z":45},
+  {"id":"side_ray_south","name":"South winding cleat","kind":"side","prop":"treasure","story":"kest","x":-695,"z":48.5},
+  {"id":"side_ray_spar","name":"Forked tail spar","kind":"side","prop":"treasure","story":"kest","x":-695,"z":52},
+  {"id":"side_ray_banner","name":"Vie’s lookout","kind":"side","prop":"treasure","story":"kest","x":-706,"z":43}
+ ],
+ "patrols":[{"id":"kite_eater","kind":"bat","name":"The Kite Eater","level":10,"bonusHP":249,"x":-695,"z":45,"to_x":-695,"to_z":45}],
+ "parcel":{
+  "id":"side_parcel","name":"Freight From Cloudbreak","host":"side_parcel_oss","level":8,"previous":"lift_tariff","xp":79,
+  "reward":"A chime stall with silver offcuts or a lens stall with crystal chips",
+  "hook":"I used to hear the carters coming from three bends away. Then a cliff ray took the chimes off the lead cart. Last night they missed the turn in the fog. The lead bird walked home carrying a wheel.",
+  "goal":"Take the Far Roads ferry through Candlefen, Hartwood and Sootscar to Cloudbreak. Order night signals at the dispatch box. Bring the sealed baskets back, pay the posted rate with the freight voucher and balance the hooks before you send them up.",
+  "finish":"Listen for the wheels tonight. I’ve asked the driver to wake me when he gets in. I reckon he can manage it from the far side of the valley.",
+  "book":{"site":"side_parcel_book","task":"Choose the night signal at Cloudbreak dispatch","line":"One voucher, two bids. The smith offers bells loud enough to hear through fog. The glassworks offers a pair of lamps for the last bend. Whichever wins gets a permanent stall in Cliff Market.","choices":["Order the chimes · earn silver offcuts","Order the lamps · earn crystal chips"],"hint":"Either workshop can fill the order."},
+  "orders":[
+   {"fetch":{"site":"side_parcel_bell","task":"Collect two chime baskets at Silent Choir in the east","line":"Two baskets hang over the tuning fork. The first weighs six pounds. The second weighs three. One bell inside gives a dull knock.","choices":["Wrap the clappers for the road","Let them strike all the way home"],"hint":"Keep the clappers from chipping the bells."},"left":6,"right":3,"goods":"silver","prize":"Chime stall · Silver ore each dawn","seal":"A black feather pressed into white wax.","end":"The chimes go on the axle. You can hear the cart even when the wind drops. Take a silver offcut from the stall each morning."},
+   {"fetch":{"site":"side_parcel_glass","task":"Collect two lamps at Blue Stair in the west","line":"The two finished lamps weigh two and five pounds. The lens faces are polished to a mirror. A packet of felt rests on the shelf.","choices":["Stack the lenses face to face","Bind felt across each lens"],"correct":1,"hint":"Felt stops the faces grinding together."},"left":2,"right":5,"goods":"crystal","prize":"Lamp stall · Starfall crystal each dawn","seal":"A crescent moon pressed into blue wax.","end":"The first lamp goes above the bend. Its twin goes on the cart. They’ll see each other through the rain. The glassworker leaves you a crystal chip each morning."}
+  ],
+  "wax":{"site":"side_parcel_wax","task":"Seal the order at Cloudbreak customs","line":"The customs clerk closes both lids and stamps them. Remember the mark. Other consignments share the lift.","choices":["Write the stamp on the freight voucher"]},
+  "rate":{"site":"side_parcel_rate","task":"Hand over the posted fare at Cliff Market","line":"Your voucher covers the shipment. Ignore the weight of the hooks and ballast. Which fare should the porter tear from the book?","choices":["Four feathers","Five feathers","Six feathers"],"hint":"Round the combined pounds up to the next pair, or count three feathers per basket."},
+  "load":{"site":"side_parcel_load","task":"Balance the freight hooks at Hook landing","line":"Only the cargo pays. Add one-pound stones to the lighter hook until both match. Neither hook can carry more than six pounds. The copper lift takes weight tickets. The wicker lift takes basket tickets.","choices":["Add to left","Add to right","Send by copper lift","Send by wicker lift"],"hint":"Match the two hooks, then send on the line that accepts your ticket."},
+  "limit":6,"limitHit":"The stop catches at six. The porter empties both ballast trays. The baskets are safe.","uneven":"The brake holds. The hooks still hang unevenly. Clear both trays and try again.","wrong":"The clerk sends both baskets back. The load is balanced. Use the other ticket lane.",
+  "tag":{"site":"side_parcel_tag","task":"Identify your seals at the cliff landing","line":"Neither lid moves. Which stamp did the clerk put on the wax?","choices":["Blue moon","Feather in white wax"],"hint":"The glassworks uses blue wax. The chime shed uses white."},
+  "stall":{"site":"side_parcel_stall","task":"Unpack the order at the Cloudbreak stall","line":"The night porter has left a key and a folded square of sailcloth on the counter.","choices":["Hang the signal and open the stall"]},
+  "take":"Collect the workshop offcut","empty":"The workshop sends another with tomorrow’s freight."
+ },
+ "ray":{
+  "id":"side_ray","name":"The Kite Eater","host":"side_ray_vie","level":10,"previous":"lift_tariff","xp":116,"reward":"A forked-tail kite at the lookout",
+  "hook":"My sister caught a cliff ray once. She swears it took her up above the weather. I’d settle for getting this one low enough to cut the line. It’s carrying half the market’s kites under its belly.",
+  "goal":"Fly the decoy east of the cliff landing. Wind in the line by running through the lit cleats. Stay close to the drum until the ray sweeps its tail. Escape the circle, then strike before it lifts off.",
+  "start":{"site":"side_ray_start","task":"Raise the decoy on the eastern spar","line":"Start west. Run a clockwise lap through the four cleats. When the tail rises, sprint OUT past the red circle. Come back and strike while the ray is grounded. It reverses the line on each new pass.","choices":["Tie on the decoy and give Vie the signal"]},
+  "hunt":{"site":"side_ray_west","task":"Wind the west cleat","line":"Run through each lit mark.","choices":["Reel"]},
+  "claim":{"site":"side_ray_spar","task":"Free the forked tail at the south spar","line":"Six spines of split bamboo, a yard of old fishing line and a square of wool with a child's name sewn inside the hem. The only thing still flying is the forked tail.","choices":["Cut the tail free and gather up the lost kites"]},
+  "finish":"That patch of wool was mine. It was my first kite. My sister swore she’d given it to a cousin up the coast. Let’s fly it from the lookout. I’d like her to see it on her way home.",
+  "openvariant":"grounded","enemy":"kite_eater","marks":["side_ray_west","side_ray_north","side_ray_east","side_ray_south"],"near":1.31,"windup":2.35,"interval":4.5,"dive":"Kite dive","diveradius":2.7,"radius":5.3,"window":6.1,"power":15,
+  "cast":"Tail sweep","warning":"Run through the bright cleat","opening":"Grounded · Strike","hit":"The tail missed! Strike the grounded ray.","miss":"The ray took the line. Start again at the west cleat.",
+  "lap":10.5,"leash":5.7,"slip":"The line slipped loose. Start again at the west cleat.","escape":"Run beyond the tail circle!","steps":["Wind west","Wind north","Wind east","Wind south"]
+ }
+}

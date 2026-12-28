@@ -83,7 +83,7 @@ func wildRoadSites(t *testing.T, f *fieldSession) map[string]string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"wilderness", "crossing", "sunwash", "pier_supply", "hind", "reed_crown", "orchard_return", "garden_return", "lodge_return"} {
+	for _, name := range []string{"wilderness", "crossing", "sunwash", "pier_supply", "hind", "reed_crown", "orchard_return", "garden_return", "lodge_return", "pines_return", "salt_reach", "salt_arrival", "salt_dive"} {
 		files = append(files, filepath.Join(fieldShared, "field_"+name+".json"))
 	}
 	expected := map[string]string{}
@@ -130,7 +130,11 @@ func TestWildRoads(t *testing.T) {
 		if p, _ := f.mesh.project(s.point); p != s.point {
 			t.Errorf("blocked site %s at %v => %v", s.ID, s.point, p)
 		}
-		if s.ID != start.ID && len(f.mesh.route(start.point, s.point)) == 0 {
+		origin := start
+		if f.wild.Reach.inside(s.point) {
+			origin = f.place("salt_back")
+		}
+		if s.ID != origin.ID && len(f.mesh.route(origin.point, s.point)) == 0 {
 			t.Errorf("no road to %s", s.ID)
 		}
 	}

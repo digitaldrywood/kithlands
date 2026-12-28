@@ -1203,6 +1203,7 @@ func (f *fieldSession) evidenceStory(q questDef) questDef {
 }
 
 func (f *fieldSession) questKill(e *foeState) {
+	f.diveKill(e.ID)
 	if e.ID == surveyGuardian && f.surveyKeeperActive() {
 		f.questItem("survey:keeper", 1)
 		f.Progress.Message = f.secondToll.survey.Salvage

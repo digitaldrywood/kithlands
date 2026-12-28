@@ -46,12 +46,9 @@ func (f *fieldSession) readTraditions(dir string) error {
 	if b.Interval < 1 || len(b.Towns) != len(f.almanac.Places) {
 		return fmt.Errorf("invalid tradition schedule")
 	}
-	// A single chain through every town guarantees each keepsake has a use.
 	seen := make(map[string]bool)
-	id := "vale"
-	for range b.Towns {
-		d, ok := b.Towns[id]
-		if !ok || seen[id] || f.almanac.Places[id].Name == "" || d.Title == "" || d.Greeting == "" || d.Watch < 0 || d.Watch >= len(f.almanac.Watches) || len(d.Works) != 2 {
+	for id, d := range b.Towns {
+		if seen[d.Source] || f.almanac.Places[d.Source].Name == "" || f.almanac.Places[id].Name == "" || d.Title == "" || d.Greeting == "" || d.Watch < 0 || d.Watch >= len(f.almanac.Watches) || len(d.Works) != 2 {
 			return fmt.Errorf("invalid tradition at %s", id)
 		}
 		for _, w := range d.Works {
@@ -59,10 +56,16 @@ func (f *fieldSession) readTraditions(dir string) error {
 				return fmt.Errorf("invalid public work at %s", id)
 			}
 		}
-		seen[id] = true
-		id = d.Source
+		seen[d.Source] = true
 	}
-	if id != "vale" {
+	id := "vale"
+	for i := 0; i < len(b.Towns)-1; i++ {
+		if i > 0 && id == "vale" {
+			return fmt.Errorf("short tradition chain")
+		}
+		id = b.Towns[id].Source
+	}
+	if id != "vale" || b.Towns["reach"].Source != "reach" {
 		return fmt.Errorf("incomplete tradition chain")
 	}
 	return nil

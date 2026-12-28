@@ -9,6 +9,14 @@
         {"form":"leaf","item":"mint","line":"Teb copied a leaf vein by vein. Even in the dark the ferry crews can feel which rolls hold mint."}
       ]
     },
+    "reach": {
+      "source": "reach", "watch": 0, "title": "The morning post",
+      "greeting": "Can I borrow the wax seal we saved? The boatmen need a mark they can read from the water.",
+      "works": [
+        {"form":"shell","item":"reed","line":"Sarl carves a scallop into a bundled reed. A boat turns for the oyster beds."},
+        {"form":"lantern","item":"flax","line":"Bess ties a wick to the mailbag. The keeper sees it first and waves from the tower."}
+      ]
+    },
     "delta": {
       "source": "alden", "watch": 1, "title": "The kiln at the ford",
       "greeting": "We saw your loaf on a grain barge. Our water jars serve both sides of the ford. May we copy the stamp?",

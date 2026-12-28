@@ -968,6 +968,10 @@ func (f *fieldSession) attackTiming(phase fieldPhase, resonant bool) (fieldPhase
 
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
+	if f.saltRunnerHeld(e.ID) {
+		e.HP, e.Chasing = 0, false
+		return
+	}
 	if f.reedDormant(e.ID) {
 		return
 	}

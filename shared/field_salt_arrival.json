@@ -1,0 +1,53 @@
+{
+  "saltarrival":"wild","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"toll_pier_salt_staff","kind":"toll","prop":"Planks","name":"Notched sounding staff","x":-12,"z":671,"wild":true,"delta":false},
+    {"id":"toll_pier_salt_slab","kind":"toll","prop":"Planks","name":"Drowned register","x":-13,"z":680,"wild":true,"delta":false},
+    {"id":"toll_pier_salt_rail","kind":"toll","prop":"Planks","name":"Signal rail","x":-18,"z":680,"wild":true,"delta":false},
+    {"id":"toll_pier_salt_cache","kind":"toll","prop":"Planks","name":"Runner’s dispatch case","x":-27,"z":684,"wild":true,"delta":false},
+    {"id":"toll_pier_salt_weights","kind":"toll","prop":"Planks","name":"Sluice weights","x":32,"z":686,"wild":true,"delta":false},
+    {"id":"toll_pier_salt_bell","kind":"toll","prop":"Planks","name":"Customs diving bell","x":12,"z":676,"wild":true,"delta":false}
+  ],
+  "fee":8,
+  "depths":[
+    {"reading":"Two notches wet.","reach":"The staff was wet to the second notch.","house":"Perris"},
+    {"reading":"Three notches wet.","reach":"The staff was wet to the third notch.","house":"Dova"}
+  ],
+  "match":"The scraper brings up a name under the mud. The %s household paid in full.",
+  "account":"%s paid in full. The collector has their house down for sale.",
+  "paid":"The runner counts the coins, leaves the latch open and slips away.",
+  "coaxed":"“That’s my mother’s house.” The runner sets down the key. “Take the original. They keep sending out copies.”",
+  "quiet":"Take the original writ from the unlocked case west of the rail.",
+  "afterFight":"The runner dropped the key. Check the case beside the old wall.",
+  "force":"The case is still locked. Clear the runner from the bank or go back to the rail.",
+  "leave":"Leave the case",
+  "bribe":"Pay the runner · %d gold",
+  "short":"You need %d gold to pay. Try the family name or face the runner.",
+  "prepared":["Iron rides low. Use the short chain to stop it at the sill.","Slate leaves room for the air flask. Fit the long chain so the lighter bell can reach the sill."],
+  "latch":["Lock the iron on the short chain. The bell will descend quickly.","Lock the slate on the long chain. The bell will carry a reserve of air."],
+  "test":["The iron catches on the sill before the third stroke. The bell comes up dry.","The slate settles on the sill. Air hisses from the spare flask and clears the last water."],
+  "jobs":[
+    {"quest":{"id":"salt_names","npc":"salt_clerk","level":10,"name":"Names under the tide","icon":"bag","xp":66,"gold":11,
+      "description":"Tamsin • They’re selling houses to settle old debts. I know some of those families paid. I carved their names in the stone register myself, back when we had dry steps. Take a sounding just west of here. The bottom row’s just under the silt.",
+      "readyLine":"My lettering. See the nick in the crossbar? The chisel slipped that morning. I can still feel it in my thumb.",
+      "benefit":"Identify a household on the collector’s list.","returnNote":"Show the paid entry to Tamsin at the Customs Steps."},
+     "steps":[
+       {"site":"toll_pier_salt_staff","task":"Test the water west of the Customs Steps.","line":"A cork floats on the surface. The lead foot sinks to the step. A notch marks each hand of depth.","choices":["Lower the lead foot","Read the floating cork"],"retry":"The surface tells you nothing about the step. Lower the weight."},
+       {"site":"toll_pier_salt_slab","task":"Scrape the paid names from the submerged step southwest of the staff.","line":"A brass guide lets the scraper slide to either of the two bottom rows. Match the depth you measured.","choices":["Scrape two notches down","Scrape three notches down"],"retry":"The blade comes back clean. Check the wet notches on the staff."}]},
+    {"quest":{"id":"salt_runner_note","npc":"salt_clerk","level":10,"name":"The name on the writ","icon":"bag","xp":74,"gold":12,
+      "description":"Tamsin • The runner on the west bank took a writ against that house this morning. Call across from the signal rail and tell him whose name you found. If he won’t listen, there’s always money. If you go straight for the case, he’ll fight.",
+      "readyLine":"I signed the receipt. He served the writ. And someone in an office full of seawater stamped it yesterday. Where are they keeping the book?",
+      "benefit":"Learn who issued the new writ. Keep the runner’s help or fight for the key.","returnNote":"Bring the writ to Tamsin at the Customs Steps."},
+     "steps":[
+       {"site":"toll_pier_salt_rail","task":"At the west rail, call out the paid name or pay. For a fight, approach the case beyond it.","line":"The runner stands guard by a leather case. He calls across the gap. “What house are you asking after?”","choices":["The Perris house","The Dova house"],"retry":"“They moved away years ago.” Try the name on the paid entry."},
+       {"site":"toll_pier_salt_cache","task":"Collect the writ from the case west of the rail.","line":"A loose copy has a blank margin. The original has a wet seal and a diver’s thumbprint.","choices":["Take the original","Take the loose copy"],"retry":"A copy won’t prove when the seal was struck."}]},
+    {"quest":{"id":"salt_bell","npc":"salt_clerk","level":10,"name":"Enough iron to sink","icon":"ore","xp":83,"gold":14,
+      "description":"Tamsin • I rode the customs bell down once. I remember every inch of that chain. Bring a weight from the east sluice and try the bell empty first. Iron gets you down fast. Fit slate and you’ll have room for another flask of air.",
+      "readyLine":"You can hear the chain scrape the office sill. Someone’s been down there lately. The clerk who holds the ledger can strike out a debt, but only if the townsfolk trust the book.",
+      "benefit":"Reopen the diving bell. Choose quicker descent or extra air.","returnNote":"Report the dry test to Tamsin at the Customs Steps."},
+     "steps":[
+       {"site":"toll_pier_salt_weights","task":"Choose a ballast weight at the east sluice.","line":"Iron pulls hard and needs the short chain. Slate rides on the long chain. Once you lock a chain to the bell the rivets have to stay in place.","choices":["Iron · quicker descent","Slate · reserve air"]},
+       {"site":"toll_pier_salt_bell","task":"Fit the weight to the empty diving bell east of the Customs Steps.","line":"Test the reach before you drive the rivets. The bell must stop at the customs sill.","choices":["Fasten the short chain","Fasten the long chain"],"retry":"The bell missed the sill. Match the chain to the weight."},
+       {"site":"toll_pier_salt_bell","task":"Lock in the rig and test the empty bell.","line":"Drive the rivets once you’re satisfied with the rig. You can still change the weight now.","choices":["Rivet and test · permanent","Change weight at the sluice"]}]}
+  ]
+}

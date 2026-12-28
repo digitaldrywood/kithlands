@@ -685,6 +685,25 @@
       }
     ]
   },
+  "reach": {
+    "race": "fenn",
+    "roles": ["Courier", "Weaver"],
+    "hosts": ["Bess", "Sarl"],
+    "x": -2.2, "z": 2.1,
+    "begin": 1, "end": 3,
+    "title": "Letters under wax",
+    "hours": [
+      {"act":"haul","line":"Bess hangs the mailbags out to dry."},
+      {"act":"pass","line":"Sarl holds each wet envelope up to the sky."},
+      {"act":"measure","line":"A thin skin of wax hardens on the paper."},
+      {"act":"tell","line":"Bess calls each address from the steps."}
+    ],
+    "ask": "The street names washed off our letters. Sarl can still make out a shell and a little lamp. Which one should I try first?",
+    "choices": [
+      {"label":"The shell","token":"Shell seal","tint":"60c5ba","reply":"A boy at the oyster beds recognised his mother’s mark. He read the whole letter to me twice."},
+      {"label":"The lamp","token":"Lamp seal","tint":"efb44c","reply":"The light keeper took it upstairs. After a while she came down with a reply and asked me to wait for the tide."}
+    ]
+  },
   "delta": {
     "race": "fenn",
     "roles": [

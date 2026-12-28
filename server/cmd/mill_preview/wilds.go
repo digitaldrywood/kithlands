@@ -57,6 +57,7 @@ type wildRoads struct {
 	coats      map[string]wildHuntTarget
 	Coaches    []coachRoute
 	Delta      deltaWorld
+	Reach      fieldRect
 	Crossing   *crossingTale
 	Wilderness struct {
 		fieldRect
@@ -95,7 +96,17 @@ func (f *fieldSession) initWild(dir string) error {
 	if err != nil {
 		return err
 	}
-	return f.mergeRealms(realmLayer{"wilderness", b}, crossing, delta)
+	coast, err := os.ReadFile(filepath.Join(dir, "field_salt_reach.json"))
+	if err != nil {
+		return err
+	}
+	var bounds struct{ SaltReach fieldRect }
+	if err = json.Unmarshal(coast, &bounds); err != nil {
+		return err
+	}
+	f.wild.Reach = bounds.SaltReach
+	f.wild.Routes["salt_out"], f.wild.Routes["salt_back"] = "salt_back", "salt_out"
+	return f.mergeRealms(realmLayer{"wilderness", b}, crossing, delta, realmLayer{"saltreach", coast})
 }
 
 func (f *fieldSession) checkWild() error {
@@ -646,8 +657,14 @@ func (f *fieldSession) routeToWildSite(row *journalEntry, target fieldSite) {
 			return
 		}
 		next = "roads"
+	case f.wild.Reach.inside(pos):
+		if !f.wild.Reach.inside(target.point) {
+			next = "salt_back"
+		}
 	case f.wild.Delta.Sunwash.inside(pos):
-		if !f.wild.Delta.Sunwash.inside(target.point) {
+		if f.wild.Reach.inside(target.point) {
+			next = "salt_out"
+		} else if !f.wild.Delta.Sunwash.inside(target.point) {
 			next = "sun_peak"
 			for dock, landing := range f.wild.Delta.Tale.Ferries {
 				if !f.deltaOption(dock) {
@@ -713,6 +730,8 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	home := f.place(regions[0].Exit)
 	if local {
 		home = f.place("sun_back")
+	} else if f.wild.Reach.inside(pos) {
+		home = f.place("salt_back")
 	}
 	for i := range frame.Quests {
 		q := &frame.Quests[i]
@@ -720,6 +739,14 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 			continue
 		}
 		if q.TrophySite != nil {
+			continue
+		}
+		if strings.HasPrefix(q.ID, "salt_") {
+			q.Region = f.almanac.Places["reach"].Name
+			q.Local = f.wild.Reach.inside(pos)
+			if !q.Local {
+				f.routeToWildSite(q, f.place("salt_back"))
+			}
 			continue
 		}
 		if strings.HasPrefix(q.ID, "winter_") || strings.HasPrefix(q.ID, "hind_") || strings.HasPrefix(q.ID, "load_") {
@@ -774,7 +801,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		row := journalEntry{Level: r.Level, ID: r.ID, Name: r.Title, Description: fmt.Sprintf("%s · Level %d", r.Name, r.Level), Progress: fmt.Sprintf("%d / %d", max(0, i-1), len(r.Steps)-2), Reward: f.journalPrize(r.Level, r.XP, r.Gold, f.questGearLabel(r.ID, r.Quality)), Done: i == len(r.Steps)}
 		f.previewQuestGear(&row, r.Quality)
 		row.Region = r.Name
-		row.Local = inside && r.ID == regions[0].ID && !f.wild.Delta.Sunwash.inside(pos)
+		row.Local = inside && r.ID == regions[0].ID && !f.wild.Delta.Sunwash.inside(pos) && !f.wild.Reach.inside(pos)
 		row.StepsDone = i
 		if i > 0 {
 			row.Description += "  •  " + f.routeClue(r, i)
@@ -854,7 +881,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 }
 
 func (f *fieldSession) inHuntDistrict(r wildRegion, p point) bool {
-	if !f.wild.Wilderness.inside(p) || f.wild.Delta.Sunwash.inside(p) {
+	if !f.wild.Wilderness.inside(p) || f.wild.Delta.Sunwash.inside(p) || f.wild.Reach.inside(p) {
 		return false
 	}
 	for _, other := range f.wild.Regions {

@@ -115,3 +115,18 @@ Nim, the flood pilot at Sailcloth Quay, offers and closes the first three jobs. 
 | Z02.26 winter_invoice | Level 10 after .25 | Catch the duplicate charge and give the stall to a seed merchant or an herb supplier. | 68 XP, 13 gold and a permanent supplier |
 
 TestWinterBoat covers both banks and expired attempts. With KITHLANDS_TERN=1 and KITHLANDS_SIDE=1, TestPilotWinterBoat follows Alden and TestPilotTernHealer follows Mira from creation. Voice recording, mid-task abandonment review and unassisted timing remain open.
+
+## Z03 · The debt book
+
+All eight assignments are new. The ferry from Saffron Quay carries people who have paid twice. The customs office retains copies of the original receipts under the tide. Tamsin and Jessa keep separate records. The runner and the disputed writ belong to this region, independently of the earlier freight stall.
+
+| Seat and journal ID | Entry | Decision or test | Reward |
+|---|---|---|---|
+| Z03.01 salt_names | Level 10 | Read the notched staff at the Customs Steps and use the depth to find the right household on the flooded register. | 66 XP, 11 gold |
+| Z03.02 salt_runner_note | Level 10 after .01 | Call out the family name, pay a fee or fight for the writ. A peaceful settlement keeps the runner away. | 74 XP, 12 gold |
+| Z03.03 salt_bell | Level 10 after .02 | Test the pressure rig. Choose the iron weight for hauling or slate for a larger air reserve. | 83 XP, 14 gold |
+| Z03.04 salt_flask | Level 10 after .03 | Bring up the clerk’s dispatch book and learn where to refill the flask. | 105 XP, 16 gold |
+| Z03.05 salt_type | Level 10 after .04 | Inspect the reversed letter on the counterfeit press. Decide how to collect evidence. | 120 XP, 17 gold |
+| Z03.06 salt_oath | Level 11 after .05 | Replace a missing page with impressions from the plates or a signed witness account. | 142 XP, 19 gold |
+| Z03.07 salt_wash | Level 11 after .06 | Save the lampblack before rinsing the newer charges out of the book. Compare both dates on the slate. | 160 XP, 21 gold |
+| Z03.08 salt_verdict | Level 12 after .07 | Publish the accounts or negotiate amnesty. Changing course requires evidence for the other case. | 195 XP, 25 gold and copying work or the return lift |

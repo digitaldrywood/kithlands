@@ -42,10 +42,10 @@ type eliteAttempt struct {
 }
 
 type homelandElite struct {
-	tick                       func(*fieldSession, *foeState, float64) bool
-	guide                      func(*foeState, *jobPrompt)
-	Model, Slot, Form, Display string
-	Travel                     float64
+	tick                                    func(*fieldSession, *foeState, float64) bool
+	guide                                   func(*foeState, *jobPrompt)
+	Model, Slot, Form, Display, OpenVariant string
+	Travel                                  float64
 	sideBrief
 	Enemy, Warning, Hit, Miss, Cast, Opening string
 	Start, Hunt, Claim                       jobPrompt

@@ -1,0 +1,233 @@
+package main
+
+import (
+	"fmt"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+func (p *pilgrimage) saltDirection(id, site string, local, ready bool) journalEntry {
+	p.t.Helper()
+	for _, r := range p.v.Quests {
+		if r.ID == id {
+			if r.Region != "Saltglass Reach" || r.Local != local || r.Ready != ready || r.Action != "use:"+site {
+				p.t.Fatalf("wrong %s destination %s local %t ready %t region %q, expected %s local %t ready %t", id, r.Action, r.Local, r.Ready, r.Region, site, local, ready)
+			}
+			return r
+		}
+	}
+	p.t.Fatal("missing arrival quest", id)
+	return journalEntry{}
+}
+
+func pilotSaltArrival(p *pilgrimage, route int) {
+	c := p.campaign
+	d := c.f.secondToll.salt
+	start, xp, kills, gold := c.f.Elapsed, c.f.Progress.XP, c.kills, c.f.Gold
+	p.saltDirection(saltNames, "salt_out", false, false)
+	c.visit("salt_out")
+	row := 0
+	rig := route % 2
+	for _, j := range d.Jobs {
+		q := j.Quest
+		c.acceptQuest(q.ID)
+		for n, s := range j.Steps {
+			if route == 3 && q.ID == saltWrit && n == 1 {
+				continue
+			}
+			p.saltDirection(q.ID, s.Site, true, false)
+			key := func(k int) string { return fmt.Sprintf(":%d:%d", n, k) }
+			switch q.ID {
+			case saltNames:
+				if n == 0 {
+					pierChoice(c, s.Site, key(1))
+					if c.f.progress(q) != 0 {
+						c.fail("accepted float reading")
+					}
+					pierChoice(c, s.Site, key(0))
+					note := p.saltDirection(q.ID, j.Steps[1].Site, true, false)
+					if strings.Contains(note.Objective, d.Depths[1].Reach) {
+						row = 1
+					}
+					if !strings.Contains(note.Objective, d.Depths[row].Reach) {
+						c.fail("missing sounding")
+					}
+					p.checkpoint("Sounding recorded")
+				} else {
+					pierChoice(c, s.Site, key(1-row))
+					if c.f.progress(q) != 1 {
+						c.fail("wrong register row")
+					}
+					pierChoice(c, s.Site, key(row))
+				}
+			case saltWrit:
+				if n == 1 {
+					pierChoice(c, s.Site, key(0))
+					break
+				}
+				funds := c.f.Gold
+				switch route {
+				case 1:
+					pierChoice(c, s.Site, key(1-row))
+					if c.f.Marks[saltSettlement] != 0 || c.f.foe(saltRunner) == nil {
+						c.fail("wrong surname admitted")
+					}
+					pierChoice(c, s.Site, key(row))
+				case 2:
+					pierChoice(c, s.Site, ":pay")
+					c.turn("reply:toll:" + s.Site + ":pay")
+					funds -= d.Fee
+				case 3:
+					cache := j.Steps[1].Site
+					c.visit(s.Site)
+					wipes := c.wipes
+					c.turn("engage:" + saltRunner)
+					for tick := 0; tick < 220 && c.f.foe(saltRunner) != nil && c.wipes == wipes; tick++ {
+						c.fight()
+					}
+					if c.f.foe(saltRunner) != nil {
+						c.fail("runner escaped")
+					}
+					p.saltDirection(q.ID, cache, true, false)
+					pierChoice(c, cache, key(0))
+				}
+				if c.f.Marks[saltSettlement] != route || c.f.foe(saltRunner) != nil || route != 3 && c.f.Gold != funds {
+					c.fail("wrong settlement")
+				}
+				p.checkpoint("Writ settlement")
+			case saltBell:
+				if n == 0 {
+					pierChoice(c, s.Site, key(1-rig))
+				} else if n == 1 {
+					pierChoice(c, s.Site, key(rig))
+					if c.f.progress(q) != 1 {
+						c.fail("mismatched chain")
+					}
+					pierChoice(c, s.Site, key(1-rig))
+				} else {
+					pierChoice(c, s.Site, key(1))
+					if c.f.Marks[saltWeight] != 0 || c.f.progress(q) != 0 {
+						c.fail("failed to change rig")
+					}
+					p.saltDirection(q.ID, j.Steps[0].Site, true, false)
+					pierChoice(c, j.Steps[0].Site, fmt.Sprintf(":0:%d", rig))
+					pierChoice(c, j.Steps[1].Site, fmt.Sprintf(":1:%d", rig))
+					p.checkpoint("Before riveting")
+					pierChoice(c, s.Site, key(0))
+					c.turn("reply:toll:" + s.Site + ":2:1")
+				}
+			}
+		}
+		p.saltDirection(q.ID, q.NPC, true, true)
+		c.visit(q.NPC)
+		c.claim(q.ID)
+		p.checkpoint(q.Name)
+	}
+	if c.f.Marks[saltWeight] != rig+1 || !c.f.done(saltBell) || c.f.foe(saltRunner) != nil || (route == 3) != (c.kills > kills) {
+		c.fail("lost arrival consequence")
+	}
+	c.t.Logf("Saltglass route %d %.1fs XP %d to %d gold %d to %d kills %d HP %d%%", route, c.f.Elapsed-start, xp, c.f.Progress.XP, gold, c.f.Gold, c.kills-kills, c.low)
+}
+
+func TestSaltArrival(t *testing.T) {
+	for _, test := range []struct {
+		route int
+		team  bool
+	}{{1, false}, {2, false}, {3, false}, {3, true}} {
+		route := test.route
+		t.Run(fmt.Sprintf("route%d/party%t", route, test.team), func(t *testing.T) {
+			makeField := fresh
+			if test.team {
+				makeField = marchingTrio
+			}
+			f := makeField(t)
+			f.openSchool()
+			f.awardXP(f.rules.Levels[8] - f.Progress.XP)
+			f.warp(f.place("salt_clerk").point)
+			if f.questAction("quest:accept:" + saltNames) {
+				t.Fatal("early arrival")
+			}
+			f.awardXP(f.rules.Levels[9] - f.Progress.XP)
+			f.rest(&f.Progress)
+			f.warp(f.place("sun_home").point)
+			f.Seed = int64(100 + route)
+			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100}
+			p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "salt.json")}
+			pilotSaltArrival(p, route)
+		})
+	}
+}
+
+func TestSaltArrivalPoorTraveller(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	d := f.secondToll.salt
+	q := d.Jobs[1].Quest
+	f.awardXP(f.rules.Levels[9] - f.Progress.XP)
+	f.rest(&f.Progress)
+	f.questItem("done:"+saltNames, 1)
+	f.warp(f.place(q.NPC).point)
+	if !f.questAction("quest:accept:" + q.ID) {
+		t.Fatal("missing writ")
+	}
+	f.Gold = d.Fee - 1
+	f.warp(f.place(q.To).point)
+	use(t, f, q.To)
+	card := f.tollCard()
+	if card == nil || len(card.Replies) != 2 || !strings.Contains(card.Clue, fmt.Sprintf(d.Short, d.Fee)) {
+		t.Fatal("poor traveler not shown free alternatives")
+	}
+	f.reply("reply:toll:" + q.To + ":pay")
+	if f.progress(q) != 0 || f.Gold != d.Fee-1 || f.foe(saltRunner) == nil {
+		t.Fatal("paid without funds")
+	}
+	f.reply("reply:" + card.Replies[f.saltDepth()].ID)
+	if f.progress(q) != 1 || f.Marks[saltSettlement] != 1 || f.Gold != d.Fee-1 {
+		t.Fatal("free parley failed")
+	}
+}
+
+func TestSaltReachRecovery(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.graveyards = true
+	f.awardXP(f.rules.Levels[9] - f.Progress.XP)
+	f.rest(&f.Progress)
+	f.warp(f.place("sun_home").point)
+	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, low: 100}
+	c.visit("salt_out")
+	if !f.near(f.place("salt_back")) || f.skyReport().Place != "reach" {
+		t.Fatal("lost arrival chart")
+	}
+	c.visit("salt_back")
+	if !f.near(f.place("salt_out")) || f.skyReport().Place != "delta" {
+		t.Fatal("launch did not return to Saffron Quay")
+	}
+	c.visit("salt_out")
+	runner := f.foe(saltRunner)
+	f.warp(runner.point)
+	if !f.hurt(runner, 0, 5000, false) || !f.departed() {
+		t.Fatal("no recovery after defeat")
+	}
+	path := filepath.Join(t.TempDir(), "fallen.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	next, err := f.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	next.graveyards = true
+	pulse(next, fieldCommand{Action: "recovery:release"})
+	if next.anchor() != next.place("reach_camp").point {
+		t.Fatal("wrong graveyard", next.anchor())
+	}
+	pulse(next, fieldCommand{Action: "recovery:walk"})
+	waitFor(t, next, next.canReclaim)
+	pulse(next, fieldCommand{Action: "recovery:reclaim"})
+	if next.departed() || next.ReturningGrace <= 0 {
+		t.Fatal("unprotected return to Saltglass")
+	}
+}

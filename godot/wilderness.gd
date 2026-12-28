@@ -66,6 +66,8 @@ func _elevation(p: Vector2, shore: float, bank: float) -> float:
 		return -0.022
 	var ridge := smoothstep(0.35, 9.0, bank)
 	var slope := _growth.get_noise_2dv(p)
+	if p.y >= 646.:
+		return -.022 - 1.24 * shore + ridge * maxf(0., slope - .22) * 5.
 	if p.y >= 434.:
 		# The aqueduct breaks into channels and steep salt escarpments.
 		var terrace := smoothstep(.17, .39, slope + .32 * sin(p.x * .048 + p.y * .072))
@@ -204,6 +206,14 @@ func _station(site: Dictionary) -> void:
 		return
 	if site.id.begins_with("toll_pier_rescue_"):
 		preload("res://wild_rescue.gd").place(self, site)
+		return
+	if site.id == "salt_clerk":
+		preload("res://wild_salt.gd").customs(self, site)
+	if site.id.begins_with("toll_pier_dive_"):
+		preload("res://wild_diving.gd").place(self, site)
+		return
+	if site.id.begins_with("toll_pier_salt_"):
+		preload("res://wild_salt.gd").place(self, site)
 		return
 	if site.id.begins_with("toll_pier_pass_"):
 		preload("res://wild_pass.gd").place(self, site)

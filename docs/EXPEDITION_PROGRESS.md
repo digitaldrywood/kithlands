@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 28 · The Saltglass accounts
+
+H05.09–10 and Z03.01–08 are integrated. [Browser views of the cliff cart, Kite Eater, customs steps, diving bell, pump and copying desk](proofs/expedition-saltglass-3f6HYn4W/saltglass.webp) show the new stops. Diving spends air at stations. Movement stays on the causeways. The catalog has 249 briefs.
+
+TestPilotPinesReturn reached level 10 with 1,415 XP after 2,139.5 simulated seconds, 84 encounters and no downs. TestPilotWinterLoads with LOAD, REED, FREIGHT, SALT and DIVE enabled reached the public verdict and returned to the launch at 2,239.4 simulated seconds. The trio reached level 12 with 2,523 XP, 53 encounters, 288.4 combat seconds, 14% minimum HP and no downs. These are automated runs. No human hours were measured.
+
+TestSaltDive completed all four evidence and verdict pairs from prepared saves. One solo run dipped to 6% HP. TestSaltReachRecovery, TestWildRoads and the Almanac tests passed. The Mac headless smoke check created a Kest Chain hero, took a first quest and reloaded. Solo players who skip the optional fights can still arrive short of level 12. The next west walk mission addresses this gap.
+
 ## December 28 · Splitstone freight and the Saffron Quay claim
 
 H04.09–10 and Z02.24–26 bring [the freight cart, Brass Dissenter, hospice and customs counter](proofs/expedition-freight-9ToxUXEX/freight.webp) into the same build. The catalog now has 241 briefs. All 26 Far Roads assignments have implementations. The route tests overlap and do not establish how long an unaided player takes.

@@ -169,6 +169,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initPinesSide(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initPinesReturn(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initChoir(dir); err != nil {
 		return nil, err
 	}
@@ -1350,8 +1353,13 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			}
 		}
 		f.nativeAppearance(&e.fieldEnemy)
-		if d := f.homelandElites[e.ID]; d != nil && d.Model != "" {
-			e.Model = d.Model
+		if d := f.homelandElites[e.ID]; d != nil {
+			if d.Model != "" {
+				e.Model = d.Model
+			}
+			if d.OpenVariant != "" && e.Trial != nil && e.Trial.Open > 0 && e.Chasing && !e.Returning {
+				e.Variant = d.OpenVariant
+			}
 		}
 		if coat, ok := f.wild.coats[e.ID]; ok && e.Livery == "" {
 			e.Livery = coat.Livery

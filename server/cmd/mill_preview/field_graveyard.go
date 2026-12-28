@@ -249,6 +249,8 @@ func (f *fieldSession) graveyard(body point) (point, bool) {
 				return last, true
 			}
 		}
+	} else if f.wild.Reach.inside(body) {
+		grave = f.place("reach_camp").point
 	} else if id := f.homelandID(); id != "" {
 		grave = f.story(id).Start
 	}

@@ -162,7 +162,34 @@ func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
 	}
 	if reed && os.Getenv("KITHLANDS_FREIGHT") == "1" {
 		p.visit("rime_camp")
-		pilotFreight(p, mode != "solo")
+		dive := os.Getenv("KITHLANDS_DIVE") == "1" && os.Getenv("KITHLANDS_SALT") == "1"
+		hunt := dive && mode == "solo" && os.Getenv("KITHLANDS_HOUSE") != "1"
+		if hunt {
+			r := c.f.wild.Regions[3]
+			if !c.f.done(r.Hunt.Host) {
+				p.visit(r.Hunt.Host)
+				p.turn("reply:accept:" + r.Hunt.Host)
+				p.completeDistrictHunt(r)
+				p.visit("rime_camp")
+			}
+		}
+		pilotFreight(p, mode != "solo" || hunt)
+		if os.Getenv("KITHLANDS_SALT") == "1" {
+			route := 3
+			if mode == "solo" && !hunt {
+				route = 1
+			}
+			pilotSaltArrival(p, route)
+			if dive {
+				path := 1
+				if mode == "solo" {
+					path = 2
+				}
+				pilotSaltDive(p, path, path)
+			}
+			p.visit("salt_back")
+			p.checkpoint("Customs return")
+		}
 		p.visit("sun_back")
 	} else {
 		p.visit("rime_back")

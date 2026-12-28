@@ -1,0 +1,83 @@
+extends RefCounted
+
+const Salt = preload("res://wild_salt.gd")
+const Carving = preload("res://wild_carving.gd")
+const IRON := "36434a"
+const PARCHMENT := "e8daa8"
+
+
+static func place(land, site: Dictionary) -> void:
+	var at := Vector3(site.x, 0., site.z)
+	at.y = land.footing.height(at)
+	var key: String = site.id.trim_prefix("toll_pier_dive_")
+	var c := Carving.new(site.id)
+	for i in 6:
+		c.slab(Vector3(-.88 + .35 * i, .09, -.65), Vector3(.33, .15, 1.55), "7a553b" if i % 2 else "684429")
+	match key:
+		"gauge", "deep":
+			for x in [-.56, .56]:
+				var p := Vector3(x, .23, -.82)
+				c.beam(p, p + Vector3.UP * 1.31, .314, Salt.PATINA, .29, 12)
+				for y in [.14, 1.14, 1.32]:
+					c.beam(p + Vector3.UP * y, p + Vector3.UP * (y + .088), .328, Salt.BRASS)
+				c.beam(p + Vector3.UP * 1.37, Vector3(0., 2., -.82), .073, IRON)
+			for i in 3:
+				var p := Vector3(0., 2., -.85 + i * .1)
+				var col: String = [IRON, Salt.BRASS, PARCHMENT][i]
+				c.beam(p, p + Vector3.BACK * .115, .45 - .055 * i, col, .45 - .055 * i, 16)
+			c.beam(Vector3(0., 2., -.51), Vector3(.19, 2.19, -.51), .033, "aa2622")
+			c.rope(Vector3(-.74, 1.05, -.8), Vector3(-.14, .83, -.084), .66, .064, IRON)
+			land.lamp(site.x, site.z, Color("88f9ed"), 1.22, 1.86)
+		"grate", "gate":
+			for x in [-.91, .91]:
+				c.slab(Vector3(x, .86, -.82), Vector3(.2, 1.48, .45), Salt.STONE[1])
+			c.arch(Vector3(0., 1.59, -.82), .81, .24, .44, Salt.STONE)
+			for i in 9:
+				var x := -.74 + i * .185
+				c.beam(Vector3(x, .12, -.8), Vector3(x, 1.6 + sqrt(.68 - x*x), -.8), .039, IRON)
+			c.slab(Vector3(0., 1.2, -.75), Vector3(1.84, .092, .12), Salt.BRASS)
+			if key == "gate":
+				c.beam(Vector3(.34, .22, -.31), Vector3(.54, 1.28, -.21), .093, Salt.PATINA)
+				c.slab(Vector3(.54, 1.28, -.21), Vector3(.48, .146, .14), "bc4827")
+		"cable":
+			for x in [-.83, .83]:
+				c.beam(Vector3(x, .12, -.72), Vector3(x, 1.42, -.72), .17, Salt.TIMBER)
+			for i in 13:
+				var p := Vector3(-.69 + i * .11, 1., -.71)
+				c.beam(p, p + Vector3.RIGHT * .1, .44, "c39d63" if i % 2 else "947044")
+			c.beam(Vector3(-1.17, 1., -.71), Vector3(1.17, 1., -.71), .12, IRON)
+			c.beam(Vector3(.98, 1., -.71), Vector3(.98, 1.29, -.16), .078, Salt.BRASS)
+			c.rope(Vector3(.3, .9, -.34), Vector3(-.45, .12, .7), .52, .061, "af8964")
+		"chest":
+			c.slab(Vector3(0., .57, -.68), Vector3(1.61, .77, 1.04), Salt.TIMBER)
+			c.slab(Vector3(0., 1., -.68), Vector3(1.69, .159, 1.09), Salt.PATINA)
+			for x in [-.56, .56]:
+				c.slab(Vector3(x, .62, -.68), Vector3(.114, .98, 1.12), IRON)
+			c.slab(Vector3(0., .82, -.09), Vector3(.21, .34, .11), Salt.BRASS)
+		"slate":
+			c.slab(Vector3(0., 1.27, -.8), Vector3(1.71, 2.23, .24), IRON)
+			for i in 11:
+				c.slab(Vector3(-.1, .48 + i * .15, -.65), Vector3(.68 + (i % 5) * .13, .045, .034), PARCHMENT)
+			c.slab(Vector3(0., 2.4, -.75), Vector3(1.81, .12, .28), Salt.BRASS)
+		"lamp":
+			c.beam(Vector3(0., .18, -.82), Vector3(0., 1.89, -.82), .18, IRON, .083)
+			c.beam(Vector3(0., 1.89, -.82), Vector3(0., 2.57, -.82), .26, "ffc973", .36, 6)
+			c.beam(Vector3(0., 2.57, -.82), Vector3(0., 2.94, -.82), .46, Salt.PATINA, .069, 6)
+			land.lamp(site.x, site.z, Color("ff923c"), 2.13, 2.27)
+		"desk", "die", "seal":
+			for x in [-.67, .67]:
+				c.slab(Vector3(x, .57, -.69), Vector3(.13, .86, .82), Salt.TIMBER)
+			c.slab(Vector3(0., 1., -.69), Vector3(1.91, .139, .99), "905b31")
+			for i in 5:
+				c.slab(Vector3(-.26, 1.08 + i * .016, -.67), Vector3(.86, .014, .58), PARCHMENT, i * .052)
+			if key == "die":
+				c.slab(Vector3(0., 1.61, -.94), Vector3(.35, 1.23, .31), IRON)
+				c.beam(Vector3(0., 1.18, -.61), Vector3(0., 2.36, -.61), .13, Salt.BRASS)
+				c.slab(Vector3(0., 1.34, -.61), Vector3(.62, .12, .62), IRON)
+				c.slab(Vector3(0., 2.33, -.61), Vector3(1.36, .08, .11), Salt.TIMBER)
+			else:
+				c.beam(Vector3(.55, 1.06, -.57), Vector3(.55, 1.38, -.57), .143, "a3352a")
+				c.beam(Vector3(.55, 1.38, -.57), Vector3(.55, 1.79, -.57), .082, Salt.BRASS, .12)
+		_:
+			return
+	Salt.add(land, c, at)

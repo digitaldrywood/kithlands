@@ -1,0 +1,235 @@
+package main
+
+import (
+	"fmt"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func pilotSaltDive(p *pilgrimage, branch, ruling int) {
+	c := p.campaign
+	d := c.f.secondToll.dive
+	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
+	fills := 0
+	for _, j := range d.Jobs {
+		q := j.Quest
+		if c.v.Level < q.Level {
+			c.fail(fmt.Sprintf("dive %s needs L%d at XP %d", q.ID, q.Level, c.f.Progress.XP))
+		}
+		if q.ID != d.Jobs[0].Quest.ID {
+			p.visit("salt_camp")
+		}
+		c.acceptQuest(q.ID)
+		for trial := 0; c.f.progress(q) < q.Goal; trial++ {
+			if trial > 10 {
+				c.fail("lost dive trail " + q.ID)
+			}
+			n := c.f.progress(q)
+			s := c.f.diveStep(j, n)
+			if s.Enemy != "" && c.v.Party[0].HP*4 < c.v.Party[0].MaxHP*3 {
+				p.visit("salt_camp")
+			}
+			if s.Cost > c.f.Marks[diveAir] {
+				stop, _ := c.f.diveDestination(s)
+				p.saltDirection(q.ID, stop, true, false)
+				pierChoice(c, stop, ":air")
+				if c.f.Marks[diveAir] != c.f.diveCapacity() {
+					c.fail("bad flask fill")
+				}
+				fills++
+			}
+			p.saltDirection(q.ID, s.Site, true, false)
+			before := c.f.Marks[diveAir]
+			choice := s.Correct
+			if s.Branch {
+				choice = branch - 1
+			}
+			if s.Verdict {
+				choice = ruling - 1
+			}
+			if s.Enemy != "" {
+				c.visit(s.Site)
+				if e := c.f.foe(s.Enemy); e != nil && e.HP > 0 && c.f.Marks["cleared:"+s.Enemy] == 0 {
+					c.turn("reply:toll:" + s.Site + ":leave")
+					c.turn("engage:" + s.Enemy)
+					for k := 0; k < 180 && e.HP > 0 && c.wipes == wipes; k++ {
+						c.fight()
+					}
+				}
+			}
+			pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, choice))
+			if c.wipes != wipes || s.Cost > 0 && before-c.f.Marks[diveAir] != s.Cost {
+				c.fail("lost breath " + s.Site)
+			}
+			if s.Verdict {
+				p.checkpoint("Before sealing")
+				if c.f.Marks[diveRuling] != 0 {
+					c.fail("premature verdict")
+				}
+			}
+		}
+		p.saltDirection(q.ID, q.NPC, true, true)
+		c.visit(q.NPC)
+		c.claim(q.ID)
+		p.checkpoint(q.Name)
+	}
+	if c.f.Marks[diveRuling] != ruling || c.f.Marks[diveBranch] != branch || (c.f.Marks[diveBoth] != 0) != (branch != ruling) {
+		c.fail("wrong case or missing proof")
+	}
+	c.t.Logf("Salt dive branch %d ruling %d %.1fs XP %d to %d refills %d kills %d downs %d min %d%%", branch, ruling, c.f.Elapsed-start, xp, c.f.Progress.XP, fills, c.kills-kills, c.downs, c.low)
+	if ruling == 2 {
+		pierChoice(c, diveDesk, ":raise")
+		if !c.f.near(c.f.place(diveBell)) {
+			c.fail("no lift to bell")
+		}
+		pierChoice(c, diveBell, ":lower")
+		if !c.f.near(c.f.place(diveDesk)) {
+			c.fail("no return to desk")
+		}
+	}
+}
+
+func TestSaltDive(t *testing.T) {
+	for _, r := range []struct {
+		branch, ruling int
+		team           bool
+	}{{1, 1, false}, {2, 2, true}, {1, 2, true}, {2, 1, false}} {
+		t.Run(fmt.Sprintf("%d-%d", r.branch, r.ruling), func(t *testing.T) {
+			makeField := fresh
+			if r.team {
+				makeField = marchingTrio
+			}
+			f := makeField(t)
+			f.openSchool()
+			f.awardXP(f.rules.Levels[11] - f.Progress.XP)
+			f.rest(&f.Progress)
+			f.warp(f.place("salt_clerk").point)
+			f.questItem("done:"+saltBell, 1)
+			f.questItem(saltWeight, r.branch)
+			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100}
+			p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "cage.json")}
+			pilotSaltDive(p, r.branch, r.ruling)
+		})
+	}
+}
+
+func TestSaltDiveAir(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[9] - f.Progress.XP)
+	f.rest(&f.Progress)
+	j := f.secondToll.dive.Jobs[0]
+	q := j.Quest
+	f.warp(f.place(q.NPC).point)
+	if f.questAction("quest:accept:" + q.ID) {
+		t.Fatal("dive before bell test")
+	}
+	f.questItem("done:"+saltBell, 1)
+	f.questItem(saltWeight, 1)
+	if !f.questAction("quest:accept:" + q.ID) {
+		t.Fatal("inactive bell")
+	}
+	at := func(id string, choice int) {
+		t.Helper()
+		f.warp(f.place(id).point)
+		use(t, f, id)
+		card := f.tollCard()
+		if card == nil || choice >= len(card.Replies) {
+			t.Fatal("missing reply", id)
+		}
+		f.reply("reply:" + card.Replies[choice].ID)
+	}
+	at(diveBell, 0)
+	at(j.Steps[1].Site, 0)
+	if f.progress(q) != 1 || f.Marks[diveAir] != 1 {
+		t.Fatal("failed pull did not consume air")
+	}
+	f = reloadOrders(t, f)
+	at(j.Steps[1].Site, 0)
+	if f.progress(q) != 1 || f.Marks[diveAir] != 1 {
+		t.Fatal("advanced without air")
+	}
+	stop, _ := f.diveDestination(j.Steps[1])
+	at(stop, 0)
+	at(j.Steps[1].Site, 1)
+	at(j.Steps[2].Site, 0)
+	if f.progress(q) != q.Goal || f.Marks[diveAir] != 0 {
+		t.Fatal("iron rig failed to save a breath")
+	}
+}
+
+func TestSaltDivePublicWork(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	d := f.secondToll.dive
+	f.awardXP(f.rules.Levels[11] - f.Progress.XP)
+	f.rest(&f.Progress)
+	f.questItem("done:"+diveFinal, 1)
+	f.questItem(diveRuling, 1)
+	b := d.Bounty
+	f.warp(f.place(diveDesk).point)
+	use(t, f, diveDesk)
+	action := "reply:toll:" + diveDesk + ":redeem"
+	before := f.count(b.Item)
+	f.reply(action)
+	if f.count(b.Item) != before || f.diveCard(f.place(diveBell), &councilCard{}, func(string, string) {}) != nil {
+		t.Fatal("unearned payment or amnesty lift")
+	}
+	for _, id := range []string{"dive_bailiff", "dive_watch", "dive_spill"} {
+		e := f.foe(id)
+		if e == nil {
+			t.Fatal("missing bill carrier", id)
+		}
+		f.warp(e.point)
+		f.hitFrom(e, 0, e.MaxHP*3, "attack", "")
+	}
+	f = reloadOrders(t, f)
+	if f.Marks[diveBills] != b.Needed {
+		t.Fatal("bill recovery lost")
+	}
+	f.warp(f.place(diveDesk).point)
+	use(t, f, diveDesk)
+	f.reply(action)
+	f.reply(action)
+	if f.count(b.Item) != before+b.Count || f.Marks[diveBills] != 0 {
+		t.Fatal("lost or duplicated bill payment")
+	}
+}
+
+func TestSaltDiveReconsider(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[11] - f.Progress.XP)
+	f.rest(&f.Progress)
+	d := f.secondToll.dive
+	q := d.Jobs[4].Quest
+	f.questItem("done:"+saltBell, 1)
+	for _, j := range d.Jobs[:4] {
+		f.questItem("done:"+j.Quest.ID, 1)
+	}
+	f.questItem(diveBranch, 1)
+	f.questItem("accepted:"+q.ID, 1)
+	f.questItem(q.Event, 1)
+	f.warp(f.place(diveDesk).point)
+	choose := func(index int) {
+		t.Helper()
+		use(t, f, diveDesk)
+		card := f.tollCard()
+		if card == nil || index >= len(card.Replies) {
+			t.Fatal("missing court choice")
+		}
+		f.reply("reply:" + card.Replies[index].ID)
+	}
+	choose(0)
+	choose(1)
+	if f.Marks[diveRuling] != 0 || f.progress(q) != 1 {
+		t.Fatal("could not withdraw the unsigned case")
+	}
+	choose(1)
+	f = reloadOrders(t, f)
+	_, _, s := f.currentDive()
+	if !f.diveAlternative() || s.Site != d.Jobs[2].Testimony[0].Site || f.tollCard() != nil || f.Marks[diveRuling] != 0 {
+		t.Fatal("missing witness requirement")
+	}
+}

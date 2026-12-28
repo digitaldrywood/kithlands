@@ -214,6 +214,8 @@ func spawn(info: Dictionary, enemy: bool, contracted := false) -> void:
 	if hostile:
 		if actor_id == "brass_dissenter":
 			rig.scale *= 1.52
+		elif actor_id == "kite_eater":
+			rig.scale *= 1.58
 		elif actor_id == "velvet_queen":
 			rig.scale *= 1.36
 		elif kind in NATIVE_FAUNA:
@@ -345,6 +347,10 @@ func _coat(livery: String, identity := "", regional := false) -> void:
 			_machine = preload("res://brass_dissenter.gd").new()
 			_machine.fit(rig)
 		anchor_height = 1.54 * rig.scale.y
+		return
+	if actor_id == "kite_eater":
+		preload("res://kite_eater.gd").fit(rig)
+		anchor_height = HEIGHTS[kind] * rig.scale.y
 		return
 	if actor_id == "velvet_queen":
 		preload("res://velvet_queen.gd").fit(rig)
@@ -555,6 +561,8 @@ func update(
 		_observed = true
 		_creature.stun_left = info.get("stun_left", 0.)
 		if kind == "bat":
+			if actor_id == "kite_eater" and info.get("variant") == "grounded":
+				_creature.stun_left = .76
 			_creature.prepare_dive(info, reduced_windup)
 		elif kind == "wolf":
 			_creature.prepare_rush(info, reduced_windup)
