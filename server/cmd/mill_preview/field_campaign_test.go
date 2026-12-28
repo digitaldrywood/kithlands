@@ -17,6 +17,7 @@ import (
 // client. No position changes, XP grants or inventory shortcuts. This is a
 // lower-bound pacing check, not a measurement of human reading or exploration.
 type campaign struct {
+	travel, meals                             int
 	provisioned                               bool
 	pressure                                  *partyPressure
 	wear                                      *gearWearLog
@@ -99,6 +100,9 @@ func (c *campaign) input(cmd fieldCommand) {
 	items := len(c.f.Equipment)
 	c.beginRewardInput()
 	v := pulse(c.f, cmd)
+	if cmd.Action == "consume:ration" && c.f.supply.Cast != "" {
+		c.meals++
+	}
 	if c.pressure != nil {
 		c.pressure.observe(c, v)
 	}
@@ -239,6 +243,9 @@ func (c *campaign) input(cmd fieldCommand) {
 	}
 	if d := c.f.anchor().dist(before); d < 1 {
 		c.walked += d
+		if !v.Combat && d > 0 {
+			c.travel++
+		}
 	}
 	// A lethal area hit can restore the whole company in this same frame.
 	// Count every previously living member once on that transition.

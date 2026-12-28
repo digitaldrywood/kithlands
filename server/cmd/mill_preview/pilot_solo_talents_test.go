@@ -1,0 +1,176 @@
+package main
+
+import (
+	"os"
+	"testing"
+	"time"
+)
+
+func TestPilotSoloTalents(t *testing.T) {
+	if os.Getenv("KITHLANDS_SOLO_TALENTS") != "1" {
+		t.Skip("set KITHLANDS_SOLO_TALENTS=1 for the earned solo talent comparison")
+	}
+	start, _ := pilgrimWorld(t, 101, "alden")
+	c := &campaign{t: t, f: start, v: start.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, low: 100, dodgeWarnings: true, provisioned: true}
+	pilotFirstWatch(c)
+	p := pilotWinterLoads(c, "solo")
+	p.visit("camp")
+	p.turn("story:visit:alden:shift_signs")
+	pilotVote(c, 1)
+	if c.v.Level != 10 || c.downs != 0 || len(c.v.Party) != 1 {
+		c.fail("expected a clean solo route to level ten")
+	}
+	t.Logf("level ten after ferry at %.1fs travel %.1fs combat %.1fs rations %d", c.f.Elapsed, float64(c.travel)/10, float64(c.combat)/10, c.meals)
+	p.turn("story:leave")
+	p.turn("story:visit:alden:side_alarm")
+	s := newHomelandPilot(c, "H01", "alden", "side_alarm_", "sella", false)
+	s.offer("side_alarm", 8)
+	p.turn("story:leave")
+	p.turn("pin:side_alarm")
+	s.say("wreck", 0)
+	s.say("reeds", 1)
+	p.visit("camp")
+	p.turn("story:visit:alden:side_alarm")
+	s.say("jig", 0)
+	s.say("crew", 0)
+	s.say("mast", 1)
+	s.finish("side_alarm")
+	p.turn("story:leave")
+	p.refit()
+	p.visit("camp")
+	p.checkpoint("Alden solo")
+	t.Logf("out-of-combat travel %.1fs combat %.1fs other %.1fs rations %d talent points %d", float64(p.travel)/10, float64(p.combat)/10, p.f.Elapsed-float64(p.travel+p.combat)/10, p.meals, p.f.talentFrame("alden").Available)
+	if p.v.Level != 10 || p.f.heroLevel("alden") != 10 || len(p.v.Party) != 1 || p.f.talentFrame("alden").Spent != 0 {
+		p.fail("expected solo level ten with unspent points")
+	}
+
+	for path, name := range append(p.f.talentFrame("alden").Trees, "hybrid") {
+		for _, schedule := range []string{"live", "prototype"} {
+			for _, reaction := range []string{"dodge", "miss"} {
+				t.Run(name+"/"+schedule+"/"+reaction, func(t *testing.T) {
+					g := testGame(t)
+					g.chooseFounder = true
+					f, err := g.newField(fieldShared, p.path)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if schedule == "prototype" {
+						levels := f.rules.Levels
+						prototypeTalentLevels(t, f)
+						f.rules.Levels = levels
+					}
+					c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, low: 100, dodgeWarnings: true, provisioned: true}
+					soloTalentBuild(c, path)
+					v := c.f.talentFrame("alden")
+					if schedule == "prototype" && (v.Spent != 1 || v.TechniqueRank != 0) || schedule == "live" && (v.Spent != 21 || v.TechniqueRank != 2) {
+						c.fail("unexpected level ten budget or technique rank")
+					}
+					soloTalentHook(c, reaction == "miss")
+				})
+			}
+		}
+	}
+}
+
+func soloTalentBuild(c *campaign, path int) {
+	view := c.f.talentFrame("alden")
+	budget := view.Available
+	if !view.AtCamp || budget < 1 || view.Spent != 0 {
+		c.fail("cannot allocate earned talents")
+	}
+	for spent := range budget {
+		choice := view.Choices[journeyTalentNode(path, spent)]
+		if choice.Action == "" {
+			c.fail("locked " + choice.Name + " " + choice.Reason)
+		}
+		c.turn(choice.Action)
+		view = c.f.talentFrame("alden")
+		if view.Spent != spent+1 {
+			c.fail("failed to purchase " + choice.Name)
+		}
+		if view.Spent == techniquePoints {
+			c.turn(view.Techniques[path%2].Action)
+			view = c.f.talentFrame("alden")
+			if !view.Techniques[path%2].Learned {
+				c.fail("failed to learn technique")
+			}
+		}
+	}
+	if _, rank := c.f.activeTechnique(0); rank != 0 {
+		c.fail("group technique active on solo hero")
+	}
+	var learned []string
+	for _, row := range c.f.abilityRoadmap("alden") {
+		if row.Learned && row.Kind != "talent" {
+			learned = append(learned, row.Name)
+		}
+	}
+	c.t.Logf("level %d training %d points %d technique rank %d skills %v", c.v.Level, view.XP, view.Spent, view.TechniqueRank, learned)
+}
+
+func soloTalentHook(c *campaign, miss bool) {
+	c.turn("story:visit:alden:side_hook")
+	s := newHomelandPilot(c, "H01", "alden", "side_hook_", "tully", false)
+	s.offer("side_hook", 10)
+	s.say("plank", 0)
+	const id = "hook_venn"
+	start, combat := c.f.Elapsed, c.combat
+	hp := c.v.Party[0].HP
+	potions := c.f.count("potion")
+	windows := 0
+	delayed := false
+	for range 1400 {
+		if c.f.Marks[id] == 1 {
+			break
+		}
+		e := c.f.foe(id)
+		if e == nil || e.Level != c.v.Level || len(c.v.Party) != 1 {
+			c.fail("expected matched solo elite")
+		}
+		switch {
+		case e.Trial != nil && e.Trial.Open > 0:
+			windows = max(windows, e.Trial.Hits)
+			if c.v.Target != id || c.f.anchor().dist(e.point) > 1.1 {
+				c.turn("engage:" + id)
+			} else {
+				c.fight()
+			}
+		case e.Remaining > 0:
+			center := point{e.AOEX, e.AOEZ}
+			target := e.point
+			if miss && !delayed {
+				target = center
+				delayed = e.Remaining <= fieldPulse.Seconds()+1e-6
+			} else if target.dist(center) < e.Radius+.5 {
+				target.X += e.Radius + 1
+			}
+			eliteWalk(c, target)
+		case e.Trial != nil && e.Trial.Last == 1:
+			eliteWalk(c, c.f.place("side_hook_east").point)
+		default:
+			eliteWalk(c, c.f.place("side_hook_west").point)
+		}
+	}
+	if c.f.Marks[id] != 1 || windows == 0 || c.downs != 0 || miss && c.low == 100 {
+		c.fail("failed equal-level elite pressure check")
+	}
+	c.t.Logf("Hookmaster %.1fs combat %.1fs windows %d starting HP %d low %d%% final HP %d mana %.1f potions %d", c.f.Elapsed-start, float64(c.combat-combat)/10, windows, hp, c.low, c.v.Party[0].HP, c.f.Mana[0], potions-c.f.count("potion"))
+	if len(c.f.Drops) == 0 {
+		c.fail("missing elite loot")
+	}
+	pile := c.f.Drops[len(c.f.Drops)-1]
+	for range 80 {
+		if c.f.inReach(pile.point) {
+			break
+		}
+		eliteWalk(c, pile.point)
+	}
+	c.turn("loot:" + pile.ID + ":all")
+	for _, drop := range c.f.Drops {
+		if drop.ID == pile.ID {
+			c.fail("missing elite pickup")
+		}
+	}
+	s.say("chain", 0)
+	s.finish("side_hook")
+}

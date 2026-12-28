@@ -92,7 +92,11 @@ func TestPilotWinterLoads(t *testing.T) {
 	if mode != "1" && mode != "solo" {
 		t.Skip("set KITHLANDS_LOAD=1 or solo for the fresh winter supply route")
 	}
-	c := pilotFounder(t, "cleave")
+	pilotWinterLoads(pilotFounder(t, "cleave"), mode)
+}
+
+func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
+	t := c.t
 	pilotLesson(c)
 	pilotSupply(c)
 	p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "winter-loads.json"), bonds: 1}
@@ -109,6 +113,13 @@ func TestPilotWinterLoads(t *testing.T) {
 		p.patrolQuests("watch")
 		p.refit()
 		p.route("market", "buy:potion", "buy:potion")
+	}
+	reed := os.Getenv("KITHLANDS_REED") == "1"
+	if reed && mode != "solo" {
+		p.route("camp", "trade:learn:Weaving", "market", "buy:flax")
+		if !c.f.canWeaveNet() {
+			c.fail("missing net supplies")
+		}
 	}
 	p.visit("roads")
 	pilotTern(c, ternWest, false)
@@ -145,8 +156,13 @@ func TestPilotWinterLoads(t *testing.T) {
 		p.checkpoint("Supply departure")
 		pilotLoad(p, i, mode != "solo")
 	}
+	if reed {
+		p.visit("rime_camp")
+		pilotReed(p, mode != "solo", mode != "solo")
+	}
 	p.visit("rime_back")
 	p.checkpoint("Loads home")
+	return p
 }
 
 func TestCargoWithdrawal(t *testing.T) {

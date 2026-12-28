@@ -12,11 +12,15 @@ type talentRehearsal struct {
 	OpenThrough int
 	State       expedition
 	Protected   map[string][9]bool
+	Trial       map[string][9]talentAllocation
 	Credit      map[string]int
 	Held        map[string]int64
 }
 
 func (save *talentRehearsal) adopt(old talentBook) {
+	if save.Trial == nil {
+		save.Trial = map[string][9]talentAllocation{}
+	}
 	if save.Version != 0 {
 		return
 	}
@@ -51,7 +55,7 @@ func (save *talentRehearsal) roundTrip(t *testing.T, f *fieldSession, old talent
 		t.Fatal(err)
 	}
 	loaded.adopt(old)
-	if loaded.Version != save.Version || loaded.OpenThrough != save.OpenThrough || !maps.Equal(loaded.Protected, save.Protected) || !maps.Equal(loaded.Credit, save.Credit) || !maps.Equal(loaded.Held, save.Held) {
+	if loaded.Version != save.Version || loaded.OpenThrough != save.OpenThrough || !maps.Equal(loaded.Protected, save.Protected) || !maps.Equal(loaded.Trial, save.Trial) || !maps.Equal(loaded.Credit, save.Credit) || !maps.Equal(loaded.Held, save.Held) {
 		t.Fatal("rehearsal reload changed eligibility or escrow")
 	}
 	if !maps.Equal(loaded.State.Masteries, save.State.Masteries) || loaded.State.Progress.XP != save.State.Progress.XP || loaded.State.XPCredit != save.State.XPCredit || loaded.State.RestedAt != save.State.RestedAt || loaded.State.Gold != save.State.Gold || loaded.State.Lineup != save.State.Lineup {
@@ -86,10 +90,13 @@ func (save *talentRehearsal) rebuild(f *fieldSession, id, class string, confirme
 	}
 	slot := f.rules.Mastery.Trees.Classes[class].Slot
 	protected := save.Protected[id]
-	if !protected[slot] {
+	if !protected[slot] || save.Trial[id][slot].Class != "" {
 		return false
 	}
 	track := f.Masteries[id]
+	stored := save.Trial[id]
+	stored[slot] = talentSelection(class, track, slot)
+	save.Trial[id] = stored
 	track.Ranks[slot], track.LegacyRanks[slot] = "", ""
 	track.Builds[slot] = 0
 	track.Fractions[slot] = talentFractions{}
@@ -104,6 +111,10 @@ func (save *talentRehearsal) bookFor(old, next talentBook, id string, slot int) 
 	if save.Protected[id][slot] {
 		return old
 	}
+	return save.proposedBook(next, id)
+}
+
+func (save *talentRehearsal) proposedBook(next talentBook, id string) talentBook {
 	next.Steps = slices.Clone(next.Steps[:save.OpenThrough-9])
 	next.Techniques.Steps = slices.Clone(next.Techniques.Steps)
 	for _, steps := range [][]int{next.Steps, next.Techniques.Steps} {
@@ -174,6 +185,7 @@ func rehearseTalentSwitch(t *testing.T, f *fieldSession, old talentBook, snapsho
 		}
 	}
 	if level != 15 {
+		save.verifyReversal(t, f, old, next, initial)
 		return
 	}
 	save.holdCappedRest(f)
@@ -211,5 +223,105 @@ func rehearseTalentSwitch(t *testing.T, f *fieldSession, old talentBook, snapsho
 			}
 			save.roundTrip(t, f, old)
 		}
+	}
+	save.verifyReversal(t, f, old, next, initial)
+}
+
+type talentAllocation struct {
+	Class         string
+	Ranks, Legacy string
+	Build         uint8
+	Fork          bool
+	Fractions     talentFractions
+}
+
+func talentSelection(class string, track masteryTrack, slot int) talentAllocation {
+	return talentAllocation{Class: class, Ranks: track.Ranks[slot], Legacy: track.LegacyRanks[slot], Build: track.Builds[slot], Fork: track.Forks[slot], Fractions: track.Fractions[slot]}
+}
+
+func (a talentAllocation) apply(track masteryTrack, slot int) masteryTrack {
+	track.Ranks[slot], track.LegacyRanks[slot] = a.Ranks, a.Legacy
+	track.Builds[slot], track.Forks[slot], track.Fractions[slot] = a.Build, a.Fork, a.Fractions
+	return track
+}
+
+func (save *talentRehearsal) changeAllocation(f *fieldSession, old, next talentBook, id, class string, restoreOld, confirmed bool) bool {
+	if !confirmed || !f.canSwap() || !slices.Contains(f.Lineup[:f.Progress.Size], id) || f.hero(id).ClassID != class {
+		return false
+	}
+	slot := old.Classes[class].Slot
+	protected, stored := save.Protected[id], save.Trial[id]
+	if stored[slot].Class != class || protected[slot] == restoreOld {
+		return false
+	}
+	previous := f.Masteries[id]
+	candidate := stored[slot].apply(previous, slot)
+	book := old
+	if !restoreOld {
+		book = save.proposedBook(next, id)
+	}
+	for _, fraction := range candidate.Fractions[slot] {
+		if fraction < -talentScale/2 || fraction >= talentScale/2 {
+			return false
+		}
+	}
+	if !book.validBuild(&candidate, slot) {
+		return false
+	}
+	if restoreOld {
+		stored[slot] = talentSelection(class, previous, slot)
+	} else {
+		stored[slot] = talentAllocation{}
+	}
+	protected[slot] = restoreOld
+	save.Trial[id], save.Protected[id] = stored, protected
+	f.Masteries[id] = candidate
+	return true
+}
+
+func (save *talentRehearsal) verifyReversal(t *testing.T, f *fieldSession, old, next talentBook, original masteryTrack) {
+	t.Helper()
+	id := f.Lineup[0]
+	class := f.hero(id).ClassID
+	slot := old.Classes[class].Slot
+	before := maps.Clone(f.Masteries)
+	xp, gold := f.Progress.XP, f.Gold
+	held := maps.Clone(save.Held)
+	change := func(class string, legacy, confirm bool) bool {
+		return save.changeAllocation(f, old, next, id, class, legacy, confirm)
+	}
+	if change(class, true, false) || change("unknown", true, true) || change(class, false, true) {
+		t.Fatal("unconfirmed or mismatched restoration")
+	}
+	pending := save.Trial[id]
+	corrupt := pending
+	corrupt[slot].Ranks = "x"
+	save.Trial[id] = corrupt
+	if change(class, true, true) || !maps.Equal(before, f.Masteries) {
+		t.Fatal("invalid rollback changed active hero")
+	}
+	corrupt = pending
+	corrupt[slot].Fractions[strikeDamage] = talentScale / 2
+	save.Trial[id] = corrupt
+	if change(class, true, true) || !maps.Equal(before, f.Masteries) {
+		t.Fatal("invalid fractional effect accepted")
+	}
+	save.Trial[id] = pending
+	if !change(class, true, true) || change(class, true, true) || save.rebuild(f, id, class, true) {
+		t.Fatal("rollback missing or replayable")
+	}
+	f.rules.Mastery.Trees = save.bookFor(old, next, id, slot)
+	save.roundTrip(t, f, old)
+	restored := talentSelection(class, original, slot).apply(before[id], slot)
+	if f.Masteries[id] != restored || f.talentFrame(id).Spent != old.points(original.Training) {
+		t.Fatal("lost allocation or subsequent progress")
+	}
+	if !change(class, false, true) || change(class, true, true) || save.rebuild(f, id, class, true) {
+		t.Fatal("trial cannot resume exactly once")
+	}
+	f.rules.Mastery.Trees = save.bookFor(old, next, id, slot)
+	save.roundTrip(t, f, old)
+	if !maps.Equal(f.Masteries, before) || !maps.Equal(held, save.Held) || f.Progress.XP != xp || f.Gold != gold {
+		t.Fatal("resuming trial changed career, XP, reserve, or gold")
 	}
 }

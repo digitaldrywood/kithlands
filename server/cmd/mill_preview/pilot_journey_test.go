@@ -42,6 +42,12 @@ func pilotFounder(t *testing.T, job string) *campaign {
 	if f.hero("alden").ClassID != job {
 		t.Fatal("wrong class")
 	}
+	pilotFirstWatch(c)
+	return c
+}
+
+func pilotFirstWatch(c *campaign) {
+	t, f := c.t, c.f
 	t.Logf("control %.1fs ration=%d water=%d", f.Elapsed, f.count("ration"), f.count("water"))
 	pilotBakery(c)
 	t.Logf("bakery %.1fs level=%d xp=%d", f.Elapsed, c.v.Level, f.Progress.XP)
@@ -55,5 +61,4 @@ func pilotFounder(t *testing.T, job string) *campaign {
 		c.fail("watch incomplete")
 	}
 	c.turn("story:leave")
-	return c
 }

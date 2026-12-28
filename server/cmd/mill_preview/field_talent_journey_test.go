@@ -229,6 +229,9 @@ func TestTalentLegacyProjection(t *testing.T) {
 			f.Gold = 17
 			track := f.Masteries["alden"]
 			track.ResetTier, track.ResetCount, track.ResetAt = 2, 3, 1234100
+			if points > 0 {
+				track.Fractions[old.Classes[f.hero("alden").ClassID].Slot][strikeDamage] = 1
+			}
 			f.Masteries["alden"] = track
 			f.RestedAt = 1234567
 			data, err := json.Marshal(f.expedition)

@@ -27,6 +27,23 @@ The table reports one simulated level-60 primary cast at half party health on a 
 | song | Ballad 229 | War chant 269 | Fanfare 219 | 237 |
 | anchor | Bastion 85 | Pursuit 92 | Locksmith 80 | 82 |
 
+## Earned solo comparison
+
+From server run `KITHLANDS_SOLO_TALENTS=1 go test ./cmd/mill_preview -count=1 -run '^TestPilotSoloTalents$' -v`. Seed 101 starts a fresh Alden Mill Warden, completes the bakery, origin, watch, class lesson, regional supply and winter roads, then returns to vote for the family watch. The vote reached 1,190 XP and level 10 at 1,712.8 simulated seconds. After testing the ferry and repairing the alarm, the pilot saved at camp with 1,247 XP and all talent points unspent. This isolates the effect of allocating points at level 10. It does not measure how spending them earlier changes leveling.
+
+The route to that save took 1,813.8 seconds, including 1,112.3 moving outside combat, 320.4 in combat and 381.1 on everything else. The pilot covered 5,202 m in short movement steps, entered 53 encounters, used three rations, fell to a minimum 58% HP and had zero downs. The server clock excludes human reading and navigation decisions. The 16 replays below all fork from the same save and do not add unique playtime.
+
+Each build spent all available points at camp and challenged the level 10 Hookmaster using active skills. The pilot alternates pilings, avoids the incoming chain and attacks during openings. The delayed response stands in the first impact, then resumes dodging. Times below run from challenge start to defeat, including movement to the first piling.
+
+| Build | Clean live / proposed (s) | First impact taken live / proposed (s) | Minimum HP after impact live / proposed |
+| --- | --- | --- | --- |
+| Fortress | 19.5 / 19.5 | 26.9 / 26.9 | 44% / 41% |
+| Reprisal | 18.6 / 19.5 | 26.9 / 26.9 | 41% / 41% |
+| Torrent | 17.7 / 19.5 | 26.0 / 26.9 | 41% / 41% |
+| Hybrid | 18.6 / 19.5 | 26.0 / 26.9 | 42% / 41% |
+
+Clean runs kept full HP with no potion. Taking the first impact cost one potion and a third opening. The live budget was 21 points with two earned technique ranks. The proposal gave one point and no technique ranks. Techniques need a full party to activate. The eight other learned entries stayed the same. With one point, the proposed hybrid starts identically to Fortress. These results cover one timing puzzle and one class. The level 12 and 15 Reckoning enemies require a trio, so there is no equivalent solo comparison there.
+
 ## Compatibility cases
 
 TestTalentLegacyProjection serializes legacy campaigns with a fully allocated leader, a partly allocated alternate, a reserve hero, fractional rested credit and existing reset fees. Replacing the talent schedule directly would invalidate historical allocations. The second column shows what the old schedule grants at that threshold. The third shows the new budget after a confirmed free rebuild with level 15 still the limit.
@@ -42,6 +59,12 @@ TestTalentLegacyProjection serializes legacy campaigns with a fully allocated le
 | 15 with 2,301 excess XP | 51 | 6 |
 
 At the last checkpoint the unguarded simulation would immediately expose level 17. The rehearsal keeps lifetime XP intact and exposes it only as each cap opens. It exercises the caps 15, 16, 17 and 20, including a capped kill, a later rested kill and repeated JSON round trips. It isolates capped rested units because the current kill logic can discard unused bonus credit when there is no XP room.
+
+## Proposed camp rollback
+
+The free rebuild stores the old class slot’s rank strings, forks, technique and fractional effects. A confirmed rollback at camp restores those fields only. Earned XP, newly earned levels, rested units, lesson progress, other classes and heroes, gold and paid reset history remain current. The proposed build is then held for one final return. Resuming it restores that allocation under the new budget and closes the trial. A second free reset or a second rollback is rejected.
+
+TestTalentLegacyProjection now saves and reloads on both sides of that choice. It checks mismatched classes, missing confirmation, broken ranks, invalid fractions, duplicate commands and a rollback after capped XP and a later rested kill. The test stores both allocations in its own JSON wrapper. The live save format and camp menu still have no migration action.
 
 ## Before integrating
 
