@@ -7,8 +7,9 @@ import (
 )
 
 type masterDrill struct {
+	Pulse                                     int
 	Ground                                    fieldRect
-	Seconds                                   float64
+	Reach, Seconds, Range                     float64
 	Class, Skill, Name, Original, Description string
 	Percent                                   int
 	Quest                                     questDef
@@ -16,8 +17,10 @@ type masterDrill struct {
 }
 
 type drillStep struct {
+	Actor                          *lessonActor
+	After, Seal                    float64
 	ID, Site, Hint, Success, Retry string
-	Speed, Window                  float64
+	Verge, Speed, Window           float64
 }
 
 type drillChoice struct {
@@ -46,14 +49,32 @@ func (f *fieldSession) initMasterDrills(dir string) error {
 			return fmt.Errorf("empty master drill")
 		}
 		q := d.Quest
+		if d.Class == "bloom" && (d.Pulse <= 0 || d.Seconds < 1 || d.Seconds > 8 || d.Seconds != float64(int(d.Seconds))) {
+			return fmt.Errorf("invalid pulse %q", q.ID)
+		}
+		if d.Class == "song" && (d.Seconds <= 3 || d.Percent >= 60) {
+			return fmt.Errorf("invalid song %q", q.ID)
+		}
+		if d.Class == "chain" && d.Range <= f.tacticSkill("spark").Range {
+			return fmt.Errorf("invalid arrow range for %q", q.ID)
+		}
+		if d.Class == "flame" && (d.Range <= 0 || d.Range >= f.tacticSkill("spark").Range) {
+			return fmt.Errorf("invalid fire reach for %q", q.ID)
+		}
 		if d.Class == "leech" && (d.Ground.W <= 0 || d.Ground.D <= 0) {
 			return fmt.Errorf("missing bridge bounds for %q", q.ID)
 		}
-		if d.Class == "" || f.drills[d.Class] != nil || q.ID == "" || q.Level != 20 || q.Goal != len(d.Steps) || q.Goal != 2 || q.XP <= 0 || q.Benefit == "" || d.Skill == "" || d.Name == "" || d.Original == "" || d.Description == "" || d.Percent <= 0 || (d.Class == "ward" || d.Class == "leech" || d.Class == "anchor") && (d.Percent >= 100 || d.Seconds <= 0) || f.place(q.NPC).Kind != "npc" || !slices.ContainsFunc(f.heroes, func(h fieldHero) bool { return slices.Contains(h.Paths, d.Class) }) {
+		if d.Class == "" || f.drills[d.Class] != nil || q.ID == "" || q.Level != 20 || q.Goal != len(d.Steps) || q.Goal != 2 || q.XP <= 0 || q.Benefit == "" || d.Skill == "" || d.Name == "" || d.Original == "" || d.Description == "" || d.Percent <= 0 && d.Class != "chain" || (d.Class == "ward" || d.Class == "frost" || d.Class == "leech" || d.Class == "anchor") && (d.Percent >= 100 || d.Seconds <= 0) || f.place(q.NPC).Kind != "npc" || !slices.ContainsFunc(f.heroes, func(h fieldHero) bool { return slices.Contains(h.Paths, d.Class) }) {
 			return fmt.Errorf("invalid master drill %q", q.ID)
 		}
 		f.drills[d.Class] = d
 		for _, step := range d.Steps {
+			if d.Skill == "mend" && (step.Actor == nil || step.Actor.Name == "" || step.Actor.Role == "" || step.Actor.HP <= 0 || step.Actor.MaxHP <= step.Actor.HP || step.Window <= 0 || d.Percent >= 100) {
+				return fmt.Errorf("missing rescue patient %q", step.ID)
+			}
+			if d.Class == "song" && (step.Verge <= 0 || step.Window <= 0) {
+				return fmt.Errorf("invalid wagon %q", step.ID)
+			}
 			if d.Class == "anchor" && (step.Speed <= 0 || step.Window < 0) {
 				return fmt.Errorf("invalid escape route %q", step.ID)
 			}
@@ -105,6 +126,9 @@ func (f *fieldSession) drillBook(book []questDef) []questDef {
 func (f *fieldSession) drillQuest(d *masterDrill) (questDef, int) {
 	if f.homelandID() == "" {
 		for i, id := range f.Lineup[:f.Progress.Size] {
+			if f.Marks["accepted:"+d.Quest.ID+"_"+id] == 0 {
+				continue
+			}
 			active, q := f.masterDrill(id)
 			if active == d && f.Marks["accepted:"+q.ID] > 0 && !f.done(q.ID) && f.Marks[q.Event] >= 0 && f.Marks[q.Event] < q.Goal {
 				return q, i
@@ -120,7 +144,7 @@ func (f *fieldSession) holdDrill(e *foeState) bool {
 		return false
 	}
 	q, actor := f.drillQuest(d)
-	if actor < 0 || f.Marks[q.Event] > 0 && e.ID == d.Steps[0].ID || (d.Class == "leech" || d.Class == "anchor") && f.Marks[q.Event] == 0 && e.ID == d.Steps[1].ID {
+	if actor < 0 || f.Marks[q.Event] > 0 && e.ID == d.Steps[0].ID || (d.Class != "cleave" && d.Class != "ward") && f.Marks[q.Event] == 0 && e.ID == d.Steps[1].ID {
 		if e.HP > 0 || e.Chasing || e.Respawn > 0 {
 			e.disengage()
 			e.Returning = false
@@ -148,6 +172,9 @@ func (f *fieldSession) practiceStrike(skill string, e *foeState) {
 	}
 	n := f.Marks[q.Event]
 	step := d.Steps[n]
+	if e.Drill == q.ID {
+		return
+	}
 	if e.ID != step.ID {
 		f.Progress.Message = step.Retry
 		return
@@ -160,6 +187,36 @@ func (f *fieldSession) practiceStrike(skill string, e *foeState) {
 	}
 	var pass bool
 	switch d.Class {
+	case "song":
+		if !f.beat(e, q, step, n) {
+			return
+		}
+		pass = true
+	case "frost":
+		if n == 0 && liveBlast(e) {
+			pass = true
+			e.endWindup()
+			e.Timer = 1.5
+		} else if n == 1 {
+			pass = e.Drill == "slip:"+q.ID && e.Stun > 0 && f.Cooldowns[q.Event+":slip"] > 0
+		}
+	case "chain":
+		far := e.dist(f.anchor()) >= step.Window
+		if n == 0 {
+			pass = far && !e.Chasing
+		} else {
+			pass = far && liveBlast(e) && !f.insideImpact(i, point{e.AOEX, e.AOEZ}, e.Radius)
+			if pass {
+				e.endWindup()
+				e.Timer = 1.8
+			}
+		}
+	case "flame":
+		if n == 0 {
+			pass = e.dist(f.place(step.Site).point) >= step.Window
+		} else {
+			pass = liveBlast(e) && e.dist(f.anchor()) <= step.Window
+		}
 	case "anchor":
 		gap := e.dist(f.place(step.Site).point)
 		pass = e.Chasing && gap > .5 && (step.Window == 0 || gap <= step.Window)
@@ -313,6 +370,40 @@ func (f *fieldSession) describeDrill(d *masterDrill, e *foeState, v *focusReadou
 		v.CampCue = step.Success
 		return
 	}
+	if d.Class == "song" {
+		_, _, v.CampCue = f.songSide(e, q, step, n)
+		return
+	}
+	if d.Class == "frost" {
+		if liveBlast(e) && n == 1 {
+			v.CampCue = "Clear the ring together"
+		} else if n == 1 && e.Stun > 0 && e.Drill == "slip:"+q.ID && f.Cooldowns[q.Event+":slip"] > 0 || n == 0 && liveBlast(e) {
+			v.CampCue = "Strike now · " + f.ability(f.tacticSkill(d.Skill)).Name
+		}
+		return
+	}
+	if d.Class == "chain" {
+		if n == 0 && e.Chasing {
+			v.CampCue = step.Retry
+		} else if n == 0 {
+			v.CampCue = fmt.Sprintf("Open at %g–9 m · %.1f m", step.Window, v.Distance)
+		} else if liveBlast(e) {
+			v.CampCue = fmt.Sprintf("Leave ring · shoot at %g–9 m · %.1f m", step.Window, v.Distance)
+		} else {
+			v.CampCue = "Draw out Pack call"
+		}
+		return
+	}
+	if d.Class == "flame" {
+		if n == 0 {
+			v.CampCue = fmt.Sprintf("Draw west · %.1f / %g m from grain", e.dist(f.place(step.Site).point), step.Window)
+		} else if liveBlast(e) {
+			v.CampCue = fmt.Sprintf("Cast inside %g m · %.1f m away", step.Window, v.Distance)
+		} else {
+			v.CampCue = "Wait for Pitch pot"
+		}
+		return
+	}
 	if d.Class != "anchor" {
 		return
 	}
@@ -325,4 +416,11 @@ func (f *fieldSession) describeDrill(d *masterDrill, e *foeState, v *focusReadou
 	default:
 		v.CampCue = fmt.Sprintf("Chase · %.1f m to gate", gap)
 	}
+}
+
+func (f *fieldSession) sparkReach(i int) float64 {
+	if d := f.stance(i, "spark"); d != nil && d.Range > 0 {
+		return d.Range
+	}
+	return f.tacticSkill("spark").Range
 }

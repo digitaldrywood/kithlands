@@ -24,7 +24,7 @@ func (f *fieldSession) incomingMend() (gain [enemyID]int) {
 		targetID, remaining = cast.Target, cast.Remaining
 	}
 
-	patient, _ := strings.CutPrefix(targetID, "ally:")
+	patient := spellPatient(targetID)
 	return f.projectMendAfter(i, automatic, patient, remaining)
 }
 

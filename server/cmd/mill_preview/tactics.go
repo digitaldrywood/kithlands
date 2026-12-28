@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"slices"
-	"strings"
 )
 
 // Roles use authored decision lists. The leader always has direct control.
@@ -243,7 +242,7 @@ func (f *fieldSession) shouldAssist(move tacticMove, skill fieldSkill, enemy *fo
 	switch move.Trigger {
 	case "injury":
 		for i := range f.Progress.Size {
-			if injured(i) && f.aidVisible(skill.Owner, i) {
+			if injured(i) && (f.aidVisible(skill.Owner, i) || skill.ID == "mend" && f.mendLane(skill.Owner, i)) {
 				return true
 			}
 		}
@@ -450,7 +449,7 @@ func (f *fieldSession) advanceSupport(i int, dt float64) {
 	}
 	e := f.foe(queued.Target)
 	if e != nil && (e.Chasing || queued.Manual) || f.tacticSkill(queued.ID).Range == 0 {
-		patient, _ := strings.CutPrefix(queued.Target, "ally:")
+		patient := spellPatient(queued.Target)
 		f.resolveOrderedCast(queued.ID, e, !queued.Manual, patient)
 	}
 	*queued = supportCast{}
@@ -681,11 +680,11 @@ func (f *fieldSession) recoveryDelay(i int, remaining, dt, impact float64) (floa
 		return 0, true
 	}
 	_, _, _, haste, _ := f.memberBonuses(i)
-	remaining -= dt * f.attackSpeed(i, haste, f.Haste > 0)
+	remaining -= dt * f.speedAt(i, haste, 0)
 	elapsed := 0.
 	for remaining > 0 && elapsed+combatStep+impactTolerance < impact {
 		elapsed += combatStep
-		remaining -= combatStep * f.attackSpeed(i, haste, f.Haste > elapsed+impactTolerance)
+		remaining -= combatStep * f.speedAt(i, haste, elapsed)
 	}
 	return elapsed, remaining <= 0
 }
@@ -783,6 +782,13 @@ func (f *fieldSession) mendReadiness(s *fieldSkill) {
 		return
 	}
 	if ally := f.injured(f.Progress); ally >= 0 {
+		if f.stance(s.Owner, "mend") != nil {
+			for j, hp := range f.Progress.HP[:f.Progress.Size] {
+				if hp > 0 && hp < f.member(f.Progress, j).MaxHP && f.mendLane(s.Owner, j) {
+					return
+				}
+			}
+		}
 		s.Approach = "Blocked"
 		s.Reason = f.Company[s.Owner].Name + " needs a clear line to " + f.Company[ally].Name + "."
 	} else if s.Basic {

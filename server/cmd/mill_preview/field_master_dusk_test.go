@@ -161,6 +161,8 @@ func TestMasterDrillTrio(t *testing.T) {
 		run       func(*campaign)
 	}{
 		{"alden", "cleave", pilotGangplank}, {"brin", "ward", pilotTwins}, {"sol", "leech", pilotDusk}, {"kest", "anchor", pilotBreakout},
+		{"rook", "flame", pilotAsh}, {"kest", "chain", pilotScouts}, {"vara", "frost", pilotSkate}, {"brin", "song", pilotSong},
+		{"mira", "spring", pilotDivers}, {"fenn", "barrier", pilotAxle}, {"oren", "bloom", pilotSled}, {"sol", "oath", pilotWitness},
 	} {
 		t.Run(trial.class, func(t *testing.T) {
 			f, err := testGame(t).newField(dir, "")
@@ -175,7 +177,12 @@ func TestMasterDrillTrio(t *testing.T) {
 			f.swap(trial.id)
 			f.awardXP(f.rules.Levels[19])
 			f.rest(&f.Progress)
-			if f.Lineup[0] != trial.id || !f.signatures() {
+			if f.hero(trial.id).Role == f.heroes[healer].Role {
+				f.handoff(f.roleIndex(healer))
+			} else if f.hero(trial.id).Role == f.heroes[striker].Role {
+				f.handoff(f.roleIndex(striker))
+			}
+			if f.Lineup[f.Leader] != trial.id || !f.signatures() {
 				t.Fatal("missing party", f.Lineup)
 			}
 			c := &campaign{f: f, t: t, v: f.frame(false), walkQuests: true, dodgeWarnings: true, low: 100}

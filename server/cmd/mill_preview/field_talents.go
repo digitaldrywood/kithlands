@@ -890,8 +890,13 @@ func (f *fieldSession) strikeWithBalance(e *foeState, i, amount int, kind string
 	}
 	amount = f.damageAfterWeakness(amount, delay)
 	amount += f.scaleTalent(i, strikeDamage, amount, add, balance)
-	if d := f.stance(i, kind); d != nil && (d.Class == "ward" || d.Class == "leech") && amount > 0 {
-		amount = max(1, (amount*(100-d.Percent)+50)/100)
+	if d := f.stance(i, kind); d != nil && amount > 0 {
+		switch d.Class {
+		case "flame":
+			amount = max(1, (amount*(100+d.Percent)+50)/100)
+		case "ward", "leech", "frost":
+			amount = max(1, (amount*(100-d.Percent)+50)/100)
+		}
 	}
 	if trap := f.bracedTraps[e.ID]; amount > 0 && trap.braced(e) && !expiresBeforeImpact(e.Remaining, delay) {
 		return max(1, (amount*(100-trap.BracePercent)+50)/100)

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Class drills for all twelve careers
+
+CL05.3–CL12.3 add four damage and four healing trials. A Pine Hunter can surrender Ricochet’s bounce to reach a distant scout. A Fen Druid can trade immediate healing for three smaller pulses. A Springkeeper can heal through cover for less health. Ordinary Mend now ignores a hostile target when picking a patient.
+
+The integrated rehearsal passed 25 TestMaster cases including TestMasterDrillTrio with all twelve careers. These routes use staged level 20 entry. The first journey through the Orchard also earned and restored the Warden stance after a return trip on a copied save. The 38-pair comparison is separate and still underway. The live cap stays at 15.
+
 ## December 28 · Who gets the ring?
 
 Reward previews for quests without a named recipient now compare against the current leader. TestKeepsakeFitsCurrentLeader passed. In [two staged browser hand-ins](proofs/expedition-pilotrings-LFmC6ZUM/pilotrings.webp), Alden saw +4 armor, −1 haste and +1 ward for the Oak ring. With Mira leading the same party, that option showed +2 power and +2 armor. Both views were inspected before choosing a reward.

@@ -310,11 +310,7 @@ func (k techniqueCast) apply(f *fieldSession, hits int, second string) bool {
 	case "bulwark":
 		return f.techniqueRecharge("guard", v)
 	case "encore":
-		duration := f.classEffect(k.actor).Seconds + v
-		if f.Haste >= duration {
-			return false
-		}
-		f.quickstep(duration)
+		return f.quicken(k.actor, v)
 	case "vigil":
 		for _, id := range f.Lineup[:f.Progress.Size] {
 			key := "intercede:" + id

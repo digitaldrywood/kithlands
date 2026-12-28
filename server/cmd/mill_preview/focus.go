@@ -255,7 +255,10 @@ func (f *fieldSession) basicActionDelay(i int) float64 {
 	speed := f.attackSpeed(i, haste, false)
 	boost := f.attackSpeed(i, haste, true)
 	early := min(f.Haste, f.Attack[i]/boost)
-	delay := early + max(0, f.Attack[i]-early*boost)/speed
+	remaining := max(0, f.Attack[i]-early*boost)
+	left, bonus := f.roadBeat()
+	middle := min(max(0, left-early), remaining/(speed+bonus))
+	delay := early + middle + max(0, remaining-middle*(speed+bonus))/speed
 	if f.roleOrder(f.Company[i].Role) == striker {
 		cost := float64(f.strikerBasic(i).cost)
 		delay = max(delay, f.manaDelay(i, max(0, cost-f.Mana[i]), regen))

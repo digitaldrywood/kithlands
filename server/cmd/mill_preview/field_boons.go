@@ -43,8 +43,24 @@ func (f *fieldSession) boonCards() []boonCard {
 			}
 		}
 	}
+	if left, _ := f.roadBeat(); left > 0 {
+		d := f.drills["song"]
+		cards = append(cards, boonCard{roadSong, d.Name, "song", "Party", d.Description, int(math.Ceil(left))})
+	}
 	if f.Haste > 0 {
 		cards = append(cards, boonCard{"haste", "Rallied", "rally", "Party", "Everyone recovers basic attacks 60% faster than the base rate.", int(math.Ceil(f.Haste))})
+	}
+	if d := f.drills["bloom"]; d != nil {
+		for _, id := range f.Lineup[:f.Progress.Size] {
+			if left := f.Cooldowns[greenKey+id]; left > 0 {
+				cards = append(cards, boonCard{greenKey + id, d.Name, "bloom", f.hero(id).Name, d.Description, int(math.Ceil(left))})
+			}
+		}
+	}
+	if left := min(f.Shield, f.Cooldowns[cutGlass]); left > 0 {
+		if d := f.drills["barrier"]; d != nil {
+			cards = append(cards, boonCard{cutGlass, d.Name, "barrier", "Party", d.Description, int(math.Ceil(left))})
+		}
 	}
 	if f.Shield > 0 {
 		scope := "Front hero"

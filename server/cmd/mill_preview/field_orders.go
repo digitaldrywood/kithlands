@@ -138,7 +138,7 @@ func (f *fieldSession) rankTarget(i int, focus *foeState, advance bool, allowed 
 	here := f.Members[i]
 	radius := 8.0
 	if !advance && i == f.roleIndex(striker) && !f.meleeDPS(i) {
-		radius = f.tacticSkill("spark").Range
+		radius = f.sparkReach(i)
 	}
 	if advance && mode == "protect" && i == f.frontliner() {
 		radius = pursuitRange

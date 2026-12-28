@@ -28,6 +28,14 @@ func (t lessonHazard) phase(elapsed float64) (cycle int, burst bool, seconds flo
 }
 
 func (f *fieldSession) lessonPatientInReach(actor int) bool {
+	if actor == f.Leader {
+		if a, near := f.rescuePatientView(); a != nil && near {
+			return true
+		}
+	}
+	return f.initialPatientInReach(actor)
+}
+func (f *fieldSession) initialPatientInReach(actor int) bool {
 	l := f.practicingLesson(actor)
 	return l != nil && l.Hazard != nil && l.Actor != nil && f.patientVisible(l)
 }
@@ -57,6 +65,9 @@ func (f *fieldSession) treatmentView(l *classLesson, a *lessonActor) {
 }
 
 func (f *fieldSession) mendLessonPatient(actor int) {
+	if f.masterMend(actor) {
+		return
+	}
 	if !f.lessonPatientInReach(actor) {
 		return
 	}

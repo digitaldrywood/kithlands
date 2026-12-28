@@ -1235,6 +1235,9 @@ func (f *fieldSession) partyEffects(frame *fieldFrame) {
 			continue
 		}
 		target, _, _ := blessingIDs(b.ID)
+		if id, ok := strings.CutPrefix(b.ID, greenKey); ok {
+			target = id
+		}
 		if id, ok := strings.CutPrefix(b.ID, "intercede:"); ok {
 			target = id
 		}
@@ -1317,6 +1320,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		frame.World = f.raw
 		frame.Customization = f.appearanceOptions
 		frame.Headwear = f.headwear
+	}
+	if left, _ := f.roadBeat(); left > 0 {
+		frame.Boons = append(frame.Boons, f.drills["song"].Name)
 	}
 	if f.Haste > 0 {
 		frame.Boons = append(frame.Boons, "Rallied")

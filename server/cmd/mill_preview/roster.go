@@ -426,6 +426,11 @@ func (f *fieldSession) resetActions() {
 	f.Dusk = nil
 	f.Haste = 0
 	delete(f.Cooldowns, "quickstep")
+	delete(f.Cooldowns, roadSong)
+	delete(f.Cooldowns, cutGlass)
+	for _, id := range f.Lineup {
+		delete(f.Cooldowns, greenKey+id)
+	}
 	f.Target = ""
 	f.pending = ""
 	f.engaging = ""
@@ -740,7 +745,10 @@ func (f *fieldSession) ability(s fieldSkill) fieldSkill {
 	}
 	s = f.rankAbility(s, hero, i, f.activeLevel(), f.signatures())
 	if d := f.stance(i, s.ID); d != nil {
-		s.Name, s.Description, s.AOE = d.Name, d.Description, d.Class == "anchor"
+		if d.Range > 0 {
+			s.Range = d.Range
+		}
+		s.Name, s.Description, s.AOE = d.Name, d.Description, d.Class == "anchor" || d.Class == "song" || d.Skill == "mend"
 		s.UpgradeName, s.UpgradeDescription = s.Name, s.Description
 	}
 	return s
@@ -838,8 +846,11 @@ func (f *fieldSession) mendAmountsFor(i, level int, group, automatic bool, patie
 	case "bloom":
 		amount = 11 + level
 	}
+	if d := f.stance(i, "mend"); d != nil && (d.Class == "spring" || d.Class == "bloom") {
+		amount = max(1, (amount*(100-d.Percent)+50)/100)
+	}
 	for j := range f.Progress.Size {
-		if f.aidVisible(i, j) {
+		if f.mendLane(i, j) {
 			amounts[j] = amount
 		}
 	}
@@ -875,7 +886,11 @@ func (f *fieldSession) castMendFor(level int, automatic bool, patient string) {
 			if f.hero(f.Lineup[i]).ClassID == "oath" {
 				f.intercede(i, automatic)
 			} else {
-				f.Shield = max(f.Shield, f.veilDuration(i))
+				duration := f.veilDuration(i)
+				f.Shield = max(f.Shield, duration)
+				if d := f.stance(i, "mend"); d != nil && d.Class == "barrier" {
+					f.Cooldowns[cutGlass] = duration
+				}
 			}
 		case "bloom":
 			if f.bloomAllowed(i, automatic, 0) {
@@ -910,6 +925,9 @@ func (f *fieldSession) castMendFor(level int, automatic bool, patient string) {
 			}
 		}
 		f.directHeal(i, target, amount)
+		if d := f.stance(i, "mend"); d != nil && d.Class == "bloom" && f.Progress.HP[target] > 0 {
+			f.Cooldowns[greenKey+f.Lineup[target]] = d.Seconds
+		}
 	}
 }
 
@@ -954,6 +972,9 @@ func (f *fieldSession) sparkPower(i, level int) int {
 }
 
 func (f *fieldSession) chainTarget(target *foeState, actor, power int, profile *tacticProfile, balance talentFractions, delay float64) (secondary *foeState, blocked bool) {
+	if d := f.stance(actor, "spark"); d != nil && d.Class == "chain" {
+		return nil, false
+	}
 	decision := f.decisions[actor]
 	for j := range f.Foes {
 		e := &f.Foes[j]
@@ -992,13 +1013,16 @@ func (f *fieldSession) applySparkControl(target *foeState, i, level int) bool {
 
 func (f *fieldSession) castSpark(target *foeState, level int, automatic bool) {
 	i := f.roleIndex(striker)
-	if i < 0 || target == nil || f.Progress.HP[i] <= 0 || target.dist(f.Members[i]) >= 11 || !f.mesh.clear(f.Members[i], target.point) {
+	if i < 0 || target == nil || f.Progress.HP[i] <= 0 || target.dist(f.Members[i]) >= f.sparkReach(i)+2 || !f.mesh.clear(f.Members[i], target.point) {
 		return
 	}
 	if f.meleeDPS(i) && target.dist(f.Members[i]) > f.attackReach(i) {
 		return
 	}
 	signature := f.signatures()
+	if !automatic {
+		f.practiceStrike("spark", target)
+	}
 	interrupt := f.applySparkControl(target, i, level)
 	// Select the plan before a lethal primary hit can end Boss mode.
 	// The original target is paid for, but a bounce can find a new add
@@ -1020,7 +1044,7 @@ func (f *fieldSession) castSpark(target *foeState, level int, automatic bool) {
 	if f.hero(f.Lineup[i]).ClassID == "song" {
 		if signature {
 			if target.HP < before {
-				f.quickstep(f.classEffect(i).Seconds)
+				f.quicken(i, 0)
 				f.signatureEvent(i, target.ID)
 			}
 		} else if level >= f.rules.ApprenticeLevel {

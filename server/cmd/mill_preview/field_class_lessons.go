@@ -200,6 +200,9 @@ func (f *fieldSession) practicingLesson(actor int) *classLesson {
 }
 
 func (f *fieldSession) lessonActor() *lessonActor {
+	if a, near := f.rescuePatientView(); a != nil && a.dist(f.anchor()) < 18 && (near || !f.initialPatientInReach(f.Leader)) {
+		return a
+	}
 	l := f.currentClassLesson()
 	if l == nil || l.Actor == nil || f.Marks["accepted:"+l.Quest.ID] == 0 || f.done(l.Quest.ID) {
 		return nil

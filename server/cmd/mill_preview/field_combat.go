@@ -393,7 +393,7 @@ func (f *fieldSession) patientReason(skill fieldSkill, slot int) string {
 		return "Choose a living party member."
 	case f.Progress.HP[slot] >= f.member(f.Progress, slot).MaxHP:
 		return f.Company[slot].Name + " is healthy."
-	case !f.aidVisible(skill.Owner, slot):
+	case !f.mendLane(skill.Owner, slot):
 		return f.Company[skill.Owner].Name + " needs a clear line to " + f.Company[slot].Name + "."
 	}
 	return ""
@@ -442,9 +442,16 @@ func (f *fieldSession) castFor(id, patient string) {
 	}
 }
 
+func spellPatient(target string) string {
+	if patient, ok := strings.CutPrefix(target, "ally:"); ok {
+		return patient
+	}
+	return ""
+}
+
 func (f *fieldSession) finishCast() {
 	id, target := f.CastID, f.foe(f.CastTarget)
-	patient, _ := strings.CutPrefix(f.CastTarget, "ally:")
+	patient := spellPatient(f.CastTarget)
 	f.Casting = fieldCast{}
 	f.CastID, f.CastTarget = "", ""
 	f.resolveOrderedCast(id, target, false, patient)
@@ -1274,6 +1281,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		f.lessonImpact(e, cast, lessonGuard, blocked, dodged)
 		if f.drills != nil {
 			f.duskImpact(e, dodged, blocked)
+			f.rescueImpact(e, dodged)
 		}
 		if e.Trial != nil {
 			f.homelandElites[e.ID].impact(f, e, center)
@@ -1316,6 +1324,12 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		f.triggerTrinkets(dodged, blocked)
 		if opening && caught == 0 && dodged != 0 {
 			e.Stun = p.Opener.Recovery
+			if d := f.drillTargets[e.ID]; d != nil && d.Class == "frost" && d.Steps[1].ID == e.ID {
+				if q, i := f.drillQuest(d); i >= 0 && i == f.Leader {
+					e.Drill = "slip:" + q.ID
+					f.Cooldowns[q.Event+":slip"] = e.Stun
+				}
+			}
 			if p.Opener.NextAttack > 0 {
 				e.Timer = max(0, e.Timer-e.Stun)
 			}
@@ -1495,6 +1509,9 @@ func (f *fieldSession) incomingDamage(e *foeState, victim, power int, heavy, gua
 }
 
 func (f *fieldSession) hitValue(e *foeState, victim, hp, power int, heavy, guarded, cursed bool, balance *talentFractions) int {
+	return f.hitAt(e, victim, hp, power, heavy, guarded, cursed, balance, 0)
+}
+func (f *fieldSession) hitAt(e *foeState, victim, hp, power int, heavy, guarded, cursed bool, balance *talentFractions, elapsed float64) int {
 	m := f.member(f.Progress, victim)
 	_, armor, _, _, ward := f.memberBonuses(victim)
 	if f.Visiting == "" && strings.HasPrefix(e.ID, "origin_") && !f.Contract.owns(e.ID) && f.Hunting[e.ID] == 0 {
@@ -1512,6 +1529,11 @@ func (f *fieldSession) hitValue(e *foeState, victim, hp, power int, heavy, guard
 	}
 	if guarded {
 		amount = max(1, amount/4)
+		if left := f.Cooldowns[cutGlass]; left > elapsed+impactTolerance {
+			if d := f.drills["barrier"]; d != nil {
+				amount = max(1, (amount*(100-d.Percent)+50)/100)
+			}
+		}
 	}
 	if cursed {
 		amount += (amount + 2) / 5
@@ -1702,6 +1724,9 @@ func (f *fieldSession) fight(dt float64) {
 		restricted[i] = min(dt, f.Cooldowns["mana:"+f.Lineup[i]])
 	}
 	f.tickCooldowns(dt)
+	if f.drills != nil {
+		f.greenTick(dt)
+	}
 	if f.Dusk != nil {
 		f.duskTick(dt)
 	}
@@ -1801,7 +1826,7 @@ func (f *fieldSession) fight(dt float64) {
 			gain -= paused*(rule.Full+float64(regen)) + max(0, restricted[i]-paused)*(rule.Full-rule.Casting)
 		}
 		f.Mana[i] = min(fieldMaxMana, f.Mana[i]+gain)
-		speed := f.attackSpeed(i, haste, f.Haste > 0)
+		speed := f.speedAt(i, haste, 0)
 		carry := 0.
 		if f.Attack[i] > 0 {
 			remaining := f.Attack[i] - dt*speed

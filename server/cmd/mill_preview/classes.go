@@ -75,6 +75,12 @@ func (f *fieldSession) classEffect(i int) classEffect {
 		for _, c := range h.Classes {
 			if c.ID == h.ClassID {
 				effect := c.effect
+				if h.ClassID == "oath" {
+					if d := f.stance(i, "mend"); d != nil {
+						effect.Seconds = max(.1, effect.Seconds-d.Seconds)
+						effect.PreventPercent = d.Percent
+					}
+				}
 				if h.ClassID == "anchor" {
 					if d := f.stance(i, "slash"); d != nil {
 						effect.Radius *= 1 - float64(d.Percent)/100
@@ -432,6 +438,9 @@ func (f *fieldSession) lessons(cards []classCard, passive fieldPassive) []classC
 func (f *fieldSession) freezeDuration(i int, elite bool) float64 {
 	rule := f.rules.Traits["frost"]
 	duration := rule.Seconds + f.talent(i, "freeze")
+	if d := f.stance(i, "spark"); d != nil && d.Class == "frost" {
+		duration += d.Seconds
+	}
 	if elite {
 		duration *= rule.EliteScale
 	}

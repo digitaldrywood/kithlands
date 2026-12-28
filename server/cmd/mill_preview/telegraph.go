@@ -100,6 +100,7 @@ type impactSequence struct {
 	intercede    float64
 	rippleSpent  bool
 	duskSpent    bool
+	greenSpent   int
 	woundUntil   float64
 	deepUntil    float64
 	diseaseUntil float64
@@ -122,7 +123,7 @@ func (seq *impactSequence) add(f *fieldSession, j int, e *foeState, power int, g
 	elapsed := impactTick(e.Remaining)
 	id := f.Lineup[j]
 	cursed := max(seq.curseUntil, f.Cooldowns["curse:"+id]) > elapsed
-	damage := f.hitValue(e, j, hp, power, true, guarded, cursed, &seq.balance)
+	damage := f.hitAt(e, j, hp, power, true, guarded, cursed, &seq.balance, elapsed)
 	before := seq.loss
 	if seq.loss == 0 && coversImpact(seq.intercede, e.Remaining) {
 		seq.loss = f.intercedeDamage(damage)
@@ -221,6 +222,9 @@ func (party *impactParty) blast(f *fieldSession, e *foeState, shield float64) (d
 	elapsed := impactTick(e.Remaining)
 	if f.Dusk != nil {
 		party.previewDusk(f, elapsed)
+	}
+	if f.drills != nil {
+		party.previewGreen(f, elapsed)
 	}
 	count := 0
 	for j := range f.Progress.Size {

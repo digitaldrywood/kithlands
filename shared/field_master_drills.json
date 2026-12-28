@@ -1,5 +1,5 @@
 {
-  "masterDrills":"vale", "areas":[], "sites":[{"id":"drill_north_gate","kind":"search","name":"North sally port","x":59,"z":-10},{"id":"drill_south_gate","kind":"search","name":"South sally port","x":68,"z":10},{"id":"drill_ravenglass","kind":"search","name":"Ravenglass toll arch","x":0,"z":36},{"id":"twin_west","kind":"search","name":"Slate tip","x":40,"z":-28},{"id":"twin_east","kind":"search","name":"Chalk tip","x":50,"z":-28}], "blocks":[],
+  "masterDrills":"vale", "areas":[], "sites":[{"id":"drill_lane","kind":"search","name":"Roundroot stile","x":-10,"z":24},{"id":"drill_bank","kind":"search","name":"Hearth ferry","x":-16,"z":36},{"id":"drill_sedge","kind":"search","name":"First wicker sled","x":15,"z":36},{"id":"drill_moss","kind":"search","name":"Mossy Hollow sled","x":29,"z":35},{"id":"drill_brake","kind":"search","name":"Brake lever","x":30,"z":-35},{"id":"drill_trace","kind":"search","name":"Splintered traces","x":15,"z":-35},{"id":"drill_bobbin","kind":"search","name":"Red float","x":9,"z":17},{"id":"drill_dive","kind":"search","name":"White float","x":8,"z":29},{"id":"drill_lead","kind":"search","name":"Chestnut mare","x":23,"z":2},{"id":"drill_tail","kind":"search","name":"Grey gelding","x":34,"z":2},{"id":"drill_reeds","kind":"search","name":"Reed flags","x":-18,"z":-49},{"id":"drill_slip","kind":"search","name":"Skaters’ slip","x":-18,"z":-40},{"id":"drill_pear","kind":"search","name":"Split pear","x":-57,"z":3},{"id":"drill_den","kind":"search","name":"Old wolf den","x":-65,"z":4},{"id":"drill_north_gate","kind":"search","name":"North sally port","x":59,"z":-10},{"id":"drill_south_gate","kind":"search","name":"South sally port","x":68,"z":10},{"id":"drill_ravenglass","kind":"search","name":"Ravenglass toll arch","x":0,"z":36},{"id":"twin_west","kind":"search","name":"Slate tip","x":40,"z":-28},{"id":"twin_east","kind":"search","name":"Chalk tip","x":50,"z":-28}], "blocks":[],
   "patrols":[
     {"id":"plank_hound","kind":"wolf","name":"Boarding hound","x":1,"z":-36,"to_x":1,"to_z":-36,"level":20,"livery":"a05736","bonusHP":105,
      "opener":{"name":"Rake the planks","warning":"Step out of the hound’s path.","windup":2.4,"radius":2,"reach":3.6,"recovery":1.7}},
@@ -14,7 +14,23 @@
     {"id":"glass_echo","kind":"goblin","name":"The answering voice","x":2,"z":36,"to_x":2,"to_z":36,"level":20,"livery":"4558ae","bonusHP":118,
      "opener":{"name":"Binding curse","warning":"Hold your ground in the ring with Bulwark.","windup":3,"radius":3.4,"reach":6,"recovery":2}},
     {"id":"iron_key","kind":"goblin","name":"Key thief","x":59,"z":-1,"to_x":59,"to_z":-1,"level":20,"livery":"bc802d","bonusHP":65},
-    {"id":"iron_sapper","kind":"goblin","name":"Chain cutter","x":68,"z":-2,"to_x":68,"to_z":-2,"level":20,"livery":"6ea2ae","bonusHP":95}
+    {"id":"iron_sapper","kind":"goblin","name":"Chain cutter","x":68,"z":-2,"to_x":68,"to_z":-2,"level":20,"livery":"6ea2ae","bonusHP":95},
+    {"id":"ash_hound","kind":"wolf","name":"Cinder hound","x":-42,"z":-35,"to_x":-42,"to_z":-35,"level":20,"livery":"b4512c","bonusHP":168},
+    {"id":"ash_thrower","kind":"goblin","name":"Pitch thrower","x":-34,"z":-36,"to_x":-34,"to_z":-36,"level":20,"livery":"70534b","bonusHP":127,"opener":{"name":"Pitch pot","warning":"Close on the thrower and cast inside three metres before the pot lands.","windup":5,"radius":3,"reach":6,"recovery":2}},
+    {"id":"pear_keeper","kind":"goblin","name":"Snare keeper","x":-57,"z":3,"to_x":-57,"to_z":3,"level":20,"livery":"505b3b","bonusHP":95},
+    {"id":"den_horn","kind":"goblin","name":"Den caller","x":-65,"z":4,"to_x":-65,"to_z":4,"level":20,"livery":"936752","bonusHP":160,"opener":{"name":"Pack call","warning":"Back away. Shoot from outside the ring before the horn sounds.","windup":5,"radius":2,"reach":6,"recovery":2}},
+    {"id":"reed_fang","kind":"wolf","name":"Reed runner","x":-18,"z":-49,"to_x":-18,"to_z":-49,"level":20,"livery":"e2dcca","bonusHP":142,"opener":{"name":"Short rush","warning":"Close and freeze the runner before it reaches the flags.","windup":3.8,"radius":2,"reach":5.5,"travel":1,"landing":1.4,"recovery":1.5}},
+    {"id":"slip_fang","kind":"wolf","name":"Grey skate","x":-18,"z":-40,"to_x":-18,"to_z":-40,"level":20,"livery":"729ca6","bonusHP":156,"opener":{"name":"Long slide","warning":"Clear the ring. Freeze the wolf as it stumbles.","windup":3.6,"radius":2.5,"reach":5.5,"travel":1.15,"landing":1.3,"recovery":4}},
+    {"id":"cart_axe","kind":"goblin","name":"Axle cutter","x":28,"z":4,"to_x":28,"to_z":4,"level":20,"livery":"9b744d","bonusHP":355,"opener":{"name":"Wheel wedge","warning":"Move the tune to the other side of the road.","windup":3,"radius":2.3,"reach":6,"recovery":2}},
+    {"id":"cart_rope","kind":"goblin","name":"Rope thief","x":37,"z":4,"to_x":37,"to_z":4,"level":20,"livery":"69714c","bonusHP":355,"opener":{"name":"Harness hook","warning":"Lead the horses away from the hook.","windup":3,"radius":2.3,"reach":6,"recovery":2}},
+    {"id":"bobbin_eel","kind":"slime","name":"Mud sucker","x":9,"z":19,"to_x":9,"to_z":19,"level":20,"livery":"665536","bonusHP":63,"opener":{"name":"Low tide","warning":"Tend Bess before the water rises.","windup":5,"radius":1.8,"reach":5,"recovery":1}},
+    {"id":"dive_eel","kind":"slime","name":"Silt jelly","x":8,"z":30,"to_x":8,"to_z":30,"level":20,"livery":"43724e","bonusHP":316,"opener":{"name":"High tide","warning":"Step out of the spray. Heal Enna when it clears.","windup":3,"radius":1.8,"reach":5,"recovery":1}},
+    {"id":"brake_rat","kind":"goblin","name":"Fuse runner","x":29,"z":-33,"to_x":29,"to_z":-33,"level":20,"livery":"c89e5d","bonusHP":375,"opener":{"name":"Slow fuse","warning":"Land the shield in the last three seconds.","windup":5.5,"radius":2.3,"reach":6,"recovery":2}},
+    {"id":"trace_rat","kind":"goblin","name":"Lantern thief","x":13,"z":-36,"to_x":13,"to_z":-36,"level":20,"livery":"a0684f","bonusHP":323,"opener":{"name":"Thrown lantern","warning":"Get to the driver and shield her before the lantern breaks.","windup":3.6,"radius":2.5,"reach":6,"recovery":1}},
+    {"id":"sedge_gall","kind":"slime","name":"Sedge gall","x":17,"z":36,"to_x":17,"to_z":36,"level":20,"livery":"86724d","bonusHP":369,"opener":{"name":"Black rain","warning":"Follow Lise east and heal on the move.","windup":6,"radius":2.4,"reach":5,"recovery":2}},
+    {"id":"moss_gall","kind":"slime","name":"Moss gall","x":29,"z":35,"to_x":29,"to_z":35,"level":20,"livery":"468130","bonusHP":339,"opener":{"name":"Blight","warning":"Follow Lise back west. Cast when the sled clears the blight.","windup":6,"radius":2.5,"reach":5,"recovery":1}},
+    {"id":"lane_archer","kind":"goblin","name":"The stile archer","x":-10,"z":29,"to_x":-10,"to_z":29,"level":20,"livery":"544146","bonusHP":411,"opener":{"name":"Whistling bolt","warning":"Get between the archer and your witness. Cast and hold your ground.","windup":4.7,"radius":3,"reach":6,"recovery":1}},
+    {"id":"ferry_archer","kind":"goblin","name":"The ferryman’s shadow","x":-21,"z":36,"to_x":-21,"to_z":36,"level":20,"livery":"343343","bonusHP":404,"opener":{"name":"Barbed bolt","warning":"Cover the witness from the west and hold through impact.","windup":5.6,"radius":3,"reach":6,"recovery":1}}
   ],
   "drills":[
     {
@@ -88,6 +104,425 @@
       "steps":[
         {"id":"iron_key","site":"drill_north_gate","speed":2.35,"hint":"Pursue the key thief at Brokenwatch. Use {skill} before he reaches the north gate and defeat him.","success":"Elin • That’s the key! Take him down.","retry":"Elin • Cut across the yard. If he slips through, wait for him to come back."},
         {"id":"iron_sapper","site":"drill_south_gate","speed":2.1,"window":5,"hint":"Chase the chain cutter down the east wall. Use {skill} within 5 m of the south gate, then defeat him.","success":"Elin • The grate caught his coat! Finish the fight.","retry":"Elin • Let him come within five metres of the south gate. Watch the distance on your target."}
+      ]
+    },
+    {
+      "class": "flame",
+      "skill": "spark",
+      "name": "Kiln flame",
+      "percent": 20,
+      "range": 6,
+      "description": "Wildfire deals 20% more damage. Cast within 6 m instead of 9 m.",
+      "original": "Wildfire",
+      "quest": {
+        "id": "dry_straw",
+        "name": "One spark in the straw",
+        "npc": "farmer",
+        "level": 20,
+        "icon": "spark",
+        "to": "farm",
+        "goal": 2,
+        "xp": 85,
+        "gold": 32,
+        "partyGuide": "Ember Mage · Sunspool Farm",
+        "description": "Tess • Ash coming down all morning. I’ve had the children beating it out with wet sacks. Now there’s a hound nose deep in the grain, and somebody’s coming up behind it with a pot of pitch. Can you draw that dog over here by the sage? I’ve soaked the ground. Once you’ve dealt with it, get right up under the thrower’s arm. A little flame there will do.",
+        "objective": "Lure the hound away from the grain, then spoil the pitch throw.",
+        "returnNote": "Check the sacks with Tess at Sunspool Farm.",
+        "readyLine": "My father fired clay pipes. He could burn the wax out of one without singeing a hair on his thumb. Hold the heat in your palm a little longer, like this. See how much hotter it gets?",
+        "benefit": "Learn Kiln flame. Concentrate Wildfire at shorter range.",
+        "coda": "The sacks are safe. Choose Kiln flame in Talents at camp."
+      },
+      "steps": [
+        {
+          "id": "ash_hound",
+          "site": "farm",
+          "window": 5,
+          "hint": "Lure the hound 5 m from Sunspool Fields toward Tess. Use {skill} there and defeat it.",
+          "success": "Tess • You can burn it here. Keep it off the straw!",
+          "retry": "Tess • Draw it west, to the wet sage by my feet. Let it come to you before you cast."
+        },
+        {
+          "id": "ash_thrower",
+          "site": "orchard",
+          "window": 3,
+          "hint": "At Cider Row land {skill} within 3 m of the thrower during Pitch pot. Finish the fight.",
+          "success": "Tess • He’s dropped it! Finish him.",
+          "retry": "Tess • Close to three metres and land your spell while he’s winding up."
+        }
+      ]
+    },
+    {
+      "class": "chain",
+      "skill": "spark",
+      "name": "Thread the eye",
+      "range": 12,
+      "description": "Ricochet reaches 12 m instead of 9 m. The arrow stops at the first foe.",
+      "original": "Ricochet",
+      "quest": {
+        "id": "snare_line",
+        "name": "A bell on every line",
+        "npc": "farmer",
+        "level": 20,
+        "icon": "spark",
+        "to": "drill_pear",
+        "goal": 2,
+        "xp": 85,
+        "gold": 32,
+        "partyGuide": "Pine Hunter · Russet Orchard",
+        "description": "Tess • Two scouts went into Russet Orchard at first light. I can see one waving from the pear tree. There’s wire strung through the grass below her, little bells tied all along it. You’ll have to shoot from the road. Farther west there’s a fellow with a hunting horn. He’ll have every wolf in that den awake if he gets a chance.",
+        "objective": "Free the scouts at the pear tree and the old den.",
+        "returnNote": "Tell Tess both scouts are out of the orchard.",
+        "readyLine": "The first scout left you this. A needle she uses to draw a line through the eye of a bell. That’s how she thinks of a shot. One line, one eye. How far can you take it?",
+        "benefit": "Learn Thread the eye. Exchange Ricochet’s second hit for range.",
+        "coda": "The scouts are home. Choose Thread the eye in Talents at camp."
+      },
+      "steps": [
+        {
+          "id": "pear_keeper",
+          "site": "drill_pear",
+          "window": 8,
+          "hint": "Select the snare keeper by the split pear. Open with {skill} from 8–9 m before combat, then defeat him.",
+          "success": "The scouts have slipped past the wires. Finish the keeper.",
+          "retry": "Tess • Select from the road without attacking. Shoot from eight to nine metres while he’s unaware."
+        },
+        {
+          "id": "den_horn",
+          "site": "drill_den",
+          "window": 7,
+          "hint": "Draw out Pack call, retreat outside its ring and land {skill} at least 7 m away before the horn sounds. Defeat the caller.",
+          "success": "The horn splits. The wolves sleep on.",
+          "retry": "Tess • Let him raise the horn, back away until you’re seven metres out, then shoot."
+        }
+      ]
+    },
+    {
+      "class": "frost",
+      "skill": "spark",
+      "name": "Blue ice",
+      "percent": 20,
+      "seconds": 0.8,
+      "description": "Cold snap stuns for 0.8 s longer before elite resistance. Deal 20% less damage with it.",
+      "original": "Cold snap",
+      "quest": {
+        "id": "reed_flags",
+        "name": "The last pair across",
+        "npc": "hermit",
+        "level": 20,
+        "icon": "spark",
+        "to": "drill_reeds",
+        "goal": 2,
+        "xp": 85,
+        "gold": 32,
+        "partyGuide": "Frostblade · The Mirrormere",
+        "description": "Tor • See those two by the reed flags? That’s my sister’s boy and his sweetheart. He’s taken her out to teach her to skate, and now the wolves have come out to watch. Meet the first one head on. The grey’s a different matter. Give that one room to slide, then catch her while she’s scrabbling for a foothold. If you’ve got company, ask them to leave the stunning to you.",
+        "objective": "Stop both wolves on the Mirrormere.",
+        "returnNote": "Return to Tor in Whispering Hollow.",
+        "readyLine": "She had to carry him up the bank. He’ll never hear the end of it. Here, try honing your edge with this blue stuff. Takes a little of the bite out of the blade, but the cold goes right down to the bone.",
+        "benefit": "Learn Blue ice. Trade Cold snap damage for a longer stun.",
+        "coda": "Both skaters made it across. Choose Blue ice in Talents at camp."
+      },
+      "steps": [
+        {
+          "id": "reed_fang",
+          "site": "drill_reeds",
+          "hint": "In a party, take Daze off the tank’s orders. Close on the reed runner. Use {skill} during Short rush and defeat it.",
+          "success": "The runner’s paws freeze fast. Finish it.",
+          "retry": "Tor • Go straight at him. Strike when the first ring appears."
+        },
+        {
+          "id": "slip_fang",
+          "site": "drill_slip",
+          "hint": "Dodge Long slide with the whole party. Land {skill} during the stumble, then defeat Grey skate.",
+          "success": "The grey’s stuck fast. Finish the fight.",
+          "retry": "Tor • Keep Daze off your tank’s orders. Get everyone clear of the ring. Turn and strike while the grey is still on the ice."
+        }
+      ]
+    },
+    {
+      "class": "song",
+      "skill": "spark",
+      "name": "Road song",
+      "seconds": 7,
+      "percent": 30,
+      "description": "Basic attacks recover 30% faster for 7 s instead of 60% for 3 s. Stronger haste takes priority.",
+      "original": "Quickstep",
+      "quest": {
+        "id": "hoof_time",
+        "name": "The mare knows the words",
+        "npc": "warden",
+        "level": 20,
+        "icon": "spark",
+        "to": "drill_lead",
+        "goal": 2,
+        "xp": 85,
+        "gold": 32,
+        "partyGuide": "Skald · Hawthorn Glen",
+        "description": "Elin • You’ll hear that caravan before you see it. Harness bells, crockery, six terrified drivers. We tried shouting over them. That made it worse. The chestnut used to pull a circus wagon, though. She’ll keep time if you play her something lively. Start on the north verge, cross to the south. The grey behind her will need the reverse.",
+        "objective": "Keep both wagons moving through the ambushes.",
+        "returnNote": "Give Elin the news from Hawthorn Glen.",
+        "readyLine": "I thought I knew that tune. They used to play it when the high wire went up. Slow the second bar down and it’ll carry you a good deal farther.",
+        "benefit": "Learn Road song. Exchange Quickstep strength for duration.",
+        "coda": "The wagons came through. Choose Road song in Talents at camp."
+      },
+      "steps": [
+        {
+          "id": "cart_axe",
+          "site": "drill_lead",
+          "verge": 2, "window": 9,
+          "hint": "Hit the axle cutter with {skill} from north of the chestnut, then again from south of her within 9 s. Defeat him.",
+          "success": "The chestnut’s moving! Finish the cutter.",
+          "retry": "Elin • Strike from the north verge first. Cross to the south and strike again in nine seconds."
+        },
+        {
+          "id": "cart_rope",
+          "site": "drill_tail",
+          "verge": 2, "window": 9,
+          "hint": "Hit the rope thief with {skill} south of the grey, then north within 9 s. Defeat him.",
+          "success": "The grey trots on. Finish the thief.",
+          "retry": "Elin • This one starts south. Sing the second bar on the north verge before nine seconds pass."
+        }
+      ]
+    },
+    {
+      "class": "spring",
+      "skill": "mend",
+      "name": "Deep current",
+      "percent": 25,
+      "reach": 8,
+      "description": "Springwell reaches through obstacles within 8 m. It heals everyone for 25% less.",
+      "original": "Springwell",
+      "quest": {
+        "id": "two_floats",
+        "name": "Two tugs on the line",
+        "npc": "warden",
+        "level": 20,
+        "icon": "mend",
+        "to": "drill_bobbin",
+        "goal": 2,
+        "xp": 85,
+        "gold": 32,
+        "partyGuide": "Springkeeper · Willowbank",
+        "description": "Elin • Two tugs means bring me up. Bess has been tugging for a minute now and the line’s stuck. Her sister went in after her. Find the red float on Willowbank. You’ll get one good look at Bess while the water’s low. Enna’s farther down, where the spray hits. Wait for that to clear or she’ll gulp half the river. Take Daze off the tank’s orders so you can watch the tides.",
+        "objective": "Keep Bess and Enna breathing through the tides.",
+        "returnNote": "Take the sisters’ diving lines to Elin.",
+        "readyLine": "What a tangle. I had to cut the line off her boot. Here’s a trick the divers use under the quay. Put a hand in the water, feel the current and let it carry your spell around the piles. It’ll lose a little strength along the way.",
+        "benefit": "Learn Deep current. Sacrifice healing power to reach through cover.",
+        "coda": "The sisters are drying out. Choose Deep current in Talents at camp."
+      },
+      "steps": [
+        {
+          "id": "bobbin_eel",
+          "site": "drill_bobbin",
+          "actor": {
+            "name": "Bess",
+            "role": "Clerk",
+            "hp": 6,
+            "max_hp": 22
+          },
+          "window": 3,
+          "hint": "Stay within 3 m of Bess at the red float. Land {skill} during Low tide, then kill the mud sucker.",
+          "success": "Bess takes a breath. Clear the mud sucker.",
+          "retry": "Elin • Get close to Bess and start your spell when the water first falls."
+        },
+        {
+          "id": "dive_eel",
+          "site": "drill_dive",
+          "actor": {
+            "name": "Enna",
+            "role": "Weaver",
+            "hp": 2,
+            "max_hp": 25
+          },
+          "window": 3,
+          "hint": "Dodge High tide. Land {skill} near Enna within 5 s after the splash. Defeat the jelly.",
+          "success": "Enna grabs the line. Clear the jelly.",
+          "retry": "Elin • Step out of the spray, then get right back to Enna. You’ve got five seconds.",
+          "after": 5
+        }
+      ]
+    },
+    {
+      "class": "barrier",
+      "skill": "mend",
+      "name": "Cut glass",
+      "percent": 40,
+      "seconds": 1,
+      "description": "Glass veil lasts 1 s less. While it holds, guarded allies take 40% less of the damage that gets through.",
+      "original": "Glass veil",
+      "quest": {
+        "id": "glass_axle",
+        "name": "The lamp oil wagon",
+        "npc": "shaft",
+        "level": 20,
+        "icon": "mend",
+        "to": "drill_brake",
+        "goal": 2,
+        "xp": 85,
+        "gold": 32,
+        "partyGuide": "Field Alchemist · Old Ore Road",
+        "description": "Linn • Nell’s hauling a wagon full of lamp oil down the ore road. I can see sparks under the brake from here. First thing, keep those sparks off the oil. Save your glass till the fuse is half gone. Once you get to the bridge keep close to Nell. There’s a fool down there throwing lit lanterns.",
+        "objective": "Protect Nell and her wagon twice along the ore road.",
+        "returnNote": "Report to Linn at Starfall Quarry.",
+        "readyLine": "I’ve seen glass a finger thick crack in the heat. Here’s a little grit from the bottom of the polishing basin. Melt it in. You’ll get a harder shell for a moment, just when you need it.",
+        "benefit": "Learn Cut glass. Trade barrier duration for protection.",
+        "coda": "The lamp oil arrived intact. Choose Cut glass in Talents at camp."
+      },
+      "steps": [
+        {
+          "id": "brake_rat",
+          "site": "drill_brake",
+          "actor": {
+            "name": "Nell",
+            "role": "Courier",
+            "hp": 8,
+            "max_hp": 22
+          },
+          "window": 3,
+          "seal": 3,
+          "hint": "Take Daze off tank orders. By Nell’s brake land {skill} during the final 3 s of Slow fuse, then defeat the runner.",
+          "success": "The flame goes out against the glass. Clear the road.",
+          "retry": "Linn • Wait until the fuse is half gone. Keep Daze off the tank’s orders."
+        },
+        {
+          "id": "trace_rat",
+          "site": "drill_trace",
+          "actor": {
+            "name": "Nell",
+            "role": "Courier",
+            "hp": 10,
+            "max_hp": 22
+          },
+          "window": 2,
+          "seal": 2,
+          "hint": "Meet Nell at the bridge. Land {skill} within 2 m of her in the last 2 s of Thrown lantern. Defeat the thief.",
+          "success": "The lantern shatters harmlessly. Finish the thief.",
+          "retry": "Linn • Stay close. Begin your spell just before the last two seconds."
+        }
+      ]
+    },
+    {
+      "class": "bloom",
+      "skill": "mend",
+      "name": "Green shoots",
+      "percent": 30,
+      "pulse": 16,
+      "seconds": 3,
+      "description": "Briar bloom heals 30% less at first. Each ally reached recovers 16% of the original base heal each second for 3 s.",
+      "original": "Briar bloom",
+      "quest": {
+        "id": "bare_root",
+        "name": "Keep the roots wet",
+        "npc": "farmer",
+        "level": 20,
+        "icon": "mend",
+        "to": "drill_sedge",
+        "goal": 2,
+        "xp": 85,
+        "gold": 32,
+        "partyGuide": "Fen Druid · Sedgewater",
+        "description": "Tess • Lise has dug up the last of the little willow trees. If she gets them to Mossy Hollow with the roots still damp, we’ll have shade on that bank again. Follow her sled when the black rain starts. She’ll turn back at the far end for the second load. Take Daze off your tank’s orders. Lise needs that rain to wash the soil loose.",
+        "objective": "Follow both sleds through the blight and keep the saplings alive.",
+        "returnNote": "Bring Tess word of the willows.",
+        "readyLine": "Look what Lise sent home. A new leaf, and she only put them in this morning. Here, put a dab of sap on the wound first. As long as it stays green it’ll keep on mending.",
+        "benefit": "Learn Green shoots. Trade some immediate healing for three pulses of recovery.",
+        "coda": "The willows have taken root. Choose Green shoots in Talents at camp."
+      },
+      "steps": [
+        {
+          "id": "sedge_gall",
+          "site": "drill_sedge",
+          "actor": {
+            "name": "Lise",
+            "role": "Weaver",
+            "hp": 6,
+            "max_hp": 20,
+            "x": 21,
+            "z": 36
+          },
+          "window": 2.5,
+          "speed": 1.1,
+          "seal": 3.5,
+          "hint": "At Sedgewater, follow Lise east. Land {skill} within 2.5 m in the last 3.5 s of Black rain. Clear the gall.",
+          "success": "The roots are glistening. Finish the gall.",
+          "retry": "Tess • Stay with the sled as it runs east. Cast in the last three seconds."
+        },
+        {
+          "id": "moss_gall",
+          "site": "drill_moss",
+          "actor": {
+            "name": "Lise",
+            "role": "Weaver",
+            "hp": 5,
+            "max_hp": 20,
+            "x": 23,
+            "z": 35
+          },
+          "window": 2,
+          "speed": 1.5,
+          "seal": 2.8,
+          "hint": "In Mossy Hollow, follow Lise west. Land {skill} within 2 m during the last 2.8 s of Blight. Clear the gall.",
+          "success": "The leaves uncurl. Clear the last gall.",
+          "retry": "Tess • Lise doubles back toward you. Hold the spell until she passes."
+        }
+      ]
+    },
+    {
+      "class": "oath",
+      "skill": "mend",
+      "name": "Solemn vow",
+      "percent": 70,
+      "seconds": 2,
+      "description": "Intercede stops 70% of the next hit instead of 50%, still blocking at least 8 damage. Protection expires 2 s sooner.",
+      "original": "Intercede",
+      "quest": {
+        "id": "stile_witness",
+        "name": "The name on the ferry list",
+        "npc": "warden",
+        "level": 20,
+        "icon": "mend",
+        "to": "drill_lane",
+        "goal": 2,
+        "xp": 85,
+        "gold": 32,
+        "partyGuide": "Oathkeeper · Ember Banks",
+        "description": "Elin • I need Ada alive. She saw who stepped off the ferry with that purse, and the first name she gave me belongs to a dead man. Walk her down Roundroot Lane. Keep yourself between her and anyone with a bow. Leave Daze off the tank’s orders. You’ll want to see where the shots are coming from.",
+        "objective": "Stand between Ada and the archers until both bolts land.",
+        "returnNote": "Give Ada’s ferry list to Elin.",
+        "readyLine": "My brother’s name, plain as day. We buried him six winters ago. I owe you for getting Ada home. Here’s the vow I took when they gave me my badge. It only binds for a moment. Make it count.",
+        "benefit": "Learn Solemn vow. Trade time for a stronger Intercede.",
+        "coda": "Ada gave her evidence. Choose Solemn vow in Talents at camp."
+      },
+      "steps": [
+        {
+          "id": "lane_archer",
+          "site": "drill_lane",
+          "actor": {
+            "name": "Ada",
+            "role": "Clerk",
+            "hp": 7,
+            "max_hp": 16
+          },
+          "window": 2.6,
+          "seal": 4,
+          "hint": "Stand 1–2 m south of Ada. Cast {skill} during Whistling bolt. Hold the line until impact, then defeat the archer.",
+          "success": "Ada ducks behind your arm. Finish the archer.",
+          "retry": "Elin • Stand between Ada and the bow. Cast during the warning and hold your place."
+        },
+        {
+          "id": "ferry_archer",
+          "site": "drill_bank",
+          "actor": {
+            "name": "Ada",
+            "role": "Clerk",
+            "hp": 4,
+            "max_hp": 16
+          },
+          "window": 2.6,
+          "seal": 2.6,
+          "hint": "Stand 1–2 m west of Ada. Land {skill} in the last 2.6 s of Barbed bolt. Hold until impact, then defeat the archer.",
+          "success": "Ada makes the ferry. Finish the archer.",
+          "retry": "Elin • Cover Ada’s west side this time. Hold fast until the bolt hits."
+        }
       ]
     }
   ]

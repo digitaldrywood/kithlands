@@ -13,7 +13,11 @@ func (f *fieldSession) veilDuration(i int) float64 {
 	if effect := f.classEffect(i); effect.Prevent > 0 {
 		return effect.Seconds + f.talent(i, "veil")
 	}
-	return f.rules.Traits["barrier"].Aid.Window + f.talent(i, "veil")
+	duration := f.rules.Traits["barrier"].Aid.Window + f.talent(i, "veil")
+	if d := f.stance(i, "mend"); d != nil && d.Class == "barrier" {
+		duration = max(.1, duration-d.Seconds)
+	}
+	return duration
 }
 
 func (f *fieldSession) reserveBloom(e *foeState, cooldown float64) bool {
