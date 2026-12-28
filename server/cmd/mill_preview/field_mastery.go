@@ -120,13 +120,20 @@ func (f *fieldSession) masteryView(id string) masteryView {
 	}
 	if slices.Contains(f.Lineup[:f.Progress.Size], id) {
 		v.Talents = f.talentFrame(id)
+		if f.TalentPlan != nil {
+			f.TalentPlan.decorate(f, id, v.Talents)
+		}
 	}
 	return v
 }
 func (f *fieldSession) chooseMastery(action string) {
 	id, path, _ := strings.Cut(action, ":")
 	switch {
-	case strings.HasPrefix(path, "talent:"):
+	case strings.HasPrefix(path, "book:"):
+		if f.TalentPlan != nil {
+			f.TalentPlan.command(f, id, strings.TrimPrefix(path, "book:"))
+		}
+	case strings.HasPrefix(path, "talent:") && f.TalentPlan == nil:
 		f.chooseTalent(id, strings.TrimPrefix(path, "talent:"))
 	case !f.canSwap():
 		f.Progress.Message = "Visit camp to choose a path."

@@ -142,7 +142,7 @@ func (f *fieldSession) activeTechnique(i int) (technique, int) {
 		return technique{}, 0
 	}
 	h := f.hero(id)
-	b := f.rules.Mastery.Trees
+	b := f.careerBook(id)
 	side := t.Builds[b.Classes[h.Trait].Slot] & techniqueMask >> 6
 	if side == 1 || side == 2 {
 		return b.Techniques.Paths[h.ClassID][side-1], b.Techniques.rank(t.Training)

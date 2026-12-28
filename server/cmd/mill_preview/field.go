@@ -870,6 +870,9 @@ func (f *fieldSession) drillOrder(id string) *drillCounter {
 
 func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	defer f.chartPosition(&result, c.SurveyRev)
+	if f.TalentPlan != nil && f.TalentPlan.pending != nil {
+		defer f.expireTalentChoice()
+	}
 	if c.Roadmap != "" {
 		defer func() {
 			for _, hero := range result.Roster {

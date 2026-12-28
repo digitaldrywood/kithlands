@@ -71,7 +71,7 @@ func (f *fieldSession) triggerFinisher(id string, impacts []fieldEvent, target *
 	if track.Training == 0 || f.Progress.HP[i] <= 0 || i == healer && !f.inBattle() {
 		return
 	}
-	b := f.rules.Mastery.Trees
+	b := f.careerBook(hero)
 	h := f.hero(hero)
 	slot := b.Classes[h.Trait].Slot
 	actor := strconv.Itoa(i)

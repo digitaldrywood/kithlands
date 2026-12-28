@@ -7,19 +7,18 @@ import (
 	"strings"
 )
 
-type talentRehearsal struct {
+type talentPlan struct {
 	Version     int
 	Sequence    uint64
 	pending     *talentConfirmation
+	panel       *talentCampView
 	OpenThrough int
-	State       expedition
 	Protected   map[string][9]bool
 	Trial       map[string][9]talentAllocation
 	Credit      map[string]int
-	Held        map[string]int64
 }
 
-func (save *talentRehearsal) adopt(old talentBook) {
+func (save *talentPlan) adopt(state expedition, old talentBook) {
 	if save.Trial == nil {
 		save.Trial = map[string][9]talentAllocation{}
 	}
@@ -30,10 +29,9 @@ func (save *talentRehearsal) adopt(old talentBook) {
 	save.OpenThrough = 15
 	save.Protected = map[string][9]bool{}
 	save.Credit = map[string]int{}
-	save.Held = map[string]int64{}
-	for id, track := range save.State.Masteries {
-		if track.Training == save.State.Progress.XP {
-			save.Credit[id] = save.State.XPCredit
+	for id, track := range state.Masteries {
+		if track.Training == state.Progress.XP {
+			save.Credit[id] = state.XPCredit
 		}
 		var existing [9]bool
 		for slot := range track.Builds {
@@ -45,7 +43,7 @@ func (save *talentRehearsal) adopt(old talentBook) {
 	}
 }
 
-func (save *talentRehearsal) rebuild(f *fieldSession, id, class string, confirmed bool) bool {
+func (save *talentPlan) rebuild(f *fieldSession, id, class string, confirmed bool) bool {
 	if !confirmed || !f.canSwap() || !slices.Contains(f.Lineup[:f.Progress.Size], id) || f.hero(id).ClassID != class {
 		return false
 	}
@@ -68,18 +66,23 @@ func (save *talentRehearsal) rebuild(f *fieldSession, id, class string, confirme
 	return true
 }
 
-func (save *talentRehearsal) bookFor(old, next talentBook, id string, slot int) talentBook {
+func (save *talentPlan) bookFor(old, next talentBook, id string, slot int) talentBook {
 	if save.Protected[id][slot] {
 		return old
 	}
 	return save.proposedBook(next, id)
 }
 
-func (save *talentRehearsal) proposedBook(next talentBook, id string) talentBook {
-	next.Steps = slices.Clone(next.Steps[:save.OpenThrough-9])
+func (save *talentPlan) proposedBook(next talentBook, id string) talentBook {
+	next.Steps = next.Steps[:save.OpenThrough-9]
 	through := next.Steps[len(next.Steps)-1]
 	ranks := next.Techniques.rank(through)
-	next.Techniques.Steps = slices.Clone(next.Techniques.Steps[:ranks])
+	next.Techniques.Steps = next.Techniques.Steps[:ranks]
+	if save.Credit[id] == 0 {
+		return next
+	}
+	next.Steps = slices.Clone(next.Steps)
+	next.Techniques.Steps = slices.Clone(next.Techniques.Steps)
 	for _, steps := range [][]int{next.Steps, next.Techniques.Steps} {
 		for i := range steps {
 			steps[i] -= save.Credit[id]
@@ -106,7 +109,7 @@ func (a talentAllocation) apply(track masteryTrack, slot int) masteryTrack {
 	return track
 }
 
-func (save *talentRehearsal) changeAllocation(f *fieldSession, old, next talentBook, id, class string, restoreOld, confirmed bool) bool {
+func (save *talentPlan) changeAllocation(f *fieldSession, old, next talentBook, id, class string, restoreOld, confirmed bool) bool {
 	if !confirmed || !f.canSwap() || !slices.Contains(f.Lineup[:f.Progress.Size], id) || f.hero(id).ClassID != class {
 		return false
 	}
@@ -141,10 +144,10 @@ func (save *talentRehearsal) changeAllocation(f *fieldSession, old, next talentB
 }
 
 type talentConfirmation struct {
-	hero, class, mode, confirm, cancel string
-	cap, credit                        int
-	track                              masteryTrack
-	stored                             talentAllocation
+	hero, class, mode, confirm, cancel, leader string
+	cap, credit                                int
+	track                                      masteryTrack
+	stored                                     talentAllocation
 }
 
 type talentPreview struct {
@@ -152,19 +155,19 @@ type talentPreview struct {
 	Before, After                      *talentView
 }
 
-func beginTalentConversion(f *fieldSession, old talentBook) (talentRehearsal, error) {
+func beginTalentConversion(f *fieldSession, old talentBook) (talentPlan, error) {
 	state := f.expedition
 	state.Masteries = maps.Clone(state.Masteries)
 	legacy := *f
 	legacy.rules.Mastery.Trees = old
-	if err := legacy.checkTraining(&state); err != nil {
-		return talentRehearsal{}, err
+	if err := legacy.checkTrainingRecords(&state, nil, talentBook{}); err != nil {
+		return talentPlan{}, err
 	}
 	if err := legacy.checkRest(&state); err != nil {
-		return talentRehearsal{}, err
+		return talentPlan{}, err
 	}
-	save := talentRehearsal{State: state}
-	save.adopt(old)
+	save := talentPlan{}
+	save.adopt(state, old)
 	for id, open := range state.Unlocked {
 		if open {
 			protected := save.Protected[id]
@@ -177,13 +180,14 @@ func beginTalentConversion(f *fieldSession, old talentBook) (talentRehearsal, er
 	return save, nil
 }
 
-func (save *talentRehearsal) career(f *fieldSession, old, next talentBook, id string) *fieldSession {
+func (save *talentPlan) career(f *fieldSession, old, next talentBook, id string) *fieldSession {
 	local := *f
+	local.TalentPlan = nil
 	local.rules.Mastery.Trees = save.bookFor(old, next, id, old.Classes[f.hero(id).ClassID].Slot)
 	return &local
 }
 
-func (save *talentRehearsal) conversion(f *fieldSession, old, next talentBook, id string) (talentConfirmation, bool) {
+func (save *talentPlan) conversion(f *fieldSession, old, next talentBook, id string) (talentConfirmation, bool) {
 	if save.Version != 1 || save.OpenThrough < 15 || save.OpenThrough != len(f.rules.Levels) || save.OpenThrough-9 > len(next.Steps) || !f.canSwap() || !f.unlocked(id) || !slices.Contains(f.Lineup[:f.Progress.Size], id) || slices.Contains(f.Progress.HP[:f.Progress.Size], 0) {
 		return talentConfirmation{}, false
 	}
@@ -204,18 +208,19 @@ func (save *talentRehearsal) conversion(f *fieldSession, old, next talentBook, i
 		return talentConfirmation{}, false
 	}
 	key := fmt.Sprintf("%d:%s:%s:%s", save.Sequence, id, class, mode)
-	return talentConfirmation{hero: id, class: class, mode: mode, cap: save.OpenThrough, credit: save.Credit[id], track: f.Masteries[id], stored: stored, confirm: "confirm:" + key, cancel: "cancel:" + key}, true
+	return talentConfirmation{hero: id, leader: f.Lineup[f.Leader], class: class, mode: mode, cap: save.OpenThrough, credit: save.Credit[id], track: f.Masteries[id], stored: stored, confirm: "confirm:" + key, cancel: "cancel:" + key}, true
 }
 
-func (save *talentRehearsal) transition(f *fieldSession, old, next talentBook, p talentConfirmation) bool {
+func (save *talentPlan) transition(f *fieldSession, old, next talentBook, p talentConfirmation) bool {
 	if p.mode == "rebuild" {
 		return save.rebuild(f, p.hero, p.class, true)
 	}
 	return save.changeAllocation(f, old, next, p.hero, p.class, p.mode == "restore", true)
 }
 
-func (save *talentRehearsal) preview(f *fieldSession, old, next talentBook, id string) *talentPreview {
+func (save *talentPlan) preview(f *fieldSession, old, next talentBook, id string) *talentPreview {
 	save.pending = nil
+	save.panel = nil
 	save.Sequence++
 	p, ok := save.conversion(f, old, next, id)
 	if !ok {
@@ -233,12 +238,13 @@ func (save *talentRehearsal) preview(f *fieldSession, old, next talentBook, id s
 	return &talentPreview{Hero: id, Class: p.class, Mode: p.mode, Confirm: p.confirm, Cancel: p.cancel, Before: conversionView(save.career(f, old, next, id), id), After: conversionView(trial.career(&local, old, next, id), id)}
 }
 
-func (save *talentRehearsal) reply(f *fieldSession, old, next talentBook, action string) bool {
+func (save *talentPlan) reply(f *fieldSession, old, next talentBook, action string) bool {
 	p := save.pending
 	if p == nil || action != p.confirm && action != p.cancel {
 		return false
 	}
 	save.pending = nil
+	save.panel = nil
 	if action == p.cancel {
 		return true
 	}
@@ -251,7 +257,7 @@ func (save *talentRehearsal) reply(f *fieldSession, old, next talentBook, action
 	return true
 }
 
-func (save *talentRehearsal) talentAction(f *fieldSession, old, next talentBook, id string, sequence uint64, action string) bool {
+func (save *talentPlan) talentAction(f *fieldSession, old, next talentBook, id string, sequence uint64, action string) bool {
 	if save.Version != 1 || save.Sequence != sequence || !strings.HasPrefix(action, "mastery:"+id+":talent:") {
 		return false
 	}
@@ -262,13 +268,15 @@ func (save *talentRehearsal) talentAction(f *fieldSession, old, next talentBook,
 		return false
 	}
 	save.pending = nil
+	save.panel = nil
 	save.Sequence++
+	local.TalentPlan = f.TalentPlan
 	f.expedition = local.expedition
 	f.dirty = true
 	return true
 }
 
-func (save *talentRehearsal) validateConversion(f *fieldSession, old, next talentBook) error {
+func (save *talentPlan) validateConversion(f *fieldSession, old, next talentBook) error {
 	if save.Version != 1 || save.OpenThrough != len(f.rules.Levels) || save.OpenThrough < 15 || save.OpenThrough-9 > len(next.Steps) || save.Protected == nil || save.Trial == nil {
 		return fmt.Errorf("invalid talent migration")
 	}
@@ -281,7 +289,7 @@ func (save *talentRehearsal) validateConversion(f *fieldSession, old, next talen
 	legacy.rules.Mastery.Trees = old
 	state := f.expedition
 	state.Masteries = maps.Clone(state.Masteries)
-	if err := legacy.checkTraining(&state); err != nil {
+	if err := legacy.checkTrainingRecords(&state, save, next); err != nil {
 		return err
 	}
 	if err := f.checkRest(&state); err != nil {
@@ -296,9 +304,6 @@ func (save *talentRehearsal) validateConversion(f *fieldSession, old, next talen
 		id := origin.ID
 		active := state.Masteries[id]
 		for slot, other := range save.Trial[id] {
-			if !save.bookFor(old, next, id, slot).validBuild(&active, slot) {
-				return fmt.Errorf("invalid active allocation for %s/%d", id, slot)
-			}
 			if other == (talentAllocation{}) {
 				continue
 			}

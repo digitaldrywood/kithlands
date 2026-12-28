@@ -88,23 +88,39 @@ At the last checkpoint the unguarded simulation would immediately expose level 1
 
 The free rebuild stores the old class slot’s rank strings, forks, technique and fractional effects. A confirmed rollback at camp restores those fields only. Earned XP, newly earned levels, rested units, lesson progress, other classes and heroes, gold and paid reset history remain current. The proposed build is then held for one final return. Resuming it restores that allocation under the new budget and closes the trial. A second free reset or a second rollback is rejected.
 
-TestTalentLegacyProjection now saves and reloads on both sides of that choice. It checks mismatched classes, missing confirmation, broken ranks, invalid fractions, duplicate commands and a rollback after capped XP and a later rested kill. The test stores both allocations in its own JSON wrapper. The live save format and camp menu still have no migration action.
+TestTalentLegacyProjection now saves and reloads on both sides of that choice. It checks mismatched classes, missing confirmation, broken ranks, invalid fractions, duplicate commands and a rollback after capped XP and a later rested kill. The test stores both allocations in its own JSON wrapper. The shipping configuration keeps the camp migration inactive.
 
 ## Camp decision and staged levels 16–20
 
-From server run `go test ./cmd/mill_preview -count=1 -v -run '^Test(Talent(CampOptIn|DormantConversion|LegacyProjection)|BandTwenty(Matrix|Overflow)|RestedCapKeepsUnspentCredit)$'`. The staged expansion tests use cumulative thresholds of 6,300, 7,760, 9,400, 11,220 and 13,220 XP. The older level 60 allocation study above uses different spacing. The same 2,301 excess XP would reach 16 on this staged curve when opened. No live save uses either set of new thresholds.
+From server run `go test ./cmd/mill_preview -count=1 -v -run '^Test(Talent(CampOptIn|MixedCamp|DormantConversion|LegacyProjection)|BandTwenty(Matrix|Overflow)|RestedCapKeepsUnspentCredit)$'`. The staged expansion tests use cumulative thresholds of 6,300, 7,760, 9,400, 11,220 and 13,220 XP. The older level 60 allocation study above uses different spacing. The same 2,301 excess XP would reach 16 on this staged curve when opened. No live save uses either set of new thresholds.
 
 TestTalentCampOptIn loads seven temporary saves through the game’s normal writer and loader. Existing unlocked careers keep their original talent schedule and unspent points by default. A player who declines can keep spending under the original schedule. At camp, compare spent points, unspent points, learned ranks and technique changes on read-only before and after panels. Choosing the new schedule clears that career’s allocation once for free. At level 9, that means a trial with zero points until level 10. At capped 15, a hero holding 51 points can try a six-point build. Restoring the original build brings back the old allocation and budget. Returning to the trial a final time closes the choice.
 
 The decision belongs to one hero and class. The camp rejects cancelled or replayed decisions and confirmations made in combat, with a different class or after learning another rank. Reloading clears the pending decision. A later paid reset still advances the original fee schedule. In the reset fixture, spending 10 gold advances the fee to 15 gold. Switching back does not refund the 10 gold or restore the lower price. The dormant class test checks two careers on one hero and rejects an allocation from a different career sharing the same slot.
 
-The conversion methods in field_talent_conversion_test.go have no testing dependencies. Keep the version, eligibility, stored allocations, credit and sequence together with the expedition. Validate both active and stored builds on reload. Keep pending confirmations session-local. When wiring input, use the sequence from the rendered book for purchases and resets and the returned confirmation or cancellation action for a decision. Recompute the selected hero’s current career book for every view and action.
+## Camp API rehearsal
+
+The test supplies a private talent book when loading a temporary legacy save. The production loader has no activation option and rejects an expansion save. The optional talent_plan save field keeps career eligibility, backup allocations, earned level credit and the action sequence. The pending confirmation stays in memory. Never run the prototype against a player's normal save slot.
+
+When enabled, each active hero at camp can have a roster[].talents.conversion entry. A missing entry means there is no decision available. Display a separate action for the mode and pass its open string unchanged through the normal mastery action channel.
+
+| Mode | Button | Result on confirmation |
+| --- | --- | --- |
+| rebuild | Try a free rebuild | Save this career’s old allocation. Start with the proposed point budget. |
+| restore | Restore my old build | Restore the original allocation and keep the trial for one final return. |
+| resume | Keep my trial build | Return to the trial. Close this choice permanently. |
+
+Opening the decision returns a read-only before and after talent panel for that hero. Keep the live allocation in place while comparing the columns. Show spent and available points, learned ranks and the chosen technique in each column. Warn explicitly when an ability will be lost. Separate the free decision from ordinary reset costs. Previewing costs nothing. Submit the returned confirm or cancel string. Close stale dialogs when the decision changes or disappears, including after a party handoff or reserve swap.
+
+Always use the latest reset and purchase actions in the live panel. The server binds these actions to the displayed revision, hero and class. The current and subsequent ordinary reset prices are reset_cost and next_reset_cost. A free conversion, rollback or final return leaves both prices and the party wallet alone. Replaying a previous purchase or reset cannot spend another point or charge another fee.
+
+TestTalentMixedCamp uses server input and frames, changes the controller, benches and recalls a converted hero, reloads the mixed company, simulates a failed publish and checks that the previous save is intact. It checks each party member’s ability roadmap and combat technique using that member’s own schedule. Godot presentation and human testing remain open.
 
 ## Before integrating
 
 - [ ] Approve a real level curve and technique unlock levels. Measure early class actions and alternative builds on solo, party, boss, retreat and resource-limited routes. Include both internal forks, both techniques, and different equipment and encounter ranges.
 - [ ] Define a versioned save migration. Validate old data with its original rules first. Preserve each hero and career slot, rank strings, technique, lesson, reset history, fractional effects, active and reserve vitals, and earned level credit. Test credited heroes with partial training and validate a copy of a deployed save. The rehearsal applies previous XP credit only to heroes fully trained with the company.
 - [ ] Present a choice at camp with old and new points, techniques and lost ranks visible before confirmation. Keep the existing allocation by default. A confirmed conversion consumes the free rebuild only for that career. Reject replayed, cancelled, wrong-class and stale actions. Show the old spending option and make the final return explicit.
-- [ ] Use one career-aware budget for purchases, combat, validation, roadmap and HUD. Never attach old validation to unrelated careers. The test wrapper selects each hero’s book independently. Verify that live combat consistently uses the right book for every actor in one frame.
+- [ ] Use one career-aware budget for purchases, combat, validation, roadmap and HUD. Never attach old validation to unrelated careers. The headless test selects each hero’s book independently. Verify the same interactions on the rendered talent screen.
 - [ ] Gate exposed levels on tested content. Bank excess company and personal XP without re-awarding it. Preserve rested fractions at the cap during kills, logins and offline stays. Check mentor and reserve rewards for duplication when a cap opens.
 - [ ] Verify a production save copy, interrupted write, repeated load and rollback before release. Exercise the choice on Mac and browser. Require independent gameplay, equipment, class and profession validation for every newly playable level band.

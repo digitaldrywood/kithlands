@@ -79,6 +79,7 @@ func main() {
 }
 
 type game struct {
+	talentBand                *talentBook
 	drillSeed                 []byte
 	chooseFounder             bool
 	data                      *gamedata.GameData

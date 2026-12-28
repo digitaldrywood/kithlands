@@ -379,6 +379,7 @@ type talentBook struct {
 	Classes    map[string]talentClass
 }
 type talentView struct {
+	Conversion      *talentCampView    `json:"conversion,omitempty"`
 	ResetCost       int                `json:"reset_cost"`
 	NextResetCost   int                `json:"next_reset_cost"`
 	Gold            int                `json:"gold"`
@@ -557,7 +558,7 @@ func (f *fieldSession) trainHero(id string, n int) {
 }
 
 // Saves retain each build by explicit career slot, independent of roster order.
-func (f *fieldSession) checkTraining(s *expedition) error {
+func (f *fieldSession) checkTrainingRecords(s *expedition, plan *talentPlan, next talentBook) error {
 	b := f.rules.Mastery.Trees
 	for id, t := range s.Masteries {
 		h := f.hero(id)
@@ -584,7 +585,11 @@ func (f *fieldSession) checkTraining(s *expedition) error {
 				continue
 			}
 			allowed := slices.ContainsFunc(h.Classes, func(c classCard) bool { return b.Classes[c.Trait].Slot == slot })
-			if !allowed || !b.validBuild(&t, slot) {
+			book := b
+			if plan != nil {
+				book = plan.bookFor(b, next, id, slot)
+			}
+			if !allowed || !book.validBuild(&t, slot) {
 				return fmt.Errorf("invalid talent build for %s", id)
 			}
 		}
@@ -612,7 +617,7 @@ func talentPercent(rate float64) string {
 }
 
 func (f *fieldSession) talentFrame(id string) *talentView {
-	b := f.rules.Mastery.Trees
+	b := f.careerBook(id)
 	h := f.hero(id)
 	t := f.Masteries[id]
 	slot := b.Classes[h.Trait].Slot
@@ -780,7 +785,7 @@ func (f *fieldSession) talent(i int, kind string) float64 {
 		return total
 	}
 	h := f.hero(id)
-	b := f.rules.Mastery.Trees
+	b := f.careerBook(id)
 	slot := b.Classes[h.Trait].Slot
 	mask := t.Builds[slot]
 	if mask == 0 && t.Ranks[slot] == "" {

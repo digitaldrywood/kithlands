@@ -30,7 +30,7 @@ func TestTalentCampOptIn(t *testing.T) {
 			next, levels := f.rules.Mastery.Trees, f.rules.Levels
 			f.rules.Levels = levels[:15]
 			f.rules.Mastery.Trees = old
-			save, err := beginTalentConversion(f, old)
+			save, err := rehearsalFromSave(f, old)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -162,7 +162,7 @@ func TestTalentDormantConversion(t *testing.T) {
 	next := f.rules.Mastery.Trees
 	f.rules.Levels = f.rules.Levels[:15]
 	f.rules.Mastery.Trees = old
-	save, err := beginTalentConversion(f, old)
+	save, err := rehearsalFromSave(f, old)
 	if err != nil {
 		t.Fatal(err)
 	}

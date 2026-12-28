@@ -172,7 +172,7 @@ func (f *fieldSession) addLinkMilestone(rows []abilityMilestone, link partyLink,
 }
 
 func (f *fieldSession) addTrainingMilestones(rows []abilityMilestone, h fieldHero) []abilityMilestone {
-	book := f.rules.Mastery.Trees
+	book := f.careerBook(h.ID)
 	track := f.Masteries[h.ID]
 	mask := track.Builds[book.Classes[h.Trait].Slot]
 	start := len(rows)

@@ -6,6 +6,23 @@ import (
 	"testing"
 )
 
+type talentRehearsal struct {
+	talentPlan
+	State expedition
+	Held  map[string]int64
+}
+
+func (save *talentRehearsal) adopt(old talentBook) {
+	save.talentPlan.adopt(save.State, old)
+	if save.Held == nil {
+		save.Held = map[string]int64{}
+	}
+}
+func rehearsalFromSave(f *fieldSession, old talentBook) (talentRehearsal, error) {
+	plan, err := beginTalentConversion(f, old)
+	return talentRehearsal{talentPlan: plan, State: f.expedition, Held: map[string]int64{}}, err
+}
+
 func (save *talentRehearsal) roundTrip(t *testing.T, f *fieldSession, old talentBook) {
 	t.Helper()
 	save.State = f.expedition

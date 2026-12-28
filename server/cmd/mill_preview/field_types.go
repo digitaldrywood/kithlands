@@ -581,6 +581,7 @@ type foeState struct {
 }
 
 type expedition struct {
+	TalentPlan     *talentPlan            `json:"talent_plan,omitempty"`
 	TrailHunt      *trailHunt             `json:"trail_hunt,omitempty"`
 	RecoveryUse    *savedSupply           `json:"recovery_use,omitempty"`
 	Surveyed       []mapCell              `json:"surveyed,omitempty"`
