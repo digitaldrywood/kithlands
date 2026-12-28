@@ -24,9 +24,10 @@ func (j homelandJobs) checkStops(prompts []jobPrompt, enemies ...string) error {
 	if j.f.story(j.home).ID == "" || j.f.place(j.host).Kind != j.kind || len(j.quests) != 3 {
 		return fmt.Errorf("invalid %s assignment board", j.kind)
 	}
+	first := max(1, j.startLevel)
 	seen := map[string]bool{}
 	for i, q := range j.quests {
-		if !q.valid(j.kind) || i+1 != q.Level || seen[q.ID] {
+		if !q.valid(j.kind) || i+first != q.Level || seen[q.ID] {
 			return fmt.Errorf("invalid %s assignment %q", j.kind, q.ID)
 		}
 		seen[q.ID] = true
@@ -81,4 +82,35 @@ func (f *fieldSession) prepareLocalFoe(id, home string, active bool) {
 			return
 		}
 	}
+}
+
+func (j homelandJobs) invitation(home string) *journalEntry {
+	f := j.f
+	if row := j.pending(home); row != nil {
+		return row
+	}
+	if home != j.home || f.errandID() == home || !f.visitReady(home) {
+		return nil
+	}
+	q := j.next()
+	if q == nil || q.Level > f.level() {
+		return nil
+	}
+	row := j.row(q)
+	row.Local = false
+	row.Label = row.Region
+	row.Action = "story:visit:" + home + ":" + q.ID
+	return &row
+}
+
+func (f *fieldSession) localGear(q *homelandJob, slot, display string) (string, string, bool) {
+	h := f.hero(f.Lineup[f.Leader])
+	base := f.classPiece(h, slot)
+	if base.ID == "" || !f.roomFor(companyBag) {
+		return "", "", false
+	}
+	piece := f.rollLimitedItem(base.ID, 1, 1, q.Level)
+	piece.Name = display + " · " + piece.Name
+	f.storeGear(piece)
+	return piece.Name, piece.ID, true
 }

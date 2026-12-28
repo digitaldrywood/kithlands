@@ -1,0 +1,58 @@
+{
+ "choir_breath":"fenn","host":"choir_board","previous":"conch_crabs","brooch":"Shell brooch","cloak":"cloak","pendant":"Tideglass pendant","slot":"neck",
+ "surge":7,"slide":3,"shelter":2.15,"interval":45,"beat":2.5,
+ "areas":[
+  {"id":"fenn_trail_choir_0","story":"fenn","name":"Shell stair","x":-837,"z":-18,"w":5,"d":10},
+  {"id":"fenn_trail_choir_1","story":"fenn","name":"Bellows yard","trail_label":true,"x":-837,"z":-25,"w":20,"d":10},
+  {"id":"fenn_trail_choir_2","story":"fenn","name":"Surf gallery","x":-845,"z":-33,"w":5,"d":14},
+  {"id":"fenn_trail_choir_3","story":"fenn","name":"White shore","trail_label":true,"x":-835,"z":-39,"w":24,"d":6}
+ ],
+ "blocks":[],"patrols":[],
+ "sites":[
+  {"id":"choir_board","name":"Pip’s score","kind":"choir","story":"fenn","prop":"treasure","x":-835.5,"z":2},
+  {"id":"choir_gauge","name":"Breath gauge","kind":"choir","story":"fenn","prop":"treasure","x":-832,"z":-10},
+  {"id":"choir_bass","name":"Bass Eno","kind":"choir","story":"fenn","prop":"npc","model":"Warden","x":-838,"z":-9},
+  {"id":"choir_bell","name":"Bell singer Ara","kind":"choir","story":"fenn","prop":"npc","model":"Weaver","x":-830.5,"z":-14},
+  {"id":"choir_pipe","name":"Piper Senna","kind":"choir","story":"fenn","prop":"npc","model":"Courier","x":-838,"z":-15},
+  {"id":"choir_bellows","name":"Glass bellows","kind":"choir","story":"fenn","prop":"treasure","x":-837,"z":-25},
+  {"id":"choir_west","name":"West shell","kind":"choir","story":"fenn","prop":"trail","x":-843,"z":-24},
+  {"id":"choir_east","name":"East shell","kind":"choir","story":"fenn","prop":"trail","x":-831,"z":-24},
+  {"id":"choir_fork","name":"Air distributor","kind":"choir","story":"fenn","prop":"treasure","x":-837,"z":-20},
+  {"id":"choir_stage","name":"Public stage","kind":"choir","story":"fenn","prop":"treasure","x":-844,"z":-38},
+  {"id":"choir_hall","name":"Apprentice hall","kind":"choir","story":"fenn","prop":"treasure","x":-827,"z":-38},
+  {"id":"choir_foot","name":"Court stair","kind":"choir","story":"fenn","prop":"treasure","x":-834,"z":-8},
+  {"id":"choir_top","name":"Shore stair","kind":"choir","story":"fenn","prop":"treasure","x":-834,"z":-38}
+ ],
+ "passage":{"ends":["choir_foot","choir_top"],"name":"Coral stair","verb":"Climb the coral stair","lines":["Shells tied to the rail rattle whenever the bass reaches the shore.","Someone has carved the fingerings for the apprentice verse into the handrail."]},
+ "quests":[
+  {"id":"choir_room","level":4,"xp":27,"name":"Room for a Choir","reward":"A cloak fastened with a shell brooch",
+   "hook":"My niece came home from rehearsal with her pipe tucked under her arm. Said she couldn’t get a breath in edgeways. I thought she meant Ara was talking again. Then I saw the gauge.",
+   "goal":"Read the breath gauge east of the concert shell. Find a separate entrance for each of the three singers around the court. Leave one breath for the audience.",
+   "finish":"Senna played right through the last line. I caught myself holding my breath anyway. Here, the clasp on this cloak is from her first pipe."},
+  {"id":"choir_glass","level":5,"xp":37,"name":"A Lung of Glass","reward":"A fitted tideglass pendant",
+   "hook":"Spacing the singers out got us through rehearsal. What happens when the hall fills up? I’ve blown a spare lung. Take it up to the bellows, and for pity’s sake move when you see the wave coming.",
+   "goal":"At the bellows north of the court, match the short pulses to the gauge. After each inflation carry the glass into the marked shelter behind the moving baffle. Stay there until the surge passes. Complete three successful inflations.",
+   "finish":"I can see your fingerprints in the glass. There’s a trick for polishing those out, but I think I’ll leave them. Here’s a little piece for you to keep."},
+  {"id":"choir_verse","level":6,"xp":50,"name":"Whose Turn to Sing","reward":"A recurring concert and a coral stair to the shore",
+   "hook":"One lung and two invitations. The shore stage can seat half the hollow. The apprentices have been practicing in a storeroom since winter. You carried the thing. Where shall I fit it?",
+   "goal":"Choose a permanent home for the chamber at the distributor. Follow the west gallery to the white shore. Read the score at your chosen venue and conduct all four bars in order.",
+   "finish":"I heard it clear down here through the pipe. Did you see the steps they’ve cut in the coral? I’ll be there for the next one."}
+ ],
+ "gauge":{"site":"choir_gauge","task":"Measure what remains after rehearsal","line":"The float starts at the tenth notch. A ribbon marks how many breaths the singers used. A full house needs at least one breath in reserve.","choices":["One breath left","Two breaths left","Three breaths left"],"hint":"Subtract the used breaths from ten."},
+ "singers":[
+  {"site":"choir_bass","task":"Give Eno his entrance","line":"My note takes the whole pipe. If I go first I can hold it quietly while Ara comes in. She won’t even know I’m there.","choices":["Open the verse","Come in second","Close the verse"],"hint":"Eno needs the empty pipe."},
+  {"site":"choir_bell","task":"Make room for Ara’s bell","line":"Eno goes on about his quiet note. It shakes the fillings in my teeth. Give me the gap between him and Senna and I’ll make a bell of it.","choices":["Open the verse","Come in second","Close the verse"],"correct":1,"hint":"Ara needs the middle entrance."},
+  {"site":"choir_pipe","task":"Find a breath for Senna","line":"When I hear the bell I know I can breathe. Could you give me the last line? I’ve had it down cold for weeks and nobody’s heard it yet.","choices":["Open the verse","Come in second","Close the verse"],"correct":2,"hint":"Let the pipe follow the bell."}
+ ],
+ "pump":{"site":"choir_bellows","task":"Fill the next rib at the bellows","line":"Each short squeeze fills one empty ring. The wave follows as soon as the last ring fills. Run to the marked shell and stay behind the baffle until it passes.","choices":["One short pulse","Two short pulses","Three short pulses"],"hint":"Give the glass one pulse for each empty ring."},
+ "shelters":["choir_west","choir_east"],
+ "miss":"The wave squeezed the last breath out. Earlier ribs held. Return to the bellows to try again.",
+ "safe":"The baffle took the wave. A new rib of glass has set.",
+ "fork":{"site":"choir_fork","task":"Choose where Pip should fit the glass lung","line":"Two pipe mouths wait beneath a single brass collar. Once it cools, the glass stays with this choir.","choices":["Supply the public stage","Supply the apprentice hall"],"hint":"Only one pipe can take the chamber."},
+ "conduct":{"site":"choir_stage","task":"Conduct a full verse","line":"Eno sings bass, Ara rings the bell and Senna plays pipe. Lift a hand for one voice at a time. If they cross, give them a fresh downbeat.","choices":["Cue Eno","Cue Ara","Cue Senna"],"hint":"Follow the four bars in order."},
+ "names":["bass","bell","pipe"],
+ "venues":[
+  {"site":"choir_stage","name":"Public stage","notes":[0,1,2,0],"verse":["Under the quay","the lanterns swing","a thousand stars","on a string."]},
+  {"site":"choir_hall","name":"Apprentice hall","notes":[2,0,2,1],"verse":["When I grow tall","and my shadow grows too","I’ll stand in the shallows","and shade you."]}
+ ]
+}

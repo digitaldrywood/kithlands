@@ -115,8 +115,8 @@ func _detail(prop: Node3D, c: Carving, material: Material) -> MeshInstance3D:
 func refresh(view: Dictionary, still: bool) -> void:
 	if not _tea:
 		return
-	var rescued := bool(view.get("bees"))
-	_tea.visible = bool(view.get("drink"))
+	var rescued := bool(view.get("bees", false))
+	_tea.visible = bool(view.get("drink", false))
 	_bees.visible = rescued
 	set_process(rescued and not still)
 	var open := int(view.get("open", 0))

@@ -226,6 +226,30 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if site.Kind == "plumb" {
 		return f.plumbOption(site)
 	}
+	if site.Kind == "wage" {
+		return f.wageOption(site)
+	}
+	if site.Kind == "grovewalk" {
+		return f.grovewalkOption(site)
+	}
+	if site.Kind == "hearing" {
+		return f.hearingOption(site)
+	}
+	if site.Kind == "choir" {
+		return f.choirOption(site)
+	}
+	if site.Kind == "lift" {
+		return f.liftOption(site)
+	}
+	if site.Kind == "quorum" {
+		return f.quorumOption(site)
+	}
+	if site.Kind == "swarm" {
+		return f.swarmOption(site)
+	}
+	if site.Kind == "flue" {
+		return f.flueOption(site)
+	}
 	if site.Kind == "assay" {
 		return f.assayOption(site)
 	}
@@ -621,6 +645,38 @@ func (f *fieldSession) interact() {
 			f.visitPlumb(site)
 			return
 		}
+		if site.Kind == "wage" {
+			f.visitWage(site)
+			return
+		}
+		if site.Kind == "grovewalk" {
+			f.visitGrovewalk(site)
+			return
+		}
+		if site.Kind == "hearing" {
+			f.visitHearing(site)
+			return
+		}
+		if site.Kind == "choir" {
+			f.visitChoir(site)
+			return
+		}
+		if site.Kind == "lift" {
+			f.visitLift(site)
+			return
+		}
+		if site.Kind == "quorum" {
+			f.visitQuorum(site)
+			return
+		}
+		if site.Kind == "swarm" {
+			f.visitSwarm(site)
+			return
+		}
+		if site.Kind == "flue" {
+			f.visitFlue(site)
+			return
+		}
 		if site.Kind == "assay" {
 			f.visitAssay(site)
 			return
@@ -707,27 +763,29 @@ func (f *fieldSession) interact() {
 			f.discover("Herbalism", "mint")
 			f.recordHerbSample(site.ID)
 		case "rest":
-			// Rest heals, but repeated rests must not reset node timers or count
-			// as chores toward the next harvest.
-			picked := f.Progress.Picked
-			for i, hp := range f.Progress.HP[:f.Progress.Size] {
-				if hp == 0 {
-					f.Members[i] = f.anchor()
-					delete(f.posts, f.Lineup[i])
-				}
-			}
-			f.rest(&f.Progress)
-			f.Progress.Picked = picked
-			if f.Home == nil {
-				clear(f.ReserveVitals)
-			}
-			f.Progress.Message = "Party restored."
-			for i := range f.Mana {
-				f.Mana[i] = 100
-			}
+			f.restAtBench()
 		}
 		f.dirty = true
 		return
+	}
+}
+
+func (f *fieldSession) restAtBench() {
+	picked := f.Progress.Picked
+	for i, hp := range f.Progress.HP[:f.Progress.Size] {
+		if hp == 0 {
+			f.Members[i] = f.anchor()
+			delete(f.posts, f.Lineup[i])
+		}
+	}
+	f.rest(&f.Progress)
+	f.Progress.Picked = picked
+	if f.Home == nil {
+		clear(f.ReserveVitals)
+	}
+	f.Progress.Message = "Party restored."
+	for i := range f.Mana {
+		f.Mana[i] = 100
 	}
 }
 

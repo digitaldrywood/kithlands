@@ -209,6 +209,30 @@ func (f *fieldSession) conversation() *councilCard {
 		if strings.HasPrefix(f.detourHost, "assay_") {
 			return f.assayCard()
 		}
+		if strings.HasPrefix(f.detourHost, "flue_") {
+			return f.flueCard()
+		}
+		if strings.HasPrefix(f.detourHost, "swarm_") {
+			return f.swarmCard()
+		}
+		if strings.HasPrefix(f.detourHost, "quorum_") {
+			return f.quorumCard()
+		}
+		if strings.HasPrefix(f.detourHost, "lift_") {
+			return f.liftCard()
+		}
+		if strings.HasPrefix(f.detourHost, "choir_") {
+			return f.choirCard()
+		}
+		if strings.HasPrefix(f.detourHost, "hearing_") {
+			return f.hearingCard()
+		}
+		if strings.HasPrefix(f.detourHost, "grovewalk_") {
+			return f.grovewalkCard()
+		}
+		if strings.HasPrefix(f.detourHost, "wage_") {
+			return f.wageCard()
+		}
 		if strings.HasPrefix(f.detourHost, "plumb_") {
 			return f.plumbCard()
 		}
@@ -497,6 +521,38 @@ func (f *fieldSession) reply(action string) {
 	}
 	if strings.HasPrefix(action, "reply:assay:") {
 		f.assayReply(c, action)
+		return
+	}
+	if strings.HasPrefix(action, "reply:flue:") {
+		f.flueReply(c, action)
+		return
+	}
+	if strings.HasPrefix(action, "reply:swarm:") {
+		f.swarmReply(c, action)
+		return
+	}
+	if strings.HasPrefix(action, "reply:quorum:") {
+		f.quorumReply(c, action)
+		return
+	}
+	if strings.HasPrefix(action, "reply:lift:") {
+		f.liftReply(c, action)
+		return
+	}
+	if strings.HasPrefix(action, "reply:choir:") {
+		f.choirReply(c, action)
+		return
+	}
+	if strings.HasPrefix(action, "reply:hearing:") {
+		f.hearingReply(c, action)
+		return
+	}
+	if strings.HasPrefix(action, "reply:grovewalk:") {
+		f.grovewalkReply(c, action)
+		return
+	}
+	if strings.HasPrefix(action, "reply:wage:") {
+		f.wageReply(c, action)
 		return
 	}
 	if strings.HasPrefix(action, "reply:plumb:") {

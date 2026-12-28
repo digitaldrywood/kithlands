@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 28 · Eight return journeys
+
+H02–H09 now offer .04–.06 at fixed levels 4–6 after completing the local mystery. [Eight browser views](proofs/expedition-returns-zjKpjVkL/returns.webp) show the branch flue, white meadow, vote, lift, rehearsal, court, moving porches and service bench. The installations follow terrain height, including a 1.23 m rise in the meadow. The Mac smoke run passed after moving scene construction into the region that owns the props and handling absent bee and nursery state.
+
+The two outcomes in each homeland passed from prepared level 6 parties. The three new jobs per run took roughly 71–132 simulated seconds, excluding prior leveling. These checks cover 24 distinct jobs and sixteen paths. A separate fresh-founder test covers the trip through the Vale. The staged times do not estimate human play or count toward campaign hours.
+
+TestFormationAtRegionalHosts caught conflicts with residents in three homelands. Moving the workers and benches cleared column, wedge and spread, and the honey stall is reachable. Filtered make test, data validation and balance simulation passed. Hearing the choir mix in real play, tablet use and human timing remain open.
+
 ## December 28 · Oathkeeper and workshop orders
 
 B10 covers CL12.1, TR03.A, TR04.A and TR11.A. [Browser views](proofs/expedition-studies-Wnb7JoDo/studies.webp) show Lise, the pattern chest, mill rescue line, Jory and Sella. The rescue post moved after the first capture showed the character standing inside it. The mill still has several competing prompts.

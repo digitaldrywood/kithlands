@@ -1,0 +1,56 @@
+{
+ "service_hours":"sol","previous":"assay_tin","host":"wage_board","steward":"wage_steward","slot":"ring_1","ring":"Bell-stamped ring","enemy":"wage_thief","station":"forge","price":6,
+ "areas":[{"id":"sol_trail_wage_0","story":"sol","name":"Die room","trail_label":true,"x":-1097,"z":35,"w":12,"d":9}],
+ "blocks":[],"sites":[
+  {"id":"wage_board","name":"Vos’s roll of service","kind":"wage","story":"sol","prop":"treasure","x":-1066,"z":26},
+  {"id":"wage_cook","name":"Cook Ila","kind":"wage","story":"sol","prop":"npc","model":"Weaver","x":-1078,"z":36},
+  {"id":"wage_veteran","name":"Watchman Oth","kind":"wage","story":"sol","prop":"npc","model":"Warden","x":-1083.5,"z":21.5},
+  {"id":"wage_rota","name":"Kitchen rota","kind":"wage","story":"sol","prop":"treasure","x":-1073,"z":32},
+  {"id":"wage_guard","name":"Guard Rune","kind":"wage","story":"sol","prop":"npc","model":"Miner","x":-1090,"z":33},
+  {"id":"wage_gate","name":"Die room grate","kind":"wage","story":"sol","prop":"treasure","x":-1094.5,"z":37.0},
+  {"id":"wage_press","name":"Mint screw","kind":"wage","story":"sol","prop":"treasure","x":-1100,"z":33},
+  {"id":"wage_arm","name":"Notched balance","kind":"wage","story":"sol","prop":"treasure","x":-1099,"z":38},
+  {"id":"wage_court","name":"Courtyard lectern","kind":"wage","story":"sol","prop":"treasure","x":-1070,"z":22},
+  {"id":"wage_door","name":"Cloister door","kind":"wage","story":"sol","prop":"treasure","x":-1070.5,"z":26.0},
+  {"id":"wage_counter","name":"Service bench","kind":"wage","story":"sol","prop":"treasure","x":-1074.0,"z":24.0},
+  {"id":"wage_steward","name":"Steward Orva","kind":"wage","story":"sol","prop":"npc","model":"Trader","x":-1078.0,"z":20.0}
+ ],
+ "patrols":[{"id":"wage_thief","kind":"wolf","livery":"965c32","name":"Grate thief","level":5,"x":-1097,"z":35,"to_x":-1095,"to_z":35,
+   "opener":{"name":"Die snatch","warning":"Move clear of the bite. Watch the second strike after a block.","windup":2.25,"radius":1.85,"reach":6,"travel":0.55,"recovery":1.3,"followOnBlock":true},
+   "followUp":{"name":"Raking claws","warning":"Sidestep the return swipe.","windup":1.85,"radius":2.3,"impact":3}}],
+ "quests":[
+  {"id":"wage_hours","level":4,"xp":27,"item":"mill_soup","quantity":2,"reward":"Tav’s hours entered on the roll",
+   "name":"A Debt Paid in Hours","hook":"Tav’s got his gold back and he’s still eating on the steps. Each veteran buys a seat at the long table with a coin from the watch. Ask Ila who stood Oth’s shifts while he was ill. Then ask Oth.",
+   "goal":"Interview Cook Ila in the Lantern Kitchen and Oth by the west walk. Check both accounts against the kitchen rota. Count each shift once and enter Tav’s hours.",
+   "finish":"Oth’s gone red as a beet. He’s just realized who brought him his supper all those nights. Take a bowl for each of them."},
+  {"id":"wage_token","level":5,"xp":37,"reward":"A fitted stamped ring","name":"The Cost of a Seat",
+   "hook":"Oth offered Tav his coin. Tav turned it over in his hand and gave it back. He said he’d earned one of his own. Rune has a key to the mint, if you can get her to turn it.",
+   "goal":"Meet Rune in the abandoned mint south of the west walk. Open the grate under guard and clear the die room. Strike a labor token, then compare it with Oth’s coin on the notched balance.",
+   "finish":"Two marks, one weight. Put the ring on. Now press your hand into this wax beside mine. That makes two witnesses."},
+  {"id":"wage_table","level":6,"xp":50,"reward":"A permanent courtyard service","name":"What the Table Takes",
+   "hook":"The order agrees the coin is good. Now they want to know what a seat buys. A meal for anyone who works a shift? Or a crew to mend what the river keeps breaking? Orva can run either, if you get her started.",
+   "goal":"Present the roll and stamped coin at the courtyard lectern. Choose a permanent service. Help Orva prepare the first meal or secure the cloister door. Demonstrate the work at the service bench.",
+   "finish":"Oth kept a place for Tav on the steps. They’re sitting out there together, watching the others file in. I think I’ll join them."}
+ ],
+ "witnesses":[
+  {"site":"wage_cook","task":"Hear Ila’s kitchen account","line":"I fed Tav at first bell and second bell. Those were Oth’s kitchen shifts, four hours apiece. At second bell I had him take a bowl over to the sickroom.","choices":["Record the first two bells"],"hint":"First and second bells."},
+  {"site":"wage_veteran","task":"Hear Oth’s sickroom account","line":"He brought my soup at second bell. Took the night watch at third and stayed until the lamps went out. Four hours on each bell. I meant to thank him when I got up.","choices":["Mark the soup run and the night watch"],"hint":"Second and third bells."}
+ ],
+ "rota":{"site":"wage_rota","task":"Reconcile the two accounts","line":"Ila saw him at first and second bell. Oth saw him at second and third. A shift lasts four hours. How many hours did he cover?","choices":["Two shifts · eight hours","Three shifts · twelve hours","Four shifts · sixteen hours"],"correct":1,"hint":"The bowl of soup appears in both accounts. Count that bell once."},
+ "guard":{"site":"wage_guard","task":"Arrange cover with Rune","line":"I can keep the brass from walking out while you work. Something with a jaw like a trap has already taken one stamp. Hear that scraping? It’s behind the grate.","choices":["Have Rune guard the stamps while I draw it out"]},
+ "gate":{"site":"wage_gate","task":"Open the die room under guard","line":"A loop of leather is caught in the grate. Behind it, a shape noses at the fallen die.","choices":["Put a hand between the bars","Raise the grate from the side"],"correct":1,"hint":"Keep your fingers out of reach."},
+ "press":{"site":"wage_press","task":"Strike the labor token at the screw","line":"The lower die bears a bell. The upper takes a stamp of your choice. A veteran’s coin bears crossed spears. Tav’s roll carries a ladle.","choices":["Fit the ladle stamp","Fit the crossed spears"],"hint":"Strike a token for the work Tav actually did."},
+ "scale":{"site":"wage_arm","task":"Compare the two coins","line":"Tav’s token hangs three notches left of the pivot. Oth’s coin hangs one notch to the right. Slide Oth’s coin until the two hang at equal distances, then read the beam.","choices":["Move inward","Move outward","The tokens weigh the same","Tav’s token is lighter"],"hint":"Hang each coin three notches from the pivot and read the beam."},
+ "proof":{"site":"wage_court","task":"Present the roll and the token","line":"The eldest holds out both hands. “I know what I had to do to earn this seat. What did Tav do for his?”","choices":["Offer Oth’s watch coin","Show the twelve hours and the ladle stamp"],"correct":1,"hint":"The order needs the hours and Tav’s own token."},
+ "choice":{"site":"wage_court","task":"Decide what service earns a seat","line":"Orva has one bench and one pair of hands. Open a common table selling fish soup, or a repair stall that reinforces worn equipment at forge rates?","choices":["Open the common table","Organize the repair crew"],"hint":"One service will remain in the courtyard."},
+ "branches":[
+  {"name":"Common table","path":[
+   {"site":"wage_cook","task":"Learn Ila’s serving rule","line":"The front benches fill first. The veterans there can finish a pot before the watch even comes off duty. Set the late bowls by the stove.","choices":["Reserve bowls for the last shift","Serve everyone twice before the watch returns"],"hint":"Someone still has to eat at third bell."},
+   {"site":"wage_counter","task":"Lay the first places","line":"The empty place beside Oth has a coin slot worn into the wood. Orva hands you a ladle token and a bowl.","choices":["Ask Tav to pay a second time","Seat Tav with the token he earned"],"correct":1,"hint":"His hours bought this seat."}],
+   "service":"I’ve kept the fish soup warm. Want a bowl for the road?"},
+  {"name":"Repair stall","path":[
+   {"site":"wage_door","task":"Secure the sagging door","line":"The upper hinge has torn away from wet wood. Orva holds the pin. The weight of the door is pulling the lower screws loose.","choices":["Drive the pin through the tilted hinge","Wedge the door level before fitting the pin"],"correct":1,"hint":"Take the load off the remaining hinge."},
+   {"site":"wage_counter","task":"Fit the first brass plate","line":"Orva has drilled two holes in a dry patch. She offers you a short tack and a through bolt. The back of the door is clear.","choices":["Bolt the plate through the sound wood","Tack it into the wet edge"],"hint":"Anchor the fitting in the dry wood."}],
+   "service":"I can reinforce a piece you’re wearing. I’ll need the same supplies as the forge."}
+ ]
+}

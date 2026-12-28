@@ -115,6 +115,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initAssay(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initWage(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initPlumb(dir); err != nil {
 		return nil, err
 	}
@@ -122,6 +125,27 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		return nil, err
 	}
 	if err = f.initNursery(dir); err != nil {
+		return nil, err
+	}
+	if err = f.initFlue(dir); err != nil {
+		return nil, err
+	}
+	if err = f.initSwarm(dir); err != nil {
+		return nil, err
+	}
+	if err = f.initQuorum(dir); err != nil {
+		return nil, err
+	}
+	if err = f.initLift(dir); err != nil {
+		return nil, err
+	}
+	if err = f.initChoir(dir); err != nil {
+		return nil, err
+	}
+	if err = f.initHearing(dir); err != nil {
+		return nil, err
+	}
+	if err = f.initGrovewalk(dir); err != nil {
 		return nil, err
 	}
 	if err = f.initSecondToll(dir); err != nil {
@@ -273,6 +297,8 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	f.prepareEcho()
 	f.prepareMudfish()
 	f.prepareScavenger()
+	f.prepareKites()
+	f.prepareGrateThief()
 	f.prepareStoneMites()
 	f.prepareSilkHunter()
 	f.prepareTollLookout()
@@ -452,6 +478,8 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		f.prepareEcho()
 		f.prepareMudfish()
 		f.prepareScavenger()
+		f.prepareKites()
+		f.prepareGrateThief()
 		f.prepareStoneMites()
 		f.prepareSilkHunter()
 		f.prepareTollLookout()
@@ -1627,7 +1655,7 @@ func (f *fieldSession) activeQuestChest(site fieldSite) bool {
 
 func (site fieldSite) questSite() bool {
 	switch site.Kind {
-	case "ceremony", "ferry", "npc", "search", "wild", "secret", "story", "shift", "nursery", "apiary", "roost", "conch", "testimony", "reedway", "assay", "plumb", "toll", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
+	case "ceremony", "ferry", "npc", "search", "wild", "secret", "story", "shift", "nursery", "apiary", "roost", "conch", "testimony", "reedway", "assay", "flue", "swarm", "quorum", "lift", "choir", "hearing", "grovewalk", "wage", "plumb", "toll", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
 		return true
 	}
 	return false

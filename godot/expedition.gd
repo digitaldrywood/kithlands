@@ -1426,6 +1426,10 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 		if id in region.assay.bounds and id in state.available:
 			if Pick.story_object(camera, mouse, region.assay.bounds[id], hud.touch):
 				distance = 0.
+		if id in state.available:
+			var props = region.return_jobs.get(id.get_slice("_", 0))
+			if props and id in props.bounds and Pick.story_object(camera, mouse, props.bounds[id], hud.touch):
+				distance = 0.
 		if id in region.yard.bounds and id in state.available:
 			if Pick.story_object(camera, mouse, region.yard.bounds[id], hud.touch):
 				distance = 0.
@@ -1538,6 +1542,7 @@ func prepare_world(data: Dictionary) -> void:
 	region.landing_chime.connect(feedback.chapel_bell)
 	region.defer_vault = OS.has_feature("web") or OS.has_feature("android")
 	region.setup(world, weather)
+	region.return_jobs.choir.note.connect(feedback.play_effect)
 	if world.has("almanac"):
 		region.residents.configure(world)
 	_lands.append(region)

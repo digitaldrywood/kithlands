@@ -450,6 +450,14 @@ type fieldFrame struct {
 	Testimony      *testimonyView   `json:"testimony,omitempty"`
 	Reedway        *reedwayView     `json:"reedway,omitempty"`
 	Assay          *assayView       `json:"assay,omitempty"`
+	Flue           *flueView        `json:"flue,omitempty"`
+	Swarm          *swarmView       `json:"swarm,omitempty"`
+	Quorum         *quorumView      `json:"quorum,omitempty"`
+	Lift           *liftView        `json:"lift,omitempty"`
+	Choir          *choirView       `json:"choir,omitempty"`
+	Hearing        *hearingView     `json:"hearing,omitempty"`
+	Grovewalk      *grovewalkView   `json:"grovewalk,omitempty"`
+	Wage           *wageView        `json:"wage,omitempty"`
 	Plumb          *plumbView       `json:"plumb,omitempty"`
 	Apiary         *apiaryView      `json:"apiary,omitempty"`
 	Nursery        *nurseryView     `json:"nursery,omitempty"`
@@ -671,6 +679,14 @@ type fieldSession struct {
 	testimony         testimonyDef
 	reedway           reedwayDef
 	assay             assayDef
+	flue              flueDef
+	swarm             swarmDef
+	quorum            quorumDef
+	lift              liftDef
+	choir             choirDef
+	hearing           hearingDef
+	grovewalk         grovewalkDef
+	wage              wageDef
 	plumb             plumbDef
 	miningLesson      miningLesson
 	leatherLesson     leatherLesson

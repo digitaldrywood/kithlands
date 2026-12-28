@@ -134,7 +134,7 @@ func refresh(state: Dictionary, still: bool) -> void:
 		var live := not closed and not state.is_empty() and not still
 		if _jets[side].emitting != live:
 			_jets[side].emitting = live
-	var answered := bool(state.get("knocks"))
+	var answered := bool(state.get("knocks", false))
 	if _cradle and answered and not _knocks and not still:
 		var reply := _cradle.create_tween().set_loops(3)
 		reply.tween_property(_cradle, "rotation:z", .06, .09)

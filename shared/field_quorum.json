@@ -1,0 +1,57 @@
+{
+ "lodge_vote":"brin","previous":"plumb_brace","host":"quorum_board","slot":"wrists","cuffs":"Copperbell wristguards",
+ "areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"quorum_board","name":"Tarn’s petition desk","kind":"quorum","story":"brin","prop":"treasure","x":-626,"z":12},
+  {"id":"quorum_apprentice","name":"Apprentice Nim","kind":"quorum","story":"brin","prop":"npc","model":"Miner","x":-620,"z":21},
+  {"id":"quorum_stool","name":"Measuring stool","kind":"quorum","story":"brin","prop":"treasure","x":-629,"z":25},
+  {"id":"quorum_dais","name":"Speaker’s rail","kind":"quorum","story":"brin","prop":"treasure","x":-623,"z":5},
+  {"id":"quorum_die","name":"Ballot mould","kind":"quorum","story":"brin","prop":"treasure","x":-635,"z":22},
+  {"id":"quorum_scale","name":"Copperbell balance","kind":"quorum","story":"brin","prop":"treasure","x":-636,"z":26},
+  {"id":"quorum_clerk","name":"Clerk Fenrick","kind":"quorum","story":"brin","prop":"npc","model":"Warden","x":-618,"z":24},
+  {"id":"quorum_lamp","name":"Lamp bench","kind":"quorum","story":"brin","prop":"treasure","x":-630,"z":-1},
+  {"id":"quorum_rope","name":"Rope bench","kind":"quorum","story":"brin","prop":"treasure","x":-625,"z":6},
+  {"id":"quorum_pick","name":"Pick bench","kind":"quorum","story":"brin","prop":"treasure","x":-621,"z":-3},
+  {"id":"quorum_near","name":"Lodge bank","kind":"quorum","story":"brin","prop":"treasure","x":-629,"z":21},
+  {"id":"quorum_far","name":"Council bank","kind":"quorum","story":"brin","prop":"treasure","x":-629,"z":5}
+ ],
+ "passage":{"ends":["quorum_near","quorum_far"],"name":"Apprentices’ footbridge","verb":"Walk across","lines":["Eleven hands are carved into the new rail. Nim’s is the smallest.","A closed copper box marks each end of the new span. The tally is public. The names are sealed."]},
+ "quests":[
+  {"id":"quorum_sight","name":"Too Short to Speak","level":4,"xp":27,"reward":"Carved stool beside Tarn",
+   "hook":"I went down to ask about the eleven names on that petition. Nim was working under a cart. She said she’d be happy to tell me all about it if I got down there with her. I’m still picking grit out of my beard.",
+   "goal":"Find Nim northeast of the lodge square. Bring the measuring stool from the west side of the square to the rail by the council table. Raise the sight to the first notch that clears the rail without blocking the row behind.",
+   "finish":"She could hear us calling for objections. We just couldn’t see her hand. I’ll carve her name here, on the step. She says anyone short enough to need it is welcome."},
+  {"id":"quorum_copper","name":"A Vote in Copper","level":5,"xp":37,"reward":"Copper wristguards fitted to your class",
+   "hook":"Nim brought me a ballot she found on the floor. Thin as a fingernail. A light token slips through the counting grate. Cast one to the old measure and see what comes back when you hand it to Fenrick.",
+   "goal":"Cast and weigh a full ballot at Copperbell Works west of the lodge. Leave it with the clerk on the east road. Weigh what he gives back and identify the switched token.",
+   "finish":"Fenrick says he was keeping the apprentices from wearing out the grate. Imagine that. He’ll have time to mend it now. The apprentices are doing the counting."},
+  {"id":"quorum_vote","name":"Count Every Seat","level":6,"xp":50,"reward":"A voting rule and a new footbridge",
+   "hook":"Nim wants to put the new bridge to a vote. All eleven apprentices get a say. Some want to raise their hands where everyone can see. Some would rather their foreman never knew. We have to settle that first.",
+   "goal":"Present the petition at the rail. Adopt a permanent voting rule. Count the lamp, rope and pick benches, then report how many voted for the footbridge. The bridge will carry people. Carts must wait for a bearing.",
+   "finish":"The apprentice masons are already down there setting the first pins. Nim’s volunteered to walk it before me. Told me she wanted a good view of my face."}
+ ],
+ "apprentice":{"site":"quorum_apprentice","task":"Find the youngest signatory northeast of the square","line":"I signed last. You can tell by the little lamp with the crooked wick. I waved till my shoulder hurt and all Tarn saw was the top of my cap.","choices":["Ask Nim to mark her eye height on the rule"]},
+ "stool":{"site":"quorum_stool","task":"Carry the measuring stool from the west square","line":"The old measuring stool has three steps and a sliding sight. Nim’s mark fits the left groove.","choices":["Fit Nim’s mark and carry the stool north"]},
+ "rail":{"site":"quorum_dais","task":"Set the sight at the speaker’s rail","line":"Move one notch at a time. Stop as soon as Nim can see the chair and the row behind can still see over her.","choices":["Raise one notch","Lower one notch","Show Tarn this view"],"hint":"Check both the chair and the row behind."},
+ "views":["The rail fills the sight.","Only the brim of Tarn’s cap shows above the rail.","You can see Tarn’s face. The row behind has a clear view too.","The sight is above the rail, but now the row behind is looking at the back of Nim’s cap."],
+ "die":{"site":"quorum_die","task":"Cast a ballot in the north mould at Copperbell Works","line":"The clerk’s mould has a false bottom. The old mould takes a full ladle and leaves a nick shaped like a lamp.","choices":["Fill the shallow mould","Pour a full ladle into the nicked mould"],"correct":1,"hint":"Keep the original lamp nick."},
+ "scale":{"site":"quorum_scale","task":"Balance the test ballot south of the mould","line":"Set the test ballot on the left. The weights on the right are stamped in drams.","choices":["Add one dram","Remove one dram","Record this weight"],"hint":"Bring the two pans level before recording the weight."},
+ "clerk":{"site":"quorum_clerk","task":"Ask Fenrick to stamp the test ballot on the east road","line":"Fenrick dips a hand under the counter. “A lamp, was it? Here. One lamp and two spares. Save you coming back.” Now all three tokens bear a lamp.","choices":["Carry the three tokens back to the balance"]},
+ "tags":["Red thread","Blue thread","Green thread"],
+ "compare":{"site":"quorum_scale","task":"Weigh Fenrick’s three tokens at the balance","line":"The threads keep the three ballots in order. One of these will slip through the grate.","choices":["Red thread","Blue thread","Green thread"],"hint":"Set aside the ballot lighter than your full casting."},
+ "evidence":{"site":"quorum_clerk","task":"Show Fenrick the light token","line":"“That one counts just as well as the others.” He reaches for the thread. Behind his elbow a narrow slot opens into a drawer.","choices":["Drop the light token onto the counting grate","Give the thread back"],"hint":"Show him where the light token goes."},
+ "petition":{"site":"quorum_dais","task":"Read the petition at the speaker’s rail","line":"“We ask for a footbridge from the lodge square to this chamber. We also ask that the people who will lay it be allowed to vote.” Eleven apprentice marks run along the bottom.","choices":["Read out all eleven marks"]},
+ "rule":{"site":"quorum_dais","task":"Choose the lodge’s voting rule","line":"Nim can stand on the stool and call every hand. Or she can put up the screen and use the weighed ballots. The lodge will use the same rule for later votes.","hint":"Choose how the apprentices will vote.","choices":["Open show of hands","Screened copper ballots"]},
+ "methods":[
+  {"name":"Open hands","count":[
+   {"site":"quorum_lamp","task":"Count raised hands at the west lamp bench","line":"Four apprentices sit here. Three raise their right hands for the bridge. One apprentice has a hand in a sling and calls out against.","choices":["Two in favor","Three in favor","Four in favor"],"correct":1,"hint":"Count the three raised hands."},
+   {"site":"quorum_rope","task":"Hear the south rope bench","line":"Three apprentices and their foreman raise their hands. Only the three apprentices signed.","choices":["Three in favor","Four in favor"],"hint":"The foreman has no vote."},
+   {"site":"quorum_pick","task":"Hear the northeast pick bench","line":"Of the four pick apprentices, two vote against the bridge. Another holds up both hands and shouts for it. The fourth nods her support with a broken wrist.","choices":["One in favor","Two in favor","Three in favor"],"correct":1,"hint":"Count people, including the apprentice with the broken wrist."}
+  ],"result":{"site":"quorum_dais","task":"Report the open count","line":"Nim taps her pencil against the rail. “How many of us said yes?”","choices":["Seven","Eight","Nine"],"correct":1,"hint":"Add the three apprentice totals. Leave out the foreman."}},
+  {"name":"Screened ballots","count":[
+   {"site":"quorum_lamp","task":"Weigh the west lamp box","line":"The yes pan holds two full tokens. The no pan holds two. A fifth piece is a thin blank that fell through the grate.","choices":["Two in favor","Three in favor"],"hint":"Ignore the unstamped blank."},
+   {"site":"quorum_rope","task":"Open the south rope box","line":"Two square notches for yes and one round notch for no. The box carries no names.","choices":["One in favor","Two in favor"],"correct":1,"hint":"Count the square notches."},
+   {"site":"quorum_pick","task":"Inspect the northeast pick box","line":"Three square notches and one round. A scrape across the round one is too shallow to be a square.","choices":["Three in favor","Four in favor"],"hint":"The scratch is not a vote."}
+  ],"result":{"site":"quorum_dais","task":"Seal the screened count","line":"Nim locks the three boxes. “How many full votes did we get for the bridge?”","choices":["Seven","Eight","Nine"],"hint":"Add only the full yes ballots."}}
+ ]
+}

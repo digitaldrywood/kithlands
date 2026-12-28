@@ -30,6 +30,9 @@ type jobStep struct {
 }
 
 type homelandJobs struct {
+	previous         string
+	startLevel       int
+	payout           func(*homelandJob) (loot, gearID string, ok bool)
 	f                *fieldSession
 	home, host, kind string
 	quests           []homelandJob
@@ -39,6 +42,9 @@ type homelandJobs struct {
 }
 
 func (j homelandJobs) next() *homelandJob {
+	if !j.f.done(j.previous) {
+		return nil
+	}
 	for i := range j.quests {
 		q := &j.quests[i]
 		if !j.f.done(q.ID) {
@@ -88,7 +94,7 @@ func (j homelandJobs) hosts(hosts map[string]string) {
 }
 
 func (j homelandJobs) option(site fieldSite) (option, bool) {
-	if j.f.errandID() != j.home || site.Kind != j.kind {
+	if j.f.errandID() != j.home || site.Kind != j.kind || !j.f.done(j.previous) {
 		return option{}, false
 	}
 	if site.ID == j.host {
@@ -179,7 +185,14 @@ func (j homelandJobs) reply(c *councilCard, action string, advance func(jobStep,
 	case "offer":
 		f.questItem("accepted:"+q.ID, 1)
 	case "finish":
-		if q.Item != "" {
+		loot, gearID := j.loot(q), ""
+		if j.payout != nil {
+			var ok bool
+			loot, gearID, ok = j.payout(q)
+			if !ok {
+				return
+			}
+		} else if q.Item != "" {
 			f.give(q.Item, q.Quantity)
 		}
 		f.questItem("done:"+q.ID, 1)
@@ -187,7 +200,7 @@ func (j homelandJobs) reply(c *councilCard, action string, advance func(jobStep,
 			f.Pinned = ""
 		}
 		xp, training := f.awardQuestXP(q.Level, q.XP)
-		f.questReceipt(q.ID, q.Name, xp, 0, j.loot(q), training, "")
+		f.questReceipt(q.ID, q.Name, xp, 0, loot, training, gearID)
 		f.Progress.Message = q.Name + " • " + f.PaidQuests[q.ID].summary()
 		return
 	default:
@@ -245,8 +258,12 @@ func (j homelandJobs) pending(home string) *journalEntry {
 }
 
 func (j homelandJobs) appendRows(frame *fieldFrame) {
+	if !j.f.done(j.previous) {
+		return
+	}
 	for i := range j.quests {
 		row := j.row(&j.quests[i])
+		row.Previous = j.previous
 		if i > 0 {
 			row.Previous = j.quests[i-1].ID
 		}

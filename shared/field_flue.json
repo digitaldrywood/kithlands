@@ -1,0 +1,60 @@
+{
+ "branch_flue":"rook","host":"flue_board","previous":"nursery_wall","pulse":18,"slot":"hands","gloves":"Kiln gloves","low":6,"high":7,
+ "areas":[
+  {"id":"rook_trail_flue_0","story":"rook","name":"Old brick gallery","x":-400,"z":-28,"w":11,"d":4},
+  {"id":"rook_trail_flue_1","story":"rook","name":"Shell benches","x":-400,"z":-21,"w":15,"d":9},
+  {"id":"rook_trail_flue_2","story":"rook","name":"Twin flues","x":-400,"z":-12,"w":21,"d":4},
+  {"id":"rook_trail_flue_3","story":"rook","name":"Orchard baths","trail_label":true,"x":-411,"z":-12,"w":8,"d":8},
+  {"id":"rook_trail_flue_4","story":"rook","name":"Night market","trail_label":true,"x":-389,"z":-12,"w":8,"d":8}
+ ],
+ "blocks":[],"patrols":[],
+ "sites":[
+  {"id":"flue_board","name":"Ash’s brick plans","kind":"flue","story":"rook","prop":"treasure","x":-426.8,"z":-34.2},
+  {"id":"flue_mason","name":"Mason Hal","kind":"flue","story":"rook","prop":"npc","model":"Warden","x":-403,"z":-19},
+  {"id":"flue_north","name":"Moon brick","kind":"flue","story":"rook","prop":"treasure","x":-403,"z":-28},
+  {"id":"flue_arch","name":"Crown brick","kind":"flue","story":"rook","prop":"treasure","x":-400,"z":-28},
+  {"id":"flue_south","name":"Sun brick","kind":"flue","story":"rook","prop":"treasure","x":-397,"z":-28},
+  {"id":"flue_rack","name":"Basket rack","kind":"flue","story":"rook","prop":"treasure","x":-401,"z":-18},
+  {"id":"flue_ash","name":"Ash bench","kind":"flue","story":"rook","prop":"treasure","x":-406,"z":-23},
+  {"id":"flue_sand","name":"Sand bench","kind":"flue","story":"rook","prop":"treasure","x":-399,"z":-21},
+  {"id":"flue_coal","name":"Coal bench","kind":"flue","story":"rook","prop":"treasure","x":-395,"z":-23},
+  {"id":"flue_valve","name":"Forked valve","kind":"flue","story":"rook","prop":"treasure","x":-400,"z":-12},
+  {"id":"flue_bath","name":"Orchard baths","kind":"flue","story":"rook","prop":"treasure","x":-411,"z":-12},
+  {"id":"flue_market","name":"Night market","kind":"flue","story":"rook","prop":"treasure","x":-389,"z":-12},
+  {"id":"flue_check","name":"Nursery return pipe","kind":"flue","story":"rook","prop":"treasure","x":-393,"z":-23}
+ ],
+ "quests":[
+  {"id":"flue_mortar","level":4,"xp":27,"reward":"Kiln gloves fitted to your class","name":"Ash in the Mortar",
+   "hook":"You should have seen my brother when he heard that knock. Then he spotted the salt on his sleeve. We’d only just patched those pipes. Hal laid the old wall, and he’s been avoiding me since breakfast. Ask him what he put in it.",
+   "goal":"Speak to Mason Hal southwest of the cradle. Read his instructions before starting the cooling pulse. Pry the three salt bricks from the gallery north of the nursery square in one cool interval. If the wall heats up, ask Hal to cool it again.",
+   "finish":"My mother told Hal to use salt. She thought it’d draw the damp out. I’d forgotten how wet that winter was. Put these on before you handle any of the baskets."},
+  {"id":"flue_baskets","level":5,"xp":37,"reward":"Etched basalt cradle in the Coal Shrine","name":"A Bed for Six",
+   "hook":"There are six shells and only three benches. The last time I tried to do it all myself, the twins came out on different days. You take the baskets. I’ll hold the lids and call the gauges.",
+   "goal":"Take one basket at a time from the rack south of the nursery. Carry it to the ash, sand or coal bench. Keep the reading between six and seven. Each pair you settle cools the floor one notch. Check all six at the rack.",
+   "finish":"Six little shadows under the lids. The twins are knocking in time. I’ve cut a line into the cradle for every hand that helped. Yours is the long one on the left."},
+  {"id":"flue_choice","level":6,"xp":50,"reward":"A heated gathering place and a rest bench","name":"Where the Warmth Goes",
+   "hook":"Hal’s found an old fork in the pipe. West runs to the baths, where the pickers go to get the grit out of their hands. East runs to the night stalls. My brother sells soup there, so you know which way I’d turn it.",
+   "goal":"Hear the two requests at the forked valve south of the nursery. Commit the spare heat to one branch, open it at the far end and check the return pipe beside the nursery. Only the chosen branch will open.",
+   "finish":"Put your hand there. You can feel six little knocks through the stone. I’ve saved you a seat down by the new pipe. Sit as long as you like."}
+ ],
+ "mason":{"site":"flue_mason","task":"Question Hal by the basket rack","line":"I laid salt bricks under three stamps. The moon and sun hold the arch up. Ease those two from their outside edges before you touch the crown. I’ll flood the joints with cold water when you’re ready.","hint":"Ask Hal to flood the joints when you’re ready to work.","choices":["Why did you use salt?","Flood the joints and start the cooling pulse"]},
+ "answer":"Ask Ash’s mother what it was like that winter. The beds were soaked right through. We packed salt into the joints and slept in shifts by the stove. It kept the little ones dry, but it’s eating the mortar now.",
+ "again":"The mortar has drawn tight again. I can wet it down as often as you need. Start at the moon or the sun and leave the crown for last.",
+ "bricks":[
+  {"site":"flue_north","task":"Free the moon brick on the left","line":"The moon is on the left end of the wall. Fresh mortar runs along its inner edge.","choices":["Pry from the left","Pry from the right"],"hint":"Slide the tool in at the outside edge."},
+  {"site":"flue_south","task":"Free the sun brick on the right","line":"The sun is on the right end of the wall. A sliver of salt sticks out at the corner.","choices":["Pry from the left","Pry from the right"],"correct":1,"hint":"Use the outside edge on the right."},
+  {"site":"flue_arch","task":"Slip out the crown brick in the middle","line":"With both ends loose, the crown drops into your hands. A stream of powder pours from the joint.","choices":["Catch the brick and brush out the salt"]}
+ ],
+ "rack":{"site":"flue_rack","task":"Pick up the next basket at the south rack","line":"The basket carries its own warmth. The ash bench adds nothing, the sand adds two and the coal adds four. Subtract one notch for each pair already settled. Aim for six or seven.","choices":["Lift the basket by its handles"]},
+ "baskets":[{"name":"Flint","heat":4},{"name":"Ember","heat":2},{"name":"Clove","heat":7},{"name":"Pepper","heat":5},{"name":"Little Drum","heat":4},{"name":"Big Drum","heat":9}],
+ "benches":[{"site":"flue_ash","gain":0},{"site":"flue_sand","gain":2},{"site":"flue_coal","gain":4}],
+ "unsafe":"The gauge is outside the band. Keep the basket in its sling and try another bench.",
+ "safe":"The needle rests between the marks. The shell inside gives a tiny knock.",
+ "audit":{"site":"flue_rack","task":"Check the six lids and etch the cradle","line":"Six brass lids are still warm. You can see two moving shadows at each bench. A piece of chalk lies beside the basalt cradle.","choices":["Trace the six lids onto the cradle"]},
+ "valve":{"site":"flue_valve","task":"Choose where to send the spare heat","line":"A picker has left a pair of gloves stiff with ash on the west wheel. On the east wheel a child has tied a soup spoon. There’s only enough pressure for one branch. Once the pin is driven home, the other wheel will lock.","hint":"Choose the west wheel for the baths or the east wheel for the market.","choices":["Heat the public baths to the west","Heat the night market to the east"]},
+ "branches":[
+  {"site":"flue_bath","task":"Open the bath branch west of the valve","line":"The basin is empty. A copper plate warns that hot stone will crack if cold water hits it. The pickers are waiting with their boots off.","choices":["Admit steam first","Fill the basin, then admit steam"],"correct":1,"hint":"Wet the stones before they get hot."},
+  {"site":"flue_market","task":"Open the market branch east of the valve","line":"A row of warming stones runs under the stalls. The outlet is plugged with an apple. Someone’s been using it to hold up a sign.","choices":["Pull out the apple before admitting steam","Force the apple out with steam"],"hint":"Clear the outlet by hand while the pipe is cold."}
+ ],
+ "check":{"site":"flue_check","task":"Check the return pipe east of the coal bench","line":"The gauge on the nursery side reads six. A soft tapping travels down the pipe and back again.","choices":["Listen for all six knocks"]}
+}

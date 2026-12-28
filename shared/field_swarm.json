@@ -1,0 +1,66 @@
+{
+ "garden_flight":"mira","host":"swarm_board","previous":"apiary_quiet","slot":"head","hood":"Garden hood",
+ "gust":2.5,"cooldown":240,"honey":"honey","price":8,
+ "areas":[
+  {"id":"mira_trail_swarm_0","story":"mira","name":"Shaded path","x":-531,"z":-24,"w":13,"d":4},
+  {"id":"mira_trail_swarm_1","story":"mira","name":"Mooncup arch","x":-536,"z":-30,"w":5,"d":16},
+  {"id":"mira_trail_swarm_2","story":"mira","name":"Roof steps","x":-519,"z":-26,"w":13,"d":5},
+  {"id":"mira_trail_swarm_3","story":"mira","name":"Flowering parapet","x":-514,"z":-30,"w":5,"d":16},
+  {"id":"mira_trail_swarm_4","story":"mira","name":"White meadow","trail_label":true,"x":-525,"z":-36,"w":25,"d":6}
+ ],
+ "blocks":[],"patrols":[],
+ "sites":[
+  {"id":"swarm_board","name":"Lyra’s planting book","kind":"swarm","story":"mira","prop":"treasure","x":-511.5,"z":26},
+  {"id":"swarm_ribbon","name":"Blue flight ribbon","kind":"swarm","story":"mira","prop":"treasure","x":-524,"z":-5},
+  {"id":"swarm_eaves","name":"Garden eaves","kind":"swarm","story":"mira","prop":"treasure","x":-525,"z":-12},
+  {"id":"swarm_shutters","name":"Tarred shutters","kind":"swarm","story":"mira","prop":"treasure","x":-525,"z":-21},
+  {"id":"swarm_mason","name":"Mason Ilse","kind":"swarm","story":"mira","prop":"npc","model":"Weaver","x":-493,"z":23},
+  {"id":"swarm_screen","name":"Screen test frame","kind":"swarm","story":"mira","prop":"treasure","x":-488,"z":22},
+  {"id":"swarm_fork","name":"Garden fork","kind":"swarm","story":"mira","prop":"treasure","x":-525,"z":-27},
+  {"id":"swarm_arch","name":"Bricked arch","kind":"swarm","story":"mira","prop":"treasure","x":-531,"z":-24},
+  {"id":"swarm_shade","name":"Shaded mooncups","kind":"swarm","story":"mira","prop":"treasure","x":-536,"z":-30},
+  {"id":"swarm_roof","name":"Roof steps","kind":"swarm","story":"mira","prop":"treasure","x":-519,"z":-26},
+  {"id":"swarm_rail","name":"Flowering parapet","kind":"swarm","story":"mira","prop":"treasure","x":-514,"z":-30},
+  {"id":"swarm_meadow","name":"White meadow","kind":"swarm","story":"mira","prop":"treasure","x":-525,"z":-36},
+  {"id":"swarm_stall","name":"Orri’s honey stall","kind":"swarm","story":"mira","prop":"treasure","x":-505,"z":26}
+ ],
+ "quests":[
+  {"id":"swarm_eaves_job","level":4,"xp":27,"reward":"Garden hood fitted to your class","name":"Under the Eaves",
+   "hook":"The bees have stripped the pear blossoms clean. They take off for the white flowers in a lovely straight line, and every last one comes back empty. Would you follow them? Orri’s tied a blue ribbon by the hives to get you started.",
+   "goal":"Follow Bluebell Hollow northwest to the hives. Mark the flight path from the ribbon under the eaves and inspect the shutters at the garden wall.",
+   "finish":"Ilse’s mark. She built that wall when my father was small. I wish she’d come to me about it. Here, I had a hood made for you. Brush the pollen off it before you go into the conservatory."},
+  {"id":"swarm_screen_job","level":5,"xp":37,"reward":"Reusable pollen screen design","name":"The Mason’s Allergy",
+   "hook":"Ilse used to sing with me. Last spring she couldn’t finish a verse without stopping for breath. Ask her what she needs before we go opening any windows.",
+   "goal":"Ask Ilse at the Rain Conservatory east of the Hall of Rain. With her permission, test a screen against three bursts of pollen using the bellows at the north end of the room. Read the threads and inspect the cloth after each test.",
+   "finish":"Ilse sent her copy back with a drawing of a little bee in the corner. She wants a screen for every window facing the garden. Keep the pattern so we can make another when this one wears out."},
+  {"id":"swarm_common","level":6,"xp":50,"reward":"A flowering walkway and a honey stall","name":"A Garden in Common",
+   "hook":"Ilse’s brought us two plans. She can take the bricks out of the old arch and plant mint in the shade. Or she can run a row of sage boxes along the roof. The bees are already gathering at the fork. Which way do we lead them?",
+   "goal":"Choose a permanent route at the fork north of the shutters. Fit Ilse’s screen, guide the swarm along your path and settle it among the white flowers. The chosen herb will grow along the route.",
+   "finish":"Orri’s taken over a little stall outside the hall. He made me buy the first jar. Said he had to know whether the honey tasted any better when you’d paid for it."}
+ ],
+ "trace":[
+  {"site":"swarm_ribbon","task":"Mark the flight line by the blue ribbon","line":"Two bees leave the hive. One circles low over a pear, its legs heavy with yellow dust. The other flies straight north with empty legs.","choices":["Follow the loaded bee","Tie a thread along the empty bee’s path"],"correct":1,"hint":"Look for a bee heading out for food."},
+  {"site":"swarm_eaves","task":"Watch the bees under the eaves to the north","line":"The flight line bends sharply under a low beam. Every few breaths a bee disappears behind the beam and comes back with a black spot on its back.","choices":["Mark the dark smear under the beam","Mark the clean side of the roof"],"hint":"The black spots rub off where the bees turn."},
+  {"site":"swarm_shutters","task":"Inspect the shutters at the north wall","line":"Something tacky coats the shutters. The tar is still soft beneath a mason’s mark shaped like a swallow. You can hear wings on the other side.","choices":["Take a rubbing of the swallow","Pull the shutters off their hinges"],"hint":"Find out who sealed the opening before disturbing it."}
+ ],
+ "mason":{"site":"swarm_mason","task":"Ask Ilse about her shutters","line":"I know the bees need a way through. When the mooncups open, even the dust on my coat makes me wheeze. I’ve stretched a screen over a frame. Will you try it with the bellows while I wait outside?","choices":["Test the screen behind the closed door","Ask Ilse to breathe through the screen"],"hint":"Use the cloth to check for pollen while Ilse waits outside."},
+ "screen":{"site":"swarm_screen","task":"Line up the screen and squeeze the bellows","line":"Three threads hang over the bellows. The one pulling toward the intake shows where the pollen will land. Slide the screen into that slot.","choices":["Slide left","Set in the center","Slide right"],"hint":"Match the trembling thread."},
+ "sides":["left","center","right"],
+ "winds":["The thread on the left pulls taut. The other two hang loose.","Only the middle thread strains toward the opening.","The thread on the right lifts first and stays up."],
+ "clean":{"site":"swarm_screen","task":"Inspect the catch cloth","line":"The catch cloth behind the screen is clean. A yellow crescent clings to the mesh on the other side.","choices":["Record a clean pass"]},
+ "dust":{"site":"swarm_screen","task":"Clear the cloth and test the same inlet again","line":"Yellow dust leaked round the edge of the frame. The thread over the open inlet is still moving.","choices":["Brush out the dust and reset this inlet"]},
+ "sign":{"site":"swarm_mason","task":"Show Ilse all three clean readings","line":"Let me see. Clean on all three sides. Good. I’ll take the old shutters down myself. Will you carry this drawing back to Lyra?","choices":["Take Ilse’s signed pattern"]},
+ "fork":{"site":"swarm_fork","task":"Choose a flight path north of the shutters","line":"The west arch leads into a strip of cool earth where mint will thrive. The eastern roof catches the sun all afternoon, just right for sage. There’s enough screen for one route.","hint":"Choose a route for the bees before planting.","choices":["Open the arch and plant mint","Line the rooftops with sage"]},
+ "routes":[
+  {"name":"Mooncup arch","herb":"mint","path":[
+   {"site":"swarm_arch","task":"Open the arch west of the fork","line":"Ilse’s chalk outlines the loose bricks. One chalk line follows the curve above them and bears the weight of the wall.","choices":["Keep the curve and screen the window beside it","Remove the curved stones first"],"hint":"Save the supporting arch."},
+   {"site":"swarm_shade","task":"Lead the swarm north through the shade","line":"The shaded path divides around an old cedar. You rub a mint leaf between your fingers. The bees turn toward the scent.","choices":["Leave the mint under the dark roots","Set mint leaves along the way to the light"],"correct":1,"hint":"Use the scent to bring the bees out into the meadow."}
+  ]},
+  {"name":"Sage rooftops","herb":"sage","path":[
+   {"site":"swarm_roof","task":"Fit the screen above the eastern steps","line":"Ilse’s chalk rings a vent just beneath the tiles. The bees are hovering over a gap between the tiles and the gutter.","choices":["Seal the gutter gap","Screen the vent and keep the flight gap open"],"correct":1,"hint":"The screen belongs on the opening into the room."},
+   {"site":"swarm_rail","task":"Lead the swarm along the northern parapet","line":"A gust shakes the sage boxes on the parapet. A sheltered ledge runs along the inner edge, just high enough to catch the sun.","choices":["Fasten the boxes along the sheltered ledge","Balance the boxes on the windward edge"],"hint":"The swarm needs somewhere still to land."}
+  ]}
+ ],
+ "meadow":{"site":"swarm_meadow","task":"Settle the swarm in the white meadow","line":"A scout circles your hood, then vanishes into a mooncup. The rest cluster around the little strip of blue ribbon on your sleeve.","choices":["Tie the ribbon low beside the flowers and step back"]},
+ "stall":{"site":"swarm_stall","task":"Buy honey from Orri","line":"Go on, have a taste. Same spoon as last time. You can barely taste the wood at all now.","choices":["Buy one jar"]}
+}

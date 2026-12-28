@@ -1,0 +1,60 @@
+{
+ "passenger_lift":"kest","host":"lift_board","previous":"roost_martens","slot":"feet","boots":"Rope-soled boots",
+ "areas":[],"blocks":[],
+ "sites":[
+  {"id":"lift_board","name":"Sen’s tariff book","kind":"lift","story":"kest","prop":"treasure","x":-735.5,"z":26},
+  {"id":"lift_bill","name":"Fishwife’s receipt","kind":"lift","story":"kest","prop":"treasure","x":-727,"z":21},
+  {"id":"lift_tally","name":"Freight clerk’s tally","kind":"lift","story":"kest","prop":"treasure","x":-716,"z":37},
+  {"id":"lift_latch","name":"Split latch","kind":"lift","story":"kest","prop":"treasure","x":-714,"z":44},
+  {"id":"lift_west","name":"West ballast sack","kind":"lift","story":"kest","prop":"treasure","x":-720,"z":40},
+  {"id":"lift_east","name":"East ballast sack","kind":"lift","story":"kest","prop":"treasure","x":-706.5,"z":41},
+  {"id":"lift_winch","name":"Brake wheel","kind":"lift","story":"kest","prop":"treasure","x":-712,"z":42},
+  {"id":"lift_lower","name":"Hook landing","kind":"lift","story":"kest","prop":"treasure","x":-717,"z":52},
+  {"id":"lift_upper","name":"Cliff landing","kind":"lift","story":"kest","prop":"treasure","x":-707,"z":45},
+  {"id":"lift_pack","name":"Unloading crew","kind":"lift","story":"kest","prop":"npc","model":"Trader","x":-712,"z":38},
+  {"id":"lift_post","name":"Tariff post","kind":"lift","story":"kest","prop":"treasure","x":-711,"z":39}
+ ],
+ "patrols":[
+  {"id":"lift_kite_1","kind":"bat","name":"Saltwing kite","level":4,"x":-716,"z":40,"to_x":-714,"to_z":38,
+   "opener":{"name":"Saltwing dive","warning":"Step clear to leave the kite grounded.","windup":2.2,"radius":1.8,"reach":6,"travel":0.5,"recovery":1.6}},
+  {"id":"lift_kite_2","kind":"bat","name":"Rope cutter","level":5,"x":-707,"z":37,"to_x":-710,"to_z":38,
+   "opener":{"name":"Raking dive","warning":"Dodge the talons to prevent another pass.","windup":2.35,"radius":2,"reach":6.5,"travel":0.6,"recovery":1.6,"followOnBlock":true},
+   "followUp":{"name":"Rigging sweep","cue":"rigging_echo","warning":"Move clear of the rope as it snaps back.","windup":2.05,"radius":2.5,"impact":3}}
+ ],
+ "kites":["lift_kite_1","lift_kite_2"],
+ "passage":{"ends":["lift_upper","lift_lower"],"name":"Cliff Market passenger lift","verb":"Ride the lift","lines":["Cargo pays by the pound. The brass plate below the scale says passengers ride free.","Cargo pays by the basket. The crew have hung an empty basket over the free passenger gate."]},
+ "quests":[
+  {"id":"lift_fee","level":4,"xp":27,"name":"Payment in Feathers","reward":"Trader’s quill at Sen’s tariff book",
+   "hook":"The clerk sent me a bill for the latch. I went to pay it and the fishwife said she’d already paid him. He’s made a fine living off that little bit of brass. See how fine, will you?",
+   "goal":"Collect the fishwife’s receipt northwest of the square and the clerk’s tally inside Cliff Market. Compare the two at the split latch on the south edge of the market. Show Sen what the fishwife paid twice.",
+   "finish":"He wrote “repairs” on one bill and “new brass” on the other. Same latch. Same date. Here, put the correction in your own hand. A trader keeps the quill from the first bill they set right."},
+  {"id":"lift_ballast","level":5,"xp":37,"name":"Dead Weight","reward":"Rope-soled boots fitted to your class",
+   "hook":"We found the missing weights. Every last one was tied under the empty side of the platform. The brake’s holding, but the crew won’t step out while that rope is singing. Can you bring the platform level?",
+   "goal":"Set the brake by the south winch. Read both sack weights, then release the heavier sack before the lighter one. Lower the platform at the winch. Drive off the kites as the crew unloads.",
+   "finish":"There they go. Not a single jar lost. The crew had a pair of boots made up for you. My father used to say a rope sole paid for itself the first time it rained."},
+  {"id":"lift_tariff","level":6,"xp":50,"name":"The Price of Passage","reward":"Posted tariff and working passenger lift",
+   "hook":"A woman with a basket of feathers pays the same as a man hauling lead. He says they take up the same space. She says he ought to try carrying both up the stairs. We need one rate we can post in public.",
+   "goal":"Choose a permanent tariff at the post. Price a trial load for the crew. Take it down the switchback and send it up on the empty lift. Walk back to the top to check the delivery and post the new rate.",
+   "finish":"The fishwife’s put the bill up next to the brake where half the market can read it. You can take the lift now. If anyone tries to charge you for your own two feet, send them straight to me."}
+ ],
+ "papers":[
+  {"site":"lift_bill","task":"Copy the receipt northwest of the square","line":"Shipment fourteen. Freight, four feathers. One latch repair, three feathers. Paid at the lower hook before the lift went up.","choices":["Copy the lower receipt"]},
+  {"site":"lift_tally","task":"Read the clerk’s tally in the west stalls","line":"Shipment fourteen. Freight, four feathers. Repair, three feathers. New brass, three feathers. Collected ten feathers in all.","choices":["Copy the upper tally"]}
+ ],
+ "latch":{"site":"lift_latch","task":"Match both charges to the split latch","line":"One hinge. One strip of new brass. The repair and the new brass carry the same punch mark. How much did the clerk charge twice?","choices":["Three feathers","Four feathers","Six feathers"],"hint":"Subtract the paid receipt from the total collected."},
+ "correction":{"site":"lift_board","task":"Enter the fair total in Sen’s book","line":"Sen crosses out the duplicate line. “What should that whole shipment have cost, freight and repair together?”","choices":["Four feathers","Seven feathers","Ten feathers"],"correct":1,"hint":"Count the freight once and the latch once."},
+ "brake":{"site":"lift_winch","task":"Set the brake at the south winch","line":"A pawl holds the drum still while you work. Weigh both sacks before you pull either pin. Release the heavier one first so the empty basket stays down.","choices":["Seat the pawl and test the brake"]},
+ "sacks":[
+  {"site":"lift_west","task":"Read the west sack scale","line":"The west line runs around a smooth pulley. The numbers are cut into a brass sleeve.","choices":["Record the hanging weight"]},
+  {"site":"lift_east","task":"Read the east sack scale","line":"A feather caught in the east pulley hides the last notch. The needle settles when you pull it out.","choices":["Record the hanging weight"]}
+ ],
+ "unsafe":"The brake catches as the light end starts to climb. Leave that pin in and free the heavy sack first.",
+ "land":{"site":"lift_winch","task":"Lower the level platform at the brake","line":"The hanging deck is level. A pair of kites circles the cargo. The crew is waiting under cover for you to lower it.","choices":["Drop the brake completely","Ease the rope out a turn at a time"],"correct":1,"hint":"The deck will fall if the rope runs free."},
+ "crew":{"site":"lift_pack","task":"Help the crew unload the last crate","line":"One kite is down. The other keeps diving at the rope. The crew can get the last crate under cover if you take the outside line.","choices":["Take the line and call the crew forward"]},
+ "post":{"site":"lift_post","task":"Choose a freight tariff at the market post","line":"A weight tariff charges one feather for every two pounds, rounding up. A basket tariff costs three feathers per basket. Passengers travel free under both rules.","hint":"Choose which rate to try on the cargo.","choices":["Charge by weight","Charge by basket"]},
+ "rates":["One feather per two pounds, rounded up","Three feathers per basket"],
+ "load":{"site":"lift_pack","task":"Price the trial cargo with the unloading crew","line":"The crew hands you two baskets. One contains five pounds of smoked fish. The other contains four pounds of yarn. Both weights already exclude the baskets.","choices":["Four feathers","Five feathers","Six feathers"],"hint":"Apply the posted rule to the whole shipment."},
+ "send":{"site":"lift_lower","task":"Carry the cargo down the switchback to Hook landing","line":"The platform has two hooks, each rated for six pounds. The trial cargo weighs nine pounds in all.","choices":["Balance one basket on each hook","Hang both on the nearer hook"],"hint":"Keep the load on each hook below six pounds."},
+ "receive":{"site":"lift_upper","task":"Walk up the switchback and inspect the baskets","line":"One tag carries a fish and the number five. The other shows a spool and the number four. Both latch seals are whole.","choices":["Reject the load for a missing pound","Sign for nine pounds in two baskets"],"correct":1,"hint":"Add the two weights."},
+ "publish":{"site":"lift_post","task":"Post the successful trial at the market","line":"A parent with two tired fledglings asks what the passenger fare will be.","choices":["Passengers ride free","Count each passenger as one basket"],"hint":"Only freight pays the tariff."}
+}

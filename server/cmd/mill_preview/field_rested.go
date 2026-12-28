@@ -36,6 +36,9 @@ func (f *fieldSession) restArea() string {
 	if f.departed() || f.Contract != nil || f.Casting.Remaining > 0 || f.gathering != "" {
 		return ""
 	}
+	if name := f.flueRest(); name != "" {
+		return name
+	}
 	for _, s := range f.world.Sites {
 		if s.Kind == "rest" && f.anchor().dist(s.point) <= f.rules.Rested.Radius && f.mesh.clear(f.anchor(), s.point) {
 			return s.Name

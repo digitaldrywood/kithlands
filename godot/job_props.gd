@@ -2,6 +2,7 @@ extends Node3D
 
 const Carving := preload("res://wild_carving.gd")
 var bounds := {}
+var ground: RefCounted
 
 
 func _site(site: Dictionary) -> MeshInstance3D:
@@ -9,6 +10,8 @@ func _site(site: Dictionary) -> MeshInstance3D:
 	prop.name = site.id
 	add_child(prop)
 	prop.position = Vector3(site.x, 0, site.z)
+	if ground:
+		prop.position.y = ground.height(prop.position)
 	return prop
 
 

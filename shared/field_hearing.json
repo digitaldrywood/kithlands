@@ -1,0 +1,62 @@
+{
+ "witness_hall":"vara","previous":"testimony_mouth","host":"hearing_board","slot":"waist","sash":"Scribe’s sash",
+ "areas":[
+  {"id":"vara_trail_hearing_0","story":"vara","name":"Public gallery stair","x":-916,"z":-6,"w":4,"d":7},
+  {"id":"vara_trail_hearing_1","story":"vara","name":"Old records hall","trail_label":true,"x":-916,"z":-1,"w":11,"d":8}
+ ],
+ "blocks":[],"patrols":[],
+ "sites":[
+  {"id":"hearing_board","name":"Vey’s hearing docket","kind":"hearing","story":"vara","prop":"treasure","x":-926,"z":-35.5},
+  {"id":"hearing_tube","name":"Ivory speaking tube","kind":"hearing","story":"vara","prop":"treasure","x":-935,"z":-26},
+  {"id":"hearing_cell","name":"Tor’s cell hatch","kind":"hearing","story":"vara","prop":"treasure","x":-907.5,"z":-10.5},
+  {"id":"hearing_chair","name":"Empty witness chair","kind":"hearing","story":"vara","prop":"treasure","x":-916,"z":-10},
+  {"id":"hearing_osa","name":"Osa’s gate copy","kind":"hearing","story":"vara","prop":"treasure","x":-926,"z":-28},
+  {"id":"hearing_mer","name":"Mer’s watch book","kind":"hearing","story":"vara","prop":"treasure","x":-920,"z":-23},
+  {"id":"hearing_accuser","name":"Accuser’s copy","kind":"hearing","story":"vara","prop":"treasure","x":-913,"z":-16},
+  {"id":"hearing_seal","name":"Clerk’s seal press","kind":"hearing","story":"vara","prop":"treasure","x":-910,"z":-16},
+  {"id":"hearing_room","name":"Tor’s public room","kind":"hearing","story":"vara","prop":"treasure","x":-916,"z":-1}
+ ],
+ "quests":[
+  {"id":"hearing_tube_test","level":4,"xp":27,"name":"An Empty Witness Chair","reward":"Ivory tube ornament on Vey’s docket",
+   "hook":"Tor sent his coat back with a note in the pocket. “I’ve got a voice again. Is anyone going to let me use it?” There’s an old speaking tube at the Snow Loom. I’d sooner trust a piece of pipe than another mirror.",
+   "goal":"Collect the ivory tube in the Snow Loom west of the archive. Fit it to the hatch on the east side of the Gallery of Masks. Have Tor send a test phrase to the empty chair on the west side. Listen from the chair and take the answer back to him.",
+   "finish":"When he called out, every head turned to look at the empty chair. I’ll keep the little ivory end here on the desk. Anyone who doubts what they heard can come and try it."},
+  {"id":"hearing_word","level":5,"xp":37,"name":"The Shape of a Lie","reward":"Scribe’s sash fitted to your class",
+   "hook":"The accuser brought me a confession this morning. Says Tor spoke it in front of two guards. I thought that was odd, seeing as yesterday she swore Tor couldn’t speak at all.",
+   "goal":"Restore three lines from the guards’ records and the accuser’s copy. Osa keeps hers by the northwest arch. Mer’s is on the east side of the square. Read the last sheet by the mirror, then show Vey which word was left out.",
+   "finish":"There it is. Five little letters in the space where she rested her thumb. Tie this round your waist. Those two long pockets will hold the originals without folding them."},
+  {"id":"hearing_order","level":6,"xp":50,"name":"Let the Court Hear","reward":"Tor’s public room in the old records hall",
+   "hook":"I’ve got the seal and the whole court’s here. Tor says he’ll speak through the chair if you keep the mirror covered. Or he’ll sign both copies if you’d rather have his words in ink. Either way, he wants the public to hear the correction.",
+   "goal":"Choose a live deposition or a signed transcript at the witness chair. Present Tor’s evidence at the seal press and restore the missing word. Take the release order to his cell, then meet him in the old records hall south of the chair.",
+   "finish":"The first thing Tor did was take the lock off the records hall. He left it here for me with a note. “For the door of the room where you keep your mirrors.”"}
+ ],
+ "tube":{"site":"hearing_tube","task":"Collect the ivory tube inside the Snow Loom","line":"A bent length of ivory lies among the empty spindles. The wide end bears a neat drawing of an ear. Someone’s scratched a pair of lips into the narrow end.","choices":["Wrap the tube in a strip of wool"]},
+ "fit":{"site":"hearing_cell","task":"Fit the speaking tube to the east hatch","line":"Tor cups his hands around the little hole in the hatch. “Which way round does that thing go?” A brass channel runs below the floor from the hatch to the chair.","choices":["Set the ear mark against Tor’s lips","Fit the narrow mouthpiece at the hatch"],"correct":1,"hint":"Keep the wide ear end toward the listeners."},
+ "sample":{"site":"hearing_chair","task":"Listen from the empty chair across the gallery","line":"A whisper climbs the brass stem. You can just make out Tor’s words above the scrape of boots in the gallery.","choices":["Note the phrase without saying it aloud"]},
+ "repeat":{"site":"hearing_cell","task":"Repeat Tor’s words back at the hatch","line":"“Now tell me what you heard. I want to know whether it carried the last word.”","choices":["Snow on the latch","Snow on the sill","Snow on the seat"],"hint":"Check the exact words in your journal."},
+ "signals":["Snow on the latch","Snow on the sill","Snow on the seat"],
+ "sheets":[
+  {"site":"hearing_osa","task":"Restore Osa’s first line at the arch","line":"Osa drew a bell beside the entry. The evening bell is whole. The dawn bell cracked two winters ago. The drawing shows an unbroken lip.","choices":["Tor came in at the evening bell.","Tor came in at the dawn bell."],"hint":"Which bell was still whole?"},
+  {"site":"hearing_mer","task":"Read Mer’s entry east of the square","line":"Mer wrote, “He put his wet coat on the western peg.” The accuser’s version has him hiding a wet cloak under the silver mirror.","choices":["He hid his coat under the mirror.","He hung his coat on the west wall."],"correct":1,"hint":"Use Mer’s own entry, including the location."},
+  {"site":"hearing_accuser","task":"Compare the last sheet at the gallery entrance","line":"The accuser wrote, “I gave the order.” Hold the page to the light. Five letters from Tor’s own sheet show between “I” and “gave”. The first two are N and E. The last two are E and R.","choices":["I gave the order.","I nearly gave the order.","I never gave the order."],"correct":2,"hint":"Find a five-letter word beginning with NE and ending with ER."}
+ ],
+ "word":{"site":"hearing_board","task":"Identify the missing word for Vey","line":"Vey lays the sheets side by side. “Read the original. Which word did the accuser leave out?”","choices":["Nearly","Never","Alone"],"correct":1,"hint":"Read the five indented letters."},
+ "choose":{"site":"hearing_chair","task":"Choose how Tor will testify","line":"Tor has sent a message. “If they hear me speak, I’ll keep the pipes open for others. If they take my signature, I’ll have every page on a public shelf.”","hint":"Choose how the court will hear Tor’s account.","choices":["Hear Tor’s voice through the chair","Enter a signed transcript"]},
+ "routes":[
+  {"name":"Listening room","path":[
+   {"site":"hearing_accuser","task":"Cover the mirror before Tor speaks","line":"The silver is still bright enough to catch a face. A sheet of clear ice and a thick felt curtain hang from the rail.","choices":["Draw the felt curtain","Angle the ice over the silver"],"hint":"Hide the whole reflection."},
+   {"site":"hearing_cell","task":"Ask Tor to speak at the hatch","line":"“I was waiting for my coat to dry. When the clerk asked about the order, I made her repeat my answer back to me. Did she write it down?”","choices":["Open the channel to the gallery"]},
+   {"site":"hearing_chair","task":"Hear the deposition at the chair","line":"You hear Tor breathe in. “Did I give that order? I never gave the order.” The guard at the back mouths the word “never”.","choices":["Record the full question and answer"]}
+  ],"welcome":"Tor fits a little brass horn into the wall. “The clerk can hear the back row now. Would you mind trying the other end?”",
+   "stories":["“First day we opened, a guard came in with a tune his father used to whistle. Someone in the next room knew the missing verse.”","“Osa reads the orders twice now. Once facing the watch and once with her back to them. You’d be surprised what gets lost.”"]},
+  {"name":"Reading room","path":[
+   {"site":"hearing_board","task":"Make two fair copies in the Winter Archive","line":"Vey lays out two sheets. “One for the bench. One for the man who signs it. If they disagree, don’t bring me either.”","choices":["Copy only the answer","Copy the question and answer on both sheets"],"correct":1,"hint":"The court must see the question he answered."},
+   {"site":"hearing_cell","task":"Get Tor’s signature on both copies","line":"Tor reads the pages aloud. “Did I give that order? I never gave the order.” He signs the first sheet and hands you the second.","choices":["Return the second for a matching signature","Take one signed copy and one blank"],"hint":"Both copies need Tor’s hand."},
+   {"site":"hearing_chair","task":"Read the signed sheet to the public gallery","line":"You set one sheet on the empty chair. The signatures match down to a little curl at the end of Tor’s name.","choices":["Read the entire deposition to the gallery"]}
+  ],"welcome":"Tor runs a thumb along a row of new shelves. “No one has to ask a clerk for permission to see their own words again.”",
+   "stories":["The first book is a list of people who never signed their confessions. Tor left a wide space beneath each name for a reply.","Between two ledgers you find a child’s drawing of a room full of chairs. Every chair is taken."]}
+ ],
+ "seal":{"site":"hearing_seal","task":"Restore the answer at the seal press","line":"Tor’s statement reads, “I ___ gave the order.” Set his exact word in the empty space before sealing the page.","choices":["nearly","never","always"],"correct":1,"hint":"Use the answer from the restored transcript."},
+ "release":{"site":"hearing_cell","task":"Give Tor the release order","line":"The guard reads the seal and slides the bolt back. Tor waits a moment before he steps out. “I thought I’d have more to say.”","choices":["Walk with Tor as far as the public stair"]},
+ "room":{"site":"hearing_room","task":"Meet Tor in the old records hall south of the chair","line":"The room smells of paper and cold stone.","choices":["Help Tor take the lock off the door"]}
+}

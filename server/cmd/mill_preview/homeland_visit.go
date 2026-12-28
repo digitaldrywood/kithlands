@@ -48,27 +48,51 @@ func (f *fieldSession) validateVisit(s *expedition) error {
 
 func (f *fieldSession) pendingWatch(home string) *journalEntry {
 	if home == f.roost.Home {
+		if row := f.pendingLift(home); row != nil {
+			return row
+		}
 		return f.pendingRoost(home)
 	}
 	if home == f.conch.Home {
+		if row := f.pendingChoir(home); row != nil {
+			return row
+		}
 		return f.pendingConch(home)
 	}
 	if home == f.testimony.Home {
+		if row := f.pendingHearing(home); row != nil {
+			return row
+		}
 		return f.pendingTestimony(home)
 	}
 	if home == f.reedway.Home {
+		if row := f.pendingGrovewalk(home); row != nil {
+			return row
+		}
 		return f.pendingReedway(home)
 	}
 	if home == f.assay.Home {
+		if row := f.pendingWage(home); row != nil {
+			return row
+		}
 		return f.pendingAssay(home)
 	}
 	if home == f.plumb.Home {
+		if row := f.pendingQuorum(home); row != nil {
+			return row
+		}
 		return f.pendingPlumb(home)
 	}
 	if home == f.apiary.Home {
+		if row := f.pendingSwarm(home); row != nil {
+			return row
+		}
 		return f.pendingApiary(home)
 	}
 	if home == f.nursery.Home {
+		if row := f.pendingFlue(home); row != nil {
+			return row
+		}
 		return f.pendingNursery(home)
 	}
 	if home != f.watchShift.Home || home == f.errandID() {
@@ -209,20 +233,28 @@ func (f *fieldSession) localErrandFrame(d storyDef, frame *fieldFrame) {
 		f.watchFrame(frame)
 	} else if d.ID == f.nursery.Home {
 		f.nurseryFrame(frame)
+		f.flueFrame(frame)
 	} else if d.ID == f.apiary.Home {
 		f.apiaryFrame(frame)
+		f.swarmFrame(frame)
 	} else if d.ID == f.plumb.Home {
 		f.plumbFrame(frame)
+		f.quorumFrame(frame)
 	} else if d.ID == f.assay.Home {
 		f.assayFrame(frame)
+		f.wageFrame(frame)
 	} else if d.ID == f.reedway.Home {
 		f.reedwayFrame(frame)
+		f.grovewalkFrame(frame)
 	} else if d.ID == f.testimony.Home {
 		f.testimonyFrame(frame)
+		f.hearingFrame(frame)
 	} else if d.ID == f.conch.Home {
 		f.conchFrame(frame)
+		f.choirFrame(frame)
 	} else if d.ID == f.roost.Home {
 		f.roostFrame(frame)
+		f.liftFrame(frame)
 	}
 	if f.hasKeepsake(d.ID) && f.journalView().Pinned == "keepsake_"+d.ID {
 		frame.Detour.Reminder = f.keepsakeEntry(d).Description

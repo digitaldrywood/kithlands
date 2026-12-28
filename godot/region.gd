@@ -111,15 +111,35 @@ var _lesson_people := {}
 var _watch_screen: MeshInstance3D
 var _watch_motion: Tween
 var _watch_stage := ""
-var cliff_market := preload("res://cliff_market.gd").new()
-var concert := preload("res://concert_shell.gd").new()
-var trade_posts := preload("res://trade_posts.gd").new()
-var testimony := preload("res://testimony.gd").new()
-var reedway := preload("res://reedway.gd").new()
-var assay := preload("res://assay.gd").new()
-var yard := preload("res://splitstone.gd").new()
-var hives := preload("res://briarwell_hives.gd").new()
-var nursery := preload("res://ash_nursery.gd").new()
+const CliffMarketProps = preload("res://cliff_market.gd")
+var cliff_market: CliffMarketProps
+const ConcertProps = preload("res://concert_shell.gd")
+var concert: ConcertProps
+const TradePostsProps = preload("res://trade_posts.gd")
+var trade_posts: TradePostsProps
+const TestimonyProps = preload("res://testimony.gd")
+var testimony: TestimonyProps
+const ReedwayProps = preload("res://reedway.gd")
+var reedway: ReedwayProps
+const AssayProps = preload("res://assay.gd")
+var assay: AssayProps
+const RETURN_JOBS := {
+	"flue": preload("res://flue.gd"),
+	"swarm": preload("res://swarm.gd"),
+	"quorum": preload("res://quorum.gd"),
+	"lift": preload("res://lift.gd"),
+	"choir": preload("res://choir.gd"),
+	"hearing": preload("res://hearing.gd"),
+	"wage": preload("res://wage.gd"),
+	"grovewalk": preload("res://grovewalk.gd"),
+}
+var return_jobs := {}
+const YardProps = preload("res://splitstone.gd")
+var yard: YardProps
+const HivesProps = preload("res://briarwell_hives.gd")
+var hives: HivesProps
+const NurseryProps = preload("res://ash_nursery.gd")
+var nursery: NurseryProps
 var _river_watch := preload("res://river_watch.gd").new()
 var residents := preload("res://region_residents.gd").new()
 var millwheels: Array[MeshInstance3D] = []
@@ -248,14 +268,27 @@ func _terrain_materials(weather: Node3D, floors: Array) -> Array:
 func setup(world: Dictionary, weather: Node3D) -> void:
 	_sky = weather
 	add_child(residents)
+	nursery = NurseryProps.new()
 	add_child(nursery)
+	hives = HivesProps.new()
 	add_child(hives)
+	yard = YardProps.new()
 	add_child(yard)
+	for kind in RETURN_JOBS:
+		return_jobs[kind] = RETURN_JOBS[kind].new()
+		return_jobs[kind].ground = footing
+		add_child(return_jobs[kind])
+	assay = AssayProps.new()
 	add_child(assay)
+	reedway = ReedwayProps.new()
 	add_child(reedway)
+	testimony = TestimonyProps.new()
 	add_child(testimony)
+	trade_posts = TradePostsProps.new()
 	add_child(trade_posts)
+	concert = ConcertProps.new()
 	add_child(concert)
+	cliff_market = CliffMarketProps.new()
 	add_child(cliff_market)
 	residents.defer_vale = defer_vault and not world.get("vault", []).is_empty()
 	footing.configure(world, residents)
@@ -409,6 +442,12 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			assay.place(site, materials.Wood)
 			if site.id == "assay_board":
 				story_site({"id":"assay_tav","kind":"return","prop":"npc","model":"Hermit","story":"sol","x":site.x-1.5,"z":site.z})
+			continue
+		if site.kind in return_jobs:
+			if site.get("prop") == "npc":
+				story_site(site)
+			else:
+				return_jobs[site.kind].place(site, materials.Wood)
 			continue
 		if site.kind == "plumb":
 			yard.place(site, materials.Wood)
@@ -1301,6 +1340,8 @@ func refresh(data: Dictionary) -> void:
 	reedway.refresh(data.get("reedway", {}), still_apparatus)
 	residents.tav_home = data.get("assay", {}).get("returned", false)
 	assay.refresh(data.get("assay", {}), still_apparatus)
+	for kind in return_jobs:
+		return_jobs[kind].refresh(data.get(kind, {}), still_apparatus)
 	yard.refresh(data.get("plumb", {}), still_apparatus)
 	hives.refresh(data.get("apiary", {}), still_apparatus)
 	if _active_land and is_instance_valid(_heritage):

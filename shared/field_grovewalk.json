@@ -1,0 +1,71 @@
+{
+ "walking_grove":"oren","previous":"reedway_pool","host":"grovewalk_board","slot":"wrists","cuffs":"Bark wristguards","hold":12,
+ "areas":[
+  {"id":"oren_trail_grovewalk_0","story":"oren","name":"Root furrow","x":-1000,"z":40,"w":4,"d":9},
+  {"id":"oren_trail_grovewalk_1","story":"oren","name":"Shingle Row","trail_label":true,"x":-992,"z":45,"w":22,"d":9}
+ ],
+ "blocks":[],"patrols":[],
+ "sites":[
+  {"id":"grovewalk_board","name":"Nel’s shingle plans","kind":"grovewalk","story":"oren","prop":"treasure","x":-1002,"z":12.5},
+  {"id":"grovewalk_rule","name":"Crown measure","kind":"grovewalk","story":"oren","prop":"treasure","x":-1000,"z":39},
+  {"id":"grovewalk_nest","name":"Nest House","kind":"grovewalk","story":"oren","prop":"treasure","x":-1000,"z":44},
+  {"id":"grovewalk_bell","name":"Bell House","kind":"grovewalk","story":"oren","prop":"treasure","x":-996,"z":44},
+  {"id":"grovewalk_sail","name":"Sail House","kind":"grovewalk","story":"oren","prop":"treasure","x":-992,"z":44},
+  {"id":"grovewalk_sedge","name":"Sedge House","kind":"grovewalk","story":"oren","prop":"treasure","x":-988,"z":44},
+  {"id":"grovewalk_fern","name":"Fern House","kind":"grovewalk","story":"oren","prop":"treasure","x":-984,"z":44},
+  {"id":"grovewalk_iris","name":"Elder Iris","kind":"grovewalk","story":"oren","prop":"treasure","x":-990,"z":33},
+  {"id":"grovewalk_elm","name":"Elder Elm","kind":"grovewalk","story":"oren","prop":"treasure","x":-984,"z":37},
+  {"id":"grovewalk_west","name":"Western shoulder rope","kind":"grovewalk","story":"oren","prop":"treasure","x":-996,"z":47},
+  {"id":"grovewalk_east","name":"Eastern shoulder rope","kind":"grovewalk","story":"oren","prop":"treasure","x":-988,"z":47},
+  {"id":"grovewalk_pin","name":"Sail House locking pin","kind":"grovewalk","story":"oren","prop":"treasure","x":-992,"z":46.5},
+  {"id":"grovewalk_near","name":"Willow footpath","kind":"grovewalk","story":"oren","prop":"treasure","x":-995,"z":29},
+  {"id":"grovewalk_far","name":"Shingle Row footpath","kind":"grovewalk","story":"oren","prop":"treasure","x":-984,"z":41}
+ ],
+ "passage":{"ends":["grovewalk_near","grovewalk_far"],"name":"The walkers’ path","verb":"Follow the root path","lines":["The porches swing out over the mud as you pass. Children have painted little arrows on the hinges.","A row of roofs folds back like a fan. New shoots grow through the gaps."]},
+ "quests":[
+  {"id":"grovewalk_roofs","level":4,"xp":27,"name":"The Grove Wants Through","reward":"Leaf-laced hood on Nel’s peg",
+   "hook":"Three more saplings went past my door before breakfast. I thought that was the lot. Then I saw a hill on the other side of the pool bend down to tie up a loose root. How are we going to get that old fellow under the eaves?",
+   "goal":"Take a crown measure from the root furrow south of Wicker bend. Survey the five houses on Shingle Row. Flag the three eaves too low for the tallest walker. Leave the safe ones clear.",
+   "finish":"Sail House too? We put a second floor on it last summer. Here, a little hood for the walk back. I wove the leaves in myself. The big ones shake loose a fair bit of rain."},
+  {"id":"grovewalk_shoulders","level":5,"xp":37,"name":"Borrowed Shoulders","reward":"Bark wristguards fitted to your class",
+   "hook":"Iris lifted that house once to get a duck out from under it. Ask her about it. If she’ll take one side, Elm might take the other. Give them a say in how we do this. Some of those branches are older than the village.",
+   "goal":"Ask Iris and Elm at Sapling pool how they can help. At Sail House, signal both shoulder ropes within one shared lift, then lock the roof while the ropes are even. If the first elder sets it down, signal again.",
+   "finish":"You should have seen that walker duck out of habit. Didn’t lose a single leaf. Iris peeled these cuffs off a fallen bough for you. She insists they’ll outlast my boat."},
+  {"id":"grovewalk_hinges","level":6,"xp":50,"name":"Houses on Hinges","reward":"A new path between Shingle Row and Willow porch",
+   "hook":"I’d rather not ask two elders to hold up a roof every spring. We could swing the porches out over the water. Or we could fold the roofs back and let the branches through. Either way, the whole row has to agree.",
+   "goal":"Choose a permanent design with Nel. Guide the grove along Shingle Row, opening the three marked houses from west to east. Lead the last walker onto the new path by Fern House.",
+   "finish":"I went the long way round this morning and found a line of little footprints heading straight for the porch. Half the village beat me home. I reckon that makes it a proper footpath."}
+ ],
+ "rule":{"site":"grovewalk_rule","task":"Take the crown measure south of Wicker bend","line":"The tallest walker bends a branch alongside the marked pole. His highest twig touches the seventh ring. Allow one more ring to keep the buds clear. A roof at eight rings is safe.","choices":["Set the safe mark at seven","Set the safe mark at eight"],"correct":1,"hint":"Leave a ring of space above the tallest twig."},
+ "houses":[
+  {"site":"grovewalk_nest","task":"Measure Nest House at the west end","line":"The lintel is seven rings high. A pair of swallows has built just inside the eaves.","choices":["Flag a low roof","Leave this roof clear"],"hint":"Keep eight rings clear."},
+  {"site":"grovewalk_bell","task":"Measure Bell House","line":"The eaves sit at nine rings. The bell pulls up into the loft when the grove arrives.","choices":["Flag a low roof","Leave this roof clear"],"correct":1,"hint":"The bell retracts. Measure the eaves."},
+  {"site":"grovewalk_sail","task":"Measure Sail House","line":"The ridge rises to eleven rings, but the lowest edge hangs at six.","choices":["Flag a low roof","Leave this roof clear"],"hint":"The lowest edge catches the branches."},
+  {"site":"grovewalk_sedge","task":"Measure Sedge House","line":"The pole touches the eaves exactly at the eighth ring.","choices":["Flag a low roof","Leave this roof clear"],"correct":1,"hint":"Eight rings leave room for the buds."},
+  {"site":"grovewalk_fern","task":"Measure Fern House at the east end","line":"The beam stands eight rings high. A fixed rain gutter below it takes up one ring.","choices":["Flag a low roof","Leave this roof clear"],"hint":"Subtract one ring for the gutter."}
+ ],
+ "elders":[
+  {"site":"grovewalk_iris","task":"Ask Iris on the north bank of Sapling pool","line":"“The last time I did this, they tied a wet knot around my growing tip. I’ll take the west side if you put the sling somewhere it won’t cut.”","choices":["Loop it around the growing tip","Pad the sling and settle it in the fork"],"correct":1,"hint":"Use the thick fork away from the tip."},
+  {"site":"grovewalk_elm","task":"Ask Elm on the east bank of the pool","line":"“My right root slipped last winter. I’ll take the east rope if you give me a good footing.” The bank has a dry stone shelf and a broad patch of slick clay.","choices":["Set a footboard on the stone shelf","Drive a peg into the slick clay"],"hint":"Look for a firm, dry footing."}
+ ],
+ "ropes":[
+  {"site":"grovewalk_west","task":"Signal Iris at the western rope","line":"A green bark loop marks Iris’s end. Tug once to lift. The second elder has twelve seconds to take the weight before the first needs to rest.","choices":["Signal Iris"]},
+  {"site":"grovewalk_east","task":"Signal Elm at the eastern rope","line":"Elm leans forward, waiting for the rope to tighten. Tug once to lift. The second elder has twelve seconds to take the weight before the first needs to rest.","choices":["Signal Elm"]}
+ ],
+ "retry":"The roof is down safely. Both elders are ready to try again. Cross to the other rope before the first elder tires.",
+ "pin":{"site":"grovewalk_pin","task":"Lock the raised roof behind Sail House","line":"Both ropes are level. The pin can pass through the two holes together. The walker waits with his branches folded tight.","choices":["Release the ropes before pinning","Drive the pin through both holes first"],"correct":1,"hint":"Lock the load in place before the elders let go."},
+ "choose":{"site":"grovewalk_board","task":"Settle on one design with Nel","line":"Swinging porches keep the bedding dry, but the boats must move. Folding roofs leave the water clear, but the beds need covers. Nel has timber for one design.","hint":"Choose whether to move the boats or cover the beds.","choices":["Swing the porches over the water","Fold the roofs back"]},
+ "routes":[
+  {"name":"Swinging porches","path":[
+   {"site":"grovewalk_nest","task":"Swing the Nest House porch clear","line":"The swallows are high and dry. A little boat is tied to the moving rail.","choices":["Move the boat to a fixed post","Swing the porch with the boat attached"],"hint":"The rope will catch the porch."},
+   {"site":"grovewalk_sail","task":"Turn the Sail House porch","line":"The roof pin is still carrying the upper floor. A separate brass catch holds the porch against the sill.","choices":["Pull the roof pin","Lift the brass catch and swing the porch"],"correct":1,"hint":"Leave the upper floor pinned."},
+   {"site":"grovewalk_fern","task":"Guide the final porch over the water","line":"The gutter pours straight onto the moving hinge. A hollow reed fits over its lip.","choices":["Divert the water, then turn the hinge","Jam the hinge with the reed"],"hint":"Keep the hinge free."}
+  ]},
+  {"name":"Folding roofs","path":[
+   {"site":"grovewalk_nest","task":"Fold the Nest House roof","line":"The swallows’ nest sits on the north panel. The south panel can fold without touching it.","choices":["Fold the north panel","Fold the south panel"],"correct":1,"hint":"Leave the nest in place."},
+   {"site":"grovewalk_sail","task":"Open the Sail House roof","line":"A canvas cover is rolled beside the beds. Rain drips off the approaching walker.","choices":["Cover the beds before opening the roof","Pull the locking pin from the upper floor"],"hint":"The beds need a cover. Keep the upper floor pinned."},
+   {"site":"grovewalk_fern","task":"Raise the last roof panel at Fern House","line":"The low gutter is hooked to both panels. One hook has a release cord.","choices":["Force the panels apart","Pull the cord and lift the panel"],"correct":1,"hint":"Free the gutter before lifting."}
+  ]}
+ ],
+ "path":{"site":"grovewalk_far","task":"Lead the last walker onto the path by Fern House","line":"The last walker sets down one broad root. The mud underneath firms into a step. Beyond it, another root has already taken hold at Willow porch.","choices":["Tie a green trail ribbon to the new step"]}
+}

@@ -914,7 +914,7 @@ func (f *fieldSession) attackTiming(phase fieldPhase, resonant bool) (fieldPhase
 
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
-	if f.holdSnapclaw(e) || f.holdEcho(e) || f.holdMudfish(e) || f.holdScavenger(e) || f.holdStoneMite(e) || f.holdSilkHunter(e) {
+	if f.holdSnapclaw(e) || f.holdEcho(e) || f.holdMudfish(e) || f.holdScavenger(e) || f.holdKite(e) || f.holdGrateThief(e) || f.holdStoneMite(e) || f.holdSilkHunter(e) {
 		return
 	}
 	if e.ID == "toll_lookout" && !f.tollGuardActive() {
@@ -1532,6 +1532,7 @@ func (f *fieldSession) fight(dt float64) {
 	}
 	f.Elapsed += dt
 	f.advanceMartens()
+	f.tickChoir()
 	f.Haste -= dt
 	if f.Haste <= impactTolerance {
 		f.Haste = 0

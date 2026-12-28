@@ -1206,6 +1206,8 @@ func (f *fieldSession) questKill(e *foeState) {
 	f.watchKill(e)
 	f.apiaryKill(e)
 	f.plumbKill(e)
+	f.wageKill(e)
+	f.liftKill(e)
 	f.assayKill(e)
 	f.reedwayKill(e)
 	f.testimonyKill(e)
