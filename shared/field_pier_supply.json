@@ -1,6 +1,8 @@
 {
   "pier_supply":"vale","areas":[],"blocks":[],"patrols":[],
   "sites":[
+    {"id":"toll_pier_driver","name":"Wagoner Fenna","kind":"toll","prop":"npc","model":"Trader","x":-14,"z":40.5},
+    {"id":"toll_pier_receiver","name":"Quay keeper Moss","kind":"toll","prop":"npc","race":"oren","wild":true,"x":-4,"z":163.5},
     {"id":"pier_cook","name":"Lettie, night cook","kind":"npc","model":"Weaver","x":-12.1,"z":4.8},
     {"id":"pier_medic","name":"Ansel, ship’s medic","kind":"npc","model":"Hermit","x":-8,"z":8.5},
     {"id":"pier_builder","name":"Ruth, barge builder","kind":"npc","model":"Trader","x":-12,"z":13.5},
@@ -14,6 +16,31 @@
     {"id":"toll_pier_bills","name":"Freight desk","kind":"toll","prop":"treasure","x":-8,"z":11},
     {"id":"toll_pier_stall","name":"Second pier counter","kind":"toll","prop":"treasure","x":-16.4,"z":40.8}
   ],
+  "charter":{
+    "quest":{"id":"pier_charter","level":9,"xp":48,"gold":14,"npc":"pier_factor","name":"One seal for both banks","icon":"bag",
+      "description":"Fennel • Our wagons turn back empty at Candlefen. Moss won’t let the drivers carry a single parcel home without my seal. Take this charter to Sailcloth Quay. Read him the name of the supplier we signed for. Remember whose goods you delivered to Pell? If you’ve forgotten, Fenna has the freight book beside the second pier stall.",
+      "objective":"Take the Far Roads ferry beside the mill or ride with Fenna at the second pier. Find Moss west of Sailcloth Quay.",
+      "returnNote":"Take Moss’s sealed copy back to Fennel on Roundroot Lane.",
+      "readyLine":"There’s his seal! Fenna can carry passengers on the return trip now. Show her your copy and you’ll always have a seat. Ask Moss about the missing skiff and the fishing nets. Each job you settle earns a parcel from our stall.",
+      "benefit":"Free freight wagon between the second pier and Candlefen. Two local leads with separate payouts.",
+      "coda":"A charter with two seals hangs over the loading ramp."},
+    "road":"toll_pier_driver","receiver":"toll_pier_receiver","region":"brine","ferry":"roads",
+    "landing":{"x":-14.5,"z":38.6},
+    "roadHint":"“I’m still waiting for permission to carry passengers. Help Fennel open a stall here, then ask about the Candlefen charter at level 9. Until then, the free ferry leaves from the old mill.”",
+    "quayHint":"“I need a sealed charter before I can take passengers back. Ask Fennel on Roundroot Lane about provisioning the second pier. The skiff just west of here still goes to the mill.”",
+    "driver":"Fenna opens the freight book. “That’s the only name Moss needs. I’ve room for you on the cart if you’re heading his way.”",
+    "ride":"Ride to Candlefen · free",
+    "back":"Ride to the second pier · free",
+    "arrival":"Sailcloth Quay · Moss is west of the landing.",
+    "find":"Show the charter to Moss west of Sailcloth Quay. Name the supplier you backed.",
+    "ask":"Moss unfolds the charter. “The rain’s taken the ink off the bottom line. Which supplier signed the first load? My tally has to match yours.”",
+    "retry":"“That’s not the load I weighed. Check your waybill.” Your copy reads",
+    "signed":"Moss presses his seal into the wax. “Take the bottom copy to Fennel. You can ride back with Fenna.”",
+    "leads":"“Lio’s missing a skiff. Look north of me for his lamp. Tavi’s by the nets to the northeast. She needs the banks cleared. Come back here after either job for your parcel.”",
+    "paid":"Collected",
+    "collect":"Collect %s · %s ×%d",
+    "amount":2
+  },
   "jobs":[
     {
       "quest":{"id":"pier_supper","level":4,"xp":18,"gold":3,"npc":"pier_cook","name":"No supper till dawn","icon":"food",

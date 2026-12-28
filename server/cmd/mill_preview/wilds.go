@@ -712,6 +712,16 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		if q.TrophySite != nil {
 			continue
 		}
+		if inside && q.ID == f.secondToll.pier.Charter.Quest.ID && !q.Offer {
+			if !q.Ready {
+				f.wildWaypoint(q)
+				continue
+			}
+			if f.inHuntDistrict(f.charterRegion(), pos) {
+				q.via(f.place(f.secondToll.pier.Charter.Receiver))
+				continue
+			}
+		}
 		if strings.HasPrefix(q.Action, "use:sun_") {
 			q.Region = f.almanac.Places["delta"].Name
 			q.Local = local

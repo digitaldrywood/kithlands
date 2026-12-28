@@ -24,6 +24,7 @@ type pierJob struct {
 }
 
 type pierSupply struct {
+	Charter                                          pierCharter
 	Jobs                                             []pierJob
 	Run                                              questDef
 	Bills, Desk, Stall, Unload, Open, Counter, Empty string
@@ -43,6 +44,7 @@ func (f *fieldSession) initPierSupply(dir string) error {
 		j.Quest.Goal, j.Quest.Event, j.Quest.To = 1, "pier:"+j.Quest.ID, j.Source
 	}
 	p.Run.Goal, p.Run.Event, p.Run.To = 2, "pier:"+p.Run.ID, p.Desk
+	p.Charter.Quest.Goal, p.Charter.Quest.Event, p.Charter.Quest.To = 1, "pier:"+p.Charter.Quest.ID, p.Charter.Ferry
 	return f.mergeRealms(realmLayer{"pier_supply", b})
 }
 
@@ -66,8 +68,14 @@ func (f *fieldSession) checkPierSupply() error {
 	if len(p.Jobs) != 3 || !valid(p.Run) || !site(p.Desk) || !site(p.Stall) || p.Bills == "" || p.Unload == "" || p.Open == "" || p.Counter == "" || p.Empty == "" {
 		return fmt.Errorf("invalid second pier freight run")
 	}
+	if !valid(p.Charter.Quest) || !site(p.Charter.Road) || !site(p.Charter.Receiver) {
+		return fmt.Errorf("invalid charter")
+	}
+	if err := f.checkCharter(); err != nil {
+		return err
+	}
 	for _, j := range p.Jobs {
-		if !valid(j.Quest) || !site(j.Source) || !site(j.Post) || j.Fetch == "" || j.Carry == "" || j.Bring == "" || j.Collect == "" || j.Scene == "" || j.Choice == "" || j.Wrong == "" || j.Retry == "" || j.Deliver == "" || j.Result == "" || j.Contract == "" || j.Delivery == "" || j.Cargo == "" || j.Quantity < 1 || f.material(j.Item).ID == "" || f.material(j.Gift).ID == "" || j.Trade != "" && !f.knownTrade(j.Trade) || len(j.Goods) == 0 {
+		if !valid(j.Quest) || !site(j.Source) || !site(j.Post) || j.Fetch == "" || j.Carry == "" || j.Bring == "" || j.Collect == "" || j.Scene == "" || j.Choice == "" || j.Wrong == "" || j.Retry == "" || j.Deliver == "" || j.Result == "" || j.Contract == "" || j.Delivery == "" || j.Cargo == "" || j.Quantity < 1 || f.material(j.Item).ID == "" || f.material(j.Gift).ID == "" || j.Trade != "" && !f.knownTrade(j.Trade) || len(j.Goods) != 2 {
 			return fmt.Errorf("invalid pier job %q", j.Quest.ID)
 		}
 		for _, g := range j.Goods {
@@ -127,7 +135,7 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 		}
 	}
-	return append(book, q)
+	return f.appendCharter(append(book, q))
 }
 
 func (f *fieldSession) payPierSupply(q questDef) {
@@ -144,6 +152,9 @@ func (f *fieldSession) pierCard(site fieldSite) *councilCard {
 	c := &councilCard{Name: site.Name, HeroID: f.Lineup[f.Leader]}
 	add := func(id, label string) {
 		c.Replies = append(c.Replies, answer{ID: "toll:" + site.ID + ":" + id, Label: label})
+	}
+	if site.ID == p.Charter.Road || site.ID == p.Charter.Receiver {
+		return f.charterCard(site, c, add)
 	}
 	for i := range p.Jobs {
 		j := &p.Jobs[i]
@@ -233,6 +244,10 @@ func (f *fieldSession) pierReply(action string) {
 	}
 	verb := strings.TrimPrefix(action, "reply:toll:"+host+":")
 	p := &f.secondToll.pier
+	if host == p.Charter.Road || host == p.Charter.Receiver {
+		f.charterReply(verb)
+		return
+	}
 	for _, j := range p.Jobs {
 		q := j.Quest
 		if host != j.Source && host != j.Post {

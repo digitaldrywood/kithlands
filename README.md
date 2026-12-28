@@ -8,7 +8,7 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 ## Work the second pier
 
-In Kingfisher Vale, help the cook, medic or builder, then choose who gets the second stall. Press F for the main action or open More to see nearby alternatives. A level 12 hero with rank 2 Blacksmithing can take Linn’s kiln order.
+In Kingfisher Vale, help the cook, medic or builder, then choose who gets the second stall. Press F for the main action or open More to see nearby alternatives. At level 9, return to Fennel to open a wagon link to Candlefen. A level 12 hero with rank 2 Blacksmithing can take Linn’s kiln order.
 
 ## Choose a party
 

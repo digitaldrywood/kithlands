@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · The return freight
+
+Z01.26 is integrated via .17. At level 9, ask Fennel about the empty wagons, declare your supplier at Sailcloth Quay, then return with Moss’s seal. The wagon link stays open. [Browser checks](proofs/expedition-freight-cVSUVwkw/freight.webp) cover arrival, signing, filing and riding back. With KITHLANDS_PIER=1 and KITHLANDS_CHARTER=1, TestPilotPierRoute spent 205.1 simulated seconds on the charter and both leads, gained 95 XP and fought nine battles. Both leads are existing level 2 work. The alternate hearing path and appropriately challenging higher-level Candlefen work remain outstanding.
+
 ## December 28 · Solo healing and party pressure
 
 An effective direct heal pauses normal mana recovery for five seconds in solo combat. The remaining delay survives save and reload. Party healing, life drain, wasted heals and food are unchanged. TestPilotCombatGateSolo and TestPilotCombatGateParty replayed 78 scenarios. Six of twelve solo classes went down against both quarry guards. All twelve survived a prompt retreat. Spring Keeper finished the pair with 10.6 mana and Oathkeeper with 64.2. The trio finished at 62% minimum health.

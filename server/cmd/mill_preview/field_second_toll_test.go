@@ -12,6 +12,9 @@ func TestSecondTollSites(t *testing.T) {
 			continue
 		}
 		at := f.place("camp").point
+		if f.wild.Wilderness.inside(s.point) {
+			at = f.charterRegion().Arrival
+		}
 		for _, p := range f.mesh.route(at, s.point) {
 			if !f.mesh.clear(at, p) {
 				t.Errorf("blocked path to %s: %v to %v", s.ID, at, p)
