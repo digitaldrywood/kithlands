@@ -25,6 +25,7 @@ type lanternShelf struct {
 	Circle    streetCircle
 	Tradition tradition
 	Bell      shelfBellDef
+	Yard      tallowYard
 	Shelf     struct {
 		fieldRect
 		Name, Anchor string
@@ -48,7 +49,7 @@ func (f *fieldSession) initShelf(dir string) error {
 	if err = json.Unmarshal(b, d); err != nil {
 		return err
 	}
-	if len(d.Jobs) != 8 || len(d.Jobs[3].Reverse) != 2 || len(d.Jobs[1].Reverse) != 3 || len(d.Observations) != 2 || d.Shelf.Anchor != shelfBack || d.Shelf.South != d.Shelf.Z+d.Shelf.D/2 || slices.Contains([]string{d.Shelf.Name, d.Locked, d.Cross, d.Back, d.Freight, d.Hide, d.Leave, d.Plot, d.Fight, d.Reroute}, "") {
+	if len(d.Jobs) != 13 || len(d.Jobs[3].Reverse) != 2 || len(d.Jobs[1].Reverse) != 3 || len(d.Observations) != 2 || d.Shelf.Anchor != shelfBack || d.Shelf.South != d.Shelf.Z+d.Shelf.D/2 || slices.Contains([]string{d.Shelf.Name, d.Locked, d.Cross, d.Back, d.Freight, d.Hide, d.Leave, d.Plot, d.Fight, d.Reroute}, "") {
 		return fmt.Errorf("incomplete Lantern Shelf")
 	}
 	for _, a := range [][]string{d.Testimony, d.Victims, d.Rescue, d.Voices, d.Endings, d.Benefits, d.Observations[0], d.Observations[1]} {
@@ -57,11 +58,14 @@ func (f *fieldSession) initShelf(dir string) error {
 		}
 	}
 	prev := diveFinal
-	for i, id := range []string{"shelf_parallax", "shelf_sling", shelfWatch, "shelf_trace", "shelf_wing", "shelf_stays", "shelf_reply", shelfBell} {
+	for i, id := range []string{"shelf_parallax", "shelf_sling", shelfWatch, "shelf_trace", "shelf_wing", "shelf_stays", "shelf_reply", shelfBell, "shelf_wick", "shelf_print", "shelf_screen", "shelf_tar", tallowFinished} {
 		j := &d.Jobs[i]
 		q := &j.Quest
-		if q.ID != id || q.Level != 20 || q.XP <= 0 || q.Gold < 1 || q.Name == "" || q.Description == "" || q.ReturnNote == "" || q.ReadyLine == "" || q.Benefit == "" || len(j.Steps) != [8]int{3, 3, 2, 2, 2, 3, 2, 2}[i] {
+		if q.ID != id || q.Level != 20 || q.XP <= 0 || q.Gold < 1 || q.Name == "" || q.Description == "" || q.ReturnNote == "" || q.ReadyLine == "" || q.Benefit == "" || len(j.Steps) != [13]int{3, 3, 2, 2, 2, 3, 2, 2, 2, 4, 2, 2, 2}[i] {
 			return fmt.Errorf("invalid shelf job %s", id)
+		}
+		if i == yardFirst {
+			prev = shelfWatch
 		}
 		q.After, q.Event, q.Goal = prev, "signal:"+id, len(j.Steps)
 		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
@@ -88,7 +92,7 @@ func (f *fieldSession) checkShelf() error {
 		}
 		for _, s := range slices.Concat(j.Steps, j.Reverse) {
 			site := f.place(s.Site)
-			if site.Kind != "toll" || !f.inShelf(site.point) || !strings.HasPrefix(site.ID, shelfPrefix) || s.Task == "" || s.Line == "" || len(s.Choices) > 2 || s.Correct < 0 || s.Correct >= len(s.Choices) || slices.Contains(s.Choices, "") {
+			if site.Kind != "toll" || !f.inShelf(site.point) || !strings.HasPrefix(site.ID, shelfPrefix) || s.Task == "" || s.Line == "" || len(s.Choices) > 2 && (i != yardScreen || s.Site != shelfPrefix+"screen") || s.Correct < 0 || s.Correct >= len(s.Choices) || slices.Contains(s.Choices, "") {
 				return fmt.Errorf("bad shelf stop %s", s.Site)
 			}
 		}
@@ -101,6 +105,9 @@ func (f *fieldSession) checkShelf() error {
 				}
 			}
 		}
+	}
+	if err := f.checkTallow(); err != nil {
+		return err
 	}
 	if err := f.checkShelfBell(); err != nil {
 		return err
@@ -137,6 +144,9 @@ func (f *fieldSession) shelfDirection(row *journalEntry, pos point) bool {
 
 func (f *fieldSession) shelfLight() int { return int(f.Seed & 1) }
 func (f *fieldSession) shelfStep(i, n int) riverStep {
+	if i >= yardFirst {
+		return f.tallowStep(i, n)
+	}
 	if i >= 3 {
 		return f.bellStep(i, n)
 	}
@@ -172,7 +182,10 @@ func (f *fieldSession) shelfBook(book []questDef) []questDef {
 	for i, j := range d.Jobs {
 		q := j.Quest
 		if !f.done(q.After) || f.activeLevel() < 20 && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
-			break
+			continue
+		}
+		if i >= yardFirst {
+			f.yardDetails(i, &q)
 		}
 		if i == 0 {
 			q.Description += " " + d.Testimony[f.shoalIndex(diveRuling)]
@@ -214,7 +227,6 @@ func (f *fieldSession) shelfCurrent(site string) (int, int) {
 		if n := f.progress(q); f.done(q.After) && f.Marks["accepted:"+q.ID] > 0 && n < q.Goal && (site == f.shelfStep(i, n).Site || i == 1 && n == 1 && site == shelfFire) {
 			return i, n
 		}
-		break
 	}
 	return -1, 0
 }
@@ -250,7 +262,7 @@ func (f *fieldSession) shelfPass(site, verb string) string {
 func (f *fieldSession) shelfCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.shelf
 	c.Quest, c.Question = d.Shelf.Name, site.Name
-	if f.bellOffer(site.ID, c, add) {
+	if f.tallowStore(site.ID, c, add) || f.bellOffer(site.ID, c, add) {
 		return c
 	}
 	switch site.ID {
@@ -302,6 +314,9 @@ func (f *fieldSession) shelfCard(site fieldSite, c *councilCard, add func(string
 	if f.Marks["retry:"+site.ID] > 0 && s.Retry != "" {
 		c.Question = s.Retry
 	}
+	if i == yardPrint && n == 0 && f.tallowHunter() {
+		add("trail", d.Yard.Hunt)
+	}
 	for k, label := range s.Choices {
 		add(f.shelfToken(i, n)+strconv.Itoa(k), label)
 	}
@@ -310,6 +325,10 @@ func (f *fieldSession) shelfCard(site fieldSite, c *councilCard, add func(string
 
 func (f *fieldSession) shelfReply(site, verb string) {
 	f.detourHost = ""
+	if strings.HasPrefix(verb, "barter:") {
+		f.tallowBarter()
+		return
+	}
 	if strings.HasPrefix(verb, "buy:") {
 		f.buyPierGood(f.secondToll.shelf.Bell.Stock, verb)
 		return
@@ -325,6 +344,11 @@ func (f *fieldSession) shelfReply(site, verb string) {
 		return
 	}
 	q := f.secondToll.shelf.Jobs[i].Quest
+	if verb == "trail" && i == yardPrint && n == 0 && f.tallowHunter() {
+		f.questItem(q.Event, 3)
+		f.Progress.Message = f.shelfStep(i, 3).Task
+		return
+	}
 	if verb == "reset" && i == 1 && n == 1 && site == shelfFire {
 		delete(f.Marks, q.Event)
 		delete(f.Marks, shelfRope)
@@ -348,6 +372,14 @@ func (f *fieldSession) shelfReply(site, verb string) {
 		return
 	case i == 7 && n == 1:
 		f.Marks[shelfKey] = k + 1
+	case i == yardScreen && n == 0:
+		if !f.tallowPull(k, s) {
+			return
+		}
+	case i == yardTar && n == 0:
+		f.Marks[tallowNets] = k + 1
+	case i == yardStall && n == 0:
+		f.Marks[tallowTrade] = k + 1
 	case k != s.Correct:
 		f.questItem("retry:"+site, 1)
 		f.Progress.Message = s.Retry

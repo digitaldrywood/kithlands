@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · A choice of taps and two ways to barter
+
+Z05.09–13 and Z06.09–13 bring the total to 342 checked briefs. In [Wrenhook and Tallow Yard](proofs/expedition-schoolandwax-CYVd5MJh/schoolandwax.webp) open the school or infirmary tap, carry water to the other door and repair the crossing. A Fen Druid can wake a bud for 20 mana. A Pine Hunter can follow a wax trail directly. The final [double ring sign and blue door](proofs/expedition-doublehoop-SCuvphjw/doublehoop.webp) mark the new barter house and the infirmary. The first browser check caught a roof turned sideways and a door whose colour contradicted the directions. Both are corrected in the follow-up.
+
+TestTallowYard, TestWrenhook, TestWakeBudCost, both formation checks and the band boundary passed. Filtered make test, validate-data and balance-sim passed for the gameplay snapshot. Tallow Yard replays took 148.5–181.5 simulated seconds with no downs. The exchange checks used staged ingredients. Neither village is accessible on ordinary level 15 saves.
+
 ## December 28 · Seven hands in the Press Yard
 
 At level 14 after salt_cove, Linn asks you to free her sister and six others. Read the [pilot’s pennants or win the payroll list](proofs/expedition-sevenhands-SxdNZsFO/sevenhands.webp) and post it for witnesses. The quiet rescue leaves a debt unpaid. The crew’s notice at the Moon Gate records the outcome. TestPressGate, TestSoundWatch, TestSaltSound, TestSaltSoundRepeat, TestSaltReachRecovery and the patrol migration passed. Browser review caught the payroll board disappearing behind the party cutaway. A second check confirmed all seven rows and the marker are visible.

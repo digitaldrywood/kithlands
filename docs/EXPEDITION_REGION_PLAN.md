@@ -229,6 +229,11 @@ The house cart at Saltglass Reach opens in the private level 20 trial. Wenna’s
 | Z05.06 wood_axle | Level 20 after .05, trial only | Compare brake shoes. Give the only bearing to the press or the pear sling. | 330 XP, 18 gold and a permanent choice of machine |
 | Z05.07 wood_pawl | Level 20 after .06, trial only | Set the winding drum to the machine’s load with three- and five-tooth strokes. Fit the matching brake shoe. | 320 XP, 19 gold |
 | Z05.08 wood_line | Level 20 after .07, trial only | Run a test cask west or a loaded pear sling east. Secure the truck and collect the first stores from Itta. | 340 XP, 23 gold, two apples or two honey and permanent two-way tram service |
+| Z05.09 wood_stile | Level 20 after .02, trial only | Follow a pupil’s detour past the flooded bank or crushed pail. Match the coat and find the route to the nurse. | 185 XP, 12 gold |
+| Z05.10 wood_bud | Level 20 after .09, trial only | Compare two listening rods to find the live spring. A Fen Druid in control may instead spend 20 mana to wake the bud. Identify the correct fork either way. | 215 XP, 14 gold |
+| Z05.11 wood_spout | Level 20 after .10, trial only | Clear the cistern and permanently direct the spout to the school or the infirmary. Label the pail for the other door. | 205 XP, 15 gold |
+| Z05.12 wood_round | Level 20 after .11, trial only | Carry water to the building left without a spout. Deliver it to the person named on the lid. | 190 XP, 13 gold and spring water or a trail ration |
+| Z05.13 wood_span | Level 20 after .12, trial only | Face the sound end of a split plank toward the full bucket, secure both banks and open the crossing. | 260 XP, 18 gold and permanent two-way use of the footbridge |
 
 ### Lantern Shelf · The Blind Quay
 
@@ -242,3 +247,8 @@ The house cart at Saltglass Reach opens in the private level 20 trial. Wenna’s
 | Z06.06 shelf_stays | Level 20 after .05, trial only | Set a brake, choose the order of the two mast fights and recover both brass tallies. | 431 XP, 29 gold |
 | Z06.07 shelf_reply | Level 20 after .06, trial only | Answer the cutter’s four flashes in reverse order. Listen for a sailor’s reply through the west speaking tube. | 360 XP, 24 gold |
 | Z06.08 shelf_bell | Level 20 after .07, trial only | Stop the pressman, disarm the copying bell and decide who keeps the patrol key. | 455 XP, 30 gold, a choice of pendants and either a supply counter or a courier lift |
+| Z06.09 shelf_wick | Level 20 after .03, trial only | Count usable wick from the grain shipment or the neighbours’ hidden supply. Light the stove for Loen’s family. | 310 XP, 20 gold |
+| Z06.10 shelf_print | Level 20 after .09, trial only | Follow wax prints under the hatch, or read the trail directly as a Pine Hunter. Drive away the soot hound and rescue the nest. | 365 XP, 22 gold |
+| Z06.11 shelf_screen | Level 20 after .10, trial only | Pull linked cords to shade all three panes without letting smoke into the nest. Check the wax wall for leaks. | 345 XP, 21 gold |
+| Z06.12 shelf_tar | Level 20 after .11, trial only | Face a pitch spitter at the rookery or drain the tar into the nets and pay the menders from your reward. | 397 XP, 25 gold or 10 gold |
+| Z06.13 shelf_yard | Level 20 after .12, trial only | Choose a bird kitchen or a smokehouse for the families staying on the cliff. Open the corresponding trade at the dipping tray. | 342 XP, 22 gold and a permanent barter for sage or mint |

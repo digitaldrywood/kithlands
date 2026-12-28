@@ -26,7 +26,7 @@ func (f *fieldSession) checkShelfBell() error {
 	d := &f.secondToll.shelf
 	b := d.Bell
 	q := d.Jobs[7].Quest
-	if q.Keepsake == nil || len(q.Keepsake.Affixes) != 2 || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || len(b.Guards) != 4 || len(b.Stock) != 2 || f.place("shelf_hut").Kind != "rest" || slices.Contains([]string{b.Slot, b.Signal, b.Miss, b.Wait, b.Lift}, "") {
+	if q.Keepsake == nil || len(q.Keepsake.Affixes) != 2 || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || len(b.Guards) != 6 || len(b.Stock) != 2 || f.place("shelf_hut").Kind != "rest" || slices.Contains([]string{b.Slot, b.Signal, b.Miss, b.Wait, b.Lift}, "") {
 		return fmt.Errorf("missing bell services")
 	}
 	for _, pair := range [][]string{b.Opening, b.Charts, b.Sources, b.Notes, b.Results, b.Rewards} {
@@ -52,6 +52,10 @@ func (f *fieldSession) checkShelfBell() error {
 func (f *fieldSession) shelfGrave(body point) fieldSite {
 	south := f.place("shelf_hut")
 	north := f.place("shelf_inn")
+	yard := f.place("shelf_tallow")
+	if yard.dist(body) < min(south.dist(body), north.dist(body)) {
+		return yard
+	}
 	if south.dist(body) < north.dist(body) {
 		return south
 	}
@@ -113,6 +117,9 @@ func (f *fieldSession) bellOffer(site string, c *councilCard, add func(string, s
 
 func (f *fieldSession) shelfToken(i, n int) string {
 	key := fmt.Sprintf("%d:%d:", i, n)
+	if i == yardScreen && n == 0 {
+		key += fmt.Sprintf("%d:", f.yardPanes())
+	}
 	if i == 6 && n == 0 {
 		key += fmt.Sprintf("%d:", f.Marks[shelfFlash])
 	}

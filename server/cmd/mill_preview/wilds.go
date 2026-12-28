@@ -734,6 +734,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	frame.Wood = f.woodState()
 	if f.inShelf(f.anchor()) {
 		frame.ShelfLight = f.Marks[shelfNight]
+		frame.ShelfTrade = f.Marks[tallowTrade]
 	}
 	pos := f.anchor()
 	if f.inCoal(pos) {

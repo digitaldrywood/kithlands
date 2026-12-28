@@ -17,9 +17,14 @@ var _trucks := []
 var _wheel: MeshInstance3D
 
 
-func _house(land, side: int) -> void:
+var _bridges := []
+var _spouts := {}
+var _sprout: MeshInstance3D
+
+
+func _house(land, side: int, ridge := false) -> void:
 	var c := Carving.new("cottage" + str(side))
-	var tint := "5b7765" if side < 0 else "954636"
+	var tint := "5b7765" if side < 0 else "296a99" if ridge else "954636"
 	var slate := "503a31" if side < 0 else "464952"
 	c.slab(Vector3(0., .1, 0.), Vector3(6.2, .34, 5.1), BARK)
 	c.slab(Vector3(0., 1.86, 0.), Vector3(5.47, 3.1, 4.56), PLASTER)
@@ -58,6 +63,11 @@ func _house(land, side: int) -> void:
 	for i in 9:
 		c.slab(Vector3(1.62, 4.05 + i * .35, -1.33), Vector3(.87, .342, .86), "76544b" if i % 2 else "926551")
 	c.slab(Vector3(1.62, 7.2, -1.33), Vector3(1.15, .27, 1.11), BARK)
+	if ridge:
+		var base := Vector3(side * 34., 0., 1713.4)
+		base.y = land.footing.height(base)
+		Salt.add(land, c, base)
+		return
 	_cottages.append(Salt.add(land, c, Vector3(side * 28., 0., 1762.2)))
 	var roots := Carving.new("tangle" + str(side))
 	for i in 7:
@@ -86,6 +96,12 @@ func refresh(state: Dictionary) -> void:
 		return
 	var moved: bool = state.stage == 3 and state.route == 2
 	var access: int = -int(state.side) if moved else int(state.side)
+	for index in _spouts:
+		_spouts[index].visible = state.get("water", 0) == index
+	for deck in _bridges:
+		deck.visible = state.get("footbridge", false)
+	if is_instance_valid(_sprout):
+		_sprout.visible = state.get("awake", false)
 	for truck in _trucks:
 		truck.visible = state.get("tram", false)
 	if is_instance_valid(_wheel):
@@ -115,7 +131,61 @@ func place(land, site: Dictionary) -> void:
 	if key == "home":
 		for side in [-1, 1]:
 			_house(land, side)
-	if key in ["swarm", "hazel", "split"]:
+	if key in ["desk", "linen"]:
+		var side := -1 if key == "desk" else 1
+		_house(land, side, true)
+		for x in [-.88, .88]:
+			c.beam(Vector3(x, 0., 0.), Vector3(x, 2.2, 0.), .109, OAK)
+		c.slab(Vector3.UP * 2.16, Vector3(2.36, .17, .19), BARK)
+		if side < 0:
+			c.slab(Vector3.UP * 1.42, Vector3(1.65, 1.23, .13), TAR)
+			for i in 5:
+				c.slab(Vector3(0., .98 + i * .21, .08), Vector3(.87 + .19 * sin(i), .038, .05), ROPE)
+		else:
+			for i in 3:
+				c.slab(Vector3(.53 * (i - 1), 1.42, 0.), Vector3(.48, 1.46, .07), "76aeb9" if i else ROPE)
+		var stream := Carving.new("water" + key)
+		var end := Vector3(1.43 * side, .46, .26)
+		stream.beam(end, end + Vector3.UP * 1.17, .064, "76c6e2")
+		stream.beam(end, end + Vector3.DOWN * .38, .337, "65b4cd")
+		_spouts[1 if side == -1 else 2] = Salt.add(land, stream, at)
+		c.beam(Vector3(1.43 * side, .01, .26), end, .32, OAK, .397)
+		c.beam(end + Vector3.UP * 1.17, Vector3(.88 * side, 1.63, .26), .105, BRASS)
+	elif key in ["west_span", "east_span"]:
+		var sign_x := 1. if key == "west_span" else -1.
+		var deck := Carving.new(key + "_deck")
+		for i in 28:
+			var x := sign_x * (.285 + .57 * i)
+			deck.slab(Vector3(x, .13, 0.), Vector3(.55, .21, 2.15), OAK if i % 2 else PINE)
+			if i % 4 == 0:
+				deck.beam(Vector3(x, -.12, -.93), Vector3(x, 1.13, -.93), .12, BARK)
+				deck.rope(Vector3(x, 1.03, -.93), Vector3(x + sign_x * 2.28, 1.03, -.93), .22, .047, ROPE)
+		_bridges.append(Salt.add(land, deck, Vector3(site.x, at.y, site.z)))
+		c.beam(Vector3.ZERO, Vector3.UP * 1.37, .19, BARK)
+		c.slab(Vector3.UP * 1.13, Vector3(1.53, .43, .18), PINE)
+	elif key in ["pool", "pail", "cup"]:
+		var r := 1.08 if key == "pool" else .46
+		for i in 12:
+			var a := TAU * i / 12.
+			c.slab(Vector3(r * sin(a), .46, r * cos(a)), Vector3(r * .493, .92, .126), TAR if r > 1. else BRASS, a)
+		c.beam(Vector3.UP * .65, Vector3.UP * .72, r * .96, "5997b1", -1., 12)
+	elif key in ["first", "last", "bud", "fork"]:
+		c.beam(Vector3.ZERO, Vector3.UP * 2.03, .18, BARK, .102)
+		for s in [-1., 1.]:
+			c.beam(Vector3.UP * 1.13, Vector3(.75 * s, 2.14, 0.), .141, BRASS if key in ["first", "last"] else OAK, .087)
+		if key == "bud":
+			var sprout := Carving.new("sprout")
+			for i in 6:
+				sprout.crag(Vector3(.6 * sin(i), 2.35, .6 * cos(i)), Vector3(.55, .37, .49), FOLIAGE)
+			_sprout = Salt.add(land, sprout, at)
+	elif key in ["stile", "ash", "ink", "slatebox"]:
+		for x in [-.79, .79]:
+			c.slab(Vector3(x, .6, 0.), Vector3(.16, 1.28, .65), BARK)
+		for y in [.4, 1.18]:
+			c.slab(Vector3.UP * y, Vector3(2.19, .16, .67), OAK)
+		if key in ["ink", "slatebox"]:
+			c.slab(Vector3.UP * 1.51, Vector3(.82, .55, .6), TAR)
+	elif key in ["swarm", "hazel", "split"]:
 		c.beam(Vector3.DOWN * .17, Vector3.UP * 1.87, .27, BARK, .17)
 		for i in 7:
 			var tip := Vector3(sin(i * 2.4) * 1.28, 2.36 + .64 * sin(i), cos(i * 2.4) * 1.15)

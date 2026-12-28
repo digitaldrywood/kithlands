@@ -20,7 +20,7 @@ func pilotWoodYard(p *pilgrimage, dir string, homes, machine int) {
 	mintGuide(p, "wood_burr", c.f.woodCradle(false), true)
 	pierChoice(c, c.f.woodCradle(false), ":cross")
 	pierChoice(c, westTruck, ":leave")
-	for i := 3; i < len(d.Jobs); i++ {
+	for i := 3; i < 8; i++ {
 		j := d.Jobs[i]
 		q := j.Quest
 		c.acceptQuest(q.ID)

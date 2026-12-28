@@ -57,9 +57,44 @@ static func position_for(site: Dictionary) -> Vector3:
 
 var _signal: MeshInstance3D
 var _glow: Light3D
+var _signs := {}
 
 
-func refresh(setting: int) -> void:
+func _shed(land) -> void:
+	var base := Vector3(78., 0., 2041.)
+	base.y = land.footing.height(base)
+	var c := Carving.new("wick shed")
+	for x in [-2.63, 0., 2.63]:
+		for z in [-1.52, 1.52]:
+			c.beam(Vector3(x, -.19, z), Vector3(x, 2.68, z), .138, OAK)
+			c.beam(Vector3(x, 1.95, z), Vector3(x + .76 * signf(-x), 2.67, z), .089, BRASS)
+	for row in 11:
+		c.slab(Vector3(0., .12 + .232 * row, -1.51), Vector3(5.31, .226, .14), OAK if row % 3 else "86512f")
+	for side in [-1., 1.]:
+		for row in 7:
+			var p := Vector3(0., 2.62 + row * .2, side * (1.98 - row * .319))
+			c.slab(p, Vector3(.51, .13, 6.21), LACQUER if row % 2 else "355059", PI * .5, .54 * side)
+		c.beam(Vector3(3.05 * side, 2.51, 2.09), Vector3(3.05 * side, 4., 0.), .112, OAK)
+	for y in [.22, 1.26, 2.57]:
+		c.slab(Vector3(0., y, 1.46), Vector3(5.5, .121, .52), OAK)
+	for i in 13:
+		var start := Vector3(.38 * i - 2.36, 1.31, 1.51)
+		c.beam(start, start + Vector3.UP * (.42 + .17 * sin(i)), .097, IVORY)
+	Salt.add(land, c, base)
+	land.lamp(base.x, base.z + 1.76, Color("ffaf55"), 1.45, 1.89)
+	for i in [1, 2]:
+		var signboard := Carving.new("barter" + str(i))
+		signboard.slab(Vector3(0., 2.32, 1.94), Vector3(1.82, 1.03, .15), "697936" if i == 1 else "397f78")
+		for x in [-.28, .28]:
+			for j in 12:
+				var a := TAU * j / 12.
+				signboard.slab(Vector3(x + .36 * cos(a), 2.32 + .36 * sin(a), 2.04), Vector3(.095, .2, .08), BRASS, 0., a)
+		_signs[i] = Salt.add(land, signboard, base)
+
+
+func refresh(setting: int, trade: int) -> void:
+	for i in _signs:
+		_signs[i].visible = trade == i
 	if is_instance_valid(_signal):
 		_signal.visible = setting == 1
 		_glow.visible = _signal.visible
@@ -134,15 +169,51 @@ func place(land, site: Dictionary) -> void:
 			c.beam(Vector3(-1.55, 4.53, 0.), Vector3(1.55, 4.53, 0.), .118, OAK)
 			for j in 6:
 				c.slab(Vector3(j * .42 - 1.05, 3.47, .21 + .22 * sin(j)), Vector3(.445, 2., .06), IVORY if j in [1, 4] else LACQUER)
-		"shutters", "cage", "cargo":
+		"wick", "tray":
+			if key == "wick":
+				_shed(land)
+			for side in [-1., 1.]:
+				c.slab(Vector3(.86 * side, .55, 0.), Vector3(.16, 1.14, 1.14), OAK)
+				c.slab(Vector3(0., 1.15, .47 * side), Vector3(2.1, .31, .1), BRASS)
+			c.slab(Vector3.UP, Vector3(2.11, .17, 1.02), OAK)
+			c.slab(Vector3.UP * 1.09, Vector3(2.06, .09, .9), "fcc56c")
+			if key == "wick":
+				c.beam(Vector3(0., 1.17, 0.), Vector3(0., 2.54, 0.), .109, BRASS)
+				c.slab(Vector3.UP * 1.42, Vector3(1.83, .17, .78), OAK)
+				c.slab(Vector3.UP * 2.36, Vector3(2.37, .11, .13), OAK)
+			else:
+				for i in 7:
+					var wax := Vector3(.241 * i - .7, 1.11, .16)
+					c.beam(wax, wax + Vector3.UP * .68, .077, IVORY)
+					c.beam(wax + Vector3.UP * .68, wax + Vector3.UP * .77, .014, OAK)
+		"hatch":
+			for i in 8:
+				c.slab(Vector3(.33 * i - 1.16, .147 * i + .07, -.44), Vector3(.37, .15, 1.34), OAK)
+			for x in [.28, 1.21]:
+				c.slab(Vector3(x, .45, -.36), Vector3(.09, .9, 1.13), LACQUER)
+			c.slab(Vector3(.76, .34, .16), Vector3(.86, .64, .12), OAK)
+			c.slab(Vector3(.76, .37, .24), Vector3(.42, .1, .11), BRASS)
+		"print":
+			for i in 5:
+				c.slab(Vector3(0., .24 + i * .46, -.54), Vector3(3.3, .45, .55), STONE[i])
+			for i in 4:
+				for j in [-1., 0., 1.]:
+					var toe := Vector3(.61 * i - .95, .04, .75 - .21 * i)
+					c.beam(toe, toe + Vector3(.21, 0., .19 * j), .065, "ffcb54", .018)
+		"roosting":
+			for i in 9:
+				c.beam(Vector3.UP * (.373 * i), Vector3.UP * (.373 * i + .36), .89 - .04 * i, STONE[i % 5], .86 - .04 * i, 8)
+			for i in 2:
+				c.slab(Vector3(0., .43 + .48 * i, .82), Vector3(.69, .44, .09), LACQUER)
+		"shutters", "cage", "cargo", "screen", "cagelet":
 			for x in [-.96, .96]:
 				c.beam(Vector3(x, 0., 0.), Vector3(x, 2.36, 0.), .125, OAK)
 			for y in [.58, 2.34]:
 				c.slab(Vector3.UP * y, Vector3(2.38, .183, .93), OAK)
-			if key == "shutters":
+			if key in ["shutters", "screen"]:
 				for j in 4:
 					c.slab(Vector3.UP * (.85 + j * .41), Vector3(1.81, .36, .112), BRASS if j % 2 else LACQUER)
-			elif key == "cage":
+			elif key in ["cage", "cagelet"]:
 				for j in 9:
 					c.beam(Vector3(.21 * j - .84, .59, .37), Vector3(.21 * j - .84, 2.34, .37), .038, BRASS)
 				_star(c, Vector3.UP * .52, .76)

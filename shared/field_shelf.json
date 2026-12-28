@@ -19,7 +19,10 @@
     {"id":"shelf_cleat","district":"shelf","kind":"road","wild":true,"name":"Lee Mast","x":60,"z":2051,"w":11,"d":65},
     {"id":"shelf_foot","district":"shelf","kind":"road","wild":true,"name":"The Two Stays","x":0,"z":2078,"w":132,"d":11},
     {"id":"shelf_cage","district":"shelf","kind":"road","wild":true,"name":"Courier Spur","x":8,"z":2066,"w":22,"d":9},
-    {"id":"shelf_drum","district":"shelf","kind":"clearing","wild":true,"name":"The Customs Bell","x":0,"z":2100,"w":20,"d":20}
+    {"id":"shelf_drum","district":"shelf","kind":"clearing","wild":true,"name":"The Customs Bell","x":0,"z":2100,"w":20,"d":20},
+    {"id":"shelf_yardwalk","district":"shelf","kind":"road","wild":true,"name":"Candle Road","x":40,"z":2048,"w":68,"d":10},
+    {"id":"shelf_green","district":"shelf","kind":"clearing","wild":true,"name":"Tallow Yard","x":83,"z":2047,"w":36,"d":26},
+    {"id":"shelf_hood","district":"shelf","kind":"road","wild":true,"name":"Wick Walk","x":87,"z":2048,"w":12,"d":86}
   ],
   "blocks":[],
   "sites":[
@@ -43,7 +46,16 @@
     {"id":"toll_pier_shelf_tack","kind":"toll","prop":"Planks","name":"Weather mast","wild":true,"x":-60,"z":2078},
     {"id":"toll_pier_shelf_cleat","kind":"toll","prop":"Planks","name":"Lee mast","wild":true,"x":60,"z":2078},
     {"id":"toll_pier_shelf_cage","kind":"toll","prop":"Planks","name":"Courier cage","wild":true,"x":14,"z":2066},
-    {"id":"toll_pier_shelf_drum","kind":"toll","prop":"Planks","name":"Customs bell","wild":true,"x":0,"z":2100}
+    {"id":"toll_pier_shelf_drum","kind":"toll","prop":"Planks","name":"Customs bell","wild":true,"x":0,"z":2100},
+    {"id":"shelf_loen","kind":"npc","prop":"npc","race":"alden","name":"Loen, candle maker","wild":true,"x":78,"z":2046},
+    {"id":"shelf_tallow","kind":"rest","prop":"Kettle","name":"Tallow Yard stove","wild":true,"x":84,"z":2053},
+    {"id":"toll_pier_shelf_wick","kind":"toll","prop":"Planks","name":"Wick press","wild":true,"x":74,"z":2039},
+    {"id":"toll_pier_shelf_hatch","kind":"toll","prop":"Planks","name":"Hatch under the stairs","wild":true,"x":86,"z":2026},
+    {"id":"toll_pier_shelf_print","kind":"toll","prop":"Planks","name":"Wax prints","wild":true,"x":97,"z":2039},
+    {"id":"toll_pier_shelf_screen","kind":"toll","prop":"Planks","name":"Smoke screen","wild":true,"x":95,"z":2053},
+    {"id":"toll_pier_shelf_tray","kind":"toll","prop":"Planks","name":"Dipping tray","wild":true,"x":76,"z":2055},
+    {"id":"toll_pier_shelf_cagelet","kind":"toll","prop":"Planks","name":"The rookery","wild":true,"x":87,"z":2085},
+    {"id":"toll_pier_shelf_roosting","kind":"toll","prop":"Planks","name":"Cold chimney","wild":true,"x":87,"z":2011}
   ],
   "patrols":[
     {"id":"shelf_gust","kind":"bat","name":"Rope thief","livery":"b38a52","level":20,"bonusHP":280,"x":-70,"z":1994,"to_x":-74,"to_z":1995,
@@ -54,7 +66,9 @@
     {"id":"shelf_beak","name":"Seal pecker","kind":"bat","level":20,"bonusHP":260,"x":14,"z":2066,"to_x":16,"to_z":2065,"livery":"a68c58","opener":{"name":"Stamp dive","warning":"Step out. The bird needs time to lift the seal again.","reach":7,"radius":3,"windup":2.33,"impact":8,"recovery":2.25,"travel":0.55,"landing":1.1}},
     {"id":"shelf_warden","name":"Weather mast extortionist","kind":"goblin","level":20,"bonusHP":315,"x":-61,"z":2078,"to_x":-59,"to_z":2077,"livery":"b79556","opener":{"name":"Barbed bolt","warning":"Guard or sidestep the hook to avoid a second volley.","reach":7,"radius":3.35,"windup":2.43,"impact":5,"recovery":1.9,"cue":"bolt"},"followUp":{"name":"Splinter screen","cue":"scatter","warning":"Guard or clear the loose barbs.","windup":2.2,"radius":4.15,"impact":3}},
     {"id":"shelf_hound","name":"Stay hound","kind":"wolf","level":20,"bonusHP":296,"x":61,"z":2078,"to_x":60,"to_z":2076,"livery":"bd9773","opener":{"name":"Snapping lead","warning":"Sidestep the leap. A clean hit leads to a bite.","reach":7,"radius":2.8,"windup":2.13,"travel":0.42,"landing":1.14,"impact":6,"recovery":2.3},"followUp":{"name":"Tether bite","warning":"Guard the bite to keep your healing.","windup":1.9,"radius":2.8,"impact":4,"woundOnHit":true}},
-    {"id":"shelf_press","name":"Bell pressman","kind":"goblin","level":20,"bonusHP":345,"x":1,"z":2100,"to_x":-2,"to_z":2101,"livery":"956949","opener":{"name":"Swinging clapper","warning":"Move clear. A blocked blow still shakes the bell.","windup":2.62,"radius":3.55,"reach":7,"recovery":2.1,"impact":6,"followOnBlock":true},"followUp":{"name":"Cracked lip","warning":"Move beyond the wider ring or guard.","windup":2.4,"radius":4.42,"impact":4}}
+    {"id":"shelf_press","name":"Bell pressman","kind":"goblin","level":20,"bonusHP":345,"x":1,"z":2100,"to_x":-2,"to_z":2101,"livery":"956949","opener":{"name":"Swinging clapper","warning":"Move clear. A blocked blow still shakes the bell.","windup":2.62,"radius":3.55,"reach":7,"recovery":2.1,"impact":6,"followOnBlock":true},"followUp":{"name":"Cracked lip","warning":"Move beyond the wider ring or guard.","windup":2.4,"radius":4.42,"impact":4}},
+    {"id":"shelf_soot","name":"Soot hound","kind":"wolf","level":20,"bonusHP":295,"x":87,"z":2010,"to_x":84,"to_z":2013,"livery":"9e7559","opener":{"name":"Chimney rush","warning":"Dodge the charge or guard against a second bite.","reach":7,"radius":3.05,"windup":2.3,"impact":6,"recovery":2.1,"travel":0.5,"landing":1.15},"followUp":{"name":"Coal tooth","warning":"Clear the hound’s jaws or guard to preserve healing.","windup":1.9,"radius":2.4,"impact":4,"woundOnHit":true}},
+    {"id":"shelf_pitch","name":"Pitch spitter","kind":"slime","level":20,"bonusHP":318,"x":87,"z":2086,"to_x":89,"to_z":2082,"livery":"8e6d43","opener":{"name":"Hot pitch","warning":"Move early. A blocked shot leaks pitch through the grate.","windup":2.35,"radius":2.75,"reach":7,"recovery":2,"impact":7,"followOnBlock":true},"followUp":{"name":"Burning grate","warning":"Leave the spreading fire or guard.","windup":2.48,"radius":4.5,"impact":6}}
   ],
   "locked":"Show a Saltglass ruling and reach level 20 for passage.",
   "cross":"Board for the Blind Quay",
@@ -124,11 +138,46 @@
      "steps":[
        {"site":"toll_pier_shelf_drum","task":"Defeat the pressman at the customs bell beyond the courier cage.","line":"A thin wire joins the clapper to a sheet of copying paper. Every stroke prints a fresh mark.","choices":["Cut the wire before lifting the clapper","Strike the bell"],"retry":"A fresh mark appears. Cut the wire first."},
        {"site":"toll_pier_shelf_shutters","task":"Decide who keeps the key at the shutter board. This is permanent.","line":"Publish the accounts and the guild will open the grain counter. Hand the key to the families and they’ll run a passenger line from the plotting table to the shutter board.","choices":["Post the captains’ accounts","Give the families the key"]}
+     ]},
+    {"quest":{"id":"shelf_wick","level":20,"npc":"shelf_loen","name":"Our last inch of candle","xp":310,"gold":20,"icon":"bag","description":"Loen • They keep asking how it felt to come ashore. It felt cold. We’ve got six children in one room, a stove we can’t light and a box of candles someone dipped in seawater. Let’s see what we can save.","returnNote":"Tell Loen how many candles will burn.","readyLine":"Enough to get the stove going. Hold the first one up to the wall. Someone’s left tracks in the wax.","benefit":"Light the stove without wasting dry wick."},
+     "steps":[
+       {"site":"toll_pier_shelf_wick","task":"Examine the grain crew’s wick press north of Loen.","line":"Two rolls have washed up in the grain bags. Each roll makes four candles. The two ends nearest the sea are soaked.","choices":["Cut away the two wet ends"]},
+       {"site":"toll_pier_shelf_tray","task":"Set the dry wicks in the tray south of Loen.","line":"Two rolls of four. Leave two holes empty for the wet ends.","choices":["Light six","Light eight"],"retry":"Two ends are soaked. Leave them out."}
+     ],
+     "reverse":[
+       {"site":"toll_pier_shelf_hatch","task":"Check the stash in the hatch north of Tallow Yard.","line":"No grain boat tonight. A neighbour has pushed six dry wicks through the hatch, two tied together for the smoke signal.","choices":["Leave the tied pair alone"]},
+       {"site":"toll_pier_shelf_tray","task":"Take the loose wicks to the tray south of Loen.","line":"Six dry wicks came through. The tied pair belongs to the lookout.","choices":["Light six","Light four"],"correct":1,"retry":"Leave the signal pair for the lookout."}
+     ]},
+    {"quest":{"id":"shelf_print","level":20,"npc":"shelf_loen","name":"Little feet in the wax","xp":365,"gold":22,"icon":"bow","description":"Loen • My boy swears he saw a bird get into the stove. There’s a chimney full of soot up north. If a nest fell down it, I’d like to know before we light the fire.","returnNote":"Bring the nest down to Loen.","readyLine":"A sand martin. We used to have them nesting over our door. Come look at this one’s wing.","benefit":"Rescue a nest before the first fire."},
+     "steps":[
+       {"site":"toll_pier_shelf_print","task":"Inspect the wax prints at the northeast wall. Pine Hunters can follow them directly.","line":"Three long toes and one short spur. The prints fade where the wax hardens.","choices":["Lift a print with paper"]},
+       {"site":"toll_pier_shelf_wick","task":"Press the paper into wax at the wick press.","line":"The short spur marks the heel. The three longer toes point north.","choices":["Follow the short spur","Follow the three toes"],"correct":1,"retry":"A bird walks toward its long toes."},
+       {"site":"toll_pier_shelf_hatch","task":"Listen under the north hatch for the chicks.","line":"A thin whistle comes from above. The little claw marks stop at the chimney flue.","choices":["Climb to the flue"]},
+       {"site":"toll_pier_shelf_roosting","task":"Defeat the soot hound by the cold chimney at the north end of Wick Walk.","line":"Three chicks cling to a cup of mud. A loose brick supports the whole nest.","choices":["Lift the brick and nest together","Pull the nest loose"],"retry":"The mud cracks. Support it from below."}
+     ]},
+    {"quest":{"id":"shelf_screen","level":20,"npc":"shelf_loen","name":"A window for the smoke","xp":345,"gold":21,"icon":"charm","description":"Loen • The martin will heal if I can keep her warm. The patrol can see a fire from three miles out. There’s an old smoke hood against the east wall. Set all three panes to shade before I strike a match.","returnNote":"Show Loen that no light escapes.","readyLine":"I can put my hand on the bricks and feel the heat. From outside, you’d swear no one lived here.","benefit":"Warm the nest without giving away the yard."},
+     "steps":[
+       {"site":"toll_pier_shelf_screen","task":"Shade all three panes at the east wall.","line":"The outer cords turn a pair. The short cord turns only the middle pane.","choices":["Turn the left pair","Turn the middle pane","Turn the right pair"]},
+       {"site":"toll_pier_shelf_print","task":"Check the wax wall beside the smoke screen for leaks.","line":"The wall is warm. The wax is still firm. No bar of light falls across it.","choices":["Give Loen the all clear"]}
+     ]},
+    {"quest":{"id":"shelf_tar","level":20,"npc":"shelf_loen","name":"The empty rookery","xp":397,"gold":25,"icon":"bag","description":"Loen • That martin came in under a wingful of tar. Something’s spitting the stuff through the southern grate. We can drain it first, but then the tide will carry it straight into the nets.","returnNote":"Return the martin’s leg ring to Loen.","readyLine":"Look. The number on that ring matches the one I gave the warden last spring. The birds found a way here before we did.","benefit":"Clear the rookery and decide who pays for the damage."},
+     "steps":[
+       {"site":"toll_pier_shelf_screen","task":"Plan the approach at the smoke screen.","line":"Leave the grate shut to spare the nets and face the spitter at the rookery. Open the drain to empty the nest from the safe side. The net menders will need your fee.","choices":["Protect the nets · fight","Drain and pay the menders · lose 15 gold of reward"]},
+       {"site":"toll_pier_shelf_cagelet","task":"Defeat the pitch spitter at the south end of Wick Walk.","line":"The grate is hot. A bent poker will reach the ring, but its wooden handle has splintered.","choices":["Wrap the handle before lifting","Seize the metal tip"],"retry":"The iron is hot. Use the handle."}
+     ],
+     "reverse":[
+       {"site":"toll_pier_shelf_tray","task":"Catch the ring in the dipping tray as the pitch drains.","line":"A brass ring floats up on a crust of tar. Fine mesh catches the ring. Coarse mesh lets it through.","choices":["Fit the coarse net","Fit the fine net"],"correct":1,"retry":"The holes in the coarse net are too wide."}
+     ]},
+    {"quest":{"id":"shelf_yard","level":20,"npc":"shelf_loen","name":"Room under the eaves","xp":342,"gold":22,"icon":"herb","description":"Loen • The pilot wants to take the families inland. We’ve decided to stay. I can make candles anywhere. The birds are fussy. We can keep a bird kitchen or smoke meat for the next boat. Which would you trade with?","returnNote":"Give Loen the yard key.","readyLine":"You’ll always find a light here.","benefit":"Open a permanent barter stall at the dipping tray."},
+     "steps":[
+       {"site":"toll_pier_shelf_wick","task":"Choose a permanent use for the shed beside the wick press.","line":"The bird kitchen trades wild sage for three bat wings. The smokehouse trades river mint for three wolf haunches. Only spare ingredients will be taken.","choices":["Feed the birds · sage","Stock the smokehouse · mint"]},
+       {"site":"toll_pier_shelf_tray","task":"Hang the new sign over the dipping tray.","line":"A double ring marks a Barter House. Leave the coin box shut.","choices":["Hang the double ring"]}
      ]}
   ],
+  "yard":{"night":["The grain crew brought us wick. Look at the press.","The neighbours left what they could under the hatch."],"hunt":"Pine Hunter · follow the tracks to the chimney","panes":["lit","shaded"],"dial":"Left %s · middle %s · right %s","loss":15,"nets":["The nets held. The crew sends your full fee.","The net menders took 15 gold from your fee."],"offers":[{"item":"bat_wing","gift":"sage","line":"The birds get the wings. Bring three spare bat wings to the dipping tray for wild sage."},{"item":"wolf_haunch","gift":"mint","line":"The pilot loads a string of smoked meat. Three spare wolf haunches at the tray will buy river mint."}],"rate":3,"pay":"Trade %d %s for %s","need":"%d of %d spare. Supplies promised to other jobs stay in your bag."},
   "bell":{
     "slot":"neck",
-    "guards":{"toll_pier_shelf_tack":"shelf_warden","toll_pier_shelf_cleat":"shelf_hound","toll_pier_shelf_cage":"shelf_beak","toll_pier_shelf_drum":"shelf_press"},
+    "guards":{"toll_pier_shelf_roosting":"shelf_soot","toll_pier_shelf_cagelet":"shelf_pitch","toll_pier_shelf_tack":"shelf_warden","toll_pier_shelf_cleat":"shelf_hound","toll_pier_shelf_cage":"shelf_beak","toll_pier_shelf_drum":"shelf_press"},
     "opening":["Your grain crew saw a fresh brass print on the east scale this morning.","With the fire hooded, the only sound was the west bell. The clapper’s been wrapped in felt since spring."],
     "charts":["The pilot lost her charts on the way up. We’ll have to listen through the wind.","The pilot’s charts identify the watch that sent the call."],
     "sources":["Wind off the reef","Pilot’s watch notes"],

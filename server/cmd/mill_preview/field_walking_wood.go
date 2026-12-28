@@ -20,6 +20,7 @@ const (
 )
 
 type walkingWood struct {
+	Ridge     wrenhook
 	Yard      southernYard
 	Habitat   habitat
 	Circle    streetCircle
@@ -37,6 +38,7 @@ type walkingWood struct {
 
 type woodView struct {
 	woodYardView
+	woodRidgeView
 	Side    int  `json:"side"`
 	Route   int  `json:"route"`
 	Stage   int  `json:"stage"`
@@ -70,6 +72,9 @@ func (f *fieldSession) initWood(dir string) error {
 		q := &j.Quest
 		if q.ID != "wood_"+row.key || q.Level != 20 || q.Name == "" || q.XP < 1 || q.Gold < 1 || q.Description == "" || q.ReturnNote == "" || q.Benefit == "" || q.ReadyLine == "" || len(j.Steps) != row.steps || len(j.Reverse) != row.other {
 			return fmt.Errorf("invalid wood job %s", row.key)
+		}
+		if q.ID == "wood_stile" {
+			prev = "wood_sills"
 		}
 		q.After, q.Event, q.Goal = prev, "walk:"+row.key, len(j.Steps)
 		prev = q.ID
@@ -113,7 +118,10 @@ func (f *fieldSession) checkWood() error {
 			}
 		}
 	}
-	return f.checkYard()
+	if err := f.checkYard(); err != nil {
+		return err
+	}
+	return f.checkWrenhook()
 }
 
 func (f *fieldSession) woodIndex() int {
@@ -132,7 +140,7 @@ func (f *fieldSession) woodState() *woodView {
 		return nil
 	}
 	d := &f.secondToll.wood
-	v := &woodView{woodYardView: f.yardState(), Side: f.woodIndex()*2 - 1, Route: f.Marks[woodRoute], Seconds: f.woodSeconds(), Open: f.woodOpen()}
+	v := &woodView{woodYardView: f.yardState(), woodRidgeView: f.ridgeState(), Side: f.woodIndex()*2 - 1, Route: f.Marks[woodRoute], Seconds: f.woodSeconds(), Open: f.woodOpen()}
 	switch {
 	case v.Open:
 		v.Stage = 3
@@ -174,6 +182,9 @@ func (f *fieldSession) woodStep(i, n int) riverStep {
 	side, route := f.woodIndex(), f.Marks[woodRoute]
 	j := d.Jobs[i]
 	s := j.Steps[n]
+	if i >= 8 {
+		return f.ridgeStep(i, n)
+	}
 	if i >= 3 {
 		return f.yardStep(i, n)
 	}
@@ -230,7 +241,9 @@ func (f *fieldSession) woodBook(book []questDef) []questDef {
 			s := f.woodStep(i, n)
 			q.To, q.Objective = s.Site, s.Task
 		}
-		if i >= 3 {
+		if i >= 8 {
+			f.ridgeText(i, &q)
+		} else if i >= 3 {
 			f.yardText(i, &q)
 		}
 		book = append(book, q)
@@ -267,6 +280,8 @@ func (f *fieldSession) woodCradle(south bool) string {
 func (f *fieldSession) woodCross(id string) (string, string) {
 	d := &f.secondToll.wood
 	switch id {
+	case westSpan, eastSpan:
+		return f.ridgeSpan(id)
 	case westTruck, eastTruck:
 		return f.yardRide(id)
 	case woodCart:
@@ -372,7 +387,15 @@ func (f *fieldSession) woodReply(site, verb string) {
 			continue
 		}
 		f.dirty = true
-		if i == 6 && n == 1 {
+		if i == 9 && n == 0 && k == 1 {
+			if !f.wakeBud() {
+				return
+			}
+			n += 2
+			f.questItem(q.Event, 2)
+		} else if i == 10 && n == 1 {
+			f.Marks[woodWater] = k + 1
+		} else if i == 6 && n == 1 {
 			if !f.turnYard(k) {
 				f.detourHost = site
 				return
@@ -387,7 +410,10 @@ func (f *fieldSession) woodReply(site, verb string) {
 			f.Progress.Message = s.Retry
 			return
 		}
-		if i >= 3 && !f.fitYard(i, n, site) {
+		if i == 11 && n == 2 {
+			f.give(d.Ridge.Gifts[f.ridgeOutlet()], 1)
+		}
+		if i >= 3 && i < 8 && !f.fitYard(i, n, site) {
 			return
 		}
 		delete(f.Marks, "retry:"+site)

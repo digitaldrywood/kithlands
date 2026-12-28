@@ -21,6 +21,7 @@ var woodOrders = [...]struct {
 }{
 	{"rings", 3, 0}, {"sills", 4, 3}, {"grate", 3, 0},
 	{"burr", 3, 3}, {"hoop", 4, 2}, {"axle", 3, 0}, {"pawl", 3, 0}, {"line", 4, 3},
+	{"stile", 3, 3}, {"bud", 4, 0}, {"spout", 3, 1}, {"round", 3, 3}, {"span", 3, 2},
 }
 
 type southernYard struct {
