@@ -65,6 +65,8 @@ func _blend(z: float) -> float:
 func _elevation(p: Vector2, shore: float, bank: float) -> float:
 	if bank < 0.35:
 		return -0.022
+	if _world.has("choir") and _rectangle(_world.choir).has_point(p):
+		return -.022 - 1.24 * shore
 	if _world.has("mint") and _rectangle(_world.mint).has_point(p):
 		return -.022 - 1.24 * shore
 	var ridge := smoothstep(0.35, 9.0, bank)
@@ -99,6 +101,22 @@ func sheltered(at: Vector3) -> bool:
 
 
 func _floor_zones(corner: Vector2, points: PackedVector3Array, districts: PackedVector2Array, colors: PackedColorArray) -> void:
+	if _world.has("choir") and _rectangle(_world.choir).intersects(Rect2(corner, Vector2.ONE * TILE)):
+		var bounds := _rectangle(_world.choir)
+		var coke := Color("322f32").srgb_to_linear()
+		var brick := Color("954f34").srgb_to_linear()
+		var bronze := Color("c08549").srgb_to_linear()
+		for index in points.size():
+			var p := Vector2(points[index].x, points[index].z)
+			if not bounds.has_point(p):
+				continue
+			var rail := minf(absf(p.x), minf(absf(p.y - 1255.), absf(p.y - 1282.)))
+			var bay := minf(absf(p.x), absf(absf(p.x) - 48.))
+			var warm := smoothstep(1228., 1255., p.y) * (.52 + .44 * _growth.get_noise_2dv(p))
+			var tint := coke.lerp(brick, warm * (1. - smoothstep(9., 18., bay)))
+			tint = tint.lerp(bronze, .6 * (1. - smoothstep(.1, .82, absf(rail - 2.))))
+			districts[index] = Vector2(1.5, -2.)
+			colors[index] = Color(tint.r, tint.g, tint.b, colors[index].a)
 	if _world.has("coal") and _rectangle(_world.coal).intersects(Rect2(corner, Vector2.ONE * TILE)):
 		var bounds := _rectangle(_world.coal)
 		var ash := Color("4b4540").srgb_to_linear()
@@ -241,6 +259,9 @@ func _station(site: Dictionary) -> void:
 		return
 	if site.id == "salt_clerk":
 		preload("res://wild_salt.gd").customs(self, site)
+	if site.id.begins_with("toll_pier_choir_"):
+		preload("res://wild_choir.gd").place(self, site)
+		return
 	if site.id.begins_with("toll_pier_sow_"):
 		preload("res://wild_soundings.gd").place(self, site)
 		return
@@ -549,11 +570,65 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 	_stream(p)
 
 
+func _kiln_bays(tile: Rect2) -> void:
+	var brick := ["64352b", "874831", "552e29", "9a5033"]
+	for row in [Vector2(0, 1216), Vector2(-48, 1242), Vector2(48, 1242), Vector2(-9, 1271), Vector2(9, 1271), Vector2(-11, 1293), Vector2(11, 1293)]:
+		if not tile.has_point(row):
+			continue
+		var c := preload("res://wild_carving.gd").new(str(row))
+		var trim := "d68d49" if row.x >= 0. else "578e89"
+		for side in [-1., 1.]:
+			var base := Vector3(side * 2.86, 0., 0.)
+			c.slab(base, Vector3(1.38, 3.3, 1.74), "30272a")
+			for i in 6:
+				c.slab(base + Vector3.UP * (1.8 + .37 * i), Vector3(.78, .355, 1.2), brick[i % 4])
+			c.slab(base + Vector3.UP * 3.78, Vector3(1.2, .24, 1.54), trim)
+			c.beam(base + Vector3(0., .24, .77), base + Vector3(0., 3.75, .77), .108, trim)
+		c.arch(Vector3.UP * 3.9, 2.46, .84, 1.34, brick)
+		c.arch(Vector3(0., 3.9, .71), 2.56, .11, .12, [trim])
+		for i in 7:
+			var x := (i - 3) * .56
+			var top := 5.96 - x * x * .24
+			c.beam(Vector3(x, 1.46, 0.), Vector3(x, top, 0.), .245, "473b36")
+			c.beam(Vector3(x, top - .12, 0.), Vector3(x, top, 0.), .3, trim)
+			c.slab(Vector3(x, top - .57, .25), Vector3(.24, .37, .08), "fc9238")
+		c.slab(Vector3.ZERO, Vector3(6., 3., 1.2), "4b3c38")
+		preload("res://wild_salt.gd").add(self, c, Vector3(row.x, 0., row.y))
+	for side in [-1., 1.]:
+		for cell in [Vector2(16, 1228), Vector2(14, 1245), Vector2(14, 1266), Vector2(32, 1248), Vector2(32, 1262), Vector2(48, 1241), Vector2(63, 1255), Vector2(55, 1274), Vector2(30, 1289), Vector2(16, 1293), Vector2(26, 1314), Vector2(14, 1336)]:
+			var at := Vector2(cell.x * side, cell.y)
+			if not tile.has_point(at):
+				continue
+			var form := preload("res://wild_carving.gd").new(str(at))
+			var heat := "ff8b36" if side > 0. else "56a3a3"
+			var tall := 5.8 if cell.y < 1300. else 8.2
+			form.slab(Vector3.UP * .06, Vector3(3.2, 3.3, 3.1), "373038")
+			for row in 7:
+				var y := 1.84 + row * .38
+				form.slab(Vector3.UP * y, Vector3(2.7, .37, 2.65), brick[row % 4])
+			for edge in [-1., 1.]:
+				form.slab(Vector3(edge * 1.22, 2.3, 1.34), Vector3(.12, 4.6, .12), "b6834a")
+				form.slab(Vector3(0., 2.8, edge * 1.34), Vector3(1.6, 2., .1), "2c2423")
+				for n in 4:
+					form.slab(Vector3((n - 1.5) * .38, 2.8, edge * 1.41), Vector3(.13, 1.52, .11), heat)
+			form.beam(Vector3.UP * 4.3, Vector3.UP * tall, 1.33, "4b3733", .77)
+			for height in [4.31, tall - .32, tall]:
+				var r := 1.54 if height < 4.4 else .98
+				form.beam(Vector3.UP * height, Vector3.UP * (height + .18), r, "b6834a")
+			preload("res://wild_salt.gd").add(self, form, Vector3(at.x, 0., at.y))
+
+
 func _wilds(corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
 	_passages.mount(self, corner)
+	if _world.has("choir"):
+		var tile := Rect2(corner, Vector2.ONE * TILE)
+		if _rectangle(_world.choir).intersects(tile):
+			_kiln_bays(tile)
 	for i in 15:
 		for j in 15:
 			var p := corner + Vector2(i + rng.randf(), j + rng.randf()) * (TILE / 15.0)
+			if _world.has("choir") and _rectangle(_world.choir).has_point(p):
+				continue
 			if _world.has("mint") and _rectangle(_world.mint).has_point(p):
 				continue
 			if contains(scatter, p):

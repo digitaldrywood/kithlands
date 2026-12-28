@@ -1,0 +1,381 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
+const (
+	choirPrefix = "toll_pier_choir_"
+	choirHoist  = choirPrefix + "hoist"
+	choirReturn = choirPrefix + "return"
+	choirKeeper = "choir_keeper"
+	choirCall   = "choir:call"
+	choirUntil  = "choir:until"
+	choirRoof   = "choir:roof"
+)
+
+type coalChoir struct {
+	Choir struct {
+		fieldRect
+		Name, Anchor, Quest string
+		South               float64
+	}
+	Jobs                                                                                  []coalJob
+	Slot, Prize, Rise, Sink, Home, Ride, Leave, Need, Clock, Expired, Danger, Heal, Crack string
+	Repair, Shatter, Seconds                                                              int
+	Clue, Report, Tune, Switch                                                            []string
+	Phases                                                                                []fieldPhase
+}
+
+func (f *fieldSession) initKilnChoir(dir string) error {
+	if len(f.rules.Levels) < 18 {
+		return nil
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "field_coal_choir.json"))
+	if err != nil {
+		return err
+	}
+	d := &f.secondToll.coal.Choir
+	if err = json.Unmarshal(b, d); err != nil {
+		return err
+	}
+	if len(d.Jobs) != 5 || len(d.Clue) != 2 || len(d.Report) != 2 || len(d.Tune) != 2 || len(d.Switch) != 2 || len(d.Phases) != 3 || d.Choir.Name == "" || d.Choir.Anchor != choirReturn || d.Choir.South != d.Choir.Z+d.Choir.D/2 || d.Seconds <= 0 || d.Repair <= 0 || d.Shatter <= 0 || d.Ride == "" || d.Leave == "" || d.Clock == "" || d.Expired == "" || d.Heal == "" || d.Crack == "" || d.Danger == "" || d.Sink == "" || d.Rise == "" || d.Home == "" || d.Need == "" {
+		return fmt.Errorf("incomplete Choir")
+	}
+	prev := sowFinish
+	for i, id := range []string{"coal_breath", "coal_draw", "coal_interval", "coal_orr", "coal_roof"} {
+		j := &d.Jobs[i]
+		q := &j.Quest
+		if q.ID != id || q.Level != [5]int{18, 19, 19, 20, 19}[i] || q.Name == "" || q.ReadyLine == "" || q.Description == "" || q.ReturnNote == "" || q.Benefit == "" || q.XP <= 0 || q.Gold <= 0 || len(j.Steps) != [5]int{2, 3, 4, 2, 2}[i] || len(j.Reverse) != [5]int{0, 2, 2, 0, 0}[i] {
+			return fmt.Errorf("invalid Choir order %s", id)
+		}
+		q.After, q.Goal, q.Event = prev, len(j.Steps), "choir:"+id
+		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
+		if i != 3 {
+			prev = id
+		}
+	}
+	return f.mergeCoalBand("choir", b)
+}
+
+func (f *fieldSession) expandWildChart(key string, south float64) error {
+	var err error
+	var world, wild map[string]json.RawMessage
+	if err = json.Unmarshal(f.raw, &world); err != nil {
+		return err
+	}
+	if err = json.Unmarshal(world["wilderness"], &wild); err != nil {
+		return err
+	}
+	var charts []json.RawMessage
+	if err = json.Unmarshal(wild["charts"], &charts); err != nil {
+		return err
+	}
+	w := &f.wild.Wilderness
+	if len(world[key]) == 0 {
+		return fmt.Errorf("missing wilderness sheet %s", key)
+	}
+	more := south - (w.Z + w.D/2)
+	if more > 0 {
+		w.Z += more / 2
+		w.D += more
+	}
+	for k, v := range map[string]any{"z": w.Z, "d": w.D, "charts": append(charts, world[key])} {
+		if wild[k], err = json.Marshal(v); err != nil {
+			return err
+		}
+	}
+	if world["wilderness"], err = json.Marshal(wild); err != nil {
+		return err
+	}
+	f.raw, err = json.Marshal(world)
+	return err
+}
+
+func (f *fieldSession) inChoir(pos point) bool {
+	r := f.secondToll.coal.Choir.Choir
+	return r.W > 0 && r.inside(pos)
+}
+
+func (f *fieldSession) checkChoir() error {
+	d := &f.secondToll.coal.Choir
+	if len(d.Jobs) == 0 {
+		return nil
+	}
+	if err := f.expandWildChart("choir", d.Choir.South); err != nil {
+		return err
+	}
+	if f.material(d.Prize).ID == "" || f.place(choirHoist).Kind != "toll" || f.place(choirReturn).Kind != "toll" || !f.inChoir(f.place(choirReturn).point) || f.inChoir(f.place(choirHoist).point) {
+		return fmt.Errorf("invalid Choir cage")
+	}
+	for i, j := range d.Jobs {
+		if host := f.place(j.Quest.NPC); host.Kind != "npc" || f.inChoir(host.point) != (i > 0) {
+			return fmt.Errorf("invalid Choir host")
+		}
+		for _, s := range append(slices.Clip(j.Steps), j.Reverse...) {
+			if !strings.HasPrefix(s.Site, choirPrefix) || f.place(s.Site).Kind != "toll" || !f.inChoir(f.place(s.Site).point) || s.Task == "" || s.Line == "" || s.Correct < 0 || s.Correct >= len(s.Choices) || len(s.Choices) > 2 {
+				return fmt.Errorf("invalid Choir station %s", s.Site)
+			}
+		}
+	}
+	for i, p := range d.Phases {
+		if p.Name == "" || p.Levy.Warning == "" || p.Radius <= 0 || p.Frequency < 1 || p.Interval <= 0 || p.Windup <= 0 || p.Threshold <= 0 || i > 0 && d.Phases[i-1].Threshold <= p.Threshold {
+			return fmt.Errorf("invalid Choir strike")
+		}
+	}
+	if len(f.rules.Levels) < 20 {
+		return nil
+	}
+	q := d.Jobs[3].Quest
+	if d.Slot == "" || q.Keepsake == nil || q.Quality < 1 || q.Quality >= len(f.economy.Rarities) || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == choirKeeper && p.Level == 20 && f.inChoir(p.point) }) {
+		return fmt.Errorf("invalid Choir keeper")
+	}
+	f.economy.Drops.QuestSlots[q.ID] = d.Slot
+	return nil
+}
+
+func (f *fieldSession) choirDirection(q *journalEntry, pos point) bool {
+	inside := f.inChoir(pos)
+	id, ok := strings.CutPrefix(q.Action, "use:")
+	if !ok {
+		id = q.Speaker
+	}
+	if !strings.HasPrefix(id, choirPrefix) && id != "choir_pell" || id == choirHoist {
+		if !inside {
+			return false
+		}
+		q.Local = false
+		q.via(f.place(choirReturn))
+		return true
+	}
+	q.Region = f.secondToll.coal.Choir.Choir.Name
+	q.Local = inside
+	switch {
+	case inside:
+	case f.inCoal(pos):
+		q.via(f.place(choirHoist))
+	case f.inMint(pos):
+		q.via(f.place(mintReturn))
+	case f.wild.Reach.inside(pos):
+		q.via(f.place(coalTram))
+	default:
+		f.routeToWildSite(q, f.place("salt_back"))
+	}
+	return true
+}
+
+func (f *fieldSession) choirSupply() int {
+	if f.Marks[coalWater] == 2 {
+		return 1
+	}
+	return 0
+}
+
+func (f *fieldSession) choirTime() int {
+	return max(0, int(math.Ceil((float64(f.Marks[choirUntil])-f.Elapsed*1000)/1000)))
+}
+
+func (f *fieldSession) choirStep(i, n int) riverStep {
+	d := &f.secondToll.coal.Choir
+	j := d.Jobs[i]
+	s := j.Steps[n]
+	switch i {
+	case 1:
+		if f.choirSupply() == 1 && n < 2 {
+			s = j.Reverse[n]
+		}
+	case 2:
+		tone := int(f.Seed & 1)
+		if n == 2 && f.choirTime() == 0 {
+			s = j.Steps[0]
+			s.Task = d.Expired
+		} else if (n == 1 || n == 2) && tone == 1 {
+			s = j.Reverse[n-1]
+		}
+		if n < 3 {
+			s.Line += " " + d.Tune[tone]
+		}
+		if n == 2 && f.choirTime() > 0 {
+			s.Task += " " + fmt.Sprintf(d.Clock, f.choirTime())
+		}
+	case 3:
+		s.Line += " " + d.Danger
+	}
+	return s
+}
+
+func (f *fieldSession) choirBook(book []questDef) []questDef {
+	d := &f.secondToll.coal.Choir
+	for i, j := range d.Jobs {
+		q := j.Quest
+		if q.Level > len(f.rules.Levels) || !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
+			continue
+		}
+		if i == 1 {
+			q.Description += " " + d.Clue[f.choirSupply()]
+			q.ReadyLine += " " + d.Report[f.choirSupply()]
+		}
+		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
+			q.To, q.Objective = q.NPC, q.ReturnNote
+			if k := f.Marks[choirRoof]; i == 4 && k >= 1 && k <= 2 {
+				q.Coda = d.Switch[k-1]
+				q.ReadyLine += " " + q.Coda
+			}
+		} else {
+			s := f.choirStep(i, n)
+			q.To, q.Objective = s.Site, s.Task
+		}
+		book = append(book, q)
+	}
+	return book
+}
+
+func (f *fieldSession) choirCurrent(site string) (int, int) {
+	for i, j := range f.secondToll.coal.Choir.Jobs {
+		q := j.Quest
+		if q.Level > len(f.rules.Levels) || !f.done(q.After) || f.done(q.ID) || f.Marks["accepted:"+q.ID] == 0 {
+			continue
+		}
+		if n := f.progress(q); n < q.Goal && f.choirStep(i, n).Site == site {
+			return i, n
+		}
+	}
+	return -1, 0
+}
+
+func (f *fieldSession) choirAccess() bool {
+	return f.done(sowFinish) && f.activeLevel() >= 18 && (f.done("coal_breath") || f.Marks["accepted:coal_breath"] > 0)
+}
+
+func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+	d := &f.secondToll.coal.Choir
+	c.Quest, c.Question, c.Clue = d.Choir.Name, site.Name, d.Ride
+	switch site.ID {
+	case choirHoist:
+		if f.choirAccess() {
+			add("sink", d.Sink)
+		} else {
+			c.Clue = d.Need
+			add("leave", d.Leave)
+		}
+		return c
+	case choirReturn:
+		add("rise", d.Rise)
+		if f.done("coal_roof") {
+			add("home", d.Home)
+		}
+		return c
+	}
+	i, n := f.choirCurrent(site.ID)
+	if i < 0 {
+		return nil
+	}
+	s := f.choirStep(i, n)
+	c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
+	if f.Marks["retry:"+s.Site] > 0 && s.Retry != "" {
+		c.Question = s.Retry
+	}
+	for k, label := range s.Choices {
+		add(fmt.Sprintf("%d:%d", n, k), label)
+	}
+	return c
+}
+
+func (f *fieldSession) kilnChoirReply(site, verb string) {
+	d := &f.secondToll.coal.Choir
+	dest := ""
+	switch {
+	case site == choirHoist && verb == "sink" && f.choirAccess():
+		dest = choirReturn
+	case site == choirReturn && verb == "rise":
+		dest = choirHoist
+	case site == choirReturn && verb == "home" && f.done("coal_roof"):
+		dest = coalHome
+	}
+	if dest != "" {
+		f.warpInFormation(f.place(dest).point)
+		f.Progress.Message = f.place(dest).Name
+		return
+	}
+	i, n := f.choirCurrent(site)
+	if i < 0 {
+		return
+	}
+	j := d.Jobs[i]
+	q := j.Quest
+	s := f.choirStep(i, n)
+	k := 0
+	if strings.HasSuffix(verb, ":1") {
+		k = 1
+	}
+	switch {
+	case i == 2 && n == 1:
+		f.Marks[choirUntil] = int(math.Ceil(f.Elapsed*1000)) + 1000*d.Seconds
+	case i == 2 && n == 2:
+		if f.choirTime() == 0 {
+			if site == j.Steps[0].Site {
+				f.Marks[q.Event] = 1
+				delete(f.Marks, choirUntil)
+				f.dirty = true
+				f.Progress.Message = f.choirStep(i, 1).Task
+			}
+			return
+		}
+		delete(f.Marks, choirUntil)
+	case i == 3:
+		if n == 0 {
+			f.questItem(choirCall, 1)
+			f.revivePatrol(choirKeeper)
+			f.questItem(q.Event, 1)
+		}
+		f.Progress.Message = d.Danger
+		return
+	case i == 4 && n == 0:
+		f.questItem(choirRoof, k+1)
+	case k != s.Correct:
+		f.Marks["retry:"+site] = 1
+		f.dirty = true
+		f.Progress.Message = s.Retry
+		return
+	}
+	f.questItem(q.Event, 1)
+	f.Progress.Message = q.ReturnNote
+	if n+1 < q.Goal {
+		f.Progress.Message = f.choirStep(i, n+1).Task
+	}
+}
+
+func (f *fieldSession) choirImpact(e *foeState, cast string, caught int) {
+	if e.HP <= 1 || f.Marks[choirCall] == 0 {
+		return
+	}
+	d := &f.secondToll.coal.Choir
+	if cast == d.Phases[0].Name && caught > 0 {
+		amount := min(e.MaxHP-e.HP, e.MaxHP*d.Repair*caught/100)
+		e.HP += amount
+		f.Progress.Message = fmt.Sprintf(d.Heal, amount)
+	} else if cast == d.Phases[2].Name && caught == 0 {
+		amount := min(e.HP-1, e.MaxHP*d.Shatter/100)
+		e.HP -= amount
+		f.Progress.Message = fmt.Sprintf(d.Crack, amount)
+	}
+}
+
+func (f *fieldSession) choirDrop(p *lootPile) {
+	if f.Marks[choirCall] == 0 {
+		return
+	}
+	d := &f.secondToll.coal.Choir
+	q := d.Jobs[3].Quest
+	if !f.done(q.ID) && f.progress(q) == 1 {
+		f.questItem(q.Event, 1)
+		p.Items = append(p.Items, f.lootMaterial(d.Prize, 2))
+	}
+	delete(f.Marks, choirCall)
+}

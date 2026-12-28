@@ -1,0 +1,246 @@
+package main
+
+import (
+	"fmt"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func choirPilot(t *testing.T, dir string, boss bool) *pilgrimage {
+	mk := fresh
+	water := 1
+	if boss {
+		mk = marchingTrio
+		water = 2
+	}
+	f := mk(t)
+	f.openSchool()
+	f.awardXP(10707 - f.Progress.XP)
+	f.rest(&f.Progress)
+	f.warpInFormation(f.place("salt_clerk").point)
+	for _, id := range []string{diveFinal, "coal_wind", "coal_flue", "coal_brake", "coal_water", "coal_lift", sowFinish} {
+		f.questItem("done:"+id, 1)
+	}
+	f.questItem(coalWater, water)
+	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, dodgeWarnings: true}
+	p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "choir.json")}
+	if f.place(choirHoist).ID != "" || f.inChoir(f.anchor()) {
+		t.Fatal("live Choir leak")
+	}
+	trialCheckpoint(p, dir)
+	return p
+}
+
+func TestKilnChoir(t *testing.T) {
+	dir := trialBandDir(t)
+	for i := range 2 {
+		t.Run(fmt.Sprint(i), func(t *testing.T) {
+			p := choirPilot(t, dir, i != 0)
+			pierChoice(p.campaign, coalTram, ":out")
+			pierChoice(p.campaign, choirHoist, ":leave")
+			if p.f.inChoir(p.f.anchor()) || p.f.choirAccess() || len(p.f.mesh.route(p.f.place(choirHoist).point, p.f.place(choirReturn).point)) != 0 {
+				t.Fatal("early access")
+			}
+			pilotKilnChoir(p, dir, i+1, i != 0)
+		})
+	}
+}
+
+func pilotKilnChoir(p *pilgrimage, dir string, valve int, boss bool) {
+	c := p.campaign
+	d := c.f.secondToll.coal.Choir
+	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
+	for _, i := range []int{0, 1, 2, 4, 3} {
+		j := d.Jobs[i]
+		q := j.Quest
+		if c.f.done(q.ID) || i == 3 && !boss {
+			continue
+		}
+		if c.v.Level < q.Level {
+			c.fail("underlevel " + q.ID)
+		}
+		if i != 0 && !c.f.inChoir(c.f.anchor()) {
+			pierChoice(c, choirHoist, ":sink")
+		}
+		if i > 0 {
+			p.visit("choir_bunk")
+		}
+		c.acceptQuest(q.ID)
+		if i == 0 {
+			mintGuide(p, q.ID, choirHoist, false)
+			pierChoice(c, choirHoist, ":sink")
+			trialCheckpoint(p, dir)
+		}
+		for n := range j.Steps {
+			s := c.f.choirStep(i, n)
+			mintGuide(p, q.ID, s.Site, true)
+			if i == 3 && n == 1 {
+				pilotChoirKeeper(p, s.Site)
+				break
+			}
+			choice := s.Correct
+			if i == 4 && n == 0 {
+				choice = valve - 1
+			}
+			if i == 0 && n == 1 {
+				pierChoice(c, s.Site, ":1:0")
+				if c.f.progress(q) != 1 {
+					c.fail("bad draught")
+				}
+			}
+			if i == 2 && n == 2 {
+				trialCheckpoint(p, dir)
+				if !boss {
+					for k := 0; k < 400 && c.f.choirTime() > 0; k++ {
+						c.turn("")
+					}
+					c.turn("")
+					first := j.Steps[0].Site
+					mintGuide(p, q.ID, first, true)
+					pierChoice(c, first, ":2:0")
+					if c.f.progress(q) != 1 {
+						c.fail("stale valve")
+					}
+					s = c.f.choirStep(i, 1)
+					pierChoice(c, s.Site, ":1:0")
+					s = c.f.choirStep(i, n)
+				}
+			}
+			pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, choice))
+			if c.wipes != wipes || c.f.progress(q) != n+1 {
+				c.fail("Choir step " + s.Site)
+			}
+			if n == 0 {
+				trialCheckpoint(p, dir)
+			}
+		}
+		if i == 0 {
+			mintGuide(p, q.ID, choirReturn, false)
+			pierChoice(c, choirReturn, ":rise")
+		}
+		mintGuide(p, q.ID, q.NPC, true)
+		c.visit(q.NPC)
+		if i == 3 {
+			c.tick("talk:" + q.ID)
+			card := c.v.Council
+			if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 {
+				c.fail("missing answering key")
+			}
+			c.turn("reply:complete:" + q.ID + ":" + card.Errand.Choices[0].ID)
+			if !c.f.done(q.ID) || c.f.PaidQuests[q.ID].GearID == "" {
+				c.fail("no collar")
+			}
+		} else {
+			c.claim(q.ID)
+		}
+		trialCheckpoint(p, dir)
+		c.t.Logf("Choir %s %d XP", q.ID, c.f.Progress.XP)
+	}
+	if c.f.Marks[choirRoof] != valve || c.f.foe(choirKeeper) != nil || c.v.Level < 20 {
+		c.fail("lost Choir progress")
+	}
+	pierChoice(c, choirReturn, ":home")
+	if !c.f.near(c.f.place(coalHome)) {
+		c.fail("wrong return")
+	}
+	c.t.Logf("Choir elite %t %.1fs XP %d to %d kills %d min HP %d%% downs %d", boss, c.f.Elapsed-start, xp, c.f.Progress.XP, c.kills-kills, c.low, c.downs)
+}
+
+func pilotChoirKeeper(p *pilgrimage, site string) {
+	c := p.campaign
+	d := c.f.secondToll.coal.Choir
+	e := c.f.foe(choirKeeper)
+	if e == nil {
+		c.fail("no warden")
+	}
+	c.input(fieldCommand{Formation: "spread"})
+	start, stock, wipes := c.f.Elapsed, c.f.count(d.Prize), c.wipes
+	pickup := c.collectNearby
+	c.collectNearby = false
+	c.input(fieldCommand{Go: true, point: c.f.place(site).point})
+	for k := 0; k < 60 && e.dist(c.f.anchor()) > 12 && !c.v.Combat; k++ {
+		c.turn("")
+	}
+	c.turn("engage:" + choirKeeper)
+	for k := 0; k < 750 && c.f.Marks[choirCall] != 0 && c.wipes == wipes; k++ {
+		if k > 20 && !c.v.Combat && len(c.f.path) == 0 {
+			c.fail("lost Orr")
+		}
+		c.fight()
+	}
+	c.t.Logf("Keeper fight %.1fs HP %v min %d%% downs %d", c.f.Elapsed-start, c.f.Progress.HP, c.low, c.downs)
+	if c.f.Marks[choirCall] != 0 || e.LootID == "" || stock != c.f.count(d.Prize) {
+		c.fail("Orr survived or automatic loot")
+	}
+	c.turn("approach-loot:" + e.LootID)
+	for k := 0; k < 80 && c.f.lootWalk != nil; k++ {
+		c.turn("")
+	}
+	c.turn("loot:" + e.LootID + ":all")
+	if c.f.count(d.Prize) < stock+2 {
+		c.fail("missing crystals")
+	}
+	c.collectNearby = pickup
+}
+
+func TestKilnChoirWipe(t *testing.T) {
+	dir := trialBandDir(t)
+	for _, walk := range []bool{false, true} {
+		t.Run(fmt.Sprint(walk), func(t *testing.T) {
+			p := choirPilot(t, dir, true)
+			f := p.f
+			f.graveyards = true
+			d := f.secondToll.coal.Choir
+			for _, j := range d.Jobs[:3] {
+				f.questItem("done:"+j.Quest.ID, 1)
+			}
+			q := d.Jobs[3].Quest
+			f.questItem("accepted:"+q.ID, 1)
+			f.questItem(q.Event, 1)
+			f.questItem(choirCall, 1)
+			f.revivePatrol(choirKeeper)
+			e := f.foe(choirKeeper)
+			if e == nil {
+				t.Fatal("boss absent")
+			}
+			f.warpInFormation(e.point)
+			e.Chasing = true
+			e.HP /= 2
+			for k := 0; k < 3; k++ {
+				f.hurt(e, f.Leader, 5000, true)
+			}
+			if !f.departed() || e.Chasing || e.HP != e.MaxHP {
+				t.Fatal("failed reset after wipe")
+			}
+			trialCheckpoint(p, dir)
+			f = p.f
+			f.graveyards = true
+			if !f.departed() || f.foe(choirKeeper) == nil || f.progress(q) != 1 {
+				t.Fatal("lost encounter on reload")
+			}
+			if walk {
+				pulse(f, fieldCommand{Action: "recovery:release"})
+				if f.anchor() != f.place(choirReturn).point {
+					t.Fatal("outside Choir after release")
+				}
+				pulse(f, fieldCommand{Action: "recovery:walk"})
+				waitFor(t, f, f.canReclaim)
+				pulse(f, fieldCommand{Action: "recovery:reclaim"})
+				if f.departed() || f.ReturningGrace <= 0 {
+					t.Fatal("cannot reclaim")
+				}
+			} else {
+				pulse(f, fieldCommand{Action: "recovery:revive"})
+				if f.Afterlife == nil || f.Afterlife.Stage != "weak" || f.anchor() != f.place(choirReturn).point {
+					t.Fatal("wrong revival")
+				}
+				use(t, f, choirReturn)
+				f.reply("reply:toll:" + choirReturn + ":rise")
+				if f.inChoir(f.anchor()) {
+					t.Fatal("trapped after wipe")
+				}
+			}
+		})
+	}
+}

@@ -275,6 +275,9 @@ func (c *campaign) input(cmd fieldCommand) {
 	if c.guardian != nil {
 		c.guardian.observe(c.f, c.v, v, wiped)
 	}
+	if c.v.Level > 0 && v.Level > c.v.Level {
+		c.t.Logf("Level crossing %d to %d at %.1fs, combat %.1fs, %d encounters, %d wins, %d XP, %d gold, %d actions, %.0fm walked, party %d", c.v.Level, v.Level, c.f.Elapsed, float64(c.combat)*fieldPulse.Seconds(), c.encounters, c.kills, v.XP, v.Gold, c.actions, c.walked, c.f.Progress.Size)
+	}
 	c.v = v
 }
 

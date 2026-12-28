@@ -174,3 +174,8 @@ The western households and the workers at the eastern pans both have a stake in 
 | Z04.19 coal_coil | Level 17 after .18, trial only | Retrieve the glass coil with tongs and get it past the robber. | 505 XP, 23 gold |
 | Z04.20 coal_draft | Level 18 after .19, trial only | Read the heat gauge and set the vents before bracing the gate. | 585 XP, 26 gold |
 | Z04.21 coal_choir | Level 18 after .20, trial only | Take the hound route or lure the Ember Sow into the brass post. A withdrawal reopens the other path. | 630 XP, 28 gold and cellar supplies |
+| Z04.22 coal_breath | Level 18 after .21, trial only | Ride the cage below the soot line. Read the draught from the lamp flame. | 585 XP, 28 gold |
+| Z04.23 coal_draw | Level 19 after .22, trial only | Repair the lamp room or drenching trough according to who got the first water. | 670 XP, 31 gold |
+| Z04.24 coal_interval | Level 19 after .23, trial only | Sound both foot valves before the first note fades. A missed note allows a retry. | 675 XP, 31 gold |
+| Z04.25 coal_orr | Optional level 20 after .24, trial only | Challenge Orr at the fire drum. Separate before the bell and deny him a hit to break his armor. | 720 XP, 47 gold and a choice of gear |
+| Z04.26 coal_roof | Level 19 after .24, trial only | Send the last wagon of roof slate to one crew. Check the repair before leaving. | 680 XP, 36 gold |

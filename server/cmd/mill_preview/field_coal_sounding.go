@@ -254,7 +254,9 @@ func (f *fieldSession) emberSowReply(site, verb string) {
 	}
 }
 
-func (f *fieldSession) sowDormant(id string) bool { return id == sowBoss && f.Marks[sowActive] == 0 }
+func (f *fieldSession) sowDormant(id string) bool {
+	return id == sowBoss && f.Marks[sowActive] == 0 || id == choirKeeper && f.Marks[choirCall] == 0
+}
 
 func (f *fieldSession) prepareSow() {
 	for i := range f.Foes {
@@ -270,12 +272,19 @@ func (f *fieldSession) prepareSow() {
 }
 
 func (f *fieldSession) sowSpec(id string, s *foeSpec) {
+	if id == choirKeeper {
+		s.Phases = f.secondToll.coal.Choir.Phases
+	}
 	if id == sowBoss {
 		s.Phases = f.secondToll.coal.Sounding.Phases
 	}
 }
 
 func (f *fieldSession) sowImpact(e *foeState, cast string, center point, caught int) {
+	if e.ID == choirKeeper {
+		f.choirImpact(e, cast, caught)
+		return
+	}
 	if e.ID != sowBoss || caught != 0 || f.Marks[sowActive] == 0 || e.HP < 2 {
 		return
 	}

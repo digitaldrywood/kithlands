@@ -221,16 +221,7 @@ func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
 								pilotYard(p, fieldShared, false, 1)
 								p.checkpoint("Glass reclaimed")
 								if os.Getenv("KITHLANDS_TRIAL_BAND") == "1" {
-									trial := *p
-									trial.path = filepath.Join(t.TempDir(), "copy.json")
-									branch := *c
-									trial.campaign = &branch
-									dir := trialBandDir(t)
-									trialCheckpoint(&trial, dir)
-									pilotYard(&trial, dir, false, 4)
-									if os.Getenv("KITHLANDS_SOUNDING") == "1" {
-										pilotSounding(&trial, dir, mode != "solo")
-									}
+									pilotKilnReturn(p, mode != "solo")
 								}
 							}
 						}
@@ -246,6 +237,44 @@ func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
 	}
 	p.checkpoint("Loads home")
 	return p
+}
+
+func pilotKilnReturn(p *pilgrimage, party bool) {
+	p.t.Helper()
+	trial := *p
+	trial.path = filepath.Join(p.t.TempDir(), "copy.json")
+	branch := *p.campaign
+	trial.campaign = &branch
+	dir := trialBandDir(p.t)
+	trialCheckpoint(&trial, dir)
+	trial.report("Copied at cap")
+	pilotYard(&trial, dir, false, 4)
+	if os.Getenv("KITHLANDS_SOUNDING") != "1" {
+		return
+	}
+	pilotSounding(&trial, dir, party)
+	if os.Getenv("KITHLANDS_CHOIR") != "1" {
+		return
+	}
+	valve := 1
+	if party {
+		valve = 2
+	}
+	pilotKilnChoir(&trial, dir, valve, party)
+	trial.report("Kiln return")
+	pierChoice(&branch, coalHome, ":back")
+	trial.visit("salt_back")
+	trial.visit("sun_back")
+	trialCheckpoint(&trial, dir)
+	if party && os.Getenv("KITHLANDS_GANGPLANK") == "1" {
+		trial.visit("camp")
+		pilotGangplank(&branch)
+		trialCheckpoint(&trial, dir)
+		if choice := trial.f.learnedDrill(trial.f.Lineup[trial.f.Leader]); choice == nil || !choice.Chosen {
+			trial.fail("lost Warden stance after the return")
+		}
+	}
+	trial.report("Trial home")
 }
 
 func TestPilotVendorRoad(t *testing.T) {

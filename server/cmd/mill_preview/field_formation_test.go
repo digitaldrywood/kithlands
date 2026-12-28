@@ -316,7 +316,7 @@ func TestFormationAtSquareWorkers(t *testing.T) {
 	f.unlock("kest")
 	f.unlock("fenn")
 	f.Foes = nil
-	if len(f.almanac.Circles) != 15 || f.Lineup != [3]string{"alden", "kest", "fenn"} {
+	if _, ok := f.almanac.Circles["coal"]; !ok || len(f.almanac.Circles) != len(f.almanac.Places) || f.Lineup != [3]string{"alden", "kest", "fenn"} {
 		t.Fatalf("got %d squares and lineup %v", len(f.almanac.Circles), f.Lineup)
 	}
 	const dt = .05

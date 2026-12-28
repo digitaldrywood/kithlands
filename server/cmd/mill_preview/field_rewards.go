@@ -75,6 +75,9 @@ func (f *fieldSession) checkQuestRewards() error {
 	expected[f.secondToll.sound.Jobs[3].Quest.ID] = true
 	expected[f.secondToll.mint.Jobs[3].Quest.ID] = true
 	expected[f.secondToll.coal.Yard.Jobs[3].Quest.ID] = true
+	if len(f.rules.Levels) >= 20 {
+		expected[f.secondToll.coal.Choir.Jobs[3].Quest.ID] = true
+	}
 	expected[f.secondToll.survey.Jobs[2].Quest.ID] = true
 	for _, l := range f.classLessons {
 		expected[l.Quest.ID] = true

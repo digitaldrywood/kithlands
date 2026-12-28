@@ -1,0 +1,102 @@
+{
+ "choir":{"name":"Choir of Kilns","x":0,"z":1275,"w":162,"d":130,"id":"wild","quest":"coal_breath","anchor":"toll_pier_choir_return","south":1340},
+ "areas":[
+  {"id":"choir_wharf","name":"The Soot Cage","kind":"clearing","district":"choir","x":0,"z":1228,"w":29,"d":22,"wild":true},
+  {"id":"choir_hearth","name":"The Kiln Mouth","kind":"clearing","district":"choir","x":0,"z":1255,"w":23,"d":21,"wild":true},
+  {"id":"choir_west","name":"Drenching Room","kind":"clearing","district":"choir","x":-48,"z":1255,"w":27,"d":24,"wild":true},
+  {"id":"choir_east","name":"Lamp Room","kind":"clearing","district":"choir","x":48,"z":1255,"w":27,"d":24,"wild":true},
+  {"id":"choir_stop","name":"Bellows Landing","kind":"clearing","district":"choir","x":0,"z":1282,"w":25,"d":21,"wild":true},
+  {"id":"choir_heart","name":"Heart of the Choir","kind":"clearing","district":"choir","x":0,"z":1314,"w":48,"d":40,"wild":true},
+  {"id":"choir_nave","name":"Ash nave","kind":"road","district":"choir","x":0,"z":1270,"w":11,"d":101,"wild":true},
+  {"id":"choir_draw","name":"The Long Draw","kind":"road","district":"choir","x":0,"z":1255,"w":99,"d":9,"wild":true},
+  {"id":"choir_drip","name":"The Half Pipe","kind":"road","district":"choir","x":-48,"z":1272,"w":10,"d":30,"wild":true},
+  {"id":"choir_heat","name":"Tin Passage","kind":"road","district":"choir","x":48,"z":1272,"w":10,"d":30,"wild":true},
+  {"id":"choir_bridge","name":"The Answering Bridge","kind":"road","district":"choir","x":0,"z":1282,"w":104,"d":11,"wild":true}
+ ],
+ "blocks":[],
+ "sites":[
+  {"id":"toll_pier_choir_hoist","kind":"toll","name":"Soot cage to the Choir","prop":"Planks","x":-5,"z":1189,"wild":true},
+  {"id":"toll_pier_choir_return","kind":"toll","name":"Soot cage to daylight","prop":"Planks","x":0,"z":1221,"wild":true},
+  {"id":"choir_pell","kind":"npc","name":"Pell, pipe fitter","race":"brin","prop":"npc","x":7,"z":1227,"wild":true},
+  {"id":"choir_bunk","kind":"rest","name":"Fitters’ bench","prop":"Kettle","x":-7,"z":1227,"wild":true},
+  {"id":"toll_pier_choir_lamp","kind":"toll","name":"Oil lamp","prop":"Planks","x":-5,"z":1234,"wild":true},
+  {"id":"toll_pier_choir_flame","kind":"toll","name":"Draught gauge","prop":"Planks","x":3,"z":1252,"wild":true},
+  {"id":"toll_pier_choir_sump","kind":"toll","name":"Drenching trough","prop":"Planks","x":-53,"z":1253,"wild":true},
+  {"id":"toll_pier_choir_shade","kind":"toll","name":"Hot lamp","prop":"Planks","x":52,"z":1255,"wild":true},
+  {"id":"toll_pier_choir_west","kind":"toll","name":"West foot valve","prop":"Planks","x":-45,"z":1282,"wild":true},
+  {"id":"toll_pier_choir_east","kind":"toll","name":"East foot valve","prop":"Planks","x":45,"z":1282,"wild":true},
+  {"id":"toll_pier_choir_pipe","kind":"toll","name":"First pipe","prop":"Planks","x":-5,"z":1281,"wild":true},
+  {"id":"toll_pier_choir_bell","kind":"toll","name":"Glass striker","prop":"Planks","x":4,"z":1287,"wild":true},
+  {"id":"toll_pier_choir_drum","kind":"toll","name":"The fire drum","prop":"Planks","x":0,"z":1313,"wild":true},
+  {"id":"toll_pier_choir_rail","kind":"toll","name":"Track selector","prop":"Planks","x":7,"z":1260,"wild":true},
+  {"id":"toll_pier_choir_cart","kind":"toll","name":"Roof slate wagon","prop":"Planks","x":7,"z":1235,"wild":true}
+ ],
+ "patrols":[
+  {"id":"choir_midge","kind":"slime","name":"Steam bladder","level":19,"x":-49,"z":1253,"to_x":-47,"to_z":1256,"bonusHP":284,"livery":"7cc6ce",
+   "opener":{"name":"Condense","warning":"Move out of the steam.","windup":2.6,"radius":3.3,"reach":7,"impact":11,"recovery":1.8}},
+  {"id":"choir_snuff","kind":"goblin","name":"Oil thief","level":19,"x":49,"z":1254,"to_x":47,"to_z":1256,"bonusHP":268,"livery":"d76e47",
+   "opener":{"name":"Spilled oil","warning":"Leave the oil before it catches.","windup":2.5,"radius":3.45,"reach":7,"impact":12,"recovery":1.7}},
+  {"id":"choir_keeper","kind":"goblin","name":"Orr, the last stoker","level":20,"x":0,"z":1317,"to_x":0,"to_z":1316,"bonusHP":2020,"livery":"ff8226",
+   "opener":{"name":"Quenching bell","warning":"Split before the bell shakes the floor.","windup":2.64,"radius":3.2,"reach":7,"impact":15,"recovery":2.15}}
+ ],
+ "phases":[
+  {"name":"Hammer stroke","release":"howl","levy":{"aim":"threat","warning":"Step clear. Each party member caught repairs Orr’s armour."},"threshold":100,"power":8,"impact":13,"frequency":3,"radius":3.21,"interval":1.96,"windup":2.4,"woundOnHit":true},
+  {"name":"Choir pitch","release":"vent","levy":{"aim":"mana","warning":"Move off the healer. Two hits cause a second blast."},"threshold":65,"power":8,"impact":14,"frequency":3,"radius":3.79,"interval":1.99,"windup":2.66,"resonateOnHit":true},
+  {"name":"Kiln roar","release":"vent","levy":{"aim":"self","warning":"Clear the floor to split the fire drum. Stay out for the echo."},"threshold":32,"power":9,"impact":15,"frequency":2,"radius":4.25,"interval":2.07,"windup":2.58,"rebound":"Falling slate"}
+ ],
+ "slot":"neck","prize":"crystal","repair":2,"shatter":7,"seconds":38,
+ "rise":"Return to the Listening Ground","sink":"Ride down to Pell","home":"Ride to the Tip Yard","ride":"The cage runs on a chain. Pull the red loop to return here from the floor below.","leave":"Step back","need":"Reach level 18 and clear Beryl’s threshold. Ask her for a lamp test.",
+ "clue":["The irrigation crews used the west supply. The lamps east of the nave have gone dry.","The glassworkers drew on the east supply. The trough to the west has run dry."],
+ "report":["The pickers send jars of oil for Pell’s lamps.","Pell’s men carry water in the old cullet bins."],
+ "tune":["West rings low. East rings high.","West rings high. East rings low."],
+ "switch":["The wagon reaches the pickers. Their broken roof can go back on before the rain.","The wagon reaches the kiln. The new roof lets Pell run a cage straight to the Tip Yard."],
+ "clock":"You have %d seconds to reach the opposite end.","expired":"The valve has sprung back. Start again at the first pipe.",
+ "danger":"Keep your distance from the healer. A clean dodge on the last roar breaks the fire drum.","heal":"Orr repairs %d armour.","crack":"Orr loses %d health to a broken drum.",
+ "jobs":[
+  {"quest":{"id":"coal_breath","level":18,"name":"Which way the flame leans","npc":"coal_beryl","xp":585,"gold":28,"icon":"gem",
+    "description":"Beryl • My brother Pell went down to mend the Choir. He’s sent a lamp up twice, both times cold. Take the cage beside the threshold. If his lamp dies at the mouth we need to get the crew out.",
+    "readyLine":"You saw a steady flame? Good. If that draught holds we can spare some hands to fix the roof.",
+    "returnNote":"Ride up and report to Beryl by Tuning House.","benefit":"Open the Choir’s lower platform and trace the lost supply."},
+    "steps":[
+     {"site":"toll_pier_choir_lamp","task":"Take the cage by the threshold. Light Pell’s lamp by the bench below.","line":"The wick sputters once, then steadies in the still air.","choices":["Shield the flame"]},
+     {"site":"toll_pier_choir_flame","task":"Test the lamp at the Kiln Mouth to the south.","line":"The flame bends away from you toward the fire. Its tip stays blue.","choices":["Order an evacuation","Record a steady draught"],"correct":1,"retry":"The flame is steady. Air still flows."}]},
+  {"quest":{"id":"coal_draw","level":19,"name":"Oil for water","npc":"choir_pell","xp":670,"gold":31,"icon":"ore",
+    "description":"Pell • When the divider moved up top, one side of the kiln lost its feed. Fill the dry side first. Mind the vermin under the grates.",
+    "readyLine":"Now there’s a sound I thought I’d never hear again. Hear the pipes answering across the bridge?",
+    "returnNote":"Tell Pell which side you restored.","benefit":"Supply one of two rooms, based on the first water order."},
+    "steps":[
+     {"site":"toll_pier_choir_shade","task":"Refill the hot lamp east of the Kiln Mouth. Watch for the oil thief.","line":"The glass is hot enough to blister skin. There’s a cold oil can beside a brass filling tube.","choices":["Pour on the glass","Fill through the tube"],"correct":1,"retry":"Cold oil cracks hot glass."},
+     {"site":"toll_pier_choir_east","task":"Open the east foot valve south of the lamp.","line":"Oil climbs the sight glass. The lamp holds.","choices":["Pin the lever"]},
+     {"site":"toll_pier_choir_pipe","task":"Bleed the first pipe on Bellows Landing.","line":"A pair of notes sounds as the pressure settles.","choices":["Let the air escape"]}],
+    "reverse":[
+     {"site":"toll_pier_choir_sump","task":"Restore the drenching trough west of the Kiln Mouth. Avoid the steam bladder.","line":"The clay trough is white hot. A second basin lies underneath it.","choices":["Fill the lower basin","Flood the trough"],"retry":"Give the clay time to cool."},
+     {"site":"toll_pier_choir_west","task":"Open the west foot valve south of the trough.","line":"Water catches each drop of falling glass.","choices":["Pin the lever"]}]},
+  {"quest":{"id":"coal_interval","level":19,"name":"A walking chord","npc":"choir_pell","xp":675,"gold":31,"icon":"gem",
+    "description":"Pell • The valve on the low pipe springs back in thirty-eight seconds. Walk the bridge first if you like. When you’re ready, take the low note, then the high one before the low one fades.",
+    "readyLine":"That chord caught the ratchet. The old roof wagon can roll again.",
+    "returnNote":"Bring the ringing brass key to Pell.","benefit":"Bring the bridge back into tune. You can retry the chord for free."},
+    "steps":[
+     {"site":"toll_pier_choir_pipe","task":"Listen at the first pipe on Bellows Landing.","line":"Both ends answer. Pin the low valve first.","choices":["Compare the two notes"]},
+     {"site":"toll_pier_choir_west","task":"Pin the west foot valve.","line":"A brass pin waits in the catch.","choices":["Pin the low valve"]},
+     {"site":"toll_pier_choir_east","task":"Reach the east foot valve before the first note fades.","line":"The clay mouth still hums.","choices":["Open the high valve"]},
+     {"site":"toll_pier_choir_bell","task":"Collect the ringing key at the glass striker on Bellows Landing.","line":"The key hangs from a wire. Its teeth are cut like a tiny stair.","choices":["Lift it free"]}],
+    "reverse":[
+     {"site":"toll_pier_choir_east","task":"Pin the east foot valve.","line":"A brass pin waits in the catch.","choices":["Pin the low valve"]},
+     {"site":"toll_pier_choir_west","task":"Reach the west foot valve before the first note fades.","line":"The clay mouth still hums.","choices":["Open the high valve"]}]},
+  {"quest":{"id":"coal_orr","level":20,"name":"Orr and the fire drum","npc":"choir_pell","xp":720,"gold":47,"quality":3,"icon":"charm",
+    "description":"Pell • Orr thinks the drum keeps us safe. The last time he struck it, every pane of glass cracked in its frame. Take a party south and get those hammers away from him.",
+    "readyLine":"He’s sitting on the step with his ears covered. I’ll get my sister to talk to him.",
+    "returnNote":"Return Orr’s hammers to Pell.","benefit":"Optional group fight. Recover a glassworker’s necklace and loot two crystals.",
+    "keepsake":{"name":"The answering key","icon":"charm","affixes":["Oak","Heron"]}},
+    "steps":[
+     {"site":"toll_pier_choir_bell","task":"Gather a party at the glass striker south of Pell.","line":"The striker wakes the last stoker. He waits at the fire drum further south.","choices":["Call Orr"]},
+     {"site":"toll_pier_choir_drum","task":"Defeat Orr at the fire drum south of the striker.","line":"Hammer blows repair his armour for each target caught. Spread out.","choices":["Study the drum"]}]},
+  {"quest":{"id":"coal_roof","level":19,"name":"The last load of slate","npc":"choir_pell","xp":680,"gold":36,"icon":"bag",
+    "description":"Pell • Every slate on that wagon is sound. There’s enough for one roof. Send it to the pickers’ dormitory or the main cage. Either way we’ll run you up to the Tip Yard.",
+    "readyLine":"My sister promised to send food down on the return trip. You should ride up before the wagon comes back.",
+    "returnNote":"Give Pell the shipping stub.","benefit":"Open a direct return to the Tip Yard without having to fight Orr."},
+    "steps":[
+     {"site":"toll_pier_choir_rail","task":"Set the points east of the Kiln Mouth.","line":"The west line serves the pickers. The east line leads to the cage.","choices":["Roof the dormitory","Roof the cage"]},
+     {"site":"toll_pier_choir_cart","task":"Release the wagon south of Pell.","line":"The brake shoe lifts. The slate slides forward a finger’s breadth.","choices":["Hand over the load"]}]}
+ ]
+}

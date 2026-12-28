@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Choir of Kilns
+
+Z04.22–26 complete the first 26 briefs for Coal Orchard. The total is 293 written briefs of 657 proposed. [Choir views](proofs/expedition-kilns-aKcXyjnb/kilns.webp) show the cage, drenching room, landing and fire drum on a prepared test party. The original area order let a road label hide the landing and boss room. The revised map checks clearings first.
+
+TestPilotWinterLoads and TestPilotVendorRoad continued fresh routes through copies made after the first hoist assignment. The trio earned 15,986 XP, including the optional elite. The solo Oathkeeper skipped Orr and reached 14,508 XP. Both exceeded the 13,220 XP needed for trial level 20. TestKilnChoirWipe verified the corpse run and weakened revival separately. The live cap is still 15. Both routes are much shorter than the target and the solo and party saves used related paths through the same region. Alternative paths, equipment use, pacing and human play time remain open.
+
 ## December 28 · Four tank lessons at the trial cap
 
 CL01.3–CL04.3 require level 20. Wardens isolate boarders, Stonebreakers interrupt twins, Dusk Knights alternate between moving and guarding, and Ironbound chase two fleeing thieves. The [stance selector](proofs/expedition-stances-7zyklew6/stances.webp) records a choice at camp. The alternate affects the signature skill only in a full party outside a homeland.
