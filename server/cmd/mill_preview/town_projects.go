@@ -6,6 +6,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -210,8 +211,19 @@ func (f *fieldSession) projectFrame(d storyDef, frame *fieldFrame) {
 			option := fieldOption{ID: "story:project:" + w.ID, Label: w.Role + " • Town project"}
 			tracked := v.Route != nil && v.Route.NextSite == w.place.ID && !f.HideObjective && !strings.HasPrefix(f.journalView().Pinned, "rare_")
 			defaultSite := len(frame.Nearby) > 0 && frame.Nearby[0].ID == w.place.ID
+			if w.place.storyHost() && !defaultSite && (tracked || travel) {
+				index := slices.IndexFunc(frame.Nearby, func(item fieldOption) bool { return item.ID == w.place.ID })
+				if index > 0 {
+					host := frame.Nearby[index]
+					copy(frame.Nearby[1:index+1], frame.Nearby[:index])
+					frame.Nearby[0] = host
+					defaultSite = true
+				}
+			}
 			if tracked && defaultSite && !w.place.storyHost() && f.investigationAt(w.place.ID) == nil {
 				frame.Nearby = append([]fieldOption{option}, frame.Nearby...)
+			} else if defaultSite && w.place.storyHost() {
+				frame.Nearby = slices.Insert(frame.Nearby, 1, option)
 			} else {
 				frame.Nearby = append(frame.Nearby, option)
 			}

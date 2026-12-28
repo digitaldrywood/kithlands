@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Cinder Road and the visiting instructor
+
+[The instructor and both approaches to the camp](proofs/expedition-crossfire-JIcSdNNs/crossfire.webp) show the choices. The hall now keeps its instructor first and the town project second when arriving on foot. At Cinder Road, an exposed pull of the thief brought the wolf into the fight and pushed a staged trio from 100% to 83% minimum health. A southern solo pull still isolated the wolf. See [the trial](EXPEDITION_CINDER_TRIAL.md) for the rejected variants and the remaining lack of danger against low-level enemies.
+
+The [level 60 talent rehearsal](EXPEDITION_TALENT_REHEARSAL.md) exercised 2,448 purchases in 48 simulated builds. Several older saves would lose access to earned talents under a direct switch. Keep the live cap at 15 until migration and content are ready. No human playtime is credited for these checks.
+
 ## December 28 · Starfall supplies and Old Whiteback
 
 Z02.14–17 give the hospice four winter deliveries. A light load attracts a single defender, a full load a pair. [Cargo fight, recovery and handoff](proofs/expedition-winterloads-6Z5WydYd/winterloads.webp) show the job in Cloudbreak. The fresh solo route used the smaller load and took 1,586 simulated seconds, including 310.7 combat seconds, across 47 encounters. It arrived at level 9 with 247 gold, 48% minimum HP and zero downs. The separate full-load party run reached level 9 with 217 gold, 14% minimum HP and zero downs over 44 encounters in 1,594 seconds, 218.4 in combat. The two routes include different preparation and travel. No unassisted hours credited. TestWinterLoads covers all eight level and load pairs. TestCargoWithdrawal covers disengagement and recovery. The journal now keeps both these contracts and Leora’s census on the correct road.
