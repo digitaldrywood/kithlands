@@ -445,6 +445,8 @@ type drillCounter struct {
 }
 
 type fieldFrame struct {
+	WatchScreen    *watchScreen     `json:"watch_screen,omitempty"`
+	LessonActor    *lessonActor     `json:"lesson_actor,omitempty"`
 	Blessings      []blessingAction `json:"blessings,omitempty"`
 	DrillCounter   *drillCounter    `json:"drill_counter,omitempty"`
 	LeaderGray     int              `json:"leader_gray,omitempty"`

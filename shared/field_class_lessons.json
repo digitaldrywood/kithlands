@@ -2,6 +2,9 @@
   {
     "class": "cleave",
     "mode": "face",
+    "actor": {"role":"Courier","name":"Mae","x":14,"z":-35},
+    "refuge": {"x":-4,"z":-36},
+    "speed": 3.2,
     "target": "slate",
     "slot": "wrists",
     "distance": 2.5,
@@ -12,7 +15,7 @@
       "level": 3,
       "icon": "armor",
       "partyGuide": "Mill Warden · Solo",
-      "description": "Elin • Every time I send a runner through Slate pass, that lookout takes a swing at the mailbag. Last time we spent half the morning fishing letters out of the ditch. Get round to the east of him and make him turn his back on the pass.",
+      "description": "Elin • Every time I send Mae through Slate pass, that lookout takes a swing at the mailbag. Last time we spent half the morning fishing letters out of the ditch. Get round to the east of him and make him turn his back on the pass.",
       "objective": "East of Slate pass, strike the Slate Lookout from his east side in melee while holding his attention.",
       "to": "slate_pass",
       "goal": 1,
@@ -52,6 +55,7 @@
   {
     "class": "spring",
     "mode": "triage",
+    "actor": {"role":"Clerk","name":"Bess","x":-10,"z":21,"hp":4,"max_hp":10},
     "slot": "waist",
     "distance": 9,
     "quest": {
@@ -61,8 +65,8 @@
       "level": 3,
       "icon": "mend",
       "partyGuide": "Springkeeper · Solo",
-      "description": "Elin • The well crew are home nursing burns. We need someone to tend the Lower spring until they’re back on their feet. Watch for slimes along the bank. If anyone gets hurt, see to whoever’s in the worst shape first. That includes you.",
-      "objective": "Within 9 m of Lower spring, heal the living party member with the lowest health percentage. Alone, heal yourself after taking damage.",
+      "description": "Elin • Bess scalded her hand at the Lower spring. She won’t leave the pump until the water runs clear. Cast Mend nearby and the spring will carry the spell to her. Start with whoever’s hurt worst, even if that’s you.",
+      "objective": "Within 9 m of Lower spring, heal the living party member with the lowest health percentage. Alone, heal yourself after taking damage. The spring will heal Bess too.",
       "to": "spring_run",
       "goal": 1,
       "quality": 1,

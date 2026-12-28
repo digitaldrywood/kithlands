@@ -44,12 +44,13 @@
       "goal":"Follow the lantern, then move the screen between dives. Drive off both river bats.",
       "finish":"Fen's back at his post. See the black stroke beside the white lamp on the roll? He put it there himself. Nobody takes that signal on trust again.",
       "reward":"Fen returns to duty",
+      "screen":{"watchman":"shift_screen","post":{"x":-290.6,"z":17.4},"parked":{"stage":"parked","x":-283.7,"z":16.1,"yaw":1.5708}},
       "steps":[
         {"site":"shift_lantern","task":"Inspect the white lantern at Ferry Staithe","line":"The wick is cold. Beyond the lantern a boot strikes a plank three times, then three times again.","choices":["Follow the knocking to the dry pier"]},
         {"site":"shift_screen","task":"Cover Fen at the dry pier","line":"Upstream! It's coming in low over the rail. Push that screen across the gap while I crawl under it.","choices":["Brace the upstream rail","Cover the downstream steps"],"correct":0,"hint":"Fen points to the upstream rail."},
-        {"site":"shift_screen","task":"Drive off the upstream river bat","bat":"shift_bat_1"},
+        {"site":"shift_screen","task":"Drive off the upstream river bat","bat":"shift_bat_1","screen":{"stage":"upstream","x":-285.94,"z":16.47,"yaw":-1.10715}},
         {"site":"shift_screen","task":"Move the screen to cover Fen again","line":"I've got my leg free. There's one more coming up the steps behind me. Can you swing the screen round?","choices":["Keep the rail covered","Shield the downstream steps"],"correct":1,"hint":"The second bat is coming up the downstream steps."},
-        {"site":"shift_screen","task":"Drive off the downstream river bat","bat":"shift_bat_2"},
+        {"site":"shift_screen","task":"Drive off the downstream river bat","bat":"shift_bat_2","screen":{"stage":"downstream","x":-284.53,"z":15.06,"yaw":2.67795}},
         {"site":"shift_screen","task":"Check on Fen","line":"I can walk from here. Tell Ivo I'll mark that false signal on the roll myself when I'm back on duty.","choices":["Send Fen back to his post"]}
       ]
     }

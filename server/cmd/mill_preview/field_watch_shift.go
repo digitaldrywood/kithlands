@@ -14,13 +14,33 @@ type watchShiftDef struct {
 	Quests           []shiftQuest
 }
 
+type watchPose struct {
+	point
+	Yaw   float64 `json:"yaw"`
+	Stage string  `json:"stage"`
+}
+
+type watchScreen struct {
+	watchPose
+	Fen point `json:"fen"`
+}
+
+type watchScreenDef struct {
+	Watchman string
+	Post     point
+	Parked   watchPose
+	start    point
+}
+
 type shiftQuest struct {
+	Screen                                     *watchScreenDef
 	ID, Name, Hook, Goal, Finish, Reward, Item string
 	Level, XP, Quantity                        int
 	Steps                                      []shiftStep
 }
 
 type shiftStep struct {
+	Screen                                *watchPose
 	Site, Task, Line, Shortcut, Hint, Bat string
 	Choices                               []string
 	Correct                               int
@@ -47,6 +67,13 @@ func (f *fieldSession) initWatchShift(dir string) error {
 			return fmt.Errorf("invalid watch quest %q", q.ID)
 		}
 		seen[q.ID] = true
+		if screen := q.Screen; screen != nil {
+			host := f.place(screen.Watchman)
+			if host.Kind != "shift" || host.Prop != "npc" || screen.Parked.Stage != "parked" || screen.Post.dist(host.point) < 1 {
+				return fmt.Errorf("invalid watch screen for %q", q.ID)
+			}
+			screen.start = host.point
+		}
 		for n, s := range q.Steps {
 			if f.place(s.Site).Kind != "shift" || s.Task == "" {
 				return fmt.Errorf("invalid watch site %q", s.Site)
@@ -59,6 +86,9 @@ func (f *fieldSession) initWatchShift(dir string) error {
 						break
 					}
 				}
+				if q.Screen != nil && (s.Screen == nil || s.Screen.Stage == "" || s.Site != q.Screen.Watchman) {
+					return fmt.Errorf("missing screen placement for %q", s.Bat)
+				}
 				if !found || !strings.HasPrefix(s.Bat, "shift_bat_") || seen[s.Bat] {
 					return fmt.Errorf("invalid watch patrol %q", s.Bat)
 				}
@@ -67,6 +97,36 @@ func (f *fieldSession) initWatchShift(dir string) error {
 				return fmt.Errorf("invalid watch dialogue %s step %d", q.ID, n)
 			}
 		}
+	}
+	return nil
+}
+
+func (f *fieldSession) watchScreen() *watchScreen {
+	if f.errandID() != f.watchShift.Home {
+		return nil
+	}
+	for i := range f.watchShift.Quests {
+		q := &f.watchShift.Quests[i]
+		screen := q.Screen
+		if screen == nil {
+			continue
+		}
+		if f.done(q.ID) {
+			returned := watchScreen{watchPose: screen.Parked, Fen: screen.Post}
+			returned.Stage = "returned"
+			return &returned
+		}
+		if f.Marks["accepted:"+q.ID] == 0 {
+			return nil
+		}
+		active := watchScreen{watchPose: screen.Parked, Fen: screen.start}
+		for n := min(f.Marks["work:"+q.ID], len(q.Steps)-1); n >= 0; n-- {
+			if pose := q.Steps[n].Screen; pose != nil {
+				active.watchPose = *pose
+				break
+			}
+		}
+		return &active
 	}
 	return nil
 }

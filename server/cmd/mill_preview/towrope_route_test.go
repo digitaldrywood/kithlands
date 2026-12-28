@@ -21,37 +21,8 @@ func TestTowropeRoute(t *testing.T) {
 	if c.v.Creating || c.v.Level != 1 || f.soloID() != id || f.hasProfession("Herbalism") {
 		c.fail("expected a level one founder without trades")
 	}
-	host := stopID(id, 0)
-	c.visit(host)
-	act("reply:detour:alden:accept")
-	work := func(site string) {
-		t.Helper()
-		c.approachQuest("use:" + site)
-		act("use:" + site)
-		if f.gathering != site {
-			t.Fatalf("could not work at %s: %s", site, f.Progress.Message)
-		}
-		waitFor(t, f, func() bool { return f.gathering == "" })
-	}
 	flax, trout := f.count("flax"), f.count("trout")
-	for _, island := range []int{2, 1, 3} {
-		for range 3 {
-			bed, _ := f.bakeryProgress(f.story(id))
-			work(workID(id, bed))
-		}
-		work(workID(id, 2))
-		work(workID(id, 3))
-		c.visit(stopID(id, island))
-	}
-	c.visit(host)
-	card := f.detourCard()
-	if card == nil || len(card.Errand.Choices) == 0 {
-		t.Fatal("missing turn-in", f.Progress.Message)
-	}
-	act("reply:detour:alden:complete:" + card.Errand.Choices[0].ID)
-	if f.count("flax") != flax+1 || f.count("trout") != trout+2 {
-		t.Fatal("missing Driftwood supplies", f.Goods)
-	}
+	work := pilotBakery(&c)
 	center := f.almanac.Places[id].center
 	c.input(fieldCommand{Go: true, point: center})
 	waitFor(t, f, func() bool { return len(f.path) == 0 })
@@ -170,4 +141,41 @@ func TestTowropeRoute(t *testing.T) {
 		c.fail("lost crafted armor on returning to the story")
 	}
 	t.Logf("Tracked movement %.1f m, encounters %d, wipes %d, armor %d to %d, chapter %d", c.walked, c.encounters, c.wipes, base, active, loaded.Chapters[id])
+}
+
+func pilotBakery(c *campaign) func(string) {
+	const id = "alden"
+	t, f, act := c.t, c.f, c.tick
+	host := stopID(id, 0)
+	c.visit(host)
+	act("reply:detour:alden:accept")
+	work := func(site string) {
+		t.Helper()
+		c.approachQuest("use:" + site)
+		act("use:" + site)
+		if f.gathering != site {
+			t.Fatalf("could not work at %s: %s", site, f.Progress.Message)
+		}
+		waitFor(t, f, func() bool { return f.gathering == "" })
+	}
+	flax, trout := f.count("flax"), f.count("trout")
+	for _, island := range []int{2, 1, 3} {
+		for range 3 {
+			bed, _ := f.bakeryProgress(f.story(id))
+			work(workID(id, bed))
+		}
+		work(workID(id, 2))
+		work(workID(id, 3))
+		c.visit(stopID(id, island))
+	}
+	c.visit(host)
+	card := f.detourCard()
+	if card == nil || len(card.Errand.Choices) == 0 {
+		t.Fatal("missing turn-in", f.Progress.Message)
+	}
+	act("reply:detour:alden:complete:" + card.Errand.Choices[0].ID)
+	if f.count("flax") != flax+1 || f.count("trout") != trout+2 {
+		t.Fatal("missing Driftwood supplies", f.Goods)
+	}
+	return work
 }

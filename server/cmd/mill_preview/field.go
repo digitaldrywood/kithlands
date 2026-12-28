@@ -1506,6 +1506,8 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	frame.fieldJournal = f.journalView()
 	f.surveyFilters(&frame)
 	f.recoveryFrame(&frame)
+	frame.WatchScreen = f.watchScreen()
+	frame.LessonActor = f.lessonActor()
 	frame.Guidance = frame.guidance()
 	f.preferTrackedSpeaker(&frame)
 	return frame

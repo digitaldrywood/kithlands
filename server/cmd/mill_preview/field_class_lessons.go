@@ -8,7 +8,18 @@ import (
 	"slices"
 )
 
+type lessonActor struct {
+	point
+	Role  string `json:"role"`
+	Name  string `json:"name"`
+	HP    int    `json:"hp,omitempty"`
+	MaxHP int    `json:"max_hp,omitempty"`
+}
+
 type classLesson struct {
+	Actor                     *lessonActor
+	Refuge                    point
+	Speed                     float64
 	Class, Mode, Target, Slot string
 	Distance                  float64
 	Quest                     questDef
@@ -31,10 +42,16 @@ func (f *fieldSession) initClassLessons(dir string) error {
 		}
 		switch l.Mode {
 		case "face", "isolate":
+			if l.Mode == "face" && (l.Actor == nil || l.Actor.Role == "" || l.Speed <= 0 || l.Actor.dist(l.Refuge) < 1 || !f.mesh.clear(l.Actor.point, l.Refuge)) {
+				return fmt.Errorf("invalid courier path %s", q.ID)
+			}
 			if !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == l.Target }) {
 				return fmt.Errorf("invalid lesson patrol %q", l.Target)
 			}
 		case "triage":
+			if l.Actor == nil || l.Actor.HP <= 0 || l.Actor.HP >= l.Actor.MaxHP || l.Actor.dist(f.place(q.To).point) > l.Distance {
+				return fmt.Errorf("invalid patient %s", q.ID)
+			}
 		default:
 			return fmt.Errorf("invalid lesson mode %q", l.Mode)
 		}
@@ -119,6 +136,22 @@ func (f *fieldSession) practicingLesson(actor int) *classLesson {
 	return l
 }
 
+func (f *fieldSession) lessonActor() *lessonActor {
+	l := f.currentClassLesson()
+	if l == nil || l.Actor == nil || f.Marks["accepted:"+l.Quest.ID] == 0 || f.done(l.Quest.ID) {
+		return nil
+	}
+	a := *l.Actor
+	if f.Marks[l.Quest.Event] >= l.Quest.Goal {
+		a.HP = a.MaxHP
+		if l.Speed > 0 {
+			elapsed := max(0, f.Elapsed-float64(f.Marks["crossing:"+l.Quest.ID]-1)/1000)
+			a.point = a.toward(l.Refuge, elapsed*l.Speed)
+		}
+	}
+	return &a
+}
+
 func (f *fieldSession) lessonHit(e *foeState, actor int) {
 	l := f.practicingLesson(actor)
 	if l == nil || e.ID != l.Target {
@@ -131,6 +164,7 @@ func (f *fieldSession) lessonHit(e *foeState, actor int) {
 		if at.dist(e.point) > l.Distance || at.X <= e.X || e.X <= pass.X || f.threatTarget(e, 0) != actor {
 			return
 		}
+		f.questItem("crossing:"+l.Quest.ID, int(f.Elapsed*1000)+1)
 	case "isolate":
 		if at.dist(e.point) < l.Distance {
 			return

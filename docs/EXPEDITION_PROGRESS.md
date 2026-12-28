@@ -1,5 +1,22 @@
 # Expedition production ledger
 
+## December 28 · Four pilot routes
+
+Starting at b8f7a3a50, four fresh Alden saves followed ordinary gameplay commands from creation through Kit’s bakery, the main chapter, a return to Ivo, all three watch quests and the trip back to camp. Three routes included the class lesson and both trade quests. Oathkeeper turned tracking off for Ivo and bought supplies without training. No XP grants, teleports, inventory changes or reloads in those four runs. Reproduce from server with go test ./cmd/mill_preview -run '^TestPilotJourney$' -count=1 -v.
+
+| Path | Simulated seconds | Combat seconds | Encounters | Minimum HP | Level | XP | Gold |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Mill Warden | 448.7 | 44.8 | 9 | 75% | 4 | 170 | 49 |
+| Pine Hunter | 422.7 | 32.6 | 9 | 72% | 4 | 165 | 49 |
+| Springkeeper | 440.6 | 41.9 | 8 | 64% | 4 | 165 | 48 |
+| Oathkeeper | 300.6 | 27.4 | 5 | 79% | 3 | 108 | 30 |
+
+First control at simulated second zero, three rations and two waters. First side job paid at 98.8 seconds. The direct main story left the heroes at 52 XP, short of level 3. The bakery earned 24 XP and let them return at 72 XP. First attempts lost the Warden to the quarry and Hunter to a pursuing wolf. After learning to back away, all four finished without a down. No enemy stats changed. A separate Hunter linked two living quarry guards, withdrew and ate to recover from 33 to 42 HP. A three-person return used a staged full equipment bag, swapped to healer during the rescue and reloaded twice. Both supply jobs recorded skill, consumed stack, recovery and gold. These are accelerated server simulations, with zero independent human observations.
+
+[Browser visual checks](proofs/expedition-road-t3SybRiN/field.webp) used disposable saves positioned at the objectives. Mae now waits at the pass and runs when the Warden draws the lookout. Healing the lowest-health ally near the spring also heals Bess. Fen’s timber screen changes position with the choice of rail and Fen moves to the lantern after hand-in. The images show static moments. Reloading the homeland originally stranded Fen at the pier, fixed by reapplying his post when residents stream in.
+
+One headless Alden WebGL check sampled 181 draws at 55.3 fps cold and 52.6 on reload, p95 22.5 and 23.7 ms respectively. Reload reached 56.9 ms on the slowest frame. Ten isolated audio states passed on the previous preview, including mute and recovery. The Mac smoke test covered creation, arrival, first quest and reload. These samples do not establish native frame pacing, human playtime or long-session audio stability.
+
 ## First eight assignments
 
 December 28 · codex/old-mill-3d · baseline 7fb7ffb19 · [Browser proof](proofs/expedition-pilot-ctQW8ojJ/pilot.webp)

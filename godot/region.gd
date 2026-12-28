@@ -107,6 +107,10 @@ const FLOOR := {
 }
 var orchard: Node3D
 var watch_post
+var _lesson_people := {}
+var _watch_screen: MeshInstance3D
+var _watch_motion: Tween
+var _watch_stage := ""
 var residents := preload("res://region_residents.gd").new()
 var millwheels: Array[MeshInstance3D] = []
 var beds: Dictionary = {}
@@ -1225,6 +1229,8 @@ func refresh(data: Dictionary) -> void:
 	if renewal:
 		restore_site(int(data.get("renewal", 0)), int(data.get("tending", 0)))
 	residents.fellow.refresh(data, indoors())
+	_lesson_people_update(data.get("lesson_actor", {}))
+	_watch_update(data.get("watch_screen", {}))
 	if _active_land and is_instance_valid(_heritage):
 		_heritage.refresh(data.get("legacy", {}), data.combat)
 		_outposts.refresh(data.get("detour", {}), still_apparatus, data.get("gathering", ""), data.party)
@@ -1232,6 +1238,89 @@ func refresh(data: Dictionary) -> void:
 		_outposts.still_flames(still_apparatus)
 	_refresh_harvest(data)
 	_garden.refresh(beds, library, materials, data)
+
+
+func _lesson_people_update(actor: Dictionary) -> void:
+	var role: String = actor.get("role", "")
+	for key in _lesson_people:
+		if key != role:
+			_lesson_people[key].rescue_target = Vector3.INF
+	if not role:
+		return
+	var at := Vector3(actor.x, 0., actor.z)
+	if not _lesson_people.has(role):
+		residents.townsfolk(role, at)
+		var person: Dictionary = residents.locals.back()
+		var label := Label3D.new()
+		label.layers = preload("res://field_sign.gd").HUD_MASK
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.font_size = 32
+		label.outline_size = 8
+		label.pixel_size = .006
+		label.position.y = 2.28
+		label.visibility_range_end = 28.
+		person.rig.add_child(label)
+		person.lesson_name = label
+		_lesson_people[role] = person
+	var entry: Dictionary = _lesson_people[role]
+	entry.rescue_target = at
+	var tag: Label3D = entry.lesson_name
+	tag.text = actor.name
+	tag.modulate = Color("ffdc92")
+	if actor.get("max_hp"):
+		tag.text += "   %d / %d" % [actor.hp, actor.max_hp]
+		tag.modulate = Color("a9f6b4") if actor.hp == actor.max_hp else Color("ffaf89")
+
+
+func _pier_screen() -> MeshInstance3D:
+	var kit := preload("res://wild_carving.gd").new("pier_screen")
+	for i in 9:
+		var height := 1.15 - .013 * absf(i - 4.)
+		kit.slab(Vector3((i - 4) * .165, .15 + height * .5, 0.), Vector3(.158, height, .075), "915733" if i % 2 else "aa7040")
+	for side in [-1., 1.]:
+		var x: float = side * .6
+		kit.slab(Vector3(x, .08, 0.), Vector3(.12, .14, .72), "563626")
+		kit.slab(Vector3(x, .68, -.09), Vector3(.105, 1.32, .105), "613821")
+		kit.beam(Vector3(x, .1, -.32), Vector3(x, .65, -.1), .046, "704321")
+		for y in [.28, 1.12]:
+			kit.slab(Vector3(0., y, .055 * side), Vector3(1.51, .105, .042), "37424b")
+			for nail in [-.61, 0., .61]:
+				kit.beam(Vector3(nail, y, 0.), Vector3(nail, y, .09 * side), .026, "d6a958")
+		kit.beam(Vector3(-.47, .53, .06 * side), Vector3(0., .89, .06 * side), .043, "f2cf86")
+		kit.beam(Vector3(.47, .53, .06 * side), Vector3(0., .89, .06 * side), .043, "f2cf86")
+	var piece := MeshInstance3D.new()
+	piece.mesh = kit.finish()
+	piece.material_override = materials.Wood
+	piece.visibility_range_end = 41.
+	add_child(piece)
+	return piece
+
+
+func _watch_update(screen: Dictionary) -> void:
+	var stage: String = screen.get("stage", "")
+	if stage == _watch_stage:
+		return
+	if _watch_motion and _watch_motion.is_valid():
+		_watch_motion.kill()
+	if stage:
+		if not _watch_screen:
+			_watch_screen = _pier_screen()
+		_watch_screen.show()
+		var at := Vector3(screen.x, 0., screen.z)
+		if _watch_stage and stage != "returned":
+			_watch_motion = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			_watch_motion.tween_property(_watch_screen, "position", at, .56)
+			var yaw := _watch_screen.rotation.y
+			_watch_motion.tween_property(_watch_screen, "rotation:y", yaw + angle_difference(yaw, screen.yaw), .56)
+		else:
+			_watch_screen.position = at
+			_watch_screen.rotation.y = screen.yaw
+	elif _watch_screen:
+		_watch_screen.hide()
+	for resident in residents.locals:
+		if resident.get("talk_site") == "shift_screen":
+			resident.rescue_target = Vector3(screen.fen.x, 0., screen.fen.z) if stage else resident.home
+	_watch_stage = stage
 
 
 func _refresh_harvest(data: Dictionary) -> void:
@@ -1702,6 +1791,8 @@ static func _archive_vault(gate: MARKET) -> void:
 
 
 func landscape(id: String, chapter: Dictionary) -> void:
+	if id == "alden":
+		_watch_stage = ""
 	library.StreetLamp = MARKET.street_lamp(id)
 	var styles: Array = BIOMES[id]
 	var focus: Vector2 = chapter.center
