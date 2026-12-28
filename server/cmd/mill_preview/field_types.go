@@ -555,6 +555,7 @@ type foeState struct {
 }
 
 type expedition struct {
+	RecoveryUse    *savedSupply           `json:"recovery_use,omitempty"`
 	Surveyed       []mapCell              `json:"surveyed,omitempty"`
 	ReturningGrace float64                `json:"returning_grace,omitempty"`
 	Afterlife      *fieldRecovery         `json:"graveyard,omitempty"`

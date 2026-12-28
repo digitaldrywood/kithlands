@@ -319,6 +319,36 @@ func (f *fieldSession) ingredientClaims() ingredientClaims {
 			}
 		}
 	}
+	for i := range f.supplyLessons {
+		l := &f.supplyLessons[i]
+		r := l.recipe
+		for j := range f.heroes {
+			hero := f.heroes[j].ID
+			if f.Marks["accepted:"+l.id(hero)] == 0 {
+				continue
+			}
+			q := l.forHero(hero)
+			if f.done(q.ID) || f.Marks[q.Event] >= q.Goal {
+				continue
+			}
+			if f.Marks[q.Event] == 1 {
+				if f.supply.id == r.Output && f.supply.hero == hero {
+					continue
+				}
+				if f.count(r.Output) > 0 {
+					add(r.Output, q, "", 1)
+					continue
+				}
+			}
+			recipe := ""
+			if f.Leader >= 0 && f.Leader < f.Progress.Size && f.Lineup[f.Leader] == hero {
+				recipe = r.ID
+			}
+			for item, n := range r.Needs {
+				add(item, q, recipe, n)
+			}
+		}
+	}
 	for _, r := range f.wild.Regions {
 		i := f.wildStep(r)
 		if i == 0 {

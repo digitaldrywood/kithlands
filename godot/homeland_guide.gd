@@ -9,7 +9,7 @@ static func roster_row(book, row: Button, entry: Dictionary, category: int) -> v
 			if entry.id == book.state.get("visiting", "")
 			else "Trophy" if hunt.get("unclaimed")
 			else "Hunting" if hunt.get("active")
-			else "Quest" if entry.get("pending_errand") or entry.get("pending_guide")
+			else "Quest" if entry.get("pending_errand") or entry.get("pending_watch") or entry.get("pending_guide")
 			else "New quest" if entry.get("guide_offer")
 			else "Open" if entry.get("visit_open") else "Finish story"
 		)
@@ -54,8 +54,8 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 		book._leave_mission()
 		return
 	if not e.get("visit_open", false):
-		if e.get("pending_errand"):
-			var pending: Dictionary = e.pending_errand
+		if e.get("pending_watch") or e.get("pending_errand"):
+			var pending: Dictionary = e.get("pending_watch", e.get("pending_errand"))
 			lines.append("[color=#f3ce87]%s[/color]   ·   %s" % [pending.name, pending.progress])
 			lines.append(pending.objective)
 			book._action(pending.action, "Resume solo", book.state.get("can_swap", false))
@@ -82,8 +82,8 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append("Bring your party. Decide when you arrive." if guide.get("offer") else "Bring your party back to the guide.")
 	else:
 		lines.append("[color=#f3ce87]Free visit[/color]   Keep your party and story progress.")
-	if e.get("pending_errand"):
-		var quest: Dictionary = e.pending_errand
+	if e.get("pending_watch") or e.get("pending_errand"):
+		var quest: Dictionary = e.get("pending_watch", e.get("pending_errand"))
 		lines.append("[color=#f3ce87]%s[/color]   ·   %s" % [quest.name, quest.progress])
 		lines.append(quest.objective)
 	elif not guide:

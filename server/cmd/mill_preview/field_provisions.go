@@ -37,6 +37,30 @@ func (f *fieldSession) serveMeal(id string) {
 	f.tradeEvent("craft")
 }
 
+type savedSupply struct {
+	ID, Hero  string
+	Origin    point
+	Remaining float64
+}
+
+func (f *fieldSession) resumeSupply() {
+	a := f.RecoveryUse
+	f.RecoveryUse = nil
+	if a == nil || f.creating || f.Progress.Size == 0 || a.Hero != f.Lineup[f.Leader] || f.Progress.HP[f.Leader] <= 0 || f.anchor().dist(a.Origin) > .01 {
+		return
+	}
+	rule, ok := f.rules.Supplies[a.ID]
+	duration := float64(rule.Seconds)
+	if !ok || a.Remaining <= 0 || a.Remaining > duration {
+		return
+	}
+	item := f.material(a.ID)
+	if item.Use != "Eat" && item.Use != "Drink" && item.Use != "Bandage" {
+		return
+	}
+	f.supply = supplyUse{fieldCast: fieldCast{Cast: item.Name, Remaining: a.Remaining, Duration: duration}, id: a.ID, hero: a.Hero, use: item.Use, origin: a.Origin, ticks: int(duration - a.Remaining + 1e-7)}
+}
+
 type supplyUse struct {
 	fieldCast
 	id, hero, use string

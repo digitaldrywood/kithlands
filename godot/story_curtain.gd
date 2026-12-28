@@ -124,7 +124,8 @@ func refresh(data: Dictionary) -> void:
 	var contract: bool = data.get("contract_id", "") != ""
 	var key := ("contract/" if contract else "story/") + id if id else ""
 	var tracking_guide: bool = id != "" and data.get("visiting") == id and str(data.get("guidance", "")).begins_with("aid_")
-	if not first and key != last_key and SATCHEL.LAND.has(id) and not tracking_guide:
+	var tracking_watch := str(data.get("guidance", "")).begins_with("shift_")
+	if not first and key != last_key and SATCHEL.LAND.has(id) and not tracking_guide and not tracking_watch:
 		for hero in data.get("roster", []) if data.get("roster") else []:
 			if hero.id == id:
 				var detour: Dictionary = data.get("detour", {})

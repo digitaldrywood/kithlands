@@ -46,11 +46,45 @@ func (f *fieldSession) validateVisit(s *expedition) error {
 	return nil
 }
 
+func (f *fieldSession) pendingWatch(home string) *journalEntry {
+	if home != f.watchShift.Home || home == f.errandID() {
+		return nil
+	}
+	for i := range f.watchShift.Quests {
+		q := &f.watchShift.Quests[i]
+		if f.done(q.ID) {
+			continue
+		}
+		if f.Marks["accepted:"+q.ID] == 0 {
+			return nil
+		}
+		n := min(len(q.Steps), max(0, f.Marks["work:"+q.ID]))
+		step := f.watchStep(q, n)
+		row := &journalEntry{
+			ID: q.ID, Name: q.Name, Level: q.Level, Region: f.hero(home).Homeland,
+			Progress: fmt.Sprintf("%d / %d", n, len(q.Steps)), Ready: n == len(q.Steps),
+			Objective: step.Task, Description: q.Goal,
+			Reward: f.journalPrize(q.Level, q.XP, 0, f.watchLoot(q)),
+			Action: "story:visit:" + home + ":" + q.ID, Label: f.hero(home).Homeland,
+		}
+		if row.Ready {
+			row.TurnIn = f.place(f.watchShift.Host).Name
+		}
+		if !f.visitReady(home) {
+			row.Action = "story:errand:" + home + ":" + q.ID
+			row.Label = f.hero(home).Name
+		}
+		return row
+	}
+	return nil
+}
+
 func (f *fieldSession) travelToObjective(home, target string) bool {
 	h := f.economy.Hunts.Homelands[home]
 	if h == nil {
 		return false
 	}
+	var watch *journalEntry
 	switch target {
 	case h.ID:
 		if f.Hunting[target] == 0 && f.trophyPile(&h.huntTarget) == nil {
@@ -65,12 +99,18 @@ func (f *fieldSession) travelToObjective(home, target string) bool {
 			return false
 		}
 	default:
-		return false
+		watch = f.pendingWatch(home)
+		if watch == nil || watch.ID != target {
+			return false
+		}
 	}
 	if !f.travelHome(home) {
 		return false
 	}
 	f.journalAction("pin:" + target)
+	if watch != nil {
+		f.Progress.Message = watch.Name + " · " + watch.Objective
+	}
 	return true
 }
 

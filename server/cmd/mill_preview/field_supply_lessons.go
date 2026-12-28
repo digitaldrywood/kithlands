@@ -48,9 +48,13 @@ func (f *fieldSession) initSupplyLessons(dir string) error {
 	return nil
 }
 
+func (l *supplyLesson) id(hero string) string {
+	return l.Quest.ID + "_" + hero
+}
+
 func (l *supplyLesson) forHero(hero string) questDef {
 	q := l.Quest
-	q.ID += "_" + hero
+	q.ID = l.id(hero)
 	q.Event = "supply_lesson:" + q.ID
 	return q
 }
@@ -61,7 +65,8 @@ func (f *fieldSession) appendSupplyLessons(book []questDef) []questDef {
 	}
 	for i := range f.supplyLessons {
 		l := &f.supplyLessons[i]
-		q := l.forHero(f.Lineup[f.Leader])
+		hero := f.Lineup[f.Leader]
+		q := l.forHero(hero)
 		if f.activeLevel() < q.Level && f.Marks["accepted:"+q.ID] == 0 {
 			continue
 		}
@@ -69,12 +74,24 @@ func (f *fieldSession) appendSupplyLessons(book []questDef) []questDef {
 		switch {
 		case f.done(q.ID) || f.Marks[q.Event] >= q.Goal:
 			q.To, q.Objective = q.NPC, q.ReturnNote
-		case f.Marks[q.Event] == 1 && (f.count(r.Output) > 0 || f.supply.id == r.Output):
+		case f.Marks[q.Event] == 1 && (f.count(r.Output) > 0 || f.supply.id == r.Output && f.supply.hero == hero):
 			q.To, q.Objective = "", l.Use
 		case f.secondarySkill(r.Profession) == 0:
 			q.To, q.Objective = l.Vendor, l.Training
 		case !f.stocked(*r):
 			q.To, q.Objective = l.Vendor, l.Missing
+		default:
+			q.lessonRecipe = r.ID
+		}
+		if q.To == l.Vendor {
+			for item, n := range r.Needs {
+				if f.count(item) < n && (q.lessonIngredient == "" || item < q.lessonIngredient) {
+					q.lessonIngredient = item
+				}
+			}
+		}
+		if f.Marks[q.Event] == 1 && q.To != "" {
+			q.Objective = "Make another " + r.Name + ". " + q.Objective
 		}
 		book = append(book, q)
 	}

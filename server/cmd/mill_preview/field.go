@@ -466,6 +466,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 			}
 		}
 	}
+	f.resumeSupply()
 	return f, nil
 }
 
@@ -490,7 +491,11 @@ func (f *fieldSession) writeSave(path string, publish func(string, string) error
 			log.Printf("clean field save: %v", e)
 		}
 	}()
-	if err = errors.Join(json.NewEncoder(tmp).Encode(f.expedition), tmp.Close()); err != nil {
+	saved := f.expedition
+	if a := f.supply; a.id != "" && a.Remaining > 0 {
+		saved.RecoveryUse = &savedSupply{a.id, a.hero, a.origin, a.Remaining}
+	}
+	if err = errors.Join(json.NewEncoder(tmp).Encode(saved), tmp.Close()); err != nil {
 		return err
 	}
 	return publish(tmp.Name(), path)

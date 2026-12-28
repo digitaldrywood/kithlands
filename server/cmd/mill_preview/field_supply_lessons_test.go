@@ -87,7 +87,22 @@ func TestSupplyLessons(t *testing.T) {
 			f.give(tc.item, 1)
 			f.Cooldowns["bandage:"+hero] = 0
 			f.startSupply(tc.item)
+			f.advanceSupply(1.25)
+			beforeUse := f.supply
+			remaining := f.count(tc.item)
+			hp := f.Progress.HP[f.Leader]
+			f = reloadOrders(t, f)
+			if beforeUse.id != tc.item || f.supply != beforeUse || f.count(tc.item) != remaining || f.progress(q) != 1 {
+				t.Fatal("lost recovery on reload", beforeUse, f.supply)
+			}
+			f.advanceSupply(.5)
+			if f.Progress.HP[f.Leader] != hp {
+				t.Fatal("repeated a completed recovery tick")
+			}
 			f.advanceSupply(20)
+			if f.count(tc.item) != remaining || f.progress(q) != q.Goal {
+				t.Fatal("repeated payment or credit after reload")
+			}
 			if f.hostStatus(q) != "ready" || f.questAction("quest:"+id) {
 				t.Fatal("expected local hand-in", f.Progress.Message)
 			}

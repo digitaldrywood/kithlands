@@ -4,11 +4,11 @@
 
 **Decision for the next build.** Keep the production cap at 15. Improve one playable path through existing levels, measure it, and use the results to improve the next path. Start with Alden at Kingfisher Weir. A player should see what happened to the watch, learn one useful class decision, make or buy supplies, and reach the Vale without guessing where to go. A second character should give that player a different problem to solve.
 
-This is a proposed expansion backlog. All design IDs below are pending gameplay work, including ones that extend existing activities. Only the baseline tests have been changed. The [existing goal](EXPEDITION_GOAL.md) remains the reference for input, rendering, platform and art requirements. The three-person party, active character switching, authored fixed-level encounters, automatic companion profiles and manual quest acceptance stay central.
+The first eight assignments are integrated. All other proposed assignments need implementation or verification, including those that extend existing activities. The [existing goal](EXPEDITION_GOAL.md) remains the reference for input, rendering, platform and art requirements. The three-person party, active character switching, authored fixed-level encounters, automatic companion profiles and manual quest acceptance stay central.
 
 **[Latest baseline](EXPEDITION_PROGRESS.md#december-28--level-60-planning-baseline).** The prepared route finished at level 15 in 2 hours 7 minutes of simulated play with no downs. The grand route wiped on the Queen. Both reached the bells at the same level and XP. The first encounter task is to reproduce that contrast from an identical save, changing one decision at a time. The production cap and combat rules are unchanged.
 
-**[First eight assignments](EXPEDITION_PROGRESS.md#first-eight-assignments).** P01–P03 are integrated. [All four P04 input routes](EXPEDITION_PROGRESS.md#december-28--four-pilot-routes) passed headless. Review remote quest tracking and supply hints before the return trip. Keep the cap at 15.
+**[First eight assignments](EXPEDITION_PROGRESS.md#first-eight-assignments).** P01–P03 are integrated. [All four P04 input routes](EXPEDITION_PROGRESS.md#december-28--four-pilot-routes) passed headless. P04 also passed the [return and supply checks](EXPEDITION_PROGRESS.md#december-28--pilot-handoff). P05–P07 can run concurrently. Keep the cap at 15.
 
 ## Where this leaves us
 

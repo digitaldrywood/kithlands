@@ -206,7 +206,7 @@ static func with_pending_errands(quests: Array, roster: Array) -> Array:
 				"done": false, "ready": false
 			})
 		var hunt: Dictionary = hero.get("hunt", {})
-		for pending in [hero.get("pending_errand"), hunt.get("pending"), hero.get("pending_guide")]:
+		for pending in [hero.get("pending_errand"), hero.get("pending_watch"), hunt.get("pending"), hero.get("pending_guide")]:
 			if pending:
 				var entry: Dictionary = pending.duplicate()
 				entry.return_home = hero.id

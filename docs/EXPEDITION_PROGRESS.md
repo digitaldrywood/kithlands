@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Pilot handoff
+
+P04 engineering checks passed on top of 494619942. Eight integrated assignments exercised across four solo routes, zero independent human completions. P05–P07 are next. [Browser return to the Weir](proofs/expedition-resume-NGUPIHtF/return.webp) shows Ivo’s marker, the saved quest away from home and the destination after resuming. The main chapter introduction no longer replaces the watch objective when resuming from the journal. Solo and party returns passed active and ready save checks. Both trade jobs now reserve ingredients for warnings, guide purchases and select recipes. Recovery resumes after saving mid-use, without paying twice or repeating a healing tick. Moving still interrupts it.
+
+TestPilotRecoveryComparison reloaded the same staged level 3 solo save at 21/47 HP and 20 mana. Time to 80% HP was 38.9 seconds idle, 7 eating and 6 bandaging. Time to 80% mana was 15 seconds idle and 6 drinking. Actual pilot supply use often healed only a few points. Check sustained resource pressure in the next linked camp. TestPilotJourney, TestPilotHunterPull, TestWatchShiftPartyReturn, TestWatchShiftReturn, TestPilotSupplyGuide, TestSupplyLessons and TestTravelProvisions passed in targeted runs. The first replacement-hint test assumed a reload interrupted use. It now explicitly interrupts after verifying restored progress.
+
 ## December 28 · Four pilot routes
 
 Starting at b8f7a3a50, four fresh Alden saves followed ordinary gameplay commands from creation through Kit’s bakery, the main chapter, a return to Ivo, all three watch quests and the trip back to camp. Three routes included the class lesson and both trade quests. Oathkeeper turned tracking off for Ivo and bought supplies without training. No XP grants, teleports, inventory changes or reloads in those four runs. Reproduce from server with go test ./cmd/mill_preview -run '^TestPilotJourney$' -count=1 -v.

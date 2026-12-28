@@ -186,6 +186,19 @@ func (f *fieldSession) huntStatus(h wildHunt) string {
 
 func (f *fieldSession) questHosts() map[string]string {
 	hosts := make(map[string]string)
+	if q, n := f.watchCurrent(); q != nil {
+		host := f.watchShift.Host
+		switch {
+		case f.Marks["accepted:"+q.ID] == 0:
+			if f.activeLevel() >= q.Level {
+				hosts[host] = "offer"
+			}
+		case n == len(q.Steps):
+			hosts[host] = "ready"
+		default:
+			hosts[host] = "active"
+		}
+	}
 	if f.inLock() && f.Lock != nil && f.Lock.Phase == "return" {
 		hosts[dock] = "ready"
 	}

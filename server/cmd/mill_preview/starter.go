@@ -505,6 +505,13 @@ func (f *fieldSession) storyAction(action string) bool {
 	}
 	if hero, ok := strings.CutPrefix(id, "errand:"); ok {
 		key := f.pendingErrandKey(hero)
+		if home, target, watch := strings.Cut(hero, ":"); watch {
+			row := f.pendingWatch(home)
+			if row == nil || row.ID != target {
+				return false
+			}
+			hero, key = home, target
+		}
 		if f.story(hero).ID == "" || key == "" || f.visitReady(hero) || f.Rescue.Active || f.Progress.HP[f.Leader] <= 0 || !f.storyAction("story:"+hero) {
 			return false
 		}

@@ -149,6 +149,7 @@ type questDef struct {
 	Keepsake                                                      *memoryKeepsake
 	pickup                                                        *lootPile
 	huntingGround                                                 *fieldSite
+	lessonIngredient, lessonRecipe                                string
 	Prepare                                                       *questPreparation
 	Ceremony                                                      string
 	Sources                                                       []questSource
@@ -1914,6 +1915,12 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		}
 		if active && dest.Kind == "merchant" {
 			row.Supply = q.Item
+			if q.lessonIngredient != "" {
+				row.Supply = q.lessonIngredient
+			}
+		}
+		if active && !inside && !court && q.lessonRecipe != "" {
+			row.Recipe = q.lessonRecipe
 		}
 		if active && !inside && q.Prepare != nil && f.near(dest) {
 			if recipe, ok := f.preparationRecipe(q, dest); ok {
