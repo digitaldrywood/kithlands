@@ -177,8 +177,8 @@ func TestPlumbReturn(t *testing.T) {
 	answer("board", 0)
 	pulse(f, fieldCommand{Action: "story:leave"})
 	f = reloadOrders(t, f)
-	if f.pendingWatch("brin") != nil || f.frame(false).Plumb != nil {
-		t.Fatal("stale council reminder")
+	if next := f.pendingWatch("brin"); next == nil || next.ID != "quorum_sight" || !next.Offer || next.Level != 4 || f.frame(false).Plumb != nil {
+		t.Fatal("expected level four invitation after plumb closed")
 	}
 	v := pulse(f, fieldCommand{Action: "story:visit:brin"})
 	if v.Plumb == nil || !v.Plumb.Petition || !v.Plumb.Settled || v.Plumb.Window != 0 || v.QuestHosts["plumb_board"] != "" || !v.HideObjective {

@@ -369,7 +369,7 @@ func TestQuarryHoistSave(t *testing.T) {
 }
 
 func TestQuarryHoist(t *testing.T) {
-	for _, action := range []string{"interrupt", "guard", "dodge", "ignore", "stay", "hunt", "slate"} {
+	for _, action := range []string{"interrupt", "guard", "dodge", "ignore", "stay", "mended", "hunt", "slate"} {
 		t.Run(action, func(t *testing.T) {
 			f := fresh(t)
 			f.awardXP(f.rules.Levels[3])
@@ -415,7 +415,7 @@ func TestQuarryHoist(t *testing.T) {
 				f.Members[tank].X = e.AOEX + e.Radius + 1
 			}
 			firstPower := f.announcedPower(e)
-			missed := action == "ignore" || action == "stay"
+			missed := action == "ignore" || action == "stay" || action == "mended"
 			if !missed && f.frame(false).Enemies[i].Exposed != "" {
 				t.Fatal("danger remained after a successful response")
 			}
@@ -439,12 +439,27 @@ func TestQuarryHoist(t *testing.T) {
 			if power := f.announcedPower(e); power != firstPower+5 {
 				t.Fatal("rockslide power after reload", firstPower, power)
 			}
+			if action == "mended" {
+				f.Progress.HP[tank] = hp
+			}
 			hp = f.Progress.HP[tank]
-			if action == "stay" {
-				predicted := f.frame(false).Party[tank].ImpactDamage
+			if action == "stay" || action == "mended" {
+				f.graveyards = true
+				preview := f.frame(false).Party[tank]
+				expected := f.incomingDamage(e, tank, f.announcedPower(e), true, false)
+				if preview.ImpactDamage != expected || preview.ImpactLethal != (action == "stay") {
+					t.Fatal("rockslide warning", hp, preview.ImpactDamage, expected)
+				}
 				f.advanceFoe(i, e.Remaining+.01)
-				if loss := hp - f.Progress.HP[tank]; predicted <= 0 || loss != predicted || liveBlast(e) {
-					t.Fatal("rockslide forecast", hp, predicted, loss)
+				if liveBlast(e) {
+					t.Fatal("unresolved rockslide")
+				}
+				if action == "stay" {
+					if f.Afterlife == nil || len(f.Afterlife.Hits) != 1 || f.Afterlife.Hits[0].Cast != "Rockslide" || f.Afterlife.Hits[0].Damage != hp {
+						t.Fatal("lethal rockslide", hp, f.Afterlife)
+					}
+				} else if loss := hp - f.Progress.HP[tank]; loss != preview.ImpactDamage || f.Afterlife != nil {
+					t.Fatal("rockslide forecast", hp, preview.ImpactDamage, loss)
 				}
 				return
 			}

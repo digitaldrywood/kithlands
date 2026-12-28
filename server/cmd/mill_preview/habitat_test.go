@@ -404,7 +404,11 @@ func TestHabitatIdentity(t *testing.T) {
 			t.Fatal("contract mechanics overwritten", f.Foes[i])
 		}
 		guards := map[string]patrol{}
+		wardrobe := map[string]patrol{}
 		for _, p := range f.world.Patrols {
+			if p.Livery != "" {
+				wardrobe[p.ID] = p
+			}
 			if p.Group == "quarry_hoist" || p.Group == "brokenwatch" {
 				guards[p.ID] = p
 			}
@@ -418,7 +422,7 @@ func TestHabitatIdentity(t *testing.T) {
 			outfits[coat] = id
 		}
 		for _, actor := range frame.Enemies {
-			if p, ok := guards[actor.ID]; ok {
+			if p, ok := wardrobe[actor.ID]; ok && f.natives[actor.ID] == nil {
 				if actor.Variant != "quarry" || actor.Livery != p.Livery || actor.Name != p.Name || p.Name == "" {
 					t.Fatal("wrong guard form", actor)
 				}

@@ -78,6 +78,12 @@ func pilotLocalClasses(t *testing.T, home string, jobs []string, route func(*cam
 					p.visit("camp")
 					pilotMining(c)
 					p.visit("camp")
+					if c.v.Level < 7 {
+						c.turn("story:visit:vara:hearing_tube_test")
+						pilotHearing(c, 1)
+						c.turn("story:leave")
+						p.visit("camp")
+					}
 					p.checkpoint("Before ferry repair")
 					p.study("Enchanting", "Blacksmithing")
 					choice := 1

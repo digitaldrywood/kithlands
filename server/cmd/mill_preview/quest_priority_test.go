@@ -800,7 +800,8 @@ func TestSmithStoryThreads(t *testing.T) {
 			use(t, f, "quarry_road")
 			f.warp(f.place("shaft").point)
 			ready := pulse(f, fieldCommand{Action: "use:shaft"}).Council
-			if ready == nil || !strings.Contains(ready.Clue, "loose end") {
+			smith := f.questLead("smith")
+			if ready == nil || ready.Selected != "smith" || smith.ReadyLine == "" || ready.Clue != smith.ReadyLine || smith.Finding == "" || ready.Question != smith.Finding {
 				t.Fatal("expected hand-in dialogue", ready)
 			}
 			card := pulse(f, fieldCommand{Action: "reply:complete:smith"}).Council

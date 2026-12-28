@@ -57,6 +57,16 @@ func TestOrchardJourney(t *testing.T) {
 			}
 			p.visit("camp")
 			p.checkpoint("Before forging")
+			p.visit("market")
+			for c.f.count("ration") < 8 {
+				before := c.f.count("ration")
+				c.turn("buy:ration")
+				if c.f.count("ration") != before+1 {
+					c.fail("could not buy food for the mine")
+				}
+			}
+			c.provisioned = true
+			(&homelandPilot{c: c}).recover()
 			pilotSmith(c)
 			p.checkpoint("Emberforge")
 			p.prepared = true

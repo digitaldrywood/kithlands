@@ -42,8 +42,16 @@ func playChapter(t *testing.T, f *fieldSession, d storyDef, step int) {
 		} else if (step == homecoming || step == fieldwork || step == 0) && f.near(s) && f.pending == "" && !f.inBattle() {
 			cmd.Action = chapterReply(d.ID, f.conversation())
 		} else if tick%6 == 0 {
-			if f.frame(false).Combat {
-				skills := f.frame(false).Skills
+			if v := f.frame(false); v.Combat {
+				if exit := v.Party[f.Leader].DodgeExit; exit != nil && len(f.path) == 0 {
+					pulse(f, fieldCommand{Go: true, point: *exit})
+					continue
+				}
+				if v.Party[f.Leader].HP*2 < v.Party[f.Leader].MaxHP && f.count("potion") > 0 && f.Cooldowns["potion"] <= 0 {
+					pulse(f, fieldCommand{Action: "potion"})
+					continue
+				}
+				skills := v.Skills
 				for _, skill := range skills {
 					if skill.Counter && !skill.Locked && skill.Remaining == 0 && f.Casting.Remaining == 0 {
 						cmd.Action = skill.ID

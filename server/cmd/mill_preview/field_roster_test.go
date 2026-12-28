@@ -3,6 +3,7 @@ package main
 import (
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 func TestStoryCheckpointRoster(t *testing.T) {
@@ -432,6 +433,15 @@ func TestFieldFirstStoryAuto(t *testing.T) {
 			low := f.Progress.HP[0]
 			attacks := 0
 			for i := range d.Steps {
+				if i == sentinel || f.earlyStoryPatrol(d, i) {
+					for range 20 * time.Second / fieldPulse {
+						if f.inBattle() || f.Progress.HP[0]*5 >= f.member(f.Progress, 0).MaxHP*4 {
+							break
+						}
+						pulse(f, fieldCommand{})
+					}
+					t.Logf("step %d level %d health %d/%d", i, f.activeLevel(), f.Progress.HP[0], f.member(f.Progress, 0).MaxHP)
+				}
 				pulse(f, fieldCommand{Action: "use:" + d.stepID(i)})
 				for tick := 0; tick < 500 && f.Chapters[d.ID] == i && f.soloID() != ""; tick++ {
 					var cmd fieldCommand
@@ -440,10 +450,22 @@ func TestFieldFirstStoryAuto(t *testing.T) {
 					} else if i == homecoming || i == fieldwork || i == 0 {
 						cmd.Action = chapterReply(d.ID, f.conversation())
 					}
+					if cmd.Action == "" && tick%5 == 0 && f.inBattle() {
+						v := f.frame(false)
+						m := v.Party[f.Leader]
+						switch {
+						case m.DodgeExit != nil && len(f.path) == 0:
+							cmd = fieldCommand{Go: true, point: *m.DodgeExit}
+						case m.HP*2 < m.MaxHP && f.count("potion") > 0 && f.Cooldowns["potion"] <= 0:
+							cmd.Action = "potion"
+						case v.Focus != nil && !v.Focus.Closing && v.Focus.Distance >= v.Focus.Reach && len(f.path) == 0 && m.Impact <= 0 && v.Remaining <= 0:
+							cmd.Action = "engage:" + v.Target
+						}
+					}
 					v := pulse(f, cmd)
 					low = min(low, f.Progress.HP[0])
 					for _, e := range v.Events {
-						if e.Actor == "0" && e.Amount > 0 {
+						if e.Actor == "0" && e.Amount > 0 && e.Target == d.stepID(i) {
 							attacks++
 						}
 					}

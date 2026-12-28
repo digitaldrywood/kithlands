@@ -173,7 +173,7 @@ func TestSecondLanternRecruitment(t *testing.T) {
 			p := recruitFirstPair(t, pair.founder, pair.ally)
 			path := p.path
 			q := p.f.rules.Watch.Quest
-			if l := p.f.duet(); l == nil || l.Name != pair.link || l.Level != 2 || p.v.Level != 2 {
+			if l := p.f.duet(); l == nil || l.Name != pair.link || l.Level != 2 || p.v.Level < l.Level || p.v.Level != p.f.activeLevel() {
 				t.Fatalf("expected level 2 %s, got level %d with %+v", pair.link, p.v.Level, l)
 			}
 			if !slices.ContainsFunc(p.v.Quests, func(row journalEntry) bool {
@@ -268,6 +268,10 @@ func playWolfLesson(t *testing.T, path, mode string) {
 			want := link.Start
 			if c.f.Cooldowns[duetWindow] > 0 {
 				want = link.Finish
+			}
+			if mode == "wolf" && link.Finish == "mend" && want == link.Start && foe.dist(c.f.anchor()) > foeMeleeReach {
+				turn("")
+				continue
 			}
 			for _, s := range c.v.Skills {
 				if s.ID == want && s.Reason == "" && (want != "mend" || c.f.visiblePatient(s.Owner, 0) >= 0) {

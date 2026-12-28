@@ -179,8 +179,8 @@ func TestApiaryReturn(t *testing.T) {
 	}
 	pulse(f, fieldCommand{Action: "story:leave"})
 	f = reloadOrders(t, f)
-	if f.pendingWatch("mira") != nil || f.frame(false).Apiary != nil {
-		t.Fatal("completed quest still pending")
+	if next := f.pendingWatch("mira"); next == nil || next.ID != "swarm_eaves_job" || !next.Offer || next.Level != 4 || f.frame(false).Apiary != nil {
+		t.Fatal("expected level four invitation after apiary closed")
 	}
 	v := pulse(f, fieldCommand{Action: "story:visit:mira"})
 	if v.Apiary == nil || !v.Apiary.Bees || !v.Apiary.Drink || v.Apiary.Open != v.Apiary.Bland || !v.HideObjective || v.QuestHosts["apiary_tray"] != "" || f.foe(f.apiary.Hunter) != nil {

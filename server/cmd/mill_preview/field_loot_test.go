@@ -438,6 +438,10 @@ func TestLootLifecycle(t *testing.T) {
 	f.economy.Drops.Ordinary = corpseOdds{Gear: 10000}
 	f.economy.Drops.Starter = f.economy.Drops.Ordinary
 	bat := f.foe("mill_bat")
+	cut := f.economy.Drops.CookingCuts[bat.Kind]
+	cut.Percent = 100
+	f.economy.Drops.CookingCuts[bat.Kind] = cut
+	wings := f.count(cut.Item)
 	start, xp, n := f.Gold, f.Progress.XP, len(f.Equipment)
 	bat.point = f.anchor().add(point{8, 0})
 	f.hit(bat, 0, bat.HP, "link")
@@ -445,7 +449,7 @@ func TestLootLifecycle(t *testing.T) {
 		t.Fatal("kill should give XP only")
 	}
 	p := f.Drops[0]
-	if p.Gold <= 0 || len(p.Items) != 1 {
+	if p.Gold <= 0 || len(p.Items) != 2 || p.Items[1].ID != cut.Item || p.Items[1].Quantity != 1 {
 		t.Fatal(p)
 	}
 	item := p.Items[0]
@@ -474,14 +478,19 @@ func TestLootLifecycle(t *testing.T) {
 		f = g
 	}
 	reload()
-	if len(f.Drops) != 1 || f.Drops[0].Gold != 0 || f.Drops[0].Items[0].ID != item.ID {
+	if len(f.Drops) != 1 || f.Drops[0].Gold != 0 || len(f.Drops[0].Items) != 2 || f.Drops[0].Items[0].ID != item.ID || f.Drops[0].Items[1].ID != cut.Item {
 		t.Fatal("lost partial pile")
 	}
 	checkLootLink(t, f, bat.ID, p.ID)
 	act(item.ID)
+	if f.count(cut.Item) != wings || len(f.Drops) != 1 || len(f.Drops[0].Items) != 1 || f.Drops[0].Items[0].ID != cut.Item {
+		t.Fatal("gear pickup took the cooking ingredient")
+	}
+	checkLootLink(t, f, bat.ID, p.ID)
+	act(cut.Item)
 	checkLootLink(t, f, bat.ID, "")
 	act("all")
-	if f.Gold != start+p.Gold || len(f.Equipment) != n+1 || f.Equipment[n].ID != item.ID || len(f.Drops) != 0 {
+	if f.Gold != start+p.Gold || len(f.Equipment) != n+1 || f.Equipment[n].ID != item.ID || f.count(cut.Item) != wings+1 || len(f.Drops) != 0 {
 		t.Fatal("lost or duplicated gear")
 	}
 	near := f.drop(lootPile{point: f.anchor(), Gold: 4})

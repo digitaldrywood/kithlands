@@ -458,6 +458,7 @@ func TestHomelandDamageAcrossVisits(t *testing.T) {
 	if guardian == nil || bat == nil {
 		t.Fatal("missing patrols")
 	}
+	bat.Level = guardian.Level
 	damage := func(e *foeState, home *homeTeam, heavy bool) int {
 		f.Home = home
 		hp := f.Progress.HP[0]

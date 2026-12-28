@@ -149,8 +149,8 @@ func TestRoostReturn(t *testing.T) {
 	answer("ledger", 0)
 	pulse(f, fieldCommand{Action: "story:leave"})
 	f = reloadOrders(t, f)
-	if f.pendingWatch("kest") != nil || f.frame(false).Roost != nil || f.roostShop("roost_fish") {
-		t.Fatal("stale market visit")
+	if next := f.pendingWatch("kest"); next == nil || next.ID != "lift_fee" || !next.Offer || next.Level != 4 || f.frame(false).Roost != nil || f.roostShop("roost_fish") {
+		t.Fatal("expected level four invitation after roost closed")
 	}
 	v := pulse(f, fieldCommand{Action: "story:visit:kest"})
 	if v.Roost == nil || !v.Roost.Latched || !v.Roost.Reopened || v.QuestHosts["roost_ledger"] != "" || !v.HideObjective {
