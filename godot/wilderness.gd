@@ -17,6 +17,7 @@ const VOICES := {
 var _tern_lights := {}
 var coal_fire: Node3D
 var rescue_props := []
+var _handline := preload("res://wild_handline.gd").new()
 var _witnesses := {}
 var specimens := {}
 var evidence := preload("res://road_props.gd").new()
@@ -266,6 +267,9 @@ func _station(site: Dictionary) -> void:
 		if site.prop != "Rune":
 			place("Rune", site.x, site.z - .57, .52, 0., .02)
 		lamp(site.x, site.z, Color("ffcb77"), 1.72, 1.48)
+		return
+	if site.id.begins_with("toll_pier_line_"):
+		_handline.place(self, site)
 		return
 	if site.id.begins_with("toll_pier_rescue_"):
 		preload("res://wild_rescue.gd").place(self, site)
@@ -553,6 +557,7 @@ func refresh(data: Dictionary) -> void:
 
 
 func _sync() -> void:
+	_handline.refresh(_progress.get("handline", {}))
 	preload("res://wild_coal.gd").refresh(self, _progress)
 	preload("res://wild_rescue.gd").refresh(rescue_props, _progress.get("manifest", {}))
 	for kind in utilities:
@@ -583,6 +588,7 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 	residents.report = _progress.get("sky", {})
 	residents.follow(point, _weather.current == 2, visitors)
 	evidence.follow(point)
+	_handline.follow(point)
 	_stream(p)
 
 

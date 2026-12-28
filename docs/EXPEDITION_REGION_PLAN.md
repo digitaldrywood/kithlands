@@ -113,6 +113,7 @@ Nim, the flood pilot at Sailcloth Quay, offers and closes the first three jobs. 
 | Z02.24 winter_roll | Level 8 | Recover Ett’s needles in White Howl territory. This optional errand lowers prices at the new counter. | 58 XP, 12 gold |
 | Z02.25 winter_cart | Level 9 | Match the brass halves and take the freight claim from the hospice to Tavra at Saffron Quay. | 46 XP, 8 gold |
 | Z02.26 winter_invoice | Level 10 after .25 | Catch the duplicate charge and give the stall to a seed merchant or an herb supplier. | 68 XP, 13 gold and a permanent supplier |
+| Z02.27 winter_handrail | Level 8 after .16 | Run a guide rope to the choir or drivers. Wind back to the last pin if you run out. | 78 XP, 9 gold and two rations or bandages |
 
 TestWinterBoat covers both banks and expired attempts. With KITHLANDS_TERN=1 and KITHLANDS_SIDE=1, TestPilotWinterBoat follows Alden and TestPilotTernHealer follows Mira from creation. Voice recording, mid-task abandonment review and unassisted timing remain open.
 
@@ -175,6 +176,12 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.44 shoal_optic | Level 19 after .43 | Install a wick and align the mirror with the twin lanterns. | 680 XP, 29 gold |
 | Z03.45 shoal_light | Level 19 after .44 | Choose a stencil and check the signal from the steps. | 720 XP, 29 gold |
 | Z03.46 shoal_master | Level 20 after .45 with a party | Call Captain Haul at the shutter latch and fight at the helm for a storm belt and amber. | 750 XP, 30 gold |
+
+### Optional work at Dry Court
+
+| Assignment | Requirement | Objective | Reward |
+| --- | --- | --- | --- |
+| Z03.47 salt_cradle | Level 11 after .07 | Balance the rescue cage by alternating pulls. Splice the wire for a ferry or sell it to settle wages. | 75 XP, 8 gold and ferry access or 16 gold |
 
 ### Coal Orchard · Tip Yard and the leat
 

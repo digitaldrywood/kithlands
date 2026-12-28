@@ -20,6 +20,7 @@ const (
 )
 
 type secondTollDef struct {
+	line                                                    rimeHandrail
 	mint                                                    saltMint
 	coal                                                    coalArrival
 	shoals                                                  tidalShoals
@@ -146,6 +147,9 @@ func (f *fieldSession) initSecondToll(dir string) error {
 		return err
 	}
 	if err := f.initReedCrown(dir); err != nil {
+		return err
+	}
+	if err := f.initRimeLine(dir); err != nil {
 		return err
 	}
 	if err := f.initCargo(dir); err != nil {
@@ -293,6 +297,7 @@ func (f *fieldSession) visitToll(site fieldSite) {
 }
 
 func (f *fieldSession) tollFrame(frame *fieldFrame) {
+	frame.Handline = f.lineView()
 	frame.LampLit = f.done(houseCoal) || f.Marks["lanternhook:"+houseCoal] >= 3
 	if f.done("winter_light") {
 		frame.Tern = f.ternLanding()

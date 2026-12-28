@@ -10,6 +10,12 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 The normal game ends its current leveling band at 15. In a disposable simulation, a solo founder can follow [the Tidemarks](docs/proofs/expedition-tidemarks-nDYBxePI/tidemarks.webp) from Saltglass to the lightship without entering the Mint. From the repository root, run `cd server && KITHLANDS_ALTERNATE=shore go test -timeout=20m -count=1 -v ./cmd/mill_preview -run '^TestAlternateFounder$'`. The test creates its own save, opens the private level 20 rules on a copy and reports simulated time at each level. See [regional assignments](docs/EXPEDITION_REGION_PLAN.md) for the route and [measured results](docs/EXPEDITION_PROGRESS.md) for remaining balance work.
 
+## Two ways to help on the road
+
+At level 8, return to Anet after delivering wicks in Rime. Take [A hand on the way home](docs/proofs/expedition-handrail-oDBqky3l/handrail.webp) and choose a route at the hospice reel. The east route earns rations and the west earns bandages. Tie off at each flag. If the rope runs out, wind it back at the last post.
+
+At level 11, speak to Jessa after washing the Saltglass ledger. Choose a use for the wire at the pearl grate, then [work the winch](docs/proofs/expedition-winch-wYgzTEbH/winch.webp) at the West Cage. Splice a ferry line for a permanent crossing or wind the wire for sale to earn more gold.
+
 ## Return for optional work
 
 The Weir and Ashfall Orchard have extra invitations after local story milestones. You can leave an errand in progress and pick it up again. At level 10 a Stonebreaker can learn to find brittle seams from Linn. A Dusk Knight can follow the sentries’ trail from Elin at dusk.

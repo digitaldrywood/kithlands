@@ -141,6 +141,9 @@ func (f *fieldSession) checkPierSupply() error {
 	if err := f.checkReedCrown(); err != nil {
 		return err
 	}
+	if err := f.checkRimeLine(); err != nil {
+		return err
+	}
 	if err := f.checkCargo(); err != nil {
 		return err
 	}
@@ -197,7 +200,7 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 	book = f.shoalBook(book)
 	book = f.coalBook(book)
 	book = f.reedBook(book)
-	book = f.cargoBook(book)
+	book = f.lineBook(f.cargoBook(book))
 	book = f.hindBook(book)
 	book = f.rescueBook(f.winterBook(f.ropeBook(book)))
 	supplied := false
@@ -234,6 +237,9 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 
 func (f *fieldSession) payPierSupply(q questDef) {
 	f.payCargo(q)
+	if r := f.Marks[rimeRoute]; q.ID == f.secondToll.line.Quest.ID && r > 0 && r <= len(f.secondToll.line.Routes) {
+		f.give(f.secondToll.line.Routes[r-1].Gift, 2)
+	}
 	if q.ID == "hull_load" {
 		cache := f.secondToll.pier.barge.Cache
 		f.give(cache.ID, cache.Quantity)
@@ -282,6 +288,9 @@ func (f *fieldSession) pierCard(site fieldSite) *councilCard {
 	}
 	if strings.HasPrefix(site.ID, rushPrefix) {
 		return f.reedCard(site, c, add)
+	}
+	if strings.HasPrefix(site.ID, rimeLinePrefix) {
+		return f.lineCard(site, c, add)
 	}
 	if strings.HasPrefix(site.ID, cargoPrefix) {
 		return f.cargoCard(site, c, add)
@@ -430,6 +439,10 @@ func (f *fieldSession) pierReply(action string) {
 	}
 	if strings.HasPrefix(host, rushPrefix) {
 		f.reedReply(host, verb)
+		return
+	}
+	if strings.HasPrefix(host, rimeLinePrefix) {
+		f.lineReply(verb)
 		return
 	}
 	if strings.HasPrefix(host, cargoPrefix) {

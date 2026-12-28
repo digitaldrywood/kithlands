@@ -1,0 +1,33 @@
+{
+ "rimeline":"wild","areas":[],"patrols":[],"blocks":[],
+ "sites":[
+  {"id":"toll_pier_line_drum","name":"Hospice reel","kind":"toll","prop":"Planks","wild":true,"x":-2,"z":404},
+  {"id":"toll_pier_line_ash","name":"Split ash","kind":"toll","prop":"Planks","wild":true,"x":14,"z":398},
+  {"id":"toll_pier_line_rail","name":"Broken rail","kind":"toll","prop":"Planks","wild":true,"x":39,"z":403},
+  {"id":"toll_pier_line_choir","name":"Choir porch","kind":"toll","prop":"Planks","wild":true,"x":58,"z":398},
+  {"id":"toll_pier_line_hook","name":"Sledge hook","kind":"toll","prop":"Planks","wild":true,"x":-22,"z":398},
+  {"id":"toll_pier_line_gate","name":"Goat gate","kind":"toll","prop":"Planks","wild":true,"x":-49,"z":403},
+  {"id":"toll_pier_line_shed","name":"Drivers’ shed","kind":"toll","prop":"Planks","wild":true,"x":-70,"z":398}
+ ],
+ "quest":{"id":"winter_handrail","npc":"load_steward","after":"load_wick","name":"A hand on the way home","level":8,"xp":78,"gold":9,"icon":"robe",
+   "description":"Anet • We lit the windows just in time for the fog. Yesterday a boy from the choir walked right past us. We heard him singing to keep himself brave. I’ve got one reel left. Run a handline east for the singers or west for the folk who drive the medicine carts. You know the road better than I do.",
+   "objective":"Choose a road at the hospice reel. Every step spends rope. Scout for trouble before you start.",
+   "returnNote":"Tell Anet the line is fast.",
+   "benefit":"The singers send two rations. The drivers send two bandages. Choose one road."},
+ "choose":"Only one road gets the line. Each post holds the coil for the next span. Walk straight to save rope. If you run out, wind it back at your last post.",
+ "tie":"Tie off here",
+ "retry":"Rewind this span",
+ "recover":"Rewind at %s. Earlier knots are safe.",
+ "status":"%.1f m left · Tie at %s",
+ "warning":"Clear the road before you start. A detour costs rope. Each knot saves your progress.",
+ "routes":[
+  {"label":"East to the choir · Two rations","gift":"ration","lengths":[23,30,25],
+   "knots":["The first few singers will be short enough to walk under this. There’s an iron eye lower down.","A loose nail has worn through an older rope. A strip of bark will keep this one clear.","A small hand takes hold of the line through the porch rail. A second one follows."],
+   "ready":"I could hear them before I saw them. The little one carried a loaf the whole way in his coat. He asked me to share it with you.",
+   "coda":"The choir comes to the hospice for supper now, even in a whiteout."},
+  {"label":"West to the drivers · Two bandages","gift":"bandage","lengths":[26,32,27],
+   "knots":["The hook swivels when you pull. A loop through the base will hold.","The gate still has to open for the herd. The stone hinge post stands clear.","A driver with both hands wrapped in linen tests the line in the crook of his elbow."],
+   "ready":"We had three carts in before dawn. One of the drivers left you these. He says his hands have had enough practice winding bandages.",
+   "coda":"Drivers bring the last crates in by hand when the dray can’t make the climb."}
+ ]
+}

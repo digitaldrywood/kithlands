@@ -158,6 +158,9 @@ func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
 		p.campFit()
 		p.checkpoint("Supply departure")
 		pilotLoad(p, i, mode != "solo")
+		if i == 2 && os.Getenv("KITHLANDS_HANDLINE") == "1" {
+			pilotHandline(p, 2)
+		}
 	}
 	if reed {
 		p.visit("rime_camp")

@@ -503,6 +503,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		if err = f.checkRest(&saved); err != nil {
 			return nil, err
 		}
+		if err = f.secondToll.line.validateMarks(saved.Marks); err != nil {
+			return nil, err
+		}
 		if err = f.checkExpedition(&saved); err != nil {
 			return nil, err
 		}
@@ -1139,6 +1142,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		h := min(dt, combatStep)
 		f.approachTarget()
 		f.move(h)
+		if f.Marks[rimeSlack] > 0 {
+			f.walkLine()
+		}
 		if f.Marks["ribbon:active"] > 0 {
 			f.walkPatient(h)
 		}

@@ -39,6 +39,23 @@
     {"id":"dive_notary","kind":"goblin","name":"Deputy of seals","x":34,"z":796,"to_x":38,"to_z":796,"level":12,"livery":"bb664a","bonusHP":304,
      "trap":{"braceBelow":55,"bracePercent":40,"opener":{"name":"Molten seal","warning":"Leave the wax or interrupt. The deputy braces below half health.","windup":2.35,"radius":3,"impact":7,"recovery":1.8},"followUp":{"name":"Red impression","warning":"Evade or interrupt the second stamp to prevent a wound.","windup":2.3,"radius":3.15,"impact":8,"woundOnHit":true}}}
   ],
+  "cradle":{
+    "quest":{"id":"salt_cradle","name":"One good length of wire","level":11,"npc":"salt_jessa","icon":"bag","xp":75,"gold":8,
+      "description":"Jessa • My brother used to ride a basket from the court pump to the dispatch coffer. When the cable broke, he took his crew home without a copper. We found a good length of wire under the pearl grate. Sell it for their back pay or put the basket back to work. I promised him I’d let the crew decide. They’re split right down the middle.",
+      "returnNote":"Take the winch tally to Jessa in the Dry Court.","benefit":"Choose a working crossing or a share of the salvage."},
+    "inspect":"Check the old cable at the pearl grate northwest of the Dry Court.",
+    "offer":"Set the winch for the ferry or the sale drum. Change it here until the wire pulls tight.",
+    "settings":["Splice a ferry line · 8 teeth","Wind for sale · 7 teeth, +8 gold"],
+    "targets":[8,7],"bonus":8,
+    "haul":"West Cage winch · %d teeth",
+    "dial":"Winch %d of %d teeth · last pull %d",
+    "hint":"Alternate handles. Repeating a pull or overshooting resets the winch.",
+    "slip":"The brake slipped.",
+    "handles":["Short · 2 teeth","Long · 3 teeth"],
+    "outcomes":["My brother sent a note across on the first trip. Two words. ‘Bring lunch.’ You can ride from the court pump to the dispatch coffer whenever you like.","The wire fetched enough to settle every wage slip. My brother’s put aside eight gold for the one who got the drum moving."],
+    "benefits":["Free ferry between the court air pump and the dispatch coffer.","Your salvage share adds 8 gold to the fee."],
+    "cross":"Ride the basket to %s"
+  },
   "air":[3,5],"stops":["toll_pier_salt_bell","toll_pier_dive_gauge","toll_pier_dive_deep"],
   "fill":"Fill the flask","pump":"Top up before working below. Dry paths cost no air. You can take as long as you need to read.",
   "supply":"Air %d/%d","expense":"Costs %d air","return":"Refill at %s for %s.","guard":"Clear %s first.","leave":"Step back",

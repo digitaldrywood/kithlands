@@ -445,6 +445,7 @@ type drillCounter struct {
 }
 
 type fieldFrame struct {
+	Handline       *lineView        `json:"handline,omitempty"`
 	Patient        *point           `json:"patient,omitempty"`
 	LampLit        bool             `json:"lamp_lit,omitempty"`
 	CoalKid        int              `json:"coal_kid,omitempty"`

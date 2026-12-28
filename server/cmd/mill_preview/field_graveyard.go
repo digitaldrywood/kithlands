@@ -261,6 +261,13 @@ func (f *fieldSession) graveyard(body point) (point, bool) {
 		grave = f.place("reach_camp").point
 	} else if id := f.homelandID(); id != "" {
 		grave = f.story(id).Start
+	} else {
+		for _, district := range f.wild.Regions {
+			if district.ID == "rime" && f.inHuntDistrict(district, body) {
+				grave = f.place(district.ID + "_camp").point
+				break
+			}
+		}
 	}
 	if len(f.mesh.route(grave, body)) > 0 {
 		return grave, true
@@ -312,6 +319,9 @@ func (f *fieldSession) restoreGraveyard() bool {
 }
 
 func (f *fieldSession) fall() bool {
+	if f.Marks[rimeSlack] > 0 {
+		f.dropLine()
+	}
 	if !f.graveyards {
 		return false
 	}

@@ -49,6 +49,17 @@ static func place(land, site: Dictionary) -> void:
 			c.beam(Vector3(.98, 1., -.71), Vector3(.98, 1.29, -.16), .078, Salt.BRASS)
 			c.rope(Vector3(.3, .9, -.34), Vector3(-.45, .12, .7), .52, .061, "af8964")
 		"chest":
+			for side in [-1., 1.]:
+				var pin := Vector3(side * .57, 1.55, -.96)
+				c.beam(pin - Vector3.UP, pin + Vector3.UP * .17, .093, IRON)
+				c.beam(pin, pin + Vector3.RIGHT * side * .14, .364, Salt.BRASS, .364, 12)
+				var arm: Vector3 = pin + Vector3.RIGHT * side * .21
+				var grip: Vector3 = arm + Vector3(side * .36, .25 if side < 0. else .61, .28)
+				c.beam(arm, grip, .062, IRON)
+				c.beam(grip, grip + Vector3.BACK * .42, .084, "ab3927" if side < 0. else Salt.BRASS)
+			for i in 13:
+				var cable := Vector3(-.55 + i * .085, 1.55, -.96)
+				c.beam(cable, cable + Vector3.RIGHT * .082, .259, "d6b078" if i % 2 else "b98c56", .259, 12)
 			c.slab(Vector3(0., .57, -.68), Vector3(1.61, .77, 1.04), Salt.TIMBER)
 			c.slab(Vector3(0., 1., -.68), Vector3(1.69, .159, 1.09), Salt.PATINA)
 			for x in [-.56, .56]:

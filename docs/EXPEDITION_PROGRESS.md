@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Two alternatives to another patrol
+
+Z02.27 and Z03.47 bring the catalog to 315 planned assignments. Both new jobs are in the level 15 build. Anet’s [guide rope](proofs/expedition-handrail-oDBqky3l/handrail.webp) can run to the drivers for two bandages or the choir for two rations. Every step uses rope. A death sends the spirit to the Rime hospice and retains the last pin. Jessa’s [rescue winch](proofs/expedition-winch-wYgzTEbH/winch.webp) trades a permanent basket crossing for an extra eight gold if you sell the cable. Short and long pulls stay in one panel. The first browser rehearsal showed a clipped button and closed the panel on every pull. Both issues were corrected and rechecked with the mouse.
+
+TestAlternateGates used two separate fresh founders on private XP schedules. Rime at 110% from level 7 cleared the 1,018 XP gate. Saltglass at 105% from level 10 cleared 2,352 XP. Both pilots progressed through the next turn-in. Live thresholds are unchanged. TestRimeLine, TestRimeLineRecovery, TestRimeLineProgress, TestSaltCradle, TestSaltCradleSlip and all four TestSaltDive branches passed. Targeted make test, data validation and balance simulation passed. The earlier full run has also reached the stale location count in TestFormationAtSquareWorkers. Rerun on the integrated revision.
+
 ## December 28 · Stance comparisons and carryover tests
 
 The [comparison log](EXPEDITION_TALENT_REHEARSAL.md) separates 38 opening runs from the higher-level fixtures. In 228 staged fights the party suffered four downs, all on Frostblade runs, and no wipes. In TestMasterOpeningTradeoffs the Warden could pull a foe off a healer by surrendering the second hit. The Hunter could hit out to 12 m by giving up the bounce. Both skills rejected invalid targets without spending mana.

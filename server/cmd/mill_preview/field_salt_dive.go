@@ -24,6 +24,7 @@ const (
 )
 
 type saltDive struct {
+	Cradle                                                         saltCradle
 	Jobs                                                           []diveJob
 	Air                                                            []int
 	Stops, Claims, Decisions, Outcomes, Lift                       []string
@@ -79,6 +80,9 @@ func (f *fieldSession) initSaltDive(dir string) error {
 
 func (f *fieldSession) checkSaltDive() error {
 	d := &f.secondToll.dive
+	if err := f.checkCradle(); err != nil {
+		return err
+	}
 	if !d.Jobs[1].Steps[1].Branch || len(d.Jobs[2].Testimony) != 2 || !d.Jobs[4].Steps[1].Verdict || d.Jobs[4].Steps[2].Site != diveDesk || f.material(d.Bounty.Item).ID == "" || d.Bounty.Needed < 1 || d.Bounty.Count < 1 || d.Bounty.Offer == "" || d.Bounty.Take == "" {
 		return fmt.Errorf("incomplete verdict routes")
 	}
@@ -184,7 +188,7 @@ func (f *fieldSession) diveBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return book
+	return f.cradleBook(book)
 }
 
 func (f *fieldSession) currentDive() (*diveJob, int, diveStep) {
@@ -219,6 +223,9 @@ func (f *fieldSession) diveKill(id string) {
 
 func (f *fieldSession) diveCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.dive
+	if f.cradleCard(site.ID, c, add) {
+		return c
+	}
 	if f.done(diveFinal) {
 		c.Quest = d.Jobs[4].Quest.Name
 		switch f.Marks[diveRuling] {
@@ -292,6 +299,10 @@ func (f *fieldSession) diveCard(site fieldSite, c *councilCard, add func(string,
 func (f *fieldSession) diveReply(site, verb string) {
 	d := &f.secondToll.dive
 	f.detourHost = ""
+	if strings.HasPrefix(verb, "cradle:") {
+		f.cradleReply(site, verb)
+		return
+	}
 	switch verb {
 	case "leave":
 		return
