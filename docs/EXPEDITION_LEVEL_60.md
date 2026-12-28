@@ -45,10 +45,10 @@ Count one minute in one place. A battle on the way to a quest is quest time. A c
 | H01–H09 | 6 core + 4 optional per origin | 90 | 90 |
 | CL01–CL12 | Lessons at 3, 10, 20, 40 and an optional mastery at 60 | 60 | 60 |
 | TR01–TR13 | First useful result, field decision, optional mastery | 39 | 39 |
-| Z01–Z18 | 26 assignments per shared region | 49 | 468 |
-| Total | Named or described work versus reserved capacity | 238 | 657 |
+| Z01–Z18 | 26 assignments per shared region | 52 | 468 |
+| Total | Named or described work versus reserved capacity | 241 | 657 |
 
-**419 regional assignments have no individual brief yet.** The original 215 briefs now have twenty-three companions on the Far Roads. Each remaining region has a conflict, side activity, boss or challenge and a packet structure. Author its first three only when the preceding route is understood. These totals include redesigns of existing content. Never add the current journal count on top. Give an overlapping activity like the infirmary and First Aid lesson a single primary ID or genuinely different objectives. Count a choice, its alternate solution and its reload as one assignment.
+**416 regional assignments have no individual brief yet.** The original 215 briefs now have twenty-six companions on the Far Roads. Each remaining region has a conflict, side activity, boss or challenge and a packet structure. Author its first three only when the preceding route is understood. These totals include redesigns of existing content. Never add the current journal count on top. Give an overlapping activity like the infirmary and First Aid lesson a single primary ID or genuinely different objectives. Count a choice, its alternate solution and its reload as one assignment.
 
 ## First parallel dispatch
 

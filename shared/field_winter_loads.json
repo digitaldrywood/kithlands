@@ -2,7 +2,7 @@
   "winterloads":"wild","areas":[],"blocks":[],
   "sites":[
     {"id":"load_carter","kind":"npc","prop":"npc","wild":true,"race":"brin","name":"Tobel, hospice carter","x":16,"z":315},
-    {"id":"load_steward","kind":"npc","prop":"npc","wild":true,"race":"vara","name":"Anet, hospice steward","x":5,"z":404},
+    {"id":"load_steward","kind":"npc","prop":"npc","wild":true,"race":"vara","name":"Anet, hospice steward","x":8.5,"z":404.5},
     {"id":"toll_pier_load_sieve","kind":"toll","prop":"Planks","name":"Coke sieve","wild":true,"x":59,"z":318},
     {"id":"toll_pier_load_pump","kind":"toll","prop":"Planks","name":"Pump cradle","wild":true,"x":-66,"z":326},
     {"id":"toll_pier_load_rack","kind":"toll","prop":"Planks","name":"Wick rack","wild":true,"x":48,"z":399},

@@ -49,11 +49,11 @@ func (f *fieldSession) initGardenReturn(dir string) error {
 	h.resolve = h.sleep
 	return f.addHomelandElite(d.Home, a.Previous, &h.homelandElite)
 }
-func (a *gardenPear) season(f *fieldSession) int {
+func (f *fieldSession) provisionDay() int {
 	return 1 + (3*60+int(min(f.Elapsed, 1<<29))+f.RestMinutes)/1440
 }
 func (a *gardenPear) view(f *fieldSession) pearView {
-	return pearView{Step: f.Marks[a.ID], Spare: f.Marks[a.Bud.Site] == 2, Route: min(2, max(1, f.Marks["swarm_route"])), Ripe: f.done(a.ID) && f.Marks["picked:"+a.ID] < a.season(f)}
+	return pearView{Step: f.Marks[a.ID], Spare: f.Marks[a.Bud.Site] == 2, Route: min(2, max(1, f.Marks["swarm_route"])), Ripe: f.done(a.ID) && f.Marks["picked:"+a.ID] < f.provisionDay()}
 }
 func (a *gardenPear) state(f *fieldSession) any { return a.view(f) }
 func (a *gardenPear) task(f *fieldSession, _ string) jobStep {
@@ -90,7 +90,7 @@ func (a *gardenPear) harvest(f *fieldSession, site fieldSite, use bool) string {
 	}
 	if use && f.roomFor(companyBag) {
 		f.give(a.Crop, 1)
-		f.Marks["picked:"+a.ID] = a.season(f)
+		f.Marks["picked:"+a.ID] = f.provisionDay()
 		f.Progress.Message = a.Picked
 		f.dirty = true
 	}
@@ -155,7 +155,7 @@ func (h *gardenQueen) silk(f *fieldSession, e *foeState, dt float64) bool {
 	return false
 }
 func (h *gardenQueen) sleep(f *fieldSession, e *foeState, center point) bool {
-	if f.insideImpact(f.Leader, center, e.Radius) {
+	if f.insideImpact(f.Leader, center, h.Radius) {
 		e.Trial.Last = 0
 	}
 	return false

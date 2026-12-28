@@ -45,7 +45,7 @@ func (log *gearWearLog) balance(f *fieldSession, action string) {
 	trade := strings.TrimPrefix(action, "lot:")
 	verb, item, _ := strings.Cut(trade, ":")
 	switch {
-	case delta < 0 && (verb == "buy" || strings.HasPrefix(action, "reply:roost:buy:") || strings.HasPrefix(action, "reply:toll:toll_pier_stall:buy:")):
+	case delta < 0 && (verb == "buy" || strings.HasPrefix(action, "reply:roost:buy:") || strings.HasPrefix(action, "reply:toll:toll_pier_") && strings.Contains(action, ":buy:")):
 		log.bought -= delta
 	case delta > 0 && (verb == "sell" || verb == "reserved"):
 		id, _, _ := strings.Cut(item, ":")

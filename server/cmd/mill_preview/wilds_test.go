@@ -83,7 +83,7 @@ func wildRoadSites(t *testing.T, f *fieldSession) map[string]string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"wilderness", "crossing", "sunwash", "pier_supply", "hind", "reed_crown", "orchard_return", "garden_return"} {
+	for _, name := range []string{"wilderness", "crossing", "sunwash", "pier_supply", "hind", "reed_crown", "orchard_return", "garden_return", "lodge_return"} {
 		files = append(files, filepath.Join(fieldShared, "field_"+name+".json"))
 	}
 	expected := map[string]string{}

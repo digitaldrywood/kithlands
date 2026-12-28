@@ -160,7 +160,13 @@ func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
 		p.visit("rime_camp")
 		pilotReed(p, mode != "solo", mode != "solo")
 	}
-	p.visit("rime_back")
+	if reed && os.Getenv("KITHLANDS_FREIGHT") == "1" {
+		p.visit("rime_camp")
+		pilotFreight(p, mode != "solo")
+		p.visit("sun_back")
+	} else {
+		p.visit("rime_back")
+	}
 	p.checkpoint("Loads home")
 	return p
 }

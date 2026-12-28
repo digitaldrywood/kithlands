@@ -1,0 +1,58 @@
+{
+ "lodge_return":"brin",
+ "areas":[{"id":"brin_trail_tally_0","story":"brin","name":"Counting house","x":-625,"z":-18,"w":18,"d":16},{"id":"brin_trail_tally_1","story":"brin","name":"Tally stair","x":-625,"z":-8,"w":5,"d":10}],
+ "blocks":[],
+ "sites":[
+  {"id":"side_freight_rem","name":"Rem, carter","kind":"side","prop":"npc","model":"Miner","story":"brin","x":-632,"z":23},
+  {"id":"side_freight_list","name":"Linn’s salvage list","kind":"side","prop":"treasure","x":40,"z":-32},
+  {"id":"side_freight_gauge","name":"Axle gauge","kind":"side","prop":"treasure","x":29,"z":-56},
+  {"id":"side_freight_ring","name":"Strip bench","kind":"side","prop":"treasure","x":56,"z":-35},
+  {"id":"side_freight_race","name":"Bearing trough","kind":"side","prop":"treasure","x":52,"z":-40},
+  {"id":"side_freight_roll","name":"Copperbell axle stand","kind":"side","prop":"treasure","story":"brin","x":-635,"z":24},
+  {"id":"side_freight_seal","name":"Freight seal","kind":"side","prop":"treasure","story":"brin","x":-627,"z":20},
+  {"id":"side_freight_push","name":"Lodge dispatch lever","kind":"side","prop":"treasure","story":"brin","x":-631,"z":21},
+  {"id":"side_freight_brake","name":"Council catch lever","kind":"side","prop":"treasure","story":"brin","x":-631,"z":5},
+  {"id":"side_dissent_elka","name":"Elka, deputy clerk","kind":"side","prop":"npc","model":"Weaver","story":"brin","x":-622,"z":-1},
+  {"id":"side_dissent_switch","name":"Counter key","kind":"side","prop":"treasure","story":"brin","x":-625,"z":-10},
+  {"id":"side_dissent_west","name":"West counterweight","kind":"side","prop":"treasure","story":"brin","x":-628.5,"z":-18},
+  {"id":"side_dissent_east","name":"East counterweight","kind":"side","prop":"treasure","story":"brin","x":-621.5,"z":-18},
+  {"id":"side_dissent_count","name":"Uncounted ballots","kind":"side","prop":"treasure","story":"brin","x":-625,"z":-23},
+  {"id":"side_dissent_window","name":"Tally window","kind":"side","prop":"treasure","story":"brin","x":-623,"z":7}
+ ],
+ "patrols":[{"id":"brass_dissenter","name":"The Brass Dissenter","kind":"slime","level":10,"bonusHP":196,"x":-625,"z":-18,"to_x":-625,"to_z":-18}],
+ "freight":{
+  "id":"side_freight","name":"The First Cart Across","host":"side_freight_rem","level":8,"previous":"quorum_vote","xp":72,
+  "reward":"A freight rail and daily deliveries at the footbridge","seconds":18,"transit":6,"goods":["ration","water"],
+  "hook":"Nim sent a basket of hot pies across on the first day. By the time she got back for her own, the cook had gone home. I'd like to send the whole oven. Let's start with a cart.",
+  "goal":"Leave Splitstone for Starfall Quarry in the northeast Vale. Find Linn’s list south of her post and salvage a bearing. Return to Copperbell Works to fit the roller. Seal a load, push it across and catch it on the council bank.",
+  "finish":"Nim caught the first one so neatly she didn’t rattle the lids. Try a delivery yourself. We load fresh provisions here every morning. Collect them at the far lever.",
+  "road":[
+   {"site":"side_freight_list","task":"Read the salvage list by Miner Linn","line":"‘The new bridge uses a short axle. Take a rubbing of the old gauge up on Windlass Moor, west of the silver vein. I moved the loose rings to the east wall of the quarry.’","choices":["Take chalk and paper"]},
+   {"site":"side_freight_gauge","task":"Rub the short axle gauge on Windlass Moor","line":"There are two rows of notches. The short row stops at eight. The long one runs to eleven. A round pin holds the short axle. The long axle takes a square key.","choices":["Mark the short row and pin shape"]},
+   {"site":"side_freight_ring","task":"Match the rubbing at the east quarry wall","line":"Three bearings sit in the strip bench. The chalk on your sleeve is smudged. The rubbing is still clear enough to count eight cuts and the outline of a round pin.","choices":["Eight cuts, square key","Eleven cuts, round pin","Eight cuts, round pin"],"correct":2,"hint":"Match the short row and the round pin."},
+   {"site":"side_freight_race","task":"Test the bearing in the north trough","line":"The loose ring turns smoothly until you lean on it. A crumb of black grit rises out of the groove.","choices":["Rinse the groove and spin it under load","Hammer the ring tight"],"hint":"The gap lets grit wash out. Keep it open."}
+  ],
+  "fit":{"site":"side_freight_roll","task":"Fit the roller at Copperbell Works","line":"One end of the roller is stamped with a wheel. The other carries a groove that lines up with the axle’s oil hole.","choices":["Face the groove away from the hole","Line up the groove and the hole"],"correct":1,"hint":"Oil has to reach the groove."},
+  "seals":[
+   {"site":"side_freight_seal","task":"Seal the cooks’ load with the open vote","line":"Eleven raised hands won the first cart for the shift cooks. The seal should let the porters check that count against the list of names.","choices":["Stamp eleven hands on the crate","Close the box and hide the roll"],"hint":"Every hand was counted in the open."},
+   {"site":"side_freight_seal","task":"Seal the well crew’s load with the screened vote","line":"The well crew won the first cart by one token. Someone has asked for the names behind those tokens. Nim puts the stamp down and looks at you.","choices":["Write the names on the load","Stamp the total and seal the roll"],"correct":1,"hint":"The count is public. The names stay in the box."}
+  ],
+  "push":{"site":"side_freight_push","task":"Push the test cart at the lodge bank","line":"The catch is on the other bank. Push the cart, take the footbridge beside you and pull the catch before it reaches the buffer. A missed cart rolls back here.","choices":["Shove the cart onto the rail"]},
+  "brake":{"site":"side_freight_brake","task":"Pull the catch on the council bank","line":"The cable is singing. The long lever controls the catch. The short one lets the cable run free.","choices":["Pull the long lever","Release the cable"],"hint":"Pull the long lever before the cart rolls back."},
+  "retry":"The buffer sent the cart back. The load is still sealed.",
+  "send":"Dispatch today’s provisions","collect":"Collect the delivery","gone":"The next cart leaves tomorrow morning.","sent":"Cart away. Meet it on the council bank.","moving":"Freight rolling","arrived":"The shift’s share is yours."
+ },
+ "dissent":{
+  "id":"side_dissent","name":"The Brass Dissenter","host":"side_dissent_elka","level":10,"previous":"quorum_vote","xp":114,
+  "reward":"An honest brass counter at the lodge",
+  "hook":"I put my own ballot through the counting house. It came straight back with a little bite taken out of it. Eleven more like it were lying under the chute. Will you help me get the teeth off that thing?",
+  "goal":"Turn the key up the tally stair. Draw the machine to each counterweight in turn and dodge its charge. Drop both weights to expose the governor. They rise again when the casing closes.",
+  "start":{"site":"side_dissent_switch","task":"Turn the key north of the council table","line":"Stand by a hanging weight until the red circle appears. Step clear so the machine hits the weight. Bait the other side next. Strike as soon as both weights fall.","choices":["Wind the counter"]},
+  "hunt":{"site":"side_dissent_west","task":"Bait a charge at either counterweight","line":"The governor opens when both weights fall.","choices":["Challenge the counter"]},
+  "claim":{"site":"side_dissent_count","task":"Empty the chute against the north wall","line":"The short teeth are all on the left. Only the apprentices’ tokens could slip between them. The names of eleven apprentices have been scratched into the brass beneath the chute.","choices":["Take the ballots and the governor to Elka"]},
+  "finish":"That's my name at the bottom. My first vote was twenty years ago. Give me a hand lifting this onto the window ledge. From now on they can watch every tooth turn.",
+  "enemy":"brass_dissenter","marks":["side_dissent_west","side_dissent_east"],"near":1.7,"radius":2.25,"windup":2.4,"interval":2.9,"window":6.5,"power":13,"travel":0.74,
+  "cast":"Counting charge","opening":"Governor exposed · Strike","warning":"Stand by a hanging weight, then dodge","hit":"Both weights down! Strike the governor.","miss":"Check the weights. Bait the next charge beneath a hanging one.",
+  "steps":["Bait a charge at the west weight","Bait a charge at the east weight"]
+ }
+}

@@ -20,6 +20,7 @@ const (
 )
 
 type secondTollDef struct {
+	freight                                                 freightRoute
 	reeds                                                   reedCrown
 	rescue                                                  winterRescue
 	cargo                                                   winterCargo
@@ -107,6 +108,9 @@ func (f *fieldSession) initSecondToll(dir string) error {
 		return err
 	}
 	if err := f.initRopewalk(dir); err != nil {
+		return err
+	}
+	if err := f.initFreight(dir); err != nil {
 		return err
 	}
 	if err := f.initReedCrown(dir); err != nil {

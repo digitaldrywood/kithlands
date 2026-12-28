@@ -728,6 +728,12 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 				id = q.Speaker
 			}
 			target := f.place(id)
+			if target.ID != "" && f.wild.Delta.Sunwash.inside(target.point) {
+				q.Region = f.almanac.Places["delta"].Name
+				q.Local = local
+				f.routeToWildSite(q, target)
+				continue
+			}
 			for _, r := range f.wild.Regions {
 				if target.ID != "" && f.inHuntDistrict(r, target.point) {
 					q.Region = r.Name

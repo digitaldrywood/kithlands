@@ -145,6 +145,7 @@ var _manual_segment := false
 var _steerable_target := false
 var _stride := preload("res://field_stride.gd").new()
 var _creature: RefCounted
+var _machine: RefCounted
 var _observed := false
 var _falling := false
 var _deferred_pose := false
@@ -211,7 +212,9 @@ func spawn(info: Dictionary, enemy: bool, contracted := false) -> void:
 		rig.scale.x = 1.2
 		rig.scale.z = 1.15
 	if hostile:
-		if actor_id == "velvet_queen":
+		if actor_id == "brass_dissenter":
+			rig.scale *= 1.52
+		elif actor_id == "velvet_queen":
 			rig.scale *= 1.36
 		elif kind in NATIVE_FAUNA:
 			var form: String = info.get("variant", "hunter")
@@ -337,6 +340,12 @@ func _coat(livery: String, identity := "", regional := false) -> void:
 	_identity = identity
 	_battle_stage = 1
 	_river_crown.clear()
+	if actor_id == "brass_dissenter":
+		if not _machine:
+			_machine = preload("res://brass_dissenter.gd").new()
+			_machine.fit(rig)
+		anchor_height = 1.54 * rig.scale.y
+		return
 	if actor_id == "velvet_queen":
 		preload("res://velvet_queen.gd").fit(rig)
 		anchor_height = HEIGHTS[kind] * rig.scale.y
@@ -508,7 +517,7 @@ func update(
 		loot_id = next
 		if not down:
 			loot_lift = 0.
-		elif not was_down and _deferred_pose:
+		elif not was_down and _deferred_pose and not _machine:
 			_creature.advance(self, Vector3.ZERO, 0., 0., 0.)
 			_deferred_pose = false
 	if not visible or goal.distance_to(position) > 4.8 or (hostile and was_down != down):
@@ -999,7 +1008,8 @@ func _process(dt: float) -> void:
 		if hostile or _loss == float(down):
 			return
 	if hostile and down:
-		if _creature.fall(self, dt):
+		var finished: bool = _machine.fall(self,dt) if _machine else _creature.fall(self, dt)
+		if finished:
 			_falling = false
 			hide()
 		return
@@ -1192,7 +1202,10 @@ func _process(dt: float) -> void:
 		var hit := smoothstep(0.0, peak, attack) * (1.0 - smoothstep(peak, 1.0, attack))
 		var displacement := (basis.inverse() * travel) / _rest_scale
 		_deferred_pose = _outside_view()
-		_creature.advance(self, displacement, dt, hit, flinch, _deferred_pose, angle_difference(prior_yaw, rotation.y))
+		if _machine:
+			_machine.advance(displacement,dt,hit,flinch)
+		else:
+			_creature.advance(self, displacement, dt, hit, flinch, _deferred_pose, angle_difference(prior_yaw, rotation.y))
 		if releasing:
 			spell_recipient = null
 			if kind == "archivist":

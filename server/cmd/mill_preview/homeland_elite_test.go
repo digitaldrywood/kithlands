@@ -153,3 +153,25 @@ func walkToFerry(c *campaign) {
 	}
 	c.visit("roads")
 }
+
+func TestHomelandImpactAfterWindup(t *testing.T) {
+	f := contractParty(t, "brin")
+	for _, id := range []string{"brass_dissenter", "velvet_queen"} {
+		d := f.homelandElites[id]
+		center := f.place(d.Marks[0]).point
+		e := &foeState{fieldEnemy: fieldEnemy{point: center}, Trial: &eliteAttempt{Last: 2}}
+		f.Members[f.Leader] = center.add(point{X: d.Radius * .5})
+		f.markCast(e, d.Cast, d.Windup, d.Radius, center)
+		e.endWindup()
+		d.impact(f, e, center)
+		if e.Trial.Open > 0 || (id == "velvet_queen" && e.Trial.Last != 0) {
+			t.Fatalf("%s credited dodge inside the blast", id)
+		}
+		f.Members[f.Leader] = center.add(point{X: d.Radius + .5})
+		e.Trial.Last = 2
+		d.impact(f, e, center)
+		if (id == "brass_dissenter" && e.Trial.Open <= 0) || (id == "velvet_queen" && e.Trial.Last != 2) {
+			t.Fatalf("%s failed to honor a clean dodge", id)
+		}
+	}
+}

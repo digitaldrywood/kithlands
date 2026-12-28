@@ -205,6 +205,9 @@ func _station(site: Dictionary) -> void:
 	if site.id.begins_with("toll_pier_rescue_"):
 		preload("res://wild_rescue.gd").place(self, site)
 		return
+	if site.id.begins_with("toll_pier_pass_"):
+		preload("res://wild_pass.gd").place(self, site)
+		return
 	if site.id.begins_with("toll_pier_rush_"):
 		preload("res://wild_reed.gd").place(self, site)
 		return

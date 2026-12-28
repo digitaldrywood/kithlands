@@ -160,6 +160,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initLodgeSide(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initLodgeReturn(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initLift(dir); err != nil {
 		return nil, err
 	}

@@ -1,0 +1,38 @@
+{
+  "winterpass":"wild","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"pass_packer","kind":"npc","prop":"npc","wild":true,"race":"brin","name":"Ive, freight packer","x":-6,"z":410},
+    {"id":"pass_factor","kind":"npc","prop":"npc","wild":true,"delta":true,"race":"oren","name":"Tavra, quay factor","x":-4,"z":485},
+    {"id":"toll_pier_pass_roll","kind":"toll","prop":"Planks","wild":true,"name":"Oilcloth bundle","x":-85,"z":397},
+    {"id":"toll_pier_pass_cart","kind":"toll","prop":"Planks","wild":true,"name":"Downhill freight cart","x":1,"z":411},
+    {"id":"toll_pier_pass_brass","kind":"toll","prop":"Planks","wild":true,"delta":true,"name":"Customs balance","x":6,"z":478},
+    {"id":"toll_pier_pass_desk","kind":"toll","prop":"Planks","wild":true,"delta":true,"name":"Saltglass freight desk","x":0,"z":492}
+  ],
+  "guardian":"rime_boss",
+  "retreat":"Leave the bundle",
+  "danger":"The White Howl circles the Blue Stair. Defeat it before you cut the bundle loose.",
+  "saved":"Moll kept the packet boat’s accounts in her coat. Her note names Ett’s kit, rolled in red oilcloth, beside the Blue Stair.",
+  "rebate":"Ett sends her thanks. Each purchase here costs one gold less.",
+  "stock":[
+    {"name":"The growers’ counter","clue":"The growers have room for a seed chest. Buy seeds here to plant on your own plots.","goods":[{"id":"blossom_seed","price":6},{"id":"sunroot_seed","price":8}]},
+    {"name":"The infirmary counter","clue":"The dispensary has room for a cold box. Buy herbs to brew potions and make dressings.","goods":[{"id":"sage","price":5},{"id":"mint","price":4}]}
+  ],
+  "jobs":[
+    {"quest":{"id":"winter_roll","npc":"pass_packer","name":"A needle for Ett","level":8,"icon":"herb","xp":58,"gold":12,
+     "description":"Ive • Ett can stitch up a torn eyelid. Right now she’s got a sailmaker’s needle and a ball of twine. Her good kit fell out at the Blue Stair. If you’ve friends to take on the White Howl, look behind it for a roll of red oilcloth.",
+     "readyLine":"Look at those little silver hooks. I’ll take this straight up to the ward. If you’re headed south, tell Tavra you’ve earned our freight rate.",
+     "returnNote":"Return Ett’s kit to Ive, south of the hospice.","benefit":"Optional L8 elite. Save one gold per purchase at the Saltglass desk."},
+     "steps":[{"site":"toll_pier_pass_roll","task":"Defeat the White Howl at the Blue Stair to the west and recover Ett’s kit.","line":"Two rolls are wedged under the ice. Ett’s name is stitched into the red one. The black roll bears the customs seal.","choices":["Lift the sealed roll","Unwind the red one"],"correct":1,"retry":"Leave the customs seal alone. The nurse put her name in the seam."}]},
+    {"quest":{"id":"winter_cart","npc":"pass_packer","name":"Two brass halves","level":9,"icon":"bag","xp":46,"gold":8,
+     "description":"Ive • We send one cart down to Saffron Quay, and customs sends back two bills. Take the half tally off the cart east of me and follow it through the arch to Sunwash. Tavra has the other half.",
+     "readyLine":"See where the brass broke? The halves fit. A single cart. Now I can ask the clerk to bring out both bills.",
+     "returnNote":"Take the Sunwash arch at Starfall and find Tavra by the boats on Saffron Quay.","benefit":"Deliver the half tally to Tavra on Saffron Quay."},
+     "steps":[{"site":"toll_pier_pass_cart","task":"Take the half tally from the cart beside Starfall’s south arch.","line":"A brass disc hangs from the yoke. It’s snapped along a narrow crack. The driver offers you a whole one from the toolbox instead.","choices":["Keep the broken half","Take a spare disc"],"retry":"Only one piece fits Tavra’s half. Look for the crack."}]},
+    {"quest":{"id":"winter_invoice","npc":"pass_factor","name":"A cart charged twice","level":10,"icon":"bag","xp":68,"gold":13,
+     "description":"Tavra • I owe the growers a stall, and the infirmary needs a cold box. One refund won’t pay for both. Weigh the cart at the customs balance east of the landing. Then take the duplicate bill to the freight desk and say who gets the space.",
+     "readyLine":"The clerk sent a copy of the bill to Saltglass. Look at the address. That customs office has been under water since spring. Who down there is still collecting?",
+     "returnNote":"Tell Tavra who gets the stall on Saffron Quay.","benefit":"Choose a permanent supplier on the quay. Buy seeds or medicinal herbs at freight rates."},
+     "steps":[{"site":"toll_pier_pass_brass","task":"Weigh the consignment at the balance east of the landing.","line":"One cart. A chest of seeds weighs four stone. A box of herbs weighs six. Two bills each charge for the full ten stone.","choices":["Contest ten stone","Contest six stone"],"retry":"Both bills charge the entire weight of the cart. Dispute one bill in full."},
+       {"site":"toll_pier_pass_desk","task":"Choose a supplier at the freight desk on the south pier.","line":"There’s room for one supplier. The seeds need Farming 2 or 3. Anyone can buy the herbs. This contract is permanent.","choices":["Growers · moonblossom and sunroot seeds","Infirmary · wild sage and river mint"]}]}
+  ]
+}

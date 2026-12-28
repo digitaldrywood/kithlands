@@ -22,6 +22,10 @@ At Starfall’s west gate, Nelda needs someone to investigate a bell under the i
 
 After Nim’s first job, look for Leora in Hartwood at level 4. The drovers have enough timber for a safer crossing or a pantry. On the Far Roads, if a story asks for a material you cannot gather, follow its patrol count and loot the final body.
 
+On the south side of the hospice, Ive needs a needle roll from White Howl territory. You can skip the hunt and still bring a claim to Tavra. Your decision at the Saffron Quay desk determines whether you can buy seeds or medicinal herbs there.
+
+Return to Brin’s lodge at level 8 after the vote to reopen the freight rail. Start the cart, cross with it and set the far brake. If you miss the window, return to the launch lever. At level 10, draw the Brass Dissenter across the two weights in Fathom Quarry.
+
 After the Weir vote, return to Sella at level 8 to raise a downstream alarm. At level 10, Tully offers an optional fight against Hookmaster Dravik. Draw his throw to one piling, dodge and strike. Use the opposite piling on the next throw.
 
 At level 10 each class has a field lesson. Springkeepers trace the source of a dye spill, Field Alchemists listen for glass under pressure, Fen Druids follow hidden roots and Oathkeepers restore shelters where you can earn rested XP.

@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 28 · Splitstone freight and the Saffron Quay claim
+
+H04.09–10 and Z02.24–26 bring [the freight cart, Brass Dissenter, hospice and customs counter](proofs/expedition-freight-9ToxUXEX/freight.webp) into the same build. The catalog now has 241 briefs. All 26 Far Roads assignments have implementations. The route tests overlap and do not establish how long an unaided player takes.
+
+Brin’s fresh TestPilotLodgeReturn reached level 10 and 1,363 XP in 2,104.5 simulated seconds with 101 encounters, 292.5 combat seconds and 36% minimum HP. The bridge checks cover both votes, a late cart, retry, reload, a duplicate attempt and the next delivery at dawn. The Queen and Dissenter now measure the attack radius from their encounter data after the cast has cleared. TestHomelandImpactAfterWindup checks this timing.
+
+KITHLANDS_LOAD=1 KITHLANDS_REED=1 KITHLANDS_FREIGHT=1 TestPilotWinterLoads reached level 10 and 1,495 XP after 1,824.9 simulated seconds. The last three jobs and a purchase took 90 seconds and included two kills. The group bought sage for four gold after recovering the needles. A separate solo test skipped the elite errand and opened a seed counter. Both fresh pilots had zero downs.
+
 ## December 28 · The Velvet Queen, Reed Crown and winter survivors
 
 H03.09–10 and Z02.18–23 have input coverage on codex/old-mill-3d. [The Queen’s vents, weaving post and rescue sites](proofs/expedition-winterbell-LRuQb8Ps/winterbell.webp) were inspected in headless Chrome. One lamp lights after the last turn-in and the four groups of blankets move from the dock to the infirmary. The underlying plans now describe 238 of 657 assignments. The counts include proposed work. No human playtime has been recorded for this batch.
