@@ -6,6 +6,10 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 [Start playing](docs/EXPEDITION_DELIVERY.md#your-first-quest) · [Build the game](#build-and-play-the-3d-game) · [Install on Android](docs/EXPEDITION_ANDROID.md)
 
+## Return for optional work
+
+The Weir and Ashfall Orchard have extra invitations after local story milestones. You can leave an errand in progress and pick it up again. At level 10 a Stonebreaker can learn to find brittle seams from Linn. A Dusk Knight can follow the sentries’ trail from Elin at dusk.
+
 ## Defend the winch
 
 At level 6, turn north off the Long Road west of Ember Banks. Della needs a sounding bell and a pair of shears. Her level 7 defense is optional. Start with a rested party, draw both hooks off the drum and stay within ten paces of it.

@@ -124,6 +124,7 @@ var reedway: ReedwayProps
 const AssayProps = preload("res://assay.gd")
 var assay: AssayProps
 const RETURN_JOBS := {
+	"side": preload("res://side.gd"),
 	"flue": preload("res://flue.gd"),
 	"swarm": preload("res://swarm.gd"),
 	"quorum": preload("res://quorum.gd"),
@@ -133,7 +134,7 @@ const RETURN_JOBS := {
 	"wage": preload("res://wage.gd"),
 	"grovewalk": preload("res://grovewalk.gd"),
 }
-const UTILITIES := {"sluice": preload("res://sluice.gd")}
+const UTILITIES := {"sluice": preload("res://sluice.gd"), "print": preload("res://fieldcraft.gd"), "seam": preload("res://fieldcraft.gd")}
 var utilities := {}
 var return_jobs := {}
 const YardProps = preload("res://splitstone.gd")

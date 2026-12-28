@@ -256,7 +256,7 @@ func (v *fieldFrame) guidance() string {
 		return "@frontier"
 	}
 	if v.Story.ID != "" {
-		if strings.HasPrefix(v.Pinned, "rare_") || strings.HasPrefix(v.Pinned, "shift_") || strings.HasPrefix(v.Pinned, "nursery_") || strings.HasPrefix(v.Pinned, "apiary_") || strings.HasPrefix(v.Pinned, "plumb_") || strings.HasPrefix(v.Pinned, "wage_") || strings.HasPrefix(v.Pinned, "grovewalk_") || strings.HasPrefix(v.Pinned, "hearing_") || strings.HasPrefix(v.Pinned, "choir_") || strings.HasPrefix(v.Pinned, "lift_") || strings.HasPrefix(v.Pinned, "quorum_") || strings.HasPrefix(v.Pinned, "swarm_") || strings.HasPrefix(v.Pinned, "flue_") || strings.HasPrefix(v.Pinned, "assay_") || strings.HasPrefix(v.Pinned, "reedway_") || strings.HasPrefix(v.Pinned, "testimony_") || strings.HasPrefix(v.Pinned, "conch_") || strings.HasPrefix(v.Pinned, "roost_") {
+		if strings.HasPrefix(v.Pinned, "side_") || strings.HasPrefix(v.Pinned, "rare_") || strings.HasPrefix(v.Pinned, "shift_") || strings.HasPrefix(v.Pinned, "nursery_") || strings.HasPrefix(v.Pinned, "apiary_") || strings.HasPrefix(v.Pinned, "plumb_") || strings.HasPrefix(v.Pinned, "wage_") || strings.HasPrefix(v.Pinned, "grovewalk_") || strings.HasPrefix(v.Pinned, "hearing_") || strings.HasPrefix(v.Pinned, "choir_") || strings.HasPrefix(v.Pinned, "lift_") || strings.HasPrefix(v.Pinned, "quorum_") || strings.HasPrefix(v.Pinned, "swarm_") || strings.HasPrefix(v.Pinned, "flue_") || strings.HasPrefix(v.Pinned, "assay_") || strings.HasPrefix(v.Pinned, "reedway_") || strings.HasPrefix(v.Pinned, "testimony_") || strings.HasPrefix(v.Pinned, "conch_") || strings.HasPrefix(v.Pinned, "roost_") {
 			for _, q := range v.Quests {
 				if q.ID == v.Pinned {
 					return q.ID
@@ -470,6 +470,14 @@ func (f *fieldSession) journalAction(action string) bool {
 	default:
 		shift, _ := f.watchCurrent()
 		valid := f.roostPin(id) || f.conchPin(id) || f.testimonyPin(id) || f.reedwayPin(id) || f.assayPin(id) || f.fluePin(id) || f.swarmPin(id) || f.quorumPin(id) || f.liftPin(id) || f.choirPin(id) || f.hearingPin(id) || f.grovewalkPin(id) || f.wagePin(id) || f.plumbPin(id) || f.apiaryPin(id) || f.nurseryPin(id) || f.canPinToll(id) || shift != nil && shift.ID == id || hunt != "" && id == hunt || f.canPinQuarry(id) || f.canPinWild(id) || f.canPinDetour(id) || id == f.trackableGuide()
+		if strings.HasPrefix(id, "side_") {
+			for _, s := range f.sides {
+				if id == s.quest.ID && s.jobs(f).canPin(id) {
+					valid = true
+					break
+				}
+			}
+		}
 		for _, q := range f.openBook() {
 			if q.ID == id && f.questUnlocked(q) && !f.done(id) {
 				valid = true

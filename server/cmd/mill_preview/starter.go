@@ -506,7 +506,7 @@ func (f *fieldSession) storyAction(action string) bool {
 	if hero, ok := strings.CutPrefix(id, "errand:"); ok {
 		key := f.pendingErrandKey(hero)
 		if home, target, watch := strings.Cut(hero, ":"); watch {
-			row := f.pendingWatch(home)
+			row := f.localInvitation(home, target)
 			if row == nil || row.ID != target {
 				return false
 			}

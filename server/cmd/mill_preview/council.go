@@ -212,6 +212,9 @@ func (f *fieldSession) conversation() *councilCard {
 		if strings.HasPrefix(f.detourHost, "assay_") {
 			return f.assayCard()
 		}
+		if s := f.sideAt(f.detourHost); s != nil {
+			return s.jobs(f).card()
+		}
 		if strings.HasPrefix(f.detourHost, "flue_") {
 			return f.flueCard()
 		}
@@ -528,6 +531,12 @@ func (f *fieldSession) reply(action string) {
 	}
 	if strings.HasPrefix(action, "reply:assay:") {
 		f.assayReply(c, action)
+		return
+	}
+	if strings.HasPrefix(action, "reply:side:") {
+		if s := f.sideAt(f.detourHost); s != nil {
+			s.jobs(f).reply(c, action, func(m jobStep, chosen int) string { return s.advance(f, m, chosen) })
+		}
 		return
 	}
 	if strings.HasPrefix(action, "reply:flue:") {

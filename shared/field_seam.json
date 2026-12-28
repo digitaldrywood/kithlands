@@ -1,0 +1,39 @@
+{
+  "seam":"vale", "areas":[], "blocks":[], "patrols":[],
+  "sites":[
+    {"id":"utility_seam_frame","name":"Bell tunnel mouth","kind":"utility","x":37.5,"z":-31.1},
+    {"id":"utility_seam_lower","name":"Cart siding","kind":"utility","x":47.4,"z":-30.3},
+    {"id":"utility_seam_upper","name":"Windlass shelf","kind":"utility","x":53,"z":-40.4},
+    {"id":"utility_seam_rib","name":"Lantern rib","kind":"utility","x":59,"z":-34},
+    {"id":"utility_seam_orchard","name":"Honeyhill mason’s cache","kind":"utility","x":-55,"z":-56},
+    {"id":"utility_seam_vault","name":"Vault mason’s cache","kind":"utility","x":57,"z":-53},
+    {"id":"utility_seam_watch","name":"Brokenwatch mason’s cache","kind":"utility","x":66,"z":3.5}
+  ],
+  "class":"ward",
+  "quest":{
+    "id":"bell_tunnel","name":"Three knocks from below","npc":"shaft","level":10,"icon":"armor","partyGuide":"Stonebreaker · Field lesson",
+    "description":"Linn • I’ve got three drillers on the far side of that fall. They’re all right for air. I can hear them knocking on the speaking pipe, but they can’t hear a word I say. Get a brace under the lintel, then see where the pipe comes closest to the surface.",
+    "objective":"Shore the entrance to Bell tunnel and sound the quarry faces.",
+    "to":"utility_seam_frame","goal":5,"gold":22,"xp":48,
+    "returnNote":"Tell Linn which way the drillers are coming out.",
+    "readyLine":"I heard the ladder creak when you pulled that plug. Nearly broke my neck running down to meet them. Keep the sounding hammer. The old masons hid supplies behind thin plates of stone at Honeyhill, Brokenwatch and the vault gate.",
+    "benefit":"Read brittle seams and open the three masons’ caches.",
+    "coda":"The three drillers came out at the old ladder. A mason’s hammer reveals sealed supplies at Honeyhill, Brokenwatch and the vault gate."
+  },
+  "brace":{"site":"utility_seam_frame","action":"Shore up the tunnel","objective":"Brace Bell tunnel southwest of Linn.","question":"A crack runs across the lintel. The left post has punched through a rotten floorboard.","clue":"A spare plank and a jack lie beside the cart. The bedrock under the rails looks sound.","choices":["Jack the post up on the same board","Span both rails with the plank, then jack the lintel"]},
+  "faces":["utility_seam_lower","utility_seam_upper","utility_seam_rib"],
+  "sound":{"action":"Sound the rock","objective":"Tap {place}. Compare the echoes at all three faces.","question":"The hammer fits the shallow cup left by the survey crew. You can tap here without rocking the roof.","clue":"The speaking pipe is copper. Listen for metal and for an answer from the drillers.","choices":["Tap three times and put an ear to the stone"]},
+  "tones":["A low rattle. Pebbles keep falling long after the hammer stops.","A bright copper note. Three knocks answer from behind the stone.","A copper note trails off into silence. The old pipe ends here."],
+  "bore":{"action":"Inspect the chalk ring","objective":"Return to the face with the answering knocks. Open the speaking pipe.","question":"A steel point will go through the copper. A wooden wedge will peel off the brittle outer plate.","clue":"The drillers need the pipe intact. Listen again if you’re unsure.","choices":["Ease the plate off with a wooden wedge","Drive a steel point through the centre","Listen again"]},
+  "braceFail":"The jack sinks straight through. Give it a wider footing.",
+  "braced":"The brace takes the weight. Sound the three test cups around the quarry.",
+  "unsafe":"The tip leaves a dent in the copper. Withdraw it before it breaks the pipe.",
+  "wrong":"The vibration shakes dust from the ceiling. Check your chalk notes and try another face.",
+  "opened":"A voice comes through the pipe. “Tell Linn we found the old ladder. We’ll come out that way.”",
+  "cache":{"action":"Open the brittle seam","question":"A mason’s square is scratched into the rock. Behind the thin layer is a dry, waxed packet.","clue":"This is a shared supply store. Once you take it, the seam stays open for the whole company.","choices":["Pry off the plate and take {goods}"]},
+  "stores":[
+    {"site":"utility_seam_orchard","item":"harvest_pie","quantity":1},
+    {"site":"utility_seam_vault","item":"moon_bandage","quantity":2},
+    {"site":"utility_seam_watch","item":"glazed_trout","quantity":2}
+  ]
+}

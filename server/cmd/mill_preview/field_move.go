@@ -250,6 +250,12 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if site.Kind == "swarm" {
 		return f.swarmOption(site)
 	}
+	if site.Kind == "side" {
+		if s := f.sideAt(site.ID); s != nil {
+			return s.jobs(f).option(site)
+		}
+		return option{}, false
+	}
 	if site.Kind == "flue" {
 		return f.flueOption(site)
 	}
@@ -678,6 +684,12 @@ func (f *fieldSession) interact() {
 		}
 		if site.Kind == "swarm" {
 			f.visitSwarm(site)
+			return
+		}
+		if site.Kind == "side" {
+			if s := f.sideAt(site.ID); s != nil {
+				s.jobs(f).visit(site)
+			}
 			return
 		}
 		if site.Kind == "flue" {

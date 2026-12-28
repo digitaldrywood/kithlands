@@ -206,7 +206,7 @@ static func with_pending_errands(quests: Array, roster: Array) -> Array:
 				"done": false, "ready": false
 			})
 		var hunt: Dictionary = hero.get("hunt", {})
-		for pending in [hero.get("pending_errand"), hero.get("pending_watch"), hunt.get("pending"), hero.get("pending_guide")]:
+		for pending in [hero.get("pending_errand"), hero.get("pending_watch"), hunt.get("pending"), hero.get("pending_guide")] + hero.get("pending_side", []):
 			if pending:
 				var entry: Dictionary = pending.duplicate()
 				entry.return_home = hero.id
@@ -282,7 +282,7 @@ static func tracked(info: Dictionary) -> Dictionary:
 	if frontier and frontier.active:
 		return frontier
 	if info.get("story") and info.story.id:
-		if id.begins_with("rare_") or id.begins_with("shift_") or id.begins_with("nursery_") or id.begins_with("apiary_") or id.begins_with("roost_") or id.begins_with("conch_") or id.begins_with("testimony_") or id.begins_with("reedway_") or id.begins_with("assay_") or id.get_slice("_", 0) in ["flue", "swarm", "quorum", "lift", "choir", "hearing", "wage", "grovewalk"] or id.begins_with("plumb_"):
+		if id.begins_with("rare_") or id.begins_with("shift_") or id.begins_with("nursery_") or id.begins_with("apiary_") or id.begins_with("roost_") or id.begins_with("conch_") or id.begins_with("testimony_") or id.begins_with("reedway_") or id.begins_with("assay_") or id.get_slice("_", 0) in ["side", "flue", "swarm", "quorum", "lift", "choir", "hearing", "wage", "grovewalk"] or id.begins_with("plumb_"):
 			for quest in info.get("quests", []):
 				if quest.id == id:
 					return quest

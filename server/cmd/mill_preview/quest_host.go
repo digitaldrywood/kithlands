@@ -191,6 +191,11 @@ func (f *fieldSession) questHosts() map[string]string {
 	f.testimonyHosts(hosts)
 	f.reedwayHosts(hosts)
 	f.assayHosts(hosts)
+	for _, s := range f.sides {
+		if s.home == f.errandID() {
+			s.jobs(f).hosts(hosts)
+		}
+	}
 	f.flueHosts(hosts)
 	f.swarmHosts(hosts)
 	f.quorumHosts(hosts)

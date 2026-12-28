@@ -100,6 +100,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initWatchShift(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initWeirSide(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initRoost(dir); err != nil {
 		return nil, err
 	}
@@ -128,6 +131,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		return nil, err
 	}
 	if err = f.initFlue(dir); err != nil {
+		return nil, err
+	}
+	if err = f.initOrchardSide(dir); err != nil {
 		return nil, err
 	}
 	if err = f.initSwarm(dir); err != nil {
@@ -1675,7 +1681,7 @@ func (f *fieldSession) activeQuestChest(site fieldSite) bool {
 
 func (site fieldSite) questSite() bool {
 	switch site.Kind {
-	case "utility", "ceremony", "ferry", "npc", "search", "wild", "secret", "story", "shift", "nursery", "apiary", "roost", "conch", "testimony", "reedway", "assay", "flue", "swarm", "quorum", "lift", "choir", "hearing", "grovewalk", "wage", "plumb", "toll", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
+	case "side", "utility", "ceremony", "ferry", "npc", "search", "wild", "secret", "story", "shift", "nursery", "apiary", "roost", "conch", "testimony", "reedway", "assay", "flue", "swarm", "quorum", "lift", "choir", "hearing", "grovewalk", "wage", "plumb", "toll", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
 		return true
 	}
 	return false

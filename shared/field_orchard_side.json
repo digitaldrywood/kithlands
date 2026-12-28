@@ -1,0 +1,45 @@
+{
+ "orchard_side":"rook","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"side_glass_grower","name":"Elke, orchard keeper","kind":"side","prop":"npc","model":"Weaver","story":"rook","x":-429,"z":-26.5},
+  {"id":"side_glass_red","name":"Red windfalls","kind":"side","prop":"treasure","story":"rook","x":-429,"z":-20},
+  {"id":"side_glass_gold","name":"Yellow windfalls","kind":"side","prop":"treasure","story":"rook","x":-425,"z":-18.5},
+  {"id":"side_glass_russet","name":"Russet windfalls","kind":"side","prop":"treasure","story":"rook","x":-421,"z":-20},
+  {"id":"side_newts_keeper","name":"Bramble, kiln sweeper","kind":"side","prop":"npc","model":"Miner","story":"rook","x":-399,"z":-22},
+  {"id":"side_newts_dust","name":"Ash tracks","kind":"side","prop":"treasure","story":"rook","x":-404,"z":-24},
+  {"id":"side_newts_gully","name":"Warm sand","kind":"side","prop":"treasure","story":"rook","x":-399,"z":-9},
+  {"id":"side_newts_bark","name":"Blackened bark","kind":"side","prop":"treasure","story":"rook","x":-424,"z":-11},
+  {"id":"side_newts_kiln","name":"Brick warmer","kind":"side","prop":"treasure","story":"rook","x":-420,"z":-28},
+  {"id":"side_newts_den","name":"Cold burrow","kind":"side","prop":"treasure","story":"rook","x":-429,"z":-28}
+ ],
+ "glass":{
+   "id":"side_glass","host":"side_glass_grower","previous":"nursery_seam","name":"Glass in the Apples","level":3,"xp":16,"item":"apple","quantity":4,"honey":"honey","reward":"A jar of Suncomb honey",
+   "hook":"A pane blew out of the fruit shed. I've counted every windfall twice and I'm still two slivers short. Will you take my lens? My hands are shaking.",
+   "goal":"Examine both apples under each of the three trees. Glass keeps a sharp edge under the lens. Put both tainted apples in the iron bucket.",
+   "finish":"There they are. See how the edges fit? I can stop looking now. Take some honey for the russets. They came in a bit sour this year.",
+   "lens":{"task":"Inspect the next windfall","line":"Turn the apple under Elke’s lens.","choices":["Look under the lens"]},
+   "trees":["side_glass_red","side_glass_gold","side_glass_russet"],
+   "samples":[
+    {"line":"A bead slides down the skin. It leaves a wet track and breaks against your thumb."},
+    {"line":"The bright speck has three straight sides. When you tilt the lens a second apple appears in it.","glass":true},
+    {"line":"A pale crescent lifts off in one piece. It's a petal, still soft."},
+    {"line":"The bright spot moves with the sun. In the shade there's only smooth wax."},
+    {"line":"A thorn-shaped fleck sits deep in the flesh. Its edge throws a thin rainbow across your glove.","glass":true},
+    {"line":"A white smear crumbles into chalk dust at the touch of your glove."}
+   ],
+   "sort":{"task":"Sort the apple","choices":["Keep for the kitchen","Isolate in the iron bucket"],"hint":"Look again. A sharp, fixed edge belongs in the bucket. The other marks rub off or move."}
+ },
+ "newts":{
+   "id":"side_newts","host":"side_newts_keeper","previous":"flue_mortar","level":5,"xp":31,"name":"Footprints That Smoke","slot":"feet","form":"newt_print","display":"Cinderstep","reward":"Cinderstep boots with copper newt prints, fitted to your class",
+   "hook":"The hatchlings aren't the only ones after a warm bed. Three little kiln newts got into the nursery again. If I knew where they slept, I'd warm their own nest instead.",
+   "goal":"Follow the three newts south from the ash tracks. Each leaves a smoking trail and a tail groove. Choose a safe stone at the brick warmer and roll it into the cold burrow.",
+   "finish":"All three stayed home last night. I pressed their tracks into the copper while the forge was hot. You'll leave a few more if you walk in the ashes.",
+   "tracks":[
+    {"site":"side_newts_dust","task":"Read the ash tracks by the nursery","line":"One trail shows five round pads. A second leaves a thin line of smoke between two rows of toes.","choices":["Follow the pads north","Follow the smoking line south"],"correct":1,"hint":"Look for the tail mark. It points south into warm sand."},
+    {"site":"side_newts_gully","task":"Check the warm sand south of the nursery","line":"Two grooves meet here. A third trail of deep boot heels heads south. Two smoke trails bend west at the crossroads.","choices":["Follow the grooves west at the crossroads","Follow the heels south"],"hint":"The second newt has joined the first. Both head west, then north to the orchard."},
+    {"site":"side_newts_bark","task":"Check the black bark on the orchard approach","line":"A third smoking groove joins the pair. All three vanish under a cold root at the northwest corner of the orchard.","choices":["Mark the root and borrow the sweeper’s tongs"]}
+   ],
+   "warmer":{"site":"side_newts_kiln","task":"Choose a warm stone at the brick warmer","line":"The newts need a gentle heat. A wet pebble hisses and a cracked stone glows red. The solid brick on the edge feels like a warm bowl.","choices":["Take the wet pebble","Take the solid brick","Take the cracked stone"],"correct":1,"hint":"Wet or cracked stones may burst in a hot kiln. Take the dry brick."},
+   "den":{"site":"side_newts_den","task":"Roll the brick under the northwest root","line":"Three snouts peer out. A deep runnel leads to the nest itself, a shallower one to a bare shelf beside it.","choices":["Roll it onto the empty shelf","Roll it through the nest"],"hint":"Keep the nest clear. Use the shelf to warm the wall."}
+ }
+}

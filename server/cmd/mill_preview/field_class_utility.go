@@ -1,8 +1,12 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
+	"strings"
 )
 
 type utilityStop struct {
@@ -20,7 +24,7 @@ type classUtility struct {
 
 func (f *fieldSession) initClassUtilities(dir string) error {
 	f.classUtilities = map[string]classUtility{}
-	for _, load := range []func(*fieldSession, string) (classUtility, error){loadSluice} {
+	for _, load := range []func(*fieldSession, string) (classUtility, error){loadSluice, loadSeam, loadPrints} {
 		u, err := load(f, dir)
 		if err != nil {
 			return err
@@ -123,4 +127,27 @@ func (f *fieldSession) utilityReply(action string) {
 	if ok {
 		u.resolve(f, q, s, choice)
 	}
+}
+
+func (f *fieldSession) loadUtilityMap(dir, key string, def any) error {
+	raw, err := os.ReadFile(filepath.Join(dir, "field_"+key+".json"))
+	if err != nil {
+		return err
+	}
+	if err = json.Unmarshal(raw, def); err != nil {
+		return err
+	}
+	var layer struct{ Sites []fieldSite }
+	if err = json.Unmarshal(raw, &layer); err != nil {
+		return err
+	}
+	seen := map[string]bool{}
+	for _, s := range layer.Sites {
+		p, _ := f.mesh.project(s.point)
+		if !strings.HasPrefix(s.ID, "utility_"+key+"_") || s.Kind != "utility" || s.Name == "" || seen[s.ID] || f.place(s.ID).ID != "" || p.dist(s.point) > .01 {
+			return fmt.Errorf("invalid field utility site %q", s.ID)
+		}
+		seen[s.ID] = true
+	}
+	return f.mergeRealms(realmLayer{key, raw})
 }

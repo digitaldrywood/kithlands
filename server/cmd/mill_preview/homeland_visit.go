@@ -153,7 +153,7 @@ func (f *fieldSession) travelToObjective(home, target string) bool {
 			return false
 		}
 	default:
-		watch = f.pendingWatch(home)
+		watch = f.localInvitation(home, target)
 		if watch == nil || watch.ID != target {
 			return false
 		}
@@ -256,6 +256,7 @@ func (f *fieldSession) localErrandFrame(d storyDef, frame *fieldFrame) {
 		f.roostFrame(frame)
 		f.liftFrame(frame)
 	}
+	f.sideFrame(d.ID, frame)
 	if f.hasKeepsake(d.ID) && f.journalView().Pinned == "keepsake_"+d.ID {
 		frame.Detour.Reminder = f.keepsakeEntry(d).Description
 	} else if f.resumeErrand(d.ID) {

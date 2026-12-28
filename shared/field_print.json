@@ -1,0 +1,41 @@
+{
+  "print":"vale","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"utility_print_lamp","name":"Kingfisher watch lamp","kind":"utility","x":-8.15,"z":1.17},
+    {"id":"utility_print_clay","name":"Kiln yard","kind":"utility","x":-32,"z":10.8},
+    {"id":"utility_print_heath","name":"Split milestone","kind":"utility","x":-33,"z":25},
+    {"id":"utility_print_chapel","name":"Chapel stoop","kind":"utility","x":-41,"z":33.2},
+    {"id":"utility_print_ditch","name":"Ditch crossing","kind":"utility","x":-24.1,"z":35.4},
+    {"id":"utility_print_grate","name":"Priory drain","kind":"utility","x":-52.4,"z":40.7},
+    {"id":"utility_print_bridge","name":"Boot prints by the west bridge","kind":"utility","x":-12.7,"z":35.1},
+    {"id":"utility_print_road","name":"Boot prints in the red dust","kind":"utility","x":43,"z":-1},
+    {"id":"utility_print_marsh","name":"Boot prints in the salt mud","kind":"utility","x":49,"z":39.3}
+  ],
+  "class":"leech",
+  "quest":{
+    "id":"last_round","name":"Two short, one long","npc":"warden","level":10,"icon":"armor","partyGuide":"Dusk Knight · Field lesson",
+    "description":"Elin • My brother Cor left his supper beside the lamp again. Usually I’d take it down to the kiln yard myself, but he and Nell are a whole watch late. Take the blue glass from the lamp at Kingfisher Camp. Hold it low after dusk and yesterday’s prints will shine.",
+    "objective":"Pick up the blue glass at Kingfisher Camp. Take the dusk watch there if the sun is still up.",
+    "to":"utility_print_lamp","goal":6,"gold":22,"xp":48,
+    "returnNote":"Return Cor’s whistle to Elin in Hearthvale.",
+    "readyLine":"A twisted ankle, a flooded drain and the first thing he asks for is his supper. That’s Cor. You keep the glass. I’ve seen prints like those by Ravenglass Bridge, on the East Road and at Moonrush Marsh. Follow them to the old hiding places.",
+    "benefit":"Read old boot prints leading to unopened Vale treasure.",
+    "coda":"Cor and Nell light the kiln yard lamps together. The glass shows old tracks at Ravenglass Bridge, on the East Road and in Moonrush Marsh."
+  },
+  "day":{"site":"utility_print_lamp","action":"Take the dusk watch","objective":"Rest until dusk at the Kingfisher watch lamp.","question":"Sunlight washes out the tracks in the glass. Take the watch here until dusk?","clue":"This advances the sky clock. You can also rest at camp using the Almanac.","choices":["Wait for dusk at the lamp"]},
+  "steps":[
+    {"site":"utility_print_lamp","action":"Borrow the blue glass","objective":"Lift the blue screen from the watch lamp.","question":"A bowl of stew sits on a folded note. “Nell, I’ve mended your boots. There’s a brass crescent on each heel now.”","clue":"The back of the note carries the night signal. Two short whistles, one long. A voice could be a trick.","choices":["Wrap the blue glass and take it to the kiln yard"]},
+    {"site":"utility_print_clay","action":"Shade the clay","objective":"Read the clay at the kiln yard south of Hearthvale.","question":"The glass catches three trails. Little bare toes cross the lane. Half moons and a worn left heel go south. An iron hoof turns east.","clue":"Nell has brass crescents on her boots. Cor wears his left heel down first.","choices":["Take the eastern track","Follow the two boot trails south"]},
+    {"site":"utility_print_heath","action":"Examine the split trail","objective":"Compare the prints at the split milestone in Stagmoor.","question":"The tracks part. A scarf hangs from the milestone. One end points west toward the chapel, the other east toward the ditch. Which trail will you read first?","clue":"Both sentries left a mark. Check each one before following them farther.","choices":["Start with the chapel","Start with the ditch"]},
+    {"site":"utility_print_chapel","action":"Read the chapel steps","objective":"Check the chapel stoop on the western arm of the Long Road.","question":"A worn heel skids sideways on the top step. Below it there’s a long smooth drag in the dust, then nothing.","clue":"The heel belongs to Cor. The skid ends at the old drainage channel.","choices":["Trace Cor’s fall into the drain"]},
+    {"site":"utility_print_ditch","action":"Check the ditch wall","objective":"Follow the Long Road east to the ditch crossing.","question":"A row of little crescents doubles back. There’s a clean square in the mud where a ladder used to stand.","clue":"Two fresh grooves lead west. Nell dragged the ladder all the way to the priory drain.","choices":["Follow Nell’s ladder marks"]},
+    {"site":"utility_print_grate","action":"Answer the sentries","objective":"Reach the priory drain southwest of the chapel. Signal the sentries before lifting the grate.","question":"A whistle sounds from below the grate. A woman calls, “Who’s out there? We’re keeping this bolted till I hear the watch.”","clue":"The note by Cor’s supper gave the night signal. Two short whistles, one long.","choices":["Call back in Elin’s name","One short, two long","Two short, one long"]}
+  ],
+  "trail":{"action":"Read the old boot prints","question":"Someone passed this way with a load heavy enough to leave a heel mark in dry ground.","clue":"The deepest prints turn {direction} toward {name}, about {distance} m away.","choices":["Remember the trail"]},
+  "tracks":["utility_print_bridge","utility_print_road","utility_print_marsh"],
+  "hoards":["crown","altar","cache","abbey"],
+  "home":"The loaded prints have faded. The night watch left a trail of boot nails leading home.",
+  "lost":"The hoofprints lead to a paddock. Look for a pair of human tracks.",
+  "wrong":"The bolt stays shut. Nell taps out two quick beats and one slow one.",
+  "saved":"Nell slides the bolt back. You hold the ladder while she helps Cor up. He hands you his whistle. “If you see my sister, tell her I owe her a bowl.”"
+}

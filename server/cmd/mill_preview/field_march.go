@@ -48,7 +48,7 @@ func (site fieldSite) storyHost() bool {
 	if site.Kind == "conch" && site.ID != "conch_plume" && site.ID != "conch_eddy" && site.ID != "conch_grate" || site.Kind == "roost" || site.Kind == "apiary" || site.Kind == "nursery" && site.Prop == "tray" {
 		return true
 	}
-	return site.Prop == "npc" && (site.Kind == "flue" || site.Kind == "swarm" || site.Kind == "quorum" || site.Kind == "lift" || site.Kind == "choir" || site.Kind == "story" || site.Kind == "detour" || site.Kind == "shift" || site.Kind == "toll")
+	return site.Prop == "npc" && (site.Kind == "side" || site.Kind == "flue" || site.Kind == "swarm" || site.Kind == "quorum" || site.Kind == "lift" || site.Kind == "choir" || site.Kind == "story" || site.Kind == "detour" || site.Kind == "shift" || site.Kind == "toll")
 }
 
 func (f *fieldSession) hostAt(p point) fieldSite {

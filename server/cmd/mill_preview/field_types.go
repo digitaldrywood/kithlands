@@ -445,6 +445,7 @@ type drillCounter struct {
 }
 
 type fieldFrame struct {
+	Side           map[string]any   `json:"side,omitempty"`
 	Roost          *roostView       `json:"roost,omitempty"`
 	Conch          *conchView       `json:"conch,omitempty"`
 	Testimony      *testimonyView   `json:"testimony,omitempty"`
@@ -681,6 +682,7 @@ type fieldSession struct {
 	testimony         testimonyDef
 	reedway           reedwayDef
 	assay             assayDef
+	sides             []*localSide
 	flue              flueDef
 	swarm             swarmDef
 	quorum            quorumDef

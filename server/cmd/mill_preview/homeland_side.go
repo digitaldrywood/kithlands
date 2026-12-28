@@ -1,0 +1,122 @@
+package main
+
+import (
+	"fmt"
+	"strings"
+)
+
+type localSide struct {
+	home, previous, host string
+	quest                homelandJob
+	task                 func(*fieldSession, string) jobStep
+	advance              func(*fieldSession, jobStep, int) string
+	state                func(*fieldSession) any
+	pay                  func(*fieldSession, *homelandJob) (string, string, bool)
+}
+
+func (f *fieldSession) addSide(s *localSide, prompts ...jobPrompt) error {
+	q := s.quest
+	if !q.valid("side") || f.story(s.home).ID == "" || s.previous == "" || f.place(s.host).Kind != "side" || !strings.HasPrefix(s.host, q.ID+"_") || s.task == nil || s.advance == nil || s.state == nil || len(prompts) == 0 {
+		return fmt.Errorf("invalid side job %q", q.ID)
+	}
+	for _, p := range prompts {
+		if !strings.HasPrefix(p.Site, q.ID+"_") || f.place(p.Site).Kind != "side" || !p.valid() || p.Task == "" {
+			return fmt.Errorf("invalid %s stop %q", q.ID, p.Site)
+		}
+	}
+	for _, other := range f.sides {
+		if strings.HasPrefix(q.ID+"_", other.quest.ID+"_") || strings.HasPrefix(other.quest.ID+"_", q.ID+"_") {
+			return fmt.Errorf("ambiguous side job %q", q.ID)
+		}
+	}
+	f.sides = append(f.sides, s)
+	return nil
+}
+
+func (s *localSide) jobs(f *fieldSession) homelandJobs {
+	j := homelandJobs{f: f, home: s.home, previous: s.previous, host: s.host, kind: "side", quests: []homelandJob{s.quest}, speaker: f.place(s.host).Name}
+	j.task = func(q *homelandJob, requested string) jobStep { return s.task(f, requested) }
+	j.payout = func(q *homelandJob) (string, string, bool) {
+		if s.pay != nil {
+			return s.pay(f, q)
+		}
+		if q.Item != "" {
+			if !f.roomFor(companyBag) {
+				return "", "", false
+			}
+			f.give(q.Item, q.Quantity)
+		}
+		return j.loot(q), "", true
+	}
+	return j
+}
+
+func (f *fieldSession) sideAt(id string) *localSide {
+	home := f.errandID()
+	for _, s := range f.sides {
+		if s.home == home && strings.HasPrefix(id, s.quest.ID+"_") && f.done(s.previous) {
+			return s
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) sideFrame(home string, frame *fieldFrame) {
+	for _, s := range f.sides {
+		if s.home != home || !f.done(s.previous) {
+			continue
+		}
+		if frame.Side == nil {
+			frame.Side = map[string]any{}
+		}
+		frame.Side[s.quest.ID] = s.state(f)
+		s.jobs(f).appendRows(frame)
+	}
+}
+
+func (f *fieldSession) sideInvitations(home string) []journalEntry {
+	var rows []journalEntry
+	for _, s := range f.sides {
+		if home == s.home && f.done(s.previous) && !f.done(s.quest.ID) {
+			if row := s.jobs(f).invitation(home); row != nil {
+				rows = append(rows, *row)
+			}
+		}
+	}
+	return rows
+}
+
+func (f *fieldSession) localInvitation(home, target string) *journalEntry {
+	if strings.HasPrefix(target, "side_") {
+		for _, row := range f.sideInvitations(home) {
+			if row.ID == target {
+				return &row
+			}
+		}
+		return nil
+	}
+	return f.pendingWatch(home)
+}
+
+type sideBrief struct {
+	homelandJob
+	Host, Previous string
+}
+
+type sideAttire struct {
+	sideBrief
+	Slot, Form, Display string
+}
+
+func (s *sideAttire) pay(f *fieldSession, q *homelandJob) (string, string, bool) {
+	name, id, ok := f.localGear(q, s.Slot, s.Display)
+	if !ok {
+		return "", "", false
+	}
+	f.Equipment[len(f.Equipment)-1].Form = s.Form
+	if q.Item != "" {
+		f.give(q.Item, q.Quantity)
+		name += fmt.Sprintf(" · %s ×%d", f.material(q.Item).Name, q.Quantity)
+	}
+	return name, id, true
+}

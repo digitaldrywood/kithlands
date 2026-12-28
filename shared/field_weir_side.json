@@ -1,0 +1,45 @@
+{
+ "weir_side":"alden","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"side_shirts_nan","story":"alden","kind":"side","prop":"npc","model":"Weaver","name":"Nan, sail mender","x":-304.5,"z":24},
+  {"id":"side_shirts_west","story":"alden","kind":"side","prop":"treasure","name":"West net","x":-304,"z":20},
+  {"id":"side_shirts_middle","story":"alden","kind":"side","prop":"treasure","name":"Middle net","x":-300,"z":20},
+  {"id":"side_shirts_east","story":"alden","kind":"side","prop":"treasure","name":"East net","x":-296,"z":20},
+  {"id":"side_shirts_road","story":"alden","kind":"side","prop":"treasure","name":"Carters’ milepost","x":-299,"z":9},
+  {"id":"side_sieve_pell","story":"alden","kind":"side","prop":"npc","model":"Trader","name":"Pell, night miller","x":-305,"z":-2},
+  {"id":"side_sieve_grate","story":"alden","kind":"side","prop":"treasure","name":"Reed grate","x":-301,"z":-20},
+  {"id":"side_sieve_wheel","story":"alden","kind":"side","prop":"treasure","name":"Sluice wheel","x":-301,"z":-5},
+  {"id":"side_sieve_bench","story":"alden","kind":"side","prop":"treasure","name":"Miller’s flour bins","x":-295,"z":4}
+ ],
+ "shirts":{
+  "id":"side_shirts","name":"Shirts on the Line","host":"side_shirts_nan","previous":"shift_green","level":3,"xp":10,
+  "hook":"Every cart that passes here can count our watch. Two on duty and one with his ankle up. I can spare three shirts. Do you reckon we could put them to work?",
+  "goal":"Hang one shirt on each of the three nets south of the milepost. Use each height once. Look back from the road to see what a passing carter sees.",
+  "finish":"A carter just asked who the new tall fellow is. That's my husband's shirt. He'd have been tickled to hear it.",
+  "item":"bandage","quantity":2,"reward":"Clean dressings from Nan’s linen",
+  "nets":[
+   {"site":"side_shirts_west","task":"Hang a shirt on the west net","line":"The shirt has hems down to your shins. The ditch below is full of mud.","choices":["Tie low","Tie halfway up","Tie high"],"correct":2,"hint":"The west hem drags. Raise it to the top knot."},
+   {"site":"side_shirts_middle","task":"Hang a shirt on the middle net","line":"A small shirt with a tarred collar. A cart stands behind the net, tall enough for a pair of boots.","choices":["Tie low","Tie halfway up","Tie high"],"correct":0,"hint":"The middle shirt floats above the boots. Tie it low."},
+   {"site":"side_shirts_east","task":"Hang a shirt on the east net","line":"A broad shirt with a patched shoulder. A belt still hangs from the middle knot.","choices":["Tie low","Tie halfway up","Tie high"],"correct":1,"hint":"The east sleeves miss the belt. Use the middle knot."}
+  ],
+  "road":{"site":"side_shirts_road","task":"Look south from the carters’ milepost","line":"Three pairs of sleeves stir in the wind. Even the little one looks busy.","choices":["Leave the shirts on watch"]},
+  "retie":"Go back and change the knot"
+ },
+ "sieve":{
+  "id":"side_sieve","name":"Waterwheel Supper","host":"side_sieve_pell","previous":"shift_signs","level":5,"xp":37,
+  "hook":"My best sieve is wedged above the sluice. I can fish it out below the wheel, but it'll look like a spoon by then. Could you catch it for me?",
+  "goal":"Free the sieve at the north grate. Run south to catch it at the wheel. Pell can haul it back if you miss. Rinse the sieve, then sort the meal at the flour bins.",
+  "finish":"You can have the first bowl. My boy swears by a whole pumpkin for every brook trout. I used to laugh at him, and then I tried it.",
+  "item":"mill_soup","quantity":1,"reward":"Cook’s notes · one brook trout and one pumpkin at Cooking skill 100. Trained cooks get a second serving.",
+  "trained":"You know this recipe. Pell packed a second serving.",
+  "seconds":18,
+  "grate":{"site":"side_sieve_grate","task":"Free the sieve at the north grate","line":"A sieve rattles against the reeds. The wheel is fifteen paces south.","choices":["Lift the grate and run south"]},
+  "missed":"Pell hauled the sieve back up to the north grate. The wheel is due south. Try again.",
+  "wheel":{"site":"side_sieve_wheel","task":"Catch the sieve at the wheel","line":"The rim bumps against a spoke. The long rake rests by your knee.","choices":["Hook the rim with the rake and rinse the sieve"]},
+  "bins":[
+   {"site":"side_sieve_bench","task":"Sift the yellow sack at the flour bins","line":"Dry golden meal runs through the mesh. A few hard husks stay behind.","choices":["Keep the sifted meal","Discard the sack"],"correct":0,"hint":"The meal is dry and clean. Only the husks need to go."},
+   {"site":"side_sieve_bench","task":"Sift the striped sack","line":"This sack smells sour. A green patch clings to the seam.","choices":["Sift out the green patch","Discard the sack and wash the sieve"],"correct":1,"hint":"Spoiled meal goes straight to waste. Sifting won't save it."},
+   {"site":"side_sieve_bench","task":"Check the last sack","line":"The last sack smells of toasted nuts. A white lump crumbles to dry powder under your thumb.","choices":["Keep the sifted meal","Discard the sack"],"correct":0,"hint":"Dry lumps break apart in the sieve."}
+  ]
+ }
+}

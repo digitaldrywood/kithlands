@@ -135,6 +135,14 @@ func build(
 				var p := Vector3(0., at, .107 - .014 * j)
 				_gem(p, X * .017, UP * .025, Z * .011, trim)
 			_emblem(Vector3(0., -.16, .108), .024)
+	if item.get("form") == "newt_print" and section in ["gaiter", "feet"]:
+		var copper := Color("f8873c")
+		var center := Vector3(0, -.267, .055 if section == "gaiter" else .071)
+		_gem(center, X*.027, UP*.022, Z*.011, copper)
+		for i in 4:
+			var angle := (i-1.5)*.46
+			var ray := UP.rotated(Z,angle)
+			_gem(center+ray*.045-Z*.003, X.rotated(Z,angle)*.007, ray*.017, Z*.008, copper)
 	if section != "cloak":
 		tool.index()
 	return tool.commit()

@@ -48,6 +48,7 @@ type fieldHero struct {
 	GuideOffer     *journalEntry   `json:"guide_offer,omitempty"`
 	PendingGuide   *journalEntry   `json:"pending_guide,omitempty"`
 	PendingErrand  *journalEntry   `json:"pending_errand,omitempty"`
+	PendingSide    []journalEntry  `json:"pending_side,omitempty"`
 	PendingWatch   *journalEntry   `json:"pending_watch,omitempty"`
 	VisitOpen      bool            `json:"visit_open,omitempty"`
 	StoryTitle     string          `json:"story_title,omitempty"`
@@ -642,6 +643,7 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		}
 		v.Roster[i].Checkpoint = f.storyCheckpoint(h.ID)
 		v.Roster[i].PendingWatch = f.pendingWatch(h.ID)
+		v.Roster[i].PendingSide = f.sideInvitations(h.ID)
 		if row := f.pendingGuide(h.ID); row != nil && !row.Local {
 			v.Roster[i].PendingGuide = row
 		}

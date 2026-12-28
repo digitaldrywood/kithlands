@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Kitchen work and field lessons
+
+H01.07–08 and H02.07–08 are integrated as optional visits with independent offers. [Weir jobs](proofs/expedition-errands-XmR7F6Pp/errands.webp) take 28.5 and 32.1 simulated seconds on a 562.1 second fresh Alden route. [Orchard tracks and lesson locations](proofs/expedition-fieldcraft-vDbOwKq6/fieldcraft.webp) include Rook’s newt trail. TestPilotOrchardSide replayed both jobs in 32.0 and 45.7 seconds and finished the second hand-in at 487.0 seconds. Bramble moved clear of Hal after the formation checks failed. The rerun passed across all three formations.
+
+CL02.2 and CL03.2 add [brittle seams and reading tracks](proofs/expedition-utilities-BQN6hB83/utilities.webp). TestSeamBuilds and TestPrintBuilds cover four Stonebreakers and three Dusk Knights with staged level 10 saves. First-use stations can disappear after inspection. The hero can obscure the brace at close range. Earned-level journeys are still needed for these classes.
+
 ## December 28 · Bellringer’s Cut
 
 Z01.18, .19 and .21 are integrated. [Browser checks](proofs/expedition-drum-SC4U5ZjF/drum.webp) show the bell, post, bait and paused defense. Follow the sounding bell east, bait Tassel and defend a cable against two cutters and a hound. The hooks mark the controlled hero after an aiming delay. A missed call, a strike on the cable or retreat resets the fight without a farmable kill reward. The post stays usable after the first hand-in. A persistent map annotation and a crafting pattern remain outstanding.

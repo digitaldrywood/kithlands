@@ -30,6 +30,7 @@ type jobStep struct {
 }
 
 type homelandJobs struct {
+	speaker          string
 	previous         string
 	startLevel       int
 	payout           func(*homelandJob) (loot, gearID string, ok bool)
@@ -39,6 +40,13 @@ type homelandJobs struct {
 	task             func(*homelandJob, string) jobStep
 	notes            func(*homelandJob) string
 	detail           func(*journalEntry, jobStep)
+}
+
+func (j homelandJobs) hostName() string {
+	if j.speaker != "" {
+		return j.speaker
+	}
+	return j.f.story(j.home).Resident
 }
 
 func (j homelandJobs) next() *homelandJob {
@@ -98,7 +106,7 @@ func (j homelandJobs) option(site fieldSite) (option, bool) {
 		return option{}, false
 	}
 	if site.ID == j.host {
-		return option{ID: site.ID, Label: "Talk to " + j.f.story(j.home).Resident}, true
+		return option{ID: site.ID, Label: "Talk to " + j.hostName()}, true
 	}
 	q := j.next()
 	if q == nil {
@@ -131,7 +139,7 @@ func (j homelandJobs) card() *councilCard {
 	}
 	c := &councilCard{Name: s.Name, HeroID: j.home, Replies: []answer{}}
 	if s.ID == j.host {
-		c.Name = f.story(j.home).Resident
+		c.Name = j.hostName()
 	}
 	q := j.next()
 	if q == nil {
@@ -220,8 +228,10 @@ func (j homelandJobs) row(q *homelandJob) journalEntry {
 	row.Offer = m.mode == "offer"
 	row.Ready = m.mode == "finish"
 	row.Description, row.Objective, row.Label, row.Action = q.Goal, m.Task, m.Task, "use:"+m.Site
-	if notes := j.notes(q); notes != "" {
-		row.Description += "\n" + notes
+	if j.notes != nil {
+		if notes := j.notes(q); notes != "" {
+			row.Description += "\n" + notes
+		}
 	}
 	switch m.mode {
 	case "offer":
@@ -233,7 +243,9 @@ func (j homelandJobs) row(q *homelandJob) journalEntry {
 		row.TurnInPlace = row.TurnIn
 	default:
 		row.Progress = "In progress"
-		j.detail(&row, m)
+		if j.detail != nil {
+			j.detail(&row, m)
+		}
 	}
 	return row
 }
