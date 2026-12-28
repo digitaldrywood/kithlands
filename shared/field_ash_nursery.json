@@ -2,7 +2,7 @@
   "ash_nursery":"rook","areas":[],"blocks":[],"patrols":[],
   "host":"nursery_tray","profession":"Blacksmithing",
   "sites":[
-    {"id":"nursery_tray","name":"Ash’s shell tray","kind":"nursery","story":"rook","prop":"treasure","x":-423.2,"z":-34},
+    {"id":"nursery_tray","name":"Ash’s shell tray","kind":"nursery","story":"rook","prop":"tray","x":-423.2,"z":-34},
     {"id":"nursery_ochre","name":"Ochre shell","kind":"nursery","story":"rook","prop":"treasure","x":-421,"z":-26},
     {"id":"nursery_blue","name":"Blue shell","kind":"nursery","story":"rook","prop":"treasure","x":-403,"z":-26},
     {"id":"nursery_red","name":"Red shell","kind":"nursery","story":"rook","prop":"treasure","x":-396,"z":-20},

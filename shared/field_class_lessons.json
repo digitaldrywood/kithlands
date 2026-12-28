@@ -102,5 +102,31 @@
       "returnNote": "Tell Warden Elin the hives are safe.",
       "coda": "Elin cuts a square of honeycomb for the evening watch."
     }
+  },
+  {
+    "class": "bloom",
+    "mode": "thorns",
+    "actor": {"role":"Weaver","name":"Tavi","x":5.5,"z":21,"hp":4,"max_hp":16},
+    "thorns": {"burst":2.5,"lull":3.5},
+    "distance": 6,
+    "slot": "wrists",
+    "quest": {
+      "id": "reed_cutter",
+      "name": "Between the thorns",
+      "npc": "warden",
+      "level": 3,
+      "icon": "bloom",
+      "partyGuide": "Fen Druid · Solo",
+      "description": "Elin • Tavi’s down at Reed bend with a thorn through each palm. I tried to pull one free and the whole briar snapped shut. Watch for the thorns to fold back. You’ve got time to mend one hand before they spring out again. Mind your fingers.",
+      "objective": "Stand within 6 m of Tavi on the west side of Reed bend. Cast {spell} from your action bar in two separate gaps between thorn bursts. Your party can be at full health.",
+      "to": "reed_bend",
+      "goal": 2,
+      "quality": 1,
+      "gold": 8,
+      "xp": 18,
+      "readyLine": "Tavi plaited these herself on the walk home. Look how tight that braid is. Both hands working again.",
+      "returnNote": "Tell Warden Elin that Tavi can cut reeds again.",
+      "coda": "Elin hangs Tavi’s sickle back on its peg."
+    }
   }
 ]

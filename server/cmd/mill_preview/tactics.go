@@ -773,6 +773,9 @@ func (f *fieldSession) patientAtHP(i, critical, threshold int, health [enemyID]i
 // Barrier and Bloom also have a shield or an offensive purpose. A full
 // health Springwell can prime Ripple before damage arrives.
 func (f *fieldSession) mendReadiness(s *fieldSkill) {
+	if f.cutterInReach(s.Owner) {
+		return
+	}
 	if !s.Basic && f.hero(f.Lineup[s.Owner]).Trait != "spring" {
 		return
 	}

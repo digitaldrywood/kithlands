@@ -736,6 +736,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	v.MerchantPrices = f.merchantPrices(v.Services)
 	f.prioritizeHunts(v)
 	if station.Kind == "craft" {
+		if r, ok := f.blotterRecipe(station); ok {
+			v.Recipes = slices.Insert(v.Recipes, 0, r)
+		}
 		for _, q := range f.questBook {
 			if r, ok := f.preparationRecipe(q, station); ok {
 				v.Recipes = slices.Insert(v.Recipes, 0, r)
@@ -1150,6 +1153,10 @@ func (f *fieldSession) commerce(command string) {
 		f.finishProject(command, facility)
 	case "make":
 		if strings.HasPrefix(id, "quest_") {
+			if r, ok := f.blotterRecipe(facility); ok && r.CanMake && r.ID == id {
+				f.pressHerbs()
+				return
+			}
 			f.prepareDelivery(id, facility)
 			return
 		}
@@ -1532,6 +1539,7 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		f.Refill[site.ID] = f.Elapsed + n.Delay
 		s.Message = fmt.Sprintf("+%d %s • %s +%d", count, f.material(n.Item).Name, n.Profession, xp)
 		f.harvestSource(site.ID)
+		f.recordHerbSample(site.ID)
 		f.recordRouteSupply(n.Item, site.ID)
 		f.discover(n.Profession, n.Item)
 		f.gatherTimber(n.Item)

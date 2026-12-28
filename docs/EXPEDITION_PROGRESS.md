@@ -1,5 +1,20 @@
 # Expedition production ledger
 
+## December 28 · Briarwell Garden
+
+H03.01–03, CL11.1 and TR08.A are integrated. [The webbed hive, reopened door and Tavi’s healing cue](proofs/expedition-hives-Jdvi5UFD/hives.webp) were inspected in headless Chrome. The initial 45-second window left well over half a minute unused. A telegraphed snare, 25 extra HP on the silk hunter and a 22-second window now give players time to react. The timeout test checks resealing, retry and single payment.
+
+| Mira path | Seconds through Herbalism | Silk hunter | Minimum HP | Final XP |
+| --- | --- | --- | --- | --- |
+| spring | 363.7 | 8.1 | 54% | 164 |
+| chain | 371.0 | 6.3 | 77% | 164 |
+| bloom | 395.9 | 8.1 | 71% | 183 |
+| cleave | 356.8 | 7.2 | 66% | 164 |
+
+All four reached level 4 with zero downs. The Fen Druid route includes healing Tavi through two separate openings. Kest and Oren completed that lesson from fresh saves too. These are simulated seconds from repeated routes. Still missing human reading and navigation times.
+
+Reproduce with `cd server && go test ./cmd/mill_preview -run '^Test(Apiary.*|HerbLesson|PilotDruidFounders|CutterLesson|FieldSaves|FounderHollowJourney|FormationAtRegionalHosts)$' -count=1 -v`. Reload preserves the moving shot condition. The hollow journeys now learn Cooking through secondary training. Adjusting approach distance keeps the player outside the smoker bench. All regional formation tests passed. Native headless creation, first quest, reload and signature verification passed.
+
 ## December 28 · Ashfall Orchard
 
 B02 integrated H02.01–03, CL05.1 and TR02.A. [Browser checkpoints](proofs/expedition-orchard-fbfunAGr/nursery.webp) use saves from the level 1–3 Ember Mage route. The unrelated restoration instructions initially obscured the newt rescue. The room now shows the tracked repair instead. Four fresh starts took Ash’s jobs at levels 1, 2 and 3 with a reload after one shell. Brin and Sol also finished the moving cast and reloaded with their gloves equipped.

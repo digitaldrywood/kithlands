@@ -189,6 +189,10 @@ Return to Ivo at levels 4, 5 and 6. Learn the silent warnings, trace a spare key
 
 As Rook, look for **Ash’s shell tray** under the little red flag at Coal Shrine. Compare the three shell sounds, trace the crack in the cradle and help a trapped kiln newt. Return at levels 2 and 3 for the next jobs. The brazier works even if you never train as a smith.
 
+In Briarwell Garden, find Lyra’s honey tray. Ask the three cooks to compare jars. The silk hunter comes after the second hive opens. You have 22 seconds to stop it. If the doors reseal, smoke them again. The pot stays warm.
+
+At level 3, a Fen Druid can ask Elin about Tavi at Reed bend. Watch the timer above Tavi and heal one hand each time the thorns fold back. Herbalists can ask Tess for **A White Ribbon**. Press mint and reed at the workbench and mark the clean patch.
+
 At level 5, learn Blacksmithing and ask Miner Linn for **A Hand’s Breadth**. Use two iron ore at Emberforge. Keep the personal craft if you also owe Linn a delivery. Compare it with your current weapon before equipping it.
 
 In the Vale, start **One Boat, Two Fares** with Skipper Nessa at the ferry from level 3. Compare the receipts on the nearby table. You can work for Nessa without visiting Ivo. At the dry dock, look for a way past the lookout before starting a fight.

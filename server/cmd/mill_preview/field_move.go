@@ -217,6 +217,12 @@ func (f *fieldSession) bossDoor(id, room, exit string) string {
 }
 
 func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
+	if strings.HasPrefix(site.ID, "herb_sample_") {
+		return f.herbOption(site)
+	}
+	if site.Kind == "apiary" {
+		return f.apiaryOption(site)
+	}
 	if site.Kind == "ceremony" {
 		_, ready := f.readyCeremony(site)
 		return option{ID: site.ID, Label: site.Name}, ready
@@ -507,6 +513,9 @@ func (f *fieldSession) interact() {
 			return
 		}
 		duration := f.chapterChannel(site)
+		if strings.HasPrefix(site.ID, "herb_sample_") {
+			duration = 1.1
+		}
 		if site.Kind == "detour" {
 			if _, ok := f.detourOption(site); !ok {
 				f.gathering = ""
@@ -569,6 +578,14 @@ func (f *fieldSession) interact() {
 			f.visitDetour(site)
 			return
 		}
+		if strings.HasPrefix(site.ID, "herb_sample_") {
+			f.visitHerb(site)
+			return
+		}
+		if site.Kind == "apiary" {
+			f.visitApiary(site)
+			return
+		}
 		if site.Kind == "nursery" {
 			f.visitNursery(site)
 			return
@@ -625,6 +642,7 @@ func (f *fieldSession) interact() {
 			f.Refill[site.ID] = f.Elapsed + f.economy.Nodes[site.ID].Delay
 			f.Progress.Message = "Gathered " + strconv.Itoa(1+extra) + " " + f.Herb + ". Regrows over time or after victory."
 			f.discover("Herbalism", "mint")
+			f.recordHerbSample(site.ID)
 		case "rest":
 			// Rest heals, but repeated rests must not reset node timers or count
 			// as chores toward the next harvest.

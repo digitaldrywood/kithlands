@@ -159,6 +159,9 @@ func (f *fieldSession) surveySite(frame *fieldFrame, site fieldSite) {
 	}
 	node := f.economy.Nodes[site.ID]
 	trade := node.Profession
+	if strings.HasPrefix(site.ID, "herb_sample_") {
+		trade = f.herbLesson.Trade
+	}
 	if site.Kind == "plant" {
 		bed, ok := f.Beds[site.ID]
 		if !ok || bed.Due > f.Elapsed {

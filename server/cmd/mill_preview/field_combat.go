@@ -907,6 +907,9 @@ func (f *fieldSession) attackTiming(phase fieldPhase, resonant bool) (fieldPhase
 
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
+	if f.holdSilkHunter(e) {
+		return
+	}
 	if e.ID == "toll_lookout" && !f.tollGuardActive() {
 		e.HP = 0
 		e.Chasing = false
@@ -1576,7 +1579,7 @@ func (f *fieldSession) fight(dt float64) {
 		}
 		before := f.Foes[i].point
 		f.advanceFoe(i, dt)
-		f.Foes[i].moved = before != f.Foes[i].point
+		f.Foes[i].Moved = before != f.Foes[i].point
 		if f.departed() {
 			return
 		}

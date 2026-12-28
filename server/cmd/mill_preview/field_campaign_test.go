@@ -76,7 +76,7 @@ func (c *campaign) approachQuest(action string) {
 			c.fight()
 		case c.f.near(site):
 			return
-		case len(c.f.path) == 0 || c.f.path[len(c.f.path)-1] != site.point:
+		case !site.routeEndsHere(c.f.path):
 			c.input(fieldCommand{Go: true, point: site.point})
 		default:
 			c.turn("")

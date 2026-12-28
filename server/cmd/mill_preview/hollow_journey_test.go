@@ -86,16 +86,20 @@ func TestFounderHollowJourney(t *testing.T) {
 			t.Logf("chest %.1fs • %s", f.Elapsed, c.v.Message)
 			c.visit("bench_" + h.ID)
 			r := hollowRecipe(t, f, hollow.Lesson.Recipe)
-			if !f.hasProfession(r.Profession) {
+			practice, receipt := 2, hollow.Cache
+			if _, secondary := f.school.Secondary[r.Profession]; secondary {
+				(&pilgrimage{campaign: &c}).learnSecondary(r.Profession)
+				practice, receipt = 1, r.Profession+" 6/75 (+5)"
+			} else if !f.hasProfession(r.Profession) {
 				c.tick("trade:learn:" + r.Profession)
-				r = hollowRecipe(t, f, hollow.Lesson.Recipe)
 			}
-			if !r.CanMake || !strings.Contains(r.Description, hollow.Lesson.Note) {
+			r = hollowRecipe(t, f, hollow.Lesson.Recipe)
+			if !r.CanMake || r.LessonSource != hollow.Cache || !strings.Contains(r.Description, hollow.Lesson.Note) {
 				c.fail("lesson unavailable")
 			}
-			xp, gain := f.tradeXP(r.Profession), f.practiceXP(r.Profession, 2)+1
+			xp, gain := f.tradeXP(r.Profession), f.practiceXP(r.Profession, practice)+1
 			c.tick("make:" + r.ID)
-			if f.tradeXP(r.Profession) != xp+gain || !strings.Contains(c.v.Message, hollow.Cache) || c.wipes != 0 {
+			if f.tradeXP(r.Profession) != xp+gain || !strings.Contains(c.v.Message, receipt) || c.wipes != 0 {
 				c.fail("missing craft bonus or wipe")
 			}
 			t.Logf("bench %.1fs • %s", f.Elapsed, c.v.Message)

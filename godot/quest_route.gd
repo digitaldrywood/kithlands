@@ -167,7 +167,7 @@ func refresh(hud, y: float) -> void:
 	elif can_use and site.get("kind") == "sigil" and site.get("tone", 0) > 0 and nearby.get("label"):
 		order = command
 		caption = nearby.label + "  ›"
-	elif can_use and site.get("kind") in ["detour_work", "detour", "shift", "toll", "nursery", "dial"] and nearby.get("label"):
+	elif can_use and site.get("kind") in ["detour_work", "detour", "shift", "toll", "nursery", "apiary", "dial"] and nearby.get("label"):
 		order = command
 		caption = nearby.label + "  ›"
 		if site.kind == "dial" and quest.get("objective") == nearby.label and hud.info.get("lights") == 7:

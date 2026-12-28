@@ -11,15 +11,20 @@ import (
 
 type lessonActor struct {
 	point
-	Role  string `json:"role"`
-	Name  string `json:"name"`
-	HP    int    `json:"hp,omitempty"`
-	MaxHP int    `json:"max_hp,omitempty"`
+	Role    string  `json:"role"`
+	Name    string  `json:"name"`
+	HP      int     `json:"hp,omitempty"`
+	MaxHP   int     `json:"max_hp,omitempty"`
+	Hint    string  `json:"hint,omitempty"`
+	Thorns  bool    `json:"thorns,omitempty"`
+	Seconds float64 `json:"seconds,omitempty"`
+	CanTend bool    `json:"can_tend,omitempty"`
 }
 
 type classLesson struct {
 	Actor                     *lessonActor
 	Sparks                    *patrolStrike
+	Thorns                    *thornCycle
 	Refuge                    point
 	Speed                     float64
 	Class, Mode, Target, Slot string
@@ -39,7 +44,11 @@ func (f *fieldSession) initClassLessons(dir string) error {
 	}
 	for _, l := range defs {
 		q := l.Quest
-		if q.ID == "" || q.Name == "" || q.Goal != 1 || q.Level < 1 || q.Level > len(f.rules.Levels) || q.Campaign || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || q.Description == "" || q.Objective == "" || f.place(q.NPC).Kind != "npc" || f.place(q.To).ID == "" || l.Distance <= 0 {
+		goal := 1
+		if l.Mode == "thorns" {
+			goal = 2
+		}
+		if q.ID == "" || q.Name == "" || q.Goal != goal || q.Level < 1 || q.Level > len(f.rules.Levels) || q.Campaign || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || q.Description == "" || q.Objective == "" || f.place(q.NPC).Kind != "npc" || f.place(q.To).ID == "" || l.Distance <= 0 {
 			return fmt.Errorf("invalid class lesson %q", q.ID)
 		}
 		switch l.Mode {
@@ -56,9 +65,12 @@ func (f *fieldSession) initClassLessons(dir string) error {
 					return fmt.Errorf("invalid spark lesson %q", q.ID)
 				}
 			}
-		case "triage":
+		case "triage", "thorns":
 			if l.Actor == nil || l.Actor.HP <= 0 || l.Actor.HP >= l.Actor.MaxHP || l.Actor.dist(f.place(q.To).point) > l.Distance {
 				return fmt.Errorf("invalid patient %s", q.ID)
+			}
+			if l.Mode == "thorns" && (l.Thorns == nil || l.Thorns.Burst <= 0 || l.Thorns.Lull <= f.tacticSkill("mend").Duration || l.Actor.MaxHP-l.Actor.HP < q.Goal || l.Actor.Name == "" || l.Actor.Role == "" || !f.mesh.clear(l.Actor.point, f.place(q.To).point)) {
+				return fmt.Errorf("invalid thorn cycle %s", q.ID)
 			}
 		default:
 			return fmt.Errorf("invalid lesson mode %q", l.Mode)
@@ -128,6 +140,9 @@ func (f *fieldSession) classLessonBook(book []questDef) []questDef {
 		if f.Marks[q.Event] >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 		}
+		if l.Mode == "thorns" {
+			q.Objective = strings.ReplaceAll(q.Objective, "{spell}", f.ability(f.tacticSkill("mend")).Name)
+		}
 		if l.Mode == "moving" {
 			q.Objective = strings.ReplaceAll(q.Objective, "{spell}", f.ability(f.tacticSkill("spark")).Name)
 		}
@@ -141,7 +156,7 @@ func (f *fieldSession) practicingLesson(actor int) *classLesson {
 		return nil
 	}
 	l := f.currentClassLesson()
-	if l == nil || f.Marks["accepted:"+l.Quest.ID] == 0 || f.done(l.Quest.ID) || f.Marks[l.Quest.Event] != 0 {
+	if l == nil || f.Marks["accepted:"+l.Quest.ID] == 0 || f.done(l.Quest.ID) || f.Marks[l.Quest.Event] >= l.Quest.Goal {
 		return nil
 	}
 	return l
@@ -159,6 +174,8 @@ func (f *fieldSession) lessonActor() *lessonActor {
 			elapsed := max(0, f.Elapsed-float64(f.Marks["crossing:"+l.Quest.ID]-1)/1000)
 			a.point = a.toward(l.Refuge, elapsed*l.Speed)
 		}
+	} else if l.Mode == "thorns" {
+		f.cutterView(l, &a)
 	}
 	return &a
 }
@@ -177,7 +194,7 @@ func (f *fieldSession) lessonHit(e *foeState, actor int, kind string) {
 		}
 		f.questItem("crossing:"+l.Quest.ID, int(f.Elapsed*1000)+1)
 	case "moving":
-		if kind != "spark" || !e.moved || at.dist(e.point) <= l.Distance {
+		if kind != "spark" || !e.Moved || at.dist(e.point) <= l.Distance {
 			return
 		}
 		f.Progress.Message = l.Quest.ReturnNote
@@ -249,7 +266,7 @@ func (f *fieldSession) lessonAim(e *foeState, v *focusReadout) string {
 		return fmt.Sprintf("Back away · Beyond %g m", l.Distance)
 	case v.Distance > s.Range:
 		return fmt.Sprintf("Move within %g m · %.1f m", s.Range, v.Distance)
-	case !e.moved:
+	case !e.Moved:
 		return "Wait for flight"
 	default:
 		return fmt.Sprintf("In flight · %s · %.1f m", s.Name, v.Distance)

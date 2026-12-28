@@ -856,6 +856,9 @@ func (f *fieldSession) castMendFor(level int, automatic bool, patient string) {
 	if i < 0 || f.Progress.HP[i] <= 0 {
 		return
 	}
+	if !automatic && patient == "" {
+		f.mendCutter(i)
+	}
 	trait := f.hero(f.Lineup[i]).Trait
 	group := f.signatures()
 	if group {

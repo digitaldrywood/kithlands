@@ -1,0 +1,48 @@
+{
+  "garden_apiary":"mira","areas":[],"blocks":[],
+  "host":"apiary_tray","profession":"Herbalism","hunter":"apiary_hunter","window":22,
+  "sites":[
+    {"id":"apiary_tray","name":"Lyra’s honey tray","kind":"apiary","story":"mira","prop":"treasure","x":-511.5,"z":22},
+    {"id":"apiary_pip","name":"Pip, bread cook","kind":"apiary","story":"mira","prop":"npc","model":"Hermit","x":-504,"z":28},
+    {"id":"apiary_nera","name":"Nera, broth cook","kind":"apiary","story":"mira","prop":"npc","model":"Weaver","x":-495,"z":26},
+    {"id":"apiary_wren","name":"Wren, fruit cook","kind":"apiary","story":"mira","prop":"npc","model":"Trader","x":-503,"z":20},
+    {"id":"apiary_reed","name":"Reed hive","kind":"apiary","story":"mira","prop":"treasure","x":-529,"z":3},
+    {"id":"apiary_bell","name":"Bell hive","kind":"apiary","story":"mira","prop":"treasure","x":-522,"z":3.5},
+    {"id":"apiary_thorn","name":"Thorn hive","kind":"apiary","story":"mira","prop":"treasure","x":-527,"z":-4},
+    {"id":"apiary_basin","name":"Rain basin","kind":"apiary","story":"mira","prop":"treasure","x":-489,"z":24.9},
+    {"id":"apiary_wall","name":"Garden wall","kind":"apiary","story":"mira","prop":"treasure","x":-529,"z":-21},
+    {"id":"apiary_pot","name":"Smoker’s bench","kind":"apiary","story":"mira","prop":"treasure","x":-522,"z":-4},
+    {"id":"apiary_bed","name":"Pear blossom bed","kind":"apiary","story":"mira","prop":"treasure","x":-520,"z":-1}
+  ],
+  "patrols":[{"id":"apiary_hunter","name":"Silk hunter","kind":"bat","level":3,"x":-525,"z":0,"to_x":-524,"to_z":-1,"bonusHP":25,"opener":{"name":"Silk snare","warning":"Step clear of the web or interrupt the silk hunter.","windup":1.8,"radius":2.3,"reach":7,"recovery":1.2}}],
+  "cooks":[
+    {"site":"apiary_pip","task":"Find Pip southwest of the speckled petals","line":"I’m making the well singers’ morning loaf. Just leave a little on the heel for me.","bland":"I can feel the crust scraping my tongue. As for the honey, you could have put water on it.","sweet":"Oh, that’s sweet. You’ve saved me a whole spoonful of sugar."},
+    {"site":"apiary_nera","task":"Visit Nera by the Rain Conservatory","line":"Pass me a clean spoon. The broth’s still hot and I want a fair taste.","bland":"Nothing. I can taste the sage in my broth just fine, though.","sweet":"That’s pear blossom. I’d know that sweetness through a mouthful of pepper."},
+    {"site":"apiary_wren","task":"Visit Wren north of the Hall of Rain steps","line":"My mother kept bees beside the boat landing. Show me the label before I taste it.","bland":"No sweetness at all. Here, try it with a slice of pear. All you get is pear.","sweet":"There it is. A little sweetness that stays on your tongue all the way downriver."}
+  ],
+  "hives":[
+    {"site":"apiary_reed","label":"Reed","where":"southwest","line":"A tight knot of white petals is caught between the reeds. A little silk sticks to your sleeve.","trace":"Five narrow petals spring open. A purple crescent circles the stem.","smoke":{"line":"A reed curls under the landing board. The thread bows each time the breeze comes up from below.","choices":["Send a puff up through the reed","Blow down over the roof"],"hint":"The underside of the board is sheltered. Let the reed carry the smoke."}},
+    {"site":"apiary_bell","label":"Bell","where":"southeast","line":"The bell’s striker has a pale flower wrapped around it. Its tip crumbles at a touch.","trace":"The head unfolds into five white blades. A violet half-moon stains the foot of each one.","smoke":{"line":"A bronze bell covers the door. When it swings left, a strip of silk shows on the right.","choices":["Wait for the swing to the right","Puff into the right gap as the bell swings left"],"correct":1,"hint":"Watch the bronze rim. The silk is on the right."}},
+    {"site":"apiary_thorn","label":"Thorn","where":"northwest","line":"Something white hangs from a thorn, folded so tightly you could mistake it for a seed.","trace":"Five slim petals spread out. A crescent of purple shows just above the stem.","smoke":{"line":"The web runs up the thorns. Only the bottom threads hold it to the door. A bee is tangled high in the silk.","choices":["Smoke the upper branches","Loosen the bottom threads with a low puff"],"correct":1,"hint":"Keep the smoke low, clear of the bee."}}
+  ],
+  "quests":[
+    {"id":"apiary_taste","name":"Honey With No Taste","level":1,"xp":12,"item":"honey","quantity":2,"reward":"Beekeeper’s veil on loan",
+     "hook":"Three of my patients say their tea tastes like hot water. Little Orri licked the spoon clean and said he could still taste the wood. Before I send for another healer, would you take these jars round the kitchens?",
+     "goal":"Give Pip, Nera and Wren a different jar each in the square outside the Hall of Rain. Record what they taste. Mark the two bland jars on Lyra’s tray inside the hall, west of the speckled petals.",
+     "finish":"The same two jars I opened for the sickroom. No wonder Orri wanted his spoon back. Here, borrow my veil. You’ll need both hands free at the hives."},
+    {"id":"apiary_pollen","name":"Pollen on a Sleeve","level":2,"xp":17,"item":"sage","quantity":2,"reward":"Pressed mooncup",
+     "hook":"See this dust on my cuff? I brushed past the hive doors yesterday. A Brightleaf apprentice learns to name a flower by its pollen. I’d swear this came from the far side of the wall.",
+     "goal":"Follow Bluebell Hollow northwest to the hives. Collect a wilted flower at each affected door. Use Dew touch or Herbalism there, or soak the flowers in the Rain Conservatory east of the speckled petals. Match each flower at the garden wall north of the hives.",
+     "finish":"Mooncups, both of them. We used to hear bees in those flowers all through supper. Come to think of it, I haven’t heard so much as a buzz this week. Keep one bloom in your book."},
+    {"id":"apiary_quiet","name":"The Wrong Kind of Quiet","level":3,"xp":22,"item":"water","quantity":1,"reward":"Bees at the pear bed and Lyra’s honey tea",
+     "hook":"Orri’s found the trouble. He blew a dandelion at the hive door and every seed stuck in midair. There’s a silk hunter in the branches. It’ll be down to mend the webs as soon as you open both doors.",
+     "goal":"Prepare the smoke pot northeast of the hives. Smoke the two affected doors in either order. Be ready to fight the silk hunter when the second clears. If it reseals them, use the pot again. Check the pear bed on the east path.",
+     "finish":"Listen to that. I’d forgotten how loud a pear tree could be. Orri brought me a cup of tea this morning and made me guess what he’d put in it. Here, I’ve saved you some."}
+  ],
+  "mark":{"line":"Each jar has a hive name cut in the lid. Lyra sets down two chalk rings.","task":"Mark the two bland jars","hint":"One cook still tasted sweetness. Leave that jar unmarked and check the tasting notes."},
+  "wall":{"site":"apiary_wall","line":"Three flowers grow in the mortar. A white star has six tips. A white mooncup has five narrow petals and a violet crescent at the stem. A white bell has five petals and a gold throat.","choices":["Star","Mooncup","Bellflower"],"correct":1,"hint":"Count the petals. Then look at the stain just above the stem."},
+  "pot":{"site":"apiary_pot","line":"The keeper has set out dry moss and fresh leaves. A note on the pot says to keep the smoke cool enough for a bare hand. Flames frighten the bees.","task":"Pack the smoke pot","choices":["Fan the moss into flame","Lay damp leaves over the smouldering moss"],"correct":1,"hint":"Choke the flame with fresh leaves. You want a thin thread of cool smoke."},
+  "bed":{"site":"apiary_bed","line":"A bee crawls out of a pear flower with both legs bright gold. Two more wheel up over the bed and vanish under the eaves.","task":"Watch the pear blossom bed east of the hives","choices":["Note where the bees went"]},
+  "basin":{"site":"apiary_basin","line":"A warm copper bowl steams beside a shallow basin of cool rainwater. Orla keeps her fresh cuttings in the rainwater.","task":"Revive both samples in the Rain Conservatory","choices":["Dip the stems in cool rainwater","Steam the flowers over the bowl"],"hint":"The petals curl away from the steam. Keep their heads dry."},
+  "reseal":"The silk hunter has spun fresh webs. The pot is still warm. Clear both doors again."
+}

@@ -1,0 +1,39 @@
+{
+  "herb_lesson":"vale",
+  "areas":[], "blocks":[], "patrols":[],
+  "sites":[
+    {"id":"herb_sample_mint","name":"Mill mint","kind":"herbs","x":-8.85,"z":2.75},
+    {"id":"herb_sample_reed","name":"Willowbank reed","kind":"herbs","x":6.1,"z":10.4}
+  ],
+  "quest":{
+    "id":"white_ribbon",
+    "name":"A White Ribbon",
+    "npc":"farmer",
+    "level":3,
+    "icon":"herb",
+    "partyGuide":"Solo · Herbalism",
+    "description":"Tess • Two rolls of linen came out of the vat with little orange spots. Either the mint or the reed has rust. Clip a leaf of each for me and press them in this blotter at the camp workbench. Tie my white ribbon around the clean patch so my girls know where to cut.",
+    "objective":"Clip river mint by Kingfisher Camp. Spare sprigs grow south of the workbench.",
+    "to":"bench",
+    "goal":4,
+    "gold":7,
+    "xp":18,
+    "readyLine":"You can see every vein on this page. Look how the orange comes away on my thumb. I'll pull up that mint before the rain carries the rust downriver.",
+    "returnNote":"Show Tess the blotter at Sunspool Farm.",
+    "coda":"Tess sends her daughters to the ribbon on Willowbank. The next roll of linen comes out clean."
+  },
+  "trade":"Herbalism",
+  "rank":1,
+  "training":"Relearn Herbalism or a trade that grants it in Crafting › Trades.",
+  "samples":[
+    {"node":"mint","patch":"herb_sample_mint","cut":"Clip mint for the blotter","direction":"Clip a spare mint sprig south of the camp workbench."},
+    {"node":"marsh","patch":"herb_sample_reed","cut":"Clip reed for the blotter","direction":"Clip a reed on Willowbank, south of the east end of Kingfisher Bridge."}
+  ],
+  "press":"Press Tess's blotter",
+  "instructions":"Flatten the two fresh clippings inside the blotter. Orange specks mean rust.",
+  "result":"The mint leaves orange specks. The reed leaves a clean green line.",
+  "safe":"herb_sample_reed",
+  "mark":"Tie the white ribbon",
+  "direction":"Mark the clean patch on Willowbank, south of the bridge.",
+  "retry":"Orange spots stain the mint page. Save the ribbon for the reed on Willowbank."
+}

@@ -50,7 +50,7 @@ func TestEmberLesson(t *testing.T) {
 				t.Fatal("stationary target counted")
 			}
 			f.fight(combatStep)
-			if !e.moved {
+			if !e.Moved {
 				t.Fatal("bat did not move")
 			}
 			f.lessonHit(e, striker, "attack")

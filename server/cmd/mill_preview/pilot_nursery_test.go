@@ -45,7 +45,7 @@ func pilotNurseryRoute(c *campaign, early bool) {
 	accept := func(id string, level int) {
 		c.t.Helper()
 		if early {
-			nurseryAdvanceOrigin(c, level)
+			pilotAdvanceOrigin(c, "rook", "nursery_tray", level)
 			start, walked, xp, kills = c.f.Elapsed, c.walked, c.f.Progress.XP, c.kills
 			i := slices.IndexFunc(c.v.Quests, func(row journalEntry) bool { return row.ID == id })
 			if i < 0 || !c.v.Quests[i].Offer || c.v.Quests[i].Level != level || c.v.Quests[i].Action != "use:nursery_tray" {
@@ -149,13 +149,13 @@ func pilotNurseryRoute(c *campaign, early bool) {
 	}
 }
 
-func nurseryAdvanceOrigin(c *campaign, level int) {
+func pilotAdvanceOrigin(c *campaign, home, host string, level int) {
 	c.t.Helper()
 	if c.f.activeLevel() < level {
-		if c.v.QuestHosts["nursery_tray"] == "offer" {
-			c.fail("premature quest at Ash’s tray")
+		if c.v.QuestHosts[host] == "offer" {
+			c.fail("premature quest at " + host)
 		}
-		c.turn("pin:story:rook")
+		c.turn("pin:story:" + home)
 	}
 	for range 480 {
 		switch {
@@ -166,20 +166,20 @@ func nurseryAdvanceOrigin(c *campaign, level int) {
 		case c.v.Trial != nil:
 			c.turn(c.v.Trial.Serial + "guide")
 		case c.f.activeLevel() > level:
-			c.fail("skipped a nursery unlock level")
+			c.fail("skipped an unlock level at " + host)
 		case c.v.Story.ID == "":
-			if !c.f.completedOrigin("rook") || c.f.activeLevel() < level {
-				c.fail("Rook left the orchard before the next nursery unlock")
+			if !c.f.completedOrigin(home) || c.f.activeLevel() < level {
+				c.fail("left homeland before the next unlock at " + host)
 			}
 			c.visit("camp")
-			c.turn("story:visit:rook")
+			c.turn("story:visit:" + home)
 		case c.f.activeLevel() == level && c.v.Council == nil:
 			return
 		default:
 			c.turn(c.storyCommand())
 		}
 	}
-	c.fail("failed to reach next nursery unlock")
+	c.fail("failed to reach next unlock at " + host)
 }
 
 func nurseryPause(c *campaign) {

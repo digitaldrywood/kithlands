@@ -32,6 +32,9 @@ func (site fieldSite) routeEndsHere(path []point) bool {
 }
 
 func (site fieldSite) storyHost() bool {
+	if site.Kind == "apiary" || site.Kind == "nursery" && site.Prop == "tray" {
+		return true
+	}
 	return site.Prop == "npc" && (site.Kind == "story" || site.Kind == "detour" || site.Kind == "shift" || site.Kind == "toll")
 }
 

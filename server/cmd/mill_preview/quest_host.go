@@ -186,6 +186,7 @@ func (f *fieldSession) huntStatus(h wildHunt) string {
 
 func (f *fieldSession) questHosts() map[string]string {
 	hosts := make(map[string]string)
+	f.apiaryHosts(hosts)
 	f.nurseryHosts(hosts)
 	if q, n := f.watchCurrent(); q != nil {
 		host := f.watchShift.Host

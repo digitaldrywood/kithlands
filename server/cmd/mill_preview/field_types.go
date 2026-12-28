@@ -445,6 +445,7 @@ type drillCounter struct {
 }
 
 type fieldFrame struct {
+	Apiary         *apiaryView      `json:"apiary,omitempty"`
 	Nursery        *nurseryView     `json:"nursery,omitempty"`
 	WatchScreen    *watchScreen     `json:"watch_screen,omitempty"`
 	LessonActor    *lessonActor     `json:"lesson_actor,omitempty"`
@@ -542,7 +543,7 @@ type fieldFrame struct {
 }
 
 type foeState struct {
-	moved       bool
+	Moved       bool `json:",omitempty"`
 	PairedQuest string `json:",omitempty"`
 	ExposedLast uint8  `json:",omitempty"`
 	Marked      uint8  `json:",omitempty"`
@@ -656,6 +657,8 @@ type fieldSession struct {
 	supplyLessons     []supplyLesson
 	watchShift        watchShiftDef
 	nursery           nurseryDef
+	apiary            apiaryDef
+	herbLesson        herbLesson
 	smithLesson       smithLesson
 	secondToll        secondTollDef
 	campLead          campLeadDef

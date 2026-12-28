@@ -32,7 +32,7 @@ func pilotEmber(c *campaign) {
 		}
 		if e != nil && f.mesh.clear(here, e.point) {
 			gap := e.dist(here)
-			if gap >= 8 && gap <= 9 && e.moved && f.Cooldowns["spark"] == 0 {
+			if gap >= 8 && gap <= 9 && e.Moved && f.Cooldowns["spark"] == 0 {
 				c.t.Logf("%s cast at %.1fm after %.1fs", q.ID, gap, f.Elapsed-start)
 				c.input(fieldCommand{Go: true, point: here, Target: e.ID, Action: "spark"})
 				continue

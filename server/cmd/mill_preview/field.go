@@ -100,10 +100,16 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initWatchShift(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initApiary(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initNursery(dir); err != nil {
 		return nil, err
 	}
 	if err = f.initSecondToll(dir); err != nil {
+		return nil, err
+	}
+	if err = f.initHerbLesson(dir); err != nil {
 		return nil, err
 	}
 	if err = f.initFrontier(dir); err != nil {
@@ -258,6 +264,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		f.Foes = append(f.Foes, foeState{fieldEnemy: fieldEnemy{point: p.point, ID: p.ID, Name: spec.Name, Kind: p.Kind, Level: p.Level, HP: hp, MaxHP: hp, Aggro: spec.Aggro}})
 	}
 	f.prepareWatchBats()
+	f.prepareSilkHunter()
 	f.prepareTollLookout()
 	if err = f.initEconomy(dir); err != nil {
 		return nil, err
@@ -409,6 +416,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		saved.Foes = f.Foes
 		f.expedition = saved
 		f.prepareWatchBats()
+		f.prepareSilkHunter()
 		f.prepareTollLookout()
 		f.resumeStoryPatrol(f.story(f.soloID()))
 		f.restoreQuestGuardians()
@@ -1579,7 +1587,7 @@ func (f *fieldSession) activeQuestChest(site fieldSite) bool {
 
 func (site fieldSite) questSite() bool {
 	switch site.Kind {
-	case "ceremony", "ferry", "npc", "search", "wild", "secret", "story", "shift", "nursery", "toll", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
+	case "ceremony", "ferry", "npc", "search", "wild", "secret", "story", "shift", "nursery", "apiary", "toll", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
 		return true
 	}
 	return false
