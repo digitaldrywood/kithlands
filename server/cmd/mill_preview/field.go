@@ -994,6 +994,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.direction = point{}.toward(f.direction, 1)
 	}
 	if c.Leader != nil && *c.Leader >= 0 && *c.Leader < f.Progress.Size && f.Progress.HP[*c.Leader] > 0 && f.Leader != *c.Leader {
+		f.lastPatrolInput = f.Elapsed
 		f.handoff(*c.Leader)
 		f.resumeMarch()
 	}
@@ -1001,6 +1002,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.command(*c.Order)
 	}
 	if f.Formation != c.Formation && (c.Formation == "wedge" || c.Formation == "column" || c.Formation == "spread") {
+		f.lastPatrolInput = f.Elapsed
 		f.Formation = c.Formation
 		f.dirty = true
 	}
@@ -1077,6 +1079,10 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.gatherCast = fieldCast{}
 	}
 	f.selectTarget(c.Target)
+	ordered := c.Order != nil || c.Action != "" || c.Target != "" && f.Target != "" && f.Target != f.Scouting
+	if ordered || c.Go || f.direction != (point{}) || len(f.path) > 0 {
+		f.lastPatrolInput = f.Elapsed
+	}
 	var pendingGuard []string
 	var counter *drillCounter
 	if id, ok := strings.CutPrefix(c.Action, "approach-loot:"); ok {

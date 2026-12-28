@@ -63,6 +63,10 @@ func (f *fieldSession) focusCredit(e *foeState, assists ...string) *focusQuest {
 	if f.HideObjective {
 		return nil
 	}
+	return f.objectiveCredit(e, assists)
+}
+
+func (f *fieldSession) objectiveCredit(e *foeState, assists []string) *focusQuest {
 	if credit := f.trailCredit(e, assists); credit != nil {
 		return credit
 	}

@@ -1008,6 +1008,13 @@ func (f *fieldSession) attackTiming(phase fieldPhase, resonant bool) (fieldPhase
 	return phase, bonusPower
 }
 
+const patrolWatch = "On watch"
+
+func (f *fieldSession) holdRepeatPatrol(e *foeState, spec foeSpec) bool {
+	return f.Elapsed-f.lastPatrolInput >= spec.Respawn/2 && e.dist(f.anchor()) <= spec.Aggro &&
+		f.valePatrols[e.ID] && !f.Contract.owns(e.ID) && !f.elite(e) && !f.inBattle()
+}
+
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
 	if f.drills != nil && f.holdDrill(e) {
@@ -1068,6 +1075,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if e.Respawn <= 0 {
 			e.disengage()
 			e.point = p.point
+			if f.holdRepeatPatrol(e, spec) && f.mesh.clear(e.point, f.anchor()) && f.objectiveCredit(e, nil) == nil {
+				e.Status = patrolWatch
+			}
 		}
 		return
 	}
@@ -1079,6 +1089,12 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		return
 	}
 	if !e.Chasing {
+		if e.Status == patrolWatch {
+			if f.holdRepeatPatrol(e, spec) {
+				return
+			}
+			e.Status = "Patrol"
+		}
 		spec.Aggro = f.detectionRange(e.ID, p, spec.Aggro)
 		// Ranged leaders can open on the selected foe from outside its
 		// normal detection radius. Other patrols keep their usual behavior.

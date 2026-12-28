@@ -668,6 +668,7 @@ type fieldSession struct {
 	explored          map[mapCell]bool
 	vale              []fieldRect
 	valePatrols       map[string]bool
+	lastPatrolInput   float64
 	rider             string
 	graveyards        bool
 	recentHits        [3]recoveryHit

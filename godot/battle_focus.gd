@@ -175,6 +175,8 @@ static func layout(hud, x: float, y: float) -> void:
 			hud._place(hud.target, x, y, 344 * zoom, 39 * zoom, tip)
 		elif hud.scout:
 			tip = "Select %s without attacking" % hud.scout.name
+			if hud.scout.get("status") == "On watch":
+				tip += "\nThis patrol waits until you move or give an order."
 			hud._place(hud.target, x + 32 * zoom, y, 280 * zoom, 48 * zoom, tip)
 		else:
 			var height := 46. if hud.touch else 36.
@@ -318,7 +320,8 @@ static func _draw_target(hud, next: Rect2, r: Rect2) -> void:
 			var level := Rect2(next.position + Vector2(67, 23), Vector2(57, 22))
 			var color := preload("res://quarry_portrait.gd").target_color(hud.info, candidate.level)
 			hud._text(level, "Lv %d" % candidate.level, 14, color, HORIZONTAL_ALIGNMENT_LEFT)
-			hud._text(Rect2(next.position + Vector2(122, 23), Vector2(150, 22)), "%.1f m   ·   Select" % distance, 14, hud.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+			var cue := "On watch" if candidate.get("status") == "On watch" else "Select"
+			hud._text(Rect2(next.position + Vector2(122, 23), Vector2(150, 22)), "%.1f m   ·   %s" % [distance, cue], 14, hud.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
 			return
 		var action := "Tap to select enemy" if hud.touch else "Tab    ·    Select enemy"
 		hud._text(next, action, 16, hud.GOLD)
