@@ -47,6 +47,54 @@ func sectionsReply(t *testing.T, frame fieldFrame, validator string, compressed 
 	return reply, version + "/" + strings.Join(tags, "/")
 }
 
+func TestJournalSectionInvalidation(t *testing.T) {
+	t.Parallel()
+	frame := fieldFrame{Enemies: []fieldEnemy{{HP: 10}}}
+	frame.Quests = []journalEntry{{FormationHint: "follow"}}
+	frame.Professions = []profession{{Path: "ore"}}
+	frame.Contracts = []contractCard{{ID: "crew"}}
+	full, tag := sectionsReply(t, frame, "3", false)
+	if strings.Count(tag, "/") != 7 {
+		t.Fatal("missing journal validators")
+	}
+	for _, key := range []string{"", "quests", "professions", "contracts", "loot", "quests"} {
+		frame.Enemies[0].HP--
+		switch key {
+		case "quests":
+			if frame.Quests == nil {
+				frame.Quests = []journalEntry{{FormationHint: "return"}}
+			} else {
+				frame.Quests = nil
+			}
+		case "professions":
+			frame.Professions[0].Path = "smith"
+		case "contracts":
+			frame.Contracts = []contractCard{}
+		case "loot":
+			frame.Loot = append(frame.Loot, lootView{})
+		}
+		delta, next := sectionsReply(t, frame, tag, true)
+		for _, name := range []string{"inventory", "recipes", "roster", "loot", "quests", "professions", "contracts"} {
+			if _, ok := delta[name]; ok != (key == name) {
+				t.Fatalf("changed %s, received %s = %t", key, name, ok)
+			} else if !ok {
+				delta[name] = full[name]
+			}
+		}
+		plain, _ := sectionsReply(t, frame, "", false)
+		if !reflect.DeepEqual(delta, plain) {
+			t.Fatal("journal delta lost a change", key)
+		}
+		full, tag = delta, next
+	}
+	for _, bad := range []string{tag[:len(tag)-1], tag + "/extra", strings.Replace(tag, "/", "/x", 1)} {
+		recovered, _ := sectionsReply(t, frame, bad, false)
+		if !reflect.DeepEqual(recovered, full) {
+			t.Fatal("invalid tags must resend the full journal")
+		}
+	}
+}
+
 func TestLootSectionInvalidation(t *testing.T) {
 	t.Parallel()
 	f := fresh(t)

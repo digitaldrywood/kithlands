@@ -5,7 +5,7 @@ signal disconnected
 signal movement_sent
 signal action_reply(id: String, data: Dictionary)
 const POLL_INTERVAL := .095
-const SECTIONS := ["inventory", "recipes", "roster", "loot"]
+const SECTIONS := ["inventory", "recipes", "roster", "loot", "quests", "professions", "contracts"]
 var endpoint := ""
 var initialized := false
 var survey_revision := 0
@@ -238,7 +238,7 @@ func _send(direction: Vector2) -> void:
 	delay = POLL_INTERVAL if orders.is_empty() else 0.0
 	if (OS.has_feature("macos") or OS.has_feature("web")) and not direction.is_zero_approx():
 		delay = minf(delay, .064)
-	var version := "2"
+	var version := "3"
 	if initialized and not _tags.is_empty():
 		version += "/" + "/".join(_tags)
 	if _browser_step:
@@ -316,10 +316,10 @@ func _complete(data: Dictionary) -> bool:
 		_tags.clear()
 		_tables.clear()
 		return true
-	if not tags is Array or tags.size() not in [3, SECTIONS.size()]:
+	if not tags is Array or tags.size() not in [3, 4, SECTIONS.size()]:
 		return false
-	if tags.size() < SECTIONS.size():
-		_tables.erase("loot")
+	for i in range(tags.size(), SECTIONS.size()):
+		_tables.erase(SECTIONS[i])
 	for i in tags.size():
 		var key: String = SECTIONS[i]
 		var tag = tags[i]

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Keep unchanged journal pages between updates
+
+On a level 14 trio walking at Linn, one typical repeated reply fell from 122,504 to 85,493 serialized JSON characters. The server still sends changed records on the same update and older renderers can request their original format. Field, journal, loot and compression tests passed, including recovery from invalid tags. The browser still let Mira accept and equip the Heron ring and open the journal.
+
+Two 6.8-second idle and walking samples per build at 1280 × 720 held near 59.7 FPS before and after. The slowest frames were 46.4 and 47.5 ms before, 36.6 and 37.0 ms afterward. A separate saved homeland check measured 48.4 and 50.5 FPS with a 58.9 ms reload spike. Keep frame pacing open. The older full test snapshot was stopped after its four failures were addressed in focused reruns. A later full run remains independent of these timings.
+
 ## December 28 · Imrie’s half tally
 
 Back Pay now lets you investigate a missing wage before settling with both crews. Match the brass tally and decide whether Imrie can keep her apprentice or leave without giving the collector her name. You can reconsider before signing the proof. The receiving pan, pay window and transport change with that decision. The original ending remains available. The extra route added 51.6 simulated seconds on a fresh solo run while preserving the payout, 5,255 XP and 726 gold.
