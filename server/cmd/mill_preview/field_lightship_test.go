@@ -117,6 +117,9 @@ func pilotLightship(p *pilgrimage, dir string, side int) {
 			c.turn("equip:" + uid)
 		} else {
 			c.claim(q.ID)
+			if q.ID == "shoal_tiller" {
+				c.fitBandWeapon(q)
+			}
 		}
 		trialCheckpoint(p, dir)
 		c.t.Logf("Drydock %s XP %d L%d at %.1fs", q.ID, c.f.Progress.XP, c.v.Level, c.f.Elapsed)

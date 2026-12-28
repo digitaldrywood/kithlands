@@ -1,4 +1,5 @@
 {
+ "slot":"main_hand",
  "coal_sounding":{"name":"The Listening Ground","x":0,"z":1160,"w":202,"d":70},
  "areas":[
   {"id":"sow_walk","name":"The Listening Ground","kind":"road","district":"coal","x":0,"z":1151,"w":14,"d":80,"wild":true},
@@ -79,10 +80,10 @@
     {"site":"toll_pier_sow_coil","task":"Recover the coil south of the shelter. Look out for a robber.","line":"A few strands lead to a square of warm glass. The rest hangs loose.","choices":["Pull the whole cable","Cut the loose end"],"correct":1,"retry":"Leave the warm strands in place."},
     {"site":"toll_pier_sow_stone","task":"Take an impression of the glass east of the coil.","line":"Two crescent dents and a pair of smaller marks fit in the clay.","choices":["Take the cast"]},
     {"site":"toll_pier_sow_box","task":"Seat the spare coil in the nest box west of the arch.","line":"The new wire fits around the outside of the clay box.","choices":["Test the whistle"]}]},
-  {"quest":{"id":"coal_draft","npc":"coal_beryl","level":18,"name":"Room to breathe","icon":"ore","xp":585,"gold":26,
+  {"quest":{"id":"coal_draft","quality":2,"npc":"coal_beryl","level":18,"name":"Room to breathe","icon":"ore","xp":585,"gold":26,
    "description":"Beryl • The nest stays warm as long as we keep the small flue open. Find the pressure at the elbow before you touch the arch. If it runs hot, open the upper vent first.",
-   "readyLine":"You’ve steadied the draught. The sow will still come looking for a fight if you ring the old dinner gong.",
-   "returnNote":"Tell Beryl the arch has stopped shaking.","benefit":"Secure the arch. The door below will open once the sow moves on."},
+   "readyLine":"The forge is hot again. I’ve had the smith make you something, in case you ring that gong and the sow comes looking for a fight.",
+   "returnNote":"Tell Beryl the arch has stopped shaking.","benefit":"Earn a weapon fitted to the leader’s class. The door below opens once the sow moves on."},
    "steps":[
     {"site":"toll_pier_sow_grate","task":"Free the grate at Rider’s Elbow east of the arch. Beware of steam.","line":"Lime crusts the lever. The chain is still tight.","choices":["Chip the lime away","Pull harder"],"retry":"Clear the crust before pulling."},
     {"site":"toll_pier_sow_gauge","task":"Check the heat gauge south of the grate.","line":"A fresh copper strip turns black at once. Heat is rising.","choices":["Mark it hot"]},

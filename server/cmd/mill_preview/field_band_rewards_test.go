@@ -1,0 +1,202 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+	"time"
+)
+
+type bandUpgrade struct {
+	id, hero, slot, source string
+	at                     float64
+	change                 gearChange
+}
+
+func bandImprovement(d *gearChange) bool {
+	return d != nil && min(d.Power, d.Armor, d.Mana, d.Ward, d.Haste) >= 0 && d.Loss == "" && max(d.Power, d.Armor, d.Mana, d.Ward, d.Haste) > 0
+}
+
+func (log *gearWearLog) recordBandUpgrade(c *campaign, item fieldItem, source string) {
+	if item.Level < 15 || slices.ContainsFunc(log.upgrades, func(u bandUpgrade) bool { return u.id == item.ID }) {
+		return
+	}
+	for _, shown := range c.v.Inventory {
+		if shown.ID == item.ID && shown.GearDetails != nil && bandImprovement(shown.Change) {
+			log.upgrades = append(log.upgrades, bandUpgrade{item.ID, item.OwnerID, item.Slot, source, log.elapsed, *shown.Change})
+			return
+		}
+	}
+}
+
+func (c *campaign) fitBandWeapon(q questDef) {
+	c.t.Helper()
+	prize := c.f.PaidQuests[q.ID]
+	for _, shown := range c.v.Inventory {
+		if shown.ID != prize.GearID {
+			continue
+		}
+		hero := c.f.hero(prize.GearHeroID)
+		if shown.GearDetails == nil || shown.Slot != "main_hand" || shown.Form != hero.StarterProp || shown.Regalia != c.f.regalia(hero).ClassID || shown.Change == nil || shown.Level != q.Level {
+			c.fail(fmt.Sprintf("unusable %s reward %s for %s: %s", q.ID, shown.ID, hero.ClassID, shown.Requirement))
+		}
+		if !bandImprovement(shown.Change) {
+			c.t.Logf("Kept current %s over %s, %s", shown.Slot, shown.Name, rewardComparison(shown.Change))
+			return
+		}
+		before := c.f.gearBonus(hero.ID)
+		c.turn("equip:" + shown.ID)
+		if c.f.rewardLoadout(hero).worn[shown.Slot].ID != shown.ID || c.f.gearBonus(hero.ID).Power-before.Power != shown.Change.Power {
+			c.fail("weapon preview disagrees with equipped power for " + q.ID)
+		}
+		return
+	}
+	c.fail("missing weapon receipt for " + q.ID)
+}
+
+func TestBandQuestFits(t *testing.T) {
+	f, err := testGame(t).newField(trialBandDir(t), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.awardXP(f.rules.Levels[19] - f.Progress.XP)
+	classes := map[string]bool{}
+	paths := 0
+	for _, origin := range f.heroes {
+		for _, class := range origin.Paths {
+			paths++
+			classes[class] = true
+			f.ClassChoices = map[string]string{origin.ID: class}
+			f.Lineup = [3]string{origin.ID}
+			f.Progress.Size = 1
+			f.Leader = 0
+			m := f.Masteries[origin.ID]
+			m.Training = f.Progress.XP
+			f.Masteries[origin.ID] = m
+			hero := f.hero(origin.ID)
+			if hero.ClassID != class {
+				t.Fatal("wrong class", origin.ID, class)
+			}
+			for _, q := range []questDef{f.secondToll.coal.Yard.Jobs[3].Quest, f.secondToll.coal.Sounding.Jobs[2].Quest, f.secondToll.shoals.Jobs[2].Quest, f.secondToll.shoals.Jobs[8].Quest, f.secondToll.shoals.Jobs[13].Quest, f.secondToll.shoals.Jobs[16].Quest} {
+				slot := f.economy.Drops.QuestSlots[q.ID]
+				base := f.classPiece(hero, slot)
+				starter := f.buildGear(base, "prior", 0, 15, itemAffix{}, false)
+				kit := gearLoadout{worn: map[string]fieldItem{slot: starter}}
+				kit.add(starter)
+				check := func(item fieldItem) {
+					t.Helper()
+					if item.ID == "" || item.Slot != slot || item.Level != q.Level || item.Value <= starter.Value || f.requirement(item) != "" || item.Minimum > q.Level {
+						t.Fatal("unusable reward", class, q.ID, item.Name, f.requirement(item))
+					}
+					delta := f.comparison(item, &kit)
+					if slot == "main_hand" {
+						if item.Regalia != f.regalia(hero).ClassID || item.Name != f.regalia(hero).Main+" of the "+item.Affix || item.Form != hero.StarterProp || delta.Power <= 0 {
+							t.Fatal("wrong weapon", class, q.ID, item.Name, delta)
+						}
+					} else if item.ArmorType == "" || delta.Power+delta.Armor <= 0 {
+						t.Fatal("wrong armor", class, q.ID, item.Name, delta)
+					}
+				}
+				if q.Keepsake != nil {
+					for _, affix := range q.Keepsake.Affixes {
+						check(f.keepsakeGear(q, affix))
+					}
+				} else {
+					if slot != "main_hand" || q.Quality <= 0 {
+						t.Fatal("missing weapon", q.ID)
+					}
+					for _, affix := range f.economy.Affixes {
+						check(f.fitted(f.buildGear(base, "test", q.Quality, q.Level, affix, false)))
+					}
+				}
+			}
+		}
+	}
+	if len(classes) != 12 {
+		t.Fatal("missing career", classes)
+	}
+	t.Logf("Tested %d paths over %d classes against level 15 common gear", paths, len(classes))
+}
+
+func TestBandRewardRoute(t *testing.T) {
+	path := os.Getenv("KITHLANDS_GEAR_REPLAY")
+	if path == "" {
+		t.Skip("set KITHLANDS_GEAR_REPLAY to a post-Mint founder back at camp")
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	copyPath := filepath.Join(t.TempDir(), "progress.json")
+	if err = os.WriteFile(copyPath, b, 0600); err != nil {
+		t.Fatal(err)
+	}
+	g := testGame(t)
+	g.chooseFounder = true
+	f, err := g.newField(fieldShared, copyPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !f.done(diveFinal) || f.done("shoal_writ") || f.done("coal_wind") || f.anchor().dist(f.place("camp").point) > 15 {
+		t.Fatal("need an earned camp checkpoint before Coal or Tidemarks")
+	}
+	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, dodgeWarnings: true}
+	c.measureGearWear()
+	p := &pilgrimage{campaign: c, path: copyPath, prepared: true}
+	c.visit("market")
+	for _, item := range []string{"ration", "water"} {
+		before, gold := f.count(item), f.Gold
+		c.turn("buy:" + item)
+		if f.count(item) != before+1 || f.Gold >= gold {
+			c.fail("failed to buy " + item)
+		}
+	}
+	party := f.Progress.Size > 1
+	side := 0
+	if party {
+		side = 1
+	}
+	dir := trialBandDir(t)
+	armor, weapon := "shoal_reef", "shoal_tiller"
+	if os.Getenv("KITHLANDS_GEAR_COAL") == "1" {
+		armor, weapon = "coal_lift", "coal_draft"
+		p.refit()
+		p.route("roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out")
+		pilotCoal(p, party, side+1, 2)
+		pilotMeadow(p, party)
+		pilotCoal(p, party, side+1, 3)
+		pilotSpill(p, side+1, 2-side)
+		pilotYard(p, fieldShared, false, 1)
+		trialCheckpoint(p, dir)
+		pilotYard(p, dir, false, 4)
+		pilotSounding(p, dir, party)
+		pilotKilnChoir(p, dir, side+1, party)
+	} else {
+		trialCheckpoint(p, dir)
+		pilotShoals(p, dir, side)
+		pilotLightship(p, dir, side)
+	}
+	trialCheckpoint(p, dir)
+	log := c.wear
+	previous, longest := 0., 0.
+	for _, u := range log.upgrades {
+		wear := log.items[u.id].worn
+		t.Logf("Band +%.1fs %s %s %s %s gap %.1fs worn %.1fs", u.at, u.hero, u.source, u.slot, rewardComparison(&u.change), u.at-previous, wear)
+		longest = max(longest, u.at-previous)
+		previous = u.at
+	}
+	t.Logf("Band longest gap %.1fs including end of route, %d purchases in gold, net %+d gold", max(longest, log.elapsed-previous), log.bought, log.gold-log.startGold)
+	for _, id := range []string{armor, weapon} {
+		paid := c.f.PaidQuests[id]
+		if !slices.ContainsFunc(log.upgrades, func(u bandUpgrade) bool {
+			return u.id == paid.GearID && u.source == "quest" && u.hero == paid.GearHeroID && log.items[u.id].worn > 0
+		}) {
+			c.fail("no useful equipped upgrade from " + id)
+		}
+	}
+	if c.v.Level != 20 || log.bought == 0 || log.earned < log.bought || c.wipes > 0 {
+		c.fail("cannot sustain band")
+	}
+}

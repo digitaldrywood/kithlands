@@ -78,7 +78,7 @@ func (f *fieldSession) initShoals(dir string) error {
 	if err = json.Unmarshal(b, d); err != nil {
 		return err
 	}
-	if len(d.Jobs) != len(shoalOrders) || len(d.Crew) != 3 || d.Shoals.Anchor != shoalReturn || d.Shoals.Name == "" || len(d.Pull) != 2 || d.Pull[0] <= 0 || d.Pull[1] <= 0 || d.Target != d.Pull[0]+2*d.Pull[1] || d.Seconds <= 0 || len(d.Slots) != 2 {
+	if len(d.Jobs) != len(shoalOrders) || len(d.Crew) != 3 || d.Shoals.Anchor != shoalReturn || d.Shoals.Name == "" || len(d.Pull) != 2 || d.Pull[0] <= 0 || d.Pull[1] <= 0 || d.Target != d.Pull[0]+2*d.Pull[1] || d.Seconds <= 0 || len(d.Slots) != 3 {
 		return fmt.Errorf("invalid Tidemarks")
 	}
 	for _, lines := range [][]string{d.Paper, d.Cord, d.Prices, d.Health, d.Chimes, d.Office, d.Shore.Press, d.Shore.Ruling, d.Shore.Giving, d.Shore.Portions} {
@@ -135,8 +135,8 @@ func (f *fieldSession) checkShoals() error {
 				return fmt.Errorf("bad tidal station %s", s.Site)
 			}
 		}
-		if i == 2 || i == 8 {
-			if q.Keepsake == nil || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || d.Slots[q.ID] == "" {
+		if i == 2 || i == 8 || i == 13 {
+			if (i != 13 && q.Keepsake == nil) || (i == 13 && d.Slots[q.ID] != "main_hand") || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || d.Slots[q.ID] == "" {
 				return fmt.Errorf("missing tidal issue")
 			}
 			if q.Level <= len(f.rules.Levels) {

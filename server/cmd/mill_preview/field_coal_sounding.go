@@ -23,6 +23,7 @@ const (
 )
 
 type coalSounding struct {
+	Slot                                                                      string
 	Jobs                                                                      []coalJob
 	Tone, Stock                                                               []string
 	Scent, Raid, Ready, Choose, Arena, Strike, Bonus, Collect, WaitLine, Away string
@@ -80,6 +81,13 @@ func (f *fieldSession) checkSounding() error {
 		if f.material(id).ID == "" {
 			return fmt.Errorf("missing sow reward %s", id)
 		}
+	}
+	if len(f.rules.Levels) >= 18 {
+		q := d.Jobs[2].Quest
+		if d.Slot != "main_hand" || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) {
+			return fmt.Errorf("invalid listening ground weapon")
+		}
+		f.economy.Drops.QuestSlots[q.ID] = d.Slot
 	}
 	if len(f.rules.Levels) >= 18 && !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
 		return p.ID == sowBoss && p.Level == 18 && p.Opener != nil && p.Opener.Travel > 0 && f.inCoal(p.point)

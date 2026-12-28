@@ -63,6 +63,9 @@ func pilotSounding(p *pilgrimage, dir string, boss bool) {
 		coalGuide(p, q, q.NPC, true)
 		c.visit(q.NPC)
 		c.claim(q.ID)
+		if q.ID == "coal_draft" {
+			c.fitBandWeapon(q)
+		}
 		trialCheckpoint(p, dir)
 		c.t.Logf("Listening %s reached %d XP", q.ID, c.f.Progress.XP)
 	}

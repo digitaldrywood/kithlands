@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Class weapons on both approaches to 20
+
+The private level 20 trial now awards class-fitted main hands at Room to breathe (18) and The captain’s wedge (19). All 38 legal race and class paths across twelve classes passed the gear comparison against common level 15 equipment. The [turn-ins and equipped weapons](proofs/expedition-twoweapons-hI0mkb1S/twoweapons.webp) show the same Mill Warden archetype on two different routes. Island replays from earned saves now took 1,259.6 and 1,143.5 simulated seconds solo and in a trio, both without a down. The solo run killed one fewer enemy. These weapons remain outside the playable level 15 cap.
+
+Local Mac creation, arrival, first quest and reload passed in headless mode. The browser preview matched the exported pack. A 181-frame sample each on first arrival and reload reached 47.6 and 47.2 FPS, p95 28.5 and 28.2 ms, with a frame over 50 ms each. Earlier builds measured 48–49 FPS under comparable load. Frame pacing remains open.
+
 ## December 28 · Dry Court provisions
 
 Return the waterlogged book to Tamsin to trade at the striped stall north of Jessa. The browser showed a twelve-ration receipt, 296 → 278 gold and a 17-ration stack. See [stall, purchase and Bags](proofs/expedition-larder-7yHzB3bD/larder.webp). Targeted tests rejected purchases before unlock, from a distance, under attack, without funds and on repeated replies. Water and food survived reload. Data validation, balance simulation and the filtered server suite passed.

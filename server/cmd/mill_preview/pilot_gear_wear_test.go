@@ -15,6 +15,7 @@ type gearWear struct {
 }
 
 type gearWearLog struct {
+	upgrades                       []bandUpgrade
 	at, elapsed                    float64
 	startGold, gold, earned, spent int
 	bought, sold                   int
@@ -96,6 +97,9 @@ func (log *gearWearLog) observe(c *campaign, action string, events []fieldEvent)
 			log.order = append(log.order, item.ID)
 			g.wearer = item.OwnerID
 			continue
+		}
+		if g.wearer == "" && item.OwnerID != "" && item.Equipped && g.source != "baseline" {
+			log.recordBandUpgrade(c, *item, g.source)
 		}
 		if g.wearer != "" && item.OwnerID == "" {
 			for j := range c.f.Equipment {

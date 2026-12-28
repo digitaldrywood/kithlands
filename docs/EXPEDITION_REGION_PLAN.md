@@ -172,7 +172,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.40 shoal_post | Level 18 after .39 | Set a priority rule for the rescue boats and seal the licence. | 625 XP, 25 gold |
 | Z03.41 shoal_hold | Level 18 after .40 | Salvage the first ship’s flour and stack only dry sacks. | 600 XP, 28 gold |
 | Z03.42 shoal_rig | Level 18 after .41 | Recover the blocks and balance the cradle ropes before lifting. | 630 XP, 28 gold |
-| Z03.43 shoal_tiller | Level 19 after .42 | Read the waterline, free the rudder and recover the wedge. | 650 XP, 29 gold |
+| Z03.43 shoal_tiller | Level 19 after .42 | Read the waterline, free the rudder and recover the wedge. | 650 XP, 29 gold and a rare main hand fitted to the leader’s class |
 | Z03.44 shoal_optic | Level 19 after .43 | Install a wick and align the mirror with the twin lanterns. | 680 XP, 29 gold |
 | Z03.45 shoal_light | Level 19 after .44 | Choose a stencil and check the signal from the steps. | 720 XP, 29 gold |
 | Z03.46 shoal_master | Level 20 after .45 with a party | Call Captain Haul at the shutter latch and fight at the helm for a storm belt and amber. | 750 XP, 30 gold |
@@ -207,7 +207,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z04.17 coal_lift | Level 17 after .16, trial only | Balance a travelling oven including the trolley weight, then cross to the crew. | 590 XP, 28 gold and a choice of fitted gloves |
 | Z04.18 coal_pitch | Level 17 after .17, trial only | Fill Beryl’s bowl and compare two listening horns. Strike the matching side of the gong. | 470 XP, 22 gold |
 | Z04.19 coal_coil | Level 17 after .18, trial only | Retrieve the glass coil with tongs and get it past the robber. | 505 XP, 23 gold |
-| Z04.20 coal_draft | Level 18 after .19, trial only | Read the heat gauge and set the vents before bracing the gate. | 585 XP, 26 gold |
+| Z04.20 coal_draft | Level 18 after .19, trial only | Read the heat gauge and set the vents before bracing the gate. | 585 XP, 26 gold and a rare main hand fitted to the leader’s class |
 | Z04.21 coal_choir | Level 18 after .20, trial only | Take the hound route or lure the Ember Sow into the brass post. A withdrawal reopens the other path. | 630 XP, 28 gold and cellar supplies |
 | Z04.22 coal_breath | Level 18 after .21, trial only | Ride the cage below the soot line. Read the draught from the lamp flame. | 585 XP, 28 gold |
 | Z04.23 coal_draw | Level 19 after .22, trial only | Repair the lamp room or drenching trough according to who got the first water. | 670 XP, 31 gold |

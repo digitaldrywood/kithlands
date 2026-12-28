@@ -90,7 +90,7 @@
   {"quest":{"id":"coal_lift","level":17,"npc":"coal_myra","name":"The travelling oven","xp":590,"gold":28,"icon":"armor","quality":2,
     "description":"Myra • That’s a full load. Read the brass plate on the drum and remember to count the trolley. Pack a hot supper for the crossing from cage to oven. You can also rest in the toolroom by the alley.",
     "returnNote":"Rest at the toolroom, then tell Myra the bottles reached the cradle.","readyLine":"Not a single chip. Here, I lined these myself. Don’t touch anything red with them.","benefit":"Choose a fitting for Myra’s insulated gloves.",
-    "keepsake":{"name":"The sling maker’s gloves","icon":"armor","affixes":["Oak","Heron"]}},
+    "keepsake":{"name":"The sling maker’s gloves","icon":"armor","affixes":["Kingfisher","Heron"]}},
    "steps":[
     {"site":"toll_pier_coal_yard_drum","task":"Read the brass plate on the pay drum between lamp and ropes.","line":"The trolley must balance with all its freight.","choices":["Record the plate"]},
     {"site":"toll_pier_coal_yard_ballast","task":"Set ballast in the cage south of the signal ropes. Beware of the clinker crab.","line":"Balance the trolley and its load.","choices":["Eight weights","Ten weights"],"retry":"Add the trolley’s two to the number stamped on the plate."},
