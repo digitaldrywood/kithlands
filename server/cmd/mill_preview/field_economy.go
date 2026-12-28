@@ -720,7 +720,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			note, seen := fitNotes[key]
 			if !seen {
 				item := *piece
-				item.Minimum = f.wearTier(f.activeLevel()).Minimum
+				item.Minimum = f.wearTier(f.craftedLevel(r)).Minimum
 				note = f.craftFit(item)
 				if note == "" {
 					v.CraftWearers[key] = f.hero(f.wearer(item)).Name
@@ -1416,7 +1416,7 @@ func (f *fieldSession) keepBatch(r fieldRecipe) {
 			s.Message = fmt.Sprintf("Made %s ×%d", m.Name, n)
 		} else {
 			floor, ceiling := f.craftRange(r)
-			item := f.rollLimitedItem(r.Output, floor, ceiling, f.activeLevel())
+			item := f.rollLimitedItem(r.Output, floor, ceiling, f.craftedLevel(r))
 			f.storeGear(item)
 			s.Message = "Crafted " + f.fitted(item).Name
 			piece := &f.Equipment[len(f.Equipment)-1]

@@ -63,6 +63,19 @@ func (f *fieldSession) checkCraftBands() error {
 	return nil
 }
 
+func (f *fieldSession) craftedLevel(r fieldRecipe) int {
+	level := f.activeLevel()
+	if r.fittedOutput == nil || f.Leader < 0 || f.Leader >= f.Progress.Size {
+		return level
+	}
+	id := f.Lineup[f.Leader]
+	personal := f.heroLevel(id)
+	if personal < f.wearTier(level).Minimum && f.proficiency(f.hero(id), *r.fittedOutput) == "" {
+		return personal
+	}
+	return level
+}
+
 func (f *fieldSession) craftRange(r fieldRecipe) (int, int) {
 	level := f.activeLevel()
 	if f.Leader >= 0 && f.Leader < f.Progress.Size {

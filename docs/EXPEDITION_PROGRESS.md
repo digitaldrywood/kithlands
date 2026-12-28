@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Fit personal crafts to the maker
+
+In a level 15 company, a level 10 Springkeeper made wrist gear with a level 14 minimum. The corrected [preview, craft, bag and wrist slot](proofs/expedition-riverfit-O5qJbF9M/riverfit.webp) show Mira crafting and equipping a level 10 item with a minimum of 9. TestMakerFit checked the reload and verified that a different recipe intended for Alden still produces level 15 equipment. The recipe preview, trade readiness and crafted tier checks passed, as did the filtered make test, validate-data and balance-sim runs.
+
 ## December 28 · Upper-band crafting comparison
 
 TestFrontierCraft compared nine patterns across a Mill Warden, Pine Hunter and Springkeeper at levels 20, 22, 24, 27 and 30. In this private experiment, a full set at level 30 used twice as many materials as at 20. Against the same level 30 test opponent, switching from level 20 gear added just one or two points per basic attack and prevented two or three points on a heavy hit. That return is too small to justify doubling the cost. No live item tier or recipe changed.
