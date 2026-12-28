@@ -1569,7 +1569,9 @@ func prepare_world(data: Dictionary) -> void:
 				site.work_spot = spot - Vector3.UP * .38
 			resources[site.id] = spot
 			continue
-		if site.id == "toll_pier_sound_press":
+		if site.id == "toll_pier_dive_larder":
+			site.work_spot = Vector3(site.x, 0., site.z - 1.23)
+		elif site.id == "toll_pier_sound_press":
 			site.work_spot = preload("res://wild_sound.gd").position_for(site)
 		elif site.id.begins_with("toll_pier_shelf_"):
 			site.work_spot = preload("res://wild_shelf.gd").position_for(site)

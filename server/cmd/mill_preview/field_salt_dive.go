@@ -13,6 +13,7 @@ import (
 const (
 	divePrefix   = "toll_pier_dive_"
 	diveBell     = saltPrefix + "bell"
+	courtLarder  = divePrefix + "larder"
 	diveDesk     = divePrefix + "desk"
 	diveAir      = "salt:air"
 	diveBranch   = "salt:branch"
@@ -23,7 +24,20 @@ const (
 	diveFinal    = "salt_verdict"
 )
 
+type courtBundle struct {
+	Item         string
+	Count, Price int
+}
+
+func (b courtBundle) action(gold int) string {
+	return fmt.Sprintf("buy:%s:%d:%d:%d", b.Item, b.Count, b.Price, gold)
+}
+
 type saltDive struct {
+	Larder struct {
+		Offer, Receipt string
+		Bundles        []courtBundle
+	}
 	Cradle                                                         saltCradle
 	Jobs                                                           []diveJob
 	Air                                                            []int
@@ -82,6 +96,15 @@ func (f *fieldSession) checkSaltDive() error {
 	d := &f.secondToll.dive
 	if err := f.checkCradle(); err != nil {
 		return err
+	}
+	if f.place(courtLarder).Kind != "toll" || d.Larder.Offer == "" || d.Larder.Receipt == "" || len(d.Larder.Bundles) != 3 {
+		return fmt.Errorf("incomplete court larder")
+	}
+	for _, b := range d.Larder.Bundles {
+		m, price := f.material(b.Item), f.economy.Vendor[b.Item]
+		if (m.Use != "Eat" && m.Use != "Drink") || price <= 0 || b.Count < 1 || b.Price < price*b.Count {
+			return fmt.Errorf("invalid court supplies %q", b.Item)
+		}
 	}
 	if !d.Jobs[1].Steps[1].Branch || len(d.Jobs[2].Testimony) != 2 || !d.Jobs[4].Steps[1].Verdict || d.Jobs[4].Steps[2].Site != diveDesk || f.material(d.Bounty.Item).ID == "" || d.Bounty.Needed < 1 || d.Bounty.Count < 1 || d.Bounty.Offer == "" || d.Bounty.Take == "" {
 		return fmt.Errorf("incomplete verdict routes")
@@ -223,6 +246,17 @@ func (f *fieldSession) diveKill(id string) {
 
 func (f *fieldSession) diveCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.dive
+	if site.ID == courtLarder {
+		if !f.done(d.Jobs[0].Quest.ID) {
+			return nil
+		}
+		c.Quest, c.Question, c.Clue = site.Name, fmt.Sprintf("%d gold", f.Gold), d.Larder.Offer
+		for _, b := range d.Larder.Bundles {
+			label := fmt.Sprintf("%s ×%d · %d gold", f.material(b.Item).Name, b.Count, b.Price)
+			add(b.action(f.Gold), label)
+		}
+		return c
+	}
 	if f.cradleCard(site.ID, c, add) {
 		return c
 	}
@@ -299,6 +333,23 @@ func (f *fieldSession) diveCard(site fieldSite, c *councilCard, add func(string,
 func (f *fieldSession) diveReply(site, verb string) {
 	d := &f.secondToll.dive
 	f.detourHost = ""
+	if site == courtLarder {
+		for _, b := range d.Larder.Bundles {
+			if verb != b.action(f.Gold) {
+				continue
+			}
+			if f.Gold < b.Price {
+				f.Progress.Message = f.secondToll.pier.Empty
+				return
+			}
+			f.Gold -= b.Price
+			f.give(b.Item, b.Count)
+			f.Progress.Message = fmt.Sprintf(d.Larder.Receipt, f.material(b.Item).Name, b.Count, b.Price)
+			f.dirty = true
+			return
+		}
+		return
+	}
 	if strings.HasPrefix(verb, "cradle:") {
 		f.cradleReply(site, verb)
 		return

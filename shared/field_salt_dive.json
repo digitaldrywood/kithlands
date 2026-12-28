@@ -13,6 +13,7 @@
   ],
   "sites":[
     {"id":"salt_camp","name":"Dry Court cot","kind":"rest","prop":"Kettle","wild":true,"delta":false,"x":-6,"z":738},
+    {"id":"toll_pier_dive_larder","name":"Court larder","kind":"toll","prop":"Kettle","wild":true,"delta":false,"x":6,"z":738},
     {"id":"salt_jessa","kind":"npc","prop":"npc","race":"mira","wild":true,"delta":false,"name":"Jessa, bond clerk","x":7,"z":745},
     {"id":"toll_pier_dive_grate","kind":"toll","prop":"Planks","name":"Pearl grate","x":-25,"z":718,"wild":true,"delta":false},
     {"id":"toll_pier_dive_chest","kind":"toll","prop":"Planks","name":"Flooded dispatch coffer","x":-50,"z":733,"wild":true,"delta":false},
@@ -56,6 +57,11 @@
     "benefits":["Free ferry between the court air pump and the dispatch coffer.","Your salvage share adds 8 gold to the fee."],
     "cross":"Ride the basket to %s"
   },
+  "larder":{
+    "offer":"One packet for a shift, three for the long walk to the mint. Eat between fights. Open your bags and stand still until you finish.",
+    "receipt":"%s ×%d · −%d gold",
+    "bundles":[{"item":"ration","count":4,"price":6},{"item":"ration","count":12,"price":18},{"item":"water","count":2,"price":3}]
+  },
   "air":[3,5],"stops":["toll_pier_salt_bell","toll_pier_dive_gauge","toll_pier_dive_deep"],
   "fill":"Fill the flask","pump":"Top up before working below. Dry paths cost no air. You can take as long as you need to read.",
   "supply":"Air %d/%d","expense":"Costs %d air","return":"Refill at %s for %s.","guard":"Clear %s first.","leave":"Step back",
@@ -69,7 +75,7 @@
     {"quest":{"id":"salt_flask","name":"The bell’s first breath","level":10,"npc":"salt_clerk","icon":"bag","xp":105,"gold":16,
      "description":"Tamsin • A lockbox went down with the clerk’s house. There’s a chain to it under the pearl grate. Fill your flask at the bell, follow Chain Walk south and take the first turning west. If you run low, there’s another pump in the Dry Court.",
      "readyLine":"There’s a page missing. See how the stitching’s still good on either side? Take this cover to Jessa in the Dry Court. She sewed it.",
-     "returnNote":"Return the waterlogged book to Tamsin at the Customs Steps.","benefit":"Use either pump below. Air lasts until you spend it."},
+     "returnNote":"Return the waterlogged book to Tamsin at the Customs Steps.","benefit":"Use either pump below. For rations and water, visit the court larder just north of Jessa."},
      "steps":[
        {"site":"toll_pier_salt_bell","task":"Fill the flask at the bell east of the Customs Steps.","line":"The iron rig sinks fast and saves one air on heavy pulls. The slate rig has room for two extra breaths.","choices":["Charge the flask"]},
        {"site":"toll_pier_dive_grate","task":"Open the pearl grate west of the first crossing.","line":"The thin line tugs with the tide. A chain runs down through a gap in the grate to a weight on the bottom.","choices":["Follow the thin line","Hook the heavy chain"],"correct":1,"cost":2,"retry":"The thin line trails off in the current. Feel for a steady weight."},

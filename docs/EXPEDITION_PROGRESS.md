@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Dry Court provisions
+
+Return the waterlogged book to Tamsin to trade at the striped stall north of Jessa. The browser showed a twelve-ration receipt, 296 → 278 gold and a 17-ration stack. See [stall, purchase and Bags](proofs/expedition-larder-7yHzB3bD/larder.webp). Targeted tests rejected purchases before unlock, from a distance, under attack, without funds and on repeated replies. Water and food survived reload. Data validation, balance simulation and the filtered server suite passed.
+
+In a fresh scripted solo run on seed 2048 the player bought twelve rations at the Court, reached 15 in 3,317.6 simulated seconds and collected Mint wages at 3,372.3s with two rations left. The trip cost 55 gold in supplies and used 17 meals with no bench heals or downs. A separate linked patrol still wiped the supplied hero in 14.2 seconds. These figures measure one route and do not establish typical player time.
+
 ## December 28 · Private level 20 handoff with banked experience
 
 The rehearsal now carries both company experience and talent credit into the next ruleset. Four existing credit cases and twelve crossing projections passed. From earned solo and trio saves the island route took 1,272.3 and 1,139.1 simulated seconds respectively, adding 8,710 and 9,248 XP without a down. Neither route changes the live level 15 cap. With Alden kept in control, Rook and Mira still wore only one piece each at 20. This is a gearing gap and the run is too fast to establish campaign depth.

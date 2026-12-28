@@ -28,6 +28,9 @@ func pilotSaltDive(p *pilgrimage, branch, ruling int) {
 			p.visit("salt_camp")
 		}
 		c.acceptQuest(q.ID)
+		if q.ID == "salt_type" && os.Getenv("KITHLANDS_LARDER") == "1" {
+			pilotCourtLarder(p)
+		}
 		for trial := 0; c.f.progress(q) < q.Goal; trial++ {
 			if trial > 10 {
 				c.fail("lost dive trail " + q.ID)

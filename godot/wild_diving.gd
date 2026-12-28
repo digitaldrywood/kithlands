@@ -8,12 +8,37 @@ const PARCHMENT := "e8daa8"
 
 static func place(land, site: Dictionary) -> void:
 	var at := Vector3(site.x, 0., site.z)
+	if site.id == "toll_pier_dive_larder":
+		at.z -= 1.23
 	at.y = land.footing.height(at)
 	var key: String = site.id.trim_prefix("toll_pier_dive_")
 	var c := Carving.new(site.id)
 	for i in 6:
 		c.slab(Vector3(-.88 + .35 * i, .09, -.65), Vector3(.33, .15, 1.55), "7a553b" if i % 2 else "684429")
 	match key:
+		"larder":
+			for side in [-1., 1.]:
+				var post := Vector3(1.34 * side, -.18, -1.24)
+				c.beam(post, post + Vector3.UP * 3.15, .117, Salt.TIMBER)
+				c.beam(post + Vector3.UP * 2.17, post + Vector3(0., .86, 1.63), .084, Salt.TIMBER)
+				c.slab(Vector3(1.14 * side, .64, -.59), Vector3(.17, 1.28, 1.13), Salt.TIMBER)
+			for i in 9:
+				var p := Vector3(.406 * (i - 4), 2.76, -.612)
+				var fabric := "84532b" if i % 2 else PARCHMENT
+				c.slab(p, Vector3(2.54, .114, .414), fabric, PI * .5, .222)
+				c.slab(p + Vector3(0., -.391, 1.225), Vector3(.409, .27, .082), fabric)
+			for y in [.23, 1.14]:
+				c.slab(Vector3(0., y, -.56), Vector3(2.94, .153, 1.25), Salt.TIMBER)
+			for i in 6:
+				var loaf := Vector3(.418 * (i % 3) - .38, 1.24, -.37 - .46 * floorf(i / 3.))
+				c.crag(loaf, Vector3(.195, .237, .262), ["d18638", "ae5724", "e1a45a"])
+				c.slab(loaf + Vector3.UP * .239, Vector3(.24, .018, .058), PARCHMENT, .26)
+			c.beam(Vector3(-.98, 1.19, -.55), Vector3(-.98, 1.76, -.55), .276, Salt.PATINA, .199, 10)
+			c.beam(Vector3(-.98, 1.76, -.55), Vector3(-.98, 1.94, -.55), .123, Salt.BRASS, .177, 10)
+			for i in 3:
+				var y := 1.22 + .157 * i
+				c.beam(Vector3(.97, y, -.69), Vector3(.97, y + .154, -.69), .27, IRON, .31)
+			c.beam(Vector3(.97, 1.69, -.69), Vector3(.97, 1.71, -.69), .261, "d18236")
 		"gauge", "deep":
 			for x in [-.56, .56]:
 				var p := Vector3(x, .23, -.82)
