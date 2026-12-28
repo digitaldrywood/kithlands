@@ -1,0 +1,23 @@
+=== RUN   TestFieldCampaign
+field_campaign_test.go:2083: Founding party 321.6s / 59.9s combat, 9 encounters, 210 actions, 795m walked, level 3 (77 XP), minimum HP 28%, 0 downs, 41 gold, 0 aftershocks (0 hits)
+field_campaign_test.go:2137: Valley trades 731.5s / 123.7s combat, 28 encounters, 394 actions, 1969m walked, level 5 (345 XP), minimum HP 28%, 0 downs, 148 gold, 0 aftershocks (0 hits)
+field_campaign_test.go:2157: Belfry 978.2s / 200.0s combat, 46 encounters, 499 actions, 2647m walked, level 7 (585 XP), minimum HP 28%, 0 downs, 214 gold, 0 aftershocks (0 hits)
+field_campaign_test.go:2183: Amber Court 1077.3s / 226.4s combat, 50 encounters, 557 actions, 2890m walked, level 8 (752 XP), minimum HP 28%, 0 downs, 487 gold, 0 aftershocks (0 hits)
+field_campaign_test.go:2194: Valley patrols 1532.6s / 291.7s combat, 84 encounters, 723 actions, 4181m walked, level 9 (1003 XP), minimum HP 28%, 0 downs, 721 gold, 0 aftershocks (0 hits)
+field_campaign_test.go:2199: All origins 2145.8s / 439.6s combat, 102 encounters, 1126 actions, 5498m walked, level 9 (1033 XP), minimum HP 28%, 0 downs, 857 gold, 0 aftershocks (0 hits)
+field_campaign_test.go:2210: Five contracts 2563.1s / 529.1s combat, 125 encounters, 1412 actions, 6526m walked, level 10 (1425 XP), minimum HP 28%, 0 downs, 1107 gold, 0 aftershocks (0 hits)
+field_campaign_test.go:2250: All first contracts 2950.1s / 616.8s combat, 141 encounters, 1704 actions, 7484m walked, level 11 (1708 XP), minimum HP 28%, 0 downs, 1255 gold, 0 aftershocks (0 hits)
+field_campaign_test.go:2264: Confluence 3371.6s / 717.6s combat, 157 encounters, 1834 actions, 8757m walked, level 11 (1944 XP), minimum HP 28%, 0 downs, 1380 gold, 0 aftershocks (0 hits)
+field_campaign_test.go:2286: All second contracts 4179.2s / 924.8s combat, 196 encounters, 2400 actions, 10700m walked, level 12 (2828 XP), minimum HP 28%, 0 downs, 2103 gold, 0 aftershocks (0 hits)
+--- PASS: TestFieldCampaign (63.98s)
+=== RUN   TestTravelProvisions
+--- PASS: TestTravelProvisions (0.35s)
+=== RUN   TestProvisionSkillGate
+--- PASS: TestProvisionSkillGate (0.09s)
+=== RUN   TestSupplyRecovery
+--- PASS: TestSupplyRecovery (0.33s)
+=== RUN   TestBandageTrainingAndSharedCooldown
+--- PASS: TestBandageTrainingAndSharedCooldown (0.17s)
+=== RUN   TestMixedMealRecovery
+--- PASS: TestMixedMealRecovery (0.09s)
+PASS

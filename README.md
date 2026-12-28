@@ -585,6 +585,7 @@ Can you turn the gold lettering on the hero screen into sea green?
 
 ## Project guides
 
+- [The road to 60 · Play budgets, quest briefs and parallel assignments](docs/EXPEDITION_LEVEL_60.md)
 - [Kithlands versus WoW Classic · World size, quest depth, leveling and test plan](docs/EXPEDITION_CLASSIC_AUDIT.md)
 - [3D Expedition design](docs/decisions/ADR-006-authored-expedition.md)
 - [Art tools and recipes](docs/EXPEDITION_ART.md)

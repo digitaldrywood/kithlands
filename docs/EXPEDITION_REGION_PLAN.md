@@ -1,0 +1,82 @@
+# Regional quest and encounter plan
+
+Proposed content for the [level 60 plan](EXPEDITION_LEVEL_60.md). A row reserves design space. It does not claim a playable level, a finished region or an accepted quest. Current level limits and existing saves stay in force. Region IDs are planning references, never save keys.
+
+## Landscape and story
+
+Use 18 shared regions as a **target total**, including extensions to current locations. The first two are portfolios of existing maps, not instructions to fuse maps or change their fixed levels. Preserve old quests in place and count them toward these budgets when they meet the acceptance rules. Where a later map shares a name or road with an old one, add a separate higher-level area past a clear boundary. Give the second route in a band a different economy, threat and protagonist. A route must be completable solo with earned gear and without an elite kill.
+
+| Region | Fixed levels | Conflict and a lasting change | Distinct second activity | Optional encounter or destination |
+|---|---|---|---|---|
+| Z01 Kingfisher Vale | 3–10 | Boat crews are paying tolls twice. Break the racket or buy the crossing for the village. | Trace mill cargo by its maker’s mark | D01 Vault and its Bell reprise |
+| Z02 Far Roads | 3–10 | Four settlements claim one rescue boat. Decide where it winters and open a second route. | Fog navigation and wildlife census | D02 Amber Court, W01 Reed Crown |
+| Z03 Saltglass Reach | 10–18 | A flooded customs office has the only debt ledger. Publish it or negotiate amnesty. | Dive bells, silt charts and air stops | D03 The Flooded Mint |
+| Z04 Coal Orchard | 12–20 | Glassmakers and growers quarrel over furnace ash. Rebuild a kiln or its irrigation system first. | Firebreaks and controlled burns | D04 Choir of Kilns, W02 Ember Sow |
+| Z05 The Walking Wood | 20–28 | A forest is moving through a village. Redirect its roots or move the homes. | Survey tomorrow’s paths | D05 Rootbound Well |
+| Z06 Lantern Shelf | 20–30 | A tower keeper replaces stars with signal lamps. Restore shipping or hide the refugees. | Cliff rescues and star bearings | W03 The Ragged Kite |
+| Z07 White Reed Basin | 24–30 | Lowland mills starve a salt marsh. Reopen the sluices or teach the mills to run on wind. | Fish migrations and field medicine | D06 Sluice of Teeth |
+| Z08 Hushmarket | 30–38 | The city auctions stolen names. Restore the names of its night workers or expose their buyers. | Witnesses and disguised patrols | D07 The Silent Exchange |
+| Z09 Bronze Steppe | 30–40 | Stolen mount stock threatens the courier roads. Return a herd or establish wild grazing rights. | Herd routes and saddle trials | W04 The Brass Mare |
+| Z10 Fallow Glacier | 34–40 | Melting ice exposes a bell and a frozen crew. Heat homes or drain the lower harbor. | Safe crossings and a rescue winch | D08 The Bell Beneath the Ice |
+| Z11 Tidewall | 40–47 | A naval blockade leaves a town dry. Repair the aqueduct or bribe the blockade with supplies. | Patrol schedules and night cargo | D09 The Stranded Fleet |
+| Z12 Red Archive | 40–48 | Records of an old war are bleeding into the present. Free witnesses or seal their memories. | Reconstruct skirmishes from traces | W05 The Ink Widow |
+| Z13 Split Crown | 43–50 | Two heirs demand the same oath. Put a council or a single judge in charge. | Competing bounty boards | D10 The Unbuilt Palace |
+| Z14 Sootwake | 45–50 | A crater forge fuels debt labor. Restore public access or relocate the smiths. | Ore seams and cooling routes | Masterwork forge and a rescue challenge |
+| Z15 The Long Estuary | 50–57 | A new tide reverses river trade. Establish passenger service or a grain lifeline. | Multi-stop convoy provisioning | D11 The Reverse Locks |
+| Z16 Starving Ridge | 50–58 | A winter migration stalls. Spend the last feed on breeders or pack animals. | Predator trails and supply caches | W06 The Nine-Horn |
+| Z17 Last Orchard | 53–60 | The first fire is failing. Seed a hundred small hearths or keep the original burning. | Collect living coals in hostile weather | D12 Hearth of Ash |
+| Z18 Mouth of the River | 55–60 | A drowned city surfaces. Decide who gets to return, then visit the changed settlements. | Resolve earlier choices even for a late recruit | Finale, optional capstones A01–A03 |
+
+D01 and D02 deepen existing locations. D03–D12 are proposals for distinct expeditions. W01–W06 are roaming threats, each with a solo avoidance route, a readable patrol, a guaranteed first-clear keepsake and a repeatable material reward. A01 is a three-front defense of the new city, A02 a rescue with an optional no-loss challenge, A03 an expedition through a failing dam where the player chooses which wing to sacrifice. Each gets its own objectives, checkpoints and ending. Reuse the [existing boss and craft briefs](EXPEDITION_CLASSIC_AUDIT.md) for D08 and the kiln. Existing Crownwater and Black Flood runs retain their own levels and flags.
+
+## What to assign to a regional author
+
+Each region has 26 numbered seats in the catalog. A seat becomes a quest only after a writer supplies a premise, a real decision or skill, a consequence and an independent turn-in. Keep the identifiers stable for review. Use the regional conflict and secondary activity above to vary the local structure. Do not manufacture 18 copies of the Vale.
+
+| Seats | Count | Hand-off to the next worker |
+|---|---:|---|
+| .01–.03 | 3 | One playable arrival. A newcomer identifies the problem, encounters opposition and changes something visible. |
+| .04–.08 | 5 | Main chain. Two approaches to one decision, one shared downstream state. A player who leaves mid-chain can recover. |
+| .09–.13 | 5 | Another settlement’s account. Include an optional class shortcut with a universal solution. |
+| .14–.17 | 4 | Local livelihoods. Sources, hazards and turn-ins available without choosing a specific trade. |
+| .18–.21 | 4 | Exploration and optional combat. A landmark, an unusual enemy, a safe discovery and a group challenge. |
+| .22–.26 | 5 | Return consequences, an optional elite lead, and a safe exit to the next band. The road opens without completing all side jobs. |
+
+Start every packet with an inventory of existing journal IDs, old save flags, NPCs and locations. Mark each seat **retain**, **extend** or **new**. The first author hands off three playable quests before the next packet starts in that region. Reassign seats if the local story needs it. Both sides of a choice count once unless the same save can independently finish both. Repeat tiers, dialog lines, alternate solutions and intermediate steps add zero.
+
+## Z01 pilot · The second toll
+
+This is an example of the resolution required before production. Titles are working names. First check the current letter, watch, levy, night ferry, smith, brew, soup and other Vale assignments for overlap. Do not ship parallel versions. Accept from the NPC, complete by playing, then return or explicitly confirm delivery. Journal tracking gives hints and map directions without moving the party.
+
+| ID | Level and prerequisite | Player action | Reward or persistent result |
+|---|---|---|---|
+| Z01.01 | 3 · any origin | At the first pier, compare two toll receipts with the same serial number. | A marked receipt and directions to both claimants |
+| Z01.02 | 3 · .01 | Follow wet boot prints to the dry dock. Sneak past the lookout or break his whistle cast. | Open the dock gate from inside and earn food |
+| Z01.03 | 4 · .02 | Bring the duplicate die to the boat crew or the clerk. | Crew offers free passage or clerk opens the records room. Either exposes the fraud. |
+| Z01.04 | 4 · .03 | Watch a shift change and identify the second collector from the die mark. | The real collector marks safe hours |
+| Z01.05 | 4 · .04 | Recover two purses from different hideouts, intact for a bonus. | A purse choice changes the next witness |
+| Z01.06 | 5 · .05 | Get a witness across the millrace. Hold a bridge or open a footpath. | A checkpoint at the bridge and testimony |
+| Z01.07 | 5 · .06 | Match the ledger to the boat logs before confronting the clerk. | Evidence for the hearing |
+| Z01.08 | 6 · .07 | Expose the ring or fund a public crossing with seized proceeds. | Pier banners, new service and a single class-appropriate reward |
+| Z01.09 | 4 · .01 | A barge builder wants the source of cracked hulls. Take rubbings at two piers. | A repair drawing |
+| Z01.10 | 4 · .09 | Test three planks under load. A woodworker can spot the bad grain by eye. | Dry wood cache |
+| Z01.11 | 5 · .10 | Clear a stranded raft by cutting tow lines in the right order. | A tow hook for the repair crew |
+| Z01.12 | 5 · .11 | Follow a loose timber upstream to the wreck site. | A safer bank path |
+| Z01.13 | 6 · .12 | Show the proof to a buyer and replace the damaged deck. | Repaired barge appears on the route |
+| Z01.14 | 4 · pier cook | Make the night watch meal or fetch a prepared pot and pay with a shift. | Food and a cooking lead |
+| Z01.15 | 5 · infirmary | Dress a deckhand’s wound or carry supplies to the medic. | Bandages and a First Aid lead |
+| Z01.16 | 5 · builder | Obtain river iron or recycle an abandoned anchor. | Repair voucher |
+| Z01.17 | 6 · .14 or .15 or .16 | Negotiate a supply run with one of the three workers. | Chosen stall opens at the second pier |
+| Z01.18 | 6 · ridge marker | Find a drowned milepost using the bell’s echo. | A permanent map note |
+| Z01.19 | 6 · .18 | Bait a rope thief away from its nest and interrupt its call. | A lure pattern lead |
+| Z01.20 | 7 · hill shrine | Map the safe ferry channel from two overlooks. | Shortcut to the old lift |
+| Z01.21 | 7 · .19 · optional elite | Defend a winch from two lanes of attackers. | A named belt or salvage credit |
+| Z01.22 | 7 · .08 | Return after the ruling and settle one hardship it caused. | A changed resident and their vote |
+| Z01.23 | 7 · .13 | Crew the repaired barge with survivors found on shore. | A supply stop on the far bank |
+| Z01.24 | 8 · .20 · optional | Take the old lift to the Vault and salvage its first survey marker. | A map of the next wing |
+| Z01.25 | 9 · .24 · optional elite | Face the bell keeper and return the original tally. | Bell-inlaid tool or a matching appearance |
+| Z01.26 | 9 · .08 or alternate road introduction | Deliver a charter to the next region by road or ferry. | A permanent travel link and two independent leads |
+
+**Pilot gate.** First implement only .01–.03. Accept either choice from a clean Alden save and a nonhuman healer, including a solo noncrafter. Log outbound time, time lost, optional fights and reward. Save after finding the die, after choosing a claimant and after first use of the new service. On each reload, exactly one outcome is active, the gate stays open, the other claimant has appropriate dialogue and repeated turn-in gives no second payment. Verify prior Vale saves have a deliberate entry rule. Capture browser and Mac proof before expanding to .04–.08.
+
+**Minimum quest record.** Record a stable game ID plus plan ID, owner, intended level, origin and class restrictions, prerequisite expression, giver and receiver, optional acceptance, clue text with tracking off, eligible targets and material sources, credit sharing, failure and retry state, abandon behavior, XP on first completion and repeat, item or gold choice, inventory overflow, persistent world change, migration, follow-up, localization and voice status, tests and proof. First test text and timing with placeholder audio. Record final voices only after acceptance.

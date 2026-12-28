@@ -1,0 +1,54 @@
+=== RUN   TestFounderHTTP
+--- PASS: TestFounderHTTP (0.27s)
+=== RUN   TestAllClassLessons
+--- PASS: TestAllClassLessons (3.36s)
+=== RUN   TestSecondaryProgression
+=== RUN   TestSecondaryProgression/Cooking
+=== RUN   TestSecondaryProgression/First_Aid
+--- PASS: TestSecondaryProgression (0.39s)
+--- PASS: TestSecondaryProgression/Cooking (0.21s)
+--- PASS: TestSecondaryProgression/First_Aid (0.19s)
+=== RUN   TestPilgrimage
+=== RUN   TestPilgrimage/seed_2048_grand
+pilgrimage_test.go:472: Founder (+139.8s) 139.8s / 20.1s combat, 3 encounters, 217 actions, 412m walked, level 2 (52 XP), minimum HP 65%, 0 downs, 18 gold, 0 aftershocks (0 hits)
+pilgrimage_test.go:491: Founding party (+278.7s) 418.5s / 60.5s combat, 9 encounters, 564 actions, 1145m walked, level 3 (77 XP), minimum HP 28%, 0 downs, 59 gold, 0 aftershocks (0 hits)
+pilgrimage_test.go:613: Valley trades (+418.4s) 836.9s / 112.0s combat, 28 encounters, 737 actions, 2411m walked, level 5 (345 XP), minimum HP 28%, 0 downs, 180 gold, 0 aftershocks (0 hits)
+pilgrimage_test.go:621: Both bells (+173.3s) 1010.2s / 140.2s combat, 41 encounters, 800 actions, 2998m walked, level 7 (516 XP), minimum HP 28%, 0 downs, 248 gold, 0 aftershocks (0 hits)
+field_campaign_test.go:239: WIPE encounter=44 elapsed=1094.2s location={289.05507243072196 2.3631391293928186} objective="Watch enemy casts • Move clear of marked ground" target="vault_belfry"
+pilgrimage_test.go:639: queen survived at 1094.2s {-5 0}, "Seek the ruler of the sunken halls" / "Defeated • Recovered at camp.", target "", HP [71 61 64], pending
+=== RUN   TestPilgrimage/seed_2048_prepared
+pilgrimage_test.go:472: Founder (+107.6s) 107.6s / 20.7s combat, 3 encounters, 43 actions, 291m walked, level 2 (52 XP), minimum HP 65%, 0 downs, 10 gold, 0 aftershocks (0 hits)
+pilgrimage_test.go:491: Founding party (+216.5s) 324.1s / 60.5s combat, 9 encounters, 210 actions, 792m walked, level 3 (77 XP), minimum HP 28%, 0 downs, 30 gold, 0 aftershocks (0 hits)
+pilgrimage_test.go:613: Valley trades (+423.1s) 747.2s / 116.1s combat, 27 encounters, 382 actions, 2046m walked, level 5 (345 XP), minimum HP 28%, 0 downs, 121 gold, 0 aftershocks (0 hits)
+pilgrimage_test.go:621: Both bells (+174.2s) 921.4s / 140.3s combat, 42 encounters, 444 actions, 2641m walked, level 7 (516 XP), minimum HP 28%, 0 downs, 182 gold, 0 aftershocks (0 hits)
+pilgrimage_test.go:653: Amber Court (+109.4s) 1030.8s / 173.7s combat, 46 encounters, 497 actions, 2923m walked, level 7 (642 XP), minimum HP 28%, 0 downs, 259 gold, 0 aftershocks (0 hits)
+pilgrimage_test.go:672: All nine origins (+1057.3s) 2088.1s / 385.7s combat, 95 encounters, 1050 actions, 5532m walked, level 9 (1016 XP), minimum HP 28%, 0 downs, 581 gold, 0 aftershocks (0 hits)
+pilgrimage_test.go:783: Candlefen (+706.2s) 2794.3s / 458.8s combat, 151 encounters, 1246 actions, 8003m walked, level 9 (1077 XP), minimum HP 28%, 0 downs, 599 gold, 0 aftershocks (0 hits)
+pilgrimage_test.go:783: Hartwood (+195.2s) 2989.5s / 476.5s combat, 160 encounters, 1295 actions, 8735m walked, level 9 (1153 XP), minimum HP 28%, 0 downs, 658 gold, 0 aftershocks (0 hits)
+pilgrimage_test.go:783: Sootscar (+202.3s) 3191.8s / 495.7s combat, 169 encounters, 1347 actions, 9485m walked, level 10 (1322 XP), minimum HP 28%, 0 downs, 800 gold, 0 aftershocks (0 hits)
+pilgrimage_test.go:783: Cloudbreak (+212.2s) 3404.0s / 517.5s combat, 178 encounters, 1396 actions, 10283m walked, level 10 (1547 XP), minimum HP 28%, 0 downs, 897 gold, 0 aftershocks (0 hits)
+pilgrimage_test.go:811: Contracts 1 (+805.6s) 4209.6s / 707.8s combat, 217 encounters, 1983 actions, 12236m walked, level 11 (2112 XP), minimum HP 28%, 0 downs, 1347 gold, 0 aftershocks (0 hits)
+pilgrimage_test.go:261: Confluence (+358.0s) 4567.6s / 754.7s combat, 233 encounters, 2080 actions, 13441m walked, level 12 (2348 XP), minimum HP 28%, 0 downs, 1472 gold, 0 aftershocks (0 hits)
+pilgrimage_test.go:811: Contracts 2 (+817.6s) 5385.2s / 962.8s combat, 272 encounters, 2657 actions, 15386m walked, level 13 (3189 XP), minimum HP 28%, 0 downs, 2192 gold, 2 aftershocks (1 hits)
+pilgrimage_test.go:847: Voyage 1 in combat (+76.2s) 5461.4s / 975.7s combat, 276 encounters, 2677 actions, 15626m walked, level 13 (3252 XP), minimum HP 28%, 0 downs, 2192 gold, 2 aftershocks (1 hits)
+pilgrimage_test.go:877: Second Tide (+354.1s) 5815.5s / 1089.9s combat, 290 encounters, 2791 actions, 16559m walked, level 14 (3955 XP), minimum HP 28%, 0 downs, 2357 gold, 2 aftershocks (1 hits)
+pilgrimage_test.go:847: Voyage 2 in combat (+78.0s) 5893.5s / 1105.0s combat, 294 encounters, 2812 actions, 16799m walked, level 14 (4029 XP), minimum HP 28%, 0 downs, 2357 gold, 2 aftershocks (1 hits)
+pilgrimage_test.go:877: High Water (+388.3s) 6281.8s / 1252.6s combat, 308 encounters, 2948 actions, 17727m walked, level 14 (4835 XP), minimum HP 28%, 0 downs, 2522 gold, 2 aftershocks (1 hits)
+pilgrimage_test.go:847: Voyage 3 in combat (+80.8s) 6362.6s / 1271.5s combat, 313 encounters, 2973 actions, 17967m walked, level 14 (4942 XP), minimum HP 28%, 0 downs, 2522 gold, 2 aftershocks (1 hits)
+pilgrimage_test.go:877: Black Flood (+417.1s) 6779.7s / 1448.2s combat, 329 encounters, 3128 actions, 18902m walked, level 15 (5970 XP), minimum HP 28%, 0 downs, 2687 gold, 2 aftershocks (1 hits)
+pilgrimage_test.go:809: All third contracts · Home (+849.7s) 7629.4s / 1687.5s combat, 368 encounters, 3716 actions, 20837m walked, level 15 (6825 XP), minimum HP 28%, 0 downs, 3677 gold, 3 aftershocks (2 hits)
+pilgrimage_test.go:361: alden • personal level 15, training 5607, mastery XP 250, path valor
+pilgrimage_test.go:361: rook • personal level 15, training 5799, mastery XP 250, path valor
+pilgrimage_test.go:361: mira • personal level 15, training 6002, mastery XP 250, path valor
+pilgrimage_test.go:361: brin • personal level 12, training 2510, mastery XP 250, path valor
+pilgrimage_test.go:361: kest • personal level 10, training 1607, mastery XP 250, path valor
+pilgrimage_test.go:361: fenn • personal level 11, training 1736, mastery XP 250, path valor
+pilgrimage_test.go:361: vara • personal level 11, training 2112, mastery XP 250, path valor
+pilgrimage_test.go:361: oren • personal level 11, training 1742, mastery XP 250, path valor
+pilgrimage_test.go:361: sol • personal level 10, training 1423, mastery XP 250, path valor
+pilgrimage_test.go:364: TOTAL seed=2048 ticks=76294 wall=2m10.759s ticks/s=583.5 save_count=20 largest_save=163449 bytes save_total=121ms reload_total=1.728s combat=22.1%
+--- FAIL: TestPilgrimage (145.64s)
+--- FAIL: TestPilgrimage/seed_2048_grand (14.87s)
+--- PASS: TestPilgrimage/seed_2048_prepared (130.77s)
+FAIL
+FAIL

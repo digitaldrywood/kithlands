@@ -1,0 +1,99 @@
+import argparse
+import csv
+import json
+from pathlib import Path
+import re
+import sys
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def data(name):
+    return json.loads((ROOT / "shared" / f"field_{name}.json").read_text())
+
+
+def rows(name):
+    for line in (ROOT / "docs" / f"EXPEDITION_{name}_PLAN.md").read_text().splitlines():
+        if line.startswith("| "):
+            yield [cell.strip() for cell in line.strip("|").split("|")]
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def briefs():
+    heroes = data("roster")
+    classes = {h["trait"]: h for h in heroes}
+    classes.update({entry["id"]: entry for entry in data("classes")})
+    by_title = {entry["title"]: key for key, entry in classes.items()}
+    codes = {}
+    for label, *cells in rows("CLASS"):
+        if re.fullmatch(r"CL\d\d .+", label):
+            code, title = label.split(" ", 1)
+            key = by_title[title]
+            codes[key] = code
+            trees = [branch["name"] for branch in data("talents")["classes"][key]["branches"]]
+            require(trees == cells[-1].split(" · "), f"Tree mismatch for {title}")
+    require(set(codes) == set(classes), "Missing class")
+    for i, hero in enumerate(heroes, 1):
+        prefix = f"H{i:02d}"
+        pairings = [cells[1] for cells in rows("CLASS") if cells[0] == hero["name"] + " · " + hero["ancestry"]]
+        require(len(pairings) == 1 and set(pairings[0].split(", ")) == {codes[key] for key in hero["paths"]}, f"Check {hero['name']} class options")
+        for code, *cells in rows("HOMELAND"):
+            if code.startswith(prefix + "."):
+                level, title, objective, reward = cells
+                yield code, level, hero["homeland"], title + " · " + objective, reward
+    titles = {code: classes[key]["title"] for key, code in codes.items()}
+    for code, *cells in rows("CLASS"):
+        if code in titles:
+            for i, (level, cell) in enumerate(zip((3, 10, 20, 40, 60), cells, strict=True), 1):
+                objective, reward = cell.split(" → ")
+                yield f"{code}.{i}", str(level), titles[code], objective, reward
+    school = data("professions")["school"]
+    trades = set(school["primary"]) | set(school["common"])
+    for label, *cells in rows("TRADE"):
+        if re.fullmatch(r"TR\d\d .+", label):
+            code, name = label.split(" ", 1)
+            trades.remove(name)
+            for suffix, cell in zip("ABC", cells[:3], strict=True):
+                gate, task = cell.split(" · ", 1)
+                yield f"{code}.{suffix}", gate, name, task, cells[3]
+    require(not trades, f"Missing trades {trades}")
+    for code, *cells in rows("REGION"):
+        if code.startswith("Z01."):
+            gate, objective, reward = cells
+            yield code, gate, "Kingfisher Vale", objective, reward
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Check planned assignments against game data and export matching briefs.")
+    parser.add_argument("prefix", nargs="*", help="Optional ID prefixes such as H01 CL06.1 TR13 Z01")
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    items = list(briefs())
+    expected = set()
+    for key, count, suffixes in [
+        ("H", 9, [f"{i:02d}" for i in range(1, 11)]),
+        ("CL", 12, "12345"),
+        ("TR", 13, "ABC"),
+        ("Z", 1, [f"{i:02d}" for i in range(1, 27)]),
+    ]:
+        expected.update(f"{key}{i:02d}.{s}" for i in range(1, count + 1) for s in suffixes)
+    actual = {row[0] for row in items}
+    require(expected == actual and len(items) == len(actual), f"Duplicate or missing IDs. Check {expected ^ actual}")
+    require(all(all(row) for row in items), "Empty brief field")
+    for prefix in args.prefix:
+        require(any(key.startswith(prefix) for key in actual), f"Unknown prefix {prefix}")
+    if args.check:
+        print(f"Checked {len(items)} design briefs, class trees, origin pairings and trade coverage")
+        return
+    out = csv.writer(sys.stdout, lineterminator="\n")
+    out.writerow(["Plan ID", "Level or gate", "Area of work", "Proposed assignment", "Reward or trade test"])
+    out.writerows(row for row in items if not args.prefix or row[0].startswith(tuple(args.prefix)))
+
+
+if __name__ == "__main__":
+    main()

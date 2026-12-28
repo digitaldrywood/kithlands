@@ -1,5 +1,18 @@
 # Expedition production ledger
 
+## December 28 · Level 60 planning baseline
+
+[Work plan and proposed assignments](EXPEDITION_LEVEL_60.md) · 215 design briefs, zero new gameplay assignments integrated in this pass. The production cap remains 15. The [original audit](EXPEDITION_CLASSIC_AUDIT.md) describes the earlier revision. Test changes b0810b0f9 and 598a63f4c check the exact three rations and two waters at character creation and reload, make a bandage with purchased flax, and train secondary professions through the offered actions.
+
+[Campaign](proofs/expedition-pace-598a63f4c/campaign.txt) passed through second contracts. [Journey comparison](proofs/expedition-pace-598a63f4c/journeys.txt) passed founder, lessons and both secondary professions. On seed 2048 both routes reached the bells at level 7 with 516 XP. The grand route failed at the Queen on encounter 44. Prepared cleared Black Flood and ended at level 15 with 368 encounters, 20 save checkpoints, zero downs and 7,629.4 simulated seconds, of which 22.1% was combat. These were different scripted routes with different gear, orders and pickup behavior. They do not isolate a causal variable or measure human playtime. The combined Go command returns failure. Keep the failed check and compare gear, orders, movement and counter timing separately from a common pre-boss save before changing difficulty.
+
+Run from server using temporary test saves. The second command includes the failure.
+
+```sh
+GOMAXPROCS=1 go test ./cmd/mill_preview -run '^Test(FieldCampaign|TravelProvisions|ProvisionSkillGate|BandageTrainingAndSharedCooldown|SupplyRecovery|MixedMealRecovery)$' -timeout=20m -count=1 -v
+GOMAXPROCS=1 KITHLANDS_PILGRIMAGE=2048/grand,2048/prepared go test ./cmd/mill_preview -run '^Test(FounderHTTP|AllClassLessons|SecondaryProgression|Pilgrimage)$' -timeout=75m -count=1 -v
+```
+
 ## December 28 · Harmful effects and healer profiles
 
 [Browser check with three affected heroes](proofs/expedition-dispel-p33coXQZ/dispels.webp) uses a separate save seeded with disease on Alden, poison on Rook and a curse on Mira. Enabling Auto dispel on Mira’s Normal profile removed Alden’s disease first. Rook’s poison and Mira’s curse were still visible during recovery. Boss stayed off.

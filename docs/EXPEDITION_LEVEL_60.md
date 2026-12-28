@@ -1,0 +1,115 @@
+# The road to 60
+
+[Audit and measurements](EXPEDITION_CLASSIC_AUDIT.md) · [Nine homelands](EXPEDITION_HOMELAND_PLAN.md) · [Twelve classes](EXPEDITION_CLASS_PLAN.md) · [Thirteen trades](EXPEDITION_TRADE_PLAN.md) · [Shared regions and bosses](EXPEDITION_REGION_PLAN.md)
+
+**Decision for the next build.** Keep the production cap at 15. Improve one playable path through existing levels, measure it, and use the results to improve the next path. Start with Alden at Kingfisher Weir. A player should see what happened to the watch, learn one useful class decision, make or buy supplies, and reach the Vale without guessing where to go. A second character should give that player a different problem to solve.
+
+This is a proposed expansion backlog. All design IDs below are pending gameplay work, including ones that extend existing activities. Only the baseline tests have been changed. The [existing goal](EXPEDITION_GOAL.md) remains the reference for input, rendering, platform and art requirements. The three-person party, active character switching, authored fixed-level encounters, automatic companion profiles and manual quest acceptance stay central.
+
+**[Latest baseline](EXPEDITION_PROGRESS.md#december-28--level-60-planning-baseline).** The prepared route finished at level 15 in 2 hours 7 minutes of simulated play with no downs. The grand route wiped on the Queen. Both reached the bells at the same level and XP. The first encounter task is to reproduce that contrast from an identical save, changing one decision at a time. The production cap and combat rules are unchanged.
+
+## Where this leaves us
+
+| After this step | Player-visible result | Evidence required to advance |
+|---|---|---|
+| Baseline | Current 1–15 game with the same balance. Compare actual fresh heroes against the original demo fixture. | Current measurements and a named owner for each red check. Preserve failed evidence. |
+| First playable increment | Three linked watch quests, one lesson for each of three classes, Cooking and First Aid introductions. Eight independent assignments in the catalog. One founder can play six of them, including both trades. | Finish on Alden as Warden, Hunter and Springkeeper. Repeat the common route as Oathkeeper without needing the other lessons. Verify both learnable and purchased supplies. |
+| First return trip | The watch dispute changes the town. Kingfisher Vale has a three-quest arrival with two outcomes. A new player knows when to eat and when to bring a companion. | Return after a save and find the same workers, services and quest state. Compare a solo and trio encounter. |
+| Breadth pass | Every origin gets a local three-quest chain, every class a first lesson, every trade an entry job. | 27 + 12 + 13 = 52 briefs accepted across the catalog, including the first eight. All 38 legal origin/class starts checked. |
+| Depth pass | Six core quests per homeland, side jobs, class utility at 10, two routes through the Vale and Far Roads, optional group challenges. | A solo noncrafter and a self-found trio can each reach the current cap. No origin or profession is required to leave a band. |
+| First expansion | Saltglass Reach and Coal Orchard take the game through 20 when the XP, gear and save gates below pass. | A veteran can migrate and a fresh hero can cross 15 without grinding expired quests. |
+| Later bands | Alternate regions, expeditions, class decisions and masterworks continue to 60. | One band at a time. Measure the previous exit and the new entry together before opening the next one. |
+
+## What the numbers mean
+
+The proposal is **one founder’s first journey to 60**. The clock counts active play including local travel, mistakes, recovery, decisions and reading. Exclude AFK time, waiting for offline bonuses, repeat character creation and optional prestige play after 60. At eight active hours per week, 240 hours is 30 weeks. Allow faster and slower players. These are play budgets, never deadlines, mandatory waiting or production estimates.
+
+| Journey | Quest hours | Hunts and contracts | Expeditions | Trades | Exploration and training | Total | Cumulative | Example quest completions |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 → 10 | 5 | 2 | 0.5 | 1 | 1.5 | 10 | 10 | 20 |
+| 10 → 20 | 11 | 5 | 2 | 3 | 3 | 24 | 34 | 44 |
+| 20 → 30 | 14 | 7 | 5 | 4 | 4 | 34 | 68 | 56 |
+| 30 → 40 | 17 | 10 | 7 | 6 | 4 | 44 | 112 | 68 |
+| 40 → 50 | 20 | 14 | 9 | 7 | 6 | 56 | 168 | 80 |
+| 50 → 60 | 23 | 22 | 12.5 | 9 | 5.5 | 72 | 240 | 92 |
+| Total | 90 | 60 | 36 | 30 | 24 | 240 | 240 | 360 |
+
+Count one minute in one place. A battle on the way to a quest is quest time. A camp deliberately farmed for XP is hunt time. Gathering materials for a commission belongs to trades. Time inside a dungeon belongs to expeditions even if a quest finishes there. Quest completions in the last column model dedicated questing at a blended 15 minutes each, excluding commissions counted under trades. If actual durations differ, recalculate the route. A player skipping expeditions can take a parallel road, a town contract or a trade path for equivalent progression.
+
+**Example for one hero.** Six core homeland quests + four class lessons before 60 + 350 shared assignments = 360. One possible split of shared completions is 12 / 43 / 56 / 67 / 80 / 92. The first band includes the level-10 lesson, the second includes the level-20 lesson and the fourth includes the level-40 lesson. The level-60 mastery trial is optional. A switched companion can learn from the party’s already-cleared routes and earn a personal field trial. No player should need to finish nine home campaigns for XP.
+
+| Catalog segment | Planning rule | Briefs today | Upper planning count |
+|---|---|---:|---:|
+| H01–H09 | 6 core + 4 optional per origin | 90 | 90 |
+| CL01–CL12 | Lessons at 3, 10, 20, 40 and an optional mastery at 60 | 60 | 60 |
+| TR01–TR13 | First useful result, field decision, optional mastery | 39 | 39 |
+| Z01–Z18 | 26 assignments per shared region | 26 | 468 |
+| Total | Named or described work versus reserved capacity | 215 | 657 |
+
+**442 regional assignments have no individual brief yet.** Each remaining region has a conflict, side activity, boss or challenge and a packet structure. Author its first three only when the preceding route is understood. These totals include redesigns of existing content. Never add the current journal count on top. Give an overlapping activity like the infirmary and First Aid lesson a single primary ID or genuinely different objectives. Count a choice, its alternate solution and its reload as one assignment.
+
+## First parallel dispatch
+
+Three workers plus one integrator. Start each lane from the same verified game revision. The integrator owns shared catalogs, save changes, reward rules and final acceptance. Workers return isolated changes, fixtures and evidence. Use separate linked worktrees for concurrent implementation. Keep existing active work, retire merged temporary trees and builds, run headless against fresh saves, and keep the playable preview undisturbed during validation.
+
+| Job | Owner and scope | Depends on | Acceptance and stop condition |
+|---|---|---|---|
+| B01 | Integrator · baseline, journal IDs, event logging and migration fixtures | Current build | Name the existing quests each brief extends. Resolve duplicate rewards. Agree the quest state contract and record the starting combat benchmark. |
+| P01 | Story agent · H01.01–.03 only | B01 | Two Knots for One House → The Knot Still Green → A False All-Clear. Public solution for every class. Save during the rescue, resume and turn in once. |
+| P02 | Combat agent · CL01.1, CL06.1, CL09.1 | B01 | Demonstrate facing, distance and triage in separate lessons. Verify usable rewards and no unwinnable spec. Return solo/trio timings, health and mana. |
+| P03 | Trade agent · TR12.A and TR13.A | B01 | Train at an eligible station. Source food and flax, cook, bandage and compare to vendor stock. Prove no primary slot consumed and no free duplicate grant. |
+| P04 | Integrator · combined journey and platform review | P01–P03 | One continuous no-shortcut playthrough per pilot class, plus the Oathkeeper fallback. Confirm both save versions, NPC hit targets, bag overflow, sound, frame times and quest clarity. Only then label the increment playable. |
+| P05 | Story agent · H01.04–.06 | P04 | The watch decision determines who takes the next shift. Check the two mutually exclusive outcomes before building return hooks. |
+| P06 | World agent · Z01.01–.03 | P04 | Prove the second toll mystery works with and without H01 decisions. No auto-travel. Verify both claimant outcomes. |
+| P07 | Encounter agent · one linked camp and an optional Belfry preparation lead | P04 | Fix a specific cause of confusion or triviality using the comparison below. No global stat change. Check retreat, death and re-entry. |
+| P08 | Integrator · return to town | P05–P07 | Follow the consequences through a save, play with tracking off and check party handoff. Publish the result and select the weakest measured area for the next dispatch. |
+
+### First-session test card
+
+Run P04 from empty saves. Keep the current starting rations and water visible in the log so a starting stack cannot masquerade as a craft. Try the watch chain once with tracking off. Repeat with a full pack, with a leader swap during the rescue and after closing the game mid-quest. Capture the following independently for each route.
+
+| Founder | Distinct task | Passing observation |
+|---|---|---|
+| Alden, Mill Warden | H01.01–.03 + CL01.1 + both common jobs | The courier is protected by facing. An ignored warning has a consequence. The cuffs equip and the new bandage is consumed exactly once. |
+| Alden, Pine Hunter | Same chain + CL06.1 + both common jobs | Pull one predator with a ranged attack, avoid a second, then deliberately recover from a linked pull. Hunter tracking does not reveal unrelated resources. |
+| Alden, Springkeeper | Same chain + CL09.1 + both common jobs | Triage the injured tender with the starting kit, recover mana with purchased water and rescue the watchman without a tank. |
+| Alden, Oathkeeper | H01.01–.03 only | No missing class lesson or profession blocks the handoff. Buy supplies, keep the primary slots empty and reach the same safe exit. |
+
+Record attempts, minutes to first control and first independent turn-in, unexplained stalls, forced hints, effective healing, gold before and after resupply, reward IDs and save/reload outcomes. No lost input, double credit, mandatory profession, orphaned objective or missing return path is acceptable. If two unfamiliar players stall at the same clue, revise it before recording voices. Report the sample size. Do not count one simulated run as several player observations.
+
+**Then expand sideways.** In each batch send one origin, one class and one trade to separate owners. Complete the three arrival quests, first class lesson and first useful craft, then combine them into a coherent test route. A batch groups production work only. Any allowed pairing must work and every trade remains optional.
+
+| Batch | Homeland jobs | Class lessons | Trade jobs |
+|---|---|---|---|
+| B02 | H02 Rook | CL05 Ember Mage | TR02 Blacksmithing |
+| B03 | H03 Mira | CL11 Fen Druid | TR08 Herbalism |
+| B04 | H04 Brin | CL02 Stonebreaker | TR07 Mining |
+| B05 | H05 Kest | CL04 Ironbound | TR06 Leatherworking |
+| B06 | H06 Fenn | CL10 Field Alchemist | TR10 Fishing |
+| B07 | H07 Vara | CL07 Frostblade | TR05 Enchanting |
+| B08 | H08 Oren | CL08 Skald | TR09 Logging |
+| B09 | H09 Sol | CL03 Dusk Knight | TR01 Alchemy |
+| B10 | Cross-origin return tests | CL12 Oathkeeper on Alden, Rook, Brin and Sol | TR03 Weaving, TR04 Tailoring and TR11 Farming, one at a time |
+
+For a future worker, give the job ID and the matching briefs below. Require a file ownership list before editing. No two agents write the same shared JSON, localization table, Go dispatcher or Godot HUD script. A content author supplies the proposed record and a focused test when a shared file is owned by the integrator. A gameplay branch only closes after reload, proof and regression checks. A report of “brief written” never increments playable counts.
+
+## Progression and system gates
+
+1. **Measure first.** Log hero, role, class, quest ID, level, inventory source, party size, profile, elapsed active seconds, travel, fights, deaths, XP, cost and result locally. Compare a fresh run, ordinary solo, basic trio, configured trio and manual handoff. Observe someone playing without a walkthrough. An automated route sets a repeatable baseline, never a human playtime target.
+2. **Protect combat.** Keep levels 1–2 gentle. At 3+, test a solo chain of 2–4 pulls, two simultaneous enemies, retreat, a missed interrupt and a ranged target around a corner. A trio needs linked group camps where two enemies compete for attention. Keep easy return trips easy. Make elite tells readable and retain a no-elite road.
+3. **Protect rewards.** Measure all sources, including heirlooms, quests, contracts, corpses, purchases and crafts. Record hours worn before replacement and gold after restocking. Fix short-lived upgrades before cutting drop rates. Test direct corpse clicks with auto-loot, full bags, mail, vault transfers and no accidental deletion of shared gear.
+4. **Keep builds alive.** Prototype one talent point at each level 10–60 for new campaigns, with meaningful early actions before level 10. Measure all three paths and a hybrid per class. Before changing XP, snapshot legacy levels 1, 9, 10, 14 and capped 15 with overflow, spent points, alternate heroes and rested credit. Preserve earned progress and offer an explicit free rebuild. Never silently demote a hero or unlock unwritten levels.
+5. **Earn the next band.** Add a fixed-level enemy roster, both entry routes, a non-elite conclusion, trade supply chain, ordinary equipment tiers, an optional dungeon, a boss with a counter and a return trip. Validate gains from first clears versus repeated easy tasks. Check the fastest profitable farm and median self-found route. Reopen story or combat if pacing relies on mandatory empty travel, trivial loops or login delays.
+6. **Make it feel finished.** After the mechanics pass, check character and mount movement, armor silhouettes, vegetation, landmarks, NPC schedules, voice performance and sound mix on the actual route. Verify zoom, input recovery, accessible tells, party icons, bag and quest controls on native Mac, browser and a tablet. Keep frame stalls and lost controls ahead of more content. Record voice lines only after dialogue survives playtesting.
+
+## Work list and handoff
+
+Use Python 3.10+ from the checkout. The Markdown briefs are the source. The exporter validates IDs, current class eligibility, talent tree names and trade coverage before producing CSV. It never reads player saves. Empty or misspelled prefixes fail rather than silently producing an empty handoff.
+
+```sh
+python3 scripts/expedition_plan.py --check
+python3 scripts/expedition_plan.py H01.01 H01.02 H01.03 CL01.1 CL06.1 CL09.1 TR12.A TR13.A
+python3 scripts/expedition_plan.py > /tmp/kithlands-briefs.csv
+```
+
+Record each completed packet in the [progress ledger](EXPEDITION_PROGRESS.md) with IDs, branch and commit, evidence, numbers before and after, failures, migration result and next dependency. Report three separate totals for briefs, integrated assignments and independently playtested assignments. Track XP bands by the highest level reached through ordinary play with a working save. The target of 657 is a planning budget, not a completion denominator.

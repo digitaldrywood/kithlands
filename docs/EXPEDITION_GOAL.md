@@ -20,6 +20,10 @@ Take ownership of both implementation and visual quality. Be critical of
 your own work. If something looks mediocre, improve it before considering
 it complete.
 
+## Measured progression toward level 60
+
+Follow [the road to 60](EXPEDITION_LEVEL_60.md) for expansion work. Improve the existing 1–15 journey in small playable increments. Record measured results separately from planned assignments. Keep ordinary play, save recovery, fixed enemy levels and story quality ahead of catalog growth.
+
 ## December 17 priority · Gameplay and story first
 
 Choose work by its effect on play. Fix lost progress, blockers and confusing outcomes first. Prioritize the first session, clear objectives, consequential story decisions, satisfying encounters, party recruitment and control, progression and rewards. Play through connected quest lines and verify what the player can see and do at each handoff. Keep visual and technical work focused on these needs while pursuing the full acceptance criteria. Leave slash emotes and other optional social features on the low-priority backlog.
