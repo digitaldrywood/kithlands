@@ -189,6 +189,8 @@ Return to Ivo at levels 4, 5 and 6. Learn the silent warnings, trace a spare key
 
 As Rook, look for **Ash’s shell tray** under the little red flag at Coal Shrine. Compare the three shell sounds, trace the crack in the cradle and help a trapped kiln newt. Return at levels 2 and 3 for the next jobs. The brazier works even if you never train as a smith.
 
+Loading a hero who was already fighting holds the battle at the saved instant. Click **Resume battle** or move when ready. Enemy attacks keep their remaining time. A fresh encounter during play still starts immediately.
+
 Start Oren’s survey at Nel’s table in the House of Reeds. Check the porch marks and follow the living roots to the trap. Flush one mudfish at a time. At level 4, learn Logging and ask Tess at Sunspool Farm about the broken landing. Keep the saw strip and prepare it before your next timber cut.
 
 In Vara’s court, compare the guards’ accounts at Vey’s desk. Wait for the mirror’s reply. When you expose the Borrowed Voice, move clear of the bolt and its follow-up or interrupt them. At level 7, enchanters can ask Old Tor in Whispering Hollow about the missing stroke. Restoring both ferry wards gives free crossings and a choice of temporary party benefits.

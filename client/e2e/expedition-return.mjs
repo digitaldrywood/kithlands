@@ -24,7 +24,15 @@ const build = join(root, "client/tmp/expedition-" + buildPort);
 const company = process.argv.includes("--company");
 const vale = company || process.argv.includes("--vale");
 const visit = process.argv.includes("--visit");
+const battle = process.argv.includes("--battle");
 assert(!(visit && vale));
+if (battle) {
+  assert(
+    !visit && !vale && process.argv.length === 5,
+    "Use PORT HERO --battle",
+  );
+  assert(process.env.KITHLANDS_BATTLE_FIXTURE, "Supply a saved battle");
+}
 const hero = process.argv[3] ?? "fenn";
 const {
   region: shared,
@@ -61,7 +69,9 @@ const capture = process.argv[4] === "--capture-shaders";
 const scratch = capture ? process.argv[5] : join(root, "client/tmp");
 const dir = mkdtempSync(join(scratch, "return-" + hero + "-"));
 console.log(dir);
-if (visit) {
+if (battle) {
+  copyFileSync(process.env.KITHLANDS_BATTLE_FIXTURE, join(dir, "company.json"));
+} else if (visit) {
   assert(
     process.env.KITHLANDS_PARTY_FIXTURE,
     "Run TestPartyFixture with a homeland visit first",
@@ -112,7 +122,7 @@ try {
   ]);
   assert(Number(port) > 0);
   const base = "http://127.0.0.1:" + port;
-  for (const action of vale || visit
+  for (const action of battle || vale || visit
     ? []
     : ["create:" + hero + ":" + career, "guide:seen"]) {
     const result = await fetch(base + "/step?slot=1", {
@@ -226,7 +236,7 @@ try {
     page.on("request", (r) => {
       if (r.url() === pack) requests++;
     });
-  } else {
+  } else if (!battle) {
     await page.route(pack, async (route) => {
       requests++;
       if (requests === 1 && retry)
@@ -240,7 +250,13 @@ try {
       await route.continue();
     });
   }
+  let battleSteps = 0;
   page.on("request", (r) => {
+    if (battle) {
+      if (r.url().startsWith(base + "/step?"))
+        battleSteps = r.postDataJSON()?.init ? 0 : battleSteps + 1;
+      return;
+    }
     if (
       !vale &&
       [boss, archivist, sovereigns, sentinels, river_crowns].some(
@@ -278,7 +294,7 @@ try {
   });
   for (const run of ["cold", "reload"]) {
     frames = [];
-    if (!timing && !music)
+    if (!timing && !music && !battle)
       await cdp.send("Page.startScreencast", {
         format: "jpeg",
         quality: 78,
@@ -318,6 +334,44 @@ try {
     if (run === "cold") await page.goto(base + "/");
     else await page.reload();
     const saved = await (await first).json();
+    if (battle) {
+      assert.equal(saved.combat, true, "Expected an active fight");
+      await page
+        .locator("#arrival")
+        .waitFor({ state: "detached", timeout: 120000 });
+      await page.waitForTimeout(6000);
+      await page.screenshot({ path: join(dir, run + "-held.png") });
+      assert.equal(battleSteps, 0, "Combat advanced before input");
+      const state = (v) => ({
+        hp: v.party.map((member) => member.hp),
+        casts: v.enemies
+          .filter((e) => e.remaining > 0)
+          .map((e) => [e.id, e.cast, e.remaining]),
+      });
+      const resumed = page.waitForResponse(
+        (r) => r.url().startsWith(base + "/step?") && r.ok(),
+        { timeout: 10000 },
+      );
+      if (run === "cold") {
+        const box = await page.locator("#canvas").boundingBox();
+        assert(box);
+        await page.mouse.click(
+          box.x + box.width / 2,
+          box.y + box.height * 0.67,
+        );
+      } else await page.keyboard.down("w");
+      const response = await resumed;
+      const input = response.request().postDataJSON();
+      assert.equal(input.resume_menu, true);
+      if (run === "reload") {
+        await page.keyboard.up("w");
+        assert(input.dx || input.dz);
+      }
+      const active = await response.json();
+      assert.deepEqual(state(active), state(saved));
+      console.log(run, "battle held for 6s", state(saved));
+      continue;
+    }
     if (vale) {
       assert.equal(saved.party[saved.leader].hero_id, hero);
       if (company) {
@@ -558,7 +612,7 @@ try {
       "ms",
     );
   }
-  assert.equal(requests, retry ? 2 : 1);
+  if (!battle) assert.equal(requests, retry ? 2 : 1);
   if (retry && !vale) {
     const digest = createHash("sha256")
       .update(Buffer.alloc(region.bytes))
@@ -588,7 +642,7 @@ try {
   if (!capture)
     console.log(
       "PASS · Saved",
-      vale ? "Vale" : "homeland",
+      battle ? "battle" : vale ? "Vale" : "homeland",
       "loading handoff and reload",
     );
 } finally {

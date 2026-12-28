@@ -27,6 +27,9 @@ var sent_action := ""
 var _sent_target := ""
 
 var menu_open := false
+var battle_open: Callable
+var _first_frame := true
+var _resume_button: Button
 var _failures := 0
 var arrived := false
 var _warming := false
@@ -78,8 +81,53 @@ func warm_scene() -> void:
 	_warming = false
 
 
+func _hold_battle() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 7
+	add_child(layer)
+	var button := Button.new()
+	_resume_button = button
+	layer.add_child(button)
+	button.text = "Resume battle\nClick here or move to continue"
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.add_theme_font_size_override("font_size", 17)
+	button.add_theme_color_override("font_color", Color("f6eacf"))
+	button.add_theme_color_override("font_hover_color", Color("ffdc95"))
+	for mode in ["normal", "hover", "pressed"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color("101f30") if mode == "normal" else Color("253849")
+		style.border_color = Color("f3ce87")
+		style.set_corner_radius_all(6)
+		style.set_border_width_all(2)
+		button.add_theme_stylebox_override(mode, style)
+	button.anchor_left = .5
+	button.anchor_right = .5
+	button.anchor_top = .67
+	button.anchor_bottom = .67
+	button.offset_left = -158
+	button.offset_right = 158
+	button.offset_top = -34
+	button.offset_bottom = 34
+	button.pressed.connect(_resume_battle)
+	button.hide()
+
+
+func _battle_focused() -> bool:
+	return get_window().has_focus()
+
+
+func _resume_battle() -> void:
+	if not _resume_button or menu_open or not _battle_focused() or (battle_open.is_valid() and not battle_open.call()):
+		return
+	_resume_button.get_parent().queue_free()
+	_resume_button = null
+	intent.resume_menu = true
+	delay = 0.
+
+
 func frame_age(data: Dictionary, previous: float, dt: float) -> float:
-	if menu_open or intent.has("resume_menu") or intent.has("resume_drill") or _resuming:
+	if _resume_button or menu_open or intent.has("resume_menu") or intent.has("resume_drill") or _resuming:
 		return 0.
 	if _warming or not initialized or not is_processing():
 		return previous
@@ -90,6 +138,16 @@ func _process(dt: float) -> void:
 	delay -= dt
 	if _warming or menu_open or in_flight:
 		return
+	if _resume_button:
+		_resume_button.visible = not battle_open.is_valid() or battle_open.call()
+		if not _battle_focused():
+			return
+		if not _resume_button.visible and intent.is_empty() and orders.is_empty() and pending_profile.is_empty() and not (read_story or roadmap or fitting):
+			return
+		if _resume_button.visible:
+			if axis.is_zero_approx() and not intent.has("go") and orders.is_empty():
+				return
+			_resume_battle()
 	if delay > 0.:
 		if not initialized or delay > POLL_INTERVAL:
 			return
@@ -145,6 +203,8 @@ func pending_scout() -> String:
 
 func _take_intent() -> Dictionary:
 	var payload := intent.duplicate()
+	if _resume_button:
+		payload.resume_menu = true
 	_sent_target = payload.get("target", "")
 	intent.clear()
 	if pending_profile:
@@ -216,6 +276,10 @@ func _decode(result: int, code: int, body: String) -> void:
 	if _sending_profile:
 		pending_profile = {}
 		_sending_profile = false
+	if _first_frame:
+		_first_frame = false
+		if data.get("combat", false) and not data.get("creating", false) and not data.get("drill_attempt", 0):
+			_hold_battle()
 	initialized = true
 	_resuming = false
 	if sent_action:

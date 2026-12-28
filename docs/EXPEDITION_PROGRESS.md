@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Saved battle handoff
+
+The mirror save had 42 HP and 1.6s left before the first hit. The original idle Chrome run died. The [resume prompt](proofs/expedition-held-7CdjP8uE/resume.webp) now holds that initial state. On both a cold load and a reload, Chrome sent no gameplay requests during the six-second wait. Clicking the button and pressing W both preserved 42 HP and the 1.6s timer on the first resumed step. Verified on the Oren build at 98ced5b3d with this fix applied.
+
+Run the headless Godot scripts `scripts/field_combat_return_test.gd` and `scripts/field_sections_test.gd` against the staged game. For the visual regression use `KITHLANDS_BATTLE_FIXTURE=/path/to/isolated-battle.json node client/e2e/expedition-return.mjs 26584 vara --battle` with the port of the export and a saved fight in the named homeland. The test copies the fixture before launching its own server.
+
 ## December 28 · Wicker Bend
 
 B08 integrates H08.01–03, CL08.1 and TR09.A after Vara at 68bd61f64. [The root trail, Hookjaw fight and loading ramp](proofs/expedition-reedway-AxfPah88/reedway.webp) were checked in Chrome. The wicker trap drops during the fight to clear the fish silhouette. The landing now faces the pier. The fry spits mud and the adult uses a closing lunge. Both use fins and a tail on the existing animated rig.

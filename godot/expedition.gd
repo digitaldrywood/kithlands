@@ -325,6 +325,7 @@ func _ready() -> void:
 		if not atlas.expanded:
 			atlas.toggle({}, false)
 	)
+	link.battle_open = _field_open
 	link.snapshot.connect(receive)
 	link.disconnected.connect(func():
 		trial.expect("")
