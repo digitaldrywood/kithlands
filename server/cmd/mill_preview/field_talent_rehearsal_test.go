@@ -3,45 +3,8 @@ package main
 import (
 	"encoding/json"
 	"maps"
-	"slices"
 	"testing"
 )
-
-type talentRehearsal struct {
-	Version     int
-	OpenThrough int
-	State       expedition
-	Protected   map[string][9]bool
-	Trial       map[string][9]talentAllocation
-	Credit      map[string]int
-	Held        map[string]int64
-}
-
-func (save *talentRehearsal) adopt(old talentBook) {
-	if save.Trial == nil {
-		save.Trial = map[string][9]talentAllocation{}
-	}
-	if save.Version != 0 {
-		return
-	}
-	save.Version = 1
-	save.OpenThrough = 15
-	save.Protected = map[string][9]bool{}
-	save.Credit = map[string]int{}
-	save.Held = map[string]int64{}
-	for id, track := range save.State.Masteries {
-		if track.Training == save.State.Progress.XP {
-			save.Credit[id] = save.State.XPCredit
-		}
-		var existing [9]bool
-		for slot := range track.Builds {
-			existing[slot] = track.Ranks[slot] != "" || track.Builds[slot] != 0 || track.LegacyRanks[slot] != ""
-		}
-		if existing != [9]bool{} && old.points(track.Training) > 0 {
-			save.Protected[id] = existing
-		}
-	}
-}
 
 func (save *talentRehearsal) roundTrip(t *testing.T, f *fieldSession, old talentBook) {
 	t.Helper()
@@ -55,7 +18,7 @@ func (save *talentRehearsal) roundTrip(t *testing.T, f *fieldSession, old talent
 		t.Fatal(err)
 	}
 	loaded.adopt(old)
-	if loaded.Version != save.Version || loaded.OpenThrough != save.OpenThrough || !maps.Equal(loaded.Protected, save.Protected) || !maps.Equal(loaded.Trial, save.Trial) || !maps.Equal(loaded.Credit, save.Credit) || !maps.Equal(loaded.Held, save.Held) {
+	if loaded.Sequence != save.Sequence || loaded.Version != save.Version || loaded.OpenThrough != save.OpenThrough || !maps.Equal(loaded.Protected, save.Protected) || !maps.Equal(loaded.Trial, save.Trial) || !maps.Equal(loaded.Credit, save.Credit) || !maps.Equal(loaded.Held, save.Held) {
 		t.Fatal("rehearsal reload changed eligibility or escrow")
 	}
 	if !maps.Equal(loaded.State.Masteries, save.State.Masteries) || loaded.State.Progress.XP != save.State.Progress.XP || loaded.State.XPCredit != save.State.XPCredit || loaded.State.RestedAt != save.State.RestedAt || loaded.State.Gold != save.State.Gold || loaded.State.Lineup != save.State.Lineup {
@@ -82,47 +45,6 @@ func (save *talentRehearsal) holdCappedRest(f *fieldSession) {
 		}
 		f.Masteries[id] = track
 	}
-}
-
-func (save *talentRehearsal) rebuild(f *fieldSession, id, class string, confirmed bool) bool {
-	if !confirmed || !f.canSwap() || !slices.Contains(f.Lineup[:f.Progress.Size], id) || f.hero(id).ClassID != class {
-		return false
-	}
-	slot := f.rules.Mastery.Trees.Classes[class].Slot
-	protected := save.Protected[id]
-	if !protected[slot] || save.Trial[id][slot].Class != "" {
-		return false
-	}
-	track := f.Masteries[id]
-	stored := save.Trial[id]
-	stored[slot] = talentSelection(class, track, slot)
-	save.Trial[id] = stored
-	track.Ranks[slot], track.LegacyRanks[slot] = "", ""
-	track.Builds[slot] = 0
-	track.Fractions[slot] = talentFractions{}
-	track.Forks[slot] = true
-	f.Masteries[id] = track
-	protected[slot] = false
-	save.Protected[id] = protected
-	return true
-}
-
-func (save *talentRehearsal) bookFor(old, next talentBook, id string, slot int) talentBook {
-	if save.Protected[id][slot] {
-		return old
-	}
-	return save.proposedBook(next, id)
-}
-
-func (save *talentRehearsal) proposedBook(next talentBook, id string) talentBook {
-	next.Steps = slices.Clone(next.Steps[:save.OpenThrough-9])
-	next.Techniques.Steps = slices.Clone(next.Techniques.Steps)
-	for _, steps := range [][]int{next.Steps, next.Techniques.Steps} {
-		for i := range steps {
-			steps[i] -= save.Credit[id]
-		}
-	}
-	return next
 }
 
 func rehearseTalentSwitch(t *testing.T, f *fieldSession, old talentBook, snapshot expedition, level int) {
@@ -225,58 +147,6 @@ func rehearseTalentSwitch(t *testing.T, f *fieldSession, old talentBook, snapsho
 		}
 	}
 	save.verifyReversal(t, f, old, next, initial)
-}
-
-type talentAllocation struct {
-	Class         string
-	Ranks, Legacy string
-	Build         uint8
-	Fork          bool
-	Fractions     talentFractions
-}
-
-func talentSelection(class string, track masteryTrack, slot int) talentAllocation {
-	return talentAllocation{Class: class, Ranks: track.Ranks[slot], Legacy: track.LegacyRanks[slot], Build: track.Builds[slot], Fork: track.Forks[slot], Fractions: track.Fractions[slot]}
-}
-
-func (a talentAllocation) apply(track masteryTrack, slot int) masteryTrack {
-	track.Ranks[slot], track.LegacyRanks[slot] = a.Ranks, a.Legacy
-	track.Builds[slot], track.Forks[slot], track.Fractions[slot] = a.Build, a.Fork, a.Fractions
-	return track
-}
-
-func (save *talentRehearsal) changeAllocation(f *fieldSession, old, next talentBook, id, class string, restoreOld, confirmed bool) bool {
-	if !confirmed || !f.canSwap() || !slices.Contains(f.Lineup[:f.Progress.Size], id) || f.hero(id).ClassID != class {
-		return false
-	}
-	slot := old.Classes[class].Slot
-	protected, stored := save.Protected[id], save.Trial[id]
-	if stored[slot].Class != class || protected[slot] == restoreOld {
-		return false
-	}
-	previous := f.Masteries[id]
-	candidate := stored[slot].apply(previous, slot)
-	book := old
-	if !restoreOld {
-		book = save.proposedBook(next, id)
-	}
-	for _, fraction := range candidate.Fractions[slot] {
-		if fraction < -talentScale/2 || fraction >= talentScale/2 {
-			return false
-		}
-	}
-	if !book.validBuild(&candidate, slot) {
-		return false
-	}
-	if restoreOld {
-		stored[slot] = talentSelection(class, previous, slot)
-	} else {
-		stored[slot] = talentAllocation{}
-	}
-	protected[slot] = restoreOld
-	save.Trial[id], save.Protected[id] = stored, protected
-	f.Masteries[id] = candidate
-	return true
 }
 
 func (save *talentRehearsal) verifyReversal(t *testing.T, f *fieldSession, old, next talentBook, original masteryTrack) {

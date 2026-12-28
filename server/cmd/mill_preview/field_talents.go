@@ -266,7 +266,7 @@ func (b talentBook) validBuild(t *masteryTrack, slot int) bool {
 		spent += branch
 	}
 	selected := t.Builds[slot] & techniqueMask
-	return spent <= b.points(t.Training) && (selected == 0 || selected != techniqueMask && spent >= techniquePoints && t.Training >= b.Techniques.Steps[0])
+	return spent <= b.points(t.Training) && (selected == 0 || selected != techniqueMask && spent >= techniquePoints && b.Techniques.rank(t.Training) > 0)
 }
 
 type talentChannel int
@@ -713,7 +713,9 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 		}
 		v.Choices = append(v.Choices, c)
 	}
-	b.Techniques.offer(v, h, base, mask, v.AtCamp)
+	if len(b.Techniques.Steps) > 0 {
+		b.Techniques.offer(v, h, base, mask, v.AtCamp)
+	}
 	return v
 }
 

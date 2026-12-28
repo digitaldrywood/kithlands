@@ -1,12 +1,16 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 // The rolled level determines the tier. The wearer can be below that
 // item level, but must meet the tier's minimum personal level.
 type wearTier struct {
 	Level, Minimum, Primary int
 	Secondary               bool
+	Enhanced                []string
 }
 
 // Older pieces already include level scaling in Power or Armor. Keep their
@@ -27,6 +31,16 @@ func (f *fieldSession) checkWearTiers() error {
 	for _, r := range f.economy.WearTiers {
 		if r.Level <= last.Level || r.Level > len(f.rules.Levels) || r.Minimum < 1 || r.Minimum < last.Minimum || r.Minimum > r.Level || r.Primary < last.Primary || r.Primary > r.Level || last.Secondary && !r.Secondary {
 			return fmt.Errorf("invalid equipment tier at level %d", r.Level)
+		}
+		for i, id := range r.Enhanced {
+			if !r.Secondary || slices.Contains(r.Enhanced[:i], id) || !slices.ContainsFunc(f.economy.GearSlots, func(slot gearSlot) bool { return slot.ID == id }) {
+				return fmt.Errorf("invalid enhanced slot %q at level %d", id, r.Level)
+			}
+		}
+		for _, id := range last.Enhanced {
+			if !slices.Contains(r.Enhanced, id) {
+				return fmt.Errorf("lost enhanced slot %q at level %d", id, r.Level)
+			}
 		}
 		last = r
 	}
@@ -53,10 +67,14 @@ func (f *fieldSession) assignAttributes(g *fieldItem, offensive, haste bool) {
 		g.Fortitude = r.Primary
 	}
 	if r.Secondary {
+		amount := 1
+		if slices.Contains(r.Enhanced, g.Slot) {
+			amount++
+		}
 		if haste {
-			g.Haste = 1
+			g.Haste = amount
 		} else {
-			g.Ward = 1
+			g.Ward = amount
 		}
 	}
 }
