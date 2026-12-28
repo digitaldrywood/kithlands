@@ -310,6 +310,13 @@ func _run() -> void:
 		view.swap.pressed.emit()
 		assert(view.active_tree == 1 and view.selected == 3 and view.options[3].is_visible_in_tree())
 		hero.id += "b"
+	assert(not view.review_button.visible and not view.review)
+	if OS.has_environment("KITHLANDS_CAMP_FIXTURE"):
+		var fixture: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("KITHLANDS_CAMP_FIXTURE")))
+		for bounds in [Vector2(948, 490), Vector2(430, 640), Vector2(332, 463)]:
+			host.size = bounds
+			await _check_conversion(view, fixture)
+		print("Camp conversion previews, fees, confirmation and cancellation passed.")
 	view.hide()
 	var map := preload("res://spellbook.gd").new()
 	host.add_child(map)
@@ -351,3 +358,44 @@ func _run() -> void:
 	host.queue_free()
 	print("Talent milestones, comparison, actions, refund and max rank passed.")
 	quit()
+
+
+func _check_conversion(view: PanelView, fixture: Dictionary) -> void:
+	var hero := {"id": "alden", "name": "Alden", "class_id": "cleave"}
+	for mode in ["rebuild", "restore", "resume"]:
+		hero.talents = fixture[mode + "_open"]
+		view.refresh(hero)
+		for frame in 5:
+			await process_frame
+		assert(view.body.visible and view.review_button.is_visible_in_tree())
+		assert(not view.review_button.get_rect().intersects(view.refund.get_rect()))
+		assert(view.guide.get_rect().end.y < view.learn.position.y)
+		view.review_button.pressed.emit()
+		assert(commands[-1] == hero.talents.conversion.open)
+		for choice in ["Cancel", "Confirm"]:
+			hero.talents = fixture[mode]
+			view.refresh(hero)
+			for frame in 5:
+				await process_frame
+			assert(not view.body.visible and view.review.is_visible_in_tree())
+			var button := view.review.find_child(choice, true, false) as Button
+			assert(button and button.is_visible_in_tree() and button.size.y >= 44.)
+			assert(button.get_global_rect().end.x <= view.get_global_rect().end.x)
+			assert(not view.review.find_child("Cancel", true, false).get_rect().intersects(view.review.find_child("Confirm", true, false).get_rect()))
+			var content := ""
+			for label in view.review.find_children("*", "Label", true, false):
+				content += label.text + " "
+				assert(label.get_global_rect().end.x <= view.get_global_rect().end.x)
+			assert(content.contains("Turn the mill") and content.contains("Iron watch"))
+			assert(content.contains("51 points") and content.contains("6 points"))
+			assert(content.contains("Paid resets") and content.contains("Free change"))
+			assert(content.contains("Gain Turn the mill" if mode == "restore" else "Lose Turn the mill"))
+			assert(content.contains("permanently") == (mode == "resume"))
+			button.pressed.emit()
+			assert(commands[-1] == hero.talents.conversion[choice.to_lower()])
+			hero.talents = fixture[mode + "_open"]
+			view.refresh(hero)
+			assert(not view.review and view.body.visible)
+	hero.talents = fixture.trial
+	view.refresh(hero)
+	assert(not view.review and not view.review_button.visible and not view.swap.visible)

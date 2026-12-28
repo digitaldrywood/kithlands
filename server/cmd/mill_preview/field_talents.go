@@ -631,7 +631,7 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 		MaxPoints: len(b.Steps), TechniquePoints: techniquePoints,
 		AtCamp:  f.unlocked(id) && f.canSwap(),
 		Trees:   make([]string, 0, len(class.Branches)),
-		Choices: make([]talentChoice, 0, len(class.tree)),
+		Choices: make([]talentChoice, 0, len(class.tree)), Techniques: []talentChoice{},
 	}
 	for _, branch := range class.Branches {
 		v.Trees = append(v.Trees, branch.Name)

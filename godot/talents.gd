@@ -85,6 +85,13 @@ var progress := Label.new()
 var description := Label.new()
 var learn: Button
 var refund: Button
+var review_button: Button
+var review: VBoxContainer
+const DECISIONS := {
+	"rebuild": ["Try a free rebuild", "Start trial", "Your current build stays saved. Spend your new points at camp or restore the original build later."],
+	"restore": ["Review original build", "Restore build", "Your trial build stays saved. You can return to it once."],
+	"resume": ["Review trial build", "Keep trial", "This is your final choice. Returning to the trial permanently removes the original build."],
+}
 var confirming := false
 var advanced := false
 var swap: Button
@@ -163,6 +170,9 @@ void fragment() {
 	description.add_theme_constant_override("line_spacing", 4)
 	learn = _button(inspect, _learn)
 	refund = _button(inspect, _refund)
+	review_button = _button(inspect, func(): ordered.emit(data.conversion.open))
+	review_button.add_theme_color_override("font_color", GREEN)
+	review_button.hide()
 	visibility_changed.connect(_close_prompt)
 
 
@@ -255,7 +265,7 @@ func _text_height(label: Label) -> float:
 
 
 func _layout() -> void:
-	if not learn or body.size.x < 1. or data.is_empty():
+	if not body.visible or not learn or body.size.x < 1. or data.is_empty():
 		return
 	var w := body.size.x
 	narrow = size.x < 740.
@@ -321,17 +331,21 @@ func _layout() -> void:
 	_box(guide, 24., baseline, right - 48., 0.)
 	var paired := narrow and not advanced and right >= 495.
 	var min_height := baseline + (_text_height(guide) if guide.visible else 0.) + (78. if paired else 132.)
-	var height := maxf(min_height, size.y - start)
+	var extra := 54. if review_button.visible else 0.
+	var height := maxf(min_height + extra, size.y - start)
 	if not narrow:
 		height = maxf(height, end)
 	_box(inspect, 0. if narrow else tree, start, right, height)
+	if review_button.visible:
+		_box(review_button, 22., height - 70., right - 44., 46.)
+	var bottom := height - extra
 	if paired:
 		var half := floorf(right * .5)
-		_box(learn, 16., height - 70., half - 22., 46.)
-		_box(refund, half + 6., height - 70., half - 22., 46.)
+		_box(learn, 16., bottom - 70., half - 22., 46.)
+		_box(refund, half + 6., bottom - 70., half - 22., 46.)
 	else:
-		_box(learn, 22., height - 124., right - 44., 46.)
-		_box(refund, 22., height - 70., right - 44., 46.)
+		_box(learn, 22., bottom - 124., right - 44., 46.)
+		_box(refund, 22., bottom - 70., right - 44., 46.)
 	body.custom_minimum_size.y = start + height
 	paths.queue_redraw()
 	inspect.queue_redraw()
@@ -610,7 +624,7 @@ func _select(i: int) -> void:
 
 
 func inspect_technique(index: int) -> void:
-	if index >= 0 and index < data.get("techniques", []).size():
+	if index >= 0 and index < _specialties(data).size():
 		advanced = true
 		scroll_vertical = 0
 		_select(index)
@@ -679,6 +693,17 @@ func refresh(hero: Dictionary) -> void:
 			totals[_tree(i)] += int(data.choices[i].rank)
 	confirming = false
 	visible = not data.is_empty()
+	if review:
+		remove_child(review)
+		review.queue_free()
+		review = null
+		scroll_vertical = 0
+	body.show()
+	var offer: Dictionary = data.get("conversion", {})
+	if DECISIONS.has(offer.get("mode")) and offer.get("confirm") and offer.get("cancel") and offer.get("before") and offer.get("after"):
+		body.hide()
+		_review(offer, hero.get("name", hero.get("id", "").capitalize()))
+		return
 	_paint()
 
 
@@ -686,7 +711,7 @@ func _paint() -> void:
 	if data.is_empty():
 		hide()
 		return
-	var special: Array = data.get("techniques", [])
+	var special := _specialties(data)
 	advanced = advanced and not special.is_empty()
 	swap.visible = not special.is_empty()
 	paths.visible = not advanced
@@ -774,6 +799,10 @@ func _explain(entry: Dictionary) -> void:
 
 
 func _commands(entry: Dictionary) -> void:
+	var offer: Dictionary = data.get("conversion", {})
+	review_button.visible = not confirming and DECISIONS.has(offer.get("mode")) and offer.has("open")
+	if review_button.visible:
+		review_button.text = DECISIONS[offer.mode][0]
 	learn.disabled = not entry.get("action") and not confirming
 	learn.text = "Spend 1 point" if entry.has("action") else "Unavailable"
 	if not advanced:
@@ -852,3 +881,105 @@ func _choice_state(b: Button, entry: Dictionary, chosen: bool) -> void:
 	b.material = dormant if not advanced and not entry.learned and not entry.has("action") and not _excluded(entry) and not chosen else null
 	b.refresh_hint()
 	b.queue_redraw()
+
+
+func _note(row: Control, text: String, px: int, tint: Color, centered := true) -> void:
+	var label := Label.new()
+	row.add_child(label)
+	_label(label, px)
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_color_override("font_color", tint)
+	if centered:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if px >= 20:
+		label.add_theme_font_override("font", heading_face)
+
+
+func _specialties(book: Dictionary) -> Array:
+	return book.techniques if book.get("techniques") else []
+
+
+func _build_card(row: Control, title: String, book: Dictionary, tint: Color) -> void:
+	var card := PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(card)
+	var frame := _panel(Color("151313ef"), tint)
+	frame.set_content_margin_all(8)
+	card.add_theme_stylebox_override("panel", frame)
+	var stack := VBoxContainer.new()
+	card.add_child(stack)
+	_note(stack, title, 16, tint)
+	_note(stack, "%d points" % (book.spent + book.available), 21, IVORY)
+	_note(stack, "%d spent  ·  %d left" % [book.spent, book.available], 15, PAPER)
+	var chosen := "No technique"
+	for technique in _specialties(book):
+		if technique.learned:
+			chosen = "%s  ·  Rank %d" % [technique.name, book.technique_rank]
+	_note(stack, chosen, 15, tint)
+
+
+func _change_row(title: String, effect: String, tint: Color, art: Texture2D) -> void:
+	var row := HBoxContainer.new()
+	review.add_child(row)
+	row.add_theme_constant_override("separation", 12)
+	var icon := TextureRect.new()
+	icon.texture = art
+	icon.custom_minimum_size = Vector2(42., 42.)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(icon)
+	var stack := VBoxContainer.new()
+	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(stack)
+	_note(stack, title, 16, tint, false)
+	_note(stack, effect, 15, PAPER, false)
+
+
+func _review(offer: Dictionary, hero_name: String) -> void:
+	var decision: Array = DECISIONS[offer.mode]
+	review = VBoxContainer.new()
+	review.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	review.add_theme_constant_override("separation", 10)
+	add_child(review)
+	_note(review, "%s   ·   %s" % [hero_name, decision[0]], 22, GOLD)
+	var cards := HBoxContainer.new()
+	cards.add_theme_constant_override("separation", 10)
+	review.add_child(cards)
+	_build_card(cards, "Current build", offer.before, GOLD)
+	_build_card(cards, "Original build" if offer.mode == "restore" else "Trial build", offer.after, GREEN)
+	_note(review, decision[2], 17, WARNING if offer.mode == "resume" else PAPER)
+	_note(review, "Free change   ·   Paid resets still cost %d gold, then %d gold." % [data.reset_cost, data.next_reset_cost], 15, GOLD)
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 10)
+	review.add_child(buttons)
+	for key in ["cancel", "confirm"]:
+		var button := _button(buttons, ordered.emit.bind(offer[key]))
+		button.name = key.capitalize()
+		button.text = "Cancel" if key == "cancel" else decision[1]
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.custom_minimum_size.y = 46
+		if key == "confirm":
+			button.add_theme_stylebox_override("normal", _panel(Color("801e17"), GOLD))
+	review.add_child(HSeparator.new())
+	var previous := _specialties(offer.before)
+	var proposed := _specialties(offer.after)
+	for i in maxi(previous.size(), proposed.size()):
+		var old: Dictionary = previous[i] if i < previous.size() else {}
+		var new: Dictionary = proposed[i] if i < proposed.size() else {}
+		if old.get("learned") and not new.get("learned"):
+			_change_row("Lose " + old.name, old.detail, WARNING, _art(i, true))
+		elif new.get("learned") and not old.get("learned"):
+			_change_row("Gain " + new.name, new.detail, GREEN, _art(i, true))
+		elif old.get("learned") and offer.before.technique_rank != offer.after.technique_rank:
+			var tint := WARNING if offer.before.technique_rank > offer.after.technique_rank else GREEN
+			_change_row(new.name + "   ·   Rank %d → %d" % [offer.before.technique_rank, offer.after.technique_rank], new.detail, tint, _art(i, true))
+	for i in offer.before.choices.size():
+		var old: Dictionary = offer.before.choices[i]
+		var new: Dictionary = offer.after.choices[i]
+		if old.rank == new.rank:
+			continue
+		var title := "%s   ·   Rank %d → %d" % [old.name, old.rank, new.rank]
+		var effect: String = new.detail if new.rank else "Lost effect   ·   " + old.detail
+		_change_row(title, effect, WARNING if new.rank < old.rank else GREEN, _art(i, false))
+	scroll_vertical = 0

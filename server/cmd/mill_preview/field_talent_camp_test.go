@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -59,12 +60,15 @@ func TestTalentMixedCamp(t *testing.T) {
 		}
 		return v.Roster[i].Talents
 	}
+	fixture := make(map[string]*talentView)
 	panel := func(id, mode string) *talentCampView {
 		t.Helper()
 		if view(id) == nil || view(id).Conversion == nil || view(id).Conversion.Open == "" {
 			t.Fatal("no camp action", id, mode)
 		}
+		fixture[mode+"_open"] = view(id)
 		send(view(id).Conversion.Open)
+		fixture[mode] = view(id)
 		p := view(id).Conversion
 		if p == nil || p.Mode != mode || p.Confirm == "" || p.Cancel == "" || p.Before == nil || p.After == nil || p.After.Reset != "" || p.After.Choices[0].Action != "" {
 			t.Fatal("invalid preview", id, mode)
@@ -179,6 +183,17 @@ func TestTalentMixedCamp(t *testing.T) {
 	send("")
 	if view("alden").Conversion != nil {
 		t.Fatal("reopened free reset after reload")
+	}
+	if dest := os.Getenv("KITHLANDS_CAMP_FIXTURE"); dest != "" {
+		fixture["trial"] = view("alden")
+		out, err := os.OpenFile(dest, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer out.Close()
+		if err := json.NewEncoder(out).Encode(fixture); err != nil {
+			t.Fatal(err)
+		}
 	}
 	f.rules.Levels = source.rules.Levels
 	f.TalentPlan.OpenThrough = 20

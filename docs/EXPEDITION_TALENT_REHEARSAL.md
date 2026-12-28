@@ -114,7 +114,18 @@ Opening the decision returns a read-only before and after talent panel for that 
 
 Always use the latest reset and purchase actions in the live panel. The server binds these actions to the displayed revision, hero and class. The current and subsequent ordinary reset prices are reset_cost and next_reset_cost. A free conversion, rollback or final return leaves both prices and the party wallet alone. Replaying a previous purchase or reset cannot spend another point or charge another fee.
 
-TestTalentMixedCamp uses server input and frames, changes the controller, benches and recalls a converted hero, reloads the mixed company, simulates a failed publish and checks that the previous save is intact. It checks each party member’s ability roadmap and combat technique using that member’s own schedule. Godot presentation and human testing remain open.
+TestTalentMixedCamp uses server input and frames, changes the controller, benches and recalls a converted hero, reloads the mixed company, simulates a failed publish and checks that the previous save is intact. It checks each party member’s ability roadmap and combat technique using that member’s own schedule. The Godot talent screen shows a free comparison only when a conversion is offered. Headless checks cover the original screen and the three comparisons at desktop and compact sizes. Browser inspection and human testing remain open.
+
+Generate a disposable fixture from the gated test, then run the existing talent panel test with that fixture. The file must be a new path. Each mode has an open state, such as rebuild_open, and a comparison state, such as rebuild. The trial entry represents the closed decision. Each value can replace Alden’s talents in an isolated browser test frame.
+
+```sh
+export KITHLANDS_CAMP_FIXTURE="$(mktemp -d)/camp.json"
+(cd server && go test ./cmd/mill_preview -count=1 -run '^TestTalentMixedCamp$')
+godot --headless --path godot --script ../scripts/field_talents_test.gd
+rm -- "$KITHLANDS_CAMP_FIXTURE"
+rmdir "$(dirname "$KITHLANDS_CAMP_FIXTURE")"
+unset KITHLANDS_CAMP_FIXTURE
+```
 
 ## Before integrating
 
