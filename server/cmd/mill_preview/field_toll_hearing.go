@@ -89,6 +89,9 @@ func (f *fieldSession) initTollHearing(dir string) error {
 }
 
 func (f *fieldSession) checkHearing() error {
+	if err := f.checkSurveyLift(); err != nil {
+		return err
+	}
 	h := &f.secondToll.hearing
 	for _, j := range append(slices.Clip(h.Jobs), h.Petitions...) {
 		if f.place(j.Quest.NPC).Kind != "npc" {

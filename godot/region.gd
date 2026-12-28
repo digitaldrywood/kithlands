@@ -135,6 +135,10 @@ const RETURN_JOBS := {
 	"grovewalk": preload("res://grovewalk.gd"),
 }
 const UTILITIES := {
+	"springhead": preload("res://sheltercraft.gd"),
+	"glasscase": preload("res://sheltercraft.gd"),
+	"seedbed": preload("res://sheltercraft.gd"),
+	"shelter": preload("res://sheltercraft.gd"),
 	"sluice": preload("res://sluice.gd"),
 	"print": preload("res://fieldcraft.gd"),
 	"seam": preload("res://fieldcraft.gd"),

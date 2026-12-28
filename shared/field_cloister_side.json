@@ -1,0 +1,52 @@
+{
+ "cloister_side":"sol","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"side_salt_caster","name":"Founder Lis","kind":"side","prop":"npc","model":"Miner","story":"sol","x":-1089,"z":39},
+  {"id":"side_salt_font","name":"Rain cistern","kind":"side","prop":"treasure","story":"sol","x":-1073,"z":21},
+  {"id":"side_salt_bird","name":"Swallow mould","kind":"side","prop":"treasure","story":"sol","x":-1088,"z":35},
+  {"id":"side_salt_leaf","name":"Laurel mould","kind":"side","prop":"treasure","story":"sol","x":-1074,"z":34},
+  {"id":"side_salt_sun","name":"Sun mould","kind":"side","prop":"treasure","story":"sol","x":-1068,"z":24},
+  {"id":"side_salt_shelf","name":"Repair shelf","kind":"side","prop":"treasure","story":"sol","x":-1086,"z":31},
+  {"id":"side_ladle_cook","name":"Broth keeper Em","kind":"side","prop":"npc","model":"Weaver","story":"sol","x":-1075,"z":36.5},
+  {"id":"side_ladle_page","name":"Novice Orin","kind":"side","prop":"npc","model":"Courier","story":"sol","x":-1082,"z":28},
+  {"id":"side_ladle_knight","name":"Dame Etta","kind":"side","prop":"npc","model":"Warden","story":"sol","x":-1094,"z":33},
+  {"id":"side_ladle_shop","name":"Kitchen joinery bench","kind":"side","prop":"treasure","story":"sol","x":-1097,"z":35},
+  {"id":"side_ladle_frame","name":"Serving frame","kind":"side","prop":"treasure","story":"sol","x":-1075,"z":29.5}
+ ],
+ "salt":{
+  "id":"side_salt","host":"side_salt_caster","previous":"assay_wax","level":3,"xp":18,"name":"Salt in the Mould",
+  "item":"iron","quantity":2,"extra":"market_spice","reward":"Two iron ore and a packet of hearth spice",
+  "hook":"See the blister on my thumb? Metal spat out of a crack I couldn't see. One of our three moulds has a seam packed full of salt. My apprentice thinks she knows which one. I'd like a second opinion.",
+  "goal":"Fill a two-cup jug at the rain cistern. Rinse each mould once in any order. Check which one weeps water through the back. Mark it on the repair shelf and decide its fate.",
+  "font":{"site":"side_salt_font","task":"Fill the jug at the rain cistern","line":"The rain barrel is covered with fine linen. A small clay jug hangs from its handle.","choices":["Fill both cups"]},
+  "moulds":[
+   {"site":"side_salt_bird","task":"Rinse the swallow at the old mint","line":"White grains fill the swallow’s forked tail.","choices":["Rinse the swallow"]},
+   {"site":"side_salt_leaf","task":"Rinse the laurel by the kitchen","line":"A film of salt has settled in the veins of each leaf.","choices":["Rinse the laurel"]},
+   {"site":"side_salt_sun","task":"Rinse the sun at the bell chamber","line":"The sun has gone white almost to the rim.","choices":["Rinse the sun"]}
+  ],
+  "sound":"The back dries clean.",
+  "split":"Water beads in a line.",
+  "shelf":{"site":"side_salt_shelf","task":"Tag the leaking mould on the repair shelf","line":"Lis has set out your three drying sheets.","choices":["Tag the swallow","Tag the laurel","Tag the sun"],"hint":"Check the drying sheets. Only one bears the line of a wet seam."},
+  "decision":{"site":"side_salt_shelf","task":"Choose what happens to the mould","line":"Lis has left a note. ‘My apprentice carved this one herself. Hang it on the rack if you think she should teach the others to check their work. Otherwise break it and we'll use the pieces for grit.’","choices":["Hang it up as a lesson","Break it down for grit"],"hint":"The cracked mould can be displayed or ground up, never used for casting."},
+  "finish":"She was right. I owe her an apology, and apparently you get the spice I promised her. Here, take mine."
+ },
+ "ladle":{
+  "id":"side_ladle","host":"side_ladle_cook","previous":"wage_hours","level":5,"xp":33,"name":"A Spoon for the Tallest",
+  "item":"barley_supper","quantity":1,"reward":"Trout, redcap, sage and hearth spice · Cooking 225","trained":"A second serving for a trained cook",
+  "hook":"Orin calls it a climbing frame. Etta calls it a shin trap. All I want is to hang up the ladle and have them both reach it without wearing supper.",
+  "goal":"Take both diners’ measurements. Choose a fitting, pin the frame and take the new pattern to each diner for a trial. A bad fit sends you back to the frame. Both must pass the same setup.",
+  "measure":[
+   {"site":"side_ladle_page","task":"Measure Orin at the bell chamber","line":"On tiptoe I can touch peg two, but try carrying soup like that. Give me peg one. A step would get me to three, if it didn't wobble.","choices":["Mark peg one on the cord"]},
+   {"site":"side_ladle_knight","task":"Measure Dame Etta at the mint","line":"My knee won't bend below the third peg in this brace. A long handle would let me pick up a ladle even from the bottom peg.","choices":["Mark peg three on the cord"]}
+  ],
+  "shop":{"site":"side_ladle_shop","task":"Choose a fitting at the die room bench","line":"The step helps shorter diners but narrows the queue. A longer handle leaves the aisle open, though the ladle must hang low and it's harder to wash.","choices":["Build a broad step for Orin","Fit a long handle for Etta"],"hint":"A step raises Orin’s reach to three. A long handle lets Etta reach one."},
+  "frame":{"site":"side_ladle_frame","task":"Pin the ladle and cut a fresh test cord","line":"The lowest notch is peg one. Etta needs three. Orin needs one. Each cut replaces the previous test cord.","choices":["Peg one","Peg two","Peg three","Return the fitting and choose another"],"hint":"With the step use three. With the long handle use one."},
+  "peg":"Selected peg","notes":["The step raises Orin to peg three.","The long handle lets Etta reach peg one."],
+  "trials":[
+   {"site":"side_ladle_page","task":"Test the cord with Orin","line":"Hold your end there. I'll try lifting a full bowl with my good hand.","choices":["Test Orin’s reach"]},
+   {"site":"side_ladle_knight","task":"Test the cord with Etta","line":"Let me fasten my brace first. It changes how far I can bend.","choices":["Test Etta’s reach"]}
+  ],
+  "failures":["Orin cannot reach. Lower the frame or add the step.","Etta cannot bend that far. Raise the frame or fit a long handle."],
+  "finish":"Hear that? Two bowls scraping the bottom of the pot. Here’s your share. Brown a trout, stir in redcap and sage, and save the hearth spice till the end."
+ }
+}

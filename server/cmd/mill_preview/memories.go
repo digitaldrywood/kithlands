@@ -185,6 +185,9 @@ func (f *fieldSession) memoryChapter(q questDef) questDef {
 }
 
 func (f *fieldSession) questDiscovery(q questDef) *journalDiscovery {
+	if q.ID == "survey_marker" && f.done(q.ID) {
+		return &journalDiscovery{Source: f.place("toll_chart_plate").Name, Finding: q.Finding}
+	}
 	if q.Evidence != nil && f.Marks["picked:"+q.ID+":"+evidenceSource] > 0 {
 		return &journalDiscovery{Source: q.Evidence.Name, Finding: q.Evidence.Finding}
 	}
@@ -298,6 +301,7 @@ func (f *fieldSession) regionalBook() []questDef {
 
 func (f *fieldSession) openBook() []questDef {
 	book := f.appendHearing(f.appendPierSupply(f.regionalBook()))
+	book = f.appendSurveyLift(book)
 	for _, q := range f.memories {
 		if f.memoryAvailable(q) {
 			book = append(book, f.memoryChapter(q))

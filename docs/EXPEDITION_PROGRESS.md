@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 28 · The winter key and Vorra
+
+Z02.04–08 take Nim’s dispute through Hartwood, Sootscar and Cloudbreak. [The table, signed key and winter berth](proofs/expedition-winterkey-KTG4Q3wi/winterkey.webp) show the Hartwood choice. A fresh Alden party returning from all nine origins did the five jobs and checked both ferry services in 279.4 simulated seconds with six kills and zero downs. They were already level 10. TestWinterClaims covers both towns, wrong answers, the 12-gold alternative, insufficient funds, replay and persistence. The first paid test used an empty purse and correctly failed to buy the bill. The revised test rejects that purchase and then pays exactly once. The 223 of 657 count describes written briefs.
+
+Z01.20, .24 and .25 lead from Talla to the old lift and the Sounding Chamber. A separate fresh Alden group reached Vorra’s second phase and finished the fight in 17.6 simulated seconds. The three jobs added 122.4 seconds, 180 XP including combat and eight kills. The full automated route took 3,072.1 seconds with 124 encounters, 22% minimum HP and no downs. This leaves challenge at the intended entry level, independent play and alternative compass builds to evaluate. [Oren, Sol, lift and Vorra](proofs/expedition-soundings-2mpCt9vk/soundings.webp) include both remaining homeland visits for H08–09.07–08.
+
+CL09–12 now have [level 10 field lessons](proofs/expedition-fieldlessons-YmeYmSlg/fieldlessons.webp). TestPilotCloisterSide and TestPilotFenSide exercise the new homeland jobs from creation. Keep the level 15 cap. Simulated time supplies no human playtime credit.
+
 ## December 28 · Nim and the Tern
 
 Z02.01–03 add the first three individual Far Roads briefs, bringing the written total to 218 of 657 reserved seats. [The boat, oar shed, brake and two landings](proofs/expedition-tern-7MTOtnC9/tern.webp) use isolated browser saves. Nim was moved clear of the banner at the quay. TestWinterBoat forced expiry and retried the rescue on both banks. TestPilotWinterBoat took solo Alden west in 135.2 simulated seconds for the three jobs, two encounters, XP 163 to 249. TestPilotTernHealer took solo Mira east in 141.6 seconds, three encounters, XP 175 to 267 without purchases. Both round trips and reloads passed. The targeted formation and journal checks passed. No human time recorded.

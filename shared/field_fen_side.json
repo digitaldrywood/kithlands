@@ -1,0 +1,50 @@
+{
+ "fen_side":"oren","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"side_snails_lessor","name":"Mosswife Vale","kind":"side","prop":"npc","model":"Weaver","story":"oren","x":-1005,"z":27.5},
+  {"id":"side_snails_basket","name":"Snail keeper’s basket","kind":"side","prop":"treasure","story":"oren","x":-1000,"z":15},
+  {"id":"side_snails_wet","name":"Drowned bed","kind":"side","prop":"treasure","story":"oren","x":-1001,"z":34},
+  {"id":"side_snails_shade","name":"Bark bed","kind":"side","prop":"treasure","story":"oren","x":-1020,"z":26},
+  {"id":"side_snails_sun","name":"Dry stone bed","kind":"side","prop":"treasure","story":"oren","x":-995,"z":20},
+  {"id":"side_chair_keeper","name":"Gannet, retired joiner","kind":"side","prop":"npc","model":"Hermit","story":"oren","x":-987,"z":39},
+  {"id":"side_chair_living","name":"Rooted chair","kind":"side","prop":"treasure","story":"oren","x":-985,"z":34},
+  {"id":"side_chair_sling","name":"Reed slings","kind":"side","prop":"treasure","story":"oren","x":-995,"z":37},
+  {"id":"side_chair_basin","name":"Pool of soft mud","kind":"side","prop":"treasure","story":"oren","x":-989,"z":36},
+  {"id":"side_chair_west","name":"Flowering seat by the west porch","kind":"side","prop":"treasure","story":"oren","x":-1004,"z":18},
+  {"id":"side_chair_east","name":"Flowering seat on the east bank","kind":"side","prop":"treasure","story":"oren","x":-996,"z":29}
+ ],
+ "snails":{
+  "id":"side_snails","host":"side_snails_lessor","previous":"reedway_roots","level":3,"xp":16,"name":"A Snail’s Worth of Rent",
+  "item":"sage","quantity":2,"extra":"honey","reward":"Two bundles of sage and a jar of honey",
+  "hook":"My tenant paid me in snails. Three little shells in a damp basket. Says they'll clear the moss off my beds better than a dozen hands. Shall we give them a try?",
+  "goal":"Take the basket, find a bed for each snail and collect a moss rubbing from each cleared strip. You can start the next bed while the first is being grazed. Bring the three prints to Vale.",
+  "basket":{"site":"side_snails_basket","task":"Read the feeding notes in the basket","line":"The spotted snail sleeps in puddles. The striped one lives under loose bark. The pale one basks all afternoon.","choices":["Lift the basket and take three blank sheets"]},
+  "beds":[
+   {"site":"side_snails_wet","task":"Find the drowned bed on the mud channel","line":"The bed lies under a finger of water. A spotted shell floats under the reeds.","hint":"The spotted one sleeps in puddles. The others climb back into the basket."},
+   {"site":"side_snails_shade","task":"Check the bark bed west of the porch","line":"The alder keeps this bed in shade. Old striped shells are tucked beneath the bark.","hint":"The striped one hides under bark. The other snails crawl back to you."},
+   {"site":"side_snails_sun","task":"Visit the sunlit stone beside Willow porch","line":"The stone is warm and dry. A pale shell catches the afternoon sun.","hint":"Only the pale snail likes a warm stone."}
+  ],
+  "shells":["Choose the spotted snail","Choose the striped snail","Choose the pale snail"],
+  "seconds":14,
+  "waiting":"Grazing",
+  "trace":{"task":"Take a rubbing","line":"The snail has eaten through the moss. A clean trail winds across the bed.","choices":["Press a sheet into the trail"]},
+  "terms":{"site":"side_snails_lessor","task":"Show the three rubbings to Vale","line":"My mother kept a sage bed on this land. We could plant it again, or let the neighbours graze their snails here too. What would you tell my tenant?","choices":["Share the beds with neighbouring keepers","Plant the old sage border and reserve the beds"],"hint":"The common beds welcome more keepers. The private beds restore the old sage."},
+  "finish":"I need a new column in the book. Rent received, three snails. Rent owed, a little shade and a dish of water."
+ },
+ "chair":{
+  "id":"side_chair","host":"side_chair_keeper","previous":"grovewalk_roofs","level":5,"xp":31,"name":"The Chair That Took Root","reward":"A flowering seat where the party can rest",
+  "hook":"My wife cut that chair from a willow the day we moved here. I came to fetch it this morning and there were buds on the legs. Can you get it home alive?",
+  "goal":"Examine the chair beside the sapling pool. Support its shoots and keep its roots wet. Replant it by the House of Reeds, choosing who will have the shorter walk to rest.",
+  "inspect":{"site":"side_chair_living","task":"Check the new growth beside the pool","line":"Two legs have sprouted. A white root runs under a stone. The other is woven through the chair itself.","choices":["Cut both flush","Leave both roots and fetch a sling"],"correct":1,"hint":"A cut would stop the growth. The sling can carry the root ball intact."},
+  "sling":{"site":"side_chair_sling","task":"Choose a sling on the channel bank","line":"One sling has a narrow rope stiff with pitch. The other is a sheet of woven reeds, broad enough to cradle the roots.","choices":["Take the reed sheet","Take the pitched rope"],"hint":"A narrow rope bites into living bark. Pick the wide sheet."},
+  "free":{"site":"side_chair_living","task":"Ease the chair off the stone","line":"The white root has run under the stone. The far leg lifts easily, but the shoot through the seat begins to bend.","choices":["Pull the loose leg","Lever the stone away and gather both shoots"],"correct":1,"hint":"Move the stone first. Support both legs in the sling."},
+  "water":{"site":"side_chair_basin","task":"Soak the roots in soft mud","line":"The roots drink quickly. The wet sheet will keep them safe for half a minute. You can come back for more mud.","choices":["Wrap the roots in wet mud"]},
+  "seconds":30,
+  "route":{"site":"side_chair_basin","task":"Pick a new home for the chair","line":"The west porch lies close to the House of Reeds. The east bank is farther from home but near the crossing, where the grove walkers arrive.","choices":["Plant near the west porch","Plant on the east bank"],"hint":"Both plots have room. The chosen spot becomes a rest stop."},
+  "beds":[
+   {"site":"side_chair_west","task":"Carry the wet sling to the west porch","line":"The joiner can reach this spot from his own steps. The willow buds stir in the shade.","choices":["Plant here","Return to the pool to choose again"]},
+   {"site":"side_chair_east","task":"Carry the wet sling to the east bank","line":"A boat has pulled up at the landing. The walkers are already asking where they can sit.","choices":["Plant here","Return to the pool to choose again"]}
+  ],
+  "finish":"I thought I'd be the last one to sit in it. Seems I might have to start pruning it instead."
+ }
+}

@@ -358,6 +358,48 @@ func _tern_station(site: Dictionary) -> void:
 		for i in 3:
 			c.beam(Vector3(x, .71 + i * .061, -.45), Vector3(x, .76 + i * .061, -.45), .135, "debc81")
 	match site.id:
+		"toll_pier_ice_spar":
+			c.beam(Vector3(-.8, .18, -.96), Vector3(.7, 2.25, -.96), .23, "824324", .16)
+			for y in [.9, 1.15]:
+				var band := Vector3(-.8 + (y - .18) * .72, y, -.96)
+				c.beam(band, band + Vector3(.09, .125, 0.), .238, "ecb04a")
+			for i in 4:
+				var top := Vector3(.56 + .08 * i, 2.18, -.94)
+				c.beam(top, top + Vector3(.19, .25 + i % 2 * .21, 0.), .064, "ffdd98", .012)
+		"toll_pier_ice_mill":
+			c.beam(Vector3(0., .13, -1.), Vector3(0., 3.1, -1.), .09, "643f29")
+			c.beam(Vector3(-1., 2.64, -1.), Vector3(1., 2.64, -1.), .056, "dcb365")
+			for i in 3:
+				c.rope(Vector3(0., 2.57 - i * .2, -1.), Vector3(-1.55, 2.3 - i * .2, -1.19), .12, .075, "ce5137" if i != 1 else "f6cd78")
+		"toll_pier_ice_blind":
+			for i in 6:
+				c.slab(Vector3(0., .26 + i * .26, -1.31), Vector3(2.1, .228, .17), "68554a" if i % 2 else "896851")
+			for i in 4:
+				c.crag(Vector3(-.8 + i * .35, .26, -.79), Vector3(.49, .84 - i * .16, .4), ["dce8e8", "bdccde", "fbfaff"])
+		"toll_pier_ice_hinge", "toll_pier_ice_link", "toll_pier_ice_stove":
+			c.slab(Vector3(0., .45, -.94), Vector3(1.7, .57, .78), "45424a")
+			c.slab(Vector3(0., .75, -.94), Vector3(1.55, .08, .68), "ff632a" if site.id.ends_with("stove") else "538096")
+			c.beam(Vector3(-.93, 1., -.45), Vector3(.93, 1.96, -.45), .07, "443632")
+			for i in 3:
+				var center := Vector3(-.52 + i * .52, .97 + i * .27, -.45)
+				for k in 10:
+					var a := TAU * k / 10.
+					var b := TAU * (k + 1) / 10.
+					c.beam(center + Vector3(.15 * cos(a), .246 * sin(a), 0.), center + Vector3(.15 * cos(b), .246 * sin(b), 0.), .047, "b0b6b7")
+		"toll_pier_ice_wills", "toll_pier_ice_press", "toll_pier_ice_wax":
+			for x in [-.71, .71]:
+				c.slab(Vector3(x, .52, -.91), Vector3(.14, .84, .82), "513227")
+			c.slab(Vector3(0., .94, -.91), Vector3(1.95, .13, .92), "76422c")
+			for x in [-.42, .42]:
+				c.slab(Vector3(x, 1.02, -.91), Vector3(.56, .047, .7), "ebd19b", x * .23)
+				c.beam(Vector3(x, 1.043, -.72), Vector3(x, 1.09, -.72), .096, "a8211c")
+			if site.id.ends_with("press"):
+				c.slab(Vector3(0., 1.49, -1.28), Vector3(.22, 1., .19), "343438")
+				c.beam(Vector3(-.74, 2.27, -.86), Vector3(.54, 1.47, -.86), .073, "aa7044")
+				c.beam(Vector3(.42, 1.11, -.86), Vector3(.42, 1.56, -.86), .19, "ca8e41", .055)
+			elif site.id.ends_with("wax"):
+				for i in 5:
+					c.beam(Vector3(.08, 1.05 + i * .12, -.89), Vector3(.08, 1.16 + i * .12, -.89), .26, "ffc451" if i % 2 else "ce8732")
 		"toll_pier_ice_shed":
 			for i in 4:
 				var base := Vector3(-.52 + .34 * i, .18, -1.16)
@@ -399,7 +441,7 @@ func refresh(data: Dictionary) -> void:
 
 func _sync() -> void:
 	for id in _tern_lights:
-		_tern_lights[id].visible = id == _progress.get("tern", "")
+		_tern_lights[id].visible = id == _progress.get("tern", "") or id == _progress.get("winter_berth", "")
 	_outposts.still_flames(still_apparatus)
 	_light_witnesses(_progress.get("crossing_lit", []))
 	evidence.sync(_progress.get("quests", []))

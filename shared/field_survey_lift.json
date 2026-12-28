@@ -1,0 +1,71 @@
+{
+  "survey_lift":"vale","areas":[],"blocks":[],
+  "floors":[
+    {"id":"survey_walk","kind":"passage","name":"Chain passage","x":208,"z":11,"w":4,"d":8},
+    {"id":"survey_court","kind":"forge","name":"Sounding chamber","x":208,"z":22,"w":14,"d":14}
+  ],
+  "sites":[
+    {"id":"vale_talla","kind":"npc","model":"Hermit","name":"Talla, hill surveyor","x":37,"z":10.4},
+    {"id":"toll_chart_sight","kind":"toll","prop":"treasure","name":"High sight","x":39.7,"z":24},
+    {"id":"toll_chart_low","kind":"toll","prop":"treasure","name":"Low sight","x":14.5,"z":50.4},
+    {"id":"toll_chart_chain","kind":"toll","prop":"treasure","name":"Hill shrine capstan","x":39.5,"z":12.7},
+    {"id":"toll_chart_lift","kind":"toll","prop":"treasure","name":"Old survey lift","x":54.8,"z":-59.3},
+    {"id":"toll_chart_plate","kind":"toll","prop":"treasure","name":"First survey marker","x":212,"z":-4.3},
+    {"id":"toll_chart_bell","kind":"toll","prop":"treasure","name":"Sounding hammer","x":208,"z":16.2},
+    {"id":"toll_chart_tally","kind":"toll","prop":"treasure","name":"Keeper’s tally","x":211,"z":26.6}
+  ],
+  "patrols":[
+    {"id":"chart_keeper","name":"Vorra, keeper of soundings","kind":"goblin","level":9,"bonusHP":1210,"livery":"e6a945","x":206,"z":24.6,"to_x":210,"to_z":24.6,
+      "opener":{"name":"Brass peal","cue":"toll","warning":"Leave the brass ring. A blocked peal still throws shards.","windup":2.6,"reach":8,"radius":2.6,"impact":6,"followOnBlock":true,"recovery":1.4},
+      "followUp":{"name":"Falling tongues","cue":"toll_shards","warning":"Step out of the wider ring or guard to avoid a wound.","windup":2.2,"radius":3.4,"impact":5,"woundOnHit":true}}
+  ],
+  "power":4,
+  "phases":[
+    {"name":"Weight of brass","threshold":100,"frequency":3,"windup":2.3,"interval":1.95,"power":2,"radius":2.65},
+    {"name":"Shattered bell","threshold":50,"frequency":2,"windup":1.95,"interval":1.55,"power":4,"radius":3.35,"woundOnHit":true}
+  ],
+  "hill":{"x":38.1,"z":12.7},"quarry":{"x":56.2,"z":-59.3},"sluice":{"x":208,"z":-2.6},
+  "owner":"vale_talla","slot":"charm",
+  "chain":"A counterweight carries the survey cage between the hill shrine and Lantern Descent.",
+  "ride":"Take the cage to the old survey lift","return":"Ride back to the hill shrine","descend":"Lower the cage into the Sluice",
+  "below":"The marker is on the northeast wall. The chain passage leads south to Vorra. Use the west door to return to Lantern Descent.",
+  "approach":"Take the hill shrine capstan or walk to the old survey lift west of the Vault gate.",
+  "enter":"Lower the old survey lift into the Sluice.",
+  "exit":"Use the west door to Lantern Descent. Ride the old survey lift back to Talla.",
+  "danger":"Defeat Vorra in the sounding chamber. Leave both rings to avoid a wound.",
+  "salvage":"Vorra drops the key. Read the brass tally at the south wall.",
+  "jobs":[
+    {
+      "quest":{"id":"survey_channel","name":"Two sights on the ferry","icon":"quest","level":7,"xp":42,"gold":7,
+        "description":"Talla • I can see the boats from this shrine. I can’t see the shoal that took the last one. Sight down the brass tube at the south end of Hunters’ Rise. Then go west through Mossy Hollow and south to the lookout on Ferry Landing. Find a channel that’s clear from both ends.",
+        "readyLine":"I’ll set the lamps along that line tonight. You’ve earned a ride in the survey cage. The capstan’s just beside this shrine.",
+        "returnNote":"Give Talla the heading at the north end of Hunters’ Rise.",
+        "benefit":"A free shortcut to Lantern Descent.","coda":"The hill capstan runs to the old survey lift. Take Talla’s marker job at level 8."},
+      "steps":[
+        {"site":"toll_chart_sight","task":"Read the high sight on southern Hunters’ Rise.","line":"Three painted floats bob below. White water breaks over the red float. The yellow and green floats lie in still water.","choices":["Sketch the yellow and green channels"]},
+        {"site":"toll_chart_low","task":"Check the low sight on southern Ferry Landing.","line":"The low sight reveals a fallen mast beneath the yellow float. From here, red and green both look safe. Which float had clear water from the hill too?","choices":["Red","Yellow","Green"],"correct":2,"retry":"Red broke the surface from above. Yellow hides a mast. Compare the two drawings."}
+      ]
+    },
+    {
+      "quest":{"id":"survey_marker","name":"Marks beneath the wheel","icon":"ore","level":8,"xp":47,"gold":8,
+        "description":"Talla • The first survey crew left a brass plate inside the Sluice. My father cut a little fish into one corner. Lower the old cage west of the Sunken Vault gate. Check the northeast wall where the water comes in. Bring me his plate, if you can get it loose.",
+        "readyLine":"I used to trace that fish with my finger. See the grooves on the back? That’s the passage south from the Sluice to the keeper’s chamber.",
+        "returnNote":"Take the plate to Talla on Hunters’ Rise.","benefit":"A route map in your journal.","finding":"Lantern Descent ← Sluice → first survey marker\nSluice ↓ Chain passage ↓ sounding hammer ↓ keeper’s tally","coda":"From the Sluice, take the south passage to the sounding hammer. Talla needs a level 9 crew."},
+      "steps":[
+        {"site":"toll_chart_lift","task":"Lower the old survey cage into the Sluice.","line":"A brass fish marks the downward lever. A second lever leads back to the shrine.","choices":["Pull the lever with the fish"]},
+        {"site":"toll_chart_plate","task":"Salvage the marker on the Sluice’s northeast wall.","line":"Two plates hang above the water. One carries a crown, the other a small fish under the rust. The crown holds a floodgate shut.","choices":["Lift the crown plate","Loosen the plate with the fish"],"correct":1,"retry":"The wheel rattles. Leave the floodgate alone and check the other plate."}
+      ]
+    },
+    {
+      "quest":{"id":"survey_tally","name":"The names beneath the bell","level":9,"icon":"charm","quality":2,"xp":72,"gold":14,"partyGuide":"Optional elite · Three heroes advised",
+        "description":"Talla • The crew’s names were cut into a brass tally. Vorra guards it in the sounding chamber south of the Sluice. Bring friends. Strike her hammer when you’re ready. If the first peal catches your shield, a shower of brass follows. Below half strength she strikes faster. Leave her circle or risk a wound.",
+        "readyLine":"There he is. Last name on the left. I’ll hang this where the ferry crews can read it. Pick a compass setting for yourself.",
+        "returnNote":"Deliver the tally to Talla at the hill shrine.","benefit":"Choose a setting for a bell-inlaid compass.","coda":"Talla hangs the crew list at the shrine.",
+        "keepsake":{"name":"Bell-inlaid compass","icon":"charm","affixes":["Oak","Heron"]}},
+      "steps":[
+        {"site":"toll_chart_bell","task":"Bring a party south from the Sluice and sound the hammer.","line":"The chamber ahead is still. A hammer hangs from a hook on the arch. Strike it to challenge Vorra. The doorway north leads back to the Sluice.","choices":["Strike the hammer · Level 9 elite"]},
+        {"site":"toll_chart_tally","task":"Recover the tally at the south wall after defeating Vorra.","line":"The original tally hangs inside a brass case. Every name ends with a mark. A fish sits beside the last one.","choices":["Wrap the tally in sailcloth"]}
+      ]
+    }
+  ]
+}

@@ -90,5 +90,10 @@ Nim, the flood pilot at Sailcloth Quay, offers and closes each job. All classes 
 | Z02.01 winter_oar | Level 3 | Nim suspects an oar was stolen. Compare the cuts on the boat and the grip in the shed, then hear Venn’s account. A wrong grip gives a clue. The reed brake opens. | 17 XP, 3 gold |
 | Z02.02 winter_brake | Level 3 after .01 | Clear the wolf trail or risk the run. Ease the brake, run south and haul Brida ashore with Venn. If it locks, return to the brake. Brida supplies the dry wick. | 24 XP, 4 gold |
 | Z02.03 winter_light | Level 4 after .02 | Fit one shutter plate, hang the wick at the chosen landing and report to Nim. A reed or oil lamp stays lit. The boat connects that bank with the quay in both directions. | 27 XP, 5 gold |
+| Z02.04 winter_spar | Level 4 after .03 | Request the mast bill in Hartwood. Spend 12 gold on a stamped copy or read both names on the broken spar beyond the wolves. | 30 XP, 4 gold |
+| Z02.05 winter_purse | Level 5 after .04 | Interview Orra. Carry the widows’ seal from the west store and guarantee a free rescue to all. | 43 XP, 8 gold |
+| Z02.06 winter_chain | Level 6 after .05 | In Sootscar, submerge the hollow link and match the leak under the hammer mark. Thaw the trapped ice at Kes’s forge. | 49 XP, 9 gold |
+| Z02.07 winter_shelter | Level 7 after .06 | Read the vane and snow drift in Cloudbreak. Alis surrenders her claim when you show her that the sheltered channel fills with snow. | 55 XP, 11 gold |
+| Z02.08 winter_verdict | Level 8 after .07 | Grant the winter key to one of the two remaining towns. Fit the key there and bring the agreement to Alis. Nim will take passengers to that berth and back. | 70 XP, 14 gold |
 
 TestWinterBoat covers both banks and expired attempts. With KITHLANDS_TERN=1 and KITHLANDS_SIDE=1, TestPilotWinterBoat follows Alden and TestPilotTernHealer follows Mira from creation. Voice recording, mid-task abandonment review and unassisted timing remain open.

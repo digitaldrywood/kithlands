@@ -1,0 +1,66 @@
+{
+  "winterclaims":"wild","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"winter_wright","kind":"npc","prop":"npc","wild":true,"race":"mira","name":"Siv, hive wright","x":-17,"z":244},
+    {"id":"winter_smith","kind":"npc","prop":"npc","wild":true,"race":"rook","name":"Old Kes, chain smith","x":22,"z":315},
+    {"id":"winter_keeper","kind":"npc","prop":"npc","wild":true,"race":"vara","name":"Alis, storm reader","x":3,"z":398},
+    {"id":"toll_pier_ice_account","kind":"toll","name":"Freight window","prop":"npc","race":"mira","wild":true,"x":-21,"z":234},
+    {"id":"toll_pier_ice_spar","kind":"toll","name":"Shattered spar","prop":"Planks","wild":true,"x":55,"z":235},
+    {"id":"toll_pier_ice_inquest","kind":"toll","name":"Orra, toll widow","prop":"npc","race":"brin","wild":true,"x":58,"z":260},
+    {"id":"toll_pier_ice_wax","kind":"toll","name":"Wax store","prop":"Planks","wild":true,"x":-58,"z":238},
+    {"id":"toll_pier_ice_press","kind":"toll","name":"Stamping press","prop":"Planks","wild":true,"x":-16,"z":236},
+    {"id":"toll_pier_ice_link","kind":"toll","name":"Quench trough","prop":"Planks","wild":true,"x":-58,"z":324},
+    {"id":"toll_pier_ice_hinge","kind":"toll","name":"The chain yard","prop":"Planks","wild":true,"x":-61,"z":295},
+    {"id":"toll_pier_ice_stove","kind":"toll","name":"Hearth chain","prop":"Planks","wild":true,"x":21,"z":326},
+    {"id":"toll_pier_ice_mill","kind":"toll","name":"Telltale vane","prop":"Planks","wild":true,"x":68,"z":406},
+    {"id":"toll_pier_ice_blind","kind":"toll","name":"Snow blind","prop":"Planks","wild":true,"x":63,"z":425},
+    {"id":"toll_pier_ice_wills","kind":"toll","name":"Table of claims","prop":"Planks","wild":true,"x":0,"z":406},
+    {"id":"toll_pier_ice_hart","kind":"toll","name":"Hartwood berth","prop":"Planks","wild":true,"x":-30,"z":241},
+    {"id":"toll_pier_ice_forge","kind":"toll","name":"Sootscar berth","prop":"Planks","wild":true,"x":12,"z":318}
+  ],
+  "fee":12,
+  "jobs":[
+    {"quest":{"id":"winter_spar","name":"The spar in the alder","npc":"winter_wright","level":4,"xp":30,"gold":4,"icon":"bag",
+      "description":"Siv • That boat belongs here when the first frost comes. I’ve got the bill for her last mast somewhere. The freight office charges for a copy. If you’d sooner take your chances on the east road, the old mast is sticking out of an alder just before the bend.",
+      "returnNote":"Show Siv who paid for the mast.",
+      "readyLine":"Orra? She lost her man on that bend. If she paid for the mast herself, then I owe her more than a visit.",
+      "benefit":"Orra agrees to speak about the lost cargo."},
+     "steps":[
+       {"site":"toll_pier_ice_account","task":"Ask the freight window north of Siv about the mast bill.","line":"“Twelve gold for a stamped copy. Or go read the brass collar on the broken spar yourself. Mind the wolves.”","choices":["Walk east and check the collar","Order a stamped copy · 12 gold"],"correct":0},
+       {"site":"toll_pier_ice_spar","task":"Follow the east road. Find the broken spar north of the bend.","line":"The collar bears two marks. Beside the Hartwood tree someone has scratched ‘Paid from Orra’s widow purse’.","choices":["Copy the guild mark alone","Copy the whole inscription"],"correct":1,"retry":"The guild cut the mast. Siv needs the name of the person who paid."}]},
+    {"quest":{"id":"winter_purse","name":"One purse for every widow","npc":"winter_wright","level":5,"xp":43,"gold":8,"icon":"bag",
+      "description":"Siv • Find Orra in the bee yard south of the east bend. She asked me to bring the widow fund’s seal. It’s still in the wax store west of town. You’d best hear what she wants stamped first.",
+      "returnNote":"Give Siv the new terms of the widow fund.",
+      "readyLine":"First right of rescue, even for folk who never put in a penny. I’ll sign that.",
+      "benefit":"Siv releases Hartwood’s claim to the iron chain."},
+     "steps":[
+       {"site":"toll_pier_ice_inquest","task":"Find Orra south of the east bend, near the bee yard.","line":"“My husband’s purse bought the mast. The next one bought a sail. Promise me that nobody has to pay to be pulled out of the water.”","choices":["Offer the next rescue free","Promise free rescues every winter"],"correct":1,"retry":"“And the boat after that one? It has to last.”"},
+       {"site":"toll_pier_ice_wax","task":"Pass the west patrol and retrieve the seal from the wax store before the hive.","line":"The box has two seals. The tree carries the guild’s name. A dozen thimbles form a circle on the other.","choices":["Take the thimbles","Take the tree"],"correct":0,"retry":"Orra speaks for the widows, not the lumber guild."},
+       {"site":"toll_pier_ice_press","task":"Stamp the promise at the press northeast of Siv.","line":"The wax is soft. Below the line for a signature there’s a blank for the price of a rescue.","choices":["Strike out the price"],"correct":0}]},
+    {"quest":{"id":"winter_chain","name":"A chain that floats","npc":"winter_smith","level":6,"xp":49,"gold":9,"icon":"armor",
+      "description":"Kes • I used to fish the Tern’s anchor up out of the mud every spring. Then I started forging the links hollow. They hold till the first hard freeze. Take a bad link out to the trough west of Sootscar. Tell me where the water gets in.",
+      "returnNote":"Take the proof ring to Kes.",
+      "readyLine":"Aye, it’s the seam. We can keep the chain thawed here or pay Hartwood to haul it up every night. Ask Alis which road the ice takes.",
+      "benefit":"A tested chain gives Sootscar a claim to winter shelter."},
+     "steps":[
+       {"site":"toll_pier_ice_link","task":"Sink the bad link in the west trough. Remember where the bubbles rise.","line":"The ring turns over. A line of bubbles escapes by the joint under the hammer mark.","choices":["Scratch the leak with a nail"],"correct":0},
+       {"site":"toll_pier_ice_hinge","task":"Go north past the patrol to match the fault in the chain yard.","line":"A pair of unfinished links hang from the tongs. One has a dent at the crown. One has a gap under the smith’s stamp.","choices":["Cut out the crown","Open the gap under the stamp"],"correct":1,"retry":"Remember the bubbles. The crown stayed dry."},
+       {"site":"toll_pier_ice_stove","task":"Heat the opened link at the hearth south of Kes.","line":"A plug of old ice slips out. The link is light enough to lift with one finger.","choices":["Keep the ring for Kes"],"correct":0}]},
+    {"quest":{"id":"winter_shelter","name":"Snow on the lee side","npc":"winter_keeper","level":7,"xp":55,"gold":11,"icon":"bag",
+      "description":"Alis • Cloudbreak’s pier is already iced in. I’d like the Tern here as much as anyone, but I’d like her afloat even more. Read the vane on the east ridge. Then look for snow in the blind to the south. I’ll need both readings before I give up our berth.",
+      "returnNote":"Report the sheltered channel to Alis.",
+      "readyLine":"I spent half my childhood sailing that channel. My father laid the stone steps. Pull our mooring posts before the ice does it for us.",
+      "benefit":"Cloudbreak withdraws. The two remaining towns can now petition."},
+     "steps":[
+       {"site":"toll_pier_ice_mill","task":"Cross the east ridge and read the telltale vane.","line":"The ribbons stretch straight west. Snow is coming from the east.","choices":["Record an east wind"],"correct":0},
+       {"site":"toll_pier_ice_blind","task":"Go south from the ridge. Check which channel lies in the lee.","line":"The eastern cutting is scoured down to rock. A long drift fills the western side of the breakwater.","choices":["The exposed eastern cutting","The sheltered western channel"],"correct":1,"retry":"Wind strips the exposed bank and drops snow in the shelter."}]},
+    {"quest":{"id":"winter_verdict","name":"A key under the thwart","npc":"winter_keeper","level":8,"xp":70,"gold":14,"icon":"armor",
+      "description":"Alis • There’s a key stitched under the middle seat. Whichever town you trust with that key will house the Tern all winter. Hartwood can pull her ashore. Sootscar can heat the chain. Sign once and take the key there yourself.",
+      "returnNote":"Return to Alis at Cloudbreak to witness the agreement.",
+      "readyLine":"Nim’s father was trying to make them share a boat. Took him four wills and a funeral, but that little key finally did it.",
+      "benefit":"Nim opens a second crossing from Candlefen to your chosen winter berth."},
+     "steps":[
+       {"site":"toll_pier_ice_wills","task":"Sign the agreement south of Alis. Choose one winter berth permanently.","line":"The free rescue clause stands in either town. The Tern will sail directly from Nim’s quay to the berth you choose.","choices":["Give Hartwood the winter key","Give Sootscar the winter key"],"correct":0},
+       {"site":"toll_pier_ice_hart","task":"Fit the key at the winter berth.","line":"Two iron pegs drop into the lock. The boat has a winter home.","choices":["Turn the winter key"],"correct":0}]}
+  ]
+}

@@ -22,6 +22,7 @@ const (
 type secondTollDef struct {
 	tern                                                    winterBoat
 	walk                                                    ropewalk
+	survey                                                  surveyLiftDef
 	hearing                                                 tollHearing
 	pier                                                    pierSupply
 	Greetings, After                                        map[string]string
@@ -137,6 +138,7 @@ func (f *fieldSession) tollGuardActive() bool {
 }
 
 func (f *fieldSession) prepareTollLookout() {
+	f.prepareSurveyKeeper()
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if e.ID != "toll_lookout" {
@@ -200,6 +202,9 @@ func (f *fieldSession) tollStep(q *shiftQuest, i int) (site, task string, ready 
 }
 
 func (f *fieldSession) tollOption(site fieldSite) (option, bool) {
+	if strings.HasPrefix(site.ID, "toll_chart_") {
+		return option{ID: site.ID, Label: site.Name}, f.surveyLiftCard(site) != nil
+	}
 	if !f.tollAvailable() {
 		return option{}, false
 	}
@@ -230,6 +235,9 @@ func (f *fieldSession) visitToll(site fieldSite) {
 func (f *fieldSession) tollFrame(frame *fieldFrame) {
 	if f.done("winter_light") {
 		frame.Tern = f.ternLanding()
+		if f.done("winter_verdict") {
+			frame.WinterBerth = f.winterBerth()
+		}
 	}
 	if !f.tollAvailable() {
 		return
@@ -291,6 +299,9 @@ func (f *fieldSession) tollCard() *councilCard {
 	}
 	if strings.HasPrefix(site.ID, "toll_case_") {
 		return f.tollHearingCard(site)
+	}
+	if strings.HasPrefix(site.ID, "toll_chart_") {
+		return f.surveyLiftCard(site)
 	}
 	if strings.HasPrefix(site.ID, "toll_pier_") {
 		return f.pierCard(site)
@@ -401,6 +412,10 @@ func (f *fieldSession) tollCard() *councilCard {
 
 func (f *fieldSession) tollReply(c *councilCard, action string) {
 	host := f.detourHost
+	if strings.HasPrefix(host, "toll_chart_") {
+		f.surveyLiftReply(action)
+		return
+	}
 	if strings.HasPrefix(host, "toll_case_") {
 		f.tollHearingReply(action)
 		return

@@ -6,6 +6,7 @@ import (
 )
 
 type localSide struct {
+	bench                func(*fieldSession) string
 	home, previous, host string
 	quest                homelandJob
 	task                 func(*fieldSession, string) jobStep
@@ -135,4 +136,37 @@ func sideRecipe(f *fieldSession, q *homelandJob, trained string) (string, string
 	}
 	f.give(q.Item, count)
 	return fmt.Sprintf("%s ×%d · %s", f.material(q.Item).Name, count, notes), "", true
+}
+
+func (s *localSide) offersRest(f *fieldSession, site fieldSite) bool {
+	return s.bench != nil && f.done(s.quest.ID) && site.ID != "" && s.bench(f) == site.ID
+}
+
+func (f *fieldSession) sideRest() string {
+	home := f.errandID()
+	if home == "" {
+		return ""
+	}
+	for _, s := range f.sides {
+		if s.bench != nil && s.home == home && f.done(s.quest.ID) {
+			id := s.bench(f)
+			if id == "" {
+				continue
+			}
+			site := f.place(id)
+			if f.anchor().dist(site.point) <= f.rules.Rested.Radius && f.mesh.clear(f.anchor(), site.point) {
+				return site.Name
+			}
+		}
+	}
+	return ""
+}
+
+func sideExtra(f *fieldSession, q *homelandJob, extra string) (string, string, bool) {
+	if !f.roomFor(companyBag) {
+		return "", "", false
+	}
+	f.give(q.Item, q.Quantity)
+	f.give(extra, 1)
+	return fmt.Sprintf("%s ×%d · %s ×1", f.material(q.Item).Name, q.Quantity, f.material(extra).Name), "", true
 }

@@ -14,11 +14,14 @@ const (
 	ternWest     = "toll_pier_ice_west"
 	ternDeadline = "tern:limit"
 	ternBank     = "tern:bank"
+	ternBerth    = "tern:berth"
+	ternHart     = "toll_pier_ice_hart"
+	ternForge    = "toll_pier_ice_forge"
 )
 
 type winterBoat struct {
-	Jobs    []riverJob
-	Seconds int
+	Jobs         []riverJob
+	Seconds, Fee int
 }
 
 func (f *fieldSession) initWinterBoat(dir string) error {
@@ -33,11 +36,24 @@ func (f *fieldSession) initWinterBoat(dir string) error {
 	if len(d.Jobs) != 3 || d.Seconds < 10 {
 		return fmt.Errorf("invalid rescue boat")
 	}
+	extra, err := os.ReadFile(filepath.Join(dir, "field_winter_claims.json"))
+	if err != nil {
+		return err
+	}
+	var claims winterBoat
+	if err = json.Unmarshal(extra, &claims); err != nil {
+		return err
+	}
+	if len(claims.Jobs) != 5 || claims.Fee <= 0 {
+		return fmt.Errorf("invalid winter claims")
+	}
+	d.Jobs = append(d.Jobs, claims.Jobs...)
+	d.Fee = claims.Fee
 	prev := ""
-	for i, id := range []string{"winter_oar", "winter_brake", "winter_light"} {
+	for i, id := range []string{"winter_oar", "winter_brake", "winter_light", "winter_spar", "winter_purse", "winter_chain", "winter_shelter", "winter_verdict"} {
 		j := &d.Jobs[i]
 		q := &j.Quest
-		if q.ID != id || q.NPC == "" || len(j.Steps) != []int{3, 2, 2}[i] || q.Description == "" || q.XP <= 0 || q.Level != []int{3, 3, 4}[i] || q.ReadyLine == "" || q.ReturnNote == "" {
+		if q.ID != id || q.NPC == "" || len(j.Steps) != []int{3, 2, 2, 2, 3, 3, 2, 2}[i] || q.Description == "" || q.XP <= 0 || q.Level != []int{3, 3, 4, 4, 5, 6, 7, 8}[i] || q.ReadyLine == "" || q.ReturnNote == "" {
 			return fmt.Errorf("invalid rescue job %s", id)
 		}
 		for _, s := range j.Steps {
@@ -49,7 +65,7 @@ func (f *fieldSession) initWinterBoat(dir string) error {
 		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
 		prev = id
 	}
-	return f.mergeRealms(realmLayer{"winterboat", b})
+	return f.mergeRealms(realmLayer{"winterboat", b}, realmLayer{"winterclaims", extra})
 }
 
 func (f *fieldSession) ternLanding() string {
@@ -57,6 +73,13 @@ func (f *fieldSession) ternLanding() string {
 		return ternEast
 	}
 	return ternWest
+}
+
+func (f *fieldSession) winterBerth() string {
+	if f.Marks[ternBerth] == 2 {
+		return ternForge
+	}
+	return ternHart
 }
 
 func (f *fieldSession) winterStation(j riverJob, n int) riverStep {
@@ -73,6 +96,9 @@ func (f *fieldSession) winterStation(j riverJob, n int) riverStep {
 		} else {
 			s.Task = fmt.Sprintf("%d s · Take the line from Venn to the south.", left)
 		}
+	case "winter_verdict":
+		s.Site = f.winterBerth()
+		s.Task = "Fit the key at the " + f.place(s.Site).Name + "."
 	case "winter_light":
 		s.Site = f.ternLanding()
 		s.Task = "Raise the lamp at " + f.place(s.Site).Name + "."
@@ -117,6 +143,11 @@ func (f *fieldSession) winterAction(site string) (questDef, int, riverStep) {
 }
 
 func (f *fieldSession) ternCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+	if f.done("winter_verdict") && site.ID == f.winterBerth() && f.tollAvailable() {
+		c.Quest, c.Question = "The Tern", "Nim sets a hand on the tiller. “Back to the quay?”"
+		add("winter", "Sail to "+f.place(ternBow).Name)
+		return c
+	}
 	if f.done("winter_light") && (site.ID == ternBow || site.ID == f.ternLanding()) && f.tollAvailable() {
 		dest := ternBow
 		if site.ID == ternBow {
@@ -124,6 +155,9 @@ func (f *fieldSession) ternCard(site fieldSite, c *councilCard, add func(string,
 		}
 		c.Quest, c.Question = "The Tern", "Nim holds the painter. “Everyone aboard?”"
 		add("sail", "Cross to "+f.place(dest).Name)
+		if site.ID == ternBow && f.done("winter_verdict") {
+			add("winter", "Sail to "+f.place(f.winterBerth()).Name)
+		}
 		return c
 	}
 	q, n, s := f.winterAction(site.ID)
@@ -135,6 +169,12 @@ func (f *fieldSession) ternCard(site fieldSite, c *councilCard, add func(string,
 		c.Question = s.Retry
 	}
 	for i, label := range s.Choices {
+		if q.ID == "winter_spar" && n == 0 && i == 1 && f.Gold < f.secondToll.tern.Fee {
+			continue
+		}
+		if q.ID == "winter_verdict" && n == 0 && f.Marks[ternBerth] > 0 && i+1 != f.Marks[ternBerth] {
+			continue
+		}
 		add(fmt.Sprintf("%s:%d:%d", q.ID, n, i), label)
 	}
 	return c
@@ -142,10 +182,13 @@ func (f *fieldSession) ternCard(site fieldSite, c *councilCard, add func(string,
 
 func (f *fieldSession) ternReply(site, verb string) {
 	f.detourHost = ""
-	if verb == "sail" {
+	if verb == "sail" || verb == "winter" {
 		dest := ternBow
 		if site == ternBow {
 			dest = f.ternLanding()
+			if verb == "winter" {
+				dest = f.winterBerth()
+			}
 		}
 		f.warpInFormation(f.place(dest).point)
 		f.Progress.Message = "The Tern ties up at " + f.place(dest).Name + "."
@@ -161,6 +204,17 @@ func (f *fieldSession) ternReply(site, verb string) {
 			continue
 		}
 		switch {
+		case q.ID == "winter_verdict" && n == 0:
+			f.Marks[ternBerth] = i + 1
+		case q.ID == "winter_spar" && n == 0 && i == 1:
+			fee := f.secondToll.tern.Fee
+			if f.Gold < fee {
+				return
+			}
+			f.Gold -= fee
+			f.questItem(q.Event, q.Goal)
+			f.Progress.Message = "The copy reads ‘Paid from Orra’s widow purse’. " + q.ReturnNote
+			return
 		case q.ID == "winter_light" && n == 0:
 			f.Marks[ternBank] = i + 1
 		case q.ID == "winter_brake" && site == f.secondToll.tern.Jobs[1].Steps[0].Site:

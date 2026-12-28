@@ -1203,6 +1203,10 @@ func (f *fieldSession) evidenceStory(q questDef) questDef {
 }
 
 func (f *fieldSession) questKill(e *foeState) {
+	if e.ID == surveyGuardian && f.surveyKeeperActive() {
+		f.questItem("survey:keeper", 1)
+		f.Progress.Message = f.secondToll.survey.Salvage
+	}
 	f.watchKill(e)
 	f.apiaryKill(e)
 	f.plumbKill(e)
@@ -1976,6 +1980,8 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 				if active && q.Event == "kill:boss" {
 					dest = fieldSite{}
 				}
+			case active && (q.ID == "survey_marker" || q.ID == "survey_tally"):
+				dest = f.place(q.To)
 			case active && (q.ID == "bells" || q.Event == "kill:boss"):
 				dest = f.place("vault_seal")
 				if bell := f.nextVaultBell(); bell != "" {

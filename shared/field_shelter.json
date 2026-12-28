@@ -1,0 +1,38 @@
+{
+  "shelter":"vale","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"utility_shelter_rail","name":"The empty bell rail","kind":"utility","x":46,"z":52},
+    {"id":"utility_shelter_briar","name":"Wheel rut in Briarwild","kind":"utility","x":41,"z":28},
+    {"id":"utility_shelter_pier","name":"The boatman’s crutch","kind":"utility","x":13,"z":47},
+    {"id":"utility_shelter_hollow","name":"The roadside litter","kind":"utility","x":25,"z":35},
+    {"id":"utility_shelter_hill","name":"Honeyhill refuge","kind":"utility","x":-48,"z":-45},
+    {"id":"utility_shelter_step","name":"Orchard Steps refuge","kind":"utility","x":-56,"z":25},
+    {"id":"utility_shelter_quarry","name":"Quarry refuge","kind":"utility","x":57,"z":-31}
+  ],
+  "class":"oath",
+  "quest":{
+    "id":"pilgrim_rail","name":"Two bells off the rail","npc":"warden","level":10,"icon":"armor","partyGuide":"Oathkeeper · Field lesson",
+    "description":"Elin • Two handbells are missing from Silver Reed Shrine. The caretaker thinks a thief took them. I’ve walked that road for twenty years and I’ve never seen anyone steal a bell and leave the silver chain. Find the people who carried them off. Hear them out first.",
+    "to":"utility_shelter_rail","goal":5,"objective":"Inspect the empty handbell rail at Silver Reed Shrine.","gold":22,"xp":48,
+    "returnNote":"Tell Elin in Hearthvale why the handbells left the shrine.",
+    "readyLine":"I owe the boatman an apology. A bell’s precious little use on a rail when someone’s lying hurt on the road. Here’s my seal. Show it at the old refuges. They’ll put you up for the night.",
+    "benefit":"Reopen three pilgrim shelters where the party can earn rested XP.",
+    "coda":"The handbells hang beside the shrine stretcher. Open the refuges at Honeyhill, Orchard Steps and Starfall Quarry to rest while away."
+  },
+  "steps":[
+    {"site":"utility_shelter_rail","action":"Read the bell rail","objective":"Inspect the rail at the north edge of Silver Reed Shrine.","question":"An empty stretcher frame leans against the rail. The inscription reads, “The high bell asks for hands. The low bell calls the boat.” Wheel tracks lead north. A single crutch mark points west.","clue":"Trace both paths before deciding what happened.","choices":["Follow the wheel to Briarwild","Follow the crutch to Ferry Landing"]},
+    {"site":"utility_shelter_briar","action":"Examine the broken wheel","objective":"Trace the wheel to the north of Briarwild.","question":"A cart lies on its side. Under it you find a high handbell wrapped in a strip of cloth. A line scratched into the mud points to a litter at Mossy Hollow.","clue":"The driver took the bell that asks for hands.","choices":["Ring for bearers","Ring for a boat"]},
+    {"site":"utility_shelter_pier","action":"Read the crutch","objective":"Find the crutch on the west side of Ferry Landing.","question":"The low bell hangs from a crutch. Its handle is wet. A note on the bench reads, “Come to the hollow. Bring room for two.”","clue":"The boatman knows the low call.","choices":["Ring for bearers","Ring for the ferry"]},
+    {"site":"utility_shelter_hollow","action":"Hear the travellers","objective":"Bring the bearers and boatman together in Mossy Hollow.","question":"A young woman holds her father’s foot steady. “Mum took the cart for help and I limped to the boat. What were we meant to do, leave him here?”","clue":"A line of bearers waits nearby. The boatman holds the landing clear.","choices":["Ask them to carry the litter to the ferry","Send the bearers back with the bells"]},
+    {"site":"utility_shelter_rail","action":"Return the bells","objective":"Return both handbells to Silver Reed Shrine.","question":"The caretaker brings a lock. “If I chain these to the rail, they’ll still be here tomorrow.”","clue":"The bells are meant to travel with someone who needs help.","choices":["Lock the bells to the rail","Hang the bells beside the stretcher"]}
+  ],
+  "answers":[0,0,1,0,1],
+  "faults":["Both trails begin here.","The water is too far away for the high bell. Call for hands.","The high call brings bearers. The low call is for the boat.","The family still needs help carrying the litter.","Nobody on the road could use a locked bell."],
+  "tones":["high","low"],
+  "crossed":"The bearers lift the litter. The boatman waves them down to the landing.",
+  "returned":"The caretaker puts away his lock. The bells knock together as he lifts the stretcher onto its hooks.",
+  "refuges":["utility_shelter_hill","utility_shelter_step","utility_shelter_quarry"],
+  "open":{"action":"Show Elin’s seal","question":"A red cord holds the shutter closed. Someone inside asks who sent you.","clue":"Open this shelter as a rest stop for the company.","choices":["Present the watch seal"]},
+  "stay":{"action":"Visit the pilgrim shelter","question":"Dry blankets lie ready beside the hearth.","clue":"Keep the Oathkeeper in the lead and log out beside the shelter to earn rested XP for the active party. Leave combat before resting.","choices":["Thank the keeper"]},
+  "welcome":"The shutter opens. Log out here to earn rested XP."
+}

@@ -36,6 +36,9 @@ func (f *fieldSession) restArea() string {
 	if f.departed() || f.Contract != nil || f.Casting.Remaining > 0 || f.gathering != "" {
 		return ""
 	}
+	if name := f.sideRest(); name != "" {
+		return name
+	}
 	if name := f.flueRest(); name != "" {
 		return name
 	}
@@ -44,7 +47,7 @@ func (f *fieldSession) restArea() string {
 			return s.Name
 		}
 	}
-	return ""
+	return f.pilgrimRest()
 }
 
 func (f *fieldSession) restedView(id string) restedView {

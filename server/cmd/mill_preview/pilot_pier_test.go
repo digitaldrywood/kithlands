@@ -39,11 +39,24 @@ func TestPilotPierRoute(t *testing.T) {
 			c.fail("lost winch defense after reload")
 		}
 	}
-	if os.Getenv("KITHLANDS_CHARTER") == "1" {
+	if os.Getenv("KITHLANDS_CLAIMS") == "1" || os.Getenv("KITHLANDS_CHARTER") == "1" || os.Getenv("KITHLANDS_SURVEY") == "1" {
 		p.prepared = true
 		p.orders()
 		p.vaults()
-		pilotCharter(p)
+		if os.Getenv("KITHLANDS_CLAIMS") == "1" {
+			c.visit("roads")
+			pilotTern(c, ternWest, false)
+			c.visit("brine_down")
+			pilotClaims(p, ternHart, false)
+			pierChoice(c, ternHart, ":winter")
+			c.visit("brine_back")
+		}
+		if os.Getenv("KITHLANDS_SURVEY") == "1" {
+			pilotSurveyLift(p)
+		}
+		if os.Getenv("KITHLANDS_CHARTER") == "1" {
+			pilotCharter(p)
+		}
 	}
 }
 

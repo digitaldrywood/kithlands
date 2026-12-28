@@ -12,7 +12,11 @@ The Weir and Ashfall Orchard have extra invitations after local story milestones
 
 ## Choose a crossing in Candlefen
 
-At level 3, take the Far Roads ferry and speak to Nim on Sailcloth Quay. Clear the path before you release the brake. If you miss the rescue window, return to the brake and try again. At level 4 choose which bank gets a permanent crossing.
+At level 3, take the Far Roads ferry and speak to Nim on Sailcloth Quay. Clear the path before you release the brake. If you miss the rescue window, return to the brake and try again. At level 4 choose which bank gets a permanent crossing. Find Siv in Hartwood to follow the trail of the Tern’s missing mast bill. At level 8 the winter key opens a second crossing to either Hartwood or Sootscar. Your choice is permanent.
+
+At level 10 each class has a field lesson. Springkeepers trace the source of a dye spill, Field Alchemists listen for glass under pressure, Fen Druids follow hidden roots and Oathkeepers restore shelters where you can earn rested XP.
+
+At level 7 visit Talla at the hill shrine. Survey the channel to reopen the lift, then bring back the marker at level 8. At level 9 you can challenge Vorra in the Sounding Chamber for a choice of compass settings.
 
 ## Repair Ruth’s barge
 

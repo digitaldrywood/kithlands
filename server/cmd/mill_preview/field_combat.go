@@ -860,6 +860,10 @@ func (f *fieldSession) basicSpec(e fieldEnemy) foeSpec {
 // Resolve its current phases for both the combat clock and warnings.
 func (f *fieldSession) combatSpec(e fieldEnemy) foeSpec {
 	spec := f.basicSpec(e)
+	if e.ID == surveyGuardian {
+		spec.Power += f.secondToll.survey.Power
+		spec.Phases = f.secondToll.survey.Phases
+	}
 	if f.Hunting[e.ID] > 0 {
 		t := f.economy.Hunts.bySite[e.ID]
 		spec.Phases = t.Phases
@@ -944,6 +948,11 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		return
 	}
 	if f.holdSnapclaw(e) || f.holdEcho(e) || f.holdMudfish(e) || f.holdScavenger(e) || f.holdKite(e) || f.holdGrateThief(e) || f.holdStoneMite(e) || f.holdSilkHunter(e) {
+		return
+	}
+	if e.ID == surveyGuardian && !f.surveyKeeperActive() {
+		e.HP = 0
+		e.Chasing = false
 		return
 	}
 	if e.ID == "toll_lookout" && !f.tollGuardActive() {

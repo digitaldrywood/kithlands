@@ -1,0 +1,39 @@
+{
+  "glasscase":"vale","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"utility_glasscase_cart","name":"Nell’s handcart","kind":"utility","x":10,"z":-6},
+    {"id":"utility_glasscase_bale","name":"Hawthorn shipment","kind":"utility","x":21,"z":6},
+    {"id":"utility_glasscase_chest","name":"Scoria shipment","kind":"utility","x":36,"z":-6},
+    {"id":"utility_glasscase_box","name":"Brokenwatch shipment","kind":"utility","x":61,"z":7},
+    {"id":"utility_glasscase_honey","name":"Honeyhill freight","kind":"utility","x":-62,"z":-48},
+    {"id":"utility_glasscase_briar","name":"Briarwild freight","kind":"utility","x":39,"z":40},
+    {"id":"utility_glasscase_cove","name":"Cove freight","kind":"utility","x":-22,"z":56}
+  ],
+  "class":"barrier",
+  "quest":{
+    "id":"singing_glass","name":"When the glass sings","npc":"warden","level":10,"icon":"barrier","partyGuide":"Field Alchemist · Field lesson",
+    "description":"Elin • Nell left her cart by the wheelhouse. She says the bottles started singing halfway up the road. Last time we heard that sound we lost a kiln door. Three loads went east this morning. I need to know which one to bring back.",
+    "to":"utility_glasscase_cart","goal":5,"objective":"Collect Nell’s glass tester at Wheelhouse Landing.","gold":22,"xp":48,
+    "returnNote":"Take the suspect shipping seal to Elin at Hearthvale.",
+    "readyLine":"There’s a mark under the wax. Same stamp they used on the kiln oil. You keep Nell’s tester. She’s gone back to carrying letters, and I can hardly blame her.",
+    "benefit":"Find volatile freight and salvage the sound bottles before they break.",
+    "coda":"Elin sends the suspect load back. Inspect marked freight in Honeyhill, Briarwild and Smuggler’s Cove."
+  },
+  "steps":[
+    {"site":"utility_glasscase_cart","action":"Take Nell’s tester","objective":"Find Nell’s handcart north of Wheelhouse Landing.","question":"Nell left a small glass bird in its case. A note is tucked under the beak. “Clip this onto the test hatch. Whatever you hear, keep the lid shut.”","clue":"A song means the glass is under pressure. A rattle means loose packing. Silence means all is well.","choices":["Take the bird and its case"]},
+    {"site":"utility_glasscase_bale","action":"Test the hawthorn load","objective":"Test the shipment in southern Hawthorn Glen.","question":"A row of blue bottles lies under the canvas.","clue":"Read the pressure before moving a load.","choices":["Clip the bird to the hatch"]},
+    {"site":"utility_glasscase_chest","action":"Test the scoria load","objective":"Test the shipment at the foot of Scoria Rise.","question":"The mule driver has stepped away from the box.","clue":"The seal is intact. Test through the hatch.","choices":["Clip the bird to the hatch"]},
+    {"site":"utility_glasscase_box","action":"Test the watch load","objective":"Test the shipment in southern Brokenwatch.","question":"The last load is waiting under a wool blanket.","clue":"Leave the blanket in place until the test is complete.","choices":["Clip the bird to the hatch"]},
+    {"site":"utility_glasscase_cart","action":"Mark the suspect seal","objective":"Return to Nell’s handcart and flag the load under pressure.","question":"Three wax seals lie on a shipping bill. Which load needs to go back?","clue":"Only the singing load was under pressure. {log}","choices":["Hawthorn","Scoria","Brokenwatch"]}
+  ],
+  "answers":[0,0,0,0,0],
+  "faults":["","","","","The seals are in road order. Check the bird’s song in the log."],
+  "readings":["The glass bird sings a long, sharp note.","The bird rattles in its case.","The bird stays silent."],
+  "tests":["singing","rattle","quiet"],
+  "loads":["Hawthorn","Scoria","Brokenwatch"],
+  "handle":{"action":"Secure the load","clue":"For a song, call the pressure crew. For a rattle, add packing. Leave quiet glass sealed.","choices":["Flag for the pressure crew","Add packing","Leave sealed"]},
+  "miss":"Nell’s warning tag stops you. Test the load again.",
+  "flag":"You lift the suspect seal from the bill and wrap it in Nell’s warning tag.",
+  "stores":[{"site":"utility_glasscase_honey","item":"honey","quantity":2},{"site":"utility_glasscase_briar","item":"sage","quantity":3},{"site":"utility_glasscase_cove","item":"potion","quantity":1}],
+  "recover":{"action":"Inspect marked freight","clue":"{item} can be saved. Match the bird’s warning before moving the bottles.","choices":["Call the pressure crew","Add packing","Leave sealed"]}
+}

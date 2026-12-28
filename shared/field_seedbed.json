@@ -1,0 +1,44 @@
+{
+  "seedbed":"vale","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"utility_seedbed_granary","name":"The old granary","kind":"utility","x":-42,"z":-32},
+    {"id":"utility_seedbed_row","name":"The last apple row","kind":"utility","x":-54,"z":2},
+    {"id":"utility_seedbed_wall","name":"Sunken wall","kind":"utility","x":-54,"z":18},
+    {"id":"utility_seedbed_bed","name":"The sleeping bed","kind":"utility","x":-59,"z":40},
+    {"id":"utility_seedbed_oak","name":"Forked oak","kind":"utility","x":32,"z":5},
+    {"id":"utility_seedbed_rise","name":"Root at Hunters’ Rise","kind":"utility","x":39,"z":24},
+    {"id":"utility_seedbed_hollow","name":"Root at Mossy Hollow","kind":"utility","x":29,"z":35},
+    {"id":"utility_seedbed_reed","name":"Root at Silver Reed Shrine","kind":"utility","x":36,"z":58},
+    {"id":"utility_seedbed_gate","name":"Root at Rose Arbour","kind":"utility","x":65,"z":34}
+  ],
+  "class":"bloom",
+  "quest":{
+    "id":"sisters_plot","name":"My sister’s garden","npc":"farmer","level":10,"icon":"bloom","partyGuide":"Fen Druid · Field lesson",
+    "description":"Tess • My sister used to grow little gold squashes in the cloister garden. When they tore the cloister down we lost the whole crop. I found one of her seed jars in the granary. There’s a root growing right through the lid. Can you follow it back to her plot?",
+    "to":"utility_seedbed_granary","goal":5,"objective":"Examine the seed jar east of Tess at Sunspool Farm.","gold":22,"xp":48,
+    "returnNote":"Bring the new shoot to Tess at Sunspool Farm.",
+    "readyLine":"There’s that little curl in the leaf. Wait till you taste one roasted. We used to keep the seeds in hollows under the roots. Try the forked oak in Hawthorn Glen. The roots there run almost to the marsh.",
+    "benefit":"Reveal two root paths to buried seed jars. Planting still requires Farming.",
+    "coda":"The cloister squash grows again. Follow the forked oak in Hawthorn Glen toward Hunters’ Rise or Mossy Hollow to uncover the seed jars."
+  },
+  "steps":[
+    {"site":"utility_seedbed_granary","action":"Open the seed jar","objective":"Examine the seed jar east of Tess.","question":"The jar is packed with dust. A root has grown through the lid and curled around a clay token.","clue":"One side of the token shows water. The other shows a narrow crack of light.","choices":["Lift the root without breaking it"]},
+    {"site":"utility_seedbed_row","action":"Follow the root","objective":"Find the last row in Russet Orchard south of the farm.","question":"Two roots cross under the last tree. A brittle grey strand ends at the stump. A pale thread with an open green tip slips through the wall.","clue":"A growing root has a soft tip. A dead root snaps.","choices":["Take the grey strand","Follow the pale thread"]},
+    {"site":"utility_seedbed_wall","action":"Read the garden marks","objective":"Read the marks at the sunken wall on Orchard Steps.","question":"{mark}","clue":"Tess’s sister carved her planting instructions into the stone. Read from the tip of the root toward the flower.","choices":["Copy the three marks onto the token"]},
+    {"site":"utility_seedbed_bed","action":"Wake the seedbed","objective":"Wake the bed in the southwest corner of Lantern Ruins. Follow the three marks in order.","question":"{bed}","clue":"{mark}","choices":["Add water","Let in light","Cover with moss"]},
+    {"site":"utility_seedbed_bed","action":"Divide the shoots","objective":"Take a shoot from the living bed in Lantern Ruins.","question":"A furled shoot rises beside a weathered crown. Two side shoots have little roots of their own.","clue":"Leave the growing crown intact.","choices":["Lift a rooted side shoot","Cut the crown free"]}
+  ],
+  "answers":[0,1,0,0,0],
+  "faults":["","The grey root breaks in your hand.","","The leaves close. Start again at the root tip.","The new shoots droop. Leave the crown in the soil."],
+  "marks":["Root → water → moss → light → flower","Flower ← water ← light ← moss ← root","Root → light → water → moss → flower"],
+  "patterns":[[0,2,1],[2,1,0],[1,0,2]],
+  "beds":["Three seeds sleep under last year’s leaves.","A hairline crack opens in each husk.","A green tip pushes through the seam."],
+  "saved":"A small gold flower opens on the old crown. Wrap the side shoot in moss and bring it home.",
+  "fork":{"site":"utility_seedbed_oak","action":"Read the forked roots","question":"Two pale roots leave the oak. One disappears south under Hunters’ Rise. The other runs to Mossy Hollow.","clue":"Trace each root once to reveal its buried jar.","choices":["Trace the root to Hunters’ Rise","Trace the root to Mossy Hollow"]},
+  "follow":{"action":"Follow a marked root","question":"The ground lifts in a long low ridge. Bronze leaves point toward {name}.","clue":"Follow the leaves {direction} for about {distance} m.","choices":["Uncover the next mark"]},
+  "take":{"action":"Recover a seed jar","question":"A clay jar lies under a mat of leaves.","clue":"{item}. The old gardeners left these here for the next planting.","choices":["Take the seeds"]},
+  "trails":[
+    {"via":"utility_seedbed_rise","site":"utility_seedbed_gate","item":"blossom_seed","quantity":2},
+    {"via":"utility_seedbed_hollow","site":"utility_seedbed_reed","item":"sunroot_seed","quantity":2}
+  ]
+}

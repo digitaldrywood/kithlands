@@ -136,6 +136,10 @@ func (f *fieldSession) buildVault(dir string, save []byte) error {
 	if err = f.buildLock(dir, floor); err != nil {
 		return err
 	}
+	survey, err := f.surveyFloor(dir, floor)
+	if err != nil {
+		return err
+	}
 	for key, value := range map[string]any{"areas": append(areas, pieces...), "vault": pieces, "sites": f.world.Sites, "patrols": f.world.Patrols} {
 		data[key], err = json.Marshal(value)
 		if err != nil {
@@ -146,5 +150,5 @@ func (f *fieldSession) buildVault(dir string, save []byte) error {
 	if err != nil {
 		return err
 	}
-	return json.Unmarshal(f.raw, &f.world)
+	return f.mergeRealms(realmLayer{"survey_lift", survey})
 }

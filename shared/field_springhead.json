@@ -1,0 +1,40 @@
+{
+  "springhead":"vale","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"utility_springhead_laundry","name":"Rinsing stones","kind":"utility","x":-10,"z":10},
+    {"id":"utility_springhead_drain","name":"The wheel drain","kind":"utility","x":-12,"z":-3},
+    {"id":"utility_springhead_pine","name":"Blackpine ditch","kind":"utility","x":-10,"z":-29},
+    {"id":"utility_springhead_fork","name":"Reed Run culvert","kind":"utility","x":-19,"z":-37},
+    {"id":"utility_springhead_vat","name":"Fallen dye tub","kind":"utility","x":-21,"z":-54},
+    {"id":"utility_springhead_sun","name":"Mason’s well","kind":"utility","x":-30,"z":-41},
+    {"id":"utility_springhead_copper","name":"Copper well","kind":"utility","x":40,"z":-22},
+    {"id":"utility_springhead_sedge","name":"Fisher’s well","kind":"utility","x":16,"z":31}
+  ],
+  "class":"spring",
+  "quest":{
+    "id":"dyers_daughter","name":"Blue hands","npc":"warden","level":10,"icon":"mend","partyGuide":"Springkeeper · Field lesson",
+    "description":"Elin • The washerwomen brought their little ones in this morning. Every pair of hands was blue. The miller says it’s the cold. It’s high summer, for pity’s sake. Will you start at the washing stones south of the mill and see what’s coming down the river?",
+    "to":"utility_springhead_laundry","goal":5,"objective":"Collect a stained rag from the washing stones on Roundroot Lane.","gold":22,"xp":48,
+    "returnNote":"Show Elin the rag and the broken tap at Hearthvale.",
+    "readyLine":"My mother used to dye our shirts in that tub. I’ll ask the dyers to move the yard away from the water. Take my spare dipper. A good Springkeeper can tell which wells need tending just by looking at the waterline.",
+    "benefit":"Spot tainted wells and restore a small supply of drinking water.",
+    "coda":"The wash comes out clean. Test the wells at Sunspool Farm, Copper Saddle and Sedgewater for a drink on the road."
+  },
+  "steps":[
+    {"site":"utility_springhead_laundry","action":"Rinse a white cloth","objective":"Collect a stained rag from the washing stones on Roundroot Lane.","question":"The top of the rag is still white. A bright blue band runs across the wet end.","clue":"Keep half the rag dry. Compare the stain to water upstream.","choices":["Fold the rag around a clean strip"]},
+    {"site":"utility_springhead_drain","action":"Check the mill drain","objective":"Compare the water above and below the wheel drain by the Old Mill.","question":"Clear water drips from the wheel housing. The river is blue on both sides of the drain.","clue":"A drain can only stain water below it.","choices":["Plug the wheel drain","Keep walking upstream"]},
+    {"site":"utility_springhead_pine","action":"Test the pine ditch","objective":"Read the runoff in the ditch north through Blackpine Weald.","question":"A coppery film floats in the ditch. It leaves orange specks on the rag. The river beyond stains the cloth blue.","clue":"Compare the ditch stain with the wash water.","choices":["Leave the ditch open and follow the blue stain","Divert the ditch into the fields"]},
+    {"site":"utility_springhead_fork","action":"Trace the feeder","objective":"Compare both feeders at the Reed Run culvert to the northwest.","question":"{sample}","clue":"The stained branch runs down from the Mirrormere. Isolate its feeder before removing the tub.","choices":["Close the left sluice","Close the right sluice"]},
+    {"site":"utility_springhead_vat","action":"Secure the dye tub","objective":"Find the dye tub on the west side of Whispering Hollow.","question":"The tub is wedged in the spring. Every time it rocks, dye trickles from a cracked tap.","clue":"A dry catch basin lies uphill. A tapered bung hangs from the rim.","choices":["Pull out the tap first","Plug the leak and roll the tub into the dry basin"]}
+  ],
+  "answers":[0,1,0,0,1],
+  "faults":["","The water above the wheel stays blue.","That would flood the turnips.","Blue water still trickles through. Compare the cloths again.","A blue bead forms on the tap. Plug it before you move the tub."],
+  "samples":["The left cloth turns blue. The right one stays white.","The right cloth turns blue. The left one stays white."],
+  "fixed":"The spring runs clear again. The cracked tap comes away in your hand.",
+  "draw":{"action":"Draw spring water","question":"Clear water laps at the lower ring.","clue":"Draw one flask. Leave the rest for the next traveller.","choices":["Fill a flask"]},
+  "clean":{"action":"Tend the tainted well","question":"A blue stain circles the upper stones. The catch basin is leaking into the well.","clue":"Seal the catch basin to restore this well.","choices":["Seal the basin and clear the channel"]},
+  "empty":{"action":"Check the waterline","question":"The bucket rests on the bottom.","clue":"The spring needs {seconds} seconds to fill the well.","choices":["Leave the bucket"]},
+  "wells":["utility_springhead_sun","utility_springhead_copper","utility_springhead_sedge"],
+  "water":"water","refill":300,
+  "cleared":"The blue sheen fades. The well is ready."
+}

@@ -121,6 +121,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initWage(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initCloisterSide(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initPlumb(dir); err != nil {
 		return nil, err
 	}
@@ -167,6 +170,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		return nil, err
 	}
 	if err = f.initGrovewalk(dir); err != nil {
+		return nil, err
+	}
+	if err = f.initFenSide(dir); err != nil {
 		return nil, err
 	}
 	if err = f.initSecondToll(dir); err != nil {

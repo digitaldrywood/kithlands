@@ -72,6 +72,21 @@ func (f *fieldSession) checkPierSupply() error {
 	if len(p.Jobs) != 3 || !valid(p.Run) || !site(p.Desk) || !site(p.Stall) || p.Bills == "" || p.Unload == "" || p.Open == "" || p.Counter == "" || p.Empty == "" {
 		return fmt.Errorf("invalid second pier freight run")
 	}
+	for _, j := range f.secondToll.tern.Jobs {
+		if !valid(j.Quest) || !f.wild.Wilderness.inside(f.place(j.Quest.NPC).point) {
+			return fmt.Errorf("invalid Tern quest %q", j.Quest.ID)
+		}
+		for _, s := range j.Steps {
+			if !strings.HasPrefix(s.Site, "toll_pier_ice_") || f.place(s.Site).Kind != "toll" || !f.wild.Wilderness.inside(f.place(s.Site).point) {
+				return fmt.Errorf("invalid Tern step %q", s.Site)
+			}
+		}
+	}
+	for _, id := range []string{ternEast, ternWest, ternHart, ternForge} {
+		if !site(id) || !f.wild.Wilderness.inside(f.place(id).point) {
+			return fmt.Errorf("missing berth %s", id)
+		}
+	}
 	for _, q := range f.secondToll.walk.Quests {
 		if !valid(q) {
 			return fmt.Errorf("invalid winch quest %q", q.ID)

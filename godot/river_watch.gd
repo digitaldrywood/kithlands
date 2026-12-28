@@ -137,6 +137,51 @@ func marker(site: Dictionary, wood: Material) -> Node3D:
 				for y in [.75, 1.3]:
 					c.slab(base + Vector3(0., y, .13), Vector3(.8, .06, .06), METAL)
 				c.beam(base + Vector3(-.24 * side, .88, .23), base + Vector3(-.24 * side, 1.18, .23), .055, ROPE)
+		"toll_chart_sight", "toll_chart_low":
+			var stand := Vector3.UP * 1.24
+			for i in 3:
+				var leg := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 3.)
+				c.beam(leg * .39 + Vector3.UP * .03, stand, .064, OAK, .045)
+				c.beam(leg * .31 + Vector3.UP * .27, Vector3.UP * .56, .026, METAL)
+			var axis := Vector3(-.89, -.24, .47) if site.id == "toll_chart_sight" else Vector3(.76, .17, -.65)
+			c.beam(stand - axis * .46, stand + axis * .56, .094, "a27234", .156, 12)
+			c.beam(stand + axis * .53, stand + axis * .61, .171, "f2c368", .171, 12)
+			c.beam(stand + axis * .61, stand + axis * .62, .14, "467787", .14, 12)
+			for i in 3:
+				c.beam(stand - axis * (.15 * i), stand - axis * (.15 * i + .063), .142, METAL, .137, 12)
+		"toll_chart_chain", "toll_chart_lift":
+			c.slab(Vector3.UP * .09, Vector3(1.53, .18, 1.21), OAK)
+			for side in [-1., 1.]:
+				for z in [-.47, .47]:
+					var start := Vector3(.63 * side, .12, z)
+					c.beam(start, start + Vector3.UP * 1.97, .077, OAK)
+					for y in [.31, 1.81]:
+						c.beam(start + Vector3.UP * y, start + Vector3.UP * (y + .088), .098, METAL)
+				c.slab(Vector3(0., 2.09, .47 * side), Vector3(1.54, .142, .16), EDGE)
+				for row in 3:
+					c.slab(Vector3(.648 * side, .29 + .22 * row, 0.), Vector3(.091, .17, .887), EDGE)
+			c.beam(Vector3(-.59, 1.78, 0.), Vector3(.59, 1.78, 0.), .118, METAL)
+			for ring in 7:
+				var link := Vector3(0., .55 + ring * .182, 0.)
+				var span := (Vector3.RIGHT if ring % 2 else Vector3.BACK) * .073
+				for side in [-1., 1.]:
+					c.beam(link + span * side, link + span * side + Vector3.UP * .208, .031, "b38347")
+				c.beam(link - span, link + span, .036, METAL)
+			c.beam(Vector3.UP * .14, Vector3.UP * .56, .22, METAL, .18)
+			c.beam(Vector3(0., .45, .12), Vector3(.35, .9, .53), .046, ROPE)
+		"toll_chart_plate", "toll_chart_tally":
+			c.slab(Vector3.UP * .45, Vector3(.92, .9, .55), "495861")
+			c.slab(Vector3.UP * .954, Vector3(1.07, .124, .66), "89734b")
+			for side in [-1., 1.]:
+				c.slab(Vector3(.223 * side, 1.285, 0.), Vector3(.414, .546, .082), "d6ac5a")
+				for row in 5:
+					c.slab(Vector3(.223 * side, 1.164 + .061 * row, .047), Vector3(.26, .023, .016), "6b4026")
+				c.beam(Vector3(.223 * side, 1.48, .043), Vector3(.223 * side, 1.48, .062), .044, METAL)
+		"toll_chart_bell":
+			c.beam(Vector3.ZERO, Vector3.UP * .76, .375, "454d54", .196, 10)
+			c.beam(Vector3.UP * .75, Vector3.UP * .84, .327, "e9bc62", .327, 12)
+			c.beam(Vector3(-.14, .91, 0.), Vector3(.24, 1.76, 0.), .063, OAK)
+			c.beam(Vector3(.07, 1.79, 0.), Vector3(.376, 1.66, 0.), .144, "c6a362", .136, 8)
 		"shift_ropewalk":
 			for side in [-1., 1.]:
 				var foot := Vector3(.91 * side, 0., 0.)
