@@ -181,6 +181,15 @@ func (f *fieldSession) readiness(s fieldSkill) fieldSkill {
 // The key follows the hero through handoffs and roster changes. Defensive
 // reactions and items omit Recovery so they remain immediately available.
 func (f *fieldSession) tickCooldowns(dt float64) {
+	for i, id := range f.Lineup[:f.Progress.Size] {
+		if left := f.Cooldowns["poison:"+id]; left > 0 && f.Progress.HP[i] > 1 {
+			ticks := int(math.Ceil(left/3)) - int(math.Ceil(max(0, left-dt)/3))
+			if ticks > 0 {
+				damage := max(1, (f.member(f.Progress, i).MaxHP+25)/50)
+				f.Progress.HP[i] = max(1, f.Progress.HP[i]-ticks*damage)
+			}
+		}
+	}
 	for id, t := range f.Cooldowns {
 		f.Cooldowns[id] = max(0, t-dt)
 	}
@@ -1326,6 +1335,9 @@ func (f *fieldSession) hitValue(e *foeState, victim, hp, power int, heavy, guard
 	if guarded {
 		amount = max(1, amount/4)
 	}
+	if f.Cooldowns["curse:"+f.Lineup[victim]] > 0 {
+		amount += (amount + 2) / 5
+	}
 	return f.mitigate(victim, hp, amount, heavy, guarded, balance)
 }
 
@@ -1338,6 +1350,14 @@ func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast
 	}
 	amount = min(amount, f.Progress.HP[victim])
 	f.Progress.HP[victim] -= amount
+	if heavy && amount > 0 && f.Progress.HP[victim] > 0 && e.Level >= 4 && !f.guarded(victim) && !f.Contract.owns(e.ID) && f.Cooldowns["wound:"+f.Lineup[victim]] <= 0 {
+		if kind := f.afflictions[e.Kind]; kind != "" {
+			key := kind + ":" + f.Lineup[victim]
+			if f.Cooldowns[key] <= 0 {
+				f.Cooldowns[key] = 12
+			}
+		}
+	}
 	if amount > 0 && f.supply.Cast != "" && f.supply.hero == f.Lineup[victim] {
 		f.stopSupply()
 	}

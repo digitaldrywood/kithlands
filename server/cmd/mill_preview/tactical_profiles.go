@@ -24,6 +24,7 @@ type tacticProfile struct {
 	Avoid     bool     `json:"avoid"`
 	Damage    bool     `json:"damage"`
 	Rebuff    bool     `json:"rebuff"`
+	Dispel    bool     `json:"dispel"`
 	Moves     []string `json:"moves"`
 }
 

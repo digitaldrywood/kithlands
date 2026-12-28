@@ -27,9 +27,6 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err := f.initRoster(dir); err != nil {
 		return nil, err
 	}
-	if err := f.initBlessings(dir); err != nil {
-		return nil, err
-	}
 	raw, err := os.ReadFile(filepath.Join(dir, "field_world.json"))
 	if err != nil {
 		return nil, err
@@ -49,6 +46,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		return nil, err
 	}
 	if err = json.Unmarshal(rules, &f.rules); err != nil {
+		return nil, err
+	}
+	if err := f.initBlessings(dir); err != nil {
 		return nil, err
 	}
 	for _, card := range careerCards(f.heroes) {
@@ -989,6 +989,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	f.interact()
 	f.grow()
 	if dtGather > 0 && !c.Init && c.Action == "" && c.Order == nil && c.Leader == nil && c.Target == "" {
+		f.autoDispel()
 		f.maintainBlessings()
 	}
 	frame := f.frame(c.Init)
@@ -1005,7 +1006,39 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	return frame
 }
 
+var ailments = [...]string{"poison", "curse", "disease"}
+
 func (f *fieldSession) partyEffects(frame *fieldFrame) {
+	for i := range frame.Party {
+		m := &frame.Party[i]
+		id := f.Lineup[i]
+		b := f.blessings[f.hero(id).ClassID]
+		if len(b.Dispels) > 0 && f.heroLevel(id) >= b.level {
+			m.Dispels = strings.Join(b.Dispels, ", ")
+		}
+		if m.HP <= 0 {
+			continue
+		}
+		for _, kind := range ailments {
+			left := f.Cooldowns[kind+":"+id]
+			if left <= 0 {
+				continue
+			}
+			effect := memberEffect{Harmful: true, Seconds: int(math.Ceil(left))}
+			switch kind {
+			case "poison":
+				effect.Name, effect.Icon = "Poison · Lose 2% health every 3s", "leech"
+			case "curse":
+				effect.Name, effect.Icon = "Curse · Take 20% more damage", "chain"
+			case "disease":
+				effect.Name, effect.Icon = "Disease · Receive 30% less healing", "roots"
+			}
+			m.Effects = append(m.Effects, effect)
+		}
+		if m.Wound > 0 {
+			m.Effects = append(m.Effects, memberEffect{Name: fmt.Sprintf("Wound · Healing reduced by %d%%", m.HealLoss), Icon: "slash", Harmful: true, Seconds: int(math.Ceil(m.Wound))})
+		}
+	}
 	for _, b := range frame.Benefits {
 		if b.Seconds <= 0 {
 			continue
@@ -1019,7 +1052,7 @@ func (f *fieldSession) partyEffects(frame *fieldFrame) {
 			if m.HP <= 0 || target != "" && target != f.Lineup[i] || b.ID == "shield" && !f.guarded(i) {
 				continue
 			}
-			m.Effects = append(m.Effects, memberEffect{b.Name, b.Icon, b.Seconds})
+			m.Effects = append(m.Effects, memberEffect{Name: b.Name, Icon: b.Icon, Seconds: b.Seconds})
 		}
 	}
 }

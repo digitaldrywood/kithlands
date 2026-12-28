@@ -142,6 +142,9 @@ type impactParty [enemyID]impactSequence
 
 func (seq *impactSequence) afterWound(f *fieldSession, j, amount int, elapsed float64) int {
 	id := f.Lineup[j]
+	if f.Cooldowns["disease:"+id] > elapsed {
+		amount = woundHealing(amount, 30)
+	}
 	if max(seq.deepUntil, f.Cooldowns["deep:"+id]) > elapsed {
 		return woundHealing(amount, f.rules.Resonance.RepeatPercent)
 	}

@@ -105,6 +105,7 @@ func _process(delta: float) -> void:
 				for slot in ["normal", "boss"]:
 					key += profiles.summary(member.role, member.tactic[slot]) + str(member.tactic[slot].evade)
 					key += str(member.tactic[slot].get("rebuff", false))
+					key += str(member.tactic[slot].get("dispel", false))
 		if key != signature:
 			signature = key
 			refresh()
@@ -410,8 +411,15 @@ func _quick(m: Dictionary, leading: bool) -> void:
 			bottom.position.y = rect.position.y + 42
 			bottom.size.y = 37
 		var status := card.tooltip_text if card.disabled else card.tooltip_text + "   ·   " + dodge
-		if not card.disabled and m.tactic[slot].get("rebuff", false):
-			status += "   ·   Rebuff paused" if m.tactic[slot].cooldowns == "hold" else "   ·   Rebuff on"
+		if not card.disabled:
+			var assists := PackedStringArray()
+			if m.tactic[slot].get("rebuff", false):
+				assists.append("Rebuff")
+			if m.get("dispels", "") and m.tactic[slot].get("dispel", false):
+				assists.append("Dispel")
+			if not assists.is_empty():
+				status += "   ·   " + " + ".join(assists)
+				status += " paused" if m.tactic[slot].cooldowns == "hold" else " on"
 		card.accessibility_name = status
 		_label(status, top, 23 if tall else 16)
 		var detail := _label(slot.capitalize() if card.disabled else profiles.summary(m.role, m.tactic[slot]), bottom, 21 if tall else 15)
@@ -484,6 +492,8 @@ func _solo_portrait(member: Dictionary) -> void:
 	_card("Open roster", Rect2(20, 378, column_width - 40, 78), _roster, true)
 	if member.tactic.has("normal") and member.hp > 0:
 		var hint_text := "Auto rebuff works while you lead. Other orders apply after handoff."
+		if member.get("dispels", ""):
+			hint_text = "Auto rebuff and dispel work while you lead."
 		var explanation := _label(hint_text, Rect2(12, 480, column_width - 24, 98), 20)
 		explanation.add_theme_font_size_override("font_size", 23)
 		var saving: bool = not game.link.pending_profile.is_empty()
@@ -523,7 +533,7 @@ func refresh() -> void:
 	var m: Dictionary = party[index]
 	var line: String = m.class_name + "   ·   " + m.role
 	if index == int(game.state.leader) and party.size() > 1 and m.hp > 0 and m.tactic.has("normal"):
-		line += "   ·   Auto rebuff works while leading"
+		line += "   ·   Rebuff and dispel work while leading" if m.get("dispels", "") else "   ·   Auto rebuff works while leading"
 	elif m.has("post"):
 		line += "   ·   Holding position disables dodging"
 	_label(line, Rect2(0, 139, width, 34), 18)

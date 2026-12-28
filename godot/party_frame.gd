@@ -710,7 +710,8 @@ static func draw_effects(hud, rect: Rect2, member: Dictionary, height: int) -> v
 	for index in effects.size():
 		var effect: Dictionary = effects[index]
 		var left := int(effect.seconds)
-		var urgent := left <= 10
+		var harmful: bool = effect.get("harmful", false)
+		var urgent := harmful or left <= 10
 		var tone := Color("ffaf75") if urgent else Color("b3eadc")
 		var cell := Rect2(rect.position.x + 6 + (index % 8) * width, start + floorf(index / 8.) * 30., width - 2, 26)
 		var icon := Rect2(cell.position + Vector2(1, 1), Vector2(24, 24))
@@ -718,9 +719,17 @@ static func draw_effects(hud, rect: Rect2, member: Dictionary, height: int) -> v
 		if compact:
 			icon.position.x = floorf(cell.get_center().x - 12)
 			clock = Rect2(cell.position + Vector2(0, 13), Vector2(cell.size.x, 14))
-		hud._box(cell, Color("bb7246") if urgent else Color("446863"), Color("081a22"), 3)
+		if harmful:
+			tone = Color("ffddda")
+			hud._box(cell, Color("ff6055"), Color("531620"), 3)
+		else:
+			hud._box(cell, Color("bb7246") if urgent else Color("446863"), Color("081a22"), 3)
 		var art: Texture2D = hud.ICONS.get(effect.icon, hud.ART.get(effect.icon, hud.ART.food))
 		hud.canvas.draw_texture_rect(art, icon, false)
+		if harmful:
+			var corner := icon.position + Vector2(5, 5)
+			hud.canvas.draw_circle(corner, 5, Color("bd2123"))
+			hud.canvas.draw_line(corner - Vector2(3, 0), corner + Vector2(3, 0), Color.WHITE, 2)
 		if compact:
 			hud.canvas.draw_rect(clock, Color("08121dde"))
 		hud._text(clock, effect_time(left, compact), 12, tone)

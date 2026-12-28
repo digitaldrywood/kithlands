@@ -299,12 +299,14 @@ type impactNotice struct {
 }
 
 type memberEffect struct {
+	Harmful bool   `json:"harmful,omitempty"`
 	Name    string `json:"name"`
 	Icon    string `json:"icon"`
 	Seconds int    `json:"seconds"`
 }
 
 type fieldMember struct {
+	Dispels      string         `json:"dispels,omitempty"`
 	Effects      []memberEffect `json:"effects,omitempty"`
 	lethalAt     float64
 	Aid          *fieldAid `json:"aid,omitempty"`
@@ -602,6 +604,7 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
+	afflictions       map[string]string
 	blessings         map[string]blessingDef
 	blockedSeconds    float64
 	bracedTraps       map[string]*patrolTrap

@@ -205,6 +205,9 @@ func (f *fieldSession) tideHealing(owner, target, hp int, delay float64, balance
 	}
 	amount := f.rules.Ancestry[f.Lineup[owner]].Pulse
 	id := f.Lineup[target]
+	if left := f.Cooldowns["disease:"+id]; left > 0 && !expiresBeforeImpact(left, delay) {
+		amount = woundHealing(amount, 30)
+	}
 	if left := f.Cooldowns["wound:"+id]; left > 0 && !expiresBeforeImpact(left, delay) {
 		percent := f.rules.Resonance.WoundPercent
 		if deep := f.Cooldowns["deep:"+id]; deep > 0 && !expiresBeforeImpact(deep, delay) {

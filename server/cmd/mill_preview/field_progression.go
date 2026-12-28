@@ -178,6 +178,9 @@ func woundHealing(amount, percent int) int {
 
 func (f *fieldSession) afterWound(target, amount int) int {
 	id := f.Lineup[target]
+	if f.Cooldowns["disease:"+id] > 0 {
+		amount = woundHealing(amount, 30)
+	}
 	if f.Cooldowns["wound:"+id] <= 0 {
 		return amount
 	}

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Harmful effects and healer profiles
+
+[Browser check with three affected heroes](proofs/expedition-dispel-p33coXQZ/dispels.webp) uses a separate save seeded with disease on Alden, poison on Rook and a curse on Mira. Enabling Auto dispel on Mira’s Normal profile removed Alden’s disease first. Rook’s poison and Mira’s curse were still visible during recovery. Boss stayed off.
+
+Go tests cover enemy hits, guard, expiry, class restrictions, spell costs, save restoration, urgent healing and range. A guardian regression caught disease stacking with a scripted wound. Contract fights retain their existing wound rules.
+
 ## December 28 · Party buff timers and automatic renewal
 
 [Three-person browser check](proofs/expedition-rebuff-w2Xro0OU/buffs.webp) shows the original effects, Party Orders, the leader’s Normal toggle and the resulting timers after casting. The disposable save recorded Normal on and Boss off. Each living party member gained a separate five-minute blessing alongside the existing meal and healer blessing.

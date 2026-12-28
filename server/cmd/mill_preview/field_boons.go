@@ -100,6 +100,7 @@ func (f *fieldSession) boonCards() []boonCard {
 }
 
 type blessingDef struct {
+	Dispels []string
 	gearStats
 	Name, Icon, Family   string
 	level, cost, seconds int
@@ -121,6 +122,7 @@ func (f *fieldSession) initBlessings(dir string) error {
 	var table struct {
 		Level, Cost, Seconds int
 		Recovery             float64
+		Afflictions          map[string]string
 		Classes              map[string]blessingDef
 	}
 	if err := json.Unmarshal(raw, &table); err != nil {
@@ -130,7 +132,18 @@ func (f *fieldSession) initBlessings(dir string) error {
 	if table.Level < 1 || table.Cost < 1 || table.Cost > fieldMaxMana || table.Seconds < 60 || table.Seconds%60 != 0 || table.Recovery <= 0 || len(table.Classes) != len(classes) {
 		return fmt.Errorf("invalid blessing rules")
 	}
+	for kind, status := range table.Afflictions {
+		if _, ok := f.rules.Foes[kind]; !ok || !slices.Contains(ailments[:], status) {
+			return fmt.Errorf("invalid affliction for %q", kind)
+		}
+	}
+	f.afflictions = table.Afflictions
 	for id := range classes {
+		for _, status := range table.Classes[id].Dispels {
+			if !slices.Contains(ailments[:], status) {
+				return fmt.Errorf("invalid dispel for %q", id)
+			}
+		}
 		b := table.Classes[id]
 		if b.Name == "" || b.Icon == "" || b.Family == "" || b.Power < 0 || b.Armor < 0 || b.Mana < 0 || b.gearStats == (gearStats{}) {
 			return fmt.Errorf("invalid blessing for %q", id)

@@ -92,6 +92,7 @@ func _settings(source: Dictionary) -> Dictionary:
 	for key in ["mana", "threat", "heal", "base"]:
 		settings[key] = int(settings[key])
 	settings.rebuff = source.get("rebuff", false)
+	settings.dispel = source.get("dispel", false)
 	if settings.get("moves") == null:
 		settings.moves = []
 	return settings
@@ -159,7 +160,7 @@ func _number(key: String, label: String, bounds: Rect2) -> void:
 
 func _flag(key: String, title: String, bounds: Rect2) -> Button:
 	return panel._card(
-		title + ("   On" if draft[key] else "   Off"),
+		title + ("\n" if bounds.size.x < 150 and bounds.size.y >= 64 else "   ") + ("On" if draft[key] else "Off"),
 		bounds,
 		_change.bind(key, not draft[key]),
 		draft[key]
@@ -262,12 +263,19 @@ func _limits(member: Dictionary, y: float, row_step: float, control_height: int)
 	else:
 		_number("threat", "Threat cap", panel._row(1, 2, y, control_height))
 	y += row_step
-	_flag("damage", "Damage" if panel.tall else "Deal damage", panel._row(0, 3, y, control_height + 2))
-	_flag("evade", "Dodge" if panel.tall else "Dodge blasts", panel._row(1, 3, y, control_height + 2))
-	var rebuff := _flag("rebuff", "Rebuff" if panel.tall else "Auto rebuff", panel._row(2, 3, y, control_height + 2))
+	var dispels: String = member.get("dispels", "")
+	var columns := 3 if dispels.is_empty() else 4
+	_flag("damage", "Damage" if panel.tall else "Deal damage", panel._row(0, columns, y, control_height + 2))
+	_flag("evade", "Dodge" if panel.tall else "Dodge blasts", panel._row(1, columns, y, control_height + 2))
+	var rebuff := _flag("rebuff", "Rebuff" if panel.tall else "Auto rebuff", panel._row(2, columns, y, control_height + 2))
 	rebuff.accessibility_name = "Auto rebuff " + ("on" if draft.rebuff else "off")
 	rebuff.accessibility_description = REBUFF_HINT + " Hold pauses rebuffing. Boss only waits for a boss fight."
 	rebuff.tooltip_text = rebuff.accessibility_description
+	if dispels:
+		var dispel := _flag("dispel", "Dispel" if panel.tall else "Auto dispel", panel._row(3, columns, y, control_height + 2))
+		dispel.accessibility_name = "Auto dispel " + ("on" if draft.dispel else "off")
+		dispel.accessibility_description = "Remove %s from nearby allies or yourself. Hold pauses dispels." % dispels
+		dispel.tooltip_text = dispel.accessibility_description
 	y += row_step
 	if not tank:
 		_flag("avoid", "Avoid aggro", panel._row(0, 2, y, control_height + 2))
@@ -365,6 +373,12 @@ func draw(member: Dictionary) -> void:
 			hint = "Hold pauses auto rebuff."
 		elif draft.cooldowns == "boss":
 			hint = "Auto rebuff waits for a boss fight."
+	if member.get("dispels", ""):
+		hint = "Dispels   ·   " + member.dispels
+		if draft.dispel and draft.cooldowns == "hold":
+			hint += "   ·   Paused"
+		elif draft.dispel and draft.cooldowns == "boss":
+			hint += "   ·   Boss only"
 	if tall and not panel.across and panel.game.hud.touch and panel.game.hud.touch_width <= 540.:
 		_phone(member, target, hint)
 		return

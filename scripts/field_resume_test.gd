@@ -77,6 +77,7 @@ func _check_solo_orders() -> void:
 	host.state = {"party": [member, member, member], "skills": []}
 	for role in ["Healer", "Tank", "DPS"]:
 		member.role = role
+		member.dispels = "Poison, Disease" if role == "Healer" else ""
 		for skills in [false, true]:
 			orders.profiles.edit(orders, "alden", "boss")
 			orders.profiles._tab(skills)
@@ -104,6 +105,17 @@ func _check_solo_orders() -> void:
 	assert(orders.profiles.draft.rebuff)
 	orders.profiles.edit(orders, "alden", "boss")
 	assert(not orders.profiles.draft.rebuff)
+	assert(not orders.page.get_children().any(func(node): return node is Button and node.text.begins_with("Dispel")))
+	member.role = "Healer"
+	member.dispels = "Poison, Disease"
+	orders.profiles.edit(orders, "alden", "normal")
+	assert(not orders.profiles.draft.dispel)
+	var dispels := orders.page.get_children().filter(func(node): return node is Button and node.text.begins_with("Dispel"))
+	assert(dispels.size() == 1 and dispels[0].tooltip_text.contains(member.dispels))
+	dispels[0].pressed.emit()
+	assert(orders.profiles.draft.dispel and not plan.has("dispel"))
+	orders.profiles.edit(orders, "alden", "boss")
+	assert(not orders.profiles.draft.dispel)
 	for item in [orders.page, orders.trigger, orders.hint, orders.curtain, orders, host]:
 		item.free()
 

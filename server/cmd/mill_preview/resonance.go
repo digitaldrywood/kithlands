@@ -34,6 +34,9 @@ func (f *fieldSession) woundPercent(id string) int {
 }
 
 func (f *fieldSession) clearWound(id string) {
+	for _, kind := range ailments {
+		delete(f.Cooldowns, kind+":"+id)
+	}
 	delete(f.Cooldowns, "wound:"+id)
 	delete(f.Cooldowns, "deep:"+id)
 }

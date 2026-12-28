@@ -3,6 +3,7 @@
   "cost": 12,
   "seconds": 300,
   "recovery": 1.5,
+  "afflictions": {"slime":"poison", "bat":"disease", "goblin":"curse", "archivist":"curse"},
   "classes": {
     "cleave":  {"name":"Watchman’s Knot", "icon":"ward",    "family":"Guard",   "armor":3},
     "ward":    {"name":"Granite Skin",    "icon":"bedrock", "family":"Guard",   "armor":3},
@@ -12,9 +13,9 @@
     "flame":   {"name":"Coalheart",       "icon":"spark",   "family":"Might",   "power":2},
     "frost":   {"name":"Rime Edge",       "icon":"frost",   "family":"Might",   "power":2},
     "song":    {"name":"Marching Air",    "icon":"song",    "family":"Clarity", "mana":1},
-    "spring":  {"name":"Stillwater",      "icon":"mend",    "family":"Clarity", "mana":1},
-    "bloom":   {"name":"Sap Rising",      "icon":"bloom",   "family":"Clarity", "mana":1},
-    "barrier": {"name":"Glass Veil",      "icon":"barrier", "family":"Guard",   "armor":3},
-    "oath":    {"name":"Pilgrim’s Vow",   "icon":"oath",    "family":"Guard",   "armor":3}
+    "spring":  {"name":"Stillwater",      "icon":"mend",    "family":"Clarity", "mana":1, "dispels":["disease","curse"]},
+    "bloom":   {"name":"Sap Rising",      "icon":"bloom",   "family":"Clarity", "mana":1, "dispels":["poison","curse"]},
+    "barrier": {"name":"Glass Veil",      "icon":"barrier", "family":"Guard",   "armor":3, "dispels":["curse","disease"]},
+    "oath":    {"name":"Pilgrim’s Vow",   "icon":"oath",    "family":"Guard",   "armor":3, "dispels":["poison","disease"]}
   }
 }

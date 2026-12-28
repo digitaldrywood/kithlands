@@ -100,7 +100,7 @@ func (f *fieldSession) mendTimers(delay float64) map[string]float64 {
 	}
 	var timers map[string]float64
 	for _, id := range f.Lineup[:f.Progress.Size] {
-		for _, key := range []string{"wound:" + id, "deep:" + id} {
+		for _, key := range []string{"wound:" + id, "deep:" + id, "disease:" + id} {
 			if left := f.Cooldowns[key]; left > 0 && expiresBeforeImpact(left, delay) {
 				if timers == nil {
 					timers = maps.Clone(f.Cooldowns)
