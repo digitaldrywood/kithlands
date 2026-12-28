@@ -181,3 +181,15 @@ func TestSecondToll(t *testing.T) {
 		})
 	}
 }
+
+func TestSecondTollBoarding(t *testing.T) {
+	f := marchingTrio(t)
+	f.Foes = nil
+	f.warp(f.place("market").point)
+	ferry := f.place("roads")
+	if host := f.hostAt(ferry.point); host.ID != "" {
+		t.Fatal("ferry click intercepted by", host.ID)
+	}
+	pulse(f, fieldCommand{Go: true, point: ferry.point})
+	waitFor(t, f, func() bool { return f.near(ferry) })
+}

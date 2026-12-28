@@ -994,6 +994,11 @@ func refresh(data: Dictionary) -> void:
 			not data.combat and not data.get("gathering")
 		):
 			options.append(option)
+	if not data.combat and tracked and not data.get("gathering"):
+		for i in options.size():
+			if _tracked_option(options[i]):
+				options.push_front(options.pop_at(i))
+				break
 	gather_focus.prioritize(data, sites, options)
 	_prioritize_arrival()
 	var storage: Dictionary = data.get("storage", {})
@@ -1312,7 +1317,13 @@ func _refresh_bar() -> void:
 			slots[i].queue_redraw()
 
 
+func _tracked_option(option: Dictionary) -> bool:
+	return tracked.get("action") == "use:" + option.id or tracked.get("next_site") == option.id
+
+
 func _action_context() -> String:
+	if options and _tracked_option(options[0]):
+		return "objective:" + options[0].id
 	if foe:
 		return foe.id
 	if touch and prompt_scale > 1. and options.size() >= 3:
@@ -1331,11 +1342,11 @@ func _can_fold_actions() -> bool:
 			or option.get("trade_helper") or option.get("missing_trade")
 		):
 			return false
-		if option.id == tracked.get("next_site") or tracked.get("action") == "use:" + option.id:
+		if _tracked_option(option):
 			return false
 		if option.id in ["@roster", "@mail", "@vault"]:
 			continue
-		if sites.get(option.id, {}).get("kind") not in ["gather", "plant", "rest"]:
+		if sites.get(option.id, {}).get("kind") not in ["gather", "plant", "rest", "fish", "herbs", "mine"]:
 			return false
 	return true
 

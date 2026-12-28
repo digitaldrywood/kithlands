@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · A supplier for the second pier
+
+Z01.14–17 and TR02.B are integrated. [Browser views](proofs/expedition-suppliers-4ldQG67I/suppliers.webp) show the rescue post, kiln, crew and stall. F favors the tracked job over unrelated nearby work. More retains the other choices. TR01.B and TR03.B passed isolated tests above the cap and await playable routes.
+
+Run TestPilotPierRoute with KITHLANDS_PIER=1 and TestFounderKiln with KITHLANDS_KILN=1. A fresh party took 137.4 simulated seconds for the pier segment. Alden reached personal level 12, company level 13 and finished the kiln order in 5,941 simulated seconds from creation, including 1,042 seconds in combat. Across 287 encounters health never fell below 41%. Review party pressure and the 2,839 gold surplus before increasing the cap. These automated routes add no human play hours.
+
 ## December 28 · Eight return journeys
 
 H02–H09 now offer .04–.06 at fixed levels 4–6 after completing the local mystery. [Eight browser views](proofs/expedition-returns-zjKpjVkL/returns.webp) show the branch flue, white meadow, vote, lift, rehearsal, court, moving porches and service bench. The installations follow terrain height, including a 1.23 m rise in the meadow. The Mac smoke run passed after moving scene construction into the region that owns the props and handling absent bee and nursery state.

@@ -1865,6 +1865,8 @@ func receive(data: Dictionary) -> void:
 		var marker = markers[id]
 		var site: Dictionary = sites[id]
 		var cue := errand if id == errand.get("host") else QuestHosts.cue(site, data.get("quest_hosts"))
+		if cue and id != destination.trim_prefix("use:") and destination.begins_with("use:") and destination.substr(4) in data.available:
+			cue = cue.merged({"quiet": true})
 		marker.visible = not data.combat and marker.position.distance_to(hero) < (16. if cue else 7.4)
 		if not marker.visible:
 			continue

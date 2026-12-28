@@ -436,6 +436,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 	if err := f.initSmithLesson(dir); err != nil {
 		return err
 	}
+	if err := f.checkKilnOrder(); err != nil {
+		return err
+	}
 	return f.recipeGuide()
 }
 
@@ -506,6 +509,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	v.Mount = f.mountCard(vendor, v.Combat)
 	v.Rework = f.reworkChoices(v.Station, v.Combat)
 	f.packedMealCard(v)
+	f.antitoxinCard(v)
 	market := f.economy.Exchange.Markets[vendor]
 	f.exchangeFrame(v, vendor)
 	v.Seals = f.Marks["seals"]
@@ -1485,6 +1489,7 @@ func (f *fieldSession) makeBatch(r fieldRecipe, personal bool) bool {
 			f.fishingCraft(r)
 			f.inkCraft(r)
 			f.workshopCraft(r)
+			f.kilnCraft(r)
 		}
 	}
 	if _, ok := f.school.Secondary[r.Profession]; ok && f.Studies != nil {

@@ -305,6 +305,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initMiningLesson(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initKilnOrder(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initWorkshopLessons(dir); err != nil {
 		return nil, err
 	}
@@ -325,6 +328,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		return nil, err
 	}
 	if err = f.initEconomy(dir); err != nil {
+		return nil, err
+	}
+	if err = f.checkPierSupply(); err != nil {
 		return nil, err
 	}
 	if err = f.initRounds(dir); err != nil {

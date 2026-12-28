@@ -2607,7 +2607,7 @@ func _detail(e: Dictionary) -> void:
 			elif page == "shop":
 				Exchange.trade(self, e, lines)
 			elif e.get("use") and page == "bag":
-				var blocked: bool = state.combat and e.use != "Bandage"
+				var blocked: bool = state.combat and e.use not in ["Bandage", "Cure poison"]
 				_action("consume:" + e.id, "In combat" if blocked else e.use, not blocked)
 			elif e.slot:
 				_alternate("inspect", "Inspect gear")

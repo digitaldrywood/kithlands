@@ -223,7 +223,7 @@ func (f *fieldSession) bagLimit(id string, tier int) int {
 	if tier > 0 {
 		base += r.Tiers[tier-1].Extra
 	}
-	return base
+	return base + f.weaverSpace(id)
 }
 
 func bagOwner(g fieldItem) string {

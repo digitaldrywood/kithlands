@@ -692,6 +692,8 @@ type fieldSession struct {
 	leatherLesson     leatherLesson
 	inkLesson         inkLesson
 	workshopLessons   workshopLessons
+	kiln              kilnOrder
+	studiesB          journeymanOrders
 	fishingLesson     fishingLesson
 	herbLesson        herbLesson
 	smithLesson       smithLesson

@@ -522,6 +522,8 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			watch_post.watch(self, post)
 		if PEOPLE.has(site.id):
 			residents.vale_host(site, PEOPLE[site.id])
+		elif site.kind == "npc" and site.get("model"):
+			residents.vale_host(site, site.model)
 		var kind: String = SPECIAL.get(site.id, LANDMARKS.get(site.kind, ""))
 		if site.get("resource"):
 			var specimen: String = world.get("specimens", {}).get(site.id, site.id)

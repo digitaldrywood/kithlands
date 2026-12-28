@@ -1,0 +1,289 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
+type pierGood struct {
+	ID    string
+	Price int
+}
+
+type pierJob struct {
+	Quest                                                   questDef
+	Item, Trade, Source, Post, Fetch, Carry, Bring, Collect string
+	Scene, Choice, Wrong, Retry, Deliver, Result, Voucher   string
+	Gift, Contract, Cargo, Delivery                         string
+	Quantity                                                int
+	Goods                                                   []pierGood
+}
+
+type pierSupply struct {
+	Jobs                                             []pierJob
+	Run                                              questDef
+	Bills, Desk, Stall, Unload, Open, Counter, Empty string
+}
+
+func (f *fieldSession) initPierSupply(dir string) error {
+	b, err := os.ReadFile(filepath.Join(dir, "field_pier_supply.json"))
+	if err != nil {
+		return err
+	}
+	p := &f.secondToll.pier
+	if err = json.Unmarshal(b, p); err != nil {
+		return err
+	}
+	for i := range p.Jobs {
+		j := &p.Jobs[i]
+		j.Quest.Goal, j.Quest.Event, j.Quest.To = 1, "pier:"+j.Quest.ID, j.Source
+	}
+	p.Run.Goal, p.Run.Event, p.Run.To = 2, "pier:"+p.Run.ID, p.Desk
+	return f.mergeRealms(realmLayer{"pier_supply", b})
+}
+
+func (f *fieldSession) checkPierSupply() error {
+	p := &f.secondToll.pier
+	seen := map[string]bool{}
+	valid := func(q questDef) bool {
+		if q.ID == "" || seen[q.ID] || q.Name == "" || q.Description == "" || q.Objective == "" || q.ReadyLine == "" || q.ReturnNote == "" || q.Benefit == "" || q.XP <= 0 || q.Gold < 0 || q.Level < 1 || q.Level > len(f.rules.Levels) || f.place(q.NPC).Kind != "npc" {
+			return false
+		}
+		seen[q.ID] = true
+		return true
+	}
+	site := func(id string) bool {
+		if !strings.HasPrefix(id, "toll_pier_") || seen[id] || f.place(id).Kind != "toll" {
+			return false
+		}
+		seen[id] = true
+		return true
+	}
+	if len(p.Jobs) != 3 || !valid(p.Run) || !site(p.Desk) || !site(p.Stall) || p.Bills == "" || p.Unload == "" || p.Open == "" || p.Counter == "" || p.Empty == "" {
+		return fmt.Errorf("invalid second pier freight run")
+	}
+	for _, j := range p.Jobs {
+		if !valid(j.Quest) || !site(j.Source) || !site(j.Post) || j.Fetch == "" || j.Carry == "" || j.Bring == "" || j.Collect == "" || j.Scene == "" || j.Choice == "" || j.Wrong == "" || j.Retry == "" || j.Deliver == "" || j.Result == "" || j.Contract == "" || j.Delivery == "" || j.Cargo == "" || j.Quantity < 1 || f.material(j.Item).ID == "" || f.material(j.Gift).ID == "" || j.Trade != "" && !f.knownTrade(j.Trade) || len(j.Goods) == 0 {
+			return fmt.Errorf("invalid pier job %q", j.Quest.ID)
+		}
+		for _, g := range j.Goods {
+			item := f.material(g.ID)
+			if item.ID == "" || g.Price <= item.Value {
+				return fmt.Errorf("invalid second pier price %q", g.ID)
+			}
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) pierContract() *pierJob {
+	for i := range f.secondToll.pier.Jobs {
+		j := &f.secondToll.pier.Jobs[i]
+		if f.Marks["bill:"+j.Quest.ID] > 0 && f.done(j.Quest.ID) {
+			return j
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) pierReady(j *pierJob) bool {
+	return f.count(j.Item) > 0 && (j.Trade == "" || f.hasProfession(j.Trade))
+}
+
+func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
+	if !f.tollAvailable() {
+		return book
+	}
+	p := &f.secondToll.pier
+	supplied := false
+	for i := range p.Jobs {
+		j := &p.Jobs[i]
+		q := j.Quest
+		supplied = supplied || f.done(q.ID)
+		if f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
+			continue
+		}
+		switch {
+		case f.done(q.ID) || f.progress(q) >= q.Goal:
+			q.To, q.Objective = q.NPC, q.ReturnNote
+		case f.Marks["carry:"+q.ID] > 0:
+			q.To, q.Objective = j.Post, j.Carry
+		case f.pierReady(j):
+			q.To, q.Objective = j.Post, j.Bring
+		}
+		book = append(book, q)
+	}
+	q := p.Run
+	if !supplied || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
+		return book
+	}
+	if j := f.pierContract(); j != nil {
+		q.To, q.Objective, q.Benefit = p.Stall, j.Delivery, j.Contract
+		if f.done(q.ID) || f.progress(q) >= q.Goal {
+			q.To, q.Objective = q.NPC, q.ReturnNote
+		}
+	}
+	return append(book, q)
+}
+
+func (f *fieldSession) payPierSupply(q questDef) {
+	for _, j := range f.secondToll.pier.Jobs {
+		if q.ID == j.Quest.ID && j.Voucher == "" {
+			f.give(j.Gift, j.Quantity)
+			return
+		}
+	}
+}
+
+func (f *fieldSession) pierCard(site fieldSite) *councilCard {
+	p := &f.secondToll.pier
+	c := &councilCard{Name: site.Name, HeroID: f.Lineup[f.Leader]}
+	add := func(id, label string) {
+		c.Replies = append(c.Replies, answer{ID: "toll:" + site.ID + ":" + id, Label: label})
+	}
+	for i := range p.Jobs {
+		j := &p.Jobs[i]
+		q := j.Quest
+		if site.ID != j.Source && site.ID != j.Post {
+			continue
+		}
+		c.Quest = q.Name
+		if f.done(q.ID) && j.Voucher != "" && site.ID == j.Post && f.Marks["redeem:"+q.ID] == 0 {
+			c.Clue = q.ReadyLine
+			add("redeem", j.Voucher)
+			return c
+		}
+		if f.done(q.ID) || f.Marks["accepted:"+q.ID] == 0 || f.progress(q) >= q.Goal {
+			return nil
+		}
+		carrying := f.Marks["carry:"+q.ID] > 0
+		switch {
+		case site.ID == j.Source:
+			if carrying {
+				return nil
+			}
+			c.Clue = j.Fetch
+			add("fetch", j.Collect)
+		case carrying:
+			c.Clue = j.Scene
+			if f.Marks["retry:"+q.ID] > 0 {
+				c.Question = j.Retry
+			}
+			add("right", j.Choice)
+			add("wrong", j.Wrong)
+			if i%2 == 1 {
+				slices.Reverse(c.Replies)
+			}
+		case f.pierReady(j):
+			c.Clue = j.Bring
+			token, warning := f.supplyRisk(q.ID, map[string]int{j.Item: 1})
+			c.Question = warning
+			add(fmt.Sprintf("give:%d%s", f.count(j.Item), token), j.Deliver)
+		default:
+			return nil
+		}
+		return c
+	}
+	q := p.Run
+	c.Quest = q.Name
+	contract := f.pierContract()
+	switch {
+	case site.ID == p.Desk && contract == nil && !f.done(q.ID) && f.Marks["accepted:"+q.ID] > 0:
+		c.Clue = p.Bills
+		for _, j := range p.Jobs {
+			if !f.done(j.Quest.ID) {
+				continue
+			}
+			var prices []string
+			for _, g := range j.Goods {
+				prices = append(prices, fmt.Sprintf("%s %d", f.material(g.ID).Name, g.Price))
+			}
+			add("bill:"+j.Quest.ID, j.Contract+" · "+strings.Join(prices, ", "))
+		}
+		if len(c.Replies) == 0 {
+			return nil
+		}
+	case site.ID == p.Stall && contract != nil:
+		if f.done(q.ID) {
+			c.Clue = contract.Contract + ". " + p.Counter
+			for _, g := range contract.Goods {
+				add(fmt.Sprintf("buy:%s:%d:%d", g.ID, g.Price, f.Gold), fmt.Sprintf("%s · %d gold", f.material(g.ID).Name, g.Price))
+			}
+		} else if f.Marks["accepted:"+q.ID] > 0 && f.progress(q) == 1 {
+			c.Clue = contract.Cargo + " · " + contract.Delivery
+			add("unload", p.Unload)
+		} else {
+			return nil
+		}
+	default:
+		return nil
+	}
+	return c
+}
+
+func (f *fieldSession) pierReply(action string) {
+	host := f.detourHost
+	c := f.tollCard()
+	if c == nil || !slices.ContainsFunc(c.Replies, func(a answer) bool { return action == "reply:"+a.ID }) {
+		return
+	}
+	verb := strings.TrimPrefix(action, "reply:toll:"+host+":")
+	p := &f.secondToll.pier
+	for _, j := range p.Jobs {
+		q := j.Quest
+		if host != j.Source && host != j.Post {
+			continue
+		}
+		switch verb {
+		case "fetch":
+			f.questItem("carry:"+q.ID, 1)
+			f.Progress.Message = j.Carry
+		case "redeem":
+			f.questItem("redeem:"+q.ID, 1)
+			f.give(j.Gift, j.Quantity)
+			f.Progress.Message = j.Voucher
+		case "wrong":
+			if f.Marks["retry:"+q.ID] == 0 {
+				f.questItem("retry:"+q.ID, 1)
+			}
+			f.Progress.Message = j.Retry
+			return
+		default:
+			if verb != "right" && !f.take(j.Item, 1) {
+				return
+			}
+			delete(f.Marks, "carry:"+q.ID)
+			f.questItem(q.Event, 1)
+			f.Progress.Message = j.Result + " " + q.ReturnNote
+		}
+		f.detourHost = ""
+		return
+	}
+	if host == p.Desk {
+		f.questItem(verb, 1)
+		f.questItem(p.Run.Event, 1)
+		f.Progress.Message = f.pierContract().Delivery
+	} else if verb == "unload" {
+		f.questItem(p.Run.Event, 1)
+		f.Progress.Message = p.Open
+	} else {
+		for _, g := range f.pierContract().Goods {
+			if !strings.HasPrefix(verb, "buy:"+g.ID+":") {
+				continue
+			}
+			if f.Gold < g.Price {
+				f.Progress.Message = p.Empty
+				return
+			}
+			f.Gold -= g.Price
+			f.give(g.ID, 1)
+			f.Progress.Message = fmt.Sprintf("%s · −%d gold", f.material(g.ID).Name, g.Price)
+			return
+		}
+	}
+	f.detourHost = ""
+}

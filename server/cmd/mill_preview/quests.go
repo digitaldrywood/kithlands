@@ -2194,6 +2194,7 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 		}
 		f.questItem("done:"+q.ID, 1)
 		f.payMiningLesson(q)
+		f.payPierSupply(q)
 		if next, _ := f.storyThread(q.Threads); next != nil {
 			f.Marks["thread:"+q.ID+":"+next.ID] = f.threadStage(*next)
 		}

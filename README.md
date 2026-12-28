@@ -6,6 +6,10 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 [Start playing](docs/EXPEDITION_DELIVERY.md#your-first-quest) · [Build the game](#build-and-play-the-3d-game) · [Install on Android](docs/EXPEDITION_ANDROID.md)
 
+## Work the second pier
+
+In Kingfisher Vale, help the cook, medic or builder, then choose who gets the second stall. Press F for the main action or open More to see nearby alternatives. A level 12 hero with rank 2 Blacksmithing can take Linn’s kiln order.
+
 ## Choose a party
 
 Pick from [12 classes across nine homelands](docs/proofs/expedition-classes-1calfDYR/README.md). Each hero has four or five choices. You start at level one, earn a new move at level two and learn your group specialty at level four with three heroes.

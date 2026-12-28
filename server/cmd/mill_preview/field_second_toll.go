@@ -20,6 +20,7 @@ const (
 )
 
 type secondTollDef struct {
+	pier                                                    pierSupply
 	Greetings, After                                        map[string]string
 	Passage                                                 string
 	Quests                                                  []shiftQuest
@@ -91,7 +92,7 @@ func (f *fieldSession) initSecondToll(dir string) error {
 	if w.duplicate == "" || w.whistle == "" {
 		return fmt.Errorf("missing duplicate or whistle")
 	}
-	return nil
+	return f.initPierSupply(dir)
 }
 
 func (f *fieldSession) tollAvailable() bool {
@@ -190,6 +191,9 @@ func (f *fieldSession) tollOption(site fieldSite) (option, bool) {
 	if !f.tollAvailable() {
 		return option{}, false
 	}
+	if strings.HasPrefix(site.ID, "toll_pier_") {
+		return option{ID: site.ID, Label: site.Name}, f.pierCard(site) != nil
+	}
 	if site.Prop == "npc" {
 		return option{ID: site.ID, Label: "Talk to " + site.Name}, true
 	}
@@ -266,6 +270,9 @@ func (f *fieldSession) tollCard() *councilCard {
 	site := f.place(f.detourHost)
 	if _, ok := f.tollOption(site); !ok || !f.near(site) || f.inBattle() {
 		return nil
+	}
+	if strings.HasPrefix(site.ID, "toll_pier_") {
+		return f.pierCard(site)
 	}
 	w := &f.secondToll
 	c := &councilCard{Name: site.Name, HeroID: "alden", Replies: []answer{}}
@@ -370,6 +377,10 @@ func (f *fieldSession) tollCard() *councilCard {
 
 func (f *fieldSession) tollReply(c *councilCard, action string) {
 	host := f.detourHost
+	if strings.HasPrefix(host, "toll_pier_") {
+		f.pierReply(action)
+		return
+	}
 	if c == nil || !strings.HasPrefix(action, "reply:toll:"+host+":") {
 		return
 	}

@@ -105,6 +105,72 @@ func marker(site: Dictionary, wood: Material) -> Node3D:
 				c.beam(Vector3(x, 0, 0), Vector3(x, 1.41, 0), .094, OAK)
 				c.slab(Vector3(x, 1.14, .12), Vector3(.15, .27, .11), METAL)
 			c.slab(Vector3(0, 1.13, .18), Vector3(1.78, .119, .079), EDGE)
+		"toll_pier_anchor":
+			c.beam(Vector3.UP * .13, Vector3.UP * 1.32, .098, METAL, .071, 8)
+			c.slab(Vector3.UP * 1.08, Vector3(1.14, .12, .17), OAK)
+			for side in [-1., 1.]:
+				var elbow := Vector3(side * .42, .19, 0.)
+				c.beam(Vector3.UP * .1, elbow, .09, METAL)
+				c.beam(elbow, Vector3(side * .66, .55, 0.), .087, METAL, .04)
+				c.slab(Vector3(side * .55, .46, 0.), Vector3(.24, .23, .09), "9b6447", 0., side * .35)
+				c.slab(Vector3(side * .42, 1.08, 0.), Vector3(.067, .14, .19), METAL)
+			for i in 10:
+				var tip := Vector3.UP * 1.44
+				var a := Vector3.RIGHT.rotated(Vector3.BACK, TAU * i / 10.)
+				var b := Vector3.RIGHT.rotated(Vector3.BACK, TAU * (i + 1) / 10.)
+				c.beam(tip + a * .132, tip + b * .132, .035, "a97743")
+		"toll_pier_pot":
+			for leg in 3:
+				var radial := Vector3.RIGHT.rotated(Vector3.UP, TAU * leg / 3.)
+				c.beam(radial * .33, radial * .21 + Vector3.UP * .38, .056, METAL)
+			c.beam(Vector3.UP * .19, Vector3.UP * .46, .23, METAL, .45, 14)
+			c.beam(Vector3.UP * .46, Vector3.UP * .79, .45, "704332", .385, 14)
+			c.beam(Vector3.UP * .75, Vector3.UP * .82, .43, "c17d48", .43, 14)
+			c.beam(Vector3.UP * .82, Vector3.UP * .95, .416, METAL, .1, 14)
+			c.beam(Vector3.UP * .95, Vector3.UP * 1.04, .094, EDGE)
+			for side in [-1., 1.]:
+				c.beam(Vector3(.37 * side, .67, 0.), Vector3(.55 * side, .72, 0.), .052, METAL)
+				c.beam(Vector3(.55 * side, .72, -.14), Vector3(.55 * side, .72, .14), .057, EDGE)
+		"toll_pier_kit":
+			for i in 6:
+				c.slab(Vector3.UP * (.07 + i * .092), Vector3(1.04, .085, .75), EDGE if i % 2 else OAK)
+			for side in [-1., 1.]:
+				c.slab(Vector3(.38 * side, .31, 0.), Vector3(.061, .61, .77), ROPE)
+				var roll := Vector3(0., .65, side * .171)
+				c.beam(roll + Vector3.LEFT * .45, roll + Vector3.RIGHT * .45, .162, "e8dbaf", .162, 10)
+				for x in [-.24, .24]:
+					c.beam(roll + Vector3.RIGHT * x, roll + Vector3.RIGHT * (x + .059), .173, "458289", .173, 10)
+		"toll_pier_rivet":
+			c.beam(Vector3.ZERO, Vector3.UP * .61, .41, OAK, .35, 11)
+			c.beam(Vector3.UP * .46, Vector3.UP * .54, .384, METAL, .38, 11)
+			c.slab(Vector3.UP * .72, Vector3(.93, .24, .59), METAL)
+			for i in 2:
+				c.slab(Vector3(0., .844, -.129 + i * .261), Vector3(.71, .012, .061 + i * .082), "ed8643")
+			c.beam(Vector3(-.5, .072, .32), Vector3(-.18, .073, .64), .044, EDGE)
+			c.slab(Vector3(-.52, .094, .31), Vector3(.16, .18, .35), METAL, .73)
+		"toll_pier_stall":
+			for side in [-1., 1.]:
+				c.slab(Vector3(.82 * side, .99, 0.), Vector3(.11, 1.98, .11), OAK)
+				c.slab(Vector3(.82 * side, 1.53, 0.), Vector3(.14, .084, .14), ROPE)
+			for i in 8:
+				var tint := "20616a" if i % 2 else "e1c288"
+				var x := (i - 3.5) * .266
+				c.slab(Vector3(x, 1.99, 0.), Vector3(1.36, .08, .266), tint, PI * .5, .19)
+				c.slab(Vector3(x, 1.78, .653), Vector3(.266, .2, .053), tint)
+			c.slab(Vector3.UP * .46, Vector3(1.52, .92, .72), OAK)
+			c.slab(Vector3.UP * .94, Vector3(1.78, .088, .92), EDGE)
+			for i in 3:
+				c.beam(Vector3(.47 * (i - 1), .98, 0.), Vector3(.47 * (i - 1), 1.26, 0.), .163, ROPE, .118, 9)
+		"toll_pier_bills":
+			c.slab(Vector3.UP * .46, Vector3(1.07, .9, .68), OAK)
+			c.slab(Vector3.UP * .95, Vector3(1.33, .126, .84), EDGE)
+			c.slab(Vector3.UP * 1.04, Vector3(.84, .059, .6), "5d3227")
+			for side in [-1., 1.]:
+				c.slab(Vector3(side * .19, 1.1, 0.), Vector3(.37, .06, .52), "f1deae")
+				for i in 4:
+					c.slab(Vector3(side * .19, 1.132, -.16 + i * .09), Vector3(.25, .01, .019), OAK)
+			c.beam(Vector3(.52, 1., .26), Vector3(.52, 1.19, .26), .09, METAL)
+			c.beam(Vector3(.52, 1.19, .26), Vector3(.7, 1.6, .26), .036, "edd6ba")
 		"toll_crates":
 			for i in 3:
 				var base := Vector3((i - 1) * .69, .35, .12 if i == 1 else 0.)

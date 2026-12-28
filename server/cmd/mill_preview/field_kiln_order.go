@@ -1,0 +1,212 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
+type kilnOrder struct {
+	tradeOrder
+	Iron, Mining, Vendor, Purchase, Sample          string
+	Inspect, Clue, Wrong, Right, Retry, Repair, Fit string
+	Replace, Confirm, Result, Reclaim               string
+}
+
+func (f *fieldSession) initKilnOrder(dir string) error {
+	data, err := os.ReadFile(filepath.Join(dir, "field_kiln_order.json"))
+	if err != nil {
+		return err
+	}
+	if err = json.Unmarshal(data, &f.kiln); err != nil {
+		return err
+	}
+	if err = f.mergeRealms(realmLayer{"kiln_order", data}); err != nil {
+		return err
+	}
+	return f.initJourneymen(dir)
+}
+
+func (f *fieldSession) checkKilnOrder() error {
+	l := &f.kiln
+	q := l.Quest
+	if q.ID == "" || q.Name == "" || q.Campaign || q.Goal != 3 || q.Level < 1 || q.Level > len(f.rules.Levels) || q.XP <= 0 || q.Gold < 0 || q.Description == "" || q.Objective == "" || q.ReturnNote == "" || q.ReadyLine == "" || q.Benefit == "" || f.place(q.NPC).Kind != "npc" || !strings.HasPrefix(l.Post, "order_post_") || f.place(l.Post).Kind != "work_order" {
+		return fmt.Errorf("invalid kiln assignment %q", q.ID)
+	}
+	if l.Purchase == "" || strings.Count(l.Sample, "%d") != 2 || !strings.Contains(l.Sample, "%s") || l.Training == "" || l.Inspect == "" || l.Clue == "" || l.Wrong == "" || l.Right == "" || l.Right == l.Wrong || l.Retry == "" || l.Repair == "" || l.Fit == "" || l.Replace == "" || l.Confirm == "" || l.Result == "" || l.Reclaim == "" {
+		return fmt.Errorf("missing kiln direction for %q", q.ID)
+	}
+	i := slices.IndexFunc(f.economy.Recipes, func(r fieldRecipe) bool { return r.ID == l.Recipe })
+	if i < 0 {
+		return fmt.Errorf("unknown kiln recipe %q", l.Recipe)
+	}
+	l.pattern = f.economy.Recipes[i]
+	r := l.pattern
+	s := f.economy.Specialties[l.Mining]
+	if r.Level != 2 || f.place(q.To).Kind != r.Station || len(r.Needs) != 2 || r.Needs[s.Rare] != 1 || r.Needs[l.Iron] != 2 || f.material(r.Output).ID == "" || !slices.Contains(f.school.Primary[r.Profession], l.Mining) {
+		return fmt.Errorf("invalid kiln materials or access for %q", r.ID)
+	}
+	if _, ok := f.ask(f.economy.Exchange.Markets[l.Vendor], l.Iron); !ok || f.place(l.Vendor).Kind != "merchant" {
+		return fmt.Errorf("unknown kiln supplier %q", l.Vendor)
+	}
+	for _, item := range s.Sources {
+		if !slices.ContainsFunc(f.economy.valeSources[item], func(site fieldSite) bool { return f.economy.Nodes[site.ID].Profession == l.Mining }) {
+			return fmt.Errorf("no mining source for %q", item)
+		}
+	}
+	if err := f.checkAntitoxin(); err != nil {
+		return err
+	}
+	return f.checkFerryWeave()
+}
+
+func (f *fieldSession) kilnQuest() (questDef, bool) {
+	return f.tradeOrderQuest(&f.kiln.tradeOrder)
+}
+
+func (f *fieldSession) appendKilnOrder(book []questDef) []questDef {
+	book = f.appendAntitoxin(book)
+	book = f.appendFerryWeave(book)
+	q, eligible := f.kilnQuest()
+	if q.ID == "" {
+		return book
+	}
+	l := &f.kiln
+	r := l.pattern
+	n := f.Marks[q.Event]
+	switch {
+	case f.done(q.ID):
+		q.To, q.Objective = q.NPC, q.ReturnNote
+	case !eligible:
+		if f.Marks["accepted:"+q.ID] == 0 || n >= q.Goal {
+			return book
+		}
+		q.To, q.Objective = "camp", l.Training
+	case n >= q.Goal:
+		q.To, q.Objective = q.NPC, q.ReturnNote
+	case n == 1:
+		q.To, q.Objective = l.Post, l.Inspect
+	case n == 2 && f.count(r.Output) > 0:
+		q.To, q.Objective = l.Post, l.Repair
+	default:
+		if n == 2 {
+			q.Description = l.Replace + " " + q.Description
+		}
+		switch {
+		case f.count(f.economy.Specialties[l.Mining].Rare) == 0:
+			f.tradeOrderLead(&q, l.Mining, l.Sample)
+		case f.count(l.Iron) < r.Needs[l.Iron]:
+			site := f.ingredientSite(l.Iron)
+			if f.Refill[site.ID] > f.Elapsed {
+				q.To, q.Objective, q.lessonIngredient = l.Vendor, l.Purchase, l.Iron
+			} else {
+				q.To, q.Objective = site.ID, f.harvestHint(site, l.Iron, r.Needs[l.Iron]-f.count(l.Iron))+" · "+site.Name
+			}
+		default:
+			q.lessonRecipe = r.ID
+		}
+	}
+	return append(book, q)
+}
+
+func (f *fieldSession) kilnClaims(add func(string, questDef, string, int)) {
+	f.tradeOrderClaims(&f.kiln.tradeOrder, add)
+	f.tradeOrderClaims(&f.studiesB.medicine.tradeOrder, add)
+	f.tradeOrderClaims(&f.studiesB.weave.tradeOrder, add)
+}
+
+func (f *fieldSession) kilnCraft(r fieldRecipe) {
+	f.tradeOrderCraft(&f.kiln.tradeOrder, r)
+	f.tradeOrderCraft(&f.studiesB.medicine.tradeOrder, r)
+	f.tradeOrderCraft(&f.studiesB.weave.tradeOrder, r)
+}
+
+func (f *fieldSession) kilnOption(site fieldSite) (option, bool) {
+	if site.ID == f.studiesB.weave.Post {
+		return f.ferryWeaveOption(site)
+	}
+	if site.ID == f.studiesB.medicine.Post {
+		return f.antitoxinOption(site)
+	}
+	q, ok := f.tradeOrderAt(&f.kiln.tradeOrder)
+	if !ok || site.ID != f.kiln.Post {
+		return option{}, false
+	}
+	switch f.Marks[q.Event] {
+	case 1:
+		return option{ID: site.ID, Label: f.kiln.Inspect}, true
+	case 2:
+		return option{ID: site.ID, Label: f.kiln.Repair}, f.count(f.kiln.pattern.Output) > 0
+	}
+	return option{}, false
+}
+
+func (f *fieldSession) kilnCard() *councilCard {
+	if f.detourHost == f.studiesB.weave.Post {
+		return f.ferryWeaveCard()
+	}
+	if f.detourHost == f.studiesB.medicine.Post {
+		return f.antitoxinReview()
+	}
+	l := &f.kiln
+	site := f.place(l.Post)
+	if _, ok := f.kilnOption(site); !ok || f.detourHost != l.Post || f.inBattle() || !f.near(site) {
+		return nil
+	}
+	hero := f.Lineup[f.Leader]
+	q := l.forHero(hero)
+	c := &councilCard{Name: site.Name, HeroID: hero, Quest: q.Name}
+	if f.Marks[q.Event] == 1 {
+		c.Clue = l.Clue
+		c.Replies = []answer{{ID: q.Event + ":upright", Label: l.Wrong}, {ID: q.Event + ":across", Label: l.Right}}
+		if f.Marks["retry:"+q.ID] > 0 {
+			c.Question = l.Retry
+		}
+	} else {
+		token, warning := f.supplyRisk(q.ID, map[string]int{l.pattern.Output: 1})
+		c.Clue, c.Question = l.Fit, warning
+		c.Replies = []answer{{ID: fmt.Sprintf("%s:seal:%d%s", q.Event, f.count(l.pattern.Output), token), Label: l.Confirm}}
+	}
+	return c
+}
+
+func (f *fieldSession) kilnReply(action string) {
+	if f.detourHost == f.studiesB.weave.Post {
+		f.ferryWeaveReply(action)
+		return
+	}
+	if f.detourHost == f.studiesB.medicine.Post {
+		f.antitoxinReply(action)
+		return
+	}
+	card := f.kilnCard()
+	if card == nil || !slices.ContainsFunc(card.Replies, func(a answer) bool { return action == "reply:"+a.ID }) {
+		return
+	}
+	q := f.kiln.forHero(card.HeroID)
+	if f.Marks[q.Event] == 1 {
+		if action == "reply:"+q.Event+":upright" {
+			f.Marks["retry:"+q.ID] = 1
+			f.Progress.Message = f.kiln.Retry
+			f.dirty = true
+			return
+		}
+		f.questItem(q.Event, 1)
+		if f.count(f.kiln.pattern.Output) == 0 {
+			f.detourHost = ""
+			f.Progress.Message = f.kiln.Replace
+		}
+		return
+	}
+	if !f.take(f.kiln.pattern.Output, 1) {
+		return
+	}
+	f.detourHost = ""
+	f.questItem(q.Event, 1)
+	f.practice(f.kiln.pattern.Profession, 1)
+	f.events = append(f.events, fieldEvent{Kind: "inspect", Target: f.kiln.Post})
+	f.Progress.Message = f.kiln.Result + " " + q.ReturnNote
+}

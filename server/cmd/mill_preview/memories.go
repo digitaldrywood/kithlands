@@ -297,7 +297,7 @@ func (f *fieldSession) regionalBook() []questDef {
 }
 
 func (f *fieldSession) openBook() []questDef {
-	book := f.regionalBook()
+	book := f.appendPierSupply(f.regionalBook())
 	for _, q := range f.memories {
 		if f.memoryAvailable(q) {
 			book = append(book, f.memoryChapter(q))
@@ -307,6 +307,7 @@ func (f *fieldSession) openBook() []questDef {
 	book = f.appendLeatherLesson(book)
 	book = f.appendInkLesson(book)
 	book = f.appendWorkshopLessons(book)
+	book = f.appendKilnOrder(book)
 	book = f.appendFishingLesson(book)
 	book = f.appendSupplyLessons(book)
 	book = f.appendHerbLesson(book)

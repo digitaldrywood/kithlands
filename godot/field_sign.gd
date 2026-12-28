@@ -482,7 +482,7 @@ func present(
 					caption = site.name
 					if direction != 0.:
 						caption = "‹  " + caption if direction < 0. else caption + "  ›"
-				elif depth >= 15. and not over:
+				elif not over and (depth >= 15. or errand.get("quiet")):
 					caption = ""
 				elif errand.status == "active":
 					caption = errand.speaker + "  ·  In progress"

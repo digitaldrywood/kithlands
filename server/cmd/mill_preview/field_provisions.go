@@ -96,6 +96,9 @@ func (f *fieldSession) bandageRequirement(id string) int {
 }
 
 func (f *fieldSession) startSupply(id string) {
+	if f.useAntitoxin(id) {
+		return
+	}
 	rule, ok := f.rules.Supplies[id]
 	m := f.material(id)
 	i := f.Leader

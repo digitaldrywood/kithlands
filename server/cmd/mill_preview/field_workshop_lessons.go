@@ -261,6 +261,9 @@ func (f *fieldSession) workshopAt(id string) (*workshopLesson, questDef) {
 }
 
 func (f *fieldSession) workshopOption(site fieldSite) (option, bool) {
+	if f.journeymanPost(site.ID) {
+		return f.kilnOption(site)
+	}
 	l, _ := f.workshopAt(site.ID)
 	if l == nil {
 		return option{}, false
@@ -280,6 +283,9 @@ func (f *fieldSession) visitWorkshop(site fieldSite) {
 }
 
 func (f *fieldSession) workshopCard() *councilCard {
+	if f.journeymanPost(f.detourHost) {
+		return f.kilnCard()
+	}
 	l, q := f.workshopAt(f.detourHost)
 	if l == nil || f.inBattle() || !f.near(f.place(f.detourHost)) {
 		return nil
@@ -303,6 +309,10 @@ func (f *fieldSession) workshopCard() *councilCard {
 }
 
 func (f *fieldSession) workshopReply(c *councilCard, action string) {
+	if f.journeymanPost(f.detourHost) {
+		f.kilnReply(action)
+		return
+	}
 	if c == nil || !slices.ContainsFunc(c.Replies, func(a answer) bool { return action == "reply:"+a.ID }) {
 		return
 	}
