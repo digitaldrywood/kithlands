@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Kiln kite and repeat patrols
+
+The level 17 [Kiln kite](proofs/expedition-kilnkite-l615BFZ6/kilnkite.webp) dives through clustered targets and turns back after the lime cloud. A spread, active trio finished with 87% minimum health. Leaving the leader passive took the same crew to 12%. The active solo hero reached the cradle at 51% and fell to 3% on the return patrol, or 48% after stopping to recover. The browser caught the two warnings and a solo defeat. Yard pressure, both hoist routes, trial boundary, data validation and balance simulation passed.
+
+TestPatrolReturns reuses the earned island saves and stages each party nine metres from one patrol. Six roughly three-minute samples include respawn time, nearby corpse clicks and recovery. XP per simulated minute was 14.0–19.9 solo and 16.0–18.9 in a trio. Each pocket paid 10–28 gold before supplies. The solo hero used one to three rations, the trio none. The earlier island story runs yielded about 414 and 485 XP per simulated minute respectively. Single-patrol farming trails questing by a wide margin. A moving circuit and unscripted timing remain unmeasured.
+
 ## December 28 · Captain Haul’s keel chain
 
 In the private Lightship encounter Haul marks a chain strike in each of the two later phases. The [battle check](proofs/expedition-keel-vnU2X381/keel.webp) shows the target, escape distance and the party-clear result after strafing out. From the same earned party save, reacting kept the lowest party member at 78% with 39 damage taken. Ignoring only the chain cost 274 damage and 234 healing, leaving a 30% low. The basic trial crew survived at 13% when reacting and wiped when ignoring either lens variant. Captain, Lightship, shoal pressure and cap checks passed. The solo drydock conclusion remains available without the boss.

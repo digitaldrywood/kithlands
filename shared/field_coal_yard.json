@@ -50,8 +50,8 @@
   {"id":"yard_clinker","name":"Clinker crab","kind":"slime","level":17,"x":68,"z":1122,"to_x":67,"to_z":1127,"bonusHP":310,"livery":"cd5e36",
    "opener":{"name":"Loose bricks","warning":"Step away from the balance cage.","windup":2.12,"impact":11,"radius":3.2,"reach":7,"recovery":1.7}},
   {"id":"yard_cowl","name":"Kiln kite","kind":"bat","level":17,"x":94,"z":1123,"to_x":94,"to_z":1128,"bonusHP":357,"livery":"f3b647",
-   "opener":{"name":"Scalding pass","warning":"Leave the rails before it dives. A block spills lime.","windup":2.3,"impact":10,"radius":3,"reach":7,"followOnBlock":true,"recovery":1.3},
-   "followUp":{"name":"Quicklime cloud","cue":"rigging_echo","warning":"Move clear of the cloud.","windup":2.2,"impact":9,"radius":3.17}}
+   "opener":{"name":"Scalding pass","warning":"Spread out and leave the rails. A block spills lime.","windup":2.3,"impact":10,"radius":4.15,"reach":7,"followOnBlock":true,"recovery":0.65,"crowdPower":5,"travel":0.9,"landing":1.25,"nextAttack":0.95},
+   "followUp":{"name":"Quicklime cloud","cue":"rigging_echo","warning":"Stay apart. Get clear before the kite turns.","windup":2.2,"impact":9,"radius":3.75,"crowdPower":4}}
  ],
  "slot":"hands",
  "pay":["barley_supper","iron","silver"],
@@ -89,12 +89,12 @@
     {"site":"toll_pier_coal_yard_rope","task":"Answer on the signal ropes west of the lamp.","line":"The longer signal comes back on the opposite side.","choices":["Double pull left","Double pull right"],"retry":"The longer part goes on the opposite rope. First is left, second is right."}]},
   {"quest":{"id":"coal_lift","level":17,"npc":"coal_myra","name":"The travelling oven","xp":590,"gold":28,"icon":"armor","quality":2,
     "description":"Myra • That’s a full load. Read the brass plate on the drum and remember to count the trolley. Pack a hot supper for the crossing from cage to oven. You can also rest in the toolroom by the alley.",
-    "returnNote":"Rest at the toolroom, then tell Myra the bottles reached the cradle.","readyLine":"Not a single chip. Here, I lined these myself. Don’t touch anything red with them.","benefit":"Choose a fitting for Myra’s insulated gloves.",
+    "returnNote":"The chain chewer patrols the way back. Stop at the toolroom bunk northwest of the cradle before reporting to Myra.","readyLine":"Not a single chip. Here, I lined these myself. Don’t touch anything red with them.","benefit":"Choose a fitting for Myra’s insulated gloves.",
     "keepsake":{"name":"The sling maker’s gloves","icon":"armor","affixes":["Kingfisher","Heron"]}},
    "steps":[
     {"site":"toll_pier_coal_yard_drum","task":"Read the brass plate on the pay drum between lamp and ropes.","line":"The trolley must balance with all its freight.","choices":["Record the plate"]},
     {"site":"toll_pier_coal_yard_ballast","task":"Set ballast in the cage south of the signal ropes. Beware of the clinker crab.","line":"Balance the trolley and its load.","choices":["Eight weights","Ten weights"],"retry":"Add the trolley’s two to the number stamped on the plate."},
-    {"site":"toll_pier_coal_yard_kiln","task":"Release the hanging oven east of the cage. Eat or rest first. Watch for a kiln kite.","line":"The hook has caught. The lamp gives the all-clear. The oven hangs level.","choices":["Lower the bottles"]},
+    {"site":"toll_pier_coal_yard_kiln","task":"Eat or rest before heading east. Spread out or interrupt the kite’s dive, then release the oven.","line":"The hook has caught. The lamp gives the all-clear. The oven hangs level.","choices":["Lower the bottles"]},
     {"site":"toll_pier_coal_yard_brace","task":"Secure the bottles at the cradle north of the oven.","line":"A cloth lies beside the cradle. The warm glass still needs air.","choices":["Leave the rack open","Cover it tightly"],"retry":"Leave room for the glass to cool."}]}
  ]
 }

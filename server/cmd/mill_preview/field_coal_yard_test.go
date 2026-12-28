@@ -29,6 +29,10 @@ func trialCheckpoint(p *pilgrimage, dir string) {
 }
 
 func pilotYard(p *pilgrimage, dir string, skilled bool, limit int) {
+	pilotYardLeg(p, dir, skilled, limit, false)
+}
+
+func pilotYardLeg(p *pilgrimage, dir string, skilled bool, limit int, stopBeforeKite bool) {
 	c := p.campaign
 	d := c.f.secondToll.coal.Yard
 	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
@@ -73,6 +77,9 @@ func pilotYard(p *pilgrimage, dir string, skilled bool, limit int) {
 				pilotConsume(c, d.Pay[0])
 			} else if i == 3 && n > 0 && n < 3 || i == 2 && n == 2 && c.v.Party[0].HP*2 < c.v.Party[0].MaxHP {
 				p.visit("coal_dorm")
+			}
+			if stopBeforeKite && i == 3 && n == 2 {
+				return
 			}
 			if len(s.Choices) == 2 {
 				pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, 1-s.Correct))

@@ -163,6 +163,54 @@ func TestReserveCrew(t *testing.T) {
 	t.Logf("Crew return %.1fs earned %d lifetime %d low HP %d%% downs %d", p.f.Elapsed-start, p.f.Progress.XP-xp, p.f.Progress.XP+hold.Company, p.low, p.downs)
 }
 
+func TestPatrolReturns(t *testing.T) {
+	root := os.Getenv("KITHLANDS_RESERVE_DIR")
+	if root == "" {
+		t.Skip("set KITHLANDS_RESERVE_DIR to the earned island saves")
+	}
+	dir := trialBandDir(t)
+	for _, name := range []string{"solo", "trio"} {
+		for _, id := range []string{"shoal_snare", "shoal_brute", "shoal_slug"} {
+			t.Run(name+"/"+id, func(t *testing.T) {
+				p, _ := reservePilot(t, filepath.Join(root, name+"183.json"), dir)
+				c := p.campaign
+				f := c.f
+				e := f.foe(id)
+				if e == nil || e.HP <= 0 {
+					t.Fatal("missing patrol", id)
+				}
+				f.warpInFormation(e.point.add(point{Z: -9}))
+				c.v = f.frame(false)
+				c.collectNearby = true
+				c.provisioned = true
+				start, xp, gold, stock := f.Elapsed, f.Progress.XP, f.Gold, f.count("ration")
+				var times []float64
+				down := false
+				for c.ticks < 2100 && f.Elapsed-start < 180 && c.wipes == 0 {
+					if !down && e.HP == 0 {
+						times = append(times, f.Elapsed-start)
+					}
+					down = e.HP == 0
+					switch {
+					case c.v.Combat:
+						c.fight()
+					case down || f.engaging != "":
+						c.turn("")
+					default:
+						c.turn("engage:" + id)
+					}
+				}
+				elapsed := f.Elapsed - start
+				if elapsed <= 0 || c.ticks >= 2100 || len(times) < 2 && c.wipes == 0 {
+					t.Fatal("did not reach patrol", id)
+				}
+				gain := f.Progress.XP - xp
+				t.Logf("Patrol %s %s L%d at %.1f in %.1fs XP %d (%.1f/min) gold %+d piles %d rations %d low %d%% wipes %d", name, id, e.Level, times, elapsed, gain, 60*float64(gain)/elapsed, f.Gold-gold, c.pilesTaken, stock-f.count("ration"), c.low, c.wipes)
+			})
+		}
+	}
+}
+
 func TestReserveOrchard(t *testing.T) {
 	root := os.Getenv("KITHLANDS_RESERVE_DIR")
 	if root == "" {
@@ -177,15 +225,7 @@ func TestReserveOrchard(t *testing.T) {
 			}
 			party := side == 1
 			start, xp := p.f.Elapsed, p.f.Progress.XP
-			p.previous = start
-			p.prepared = true
-			p.refit()
-			p.route("roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out")
-			pilotCoal(p, party, side+1, 2)
-			pilotMeadow(p, party)
-			pilotCoal(p, party, side+1, 3)
-			pilotSpill(p, side+1, 2-side)
-			p.checkpoint("Orchard before yard")
+			approachYard(p, side)
 			reserveGear(p, hold)
 			pilotYard(p, dir, false, 4)
 			pilotSounding(p, dir, party)
@@ -209,4 +249,17 @@ func TestReserveOrchard(t *testing.T) {
 			t.Logf("Orchard return %.1fs earned %d lifetime %d credit %d low HP %d%% downs %d", p.f.Elapsed-start, p.f.Progress.XP-xp, p.f.Progress.XP+hold.Company, p.f.XPCredit+hold.Credit, p.low, p.downs)
 		})
 	}
+}
+
+func approachYard(p *pilgrimage, side int) {
+	party := side == 1
+	p.previous = p.f.Elapsed
+	p.prepared = true
+	p.refit()
+	p.route("roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out")
+	pilotCoal(p, party, side+1, 2)
+	pilotMeadow(p, party)
+	pilotCoal(p, party, side+1, 3)
+	pilotSpill(p, side+1, 2-side)
+	p.checkpoint("Orchard before yard")
 }
