@@ -42,7 +42,7 @@
  "patrols":[
   {"id":"yard_glint","name":"Glare mite","kind":"slime","level":15,"x":93,"z":1032,"to_x":94,"to_z":1036,"bonusHP":233,"livery":"e89661",
    "opener":{"name":"Flying chips","warning":"Duck out of the shower of glass.","windup":2.32,"impact":9,"radius":3,"reach":6,"recovery":1.7}},
-  {"id":"yard_jaw","name":"Chain chewer","kind":"wolf","level":16,"x":65,"z":1075,"to_x":68,"to_z":1079,"bonusHP":308,"livery":"924f37",
+  {"id":"yard_jaw","name":"Chain chewer","cut":{"item":"wolf_haunch","percent":35},"kind":"wolf","level":16,"x":65,"z":1075,"to_x":68,"to_z":1079,"bonusHP":308,"livery":"924f37",
    "opener":{"name":"Drag under","warning":"Step clear or block the wound.","windup":2.1,"impact":9,"radius":3.1,"reach":7,"woundOnHit":true,"recovery":1.45}},
   {"id":"yard_light","name":"Wick thief","kind":"bat","level":16,"x":94,"z":1094,"to_x":92,"to_z":1099,"bonusHP":319,"livery":"e6cc91",
    "opener":{"name":"Lantern dive","warning":"Dodge the lamp. Blocking scatters burning oil.","windup":2.3,"impact":10,"radius":3,"reach":7,"followOnBlock":true,"recovery":1.4},

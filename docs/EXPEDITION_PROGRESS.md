@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Cooking from Yard and Drydock patrols
+
+Chain chewers can drop a wolf haunch and Stinging fry a brook trout. Only a gold-bearing corpse rolls the 35% ingredient chance. Of 10,000 simulated kills per source, 1,794 supplied food and the 144 gear outcomes stayed unchanged. The first four loops produced no cuts. Three alternate routes had 36 kills and 18 clicked piles with one haunch for the Yard trio, two trout for the Drydock trio and none for the solo hero. TestPatrolCookingCuts verified save, pickup and cooking both recipes.
+
 ## December 28 · Grain or Iron · Bren's signal
 
 Removed the repeated pre-click countdown. The [browser run](proofs/expedition-bren-iE7u6SVF/click.webp) at the ford showed a steady invitation to click, then a single wait with movement cancellation, then 1/5 and the next objective. Replayed the same save with F. Both advanced once. TestGuideSignalWait checked movement cancellation and TestFellowshipRoutes/alden reached the reward. The first isolated visual fixture omitted the previous kill and a reloaded slime interrupted the ring, so the proof uses an actual saved approach.

@@ -62,6 +62,18 @@ func (f *fieldSession) checkQuestRewards() error {
 			return fmt.Errorf("invalid cooking drop for %q", kind)
 		}
 	}
+	for _, p := range f.world.Patrols {
+		cut := p.Cut
+		if cut == nil {
+			continue
+		}
+		usable := slices.ContainsFunc(f.economy.Recipes, func(r fieldRecipe) bool {
+			return r.Profession == "Cooking" && r.Needs[cut.Item] > 0
+		})
+		if !usable || p.Name == "" || p.Name == f.rules.Foes[p.Kind].Name || cut.Percent <= 0 || cut.Percent >= 100 || f.material(cut.Item).ID == "" {
+			return fmt.Errorf("invalid patrol cooking drop for %q", p.ID)
+		}
+	}
 	slots := f.economy.Drops.QuestSlots
 	expected := make(map[string]bool)
 	h := &f.secondToll.hearing

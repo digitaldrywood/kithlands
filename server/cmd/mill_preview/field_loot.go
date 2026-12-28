@@ -336,8 +336,18 @@ func (f *fieldSession) approachLoot(id string) {
 }
 
 func (f *fieldSession) rollCookingCut(e *foeState, p *lootPile) {
-	cut, ok := f.economy.Drops.CookingCuts[e.Kind]
-	if !ok || p.Gold == 0 || e.Name != f.rules.Foes[e.Kind].Name || f.elite(e) {
+	if p.Gold == 0 || f.elite(e) {
+		return
+	}
+	cut := f.economy.Drops.CookingCuts[e.Kind]
+	if e.Name != f.rules.Foes[e.Kind].Name {
+		i := slices.IndexFunc(f.world.Patrols, func(p patrol) bool { return p.ID == e.ID && p.Kind == e.Kind && p.Name == e.Name && p.Cut != nil })
+		if i < 0 {
+			return
+		}
+		cut = *f.world.Patrols[i].Cut
+	}
+	if cut.Percent == 0 {
 		return
 	}
 	rng := rand.New(rand.NewPCG(uint64(f.Seed)^0x63757473, uint64(f.Progress.Wins)))
