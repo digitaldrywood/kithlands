@@ -189,6 +189,8 @@ Return to Ivo at levels 4, 5 and 6. Learn the silent warnings, trace a spare key
 
 As Rook, look for **Ash’s shell tray** under the little red flag at Coal Shrine. Compare the three shell sounds, trace the crack in the cradle and help a trapped kiln newt. Return at levels 2 and 3 for the next jobs. The brazier works even if you never train as a smith.
 
+At Splitstone Pass, start at Tarn’s seating board. Set out the three cups, trip the ore press and look for a white ring on the water. Follow the cracks with chalk. At the lever, wait for “Pull now”, press Enter and stand still until it catches. Clear each mite before pulling again.
+
 In Briarwell Garden, find Lyra’s honey tray. Ask the three cooks to compare jars. The silk hunter comes after the second hive opens. You have 22 seconds to stop it. If the doors reseal, smoke them again. The pot stays warm.
 
 At level 3, a Fen Druid can ask Elin about Tavi at Reed bend. Watch the timer above Tavi and heal one hand each time the thorns fold back. Herbalists can ask Tess for **A White Ribbon**. Press mint and reed at the workbench and mark the clean patch.

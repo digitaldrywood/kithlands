@@ -418,6 +418,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 	if err = f.readKits(dir); err != nil {
 		return err
 	}
+	if err := f.checkMiningLesson(); err != nil {
+		return err
+	}
 	if err := f.initSmithLesson(dir); err != nil {
 		return err
 	}
@@ -1540,6 +1543,7 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		s.Message = fmt.Sprintf("+%d %s • %s +%d", count, f.material(n.Item).Name, n.Profession, xp)
 		f.harvestSource(site.ID)
 		f.recordHerbSample(site.ID)
+		f.recordSurveyCut(site.ID)
 		f.recordRouteSupply(n.Item, site.ID)
 		f.discover(n.Profession, n.Item)
 		f.gatherTimber(n.Item)

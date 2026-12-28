@@ -306,6 +306,7 @@ func (f *fieldSession) openBook() []questDef {
 	book = f.appendSmithLesson(book)
 	book = f.appendSupplyLessons(book)
 	book = f.appendHerbLesson(book)
+	book = f.appendMiningLesson(book)
 	book = f.classLessonBook(book)
 	return f.appendCampLead(book)
 }

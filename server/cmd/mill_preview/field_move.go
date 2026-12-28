@@ -220,6 +220,12 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if strings.HasPrefix(site.ID, "herb_sample_") {
 		return f.herbOption(site)
 	}
+	if strings.HasPrefix(site.ID, "sample_cut_") {
+		return f.miningOption(site)
+	}
+	if site.Kind == "plumb" {
+		return f.plumbOption(site)
+	}
 	if site.Kind == "apiary" {
 		return f.apiaryOption(site)
 	}
@@ -513,7 +519,7 @@ func (f *fieldSession) interact() {
 			return
 		}
 		duration := f.chapterChannel(site)
-		if strings.HasPrefix(site.ID, "herb_sample_") {
+		if strings.HasPrefix(site.ID, "herb_sample_") || strings.HasPrefix(site.ID, "sample_cut_") {
 			duration = 1.1
 		}
 		if site.Kind == "detour" {
@@ -584,6 +590,14 @@ func (f *fieldSession) interact() {
 		}
 		if site.Kind == "apiary" {
 			f.visitApiary(site)
+			return
+		}
+		if strings.HasPrefix(site.ID, "sample_cut_") {
+			f.visitMining(site)
+			return
+		}
+		if site.Kind == "plumb" {
+			f.visitPlumb(site)
 			return
 		}
 		if site.Kind == "nursery" {

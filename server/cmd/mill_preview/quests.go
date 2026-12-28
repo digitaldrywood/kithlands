@@ -1205,6 +1205,7 @@ func (f *fieldSession) evidenceStory(q questDef) questDef {
 func (f *fieldSession) questKill(e *foeState) {
 	f.watchKill(e)
 	f.apiaryKill(e)
+	f.plumbKill(e)
 	f.questItem("kill:"+e.Kind, 1)
 	if e.ID == f.rules.Watch.Patrol {
 		f.creditWatch("patrol")
@@ -2186,6 +2187,7 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			}
 		}
 		f.questItem("done:"+q.ID, 1)
+		f.payMiningLesson(q)
 		if next, _ := f.storyThread(q.Threads); next != nil {
 			f.Marks["thread:"+q.ID+":"+next.ID] = f.threadStage(*next)
 		}

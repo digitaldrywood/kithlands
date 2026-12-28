@@ -480,6 +480,9 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 	case "guard":
 		f.Shield = max(f.guardDuration(tank), f.Shield)
 		f.challenge()
+		if !automatic {
+			f.guardLesson()
+		}
 		f.events = append(f.events, fieldEvent{Actor: "0", Target: "0", Kind: "guard"})
 	case "potion":
 		if i := f.injured(f.Progress); i >= 0 {
@@ -907,7 +910,7 @@ func (f *fieldSession) attackTiming(phase fieldPhase, resonant bool) (fieldPhase
 
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
-	if f.holdSilkHunter(e) {
+	if f.holdStoneMite(e) || f.holdSilkHunter(e) {
 		return
 	}
 	if e.ID == "toll_lookout" && !f.tollGuardActive() {
@@ -1103,6 +1106,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		caught, exposed, damage := 0, 0, 0
 		var drained float64
 		dodged, blocked := e.Marked, uint8(0)
+		lessonGuard := e.LessonGuard
 		e.endWindup()
 		e.Status = "Attacking"
 		for j := range f.Progress.Size {
@@ -1141,6 +1145,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				f.tideImpact(e, cast, j, loss)
 			}
 		}
+		f.lessonImpact(e, cast, lessonGuard, blocked)
 		if levy.Warning != "" && strings.HasSuffix(f.Progress.Message, levy.Warning) {
 			switch {
 			case caught == 0:
@@ -1315,6 +1320,7 @@ func (f *fieldSession) stopCast(e *foeState) string {
 }
 
 func (e *foeState) endWindup() {
+	e.LessonGuard = ""
 	e.Aftershock = false
 	e.Marked = 0
 	e.fieldCast = fieldCast{}
@@ -1826,6 +1832,9 @@ func (f *fieldSession) counterHint(skills []fieldSkill) {
 		return
 	}
 	if signal := f.guardianSignal(e, e.Cast); signal != nil && signal.Counter == "dodge" && e.Marked != 0 {
+		return
+	}
+	if f.guardLessonCounter(e, skills) {
 		return
 	}
 	fallback := -1

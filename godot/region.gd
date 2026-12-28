@@ -111,6 +111,7 @@ var _lesson_people := {}
 var _watch_screen: MeshInstance3D
 var _watch_motion: Tween
 var _watch_stage := ""
+var yard := preload("res://splitstone.gd").new()
 var hives := preload("res://briarwell_hives.gd").new()
 var nursery := preload("res://ash_nursery.gd").new()
 var _river_watch := preload("res://river_watch.gd").new()
@@ -243,6 +244,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 	add_child(residents)
 	add_child(nursery)
 	add_child(hives)
+	add_child(yard)
 	residents.defer_vale = defer_vault and not world.get("vault", []).is_empty()
 	footing.configure(world, residents)
 	orchard = preload("res://amber_court.gd").new()
@@ -370,6 +372,9 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			continue
 		if site.has("hollow"):
 			prologues[site.story].hollows.append(site)
+			continue
+		if site.kind == "plumb":
+			yard.place(site, materials.Wood)
 			continue
 		if site.kind == "apiary":
 			if site.prop == "npc":
@@ -1252,6 +1257,7 @@ func refresh(data: Dictionary) -> void:
 	_lesson_people_update(data.get("lesson_actor", {}))
 	_watch_update(data.get("watch_screen", {}))
 	nursery.refresh(data.get("nursery", {}), still_apparatus)
+	yard.refresh(data.get("plumb", {}), still_apparatus)
 	hives.refresh(data.get("apiary", {}), still_apparatus)
 	if _active_land and is_instance_valid(_heritage):
 		_heritage.refresh(data.get("legacy", {}), data.combat, data.get("nursery", {}).get("task", ""))

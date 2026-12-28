@@ -1,0 +1,57 @@
+{
+  "plumb_table":"brin","areas":[],"blocks":[{"x":-626.5,"z":1.5,"w":3.2,"d":3.2}],
+  "host":"plumb_board","profession":"Mining","mites":["plumb_mite_1","plumb_mite_2"],
+  "calm":7.5,"tremor":2.5,"hold":1.8,
+  "sites":[
+    {"id":"plumb_board","name":"Tarn’s seating board","kind":"plumb","story":"brin","prop":"treasure","x":-622.5,"z":10},
+    {"id":"plumb_lamp","name":"Lamplighter’s seat","kind":"plumb","story":"brin","prop":"treasure","x":-629.5,"z":1.5},
+    {"id":"plumb_rope","name":"Ropemaker’s seat","kind":"plumb","story":"brin","prop":"treasure","x":-626.5,"z":4.4},
+    {"id":"plumb_pick","name":"Miner’s seat","kind":"plumb","story":"brin","prop":"treasure","x":-623.5,"z":1.5},
+    {"id":"plumb_press","name":"Ore press","kind":"plumb","story":"brin","prop":"treasure","x":-620,"z":4},
+    {"id":"plumb_sill","name":"Split sill","kind":"plumb","story":"brin","prop":"treasure","x":-627,"z":-2},
+    {"id":"plumb_joint","name":"Copper floor joint","kind":"plumb","story":"brin","prop":"treasure","x":-624,"z":-4},
+    {"id":"plumb_foot","name":"Press footing","kind":"plumb","story":"brin","prop":"treasure","x":-621,"z":-4},
+    {"id":"plumb_lever","name":"Brace lever","kind":"plumb","story":"brin","prop":"treasure","x":-620,"z":-0.8},
+    {"id":"plumb_table","name":"Council table lip","kind":"plumb","story":"brin","prop":"treasure","x":-626.5,"z":-0.4}
+  ],
+  "patrols":[
+    {"id":"plumb_mite_1","name":"Shale mite","kind":"slime","livery":"ae8769","level":2,"x":-621.8,"z":-2,"to_x":-621.2,"to_z":-2.5},
+    {"id":"plumb_mite_2","name":"Ironback mite","kind":"slime","livery":"72808f","level":2,"x":-622,"z":0,"to_x":-622.2,"to_z":-0.8}
+  ],
+  "seats":[
+    {"site":"plumb_lamp","label":"Lamplighter","where":"west","line":"There’s a clean circle in the lampblack where the last cup stood."},
+    {"site":"plumb_rope","label":"Ropemaker","where":"south","line":"A loop of braided hemp sits in the cup hollow. The ropemaker always brings a coaster."},
+    {"site":"plumb_pick","label":"Miner","where":"east","line":"Someone’s scratched a little pick into the rim of the cup hollow."}
+  ],
+  "quests":[
+    {"id":"plumb_cups","name":"A Table That Answers","level":1,"xp":12,"item":"ration","quantity":2,"reward":"Council seat diagram",
+     "hook":"At noon we keep a minute of silence for the missing. Yesterday our table rang halfway through it. My apprentice swears the stone answered the ore press. Will you help her prove it?",
+     "goal":"Take Shift Junction northeast to the trolley crossing, then turn west to the council yard. Set a water cup at each of the three seats. Trip the ore press southeast of the table. Find the rippling cup and report to Tarn’s board inside the lodge north of the rock face.",
+     "finish":"My grandfather cut that table out of the first stone we took from the pass. I know every tool mark on it. I’ve never once looked underneath. Here’s a plan of the seats."},
+    {"id":"plumb_footing","name":"A Hollow Foot","level":2,"xp":17,"item":"iron","quantity":3,"reward":"Mason’s chalk pouch",
+     "hook":"Our youngest carver put her ear to the floor this morning. She said she could hear the press through her teeth. I owe her a hearing. First I need to know whether the stone will hold us.",
+     "goal":"Choose how to sound the legs at Tarn’s board. Stone sense or Mining will do. Anyone can borrow the lodge hammer. Test all three legs in the west council yard, follow the hollow knock north across the floor and chalk the bad footing.",
+     "finish":"This grit’s from inside a stone mite’s shell. See the copper flecks? They’ve eaten a pocket right under the footing. Keep the chalk. We’ll need a line to tell when the press is safe."},
+    {"id":"plumb_brace","name":"Out of Plumb","level":3,"xp":22,"reward":"Stable council table and the apprentices’ petition",
+     "hook":"We can’t stop the press while the cage is on its way up. There’s a quiet stretch between strokes. Hold the brace down then, and the first tooth will catch. Watch your boots. The mites will come straight out at you.",
+     "goal":"Hold the lever east of the council table between tremors. Stay beside it until the tooth catches, then clear the mite. Repeat for the second tooth. Inspect the underside of the table when it settles.",
+     "finish":"Eleven apprentice marks. I know the last one. She takes her supper standing up so the steward can see her behind the table. All this time I thought she liked the view."}
+  ],
+  "press":{"site":"plumb_press","line":"The three water cups are level. From the clutch you can see all of them. One pull will bring the press down on a test billet.","task":"Trip the ore press southeast of the table","choices":["Pull the clutch once"]},
+  "ripples":"The water jumps against the rim. A second ring follows the first.",
+  "still":"The surface stays smooth.",
+  "identify":{"site":"plumb_press","task":"Which seat answered the press?","line":"A ring of water has spilled over one rim. Tarn left a charcoal stub for marking the seat plan.","hint":"Check the cups in your journal. Only one spilled."},
+  "hammer":{"site":"plumb_board","task":"Choose a sounding tool at Tarn’s board","line":"The lodge keeps a short hammer on a leather cord for visitors. A miner can read a hollow through the heel of a boot.","choices":["Borrow the sounding hammer"]},
+  "solid":"A flat knock dies under your palm.",
+  "hollow":"A second knock comes back under the split sill north of the table.",
+  "trace":[
+    {"site":"plumb_sill","task":"Check the split sill north of the table","line":"A loose shaving of copper hops on the northeast seam each time the press falls. Stone dust lies still along the western seam.","choices":["Follow the dust west","Follow the moving shaving northeast"],"correct":1,"hint":"A live seam shakes off dust. Watch the copper."},
+    {"site":"plumb_joint","task":"Read the copper joint along the north edge","line":"Under a thin copper strap two courses of stone meet. The western course sits flush. A draft lifts your sleeve over a gap on the east.","choices":["Probe the east gap","Probe the flush stones to the west"],"hint":"Feel for air rising from a void."},
+    {"site":"plumb_foot","task":"Chalk the unsupported footing at the northeast corner","line":"The inner block is warm and still. The outer block trembles above a pocket of fresh grit. A narrow air gap opens beneath it on every stroke.","choices":["Chalk the inner block","Chalk the outer block"],"correct":1,"hint":"Mark the stone that lifts clear of its bed."}
+  ],
+  "lever":{"site":"plumb_lever","task":"Hold the brace lever between tremors","line":"Watch the weight on the lever. Let it settle after a stroke, then stand close and keep the handle down for two seconds. A tremor can shake your grip loose.","choices":["Hold the handle down"]},
+  "shaken":"The press knocked the handle loose. Start your hold just after a tremor.",
+  "moved":"You let go of the brace. The last tooth is still safe.",
+  "latched":"The brace catches. A mite skitters out of the dust.",
+  "petition":{"site":"plumb_table","task":"Pick up the folded sheet under the north lip","line":"The ringing dies away. A folded sheet drops from the joint under the table. Eleven handprints frame a line of small, careful letters. “Please raise our seats. We keep putting up our hands.”","choices":["Carry the petition to Tarn"]}
+}

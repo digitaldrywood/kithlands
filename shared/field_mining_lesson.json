@@ -1,0 +1,40 @@
+{
+  "mining_lesson":"vale",
+  "areas":[], "blocks":[], "patrols":[],
+  "sites":[
+    {"id":"sample_cut_mill","name":"Mill road cutting","kind":"mine","x":-15.3,"z":-1.8},
+    {"id":"sample_cut_quarry","name":"Starfall test cut","kind":"mine","x":9,"z":-34}
+  ],
+  "quest":{
+    "id":"hinge_iron",
+    "name":"Iron for a Hinge",
+    "npc":"warden",
+    "level":3,
+    "icon":"ore",
+    "partyGuide":"Solo · Mining",
+    "description":"Elin • Twice this week the hinge on the floodgate snapped at the bend. Linn says a seam with long, straight threads will give us iron we can fold. Check the cutting by the mill and the quarry's test cut at Coldwater Reach. Put a pick mark on the better seam for the cart crew.",
+    "objective":"Read both seams and leave a survey mark.",
+    "to":"sample_cut_mill",
+    "goal":3,
+    "gold":5,
+    "xp":19,
+    "readyLine":"The crew found your mark and came back before dark. They left you two pieces of ore and a split wedge. Pack the wedge in Fieldwork before your next cut. If you see a glint of blue, that's rift glass.",
+    "returnNote":"Bring the signed cart slip to Elin in Hearthvale.",
+    "benefit":"Iron ore ×2 · Split wedge ×1",
+    "coda":"A smith bends the new hinge over the gate pin. The iron holds."
+  },
+  "trade":"Mining",
+  "rank":1,
+  "ore":"iron",
+  "quantity":2,
+  "training":"Relearn Mining or a trade that grants it in Crafting › Trades.",
+  "cuts":[
+    {"site":"sample_cut_mill","nodes":["mill_iron","ridge_iron"],"action":"Read the mill cutting","direction":"Tap the cut east of the roadside iron on the mill road.","clue":"Mill road · Short black grains crumble across the bend.","label":"Mark the mill seam"},
+    {"site":"sample_cut_quarry","nodes":["iron"],"action":"Read the quarry cut","direction":"Read the test cut just east of Pilgrim's Crossing, before the quarry guards.","clue":"Starfall · Long threads run straight through the bend.","label":"Mark the quarry seam"}
+  ],
+  "target":"sample_cut_quarry",
+  "mark":"Mark the seam at the Starfall test cut.",
+  "question":"Which iron can the smith fold around a hinge pin?",
+  "retry":"The mill chip snaps when you bend it. Look for long, straight threads.",
+  "success":"You notch a pick into the test face. The carter signs your slip and loads the first barrow."
+}

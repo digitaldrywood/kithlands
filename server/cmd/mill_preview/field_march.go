@@ -32,6 +32,13 @@ func (site fieldSite) routeEndsHere(path []point) bool {
 }
 
 func (site fieldSite) storyHost() bool {
+	if site.Kind == "plumb" {
+		switch site.ID {
+		case "plumb_table", "plumb_joint", "plumb_sill", "plumb_foot":
+			return false
+		}
+		return true
+	}
 	if site.Kind == "apiary" || site.Kind == "nursery" && site.Prop == "tray" {
 		return true
 	}

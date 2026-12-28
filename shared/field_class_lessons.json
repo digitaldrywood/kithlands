@@ -128,5 +128,36 @@
       "returnNote": "Tell Warden Elin that Tavi can cut reeds again.",
       "coda": "Elin hangs Tavi’s sickle back on its peg."
     }
+  },
+  {
+    "class": "ward",
+    "mode": "guard",
+    "target": "slate",
+    "guard": {
+      "cast": "Slate sling",
+      "ready": "Stand in the ring · Use Bulwark",
+      "hold": "Shield up · Hold still",
+      "retry": "Withdraw west. Wait for Bulwark and draw the lookout again."
+    },
+    "distance": 12,
+    "slot": "legs",
+    "quest": {
+      "id": "falling_slate",
+      "name": "The first stone",
+      "npc": "warden",
+      "level": 3,
+      "icon": "guard",
+      "partyGuide": "Stonebreaker · Solo",
+      "description": "Elin • The lookout on Slate pass slings a roof tile straight up. We used to duck and run. Then the rigger worked out where we’d run to. This time, stand your ground. Let him see what happens when that stone meets a proper shield.",
+      "objective": "Draw the Slate Lookout west, away from the rigger. Wait for Slate sling, then use Bulwark inside the ring and block the falling stone. If you miss, retreat west and try again.",
+      "to": "slate_pass",
+      "goal": 1,
+      "quality": 1,
+      "gold": 8,
+      "xp": 18,
+      "readyLine": "I heard the crack from here. You’ll want these for the next one. Slate chips go straight through a trouser leg.",
+      "returnNote": "Return to Warden Elin. The lookout can live.",
+      "coda": "Elin adds a sketch of a raised shield to the quarry map."
+    }
   }
 ]

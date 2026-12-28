@@ -23,6 +23,8 @@ var response := Label.new()
 var gift := Label.new()
 var follow_up := Label.new()
 var farewell := Button.new()
+const JOBS := ["shift", "toll", "nursery", "apiary", "plumb", "survey_cut"]
+var lever_view := {}
 var watch_action := Button.new()
 var reminder := Button.new()
 var confirm := Button.new()
@@ -126,12 +128,14 @@ func refresh(data: Dictionary) -> void:
 		card = {}
 		handle_escape()
 		return
+	lever_view = data.get("plumb", {})
 	var update: Dictionary = data.council
 	if not update.get("replies") is Array:
 		update = update.duplicate()
 		update.replies = []
 	var level := int(data.get("level", 1))
 	if card == update and sheet.hero_level == level:
+		_lever()
 		return
 	if pending_topic and update.get("selected", "") == pending_topic:
 		pending_topic = ""
@@ -185,6 +189,11 @@ func show_dialogue(target := "", residents: Array = [], still := false) -> void:
 			_layout()
 
 
+func _lever() -> void:
+	if watch_action.visible and card.replies[0].id.get_slice(":", 2) == "plumb_lever":
+		watch_action.text = preload("res://splitstone.gd").cue(lever_view)
+
+
 func _present() -> void:
 	var spoken: String = card.get("clue", "")
 	if not card.has("errand") and card.get("solved", false) and card.get("response", ""):
@@ -192,9 +201,10 @@ func _present() -> void:
 	host.say(spoken if spoken else card.get("question", ""))
 	var face: Texture2D = host.texture if host.visible else HUD.SCROLL
 	scroll.visible = not card.has("errand")
-	watch_action.visible = scroll.visible and card.replies.size() == 1 and card.replies[0].id.get_slice(":", 0) in ["shift", "toll", "nursery", "apiary"] and card.replies[0].label.length() <= 22
+	watch_action.visible = scroll.visible and card.replies.size() == 1 and card.replies[0].id.get_slice(":", 0) in JOBS and card.replies[0].label.length() <= 22
 	if watch_action.visible:
 		watch_action.text = card.replies[0].label
+		_lever()
 	reminder.visible = scroll.visible and card.has("reminder")
 	reminder.disabled = pending > 0
 	pledge_rows.visible = scroll.visible and not card.replies.is_empty() and (
@@ -602,7 +612,7 @@ func _input(event: InputEvent) -> void:
 	elif event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
 		if confirm.visible:
 			_commit()
-		elif watch_action.visible or (count == 1 and scroll.visible and card.replies[0].id.get_slice(":", 0) in ["shift", "toll", "nursery", "apiary"] and not card.replies[0].get("active", false)):
+		elif watch_action.visible or (count == 1 and scroll.visible and card.replies[0].id.get_slice(":", 0) in JOBS and not card.replies[0].get("active", false)):
 			_choose(0)
 		elif cursor >= 0:
 			_choose(cursor)

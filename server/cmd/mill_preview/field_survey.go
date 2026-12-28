@@ -161,6 +161,8 @@ func (f *fieldSession) surveySite(frame *fieldFrame, site fieldSite) {
 	trade := node.Profession
 	if strings.HasPrefix(site.ID, "herb_sample_") {
 		trade = f.herbLesson.Trade
+	} else if strings.HasPrefix(site.ID, "sample_cut_") {
+		trade = f.miningLesson.Trade
 	}
 	if site.Kind == "plant" {
 		bed, ok := f.Beds[site.ID]

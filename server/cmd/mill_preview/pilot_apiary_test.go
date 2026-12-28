@@ -18,74 +18,18 @@ func pilotApiary(c *campaign) {
 
 func pilotApiaryRoute(c *campaign, early bool) {
 	c.t.Helper()
-	hidden, team := c.v.HideObjective, c.f.Lineup
+	p := newHomelandPilot(c, "B03", "mira", "apiary_", "tray", early)
 	job := c.f.hero("mira").ClassID
-	start, walked, xp, kills := c.f.Elapsed, c.walked, c.f.Progress.XP, c.kills
-	say := func(site string, choice int) {
-		c.t.Helper()
-		target := "use:apiary_" + site
-		c.approachQuest(target)
-		c.turn(target)
-		if c.f.detourHost != "apiary_"+site || c.v.Council == nil || len(c.v.Council.Replies) <= choice || choice < 0 {
-			c.fail("missing apiary choice at " + site + " · " + c.v.Message)
-		}
-		c.turn("reply:" + c.v.Council.Replies[choice].ID)
-		if c.v.HideObjective != hidden || c.f.Lineup != team {
-			c.fail("unexpected party or tracking change at " + site)
-		}
-	}
-	row := func(id string) journalEntry {
-		c.t.Helper()
-		i := slices.IndexFunc(c.v.Quests, func(q journalEntry) bool { return q.ID == id })
-		if i < 0 {
-			c.fail("missing local journal entry " + id)
-		}
-		return c.v.Quests[i]
-	}
-	offer := func(id string, level int) {
-		c.t.Helper()
-		if early {
-			pilotAdvanceOrigin(c, "mira", "apiary_tray", level)
-		}
-		start, walked, xp, kills = c.f.Elapsed, c.walked, c.f.Progress.XP, c.kills
-		q := row(id)
-		if !q.Offer || q.Level != level || q.Action != "use:apiary_tray" || c.v.QuestHosts["apiary_tray"] != "offer" {
-			c.fail("missing Lyra offer " + id)
-		}
-		if !hidden {
-			c.turn("pin:" + id)
-			if c.v.Pinned != id || c.v.Guidance != id || len(c.f.path) > 0 {
-				c.fail("pin moved the hero or missed " + id)
-			}
-		}
-		c.t.Logf("unlock %s · %.1fs · level %d · XP %d · chapter %d", id, c.f.Elapsed, c.v.Level, c.f.Progress.XP, c.f.Chapters["mira"])
-		say("tray", 0)
-		if row(id).Offer || c.v.QuestHosts["apiary_tray"] != "active" {
-			c.fail("could not accept " + id)
-		}
-	}
-	finish := func(id string) {
-		c.t.Helper()
-		if !row(id).Ready || c.v.QuestHosts["apiary_tray"] != "ready" {
-			c.fail("missing turn in for " + id)
-		}
-		say("tray", 0)
-		reward := c.f.PaidQuests[id]
-		if !c.f.done(id) || reward.Loot == "" || reward.Name == "" {
-			c.fail("missing receipt " + id)
-		}
-		c.t.Logf("B03 %s · %s · %.1fs at %.1fs · %.1fm on foot · XP %d→%d · kills %d · tracking=%t · %s", id, job, c.f.Elapsed-start, c.f.Elapsed, c.walked-walked, xp, c.f.Progress.XP, c.kills-kills, !hidden, reward.Loot)
-	}
-	offer("apiary_taste", 1)
-	say("pip", 0)
-	say("nera", 0)
-	say("wren", 0)
+	p.offer("apiary_taste", 1)
+	p.say("pip", 0)
+	p.say("nera", 0)
+	p.say("wren", 0)
 	if c.v.Apiary == nil || c.v.Apiary.Tasted != 7 {
 		c.fail("missing sample results")
 	}
 	labels := []string{"reed", "bell", "thorn"}
 	sweet := -1
-	for _, line := range strings.Split(row("apiary_taste").Description, "\n") {
+	for _, line := range strings.Split(p.row("apiary_taste").Description, "\n") {
 		if strings.Contains(line, "that’s sweet") || strings.Contains(line, "that sweetness") || strings.Contains(line, "A little sweetness") {
 			sweet = slices.Index(labels, strings.ToLower(strings.Fields(line)[0]))
 		}
@@ -93,53 +37,40 @@ func pilotApiaryRoute(c *campaign, early bool) {
 	if sweet < 0 {
 		c.fail("cannot identify sweet jar in tasting notes")
 	}
-	say("tray", sweet)
-	finish("apiary_taste")
+	p.say("tray", sweet)
+	p.finish("apiary_taste")
 	affected := []string{labels[(sweet+1)%3], labels[(sweet+2)%3]}
 	if job == "bloom" || job == "chain" {
 		slices.Reverse(affected)
 	}
-	offer("apiary_pollen", 2)
+	p.offer("apiary_pollen", 2)
 	for _, label := range affected {
 		if job == "chain" || c.f.Lineup[c.f.Leader] != "mira" {
-			say(label, 0)
+			p.say(label, 0)
 		} else {
-			say(label, 1)
+			p.say(label, 1)
 		}
 	}
-	if row("apiary_pollen").Action == "use:apiary_basin" {
-		say("basin", 0)
+	if p.row("apiary_pollen").Action == "use:apiary_basin" {
+		p.say("basin", 0)
 	}
 	if c.v.Apiary.Revived != c.v.Apiary.Bland {
 		c.fail("missing revived flowers")
 	}
-	say("wall", 1)
-	say("wall", 1)
-	finish("apiary_pollen")
-	offer("apiary_quiet", 3)
-	say("pot", 1)
-	if len(c.v.Party) == 1 {
-		for _, item := range []string{"ration", "water"} {
-			if item == "ration" && c.v.Party[0].HP*5 >= c.v.Party[0].MaxHP*4 || item == "water" && c.f.Mana[0] >= 70 || c.f.count(item) == 0 {
-				continue
-			}
-			c.tick("consume:" + item)
-			for range 140 {
-				if c.f.supply.Cast == "" || c.v.Combat {
-					break
-				}
-				c.tick("")
-			}
-		}
-	}
+	p.say("wall", 1)
+	p.say("wall", 1)
+	p.finish("apiary_pollen")
+	p.offer("apiary_quiet", 3)
+	p.say("pot", 1)
+	p.recover()
 	for _, label := range affected {
 		choice := 1
 		if label == "reed" {
 			choice = 0
 		}
-		say(label, choice)
+		p.say(label, choice)
 	}
-	if c.v.Apiary.Seconds <= 0 || row("apiary_quiet").Action != "engage:apiary_hunter" {
+	if c.v.Apiary.Seconds <= 0 || p.row("apiary_quiet").Action != "engage:apiary_hunter" {
 		c.fail("silk hunter did not arrive")
 	}
 	started := c.f.Elapsed
@@ -156,12 +87,12 @@ func pilotApiaryRoute(c *campaign, early bool) {
 		}
 		c.turn("engage:apiary_hunter")
 	}
-	if row("apiary_quiet").Action != "use:apiary_bed" {
+	if p.row("apiary_quiet").Action != "use:apiary_bed" {
 		c.fail("hive doors resealed before hunter defeat")
 	}
 	c.t.Logf("Silk hunter %.1fs · HP %d/%d", c.f.Elapsed-started, c.v.Party[0].HP, c.v.Party[0].MaxHP)
-	say("bed", 0)
-	finish("apiary_quiet")
+	p.say("bed", 0)
+	p.finish("apiary_quiet")
 	if !c.v.Apiary.Bees || !c.v.Apiary.Drink || c.v.QuestHosts["apiary_tray"] != "" {
 		c.fail("missing garden changes")
 	}

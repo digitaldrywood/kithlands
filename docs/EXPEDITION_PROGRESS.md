@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 28 · Splitstone council
+
+B04 integrates H04.01–03, CL02.1 and TR07.A. [The moving cup, the lever during a tremor and the cleared yard](proofs/expedition-braces-rKop7nDU/braces.webp) were checked in headless Chrome. The council table has a solid footprint. Moving the seating board and widening the space around each stool resolved formation failures. The native app passed signing, fresh creation, the first quest and save reload.
+
+All five fresh Brin founders finished three council jobs and the two-cut Mining survey. Ward also took the Stonebreaker lesson. Simulated seconds to level 4 with the survey completed were 372.1 ward, 324.7 cleave, 314.7 flame, 327.4 oath and 317.0 song. Minimum health was 64–87% with no downs. Leveling is fast and the fights forgiving. Human route time remains unmeasured.
+
+Reproduce with `cd server && go test ./cmd/mill_preview -run '^Test(Plumb.*|Apiary.*|StonebreakerLesson.*|PilotStonebreakers|MiningLesson.*|QuarryLookout.*|FormationAtRegionalHosts|FieldSaves)$' -count=1 -v`. Data validation, balance simulation and the filtered package suite passed.
+
 ## December 28 · Briarwell Garden
 
 H03.01–03, CL11.1 and TR08.A are integrated. [The webbed hive, reopened door and Tavi’s healing cue](proofs/expedition-hives-Jdvi5UFD/hives.webp) were inspected in headless Chrome. The initial 45-second window left well over half a minute unused. A telegraphed snare, 25 extra HP on the silk hunter and a 22-second window now give players time to react. The timeout test checks resealing, retry and single payment.

@@ -25,6 +25,7 @@ type classLesson struct {
 	Actor                     *lessonActor
 	Sparks                    *patrolStrike
 	Thorns                    *thornCycle
+	Guard                     *guardLessonNotes
 	Refuge                    point
 	Speed                     float64
 	Class, Mode, Target, Slot string
@@ -52,12 +53,20 @@ func (f *fieldSession) initClassLessons(dir string) error {
 			return fmt.Errorf("invalid class lesson %q", q.ID)
 		}
 		switch l.Mode {
-		case "face", "isolate", "moving":
+		case "face", "isolate", "moving", "guard":
 			if l.Mode == "face" && (l.Actor == nil || l.Actor.Role == "" || l.Speed <= 0 || l.Actor.dist(l.Refuge) < 1 || !f.mesh.clear(l.Actor.point, l.Refuge)) {
 				return fmt.Errorf("invalid courier path %s", q.ID)
 			}
 			if !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == l.Target }) {
 				return fmt.Errorf("invalid lesson patrol %q", l.Target)
+			}
+			if l.Mode == "guard" {
+				n := l.Guard
+				if n == nil || n.Cast == "" || n.Ready == "" || n.Hold == "" || n.Retry == "" || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
+					return p.ID == l.Target && p.Opener != nil && p.Opener.Name == n.Cast && p.dist(f.place(q.To).point) <= l.Distance
+				}) {
+					return fmt.Errorf("invalid guard lesson %q", q.ID)
+				}
 			}
 			if l.Mode == "moving" {
 				hazard := l.Sparks
