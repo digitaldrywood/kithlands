@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Moving patrols and restocking
+
+TestPilotCircuit used copies at the Yard lift and Drydock tiller. Three laps per party per region totalled 1,312.5 simulated seconds, 47 kills and 25 looted piles. Yard solo and trio earned 19 and 46 XP/minute with 30 and 31 gold net of supplies. Drydock earned 23 and 37 with 44 and 54 gold net. Camp stops prevented the earlier solo wipe but the Yard solo low was 3% HP after six meals and a water. Trios used no meals and stayed above 86%. No blanket increase to gold or equipment. The route needs food sources and more party pressure. These repeated fights do not count toward campaign length.
+
 ## December 28 · The Wrong Light · pilot inquiry
 
 In the level 20 copy, the papers and seal routes expose different frauds. The optional lookout choice carries through to a rescue and a free crossing to the pilot's home. The regular ferry remains available. [Browser check](proofs/expedition-tidemark-idi3esr3/pilot.webp) selected Orrick, confirmed Shale Bank and checked the updated mast objective and patient rescue. The alternate licensed boat offered Dobbin's route to Cod's End. Earned post-Mint runs took 1,069.3 seconds solo and 924.0 as a trio including 149.4 and 117.2 for the investigation. Neither party went down. No extra XP or new brief for this branch.
