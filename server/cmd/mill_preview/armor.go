@@ -302,6 +302,9 @@ func (f *fieldSession) fittedFor(item fieldItem, h fieldHero) fieldItem {
 	item.Name = form.Main
 	if item.Slot == "off_hand" {
 		item.Name = form.Off
+		if item.Source != "" && item.Source == f.kiln.Measure.Quest.ID {
+			item.Name = f.kiln.Measure.Mark + " " + item.Name
+		}
 	}
 	if item.Affix != "" {
 		item.Name += " of the " + item.Affix

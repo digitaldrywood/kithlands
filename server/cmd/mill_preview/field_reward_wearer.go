@@ -47,5 +47,10 @@ func (f *fieldSession) fitKeepsake(q questDef, choice string) (fieldItem, string
 	if !ok {
 		return fieldItem{}, ""
 	}
-	return f.keepsakeGear(preview, affix), preview.Companion
+	g := f.keepsakeGear(preview, affix)
+	if q.ID == f.kiln.Measure.Quest.ID && g.ID != "" && (f.requirement(g) != "" || f.bagFull(companyBag) && f.sparePack(g) == "") {
+		f.Progress.Message = f.kiln.Measure.Blocked
+		return fieldItem{}, ""
+	}
+	return g, preview.Companion
 }

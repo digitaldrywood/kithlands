@@ -223,6 +223,9 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 		}
 		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
+			if (i == 3 || i == 4) && len(f.rules.Levels) >= f.kiln.Measure.Quest.Level && !f.done(q.ID) {
+				q.ReadyLine += " " + f.kiln.Measure.Lead
+			}
 			if k := f.Marks[choirRoof]; i == 4 && k >= 1 && k <= 2 {
 				q.Coda = d.Switch[k-1]
 				q.ReadyLine += " " + q.Coda

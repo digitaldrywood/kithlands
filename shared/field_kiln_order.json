@@ -22,6 +22,32 @@
     "benefit":"Linn’s tongs · Recover 1 iron ore per personal nightsteel smelt at Emberforge.",
     "coda":"Linn stamps her name inside the jaws of your tongs."
   },
+  "measure":{
+    "quest":{
+      "id":"kiln_measure","name":"The honest measure","npc":"shaft","level":20,"icon":"charm","partyGuide":"Blacksmithing 3 · Optional",
+      "description":"Linn • Remember those light coins? A shift boss counted out a whole week’s pay to my sister. She weighed it at the fish stall and gave him back his coins, one day short. Vell’s die and the brass hoop off Orr’s drum are here. Cora thinks we can make a balance anybody can read.",
+      "objective":"Match Edda’s first pay packet at Cora’s kiln beside Emberforge.",
+      "goal":2,"event":"work_order:kiln_measure","quality":3,
+      "readyLine":"My sister’s first in line with a purse full of coppers. Look at the shift boss counting them again. Pick someone to carry the matching weight.",
+      "benefit":"A pair of public scales and one epic off-hand fitted for a level 20 hero.",
+      "returnNote":"Bring the scales to Miner Linn at Starfall Quarry. Choose a bearer and a finish.",
+      "keepsake":{"name":"The weighmaster’s off-hand","icon":"charm","affixes":["Fox","Heron"]}
+    },
+    "slot":"off_hand","mark":"Linn’s","rank":3,"stone":"crystal","quantity":2,
+    "lead":"Vell’s die and Orr’s drum hoop belong together. Settle the Mint wages and the roof order. A level 20 Blacksmith 3 with Linn’s tongs can then meet her at Starfall Quarry.",
+    "training":"Lead with a level 20 Blacksmith 3 who repaired Cora’s kiln. Relearn the trade at camp if needed.",
+    "assay":"Cora • Edda sealed the first purse before the tide came in. The later one sat in salt water all night. Which set of coins should we weigh against the die?",
+    "stamps":["The first seal bears a mortar and pestle.","The first seal bears a ladle."],
+    "answers":["Use the sickroom’s coins","Use the kitchen’s coins"],
+    "retry":"Salt in the seams tips the pan. Cora rinses the coins and sets them aside. Try the other packet.",
+    "stoneHint":"Mine crystal at Starfall Quarry or recover it from Vell in the Mint. You have %d of %d.",
+    "smelt":"Smelt nightsteel at Emberforge with one Star slate and two iron ore.",
+    "work":"Fit the beam with Cora at Emberforge. Bring one nightsteel and two crystal.",
+    "offer":"Cora • One crystal for each pivot. I’ll set the hoop while you draw the beam. There’s enough nightsteel left for a matching weight.",
+    "confirm":"Use 1 nightsteel and 2 crystal",
+    "installed":["The pickers hang the balance under the new roof. One pan holds the first week’s wages.","Pell hangs the balance beside the soot cage. The crew weighs every purse before the lift goes down."],
+    "blocked":"The fitting is saved. Free a bag slot and choose a level 20 wearer."
+  },
   "prior":"iron_balance",
   "recipe":"guild_blackglass",
   "iron":"iron",

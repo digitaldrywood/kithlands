@@ -10,6 +10,7 @@ import (
 )
 
 type kilnOrder struct {
+	Measure kilnMeasure
 	tradeOrder
 	Iron, Mining, Vendor, Purchase, Sample          string
 	Inspect, Clue, Wrong, Right, Retry, Repair, Fit string
@@ -44,6 +45,9 @@ func (f *fieldSession) checkKilnOrder() error {
 		return fmt.Errorf("unknown kiln recipe %q", l.Recipe)
 	}
 	l.pattern = f.economy.Recipes[i]
+	if err := f.checkMeasure(); err != nil {
+		return err
+	}
 	r := l.pattern
 	s := f.economy.Specialties[l.Mining]
 	if r.Level != 2 || f.place(q.To).Kind != r.Station || len(r.Needs) != 2 || r.Needs[s.Rare] != 1 || r.Needs[l.Iron] != 2 || f.material(r.Output).ID == "" || !slices.Contains(f.school.Primary[r.Profession], l.Mining) {
@@ -98,6 +102,7 @@ func (f *fieldSession) kilnQuest() (questDef, bool) {
 }
 
 func (f *fieldSession) appendKilnOrder(book []questDef) []questDef {
+	book = f.appendMeasure(book)
 	book = f.appendAntitoxin(book)
 	book = f.appendFerryWeave(book)
 	book = f.appendStormCloak(book)
@@ -153,6 +158,7 @@ func (f *fieldSession) appendKilnOrder(book []questDef) []questDef {
 }
 
 func (f *fieldSession) kilnClaims(add func(string, questDef, string, int)) {
+	f.measureClaims(add)
 	f.ribbonClaims(add)
 	f.supperClaims(add)
 	f.sowClaims(add)
@@ -179,6 +185,9 @@ func (f *fieldSession) kilnCraft(r fieldRecipe) {
 }
 
 func (f *fieldSession) kilnOption(site fieldSite) (option, bool) {
+	if site.ID == f.kiln.Post && f.measureActive() {
+		return option{ID: site.ID, Label: f.kiln.Measure.Quest.Name}, true
+	}
 	if f.studiesB.geode.owns(site.ID) {
 		return f.geodeOption(site)
 	}
@@ -231,6 +240,9 @@ func (f *fieldSession) kilnOption(site fieldSite) (option, bool) {
 }
 
 func (f *fieldSession) kilnCard() *councilCard {
+	if f.detourHost == f.kiln.Post && f.measureActive() {
+		return f.measureCard()
+	}
 	if f.studiesB.geode.owns(f.detourHost) {
 		return f.geodeCard()
 	}
@@ -290,6 +302,10 @@ func (f *fieldSession) kilnCard() *councilCard {
 }
 
 func (f *fieldSession) kilnReply(action string) {
+	if f.detourHost == f.kiln.Post && f.measureActive() {
+		f.measureReply(action)
+		return
+	}
 	if f.studiesB.aid.owns(f.detourHost) {
 		f.ribbonReply(action)
 		return

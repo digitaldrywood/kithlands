@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · The honest measure · Z04.27
+
+A smith who stitched the kiln can follow the payroll evidence through Cora's assay, spend one nightsteel and two crystals and fit one epic off-hand at Linn. No XP or gold payout. On the private trio route the full smith sequence took 361.7 simulated seconds including 122.6 from the offer. Checked the two pay histories, invalid evidence, bag space, all legal fittings and persistence. In the [browser](proofs/expedition-measure-25bOOmTx/measure.webp) I changed Rowan's shield to Mira's codex, chose Heron and equipped it. Armor rose from 2 to 15 and Moondrop activated. The planning check now covers 359 briefs. This is trial evidence only.
+
 ## December 28 · Private level 20 browser copies
 
 The private converter verified source bytes and retained hero levels across solo and trio copies. The browser host validates the matching reserve before play. In the [character screen](proofs/expedition-xpcopy-vMcrEfig/trial.webp), switching to Mira retained 5,617 company XP with 597 held and showed her own 461 held training above 5,020. Checked legacy credit, publication failures, reload and journal invalidation. Stopped the private server after testing. Public cap remains 15. No human play hours credited.

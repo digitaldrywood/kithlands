@@ -214,6 +214,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z04.24 coal_interval | Level 19 after .23, trial only | Sound both foot valves before the first note fades. A missed note allows a retry. | 675 XP, 31 gold |
 | Z04.25 coal_orr | Optional level 20 after .24, trial only | Challenge Orr at the fire drum. Separate before the bell and deny him a hit to break his armor. | 720 XP, 47 gold and a choice of gear |
 | Z04.26 coal_roof | Level 19 after .24, trial only | Send the last wagon of roof slate to one crew. Check the repair before leaving. | 680 XP, 36 gold |
+| Z04.27 kiln_measure | Level 20 after .26, payroll, Orr and TR02.B, trial only | Use the original pay packet to calibrate public scales for Linn. Forge a matching weight for one hero. | 0 XP, 0 gold, fitted epic off-hand |
 
 ### The Walking Wood · Swallow Row
 
