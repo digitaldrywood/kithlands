@@ -639,6 +639,7 @@
     {"id":"crag_head","name":"Crag Furnace helm","icon":"armor","slot":"head","role":"Tank","set_name":"Crag","armor_type":"Plate","armor":2},
     {"id":"crag_shoulders","name":"Crag Quarry guards","icon":"armor","slot":"shoulders","role":"Tank","set_name":"Crag","armor_type":"Plate","armor":2},
     {"id":"crag_cloak","name":"Crag Iron mantle","icon":"armor","slot":"cloak","role":"Tank","set_name":"Crag","armor_type":"Plate","power":2},
+    {"id":"moonsteel_gauntlets","name":"Moonsteel gauntlets","icon":"armor","slot":"hands","role":"Tank","armor_type":"Plate","armor":2},
     {"id":"crag_hands","name":"Crag Ore gauntlets","icon":"armor","slot":"hands","role":"Tank","set_name":"Crag","armor_type":"Plate","armor":2},
     {"id":"crag_waist","name":"Crag Kiln girdle","icon":"armor","slot":"waist","role":"Tank","set_name":"Crag","armor_type":"Plate","armor":2},
     {"id":"crag_legs","name":"Crag Lamellar cuisses","icon":"armor","slot":"legs","role":"Tank","set_name":"Crag","armor_type":"Plate","armor":2},

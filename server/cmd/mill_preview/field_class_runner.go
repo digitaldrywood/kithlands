@@ -21,33 +21,6 @@ func (f *fieldSession) runAlarm(e *foeState, dt float64) bool {
 	return true
 }
 
-func (f *fieldSession) lessonSkillHit(e *foeState, actor int) {
-	l := f.practicingLesson(actor)
-	if l == nil || l.Target != e.ID {
-		return
-	}
-	switch l.Mode {
-	case "beat":
-		if !f.betweenVolleys(l, e) {
-			f.Progress.Message = f.beatHint(l, e)
-			return
-		}
-	case "runner", "pursuit":
-		if e.Hits != 0 || e.Bind <= 0 && e.Stun <= 0 || e.dist(l.Refuge) <= l.Distance {
-			return
-		}
-	default:
-		return
-	}
-	if l.Mode == "pursuit" && e.HP > 0 {
-		e.LessonGuard = l.Quest.ID
-		f.Progress.Message = "Clasp in sight · Stay close and finish the thief!"
-		return
-	}
-	f.questItem(l.Quest.Event, 1)
-	f.Progress.Message = l.Quest.ReturnNote
-}
-
 func (f *fieldSession) runnerHint(l *classLesson, e *foeState, v *focusReadout) string {
 	if l.Mode == "pursuit" {
 		s := f.ability(f.tacticSkill("spark"))

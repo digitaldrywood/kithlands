@@ -112,6 +112,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initReedway(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initAssay(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initPlumb(dir); err != nil {
 		return nil, err
 	}
@@ -132,19 +135,6 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	}
 	if err = f.initWild(dir); err != nil {
 		return nil, err
-	}
-	for _, site := range f.world.Sites {
-		switch {
-		case site.Handle != nil:
-			f.consoles = append(f.consoles, site)
-		case site.storyHost():
-			f.storyHosts = append(f.storyHosts, site)
-			f.residents = append(f.residents, site.point)
-		case site.Prop == "npc" && (site.Kind == "wild" || site.Kind == "merchant"):
-			f.residents = append(f.residents, site.add(point{Z: wildernessResidentOffsetZ}))
-		case site.Kind == "npc" || site.Kind == "merchant":
-			f.residents = append(f.residents, site.point)
-		}
 	}
 	if err = f.initAlmanac(dir); err != nil {
 		return nil, err
@@ -282,6 +272,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	f.prepareSnapclaws()
 	f.prepareEcho()
 	f.prepareMudfish()
+	f.prepareScavenger()
 	f.prepareStoneMites()
 	f.prepareSilkHunter()
 	f.prepareTollLookout()
@@ -290,6 +281,19 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	}
 	if err = f.initWorkshopLessons(dir); err != nil {
 		return nil, err
+	}
+	for _, site := range f.world.Sites {
+		switch {
+		case site.Handle != nil:
+			f.consoles = append(f.consoles, site)
+		case site.storyHost():
+			f.storyHosts = append(f.storyHosts, site)
+			f.residents = append(f.residents, site.point)
+		case site.Prop == "npc" && (site.Kind == "wild" || site.Kind == "merchant"):
+			f.residents = append(f.residents, site.add(point{Z: wildernessResidentOffsetZ}))
+		case site.Kind == "npc" || site.Kind == "merchant":
+			f.residents = append(f.residents, site.point)
+		}
 	}
 	if err = f.initInkLesson(dir); err != nil {
 		return nil, err
@@ -447,6 +451,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		f.prepareSnapclaws()
 		f.prepareEcho()
 		f.prepareMudfish()
+		f.prepareScavenger()
 		f.prepareStoneMites()
 		f.prepareSilkHunter()
 		f.prepareTollLookout()
@@ -1622,7 +1627,7 @@ func (f *fieldSession) activeQuestChest(site fieldSite) bool {
 
 func (site fieldSite) questSite() bool {
 	switch site.Kind {
-	case "ceremony", "ferry", "npc", "search", "wild", "secret", "story", "shift", "nursery", "apiary", "roost", "conch", "testimony", "reedway", "plumb", "toll", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
+	case "ceremony", "ferry", "npc", "search", "wild", "secret", "story", "shift", "nursery", "apiary", "roost", "conch", "testimony", "reedway", "assay", "plumb", "toll", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
 		return true
 	}
 	return false

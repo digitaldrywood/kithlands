@@ -226,6 +226,9 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if site.Kind == "plumb" {
 		return f.plumbOption(site)
 	}
+	if site.Kind == "assay" {
+		return f.assayOption(site)
+	}
 	if site.Kind == "reedway" {
 		return f.reedwayOption(site)
 	}
@@ -616,6 +619,10 @@ func (f *fieldSession) interact() {
 		}
 		if site.Kind == "plumb" {
 			f.visitPlumb(site)
+			return
+		}
+		if site.Kind == "assay" {
+			f.visitAssay(site)
 			return
 		}
 		if site.Kind == "reedway" {

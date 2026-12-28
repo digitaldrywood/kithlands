@@ -42,6 +42,17 @@ func pilotLocalClasses(t *testing.T, home string, jobs []string, route func(*cam
 			p := &pilgrimage{campaign: c, path: path}
 			p.checkpoint("Homecoming")
 			switch home {
+			case "sol":
+				if job == "leech" {
+					pilotDuskKnight(c)
+				}
+				if c.v.Level < 4 {
+					p.patrolQuests("letter")
+				}
+				p.visit("camp")
+				pilotAlchemy(c)
+				p.visit("camp")
+				p.checkpoint("Miller supplied")
 			case "oren":
 				if job == "song" {
 					pilotSkald(c)

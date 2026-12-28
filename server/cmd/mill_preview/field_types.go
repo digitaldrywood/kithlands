@@ -449,6 +449,7 @@ type fieldFrame struct {
 	Conch          *conchView       `json:"conch,omitempty"`
 	Testimony      *testimonyView   `json:"testimony,omitempty"`
 	Reedway        *reedwayView     `json:"reedway,omitempty"`
+	Assay          *assayView       `json:"assay,omitempty"`
 	Plumb          *plumbView       `json:"plumb,omitempty"`
 	Apiary         *apiaryView      `json:"apiary,omitempty"`
 	Nursery        *nurseryView     `json:"nursery,omitempty"`
@@ -548,6 +549,7 @@ type fieldFrame struct {
 }
 
 type foeState struct {
+	LessonDuel  string `json:",omitempty"`
 	LessonGuard string `json:",omitempty"`
 	Moved       bool   `json:",omitempty"`
 	PairedQuest string `json:",omitempty"`
@@ -668,6 +670,7 @@ type fieldSession struct {
 	conch             conchDef
 	testimony         testimonyDef
 	reedway           reedwayDef
+	assay             assayDef
 	plumb             plumbDef
 	miningLesson      miningLesson
 	leatherLesson     leatherLesson

@@ -1,0 +1,53 @@
+{
+ "abandoned_mint":"sol","host":"assay_board","profession":"Cooking","trait":"Iron hide","enemy":"assay_scavenger",
+ "cool":60,"insulated":90,
+ "areas":[
+  {"id":"sol_trail_assay_0","story":"sol","name":"Founders’ walk","x":-1088,"z":28,"w":4,"d":10},
+  {"id":"sol_trail_assay_1","story":"sol","name":"Abandoned mint","trail_label":true,"x":-1088,"z":35,"w":12,"d":11}
+ ],
+ "blocks":[],
+ "sites":[
+  {"id":"assay_board","name":"Vos’s offering table","kind":"assay","story":"sol","prop":"treasure","x":-1066,"z":21},
+  {"id":"assay_basin","name":"Assay basin","kind":"assay","story":"sol","prop":"treasure","x":-1072,"z":27},
+  {"id":"assay_rack","name":"Offering rack","kind":"assay","story":"sol","prop":"treasure","x":-1080,"z":21},
+  {"id":"assay_stove","name":"Kitchen warming stone","kind":"assay","story":"sol","prop":"treasure","x":-1076,"z":34},
+  {"id":"assay_tray","name":"Insulated tray","kind":"assay","story":"sol","prop":"treasure","x":-1079,"z":29},
+  {"id":"assay_seal","name":"Assay stamp bench","kind":"assay","story":"sol","prop":"treasure","x":-1082,"z":24},
+  {"id":"assay_gong","name":"Mint sounding bell","kind":"assay","story":"sol","prop":"treasure","x":-1088,"z":32},
+  {"id":"assay_cache","name":"Mint sweepings box","kind":"assay","story":"sol","prop":"treasure","x":-1091,"z":36}
+ ],
+ "patrols":[
+  {"id":"assay_scavenger","name":"Gilded scavenger","kind":"wolf","level":3,"x":-1086,"z":37,"to_x":-1089,"to_z":36,
+   "opener":{"name":"Gilded pounce","warning":"Sidestep the pounce to shake loose the gold.","windup":2.25,"radius":1.9,"reach":6,"travel":0.6,"landing":1.5,"recovery":1.7},
+   "followUp":{"name":"Coin spray","warning":"Step clear of the coins.","windup":1.85,"radius":2.4,"impact":3}}
+ ],
+ "quests":[
+  {"id":"assay_float","level":1,"xp":12,"item":"ration","quantity":2,"reward":"Assay key",
+   "name":"Gold That Floats",
+   "hook":"One of the offerings floated back up when I washed it. Now the veterans want Tav put out of the order. He carried the box, they say. Well, so did I. Would you test the lot before they get around to me?",
+   "goal":"Collect the five offerings at the rack northwest of the courtyard. Test them in the basin to the southeast. Set aside only those that rise and show their stamps to Vos in the Bell Chamber.",
+   "finish":"Both carry the novice bell. A stamp goes on before the blessing, and half the cloister handles the box after it. Take my key. There should be a second mark under the wax."},
+  {"id":"assay_wax","level":2,"xp":17,"item":"filings","quantity":2,"reward":"Novice’s stamped token",
+   "name":"Wax Under the Rim",
+   "hook":"The cooks keep a warming stone by the bread oven. Sit this little cup on it with both pieces inside. When the wax runs clear, take it to the stamp bench. You can always warm it again.",
+   "goal":"Iron hide or Cooking lets you carry the cup directly. An insulated tray hangs south of the courtyard on the way into the Lantern Kitchen. Warm the cup there, then take it west to the stamp bench before the wax clouds over.",
+   "finish":"Two dents and a bent tooth. That die came from the old mint. Tav’s never set foot in there. His first winter here was the year we bricked up the door."},
+  {"id":"assay_tin","level":3,"xp":22,"reward":"Tav returns and the novices’ gold goes on display",
+   "name":"The Sound of Tin",
+   "hook":"Something chewed through the door last night. I found gold dust on the teeth marks. Take the hollow piece down to the sounding bell. If the same beast stole the gold, it’ll know the sound.",
+   "goal":"Take the west road and turn south at Founders’ walk. Ring the hollow offering at the abandoned mint. Dodge the gilded scavenger’s pounce, recover the novices’ real donation and bring it back to Vos.",
+   "finish":"Tav, come in. Your friends left a seat by the fire. I’ve put the real gold out where everyone can see it. Now I owe you an apology, and I’ll give it in front of the same people who heard the charge."}
+ ],
+ "rack":{"site":"assay_rack","task":"Collect the five offerings from the northwest rack","line":"Five ribbons hang over the rail. Each one ties a coin to a wooden tag so a wet hand can lift it out of the basin.","choices":["Take the five tagged offerings"]},
+ "tags":["Oar","Hearth","Anvil","Wave","Lantern"],
+ "basin":{"site":"assay_basin","task":"Lower an offering into the southeast basin","line":"Lower one tag at a time. Let the ribbon hang slack. A solid piece sinks to the bottom.","choices":["Lower an offering"],"hint":"Check the readings for both pieces that rose."},
+ "floats":"It rolls over and rises to the surface. A little bell shows through the water.",
+ "sinks":"It drops to the bottom and stays there.",
+ "report":{"site":"assay_board","task":"Compare the stamps with Vos","line":"Vos rolls both pieces in his palm. “What do you make of the stamp on the two that came up?”","choices":["A bell on both","A different mark on each","No mark on either"],"hint":"Read the shape that showed through the water."},
+ "tray":{"site":"assay_tray","task":"Take the insulated tray outside the kitchen","line":"A layer of cork lines the tray. Its hollow center fits the cup exactly.","choices":["Fit the cup into the tray"]},
+ "stove":{"site":"assay_stove","task":"Warm the assay cup in the Lantern Kitchen","line":"The bread is out. A clear spot on the stone is just warm enough to soften the wax without scorching it. The stamp bench is on the west road out of the courtyard.","choices":["Warm both pieces until the wax runs clear"]},
+ "seal":{"site":"assay_seal","task":"Read the mark at the stamp bench to the west","line":"The warm wax slips away. Two little dents sit beside a hooked tooth. The old mint’s sample has two dents and a bent tooth. The novices’ new die has a single straight tooth.","choices":["The novices’ new die","The old mint die"],"correct":1,"hint":"Compare the shape of the tooth with the samples on the bench."},
+ "cold":"The wax has clouded over. Warm the cup again. The cork tray keeps it warm longer.",
+ "gong":{"site":"assay_gong","task":"Ring the hollow piece at the mint bell","line":"A bronze striker would flatten the hollow coin. A little cord lets it swing freely against the bell. The sweepings box begins to rattle when you touch the cord.","choices":["Hammer the coin flat","Hang it by the cord and strike the bell"],"correct":1,"hint":"The hollow piece must keep its shape to ring."},
+ "cache":{"site":"assay_cache","task":"Search the sweepings box southwest of the bell","line":"There’s a bundle of gold tangled in the old lining. A strip of red apron cloth runs through the knot. Someone has stitched Tav’s name in tiny yellow letters along the hem.","choices":["Wrap the gold in the lining and take it to Vos"]}
+}

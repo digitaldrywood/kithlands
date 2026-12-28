@@ -1566,6 +1566,7 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		f.harvestSource(site.ID)
 		f.recordHerbSample(site.ID)
 		f.recordSurveyCut(site.ID)
+		f.workshopFind(site.ID)
 		f.recordRouteSupply(n.Item, site.ID)
 		f.hook(site.ID)
 		f.discover(n.Profession, n.Item)

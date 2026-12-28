@@ -116,6 +116,7 @@ var concert := preload("res://concert_shell.gd").new()
 var trade_posts := preload("res://trade_posts.gd").new()
 var testimony := preload("res://testimony.gd").new()
 var reedway := preload("res://reedway.gd").new()
+var assay := preload("res://assay.gd").new()
 var yard := preload("res://splitstone.gd").new()
 var hives := preload("res://briarwell_hives.gd").new()
 var nursery := preload("res://ash_nursery.gd").new()
@@ -250,6 +251,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 	add_child(nursery)
 	add_child(hives)
 	add_child(yard)
+	add_child(assay)
 	add_child(reedway)
 	add_child(testimony)
 	add_child(trade_posts)
@@ -402,6 +404,11 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			continue
 		if site.kind == "reedway":
 			reedway.place(site, materials.Wood)
+			continue
+		if site.kind == "assay":
+			assay.place(site, materials.Wood)
+			if site.id == "assay_board":
+				story_site({"id":"assay_tav","kind":"return","prop":"npc","model":"Hermit","story":"sol","x":site.x-1.5,"z":site.z})
 			continue
 		if site.kind == "plumb":
 			yard.place(site, materials.Wood)
@@ -1292,6 +1299,8 @@ func refresh(data: Dictionary) -> void:
 	trade_posts.refresh(data, still_apparatus)
 	testimony.refresh(data.get("testimony", {}), still_apparatus)
 	reedway.refresh(data.get("reedway", {}), still_apparatus)
+	residents.tav_home = data.get("assay", {}).get("returned", false)
+	assay.refresh(data.get("assay", {}), still_apparatus)
 	yard.refresh(data.get("plumb", {}), still_apparatus)
 	hives.refresh(data.get("apiary", {}), still_apparatus)
 	if _active_land and is_instance_valid(_heritage):

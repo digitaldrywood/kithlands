@@ -33,6 +33,7 @@ var elevation: Callable
 var visitor_face := Vector3.INF
 var visitor_right := Vector3.RIGHT
 var fellow := preload("res://field_fellow.gd").new()
+var tav_home := false
 var locals: Array[Dictionary] = []
 var _memorial: Flotilla
 var _joined_late := false
@@ -422,8 +423,10 @@ func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 	for site in sites:
 		var variant := 0 if site.id.ends_with("_-2") else 1
 		_person(id, Vector3(site.x, 0, site.z), variant, site.get("model", "Warden"))
+		if site.id == "assay_tav":
+			locals.back().tav = true
 		if site.get("kind") == "merchant" or (
-			site.get("kind") in ["detour", "shift", "wild", "story", "aid"] and site.get("prop") == "npc"
+			site.get("kind") in ["detour", "shift", "wild", "story", "aid", "testimony", "apiary", "flue", "swarm", "quorum"] and site.get("prop") == "npc"
 		):
 			locals.back().talk_site = site.id
 		if site.get("kind", "") == "aid":
@@ -899,7 +902,7 @@ func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void
 			entry.talk_site = entry.guide
 		var p: Vector3 = entry.home
 		var distance := p.distance_squared_to(point)
-		rig.visible = distance < 450.0
+		rig.visible = distance < 450.0 and (not entry.has("tav") or tav_home)
 		if not rig.visible:
 			if entry.close or entry.greeted > -100.:
 				_end_greeting(entry)

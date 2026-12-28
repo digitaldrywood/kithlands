@@ -2,7 +2,8 @@
   "workshop_lessons":"vale",
   "areas":[], "blocks":[], "patrols":[],
   "sites":[
-    {"id":"order_post_deck","name":"Split boarding ramp","kind":"work_order","prop":"treasure","x":4.5,"z":5.65}
+    {"id":"order_post_deck","name":"Split boarding ramp","kind":"work_order","prop":"treasure","x":4.5,"z":5.65},
+    {"id":"order_post_mill","name":"Eda the miller","kind":"work_order","prop":"npc","model":"Weaver","x":-11.5,"z":2.4}
   ],
   "orders":[
     {
@@ -34,6 +35,39 @@
       "confirm":"Replace the third board · Spend 1 seasoned plank",
       "result":"The ramp holds. Pack the saw strip in Garden › Fieldwork for pine pitch on your next cut.",
       "reward":"sawstrip"
+    },
+    {
+      "quest":{
+        "id":"mill_dose",
+        "name":"Flour on the cork",
+        "npc":"warden",
+        "level":4,
+        "icon":"potion",
+        "partyGuide":"Solo · Alchemy",
+        "description":"Elin • Eda came in for a bottle this morning. She’d barely got the lid off when a sack split, and now she’s got a bottle of paste. Distill a fresh batch of mint and sage at Juniper Apothecary. Keep two bottles and take one to Eda by the mill. Ask her where she found the coppercaps.",
+        "objective":"Distill three potions at Juniper Apothecary. Choose Craft for self.",
+        "to":"distillery",
+        "goal":3,
+        "gold":12,
+        "xp":22,
+        "readyLine":"See the bright edge on the cap? That’s the part you want. Grind it with mint at Juniper and you’ll have an Ember tonic. Keep the cap for your first try.",
+        "returnNote":"Show Elin the coppercap. It’s yours to keep.",
+        "benefit":"Keep two potions and learn where coppercaps grow",
+        "coda":"Eda hangs a lidded box for bottles above the flour bins."
+      },
+      "recipe":"brew",
+      "materials":[{"item":"mint","sites":["mint"]},{"item":"sage","sites":["well"]}],
+      "vendor":"market",
+      "shop":"Bram stocks river mint and wild sage.",
+      "training":"Relearn Alchemy in Crafting › Trades.",
+      "replace":"Out of potions? Brew another batch or buy a replacement from Bram.",
+      "post":"order_post_mill",
+      "direction":"Take one potion to Eda by the Old Mill.",
+      "clue":"Eda wipes the flour off her hands. “You can put it on the sill there. The side away from the chute.”",
+      "confirm":"Give Eda one potion",
+      "result":"Eda points east across Kingfisher Bridge. “Try the stump on the road through Hawthorn Glen. The caps are the colour of new pennies.”",
+      "source":"redcap",
+      "lead":"Pick a fresh coppercap in Hawthorn Glen east of the bridge."
     }
   ]
 }

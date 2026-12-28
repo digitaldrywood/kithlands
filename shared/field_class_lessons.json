@@ -275,5 +275,31 @@
       "returnNote":"Leave the quarry to the west and report to Warden Elin.",
       "coda":"The next wagon makes the crossing in silence."
     }
+  },
+  {
+    "class":"leech",
+    "mode":"duel",
+    "target":"wood_wolf",
+    "distance":2.55,
+    "slot":"hands",
+    "prize":"moonsteel_gauntlets",
+    "quest":{
+      "id":"borrowed_heartbeat",
+      "name":"A borrowed heartbeat",
+      "npc":"warden",
+      "level":3,
+      "icon":"leech",
+      "partyGuide":"Dusk Knight · Solo",
+      "description":"Elin • The Briar Wolf on Wolf rise has learned a nasty trick. It goes for your sword arm and hangs on. Last night I watched an old knight turn that bite into a good, strong grip. He said the trick was knowing when to draw.",
+      "objective":"Draw the Briar Wolf on Wolf rise away from other enemies. Save {spell} until you’re hurt. Recover health with it and finish the wolf in melee in the same fight.",
+      "to":"wolf_rise",
+      "goal":1,
+      "quality":1,
+      "gold":8,
+      "xp":18,
+      "readyLine":"Go on, make a fist. Still got all your fingers? Good. The old knight left you his spare pair of gauntlets. Flex them a few times before you take up the sword.",
+      "returnNote":"Show Warden Elin how well your sword hand held up.",
+      "coda":"Elin puts the dusk watch back on the ridge."
+    }
   }
 ]

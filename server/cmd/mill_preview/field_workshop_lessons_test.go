@@ -95,3 +95,82 @@ func TestLoggingLesson(t *testing.T) {
 		})
 	}
 }
+
+func TestAlchemyLesson(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.Progress.XP = f.rules.Levels[3]
+	f.rest(&f.Progress)
+	l := workshopAssignment(t, f, "brew")
+	q, eligible := f.workshopQuest(l)
+	if eligible {
+		t.Fatal("untrained offer")
+	}
+	do := func(action string) { pulse(f, fieldCommand{Action: action}) }
+	do("trade:learn:Alchemy")
+	f.warp(f.place(q.NPC).point)
+	if !f.hasProfession("Herbalism") || !f.questAction("quest:accept:"+q.ID) {
+		t.Fatal("missing herb access or offer", f.Progress.Message)
+	}
+	f.Gold = 75
+	f.warp(f.place("market").point)
+	f.setCount("mint", 0)
+	f.setCount("sage", 0)
+	f.Refill["mint"], f.Refill["well"] = f.Elapsed+25, f.Elapsed+26
+	for _, id := range []string{"mint", "sage"} {
+		if !slices.ContainsFunc(f.frame(false).Quests, func(row journalEntry) bool { return row.ID == q.ID && row.Action == "use:market" && row.Supply == id }) {
+			t.Fatal("no fallback for", id)
+		}
+		do("buy:" + id)
+	}
+	do("buy:potion")
+	if _, ok := f.siteAction(f.place(l.Post)); ok || f.progress(q) != 0 {
+		t.Fatal("purchased potion skipped batch")
+	}
+	f.warp(f.place("farmer").point)
+	if !f.questAction("quest:accept:brew") {
+		t.Fatal("missing blue bottle order", f.Progress.Message)
+	}
+	f.warp(f.place(q.To).point)
+	f.give("mint", 1)
+	f.give("sage", 1)
+	before := f.count("potion")
+	do("make:brew")
+	if f.Marks["order:brew"] != 1 || f.progress(q) != 0 || f.count("potion") != before {
+		t.Fatal("commission confused with personal batch", f.Progress.Message)
+	}
+	do("make:brew")
+	if f.count("potion") != before+potionsPerBatch || f.progress(q) != 1 || f.ingredientClaims().needed("potion") != 1 {
+		t.Fatal("missing personal dose", f.Progress.Message)
+	}
+	f = reloadOrders(t, f)
+	f.warp(f.place(l.Post).point)
+	use(t, f, l.Post)
+	c := f.conversation()
+	if c == nil || len(c.Replies) != 1 {
+		t.Fatal("missing miller", f.Progress.Message)
+	}
+	reply := "reply:" + c.Replies[0].ID
+	f.reply(reply)
+	f.reply(reply)
+	if f.count("potion") != before+2 || f.progress(q) != 2 || f.ingredientClaims().needed("potion") != 0 {
+		t.Fatal("wrong dose count", f.Progress.Message)
+	}
+	f = reloadOrders(t, f)
+	f.warp(f.place("market").point)
+	do("buy:redcap")
+	if f.progress(q) != 2 || !slices.ContainsFunc(f.frame(false).Quests, func(row journalEntry) bool { return row.ID == q.ID && row.Action == "use:redcap" }) {
+		t.Fatal("purchased cap bypassed the field lead")
+	}
+	f.Foes = nil
+	held := f.count("redcap")
+	f.warp(f.place(l.Source).point)
+	use(t, f, l.Source)
+	if f.progress(q) != 3 || f.count("redcap") <= held {
+		t.Fatal("no fresh coppercap", f.Progress.Message)
+	}
+	f.warp(f.place(q.NPC).point)
+	if !f.questAction("quest:"+q.ID) || !f.done(q.ID) || f.count("redcap") <= held || f.count("potion") != before+2 {
+		t.Fatal("bad alchemy payout", f.Progress.Message)
+	}
+}

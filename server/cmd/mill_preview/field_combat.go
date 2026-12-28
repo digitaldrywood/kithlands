@@ -803,6 +803,7 @@ func (f *fieldSession) healValue(source, target, amount int, balance *talentFrac
 }
 
 func (e *foeState) disengage() {
+	e.LessonDuel = ""
 	e.PairedQuest = ""
 	e.LootID = ""
 	e.Chasing = false
@@ -913,7 +914,7 @@ func (f *fieldSession) attackTiming(phase fieldPhase, resonant bool) (fieldPhase
 
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
-	if f.holdSnapclaw(e) || f.holdEcho(e) || f.holdMudfish(e) || f.holdStoneMite(e) || f.holdSilkHunter(e) {
+	if f.holdSnapclaw(e) || f.holdEcho(e) || f.holdMudfish(e) || f.holdScavenger(e) || f.holdStoneMite(e) || f.holdSilkHunter(e) {
 		return
 	}
 	if e.ID == "toll_lookout" && !f.tollGuardActive() {

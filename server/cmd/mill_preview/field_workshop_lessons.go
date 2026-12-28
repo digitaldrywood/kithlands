@@ -12,6 +12,7 @@ import (
 type workshopLessons struct{ Orders []workshopLesson }
 
 type workshopLesson struct {
+	Vendor, Shop, Source, Lead                                                string
 	Quest                                                                     questDef
 	Recipe, Training, Replace, Post, Direction, Clue, Confirm, Result, Reward string
 	Materials                                                                 []struct {
@@ -37,7 +38,14 @@ func (f *fieldSession) checkWorkshopLessons() error {
 	for i := range f.workshopLessons.Orders {
 		l := &f.workshopLessons.Orders[i]
 		q := l.Quest
-		if q.ID == "" || seen[q.ID] || seen[l.Post] || seen[l.Recipe] || q.Name == "" || q.Goal != 2 || q.Level < 1 || q.Level > len(f.rules.Levels) || q.Gold < 0 || q.XP <= 0 || q.Campaign || q.Description == "" || q.Objective == "" || q.ReturnNote == "" || f.place(q.NPC).Kind != "npc" || !strings.HasPrefix(l.Post, "order_post_") || f.place(l.Post).Kind != "work_order" || l.Training == "" || l.Replace == "" || l.Direction == "" || l.Clue == "" || l.Confirm == "" || l.Result == "" || l.Reward != "" && f.material(l.Reward).ID == "" {
+		steps := 2
+		if l.Source != "" {
+			steps++
+			if l.Lead == "" || f.economy.Nodes[l.Source].Item == "" || f.place(l.Source).ID == "" {
+				return fmt.Errorf("missing workshop field lead %q", l.Source)
+			}
+		}
+		if q.ID == "" || seen[q.ID] || seen[l.Post] || seen[l.Recipe] || q.Name == "" || q.Goal != steps || q.Level < 1 || q.Level > len(f.rules.Levels) || q.Gold < 0 || q.XP <= 0 || q.Campaign || q.Description == "" || q.Objective == "" || q.ReturnNote == "" || f.place(q.NPC).Kind != "npc" || !strings.HasPrefix(l.Post, "order_post_") || f.place(l.Post).Kind != "work_order" || l.Training == "" || l.Replace == "" || l.Direction == "" || l.Clue == "" || l.Confirm == "" || l.Result == "" || l.Reward != "" && f.material(l.Reward).ID == "" {
 			return fmt.Errorf("invalid workshop order %q", q.ID)
 		}
 		seen[q.ID], seen[l.Post], seen[l.Recipe] = true, true, true
@@ -56,6 +64,11 @@ func (f *fieldSession) checkWorkshopLessons() error {
 				return fmt.Errorf("invalid workshop material %q", m.Item)
 			}
 			used[m.Item] = true
+			if l.Vendor != "" {
+				if _, ok := f.ask(f.economy.Exchange.Markets[l.Vendor], m.Item); !ok || f.place(l.Vendor).Kind != "merchant" || l.Shop == "" {
+					return fmt.Errorf("missing workshop supplier %q", l.Vendor)
+				}
+			}
 			for _, id := range m.Sites {
 				n := f.economy.Nodes[id]
 				if f.place(id).ID == "" || n.Item != m.Item && !(m.Item == f.economy.Woodlot.Yield && f.woodSource(n.Item)) {
@@ -95,6 +108,11 @@ func (f *fieldSession) appendWorkshopLessons(book []questDef) []questDef {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 		case !ok:
 			q.To, q.Objective = q.NPC, l.Training
+		case f.Marks[q.Event] == 2:
+			q.To, q.Objective, q.Description = l.Source, l.Lead, l.Result
+			if f.Refill[l.Source] > f.Elapsed {
+				q.Objective += " · " + f.harvestHint(f.place(l.Source), f.economy.Nodes[l.Source].Item, 1)
+			}
 		case f.Marks[q.Event] == 1 && f.count(r.Output) > 0:
 			q.To, q.Objective = l.Post, l.Direction
 		default:
@@ -111,6 +129,9 @@ func (f *fieldSession) appendWorkshopLessons(book []questDef) []questDef {
 					}
 				}
 				q.To, q.Objective, q.lessonRecipe = site.ID, f.harvestHint(site, m.Item, missing)+" · "+site.Name, ""
+				if l.Vendor != "" && (f.Refill[site.ID] > f.Elapsed || site.ID == "mint" && f.Progress.Picked) {
+					q.To, q.Objective, q.lessonIngredient = l.Vendor, l.Shop, m.Item
+				}
 				break
 			}
 			if f.Marks[q.Event] == 1 {
@@ -128,7 +149,7 @@ func (f *fieldSession) workshopClaims(add func(string, questDef, string, int)) {
 		owner, ok := f.workshopQuest(l)
 		for _, h := range f.heroes {
 			q := l.forHero(h.ID)
-			if f.Marks["accepted:"+q.ID] == 0 || f.done(q.ID) || f.Marks[q.Event] >= q.Goal {
+			if f.Marks["accepted:"+q.ID] == 0 || f.done(q.ID) || f.Marks[q.Event] >= 2 {
 				continue
 			}
 			if f.Marks[q.Event] == 1 && f.count(l.pattern.Output) > 0 {
@@ -216,5 +237,24 @@ func (f *fieldSession) workshopReply(c *councilCard, action string) {
 	if l.Reward != "" {
 		f.give(l.Reward, 1)
 	}
-	f.Progress.Message = l.Result + " " + q.ReturnNote
+	f.Progress.Message = l.Result
+	if l.Source != "" {
+		f.Progress.Message += " " + l.Lead
+	} else {
+		f.Progress.Message += " " + q.ReturnNote
+	}
+}
+
+func (f *fieldSession) workshopFind(site string) {
+	for i := range f.workshopLessons.Orders {
+		l := &f.workshopLessons.Orders[i]
+		if l.Source != site || site == "" {
+			continue
+		}
+		q, ok := f.workshopQuest(l)
+		if ok && f.Marks["accepted:"+q.ID] > 0 && !f.done(q.ID) && f.Marks[q.Event] == 2 {
+			f.questItem(q.Event, 1)
+			f.Progress.Message += " · " + q.ReturnNote
+		}
+	}
 }

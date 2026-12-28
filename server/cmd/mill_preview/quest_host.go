@@ -190,6 +190,7 @@ func (f *fieldSession) questHosts() map[string]string {
 	f.conchHosts(hosts)
 	f.testimonyHosts(hosts)
 	f.reedwayHosts(hosts)
+	f.assayHosts(hosts)
 	f.plumbHosts(hosts)
 	f.apiaryHosts(hosts)
 	f.nurseryHosts(hosts)

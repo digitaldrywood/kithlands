@@ -1,0 +1,228 @@
+package main
+
+import (
+	"fmt"
+	"math"
+	"math/bits"
+	"strings"
+)
+
+type assayDef struct {
+	Home                                                string `json:"abandoned_mint"`
+	Host, Profession, Trait, Enemy, Floats, Sinks, Cold string
+	Cool, Insulated                                     float64
+	Quests                                              []homelandJob
+	Rack, Basin, Report, Tray, Stove, Seal, Gong, Cache jobPrompt
+	Tags                                                []string
+}
+type assayView struct {
+	Collected bool    `json:"collected"`
+	Tested    int     `json:"tested"`
+	Floating  int     `json:"floating"`
+	SetAside  int     `json:"set_aside"`
+	Tray      bool    `json:"tray"`
+	Warm      bool    `json:"warm"`
+	WarmLeft  float64 `json:"warm_left"`
+	Exposed   bool    `json:"exposed"`
+	Rung      bool    `json:"rung"`
+	Defeated  bool    `json:"defeated"`
+	Recovered bool    `json:"recovered"`
+	Returned  bool    `json:"returned"`
+}
+
+func (f *fieldSession) initAssay(dir string) error {
+	d := &f.assay
+	if err := f.loadLocalJobs(dir, "assay", "abandoned_mint", d); err != nil {
+		return err
+	}
+	if len(d.Tags) != 5 || d.Cool <= 0 || d.Insulated < d.Cool || d.Profession == "" || d.Trait == "" || d.Floats == "" || d.Sinks == "" || d.Cold == "" {
+		return fmt.Errorf("incomplete offering table for %q", d.Home)
+	}
+	return f.assayJobs().checkStops([]jobPrompt{d.Rack, d.Basin, d.Report, d.Tray, d.Stove, d.Seal, d.Gong, d.Cache}, d.Enemy)
+}
+func (f *fieldSession) assayJobs() homelandJobs {
+	d := &f.assay
+	return homelandJobs{f: f, kind: "assay", home: d.Home, host: d.Host, quests: d.Quests, task: f.assayTask, notes: f.assayNotes, detail: f.assayDetail}
+}
+
+func (f *fieldSession) assayPin(id string) bool                   { return f.assayJobs().canPin(id) }
+func (f *fieldSession) assayHosts(hosts map[string]string)        { f.assayJobs().hosts(hosts) }
+func (f *fieldSession) assayOption(site fieldSite) (option, bool) { return f.assayJobs().option(site) }
+func (f *fieldSession) visitAssay(site fieldSite)                 { f.assayJobs().visit(site) }
+func (f *fieldSession) assayCard() *councilCard                   { return f.assayJobs().card() }
+func (f *fieldSession) assayReply(c *councilCard, action string) {
+	f.assayJobs().reply(c, action, f.advanceAssay)
+}
+func (f *fieldSession) pendingAssay(home string) *journalEntry { return f.assayJobs().pending(home) }
+
+func (f *fieldSession) assayFrame(frame *fieldFrame) {
+	if f.errandID() != f.assay.Home {
+		return
+	}
+	v := f.assayState()
+	frame.Assay = &v
+	f.assayJobs().appendRows(frame)
+}
+
+func (f *fieldSession) assayState() assayView {
+	d := &f.assay
+	v := assayView{Collected: f.Marks["assay_collected"] > 0, Tested: f.Marks["assay_tested"], SetAside: f.Marks["assay_aside"], Tray: f.Marks["assay_insulated"] > 0, Exposed: f.Marks["assay_exposed"] > 0, Rung: f.Marks["assay_rung"] > 0, Defeated: f.Marks["assay_defeated"] > 0, Recovered: f.Marks["assay_recovered"] > 0, Returned: f.done(d.Quests[2].ID)}
+	first := int(uint64(f.Seed) % 5)
+	second := (first + 1 + int(uint64(f.Seed)/5%4)) % 5
+	v.Floating = v.Tested & (1<<first | 1<<second)
+	v.WarmLeft = max(0, f.Refill[d.Stove.Site]-f.Elapsed)
+	v.Warm = v.WarmLeft > 0
+	return v
+}
+
+func (f *fieldSession) assayNotes(q *homelandJob) string {
+	d := &f.assay
+	v := f.assayState()
+	if q == &d.Quests[0] {
+		var lines []string
+		for i, tag := range d.Tags {
+			if v.Tested&(1<<i) == 0 {
+				continue
+			}
+			line := d.Sinks
+			if v.Floating&(1<<i) != 0 {
+				line = d.Floats
+			}
+			lines = append(lines, tag+" · "+line)
+		}
+		return strings.Join(lines, "\n")
+	}
+	if q == &d.Quests[1] && !v.Exposed && !v.Warm && f.Marks["assay_heated"] > 0 {
+		return d.Cold
+	}
+	return ""
+}
+
+func (f *fieldSession) assayTask(q *homelandJob, requested string) jobStep {
+	d := &f.assay
+	v := f.assayState()
+	switch q {
+	case &d.Quests[0]:
+		if !v.Collected {
+			return jobStep{jobPrompt: d.Rack, mode: "collect"}
+		}
+		i := f.Marks["assay_sorted"]
+		if i < len(d.Tags) {
+			m := jobStep{jobPrompt: d.Basin, index: i, mode: "dip"}
+			m.Task += " · " + d.Tags[i]
+			m.Choices = []string{"Lower the " + d.Tags[i] + " offering"}
+			if v.Tested&(1<<i) != 0 {
+				m.mode = "sort"
+				m.Line = d.Tags[i] + " · " + d.Sinks
+				m.Task = "Sort the " + d.Tags[i] + " offering"
+				m.Choices = []string{"Return to the rack", "Set aside for Vos"}
+				m.Hint = "Set aside only the pieces that rose."
+				if v.Floating&(1<<i) != 0 {
+					m.Line = d.Tags[i] + " · " + d.Floats
+					m.Correct = 1
+				}
+			}
+			return m
+		}
+		if f.Marks["assay_compared"] == 0 {
+			m := jobStep{jobPrompt: d.Report, mode: "compare"}
+			m.Line += "\n" + f.assayNotes(q)
+			return m
+		}
+	case &d.Quests[1]:
+		if !v.Exposed {
+			if v.Warm {
+				m := jobStep{jobPrompt: d.Seal, mode: "seal", index: f.Marks["assay_heated"]}
+				m.Task += fmt.Sprintf(" · %.0fs", math.Ceil(v.WarmLeft))
+				return m
+			}
+			if !v.Tray && (requested == d.Tray.Site || !f.localSkill(d.Trait, d.Profession)) {
+				return jobStep{jobPrompt: d.Tray, mode: "tray"}
+			}
+			m := jobStep{jobPrompt: d.Stove, mode: "warm", index: f.Marks["assay_heated"]}
+			if m.index > 0 {
+				m.Line = d.Cold + "\n" + m.Line
+			}
+			return m
+		}
+	case &d.Quests[2]:
+		if !v.Rung {
+			return jobStep{jobPrompt: d.Gong, mode: "ring"}
+		}
+		if !v.Defeated {
+			return jobStep{jobPrompt: jobPrompt{Site: d.Gong.Site, Task: "Dodge the pounce and defeat the gilded scavenger"}, mode: "hunt"}
+		}
+		if !v.Recovered {
+			return jobStep{jobPrompt: d.Cache, mode: "recover"}
+		}
+	}
+	return f.jobFinish(q, d.Host)
+}
+
+func (f *fieldSession) assayDetail(row *journalEntry, m jobStep) {
+	switch m.mode {
+	case "dip", "sort":
+		row.Progress = fmt.Sprintf("%d / 5 sorted · %d / 2 set aside", m.index, bits.OnesCount(uint(f.Marks["assay_aside"])))
+	case "seal":
+		row.Progress = "Wax clear"
+	case "warm":
+		if m.index > 0 {
+			row.Progress = "Wax cooled"
+		}
+	case "hunt":
+		row.Action = "engage:" + f.assay.Enemy
+	}
+}
+func (f *fieldSession) advanceAssay(m jobStep, chosen int) string {
+	d := &f.assay
+	switch m.mode {
+	case "collect":
+		f.questItem("assay_collected", 1)
+	case "dip":
+		f.questItem("assay_tested", 1<<m.index)
+	case "sort":
+		f.questItem("assay_sorted", 1)
+		if chosen == 1 {
+			f.questItem("assay_aside", 1<<m.index)
+		}
+	case "compare":
+		f.questItem("assay_compared", 1)
+	case "tray":
+		f.questItem("assay_insulated", 1)
+	case "warm":
+		duration := d.Cool
+		if f.Marks["assay_insulated"] > 0 {
+			duration = d.Insulated
+		}
+		f.Refill[m.Site] = f.Elapsed + duration
+		f.questItem("assay_heated", 1)
+	case "seal":
+		delete(f.Refill, d.Stove.Site)
+		f.questItem("assay_exposed", 1)
+	case "ring":
+		site := f.place(m.Site)
+		f.events = append(f.events, fieldEvent{Kind: "market_bell", Target: site.ID, X: site.X, Z: site.Z})
+		f.questItem("assay_rung", 1)
+		f.revivePatrol(d.Enemy)
+	case "recover":
+		f.questItem("assay_recovered", 1)
+	}
+	return ""
+}
+func (f *fieldSession) scavengerActive() bool {
+	return f.Marks["assay_rung"] > 0 && f.Marks["assay_defeated"] == 0
+}
+func (f *fieldSession) holdScavenger(e *foeState) bool {
+	return e.ID == f.assay.Enemy && f.holdLocalFoe(e, f.assay.Enemy, f.assay.Home, f.scavengerActive())
+}
+func (f *fieldSession) prepareScavenger() {
+	f.prepareLocalFoe(f.assay.Enemy, f.assay.Home, f.scavengerActive())
+}
+func (f *fieldSession) assayKill(e *foeState) {
+	d := &f.assay
+	if e.ID != d.Enemy || f.errandID() != d.Home || !f.scavengerActive() {
+		return
+	}
+	f.questItem("assay_defeated", 1)
+	f.Progress.Message = d.Cache.Task
+}

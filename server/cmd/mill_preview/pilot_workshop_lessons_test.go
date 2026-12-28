@@ -52,7 +52,11 @@ func pilotWorkshop(c *campaign, l *workshopLesson) questDef {
 		if review != nil {
 			command = review.Command
 		}
+		before, loot := f.count("potion"), c.potionsTaken
 		c.turn(command)
+		if r.Output == "potion" && f.count("potion")-before != potionsPerBatch+c.potionsTaken-loot {
+			c.fail("unexpected potion batch yield")
+		}
 		break
 	}
 	if f.progress(q) != 1 {
@@ -99,4 +103,36 @@ func pilotLogging(c *campaign) {
 	c.visit("camp")
 	paid := f.PaidQuests[q.ID]
 	c.t.Logf("Ramp %s · %.1fs, Logging %d → %d, +%d pitch, earned %d XP and %d gold", f.Lineup[f.Leader], f.Elapsed-start, skill, f.tradeXP("Logging"), f.count("pitch")-pitch, paid.XP, paid.Gold)
+}
+
+func pilotAlchemy(c *campaign) {
+	c.t.Helper()
+	f := c.f
+	start, skill, potions, looted := f.Elapsed, f.tradeXP("Alchemy"), f.count("potion"), c.potionsTaken
+	l := workshopAssignment(c.t, f, "brew")
+	q := pilotWorkshop(c, l)
+	if f.count("potion") < potionsPerBatch-1 {
+		c.fail("missing retained doses")
+	}
+	caps := f.count("redcap")
+	c.approachQuest("use:" + l.Source)
+	for range 200 {
+		if f.Refill[l.Source] <= f.Elapsed {
+			break
+		}
+		if c.v.Combat {
+			c.fight()
+		} else {
+			c.turn("")
+		}
+	}
+	c.visit(l.Source)
+	if f.progress(q) != q.Goal || f.count("redcap") <= caps {
+		c.fail("failed coppercap lead")
+	}
+	c.visit(q.NPC)
+	c.claim(q.ID)
+	c.visit("camp")
+	paid := f.PaidQuests[q.ID]
+	c.t.Logf("Miller %s · %.1fs, Alchemy %d → %d, potions %d → %d (%d looted), +%d coppercap, earned %d XP and %d gold", f.Lineup[f.Leader], f.Elapsed-start, skill, f.tradeXP("Alchemy"), potions, f.count("potion"), c.potionsTaken-looted, f.count("redcap")-caps, paid.XP, paid.Gold)
 }

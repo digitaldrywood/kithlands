@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · The abandoned mint
+
+B09 covers H09.01–03, CL03.1 and TR01.A. [The mint bell, the opened box and Tav’s return](proofs/expedition-assay-rau2KVoe/assay.webp) are browser captures of saved input runs. The wax cools while crossing the mint. The tray buys extra time. Recover the gold at the box before reporting back.
+
+TestAssayEarly reached level 4 and completed Eda’s order from four blank Sol saves. Dusk Knight took 331.2s including the duel, ward 290.3s, flame 292.9s and oath 292.2s. Minimum health ranged from 35% to 80%, with zero downs. Each delivered one potion, retained two, gathered a coppercap and reached three Alchemy practice. The regional formation test caught crowding at three stations and a late registration of workshop residents. All three formations passed after adjusting placement and indexing. The human route and full campaign time remain unmeasured.
+
 ## December 28 · Tideglass recovery
 
 TestConchPressure replayed the same five solo founders at the shell under five tactics per founder before and after raising only the Crown snapclaw to fixed level 3. Standing through both fights without a break left minimum HP at 16–42%, down from 26–50%. One ration between fights raised the minimum to 40–54%. Dodging without counters or supplies kept 62–92%. All five still survived stationary, so the evidence supports a recovery incentive here, not a lethal double pull. All five uninterrupted TestConchEarly routes also passed. These are automated input comparisons.

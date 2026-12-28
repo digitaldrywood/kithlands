@@ -56,7 +56,7 @@ func (f *fieldSession) initClassLessons(dir string) error {
 			return fmt.Errorf("invalid class lesson %q", q.ID)
 		}
 		switch l.Mode {
-		case "face", "isolate", "moving", "guard", "runner", "pursuit", "beat":
+		case "face", "isolate", "moving", "guard", "runner", "pursuit", "beat", "duel":
 			if l.Mode == "face" && (l.Actor == nil || l.Actor.Role == "" || l.Speed <= 0 || l.Actor.dist(l.Refuge) < 1 || !f.mesh.clear(l.Actor.point, l.Refuge)) {
 				return fmt.Errorf("invalid courier path %s", q.ID)
 			}
@@ -168,7 +168,7 @@ func (f *fieldSession) classLessonBook(book []questDef) []questDef {
 		if f.Marks[q.Event] >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 		}
-		if l.Mode == "runner" {
+		if l.Mode == "runner" || l.Mode == "duel" {
 			q.Objective = strings.ReplaceAll(q.Objective, "{spell}", f.ability(f.tacticSkill("slash")).Name)
 		}
 		if l.Hazard != nil {
@@ -234,20 +234,50 @@ func (f *fieldSession) lessonHit(e *foeState, actor int, kind string, damage int
 			return
 		}
 		f.Progress.Message = l.Quest.ReturnNote
-	case "isolate":
-		if at.dist(e.point) < l.Distance {
+	case "duel":
+		if e.LessonDuel != l.Quest.ID || damage < e.HP || at.dist(e.point) > l.Distance || kind != "attack" && kind != "slash" || !f.isolatedLessonFoe(e) {
 			return
 		}
-		for i := range f.Foes {
-			other := &f.Foes[i]
-			if other.ID != e.ID && other.HP > 0 && other.Chasing && !other.Returning {
-				return
-			}
+		f.Progress.Message = l.Quest.ReturnNote
+	case "isolate":
+		if at.dist(e.point) < l.Distance || !f.isolatedLessonFoe(e) {
+			return
 		}
 	default:
 		return
 	}
 	f.questItem(l.Quest.Event, 1)
+}
+
+func (f *fieldSession) lessonSkillHit(e *foeState, actor int) {
+	l := f.practicingLesson(actor)
+	if l == nil || l.Target != e.ID {
+		return
+	}
+	switch l.Mode {
+	case "duel":
+		if !f.recoveredInDuel(l, e) {
+			return
+		}
+	case "beat":
+		if !f.betweenVolleys(l, e) {
+			f.Progress.Message = f.beatHint(l, e)
+			return
+		}
+	case "runner", "pursuit":
+		if e.Hits != 0 || e.Bind <= 0 && e.Stun <= 0 || e.dist(l.Refuge) <= l.Distance {
+			return
+		}
+	default:
+		return
+	}
+	if l.Mode == "pursuit" && e.HP > 0 {
+		e.LessonGuard = l.Quest.ID
+		f.Progress.Message = "Clasp in sight · Stay close and finish the thief!"
+		return
+	}
+	f.questItem(l.Quest.Event, 1)
+	f.Progress.Message = l.Quest.ReturnNote
 }
 
 func (f *fieldSession) lessonHeal(source, target int) {
@@ -298,6 +328,9 @@ func (f *fieldSession) lessonAim(e *foeState, v *focusReadout) string {
 	}
 	if l.Mode == "runner" || l.Mode == "pursuit" {
 		return f.runnerHint(l, e, v)
+	}
+	if l.Mode == "duel" {
+		return f.duelHint(l, e)
 	}
 	if l.Mode == "beat" {
 		return f.beatHint(l, e)
