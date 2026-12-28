@@ -44,10 +44,84 @@
       "kind": "clearing",
       "district": "reach",
       "wild": true
+    },
+    {
+      "id": "salt_burn_0",
+      "name": "Wick Run",
+      "x": -84,
+      "z": 772,
+      "w": 9,
+      "d": 31,
+      "kind": "road",
+      "district": "reach",
+      "wild": true
+    },
+    {
+      "id": "salt_burn_1",
+      "name": "The last burn",
+      "x": -84,
+      "z": 792,
+      "w": 28,
+      "d": 20,
+      "kind": "clearing",
+      "district": "reach",
+      "wild": true
+    },
+    {
+      "id": "salt_burn_2",
+      "name": "Smokers’ Road",
+      "x": -67,
+      "z": 796,
+      "w": 36,
+      "d": 8,
+      "kind": "road",
+      "district": "reach",
+      "wild": true
     }
   ],
   "blocks": [],
-  "patrols": [],
+  "patrols": [
+    {
+      "id": "hook_wick",
+      "kind": "goblin",
+      "name": "Tallow snatcher",
+      "x": -77,
+      "z": 750,
+      "to_x": -73,
+      "to_z": 746,
+      "level": 12,
+      "livery": "d19b35",
+      "bonusHP": 255,
+      "opener": {
+        "name": "Burning pitch",
+        "warning": "Step out of the splash before the oil catches.",
+        "windup": 2.1,
+        "radius": 2.5,
+        "reach": 7,
+        "recovery": 1.65
+      }
+    },
+    {
+      "id": "hook_hound",
+      "kind": "wolf",
+      "name": "Blackwater cur",
+      "x": -73,
+      "z": 794,
+      "to_x": -76,
+      "to_z": 798,
+      "level": 12,
+      "livery": "93542b",
+      "bonusHP": 260,
+      "opener": {
+        "name": "Low rush",
+        "warning": "Sidestep the rush or interrupt the cur.",
+        "windup": 1.8,
+        "radius": 2.2,
+        "reach": 6,
+        "recovery": 1.6
+      }
+    }
+  ],
   "sites": [
     {
       "id": "salt_netkeeper",
@@ -84,6 +158,70 @@
       "name": "Lanternhook loft",
       "x": -89,
       "z": 708,
+      "wild": true
+    },
+    {
+      "id": "salt_dory",
+      "name": "Dory, night lighter",
+      "kind": "npc",
+      "prop": "npc",
+      "race": "brin",
+      "x": -81,
+      "z": 725,
+      "wild": true
+    },
+    {
+      "id": "toll_pier_house_lamp",
+      "kind": "toll",
+      "prop": "Planks",
+      "name": "Cold lamp",
+      "x": -94,
+      "z": 744,
+      "wild": true
+    },
+    {
+      "id": "toll_pier_house_still",
+      "kind": "toll",
+      "prop": "Planks",
+      "name": "Lamp oil still",
+      "x": -76,
+      "z": 750,
+      "wild": true
+    },
+    {
+      "id": "toll_pier_house_fork",
+      "kind": "toll",
+      "prop": "Planks",
+      "name": "Forked wick",
+      "x": -84,
+      "z": 770,
+      "wild": true
+    },
+    {
+      "id": "toll_pier_house_pyre",
+      "kind": "toll",
+      "prop": "Planks",
+      "name": "South brazier",
+      "x": -94,
+      "z": 793,
+      "wild": true
+    },
+    {
+      "id": "toll_pier_house_oar",
+      "kind": "toll",
+      "prop": "Planks",
+      "name": "The black oar",
+      "x": -74,
+      "z": 797,
+      "wild": true
+    },
+    {
+      "id": "toll_pier_house_winch",
+      "kind": "toll",
+      "prop": "Planks",
+      "name": "Night ferry winch",
+      "x": -85,
+      "z": 737,
       "wild": true
     }
   ],
@@ -142,6 +280,195 @@
           "retry": "A guard stirs. Wait until the snoring starts again and try the other bed."
         }
       ]
+    },
+    {
+      "quest": {
+        "id": "salt_oil",
+        "npc": "salt_dory",
+        "level": 12,
+        "name": "Three inches of daylight",
+        "icon": "bag",
+        "xp": 134,
+        "gold": 15,
+        "description": "Dory • The lad you fed told me why the watch is after him. He saw someone moving our lamps. Three inches to the left and a boat bound for home meets a wall of rock. Find out who’s been in my oil yard.",
+        "readyLine": "There’s the grease from my still, all over his sleeve. You can tell a lighter by the way we wipe our hands on our trousers.",
+        "returnNote": "Return to Dory at the top of Wick Street.",
+        "benefit": "Restore the oil supply."
+      },
+      "steps": [
+        {
+          "site": "toll_pier_house_lamp",
+          "task": "Examine the cold lamp west of the oil yard.",
+          "line": "The glass is clean. Beneath it the wick is dry.",
+          "choices": [
+            "Trim the wick",
+            "Check the oil pipe"
+          ],
+          "correct": 1,
+          "retry": "The wick is already short. Look under the brass collar."
+        },
+        {
+          "site": "toll_pier_house_still",
+          "task": "Defeat the tallow snatcher by the still and reopen the pipe.",
+          "line": "One tap runs to a tin under the bench. The pipe to the cold lamp is marked with a star.",
+          "choices": [
+            "Open the star tap",
+            "Fill the tin"
+          ],
+          "correct": 0,
+          "retry": "The tin belongs to the thief. Trace the pipe back to the lamp."
+        }
+      ]
+    },
+    {
+      "quest": {
+        "id": "salt_burn",
+        "npc": "salt_dory",
+        "level": 12,
+        "name": "Carry a live coal",
+        "icon": "bag",
+        "xp": 152,
+        "gold": 17,
+        "description": "Dory • My mother could run a coal from here to the south light in a clamshell. I’ll give you a better chance. Take the covered pan and stop at the fork for fresh air. If the coal goes dark, come back for another.",
+        "readyLine": "See that light coming round the headland? That’s my sister’s boat. Give it a moment and she’ll flash us back.",
+        "returnNote": "Return to Dory at the top of Wick Street.",
+        "benefit": "Relight the south passage."
+      },
+      "steps": [
+        {
+          "site": "toll_pier_house_lamp",
+          "task": "Collect a coal at the cold lamp. Clear the road to the south first.",
+          "line": "The pan has a sliding cover with a single air hole. You have 52 seconds to reach the brazier.",
+          "choices": [
+            "Seal the hole",
+            "Leave the vent open"
+          ],
+          "correct": 1,
+          "retry": "The first coal suffocates. Leave the vent open."
+        },
+        {
+          "site": "toll_pier_house_fork",
+          "task": "Feed the coal at the fork on Wick Run.",
+          "line": "A gust off the water bends the flame inland.",
+          "choices": [
+            "Shelter it under the hood",
+            "Hold it up to the wind"
+          ],
+          "correct": 0,
+          "retry": "The flame gutters. Lower it under the hood."
+        },
+        {
+          "site": "toll_pier_house_pyre",
+          "task": "Set the coal in the south brazier.",
+          "line": "The top layer is wet. A nest of dry moss lines the bottom.",
+          "choices": [
+            "Light the wet brush",
+            "Nestle the coal in the moss"
+          ],
+          "correct": 1,
+          "retry": "Steam rolls off the brush. Try the moss beneath."
+        }
+      ]
+    },
+    {
+      "quest": {
+        "id": "salt_oar",
+        "npc": "salt_dory",
+        "level": 12,
+        "name": "The boat without a light",
+        "icon": "bag",
+        "xp": 144,
+        "gold": 16,
+        "description": "Dory • My sister counted an extra boat in the channel. No lights, no bell. Someone tied it up under the south brazier and left a dog to guard it. I want to know what’s in that boat.",
+        "readyLine": "A child’s boot. I know who stitched those stars. The families are leaving before the next round of evictions.",
+        "returnNote": "Return to Dory at the top of Wick Street.",
+        "benefit": "Find the people leaving after dark."
+      },
+      "steps": [
+        {
+          "site": "toll_pier_house_pyre",
+          "task": "Read the mooring marks below the brazier.",
+          "line": "The slack line floats loose. A shorter one pulls east along the jetty.",
+          "choices": [
+            "Follow the tight line",
+            "Haul on the loose rope"
+          ],
+          "correct": 0,
+          "retry": "A broken lobster pot surfaces. Try the shorter line."
+        },
+        {
+          "site": "toll_pier_house_oar",
+          "task": "Defeat the Blackwater cur and search the hidden boat.",
+          "line": "The seats have just been scrubbed. A trail of flour leads under the thwart.",
+          "choices": [
+            "Open the bow locker",
+            "Lift the seat"
+          ],
+          "correct": 1,
+          "retry": "The locker holds a spare oar. Look under the seat."
+        }
+      ]
+    },
+    {
+      "quest": {
+        "id": "salt_night",
+        "npc": "salt_dory",
+        "level": 13,
+        "name": "A light for the crossing",
+        "icon": "bag",
+        "xp": 164,
+        "gold": 18,
+        "description": "Dory • I’ve only one crew tonight. They can take those families upriver, or run the lamps so the rest of us can travel safely. Decide which route they’ll serve. I’ll tell my sister myself.",
+        "readyLine": "Listen. Two bells means she’s got everyone aboard. From here on, wave at the winch for a ride.",
+        "returnNote": "Return to Dory at the top of Wick Street.",
+        "benefit": "Open a permanent ferry to one landing."
+      },
+      "steps": [
+        {
+          "site": "toll_pier_house_winch",
+          "task": "Choose a permanent route for the night ferry.",
+          "line": "Your choice is permanent. The north ferry shelters families in the loft. The south ferry runs the light by the long road.",
+          "choices": [
+            "Send families north to the loft",
+            "Send lighters south to the brazier"
+          ],
+          "correct": 0,
+          "retry": "Choose a route."
+        },
+        {
+          "site": "toll_pier_house_fork",
+          "task": "Set the route signal at the fork.",
+          "line": "One flag signals the loft. Two flags signal the south light.",
+          "choices": [
+            "Raise one flag",
+            "Raise two flags"
+          ],
+          "correct": 0,
+          "retry": "The crew needs the signal you chose at the winch."
+        }
+      ]
     }
-  ]
+  ],
+  "fuel": 52,
+  "timer": "Coal burns for %d more seconds.",
+  "expired": "The coal went out. Take another at the cold lamp in the oil yard.",
+  "wait": "Drive off the guard to get close.",
+  "leave": "Step back",
+  "lanes": [
+    "loft",
+    "pyre"
+  ],
+  "passages": [
+    "Night ferry to Lanternhook loft",
+    "Night ferry to the south light"
+  ],
+  "back": "Return to the winch",
+  "signs": [
+    "You promised the crew to the families at the loft.",
+    "You promised the crew to the south light."
+  ],
+  "enemies": {
+    "salt_oil": "hook_wick",
+    "salt_oar": "hook_hound"
+  }
 }

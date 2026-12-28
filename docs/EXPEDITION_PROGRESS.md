@@ -1,5 +1,22 @@
 # Expedition production ledger
 
+## December 28 · Wick Street, the Sound and the final two homeland returns
+
+H08.09–10 and H09.09–10 bring the last two homeland return pairs into the build. [Browser review](proofs/expedition-homecomings-FBGuwvjm/homecomings.webp) covers the moved Hartwood chart, Iron Grazer, Sol’s wages and Hollow Treasurer, the oil still and the Moon Gate. The Oren pilot finished at 2,178.2 simulated seconds with 95 fights, 63% minimum HP and 1,398 XP. Sol finished at 2,028.6 seconds with 92 fights, 55% minimum HP and 1,428 XP. Both reached level 10 with no downs. The return stories have overlapping travel. Their durations cannot be added to estimate one founder’s playtime.
+
+Z03.10–13 and .18–21 cover the diverted oil pipe, coal run, hidden boat, permanent night ferry, false beacon and optional Bow Tax. There are now 262 individual briefs. TestSaltCoal checks timeout and relighting. TestSaltNight carries both crew choices through save reload and round-trip travel. TestSaltSoundRepeat checks the repeat hunt and duplicate payment.
+
+TestPilotWinterLoads with SIDE, REED, FREIGHT, SALT, DIVE, HOUSE and NIGHT enabled reached the return launch with the following results. The trio’s game route passed before the test catalog was updated to include three newly added glassworks markers. TestWildRoads passed on rerun.
+
+| LOAD | Simulated seconds | Combat seconds | Fights | Minimum HP | Downs | Level | XP |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| solo | 3056.9 | 511.4 | 58 | 26% | 0 | 14 | 4125 |
+| 1 | 3099.9 | 396.0 | 68 | 14% | 0 | 14 | 4595 |
+
+Earlier solo attempts died near the ice rack and on the southern approach. Resting at Dry Court before crossing fixed the route without changing damage. This solo character used common trades. TestPilotVendorRoad bought supplies and returned at level 14 with 4,124 XP after 3,041.1 simulated seconds, 677.2 in combat, 56 encounters, 47% minimum HP and no downs. Both primary slots stayed empty and Cooking and First Aid stayed untrained. The level 15 threshold is 5,020 XP. No new human play hours were measured.
+
+[The south light, boat, ice crossing and cistern](proofs/expedition-crossings-xbQINK7y/crossings.webp) use the Godot wilderness scene. The native Oren Bloom smoke check passed first quest and reload. The CL07–10 journey passed with ICE_PASS, FOG_PILOT, CISTERN and GLOWDEW enabled after moving two unsafe refuges. The party reached Rook’s rail at 3,822.5 simulated seconds with 172 fights and 60% minimum HP. TestShelterPatrolClearance checks the complete patrol segments. Data validation, balance simulation and targeted make test passed. The earlier full suite still has four known failures on its original snapshot.
+
 ## December 28 · Lanternhook, the Shares and two homeland returns
 
 Z03.09 and .14–17 add Maud’s missing ferryhand and Ren’s crew. [Browser checks](proofs/expedition-lanternhook-DM46lMEg/lanternhook.webp) include the corrected loft roof, shift lens, H06 Sailcloth and Breath Broker, and H07 appeals and Silver Advocate. The catalog contains 254 briefs. H06 and H07 now have both optional return jobs in the build.

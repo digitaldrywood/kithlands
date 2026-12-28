@@ -8,7 +8,10 @@
     {"id":"utility_springhead_vat","name":"Fallen dye tub","kind":"utility","x":-21,"z":-54},
     {"id":"utility_springhead_sun","name":"Mason’s well","kind":"utility","x":-30,"z":-41},
     {"id":"utility_springhead_copper","name":"Copper well","kind":"utility","x":40,"z":-22},
-    {"id":"utility_springhead_sedge","name":"Fisher’s well","kind":"utility","x":16,"z":31}
+    {"id":"utility_springhead_sedge","name":"Fisher’s well","kind":"utility","x":16,"z":31},
+    {"id":"utility_springhead_ash","name":"Bellows Deep cistern","kind":"utility","wild":true,"x":69,"z":327},
+    {"id":"utility_springhead_flue","name":"Flue No. 6 feeder","kind":"utility","wild":true,"x":-61,"z":313},
+    {"id":"utility_springhead_pit","name":"Charcoal Pit feeder","kind":"utility","wild":true,"x":84,"z":350}
   ],
   "class":"spring",
   "quest":{
@@ -18,7 +21,7 @@
     "returnNote":"Show Elin the rag and the broken tap at Hearthvale.",
     "readyLine":"My mother used to dye our shirts in that tub. I’ll ask the dyers to move the yard away from the water. Take my spare dipper. A good Springkeeper can tell which wells need tending just by looking at the waterline.",
     "benefit":"Spot tainted wells and restore a small supply of drinking water.",
-    "coda":"The wash comes out clean. Test the wells at Sunspool Farm, Copper Saddle and Sedgewater for a drink on the road."
+    "coda":"The wash comes out clean. Test the wells at Sunspool Farm, Copper Saddle and Sedgewater for a drink on the road. In Sootscar, two pipes foul the Bellows Deep cistern. Test both feeders to restore it."
   },
   "steps":[
     {"site":"utility_springhead_laundry","action":"Rinse a white cloth","objective":"Collect a stained rag from the washing stones on Roundroot Lane.","question":"The top of the rag is still white. A bright blue band runs across the wet end.","clue":"Keep half the rag dry. Compare the stain to water upstream.","choices":["Fold the rag around a clean strip"]},
@@ -34,6 +37,20 @@
   "draw":{"action":"Draw spring water","question":"Clear water laps at the lower ring.","clue":"Draw one flask. Leave the rest for the next traveller.","choices":["Fill a flask"]},
   "clean":{"action":"Tend the tainted well","question":"A blue stain circles the upper stones. The catch basin is leaking into the well.","clue":"Seal the catch basin to restore this well.","choices":["Seal the basin and clear the channel"]},
   "empty":{"action":"Check the waterline","question":"The bucket rests on the bottom.","clue":"The spring needs {seconds} seconds to fill the well.","choices":["Leave the bucket"]},
+  "district":{
+    "well":"utility_springhead_ash","pipes":["utility_springhead_flue","utility_springhead_pit"],
+    "percent":25,"radius":6,
+    "sample":{"action":"Test the feeder","question":"Rub a drop between two pieces of white linen. What stays behind?","clue":"Find one feeder at Flue No. 6 in the west and one at the Charcoal Pit in the southeast. Bring both readings to Bellows Deep.","choices":["Take a rubbing"]},
+    "marks":["Sharp black grit tears the linen.","Grease beads on the cloth. It smells of lamp oil."],
+    "next":["Follow the road east through the yard. The Charcoal Pit lies south of Bellows Deep.","Follow the road west past the yard to Flue No. 6.","Return to the cistern on the southwest edge of Bellows Deep."],
+    "inspect":{"action":"Inspect the cistern","question":"Enna’s chalk scrawl runs round the rim. “Ruined my last clean shirt. I’m on my way to tell Brann it’s his turn to wash.”","clue":"Take rubbings from both feeder pipes. Flue No. 6 is west of the yard. The Charcoal Pit is south of Bellows Deep.","choices":["Leave the water alone"]},
+    "sort":{"action":"Fit the filters","question":"Flue No. 6 • {west} Charcoal Pit • {east}","clue":"A screen catches grit. Felt soaks up oil. Which filters belong on the west pipe and the pit pipe?","choices":["Screen on the west, felt on the pit","Felt on the west, screen on the pit"]},
+    "miss":"Oil floats through the screen. Swap the filters.",
+    "open":{"action":"Share the cistern","question":"A single basin fills with clean water. Share a wash or a drink with nearby companions?","clue":"Restore up to {percent}% of health or mana to living party members within {radius} m. One basin every {seconds} seconds. Safe ground only.","choices":["Wash • restore health","Drink • restore mana","Leave the basin full"]},
+    "full":"Nobody here needs that. The basin stays full.",
+    "done":["The party washes off the ash. Restored {gain} health.","You pass the dipper around. Restored {gain} mana."],
+    "wait":{"action":"Check the cistern","question":"The basin is filling, one drop at a time.","clue":"Come back in {seconds} seconds.","choices":["Leave the dipper"]}
+  },
   "wells":["utility_springhead_sun","utility_springhead_copper","utility_springhead_sedge"],
   "water":"water","refill":300,
   "cleared":"The blue sheen fades. The well is ready."

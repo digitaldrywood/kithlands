@@ -10,6 +10,7 @@ import (
 
 type springheadLesson struct {
 	fieldRoute
+	District              districtWell
 	Samples, Wells        []string
 	Water, Cleared, Fixed string
 	Draw, Clean, Empty    utilityStop
@@ -27,6 +28,9 @@ func loadSpringhead(f *fieldSession, dir string) (classUtility, error) {
 	if len(l.Samples) != 2 || len(l.Steps[3].Choices) != 2 || l.Refill < 1 || l.Water == "" || len(l.Wells) != 3 || len(l.Clean.Choices) != 1 || len(l.Draw.Choices) != 1 || len(l.Empty.Choices) != 1 {
 		return classUtility{}, fmt.Errorf("invalid well lesson")
 	}
+	if err := l.District.prepare(f, l.Refill); err != nil {
+		return classUtility{}, err
+	}
 	for i, id := range l.Wells {
 		if f.place(id).Kind != "utility" || slices.Contains(l.Wells[:i], id) {
 			return classUtility{}, fmt.Errorf("invalid well %q", id)
@@ -39,7 +43,7 @@ func (l *springheadLesson) stop(f *fieldSession, q questDef, site string) utilit
 	if f.done(q.ID) {
 		i := slices.Index(l.Wells, site)
 		if i < 0 {
-			return utilityStop{}
+			return l.District.stop(f, q, site)
 		}
 		s := l.Draw
 		s.Value = 10
@@ -68,6 +72,10 @@ func (l *springheadLesson) stop(f *fieldSession, q questDef, site string) utilit
 func (l *springheadLesson) resolve(f *fieldSession, q questDef, s utilityStop, choice int) {
 	f.questItem(q.Event+":turn", 1)
 	if f.done(q.ID) {
+		if s.Site == l.District.Well || slices.Contains(l.District.Pipes, s.Site) {
+			l.District.resolve(f, q, s, choice, l.Refill)
+			return
+		}
 		switch s.Value {
 		case 10:
 			if f.material(l.Water).Use != "Drink" {

@@ -38,6 +38,11 @@ func _prepare_fire() -> void:
 		flame.material = fire
 
 
+func plume_mesh() -> QuadMesh:
+	_prepare_fire()
+	return flame
+
+
 static func flame_pose(post: Transform3D, pan := false) -> Transform3D:
 	if pan:
 		return post.translated_local(Vector3.UP * .49).scaled_local(Vector3.ONE * .89)

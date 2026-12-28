@@ -7,7 +7,10 @@
     {"id":"utility_glasscase_box","name":"Brokenwatch shipment","kind":"utility","x":61,"z":7},
     {"id":"utility_glasscase_honey","name":"Honeyhill freight","kind":"utility","x":-62,"z":-48},
     {"id":"utility_glasscase_briar","name":"Briarwild freight","kind":"utility","x":39,"z":40},
-    {"id":"utility_glasscase_cove","name":"Cove freight","kind":"utility","x":-22,"z":56}
+    {"id":"utility_glasscase_cove","name":"Cove freight","kind":"utility","x":-22,"z":56},
+    {"id":"utility_glasscase_wax","name":"Waxpress Hill freight","kind":"utility","wild":true,"x":57,"z":266},
+    {"id":"utility_glasscase_moon","name":"Moon Hollow freight","kind":"utility","wild":true,"x":-79,"z":217},
+    {"id":"utility_glasscase_beam","name":"Nell’s measuring bench","kind":"utility","wild":true,"x":-15,"z":245}
   ],
   "class":"barrier",
   "quest":{
@@ -17,7 +20,7 @@
     "returnNote":"Take the suspect shipping seal to Elin at Hearthvale.",
     "readyLine":"There’s a mark under the wax. Same stamp they used on the kiln oil. You keep Nell’s tester. She’s gone back to carrying letters, and I can hardly blame her.",
     "benefit":"Find volatile freight and salvage the sound bottles before they break.",
-    "coda":"Elin sends the suspect load back. Inspect marked freight in Honeyhill, Briarwild and Smuggler’s Cove."
+    "coda":"Elin sends the suspect load back. Inspect marked freight in Honeyhill, Briarwild and Smuggler’s Cove. Nell has a measuring job at Hind’s Rest in Hartwood."
   },
   "steps":[
     {"site":"utility_glasscase_cart","action":"Take Nell’s tester","objective":"Find Nell’s handcart north of Wheelhouse Landing.","question":"Nell left a small glass bird in its case. A note is tucked under the beak. “Clip this onto the test hatch. Whatever you hear, keep the lid shut.”","clue":"A song means the glass is under pressure. A rattle means loose packing. Silence means all is well.","choices":["Take the bird and its case"]},
@@ -35,5 +38,17 @@
   "miss":"Nell’s warning tag stops you. Test the load again.",
   "flag":"You lift the suspect seal from the bill and wrap it in Nell’s warning tag.",
   "stores":[{"site":"utility_glasscase_honey","item":"honey","quantity":2},{"site":"utility_glasscase_briar","item":"sage","quantity":3},{"site":"utility_glasscase_cove","item":"potion","quantity":1}],
+  "freight":{
+    "bench":"utility_glasscase_beam",
+    "posts":["utility_glasscase_wax","utility_glasscase_moon"],
+    "order":{"action":"Read Nell’s bill","question":"“Two bee yards, four measures of glowdew apiece. I’ve got eight measures and neither jar has a line on it. And now there’s a noise in the crates.”","clue":"Test the freight at Waxpress Hill in the east and Moon Hollow in the west. Mark the singing load and pack any loose glass.","choices":["Take the glass bird"]},
+    "inspect":{"action":"Test a glowdew crate","question":"Nell’s glass bird sits in a felt collar on the crate.","clue":"A song means pressure. A rattle means loose packing. Leave quiet glass alone.","choices":["Test the seal"]},
+    "next":["The crew needs the west seal. Moon Hollow is north of the Orphan Oak.","Test the east seal on Waxpress Hill, south of Red Antler Ring.","The crew brings the glowdew to Nell’s bench on the east side of Hind’s Rest."],
+    "caps":[8,5,3],"names":["Vat","Jug","Cup"],"goal":[4,4,0],
+    "pour":{"action":"Measure glowdew","question":"{gauges}","clue":"Leave four in the vat and four in the jug. Each pour stops when the source empties or the other vessel fills."},
+    "hint":"Ask Nell for the next pour","suggest":"Nell taps two rims. {move}.",
+    "collect":{"action":"Claim your share","question":"“That’s four for each yard. I can keep the hives lit through winter.” Nell slips two packets from the lining of her bag.","clue":"Take one packet. The other goes to the bee yards.","choices":["{item} · First Aid {skill}","Take {item}","Decide later"]},
+    "rewards":[{"item":"honey_wrap","quantity":2},{"item":"honey","quantity":3}]
+  },
   "recover":{"action":"Inspect marked freight","clue":"{item} can be saved. Match the bird’s warning before moving the bottles.","choices":["Call the pressure crew","Add packing","Leave sealed"]}
 }

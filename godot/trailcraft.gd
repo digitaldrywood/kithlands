@@ -154,7 +154,7 @@ func _music(c: Carving, prop: MeshInstance3D, mat: Material, id: String) -> void
 		c.beam(base, base + Vector3.UP * length, .078, BRASS)
 		c.beam(base + Vector3.UP * (length - .132), base + Vector3.UP * length, .077, STRAW, .113)
 		c.beam(base + Vector3.UP * length, base + Vector3.UP * (length + .008), .087, HOOF)
-	if id in ["utility_ballad_cove", "utility_ballad_arbour", "utility_ballad_pier"]:
+	if id.begins_with("utility_ballad_delta_") or id in ["utility_ballad_cove", "utility_ballad_arbour", "utility_ballad_pier"]:
 		var boat := Carving.new(id)
 		boat.slab(Vector3(0, .129, 1.15), Vector3(1.84, .144, .614), TIMBER)
 		for side in [-1., 1.]:
@@ -163,7 +163,16 @@ func _music(c: Carving, prop: MeshInstance3D, mat: Material, id: String) -> void
 			for end in [-1., 1.]:
 				boat.slab(Vector3(1.16 * end, .362, 1.15 + .163 * side), Vector3(.642, .457, .094), PINE, .572 * side * end)
 		boat.slab(Vector3(0, .578, 1.15), Vector3(2.19, .071, .085), ROPE, .35)
+		var delta := id.begins_with("utility_ballad_delta_")
+		if delta:
+			boat.beam(Vector3(-.61, .2, 1.15), Vector3(-.61, 1.93, 1.15), .048, TIMBER)
+			boat.slab(Vector3(-.19, 1.53, 1.15), Vector3(.78, .55, .043), "c55937")
+			boat.beam(Vector3(.84, .47, 1.15), Vector3(.84, .84, 1.15), .128, "ffbb56")
+			boat.beam(Vector3(.84, .84, 1.15), Vector3(.84, .96, 1.15), .176, BRASS, .055)
+			boat.rope(Vector3(-1.04, .49, 1.06), Vector3(-.54, prop.position.y + 1.08, -2.12), .19, .021, ROPE)
 		ferries[id] = _part(prop, boat, mat)
+		if delta:
+			ferries[id].position = Vector3(0., -.4 - prop.position.y, 1.65)
 
 
 func sync(values: Dictionary) -> void:
@@ -176,4 +185,7 @@ func sync(values: Dictionary) -> void:
 		if id in signs:
 			signs[id].visible = state == 3 or state > 10
 		if id in ferries:
-			ferries[id].visible = state >= 11
+			var answering: bool = state == 9 and id.begins_with("utility_ballad_delta_")
+			ferries[id].visible = state >= 11 or answering
+			if id.begins_with("utility_ballad_delta_"):
+				ferries[id].position.z = 2.37 if answering else 1.65

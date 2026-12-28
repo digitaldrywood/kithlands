@@ -765,6 +765,7 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	stage := f.frontierStage()
 	showSupply := f.recoverSupply(e, &p)
 	f.reedDrop(e.ID, &p)
+	f.soundDrop(e, &p)
 	f.salvageQuest(e, &p)
 	f.evidenceDrop(e, &p)
 	f.huntLoot(e, spec.Boss || (f.Rescue.Active && stage.Elite && stage.Patrol == e.ID), &p)
@@ -888,6 +889,7 @@ func (f *fieldSession) basicSpec(e fieldEnemy) foeSpec {
 // Resolve its current phases for both the combat clock and warnings.
 func (f *fieldSession) combatSpec(e fieldEnemy) foeSpec {
 	spec := f.basicSpec(e)
+	f.soundSpec(e.ID, &spec)
 	if e.ID == rushCrown {
 		spec.Phases = f.secondToll.reeds.wide
 		if f.Marks[rushNet] == 2 {

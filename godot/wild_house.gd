@@ -30,6 +30,61 @@ static func place(land, site: Dictionary) -> void:
 				c.slab(Vector3(side * 1.1, .97, -.07), Vector3(.68, .94, .066), CLOTH[(side + 1) >> 1], 0., -.18)
 			c.beam(Vector3(0., 1., -.72), Vector3(0., 3.1, -.72), .093, Salt.TIMBER)
 			c.rope(Vector3(-2., 1.4, -.72), Vector3(0., 3., -.72), .27, .024, "dfbf82")
+		"lamp", "fork":
+			var tall: bool = site.id.ends_with("_fork")
+			var peak := 3.4 if tall else 2.07
+			c.beam(Vector3(0., 0., -.68), Vector3(0., peak, -.68), .21, Salt.TIMBER, .11)
+			c.slab(Vector3(0., peak, -.68), Vector3(2.3, .14, .14), WOOD)
+			for x in [-.82, .82]:
+				var p := Vector3(x, peak - 1., -.68)
+				c.beam(p, p + Vector3.UP * .62, .24, "ffc15a" if tall else "61807c", .21, 8)
+				c.beam(p + Vector3.UP * .62, p + Vector3.UP, .35, IRON, .055)
+				c.beam(p, p + Vector3.UP * .08, .28, Salt.BRASS)
+			if tall:
+				c.slab(Vector3(.45, 2.1, -.66), Vector3(.86, 1.22, .05), CLOTH[0])
+				land.lamp(site.x, site.z, Color("ffa643"), 2.45, peak - .67)
+		"still":
+			var base := Vector3(-.59, .05, -.81)
+			c.beam(base, base + Vector3.UP * 1.43, .75, "b46638", .72, 16)
+			c.beam(base + Vector3.UP * 1.43, base + Vector3.UP * 2.27, .78, Salt.BRASS, .13, 16)
+			for y in [.23, 1.25]:
+				c.beam(base + Vector3.UP * y, base + Vector3.UP * (y + .12), .76, IRON, -1., 16)
+			c.beam(base + Vector3.UP * 2.28, Vector3(.85, 1.64, -.79), .11, Salt.PATINA)
+			c.beam(Vector3(.85, 1.65, -.79), Vector3(.85, .68, -.79), .11, Salt.PATINA)
+			c.beam(Vector3(.85, 0., -.79), Vector3(.85, .66, -.79), .31, WOOD, .4)
+		"pyre":
+			c.beam(Vector3(0., .05, -.72), Vector3(0., .91, -.72), .91, "565251", .62, 12)
+			c.beam(Vector3(0., .91, -.72), Vector3(0., 1.47, -.72), .58, IRON, .96, 12)
+			for i in 7:
+				var p := Vector3(0., 1.49, -.72)
+				c.beam(p, p + Vector3(.67, .4, 0.).rotated(Vector3.UP, i * TAU / 7.), .11, WOOD)
+			var flame := MeshInstance3D.new()
+			flame.mesh = land._outposts.plume_mesh()
+			flame.position = at + Vector3(0., 1.65, -.72)
+			flame.scale = Vector3.ONE * 1.8
+			flame.visibility_range_end = 48.
+			flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			land._scenery(flame)
+			var light := OmniLight3D.new()
+			light.light_color = Color("ff8030")
+			light.omni_range = 5.
+			light.light_energy = 3.
+			light.position = Vector3.UP * .3
+			flame.add_child(light)
+			land.coal_fire = flame
+		"oar":
+			for i in 5:
+				c.slab(Vector3(0., .13 + .163 * i, -.86), Vector3(2.4 + .42 * i, .156, .69 + i * .22), "352c27")
+			c.beam(Vector3(-1.66, .88, -.68), Vector3(1.42, 1.19, -.42), .064, WOOD)
+			c.slab(Vector3(1.56, 1.19, -.42), Vector3(.85, .31, .09), IRON, 0., .08)
+		"winch":
+			for x in [-.86, .86]:
+				c.slab(Vector3(x, .64, -.86), Vector3(.24, 1.27, .59), WOOD)
+			for i in 13:
+				var p := Vector3(-.78 + .12 * i, 1.11, -.86)
+				c.beam(p, p + Vector3.RIGHT * .115, .56 if i in [0, 12] else .42, IRON if i in [0, 12] else "c79a5f", -1., 14)
+			c.beam(Vector3(1.05, 1.11, -.86), Vector3(1.05, 1.72, -.66), .07, IRON)
+			c.beam(Vector3(1.05, 1.72, -.66), Vector3(1.48, 1.72, -.66), .089, Salt.BRASS)
 		"loft":
 			for side in [-1, 1]:
 				for z in [-3., -.68]:

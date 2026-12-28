@@ -111,6 +111,9 @@ func (f *fieldSession) checkPierSupply() error {
 	if !valid(p.Charter.Quest) || !site(p.Charter.Road) || !site(p.Charter.Receiver) {
 		return fmt.Errorf("invalid charter")
 	}
+	if err := f.checkSaltSound(); err != nil {
+		return err
+	}
 	if err := f.checkSaltWorks(); err != nil {
 		return err
 	}
@@ -180,6 +183,7 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 	book = f.diveBook(f.saltBook(f.freightBook(book)))
 	book = f.houseBook(book)
 	book = f.worksBook(book)
+	book = f.soundBook(book)
 	book = f.reedBook(book)
 	book = f.cargoBook(book)
 	book = f.hindBook(book)
@@ -236,6 +240,9 @@ func (f *fieldSession) pierCard(site fieldSite) *councilCard {
 	c := &councilCard{Name: site.Name, HeroID: f.Lineup[f.Leader]}
 	add := func(id, label string) {
 		c.Replies = append(c.Replies, answer{ID: "toll:" + site.ID + ":" + id, Label: label})
+	}
+	if strings.HasPrefix(site.ID, soundPrefix) {
+		return f.soundCard(site, c, add)
 	}
 	if strings.HasPrefix(site.ID, worksPrefix) {
 		return f.worksCard(site, c, add)
@@ -364,6 +371,10 @@ func (f *fieldSession) pierReply(action string) {
 	}
 	verb := strings.TrimPrefix(action, "reply:toll:"+host+":")
 	p := &f.secondToll.pier
+	if strings.HasPrefix(host, soundPrefix) {
+		f.soundReply(host, verb)
+		return
+	}
 	if strings.HasPrefix(host, worksPrefix) {
 		f.worksReply(host, verb)
 		return

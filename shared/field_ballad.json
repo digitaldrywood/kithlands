@@ -6,7 +6,10 @@
     {"id":"utility_ballad_buoy","name":"The singing buoy","kind":"utility","x":16,"z":52},
     {"id":"utility_ballad_reed","name":"Reed organ","kind":"utility","x":-35,"z":57},
     {"id":"utility_ballad_pier","name":"The mill stair","kind":"utility","x":8,"z":3},
-    {"id":"utility_ballad_arbour","name":"Rose landing","kind":"utility","x":61,"z":32}
+    {"id":"utility_ballad_arbour","name":"Rose landing","kind":"utility","x":61,"z":32},
+    {"id":"utility_ballad_delta_quay","name":"Saffron Quay","kind":"utility","wild":true,"x":12,"z":498},
+    {"id":"utility_ballad_delta_nursery","name":"Floating Nursery","kind":"utility","wild":true,"x":-83,"z":547.5},
+    {"id":"utility_ballad_delta_dhow","name":"Dhow Anchorage","kind":"utility","wild":true,"x":86,"z":547}
   ],
   "class":"song",
   "quest":{
@@ -16,7 +19,7 @@
     "returnNote":"Take the old refrain to Elin in Hearthvale.",
     "readyLine":"You found it. That last turn used to send the youngest one right off to sleep. Try it down at the mill stair. We’ve got friends there who still run across to the cove and Rose Arbour.",
     "benefit":"Signal the hidden ferries between Wheelhouse Landing, Smuggler’s Cove and Rose Arbour.",
-    "coda":"Elin teaches the old song to the watch. Signal a ferryman from the mill stair, the drowned keel or Rose landing."
+    "coda":"Elin teaches the old song to the watch. Signal a ferryman from the mill stair, the drowned keel or Rose landing. A missing pilot knows the same tune. Listen at Saffron Quay in Sunwash."
   },
   "steps":[
     {"site":"utility_ballad_dock","action":"Read the pipe case","objective":"Inspect the pipe case at the net loft on Ember Banks.","question":"Two slots in a leather case are empty. Someone has scratched a message inside. “The keel calls first. The buoy answers. To send the boat home, play both notes backwards.”","clue":"Hear both notes, in either order. The drowned keel lies west of the river and the singing buoy lies east.","choices":["Start on the west bank","Start on the east bank"]},
@@ -24,6 +27,20 @@
     {"site":"utility_ballad_buoy","action":"Sound the buoy pipe","objective":"Find the second note at the singing buoy on Ferry Landing.","question":"A cork float holds the second pipe clear of the current. The ferryman cut two rings into this one.","clue":"The buoy answers the keel.","choices":["Blow the buoy pipe"]},
     {"site":"utility_ballad_reed","action":"Play the boat song","objective":"Play the restored tune on the reed organ west of Crow’s Cache.","question":"A single lamp bobs beyond the reeds. Play the four notes to guide the boat home.\nPlayed • {played}","clue":"{score}","choices":["Low","Middle","High"]}
   ],
+  "fog":{
+    "piers":["utility_ballad_delta_quay","utility_ballad_delta_nursery","utility_ballad_delta_dhow"],
+    "listen":{"action":"Listen over the water","question":"Somebody’s rubbing a wet thumb round the lip of a bottle. Then you hear it again. Two notes from a pilot’s pipe.","clue":"Kessa should have been back at dawn. A low first note means she’s west at the Floating Nursery. A high one means east at Dhow Anchorage.","choices":["Listen for the first note"]},
+    "bearing":{"action":"Check Kessa’s signal","question":"A {first} note drifts across the water. Fog hides the boat.","clue":"Low means west to the Floating Nursery. High means east to Dhow Anchorage. Answer from the pipes on her bank.","choices":["Hear the second note"]},
+    "answer":{"action":"Answer Kessa","question":"Kessa plays {first}, then {second}. A third pipe hangs broken at her belt.\nPlayed • {played}","clue":"Play the missing pitch first. Then echo her two notes in reverse to bring the boat in.","choices":["Low","Middle","High"]},
+    "wrong":"Kessa backs away from the rocks. Try again.",
+    "rescue":{"action":"Bring Kessa home","question":"“I’ve rowed past this post four times. How did you get that third note? Here, mind your feet. There’s glass all over the boards.”","clue":"Bring the boat to Saffron Quay to choose a new ferry route.","choices":["Sail together to Saffron Quay","Wait here"]},
+    "choose":{"action":"Choose Kessa’s run","question":"“The nursery needs clean pots. The divers walk half the night to get home. I’ve one boat. Who should I take?”","clue":"Choose one permanent two-way route for this Skald. The other bank stays accessible by road.","choices":["Carry pots to the Floating Nursery","Bring divers from Dhow Anchorage","Decide later"]},
+    "sail":{"action":"Call Kessa","question":"{cargo}","clue":"Kessa can take the whole party to {far}.","choices":["Sail to {far}","Stay ashore"]},
+    "cargo":["Kessa wedges straw between the pots. “Last time I brought them a sack of little red tiles.”","Two divers sit on the gunwale, legs dangling. One’s asleep with his mask still on."],
+    "heard":"Kessa plays {first}, then {second}. Answer from the {bank} pipes.",
+    "arrive":"Kessa brings the boat alongside at {port}.",
+    "home":"Kessa ties up at Saffron Quay. Speak to her here to choose her run."
+  },
   "notes":["low","middle","high"],
   "score":"Keel • {keel}. Buoy • {buoy}. Play the pair once, then play them in reverse.",
   "rest":"—",

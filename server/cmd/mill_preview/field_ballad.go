@@ -7,6 +7,7 @@ import (
 )
 
 type balladLesson struct {
+	Fog                                       fogPilot
 	Class                                     string
 	Quest                                     questDef
 	Steps                                     []utilityStop
@@ -28,6 +29,9 @@ func loadBallad(f *fieldSession, dir string) (classUtility, error) {
 		if f.place(s.Site).Kind != "utility" || s.Question == "" || s.Action == "" || s.Objective == "" || len(s.Choices) != []int{2, 1, 1, 3}[i] {
 			return classUtility{}, fmt.Errorf("invalid boat song station %q", s.Site)
 		}
+	}
+	if err := l.Fog.prepare(f); err != nil {
+		return classUtility{}, err
 	}
 	for i, site := range l.Ports {
 		if f.place(site).Kind != "utility" || slices.Contains(l.Ports[:i], site) {
@@ -66,6 +70,9 @@ func (l *balladLesson) port(f *fieldSession, q questDef, site string) utilitySto
 
 func (l *balladLesson) stop(f *fieldSession, q questDef, site string) utilityStop {
 	if f.done(q.ID) {
+		if i := slices.Index(l.Fog.Piers, site); i >= 0 {
+			return l.fogStop(f, q, i)
+		}
 		return l.port(f, q, site)
 	}
 	n := f.progress(q)
@@ -138,6 +145,10 @@ func (l *balladLesson) sail(f *fieldSession, q questDef, s utilityStop, choice i
 func (l *balladLesson) resolve(f *fieldSession, q questDef, s utilityStop, choice int) {
 	f.questItem(q.Event+":turn", 1)
 	if f.done(q.ID) {
+		if i := slices.Index(l.Fog.Piers, s.Site); i >= 0 {
+			l.fogReply(f, q, s, i, choice)
+			return
+		}
 		l.sail(f, q, s, choice)
 		return
 	}

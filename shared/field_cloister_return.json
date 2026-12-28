@@ -1,0 +1,134 @@
+{
+ "cloister_return": "sol",
+ "areas": [
+  {"id":"sol_trail_treasurer_0","story":"sol","name":"Counting room stair","x":-1104,"z":35,"w":6,"d":4},
+  {"id":"sol_trail_treasurer_1","story":"sol","name":"Bullion vault","x":-1113,"z":35,"w":18,"d":18}
+ ],
+ "blocks": [],
+ "sites": [
+  {"id":"side_payday_mott","name":"Mott, traveling factor","kind":"side","prop":"npc","model":"Trader","story":"sol","x":-1093,"z":31.5},
+  {"id":"side_payday_token","name":"Tav’s order","kind":"side","prop":"treasure","story":"sol","x":-1077.5,"z":27},
+  {"id":"side_payday_exchange","name":"Cinder Yard exchange","kind":"side","prop":"treasure","x":24,"z":311},
+  {"id":"side_payday_store","name":"Charcoal warehouse · western yard","kind":"side","prop":"treasure","x":-60,"z":324},
+  {"id":"side_payday_barge","name":"East road packing barge","kind":"side","prop":"treasure","x":66,"z":322},
+  {"id":"side_payday_road","name":"Teamsters’ bench","kind":"side","prop":"treasure","x":9,"z":328},
+  {"id":"side_payday_table","name":"Common table pantry","kind":"side","prop":"treasure","story":"sol","x":-1076.6,"z":37.6},
+  {"id":"side_payday_shop","name":"Repair stall locker","kind":"side","prop":"treasure","story":"sol","x":-1075,"z":24},
+  {"id":"side_payday_board","name":"Public wage board","kind":"side","prop":"treasure","story":"sol","x":-1063,"z":22.2},
+  {"id":"side_payday_seat","name":"Tav’s place","kind":"side","prop":"treasure","story":"sol","x":-1073.4,"z":36.2},
+  {"id":"side_treasurer_errel","name":"Errel, bell founder","kind":"side","prop":"npc","model":"Miner","story":"sol","x":-1099,"z":35.5},
+  {"id":"side_treasurer_door","name":"Counting room door","kind":"side","prop":"treasure","story":"sol","x":-1104,"z":35},
+  {"id":"side_treasurer_north","name":"North weight chute","kind":"side","prop":"treasure","story":"sol","x":-1113,"z":29},
+  {"id":"side_treasurer_south","name":"South weight chute","kind":"side","prop":"treasure","story":"sol","x":-1113,"z":41},
+  {"id":"side_treasurer_west","name":"West pan","kind":"side","prop":"treasure","story":"sol","x":-1119,"z":35},
+  {"id":"side_treasurer_east","name":"East pan","kind":"side","prop":"treasure","story":"sol","x":-1107,"z":35},
+  {"id":"side_treasurer_plinth","name":"Treasurer’s plinth","kind":"side","prop":"treasure","story":"sol","x":-1113,"z":35},
+  {"id":"side_treasurer_heart","name":"Treasurer’s bell","kind":"side","prop":"treasure","story":"sol","x":-1118,"z":40},
+  {"id":"side_treasurer_arch","name":"Bell chamber arch","kind":"side","prop":"treasure","story":"sol","x":-1063,"z":26.5}
+ ],
+ "patrols": [
+  {"id":"hollow_treasurer","kind":"slime","name":"Hollow Treasurer","level":10,"bonusHP":260,"x":-1113,"z":35,"to_x":-1113,"to_z":35}
+ ],
+ "payday": {
+  "id": "side_payday",
+  "name": "The First Wage",
+  "host": "side_payday_mott",
+  "level": 8,
+  "previous": "wage_table",
+  "xp": 96,
+  "reward": "Tav’s seat and a public account of his first wage",
+  "hook": "Tav never spent his service token. Kept it under his pillow. This morning I found it tied to a shopping list on my cart. He wants the whole courtyard to get something out of his first wage.",
+  "goal": "Pick up Tav’s order. Take the Far Roads ferry through Candlefen and Hartwood to Cinder Yard. Exchange his token and buy both lots. Bring the goods home and post every expense where the workers can read it.",
+  "orders": [
+   {"site":"side_payday_token","task":"Read the common table order","line":"“Ila says the children ask for broth every night. Could we buy enough barley and cooking pots for a second sitting?” Below it Tav has drawn two rows of bowls.","choices":["Carry his token for the common table"]},
+   {"site":"side_payday_token","task":"Read the repair stall order","line":"“Orva taught me to fit a buckle. Every time a strap breaks we have to wait for a delivery. Could we buy leather and punches and do it here?” A scrap of hide is pinned to the token.","choices":["Carry his token for the repair stall"]}
+  ],
+  "budget": 12,
+  "prices": [
+   [
+    4,
+    7
+   ],
+   [
+    5,
+    8
+   ]
+  ],
+  "balance": "Yard marks left",
+  "short": "The factor counts your marks twice. You can afford only the cheaper set.",
+  "trade": {"site":"side_payday_exchange","task":"Present Tav’s token at Cinder Yard","line":"“Twelve yard marks. Start at the west warehouse, then go east for the second lot. Plain goods cost four and five. Better stock costs three extra per lot. Any three marks left will hire a young hand to unpack and learn the trade.”","choices":["Break the seal"]},
+  "markets": [
+   [
+    {"site":"side_payday_store","task":"Buy barley at the west warehouse","line":"The brown barley takes all morning to cook. Pearled barley is dearer, but Ila could feed the late watch and still get to bed before dawn.","choices":["Brown barley · 4","Pearled barley · 7"],"correct":0,"hint":"Choose a sack."},
+    {"site":"side_payday_barge","task":"Buy pots on the east road","line":"A new pot will hang from a hook. The cheaper ones have lost their bails. They’ll need to sit on the coals.","choices":["Used pots · 5","Hanging pots · 8"],"correct":0,"hint":"Choose the lot you can afford."}
+   ],
+   [
+    {"site":"side_payday_store","task":"Buy strapping at the west warehouse","line":"The short ends are good for belts. A whole hide would let Tav replace harness straps as well.","choices":["Leather ends · 4","Whole hide · 7"],"correct":0,"hint":"Choose a bundle."},
+    {"site":"side_payday_barge","task":"Buy punches on the east road","line":"The old punches will pierce good leather. The new ones have a finer tip for working buckles.","choices":["Old punches · 5","Fine punches · 8"],"correct":0,"hint":"Choose the set you can afford."}
+   ]
+  ],
+  "freight": {"site":"side_payday_road","task":"Settle the balance with the teamsters","line":"The driver offers to take whatever’s left. Tav’s list has a note on the back. “If you can pay an apprentice, send one with the cart.”","choices":["Send the cart alone","Hire an apprentice · 3"],"correct":0,"hint":"Twelve marks less the two lots leaves enough for a hand only if you bought plain goods twice."},
+  "deliveries": [
+   {"site":"side_payday_table","task":"Unpack the pantry order","line":"Ila finds a smudge of charcoal on the list. “He counted the bowls twice and forgot to put one down for himself.”","choices":["Set aside one more bowl"]},
+   {"site":"side_payday_shop","task":"Deliver the tools to the stall","line":"Orva tests a punch against her thumb. “The boy’s going to work us out of a job. Good. Maybe I can take a day off.”","choices":["Hang Tav’s tools in reach"]}
+  ],
+  "post": {"site":"side_payday_board","task":"Post the account in the Bell Chamber","line":"Three lines are cut into the board. The workers have gathered to hear where the last three marks went.","choices":["A better first lot","A better second lot","An apprentice’s wage"],"correct":0,"hint":"Check which lot cost three extra, or who unloaded the cart."},
+  "seat": {"site":"side_payday_seat","task":"Set a place at the long table","line":"Tav’s looking for a spot on the steps. His name fits neatly between Ila and Oth.","choices":["Carve Tav’s name into the bench"]},
+  "lines": [
+   [
+    "Ila’s already home. Tav serves the late watch from a pot of pearled barley.",
+    "Two hook pots swing above the fire. There’s still room on the coals to bake bread.",
+    "The new hand’s name is Pell. By supper she’s serving the second sitting on her own."
+   ],
+   [
+    "The cart horse has a new harness. Tav’s punched a little bell into the leather.",
+    "Tav has fitted an old watch buckle round his wrist. He’s taking orders for more.",
+    "Pell is the first apprentice with a wage of her own. She’s asked for another hook for her tools."
+   ]
+  ],
+  "read": "Read Tav’s account",
+  "finish": "He ate so fast I thought he’d be straight back to work. He’s still there, telling Oth what he ought to do with his next pay."
+ },
+ "treasurer": {
+  "id": "side_treasurer",
+  "name": "The Hollow Treasurer",
+  "host": "side_treasurer_errel",
+  "level": 10,
+  "previous": "wage_table",
+  "xp": 132,
+  "reward": "The hollow gold bell in the Bell Chamber",
+  "hook": "When we shut the old vault, the treasurer was halfway through counting a bag of nails. Listen. Every time it gets to ninety-nine the spring slips. I made that spring. It ought to have worn out by now.",
+  "goal": "Open the vault west of the die room. Dodge a heavy weight, collect it at the chute and carry it to the raised pan before the scales reset. Strike the gold sentinel as it recounts. Each new count starts at a different chute.",
+  "start": {"site":"side_treasurer_door","task":"Unlock the bullion vault","line":"Watch the chutes at the north and south ends. Run clear of the red circle, step onto the dropped weight, then run to the high pan. The scales tilt with each recount. A missed delivery calls down a hammer.","choices":["Pull the winding key"]},
+  "hunt": {"site":"side_treasurer_plinth","task":"Approach the Treasurer in the center","line":"Wait for it to land before collecting it.","choices":["Wait"]},
+  "claim": {"site":"side_treasurer_heart","task":"Lift the hollow bell behind the west pan","line":"A scrap of paper has worked itself into the spring. It reads ‘One nail paid to the boy who held the bag.’","choices":["Add the last nail to the account"]},
+  "finish": "One shy all these years. I’ll hang the bell by the wage board. Give it a pull whenever a worker collects their first pay.",
+  "enemy": "hollow_treasurer",
+  "marks": [
+   "side_treasurer_north",
+   "side_treasurer_south",
+   "side_treasurer_west",
+   "side_treasurer_east"
+  ],
+  "near": 1.33,
+  "windup": 1.88,
+  "interval": 5.65,
+  "radius": 3.98,
+  "window": 5.4,
+  "power": 24,
+  "cast": "Falling weight",
+  "opening": "Recount · Strike",
+  "warning": "Stand clear until the weight drops",
+  "hit": "The scales tip. Strike during the recount!",
+  "miss": "Watch the pans. Collect only after a clean dodge.",
+  "steps": [
+   "Take the north weight",
+   "Take the south weight",
+   "Load the raised west pan",
+   "Load the raised east pan"
+  ],
+  "escape": "Dodge the collection hammer",
+  "hammer": "Collection hammer",
+  "openvariant": "recount"
+ }
+}

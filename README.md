@@ -26,6 +26,8 @@ Take the launch at Saffron Quay to [Saltglass Reach](docs/proofs/expedition-salt
 
 If you need experience before the verdict, talk to Maud on Chain Walk after inspecting the press. Follow the torn cloth to [Lanternhook](docs/proofs/expedition-lanternhook-DM46lMEg/lanternhook.webp). Ren takes help on the eastern salt pans from level 11. You can use your own catch and gathered materials or recover stock from the work sites.
 
+Once the ferryhand has eaten, look for Dory on Wick Street. Clear the south road before you carry a coal. Your signal at the fork decides which landing the night crew serves permanently. Rest at the Dry Court cot before heading south to Linn. The Bow Tax is an optional group hunt at level 14. You can lure the beacon moth away with honey and leave after checking the castaway box.
+
 On the south side of the hospice, Ive needs a needle roll from White Howl territory. You can skip the hunt and still bring a claim to Tavra. Your decision at the Saffron Quay desk determines whether you can buy seeds or medicinal herbs there.
 
 Return to Brin’s lodge at level 8 after the vote to reopen the freight rail. Start the cart, cross with it and set the far brake. If you miss the window, return to the launch lever. At level 10, draw the Brass Dissenter across the two weights in Fathom Quarry.

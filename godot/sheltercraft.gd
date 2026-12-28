@@ -37,7 +37,7 @@ func place(site: Dictionary, mat: Material) -> void:
 
 
 func _well(c: Carving, prop: MeshInstance3D, mat: Material, id: String) -> void:
-	if id in ["utility_springhead_sun", "utility_springhead_copper", "utility_springhead_sedge"]:
+	if id in ["utility_springhead_sun", "utility_springhead_copper", "utility_springhead_sedge", "utility_springhead_ash"]:
 		for tier in 3:
 			for i in 12:
 				var angle := (i + .5 * (tier % 2)) * TAU / 12.

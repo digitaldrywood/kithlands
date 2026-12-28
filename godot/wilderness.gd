@@ -15,6 +15,7 @@ const VOICES := {
 	"Anvil": ["ff7541", .49, .72],
 }
 var _tern_lights := {}
+var coal_fire: Node3D
 var rescue_props := []
 var _witnesses := {}
 var specimens := {}
@@ -191,6 +192,14 @@ func _initialize_land() -> void:
 
 
 func _station(site: Dictionary) -> void:
+	if site.kind == "utility":
+		var kind: String = site.id.get_slice("_", 1)
+		if not utilities.has(kind):
+			utilities[kind] = UTILITIES[kind].new()
+			utilities[kind].ground = footing
+			add_child(utilities[kind])
+		utilities[kind].place(site, materials.Wood)
+		return
 	if site.kind == "search":
 		return
 	var p := Vector2(site.x, site.z)
@@ -209,6 +218,9 @@ func _station(site: Dictionary) -> void:
 		return
 	if site.id == "salt_clerk":
 		preload("res://wild_salt.gd").customs(self, site)
+	if site.id.begins_with("toll_pier_sound_"):
+		preload("res://wild_sound.gd").place(self, site)
+		return
 	if site.id.begins_with("toll_pier_works_"):
 		preload("res://wild_works.gd").place(self, site)
 		return
@@ -473,6 +485,10 @@ func refresh(data: Dictionary) -> void:
 
 func _sync() -> void:
 	preload("res://wild_rescue.gd").refresh(rescue_props, _progress.get("manifest", {}))
+	for kind in utilities:
+		utilities[kind].sync(_progress.get("utility", {}))
+	if is_instance_valid(coal_fire):
+		coal_fire.visible = _progress.get("lamp_lit", false)
 	for id in _tern_lights:
 		_tern_lights[id].visible = id == _progress.get("tern", "") or id == _progress.get("winter_berth", "")
 	_outposts.still_flames(still_apparatus)

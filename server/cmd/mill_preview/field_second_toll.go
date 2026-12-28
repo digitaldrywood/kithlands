@@ -20,6 +20,7 @@ const (
 )
 
 type secondTollDef struct {
+	sound                                                   saltSound
 	works                                                   saltWorks
 	house                                                   saltHouse
 	dive                                                    saltDive
@@ -112,6 +113,9 @@ func (f *fieldSession) initSecondToll(dir string) error {
 		return err
 	}
 	if err := f.initRopewalk(dir); err != nil {
+		return err
+	}
+	if err := f.initSaltSound(dir); err != nil {
 		return err
 	}
 	if err := f.initSaltWorks(dir); err != nil {
@@ -274,6 +278,7 @@ func (f *fieldSession) visitToll(site fieldSite) {
 }
 
 func (f *fieldSession) tollFrame(frame *fieldFrame) {
+	frame.LampLit = f.done(houseCoal) || f.Marks["lanternhook:"+houseCoal] >= 3
 	if f.done("winter_light") {
 		frame.Tern = f.ternLanding()
 		if f.done("winter_verdict") {

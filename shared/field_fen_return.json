@@ -1,0 +1,102 @@
+{
+ "fen_return": "oren",
+ "areas": [
+  {"id":"oren_trail_grazer_0","story":"oren","name":"Rush towpath","x":-979,"z":45,"w":8,"d":5},
+  {"id":"oren_trail_grazer_1","story":"oren","name":"The tar beds","x":-968,"z":45,"w":18,"d":17}
+ ],
+ "blocks": [],
+ "sites": [
+  {"id":"side_winter_sedge","name":"Sedge, winter guide","kind":"side","prop":"npc","model":"Courier","story":"oren","x":-1003,"z":40.75},
+  {"id":"side_winter_chart","name":"Root prints at Hind’s Rest","kind":"side","prop":"treasure","x":-22,"z":242},
+  {"id":"side_winter_stump","name":"Stick marks · west bank","kind":"side","prop":"treasure","x":-58,"z":242},
+  {"id":"side_winter_scar","name":"Burnt bark · east bank","kind":"side","prop":"treasure","x":56,"z":236},
+  {"id":"side_winter_ridge","name":"Old trail under the hill steps","kind":"side","prop":"treasure","x":61,"z":253},
+  {"id":"side_winter_nest","name":"Nest of silver twigs","kind":"side","prop":"treasure","x":66,"z":268},
+  {"id":"side_winter_willow","name":"Nest bed at Willow porch","kind":"side","prop":"treasure","story":"oren","x":-993,"z":29},
+  {"id":"side_winter_shingle","name":"Dry bed on Shingle Row","kind":"side","prop":"treasure","story":"oren","x":-984,"z":47},
+  {"id":"side_grazer_kip","name":"Kip, keeper of traps","kind":"side","prop":"npc","model":"Miner","story":"oren","x":-981,"z":43.8},
+  {"id":"side_grazer_cord","name":"Net cord","kind":"side","prop":"treasure","story":"oren","x":-977,"z":44},
+  {"id":"side_grazer_mud","name":"Soft mud","kind":"side","prop":"treasure","story":"oren","x":-971,"z":45},
+  {"id":"side_grazer_willow","name":"Empty willow trap","kind":"side","prop":"treasure","story":"oren","x":-964,"z":41},
+  {"id":"side_grazer_ash","name":"Empty ash trap","kind":"side","prop":"treasure","story":"oren","x":-964,"z":49},
+  {"id":"side_grazer_hull","name":"Split shell","kind":"side","prop":"treasure","story":"oren","x":-970,"z":51},
+  {"id":"side_grazer_prow","name":"Nel’s prow","kind":"side","prop":"treasure","story":"oren","x":-1004,"z":13}
+ ],
+ "patrols": [
+  {"id":"iron_grazer","name":"Iron Grazer","kind":"slime","level":10,"bonusHP":247,"x":-968,"z":45,"to_x":-968,"to_z":45}
+ ],
+ "winter": {
+  "id": "side_winter",
+  "name": "Wintering Ground",
+  "host": "side_winter_sedge",
+  "level": 8,
+  "previous": "grovewalk_hinges",
+  "xp": 92,
+  "reward": "Elder Moss returns to a winter refuge on the walkers’ path",
+  "hook": "Moss is walking again. The old ones do that when they feel frost in the mud. Last year she came back with a bird’s nest in her crown and no memory of the way home. What if she can’t find us?",
+  "goal": "Take the Far Roads ferry to Candlefen and head south to Hartwood. Match the tracks on both sides of Hind’s Rest. Trace Moss’s old migration route and bring a rubbing back to the walkers’ path.",
+  "map": {"site":"side_winter_chart","task":"Compare the winter tracks at Hind’s Rest","line":"A pair of root prints cross the caravan road. Moss once lost one of her three roots to a winter fire. The old track should show which side grew back. Check the banks on either side of camp.","choices":["Take paper and a stick of charcoal"]},
+  "banks": [
+   {"site":"side_winter_stump","task":"Check the west trail below Orphan Oak","line":"Three broad roots have pressed down the moss. A thin fourth mark beside them ends in a neat punched hole. Something walked here with a stick.","choices":["Lay a strip across three prints","Count the stick as a root"],"correct":0,"hint":"A root leaves a fan of fine lines."},
+   {"site":"side_winter_scar","task":"Follow the east trail to Red Antler Ring","line":"Two deep furrows flank a short one. At its tip, a single green shoot grows through a curl of burnt bark.","choices":["Trace three equal roots","Trace the short middle root"],"correct":1,"hint":"Something is growing out of that old burn."}
+  ],
+  "fork": {"site":"side_winter_chart","task":"Reconstruct the trail on the camp chart","line":"Which pattern shows a walker recovering from the fire?","choices":["A single neat hole","A short middle root","Four even prints"],"correct":1,"hint":"Look for the burnt bark under new growth."},
+  "old": {"site":"side_winter_ridge","task":"Look under the steps above Red Antler Ring","line":"On the upper step all three roots are the same size. A layer of river sand beneath it holds two prints and a blackened stump. Tiny bird bones lie in a nest of silver twigs.","choices":["Rub the lower layer","Rub the top step"],"correct":0,"hint":"Start where the walker lost a root."},
+  "bird": {"site":"side_winter_nest","task":"Follow the silver twigs to the top of Waxpress Hill","line":"A thrush hops between two yellow branches. On the second hop the whole hill sneezes. “Excuse me,” says Moss. “I was trying to stay very still.”","choices":["Tell her about the path home"]},
+  "refuge": {"site":"side_winter_nest","task":"Offer Moss a winter ground","line":"“Can we stop halfway? The young birds need the reeds by the water. My roots would rather be up by the shingles. I’d leave the nest here, but they’ve only just got feathers.”","choices":["Shelter the birds at Willow porch","Build a dry bed on Shingle Row"],"correct":0,"hint":"Your map and the wintering walker will stay there."},
+  "bed": [
+   {"site":"side_winter_willow","task":"Prepare a low shelter by Willow porch","line":"The doorway stays dry. The reeds hide a family of small birds. Moss wants her young to have company. Where should she settle?","choices":["In the reeds","Across the threshold"],"correct":0,"hint":"Keep the door clear."},
+   {"site":"side_winter_shingle","task":"Build a dry bed on Shingle Row","line":"Tide marks stripe the old shingles. The mud on the lower boards is still wet. Where should Moss put her roots?","choices":["Below the dark line","Beyond the last tide mark"],"correct":1,"hint":"Pick the dry spot."}
+  ],
+  "sign": {"site":"side_winter_willow","task":"Pin up the rubbing beside Moss","line":"Moss leans over the new chart. “I remember that little root now. I used to draw a line in the sand with it whenever we crossed a stream.”","choices":["Trace the way home in charcoal"]},
+  "finish": "I heard her before I saw her. She still tells the same old stories in her sleep. They go on for days. I’ll put a bench out so we can sit and listen.",
+  "listen": "Listen to Moss",
+  "lines": [
+   "A thrush sings from the crook of Moss’s arm. In her sleep she tells it the name of every stream between here and Hartwood.",
+   "Moss stretches her roots out on the warm shingles. In a voice as soft as leaf litter, she begins a story about a little bird."
+  ],
+  "path": [
+   {"site":"side_winter_willow","task":"Set the return marker at Willow porch","line":"To walk a tree safely into this village you have to make space for its crown. Which way did you build the path?","choices":["Swing out the porches","Fold back the roofs"],"correct":0,"hint":"Check the hinges beside the walkers’ path."},
+   {"site":"side_winter_shingle","task":"Set the return marker on Shingle Row","line":"Moss bends over the little model of Shingle Row. “I’ve never walked through here. Which part of the house moves?”","choices":["The porch swings","The roof folds"],"correct":1,"hint":"Check the hinges beside the walkers’ path."}
+  ]
+ },
+ "grazer": {
+  "id": "side_grazer",
+  "name": "The Iron Grazer",
+  "host": "side_grazer_kip",
+  "level": 10,
+  "previous": "grovewalk_hinges",
+  "xp": 125,
+  "reward": "A polished carapace on Nel’s prow",
+  "hook": "That beetle took a bite out of Elm in his sleep. He thought somebody was tickling him. I’ve emptied the pots in the tar beds. Reckon we can tip it over if we get its feet heavy enough.",
+  "goal": "Pull the net cord east of Shingle Row. Draw a charge into the mud and dodge. Bait the next rush into the flagged trap. Get clear and strike the exposed belly. Mud falls away after a single rush.",
+  "start": {"site":"side_grazer_cord","task":"Pull the net cord in the tar beds","line":"Stand in the mud on the west side until the beetle lowers its horns. Dodge the rush. Get inside the flagged pot before its next charge. Willow is north, ash south.","choices":["Draw back the net"]},
+  "hunt": {"site":"side_grazer_mud","task":"Bait a charge into the west mud","line":"Wait for the rush, then dodge.","choices":["Wait"]},
+  "claim": {"site":"side_grazer_hull","task":"Lift the carapace from the south bank","line":"Kip taps a knuckle on the shell. It rings like a dinner pot. The hollow beneath it is just the shape of a boat’s nose.","choices":["Fit it over Nel’s prow"]},
+  "finish": "Nel says her boat’s stopped leaking. She wants to know what we’re doing about the other end. I’ve told her she can catch the next one herself.",
+  "enemy": "iron_grazer",
+  "marks": [
+   "side_grazer_mud",
+   "side_grazer_willow",
+   "side_grazer_ash"
+  ],
+  "near": 1.8,
+  "windup": 1.85,
+  "interval": 4.25,
+  "radius": 2.55,
+  "window": 5.6,
+  "power": 21,
+  "travel": 0.96,
+  "cast": "Root rush",
+  "opening": "Belly exposed · Strike",
+  "warning": "Draw the beetle into mud, then the flagged trap",
+  "hit": "The trap flips the grazer. Strike its belly!",
+  "miss": "Watch the flag and dodge the rush.",
+  "steps": [
+   "Bait it into the west mud",
+   "Mud sticks! Bait the north willow trap",
+   "Mud sticks! Bait the south ash trap"
+  ],
+  "openvariant": "belly"
+ }
+}

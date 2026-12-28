@@ -101,8 +101,14 @@ func TestEarnedUtilityJourney(t *testing.T) {
 		}
 	}
 	prove("mira", "spring", pilotSpringhead)
+	if os.Getenv("KITHLANDS_CISTERN") == "1" {
+		pilotCistern(p)
+	}
 	prove("mira", "bloom", pilotSeedbed)
 	prove("fenn", "barrier", pilotGlasscase)
+	if os.Getenv("KITHLANDS_GLOWDEW") == "1" {
+		pilotGlowdew(p)
+	}
 	prove("mira", "cleave", pilotSluice)
 	prove("kest", "frost", pilotFloe)
 	if os.Getenv("KITHLANDS_ICE_PASS") == "1" {
@@ -111,6 +117,9 @@ func TestEarnedUtilityJourney(t *testing.T) {
 	prove("kest", "chain", pilotStag)
 	p.route("camp", "class:kest:bloom")
 	prove("fenn", "song", func(c *campaign) { pilotBallad(c, 1) })
+	if os.Getenv("KITHLANDS_FOG_PILOT") == "1" {
+		pilotFogBoat(p)
+	}
 	prove("rook", "ward", pilotSeam)
 	prove("rook", "leech", func(c *campaign) { pilotPrints(c, 0) })
 	prove("rook", "oath", func(c *campaign) { pilotShelter(c, 1) })

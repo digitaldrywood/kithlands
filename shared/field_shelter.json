@@ -6,8 +6,8 @@
     {"id":"utility_shelter_pier","name":"The boatman’s crutch","kind":"utility","x":13,"z":47},
     {"id":"utility_shelter_hollow","name":"The roadside litter","kind":"utility","x":25,"z":35},
     {"id":"utility_shelter_hill","name":"Honeyhill refuge","kind":"utility","x":-48,"z":-45},
-    {"id":"utility_shelter_step","name":"Orchard Steps refuge","kind":"utility","x":-56,"z":25},
-    {"id":"utility_shelter_quarry","name":"Quarry refuge","kind":"utility","x":57,"z":-31}
+    {"id":"utility_shelter_step","name":"Orchard Steps refuge","kind":"utility","x":-58,"z":8},
+    {"id":"utility_shelter_quarry","name":"Quarry refuge","kind":"utility","x":58,"z":-26}
   ],
   "class":"oath",
   "quest":{

@@ -445,6 +445,7 @@ type drillCounter struct {
 }
 
 type fieldFrame struct {
+	LampLit        bool             `json:"lamp_lit,omitempty"`
 	WinterBerth    string           `json:"winter_berth,omitempty"`
 	Manifest       *manifestView    `json:"manifest,omitempty"`
 	Tern           string           `json:"tern,omitempty"`

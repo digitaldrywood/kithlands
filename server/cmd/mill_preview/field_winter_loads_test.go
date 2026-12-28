@@ -97,7 +97,9 @@ func TestPilotWinterLoads(t *testing.T) {
 
 func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
 	t := c.t
-	pilotLesson(c)
+	if c.f.hero(c.f.Lineup[c.f.Leader]).ClassID != "oath" {
+		pilotLesson(c)
+	}
 	pilotSupply(c)
 	p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "winter-loads.json"), bonds: 1}
 	if mode != "solo" {
@@ -186,6 +188,25 @@ func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
 					path = 2
 				}
 				pilotSaltDive(p, path, path)
+				if os.Getenv("KITHLANDS_NIGHT") == "1" {
+					p.visit("salt_camp")
+					pilotNight(p, 4, path)
+					p.visit("salt_camp")
+					pilotSaltWorks(p, false, 3)
+					if mode == "solo" {
+						p.visit("salt_camp")
+					}
+					pilotSaltSound(p, false, path, 1)
+					pilotNight(p, 5, path)
+					pilotSaltWorks(p, false, 4)
+					if mode == "solo" {
+						p.visit("salt_camp")
+					}
+					pilotSaltSound(p, false, path, 3)
+					if mode != "solo" && c.v.Level >= 14 {
+						pilotSaltSound(p, true, path, 4)
+					}
+				}
 			}
 			p.visit("salt_back")
 			p.checkpoint("Customs return")
@@ -196,6 +217,20 @@ func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
 	}
 	p.checkpoint("Loads home")
 	return p
+}
+
+func TestPilotVendorRoad(t *testing.T) {
+	if os.Getenv("KITHLANDS_VENDOR_ROAD") != "1" {
+		t.Skip("set KITHLANDS_VENDOR_ROAD=1 to test solo supplies through the Sound")
+	}
+	for _, flag := range []string{"REED", "FREIGHT", "SALT", "DIVE", "HOUSE", "NIGHT"} {
+		t.Setenv("KITHLANDS_"+flag, "1")
+	}
+	p := pilotWinterLoads(pilotFounder(t, "oath"), "solo")
+	if p.f.Progress.Size != 1 || len(p.f.Studies["alden"].Primaries) != 0 || p.f.secondarySkill("Cooking") != 0 || p.f.secondarySkill("First Aid") != 0 || !p.f.done("salt_cove") {
+		p.fail("vendor route missed the Sound or required a craft")
+	}
+	p.checkpoint("Untrained at home")
 }
 
 func TestCargoWithdrawal(t *testing.T) {

@@ -11,8 +11,11 @@ import (
 const housePrefix = "toll_pier_house_"
 
 type saltHouse struct {
-	Jobs          []riverJob
-	Marks, Trails []string
+	Jobs                                  []riverJob
+	Marks, Trails, Signs, Lanes, Passages []string
+	Fuel                                  int
+	Timer, Expired, Wait, Leave, Back     string
+	Enemies                               map[string]string
 }
 
 func (f *fieldSession) initSaltHouse(dir string) error {
@@ -24,14 +27,14 @@ func (f *fieldSession) initSaltHouse(dir string) error {
 	if err = json.Unmarshal(b, d); err != nil {
 		return err
 	}
-	if len(d.Jobs) != 1 || len(d.Marks) != 2 || len(d.Trails) != 2 {
+	if len(d.Jobs) != 5 || d.Fuel <= 0 || d.Timer == "" || d.Expired == "" || d.Wait == "" || d.Leave == "" || d.Back == "" || len(d.Signs) != 2 || len(d.Passages) != 2 || len(d.Lanes) != 2 || len(d.Enemies) != 2 || len(d.Marks) != 2 || len(d.Trails) != 2 {
 		return fmt.Errorf("incomplete Lanternhook accounts")
 	}
 	prev := "salt_type"
 	for i := range d.Jobs {
 		j := &d.Jobs[i]
 		q := &j.Quest
-		if q.ID != "salt_berth" || q.Name == "" || q.Description == "" || q.Level != 11 || q.XP <= 0 || q.Gold < 0 || q.ReadyLine == "" || q.ReturnNote == "" || q.Benefit == "" || len(j.Steps) != 3 {
+		if q.ID != [5]string{"salt_berth", "salt_oil", houseCoal, "salt_oar", houseRoute}[i] || q.Name == "" || q.Description == "" || q.Level != [5]int{11, 12, 12, 12, 13}[i] || q.XP <= 0 || q.Gold < 0 || q.ReadyLine == "" || q.ReturnNote == "" || q.Benefit == "" || len(j.Steps) != [5]int{3, 2, 3, 2, 2}[i] {
 			return fmt.Errorf("invalid Lanternhook job %q", q.ID)
 		}
 		q.After, q.Goal, q.Event = prev, len(j.Steps), "lanternhook:"+q.ID
@@ -42,7 +45,24 @@ func (f *fieldSession) initSaltHouse(dir string) error {
 }
 
 func (f *fieldSession) checkSaltHouse() error {
-	for _, j := range f.secondToll.house.Jobs {
+	d := &f.secondToll.house
+	for i, loc := range d.Lanes {
+		if f.place(housePrefix+loc).Kind != "toll" || d.Passages[i] == "" || d.Signs[i] == "" || d.Marks[i] == "" || d.Trails[i] == "" {
+			return fmt.Errorf("invalid Lanternhook crossing %d", i)
+		}
+	}
+	for i, j := range d.Jobs {
+		if i == 1 || i == 3 {
+			ok := false
+			for _, p := range f.world.Patrols {
+				if p.ID == d.Enemies[j.Quest.ID] && p.Level == j.Quest.Level && p.dist(f.place(j.Steps[1].Site).point) < 5 {
+					ok = true
+				}
+			}
+			if !ok {
+				return fmt.Errorf("missing Lanternhook guard for %q", j.Quest.ID)
+			}
+		}
 		if f.place(j.Quest.NPC).Kind != "npc" {
 			return fmt.Errorf("missing Lanternhook contact %s", j.Quest.NPC)
 		}
@@ -79,7 +99,7 @@ func (f *fieldSession) houseBook(book []questDef) []questDef {
 		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 		} else {
-			s := f.houseStep(j, n)
+			s := f.houseStop(j, n)
 			q.To, q.Objective = s.Site, s.Task
 		}
 		book = append(book, q)
@@ -92,19 +112,30 @@ func (f *fieldSession) houseJob(site string) (*riverJob, int, riverStep) {
 		j := &f.secondToll.house.Jobs[i]
 		q := j.Quest
 		n := f.progress(q)
-		if f.done(q.After) && !f.done(q.ID) && f.Marks["accepted:"+q.ID] > 0 && n < q.Goal && j.Steps[n].Site == site {
-			return j, n, f.houseStep(*j, n)
+		if f.done(q.After) && !f.done(q.ID) && f.Marks["accepted:"+q.ID] > 0 && n < q.Goal && f.houseStop(*j, n).Site == site {
+			return j, n, f.houseStop(*j, n)
 		}
 	}
 	return nil, 0, riverStep{}
 }
 
 func (f *fieldSession) houseCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+	d := &f.secondToll.house
+	if dest, label := f.housePassage(site.ID); dest != "" {
+		c.Quest, c.Question, c.Clue = d.Jobs[4].Quest.Name, site.Name, d.Signs[f.Marks[houseShift]-1]
+		add("ride", label)
+		return c
+	}
 	j, n, s := f.houseJob(site.ID)
 	if j == nil {
 		return nil
 	}
 	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
+	if f.houseGuard(j.Quest, n) != "" {
+		c.Clue = d.Wait
+		add("leave", d.Leave)
+		return c
+	}
 	if f.Marks["retry:"+site.ID] > 0 {
 		c.Question = s.Retry
 	}
@@ -115,19 +146,121 @@ func (f *fieldSession) houseCard(site fieldSite, c *councilCard, add func(string
 }
 
 func (f *fieldSession) houseReply(site, verb string) {
+	if verb == "ride" {
+		if dest, _ := f.housePassage(site); dest != "" {
+			f.detourHost = ""
+			f.warpInFormation(f.place(dest).point)
+			f.Progress.Message = f.place(dest).Name
+		}
+		return
+	}
 	j, n, s := f.houseJob(site)
 	if j == nil {
 		return
 	}
 	f.detourHost = ""
+	q := j.Quest
+	if verb == "leave" || f.houseGuard(q, n) != "" {
+		f.Progress.Message = f.secondToll.house.Wait
+		return
+	}
+	if q.ID == houseRoute && n == 0 && verb == "0:1" {
+		s.Correct = 1
+	}
 	if verb != fmt.Sprintf("%d:%d", n, s.Correct) {
 		f.questItem("retry:"+site, 1)
 		f.Progress.Message = s.Retry
 		return
 	}
-	f.questItem(j.Quest.Event, 1)
+	if q.ID == houseRoute && n == 0 {
+		f.Marks[houseShift] = s.Correct + 1
+	}
+	if q.ID == houseCoal && site == j.Steps[0].Site {
+		f.Marks[houseFuel] = int(f.Elapsed) + f.secondToll.house.Fuel
+		n = 0
+		delete(f.Marks, q.Event)
+	}
+	delete(f.Marks, "retry:"+site)
+	f.questItem(q.Event, 1)
 	f.Progress.Message = j.Quest.ReturnNote
 	if n+1 < j.Quest.Goal {
-		f.Progress.Message = f.houseStep(*j, n+1).Task
+		f.Progress.Message = f.houseStop(*j, n+1).Task
 	}
+}
+
+const (
+	houseCoal  = "salt_burn"
+	houseRoute = "salt_night"
+	houseShift = "lanternhook:shift"
+	houseFuel  = "lanternhook:fuel"
+)
+
+func (f *fieldSession) houseRemaining() int {
+	return f.Marks[houseFuel] - int(f.Elapsed)
+}
+
+func (f *fieldSession) houseStop(j riverJob, n int) riverStep {
+	d := &f.secondToll.house
+	if j.Quest.ID == houseCoal && n > 0 {
+		if f.houseRemaining() <= 0 {
+			s := j.Steps[0]
+			s.Task = d.Expired
+			return s
+		}
+		s := j.Steps[n]
+		s.Task = fmt.Sprintf(d.Timer, f.houseRemaining()) + " " + s.Task
+		return s
+	}
+	if j.Quest.ID == houseRoute && n > 0 {
+		s := j.Steps[n]
+		s.Correct = 0
+		if f.Marks[houseShift] == 2 {
+			s.Correct = 1
+		}
+		s.Task = d.Signs[s.Correct] + " " + s.Task
+		return s
+	}
+	return f.houseStep(j, n)
+}
+
+func (f *fieldSession) houseGuard(q questDef, n int) string {
+	if n != 1 {
+		return ""
+	}
+	id := f.secondToll.house.Enemies[q.ID]
+	if id != "" && f.Marks["cleared:"+id] == 0 {
+		if e := f.foe(id); e != nil && e.HP > 0 {
+			return id
+		}
+	}
+	return ""
+}
+
+func (f *fieldSession) houseKill(id string) {
+	if !strings.HasPrefix(id, "hook_") {
+		return
+	}
+	d := &f.secondToll.house
+	for _, j := range d.Jobs {
+		q := j.Quest
+		if d.Enemies[q.ID] == id && f.Marks["accepted:"+q.ID] > 0 && !f.done(q.ID) && f.Marks["cleared:"+id] == 0 {
+			f.questItem("cleared:"+id, 1)
+		}
+	}
+}
+
+func (f *fieldSession) housePassage(site string) (string, string) {
+	shift := f.Marks[houseShift]
+	if !f.done(houseRoute) || shift < 1 || shift > 2 {
+		return "", ""
+	}
+	d := &f.secondToll.house
+	landing := housePrefix + d.Lanes[shift-1]
+	switch site {
+	case housePrefix + "winch":
+		return landing, d.Passages[shift-1]
+	case landing:
+		return housePrefix + "winch", d.Back
+	}
+	return "", ""
 }

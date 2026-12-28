@@ -1,0 +1,60 @@
+{
+ "saltsound":"wild","blocks":[],
+ "areas":[
+  {"id":"salt_lower","name":"Pilots’ Steps","x":0,"z":809,"w":12,"d":22,"kind":"road","wild":true,"district":"reach"},
+  {"id":"salt_seam","name":"The Sound","x":0,"z":816,"w":196,"d":11,"kind":"road","wild":true,"district":"reach"},
+  {"id":"salt_reef","name":"Fool’s Light","x":-81,"z":815,"w":33,"d":20,"kind":"clearing","wild":true,"district":"reach"},
+  {"id":"salt_anchor","name":"Anchor Court","x":76,"z":816,"w":44,"d":20,"kind":"clearing","wild":true,"district":"reach"}
+ ],
+ "sites":[
+  {"id":"salt_linn","name":"Linn, night pilot","kind":"npc","prop":"npc","race":"mira","x":-4,"z":810,"wild":true},
+  {"id":"toll_pier_sound_gate","name":"Moon Gate","kind":"toll","prop":"Planks","x":-26,"z":817,"wild":true},
+  {"id":"toll_pier_sound_eye","name":"The sighting eye","kind":"toll","prop":"Planks","x":21,"z":814,"wild":true},
+  {"id":"toll_pier_sound_mast","name":"Pilot’s mast","kind":"toll","prop":"Planks","x":-54,"z":815,"wild":true},
+  {"id":"toll_pier_sound_shelf","name":"False light ledge","kind":"toll","prop":"Planks","x":-82,"z":814,"wild":true},
+  {"id":"toll_pier_sound_box","name":"The castaway box","kind":"toll","prop":"Planks","x":35,"z":818,"wild":true},
+  {"id":"toll_pier_sound_wheel","name":"Spare capstan","kind":"toll","prop":"Planks","x":49,"z":815,"wild":true},
+  {"id":"toll_pier_sound_hook","name":"The chain locker","kind":"toll","prop":"Planks","x":80,"z":813,"wild":true}
+ ],
+ "patrols":[
+  {"id":"sound_moth","name":"Beacon moth","kind":"bat","x":-88,"z":815,"to_x":-73,"to_z":815,"livery":"ffd675","level":13,"bonusHP":290,
+   "opener":{"name":"False dawn","warning":"Move out of the golden pool. Blocking scatters scales.","reach":7,"windup":2.15,"impact":8,"radius":3.2,"followOnBlock":true,"recovery":1.4},
+   "followUp":{"name":"Golden scales","cue":"rigging_echo","warning":"Step past the scales.","windup":2.25,"impact":9,"radius":3.4}},
+  {"id":"sound_pirate","name":"The Bow Tax","kind":"goblin","x":73,"z":816,"to_x":88,"to_z":816,"livery":"77bac3","level":14,"bonusHP":1450}
+ ],
+ "phases":[
+  {"name":"Weigh anchor","threshold":100,"power":5,"frequency":3,"windup":2.1,"impact":7,"radius":3.15,"interval":1.9,"pursuit":8,"release":"levy_interest","levy":{"aim":"mana","mana":10,"warning":"Anchor follows the highest mana. Step clear or guard to prevent mana loss."}},
+  {"name":"Chain sweep","threshold":55,"power":6,"frequency":2,"windup":1.85,"impact":9,"radius":3.5,"interval":1.8,"pursuit":9,"release":"levy_debt","levy":{"aim":"self","warning":"Step away from the chain sweep to avoid bleeding."},"woundOnHit":true}
+ ],
+ "slow":0.6,"deflect":"Anchor follows the highest threat. Step clear or guard to prevent mana loss.","respawn":150,"slot":"ring_1","bait":"honey","prize":"crystal","provisions":["ration","water"],
+ "watch":"The Bow Tax patrols the east court. Hunt him again for a crystal. The western path stays safe.",
+ "gear":["Snubbed chain · longer warnings","Grounded hook · anchor follows threat"],
+ "hunt":"Defeat the Bow Tax at Anchor Court in the far east. Loot the body for crystal.",
+ "jobs":[
+  {"quest":{"id":"salt_gate","name":"A moon in the wrong place","npc":"salt_linn","level":12,"icon":"charm","xp":135,"gold":15,
+   "description":"Linn • The packet boat nearly ran up the reef. Her skipper swears he kept the moon between the horns of the gate. He’s done that run since I was in short trousers. Try it from the pilots’ walk. Take the steps south from the Last Landing.",
+   "returnNote":"Tell Linn at the Pilots’ Steps which light moved.","readyLine":"The light wandered north? That rules out the moon. One of the ferry lads swore he saw it fold itself up at dawn.","benefit":"Identify the safe bearing into the Sound."},
+   "steps":[
+    {"site":"toll_pier_sound_gate","task":"Inspect the Moon Gate west of the Pilots’ Steps.","line":"One bronze horn is bent. Both have a line cut into the metal close to the base. Through the two cuts you see a black post.","choices":["Trust the horn tips","Sight along the cuts"],"correct":1,"retry":"Look below the bend."},
+    {"site":"toll_pier_sound_eye","task":"Look back from the sighting eye east of Linn.","line":"A white light hangs over the black post. A yellow spark north of it slides back and forth across the reef.","choices":["Report the yellow spark","Report the white light"],"retry":"Which light changed position?"}]},
+  {"quest":{"id":"salt_moth","name":"Honey in the lantern","npc":"salt_linn","level":13,"icon":"herb","xp":151,"gold":16,
+   "description":"Linn • I found a wing scale in my tea. The beacon moths used to feed on the lamp wicks before we switched to tallow. Lure this one inland with honey, or hunt it on the reef. The last safe spot is the mast west of the gate.",
+   "readyLine":"The skipper’s taking the packet boat out again tonight. He’s promised me a seat up front.","returnNote":"Tell Linn at the steps how you dealt with the moth.","benefit":"Use the mast’s bait jar for a safe crossing or loot honey from the moth."},
+   "steps":[
+    {"site":"toll_pier_sound_mast","task":"Go west to the pilot’s mast. Stay here to avoid the reef fight.","line":"A sealed honey jar hangs from the mast. One pulley runs inland, the other leads out over the reef.","choices":["Send the jar inland","Hunt the moth on the reef"]},
+    {"site":"toll_pier_sound_shelf","task":"Defeat the beacon moth west of the mast or go back to bait it.","line":"You can still send the jar inland at the mast.","choices":["Watch the reef"]}],
+   "safe":{"site":"toll_pier_sound_gate","task":"Open the inland bait jar at the Moon Gate.","line":"The moth follows the smell. Closing the seaward shutter will hide its glow from the ships.","choices":["Shut the seaward side","Shut the inland side"],"retry":"Block the line of sight from the ships."}},
+  {"quest":{"id":"salt_cove","name":"Half a biscuit","npc":"salt_linn","level":13,"icon":"bag","xp":155,"gold":16,
+   "description":"Linn • I lived three days on half a biscuit under that sighting eye. I put a box there when I made pilot. We keep it full for the next poor soul who washes up on the steps. Count the parcels for me.",
+   "readyLine":"A hook through the lid? The Bow Tax used to stop boats and charge by the length of the bow. He’s come down to robbing biscuit tins.","returnNote":"Show Linn the hook mark at the Pilots’ Steps.","benefit":"Recover a ration and water. Choose a rig for an optional group hunt."},
+   "steps":[
+    {"site":"toll_pier_sound_box","task":"Check the castaway box just east of the sighting eye.","line":"The lid has a hook hole in it. Two parcels are soaked. Three sealed ones lie in a dry compartment marked ‘Leave two for the next crew.’","choices":["Take three","Take one"],"correct":1,"retry":"Keep two dry parcels for the next crew."},
+    {"site":"toll_pier_sound_wheel","task":"Rig the spare capstan east of the box. Stop here to avoid the group hunt.","line":"A chain leads east across Anchor Court. Snub it for longer warnings or ground the hook so it targets the highest threat instead of the most mana. This choice lasts for future hunts.","choices":["Snub the chain","Ground the hook"]}]},
+  {"quest":{"id":"salt_tax","name":"The Bow Tax","npc":"salt_linn","level":14,"icon":"charm","xp":208,"gold":24,"quality":2,
+    "description":"Linn • If you’re going after him, take company. His crew went ashore years ago, but he can still swing a length of chain clean across a deck. Check the rig at the capstan before you cross into Anchor Court.",
+    "readyLine":"That’s my first pilot’s ring. It bought me a trip through his blockade. Take it. I’ve had better luck since I lost it.","returnNote":"Report to Linn at the Pilots’ Steps.","benefit":"Optional L14 group patrol. Earn a pilot’s ring and loot crystal from the body.","keepsake":{"name":"Linn’s pilot ring","icon":"charm","affixes":["Oak","Heron"]}},
+   "steps":[
+    {"site":"toll_pier_sound_wheel","task":"Optional group hunt · check the spare capstan east of Linn.","line":"The Bow Tax patrols Anchor Court farther east. Draw him into open ground. Dodge the anchor and back away for a wider sweep below 55% health.","choices":["Test the rig"]},
+    {"site":"toll_pier_sound_hook","task":"Hunt the Bow Tax east of the spare capstan.","line":"He patrols the court around this locker. The anchor drains mana. The sweep causes bleeding.","choices":["Watch his route"]}]}
+ ]
+}

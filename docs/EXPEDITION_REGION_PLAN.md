@@ -131,7 +131,15 @@ The western households and the workers at the eastern pans both have a stake in 
 | Z03.07 salt_wash | Level 11 after .06 | Save the lampblack before rinsing the newer charges out of the book. Compare both dates on the slate. | 160 XP, 21 gold |
 | Z03.08 salt_verdict | Level 12 after .07 | Publish the accounts or negotiate amnesty. Changing course requires evidence for the other case. | 195 XP, 25 gold and copying work or the return lift |
 | Z03.09 salt_berth | Level 11 after .05 | Deliver Maud’s stew to a fugitive without alerting his guard. Match traces in pitch to a torn ferry patch and the right bunk. | 115 XP, 14 gold |
+| Z03.10 salt_oil | Level 12 after .09 | Find the diversion on the lamp pipe and defeat the tallow snatcher. | 134 XP, 15 gold |
+| Z03.11 salt_burn | Level 12 after .10 | Carry a coal to the south brazier by way of the fork. Replace cold fuel at the lamp. | 152 XP, 17 gold and the south light |
+| Z03.12 salt_oar | Level 12 after .11 | Trace a mooring, get past the Blackwater cur and identify who used the boat. | 144 XP, 16 gold |
+| Z03.13 salt_night | Level 13 after .12 | Commit the night crew to the fleeing families or the lighthouse. Confirm the choice with signal flags. | 164 XP, 18 gold and a two-way crossing on the chosen route |
 | Z03.14 salt_pans | Level 11 | Weigh the workers’ catch for the widow’s pot. Fish for pike or recover fresh stock from the ice rack. | 102 XP, 12 gold |
 | Z03.15 salt_roof | Level 12 after .14 | Trace the leak in the rain cistern. Gather a reed or weave a patch from a net. | 128 XP, 14 gold |
 | Z03.16 salt_glare | Level 12 after .15 | Replace the cracked timekeeper with a mined crystal or salvage and align the spot with the end of the shift. | 132 XP, 14 gold |
 | Z03.17 salt_shares | Level 13 after .16 | Read the hoist terms and restore injured workers’ places at the table. | 158 XP, 18 gold and parcel exchange |
+| Z03.18 salt_gate | Level 12 | Compare the gate horns with the sighting eye to locate a drifting light. | 135 XP, 15 gold |
+| Z03.19 salt_moth | Level 13 after .18 | Hunt the beacon moth or lead it inland with the honey jar. | 151 XP, 16 gold |
+| Z03.20 salt_cove | Level 13 after .19 | Inspect the castaway box and rig the spare capstan for the next crossing. | 155 XP, 16 gold |
+| Z03.21 salt_tax | Optional group hunt at level 14 after .20 | Face the Bow Tax with the chain set by the crew. Recover the prize from his body. | 208 XP, 24 gold and Linn’s ring |

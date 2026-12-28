@@ -212,8 +212,12 @@ func spawn(info: Dictionary, enemy: bool, contracted := false) -> void:
 		rig.scale.x = 1.2
 		rig.scale.z = 1.15
 	if hostile:
-		if actor_id == "brass_dissenter":
+		if actor_id == "hollow_treasurer":
+			rig.scale *= 1.42
+		elif actor_id == "brass_dissenter":
 			rig.scale *= 1.52
+		elif actor_id == "iron_grazer":
+			rig.scale *= 1.49
 		elif actor_id == "breath_broker":
 			rig.scale *= 1.3
 		elif actor_id == "kite_eater":
@@ -344,11 +348,23 @@ func _coat(livery: String, identity := "", regional := false) -> void:
 	_identity = identity
 	_battle_stage = 1
 	_river_crown.clear()
+	if actor_id == "hollow_treasurer":
+		if not _machine:
+			_machine = preload("res://hollow_treasurer.gd").new()
+			_machine.fit(rig)
+		anchor_height = 2.4 * rig.scale.y
+		return
 	if actor_id == "brass_dissenter":
 		if not _machine:
 			_machine = preload("res://brass_dissenter.gd").new()
 			_machine.fit(rig)
 		anchor_height = 1.54 * rig.scale.y
+		return
+	if actor_id == "iron_grazer":
+		if not _machine:
+			_machine = preload("res://iron_grazer.gd").new()
+			_machine.fit(rig)
+		anchor_height = 1.72 * rig.scale.y
 		return
 	if actor_id == "breath_broker":
 		if not _machine:
@@ -570,7 +586,11 @@ func update(
 			attack = 0.
 		_observed = true
 		_creature.stun_left = info.get("stun_left", 0.)
-		if actor_id == "breath_broker":
+		if actor_id == "hollow_treasurer":
+			_machine.recount = info.get("variant") == "recount"
+		elif actor_id == "iron_grazer":
+			_machine.belly = info.get("variant") == "belly"
+		elif actor_id == "breath_broker":
 			_machine.gills = info.get("variant") == "gills"
 		if kind == "bat":
 			if actor_id == "kite_eater" and info.get("variant") == "grounded":

@@ -5,30 +5,7 @@ import "testing"
 func TestPilotFenSide(t *testing.T) {
 	p := sideFounder(t, "oren", "cleave", pilotReedwayRoute)
 	c := p.campaign
-	c.turn("story:visit:oren:side_snails")
-	s := newHomelandPilot(c, "H08", "oren", "side_snails_", "lessor", false)
-	s.offer("side_snails", 3)
-	s.say("basket", 0)
-	beds := []string{"wet", "shade", "sun"}
-	for i, id := range beds {
-		s.say(id, i)
-	}
-	for i, id := range beds {
-		c.approachQuest("use:side_snails_" + id)
-		for range 155 {
-			if c.v.Side["side_snails"].(snailView).Left[i] <= 0 {
-				break
-			}
-			c.tick("")
-		}
-		s.say(id, 0)
-	}
-	s.say("lessor", 0)
-	a, b := c.f.count("sage"), c.f.count("honey")
-	s.finish("side_snails")
-	if c.f.count("sage") != a+2 || c.f.count("honey") != b+1 {
-		c.fail("missing rent")
-	}
+	pilotSnails(c)
 	sideVale(p, "oren", "grovewalk_roofs")
 	q := newHomelandPilot(c, "H08", "oren", "grovewalk_", "board", false)
 	q.offer("grovewalk_roofs", 4)
@@ -90,5 +67,33 @@ func checkChair(c *campaign, id string) {
 	c.turn(action)
 	if c.f.sideRest() == "" || c.v.RestArea == "" {
 		c.fail("missing planted chair")
+	}
+}
+
+func pilotSnails(c *campaign) {
+	c.t.Helper()
+	c.turn("story:visit:oren:side_snails")
+	s := newHomelandPilot(c, "H08", "oren", "side_snails_", "lessor", false)
+	s.offer("side_snails", 3)
+	s.say("basket", 0)
+	beds := []string{"wet", "shade", "sun"}
+	for i, id := range beds {
+		s.say(id, i)
+	}
+	for i, id := range beds {
+		c.approachQuest("use:side_snails_" + id)
+		for range 155 {
+			if c.v.Side["side_snails"].(snailView).Left[i] <= 0 {
+				break
+			}
+			c.tick("")
+		}
+		s.say(id, 0)
+	}
+	s.say("lessor", 0)
+	a, b := c.f.count("sage"), c.f.count("honey")
+	s.finish("side_snails")
+	if c.f.count("sage") != a+2 || c.f.count("honey") != b+1 {
+		c.fail("missing rent")
 	}
 }
