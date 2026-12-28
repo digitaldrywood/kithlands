@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Who gets the ring?
+
+Reward previews for quests without a named recipient now compare against the current leader. TestKeepsakeFitsCurrentLeader passed. In [two staged browser hand-ins](proofs/expedition-pilotrings-LFmC6ZUM/pilotrings.webp), Alden saw +4 armor, −1 haste and +1 ward for the Oak ring. With Mira leading the same party, that option showed +2 power and +2 armor. Both views were inspected before choosing a reward.
+
 ## December 28 · The ferry supper, Ollie and Nel
 
 TR12.B and TR13.B bring the second trade orders to 13 of 13 in trial data. Fresh founders reached Journeyman Cooking at 477.4 simulated seconds and Journeyman First Aid at 531.1, each at level 4. The level 20 assignments are separate. TestFerrySupper covered both dishes, interrupted meals, replacement buffs and spice supply. TestRibbonAid covered two treatments, interruption, escort reload and single payment. The [browser views](proofs/expedition-orchard-aid-EvisscP7/orchard-aid.webp) use staged saves with artificial level thresholds to inspect Ollie on the road and at the hayloft.

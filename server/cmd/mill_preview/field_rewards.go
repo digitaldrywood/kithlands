@@ -343,6 +343,9 @@ func (f *fieldSession) keepsakeGear(q questDef, choice string) fieldItem {
 }
 
 func (f *fieldSession) keepsakeChoices(q questDef) []errandChoice {
+	if q.Companion == "" {
+		q.Companion = f.Lineup[f.Leader]
+	}
 	hero := f.hero(q.Companion)
 	kit := f.rewardLoadout(hero)
 	var choices []errandChoice
