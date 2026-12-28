@@ -1,12 +1,15 @@
 {
  "saltsound":"wild","blocks":[],
  "areas":[
+  {"id":"salt_chain_walk","name":"Chain Walk","x":-38,"z":826,"w":10,"d":20,"kind":"road","wild":true,"district":"reach"},
+  {"id":"salt_chain_yard","name":"The Press Yard","x":-38,"z":838,"w":25,"d":15,"kind":"clearing","wild":true,"district":"reach"},
   {"id":"salt_lower","name":"Pilots’ Steps","x":0,"z":809,"w":12,"d":22,"kind":"road","wild":true,"district":"reach"},
   {"id":"salt_seam","name":"The Sound","x":0,"z":816,"w":196,"d":11,"kind":"road","wild":true,"district":"reach"},
   {"id":"salt_reef","name":"Fool’s Light","x":-81,"z":815,"w":33,"d":20,"kind":"clearing","wild":true,"district":"reach"},
   {"id":"salt_anchor","name":"Anchor Court","x":76,"z":816,"w":44,"d":20,"kind":"clearing","wild":true,"district":"reach"}
  ],
  "sites":[
+  {"id":"toll_pier_sound_press","name":"The list of hands","kind":"toll","prop":"Planks","x":-38,"z":844,"wild":true},
   {"id":"salt_linn","name":"Linn, night pilot","kind":"npc","prop":"npc","race":"mira","x":-4,"z":810,"wild":true},
   {"id":"toll_pier_sound_gate","name":"Moon Gate","kind":"toll","prop":"Planks","x":-26,"z":817,"wild":true},
   {"id":"toll_pier_sound_eye","name":"The sighting eye","kind":"toll","prop":"Planks","x":21,"z":814,"wild":true},
@@ -17,6 +20,8 @@
   {"id":"toll_pier_sound_hook","name":"The chain locker","kind":"toll","prop":"Planks","x":80,"z":813,"wild":true}
  ],
  "patrols":[
+  {"id":"sound_bailiff","name":"Cairn, press hound","kind":"wolf","x":-40,"z":834,"to_x":-36,"to_z":837,"group":"press_watch","assistRange":11,"livery":"995f36","level":14,"bonusHP":760},
+  {"id":"sound_scribe","name":"Inktooth","kind":"goblin","x":-37,"z":838,"to_x":-40,"to_z":835,"group":"press_watch","assistRange":11,"livery":"66b9c9","level":13,"bonusHP":340},
   {"id":"sound_moth","name":"Beacon moth","kind":"bat","x":-88,"z":815,"to_x":-73,"to_z":815,"livery":"ffd675","level":13,"bonusHP":290,
    "opener":{"name":"False dawn","warning":"Move out of the golden pool. Blocking scatters scales.","reach":7,"windup":2.15,"impact":8,"radius":3.2,"followOnBlock":true,"recovery":1.4},
    "followUp":{"name":"Golden scales","cue":"rigging_echo","warning":"Step past the scales.","windup":2.25,"impact":9,"radius":3.4}},
@@ -30,6 +35,27 @@
  "watch":"The Bow Tax patrols the east court. Hunt him again for a crystal. The western path stays safe.",
  "gear":["Snubbed chain · longer warnings","Grounded hook · anchor follows threat"],
  "hunt":"Defeat the Bow Tax at Anchor Court in the far east. Loot the body for crystal.",
+ "press":{
+  "quest":{"id":"salt_press","name":"The names under the tar","npc":"salt_linn","level":14,"icon":"charm","xp":220,"gold":19,
+   "description":"Linn • My sister signed on for one tide. Yesterday she slipped me a tally stick through the galley hatch. Twelve notches, and the press still has her name. There are six others aboard. I can get them ashore if you'll meet me at the Moon Gate.",
+   "returnNote":"Return to Linn at the Pilots’ Steps.","benefit":"Free seven pressed hands. Choose a quiet crossing or take on the linked watch west of the steps."},
+  "fork":{"site":"toll_pier_sound_gate","task":"Read Linn’s note at the Moon Gate, west of the steps.","line":"We can pass them off as the relief crew. They’ll have to sail tonight without their wages. Or take the list from the Press Yard so they can claim back pay. The hound and Inktooth fight together. Spread out, silence Inktooth first and step out of the blue ink. Come back here to switch plans.","choices":["Signal the relief crew · safe","Seize the list · linked pair"]},
+  "routes":[
+   {"steps":[
+     {"site":"toll_pier_sound_mast","task":"Read the pilot’s pennants west of the Moon Gate. Remember the relief signal.","line":"The full crew leaves at ebb. One blue pennant hangs beneath a white one for relief. Two blue pennants mean a search of the bunks.","choices":["Hoist white over blue","Hoist two blues"],"retry":"A search would trap the crew. Read the relief signal again."},
+     {"site":"toll_pier_sound_eye","task":"Cross to the sighting eye east of Linn and repeat the relief signal.","line":"The watchman on the bridge wants the countersign. You see six heads above the rail. A seventh hand reaches up from the galley hatch.","choices":["Blue above white","White above blue"],"correct":1,"retry":"The white pennant flew highest on the mast."}],
+    "ending":"They came ashore in borrowed coats. My sister won’t let go of mine. She says it’s the first dry thing she’s worn since midsummer.",
+    "posted":"Seven relief coats have been hung on the gate to dry. The names remain on the press list."},
+   {"steps":[
+     {"site":"toll_pier_sound_press","task":"Go west, then south down Chain Walk. Defeat both guards and take the list. Return to the Moon Gate to change plans.","line":"Seven names show through the tar. Below the last name someone scratched a sum into the wood. It’s twelve days’ pay for each hand.","choices":["Lift the tarred sheet"]},
+     {"site":"toll_pier_sound_mast","task":"Carry the list to the pilot’s mast west of the Moon Gate.","line":"A brass plate reads, ‘All claims must fly above the high water mark until witnessed by two skippers.’ Two packet boats are coming in.","choices":["Nail the claim to the mast"]}],
+    "ending":"Two skippers signed it. The clerk counted out eighty-four days’ pay on my kitchen table and asked for a receipt. I gave him the stick.",
+    "posted":"Seven paid receipts hang from the gate, each pinned with a tally stick."}],
+  "blocked":"Inktooth and the press hound guard the list. Defeat both, or switch to the relief signal at the Moon Gate.",
+  "read":"Read the notice",
+  "hound":[{"name":"Haul down","threshold":100,"power":6,"frequency":3,"windup":1.9,"impact":8,"radius":3.5,"interval":1.85,"release":"levy_debt","levy":{"aim":"self","warning":"Leave the hound’s circle to avoid bleeding."},"woundOnHit":true}],
+  "scribe":[{"name":"Blue ink","threshold":100,"power":3,"frequency":2,"windup":1.95,"impact":6,"radius":3.8,"interval":1.5,"release":"levy_interest","levy":{"aim":"mana","mana":32,"warning":"Blue ink drains 32 mana. Interrupt or leave the circle."}}]
+ },
  "jobs":[
   {"quest":{"id":"salt_gate","name":"A moon in the wrong place","npc":"salt_linn","level":12,"icon":"charm","xp":135,"gold":15,
    "description":"Linn • The packet boat nearly ran up the reef. Her skipper swears he kept the moon between the horns of the gate. He’s done that run since I was in short trousers. Try it from the pilots’ walk. Take the steps south from the Last Landing.",

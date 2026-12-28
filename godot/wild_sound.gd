@@ -7,8 +7,12 @@ const HEMP := "ba9254"
 const WAX := "ffeaa9"
 
 
+static func position_for(site: Dictionary) -> Vector3:
+	return Vector3(site.x + 2.54, 0., site.z - 1.14)
+
+
 static func place(land, site: Dictionary) -> void:
-	var at := Vector3(site.x, 0., site.z)
+	var at := position_for(site) if site.id == "toll_pier_sound_press" else Vector3(site.x, 0., site.z)
 	at.y = land.footing.height(at)
 	var key: String = site.id.trim_prefix("toll_pier_sound_")
 	var c := Carving.new(site.id)
@@ -48,6 +52,23 @@ static func place(land, site: Dictionary) -> void:
 				c.beam(pulley, pulley + Vector3.DOWN * 1.62, .025, HEMP)
 			c.beam(Vector3(-1.14, .46, -.71), Vector3(-1.14, 1., -.71), .23, "bd6a23", .33, 9)
 			c.beam(Vector3(-1.14, 1., -.71), Vector3(-1.14, 1.18, -.71), .33, WAX, .18)
+			for i in 2:
+				var tint := WAX if i == 0 else "247cb3"
+				for j in 6:
+					var knot := Vector3(1.14 + .132 * j, 2.39 - .57 * i - .014 * j, -.71 + .055 * sin(j * 1.25))
+					c.slab(knot, Vector3(.145, .46 - .073 * j, .044), tint)
+		"press":
+			for side in [-1., 1.]:
+				var post := Vector3(.83 * side, .15, -.83)
+				c.beam(post, post + Vector3.UP * 2.26, .105, Salt.TIMBER)
+				c.beam(post + Vector3.UP * 2.26, post + Vector3.UP * 2.38, .13, Salt.BRASS)
+			for i in 5:
+				c.slab(Vector3(0., .82 + .29 * i, -.85), Vector3(1.6, .28, .14), "67442e")
+			c.slab(Vector3(0., 2.32, -.8), Vector3(2.06, .13, .55), Salt.PATINA, 0., -.15)
+			c.slab(Vector3(0., 1.47, -.75), Vector3(1.07, 1.24, .055), "dec08c")
+			for i in 7:
+				c.slab(Vector3(-.06, 1.87 - .14 * i, -.705), Vector3(.55 + .17 * sin(i * 4.), .049, .025), "342921")
+				c.slab(Vector3(.38, 1.87 - .14 * i, -.705), Vector3(.11, .048, .025), "8c3924")
 		"shelf":
 			for i in 5:
 				c.crag(Vector3(i * .44 - .86, .17, -.86), Vector3(.41, .52 + .19 * (i % 3), .45), Salt.STONE)

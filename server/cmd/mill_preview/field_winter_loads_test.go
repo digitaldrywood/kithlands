@@ -210,7 +210,12 @@ func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
 					}
 					pilotSaltSound(p, false, path, 3)
 					if mode != "solo" && c.v.Level >= 14 {
-						pilotSaltSound(p, true, path, 4)
+						switch trial := os.Getenv("KITHLANDS_PRESS"); trial {
+						case "active", "signal":
+							pilotPress(p, trial)
+						default:
+							pilotSaltSound(p, true, path, 4)
+						}
 					}
 					if os.Getenv("KITHLANDS_MINT") == "1" {
 						pilotMint(p, path, mode != "solo")

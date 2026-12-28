@@ -182,6 +182,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Assignment | Requirement | Objective | Reward |
 | --- | --- | --- | --- |
 | Z03.47 salt_cradle | Level 11 after .07 | Balance the rescue cage by alternating pulls. Splice the wire for a ferry or sell it to settle wages. | 75 XP, 8 gold and ferry access or 16 gold |
+| Z03.48 salt_press | Level 14 after .20 | Signal a relief crew to bring seven hands ashore or fight the linked watch for the list that proves their wages. Check the notice at the Moon Gate. | 220 XP, 19 gold |
 
 ### Coal Orchard · Tip Yard and the leat
 

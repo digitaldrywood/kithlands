@@ -18,6 +18,7 @@ const (
 )
 
 type saltSound struct {
+	Press                                   pressWatch
 	Jobs                                    []soundJob
 	Slot, Bait, Prize, Watch, Hunt, Deflect string
 	Provisions, Gear                        []string
@@ -63,6 +64,7 @@ func (f *fieldSession) initSaltSound(dir string) error {
 		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
 		prev = id
 	}
+	d.Press.Quest.After, d.Press.Quest.Goal, d.Press.Quest.Event = "salt_cove", 3, "sound:press"
 	return f.mergeRealms(realmLayer{"saltsound", b})
 }
 
@@ -98,7 +100,7 @@ func (f *fieldSession) checkSaltSound() error {
 		return fmt.Errorf("invalid pilot ring")
 	}
 	f.economy.Drops.QuestSlots[q.ID] = d.Slot
-	return nil
+	return f.checkPress()
 }
 
 func (f *fieldSession) soundStep(i, n int) riverStep {
@@ -133,7 +135,7 @@ func (f *fieldSession) soundBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return book
+	return f.pressBook(book)
 }
 
 func (f *fieldSession) currentSound() (int, int) {
@@ -151,6 +153,9 @@ func (f *fieldSession) currentSound() (int, int) {
 }
 
 func (f *fieldSession) soundCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+	if f.pressCard(site, c, add) {
+		return c
+	}
 	d := &f.secondToll.sound
 	i, n := f.currentSound()
 	if i < 0 {
@@ -183,6 +188,10 @@ func (f *fieldSession) soundCard(site fieldSite, c *councilCard, add func(string
 
 func (f *fieldSession) soundReply(site, verb string) {
 	f.detourHost = ""
+	if strings.HasPrefix(verb, "press:") {
+		f.pressReply(site, verb)
+		return
+	}
 	i, n := f.currentSound()
 	if i < 0 {
 		return
@@ -226,7 +235,15 @@ func (f *fieldSession) soundReply(site, verb string) {
 }
 
 func (f *fieldSession) soundSpec(id string, s *foeSpec) {
-	if id != soundTax {
+	switch id {
+	case pressHound:
+		s.Phases = f.secondToll.sound.Press.Hound
+		return
+	case pressScribe:
+		s.Phases = f.secondToll.sound.Press.Scribe
+		return
+	case soundTax:
+	default:
 		return
 	}
 	d := &f.secondToll.sound

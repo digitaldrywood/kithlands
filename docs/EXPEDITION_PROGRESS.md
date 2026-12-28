@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Seven hands in the Press Yard
+
+At level 14 after salt_cove, Linn asks you to free her sister and six others. Read the [pilot’s pennants or win the payroll list](proofs/expedition-sevenhands-SxdNZsFO/sevenhands.webp) and post it for witnesses. The quiet rescue leaves a debt unpaid. The crew’s notice at the Moon Gate records the outcome. TestPressGate, TestSoundWatch, TestSaltSound, TestSaltSoundRepeat, TestSaltReachRecovery and the patrol migration passed. Browser review caught the payroll board disappearing behind the party cutaway. A second check confirmed all seven rows and the marker are visible.
+
+With the experimental tighter thresholds, the two fresh automated journeys reached level 15 at 3,267.6 and 3,286.6 seconds with 11 and 43 XP to spare. A separate staged attempt lost the unprepared party while an actively managed trio survived at 23% minimum health. This sample cannot establish player difficulty. No live XP adjustment. The separate Wood yard replay also passed from both staged arrival saves.
+
 ## December 28 · Two level 20 trial routes from Saltglass
 
 Z05.01–08 and Z06.01–08 take the plan to 331 briefs. In [Swallow Row and the Blind Quay](proofs/expedition-woodandlight-4WNBYcNU/woodandlight.webp), players decide where two households live and whether other ships can see the rescue light. The [press yard and customs bell](proofs/expedition-shaftandbell-x6ZqOp8w/shaftandbell.webp) add two more permanent choices of machinery and service. Both routes require the private trial. The live cap stays at 15.

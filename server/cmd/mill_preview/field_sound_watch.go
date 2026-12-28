@@ -1,0 +1,169 @@
+package main
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
+
+const (
+	pressHound  = "sound_bailiff"
+	pressScribe = "sound_scribe"
+	pressRoute  = "sound:press_route"
+)
+
+type pressWatch struct {
+	Quest         questDef
+	Fork          riverStep
+	Routes        []pressPassage
+	Blocked, Read string
+	Hound, Scribe []fieldPhase
+}
+
+type pressPassage struct {
+	Steps          []riverStep
+	Ending, Posted string
+}
+
+func (f *fieldSession) checkPress() error {
+	d := &f.secondToll.sound.Press
+	q := d.Quest
+	if q.ID != "salt_press" || q.Level != 14 || q.XP <= 0 || q.Gold < 0 || q.Name == "" || q.Description == "" || q.ReturnNote == "" || q.Benefit == "" || f.place(q.NPC).Kind != "npc" || len(d.Routes) != 2 || len(d.Fork.Choices) != 2 || d.Read == "" || d.Blocked == "" {
+		return fmt.Errorf("missing press watch")
+	}
+	for i, route := range d.Routes {
+		if len(route.Steps) != 2 || route.Ending == "" || route.Posted == "" {
+			return fmt.Errorf("missing press outcome %d", i)
+		}
+		for _, s := range append(slices.Clip(route.Steps), d.Fork) {
+			if !strings.HasPrefix(s.Site, soundPrefix) || f.place(s.Site).Kind != "toll" || s.Task == "" || s.Line == "" || s.Correct < 0 || s.Correct >= len(s.Choices) || len(s.Choices) > 2 {
+				return fmt.Errorf("invalid press instruction %s", s.Site)
+			}
+		}
+	}
+	group := ""
+	for i, id := range []string{pressScribe, pressHound} {
+		phases := d.Scribe
+		if i == 1 {
+			phases = d.Hound
+		}
+		if len(phases) != 1 || phases[0].Threshold != 100 || phases[0].Frequency <= 0 || phases[0].Windup <= 0 || phases[0].Interval <= 0 || phases[0].Radius <= 0 || phases[0].Levy.Warning == "" || phases[0].Name == "" {
+			return fmt.Errorf("missing press attack %s", id)
+		}
+		n := slices.IndexFunc(f.world.Patrols, func(p patrol) bool { return p.ID == id })
+		if n < 0 {
+			return fmt.Errorf("missing press patrol %s", id)
+		}
+		p := f.world.Patrols[n]
+		if p.Level != 13+i || p.Group == "" || i > 0 && group != p.Group {
+			return fmt.Errorf("unlinked press patrol %s", id)
+		}
+		group = p.Group
+	}
+	return nil
+}
+
+func (f *fieldSession) pressStep(n int) riverStep {
+	d := &f.secondToll.sound.Press
+	if n == 0 {
+		return d.Fork
+	}
+	return d.Routes[f.pressIndex()].Steps[n-1]
+}
+
+func (f *fieldSession) pressIndex() int {
+	if f.Marks[pressRoute] == 2 {
+		return 1
+	}
+	return 0
+}
+
+func (f *fieldSession) pressBook(book []questDef) []questDef {
+	d := &f.secondToll.sound.Press
+	q := d.Quest
+	if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
+		return book
+	}
+	q.ReadyLine = d.Routes[f.pressIndex()].Ending
+	if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
+		q.To, q.Objective = q.NPC, q.ReturnNote
+	} else {
+		s := f.pressStep(n)
+		q.To, q.Objective = s.Site, s.Task
+	}
+	return append(book, q)
+}
+
+func (f *fieldSession) pressCard(site fieldSite, c *councilCard, add func(string, string)) bool {
+	d := &f.secondToll.sound.Press
+	q := d.Quest
+	if f.done(q.ID) && site.ID == d.Fork.Site {
+		c.Quest, c.Question, c.Clue = q.Name, site.Name, d.Routes[f.pressIndex()].Posted
+		add("press:read", d.Read)
+		return true
+	}
+	n := f.progress(q)
+	if f.done(q.ID) || f.Marks["accepted:"+q.ID] == 0 || n >= q.Goal {
+		return false
+	}
+	s := f.pressStep(n)
+	if n == 1 && site.ID == d.Fork.Site {
+		s = d.Fork
+	}
+	if site.ID != s.Site {
+		return false
+	}
+	c.Quest, c.Question, c.Clue = q.Name, s.Task, s.Line
+	if site.ID == d.Routes[1].Steps[0].Site && !f.pressClear() {
+		c.Clue = d.Blocked
+		add("press:read", d.Read)
+		return true
+	}
+	if f.Marks["retry:"+s.Site] != 0 && s.Retry != "" {
+		c.Question = s.Retry
+	}
+	for k, label := range s.Choices {
+		add(fmt.Sprintf("press:%d:%d", n, k), label)
+	}
+	return true
+}
+
+func (f *fieldSession) pressClear() bool {
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if (e.ID == pressHound || e.ID == pressScribe) && e.HP > 0 {
+			return false
+		}
+	}
+	return true
+}
+
+func (f *fieldSession) pressReply(site, verb string) {
+	if verb == "press:read" {
+		return
+	}
+	d := &f.secondToll.sound.Press
+	q := d.Quest
+	n := f.progress(q)
+	choice := 0
+	if strings.HasSuffix(verb, ":1") {
+		choice = 1
+	}
+	if site == d.Fork.Site {
+		f.Marks[pressRoute] = choice + 1
+		f.dirty = true
+		if n == 1 {
+			f.Progress.Message = f.pressStep(n).Task
+			return
+		}
+	} else if s := f.pressStep(n); s.Correct != choice {
+		f.questItem("retry:"+site, 1)
+		f.Progress.Message = s.Retry
+		return
+	}
+	f.questItem(q.Event, 1)
+	f.Progress.Message = q.ReturnNote
+	if n+1 < q.Goal {
+		f.Progress.Message = f.pressStep(n + 1).Task
+	}
+}

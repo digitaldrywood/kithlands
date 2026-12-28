@@ -42,7 +42,7 @@ In the private level 20 trial, either Saltglass customs decision opens two more 
 
 If you need experience before the verdict, talk to Maud on Chain Walk after inspecting the press. Follow the torn cloth to [Lanternhook](docs/proofs/expedition-lanternhook-DM46lMEg/lanternhook.webp). Ren takes help on the eastern salt pans from level 11. You can use your own catch and gathered materials or recover stock from the work sites.
 
-Once the ferryhand has eaten, look for Dory on Wick Street. Clear the south road before you carry a coal. Your signal at the fork decides which landing the night crew serves permanently. Rest at the Dry Court cot before heading south to Linn. The Bow Tax is an optional group hunt at level 14. You can lure the beacon moth away with honey and leave after checking the castaway box.
+Once the ferryhand has eaten, look for Dory on Wick Street. Clear the south road before you carry a coal. Your signal at the fork decides which landing the night crew serves permanently. Rest at the Dry Court cot before heading south to Linn. At level 14 after the castaway box, ask Linn about her sister. At the Moon Gate, choose a quiet rescue or fight for the payroll list so the crew can collect back pay. You can change your mind at the gate until you take the evidence. The Bow Tax is an optional group hunt at level 14. You can lure the beacon moth away with honey and leave after checking the castaway box.
 
 On the south side of the hospice, Ive needs a needle roll from White Howl territory. You can skip the hunt and still bring a claim to Tavra. Your decision at the Saffron Quay desk determines whether you can buy seeds or medicinal herbs there.
 
