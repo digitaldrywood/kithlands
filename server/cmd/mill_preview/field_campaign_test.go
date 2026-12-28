@@ -22,8 +22,9 @@ type campaign struct {
 	pressure                                  *partyPressure
 	wear                                      *gearWearLog
 	patrolCasts                               map[string]int
+	patrolStops                               map[string]int
 	patrolImpacts                             map[string]int
-	dodgeWarnings                             bool
+	dodgeWarnings, watchDodgeCue              bool
 	district                                  *districtTrial
 	guardian                                  *guardianTrial
 	walkQuests, collectNearby                 bool
@@ -156,6 +157,9 @@ func (c *campaign) input(cmd fieldCommand) {
 				for _, event := range v.Events {
 					if event.Target == prev.ID && event.StoppedCast == prev.Cast {
 						outcome = "interrupted"
+						if c.patrolStops != nil {
+							c.patrolStops[prev.Cast]++
+						}
 						break
 					}
 					if event.Actor == prev.ID && event.Kind == "rupture" {
@@ -405,8 +409,17 @@ func (c *campaign) turn(action string) {
 		c.slowTurns++
 	}
 	c.tick(action)
+	reaction := 0
 	for range idle {
 		c.tick("")
+		if c.watchDodgeCue && c.v.Combat && c.f.Leader < len(c.v.Party) && c.v.Party[c.f.Leader].DodgeExit != nil {
+			reaction++
+			if reaction >= 3 {
+				break
+			}
+		} else {
+			reaction = 0
+		}
 	}
 }
 func (c *campaign) catchBreath() {
@@ -1063,12 +1076,14 @@ func firstPartyCrossing(t *testing.T, seed int64) {
 	basic.companionsOnly = true
 	basic.patrolCasts, basic.patrolImpacts = map[string]int{}, map[string]int{}
 	p.patrolCasts, p.patrolImpacts = map[string]int{}, map[string]int{}
+	p.patrolStops = map[string]int{}
 	previousLow := p.low
 	p.low = 100
 	for _, q := range p.f.questBook {
 		if q.ID == "night_ferry" {
 			moving := ferryCheckpoint(t, path)
 			moving.dodgeWarnings = true
+			moving.watchDodgeCue = true
 			moving.patrolCasts, moving.patrolImpacts = map[string]int{}, map[string]int{}
 			moving.followPatrol(q)
 			t.Logf("moving landing low=%d casts=%v hits=%v", moving.low, moving.patrolCasts, moving.patrolImpacts)
@@ -1077,8 +1092,13 @@ func firstPartyCrossing(t *testing.T, seed int64) {
 			}
 			basic.followPatrol(q)
 			p.followPatrol(q)
-			if seed == 2048 && (p.patrolImpacts["Rigging echo"] == 0 || moving.low < p.low+15) {
-				p.fail(fmt.Sprintf("avoiding the echo should preserve health on the direct approach, moving=%d standing=%d", moving.low, p.low))
+			if seed == 2048 {
+				if basic.patrolImpacts["Rigging echo"] == 0 || moving.low < basic.low+15 {
+					p.fail(fmt.Sprintf("dodging must preserve health against an unanswered echo, moving=%d basic=%d", moving.low, basic.low))
+				}
+				if p.patrolStops["Rigging echo"] == 0 && (p.patrolImpacts["Rigging echo"] == 0 || moving.low < p.low+15) {
+					p.fail(fmt.Sprintf("expected a successful interrupt or a costly echo, moving=%d standing=%d", moving.low, p.low))
+				}
 			}
 		}
 	}
