@@ -157,6 +157,9 @@ func (f *fieldSession) ternCard(site fieldSite, c *councilCard, add func(string,
 		add("sail", "Cross to "+f.place(dest).Name)
 		if site.ID == ternBow && f.done("winter_verdict") {
 			add("winter", "Sail to "+f.place(f.winterBerth()).Name)
+			if f.done("winter_bell") {
+				add("rescue", "Cross to "+f.place(f.rescueBank()).Name)
+			}
 		}
 		return c
 	}
@@ -182,10 +185,13 @@ func (f *fieldSession) ternCard(site fieldSite, c *councilCard, add func(string,
 
 func (f *fieldSession) ternReply(site, verb string) {
 	f.detourHost = ""
-	if verb == "sail" || verb == "winter" {
+	if verb == "sail" || verb == "winter" || verb == "rescue" {
 		dest := ternBow
 		if site == ternBow {
 			dest = f.ternLanding()
+			if verb == "rescue" {
+				dest = f.rescueBank()
+			}
 			if verb == "winter" {
 				dest = f.winterBerth()
 			}

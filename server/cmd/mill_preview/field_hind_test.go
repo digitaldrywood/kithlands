@@ -26,6 +26,9 @@ func TestPilotHind(t *testing.T) {
 		c.provisioned = true
 		brought := c.f.count("ration")
 		pilotClaims(p, ternForge, false)
+		if os.Getenv("KITHLANDS_RESCUE") == "1" {
+			pilotRescue(p, false)
+		}
 		c.t.Logf("Rations brought %d, remaining %d", brought, c.f.count("ration"))
 		p.checkpoint("Solo at the forge")
 	}

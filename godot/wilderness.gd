@@ -15,6 +15,7 @@ const VOICES := {
 	"Anvil": ["ff7541", .49, .72],
 }
 var _tern_lights := {}
+var rescue_props := []
 var _witnesses := {}
 var specimens := {}
 var evidence := preload("res://road_props.gd").new()
@@ -200,6 +201,12 @@ func _station(site: Dictionary) -> void:
 		if site.prop != "Rune":
 			place("Rune", site.x, site.z - .57, .52, 0., .02)
 		lamp(site.x, site.z, Color("ffcb77"), 1.72, 1.48)
+		return
+	if site.id.begins_with("toll_pier_rescue_"):
+		preload("res://wild_rescue.gd").place(self, site)
+		return
+	if site.id.begins_with("toll_pier_rush_"):
+		preload("res://wild_reed.gd").place(self, site)
 		return
 	if site.id.begins_with("toll_pier_load_"):
 		preload("res://wild_cargo.gd").place(self, site)
@@ -446,6 +453,7 @@ func refresh(data: Dictionary) -> void:
 
 
 func _sync() -> void:
+	preload("res://wild_rescue.gd").refresh(rescue_props, _progress.get("manifest", {}))
 	for id in _tern_lights:
 		_tern_lights[id].visible = id == _progress.get("tern", "") or id == _progress.get("winter_berth", "")
 	_outposts.still_flames(still_apparatus)

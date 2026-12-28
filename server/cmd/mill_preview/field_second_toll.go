@@ -20,6 +20,8 @@ const (
 )
 
 type secondTollDef struct {
+	reeds                                                   reedCrown
+	rescue                                                  winterRescue
 	cargo                                                   winterCargo
 	hind                                                    hindCensus
 	tern                                                    winterBoat
@@ -107,13 +109,19 @@ func (f *fieldSession) initSecondToll(dir string) error {
 	if err := f.initRopewalk(dir); err != nil {
 		return err
 	}
+	if err := f.initReedCrown(dir); err != nil {
+		return err
+	}
 	if err := f.initCargo(dir); err != nil {
 		return err
 	}
 	if err := f.initHind(dir); err != nil {
 		return err
 	}
-	return f.initWinterBoat(dir)
+	if err := f.initWinterBoat(dir); err != nil {
+		return err
+	}
+	return f.initWinterRescue(dir)
 }
 
 func (f *fieldSession) tollAvailable() bool {
@@ -149,6 +157,7 @@ func (f *fieldSession) prepareTollLookout() {
 	if f.Marks[cargoDefense] == 0 {
 		f.endCargo("")
 	}
+	f.prepareReedCrown()
 	f.prepareSurveyKeeper()
 	for i := range f.Foes {
 		e := &f.Foes[i]
@@ -248,6 +257,9 @@ func (f *fieldSession) tollFrame(frame *fieldFrame) {
 		frame.Tern = f.ternLanding()
 		if f.done("winter_verdict") {
 			frame.WinterBerth = f.winterBerth()
+			if f.Marks["accepted:winter_rescue"] > 0 || f.done("winter_rescue") {
+				frame.Manifest = &manifestView{Bank: f.rescueBank(), Safe: f.Marks[safeKey], Boarded: f.Marks[aboardKey], Open: f.done("winter_bell")}
+			}
 		}
 	}
 	if !f.tollAvailable() {

@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 28 · The Velvet Queen, Reed Crown and winter survivors
+
+H03.09–10 and Z02.18–23 have input coverage on codex/old-mill-3d. [The Queen’s vents, weaving post and rescue sites](proofs/expedition-winterbell-LRuQb8Ps/winterbell.webp) were inspected in headless Chrome. One lamp lights after the last turn-in and the four groups of blankets move from the dock to the infirmary. The underlying plans now describe 238 of 657 assignments. The counts include proposed work. No human playtime has been recorded for this batch.
+
+| Fresh route | Elapsed simulation | Combat | Minimum HP | Downs | Outcome |
+|---|---:|---:|---:|---:|---|
+| Mira, Spring Keeper, TestPilotGardenReturn | 2,134.2 s | 269.6 s | 31% | 0 | Level 10, 1,350 XP, pear harvest and Velvet Wing |
+| Alden, TestPilotHind through the bell count | 1,428.4 s | 237.2 s | 43% | 0 | Level 9, 1,035 XP, all six returned via the oil bank |
+| Alden, TestPilotWinterLoads with Weaving | 1,731 s | 245.6 s | 14% | 0 | Level 10, 1,278 XP, first Crown reward |
+
+The new rescue pair took 103.5 seconds on the fresh route. Separate reload tests covered both banks, both winter berths, the nurse and purser histories, stale boarding attempts, wrong count, guide to the boat and repeated return. The first infirmary site was blocked. Moving it to (−15, 154) restored walking access. Repeated eastward dodges pulled the Crown out of its arena. The corrected party used spread formation and lateral steps. Arena guidance now favors staying in reach when there is a safe choice. The roster remains too quick to level and these runs overlap. Do not add their durations as distinct progression hours.
+
+Repeat with KITHLANDS_SIDE=1 for Mira, KITHLANDS_HIND=1 KITHLANDS_CLAIMS=1 KITHLANDS_RESCUE=1 for the rescue, and KITHLANDS_LOAD=1 KITHLANDS_REED=1 for the Crown. The [reversible camp conversion experiment](EXPEDITION_TALENT_REHEARSAL.md) remains test-only.
+
 ## December 28 · Cinder Road and the visiting instructor
 
 [The instructor and both approaches to the camp](proofs/expedition-crossfire-JIcSdNNs/crossfire.webp) show the choices. The hall now keeps its instructor first and the town project second when arriving on foot. At Cinder Road, an exposed pull of the thief brought the wolf into the fight and pushed a staged trio from 100% to 83% minimum health. A southern solo pull still isolated the wolf. See [the trial](EXPEDITION_CINDER_TRIAL.md) for the rejected variants and the remaining lack of danger against low-level enemies.

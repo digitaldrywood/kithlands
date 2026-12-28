@@ -16,6 +16,10 @@ After the orchard flue decision, return at level 8 to shape a cup for the night 
 
 At level 3, take the Far Roads ferry and speak to Nim on Sailcloth Quay. Clear the path before you release the brake. If you miss the rescue window, return to the brake and try again. At level 4 choose which bank gets a permanent crossing. Find Siv in Hartwood to follow the trail of the Tern’s missing mast bill. At level 8 the winter key opens a second crossing to either Hartwood or Sootscar. Your choice is permanent.
 
+After fitting the winter key, ask Nim about the missing packet boat. The unlit jetty is on the bank you passed over at level 4. Seat a pair and one other passenger, then cast off. Walk up to the canvas infirmary and check off all three names before going back for the others. At level 9, use the Tern’s winter route to recover the bell weight. Return to Nim to open the last crossing.
+
+At Starfall’s west gate, Nelda needs someone to investigate a bell under the ice. You can start at level 7. At level 9, bring flax if you know Weaving or mend the old net by hand. Bring a party before you sound the hunting horn.
+
 After Nim’s first job, look for Leora in Hartwood at level 4. The drovers have enough timber for a safer crossing or a pantry. On the Far Roads, if a story asks for a material you cannot gather, follow its patrol count and loot the final body.
 
 After the Weir vote, return to Sella at level 8 to raise a downstream alarm. At level 10, Tully offers an optional fight against Hookmaster Dravik. Draw his throw to one piling, dodge and strike. Use the opposite piling on the next throw.

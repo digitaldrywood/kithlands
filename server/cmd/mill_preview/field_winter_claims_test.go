@@ -18,10 +18,14 @@ func TestWinterClaims(t *testing.T) {
 				f.questItem("done:"+j.Quest.ID, 1)
 			}
 			f.Marks[ternBank] = 2
+			if berth == ternForge {
+				f.Marks[ternBank] = 1
+			}
 			f.warp(f.place("winter_wright").point)
 			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100}
 			p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "claims.json")}
 			pilotClaims(p, berth, berth == ternForge)
+			pilotRescue(p, berth == ternHart)
 		})
 	}
 }

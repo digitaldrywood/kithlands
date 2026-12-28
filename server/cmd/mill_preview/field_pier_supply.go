@@ -72,6 +72,17 @@ func (f *fieldSession) checkPierSupply() error {
 	if len(p.Jobs) != 3 || !valid(p.Run) || !site(p.Desk) || !site(p.Stall) || p.Bills == "" || p.Unload == "" || p.Open == "" || p.Counter == "" || p.Empty == "" {
 		return fmt.Errorf("invalid second pier freight run")
 	}
+	for _, q := range f.secondToll.rescue.Jobs {
+		if !valid(q) {
+			return fmt.Errorf("invalid rescue job %q", q.ID)
+		}
+	}
+	for _, suffix := range []string{"reed", "oil", "tent", "hart", "smith"} {
+		id := rescuePrefix + suffix
+		if !site(id) || !f.wild.Wilderness.inside(f.place(id).point) {
+			return fmt.Errorf("missing rescue site %q", id)
+		}
+	}
 	for _, j := range f.secondToll.tern.Jobs {
 		if !valid(j.Quest) || !f.wild.Wilderness.inside(f.place(j.Quest.NPC).point) {
 			return fmt.Errorf("invalid Tern quest %q", j.Quest.ID)
@@ -99,6 +110,9 @@ func (f *fieldSession) checkPierSupply() error {
 	}
 	if !valid(p.Charter.Quest) || !site(p.Charter.Road) || !site(p.Charter.Receiver) {
 		return fmt.Errorf("invalid charter")
+	}
+	if err := f.checkReedCrown(); err != nil {
+		return err
 	}
 	if err := f.checkCargo(); err != nil {
 		return err
@@ -148,9 +162,10 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 		return book
 	}
 	p := &f.secondToll.pier
+	book = f.reedBook(book)
 	book = f.cargoBook(book)
 	book = f.hindBook(book)
-	book = f.winterBook(f.ropeBook(book))
+	book = f.rescueBook(f.winterBook(f.ropeBook(book)))
 	supplied := false
 	book = f.appendBarge(book)
 	for i := range p.Jobs {
@@ -204,8 +219,14 @@ func (f *fieldSession) pierCard(site fieldSite) *councilCard {
 	add := func(id, label string) {
 		c.Replies = append(c.Replies, answer{ID: "toll:" + site.ID + ":" + id, Label: label})
 	}
+	if strings.HasPrefix(site.ID, rushPrefix) {
+		return f.reedCard(site, c, add)
+	}
 	if strings.HasPrefix(site.ID, cargoPrefix) {
 		return f.cargoCard(site, c, add)
+	}
+	if strings.HasPrefix(site.ID, rescuePrefix) {
+		return f.rescueCard(site, c, add)
 	}
 	if strings.HasPrefix(site.ID, hindPrefix) {
 		return f.hindCard(site, c, add)
@@ -310,8 +331,16 @@ func (f *fieldSession) pierReply(action string) {
 	}
 	verb := strings.TrimPrefix(action, "reply:toll:"+host+":")
 	p := &f.secondToll.pier
+	if strings.HasPrefix(host, rushPrefix) {
+		f.reedReply(host, verb)
+		return
+	}
 	if strings.HasPrefix(host, cargoPrefix) {
 		f.cargoReply(host, verb)
+		return
+	}
+	if strings.HasPrefix(host, rescuePrefix) {
+		f.rescueReply(verb)
 		return
 	}
 	if strings.HasPrefix(host, hindPrefix) {

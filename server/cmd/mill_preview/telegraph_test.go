@@ -41,6 +41,36 @@ func TestDodgeExit(t *testing.T) {
 	}
 }
 
+func TestDodgeExitEliteLeash(t *testing.T) {
+	f := mixedParty(t)
+	e := positionParty(f, point{X: 1})
+	e.ID = rushCrown
+	p := patrol{ID: e.ID, point: point{X: 12.5}, ToX: 15}
+	f.world.Patrols[0] = p
+	f.markCast(e, "Sweep", 1, 2, f.anchor())
+	if !f.bossEngaged() {
+		t.Fatal("Crown missing from elite tactics")
+	}
+	if hint := f.dodgeExit(1); hint == nil || p.beyondLeash(*hint) || hint.dist(f.anchor()) <= 2 {
+		t.Fatal("expected safe lateral exit", hint)
+	}
+	f.mesh = makeMesh([]fieldRect{{point: point{X: -2}, W: 6, D: .65}}, nil)
+	if hint := f.dodgeExit(1); hint == nil || !p.beyondLeash(*hint) || hint.X >= -2 {
+		t.Fatal("preferred leash to only safe dodge", hint)
+	}
+	f.mesh = makeMesh([]fieldRect{{W: 48, D: 48}}, nil)
+	f.world.Patrols[0].ToX = -1
+	if hint := f.dodgeExit(1); hint == nil || hint.X >= -2 {
+		t.Fatal("ignored other end of patrol", hint)
+	}
+	f.world.Patrols[0] = p
+	e.ID = "ordinary"
+	f.world.Patrols[0].ID = e.ID
+	if hint := f.dodgeExit(1); hint == nil || hint.X >= -2 {
+		t.Fatal("redirected ordinary dodge", hint)
+	}
+}
+
 func TestImpactWarnings(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

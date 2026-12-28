@@ -104,5 +104,11 @@ Nim, the flood pilot at Sailcloth Quay, offers and closes the first three jobs. 
 | Z02.15 load_valve | Level 7 after .14 | Recover a brass washer or a complete valve for Tobel’s failing pump. | 42 XP, 8 gold and bandages |
 | Z02.16 load_wick | Level 8 after .15 | Cut a strip of cloth or take the bolt at the wax rack, then roll wicks for Anet’s patients. | 47 XP, 9 gold and sage |
 | Z02.17 load_dose | Level 9 after .16 | Secure a case or chest of medicine for the night ward. | 52 XP, 10 gold and potions |
+| Z02.18 winter_rush_bell | Level 7 | Find the source of the bell beneath the ice and reopen the cutters’ trail. | 48 XP, 7 gold |
+| Z02.19 winter_rush_thief | Level 8 after .18 | Drive the thief away for good or fight it for its cache. | 54 XP, 9 gold |
+| Z02.20 winter_rush_net | Level 9 after .19 | Weave fresh flax or repair the old net. The rigging changes the Crown’s attack. | 61 XP, 11 gold |
+| Z02.21 winter_rush_crown | Level 9 after .20 | Sound the horn for an optional level 10 group hunt. Stay close enough to keep the Crown in the fight. | 95 XP, 17 gold and a choice of gear |
+| Z02.22 winter_rescue | Level 8 after .08 | Return to the bank left dark in .03. Rescue six survivors in two boatloads and register them at the infirmary. Keep each family together. | 66 XP, 12 gold |
+| Z02.23 winter_bell | Level 9 after .22 | Recover a counterweight from the berth chosen in .08. Resolve the discrepancy between the list of fares and the number of people carried. | 82 XP, 15 gold and a third crossing |
 
 TestWinterBoat covers both banks and expired attempts. With KITHLANDS_TERN=1 and KITHLANDS_SIDE=1, TestPilotWinterBoat follows Alden and TestPilotTernHealer follows Mira from creation. Voice recording, mid-task abandonment review and unassisted timing remain open.

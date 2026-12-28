@@ -1,0 +1,36 @@
+{
+  "winterrescue":"wild","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"toll_pier_rescue_reed","kind":"toll","name":"Dark reed jetty","prop":"Planks","wild":true,"x":-64,"z":157},
+    {"id":"toll_pier_rescue_oil","kind":"toll","name":"Dark oil jetty","prop":"Planks","wild":true,"x":65,"z":164},
+    {"id":"toll_pier_rescue_tent","kind":"toll","name":"Canvas infirmary","prop":"Planks","wild":true,"x":-15,"z":154},
+    {"id":"toll_pier_rescue_hart","kind":"toll","name":"Haulage locker","prop":"Planks","wild":true,"x":-36,"z":237},
+    {"id":"toll_pier_rescue_smith","kind":"toll","name":"Chain locker","prop":"Planks","wild":true,"x":18,"z":321}
+  ],
+  "jobs":[
+    {"id":"winter_rescue","name":"Three places in the Tern","npc":"winter_pilot","level":8,"xp":66,"gold":12,"icon":"bag",
+     "description":"Nim • We hung a lamp on one bank and left the other dark. Last night the packet boat missed the bend. Six people made it up onto the jetty. Go round by the road with the towrope. I’ll bring the Tern alongside once you’re there.",
+     "returnNote":"Six accounted for. Tell Nim who took charge at the infirmary.",
+     "readyLine":"When I got to the jetty the second time, they’d tied a spare lamp to a broom. We could see it all the way from here.",
+     "benefit":"The first person to reach the canvas tent will help you on the next crossing."},
+    {"id":"winter_bell","name":"The weight of a name","npc":"winter_pilot","level":9,"xp":82,"gold":15,"icon":"bag",
+     "description":"Nim • The packet boat carried a little brass bell. Every time they took a passenger aboard, the purser rang it once. Two bodies on a litter, one fare. That’s where the tally went wrong. Fetch the old counterweight from our winter berth. I want that bell to ring for everyone.",
+     "returnNote":"Tell Nim what the new bell counts.",
+     "readyLine":"Six. I heard all six. I’ll make sure we do it that way every time.",
+     "benefit":"Open the return crossing to the unlit bank. The winter berth remains yours."}
+  ],
+  "capacity":3,
+  "passengers":[
+    {"name":"Orra and the injured cooper","seats":2,"line":"Orra has one end of the litter on her shoulder."},
+    {"name":"The pilot and his father","seats":2,"line":"The old man won’t let go of his son."},
+    {"name":"Ett, the nurse","seats":1,"line":"Ett can start a ward at the quay or tend the people still waiting here."},
+    {"name":"Moll, the purser","seats":1,"line":"Moll’s holding the little ship’s bell inside her coat."}
+  ],
+  "load":"The boat has three places. Each pair needs two. Take a pair and one more passenger. Who goes first?",
+  "land":"Nim draws the boat in. Walk up to the canvas tent and give the names to the clerk.",
+  "unload":"A wet passenger list lies on the desk. Check off everyone you brought before you head back.",
+  "nurse":"Ett set the cooper’s arm here. She’s wrapped the weight in the rest of the splint cloth. Six lives, she said, even though there were only four names on the bill.",
+  "purser":"Moll’s kept a copy of the bill with the weight. Four fares. Look at the two notes in the margin. Both say ‘carried with another’.",
+  "calibrate":"The bell has two notches. One stroke for every fare, or one for every living soul?",
+  "retry":"Orra and the cooper came on a single fare. Both of them needed a blanket."
+}

@@ -16,6 +16,10 @@ const (
 	scoutRange        = 14.0
 )
 
+func (p patrol) beyondLeash(at point) bool {
+	return at.dist(p.point) > 14 && at.dist(point{p.ToX, p.ToZ}) > 14
+}
+
 func (f *fieldSession) patrolAssistIDs(i int) ([]string, bool) {
 	e := &f.Foes[i]
 	group := f.world.Patrols[i].Group
@@ -756,6 +760,7 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	}
 	stage := f.frontierStage()
 	showSupply := f.recoverSupply(e, &p)
+	f.reedDrop(e.ID, &p)
 	f.salvageQuest(e, &p)
 	f.evidenceDrop(e, &p)
 	f.huntLoot(e, spec.Boss || (f.Rescue.Active && stage.Elite && stage.Patrol == e.ID), &p)
@@ -873,6 +878,12 @@ func (f *fieldSession) basicSpec(e fieldEnemy) foeSpec {
 // Resolve its current phases for both the combat clock and warnings.
 func (f *fieldSession) combatSpec(e fieldEnemy) foeSpec {
 	spec := f.basicSpec(e)
+	if e.ID == rushCrown {
+		spec.Phases = f.secondToll.reeds.wide
+		if f.Marks[rushNet] == 2 {
+			spec.Phases = f.secondToll.reeds.tight
+		}
+	}
 	if e.ID == surveyGuardian {
 		spec.Power += f.secondToll.survey.Power
 		spec.Phases = f.secondToll.survey.Phases
@@ -957,6 +968,9 @@ func (f *fieldSession) attackTiming(phase fieldPhase, resonant bool) (fieldPhase
 
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
+	if f.reedDormant(e.ID) {
+		return
+	}
 	if e.HP == 0 && strings.HasPrefix(e.ID, "load_") {
 		return
 	}
@@ -1053,7 +1067,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		f.pending = ""
 		f.Progress.Message = e.Name + " spotted you!"
 	}
-	if !f.canPursueParty(e) || (e.dist(p.point) > 14 && e.dist(point{p.ToX, p.ToZ}) > 14) {
+	if !f.canPursueParty(e) || p.beyondLeash(e.point) {
 		e.disengage()
 		return
 	}

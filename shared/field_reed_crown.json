@@ -1,0 +1,59 @@
+{
+  "winterreed":"wild","blocks":[],
+  "areas":[
+    {"id":"rush_link","name":"Reedcutters’ causeway","x":-27,"z":393,"w":7,"d":17,"wild":true,"kind":"road","district":"archive"},
+    {"id":"rush_pool","name":"Bellrush Basin","x":-42,"z":375,"w":46,"d":32,"wild":true,"kind":"clearing","district":"archive"}
+  ],
+  "sites":[
+    {"id":"rush_guide","kind":"npc","prop":"npc","wild":true,"race":"vara","name":"Nelda, reed cutter","x":-14,"z":401},
+    {"id":"toll_pier_rush_tower","kind":"toll","prop":"Planks","name":"Split bell tower","wild":true,"x":-27,"z":385},
+    {"id":"toll_pier_rush_mill","kind":"toll","prop":"Planks","name":"Drowned mill wheel","wild":true,"x":-54,"z":384},
+    {"id":"toll_pier_rush_blind","kind":"toll","prop":"Planks","name":"Cutter’s blind","wild":true,"x":-47,"z":379},
+    {"id":"toll_pier_rush_loom","kind":"toll","prop":"Planks","name":"Reed loom","wild":true,"x":-32,"z":388},
+    {"id":"toll_pier_rush_horn","kind":"toll","prop":"Planks","name":"Crown horn","wild":true,"x":-33,"z":371}
+  ],
+  "patrols":[
+    {"id":"rush_runner","kind":"wolf","name":"Bell thief","livery":"edac45","x":-59,"z":368,"to_x":-46,"to_z":368,"level":8,"bonusHP":150,
+      "opener":{"name":"Splintering cry","warning":"Step clear of the flying reeds or interrupt the cry.","reach":6,"windup":2.25,"radius":2.9,"impact":6,"recovery":1.5}},
+    {"id":"rush_crown","kind":"wolf","name":"The Reed Crown","livery":"86bbac","x":-41,"z":368,"to_x":-53,"to_z":368,"level":10,"bonusHP":985}
+  ],
+  "slot":"charm","item":"reed","thread":"flax","cooldown":180,"slow":0.7,
+  "phases":[
+    {"name":"Crown rush","release":"briar","pursuit":8,"impact":5,"threshold":100,"radius":2.8,"windup":1.8,"interval":1.95,"frequency":3,"power":4},
+    {"name":"Shredding reeds","release":"briar_swarm","pursuit":10,"impact":7,"threshold":48,"radius":3.65,"windup":1.85,"interval":1.7,"frequency":2,"power":5,"woundOnHit":true}
+  ],
+  "rest":"The reeds have gone quiet. The Crown returns in %d s.",
+  "watch":"The Crown patrols east and west along the north bank. Draw it away from the bell thief. Dodge the rush and spread for the reeds.",
+  "return":"Call the Crown again? The northern bank is hunting ground. Loot the body for reeds.",
+  "spare":"Weaving needs one spare flax. Salvage cord at the mill for free.",
+  "jobs":[
+    {"quest":{"id":"winter_rush_bell","npc":"rush_guide","name":"A bell under the ice","level":7,"icon":"ore","xp":48,"gold":7,
+      "description":"Nelda • We lost the bell tower in the thaw. Yesterday I heard it ring. Take the west road out of Starfall and turn north at the causeway. See what’s still standing, would you? I’ve six cutters waiting to go back in.",
+      "readyLine":"The wheel’s still turning? My father greased that axle once a week till the lake took the mill. He’d be pleased.",
+      "returnNote":"Report the safe crossing to Nelda at Starfall’s west gate.","benefit":"Open the old cutters’ trail."},
+     "steps":[
+       {"site":"toll_pier_rush_tower","task":"Find the split tower north of the west road.","line":"The high path bears fresh claw marks. The cutters’ boot prints follow a row of stakes west along the south bank.","choices":["Mark the high path","Follow the south stakes"],"correct":1,"retry":"Where did the cutters walk? Look for boots, not claws."},
+       {"site":"toll_pier_rush_mill","task":"Follow the south bank west to the mill wheel.","line":"A leather bell strap hangs from the turning wheel. Something chewed the bell free.","choices":["Take the strap to Nelda"]}]},
+    {"quest":{"id":"winter_rush_thief","npc":"rush_guide","name":"A collar big enough","level":8,"icon":"charm","xp":54,"gold":9,
+      "description":"Nelda • Those tooth marks are a thumb apart. There’s a blind just east of the wheel. You could watch from there, or hunt the thief on the north bank for its cache. If you spare it, drive it away before you bring anyone else up.",
+      "readyLine":"A wolf draped in bells, leading a bigger one with a crown of reeds. That’s how they find each other in the fog.",
+      "returnNote":"Tell Nelda at Starfall’s west gate what rang the bell.","benefit":"Scare the thief away for good or loot its cache of reeds."},
+     "steps":[{"site":"toll_pier_rush_blind","task":"Watch from the blind or hunt the L8 bell thief to the north.","line":"The little wolf shakes its brass collar. A second call answers from the north. A flare in the blind would drive the little one out of the valley.","choices":["Fire the flare · spare it"]}]},
+    {"quest":{"id":"winter_rush_net","npc":"rush_guide","name":"A net for the cutting beds","level":9,"icon":"crop","xp":61,"gold":11,
+      "description":"Nelda • The cutters can work the south bank if we stretch a net across the channel. Bring a handful of flax if you know how to weave. Otherwise there’s plenty of cord wound round the mill wheel.",
+      "readyLine":"The first bundle’s already in. Feel how soft those tips are. They’ll make a fine roof for the hospice.",
+      "returnNote":"Report to Nelda at Starfall’s west gate. The cutters can work safely.","benefit":"Weavers can practice with flax. Anyone can repair the old net."},
+     "steps":[
+       {"site":"toll_pier_rush_loom","task":"Inspect the loom west of the split tower.","line":"Fresh flax can be woven straight onto the warp. The old cord needs untangling first. Both nets will hold.","choices":["Salvage cord · free","Weave now · 1 spare flax"]},
+       {"site":"toll_pier_rush_mill","task":"Salvage rope from the wheel on the south bank.","line":"Black cord crumbles between your fingers. A tarred length on the axle still bends.","choices":["Strip the tarred cord","Take the black cord"],"retry":"The cord must bend without breaking."},
+       {"site":"toll_pier_rush_loom","task":"Set the finished net at the reed loom.","line":"A wide net slows the Crown’s attacks. A tight net catches the sharp reeds, preventing wounds.","choices":["Wide · slower warnings for easier dodges","Tight · stop wounds"]}]},
+    {"quest":{"id":"winter_rush_crown","npc":"rush_guide","name":"The Reed Crown","level":9,"icon":"charm","xp":95,"gold":17,"quality":2,
+      "description":"Nelda • The beds are safe now. If you’re after the big one, take friends. Blow the horn north of the tower. Let the Crown come east before you strike, away from the little one. When those reeds rise, scatter.",
+      "readyLine":"You found a bell in that tangle? Keep it. We’ll hang a new one on the tower. I’d rather hear a different note next winter.",
+      "returnNote":"Bring news of the hunt to Nelda at Starfall’s west gate.","benefit":"Optional L10 group hunt. Loot the Crown for reeds each time.",
+      "keepsake":{"name":"The cutter’s chime","icon":"charm","affixes":["Oak","Heron"]}},
+     "steps":[
+       {"site":"toll_pier_rush_horn","task":"Optional group hunt · sound the horn north of the tower.","line":"The Crown will patrol the north bank. The south bank stays safe. Call only when your group is ready.","choices":["Sound the horn · L10 group"]},
+       {"site":"toll_pier_rush_horn","task":"Hunt the L10 Crown west of the horn along the north bank.","line":"Face the north bank from the horn. The Crown patrols to your left. Draw it east and dodge its rush.","choices":["Watch the patrol"]}]}
+  ]
+}

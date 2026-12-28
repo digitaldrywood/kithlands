@@ -71,6 +71,7 @@ func (f *fieldSession) checkQuestRewards() error {
 	}
 	slots[final.ID] = h.Slot
 	expected[final.ID] = true
+	expected[f.secondToll.reeds.Jobs[3].Quest.ID] = true
 	expected[f.secondToll.survey.Jobs[2].Quest.ID] = true
 	for _, l := range f.classLessons {
 		expected[l.Quest.ID] = true

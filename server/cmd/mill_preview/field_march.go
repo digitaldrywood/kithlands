@@ -483,6 +483,7 @@ func (f *fieldSession) dodgeExit(deadline float64) *point {
 	}
 	var warnings []*foeState
 	var first *foeState
+	firstIndex := -1
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if !liveBlast(e) || e.Returning {
@@ -493,7 +494,7 @@ func (f *fieldSession) dodgeExit(deadline float64) *point {
 			budget = max(budget, speed*(e.Remaining-combatStep))
 		}
 		if e.Remaining == deadline && f.insideImpact(f.Leader, point{e.AOEX, e.AOEZ}, e.Radius) {
-			first = e
+			first, firstIndex = e, i
 		}
 	}
 	if first == nil {
@@ -510,6 +511,10 @@ func (f *fieldSession) dodgeExit(deadline float64) *point {
 		if other := f.campPartner(first); other != nil && other.Chasing {
 			exit, preferExit = f.campExit(), true
 		}
+	}
+	var boundary patrol
+	if !preferExit && firstIndex < len(f.world.Patrols) && f.world.Patrols[firstIndex].ID == first.ID && f.elite(first) {
+		boundary = f.currentPatrol(firstIndex)
 	}
 	idle := f.detourPatrols(at, budget)
 	best, cost := at, math.Inf(1)
@@ -535,6 +540,9 @@ bearings:
 		score := distance + .02*float64(min(k, 24-k))
 		if preferExit {
 			score += 2 * max(0, end.dist(exit)-at.dist(exit))
+		}
+		if boundary.ID != "" && boundary.beyondLeash(end) {
+			score += 1
 		}
 		if score >= cost {
 			continue

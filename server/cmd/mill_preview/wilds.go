@@ -732,6 +732,9 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 				if target.ID != "" && f.inHuntDistrict(r, target.point) {
 					q.Region = r.Name
 					q.Local = f.inHuntDistrict(r, pos)
+					if q.ID == "winter_bell" && !q.Local && f.guideWinterCrossing(q, r, pos) {
+						break
+					}
 					f.routeToWildSite(q, target)
 					break
 				}

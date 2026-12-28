@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"slices"
@@ -76,16 +77,56 @@ func TestWildPursuit(t *testing.T) {
 	}
 }
 
+func wildRoadSites(t *testing.T, f *fieldSession) map[string]string {
+	t.Helper()
+	files, err := filepath.Glob(filepath.Join(fieldShared, "field_winter*.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"wilderness", "crossing", "sunwash", "pier_supply", "hind", "reed_crown", "orchard_return", "garden_return"} {
+		files = append(files, filepath.Join(fieldShared, "field_"+name+".json"))
+	}
+	expected := map[string]string{}
+	for _, file := range files {
+		data, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var layer struct {
+			Sites []struct {
+				fieldSite
+				Wild bool
+			}
+		}
+		if err := json.Unmarshal(data, &layer); err != nil {
+			t.Fatal(file, err)
+		}
+		for _, site := range layer.Sites {
+			if !site.Wild && !(site.Kind == "side" && f.wild.Wilderness.inside(site.point)) {
+				continue
+			}
+			if prev, ok := expected[site.ID]; ok {
+				t.Fatalf("duplicate Far Roads site %s in %s and %s", site.ID, file, prev)
+			}
+			expected[site.ID] = file
+		}
+	}
+	return expected
+}
+
 func TestWildRoads(t *testing.T) {
 	f := fresh(t)
 	ferry := f.place("roads")
 	start := f.place(f.wild.Routes[ferry.ID])
-	var count int
+	expected := wildRoadSites(t, f)
 	for _, s := range f.world.Sites {
 		if !f.wild.Wilderness.inside(s.point) {
 			continue
 		}
-		count++
+		if _, ok := expected[s.ID]; !ok {
+			t.Errorf("unexpected Far Roads site %s", s.ID)
+		}
+		delete(expected, s.ID)
 		if p, _ := f.mesh.project(s.point); p != s.point {
 			t.Errorf("blocked site %s at %v => %v", s.ID, s.point, p)
 		}
@@ -93,12 +134,8 @@ func TestWildRoads(t *testing.T) {
 			t.Errorf("no road to %s", s.ID)
 		}
 	}
-	grounds := 0
-	for _, r := range f.wild.Regions {
-		grounds += len(r.Hunt.Patrols)
-	}
-	if count != grounds+60+len(f.wild.Regions)+len(f.wild.Delta.Sites)+2*len(f.wild.Crossing.Shrines)+len(f.wild.Crossing.Gates)+2 {
-		t.Fatal(count)
+	for id, file := range expected {
+		t.Errorf("missing Far Roads site %s from %s", id, file)
 	}
 	for _, p := range f.world.Patrols {
 		if f.wild.Wilderness.inside(p.point) && !f.mesh.clear(p.point, point{p.ToX, p.ToZ}) {
