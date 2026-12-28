@@ -663,3 +663,47 @@ func TestDodgeExitStaggeredCircles(t *testing.T) {
 		t.Fatal("a late outer circle cannot extend the inner deadline")
 	}
 }
+
+func TestImpactCurseChain(t *testing.T) {
+	for _, mode := range []string{"applied", "expires", "guarded"} {
+		t.Run(mode, func(t *testing.T) {
+			f := fresh(t)
+			f.awardXP(f.rules.Levels[9])
+			f.rest(&f.Progress)
+			f.Attack[tank] = 10
+			f.Foes = f.Foes[:2]
+			key := "curse:" + f.Lineup[tank]
+			if mode == "expires" {
+				f.Cooldowns[key] = combatStep
+			}
+			if mode == "guarded" {
+				f.Shield = combatStep * 2
+			}
+			for i := range f.Foes {
+				e := &f.Foes[i]
+				e.point, e.Chasing, e.Level = f.anchor(), true, 4
+				f.world.Patrols[i].point = e.point
+				if i == 0 {
+					e.Kind = "goblin"
+					if mode == "expires" {
+						e.Level = 3
+					}
+				}
+				f.markCast(e, "Sweep", float64(i+1)*combatStep, 1, f.anchor())
+			}
+			hp, curse := f.Progress.HP[tank], f.Cooldowns[key]
+			warning := f.frame(false).Party[tank]
+			if f.Cooldowns[key] != curse || warning.ImpactTotal <= warning.ImpactDamage || warning.ImpactDamage <= 0 {
+				t.Fatal("invalid warning or live state mutation", warning.ImpactDamage, warning.ImpactTotal)
+			}
+			f.fight(combatStep)
+			if loss := hp - f.Progress.HP[tank]; loss != warning.ImpactDamage || (f.Cooldowns[key] > 0) != (mode == "applied") {
+				t.Fatal("opening strike", warning.ImpactDamage, loss, f.Cooldowns[key])
+			}
+			f.fight(combatStep)
+			if loss := hp - f.Progress.HP[tank]; loss != warning.ImpactTotal {
+				t.Fatal("follow-up strike", warning.ImpactTotal, loss)
+			}
+		})
+	}
+}

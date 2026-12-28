@@ -92,15 +92,17 @@ func (f *fieldSession) orderedBlasts() []*foeState {
 }
 
 type impactSequence struct {
-	started     bool
-	balance     talentFractions
-	loss        int
-	recovered   int
-	healing     int
-	intercede   float64
-	rippleSpent bool
-	woundUntil  float64
-	deepUntil   float64
+	started      bool
+	balance      talentFractions
+	loss         int
+	recovered    int
+	healing      int
+	intercede    float64
+	rippleSpent  bool
+	woundUntil   float64
+	deepUntil    float64
+	diseaseUntil float64
+	curseUntil   float64
 }
 
 func (seq impactSequence) netLoss() int {
@@ -116,11 +118,27 @@ func (seq *impactSequence) add(f *fieldSession, j int, e *foeState, power int, g
 		}
 	}
 	hp := f.Progress.HP[j] + seq.healing - seq.netLoss()
-	damage := f.hitValue(e, j, hp, power, true, guarded, &seq.balance)
+	elapsed := impactTick(e.Remaining)
+	id := f.Lineup[j]
+	cursed := max(seq.curseUntil, f.Cooldowns["curse:"+id]) > elapsed
+	damage := f.hitValue(e, j, hp, power, true, guarded, cursed, &seq.balance)
+	before := seq.loss
 	if seq.loss == 0 && coversImpact(seq.intercede, e.Remaining) {
 		seq.loss = f.intercedeDamage(damage)
 	} else {
 		seq.loss += damage
+	}
+	if dealt := seq.loss - before; dealt > 0 && dealt < hp && max(seq.woundUntil, seq.deepUntil, f.Cooldowns["wound:"+id]) <= elapsed {
+		switch f.inflictedBy(e, guarded) {
+		case "disease":
+			if max(seq.diseaseUntil, f.Cooldowns["disease:"+id]) <= elapsed {
+				seq.diseaseUntil = elapsed + afflictionDuration
+			}
+		case "curse":
+			if !cursed {
+				seq.curseUntil = elapsed + afflictionDuration
+			}
+		}
 	}
 	return damage
 }
@@ -142,7 +160,7 @@ type impactParty [enemyID]impactSequence
 
 func (seq *impactSequence) afterWound(f *fieldSession, j, amount int, elapsed float64) int {
 	id := f.Lineup[j]
-	if f.Cooldowns["disease:"+id] > elapsed {
+	if max(seq.diseaseUntil, f.Cooldowns["disease:"+id]) > elapsed {
 		amount = woundHealing(amount, 30)
 	}
 	if max(seq.deepUntil, f.Cooldowns["deep:"+id]) > elapsed {

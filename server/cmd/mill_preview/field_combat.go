@@ -1422,10 +1422,10 @@ func normalAbsorb(armor int) int {
 
 func (f *fieldSession) incomingDamage(e *foeState, victim, power int, heavy, guarded bool) int {
 	balance := f.talentBalance(victim)
-	return f.hitValue(e, victim, f.Progress.HP[victim], power, heavy, guarded, &balance)
+	return f.hitValue(e, victim, f.Progress.HP[victim], power, heavy, guarded, f.Cooldowns["curse:"+f.Lineup[victim]] > 0, &balance)
 }
 
-func (f *fieldSession) hitValue(e *foeState, victim, hp, power int, heavy, guarded bool, balance *talentFractions) int {
+func (f *fieldSession) hitValue(e *foeState, victim, hp, power int, heavy, guarded, cursed bool, balance *talentFractions) int {
 	m := f.member(f.Progress, victim)
 	_, armor, _, _, ward := f.memberBonuses(victim)
 	if f.Visiting == "" && strings.HasPrefix(e.ID, "origin_") && !f.Contract.owns(e.ID) && f.Hunting[e.ID] == 0 {
@@ -1444,14 +1444,23 @@ func (f *fieldSession) hitValue(e *foeState, victim, hp, power int, heavy, guard
 	if guarded {
 		amount = max(1, amount/4)
 	}
-	if f.Cooldowns["curse:"+f.Lineup[victim]] > 0 {
+	if cursed {
 		amount += (amount + 2) / 5
 	}
 	return f.mitigate(victim, hp, amount, heavy, guarded, balance)
 }
 
+const afflictionDuration = 12
+
+func (f *fieldSession) inflictedBy(e *foeState, guarded bool) string {
+	if e.Level < 4 || guarded || f.Contract.owns(e.ID) {
+		return ""
+	}
+	return f.afflictions[e.Kind]
+}
+
 func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast string, depth float64) bool {
-	incoming := f.hitValue(e, victim, f.Progress.HP[victim], power, heavy, f.guarded(victim), nil)
+	incoming := f.hitValue(e, victim, f.Progress.HP[victim], power, heavy, f.guarded(victim), f.Cooldowns["curse:"+f.Lineup[victim]] > 0, nil)
 	amount := f.absorbIntercede(victim, incoming)
 	absorbed := incoming - amount
 	if incoming == 0 {
@@ -1459,11 +1468,11 @@ func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast
 	}
 	amount = min(amount, f.Progress.HP[victim])
 	f.Progress.HP[victim] -= amount
-	if heavy && amount > 0 && f.Progress.HP[victim] > 0 && e.Level >= 4 && !f.guarded(victim) && !f.Contract.owns(e.ID) && f.Cooldowns["wound:"+f.Lineup[victim]] <= 0 {
-		if kind := f.afflictions[e.Kind]; kind != "" {
+	if heavy && amount > 0 && f.Progress.HP[victim] > 0 && f.Cooldowns["wound:"+f.Lineup[victim]] <= 0 {
+		if kind := f.inflictedBy(e, f.guarded(victim)); kind != "" {
 			key := kind + ":" + f.Lineup[victim]
 			if f.Cooldowns[key] <= 0 {
-				f.Cooldowns[key] = 12
+				f.Cooldowns[key] = afflictionDuration
 			}
 		}
 	}
