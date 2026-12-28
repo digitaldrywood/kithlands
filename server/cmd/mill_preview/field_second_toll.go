@@ -192,6 +192,7 @@ func (f *fieldSession) prepareTollLookout() {
 	f.prepareSaltRunner()
 	f.prepareReedCrown()
 	f.prepareMint()
+	f.prepareSow()
 	f.prepareSurveyKeeper()
 	for i := range f.Foes {
 		e := &f.Foes[i]

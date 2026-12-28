@@ -892,6 +892,7 @@ func (f *fieldSession) basicSpec(e fieldEnemy) foeSpec {
 func (f *fieldSession) combatSpec(e fieldEnemy) foeSpec {
 	spec := f.basicSpec(e)
 	f.soundSpec(e.ID, &spec)
+	f.sowSpec(e.ID, &spec)
 	f.mintSpec(e.ID, &spec)
 	if e.ID == rushCrown {
 		spec.Phases = f.secondToll.reeds.wide
@@ -987,7 +988,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		e.HP, e.Chasing = 0, false
 		return
 	}
-	if f.mintDormant(e.ID) || f.reedDormant(e.ID) {
+	if f.mintDormant(e.ID) || f.sowDormant(e.ID) || f.reedDormant(e.ID) {
 		return
 	}
 	if e.HP == 0 && strings.HasPrefix(e.ID, "load_") {
@@ -1280,6 +1281,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 		}
 		f.mintImpact(e, cast, exposed)
+		f.sowImpact(e, cast, center, caught)
 		if caught == 0 && dodged != 0 {
 			for j := range f.Progress.Size {
 				if dodged&(1<<j) != 0 && f.Progress.HP[j] > 0 {

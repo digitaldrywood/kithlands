@@ -1,0 +1,302 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
+const (
+	sowPrefix = "toll_pier_sow_"
+	sowDoor   = sowPrefix + "door"
+	sowPost   = sowPrefix + "pillar"
+	sowRoute  = "sow:route"
+	sowActive = "sow:active"
+	sowShift  = "sow:shift"
+	sowCrack  = "sow:post"
+	sowBoss   = "ember_sow"
+	sowFinish = "coal_choir"
+)
+
+type coalSounding struct {
+	Jobs                                                                      []coalJob
+	Tone, Stock                                                               []string
+	Scent, Raid, Ready, Choose, Arena, Strike, Bonus, Collect, WaitLine, Away string
+	Offset, Stun                                                              float64
+	Fracture, Wait                                                            int
+	Phases                                                                    []fieldPhase
+}
+
+func (f *fieldSession) initSounding(dir string) error {
+	if len(f.rules.Levels) < 17 {
+		return nil
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "field_coal_sounding.json"))
+	if err != nil {
+		return err
+	}
+	d := &f.secondToll.coal.Sounding
+	if err = json.Unmarshal(b, d); err != nil {
+		return err
+	}
+	if len(d.Jobs) != 4 || len(d.Tone) != 2 || len(d.Stock) != 2 || d.Offset <= 0 || d.Stun <= 0 || d.Fracture <= 0 || d.Fracture > 20 || d.Wait <= 0 || len(d.Phases) != 3 || d.Ready == "" || d.Arena == "" || d.Choose == "" || d.Strike == "" || d.Raid == "" || d.Scent == "" || d.Collect == "" || d.WaitLine == "" || d.Away == "" {
+		return fmt.Errorf("incomplete listening ground")
+	}
+	prev := "coal_lift"
+	for i, id := range []string{"coal_pitch", "coal_coil", "coal_draft", sowFinish} {
+		j := &d.Jobs[i]
+		q := &j.Quest
+		if q.ID != id || q.Level != [4]int{17, 17, 18, 18}[i] || q.Name == "" || q.Description == "" || q.ReadyLine == "" || q.ReturnNote == "" || q.Benefit == "" || q.XP <= 0 || q.Gold < 1 || len(j.Steps) != 4 || i == 3 && (len(j.Reverse) != 2 || j.Reverse[1].Site != sowPost || j.Steps[3].Site != sowDoor) {
+			return fmt.Errorf("invalid listening post %s", id)
+		}
+		q.After, q.Event, q.Goal = prev, "sow:"+id, len(j.Steps)
+		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
+		prev = id
+	}
+	return f.mergeCoalBand("coal_sounding", b)
+}
+
+func (f *fieldSession) checkSounding() error {
+	d := &f.secondToll.coal.Sounding
+	if len(d.Jobs) == 0 {
+		return nil
+	}
+	for _, j := range d.Jobs {
+		if f.place(j.Quest.NPC).Kind != "npc" {
+			return fmt.Errorf("missing listener")
+		}
+		for _, s := range append(slices.Clip(j.Steps), j.Reverse...) {
+			at := f.place(s.Site)
+			if !strings.HasPrefix(s.Site, sowPrefix) || at.Kind != "toll" || !f.inCoal(at.point) || s.Task == "" || s.Line == "" || s.Correct < 0 || s.Correct >= len(s.Choices) || len(s.Choices) > 2 {
+				return fmt.Errorf("invalid listening station %s", s.Site)
+			}
+		}
+	}
+	for _, id := range []string{d.Stock[0], d.Stock[1], d.Bonus} {
+		if f.material(id).ID == "" {
+			return fmt.Errorf("missing sow reward %s", id)
+		}
+	}
+	if len(f.rules.Levels) >= 18 && !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
+		return p.ID == sowBoss && p.Level == 18 && p.Opener != nil && p.Opener.Travel > 0 && f.inCoal(p.point)
+	}) {
+		return fmt.Errorf("missing Ember Sow")
+	}
+	for i, p := range d.Phases {
+		if p.Name == "" || p.Levy.Warning == "" || p.Radius <= 0 || p.Interval <= 0 || p.Frequency < 2 || p.Windup <= 0 || p.Threshold <= 0 || i > 0 && d.Phases[i-1].Threshold <= p.Threshold {
+			return fmt.Errorf("invalid sow phase %d", i)
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) sowStep(j *coalJob, n int) riverStep {
+	d := &f.secondToll.coal.Sounding
+	s := j.Steps[n]
+	switch j.Quest.ID {
+	case "coal_pitch":
+		if n > 0 {
+			index := int((f.Seed >> 4) & 1)
+			s.Line += " " + d.Tone[index]
+			if n == 3 {
+				s.Correct = index
+			}
+		}
+	case sowFinish:
+		if f.Marks[sowRoute] == 2 && (n == 1 || n == 2) {
+			s = j.Reverse[n-1]
+			s.Line += " " + d.Arena
+		} else if n == 0 {
+			s.Line += " " + d.Choose
+		}
+	}
+	return s
+}
+
+func (f *fieldSession) sowOutcome() string {
+	d := &f.secondToll.coal.Sounding
+	if f.Marks[sowRoute] == 2 {
+		return d.Raid
+	}
+	return d.Scent
+}
+
+func (f *fieldSession) sowBook(book []questDef) []questDef {
+	d := &f.secondToll.coal.Sounding
+	for i := range d.Jobs {
+		j := &d.Jobs[i]
+		q := j.Quest
+		if q.Level > len(f.rules.Levels) || !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
+			break
+		}
+		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
+			q.To, q.Objective = q.NPC, q.ReturnNote
+			if q.ID == sowFinish {
+				q.Coda = f.sowOutcome()
+				q.ReadyLine += " " + q.Coda
+			}
+		} else {
+			s := f.sowStep(j, n)
+			q.To, q.Objective = s.Site, s.Task
+		}
+		book = append(book, q)
+	}
+	return book
+}
+
+func (f *fieldSession) sowCurrent() (*coalJob, int) {
+	d := &f.secondToll.coal.Sounding
+	for i := range d.Jobs {
+		j := &d.Jobs[i]
+		q := j.Quest
+		if f.done(q.ID) {
+			continue
+		}
+		if n := f.progress(q); q.Level <= len(f.rules.Levels) && f.done(q.After) && f.Marks["accepted:"+q.ID] > 0 && n < q.Goal {
+			return j, n
+		}
+		break
+	}
+	return nil, 0
+}
+
+func (f *fieldSession) emberSowCard(site string, c *councilCard, add func(string, string)) *councilCard {
+	d := &f.secondToll.coal.Sounding
+	if site == sowDoor && f.done(sowFinish) {
+		c.Clue = d.Ready + " " + f.sowOutcome()
+		if left := f.Marks[sowShift] - int(f.Elapsed); left > 0 {
+			c.Question = fmt.Sprintf(d.WaitLine, left)
+		} else if k := f.Marks[sowRoute]; k >= 1 && k <= 2 {
+			add("collect", fmt.Sprintf(d.Collect, f.material(d.Stock[k-1]).Name))
+		}
+		add("leave", d.Away)
+		return c
+	}
+	j, n := f.sowCurrent()
+	if j == nil {
+		return nil
+	}
+	s := f.sowStep(j, n)
+	if j.Quest.ID == sowFinish && site == j.Steps[0].Site && (n == 1 || n == 2) {
+		s = j.Steps[0]
+	} else if site != s.Site {
+		return nil
+	}
+	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
+	if f.Marks["retry:"+site] > 0 && s.Retry != "" {
+		c.Question = s.Retry
+	}
+	for k, label := range s.Choices {
+		if j.Quest.ID == sowFinish && site == j.Steps[0].Site && n > 0 && f.Marks[sowRoute] == k+1 {
+			continue
+		}
+		add(fmt.Sprintf("%d:%d", n, k), label)
+	}
+	return c
+}
+
+func (f *fieldSession) emberSowReply(site, verb string) {
+	d := &f.secondToll.coal.Sounding
+	if site == sowDoor && f.done(sowFinish) {
+		k := f.Marks[sowRoute]
+		if verb == "collect" && k >= 1 && k <= 2 && f.Marks[sowShift] <= int(f.Elapsed) {
+			item := d.Stock[k-1]
+			f.Marks[sowShift] = int(math.Ceil(f.Elapsed)) + d.Wait
+			f.give(item, 1)
+			f.Progress.Message = f.material(item).Name
+		}
+		return
+	}
+	j, n := f.sowCurrent()
+	if j == nil {
+		return
+	}
+	q := j.Quest
+	s := f.sowStep(j, n)
+	k := 0
+	if strings.HasSuffix(verb, ":1") {
+		k = 1
+	}
+	switch {
+	case q.ID == sowFinish && site == j.Steps[0].Site:
+		if n > 0 && f.Marks[sowRoute] == k+1 {
+			return
+		}
+		f.Marks[sowRoute] = k + 1
+		if n > 0 {
+			delete(f.Marks, sowActive)
+			f.prepareSow()
+			f.Marks[q.Event] = 1
+			f.Progress.Message = f.sowStep(j, 1).Task
+			f.dirty = true
+			return
+		}
+	case q.ID == sowFinish && f.Marks[sowRoute] == 2 && n == 1:
+		f.questItem(sowActive, 1)
+		f.revivePatrol(sowBoss)
+	case q.ID == sowFinish && f.Marks[sowRoute] == 2 && n == 2:
+		f.Progress.Message = d.Arena
+		return
+	case k != s.Correct:
+		f.Marks["retry:"+site] = 1
+		f.Progress.Message = s.Retry
+		f.dirty = true
+		return
+	}
+	f.questItem(q.Event, 1)
+	f.Progress.Message = q.ReturnNote
+	if n+1 < q.Goal {
+		f.Progress.Message = f.sowStep(j, n+1).Task
+	}
+}
+
+func (f *fieldSession) sowDormant(id string) bool { return id == sowBoss && f.Marks[sowActive] == 0 }
+
+func (f *fieldSession) prepareSow() {
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if f.sowDormant(e.ID) && e.HP > 0 {
+			e.disengage()
+			e.HP, e.Returning = 0, false
+			if f.Target == e.ID {
+				f.Target = ""
+			}
+		}
+	}
+}
+
+func (f *fieldSession) sowSpec(id string, s *foeSpec) {
+	if id == sowBoss {
+		s.Phases = f.secondToll.coal.Sounding.Phases
+	}
+}
+
+func (f *fieldSession) sowImpact(e *foeState, cast string, center point, caught int) {
+	if e.ID != sowBoss || caught != 0 || f.Marks[sowActive] == 0 || e.HP < 2 {
+		return
+	}
+	d := &f.secondToll.coal.Sounding
+	if cast == d.Phases[1].Name || cast == d.Phases[2].Rebound || center.dist(f.place(sowPost).point) > d.Offset {
+		return
+	}
+	amount := min(e.HP-1, max(1, e.MaxHP*d.Fracture/100))
+	e.HP -= amount
+	e.Stun = d.Stun
+	f.questItem(sowCrack, 1)
+	f.Progress.Message = fmt.Sprintf(d.Strike, amount)
+}
+
+func (f *fieldSession) sowDrop(p *lootPile) {
+	if f.Marks[sowActive] == 0 {
+		return
+	}
+	if j, n := f.sowCurrent(); j != nil && j.Quest.ID == sowFinish && n == 2 && f.Marks[sowRoute] == 2 {
+		f.questItem(j.Quest.Event, 1)
+		p.Items = append(p.Items, f.lootMaterial(f.secondToll.coal.Sounding.Bonus, 2))
+	}
+	delete(f.Marks, sowActive)
+}

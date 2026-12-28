@@ -1,0 +1,173 @@
+package main
+
+import (
+	"fmt"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func pilotSounding(p *pilgrimage, dir string, boss bool) {
+	c := p.campaign
+	d := c.f.secondToll.coal.Sounding
+	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
+	if !c.f.inCoal(c.f.anchor()) {
+		pierChoice(c, coalTram, ":out")
+	}
+	for i := range d.Jobs {
+		j := &d.Jobs[i]
+		q := j.Quest
+		if c.f.done(q.ID) {
+			continue
+		}
+		if c.v.Level < q.Level {
+			c.fail(fmt.Sprintf("underlevel %s at %d XP", q.ID, c.f.Progress.XP))
+		}
+		p.visit("sow_camp")
+		c.acceptQuest(q.ID)
+		for n := range j.Steps {
+			if n < c.f.progress(q) {
+				continue
+			}
+			s := c.f.sowStep(j, n)
+			coalGuide(p, q, s.Site, true)
+			if i == 3 && n == 2 && boss {
+				pilotSowFight(p)
+				continue
+			}
+			k := s.Correct
+			if i == 3 && n == 0 {
+				k = 1
+			}
+			pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, k))
+			if i == 3 && n == 0 && !boss {
+				pierChoice(c, j.Reverse[0].Site, ":1:0")
+				trialCheckpoint(p, dir)
+				if c.f.foe(sowBoss) == nil {
+					c.fail("sow withdrawn after reload")
+				}
+				pierChoice(c, s.Site, ":2:0")
+				trialCheckpoint(p, dir)
+				if c.f.foe(sowBoss) != nil {
+					c.fail("sow remains")
+				}
+				p.visit("sow_camp")
+			}
+			if c.f.progress(q) != n+1 || c.wipes != wipes {
+				c.fail("station " + s.Site)
+			}
+			if n == 1 {
+				trialCheckpoint(p, dir)
+			}
+		}
+		coalGuide(p, q, q.NPC, true)
+		c.visit(q.NPC)
+		c.claim(q.ID)
+		trialCheckpoint(p, dir)
+		c.t.Logf("Listening %s reached %d XP", q.ID, c.f.Progress.XP)
+	}
+	k := 1
+	if boss {
+		k = 2
+	}
+	if !c.f.done(sowFinish) || c.f.Marks[sowRoute] != k {
+		c.fail("side lost")
+	}
+	id := d.Stock[k-1]
+	stock := c.f.count(id)
+	pierChoice(c, sowDoor, ":collect")
+	c.turn("reply:toll:" + sowDoor + ":collect")
+	trialCheckpoint(p, dir)
+	pierChoice(c, sowDoor, ":leave")
+	if c.f.count(id) != stock+1 || c.f.Marks[sowShift] <= int(c.f.Elapsed) {
+		c.fail("missing cellar quota")
+	}
+	c.t.Logf("Listening boss %t %.1fs XP %d to %d kills %d min HP %d%% downs %d", boss, c.f.Elapsed-start, xp, c.f.Progress.XP, c.kills-kills, c.low, c.downs)
+}
+func TestSounding(t *testing.T) {
+	dir := trialBandDir(t)
+	for i, mk := range []func(*testing.T) *fieldSession{fresh, marchingTrio} {
+		t.Run(fmt.Sprint(i), func(t *testing.T) {
+			f := mk(t)
+			f.openSchool()
+			f.awardXP(8456 - f.Progress.XP)
+			f.rest(&f.Progress)
+			f.warpInFormation(f.place("salt_clerk").point)
+			for _, id := range []string{diveFinal, "coal_wind", "coal_flue", "coal_brake", "coal_water", "coal_lift"} {
+				f.questItem("done:"+id, 1)
+			}
+			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, dodgeWarnings: true}
+			p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "sounding.json")}
+			if f.place("coal_beryl").ID != "" || f.foe(sowBoss) != nil {
+				c.fail("live quest leak")
+			}
+			trialCheckpoint(p, dir)
+			pilotSounding(p, dir, i == 1)
+		})
+	}
+}
+func pilotSowFight(p *pilgrimage) {
+	c := p.campaign
+	d := c.f.secondToll.coal.Sounding
+	e := c.f.foe(sowBoss)
+	if e == nil {
+		c.fail("no sow")
+	}
+	c.input(fieldCommand{Formation: "spread"})
+	start, stock, wipes := c.f.Elapsed, c.f.count(d.Bonus), c.wipes
+	pickup := c.collectNearby
+	c.collectNearby = false
+	c.input(fieldCommand{Go: true, point: c.f.place(sowPost).point})
+	for k := 0; k < 60 && c.f.anchor().dist(c.f.place(sowPost).point) > 1.35 && !c.v.Combat; k++ {
+		c.turn("")
+	}
+	c.turn("engage:" + sowBoss)
+	for k := 0; k < 750 && c.f.Marks[sowActive] != 0 && c.wipes == wipes; k++ {
+		if k > 20 && !c.v.Combat && len(c.f.path) == 0 {
+			c.fail("lost Ember Sow")
+		}
+		c.fight()
+	}
+	c.t.Logf("Sow fight %d staggers %.1fs HP %v min %d%% downs %d", c.f.Marks[sowCrack], c.f.Elapsed-start, c.f.Progress.HP, c.low, c.downs)
+	if c.f.Marks[sowActive] != 0 || e.LootID == "" || stock != c.f.count(d.Bonus) {
+		c.fail("Ember Sow survived or automatic loot")
+	}
+	c.turn("approach-loot:" + e.LootID)
+	for k := 0; k < 80 && c.f.lootWalk != nil; k++ {
+		c.turn("")
+	}
+	c.turn("loot:" + e.LootID + ":all")
+	if c.f.count(d.Bonus) < stock+2 {
+		c.fail("missing amber")
+	}
+	c.collectNearby = pickup
+}
+
+func TestSoundingPost(t *testing.T) {
+	g := testGame(t)
+	g.chooseFounder = true
+	f, err := g.newField(trialBandDir(t), filepath.Join(t.TempDir(), "post.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := f.secondToll.coal.Sounding
+	f.questItem(sowActive, 1)
+	f.revivePatrol(sowBoss)
+	e := f.foe(sowBoss)
+	if e == nil {
+		t.Fatal("sow dormant")
+	}
+	post := f.place(sowPost).point
+	before := e.HP
+	f.sowImpact(e, d.Phases[0].Name, post, 1)
+	f.sowImpact(e, d.Phases[0].Name, f.place(sowDoor).point, 0)
+	f.sowImpact(e, d.Phases[1].Name, post, 0)
+	f.sowImpact(e, d.Phases[2].Rebound, post, 0)
+	if e.HP != before || e.Stun != 0 {
+		t.Fatal("false strike")
+	}
+	f.sowImpact(e, d.Phases[0].Name, post, 0)
+	if e.HP != before-e.MaxHP*d.Fracture/100 || e.Stun != d.Stun || f.Marks[sowCrack] != 1 {
+		t.Fatal("strike failed")
+	}
+}

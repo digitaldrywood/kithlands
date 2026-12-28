@@ -228,6 +228,9 @@ func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
 									dir := trialBandDir(t)
 									trialCheckpoint(&trial, dir)
 									pilotYard(&trial, dir, false, 4)
+									if os.Getenv("KITHLANDS_SOUNDING") == "1" {
+										pilotSounding(&trial, dir, mode != "solo")
+									}
 								}
 							}
 						}

@@ -49,6 +49,11 @@ func (f *fieldSession) initCoalYard(dir string) error {
 			f.wild.Resources[j.Resource] = j.Source
 		}
 	}
+	return f.mergeCoalBand("coal_yard", b)
+}
+
+func (f *fieldSession) mergeCoalBand(key string, b []byte) error {
+	var err error
 	var layer map[string]json.RawMessage
 	if err = json.Unmarshal(b, &layer); err != nil {
 		return err
@@ -73,7 +78,7 @@ func (f *fieldSession) initCoalYard(dir string) error {
 	if b, err = json.Marshal(layer); err != nil {
 		return err
 	}
-	return f.mergeRealms(realmLayer{"coal_yard", b})
+	return f.mergeRealms(realmLayer{key, b})
 }
 
 func (f *fieldSession) checkCoalYard() error {

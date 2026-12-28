@@ -22,10 +22,11 @@ const (
 )
 
 type coalArrival struct {
-	Yard   coalYard
-	Meadow coalMeadow
-	Spill  coalSpill
-	Coal   struct {
+	Sounding coalSounding
+	Yard     coalYard
+	Meadow   coalMeadow
+	Spill    coalSpill
+	Coal     struct {
 		fieldRect
 		Name string
 	}
@@ -92,7 +93,10 @@ func (f *fieldSession) initCoalArrival(dir string) error {
 	if err = f.initCoalMeadow(dir); err != nil {
 		return err
 	}
-	return f.initCoalYard(dir)
+	if err = f.initCoalYard(dir); err != nil {
+		return err
+	}
+	return f.initSounding(dir)
 }
 
 func (f *fieldSession) inCoal(at point) bool { return f.secondToll.coal.Coal.inside(at) }
@@ -133,7 +137,10 @@ func (f *fieldSession) checkCoalArrival() error {
 	if err := f.checkCoalMeadow(); err != nil {
 		return err
 	}
-	return f.checkCoalYard()
+	if err := f.checkCoalYard(); err != nil {
+		return err
+	}
+	return f.checkSounding()
 }
 
 func (f *fieldSession) coalPass() int {
@@ -236,7 +243,7 @@ func (f *fieldSession) coalBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return f.hoistBook(f.flockBook(book))
+	return f.sowBook(f.hoistBook(f.flockBook(book)))
 }
 
 func (f *fieldSession) coalCurrent() (int, int) {
@@ -256,6 +263,9 @@ func (f *fieldSession) coalCurrent() (int, int) {
 func (f *fieldSession) coalCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.coal
 	c.Quest, c.Question = d.Coal.Name, site.Name
+	if strings.HasPrefix(site.ID, sowPrefix) {
+		return f.emberSowCard(site.ID, c, add)
+	}
 	if strings.HasPrefix(site.ID, yardPrefix) {
 		return f.hoistCard(site.ID, c, add)
 	}
@@ -311,6 +321,10 @@ func (f *fieldSession) coalCard(site fieldSite, c *councilCard, add func(string,
 func (f *fieldSession) coalReply(site, verb string) {
 	d := &f.secondToll.coal
 	f.detourHost = ""
+	if strings.HasPrefix(site, sowPrefix) {
+		f.emberSowReply(site, verb)
+		return
+	}
 	if strings.HasPrefix(site, yardPrefix) {
 		f.hoistReply(site, verb)
 		return
@@ -399,6 +413,10 @@ func (f *fieldSession) coalReply(site, verb string) {
 }
 
 func (f *fieldSession) coalDrop(e *foeState, p *lootPile) {
+	if e.ID == sowBoss {
+		f.sowDrop(p)
+		return
+	}
 	if e.ID == flockWolf {
 		f.flockDrop(p)
 		return

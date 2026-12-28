@@ -212,7 +212,9 @@ func spawn(info: Dictionary, enemy: bool, contracted := false) -> void:
 		rig.scale.x = 1.2
 		rig.scale.z = 1.15
 	if hostile:
-		if actor_id == "hollow_treasurer":
+		if actor_id == "ember_sow":
+			rig.scale *= 1.52
+		elif actor_id == "hollow_treasurer":
 			rig.scale *= 1.42
 		elif actor_id == "brass_dissenter":
 			rig.scale *= 1.52
@@ -348,6 +350,10 @@ func _coat(livery: String, identity := "", regional := false) -> void:
 	_identity = identity
 	_battle_stage = 1
 	_river_crown.clear()
+	if actor_id == "ember_sow":
+		preload("res://ember_sow.gd").fit(rig)
+		anchor_height = 1.86 * rig.scale.y
+		return
 	if actor_id == "hollow_treasurer":
 		if not _machine:
 			_machine = preload("res://hollow_treasurer.gd").new()

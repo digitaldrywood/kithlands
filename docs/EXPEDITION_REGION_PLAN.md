@@ -170,3 +170,7 @@ The western households and the workers at the eastern pans both have a stake in 
 | Z04.15 coal_catch | Level 16 after .14, trial only | Fit the safety latch and test the hook. | 545 XP, 22 gold |
 | Z04.16 coal_reflector | Level 16 after .15, trial only | Repair the reflector and repeat the fireman’s two-part signal. | 565 XP, 23 gold |
 | Z04.17 coal_lift | Level 17 after .16, trial only | Balance a travelling oven including the trolley weight, then cross to the crew. | 590 XP, 28 gold and a choice of fitted gloves |
+| Z04.18 coal_pitch | Level 17 after .17, trial only | Fill Beryl’s bowl and compare two listening horns. Strike the matching side of the gong. | 470 XP, 22 gold |
+| Z04.19 coal_coil | Level 17 after .18, trial only | Retrieve the glass coil with tongs and get it past the robber. | 505 XP, 23 gold |
+| Z04.20 coal_draft | Level 18 after .19, trial only | Read the heat gauge and set the vents before bracing the gate. | 585 XP, 26 gold |
+| Z04.21 coal_choir | Level 18 after .20, trial only | Take the hound route or lure the Ember Sow into the brass post. A withdrawal reopens the other path. | 630 XP, 28 gold and cellar supplies |

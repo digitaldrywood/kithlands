@@ -249,7 +249,7 @@ func (f *fieldSession) pierCard(site fieldSite) *councilCard {
 	add := func(id, label string) {
 		c.Replies = append(c.Replies, answer{ID: "toll:" + site.ID + ":" + id, Label: label})
 	}
-	if strings.HasPrefix(site.ID, coalPrefix) {
+	if strings.HasPrefix(site.ID, coalPrefix) || strings.HasPrefix(site.ID, sowPrefix) {
 		return f.coalCard(site, c, add)
 	}
 	if strings.HasPrefix(site.ID, mintPrefix) {
@@ -385,7 +385,7 @@ func (f *fieldSession) pierReply(action string) {
 	}
 	verb := strings.TrimPrefix(action, "reply:toll:"+host+":")
 	p := &f.secondToll.pier
-	if strings.HasPrefix(host, coalPrefix) {
+	if strings.HasPrefix(host, coalPrefix) || strings.HasPrefix(host, sowPrefix) {
 		f.coalReply(host, verb)
 		return
 	}

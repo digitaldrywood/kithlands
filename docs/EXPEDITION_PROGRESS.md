@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Beryl’s listening horns
+
+Z04.18–21 and the optional Ember Sow are in the [trial build](proofs/expedition-soundings-n4uzsf2y/soundings.webp). There are now 288 written briefs, 99 regional. The live cap remains 15. The two fresh founder replays each continued from a copy of their own save. Solo tested leaving the encounter, reloading, switching to the west gate and returning to collect the cellar quota. That took 392.5 simulated seconds and ended with 11,878 XP. The trio took the eastern route in 306.6 seconds and reached 12,618 XP. Both copies reached level 19. The original saves returned home at level 15 with 7,857 and 8,605 XP respectively.
+
+The trio staggered the Sow on the brass post once during a 25.6-second fight. A separately prepared party took 33.4 seconds without staggering her. Starting equipment and level differed. These runs do not establish the effect of staggering by itself.
+
 ## December 28 · Workshop gear and trade trials
 
 Eight fresh routes earned and equipped gear at levels 4–7. [Six equipment views](proofs/expedition-makers-lSls1UnA/makers.webp) show the new projects. The crook took 668.8 simulated seconds from creation, the gloves 558.7, pendant 597.8, runners 754.9, shield 709.0 and fleece 558.3. The existing cloak and braid routes took 595.3 and 1,034.0. A maker below level 6 can roll at most rare on these projects. The separate TR06.B–TR11.B quest branches are staged above cap. Earning the gear does not complete those stories.
