@@ -191,6 +191,8 @@ As Rook, look for **Ash’s shell tray** under the little red flag at Coal Shrin
 
 Loading a hero who was already fighting holds the battle at the saved instant. Click **Resume battle** or move when ready. Enemy attacks keep their remaining time. A fresh encounter during play still starts immediately.
 
+An Oathkeeper can help Lise at Lower spring. Stand between her and the surge, then time Pledge during a lull. Weavers can recover a pattern west of Pilgrim’s Crossing and rig a rescue line at Kingfisher Bridge. Tailors can line Jory’s cuffs. Farmers can grow the flax for Sella’s field dressing and learn First Aid without spending another profession slot.
+
 Sol’s first three jobs start at Vos’s offering table. Test the offerings in water, keep the wax warm long enough to take an impression and ring the mint bell. Search the sweepings box after the fight, then return to see what happens to Tav. At level 4, learn Alchemy and take Elin’s order for Eda. Craft for yourself to keep two doses from the batch.
 
 Start Oren’s survey at Nel’s table in the House of Reeds. Check the porch marks and follow the living roots to the trap. Flush one mudfish at a time. At level 4, learn Logging and ask Tess at Sunspool Farm about the broken landing. Keep the saw strip and prepare it before your next timber cut.

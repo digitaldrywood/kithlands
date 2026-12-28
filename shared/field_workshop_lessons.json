@@ -3,7 +3,11 @@
   "areas":[], "blocks":[], "patrols":[],
   "sites":[
     {"id":"order_post_deck","name":"Split boarding ramp","kind":"work_order","prop":"treasure","x":4.5,"z":5.65},
-    {"id":"order_post_mill","name":"Eda the miller","kind":"work_order","prop":"npc","model":"Weaver","x":-11.5,"z":2.4}
+    {"id":"order_post_mill","name":"Eda the miller","kind":"work_order","prop":"npc","model":"Weaver","x":-11.5,"z":2.4},
+    {"id":"order_post_pattern","name":"Waterlogged rope chest","kind":"work_order","prop":"treasure","x":-6.6,"z":-33.8},
+    {"id":"order_post_line","name":"Mill rescue post","kind":"work_order","prop":"treasure","x":-3.6,"z":2},
+    {"id":"order_post_watch","name":"Watchkeeper Jory","kind":"work_order","prop":"npc","model":"Clerk","x":-31,"z":-24},
+    {"id":"order_post_dressing","name":"Medic Sella","kind":"work_order","prop":"npc","model":"Weaver","x":-36.8,"z":-3.1}
   ],
   "orders":[
     {
@@ -68,6 +72,119 @@
       "result":"Eda points east across Kingfisher Bridge. “Try the stump on the road through Hawthorn Glen. The caps are the colour of new pennies.”",
       "source":"redcap",
       "lead":"Pick a fresh coppercap in Hawthorn Glen east of the bridge."
+    },
+    {
+      "quest":{
+        "id":"mill_lifeline",
+        "name":"Two blue threads",
+        "npc":"farmer",
+        "level":4,
+        "icon":"robe",
+        "partyGuide":"Solo · Weaving",
+        "description":"Tess • That flood took the lifeline clean off the mill. Pella Reed sent us her knot pattern, but the rope chest washed up by Pilgrim’s Crossing. Fetch the pattern and try a small knot at the bench. Keep it round your neck so you can copy it when you rig the line.",
+        "objective":"Make the Towrope knot at the camp workbench.",
+        "to":"bench",
+        "goal":3,
+        "gold":20,
+        "xp":26,
+        "readyLine":"I gave that line a good hard tug on the way home. Didn’t budge. Pass the knot on to someone who can wear it, if you like.",
+        "returnNote":"Tell Tess at Sunspool Farm the line is ready.",
+        "benefit":"Keep your Towrope knot and the recovered pattern",
+        "coda":"The mill crew takes turns practising with the new line."
+      },
+      "recipe":"pattern_towrope",
+      "materials":[{"item":"flax","sites":[]},{"item":"reed","sites":["marsh"]},{"item":"trout","sites":["crossing"]}],
+      "vendor":"market",
+      "shop":"Grow flax or buy it from Bram. He sells trout too.",
+      "training":"Relearn Weaving in Crafting › Trades.",
+      "recovery":{
+        "site":"order_post_pattern",
+        "lead":"Recover Pella’s pattern from the rope chest west of Pilgrim’s Crossing.",
+        "clue":"A folded pattern sits inside a hollow reed. Pella has inked two blue threads on the outside of the knot. The red thread runs through the middle.",
+        "confirm":"Copy the Towrope knot and keep the night reed",
+        "item":"reed",
+        "wrong":"Run the two blue threads down the middle",
+        "retry":"The blue loops pull free. Check Pella’s drawing again."
+      },
+      "post":"order_post_line",
+      "direction":"Rig the rescue line on the mill side of Kingfisher Bridge.",
+      "clue":"Three strands hang from the post. Pella’s drawing shows the red strand between the two blue ones.",
+      "confirm":"Set the red thread between the blue loops",
+      "result":"The line holds the test sack clear of the wheel. The little knot is yours to keep."
+    },
+    {
+      "quest":{
+        "id":"watch_lining",
+        "name":"Wind up the sleeves",
+        "npc":"warden",
+        "level":4,
+        "icon":"robe",
+        "partyGuide":"Solo · Tailoring",
+        "description":"Elin • Jory’s on the north road tonight. He’s wearing my old watch coat, which would be fine if his arms were as long as mine. Spin two rolls of flax linen with river mint. Fold one into dry cuffs for him and keep the other. A spare roll’s worth its weight in silver on a wet night.",
+        "objective":"Spin flax and mint into two rolls of linen at the camp workbench.",
+        "to":"bench",
+        "goal":2,
+        "gold":25,
+        "xp":24,
+        "readyLine":"He sent my gloves back. Said it was the first night he’d managed to turn the gate key without taking them off. You’ve earned this.",
+        "returnNote":"Return to Elin in Hearthvale with news from the watch.",
+        "benefit":"Keep one roll of flax linen",
+        "coda":"Jory writes his report without splashing rain across the page."
+      },
+      "recipe":"guild_flaxlinen",
+      "materials":[{"item":"flax","sites":[]},{"item":"mint","sites":["mint"]}],
+      "vendor":"market",
+      "shop":"Grow flax or buy it from Bram. He also sells river mint.",
+      "training":"Relearn Tailoring in Crafting › Trades.",
+      "spare":"Spin a second roll of linen. You keep one when you fit the cuffs.",
+      "replace":"You need two rolls to fit Jory’s cuffs and keep one for yourself.",
+      "post":"order_post_watch",
+      "direction":"Fit the lined cuffs on Jory’s coat north of the sage well on Barley Lane.",
+      "clue":"Jory shakes a sleeve over the ditch. Water pours out of it. “Go on, you can laugh. Just sew me up before the next shower.”",
+      "confirm":"Line both cuffs · Use 1 roll and keep the other",
+      "result":"Jory bends his wrists and tries the key. No wind gets past the seam."
+    },
+    {
+      "quest":{
+        "id":"first_dressing",
+        "name":"A strip of clean flax",
+        "npc":"farmer",
+        "level":3,
+        "icon":"crop",
+        "partyGuide":"Solo · Farming and First Aid",
+        "description":"Tess • Sella’s down to her last roll of bandages. There’s room for a little flax in the beds. Mix an apple with river mint at camp, plant flax, then work the compost into the soil before you water. Train in First Aid at the workbench and wind a strip for Sella. Keep the rest of the harvest.",
+        "objective":"Make leaf compost with an apple and mint at the camp workbench.",
+        "to":"bench",
+        "goal":4,
+        "gold":11,
+        "xp":20,
+        "returnNote":"Let Tess at Sunspool Farm know Sella has her bandage.",
+        "readyLine":"That little bed gave you enough for a second dressing, didn’t it? Keep some in your pack. Flax seed’s free here. You can sow the next bed any time.",
+        "benefit":"Keep the extra flax and root gold",
+        "coda":"A clean roll rests on the shelf by Sella’s door."
+      },
+      "recipe":"field_compost",
+      "materials":[{"item":"apple","sites":["apple"]},{"item":"mint","sites":["mint"]}],
+      "vendor":"market",
+      "shop":"Buy an apple and mint from Bram at Hearthvale.",
+      "training":"Farming is a common skill.",
+      "replace":"Mix another batch of compost if you used yours on a different crop.",
+      "farm":{
+        "crop":"flax",
+        "recipe":"bandage",
+        "sow":"Plant free flax in Garden › Seeds. Use compost before watering.",
+        "feed":"Use leaf compost in Garden › Crops. Leave the water for later.",
+        "grow":"Harvest the enriched flax. Solve Garden › Water to ripen it now.",
+        "clear":"Harvest this bed first. You can ripen crops early in Garden › Water.",
+        "train":"Train First Aid at the camp workbench. No primary slot needed.",
+        "make":"Wind a flax bandage at the camp workbench. Choose Craft for self.",
+        "recover":"You used the last flax. Replant for free or buy flax from Bram."
+      },
+      "post":"order_post_dressing",
+      "direction":"Bring one flax bandage to Sella west of Bram’s stall in Hearthvale.",
+      "clue":"Sella holds out a wooden spool. “Mind winding it on this? I’m forever dropping the loose end.”",
+      "confirm":"Supply one flax bandage",
+      "result":"Sella ties off the roll with a clean thread."
     }
   ]
 }

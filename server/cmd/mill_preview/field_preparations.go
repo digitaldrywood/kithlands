@@ -129,6 +129,7 @@ func (f *fieldSession) feedBed(id string) {
 		return
 	}
 	b.Fed = true
+	b.Order = f.cropOrder(b.ID)
 	f.Beds[id] = b
 	f.Progress.Message = f.seed(b.ID).Name + " enriched • Harvest when ripe."
 	f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: id, Kind: "gather"})

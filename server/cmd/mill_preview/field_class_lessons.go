@@ -85,9 +85,15 @@ func (f *fieldSession) initClassLessons(dir string) error {
 					return fmt.Errorf("invalid spark lesson %q", q.ID)
 				}
 			}
-		case "triage", "thorns", "volley":
+		case "triage", "thorns", "volley", "shelter":
 			if l.Actor == nil || l.Actor.HP <= 0 || l.Actor.HP >= l.Actor.MaxHP || l.Actor.dist(f.place(q.To).point) > l.Distance {
 				return fmt.Errorf("invalid patient %s", q.ID)
+			}
+			if l.Mode == "shelter" {
+				if l.Hazard == nil || l.Hazard.Cover <= 0 || l.Hazard.Position == "" || l.Hazard.Cover >= l.Actor.dist(f.place(q.To).point) {
+					return fmt.Errorf("invalid shelter %s", q.ID)
+				}
+				l.Hazard.Seal = f.rules.Apprentice[l.Class].Seconds
 			}
 			if l.Mode != "triage" && (!l.Hazard.valid(f.tacticSkill("mend").Duration, q.Goal) || l.Actor.MaxHP-l.Actor.HP < q.Goal || l.Actor.Name == "" || l.Actor.Role == "" || !f.mesh.clear(l.Actor.point, f.place(q.To).point)) {
 				return fmt.Errorf("invalid treatment cycle %s", q.ID)

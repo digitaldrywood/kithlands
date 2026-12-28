@@ -104,7 +104,7 @@ func (f *fieldSession) knowsPattern(r fieldRecipe) bool {
 	if p.Lesson == "cache" {
 		return f.Refill[hollowChest(p.Home)] == 1
 	}
-	return f.Rounds[p.Home].Results[p.watch] != 0
+	return f.Marks["recovered:"+r.ID] != 0 || f.Rounds[p.Home].Results[p.watch] != 0
 }
 
 func (f *fieldSession) foundPattern(id string) string {

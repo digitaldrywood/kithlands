@@ -30,9 +30,13 @@ func pilotTreatment(c *campaign, mode string) {
 			c.fight()
 			continue
 		}
-		if f.anchor().dist(a.point) > l.Distance-.5 || !f.mesh.clear(f.anchor(), a.point) {
+		goal, radius := a.point, l.Distance-.5
+		if mode == "shelter" {
+			goal, radius = f.place(q.To).point, .5
+		}
+		if f.anchor().dist(goal) > radius || !f.mesh.clear(f.anchor(), a.point) {
 			if len(f.path) == 0 {
-				c.input(fieldCommand{Go: true, point: a.point})
+				c.input(fieldCommand{Go: true, point: goal})
 			} else {
 				c.tick("")
 			}
@@ -62,7 +66,7 @@ func pilotTreatment(c *campaign, mode string) {
 	paid := f.PaidQuests[q.ID]
 	c.turn("equip:" + paid.GearID)
 	if c.downs != downs || !slices.ContainsFunc(f.Equipment, func(g fieldItem) bool {
-		return g.ID == paid.GearID && g.Equipped && g.OwnerID == l.hero && g.Slot == l.Slot && g.ArmorType == "Leather"
+		return g.ID == paid.GearID && g.Equipped && g.OwnerID == l.hero && g.Slot == l.Slot && g.ArmorType == f.hero(l.hero).ArmorType
 	}) {
 		c.fail("failed to equip treatment reward")
 	}

@@ -3,8 +3,8 @@ package main
 import "math"
 
 type lessonHazard struct {
-	Burst, Lull, Seal float64
-	Warning, Retry    string
+	Burst, Lull, Seal, Cover float64
+	Warning, Retry, Position string
 }
 
 func (h *lessonHazard) valid(duration float64, goal int) bool {
@@ -44,6 +44,8 @@ func (f *fieldSession) treatmentView(l *classLesson, a *lessonActor) {
 	switch {
 	case f.Progress.HP[f.Leader] <= 0 || !f.patientVisible(l):
 		a.Hint = "Move closer"
+	case l.Hazard.Cover > 0 && f.anchor().dist(f.place(q.To).point) > l.Hazard.Cover:
+		a.Hint = l.Hazard.Position
 	case burst:
 		a.Hint = l.Hazard.Warning
 	case f.Marks["lull:"+q.ID] == cycle || l.Hazard.Seal > 0 && seconds > l.Hazard.Seal:

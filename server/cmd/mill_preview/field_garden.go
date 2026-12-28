@@ -22,6 +22,7 @@ type seedKind struct {
 }
 
 type farmBed struct {
+	Order     string `json:"order,omitempty"`
 	Companion string `json:"companion,omitempty"`
 	Flow      channels
 	ID        string
@@ -261,6 +262,7 @@ func (f *fieldSession) tend(plot string) {
 		f.questItem("harvest:"+s.ID, n)
 		f.Progress.Message = fmt.Sprintf("+%d %s • Farming +%d", n, s.Name, xp)
 		if b.Fed {
+			f.harvestOrder(b)
 			f.findSpecimen("Farming", s.ID)
 			if s.Stock != "" {
 				f.give(s.Stock, 1)

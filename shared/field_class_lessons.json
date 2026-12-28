@@ -301,5 +301,32 @@
       "returnNote":"Show Warden Elin how well your sword hand held up.",
       "coda":"Elin puts the dusk watch back on the ridge."
     }
+  },
+  {
+    "class":"oath",
+    "mode":"shelter",
+    "actor":{"role":"Weaver","name":"Lise","x":-12,"z":22,"hp":4,"max_hp":20},
+    "hazard":{"burst":2.5,"lull":6,"cover":1.1,"position":"Stand 2 m east of Lise","warning":"Scalding spray · Hold your ground","retry":"Wait for the spring to rumble"},
+    "distance":5,
+    "slot":"hands",
+    "prize":"votive_gloves",
+    "quest":{
+      "id":"spring_vow",
+      "name":"A pilgrim’s vow",
+      "npc":"warden",
+      "level":3,
+      "icon":"oath",
+      "partyGuide":"Oathkeeper · Solo",
+      "description":"Elin • Lise promised to carry spring water home to her sister. She was halfway down the bank when the spring blew hot. She can’t put weight on that foot. Would you stand between her and the spray long enough to mend it?",
+      "objective":"Stand 2 m east of Lise at Lower spring, shielding her from the spray. Hold your ground until the cast cue and use {spell} before the next surge. The pledge must last until the water rises.",
+      "to":"spring_run",
+      "goal":1,
+      "quality":1,
+      "gold":8,
+      "xp":18,
+      "readyLine":"Lise made it back on her own two feet. She left you these shrine gloves. See the blue thread under the plates? She wove that lining herself.",
+      "returnNote":"Let Warden Elin know that Lise can walk again.",
+      "coda":"A braid of blue thread marks the safe path to the water."
+    }
   }
 ]

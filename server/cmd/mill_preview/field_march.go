@@ -32,7 +32,7 @@ func (site fieldSite) routeEndsHere(path []point) bool {
 }
 
 func (site fieldSite) storyHost() bool {
-	if site.Kind == "assay" || site.Kind == "work_order" && site.Prop == "npc" {
+	if site.Kind == "assay" || site.Kind == "work_order" && site.ID != "order_post_deck" {
 		return true
 	}
 	if site.Kind == "plumb" {

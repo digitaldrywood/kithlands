@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Oathkeeper and workshop orders
+
+B10 covers CL12.1, TR03.A, TR04.A and TR11.A. [Browser views](proofs/expedition-studies-Wnb7JoDo/studies.webp) show Lise, the pattern chest, mill rescue line, Jory and Sella. The rescue post moved after the first capture showed the character standing inside it. The mill still has several competing prompts.
+
+TestPilotStudies uses fresh Oathkeepers, checks the equipped gloves after reload and then verifies both personal quest receipts after a second reload. Alden and Sol grew flax for First Aid, Rook recovered a Weaving pattern and Brin tailored cuffs with a spare roll. All four finished with zero downs in 410.8, 283.3, 373.4 and 338.5 simulated seconds respectively. Human timing remains open. TestTradePressure separately staged full company bags across all thirteen trades and checked reloads. It does not measure progression. The Brin route exposed a second pair of Votive gloves from the watch. Regular plate rewards now select the standard equipment before the special lesson pieces.
+
 ## December 28 · The abandoned mint
 
 B09 covers H09.01–03, CL03.1 and TR01.A. [The mint bell, the opened box and Tav’s return](proofs/expedition-assay-rau2KVoe/assay.webp) are browser captures of saved input runs. The wax cools while crossing the mint. The tray buys extra time. Recover the gold at the box before reporting back.
