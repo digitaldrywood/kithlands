@@ -1,0 +1,31 @@
+=== RUN   TestExpeditionCensus
+hero alden choices 4
+hero rook choices 4
+hero mira choices 4
+hero brin choices 5
+hero kest choices 4
+hero fenn choices 5
+hero vara choices 4
+hero oren choices 4
+hero sol choices 4
+land 1 4825 sqm x-1138 z-69 span 78x138 sites 34 detour_sol_1 to upland_sol route 161m
+land 2 4675 sqm x-1039 z-71 span 80x140 sites 37 detour_oren_2 to relic_oren route 181m
+land 3 4753 sqm x-938 z-70 span 77x140 sites 34 detour_vara_1 to relic_vara route 160m
+land 4 4883 sqm x-838 z-70 span 75x138 sites 34 detour_fenn_1 to relic_fenn route 178m
+land 5 4488 sqm x-740 z-71 span 79x140 sites 34 byway_kest to detour_kest_3 route 154m
+land 6 4526 sqm x-638 z-67 span 75x137 sites 34 detour_brin_3 to relic_brin route 172m
+land 7 4383 sqm x-542 z-71 span 78x140 sites 33 detour_mira_2 to relic_mira route 150m
+land 8 4574 sqm x-439 z-68 span 78x138 sites 33 detour_rook_2 to relic_rook route 197m
+land 9 4234 sqm x-339 z-68 span 78x138 sites 37 detour_alden_2 to relic_alden route 168m
+land 10 36368 sqm x-97 z124 span 200x504 sites 129 brine_1 to sun_pearl route 624m
+land 11 9794 sqm x-69 z-62 span 140x124 sites 70 amber_lock_lift to barrow_ridge route 175m
+land 12 2020 sqm x195 z-201 span 102x102 sites 9 amber_lock_clinic to amber_lock_foundry route 88m
+land 13 2248 sqm x201 z-51 span 80x102 sites 7 dawn to dusk route 94m
+land 14 196 sqm x289 z-7 span 14x14 sites 2 bell_lift to vault_return route 11m
+land 15 1108 sqm x321 z-29 span 58x58 sites 5 amber_exit to elm_key route 48m
+land 16 196 sqm x343 z-51 span 14x14 sites 1  to  route 0m
+land 17 21129 sqm x459 z-136 span 277x277 sites 19 cf04 to cf17 route 919m
+seed 2048 area 114398.0 count 17 sites 552 patrols map[1:12 2:21 3:15 4:16 5:22 6:14 7:14 8:39 9:4 10:24] speed 4.60 levels [0 24 65 132 224 350 510 700 925 1190 1640 2240 3000 3920 5020] recipes 244
+seed 7331 area 114398.0 count 17 sites 552 patrols map[1:12 2:21 3:15 4:16 5:22 6:14 7:14 8:39 9:4 10:24] speed 4.60 levels [0 24 65 132 224 350 510 700 925 1190 1640 2240 3000 3920 5020] recipes 244
+seed 19073 area 114398.0 count 17 sites 552 patrols map[1:12 2:21 3:15 4:16 5:22 6:14 7:14 8:39 9:4 10:24] speed 4.60 levels [0 24 65 132 224 350 510 700 925 1190 1640 2240 3000 3920 5020] recipes 244
+--- PASS: TestExpeditionCensus (0.72s)

@@ -1,0 +1,99 @@
+package main
+
+import (
+	"fmt"
+	"math"
+	"path/filepath"
+	"sort"
+	"testing"
+)
+
+func TestExpeditionCensus(t *testing.T) {
+	for _, seed := range []int64{2048, 7331, 19073} {
+		g := testGame(t)
+		initial, err := g.newField(fieldShared, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		initial.Seed = seed
+		initial.Foes = nil
+		path := filepath.Join(t.TempDir(), "audit.json")
+		if err := initial.save(path); err != nil {
+			t.Fatal(err)
+		}
+		f, err := g.newField(fieldShared, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if f.Seed != seed {
+			t.Fatal("seed mismatch")
+		}
+		for _, h := range f.creationFrame(true, "").Roster {
+			if seed == 2048 {
+				fmt.Printf("hero %s choices %d\n", h.ID, len(h.Classes))
+			}
+		}
+		m := f.mesh
+		ids := make([]int, len(m))
+		var total float64
+		n := 0
+		levels := map[int]int{}
+		for _, p := range f.world.Patrols {
+			levels[p.Level]++
+		}
+		for start := range m {
+			if ids[start] != 0 {
+				continue
+			}
+			n++
+			q := []int{start}
+			ids[start] = n
+			area := 0.
+			x, z, X, Z := math.Inf(1), math.Inf(1), math.Inf(-1), math.Inf(-1)
+			for len(q) > 0 {
+				i := q[0]
+				q = q[1:]
+				c := m[i]
+				area += (c.hi.X - c.lo.X) * (c.hi.Z - c.lo.Z)
+				x = min(x, c.lo.X)
+				z = min(z, c.lo.Z)
+				X = max(X, c.hi.X)
+				Z = max(Z, c.hi.Z)
+				for _, e := range c.edges {
+					if ids[e.to] == 0 {
+						ids[e.to] = n
+						q = append(q, e.to)
+					}
+				}
+			}
+			total += area
+			var sites []fieldSite
+			for _, s := range f.world.Sites {
+				_, k := m.project(s.point)
+				if ids[k] == n {
+					sites = append(sites, s)
+				}
+			}
+			sort.Slice(sites, func(i, j int) bool { return sites[i].ID < sites[j].ID })
+			var a, b fieldSite
+			longest := 0.
+			for _, u := range sites {
+				for _, v := range sites {
+					if l := u.dist(v.point); l > longest {
+						a, b, longest = u, v, l
+					}
+				}
+			}
+			dist := 0.
+			p, _ := m.project(a.point)
+			for _, v := range m.route(a.point, b.point) {
+				dist += p.dist(v)
+				p = v
+			}
+			if seed == 2048 {
+				fmt.Printf("land %d %.0f sqm x%.0f z%.0f span %.0fx%.0f sites %d %s to %s route %.0fm\n", n, area, x, z, X-x, Z-z, len(sites), a.ID, b.ID, dist)
+			}
+		}
+		fmt.Printf("seed %d area %.1f count %d sites %d patrols %v speed %.2f levels %v recipes %d\n", f.Seed, total, n, len(f.world.Sites), levels, f.moveSpeed(f.Leader), f.rules.Levels, len(f.economy.Recipes))
+	}
+}

@@ -1,0 +1,161 @@
+Equivalent test selection from server/
+GOMAXPROCS=1 nice -n19 go test ./cmd/mill_preview -run '^Test(FieldBelfryBalance|FieldCampaign|ExchangeMiningJourney|FounderHTTP|FounderLoadouts|FounderOrigins|AllClassLessons|EveryJournalLevel|GuildProjects|HomelandCombatPressure|HomelandAttrition|PilgrimagePacing|PilgrimageProfilePacing|TideChapters|BlackFloodPractice)$' -v -count=1
+--- PASS: TestFieldBelfryBalance (3.94s)
+--- FAIL: TestFieldCampaign (42.32s)
+--- PASS: TestExchangeMiningJourney (9.15s)
+--- PASS: TestFounderHTTP (0.29s)
+--- PASS: TestFounderLoadouts (3.00s)
+--- PASS: TestFounderOrigins (47.14s)
+--- FAIL: TestAllClassLessons (0.17s)
+--- PASS: TestEveryJournalLevel (0.45s)
+--- PASS: TestGuildProjects (0.19s)
+--- PASS: TestHomelandCombatPressure (1.65s)
+--- PASS: TestHomelandAttrition (0.68s)
+--- PASS: TestPilgrimagePacing (0.00s)
+--- PASS: TestPilgrimageProfilePacing (0.43s)
+--- PASS: TestTideChapters (0.89s)
+--- PASS: TestBlackFloodPractice (0.18s)
+field_balance_test.go:102: Lv6 active=false 48.7s phase=1 boss=1972 party=[65 55 58]
+field_balance_test.go:102: Lv6 active=true 45.3s phase=2 boss=1972 party=[65 55 58]
+field_balance_test.go:102: Lv8 active=false 38.5s phase=2 boss=1972 party=[77 67 70]
+field_balance_test.go:102: Lv8 active=true 70.5s phase=3 boss=0 party=[0 22 70]
+field_balance_test.go:102: Lv10 active=false 40.9s phase=2 boss=1972 party=[89 79 82]
+field_balance_test.go:102: Lv10 active=true 56.1s phase=3 boss=0 party=[50 79 82]
+field_campaign_test.go:2083: Founding party 321.6s / 59.9s combat, 9 encounters, 210 actions, 795m walked, level 3 (77 XP), minimum HP 28%, 0 downs, 41 gold, 0 aftershocks (0 hits)
+field_campaign_test.go:2137: Valley trades 731.5s / 123.7s combat, 28 encounters, 394 actions, 1969m walked, level 5 (345 XP), minimum HP 28%, 0 downs, 148 gold, 0 aftershocks (0 hits)
+field_campaign_test.go:2157: Belfry 978.2s / 200.0s combat, 46 encounters, 499 actions, 2647m walked, level 7 (585 XP), minimum HP 28%, 0 downs, 214 gold, 0 aftershocks (0 hits)
+field_campaign_test.go:2183: Amber Court 1077.3s / 226.4s combat, 50 encounters, 557 actions, 2890m walked, level 8 (752 XP), minimum HP 28%, 0 downs, 487 gold, 0 aftershocks (0 hits)
+field_campaign_test.go:2194: Valley patrols 1532.6s / 291.7s combat, 84 encounters, 723 actions, 4181m walked, level 9 (1003 XP), minimum HP 28%, 0 downs, 721 gold, 0 aftershocks (0 hits)
+field_campaign_test.go:2199: All origins 2145.8s / 439.6s combat, 102 encounters, 1126 actions, 5498m walked, level 9 (1033 XP), minimum HP 28%, 0 downs, 857 gold, 0 aftershocks (0 hits)
+field_campaign_test.go:2210: Five contracts 2563.1s / 529.1s combat, 125 encounters, 1412 actions, 6526m walked, level 10 (1425 XP), minimum HP 28%, 0 downs, 1107 gold, 0 aftershocks (0 hits)
+field_campaign_test.go:2210: Five contracts cumulative gear: 29 acquired, 26 upgrades equipped, 4 chests opened. Acquired/equipped by source: chest 2/2, contract 5/4, craft 1/1, heirloom 9/8, pickup 4/3, quest 8/8
+field_campaign_test.go:2224: unused profession: First Aid at 2948.3s {-8.959715341431458 -0.5128918273761371}, "Explore the valley and hunt for relics" / "Made Iron ink ×1", target "", HP [89 84 84], pending
+field_exchange_test.go:391: gathered 551.7s / 127.6s combat, 45 encounters, 164 actions, 1669m walked, level 5 (321 XP), minimum HP 29%, 0 downs, 0 gold, 0 aftershocks (0 hits)
+field_exchange_test.go:425: delivered 708.7s / 158.4s combat, 51 encounters, 224 actions, 2147m walked, level 7 (521 XP), minimum HP 29%, 0 downs, 172 gold, 0 aftershocks (0 hits)
+field_founder_test.go:238: alden cleave: invalid new game The First Watch  •  Ask Elin about the wheel
+field_progression_test.go:451: 88 journal entries across 15 levels
+homeland_pressure_test.go:73: alden step=3 size=1 double=false active=false elapsed=8.8s low HP=31 wins=1 left=0
+homeland_pressure_test.go:73: alden step=3 size=1 double=false active=true elapsed=3.8s low HP=43 wins=1 left=0
+homeland_pressure_test.go:73: alden step=3 size=1 double=true active=false elapsed=17.0s low HP=0 wins=1 left=0
+homeland_pressure_test.go:73: alden step=3 size=1 double=true active=true elapsed=10.2s low HP=27 wins=2 left=0
+homeland_pressure_test.go:73: alden step=3 size=3 double=false active=false elapsed=3.0s low HP=39 wins=1 left=0
+homeland_pressure_test.go:73: alden step=3 size=3 double=false active=true elapsed=1.0s low HP=47 wins=1 left=0
+homeland_pressure_test.go:73: alden step=7 size=1 double=false active=false elapsed=13.1s low HP=21 wins=1 left=0
+homeland_pressure_test.go:73: alden step=7 size=1 double=false active=true elapsed=7.0s low HP=39 wins=1 left=0
+homeland_pressure_test.go:73: sol step=7 size=1 double=false active=false elapsed=6.8s low HP=0 wins=0 left=94
+homeland_pressure_test.go:73: sol step=7 size=1 double=false active=true elapsed=7.5s low HP=11 wins=1 left=0
+homeland_pressure_test.go:140: together=false pull=1 HP=31 wins=1 defeated=false
+homeland_pressure_test.go:140: together=false pull=2 HP=15 wins=2 defeated=false
+homeland_pressure_test.go:140: together=false pull=3 HP=35 wins=2 defeated=true
+homeland_pressure_test.go:140: together=true pull=1 HP=7 wins=3 defeated=false
+
+Equivalent test selection from server/
+GOMAXPROCS=1 nice -n19 go test ./cmd/mill_preview -run '^Test(PartyBlessings|ProfileRebuffParty|ProfileRebuffGuards|ProfileRebuffBossPriority|MemberEffects|ProfileDispel|ProfileDispelGuards|AfflictionHits|TalentFinishers|TalentFinisherRates|TalentFinisherMana|TalentFinisherRecipients|GraveyardRecapParty|GraveyardImpactDepth|GraveyardRecapWindup|GraveyardBelfryRecap|GraveyardSharedCast|GraveyardRecapWindow|GraveyardCooldowns|GraveyardWalk|GraveyardRevive|GraveyardGuardianRetry|GraveyardHomeland|GraveyardFront|GraveyardFormation|GraveyardParty|GraveyardLockCheckpoint|GraveyardContractDefeat|GraveyardRescueDefeat|GraveyardDungeon|GraveyardGrace|GraveyardPossessions|StoragePackFilterSlots|StoragePackFilterSave|StoragePackFilterAutomation|StoragePackFilterOverflowAndManualMoves|StorageCampSpecialist|StorageReservePrivacy|StorageAutoPackLeavesRoomForRestrictedSpares|StorageCommissionAboveWearLevel|StoragePackMatchingCycle|StoragePackMatchingExhaustive|TravelProvisions|ProvisionSkillGate|SupplyRecovery|BandageTrainingAndSharedCooldown|MixedMealRecovery|RestedEarnSpendAndReload|RestedShelterAndCombat|RestedVeteransAndBench|RestedShelf|QuestRewardSlots|PrimarySchoolNewHero|StoragePersonalAndCompany|StorageTiers|StorageOverflow|StorageSmartPack|StorageRouteLoot|StorageBagOrder|StorageMaterialShelves|StorageTownMail|TalentBudget|TalentBudgetAlternatives|TalentBranches|TalentLinkedRanks|TalentRoles|TalentClassRoster|TalentEveryLevel|TalentSignatureRequirements|TalentTreeCareers|TalentSaveWithSpecialty|TalentGuardedChipDamage|TalentHealthAndBossEffects|TalentSignatureBonuses|TalentUptime|TalentResetFees|TalentPreviousRightPath|TalentLegacyFork|TalentScalingWithGear|TalentCombinedBonus|TalentImpactAcrossCareers|TalentClassCasts|TalentVeteranPartyCasts|TalentVeteranStrikes|TalentFractionalRanks|TalentAlternatePaths|TalentHealingAtFullHealth|TalentGroupForecast|TalentBlastForecast|TalentResolveForecast|TalentFractionalReload|TalentFractionOwnership|TalentFractionValidation|TalentDrainScaling|TalentFractionChannels|TalentTempoCadence|TalentFollowUpScaling|TalentOpeningAndExecution|TalentGroupHealingSkipsHealthyAllies|TalentRecoveryThreat|TalentWeaknessScaling|TalentWoundedHealing)$' -v -count=1
+--- PASS: TestPartyBlessings (0.18s)
+--- PASS: TestProfileRebuffParty (0.18s)
+--- PASS: TestProfileRebuffGuards (0.09s)
+--- PASS: TestProfileRebuffBossPriority (0.09s)
+--- PASS: TestMemberEffects (0.08s)
+--- PASS: TestProfileDispel (0.17s)
+--- PASS: TestProfileDispelGuards (0.08s)
+--- PASS: TestAfflictionHits (0.35s)
+--- PASS: TestTalentFinishers (1.10s)
+--- PASS: TestTalentFinisherRates (0.08s)
+--- PASS: TestTalentFinisherMana (0.08s)
+--- PASS: TestTalentFinisherRecipients (0.09s)
+--- PASS: TestGraveyardRecapParty (0.17s)
+--- PASS: TestGraveyardImpactDepth (0.36s)
+--- PASS: TestGraveyardRecapWindup (0.10s)
+--- PASS: TestGraveyardBelfryRecap (0.10s)
+--- PASS: TestGraveyardSharedCast (0.17s)
+--- PASS: TestGraveyardRecapWindow (0.09s)
+--- PASS: TestGraveyardCooldowns (0.20s)
+--- PASS: TestGraveyardWalk (0.42s)
+--- PASS: TestGraveyardRevive (0.19s)
+--- PASS: TestGraveyardGuardianRetry (3.09s)
+--- PASS: TestGraveyardHomeland (1.66s)
+--- PASS: TestGraveyardFront (0.23s)
+--- PASS: TestGraveyardFormation (0.08s)
+--- PASS: TestGraveyardParty (0.08s)
+--- PASS: TestGraveyardLockCheckpoint (0.10s)
+--- PASS: TestGraveyardContractDefeat (7.48s)
+--- PASS: TestGraveyardRescueDefeat (14.65s)
+--- PASS: TestGraveyardDungeon (2.55s)
+--- PASS: TestGraveyardGrace (0.85s)
+--- PASS: TestGraveyardPossessions (0.86s)
+--- PASS: TestStoragePackFilterSlots (0.09s)
+--- PASS: TestStoragePackFilterSave (0.17s)
+--- PASS: TestStoragePackFilterAutomation (0.09s)
+--- PASS: TestStoragePackFilterOverflowAndManualMoves (0.10s)
+--- PASS: TestStorageCampSpecialist (0.09s)
+--- PASS: TestStorageReservePrivacy (0.10s)
+--- PASS: TestStorageAutoPackLeavesRoomForRestrictedSpares (0.08s)
+--- PASS: TestStorageCommissionAboveWearLevel (0.10s)
+--- PASS: TestStoragePackMatchingCycle (0.00s)
+--- PASS: TestStoragePackMatchingExhaustive (0.01s)
+--- PASS: TestTravelProvisions (0.41s)
+--- PASS: TestProvisionSkillGate (0.10s)
+--- PASS: TestSupplyRecovery (0.34s)
+--- PASS: TestBandageTrainingAndSharedCooldown (0.18s)
+--- PASS: TestMixedMealRecovery (0.09s)
+--- PASS: TestRestedEarnSpendAndReload (0.54s)
+--- PASS: TestRestedShelterAndCombat (0.09s)
+--- PASS: TestRestedVeteransAndBench (0.10s)
+--- PASS: TestRestedShelf (0.62s)
+--- PASS: TestQuestRewardSlots (0.08s)
+--- PASS: TestPrimarySchoolNewHero (0.20s)
+--- PASS: TestStoragePersonalAndCompany (0.27s)
+--- PASS: TestStorageTiers (0.20s)
+--- PASS: TestStorageOverflow (0.17s)
+--- PASS: TestStorageSmartPack (0.09s)
+--- PASS: TestStorageRouteLoot (0.19s)
+--- PASS: TestStorageBagOrder (0.18s)
+--- PASS: TestStorageMaterialShelves (0.18s)
+--- PASS: TestStorageTownMail (0.18s)
+--- PASS: TestTalentBudget (0.42s)
+--- PASS: TestTalentBudgetAlternatives (0.10s)
+--- PASS: TestTalentBranches (0.19s)
+--- PASS: TestTalentLinkedRanks (0.10s)
+--- PASS: TestTalentRoles (0.10s)
+--- PASS: TestTalentClassRoster (0.09s)
+--- PASS: TestTalentEveryLevel (0.09s)
+--- PASS: TestTalentSignatureRequirements (1.16s)
+--- PASS: TestTalentTreeCareers (1.65s)
+--- PASS: TestTalentSaveWithSpecialty (0.25s)
+--- PASS: TestTalentGuardedChipDamage (0.08s)
+--- PASS: TestTalentHealthAndBossEffects (0.09s)
+--- PASS: TestTalentSignatureBonuses (0.17s)
+--- PASS: TestTalentUptime (0.71s)
+--- PASS: TestTalentResetFees (0.26s)
+--- PASS: TestTalentPreviousRightPath (0.18s)
+--- PASS: TestTalentLegacyFork (0.26s)
+--- PASS: TestTalentScalingWithGear (0.09s)
+--- PASS: TestTalentCombinedBonus (0.09s)
+--- PASS: TestTalentImpactAcrossCareers (1.25s)
+--- PASS: TestTalentClassCasts (20.11s)
+--- PASS: TestTalentVeteranPartyCasts (2.24s)
+--- PASS: TestTalentVeteranStrikes (2.06s)
+--- PASS: TestTalentFractionalRanks (0.09s)
+--- PASS: TestTalentAlternatePaths (0.21s)
+--- PASS: TestTalentHealingAtFullHealth (0.08s)
+--- PASS: TestTalentGroupForecast (0.09s)
+--- PASS: TestTalentBlastForecast (0.08s)
+--- PASS: TestTalentResolveForecast (0.09s)
+--- PASS: TestTalentFractionalReload (0.42s)
+--- PASS: TestTalentFractionOwnership (0.09s)
+--- PASS: TestTalentFractionValidation (0.09s)
+--- PASS: TestTalentDrainScaling (0.00s)
+--- PASS: TestTalentFractionChannels (0.16s)
+--- PASS: TestTalentTempoCadence (0.42s)
+--- PASS: TestTalentFollowUpScaling (0.09s)
+--- PASS: TestTalentOpeningAndExecution (0.11s)
+--- PASS: TestTalentGroupHealingSkipsHealthyAllies (0.09s)
+--- PASS: TestTalentRecoveryThreat (0.10s)
+--- PASS: TestTalentWeaknessScaling (0.37s)
+--- PASS: TestTalentWoundedHealing (0.10s)
+
+
+Equivalent test selection from server/
+GOMAXPROCS=1 KITHLANDS_PILGRIMAGE=2048/grand nice -n19 go test ./cmd/mill_preview -run '^Test(Pilgrimage)$' -v -count=1
+--- FAIL: TestPilgrimage (0.08s)
+pilgrimage_test.go:79: invalid starting state The First Watch  •  Ask Elin about the wheel
