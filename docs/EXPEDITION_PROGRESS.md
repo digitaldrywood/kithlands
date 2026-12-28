@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Click targets
+
+TestFluePilot reproduced a blocked sand bench in both routes. TestHostClearance now checks the whole field for hosts intercepting another destination. Moved five sites to clear the sand bench, river mint, upper landing inspection, Sol’s shop and cot. [Browser checks](proofs/expedition-clearance-ccqkPmZm/clearance.webp) show the bench, Lantern Kitchen, landing and rescue post. Both TestFluePilot branches passed, as did TestStoryHostSpacing, TestPilotOrchardSide, TestPilotCloisterSide, TestPinesReturn and all four TestPilotStudies routes. Native Sol creation and reload, data validation, balance smoke and a filtered make test passed. The full pre-fix suite remains separate.
+
 ## December 28 · The Flooded Mint and the levee refuge
 
 Z03.22–26 complete the 26 Saltglass briefs, bringing the planning total to 267. [The Mint](proofs/expedition-mint-w9vuwE8S/mint.webp) shows the receiving cage, valve, pay handoff and Vell’s warning. The solo vendor Oathkeeper paid the crew without fighting Vell and returned at level 14, 4,880 XP, 140 short of level 15. TestPilotVendorRoad recorded 3,328.8 simulated seconds, 768.6 in combat, 57 encounters, 48% minimum health, no downs and 685 gold. The trio beat Vell in 49.3 seconds and reached customs at level 15 with 5,617 XP in 3,413.3 seconds, 70 encounters, 14% minimum health and no downs. Neither route establishes human playtime.

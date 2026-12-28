@@ -3,7 +3,7 @@
  "areas":[{"id":"sol_trail_wage_0","story":"sol","name":"Die room","trail_label":true,"x":-1097,"z":35,"w":12,"d":9}],
  "blocks":[],"sites":[
   {"id":"wage_board","name":"Vos’s roll of service","kind":"wage","story":"sol","prop":"treasure","x":-1066,"z":26},
-  {"id":"wage_cook","name":"Cook Ila","kind":"wage","story":"sol","prop":"npc","model":"Weaver","x":-1078,"z":36},
+  {"id":"wage_cook","name":"Cook Ila","kind":"wage","story":"sol","prop":"npc","model":"Weaver","x":-1079,"z":33},
   {"id":"wage_veteran","name":"Watchman Oth","kind":"wage","story":"sol","prop":"npc","model":"Warden","x":-1083.5,"z":21.5},
   {"id":"wage_rota","name":"Kitchen rota","kind":"wage","story":"sol","prop":"treasure","x":-1073,"z":32},
   {"id":"wage_guard","name":"Guard Rune","kind":"wage","story":"sol","prop":"npc","model":"Miner","x":-1090,"z":33},

@@ -10,7 +10,7 @@
   {"id":"side_parcel_wax","name":"Cloudbreak customs stamp","kind":"side","prop":"treasure","x":6,"z":402},
   {"id":"side_parcel_rate","name":"Freight ticket window","kind":"side","prop":"treasure","story":"kest","x":-714,"z":37},
   {"id":"side_parcel_load","name":"Twin freight hooks","kind":"side","prop":"treasure","story":"kest","x":-718.5,"z":51},
-  {"id":"side_parcel_tag","name":"Upper landing inspection","kind":"side","prop":"treasure","story":"kest","x":-708.5,"z":44},
+  {"id":"side_parcel_tag","name":"Upper landing inspection","kind":"side","prop":"treasure","story":"kest","x":-710,"z":45.5},
   {"id":"side_parcel_stall","name":"Cloudbreak stall","kind":"side","prop":"treasure","story":"kest","x":-727,"z":25},
   {"id":"side_ray_vie","name":"Vie, line keeper","kind":"side","prop":"npc","model":"Weaver","story":"kest","x":-703.5,"z":44},
   {"id":"side_ray_start","name":"Decoy kite","kind":"side","prop":"treasure","story":"kest","x":-702,"z":45},

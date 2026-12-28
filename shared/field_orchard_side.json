@@ -5,7 +5,7 @@
   {"id":"side_glass_red","name":"Red windfalls","kind":"side","prop":"treasure","story":"rook","x":-429,"z":-20},
   {"id":"side_glass_gold","name":"Yellow windfalls","kind":"side","prop":"treasure","story":"rook","x":-425,"z":-18.5},
   {"id":"side_glass_russet","name":"Russet windfalls","kind":"side","prop":"treasure","story":"rook","x":-421,"z":-20},
-  {"id":"side_newts_keeper","name":"Bramble, kiln sweeper","kind":"side","prop":"npc","model":"Miner","story":"rook","x":-399,"z":-22},
+  {"id":"side_newts_keeper","name":"Bramble, kiln sweeper","kind":"side","prop":"npc","model":"Miner","story":"rook","x":-399,"z":-23.5},
   {"id":"side_newts_dust","name":"Ash tracks","kind":"side","prop":"treasure","story":"rook","x":-404,"z":-24},
   {"id":"side_newts_gully","name":"Warm sand","kind":"side","prop":"treasure","story":"rook","x":-399,"z":-9},
   {"id":"side_newts_bark","name":"Blackened bark","kind":"side","prop":"treasure","story":"rook","x":-424,"z":-11},

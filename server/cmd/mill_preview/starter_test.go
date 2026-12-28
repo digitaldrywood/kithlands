@@ -72,6 +72,15 @@ func playChapter(t *testing.T, f *fieldSession, d storyDef, step int) {
 	}
 	t.Fatalf("stuck in %s step %d by %v destination %v, %s, party HP %v", d.ID, step, f.anchor(), s.point, f.Progress.Message, f.Progress.HP)
 }
+func TestHostClearance(t *testing.T) {
+	f := fresh(t)
+	for _, site := range f.world.Sites {
+		if host := f.hostAt(site.point); host.ID != "" && host.ID != site.ID {
+			t.Errorf("click on %s at %v intercepted by %s at %v", site.ID, site.point, host.ID, host.point)
+		}
+	}
+}
+
 func TestStoryHostSpacing(t *testing.T) {
 	f := fresh(t)
 	for _, d := range f.storyDefs {
