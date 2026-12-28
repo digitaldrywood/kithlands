@@ -1379,6 +1379,11 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if f.bellAttack(e) {
 			return
 		}
+		if e.ID == lightCaptain && e.Phase > 1 && e.Hits == 1 && e.Timer <= 0 && f.mesh.clear(e.point, pos) {
+			e.Hits = phase.Frequency + 1
+			f.markLevy(e, spec.Phases[0], victim)
+			return
+		}
 		if e.Hits == 0 && f.lessonSparks(e, pos) {
 			return
 		}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Captain Haul’s keel chain
+
+In the private Lightship encounter Haul marks a chain strike in each of the two later phases. The [battle check](proofs/expedition-keel-vnU2X381/keel.webp) shows the target, escape distance and the party-clear result after strafing out. From the same earned party save, reacting kept the lowest party member at 78% with 39 damage taken. Ignoring only the chain cost 274 damage and 234 healing, leaving a 30% low. The basic trial crew survived at 13% when reacting and wiped when ignoring either lens variant. Captain, Lightship, shoal pressure and cap checks passed. The solo drydock conclusion remains available without the boss.
+
 ## December 28 · The Keeper’s pack
 
 After Gwen’s hunt, take the torn braid to her pack. Stitch one pair of Drover’s cuffs at Leatherworking 2 or commission them for 36 gold. A [browser walk from Gwen](proofs/expedition-drover-9dOkJGfl/drover.webp) showed the separate class comparisons, 874 → 838 gold and Mira equipping the cuffs from Bags to complete a two-piece set. Targeted checks covered both approaches, skill credit, stale commissions, full bags, reload and repeat attempts. Data validation and balance simulation passed.
