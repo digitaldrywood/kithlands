@@ -25,6 +25,10 @@ func TestPilotJourney(t *testing.T) {
 }
 
 func pilotFounder(t *testing.T, job string) *campaign {
+	return pilotFounderBudget(t, job, nil)
+}
+
+func pilotFounderBudget(t *testing.T, job string, budget *journeyBudget) *campaign {
 	g := testGame(t)
 	g.chooseFounder = true
 	path := filepath.Join(t.TempDir(), "pilot.json")
@@ -37,6 +41,10 @@ func pilotFounder(t *testing.T, job string) *campaign {
 		t.Fatal("expected blank roster")
 	}
 	c := &campaign{t: t, f: f, v: start, walkQuests: true, low: 100, dodgeWarnings: true}
+	if budget != nil {
+		c.budget = budget
+		c.pressure = &partyPressure{}
+	}
 	c.tick("create:alden:" + job + ":Rowan")
 	checkFounderInventory(t, c.v)
 	if f.hero("alden").ClassID != job {

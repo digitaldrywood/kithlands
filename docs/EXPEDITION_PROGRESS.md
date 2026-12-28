@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Measuring the cost of the alternate route
+
+With KITHLANDS_GATE_PRESSURE=1, TestAlternateJourney reported level 15 after 3,320 simulated seconds and cleared the experimental higher Salt Coiner threshold by just 18 XP. At Vell the party had spent only 16 of 770 gold. Its 27 rests restored 81 mana and no health. No one fell. This route needs stronger reasons to spend supplies and prepare for encounters. These are automated results, with no change to live XP or human playtime credit.
+
 ## December 28 · Brocade and formation checks
 
 The earlier full run caught a stale expectation that even a level 1 crafter always makes epic rings. TestHusbandryBrocade now makes all three rings twice, once at level 1 for uncommon or rare quality and again at level 15 for epic. Both tiers, all husbandry checks, TestCraftBandProgression, TestFormationAtSquareWorkers and TestCrosscutRoutes passed together. The complete older suite is still running.

@@ -21,19 +21,7 @@ func TestAlternateGates(t *testing.T) {
 		{"salt", 10, 105, 12, "salt_cradle", "salt_verdict"},
 	} {
 		t.Run(scenario.name, func(t *testing.T) {
-			levels := slices.Clone(live)
-			for i := scenario.start - 1; i < len(levels); i++ {
-				levels[i] = (levels[i]*scenario.percent + 50) / 100
-			}
-			root := t.TempDir()
-			if err := os.Symlink(stagedReliefRules(t, levels), filepath.Join(root, "shared")); err != nil {
-				t.Fatal(err)
-			}
-			wd := filepath.Join(root, "server", "cmd", "mill_preview")
-			if err := os.MkdirAll(wd, 0700); err != nil {
-				t.Fatal(err)
-			}
-			t.Chdir(wd)
+			levels := stageJourneyLevels(t, live, scenario.start, scenario.percent)
 			for _, flag := range []string{"HOUSE", "NIGHT", "DIVE", "SALT", "FREIGHT", "REED", "HANDLINE"} {
 				t.Setenv("KITHLANDS_"+flag, "")
 			}
@@ -52,4 +40,22 @@ func TestAlternateGates(t *testing.T) {
 			t.Logf("%s from L%d at %d%% · L%d needs %d XP · %s +%d XP · %s completed after %.1fs, %d XP, training %d/%d/%d", scenario.name, scenario.start, scenario.percent, scenario.gate, levels[scenario.gate-1], scenario.bridge, f.PaidQuests[scenario.bridge].XP, scenario.next, f.Elapsed, f.Progress.XP, f.Masteries["alden"].Training, f.Masteries["rook"].Training, f.Masteries["mira"].Training)
 		})
 	}
+}
+
+func stageJourneyLevels(t *testing.T, live []int, start, percent int) []int {
+	t.Helper()
+	levels := slices.Clone(live)
+	for i := start - 1; i < len(levels); i++ {
+		levels[i] = (levels[i]*percent + 50) / 100
+	}
+	root := t.TempDir()
+	if err := os.Symlink(stagedReliefRules(t, levels), filepath.Join(root, "shared")); err != nil {
+		t.Fatal(err)
+	}
+	wd := filepath.Join(root, "server", "cmd", "mill_preview")
+	if err := os.MkdirAll(wd, 0700); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(wd)
+	return levels
 }

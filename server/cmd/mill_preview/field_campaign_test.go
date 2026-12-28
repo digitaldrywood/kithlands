@@ -20,6 +20,7 @@ type campaign struct {
 	travel, meals                             int
 	provisioned                               bool
 	pressure                                  *partyPressure
+	budget                                    *journeyBudget
 	wear                                      *gearWearLog
 	patrolCasts                               map[string]int
 	patrolStops                               map[string]int
@@ -109,6 +110,9 @@ func (c *campaign) input(cmd fieldCommand) {
 	}
 	if c.wear != nil {
 		c.wear.observe(c, cmd.Action, v.Events)
+	}
+	if c.budget != nil {
+		c.budget.observe(c, v, cmd.Action)
 	}
 	if len(c.f.Equipment) > items && !strings.HasPrefix(cmd.Action, "vault:withdraw:") {
 		for _, item := range c.f.Equipment[items:] {
