@@ -112,29 +112,43 @@ func (f *fieldSession) tallowPull(k int, s riverStep) bool {
 	return false
 }
 
-func (f *fieldSession) tallowStore(site string, c *councilCard, add func(string, string)) bool {
-	if site != shelfPrefix+"tray" || !f.done(tallowFinished) {
+func (f *fieldSession) shelfOffer(site string) (tallowOffer, int, string) {
+	d := &f.secondToll.shelf
+	switch {
+	case site == shelfPrefix+"tray" && f.done(tallowFinished):
+		return d.Yard.Offers[f.shoalIndex(tallowTrade)], d.Yard.Rate, d.Jobs[yardStall].Quest.Name
+	case site == shelfPrefix+"board" && f.done(mereFinish):
+		return d.Mere.Offers[f.shoalIndex(mereTrade)], 1, d.Jobs[mereRace].Quest.Name
+	}
+	return tallowOffer{}, 0, ""
+}
+
+func (f *fieldSession) shelfStore(site string, c *councilCard, add func(string, string)) bool {
+	offer, rate, title := f.shelfOffer(site)
+	if rate == 0 {
 		return false
 	}
 	d := &f.secondToll.shelf
 	a := &d.Yard
-	offer := a.Offers[f.shoalIndex(tallowTrade)]
 	spare := max(0, f.count(offer.Item)-f.ingredientClaims().needed(offer.Item))
-	c.Quest, c.Clue = d.Jobs[yardStall].Quest.Name, offer.Line
-	if spare < a.Rate {
-		c.Clue += " " + fmt.Sprintf(a.Need, spare, a.Rate)
+	c.Quest, c.Clue = title, offer.Line
+	if spare < rate {
+		c.Clue += " " + fmt.Sprintf(a.Need, spare, rate)
 		add("leave", d.Leave)
 	} else {
-		add(fmt.Sprintf("barter:%s:%d", offer.Item, spare), fmt.Sprintf(a.Pay, a.Rate, f.material(offer.Item).Name, f.material(offer.Gift).Name))
+		add(fmt.Sprintf("barter:%s:%d", offer.Item, spare), fmt.Sprintf(a.Pay, rate, f.material(offer.Item).Name, f.material(offer.Gift).Name))
 	}
 	return true
 }
 
-func (f *fieldSession) tallowBarter() {
+func (f *fieldSession) shelfBarter(site string) {
 	a := &f.secondToll.shelf.Yard
-	offer := a.Offers[f.shoalIndex(tallowTrade)]
-	if f.count(offer.Item)-f.ingredientClaims().needed(offer.Item) >= a.Rate && f.take(offer.Item, a.Rate) {
+	offer, rate, _ := f.shelfOffer(site)
+	if rate == 0 {
+		return
+	}
+	if f.count(offer.Item)-f.ingredientClaims().needed(offer.Item) >= rate && f.take(offer.Item, rate) {
 		f.give(offer.Gift, 1)
-		f.Progress.Message = fmt.Sprintf(a.Pay, a.Rate, f.material(offer.Item).Name, f.material(offer.Gift).Name)
+		f.Progress.Message = fmt.Sprintf(a.Pay, rate, f.material(offer.Item).Name, f.material(offer.Gift).Name)
 	}
 }

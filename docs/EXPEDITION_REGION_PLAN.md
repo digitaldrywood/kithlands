@@ -234,6 +234,10 @@ The house cart at Saltglass Reach opens in the private level 20 trial. Wenna’s
 | Z05.11 wood_spout | Level 20 after .10, trial only | Clear the cistern and permanently direct the spout to the school or the infirmary. Label the pail for the other door. | 205 XP, 15 gold |
 | Z05.12 wood_round | Level 20 after .11, trial only | Carry water to the building left without a spout. Deliver it to the person named on the lid. | 190 XP, 13 gold and spring water or a trail ration |
 | Z05.13 wood_span | Level 20 after .12, trial only | Face the sound end of a split plank toward the full bucket, secure both banks and open the crossing. | 260 XP, 18 gold and permanent two-way use of the footbridge |
+| Z05.14 wood_skep | Level 20 after .02, trial only | Smoke Orren’s split hive and take the capped comb before the bees wake. Relight the smoker without losing the job if they stir. | 210 XP, 12 gold and two jars for the stall |
+| Z05.15 wood_windfall | Level 20 after .14, trial only | Salvage clean flax and fruit above the flood line or outside the wheel ruts left by the moving cottages. | 190 XP, 13 gold and supplies for both batches |
+| Z05.16 wood_batch | Level 20 after .15, trial only | Prepare the batch you keep while Orren makes the other. Work with the stall’s stores and tools without spending your own ingredients or training a trade. | 235 XP, 15 gold and honeyed apple rings or a padded honey wrap |
+| Z05.17 wood_basket | Level 20 after .16, trial only | Match the other parcel’s seal to its destination and open the orchard stall. | 215 XP, 15 gold and ingredients for a second personal batch |
 
 ### Lantern Shelf · The Blind Quay
 
@@ -252,3 +256,7 @@ The house cart at Saltglass Reach opens in the private level 20 trial. Wenna’s
 | Z06.11 shelf_screen | Level 20 after .10, trial only | Pull linked cords to shade all three panes without letting smoke into the nest. Check the wax wall for leaks. | 345 XP, 21 gold |
 | Z06.12 shelf_tar | Level 20 after .11, trial only | Face a pitch spitter at the rookery or drain the tar into the nets and pay the menders from your reward. | 397 XP, 25 gold or 10 gold |
 | Z06.13 shelf_yard | Level 20 after .12, trial only | Choose a bird kitchen or a smokehouse for the families staying on the cliff. Open the corresponding trade at the dipping tray. | 342 XP, 22 gold and a permanent barter for sage or mint |
+| Z06.14 shelf_weir | Level 20 after .03, trial only | Follow a child’s marked cork against the current. Open the screen that trapped it and learn how the grain boat or hooded lamps changed the run. | 315 XP, 19 gold |
+| Z06.15 shelf_sort | Level 20 after .14, trial only | Sort three trout by length and eggs to save the nursery. At Fishing 2, donate a spare brook trout instead. Try a second bite at the reeds. | 338 XP, 20 gold |
+| Z06.16 shelf_dam | Level 20 after .15, trial only | Dodge Brine belly’s salt spray, bleed off the flood and check the young trout at the cradle. | 401 XP, 27 gold |
+| Z06.17 shelf_mere | Level 20 after .16, trial only | Race Kelda’s daughter from the sluice to the fish counter. Choose a permanent exchange of spare brook trout for river mint or cooked skewers. | 348 XP, 22 gold plus 6 gold for winning |

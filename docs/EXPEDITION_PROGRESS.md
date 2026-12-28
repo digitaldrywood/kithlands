@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Honey and the nursery catch
+
+Z05.14–17 and Z06.14–17 bring the road plan to 350 checked briefs. At [Orren’s garth and Lantern Mere](proofs/expedition-honeyfish-1EZVr8OC/honeyfish.webp), smoke a split hive, recover fruit or flax, keep a batch of food or dressings, sort the nursery catch and choose a charter. Fishing 2 offers another way to supply the nursery. Neither job requires taking a new profession.
+
+TestOrchardGarth passed both household outcomes with both recipes, including keeping the chosen goods. TestShelfFish passed solo and trained party routes. TestShelfFishClaims checked reserved supplies. Staged automated trips through the four-job chains took 95–114 seconds for the orchard and 157–187 seconds for the nursery. These level 20 trial grants are provisional. They cannot establish a complete level 20–30 curve.
+
 ## December 28 · Timing field input
 
 The local clock defaults to off and separates scripted tests from tester-labelled manual runs. A turn and short walk followed by inactivity initially counted 31.664 seconds. The revised scripted browser check counted 4.668 seconds including 1.668 seconds of movement. TestPlayClock checks gaps, menu returns, combat, level changes, idle cutoffs and exclusion of action text. The estimates exclude drills and creation. No new human play hours were logged.

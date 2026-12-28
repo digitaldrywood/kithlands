@@ -31,11 +31,13 @@ func TestWakeBudCost(t *testing.T) {
 	}
 }
 
-func TestWrenhook(t *testing.T) {
+func TestWrenhook(t *testing.T) { woodBranchRuns(t, "outlet", pilotWrenhook) }
+
+func woodBranchRuns(t *testing.T, label string, pilot func(*pilgrimage, string, int, int)) {
 	dir := trialBandDir(t)
 	for homes := range 2 {
-		for outlet := range 2 {
-			t.Run(fmt.Sprintf("homes%d/outlet%d", homes, outlet), func(t *testing.T) {
+		for branch := range 2 {
+			t.Run(fmt.Sprintf("homes%d/%s%d", homes, label, branch), func(t *testing.T) {
 				g := testGame(t)
 				g.chooseFounder = true
 				var f *fieldSession
@@ -69,8 +71,8 @@ func TestWrenhook(t *testing.T) {
 					f.questItem(woodRoute, homes+1)
 				}
 				c := &campaign{f: f, t: t, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, dodgeWarnings: true}
-				p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "wrenhook.json")}
-				pilotWrenhook(p, dir, homes, outlet)
+				p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "branch.json")}
+				pilot(p, dir, homes, branch)
 			})
 		}
 	}

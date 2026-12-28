@@ -22,7 +22,10 @@
     {"id":"shelf_drum","district":"shelf","kind":"clearing","wild":true,"name":"The Customs Bell","x":0,"z":2100,"w":20,"d":20},
     {"id":"shelf_yardwalk","district":"shelf","kind":"road","wild":true,"name":"Candle Road","x":40,"z":2048,"w":68,"d":10},
     {"id":"shelf_green","district":"shelf","kind":"clearing","wild":true,"name":"Tallow Yard","x":83,"z":2047,"w":36,"d":26},
-    {"id":"shelf_hood","district":"shelf","kind":"road","wild":true,"name":"Wick Walk","x":87,"z":2048,"w":12,"d":86}
+    {"id":"shelf_hood","district":"shelf","kind":"road","wild":true,"name":"Wick Walk","x":87,"z":2048,"w":12,"d":86},
+    {"id":"shelf_merewalk","district":"shelf","kind":"road","wild":true,"name":"Fishmongers’ Row","x":-40,"z":2048,"w":68,"d":10},
+    {"id":"shelf_mere","district":"shelf","kind":"clearing","wild":true,"name":"Lantern Mere","x":-83,"z":2047,"w":36,"d":26},
+    {"id":"shelf_race","district":"shelf","kind":"road","wild":true,"name":"The Fry Run","x":-87,"z":2048,"w":12,"d":86}
   ],
   "blocks":[],
   "sites":[
@@ -55,7 +58,17 @@
     {"id":"toll_pier_shelf_screen","kind":"toll","prop":"Planks","name":"Smoke screen","wild":true,"x":95,"z":2053},
     {"id":"toll_pier_shelf_tray","kind":"toll","prop":"Planks","name":"Dipping tray","wild":true,"x":76,"z":2055},
     {"id":"toll_pier_shelf_cagelet","kind":"toll","prop":"Planks","name":"The rookery","wild":true,"x":87,"z":2085},
-    {"id":"toll_pier_shelf_roosting","kind":"toll","prop":"Planks","name":"Cold chimney","wild":true,"x":87,"z":2011}
+    {"id":"toll_pier_shelf_roosting","kind":"toll","prop":"Planks","name":"Cold chimney","wild":true,"x":87,"z":2011},
+    {"id":"shelf_neri","kind":"npc","prop":"npc","race":"mira","name":"Kelda, weir keeper","wild":true,"x":-79,"z":2046},
+    {"id":"shelf_lodge","kind":"rest","prop":"Kettle","name":"Fishers’ lodge","wild":true,"x":-86,"z":2053},
+    {"id":"shelf_stove","kind":"cook","prop":"Kettle","name":"Kelda’s stove","wild":true,"x":-76,"z":2054},
+    {"id":"shelf_pool","kind":"fish","prop":"Reeds","name":"Brook trout","wild":true,"x":-96,"z":2040},
+    {"id":"toll_pier_shelf_weir","kind":"toll","prop":"Planks","name":"Painted weir","wild":true,"x":-87,"z":2026},
+    {"id":"toll_pier_shelf_float","kind":"toll","prop":"Planks","name":"Cork basket","wild":true,"x":-77,"z":2038},
+    {"id":"toll_pier_shelf_pot","kind":"toll","prop":"Planks","name":"Sorting cradle","wild":true,"x":-96,"z":2053},
+    {"id":"toll_pier_shelf_dam","kind":"toll","prop":"Planks","name":"Tail gate","wild":true,"x":-87,"z":2084},
+    {"id":"toll_pier_shelf_sluice","kind":"toll","prop":"Planks","name":"Fry sluice","wild":true,"x":-87,"z":2011},
+    {"id":"toll_pier_shelf_board","kind":"toll","prop":"Planks","name":"Fish counter","wild":true,"x":-88,"z":2044}
   ],
   "patrols":[
     {"id":"shelf_gust","kind":"bat","name":"Rope thief","livery":"b38a52","level":20,"bonusHP":280,"x":-70,"z":1994,"to_x":-74,"to_z":1995,
@@ -68,7 +81,8 @@
     {"id":"shelf_hound","name":"Stay hound","kind":"wolf","level":20,"bonusHP":296,"x":61,"z":2078,"to_x":60,"to_z":2076,"livery":"bd9773","opener":{"name":"Snapping lead","warning":"Sidestep the leap. A clean hit leads to a bite.","reach":7,"radius":2.8,"windup":2.13,"travel":0.42,"landing":1.14,"impact":6,"recovery":2.3},"followUp":{"name":"Tether bite","warning":"Guard the bite to keep your healing.","windup":1.9,"radius":2.8,"impact":4,"woundOnHit":true}},
     {"id":"shelf_press","name":"Bell pressman","kind":"goblin","level":20,"bonusHP":345,"x":1,"z":2100,"to_x":-2,"to_z":2101,"livery":"956949","opener":{"name":"Swinging clapper","warning":"Move clear. A blocked blow still shakes the bell.","windup":2.62,"radius":3.55,"reach":7,"recovery":2.1,"impact":6,"followOnBlock":true},"followUp":{"name":"Cracked lip","warning":"Move beyond the wider ring or guard.","windup":2.4,"radius":4.42,"impact":4}},
     {"id":"shelf_soot","name":"Soot hound","kind":"wolf","level":20,"bonusHP":295,"x":87,"z":2010,"to_x":84,"to_z":2013,"livery":"9e7559","opener":{"name":"Chimney rush","warning":"Dodge the charge or guard against a second bite.","reach":7,"radius":3.05,"windup":2.3,"impact":6,"recovery":2.1,"travel":0.5,"landing":1.15},"followUp":{"name":"Coal tooth","warning":"Clear the hound’s jaws or guard to preserve healing.","windup":1.9,"radius":2.4,"impact":4,"woundOnHit":true}},
-    {"id":"shelf_pitch","name":"Pitch spitter","kind":"slime","level":20,"bonusHP":318,"x":87,"z":2086,"to_x":89,"to_z":2082,"livery":"8e6d43","opener":{"name":"Hot pitch","warning":"Move early. A blocked shot leaks pitch through the grate.","windup":2.35,"radius":2.75,"reach":7,"recovery":2,"impact":7,"followOnBlock":true},"followUp":{"name":"Burning grate","warning":"Leave the spreading fire or guard.","windup":2.48,"radius":4.5,"impact":6}}
+    {"id":"shelf_pitch","name":"Pitch spitter","kind":"slime","level":20,"bonusHP":318,"x":87,"z":2086,"to_x":89,"to_z":2082,"livery":"8e6d43","opener":{"name":"Hot pitch","warning":"Move early. A blocked shot leaks pitch through the grate.","windup":2.35,"radius":2.75,"reach":7,"recovery":2,"impact":7,"followOnBlock":true},"followUp":{"name":"Burning grate","warning":"Leave the spreading fire or guard.","windup":2.48,"radius":4.5,"impact":6}},
+    {"id":"shelf_brine","name":"Brine belly","kind":"slime","level":20,"bonusHP":307,"x":-87,"z":2085,"to_x":-84,"to_z":2082,"livery":"81b3b2","opener":{"name":"Salt crust","warning":"Step clear. Blocking the spray leaves a crust that cracks underfoot.","reach":7,"radius":3.2,"windup":2.35,"impact":6,"recovery":2,"followOnBlock":true},"followUp":{"name":"Cracking crust","warning":"Move beyond the cracks or guard the burst.","windup":2.35,"radius":4.1,"impact":6}}
   ],
   "locked":"Show a Saltglass ruling and reach level 20 for passage.",
   "cross":"Board for the Blind Quay",
@@ -172,12 +186,36 @@
      "steps":[
        {"site":"toll_pier_shelf_wick","task":"Choose a permanent use for the shed beside the wick press.","line":"The bird kitchen trades wild sage for three bat wings. The smokehouse trades river mint for three wolf haunches. Only spare ingredients will be taken.","choices":["Feed the birds · sage","Stock the smokehouse · mint"]},
        {"site":"toll_pier_shelf_tray","task":"Hang the new sign over the dipping tray.","line":"A double ring marks a Barter House. Leave the coin box shut.","choices":["Hang the double ring"]}
+     ]},
+    {"quest":{"id":"shelf_weir","level":20,"npc":"shelf_neri","name":"The day the cork went uphill","xp":315,"gold":19,"icon":"fish","description":"Kelda • I taught my daughter to put a cork in the run and race it home. She came back crying this morning. Said it ran away from her.","returnNote":"Show Kelda where the cork lodged.","readyLine":"She was right. All our little fish are in the supper pots at the foot of the run.","benefit":"Find where the current reversed."},
+     "steps":[
+       {"site":"toll_pier_shelf_float","task":"Mark a cork in the basket north of Kelda.","line":"The corks have teeth marks on them. A child has been using them for boats.","choices":["Score a star in the biggest one and let it go"]},
+       {"site":"toll_pier_shelf_weir","task":"Check both screens at the painted weir northwest.","line":"A cork marked with a star spins against the blue screen. The red screen has caught a splinter of wood.","choices":["Raise the red screen","Raise the blue screen"],"correct":1,"retry":"Follow the star. The blue screen is holding it."}
+     ]},
+    {"quest":{"id":"shelf_sort","level":20,"npc":"shelf_neri","name":"One supper short","xp":338,"gold":20,"icon":"fish","description":"Kelda • We owe the night crew one supper. Bring me a grown trout and I’ll empty every pot back into the run. Or take the cradle west and we’ll pick through them together. We keep one fish, longer than my palm, with no eggs.","returnNote":"Tell Kelda the night crew can eat.","readyLine":"I’ve put yours aside. Don’t sit down yet. Something’s chewing the bottom out of my tail gate.","benefit":"Rescue the young fish without costing the crew their supper."},
+     "steps":[
+       {"site":"toll_pier_shelf_pot","task":"Sort the pots west of the lodge, or bring a spare brook trout at Fishing 2.","line":"Kelda’s palm spans six inches. Keep one fish over that length with no eggs. Anglers can fish at the reeds just north of here.","choices":["Set the cradle in clean water"]},
+       {"site":"toll_pier_shelf_pot","task":"Sort the first trout at the cradle.","line":"It slips through a six-inch hoop with room to spare. No eggs.","choices":["Keep it","Release it"],"correct":1,"retry":"It’s shorter than Kelda’s palm."},
+       {"site":"toll_pier_shelf_pot","task":"Check the belly of the second trout.","line":"Seven inches from nose to tail. A row of amber eggs shines through the skin.","choices":["Release it","Keep it"],"retry":"Let the one with eggs go."},
+       {"site":"toll_pier_shelf_pot","task":"Check the last trout against Kelda’s rule.","line":"Nine inches. A lean belly with no eggs. The cook waves a skewer from the stove.","choices":["Release it","Keep it"],"correct":1,"retry":"Over six inches and no eggs. This one will feed the crew."}
+     ]},
+    {"quest":{"id":"shelf_dam","level":20,"npc":"shelf_neri","name":"A mouthful of salt","xp":401,"gold":27,"icon":"fish","description":"Kelda • Something big and hungry came in with the sea. Once it’s gone we can flush the salt out. Pull the smaller plug first or you’ll wash my fish right off the cliff.","returnNote":"Bring the dry cork to Kelda.","readyLine":"My daughter’s already at the top with the cork. You should’ve seen her run.","benefit":"Flush the brine out of the nursery."},
+     "steps":[
+       {"site":"toll_pier_shelf_dam","task":"Drive Brine belly from the tail gate south of the lodge.","line":"Two plugs hold back the flood. You can cover the top one with your thumb. The bottom one is the size of a fist.","choices":["Pull the top plug","Pull the bottom plug"],"retry":"Start small. The top plug will bleed off the pressure."},
+       {"site":"toll_pier_shelf_pot","task":"Check the cradle on the west bank.","line":"A single cork lies high and dry on the rim. A school of young trout is nosing upstream.","choices":["Lift out the cork"]}
+     ]},
+    {"quest":{"id":"shelf_mere","level":20,"npc":"shelf_neri","name":"Two ends of a race","xp":348,"gold":22,"icon":"fish","description":"Kelda • Race her, will you? I’ve a bad knee. Start at the sluice and meet her at the fish counter. She’ll ask who gets the dry strip by the gate. My sister wants a mint bed there. I could fit a grill.","returnNote":"Tell Kelda who won the race and what you chose.","readyLine":"She beat you by half a length. I saw it myself.","benefit":"Choose the permanent exchange at the fish counter."},
+     "steps":[
+       {"site":"toll_pier_shelf_sluice","task":"Start the cork race at the northern end of the fry run.","line":"A child’s hand grips the rail. She’s already leaning over the water.","choices":["Drop both corks · beat 10 seconds for 6 gold"]},
+       {"site":"toll_pier_shelf_board","task":"Race south to the fish counter.","line":"The corks bob beside the counter.","choices":["Catch your cork"]},
+       {"site":"toll_pier_shelf_board","task":"At the fish counter, choose a permanent exchange.","line":"She’s sitting on the counter swinging her legs. ‘Auntie says she’ll give us mint for every brook trout we bring. Mum says she’ll cook it for us.’","choices":["Plant mint · trade a trout for mint","Fit the grill · trade a trout for a skewer"]}
      ]}
   ],
+  "mere":{"seconds":10,"prize":6,"win":"You had her by a length. Take your six gold and give her another go tomorrow.","source":"millrace","water":{"name":"Lantern Mere","pulls":[1,-1,2,1],"marks":2,"land":1,"releaseXP":2},"night":["The grain boat pushed the sea right back up the run.","With the lamps hooded the pilots missed the turn. A boat struck the gate."],"rank":2,"give":"Fishing 2 · give one spare brook trout","offers":[{"item":"brook","gift":"mint","line":"Her aunt planted mint along the bank. Bring a spare brook trout to the fish counter for river mint."},{"item":"brook","gift":"brook_skewer","line":"Kelda fitted the grill. Bring a spare brook trout to the fish counter for a cooked skewer."}]},
   "yard":{"night":["The grain crew brought us wick. Look at the press.","The neighbours left what they could under the hatch."],"hunt":"Pine Hunter · follow the tracks to the chimney","panes":["lit","shaded"],"dial":"Left %s · middle %s · right %s","loss":15,"nets":["The nets held. The crew sends your full fee.","The net menders took 15 gold from your fee."],"offers":[{"item":"bat_wing","gift":"sage","line":"The birds get the wings. Bring three spare bat wings to the dipping tray for wild sage."},{"item":"wolf_haunch","gift":"mint","line":"The pilot loads a string of smoked meat. Three spare wolf haunches at the tray will buy river mint."}],"rate":3,"pay":"Trade %d %s for %s","need":"%d of %d spare. Supplies promised to other jobs stay in your bag."},
   "bell":{
     "slot":"neck",
-    "guards":{"toll_pier_shelf_roosting":"shelf_soot","toll_pier_shelf_cagelet":"shelf_pitch","toll_pier_shelf_tack":"shelf_warden","toll_pier_shelf_cleat":"shelf_hound","toll_pier_shelf_cage":"shelf_beak","toll_pier_shelf_drum":"shelf_press"},
+    "guards":{"toll_pier_shelf_dam":"shelf_brine","toll_pier_shelf_roosting":"shelf_soot","toll_pier_shelf_cagelet":"shelf_pitch","toll_pier_shelf_tack":"shelf_warden","toll_pier_shelf_cleat":"shelf_hound","toll_pier_shelf_cage":"shelf_beak","toll_pier_shelf_drum":"shelf_press"},
     "opening":["Your grain crew saw a fresh brass print on the east scale this morning.","With the fire hooded, the only sound was the west bell. The clapper’s been wrapped in felt since spring."],
     "charts":["The pilot lost her charts on the way up. We’ll have to listen through the wind.","The pilot’s charts identify the watch that sent the call."],
     "sources":["Wind off the reef","Pilot’s watch notes"],

@@ -169,6 +169,39 @@ func place(land, site: Dictionary) -> void:
 			c.beam(Vector3(-1.55, 4.53, 0.), Vector3(1.55, 4.53, 0.), .118, OAK)
 			for j in 6:
 				c.slab(Vector3(j * .42 - 1.05, 3.47, .21 + .22 * sin(j)), Vector3(.445, 2., .06), IVORY if j in [1, 4] else LACQUER)
+		"weir", "dam", "sluice":
+			for j in 13:
+				var x := (j - 6) * .27
+				var top := 1.29 + .14 * sin(j * 4.)
+				c.beam(Vector3(x, -.09, 0.), Vector3(x, top, 0.), .091, OAK, .068)
+				c.beam(Vector3(x, top, 0.), Vector3(x, top + .18, 0.), .069, IVORY if j % 2 else BRASS, .026)
+			for y in [.33, 1.08]:
+				c.slab(Vector3.UP * y, Vector3(3.6, .141, .24), LACQUER)
+			if key != "weir":
+				c.slab(Vector3.UP * 1.39, Vector3(1.24, 2.38, .32), OAK)
+				for j in 6:
+					c.slab(Vector3(0., 1.89, .31), Vector3(1.46, .091, .114), BRASS, 0., PI * j / 6.)
+		"float", "pot":
+			for j in 14:
+				var a := TAU * j / 14.
+				c.slab(Vector3(.843 * sin(a), .51, .843 * cos(a)), Vector3(.34, 1.05, .087), OAK, a)
+			for j in 5:
+				var y := .14 + j * .17
+				c.beam(Vector3.UP * y, Vector3.UP * (y + .072), .884, ROPE, .882, 14)
+			c.beam(Vector3.UP * .75, Vector3.UP * .83, .817, "428e95", .81, 14)
+			for j in 8:
+				var p := Vector3(.56 * sin(j * 2.4), .85, .56 * cos(j * 2.4))
+				c.crag(p, Vector3(.169, .13, .132) if key == "float" else Vector3(.22, .125, .072), [BRASS, IVORY] if key == "float" else ["b2cbbe", "6596a3"])
+		"board":
+			for j in [-1., 1.]:
+				c.beam(Vector3(1.86 * j, -.11, 0.), Vector3(1.86 * j, 3.11, 0.), .12, OAK)
+			for j in 13:
+				c.slab(Vector3((j - 6) * .337, 2.86, 0.), Vector3(2.66, .121, .337), LACQUER if j % 2 else "468581", PI * .5, .21)
+			c.slab(Vector3.UP * 1.13, Vector3(3.98, .14, 1.12), OAK)
+			for j in 8:
+				var p := Vector3(.419 * j - 1.45, 1.27, 0.)
+				c.crag(p, Vector3(.151, .218, .48), ["759999", "d7dbbe"])
+				c.slab(p + Vector3(0., .082, .51), Vector3(.37, .062, .27), LACQUER)
 		"wick", "tray":
 			if key == "wick":
 				_shed(land)

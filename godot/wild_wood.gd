@@ -20,6 +20,9 @@ var _wheel: MeshInstance3D
 var _bridges := []
 var _spouts := {}
 var _sprout: MeshInstance3D
+var _smoke: CPUParticles3D
+var _canopy: MeshInstance3D
+var _goods := {}
 
 
 func _house(land, side: int, ridge := false) -> void:
@@ -96,6 +99,12 @@ func refresh(state: Dictionary) -> void:
 		return
 	var moved: bool = state.stage == 3 and state.route == 2
 	var access: int = -int(state.side) if moved else int(state.side)
+	if is_instance_valid(_smoke):
+		_smoke.emitting = state.get("smoke", 0) > 0
+	if is_instance_valid(_canopy):
+		_canopy.visible = state.get("stall", false)
+	for i in _goods:
+		_goods[i].visible = state.get("batch", 0) == i
 	for index in _spouts:
 		_spouts[index].visible = state.get("water", 0) == index
 	for deck in _bridges:
@@ -163,8 +172,73 @@ func place(land, site: Dictionary) -> void:
 		_bridges.append(Salt.add(land, deck, Vector3(site.x, at.y, site.z)))
 		c.beam(Vector3.ZERO, Vector3.UP * 1.37, .19, BARK)
 		c.slab(Vector3.UP * 1.13, Vector3(1.53, .43, .18), PINE)
-	elif key in ["pool", "pail", "cup"]:
-		var r := 1.08 if key == "pool" else .46
+	elif key in ["smoker", "split_hive", "kettle"]:
+		for i in 7:
+			var radius := .58 + .17 * sin(i * .47)
+			var foot := Vector3.UP * (i * .19)
+			c.beam(foot, foot + Vector3.UP * .17, radius, "cb923a" if key == "split_hive" else TAR if key == "kettle" else "a05134", radius, 11)
+		if key == "split_hive":
+			c.slab(Vector3(0., .52, .71), Vector3(.46, .14, .14), BARK)
+			c.slab(Vector3(0., 1.41, 0.), Vector3(1.82, .12, 1.61), BARK, .08, .12)
+			_smoke = CPUParticles3D.new()
+			var cloud := SphereMesh.new()
+			cloud.radius = .22
+			cloud.height = .38
+			cloud.radial_segments = 7
+			cloud.rings = 4
+			var haze := StandardMaterial3D.new()
+			haze.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			haze.albedo_color = Color(.8, .78, .67, .27)
+			cloud.material = haze
+			_smoke.mesh = cloud
+			_smoke.amount = 9
+			_smoke.lifetime = 1.9
+			_smoke.gravity = Vector3(.32, .61, -.18)
+			_smoke.direction = Vector3.UP
+			_smoke.initial_velocity_min = .58
+			_smoke.initial_velocity_max = .86
+			_smoke.emitting = false
+			_smoke.position = at + Vector3(0., .53, .97)
+			land._scenery(_smoke)
+		elif key == "smoker":
+			c.beam(Vector3.UP * 1.28, Vector3.UP * 1.83, .59, BRASS, .19)
+		else:
+			c.beam(Vector3.UP * 1.29, Vector3.UP * 1.32, .54, "d8942b", .54, 12)
+			c.beam(Vector3.UP * 1.21, Vector3(.58, 2.19, .27), .066, PINE)
+	elif key in ["mesh", "shuttle", "windfall"]:
+		for s in [-1., 1.]:
+			c.beam(Vector3(s, -.21, 0.), Vector3(s, 2.18, 0.), .108, OAK)
+		for i in 8:
+			var y := 2.05 - .17 * i
+			c.rope(Vector3(-1., y, 0.), Vector3(1., y, 0.), .45, .035, ROPE)
+			if key == "windfall":
+				var x := .22 * i - .77
+				c.crag(Vector3(x, 1.31 + .39 * x * x, .09), Vector3(.19, .17, .185), ["bb3e26","eb9732"])
+			else:
+				c.beam(Vector3(.236 * i - .83, .34, .02), Vector3(.236 * i - .83, 2., .02), .021 if key == "mesh" else .078, PINE)
+	elif key in ["wrap", "table", "parcel"]:
+		for s in [-1., 1.]:
+			c.slab(Vector3(1.22 * s, .59, 0.), Vector3(.14, 1.18, 1.16), BARK)
+		c.slab(Vector3.UP * 1.16, Vector3(2.87, .17, 1.33), OAK)
+		if key == "table":
+			var shade := Carving.new("stall canopy")
+			for s in [-1., 1.]:
+				shade.beam(Vector3(1.37 * s, .01, -.51), Vector3(1.37 * s, 3.25, -.51), .107, BARK)
+			for i in 11:
+				shade.slab(Vector3(.356 * i - 1.78, 3., .21), Vector3(2.74, .156, .368), "c26028" if i % 2 else ROPE, PI * .5, .17)
+			_canopy = Salt.add(land, shade, at)
+			for n in [1, 2]:
+				var stock := Carving.new("batch" + str(n))
+				for i in 7:
+					var base := Vector3(.346 * i - 1.04, 1.25, 0.)
+					stock.beam(base, base + Vector3.BACK * .43, .159, "ec9834" if n == 1 else ROPE, .154, 12)
+					stock.beam(base + Vector3.BACK * .43, base + Vector3.BACK * .45, .068, BARK)
+				_goods[n] = Salt.add(land, stock, at)
+		else:
+			c.slab(Vector3.UP * 1.49, Vector3(1.17, .47, .74), ROPE)
+			c.slab(Vector3.UP * 1.49, Vector3(.12, .51, .79), "8b4334")
+	elif key in ["pool", "pail", "cup", "retting"]:
+		var r := 1.08 if key in ["pool", "retting"] else .46
 		for i in 12:
 			var a := TAU * i / 12.
 			c.slab(Vector3(r * sin(a), .46, r * cos(a)), Vector3(r * .493, .92, .126), TAR if r > 1. else BRASS, a)
