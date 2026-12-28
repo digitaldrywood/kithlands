@@ -45,24 +45,14 @@ func TestPilotSoloTalents(t *testing.T) {
 	}
 
 	for path, name := range append(p.f.talentFrame("alden").Trees, "hybrid") {
-		for _, schedule := range []string{"live", "prototype"} {
+		for _, schedule := range []string{"live", "prototype", "early"} {
 			for _, reaction := range []string{"dodge", "miss"} {
 				t.Run(name+"/"+schedule+"/"+reaction, func(t *testing.T) {
-					g := testGame(t)
-					g.chooseFounder = true
-					f, err := g.newField(fieldShared, p.path)
-					if err != nil {
-						t.Fatal(err)
-					}
-					if schedule == "prototype" {
-						levels := f.rules.Levels
-						prototypeTalentLevels(t, f)
-						f.rules.Levels = levels
-					}
-					c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, low: 100, dodgeWarnings: true, provisioned: true}
-					soloTalentBuild(c, path)
+					c := earnedTalentCamp(t, p.path, schedule)
+					c.dodgeWarnings, c.provisioned = true, true
+					earnedTalentBuild(c, "alden", path)
 					v := c.f.talentFrame("alden")
-					if schedule == "prototype" && (v.Spent != 1 || v.TechniqueRank != 0) || schedule == "live" && (v.Spent != 21 || v.TechniqueRank != 2) {
+					if schedule != "live" && (v.Spent != 1 || v.TechniqueRank != 0) || schedule == "live" && (v.Spent != 21 || v.TechniqueRank != 2) {
 						c.fail("unexpected level ten budget or technique rank")
 					}
 					soloTalentHook(c, reaction == "miss")
@@ -72,8 +62,31 @@ func TestPilotSoloTalents(t *testing.T) {
 	}
 }
 
-func soloTalentBuild(c *campaign, path int) {
-	view := c.f.talentFrame("alden")
+func earnedTalentCamp(t *testing.T, path, schedule string) *campaign {
+	t.Helper()
+	g := testGame(t)
+	g.chooseFounder = true
+	f, err := g.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if schedule != "live" {
+		levels := f.rules.Levels
+		prototypeTalentLevels(t, f)
+		if schedule == "early" {
+			b := &f.rules.Mastery.Trees
+			b.Techniques.Steps[0] = levels[13]
+			if err := b.checkTechniques(f.heroes); err != nil {
+				t.Fatal(err)
+			}
+		}
+		f.rules.Levels = levels
+	}
+	return &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, low: 100}
+}
+
+func earnedTalentBuild(c *campaign, id string, path int) {
+	view := c.f.talentFrame(id)
 	budget := view.Available
 	if !view.AtCamp || budget < 1 || view.Spent != 0 {
 		c.fail("cannot allocate earned talents")
@@ -84,28 +97,28 @@ func soloTalentBuild(c *campaign, path int) {
 			c.fail("locked " + choice.Name + " " + choice.Reason)
 		}
 		c.turn(choice.Action)
-		view = c.f.talentFrame("alden")
+		view = c.f.talentFrame(id)
 		if view.Spent != spent+1 {
 			c.fail("failed to purchase " + choice.Name)
 		}
-		if view.Spent == techniquePoints {
+		if view.Spent == techniquePoints && view.TechniqueRank > 0 {
 			c.turn(view.Techniques[path%2].Action)
-			view = c.f.talentFrame("alden")
+			view = c.f.talentFrame(id)
 			if !view.Techniques[path%2].Learned {
 				c.fail("failed to learn technique")
 			}
 		}
 	}
-	if _, rank := c.f.activeTechnique(0); rank != 0 {
+	if _, rank := c.f.activeTechnique(0); len(c.v.Party) == 1 && rank != 0 {
 		c.fail("group technique active on solo hero")
 	}
 	var learned []string
-	for _, row := range c.f.abilityRoadmap("alden") {
+	for _, row := range c.f.abilityRoadmap(id) {
 		if row.Learned && row.Kind != "talent" {
 			learned = append(learned, row.Name)
 		}
 	}
-	c.t.Logf("level %d training %d points %d technique rank %d skills %v", c.v.Level, view.XP, view.Spent, view.TechniqueRank, learned)
+	c.t.Logf("%s level %d training %d points %d technique rank %d skills %v", id, c.f.heroLevel(id), view.XP, view.Spent, view.TechniqueRank, learned)
 }
 
 func soloTalentHook(c *campaign, miss bool) {

@@ -31,7 +31,7 @@ The table reports one simulated level-60 primary cast at half party health on a 
 
 From server run `KITHLANDS_SOLO_TALENTS=1 go test ./cmd/mill_preview -count=1 -run '^TestPilotSoloTalents$' -v`. Seed 101 starts a fresh Alden Mill Warden, completes the bakery, origin, watch, class lesson, regional supply and winter roads, then returns to vote for the family watch. The vote reached 1,190 XP and level 10 at 1,712.8 simulated seconds. After testing the ferry and repairing the alarm, the pilot saved at camp with 1,247 XP and all talent points unspent. This isolates the effect of allocating points at level 10. It does not measure how spending them earlier changes leveling.
 
-The route to that save took 1,813.8 seconds, including 1,112.3 moving outside combat, 320.4 in combat and 381.1 on everything else. The pilot covered 5,202 m in short movement steps, entered 53 encounters, used three rations, fell to a minimum 58% HP and had zero downs. The server clock excludes human reading and navigation decisions. The 16 replays below all fork from the same save and do not add unique playtime.
+The route to that save took 1,813.8 seconds, including 1,112.3 moving outside combat, 320.4 in combat and 381.1 on everything else. The pilot covered 5,202 m in short movement steps, entered 53 encounters, used three rations, fell to a minimum 58% HP and had zero downs. The server clock excludes human reading and navigation decisions. The 24 replays across three schedules all fork from the same save and do not add unique playtime.
 
 Each build spent all available points at camp and challenged the level 10 Hookmaster using active skills. The pilot alternates pilings, avoids the incoming chain and attacks during openings. The delayed response stands in the first impact, then resumes dodging. Times below run from challenge start to defeat, including movement to the first piling.
 
@@ -43,6 +43,30 @@ Each build spent all available points at camp and challenged the level 10 Hookma
 | Hybrid | 18.6 / 19.5 | 26.0 / 26.9 | 42% / 41% |
 
 Clean runs kept full HP with no potion. Taking the first impact cost one potion and a third opening. The live budget was 21 points with two earned technique ranks. The proposal gave one point and no technique ranks. Techniques need a full party to activate. The eight other learned entries stayed the same. With one point, the proposed hybrid starts identically to Fortress. These results cover one timing puzzle and one class. The level 12 and 15 Reckoning enemies require a trio, so there is no equivalent solo comparison there.
+
+## Earned party comparison
+
+From server run `KITHLANDS_PARTY_TALENTS=1 go test ./cmd/mill_preview -count=1 -timeout=25m -run '^TestPilotPartyTalents$' -v`. The fresh seed 2048 route visits all nine origins, finishes the roads, brings Alden, Rook and Mira to the Confluence, then completes Second Tide before doing contract rounds. The usual prepared pilgrimage completes two contract rounds earlier and arrives at High Water at level 14. Delaying those assignments lets all three heroes meet its opening enemies at level 12.
+
+Each camp save holds unspent points. Three independent copies buy all available ranks down the first tree, continue into the next tree when the first is complete, and choose the first technique if eligible. The pilot fights from spread formation with the same gear and companion orders. The original party continues to the next save without taking XP, drops or upgrades from either comparison.
+
+The level 12 save has 2,737 company XP and 2,733 training on each hero. All three could spend 36 points and learn rank two of their technique on the live schedule. The proposal gave each hero three points and no technique. The table separates the first six encounters at equal levels from the full High Water run, which reached level 13. Combat times exclude movement outside combat.
+
+| Encounter set | Live / proposed combat (s) | Live / proposed tank damage taken | Live / proposed minimum party HP |
+| --- | --- | --- | --- |
+| High Water opening | 46.8 / 51.9 | 94 / 92 | 59% / 54% |
+| Entire High Water | 163.9 / 190.8 | 379 / 473 | 59% / 54% |
+| Black Flood replay | 150.6 / 193.1 | 350 / 673 | 86% / 63% |
+
+Three contract rounds brought the company to level 15 at 5,250 XP. The heroes still had 4,321, 4,472 and 4,637 training, all level 14. The first Black Flood clear raised those totals to 5,478, 5,622 and 5,780. Only the replay qualifies as a level 15 comparison. Each hero could spend 51 points and learn rank three on the live schedule. The proposal allowed six points. Spending four satisfies the minimum for a technique, but the proposed training requirement is still level 16.
+
+The route to the final camp save took 7,709.6 simulated seconds, including 4,532.3 moving outside combat and 1,753.5 in combat. The pilot recorded 358 encounters and zero downs. The six comparison runs also had zero downs and used no potions. Combat windows can merge or split as groups die at different speeds. The live Black Flood replay counted 17 separate windows and the proposal counted 14. Compare whole runs rather than dividing by those counts.
+
+### Earlier technique at level 14
+
+The early trial changes only the first technique threshold from level 16 to 14. The talent book requires its first threshold to follow the fourth point, earned at level 13. The level 10 solo fights and level 12 party departure are controls. All eight solo results and the High Water results matched the proposal exactly.
+
+At level 15 the earlier technique kept the six-point budget. The party used Turn the mill 16 times, Cinder rain once and Undertow once. Black Flood combat took 193.9 seconds compared with 193.1 using the original proposal. Tank damage fell from 673 to 657, minimum party HP stayed at 63%, and the party needed no potions or revives. The earlier unlock added a meaningful decision without removing the challenge in this run. A second trio and an alternate technique choice would help establish how much the reward varies across classes. These results cover one prepared trio and one seed.
 
 ## Compatibility cases
 
