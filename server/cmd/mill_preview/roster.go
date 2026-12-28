@@ -423,6 +423,7 @@ func (f *fieldSession) resetActions() {
 	f.Shield = 0
 	f.Pool = emberPool{}
 	f.Tide = nil
+	f.Dusk = nil
 	f.Haste = 0
 	delete(f.Cooldowns, "quickstep")
 	f.Target = ""
@@ -737,7 +738,12 @@ func (f *fieldSession) ability(s fieldSkill) fieldSkill {
 		s.Owner = i
 		hero = f.hero(f.Lineup[i])
 	}
-	return f.rankAbility(s, hero, i, f.activeLevel(), f.signatures())
+	s = f.rankAbility(s, hero, i, f.activeLevel(), f.signatures())
+	if d := f.stance(i, s.ID); d != nil {
+		s.Name, s.Description, s.AOE = d.Name, d.Description, d.Class == "anchor"
+		s.UpgradeName, s.UpgradeDescription = s.Name, s.Description
+	}
+	return s
 }
 
 func (f *fieldSession) rankAbility(s fieldSkill, hero fieldHero, i, level int, signature bool) fieldSkill {
@@ -1086,12 +1092,23 @@ func (f *fieldSession) castSlash(target *foeState) {
 		} else {
 			f.Shield = max(f.Shield, f.graniteDuration(tank))
 		}
+		before := target.HP
 		f.hit(target, tank, 8+f.power(), "slash")
+		if d := f.stance(tank, "slash"); d != nil && d.Class == "ward" && target.HP > 0 && target.HP < before && !f.elite(target) {
+			target.Stun = max(target.Stun, d.Seconds)
+		}
 	case "leech":
 		before := target.HP
 		f.hit(target, tank, f.eclipsePower(), "slash")
 		f.drainHealth(target, before-target.HP, (1+f.talent(tank, "siphon"))/3)
+		if d := f.stance(tank, "slash"); d != nil && d.Class == "leech" && before > target.HP {
+			f.Dusk = &duskHeal{Hero: f.Lineup[tank], Left: d.Seconds, Amount: max(1, (before-target.HP+1)/3)}
+		}
 	default:
+		if f.stance(tank, "slash") != nil {
+			f.hit(target, tank, f.crescentPower(), "slash")
+			return
+		}
 		for j := range f.Foes {
 			e := &f.Foes[j]
 			if e.dist(f.Members[tank]) <= 2.55 && f.mesh.clear(e.point, f.Members[tank]) {
@@ -1140,6 +1157,12 @@ func (f *fieldSession) checkExpedition(s *expedition) error {
 	for id, v := range s.ReserveVitals {
 		if !s.Unlocked[id] || f.hero(id).ID == "" || v.HP < 1 || v.Mana < 0 || v.Mana > 100 {
 			return errors.New("invalid reserve vitals")
+		}
+	}
+	if p := s.Dusk; p != nil {
+		d := f.drills["leech"]
+		if d == nil || !s.Unlocked[p.Hero] || s.Lineup[tank] != p.Hero || s.Marks["done:"+d.Quest.ID+"_"+p.Hero] == 0 || p.Left <= 0 || p.Left > d.Seconds || p.Amount < 1 || p.Amount > 1000 {
+			return errors.New("invalid delayed Eclipse heal")
 		}
 	}
 	if p := s.Tide; p != nil {

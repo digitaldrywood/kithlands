@@ -310,7 +310,28 @@ func _run() -> void:
 		view.swap.pressed.emit()
 		assert(view.active_tree == 1 and view.selected == 3 and view.options[3].is_visible_in_tree())
 		hero.id += "b"
-	assert(not view.review_button.visible and not view.review)
+	assert(not view.review_button.visible and not view.review and not view.stance_button.visible)
+	for bounds in [Vector2(948, 490), Vector2(332, 463)]:
+		host.size = bounds
+		var trained := hero.duplicate(true)
+		trained.talents.conversion = {"mode":"rebuild", "open":"trial-token"}
+		trained.talents.stance = {"name":"Keel strike", "original":"Crescent", "chosen":false, "effect":"Hit one foe for Crescent’s damage and generate twice its threat. No sweep.", "switch":"stance-token"}
+		view.refresh(trained)
+		for frame in 5:
+			await process_frame
+		assert(view.stance_button.visible and view.stance_button.text == "Use Keel strike")
+		assert(view.stance_note.text.contains("Crescent selected"))
+		assert(view.stance_note.position.y > view.refund.get_rect().end.y)
+		assert(view.stance_note.get_rect().end.y <= view.stance_button.position.y)
+		assert(view.stance_button.get_rect().end.y <= view.review_button.position.y)
+		view.stance_button.pressed.emit()
+		assert(commands[-1] == "stance-token")
+		trained.talents.stance.chosen = true
+		trained.talents.stance.erase("switch")
+		view.refresh(trained)
+		assert(view.stance_button.disabled and view.stance_note.text.contains("Keel strike selected"))
+		view.refresh(hero)
+		assert(not view.stance_button.visible and not view.stance_note.visible)
 	if OS.has_environment("KITHLANDS_CAMP_FIXTURE"):
 		var fixture: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("KITHLANDS_CAMP_FIXTURE")))
 		for bounds in [Vector2(948, 490), Vector2(430, 640), Vector2(332, 463)]:

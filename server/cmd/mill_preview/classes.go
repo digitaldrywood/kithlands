@@ -74,7 +74,14 @@ func (f *fieldSession) classEffect(i int) classEffect {
 		h := f.hero(f.Lineup[i])
 		for _, c := range h.Classes {
 			if c.ID == h.ClassID {
-				return c.effect
+				effect := c.effect
+				if h.ClassID == "anchor" {
+					if d := f.stance(i, "slash"); d != nil {
+						effect.Radius *= 1 - float64(d.Percent)/100
+						effect.Seconds += d.Seconds
+					}
+				}
+				return effect
 			}
 		}
 	}

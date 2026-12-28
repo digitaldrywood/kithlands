@@ -1,0 +1,94 @@
+{
+  "masterDrills":"vale", "areas":[], "sites":[{"id":"drill_north_gate","kind":"search","name":"North sally port","x":59,"z":-10},{"id":"drill_south_gate","kind":"search","name":"South sally port","x":68,"z":10},{"id":"drill_ravenglass","kind":"search","name":"Ravenglass toll arch","x":0,"z":36},{"id":"twin_west","kind":"search","name":"Slate tip","x":40,"z":-28},{"id":"twin_east","kind":"search","name":"Chalk tip","x":50,"z":-28}], "blocks":[],
+  "patrols":[
+    {"id":"plank_hound","kind":"wolf","name":"Boarding hound","x":1,"z":-36,"to_x":1,"to_z":-36,"level":20,"livery":"a05736","bonusHP":105,
+     "opener":{"name":"Rake the planks","warning":"Step out of the hound’s path.","windup":2.4,"radius":2,"reach":3.6,"recovery":1.7}},
+    {"id":"plank_slinger","kind":"goblin","name":"Hook slinger","x":9,"z":-36,"to_x":9,"to_z":-36,"level":20,"livery":"ede0c2","bonusHP":145,
+     "opener":{"name":"Boarding hook","warning":"Close under guard. Strike before your shield drops.","windup":2.8,"radius":2.3,"reach":6,"recovery":1.5}},
+    {"id":"twin_slate","kind":"slime","name":"Slate twin","x":40,"z":-28,"to_x":40,"to_z":-28,"level":20,"livery":"8194ae","bonusHP":135,
+     "opener":{"name":"Splitting seam","warning":"Daze Slate, then strike the stunned twin.","windup":2.8,"radius":2.2,"reach":5,"recovery":1.3}},
+    {"id":"twin_chalk","kind":"slime","name":"Chalk twin","x":50,"z":-28,"to_x":50,"to_z":-28,"level":20,"livery":"efd7a1","bonusHP":145,
+     "opener":{"name":"Chalk burst","warning":"Strike inside the ring in the last 0.7 seconds.","windup":3,"radius":3.2,"reach":4.5,"recovery":1.3}},
+    {"id":"glass_whistle","kind":"goblin","name":"The first voice","x":0,"z":36,"to_x":0,"to_z":36,"level":20,"livery":"994357","bonusHP":90,
+     "opener":{"name":"Wandering curse","warning":"Leave the ring and stay on the bridge.","windup":3,"radius":2.4,"reach":6,"recovery":2}},
+    {"id":"glass_echo","kind":"goblin","name":"The answering voice","x":2,"z":36,"to_x":2,"to_z":36,"level":20,"livery":"4558ae","bonusHP":118,
+     "opener":{"name":"Binding curse","warning":"Hold your ground in the ring with Bulwark.","windup":3,"radius":3.4,"reach":6,"recovery":2}},
+    {"id":"iron_key","kind":"goblin","name":"Key thief","x":59,"z":-1,"to_x":59,"to_z":-1,"level":20,"livery":"bc802d","bonusHP":65},
+    {"id":"iron_sapper","kind":"goblin","name":"Chain cutter","x":68,"z":-2,"to_x":68,"to_z":-2,"level":20,"livery":"6ea2ae","bonusHP":95}
+  ],
+  "drills":[
+    {
+      "class":"cleave", "skill":"slash","name":"Keel strike","percent":100,
+      "description":"Hit one foe for Crescent’s damage and generate twice its threat. No sweep.",
+      "original":"Crescent",
+      "quest":{
+        "id":"single_file","name":"One board wide","npc":"warden","level":20,"icon":"armor","to":"crossing","goal":2,"xp":85,"gold":32,
+        "partyGuide":"Mill Warden · Elin’s shield drill",
+        "description":"Elin • The ferryman’s got his gangplank across Pilgrim’s Crossing. Our lot tried to rush it yesterday. Three came back with hooks through their coats. The slinger’s hound will follow you anywhere. Bring it to the west bank first. Then get your shield up and walk that hook right back to its owner.",
+        "objective":"Draw the hound west of the bridge midpoint. Use {skill} before the slinger joins, then defeat it.",
+        "returnNote":"Report to Elin in Hearthvale for your shield lesson.",
+        "readyLine":"So the hound came all the way across? I owe the ferryman a copper. Here, turn your wrist. Catch one shield on the rim like that and I promise you its owner will forget all about the folk behind you.",
+        "benefit":"Learn Keel strike. At camp, switch Crescent’s sweep to a single strike with double threat.",
+        "coda":"The gangplank is clear. Open Talents at camp to change how Crescent works in a full party."
+      },
+      "steps":[
+        {"id":"plank_hound","site":"crossing","hint":"Bring the hound west of the midpoint. Hit it with {skill} while the slinger stays out.","success":"Elin • That’s far enough. Finish the hound here.","retry":"Elin • Wait for the hound on the west bank. Cross early and they’ll have you between them."},
+        {"id":"plank_slinger","site":"slate_pass","hint":"Close on the hook slinger east of the bridge. Hit with {skill} while Bulwark holds, then defeat him.","success":"Elin • You’re inside his reach. Keep him there!","retry":"Elin • Raise Bulwark as you close, then strike while your shield is up."}
+      ]
+    },
+    {
+      "class":"ward","skill":"slash","name":"Seam breaker","original":"Granite fist","percent":25,"seconds":1,
+      "description":"Granite fist deals 25% less damage. Stagger ordinary enemies for 1 second, delaying their casts.",
+      "quest":{
+        "id":"dust_twins","name":"The twins in the spoil","npc":"shaft","level":20,"icon":"armor","to":"twin_west","goal":2,"xp":85,"gold":32,
+        "partyGuide":"Stonebreaker · Linn’s timing drill",
+        "description":"Linn • I used to send lads down to split stone at that southern cut. These days the stone gets up and chases them. Slate’s the one to the west. Stop him mid-swing and crack him while he’s still seeing stars. His brother Chalk needs a lighter touch. Wait till he’s about to hit you, then let your knuckles take the blow.",
+        "objective":"Stop Slate’s cast with Daze and strike before he recovers.",
+        "returnNote":"Tell Linn at the shaft how you broke the twins.",
+        "readyLine":"There’s chalk dust down your sleeve and none in your teeth. You’ve got the timing. Try turning the hammer over next time. The flat won’t bite as deep, but you’ll set a man back on his heels.",
+        "benefit":"Learn Seam breaker. At camp, trade a quarter of Granite fist’s damage for a short stagger.",
+        "coda":"Linn sent the cutters down the southern bank. Seam breaker is available in Talents at camp."
+      },
+      "steps":[
+        {"id":"twin_slate","site":"twin_west","hint":"South of Linn, Daze Slate mid-cast. Use {skill} while he’s stunned. Defeat Slate.","success":"Linn • Hear that crack? Finish him off!","retry":"Linn • Daze only once Slate starts a cast. Follow up with a strike before the stun ends."},
+        {"id":"twin_chalk","site":"twin_east","hint":"Go east to Chalk. In the last 0.7 s of his cast, use {skill} inside the ring. Defeat him.","success":"Linn • You caught that one square. Break the rest!","retry":"Linn • Step inside the ring. Strike just before the cast lands. Let your fist block the blow."}
+      ]
+    },
+    {
+      "class":"leech","ground":{"x":0,"z":36,"w":6,"d":3.2},"skill":"slash","name":"Long dusk","original":"Eclipse","percent":25,"seconds":2,
+      "description":"Eclipse deals 25% less damage. After 2 seconds, regain another third of the damage dealt as health.",
+      "quest":{
+        "id":"third_whistle","name":"Who answered Nell?","npc":"warden","level":20,"icon":"armor","to":"drill_ravenglass","goal":2,"xp":85,"gold":32,
+        "partyGuide":"Dusk Knight · The bridge watch",
+        "description":"Elin • Two short whistles, one long. My brother and Nell have used that signal since they could put their lips together. Last night at Ravenglass the river whistled back. Twice. Nell lost a boot running from the first curse. The second caught her in the back. Find out who’s down there, would you?",
+        "objective":"Hold Ravenglass Bridge through both curses. Dodge the first. Guard against the second.",
+        "returnNote":"Take the river whistle back to Elin in Hearthvale.",
+        "readyLine":"Look at that. Two reeds, tucked one inside the other. A second voice for every breath you take. I’ve seen a knight draw strength that way. Take a little on the stroke and leave a little for later.",
+        "benefit":"Learn Long dusk. Trade a quarter of Eclipse’s damage for a second, delayed heal.",
+        "coda":"Nell keeps both boots dry on the watch now. Long dusk is available in Talents at camp."
+      },
+      "steps":[
+        {"id":"glass_whistle","site":"drill_ravenglass","hint":"At Ravenglass, draw the first voice’s curse. Dodge onto the bridge before it lands. Defeat the voice.","success":"Nell • Keep the bridge! Another voice is answering.","retry":"Nell • Wait for the ring. When the curse lands, be on the bridge and outside the circle."},
+        {"id":"glass_echo","site":"drill_ravenglass","hint":"Stay on the bridge. Raise Bulwark inside the second curse and hold until it lands. Defeat the voice.","success":"Nell • That’s both voices. Take that whistle to Elin!","retry":"Nell • Stand on the bridge inside the ring. Raise Bulwark during the cast and let it hit your shield."}
+      ]
+    },
+    {
+      "class":"anchor","skill":"slash","name":"Short chain","original":"Lockdown","percent":30,"seconds":1,
+      "description":"Lockdown’s radius shrinks to 2.8 m. Hold enemies for 1 extra second.",
+      "quest":{
+        "id":"two_ports","name":"The chain beneath the yard","npc":"warden","level":20,"icon":"guard","to":"drill_north_gate","goal":2,"xp":85,"gold":32,
+        "partyGuide":"Ironbound · Brokenwatch prison",
+        "description":"Elin • We took a key off a man at Brokenwatch and put him behind bars. Turns out he had a second one. He’s making for the north door. Catch him fast. His friend’s got a saw on the south chain. Let that one get close enough to the door for the grate to catch his coat. Then pin him.",
+        "objective":"Stop the key thief before the north door. Pin the chain cutter in the last five metres before the south door.",
+        "returnNote":"Bring both keys to Elin in Hearthvale.",
+        "readyLine":"I’ll have those melted down. Take a few links from the south gate. Shorten the loop on your own chain and it’ll hold a little longer. Mind how close you stand.",
+        "benefit":"Learn Short chain. At camp, trade some of Lockdown’s radius for a longer restraint.",
+        "coda":"The prisoners are back behind bars. Short chain is available in Talents at camp."
+      },
+      "steps":[
+        {"id":"iron_key","site":"drill_north_gate","speed":2.35,"hint":"Pursue the key thief at Brokenwatch. Use {skill} before he reaches the north gate and defeat him.","success":"Elin • That’s the key! Take him down.","retry":"Elin • Cut across the yard. If he slips through, wait for him to come back."},
+        {"id":"iron_sapper","site":"drill_south_gate","speed":2.1,"window":5,"hint":"Chase the chain cutter down the east wall. Use {skill} within 5 m of the south gate, then defeat him.","success":"Elin • The grate caught his coat! Finish the fight.","retry":"Elin • Let him come within five metres of the south gate. Watch the distance on your target."}
+      ]
+    }
+  ]
+}

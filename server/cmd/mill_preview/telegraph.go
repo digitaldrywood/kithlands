@@ -99,6 +99,7 @@ type impactSequence struct {
 	healing      int
 	intercede    float64
 	rippleSpent  bool
+	duskSpent    bool
 	woundUntil   float64
 	deepUntil    float64
 	diseaseUntil float64
@@ -218,6 +219,9 @@ func (party *impactParty) blast(f *fieldSession, e *foeState, shield float64) (d
 	var exposed [enemyID]bool
 	dodged, blocked := e.Marked, uint8(0)
 	elapsed := impactTick(e.Remaining)
+	if f.Dusk != nil {
+		party.previewDusk(f, elapsed)
+	}
 	count := 0
 	for j := range f.Progress.Size {
 		if party[j].netLoss() < f.Progress.HP[j]+party[j].healing && f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {

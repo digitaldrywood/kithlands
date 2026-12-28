@@ -120,6 +120,7 @@ func (f *fieldSession) masteryView(id string) masteryView {
 	}
 	if slices.Contains(f.Lineup[:f.Progress.Size], id) {
 		v.Talents = f.talentFrame(id)
+		v.Talents.Stance = f.learnedDrill(id)
 		if f.TalentPlan != nil {
 			f.TalentPlan.decorate(f, id, v.Talents)
 		}
@@ -129,6 +130,8 @@ func (f *fieldSession) masteryView(id string) masteryView {
 func (f *fieldSession) chooseMastery(action string) {
 	id, path, _ := strings.Cut(action, ":")
 	switch {
+	case strings.HasPrefix(path, "stance:"):
+		f.switchDrill(id, path)
 	case strings.HasPrefix(path, "book:"):
 		if f.TalentPlan != nil {
 			f.TalentPlan.command(f, id, strings.TrimPrefix(path, "book:"))

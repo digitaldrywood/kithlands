@@ -567,6 +567,7 @@ type fieldFrame struct {
 
 type foeState struct {
 	Trial       *eliteAttempt `json:"trial,omitempty"`
+	Drill       string        `json:",omitempty"`
 	LessonDuel  string        `json:",omitempty"`
 	LessonGuard string        `json:",omitempty"`
 	Moved       bool          `json:",omitempty"`
@@ -584,6 +585,7 @@ type foeState struct {
 }
 
 type expedition struct {
+	Dusk           *duskHeal              `json:"dusk,omitempty"`
 	TalentPlan     *talentPlan            `json:"talent_plan,omitempty"`
 	TrailHunt      *trailHunt             `json:"trail_hunt,omitempty"`
 	RecoveryUse    *savedSupply           `json:"recovery_use,omitempty"`
@@ -683,6 +685,8 @@ type fieldSession struct {
 	questBook         []questDef
 	classUtilities    map[string]classUtility
 	classLessons      []classLesson
+	drills            map[string]*masterDrill
+	drillTargets      map[string]*masterDrill
 	supplyLessons     []supplyLesson
 	watchShift        watchShiftDef
 	nursery           nurseryDef

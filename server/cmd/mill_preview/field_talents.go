@@ -379,6 +379,7 @@ type talentBook struct {
 	Classes    map[string]talentClass
 }
 type talentView struct {
+	Stance          *drillChoice       `json:"stance,omitempty"`
 	Conversion      *talentCampView    `json:"conversion,omitempty"`
 	ResetCost       int                `json:"reset_cost"`
 	NextResetCost   int                `json:"next_reset_cost"`
@@ -847,7 +848,7 @@ func (f *fieldSession) trainedValues(s fieldSkill) fieldSkill {
 }
 func (f *fieldSession) attackImpact(e *foeState, i, amount int, kind string) int {
 	amount = f.strikeAmount(e, i, amount, kind, true)
-	e.Threat[i] += f.damageThreat(i, amount)
+	e.Threat[i] += f.strikeThreat(i, amount, kind)
 	return amount
 }
 
@@ -889,6 +890,9 @@ func (f *fieldSession) strikeWithBalance(e *foeState, i, amount int, kind string
 	}
 	amount = f.damageAfterWeakness(amount, delay)
 	amount += f.scaleTalent(i, strikeDamage, amount, add, balance)
+	if d := f.stance(i, kind); d != nil && (d.Class == "ward" || d.Class == "leech") && amount > 0 {
+		amount = max(1, (amount*(100-d.Percent)+50)/100)
+	}
 	if trap := f.bracedTraps[e.ID]; amount > 0 && trap.braced(e) && !expiresBeforeImpact(e.Remaining, delay) {
 		return max(1, (amount*(100-trap.BracePercent)+50)/100)
 	}

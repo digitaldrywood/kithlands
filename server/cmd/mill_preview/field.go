@@ -214,6 +214,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initWild(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initMasterDrills(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initAlmanac(dir); err != nil {
 		return nil, err
 	}
@@ -345,6 +348,11 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 			}
 		}
 		f.Foes = append(f.Foes, foeState{fieldEnemy: fieldEnemy{point: p.point, ID: p.ID, Name: spec.Name, Kind: p.Kind, Level: p.Level, HP: hp, MaxHP: hp, Aggro: spec.Aggro}})
+	}
+	if f.drills != nil {
+		for i := range f.Foes {
+			f.holdDrill(&f.Foes[i])
+		}
 	}
 	f.prepareWatchBats()
 	f.prepareSnapclaws()

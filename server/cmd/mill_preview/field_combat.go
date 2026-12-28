@@ -493,6 +493,9 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 		f.challenge()
 		if !automatic {
 			f.guardLesson()
+			if f.drills != nil {
+				f.markDuskGuard()
+			}
 		}
 		f.events = append(f.events, fieldEvent{Actor: "0", Target: "0", Kind: "guard"})
 	case "potion":
@@ -524,12 +527,18 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 			f.castSpark(target, f.heroLevel(f.Lineup[i]), automatic)
 		}
 	case "slash":
+		if !automatic && f.drills != nil {
+			f.practiceStrike(id, target)
+		}
 		f.castSlash(target)
 		if !automatic && target != nil && before > target.HP {
 			f.lessonSkillHit(target, tank)
 		}
 	case "interrupt":
 		if target != nil {
+			if !automatic && f.drills != nil {
+				f.practiceStrike(id, target)
+			}
 			stun := max(target.Stun, f.dazeDuration(tank, target.Phase > 1))
 			target.Timer = f.dazeRecovery(target, stun)
 			target.Stun = stun
@@ -687,6 +696,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	e.endWindup()
 	if f.Target == e.ID {
 		f.Target = ""
+	}
+	if f.drills != nil && f.drillDefeat(e) {
+		return
 	}
 	if strings.HasPrefix(e.ID, "load_") {
 		f.cargoDefeat()
@@ -860,6 +872,7 @@ func (f *fieldSession) healValue(source, target, amount int, balance *talentFrac
 
 func (e *foeState) disengage() {
 	e.Trial = nil
+	e.Drill = ""
 	e.LessonDuel = ""
 	e.PairedQuest = ""
 	e.LootID = ""
@@ -984,6 +997,9 @@ func (f *fieldSession) attackTiming(phase fieldPhase, resonant bool) (fieldPhase
 
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
+	if f.drills != nil && f.holdDrill(e) {
+		return
+	}
 	if f.saltRunnerHeld(e.ID) {
 		e.HP, e.Chasing = 0, false
 		return
@@ -1130,6 +1146,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	}
 	victim := f.threatTarget(e, dt)
 	pos := f.Members[victim]
+	if f.drills != nil && f.breakout(e, dt) {
+		return
+	}
 	if e.Hits == 0 && e.Remaining <= 0 && f.runAlarm(e, dt) {
 		return
 	}
@@ -1253,6 +1272,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 		}
 		f.lessonImpact(e, cast, lessonGuard, blocked, dodged)
+		if f.drills != nil {
+			f.duskImpact(e, dodged, blocked)
+		}
 		if e.Trial != nil {
 			f.homelandElites[e.ID].impact(f, e, center)
 			return
@@ -1515,6 +1537,9 @@ func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast
 	}
 	amount = min(amount, f.Progress.HP[victim])
 	f.Progress.HP[victim] -= amount
+	if victim == tank && f.Progress.HP[victim] == 0 {
+		f.Dusk = nil
+	}
 	if heavy && amount > 0 && f.Progress.HP[victim] > 0 && f.Cooldowns["wound:"+f.Lineup[victim]] <= 0 {
 		if kind := f.inflictedBy(e, f.guarded(victim)); kind != "" {
 			key := kind + ":" + f.Lineup[victim]
@@ -1677,6 +1702,9 @@ func (f *fieldSession) fight(dt float64) {
 		restricted[i] = min(dt, f.Cooldowns["mana:"+f.Lineup[i]])
 	}
 	f.tickCooldowns(dt)
+	if f.Dusk != nil {
+		f.duskTick(dt)
+	}
 	if f.ReturningGrace > 0 {
 		f.ReturningGrace -= dt
 		if f.ReturningGrace <= 1e-9 {

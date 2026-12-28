@@ -85,6 +85,8 @@ var progress := Label.new()
 var description := Label.new()
 var learn: Button
 var refund: Button
+var stance_button: Button
+var stance_note := Label.new()
 var review_button: Button
 var review: VBoxContainer
 const DECISIONS := {
@@ -173,6 +175,13 @@ void fragment() {
 	review_button = _button(inspect, func(): ordered.emit(data.conversion.open))
 	review_button.add_theme_color_override("font_color", GREEN)
 	review_button.hide()
+	inspect.add_child(stance_note)
+	_label(stance_note, 15)
+	stance_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stance_note.add_theme_color_override("font_color", GREEN)
+	stance_note.hide()
+	stance_button = _button(inspect, _change_stance)
+	stance_button.hide()
 	visibility_changed.connect(_close_prompt)
 
 
@@ -332,13 +341,21 @@ func _layout() -> void:
 	var paired := narrow and not advanced and right >= 495.
 	var min_height := baseline + (_text_height(guide) if guide.visible else 0.) + (78. if paired else 132.)
 	var extra := 54. if review_button.visible else 0.
-	var height := maxf(min_height + extra, size.y - start)
+	var stance_height := 0.
+	if stance_button.visible:
+		_box(stance_note, 24., 0., right - 48., 0.)
+		stance_height = _text_height(stance_note) + 66.
+	var height := maxf(min_height + extra + stance_height, size.y - start)
 	if not narrow:
 		height = maxf(height, end)
 	_box(inspect, 0. if narrow else tree, start, right, height)
 	if review_button.visible:
 		_box(review_button, 22., height - 70., right - 44., 46.)
 	var bottom := height - extra
+	if stance_button.visible:
+		_box(stance_button, 22., bottom - 70., right - 44., 46.)
+		bottom -= stance_height
+		stance_note.position.y = bottom - 14.
 	if paired:
 		var half := floorf(right * .5)
 		_box(learn, 16., bottom - 70., half - 22., 46.)
@@ -798,7 +815,21 @@ func _explain(entry: Dictionary) -> void:
 		guide.text += " Next row at %d points in %s." % [(floori(totals[branch] / 5.) + 1) * 5, name]
 
 
+func _change_stance() -> void:
+	if stance_button.is_visible_in_tree() and not stance_button.disabled:
+		ordered.emit(data.stance.switch)
+
+
 func _commands(entry: Dictionary) -> void:
+	var stance: Dictionary = data.get("stance", {})
+	stance_button.visible = not confirming and not stance.is_empty()
+	stance_note.visible = stance_button.visible
+	if stance_button.visible:
+		var active: String = stance.name if stance.chosen else stance.original
+		var alternate: String = stance.original if stance.chosen else stance.name
+		stance_note.text = "Full party only   ·   %s selected\n%s   ·   %s" % [active, stance.name, stance.effect]
+		stance_button.disabled = not stance.has("switch")
+		stance_button.text = "Change at camp" if stance_button.disabled else "Use " + alternate
 	var offer: Dictionary = data.get("conversion", {})
 	review_button.visible = not confirming and DECISIONS.has(offer.get("mode")) and offer.has("open")
 	if review_button.visible:

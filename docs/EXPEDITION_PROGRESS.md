@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Four tank lessons at the trial cap
+
+CL01.3–CL04.3 require level 20. Wardens isolate boarders, Stonebreakers interrupt twins, Dusk Knights alternate between moving and guarding, and Ironbound chase two fleeing thieves. The [stance selector](proofs/expedition-stances-7zyklew6/stances.webp) records a choice at camp. The alternate affects the signature skill only in a full party outside a homeland.
+
+TestMasterDrillRoute, TestMasterStoneTwins, TestMasterDuskRoute and TestMasterBreakout start from prepared level 20 saves. TestMasterDrillTrio repeats all four with companions. These checks verify timing, rewards and activation. They do not demonstrate earning the levels or equipment. The browser views use the prepared Warden and Stonebreaker saves with the legacy point budget. Headless Godot checked both layouts and the separate camp conversion fixture.
+
 ## December 28 · Beryl’s listening horns
 
 Z04.18–21 and the optional Ember Sow are in the [trial build](proofs/expedition-soundings-n4uzsf2y/soundings.webp). There are now 288 written briefs, 99 regional. The live cap remains 15. The two fresh founder replays each continued from a copy of their own save. Solo tested leaving the encounter, reloading, switching to the west gate and returning to collect the cellar quota. That took 392.5 simulated seconds and ended with 11,878 XP. The trio took the eastern route in 306.6 seconds and reached 12,618 XP. Both copies reached level 19. The original saves returned home at level 15 with 7,857 and 8,605 XP respectively.

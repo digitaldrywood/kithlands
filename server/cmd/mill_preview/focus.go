@@ -296,7 +296,7 @@ func (f *fieldSession) focusReadout() *focusReadout {
 		Clear: f.mesh.clear(e.point, here), Closing: f.engaging == e.ID,
 	}
 	if !e.Chasing && i < len(f.world.Patrols) && f.world.Patrols[i].ID == e.ID && !f.wardedPatrol(e) {
-		if f.sharedPatrolXP(e.ID) {
+		if f.drillTargets[e.ID] == nil && f.sharedPatrolXP(e.ID) {
 			id := f.Lineup[f.Leader]
 			base := f.rules.Foes[e.Kind].XP
 			view.KillXP, view.RestedXP, _ = f.killTraining(id, f.heroLevel(id), e.Level, base, f.companyKillXP(e, base))
@@ -321,6 +321,9 @@ func (f *fieldSession) focusReadout() *focusReadout {
 		}
 	}
 	view.CampCue = f.campCue(e, view)
+	if d := f.drillTargets[e.ID]; d != nil {
+		f.describeDrill(d, e, view)
+	}
 	if hint := f.lessonAim(e, view); hint != "" {
 		view.CampCue = hint
 	}

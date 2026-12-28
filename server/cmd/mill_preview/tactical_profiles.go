@@ -428,7 +428,7 @@ func (f *fieldSession) projectWithBalance(i int, e *foeState, base int, kind str
 		}
 	}
 	damage := f.strikeWithBalance(e, i, base, kind, balance, delay)
-	return damage, f.damageThreat(i, damage)
+	return damage, f.strikeThreat(i, damage, kind)
 }
 
 type basicStrike struct {
