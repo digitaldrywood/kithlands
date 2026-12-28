@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Private level 20 handoff with banked experience
+
+The rehearsal now carries both company experience and talent credit into the next ruleset. Four existing credit cases and twelve crossing projections passed. From earned solo and trio saves the island route took 1,272.3 and 1,139.1 simulated seconds respectively, adding 8,710 and 9,248 XP without a down. Neither route changes the live level 15 cap. With Alden kept in control, Rook and Mira still wore only one piece each at 20. This is a gearing gap and the run is too fast to establish campaign depth.
+
 ## December 28 · Fit personal crafts to the maker
 
 In a level 15 company, a level 10 Springkeeper made wrist gear with a level 14 minimum. The corrected [preview, craft, bag and wrist slot](proofs/expedition-riverfit-O5qJbF9M/riverfit.webp) show Mira crafting and equipping a level 10 item with a minimum of 9. TestMakerFit checked the reload and verified that a different recipe intended for Alden still produces level 15 equipment. The recipe preview, trade readiness and crafted tier checks passed, as did the filtered make test, validate-data and balance-sim runs.

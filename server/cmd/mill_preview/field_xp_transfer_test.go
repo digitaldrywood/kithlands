@@ -30,6 +30,17 @@ func separateReserve(t *testing.T, f *fieldSession) (*fieldSession, bandReserve)
 	credit := min(f.XPCredit, max(0, ceiling-f.Progress.XP))
 	r := bandReserve{Version: 1, Ceiling: ceiling, Company: max(0, f.Progress.XP-ceiling), Credit: f.XPCredit - credit, Heroes: map[string]int{}}
 	projected.XPCredit = credit
+	if f.TalentPlan != nil {
+		plan := *f.TalentPlan
+		plan.Credit = maps.Clone(plan.Credit)
+		for id, prior := range plan.Credit {
+			if prior != f.XPCredit {
+				t.Fatalf("unexpected conversion credit for %s", id)
+			}
+			plan.Credit[id] = credit
+		}
+		projected.TalentPlan = &plan
+	}
 	projected.Progress.XP -= r.Company
 	for id, track := range projected.Masteries {
 		hold := max(0, track.Training-ceiling)
@@ -141,6 +152,57 @@ func TestReserveProjection(t *testing.T) {
 				t.Fatal("source changed")
 			}
 			t.Logf("lifetime %d next %d company reserve %d personal %v", xp, gain, r.Company, r.Heroes)
+		})
+	}
+}
+
+func TestReserveTalentCredit(t *testing.T) {
+	dir := trialBandDir(t)
+	source := fresh(t)
+	proposeTwentyFromSave(t, source)
+	book := source.rules.Mastery.Trees
+	g := testGame(t)
+	g.talentBand = &book
+	for _, xp := range []int{216, 4652, 5020, 8605} {
+		t.Run(fmt.Sprint(xp), func(t *testing.T) {
+			f := fresh(t)
+			f.Progress.XP = 216
+			f.fieldGrowth = fieldGrowth{}
+			if err := f.migrateLevels(&f.expedition); err != nil || f.XPCredit <= 0 {
+				t.Fatal("missing legacy conversion", err)
+			}
+			track := f.Masteries["alden"]
+			track.Training = 216
+			f.Masteries["alden"] = track
+			f.awardXP(xp - 216)
+			p := filepath.Join(t.TempDir(), "saved.json")
+			if err := f.save(p); err != nil {
+				t.Fatal(err)
+			}
+			base, err := g.newField(fieldShared, p)
+			if err != nil {
+				t.Fatal(err)
+			}
+			before := base.talentFrame("alden")
+			credit := base.TalentPlan.Credit["alden"]
+			if credit != f.XPCredit {
+				t.Fatal("starting credit lost")
+			}
+			candidate, reserve := separateReserve(t, base)
+			if base.TalentPlan.Credit["alden"] != credit {
+				t.Fatal("source plan changed")
+			}
+			if err = candidate.save(p); err != nil {
+				t.Fatal(err)
+			}
+			next, err := g.newField(dir, p)
+			if err != nil {
+				t.Fatal(err)
+			}
+			after := next.talentFrame("alden")
+			if after.Spent != before.Spent || after.Available != before.Available || next.TalentPlan.Credit["alden"]+reserve.Credit != credit || next.level() != base.level() {
+				t.Fatal("talent or company progression changed")
+			}
 		})
 	}
 }
