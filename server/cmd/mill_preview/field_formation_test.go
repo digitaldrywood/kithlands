@@ -312,7 +312,10 @@ func TestFormationAtRegionalHosts(t *testing.T) {
 }
 
 func TestFormationAtSquareWorkers(t *testing.T) {
-	f := fresh(t)
+	checkSquareWorkers(t, fresh(t), "")
+}
+func checkSquareWorkers(t *testing.T, f *fieldSession, only string) {
+	t.Helper()
 	f.unlock("kest")
 	f.unlock("fenn")
 	f.Foes = nil
@@ -323,6 +326,9 @@ func TestFormationAtSquareWorkers(t *testing.T) {
 	const crossing, settling = 24, 50
 	traces := make(map[string]map[string][][3]point)
 	for id, circle := range f.almanac.Circles {
+		if only != "" && id != only {
+			continue
+		}
 		center := f.almanac.Places[id].center.add(circle.point)
 		workers := [2]point{center.add(point{X: -.74}), center.add(point{X: .74})}
 		traces[id] = make(map[string][][3]point)
@@ -374,7 +380,7 @@ func TestFormationAtSquareWorkers(t *testing.T) {
 			})
 		}
 	}
-	if path := os.Getenv("KITHLANDS_SQUARE_ROUTES"); path != "" {
+	if path := os.Getenv("KITHLANDS_SQUARE_ROUTES"); only == "" && path != "" {
 		data, err := json.Marshal(traces)
 		if err != nil {
 			t.Fatal(err)

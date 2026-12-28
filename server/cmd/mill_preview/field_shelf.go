@@ -1,0 +1,362 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+const (
+	shelfPrefix = "toll_pier_shelf_"
+	shelfSail   = shelfPrefix + "sail"
+	shelfBack   = shelfPrefix + "back"
+	shelfFire   = shelfPrefix + "fire"
+	shelfRope   = "shelf:rope"
+	shelfNight  = "shelf:night"
+	shelfWatch  = "shelf_watch"
+)
+
+type lanternShelf struct {
+	Habitat   habitat
+	Circle    streetCircle
+	Tradition tradition
+	Bell      shelfBellDef
+	Shelf     struct {
+		fieldRect
+		Name, Anchor string
+		South        float64
+	}
+	Jobs                                                            []coalJob
+	Testimony, Victims, Rescue, Voices, Endings, Benefits           []string
+	Observations                                                    [][]string
+	Locked, Cross, Back, Freight, Hide, Leave, Plot, Fight, Reroute string
+}
+
+func (f *fieldSession) initShelf(dir string) error {
+	if len(f.rules.Levels) < 20 {
+		return nil
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "field_shelf.json"))
+	if err != nil {
+		return err
+	}
+	d := &f.secondToll.shelf
+	if err = json.Unmarshal(b, d); err != nil {
+		return err
+	}
+	if len(d.Jobs) != 8 || len(d.Jobs[3].Reverse) != 2 || len(d.Jobs[1].Reverse) != 3 || len(d.Observations) != 2 || d.Shelf.Anchor != shelfBack || d.Shelf.South != d.Shelf.Z+d.Shelf.D/2 || slices.Contains([]string{d.Shelf.Name, d.Locked, d.Cross, d.Back, d.Freight, d.Hide, d.Leave, d.Plot, d.Fight, d.Reroute}, "") {
+		return fmt.Errorf("incomplete Lantern Shelf")
+	}
+	for _, a := range [][]string{d.Testimony, d.Victims, d.Rescue, d.Voices, d.Endings, d.Benefits, d.Observations[0], d.Observations[1]} {
+		if len(a) != 2 || slices.Contains(a, "") {
+			return fmt.Errorf("missing shelf bearing or outcome")
+		}
+	}
+	prev := diveFinal
+	for i, id := range []string{"shelf_parallax", "shelf_sling", shelfWatch, "shelf_trace", "shelf_wing", "shelf_stays", "shelf_reply", shelfBell} {
+		j := &d.Jobs[i]
+		q := &j.Quest
+		if q.ID != id || q.Level != 20 || q.XP <= 0 || q.Gold < 1 || q.Name == "" || q.Description == "" || q.ReturnNote == "" || q.ReadyLine == "" || q.Benefit == "" || len(j.Steps) != [8]int{3, 3, 2, 2, 2, 3, 2, 2}[i] {
+			return fmt.Errorf("invalid shelf job %s", id)
+		}
+		q.After, q.Event, q.Goal = prev, "signal:"+id, len(j.Steps)
+		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
+		prev = id
+	}
+	return f.mergeRealms(realmLayer{"shelf", b})
+}
+
+func (f *fieldSession) inShelf(p point) bool {
+	r := f.secondToll.shelf.Shelf
+	return r.W > 0 && r.inside(p)
+}
+func (f *fieldSession) checkShelf() error {
+	d := &f.secondToll.shelf
+	if len(d.Jobs) == 0 {
+		return nil
+	}
+	if f.place(shelfSail).Kind != "toll" || !f.wild.Reach.inside(f.place(shelfSail).point) || f.place(shelfBack).Kind != "toll" || !f.inShelf(f.place(shelfBack).point) || f.place("shelf_inn").Kind != "rest" {
+		return fmt.Errorf("missing shelf landing")
+	}
+	for i, j := range d.Jobs {
+		if h := f.place(j.Quest.NPC); h.Kind != "npc" || !f.inShelf(h.point) {
+			return fmt.Errorf("missing shelf keeper")
+		}
+		for _, s := range slices.Concat(j.Steps, j.Reverse) {
+			site := f.place(s.Site)
+			if site.Kind != "toll" || !f.inShelf(site.point) || !strings.HasPrefix(site.ID, shelfPrefix) || s.Task == "" || s.Line == "" || len(s.Choices) > 2 || s.Correct < 0 || s.Correct >= len(s.Choices) || slices.Contains(s.Choices, "") {
+				return fmt.Errorf("bad shelf stop %s", s.Site)
+			}
+		}
+		if i == 1 {
+			for k, id := range []string{"shelf_gust", "shelf_squall"} {
+				if !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
+					return p.ID == id && p.Level == 20 && p.dist(f.place(j.Reverse[k+1].Site).point) < 5
+				}) {
+					return fmt.Errorf("missing shelf guard %s", id)
+				}
+			}
+		}
+	}
+	if err := f.checkShelfBell(); err != nil {
+		return err
+	}
+	return f.expandWildChart("shelf", d.Shelf.South)
+}
+
+func (f *fieldSession) shelfDirection(row *journalEntry, pos point) bool {
+	on := f.inShelf(pos)
+	if !strings.HasPrefix(row.ID, "shelf_") {
+		if on {
+			row.Local = false
+			row.via(f.place(shelfBack))
+		}
+		return on
+	}
+	row.Region = f.secondToll.shelf.Shelf.Name
+	row.Local = on
+	switch {
+	case on:
+	case f.wild.Reach.inside(pos):
+		row.via(f.place(shelfSail))
+	case f.inMint(pos):
+		row.via(f.place(mintReturn))
+	case f.inCoal(pos):
+		return f.coalDirection(row, pos)
+	case f.inShoals(pos):
+		return f.shoalDirection(row, pos)
+	default:
+		f.routeToWildSite(row, f.place("salt_back"))
+	}
+	return true
+}
+
+func (f *fieldSession) shelfLight() int { return int(f.Seed & 1) }
+func (f *fieldSession) shelfStep(i, n int) riverStep {
+	if i >= 3 {
+		return f.bellStep(i, n)
+	}
+	d := &f.secondToll.shelf
+	j := d.Jobs[i]
+	s := j.Steps[n]
+	k := f.shelfLight()
+	obs := d.Observations[k]
+	switch {
+	case i == 0 && n < 2:
+		s.Line += " " + obs[n]
+	case i == 0:
+		s.Line = fmt.Sprintf(d.Plot, obs[0], obs[1])
+		s.Correct = k
+	case i == 1 && n == 0:
+		s.Line = d.Victims[k] + " " + s.Line
+	case i == 1 && n == 1:
+		if f.Marks[shelfRope] == 2 {
+			s = j.Reverse[k+1]
+		} else if k == 1 {
+			s = j.Reverse[0]
+		}
+	case i == 1 && n == 2:
+		s.Line = d.Rescue[f.shoalIndex(shelfRope)] + " " + s.Line
+	case i == 2 && n == 0:
+		s.Line += " " + obs[0] + " / " + obs[1]
+		s.Correct = 1 - k
+	}
+	return s
+}
+func (f *fieldSession) shelfBook(book []questDef) []questDef {
+	d := &f.secondToll.shelf
+	for i, j := range d.Jobs {
+		q := j.Quest
+		if !f.done(q.After) || f.activeLevel() < 20 && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
+			break
+		}
+		if i == 0 {
+			q.Description += " " + d.Testimony[f.shoalIndex(diveRuling)]
+		}
+		if i == 2 {
+			q.Description += " " + d.Voices[f.shoalIndex(shelfRope)]
+		}
+		if i == 3 {
+			q.Description += " " + d.Bell.Opening[f.shoalIndex(shelfNight)]
+		}
+		if i == 6 {
+			q.Description += " " + d.Bell.Charts[f.shoalIndex(shelfRope)]
+		}
+		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
+			q.To, q.Objective = q.NPC, q.ReturnNote
+			if q.ID == shelfBell {
+				k := f.shoalIndex(shelfKey)
+				q.ReadyLine, q.Coda, q.Benefit = d.Bell.Results[k], d.Bell.Results[k], d.Bell.Rewards[k]
+			}
+			if i == 2 {
+				k := f.shoalIndex(shelfNight)
+				q.ReadyLine, q.Coda, q.Benefit = d.Endings[k], d.Endings[k], d.Benefits[k]
+			}
+		} else {
+			s := f.shelfStep(i, n)
+			q.To, q.Objective = s.Site, s.Task
+		}
+		book = append(book, q)
+	}
+	return book
+}
+
+func (f *fieldSession) shelfCurrent(site string) (int, int) {
+	for i, j := range f.secondToll.shelf.Jobs {
+		q := j.Quest
+		if f.done(q.ID) {
+			continue
+		}
+		if n := f.progress(q); f.done(q.After) && f.Marks["accepted:"+q.ID] > 0 && n < q.Goal && (site == f.shelfStep(i, n).Site || i == 1 && n == 1 && site == shelfFire) {
+			return i, n
+		}
+		break
+	}
+	return -1, 0
+}
+
+func (f *fieldSession) shelfPass(site, verb string) string {
+	switch {
+	case site == shelfSail && verb == "cross" && f.activeLevel() >= 20 && f.done(diveFinal):
+		return shelfBack
+	case site == shelfBack && verb == "cross":
+		return shelfSail
+	case verb == "lift" && f.done(shelfBell) && f.Marks[shelfKey] == 2:
+		if site == shelfTable {
+			return shelfBoard
+		}
+		if site == shelfBoard {
+			return shelfTable
+		}
+	case !f.done(shelfWatch):
+		return ""
+	case site == shelfBack && verb == "freight" && f.Marks[shelfNight] == 1:
+		return "salt_out"
+	case verb == "line" && f.Marks[shelfNight] == 2:
+		if site == shelfPrefix+"line" {
+			return shelfPrefix + "ladder"
+		}
+		if site == shelfPrefix+"ladder" {
+			return shelfPrefix + "line"
+		}
+	}
+	return ""
+}
+
+func (f *fieldSession) shelfCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+	d := &f.secondToll.shelf
+	c.Quest, c.Question = d.Shelf.Name, site.Name
+	if f.bellOffer(site.ID, c, add) {
+		return c
+	}
+	switch site.ID {
+	case shelfSail:
+		if f.shelfPass(site.ID, "cross") == "" {
+			c.Clue = d.Locked
+			add("leave", d.Leave)
+		} else {
+			add("cross", d.Cross)
+		}
+		return c
+	case shelfBack:
+		add("cross", d.Back)
+		if f.shelfPass(site.ID, "freight") != "" {
+			add("freight", d.Freight)
+		}
+		return c
+	}
+	if dest := f.shelfPass(site.ID, "line"); dest != "" {
+		add("line", fmt.Sprintf(d.Hide, f.place(dest).Name))
+		return c
+	}
+	i, n := f.shelfCurrent(site.ID)
+	if i < 0 {
+		return nil
+	}
+	s := f.shelfStep(i, n)
+	c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
+	if i == 1 && n == 1 {
+		if site.ID == shelfFire {
+			c.Clue = d.Reroute
+			add("reset", d.Reroute)
+			return c
+		}
+		if f.Marks[shelfRope] == 2 {
+			id := []string{"shelf_gust", "shelf_squall"}[f.shelfLight()]
+			if slices.ContainsFunc(f.Foes, func(e foeState) bool { return e.ID == id && e.HP > 0 }) {
+				c.Clue = d.Fight
+				add("leave", d.Leave)
+				return c
+			}
+		}
+	}
+	if id := d.Bell.Guards[site.ID]; id != "" && slices.ContainsFunc(f.Foes, func(e foeState) bool { return e.ID == id && e.HP > 0 }) {
+		c.Clue = d.Bell.Wait
+		add("leave", d.Leave)
+		return c
+	}
+	if f.Marks["retry:"+site.ID] > 0 && s.Retry != "" {
+		c.Question = s.Retry
+	}
+	for k, label := range s.Choices {
+		add(f.shelfToken(i, n)+strconv.Itoa(k), label)
+	}
+	return c
+}
+
+func (f *fieldSession) shelfReply(site, verb string) {
+	f.detourHost = ""
+	if strings.HasPrefix(verb, "buy:") {
+		f.buyPierGood(f.secondToll.shelf.Bell.Stock, verb)
+		return
+	}
+	if dest := f.shelfPass(site, verb); dest != "" {
+		landing := f.place(dest)
+		f.warpInFormation(landing.point)
+		f.Progress.Message = landing.Name
+		return
+	}
+	i, n := f.shelfCurrent(site)
+	if i < 0 || verb == "leave" {
+		return
+	}
+	q := f.secondToll.shelf.Jobs[i].Quest
+	if verb == "reset" && i == 1 && n == 1 && site == shelfFire {
+		delete(f.Marks, q.Event)
+		delete(f.Marks, shelfRope)
+		f.Progress.Message = q.Objective
+		f.dirty = true
+		return
+	}
+	s := f.shelfStep(i, n)
+	k, err := strconv.Atoi(strings.TrimPrefix(verb, f.shelfToken(i, n)))
+	if err != nil || k < 0 || k >= len(s.Choices) {
+		return
+	}
+	switch {
+	case i == 1 && n == 0:
+		f.Marks[shelfRope] = k + 1
+	case i == 2 && n == 1:
+		f.Marks[shelfNight] = k + 1
+	case i == 5 && n == 0:
+		f.Marks[shelfMast] = k + 1
+	case i == 6 && n == 0 && f.answerCutter(s, k):
+		return
+	case i == 7 && n == 1:
+		f.Marks[shelfKey] = k + 1
+	case k != s.Correct:
+		f.questItem("retry:"+site, 1)
+		f.Progress.Message = s.Retry
+		return
+	}
+	delete(f.Marks, "retry:"+site)
+	f.questItem(q.Event, 1)
+	f.Progress.Message = q.ReturnNote
+	if n+1 < q.Goal {
+		f.Progress.Message = f.shelfStep(i, n+1).Task
+	}
+}

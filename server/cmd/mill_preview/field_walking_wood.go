@@ -1,0 +1,417 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
+const (
+	woodPrefix = "toll_pier_wood_"
+	woodCart   = woodPrefix + "cart"
+	woodHome   = woodPrefix + "home"
+	woodRoute  = "wood:route"
+	woodUntil  = "wood:until"
+	woodSide   = "wood:side"
+)
+
+type walkingWood struct {
+	Yard      southernYard
+	Habitat   habitat
+	Circle    streetCircle
+	Tradition tradition
+	Wood      struct {
+		fieldRect
+		Name, Anchor string
+		South        float64
+	}
+	Jobs                                                               []coalJob
+	Out, Back, Closed, Leave, Sleep, Ride, Wait, Clock, Cold, Crossing string
+	Sides, Gauges, Digits, Endings                                     []string
+	Seconds, Ember                                                     int
+}
+
+type woodView struct {
+	woodYardView
+	Side    int  `json:"side"`
+	Route   int  `json:"route"`
+	Stage   int  `json:"stage"`
+	Seconds int  `json:"seconds"`
+	Open    bool `json:"open"`
+}
+
+func (f *fieldSession) initWood(dir string) error {
+	if len(f.rules.Levels) < 20 {
+		return nil
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, "field_walking_wood.json"))
+	if err != nil {
+		return err
+	}
+	d := &f.secondToll.wood
+	if err = json.Unmarshal(raw, d); err != nil {
+		return err
+	}
+	if d.Wood.Name == "" || d.Wood.Anchor != woodHome || len(d.Jobs) != len(woodOrders) || d.Seconds < 1 || d.Ember < 1 || slices.Contains([]string{d.Out, d.Back, d.Closed, d.Leave, d.Sleep, d.Ride, d.Wait, d.Clock, d.Cold, d.Crossing}, "") {
+		return fmt.Errorf("invalid Walking Wood")
+	}
+	for _, lines := range [][]string{d.Sides, d.Gauges, d.Digits, d.Endings} {
+		if len(lines) != 2 || slices.Contains(lines, "") {
+			return fmt.Errorf("missing house bearings")
+		}
+	}
+	prev := ""
+	for i, row := range woodOrders {
+		j := &d.Jobs[i]
+		q := &j.Quest
+		if q.ID != "wood_"+row.key || q.Level != 20 || q.Name == "" || q.XP < 1 || q.Gold < 1 || q.Description == "" || q.ReturnNote == "" || q.Benefit == "" || q.ReadyLine == "" || len(j.Steps) != row.steps || len(j.Reverse) != row.other {
+			return fmt.Errorf("invalid wood job %s", row.key)
+		}
+		q.After, q.Event, q.Goal = prev, "walk:"+row.key, len(j.Steps)
+		prev = q.ID
+	}
+	return f.mergeRealms(realmLayer{"wood", raw})
+}
+
+func (f *fieldSession) inWood(at point) bool {
+	box := f.secondToll.wood.Wood
+	return box.W > 0 && box.inside(at)
+}
+
+func (f *fieldSession) checkWood() error {
+	d := &f.secondToll.wood
+	if len(d.Jobs) == 0 {
+		return nil
+	}
+	if err := f.expandWildChart("wood", d.Wood.South); err != nil {
+		return err
+	}
+	if !f.wild.Reach.inside(f.place(woodCart).point) || f.place(woodCart).Kind != "toll" || f.place("wood_cot").Kind != "rest" || !f.inWood(f.place(woodHome).point) {
+		return fmt.Errorf("missing wood cart or bunk")
+	}
+	for _, j := range d.Jobs {
+		if f.place(j.Quest.NPC).Kind != "npc" || !f.inWood(f.place(j.Quest.NPC).point) {
+			return fmt.Errorf("missing house mover")
+		}
+		for _, s := range append(slices.Clip(j.Steps), j.Reverse...) {
+			for side := range 2 {
+				id := d.words(side, 1).Replace(s.Site)
+				if !strings.HasPrefix(id, woodPrefix) || !f.inWood(f.place(id).point) || f.place(id).Kind != "toll" || len(s.Choices) == 0 || len(s.Choices) > 2 || s.Correct < 0 || s.Correct >= len(s.Choices) || s.Line == "" || s.Task == "" {
+					return fmt.Errorf("invalid wood stop %s", id)
+				}
+			}
+		}
+	}
+	for _, side := range d.Sides {
+		for _, end := range []string{"_north", "_south"} {
+			if f.place(woodPrefix+side+end).Kind != "toll" {
+				return fmt.Errorf("missing %s cradle", side)
+			}
+		}
+	}
+	return f.checkYard()
+}
+
+func (f *fieldSession) woodIndex() int {
+	if side := f.Marks[woodSide]; side > 0 {
+		return (side - 1) & 1
+	}
+	return int((f.Seed >> 3) & 1)
+}
+
+func (f *fieldSession) woodSeconds() int {
+	return max(0, int(math.Ceil(float64(f.Marks[woodUntil])/1000-f.Elapsed)))
+}
+
+func (f *fieldSession) woodState() *woodView {
+	if !f.inWood(f.anchor()) {
+		return nil
+	}
+	d := &f.secondToll.wood
+	v := &woodView{woodYardView: f.yardState(), Side: f.woodIndex()*2 - 1, Route: f.Marks[woodRoute], Seconds: f.woodSeconds(), Open: f.woodOpen()}
+	switch {
+	case v.Open:
+		v.Stage = 3
+	case v.Route > 0:
+		v.Stage = 2
+	case f.progress(d.Jobs[0].Quest) >= d.Jobs[0].Quest.Goal:
+		v.Stage = 1
+	}
+	return v
+}
+
+func (f *fieldSession) woodOpen() bool {
+	d := &f.secondToll.wood
+	return len(d.Jobs) > 1 && f.Marks[woodRoute] > 0 && f.progress(d.Jobs[1].Quest) >= d.Jobs[1].Quest.Goal
+}
+
+func woodBank(side, route int) int {
+	if route == 2 {
+		return 1 - side
+	}
+	return side
+}
+
+func (d *walkingWood) words(side, route int) *strings.Replacer {
+	return strings.NewReplacer("{side}", d.Sides[side], "{other}", d.Sides[1-side], "{open}", d.Sides[woodBank(side, route)])
+}
+func (d *walkingWood) timed(i int) (int, int) {
+	switch i {
+	case 1:
+		return 3, d.Seconds
+	case 2:
+		return 1, d.Ember
+	}
+	return -1, 0
+}
+
+func (f *fieldSession) woodStep(i, n int) riverStep {
+	d := &f.secondToll.wood
+	side, route := f.woodIndex(), f.Marks[woodRoute]
+	j := d.Jobs[i]
+	s := j.Steps[n]
+	if i >= 3 {
+		return f.yardStep(i, n)
+	}
+	timedStep, _ := d.timed(i)
+	if i == 1 && route == 2 && n > 0 {
+		s = j.Reverse[n-1]
+	}
+	switch {
+	case i == 0 && n < 2:
+		s.Line += " " + d.Digits[n^side]
+	case i == 0:
+		s.Line += " " + d.Gauges[side]
+		s.Correct = side
+	case n == timedStep:
+		if left := f.woodSeconds(); left > 0 {
+			s.Task += " · " + fmt.Sprintf(d.Clock, left)
+		} else {
+			s = f.woodStep(i, n-1)
+			if i == 1 {
+				s.Task = d.Wait + " " + s.Task
+			} else {
+				s.Task = d.Cold
+			}
+			return s
+		}
+	case i == 2 && n == 2:
+		s.Correct = woodBank(0, route)
+		s.Line += " " + d.Endings[s.Correct]
+	}
+	r := d.words(side, route)
+	s.Site, s.Line, s.Task = r.Replace(s.Site), r.Replace(s.Line), r.Replace(s.Task)
+	s.Choices = slices.Clone(s.Choices)
+	for i, c := range s.Choices {
+		s.Choices[i] = r.Replace(c)
+	}
+	return s
+}
+
+func (f *fieldSession) woodBook(book []questDef) []questDef {
+	d := &f.secondToll.wood
+	for i, j := range d.Jobs {
+		q := j.Quest
+		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
+			continue
+		}
+		if n := f.progress(q); n >= q.Goal || f.done(q.ID) {
+			q.To, q.Objective = q.NPC, q.ReturnNote
+			if i == 1 {
+				route := f.Marks[woodRoute]
+				q.Coda = d.Endings[woodBank(0, route)] + " " + fmt.Sprintf(d.Crossing, d.Sides[woodBank(f.woodIndex(), route)])
+				q.ReadyLine += " " + q.Coda
+			}
+		} else {
+			s := f.woodStep(i, n)
+			q.To, q.Objective = s.Site, s.Task
+		}
+		if i >= 3 {
+			f.yardText(i, &q)
+		}
+		book = append(book, q)
+	}
+	return book
+}
+
+func (f *fieldSession) woodCurrent(site string) (int, int, riverStep) {
+	for i, j := range f.secondToll.wood.Jobs {
+		q := j.Quest
+		if !f.done(q.After) || f.done(q.ID) || f.Marks["accepted:"+q.ID] == 0 {
+			continue
+		}
+		if n := f.progress(q); n < q.Goal {
+			if i == 4 && n == 1 && site == j.Reverse[0].Site {
+				return i, n, j.Reverse[0]
+			}
+			if step := f.woodStep(i, n); step.Site == site {
+				return i, n, step
+			}
+		}
+	}
+	return -1, 0, riverStep{}
+}
+
+func (f *fieldSession) woodCradle(south bool) string {
+	side := f.secondToll.wood.Sides[woodBank(f.woodIndex(), f.Marks[woodRoute])]
+	if south {
+		return woodPrefix + side + "_south"
+	}
+	return woodPrefix + side + "_north"
+}
+
+func (f *fieldSession) woodCross(id string) (string, string) {
+	d := &f.secondToll.wood
+	switch id {
+	case westTruck, eastTruck:
+		return f.yardRide(id)
+	case woodCart:
+		if f.activeLevel() >= d.Jobs[0].Quest.Level {
+			return woodHome, d.Out
+		}
+		return "", d.Closed
+	case woodHome:
+		return woodCart, d.Back
+	}
+	if strings.HasSuffix(id, "_north") || strings.HasSuffix(id, "_south") {
+		south := strings.HasSuffix(id, "_south")
+		if f.woodOpen() && id == f.woodCradle(south) {
+			to := f.woodCradle(!south)
+			return to, fmt.Sprintf(d.Ride, f.place(to).Name)
+		}
+		return "", d.Sleep
+	}
+	return "", ""
+}
+
+func (f *fieldSession) woodDirection(q *journalEntry, pos point) bool {
+	here := f.inWood(pos)
+	if !strings.HasPrefix(q.ID, "wood_") {
+		if !here {
+			return false
+		}
+		q.Local = false
+		q.via(f.place(woodHome))
+		return true
+	}
+	q.Region = f.secondToll.wood.Wood.Name
+	q.Local = here
+	switch {
+	case here:
+		if id, ok := strings.CutPrefix(q.Action, "use:"); ok && f.woodOpen() {
+			bank := f.place(f.woodCradle(true))
+			near := f.place(f.woodCradle(false))
+			to := f.place(id)
+			if to.Z >= bank.Z && pos.Z <= near.Z+2 {
+				q.via(near)
+			} else if to.Z <= near.Z && pos.Z >= bank.Z-2 {
+				q.via(bank)
+			}
+		}
+	case f.inShelf(pos):
+		q.via(f.place(shelfBack))
+	case f.inShoals(pos):
+		return f.shoalDirection(q, pos)
+	case f.inCoal(pos):
+		return f.coalDirection(q, pos)
+	case f.wild.Reach.inside(pos):
+		q.via(f.place(woodCart))
+	default:
+		f.routeToWildSite(q, f.place("salt_back"))
+	}
+	return true
+}
+
+func (f *fieldSession) woodCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+	d := &f.secondToll.wood
+	c.Quest, c.Question = d.Wood.Name, site.Name
+	if i, n, s := f.woodCurrent(site.ID); i >= 0 {
+		c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
+		if f.Marks["retry:"+site.ID] > 0 && s.Retry != "" {
+			c.Question = s.Retry
+		}
+		for k, label := range s.Choices {
+			add(f.woodToken(i, n, k), label)
+		}
+		return c
+	}
+	dest, label := f.woodCross(site.ID)
+	if label == "" {
+		return nil
+	}
+	c.Clue = label
+	if dest != "" {
+		add("cross", label)
+	} else {
+		add("leave", d.Leave)
+	}
+	return c
+}
+
+func (f *fieldSession) woodReply(site, verb string) {
+	f.detourHost = ""
+	if verb == "cross" {
+		if dest, _ := f.woodCross(site); dest != "" {
+			f.warpInFormation(f.place(dest).point)
+			f.Progress.Message = f.place(dest).Name
+		}
+		return
+	}
+	i, n, s := f.woodCurrent(site)
+	if i < 0 {
+		return
+	}
+	d := &f.secondToll.wood
+	q := d.Jobs[i].Quest
+	for k := range s.Choices {
+		if verb != f.woodToken(i, n, k) {
+			continue
+		}
+		f.dirty = true
+		if i == 6 && n == 1 {
+			if !f.turnYard(k) {
+				f.detourHost = site
+				return
+			}
+		} else if i == 5 && n == 2 {
+			f.Marks[woodShaft] = k + 1
+		} else if i == 1 && n == 0 {
+			f.Marks[woodRoute] = k + 1
+		} else if k != s.Correct {
+			f.detourHost = site
+			f.Marks["retry:"+site] = 1
+			f.Progress.Message = s.Retry
+			return
+		}
+		if i >= 3 && !f.fitYard(i, n, site) {
+			return
+		}
+		delete(f.Marks, "retry:"+site)
+		if i == 0 && n == 0 {
+			f.Marks[woodSide] = 1 + f.woodIndex()
+		}
+		timedStep, seconds := d.timed(i)
+		if n == timedStep || n == timedStep-1 {
+			if n == timedStep && f.woodSeconds() > 0 {
+				delete(f.Marks, woodUntil)
+			} else {
+				f.Marks[woodUntil] = int(math.Ceil(f.Elapsed*1000)) + seconds*1000
+				if n == timedStep {
+					f.Progress.Message = f.woodStep(i, n).Task
+					return
+				}
+			}
+		}
+		f.questItem(q.Event, 1)
+		if n+1 >= q.Goal {
+			f.Progress.Message = q.ReturnNote
+		} else {
+			f.Progress.Message = f.woodStep(i, n+1).Task
+		}
+		return
+	}
+}

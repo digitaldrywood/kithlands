@@ -83,6 +83,14 @@ func (f *fieldSession) initAlmanac(dir string) error {
 		}
 	}
 	centers := map[string]fieldSite{"vale": f.place("camp"), "delta": f.place("sun_camp"), "reach": f.place("reach_camp"), "coal": f.place("coal_camp")}
+	if d := &f.secondToll.wood; len(d.Jobs) > 0 {
+		centers["wood"] = f.place("wood_cot")
+		a.Places["wood"] = d.Habitat
+	}
+	if d := &f.secondToll.shelf; len(d.Jobs) > 0 {
+		centers["shelf"] = f.place("shelf_inn")
+		a.Places["shelf"] = d.Habitat
+	}
 	for _, d := range f.storyDefs {
 		centers[d.ID] = fieldSite{point: d.Start.add(point{1, 0}), Name: "arrival square"}
 	}
@@ -110,6 +118,12 @@ func (f *fieldSession) initAlmanac(dir string) error {
 		fronts["delta"] = a.Places["delta"].Weather[slot]
 		fronts["coal"] = a.Places["coal"].Weather[slot]
 		fronts["reach"] = a.Places["reach"].Weather[slot]
+		if h, ok := a.Places["wood"]; ok {
+			fronts["wood"] = h.Weather[slot]
+		}
+		if h, ok := a.Places["shelf"]; ok {
+			fronts["shelf"] = h.Weather[slot]
+		}
 		f.almanac.roadFronts[slot] = fronts
 	}
 	// Stable content travels with the initial world, not every movement frame.
@@ -168,7 +182,11 @@ func (f *fieldSession) skyReport() skyReport {
 	onRoad := false
 	if id == "" {
 		id = "vale"
-		if f.inCoal(f.anchor()) || f.inChoir(f.anchor()) {
+		if f.inShelf(f.anchor()) {
+			id = "shelf"
+		} else if f.inWood(f.anchor()) {
+			id = "wood"
+		} else if f.inCoal(f.anchor()) || f.inChoir(f.anchor()) {
 			id = "coal"
 		} else if f.inShoals(f.anchor()) || f.inMint(f.anchor()) || f.wild.Reach.inside(f.anchor()) {
 			id = "reach"

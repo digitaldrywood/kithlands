@@ -213,3 +213,31 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z04.24 coal_interval | Level 19 after .23, trial only | Sound both foot valves before the first note fades. A missed note allows a retry. | 675 XP, 31 gold |
 | Z04.25 coal_orr | Optional level 20 after .24, trial only | Challenge Orr at the fire drum. Separate before the bell and deny him a hit to break his armor. | 720 XP, 47 gold and a choice of gear |
 | Z04.26 coal_roof | Level 19 after .24, trial only | Send the last wagon of roof slate to one crew. Check the repair before leaving. | 680 XP, 36 gold |
+
+### The Walking Wood · Swallow Row
+
+The house cart at Saltglass Reach opens in the private level 20 trial. Wenna’s three jobs require no trade, companion, elite kill or earlier Saltglass ending. Read the lower ring count to find the threatened end of the row. The route choice fixes which bank holds the cottages and which cradle crosses the cut after the work is done. Missing a timed pull or losing a live coal sends you back to its starting station without erasing the decision.
+
+| Assignment | Requirement | Objective | Reward |
+| --- | --- | --- | --- |
+| Z05.01 wood_rings | Level 20 after Saltglass customs, trial only | Compare the exposed rings on two buried gauges and mark the threatened house. | 170 XP, 9 gold |
+| Z05.02 wood_sills | Level 20 after .01 | Divert the root front into the press yard, or move both cottages south. Brace the sill and reach the other bank before the roots settle. | 240 XP, 14 gold and permanent use of the surviving cradle |
+| Z05.03 wood_grate | Level 20 after .02 | Carry a live coal from the clamp kiln, relight the bakehouse and ring the supper bell that reaches the families. | 195 XP, 12 gold |
+| Z05.04 wood_burr | Level 20 after .03, trial only | Follow germinating pips from the flooded press or trace bee damage from the relocated cottages. Match the evidence to a branch above the well. | 240 XP, 14 gold |
+| Z05.05 wood_hoop | Level 20 after .04, trial only | Bind a split shaft with a bent hazel rod from the orchard or clear Old Caskjaw from the iron cart and cool its band. | 285 XP, 18 gold and two flax or two iron |
+| Z05.06 wood_axle | Level 20 after .05, trial only | Compare brake shoes. Give the only bearing to the press or the pear sling. | 330 XP, 18 gold and a permanent choice of machine |
+| Z05.07 wood_pawl | Level 20 after .06, trial only | Set the winding drum to the machine’s load with three- and five-tooth strokes. Fit the matching brake shoe. | 320 XP, 19 gold |
+| Z05.08 wood_line | Level 20 after .07, trial only | Run a test cask west or a loaded pear sling east. Secure the truck and collect the first stores from Itta. | 340 XP, 23 gold, two apples or two honey and permanent two-way tram service |
+
+### Lantern Shelf · The Blind Quay
+
+| Assignment | Requirement | Objective | Reward |
+| --- | --- | --- | --- |
+| Z06.01 shelf_parallax | Level 20 with either Saltglass customs ruling, trial only | Take bearings from opposite ends of the shelf. Find the light that shifts against the stars. | 320 XP, 24 gold and the boat’s position |
+| Z06.02 shelf_sling | Level 20 after .01, trial only | Bring the families ashore on the sheltered line or fight for the high pulley to save the pilot’s charts too. | 380 XP, 26 gold |
+| Z06.03 shelf_watch | Level 20 after .02, trial only | Identify the true star. Light the shipping channel or keep the families hidden from the patrol. | 355 XP, 22 gold and a grain boat to Saffron or a hidden crossing between the cliffs |
+| Z06.04 shelf_trace | Level 20 after .03, trial only | Follow the key print on the grain scale or the muffled bell to the shutter that sent a false alarm. | 348 XP, 20 gold |
+| Z06.05 shelf_wing | Level 20 after .04, trial only | Fight the seal pecker at the courier cage. Hold an undelivered letter against the shutters to expose the altered address. | 378 XP, 21 gold |
+| Z06.06 shelf_stays | Level 20 after .05, trial only | Set a brake, choose the order of the two mast fights and recover both brass tallies. | 431 XP, 29 gold |
+| Z06.07 shelf_reply | Level 20 after .06, trial only | Answer the cutter’s four flashes in reverse order. Listen for a sailor’s reply through the west speaking tube. | 360 XP, 24 gold |
+| Z06.08 shelf_bell | Level 20 after .07, trial only | Stop the pressman, disarm the copying bell and decide who keeps the patrol key. | 455 XP, 30 gold, a choice of pendants and either a supply counter or a courier lift |

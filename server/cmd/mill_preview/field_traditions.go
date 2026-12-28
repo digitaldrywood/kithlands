@@ -43,6 +43,15 @@ func (f *fieldSession) readTraditions(dir string) error {
 	if err = json.Unmarshal(raw, b); err != nil {
 		return err
 	}
+	local := []string{"reach", "coal"}
+	if d := &f.secondToll.wood; len(d.Jobs) > 0 {
+		b.Towns["wood"] = d.Tradition
+		local = append(local, "wood")
+	}
+	if d := &f.secondToll.shelf; len(d.Jobs) > 0 {
+		b.Towns["shelf"] = d.Tradition
+		local = append(local, "shelf")
+	}
 	if b.Interval < 1 || len(b.Towns) != len(f.almanac.Places) {
 		return fmt.Errorf("invalid tradition schedule")
 	}
@@ -58,14 +67,19 @@ func (f *fieldSession) readTraditions(dir string) error {
 		}
 		seen[d.Source] = true
 	}
+	for _, key := range local {
+		if b.Towns[key].Source != key {
+			return fmt.Errorf("missing local tradition at %s", key)
+		}
+	}
 	id := "vale"
-	for i := 0; i < len(b.Towns)-2; i++ {
+	for i := 0; i < len(b.Towns)-len(local); i++ {
 		if i > 0 && id == "vale" {
 			return fmt.Errorf("short tradition chain")
 		}
 		id = b.Towns[id].Source
 	}
-	if id != "vale" || b.Towns["reach"].Source != "reach" || b.Towns["coal"].Source != "coal" {
+	if id != "vale" {
 		return fmt.Errorf("incomplete tradition chain")
 	}
 	return nil

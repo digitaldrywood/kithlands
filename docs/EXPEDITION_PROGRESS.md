@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Two level 20 trial routes from Saltglass
+
+Z05.01–08 and Z06.01–08 take the plan to 331 briefs. In [Swallow Row and the Blind Quay](proofs/expedition-woodandlight-4WNBYcNU/woodandlight.webp), players decide where two households live and whether other ships can see the rescue light. The [press yard and customs bell](proofs/expedition-shaftandbell-x6ZqOp8w/shaftandbell.webp) add two more permanent choices of machinery and service. Both routes require the private trial. The live cap stays at 15.
+
+TestWalkingWood, TestWoodHabitat, TestYardWolfRequired, TestLanternShelf, TestLanternBell, TestShelfHabitat, both formation checks and TestTrialBandBoundary passed on the integrated snapshot. The Wood yard test requires its own arrival saves and was skipped in that run. In separate staged replays the shorter route reduced solo travel from 1,466 to 964 metres and the trio’s from 1,461 to 1,232 metres. Filtered make test, validate-data and balance-sim passed on a frozen copy. The browser images check staging and visible changes. No human play hours were recorded.
+
 ## December 28 · Measuring the cost of the alternate route
 
 With KITHLANDS_GATE_PRESSURE=1, TestAlternateJourney reported level 15 after 3,320 simulated seconds and cleared the experimental higher Salt Coiner threshold by just 18 XP. At Vell the party had spent only 16 of 770 gold. Its 27 rests restored 81 mana and no health. No one fell. This route needs stronger reasons to spend supplies and prepare for encounters. These are automated results, with no change to live XP or human playtime credit.

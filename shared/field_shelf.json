@@ -1,0 +1,144 @@
+{
+  "shelf":{"id":"wild","name":"Lantern Shelf","quest":"shelf_parallax","anchor":"toll_pier_shelf_back","x":0,"z":2020,"w":206,"d":200,"south":2120},
+  "habitat":{"name":"Lantern Shelf","animal":"Wick crab","model":"Crab","watch":0,"hint":"At dawn, look for a moving bit of white string beside the keeper’s kitchen.","note":"A wick crab plucked a thread from the lamp trimmer’s apron and dragged it into the drain.","weather":["Swell","Mist","Breeze","Fair","Rain","Storm","Clear tide","Breeze"]},
+  "circle":{"x":0,"z":-3.5,"race":"mira","hosts":["Sorrel","Mavin"],"roles":["Weaver","Courier"],"begin":0,"end":2,"title":"The wake-up line","hours":[{"act":"measure","line":"Three tugs from the kitchen to the pilot’s window. Can you feel them?"},{"act":"haul","line":"Mavin, mind that crab. We need the full length."},{"act":"pass","line":"Pull once. Listen for the answer."},{"act":"tell","line":"He woke before the storm this time."}],"ask":"The pilot sleeps through a bell. What shall we hang over his bunk?","choices":[{"label":"A little tin of sage","token":"Sage tin","tint":"74a47a","reply":"The lid sticks. One good pull and he’ll wake up in a cloud of sage."},{"label":"A basket of fish","token":"Silver scale","tint":"acc9de","reply":"Leave the basket open. His cat will do the rest."}]},
+  "tradition":{"source":"shelf","watch":1,"title":"The pilot’s breakfast","greeting":"You woke him. Now he insists on sharing his breakfast.","works":[{"form":"leaf","item":"sage","line":"Sorrel clips a sprig of sage for the pan."},{"form":"shell","item":"trout","line":"Mavin picks out a trout from the morning catch."}]},
+  "areas":[
+    {"id":"shelf_port","district":"shelf","kind":"clearing","wild":true,"name":"The Blind Quay","x":0,"z":1941,"w":30,"d":28},
+    {"id":"shelf_road","district":"shelf","kind":"road","wild":true,"name":"Keeper’s Steps","x":0,"z":1970,"w":11,"d":60},
+    {"id":"shelf_north","district":"shelf","kind":"road","wild":true,"name":"The Sight Line","x":0,"z":1954,"w":124,"d":10},
+    {"id":"shelf_west","district":"shelf","kind":"road","wild":true,"name":"Sling Bluff","x":-56,"z":1974,"w":11,"d":50},
+    {"id":"shelf_east","district":"shelf","kind":"road","wild":true,"name":"Knotted Stair","x":56,"z":1974,"w":11,"d":50},
+    {"id":"shelf_fire","district":"shelf","kind":"clearing","wild":true,"name":"The White Fire","x":0,"z":1994,"w":23,"d":24},
+    {"id":"shelf_cliff","district":"shelf","kind":"road","wild":true,"name":"The Tern Rail","x":0,"z":1994,"w":164,"d":11},
+    {"id":"shelf_cut","district":"shelf","kind":"road","wild":true,"name":"Bell Cut","x":0,"z":2022,"w":12,"d":58},
+    {"id":"shelf_rungs","district":"shelf","kind":"road","wild":true,"name":"Shutter Walk","x":0,"z":2024,"w":132,"d":11},
+    {"id":"shelf_house","district":"shelf","kind":"clearing","wild":true,"name":"The Sound House","x":0,"z":2048,"w":32,"d":25},
+    {"id":"shelf_hoist","district":"shelf","kind":"road","wild":true,"name":"Parcel Steps","x":0,"z":2076,"w":12,"d":60},
+    {"id":"shelf_tack","district":"shelf","kind":"road","wild":true,"name":"Weather Mast","x":-60,"z":2051,"w":11,"d":65},
+    {"id":"shelf_cleat","district":"shelf","kind":"road","wild":true,"name":"Lee Mast","x":60,"z":2051,"w":11,"d":65},
+    {"id":"shelf_foot","district":"shelf","kind":"road","wild":true,"name":"The Two Stays","x":0,"z":2078,"w":132,"d":11},
+    {"id":"shelf_cage","district":"shelf","kind":"road","wild":true,"name":"Courier Spur","x":8,"z":2066,"w":22,"d":9},
+    {"id":"shelf_drum","district":"shelf","kind":"clearing","wild":true,"name":"The Customs Bell","x":0,"z":2100,"w":20,"d":20}
+  ],
+  "blocks":[],
+  "sites":[
+    {"id":"toll_pier_shelf_sail","kind":"toll","prop":"Skiff","name":"Launch to Lantern Shelf","wild":true,"x":0,"z":662},
+    {"id":"toll_pier_shelf_back","kind":"toll","prop":"Skiff","name":"Blind Quay launch","wild":true,"x":0,"z":1934},
+    {"id":"shelf_inn","kind":"rest","prop":"Kettle","name":"Keeper’s kitchen","wild":true,"x":-7,"z":1941},
+    {"id":"shelf_keeper","kind":"npc","prop":"npc","race":"mira","name":"Ysra, keeper of lights","wild":true,"x":7,"z":1941},
+    {"id":"toll_pier_shelf_west","kind":"toll","prop":"Planks","name":"West sight","wild":true,"x":-56,"z":1954},
+    {"id":"toll_pier_shelf_east","kind":"toll","prop":"Planks","name":"East sight","wild":true,"x":56,"z":1954},
+    {"id":"toll_pier_shelf_table","kind":"toll","prop":"Planks","name":"Brass plotting table","wild":true,"x":0,"z":1965},
+    {"id":"toll_pier_shelf_line","kind":"toll","prop":"Planks","name":"Sheltered sling","wild":true,"x":-56,"z":1994},
+    {"id":"toll_pier_shelf_ladder","kind":"toll","prop":"Planks","name":"Knotted ladder","wild":true,"x":56,"z":1994},
+    {"id":"toll_pier_shelf_winch","kind":"toll","prop":"Planks","name":"Bluff winch","wild":true,"x":-71,"z":1994},
+    {"id":"toll_pier_shelf_roost","kind":"toll","prop":"Planks","name":"High pulley","wild":true,"x":71,"z":1994},
+    {"id":"toll_pier_shelf_fire","kind":"toll","prop":"Planks","name":"White signal fire","wild":true,"x":0,"z":1994},
+    {"id":"shelf_neris","kind":"npc","prop":"npc","race":"fenn","name":"Neris, patrol signaller","wild":true,"x":6,"z":2048},
+    {"id":"shelf_hut","kind":"rest","prop":"Kettle","name":"Sound House hearth","wild":true,"x":-7,"z":2048},
+    {"id":"toll_pier_shelf_trace","kind":"toll","prop":"Planks","name":"Muffled bell","wild":true,"x":-60,"z":2024},
+    {"id":"toll_pier_shelf_cargo","kind":"toll","prop":"Planks","name":"Grain scale","wild":true,"x":60,"z":2024},
+    {"id":"toll_pier_shelf_shutters","kind":"toll","prop":"Planks","name":"Shutter board","wild":true,"x":0,"z":2024},
+    {"id":"toll_pier_shelf_tack","kind":"toll","prop":"Planks","name":"Weather mast","wild":true,"x":-60,"z":2078},
+    {"id":"toll_pier_shelf_cleat","kind":"toll","prop":"Planks","name":"Lee mast","wild":true,"x":60,"z":2078},
+    {"id":"toll_pier_shelf_cage","kind":"toll","prop":"Planks","name":"Courier cage","wild":true,"x":14,"z":2066},
+    {"id":"toll_pier_shelf_drum","kind":"toll","prop":"Planks","name":"Customs bell","wild":true,"x":0,"z":2100}
+  ],
+  "patrols":[
+    {"id":"shelf_gust","kind":"bat","name":"Rope thief","livery":"b38a52","level":20,"bonusHP":280,"x":-70,"z":1994,"to_x":-74,"to_z":1995,
+     "opener":{"name":"Shearing dive","warning":"Sidestep the dive. Strike while the bird recovers.","windup":2.3,"radius":3.2,"reach":7,"travel":0.5,"landing":1.3,"impact":8,"recovery":2.1}},
+    {"id":"shelf_squall","kind":"bat","name":"Squall tern","livery":"a6aafa","level":20,"bonusHP":280,"x":70,"z":1994,"to_x":74,"to_z":1995,
+     "opener":{"name":"Rope lash","warning":"Step out. The trailing line catches even a guarded blow.","windup":2.35,"radius":2.8,"reach":7,"impact":6,"recovery":1.9,"followOnBlock":true},
+     "followUp":{"name":"Snare","warning":"Clear the wider loop or guard.","radius":3.7,"windup":2.1,"impact":3,"cue":"rigging_echo"}},
+    {"id":"shelf_beak","name":"Seal pecker","kind":"bat","level":20,"bonusHP":260,"x":14,"z":2066,"to_x":16,"to_z":2065,"livery":"a68c58","opener":{"name":"Stamp dive","warning":"Step out. The bird needs time to lift the seal again.","reach":7,"radius":3,"windup":2.33,"impact":8,"recovery":2.25,"travel":0.55,"landing":1.1}},
+    {"id":"shelf_warden","name":"Weather mast extortionist","kind":"goblin","level":20,"bonusHP":315,"x":-61,"z":2078,"to_x":-59,"to_z":2077,"livery":"b79556","opener":{"name":"Barbed bolt","warning":"Guard or sidestep the hook to avoid a second volley.","reach":7,"radius":3.35,"windup":2.43,"impact":5,"recovery":1.9,"cue":"bolt"},"followUp":{"name":"Splinter screen","cue":"scatter","warning":"Guard or clear the loose barbs.","windup":2.2,"radius":4.15,"impact":3}},
+    {"id":"shelf_hound","name":"Stay hound","kind":"wolf","level":20,"bonusHP":296,"x":61,"z":2078,"to_x":60,"to_z":2076,"livery":"bd9773","opener":{"name":"Snapping lead","warning":"Sidestep the leap. A clean hit leads to a bite.","reach":7,"radius":2.8,"windup":2.13,"travel":0.42,"landing":1.14,"impact":6,"recovery":2.3},"followUp":{"name":"Tether bite","warning":"Guard the bite to keep your healing.","windup":1.9,"radius":2.8,"impact":4,"woundOnHit":true}},
+    {"id":"shelf_press","name":"Bell pressman","kind":"goblin","level":20,"bonusHP":345,"x":1,"z":2100,"to_x":-2,"to_z":2101,"livery":"956949","opener":{"name":"Swinging clapper","warning":"Move clear. A blocked blow still shakes the bell.","windup":2.62,"radius":3.55,"reach":7,"recovery":2.1,"impact":6,"followOnBlock":true},"followUp":{"name":"Cracked lip","warning":"Move beyond the wider ring or guard.","windup":2.4,"radius":4.42,"impact":4}}
+  ],
+  "locked":"Show a Saltglass ruling and reach level 20 for passage.",
+  "cross":"Board for the Blind Quay",
+  "back":"Sail to Saltglass Reach",
+  "freight":"Ride the grain boat to Saffron Quay",
+  "hide":"Take the hidden line to %s",
+  "leave":"Stay ashore",
+  "testimony":["Tamsin sent me a copy of the open register. Half the people on this boat are in it.","Tamsin’s note says the families on this boat owe nothing. The collector still wants their names."],
+  "observations":[["Hook 18° · Net 42°","Hook 06° · Net 42°"],["Hook 24° · Net 53°","Hook 24° · Net 31°"]],
+  "plot":"West · %s. East · %s. A true star keeps its bearing. Which light hangs from a pole?",
+  "victims":["The boat’s under Sling Bluff to the west. The false Hook hangs above it.","The boat’s under the Knotted Stair to the east. The false Net hangs above it."],
+  "fight":"Clear the bird from the pulley or return to the fire and choose the sheltered way.",
+  "reroute":"Change the rescue route",
+  "rescue":["The children have tied your rope around a post. One at a time, they climb into the kitchen.","The pilot sends up a basket of wet charts. Then another. On the third trip a small hand reaches over the rim."],
+  "voices":["The youngest brought a wooden whale ashore. He wants to know whether it’s safe to put it back in the water.","The pilot has spread her charts all over my stove. She’s found a channel for the grain ships."],
+  "endings":["I lit the grain channel. The first boat’s taking flour south, and the pilot has room for you all the way to Saffron. I’ve moved the families inland before the inspectors come.","The patrol sailed straight past. We’ll carry the grain up in sacks until the families can move. They’ve left their hidden crossing rigged for you."],
+  "benefits":["A direct grain boat from the Blind Quay to Saffron.","Free passage between Sling Bluff and the Knotted Stair."],
+  "jobs":[
+    {"quest":{"id":"shelf_parallax","level":20,"npc":"shelf_keeper","name":"The light that moved","xp":320,"gold":24,"icon":"charm","description":"Ysra • I can still pick out my husband’s boat by the knock of her loose rudder. Last night I heard it under the bluff. Two lights once marked the passage. I put a lamp in place of one, and now the fog’s hiding the pole. Take a bearing from each sight. You’ll find her where the lamp moved.","returnNote":"Tell Ysra which light belongs to the shelf.","readyLine":"The knocking stops when the tide goes out. That means the boat’s caught on something. We’ve got a little time.","benefit":"Locate the stranded boat."},
+     "steps":[
+       {"site":"toll_pier_shelf_west","task":"Record the Hook and Net at the west sight.","line":"Rest the sight on the brass stop.","choices":["Copy both angles"]},
+       {"site":"toll_pier_shelf_east","task":"Take a second bearing across the northern walk.","line":"The east stop points to the same patch of sky.","choices":["Mark the east bearings"]},
+       {"site":"toll_pier_shelf_table","task":"Compare the bearings at the brass plotting table.","line":"Check the figures.","choices":["The Hook moved","The Net moved"],"retry":"The fixed angle belongs to a star. Compare the two columns again."}
+     ]},
+    {"quest":{"id":"shelf_sling","level":20,"npc":"shelf_keeper","name":"A kitchen full of sailors","xp":380,"gold":26,"icon":"bag","description":"Ysra • My husband’s brought two families out of Saltglass. I can hear children counting between waves. Set the rescue line by the white fire. The low crossing stays out of the wind. The high one can carry their charts too, if you can clear the birds.","returnNote":"Check on the passengers at Ysra’s kitchen.","readyLine":"Every bowl I own is on that table. There’s a little soup left if you can find something to put it in.","benefit":"Bring both families safely ashore."},
+     "steps":[
+       {"site":"toll_pier_shelf_fire","task":"Choose a rescue line at the white fire.","line":"Come back here to change lines before the first lift.","choices":["Sheltered line · no fight","High pulley · level 20 guard"]},
+       {"site":"toll_pier_shelf_line","task":"Tie the sling at Sling Bluff. Stay clear of the outer winch.","line":"Two knots hold the webbing. The black one slips under load. A knot of white cord has held through the storm.","choices":["Fasten to white cord","Use black cord"],"retry":"The black knot slides free. Try the white one."},
+       {"site":"toll_pier_shelf_fire","task":"Guide the passengers inland at the white fire.","line":"Put the lamp on the ground so the children can follow the path through the fog.","choices":["Light the kitchen path"]}
+     ],
+     "reverse":[
+       {"site":"toll_pier_shelf_ladder","task":"Secure the ladder at the Knotted Stair. Stay clear of the outer pulley.","line":"A ladder swings against the rock. The tide takes the lower rungs with every wave. A coil of rope hangs beside you.","choices":["Shorten the ladder","Tie down the foot"],"correct":1,"retry":"The foot still swings. Tie it to the rock."},
+       {"site":"toll_pier_shelf_winch","task":"Clear the rope thief and free the outer west winch.","line":"The cable creaks under load. A leather strap holds the drum in place.","choices":["Set the brake first","Cut the strap"],"retry":"The drum spins. You need a brake."},
+       {"site":"toll_pier_shelf_roost","task":"Drive off the squall tern and free the outer east pulley.","line":"Two lines pass over the wheel. One is frayed and grey. The pilot points to the red one.","choices":["Lower grey","Lower red"],"correct":1,"retry":"The grey line frays. Use the red one."}
+     ]},
+    {"quest":{"id":"shelf_watch","level":20,"npc":"shelf_keeper","name":"A clear night for grain","xp":355,"gold":22,"icon":"charm","description":"Ysra • I hung the false lamp so the collector’s patrol couldn’t follow the families in. Now the grain boats are waiting outside the reef. The pilot can bring them through tonight if I show the channel. Once I light it, every patrol on the coast will know where to look.","returnNote":"Tell Ysra which passage you opened.","readyLine":"There’s only one night tide. We’ve made our choice.","benefit":"Open the grain route or shelter the families."},
+     "steps":[
+       {"site":"toll_pier_shelf_table","task":"Identify the true star on the brass table.","line":"Use the angle that held still for both readings.","choices":["Steer by the Hook","Steer by the Net"],"retry":"That’s the keeper’s lamp. Find the steady angle."},
+       {"site":"toll_pier_shelf_fire","task":"Set the beacon for the night tide. This choice is permanent.","line":"Clear light brings the grain boats and the patrol. A hooded fire keeps the cove hidden and the cliff line open.","choices":["Light the grain route · Saffron","Hood the fire · cliff crossing"]}
+     ]},
+    {"quest":{"id":"shelf_trace","level":20,"npc":"shelf_neris","name":"What the bell heard","xp":348,"gold":20,"icon":"bag","description":"Neris • I used to stand watch for the patrol. One tap meant a sick sailor. Two brought out the cutter. Someone rang for the cutter before your boat even cleared the cliff. Find out which station sent it.","returnNote":"Show Neris the print from the shutter board.","readyLine":"See that broken tooth? I filed it myself. Someone’s been using my old key.","benefit":"Trace a false call to the courier cage."},
+     "steps":[
+       {"site":"toll_pier_shelf_cargo","task":"Read the chalk marks on the grain scale east of Shutter Walk.","line":"The scale pan is full of flour. A clean arc runs through it where a brass key turned. Two fresh cuts point east.","choices":["Take the key print"]},
+       {"site":"toll_pier_shelf_shutters","task":"Match the key print to a shutter on the middle walk.","line":"The key was turned towards the grain boat. Which shutter opened?","choices":["The east shutter","The west shutter"],"retry":"Follow the direction of the two fresh cuts."}
+     ],
+     "reverse":[
+       {"site":"toll_pier_shelf_trace","task":"Search the muffled bell west of Shutter Walk.","line":"Someone wrapped the clapper in a child’s scarf. Two cuts in the felt point west. A brass key has left its shape beside them.","choices":["Take the key print"]},
+       {"site":"toll_pier_shelf_shutters","task":"Match the key print to a shutter on the middle walk.","line":"The key was turned towards the muffled bell. Which shutter opened?","choices":["The east shutter","The west shutter"],"correct":1,"retry":"The cuts in the felt pointed west."}
+     ]},
+    {"quest":{"id":"shelf_wing","level":20,"npc":"shelf_neris","name":"Undelivered","xp":378,"gold":21,"icon":"bag","description":"Neris • I put my key on the courier line the night I quit. It was meant to reach the judge. The bird at the cage will eat anything with red wax on it. I wonder how many letters are still down there.","returnNote":"Bring the judge’s packet to Neris.","readyLine":"That’s my writing. And that little drawing is my daughter’s. She was sure the judge would like her picture of a crab.","benefit":"Open the courier’s sealed packet."},
+     "steps":[
+       {"site":"toll_pier_shelf_cage","task":"Drive the seal pecker away from the courier cage southeast of the hearth.","line":"Three letters lie in the tray. Two have been slit open. A crab in blue ink guards the fold of the third.","choices":["Take the unopened letter","Gather the empty covers"],"retry":"The letter with the crab still has its seal."},
+       {"site":"toll_pier_shelf_shutters","task":"Hold the letter up to the shutter board north of the hearth.","line":"Light through the paper reveals a second address. The ink dried over the judge’s name.","choices":["Trace the newer address"]}
+     ]},
+    {"quest":{"id":"shelf_stays","level":20,"npc":"shelf_neris","name":"Between two stays","xp":431,"gold":29,"icon":"ore","description":"Neris • Both men at the south masts take a cut for each family they turn in. I need the little brass tally on each stay. You can rest here between trips. Just leave the first brake set.","returnNote":"Bring both brass tallies to the Sound House.","readyLine":"Both punched on the same day. One for the pilot and one for her son. They were charging by the head.","benefit":"Recover the transmission key."},
+     "steps":[
+       {"site":"toll_pier_shelf_shutters","task":"Set a brake on the signal board. Choose which mast to tackle first.","line":"The first tally stays safe while you rest. The weather mast has a marksman. A hound guards the lee mast.","choices":["Weather mast first · west","Lee mast first · east"]},
+       {"site":"toll_pier_shelf_tack","task":"Defeat the extortionist and take the weather tally at the southwest mast.","line":"The brake holds. One punched notch marks the stay nearest the sea.","choices":["Unpin the weather tally"]},
+       {"site":"toll_pier_shelf_cleat","task":"Defeat the stay hound and unhook the lee tally at the southeast mast.","line":"Three punched notches mark the landward stay.","choices":["Ease the lee tally off"]}
+     ]},
+    {"quest":{"id":"shelf_reply","level":20,"npc":"shelf_neris","name":"A sailor answers","xp":360,"gold":24,"icon":"charm","description":"Neris • My daughter was born ashore. She still knows the cutter’s call. She says you have to send it backwards or they’ll think they’re hearing their own echo. She’s right.","returnNote":"Tell Neris who answered the reversed signal.","readyLine":"A sailor with a daughter of his own, by the sound of him. He’ll keep the cutter off the reef for us.","benefit":"Win a hearing at the customs bell."},
+     "steps":[
+       {"site":"toll_pier_shelf_shutters","task":"At the shutter board, answer all four flashes in reverse order.","line":"Return the last flash first.","choices":["Short flash","Long flash"]},
+       {"site":"toll_pier_shelf_trace","task":"Listen at the muffled bell on the west walk.","line":"A man’s voice carries up the speaking tube. “We’ve got their names too. Tell Neris I kept the originals.”","choices":["Send word to the Sound House"]}
+     ]},
+    {"quest":{"id":"shelf_bell","level":20,"npc":"shelf_neris","name":"The customs bell","xp":455,"gold":30,"icon":"charm","quality":2,"keepsake":{"name":"Last watch pendant","icon":"charm","affixes":["Oak","Heron"]},"description":"Neris • The man at the customs bell sells copies of every rescue call. Stop him. Then we can post the captains’ accounts without any passengers’ names, or give my key to the families to run their own courier line.","returnNote":"Give Neris the clapper and pick a pendant.","readyLine":"You can keep the watch chain. I’ve got no shift to be late for.","benefit":"Choose the grain counter or the private courier line."},
+     "steps":[
+       {"site":"toll_pier_shelf_drum","task":"Defeat the pressman at the customs bell beyond the courier cage.","line":"A thin wire joins the clapper to a sheet of copying paper. Every stroke prints a fresh mark.","choices":["Cut the wire before lifting the clapper","Strike the bell"],"retry":"A fresh mark appears. Cut the wire first."},
+       {"site":"toll_pier_shelf_shutters","task":"Decide who keeps the key at the shutter board. This is permanent.","line":"Publish the accounts and the guild will open the grain counter. Hand the key to the families and they’ll run a passenger line from the plotting table to the shutter board.","choices":["Post the captains’ accounts","Give the families the key"]}
+     ]}
+  ],
+  "bell":{
+    "slot":"neck",
+    "guards":{"toll_pier_shelf_tack":"shelf_warden","toll_pier_shelf_cleat":"shelf_hound","toll_pier_shelf_cage":"shelf_beak","toll_pier_shelf_drum":"shelf_press"},
+    "opening":["Your grain crew saw a fresh brass print on the east scale this morning.","With the fire hooded, the only sound was the west bell. The clapper’s been wrapped in felt since spring."],
+    "charts":["The pilot lost her charts on the way up. We’ll have to listen through the wind.","The pilot’s charts identify the watch that sent the call."],
+    "sources":["Wind off the reef","Pilot’s watch notes"],
+    "signal":"%s · Call %s · Reply %s · Send it backwards.",
+    "notes":["short","long"],
+    "miss":"The cutter repeats its call. Begin again with the last flash.",
+    "wait":"Clear the guard before using this station.",
+    "results":["The grain crew reads the accounts aloud on the quay. The scale east of here sells food and water at cost.","The families are running the courier line themselves. Show them the watch chain at either end and they’ll take you across."],
+    "rewards":["Rations and water at the east grain scale.","A private lift between the plotting table and shutter board."],
+    "stock":[{"id":"ration","price":1},{"id":"water","price":1}],
+    "lift":"Take the courier line to %s"
+  }
+}

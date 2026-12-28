@@ -253,6 +253,10 @@ func (f *fieldSession) graveyard(body point) (point, bool) {
 		grave = f.place(choirReturn).point
 	} else if f.inCoal(body) {
 		grave = f.place("coal_camp").point
+	} else if f.inShelf(body) {
+		grave = f.shelfGrave(body).point
+	} else if f.inWood(body) {
+		grave = f.place("wood_cot").point
 	} else if f.inShoals(body) {
 		grave = f.shoalGrave(body).point
 	} else if f.inMint(body) {

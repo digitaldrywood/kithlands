@@ -17,6 +17,8 @@ const VOICES := {
 var _tern_lights := {}
 var coal_fire: Node3D
 var rescue_props := []
+var _shelf := preload("res://wild_shelf.gd").new()
+var _wood := preload("res://wild_wood.gd").new()
 var _handline := preload("res://wild_handline.gd").new()
 var _witnesses := {}
 var specimens := {}
@@ -72,6 +74,11 @@ func _elevation(p: Vector2, shore: float, bank: float) -> float:
 		return -.022 - 1.24 * shore
 	var ridge := smoothstep(0.35, 9.0, bank)
 	var slope := _growth.get_noise_2dv(p)
+	if _world.has("wood") and _rectangle(_world.wood).has_point(p):
+		var gap := absf(p.y - 1790.) < 10. and absf(p.x) < 66.
+		if gap:
+			return -.022 - 1.34 * shore
+		return -.022 + ridge * (2.2 + slope * 1.89)
 	if p.y >= 646.:
 		return -.022 - 1.24 * shore + ridge * maxf(0., slope - .22) * 5.
 	if p.y >= 434.:
@@ -102,6 +109,31 @@ func sheltered(at: Vector3) -> bool:
 
 
 func _floor_zones(corner: Vector2, points: PackedVector3Array, districts: PackedVector2Array, colors: PackedColorArray) -> void:
+	if _world.has("shelf") and _rectangle(_world.shelf).intersects(Rect2(corner, Vector2.ONE * TILE)):
+		var cliffs := _rectangle(_world.shelf)
+		var slate := Color("354451").srgb_to_linear()
+		var stone := Color("8e9188").srgb_to_linear()
+		var lichen := Color("6f7355").srgb_to_linear()
+		for i in points.size():
+			var pos := Vector2(points[i].x, points[i].z)
+			if cliffs.has_point(pos):
+				var coat := smoothstep(-.45, .45, _growth.get_noise_2dv(pos * 1.15))
+				var color := slate.lerp(stone, coat).lerp(lichen, smoothstep(.05, .46, _growth.get_noise_2dv(pos * .52)))
+				districts[i] = Vector2(1.5, -2.)
+				colors[i] = Color(color.r, color.g, color.b, colors[i].a)
+	if _world.has("wood") and _rectangle(_world.wood).intersects(Rect2(corner, Vector2.ONE * TILE)):
+		var grove := _rectangle(_world.wood)
+		var fern := Color("52612e").srgb_to_linear()
+		var duff := Color("62432f").srgb_to_linear()
+		var rut := Color("a27a4e").srgb_to_linear()
+		for i in points.size():
+			var pos := Vector2(points[i].x, points[i].z)
+			if grove.has_point(pos):
+				var field := fern.lerp(duff, smoothstep(-.31, .26, _growth.get_noise_2dv(pos)))
+				var lane := minf(absf(pos.x), absf(absf(pos.y - 1790.) - 20.))
+				var clay := field.lerp(rut, 1. - smoothstep(1., 4.9, lane + _growth.get_noise_2dv(pos * 4.)))
+				districts[i] = Vector2(1.5, -1.)
+				colors[i] = Color(clay.r, clay.g, clay.b, colors[i].a)
 	if _world.has("shoals") and _rectangle(_world.shoals).intersects(Rect2(corner, Vector2.ONE * TILE)):
 		var shore := _rectangle(_world.shoals)
 		var shingle := Color("867968").srgb_to_linear()
@@ -267,6 +299,12 @@ func _station(site: Dictionary) -> void:
 		if site.prop != "Rune":
 			place("Rune", site.x, site.z - .57, .52, 0., .02)
 		lamp(site.x, site.z, Color("ffcb77"), 1.72, 1.48)
+		return
+	if site.id.begins_with("toll_pier_shelf_"):
+		_shelf.place(self, site)
+		return
+	if site.id.begins_with("toll_pier_wood_"):
+		_wood.place(self, site)
 		return
 	if site.id.begins_with("toll_pier_line_"):
 		_handline.place(self, site)
@@ -557,6 +595,8 @@ func refresh(data: Dictionary) -> void:
 
 
 func _sync() -> void:
+	_shelf.refresh(int(_progress.get("shelf_light", 0)))
+	_wood.refresh(_progress.get("wood", {}))
 	_handline.refresh(_progress.get("handline", {}))
 	preload("res://wild_coal.gd").refresh(self, _progress)
 	preload("res://wild_rescue.gd").refresh(rescue_props, _progress.get("manifest", {}))
@@ -718,6 +758,20 @@ func _wilds(corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
 			var size := rng.randf_range(0.62, 1.6)
 			var angle := rng.randf() * TAU
 			var density := _growth.get_noise_2dv(p)
+			if _world.has("shelf") and _rectangle(_world.shelf).has_point(p):
+				if bank > .64 and bank < 12.:
+					var y := _elevation(p, clampf((bank - .42) * .78, 0., 1.), bank)
+					var outcrop := "Fir" if density > .22 and bank > 3. and y > -.21 else "Slate"
+					place(outcrop if rng.randf() < .73 else "Reeds", p.x, p.y, size * 1.36, angle, y - .24)
+				continue
+			if _world.has("wood") and _rectangle(_world.wood).has_point(p):
+				var y := _elevation(p, clampf((bank - .42) * .78, 0., 1.), bank)
+				if bank > .9 and bank < 18. and y > -.4:
+					var tree := "Alder" if density > -.12 else "Maple"
+					place(tree if rng.randf() < .57 else "Fern", p.x, p.y, size * 1.21, angle, y - .17)
+				elif bank < -.4 and bank > -4. and rng.randf() < .29:
+					place("Fern" if density > -.15 else "Flax", p.x, p.y, size * .79, angle, y - .071)
+				continue
 			if _world.has("shoals") and _rectangle(_world.shoals).has_point(p):
 				if bank > 1. and bank < 9. and rng.randf() < .53:
 					var y := _elevation(p, clampf((bank - .42) * .78, 0, 1), bank)

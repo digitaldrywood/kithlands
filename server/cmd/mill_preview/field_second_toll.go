@@ -23,6 +23,8 @@ type secondTollDef struct {
 	line                                                    rimeHandrail
 	mint                                                    saltMint
 	coal                                                    coalArrival
+	shelf                                                   lanternShelf
+	wood                                                    walkingWood
 	shoals                                                  tidalShoals
 	sound                                                   saltSound
 	works                                                   saltWorks
@@ -126,6 +128,12 @@ func (f *fieldSession) initSecondToll(dir string) error {
 		return err
 	}
 	if err := f.initShoals(dir); err != nil {
+		return err
+	}
+	if err := f.initWood(dir); err != nil {
+		return err
+	}
+	if err := f.initShelf(dir); err != nil {
 		return err
 	}
 	if err := f.initSaltSound(dir); err != nil {

@@ -42,6 +42,12 @@ func (f *fieldSession) readCircles(dir string) error {
 	if err = json.Unmarshal(raw, &f.almanac.Circles); err != nil {
 		return err
 	}
+	if d := &f.secondToll.wood; len(d.Jobs) > 0 {
+		f.almanac.Circles["wood"] = d.Circle
+	}
+	if d := &f.secondToll.shelf; len(d.Jobs) > 0 {
+		f.almanac.Circles["shelf"] = d.Circle
+	}
 	if len(f.almanac.Circles) != len(f.almanac.Places) {
 		return fmt.Errorf("local circles do not match the almanac")
 	}

@@ -66,6 +66,11 @@ def briefs():
     extras = {'winter_handrail': data('rime_line')['quest'], 'salt_cradle': data('salt_dive')['cradle']['quest']}
     shoals = {job["quest"]["id"]: job["quest"] for job in data("shoals")["jobs"]}
     extras.update(shoals)
+    trials = {
+        f"{region}.{index:02d}": job["quest"]
+        for region, name in (("Z05", "walking_wood"), ("Z06", "shelf"))
+        for index, job in enumerate(data(name)["jobs"], 1)
+    }
     for label, *cells in rows("REGION"):
         code = label.split(" ", 1)[0]
         if re.fullmatch(r"Z[0-9]{2}", code):
@@ -75,10 +80,14 @@ def briefs():
             region, seat = code.split(".")
             require(region in regions and 1 <= int(seat) <= {"Z02": 27, "Z03": 47}.get(region, 26), f"Invalid regional seat {code}")
             gate, objective, reward = cells
-            if int(seat) > 26:
+            if region in ("Z05", "Z06"):
+                quest = trials.pop(code, None)
+                require(quest and label == f"{code} {quest['id']}" and gate.startswith(f"Level {quest['level']} ") and reward.startswith(f"{quest['xp']} XP, {quest['gold']} gold"), f"Trial brief mismatch {label}")
+            elif int(seat) > 26:
                 quest = extras.pop(label.split()[1], None)
                 require(quest and gate.startswith(f"Level {quest['level']} ") and reward.startswith(f"{quest['xp']} XP, {quest['gold']} gold"), f"Regional brief mismatch {label}")
             yield code, gate, regions[region], objective, reward
+    require(not trials, f"Missing trial assignments {list(trials)}")
     require(not extras, f"Missing extra assignments {list(extras)}")
     require(set(regions) == {f"Z{i:02d}" for i in range(1, 19)}, "Missing region")
 
@@ -100,6 +109,7 @@ def main():
     expected.update(f"Z02.{i:02d}" for i in range(1, 28))
     expected.update(f"Z03.{i:02d}" for i in range(1, 48))
     expected.update(f"Z04.{i:02d}" for i in range(1, 27))
+    expected.update(f"Z{z:02d}.{i:02d}" for z in (5, 6) for i in range(1, 9))
     actual = {row[0] for row in items}
     require(expected == actual and len(items) == len(actual), f"Duplicate or missing IDs. Check {expected ^ actual}")
     require(all(all(row) for row in items), "Empty brief field")

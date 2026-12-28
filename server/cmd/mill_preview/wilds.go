@@ -657,6 +657,16 @@ func (f *fieldSession) routeToWildSite(row *journalEntry, target fieldSite) {
 			return
 		}
 		next = "roads"
+	case f.inShelf(pos):
+		if !f.inShelf(target.point) {
+			row.via(f.place(shelfBack))
+		}
+		return
+	case f.inWood(pos):
+		if !f.inWood(target.point) {
+			row.via(f.place(woodHome))
+		}
+		return
 	case f.inCoal(pos):
 		if !f.inCoal(target.point) {
 			next = coalHome
@@ -721,6 +731,10 @@ func (row *journalEntry) via(stop fieldSite) {
 // Keep the local tale above other unpinned contracts, and send navigation
 // through the ferry whenever target and party are on different landmasses.
 func (f *fieldSession) wildFrame(frame *fieldFrame) {
+	frame.Wood = f.woodState()
+	if f.inShelf(f.anchor()) {
+		frame.ShelfLight = f.Marks[shelfNight]
+	}
 	pos := f.anchor()
 	if f.inCoal(pos) {
 		frame.CoalBurn = f.Marks[coalFirst]
@@ -754,7 +768,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		if q.TrophySite != nil {
 			continue
 		}
-		if f.shoalDirection(q, pos) || f.coalDirection(q, pos) || f.mintDirection(q, pos) {
+		if f.woodDirection(q, pos) || f.shelfDirection(q, pos) || f.shoalDirection(q, pos) || f.coalDirection(q, pos) || f.mintDirection(q, pos) {
 			continue
 		}
 		if strings.HasPrefix(q.ID, "salt_") {
@@ -817,7 +831,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		row := journalEntry{Level: r.Level, ID: r.ID, Name: r.Title, Description: fmt.Sprintf("%s · Level %d", r.Name, r.Level), Progress: fmt.Sprintf("%d / %d", max(0, i-1), len(r.Steps)-2), Reward: f.journalPrize(r.Level, r.XP, r.Gold, f.questGearLabel(r.ID, r.Quality)), Done: i == len(r.Steps)}
 		f.previewQuestGear(&row, r.Quality)
 		row.Region = r.Name
-		row.Local = inside && r.ID == regions[0].ID && !f.wild.Delta.Sunwash.inside(pos) && !f.wild.Reach.inside(pos) && !f.inMint(pos) && !f.inCoal(pos) && !f.inChoir(pos) && !f.inShoals(pos)
+		row.Local = inside && r.ID == regions[0].ID && !f.wild.Delta.Sunwash.inside(pos) && !f.wild.Reach.inside(pos) && !f.inMint(pos) && !f.inCoal(pos) && !f.inChoir(pos) && !f.inShoals(pos) && !f.inWood(pos) && !f.inShelf(pos)
 		row.StepsDone = i
 		if i > 0 {
 			row.Description += "  •  " + f.routeClue(r, i)
@@ -897,7 +911,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 }
 
 func (f *fieldSession) inHuntDistrict(r wildRegion, p point) bool {
-	if !f.wild.Wilderness.inside(p) || f.wild.Delta.Sunwash.inside(p) || f.wild.Reach.inside(p) || f.inMint(p) || f.inCoal(p) || f.inChoir(p) || f.inShoals(p) {
+	if !f.wild.Wilderness.inside(p) || f.wild.Delta.Sunwash.inside(p) || f.wild.Reach.inside(p) || f.inMint(p) || f.inCoal(p) || f.inChoir(p) || f.inShoals(p) || f.inWood(p) || f.inShelf(p) {
 		return false
 	}
 	for _, other := range f.wild.Regions {

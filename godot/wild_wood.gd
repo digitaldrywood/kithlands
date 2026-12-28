@@ -1,0 +1,219 @@
+extends RefCounted
+
+const Carving = preload("res://wild_carving.gd")
+const Salt = preload("res://wild_salt.gd")
+const BARK := "513425"
+const OAK := "855337"
+const PINE := "bd8752"
+const BRASS := "d8a447"
+const TAR := "3b4142"
+const PLASTER := "d1af76"
+const ROPE := "edcf93"
+const FOLIAGE := ["294427", "485d2e", "788735", "9c8431"]
+var _cottages := []
+var _roots := {}
+var _rides := {}
+var _trucks := []
+var _wheel: MeshInstance3D
+
+
+func _house(land, side: int) -> void:
+	var c := Carving.new("cottage" + str(side))
+	var tint := "5b7765" if side < 0 else "954636"
+	var slate := "503a31" if side < 0 else "464952"
+	c.slab(Vector3(0., .1, 0.), Vector3(6.2, .34, 5.1), BARK)
+	c.slab(Vector3(0., 1.86, 0.), Vector3(5.47, 3.1, 4.56), PLASTER)
+	for s in [-1., 1.]:
+		for z in [-2.18, 0., 2.21]:
+			c.beam(Vector3(s * 2.73, .2, z), Vector3(s * 2.73, 3.48, z), .157, BARK)
+		c.slab(Vector3(1.81 * s, 1.89, 2.32), Vector3(1.08, 1.27, .14), BARK)
+		for x in [-.212, .212]:
+			for y in [1.61, 2.17]:
+				c.slab(Vector3(1.81 * s + x, y, 2.4), Vector3(.36, .495, .036), "ffd98b")
+		c.slab(Vector3(s * 1.8, 1.18, 2.45), Vector3(1.43, .18, .61), tint)
+		for i in 4:
+			c.crag(Vector3(1.81 * s + .312 * i - .47, 1.34, 2.55), Vector3(.18, .21, .17), FOLIAGE, 6)
+		for z in [-2.4, .4, 2.39]:
+			c.beam(Vector3(s * 2.2, -.2, z), Vector3(s * 2.2, .36, z), .26, OAK)
+		for row in 9:
+			var p := Vector3((3.13 - row * .38) * s, 3.18 + row * .32, 0.)
+			c.slab(p, Vector3(.78, .19, 6.1), slate, 0., -s * .71)
+			c.slab(p + Vector3(0., .124, 0.), Vector3(.69, .11, 5.96), "747736" if row < 4 else "59602d", 0., -s * .71)
+		c.beam(Vector3(s * 3.54, 2.91, 3.06), Vector3(0., 6.01, 3.06), .145, OAK)
+		c.beam(Vector3(s * 2.73, 3.23, 2.44), Vector3(s * 1.32, 2.43, 2.44), .103, BARK)
+		c.beam(Vector3(.87 * s, .18, 2.45), Vector3(.87 * s, 2.55, 2.45), .114, BARK)
+		c.beam(Vector3(s * 3., -.19, -2.15), Vector3(s * 3., -.19, 3.), .28, OAK)
+	for row in 7:
+		c.slab(Vector3(0., 3.55 + row * .33, 0.), Vector3(5.4 - row * .765, .333, 4.52), OAK)
+	for y in [.42, 3.32]:
+		c.slab(Vector3(0., y, 2.35), Vector3(5.68, .203, .2), BARK)
+	for x in 7:
+		c.slab(Vector3((x - 3) * .224, 1.45, 2.36), Vector3(.216, 2.22, .15), tint)
+	c.slab(Vector3(0., 2.65, 2.42), Vector3(2.18, .23, .47), BARK)
+	c.beam(Vector3(.53, 1.43, 2.45), Vector3(.53, 1.43, 2.61), .093, BRASS)
+	c.beam(Vector3(0., 4.31, 2.27), Vector3(0., 4.31, 2.39), .623, BARK, .623, 14)
+	c.beam(Vector3(0., 4.31, 2.39), Vector3(0., 4.31, 2.42), .48, "ffd18a", .48, 14)
+	c.slab(Vector3(0., 4.31, 2.45), Vector3(.088, 1., .065), BARK)
+	c.slab(Vector3(0., 4.31, 2.45), Vector3(1., .09, .065), BARK)
+	for i in 9:
+		c.slab(Vector3(1.62, 4.05 + i * .35, -1.33), Vector3(.87, .342, .86), "76544b" if i % 2 else "926551")
+	c.slab(Vector3(1.62, 7.2, -1.33), Vector3(1.15, .27, 1.11), BARK)
+	_cottages.append(Salt.add(land, c, Vector3(side * 28., 0., 1762.2)))
+	var roots := Carving.new("tangle" + str(side))
+	for i in 7:
+		var pos := Vector3(i * .98 - 3., -.21, -4.)
+		for j in 7:
+			var end := pos + Vector3(.44 * sin(i + j), .51 * cos(.74 * j), 1.47)
+			roots.beam(pos, end, .59 - .076 * j, OAK if i % 2 else BARK, .51 - .076 * j)
+			if j == 3:
+				roots.beam(pos, pos + Vector3(.57, 1.43, .67), .213, OAK, .041)
+				roots.crag(pos + Vector3(.57, 1.52, .67), Vector3(.72, .63, .71), FOLIAGE)
+			pos = end
+	_roots[side] = Salt.add(land, roots, Vector3(side * 28., 0., 1762.2))
+	var crossing := Carving.new("cradle" + str(side))
+	for dx in [-1.06, 1.06]:
+		crossing.rope(Vector3(dx, 2.25, 0.), Vector3(dx, 2.25, 28.), .79, .072, ROPE)
+		for z in [0., 28.]:
+			crossing.beam(Vector3(dx, -.4, z), Vector3(dx, 2.59, z), .147, OAK)
+			crossing.beam(Vector3(dx, 2.32, z), Vector3(dx, 2.53, z), .163, BRASS)
+	for j in 9:
+		crossing.slab(Vector3(0., .31, .32 * j), Vector3(2.32, .146, .3), PINE)
+	_rides[side] = Salt.add(land, crossing, Vector3(side * 28., 0., 1776.))
+
+
+func refresh(state: Dictionary) -> void:
+	if state.is_empty() or _cottages.is_empty():
+		return
+	var moved: bool = state.stage == 3 and state.route == 2
+	var access: int = -int(state.side) if moved else int(state.side)
+	for truck in _trucks:
+		truck.visible = state.get("tram", false)
+	if is_instance_valid(_wheel):
+		_wheel.rotation.z = -float(state.get("tension", 0)) * PI * .125
+	for house in _cottages:
+		house.position.z = 1802.2 if moved else 1762.2
+	for side in _roots:
+		_roots[side].visible = moved or (state.stage in [1, 2] and side == state.side)
+		_roots[side].position.z = 1762.2 if moved else 1766.1
+		_rides[side].visible = state.open and side == access
+
+
+static func position_for(site: Dictionary) -> Vector3:
+	var key: String = site.id.trim_prefix("toll_pier_wood_")
+	if key in ["cart", "home"]:
+		return Vector3(site.x + 2.55, 0., site.z - 2.75)
+	if key.ends_with("_north") or key.ends_with("_south"):
+		return Vector3(site.x - 2.17, 0., site.z)
+	return Vector3(site.x, 0., site.z - 1.51)
+
+
+func place(land, site: Dictionary) -> void:
+	var key: String = site.id.trim_prefix("toll_pier_wood_")
+	var c := Carving.new(site.id)
+	var at := position_for(site)
+	at.y = land.footing.height(at)
+	if key == "home":
+		for side in [-1, 1]:
+			_house(land, side)
+	if key in ["swarm", "hazel", "split"]:
+		c.beam(Vector3.DOWN * .17, Vector3.UP * 1.87, .27, BARK, .17)
+		for i in 7:
+			var tip := Vector3(sin(i * 2.4) * 1.28, 2.36 + .64 * sin(i), cos(i * 2.4) * 1.15)
+			c.beam(Vector3.UP * 1.42, tip, .104, OAK, .06)
+			c.crag(tip, Vector3(.91, .84, .95), FOLIAGE)
+			if key == "swarm":
+				c.beam(tip - Vector3.UP * .45, tip - Vector3.UP * .69, .155, "a92f21", .08)
+	elif key.ends_with("_tram") or key in ["drum", "wheel", "tray", "shaft"]:
+		for side in [-1., 1.]:
+			c.slab(Vector3(side * 1.16, 1.45, 0.), Vector3(.26, 3.5, .39), BARK)
+			c.beam(Vector3(side * 1.16, 1.82, .13), Vector3(0., 2.94, .13), .122, PINE)
+		c.slab(Vector3(0., 2.97, 0.), Vector3(3.21, .32, .51), OAK)
+		if key in ["drum", "wheel"]:
+			var axle := Carving.new(key)
+			for i in 16:
+				var a := i * TAU / 16.
+				var radial := Vector3(cos(a), sin(a), 0.)
+				axle.slab(radial * .89, Vector3(.165, .366, .23), PINE, 0., a)
+				if i % 2 == 0:
+					axle.beam(Vector3.ZERO, radial * 1.04, .061, BRASS if i == 0 else OAK)
+			axle.beam(Vector3.FORWARD * .44, Vector3.BACK * .28, .183, BRASS)
+			var wheel := Salt.add(land, axle, at + Vector3(0., 1.48, .39))
+			if key == "drum":
+				_wheel = wheel
+				c.beam(Vector3(-1.21, 1.48, 0.), Vector3(1.21, 1.48, 0.), .289, ROPE)
+		elif key.ends_with("_tram"):
+			var box := Carving.new(key)
+			for i in 7:
+				box.slab(Vector3(i * .29 - .87, .47, 0.), Vector3(.277, .86, 1.22), PINE if i % 2 else OAK)
+			for x in [-.89, .89]:
+				box.beam(Vector3(x, .85, 0.), Vector3(0., 2.73, 0.), .055, ROPE)
+			_trucks.append(Salt.add(land, box, at))
+			c.beam(Vector3(0., 2.68, 0.), Vector3(0., 3.45, 0.), .129, BRASS)
+			c.rope(Vector3(0., 3.36, 0.), Vector3(-at.x, 4.16, 0.), .75, .06, TAR)
+		else:
+			for i in 16:
+				var a := i * TAU / 16.
+				c.slab(Vector3(.86 * cos(a), .54, .86 * sin(a)), Vector3(.22, 1.12, .358), OAK if i % 2 else PINE, -a)
+			c.beam(Vector3.UP * .86, Vector3.UP * .88, .79, "4990a0" if key == "shaft" else "b76c23", .79, 16)
+			c.beam(Vector3.UP * 1.22, Vector3.UP * 3.26, .124, TAR)
+			c.beam(Vector3.UP * 1.15, Vector3.UP * 1.34, .754, OAK, .754, 16)
+	elif key in ["barrel", "mat", "boot", "joint", "hull"]:
+		for i in 8:
+			c.slab(Vector3(i * .29 - 1., .91, 0.), Vector3(.283, .164, 1.24), PINE)
+		for s in [-.91, .91]:
+			c.slab(Vector3(s, .39, 0.), Vector3(.18, .97, 1.02), OAK)
+		c.arch(Vector3(0., 1.43, 0.), .55, .086, .09, [TAR], 16, TAU)
+		c.beam(Vector3(-.71, 1.021, .49), Vector3(.49, 1.15, .45), .082, OAK)
+		c.slab(Vector3(.49, 1.15, .45), Vector3(.27, .39, .23), TAR)
+	elif key in ["cart", "home", "wolf"]:
+		for i in 9:
+			c.slab(Vector3(i * .231 - .91, .64, 0.), Vector3(.22, .23, 3.29), PINE)
+		for side in [-1., 1.]:
+			c.slab(Vector3(side, .99, 0.), Vector3(.12, .69, 3.39), OAK)
+			c.beam(Vector3(side * .57, .7, 1.), Vector3(side * .57, .09, 3.), .077, OAK)
+			for z in [-1., 1.]:
+				var center := Vector3(side * 1.17, .65, z)
+				c.beam(center - Vector3.RIGHT * .28, center + Vector3.RIGHT * .28, .167, BRASS)
+				for i in 12:
+					var a := i * TAU / 12.
+					var b := (i + 1) * TAU / 12.
+					var tip := center + Vector3(0., cos(a), sin(a)) * .59
+					c.beam(center, tip, .043, PINE)
+					c.beam(tip, center + Vector3(0., cos(b), sin(b)) * .59, .087, BARK)
+		for i in 9:
+			c.arch(Vector3(0., 1.27, i * .34 - 1.49), .97, .078, .186, [ROPE if i % 4 else "994731"], 12)
+	elif key.ends_with("_north") or key.ends_with("_south") or key.ends_with("_rope"):
+		for side in [-1., 1.]:
+			c.beam(Vector3(side * .78, -.31, 0.), Vector3(side * .78, 1.56, 0.), .148, OAK)
+		for i in 15:
+			var a := Vector3(i * .1 - .75, 1., 0.)
+			c.beam(a, a + Vector3.RIGHT * .098, .394, ROPE if i % 7 else TAR, .394, 12)
+		c.beam(Vector3(-1.03, 1., 0.), Vector3(1.03, 1., 0.), .098, BRASS)
+		c.beam(Vector3(1., 1., 0.), Vector3(1., 1.45, .27), .07, TAR)
+	elif key in ["fire", "coals"]:
+		c.arch(Vector3(0., .12, -.11), .93, .31, .85, ["795449", "604033", "8b5a3d"], 12)
+		for i in 8:
+			c.crag(Vector3(i * .189 - .69, .15, .18), Vector3(.3, .22, .31), ["d74119", "ff9e3b"])
+		land.lamp(at.x, at.z, Color("ff822e"), 2.7, .71)
+	elif key in ["bell", "yoke"] or key.ends_with("_dam"):
+		for side in [-1., 1.]:
+			c.beam(Vector3(side, -.2, 0.), Vector3(side, 2.68, 0.), .13, OAK)
+		c.slab(Vector3(0., 2.56, 0.), Vector3(2.67, .22, .34), PINE)
+		if key == "bell":
+			c.beam(Vector3.UP * 1.37, Vector3.UP * 2.52, .55, BRASS, .15, 12)
+			c.beam(Vector3.UP * 1.29, Vector3.UP * 1.46, .63, BRASS, .57, 12)
+			c.beam(Vector3.UP * .37, Vector3.UP * 1.43, .048, ROPE)
+		else:
+			c.rope(Vector3(-.93, 2.58, 0.), Vector3(.93, 2.58, 0.), 1.33, .078, ROPE)
+			c.slab(Vector3(0., 1.22, .077), Vector3(2.34, .39, .37), OAK)
+	elif key == "slate":
+		c.slab(Vector3(0., 1.22, 0.), Vector3(1.86, 1.12, .25), TAR)
+		for s in [-.75, .75]:
+			c.beam(Vector3(s, -.08, 0.), Vector3(s, 2., 0.), .079, OAK)
+			c.beam(Vector3(0., 1., .16), Vector3(s, 1.54, .16), .034, ROPE)
+	else:
+		c.beam(Vector3.DOWN * .2, Vector3.UP * 2.4, .142, OAK)
+		for i in 11:
+			c.slab(Vector3(.17, .61 + i * .141, .129), Vector3(.34 if i % 3 else .52, .059, .067), ROPE)
+		c.beam(Vector3.UP * 2.14, Vector3.UP * 2.38, .213, BRASS)
+	Salt.add(land, c, at)

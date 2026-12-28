@@ -38,6 +38,8 @@ At level 14, ask Linn about the coin after investigating the hidden cove. Ride t
 
 After settling customs or paying the crew, take the ash wagon to [Coal Orchard](docs/proofs/expedition-orchard-LWhOHD79/orchard.webp) at level 14. Read the copper swallow and investigate the flue. If you want a break from the furnaces, head to Slate Meadow and help Gwen find Pip. Back at the orchard, choose which firebreak to protect. Check the other side for damage. Who gets the first water changes what you can buy for the hoist crew. The current cap lets you fit smoked glass for Myra.
 
+In the private level 20 trial, either Saltglass customs decision opens two more routes. Take the house cart to Swallow Row to save the cottages or move them across the cut. At Lantern Shelf, take two bearings before you trust the light. Your decision at the quay changes which crossing you can use later. The public build still caps characters at 15.
+
 If you need experience before the verdict, talk to Maud on Chain Walk after inspecting the press. Follow the torn cloth to [Lanternhook](docs/proofs/expedition-lanternhook-DM46lMEg/lanternhook.webp). Ren takes help on the eastern salt pans from level 11. You can use your own catch and gathered materials or recover stock from the work sites.
 
 Once the ferryhand has eaten, look for Dory on Wick Street. Clear the south road before you carry a coal. Your signal at the fork decides which landing the night crew serves permanently. Rest at the Dry Court cot before heading south to Linn. The Bow Tax is an optional group hunt at level 14. You can lure the beacon moth away with honey and leave after checking the castaway box.
