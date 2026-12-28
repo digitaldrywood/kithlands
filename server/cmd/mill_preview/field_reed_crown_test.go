@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -260,7 +261,10 @@ func TestReedCrownRewards(t *testing.T) {
 	if !f.questChoice("quest:"+q.ID, q.Keepsake.Affixes[0]) {
 		t.Fatal("missing first prize")
 	}
-	gear := len(f.Equipment)
+	paid := f.PaidQuests[q.ID]
+	if paid.GearID == "" {
+		t.Fatal("missing chime receipt")
+	}
 	f = reloadOrders(t, f)
 	ring()
 	if f.foe(rushCrown) != nil {
@@ -268,9 +272,27 @@ func TestReedCrownRewards(t *testing.T) {
 	}
 	f.Elapsed += float64(f.secondToll.reeds.Cooldown) + 1
 	ring()
+	before := len(f.Equipment)
+	f.economy.Drops.Elite.Gear = 10000
 	fight(rushCrown, 2)
+	if len(f.Equipment) != before+1 {
+		t.Fatal("missing repeat patrol loot")
+	}
 	f.warp(f.place(q.NPC).point)
-	if f.questChoice("quest:"+q.ID, q.Keepsake.Affixes[1]) || len(f.Equipment) != gear || f.progress(q) != q.Goal {
+	xp, gold := f.Progress.XP, f.Gold
+	if f.questChoice("quest:"+q.ID, q.Keepsake.Affixes[1]) || f.PaidQuests[q.ID] != paid || f.progress(q) != q.Goal || f.Progress.XP != xp || f.Gold != gold {
+		t.Fatal("duplicate quest payment")
+	}
+	chimes := 0
+	for _, item := range f.Equipment {
+		if strings.HasPrefix(item.Name, q.Keepsake.Name) {
+			if item.ID != paid.GearID {
+				t.Fatal("unexpected chime", item.ID)
+			}
+			chimes++
+		}
+	}
+	if chimes != 1 {
 		t.Fatal("duplicate chime")
 	}
 }
