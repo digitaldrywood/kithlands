@@ -207,8 +207,9 @@ func _present() -> void:
 		_lever()
 	reminder.visible = scroll.visible and card.has("reminder")
 	reminder.disabled = pending > 0
+	var supplies: bool = card.get("preparation", false) and card.replies.size() > 1
 	pledge_rows.visible = scroll.visible and not card.replies.is_empty() and (
-		card.replies[0].id.begins_with("pledge:") or card.get("approach", false)
+		supplies or card.replies[0].id.begins_with("pledge:") or card.get("approach", false)
 	)
 	pledge_note.text = "Confirm to lock your choice for this run." if card.get("approach") else "Confirmed choices are permanent."
 	if not scroll.visible:
@@ -237,7 +238,7 @@ func _present() -> void:
 	location.text = quest if quest else str(card.get("place", hero.get("homeland", "")))
 	clue.add_theme_font_size_override("font_size", 18)
 	clue.text = card.clue
-	question.text = card.question
+	question.text = "" if supplies else card.question
 	response.text = card.response
 	response.add_theme_color_override("font_color", Color("31553d") if card.solved else INK)
 	follow_up.text = card.get("follow_up", "")
@@ -370,6 +371,8 @@ func _layout(view := get_viewport().get_visible_rect().size) -> void:
 		if pledge_note.visible:
 			y += _fit(pledge_note, 0, y, width)
 		var height := maxf(332. + y, minf(732., fit.y / minf(1., fit.x)))
+		if not confirm.visible:
+			height = maxf(332. + y, minf(196. + y + story_height, 780.))
 		if gift.visible:
 			height = maxf(height, 196. + y + story_height)
 		var body_height := height - 196. - y
@@ -441,7 +444,7 @@ func _mark_choice() -> void:
 			clue.text = details.trim_prefix(location.text).strip_edges()
 			question.text = ""
 			response.text = ""
-		else:
+		elif confirm.visible:
 			location.text = card.get("place", hero.get("homeland", ""))
 			clue.text = card.clue
 			question.text = card.question

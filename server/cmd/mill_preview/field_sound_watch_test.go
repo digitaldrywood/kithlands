@@ -30,7 +30,15 @@ func pilotPress(p *pilgrimage, trial string) {
 	start, xp, wipes := c.f.Elapsed, c.f.Progress.XP, c.wipes
 	c.acceptQuest(q.ID)
 	p.saltDirection(q.ID, d.Fork.Site, true, false)
-	pierChoice(c, d.Fork.Site, ":press:0:1")
+	bait := trial
+	if trial == "basic_pack" {
+		bait = baitPack
+	}
+	if bait == baitBuy || bait == baitPack {
+		pilotBait(c, d.Fork.Site, pressHound, d.Bait, bait)
+	} else {
+		pierChoice(c, d.Fork.Site, ":press:0:1")
+	}
 	path := 1
 	if trial == "signal" {
 		path = 0
@@ -42,7 +50,7 @@ func pilotPress(p *pilgrimage, trial string) {
 			c.pressure = &partyPressure{}
 			defer func() { c.pressure = nil }()
 		}
-		active := trial != "basic"
+		active := trial != "basic" && trial != "basic_pack"
 		c.companionsOnly = !active
 		if active {
 			c.input(fieldCommand{Formation: "spread"})
@@ -70,7 +78,7 @@ func pilotPress(p *pilgrimage, trial string) {
 		if !linked {
 			c.fail("no linked patrol")
 		}
-		if trial != "active" {
+		if !active || trial == "solo" {
 			if c.wipes == wipes || c.f.progress(q) != 1 {
 				c.fail("unprepared approach did not wipe with plan intact")
 			}

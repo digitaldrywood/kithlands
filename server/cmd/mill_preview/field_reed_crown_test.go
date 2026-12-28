@@ -22,6 +22,10 @@ func reedDirection(t *testing.T, v fieldFrame, q questDef, target string, local,
 }
 
 func pilotReed(p *pilgrimage, team, weave bool) {
+	pilotReedBait(p, team, weave, "")
+}
+
+func pilotReedBait(p *pilgrimage, team, weave bool, bait string) {
 	c := p.campaign
 	d := c.f.secondToll.reeds
 	start, xp, kills := c.f.Elapsed, c.f.Progress.XP, c.kills
@@ -72,7 +76,11 @@ func pilotReed(p *pilgrimage, team, weave bool) {
 				k = 1
 			}
 			thread, skill := c.f.count(d.Thread), c.f.tradeXP("Weaving")
-			pierChoice(c, s.Site, fmt.Sprintf(":%d:%d:%d", i, n, k))
+			if i == 3 && n == 0 && bait != "" {
+				pilotBait(c, s.Site, rushCrown, d.Bait, bait)
+			} else {
+				pierChoice(c, s.Site, fmt.Sprintf(":%d:%d:%d", i, n, k))
+			}
 			if i == 2 && n == 0 {
 				if weave && (c.f.count(d.Thread) != thread-1 || c.f.tradeXP("Weaving") <= skill) || !weave && (c.f.count(d.Thread) != thread || c.f.tradeXP("Weaving") != skill) {
 					c.fail("incorrect weaving cost or skill")
@@ -240,8 +248,8 @@ func TestReedCrownRewards(t *testing.T) {
 		f.warp(f.place(horn).point)
 		use(t, f, horn)
 		card := f.tollCard()
-		if card == nil || len(card.Replies) != 1 {
-			t.Fatal("missing horn")
+		if card == nil || len(card.Replies) == 0 || strings.Contains(card.Replies[0].ID, "bait_") {
+			t.Fatal("missing free horn")
 		}
 		f.reply("reply:" + card.Replies[0].ID)
 	}

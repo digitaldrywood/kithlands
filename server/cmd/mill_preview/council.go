@@ -21,6 +21,7 @@ type answer struct {
 	Payout  string `json:"payout,omitempty"`
 }
 type councilCard struct {
+	Hunt     bool           `json:"preparation,omitempty"`
 	Reminder string         `json:"reminder,omitempty"`
 	FollowUp string         `json:"follow_up,omitempty"`
 	Pilots   bool           `json:"pilots,omitempty"`

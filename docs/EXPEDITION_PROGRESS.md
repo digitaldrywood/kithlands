@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Provisions for two dangerous pulls
+
+The [Moon Gate and Crown Horn](proofs/expedition-huntchoices-yrPDZzan/huntchoices.webp) now show affordable preparations beside the free approaches. The original browser check showed replies below the fold. The revised check opened both conversations with F and verified the Moon Gate with no supplies and no gold as well. The Press offer consumes spare food and water or 18 gold. It holds Cairn for three seconds and prevents one ink mana drain. The Crown takes a five-second feeding break in phase two for one spare ration or 9 gold.
+
+TestHuntBait, TestInkWash, TestSoundWatch, TestPressGate and the Reed Crown tests passed. The prepared trio’s health floor went from 23% to 55% with matched controls. Both basic attempts wiped. Six seconds of distraction left a 75% floor and made this choice too powerful. The fresh no-bench trio reached level 15 in 3,023.6 simulated seconds, with both companions still at 14. All reached 15 at 3,150.7 seconds. That is a fast automated path. It leaves the intended campaign duration unproven.
+
 ## December 28 · Legacy XP rehearsal
 
 TestReserveProjection now covers eight current and four legacy-credit saves. Personal training uses the full level 15 threshold. Only company thresholds include old curve credit. The rehearsal separates unused credit from earned XP, verifies both balances after reload and checks promotion one point below and at the next threshold. TestBandTwentyOverflow and TestFieldCurveMigration also passed. These are temporary copies with a separate reserve record. Live migration, a player-visible reserve and its use are still open.

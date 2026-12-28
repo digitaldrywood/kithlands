@@ -1144,6 +1144,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 		}
 	}
+	if e.ID == pressHound || e.ID == rushCrown && e.Phase == 2 && e.Remaining <= 0 {
+		f.springBait(e)
+	}
 	resonant := f.resonant(e, spec)
 	phase, bonusPower := f.attackTiming(phase, resonant)
 	e.Bind = max(0, e.Bind-dt)
@@ -1271,6 +1274,12 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 					return
 				}
 				if levy.Mana > 0 && blocked&(1<<j) == 0 && hp > f.Progress.HP[j] {
+					if e.ID == pressScribe && f.Marks[inkWash] != 0 {
+						delete(f.Marks, inkWash)
+						f.dirty = true
+						levy.Mana = 0
+						f.Progress.Message = f.secondToll.sound.Press.Bait.Washed
+					}
 					loss := min(float64(levy.Mana), f.Mana[j])
 					f.Mana[j] -= loss
 					drained += loss

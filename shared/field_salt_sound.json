@@ -36,10 +36,11 @@
  "gear":["Snubbed chain · longer warnings","Grounded hook · anchor follows threat"],
  "hunt":"Defeat the Bow Tax at Anchor Court in the far east. Loot the body for crystal.",
  "press":{
+  "bait":{"food":"ration","water":"water","price":18,"delay":3,"use":"Distract 3s and rinse ink · 1 ration + 1 water","buy":"Distract 3s and rinse ink · %dg","ready":"Press Yard · bait holds Cairn for three seconds. Water cancels the first Blue Ink drain.","snared":"Cairn takes the bait · 3s to stop Inktooth.","washed":"Washed the ink off · no mana lost."},
   "quest":{"id":"salt_press","name":"The names under the tar","npc":"salt_linn","level":14,"icon":"charm","xp":220,"gold":19,
    "description":"Linn • My sister signed on for one tide. Yesterday she slipped me a tally stick through the galley hatch. Twelve notches, and the press still has her name. There are six others aboard. I can get them ashore if you'll meet me at the Moon Gate.",
    "returnNote":"Return to Linn at the Pilots’ Steps.","benefit":"Free seven pressed hands. Choose a quiet crossing or take on the linked watch west of the steps."},
-  "fork":{"site":"toll_pier_sound_gate","task":"Read Linn’s note at the Moon Gate, west of the steps.","line":"We can pass them off as the relief crew. They’ll have to sail tonight without their wages. Or take the list from the Press Yard so they can claim back pay. The hound and Inktooth fight together. Spread out, silence Inktooth first and step out of the blue ink. Come back here to switch plans.","choices":["Signal the relief crew · safe","Seize the list · linked pair"]},
+  "fork":{"site":"toll_pier_sound_gate","task":"Read Linn’s note at the Moon Gate, west of the steps.","line":"They can slip away tonight as the relief crew, but they’ll lose their pay. Want the list? Spread out, silence Inktooth and dodge the blue ink. You can change plans here.","choices":["Signal the relief crew · safe","Seize the list · linked pair"]},
   "routes":[
    {"steps":[
      {"site":"toll_pier_sound_mast","task":"Read the pilot’s pennants west of the Moon Gate. Remember the relief signal.","line":"The full crew leaves at ebb. One blue pennant hangs beneath a white one for relief. Two blue pennants mean a search of the bunks.","choices":["Hoist white over blue","Hoist two blues"],"retry":"A search would trap the crew. Read the relief signal again."},

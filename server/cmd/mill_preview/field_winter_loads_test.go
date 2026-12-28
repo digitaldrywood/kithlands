@@ -164,7 +164,7 @@ func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
 	}
 	if reed {
 		p.visit("rime_camp")
-		pilotReed(p, mode != "solo", mode != "solo")
+		pilotReedBait(p, mode != "solo", mode != "solo", os.Getenv("KITHLANDS_CROWN_BAIT"))
 	}
 	if reed && os.Getenv("KITHLANDS_FREIGHT") == "1" {
 		p.visit("rime_camp")
@@ -211,7 +211,7 @@ func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
 					pilotSaltSound(p, false, path, 3)
 					if mode != "solo" && c.v.Level >= 14 {
 						switch trial := os.Getenv("KITHLANDS_PRESS"); trial {
-						case "active", "signal":
+						case "active", "signal", baitBuy, baitPack:
 							pilotPress(p, trial)
 						default:
 							pilotSaltSound(p, true, path, 4)

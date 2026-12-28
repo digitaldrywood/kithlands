@@ -261,6 +261,9 @@ func (f *fieldSession) soundDrop(e *foeState, p *lootPile) {
 	d := &f.secondToll.sound
 	i := 1
 	switch e.ID {
+	case pressScribe:
+		delete(f.Marks, inkWash)
+		return
 	case soundTax:
 		i = 3
 		e.Respawn = d.Respawn

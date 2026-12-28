@@ -20,6 +20,7 @@ const (
 )
 
 type reedCrown struct {
+	Bait                                           huntBait
 	Jobs                                           []riverJob
 	Slot, Item, Thread, Rest, Watch, Return, Spare string
 	Cooldown                                       int
@@ -62,6 +63,9 @@ func (f *fieldSession) initReedCrown(dir string) error {
 
 func (f *fieldSession) checkReedCrown() error {
 	d := &f.secondToll.reeds
+	if err := d.Bait.check(f, false); err != nil {
+		return err
+	}
 	if f.material(d.Item).ID == "" || f.material(d.Thread).ID == "" {
 		return fmt.Errorf("unknown reed materials")
 	}
@@ -143,7 +147,9 @@ func (f *fieldSession) reedCard(site fieldSite, c *councilCard, add func(string,
 		if left := f.Marks[rushUntil] - int(f.Elapsed); left > 0 {
 			c.Question = fmt.Sprintf(d.Rest, left)
 		} else if f.Marks[rushCalled] == 0 {
+			c.Hunt = true
 			add("again", final.Steps[0].Choices[0])
+			d.Bait.options(f, rushCrown, add)
 			return c
 		}
 		add("watch", final.Steps[1].Choices[0])
@@ -162,12 +168,27 @@ func (f *fieldSession) reedCard(site fieldSite, c *councilCard, add func(string,
 		}
 		add(fmt.Sprintf("%d:%d:%d", i, n, k), label)
 	}
+	if i == 3 && n == 0 {
+		c.Hunt = true
+		d.Bait.options(f, rushCrown, add)
+	}
 	return c
 }
 
 func (f *fieldSession) reedReply(site, verb string) {
 	d := &f.secondToll.reeds
 	f.detourHost = ""
+	if verb == baitBuy || verb == baitPack {
+		if d.Bait.arm(f, rushCrown, verb) {
+			q := d.Jobs[3].Quest
+			if !f.done(q.ID) {
+				f.questItem(q.Event, 1)
+			}
+			f.callCrown()
+			f.Progress.Message = d.Bait.Ready
+		}
+		return
+	}
 	if verb == "again" {
 		f.callCrown()
 		return
@@ -258,6 +279,7 @@ func (f *fieldSession) reedDrop(id string, p *lootPile) {
 		if f.Marks[rushCalled] == 0 {
 			return
 		}
+		delete(f.Marks, "bait:"+rushCrown)
 		delete(f.Marks, rushCalled)
 		f.Marks[rushUntil] = int(math.Ceil(f.Elapsed)) + d.Cooldown
 		q := d.Jobs[3].Quest

@@ -17,6 +17,7 @@
       "opener":{"name":"Splintering cry","warning":"Step clear of the flying reeds or interrupt the cry.","reach":6,"windup":2.25,"radius":2.9,"impact":6,"recovery":1.5}},
     {"id":"rush_crown","kind":"wolf","name":"The Reed Crown","livery":"86bbac","x":-41,"z":368,"to_x":-53,"to_z":368,"level":10,"bonusHP":985}
   ],
+  "bait":{"food":"ration","price":9,"delay":5,"use":"Call with 1 ration · distract 5s","buy":"Call with bait · %dg · distract 5s","ready":"Bait on the bank. The Crown stops to eat for five seconds below half health.","snared":"The Crown takes the bait · 5s to strike."},
   "slot":"charm","item":"reed","thread":"flax","cooldown":180,"slow":0.7,
   "phases":[
     {"name":"Crown rush","release":"briar","pursuit":8,"impact":5,"threshold":100,"radius":2.8,"windup":1.8,"interval":1.95,"frequency":3,"power":4},

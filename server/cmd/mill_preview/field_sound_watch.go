@@ -13,6 +13,7 @@ const (
 )
 
 type pressWatch struct {
+	Bait          huntBait
 	Quest         questDef
 	Fork          riverStep
 	Routes        []pressPassage
@@ -28,6 +29,9 @@ type pressPassage struct {
 func (f *fieldSession) checkPress() error {
 	d := &f.secondToll.sound.Press
 	q := d.Quest
+	if err := d.Bait.check(f, true); err != nil {
+		return err
+	}
 	if q.ID != "salt_press" || q.Level != 14 || q.XP <= 0 || q.Gold < 0 || q.Name == "" || q.Description == "" || q.ReturnNote == "" || q.Benefit == "" || f.place(q.NPC).Kind != "npc" || len(d.Routes) != 2 || len(d.Fork.Choices) != 2 || d.Read == "" || d.Blocked == "" {
 		return fmt.Errorf("missing press watch")
 	}
@@ -125,6 +129,10 @@ func (f *fieldSession) pressCard(site fieldSite, c *councilCard, add func(string
 	for k, label := range s.Choices {
 		add(fmt.Sprintf("press:%d:%d", n, k), label)
 	}
+	if site.ID == d.Fork.Site {
+		c.Hunt = true
+		d.Bait.options(f, pressHound, func(id, name string) { add("press:"+id, name) })
+	}
 	return true
 }
 
@@ -145,6 +153,15 @@ func (f *fieldSession) pressReply(site, verb string) {
 	d := &f.secondToll.sound.Press
 	q := d.Quest
 	n := f.progress(q)
+	if mode := strings.TrimPrefix(verb, "press:"); mode == baitPack || mode == baitBuy {
+		if d.Bait.arm(f, pressHound, mode) {
+			f.Marks[pressRoute] = 2
+			if n == 0 {
+				f.questItem(q.Event, 1)
+			}
+		}
+		return
+	}
 	choice := 0
 	if strings.HasSuffix(verb, ":1") {
 		choice = 1
