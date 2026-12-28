@@ -100,6 +100,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initWatchShift(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initNursery(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initSecondToll(dir); err != nil {
 		return nil, err
 	}
@@ -1113,7 +1116,10 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		Target: f.Target, Skills: append(make([]fieldSkill, 0, len(f.rules.Skills)+1), f.rules.Skills...), Events: f.events, Nearby: []fieldOption{}, Level: f.level(), NextLevelXP: f.nextLevelXP(), XP: s.XP, Gold: f.Gold,
 		Gear: gear, GearRank: f.companyGear(s, f.Lineup[tank]).Weave + s.Weapon, Bag: bag, Message: s.Message,
 		Planted: s.Growth > 0, Ripe: s.Growth == ripe, Herbs: !s.Picked || f.investigationAt("mint") != nil, Boons: []string{}, Available: make([]string, 0, len(f.world.Sites)), Path: append([]point{}, f.path...)}
-	frame.marketView = marketView{Inventory: make([]fieldItem, 0, len(f.Equipment)+len(f.economy.Materials)), Shop: []fieldItem{}, Recipes: make([]fieldRecipe, 0, len(f.economy.Recipes)), Professions: make([]profession, 0, len(f.economy.Professions)+len(f.school.Independent))}
+	const legacyStacks, mealSlot, rescueReward = 3, 1, 1
+	const workshopRecipes = 2
+	inventoryCap := len(f.Equipment) + len(f.Goods) + legacyStacks + mealSlot + rescueReward
+	frame.marketView = marketView{Inventory: make([]fieldItem, 0, inventoryCap), Shop: []fieldItem{}, Recipes: make([]fieldRecipe, 0, len(f.economy.Recipes)+workshopRecipes), Professions: make([]profession, 0, len(f.economy.Professions)+len(f.school.Independent))}
 	if f.supply.Cast != "" {
 		frame.fieldCast = f.supply.fieldCast
 		frame.Caster = f.supply.hero
@@ -1573,7 +1579,7 @@ func (f *fieldSession) activeQuestChest(site fieldSite) bool {
 
 func (site fieldSite) questSite() bool {
 	switch site.Kind {
-	case "ceremony", "ferry", "npc", "search", "wild", "secret", "story", "shift", "toll", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
+	case "ceremony", "ferry", "npc", "search", "wild", "secret", "story", "shift", "nursery", "toll", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
 		return true
 	}
 	return false

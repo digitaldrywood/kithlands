@@ -1,0 +1,67 @@
+{
+  "ash_nursery":"rook","areas":[],"blocks":[],"patrols":[],
+  "host":"nursery_tray","profession":"Blacksmithing",
+  "sites":[
+    {"id":"nursery_tray","name":"Ash’s shell tray","kind":"nursery","story":"rook","prop":"treasure","x":-423.2,"z":-34},
+    {"id":"nursery_ochre","name":"Ochre shell","kind":"nursery","story":"rook","prop":"treasure","x":-421,"z":-26},
+    {"id":"nursery_blue","name":"Blue shell","kind":"nursery","story":"rook","prop":"treasure","x":-403,"z":-26},
+    {"id":"nursery_red","name":"Red shell","kind":"nursery","story":"rook","prop":"treasure","x":-396,"z":-20},
+    {"id":"nursery_brazier","name":"Public brazier","kind":"nursery","story":"rook","prop":"treasure","x":-436,"z":-23},
+    {"id":"nursery_pipe","name":"Cooling pipe","kind":"nursery","story":"rook","prop":"treasure","x":-438,"z":-21.2},
+    {"id":"nursery_cradle","name":"Cracked cradle","kind":"nursery","story":"rook","prop":"treasure","x":-397,"z":-25},
+    {"id":"nursery_tiles","name":"Loose roof tiles","kind":"nursery","story":"rook","prop":"treasure","x":-399,"z":-27},
+    {"id":"nursery_north","name":"North steam jet","kind":"nursery","story":"rook","prop":"treasure","x":-388,"z":-25.6},
+    {"id":"nursery_south","name":"South steam jet","kind":"nursery","story":"rook","prop":"treasure","x":-388,"z":-20.4},
+    {"id":"nursery_drain","name":"Drain grate","kind":"nursery","story":"rook","prop":"treasure","x":-384.9,"z":-24.6}
+  ],
+  "tones":["Something rattles in the hollow rim. Two dry clicks, then a third when you turn it over.","One high, clear note. It rings until you put a thumb on the rim.","A dull thud. There’s still a little orchard clay packed inside."],
+  "shells":[
+    {"site":"nursery_ochre","task":"Tap the ochre half outside the Coal Shrine"},
+    {"site":"nursery_blue","task":"Tap the blue half northwest of the nursery square"},
+    {"site":"nursery_red","task":"Tap the red half south of the nursery steps"}
+  ],
+  "jets":[
+    {"site":"nursery_north","task":"Fit a tile to the north jet","line":"A short lip of iron sticks up on the left. Steam pushes against the right side. There’s a deep groove in one end of your tile.","choices":["Set the groove on the right","Hook the groove over the left lip"],"correct":1,"hint":"The tile skids back into your hands. Catch the raised lip with the groove."},
+    {"site":"nursery_south","task":"Fit a tile to the south jet","line":"The right lip has a clean edge where a tile used to sit. The left edge is worn round. A little tail flicks behind the wall.","choices":["Hook the groove on the right","Wedge the smooth end on the left"],"hint":"The jet lifts the smooth end. The right lip still has a good edge."}
+  ],
+  "quests":[
+    {
+      "id":"nursery_knock","name":"Before the First Knock","level":1,"xp":12,
+      "hook":"When my little brother hatched, we heard him knocking from the far end of the orchard. This year we keep finding split shells in the morning. Nobody’s heard a thing. I’ve set three empty halves aside. Would you listen to them for me?",
+      "goal":"Tap all three empty halves. One has a hollow rattle. Bring that half to Ash’s tray inside the Coal Shrine, north of the ember jar. Follow the Obsidian Scar east, then head north at the bloom for the nursery.",
+      "finish":"Hear that? Something’s got between the layers. Here, take my tuning fork. My brother made it from the first spoon he ever bent. Hold the foot against a crack and you’ll hear how far it runs.",
+      "item":"water","quantity":2,"reward":"Shell tuning fork",
+      "steps":[
+        {"mode":"tap","task":"Tap all three halves in any order","line":"Hold the half by the rim. The children have worn a little hollow in the tapping stick.","choices":["Tap the rim and turn it over"]},
+        {"mode":"sample","task":"Lift the half with the hollow rattle","choices":["Wrap this half in felt"],"hint":"The half you want rattles when you turn it over. Check your notes in the journal."}
+      ]
+    },
+    {
+      "id":"nursery_seam","name":"A Seam of White","level":2,"xp":17,
+      "hook":"I shook a pinch of white salt out of that shell. We haven’t salted the cradles since my grandmother was small. Give me a trace of the crack and we’ll see where it came from.",
+      "goal":"Soften a copper strip at the public brazier in Emberworks west of the ember jar. Coal heart or Blacksmithing lets you work at Ash’s tray instead. Trace the cracked cradle in the northeast nursery square. Match the trace to the pipe back at Emberworks.",
+      "finish":"That’s our old cooling line. They stamped it the day we laid the first cradles. Keep the rubbing. If anyone asks you why you’re under the nursery floor, show them whose mark that is.",
+      "item":"iron","quantity":2,"reward":"Pipe stamp rubbing",
+      "steps":[
+        {"mode":"heat","site":"nursery_brazier","task":"Soften the copper over the public brazier","line":"A strip of copper hangs beside the coals. Cora’s chalk marks show a dark red curl. A bright, bubbling strip has a cross through it.","choices":["Wait for bright bubbles","Pull it when it curls dark red"],"correct":1,"hint":"The end crumbles. Cora pushes a fresh strip across the bench. Watch for the curl."},
+        {"site":"nursery_cradle","task":"Sound the fracture at the cracked cradle","line":"Ash’s fork sings at the foot of the cradle. Halfway up, the note breaks into two. A white seam runs from there to the rim.","choices":["Press the strip from the rim to the split note","Trace only the unbroken note"],"hint":"The fork hums cleanly over sound basalt. The split note marks the bottom of the fracture."},
+        {"site":"nursery_pipe","task":"Match the copper trace at Emberworks","line":"Two lines branch from a single stem in the copper. The left branch ends in a crescent. A stamp on each cooling line faces you.","choices":["Three parallel bars","Fork with a crescent on the right","Fork with a crescent on the left"],"correct":2,"hint":"Hold the strip beside the pipe without turning it over. Look for a fork and check the left tip."},
+        {"site":"nursery_pipe","task":"Take a rubbing of the old cooling line","line":"Chalk fills the crescents in the maker’s mark. Beneath it someone cut two arrows into the pipe, pointing away from one another.","choices":["Rub the mark and both arrows onto linen"]}
+      ],
+      "shortcut":{"site":"nursery_tray","task":"Soften the copper at Ash’s tray","line":"The strip only needs to bend around a narrow rim. You can soften it here or use Cora’s public brazier in Emberworks.","choices":["Work the copper here"]}
+    },
+    {
+      "id":"nursery_wall","name":"The Hissing Wall","level":3,"xp":22,
+      "hook":"Put your ear to the wall. Hear those claws? A kiln newt’s nesting between the pipes. If we chase her now she’ll bolt straight into the steam. I can hold the baskets clear if you can cover both leaks.",
+      "goal":"Collect two loose tiles north of the cracked cradle. Walk east into the Ash Nursery and seal both jets, in either order. Free the newt through the drain in the east wall. Check the cradle outside before you come back.",
+      "finish":"There it is again! That was a knock. Get my brother, will you? He’s been sleeping in the doorway for six nights and the minute he goes home to wash, the little one starts.",
+      "reward":"Quiet nursery and a knocking shell",
+      "steps":[
+        {"mode":"tiles","site":"nursery_tiles","task":"Choose two loose tiles north of the cradle","line":"The stamp rubbing shows two arrows pointing apart. Two roof tiles have grooves that face away from each other. The others have smooth edges.","choices":["Take two smooth tiles","Take the pair with opposite grooves"],"correct":1,"hint":"The lips on the pipes need something to catch. Look at the arrows on the rubbing."},
+        {"mode":"jets","task":"Seal both nursery jets in either order"},
+        {"mode":"escape","site":"nursery_drain","task":"Guide the newt through the east drain","line":"The grate lifts a handspan. The newt presses flat against the cool stone. A sliver of daylight runs under the grate. Every time your shadow crosses it, she backs away.","choices":["Stand in the light and reach for her","Prop the grate and step aside"],"correct":1,"hint":"She needs a clear run at the light. Move out of the way."},
+        {"mode":"knock","site":"nursery_cradle","task":"Listen at the cracked cradle outside","line":"There’s a wet track in the dust leading into the orchard. The cradle has gone still. From inside one shell you hear two taps, a pause, then a third.","choices":["Answer with three quick taps","Strike the shell with the fork","Tap twice on the cradle, wait, then tap once"],"correct":2,"hint":"Listen for the pause after the second tap. Keep the fork off the shell."}
+      ]
+    }
+  ]
+}

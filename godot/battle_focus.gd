@@ -373,7 +373,7 @@ static func _draw_target(hud, next: Rect2, r: Rect2) -> void:
 		var left: float = foe.stun_left - hud.age
 		hud._box(alert, Color("bca6ff"), Color("291f48f5"), 4)
 		hud._text(alert, "Stunned  ·  %s s" % hud.BAR.countdown(left), 16, Color("efe6ff"))
-	elif aim and not hud.info.get("combat", false):
+	elif aim and (not hud.info.get("combat", false) or (aim.get("camp_cue") and not aim.get("pursued"))):
 		var count := int(foe.get("assist_count", 0))
 		var accent: Color = Color("ffd494") if count > 0 else hud.LIGHT
 		hud._box(alert, Color("d49c4d") if count > 0 else hud.BRASS, Color("291921ed"), 4)

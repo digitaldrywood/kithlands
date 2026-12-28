@@ -144,6 +144,70 @@ func (f *fieldSession) patternDirections(p *gearPattern, sky skyReport) []string
 	}
 }
 
+func (f *fieldSession) recipeQuote(r fieldRecipe) string {
+	shop := f.serviceRoutes()["merchant"]
+	if shop.ID == "" {
+		return ""
+	}
+	cost := 0
+	for id, n := range r.Needs {
+		short := n - f.count(id)
+		if short <= 0 {
+			continue
+		}
+		price, sold := f.ask(f.economy.Exchange.Markets[shop.ID], id)
+		if !sold {
+			return ""
+		}
+		cost += price * short
+	}
+	if cost == 0 {
+		return ""
+	}
+	return fmt.Sprintf("%s · %dg", shop.Name, cost)
+}
+
+func (f *fieldSession) craftBlockReason(r fieldRecipe, station string) string {
+	var hints []string
+	spec, secondary := f.school.Secondary[r.Profession]
+	switch {
+	case !f.hasProfession(r.Profession):
+		where := ""
+		if secondary {
+			where = " at a merchant or inn"
+			if station == spec.Station {
+				where = " here"
+			}
+		}
+		hints = append(hints, "Learn "+r.Profession+where+" in Crafting › Trades.")
+	case f.tradeLevel(r.Profession) < r.Level:
+		if secondary && f.Studies != nil {
+			hints = append(hints, fmt.Sprintf("%s skill %d/%d.", r.Profession, f.secondarySkill(r.Profession), secondaryRequirement(r.Level)))
+		} else {
+			hints = append(hints, fmt.Sprintf("Requires %s rank %d.", r.Profession, r.Level))
+		}
+	case station != r.Station:
+		hints = append(hints, "Visit "+r.StationName+".")
+	case r.Quarry != "" && f.Hunting[r.Quarry] != 0:
+		return f.quarryHint(r.Quarry)
+	case r.Provision && f.PackedMeal != "":
+		return "Serve your packed meal from Bags first."
+	}
+	var missing []string
+	for _, id := range slices.Sorted(maps.Keys(r.Needs)) {
+		if short := r.Needs[id] - f.count(id); short > 0 {
+			missing = append(missing, fmt.Sprintf("%s ×%d", f.material(id).Name, short))
+		}
+	}
+	if len(missing) > 0 {
+		hints = append(hints, "Need "+strings.Join(missing, ", ")+".")
+		if quote := f.recipeQuote(r); quote != "" {
+			hints = append(hints, quote)
+		}
+	}
+	return strings.Join(hints, " ")
+}
+
 func (f *fieldSession) planRecipe(r fieldRecipe, sky skyReport) *recipePlan {
 	p := &recipePlan{ID: r.ID, Name: r.Name}
 	if r.pattern != nil && !r.Learned {
@@ -164,8 +228,12 @@ func (f *fieldSession) planRecipe(r fieldRecipe, sky skyReport) *recipePlan {
 		}
 	}
 	if len(p.Lines) > 0 {
-		if len(p.Lines) < 3 && local != "" {
-			p.Lines = append(p.Lines, local)
+		if len(p.Lines) < 3 {
+			if local != "" {
+				p.Lines = append(p.Lines, local)
+			} else if quote := f.recipeQuote(r); quote != "" {
+				p.Lines = append(p.Lines, quote)
+			}
 		}
 		return p
 	}

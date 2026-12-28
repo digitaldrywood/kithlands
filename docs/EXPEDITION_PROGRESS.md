@@ -1,5 +1,22 @@
 # Expedition production ledger
 
+## December 28 · Ashfall Orchard
+
+B02 integrated H02.01–03, CL05.1 and TR02.A. [Browser checkpoints](proofs/expedition-orchard-fbfunAGr/nursery.webp) use saves from the level 1–3 Ember Mage route. The unrelated restoration instructions initially obscured the newt rescue. The room now shows the tracked repair instead. Four fresh starts took Ash’s jobs at levels 1, 2 and 3 with a reload after one shell. Brin and Sol also finished the moving cast and reloaded with their gloves equipped.
+
+A separate solo journey for each Rook class revisited the nursery, solved Nessa’s case, learned smithing, forged a weapon, refitted and cleared the quarry. These are four representative simulated game clocks. All ended at level 6 with no downs. Wear measures time from equip through the return to camp, not the lifetime of the weapon.
+
+| Rook path | Total seconds | Fighting | Minimum HP | Crafted weapon worn |
+| --- | --- | --- | --- | --- |
+| flame | 576.8 | 74.7 | 38% | 83.4s |
+| ward | 551.1 | 100.0 | 63% | 56.5s |
+| leech | 642.6 | 146.8 | 10% | 67.8s |
+| oath | 616.6 | 147.5 | 46% | 92.1s |
+
+Reproduce with `cd server && go test ./cmd/mill_preview -run '^Test(AshNursery.*|OrchardJourney|PilotEmberFounders|EmberLesson|SmithLesson.*|PilotGearWear|BrothDirections)$' -count=1 -v`. The vendor route now covers soup without Herbalism. The four quarry runs sum to 0.66 simulated hours across variants. No human route time recorded. Level 6 comes much too quickly in automated play to justify a cap increase. Measure deliberate exploration, missed clues and recovery separately before changing XP.
+
+Benchmarks on the Go frame builder measured 9–39% fewer bytes allocated per step across four scenarios after sizing the inventory and recipe lists. Only the nursery showed a reliable step-time improvement, from 1.132 to 1.048 ms. Client frame rate was not part of that comparison.
+
 ## December 28 · Return to town
 
 P08 input proof on the combined build. Two new Mill Wardens completed the bakery, watch, class lesson and supply route, recruited Rook and Mira and earned level 6 through Vale orders. Each turned tracking off before returning to Ivo, cleared the three watch jobs, crossed both ways, reloaded, switched to Mira and solved the Second Toll. Both reloaded again with the same leader, claimant, crew, inventory rewards and tracking preference and handed control back. No downs. No independent human timing.

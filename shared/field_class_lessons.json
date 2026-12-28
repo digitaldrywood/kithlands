@@ -76,5 +76,31 @@
       "returnNote": "Report to Warden Elin for relief.",
       "coda": "A fresh shift takes over at the spring."
     }
+  },
+  {
+    "class": "flame",
+    "mode": "moving",
+    "target": "bee",
+    "distance": 4,
+    "sparks": {"name":"Smoker sparks","warning":"Back out of the sparks. Cast when the bat takes flight again.","windup":2.2},
+    "slot": "hands",
+    "quest": {
+      "id": "smoking_wick",
+      "name": "A wick on the wing",
+      "npc": "warden",
+      "level": 3,
+      "icon": "spark",
+      "partyGuide": "Ember Mage · Solo",
+      "description": "Elin • A mill bat caught its foot in the beekeeper’s smoker. Now it’s trailing a lit wick over Honeyhill. Hit the wick while the bat’s in the air. If you wait till it lands, you’ll set the hive alight.",
+      "objective": "At Honeyhill, hit the Mill Bat in flight with {spell}. Cast from 8–9 m away so you’re still beyond its 4 m sparks when the bolt lands.",
+      "to": "honeyhill",
+      "goal": 1,
+      "quality": 1,
+      "gold": 8,
+      "xp": 18,
+      "readyLine": "A little scorch on the lid, that’s all. The beekeeper left these gloves for you and a whole comb of honey for me.",
+      "returnNote": "Tell Warden Elin the hives are safe.",
+      "coda": "Elin cuts a square of honeycomb for the evening watch."
+    }
   }
 ]

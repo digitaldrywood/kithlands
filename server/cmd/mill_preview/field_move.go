@@ -277,6 +277,9 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if site.Kind == "detour" {
 		return f.detourOption(site)
 	}
+	if site.Kind == "nursery" {
+		return f.nurseryOption(site)
+	}
 	if site.Kind == "shift" {
 		return f.watchOption(site)
 	}
@@ -564,6 +567,10 @@ func (f *fieldSession) interact() {
 		}
 		if site.Kind == "detour" {
 			f.visitDetour(site)
+			return
+		}
+		if site.Kind == "nursery" {
+			f.visitNursery(site)
 			return
 		}
 		if site.Kind == "shift" {

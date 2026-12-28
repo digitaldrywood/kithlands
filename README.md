@@ -187,11 +187,15 @@ Start as Alden in Kingfisher Weir. Click Ferryman Ivo in the plaza near the cart
 
 Return to Ivo at levels 4, 5 and 6. Learn the silent warnings, trace a spare key and choose who keeps watch. Look for a sail sign beside the new crew at the dry pier and below Gull oven. Both crossings are free.
 
+As Rook, look for **Ash’s shell tray** under the little red flag at Coal Shrine. Compare the three shell sounds, trace the crack in the cradle and help a trapped kiln newt. Return at levels 2 and 3 for the next jobs. The brazier works even if you never train as a smith.
+
+At level 5, learn Blacksmithing and ask Miner Linn for **A Hand’s Breadth**. Use two iron ore at Emberforge. Keep the personal craft if you also owe Linn a delivery. Compare it with your current weapon before equipping it.
+
 In the Vale, start **One Boat, Two Fares** with Skipper Nessa at the ferry from level 3. Compare the receipts on the nearby table. You can work for Nessa without visiting Ivo. At the dry dock, look for a way past the lookout before starting a fight.
 
 After the two bells, ask Warden Elin for **Before the next toll**. The optional fitting points out upgrades already in your bags. Check the suggested hero and item at the workbench before returning to the Queen.
 
-In Kingfisher Vale, talk to Warden Elin for Cooking and Tess for First Aid at level 2. Accept before crafting, then use your ration or bandage when hurt. Finish the entire recovery before returning. Saving partway through preserves the remaining recovery. Moving interrupts it. Track the job to highlight missing ingredients and the matching recipe. At level 3, visit Elin with a Mill Warden, Pine Hunter or Springkeeper in control. Each gets a different combat exercise. You can skip every lesson.
+In Kingfisher Vale, talk to Warden Elin for Cooking and Tess for First Aid at level 2. Accept before crafting, then use your ration or bandage when hurt. Finish the entire recovery before returning. Saving partway through preserves the remaining recovery. Moving interrupts it. Track the job to highlight missing ingredients and the matching recipe. At level 3, visit Elin with a Mill Warden, Pine Hunter, Springkeeper or Ember Mage in control. For **A wick on the wing**, cast at a moving Mill Bat from 8–9 metres away. Each gets a different combat exercise. You can skip every lesson.
 
 To build another lesson, compare the quest definitions in shared/field_class_lessons.json and shared/field_supply_lessons.json with the matching tests under server/cmd/mill_preview. The watch story uses shared/field_watch_shift.json. See the [road to 60](docs/EXPEDITION_LEVEL_60.md) for the remaining playtests.
 

@@ -1407,6 +1407,9 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 				distance = 0.
 		if id == "bench" and camp and camp.is_visible_in_tree() and Pick.workbench(camera, mouse, camp.global_position, hud.touch):
 			distance = 0.
+		if id in region.nursery.bounds and id in state.available:
+			if Pick.story_object(camera, mouse, region.nursery.bounds[id], hud.touch):
+				distance = 0.
 		if id in region.river_bounds and id in state.available:
 			if Pick.story_object(camera, mouse, region.river_bounds[id], hud.touch):
 				distance = 0.

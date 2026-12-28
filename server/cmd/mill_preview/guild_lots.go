@@ -73,11 +73,15 @@ func (f *fieldSession) approveBatch(r fieldRecipe, bench, command string, person
 }
 
 func (f *fieldSession) batchReview(r fieldRecipe, bench string, claims ingredientClaims, personal bool) *guildLot {
+	fulfilled := r.ID
+	if personal {
+		fulfilled = "keep:" + r.ID
+	}
 	atRisk := false
 	for id, cost := range r.Needs {
 		left := f.count(id) - cost
 		for _, claim := range claims[id] {
-			if personal || claim.recipe != r.ID {
+			if claim.recipe != fulfilled {
 				left -= claim.quantity
 			}
 		}
@@ -107,7 +111,7 @@ func (f *fieldSession) batchReview(r fieldRecipe, bench string, claims ingredien
 		var uses []string
 		need := 0
 		for _, claim := range claims[id] {
-			if !personal && claim.recipe == r.ID {
+			if claim.recipe == fulfilled {
 				continue
 			}
 			command += fmt.Sprintf(":%s:%d", claim.id, claim.quantity)

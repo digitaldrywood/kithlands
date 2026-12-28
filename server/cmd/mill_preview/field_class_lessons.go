@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 )
 
 type lessonActor struct {
@@ -18,6 +19,7 @@ type lessonActor struct {
 
 type classLesson struct {
 	Actor                     *lessonActor
+	Sparks                    *patrolStrike
 	Refuge                    point
 	Speed                     float64
 	Class, Mode, Target, Slot string
@@ -41,12 +43,18 @@ func (f *fieldSession) initClassLessons(dir string) error {
 			return fmt.Errorf("invalid class lesson %q", q.ID)
 		}
 		switch l.Mode {
-		case "face", "isolate":
+		case "face", "isolate", "moving":
 			if l.Mode == "face" && (l.Actor == nil || l.Actor.Role == "" || l.Speed <= 0 || l.Actor.dist(l.Refuge) < 1 || !f.mesh.clear(l.Actor.point, l.Refuge)) {
 				return fmt.Errorf("invalid courier path %s", q.ID)
 			}
 			if !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == l.Target }) {
 				return fmt.Errorf("invalid lesson patrol %q", l.Target)
+			}
+			if l.Mode == "moving" {
+				hazard := l.Sparks
+				if hazard == nil || hazard.Name == "" || hazard.Warning == "" || hazard.Windup <= 0 || l.Distance >= f.tacticSkill("spark").Range {
+					return fmt.Errorf("invalid spark lesson %q", q.ID)
+				}
 			}
 		case "triage":
 			if l.Actor == nil || l.Actor.HP <= 0 || l.Actor.HP >= l.Actor.MaxHP || l.Actor.dist(f.place(q.To).point) > l.Distance {
@@ -120,6 +128,9 @@ func (f *fieldSession) classLessonBook(book []questDef) []questDef {
 		if f.Marks[q.Event] >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 		}
+		if l.Mode == "moving" {
+			q.Objective = strings.ReplaceAll(q.Objective, "{spell}", f.ability(f.tacticSkill("spark")).Name)
+		}
 		book = append(book, q)
 	}
 	return book
@@ -152,7 +163,7 @@ func (f *fieldSession) lessonActor() *lessonActor {
 	return &a
 }
 
-func (f *fieldSession) lessonHit(e *foeState, actor int) {
+func (f *fieldSession) lessonHit(e *foeState, actor int, kind string) {
 	l := f.practicingLesson(actor)
 	if l == nil || e.ID != l.Target {
 		return
@@ -165,6 +176,11 @@ func (f *fieldSession) lessonHit(e *foeState, actor int) {
 			return
 		}
 		f.questItem("crossing:"+l.Quest.ID, int(f.Elapsed*1000)+1)
+	case "moving":
+		if kind != "spark" || !e.moved || at.dist(e.point) <= l.Distance {
+			return
+		}
+		f.Progress.Message = l.Quest.ReturnNote
 	case "isolate":
 		if at.dist(e.point) < l.Distance {
 			return
@@ -201,4 +217,41 @@ func (f *fieldSession) lessonHeal(source, target int) {
 		}
 	}
 	f.questItem(l.Quest.Event, 1)
+}
+
+func (f *fieldSession) movingLesson(e *foeState) *classLesson {
+	l := f.practicingLesson(f.Leader)
+	if l == nil || l.Mode != "moving" || l.Target != e.ID {
+		return nil
+	}
+	return l
+}
+
+func (f *fieldSession) lessonSparks(e *foeState, victim point) bool {
+	l := f.movingLesson(e)
+	if l == nil || e.dist(victim) > l.Distance || !f.mesh.clear(e.point, victim) {
+		return false
+	}
+	e.Hits = 2
+	f.markCast(e, l.Sparks.Name, l.Sparks.Windup, l.Distance, e.point)
+	f.Progress.Message = l.Sparks.Warning
+	return true
+}
+
+func (f *fieldSession) lessonAim(e *foeState, v *focusReadout) string {
+	l := f.movingLesson(e)
+	if l == nil || !v.Clear || v.Distance > scoutRange {
+		return ""
+	}
+	s := f.ability(f.tacticSkill("spark"))
+	switch {
+	case v.Distance <= l.Distance:
+		return fmt.Sprintf("Back away · Beyond %g m", l.Distance)
+	case v.Distance > s.Range:
+		return fmt.Sprintf("Move within %g m · %.1f m", s.Range, v.Distance)
+	case !e.moved:
+		return "Wait for flight"
+	default:
+		return fmt.Sprintf("In flight · %s · %.1f m", s.Name, v.Distance)
+	}
 }

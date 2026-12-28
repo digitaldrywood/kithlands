@@ -319,6 +319,7 @@ func (f *fieldSession) ingredientClaims() ingredientClaims {
 			}
 		}
 	}
+	f.smithClaims(add)
 	for i := range f.supplyLessons {
 		l := &f.supplyLessons[i]
 		r := l.recipe

@@ -635,7 +635,7 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	}
 	amount = min(e.HP, amount)
 	if amount > 0 && !groundPulse && event.BounceFrom == "" {
-		f.lessonHit(e, actor)
+		f.lessonHit(e, actor, kind)
 	}
 	e.HP -= amount
 	if amount > 0 && (kind == "slash" || kind == "rush") {
@@ -1196,6 +1196,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if f.bellAttack(e) {
 			return
 		}
+		if e.Hits == 0 && f.lessonSparks(e, pos) {
+			return
+		}
 		if s := p.Opener; s != nil && e.Hits == 0 && e.dist(pos) <= s.Reach && f.mesh.clear(e.point, pos) {
 			e.Hits = 2
 			f.markCast(e, s.Name, s.Windup, s.Radius, p.openingTarget(e.point, pos))
@@ -1571,7 +1574,9 @@ func (f *fieldSession) fight(dt float64) {
 			i = order[0]
 			slots, order = slots[1:], order[1:]
 		}
+		before := f.Foes[i].point
 		f.advanceFoe(i, dt)
+		f.Foes[i].moved = before != f.Foes[i].point
 		if f.departed() {
 			return
 		}

@@ -47,6 +47,9 @@ func (f *fieldSession) validateVisit(s *expedition) error {
 }
 
 func (f *fieldSession) pendingWatch(home string) *journalEntry {
+	if home == f.nursery.Home {
+		return f.pendingNursery(home)
+	}
 	if home != f.watchShift.Home || home == f.errandID() {
 		return nil
 	}
@@ -183,6 +186,8 @@ func (f *fieldSession) localErrandFrame(d storyDef, frame *fieldFrame) {
 	f.detourFrame(d, frame)
 	if d.ID == "alden" {
 		f.watchFrame(frame)
+	} else if d.ID == f.nursery.Home {
+		f.nurseryFrame(frame)
 	}
 	if f.hasKeepsake(d.ID) && f.journalView().Pinned == "keepsake_"+d.ID {
 		frame.Detour.Reminder = f.keepsakeEntry(d).Description

@@ -282,7 +282,7 @@ static func tracked(info: Dictionary) -> Dictionary:
 	if frontier and frontier.active:
 		return frontier
 	if info.get("story") and info.story.id:
-		if id.begins_with("rare_") or id.begins_with("shift_"):
+		if id.begins_with("rare_") or id.begins_with("shift_") or id.begins_with("nursery_"):
 			for quest in info.get("quests", []):
 				if quest.id == id:
 					return quest

@@ -1,0 +1,25 @@
+{
+  "recipe":"oreblade",
+  "ore":"iron",
+  "vendor":"market",
+  "quest":{
+    "id":"iron_balance",
+    "name":"A Hand's Breadth",
+    "npc":"shaft",
+    "level":5,
+    "icon":"blade",
+    "partyGuide":"Solo · Blacksmithing",
+    "description":"Linn • See that burn on my sleeve? My father's hammer was a hand too long for me. I spent a year choking up on the handle before I thought to saw it off. Take two iron ore to Emberforge. Start with a Stonecut edge and fit the grip to your own hand. Keep this one for yourself.",
+    "objective":"Forge a personal Stonecut edge at Emberforge.",
+    "to":"smith",
+    "goal":1,
+    "gold":9,
+    "xp":26,
+    "readyLine":"Let me see your palm. No red mark at the heel, no blisters under the fingers. That's a good fit. I've got a pair of tongs back home I ought to take my own advice on.",
+    "returnNote":"Report the fit to Miner Linn.",
+    "coda":"Linn marks a hand's breadth on the handles of her tongs."
+  },
+  "fitting":"Your next personal Stonecut edge will be shaped into %s. Choose Craft for self if there's an open order.",
+  "training":"Relearn Blacksmithing in Crafting › Trades.",
+  "purchase":"Buy the remaining iron from Bram or mine the two outcrops east of Emberforge."
+}

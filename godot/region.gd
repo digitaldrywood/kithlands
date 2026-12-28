@@ -111,6 +111,7 @@ var _lesson_people := {}
 var _watch_screen: MeshInstance3D
 var _watch_motion: Tween
 var _watch_stage := ""
+var nursery := preload("res://ash_nursery.gd").new()
 var _river_watch := preload("res://river_watch.gd").new()
 var residents := preload("res://region_residents.gd").new()
 var millwheels: Array[MeshInstance3D] = []
@@ -239,6 +240,7 @@ func _terrain_materials(weather: Node3D, floors: Array) -> Array:
 func setup(world: Dictionary, weather: Node3D) -> void:
 	_sky = weather
 	add_child(residents)
+	add_child(nursery)
 	residents.defer_vale = defer_vault and not world.get("vault", []).is_empty()
 	footing.configure(world, residents)
 	orchard = preload("res://amber_court.gd").new()
@@ -366,6 +368,9 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			continue
 		if site.has("hollow"):
 			prologues[site.story].hollows.append(site)
+			continue
+		if site.kind == "nursery":
+			nursery.place(site, materials.Wood)
 			continue
 		if site.kind == "toll":
 			if site.prop == "npc":
@@ -1238,8 +1243,9 @@ func refresh(data: Dictionary) -> void:
 	residents.fellow.refresh(data, indoors())
 	_lesson_people_update(data.get("lesson_actor", {}))
 	_watch_update(data.get("watch_screen", {}))
+	nursery.refresh(data.get("nursery", {}), still_apparatus)
 	if _active_land and is_instance_valid(_heritage):
-		_heritage.refresh(data.get("legacy", {}), data.combat)
+		_heritage.refresh(data.get("legacy", {}), data.combat, data.get("nursery", {}).get("task", ""))
 		_outposts.refresh(data.get("detour", {}), still_apparatus, data.get("gathering", ""), data.party)
 	else:
 		_outposts.still_flames(still_apparatus)

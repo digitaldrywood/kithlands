@@ -79,6 +79,7 @@ var _inner_wall: Material
 var _nodes: Array[MeshInstance3D] = []
 var _labels: Array[Label3D] = []
 var _hint := Label.new()
+var _helping := false
 var _running := false
 var _combat := false
 var _rate := 0.
@@ -205,7 +206,8 @@ func pick(camera: Camera3D, mouse: Vector2, available: Array, touch: bool) -> St
 	return ""
 
 
-func refresh(view: Dictionary, combat: bool) -> void:
+func refresh(view: Dictionary, combat: bool, task := "") -> void:
+	_helping = not task.is_empty()
 	_combat = combat
 	if not _roof or view.is_empty() or view.read != "legacy_" + _id + "_3":
 		return
@@ -222,7 +224,7 @@ func refresh(view: Dictionary, combat: bool) -> void:
 		_nodes[i].material_override.emission_energy_multiplier = .57 if active else .023
 		_nodes[i].scale = Vector3.ONE * (1. + .17 * value)
 	var caption: String = view.name + "   ·   " + ("Restored" if _running else "    ".join(line))
-	_hint.text = caption + "\n" + view.hint
+	_hint.text = view.name + "\n" + task if _helping else caption + "\n" + view.hint
 
 
 func follow(point: Vector3) -> void:
@@ -246,7 +248,7 @@ func follow(point: Vector3) -> void:
 	_light.light_energy = (2.7 if _running else 1.9) * _lamp_gain
 	for label in _labels:
 		label.visible = (
-			show_hud and not _running and label.position.distance_to(p) < 5.9
+			show_hud and not _helping and not _running and label.position.distance_to(p) < 5.9
 		)
 	var eye := to_local(camera.global_position) if camera else Vector3.BACK * 8.
 	var through := not inside and preload("res://council_house.gd").camera_in_room(

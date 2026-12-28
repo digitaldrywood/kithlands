@@ -318,6 +318,9 @@ func (f *fieldSession) focusReadout() *focusReadout {
 		}
 	}
 	view.CampCue = f.campCue(e, view)
+	if hint := f.lessonAim(e, view); hint != "" {
+		view.CampCue = hint
+	}
 	return view
 }
 

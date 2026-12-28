@@ -17,6 +17,7 @@ import (
 // client. No position changes, XP grants or inventory shortcuts. This is a
 // lower-bound pacing check, not a measurement of human reading or exploration.
 type campaign struct {
+	wear                                      *gearWearLog
 	patrolCasts                               map[string]int
 	patrolImpacts                             map[string]int
 	dodgeWarnings                             bool
@@ -95,6 +96,9 @@ func (c *campaign) input(cmd fieldCommand) {
 	wins, serial := c.f.Progress.Wins, c.f.LootSerial
 	items := len(c.f.Equipment)
 	v := pulse(c.f, cmd)
+	if c.wear != nil {
+		c.wear.observe(c, cmd.Action, v.Events)
+	}
 	if len(c.f.Equipment) > items && !strings.HasPrefix(cmd.Action, "vault:withdraw:") {
 		for _, item := range c.f.Equipment[items:] {
 			c.trackGear(item.ID, c.gearSource(item, cmd.Action, v.Events))

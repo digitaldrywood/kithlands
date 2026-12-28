@@ -418,6 +418,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 	if err = f.readKits(dir); err != nil {
 		return err
 	}
+	if err := f.initSmithLesson(dir); err != nil {
+		return err
+	}
 	return f.recipeGuide()
 }
 
@@ -628,6 +631,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 				r.Description = "Fits your " + f.hero(f.wearer(*piece)).Title + " as " + fit.Name + "."
 			}
 		}
+		smithEvent := f.smithFit(&r)
 		if effect, ok := f.economy.Effects[r.Output]; ok {
 			stats := gearStats{Power: effect.Power, Armor: effect.Armor, Mana: effect.Mana}
 			r.Description = fmt.Sprintf("Party gains %s for %.0f seconds.", stats.label(), f.boonDuration(r.Profession, effect))
@@ -661,7 +665,11 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 				r.Description += fmt.Sprintf(" Fill order sends all %d potions.", potionsPerBatch)
 			}
 			if r.CanKeep {
-				r.Description += " Craft for self leaves the order open."
+				if smithEvent != "" {
+					r.Description += " Craft for self fits " + f.fittedFor(*f.smithLesson.pattern.fittedOutput, f.hero(f.Lineup[f.Leader])).Name + "."
+				} else {
+					r.Description += " Craft for self leaves the order open."
+				}
 			}
 		}
 		f.projectView(&r, station)
@@ -1158,7 +1166,7 @@ func (f *fieldSession) commerce(command string) {
 		for _, r := range f.economy.Recipes {
 			if r.ID == id {
 				if !f.hasProfession(r.Profession) {
-					s.Message = "Learn " + r.Profession + " in Crafting › Trades."
+					s.Message = f.craftBlockReason(r, station)
 					return
 				}
 				if !f.knowsPattern(r) {
@@ -1170,7 +1178,7 @@ func (f *fieldSession) commerce(command string) {
 					return
 				}
 				if !f.canMake(r, station) {
-					s.Message = "Check your station, supplies and profession level."
+					s.Message = f.craftBlockReason(r, station)
 					return
 				}
 				if personal && (r.Provision && f.PackedMeal != "" || len(f.craftOrders("craft:"+id)) == 0) {
@@ -1438,7 +1446,12 @@ func (f *fieldSession) makeBatch(r fieldRecipe, personal bool) bool {
 				s.Message = fmt.Sprintf("%d potions set aside for %s", potionsPerBatch, orders[0].Name)
 			}
 		} else {
-			f.keepBatch(r)
+			kept := r
+			smithEvent := f.smithFit(&kept)
+			f.keepBatch(kept)
+			if smithEvent != "" {
+				f.questItem(smithEvent, 1)
+			}
 			f.supplyLessonCraft(r)
 		}
 	}
