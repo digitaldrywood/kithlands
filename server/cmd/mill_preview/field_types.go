@@ -653,6 +653,8 @@ type fieldSession struct {
 	classLessons      []classLesson
 	supplyLessons     []supplyLesson
 	watchShift        watchShiftDef
+	secondToll        secondTollDef
+	campLead          campLeadDef
 	memories          []questDef
 	*game
 	rules     fieldRules

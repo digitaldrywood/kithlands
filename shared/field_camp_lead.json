@@ -1,0 +1,31 @@
+{
+  "lookout": "slate",
+  "rigger": "mine",
+  "west": "slate_pass",
+  "east": "quarry_road",
+  "warnWest": "Two if closer · Draw west",
+  "warnEast": "Two if closer · Draw east",
+  "pullWest": "Two guards · Retreat west",
+  "pullEast": "Two guards · Retreat east",
+  "party": "Two guards · Hoist Rigger first",
+  "queen": "queen",
+  "quest": {
+    "id": "bell_fitting",
+    "name": "Before the next toll",
+    "level": 7,
+    "icon": "armor",
+    "npc": "warden",
+    "after": "bells",
+    "to": "bench",
+    "goal": 1,
+    "xp": 12,
+    "gold": 3,
+    "partyGuide": "Optional · Gear check",
+    "description": "Elin • I found a good pair of greaves in the last crew’s pack. Still wrapped in the smith’s cloth. I’d rather see yours come back with a few dents in them.",
+    "objective": "Check your party’s gear at the camp workbench.",
+    "partyAdvice": "Check your bags for upgrades before facing the Queen. You can go straight to the vault if you prefer.",
+    "returnNote": "Report the gear check to Warden Elin.",
+    "readyLine": "You’ve done what you can here. When that bell sounds, keep clear of each other.",
+    "coda": "Elin puts three coins on the bench for repairs."
+  }
+}

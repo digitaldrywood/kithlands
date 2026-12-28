@@ -83,6 +83,8 @@ static func attack_style(aim: Dictionary) -> String:
 
 
 static func preview(aim: Dictionary, count: int) -> String:
+	if aim.get("camp_cue"):
+		return aim.camp_cue
 	var style := attack_style(aim)
 	if aim.has("detection"):
 		if count == 0 and aim.has("reach"):
@@ -390,6 +392,8 @@ static func _draw_target(hud, next: Rect2, r: Rect2) -> void:
 				var line := "%s  ·  Targeting %s" % [attack_style(aim), member.name]
 				if detected and hud.info.party.size() == 1:
 					line = "%s  ·  Spotted you!" % attack_style(aim)
+				if aim.get("camp_cue"):
+					line = aim.camp_cue
 				if rival:
 					var kind := "Ranged" if aim.get("shot_reach", 0.) > 0. else "Melee"
 					line = "%s on %s  ·  %s" % [kind, member.name, rival]

@@ -469,7 +469,7 @@ func (f *fieldSession) journalAction(action string) bool {
 		}
 	default:
 		shift, _ := f.watchCurrent()
-		valid := shift != nil && shift.ID == id || hunt != "" && id == hunt || f.canPinQuarry(id) || f.canPinWild(id) || f.canPinDetour(id) || id == f.trackableGuide()
+		valid := f.canPinToll(id) || shift != nil && shift.ID == id || hunt != "" && id == hunt || f.canPinQuarry(id) || f.canPinWild(id) || f.canPinDetour(id) || id == f.trackableGuide()
 		for _, q := range f.openBook() {
 			if q.ID == id && f.questUnlocked(q) && !f.done(id) {
 				valid = true

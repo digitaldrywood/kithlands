@@ -55,7 +55,8 @@ func (f *fieldSession) pendingWatch(home string) *journalEntry {
 		if f.done(q.ID) {
 			continue
 		}
-		if f.Marks["accepted:"+q.ID] == 0 {
+		offer := f.Marks["accepted:"+q.ID] == 0
+		if offer && (q.Invitation == "" || !f.visitReady(home) || f.level() < q.Level) {
 			return nil
 		}
 		n := min(len(q.Steps), max(0, f.Marks["work:"+q.ID]))
@@ -66,6 +67,11 @@ func (f *fieldSession) pendingWatch(home string) *journalEntry {
 			Objective: step.Task, Description: q.Goal,
 			Reward: f.journalPrize(q.Level, q.XP, 0, f.watchLoot(q)),
 			Action: "story:visit:" + home + ":" + q.ID, Label: f.hero(home).Homeland,
+		}
+		if offer {
+			row.Offer = true
+			row.Progress = "Available"
+			row.Description = q.Invitation
 		}
 		if row.Ready {
 			row.TurnIn = f.place(f.watchShift.Host).Name
@@ -135,6 +141,10 @@ func (f *fieldSession) travelHome(id string) bool {
 		f.Progress.Message = f.hero(id).Homeland + " • " + d.Detour.Name + " • Return through the gate."
 	} else if f.unclaimedTrophy(h.ID) {
 		f.Progress.Message = f.hero(id).Homeland + " • " + f.quarryHint(h.ID)
+	} else if crew := f.watchCrew(); id == f.watchShift.Home && crew != nil {
+		f.Progress.Message = crew.Name + " · " + f.watchShift.Crossing.Directions
+	} else if q, n := f.watchCurrent(); q != nil && q.Invitation != "" && q.Level <= f.activeLevel() {
+		f.Progress.Message = q.Name + " · " + f.watchStep(q, n).Task
 	} else {
 		f.Progress.Message = f.hero(id).Homeland + " • Rare hunt at " + d.Workshop.Bench + " • Return through the gate."
 	}

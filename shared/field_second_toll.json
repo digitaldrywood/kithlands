@@ -1,0 +1,71 @@
+{
+  "second_toll": "vale",
+  "areas": [],
+  "blocks": [],
+  "sites": [
+    {"id":"toll_crew","name":"Skipper Nessa","kind":"toll","prop":"npc","model":"Trader","x":-5.7,"z":4.75},
+    {"id":"toll_papers","name":"Pier receipts","kind":"toll","prop":"treasure","x":-8.8,"z":4.7},
+    {"id":"toll_clerk","name":"Clerk Oswin","kind":"toll","prop":"npc","model":"Clerk","x":-30.7,"z":2.5},
+    {"id":"toll_records","name":"Records room","kind":"toll","prop":"treasure","x":-36.8,"z":2.2},
+    {"id":"toll_prints","name":"Wet boot prints","kind":"toll","prop":"trail","x":-9,"z":23.5},
+    {"id":"toll_crates","name":"Dry dock crates","kind":"toll","prop":"treasure","x":-8,"z":30.2},
+    {"id":"toll_gate","name":"Inside gate latch","kind":"toll","prop":"treasure","x":-19,"z":30.5},
+    {"id":"toll_skiff","name":"Boatman Pell","kind":"toll","prop":"npc","model":"Trader","x":-19.8,"z":40.9}
+  ],
+  "patrols": [
+    {"id":"toll_lookout","name":"Dry Dock Lookout","kind":"goblin","x":-13,"z":37,"to_x":-13,"to_z":37.4,"level":3,
+     "opener":{"name":"Dock whistle","warning":"Interrupt the whistle or retreat to the crates.","windup":3.4,"radius":2,"reach":7,"recovery":1.5}}
+  ],
+  "quests": [
+    {
+      "id":"toll_receipts","level":3,"xp":12,"name":"One Boat, Two Fares",
+      "hook":"The Bee came through with one load of barley. My boy paid at the bridge and the collector came aboard and took it again. He said the first slip belonged to the Lark. Can you look? My eyes aren't much good for figures.",
+      "goal":"Compare the serial numbers on the pier table. Find the boat charged twice.",
+      "finish":"Both slips are ours? Give me your pencil. See the little nick by the number? That's Linn's mark. Oswin keeps a book of every die they issue over in Hearthvale.",
+      "reward":"Marked receipt"
+    },
+    {
+      "id":"toll_dock","level":3,"xp":16,"name":"A Wet Trail to Dry Dock",
+      "hook":"I followed the collector as far as Lower spring. Then I heard a whistle and a stone went through my hat. If he's copying Linn's seal, the die will be at the dry dock.",
+      "goal":"Inspect the wet boot prints south of Lower spring. Slip behind the crates or interrupt the lookout's whistle. Lift the latch from inside.",
+      "finish":"Two teeth, one crooked. My boy cut his thumb on the very same nick. Keep the die wrapped in that cloth. There's bread in the other end.",
+      "reward":"Duplicate die","item":"ration","quantity":2
+    },
+    {
+      "id":"toll_claim","level":4,"xp":18,"name":"Who Keeps the Die?",
+      "hook":"Oswin can strike the bad tolls from the books if he keeps the die. I'd rather hang it here where every skipper can see the trick. Either way, those two slips go to Linn.",
+      "goal":"Give the die to Nessa at the mill for boat passage, or Oswin in Hearthvale for records access. Only one can keep it.",
+      "finish":"Linn has both receipts. The watch can now tell the fake stamp from her stolen original.",
+      "reward":"Free passage or records access"
+    }
+  ],
+  "greetings":{
+    "toll_skiff":"Waiting for a ride? Nessa owns this boat. I can only take people she vouches for. Look for her by the receipts table at the mill.",
+    "toll_clerk":"Keep your toll slip. The collector charged a barley boat twice this morning. Nessa's over at the mill trying to sort it out."
+  },
+  "after":{
+    "toll_skiff":"Nessa's taking the Bee upriver to collect her refund. I've got to keep the boat here for her boys.",
+    "toll_clerk":"Nessa hung the fake die where every skipper can see it. I'd have liked it for the records room, but she's saving me a fair bit of work.",
+    "toll_crew":"Oswin says he'll repay us out of the mill account. I promised my boys a new sail if we get the money back."
+  },
+  "passage":"I'd know Nessa's knot in the dark. Climb in. She'll want to hear about the south bank.",
+  "accounts":[
+    "The night crew saw him land twice.",
+    "Ivo's rotating watch wrote down both landings. Two families saw the same coat.",
+    "Ivo's hired boatmen know that collector. He never paid for a ride."
+  ],
+  "receipts": [
+    {"boat":"Bee","cargo":"barley","serial":"K-317","place":"Bridge"},
+    {"boat":"Lark","cargo":"wool","serial":"K-371","place":"Pier"},
+    {"boat":"Bee","cargo":"barley","serial":"K-317","place":"Pier"}
+  ],
+  "compare":"Which number was charged at two stops?",
+  "hint":"Check both the hull name and the digits. The middle two figures can fool you.",
+  "prints":"A boot with a missing heel went south. The prints turn west along the backs of the crates. You can keep out of sight there.",
+  "sneak":"Stay on this edge of the yard. The latch is due west. If he sees you, interrupt the whistle or lose him and come back here.",
+  "gate":"The latch lifts. Wrapped in the gate rope is a brass die, still hot from the forge.",
+  "crew":"I'll nail it up beside the fare board. Show this knot to Pell at the south bank and he'll row you back. You can ride with me whenever you like.",
+  "clerk":"I'll need the die to cancel the charges. Take this key to the records room west of here. The mill owes your company a refund.",
+  "ledger":"Under the spring accounts you find the collector's initials and the missing refund. The original seal went uphill to Copper turn. Ask Linn about the guards there.",
+  "refund":12
+}

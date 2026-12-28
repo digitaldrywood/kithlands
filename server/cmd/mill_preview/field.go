@@ -100,6 +100,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initWatchShift(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initSecondToll(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initFrontier(dir); err != nil {
 		return nil, err
 	}
@@ -252,6 +255,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		f.Foes = append(f.Foes, foeState{fieldEnemy: fieldEnemy{point: p.point, ID: p.ID, Name: spec.Name, Kind: p.Kind, Level: p.Level, HP: hp, MaxHP: hp, Aggro: spec.Aggro}})
 	}
 	f.prepareWatchBats()
+	f.prepareTollLookout()
 	if err = f.initEconomy(dir); err != nil {
 		return nil, err
 	}
@@ -291,6 +295,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		return nil, err
 	}
 	if err = f.initClassLessons(dir); err != nil {
+		return nil, err
+	}
+	if err = f.initCampLead(dir); err != nil {
 		return nil, err
 	}
 	if err = f.initSupplyLessons(dir); err != nil {
@@ -399,6 +406,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		saved.Foes = f.Foes
 		f.expedition = saved
 		f.prepareWatchBats()
+		f.prepareTollLookout()
 		f.resumeStoryPatrol(f.story(f.soloID()))
 		f.restoreQuestGuardians()
 		f.preserveLegacyOrders()
@@ -1008,6 +1016,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.autoDispel()
 		f.maintainBlessings()
 	}
+	f.practiceCampLead()
 	frame := f.frame(c.Init)
 	if f.direction != (point{}) && f.anchor() == priorMembers[f.Leader] && !frame.Combat && c.Action == "" {
 		f.blockedSeconds += dtGather
@@ -1564,7 +1573,7 @@ func (f *fieldSession) activeQuestChest(site fieldSite) bool {
 
 func (site fieldSite) questSite() bool {
 	switch site.Kind {
-	case "ceremony", "ferry", "npc", "search", "wild", "secret", "story", "shift", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
+	case "ceremony", "ferry", "npc", "search", "wild", "secret", "story", "shift", "toll", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
 		return true
 	}
 	return false

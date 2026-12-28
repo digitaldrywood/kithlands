@@ -1,5 +1,20 @@
 # Expedition production ledger
 
+## December 28 · Return to town
+
+P08 input proof on the combined build. Two new Mill Wardens completed the bakery, watch, class lesson and supply route, recruited Rook and Mira and earned level 6 through Vale orders. Each turned tracking off before returning to Ivo, cleared the three watch jobs, crossed both ways, reloaded, switched to Mira and solved the Second Toll. Both reloaded again with the same leader, claimant, crew, inventory rewards and tracking preference and handed control back. No downs. No independent human timing.
+
+| Watch / claim | Elapsed game clock | Combat | Lowest HP | Walk | Finish | Toll chain |
+| --- | --- | --- | --- | --- | --- | --- |
+| Families / crew | 22m 10s | 138.1s | 55% | 3,877m | L7, 602 XP, 216g | 39.8s |
+| Ferrymen / clerk | 22m 28s | 140.7s | 75% | 3,939m | L7, 604 XP, 226g | 45.5s |
+
+[Browser inspection](proofs/expedition-toll-jUifCkqh/toll.webp) shows Nessa, the receipt comparison, the return objective and a restored family landing. The last frame uses a staged visual fixture. The on-foot input tests above verify the actual unlock. The first rendering put a boat on grass. Both banks now use marked boarding posts and crew.
+
+P07 replay with `cd server && KITHLANDS_BELFRY=1 go test ./cmd/mill_preview -run '^TestBelfryComparison$' -v -count=1`. From the same seed 2048 gateway save, unchanged, spread only and healer tactics only wiped. Equipping eight carried upgrades won in 57.0s including swaps. Following the new optional fitting via Elin and the workbench took 133.9s including travel, with 50.7s in the assault and no downs. At the quarry a passive linked pull wiped, focusing the named Hoist Rigger cleared both with 79% minimum HP, and a solo hunter could retreat, eat and re-enter. Targeted tests, data validation and the balance simulator passed. The native build passed a headless launch and signature check. Interactive Mac frame pacing remains unmeasured.
+
+Reproduce with `cd server && KITHLANDS_RETURN=1 go test ./cmd/mill_preview -run '^TestPilotReturn$' -v -count=1`. Random drops and encounters vary. These are accelerated input tests without reading time. Never add repeated routes to the hours of unique content. The weakest measured area is quest depth relative to advancement. All three toll jobs fit under a minute and a full party overlevels the level 3 lookout. B02 should test the chain at its intended level and give the next homeland more decisions and active encounters. Keep the cap at 15.
+
 ## December 28 · Pilot handoff
 
 P04 engineering checks passed on top of 494619942. Eight integrated assignments exercised across four solo routes, zero independent human completions. P05–P07 are next. [Browser return to the Weir](proofs/expedition-resume-NGUPIHtF/return.webp) shows Ivo’s marker, the saved quest away from home and the destination after resuming. The main chapter introduction no longer replaces the watch objective when resuming from the journal. Solo and party returns passed active and ready save checks. Both trade jobs now reserve ingredients for warnings, guide purchases and select recipes. Recovery resumes after saving mid-use, without paying twice or repeating a healing tick. Moving still interrupts it.

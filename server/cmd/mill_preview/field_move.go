@@ -280,6 +280,9 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if site.Kind == "shift" {
 		return f.watchOption(site)
 	}
+	if site.Kind == "toll" {
+		return f.tollOption(site)
+	}
 	if site.Kind == "aid" {
 		return f.fellowOption(site)
 	}
@@ -565,6 +568,10 @@ func (f *fieldSession) interact() {
 		}
 		if site.Kind == "shift" {
 			f.visitWatch(site)
+			return
+		}
+		if site.Kind == "toll" {
+			f.visitToll(site)
 			return
 		}
 		if site.Kind == "detour_work" {

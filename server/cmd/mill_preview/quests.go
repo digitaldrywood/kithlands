@@ -1670,6 +1670,7 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 	frame.Council = f.conversation()
 	f.lessonCard(frame.Council)
 	f.questRows(frame)
+	f.tollFrame(frame)
 	f.awayBonds(frame)
 }
 

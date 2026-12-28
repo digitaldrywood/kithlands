@@ -111,12 +111,14 @@ var _lesson_people := {}
 var _watch_screen: MeshInstance3D
 var _watch_motion: Tween
 var _watch_stage := ""
+var _river_watch := preload("res://river_watch.gd").new()
 var residents := preload("res://region_residents.gd").new()
 var millwheels: Array[MeshInstance3D] = []
 var beds: Dictionary = {}
 var _garden := GARDEN.new()
 var prologues: Dictionary = {}
 var story_patrols := {}
+var river_bounds: Dictionary = _river_watch.bounds
 var story_bounds := {}
 var _trial_dials: MultiMeshInstance3D
 var _gear_board := ""
@@ -365,12 +367,17 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		if site.has("hollow"):
 			prologues[site.story].hollows.append(site)
 			continue
+		if site.kind == "toll":
+			if site.prop == "npc":
+				residents.vale_host(site, site.model)
+			else:
+				add_child(_river_watch.marker(site, materials.Wood))
+			continue
 		if site.kind == "shift":
 			if site.prop == "npc":
 				story_site(site)
-			elif site.id == "shift_lantern":
-				place("Beacon", site.x, site.z, .82, 0)
-				lamp(site.x, site.z, Color("fff4d6"), 3)
+			elif site.id in ["shift_lantern", "shift_pier", "shift_gull", "shift_signpost", "shift_chalk", "shift_trail", "shift_ropewalk"]:
+				add_child(_river_watch.marker(site, materials.Wood))
 			else:
 				place("Cache", site.x, site.z, 1, 0)
 			continue
@@ -1297,6 +1304,7 @@ func _pier_screen() -> MeshInstance3D:
 
 
 func _watch_update(screen: Dictionary) -> void:
+	_river_watch.refresh(screen, residents)
 	var stage: String = screen.get("stage", "")
 	if stage == _watch_stage:
 		return
@@ -1318,7 +1326,8 @@ func _watch_update(screen: Dictionary) -> void:
 	elif _watch_screen:
 		_watch_screen.hide()
 	for resident in residents.locals:
-		if resident.get("talk_site") == "shift_screen":
+		if resident.get("talk_site") in ["shift_screen", "shift_lantern"]:
+			resident.talk_site = "shift_lantern" if stage == "returned" else "shift_screen"
 			resident.rescue_target = Vector3(screen.fen.x, 0., screen.fen.z) if stage else resident.home
 	_watch_stage = stage
 

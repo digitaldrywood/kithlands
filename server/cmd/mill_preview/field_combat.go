@@ -907,6 +907,11 @@ func (f *fieldSession) attackTiming(phase fieldPhase, resonant bool) (fieldPhase
 
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
+	if e.ID == "toll_lookout" && !f.tollGuardActive() {
+		e.HP = 0
+		e.Chasing = false
+		return
+	}
 	if strings.HasPrefix(e.ID, "shift_bat_") && !f.watchBatActive(e.ID) {
 		e.HP = 0
 		e.Chasing = false
@@ -956,6 +961,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		f.rider = ""
 		e.Chasing = true
+		if e.ID == "toll_lookout" {
+			f.tollAlarm()
+		}
 		e.Timer = 1.25
 		// Hold the choice through a second pull. Never start travel on the player's behalf.
 		if f.pending != "" {
@@ -1282,6 +1290,7 @@ func (f *fieldSession) stopCast(e *foeState) string {
 	var stopped string
 	if e.Remaining > 0 {
 		stopped = e.Cast
+		f.tollInterrupt(e)
 		for _, phase := range f.combatSpec(e.fieldEnemy).Phases {
 			warning := phase.Levy.Warning
 			if phase.Name == stopped && warning != "" && (f.Progress.Message == warning || strings.HasSuffix(f.Progress.Message, " • "+warning)) {

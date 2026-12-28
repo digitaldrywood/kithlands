@@ -32,7 +32,7 @@ func (site fieldSite) routeEndsHere(path []point) bool {
 }
 
 func (site fieldSite) storyHost() bool {
-	return site.Prop == "npc" && (site.Kind == "story" || site.Kind == "detour" || site.Kind == "shift")
+	return site.Prop == "npc" && (site.Kind == "story" || site.Kind == "detour" || site.Kind == "shift" || site.Kind == "toll")
 }
 
 func (f *fieldSession) hostAt(p point) fieldSite {
@@ -488,6 +488,13 @@ func (f *fieldSession) dodgeExit(deadline float64) *point {
 		away = at.sub(first.point)
 	}
 	bearing := math.Atan2(away.Z, away.X)
+	var exit point
+	preferExit := false
+	if f.Progress.Size == 1 && first.Chasing {
+		if other := f.campPartner(first); other != nil && other.Chasing {
+			exit, preferExit = f.campExit(), true
+		}
+	}
 	idle := f.detourPatrols(at, budget)
 	best, cost := at, math.Inf(1)
 bearings:
@@ -508,11 +515,14 @@ bearings:
 				distance = max(distance, exit)
 			}
 		}
+		end := at.add(direction.mul(distance))
 		score := distance + .02*float64(min(k, 24-k))
+		if preferExit {
+			score += 2 * max(0, end.dist(exit)-at.dist(exit))
+		}
 		if score >= cost {
 			continue
 		}
-		end := at.add(direction.mul(distance))
 		if !f.travelMesh().clear(at, end) || f.patrolRisk(at, end, idle) > 0 {
 			continue
 		}

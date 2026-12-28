@@ -9,6 +9,7 @@ import (
 )
 
 type watchShiftDef struct {
+	Crossing         watchCrossing
 	Home             string `json:"watch_shift"`
 	Host, Profession string
 	Quests           []shiftQuest
@@ -21,6 +22,10 @@ type watchPose struct {
 }
 
 type watchScreen struct {
+	Shuttered bool   `json:"shuttered,omitempty"`
+	Signal    string `json:"signal,omitempty"`
+	Runner    *point `json:"runner,omitempty"`
+	Crew      string `json:"crew,omitempty"`
 	watchPose
 	Fen point `json:"fen"`
 }
@@ -33,6 +38,9 @@ type watchScreenDef struct {
 }
 
 type shiftQuest struct {
+	Invitation                                 string
+	Payouts                                    []watchPayout
+	Shutter                                    bool
 	Screen                                     *watchScreenDef
 	ID, Name, Hook, Goal, Finish, Reward, Item string
 	Level, XP, Quantity                        int
@@ -40,6 +48,8 @@ type shiftQuest struct {
 }
 
 type shiftStep struct {
+	Signal                                string
+	Runner                                *point
 	Screen                                *watchPose
 	Site, Task, Line, Shortcut, Hint, Bat string
 	Choices                               []string
@@ -98,7 +108,7 @@ func (f *fieldSession) initWatchShift(dir string) error {
 			}
 		}
 	}
-	return nil
+	return f.validateWatchReturn()
 }
 
 func (f *fieldSession) watchScreen() *watchScreen {
@@ -114,6 +124,7 @@ func (f *fieldSession) watchScreen() *watchScreen {
 		if f.done(q.ID) {
 			returned := watchScreen{watchPose: screen.Parked, Fen: screen.Post}
 			returned.Stage = "returned"
+			f.watchReturnView(&returned)
 			return &returned
 		}
 		if f.Marks["accepted:"+q.ID] == 0 {
@@ -149,7 +160,14 @@ func (f *fieldSession) watchStep(q *shiftQuest, n int) shiftStep {
 		return shiftStep{Site: f.watchShift.Host, Task: "Talk to " + f.place(f.watchShift.Host).Name, Line: q.Hook, Choices: []string{"Accept quest"}}
 	}
 	if n == len(q.Steps) {
-		return shiftStep{Site: f.watchShift.Host, Task: "Return to " + f.place(f.watchShift.Host).Name, Line: q.Finish, Choices: []string{"Complete quest"}}
+		choices := []string{"Complete quest"}
+		if len(q.Payouts) > 0 {
+			choices = nil
+			for _, p := range q.Payouts {
+				choices = append(choices, p.Label)
+			}
+		}
+		return shiftStep{Site: f.watchShift.Host, Task: "Return to " + f.place(f.watchShift.Host).Name, Line: q.Finish, Choices: choices}
 	}
 	s := q.Steps[n]
 	if s.Shortcut != "" && (f.hero(f.Lineup[f.Leader]).Passive.Profession == f.watchShift.Profession || f.tradeXP(f.watchShift.Profession) > 0) {
@@ -161,14 +179,17 @@ func (f *fieldSession) watchStep(q *shiftQuest, n int) shiftStep {
 }
 
 func (f *fieldSession) watchOption(site fieldSite) (option, bool) {
+	if dest, crew := f.watchLanding(site.ID); crew != nil {
+		return option{ID: site.ID, Label: crew.Name + " · Cross to " + dest.Name}, true
+	}
 	q, n := f.watchCurrent()
+	if site.ID == f.watchShift.Host && f.errandID() == f.watchShift.Home && (q != nil || f.watchCrew() != nil) {
+		return option{ID: site.ID, Label: "Talk to " + site.Name}, true
+	}
 	if q == nil {
 		return option{}, false
 	}
 	step := f.watchStep(q, n)
-	if site.ID == f.watchShift.Host {
-		return option{ID: site.ID, Label: "Talk to " + site.Name}, true
-	}
 	return option{ID: site.ID, Label: step.Task}, site.ID == step.Site && step.Bat == ""
 }
 
@@ -181,6 +202,9 @@ func (f *fieldSession) visitWatch(site fieldSite) {
 }
 
 func (f *fieldSession) watchLoot(q *shiftQuest) string {
+	if paid, ok := f.PaidQuests[q.ID]; ok && f.done(q.ID) {
+		return paid.Loot
+	}
 	if q.Item == "" {
 		return q.Reward
 	}
@@ -192,7 +216,14 @@ func (f *fieldSession) watchCard() *councilCard {
 	if _, ok := f.watchOption(site); !ok || f.inBattle() || !f.near(site) {
 		return nil
 	}
+	if dest, crew := f.watchLanding(site.ID); crew != nil {
+		return f.ferryWatchCard(site, dest, crew)
+	}
 	q, n := f.watchCurrent()
+	if q == nil {
+		crew := f.watchCrew()
+		return &councilCard{Name: site.Name, HeroID: f.watchShift.Home, Quest: crew.Name, Clue: crew.Line, Question: f.watchShift.Crossing.Directions, Replies: []answer{}}
+	}
 	step := f.watchStep(q, n)
 	c := &councilCard{Name: site.Name, HeroID: f.watchShift.Home, Quest: q.Name, Clue: step.Line, Question: step.Task, Reward: f.journalPrize(q.Level, q.XP, 0, f.watchLoot(q)), Replies: []answer{}}
 	accepted := f.Marks["accepted:"+q.ID] > 0
@@ -205,6 +236,12 @@ func (f *fieldSession) watchCard() *councilCard {
 	} else if step.Site != site.ID {
 		c.Clue = q.Goal
 		return c
+	} else if n == len(q.Steps) && f.bagFull(companyBag) {
+		for _, p := range q.Payouts {
+			if p.Slot != "" {
+				c.Question = "Company bag full. Make room for the belt or choose the ore."
+			}
+		}
 	} else if f.Marks["retry:"+q.ID] > 0 {
 		c.Question = step.Hint
 	}
@@ -215,8 +252,7 @@ func (f *fieldSession) watchCard() *councilCard {
 }
 
 func (f *fieldSession) watchReply(c *councilCard, action string) {
-	q, n := f.watchCurrent()
-	if q == nil || c == nil || c.Quest != q.Name {
+	if c == nil {
 		return
 	}
 	selected := -1
@@ -229,8 +265,18 @@ func (f *fieldSession) watchReply(c *councilCard, action string) {
 	if selected < 0 {
 		return
 	}
+	if dest, crew := f.watchLanding(f.detourHost); crew != nil && action == "reply:shift:cross:"+f.detourHost {
+		f.resetActions()
+		f.warpInFormation(dest.point)
+		f.Progress.Message = crew.Name + " · Arrived at " + dest.Name
+		return
+	}
+	q, n := f.watchCurrent()
+	if q == nil || c.Quest != q.Name {
+		return
+	}
 	step := f.watchStep(q, n)
-	if selected != step.Correct {
+	if n < len(q.Steps) && selected != step.Correct {
 		f.questItem("retry:"+q.ID, 1)
 		f.Progress.Message = step.Hint
 		return
@@ -240,16 +286,17 @@ func (f *fieldSession) watchReply(c *councilCard, action string) {
 	case f.Marks["accepted:"+q.ID] == 0:
 		f.questItem("accepted:"+q.ID, 1)
 	case n == len(q.Steps):
+		loot, gear, ok := f.watchPayout(q, selected)
+		if !ok {
+			return
+		}
 		f.questItem("done:"+q.ID, 1)
 		if f.Pinned == q.ID {
 			f.Pinned = ""
 		}
-		if q.Item != "" {
-			f.give(q.Item, q.Quantity)
-		}
 		xp, training := f.awardQuestXP(q.Level, q.XP)
-		f.questReceipt(q.ID, q.Name, xp, 0, f.watchLoot(q), training, "")
-		f.Progress.Message = q.Name + " • " + c.Reward
+		f.questReceipt(q.ID, q.Name, xp, 0, loot, training, gear)
+		f.Progress.Message = q.Name + " • " + f.PaidQuests[q.ID].summary()
 		f.detourHost = ""
 		return
 	default:
@@ -314,6 +361,9 @@ func (f *fieldSession) watchFrame(frame *fieldFrame) {
 		if row.Done {
 			row.Progress = "Complete"
 			row.Description = q.Finish
+			if crew := f.watchCrew(); q.ID == f.watchShift.Crossing.Quest && crew != nil {
+				row.Description = crew.Line + "\n" + f.watchShift.Crossing.Directions
+			}
 			frame.Quests = append(frame.Quests, row)
 			continue
 		}

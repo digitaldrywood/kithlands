@@ -192,7 +192,7 @@ func _present() -> void:
 	host.say(spoken if spoken else card.get("question", ""))
 	var face: Texture2D = host.texture if host.visible else HUD.SCROLL
 	scroll.visible = not card.has("errand")
-	watch_action.visible = scroll.visible and card.replies.size() == 1 and card.replies[0].id.begins_with("shift:")
+	watch_action.visible = scroll.visible and card.replies.size() == 1 and card.replies[0].id.get_slice(":", 0) in ["shift", "toll"] and card.replies[0].label.length() <= 22
 	if watch_action.visible:
 		watch_action.text = card.replies[0].label
 	reminder.visible = scroll.visible and card.has("reminder")
@@ -602,7 +602,7 @@ func _input(event: InputEvent) -> void:
 	elif event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
 		if confirm.visible:
 			_commit()
-		elif watch_action.visible:
+		elif watch_action.visible or (count == 1 and scroll.visible and card.replies[0].id.get_slice(":", 0) in ["shift", "toll"] and not card.replies[0].get("active", false)):
 			_choose(0)
 		elif cursor >= 0:
 			_choose(cursor)

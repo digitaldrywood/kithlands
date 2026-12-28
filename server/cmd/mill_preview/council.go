@@ -188,6 +188,9 @@ func (f *fieldSession) conversation() *councilCard {
 		if strings.HasPrefix(f.detourHost, "shift_") {
 			return f.watchCard()
 		}
+		if strings.HasPrefix(f.detourHost, "toll_") {
+			return f.tollCard()
+		}
 		return f.detourCard()
 	}
 	if c := f.bellCard(); c != nil {
@@ -425,6 +428,10 @@ func (f *fieldSession) reply(action string) {
 		if action == "reply:"+c.Replies[0].ID {
 			f.finishChapter(f.story(c.HeroID), homecoming, false)
 		}
+		return
+	}
+	if strings.HasPrefix(action, "reply:toll:") {
+		f.tollReply(c, action)
 		return
 	}
 	if strings.HasPrefix(action, "reply:shift:") {

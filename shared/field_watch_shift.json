@@ -2,7 +2,17 @@
   "watch_shift":"alden","areas":[],"blocks":[],
   "host":"shift_ivo",
   "profession":"Farming",
+  "crossing":{"quest":"shift_vote","directions":"Catch the boat at the dry pier by Fen or the steps below Gull oven. Your party rides free.","banks":["shift_pier","shift_gull"]},
   "sites":[
+    {"id":"shift_neta","name":"Marn, net maker","kind":"shift","story":"alden","prop":"npc","model":"Weaver","x":-296,"z":22},
+    {"id":"shift_netb","name":"Hessa, net maker","kind":"shift","story":"alden","prop":"npc","model":"Weaver","x":-295,"z":28},
+    {"id":"shift_signpost","name":"Far drying rack","kind":"shift","story":"alden","prop":"treasure","x":-305,"z":27},
+    {"id":"shift_locker","name":"Tannery locker","kind":"shift","story":"alden","prop":"treasure","x":-314,"z":-10},
+    {"id":"shift_chalk","name":"Lime prints","kind":"shift","story":"alden","prop":"treasure","x":-307,"z":-18},
+    {"id":"shift_trail","name":"Boot marks by the north bridge","kind":"shift","story":"alden","prop":"treasure","x":-297,"z":-24},
+    {"id":"shift_buyer","name":"Derrin, toll clerk","kind":"shift","story":"alden","prop":"npc","model":"Trader","x":-279,"z":-24},
+    {"id":"shift_pier","name":"Dry pier ferry","kind":"shift","story":"alden","prop":"treasure","x":-284,"z":18},
+    {"id":"shift_gull","name":"Gull oven ferry","kind":"shift","story":"alden","prop":"treasure","x":-326,"z":46},
     {"id":"shift_ivo","name":"Ferryman Ivo","kind":"shift","story":"alden","prop":"npc","model":"Trader","x":-329,"z":-0.5},
     {"id":"shift_ropewalk","name":"Ropewalk","kind":"shift","story":"alden","prop":"treasure","x":-315,"z":17},
     {"id":"shift_oven","name":"Bakery grain samples","kind":"shift","story":"alden","prop":"treasure","x":-304,"z":44},
@@ -52,6 +62,55 @@
         {"site":"shift_screen","task":"Move the screen to cover Fen again","line":"I've got my leg free. There's one more coming up the steps behind me. Can you swing the screen round?","choices":["Keep the rail covered","Shield the downstream steps"],"correct":1,"hint":"The second bat is coming up the downstream steps."},
         {"site":"shift_screen","task":"Drive off the downstream river bat","bat":"shift_bat_2","screen":{"stage":"downstream","x":-284.53,"z":15.06,"yaw":2.67795}},
         {"site":"shift_screen","task":"Check on Fen","line":"I can walk from here. Tell Ivo I'll mark that false signal on the roll myself when I'm back on duty.","choices":["Send Fen back to his post"]}
+      ]
+    },
+    {
+      "id":"shift_signs","level":4,"xp":27,"name":"A Watch Without a Bell",
+      "invitation":"The bell failed two families last night. Ferryman Ivo needs you back at the Weir.",
+      "hook":"Fen rang the bell last night. Marn and Hessa kept on mending nets. They’re both deaf, and the bell rope runs right past their door. Fen’s at the white lantern with a better idea.",
+      "goal":"Learn Fen’s hand signs at the white lantern on Ferry Staithe. Look southwest for Marn and Hessa in the net yard. Send their warning back from the far rack.",
+      "finish":"Hessa tried the shutters while I was taking the boat out. I could read her warning clear across the river. We’ll keep that lantern at the pier.",
+      "reward":"Shuttered signal lantern at Ferry Staithe","shutter":true,
+      "steps":[
+        {"site":"shift_lantern","task":"Learn the signal from Fen at the white lantern","line":"Fen holds one hand open, then closes it. “Open palm for a boat coming in. Closed fist to hold it off. Marn’s at the near rack. Tell him a boat’s coming.”","choices":["Practice palm, then fist"],"signal":"open"},
+        {"site":"shift_neta","task":"Tell Marn a boat is coming in","line":"Marn lays down his netting needle and looks up at you. A punt has just rounded the bend.","choices":["Raise an open palm","Make a fist"],"hint":"Fen opened his hand to announce a boat.","signal":"open"},
+        {"site":"shift_netb","task":"Warn Hessa to hold the boat off","line":"A length of net slips into the water. Marn points downriver. Hessa has a hand on the mooring rope, waiting for your sign.","choices":["Raise an open palm","Make a fist"],"correct":1,"hint":"A closed fist stops the boat.","signal":"close"},
+        {"site":"shift_netb","task":"Learn Hessa’s warning for a fouled channel","line":"Hessa closes both fists, one after the other. She points to the trailing net, then across the yard to a pair of wooden shutters. She wants you to try it.","choices":["Go to the far drying rack"],"signal":"pair"},
+        {"site":"shift_signpost","task":"Repeat the fouled-channel warning across the yard","line":"Two shutters, each with its own handle. Hessa is watching from the other end of the net.","choices":["Open both shutters","Close the left, then the right","Close just one"],"correct":1,"hint":"Two clenched fists, one after the other.","signal":"pair"}
+      ]
+    },
+    {
+      "id":"shift_key","level":5,"xp":37,"name":"The Spare Key",
+      "invitation":"Someone came looking for the watch key again. Meet Ferryman Ivo at the Weir.",
+      "hook":"Josa says someone came for the watch key again. I’ve filed a copy with one tooth too many. Slip it in the tannery locker and follow whoever takes it.",
+      "goal":"Set the replica in the tannery locker. Read the trail to the buyer and recover the forged watch roll.",
+      "finish":"Derrin paid for a fresh roll every night. That explains why nobody caught him changing the names. I can give you my spare belt, or there’s iron left from the key.",
+      "reward":"A fitted belt or three iron ore",
+      "payouts":[{"label":"Take a fitted belt","slot":"waist"},{"label":"Take three iron ore","item":"iron","quantity":3}],
+      "steps":[
+        {"site":"shift_apprentice","task":"Get Josa to mark the replica key","line":"“Hang on.” Josa rubs white lime into the teeth. “Now whoever puts that key in a pocket will take a little of the tannery along.”","choices":["Wrap the key in a scrap of hide"]},
+        {"site":"shift_locker","task":"Bait the tannery locker","line":"A hook inside the door bears an outline of the watch key. The latch clicks twice when it shuts.","choices":["Leave the copy on the hook and step away"]},
+        {"site":"shift_locker","task":"Pick up the runner’s trail","line":"A lad in a green cap slips the key into his apron and bolts. White dust falls in little crescents. One track leads north to the lime pits. Another, wet with river mud, heads south.","choices":["Follow the river mud","Follow the white crescents north"],"correct":1,"hint":"Josa marked the key with lime.","runner":{"x":-312,"z":-12}},
+        {"site":"shift_chalk","task":"Read the lime prints at Wheelwright’s Rest","line":"The boy has rubbed his hands clean on a piling. A green thread snags on the next one, along the track north to the bridge.","choices":["Take the north track"],"runner":{"x":-305,"z":-20}},
+        {"site":"shift_trail","task":"Trace the runner across the north bridge","line":"Two men are trading papers on the east bank. The younger one stuffs a green cap under his arm. A third man is filling buckets to the west.","choices":["Head west for the buckets","Cross east to the men with papers"],"correct":1,"hint":"Look for the green cap on the east bank.","runner":{"x":-294,"z":-25}},
+        {"site":"shift_buyer","task":"Show the buyer why his key sticks","line":"Derrin has both hands on the lock. “Your little friend sold me a bad key,” he says. “Take this wretched roll back before the wheel starts.”","choices":["Collect the forged watch roll"],"runner":{"x":-280,"z":-23}}
+      ]
+    },
+    {
+      "id":"shift_vote","level":6,"xp":50,"name":"Who Wakes the River",
+      "invitation":"The crews are gathering to settle the night watch. Speak to Ferryman Ivo at the Weir.",
+      "hook":"Derrin says every household had its turn. My daughter worked two nights running. Lay his roll beside the old cords at the Ropewalk. I want the whole yard to see it.",
+      "goal":"Demonstrate the forgery at the Ropewalk. Hear both crews, then choose who will keep watch and run the crossing.",
+      "finish":"The pier needs a crew tonight. The families can take turns, or the ferry hands will do it for wages out of the toll. The crossing is yours either way. Once I sign the roll, it stands.",
+      "reward":"A permanent crew and a crossing between Dry pier and Gull oven",
+      "payouts":[
+        {"label":"Sign for the families","crew":"families","name":"Family watch","line":"Marn’s people take the first turn. Each house will send a boat in its week."},
+        {"label":"Hire the ferry hands","crew":"ferrymen","name":"Paid ferry watch","line":"The ferry hands draw wages from the toll. Hessa has their names on the board."}
+      ],
+      "steps":[
+        {"site":"shift_ropewalk","task":"Expose the duplicate on Derrin’s roll","line":"Derrin has written Reed, Bell, Pike. The cords are loop, cross, loop. The net makers crowd in for a look. Which entry will you challenge?","choices":["Reed, first cord","Bell, middle cord","Pike, last cord"],"correct":2,"hint":"A Pike cord has a fork. The last cord is a second Reed loop."},
+        {"site":"shift_neta","task":"Hear Marn’s offer for the families","line":"Marn writes on a slate. “Give each house one week on the river. My sons can row. Let the families keep the toll money for repairs.”","choices":["Take the family proposal"]},
+        {"site":"shift_netb","task":"Hear Hessa’s offer for a paid crew","line":"Hessa draws a ferry beside a row of coins. Under it she writes, “I make nets all day. I can’t take a night shift as well. Pay the boatmen. They know the shallows.”","choices":["Take both proposals to Ivo"]}
       ]
     }
   ]

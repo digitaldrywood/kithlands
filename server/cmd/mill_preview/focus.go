@@ -7,6 +7,7 @@ import (
 
 // Report only the selected foe. Do not reveal other creatures to the map.
 type focusReadout struct {
+	CampCue      string      `json:"camp_cue,omitempty"`
 	KillXP       int         `json:"kill_xp,omitempty"`
 	RestedXP     int         `json:"rested_xp,omitempty"`
 	AutoAction   string      `json:"auto_action,omitempty"`
@@ -316,6 +317,7 @@ func (f *fieldSession) focusReadout() *focusReadout {
 			view.TrialContact = d.Chronicle.Accord.Voice
 		}
 	}
+	view.CampCue = f.campCue(e, view)
 	return view
 }
 

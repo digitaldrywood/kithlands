@@ -581,7 +581,7 @@ func order(id: String) -> void:
 
 func _quest_site(command: String, site: Dictionary) -> bool:
 	if site.kind in [
-		"detour", "detour_work", "shift", "story", "search", "npc", "dial", "sigil",
+		"detour", "detour_work", "shift", "toll", "story", "search", "npc", "dial", "sigil",
 		"legacy", "aid", "frontier", "wild", "secret", "dungeon", "ferry", "ceremony"
 	]:
 		return true
@@ -1407,6 +1407,9 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 				distance = 0.
 		if id == "bench" and camp and camp.is_visible_in_tree() and Pick.workbench(camera, mouse, camp.global_position, hud.touch):
 			distance = 0.
+		if id in region.river_bounds and id in state.available:
+			if Pick.story_object(camera, mouse, region.river_bounds[id], hud.touch):
+				distance = 0.
 		if sites[id].kind == "ferry" and region.ferry_hit(id, camera, mouse):
 			distance = 0.
 		if sites[id].get("prop") == "Sluice" and id in state.available and wilderness and wilderness._sunwash:

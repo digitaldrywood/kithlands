@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -988,6 +989,12 @@ func TestQuarryLookout(t *testing.T) {
 			c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{Action: "engage:slate"}), low: 100, companionsOnly: mode == "basic"}
 			if !lookout.Chasing || hoist.Chasing != (mode != "split") {
 				t.Fatal("unexpected pull", lookout.Chasing, hoist.Chasing, f.anchor())
+			}
+			if mode == "active" {
+				if aim.CampCue != f.campLead.Party || !strings.Contains(aim.CampCue, hoist.Name) {
+					t.Fatal("no priority target in linked preview", aim.CampCue)
+				}
+				c.tick("engage:" + hoist.ID)
 			}
 			for c.ticks < 500 && c.v.Combat {
 				c.fight()

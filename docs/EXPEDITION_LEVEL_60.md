@@ -6,9 +6,9 @@
 
 The first eight assignments are integrated. All other proposed assignments need implementation or verification, including those that extend existing activities. The [existing goal](EXPEDITION_GOAL.md) remains the reference for input, rendering, platform and art requirements. The three-person party, active character switching, authored fixed-level encounters, automatic companion profiles and manual quest acceptance stay central.
 
-**[Latest baseline](EXPEDITION_PROGRESS.md#december-28--level-60-planning-baseline).** The prepared route finished at level 15 in 2 hours 7 minutes of simulated play with no downs. The grand route wiped on the Queen. Both reached the bells at the same level and XP. The first encounter task is to reproduce that contrast from an identical save, changing one decision at a time. The production cap and combat rules are unchanged.
+**[Latest baseline](EXPEDITION_PROGRESS.md#december-28--level-60-planning-baseline).** The prepared route finished at level 15 in 2 hours 7 minutes of simulated play with no downs. The grand route wiped on the Queen. Both reached the bells at the same level and XP. Six attempts from one save isolated the biggest difference. The original party, spread formation alone and healer tactics alone wiped. Equipping upgrades from the bags, combining all changes or taking Elin’s fitting quest each won. The production cap and combat rules are unchanged.
 
-**[First eight assignments](EXPEDITION_PROGRESS.md#first-eight-assignments).** P01–P03 are integrated. [All four P04 input routes](EXPEDITION_PROGRESS.md#december-28--four-pilot-routes) passed headless. P04 also passed the [return and supply checks](EXPEDITION_PROGRESS.md#december-28--pilot-handoff). P05–P07 can run concurrently. Keep the cap at 15.
+**[First eight assignments](EXPEDITION_PROGRESS.md#first-eight-assignments).** P01–P03 are integrated. [All four P04 input routes](EXPEDITION_PROGRESS.md#december-28--four-pilot-routes) passed headless. P04 also passed the [return and supply checks](EXPEDITION_PROGRESS.md#december-28--pilot-handoff). [P05–P08 return routes](EXPEDITION_PROGRESS.md#december-28--return-to-town) passed both crew and claimant paths in headless play. B02 brings Rook, Ember Mage and Blacksmithing together. Keep the cap at 15.
 
 ## Where this leaves us
 
