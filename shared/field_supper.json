@@ -1,0 +1,25 @@
+{
+ "supper":"vale","areas":[],"blocks":[],"patrols":[],
+ "sites":[{"id":"order_post_supper","name":"Bet, ferry cook","kind":"work_order","prop":"npc","model":"Weaver","x":4,"z":9}],
+ "quest":{
+  "id":"night_crossing","name":"The Pot on the Stern","npc":"warden","level":20,"icon":"food","partyGuide":"Solo · Cooking 50",
+  "description":"Elin • Bet’s been taking soup across in a bucket. Last night a wave hit the stern and the river got the lot. She’s bolted a pot to the deck now. Bring her a brook trout skewer or roasted bat wings and a twist of market spice. The crew hauling the chain need strength. The ones leaning over the rail could use a little protection.",
+  "objective":"Cook a brook trout skewer or roast bat wings at the hearth. Bring one serving and one market spice.",
+  "to":"hearth","goal":2,"gold":22,"xp":82,
+  "readyLine":"I saw that pot coming in on the last boat. Five spoons going at once, and Bet had a sixth in her hand.",
+  "returnNote":"Report to Elin. Eat Bet’s serving from Bags between fights. Stay still until the meal is finished.",
+  "benefit":"A seasoned serving and a daily pinch of spice for cooking the chosen dish.",
+  "coda":"Bet cuts a spoon rack into the stern rail."
+ },
+ "recipe":"brook_skewer","post":"order_post_supper","rank":3,"prior":"apple_watch",
+ "training":"Train Journeyman Cooking for 3 gold at the hearth, an inn or a merchant.",
+ "fruit":"apple","job":"Short on gold? Bring Bet two apples from a free garden bed. She pays 3 gold for the watch.",
+ "spice":"market_spice","shop":"market","missing":"Bram sells brook trout and market spice. For wings, loot bats and gather sage.",
+ "offer":"Bet • Fish goes in the barley pot. A thick coat for the rail crew. Wings go in honey for the chain gang. Which pot are you filling?",
+ "confirm":"Bet • Call it out before I ring the bell. What’s in this pot for the hands?",
+ "retry":"Bet • Hold on. The barley’s for protection. The honey’s for pulling power. Try that again.",
+ "dishes":[
+  {"item":"brook_skewer","sample":"barley_supper","send":"Stir fish into the barley pot","call":"Barley for the rail crew","hint":"Fish protects the crew at the rail."},
+  {"item":"roast_wings","sample":"honey_wings","send":"Glaze the wings in honey","call":"Honey for the chain crew","hint":"Honey helps the hands pull the chain."}
+ ]
+}

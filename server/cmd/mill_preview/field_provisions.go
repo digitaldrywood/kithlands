@@ -38,6 +38,7 @@ func (f *fieldSession) serveMeal(id string) {
 }
 
 type savedSupply struct {
+	Patient   bool `json:"patient,omitempty"`
 	ID, Hero  string
 	Origin    point
 	Remaining float64
@@ -58,10 +59,17 @@ func (f *fieldSession) resumeSupply() {
 	if item.Use != "Eat" && item.Use != "Drink" && item.Use != "Bandage" {
 		return
 	}
-	f.supply = supplyUse{fieldCast: fieldCast{Cast: item.Name, Remaining: a.Remaining, Duration: duration}, id: a.ID, hero: a.Hero, use: item.Use, origin: a.Origin, ticks: int(duration - a.Remaining + 1e-7)}
+	if a.Patient {
+		if a.ID != f.studiesB.aid.pattern.Output {
+			return
+		}
+		item.Name = f.studiesB.aid.Cast
+	}
+	f.supply = supplyUse{patient: a.Patient, fieldCast: fieldCast{Cast: item.Name, Remaining: a.Remaining, Duration: duration}, id: a.ID, hero: a.Hero, use: item.Use, origin: a.Origin, ticks: int(duration - a.Remaining + 1e-7)}
 }
 
 type supplyUse struct {
+	patient bool
 	fieldCast
 	id, hero, use string
 	origin        point
@@ -145,6 +153,12 @@ func (f *fieldSession) advanceSupply(dt float64) {
 		return
 	}
 	a.Remaining = max(0, a.Remaining-dt)
+	if a.patient {
+		if a.Remaining == 0 {
+			f.finishDressing()
+		}
+		return
+	}
 	ticks := min(rule.Seconds, int(a.Duration-a.Remaining+1e-7))
 	if ticks <= a.ticks {
 		return

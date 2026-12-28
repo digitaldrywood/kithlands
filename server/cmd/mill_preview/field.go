@@ -658,7 +658,7 @@ func (f *fieldSession) writeSave(path string, publish func(string, string) error
 	}()
 	saved := f.expedition
 	if a := f.supply; a.id != "" && a.Remaining > 0 {
-		saved.RecoveryUse = &savedSupply{a.id, a.hero, a.origin, a.Remaining}
+		saved.RecoveryUse = &savedSupply{Patient: a.patient, ID: a.id, Hero: a.hero, Origin: a.origin, Remaining: a.Remaining}
 	}
 	if err = errors.Join(json.NewEncoder(tmp).Encode(saved), tmp.Close()); err != nil {
 		return err
@@ -1139,6 +1139,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		h := min(dt, combatStep)
 		f.approachTarget()
 		f.move(h)
+		if f.Marks["ribbon:active"] > 0 {
+			f.walkPatient(h)
+		}
 		if f.Marks["toll:walking"] > 0 {
 			f.walkWitness(h)
 		}
@@ -1276,6 +1279,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		Target: f.Target, Skills: append(make([]fieldSkill, 0, len(f.rules.Skills)+1), f.rules.Skills...), Events: f.events, Nearby: []fieldOption{}, Level: f.level(), NextLevelXP: f.nextLevelXP(), XP: s.XP, Gold: f.Gold,
 		Gear: gear, GearRank: f.companyGear(s, f.Lineup[tank]).Weave + s.Weapon, Bag: bag, Message: s.Message,
 		Planted: s.Growth > 0, Ripe: s.Growth == ripe, Herbs: !s.Picked || f.investigationAt("mint") != nil, Boons: []string{}, Available: make([]string, 0, len(f.world.Sites)), Path: append([]point{}, f.path...)}
+	if f.Marks["ribbon:active"] > 0 {
+		frame.Patient = f.patientPosition()
+	}
 	const legacyStacks, mealSlot, rescueReward = 3, 1, 1
 	const workshopRecipes = 2
 	inventoryCap := len(f.Equipment) + len(f.Goods) + legacyStacks + mealSlot + rescueReward

@@ -10,6 +10,8 @@ import (
 )
 
 type journeymanOrders struct {
+	aid      ribbonOrder
+	supper   supperOrder
 	sow      sowOrder
 	current  currentOrder
 	crook    crookOrder
@@ -31,6 +33,14 @@ type tradeOrder struct {
 }
 
 func (f *fieldSession) initJourneymen(dir string) error {
+	aid := &f.studiesB.aid
+	if err := f.loadTradeOrder(dir, "ribbon_aid", aid, &aid.tradeOrder); err != nil {
+		return err
+	}
+	supper := &f.studiesB.supper
+	if err := f.loadTradeOrder(dir, "supper", supper, &supper.tradeOrder); err != nil {
+		return err
+	}
 	sow := &f.studiesB.sow
 	if err := f.loadTradeOrder(dir, "sow", sow, &sow.tradeOrder); err != nil {
 		return err
@@ -114,6 +124,9 @@ func (f *fieldSession) checkTradeOrder(l *tradeOrder) error {
 		rank, output = 3, r.fittedOutput != nil
 	}
 	prior := slices.ContainsFunc(f.workshopLessons.Orders, func(a workshopLesson) bool { return a.Quest.ID == l.Prior && a.pattern.Profession == r.Profession })
+	if l == &f.studiesB.supper.tradeOrder || l == &f.studiesB.aid.tradeOrder {
+		prior = l.Prior != "" && l.Rank == 3 && secondaryRequirement(l.Rank) == f.school.Ranks[1].Skill
+	}
 	if l == &f.studiesB.geode.tradeOrder {
 		prior = l.Prior == f.miningLesson.Quest.ID && r.Profession == f.miningLesson.Trade
 		output = r.fittedOutput != nil
@@ -234,7 +247,7 @@ func (f *fieldSession) tradeOrderCraft(l *tradeOrder, r fieldRecipe) {
 }
 
 func (f *fieldSession) journeymanPost(id string) bool {
-	return id != "" && (f.studiesB.geode.owns(id) || f.studiesB.dew.owns(id) || f.studiesB.crook.owns(id) || f.studiesB.current.owns(id) || f.studiesB.sow.owns(id) || f.studiesB.boots.owns(id) || id == f.kiln.Post || id == f.studiesB.braid.Post || id == f.studiesB.cloak.Post || id == f.studiesB.medicine.Post || id == f.studiesB.weave.Post)
+	return id != "" && (f.studiesB.aid.owns(id) || id == f.studiesB.supper.Post || f.studiesB.geode.owns(id) || f.studiesB.dew.owns(id) || f.studiesB.crook.owns(id) || f.studiesB.current.owns(id) || f.studiesB.sow.owns(id) || f.studiesB.boots.owns(id) || id == f.kiln.Post || id == f.studiesB.braid.Post || id == f.studiesB.cloak.Post || id == f.studiesB.medicine.Post || id == f.studiesB.weave.Post)
 }
 
 func (f *fieldSession) tradeOrderAt(l *tradeOrder) (questDef, bool) {

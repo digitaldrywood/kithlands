@@ -20,7 +20,7 @@
   {"id":"side_grazer_willow","name":"Empty willow trap","kind":"side","prop":"treasure","story":"oren","x":-964,"z":41},
   {"id":"side_grazer_ash","name":"Empty ash trap","kind":"side","prop":"treasure","story":"oren","x":-964,"z":49},
   {"id":"side_grazer_hull","name":"Split shell","kind":"side","prop":"treasure","story":"oren","x":-970,"z":51},
-  {"id":"side_grazer_prow","name":"Nel’s prow","kind":"side","prop":"treasure","story":"oren","x":-1004,"z":13}
+  {"id":"side_grazer_prow","name":"Nel’s prow","kind":"side","prop":"treasure","story":"oren","x":-1003,"z":13}
  ],
  "patrols": [
   {"id":"iron_grazer","name":"Iron Grazer","kind":"slime","level":10,"bonusHP":247,"x":-968,"z":45,"to_x":-968,"to_z":45}

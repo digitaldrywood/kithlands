@@ -435,6 +435,11 @@ func (f *fieldSession) trackSupply(id string) {
 }
 
 func (f *fieldSession) guideSite(site fieldSite) fieldSite {
+	if site.ID == f.studiesB.aid.Post && f.Marks["ribbon:active"] > 0 {
+		if q, ok := f.patientEscort(); ok {
+			site.point = f.patientAt(q)
+		}
+	}
 	if site.Kind == "aid" && site.Prop == "npc" {
 		id := f.errandID()
 		if r := f.Fellows[id]; r != nil && r.Paused && site.ID == fellowID(id, 0) {

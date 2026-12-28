@@ -1,0 +1,35 @@
+{
+ "ribbon_aid":"vale","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"order_post_patient","name":"Ollie, orchard hand","kind":"work_order","prop":"npc","model":"Courier","x":-56.5,"z":-12},
+  {"id":"order_post_sling","name":"Canvas sling","kind":"work_order","prop":"treasure","x":-53,"z":-7},
+  {"id":"order_post_hay","name":"Rue, hayloft keeper","kind":"work_order","prop":"npc","model":"Weaver","x":-56.5,"z":-32}
+ ],
+ "quest":{
+  "id":"field_ribbon","name":"An Arm in a Sling","npc":"farmer","level":20,"icon":"robe","partyGuide":"Solo · First Aid 50",
+  "description":"Tess • Ollie tried to catch a crate of apples as it came off the cart. The crate’s fine. You can guess about his arm. Take a honey dressing down Westwind Road. You can bind him right away, or fetch canvas from the orchard first so he can keep up with you. I’ve asked Rue to make room in the hayloft.",
+  "objective":"Wind flax and Honeyhill honey into a honey dressing at the workbench.",
+  "to":"bench","goal":2,"gold":24,"xp":84,
+  "readyLine":"Ollie’s sitting up, eating an apple with his good hand. I told him he can have the rest of the week off if he promises to let the next crate fall.",
+  "returnNote":"Tell Tess that Ollie is safe with Rue.",
+  "benefit":"Rue packs a spare dressing. The sling also saves a length of flax.",
+  "coda":"The carters put a second rail across the backs of the apple wagons."
+ },
+ "recipe":"honey_wrap","post":"order_post_patient","extra":["order_post_sling","order_post_hay"],"rank":3,"prior":"weavers_wrap",
+ "training":"Train Journeyman First Aid for 3 gold at the workbench, an inn or a merchant.",
+ "vendor":"market","fruit":"apple","job":"Bring Ollie two apples from a free garden bed. There’s 3 gold left on the picking bill.",
+ "cloth":"flax","honey":"honey","source":"apiary","cast":"Binding Ollie’s arm",
+ "missing":"Gather honey at Honeyhill and grow flax in a free garden bed. Bram also sells flax.",
+ "offer":"Ollie • I can walk as long as we go slowly. If you want me to keep up, there’s a roll of canvas back at the orchard. That’d keep my arm from bouncing.",
+ "start":"Take a honey dressing to Ollie on Westwind Road. Bind him now, or fetch the orchard sling first.",
+ "cover":"Fetch the canvas sling before dressing the wound",
+ "fetch":"Lift the canvas sling from the orchard box and return to Ollie.",
+ "pack":"Take the canvas sling",
+ "quick":"Wrap now · Walk within 4 m",
+ "safe":"Bind the dressing under the sling · Walk within 7 m",
+ "wait":"Stay still for six seconds. A hit or movement stops treatment. Keep the dressing and try again.",
+ "walk":"Walk beside Ollie to Rue at the Sunspool hayloft. If he stops, go back to him.",
+ "left":"Ollie fell behind. Return to him on Westwind Road, then walk north together.",
+ "shelter":"Rue • Let him lean on me from here. I’ve made up a bed where he can see the road.",
+ "finish":"Help Ollie into the hayloft and take a spare dressing"
+}

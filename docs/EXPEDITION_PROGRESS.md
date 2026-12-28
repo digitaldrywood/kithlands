@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · The ferry supper, Ollie and Nel
+
+TR12.B and TR13.B bring the second trade orders to 13 of 13 in trial data. Fresh founders reached Journeyman Cooking at 477.4 simulated seconds and Journeyman First Aid at 531.1, each at level 4. The level 20 assignments are separate. TestFerrySupper covered both dishes, interrupted meals, replacement buffs and spice supply. TestRibbonAid covered two treatments, interruption, escort reload and single payment. The [browser views](proofs/expedition-orchard-aid-EvisscP7/orchard-aid.webp) use staged saves with artificial level thresholds to inspect Ollie on the road and at the hayloft.
+
+The fourth view is a separate location check at Nel’s prow. TestCrosscutRoutes failed in Oren because the declared point lay a meter beyond the walkable endpoint. Moving the marker to that endpoint restored the route. All nine crosscut checks passed. TestPilotFenReturn finished at level 10 in 2,173 simulated seconds with 97 encounters, 63% minimum HP and no downs. TestFormationAtSquareWorkers now checks every almanac square including Coal Orchard.
+
 ## December 28 · Charter settlement
 
 The legacy Mining pilot carried shared practice without personal enrollment. A browser reload at the trader therefore showed Mining required. The route now enrolls at camp and reloads before presenting cargo. From a staged level 3 trio, TestCharterMiningJourney reached 7 at 1,388.6 simulated seconds and equipped a helm worth 34 gold with 120 gold paid separately. The [browser replay](proofs/expedition-charter-Jbk5WE7c/charter.webp) instead canceled the gear quote and confirmed freight. Gold rose from 52 to 207, the ingredients were consumed, and the two quotes entered a shared cooldown.

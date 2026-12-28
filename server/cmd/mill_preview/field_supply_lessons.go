@@ -45,6 +45,13 @@ func (f *fieldSession) initSupplyLessons(dir string) error {
 		}
 		l.recipe = r
 	}
+	for _, order := range []*tradeOrder{&f.studiesB.supper.tradeOrder, &f.studiesB.aid.tradeOrder} {
+		if !slices.ContainsFunc(f.supplyLessons, func(l supplyLesson) bool {
+			return l.Quest.ID == order.Prior && l.recipe.Profession == order.pattern.Profession
+		}) {
+			return fmt.Errorf("invalid supply predecessor for %s", order.Quest.ID)
+		}
+	}
 	return nil
 }
 

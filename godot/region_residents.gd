@@ -516,6 +516,8 @@ func townsfolk(role: String, at: Vector3, talk_site := "") -> void:
 	_person("alden", at, 0, role, true)
 	if talk_site:
 		locals.back().talk_site = talk_site
+		if talk_site == "order_post_patient":
+			locals.back().guide = talk_site
 	if role in ["Weaver", "Hermit", "Miner"]:
 		_critters.populate("", Vector2(at.x, at.z), "Newt" if role == "Miner" else "Hare")
 

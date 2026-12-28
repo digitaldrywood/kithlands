@@ -81,6 +81,12 @@ func (f *fieldSession) checkKilnOrder() error {
 	if err := f.checkCurrent(); err != nil {
 		return err
 	}
+	if err := f.checkRibbonAid(); err != nil {
+		return err
+	}
+	if err := f.checkSupper(); err != nil {
+		return err
+	}
 	if err := f.checkSow(); err != nil {
 		return err
 	}
@@ -97,6 +103,8 @@ func (f *fieldSession) appendKilnOrder(book []questDef) []questDef {
 	book = f.appendStormCloak(book)
 	book = f.appendLoanBrocade(book)
 	book = f.appendRunners(book)
+	book = f.appendRibbonAid(book)
+	book = f.appendSupper(book)
 	book = f.appendSow(book)
 	book = f.appendCurrent(book)
 	book = f.appendCrook(book)
@@ -145,6 +153,8 @@ func (f *fieldSession) appendKilnOrder(book []questDef) []questDef {
 }
 
 func (f *fieldSession) kilnClaims(add func(string, questDef, string, int)) {
+	f.ribbonClaims(add)
+	f.supperClaims(add)
 	f.sowClaims(add)
 	f.tradeOrderClaims(&f.studiesB.geode.tradeOrder, add)
 	f.tradeOrderClaims(&f.studiesB.crook.tradeOrder, add)
@@ -156,6 +166,7 @@ func (f *fieldSession) kilnClaims(add func(string, questDef, string, int)) {
 }
 
 func (f *fieldSession) kilnCraft(r fieldRecipe) {
+	f.supperCraft(r)
 	f.stormCraft(r)
 	if r.ID == f.studiesB.boots.Recipe || r.ID == f.studiesB.geode.Recipe || r.ID == f.studiesB.dew.Recipe || r.ID == f.studiesB.crook.Recipe || r.ID == f.studiesB.current.Recipe || r.ID == f.studiesB.sow.Recipe {
 		f.nameTradePiece(r)
@@ -179,6 +190,14 @@ func (f *fieldSession) kilnOption(site fieldSite) (option, bool) {
 	}
 	if f.studiesB.current.owns(site.ID) {
 		return f.currentOption(site)
+	}
+	if f.studiesB.aid.owns(site.ID) {
+		q, ok := f.tradeOrderAt(&f.studiesB.aid.tradeOrder)
+		return option{ID: site.ID, Label: q.Name}, ok
+	}
+	if site.ID == f.studiesB.supper.Post {
+		q, ok := f.tradeOrderAt(&f.studiesB.supper.tradeOrder)
+		return option{ID: site.ID, Label: q.Name}, ok
 	}
 	if f.studiesB.sow.owns(site.ID) {
 		return f.sowOption(site)
@@ -224,6 +243,12 @@ func (f *fieldSession) kilnCard() *councilCard {
 	if f.studiesB.current.owns(f.detourHost) {
 		return f.currentCard()
 	}
+	if f.studiesB.aid.owns(f.detourHost) {
+		return f.ribbonCard()
+	}
+	if f.detourHost == f.studiesB.supper.Post {
+		return f.supperCard()
+	}
 	if f.studiesB.sow.owns(f.detourHost) {
 		return f.sowCard()
 	}
@@ -265,6 +290,14 @@ func (f *fieldSession) kilnCard() *councilCard {
 }
 
 func (f *fieldSession) kilnReply(action string) {
+	if f.studiesB.aid.owns(f.detourHost) {
+		f.ribbonReply(action)
+		return
+	}
+	if f.detourHost == f.studiesB.supper.Post {
+		f.supperReply(action)
+		return
+	}
 	if f.studiesB.sow.owns(f.detourHost) {
 		f.sowReply(action)
 		return
