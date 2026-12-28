@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Grain or Iron · Bren's signal
+
+Removed the repeated pre-click countdown. The [browser run](proofs/expedition-bren-iE7u6SVF/click.webp) at the ford showed a steady invitation to click, then a single wait with movement cancellation, then 1/5 and the next objective. Replayed the same save with F. Both advanced once. TestGuideSignalWait checked movement cancellation and TestFellowshipRoutes/alden reached the reward. The first isolated visual fixture omitted the previous kill and a reloaded slime interrupted the ring, so the proof uses an actual saved approach.
+
 ## December 28 · Moving patrols and restocking
 
 TestPilotCircuit used copies at the Yard lift and Drydock tiller. Three laps per party per region totalled 1,312.5 simulated seconds, 47 kills and 25 looted piles. Yard solo and trio earned 19 and 46 XP/minute with 30 and 31 gold net of supplies. Drydock earned 23 and 37 with 44 and 54 gold net. Camp stops prevented the earlier solo wipe but the Yard solo low was 3% HP after six meals and a water. Trios used no meals and stayed above 86%. No blanket increase to gold or equipment. The route needs food sources and more party pressure. These repeated fights do not count toward campaign length.

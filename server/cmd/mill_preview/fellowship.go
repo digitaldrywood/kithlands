@@ -711,7 +711,7 @@ func (f *fieldSession) visitFellow(site fieldSite) {
 	case "pulse":
 		if r.Seconds < guideSignalStart {
 			f.pending = site.ID
-			f.Progress.Message = "Stay here. Your action will finish at the signal."
+			f.Progress.Message = "Wait for the signal here. Moving cancels the wait."
 			return
 		}
 	case "retry":
@@ -936,19 +936,18 @@ func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 	}
 	if s.Mode == "pulse" {
 		card.Ready = r.Seconds >= guideSignalStart
-		if card.Ready {
-			card.TimeLeft, card.Window = guideSignalCycle-r.Seconds, guideSignalCycle-guideSignalStart
-			card.Cue = fmt.Sprintf("Click the ring now · %.1f s", math.Ceil(card.TimeLeft*10)/10)
-		} else {
-			card.TimeLeft, card.Window = guideSignalStart-r.Seconds, guideSignalStart
-			card.Cue = "Click the ring to wait for the signal"
-			if waiting {
-				card.Cue = fmt.Sprintf("Stay still · Finishes in %.1f s", math.Ceil(card.TimeLeft*10)/10)
-			}
-		}
-		if !near {
+		switch {
+		case !near:
 			card.Cue = "Walk to the ring, then click it"
-			card.Window, card.TimeLeft = 0, 0
+		case card.Ready:
+			card.TimeLeft = guideSignalCycle - r.Seconds
+			card.Cue = "Click the ring now"
+		case waiting:
+			card.TimeLeft, card.Window = guideSignalStart-r.Seconds, guideSignalStart
+			card.Cue = fmt.Sprintf("Stay still %.1f s · Move to cancel", math.Ceil(card.TimeLeft*10)/10)
+		default:
+			card.TimeLeft = guideSignalStart - r.Seconds
+			card.Cue = "Click the ring once and wait"
 		}
 	}
 	desc := v.Clue

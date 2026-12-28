@@ -39,7 +39,7 @@
           {
             "at": 3,
             "mode": "pulse",
-            "action": "Drop the sluice at slack water",
+            "action": "Lower the sluice at the ford ring",
             "note": "That’s the cellar drained. I’ll take one end of the bundle if you’ll help me carry the empty sacks home."
           },
           {
@@ -61,7 +61,7 @@
           {
             "at": 3,
             "mode": "pulse",
-            "action": "Catch the boat hook at the ford",
+            "action": "Catch Bren’s hook at the ford ring",
             "note": "You’ve hooked the chest! Take the rope up the bank while I keep it clear of the stones."
           },
           {

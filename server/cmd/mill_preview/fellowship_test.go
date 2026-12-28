@@ -211,8 +211,11 @@ func TestGuideSignalWait(t *testing.T) {
 	f.warp(site.point)
 	f.Foes = nil
 	for _, cancel := range []bool{true, false} {
+		if card := f.frame(false).Fellow; card.Window != 0 || !strings.Contains(card.Cue, "ring once") {
+			t.Fatal("countdown before interacting", card)
+		}
 		v := pulse(f, fieldCommand{Action: "use:" + site.ID})
-		if f.pending != site.ID || r.Stage != 0 || !strings.Contains(v.Fellow.Cue, "Stay still") {
+		if f.pending != site.ID || r.Stage != 0 || v.Fellow.Window <= 0 || !strings.Contains(v.Fellow.Cue, "Stay still") || !strings.Contains(v.Fellow.Cue, "Move to cancel") {
 			t.Fatal("missing signal wait", f.pending, r.Stage, v.Fellow, v.Message, v.Combat)
 		}
 		if cancel {
@@ -276,7 +279,7 @@ func TestGuideClocks(t *testing.T) {
 			f.escort(1)
 			f.Foes[0].Chasing = false
 			f.escort(2)
-			if card := f.frame(false).Fellow; !card.Ready || card.TimeLeft != .5 || !strings.Contains(card.Cue, "Click the ring now") {
+			if card := f.frame(false).Fellow; !card.Ready || card.Window != 0 || card.TimeLeft != .5 || !strings.Contains(card.Cue, "Click the ring now") {
 				t.Fatal("local signal", card)
 			}
 			f.escort(.5)
