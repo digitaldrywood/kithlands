@@ -1,0 +1,87 @@
+{
+  "toll_hearing":"vale","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"vale_reeve","name":"Mae, toll reeve","kind":"npc","model":"Warden","x":-11.8,"z":-2.05},
+    {"id":"toll_case_bell","name":"First watch bell","kind":"toll","prop":"treasure","x":-8.7,"z":-4.6},
+    {"id":"toll_case_roll","name":"Relief register","kind":"toll","prop":"treasure","x":8.9,"z":-2.9},
+    {"id":"toll_case_reeds","name":"Reed basket","kind":"toll","prop":"treasure","x":10,"z":16.4},
+    {"id":"toll_case_yard","name":"Stone drain","kind":"toll","prop":"treasure","x":-18.7,"z":-1.7},
+    {"id":"toll_case_rope","name":"Millrace rope","kind":"toll","prop":"treasure","x":-2.25,"z":-0.38},
+    {"id":"toll_case_oath","name":"Witness rail","kind":"toll","prop":"treasure","x":3.25,"z":0.39},
+    {"id":"toll_case_book","name":"Dock ledger","kind":"toll","prop":"treasure","x":-32,"z":5.7},
+    {"id":"toll_case_log","name":"Cabin log","kind":"toll","prop":"treasure","x":-18,"z":36.9},
+    {"id":"toll_case_answer","name":"Deputy Corbin","kind":"toll","prop":"npc","model":"Clerk","x":-26.9,"z":1.1},
+    {"id":"toll_case_hearing","name":"River court","kind":"toll","prop":"treasure","x":-12.1,"z":6.95},
+    {"id":"toll_case_landing","name":"Wheelhouse flag","kind":"toll","prop":"treasure","x":11.3,"z":4.4}
+  ],
+  "after":"toll_claim",
+  "slot":"hands",
+  "bonus":8,
+  "discount":3,
+  "home":{"x":-10.65,"z":6.65},
+  "away":{"x":10.1,"z":4},
+  "jobs":[
+    {
+      "quest":{"id":"toll_relief","name":"The split tooth","level":4,"xp":22,"gold":4,"npc":"vale_reeve",
+        "description":"Mae • They both swear they only worked the morning. Watch the changeover at the bell behind the mill. Look at what the brass leaves on the paper. Meet the relief on the other side of Kingfisher Bridge, by the register northeast of the landing.",
+        "readyLine":"Pike’s my relief. He’s worked afternoons for eleven years. Barlow was never on the roll. Now I know why his pockets jingled.",
+        "returnNote":"Tell Mae at the old mill whose stamp goes crooked.","benefit":"Safe crossing hours and two hiding places.",
+        "coda":"Mae chalks up the safe hours. Cross while Pike has the afternoon watch."},
+      "steps":[
+        {"site":"toll_case_bell","task":"Observe the morning stamp at the bell north of the mill.","line":"Barlow takes a penny from a girl carrying a basket. His stamp leaves two teeth, the second hooked like a fishbone. The bell rings. He slips away as Pike takes his place across the bridge.","choices":["Note the crooked tooth"]},
+        {"site":"toll_case_roll","task":"Check the relief register east of Kingfisher Bridge.","line":"Pike stamps a fresh page. Both teeth point straight down. Beside it the old morning print bends right. The false die from the dry dock had one bent tooth. Who used it?","choices":["Pike, the afternoon man","Barlow, the morning man"],"correct":1,"retry":"Look at the morning print again. Which stamp has the hook?"}
+      ]
+    },
+    {
+      "quest":{"id":"toll_purses","name":"String round a penny","level":4,"xp":30,"gold":5,"npc":"vale_reeve",
+        "description":"Mae • Pike followed him. One purse is hidden in a basket among the reeds at Willowbank, the other in the drain opposite the western iron outcrop. Bring both. The court pays eight extra gold for unbroken seals. If you can’t wait to see who paid, slit a cord and look.",
+        "readyLine":"That’s my daughter’s fishing line round the blue one. She tied it for a woman who couldn’t afford to lose another penny.",
+        "returnNote":"Return both purses to Mae by the mill.","benefit":"Eight extra gold for two intact seals."},
+      "steps":[
+        {"site":"toll_case_reeds","task":"Search the basket at Willowbank south of Wheelhouse Landing.","line":"A wet blue purse lies under the eel pots. A single hair is pressed into the wax.","choices":["Wrap it with the seal intact","Cut the string and read the slip"]},
+        {"site":"toll_case_yard","task":"Search the stone drain on the west road opposite the iron.","line":"A red purse is wedged behind a rusted nail. One loose pull would break the seal.","choices":["Ease it out intact","Open it and check the name"]}
+      ]
+    },
+    {
+      "quest":{"id":"toll_testimony","name":"Across the millrace","level":5,"xp":32,"gold":7,"npc":"vale_reeve",
+        "description":"Mae • I need a witness on the far bank before the deputy closes the court. Unhook the rope at the west end of Kingfisher Bridge. Walk close by until you reach the witness rail. If the way gets rough, come back for your witness.",
+        "readyLine":"We have a name at last. Corbin kept the second book. Bring me the page and a ship’s log to back it up.",
+        "returnNote":"Take the sworn statement back to Mae at the mill.","benefit":"Sworn testimony at the witness rail."},
+      "steps":[
+        {"site":"toll_case_rope","task":"Open the footpath at the west end of Kingfisher Bridge.","line":"The ferry chain runs through a loop of rope across the planks. Pulling the red end rings the levy bell. The loose blue end slips straight through the loop.","choices":["Pull the red end","Slip the blue end free"],"correct":1,"retry":"The bell rings over the water. Your witness ducks back under cover. Try the loose end."},
+        {"site":"toll_case_oath","task":"Walk east with your witness across Kingfisher Bridge. Stop at the rail.","line":"The witness lays a hand on the rail and looks back across the water.","choices":["Take down the testimony"]}
+      ]
+    },
+    {
+      "quest":{"id":"toll_accounts","name":"A boat with no shadow","level":5,"xp":35,"gold":8,"npc":"vale_reeve",
+        "description":"Mae • The toll book is behind the exchange at Hearthvale. Read the entries for the Bee. Pell keeps his cabin log by the dry dock on Ember Banks. Compare the two before you confront Corbin near the apothecary.",
+        "readyLine":"He signed it? Good. I’ll ask Oswin to bring the chest to the court. My daughter will be there to hear every word.",
+        "coda":"The river court sits at level 6. The pier crew south of the mill need help before the hearing.",
+        "returnNote":"Bring Corbin’s admission to Mae at the mill.","benefit":"Corbin’s signed admission."},
+      "steps":[
+        {"site":"toll_case_book","task":"Read the dock ledger south of the Hearthvale exchange.","line":"The Bee, crossing K-317. Barley at first light, salt at noon, timber at dusk. Corbin has signed all three entries.","choices":["Copy the three entries"]},
+        {"site":"toll_case_log","task":"Read the cabin log north of Pell on Ember Banks.","line":"Pell’s log reads, “Barley ashore at first light. Hauled out at noon to mend a split plank. Timber loaded by dusk.” A smear of pitch covers the page below.","choices":["Keep the noon repair slip"]},
+        {"site":"toll_case_answer","task":"Confront Corbin by Juniper Apothecary in Hearthvale.","line":"“Three loads. You can count them yourself.” Corbin pushes the ledger towards you. Which cargo could the Bee never have carried that day?","choices":["Barley at dawn","Salt at noon","Timber at dusk"],"correct":1,"retry":"Pell hauled the Bee out for repairs at noon. She couldn’t have carried a load then."}
+      ]
+    },
+    {
+      "quest":{"id":"toll_verdict","name":"What the river owes","level":6,"xp":46,"gold":10,"quality":1,"npc":"vale_reeve",
+        "description":"Mae • The families want their money back. The boat crews say they’d rather keep a free crossing open for everyone. There’s only enough in the chest to do one. Hear them at the river court south of the mill and sign your ruling. I’ll see it carried out.",
+        "readyLine":"I’ll pin this up where everyone can see it. Here, take my gloves. Whatever else the river asks of you, keep your hands warm.",
+        "returnNote":"File the ruling with Mae by the mill.","benefit":"One fitted pair of gloves and a permanent public service."},
+      "steps":[
+        {"site":"toll_case_hearing","task":"Hear the petition at the river court south of the mill.","line":"“Name the men and make them pay,” a carter calls. “My daughter’s missed three days of school to save the fare,” says a boatman. The bench falls quiet. Your signature makes the choice permanent.","choices":["Publish the ring’s names · 3 gold off coach fares","Fund a public crossing · free rides to Wheelhouse Landing"]}
+      ]
+    }
+  ],
+  "sealed":"With both seals intact, Pike can testify as the watchman who received them.",
+  "opened":"The cut cord carries a seamstress’s mark. Nell, who tied the purses, will testify instead of Pike.",
+  "statement":["Pike • I saw Corbin copying the tally into a second book after every morning watch.","Nell • Corbin ordered the cords. I stitched a pocket in his coat for the second book myself."],
+  "waiting":"Wait here for your witness. If you lost sight of them, walk back towards the mill and lead them across.",
+  "regroup":"Rejoin your witness on Kingfisher Bridge and walk east together.",
+  "posted":["Amber pennants mark the public list. Coach fares from camp and the inn cost 3 gold less.","Blue pennants mark a public crossing between the river court and Wheelhouse Landing."],
+  "out":"Cross to Wheelhouse Landing",
+  "back":"Cross to the river court",
+  "farewell":"Fennel takes freight charters for Candlefen at level 9, south of the mill.",
+  "follow":"Your first lead is Mae, the toll reeve by the mill’s north door."
+}

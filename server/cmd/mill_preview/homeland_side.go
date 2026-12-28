@@ -120,3 +120,19 @@ func (s *sideAttire) pay(f *fieldSession, q *homelandJob) (string, string, bool)
 	}
 	return name, id, true
 }
+
+func sideRecipe(f *fieldSession, q *homelandJob, trained string) (string, string, bool) {
+	if !f.roomFor(companyBag) {
+		return "", "", false
+	}
+	count, notes := q.Quantity, q.Reward
+	for _, r := range f.economy.Recipes {
+		if r.ID == q.Item && f.tradeLevel(r.Profession) >= r.Level && f.knowsPattern(r) {
+			count++
+			notes = trained
+			break
+		}
+	}
+	f.give(q.Item, count)
+	return fmt.Sprintf("%s ×%d · %s", f.material(q.Item).Name, count, notes), "", true
+}

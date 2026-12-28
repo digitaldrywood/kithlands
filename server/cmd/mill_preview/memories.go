@@ -297,7 +297,7 @@ func (f *fieldSession) regionalBook() []questDef {
 }
 
 func (f *fieldSession) openBook() []questDef {
-	book := f.appendPierSupply(f.regionalBook())
+	book := f.appendHearing(f.appendPierSupply(f.regionalBook()))
 	for _, q := range f.memories {
 		if f.memoryAvailable(q) {
 			book = append(book, f.memoryChapter(q))

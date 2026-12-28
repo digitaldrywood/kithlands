@@ -146,17 +146,5 @@ func (w *millWork) advance(f *fieldSession, m jobStep, _ int) string {
 	return ""
 }
 func (w *millWork) pay(f *fieldSession, q *homelandJob) (string, string, bool) {
-	if !f.roomFor(companyBag) {
-		return "", "", false
-	}
-	count, notes := q.Quantity, q.Reward
-	for _, r := range f.economy.Recipes {
-		if r.ID == q.Item && f.tradeLevel(r.Profession) >= r.Level && f.knowsPattern(r) {
-			count++
-			notes = w.Trained
-			break
-		}
-	}
-	f.give(q.Item, count)
-	return fmt.Sprintf("%s ×%d · %s", f.material(q.Item).Name, count, notes), "", true
+	return sideRecipe(f, q, w.Trained)
 }

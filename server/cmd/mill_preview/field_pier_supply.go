@@ -81,6 +81,9 @@ func (f *fieldSession) checkPierSupply() error {
 	if !valid(p.Charter.Quest) || !site(p.Charter.Road) || !site(p.Charter.Receiver) {
 		return fmt.Errorf("invalid charter")
 	}
+	if err := f.checkHearing(); err != nil {
+		return err
+	}
 	if err := f.checkCharter(); err != nil {
 		return err
 	}
@@ -138,7 +141,7 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 	}
 	q := p.Run
 	if !supplied || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
-		return book
+		return f.appendCharter(book)
 	}
 	if j := f.pierContract(); j != nil {
 		q.To, q.Objective, q.Benefit = p.Stall, j.Delivery, j.Contract

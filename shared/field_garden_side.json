@@ -1,0 +1,46 @@
+{
+ "garden_side":"mira","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"side_bowls_elf","name":"Tod, cook’s apprentice","kind":"side","prop":"npc","model":"Hermit","story":"mira","x":-501,"z":25},
+  {"id":"side_bowls_cards","name":"Scent cards","kind":"side","prop":"treasure","story":"mira","x":-499,"z":29},
+  {"id":"side_bowls_milk","name":"Blue bowl of milk","kind":"side","prop":"treasure","story":"mira","x":-496,"z":21},
+  {"id":"side_bowls_roots","name":"Red bowl of roots","kind":"side","prop":"treasure","story":"mira","x":-500,"z":19.5},
+  {"id":"side_bowls_pears","name":"Green bowl of pears","kind":"side","prop":"treasure","story":"mira","x":-505,"z":22},
+  {"id":"side_wasps_fen","name":"Talla, bee tender","kind":"side","prop":"npc","model":"Weaver","story":"mira","x":-529,"z":0},
+  {"id":"side_wasps_west","name":"West thorn fork","kind":"side","prop":"treasure","story":"mira","x":-530,"z":-26},
+  {"id":"side_wasps_east","name":"East thorn fork","kind":"side","prop":"treasure","story":"mira","x":-520,"z":-25},
+  {"id":"side_wasps_case","name":"Talla’s satchel","kind":"side","prop":"treasure","story":"mira","x":-525,"z":-19}
+ ],
+ "bowls":{
+  "id":"side_bowls","host":"side_bowls_elf","previous":"apiary_pollen","name":"The Cook’s Apprentice","level":3,"xp":16,
+  "item":"mint_wrap","quantity":1,"reward":"Mint wrap notes · flax, mint and honey at First Aid skill 125. Trained medics get two wraps.",
+  "trained":"Tod packed a second wrap for a fellow medic.",
+  "hook":"I can smell the kitchen again. Trouble is I told Nera I'd know her herbs blindfolded. She's sent three cards back with the names rubbed off. Will you try them with me?",
+  "goal":"Identify each scent at the cards, then carry its leaf to the right bowl. The milk needs cooling, the roots need a roast herb and the pears need a bitter edge.",
+  "finish":"She took a second helping of the pears. That's a first. The mint's for you. Press a leaf into flax with a dab of honey, like this.",
+  "card":{"site":"side_bowls_cards","task":"Rub a scent card on the kitchen table","choices":["Mint","Sage","Bitter fern"]},
+  "scents":[
+   {"line":"A cool sting rises behind your nose. Tod laughs. He can feel it on his breath.","hint":"Mint leaves your breath cool. Try the first jar."},
+   {"line":"The downy leaf smells of pine and hot butter. Tod says Nera tucks it under every roast.","hint":"Sage is the velvety leaf Nera uses with roasted vegetables."},
+   {"line":"A curled frond stains your fingers brown. Even the smell makes the back of your tongue draw tight.","hint":"That sharp smell is bitter fern. A pinch cuts the sweetness of pears."}
+  ],
+  "bowls":[
+   {"site":"side_bowls_milk","task":"Cool the milk in the blue bowl","line":"Steam curls off the milk. Tod has left a sprig floating on top to show where the cool leaves go.","choices":["Crush the mint into the milk"]},
+   {"site":"side_bowls_roots","task":"Season the roasted roots in the red bowl","line":"The butter at the bottom of the bowl is still hot enough to crisp a leaf.","choices":["Fry the sage in the butter"]},
+   {"site":"side_bowls_pears","task":"Balance the pears in the green bowl","line":"The pears have cooked down to syrup. A little bitterness will go a long way.","choices":["Shave a pinch of fern over the pears"]}
+  ]
+ },
+ "wasps":{
+  "id":"side_wasps","host":"side_wasps_fen","previous":"swarm_eaves_job","level":5,"xp":31,"name":"A Sting for a Sting",
+  "slot":"head","display":"Beechlace","form":"bee_veil","item":"apple","quantity":3,"reward":"A fitted beekeeper’s veil",
+  "hook":"I'd have let them keep the satchel. Then I remembered the roll of tiny hammers my mother made me. Can you draw those two wasps up into the thorns while I get a lid on the hive?",
+  "goal":"Find the two thorn forks north of the hives. Put out Talla’s fruit at both, then pick up her satchel while both wasps feed. Replace the fruit if they come back.",
+  "finish":"Listen. Even the little one still rings. Take my spare veil, and have an apple before you go. Those three I kept for us.",
+  "seconds":22,
+  "forks":[
+   {"site":"side_wasps_west","task":"Bait the west fork by the wall","line":"The striped wasp keeps circling the sour half of a windfall. It ignores the sticky syrup on your glove.","choices":["Hang a bruised crabapple","Hang a honeyed pear"],"hint":"The striped one wants sour fruit. Talla packed spare crabapples."},
+   {"site":"side_wasps_east","task":"Bait the east fork by the wall","line":"The black wasp goes straight for a smear of honey on the buckle. It veers away from the sour apples.","choices":["Hang a bruised crabapple","Hang a honeyed pear"],"correct":1,"hint":"The black one follows the honey. Hang the pear."}
+  ],
+  "satchel":{"site":"side_wasps_case","task":"Lift the satchel south of the forks","line":"Both wasps have their heads in the fruit. The buckle is caught on a thorn.","choices":["Slip the buckle free and take the satchel"]}
+ }
+}

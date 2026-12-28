@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Testimony at the bridge
+
+Z01.04–08 add the register and free crossing rulings. A witness follows the party and the bridge is a checkpoint. [Browser checks](proofs/expedition-hearing-xoqUk3yF/hearing.webp) cover the garden errands, collector’s desk, bridge checkpoint and free crossing. TestPilotHearing ran from creation through camp twice with KITHLANDS_HEARING=1. Register took 628.5 simulated seconds and free crossing took 635.9. Both finished at level 6 with 70% minimum health and no downs. A pier shift can cover the gap before the hearing.
+
+H03.07–08 add scent cards, bowls and a beekeeper’s veil. KITHLANDS_SIDE=1 TestPilotGardenSide finished the second job at 496.4 simulated seconds. The cook moved clear of Pip and the scent cards after the first two placements obstructed movement. TestFormationAtRegionalHosts and the complete kitchen route passed with the new position. Human timing and live witness motion review remain open.
+
 ## December 28 · Kitchen work and field lessons
 
 H01.07–08 and H02.07–08 are integrated as optional visits with independent offers. [Weir jobs](proofs/expedition-errands-XmR7F6Pp/errands.webp) take 28.5 and 32.1 simulated seconds on a 562.1 second fresh Alden route. [Orchard tracks and lesson locations](proofs/expedition-fieldcraft-vDbOwKq6/fieldcraft.webp) include Rook’s newt trail. TestPilotOrchardSide replayed both jobs in 32.0 and 45.7 seconds and finished the second hand-in at 487.0 seconds. Bramble moved clear of Hal after the formation checks failed. The rerun passed across all three formations.

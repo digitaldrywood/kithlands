@@ -22,6 +22,7 @@ type watchPose struct {
 }
 
 type watchScreen struct {
+	Ruling    int    `json:"ruling,omitempty"`
 	Shuttered bool   `json:"shuttered,omitempty"`
 	Signal    string `json:"signal,omitempty"`
 	Runner    *point `json:"runner,omitempty"`
@@ -113,6 +114,14 @@ func (f *fieldSession) initWatchShift(dir string) error {
 
 func (f *fieldSession) watchScreen() *watchScreen {
 	if f.errandID() != f.watchShift.Home {
+		if r := f.paidRuling(); (r > 0 || f.Marks["toll:walking"] > 0) && f.tollAvailable() {
+			s := &watchScreen{Ruling: r}
+			if f.Marks["toll:walking"] > 0 {
+				p := f.witnessPosition()
+				s.Runner = &p
+			}
+			return s
+		}
 		return nil
 	}
 	for i := range f.watchShift.Quests {

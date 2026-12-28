@@ -139,6 +139,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initSwarm(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initGardenSide(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initQuorum(dir); err != nil {
 		return nil, err
 	}
@@ -1074,6 +1077,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		h := min(dt, combatStep)
 		f.approachTarget()
 		f.move(h)
+		if f.Marks["toll:walking"] > 0 {
+			f.walkWitness(h)
+		}
 		f.fight(h)
 		if f.supply.Cast != "" {
 			f.advanceSupply(h)

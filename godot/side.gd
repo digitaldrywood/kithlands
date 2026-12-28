@@ -7,6 +7,8 @@ const LINE := "c3a875"
 const IRON := "413b3b"
 const NETS := ["side_shirts_west", "side_shirts_middle", "side_shirts_east"]
 const Orchard := preload("res://side_orchard.gd")
+const Garden := preload("res://side_garden.gd")
+var garden := Garden.new()
 var orchard := Orchard.new()
 var props := {}
 var shirts := {}
@@ -18,10 +20,16 @@ var rim: MeshInstance3D
 func _init() -> void:
 	visible = false
 	add_child(orchard)
+	add_child(garden)
 
 
 func place(site: Dictionary, mat: Material) -> void:
 	var id: String = site.id
+	if id.begins_with("side_bowls_") or id.begins_with("side_wasps_"):
+		garden.ground = ground
+		garden.place(site, mat)
+		bounds[id] = garden.bounds[id]
+		return
 	if id.begins_with("side_glass_") or id.begins_with("side_newts_"):
 		orchard.ground = ground
 		orchard.place(site, mat)
@@ -117,6 +125,7 @@ func refresh(v: Dictionary, still: bool) -> void:
 	if not visible:
 		return
 	orchard.refresh(v)
+	garden.refresh(v,still)
 	for id: String in props:
 		props[id].visible = v.has(id.rsplit("_",true,1)[0])
 	var net: Dictionary = v.get("side_shirts", {})

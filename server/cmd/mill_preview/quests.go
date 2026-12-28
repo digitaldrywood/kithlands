@@ -2152,6 +2152,11 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 				f.questItem("direct:"+q.ID, 1)
 			}
 			f.questItem("accepted:"+q.ID, 1)
+			if q.ID == f.secondToll.pier.Charter.Quest.ID {
+				if j := f.charterSupplier(); j != nil {
+					f.questItem("manifest:"+j.Quest.ID, 1)
+				}
+			}
 			f.finishInspections(q)
 			f.startHunt(q)
 			if len(q.Witnesses) > 0 {

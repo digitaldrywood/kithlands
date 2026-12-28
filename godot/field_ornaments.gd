@@ -69,6 +69,8 @@ func build(
 	match section:
 		"head":
 			_coronet(item.role, profile)
+			if item.get("form") == "bee_veil":
+				_bee_veil()
 		"shoulders":
 			_shoulder()
 		"cloak":
@@ -1171,3 +1173,21 @@ func _maul() -> void:
 			_join(band, edge, trim, .25)
 			_join(edge, _section(collar + X * s * .022, UP * .15, Z * .13), trim, .25)
 		_wand(Vector3(0., .327, 0.), Vector3(.184 * s, .47, 0.), .013, trim, .23, .024)
+
+
+func _bee_veil() -> void:
+	var cord := Color("d4a668")
+	var net := Color("6e5945")
+	for row in 4:
+		var prev := Vector3.ZERO
+		for i in 13:
+			var angle := (i-6)*.19635
+			var radius := .198+.003*row
+			var at := Vector3(radius*sin(angle),.021-.058*row,radius*cos(angle))
+			if i:
+				_wand(prev, at, .006 if row==0 else .002, cord if row in [0,3] else net, .02)
+			if row == 0:
+				_wand(at, at + Vector3(.009*sin(angle),-.174,.009*cos(angle)), .0017, net, .02)
+				if i % 3 == 0:
+					_wand(at, Vector3(at.x*.68,.026,at.z*.68), .005, cord)
+			prev = at

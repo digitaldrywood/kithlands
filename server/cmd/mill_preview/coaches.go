@@ -55,6 +55,9 @@ func (f *fieldSession) coachFrame(v *fieldFrame) {
 				discount = q.Evidence.CoachDiscount
 			}
 		}
+		if f.paidRuling() == 1 {
+			discount += f.secondToll.hearing.Discount
+		}
 		for _, r := range f.wild.Coaches {
 			if !f.roadCleared(r.Region) && (r.Region != "sun" || f.Marks[deltaDone] <= 0) {
 				continue
@@ -63,8 +66,8 @@ func (f *fieldSession) coachFrame(v *fieldFrame) {
 			r.LandingZ = landing.Z
 			r.Paid = f.Marks["coach:"+r.Region] > 0
 			if !r.Paid {
-				r.Discount = discount
-				r.Fare -= discount
+				r.Discount = min(discount, r.Fare-1)
+				r.Fare -= r.Discount
 			}
 			v.Coaches = append(v.Coaches, r)
 		}

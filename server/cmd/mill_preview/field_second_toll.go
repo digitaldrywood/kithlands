@@ -21,6 +21,7 @@ const (
 
 type secondTollDef struct {
 	walk                                                    ropewalk
+	hearing                                                 tollHearing
 	pier                                                    pierSupply
 	Greetings, After                                        map[string]string
 	Passage                                                 string
@@ -92,6 +93,9 @@ func (f *fieldSession) initSecondToll(dir string) error {
 	}
 	if w.duplicate == "" || w.whistle == "" {
 		return fmt.Errorf("missing duplicate or whistle")
+	}
+	if err := f.initTollHearing(dir); err != nil {
+		return err
 	}
 	if err := f.initPierSupply(dir); err != nil {
 		return err
@@ -195,6 +199,9 @@ func (f *fieldSession) tollOption(site fieldSite) (option, bool) {
 	if !f.tollAvailable() {
 		return option{}, false
 	}
+	if strings.HasPrefix(site.ID, "toll_case_") {
+		return option{ID: site.ID, Label: site.Name}, f.tollHearingCard(site) != nil
+	}
 	if strings.HasPrefix(site.ID, "toll_pier_") {
 		return option{ID: site.ID, Label: site.Name}, f.pierCard(site) != nil
 	}
@@ -275,6 +282,9 @@ func (f *fieldSession) tollCard() *councilCard {
 	if _, ok := f.tollOption(site); !ok || !f.near(site) || f.inBattle() {
 		return nil
 	}
+	if strings.HasPrefix(site.ID, "toll_case_") {
+		return f.tollHearingCard(site)
+	}
 	if strings.HasPrefix(site.ID, "toll_pier_") {
 		return f.pierCard(site)
 	}
@@ -287,6 +297,9 @@ func (f *fieldSession) tollCard() *councilCard {
 	if q == nil {
 		c.Quest = w.Quests[tollClaim].Name
 		c.Clue = w.After[site.ID]
+		if !f.done(w.hearing.Jobs[0].Quest.ID) {
+			c.Question = w.hearing.Follow
+		}
 		switch {
 		case f.Marks["toll:claimant"] == tollCrew && (site.ID == "toll_crew" || site.ID == "toll_skiff"):
 			c.Clue = w.Crew
@@ -381,6 +394,10 @@ func (f *fieldSession) tollCard() *councilCard {
 
 func (f *fieldSession) tollReply(c *councilCard, action string) {
 	host := f.detourHost
+	if strings.HasPrefix(host, "toll_case_") {
+		f.tollHearingReply(action)
+		return
+	}
 	if strings.HasPrefix(host, "toll_pier_") {
 		f.pierReply(action)
 		return
@@ -465,6 +482,9 @@ func (f *fieldSession) tollReply(c *councilCard, action string) {
 		xp, training := f.awardQuestXP(q.Level, q.XP)
 		f.questReceipt(q.ID, q.Name, xp, 0, reward, training, "")
 		f.Progress.Message = q.Name + " · " + reward
+		if i == tollClaim {
+			f.Progress.Message += " · " + f.secondToll.hearing.Follow
+		}
 		return
 	}
 	_, f.Progress.Message, _ = f.tollStep(q, i)

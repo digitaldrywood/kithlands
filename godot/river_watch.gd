@@ -8,6 +8,7 @@ const ROPE := "d1ac77"
 var bounds := {}
 var _landings := {}
 var _signs: Array[MeshInstance3D] = []
+var _pennants: Array[StandardMaterial3D] = []
 var _glass: StandardMaterial3D
 var _posts := {}
 var _people := {}
@@ -105,6 +106,59 @@ func marker(site: Dictionary, wood: Material) -> Node3D:
 				c.beam(Vector3(x, 0, 0), Vector3(x, 1.41, 0), .094, OAK)
 				c.slab(Vector3(x, 1.14, .12), Vector3(.15, .27, .11), METAL)
 			c.slab(Vector3(0, 1.13, .18), Vector3(1.78, .119, .079), EDGE)
+		"toll_case_hearing", "toll_case_landing":
+			c.beam(Vector3.ZERO, Vector3.UP * 2.3, .081, OAK, .06)
+			c.beam(Vector3.UP * 2.22, Vector3.UP * 2.37, .133, "d1a953", .012, 8)
+			c.slab(Vector3(.34, 2.14, 0.), Vector3(.92, .06, .074), EDGE)
+			c.slab(Vector3(0., .98, .10), Vector3(.77, .65, .085), OAK)
+			c.slab(Vector3(0., .98, .16), Vector3(.63, .52, .041), "ecd5a3")
+			for row in 4:
+				c.slab(Vector3(0., .91 + .069 * row, .19), Vector3(.41, .024, .012), "725039")
+			var cloth := StandardMaterial3D.new()
+			cloth.albedo_color = Color("817263")
+			_pennants.append(cloth)
+			var flag := MeshInstance3D.new()
+			var pleats := Carving.new(site.id)
+			for i in 9:
+				var length := .45 + .044 * absf(i - 4.)
+				pleats.slab(Vector3(.131 + i * .071, 2.126 - length * .5, .027 * sin(i * 1.6)), Vector3(.073, length, .042), "ffffff")
+			flag.mesh = pleats.finish()
+			flag.material_override = cloth
+			piece.add_child(flag)
+		"toll_case_rope", "toll_case_oath":
+			for side in [-1., 1.]:
+				c.beam(Vector3(0., 0., .58 * side), Vector3(0., .97, .58 * side), .072, OAK)
+				c.beam(Vector3(0., .81, .58 * side), Vector3(0., .95, .58 * side), .091, METAL)
+			if site.id == "toll_case_oath":
+				c.slab(Vector3.UP * .98, Vector3(.163, .073, 1.42), EDGE)
+			else:
+				for side in [-1., 1.]:
+					var post := Vector3(.07, .78, .58 * side)
+					c.rope(post, post + Vector3(.034, .01, -.19 * side), .41, .037, "295890" if side > 0 else "aa392c")
+		"toll_case_bell":
+			for side in [-1., 1.]:
+				c.slab(Vector3(side * .54, .91, 0.), Vector3(.13, 1.82, .15), OAK)
+				c.slab(Vector3(side * .54, .065, 0.), Vector3(.23, .13, .82), EDGE)
+			c.slab(Vector3.UP * 1.86, Vector3(1.36, .12, .14), EDGE)
+			c.beam(Vector3.UP * 1.58, Vector3.UP * 1.86, .077, METAL)
+			c.beam(Vector3.UP * 1.12, Vector3.UP * 1.63, .31, "b47c39", .17, 16)
+			c.beam(Vector3.UP * 1.04, Vector3.UP * 1.19, .39, "dfb758", .27, 16)
+			c.beam(Vector3.UP * .89, Vector3.UP * 1.07, .09, METAL)
+			c.beam(Vector3.UP * .39, Vector3.UP * .9, .033, ROPE)
+		"toll_case_reeds", "toll_case_yard":
+			if site.id == "toll_case_reeds":
+				c.beam(Vector3.ZERO, Vector3.UP * .43, .32, OAK, .41, 10)
+				for i in 5:
+					var y := .083 * i + .062
+					c.beam(Vector3.UP * y, Vector3.UP * (y + .041), .35 + .018 * i, EDGE, .35 + .018 * i, 10)
+			else:
+				c.slab(Vector3.UP * .155, Vector3(.94, .31, .85), "595351")
+				for i in 5:
+					c.slab(Vector3(.17 * (i - 2), .362, 0.), Vector3(.087, .103, .84), METAL)
+			var tint := "35628a" if site.id == "toll_case_reeds" else "964334"
+			c.beam(Vector3.UP * .4, Vector3.UP * .58, .165, tint, .116)
+			c.beam(Vector3.UP * .58, Vector3.UP * .634, .119, ROPE, .118)
+			c.beam(Vector3.UP * .63, Vector3.UP * .715, .118, tint, .158)
 		"toll_pier_bell":
 			for x in [-.63, .63]:
 				c.beam(Vector3(x, 0, 0), Vector3(x, 2.42, 0), .094, OAK)
@@ -187,7 +241,7 @@ func marker(site: Dictionary, wood: Material) -> Node3D:
 			c.slab(Vector3.UP * .94, Vector3(1.78, .088, .92), EDGE)
 			for i in 3:
 				c.beam(Vector3(.47 * (i - 1), .98, 0.), Vector3(.47 * (i - 1), 1.26, 0.), .163, ROPE, .118, 9)
-		"toll_pier_bills":
+		"toll_pier_bills", "toll_case_roll", "toll_case_log", "toll_case_book":
 			c.slab(Vector3.UP * .46, Vector3(1.07, .9, .68), OAK)
 			c.slab(Vector3.UP * .95, Vector3(1.33, .126, .84), EDGE)
 			c.slab(Vector3.UP * 1.04, Vector3(.84, .059, .6), "5d3227")
@@ -219,6 +273,10 @@ func marker(site: Dictionary, wood: Material) -> Node3D:
 
 
 func refresh(screen: Dictionary, residents: Node3D) -> void:
+	var tint: String = ["817263", "f4b73b", "317dd9"][screen.get("ruling", 0)]
+	for pennant in _pennants:
+		if pennant.albedo_color != Color(tint):
+			pennant.albedo_color = Color(tint)
 	var crew: String = screen.get("crew", "")
 	for key in _landings:
 		_landings[key].visible = not crew.is_empty()

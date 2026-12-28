@@ -36,13 +36,31 @@ func (f *fieldSession) checkCharter() error {
 	return nil
 }
 
+func (f *fieldSession) charterSupplier() *pierJob {
+	p := &f.secondToll.pier
+	for i := range p.Jobs {
+		if f.Marks["manifest:"+p.Jobs[i].Quest.ID] > 0 {
+			return &p.Jobs[i]
+		}
+	}
+	if f.done(p.Run.ID) {
+		return f.pierContract()
+	}
+	if r := f.paidRuling(); r > 0 {
+		return &p.Jobs[r-1]
+	}
+	return nil
+}
+
 func (f *fieldSession) appendCharter(book []questDef) []questDef {
 	p := &f.secondToll.pier
 	h := &p.Charter
 	q := h.Quest
-	if !f.done(p.Run.ID) || f.pierContract() == nil || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
+	j := f.charterSupplier()
+	if j == nil || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
 		return book
 	}
+	q.Description += " " + j.Contract
 	if f.done(q.ID) || f.progress(q) >= q.Goal {
 		q.To, q.Objective = q.NPC, q.ReturnNote
 	} else if f.wild.Wilderness.inside(f.anchor()) {
@@ -65,8 +83,8 @@ func (f *fieldSession) charterCard(site fieldSite, c *councilCard, add func(stri
 	p := &f.secondToll.pier
 	h := &p.Charter
 	q := h.Quest
-	j := f.pierContract()
-	if !f.done(p.Run.ID) || j == nil || !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
+	j := f.charterSupplier()
+	if j == nil || !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
 		c.Clue = h.QuayHint
 		if site.ID == h.Road {
 			c.Clue = h.RoadHint
@@ -111,7 +129,10 @@ func (f *fieldSession) charterReply(verb string) {
 	p := &f.secondToll.pier
 	h := &p.Charter
 	q := h.Quest
-	j := f.pierContract()
+	j := f.charterSupplier()
+	if j == nil {
+		return
+	}
 	switch verb {
 	case "ride":
 		f.warpInFormation(f.charterRegion().Arrival)

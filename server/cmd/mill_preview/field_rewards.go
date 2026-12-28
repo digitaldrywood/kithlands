@@ -64,6 +64,13 @@ func (f *fieldSession) checkQuestRewards() error {
 	}
 	slots := f.economy.Drops.QuestSlots
 	expected := make(map[string]bool)
+	h := &f.secondToll.hearing
+	final := h.Jobs[len(h.Jobs)-1].Quest
+	if slots[final.ID] != "" && slots[final.ID] != h.Slot {
+		return fmt.Errorf("conflicting court reward %q", final.ID)
+	}
+	slots[final.ID] = h.Slot
+	expected[final.ID] = true
 	for _, l := range f.classLessons {
 		expected[l.Quest.ID] = true
 	}
