@@ -1,0 +1,56 @@
+{
+ "speaking_mirror":"vara","host":"testimony_board","profession":"Weaving","trait":"Cold focus","delay":2.5,"enemy":"testimony_echo",
+ "areas":[
+  {"id":"vara_trail_testimony_0","story":"vara","name":"East stair","x":-912,"z":-19,"w":4,"d":10},
+  {"id":"vara_trail_testimony_1","story":"vara","name":"Gallery of Masks","x":-912,"z":-12,"w":13,"d":12}
+ ],
+ "blocks":[],
+ "sites":[
+  {"id":"testimony_board","name":"Vey’s deposition desk","kind":"testimony","story":"vara","prop":"treasure","x":-924,"z":-32},
+  {"id":"testimony_arch","name":"Arch guard Osa","kind":"testimony","story":"vara","prop":"npc","model":"Warden","x":-928,"z":-28},
+  {"id":"testimony_steps","name":"Step guard Mer","kind":"testimony","story":"vara","prop":"npc","model":"Warden","x":-918,"z":-18},
+  {"id":"testimony_loom","name":"Snow Loom clamp","kind":"testimony","story":"vara","prop":"treasure","x":-936,"z":-25},
+  {"id":"testimony_mirror","name":"Speaking mirror","kind":"testimony","story":"vara","prop":"treasure","x":-912,"z":-12},
+  {"id":"testimony_dais","name":"Judge’s speaking mask","kind":"testimony","story":"vara","prop":"treasure","x":-916,"z":-15},
+  {"id":"testimony_cell","name":"Prisoner’s speaking mask","kind":"testimony","story":"vara","prop":"treasure","x":-908,"z":-15}
+ ],
+ "patrols":[
+  {"id":"testimony_echo","name":"Borrowed Voice","kind":"goblin","level":3,"x":-908,"z":-12,"to_x":-909,"to_z":-14,
+   "opener":{"name":"Reflected bolt","nextAttack":1.45,"cue":"bolt","warning":"Step out of the reflection or guard to break the volley.","windup":2.35,"radius":1.8,"reach":8,"recovery":1.6},
+   "followUp":{"name":"Shattered reflection","cue":"scatter","warning":"Step clear of the flying shards.","impact":3,"windup":2.05,"radius":2.1}}
+ ],
+ "quests":[
+  {"id":"testimony_watch","level":1,"xp":12,"item":"water","quantity":2,"reward":"Archive visitor pin",
+   "name":"A Voice After Closing",
+   "hook":"We had the doors barred and the candles out. Then the mirror ordered the watch to hold a man called Tor. His own voice gave the order. Would you ask Osa and Mer what they heard? Keep their accounts separate.",
+   "goal":"Question the guards northwest and southeast of the archive square. Go east along the clock road, then south into the Gallery of Masks. Tap the speaking mirror, wait for its answer and compare the words with both accounts.",
+   "finish":"I can’t put a man in a cell on the strength of a missing word. Here. Pin this to your collar so the ushers will let you handle the evidence."},
+  {"id":"testimony_frost","level":2,"xp":17,"item":"flax","quantity":2,"reward":"Tracing of the speaking masks",
+   "name":"Breath on Both Sides",
+   "hook":"When I was an apprentice, I could tell which judge had sat by the frost on the glass. One had a chipped mask. Another breathed through a row of little holes. Go take a print before the morning fires come up.",
+   "goal":"Lift the frost print from the mirror. Use Cold focus or Weaving there, or clamp it in the Snow Loom west of the square. Match each outline to a mask at the north end of the gallery.",
+   "finish":"Two mouths, then. I’ve seen that rig once before. A speaker stands behind the wall and the judge can make the poor wretch in the dock say whatever she likes."},
+  {"id":"testimony_mouth","level":3,"xp":22,"reward":"Tor’s voice restored",
+   "name":"The Second Mouth",
+   "hook":"Tor’s been tapping on his cell wall all night. He can move his lips, but the sound still comes out of the glass. Turn the face toward the pipe that took his breath. Mind where you stand when the silver cracks.",
+   "goal":"Turn the mirror to face the hidden speaker. Dodge its reflected bolts and defeat the escaped echo. Speak to Tor through the prisoner’s mask before taking his words back to Vey.",
+   "finish":"“Please send my coat.” I’ll take it to him myself. I can get him warm while we wait for a hearing, at least. Keep that tracing. We’ll need it in court."}
+ ],
+ "guards":[
+  {"site":"testimony_arch","task":"Question Osa at the northwest arch","line":"I was winding up the chain. It was Tor’s voice, clear as a chime. He said, “Hold Tor until dawn.” I remember thinking he sounded awfully calm about it.","choices":["Record Osa’s words"]},
+  {"site":"testimony_steps","task":"Ask Mer on the southeast steps","line":"I heard “Hold Tor until dawn.” There was a little click before “hold”, like a tooth catching in a gear. I’m sure of it. I was oiling the lock at the time.","choices":["Record Mer’s words and the click"]}
+ ],
+ "tap":{"site":"testimony_mirror","task":"Tap the speaking mirror in the gallery","line":"A brass plate reads, “Tap once. Leave a breath for the speaker.” The glass is so cold that your reflection has a cloud of mist around its mouth.","choices":["Tap the glass once"]},
+ "compare":{"site":"testimony_mirror","task":"Compare the reply with both guards’ accounts","line":"The mirror clicks. “Do not hold Tor until dawn.” The last word hangs in the air.","choices":["The mirror changed the name","The guards missed a refusal","The mirror changed the hour"],"correct":1,"hint":"Read the two words before “hold”."},
+ "lift":{"site":"testimony_mirror","task":"Lift a frost print from the gallery mirror","line":"Two plumes of breath have frozen onto the silver, one on each side. A slip of linen sticks to the rim.","choices":["Lift both outlines onto the linen"]},
+ "clamp":{"site":"testimony_loom","task":"Stretch the print at the Snow Loom","line":"The edges of the linen curl toward each other. A wide clamp will hold both sides of the print flat.","choices":["Fold the print along the crease","Clamp the outer edges separately"],"correct":1,"hint":"Keep both outlines visible."},
+ "focus":{"site":"testimony_mirror","task":"Set the linen with Cold focus or Weaving","line":"The threads begin to curl. You can work them straight while the frost is still fresh, or take the print to the Snow Loom.","choices":["Set both edges before the linen curls"]},
+ "print":"The first outline has three pinholes. The second has a broken lower rim and a long plume running east to a pipe.",
+ "masks":[
+  {"site":"testimony_dais","task":"Trace the judge’s mask at the northwest dais","line":"Three round vents run along the cheek. The lower rim is smooth.","choices":["First outline","Second outline"],"hint":"Count the vents."},
+  {"site":"testimony_cell","task":"Match the prisoner’s mask at the northeast cell","line":"The chin has been filed away to let a copper speaking tube through. Its end vanishes behind the eastern wall.","choices":["First outline","Second outline"],"correct":1,"hint":"Look for the gap below the mouth."}
+ ],
+ "directions":["north","east","south","west"],
+ "turn":{"site":"testimony_mirror","task":"Turn the mirror toward Tor’s speaking tube","line":"The judge’s bell hangs to the north. The cell pipe rattles in the east wall. A window stands open to the south and the west wall holds a rack of coats.","choices":["Turn right a quarter turn","Turn left a quarter turn","Sound the pipe in the reflection"],"hint":"Turn the silver toward the pipe in the east wall, then sound it."},
+ "tor":{"site":"testimony_cell","task":"Listen at the prisoner’s speaking mask","line":"You hear a man cough. “Did you hear that? Oh, thank goodness. Tell Vey I’m still here. And if she’s going past the west wall, please send my coat.”","choices":["Take down Tor’s first words"]}
+}

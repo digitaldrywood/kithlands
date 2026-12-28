@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 28 · The speaking mirror
+
+B07 integrates H07.01–03, CL07.1 and TR05.A on codex/old-mill-3d. The preceding Fenn packet is f3e7e3b6b. [Headless Chrome proof of the mirror, lethal second cast and restored mooring](proofs/expedition-mirror-wUti54Yk/mirror.webp). An idle reload after exposing the echo lost 19 HP to the first bolt and 23 to the second, killing a 42 HP Frostblade. The warning appeared, but the first hit landed early in the capture. Check how much time players actually have after the loading screen.
+
+The four fresh local runs finished at level 4 in 209.1s frost, 212.0s leech, 208.4s barrier and 213.1s song. The two longer runs recruited Brin for the Stonecut edge, completed the Vale, settled the toll, surveyed ore and took the ferry in both directions. At level 7 the Ember route took 1000.3s and granted +4 power. Moonlight took 930.0s and granted +3 mana regeneration. Both survived without a down. Automated seconds only. The Frostblade chase now allows a Fenn founder who lands the freeze enough time to finish the bat.
+
+Reproduce with `cd server && go test ./cmd/mill_preview -run '^Test(Testimony.*|Frostblade.*|PilotFrostbladeFounders|IronboundLesson|EmberLesson|InkLesson|FormationAtRegionalHosts|FieldSaves)$' -count=1 -v`. The filtered package suite, balance simulation and data checks passed.
+
 ## December 28 · Old Concert Court
 
 B06 integrates H06.01–03, CL10.1 and TR10.A. All five fresh Fenn routes completed the pressure readings, restored the shell and went fishing. Barrier also healed between kiln volleys. Times in simulated seconds were 276.3 barrier, 245.0 spring, 255.0 frost, 260.4 anchor and 240.6 song. All reached level 4 without a down. No human timing yet. We still need to assess reading time, audio clarity and whether players spot the correct doors on their own.

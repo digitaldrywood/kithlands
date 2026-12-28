@@ -421,6 +421,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 	if err := f.checkMiningLesson(); err != nil {
 		return err
 	}
+	if err := f.checkInkLesson(); err != nil {
+		return err
+	}
 	if err := f.initFishingLesson(dir); err != nil {
 		return err
 	}
@@ -1477,6 +1480,7 @@ func (f *fieldSession) makeBatch(r fieldRecipe, personal bool) bool {
 			f.supplyLessonCraft(r)
 			f.leatherCraft(r)
 			f.fishingCraft(r)
+			f.inkCraft(r)
 		}
 	}
 	if _, ok := f.school.Secondary[r.Profession]; ok && f.Studies != nil {

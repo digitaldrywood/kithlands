@@ -1413,6 +1413,12 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 		if id in region.concert.bounds and id in state.available:
 			if Pick.story_object(camera, mouse, region.concert.bounds[id], hud.touch):
 				distance = 0.
+		if id in region.trade_posts.bounds and id in state.available:
+			if Pick.story_object(camera, mouse, region.trade_posts.bounds[id], hud.touch):
+				distance = 0.
+		if id in region.testimony.bounds and id in state.available:
+			if Pick.story_object(camera, mouse, region.testimony.bounds[id], hud.touch):
+				distance = 0.
 		if id in region.yard.bounds and id in state.available:
 			if Pick.story_object(camera, mouse, region.yard.bounds[id], hud.touch):
 				distance = 0.

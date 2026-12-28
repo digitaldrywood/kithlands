@@ -214,5 +214,34 @@
       "returnNote": "Tell Warden Elin that Nell’s burn is dressed.",
       "coda": "Nell takes the afternoon off. Elin carries the post."
     }
+  },
+  {
+    "class": "frost",
+    "mode": "pursuit",
+    "target": "stalker",
+    "refuge": {"x":35,"z":2},
+    "speed": 2.0,
+    "distance": 0.6,
+    "alarm": {"name":"Thicket dive","warning":"The bat made cover. Dodge the dive, retreat west and try again.","windup":2,"radius":3},
+    "slot": "wrists",
+    "prize": "sealskin_bracers",
+    "quest": {
+      "id": "silver_clasp",
+      "name": "A taste for silver",
+      "npc": "warden",
+      "level": 3,
+      "icon": "frost",
+      "partyGuide": "Frostblade · Solo",
+      "description": "Elin • A bat just took the silver clasp right off my courier’s cloak. She’s holding the whole thing together with a fishhook. You’ll see the silver flash when the thief turns for the hawthorns. Once it gets under those branches, you’re the one being hunted.",
+      "objective": "At East road bend, save mana for {spell}. Chase the fleeing Mill Bat, freeze it in melee and finish it up close before it reaches cover. If it dives, retreat west to reset the chase.",
+      "to": "east_cut",
+      "goal": 1,
+      "quality": 1,
+      "gold": 8,
+      "xp": 18,
+      "readyLine": "One bent pin. I can fix that. I’ll trade you these sealskin bracers for the clasp. My courier says she’s keeping the fishhook as a spare.",
+      "returnNote": "Bring the silver clasp back to Warden Elin.",
+      "coda": "Elin sews a loop of stout thread around the new pin."
+    }
   }
 ]

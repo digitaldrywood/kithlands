@@ -113,6 +113,8 @@ var _watch_motion: Tween
 var _watch_stage := ""
 var cliff_market := preload("res://cliff_market.gd").new()
 var concert := preload("res://concert_shell.gd").new()
+var trade_posts := preload("res://trade_posts.gd").new()
+var testimony := preload("res://testimony.gd").new()
 var yard := preload("res://splitstone.gd").new()
 var hives := preload("res://briarwell_hives.gd").new()
 var nursery := preload("res://ash_nursery.gd").new()
@@ -247,6 +249,8 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 	add_child(nursery)
 	add_child(hives)
 	add_child(yard)
+	add_child(testimony)
+	add_child(trade_posts)
 	add_child(concert)
 	add_child(cliff_market)
 	residents.defer_vale = defer_vault and not world.get("vault", []).is_empty()
@@ -382,6 +386,17 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			continue
 		if site.kind == "conch":
 			concert.place(site, materials.Wood)
+			continue
+		if site.kind in ["ward_marker","work_order"]:
+			if site.get("prop") == "npc":
+				residents.vale_host(site, site.model)
+			else:
+				trade_posts.place(site, materials.Wood)
+			continue
+		if site.kind == "testimony":
+			if site.prop == "npc":
+				story_site(site)
+			testimony.place(site, materials.Wood)
 			continue
 		if site.kind == "plumb":
 			yard.place(site, materials.Wood)
@@ -1269,6 +1284,8 @@ func refresh(data: Dictionary) -> void:
 	nursery.refresh(data.get("nursery", {}), still_apparatus)
 	cliff_market.refresh(data.get("roost", {}), still_apparatus)
 	concert.refresh(data.get("conch", {}), still_apparatus)
+	trade_posts.refresh(data, still_apparatus)
+	testimony.refresh(data.get("testimony", {}), still_apparatus)
 	yard.refresh(data.get("plumb", {}), still_apparatus)
 	hives.refresh(data.get("apiary", {}), still_apparatus)
 	if _active_land and is_instance_valid(_heritage):

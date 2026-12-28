@@ -3,8 +3,8 @@ package main
 import "fmt"
 
 func (f *fieldSession) runAlarm(e *foeState, dt float64) bool {
-	l := f.practicingLesson(tank)
-	if l == nil || l.Mode != "runner" || l.Target != e.ID {
+	l := f.practicingLesson(f.Leader)
+	if l == nil || l.Alarm == nil || l.Target != e.ID {
 		return false
 	}
 	if e.Bind > 0 {
@@ -21,9 +21,14 @@ func (f *fieldSession) runAlarm(e *foeState, dt float64) bool {
 	return true
 }
 
-func (f *fieldSession) pinRunner(e *foeState) {
-	l := f.practicingLesson(tank)
-	if l == nil || l.Mode != "runner" || l.Target != e.ID || e.Hits != 0 || e.Bind <= 0 || e.dist(l.Refuge) <= l.Distance {
+func (f *fieldSession) pinRunner(e *foeState, actor int) {
+	l := f.practicingLesson(actor)
+	if l == nil || l.Alarm == nil || l.Target != e.ID || e.Hits != 0 || e.Bind <= 0 && e.Stun <= 0 || e.dist(l.Refuge) <= l.Distance {
+		return
+	}
+	if l.Mode == "pursuit" && e.HP > 0 {
+		e.LessonGuard = l.Quest.ID
+		f.Progress.Message = "Clasp in sight · Stay close and finish the thief!"
 		return
 	}
 	f.questItem(l.Quest.Event, 1)
@@ -31,6 +36,25 @@ func (f *fieldSession) pinRunner(e *foeState) {
 }
 
 func (f *fieldSession) runnerHint(l *classLesson, e *foeState, v *focusReadout) string {
+	if l.Mode == "pursuit" {
+		s := f.ability(f.tacticSkill("spark"))
+		switch {
+		case e.Hits != 0:
+			return "Thief reached cover · Retreat west"
+		case !e.Chasing:
+			return "Save mana · " + s.Name
+		case e.LessonGuard == l.Quest.ID:
+			return "Stay close · Finish the thief"
+		case f.Mana[f.Leader] < float64(s.Cost):
+			return "Low mana · Retreat west"
+		case f.Cooldowns["spark"] > 0:
+			return fmt.Sprintf("Keep pace · %s in %.1f s", s.Name, f.Cooldowns["spark"])
+		case v.Distance <= f.attackReach(f.Leader):
+			return "Freeze now · " + s.Name
+		default:
+			return fmt.Sprintf("Chase east · %.1f m to cover", max(0, e.dist(l.Refuge)-l.Distance))
+		}
+	}
 	if e.Hits != 0 {
 		return "Alarm sounded · Retreat south"
 	}

@@ -515,7 +515,7 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 	case "slash":
 		f.castSlash(target)
 		if !automatic && target != nil && before > target.HP {
-			f.pinRunner(target)
+			f.pinRunner(target, tank)
 		}
 	case "interrupt":
 		if target != nil {
@@ -641,7 +641,7 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	}
 	amount = min(e.HP, amount)
 	if amount > 0 && !groundPulse && event.BounceFrom == "" {
-		f.lessonHit(e, actor, kind)
+		f.lessonHit(e, actor, kind, amount)
 	}
 	e.HP -= amount
 	if amount > 0 && (kind == "slash" || kind == "rush") {
@@ -913,7 +913,7 @@ func (f *fieldSession) attackTiming(phase fieldPhase, resonant bool) (fieldPhase
 
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
-	if f.holdSnapclaw(e) || f.holdStoneMite(e) || f.holdSilkHunter(e) {
+	if f.holdSnapclaw(e) || f.holdEcho(e) || f.holdStoneMite(e) || f.holdSilkHunter(e) {
 		return
 	}
 	if e.ID == "toll_lookout" && !f.tollGuardActive() {

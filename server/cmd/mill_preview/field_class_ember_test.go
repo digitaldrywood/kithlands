@@ -45,7 +45,7 @@ func TestEmberLesson(t *testing.T) {
 			if f.focusReadout().CampCue == "" {
 				t.Fatal("no aim hint")
 			}
-			f.lessonHit(e, striker, "spark")
+			f.lessonHit(e, striker, "spark", 1)
 			if f.progress(q) != 0 {
 				t.Fatal("stationary target counted")
 			}
@@ -53,13 +53,13 @@ func TestEmberLesson(t *testing.T) {
 			if !e.Moved {
 				t.Fatal("bat did not move")
 			}
-			f.lessonHit(e, striker, "attack")
+			f.lessonHit(e, striker, "attack", 1)
 			f.Leader = tank
-			f.lessonHit(e, striker, "spark")
+			f.lessonHit(e, striker, "spark", 1)
 			f.Leader = striker
 			e.Chasing = true
 			f.Members[striker] = e.point.add(point{X: l.Distance - .1})
-			f.lessonHit(e, striker, "spark")
+			f.lessonHit(e, striker, "spark", 1)
 			if f.progress(q) != 0 || !f.lessonSparks(e, f.anchor()) || !liveBlast(e) || !f.insideImpact(striker, point{e.AOEX, e.AOEZ}, e.Radius) {
 				t.Fatal("unsafe, automatic or basic credit, or no sparks")
 			}

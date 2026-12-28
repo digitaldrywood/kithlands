@@ -55,14 +55,14 @@ func (f *fieldSession) initClassLessons(dir string) error {
 			return fmt.Errorf("invalid class lesson %q", q.ID)
 		}
 		switch l.Mode {
-		case "face", "isolate", "moving", "guard", "runner":
+		case "face", "isolate", "moving", "guard", "runner", "pursuit":
 			if l.Mode == "face" && (l.Actor == nil || l.Actor.Role == "" || l.Speed <= 0 || l.Actor.dist(l.Refuge) < 1 || !f.mesh.clear(l.Actor.point, l.Refuge)) {
 				return fmt.Errorf("invalid courier path %s", q.ID)
 			}
 			if !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == l.Target }) {
 				return fmt.Errorf("invalid lesson patrol %q", l.Target)
 			}
-			if l.Mode == "runner" {
+			if l.Mode == "runner" || l.Mode == "pursuit" {
 				a := l.Alarm
 				if a == nil || a.Name == "" || a.Warning == "" || a.Radius <= 0 || a.Windup <= 0 || l.Speed <= 0 || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
 					end := point{p.ToX, p.ToZ}
@@ -174,7 +174,7 @@ func (f *fieldSession) classLessonBook(book []questDef) []questDef {
 		if l.Hazard != nil {
 			q.Objective = strings.ReplaceAll(q.Objective, "{spell}", f.ability(f.tacticSkill("mend")).Name)
 		}
-		if l.Mode == "moving" {
+		if l.Mode == "moving" || l.Mode == "pursuit" {
 			q.Objective = strings.ReplaceAll(q.Objective, "{spell}", f.ability(f.tacticSkill("spark")).Name)
 		}
 		book = append(book, q)
@@ -211,7 +211,7 @@ func (f *fieldSession) lessonActor() *lessonActor {
 	return &a
 }
 
-func (f *fieldSession) lessonHit(e *foeState, actor int, kind string) {
+func (f *fieldSession) lessonHit(e *foeState, actor int, kind string, damage int) {
 	l := f.practicingLesson(actor)
 	if l == nil || e.ID != l.Target {
 		return
@@ -226,6 +226,11 @@ func (f *fieldSession) lessonHit(e *foeState, actor int, kind string) {
 		f.questItem("crossing:"+l.Quest.ID, int(f.Elapsed*1000)+1)
 	case "moving":
 		if kind != "spark" || !e.Moved || at.dist(e.point) <= l.Distance {
+			return
+		}
+		f.Progress.Message = l.Quest.ReturnNote
+	case "pursuit":
+		if e.LessonGuard != l.Quest.ID || e.Hits != 0 || e.dist(l.Refuge) <= l.Distance || damage < e.HP || at.dist(e.point) > f.attackReach(actor) || kind != "attack" && kind != "spark" {
 			return
 		}
 		f.Progress.Message = l.Quest.ReturnNote
@@ -291,7 +296,7 @@ func (f *fieldSession) lessonAim(e *foeState, v *focusReadout) string {
 	if l == nil || l.Target != e.ID || !v.Clear || v.Distance > scoutRange {
 		return ""
 	}
-	if l.Mode == "runner" {
+	if l.Mode == "runner" || l.Mode == "pursuit" {
 		return f.runnerHint(l, e, v)
 	}
 	if l.Mode != "moving" {

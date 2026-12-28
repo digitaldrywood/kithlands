@@ -1206,6 +1206,7 @@ func (f *fieldSession) questKill(e *foeState) {
 	f.watchKill(e)
 	f.apiaryKill(e)
 	f.plumbKill(e)
+	f.testimonyKill(e)
 	f.conchKill(e)
 	f.questItem("kill:"+e.Kind, 1)
 	if e.ID == f.rules.Watch.Patrol {

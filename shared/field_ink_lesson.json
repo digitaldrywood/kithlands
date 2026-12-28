@@ -1,0 +1,45 @@
+{
+  "ink_lesson": "vale",
+  "areas": [], "blocks": [], "patrols": [],
+  "sites": [
+    {"id":"ward_marker_mill","name":"Kingfisher mooring","kind":"ward_marker","prop":"treasure","x":-3.6,"z":-4.4},
+    {"id":"ward_marker_pilgrim","name":"Pilgrim’s mooring","kind":"ward_marker","prop":"treasure","x":-4.6,"z":-35.7}
+  ],
+  "quest": {
+    "id":"faded_ferry",
+    "name":"The missing stroke",
+    "npc":"hermit",
+    "to":"bench",
+    "level":7,
+    "gold":18,
+    "xp":34,
+    "goal":3,
+    "icon":"gem",
+    "partyGuide":"Solo · Enchanting",
+    "description":"Tor • The Kingfisher boat still runs. It’s the landing sign that’s gone blind. Used to shine all the way up to Pilgrim’s Crossing before the paint peeled. Grind iron and sage at camp, then trace the faded stroke on the mooring stone north of the mill. I’ll watch for the light on this bank.",
+    "objective":"Grind iron ink at the camp workbench and keep the batch.",
+    "returnNote":"Tell Old Tor in Whispering Hollow which rune you saved.",
+    "readyLine":"I saw it from my window. So did the boatman, judging by the racket he made tying up. Here, he left your fare with me. You and your crew ride free.",
+    "benefit":"Free passage between Kingfisher and Pilgrim’s Crossing",
+    "coda":"A coil of fresh rope hangs from each mooring."
+  },
+  "vendor":"market",
+  "recipe":"guild_ironink",
+  "materials":["iron","sage"],
+  "start":"ward_marker_mill",
+  "end":"ward_marker_pilgrim",
+  "training":"Relearn Enchanting in Crafting › Trades.",
+  "shop":"Bram sells iron and sage.",
+  "replace":"Out of ink? Grind a fresh batch or bring one back from storage.",
+  "trace":"Restore the faded stroke at Kingfisher mooring, north of camp.",
+  "prompt":"One stroke is missing from the lantern on the stone. A shallow groove shows where the ink ran.",
+  "confirm":"Trace the lantern · Spend 1 iron ink",
+  "opened":"The light catches on the far bank. A skiff pulls in.",
+  "cross":"Take the free skiff to Pilgrim’s mooring and inspect the cracked ward.",
+  "crack":"A frost crack runs through the ward. There’s enough light in the stone to wake one of the two runes.",
+  "question":"Which rune should guide the crew?",
+  "choices":[
+    {"effect":"Ember","label":"Kindle the oar","result":"A red line runs the length of every oar."},
+    {"effect":"Moonlight","label":"Light the channel","result":"A pale thread of light winds between the shoals."}
+  ]
+}

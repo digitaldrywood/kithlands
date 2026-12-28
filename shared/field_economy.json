@@ -592,6 +592,7 @@
     {"id":"shard","name":"Smoldering eye","icon":"gem","slot":"charm","role":"DPS","power":2,"armor":1,"set_name":"Ashwing"},
     {"id":"riverwrap","name":"River bindings","icon":"armor","slot":"wrists","armor_type":"Cloth","role":"Healer","armor":1,"power":1,"set_name":"Moondrop"},
     {"id":"reedwrap","name":"Woven reed wraps","icon":"armor","slot":"wrists","armor_type":"Leather","role":"Healer","armor":1,"power":1,"set_name":"Moondrop"},
+    {"id":"sealskin_bracers","name":"Sealskin bracers","icon":"armor","slot":"wrists","armor_type":"Leather","role":"DPS","armor":1,"power":1},
     {"id":"pineguard","name":"Pine bracers","icon":"armor","slot":"wrists","armor_type":"Leather","role":"DPS","armor":1,"power":1,"set_name":"Pinewatch"},
     {"id":"weircuff","name":"Weir vambraces","icon":"armor","slot":"wrists","armor_type":"Mail","role":"Tank","armor":2,"power":0,"set_name":"Weirguard"},
     {"id":"starwrap","name":"Starlight wraps","icon":"armor","slot":"wrists","armor_type":"Cloth","role":"DPS","armor":1,"power":1,"set_name":"Ashwing"},
