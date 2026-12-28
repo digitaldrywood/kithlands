@@ -75,9 +75,10 @@ func pilgrimWorld(t *testing.T, seed int64, founder string) (*fieldSession, stri
 		t.Fatal("expected empty founder selection")
 	}
 	created := pulse(f, fieldCommand{Action: "create:" + founder + ":" + f.hero(founder).Trait + ":Rowan"})
-	if created.Creating || len(created.Party) != 1 || created.Level != 1 || created.Story.ID != founder || created.Gold != 0 || created.XP != 0 || len(created.Inventory) != 0 {
+	if created.Creating || len(created.Party) != 1 || created.Level != 1 || created.Story.ID != founder || created.Gold != 0 || created.XP != 0 {
 		t.Fatal("invalid starting state", created.Message)
 	}
+	checkFounderInventory(t, created)
 
 	// Production chooses a random layout before the creation screen. Retain the
 	// exact creation result, set the test seed and let the normal loader build
@@ -96,6 +97,7 @@ func pilgrimWorld(t *testing.T, seed int64, founder string) (*fieldSession, stri
 	if err != nil {
 		t.Fatal(err)
 	}
+	checkFounderInventory(t, loaded.frame(false))
 	if loaded.Seed != seed || len(loaded.Foes) != len(loaded.world.Patrols) || len(loaded.Foes) == 0 {
 		t.Fatal("seed or patrol initialization")
 	}
@@ -561,6 +563,22 @@ func (p *pilgrimage) study(first, second string) {
 	}
 }
 
+func (p *pilgrimage) learnSecondary(name string) {
+	p.t.Helper()
+	if p.f.hasProfession(name) {
+		return
+	}
+	for _, trade := range p.v.Professions {
+		if trade.Name == name && trade.Train != "" {
+			p.turn(trade.Train)
+			break
+		}
+	}
+	if !p.f.hasProfession(name) {
+		p.fail("could not learn " + name)
+	}
+}
+
 func (p *pilgrimage) vale() {
 	p.study("Weaving", "Blacksmithing")
 	p.route("plot", "mint", "bench", "make:coat")
@@ -571,7 +589,9 @@ func (p *pilgrimage) vale() {
 	p.patrolQuests("letter")
 	p.patrolQuests("watch")
 	p.acceptQuest("soup")
-	p.route("hearth", "make:broth", "warden", "quest:soup")
+	p.visit("hearth")
+	p.learnSecondary("Cooking")
+	p.route("make:broth", "warden", "quest:soup")
 	p.acceptQuest("smith")
 	p.acceptQuest("brew")
 	p.route("market", "buy:mint", "buy:sage")
@@ -708,7 +728,13 @@ func (p *pilgrimage) vesperRematch() {
 
 func (p *pilgrimage) farRoads() {
 	p.study("Leatherworking", "Blacksmithing")
-	p.route("market", "buy:trout", "buy:sage", "buy:flax", "buy:mint", "buy:iron", "buy:sage", "bench", "make:guild_riverhide")
+	p.route("market", "buy:trout", "buy:sage", "buy:flax", "buy:mint", "buy:iron", "buy:sage", "buy:flax", "bench", "make:guild_riverhide")
+	p.learnSecondary("First Aid")
+	before := p.f.secondarySkill("First Aid")
+	p.turn("make:bandage")
+	if p.f.secondarySkill("First Aid") <= before {
+		p.fail("did not gain First Aid skill at the workbench")
+	}
 	p.study("Tailoring", "Enchanting")
 	p.route("bench", "make:guild_flaxlinen", "make:guild_ironink")
 	for lap := 0; lap < 8 && (p.f.tradeLevel("Mining") < 5 || p.f.count("silver") < 3 || p.f.count("starslate") < 2); lap++ {

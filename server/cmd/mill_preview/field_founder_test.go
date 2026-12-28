@@ -13,6 +13,20 @@ import (
 	"testing"
 )
 
+func checkFounderInventory(t *testing.T, v fieldFrame) {
+	t.Helper()
+	want := map[string]int{"ration": 3, "water": 2}
+	for _, item := range v.Inventory {
+		if qty, ok := want[item.ID]; !ok || item.Quantity != qty {
+			t.Fatalf("unexpected starting stack %s x%d, remaining expected %v", item.ID, item.Quantity, want)
+		}
+		delete(want, item.ID)
+	}
+	if len(want) > 0 {
+		t.Fatalf("missing starting supplies %v", want)
+	}
+}
+
 func TestFounderHTTP(t *testing.T) {
 	g := testGame(t)
 	g.chooseFounder = true
@@ -76,6 +90,7 @@ func TestFounderHTTP(t *testing.T) {
 	if len(v.World) == 0 || v.Creating || v.Story.ID != "kest" || v.Story.Description == "" || v.Level != 1 || len(v.Party) != 1 || v.Party[0].Name != "Wren-Ash" || !v.CanTrackEnemies || v.Party[0].Appearance != "123253" || v.Party[0].Headwear != choice {
 		t.Fatal("missing origin", v.Message, v.Party)
 	}
+	checkFounderInventory(t, v)
 	h, err = g.fieldHandler(fieldShared, path)
 	if err != nil {
 		t.Fatal(err)
@@ -84,6 +99,7 @@ func TestFounderHTTP(t *testing.T) {
 	if v.Story.ID != "kest" || len(v.Party) != 1 || v.Party[0].Name != "Wren-Ash" || v.Roster[0].Available || v.Party[0].Appearance != "123253" || v.Party[0].Headwear != choice {
 		t.Fatal("recreated existing save")
 	}
+	checkFounderInventory(t, v)
 }
 
 func TestFounderLoadouts(t *testing.T) {
@@ -234,9 +250,10 @@ func TestAllClassLessons(t *testing.T) {
 			g := fresh(t)
 			g.creating = true
 			v := g.creationStep(fieldCommand{Action: "create:" + hero.ID + ":" + c.ID})
-			if v.Creating || v.Level != 1 || len(v.Inventory) != 0 || c.Lesson == nil {
+			if v.Creating || v.Level != 1 || c.Lesson == nil {
 				t.Fatalf("%s %s: invalid new game %s", hero.ID, c.ID, v.Message)
 			}
+			checkFounderInventory(t, v)
 			count := 0
 			for _, s := range v.Skills {
 				if !s.Basic || !s.Learned {
