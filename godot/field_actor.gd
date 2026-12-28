@@ -444,7 +444,7 @@ static func party_focus(member: Dictionary, enemies: Dictionary, fallback: Varia
 static func enemy_focus(info: Dictionary, party: Array) -> Variant:
 	if info.get("cast", "") and info.has("aoe_x") and info.has("aoe_z"):
 		return Vector3(info.aoe_x, 0., info.aoe_z)
-	if info.get("status", "") == "Pursuing":
+	if info.get("status", "") in ["Pursuing", "Running"]:
 		return null
 	var victim: String = info.get("victim", "")
 	if victim:

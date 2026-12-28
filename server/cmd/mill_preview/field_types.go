@@ -445,6 +445,7 @@ type drillCounter struct {
 }
 
 type fieldFrame struct {
+	Roost          *roostView       `json:"roost,omitempty"`
 	Plumb          *plumbView       `json:"plumb,omitempty"`
 	Apiary         *apiaryView      `json:"apiary,omitempty"`
 	Nursery        *nurseryView     `json:"nursery,omitempty"`
@@ -660,8 +661,10 @@ type fieldSession struct {
 	watchShift        watchShiftDef
 	nursery           nurseryDef
 	apiary            apiaryDef
+	roost             roostDef
 	plumb             plumbDef
 	miningLesson      miningLesson
+	leatherLesson     leatherLesson
 	herbLesson        herbLesson
 	smithLesson       smithLesson
 	secondToll        secondTollDef

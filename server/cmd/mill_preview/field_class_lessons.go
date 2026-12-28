@@ -26,6 +26,7 @@ type classLesson struct {
 	Sparks                    *patrolStrike
 	Thorns                    *thornCycle
 	Guard                     *guardLessonNotes
+	Alarm                     *patrolStrike
 	Refuge                    point
 	Speed                     float64
 	Class, Mode, Target, Slot string
@@ -53,12 +54,21 @@ func (f *fieldSession) initClassLessons(dir string) error {
 			return fmt.Errorf("invalid class lesson %q", q.ID)
 		}
 		switch l.Mode {
-		case "face", "isolate", "moving", "guard":
+		case "face", "isolate", "moving", "guard", "runner":
 			if l.Mode == "face" && (l.Actor == nil || l.Actor.Role == "" || l.Speed <= 0 || l.Actor.dist(l.Refuge) < 1 || !f.mesh.clear(l.Actor.point, l.Refuge)) {
 				return fmt.Errorf("invalid courier path %s", q.ID)
 			}
 			if !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == l.Target }) {
 				return fmt.Errorf("invalid lesson patrol %q", l.Target)
+			}
+			if l.Mode == "runner" {
+				a := l.Alarm
+				if a == nil || a.Name == "" || a.Warning == "" || a.Radius <= 0 || a.Windup <= 0 || l.Speed <= 0 || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
+					end := point{p.ToX, p.ToZ}
+					return p.ID == l.Target && min(p.dist(l.Refuge), end.dist(l.Refuge)) > l.Distance && f.mesh.clear(p.point, l.Refuge) && f.mesh.clear(end, l.Refuge)
+				}) {
+					return fmt.Errorf("invalid alarm run %s", q.ID)
+				}
 			}
 			if l.Mode == "guard" {
 				n := l.Guard
@@ -148,6 +158,9 @@ func (f *fieldSession) classLessonBook(book []questDef) []questDef {
 		q := l.Quest
 		if f.Marks[q.Event] >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
+		}
+		if l.Mode == "runner" {
+			q.Objective = strings.ReplaceAll(q.Objective, "{spell}", f.ability(f.tacticSkill("slash")).Name)
 		}
 		if l.Mode == "thorns" {
 			q.Objective = strings.ReplaceAll(q.Objective, "{spell}", f.ability(f.tacticSkill("mend")).Name)
@@ -265,8 +278,14 @@ func (f *fieldSession) lessonSparks(e *foeState, victim point) bool {
 }
 
 func (f *fieldSession) lessonAim(e *foeState, v *focusReadout) string {
-	l := f.movingLesson(e)
-	if l == nil || !v.Clear || v.Distance > scoutRange {
+	l := f.practicingLesson(f.Leader)
+	if l == nil || l.Target != e.ID || !v.Clear || v.Distance > scoutRange {
+		return ""
+	}
+	if l.Mode == "runner" {
+		return f.runnerHint(l, e, v)
+	}
+	if l.Mode != "moving" {
 		return ""
 	}
 	s := f.ability(f.tacticSkill("spark"))

@@ -188,6 +188,9 @@ func (f *fieldSession) conversation() *councilCard {
 		if strings.HasPrefix(f.detourHost, "sample_cut_") {
 			return f.miningCard()
 		}
+		if strings.HasPrefix(f.detourHost, "roost_") {
+			return f.roostCard()
+		}
 		if strings.HasPrefix(f.detourHost, "plumb_") {
 			return f.plumbCard()
 		}
@@ -448,6 +451,10 @@ func (f *fieldSession) reply(action string) {
 	}
 	if strings.HasPrefix(action, "reply:survey_cut:") {
 		f.miningReply(c, action)
+		return
+	}
+	if strings.HasPrefix(action, "reply:roost:") {
+		f.roostReply(c, action)
 		return
 	}
 	if strings.HasPrefix(action, "reply:plumb:") {

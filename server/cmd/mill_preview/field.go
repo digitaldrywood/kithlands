@@ -100,6 +100,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initWatchShift(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initRoost(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initPlumb(dir); err != nil {
 		return nil, err
 	}
@@ -1598,7 +1601,7 @@ func (f *fieldSession) activeQuestChest(site fieldSite) bool {
 
 func (site fieldSite) questSite() bool {
 	switch site.Kind {
-	case "ceremony", "ferry", "npc", "search", "wild", "secret", "story", "shift", "nursery", "apiary", "plumb", "toll", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
+	case "ceremony", "ferry", "npc", "search", "wild", "secret", "story", "shift", "nursery", "apiary", "roost", "plumb", "toll", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
 		return true
 	}
 	return false

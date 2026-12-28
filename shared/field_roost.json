@@ -1,0 +1,56 @@
+{
+  "cliff_market":"kest","host":"roost_ledger","profession":"Fishing","window":12,
+  "areas":[
+    {"id":"kest_trail_roost_0","story":"kest","name":"Market steps","x":-724,"z":34,"w":4,"d":12},
+    {"id":"kest_trail_roost_1","story":"kest","name":"Basket walk","x":-721,"z":38,"w":8,"d":4},
+    {"id":"kest_trail_roost_2","story":"kest","name":"Cliff Market","trail_label":true,"x":-713,"z":39,"w":15,"d":13},
+    {"id":"kest_trail_roost_3","story":"kest","name":"Upper switchback","x":-707,"z":46,"w":4,"d":7},
+    {"id":"kest_trail_roost_4","story":"kest","name":"Hook bend","x":-712,"z":49,"w":14,"d":3},
+    {"id":"kest_trail_roost_5","story":"kest","name":"Lower switchback","x":-717,"z":52,"w":4,"d":8}
+  ],
+  "blocks":[],"patrols":[],
+  "sites":[
+    {"id":"roost_ledger","name":"Sen’s freight ledger","kind":"roost","story":"kest","prop":"treasure","x":-735.5,"z":22},
+    {"id":"roost_oats","name":"Oat basket","kind":"roost","story":"kest","prop":"treasure","x":-718,"z":35},
+    {"id":"roost_wool","name":"Wool basket","kind":"roost","story":"kest","prop":"treasure","x":-713,"z":35},
+    {"id":"roost_fish","name":"Fish stall","kind":"roost","story":"kest","prop":"treasure","x":-708,"z":35},
+    {"id":"roost_glass","name":"Fixed spyglass","kind":"roost","story":"kest","prop":"treasure","x":-719,"z":42},
+    {"id":"roost_wheel","name":"Turn wheel","kind":"roost","story":"kest","prop":"treasure","x":-708,"z":43},
+    {"id":"roost_hook","name":"Lower freight hook","kind":"roost","story":"kest","prop":"treasure","x":-717,"z":54},
+    {"id":"roost_decoy","name":"Hanging fish basket","kind":"roost","story":"kest","prop":"treasure","x":-713,"z":40},
+    {"id":"roost_west","name":"West clapper","kind":"roost","story":"kest","prop":"treasure","x":-718,"z":39},
+    {"id":"roost_east","name":"East clapper","kind":"roost","story":"kest","prop":"treasure","x":-708,"z":39}
+  ],
+  "baskets":[
+    {"site":"roost_oats","label":"Oats","where":"west","load":7,"tare":2,"line":"Two sacks of oats sit beneath a red cord. The grain factors stamp the weight of the empty basket under its rim."},
+    {"site":"roost_wool","label":"Wool","where":"middle","load":4,"tare":3,"line":"The wool’s dry. A thick willow frame keeps the skeins from slipping out on the way up."},
+    {"site":"roost_fish","label":"Fish","where":"east","load":9,"tare":3,"line":"A little brine drips off the latch. The fishwife paid for the catch alone. The scale carries the basket too."}
+  ],
+  "quests":[
+    {"id":"roost_stones","level":1,"xp":12,"name":"Baskets Full of Stones","item":"ration","quantity":2,"reward":"Stamped brass weight",
+     "hook":"Did you see the little one take flight this morning? Half the roost went down to cheer her on. When we came back, six freight baskets were empty. Three more are in the market. I’d like you to weigh them before we cut a single cord.",
+     "goal":"Leave the bracken square by the south steps and turn east into Cliff Market. Weigh all three baskets along its north edge. Allow for the empty basket as well as the load. Open only the heavy one. Bring any ballast to Sen in the High Roost west of the bracken.",
+     "finish":"See that groove in the stone? We hang these from the return line to bring empty baskets down. Someone’s been dipping into our weights. Take this brass one. It carries my mark."},
+    {"id":"roost_hookprint","level":2,"xp":17,"name":"The Second Hook","item":"flax","quantity":3,"reward":"Wax impression of the hook",
+     "hook":"There’s a thump halfway through every lift. I’d put a scout on the line, but if that rope parts I’ll be the one telling her mother why. Can you get a look at it from the market?",
+     "goal":"Inspect the line from the fixed spyglass southwest of Cliff Market. Far sight or Fishing also lets you read the line at the turn wheel. Check the snag at the wheel, then take the switchback south and west to the lower hook. Bring a wax impression to Sen.",
+     "finish":"One deep cut and two little nicks. That’s the fishwife’s spare hook. She lent it to the freight clerk last winter. She’s still waiting for him to bring it back."},
+    {"id":"roost_martens","level":3,"xp":22,"name":"A Thief With No Pockets","reward":"Latched freight basket and open fish stall",
+     "hook":"The fishwife caught a tail sticking out of her basket. When she lifted the lid, all she found was a row of tiny wet prints. A marten can take a fish, but I’ve never seen one tie a ballast knot. Let’s see what else we can learn.",
+     "goal":"Prepare a decoy at the fish stall on the east end of the market. Hang it between the two clappers. Ring the clapper on the side each marten approaches from. Return to the stall to fit the latch and show Sen what you found.",
+     "finish":"Fresh teeth marks on an old split. The martens found an easy supper after someone pried the lid apart. I’ll open the stall. Tomorrow I want a look at the clerk’s freight book."}
+  ],
+  "ballast":{"line":"You slide a finger under the cord and lift the lid. Three grooved stones lie under a scrap of sailcloth. One has a strand of black rope caught in it.","task":"Open the overweight basket","choices":["Carry the grooved stones to Sen"]},
+  "light":"The beam stood level at the declared weight. Leave that seal intact and check your recorded weights.",
+  "glass":{"site":"roost_glass","task":"Focus the fixed spyglass southwest of the stalls","line":"The glass is sharp enough to show every strand. A brass hook moves with the basket. Beneath it a black hook stays put as the rope passes through.","choices":["Follow the brass hook","Watch the fixed black hook"],"correct":1,"hint":"The brass hook belongs to the moving basket. Look for a snag that stays still."},
+  "sight":{"site":"roost_wheel","task":"Read the snag from the turn wheel","line":"A black point under the wheel catches the light. Between lifts, the line bows towards it as if a fish were pulling under a float.","choices":["Trace the pull below the wheel"]},
+  "wheel":{"site":"roost_wheel","task":"Test the black hook at the southeast turn wheel","line":"The black hook grips the empty return line. Sen’s stamped weight fits a narrow loop beside it. There’s a warning scratched on the wheel. “Keep the loaded side clear.”","choices":["Weight the loaded line","Clip Sen’s weight to the empty return line"],"correct":1,"hint":"The supply side is already under strain. Drop the empty line."},
+  "wax":{"site":"roost_hook","task":"Follow the switchback south, west and south to the hook","line":"The spare hook hangs within reach. One face is smooth from years of use. The flat back bears a deep cut and two nicks.","choices":["Press wax against the flat back","Wrap wax around the smooth curve"],"hint":"The maker’s mark is on the flat back."},
+  "bait":{"site":"roost_fish","task":"Prepare a decoy at the fish stall","line":"The fishwife offers a strip of smoked skin and an empty creel. A split runs between two slats in the lid. The wet prints end there.","choices":["Tie the skin underneath the split","Seal the split with pitch"],"hint":"Leave the gap open so you can see how the thief gets in."},
+  "hang":{"site":"roost_decoy","task":"Hang the decoy between the two clappers","line":"Face the stalls. West is left and east is right. When a marten appears, run to its side and use that clapper once. The sound sends it back into the pines. Watch for a second tail.","choices":["Hang the bait and watch both sides"]},
+  "clappers":["roost_west","roost_east"],
+  "late":"A tail whips through the split. The fishwife has another strip of skin. Rehang the basket to try again.",
+  "wrong":"The clatter startled the wrong side. A marten took the bait. Hang another strip at the decoy.",
+  "latch":{"site":"roost_fish","task":"Fit the new latch at the fish stall","line":"Three latch pins lie beside the creel. One matches the mark you pressed in wax on the switchback. The fishwife wants that pin on her basket.","choices":["Two deep cuts","One deep cut and two nicks","Three small nicks"],"correct":1,"hint":"Check Sen’s notes on the hook impression. The longest cut came first."},
+  "stall":{"site":"roost_fish","item":"trout","line":"Fresh catch from the low inlet. I’ve clipped the lid down myself. How many shall I wrap?"}
+}

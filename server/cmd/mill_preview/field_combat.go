@@ -514,6 +514,9 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 		}
 	case "slash":
 		f.castSlash(target)
+		if !automatic && target != nil && before > target.HP {
+			f.pinRunner(target)
+		}
 	case "interrupt":
 		if target != nil {
 			stun := max(target.Stun, f.dazeDuration(tank, target.Phase > 1))
@@ -1032,6 +1035,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	}
 	victim := f.threatTarget(e, dt)
 	pos := f.Members[victim]
+	if e.Hits == 0 && e.Remaining <= 0 && f.runAlarm(e, dt) {
+		return
+	}
 	heavy := e.Remaining > 0
 	if heavy {
 		if native != nil && native.habitat.Motion == "surge" && e.Cast == native.Cast {
@@ -1524,6 +1530,7 @@ func (f *fieldSession) fight(dt float64) {
 		}
 	}
 	f.Elapsed += dt
+	f.advanceMartens()
 	f.Haste -= dt
 	if f.Haste <= impactTolerance {
 		f.Haste = 0

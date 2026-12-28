@@ -39,7 +39,7 @@ func (site fieldSite) storyHost() bool {
 		}
 		return true
 	}
-	if site.Kind == "apiary" || site.Kind == "nursery" && site.Prop == "tray" {
+	if site.Kind == "roost" || site.Kind == "apiary" || site.Kind == "nursery" && site.Prop == "tray" {
 		return true
 	}
 	return site.Prop == "npc" && (site.Kind == "story" || site.Kind == "detour" || site.Kind == "shift" || site.Kind == "toll")

@@ -47,6 +47,9 @@ func (f *fieldSession) validateVisit(s *expedition) error {
 }
 
 func (f *fieldSession) pendingWatch(home string) *journalEntry {
+	if home == f.roost.Home {
+		return f.pendingRoost(home)
+	}
 	if home == f.plumb.Home {
 		return f.pendingPlumb(home)
 	}
@@ -198,6 +201,8 @@ func (f *fieldSession) localErrandFrame(d storyDef, frame *fieldFrame) {
 		f.apiaryFrame(frame)
 	} else if d.ID == f.plumb.Home {
 		f.plumbFrame(frame)
+	} else if d.ID == f.roost.Home {
+		f.roostFrame(frame)
 	}
 	if f.hasKeepsake(d.ID) && f.journalView().Pinned == "keepsake_"+d.ID {
 		frame.Detour.Reminder = f.keepsakeEntry(d).Description

@@ -159,5 +159,33 @@
       "returnNote": "Return to Warden Elin. The lookout can live.",
       "coda": "Elin adds a sketch of a raised shield to the quarry map."
     }
+  },
+  {
+    "class": "anchor",
+    "mode": "runner",
+    "target": "pine",
+    "refuge": {"x":-10,"z":-35},
+    "speed": 2.9,
+    "distance": 0.6,
+    "alarm": {"name":"Ridge howl","warning":"The alarm sounded. Retreat south and let the wolf return to the trail.","windup":2,"radius":4},
+    "slot": "feet",
+    "quest": {
+      "id": "outrun_the_howl",
+      "name": "Before the howl",
+      "npc": "warden",
+      "level": 3,
+      "icon": "guard",
+      "partyGuide": "Ironbound · Solo",
+      "description": "Elin • The drovers call her Bell. Soon as she sniffs a stranger she’s off up Pine Trail. One howl from that ridge and every sheep bolts. Catch her before she gets there. A moment on the ground is all I need to shut the gate.",
+      "objective": "Chase the Briar Wolf up Pine Trail. Use {spell} in melee to pin her before she reaches the north ridge. If she howls, retreat south until she returns to patrol.",
+      "to": "pine_trail",
+      "goal": 1,
+      "quality": 1,
+      "gold": 8,
+      "xp": 18,
+      "readyLine": "All thirty accounted for. Thirty-one, actually. A little grey lamb wandered in with ours. Take these boots. The smith put fresh rivets in the soles this morning.",
+      "returnNote": "Report the stopped runner to Warden Elin.",
+      "coda": "Elin sends a runner to ask whose lamb is missing."
+    }
   }
 ]

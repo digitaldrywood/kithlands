@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Cliff Market
+
+B05 integrates H05.01–03, CL04.1 and TR06.A. The four founder routes completed the market investigation, crossed into the Vale and repaired the boots at level 5. Anchor also intercepted the runner. Simulated totals were 480.4s chain, 491.1s frost, 492.4s bloom and 498.7s anchor. None fell. Headless Chrome showed [the scales, east marten approach and repaired stall](proofs/expedition-cliff-TWjNAxq4/cliff.webp). The final latch and Sen’s hand-in are separate. Stall purchases, failed clappers and return visits have regression checks.
+
+Reproduce with `cd server && go test ./cmd/mill_preview -run '^Test(Roost.*|Ironbound.*|PilotIronboundFenn|Leather.*|FormationAtRegionalHosts|FieldSaves)$' -count=1 -v`. Filtered package tests, data checks and balance simulation passed. No human playtime recorded.
+
 ## December 28 · Splitstone council
 
 B04 integrates H04.01–03, CL02.1 and TR07.A. [The moving cup, the lever during a tremor and the cleared yard](proofs/expedition-braces-rKop7nDU/braces.webp) were checked in headless Chrome. The council table has a solid footprint. Moving the seating board and widening the space around each stool resolved formation failures. The native app passed signing, fresh creation, the first quest and save reload.

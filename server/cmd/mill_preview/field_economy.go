@@ -421,6 +421,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 	if err := f.checkMiningLesson(); err != nil {
 		return err
 	}
+	if err := f.initLeatherLesson(dir); err != nil {
+		return err
+	}
 	if err := f.initSmithLesson(dir); err != nil {
 		return err
 	}
@@ -739,6 +742,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	v.MerchantPrices = f.merchantPrices(v.Services)
 	f.prioritizeHunts(v)
 	if station.Kind == "craft" {
+		if r, ok := f.leatherPatch(station); ok {
+			v.Recipes = slices.Insert(v.Recipes, 0, r)
+		}
 		if r, ok := f.blotterRecipe(station); ok {
 			v.Recipes = slices.Insert(v.Recipes, 0, r)
 		}
@@ -1160,6 +1166,9 @@ func (f *fieldSession) commerce(command string) {
 				f.pressHerbs()
 				return
 			}
+			if f.patchBoots(id, facility) {
+				return
+			}
 			f.prepareDelivery(id, facility)
 			return
 		}
@@ -1463,6 +1472,7 @@ func (f *fieldSession) makeBatch(r fieldRecipe, personal bool) bool {
 				f.questItem(smithEvent, 1)
 			}
 			f.supplyLessonCraft(r)
+			f.leatherCraft(r)
 		}
 	}
 	if _, ok := f.school.Secondary[r.Profession]; ok && f.Studies != nil {

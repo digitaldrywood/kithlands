@@ -1,0 +1,29 @@
+{
+  "quest": {
+    "id": "ferry_soles",
+    "name": "A boot full of river",
+    "npc": "farmer",
+    "to": "bench",
+    "level": 5,
+    "icon": "armor",
+    "goal": 2,
+    "gold": 22,
+    "xp": 29,
+    "partyGuide": "Solo · Leatherworking",
+    "description": "Tess • Hear that squeak? That's Ned hauling the ferry rope. Split his boot on a nail last week, and now I can tell when the boat's in without looking up from my loom. I've lent him my clogs. Take his boots to the camp workbench, cure a trout skin with sage and stitch it over the split. Mind the heel. He wears that side down to the thread.",
+    "objective": "Cure river hide at the camp workbench. Keep the batch for yourself.",
+    "returnNote": "Bring Ned’s patched boots back to Tess at Sunspool Farm.",
+    "readyLine": "See how the stitches sit above the sole? He can wear that heel down all winter and never touch them. Here’s your pay. I’ll take him his boots before he wears out my clogs.",
+    "benefit": "A pair of dry boots for Ned",
+    "coda": "The next ferry comes in so quietly that Tess misses it."
+  },
+  "recipe": "guild_riverhide",
+  "ingredients": ["sage", "trout"],
+  "vendor": "market",
+  "purchase": "Bram sells sage and brown trout.",
+  "training": "Relearn Leatherworking in Crafting › Trades.",
+  "patch": "Patch Ned’s boots",
+  "instructions": "Cut a strip from the cured hide. Fold it over the split and stitch above the heel where the planks can't wear through the thread.",
+  "replace": "Your cured hide is gone. Cure another batch or retrieve a river hide from storage.",
+  "result": "You dip the boots in a bucket. Both heels stay dry."
+}
