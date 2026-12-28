@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Private level 20 browser copies
+
+The private converter verified source bytes and retained hero levels across solo and trio copies. The browser host validates the matching reserve before play. In the [character screen](proofs/expedition-xpcopy-vMcrEfig/trial.webp), switching to Mira retained 5,617 company XP with 597 held and showed her own 461 held training above 5,020. Checked legacy credit, publication failures, reload and journal invalidation. Stopped the private server after testing. Public cap remains 15. No human play hours credited.
+
 ## December 28 · Kiln kite and repeat patrols
 
 The level 17 [Kiln kite](proofs/expedition-kilnkite-l615BFZ6/kilnkite.webp) dives through clustered targets and turns back after the lime cloud. A spread, active trio finished with 87% minimum health. Leaving the leader passive took the same crew to 12%. The active solo hero reached the cradle at 51% and fell to 3% on the return patrol, or 48% after stopping to recover. The browser caught the two warnings and a solo defeat. Yard pressure, both hoist routes, trial boundary, data validation and balance simulation passed.

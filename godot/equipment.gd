@@ -77,6 +77,7 @@ var slot_names := {}
 var stylist := preload("res://stylist.gd").new()
 var worn_style := ""
 var stage_name := Label.new()
+var trial_balance := Label.new()
 var summary := Label.new()
 var note := Label.new()
 var zoom := Button.new()
@@ -246,6 +247,9 @@ func _build_stage() -> void:
 	_label(left, stage_name, Rect2(162, 7, 356, 42), 20, OCHRE, true)
 	FRAME.FOLIO.heading(stage_name)
 	stage_name.add_theme_stylebox_override("normal", _border(Color("140f0ee8"), EDGE))
+	_label(left, trial_balance, Rect2(232, 343, 355, 49), 16, AQUA, true)
+	trial_balance.add_theme_stylebox_override("normal", _border(Color("140f0ef2"), EDGE))
+	trial_balance.hide()
 	_label(left, summary, Rect2(154, 396, 372, 33), 16, BONE, true)
 	summary.add_theme_stylebox_override("normal", _border(Color("140f0ee8"), EDGE))
 	_button(left, member_prev, Rect2(111, 7, 44, 42), "‹", _member.bind(-1), 26)
@@ -998,7 +1002,7 @@ func refresh(snapshot: Dictionary) -> void:
 	if stylist.visible:
 		change_kit.hide()
 	personal.refresh()
-	note.visible = compare or not closeup
+	_show_balance()
 	if prompt and (quote != _terms() or (prompt == "release" and not _reserve(inspected))):
 		_cancel()
 	if prompt and prompt != "kit":
@@ -1028,6 +1032,18 @@ func refresh(snapshot: Dictionary) -> void:
 		_detail()
 
 
+func _show_balance() -> void:
+	var trial: Dictionary = state.get("trial_xp", {})
+	trial_balance.visible = not trial.is_empty() and not compare and not closeup
+	note.visible = compare or (not closeup and not trial_balance.visible)
+	if trial_balance.visible:
+		var balance: Dictionary = trial.heroes.get(who, {})
+		trial_balance.text = "Company XP  ·  %d earned  ·  %d held" % [trial.company.earned, trial.company.held]
+		if balance:
+			trial_balance.text += "\nTraining %d active  ·  %d held" % [balance.active, balance.held]
+		trial_balance.tooltip_text = "Held XP is preserved outside this trial. Legacy level credit is separate."
+
+
 func _show_gear() -> void:
 	var clothing: Array = inventory
 	if compare and not _can_preview():
@@ -1044,6 +1060,7 @@ func _show_gear() -> void:
 	_frame()
 	stage_name.text = "%s  ·  %s" % [current.name, current.class_name]
 	stage_name.tooltip_text = stage_name.text
+	_show_balance()
 	summary.text = (
 		"Lv %d  ·  Power %d  ·  Armor %d  ·  Up to %s"
 		% [current.level, current.power, current.armor, current.armor_type]

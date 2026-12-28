@@ -79,6 +79,7 @@ func main() {
 }
 
 type game struct {
+	trialReport               func(*fieldSession) *trialXPReport
 	talentBand                *talentBook
 	drillSeed                 []byte
 	chooseFounder             bool

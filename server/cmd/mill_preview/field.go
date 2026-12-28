@@ -773,6 +773,9 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 			}
 		}
 		f.holdGuide = cmd.Init
+		if g.trialReport != nil && f.TrialReserveID != "" {
+			frame.TrialXP = g.trialReport(f)
+		}
 		frame.DrillAttempt = attempt
 		frame.StepLimit = maxFieldStep
 		if cmd.Init {

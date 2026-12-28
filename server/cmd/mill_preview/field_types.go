@@ -444,7 +444,20 @@ type drillCounter struct {
 	Result string `json:"result"`
 }
 
+type trialXPAmount struct {
+	Active int `json:"active"`
+	Held   int `json:"held"`
+	Earned int `json:"earned"`
+}
+
+type trialXPReport struct {
+	Company trialXPAmount            `json:"company"`
+	Heroes  map[string]trialXPAmount `json:"heroes"`
+	Credit  trialXPAmount            `json:"credit"`
+}
+
 type fieldFrame struct {
+	TrialXP        *trialXPReport   `json:"trial_xp,omitempty"`
 	ShelfLight     int              `json:"shelf_light,omitempty"`
 	ShelfTrade     int              `json:"shelf_trade,omitempty"`
 	Wood           *woodView        `json:"wood,omitempty"`
@@ -590,6 +603,7 @@ type foeState struct {
 }
 
 type expedition struct {
+	TrialReserveID string                 `json:"trial_reserve_id,omitempty"`
 	Dusk           *duskHeal              `json:"dusk,omitempty"`
 	TalentPlan     *talentPlan            `json:"talent_plan,omitempty"`
 	TrailHunt      *trailHunt             `json:"trail_hunt,omitempty"`

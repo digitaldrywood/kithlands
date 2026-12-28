@@ -188,6 +188,26 @@ printf '%s\n' "$out/regalia.webp"
 
 Compare the horn with the model in [field_ornaments.gd](godot/field_ornaments.gd). Change the brass color in `_revel_horn` and repeat the command. Which cell changed?
 
+## Play a private level 20 copy
+
+From the repository root on Mac, close the source game and supply the absolute path to a save from the ordinary level 15 rules. The converter checks the original bytes and creates a separate folder under this checkout. Keep both files together. The normal game stays capped at 15.
+
+```sh
+FIELD_PORT=19729 ./scripts/expedition.command build
+mkdir -p "$PWD/client/tmp/level20"
+export KITHLANDS_TRIAL_WEB="$PWD/client/tmp/expedition-19729/web"
+export KITHLANDS_TRIAL_OUT="$PWD/client/tmp/level20"
+export KITHLANDS_TRIAL_SOURCE="/absolute/path/to/save.json"
+(cd server && GOMAXPROCS=1 nice -n 19 go test -p 1 ./cmd/mill_preview -run '^TestCopyTrial20$' -count=1 -v)
+```
+
+Copy the folder path printed after “Private trial” into the next command. Open the loopback address printed by the test. Press I and select a hero to compare earned, active and held XP. XP earned above the old cap stays on record while new play advances the copy. Stop with Ctrl+C. Reuse this folder to resume. Never replace your ordinary save with the trial.
+
+```sh
+export KITHLANDS_TRIAL_RUN="$KITHLANDS_TRIAL_OUT/trial20-replace-with-printed-suffix"
+(cd server && GOMAXPROCS=1 nice -n 19 go test -p 1 ./cmd/mill_preview -v -count=1 -timeout=0 -run '^TestPlayTrial20$')
+```
+
 ## Build and play the 3D game
 
 For a local timing run, start the server with `KITHLANDS_PLAY_CLOCK=manual ./scripts/expedition.command web`. Use `scripted` for automation. The optional clock writes three kinds of lines to the server’s standard error. A `play` line gives class, level, party size, active time, combat, travel, XP change and net gold. Its `outcome` line gives the leader, role, pinned quest, active profiles and tactic numbers, encounter starts, kills, knockdowns, hand-ins and gold in and out. An `inventory` line records the net change in supplies and equipment on a tick, with a source when the command identifies one. Multiple changes in one tick can cancel each other out. It never changes a save. Each line covers a separate interval. Sum active_ms and divide by 3,600,000 for estimated hours. Combat and travel are already included. The clock stops counting stationary time three seconds after input, movement or combat after 30 seconds without input, and ignores gaps longer than two seconds. It can miss reading time and a final partial interval when closing. A manual label is supplied by the tester and cannot prove a person played.
