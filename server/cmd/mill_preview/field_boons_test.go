@@ -126,3 +126,153 @@ func TestPartyBlessings(t *testing.T) {
 		t.Fatal("expired bonus still affecting gear")
 	}
 }
+
+func TestProfileRebuffParty(t *testing.T) {
+	f := marchingTrio(t)
+	f.Progress.XP = f.rules.Levels[3]
+	f.rest(&f.Progress)
+	f.Mana = [3]float64{100, 100, 100}
+	pulse(f, fieldCommand{})
+	if len(f.boonCards()) != 0 {
+		t.Fatal("default profiles cast without permission")
+	}
+	p := f.profilePair(0).Normal
+	p.Rebuff, p.Cooldowns, p.Mana = true, "ready", 20
+	setProfile(t, f, 0, "normal", p)
+	f = reloadOrders(t, f)
+	pulse(f, fieldCommand{Init: true})
+	pulse(f, fieldCommand{})
+	if f.Mana[0] != 88 || f.Cooldowns["blessing:alden:cleave:alden"] != 300 || len(f.boonCards()) != 1 {
+		t.Fatal("leader did not bless self after reload", f.Mana, f.boonCards(), f.profilePair(0))
+	}
+	f.Progress.Message = "Quest reward"
+	f.maintainBlessings()
+	if len(f.boonCards()) != 1 {
+		t.Fatal("ignored shared recovery")
+	}
+	f.Leader = 1
+	f.Cooldowns["blessing:rook:ward:brin"] = 40
+	f.tickCooldowns(2)
+	f.maintainBlessings()
+	if f.Cooldowns["blessing:rook:ward:brin"] != 38 || f.Cooldowns["blessing:mira:cleave:alden"] != 300 || f.Mana[0] != 76 {
+		t.Fatal("ignored same family or skipped ally", f.Mana, f.boonCards())
+	}
+	f.tickCooldowns(37)
+	f.maintainBlessings()
+	if f.Mana[0] != 76 {
+		t.Fatal("refreshed a live blessing")
+	}
+	f.tickCooldowns(1)
+	f.maintainBlessings()
+	if f.Cooldowns["blessing:rook:cleave:alden"] != 300 || f.Mana[0] != 64 || f.Progress.Message != "Quest reward" {
+		t.Fatal("failed to renew expired blessing quietly", f.Mana, f.Progress.Message, f.boonCards())
+	}
+}
+
+func TestProfileRebuffGuards(t *testing.T) {
+	f := marchingTrio(t)
+	p := f.profilePair(tank).Normal
+	p.Rebuff, p.Cooldowns, p.Mana = true, "ready", 30
+	setProfile(t, f, tank, "normal", p)
+	f.Mana[tank] = 100
+	f.maintainBlessings()
+	if len(f.boonCards()) != 0 {
+		t.Fatal("cast before learning")
+	}
+	f.Progress.XP = f.rules.Levels[3]
+	f.rest(&f.Progress)
+	f.Mana[tank] = 41
+	f.maintainBlessings()
+	if f.Mana[tank] != 41 {
+		t.Fatal("spent reserved mana")
+	}
+	f.Mana[tank] = 42
+	f.Support[tank].Remaining = 1
+	f.maintainBlessings()
+	if f.Support[tank].Remaining != 1 || f.Mana[tank] != 42 {
+		t.Fatal("interfered with a paid cast")
+	}
+	f.Support[tank] = supportCast{}
+	f.castBlessing("alden:alden")
+	f.tickCooldowns(2)
+	f.Mana[tank] = 42
+	f.Progress.HP[healer] = 0
+	f.Members[striker].X += 20
+	f.maintainBlessings()
+	if f.Mana[tank] != 42 {
+		t.Fatal("cast on fallen or distant ally")
+	}
+	f.Members[striker] = f.Members[tank]
+	f.maintainBlessings()
+	if f.Mana[tank] != 30 || !f.hasBlessing("rook", "Guard") {
+		t.Fatal("failed to bless nearby living ally at exact reserve", f.boonCards())
+	}
+}
+
+func TestProfileRebuffBossPriority(t *testing.T) {
+	f, e := profileParty(t)
+	f.Progress.XP = f.rules.Levels[3]
+	f.rest(&f.Progress)
+	f.Mana[healer] = 100
+	p := f.profilePair(healer).Boss
+	p.Rebuff, p.Cooldowns, p.Mana, p.Heal = true, "boss", 20, 75
+	setProfile(t, f, healer, "boss", p)
+	f.maintainBlessings()
+	if f.Mana[healer] != 100 {
+		t.Fatal("boss profile cast during normal fight")
+	}
+	boss := &f.Foes[slices.IndexFunc(f.Foes, func(e foeState) bool { return f.rules.Foes[e.Kind].Boss })]
+	boss.Chasing = true
+	e.Remaining = 1
+	f.maintainBlessings()
+	if f.Mana[healer] != 100 {
+		t.Fatal("spent recovery during a counter window")
+	}
+	e.Remaining = 0
+	f.Progress.HP[tank] = 1
+	f.maintainBlessings()
+	if f.Mana[healer] != 100 {
+		t.Fatal("prioritized blessing over urgent healing")
+	}
+	f.rest(&f.Progress)
+	p.Cooldowns = "hold"
+	setProfile(t, f, healer, "boss", p)
+	f.maintainBlessings()
+	if f.Mana[healer] != 100 {
+		t.Fatal("ignored hold")
+	}
+	p.Cooldowns = "boss"
+	setProfile(t, f, healer, "boss", p)
+	f.maintainBlessings()
+	if f.Mana[healer] != 88 {
+		t.Fatal("did not resume blessing after emergency", f.boonCards(), f.blessingAction(healer, healer))
+	}
+}
+
+func TestMemberEffects(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.Progress.XP = f.rules.Levels[3]
+	f.rest(&f.Progress)
+	f.Mana = [3]float64{100, 100, 100}
+	f.castBlessing("alden:rook")
+	f.Buffs["Well fed"] = f.Elapsed + 45.25
+	v := f.frame(false)
+	for i, m := range v.Party {
+		if len(m.Effects) != []int{1, 2, 1}[i] || !slices.ContainsFunc(m.Effects, func(e memberEffect) bool { return e.Name == "Well fed" && e.Seconds == 46 && e.Icon != "" }) {
+			t.Fatalf("member %d effects %+v", i, m.Effects)
+		}
+	}
+	f.tickCooldowns(291)
+	f.Elapsed += 291
+	v = f.frame(false)
+	effects := v.Party[1].Effects
+	if len(v.Party[0].Effects)+len(v.Party[2].Effects) != 0 || len(effects) != 1 || effects[0].Seconds != 9 || effects[0].Name != f.blessings[f.hero("alden").ClassID].Name {
+		t.Fatalf("remaining effects %+v", effects)
+	}
+	f.tickCooldowns(9)
+	if len(f.frame(false).Party[1].Effects) != 0 {
+		t.Fatal("expired blessing still displayed")
+	}
+}

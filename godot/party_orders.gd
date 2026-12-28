@@ -104,6 +104,7 @@ func _process(delta: float) -> void:
 				# Save returns asynchronously and may leave the active mode unchanged.
 				for slot in ["normal", "boss"]:
 					key += profiles.summary(member.role, member.tactic[slot]) + str(member.tactic[slot].evade)
+					key += str(member.tactic[slot].get("rebuff", false))
 		if key != signature:
 			signature = key
 			refresh()
@@ -408,7 +409,11 @@ func _quick(m: Dictionary, leading: bool) -> void:
 			top.size.y = 38
 			bottom.position.y = rect.position.y + 42
 			bottom.size.y = 37
-		_label(card.tooltip_text if card.disabled else card.tooltip_text + "   ·   " + dodge, top, 23 if tall else 16)
+		var status := card.tooltip_text if card.disabled else card.tooltip_text + "   ·   " + dodge
+		if not card.disabled and m.tactic[slot].get("rebuff", false):
+			status += "   ·   Rebuff paused" if m.tactic[slot].cooldowns == "hold" else "   ·   Rebuff on"
+		card.accessibility_name = status
+		_label(status, top, 23 if tall else 16)
 		var detail := _label(slot.capitalize() if card.disabled else profiles.summary(m.role, m.tactic[slot]), bottom, 21 if tall else 15)
 		detail.add_theme_color_override("font_color", Color("c1dcea"))
 	var reason: String = m.tactic.get("reason", "")
@@ -478,7 +483,7 @@ func _solo_portrait(member: Dictionary) -> void:
 	guidance.add_theme_font_override("font", Folio.small_print())
 	_card("Open roster", Rect2(20, 378, column_width - 40, 78), _roster, true)
 	if member.tactic.has("normal") and member.hp > 0:
-		var hint_text := "These profiles guide %s when another hero leads." % member.name
+		var hint_text := "Auto rebuff works while you lead. Other orders apply after handoff."
 		var explanation := _label(hint_text, Rect2(12, 480, column_width - 24, 98), 20)
 		explanation.add_theme_font_size_override("font_size", 23)
 		var saving: bool = not game.link.pending_profile.is_empty()
@@ -518,7 +523,7 @@ func refresh() -> void:
 	var m: Dictionary = party[index]
 	var line: String = m.class_name + "   ·   " + m.role
 	if index == int(game.state.leader) and party.size() > 1 and m.hp > 0 and m.tactic.has("normal"):
-		line += "   ·   After handoff"
+		line += "   ·   Auto rebuff works while leading"
 	elif m.has("post"):
 		line += "   ·   Holding position disables dodging"
 	_label(line, Rect2(0, 139, width, 34), 18)

@@ -39,7 +39,7 @@ func (f *fieldSession) boonCards() []boonCard {
 					name = a.Name
 					description = fmt.Sprintf("Reduces the next hit by %d%%.", a.Percent)
 				}
-				cards = append(cards, boonCard{"intercede", name, "ward", f.hero(id).Name, description, int(math.Ceil(left))})
+				cards = append(cards, boonCard{"intercede:" + id, name, "ward", f.hero(id).Name, description, int(math.Ceil(left))})
 			}
 		}
 	}
@@ -228,10 +228,17 @@ func (f *fieldSession) castBlessing(arg string) {
 		f.Progress.Message = "Choose two active heroes or cast on yourself."
 		return
 	}
-	if a := f.blessingAction(i, j); a.Reason != "" {
+	a := f.blessingAction(i, j)
+	if a.Reason != "" {
 		f.Progress.Message = a.Reason
 		return
 	}
+	f.applyBlessing(i, j)
+	f.Progress.Message = a.Name + " · " + f.hero(target).Name
+}
+
+func (f *fieldSession) applyBlessing(i, j int) {
+	caster, target := f.Lineup[i], f.Lineup[j]
 	class := f.hero(caster).ClassID
 	b := f.blessings[class]
 	for key := range f.Cooldowns {
@@ -244,6 +251,55 @@ func (f *fieldSession) castBlessing(arg string) {
 	f.Cooldowns["recovery:"+caster] = b.recovery
 	f.Cooldowns["blessing:"+target+":"+class+":"+caster] = float64(b.seconds)
 	f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(i), Target: strconv.Itoa(j), Kind: "ward"})
-	f.Progress.Message = b.Name + " · " + f.hero(target).Name
 	f.dirty = true
+}
+
+func (f *fieldSession) hasBlessing(target, family string) bool {
+	for key, left := range f.Cooldowns {
+		if left > 0 {
+			recipient, class, _ := blessingIDs(key)
+			if recipient == target && f.blessings[class].Family == family {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func (f *fieldSession) maintainBlessings() {
+	if len(f.Profiles) == 0 || f.departed() || f.ReturningGrace > 0 || f.rider != "" || f.drillSeed != nil {
+		return
+	}
+	for i, caster := range f.Lineup[:f.Progress.Size] {
+		pair := f.Profiles[caster]
+		if !pair.Normal.Rebuff && !pair.Boss.Rebuff || f.Progress.HP[i] <= 0 || f.Cooldowns["recovery:"+caster] > 0 {
+			continue
+		}
+		b, ok := f.blessings[f.hero(caster).ClassID]
+		if !ok || f.heroLevel(caster) < b.level {
+			continue
+		}
+		for j, target := range f.Lineup[:f.Progress.Size] {
+			if f.Progress.HP[j] <= 0 || f.Members[i].dist(f.Members[j]) > formationTether || f.hasBlessing(target, b.Family) {
+				continue
+			}
+			p, active := f.activeProfile(i)
+			if !active || !p.Rebuff || f.Mana[i] < float64(b.cost+p.Mana) || f.holdingCooldowns(p, false) {
+				break
+			}
+			if f.blessingAction(i, j).Reason != "" {
+				continue
+			}
+			if f.roleOrder(f.Company[i].Role) == healer && (f.decisions[i] == "Healing" || f.triageBelow(i, healThreshold(p, f.inBattle())) >= 0) {
+				break
+			}
+			for k := range f.Foes {
+				if f.threatensParty(&f.Foes[k]) {
+					return
+				}
+			}
+			f.applyBlessing(i, j)
+			break
+		}
+	}
 }

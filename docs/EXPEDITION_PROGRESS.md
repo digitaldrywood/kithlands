@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Party buff timers and automatic renewal
+
+[Three-person browser check](proofs/expedition-rebuff-w2Xro0OU/buffs.webp) shows the original effects, Party Orders, the leader’s Normal toggle and the resulting timers after casting. The disposable save recorded Normal on and Boss off. Each living party member gained a separate five-minute blessing alongside the existing meal and healer blessing.
+
+The targeted Go tests cover expiry, recipient filtering, save and reload, reserve limits, duplicate families and combat priorities. The headless Godot checks cover profile summaries, handoff and targeting. The balance simulator also ran.
+
 ## December 27 · Secondary skills, ingredients and blessings
 
 [Training and casting in the browser](proofs/expedition-trades-MxmZI9jz/training.webp) show a level 4 Mill Warden learning Cooking and First Aid at Baker Lin’s counter and casting Watchman’s Knot. The test checked both learned ranks and the blessing timer in an isolated save. TestSecondaryProgression supplies ingredients and checks both routes through all four ranks, including replayed training requests, caps, recipe difficulty and reload. TestCookingCuts checks corpse rolls, save and pickup. TestMixedMealRecovery, TestBandageTrainingAndSharedCooldown, TestBlessingProgression and TestPartyBlessings cover interruption, replacement, targeting and expiration.

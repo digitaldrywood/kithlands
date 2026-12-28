@@ -1152,7 +1152,7 @@ func _layout() -> void:
 	var pitch := 100. if phone else minf(72, (w - (40 if portrait else 580)) / float(columns))
 	bar_offset = (150. if stacked_bar else 22.) if phone else 0.
 	var row := 94 if phone else 70
-	var party_end: int = info.party.size() * row
+	var party_end := 0
 	var targeted_heal := false
 	if touch and info.party.size() > 1:
 		for skill in info.skills:
@@ -1169,7 +1169,9 @@ func _layout() -> void:
 		var distant: Array = distant_attackers.get(m.id, [])
 		var intercept := members[i].intercept
 		var stacked := targeted_heal and portrait and not phone
-		var row_y := i * row
+		var row_y := party_end
+		var extra := PARTY_FRAME.effect_height(m)
+		party_end += row + extra
 		if m.hp > 0 and (threats or distant):
 			var hint: String = members[i].configure_intercept(m.name, threats, distant)
 			var left := 312 if targeted_heal and not portrait else 266
@@ -1206,7 +1208,7 @@ func _layout() -> void:
 					if not skill.get("basic", false):
 						hint += " (group)"
 					break
-		_place(members[i], 16, 15 + row_y, 248, row - 6, hint)
+		_place(members[i], 16, 15 + row_y, 248, row - 6 + extra, hint)
 	_place(power_button, 14, 58 + party_end, 251, 32, "Review abilities and unlocks")
 	var shortcut := preload("res://formation_diagrams.gd").shortcut(info.get("formation", "wedge"))
 	var key := "Shift+F"
@@ -1585,15 +1587,19 @@ func _member(i: int) -> void:
 	var m: Dictionary = info.party[i]
 	var b := members[i]
 	var r := b.get_rect()
+	var extra := PARTY_FRAME.effect_height(m)
 	var x := r.position.x
-	var y := r.position.y + (r.size.y - 64.) * .5
+	var y := r.position.y + (r.size.y - extra - 64.) * .5
 	var accent: Color = ACCENTS[i]
 	var leading: bool = info.leader == i
 	var full_party: bool = info.party.size() > 1
 	var ground := Color("112f34f5") if leading and full_party else INK
 	_box(r, GOLD if b.is_hovered() or leading else BRASS, ground)
+	if extra:
+		PARTY_FRAME.draw_effects(self, r, m, extra)
+		r.size.y -= extra
 	if full_party:
-		b.badge(self, m, leading)
+		b.badge(self, m, leading, extra)
 	if b.intercept.visible:
 		b.draw_intercept(self, m)
 	if b.mend.visible and b.mend.disabled:

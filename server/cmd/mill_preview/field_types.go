@@ -298,7 +298,14 @@ type impactNotice struct {
 	ExposedSlots int    `json:"exposed_slots"`
 }
 
+type memberEffect struct {
+	Name    string `json:"name"`
+	Icon    string `json:"icon"`
+	Seconds int    `json:"seconds"`
+}
+
 type fieldMember struct {
+	Effects      []memberEffect `json:"effects,omitempty"`
 	lethalAt     float64
 	Aid          *fieldAid `json:"aid,omitempty"`
 	HelpUp       string    `json:"help_up,omitempty"`

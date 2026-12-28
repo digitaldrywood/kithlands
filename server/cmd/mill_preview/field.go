@@ -988,6 +988,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	f.grow()
 	f.interact()
 	f.grow()
+	if dtGather > 0 && !c.Init && c.Action == "" && c.Order == nil && c.Leader == nil && c.Target == "" {
+		f.maintainBlessings()
+	}
 	frame := f.frame(c.Init)
 	if f.direction != (point{}) && f.anchor() == priorMembers[f.Leader] && !frame.Combat && c.Action == "" {
 		f.blockedSeconds += dtGather
@@ -1000,6 +1003,25 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	frame.DrillCounter = counter
 	f.fittingFrame(&frame, c.Fitting)
 	return frame
+}
+
+func (f *fieldSession) partyEffects(frame *fieldFrame) {
+	for _, b := range frame.Benefits {
+		if b.Seconds <= 0 {
+			continue
+		}
+		target, _, _ := blessingIDs(b.ID)
+		if id, ok := strings.CutPrefix(b.ID, "intercede:"); ok {
+			target = id
+		}
+		for i := range frame.Party {
+			m := &frame.Party[i]
+			if m.HP <= 0 || target != "" && target != f.Lineup[i] || b.ID == "shield" && !f.guarded(i) {
+				continue
+			}
+			m.Effects = append(m.Effects, memberEffect{b.Name, b.Icon, b.Seconds})
+		}
+	}
 }
 
 func (f *fieldSession) impactName(i int) string {
@@ -1426,6 +1448,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	}
 	frame.Sky = f.skyReport()
 	f.economyFrame(&frame)
+	f.partyEffects(&frame)
 	f.gardenFrame(&frame)
 	f.rosterFrame(&frame)
 	f.questFrame(&frame)

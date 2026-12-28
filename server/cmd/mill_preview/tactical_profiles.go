@@ -23,6 +23,7 @@ type tacticProfile struct {
 	Evade     bool     `json:"evade"`
 	Avoid     bool     `json:"avoid"`
 	Damage    bool     `json:"damage"`
+	Rebuff    bool     `json:"rebuff"`
 	Moves     []string `json:"moves"`
 }
 
@@ -451,9 +452,13 @@ func (f *fieldSession) finishingHit(i int, e *foeState, strike basicStrike) bool
 	return damage >= e.HP
 }
 
+func (f *fieldSession) holdingCooldowns(p tacticProfile, offense bool) bool {
+	return p.Cooldowns == "hold" || (p.Cooldowns == "boss" || offense && p.Cooldowns == "burst") && !f.bossEngaged()
+}
+
 func (f *fieldSession) allowSkill(i int, p tacticProfile, m tacticMove, s fieldSkill) bool {
 	offense := m.Trigger == "strike"
-	if p.Cooldowns == "hold" || (p.Cooldowns == "boss" || offense && p.Cooldowns == "burst") && !f.bossEngaged() {
+	if f.holdingCooldowns(p, offense) {
 		f.decisions[i] = "Saving cooldowns"
 		return false
 	}

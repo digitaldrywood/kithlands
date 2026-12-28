@@ -1,6 +1,7 @@
 extends RefCounted
 ## The server owns tactics and their validity. Changes stay local until Save.
 const MODES := {"auto": "Auto", "normal": "Normal", "boss": "Boss"}
+const REBUFF_HINT := "Bless nearby allies and yourself, even as leader. Keep reserved mana."
 const SPENDING := {
 	"ready": "When ready", "burst": "Save burst", "boss": "Boss only", "hold": "Hold"
 }
@@ -90,6 +91,7 @@ func _settings(source: Dictionary) -> Dictionary:
 	# JSON numbers arrive as floats. Go rejects 1.0 for an integer field.
 	for key in ["mana", "threat", "heal", "base"]:
 		settings[key] = int(settings[key])
+	settings.rebuff = source.get("rebuff", false)
 	if settings.get("moves") == null:
 		settings.moves = []
 	return settings
@@ -155,8 +157,8 @@ func _number(key: String, label: String, bounds: Rect2) -> void:
 	)
 
 
-func _flag(key: String, title: String, bounds: Rect2) -> void:
-	panel._card(
+func _flag(key: String, title: String, bounds: Rect2) -> Button:
+	return panel._card(
 		title + ("   On" if draft[key] else "   Off"),
 		bounds,
 		_change.bind(key, not draft[key]),
@@ -260,8 +262,12 @@ func _limits(member: Dictionary, y: float, row_step: float, control_height: int)
 	else:
 		_number("threat", "Threat cap", panel._row(1, 2, y, control_height))
 	y += row_step
-	_flag("damage", "Deal damage", panel._row(0, 2, y, control_height + 2))
-	_flag("evade", "Dodge blasts", panel._row(1, 2, y, control_height + 2))
+	_flag("damage", "Damage" if panel.tall else "Deal damage", panel._row(0, 3, y, control_height + 2))
+	_flag("evade", "Dodge" if panel.tall else "Dodge blasts", panel._row(1, 3, y, control_height + 2))
+	var rebuff := _flag("rebuff", "Rebuff" if panel.tall else "Auto rebuff", panel._row(2, 3, y, control_height + 2))
+	rebuff.accessibility_name = "Auto rebuff " + ("on" if draft.rebuff else "off")
+	rebuff.accessibility_description = REBUFF_HINT + " Hold pauses rebuffing. Boss only waits for a boss fight."
+	rebuff.tooltip_text = rebuff.accessibility_description
 	y += row_step
 	if not tank:
 		_flag("avoid", "Avoid aggro", panel._row(0, 2, y, control_height + 2))
@@ -353,6 +359,12 @@ func draw(member: Dictionary) -> void:
 		hint = "Fight enemies targeting the back line. Healer first."
 	if member.tactic.get("target_override"):
 		hint = "Target pinned. Choose Use profile in Party orders to unpin."
+	if draft.rebuff:
+		hint = REBUFF_HINT if not tall else "Rebuff in range, even as leader. Keep reserve."
+		if draft.cooldowns == "hold":
+			hint = "Hold pauses auto rebuff."
+		elif draft.cooldowns == "boss":
+			hint = "Auto rebuff waits for a boss fight."
 	if tall and not panel.across and panel.game.hud.touch and panel.game.hud.touch_width <= 540.:
 		_phone(member, target, hint)
 		return

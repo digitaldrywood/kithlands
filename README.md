@@ -468,6 +468,7 @@ changing the spray width and see how the pattern changes at soil level.
 - Train Journeyman at 50 for 3 gold to raise the cap from 75 to 150. At 125 buy the matching Expert manual at a merchant for 12 gold and turn it in under Trades to reach 225. At 225 turn in two portions of orchard chowder or two Moonblossom bandages for Artisan training up to 300.
 - Click fallen Mill Bats and Briar Wolves to check for wings and haunches. Fish, farm and buy seasoning to make meals like Spiced honey wings. Finish eating to receive the party bonus. A new cooking bonus replaces the previous one.
 - At level 4 open **O → Boons**. Pick the caster and recipient shown on the row and cast for 12 mana. Guard, Might and Clarity last five minutes. Each family can affect a hero once at a time. A matching blessing replaces the previous one.
+- Timed buffs appear under each affected portrait. Hover or hold the portrait for names and times. Press **T**, select the caster and choose **Edit Normal** or **Edit Boss**. Turn on **Auto rebuff** and save. Enable it separately for each profile you want to use. Even the leader can renew missing blessings on nearby living party members, including themselves. The caster keeps their mana reserve and waits through urgent healing, incoming threats and held cooldowns. Food stays manual.
 - Switch heroes and check the compass. Pine Hunters can track animals.
   A trained herbalist can look for herbs. Resource filters depend on the
   current hero's training and heritage.

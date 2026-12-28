@@ -271,6 +271,8 @@ static func hint(
 		lines.append(member.mend_preview)
 		if touch:
 			lines.append("Heal button   ·   Tap for details" if mend_blocked(member) else "Heal button   ·   Tap to request")
+	for effect in member.get("effects", []):
+		lines.append("%s   ·   %s" % [effect.name, effect_time(effect.seconds)])
 	var details := summary(member, leading, party_size)
 	if details:
 		lines.append(details)
@@ -632,7 +634,7 @@ static func draw_recovery(hud, rect: Rect2, aid: Dictionary) -> void:
 	hud._text(Rect2(rect.position + Vector2(0, 16), Vector2(rect.size.x, 16)), caption, 13, hud.LIGHT)
 
 
-func badge(hud, member: Dictionary, leading: bool) -> void:
+func badge(hud, member: Dictionary, leading: bool, extra := 0) -> void:
 	var plan: Dictionary = member.get("tactic", {})
 	var active: String = plan.get("active", "preset")
 	var auto: bool = plan.get("switch", "") == "auto"
@@ -673,7 +675,7 @@ func badge(hud, member: Dictionary, leading: bool) -> void:
 	var post := "" if leading else post_status(member)
 	if post:
 		fill = Color("153836")
-	var rect := Rect2(position + Vector2(185, 26 + (size.y - 64.) * .5), Vector2(53, 32))
+	var rect := Rect2(position + Vector2(185, 26 + (size.y - extra - 64.) * .5), Vector2(53, 32))
 	if hud.preview_mend and member.get("mend_preview", ""):
 		draw_mend(hud, rect, member, false)
 		return
@@ -685,3 +687,40 @@ func badge(hud, member: Dictionary, leading: bool) -> void:
 		hud._text(Rect2(rect.position + Vector2(0, 14), Vector2(53, 17)), title, 13, color)
 	else:
 		hud._text(rect, title, 14 if leading else 12, color)
+
+
+static func effect_height(member: Dictionary) -> int:
+	var count: int = member.get("effects", []).size()
+	return 30 * ceili(count / 8.)
+
+
+static func effect_time(seconds: int, compact := false) -> String:
+	if seconds < 60:
+		return "%ds" % seconds
+	if compact:
+		return "%dm" % ceili(seconds / 60.)
+	return "%d:%02d" % [floori(seconds / 60.), seconds % 60]
+
+
+static func draw_effects(hud, rect: Rect2, member: Dictionary, height: int) -> void:
+	var effects: Array = member.effects
+	var start := rect.end.y - height
+	var width := minf(59., floorf((rect.size.x - 12.) / mini(8, effects.size())))
+	var compact := width < 56.
+	for index in effects.size():
+		var effect: Dictionary = effects[index]
+		var left := int(effect.seconds)
+		var urgent := left <= 10
+		var tone := Color("ffaf75") if urgent else Color("b3eadc")
+		var cell := Rect2(rect.position.x + 6 + (index % 8) * width, start + floorf(index / 8.) * 30., width - 2, 26)
+		var icon := Rect2(cell.position + Vector2(1, 1), Vector2(24, 24))
+		var clock := Rect2(cell.position + Vector2(25, 0), Vector2(cell.size.x - 25, 26))
+		if compact:
+			icon.position.x = floorf(cell.get_center().x - 12)
+			clock = Rect2(cell.position + Vector2(0, 13), Vector2(cell.size.x, 14))
+		hud._box(cell, Color("bb7246") if urgent else Color("446863"), Color("081a22"), 3)
+		var art: Texture2D = hud.ICONS.get(effect.icon, hud.ART.get(effect.icon, hud.ART.food))
+		hud.canvas.draw_texture_rect(art, icon, false)
+		if compact:
+			hud.canvas.draw_rect(clock, Color("08121dde"))
+		hud._text(clock, effect_time(left, compact), 12, tone)

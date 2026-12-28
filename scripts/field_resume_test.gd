@@ -91,6 +91,19 @@ func _check_solo_orders() -> void:
 					assert(item.get_visible_line_count() == item.get_line_count(), item.text)
 				else:
 					assert(minf(bounds.size.x, bounds.size.y) * 360. / 610. >= 44., item.text)
+	orders.profiles.edit(orders, "alden", "normal")
+	assert(not orders.profiles.draft.rebuff)
+	var toggles := orders.page.get_children().filter(func(node): return node is Button and node.text.begins_with("Rebuff"))
+	assert(toggles.size() == 1)
+	assert(toggles[0].accessibility_description.contains("leader"))
+	toggles[0].pressed.emit()
+	assert(orders.profiles.draft.rebuff and not plan.has("rebuff"))
+	orders.profiles._copy(plan)
+	assert(not orders.profiles.draft.rebuff)
+	orders.profiles._copy(plan)
+	assert(orders.profiles.draft.rebuff)
+	orders.profiles.edit(orders, "alden", "boss")
+	assert(not orders.profiles.draft.rebuff)
 	for item in [orders.page, orders.trigger, orders.hint, orders.curtain, orders, host]:
 		item.free()
 
