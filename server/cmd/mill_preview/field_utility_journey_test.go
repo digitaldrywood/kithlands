@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 )
@@ -17,6 +18,8 @@ func TestEarnedUtilityJourney(t *testing.T) {
 		t.Fatal(err)
 	}
 	p := &pilgrimage{campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, dodgeWarnings: true}, profiles: true, path: filepath.Join(t.TempDir(), "lessons.json")}
+	p.pressure = &partyPressure{}
+	t.Log("Encounter columns: party size, player level, highest enemy level, enemy, seconds, minimum HP percent, attacks, hits taken, hits for 1–2, damage taken, direct healing, passive healing, prior recovery, minimum healer mana, direct heal events, encounter")
 	p.tick("create:kest:anchor")
 	p.turn("guide:seen")
 	p.origins([3]string{"kest", "rook", "mira"})
@@ -69,4 +72,42 @@ func TestEarnedUtilityJourney(t *testing.T) {
 	if p.wipes != 0 || !p.f.done("ridge_signal_rook") || !p.f.done("widow_drum_kest") {
 		p.fail("incomplete field journey")
 	}
+	p.visit("camp")
+	p.recruit("fenn")
+	p.checkpoint("Fenn's homecoming")
+	prove := func(hero, job string, route func(*campaign)) {
+		t.Helper()
+		p.visit("camp")
+		if p.f.hero(hero).ClassID != job {
+			p.turn("class:" + hero + ":" + job)
+		}
+		if !slices.Contains(p.f.Lineup[:p.f.Progress.Size], hero) {
+			p.turn("swap:" + hero)
+		}
+		leader := slices.Index(p.f.Lineup[:p.f.Progress.Size], hero)
+		if p.f.Progress.Size != 3 || leader < 0 || p.f.hero(hero).ClassID != job || p.f.heroLevel(hero) < 10 {
+			p.fail("could not lead with " + hero + " as " + job)
+		}
+		p.input(fieldCommand{Leader: &leader})
+		_, q, ok := p.f.currentUtility()
+		if !ok || p.f.Leader != leader || p.f.done(q.ID) {
+			p.fail("missing field lesson for " + job)
+		}
+		route(p.campaign)
+		p.checkpoint(q.Name)
+		if p.wipes != 0 || !p.f.done(q.ID) {
+			p.fail("lost field lesson " + q.ID)
+		}
+	}
+	prove("mira", "spring", pilotSpringhead)
+	prove("mira", "bloom", pilotSeedbed)
+	prove("fenn", "barrier", pilotGlasscase)
+	prove("mira", "cleave", pilotSluice)
+	prove("kest", "frost", pilotFloe)
+	prove("kest", "chain", pilotStag)
+	p.route("camp", "class:kest:bloom")
+	prove("fenn", "song", func(c *campaign) { pilotBallad(c, 1) })
+	prove("rook", "ward", pilotSeam)
+	prove("rook", "leech", func(c *campaign) { pilotPrints(c, 0) })
+	prove("rook", "oath", func(c *campaign) { pilotShelter(c, 1) })
 }

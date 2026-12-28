@@ -17,6 +17,7 @@ import (
 // client. No position changes, XP grants or inventory shortcuts. This is a
 // lower-bound pacing check, not a measurement of human reading or exploration.
 type campaign struct {
+	pressure                                  *partyPressure
 	wear                                      *gearWearLog
 	patrolCasts                               map[string]int
 	patrolImpacts                             map[string]int
@@ -97,6 +98,9 @@ func (c *campaign) input(cmd fieldCommand) {
 	items := len(c.f.Equipment)
 	c.beginRewardInput()
 	v := pulse(c.f, cmd)
+	if c.pressure != nil {
+		c.pressure.observe(c, v)
+	}
 	if c.wear != nil {
 		c.wear.observe(c, cmd.Action, v.Events)
 	}

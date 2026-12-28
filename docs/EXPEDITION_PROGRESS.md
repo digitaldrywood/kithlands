@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · All twelve field lessons in one party
+
+TestEarnedUtilityJourney on 106b5704b with the expanded journey and combat observer took 3,432.7 simulated seconds, including 509.7 in combat, over 10,351 m. The party completed all twelve level 10 lessons by changing classes and leaders. It reached level 11 after 162 encounters with 33% minimum HP and zero downs. Of the 150 encounters observed with a trio, 126 recorded a maximum chasing enemy level at least three levels below the leader and 98 recorded no incoming damage. The route repeatedly returns to low-level sites. Count this as lesson coverage on one save. It cannot establish on-level difficulty or human pacing.
+
 ## December 28 · The winter key and Vorra
 
 Z02.04–08 take Nim’s dispute through Hartwood, Sootscar and Cloudbreak. [The table, signed key and winter berth](proofs/expedition-winterkey-KTG4Q3wi/winterkey.webp) show the Hartwood choice. A fresh Alden party returning from all nine origins did the five jobs and checked both ferry services in 279.4 simulated seconds with six kills and zero downs. They were already level 10. TestWinterClaims covers both towns, wrong answers, the 12-gold alternative, insufficient funds, replay and persistence. The first paid test used an empty purse and correctly failed to buy the bill. The revised test rejects that purchase and then pays exactly once. The 223 of 657 count describes written briefs.
