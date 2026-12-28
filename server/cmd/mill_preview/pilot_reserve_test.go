@@ -42,7 +42,7 @@ func reservePilot(t *testing.T, source, dir string) (*pilgrimage, bandReserve) {
 		t.Fatal(err)
 	}
 	c := &campaign{t: t, f: projected, low: 100, walkQuests: true, dodgeWarnings: true, budget: &journeyBudget{}}
-	p := &pilgrimage{campaign: c, path: filepath.Join(work, "trial.json")}
+	p := &pilgrimage{campaign: c, path: filepath.Join(work, "trial.json"), trialDir: dir}
 	trialCheckpoint(p, dir)
 	a := p.f
 	if a.level() != f.level() || a.Progress.XP+hold.Company != f.Progress.XP || a.XPCredit+hold.Credit != f.XPCredit || a.nextLevelXP() <= a.Progress.XP {
@@ -161,4 +161,52 @@ func TestReserveCrew(t *testing.T) {
 		}
 	}
 	t.Logf("Crew return %.1fs earned %d lifetime %d low HP %d%% downs %d", p.f.Elapsed-start, p.f.Progress.XP-xp, p.f.Progress.XP+hold.Company, p.low, p.downs)
+}
+
+func TestReserveOrchard(t *testing.T) {
+	root := os.Getenv("KITHLANDS_RESERVE_DIR")
+	if root == "" {
+		t.Skip("set KITHLANDS_RESERVE_DIR to the solo183.json and trio183.json directory")
+	}
+	dir := trialBandDir(t)
+	for side, name := range []string{"solo", "trio"} {
+		t.Run(name, func(t *testing.T) {
+			p, hold := reservePilot(t, filepath.Join(root, name+"183.json"), dir)
+			if p.f.Progress.Size != 1+side*2 || !p.f.done("salt_wages") || p.f.done("coal_wind") {
+				t.Fatal("expected post-Mint founder before Orchard")
+			}
+			party := side == 1
+			start, xp := p.f.Elapsed, p.f.Progress.XP
+			p.previous = start
+			p.prepared = true
+			p.refit()
+			p.route("roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out")
+			pilotCoal(p, party, side+1, 2)
+			pilotMeadow(p, party)
+			pilotCoal(p, party, side+1, 3)
+			pilotSpill(p, side+1, 2-side)
+			p.checkpoint("Orchard before yard")
+			reserveGear(p, hold)
+			pilotYard(p, dir, false, 4)
+			pilotSounding(p, dir, party)
+			reserveGear(p, hold)
+			pilotKilnChoir(p, dir, side+1, party)
+			pierChoice(p.campaign, coalHome, ":back")
+			p.route("salt_back", "sun_back", "camp")
+			p.campFit()
+			p.checkpoint("Orchard return")
+			reserveGear(p, hold)
+			if p.v.Level != 20 || p.wipes != 0 || p.f.Progress.XP+p.f.XPCredit < p.f.rules.Levels[19] {
+				p.fail("missed trial Orchard return")
+			}
+			for _, id := range []string{"coal_lift", "coal_draft"} {
+				gear := p.f.PaidQuests[id].GearID
+				w := p.wear.items[gear]
+				if w == nil || w.worn <= 0 || w.source != "quest" {
+					t.Fatal("unworn trial gear", id, gear)
+				}
+			}
+			t.Logf("Orchard return %.1fs earned %d lifetime %d credit %d low HP %d%% downs %d", p.f.Elapsed-start, p.f.Progress.XP-xp, p.f.Progress.XP+hold.Company, p.f.XPCredit+hold.Credit, p.low, p.downs)
+		})
+	}
 }
