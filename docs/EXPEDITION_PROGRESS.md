@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Legacy XP rehearsal
+
+TestReserveProjection now covers eight current and four legacy-credit saves. Personal training uses the full level 15 threshold. Only company thresholds include old curve credit. The rehearsal separates unused credit from earned XP, verifies both balances after reload and checks promotion one point below and at the next threshold. TestBandTwentyOverflow and TestFieldCurveMigration also passed. These are temporary copies with a separate reserve record. Live migration, a player-visible reserve and its use are still open.
+
 ## December 28 · Honey and the nursery catch
 
 Z05.14–17 and Z06.14–17 bring the road plan to 350 checked briefs. At [Orren’s garth and Lantern Mere](proofs/expedition-honeyfish-1EZVr8OC/honeyfish.webp), smoke a split hive, recover fruit or flax, keep a batch of food or dressings, sort the nursery catch and choose a charter. Fishing 2 offers another way to supply the nursery. Neither job requires taking a new profession.

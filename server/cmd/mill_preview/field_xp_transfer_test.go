@@ -15,6 +15,7 @@ type bandReserve struct {
 	Version int
 	Ceiling int
 	Company int
+	Credit  int
 	Heroes  map[string]int
 }
 
@@ -25,8 +26,10 @@ func separateReserve(t *testing.T, f *fieldSession) (*fieldSession, bandReserve)
 	}
 	projected := *f
 	projected.Masteries = maps.Clone(f.Masteries)
-	ceiling := f.rules.Levels[14] - f.XPCredit
-	r := bandReserve{1, ceiling, max(0, f.Progress.XP-ceiling), map[string]int{}}
+	ceiling := f.rules.Levels[14]
+	credit := min(f.XPCredit, max(0, ceiling-f.Progress.XP))
+	r := bandReserve{Version: 1, Ceiling: ceiling, Company: max(0, f.Progress.XP-ceiling), Credit: f.XPCredit - credit, Heroes: map[string]int{}}
+	projected.XPCredit = credit
 	projected.Progress.XP -= r.Company
 	for id, track := range projected.Masteries {
 		hold := max(0, track.Training-ceiling)
@@ -44,11 +47,27 @@ func separateReserve(t *testing.T, f *fieldSession) (*fieldSession, bandReserve)
 
 func TestReserveProjection(t *testing.T) {
 	dir := trialBandDir(t)
-	for _, xp := range []int{0, 1017, 1190, 4652, 5020, 7857, 8605, 20134} {
-		t.Run(fmt.Sprint(xp), func(t *testing.T) {
+	for _, fixture := range []struct {
+		xp     int
+		legacy bool
+	}{{0, false}, {1017, false}, {1190, false}, {4652, false}, {5020, false}, {7857, false}, {8605, false}, {20134, false}, {216, true}, {4652, true}, {5020, true}, {8605, true}} {
+		xp := fixture.xp
+		t.Run(fmt.Sprintf("%d/legacy=%t", xp, fixture.legacy), func(t *testing.T) {
 			g := testGame(t)
 			f := marchingTrio(t)
 			f.unlock("brin")
+			if fixture.legacy {
+				f.Progress.XP = 216
+				f.fieldGrowth = fieldGrowth{}
+				if err := f.migrateLevels(&f.expedition); err != nil || f.XPCredit <= 0 {
+					t.Fatal("missing legacy level credit", err)
+				}
+				for _, id := range f.Lineup {
+					track := f.Masteries[id]
+					track.Training = 216
+					f.Masteries[id] = track
+				}
+			}
 			f.awardXP(xp - f.Progress.XP)
 			hero := f.Masteries["alden"]
 			hero.Rested = 23*restUnit + 93
@@ -88,7 +107,7 @@ func TestReserveProjection(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if a.level() != f.level() || a.Progress.XP+r.Company != f.Progress.XP || a.Lineup != f.Lineup || a.Gold != f.Gold || !maps.Equal(a.Marks, f.Marks) || !slices.Equal(a.Equipment, f.Equipment) {
+			if a.level() != f.level() || a.Progress.XP+r.Company != f.Progress.XP || a.XPCredit+r.Credit != f.XPCredit || a.Lineup != f.Lineup || a.Gold != f.Gold || !maps.Equal(a.Marks, f.Marks) || !slices.Equal(a.Equipment, f.Equipment) {
 				t.Fatal("changed expedition")
 			}
 			for id, old := range f.Masteries {
@@ -114,7 +133,7 @@ func TestReserveProjection(t *testing.T) {
 				t.Fatal(err)
 			}
 			a.awardXP(1)
-			if a.level() != f.level()+1 || a.Progress.XP+r.Company != xp+gain {
+			if a.level() != f.level()+1 || a.Progress.XP+r.Company != xp+gain || a.XPCredit+r.Credit != f.XPCredit {
 				t.Fatal("post-reload XP mismatch")
 			}
 			after, err := os.ReadFile(source)
