@@ -10,6 +10,9 @@ func (s *localSide) isRoad(f *fieldSession) bool {
 	return len(s.road) > 0 && f.errandID() == "" && f.Contract == nil && !f.Rescue.Active && f.Marks["accepted:"+s.quest.ID] > 0 && !f.done(s.quest.ID) && slices.Contains(s.road, s.task(f, "").Site)
 }
 func (s *localSide) allows(f *fieldSession, home, id string) bool {
+	if id == s.outpost && id != "" && home == "" && f.done(s.quest.ID) {
+		return true
+	}
 	if slices.Contains(s.road, id) {
 		return s.isRoad(f)
 	}
@@ -20,6 +23,13 @@ func (f *fieldSession) sideRoadFrame(frame *fieldFrame) {
 		return
 	}
 	for _, s := range f.sides {
+		if s.outpost != "" && f.done(s.quest.ID) && f.anchor().dist(f.place(s.outpost).point) < 48 {
+			if frame.Side == nil {
+				frame.Side = map[string]any{}
+			}
+			frame.Side[s.quest.ID] = s.state(f)
+			continue
+		}
 		if !s.isRoad(f) {
 			continue
 		}

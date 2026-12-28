@@ -8,7 +8,9 @@
     {"id":"utility_floe_rock","name":"The split boulder","kind":"utility","x":6,"z":-36},
     {"id":"utility_floe_shed","name":"Sunward shelter","kind":"utility","x":13,"z":-40},
     {"id":"utility_floe_west","name":"Roundroot ice","kind":"utility","x":-10,"z":15},
-    {"id":"utility_floe_east","name":"Willowbank ice","kind":"utility","x":8,"z":15}
+    {"id":"utility_floe_east","name":"Willowbank ice","kind":"utility","x":8,"z":15},
+    {"id":"utility_floe_cairn","name":"Snowshoe Cairn","kind":"utility","wild":true,"x":-87,"z":366},
+    {"id":"utility_floe_ridge","name":"Resonance Ridge","kind":"utility","wild":true,"x":61,"z":432}
   ],
   "class":"frost",
   "quest":{
@@ -18,7 +20,7 @@
     "returnNote":"Bring the empty hive covers back to Tor at Whispering Hollow.",
     "readyLine":"They’ll be after the crocuses before we know it. Take the old ice chisel. Your blade can bring up the cold under Roundroot Lane. Touch the chisel to it and you’ll see a path over to Willowbank.",
     "benefit":"Reveal a path over the winter ice between Roundroot Lane and Willowbank.",
-    "coda":"The hives are safe on the sunny bank. Read the ice patches at Roundroot Lane or Willowbank to cross with the whole party."
+    "coda":"The hives are safe on the sunny bank. Read the ice patches at Roundroot Lane or Willowbank to cross with the whole party. In Cloudbreak, look for rope posts at Snowshoe Cairn and Resonance Ridge."
   },
   "steps":[
     {"site":"utility_floe_sled","action":"Take the tow rope","objective":"Find the sledge at the Mirrormere south of Tor.","question":"The hives hum under a quilt. Two blue stones hang from the tow rope.","clue":"Spend one stone to mend a split in the ice. There are four stretches ahead and two splits. Listen for the hollow knock.","choices":["Hitch the sledge and take both stones"]},
@@ -36,6 +38,19 @@
   "save":"The chisel rings. Save that stone for a split.",
   "safe":"A sleepy bee crawls out into the sunlight. The hum deepens.",
   "banks":["utility_floe_west","utility_floe_east"],
+  "pass":{
+    "posts":["utility_floe_cairn","utility_floe_ridge"],
+    "sound":{"action":"Inspect the rope post","question":"A coil of blue rope lies under the snow. The other post is at {far}.","clue":"Set an ice screw at each end to open a crossing for the party. You’ll need to walk the long way round once.","choices":["Test three spots with Tor’s chisel"]},
+    "tests":[
+      {"action":"Set the west screw","question":"The chisel rings at two spots. Water beads on one when you press down.","clue":"Hollow ice can break. Wet ice won’t hold the thread. Pick a dry spot that rings.","choices":["Dry edge · clear ring","Dry shelf · hollow knock","Wet ledge · clear ring"]},
+      {"action":"Set the east screw","question":"The ridge echoes every tap. Beneath the surface, little streams of bubbles run through the ice.","clue":"Look for still bubbles under a solid roof. A hollow knock means the roof is thin.","choices":["Still bubbles · clear ring","Still bubbles · hollow knock","Rising bubbles · clear ring"]}
+    ],
+    "faults":[["","The edge breaks under the chisel. Try the ringing ice.","Water wells up around the thread. Find a dry spot."],["","The screw goes straight through the roof. Listen for a ring.","The current pulls the screw loose. Look for still bubbles."]],
+    "fixed":{"action":"Check the first screw","question":"The screw holds. Take the second screw to {far}.","clue":"{way}","choices":["Pack the chisel"]},
+    "ways":["Follow the Cloudbreak trail east past the hospice. Turn south at the Silent Choir.","Follow the Cloudbreak trail west past the hospice. Turn north at the Blue Stair."],
+    "open":{"action":"Take the glacier rope","question":"Both screws hold. The rope runs clear to {far}.","clue":"Everyone in the party can cross with you.","choices":["Follow the rope to {far}","Stay here"]},
+    "land":"You unclip the last harness at {far}."
+  },
   "read":{"action":"Reveal ice patches","question":"The river runs fast beneath a pale skin of ice.","clue":"Touch Tor’s chisel to the bank to reveal a path to {bank}.","choices":["Trace the path with your blade"]},
   "cross":{"action":"Cross the ice","question":"The chisel leaves a blue line through the {safe} patch.","clue":"Follow the blue line to {bank}. Everyone can cross together.","choices":["Take the upstream patch","Take the middle patch","Take the downstream patch"]},
   "patches":["upstream","middle","downstream"],

@@ -9,7 +9,9 @@
     {"id":"utility_stag_hart","name":"The limping hart","kind":"utility","x":-56,"z":21},
     {"id":"utility_stag_glen","name":"Fresh prints in Hawthorn Glen","kind":"utility","x":18,"z":-2},
     {"id":"utility_stag_rise","name":"Fresh prints at Hunters’ Rise","kind":"utility","x":36,"z":11},
-    {"id":"utility_stag_reed","name":"Fresh prints at Sedgewater","kind":"utility","x":20,"z":38}
+    {"id":"utility_stag_reed","name":"Fresh prints at Sedgewater","kind":"utility","x":20,"z":38},
+    {"id":"utility_stag_stair","name":"Claw marks on the east stair","kind":"utility","wild":true,"x":16,"z":401},
+    {"id":"utility_stag_spill","name":"Fresh tracks at the amber spillway","kind":"utility","wild":true,"x":-68,"z":514}
   ],
   "class":"chain",
   "quest":{
@@ -18,8 +20,8 @@
     "to":"utility_stag_salt","goal":5,"objective":"Examine the broken salt lick east of Tess.","xp":48,"gold":22,
     "returnNote":"Bring the broken snare to Tess at Sunspool Farm.",
     "readyLine":"That’s my own double knot. I thought I’d pulled all that loose wool out of the hedge. I’ll use willow switches in future. See those little forked stakes? Follow the fresh prints beside them and you’ll know what’s hunting ahead.",
-    "benefit":"Read the live trail of nearby predators at forked stakes.",
-    "coda":"Tess weaves willow hurdles. Forked stakes mark fresh trails at Hawthorn Glen, Hunters’ Rise and Sedgewater."
+    "benefit":"Track a lone predator at a forked stake for a choice cooking cut.",
+    "coda":"Tess weaves willow hurdles. Forked stakes mark fresh trails at Hawthorn Glen, Hunters’ Rise, Sedgewater, Cloudbreak’s east stair and Sunwash’s amber spillway."
   },
   "steps":[
     {"site":"utility_stag_salt","action":"Compare hoof marks","objective":"Read the marks at the salt lick east of Tess.","question":"Several deer have passed. One trail has four even prints. Another shows three deep marks and a shallow scrape caught with blue strands.","clue":"An animal favouring one leg hardly puts weight on it.","choices":["Follow the deep, even prints","Take the uneven trail"]},
@@ -38,8 +40,24 @@
   "posts":[
     {"site":"utility_stag_glen","quarry":["wood_wolf","stalker","scoria"]},
     {"site":"utility_stag_rise","quarry":["briar","shade"]},
-    {"site":"utility_stag_reed","quarry":["ravens","ferry"]}
+    {"site":"utility_stag_reed","quarry":["ravens","ferry"]},
+    {"site":"utility_stag_stair","quarry":["rime_pack0"]},
+    {"site":"utility_stag_spill","quarry":["sun_patrol6","sun_patrol5"]}
   ],
+  "hunt":{
+    "range":5,
+    "offer":"One extra cut per stake. Stay at least {range} m back for the first hit. Allies may help on your target. Keep other enemies out.",
+    "mark":"Track {name} · {direction} · {cut}",
+    "hint":"{name} · {direction} · {distance} m. Open from {range} m or more. Avoid a second pull.",
+    "cancel":"Leave the trail",
+    "closed":"You already brought down a lone animal here. The tracks are still fresh enough to read.",
+    "opened":"Clean shot. Keep other foes out. Allies can finish it.",
+    "retry":"The trail went cold. Read fresh prints at a forked stake to try again.",
+    "crowded":"A second enemy joined. Return to a stake and try another trail.",
+    "near":"Too close for a clean opening. Try again from at least {range} m.",
+    "success":"Clean hunt · Loot the {cut} from the body.",
+    "focus":["Open from {range} m or more","Back up to {range} m","Risk of a pack pull","Keep other foes out"]
+  },
   "clear":"Rain and falling leaves have softened every edge. The trail is clear.",
   "sign":"{name} · Lv {level} · {direction} · {distance} m"
 }

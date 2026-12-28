@@ -118,7 +118,7 @@ TestWinterBoat covers both banks and expired attempts. With KITHLANDS_TERN=1 and
 
 ## Z03 · The debt book
 
-All eight assignments are new. The ferry from Saffron Quay carries people who have paid twice. The customs office retains copies of the original receipts under the tide. Tamsin and Jessa keep separate records. The runner and the disputed writ belong to this region, independently of the earlier freight stall.
+The western households and the workers at the eastern pans both have a stake in the verdict. The ferry from Saffron Quay carries people who have paid twice. The customs office retains copies of the original receipts under the tide. Tamsin and Jessa keep separate records. The runner and the disputed writ belong to this region, independently of the earlier freight stall.
 
 | Seat and journal ID | Entry | Decision or test | Reward |
 |---|---|---|---|
@@ -130,3 +130,8 @@ All eight assignments are new. The ferry from Saffron Quay carries people who ha
 | Z03.06 salt_oath | Level 11 after .05 | Replace a missing page with impressions from the plates or a signed witness account. | 142 XP, 19 gold |
 | Z03.07 salt_wash | Level 11 after .06 | Save the lampblack before rinsing the newer charges out of the book. Compare both dates on the slate. | 160 XP, 21 gold |
 | Z03.08 salt_verdict | Level 12 after .07 | Publish the accounts or negotiate amnesty. Changing course requires evidence for the other case. | 195 XP, 25 gold and copying work or the return lift |
+| Z03.09 salt_berth | Level 11 after .05 | Deliver Maud’s stew to a fugitive without alerting his guard. Match traces in pitch to a torn ferry patch and the right bunk. | 115 XP, 14 gold |
+| Z03.14 salt_pans | Level 11 | Weigh the workers’ catch for the widow’s pot. Fish for pike or recover fresh stock from the ice rack. | 102 XP, 12 gold |
+| Z03.15 salt_roof | Level 12 after .14 | Trace the leak in the rain cistern. Gather a reed or weave a patch from a net. | 128 XP, 14 gold |
+| Z03.16 salt_glare | Level 12 after .15 | Replace the cracked timekeeper with a mined crystal or salvage and align the spot with the end of the shift. | 132 XP, 14 gold |
+| Z03.17 salt_shares | Level 13 after .16 | Read the hoist terms and restore injured workers’ places at the table. | 158 XP, 18 gold and parcel exchange |

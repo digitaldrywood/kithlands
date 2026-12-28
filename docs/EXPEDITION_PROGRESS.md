@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 28 · Lanternhook, the Shares and two homeland returns
+
+Z03.09 and .14–17 add Maud’s missing ferryhand and Ren’s crew. [Browser checks](proofs/expedition-lanternhook-DM46lMEg/lanternhook.webp) include the corrected loft roof, shift lens, H06 Sailcloth and Breath Broker, and H07 appeals and Silver Advocate. The catalog contains 254 briefs. H06 and H07 now have both optional return jobs in the build.
+
+TestPilotWinterLoads with LOAD=solo and SIDE, REED, FREIGHT, SALT, DIVE and HOUSE enabled completed without the extra hunt or elite. Maud’s 115 XP brought the hero from 2,157 to 2,272 XP against a 2,240 threshold. The run returned to the launch at 2,287.7 simulated seconds with 52 encounters, 414 combat seconds, 44% minimum HP, 2,486 XP and no downs. TestSaltWorks checked trained gathering and salvage from prepared saves. A fresh route through all four eastern jobs still needs more level 12 content.
+
+TestEarnedPineHunt reached the glen and looted a cooking cut at 1,818.7 simulated seconds, 56 encounters and no downs. The two distant stakes still need earned visits. The Frostblade crossing passed its two-way and persistence tests. Visual review of the crossing remains open. TestPilotGalleryReturn finished at 2,227.4 simulated seconds and 1,395 XP with 94 encounters, minimum HP 50% and no downs. TestPilotTideReturn finished at 2,052.7 simulated seconds and 1,387 XP with 96 encounters, minimum HP 47% and no downs. None of these tests measure human hours.
+
+TestOpeningAlternatives found a power rounding threshold on Tideglass legs. The leggings now give armor. All legal pairings passed. TestSecondTollSites now checks the vault and Saltglass from their own entrances. TestWildRoads includes the new class and settlement locations. The four failures seen so far in the older full-suite snapshot passed together in a filtered make test run. The full suite is still outstanding. Data validation, balance simulation and the native Fenn Barrier creation and reload smoke check passed.
+
 ## December 28 · The Saltglass accounts
 
 H05.09–10 and Z03.01–08 are integrated. [Browser views of the cliff cart, Kite Eater, customs steps, diving bell, pump and copying desk](proofs/expedition-saltglass-3f6HYn4W/saltglass.webp) show the new stops. Diving spends air at stations. Movement stays on the causeways. The catalog has 249 briefs.

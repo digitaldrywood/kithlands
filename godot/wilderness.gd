@@ -209,6 +209,12 @@ func _station(site: Dictionary) -> void:
 		return
 	if site.id == "salt_clerk":
 		preload("res://wild_salt.gd").customs(self, site)
+	if site.id.begins_with("toll_pier_works_"):
+		preload("res://wild_works.gd").place(self, site)
+		return
+	if site.id.begins_with("toll_pier_house_"):
+		preload("res://wild_house.gd").place(self, site)
+		return
 	if site.id.begins_with("toll_pier_dive_"):
 		preload("res://wild_diving.gd").place(self, site)
 		return

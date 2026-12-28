@@ -24,6 +24,8 @@ After Nim’s first job, look for Leora in Hartwood at level 4. The drovers have
 
 Take the launch at Saffron Quay to [Saltglass Reach](docs/proofs/expedition-saltglass-3f6HYn4W/saltglass.webp). Tamsin needs help reading the drowned customs records. Check your air before working a submerged station. The pumps refill your flask. At level 12 you can publish the names or negotiate amnesty.
 
+If you need experience before the verdict, talk to Maud on Chain Walk after inspecting the press. Follow the torn cloth to [Lanternhook](docs/proofs/expedition-lanternhook-DM46lMEg/lanternhook.webp). Ren takes help on the eastern salt pans from level 11. You can use your own catch and gathered materials or recover stock from the work sites.
+
 On the south side of the hospice, Ive needs a needle roll from White Howl territory. You can skip the hunt and still bring a claim to Tavra. Your decision at the Saffron Quay desk determines whether you can buy seeds or medicinal herbs there.
 
 Return to Brin’s lodge at level 8 after the vote to reopen the freight rail. Start the cart, cross with it and set the far brake. If you miss the window, return to the launch lever. At level 10, draw the Brass Dissenter across the two weights in Fathom Quarry.

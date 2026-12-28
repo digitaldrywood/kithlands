@@ -12,7 +12,11 @@ func TestSecondTollSites(t *testing.T) {
 			continue
 		}
 		at := f.place("camp").point
-		if f.wild.Wilderness.inside(s.point) {
+		if f.wild.Reach.inside(s.point) {
+			at = f.place("salt_back").point
+		} else if s.point.X > 150 && s.point.X < 285 {
+			at = f.place("vault_exit").point
+		} else if f.wild.Wilderness.inside(s.point) {
 			at = f.charterRegion().Arrival
 		}
 		for _, p := range f.mesh.route(at, s.point) {

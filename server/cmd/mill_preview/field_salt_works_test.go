@@ -1,0 +1,147 @@
+package main
+
+import (
+	"fmt"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func pilotSaltWorks(p *pilgrimage, skilled bool, limit int) {
+	c := p.campaign
+	start, xp, kills, downs := c.f.Elapsed, c.f.Progress.XP, c.kills, c.downs
+	d := c.f.secondToll.works
+	for i, j := range d.Jobs[:limit] {
+		q := j.Quest
+		if c.f.done(q.ID) {
+			continue
+		}
+		if c.v.Level < q.Level {
+			c.fail("underlevel for " + q.ID)
+		}
+		if i > 0 {
+			p.visit("salt_camp")
+		}
+		c.acceptQuest(q.ID)
+		for n, s := range j.Steps {
+			if n < c.f.progress(q) {
+				continue
+			}
+			p.saltDirection(q.ID, s.Site, true, false)
+			if skilled && n == 0 && j.Resource != "" {
+				node := c.f.economy.Nodes[j.Resource]
+				before := c.f.count(node.Item)
+				c.visit(j.Resource)
+				stock := c.f.count(node.Item)
+				if stock <= before || c.f.Refill[j.Resource] <= c.f.Elapsed {
+					c.fail("missing renewable " + j.Resource)
+				}
+				p.checkpoint("Harvested " + node.Item)
+				pierChoice(c, s.Site, ":supply")
+				c.turn("reply:toll:" + s.Site + ":supply")
+				if c.f.count(node.Item) != stock-1 || c.f.progress(q) != 2 {
+					c.fail("incorrect delivery " + node.Item)
+				}
+				continue
+			}
+			if n == 0 {
+				pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, 1-s.Correct))
+				if c.f.progress(q) != 0 {
+					c.fail("wrong instruction advanced " + q.ID)
+				}
+			}
+			pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, s.Correct))
+		}
+		p.saltDirection(q.ID, q.NPC, true, true)
+		c.visit(q.NPC)
+		c.claim(q.ID)
+		p.checkpoint(q.Name)
+	}
+	if c.downs > downs {
+		c.fail("worker down")
+	}
+	c.t.Logf("Shares skilled %t %.1fs XP %d to %d kills %d min HP %d%%", skilled, c.f.Elapsed-start, xp, c.f.Progress.XP, c.kills-kills, c.low)
+}
+
+func TestSaltWorks(t *testing.T) {
+	for _, skilled := range []bool{true, false} {
+		t.Run(fmt.Sprint(skilled), func(t *testing.T) {
+			mk := fresh
+			if skilled {
+				mk = marchingTrio
+			}
+			f := mk(t)
+			f.openSchool()
+			f.awardXP(f.rules.Levels[12] - f.Progress.XP)
+			f.rest(&f.Progress)
+			if skilled {
+				for _, name := range []string{"Herbalism", "Mining"} {
+					pulse(f, fieldCommand{Action: "trade:learn:" + name})
+					if !f.hasProfession(name) {
+						t.Fatal("missing", name, f.Progress.Message)
+					}
+				}
+			}
+			f.warp(f.place("salt_clerk").point)
+			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100}
+			p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "pans.json")}
+			pilotSaltWorks(p, skilled, 4)
+			if skilled {
+				p.visit("salt_pike")
+			}
+			share := c.f.secondToll.works.Shares[0]
+			gold, item, meal := c.f.Gold, c.f.count(share.Item), c.f.count(share.Reward)
+			action := "pay0"
+			if skilled {
+				action = "swap0"
+				item--
+			} else {
+				gold -= share.Price
+			}
+			pierChoice(c, worksTable, ":"+action)
+			c.turn("reply:toll:" + worksTable + ":" + action)
+			p.checkpoint("Parcel receipt")
+			if c.f.Gold != gold || c.f.count(share.Item) != item || c.f.count(share.Reward) != meal+1 {
+				c.fail("wrong meal price")
+			}
+		})
+	}
+}
+
+func TestSaltWorksTerms(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[12] - f.Progress.XP)
+	f.rest(&f.Progress)
+	d := f.secondToll.works
+	j := d.Jobs[1]
+	f.questItem("done:"+d.Jobs[0].Quest.ID, 1)
+	f.questItem("accepted:"+j.Quest.ID, 1)
+	node := f.economy.Nodes[j.Resource]
+	f.give(node.Item, 1)
+	stock := f.count(node.Item)
+	site := j.Steps[0].Site
+	f.warp(f.place(site).point)
+	use(t, f, site)
+	f.reply("reply:toll:" + site + ":supply")
+	if f.count(node.Item) != stock || f.progress(j.Quest) != 0 {
+		t.Fatal("unlicensed worker consumed stock")
+	}
+	for _, job := range d.Jobs[1:] {
+		f.questItem("done:"+job.Quest.ID, 1)
+	}
+	f.Gold = 0
+	f.warp(f.place(worksTable).point)
+	use(t, f, worksTable)
+	a := d.Shares[1]
+	before := f.count(a.Reward)
+	f.reply("reply:toll:" + worksTable + ":pay1")
+	if f.count(a.Reward) != before || f.Gold != 0 {
+		t.Fatal("unpaid compress")
+	}
+	use(t, f, worksTable)
+	f.reply("reply:toll:" + worksTable + ":swap1")
+	if f.count(a.Reward) != before+1 || f.count(node.Item) != stock-1 {
+		t.Fatal("wrong reed exchange")
+	}
+}

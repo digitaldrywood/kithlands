@@ -1,0 +1,66 @@
+{
+ "tide_return":"fenn","blocks":[],
+ "areas":[{"id":"fenn_trail_pressure_0","name":"Breath vault","story":"fenn","x":-813,"z":-39,"w":18,"d":17},{"id":"fenn_trail_pressure_1","name":"Glass walk","story":"fenn","x":-823,"z":-39,"w":7,"d":4}],
+ "sites":[
+  {"id":"side_refrain_yen","name":"Yen, retired pilot","kind":"side","prop":"npc","model":"Courier","story":"fenn","x":-830,"z":-27},
+  {"id":"side_refrain_quay","name":"Sailcloth signal tower","kind":"side","prop":"treasure","x":2,"z":165},
+  {"id":"side_refrain_cricket","name":"The Cricket’s nameplate","kind":"side","prop":"treasure","x":-69,"z":156},
+  {"id":"side_refrain_reed","name":"Reed in the pearl nets","kind":"side","prop":"treasure","x":-66,"z":130},
+  {"id":"side_refrain_chapel","name":"Flooded belfry","kind":"side","prop":"treasure","x":71,"z":156},
+  {"id":"side_refrain_jar","name":"The keeper’s jar","kind":"side","prop":"treasure","x":72,"z":190},
+  {"id":"side_refrain_west","name":"Public stage rehearsal","kind":"side","prop":"treasure","story":"fenn","x":-844,"z":-40.5},
+  {"id":"side_refrain_east","name":"Apprentice hall rehearsal","kind":"side","prop":"treasure","story":"fenn","x":-827,"z":-40.5},
+  {"id":"side_refrain_bass","name":"Bass shell","kind":"side","prop":"treasure","story":"fenn","x":-841,"z":-38},
+  {"id":"side_refrain_bell","name":"Bell shell","kind":"side","prop":"treasure","story":"fenn","x":-836,"z":-40},
+  {"id":"side_refrain_pipe","name":"Pipe shell","kind":"side","prop":"treasure","story":"fenn","x":-831,"z":-38},
+  {"id":"side_siphon_rusk","name":"Rusk, glass diver","kind":"side","prop":"npc","model":"Miner","story":"fenn","x":-845,"z":-31},
+  {"id":"side_siphon_chain","name":"Diving chain","kind":"side","prop":"treasure","story":"fenn","x":-821,"z":-39},
+  {"id":"side_siphon_west","name":"West airlock","kind":"side","prop":"treasure","story":"fenn","x":-817,"z":-39},
+  {"id":"side_siphon_north","name":"North airlock","kind":"side","prop":"treasure","story":"fenn","x":-813,"z":-43},
+  {"id":"side_siphon_east","name":"East airlock","kind":"side","prop":"treasure","story":"fenn","x":-809,"z":-39},
+  {"id":"side_siphon_south","name":"South airlock","kind":"side","prop":"treasure","story":"fenn","x":-813,"z":-35},
+  {"id":"side_siphon_spiral","name":"Hollow spiral horn","kind":"side","prop":"treasure","story":"fenn","x":-813,"z":-32},
+  {"id":"side_siphon_rail","name":"Horn rest","kind":"side","prop":"treasure","story":"fenn","x":-838,"z":-37}
+ ],
+ "patrols":[{"id":"breath_broker","kind":"slime","name":"The Breath Broker","level":10,"bonusHP":261,"x":-813,"z":-39,"to_x":-813,"to_z":-39}],
+ "refrain":{
+  "id":"side_refrain","name":"A Song for Sailcloth Quay","host":"side_refrain_yen","level":8,"previous":"choir_verse","xp":91,
+  "reward":"A working foghorn at Sailcloth Quay and a new concert refrain",
+  "hook":"When my brother went aground, I was on the tower. I gave him the old call. He turned straight into the reef. I've had thirty years to wonder which of us got it wrong.",
+  "goal":"Take the Far Roads ferry to Candlefen. Search the western wreck and eastern chapel in either order. Recover the horn and the keeper’s log. Set a new harbor signal and bring a copy to the choir on the white shore.",
+  "finish":"Both of us, then. I gave the call we used before the channel moved. He answered with the new one. You’ll make sure the children learn the whole story, won’t you?",
+  "tower":{"site":"side_refrain_quay","task":"Check the horn tower at Sailcloth Quay","line":"The tower bell is missing its reed. A scrap of sailcloth hangs from the hook. ‘Cricket, west of here. Keys with the east chapel keeper.’ Two sets of tide marks have been cut into the tower stair.","choices":["Copy both tide marks"]},
+  "clues":[
+   {"site":"side_refrain_cricket","task":"Read the Cricket’s plate west of the quay","line":"‘Cricket. Turn in on a falling note.’ A tarred line leads north. Yellow brass glints in a pearl net at the far end.","choices":["Follow the towline north"]},
+   {"site":"side_refrain_reed","task":"Free the horn at Pearl Cut north of the wreck","line":"An old harbor horn lies among the shells. The reed is trapped by the rope. There's a knot in the loose end and a lead weight pulling on the other.","choices":["Lift the lead weight first","Pull hard on the reed"],"hint":"Give the line some slack before touching the brass."},
+   {"site":"side_refrain_chapel","task":"Inspect the drowned chapel east of the quay","line":"A painted arrow points away from the old channel. The keeper’s ledger ends on a torn page. A note on the cover says the new pages went south in a sealed jar.","choices":["Copy the new channel mark"]},
+   {"site":"side_refrain_jar","task":"Read the keeper’s log at Widow’s Teeth","line":"‘After the winter slide, the deep channel runs under the east cliff. New order from the pilots. A falling note means stand off. Turn in on a rising note.’ Which crew had the old orders?","choices":["The chapel keeper","The crew of the Cricket"],"correct":1,"hint":"The ship still carried a plate telling it to turn in on a falling note."}
+  ],
+  "set":{"site":"side_refrain_quay","task":"Fit the recovered horn at the quay","line":"The reed still fits. There’s room on the tower for one more shutter. Nell’s crew can read the lights in thick spray. Which signal should they see as the horn calls boats home?","choices":["Lower the shutter as the pitch falls","Raise the shutter as the pitch rises"],"correct":1,"hint":"The new channel takes the rising note."},
+  "credit":{"site":"side_refrain_quay","task":"Decide whose words to keep on the tower","line":"One side of the old plate is still clean. There’s enough room for a short inscription. The pilots want a warning. The surviving crew want their ship remembered.","choices":["Keep the name Cricket above the call","Carve the date the channel moved"],"hint":"The new call is safe either way."},
+  "lines":["For the Cricket, whose crew brought the horn back.","For the first safe crossing after the winter slide."],
+  "lessons":[
+   {"site":"side_refrain_west","task":"Teach the public stage at the west end of shore","line":"Eno lays the old plate face down. ‘Give me the start on the bass. Bell and pipe climb after me. We’ll let the bell answer and land together on the pipe.’","choices":["Start the shore rehearsal"]},
+   {"site":"side_refrain_east","task":"Teach the apprentices at the east end of shore","line":"The smallest apprentice sets a shell against your wrist. ‘Feel that? Two low beats. The pipe jumps in, the bell catches it and the pipe goes up again.’","choices":["Start the apprentices’ rehearsal"]}
+  ],
+  "bells":[
+   {"site":"side_refrain_bass","task":"Cue bass","line":"The bass shell hums against your palms.","choices":["Sound bass"]},
+   {"site":"side_refrain_bell","task":"Cue bell","line":"A copper clapper dangles inside the shell.","choices":["Sound bell"]},
+   {"site":"side_refrain_pipe","task":"Cue pipe","line":"A fine stream of air whistles over the lip.","choices":["Sound pipe"]}
+  ],
+  "notes":[[0,1,2,1,2],[0,0,2,1,2]],"tempo":30,"duration":6,"retry":"The singers lose the thread. Give them the cue again.","play":"Sound the new harbor call"
+ },
+ "siphon":{
+  "id":"side_siphon","name":"The Breath Broker","host":"side_siphon_rusk","level":10,"previous":"choir_verse","xp":122,
+  "reward":"The Breath Broker’s spiral horn on the shore rail",
+  "hook":"I sold a breath to a glass eel once. I was seven. The thing gave me a pearl and I thought I’d done well. It came back this morning to collect the interest.",
+  "goal":"East of the white shore, pull the chain to open the vault. The eel drags you inward. Run against the current to two lit airlocks before the chamber floods. Strike at the gills while it gulps air.",
+  "start":{"site":"side_siphon_chain","task":"Pull the diving chain east of the choir","line":"The first valve is west. Run through its blue ring. The second will light across the pool. If a pressure wave starts, get past the red circle. The eel turns each time it comes up for air.","choices":["Haul up the gate"]},
+  "hunt":{"site":"side_siphon_west","task":"Open the lit airlock","line":"Push away from the eel to reach the light.","choices":["Enter"]},
+  "claim":{"site":"side_siphon_spiral","task":"Lift the spiral horn from the south drain","line":"A little white pearl rattles in the horn. A child’s tooth mark runs halfway round its rim.","choices":["Carry both back to Rusk"]},
+  "finish":"That’s my pearl! It’s smaller than I remember. I’ll keep it this time. I’m hanging the horn by the stage. If the eel comes back we’ll give it a concert.",
+  "enemy":"breath_broker","marks":["side_siphon_west","side_siphon_north","side_siphon_east","side_siphon_south"],"near":1.27,"windup":2.2,"interval":5.3,"radius":5.1,"window":5.8,"power":18,
+  "cast":"Pressure wave","opening":"Gills exposed · Strike","warning":"Run against the pull to the blue valve","hit":"The current breaks! Strike the gills.","miss":"Pressure vented. Look for the blue ring.",
+  "steps":["Vent west","Vent north","Vent east","Vent south"],"pull":1.48,"escape":"Leave the pressure circle","openvariant":"gills"
+ }
+}

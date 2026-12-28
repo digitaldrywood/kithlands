@@ -63,6 +63,9 @@ func (f *fieldSession) focusCredit(e *foeState, assists ...string) *focusQuest {
 	if f.HideObjective {
 		return nil
 	}
+	if credit := f.trailCredit(e, assists); credit != nil {
+		return credit
+	}
 	if c := f.Contract; c != nil {
 		if c.Ready || c.Wave == 0 || c.Delay > 0 || !c.owns(e.ID) || e.HP <= 0 {
 			return nil

@@ -9,6 +9,7 @@ import (
 
 type floeLesson struct {
 	fieldRoute
+	Pass                                   icePass
 	Sounds, Banks, Patches                 []string
 	Rule, Slip, Save, Safe, Crack, Arrived string
 	Read, Cross                            utilityStop
@@ -29,6 +30,9 @@ func loadFloe(f *fieldSession, dir string) (classUtility, error) {
 		if f.place(site).Kind != "utility" {
 			return classUtility{}, fmt.Errorf("unknown bank %q", site)
 		}
+	}
+	if err := l.Pass.check(f); err != nil {
+		return classUtility{}, err
 	}
 	cracks := 0
 	for i := 1; i <= 4; i++ {
@@ -68,6 +72,9 @@ func (l *floeLesson) bank(f *fieldSession, q questDef, site string) utilityStop 
 
 func (l *floeLesson) stop(f *fieldSession, q questDef, site string) utilityStop {
 	if f.done(q.ID) {
+		if side := slices.Index(l.Pass.Posts, site); side >= 0 {
+			return l.Pass.stop(f, q, side)
+		}
 		return l.bank(f, q, site)
 	}
 	s := l.step(f, q)
@@ -90,6 +97,10 @@ func (l *floeLesson) stop(f *fieldSession, q questDef, site string) utilityStop 
 func (l *floeLesson) resolve(f *fieldSession, q questDef, s utilityStop, choice int) {
 	f.questItem(q.Event+":turn", 1)
 	if f.done(q.ID) {
+		if side := slices.Index(l.Pass.Posts, s.Site); side >= 0 {
+			l.Pass.resolve(f, q, side, s, choice)
+			return
+		}
 		side := slices.Index(l.Banks, s.Site)
 		if s.Value == 10 {
 			f.Marks[q.Event+":bank"] = side + 1

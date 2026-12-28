@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -14,6 +15,9 @@ func pilotSaltDive(p *pilgrimage, branch, ruling int) {
 	fills := 0
 	for _, j := range d.Jobs {
 		q := j.Quest
+		if q.ID == diveFinal && os.Getenv("KITHLANDS_HOUSE") == "1" && c.f.done("salt_type") && !c.f.done("salt_berth") {
+			pilotHouse(p)
+		}
 		if c.v.Level < q.Level {
 			c.fail(fmt.Sprintf("dive %s needs L%d at XP %d", q.ID, q.Level, c.f.Progress.XP))
 		}

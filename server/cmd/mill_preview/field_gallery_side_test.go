@@ -8,19 +8,7 @@ import (
 func TestPilotGallerySide(t *testing.T) {
 	p := sideFounder(t, "vara", "frost", pilotTestimonyRoute)
 	c := p.campaign
-	c.turn("story:visit:vara:side_whisper")
-	w := newHomelandPilot(c, "H07", "vara", "side_whisper_", "bailiff", false)
-	w.offer("side_whisper", 3)
-	w.say("near", 1)
-	w.say("far", 0)
-	w.say("bench", 1)
-	w.say("curtain", 0)
-	w.say("bench", 0)
-	before := c.f.count("crystal")
-	w.finish("side_whisper")
-	if c.f.count("crystal") != before+2 || !c.v.Side["side_whisper"].(whisperView).Hung {
-		c.fail("privacy drape missing")
-	}
+	pilotWhisper(c)
 	sideVale(p, "vara", "hearing_tube_test")
 	h := newHomelandPilot(c, "H07", "vara", "hearing_", "board", false)
 	h.offer("hearing_tube_test", 4)
@@ -36,15 +24,7 @@ func TestPilotGallerySide(t *testing.T) {
 		}
 	}
 	h.finish("hearing_tube_test")
-	m := newHomelandPilot(c, "H07", "vara", "side_masks_", "repair", false)
-	m.offer("side_masks", 5)
-	for i, hook := range []string{"singer", "guard", "clerk"} {
-		m.say("table", 2-i)
-		m.say("table", 3-i)
-		m.say(hook, 0)
-	}
-	m.say("table", 1)
-	m.finish("side_masks")
+	pilotMasks(c)
 	sideReceipt(p, "vara", "side_whisper", "side_masks", "court_mask")
 	c.turn("story:visit:vara")
 	if c.v.Side["side_masks"].(maskView).Rule != 2 || !c.v.Side["side_whisper"].(whisperView).Hung {
@@ -101,4 +81,34 @@ func TestGallerySideAlternatives(t *testing.T) {
 	if c.v.Side["side_masks"].(maskView).Rule != 1 || c.v.Side["side_whisper"].(whisperView).Route != 1 {
 		c.fail("public outcomes lost")
 	}
+}
+
+func pilotWhisper(c *campaign) {
+	c.t.Helper()
+	c.turn("story:visit:vara:side_whisper")
+	w := newHomelandPilot(c, "H07", "vara", "side_whisper_", "bailiff", false)
+	w.offer("side_whisper", 3)
+	w.say("near", 1)
+	w.say("far", 0)
+	w.say("bench", 1)
+	w.say("curtain", 0)
+	w.say("bench", 0)
+	before := c.f.count("crystal")
+	w.finish("side_whisper")
+	if c.f.count("crystal") != before+2 || !c.v.Side["side_whisper"].(whisperView).Hung {
+		c.fail("privacy drape missing")
+	}
+}
+
+func pilotMasks(c *campaign) {
+	c.t.Helper()
+	m := newHomelandPilot(c, "H07", "vara", "side_masks_", "repair", false)
+	m.offer("side_masks", 5)
+	for i, hook := range []string{"singer", "guard", "clerk"} {
+		m.say("table", 2-i)
+		m.say("table", 3-i)
+		m.say(hook, 0)
+	}
+	m.say("table", 1)
+	m.finish("side_masks")
 }

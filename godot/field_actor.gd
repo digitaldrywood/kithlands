@@ -214,6 +214,8 @@ func spawn(info: Dictionary, enemy: bool, contracted := false) -> void:
 	if hostile:
 		if actor_id == "brass_dissenter":
 			rig.scale *= 1.52
+		elif actor_id == "breath_broker":
+			rig.scale *= 1.3
 		elif actor_id == "kite_eater":
 			rig.scale *= 1.58
 		elif actor_id == "velvet_queen":
@@ -348,6 +350,12 @@ func _coat(livery: String, identity := "", regional := false) -> void:
 			_machine.fit(rig)
 		anchor_height = 1.54 * rig.scale.y
 		return
+	if actor_id == "breath_broker":
+		if not _machine:
+			_machine = preload("res://breath_broker.gd").new()
+			_machine.fit(rig)
+		anchor_height = 1.67 * rig.scale.y
+		return
 	if actor_id == "kite_eater":
 		preload("res://kite_eater.gd").fit(rig)
 		anchor_height = HEIGHTS[kind] * rig.scale.y
@@ -364,7 +372,9 @@ func _coat(livery: String, identity := "", regional := false) -> void:
 		HIDE_KIT.apply(rig, kind, "", actor_id if actor_id.begins_with("rare_") else "")
 	else:
 		HIDE_KIT.apply(rig, kind, "" if guardian else _livery, style)
-	if kind == "goblin" and _creature:
+	if actor_id == "silver_advocate":
+		preload("res://silver_advocate.gd").fit(rig)
+	elif kind == "goblin" and _creature:
 		_creature.fit_crossbow()
 	if kind == "slime":
 		kiln_shell = rig.find_child("E*_Beast_Kiln", true, false) as MeshInstance3D
@@ -560,6 +570,8 @@ func update(
 			attack = 0.
 		_observed = true
 		_creature.stun_left = info.get("stun_left", 0.)
+		if actor_id == "breath_broker":
+			_machine.gills = info.get("variant") == "gills"
 		if kind == "bat":
 			if actor_id == "kite_eater" and info.get("variant") == "grounded":
 				_creature.stun_left = .76

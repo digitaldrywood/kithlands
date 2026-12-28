@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -104,6 +105,9 @@ func TestEarnedUtilityJourney(t *testing.T) {
 	prove("fenn", "barrier", pilotGlasscase)
 	prove("mira", "cleave", pilotSluice)
 	prove("kest", "frost", pilotFloe)
+	if os.Getenv("KITHLANDS_ICE_PASS") == "1" {
+		pilotIcePass(p)
+	}
 	prove("kest", "chain", pilotStag)
 	p.route("camp", "class:kest:bloom")
 	prove("fenn", "song", func(c *campaign) { pilotBallad(c, 1) })

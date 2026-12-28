@@ -20,6 +20,8 @@ const (
 )
 
 type secondTollDef struct {
+	works                                                   saltWorks
+	house                                                   saltHouse
 	dive                                                    saltDive
 	salt                                                    saltArrival
 	freight                                                 freightRoute
@@ -110,6 +112,12 @@ func (f *fieldSession) initSecondToll(dir string) error {
 		return err
 	}
 	if err := f.initRopewalk(dir); err != nil {
+		return err
+	}
+	if err := f.initSaltWorks(dir); err != nil {
+		return err
+	}
+	if err := f.initSaltHouse(dir); err != nil {
 		return err
 	}
 	if err := f.initSaltDive(dir); err != nil {

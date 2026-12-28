@@ -1,0 +1,225 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+)
+
+const (
+	worksPrefix = "toll_pier_works_"
+	worksTable  = worksPrefix + "table"
+	worksEnd    = "salt_shares"
+)
+
+type saltWorks struct {
+	Jobs                                []worksJob
+	Shares                              []worksShare
+	Withdraw, Payment, Market, Purchase string
+}
+
+type worksJob struct {
+	riverJob
+	Resource, Source, Donate, Hint string
+}
+
+type worksShare struct {
+	Item, Reward string
+	Price        int
+}
+
+func (f *fieldSession) initSaltWorks(dir string) error {
+	b, err := os.ReadFile(filepath.Join(dir, "field_salt_works.json"))
+	if err != nil {
+		return err
+	}
+	d := &f.secondToll.works
+	if err = json.Unmarshal(b, d); err != nil {
+		return err
+	}
+	if len(d.Jobs) != 4 || len(d.Shares) != 2 || d.Withdraw == "" || d.Payment == "" || d.Market == "" || d.Purchase == "" {
+		return fmt.Errorf("incomplete Shares")
+	}
+	if f.wild.Resources == nil {
+		f.wild.Resources = make(map[string]string)
+	}
+	prev := ""
+	for i, id := range []string{"salt_pans", "salt_roof", "salt_glare", worksEnd} {
+		j := &d.Jobs[i]
+		q := &j.Quest
+		if q.ID != id || q.Name == "" || q.Description == "" || q.ReadyLine == "" || q.Benefit == "" || q.ReturnNote == "" || q.Level != [4]int{11, 12, 12, 13}[i] || q.Gold < 0 || q.XP < 1 || len(j.Steps) != [4]int{3, 3, 3, 2}[i] {
+			return fmt.Errorf("invalid saltworks contract %s", id)
+		}
+		q.After, q.Event, q.Goal = prev, "works:"+id, len(j.Steps)
+		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
+		if id != worksEnd {
+			if j.Resource == "" || j.Source == "" || f.wild.Resources[j.Resource] != "" {
+				return fmt.Errorf("invalid Shares resource %s", j.Resource)
+			}
+			f.wild.Resources[j.Resource] = j.Source
+		}
+		prev = id
+	}
+	return f.mergeRealms(realmLayer{"saltworks", b})
+}
+
+func (f *fieldSession) checkSaltWorks() error {
+	d := &f.secondToll.works
+	for _, j := range d.Jobs {
+		if f.place(j.Quest.NPC).Kind != "npc" {
+			return fmt.Errorf("missing pan keeper")
+		}
+		for _, s := range j.Steps {
+			if !strings.HasPrefix(s.Site, worksPrefix) || f.place(s.Site).Kind != "toll" || s.Task == "" || s.Line == "" || len(s.Choices) > 2 || s.Correct < 0 || s.Correct >= len(s.Choices) || len(s.Choices) == 2 && s.Retry == "" {
+				return fmt.Errorf("invalid Shares station %s", s.Site)
+			}
+		}
+		if j.Quest.ID == worksEnd {
+			continue
+		}
+		_, ok := f.economy.Nodes[j.Source]
+		if !ok || j.Hint == "" || j.Donate == "" || f.place(j.Resource).Kind != f.place(j.Source).Kind || f.wild.Resources[j.Resource] != j.Source {
+			return fmt.Errorf("invalid Shares harvest %s", j.Resource)
+		}
+	}
+	for _, s := range d.Shares {
+		if f.material(s.Item).ID == "" || f.material(s.Reward).ID == "" || s.Price <= f.material(s.Reward).Value {
+			return fmt.Errorf("invalid crew exchange %s", s.Item)
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) worksBook(book []questDef) []questDef {
+	for _, j := range f.secondToll.works.Jobs {
+		q := j.Quest
+		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
+			break
+		}
+		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
+			q.To, q.Objective = q.NPC, q.ReturnNote
+		} else {
+			s := j.Steps[n]
+			q.To, q.Objective = s.Site, s.Task
+			if n == 0 && j.Resource != "" {
+				q.Description += " " + j.Hint
+			}
+		}
+		book = append(book, q)
+	}
+	return book
+}
+
+func (f *fieldSession) worksStep(site string) (*worksJob, int) {
+	for i := range f.secondToll.works.Jobs {
+		j := &f.secondToll.works.Jobs[i]
+		q := j.Quest
+		if f.done(q.ID) {
+			continue
+		}
+		if n := f.progress(q); f.done(q.After) && f.Marks["accepted:"+q.ID] > 0 && n < q.Goal && j.Steps[n].Site == site {
+			return j, n
+		}
+		break
+	}
+	return nil, 0
+}
+
+func (f *fieldSession) worksCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+	d := &f.secondToll.works
+	if site.ID == worksTable && f.done(worksEnd) {
+		c.Quest, c.Question, c.Clue = d.Jobs[3].Quest.Name, site.Name, d.Market
+		if !f.near(site) {
+			return c
+		}
+		claims := f.ingredientClaims()
+		offers := 0
+		for k, s := range d.Shares {
+			reward := f.material(s.Reward).Name
+			if f.count(s.Item) > claims.needed(s.Item) {
+				add("swap"+strconv.Itoa(k), fmt.Sprintf(d.Payment, f.material(s.Item).Name, reward))
+				offers++
+			}
+			if f.Gold >= s.Price {
+				add("pay"+strconv.Itoa(k), fmt.Sprintf(d.Purchase, s.Price, reward))
+				offers++
+			}
+		}
+		if offers == 0 {
+			add("leave", d.Withdraw)
+		}
+		return c
+	}
+	j, n := f.worksStep(site.ID)
+	if j == nil {
+		return nil
+	}
+	s := j.Steps[n]
+	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
+	if f.Marks["mistake:"+s.Site+":"+strconv.Itoa(n)] > 0 {
+		c.Question = s.Retry
+	}
+	for k, label := range s.Choices {
+		add(fmt.Sprintf("%d:%d", n, k), label)
+	}
+	if n == 0 && j.Resource != "" {
+		c.Clue += " " + j.Hint
+		node := f.economy.Nodes[j.Resource]
+		if f.hasProfession(node.Profession) && f.count(node.Item) > 0 && f.near(site) && f.count(node.Item) > f.ingredientClaims().needed(node.Item) {
+			add("supply", j.Donate)
+		}
+	}
+	return c
+}
+
+func (f *fieldSession) worksReply(site, verb string) {
+	d := &f.secondToll.works
+	f.detourHost = ""
+	if site == worksTable && f.done(worksEnd) {
+		for k, s := range d.Shares {
+			switch verb {
+			case "swap" + strconv.Itoa(k):
+				if !f.take(s.Item, 1) {
+					return
+				}
+			case "pay" + strconv.Itoa(k):
+				if f.Gold < s.Price {
+					return
+				}
+				f.Gold -= s.Price
+			default:
+				continue
+			}
+			f.give(s.Reward, 1)
+			f.Progress.Message = f.material(s.Reward).Name
+			return
+		}
+		return
+	}
+	j, n := f.worksStep(site)
+	if j == nil {
+		return
+	}
+	s := j.Steps[n]
+	advance := 1
+	if verb == "supply" {
+		node := f.economy.Nodes[j.Resource]
+		if n != 0 || !f.hasProfession(node.Profession) || !f.take(node.Item, 1) {
+			return
+		}
+		advance = 2
+	} else if verb != fmt.Sprintf("%d:%d", n, s.Correct) {
+		f.questItem("mistake:"+site+":"+strconv.Itoa(n), 1)
+		f.Progress.Message = s.Retry
+		return
+	}
+	q := j.Quest
+	f.questItem(q.Event, advance)
+	f.Progress.Message = q.ReturnNote
+	if next := n + advance; next < q.Goal {
+		f.Progress.Message = j.Steps[next].Task
+	}
+}

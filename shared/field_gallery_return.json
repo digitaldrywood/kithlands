@@ -1,0 +1,100 @@
+{
+ "gallery_return": "vara",
+ "areas": [
+  {"id":"vara_trail_counsel_0","story":"vara","name":"Petitioners’ aisle","x":-909,"z":-1,"w":9,"d":4},
+  {"id":"vara_trail_counsel_1","story":"vara","name":"The court behind the glass","x":-898,"z":-1,"w":18,"d":17}
+ ],
+ "blocks": [],
+ "sites": [
+  {"id":"side_appeal_tess","name":"Tess, river interpreter","kind":"side","prop":"npc","model":"Weaver","story":"vara","x":-919,"z":1.45},
+  {"id":"side_appeal_bollard","name":"Master’s post · Wheelhouse Landing","kind":"side","prop":"treasure","x":7,"z":4},
+  {"id":"side_appeal_winch","name":"Anchor winch · Coldwater Reach","kind":"side","prop":"treasure","x":6,"z":-34},
+  {"id":"side_appeal_buoy","name":"Pilot buoy · Reed Run","kind":"side","prop":"treasure","x":-16,"z":-35},
+  {"id":"side_appeal_log","name":"Shipping ledger · Hearthvale","kind":"side","prop":"treasure","x":-38,"z":5},
+  {"id":"side_appeal_bunk","name":"Drying cabin · south bank","kind":"side","prop":"treasure","x":-18,"z":34},
+  {"id":"side_appeal_horn","name":"Interpreter’s horn","kind":"side","prop":"treasure","story":"vara","x":-914,"z":-3},
+  {"id":"side_appeal_copy","name":"Interpreter’s blotter","kind":"side","prop":"treasure","story":"vara","x":-914,"z":1.9},
+  {"id":"side_appeal_seal","name":"River court seal","kind":"side","prop":"treasure","story":"vara","x":-917,"z":2.15},
+  {"id":"side_counsel_lyss","name":"Lyss, silverer","kind":"side","prop":"npc","model":"Trader","story":"vara","x":-907,"z":-2},
+  {"id":"side_counsel_bar","name":"Counsel’s bar","kind":"side","prop":"treasure","story":"vara","x":-906,"z":0},
+  {"id":"side_counsel_west","name":"west reflection","kind":"side","prop":"treasure","story":"vara","x":-903,"z":-1},
+  {"id":"side_counsel_north","name":"north reflection","kind":"side","prop":"treasure","story":"vara","x":-898,"z":-6},
+  {"id":"side_counsel_east","name":"east reflection","kind":"side","prop":"treasure","story":"vara","x":-893,"z":-1},
+  {"id":"side_counsel_south","name":"south reflection","kind":"side","prop":"treasure","story":"vara","x":-898,"z":4},
+  {"id":"side_counsel_boss","name":"Shield boss","kind":"side","prop":"treasure","story":"vara","x":-895,"z":5.5},
+  {"id":"side_counsel_wall","name":"Shield bracket","kind":"side","prop":"treasure","story":"vara","x":-907,"z":0.9}
+ ],
+ "patrols": [
+  {"id":"silver_advocate","kind":"goblin","name":"The Silver Advocate","level":10,"bonusHP":215,"livery":"c7daf1","x":-898,"z":-1,"to_x":-898,"to_z":-1}
+ ],
+ "appeal": {
+  "id": "side_appeal",
+  "name": "An Appeal From the Vale",
+  "host": "side_appeal_tess",
+  "level": 8,
+  "previous": "hearing_order",
+  "xp": 88,
+  "reward": "Tess stays as interpreter. A seal for Tor’s court",
+  "hook": "A deckhand in the Vale has been charged for a lost anchor. They sent his confession. Three words, in a clerk’s hand. I spent fourteen years running cargo and I can think of two ways to read them.",
+  "goal": "Take the deposition at Wheelhouse Landing. Compare the captain’s story to the winch, buoy and shipping ledger. Find the deckhand. Bring his words to Tor’s room to rule on the appeal.",
+  "post": {"site":"side_appeal_bollard","task":"Read the captain’s deposition at Wheelhouse Landing","line":"“Jory admits he let go the anchor.” Below it, the captain claims Jory cut the rope to sell the iron. A river chart marks the winch by Coldwater Reach, the pilot buoy at Reed Run and the boat’s register in Hearthvale.","choices":["Take a copy under seal"]},
+  "evidence": [
+   {"site":"side_appeal_winch","task":"Inspect the winch in Coldwater Reach","line":"The winch holds a coil of rope still tied at both ends. The middle has snapped. Fibers trail from the break in uneven curls.","choices":["Copy a knife cut","Draw the frayed ends"],"correct":1,"hint":"A blade leaves a clean edge."},
+   {"site":"side_appeal_buoy","task":"Read the pilot buoy at Reed Run","line":"Under a picture of a boat in a gale someone has carved four words. “LET GO TO HOLD.” There’s a little anchor where the last letter ought to be.","choices":["Copy the pilot’s order"]},
+   {"site":"side_appeal_log","task":"Find the first entry in Hearthvale’s shipping ledger","line":"The entry for flood night has been scraped thin. A rubbing shows ‘Anchor set. Six hands safe.’ The charge for lost iron went in two mornings later.","choices":["Take a rubbing of the flood entry","Copy the bill for the anchor"],"correct":0,"hint":"Look under the correction."}
+  ],
+  "witness": {"site":"side_appeal_bunk","task":"Get Jory’s mark at the south bank drying cabin","line":"“We were going sideways for the bridge. Captain shouted at me to let go. I did. Ask anybody on that deck. Only leave their names out, will you? They’ve got winter wages coming.”","choices":["Seal all six names","Take Jory’s mark alone"],"correct":1,"hint":"The crew haven’t agreed to testify."},
+  "hearings": [
+   {"site":"side_appeal_horn","task":"Read the order aloud through Tor’s horn","line":"Tess puts one hand over the horn. “Say it the way a pilot would. Which order would hold a boat against the current?”","choices":["Cut loose","Drop anchor","Haul in"],"correct":1,"hint":"The pilot buoy read LET GO TO HOLD."},
+   {"site":"side_appeal_copy","task":"Translate the pilot’s order on Tor’s blotter","line":"“‘Let go’ goes here, in the space over the ship’s stamp. We can fit two words. What was Jory ordered to do?”","choices":["Haul in","Slip cable","Drop anchor"],"correct":2,"hint":"The pilot buoy read LET GO TO HOLD."}
+  ],
+  "cause": {"site":"side_appeal_seal","task":"Record the cause of loss","line":"“Now, what broke the rope?” Tess holds a quill out to you. “That part has to go in the judgment. If we leave a gap, somebody will fill it.”","choices":["It parted under load","Jory cut it","It was never tied"],"correct":0,"hint":"The rope was tied at both ends. The torn fibers were uneven."},
+  "publish": {"site":"side_appeal_seal","task":"Decide how the verdict will travel","line":"“Jory gets his wages either way. We can put a copy on every pilot buoy, under his name. He signed for that. Or seal the names and let the boat schools teach it as a drill.”","choices":["Publish Jory’s case","Keep names sealed and teach the drill"],"correct":0,"hint":"Choose the public record."},
+  "lines": [
+   "Jory’s order hangs above the ferry. Six crewmen turned up to watch him nail it there.",
+   "The boat school sent six pupils to court today. Ask what you do in a gale and they’ll shout the roof off."
+  ],
+  "read": "Read the ruling",
+  "finish": "The captain paid up before I’d even sharpened my pen. Tor says I can stay as long as I like. I’ll need a second chair."
+ },
+ "counsel": {
+  "id": "side_counsel",
+  "name": "Counsel for the Mirror",
+  "host": "side_counsel_lyss",
+  "level": 10,
+  "previous": "hearing_order",
+  "xp": 122,
+  "reward": "Etched mirror buckler on the court wall",
+  "hook": "Tor’s got a problem next door. Every time he acquits somebody, the advocate in the glass files an objection. I tried pulling the silver off the back. She grabbed my sleeve.",
+  "goal": "Raise the bar east of Tor’s room. One reflection casts a long black shadow. Run to that plinth and draw the advocate’s blow onto it. Dodge clear, then strike the original. The shadow moves after each break.",
+  "start": {"site":"side_counsel_bar","task":"Raise the bar in the silver court","line":"The advocate plants her gavel on the floor. Four reflections do the same. Watch their feet. Stand at the shadowed base until her gavel rises, then run back into the middle.","choices":["Call the court to order"]},
+  "hunt": {"site":"side_counsel_west","task":"Draw the gavel onto the shadowed plinth","line":"Find the long cast shadow and run to its source.","choices":["Inspect"]},
+  "claim": {"site":"side_counsel_boss","task":"Collect the shield boss at the south rail","line":"Beneath a skin of blackened silver you find hundreds of names, each etched in a different hand.","choices":["Fit the boss to Lyss’s buckler"]},
+  "finish": "Would you look at all those signatures. I knew she’d been busy. Give me a hand with that hook, would you? I want people to read them on their way in.",
+  "enemy": "silver_advocate",
+  "marks": [
+   "side_counsel_west",
+   "side_counsel_north",
+   "side_counsel_east",
+   "side_counsel_south"
+  ],
+  "near": 1.12,
+  "windup": 1.65,
+  "interval": 4.5,
+  "radius": 3.65,
+  "window": 4.75,
+  "power": 24,
+  "cast": "Objection",
+  "opening": "Glass broken · Strike",
+  "warning": "Stand beside the reflection with a shadow",
+  "hit": "The plinth bursts! Strike the advocate.",
+  "miss": "The mirror turns. Look for a long shadow.",
+  "escape": "Leave the gavel circle",
+  "steps": [
+   "Shadow on the west",
+   "Shadow on the north",
+   "Shadow on the east",
+   "Shadow on the south"
+  ]
+ }
+}

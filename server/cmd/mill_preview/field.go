@@ -178,10 +178,16 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initTideSide(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initTideReturn(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initHearing(dir); err != nil {
 		return nil, err
 	}
 	if err = f.initGallerySide(dir); err != nil {
+		return nil, err
+	}
+	if err = f.initGalleryReturn(dir); err != nil {
 		return nil, err
 	}
 	if err = f.initGrovewalk(dir); err != nil {
@@ -377,6 +383,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initEconomy(dir); err != nil {
 		return nil, err
 	}
+	if err = f.classUtilities[f.rules.Tracking.Hunter].trail.checkTrails(f); err != nil {
+		return nil, err
+	}
 	if err = f.checkPierSupply(); err != nil {
 		return nil, err
 	}
@@ -529,6 +538,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		}
 		saved.Foes = f.Foes
 		f.expedition = saved
+		f.checkTrail()
 		f.prepareWatchBats()
 		f.prepareSnapclaws()
 		f.prepareEcho()

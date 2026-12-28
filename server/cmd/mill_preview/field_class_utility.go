@@ -16,6 +16,7 @@ type utilityStop struct {
 }
 
 type classUtility struct {
+	trail   *stagLesson
 	Class   string
 	Quest   questDef
 	stop    func(*fieldSession, questDef, string) utilityStop

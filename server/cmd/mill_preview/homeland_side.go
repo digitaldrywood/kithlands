@@ -7,15 +7,15 @@ import (
 )
 
 type localSide struct {
-	service              func(*fieldSession, fieldSite, bool) string
-	road                 []string
-	bench                func(*fieldSession) string
-	home, previous, host string
-	quest                homelandJob
-	task                 func(*fieldSession, string) jobStep
-	advance              func(*fieldSession, jobStep, int) string
-	state                func(*fieldSession) any
-	pay                  func(*fieldSession, *homelandJob) (string, string, bool)
+	service                       func(*fieldSession, fieldSite, bool) string
+	road                          []string
+	bench                         func(*fieldSession) string
+	home, previous, host, outpost string
+	quest                         homelandJob
+	task                          func(*fieldSession, string) jobStep
+	advance                       func(*fieldSession, jobStep, int) string
+	state                         func(*fieldSession) any
+	pay                           func(*fieldSession, *homelandJob) (string, string, bool)
 }
 
 func (f *fieldSession) addSide(s *localSide, prompts ...jobPrompt) error {

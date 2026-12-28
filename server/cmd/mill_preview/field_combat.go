@@ -654,6 +654,10 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		event.StoppedCast = f.stopCast(e)
 	}
 	amount = min(e.HP, amount)
+	trailNotice := ""
+	if amount > 0 && f.TrailHunt != nil {
+		trailNotice = f.trailStrike(e, actor, !groundPulse && event.BounceFrom == "" && (kind == "attack" || kind == "spark" || kind == "slash"))
+	}
 	if amount > 0 && !groundPulse && event.BounceFrom == "" {
 		f.lessonHit(e, actor, kind, amount)
 	}
@@ -764,12 +768,18 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	f.salvageQuest(e, &p)
 	f.evidenceDrop(e, &p)
 	f.huntLoot(e, spec.Boss || (f.Rescue.Active && stage.Elite && stage.Patrol == e.ID), &p)
+	if success := f.trailLoot(e, &p); success != "" {
+		trailNotice = success
+	}
 	if d := f.homelandElites[e.ID]; d != nil {
 		f.questItem(d.Enemy, 1)
 		p.Gold = max(p.Gold, 1)
 		e.Trial = nil
 	}
 	e.LootID = f.enemyDrop(p)
+	if trailNotice != "" {
+		s.Message += " • " + trailNotice
+	}
 	f.questKill(e)
 	e.PairedQuest = ""
 	if notice := f.wildHuntKill(e); notice != "" && !showSupply {
@@ -1713,6 +1723,7 @@ func (f *fieldSession) fight(dt float64) {
 			advanceUntilImpact()
 		}
 	}
+	f.checkTrail()
 	closest := f.closestPursuer()
 	target := f.foe(f.Target)
 	if target == nil || (target.dist(f.anchor()) > engageRange && f.engaging != f.Target) {

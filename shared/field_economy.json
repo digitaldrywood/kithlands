@@ -649,7 +649,7 @@
     {"id":"tideglass_cloak","name":"Tideglass Foam mantle","icon":"armor","slot":"cloak","role":"Healer","set_name":"Tideglass","armor_type":"Leather","power":1},
     {"id":"tideglass_hands","name":"Tideglass Gill gloves","icon":"armor","slot":"hands","role":"Healer","set_name":"Tideglass","armor_type":"Leather","power":1},
     {"id":"tideglass_waist","name":"Tideglass Apothecary belt","icon":"armor","slot":"waist","role":"Healer","set_name":"Tideglass","armor_type":"Leather","armor":1},
-    {"id":"tideglass_legs","name":"Tideglass Fin leggings","icon":"armor","slot":"legs","role":"Healer","set_name":"Tideglass","armor_type":"Leather","power":1},
+    {"id":"tideglass_legs","name":"Tideglass Fin leggings","icon":"armor","slot":"legs","role":"Healer","set_name":"Tideglass","armor_type":"Leather","armor":1},
     {"id":"tideglass_feet","name":"Tideglass Diver boots","icon":"armor","slot":"feet","role":"Healer","set_name":"Tideglass","armor_type":"Leather","power":1},
     {"id":"frostpine_head","name":"Frostpine Frost hood","icon":"armor","slot":"head","role":"DPS","set_name":"Frostpine","armor_type":"Mail","power":1},
     {"id":"frostpine_shoulders","name":"Frostpine Rime guards","icon":"armor","slot":"shoulders","role":"DPS","set_name":"Frostpine","armor_type":"Mail","armor":1},

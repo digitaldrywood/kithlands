@@ -1,0 +1,66 @@
+{
+  "saltworks":"wild","blocks":[],
+  "areas":[
+    {"id":"salt_racks","name":"Salt pan walk","x":72,"z":718,"w":44,"d":9,"kind":"road","district":"reach","wild":true},
+    {"id":"salt_yard","name":"The Shares","x":75,"z":744,"w":50,"d":10,"kind":"road","district":"reach","wild":true},
+    {"id":"salt_returns","name":"Wages Walk","x":72,"z":796,"w":44,"d":10,"kind":"road","district":"reach","wild":true},
+    {"id":"salt_cistern","name":"Roof Run","x":73,"z":766,"w":10,"d":60,"kind":"road","district":"reach","wild":true},
+    {"id":"salt_sun","name":"The Sun House","x":94,"z":752,"w":10,"d":96,"kind":"road","district":"reach","wild":true}
+  ],
+  "sites":[
+    {"id":"salt_ren","kind":"npc","prop":"npc","race":"brin","wild":true,"name":"Ren, pan keeper","x":70,"z":742},
+    {"id":"salt_pike","kind":"fish","prop":"Reeds","name":"Silver pike","wild":true,"x":96,"z":709},
+    {"id":"salt_reed","kind":"herbs","prop":"Reeds","name":"Night reed","wild":true,"x":70,"z":781},
+    {"id":"salt_glass","kind":"mine","prop":"Ore","name":"Starfall crystal","wild":true,"x":96,"z":780},
+    {"id":"toll_pier_works_weir","kind":"toll","prop":"Planks","name":"Fish scales","x":94,"z":718,"wild":true},
+    {"id":"toll_pier_works_rack","kind":"toll","prop":"Planks","name":"Ice rack","x":68,"z":718,"wild":true},
+    {"id":"toll_pier_works_mat","kind":"toll","prop":"Planks","name":"Cracked cistern","x":73,"z":766,"wild":true},
+    {"id":"toll_pier_works_net","kind":"toll","prop":"Planks","name":"Catch cloth","x":70,"z":796,"wild":true},
+    {"id":"toll_pier_works_lens","kind":"toll","prop":"Planks","name":"Sun lens","x":94,"z":768,"wild":true},
+    {"id":"toll_pier_works_shutter","kind":"toll","prop":"Planks","name":"Mirror shutter","x":94,"z":796,"wild":true},
+    {"id":"toll_pier_works_hoist","kind":"toll","prop":"Planks","name":"Share hoist","x":94,"z":734,"wild":true},
+    {"id":"toll_pier_works_table","kind":"toll","prop":"Planks","name":"Workers’ table","x":80,"z":746,"wild":true}
+  ],
+  "patrols":[
+    {"id":"works_pinch","name":"Ice thief","kind":"goblin","x":64,"z":718,"to_x":69,"to_z":718,"level":11,"livery":"7a9bb7","bonusHP":178,"opener":{"name":"Ice pick","warning":"Step clear of the pick before it strikes.","reach":6,"windup":2.2,"radius":2.9,"impact":8,"woundOnHit":true,"recovery":1.5}},
+    {"id":"works_gull","name":"Saltwing","kind":"bat","x":71,"z":796,"to_x":75,"to_z":796,"level":12,"livery":"f4c577","bonusHP":205,"opener":{"name":"Salt spray","warning":"Fan out and leave the spray.","reach":6,"windup":2.5,"radius":3,"impact":7,"crowdPower":4,"recovery":1.5}},
+    {"id":"works_gleam","name":"Glass crawler","kind":"slime","x":94,"z":793,"to_x":94,"to_z":798,"level":12,"livery":"bcf8e7","bonusHP":255,"opener":{"name":"Shattered light","warning":"Leave the bright patch before the glass falls.","reach":7,"windup":2.4,"radius":3,"impact":10,"recovery":1.7}}
+  ],
+  "withdraw":"Leave it for now",
+  "payment":"Trade one %s for %s",
+  "market":"A silver pike buys a hot meal. One night reed buys a compress. A meal costs 10 gold and a compress costs 6. Keep anything you’ve promised for another job.",
+  "purchase":"Pay %d gold for %s",
+  "shares":[{"item":"pike","reward":"midsummer_pike","price":10},{"item":"reed","reward":"sage_wrap","price":6}],
+  "jobs":[
+    {"quest":{"id":"salt_pans","name":"The widow’s weight","level":11,"npc":"salt_ren","icon":"fish","xp":102,"gold":12,
+      "description":"Ren • Every pan owes a fish to the widow’s pot. The first woman to boil salt here lost her husband on the walk. She made the rule. Check the scales at the north end of the Sun House. Keep an eye out for the ice thief west of there.",
+      "readyLine":"I’ll set a bowl at the end of the table. We never ask who takes it.","returnNote":"Bring the full share to Ren at the Shares.","benefit":"Supply your own catch or salvage a fish from the ice rack."},
+      "resource":"salt_pike","source":"jetty","donate":"Give one silver pike","hint":"Fish north of the scales or use the crew’s stock.",
+      "steps":[
+        {"site":"toll_pier_works_weir","task":"Read the fish scales on the northeast walk.","line":"There’s an iron fish on the left pan. Only a head lies on the right. Two more fish are due from the rack.","choices":["Count the head","Ask for a whole fish"],"correct":1,"retry":"The widow’s pot requires a whole fish."},
+        {"site":"toll_pier_works_rack","task":"Fetch an intact fish west of the scales. Watch for the ice thief.","line":"One fish has clear eyes and red gills. The other has a sour smell and leaves a dent under your thumb.","choices":["Pack the clear-eyed fish","Pack the soft one"],"retry":"A fresh catch springs back."},
+        {"site":"toll_pier_works_table","task":"Set the fish on the workers’ table east of Ren.","line":"A pot is simmering at the far end. The pan crews are still bringing chairs.","choices":["Fill the widow’s pot"]}]},
+    {"quest":{"id":"salt_roof","name":"Rain for a dry mouth","level":12,"npc":"salt_ren","icon":"herb","xp":128,"gold":14,
+      "description":"Ren • See that dark stripe down my apron? I carried eight buckets up from the rain cistern. By the time I got here I had six. Follow Roof Run south. If you need the old catch cloth, mind the Saltwing at the far end.",
+      "readyLine":"Cup your hands. Go on. That’s the first sweet water I’ve tasted here all week.","returnNote":"Tell Ren where the rain went.","benefit":"Patch the crack with night reed or salvage a strip of cloth."},
+      "resource":"salt_reed","source":"marsh","donate":"Use one night reed","hint":"Cut night reed south of the cistern or use the crew’s stock.",
+      "steps":[
+        {"site":"toll_pier_works_mat","task":"Check the cistern on Roof Run south of Ren.","line":"Water runs from a split below the high mark. A second split lies above the rim.","choices":["Mark the lower split","Mark the upper split"],"retry":"Look for wet stone."},
+        {"site":"toll_pier_works_net","task":"Salvage catch cloth at the south end of Roof Run.","line":"The middle holds a nest of unhatched eggs. A doubled edge hangs loose below the bottom rail.","choices":["Cut through the nest","Take the loose edge"],"correct":1,"retry":"Leave the eggs alone. Try the rail."},
+        {"site":"toll_pier_works_mat","task":"Press the patch into the lower split.","line":"The upper split stays dry. Water pushes the patch loose from outside.","choices":["Fit it inside","Hold it outside"],"retry":"Let the water hold the patch against the wall."}]},
+    {"quest":{"id":"salt_glare","name":"The long shadow","level":12,"npc":"salt_ren","icon":"ore","xp":132,"gold":14,
+      "description":"Ren • Our lens casts a spot on the hour marks. When it reaches the long nail, the crew goes home. Someone’s cracked the lens and kept them here till dark. Try the old shutter if you can get past the glass crawler.",
+      "readyLine":"The long nail’s lit. Hear those pans hit the floor? I’d know that sound in my sleep.","returnNote":"Report the end of shift to Ren.","benefit":"Fit starfall crystal or recover the shutter mirror."},
+      "resource":"salt_glass","source":"crystal","donate":"Fit one starfall crystal","hint":"Mine crystal south of the lens or use the crew’s stock.",
+      "steps":[
+        {"site":"toll_pier_works_lens","task":"Examine the lens on the southeast Sun House walk.","line":"A single beam comes through the roof. Two spots dance on the boards below the lens.","choices":["Cover the roof","Remove the split lens"],"correct":1,"retry":"The beam only splits below the lens."},
+        {"site":"toll_pier_works_shutter","task":"Recover a mirror at the southern shutter.","line":"The back plate reflects your whole hand. In the front plate you have seven fingers.","choices":["Take the back plate","Take the front plate"],"retry":"Check your reflection."},
+        {"site":"toll_pier_works_lens","task":"Set the beam to the long nail on the Sun House walk.","line":"The shadow of the new fitting falls just short of the nail. Three wedges lie beside the bracket.","choices":["Level the bracket"]}]},
+    {"quest":{"id":"salt_shares","name":"Who eats on a day off","level":13,"npc":"salt_ren","icon":"bag","xp":158,"gold":18,
+      "description":"Ren • The hoist keeper only sends down parcels for folk who worked a shift. My sister broke her wrist carrying his salt. Her name came off the roll this morning. Look at the old terms under his winch, then set a place for her.",
+      "readyLine":"She’ll insist on stirring with her good hand. The crew kept a place for you, too. Bring a pike or a reed to the table and they’ll trade.","returnNote":"Bring the corrected roll to Ren.","benefit":"Open the workers’ table. Buy a hot meal or a compress with goods or coin."},
+      "steps":[
+        {"site":"toll_pier_works_hoist","task":"Read the hoist terms east of Ren, just north of the junction.","line":"The old rule reads ‘One parcel for each hand hurt at the pans, until fit for work.’ Six hands worked today. Two are on the injury roll.","choices":["Send down eight","Send down six"],"retry":"Count the injured with the workers."},
+        {"site":"toll_pier_works_table","task":"Set an extra place at the workers’ table.","line":"Two empty places face the stair. The injured crew can reach them without climbing over the bench.","choices":["Put both names back on the roll"]}]}
+  ]
+}

@@ -43,6 +43,7 @@ func (r *fieldRoute) step(f *fieldSession, q questDef) utilityStop {
 }
 
 type stagLesson struct {
+	Hunt trailRules
 	fieldRoute
 	Winds, Sides, Blinds []string
 	Posts                []struct {
@@ -75,10 +76,10 @@ func loadStag(f *fieldSession, dir string) (classUtility, error) {
 			}
 		}
 	}
-	return classUtility{Class: l.Class, Quest: l.Quest, stop: l.stop, resolve: l.resolve}, nil
+	return classUtility{trail: &l, Class: l.Class, Quest: l.Quest, stop: l.stop, resolve: l.resolve}, nil
 }
 
-func (l *stagLesson) tracks(f *fieldSession, site string) utilityStop {
+func (l *stagLesson) tracks(f *fieldSession, q questDef, site string) utilityStop {
 	for _, post := range l.Posts {
 		if post.Site != site {
 			continue
@@ -98,7 +99,7 @@ func (l *stagLesson) tracks(f *fieldSession, site string) utilityStop {
 			s.Question = l.Clear
 		}
 		s.Clue = strings.ReplaceAll(s.Clue, "{pack}", strings.Join(lines, "\n"))
-		return s
+		return l.trailOffer(f, q, s, post.Quarry)
 	}
 	return utilityStop{}
 }
@@ -109,7 +110,7 @@ func (l *stagLesson) blind(f *fieldSession, q questDef) int {
 
 func (l *stagLesson) stop(f *fieldSession, q questDef, site string) utilityStop {
 	if f.done(q.ID) {
-		return l.tracks(f, site)
+		return l.tracks(f, q, site)
 	}
 	s := l.step(f, q)
 	if s.Value == 3 {
@@ -134,6 +135,10 @@ func (l *stagLesson) stop(f *fieldSession, q questDef, site string) utilityStop 
 
 func (l *stagLesson) resolve(f *fieldSession, q questDef, s utilityStop, choice int) {
 	if f.done(q.ID) {
+		if choice > 0 {
+			l.chooseTrail(f, q, s, choice)
+			return
+		}
 		f.Progress.Message = s.Clue
 		if s.Value == 10 {
 			f.Progress.Message = s.Question

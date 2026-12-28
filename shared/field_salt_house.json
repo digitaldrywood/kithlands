@@ -1,0 +1,147 @@
+{
+  "salthouse": "wild",
+  "areas": [
+    {
+      "id": "salt_hook_0",
+      "name": "Towline",
+      "x": -62,
+      "z": 718,
+      "w": 30,
+      "d": 7,
+      "kind": "road",
+      "district": "reach",
+      "wild": true
+    },
+    {
+      "id": "salt_hook_1",
+      "name": "Lanternhook",
+      "x": -84,
+      "z": 717,
+      "w": 24,
+      "d": 29,
+      "kind": "clearing",
+      "district": "reach",
+      "wild": true
+    },
+    {
+      "id": "salt_hook_2",
+      "name": "Wick Street",
+      "x": -84,
+      "z": 733,
+      "w": 7,
+      "d": 22,
+      "kind": "road",
+      "district": "reach",
+      "wild": true
+    },
+    {
+      "id": "salt_hook_3",
+      "name": "The oil yard",
+      "x": -84,
+      "z": 749,
+      "w": 29,
+      "d": 20,
+      "kind": "clearing",
+      "district": "reach",
+      "wild": true
+    }
+  ],
+  "blocks": [],
+  "patrols": [],
+  "sites": [
+    {
+      "id": "salt_netkeeper",
+      "kind": "npc",
+      "prop": "npc",
+      "race": "fenn",
+      "wild": true,
+      "name": "Maud, ferry cook",
+      "x": -3,
+      "z": 715
+    },
+    {
+      "id": "toll_pier_house_wash",
+      "kind": "toll",
+      "prop": "Planks",
+      "name": "Pitch bucket",
+      "x": -42,
+      "z": 715,
+      "wild": true
+    },
+    {
+      "id": "toll_pier_house_cradle",
+      "kind": "toll",
+      "prop": "Planks",
+      "name": "Ferry cradle",
+      "x": -74,
+      "z": 718,
+      "wild": true
+    },
+    {
+      "id": "toll_pier_house_loft",
+      "kind": "toll",
+      "prop": "Planks",
+      "name": "Lanternhook loft",
+      "x": -89,
+      "z": 708,
+      "wild": true
+    }
+  ],
+  "marks": [
+    "The pitch has set around a strip of red wool.",
+    "A shred of blue sailcloth is stuck in the pitch."
+  ],
+  "trails": [
+    "A red thread runs from the keel to the loft. The west bunk is hung with red blankets.",
+    "Blue threads snag on the loft stair. The east bunk is curtained in blue."
+  ],
+  "jobs": [
+    {
+      "quest": {
+        "id": "salt_berth",
+        "npc": "salt_netkeeper",
+        "level": 11,
+        "name": "A bowl gone cold",
+        "icon": "bag",
+        "xp": 115,
+        "gold": 14,
+        "description": "Maud • They’ve put a price on the head of the lad who ferried those plates. I’ve kept his stew hot since noon. Take it down the west walk, will you? Look for the pitch he spilled on his way off the boat. And for pity’s sake, keep your voice down.",
+        "readyLine": "He ate the onions? He used to pick every one out and line them up along the rim. Poor boy must’ve been starving.",
+        "returnNote": "Bring the empty bowl back to Maud on Chain Walk.",
+        "benefit": "Find the missing ferryhand."
+      },
+      "steps": [
+        {
+          "site": "toll_pier_house_wash",
+          "task": "Check the pitch bucket on the west walk.",
+          "line": "There’s a heel print in the pitch. A skin has formed over it.",
+          "choices": [
+            "Peel back the skin",
+            "Fill the bucket with sand"
+          ],
+          "retry": "Sand hides the print. Lift the skin instead."
+        },
+        {
+          "site": "toll_pier_house_cradle",
+          "task": "Match the cloth to a patch on the ferry cradle west of the bucket.",
+          "line": "Two torn patches hang from the cradle.",
+          "choices": [
+            "Follow the red wool",
+            "Follow the blue canvas"
+          ],
+          "retry": "That patch is dry. Try the other one."
+        },
+        {
+          "site": "toll_pier_house_loft",
+          "task": "Leave the bowl at the right bunk in the northwest loft.",
+          "line": "A pair of customs boots stands by the other bed.",
+          "choices": [
+            "Tap on the west bunk",
+            "Tap on the east bunk"
+          ],
+          "retry": "A guard stirs. Wait until the snoring starts again and try the other bed."
+        }
+      ]
+    }
+  ]
+}

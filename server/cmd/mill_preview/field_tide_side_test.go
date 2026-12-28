@@ -9,15 +9,7 @@ import (
 func TestPilotTideSide(t *testing.T) {
 	p := sideFounder(t, "fenn", "barrier", pilotConchRoute)
 	c := p.campaign
-	c.turn("story:visit:fenn:side_beat")
-	b := newHomelandPilot(c, "H06", "fenn", "side_beat_", "nell", false)
-	b.offer("side_beat", 3)
-	b.say("drum", 0)
-	for _, v := range []int{1, 0, 0, 1} {
-		b.say("shutters", v)
-	}
-	b.say("nell", 1)
-	b.finish("side_beat")
+	pilotShutters(c)
 	sideVale(p, "fenn", "choir_room")
 	q := newHomelandPilot(c, "H06", "fenn", "choir_", "board", false)
 	q.offer("choir_room", 4)
@@ -32,20 +24,7 @@ func TestPilotTideSide(t *testing.T) {
 	q.say("pipe", 2)
 	q.say("bass", 0)
 	q.finish("choir_room")
-	r := newHomelandPilot(c, "H06", "fenn", "side_pearl_", "diver", false)
-	r.offer("side_pearl", 5)
-	for i, site := range []string{"first", "middle", "last"} {
-		r.say(site, 0)
-		if c.v.Side["side_pearl"].(pearlView).Flow != i+1 {
-			c.fail("pearl stopped early")
-		}
-	}
-	r.say("cage", 0)
-	ore, amber := c.f.count("silver"), c.f.count("amber")
-	r.finish("side_pearl")
-	if c.f.count("silver") != ore+2 || c.f.count("amber") != amber+1 {
-		c.fail("lost amber or silver")
-	}
+	pilotPearl(c)
 	sideReceipt(p, "fenn", "side_pearl", "side_beat", "pulse_glass")
 }
 func TestTideSidePaths(t *testing.T) { sidePaths(t, "fenn", "side_beat_", "side_pearl_") }
@@ -88,4 +67,35 @@ func TestTideSideReversal(t *testing.T) {
 	r.say("middle", 0)
 	r.say("cage", 0)
 	r.finish("side_pearl")
+}
+
+func pilotShutters(c *campaign) {
+	c.t.Helper()
+	c.turn("story:visit:fenn:side_beat")
+	b := newHomelandPilot(c, "H06", "fenn", "side_beat_", "nell", false)
+	b.offer("side_beat", 3)
+	b.say("drum", 0)
+	for _, v := range []int{1, 0, 0, 1} {
+		b.say("shutters", v)
+	}
+	b.say("nell", 1)
+	b.finish("side_beat")
+}
+
+func pilotPearl(c *campaign) {
+	c.t.Helper()
+	r := newHomelandPilot(c, "H06", "fenn", "side_pearl_", "diver", false)
+	r.offer("side_pearl", 5)
+	for i, site := range []string{"first", "middle", "last"} {
+		r.say(site, 0)
+		if c.v.Side["side_pearl"].(pearlView).Flow != i+1 {
+			c.fail("pearl stopped early")
+		}
+	}
+	r.say("cage", 0)
+	ore, amber := c.f.count("silver"), c.f.count("amber")
+	r.finish("side_pearl")
+	if c.f.count("silver") != ore+2 || c.f.count("amber") != amber+1 {
+		c.fail("lost amber or silver")
+	}
 }
