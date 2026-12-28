@@ -20,6 +20,14 @@ func (f *fieldSession) startField() (*fieldSession, error) {
 		f.rest(&f.Progress)
 	}
 	f.migrateMastery()
+	if f.talentBand != nil {
+		if err := f.talentBandReady(); err != nil {
+			return nil, err
+		}
+		f.TalentPlan = &talentPlan{}
+		f.TalentPlan.adopt(f.expedition, f.rules.Mastery.Trees)
+		f.TalentPlan.OpenThrough = len(f.rules.Levels)
+	}
 	return f, nil
 }
 

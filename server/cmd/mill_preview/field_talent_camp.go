@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -14,12 +15,23 @@ type talentCampView struct {
 	After   *talentView `json:"after,omitempty"`
 }
 
+func (f *fieldSession) talentBandReady() error {
+	levels := f.rules.Levels
+	if len(levels) < 15 || len(levels)-9 > len(f.talentBand.Steps) || !slices.Equal(levels[9:], f.talentBand.Steps[:len(levels)-9]) {
+		return fmt.Errorf("talent schedule does not cover the active levels")
+	}
+	return nil
+}
+
 func (f *fieldSession) checkTraining(s *expedition) error {
 	if f.talentBand == nil {
 		if s.TalentPlan != nil {
 			return fmt.Errorf("this save requires the talent expansion")
 		}
 		return f.checkTrainingRecords(s, nil, talentBook{})
+	}
+	if err := f.talentBandReady(); err != nil {
+		return err
 	}
 	old := f.rules.Mastery.Trees
 	if s.TalentPlan == nil {
@@ -36,6 +48,16 @@ func (f *fieldSession) checkTraining(s *expedition) error {
 	}
 	local := *f
 	local.expedition = *s
+	levels := f.rules.Levels
+	if before := s.TalentPlan.OpenThrough; before >= 15 && before < len(levels) {
+		local.rules.Levels = levels[:before]
+		if err := s.TalentPlan.validateConversion(&local, old, *f.talentBand); err != nil {
+			return err
+		}
+		local.rules.Levels = levels
+		s.TalentPlan.OpenThrough = len(levels)
+		s.TalentPlan.Sequence++
+	}
 	return s.TalentPlan.validateConversion(&local, old, *f.talentBand)
 }
 

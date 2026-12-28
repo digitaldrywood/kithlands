@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Opening the trial talent book
+
+A fresh opt-in campaign now initializes its plan immediately. A returning opt-in character must pass validation under the previous cap and the new schedule before the book opens further. TestTalentBandActivation, TestTalentMixedCamp, TestTalentLegacyProjection, TestTalentCampOptIn, TestTalentDormantConversion, TestTalentLegacyFork, TestBandTwentyOverflow and TestTrialBandBoundary passed. The live book remains unchanged. Overflow still counts immediately in this comparison case.
+
+The second Orchard route completed solo through the merchant path at 5,212.3 simulated seconds with 1,163.3 in combat, minimum 48% HP, no downs and 14,501 XP. Its save also jumped from 15 to 17 on trial entry with 7,857 XP. Targeted make test, make validate-data and make balance-sim passed on the island build. The earlier full-suite run has an Oren crosscut failure already fixed separately in 280d8d644.
+
 ## December 28 · The long route around the Mint
 
 Z03.27–46 cover four shore claims, ten orders on the islands and six drydock jobs. The [browser checks](proofs/expedition-tidemarks-nDYBxePI/tidemarks.webp) show Kite Island, Cod’s End, the loading crane and the helm. A staged check directly on a timber prop at Cod’s End showed character overlap. The island roads still need more detail.
