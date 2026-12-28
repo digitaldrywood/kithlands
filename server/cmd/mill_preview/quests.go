@@ -2188,8 +2188,9 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			return false
 		}
 		var keepsake fieldItem
+		recipient := q.Companion
 		if q.Keepsake != nil {
-			keepsake = f.keepsakeGear(q, choice)
+			keepsake, recipient = f.fitKeepsake(q, choice)
 			if keepsake.ID == "" {
 				return false
 			}
@@ -2250,7 +2251,7 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			loot = append(loot, gear.Name)
 			f.Progress.Message += "  •  " + gear.Name
 		}
-		f.questReceiptFor(q.ID, q.Name, xp, q.Gold, strings.Join(loot, " • "), training, gear.ID, q.Companion)
+		f.questReceiptFor(q.ID, q.Name, xp, q.Gold, strings.Join(loot, " • "), training, gear.ID, recipient)
 		return true
 	}
 	return false

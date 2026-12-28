@@ -1,0 +1,96 @@
+package main
+
+import (
+	"slices"
+	"strings"
+	"testing"
+)
+
+func readyPilotRing(t *testing.T) (*fieldSession, questDef) {
+	t.Helper()
+	f := marchingTrio(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[13] - f.Progress.XP)
+	f.rest(&f.Progress)
+	jobs := f.secondToll.sound.Jobs
+	q := jobs[3].Quest
+	for _, j := range jobs[:3] {
+		f.questItem("done:"+j.Quest.ID, 1)
+	}
+	f.warpInFormation(f.place(q.NPC).point)
+	if !f.questAction("quest:accept:" + q.ID) {
+		t.Fatal("missing pilot offer")
+	}
+	f.questItem(q.Event, q.Goal)
+	return f, q
+}
+
+func TestPilotRingFit(t *testing.T) {
+	for _, hero := range []string{"rook", "mira"} {
+		t.Run(hero, func(t *testing.T) {
+			f, q := readyPilotRing(t)
+			gold, count, lead := f.Gold, len(f.Equipment), f.Leader
+			card := pulse(f, fieldCommand{Action: "talk:" + q.ID}).Council
+			if card == nil || !slices.ContainsFunc(card.Batch, func(a answer) bool { return strings.HasPrefix(a.ID, "accept_all:") }) || len(card.Replies) != 2 || card.Replies[0].ID != "complete:"+q.ID+":"+q.Keepsake.Affixes[0] {
+				t.Fatalf("missing initial choice %+v", card)
+			}
+			first := "reply:" + card.Replies[0].ID
+			other := "rook"
+			if hero == other {
+				other = "mira"
+			}
+			selectFit := func(id string) *councilCard {
+				t.Helper()
+				c := pulse(f, fieldCommand{Action: "reply:fit:" + q.ID + ":" + id}).Council
+				if c == nil || len(c.Replies) != 2 || !strings.HasPrefix(c.Errand.Choices[0].Summary, f.hero(id).Name+" · ") {
+					t.Fatalf("wrong preview for %s %+v", id, c)
+				}
+				return c
+			}
+			stale := "reply:" + selectFit(other).Replies[0].ID
+			prize := selectFit(hero)
+			for _, action := range []string{first, stale, "reply:fit:" + q.ID + ":unknown"} {
+				pulse(f, fieldCommand{Action: action})
+			}
+			if f.done(q.ID) || f.Gold != gold || len(f.Equipment) != count || f.meeting.fitHero != hero {
+				t.Fatal("stale payout")
+			}
+			claim := "reply:" + prize.Replies[1].ID
+			pulse(f, fieldCommand{Action: claim})
+			paid := f.PaidQuests[q.ID]
+			if !f.done(q.ID) || paid.GearHeroID != hero || paid.GearID == "" || f.Leader != lead || f.Gold != gold+q.Gold || len(f.Equipment) != count+1 {
+				t.Fatalf("wrong payout %+v", paid)
+			}
+			item := f.Equipment[count]
+			if item.ID != paid.GearID || item.Name != prize.Errand.Choices[1].Name || f.wearer(item) != hero || f.requirement(item) != "" {
+				t.Fatalf("wrong item %+v", item)
+			}
+			f = reloadOrders(t, f)
+			pulse(f, fieldCommand{Action: claim})
+			pulse(f, fieldCommand{Action: "equip:" + item.ID})
+			if f.PaidQuests[q.ID].GearHeroID != hero || f.Gold != gold+q.Gold || len(f.Equipment) != count+1 || !slices.ContainsFunc(f.Equipment, func(g fieldItem) bool { return g.ID == item.ID && g.OwnerID == hero }) {
+				t.Fatal("lost or duplicated reward")
+			}
+		})
+	}
+}
+
+func TestPilotRingUnconfirmed(t *testing.T) {
+	f, q := readyPilotRing(t)
+	pulse(f, fieldCommand{Action: "talk:" + q.ID})
+	pulse(f, fieldCommand{Action: "reply:fit:" + q.ID + ":rook"})
+	f = reloadOrders(t, f)
+	lead := slices.Index(f.Lineup[:], "mira")
+	pulse(f, fieldCommand{Leader: &lead})
+	card := pulse(f, fieldCommand{Action: "talk:" + q.ID}).Council
+	if card == nil || !strings.HasPrefix(card.Errand.Choices[0].Summary, f.hero("mira").Name+" · ") {
+		t.Fatal("stale preview after leader change")
+	}
+	if f.questChoice("quest:"+q.ID, "fit:rook:"+q.Keepsake.Affixes[0]) || f.canFitKeepsake(q, "unknown") {
+		t.Fatal("forged claim")
+	}
+	q.Companion = "mira"
+	if f.canFitKeepsake(q, "rook") {
+		t.Fatal("personal item redirected")
+	}
+}

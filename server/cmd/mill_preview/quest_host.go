@@ -81,6 +81,7 @@ type questMeeting struct {
 	brush             *brushPuzzle
 	puzzleHint        string
 	host, selected    string
+	fitHero           string
 	reviewClue        string
 	paid              *councilCard
 }
@@ -623,6 +624,7 @@ func (f *fieldSession) questPage(m questMeeting) *councilCard {
 			c.Question += "\n" + warning
 		}
 		if q.Keepsake != nil {
+			f.previewFits(q, m, c)
 			for _, choice := range details.Choices {
 				c.Replies = append(c.Replies, answer{ID: "complete:" + q.ID + ":" + choice.ID + token, Label: choice.Name})
 			}
@@ -681,6 +683,10 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	m := &f.meeting
 	for _, batch := range c.Batch {
 		if action == "reply:"+batch.ID {
+			if hero, ok := strings.CutPrefix(batch.ID, "fit:"+c.Selected+":"); ok {
+				m.selected, m.fitHero = c.Selected, hero
+				return
+			}
 			f.replyBatch(batch.ID)
 			return
 		}
@@ -689,6 +695,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	if id, ok := strings.CutPrefix(action, "reply:topic:"); ok {
 		if slices.ContainsFunc(c.Topics, func(t questTopic) bool { return t.ID == id && t.Status != "done" }) {
 			m.selected = id
+			m.fitHero = ""
 			m.reviewClue = ""
 			m.paid = nil
 		}

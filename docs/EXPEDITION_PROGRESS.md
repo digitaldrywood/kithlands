@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Choose a companion at the counter
+
+Eligible level 10+ keepsakes with a choice of stats let you preview and fit a reward for another active member while the leader keeps control. A [browser run at Linn’s counter](proofs/expedition-fitpilot-glryyOtu/fitpilot.webp) compared Alden, Rook and Mira, selected the Heron ring, inspected it and equipped it on Mira. Her power rose from 3 to 10 and armor from 2 to 3. A staged level 14 save provided the encounter. The server checks cover stale selections, unconfirmed previews, competing batch actions and reload.
+
+On the private island route a scripted trio assigned the boots to Mira and shoulders to Rook. They wore them for 885.5 and 434.1 seconds. The run took 1,155.7 simulated seconds with 89.1 in combat, eleven kills, zero downs and 70% minimum health. Outfitting both companions is now possible here. The low danger still warrants encounter work.
+
 ## December 28 · Class weapons on both approaches to 20
 
 The private level 20 trial now awards class-fitted main hands at Room to breathe (18) and The captain’s wedge (19). All 38 legal race and class paths across twelve classes passed the gear comparison against common level 15 equipment. The [turn-ins and equipped weapons](proofs/expedition-twoweapons-hI0mkb1S/twoweapons.webp) show the same Mill Warden archetype on two different routes. Island replays from earned saves now took 1,259.6 and 1,143.5 simulated seconds solo and in a trio, both without a down. The solo run killed one fewer enemy. These weapons remain outside the playable level 15 cap.

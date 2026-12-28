@@ -299,6 +299,8 @@ To build another lesson, compare the quest definitions in shared/field_class_les
 
 ## Your first upgrades
 
+For eligible level 10 and higher quests with a choice of gear, select **Fit** beside a party member’s name before picking the reward. Compare the stats, choose a version, then complete the quest. **Inspect gear** opens that hero’s character sheet so you can equip the item without switching leaders. Closing the offer before confirmation spends nothing.
+
 Finish a homeland story to earn an uncommon heirloom suited to that hero. Older saves keep their original heirlooms. Ordinary enemies roll once for the whole party. At enemy levels 1–3, common gear drops 1.35% of the time and uncommon gear drops 0.15% of the time. A separate roll gives a 1% chance of a potion. A sparkling body can hold just coins.
 
 Each homeland has a hidden chest that teaches a recipe. You always get 18 gold and the materials to make it. There’s a 10% chance of finding equipment too. Each chest rolls once for the whole party. Reloading the save or changing the order you visit the chests keeps the same result.
