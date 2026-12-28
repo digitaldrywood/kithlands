@@ -53,6 +53,9 @@ func pilotHind(p *pilgrimage, stall bool) {
 		q := j.Quest
 		c.t.Logf("start %s %.1fs XP %d level %d", q.ID, c.f.Elapsed, c.f.Progress.XP, c.v.Level)
 		c.acceptQuest(q.ID)
+		if row := c.utilityRow(q.ID); !row.Local || row.Action != "use:"+j.Steps[0].Site {
+			c.fail("misdirected census " + row.Action)
+		}
 		switch i {
 		case 0:
 			pierChoice(c, hindRail, ":hind_tracks:0:0")

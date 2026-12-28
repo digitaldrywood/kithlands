@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 28 · Starfall supplies and Old Whiteback
+
+Z02.14–17 give the hospice four winter deliveries. A light load attracts a single defender, a full load a pair. [Cargo fight, recovery and handoff](proofs/expedition-winterloads-6Z5WydYd/winterloads.webp) show the job in Cloudbreak. The fresh solo route used the smaller load and took 1,586 simulated seconds, including 310.7 combat seconds, across 47 encounters. It arrived at level 9 with 247 gold, 48% minimum HP and zero downs. The separate full-load party run reached level 9 with 217 gold, 14% minimum HP and zero downs over 44 encounters in 1,594 seconds, 218.4 in combat. The two routes include different preparation and travel. No unassisted hours credited. TestWinterLoads covers all eight level and load pairs. TestCargoWithdrawal covers disengagement and recovery. The journal now keeps both these contracts and Leora’s census on the correct road.
+
+H02.09–10 let Rook glaze a cup and choose Pip’s night hearth before an optional charge fight for the Whiteback mantle. [Quarry, kiln and grates](proofs/expedition-whiteback-0GyUVTCe/whiteback.webp) come from fixed-level fixtures. Both glaze routes and both group sizes passed. The CSV exporter now checks 232 written assignments, including the first 17 Far Roads briefs. The level cap remains 15.
+
+On codex/old-mill-3d, b88dcd083 covers provisions, defense and re-engagement in the solo tests. 62872ec01 separates civic stops from quest interactions and gives cooks the actual secondary skill requirement. [Town stops](proofs/expedition-valestops-jzV5TOPj/valestops.webp) and [Sol’s journal before training and after one meal](proofs/expedition-cookingsteps-VeETorSJ/cookingsteps.webp) were checked in a headless browser. 358b50146 tracks disease and curse timing between forecast hits. All 23 original failures passed in focused reruns across the integration builds, as did the two follow-up smith and cooking tests. A new unfiltered make test snapshot with TEST_TIMEOUT=150m is running separately. Save migration, full visual acceptance and real player balance remain open.
+
 ## December 28 · Solo from the Weir to Sootscar
 
 Z02.09–13 bring the written budget to 228 of 657. [Leora’s census](proofs/expedition-hindcount-mJCc6wZG/hindcount.webp) includes a recount, freeing a fawn, a timed crossing and the pantry or guide decision. Tracks and dialogue carry the herd story. No animated herd has been verified.

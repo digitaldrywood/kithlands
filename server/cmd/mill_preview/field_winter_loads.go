@@ -1,0 +1,240 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
+const (
+	cargoPrefix  = "toll_pier_load_"
+	cargoDefense = "cargo:defend"
+)
+
+type winterCargo struct {
+	Jobs  []cargoJob
+	Reset string
+}
+
+type cargoJob struct {
+	Quest        questDef
+	Step, Finish riverStep
+	Foes         []string
+	Item         string
+}
+
+func (f *fieldSession) initCargo(dir string) error {
+	b, err := os.ReadFile(filepath.Join(dir, "field_winter_loads.json"))
+	if err != nil {
+		return err
+	}
+	d := &f.secondToll.cargo
+	if err = json.Unmarshal(b, d); err != nil {
+		return err
+	}
+	if len(d.Jobs) != 4 || d.Reset == "" {
+		return fmt.Errorf("missing winter loads")
+	}
+	prev := ""
+	for i, id := range []string{"load_coke", "load_valve", "load_wick", "load_dose"} {
+		j := &d.Jobs[i]
+		q := &j.Quest
+		if q.ID != id || q.Name == "" || q.Description == "" || q.ReturnNote == "" || q.ReadyLine == "" || q.Benefit == "" || q.Level != 6+i || q.XP <= 0 || q.Gold < 0 || len(j.Foes) != 2 || !strings.HasPrefix(j.Step.Site, cargoPrefix) || j.Finish.Retry == "" || j.Finish.Correct < 0 || j.Finish.Correct >= len(j.Finish.Choices) {
+			return fmt.Errorf("invalid cargo %q", id)
+		}
+		for _, s := range []riverStep{j.Step, j.Finish} {
+			if s.Task == "" || s.Line == "" || len(s.Choices) != 2 {
+				return fmt.Errorf("missing instructions at %s", id)
+			}
+		}
+		q.After, q.Goal, q.Event = prev, 2, "cargo:"+id
+		q.To, q.Objective = j.Step.Site, j.Step.Task
+		prev = id
+	}
+	return f.mergeRealms(realmLayer{"winterloads", b})
+}
+
+func (f *fieldSession) checkCargo() error {
+	seen := map[string]bool{}
+	for _, j := range f.secondToll.cargo.Jobs {
+		site := f.place(j.Step.Site)
+		if f.place(j.Quest.NPC).Kind != "npc" || site.Kind != "toll" || f.material(j.Item).ID == "" {
+			return fmt.Errorf("invalid recovery %s", j.Quest.ID)
+		}
+		for _, id := range j.Foes {
+			if seen[id] || !strings.HasPrefix(id, "load_") {
+				return fmt.Errorf("duplicate cargo patrol %s", id)
+			}
+			for _, p := range f.world.Patrols {
+				if p.ID == id && p.Level == j.Quest.Level && f.mesh.clear(site.point, p.point) && site.dist(p.point) < 5 {
+					seen[id] = true
+					break
+				}
+			}
+			if !seen[id] {
+				return fmt.Errorf("missing or disconnected cargo patrol %s", id)
+			}
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) cargoBook(book []questDef) []questDef {
+	for _, j := range f.secondToll.cargo.Jobs {
+		q := j.Quest
+		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
+			break
+		}
+		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
+			q.To, q.Objective = q.NPC, q.ReturnNote
+		} else if n == 1 {
+			q.Objective = j.Finish.Task
+		}
+		book = append(book, q)
+	}
+	return book
+}
+
+func (f *fieldSession) cargoActivity(site string) (*cargoJob, int) {
+	for i := range f.secondToll.cargo.Jobs {
+		j := &f.secondToll.cargo.Jobs[i]
+		q := j.Quest
+		if j.Step.Site == site && f.done(q.After) && f.Marks["accepted:"+q.ID] > 0 && !f.done(q.ID) && f.progress(q) < q.Goal {
+			return j, i + 1
+		}
+	}
+	return nil, 0
+}
+
+func (f *fieldSession) cargoCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+	j, _ := f.cargoActivity(site.ID)
+	if j == nil || f.Marks[cargoDefense] != 0 {
+		return nil
+	}
+	s := j.Step
+	n := f.progress(j.Quest)
+	if n == 1 {
+		s = j.Finish
+		if f.Marks["retry:"+site.ID] != 0 {
+			s.Task = s.Retry
+		}
+	}
+	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
+	for i, label := range s.Choices {
+		add(fmt.Sprintf("%d:%d", n, i), label)
+	}
+	return c
+}
+
+func (f *fieldSession) cargoReply(site, verb string) {
+	j, index := f.cargoActivity(site)
+	if j == nil || f.Marks[cargoDefense] != 0 {
+		return
+	}
+	f.detourHost = ""
+	q := j.Quest
+	if f.progress(q) == 1 {
+		if verb != fmt.Sprintf("1:%d", j.Finish.Correct) {
+			f.questItem("retry:"+site, 1)
+			f.Progress.Message = j.Finish.Retry
+			return
+		}
+		f.questItem(q.Event, 1)
+		f.Progress.Message = q.ReturnNote
+		return
+	}
+	size := 1
+	if verb == "0:1" {
+		size = 2
+	}
+	f.Marks[cargoDefense] = index
+	f.Marks["haul:"+q.ID] = size
+	for n, id := range j.Foes[:size] {
+		f.revivePatrol(id)
+		if e := f.foe(id); e != nil {
+			e.Chasing, e.Timer = true, float64(n)*1.85
+		}
+	}
+	f.Progress.Message = j.Step.Line
+	f.dirty = true
+}
+
+func (f *fieldSession) endCargo(msg string) {
+	delete(f.Marks, cargoDefense)
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if strings.HasPrefix(e.ID, "load_") {
+			e.disengage()
+			e.HP, e.Returning, e.Status = 0, false, ""
+			if f.Target == e.ID {
+				f.Target = ""
+			}
+		}
+	}
+	if msg != "" {
+		f.Progress.Message = msg
+		f.dirty = true
+	}
+}
+
+func (f *fieldSession) checkCargoDefense() {
+	i := f.Marks[cargoDefense]
+	if i == 0 {
+		return
+	}
+	d := &f.secondToll.cargo
+	if i < 1 || i > len(d.Jobs) {
+		f.endCargo(d.Reset)
+		return
+	}
+	j := &d.Jobs[i-1]
+	q := j.Quest
+	if f.departed() || !f.tollAvailable() || f.Marks["accepted:"+q.ID] == 0 || f.done(q.ID) || f.progress(q) != 0 || f.place(j.Step.Site).dist(f.anchor()) > 11 {
+		f.endCargo(d.Reset)
+		return
+	}
+	if !f.cargoEngaged() {
+		f.endCargo(d.Reset)
+	}
+}
+
+func (f *fieldSession) cargoDefeat() {
+	i := f.Marks[cargoDefense]
+	if i < 1 || i > len(f.secondToll.cargo.Jobs) {
+		return
+	}
+	j := &f.secondToll.cargo.Jobs[i-1]
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if e.HP > 0 && strings.HasPrefix(e.ID, "load_") {
+			return
+		}
+	}
+	f.questItem(j.Quest.Event, 1)
+	f.endCargo(j.Finish.Task)
+}
+
+func (f *fieldSession) payCargo(q questDef) {
+	for _, j := range f.secondToll.cargo.Jobs {
+		if j.Quest.ID == q.ID {
+			f.give(j.Item, min(2, max(1, f.Marks["haul:"+q.ID])))
+			return
+		}
+	}
+}
+
+func (f *fieldSession) cargoEngaged() bool {
+	active := false
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if e.HP > 0 && strings.HasPrefix(e.ID, "load_") {
+			if e.Returning || !e.Chasing {
+				return false
+			}
+			active = true
+		}
+	}
+	return active
+}

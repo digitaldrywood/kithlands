@@ -62,10 +62,18 @@ def briefs():
                 gate, task = cell.split(" · ", 1)
                 yield f"{code}.{suffix}", gate, name, task, cells[3]
     require(not trades, f"Missing trades {trades}")
-    for code, *cells in rows("REGION"):
-        if code.startswith("Z01."):
+    regions = {}
+    for label, *cells in rows("REGION"):
+        code = label.split(" ", 1)[0]
+        if re.fullmatch(r"Z[0-9]{2}", code):
+            require(code not in regions, f"Duplicate region {code}")
+            regions[code] = label.removeprefix(code + " ")
+        elif re.fullmatch(r"Z[0-9]{2}[.][0-9]{2}", code):
+            region, seat = code.split(".")
+            require(region in regions and 1 <= int(seat) <= 26, f"Invalid regional seat {code}")
             gate, objective, reward = cells
-            yield code, gate, "Kingfisher Vale", objective, reward
+            yield code, gate, regions[region], objective, reward
+    require(set(regions) == {f"Z{i:02d}" for i in range(1, 19)}, "Missing region")
 
 
 def main():
@@ -82,6 +90,7 @@ def main():
         ("Z", 1, [f"{i:02d}" for i in range(1, 27)]),
     ]:
         expected.update(f"{key}{i:02d}.{s}" for i in range(1, count + 1) for s in suffixes)
+    expected.update(f"Z02.{i:02d}" for i in range(1, 18))
     actual = {row[0] for row in items}
     require(expected == actual and len(items) == len(actual), f"Duplicate or missing IDs. Check {expected ^ actual}")
     require(all(all(row) for row in items), "Empty brief field")

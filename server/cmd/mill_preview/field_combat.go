@@ -680,6 +680,10 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	if f.Target == e.ID {
 		f.Target = ""
 	}
+	if strings.HasPrefix(e.ID, "load_") {
+		f.cargoDefeat()
+		return
+	}
 	if strings.HasPrefix(e.ID, "ropewalk_") {
 		f.ropeDefeat()
 		return
@@ -953,6 +957,9 @@ func (f *fieldSession) attackTiming(phase fieldPhase, resonant bool) (fieldPhase
 
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
+	if e.HP == 0 && strings.HasPrefix(e.ID, "load_") {
+		return
+	}
 	if e.HP == 0 && strings.HasPrefix(e.ID, "ropewalk_") {
 		return
 	}
@@ -1271,6 +1278,10 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		return
 	} else {
 		e.Timer -= dt
+		if e.Hits == 0 && e.Timer > 0 && strings.HasPrefix(e.ID, "load_") {
+			e.Status = "Aiming"
+			return
+		}
 		if e.Hits == 0 && (e.ID == "ropewalk_left" || e.ID == "ropewalk_right") {
 			if e.Timer > 0 {
 				e.Status = "Aiming"
@@ -1596,6 +1607,7 @@ func (f *fieldSession) advanceManualCasts(dt float64) {
 }
 
 func (f *fieldSession) fight(dt float64) {
+	f.checkCargoDefense()
 	f.checkRopeDefense()
 	if f.departed() {
 		return

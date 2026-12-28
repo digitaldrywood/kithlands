@@ -1,0 +1,205 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func TestWinterLoads(t *testing.T) {
+	for _, team := range []bool{false, true} {
+		for i := 0; i < 4; i++ {
+			t.Run(fmt.Sprintf("level%d/party%t", 6+i, team), func(t *testing.T) {
+				makeField := fresh
+				if team {
+					makeField = marchingTrio
+				}
+				f := makeField(t)
+				f.openSchool()
+				j := f.secondToll.cargo.Jobs[i]
+				q := j.Quest
+				f.awardXP(f.rules.Levels[q.Level-2] - f.Progress.XP)
+				f.warp(f.place(q.NPC).point)
+				for _, prev := range f.secondToll.cargo.Jobs[:i] {
+					f.questItem("done:"+prev.Quest.ID, 1)
+				}
+				if f.questAction("quest:accept:" + q.ID) {
+					t.Fatal("offered early")
+				}
+				f.awardXP(f.rules.Levels[q.Level-1] - f.Progress.XP)
+				f.rest(&f.Progress)
+				c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100}
+				p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "haul.json")}
+				pilotLoad(p, i, team)
+			})
+		}
+	}
+}
+
+func pilotLoad(p *pilgrimage, i int, team bool) {
+	c := p.campaign
+	j := c.f.secondToll.cargo.Jobs[i]
+	q := j.Quest
+	start, xp, kills := c.f.Elapsed, c.f.Progress.XP, c.kills
+	c.acceptQuest(q.ID)
+	if row := c.utilityRow(q.ID); !row.Local || row.Action != "use:"+j.Step.Site {
+		c.fail("misdirected cargo " + row.Action)
+	}
+	choice := 0
+	if team {
+		choice = 1
+	}
+	for _, id := range j.Foes {
+		if c.f.foe(id) != nil {
+			c.fail("premature cargo ambush")
+		}
+	}
+	pierChoice(c, j.Step.Site, fmt.Sprintf(":0:%d", choice))
+	for n, id := range j.Foes {
+		e := c.f.foe(id)
+		if n <= choice && (e == nil || e.Level != q.Level || !e.Chasing) || n > choice && e != nil {
+			c.fail("bad defender " + id)
+		}
+	}
+	clock := c.f.Elapsed
+	for tick := 0; tick < 420 && c.f.Marks[cargoDefense] != 0 && c.wipes == 0; tick++ {
+		c.fight()
+	}
+	c.t.Logf("Load %s L%d party %d combat %.1fs HP %v minHP %d%% downs %d", q.ID, c.v.Level, c.f.Progress.Size, c.f.Elapsed-clock, c.f.Progress.HP, c.low, c.downs)
+	if c.f.progress(q) != 1 || c.f.Marks[cargoDefense] != 0 {
+		c.fail("load lost " + q.ID)
+	}
+	p.checkpoint("Cargo recovered")
+	pierChoice(c, j.Step.Site, fmt.Sprintf(":1:%d", 1-j.Finish.Correct))
+	if c.f.progress(q) != 1 {
+		c.fail("accepted damaged load")
+	}
+	pierChoice(c, j.Step.Site, fmt.Sprintf(":1:%d", j.Finish.Correct))
+	c.visit(q.NPC)
+	before := c.f.count(j.Item)
+	c.claim(q.ID)
+	p.checkpoint("Winter delivery")
+	if c.f.count(j.Item) != before+choice+1 || !c.f.done(q.ID) || c.f.questAction("quest:"+q.ID) {
+		c.fail("wrong delivery")
+	}
+	c.t.Logf("Load receipt %s %.1fs XP %d to %d kills %d %s x%d", q.ID, c.f.Elapsed-start, xp, c.f.Progress.XP, c.kills-kills, j.Item, choice+1)
+}
+
+func TestPilotWinterLoads(t *testing.T) {
+	mode := os.Getenv("KITHLANDS_LOAD")
+	if mode != "1" && mode != "solo" {
+		t.Skip("set KITHLANDS_LOAD=1 or solo for the fresh winter supply route")
+	}
+	c := pilotFounder(t, "cleave")
+	pilotLesson(c)
+	pilotSupply(c)
+	p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "winter-loads.json"), bonds: 1}
+	if mode != "solo" {
+		for _, id := range []string{"rook", "mira"} {
+			p.visit("camp")
+			p.recruit(id)
+		}
+		p.orders()
+	} else {
+		p.prepared = true
+		p.collectNearby = true
+		p.patrolQuests("letter")
+		p.patrolQuests("watch")
+		p.refit()
+		p.route("market", "buy:potion", "buy:potion")
+	}
+	p.visit("roads")
+	pilotTern(c, ternWest, false)
+	p.visit("brine_down")
+	pilotHind(p, false)
+	if mode == "solo" {
+		r := c.f.wild.Regions[1]
+		p.visit(r.Hunt.Host)
+		p.turn("reply:accept:" + r.Hunt.Host)
+		p.completeDistrictHunt(r)
+		p.refit()
+	}
+	p.checkpoint("Ready for Sootscar")
+	p.visit("rowan_down")
+	for i := range 4 {
+		if i == 2 {
+			if local := c.f.wild.Regions[2]; c.v.Level < 8 && !c.f.done(local.Hunt.Host) {
+				p.visit(local.Hunt.Host)
+				p.turn("reply:accept:" + local.Hunt.Host)
+				p.completeDistrictHunt(local)
+				p.visit(local.ID + "_camp")
+			}
+			p.visit("clinker_down")
+		}
+		r := c.f.wild.Regions[2+i/2]
+		p.visit(r.ID + "_camp")
+		if c.v.Level < 6+i && !c.f.done(r.Hunt.Host) {
+			p.visit(r.Hunt.Host)
+			p.turn("reply:accept:" + r.Hunt.Host)
+			p.completeDistrictHunt(r)
+			p.visit(r.ID + "_camp")
+		}
+		p.refit()
+		p.checkpoint("Supply departure")
+		pilotLoad(p, i, mode != "solo")
+	}
+	p.visit("rime_back")
+	p.checkpoint("Loads home")
+}
+
+func TestCargoWithdrawal(t *testing.T) {
+	f := marchingTrio(t)
+	f.openSchool()
+	j := f.secondToll.cargo.Jobs[0]
+	q := j.Quest
+	f.awardXP(f.rules.Levels[q.Level-1] - f.Progress.XP)
+	f.rest(&f.Progress)
+	f.warp(f.place(q.NPC).point)
+	if !f.questAction("quest:accept:" + q.ID) {
+		t.Fatal("missing coke recovery")
+	}
+	start := func(size int) {
+		t.Helper()
+		f.warp(f.place(j.Step.Site).point)
+		use(t, f, j.Step.Site)
+		card := f.tollCard()
+		if card == nil || len(card.Replies) != 2 {
+			t.Fatal("missing loading options")
+		}
+		pulse(f, fieldCommand{Action: "reply:" + card.Replies[size-1].ID})
+	}
+	start(2)
+	if !f.cargoEngaged() {
+		t.Fatal("not defending")
+	}
+	f = reloadOrders(t, f)
+	f.checkCargoDefense()
+	if !f.cargoEngaged() || f.Marks[cargoDefense] != 1 {
+		t.Fatal("lost defenders")
+	}
+	xp := f.Progress.XP
+	e := f.foe(j.Foes[0])
+	f.hitFrom(e, 0, e.MaxHP*3, "attack", "")
+	if e.HP > 0 || f.progress(q) != 0 || f.Progress.XP != xp || f.foe(j.Foes[1]) == nil {
+		t.Fatal("early payout or early finish")
+	}
+	f.warp(f.place(q.NPC).point)
+	f.checkCargoDefense()
+	if f.cargoEngaged() || f.Marks[cargoDefense] != 0 || f.progress(q) != 0 {
+		t.Fatal("retreat failed to reset load")
+	}
+	for i := range f.Foes {
+		if f.Foes[i].ID == j.Foes[0] || f.Foes[i].ID == j.Foes[1] {
+			f.advanceFoe(i, 500)
+			if f.Foes[i].HP > 0 {
+				t.Fatal("defender spawned on the road")
+			}
+		}
+	}
+	start(1)
+	if f.foe(j.Foes[1]) != nil || f.foe(j.Foes[0]) == nil || f.Marks["haul:"+q.ID] != 1 {
+		t.Fatal("retry kept larger load")
+	}
+}

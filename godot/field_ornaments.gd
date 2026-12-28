@@ -91,6 +91,8 @@ func build(
 				_bee_veil()
 		"shoulders":
 			_shoulder()
+			if item.get("form") == "whiteback_mantle":
+				_whiteback()
 		"cloak":
 			_cloak()
 		"neck":
@@ -1213,3 +1215,19 @@ func _bee_veil() -> void:
 				if i % 3 == 0:
 					_wand(at, Vector3(at.x*.68,.026,at.z*.68), .005, cord)
 			prev = at
+
+
+func _whiteback() -> void:
+	var ivory := Color("f5dec0")
+	for layer in 3:
+		var r := .171 + .019*layer
+		for j in 7:
+			var angle := (j-3)*.51
+			var radial := X.rotated(UP,angle)
+			var along := Z.rotated(UP,angle)
+			var tip := (radial*.82 + UP*.57).normalized()
+			var root := X*.039+radial*r+UP*(.086-layer*.061)
+			_gem(root,along*.061,UP*.073,radial*.044,ivory.darkened(.083*layer),.11)
+			_wand(root+radial*.038,root+radial*.048+tip*.036,.015,Color("a75b37"),.19,.004)
+			if layer==0 and j%2==1:
+				_wand(root,root+tip*.106,.037,ivory,.11,.007)

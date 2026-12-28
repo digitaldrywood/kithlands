@@ -6,7 +6,7 @@ func eliteFixture(t *testing.T, home, previous string, level int, solo bool) *ca
 	t.Helper()
 	f := contractParty(t, home)
 	if solo {
-		f.Lineup = [3]string{home}
+		f.Lineup = [3]string{"alden"}
 		f.Leader = 0
 		f.Progress.Size = 1
 		f.Progress.HP = [3]int{}
@@ -123,4 +123,33 @@ func eliteWipe(c *campaign, id string) {
 	if c.f.departed() || c.f.foe(id) == nil {
 		c.fail("elite re-entry failed")
 	}
+}
+
+func checkEliteAttire(c *campaign, id, form string) {
+	c.t.Helper()
+	c.f = reloadOrders(c.t, c.f)
+	c.tick("")
+	count := 0
+	for _, item := range c.f.Equipment {
+		if item.Form == form {
+			count++
+			if item.ID != c.f.PaidQuests[id].GearID || c.f.proficiency(c.f.hero(c.f.Lineup[c.f.Leader]), item) != "" {
+				c.fail("wrong trophy")
+			}
+		}
+	}
+	if count != 1 {
+		c.fail("expected exactly one trophy")
+	}
+}
+func walkToFerry(c *campaign) {
+	c.t.Helper()
+	to := point{-6.4, 2.95}
+	for range 50 {
+		if c.f.anchor().dist(to) < .4 {
+			break
+		}
+		eliteWalk(c, to)
+	}
+	c.visit("roads")
 }

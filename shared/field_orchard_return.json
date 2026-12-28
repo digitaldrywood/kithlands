@@ -1,0 +1,57 @@
+{
+ "orchard_return":"rook",
+ "areas":[{"id":"rook_trail_grate_0","story":"rook","name":"Cooling pans","x":-376,"z":-12,"w":17,"d":15},{"id":"rook_trail_grate_1","story":"rook","name":"Vent passage","x":-386,"z":-12,"w":6,"d":4}],"blocks":[],
+ "sites":[
+  {"id":"side_cup_potter","name":"Nimble, kiln keeper","kind":"side","prop":"npc","model":"Miner","story":"rook","x":-401,"z":-25},
+  {"id":"side_cup_chart","name":"Clay register · Sootscar","kind":"side","prop":"treasure","x":22,"z":317},
+  {"id":"side_cup_bluff","name":"Pale clay seam · western bluff","kind":"side","prop":"treasure","x":-63,"z":318},
+  {"id":"side_cup_shale","name":"Red clay seam · eastern shale","kind":"side","prop":"treasure","x":70,"z":323},
+  {"id":"side_cup_test","name":"Sootscar test furnace","kind":"side","prop":"treasure","x":24,"z":329},
+  {"id":"side_cup_kiln","name":"Potter’s kiln","kind":"side","prop":"treasure","story":"rook","x":-426,"z":-21},
+  {"id":"side_cup_cold","name":"Salt bath","kind":"side","prop":"treasure","story":"rook","x":-407,"z":-20},
+  {"id":"side_cup_hot","name":"Kiln coals","kind":"side","prop":"treasure","story":"rook","x":-394,"z":-19},
+  {"id":"side_cup_baths","name":"First cup · baths","kind":"side","prop":"treasure","story":"rook","x":-411,"z":-14.5},
+  {"id":"side_cup_market","name":"First cup · market","kind":"side","prop":"treasure","story":"rook","x":-389,"z":-14.5},
+  {"id":"side_shell_ranger","name":"Vent ranger Mel","kind":"side","prop":"npc","model":"Warden","story":"rook","x":-411,"z":-10},
+  {"id":"side_shell_gate","name":"Whiteback’s pen","kind":"side","prop":"treasure","story":"rook","x":-385,"z":-12},
+  {"id":"side_shell_west","name":"West cooling grate","kind":"side","prop":"treasure","story":"rook","x":-380,"z":-12},
+  {"id":"side_shell_east","name":"East cooling grate","kind":"side","prop":"treasure","story":"rook","x":-372,"z":-12},
+  {"id":"side_shell_plate","name":"Cracked mantle","kind":"side","prop":"treasure","story":"rook","x":-376,"z":-8}
+ ],
+ "patrols":[{"id":"shell_whiteback","name":"Old Whiteback","kind":"wolf","level":10,"bonusHP":97,"livery":"ffe9ca","x":-376,"z":-12,"to_x":-376,"to_z":-12}],
+ "cup":{
+  "id":"side_cup","name":"A Hearth of Their Own","level":8,"previous":"flue_choice","host":"side_cup_potter","xp":68,"reward":"Meet Pip at the night hearth you opened",
+  "hook":"Pip tried drinking from my cup. The handle melted first. Poor mite looked so ashamed. Bring me fireclay from Sootscar and I'll show you how to make one that lasts.",
+  "goal":"Leave the Orchard. Take the Far Roads through Candlefen and Hartwood to Sootscar. Compare both seams and fire a test tile. Bring the good clay back to the kiln, temper a cup and serve Pip.",
+  "chart":{"site":"side_cup_chart","task":"Read the register by Sootscar camp","line":"Two seams run beneath the road. The western cuts yield pale clay, the eastern cuts red. Test both. The grit buys you heat resistance. A little smooth clay holds it together.","choices":["Borrow two sampling tins and a test mould"]},
+  "seams":[
+   {"site":"side_cup_bluff","task":"Excavate pale clay beyond the western patrol","line":"Quartz grains bite your palm. The pale clay cracks when rolled into a thin coil.","choices":["Take a fistful of pale grit"]},
+   {"site":"side_cup_shale","task":"Find red clay past the eastern patrol","line":"A smooth red coil holds its shape, but a piece left by the fire has melted to glass.","choices":["Take the red binding clay"]}
+  ],
+  "test":{"site":"side_cup_test","task":"Fire a test tile south of the camp","line":"The cup needs to survive Pip’s breath and the first knock on the table. You have enough to remake the tile if it cracks.","choices":["Three scoops of red","Two scoops of pale grit and one red","Pure pale grit"],"correct":1,"hint":"Red alone melts. Pale alone cracks. Use mostly pale with a little red."},
+  "kiln":{"site":"side_cup_kiln","task":"Cast the cup near the western orchard","line":"When the cup comes out, read the bands of colour. You need exactly five bands before you can set the glaze. Salt removes two. Coals add three. The cup can hold eight.","choices":["Cast a wide cup with two handles"]},
+  "adjust":[
+   {"site":"side_cup_cold","task":"Cool in salt · subtract two","line":"The salt takes two bands off the glaze. At zero the clay splits. The potter can recast it.","choices":["Dip the cup"]},
+   {"site":"side_cup_hot","task":"Fire over coals · add three","line":"Each pass over the coals adds three bands. A ninth band will melt the glaze. Take it back to the kiln if it breaks.","choices":["Turn the cup over the coals"]}
+  ],
+  "bands":"Glaze bands","broken":"The glaze split. Recast at the kiln.",
+  "deliver":[
+   {"site":"side_cup_baths","task":"Pour at the orchard baths","line":"Pip has been watching the steam trail from the hot springs. Two hands go up as you approach.","choices":["Set the cup on the bath ledge"]},
+   {"site":"side_cup_market","task":"Pour at the night market","line":"Pip has a seat between the soup sellers. A bowl sits untouched, its rim sagging.","choices":["Fill the cup at the soup stall"]}
+  ],
+  "finish":"She won't put it down. Look, she’s asleep with both thumbs through the handles. Come back tonight. The other little ones have orders for you.",
+  "replay":"Call Pip to the hearth","reunion":"Pip raises her cup and taps it twice against yours."
+ },
+ "shell":{
+  "id":"side_shell","name":"Old Whiteback","level":10,"previous":"flue_choice","host":"side_shell_ranger","xp":100,
+  "reward":"A fitted Whiteback mantle","slot":"shoulders","display":"Whiteback mantle","form":"whiteback_mantle",
+  "hook":"I've counted seven dents in that gate. If Whiteback gets out he'll go straight for the warm eggs. I can open the cooling pans for you. Mind the steam.",
+  "goal":"Open the pen east of the market. Lure Whiteback across two different cooling grates by standing on each until he charges. Move sideways before the steam bursts. Break his mantle while he cools.",
+  "start":{"site":"side_shell_gate","task":"Raise the pen gate by the night market","line":"The first grate cools his mantle. The second cracks it. He charges the spot where your leader stood. Be somewhere else when he arrives.","choices":["Raise the gate"]},
+  "hunt":{"site":"side_shell_west","task":"Bait both grates in turn and dodge the steam","line":"Strike the exposed plates before the heat returns.","choices":["Fight"]},
+  "claim":{"site":"side_shell_plate","task":"Lift the cooled shell plates","line":"The outer plates have turned a chalky white. The inner ones are still red.","choices":["Gather the white plates"]},
+  "finish":"See these bands? That's a winter for each one. I'll fit them over your shoulders, oldest first.",
+  "model":"kiln_newt","enemy":"shell_whiteback","marks":["side_shell_west","side_shell_east"],"near":1.9,"radius":2.45,"windup":2.5,"travel":0.85,"interval":2.5,"window":8,"power":8,
+  "cast":"Steam sweep","opening":"Mantle cracked","warning":"Lure him onto a fresh grate and dodge","hit":"Mantle cracked! Break the plates now.","miss":"Steam obscures the pan. Bait the other grate."
+ }
+}

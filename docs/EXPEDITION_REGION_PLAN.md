@@ -83,7 +83,7 @@ This is an example of the resolution required before production. Titles are work
 
 ## Z02 arrival · Four wills
 
-Nim, the flood pilot at Sailcloth Quay, offers and closes each job. All classes and homelands may volunteer. The company shares the decision. Each pays XP once, with no inventory requirement. An old save can begin at the bow. The lantern and timetable are distinct from the level 2 lantern vigil and Moss’s level 9 charter. The boat runs only when the player elects to sail.
+Nim, the flood pilot at Sailcloth Quay, offers and closes the first three jobs. Siv, Kes and Alis hear the winter claims. Leora’s census branches off after the first job. Tobel’s supply run is independent. All classes and homelands may volunteer. The company shares the decision. Each pays XP once, with no inventory requirement. An old save can begin at the bow. The lantern and timetable are distinct from the level 2 lantern vigil and Moss’s level 9 charter. The boat runs only when the player elects to sail.
 
 | Seat and game ID | Gate | Problem and consequence | First base payout |
 |---|---|---|---|
@@ -100,5 +100,9 @@ Nim, the flood pilot at Sailcloth Quay, offers and closes each job. All classes 
 | Z02.11 hind_net | Level 4 after .10 | Pass the west patrol, release the net and coax the lost fawn out. | 27 XP, 5 gold |
 | Z02.12 hind_fog | Level 5 after .11 | Stop the drovers and guide the herd across the east road before the horn signal expires. Restart at the horn if late. | 30 XP, 5 gold |
 | Z02.13 hind_pact | Level 5 after .12 | Assign the timber to an escorted crossing or a pantry. The other service stays closed. | 31 XP, 6 gold |
+| Z02.14 load_coke | Level 6 | Collect dry fuel for the hospice from the Sootscar sieve. A small load attracts one enemy. A full load requires fighting a pair and doubles the goods on all four deliveries. | 38 XP, 7 gold and iron |
+| Z02.15 load_valve | Level 7 after .14 | Recover a brass washer or a complete valve for Tobel’s failing pump. | 42 XP, 8 gold and bandages |
+| Z02.16 load_wick | Level 8 after .15 | Cut a strip of cloth or take the bolt at the wax rack, then roll wicks for Anet’s patients. | 47 XP, 9 gold and sage |
+| Z02.17 load_dose | Level 9 after .16 | Secure a case or chest of medicine for the night ward. | 52 XP, 10 gold and potions |
 
 TestWinterBoat covers both banks and expired attempts. With KITHLANDS_TERN=1 and KITHLANDS_SIDE=1, TestPilotWinterBoat follows Alden and TestPilotTernHealer follows Mira from creation. Voice recording, mid-task abandonment review and unassisted timing remain open.

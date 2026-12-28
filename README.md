@@ -10,6 +10,8 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 The Weir and Ashfall Orchard have extra invitations after local story milestones. You can leave an errand in progress and pick it up again. At level 10 a Stonebreaker can learn to find brittle seams from Linn. A Dusk Knight can follow the sentries’ trail from Elin at dusk.
 
+After the orchard flue decision, return at level 8 to shape a cup for the night hearth. At level 10, challenge Old Whiteback and lure the charge across the grates. The reward is a mantle you can wear.
+
 ## Choose a crossing in Candlefen
 
 At level 3, take the Far Roads ferry and speak to Nim on Sailcloth Quay. Clear the path before you release the brake. If you miss the rescue window, return to the brake and try again. At level 4 choose which bank gets a permanent crossing. Find Siv in Hartwood to follow the trail of the Tern’s missing mast bill. At level 8 the winter key opens a second crossing to either Hartwood or Sootscar. Your choice is permanent.
@@ -19,6 +21,8 @@ After Nim’s first job, look for Leora in Hartwood at level 4. The drovers have
 After the Weir vote, return to Sella at level 8 to raise a downstream alarm. At level 10, Tully offers an optional fight against Hookmaster Dravik. Draw his throw to one piling, dodge and strike. Use the opposite piling on the next throw.
 
 At level 10 each class has a field lesson. Springkeepers trace the source of a dye spill, Field Alchemists listen for glass under pressure, Fen Druids follow hidden roots and Oathkeepers restore shelters where you can earn rested XP.
+
+At level 6 talk to Tobel in Sootscar to supply Starfall Hospice. A small load draws one defender. Take a full load for a harder fight against two and double the supplies.
 
 At level 7 visit Talla at the hill shrine. Survey the channel to reopen the lift, then bring back the marker at level 8. At level 9 you can challenge Vorra in the Sounding Chamber for a choice of compass settings.
 
@@ -626,6 +630,8 @@ Give helpers separate jobs, compare their results in the same scene and
 save each working change in Git.
 
 ### Test a whole adventure without opening a window
+
+For a low-priority full Go suite on a shared computer, use `GOMAXPROCS=1 nice -n 19 make TEST_TIMEOUT=150m test`. The regular `make test` limit stays at 55 minutes. To test a single supply run, use `(cd server && KITHLANDS_LOAD=solo GOMAXPROCS=1 nice -n 19 go test ./cmd/mill_preview -run '^TestPilotWinterLoads$' -count=1 -v)`. Set `KITHLANDS_LOAD=1` for the three-person route. Both start fresh and use temporary saves.
 
 Imagine two heroes are named Oren. One is a tank and the other is a healer. When a monster aims at the healer, which portrait should you click? [Go checks the party slots](server/cmd/mill_preview/field.go) to see who is inside the circle. [Godot reads those slots](godot/battle_focus.gd) and shows [which Oren needs help](docs/EXPEDITION_DELIVERY.md#reading-a-boss-warning). Try both sides of that test from the project folder after importing the Godot project.
 

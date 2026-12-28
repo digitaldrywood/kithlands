@@ -142,6 +142,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initOrchardSide(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initOrchardReturn(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initSwarm(dir); err != nil {
 		return nil, err
 	}
@@ -1341,6 +1344,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			}
 		}
 		f.nativeAppearance(&e.fieldEnemy)
+		if d := f.homelandElites[e.ID]; d != nil && d.Model != "" {
+			e.Model = d.Model
+		}
 		if coat, ok := f.wild.coats[e.ID]; ok && e.Livery == "" {
 			e.Livery = coat.Livery
 			e.Variant = "regional"

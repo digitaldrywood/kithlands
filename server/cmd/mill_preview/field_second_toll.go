@@ -20,6 +20,7 @@ const (
 )
 
 type secondTollDef struct {
+	cargo                                                   winterCargo
 	hind                                                    hindCensus
 	tern                                                    winterBoat
 	walk                                                    ropewalk
@@ -106,6 +107,9 @@ func (f *fieldSession) initSecondToll(dir string) error {
 	if err := f.initRopewalk(dir); err != nil {
 		return err
 	}
+	if err := f.initCargo(dir); err != nil {
+		return err
+	}
 	if err := f.initHind(dir); err != nil {
 		return err
 	}
@@ -142,6 +146,9 @@ func (f *fieldSession) tollGuardActive() bool {
 }
 
 func (f *fieldSession) prepareTollLookout() {
+	if f.Marks[cargoDefense] == 0 {
+		f.endCargo("")
+	}
 	f.prepareSurveyKeeper()
 	for i := range f.Foes {
 		e := &f.Foes[i]

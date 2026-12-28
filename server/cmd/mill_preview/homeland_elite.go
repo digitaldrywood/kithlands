@@ -41,6 +41,8 @@ type eliteAttempt struct {
 }
 
 type homelandElite struct {
+	Model, Slot, Form, Display string
+	Travel                     float64
 	sideBrief
 	Enemy, Warning, Hit, Miss, Cast, Opening string
 	Start, Hunt, Claim                       jobPrompt
@@ -68,6 +70,13 @@ func (f *fieldSession) addHomelandElite(home, previous string, d *homelandElite)
 		if f.place(id).Kind != "side" {
 			return fmt.Errorf("unknown elite landmark %s", id)
 		}
+	}
+	if d.Slot != "" {
+		if d.Display == "" || d.Form == "" {
+			return fmt.Errorf("invalid elite attire %s", d.ID)
+		}
+		a := sideAttire{sideBrief: d.sideBrief, Slot: d.Slot, Form: d.Form, Display: d.Display}
+		d.pay = a.pay
 	}
 	if f.homelandElites == nil {
 		f.homelandElites = map[string]*homelandElite{}
@@ -133,6 +142,9 @@ func (d *homelandElite) hold(f *fieldSession, e *foeState) bool {
 }
 func (d *homelandElite) update(f *fieldSession, e *foeState, dt float64) bool {
 	if e.Remaining > 0 {
+		if d.Travel > 0 {
+			f.approachMark(e, d.Travel, dt, .62)
+		}
 		return false
 	}
 	if e.Trial.Open > 0 {

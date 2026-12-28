@@ -722,24 +722,19 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		if q.TrophySite != nil {
 			continue
 		}
-		if strings.HasPrefix(q.ID, "winter_") {
-			for _, j := range f.secondToll.tern.Jobs {
-				if j.Quest.ID != q.ID {
-					continue
+		if strings.HasPrefix(q.ID, "winter_") || strings.HasPrefix(q.ID, "hind_") || strings.HasPrefix(q.ID, "load_") {
+			id, ok := strings.CutPrefix(q.Action, "use:")
+			if !ok {
+				id = q.Speaker
+			}
+			target := f.place(id)
+			for _, r := range f.wild.Regions {
+				if target.ID != "" && f.inHuntDistrict(r, target.point) {
+					q.Region = r.Name
+					q.Local = f.inHuntDistrict(r, pos)
+					f.routeToWildSite(q, target)
+					break
 				}
-				target := f.place(j.Quest.NPC)
-				if n := f.progress(j.Quest); !q.Offer && !q.Ready && n >= 0 && n < j.Quest.Goal {
-					target = f.place(f.winterStation(j, n).Site)
-				}
-				for _, r := range f.wild.Regions {
-					if f.inHuntDistrict(r, target.point) {
-						q.Region = r.Name
-						q.Local = f.inHuntDistrict(r, pos)
-						break
-					}
-				}
-				f.routeToWildSite(q, target)
-				break
 			}
 			continue
 		}

@@ -45,10 +45,10 @@ Count one minute in one place. A battle on the way to a quest is quest time. A c
 | H01–H09 | 6 core + 4 optional per origin | 90 | 90 |
 | CL01–CL12 | Lessons at 3, 10, 20, 40 and an optional mastery at 60 | 60 | 60 |
 | TR01–TR13 | First useful result, field decision, optional mastery | 39 | 39 |
-| Z01–Z18 | 26 assignments per shared region | 39 | 468 |
-| Total | Named or described work versus reserved capacity | 228 | 657 |
+| Z01–Z18 | 26 assignments per shared region | 43 | 468 |
+| Total | Named or described work versus reserved capacity | 232 | 657 |
 
-**429 regional assignments have no individual brief yet.** The original 215 briefs now have thirteen companions on the Far Roads. Each remaining region has a conflict, side activity, boss or challenge and a packet structure. Author its first three only when the preceding route is understood. These totals include redesigns of existing content. Never add the current journal count on top. Give an overlapping activity like the infirmary and First Aid lesson a single primary ID or genuinely different objectives. Count a choice, its alternate solution and its reload as one assignment.
+**425 regional assignments have no individual brief yet.** The original 215 briefs now have seventeen companions on the Far Roads. Each remaining region has a conflict, side activity, boss or challenge and a packet structure. Author its first three only when the preceding route is understood. These totals include redesigns of existing content. Never add the current journal count on top. Give an overlapping activity like the infirmary and First Aid lesson a single primary ID or genuinely different objectives. Count a choice, its alternate solution and its reload as one assignment.
 
 ## First parallel dispatch
 
@@ -110,7 +110,7 @@ Use Python 3.10+ from the checkout. The Markdown briefs are the source. The expo
 
 ```sh
 python3 scripts/expedition_plan.py --check
-python3 scripts/expedition_plan.py H01.01 H01.02 H01.03 CL01.1 CL06.1 CL09.1 TR12.A TR13.A
+python3 scripts/expedition_plan.py H01.01 H01.02 H01.03 CL01.1 CL06.1 CL09.1 TR12.A TR13.A Z02.06 Z02.14
 python3 scripts/expedition_plan.py > /tmp/kithlands-briefs.csv
 ```
 
