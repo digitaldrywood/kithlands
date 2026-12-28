@@ -769,7 +769,7 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 			if creating || f.creating || attempt > 0 {
 				clock.pause()
 			} else {
-				clock.observe(now, cmd, &frame, f.hero(f.Lineup[f.Leader]).ClassID)
+				clock.observe(now, cmd, &frame, f.hero(f.Lineup[f.Leader]).ClassID, f.playTotals())
 			}
 		}
 		f.holdGuide = cmd.Init

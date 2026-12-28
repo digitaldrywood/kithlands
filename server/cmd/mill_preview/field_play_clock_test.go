@@ -16,7 +16,7 @@ func TestPlayClock(t *testing.T) {
 	p := newPlayClock(&dst, "scripted")
 	f := fieldFrame{Party: []fieldMember{{}}, Level: 2, XP: 5, Gold: 21}
 	tick := func(sec int, c fieldCommand) {
-		p.observe(time.Unix(int64(sec), 0), c, &f, "oath")
+		p.observe(time.Unix(int64(sec), 0), c, &f, "oath", playTotals{})
 	}
 	goEast := fieldCommand{DX: 1}
 	noInput := fieldCommand{}
@@ -57,6 +57,41 @@ func TestPlayClock(t *testing.T) {
 	tick(94, fieldCommand{Init: true})
 	p.pause()
 	if dst.Len() != 0 {
+		t.Fatal(dst.String())
+	}
+}
+
+func TestPlayClockOutcomes(t *testing.T) {
+	var dst strings.Builder
+	p := newPlayClock(&dst, "manual")
+	f := fieldFrame{Party: []fieldMember{{HeroID: "alden", unit: unit{Role: "tank", HP: 10}}}, Level: 14, Gold: 51}
+	f.Pinned = "salt_press"
+	f.Party[0].Tactic.Active = "boss"
+	balance := playTotals{wins: 4, paid: 7, gear: 3, items: 10}
+	tick := func(sec int, action string) {
+		p.observe(time.Unix(int64(sec), 0), fieldCommand{Action: action}, &f, "oath", balance)
+	}
+	tick(0, "target")
+	f.Combat = true
+	f.Gold -= 18
+	balance.items -= 2
+	tick(1, "reply:private-input")
+	f.Party[0].HP = 0
+	balance.wins++
+	tick(2, "")
+	balance.gear++
+	tick(3, "loot:private-input")
+	balance.paid++
+	f.Gold += 19
+	f.Combat = false
+	tick(4, "quest:private-input")
+	p.pause()
+	for _, want := range []string{`hero="alden" role="tank" quest="salt_press"`, `profiles=["boss"`, "starts=1 kills=1 downs=1 handins=1 spent=18 income=19", "gold_delta=1", "source=loot items_delta=0 gear_delta=1", "source=other items_delta=-2"} {
+		if !strings.Contains(dst.String(), want) {
+			t.Fatalf("missing %q in %s", want, dst.String())
+		}
+	}
+	if strings.Contains(dst.String(), "private-input") {
 		t.Fatal(dst.String())
 	}
 }

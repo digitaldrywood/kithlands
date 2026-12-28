@@ -3,23 +3,42 @@ package main
 import (
 	"fmt"
 	"io"
+	"strings"
 	"time"
 )
 
+type playTotals struct {
+	wins, paid, items, gear int
+}
+
+func (f *fieldSession) playTotals() playTotals {
+	totals := playTotals{wins: f.Progress.Wins, paid: len(f.PaidQuests), gear: len(f.Equipment)}
+	for _, n := range f.Goods {
+		totals.items += n
+	}
+	return totals
+}
+
 type playBand struct {
-	class        string
-	party, level int
+	hero, role, quest string
+	profiles          [3]string
+	plans             [3]int
+	class             string
+	party, level      int
 }
 
 type playClock struct {
-	out                       io.Writer
-	mode                      string
-	band                      playBand
-	previous, until           time.Time
-	position                  point
-	fighting                  bool
-	active, combat, travel    time.Duration
-	xp, gold, earned, netGold int
+	out                                         io.Writer
+	mode                                        string
+	band                                        playBand
+	last                                        playTotals
+	alive                                       [3]string
+	downs, kills, fights, quests, spent, income int
+	previous, until                             time.Time
+	position                                    point
+	fighting                                    bool
+	active, combat, travel                      time.Duration
+	xp, gold, earned, netGold                   int
 }
 
 func newPlayClock(out io.Writer, mode string) *playClock {
@@ -30,11 +49,13 @@ func newPlayClock(out io.Writer, mode string) *playClock {
 }
 
 func (p *playClock) flush() {
-	if p.active > 0 {
+	if p.active > 0 || p.earned != 0 || p.quests+p.kills+p.downs+p.fights+p.spent+p.income > 0 {
 		fmt.Fprintf(p.out, "play mode=%s class=%q level=%d party=%d active_ms=%d combat_ms=%d travel_ms=%d xp_delta=%d gold_delta=%d\n", p.mode, p.band.class, p.band.level, p.band.party, p.active.Milliseconds(), p.combat.Milliseconds(), p.travel.Milliseconds(), p.earned, p.netGold)
+		fmt.Fprintf(p.out, "outcome mode=%s hero=%q role=%q quest=%q profiles=%q plans=%v starts=%d kills=%d downs=%d handins=%d spent=%d income=%d\n", p.mode, p.band.hero, p.band.role, p.band.quest, p.band.profiles, p.band.plans, p.fights, p.kills, p.downs, p.quests, p.spent, p.income)
 	}
 	p.active, p.combat, p.travel = 0, 0, 0
 	p.earned, p.netGold = 0, 0
+	p.downs, p.kills, p.fights, p.quests, p.spent, p.income = 0, 0, 0, 0, 0, 0
 }
 
 func (p *playClock) pause() {
@@ -49,13 +70,25 @@ func (c fieldCommand) intentional() bool {
 	return c.DX != 0 || c.DZ != 0 || c.Go || c.Action != "" || c.Target != "" || c.Leader != nil || c.Order != nil || c.Formation != "" || c.TalkPlace != "" || c.InspectLoot != "" || c.ReadStory != "" || c.Fitting != "" || c.Roadmap != ""
 }
 
-func (p *playClock) observe(now time.Time, cmd fieldCommand, frame *fieldFrame, class string) {
+func (p *playClock) observe(now time.Time, cmd fieldCommand, frame *fieldFrame, class string, totals playTotals) {
 	if cmd.Init || cmd.ResumeMenu || cmd.ResumeDrill || frame.Leader < 0 || frame.Leader >= len(frame.Party) {
 		p.pause()
 		return
 	}
-	band := playBand{class, len(frame.Party), frame.Level}
-	at := frame.Party[frame.Leader].point
+	leader := frame.Party[frame.Leader]
+	band := playBand{class: class, party: len(frame.Party), level: frame.Level, hero: leader.HeroID, role: leader.Role, quest: frame.Pinned}
+	var alive [3]string
+	for i, member := range frame.Party {
+		if i >= len(alive) {
+			break
+		}
+		band.profiles[i] = member.Tactic.Active
+		band.plans[i] = member.Tactic.Mode
+		if member.HP > 0 {
+			alive[i] = member.HeroID
+		}
+	}
+	at := leader.point
 	dt := now.Sub(p.previous)
 	if dt <= 0 || dt > 2*time.Second {
 		p.pause()
@@ -66,6 +99,35 @@ func (p *playClock) observe(now time.Time, cmd fieldCommand, frame *fieldFrame, 
 	if !p.fighting && !travel {
 		end = end.Add(-27 * time.Second)
 	}
+	if !p.previous.IsZero() && (end.After(p.previous) || cmd.intentional()) {
+		if !p.fighting && frame.Combat {
+			p.fights++
+		}
+		for i, m := range frame.Party {
+			if i < len(p.alive) && m.HP == 0 && m.HeroID != "" && p.alive[i] == m.HeroID {
+				p.downs++
+			}
+		}
+		p.kills += max(0, totals.wins-p.last.wins)
+		p.quests += max(0, totals.paid-p.last.paid)
+		p.earned += frame.XP - p.xp
+		p.netGold += frame.Gold - p.gold
+		p.spent += max(0, p.gold-frame.Gold)
+		p.income += max(0, frame.Gold-p.gold)
+		if totals.gear != p.last.gear || totals.items != p.last.items {
+			source, _, _ := strings.Cut(cmd.Action, ":")
+			switch source {
+			case "buy", "sell", "loot", "make", "trade", "quest", "gather", "vault", "mail":
+			default:
+				source = "other"
+			}
+			if totals.paid > p.last.paid {
+				source = "quest"
+			}
+			fmt.Fprintf(p.out, "inventory mode=%s level=%d source=%s items_delta=%d gear_delta=%d\n", p.mode, frame.Level, source, totals.items-p.last.items, totals.gear-p.last.gear)
+		}
+	}
+	p.last, p.alive = totals, alive
 	if end.After(p.previous) {
 		duration := min(dt, end.Sub(p.previous))
 		p.active += duration
@@ -73,10 +135,6 @@ func (p *playClock) observe(now time.Time, cmd fieldCommand, frame *fieldFrame, 
 			p.combat += duration
 		} else if travel {
 			p.travel += duration
-		}
-		if !now.After(end) {
-			p.earned += frame.XP - p.xp
-			p.netGold += frame.Gold - p.gold
 		}
 	}
 	if p.band != band || p.active >= 30*time.Second || !end.After(now) {
