@@ -60,7 +60,13 @@ func (f *fieldSession) checkKilnOrder() error {
 	if err := f.checkAntitoxin(); err != nil {
 		return err
 	}
-	return f.checkFerryWeave()
+	if err := f.checkFerryWeave(); err != nil {
+		return err
+	}
+	if err := f.checkStormCloak(); err != nil {
+		return err
+	}
+	return f.checkLoanBrocade()
 }
 
 func (f *fieldSession) kilnQuest() (questDef, bool) {
@@ -70,6 +76,8 @@ func (f *fieldSession) kilnQuest() (questDef, bool) {
 func (f *fieldSession) appendKilnOrder(book []questDef) []questDef {
 	book = f.appendAntitoxin(book)
 	book = f.appendFerryWeave(book)
+	book = f.appendStormCloak(book)
+	book = f.appendLoanBrocade(book)
 	q, eligible := f.kilnQuest()
 	if q.ID == "" {
 		return book
@@ -113,18 +121,27 @@ func (f *fieldSession) appendKilnOrder(book []questDef) []questDef {
 }
 
 func (f *fieldSession) kilnClaims(add func(string, questDef, string, int)) {
+	f.tradeOrderClaims(&f.studiesB.cloak.tradeOrder, add)
+	f.tradeOrderClaims(&f.studiesB.braid.tradeOrder, add)
 	f.tradeOrderClaims(&f.kiln.tradeOrder, add)
 	f.tradeOrderClaims(&f.studiesB.medicine.tradeOrder, add)
 	f.tradeOrderClaims(&f.studiesB.weave.tradeOrder, add)
 }
 
 func (f *fieldSession) kilnCraft(r fieldRecipe) {
+	f.stormCraft(r)
 	f.tradeOrderCraft(&f.kiln.tradeOrder, r)
 	f.tradeOrderCraft(&f.studiesB.medicine.tradeOrder, r)
 	f.tradeOrderCraft(&f.studiesB.weave.tradeOrder, r)
 }
 
 func (f *fieldSession) kilnOption(site fieldSite) (option, bool) {
+	if site.ID == f.studiesB.braid.Post {
+		return f.brocadeOption(site)
+	}
+	if site.ID == f.studiesB.cloak.Post {
+		return f.stormOption(site)
+	}
 	if site.ID == f.studiesB.weave.Post {
 		return f.ferryWeaveOption(site)
 	}
@@ -145,6 +162,12 @@ func (f *fieldSession) kilnOption(site fieldSite) (option, bool) {
 }
 
 func (f *fieldSession) kilnCard() *councilCard {
+	if f.detourHost == f.studiesB.braid.Post {
+		return f.brocadeCard()
+	}
+	if f.detourHost == f.studiesB.cloak.Post {
+		return f.stormCard()
+	}
 	if f.detourHost == f.studiesB.weave.Post {
 		return f.ferryWeaveCard()
 	}
@@ -174,6 +197,14 @@ func (f *fieldSession) kilnCard() *councilCard {
 }
 
 func (f *fieldSession) kilnReply(action string) {
+	if f.detourHost == f.studiesB.braid.Post {
+		f.brocadeReply(action)
+		return
+	}
+	if f.detourHost == f.studiesB.cloak.Post {
+		f.stormReply(action)
+		return
+	}
 	if f.detourHost == f.studiesB.weave.Post {
 		f.ferryWeaveReply(action)
 		return

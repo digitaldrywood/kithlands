@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 28 · The Flooded Mint and the levee refuge
+
+Z03.22–26 complete the 26 Saltglass briefs, bringing the planning total to 267. [The Mint](proofs/expedition-mint-w9vuwE8S/mint.webp) shows the receiving cage, valve, pay handoff and Vell’s warning. The solo vendor Oathkeeper paid the crew without fighting Vell and returned at level 14, 4,880 XP, 140 short of level 15. TestPilotVendorRoad recorded 3,328.8 simulated seconds, 768.6 in combat, 57 encounters, 48% minimum health, no downs and 685 gold. The trio beat Vell in 49.3 seconds and reached customs at level 15 with 5,617 XP in 3,413.3 seconds, 70 encounters, 14% minimum health and no downs. Neither route establishes human playtime.
+
+[Class and trade review](proofs/expedition-levee-d9oHb4vC/levee.webp) shows three glowdew measures, the recovered Candlefen trellis, Sunwash refuge and Mira’s equipped cloak. TestEarnedUtilityJourney ran all six extended paths through the refuge at 4,018.1 simulated seconds and 172 encounters. CL11.2 added 73.9 seconds and CL12.2 added 116.0 seconds. TestFounderStormCloak passed at level 4 after 594.7 seconds including mailing, equipping and reloading. TestFounderBrocade passed at level 7 after 1,034.0 seconds. The TR04.B and TR05.B level 21 and 25 orders remain rehearsals. Rested credit now survives capped kills and a save round trip.
+
+Data validation, balance smoke, filtered make test and the native Sol Oathkeeper creation and reload check passed. The older full run exposed a fifth failure in TestFluePilot. Bramble overlaps the sand bench interaction radius on both routes. Track the repair separately.
+
 ## December 28 · Wick Street, the Sound and the final two homeland returns
 
 H08.09–10 and H09.09–10 bring the last two homeland return pairs into the build. [Browser review](proofs/expedition-homecomings-FBGuwvjm/homecomings.webp) covers the moved Hartwood chart, Iron Grazer, Sol’s wages and Hollow Treasurer, the oil still and the Moon Gate. The Oren pilot finished at 2,178.2 simulated seconds with 95 fights, 63% minimum HP and 1,398 XP. Sol finished at 2,028.6 seconds with 92 fights, 55% minimum HP and 1,428 XP. Both reached level 10 with no downs. The return stories have overlapping travel. Their durations cannot be added to estimate one founder’s playtime.

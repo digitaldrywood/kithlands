@@ -65,6 +65,8 @@ func _blend(z: float) -> float:
 func _elevation(p: Vector2, shore: float, bank: float) -> float:
 	if bank < 0.35:
 		return -0.022
+	if _world.has("mint") and _rectangle(_world.mint).has_point(p):
+		return -.022 - 1.24 * shore
 	var ridge := smoothstep(0.35, 9.0, bank)
 	var slope := _growth.get_noise_2dv(p)
 	if p.y >= 646.:
@@ -97,6 +99,14 @@ func sheltered(at: Vector3) -> bool:
 
 
 func _floor_zones(corner: Vector2, points: PackedVector3Array, districts: PackedVector2Array, colors: PackedColorArray) -> void:
+	if _world.has("mint") and _rectangle(_world.mint).intersects(Rect2(corner, Vector2.ONE * TILE)):
+		var bounds := _rectangle(_world.mint)
+		var slate := Color("67767b").srgb_to_linear()
+		for index in points.size():
+			var p := points[index]
+			if bounds.has_point(Vector2(p.x, p.z)):
+				districts[index] = Vector2(1.5, -2.)
+				colors[index] = Color(slate.r, slate.g, slate.b, colors[index].a)
 	for room: Dictionary in _passages._galleries.values():
 		var pose: Transform3D = room.pose
 		var center := pose * Vector3(17., 0., -7.)
@@ -218,6 +228,9 @@ func _station(site: Dictionary) -> void:
 		return
 	if site.id == "salt_clerk":
 		preload("res://wild_salt.gd").customs(self, site)
+	if site.id.begins_with("toll_pier_mint_"):
+		preload("res://wild_mint.gd").place(self, site)
+		return
 	if site.id.begins_with("toll_pier_sound_"):
 		preload("res://wild_sound.gd").place(self, site)
 		return
@@ -521,6 +534,8 @@ func _wilds(corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
 	for i in 15:
 		for j in 15:
 			var p := corner + Vector2(i + rng.randf(), j + rng.randf()) * (TILE / 15.0)
+			if _world.has("mint") and _rectangle(_world.mint).has_point(p):
+				continue
 			if contains(scatter, p):
 				continue
 			var bank := 100.0

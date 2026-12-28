@@ -1,0 +1,30 @@
+{
+  "storm_cloak":"vale",
+  "areas":[], "blocks":[], "patrols":[],
+  "sites":[{"id":"order_post_storm","name":"Lan, storm tailor","kind":"work_order","prop":"npc","model":"Weaver","x":-54,"z":-24}],
+  "quest":{
+    "id":"first_shower","name":"Before the Next Shower","npc":"warden","level":21,"icon":"robe","partyGuide":"Solo · Tailoring 3",
+    "description":"Elin • Jory says he can tell which cloak leaks from the way a guard stands. He’s usually right. Make one I’d be proud to issue, then help Lan decide where to pitch the next watch shelter. She’s on Westwind Road below the farm.",
+    "objective":"Sew a Storm cloak at the camp workbench with two rolls of flax linen and Dewheart.",
+    "to":"bench","goal":2,"gold":24,"xp":87,
+    "readyLine":"Jory’s standing straight again. A string of names has gone up on the duty board. First time in my life anyone’s asked for a night watch.",
+    "returnNote":"Report the new watch shelter to Elin in Hearthvale.",
+    "benefit":"Keep the cloth cloak and open a watch shelter for your company.",
+    "coda":"Lan hangs a dry blanket by the door."
+  },
+  "recipe":"guild_storm_cloak","post":"order_post_storm","prior":"watch_lining",
+  "training":"Return to camp to relearn Tailoring and train to rank 3.",
+  "linen":"flaxlinen","herbalism":"Herbalism","price":32,
+  "spin":"Spin two rolls of flax linen at the camp workbench. Bram sells flax and mint.",
+  "sample":"Dewheart · %d/%d different herbs · %s",
+  "buy":"Commission a lining · 2 linen and %d gold",
+  "quote":"Lan draws a finger along a dark seam. “Dewheart, boiled down. If you’re short, I can sell you a lining and we’ll finish it here. The cloth is yours either way.”",
+  "visit":"Choose a lookout with Lan on Westwind Road",
+  "forecast":"Next watch · %s. Lan points west. “The night patrol freezes in a damp cloak by the well. If the air stays dry, the boat crews could use some shade at the jetty. Pick one place to keep staffed. I can spare a roll of linen if it’s the right shelter for the forecast.”",
+  "routes":[
+    {"site":"well","name":"Barley Lane rain shelter","forecast":["Rain","Storm","Mist"]},
+    {"site":"jetty","name":"Sedge jetty shade awning","forecast":["Breeze","Fair"]}
+  ],
+  "result":"Lan puts the shelter on the watch rota.",
+  "spare":"Lan hands you a spare roll of linen."
+}

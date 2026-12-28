@@ -218,7 +218,16 @@ func (f *fieldSession) inkCard() *councilCard {
 		if c.Clue == "" {
 			c.Clue = l.Opened
 		}
-		add("sail", "Sail to "+f.place(dest).Name+" · Free")
+		add("sail", "Sail to "+f.place(dest).Name+" · Free"+f.crossingBraid(false))
+		if site.ID == l.End && f.brocadeSupplier(q) {
+			b := &f.studiesB.braid
+			c.Clue += " " + b.Shop
+			if f.Gold >= b.Price {
+				add(f.brocadeQuote(q), fmt.Sprintf(b.Buy, b.Price))
+			} else {
+				c.Question = fmt.Sprintf(b.PriceHint, b.Price)
+			}
+		}
 	}
 	return c
 }
@@ -235,13 +244,23 @@ func (f *fieldSession) inkReply(c *councilCard, action string) {
 		return
 	}
 	f.detourHost = ""
+	if site == l.End && f.brocadeSupplier(q) && verb == f.brocadeQuote(q) {
+		b := &f.studiesB.braid
+		if f.Gold >= b.Price && f.near(f.place(site)) && !f.inBattle() {
+			f.Gold -= b.Price
+			f.give(b.Cloth, 1)
+			f.questItem("broker:"+q.ID, 1)
+			f.Progress.Message = b.Paid
+		}
+		return
+	}
 	if verb == "sail" {
 		dest := l.End
 		if site == l.End {
 			dest = l.Start
 		}
 		f.warpInFormation(f.place(dest).point)
-		f.Progress.Message = "Arrived at " + f.place(dest).Name
+		f.Progress.Message = "Arrived at " + f.place(dest).Name + f.crossingBraid(true)
 		return
 	}
 	if !ok {

@@ -766,6 +766,7 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	showSupply := f.recoverSupply(e, &p)
 	f.reedDrop(e.ID, &p)
 	f.soundDrop(e, &p)
+	f.mintDrop(e, &p)
 	f.salvageQuest(e, &p)
 	f.evidenceDrop(e, &p)
 	f.huntLoot(e, spec.Boss || (f.Rescue.Active && stage.Elite && stage.Patrol == e.ID), &p)
@@ -890,6 +891,7 @@ func (f *fieldSession) basicSpec(e fieldEnemy) foeSpec {
 func (f *fieldSession) combatSpec(e fieldEnemy) foeSpec {
 	spec := f.basicSpec(e)
 	f.soundSpec(e.ID, &spec)
+	f.mintSpec(e.ID, &spec)
 	if e.ID == rushCrown {
 		spec.Phases = f.secondToll.reeds.wide
 		if f.Marks[rushNet] == 2 {
@@ -984,7 +986,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		e.HP, e.Chasing = 0, false
 		return
 	}
-	if f.reedDormant(e.ID) {
+	if f.mintDormant(e.ID) || f.reedDormant(e.ID) {
 		return
 	}
 	if e.HP == 0 && strings.HasPrefix(e.ID, "load_") {
@@ -1276,6 +1278,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				}
 			}
 		}
+		f.mintImpact(e, cast, exposed)
 		if caught == 0 && dodged != 0 {
 			for j := range f.Progress.Size {
 				if dodged&(1<<j) != 0 && f.Progress.HP[j] > 0 {

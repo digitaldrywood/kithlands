@@ -83,7 +83,7 @@ func wildRoadSites(t *testing.T, f *fieldSession) map[string]string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"wilderness", "crossing", "sunwash", "pier_supply", "hind", "reed_crown", "orchard_return", "garden_return", "lodge_return", "pines_return", "salt_reach", "salt_arrival", "salt_dive", "salt_house", "tide_return", "gallery_return", "stag", "floe", "salt_works", "fen_return", "cloister_return", "ballad", "salt_sound", "springhead", "glasscase"} {
+	for _, name := range []string{"wilderness", "crossing", "sunwash", "pier_supply", "hind", "reed_crown", "orchard_return", "garden_return", "lodge_return", "pines_return", "salt_reach", "salt_arrival", "salt_dive", "salt_house", "tide_return", "gallery_return", "stag", "floe", "salt_works", "fen_return", "cloister_return", "ballad", "salt_sound", "salt_mint", "springhead", "glasscase", "seedbed", "shelter"} {
 		files = append(files, filepath.Join(fieldShared, "field_"+name+".json"))
 	}
 	expected := map[string]string{}
@@ -131,7 +131,9 @@ func TestWildRoads(t *testing.T) {
 			t.Errorf("blocked site %s at %v => %v", s.ID, s.point, p)
 		}
 		origin := start
-		if f.wild.Reach.inside(s.point) {
+		if f.inMint(s.point) {
+			origin = f.place(mintReturn)
+		} else if f.wild.Reach.inside(s.point) {
 			origin = f.place("salt_back")
 		}
 		if s.ID != origin.ID && len(f.mesh.route(origin.point, s.point)) == 0 {

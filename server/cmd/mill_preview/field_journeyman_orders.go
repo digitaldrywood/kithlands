@@ -10,6 +10,8 @@ import (
 )
 
 type journeymanOrders struct {
+	braid    loanBrocadeOrder
+	cloak    stormCloakOrder
 	medicine antitoxinOrder
 	weave    ferryWeaveOrder
 }
@@ -21,6 +23,14 @@ type tradeOrder struct {
 }
 
 func (f *fieldSession) initJourneymen(dir string) error {
+	b := &f.studiesB.braid
+	if err := f.loadTradeOrder(dir, "loan_brocade", b, &b.tradeOrder); err != nil {
+		return err
+	}
+	c := &f.studiesB.cloak
+	if err := f.loadTradeOrder(dir, "storm_cloak", c, &c.tradeOrder); err != nil {
+		return err
+	}
 	l := &f.studiesB.medicine
 	if err := f.loadTradeOrder(dir, "antitoxin", l, &l.tradeOrder); err != nil {
 		return err
@@ -61,7 +71,16 @@ func (f *fieldSession) checkTradeOrder(l *tradeOrder) error {
 	}
 	l.pattern = f.economy.Recipes[i]
 	r := l.pattern
-	if r.Level != 2 || f.place(q.To).Kind != r.Station || f.material(r.Output).ID == "" || !slices.ContainsFunc(f.workshopLessons.Orders, func(a workshopLesson) bool { return a.Quest.ID == l.Prior && a.pattern.Profession == r.Profession }) {
+	rank, output := 2, f.material(r.Output).ID != ""
+	if l == &f.studiesB.cloak.tradeOrder {
+		rank, output = 3, r.fittedOutput != nil
+	}
+	prior := slices.ContainsFunc(f.workshopLessons.Orders, func(a workshopLesson) bool { return a.Quest.ID == l.Prior && a.pattern.Profession == r.Profession })
+	if l == &f.studiesB.braid.tradeOrder {
+		prior = l.Prior == f.inkLesson.Quest.ID && r.Profession == f.inkLesson.ink.Profession
+		output = r.fittedOutput != nil
+	}
+	if r.Level != rank || f.place(q.To).Kind != r.Station || !output || !prior {
 		return fmt.Errorf("invalid predecessor or recipe for %q", q.ID)
 	}
 	return nil
@@ -119,12 +138,15 @@ func (f *fieldSession) tradeOrderClaims(l *tradeOrder, add func(string, questDef
 		if f.Marks["accepted:"+q.ID] == 0 || f.done(q.ID) || f.Marks[q.Event] >= q.Goal || f.Marks["base:"+q.ID] > 0 {
 			continue
 		}
+		if f.Marks[q.Event] > 0 && l == &f.studiesB.cloak.tradeOrder {
+			continue
+		}
 		if f.Marks[q.Event] > 0 && f.count(r.Output) > 0 {
 			add(r.Output, q, "", 1)
 			continue
 		}
 		recipe := ""
-		if eligible && current.ID == q.ID && f.near(f.place(q.To)) {
+		if l != &f.studiesB.braid.tradeOrder && eligible && current.ID == q.ID && f.near(f.place(q.To)) {
 			recipe = r.ID
 			if len(f.craftOrders("craft:"+r.ID)) > 0 {
 				recipe = "keep:" + recipe
@@ -155,7 +177,7 @@ func (f *fieldSession) tradeOrderCraft(l *tradeOrder, r fieldRecipe) {
 }
 
 func (f *fieldSession) journeymanPost(id string) bool {
-	return id != "" && (id == f.kiln.Post || id == f.studiesB.medicine.Post || id == f.studiesB.weave.Post)
+	return id != "" && (id == f.kiln.Post || id == f.studiesB.braid.Post || id == f.studiesB.cloak.Post || id == f.studiesB.medicine.Post || id == f.studiesB.weave.Post)
 }
 
 func (f *fieldSession) tradeOrderAt(l *tradeOrder) (questDef, bool) {

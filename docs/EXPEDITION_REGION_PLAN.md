@@ -27,7 +27,7 @@ Use 18 shared regions as a **target total**, including extensions to current loc
 | Z17 Last Orchard | 53–60 | The first fire is failing. Seed a hundred small hearths or keep the original burning. | Collect living coals in hostile weather | D12 Hearth of Ash |
 | Z18 Mouth of the River | 55–60 | A drowned city surfaces. Decide who gets to return, then visit the changed settlements. | Resolve earlier choices even for a late recruit | Finale, optional capstones A01–A03 |
 
-D01 and D02 deepen existing locations. D03–D12 are proposals for distinct expeditions. W01–W06 are roaming threats, each with a solo avoidance route, a readable patrol, a guaranteed first-clear keepsake and a repeatable material reward. A01 is a three-front defense of the new city, A02 a rescue with an optional no-loss challenge, A03 an expedition through a failing dam where the player chooses which wing to sacrifice. Each gets its own objectives, checkpoints and ending. Reuse the [existing boss and craft briefs](EXPEDITION_CLASSIC_AUDIT.md) for D08 and the kiln. Existing Crownwater and Black Flood runs retain their own levels and flags.
+D01 and D02 deepen existing locations. D03 takes crews below Saltglass to recover wages from a crooked mint. D04–D12 are proposals for distinct expeditions. W01–W06 are roaming threats, each with a solo avoidance route, a readable patrol, a guaranteed first-clear keepsake and a repeatable material reward. A01 is a three-front defense of the new city, A02 a rescue with an optional no-loss challenge, A03 an expedition through a failing dam where the player chooses which wing to sacrifice. Each gets its own objectives, checkpoints and ending. Reuse the [existing boss and craft briefs](EXPEDITION_CLASSIC_AUDIT.md) for D08 and the kiln. Existing Crownwater and Black Flood runs retain their own levels and flags.
 
 ## What to assign to a regional author
 
@@ -143,3 +143,8 @@ The western households and the workers at the eastern pans both have a stake in 
 | Z03.19 salt_moth | Level 13 after .18 | Hunt the beacon moth or lead it inland with the honey jar. | 151 XP, 16 gold |
 | Z03.20 salt_cove | Level 13 after .19 | Inspect the castaway box and rig the spare capstan for the next crossing. | 155 XP, 16 gold |
 | Z03.21 salt_tax | Optional group hunt at level 14 after .20 | Face the Bow Tax with the chain set by the crew. Recover the prize from his body. | 208 XP, 24 gold and Linn’s ring |
+| Z03.22 salt_tender | Level 14 after .20 | Take Linn’s light pay down the cage. Weigh it and match the blank. | 176 XP, 16 gold |
+| Z03.23 salt_sluices | Level 14 after .22 | Divert one supply to the press. Stop Vell healing or narrow his hammer strike. | 184 XP, 18 gold |
+| Z03.24 salt_payroll | Level 14 after .23 | Reconcile the death roll with the stamp and reclaim the crew’s pay. | 202 XP, 21 gold |
+| Z03.25 salt_coiner | Optional group fight at level 15 after .24 | Evade the press and recover Vell’s stamp. | 245 XP, 29 gold and a collar choice |
+| Z03.26 salt_wages | Level 14 after .24 | Pay the sickroom or the kitchen first. Neither requires killing Vell. | 175 XP, 26 gold and a passage to Saffron |

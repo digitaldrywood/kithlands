@@ -14,6 +14,7 @@ type rootTrail struct {
 }
 type seedbedLesson struct {
 	fieldRoute
+	Tide               tideRoot
 	Marks, Beds        []string
 	Patterns           [][]int
 	Saved              string
@@ -31,6 +32,9 @@ func loadSeedbed(f *fieldSession, dir string) (classUtility, error) {
 	}
 	if len(l.Marks) != 3 || len(l.Patterns) != 3 || len(l.Beds) != 3 || len(l.Steps[3].Choices) != 3 || len(l.Trails) != 2 || f.place(l.Fork.Site).Kind != "utility" || len(l.Fork.Choices) != 2 || len(l.Follow.Choices) != 1 || len(l.Take.Choices) != 1 {
 		return classUtility{}, fmt.Errorf("invalid seedbed")
+	}
+	if err := l.Tide.check(f); err != nil {
+		return classUtility{}, err
 	}
 	for i, p := range l.Patterns {
 		if len(p) != 3 || !slices.Contains(p, 0) || !slices.Contains(p, 1) || !slices.Contains(p, 2) {
@@ -90,6 +94,9 @@ func (l *seedbedLesson) root(f *fieldSession, q questDef, site string) utilitySt
 
 func (l *seedbedLesson) stop(f *fieldSession, q questDef, site string) utilityStop {
 	if f.done(q.ID) {
+		if s := l.Tide.stop(f, q, site); s.Site != "" {
+			return s
+		}
 		return l.root(f, q, site)
 	}
 	s := l.step(f, q)
@@ -138,6 +145,10 @@ func (l *seedbedLesson) forage(f *fieldSession, s utilityStop, choice int) {
 func (l *seedbedLesson) resolve(f *fieldSession, q questDef, s utilityStop, choice int) {
 	f.questItem(q.Event+":turn", 1)
 	if f.done(q.ID) {
+		if s.Value < 10 {
+			l.Tide.resolve(f, q, s, choice)
+			return
+		}
 		l.forage(f, s, choice)
 		return
 	}

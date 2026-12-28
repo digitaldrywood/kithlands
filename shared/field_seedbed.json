@@ -9,7 +9,12 @@
     {"id":"utility_seedbed_rise","name":"Root at Hunters’ Rise","kind":"utility","x":39,"z":24},
     {"id":"utility_seedbed_hollow","name":"Root at Mossy Hollow","kind":"utility","x":29,"z":35},
     {"id":"utility_seedbed_reed","name":"Root at Silver Reed Shrine","kind":"utility","x":36,"z":58},
-    {"id":"utility_seedbed_gate","name":"Root at Rose Arbour","kind":"utility","x":65,"z":34}
+    {"id":"utility_seedbed_gate","name":"Root at Rose Arbour","kind":"utility","x":65,"z":34},
+    {"id":"utility_seedbed_tide","name":"Tess’s driftwood trellis","kind":"utility","wild":true,"x":11,"z":166},
+    {"id":"utility_seedbed_wreck","name":"Roots under the Cricket","kind":"utility","wild":true,"x":-66,"z":155},
+    {"id":"utility_seedbed_chapel","name":"Roots at the drowned chapel","kind":"utility","wild":true,"x":73,"z":164},
+    {"id":"utility_seedbed_pearl","name":"Pearl Cut vine","kind":"utility","wild":true,"x":-74,"z":129},
+    {"id":"utility_seedbed_teeth","name":"Widow’s Teeth vine","kind":"utility","wild":true,"x":74,"z":193}
   ],
   "class":"bloom",
   "quest":{
@@ -19,7 +24,7 @@
     "returnNote":"Bring the new shoot to Tess at Sunspool Farm.",
     "readyLine":"There’s that little curl in the leaf. Wait till you taste one roasted. We used to keep the seeds in hollows under the roots. Try the forked oak in Hawthorn Glen. The roots there run almost to the marsh.",
     "benefit":"Reveal two root paths to buried seed jars. Planting still requires Farming.",
-    "coda":"The cloister squash grows again. Follow the forked oak in Hawthorn Glen toward Hunters’ Rise or Mossy Hollow to uncover the seed jars."
+    "coda":"The cloister squash grows again. Follow the forked oak in Hawthorn Glen toward Hunters’ Rise or Mossy Hollow to uncover the seed jars. In Candlefen, look for a stray vine east of Sailcloth Quay."
   },
   "steps":[
     {"site":"utility_seedbed_granary","action":"Open the seed jar","objective":"Examine the seed jar east of Tess.","question":"The jar is packed with dust. A root has grown through the lid and curled around a clay token.","clue":"One side of the token shows water. The other shows a narrow crack of light.","choices":["Lift the root without breaking it"]},
@@ -37,6 +42,23 @@
   "fork":{"site":"utility_seedbed_oak","action":"Read the forked roots","question":"Two pale roots leave the oak. One disappears south under Hunters’ Rise. The other runs to Mossy Hollow.","clue":"Trace each root once to reveal its buried jar.","choices":["Trace the root to Hunters’ Rise","Trace the root to Mossy Hollow"]},
   "follow":{"action":"Follow a marked root","question":"The ground lifts in a long low ridge. Bronze leaves point toward {name}.","clue":"Follow the leaves {direction} for about {distance} m.","choices":["Uncover the next mark"]},
   "take":{"action":"Recover a seed jar","question":"A clay jar lies under a mat of leaves.","clue":"{item}. The old gardeners left these here for the next planting.","choices":["Take the seeds"]},
+  "tide":{
+    "quay":"utility_seedbed_tide","forks":["utility_seedbed_wreck","utility_seedbed_chapel"],"ends":["utility_seedbed_pearl","utility_seedbed_teeth"],
+    "branch":{"action":"Read the tide roots","clue":"Tess’s sister grew squash here before the sea came in. Living roots bend. Salt kills the brittle ones.","choices":["Follow the west root to the wreck","Follow the east root to the chapel"]},
+    "readings":["At the old trellis the west root bends around your finger. The east root crumbles.","At the old trellis the east root bends around your finger. The west root crumbles."],
+    "trace":{"action":"Separate the root threads","clue":"Follow the thread that holds its shape without breaking.","choices":["Trace the upper thread","Trace the lower thread"]},
+    "signs":["The upper thread snaps as the tide comes in. The lower one stretches like a bowstring.","The lower thread snaps under a shell. The upper one stretches like a bowstring."],
+    "answers":[[0,1,1],[1,0,1]],
+    "save":{"action":"Free the vine","question":"Three gold squashes knock against a board. A fishing net has caught the vine just above the root.","clue":"Leave the growing tip intact. The net has a loose knot under the board.","choices":["Cut through the stem","Untie the knot and lift the net"]},
+    "miss":"That would cost Tess the vine. Look again.",
+    "lead":{"action":"Read the trellis again","clue":"Look for the living thread at the fork, then free the vine at the end.","choices":["Follow the marks"]},
+    "next":["Go west to the wreck of the Cricket. Trace the living root there, then turn north to Pearl Cut.","Go east to the drowned chapel. Trace the living root there, then turn south to Widow’s Teeth."],
+    "supply":{"action":"Collect Tess’s share","question":"Return to the trellis east of Sailcloth Quay. The boat hands have saved two squashes for you.","clue":"Take them home for the pot or keep the seeds for planting. Your harvests can earn fresh seeds here.","choices":["For cooking • {item}","For planting • {item}","Decide later"]},
+    "crop":"pumpkin","threshold":6,
+    "wait":{"action":"Check the seed tin","question":"Tess keeps a tally of the new crop on the trellis.","clue":"Harvest {left} more golden squash on your farm for another packet. Bought squash won’t count.","choices":["Leave the tin"]},
+    "collect":{"action":"Take the new seeds","question":"A paper twist with your name on it hangs from the trellis.","clue":"{item}. Harvest six more golden squash for the next packet.","choices":["Take the packet"]},
+    "rewards":[{"item":"pumpkin","quantity":2},{"item":"pumpkin_seed","quantity":2},{"item":"pumpkin_seed","quantity":1}]
+  },
   "trails":[
     {"via":"utility_seedbed_rise","site":"utility_seedbed_gate","item":"blossom_seed","quantity":2},
     {"via":"utility_seedbed_hollow","site":"utility_seedbed_reed","item":"sunroot_seed","quantity":2}

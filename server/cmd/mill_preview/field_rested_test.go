@@ -168,3 +168,42 @@ func TestRestedShelf(t *testing.T) {
 		}
 	}
 }
+
+func TestRestedCapKeepsUnspentCredit(t *testing.T) {
+	f := fresh(t)
+	id := f.Lineup[0]
+	top := f.rules.Levels[14]
+	f.awardXP(top - 5)
+	track := f.Masteries[id]
+	track.Rested = 11*restUnit + 317
+	f.Masteries[id] = track
+	if earned, bonus := f.grantXP(3, 14); earned != 3 || bonus != 2 {
+		t.Fatal("last kill", earned, bonus)
+	}
+	const left = 9*restUnit + 317
+	check := func() {
+		t.Helper()
+		if f.level() != 15 || f.restedView(id) != (restedView{}) || f.Masteries[id].Rested != left {
+			t.Fatal("rested bank changed at cap", f.level(), f.restedView(id), f.Masteries[id].Rested)
+		}
+	}
+	check()
+	f = reloadOrders(t, f)
+	f.settleRest(time.Unix(f.RestedAt+86400, 0))
+	check()
+	if earned, bonus := f.grantXP(1300, 15); earned != 1300 || bonus != 0 {
+		t.Fatal("capped kill", earned, bonus)
+	}
+	f = reloadOrders(t, f)
+	check()
+	if f.Masteries[id].Training != top+1300 || f.Progress.XP != top+1300 {
+		t.Fatal("lost overflow")
+	}
+	f.rules.Levels = append(f.rules.Levels[:15:15], top+1200, top+2600)
+	if f.heroLevel(id) != 16 || f.restedView(id).RestedXP != 9 {
+		t.Fatal("wrong overflow projection")
+	}
+	if earned, bonus := f.grantXP(11, 16); earned != 11 || bonus != 9 || f.Masteries[id].Rested != 317 {
+		t.Fatal("wrong reserve released", earned, bonus, f.Masteries[id].Rested)
+	}
+}

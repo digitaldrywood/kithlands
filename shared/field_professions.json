@@ -78,6 +78,8 @@
     {"id":"sealhide","name":"Sealed hide","icon":"armor","value":16,"description":"River hide brushed with root gold. Used in expedition cloaks.","rarity":"epic"}
   ],
   "effects": {
+    "Ferry guard": {"armor":4,"duration":180},
+    "Ferry aim": {"power":4,"duration":180},
     "Woodsmoke trout": {"power":2,"duration":105},
     "Resin coat": {"armor":3,"duration":135},
     "Hearth loaf": {"armor":8,"duration":210},
@@ -100,6 +102,7 @@
     {"id":"brocade_arrow","name":"Ashwing braid","output":"ashwing_ring_1","quality":3,"station":"craft","profession":"Enchanting","level":2,"needs":{"weircloth":1,"ironink":1},"description":"Bind an attacker’s ring with brocade."},
     {"id":"brocade_tear","name":"Moondrop braid","output":"moondrop_ring_1","quality":3,"station":"craft","profession":"Enchanting","level":2,"needs":{"weircloth":1,"ironink":1},"description":"Wind brocade around a healer’s ring."},
     {"id":"guild_riverhide","name":"Cure river hide","output":"riverhide","station":"craft","profession":"Leatherworking","level":1,"needs":{"trout":1,"sage":1},"description":"Prepare trout skin for supple armor. One hide per batch."},
+    {"id":"guild_storm_cloak","name":"Storm cloak","output":"moondrop_cloak","quality":2,"station":"craft","profession":"Tailoring","level":3,"needs":{"flaxlinen":2,"dewheart":1},"description":"Healer · Moondrop set. Spin two rolls from flax and mint. Gather different herbs to find Dewheart for the waterproof seam."},
     {"id":"guild_flaxlinen","name":"Spin flax linen","output":"flaxlinen","station":"craft","profession":"Tailoring","level":1,"needs":{"flax":1,"mint":1},"description":"Weave mint-scented linen for robes and linings."},
     {"id":"guild_ironink","name":"Grind iron ink","output":"ironink","station":"craft","profession":"Enchanting","level":1,"needs":{"iron":1,"sage":1},"description":"Prepare ink for an enchanted trinket. Socketing and enchanting also train this trade."},
     {"id":"guild_mireoil","name":"Distill reed oil","output":"mireoil","station":"alchemy","profession":"Alchemy","level":1,"needs":{"reed":1,"mint":1},"description":"Extract an oil for waterproofing hides and brewing tonics."},

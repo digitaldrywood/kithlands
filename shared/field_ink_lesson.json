@@ -20,7 +20,7 @@
     "objective":"Grind iron ink at the camp workbench and keep the batch.",
     "returnNote":"Tell Old Tor in Whispering Hollow which rune you saved.",
     "readyLine":"I saw it from my window. So did the boatman, judging by the racket he made tying up. Here, he left your fare with me. You and your crew ride free.",
-    "benefit":"Free passage between Kingfisher and Pilgrim’s Crossing",
+    "benefit":"Free passage between Kingfisher and Pilgrim’s Crossing. Rank 2 enchanters can buy weir brocade at Pilgrim’s mooring.",
     "coda":"A coil of fresh rope hangs from each mooring."
   },
   "vendor":"market",

@@ -1,0 +1,418 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
+const (
+	mintPrefix   = "toll_pier_mint_"
+	mintLift     = mintPrefix + "lift"
+	mintReturn   = mintPrefix + "return"
+	mintStart    = "salt_tender"
+	mintValve    = "mint:valve"
+	mintWages    = "mint:wages"
+	mintWarden   = "mint_warden"
+	mintSeizer   = "mint_seizer"
+	mintCalled   = "mint:called"
+	mintCooldown = "mint:cool"
+)
+
+type saltMint struct {
+	Mint struct {
+		fieldRect
+		Name string
+	}
+	Jobs                                                                                           []mintJob
+	Quay, Leave, Ride, Slot, Crystal, Below, Above, Need, Closed, Again, Warn, Crack, Recover, Dry string
+	Salvage, Paths, Stamps, Payments                                                               []string
+	Refund, Debit, Respawn                                                                         int
+	Narrow                                                                                         float64
+	Phases                                                                                         []fieldPhase
+	vented                                                                                         []fieldPhase
+}
+
+type mintJob struct {
+	riverJob
+	Alternate riverStep
+}
+
+func (f *fieldSession) initSaltMint(dir string) error {
+	b, err := os.ReadFile(filepath.Join(dir, "field_salt_mint.json"))
+	if err != nil {
+		return err
+	}
+	d := &f.secondToll.mint
+	if err = json.Unmarshal(b, d); err != nil {
+		return err
+	}
+	if len(d.Jobs) != 5 || d.Mint.Name == "" || d.Slot == "" || d.Below == "" || d.Above == "" || d.Need == "" || d.Leave == "" || d.Ride == "" || d.Quay == "" || d.Again == "" || d.Closed == "" || d.Warn == "" || d.Crack == "" || d.Recover == "" || d.Dry == "" || d.Refund < 1 || d.Debit < 1 || d.Respawn < 1 || len(d.Salvage) != 2 || len(d.Paths) != 2 || len(d.Stamps) != 3 || len(d.Payments) != 2 || len(d.Phases) != 3 || d.Narrow <= 0 || d.Phases[2].Radius <= d.Narrow {
+		return fmt.Errorf("incomplete Mint")
+	}
+	d.vented = slices.Clone(d.Phases)
+	d.vented[2].Radius -= d.Narrow
+	for i, p := range d.Phases {
+		if p.Name == "" || p.Release == "" || p.Windup <= 0 || p.Radius <= 0 || p.Interval <= 0 || p.Frequency < 1 || p.Levy.Warning == "" || p.Levy.Aim != [3]string{"threat", "mana", "self"}[i] || p.Threshold <= 0 || i > 0 && p.Threshold >= d.Phases[i-1].Threshold {
+			return fmt.Errorf("invalid die %d", i)
+		}
+	}
+	prev := "salt_cove"
+	for i, id := range []string{mintStart, "salt_sluices", "salt_payroll", "salt_coiner", "salt_wages"} {
+		j := &d.Jobs[i]
+		q := &j.Quest
+		if len(j.Steps) != [5]int{2, 3, 2, 2, 2}[i] || q.ID != id || q.Level != [5]int{14, 14, 14, 15, 14}[i] || q.Name == "" || q.Description == "" || q.ReturnNote == "" || q.ReadyLine == "" || q.Benefit == "" || q.Gold < 0 || q.XP <= 0 {
+			return fmt.Errorf("invalid Mint job %s", id)
+		}
+		q.After, q.Goal, q.Event = prev, len(j.Steps), "mint:"+id
+		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
+		if i != 3 {
+			prev = id
+		}
+	}
+	return f.mergeRealms(realmLayer{"mint", b})
+}
+
+func (f *fieldSession) inMint(at point) bool { return f.secondToll.mint.Mint.inside(at) }
+
+func (f *fieldSession) checkSaltMint() error {
+	d := &f.secondToll.mint
+	for _, item := range []string{d.Crystal, d.Salvage[0], d.Salvage[1]} {
+		if f.material(item).ID == "" {
+			return fmt.Errorf("missing mint reward %s", item)
+		}
+	}
+	if f.place(mintLift).Kind != "toll" || f.place(mintReturn).Kind != "toll" || !f.inMint(f.place(mintReturn).point) || f.inMint(f.place(mintLift).point) {
+		return fmt.Errorf("missing receiving cage")
+	}
+	for i, j := range d.Jobs {
+		host := f.place(j.Quest.NPC)
+		if host.Kind != "npc" || f.inMint(host.point) != (i > 0) {
+			return fmt.Errorf("missing assayer %s", host.ID)
+		}
+		steps := j.Steps
+		if i == 1 {
+			steps = append(slices.Clip(steps), j.Alternate)
+		}
+		for _, s := range steps {
+			site := f.place(s.Site)
+			if !strings.HasPrefix(s.Site, mintPrefix) || site.Kind != "toll" || !f.inMint(site.point) || s.Task == "" || s.Line == "" || s.Correct < 0 || s.Correct >= len(s.Choices) || len(s.Choices) > 2 {
+				return fmt.Errorf("invalid press station %s", s.Site)
+			}
+		}
+	}
+	for id, level := range map[string]int{mintWarden: 15, mintSeizer: 14} {
+		if !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == id && p.Level == level && f.inMint(p.point) }) {
+			return fmt.Errorf("absent mint patrol %s", id)
+		}
+	}
+	q := d.Jobs[3].Quest
+	if q.Keepsake == nil || q.Keepsake.Name == "" || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || f.economy.Drops.QuestSlots[q.ID] != "" && f.economy.Drops.QuestSlots[q.ID] != d.Slot {
+		return fmt.Errorf("invalid assayer reward")
+	}
+	f.economy.Drops.QuestSlots[q.ID] = d.Slot
+	return nil
+}
+
+func (f *fieldSession) mintDirection(row *journalEntry, pos point) bool {
+	inside := f.inMint(pos)
+	if !strings.HasPrefix(row.ID, "salt_") {
+		if !inside {
+			return false
+		}
+		row.Local = false
+		row.via(f.place(mintReturn))
+		return true
+	}
+	id, ok := strings.CutPrefix(row.Action, "use:")
+	if !ok {
+		id = row.Speaker
+	}
+	if !strings.HasPrefix(id, mintPrefix) && !strings.HasPrefix(id, "mint_") || id == mintLift {
+		if !inside {
+			return false
+		}
+		row.Local = false
+		row.Region = f.almanac.Places["reach"].Name
+		row.via(f.place(mintReturn))
+		return true
+	}
+	row.Region = f.secondToll.mint.Mint.Name
+	row.Local = inside
+	if f.wild.Reach.inside(pos) {
+		row.via(f.place(mintLift))
+	} else if !inside {
+		f.routeToWildSite(row, f.place("salt_back"))
+	}
+	return true
+}
+
+func (f *fieldSession) mintStep(i, n int) riverStep {
+	d := &f.secondToll.mint
+	j := d.Jobs[i]
+	s := j.Steps[n]
+	if i == 1 && n == 1 && f.Marks[mintValve] == 2 {
+		return j.Alternate
+	}
+	if i == 3 && n == 0 {
+		if k := f.Marks[mintValve]; k == 1 || k == 2 {
+			s.Line = d.Paths[k-1] + " " + s.Line
+		}
+	}
+	if i == 4 && n == 0 {
+		s.Line = d.Stamps[f.mintLedger()] + " " + s.Line
+	}
+	return s
+}
+
+func (f *fieldSession) mintLedger() int {
+	switch f.Marks[diveRuling] {
+	case 1:
+		return 0
+	case 2:
+		return 1
+	}
+	return 2
+}
+
+func (f *fieldSession) mintBook(book []questDef) []questDef {
+	d := &f.secondToll.mint
+	for i, j := range d.Jobs {
+		q := j.Quest
+		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
+			continue
+		}
+		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
+			q.To, q.Objective = q.NPC, q.ReturnNote
+			if k := f.Marks[mintWages]; i == 4 && (k == 1 || k == 2) {
+				q.ReadyLine += " " + d.Payments[k-1]
+			}
+		} else {
+			s := f.mintStep(i, n)
+			q.To, q.Objective = s.Site, s.Task
+			if i == 4 {
+				q.Description += " " + d.Stamps[f.mintLedger()]
+			}
+		}
+		book = append(book, q)
+	}
+	return book
+}
+
+func (f *fieldSession) mintCurrent(id string) (int, int) {
+	for i, j := range f.secondToll.mint.Jobs {
+		q := j.Quest
+		if !f.done(q.After) || f.done(q.ID) || f.Marks["accepted:"+q.ID] == 0 {
+			continue
+		}
+		if n := f.progress(q); n < q.Goal && f.mintStep(i, n).Site == id {
+			return i, n
+		}
+	}
+	return -1, 0
+}
+
+func (f *fieldSession) mintAccess() bool {
+	q := f.secondToll.mint.Jobs[0].Quest
+	return f.done(q.After) && f.activeLevel() >= q.Level && (f.done(q.ID) || f.Marks["accepted:"+q.ID] > 0)
+}
+
+func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+	d := &f.secondToll.mint
+	c.Quest, c.Question = d.Mint.Name, site.Name
+	switch site.ID {
+	case mintLift:
+		if !f.mintAccess() {
+			c.Clue = d.Need
+			add("leave", d.Leave)
+		} else {
+			c.Clue = d.Ride
+			add("descend", d.Below)
+		}
+		return c
+	case mintReturn:
+		c.Clue = d.Ride
+		add("ascend", d.Above)
+		if f.done(d.Jobs[4].Quest.ID) {
+			add("quay", d.Quay)
+		}
+		return c
+	case d.Jobs[3].Steps[0].Site:
+		if f.done(d.Jobs[3].Quest.ID) {
+			c.Clue = d.Warn
+			if left := f.Marks[mintCooldown] - int(f.Elapsed); left > 0 {
+				c.Question = fmt.Sprintf(d.Closed, left)
+			} else if f.Marks[mintCalled] == 0 {
+				add("again", d.Again)
+				return c
+			}
+			add("leave", d.Leave)
+			return c
+		}
+	}
+	i, n := f.mintCurrent(site.ID)
+	if i < 0 {
+		return nil
+	}
+	j := d.Jobs[i]
+	s := f.mintStep(i, n)
+	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
+	if i == 2 && n == 0 && f.Marks["mint:roll"] == 0 && f.foe(mintSeizer) != nil {
+		c.Clue = s.Task
+		add("leave", d.Leave)
+		return c
+	}
+	if s.Retry != "" && f.Marks["retry:"+site.ID] > 0 {
+		c.Question = s.Retry
+	}
+	for k, label := range s.Choices {
+		add(fmt.Sprintf("%d:%d", n, k), label)
+	}
+	return c
+}
+
+func (f *fieldSession) mintReply(site, verb string) {
+	f.detourHost = ""
+	d := &f.secondToll.mint
+	switch verb {
+	case "leave":
+		return
+	case "ascend", "descend", "quay":
+		dest := mintLift
+		if verb == "descend" {
+			if !f.mintAccess() {
+				return
+			}
+			dest = mintReturn
+		} else if verb == "quay" {
+			dest = "salt_out"
+		}
+		f.warpInFormation(f.place(dest).point)
+		f.Progress.Message = f.place(dest).Name
+		return
+	case "again":
+		f.mintCall()
+		return
+	}
+	i, n := f.mintCurrent(site)
+	if i < 0 {
+		return
+	}
+	j := d.Jobs[i]
+	q := j.Quest
+	s := f.mintStep(i, n)
+	k := 0
+	if strings.HasSuffix(verb, ":1") {
+		k = 1
+	}
+	switch {
+	case i == 0 && n == 1:
+		f.questItem("mint:wheel", 1)
+		f.prepareMint()
+	case i == 1 && n == 0:
+		f.questItem(mintValve, k+1)
+	case i == 3:
+		if n == 0 {
+			f.questItem(q.Event, 1)
+			f.mintCall()
+		} else {
+			f.Progress.Message = d.Warn
+		}
+		return
+	case i == 4 && n == 0:
+		f.questItem(mintWages, k+1)
+	case k != s.Correct:
+		f.questItem("retry:"+s.Site, 1)
+		f.Progress.Message = s.Retry
+		return
+	case i == 4 && n == 1:
+		if award := f.Marks[mintWages]; award == 1 || award == 2 {
+			f.give(d.Salvage[award-1], 1)
+		}
+	}
+	f.questItem(q.Event, 1)
+	f.Progress.Message = q.ReturnNote
+	if n+1 < q.Goal {
+		f.Progress.Message = f.mintStep(i, n+1).Task
+	}
+}
+
+func (f *fieldSession) mintCall() {
+	f.questItem(mintCalled, 1)
+	f.revivePatrol(mintWarden)
+	f.Progress.Message = f.secondToll.mint.Warn
+}
+
+func (f *fieldSession) mintDormant(id string) bool {
+	return id == mintWarden && f.Marks[mintCalled] == 0 || id == "mint_cutlet" && f.Marks["mint:wheel"] != 0
+}
+
+func (f *fieldSession) prepareMint() {
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if f.mintDormant(e.ID) {
+			e.HP, e.Chasing, e.Returning = 0, false, false
+			if f.Target == e.ID {
+				f.Target = ""
+			}
+		}
+	}
+}
+
+func (f *fieldSession) mintSpec(id string, s *foeSpec) {
+	if id != mintWarden {
+		return
+	}
+	d := &f.secondToll.mint
+	s.Phases = d.Phases
+	if f.Marks[mintValve] == 2 {
+		s.Phases = d.vented
+	}
+}
+
+func (f *fieldSession) mintImpact(e *foeState, cast string, exposed int) {
+	if e.ID != mintWarden {
+		return
+	}
+	d := &f.secondToll.mint
+	if cast != d.Phases[0].Name && cast != d.Phases[1].Name {
+		return
+	}
+	if exposed == 0 {
+		amount := min(e.HP-1, max(1, e.MaxHP*d.Refund/100))
+		e.HP -= amount
+		f.Progress.Message = fmt.Sprintf(d.Crack, amount)
+	} else if f.Marks[mintValve] == 1 {
+		f.Progress.Message = d.Dry
+	} else {
+		amount := min(e.MaxHP-e.HP, max(1, e.MaxHP*d.Debit/100)*exposed)
+		e.HP += amount
+		f.events = append(f.events, fieldEvent{Actor: e.ID, Target: e.ID, Kind: "mend", Amount: -amount})
+		f.Progress.Message = fmt.Sprintf(d.Recover, amount)
+	}
+	f.dirty = true
+}
+
+func (f *fieldSession) mintDrop(e *foeState, p *lootPile) {
+	if e.ID == mintSeizer {
+		if i, n := f.mintCurrent(f.secondToll.mint.Jobs[2].Steps[0].Site); i == 2 && n == 0 {
+			f.questItem("mint:roll", 1)
+		}
+		return
+	}
+	if e.ID != mintWarden || f.Marks[mintCalled] == 0 {
+		return
+	}
+	d := &f.secondToll.mint
+	delete(f.Marks, mintCalled)
+	f.Marks[mintCooldown] = int(math.Ceil(f.Elapsed)) + d.Respawn
+	q := d.Jobs[3].Quest
+	if !f.done(q.ID) && f.progress(q) == 1 && f.Marks["accepted:"+q.ID] > 0 {
+		f.questItem(q.Event, 1)
+	}
+	p.Items = append(p.Items, f.lootMaterial(d.Crystal, 2))
+}

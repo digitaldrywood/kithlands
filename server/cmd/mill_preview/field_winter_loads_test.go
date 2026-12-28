@@ -206,6 +206,10 @@ func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
 					if mode != "solo" && c.v.Level >= 14 {
 						pilotSaltSound(p, true, path, 4)
 					}
+					if os.Getenv("KITHLANDS_MINT") == "1" {
+						pilotMint(p, path, mode != "solo")
+						p.checkpoint("Paid shift")
+					}
 				}
 			}
 			p.visit("salt_back")

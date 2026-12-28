@@ -7,6 +7,7 @@ import (
 
 type shelterLesson struct {
 	fieldRoute
+	Levee                      leveeShelter
 	Tones, Refuges             []string
 	Crossed, Returned, Welcome string
 	Open, Stay                 utilityStop
@@ -22,6 +23,9 @@ func loadShelter(f *fieldSession, dir string) (classUtility, error) {
 	}
 	if !slices.Equal(l.Tones, []string{"high", "low"}) || len(l.Refuges) != 3 || len(l.Open.Choices) != 1 || len(l.Stay.Choices) != 1 || len(l.Steps[0].Choices) != 2 {
 		return classUtility{}, fmt.Errorf("invalid shelter lesson")
+	}
+	if err := l.Levee.check(f); err != nil {
+		return classUtility{}, err
 	}
 	for i, id := range l.Refuges {
 		if f.place(id).Kind != "utility" || slices.Contains(l.Refuges[:i], id) {
@@ -42,7 +46,7 @@ func (l *shelterLesson) stepIndex(f *fieldSession, q questDef) int {
 func (l *shelterLesson) stop(f *fieldSession, q questDef, site string) utilityStop {
 	if f.done(q.ID) {
 		if !slices.Contains(l.Refuges, site) {
-			return utilityStop{}
+			return l.leveeStop(f, q, site)
 		}
 		s := l.Open
 		s.Value = 10
@@ -72,6 +76,10 @@ func (l *shelterLesson) stop(f *fieldSession, q questDef, site string) utilitySt
 
 func (l *shelterLesson) resolve(f *fieldSession, q questDef, s utilityStop, choice int) {
 	if f.done(q.ID) {
+		if s.Site == l.Levee.House || slices.Contains(l.Levee.Bells, s.Site) {
+			l.leveeReply(f, q, s, choice)
+			return
+		}
 		if s.Value == 10 {
 			f.questItem(q.Event+":"+s.Site, 1)
 			f.questItem("pilgrim_refuges", 1)

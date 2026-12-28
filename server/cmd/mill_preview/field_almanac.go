@@ -167,7 +167,7 @@ func (f *fieldSession) skyReport() skyReport {
 	onRoad := false
 	if id == "" {
 		id = "vale"
-		if f.wild.Reach.inside(f.anchor()) {
+		if f.inMint(f.anchor()) || f.wild.Reach.inside(f.anchor()) {
 			id = "reach"
 		} else if f.wild.Delta.Sunwash.inside(f.anchor()) {
 			id = "delta"

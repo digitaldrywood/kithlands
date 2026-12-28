@@ -971,6 +971,21 @@ void fragment(){
 			ROUGHNESS=mix(ROUGHNESS,district_chips.a,grit_mask*.46*(1.-sheen));
 			ROUGHNESS=mix(ROUGHNESS,.15,film);
 			SPECULAR=mix(SPECULAR,.55,film);
+			if (UV2.y < -1.5) {
+				vec2 blocks = position.xz * vec2(.88, 1.38);
+				blocks.x += .5 * mod(floor(blocks.y), 2.);
+				vec2 joints = abs(fract(blocks) - .5);
+				float edge = max(joints.x, joints.y) + .038 * (detail - .5);
+				float mortar = smoothstep(.462, .502, edge);
+				float bevel = smoothstep(.39, .465, edge) * (1. - mortar);
+				float wear = fract(dot(floor(blocks), vec2(.382, .721)));
+				ALBEDO *= (.81 + .38 * wear + .22 * bevel) * (1. - .63 * mortar);
+				float seam = abs(abs(position.x) - 2.46);
+				float inlay = 1. - smoothstep(.048, .082, seam);
+				ALBEDO = mix(ALBEDO, vec3(.36, .172, .067) * grains, inlay);
+				ROUGHNESS = mix(.52, .29, stain) + .26 * mortar;
+				SPECULAR = .48;
+			}
 		}
 		if(vale){
 			vec4 blade=texture(scatter,position.xz*.28+.018*stain);

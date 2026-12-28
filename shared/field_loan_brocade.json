@@ -1,0 +1,30 @@
+{
+ "loan_brocade":"vale","areas":[],"blocks":[],"patrols":[],
+ "sites":[{"id":"order_post_braid","name":"Nell, ferry quartermaster","kind":"work_order","prop":"npc","model":"Courier","x":-10,"z":-32.8}],
+ "quest":{
+  "id":"borrowed_band","name":"A Ring on a String","npc":"hermit","level":25,"icon":"gem","partyGuide":"Solo · Enchanting 2",
+  "description":"Tor • The guards and the bow crew share a skiff. They can’t agree whose ring to hang on the prow. Nell will lend you both to inspect. You’ll need a length of weir brocade and a pot of iron ink for the one you choose. Bring the other back untouched.",
+  "objective":"Choose a loaned ring from Nell on Reed Run.",
+  "to":"bench","goal":2,"gold":35,"xp":112,
+  "readyLine":"I can hear them singing from here. They used to make that crossing in silence, all eyes on the water. Keep the one you bound on the prow.",
+  "returnNote":"Report to Tor at Whispering Hollow.",
+  "benefit":"The first crossing after each dawn gives your party a ferry blessing for three minutes.",
+  "coda":"Nell knots the ring to the prow with a short blue cord."
+ },
+ "recipe":"brocade_guard","arrow":"brocade_arrow","prior":"faded_ferry","post":"order_post_braid","cloth":"weircloth","price":58,
+ "shop":"The crew sells spare brocade here. Take it to camp with iron ink for an enchanted ring.",
+ "buy":"Buy one length of weir brocade · %d gold","priceHint":"A length of brocade costs %d gold.","paid":"The pilot cuts a length of brocade from the bolt.",
+ "training":"Return to camp and train Enchanting to rank 2.",
+ "ink":"Grind iron ink at camp with iron and sage. Bram sells both.",
+ "source":"Weave weir brocade or pay %d gold at Pilgrim’s mooring.",
+ "visit":"Review the binding with Nell at Reed Run.",
+ "offer":"Nell slips two rings off a string. “One used to close a shield strap. The other was made to sit on an archer’s thumb. Pick one. We can always change our minds before you set the ink.”",
+ "swap":"Put the ring back and inspect the other",
+ "mismatch":"The pattern would cover the notch. Choose the braid that fits this ring.",
+ "cancel":"Lift the tracing and keep the old mark",
+ "seal":"Replace the old mark · 1 iron ink and 1 weir brocade",
+ "choices":[
+  {"name":"Guard’s ring","clue":"There’s a shield cut into the band. Its rim is beveled to meet a broad square knot.","pattern":"Lay out the Weirguard braid","preview":"The square knot covers the old shield. Set the ink to give the ferry party four extra armor on its first crossing each day.","effect":"Ferry guard"},
+  {"name":"Archer’s thumb ring","clue":"A feather points down the thumb rest. A heavy knot would foul the string.","pattern":"Lay out the Ashwing braid","preview":"The fine braid replaces the old feather. Set the ink to give the ferry party four extra power on its first crossing each day.","effect":"Ferry aim"}
+ ]
+}

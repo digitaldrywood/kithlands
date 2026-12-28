@@ -7,7 +7,10 @@
     {"id":"utility_shelter_hollow","name":"The roadside litter","kind":"utility","x":25,"z":35},
     {"id":"utility_shelter_hill","name":"Honeyhill refuge","kind":"utility","x":-48,"z":-45},
     {"id":"utility_shelter_step","name":"Orchard Steps refuge","kind":"utility","x":-58,"z":8},
-    {"id":"utility_shelter_quarry","name":"Quarry refuge","kind":"utility","x":58,"z":-26}
+    {"id":"utility_shelter_quarry","name":"Quarry refuge","kind":"utility","x":58,"z":-26},
+    {"id":"utility_shelter_levee","name":"Broken Levee refuge","kind":"utility","wild":true,"x":-5,"z":578},
+    {"id":"utility_shelter_bath","name":"Bathhouse bell","kind":"utility","wild":true,"x":-59,"z":590},
+    {"id":"utility_shelter_bluff","name":"Gannet bell","kind":"utility","wild":true,"x":54,"z":591}
   ],
   "class":"oath",
   "quest":{
@@ -17,7 +20,7 @@
     "returnNote":"Tell Elin in Hearthvale why the handbells left the shrine.",
     "readyLine":"I owe the boatman an apology. A bell’s precious little use on a rail when someone’s lying hurt on the road. Here’s my seal. Show it at the old refuges. They’ll put you up for the night.",
     "benefit":"Reopen three pilgrim shelters where the party can earn rested XP.",
-    "coda":"The handbells hang beside the shrine stretcher. Open the refuges at Honeyhill, Orchard Steps and Starfall Quarry to rest while away."
+    "coda":"The handbells hang beside the shrine stretcher. Open the refuges at Honeyhill, Orchard Steps and Starfall Quarry to rest while away. In Sunwash, take the bells south to the Broken Levee."
   },
   "steps":[
     {"site":"utility_shelter_rail","action":"Read the bell rail","objective":"Inspect the rail at the north edge of Silver Reed Shrine.","question":"An empty stretcher frame leans against the rail. The inscription reads, “The high bell asks for hands. The low bell calls the boat.” Wheel tracks lead north. A single crutch mark points west.","clue":"Trace both paths before deciding what happened.","choices":["Follow the wheel to Briarwild","Follow the crutch to Ferry Landing"]},
@@ -31,6 +34,18 @@
   "tones":["high","low"],
   "crossed":"The bearers lift the litter. The boatman waves them down to the landing.",
   "returned":"The caretaker puts away his lock. The bells knock together as he lifts the stretcher onto its hooks.",
+  "levee":{
+    "house":"utility_shelter_levee","bells":["utility_shelter_bath","utility_shelter_bluff"],
+    "offer":{"action":"Check the refuge roll","question":"“Five missing,” says the keeper. “I can send a boat and a litter. You’ve got bells. Find out who needs which.”","clue":"Check the Drowned Bathhouse to the west and Gannet Bluff to the east. Bring both households back to open the refuge.","choices":["Take the bells","Leave the bells"]},
+    "wait":{"action":"Read the refuge roll","question":"The keeper has left a cot at the door for the bearers.","choices":["Fold the roll"]},
+    "leads":["Look for a bell stand west at the Drowned Bathhouse and another east at Gannet Bluff.","Follow the road east past the refuge to the south side of Gannet Bluff.","Follow the road west past the refuge to the southwest corner of the Drowned Bathhouse."],
+    "stories":["A fisher lies on a sailcloth sling. The steps down to the water have collapsed.","The last stretch of road is underwater. Someone’s waving a scarf from the end of a jetty."],
+    "counts":["Two travellers, sisters.","Three travellers, a father and his twins."],
+    "post":{"action":"Read the rescue marks","clue":"The high bell calls the litter bearers. The low bell brings the boat. Each crew can make one rescue.","choices":["Ring high for the bearers","Ring low for the boat","Wait and read the marks again"]},
+    "mistakes":["The boatman points to the broken steps. Call the bearers.","The bearers turn back at the flood. Call the boat."],
+    "assign":{"action":"Lay out the bedrolls","objective":"Both households are safe. Return to the Broken Levee between the two bells.","question":"Bathhouse • {west} Bluff • {east}","clue":"Keep each household together. The alcove has two beds. The loft has three. Who takes the alcove?","choices":["The bathhouse family","The bluff family","Check the roll later"]},
+    "split":"Someone would have to sleep apart. Put the pair in the alcove and the three in the loft."
+  },
   "refuges":["utility_shelter_hill","utility_shelter_step","utility_shelter_quarry"],
   "open":{"action":"Show Elin’s seal","question":"A red cord holds the shutter closed. Someone inside asks who sent you.","clue":"Open this shelter as a rest stop for the company.","choices":["Present the watch seal"]},
   "stay":{"action":"Visit the pilgrim shelter","question":"Dry blankets lie ready beside the hearth.","clue":"Keep the Oathkeeper in the lead and log out beside the shelter to earn rested XP for the active party. Leave combat before resting.","choices":["Thank the keeper"]},

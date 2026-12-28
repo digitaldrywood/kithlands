@@ -30,10 +30,12 @@ func orderTrial(t *testing.T, f *fieldSession, key string, dst any, l *tradeOrde
 	f.warp(f.place("camp").point)
 	f.commerce("trade:learn:" + l.pattern.Profession)
 	f.questItem("done:"+l.Prior+"_"+hero, 1)
-	if _, ok := f.tradeOrderQuest(l); ok {
-		t.Fatal("rank one accepted")
+	for rank := 1; rank < l.pattern.Level; rank++ {
+		if _, ok := f.tradeOrderQuest(l); ok {
+			t.Fatal("early trade offer", rank)
+		}
+		f.gainTrade(l.pattern.Profession, 5)
 	}
-	f.gainTrade(l.pattern.Profession, 5)
 	q, ok := f.tradeOrderQuest(l)
 	f.warp(f.place(q.NPC).point)
 	if !ok || !f.questAction("quest:accept:"+q.ID) {

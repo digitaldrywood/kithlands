@@ -24,6 +24,8 @@ After Nim’s first job, look for Leora in Hartwood at level 4. The drovers have
 
 Take the launch at Saffron Quay to [Saltglass Reach](docs/proofs/expedition-saltglass-3f6HYn4W/saltglass.webp). Tamsin needs help reading the drowned customs records. Check your air before working a submerged station. The pumps refill your flask. At level 12 you can publish the names or negotiate amnesty.
 
+At level 14, ask Linn about the coin after investigating the hidden cove. Ride the cage to the [Saltglass Mint](docs/proofs/expedition-mint-w9vuwE8S/mint.webp). Edda can shut down one half of the press. Pick the west valve to stop Vell healing or the east to give yourself more room to dodge. You can pay the crew and go home without challenging him.
+
 If you need experience before the verdict, talk to Maud on Chain Walk after inspecting the press. Follow the torn cloth to [Lanternhook](docs/proofs/expedition-lanternhook-DM46lMEg/lanternhook.webp). Ren takes help on the eastern salt pans from level 11. You can use your own catch and gathered materials or recover stock from the work sites.
 
 Once the ferryhand has eaten, look for Dory on Wick Street. Clear the south road before you carry a coal. Your signal at the fork decides which landing the night crew serves permanently. Rest at the Dry Court cot before heading south to Linn. The Bow Tax is an optional group hunt at level 14. You can lure the beacon moth away with honey and leave after checking the castaway box.

@@ -118,7 +118,7 @@ func _garden(c: Carving, prop: MeshInstance3D, mat: Material, id: String) -> voi
 
 
 func _refuge(c: Carving, prop: MeshInstance3D, mat: Material, id: String) -> void:
-	if id in ["utility_shelter_hill", "utility_shelter_step", "utility_shelter_quarry"]:
+	if id in ["utility_shelter_hill", "utility_shelter_step", "utility_shelter_quarry", "utility_shelter_levee"]:
 		for side in [-1., 1.]:
 			c.slab(Vector3(0, 1.54, .407 * side), Vector3(2.46, .116, 1.22), "845245", 0, .666 * side)
 			for z in [-.676, .676]:

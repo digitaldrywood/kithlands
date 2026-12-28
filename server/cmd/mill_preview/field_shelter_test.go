@@ -85,7 +85,7 @@ func TestShelterRest(t *testing.T) {
 
 func TestShelterPatrolClearance(t *testing.T) {
 	f := fresh(t)
-	for _, id := range []string{"utility_shelter_hill", "utility_shelter_step", "utility_shelter_quarry"} {
+	for _, id := range []string{"utility_shelter_hill", "utility_shelter_step", "utility_shelter_quarry", "utility_shelter_levee"} {
 		site := f.place(id)
 		for _, patrol := range f.world.Patrols {
 			end := point{X: patrol.ToX, Z: patrol.ToZ}

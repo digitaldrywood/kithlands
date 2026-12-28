@@ -91,7 +91,7 @@ def main():
     ]:
         expected.update(f"{key}{i:02d}.{s}" for i in range(1, count + 1) for s in suffixes)
     expected.update(f"Z02.{i:02d}" for i in range(1, 27))
-    expected.update(f"Z03.{i:02d}" for i in range(1, 22))
+    expected.update(f"Z03.{i:02d}" for i in range(1, 27))
     actual = {row[0] for row in items}
     require(expected == actual and len(items) == len(actual), f"Duplicate or missing IDs. Check {expected ^ actual}")
     require(all(all(row) for row in items), "Empty brief field")

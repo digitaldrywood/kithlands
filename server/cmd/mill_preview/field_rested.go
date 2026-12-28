@@ -36,6 +36,9 @@ func (f *fieldSession) restArea() string {
 	if f.departed() || f.Contract != nil || f.Casting.Remaining > 0 || f.gathering != "" {
 		return ""
 	}
+	if name := f.stormRest(); name != "" {
+		return name
+	}
 	if name := f.sideRest(); name != "" {
 		return name
 	}
@@ -87,6 +90,9 @@ func (f *fieldSession) settleRest(now time.Time) {
 	credit := min(restUnit, min(away, restUnit)*r.PerDay)
 	for _, id := range f.Lineup[:f.Progress.Size] {
 		span := int64(f.restedView(id).RestedCap)
+		if span == 0 {
+			continue
+		}
 		t := f.Masteries[id]
 		t.Rested = min(span*restUnit, t.Rested+span*credit)
 		f.Masteries[id] = t
@@ -101,8 +107,5 @@ func (f *fieldSession) restAfterKill(id string, base, limit int) (int, int64) {
 	// Bonus training cannot overflow into mentoring benched heroes.
 	room := f.rules.Levels[len(f.rules.Levels)-1] - t.Training - base
 	bonus := max(0, min(base, limit, f.restedView(id).RestedXP, room))
-	if room <= bonus {
-		return bonus, 0
-	}
 	return bonus, t.Rested - int64(bonus)*restUnit
 }

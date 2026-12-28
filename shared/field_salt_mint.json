@@ -1,0 +1,94 @@
+{
+ "mint":{"name":"The Flooded Mint","x":0,"z":910,"w":153,"d":128},
+ "areas":[
+  {"id":"mint_sump","name":"The Receiving Cage","kind":"clearing","district":"mint","x":0,"z":864,"w":28,"d":20,"wild":true},
+  {"id":"mint_fall","name":"The Silver Run","kind":"road","district":"mint","x":0,"z":887,"w":9,"d":36,"wild":true},
+  {"id":"mint_cut","name":"Blank House","kind":"clearing","district":"mint","x":0,"z":902,"w":26,"d":24,"wild":true},
+  {"id":"mint_channel","name":"The Culvert","kind":"road","district":"mint","x":0,"z":901,"w":96,"d":8,"wild":true},
+  {"id":"mint_west","name":"Settling Room","kind":"clearing","district":"mint","x":-48,"z":900,"w":26,"d":26,"wild":true},
+  {"id":"mint_east","name":"Steam Room","kind":"clearing","district":"mint","x":48,"z":900,"w":26,"d":26,"wild":true},
+  {"id":"mint_return_pipe","name":"Return Pipe","kind":"road","district":"mint","x":-48,"z":920,"w":8,"d":30,"wild":true},
+  {"id":"mint_feed_pipe","name":"Feed Pipe","kind":"road","district":"mint","x":48,"z":920,"w":8,"d":30,"wild":true},
+  {"id":"mint_beam","name":"Counterwalk","kind":"road","district":"mint","x":0,"z":931,"w":100,"d":8,"wild":true},
+  {"id":"mint_throat","name":"Hammer Throat","kind":"road","district":"mint","x":0,"z":924,"w":12,"d":36,"wild":true},
+  {"id":"mint_coiner","name":"The Last Press","kind":"clearing","district":"mint","x":0,"z":950,"w":39,"d":32,"wild":true}
+ ],
+ "blocks":[],
+ "sites":[
+  {"id":"toll_pier_mint_lift","kind":"toll","name":"Mint diving cage","prop":"Planks","x":7,"z":817,"wild":true},
+  {"id":"toll_pier_mint_return","kind":"toll","name":"Cage to the Sound","prop":"Planks","x":0,"z":858,"wild":true},
+  {"id":"mint_edda","kind":"npc","race":"brin","name":"Edda, assayer","prop":"npc","x":8,"z":865,"wild":true},
+  {"id":"mint_camp","kind":"rest","name":"Assayer’s bunk","prop":"Kettle","x":-8,"z":865,"wild":true},
+  {"id":"toll_pier_mint_weigh","kind":"toll","name":"Receiver’s pan","prop":"Planks","x":-6,"z":873,"wild":true},
+  {"id":"toll_pier_mint_cast","kind":"toll","name":"Blanking wheel","prop":"Planks","x":6,"z":896,"wild":true},
+  {"id":"toll_pier_mint_split","kind":"toll","name":"Twin sluice","prop":"Planks","x":-5,"z":897,"wild":true},
+  {"id":"toll_pier_mint_west","kind":"toll","name":"Settling valve","prop":"Planks","x":-54,"z":895,"wild":true},
+  {"id":"toll_pier_mint_east","kind":"toll","name":"Boiler valve","prop":"Planks","x":54,"z":895,"wild":true},
+  {"id":"toll_pier_mint_test","kind":"toll","name":"Trial die","prop":"Planks","x":0,"z":912,"wild":true},
+  {"id":"toll_pier_mint_writ","kind":"toll","name":"West pay roll","prop":"Planks","x":-43,"z":931,"wild":true},
+  {"id":"toll_pier_mint_stamp","kind":"toll","name":"East pay stamp","prop":"Planks","x":43,"z":931,"wild":true},
+  {"id":"toll_pier_mint_horn","kind":"toll","name":"Master’s chain","prop":"Planks","x":0,"z":927,"wild":true},
+  {"id":"toll_pier_mint_dais","kind":"toll","name":"The Last Press","prop":"Planks","x":0,"z":962,"wild":true},
+  {"id":"toll_pier_mint_pay","kind":"toll","name":"Pay window","prop":"Planks","x":6,"z":873,"wild":true}
+ ],
+ "patrols":[
+  {"id":"mint_cutlet","name":"Blank cutter","kind":"goblin","level":14,"x":0,"z":887,"to_x":0,"to_z":894,"livery":"db9f5a","bonusHP":228,
+   "opener":{"name":"Shear","warning":"Clear the line of the shears.","windup":2.1,"radius":2.9,"reach":6,"recovery":1.55,"impact":7,"woundOnHit":true}},
+  {"id":"mint_gilt","name":"Gilt sludge","kind":"slime","level":14,"x":-46,"z":900,"to_x":-53,"to_z":896,"livery":"fbb567","bonusHP":260,
+   "opener":{"name":"Scald","warning":"Leave the bubbling pan before the metal spills.","windup":2.25,"radius":3.3,"reach":6,"recovery":1.6,"impact":9}},
+  {"id":"mint_steam","name":"Steam kite","kind":"bat","level":14,"x":46,"z":900,"to_x":52,"to_z":896,"livery":"93dddb","bonusHP":264,
+   "opener":{"name":"Hot vapor","warning":"Spread out. Each extra hit intensifies the burn.","windup":2.4,"radius":3.1,"reach":6,"recovery":1.55,"impact":7,"crowdPower":4}},
+  {"id":"mint_seizer","name":"Pay seizer","kind":"goblin","level":14,"x":-41,"z":931,"to_x":-34,"to_z":931,"livery":"d3846e","bonusHP":346,
+   "trap":{"braceBelow":56,"bracePercent":40,"opener":{"name":"Iron rake","warning":"Dodge the rake and wait for the return.","windup":2.2,"radius":3.1,"impact":8,"recovery":1.75},"followUp":{"name":"Raking return","warning":"Step clear of the teeth to avoid a wound.","windup":2.4,"radius":3.3,"impact":8,"woundOnHit":true}}},
+  {"id":"mint_warden","name":"Vell the Coiner","kind":"goblin","level":15,"x":0,"z":950,"to_x":1,"to_z":950,"livery":"ffc655","bonusHP":2050}
+ ],
+ "leave":"Step away","quay":"Transfer to Saffron Quay","ride":"The cage runs between the Sound and the north landing. You can ride back at any time outside combat.","below":"Descend to the Mint","above":"Ride up to Linn","need":"Level 14 · Help Linn check the castaway box and accept The light coin.",
+ "slot":"neck","crystal":"crystal","respawn":180,"salvage":["sage_wrap","midsummer_pike"],
+ "closed":"The die is cooling. The crew can start another run in %d s.",
+ "again":"Start another shift · L15 group","warn":"Vell waits south of the chain. Dodge or guard his stamp to crack the die. Anyone caught unguarded can feed him health.",
+ "refund":4,"debit":3,"crack":"The die cracks · Vell loses %d health","recover":"Vell melts your payment · restores %d health","dry":"Dry press · Vell cannot recover health",
+ "paths":["Settling valve closed. Vell can no longer heal.","Boiler vented. Vell’s final sweep is narrower."],
+ "stamps":["A published list already gives the families a receipt. Edda can match the names in public.","The debts are sealed. Edda can pay by number without opening Jessa’s book.","Edda still has the old tally strips. Pay the workers by their marks."],
+ "payments":["The sickroom sent you a sage compress.","The kitchen sent you a hot pike from the pan house."],
+ "narrow":1.1,
+ "phases":[
+  {"name":"Debt stamp","release":"levy_seal","levy":{"aim":"threat","warning":"Leave the stamp or guard. Exposed hits pay Vell."},"threshold":100,"power":5,"impact":9,"frequency":3,"radius":3.1,"interval":1.9,"windup":2.5},
+  {"name":"Split tender","release":"levy_interest","levy":{"aim":"mana","warning":"Highest mana stamped. Evade or guard to crack the die.","mana":9},"threshold":70,"power":6,"impact":11,"frequency":2,"radius":3.5,"interval":1.85,"windup":2.25},
+  {"name":"Closing strike","release":"levy_debt","levy":{"aim":"self","warning":"Back away from Vell. The press catches everyone nearby."},"threshold":35,"power":7,"impact":12,"frequency":2,"radius":4.55,"interval":1.85,"windup":2.6,"woundOnHit":true}
+ ],
+ "jobs":[
+  {"quest":{"id":"salt_tender","name":"The light coin","level":14,"npc":"salt_linn","icon":"ore","xp":176,"gold":16,
+    "description":"Linn • Edda sent my pay up from the mint this morning. Feel how light that coin is. Take the cage east of me, weigh it at the receiving pan and look for a matching blank down the Silver Run. The cage always comes back up.",
+    "readyLine":"The blank weighs twice as much? Edda will want to know where the other half goes. Take the cage back down and ask her.","returnNote":"Ride the receiving cage back to Linn in the Sound.","benefit":"Permanent access to the Flooded Mint. The bunk and return cage are on the north landing."},
+    "steps":[
+      {"site":"toll_pier_mint_weigh","task":"Below the cage, weigh Linn’s coin southwest of the receiving platform.","line":"Two of Linn’s coins balance a single brass weight marked ‘one blank’.","choices":["Record half weight","Record full weight"],"retry":"Two coins weigh as much as one blank."},
+      {"site":"toll_pier_mint_cast","task":"Check a blank in the Blank House south of the cage. Beware the cutter.","line":"A circular offcut fits beneath the hollow face of the coin. Stopping the wheel will send the cutters home and clear the Silver Run.","choices":["Take the offcut and stop the wheel"]}]},
+  {"quest":{"id":"salt_sluices","name":"Where the silver goes","level":14,"npc":"mint_edda","icon":"ore","xp":184,"gold":18,
+    "description":"Edda • He’s been sending the filings down both pipes. I can starve one side of the press. Decide which at the twin sluice south of the landing, then close the valve in that room. The other side stays live.",
+    "readyLine":"I can hear the press changing its step. Let’s find the names he struck off the pay roll.","returnNote":"Report the valve setting to Edda beside the cage.","benefit":"Permanently alter Vell’s press. Choose between stopping his healing and reducing his striking distance."},
+    "steps":[
+      {"site":"toll_pier_mint_split","task":"Choose a gallery at the twin sluice in the Blank House.","line":"West sends silver back to the press. East feeds the steam hammer. The balance bar will lock the opposite valve open.","choices":["West · deny healing","East · narrow the sweep"]},
+      {"site":"toll_pier_mint_west","task":"Drain the settling room at the end of the west culvert.","line":"The upper valve feeds the pan. The outlet empties through a grate in the floor.","choices":["Turn the inlet","Open the outlet"],"correct":1,"retry":"Drain through the floor."},
+      {"site":"toll_pier_mint_test","task":"Test the pressure on the trial die south of the twin sluice.","line":"The die falls unevenly. A brass catch holds a test coin out of reach of the hammer.","choices":["Pull the catch","Reach below the die"],"retry":"Use the catch to free the test coin."}],
+    "alternate":{"site":"toll_pier_mint_east","task":"Vent the boiler at the end of the east culvert.","line":"One pipe ends in a chimney. The second sends pressure into the hammer.","choices":["Open the chimney","Feed the hammer"],"retry":"Send steam up the chimney."}},
+  {"quest":{"id":"salt_payroll","name":"The dead shift","level":14,"npc":"mint_edda","icon":"bag","xp":202,"gold":21,
+    "description":"Edda • Vell marked the whole night shift dead when the floor flooded. I was standing beside him and he put a cross by my name too. Fetch the roll west of the Counterwalk and check the stamp on the east side. The pay seizer still makes his rounds.",
+    "readyLine":"That’s my mark. I’ve waited five years to strike that cross out. Let’s get these people paid.","returnNote":"Bring the roll back to Edda on the receiving platform.","benefit":"Open the pay window and an optional challenge at the Last Press."},
+    "steps":[
+      {"site":"toll_pier_mint_writ","task":"Defeat the pay seizer and recover the roll at the west end of the Counterwalk.","line":"Thirty names bear crosses. A red wax seal covers the date of the flood.","choices":["Lift the wax"]},
+      {"site":"toll_pier_mint_stamp","task":"Read the pay stamp at the east end of the Counterwalk.","line":"The die bears a date one day before the flood. Its dented edge fits the wax from the roll.","choices":["The shift died in the flood","The crosses were prepared in advance"],"correct":1,"retry":"The die was cut before the water came in."}]},
+  {"quest":{"id":"salt_coiner","name":"Vell the Coiner","level":15,"npc":"mint_edda","icon":"charm","xp":245,"gold":29,"quality":3,
+    "description":"Edda • I can pay the crew without stopping the press. If you mean to put Vell out of business for good, take friends to the master’s chain at the south end of the Hammer Throat. His stamp can mend him. Make him hit bare stone.",
+    "readyLine":"I kept the first coin we struck here. It’s heavy enough to wear on a chain, if you can stand the weight.","returnNote":"Return to Edda on the receiving platform.","benefit":"Optional L15 group boss. Earn Edda’s silver collar and loot two crystals each shift.",
+    "keepsake":{"name":"The honest weight","icon":"charm","affixes":["Oak","Heron"]}},
+    "steps":[
+      {"site":"toll_pier_mint_horn","task":"Optional group challenge · pull the master’s chain at the south crossing.","line":"Pulling the chain calls Vell to the Last Press. Move or guard on the first two stamps. Back away when the whole press falls.","choices":["Call Vell · L15 group"]},
+      {"site":"toll_pier_mint_dais","task":"Defeat Vell at the Last Press south of the chain. Loot the body.","line":"The stamp follows threat, then mana. The last blow lands around Vell.","choices":["Inspect the press"]}]},
+  {"quest":{"id":"salt_wages","name":"Back pay","level":14,"npc":"mint_edda","icon":"bag","xp":175,"gold":26,
+    "description":"Edda • I can get the night crew paid before the next boat leaves. The kitchen and the sickroom both have outstanding bills. Which gets the first purse? Leave it at the window and take the other bag to the receiving pan.",
+    "readyLine":"You should see the way Linn checks every coin now. Give her my regards on the surface.","returnNote":"Tell Edda both purses are settled.","benefit":"Settle the lost wages. The cage opens a direct return to Saffron Quay even if you leave Vell alone."},
+    "steps":[
+      {"site":"toll_pier_mint_pay","task":"Set the first purse on the pay window southeast of Edda.","line":"Both bills will be paid. The first crew will send a small parcel back.","choices":["Sickroom · sage compress","Kitchen · hot pike"]},
+      {"site":"toll_pier_mint_weigh","task":"Deliver the other purse to the receiving pan on the west side.","line":"Edda has signed both slips. A handful of silver dust remains on the pan.","choices":["Close the wage book"]}]}
+ ]
+}
