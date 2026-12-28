@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"testing"
@@ -154,7 +155,7 @@ func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
 			p.completeDistrictHunt(r)
 			p.visit(r.ID + "_camp")
 		}
-		p.refit()
+		p.campFit()
 		p.checkpoint("Supply departure")
 		pilotLoad(p, i, mode != "solo")
 	}
@@ -164,6 +165,7 @@ func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
 	}
 	if reed && os.Getenv("KITHLANDS_FREIGHT") == "1" {
 		p.visit("rime_camp")
+		p.campFit()
 		dive := os.Getenv("KITHLANDS_DIVE") == "1" && os.Getenv("KITHLANDS_SALT") == "1"
 		hunt := dive && mode == "solo" && os.Getenv("KITHLANDS_HOUSE") != "1"
 		if hunt {
@@ -190,6 +192,7 @@ func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
 				pilotSaltDive(p, path, path)
 				if os.Getenv("KITHLANDS_NIGHT") == "1" {
 					p.visit("salt_camp")
+					p.campFit()
 					pilotNight(p, 4, path)
 					p.visit("salt_camp")
 					pilotSaltWorks(p, false, 3)
@@ -221,7 +224,7 @@ func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
 								pilotYard(p, fieldShared, false, 1)
 								p.checkpoint("Glass reclaimed")
 								if os.Getenv("KITHLANDS_TRIAL_BAND") == "1" {
-									pilotKilnReturn(p, mode != "solo")
+									t.Run("trial", func(t *testing.T) { pilotKilnReturn(t, p, mode != "solo") })
 								}
 							}
 						}
@@ -239,14 +242,24 @@ func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
 	return p
 }
 
-func pilotKilnReturn(p *pilgrimage, party bool) {
-	p.t.Helper()
+func pilotKilnReturn(t *testing.T, p *pilgrimage, party bool) {
+	t.Helper()
 	trial := *p
-	trial.path = filepath.Join(p.t.TempDir(), "copy.json")
+	trial.path = filepath.Join(t.TempDir(), "copy.json")
 	branch := *p.campaign
+	branch.t = t
+	branch.wear = nil
+	branch.gearReceived = maps.Clone(p.gearReceived)
+	branch.gearEquipped = maps.Clone(p.gearEquipped)
+	branch.upgradeSources = maps.Clone(p.upgradeSources)
+	branch.techniqueHits = maps.Clone(p.techniqueHits)
+	branch.patrolCasts = maps.Clone(p.patrolCasts)
+	branch.patrolStops = maps.Clone(p.patrolStops)
+	branch.patrolImpacts = maps.Clone(p.patrolImpacts)
 	trial.campaign = &branch
-	dir := trialBandDir(p.t)
+	dir := trialBandDir(t)
 	trialCheckpoint(&trial, dir)
+	branch.measureGearWear()
 	trial.report("Copied at cap")
 	pilotYard(&trial, dir, false, 4)
 	if os.Getenv("KITHLANDS_SOUNDING") != "1" {

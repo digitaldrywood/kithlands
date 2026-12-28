@@ -58,6 +58,7 @@ func pilotMint(p *pilgrimage, valve int, boss bool) {
 		}
 		if i > 0 {
 			p.visit("mint_camp")
+			p.campFit()
 		}
 		c.acceptQuest(q.ID)
 		if i == 0 {
@@ -115,10 +116,12 @@ func pilotMint(p *pilgrimage, valve int, boss bool) {
 			if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 {
 				c.fail("missing honest weight")
 			}
-			c.turn("reply:complete:" + q.ID + ":" + card.Errand.Choices[0].ID)
+			c.turn("reply:complete:" + q.ID + ":" + p.campPrize(q, card.Errand.Choices))
 			if !c.f.done(q.ID) || c.f.PaidQuests[q.ID].GearID == "" {
 				c.fail("no collar")
 			}
+			p.visit("mint_camp")
+			p.campFit()
 		} else {
 			c.claim(q.ID)
 		}

@@ -92,7 +92,7 @@ func pilotSaltSound(p *pilgrimage, hunt bool, rig, limit int) {
 			if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 {
 				c.fail("missing pilot reward")
 			}
-			c.turn("reply:complete:" + q.ID + ":" + card.Errand.Choices[0].ID)
+			c.turn("reply:complete:" + q.ID + ":" + p.campPrize(q, card.Errand.Choices))
 			if !c.f.done(q.ID) || c.f.PaidQuests[q.ID].GearID == "" {
 				c.fail("no ring")
 			}
