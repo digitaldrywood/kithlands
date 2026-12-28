@@ -94,7 +94,7 @@ func build(
 			if item.get("form") == "whiteback_mantle":
 				_whiteback()
 		"cloak":
-			_cloak()
+			_cloak(item.get("form") == "velvet_wing")
 		"neck":
 			_necklace()
 		"hands":
@@ -174,7 +174,7 @@ func build(
 	return tool.commit()
 
 
-func _cloak_point(t: float, h: float) -> Vector3:
+func _cloak_point(t: float, h: float, velvet: bool) -> Vector3:
 	# Shoulder gathers open into wider, less regular valleys. Bias the
 	# cloth to one side so the large lower folds do not mirror each other.
 	var side := absf(t)
@@ -204,6 +204,9 @@ func _cloak_point(t: float, h: float) -> Vector3:
 			cut = .176 * (sqrt(1.04 - t * t) - .2)
 		"Ashwing":
 			cut = .145 * sin(absf(t) * PI)
+	if velvet:
+		cut = .169 * sin(side * PI) - .043 * cos(side * 4. * PI)
+		width += .054 * sin(h * PI)
 	return Vector3(
 		t * width + sweep,
 		-.012 - reach * h - yoke + (.068 * t*t + pleat * .54) * h*h - cut * h*h*h*h,
@@ -211,7 +214,7 @@ func _cloak_point(t: float, h: float) -> Vector3:
 	)
 
 
-func _cloak() -> void:
+func _cloak(velvet: bool) -> void:
 	# A single, indexed cloth panel. Use both neighbouring pleats to
 	# estimate the normal even at the edges of the embroidered border.
 	const ACROSS := 48
@@ -220,7 +223,7 @@ func _cloak() -> void:
 	var grid := PackedVector3Array()
 	for row in DOWN + 1:
 		for col in ACROSS + 1:
-			grid.append(_cloak_point(2. * col / ACROSS - 1., float(row) / DOWN))
+			grid.append(_cloak_point(2. * col / ACROSS - 1., float(row) / DOWN, velvet))
 	var stride := ACROSS + 1
 	for row in DOWN + 1:
 		for col in stride:
@@ -231,7 +234,15 @@ func _cloak() -> void:
 			var cavity := .5 + .5 * sin(13. * uv.x + 2.06 * uv.y + .86 * sin(4.7 * uv.x - uv.y))
 			var shade := .95 - .22 * cavity - .18 * (1. - smoothstep(.0, .22, uv.y))
 			tool.set_normal(dx.cross(dy).normalized())
-			tool.set_color(dye.srgb_to_linear().darkened(1. - shade))
+			var cloth := dye
+			if velvet:
+				var eye := Vector2(absf(uv.x)-.51, (uv.y-.63)*2.4).length()
+				cloth = Color("78274a") if uv.y < .89 else Color("3e1939")
+				if eye < .255:
+					cloth = Color("1b273e") if eye < .149 else Color("dfa853")
+				if eye < .069 or uv.y > .99 or absf(uv.x) > .96:
+					cloth = Color("ffe3ac")
+			tool.set_color(cloth.srgb_to_linear().darkened(1. - shade))
 			tool.set_uv(Vector2(code, rank))
 			tool.set_uv2(uv)
 			tool.add_vertex(grid[at])

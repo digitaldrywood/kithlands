@@ -58,7 +58,7 @@ func eliteClear(c *campaign, id string, aim func(*foeState) point) {
 			}
 			continue
 		}
-		if e.Remaining > 0 {
+		if e.Remaining > 0 && d.tick == nil {
 			center := point{e.AOEX, e.AOEZ}
 			target := e.point
 			if target.dist(center) < e.Radius+.5 {

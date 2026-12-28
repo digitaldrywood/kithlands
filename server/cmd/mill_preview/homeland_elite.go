@@ -35,12 +35,15 @@ func (f *fieldSession) sideRoadFrame(frame *fieldFrame) {
 }
 
 type eliteAttempt struct {
-	Open float64
-	Hits int
-	Last int
+	Clock float64
+	Open  float64
+	Hits  int
+	Last  int
 }
 
 type homelandElite struct {
+	tick                       func(*fieldSession, *foeState, float64) bool
+	guide                      func(*foeState, *jobPrompt)
 	Model, Slot, Form, Display string
 	Travel                     float64
 	sideBrief
@@ -54,6 +57,7 @@ type homelandElite struct {
 	pay                                      func(*fieldSession, *homelandJob) (string, string, bool)
 }
 type eliteView struct {
+	Clock    float64 `json:"clock,omitempty"`
 	Active   bool    `json:"active"`
 	Defeated bool    `json:"defeated"`
 	Trophy   bool    `json:"trophy"`
@@ -94,6 +98,7 @@ func (d *homelandElite) active(f *fieldSession) bool {
 func (d *homelandElite) state(f *fieldSession) any {
 	v := eliteView{Active: d.active(f), Defeated: f.Marks[d.Enemy] > 0, Trophy: f.done(d.ID)}
 	if e := f.foe(d.Enemy); e != nil && e.Trial != nil {
+		v.Clock = e.Trial.Clock
 		v.Last, v.Hits, v.Open = e.Trial.Last, e.Trial.Hits, e.Trial.Open
 	}
 	return v
@@ -109,8 +114,13 @@ func (d *homelandElite) task(f *fieldSession, _ string) jobStep {
 		return jobStep{jobPrompt: d.Start, mode: "challenge"}
 	}
 	m := d.Hunt
-	if e := f.foe(d.Enemy); e != nil && e.Trial != nil && e.Trial.Open > 0 {
-		m.Task = fmt.Sprintf("%s · %ds", d.Opening, int(math.Ceil(e.Trial.Open)))
+	if e := f.foe(d.Enemy); e != nil && e.Trial != nil {
+		if d.guide != nil {
+			d.guide(e, &m)
+		}
+		if e.Trial.Open > 0 {
+			m.Task = fmt.Sprintf("%s · %ds", d.Opening, int(math.Ceil(e.Trial.Open)))
+		}
 	}
 	return jobStep{jobPrompt: m, mode: "hunt"}
 }
@@ -141,6 +151,9 @@ func (d *homelandElite) hold(f *fieldSession, e *foeState) bool {
 	return false
 }
 func (d *homelandElite) update(f *fieldSession, e *foeState, dt float64) bool {
+	if d.tick != nil && d.tick(f, e, dt) {
+		return true
+	}
 	if e.Remaining > 0 {
 		if d.Travel > 0 {
 			f.approachMark(e, d.Travel, dt, .62)

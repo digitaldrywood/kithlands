@@ -375,6 +375,7 @@
     {"id":"potion","name":"Potion","icon":"potion","value":3,"description":"Use the potion skill to heal the most injured ally."},
     {"id":"honey","name":"Suncomb honey","icon":"food","value":5,"description":"Harvest at Honeyhill. Pairs with apple in the hearth."},
     {"id":"apple","name":"Russet apple","icon":"food","value":2,"description":"Orchard fruit for recovery dishes."},
+    {"id":"red_pear","name":"Hartwood red pear","icon":"food","use":"Eat","value":2,"description":"Eat between fights to restore 55% health and 20% mana over 8 seconds."},
     {"id":"sage","name":"Wild sage","icon":"herb","value":2,"description":"A common restorative herb from Barley Lane."},
     {"id":"fern","name":"Rusted fern","icon":"herb","value":3,"description":"A grounding reagent for metalwork."},
     {"id":"trout","name":"Brown trout","icon":"fish","value":4,"description":"A fresh catch for a camp meal."},

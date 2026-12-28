@@ -151,6 +151,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initGardenSide(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initGardenReturn(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initQuorum(dir); err != nil {
 		return nil, err
 	}

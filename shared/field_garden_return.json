@@ -1,0 +1,54 @@
+{
+ "garden_return":"mira",
+ "areas":[{"id":"mira_trail_velvet_0","name":"Queen’s glasshouse","story":"mira","x":-499,"z":-35,"w":17,"d":15},{"id":"mira_trail_velvet_1","name":"Conservatory walk","story":"mira","x":-511,"z":-35,"w":10,"d":4}],"blocks":[],
+ "sites":[
+  {"id":"side_pear_linn","name":"Linn, seed keeper","kind":"side","prop":"npc","model":"Weaver","story":"mira","x":-509,"z":26},
+  {"id":"side_pear_book","name":"Grafting ledger · Hartwood","kind":"side","prop":"treasure","x":-19,"z":234},
+  {"id":"side_pear_sap","name":"Eastern nursery","kind":"side","prop":"treasure","x":53,"z":239},
+  {"id":"side_pear_bud","name":"Last red pear · high grove","kind":"side","prop":"treasure","x":61,"z":268},
+  {"id":"side_pear_moss","name":"Wrapping moss · Hartwood west bank","kind":"side","prop":"treasure","x":-59,"z":237},
+  {"id":"side_pear_kit","name":"Grafting tools","kind":"side","prop":"treasure","story":"mira","x":-493,"z":26},
+  {"id":"side_pear_arch","name":"Arch pear tree","kind":"side","prop":"treasure","story":"mira","x":-535,"z":-26},
+  {"id":"side_pear_roof","name":"Roof pear tree","kind":"side","prop":"treasure","story":"mira","x":-515,"z":-33},
+  {"id":"side_queen_pell","name":"Glass cutter Maro","kind":"side","prop":"npc","model":"Miner","story":"mira","x":-524,"z":-35},
+  {"id":"side_queen_gate","name":"Glasshouse latch","kind":"side","prop":"treasure","story":"mira","x":-509,"z":-35},
+  {"id":"side_queen_west","name":"West roof vent","kind":"side","prop":"treasure","story":"mira","x":-503,"z":-35},
+  {"id":"side_queen_east","name":"East roof vent","kind":"side","prop":"treasure","story":"mira","x":-495,"z":-35},
+  {"id":"side_queen_north","name":"North silk anchor","kind":"side","prop":"treasure","story":"mira","x":-499,"z":-39},
+  {"id":"side_queen_south","name":"South silk anchor","kind":"side","prop":"treasure","story":"mira","x":-499,"z":-31},
+  {"id":"side_queen_silk","name":"Cast-off velvet","kind":"side","prop":"treasure","story":"mira","x":-494,"z":-31}
+ ],
+ "patrols":[{"id":"velvet_queen","name":"The Velvet Queen","kind":"bat","level":10,"bonusHP":167,"x":-499,"z":-35,"to_x":-499,"to_z":-35}],
+ "pear":{
+  "id":"side_pear","name":"The Last Red Pear","host":"side_pear_linn","level":8,"previous":"swarm_common","xp":72,
+  "reward":"A pear tree to pick each morning","crop":"red_pear",
+  "hook":"In my first year I gave away our last red pear. Kept the pips, of course. I didn't know then that the seedlings would all bear sour little pears. There's one old tree left in Hartwood.",
+  "goal":"Leave Briarwell and take the Far Roads ferry. Travel through Candlefen to Hartwood. Read the ledger near the trader. Bring home a living cutting, then graft it on the path you opened for the bees.",
+  "book":{"site":"side_pear_book","task":"Read the ledger north of Hartwood camp","line":"‘Compare the bark on the east road. Take the cutting from the high grove beyond it. Wrap the cut in wet moss from the west before you go home.’ Two drawings show how to tell a live spur from a dead one.","choices":["Take a knife, a jar and the drawings"]},
+  "sap":{"site":"side_pear_sap","task":"Inspect the nursery past the eastern patrol","line":"One twig is packed with hard, round flower buds. A second has a narrow, pointed bud with a strip of green bark beneath it. A third bends like string.","choices":["Mark the twig with flower buds","Mark the green twig with the pointed bud","Mark the limp twig"],"correct":1,"hint":"You need fresh growth. The pointed bud will make a branch."},
+  "bud":{"site":"side_pear_bud","task":"Cut a live shoot south of the nursery","line":"The last tree has two live shoots on its sunny side. You could cut both and give yourself a spare, or take just one and leave the old tree a chance to grow.","choices":["Leave one shoot for Hartwood","Cut a spare for the school garden"],"hint":"Either cutting will take."},
+  "moss":{"site":"side_pear_moss","task":"Wrap the cutting west of Hartwood camp","line":"The lower moss is dripping. A little higher up it feels cool and springy. Dry lichens crackle on top.","choices":["Seal the jar full of water","Wrap the base in damp moss"],"correct":1,"hint":"Give the shoot a little air. The damp middle layer will keep it alive."},
+  "kit":{"site":"side_pear_kit","task":"Collect binding tape at the conservatory","line":"The arch stock is thicker than your shoot. Match the living bark on one edge. The rooftop stock is the same size as your shoot. Fit the two faces together.","choices":["Take binding tape and a strip of bark"]},
+  "beds":[
+   {"site":"side_pear_arch","task":"Graft beside the shaded arch","line":"The rootstock is twice the width of your shoot. A green line runs just under the bark.","choices":["Match the centres","Match the bark along one edge"],"correct":1,"hint":"Keep the green layers in contact on one side."},
+   {"site":"side_pear_roof","task":"Graft at the flowering parapet","line":"Both stems are the same width. The breeze keeps pulling the cut faces apart.","choices":["Bind the faces flush","Leave a gap for the wind"],"hint":"Bind both faces together until they take."}
+  ],
+  "finish":"Have a taste. I hadn't remembered the little taste of honey at the end. You can come back for more in the morning.",
+  "pick":"Pick a red pear","spent":"Check tomorrow’s crop","empty":"Only green pears left. Come back after dawn.","picked":"You picked a Hartwood red pear.","school":"A second graft grows for the school.","orchard":"The old tree in Hartwood has another growing tip."
+ },
+ "queen":{
+  "id":"side_queen","name":"The Velvet Queen","host":"side_queen_pell","previous":"swarm_common","level":10,"xp":115,
+  "reward":"A fitted Velvet Wing cloak","slot":"cloak","form":"velvet_wing","display":"Velvet Wing",
+  "hook":"Our moths leave a few threads on the rafters every spring. That one’s spun a second roof. I got halfway up the ladder before her dust put me to sleep.",
+  "goal":"Open the glasshouse east of the white meadow. Walk over both brass vent plates, then run through both silk anchors before she heals. Strike the exposed queen. At half health she seals the roof again and spins silk faster.",
+  "start":{"site":"side_queen_gate","task":"Unlatch the glasshouse east of the meadow","line":"Your weight opens the two brass plates east and west. Dodge the dust or they slam shut. When the air clears, run through the north and south silk knots. Cut both before she heals. Your party can fight while you move.","choices":["Take Maro’s knife and unlatch the door"]},
+  "hunt":{"site":"side_queen_west","task":"Step on both brass vent plates","line":"Follow the open roof to the silk anchors.","choices":["Face the queen"]},
+  "claim":{"site":"side_queen_silk","task":"Recover shed velvet in the southeast corner","line":"Daylight pours through the panes. The empty cocoon is just wide enough to line a cloak.","choices":["Roll up a sheet of velvet for Maro"]},
+  "finish":"Feel the lining. You can brush the scales one way for crimson and the other for gold. Wrap it tight when the evening turns.",
+  "enemy":"velvet_queen","marks":["side_queen_west","side_queen_east","side_queen_north","side_queen_south"],
+  "near":1.32,"windup":2.25,"interval":1.85,"radius":2.45,"window":7.5,"power":12,"cast":"Sleep dust",
+  "opening":"Cocoon cut · Strike","warning":"Step on both brass vents","hit":"Silk cut! Strike now.","miss":"Leave the dust circle and open both brass vents.",
+  "cocoon":6.5,"hurry":5,"shed":"She spins a fresh cocoon. Run for the vents. You’ll have just five seconds to cut the next pair of knots.","heal":18,"lost":"The cocoon sealed. She recovers 18% health. Open the vents again.",
+  "steps":["Step on the west vent","Step on the east vent","Cut north silk · run through it","Cut south silk · run through it"]
+ }
+}

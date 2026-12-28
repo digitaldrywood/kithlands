@@ -211,7 +211,9 @@ func spawn(info: Dictionary, enemy: bool, contracted := false) -> void:
 		rig.scale.x = 1.2
 		rig.scale.z = 1.15
 	if hostile:
-		if kind in NATIVE_FAUNA:
+		if actor_id == "velvet_queen":
+			rig.scale *= 1.36
+		elif kind in NATIVE_FAUNA:
 			var form: String = info.get("variant", "hunter")
 			rig.scale *= {"hatchling": .84, "guardian": 1.47}.get(form, 1.08)
 			var crest := rig.find_child("Crown", true, false) as Node3D
@@ -335,6 +337,10 @@ func _coat(livery: String, identity := "", regional := false) -> void:
 	_identity = identity
 	_battle_stage = 1
 	_river_crown.clear()
+	if actor_id == "velvet_queen":
+		preload("res://velvet_queen.gd").fit(rig)
+		anchor_height = HEIGHTS[kind] * rig.scale.y
+		return
 	var guardian := kind in ["lockjaw", "tollkeeper"]
 	var style := HIDE_KIT.coat_identity(actor_id, identity, _homeland_foe)
 	# Native crests are built into the articulated head. Avoid mounting

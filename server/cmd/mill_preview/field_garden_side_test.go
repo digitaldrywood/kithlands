@@ -8,25 +8,7 @@ import (
 func TestPilotGardenSide(t *testing.T) {
 	p := sideFounder(t, "mira", "spring", pilotApiaryRoute)
 	c := p.campaign
-	c.turn("story:visit:mira:side_bowls")
-	b := newHomelandPilot(c, "H03", "mira", "side_bowls_", "elf", false)
-	b.offer("side_bowls", 3)
-	for range 3 {
-		card := b.open("cards")
-		choice := 0
-		if strings.Contains(card.Clue, "pine") {
-			choice = 1
-		} else if strings.Contains(card.Clue, "frond") {
-			choice = 2
-		}
-		c.turn("reply:" + card.Replies[choice].ID)
-		b.say([]string{"milk", "roots", "pears"}[choice], 0)
-	}
-	wraps := c.f.count("mint_wrap")
-	b.finish("side_bowls")
-	if c.f.count("mint_wrap") != wraps+1 || c.v.Side["side_bowls"].(bowlView).Dressed != 7 {
-		c.fail("missing mint wrap")
-	}
+	pilotBowls(c)
 	sideVale(p, "mira", "swarm_eaves_job")
 	m := newHomelandPilot(c, "H03", "mira", "swarm_", "board", false)
 	m.offer("swarm_eaves_job", 4)
@@ -34,16 +16,7 @@ func TestPilotGardenSide(t *testing.T) {
 	m.say("eaves", 0)
 	m.say("shutters", 0)
 	m.finish("swarm_eaves_job")
-	w := newHomelandPilot(c, "H03", "mira", "side_wasps_", "fen", false)
-	w.offer("side_wasps", 5)
-	fruit := c.f.count("apple")
-	w.say("east", 1)
-	w.say("west", 0)
-	w.say("case", 0)
-	w.finish("side_wasps")
-	if c.f.count("apple") != fruit+3 || !c.v.Side["side_wasps"].(waspView).Recovered {
-		c.fail("satchel reward missing")
-	}
+	pilotWasps(c)
 	sideReceipt(p, "mira", "side_bowls", "side_wasps", "bee_veil")
 }
 
@@ -98,5 +71,42 @@ func TestGardenSideRecovery(t *testing.T) {
 	w.finish("side_wasps")
 	if c.f.count("apple") != count+3 {
 		c.fail("apples lost on retry")
+	}
+}
+
+func pilotBowls(c *campaign) {
+	c.t.Helper()
+	c.turn("story:visit:mira:side_bowls")
+	b := newHomelandPilot(c, "H03", "mira", "side_bowls_", "elf", false)
+	b.offer("side_bowls", 3)
+	for range 3 {
+		card := b.open("cards")
+		choice := 0
+		if strings.Contains(card.Clue, "pine") {
+			choice = 1
+		} else if strings.Contains(card.Clue, "frond") {
+			choice = 2
+		}
+		c.turn("reply:" + card.Replies[choice].ID)
+		b.say([]string{"milk", "roots", "pears"}[choice], 0)
+	}
+	wraps := c.f.count("mint_wrap")
+	b.finish("side_bowls")
+	if c.f.count("mint_wrap") != wraps+1 || c.v.Side["side_bowls"].(bowlView).Dressed != 7 {
+		c.fail("missing mint wrap")
+	}
+}
+
+func pilotWasps(c *campaign) {
+	c.t.Helper()
+	w := newHomelandPilot(c, "H03", "mira", "side_wasps_", "fen", false)
+	w.offer("side_wasps", 5)
+	fruit := c.f.count("apple")
+	w.say("east", 1)
+	w.say("west", 0)
+	w.say("case", 0)
+	w.finish("side_wasps")
+	if c.f.count("apple") != fruit+3 || !c.v.Side["side_wasps"].(waspView).Recovered {
+		c.fail("satchel reward missing")
 	}
 }
