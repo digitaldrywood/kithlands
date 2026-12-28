@@ -7,7 +7,7 @@
   {"id":"side_salt_leaf","name":"Laurel mould","kind":"side","prop":"treasure","story":"sol","x":-1074,"z":34},
   {"id":"side_salt_sun","name":"Sun mould","kind":"side","prop":"treasure","story":"sol","x":-1068,"z":24},
   {"id":"side_salt_shelf","name":"Repair shelf","kind":"side","prop":"treasure","story":"sol","x":-1086,"z":31},
-  {"id":"side_ladle_cook","name":"Broth keeper Em","kind":"side","prop":"npc","model":"Weaver","story":"sol","x":-1075.5,"z":36},
+  {"id":"side_ladle_cook","name":"Broth keeper Em","kind":"side","prop":"npc","model":"Weaver","story":"sol","x":-1076,"z":36},
   {"id":"side_ladle_page","name":"Novice Orin","kind":"side","prop":"npc","model":"Courier","story":"sol","x":-1082,"z":28},
   {"id":"side_ladle_knight","name":"Dame Etta","kind":"side","prop":"npc","model":"Warden","story":"sol","x":-1094,"z":33},
   {"id":"side_ladle_shop","name":"Kitchen joinery bench","kind":"side","prop":"treasure","story":"sol","x":-1097,"z":35},

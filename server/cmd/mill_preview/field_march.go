@@ -75,6 +75,14 @@ func (f *fieldSession) walkPastHost(start, next point) point {
 		return start
 	}
 	edge := host.add(next.sub(host.point).mul(radius / distance))
+	if step := start.dist(next); edge.dist(start) > step {
+		from := start.dist(host.point)
+		normal := start.sub(host.point).mul(1 / from)
+		side := point{-normal.Z, normal.X}
+		radial := (from*from + radius*radius - step*step) / (2 * from)
+		lateral := math.Sqrt(max(0, radius*radius-radial*radial))
+		edge = host.add(normal.mul(radial)).add(side.mul(math.Copysign(lateral, along(side, next.sub(start)))))
+	}
 	if edge.dist(start) < .0001 || !f.travelMesh().clear(start, edge) {
 		return start
 	}

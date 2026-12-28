@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Moving beside residents and testing the next cap
+
+The all-host formation check caught a movement regression after the click repair. [Repositioned residents](proofs/expedition-spacing-oy4jMyfV/spacing.webp) leave the bench and kitchen usable by all three formations. Glancing off a resident can no longer propel the leader farther than a single step. TestHostSlideBudget, TestHostClearance, TestFormationAtRegionalHosts, TestStoryHostSpacing, both TestFluePilot paths, TestPilotOrchardSide and TestPilotCloisterSide passed.
+
+The 16–20 rules stay in isolated test data. TestBandTwentyMatrix exercised the 38 legal combinations and four builds. TestTrialBandBoundary reloaded copies at the proposed boundaries. TestBandContested compared 74 controlled fights, including two expected losses after missed warnings. The next five gear levels made little difference in the solo patrol. The [talent rehearsal](EXPEDITION_TALENT_REHEARSAL.md) covers a free rebuild, cancellation, return and fees in temporary saves. No live conversion or cap increase.
+
 ## December 28 · Click targets
 
 TestFluePilot reproduced a blocked sand bench in both routes. TestHostClearance now checks the whole field for hosts intercepting another destination. Moved five sites to clear the sand bench, river mint, upper landing inspection, Sol’s shop and cot. [Browser checks](proofs/expedition-clearance-ccqkPmZm/clearance.webp) show the bench, Lantern Kitchen, landing and rescue post. Both TestFluePilot branches passed, as did TestStoryHostSpacing, TestPilotOrchardSide, TestPilotCloisterSide, TestPinesReturn and all four TestPilotStudies routes. Native Sol creation and reload, data validation, balance smoke and a filtered make test passed. The full pre-fix suite remains separate.

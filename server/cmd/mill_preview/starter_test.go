@@ -72,6 +72,19 @@ func playChapter(t *testing.T, f *fieldSession, d storyDef, step int) {
 	}
 	t.Fatalf("stuck in %s step %d by %v destination %v, %s, party HP %v", d.ID, step, f.anchor(), s.point, f.Progress.Message, f.Progress.HP)
 }
+func TestHostSlideBudget(t *testing.T) {
+	f := fresh(t)
+	center := f.place("assay_stove").point
+	for _, sign := range []float64{-1, 1} {
+		start := center.add(point{Z: hostRadius})
+		next := start.add(point{X: .2 * sign, Z: -.025})
+		at := f.walkPastHost(start, next)
+		if start.dist(at) > start.dist(next)+1e-8 || at.dist(center) < hostRadius-1e-8 || (at.X-start.X)*sign < .19 {
+			t.Fatalf("slide from %v to %v landed at %v", start, next, at)
+		}
+	}
+}
+
 func TestHostClearance(t *testing.T) {
 	f := fresh(t)
 	for _, site := range f.world.Sites {
