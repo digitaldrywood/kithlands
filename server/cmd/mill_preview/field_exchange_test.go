@@ -94,19 +94,20 @@ func TestExchangeOrders(t *testing.T) {
 		}
 		f.questItem("route:"+region, 6)
 		before, seals := f.Gold, f.Marks["seals"]
+		quote := f.orderQuote(q).Charter
 		f.events = nil
 		f.commerce(cmd)
 		f.commerce(cmd)
-		if f.Gold != before+q.Gold*2 || f.Marks["seals"] != seals+q.Earn*2 || len(f.events) != 1 || f.events[0].Kind != "trade" || f.orderQuote(q).Ready {
+		if f.Gold != before+quote.GearGold || f.Marks["seals"] != seals+q.Earn*2 || len(f.events) != 1 || f.events[0].Kind != "trade" || f.orderQuote(q).Ready {
 			t.Fatal("order reward or duplicate replay", q.ID)
 		}
 		done = append(done, q.Profession)
 	}
 	if len(done) != len(f.economy.Professions) || len(f.Equipment) != len(done) {
-		t.Fatal("missing artifact", done)
+		t.Fatal("missing gear", done)
 	}
 	for _, item := range f.Equipment {
-		if item.Rarity != "artifact" {
+		if item.Rarity != "rare" {
 			t.Fatal("wrong quality")
 		}
 	}
@@ -375,6 +376,16 @@ func TestExchangeMiningJourney(t *testing.T) {
 	if testing.Short() {
 		t.Skip("full mining journey")
 	}
+	c := miningJourney(t)
+	f := c.f
+	c.turn("order:clinker_trade_barter0")
+	if f.Marks["seals"] != 1 {
+		c.fail("no exchange")
+	}
+	c.report("delivered")
+}
+
+func miningJourney(t *testing.T) *campaign {
 	// Start with a level-three company. Earn every ingredient, commission
 	// and guild seal using only the actions available to the player.
 	f := fresh(t)
@@ -382,7 +393,14 @@ func TestExchangeMiningJourney(t *testing.T) {
 	f.unlock("mira")
 	f.awardXP(f.rules.Levels[2])
 	f.rest(&f.Progress)
+	f.openSchool()
 	c := campaign{t: t, f: f, low: 100, walkQuests: true}
+	c.visit("camp")
+	c.turn("trade:learn:Mining")
+	c.turn("trade:learn:Weaving")
+	if !f.hasProfession("Mining") || !f.hasProfession("Weaving") {
+		c.fail("could not enroll in both charter trades")
+	}
 	for turn := 0; turn < 10 && f.tradeLevel("Mining") < 5; turn++ {
 		for _, s := range []string{"iron", "silver", "crystal", "barrow"} {
 			c.visit(s)
@@ -418,11 +436,7 @@ func TestExchangeMiningJourney(t *testing.T) {
 	if f.Marks["seals"] != 4 || f.count("cargo_sky_alloy") != 0 {
 		c.fail("no local delivery")
 	}
-	c.turn("order:clinker_trade_barter0")
-	if f.Marks["seals"] != 1 {
-		c.fail("no exchange")
-	}
-	c.report("delivered")
+	return &c
 }
 
 func TestWorkshopFundingOrder(t *testing.T) {

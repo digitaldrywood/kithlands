@@ -147,7 +147,7 @@ func TestGuildPatrons(t *testing.T) {
 					t.Fatal("commission replay", slot)
 				}
 				got := f.Equipment[before]
-				if got.Equipped || got.PackID != wantPack || got.Locked != (wantPack == "") || got.Slot != slot || got.Affix == "" || got.Rarity != "artifact" || f.proficiency(f.hero(owner), got) != "" {
+				if got.Equipped || got.PackID != wantPack || got.Locked != (wantPack == "") || got.Slot != slot || got.Affix == "" || got.Rarity != "rare" || f.proficiency(f.hero(owner), got) != "" {
 					t.Fatal("unusable delivery", got)
 				}
 				f.commerce("sell:" + got.ID)

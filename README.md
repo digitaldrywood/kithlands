@@ -279,6 +279,8 @@ In Kingfisher Vale, talk to Warden Elin for Cooking and Tess for First Aid at le
 
 [Workshop equipment](docs/proofs/expedition-makers-lSls1UnA/makers.webp) can be worth making before the longer trade quests open. Train the profession, check the recipe in Crafting, and use the order board to practice. The maker’s own level limits equipment quality. A higher-level companion cannot turn a beginner’s materials into an artifact. Existing equipment keeps its quality.
 
+At a trader, open Trade → Orders and select a charter. [Review gear or freight](docs/proofs/expedition-charter-Jbk5WE7c/charter.webp) before confirming. Gear goes to the current leader and pays less gold. Freight pays more than taking the equipment and selling it. To work the sky alloy charter yourself, learn Mining and Weaving at camp and bring both cargoes in the same trip.
+
 To build another lesson, compare the quest definitions in shared/field_class_lessons.json and shared/field_supply_lessons.json with the matching tests under server/cmd/mill_preview. The watch story uses shared/field_watch_shift.json. See the [road to 60](docs/EXPEDITION_LEVEL_60.md) for the remaining playtests.
 
 ## Your first upgrades

@@ -14,6 +14,7 @@ import (
 // entry. New companies have no marks, which is also the legacy default.
 type exchangeRules struct {
 	Works                                worksBook
+	FreightPremium                       int
 	SchoolLevel, MasterLevel, ChangeCost int
 	Markets                              map[string]marketRules
 	Orders                               []commission
@@ -326,14 +327,15 @@ func (f *fieldSession) orderQuote(q commission) orderCard {
 		needs = append(needs, fmt.Sprintf("%d / %d guild seals", f.Marks["seals"], q.Cost))
 	} else {
 		gold, seals := f.delivery(q)
-		o.Description = fmt.Sprintf("Sale %dg · Order %dg (+%dg)\n%s", direct, gold, gold-direct, o.Description)
 		o.Reward = fmt.Sprintf("%d gold · %d seal", gold, seals)
 		if seals != 1 {
 			o.Reward += "s"
 		}
 		if q.Level >= x.MasterLevel {
 			f.offerCharter(q, &o)
+			gold = o.Charter.Gold
 		}
+		o.Description = fmt.Sprintf("Sale %dg · Order %dg (+%dg)\n%s", direct, gold, gold-direct, o.Description)
 		needs = append(needs, fmt.Sprintf("%s Lv %d · Requires Lv %d", q.Profession, f.tradeLevel(q.Profession), q.Level))
 	}
 	o.Description += "\n" + strings.Join(needs, "\n")
@@ -488,6 +490,9 @@ func (f *fieldSession) deliver(id, merchant string) {
 		}
 		gold, seals := f.delivery(q)
 		gear := card.Charter != nil
+		if gear {
+			gold = card.Charter.GearGold
+		}
 		if reviewed {
 			if !gear {
 				return
@@ -520,7 +525,7 @@ func (f *fieldSession) deliver(id, merchant string) {
 			if gear {
 				owner := f.Lineup[f.Leader]
 				piece := f.classPiece(f.hero(owner), q.Slot)
-				f.Progress.Message += " • " + f.deliverArtifact(owner, piece)
+				f.Progress.Message += " • " + f.deliverCommission(owner, piece)
 			}
 		}
 		f.tradeEvent("trade")

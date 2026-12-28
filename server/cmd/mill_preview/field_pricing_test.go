@@ -90,7 +90,12 @@ func TestCounterPremium(t *testing.T) {
 		for k, n := range q.Needs {
 			direct += n * f.localBid(f.material(k), q.Merchant)
 		}
-		if q.Gold <= direct || !strings.Contains(f.orderQuote(q).Description, fmt.Sprintf("Sale %dg · Order %dg (+%dg)", direct, q.Gold, q.Gold-direct)) {
+		card := f.orderQuote(q)
+		quote := q.Gold
+		if card.Charter != nil {
+			quote = card.Charter.Gold
+		}
+		if quote <= direct || !strings.Contains(card.Description, fmt.Sprintf("Sale %dg · Order %dg (+%dg)", direct, quote, quote-direct)) {
 			t.Errorf("mispriced offer %s", q.ID)
 		}
 		x.Orders[i].Gold = direct

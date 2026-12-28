@@ -78,11 +78,7 @@ func (f *fieldSession) craftRangeAt(r fieldRecipe, level int) (int, int) {
 		limit := slices.Index(e.Rarities, e.MerchantCraftLimit)
 		return min(quality, limit), min(quality+1, limit)
 	}
-	bands := e.CraftBands
-	tier := bands[0]
-	for i := 1; i < len(bands) && bands[i].Level <= level; i++ {
-		tier = bands[i]
-	}
+	tier := e.craftTierAt(level)
 	project := e.Projects[r.Profession].Recipe
 	joint := r.ID != "" && r.ID == project.ID && r.Quality > project.Quality
 	if tier.Relics && r.pairedRelic {
@@ -96,4 +92,13 @@ func (f *fieldSession) craftRangeAt(r fieldRecipe, level int) (int, int) {
 		ceiling = tier.base
 	}
 	return floor, min(floor+1, ceiling)
+}
+
+func (e *economyRules) craftTierAt(level int) craftBand {
+	bands := e.CraftBands
+	tier := bands[0]
+	for i := 1; i < len(bands) && bands[i].Level <= level; i++ {
+		tier = bands[i]
+	}
+	return tier
 }

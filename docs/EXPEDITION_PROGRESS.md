@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Charter settlement
+
+The legacy Mining pilot carried shared practice without personal enrollment. A browser reload at the trader therefore showed Mining required. The route now enrolls at camp and reloads before presenting cargo. From a staged level 3 trio, TestCharterMiningJourney reached 7 at 1,388.6 simulated seconds and equipped a helm worth 34 gold with 120 gold paid separately. The [browser replay](proofs/expedition-charter-Jbk5WE7c/charter.webp) instead canceled the gear quote and confirmed freight. Gold rose from 52 to 207, the ingredients were consumed, and the two quotes entered a shared cooldown.
+
 ## December 28 · Choir of Kilns
 
 Z04.22–26 complete the first 26 briefs for Coal Orchard. The total is 293 written briefs of 657 proposed. [Choir views](proofs/expedition-kilns-aKcXyjnb/kilns.webp) show the cage, drenching room, landing and fire drum on a prepared test party. The original area order let a road label hide the landing and boss room. The revised map checks clearings first.

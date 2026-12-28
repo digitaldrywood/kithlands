@@ -541,9 +541,7 @@ func (f *fieldSession) hasSpareSlot(id string, g fieldItem) bool {
 	})
 }
 
-// Commissioned artifacts belong to the buyer. Never let general loot
-// routing send them to another party member or leave them open to bulk sale.
-func (f *fieldSession) artifactDestination(owner string, piece fieldItem) (pack, label string) {
+func (f *fieldSession) commissionDestination(owner string, piece fieldItem) (pack, label string) {
 	// Quotes use templates. Apply the same minimum as the eventual roll.
 	piece.Minimum = f.wearTier(f.activeLevel()).Minimum
 	if f.spareFits(owner, piece) {
@@ -552,9 +550,9 @@ func (f *fieldSession) artifactDestination(owner string, piece fieldItem) (pack,
 	return "", "the company bag (locked)"
 }
 
-func (f *fieldSession) deliverArtifact(owner string, piece fieldItem) string {
-	pack, destination := f.artifactDestination(owner, piece)
-	name := f.awardHeroPrize(owner, piece.ID, len(f.economy.Rarities)-1)
+func (f *fieldSession) deliverCommission(owner string, piece fieldItem) string {
+	pack, destination := f.commissionDestination(owner, piece)
+	name := f.awardHeroPrize(owner, piece.ID, f.commissionQuality())
 	g := &f.Equipment[len(f.Equipment)-1]
 	g.PackID = pack
 	g.Locked = pack == ""

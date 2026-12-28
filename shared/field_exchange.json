@@ -2,6 +2,7 @@
   "schoolLevel": 5,
   "masterLevel": 10,
   "changeCost": 30,
+  "freightPremium": 5,
   "markets": {
     "market": {
       "region": "",

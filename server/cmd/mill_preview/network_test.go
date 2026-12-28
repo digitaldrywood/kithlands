@@ -302,7 +302,7 @@ func (c *tradeCircuit) commission(y guildYard) {
 			c.fail("commission failed")
 		}
 		got := c.f.Equipment[before]
-		if got.PackID != wantPack || got.Locked != (wantPack == "") || got.Slot != o.PatronSlot || got.Rarity != "artifact" {
+		if got.PackID != wantPack || got.Locked != (wantPack == "") || got.Slot != o.PatronSlot || got.Rarity != c.f.economy.Rarities[c.f.commissionQuality()] {
 			c.fail("wrong delivery")
 		}
 		c.commissions += gold - c.f.Gold

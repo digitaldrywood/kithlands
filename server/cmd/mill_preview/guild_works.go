@@ -289,7 +289,7 @@ func (f *fieldSession) yardCard(y guildYard, merchant string, combat bool) works
 		if pairs < w.MasterPairs {
 			card.Description += fmt.Sprintf("\n%d of each unlocks +1 %s or +1 seal.", w.MasterPairs, f.material(y.Process.Extra).Name)
 		} else {
-			card.Description += "\nMaster · Commission artifacts under Orders"
+			card.Description += "\nMaster · Commission gear under Orders"
 		}
 	}
 	for _, op := range ops {

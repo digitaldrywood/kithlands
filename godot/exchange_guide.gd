@@ -773,7 +773,7 @@ static func trade(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		if not e.get("patron_slot"):
 			lines.append("Guild seals held   %d" % state.get("seals", 0))
 		if e.get("charter") and e.ready:
-			bag._action("check_lot:" + e.charter.gear.command, "Review artifact")
+			bag._action("check_lot:" + e.charter.gear.command, "Review gear")
 			bag._alternate("check_lot:" + e.charter.freight.command, "Review freight")
 		elif e.has("lot"):
 			bag._action("check_lot:" + e.lot.command, e.progress)

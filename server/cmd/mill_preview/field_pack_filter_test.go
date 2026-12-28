@@ -107,7 +107,7 @@ func TestStoragePackFilterAutomation(t *testing.T) {
 		t.Fatal("expected helmet to join existing gear without displacing it")
 	}
 	f.commerce("bag:filter:alden:manual")
-	f.deliverArtifact("alden", f.heroPrize("alden", "weirguard_feet"))
+	f.deliverCommission("alden", f.heroPrize("alden", "weirguard_feet"))
 	if g := f.Equipment[2]; g.PackID != "" || !g.Locked {
 		t.Fatal("manual pack should leave the commission locked in the company bag")
 	}
@@ -222,8 +222,8 @@ func TestStorageCommissionAboveWearLevel(t *testing.T) {
 	f := fresh(t)
 	f.Progress.XP = f.rules.Levels[11]
 	piece := f.heroPrize("alden", "weirguard_feet")
-	pack, _ := f.artifactDestination("alden", piece)
-	f.deliverArtifact("alden", piece)
+	pack, _ := f.commissionDestination("alden", piece)
+	f.deliverCommission("alden", piece)
 	g := f.Equipment[len(f.Equipment)-1]
 	if g.Minimum <= f.heroLevel("alden") {
 		t.Fatal("fixture needs higher tier boots", g.Minimum)

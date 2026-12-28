@@ -34,7 +34,7 @@ func (f *fieldSession) checkPatron() error {
 	}
 	slots := map[string]bool{}
 	for _, y := range w.Yards {
-		if y.Patron.Gold < 1 || y.Patron.Seals < 1 || len(y.Patron.Slots) == 0 {
+		if y.Patron.Gold <= gearPrice(len(f.economy.Rarities)-3, 60) || y.Patron.Seals < 1 || len(y.Patron.Slots) == 0 {
 			return fmt.Errorf("invalid patron costs at %s", y.Merchant)
 		}
 		for _, slot := range y.Patron.Slots {
@@ -67,7 +67,7 @@ func (f *fieldSession) patronCard(y guildYard, slot string, combat bool) orderCa
 		ID: "patron:" + y.Merchant + ":" + slot, PatronSlot: slot,
 		Icon: item.Icon, Name: label + " · " + item.Name,
 		Description: fmt.Sprintf("%s · %s\nFor %s. Switch leader to refit.\n%d/%d gold · %d/%d guild seals\n%d/1 %s · %d/1 %s", y.Name, hero.Title, hero.Name, f.Gold, price.Gold, f.Marks["seals"], price.Seals, f.count(a), f.material(a).Name, f.count(b), f.material(b).Name),
-		Reward:      fmt.Sprintf("Artifact · Lv %d · Random affix", f.activeLevel()),
+		Reward:      fmt.Sprintf("%s · Lv %d · Random affix", f.economy.Rarities[f.commissionQuality()], f.activeLevel()),
 	}
 	switch {
 	case combat:
@@ -82,7 +82,7 @@ func (f *fieldSession) patronCard(y guildYard, slot string, combat bool) orderCa
 		card.Progress = "Review commission"
 		card.Ready = true
 		cmd := fmt.Sprintf("order:%s:%s:%s:%d:%d:%d:%d:%d", card.ID, owner, item.ID, f.Serial, f.Gold, f.Marks["seals"], f.count(a), f.count(b))
-		pack, destination := f.artifactDestination(owner, item)
+		pack, destination := f.commissionDestination(owner, item)
 		detail := fmt.Sprintf("Spend %d gold and %d guild seals.\nUse 1 × %s and 1 × %s.\n\n%s\nDelivered to %s.", price.Gold, price.Seals, f.material(a).Name, f.material(b).Name, card.Reward, destination)
 		card.Lot = &guildLot{Command: fmt.Sprintf("%s:%d:%s", cmd, f.activeLevel(), pack), Label: "Commission", Detail: detail}
 	}
@@ -104,7 +104,7 @@ func (f *fieldSession) patronPurchase(id, merchant string) {
 			f.take(y.Process.Extra, 1)
 			f.Gold -= y.Patron.Gold
 			f.questItem("seals", -y.Patron.Seals)
-			receipt := f.deliverArtifact(owner, piece)
+			receipt := f.deliverCommission(owner, piece)
 			f.tradeEvent("trade")
 			f.Progress.Message = receipt
 			return
