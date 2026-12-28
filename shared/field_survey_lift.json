@@ -5,7 +5,7 @@
     {"id":"survey_court","kind":"forge","name":"Sounding chamber","x":208,"z":22,"w":14,"d":14}
   ],
   "sites":[
-    {"id":"vale_talla","kind":"npc","model":"Hermit","name":"Talla, hill surveyor","x":37,"z":10.4},
+    {"id":"vale_talla","kind":"npc","model":"Hermit","name":"Talla, hill surveyor","x":37,"z":8.2},
     {"id":"toll_chart_sight","kind":"toll","prop":"treasure","name":"High sight","x":39.7,"z":24},
     {"id":"toll_chart_low","kind":"toll","prop":"treasure","name":"Low sight","x":14.5,"z":50.4},
     {"id":"toll_chart_chain","kind":"toll","prop":"treasure","name":"Hill shrine capstan","x":39.5,"z":12.7},

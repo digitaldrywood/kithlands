@@ -629,6 +629,10 @@ func (f *fieldSession) craftLead(q questDef, row *journalEntry, station fieldSit
 	}
 	trained := f.hasProfession(r.Profession)
 	if !trained && q.Commission == 0 {
+		if spec, ok := f.school.Secondary[r.Profession]; ok && station.Kind == spec.Station {
+			row.Description = row.Objective + "\n" + row.Description
+			row.Objective = fmt.Sprintf("Learn %s at %s · Open Crafting", r.Profession, station.Name)
+		}
 		return station
 	}
 	batches := q.Goal - f.progress(q)
@@ -638,7 +642,11 @@ func (f *fieldSession) craftLead(q questDef, row *journalEntry, station fieldSit
 			return station
 		}
 		name, _, _ := strings.Cut(lesson.Name, " · ")
-		row.Objective = fmt.Sprintf("Practice %s to rank %d · %s", r.Profession, r.Level, name)
+		if _, secondary := f.school.Secondary[r.Profession]; secondary && f.Studies != nil {
+			row.Objective = fmt.Sprintf("Practice %s · Skill %d/%d · %s", r.Profession, f.secondarySkill(r.Profession), secondaryRequirement(r.Level), name)
+		} else {
+			row.Objective = fmt.Sprintf("Practice %s to rank %d · %s", r.Profession, r.Level, name)
+		}
 		r, batches = lesson, 1
 	}
 	fee := 0

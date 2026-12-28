@@ -145,19 +145,40 @@ func (f *fieldSession) validRounds(rounds map[string]roundWork) bool {
 
 // Build at most one static route per settlement and watch, leaving the
 // actual merchant and quest interaction targets untouched.
-func (w *roundShift) prepare(m navMesh, center point, offset *point) {
+func (w *roundShift) prepare(f *fieldSession, center point, offset *point) {
 	if w.route != nil {
 		return
 	}
 	if offset == nil {
 		offset = &point{-2, 1.08}
 	}
+	m := f.mesh
 	home, _ := m.project(center.add(*offset))
 	w.route = append([]point{home}, m.route(home, w.stop.point)...)
 	for i := 1; i < len(w.route); i++ {
 		w.length += w.route[i-1].dist(w.route[i])
 	}
-	w.length -= min(w.length*.2, 1.3)
+	gap := min(w.length*.2, 1.3)
+	w.length -= gap
+	stop := w.position(w.length)
+	if len(w.route) < 2 || f.hostAt(stop).ID == "" {
+		return
+	}
+	bearing := math.Atan2(stop.Z-w.stop.Z, stop.X-w.stop.X)
+	last := len(w.route) - 1
+	from := w.route[last-1]
+	for i := 1; i <= 12; i++ {
+		for _, sign := range []float64{1, -1} {
+			angle := bearing + sign*float64(i)*math.Pi/12
+			at := w.stop.add(point{math.Cos(angle) * 1.3, math.Sin(angle) * 1.3})
+			if f.hostAt(at).ID != "" || !m.clear(from, at) || !m.clear(at, w.stop.point) {
+				continue
+			}
+			w.length += gap + from.dist(at) - from.dist(w.route[last])
+			w.route[last] = at
+			return
+		}
+	}
 }
 
 func (w *roundShift) position(offset float64) point {
@@ -254,7 +275,7 @@ func (f *fieldSession) refreshRoundDeparture() {
 		}
 		town := f.almanac.rounds.Towns[place]
 		shift := &town.Shifts[work.HomeFrom-1]
-		shift.prepare(f.mesh, f.almanac.Places[place].center, town.HomeOffset)
+		shift.prepare(f, f.almanac.Places[place].center, town.HomeOffset)
 		previous := shift.homePath(f.mesh, work.returnArc())
 		if work.HomeAt-now <= previous.length/f.almanac.rounds.Speed {
 			continue
@@ -286,7 +307,7 @@ func (f *fieldSession) reportRound(r *skyReport, quiet bool) {
 		watch = j.Pending - 1
 	}
 	w := &town.Shifts[watch]
-	w.prepare(f.mesh, f.almanac.Places[r.Place].center, town.HomeOffset)
+	w.prepare(f, f.almanac.Places[r.Place].center, town.HomeOffset)
 	v := &roundView{
 		Name: town.Guide, Stop: w.stop.Name, Watch: watch, Trade: w.Trade,
 		Tip: w.Tip, Training: b.Training, Prize: f.material(w.Item).Name,
@@ -338,7 +359,7 @@ func (f *fieldSession) reportRound(r *skyReport, quiet bool) {
 	}
 	if v.returnTime > 0 {
 		previous := &town.Shifts[j.HomeFrom-1]
-		previous.prepare(f.mesh, f.almanac.Places[r.Place].center, town.HomeOffset)
+		previous.prepare(f, f.almanac.Places[r.Place].center, town.HomeOffset)
 		previous = previous.homePath(f.mesh, j.returnArc())
 		left := v.returnTime * b.Speed
 		v.point = previous.position(min(left, previous.length))

@@ -5,7 +5,7 @@
   {"id":"side_spool_broker","name":"Pock, oat buyer","kind":"side","prop":"npc","model":"Trader","story":"kest","x":-718,"z":37},
   {"id":"side_spool_dyer","name":"Kerr, wool dyer","kind":"side","prop":"npc","model":"Hermit","story":"kest","x":-717,"z":42},
   {"id":"side_spool_box","name":"Sen’s sewing box","kind":"side","prop":"treasure","story":"kest","x":-721,"z":27},
-  {"id":"side_pins_smith","name":"Wick, latch maker","kind":"side","prop":"npc","model":"Miner","story":"kest","x":-723,"z":23},
+  {"id":"side_pins_smith","name":"Wick, latch maker","kind":"side","prop":"npc","model":"Miner","story":"kest","x":-723,"z":25.5},
   {"id":"side_pins_top","name":"Pin under the oat basket","kind":"side","prop":"treasure","story":"kest","x":-719,"z":34},
   {"id":"side_pins_mid","name":"Pin at Hook Bend","kind":"side","prop":"treasure","story":"kest","x":-710,"z":49},
   {"id":"side_pins_low","name":"Pin above the lower switchback","kind":"side","prop":"treasure","story":"kest","x":-716.4,"z":49.3},

@@ -10,9 +10,9 @@
   {"id":"wage_gate","name":"Die room grate","kind":"wage","story":"sol","prop":"treasure","x":-1094.5,"z":37.0},
   {"id":"wage_press","name":"Mint screw","kind":"wage","story":"sol","prop":"treasure","x":-1100,"z":33},
   {"id":"wage_arm","name":"Notched balance","kind":"wage","story":"sol","prop":"treasure","x":-1099,"z":38},
-  {"id":"wage_court","name":"Courtyard lectern","kind":"wage","story":"sol","prop":"treasure","x":-1070,"z":22},
+  {"id":"wage_court","name":"Courtyard lectern","kind":"wage","story":"sol","prop":"treasure","x":-1071,"z":19},
   {"id":"wage_door","name":"Cloister door","kind":"wage","story":"sol","prop":"treasure","x":-1070.5,"z":26.0},
-  {"id":"wage_counter","name":"Service bench","kind":"wage","story":"sol","prop":"treasure","x":-1074.0,"z":24.0},
+  {"id":"wage_counter","name":"Service bench","kind":"wage","story":"sol","prop":"treasure","x":-1074.5,"z":27.0},
   {"id":"wage_steward","name":"Steward Orva","kind":"wage","story":"sol","prop":"npc","model":"Trader","x":-1078.0,"z":20.0}
  ],
  "patrols":[{"id":"wage_thief","kind":"wolf","livery":"965c32","name":"Grate thief","level":5,"x":-1097,"z":35,"to_x":-1095,"to_z":35,

@@ -11,7 +11,7 @@
     {"id":"plumb_sill","name":"Split sill","kind":"plumb","story":"brin","prop":"treasure","x":-627,"z":-2},
     {"id":"plumb_joint","name":"Copper floor joint","kind":"plumb","story":"brin","prop":"treasure","x":-624,"z":-4},
     {"id":"plumb_foot","name":"Press footing","kind":"plumb","story":"brin","prop":"treasure","x":-621,"z":-4},
-    {"id":"plumb_lever","name":"Brace lever","kind":"plumb","story":"brin","prop":"treasure","x":-620,"z":-0.8},
+    {"id":"plumb_lever","name":"Brace lever","kind":"plumb","story":"brin","prop":"treasure","x":-618.5,"z":-2.1},
     {"id":"plumb_table","name":"Council table lip","kind":"plumb","story":"brin","prop":"treasure","x":-626.5,"z":-0.4}
   ],
   "patrols":[

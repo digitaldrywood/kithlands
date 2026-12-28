@@ -3166,6 +3166,18 @@ func TestCraftQuestDirections(t *testing.T) {
 			if !f.questAction("quest:accept:" + id) {
 				t.Fatal("could not accept", id)
 			}
+			_, secondary := f.school.Secondary[r.Profession]
+			if secondary {
+				if got := row(); got.Action != "use:"+q.To || !strings.Contains(got.Objective, "Learn "+r.Profession) || !strings.Contains(got.Objective, "Crafting") || got.Recipe != "" {
+					t.Fatal("missing station training lead", got)
+				}
+				f.warp(f.place(q.To).point)
+				pulse(f, fieldCommand{Action: fmt.Sprintf("trade:train:%s:%d:%s", r.Profession, f.school.Ranks[0].Cap, f.Lineup[f.Leader])})
+				if f.secondarySkill(r.Profession) != 1 {
+					t.Fatal("failed to learn", r.Profession)
+				}
+				f.warp(f.place(q.NPC).point)
+			}
 			for item, n := range r.Needs {
 				f.setCount(item, n)
 			}
@@ -3179,7 +3191,7 @@ func TestCraftQuestDirections(t *testing.T) {
 					t.Fatal("no practice recipe")
 				}
 				for item, n := range lesson.Needs {
-					f.give(item, n)
+					f.setCount(item, max(f.count(item), f.ingredientClaims().needed(item))+n)
 				}
 				if got := row(); got.Recipe != lesson.ID || got.Action != "use:"+q.To || got.Ready {
 					t.Fatal("practice materials did not lead to a lesson", got)
@@ -3187,9 +3199,27 @@ func TestCraftQuestDirections(t *testing.T) {
 				f.warp(f.place(q.To).point)
 				pulse(f, fieldCommand{Action: "make:" + lesson.ID})
 				if f.progress(q) != 0 || f.tradeXP(r.Profession) == 0 {
-					t.Fatal("practice must train the trade without filling the order")
+					t.Fatal("practice must train the trade without filling the order", lesson.ID, f.Progress.Message)
 				}
-				f.gainTrade(r.Profession, 5*(r.Level-1))
+				if secondary {
+					target := secondaryRequirement(r.Level)
+					for f.secondarySkill(r.Profession) < target {
+						before := f.secondarySkill(r.Profession)
+						for item, n := range lesson.Needs {
+							f.give(item, n)
+						}
+						got := row()
+						if got.Recipe != lesson.ID || !strings.Contains(got.Objective, fmt.Sprintf("Skill %d/%d", before, target)) {
+							t.Fatal("missing skill progress", got)
+						}
+						pulse(f, fieldCommand{Action: "make:" + lesson.ID})
+						if f.secondarySkill(r.Profession) <= before || f.progress(q) != 0 {
+							t.Fatal("practice did not advance", f.Progress.Message)
+						}
+					}
+				} else {
+					f.gainTrade(r.Profession, 5*(r.Level-1))
+				}
 			}
 			if q.Commission > 0 {
 				if got := row(); got.Action != "use:"+q.NPC || got.Recipe != "" || got.Supply != "" {

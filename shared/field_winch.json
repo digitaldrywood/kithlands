@@ -3,7 +3,7 @@
   "areas":[{"id":"ropewalk","name":"Bellringer’s Cut","x":-23,"z":24,"w":12,"d":19}],
   "blocks":[],
   "sites":[
-    {"id":"bell_roper","name":"Della, rope maker","kind":"npc","model":"Weaver","x":-23.8,"z":32.1},
+    {"id":"bell_roper","name":"Della, rope maker","kind":"npc","model":"Weaver","x":-20.2,"z":31.4},
     {"id":"toll_pier_bell","name":"Sounding bell","kind":"toll","prop":"treasure","x":-28,"z":28},
     {"id":"toll_pier_post","name":"Sunken milepost","kind":"toll","prop":"treasure","x":-18,"z":26},
     {"id":"toll_pier_drum","name":"Della’s winch","kind":"toll","prop":"treasure","x":-23,"z":20}

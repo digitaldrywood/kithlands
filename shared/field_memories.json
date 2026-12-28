@@ -791,7 +791,7 @@
         "goal": 2,
         "to": "hearth",
         "objective": "Bake two Suncomb pies at Hearthvale Kitchen",
-        "description": "Tess can lower a basket to the boat. With Cooking at level 2, use one Suncomb honey and one russet apple for each pie.",
+        "description": "Tess can lower a basket to the boat. You’ll need Cooking skill 25. Set aside one Suncomb honey and one russet apple for each pie.",
         "endings": ["The watchman moves the last lamp to mark the turn.", "The lens turns toward the channel. Three quick flashes answer."],
         "coda": "A basket comes back with a note. The crew have drawn a safe channel into the harbour.",
         "gold": 32,
