@@ -190,6 +190,8 @@ Compare the horn with the model in [field_ornaments.gd](godot/field_ornaments.gd
 
 ## Build and play the 3D game
 
+For a local timing run, start the server with `KITHLANDS_PLAY_CLOCK=manual ./scripts/expedition.command web`. Use `scripted` for automation. The optional clock writes class, level, party size, elapsed activity, combat, travel, XP change and net gold to the server’s standard error. It never changes a save. Each line covers a separate interval. Sum active_ms and divide by 3,600,000 for estimated hours. Combat and travel are already included. The clock stops counting stationary time three seconds after input, movement or combat after 30 seconds without input, and ignores gaps longer than two seconds. It can miss reading time and a final partial interval when closing. A manual label is supplied by the tester and cannot prove a person played.
+
 Steer with **WASD** or the **arrow keys**. Hold **Shift** as you move to
 walk slowly. Release Shift to run again. On a tablet, drag the stick a
 little way from its center to walk, or farther to run.

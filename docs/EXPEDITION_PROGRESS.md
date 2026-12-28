@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Timing field input
+
+The local clock defaults to off and separates scripted tests from tester-labelled manual runs. A turn and short walk followed by inactivity initially counted 31.664 seconds. The revised scripted browser check counted 4.668 seconds including 1.668 seconds of movement. TestPlayClock checks gaps, menu returns, combat, level changes, idle cutoffs and exclusion of action text. The estimates exclude drills and creation. No new human play hours were logged.
+
 ## December 28 · A choice of taps and two ways to barter
 
 Z05.09–13 and Z06.09–13 bring the total to 342 checked briefs. In [Wrenhook and Tallow Yard](proofs/expedition-schoolandwax-CYVd5MJh/schoolandwax.webp) open the school or infirmary tap, carry water to the other door and repair the crossing. A Fen Druid can wake a bud for 20 mana. A Pine Hunter can follow a wax trail directly. The final [double ring sign and blue door](proofs/expedition-doublehoop-SCuvphjw/doublehoop.webp) mark the new barter house and the infirmary. The first browser check caught a roof turned sideways and a door whose colour contradicted the directions. Both are corrected in the follow-up.

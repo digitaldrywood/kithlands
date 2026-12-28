@@ -688,6 +688,8 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 		attempt = 1
 	}
 	saves := newShelf(g, sharedDir, base, f)
+	clock := newPlayClock(os.Stderr, os.Getenv("KITHLANDS_PLAY_CLOCK"))
+	clockSlot := -1
 	var lock sync.Mutex
 	mux := http.NewServeMux()
 	mux.Handle("POST /preferences", preferences(base))
@@ -705,6 +707,10 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 		if !ok {
 			http.Error(w, "unknown adventure", http.StatusBadRequest)
 			return
+		}
+		if clock != nil && (slot != clockSlot || query.Has("list") || cmd.DeleteSave != nil) {
+			clock.pause()
+			clockSlot = slot
 		}
 		if deletion := cmd.DeleteSave; deletion != nil {
 			if !query.Has("slot") || !query.Has("list") || query.Has("copy") || cmd.Action != "" || saves.deleteSave(slot, deletion.Name, deletion.Revision) != nil {
@@ -759,6 +765,13 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 		f.holdGuide = f.holdGuide || cmd.Init
 		creating := f.creating
 		frame := f.step(cmd, now)
+		if clock != nil {
+			if creating || f.creating || attempt > 0 {
+				clock.pause()
+			} else {
+				clock.observe(now, cmd, &frame, f.hero(f.Lineup[f.Leader]).ClassID)
+			}
+		}
 		f.holdGuide = cmd.Init
 		frame.DrillAttempt = attempt
 		frame.StepLimit = maxFieldStep
