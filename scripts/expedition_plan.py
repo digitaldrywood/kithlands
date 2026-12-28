@@ -110,7 +110,7 @@ def main():
     expected.update(f"Z02.{i:02d}" for i in range(1, 28))
     expected.update(f"Z03.{i:02d}" for i in range(1, 49))
     expected.update(f"Z04.{i:02d}" for i in range(1, 27))
-    expected.update(f"Z{z:02d}.{i:02d}" for z in (5, 6) for i in range(1, 18))
+    expected.update(f"Z{z:02d}.{i:02d}" for z in (5, 6) for i in range(1, 22))
     actual = {row[0] for row in items}
     require(expected == actual and len(items) == len(actual), f"Duplicate or missing IDs. Check {expected ^ actual}")
     require(all(all(row) for row in items), "Empty brief field")

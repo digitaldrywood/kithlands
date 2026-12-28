@@ -23,6 +23,8 @@ var _sprout: MeshInstance3D
 var _smoke: CPUParticles3D
 var _canopy: MeshInstance3D
 var _goods := {}
+var _bell: MeshInstance3D
+var _baffles := {}
 
 
 func _house(land, side: int, ridge := false) -> void:
@@ -99,6 +101,10 @@ func refresh(state: Dictionary) -> void:
 		return
 	var moved: bool = state.stage == 3 and state.route == 2
 	var access: int = -int(state.side) if moved else int(state.side)
+	if is_instance_valid(_bell):
+		_bell.rotation.z = .39 if state.get("alarm", false) else -.13 if state.get("hush", false) else 0.
+	for i in _baffles:
+		_baffles[i].visible = state.get("baffle", 0) == i
 	if is_instance_valid(_smoke):
 		_smoke.emitting = state.get("smoke", 0) > 0
 	if is_instance_valid(_canopy):
@@ -172,6 +178,54 @@ func place(land, site: Dictionary) -> void:
 		_bridges.append(Salt.add(land, deck, Vector3(site.x, at.y, site.z)))
 		c.beam(Vector3.ZERO, Vector3.UP * 1.37, .19, BARK)
 		c.slab(Vector3.UP * 1.13, Vector3(1.53, .43, .18), PINE)
+	elif key in ["gong", "echo"]:
+		var scale := 1. if key == "gong" else .64
+		for s in [-1., 1.]:
+			var foot := Vector3(1.21 * s * scale, -.26, 0.)
+			c.beam(foot, foot + Vector3.UP * 3.99 * scale, .156, BARK)
+			c.beam(foot + Vector3.UP * scale * 2., Vector3(.21 * s, 3.39, 0.) * scale, .096, OAK)
+		c.slab(Vector3.UP * 3.39 * scale, Vector3(3.36, .29, .33) * scale, BARK)
+		var bell := Carving.new("strike" + key)
+		var lip := Vector3.DOWN * 1.72
+		for j in 8:
+			var at_y := Vector3.DOWN * (.39 + j * .17)
+			var radius := .52 + pow(j / 7., 3.) * .38
+			bell.beam(at_y * scale, (at_y + Vector3.DOWN * .183) * scale, radius * scale, BRASS if j in [1, 6, 7] else "957239", (radius + .043) * scale, 16)
+		bell.beam(Vector3.ZERO, lip * scale * 1.13, .091, TAR)
+		bell.beam(lip * scale * 1.09, lip * scale * 1.23, .185, TAR)
+		var anchor := at + Vector3.UP * 3.35 * scale
+		var chime := Salt.add(land, bell, anchor)
+		if key == "gong":
+			_bell = chime
+			for i in [1, 2]:
+				var token := Carving.new("baffle" + str(i))
+				token.slab(Vector3(.015, 1.91, .0), Vector3(.38, .82, .35), ROPE if i == 1 else BRASS)
+				_baffles[i] = Salt.add(land, token, at + Vector3.RIGHT * 1.21)
+	elif key in ["dial", "sun"]:
+		c.beam(Vector3.DOWN * .24, Vector3.UP * .94, .77, TAR, .49, 9)
+		c.beam(Vector3.UP * .94, Vector3.UP * 1.16, 1.02, BRASS, 1.02, 16)
+		for j in 12:
+			var a := TAU * j / 12.
+			c.slab(Vector3(.77 * sin(a), 1.17, .77 * cos(a)), Vector3(.073, .06, .29), BARK, a)
+		c.beam(Vector3.UP * 1.14, Vector3(.12, 1.84, -.28), .116, TAR, .023)
+	elif key in ["loft", "cage", "felt"]:
+		for s in [-1., 1.]:
+			c.beam(Vector3(.84 * s, 0., 0.), Vector3(.84 * s, 2.96, -.65), .09, BARK)
+		if key == "loft":
+			for i in 9:
+				c.slab(Vector3(0., i * .35, -.077 * i), Vector3(1.72, .103, .175), OAK)
+			c.slab(Vector3(0., 2.98, -1.72), Vector3(3.16, .17, 2.58), PINE)
+			for s in [-1., 1.]:
+				c.beam(Vector3(1.16 * s, -.11, -2.51), Vector3(1.16 * s, 3., -2.51), .124, BARK)
+		elif key == "cage":
+			for i in 11:
+				var x := .16 * i - .8
+				c.beam(Vector3(x, .09, .47), Vector3(x * .08, 2.48, -.07), .046, PINE)
+			for i in 8:
+				c.slab(Vector3(0., .16 + .287 * i, .461 - .059 * i), Vector3(1.73 - .18 * i, .064, .054), OAK)
+		else:
+			for j in 4:
+				c.beam(Vector3(-.89, .37 + .51 * j, -.19), Vector3(.89, .37 + .51 * j, -.19), .237, ROPE if j % 2 else TAR)
 	elif key in ["smoker", "split_hive", "kettle"]:
 		for i in 7:
 			var radius := .58 + .17 * sin(i * .47)

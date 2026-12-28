@@ -25,7 +25,10 @@
     {"id":"shelf_hood","district":"shelf","kind":"road","wild":true,"name":"Wick Walk","x":87,"z":2048,"w":12,"d":86},
     {"id":"shelf_merewalk","district":"shelf","kind":"road","wild":true,"name":"Fishmongers’ Row","x":-40,"z":2048,"w":68,"d":10},
     {"id":"shelf_mere","district":"shelf","kind":"clearing","wild":true,"name":"Lantern Mere","x":-83,"z":2047,"w":36,"d":26},
-    {"id":"shelf_race","district":"shelf","kind":"road","wild":true,"name":"The Fry Run","x":-87,"z":2048,"w":12,"d":86}
+    {"id":"shelf_race","district":"shelf","kind":"road","wild":true,"name":"The Fry Run","x":-87,"z":2048,"w":12,"d":86},
+    {"id":"shelf_fan","district":"shelf","kind":"road","wild":true,"name":"The Fan","x":0,"z":1932,"w":128,"d":11},
+    {"id":"shelf_aerie","district":"shelf","kind":"clearing","wild":true,"name":"Needle Rock","x":-75,"z":1933,"w":38,"d":23},
+    {"id":"shelf_ring","district":"shelf","kind":"clearing","wild":true,"name":"The Updraft","x":78,"z":1935,"w":44,"d":26}
   ],
   "blocks":[],
   "sites":[
@@ -68,7 +71,17 @@
     {"id":"toll_pier_shelf_pot","kind":"toll","prop":"Planks","name":"Sorting cradle","wild":true,"x":-96,"z":2053},
     {"id":"toll_pier_shelf_dam","kind":"toll","prop":"Planks","name":"Tail gate","wild":true,"x":-87,"z":2084},
     {"id":"toll_pier_shelf_sluice","kind":"toll","prop":"Planks","name":"Fry sluice","wild":true,"x":-87,"z":2011},
-    {"id":"toll_pier_shelf_board","kind":"toll","prop":"Planks","name":"Fish counter","wild":true,"x":-88,"z":2044}
+    {"id":"toll_pier_shelf_board","kind":"toll","prop":"Planks","name":"Fish counter","wild":true,"x":-88,"z":2044},
+    {"id":"shelf_lark","kind":"npc","prop":"npc","race":"alden","name":"Lark, cliff runner","wild":true,"x":-24,"z":1932},
+    {"id":"shelf_whit","kind":"npc","prop":"npc","race":"mira","name":"Whit, kite maker","wild":true,"x":27,"z":1932},
+    {"id":"toll_pier_shelf_plume","kind":"toll","prop":"Planks","name":"Needle Rock","wild":true,"x":-63,"z":1928},
+    {"id":"toll_pier_shelf_string","kind":"toll","prop":"Planks","name":"Whistling fence","wild":true,"x":-42,"z":1932},
+    {"id":"toll_pier_shelf_mirror","kind":"toll","prop":"Planks","name":"The mirror blind","wild":true,"x":-63,"z":1939},
+    {"id":"toll_pier_shelf_tuft","kind":"toll","prop":"Planks","name":"Rag heap","wild":true,"x":-87,"z":1932},
+    {"id":"toll_pier_shelf_hush","kind":"toll","prop":"Planks","name":"Sheltered nest","wild":true,"x":34,"z":1932},
+    {"id":"toll_pier_shelf_tail","kind":"toll","prop":"Planks","name":"Tail spool","wild":true,"x":48,"z":1932},
+    {"id":"toll_pier_shelf_horn","kind":"toll","prop":"Planks","name":"Kite whistle","wild":true,"x":66,"z":1935},
+    {"id":"toll_pier_shelf_tether","kind":"toll","prop":"Planks","name":"The updraft","wild":true,"x":78,"z":1933}
   ],
   "patrols":[
     {"id":"shelf_gust","kind":"bat","name":"Rope thief","livery":"b38a52","level":20,"bonusHP":280,"x":-70,"z":1994,"to_x":-74,"to_z":1995,
@@ -82,7 +95,9 @@
     {"id":"shelf_press","name":"Bell pressman","kind":"goblin","level":20,"bonusHP":345,"x":1,"z":2100,"to_x":-2,"to_z":2101,"livery":"956949","opener":{"name":"Swinging clapper","warning":"Move clear. A blocked blow still shakes the bell.","windup":2.62,"radius":3.55,"reach":7,"recovery":2.1,"impact":6,"followOnBlock":true},"followUp":{"name":"Cracked lip","warning":"Move beyond the wider ring or guard.","windup":2.4,"radius":4.42,"impact":4}},
     {"id":"shelf_soot","name":"Soot hound","kind":"wolf","level":20,"bonusHP":295,"x":87,"z":2010,"to_x":84,"to_z":2013,"livery":"9e7559","opener":{"name":"Chimney rush","warning":"Dodge the charge or guard against a second bite.","reach":7,"radius":3.05,"windup":2.3,"impact":6,"recovery":2.1,"travel":0.5,"landing":1.15},"followUp":{"name":"Coal tooth","warning":"Clear the hound’s jaws or guard to preserve healing.","windup":1.9,"radius":2.4,"impact":4,"woundOnHit":true}},
     {"id":"shelf_pitch","name":"Pitch spitter","kind":"slime","level":20,"bonusHP":318,"x":87,"z":2086,"to_x":89,"to_z":2082,"livery":"8e6d43","opener":{"name":"Hot pitch","warning":"Move early. A blocked shot leaks pitch through the grate.","windup":2.35,"radius":2.75,"reach":7,"recovery":2,"impact":7,"followOnBlock":true},"followUp":{"name":"Burning grate","warning":"Leave the spreading fire or guard.","windup":2.48,"radius":4.5,"impact":6}},
-    {"id":"shelf_brine","name":"Brine belly","kind":"slime","level":20,"bonusHP":307,"x":-87,"z":2085,"to_x":-84,"to_z":2082,"livery":"81b3b2","opener":{"name":"Salt crust","warning":"Step clear. Blocking the spray leaves a crust that cracks underfoot.","reach":7,"radius":3.2,"windup":2.35,"impact":6,"recovery":2,"followOnBlock":true},"followUp":{"name":"Cracking crust","warning":"Move beyond the cracks or guard the burst.","windup":2.35,"radius":4.1,"impact":6}}
+    {"id":"shelf_brine","name":"Brine belly","kind":"slime","level":20,"bonusHP":307,"x":-87,"z":2085,"to_x":-84,"to_z":2082,"livery":"81b3b2","opener":{"name":"Salt crust","warning":"Step clear. Blocking the spray leaves a crust that cracks underfoot.","reach":7,"radius":3.2,"windup":2.35,"impact":6,"recovery":2,"followOnBlock":true},"followUp":{"name":"Cracking crust","warning":"Move beyond the cracks or guard the burst.","windup":2.35,"radius":4.1,"impact":6}},
+    {"id":"shelf_echo","name":"Mimic in motley","kind":"bat","level":20,"bonusHP":355,"x":-88,"z":1932,"to_x":-86,"to_z":1934,"livery":"b49f97","opener":{"name":"False alarm","warning":"Circle behind the mimic. A block still draws a second dive.","reach":7,"radius":2.85,"windup":2.35,"impact":7,"recovery":2,"followOnBlock":true,"release":"dive"},"followUp":{"name":"Second dive","warning":"Leave the diving line or guard against a wound.","windup":2.12,"radius":2.85,"impact":5,"woundOnHit":true}},
+    {"id":"shelf_ragged","name":"The Ragged Kite","kind":"bat","level":20,"bonusHP":1890,"x":78,"z":1933,"to_x":82,"to_z":1936,"livery":"ec9832"}
   ],
   "locked":"Show a Saltglass ruling and reach level 20 for passage.",
   "cross":"Board for the Blind Quay",
@@ -209,13 +224,41 @@
        {"site":"toll_pier_shelf_sluice","task":"Start the cork race at the northern end of the fry run.","line":"A child’s hand grips the rail. She’s already leaning over the water.","choices":["Drop both corks · beat 10 seconds for 6 gold"]},
        {"site":"toll_pier_shelf_board","task":"Race south to the fish counter.","line":"The corks bob beside the counter.","choices":["Catch your cork"]},
        {"site":"toll_pier_shelf_board","task":"At the fish counter, choose a permanent exchange.","line":"She’s sitting on the counter swinging her legs. ‘Auntie says she’ll give us mint for every brook trout we bring. Mum says she’ll cook it for us.’","choices":["Plant mint · trade a trout for mint","Fit the grill · trade a trout for a skewer"]}
+     ]},
+    {"quest":{"id":"shelf_plume","level":20,"npc":"shelf_lark","name":"The singing fence","xp":311,"gold":18,"icon":"charm","description":"Lark • We had a gale on Tuesday. Now my fence plays the first two notes of a song my gran used to sing. Would you see what’s caught on Needle Rock? I can’t bear to hear her stop there again.","returnNote":"Bring Lark the end of the string.","readyLine":"That’s my brother’s splice. Whit used to fly paper birds from this ledge until something took the bait.","benefit":"Trace the kite strings above the quay."},
+     "steps":[
+       {"site":"toll_pier_shelf_plume","task":"Check Needle Rock, west of Lark’s fence.","line":"A yellow string coils around a feather. Its loose end beats against the rock. The blue string is taut enough to cut skin.","choices":["Pluck both strings with a twig"]},
+       {"site":"toll_pier_shelf_string","task":"Silence the singing string at the fence.","line":"One line thrums against the rails. The other hangs in loops.","choices":["Slack the blue line","Slack the yellow line"],"retry":"The blue line is stretched tight. Loosen that one."}
+     ]},
+    {"quest":{"id":"shelf_echoes","level":20,"npc":"shelf_lark","name":"A child in the rags","xp":366,"gold":23,"icon":"charm","description":"Lark • Someone on the far ledge is calling for help in my brother’s voice. Whit’s standing on the other side of the quay, eating his lunch. I’d like to know who’s up there.","returnNote":"Show Lark the little brass whistle.","readyLine":"A mimic. Those birds learn songs as soon as they hatch. Whit thought he could teach one to call for a rescue boat.","benefit":"Follow the mimic into its rag heap, or draw it out safely with the mirror."},
+     "steps":[
+       {"site":"toll_pier_shelf_mirror","task":"Choose how to flush the mimic from the mirror blind west of Lark.","line":"The rag heap rustles each time a reflection crosses it. A bird that size could take a finger.","choices":["Lure it away with the mirror","Climb out to fight it"]},
+       {"site":"toll_pier_shelf_plume","task":"Aim the mirror from Needle Rock.","line":"The mirror catches the light. A shadow spreads across the rag heap. The fence stands between the bird and Lark.","choices":["Flash the light along the fence","Flash it straight at Lark"],"retry":"Draw it to the fence. Keep Lark clear."},
+       {"site":"toll_pier_shelf_string","task":"Pick up the whistle at the fence.","line":"A brass whistle lies in a clump of feathers. Three tiny dents circle the mouthpiece.","choices":["Wrap the whistle in a rag"]}
+     ],"reverse":[
+       {"site":"toll_pier_shelf_tuft","task":"Defeat the mimic at the rag heap west of the blind.","line":"Under the nest is a length of yellow string leading east to the fence.","choices":["Follow the string"]}
+     ]},
+    {"quest":{"id":"shelf_whistle","level":20,"npc":"shelf_whit","name":"Call and answer","xp":330,"gold":21,"icon":"charm","description":"Whit • Three dents means three short notes. That was my signal when I came to feed them. Listen for the answer behind the nest. If there’s still a chick there we need to move it before the next gale.","returnNote":"Bring the chick to Whit in your scarf.","readyLine":"Keep still a minute. That’s the first time she’s ever taken a crumb from my hand.","benefit":"Get the chick out safely and learn what the Ragged Kite follows."},
+     "steps":[
+       {"site":"toll_pier_shelf_hush","task":"Use the brass whistle at the sheltered nest just east of Whit.","line":"The mouthpiece has three little dents. A beak pokes out from the reeds.","choices":["Three short notes","One long note"],"retry":"Use one short note per dent."},
+       {"site":"toll_pier_shelf_tail","task":"Read the warning at the tail spool east of the nest.","line":"A shadow crosses the ledge. The chick dives into your scarf every time the yellow tail rises.","choices":["Fly the yellow tail","Wind in the tail"],"correct":1,"retry":"Wind it in before the shadow comes back."}
+     ]},
+    {"quest":{"id":"shelf_kite","level":20,"npc":"shelf_whit","name":"The Ragged Kite","xp":760,"gold":34,"icon":"armor","quality":3,"keepsake":{"name":"Whit’s wind mantle","icon":"armor","affixes":["Fox","Kingfisher"]},"description":"Whit • That shadow’s a kite with half a sail caught round its neck. My rescue line’s in there too. Take a crew and draw it down in the updraft. I want my line back before we lose another boat.","returnNote":"Give Whit the rescue line and choose a mantle.","readyLine":"Look how much the wind has worn off this rope. I can splice what’s left. Take my mantle. It catches a breeze like a sail.","benefit":"Optional group hunt. Earn a fitted wind mantle and loot two lengths of sunfibre."},
+     "steps":[
+       {"site":"toll_pier_shelf_horn","task":"Call the Kite east of the tail spool. Bring a party and spread out.","line":"Long streamers give early warning of the last dive. Short ones keep the wing gust tight. Move apart for the first pass and clear the wings when they fold.","choices":["Call with long streamers","Call with short streamers"]},
+       {"site":"toll_pier_shelf_tether","task":"Defeat the Ragged Kite in the updraft east of the whistle.","line":"Its shadow is closing in. Spread out and keep moving.","choices":["Step away"]}
      ]}
   ],
+  "kite":{"slot":"cloak","gift":"sunfibre","delay":0.65,"narrow":3.15,"phases":[
+    {"name":"Cut the lines","release":"dive","levy":{"aim":"mana","mana":20,"warning":"Move from the shadow or guard to keep 20 mana. Two exposed draw a second pass."},"threshold":100,"power":8,"impact":13,"frequency":3,"radius":3.45,"interval":2,"windup":2.6,"resonateOnHit":true},
+    {"name":"Folded wings","release":"vent","levy":{"aim":"self","warning":"Clear the wings. A hit slows healing."},"threshold":66,"power":8,"impact":12,"frequency":3,"radius":4.7,"interval":2,"windup":2.58,"woundOnHit":true},
+    {"name":"Split tail","release":"dive","levy":{"aim":"threat","warning":"Sidestep the shadow. The tail strikes the same spot twice."},"threshold":34,"power":9,"impact":14,"frequency":2,"radius":3.22,"interval":1.98,"windup":2.1,"rebound":"Trailing line"}
+  ]},
   "mere":{"seconds":10,"prize":6,"win":"You had her by a length. Take your six gold and give her another go tomorrow.","source":"millrace","water":{"name":"Lantern Mere","pulls":[1,-1,2,1],"marks":2,"land":1,"releaseXP":2},"night":["The grain boat pushed the sea right back up the run.","With the lamps hooded the pilots missed the turn. A boat struck the gate."],"rank":2,"give":"Fishing 2 · give one spare brook trout","offers":[{"item":"brook","gift":"mint","line":"Her aunt planted mint along the bank. Bring a spare brook trout to the fish counter for river mint."},{"item":"brook","gift":"brook_skewer","line":"Kelda fitted the grill. Bring a spare brook trout to the fish counter for a cooked skewer."}]},
   "yard":{"night":["The grain crew brought us wick. Look at the press.","The neighbours left what they could under the hatch."],"hunt":"Pine Hunter · follow the tracks to the chimney","panes":["lit","shaded"],"dial":"Left %s · middle %s · right %s","loss":15,"nets":["The nets held. The crew sends your full fee.","The net menders took 15 gold from your fee."],"offers":[{"item":"bat_wing","gift":"sage","line":"The birds get the wings. Bring three spare bat wings to the dipping tray for wild sage."},{"item":"wolf_haunch","gift":"mint","line":"The pilot loads a string of smoked meat. Three spare wolf haunches at the tray will buy river mint."}],"rate":3,"pay":"Trade %d %s for %s","need":"%d of %d spare. Supplies promised to other jobs stay in your bag."},
   "bell":{
     "slot":"neck",
-    "guards":{"toll_pier_shelf_dam":"shelf_brine","toll_pier_shelf_roosting":"shelf_soot","toll_pier_shelf_cagelet":"shelf_pitch","toll_pier_shelf_tack":"shelf_warden","toll_pier_shelf_cleat":"shelf_hound","toll_pier_shelf_cage":"shelf_beak","toll_pier_shelf_drum":"shelf_press"},
+    "guards":{"toll_pier_shelf_tuft":"shelf_echo","toll_pier_shelf_dam":"shelf_brine","toll_pier_shelf_roosting":"shelf_soot","toll_pier_shelf_cagelet":"shelf_pitch","toll_pier_shelf_tack":"shelf_warden","toll_pier_shelf_cleat":"shelf_hound","toll_pier_shelf_cage":"shelf_beak","toll_pier_shelf_drum":"shelf_press"},
     "opening":["Your grain crew saw a fresh brass print on the east scale this morning.","With the fire hooded, the only sound was the west bell. The clapper’s been wrapped in felt since spring."],
     "charts":["The pilot lost her charts on the way up. We’ll have to listen through the wind.","The pilot’s charts identify the watch that sent the call."],
     "sources":["Wind off the reef","Pilot’s watch notes"],

@@ -20,6 +20,7 @@ const (
 )
 
 type walkingWood struct {
+	Roost     westBell
 	Garth     orchardGarth
 	Ridge     wrenhook
 	Yard      southernYard
@@ -41,6 +42,7 @@ type woodView struct {
 	woodYardView
 	woodRidgeView
 	woodGarthView
+	woodRoostView
 	Side    int  `json:"side"`
 	Route   int  `json:"route"`
 	Stage   int  `json:"stage"`
@@ -75,7 +77,7 @@ func (f *fieldSession) initWood(dir string) error {
 		if q.ID != "wood_"+row.key || q.Level != 20 || q.Name == "" || q.XP < 1 || q.Gold < 1 || q.Description == "" || q.ReturnNote == "" || q.Benefit == "" || q.ReadyLine == "" || len(j.Steps) != row.steps || len(j.Reverse) != row.other {
 			return fmt.Errorf("invalid wood job %s", row.key)
 		}
-		if q.ID == "wood_stile" || q.ID == "wood_skep" {
+		if q.ID == "wood_stile" || q.ID == "wood_skep" || q.ID == "wood_shadow" {
 			prev = "wood_sills"
 		}
 		q.After, q.Event, q.Goal = prev, "walk:"+row.key, len(j.Steps)
@@ -126,7 +128,10 @@ func (f *fieldSession) checkWood() error {
 	if err := f.checkWrenhook(); err != nil {
 		return err
 	}
-	return f.checkGarth()
+	if err := f.checkGarth(); err != nil {
+		return err
+	}
+	return f.checkRoost()
 }
 
 func (f *fieldSession) woodIndex() int {
@@ -145,7 +150,7 @@ func (f *fieldSession) woodState() *woodView {
 		return nil
 	}
 	d := &f.secondToll.wood
-	v := &woodView{woodYardView: f.yardState(), woodRidgeView: f.ridgeState(), woodGarthView: f.garthState(), Side: f.woodIndex()*2 - 1, Route: f.Marks[woodRoute], Seconds: f.woodSeconds(), Open: f.woodOpen()}
+	v := &woodView{woodYardView: f.yardState(), woodRidgeView: f.ridgeState(), woodGarthView: f.garthState(), woodRoostView: f.westBellState(), Side: f.woodIndex()*2 - 1, Route: f.Marks[woodRoute], Seconds: f.woodSeconds(), Open: f.woodOpen()}
 	switch {
 	case v.Open:
 		v.Stage = 3
@@ -187,6 +192,9 @@ func (f *fieldSession) woodStep(i, n int) riverStep {
 	side, route := f.woodIndex(), f.Marks[woodRoute]
 	j := d.Jobs[i]
 	s := j.Steps[n]
+	if i >= 17 {
+		return f.roostStep(i, n)
+	}
 	if i >= 13 {
 		return f.garthStep(i, n)
 	}
@@ -249,7 +257,9 @@ func (f *fieldSession) woodBook(book []questDef) []questDef {
 			s := f.woodStep(i, n)
 			q.To, q.Objective = s.Site, s.Task
 		}
-		if i >= 13 {
+		if i >= 17 {
+			f.roostText(i, &q)
+		} else if i >= 13 {
 			f.garthText(i, &q)
 		} else if i >= 8 {
 			f.ridgeText(i, &q)
@@ -397,7 +407,11 @@ func (f *fieldSession) woodReply(site, verb string) {
 			continue
 		}
 		f.dirty = true
-		if i == 15 && n == 0 {
+		if i >= 17 {
+			if !f.roostWork(i, n, k, s) {
+				return
+			}
+		} else if i == 15 && n == 0 {
 			f.Marks[woodBatch] = k + 1
 		} else if i == 9 && n == 0 && k == 1 {
 			if !f.wakeBud() {
@@ -422,7 +436,7 @@ func (f *fieldSession) woodReply(site, verb string) {
 			f.Progress.Message = s.Retry
 			return
 		}
-		if i >= 13 && !f.garthWork(i, n) {
+		if i >= 13 && i < 17 && !f.garthWork(i, n) {
 			return
 		}
 		if i == 11 && n == 2 {

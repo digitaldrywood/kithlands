@@ -207,8 +207,10 @@ func (f *fieldSession) prepareTollLookout() {
 	}
 	f.prepareSaltRunner()
 	f.prepareReedCrown()
+	f.prepareRoost()
 	f.prepareMint()
 	f.prepareLightship()
+	f.prepareKite()
 	f.prepareSow()
 	f.prepareSurveyKeeper()
 	for i := range f.Foes {

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · West Bell and the Ragged Kite
+
+Added Z05.18–21 and Z06.18–21 in the private trial. The [loft and the northern ledges](proofs/expedition-loftkite-DpTSNuh5/loftkite.webp) give solo players investigation routes before each optional group fight. A sideways dodge keeps the pack in range at West Bell. Ragged Kite has three warnings and a wind mantle reward. TestWestBell, TestWestBellRejoin, TestShelfKite and both formation checks passed. Both mantle choices were equipped in staged tests. The tougher Kite run left only 15% health. The still images check landmarks and interactions, not combat readability.
+
+The plan now includes 358 briefs. TestFrontierBandSupply measures 12,980 base quest XP for the two regions’ 42 trial jobs. A proposed staggered curve stops at 21 with 217 XP missing before level 22. The party would still need 17,680 non-quest or new quest XP before level 30. The calculation excludes combat, trades and dungeons. TestFrontierBandKit found no improvement over level 20 in 5,700 matched equipment rolls. Both checks describe gaps, not a tested playable extension. The live ceiling stays at 15.
+
 ## December 28 · Provisions for two dangerous pulls
 
 The [Moon Gate and Crown Horn](proofs/expedition-huntchoices-yrPDZzan/huntchoices.webp) now show affordable preparations beside the free approaches. The original browser check showed replies below the fold. The revised check opened both conversations with F and verified the Moon Gate with no supplies and no gold as well. The Press offer consumes spare food and water or 18 gold. It holds Cairn for three seconds and prevents one ink mana drain. The Crown takes a five-second feeding break in phase two for one spare ration or 9 gold.

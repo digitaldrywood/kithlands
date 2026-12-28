@@ -169,6 +169,47 @@ func place(land, site: Dictionary) -> void:
 			c.beam(Vector3(-1.55, 4.53, 0.), Vector3(1.55, 4.53, 0.), .118, OAK)
 			for j in 6:
 				c.slab(Vector3(j * .42 - 1.05, 3.47, .21 + .22 * sin(j)), Vector3(.445, 2., .06), IVORY if j in [1, 4] else LACQUER)
+		"string", "tether":
+			for x in [-1.38, 1.38]:
+				c.beam(Vector3(x, -.08, 0.), Vector3(x, 2.96, 0.), .105, OAK, .078)
+			for j in 6:
+				var left := Vector3(-1.38, 2.68 - .33 * j, 0.)
+				c.rope(left, left + Vector3.RIGHT * 2.76, .09, .026, ROPE)
+			var tip := Vector3(.19, 3.18, .22)
+			var low := Vector3(.19, 1.16, .22)
+			for s in [-1., 1.]:
+				var wing := Vector3(.19 + .82 * s, 2.45, .22)
+				var mid := Vector3(.19, 2.45, .135)
+				var color := "cf6037" if s < 0 else "318392"
+				c.quad(tip, wing, low, mid, color)
+				c.quad(tip, mid, low, wing, color)
+				c.beam(tip, wing, .038, BRASS)
+				c.beam(low, wing, .038, OAK)
+				c.rope(low, Vector3(s * .59, .24, .33), .19, .049, ROPE)
+			c.beam(tip, low, .036, IVORY)
+		"horn":
+			for x in [-.86, .86]:
+				c.beam(Vector3(x, 0., 0.), Vector3(x, 1.33, 0.), .121, OAK)
+			c.beam(Vector3(-1.22, 1.42, 0.), Vector3(.61, 1.63, 0.), .121, BRASS, .29, 14)
+			c.beam(Vector3(.61, 1.63, 0.), Vector3(1.26, 1.84, 0.), .29, BRASS, .65, 14)
+			c.beam(Vector3(1.23, 1.83, 0.), Vector3(1.28, 1.85, 0.), .58, LACQUER, .579, 14)
+		"mirror":
+			for x in [-.84, .84]:
+				c.slab(Vector3(x, 1.36, 0.), Vector3(.19, 2.76, .18), OAK)
+			c.beam(Vector3(0., 1.76, -.12), Vector3(0., 1.76, .17), .968, BRASS, .968, 16)
+			c.beam(Vector3(0., 1.76, .17), Vector3(0., 1.76, .21), .854, "a3d6db", .854, 16)
+		"hush", "tuft":
+			for j in 15:
+				var yaw := TAU * j / 15.
+				var base := Vector3(.72 * sin(yaw), .14 + .14 * sin(j), .72 * cos(yaw))
+				c.slab(base, Vector3(1.01, .175, .37), OAK if j % 2 else ROPE, yaw, .33)
+			for j in 4:
+				c.crag(Vector3(.4 * sin(j * 2.), .15, .36 * cos(j * 2.)), Vector3(.29, .4, .31), [IVORY, ROPE] if key == "hush" else ["864e41", "3e6385"])
+		"tail":
+			c.beam(Vector3.ZERO, Vector3.UP * 1.45, .73, ROPE, .73, 14)
+			for y in [.09, 1.39]:
+				c.beam(Vector3.UP * y, Vector3.UP * (y + .15), .94, OAK, .94, 14)
+			c.rope(Vector3(.17, 1.48, .29), Vector3(1.56, .17, .86), .37, .056, BRASS)
 		"weir", "dam", "sluice":
 			for j in 13:
 				var x := (j - 6) * .27

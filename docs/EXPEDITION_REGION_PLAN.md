@@ -238,6 +238,10 @@ The house cart at Saltglass Reach opens in the private level 20 trial. Wenna’s
 | Z05.15 wood_windfall | Level 20 after .14, trial only | Salvage clean flax and fruit above the flood line or outside the wheel ruts left by the moving cottages. | 190 XP, 13 gold and supplies for both batches |
 | Z05.16 wood_batch | Level 20 after .15, trial only | Prepare the batch you keep while Orren makes the other. Work with the stall’s stores and tools without spending your own ingredients or training a trade. | 235 XP, 15 gold and honeyed apple rings or a padded honey wrap |
 | Z05.17 wood_basket | Level 20 after .16, trial only | Match the other parcel’s seal to its destination and open the orchard stall. | 215 XP, 15 gold and ingredients for a second personal batch |
+| Z05.18 wood_shadow | Level 20 after .02, trial only | Read the displaced noon stone and set the near or far stop on the bell dial. Listen for an answering note. | 200 XP, 12 gold |
+| Z05.19 wood_pip | Level 20 after .18, trial only | Release Glasswing to lead a hound away or fight the bat and loot the amber in its nest. Fighting leaves a second hound for the later hunt. | 210 XP, 14 gold and optional amber |
+| Z05.20 wood_baffle | Level 20 after .19, trial only | Reach the loft and fit felt to blunt wounds or a brass wedge for an extra second to dodge both phases. | 225 XP, 15 gold and persistent preparation |
+| Z05.21 wood_peal | Level 20 after .20, optional group hunt, trial only | Ring West Bell when ready. Defeat Brassmouth and one or two linked hounds. The wider second cry punishes a late response. | 365 XP, 24 gold and a choice of two Ringer’s Thimble variants |
 
 ### Lantern Shelf · The Blind Quay
 
@@ -260,3 +264,7 @@ The house cart at Saltglass Reach opens in the private level 20 trial. Wenna’s
 | Z06.15 shelf_sort | Level 20 after .14, trial only | Sort three trout by length and eggs to save the nursery. At Fishing 2, donate a spare brook trout instead. Try a second bite at the reeds. | 338 XP, 20 gold |
 | Z06.16 shelf_dam | Level 20 after .15, trial only | Dodge Brine belly’s salt spray, bleed off the flood and check the young trout at the cradle. | 401 XP, 27 gold |
 | Z06.17 shelf_mere | Level 20 after .16, trial only | Race Kelda’s daughter from the sluice to the fish counter. Choose a permanent exchange of spare brook trout for river mint or cooked skewers. | 348 XP, 22 gold plus 6 gold for winning |
+| Z06.18 shelf_plume | Level 20 after .03, trial only | Compare the lines snagged at Needle Rock. Slack the string that makes Lark’s fence sing. | 311 XP, 18 gold |
+| Z06.19 shelf_echoes | Level 20 after .18, trial only | Follow the cries in the rag heap. Draw out a mimic with the mirror or dodge its second dive and recover Whit’s whistle. | 366 XP, 23 gold |
+| Z06.20 shelf_whistle | Level 20 after .19, trial only | Read the whistle dents to call the chick. Learn what attracts the shadow and carry the chick to safety. | 330 XP, 21 gold |
+| Z06.21 shelf_kite | Level 20 after .20, trial only | Call W03 at the updraft with a crew. Choose a tighter wing gust or earlier warning of the double strike. Spread out for the mana dive. | 760 XP, 34 gold, fitted wind mantle and two looted sunfibre |
