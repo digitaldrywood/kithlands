@@ -140,6 +140,7 @@ func (f *fieldSession) advanceSupply(dt float64) {
 			f.Buffs[rule.Buff] = f.Elapsed + f.boonDuration("Cooking", effect)
 		}
 		f.Progress.Message = a.Cast + " finished."
+		f.supplyLessonUse(a.id)
 		f.supply = supplyUse{}
 	}
 }

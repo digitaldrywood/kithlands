@@ -23,6 +23,7 @@ var response := Label.new()
 var gift := Label.new()
 var follow_up := Label.new()
 var farewell := Button.new()
+var watch_action := Button.new()
 var reminder := Button.new()
 var confirm := Button.new()
 var selected := ""
@@ -110,6 +111,7 @@ func _ready() -> void:
 	_label(gift, 17, RUST)
 	_label(follow_up, 17, INK)
 	sheet._button(farewell, handle_escape, Color("493025"))
+	sheet._button(watch_action, _choose.bind(0), RUST)
 	sheet._button(reminder, _ask_reminder, RUST)
 	reminder.text = "Where was I?  [R]"
 	sheet._button(confirm, _commit, RUST)
@@ -190,6 +192,9 @@ func _present() -> void:
 	host.say(spoken if spoken else card.get("question", ""))
 	var face: Texture2D = host.texture if host.visible else HUD.SCROLL
 	scroll.visible = not card.has("errand")
+	watch_action.visible = scroll.visible and card.replies.size() == 1 and card.replies[0].id.begins_with("shift:")
+	if watch_action.visible:
+		watch_action.text = card.replies[0].label
 	reminder.visible = scroll.visible and card.has("reminder")
 	reminder.disabled = pending > 0
 	pledge_rows.visible = scroll.visible and not card.replies.is_empty() and (
@@ -247,7 +252,7 @@ func _present() -> void:
 		replies.append(b)
 	for i in replies.size():
 		var b := replies[i]
-		b.visible = i < card.replies.size()
+		b.visible = not watch_action.visible and i < card.replies.size()
 		if b.visible:
 			var owner_panel := pledge_rows if pledge_rows.visible else panel
 			if b.get_parent() != owner_panel:
@@ -382,7 +387,10 @@ func _layout(view := get_viewport().get_visible_rect().size) -> void:
 	_place(scroll, sheet.MARGIN, 102, width + 20, body)
 	sheet.height = body + chrome_height
 	sheet.size = Vector2(sheet.WIDTH, sheet.height)
-	if reminder.visible:
+	if watch_action.visible:
+		_place(watch_action, 22, sheet.height - 72, sheet.WIDTH - 202, 50)
+		_place(farewell, sheet.WIDTH - 170, sheet.height - 72, 148, 50)
+	elif reminder.visible:
 		_place(reminder, 22, sheet.height - 72, 246, 50)
 		_place(farewell, 278, sheet.height - 72, sheet.WIDTH - 300, 50)
 	else:
@@ -594,6 +602,8 @@ func _input(event: InputEvent) -> void:
 	elif event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
 		if confirm.visible:
 			_commit()
+		elif watch_action.visible:
+			_choose(0)
 		elif cursor >= 0:
 			_choose(cursor)
 		elif farewell.visible and (not count or card.get("quest")):

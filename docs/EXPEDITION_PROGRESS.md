@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## First eight assignments
+
+December 28 · codex/old-mill-3d · baseline 7fb7ffb19 · [Browser proof](proofs/expedition-pilot-ctQW8ojJ/pilot.webp)
+
+215 briefs, eight integrated, zero independently completed through ordinary play. H01.01–03 add three manual watch quests at levels 1–3. CL01.1, CL06.1 and CL09.1 add positioning, isolation and triage lessons. TR12.A and TR13.A require crafting and completing recovery on the same hero. The cap stays at 15. One hero can take at most six of these assignments.
+
+Ran make validate-data and make balance-sim, targeted make test with GOFLAGS, and go test ./cmd/mill_preview -run '^Test(WatchShift.*|ClassLesson.*|SupplyLesson.*)$' -count=1 -v from server. TestFieldCampaign and all 38 TestFounderOrigins cases passed during integration. TestWatchShiftReload restored a damaged enemy and pinned objective from a staged Alden rescue. The ordinary campaign does not exercise all optional lessons.
+
+In a disposable browser save near Ivo, clicked the NPC, accepted, opened J and pinned the Ropewalk. Fixed a hidden accept button, an invalid journal conversation shortcut and tracking that reverted to the main story. The signed local Mac build passed headless creation, arrival, first quest and reload. All exports and tests used isolated saves. The local preview save was backed up before restart.
+
+P04 stays open. Walk the three class routes and Oathkeeper fallback from empty saves, time solo and trio play, check a full bag and interrupted handoff, test an older save and verify actual frame pacing and audio on both platforms. The courier exists in dialogue only. Choosing where to put the screen starts combat without a placement animation.
+
 ## December 28 · Level 60 planning baseline
 
 [Work plan and proposed assignments](EXPEDITION_LEVEL_60.md) · 215 design briefs, zero new gameplay assignments integrated in this pass. The production cap remains 15. The [original audit](EXPEDITION_CLASSIC_AUDIT.md) describes the earlier revision. Test changes b0810b0f9 and 598a63f4c check the exact three rations and two waters at character creation and reload, make a bandage with purchased flax, and train secondary professions through the offered actions.

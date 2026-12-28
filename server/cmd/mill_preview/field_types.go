@@ -647,6 +647,9 @@ type fieldSession struct {
 	economy           economyRules
 	wild              wildRoads
 	questBook         []questDef
+	classLessons      []classLesson
+	supplyLessons     []supplyLesson
+	watchShift        watchShiftDef
 	memories          []questDef
 	*game
 	rules     fieldRules

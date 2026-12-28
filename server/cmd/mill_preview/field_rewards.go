@@ -64,6 +64,9 @@ func (f *fieldSession) checkQuestRewards() error {
 	}
 	slots := f.economy.Drops.QuestSlots
 	expected := make(map[string]bool)
+	for _, l := range f.classLessons {
+		expected[l.Quest.ID] = true
+	}
 	for _, book := range [][]questDef{f.questBook, f.memories, f.court.Dock.Homecoming} {
 		for _, q := range book {
 			if q.Quality < 0 || q.Quality >= len(f.economy.Rarities) || q.LegacyQuality < 0 || q.LegacyQuality >= len(f.economy.Rarities) {
@@ -364,6 +367,9 @@ func (f *fieldSession) questPiece(id, companion string) fieldItem {
 		companion = f.Lineup[f.Leader]
 	}
 	h := f.hero(companion)
+	if piece := f.classLessonPrize(id, h); piece.ID != "" {
+		return piece
+	}
 	return f.fittedFor(f.classPiece(h, f.economy.Drops.QuestSlots[id]), h)
 }
 

@@ -1,0 +1,57 @@
+{
+  "watch_shift":"alden","areas":[],"blocks":[],
+  "host":"shift_ivo",
+  "profession":"Farming",
+  "sites":[
+    {"id":"shift_ivo","name":"Ferryman Ivo","kind":"shift","story":"alden","prop":"npc","model":"Trader","x":-329,"z":-0.5},
+    {"id":"shift_ropewalk","name":"Ropewalk","kind":"shift","story":"alden","prop":"treasure","x":-315,"z":17},
+    {"id":"shift_oven","name":"Bakery grain samples","kind":"shift","story":"alden","prop":"treasure","x":-304,"z":44},
+    {"id":"shift_apprentice","name":"Josa, tannery apprentice","kind":"shift","story":"alden","prop":"npc","model":"Weaver","x":-312,"z":-11},
+    {"id":"shift_lantern","name":"White lantern","kind":"shift","story":"alden","prop":"treasure","x":-292,"z":18},
+    {"id":"shift_screen","name":"Watchman Fen","kind":"shift","story":"alden","prop":"npc","x":-285,"z":16}
+  ],
+  "patrols":[
+    {"id":"shift_bat_1","name":"Upstream river bat","kind":"bat","level":1,"x":-287,"z":17,"to_x":-286,"to_z":17},
+    {"id":"shift_bat_2","name":"Downstream river bat","kind":"bat","level":1,"x":-284,"z":14,"to_x":-283,"to_z":13}
+  ],
+  "quests":[
+    {
+      "id":"shift_knots","level":1,"xp":5,"name":"Two Knots for One House",
+      "hook":"My daughter took the night watch yesterday. Now they want her again tonight. Look here on the dock board. The Reeds tie a loop, the Bells a cross and the Pikes a fork. Which house have they put down twice?",
+      "goal":"Match the three cords at the Ropewalk. Bring the repeated knot back to Ivo.",
+      "finish":"Two loops. I tied the first myself, but that second one's too neat for any of us. Take the roll. I'll let my girl sleep.",
+      "item":"ration","quantity":2,
+      "steps":[
+        {"site":"shift_ropewalk","task":"Read the first cord at the Ropewalk","line":"The first cord has a single loop, stiff with a season's worth of salt.","choices":["Bell","Reed","Pike"],"correct":1,"hint":"The dock board shows a loop for Reed, a cross for Bell and a fork for Pike."},
+        {"site":"shift_ropewalk","task":"Match the second cord","line":"A second cord crosses over itself. There's a dab of blue tar in the middle.","choices":["Bell","Reed","Pike"],"correct":0,"hint":"Bell uses the cross. Pike ties a fork."},
+        {"site":"shift_ropewalk","task":"Find the repeated knot","line":"The last cord has a loop too. A green husk sticks out of the splice.","choices":["Two Pike forks","Two Bell crosses","Two Reed loops"],"correct":2,"hint":"Compare the first and last cords. Both have a loop."}
+      ]
+    },
+    {
+      "id":"shift_green","level":2,"xp":7,"name":"The Knot Still Green",
+      "hook":"Kit keeps a sample from every load of grain he bakes. The husks in those loops ought to tell us when they were tied. Mind you, if you know the crops, you can spare yourself the walk to Kit's.",
+      "goal":"Date the two loops and question the apprentice at the shuttered tannery.",
+      "finish":"A silver penny to tie a knot? That's twice what I get for rowing all night. I'll write down what Josa said while I remember it.",
+      "item":"flax","quantity":3,
+      "steps":[
+        {"site":"shift_oven","task":"Compare husks at the bakery","line":"Kit's ledger dates the dry gold husks to last autumn. Green barley came in this morning. The new cord smells of the oak bark they soak at the tannery.","shortcut":"The old loop holds last autumn's straw. You recognise fresh green barley in the new one. The stain on it is tan liquor.","choices":["Follow the bark stain to the tannery"]},
+        {"site":"shift_apprentice","task":"Ask Josa at the shuttered tannery who paid","line":"I tied it. A man in a watch coat paid me a silver penny for the work. He had a white lantern with him. I thought he was one of yours.","choices":["Take Josa’s account to Ivo"]}
+      ]
+    },
+    {
+      "id":"shift_signal","level":3,"xp":10,"name":"A False All-Clear",
+      "hook":"A white light means the pier's safe. If that's the lantern Josa saw, Fen's gone out there alone. There's a wicker screen on runners by the pier. Get it between him and the bats.",
+      "goal":"Follow the lantern, then move the screen between dives. Drive off both river bats.",
+      "finish":"Fen's back at his post. See the black stroke beside the white lamp on the roll? He put it there himself. Nobody takes that signal on trust again.",
+      "reward":"Fen returns to duty",
+      "steps":[
+        {"site":"shift_lantern","task":"Inspect the white lantern at Ferry Staithe","line":"The wick is cold. Beyond the lantern a boot strikes a plank three times, then three times again.","choices":["Follow the knocking to the dry pier"]},
+        {"site":"shift_screen","task":"Cover Fen at the dry pier","line":"Upstream! It's coming in low over the rail. Push that screen across the gap while I crawl under it.","choices":["Brace the upstream rail","Cover the downstream steps"],"correct":0,"hint":"Fen points to the upstream rail."},
+        {"site":"shift_screen","task":"Drive off the upstream river bat","bat":"shift_bat_1"},
+        {"site":"shift_screen","task":"Move the screen to cover Fen again","line":"I've got my leg free. There's one more coming up the steps behind me. Can you swing the screen round?","choices":["Keep the rail covered","Shield the downstream steps"],"correct":1,"hint":"The second bat is coming up the downstream steps."},
+        {"site":"shift_screen","task":"Drive off the downstream river bat","bat":"shift_bat_2"},
+        {"site":"shift_screen","task":"Check on Fen","line":"I can walk from here. Tell Ivo I'll mark that false signal on the roll myself when I'm back on duty.","choices":["Send Fen back to his post"]}
+      ]
+    }
+  ]
+}

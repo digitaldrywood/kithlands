@@ -581,7 +581,7 @@ func order(id: String) -> void:
 
 func _quest_site(command: String, site: Dictionary) -> bool:
 	if site.kind in [
-		"detour", "detour_work", "story", "search", "npc", "dial", "sigil",
+		"detour", "detour_work", "shift", "story", "search", "npc", "dial", "sigil",
 		"legacy", "aid", "frontier", "wild", "secret", "dungeon", "ferry", "ceremony"
 	]:
 		return true

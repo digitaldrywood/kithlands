@@ -256,7 +256,7 @@ func (v *fieldFrame) guidance() string {
 		return "@frontier"
 	}
 	if v.Story.ID != "" {
-		if strings.HasPrefix(v.Pinned, "rare_") {
+		if strings.HasPrefix(v.Pinned, "rare_") || strings.HasPrefix(v.Pinned, "shift_") {
 			for _, q := range v.Quests {
 				if q.ID == v.Pinned {
 					return q.ID
@@ -468,7 +468,8 @@ func (f *fieldSession) journalAction(action string) bool {
 			return true
 		}
 	default:
-		valid := hunt != "" && id == hunt || f.canPinQuarry(id) || f.canPinWild(id) || f.canPinDetour(id) || id == f.trackableGuide()
+		shift, _ := f.watchCurrent()
+		valid := shift != nil && shift.ID == id || hunt != "" && id == hunt || f.canPinQuarry(id) || f.canPinWild(id) || f.canPinDetour(id) || id == f.trackableGuide()
 		for _, q := range f.openBook() {
 			if q.ID == id && f.questUnlocked(q) && !f.done(id) {
 				valid = true

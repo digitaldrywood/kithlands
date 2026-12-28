@@ -1439,6 +1439,7 @@ func (f *fieldSession) makeBatch(r fieldRecipe, personal bool) bool {
 			}
 		} else {
 			f.keepBatch(r)
+			f.supplyLessonCraft(r)
 		}
 	}
 	if _, ok := f.school.Secondary[r.Profession]; ok && f.Studies != nil {

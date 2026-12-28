@@ -1202,6 +1202,7 @@ func (f *fieldSession) evidenceStory(q questDef) questDef {
 }
 
 func (f *fieldSession) questKill(e *foeState) {
+	f.watchKill(e)
 	f.questItem("kill:"+e.Kind, 1)
 	if e.ID == f.rules.Watch.Patrol {
 		f.creditWatch("patrol")

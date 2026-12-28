@@ -32,7 +32,7 @@ func (site fieldSite) routeEndsHere(path []point) bool {
 }
 
 func (site fieldSite) storyHost() bool {
-	return site.Prop == "npc" && (site.Kind == "story" || site.Kind == "detour")
+	return site.Prop == "npc" && (site.Kind == "story" || site.Kind == "detour" || site.Kind == "shift")
 }
 
 func (f *fieldSession) hostAt(p point) fieldSite {

@@ -1,0 +1,50 @@
+[
+  {
+    "recipe": "ration",
+    "vendor": "market",
+    "training": "Learn Cooking at Bram’s Provisions and get an apple.",
+    "missing": "Get an apple from Bram or the orchard.",
+    "use": "After a fight, eat a trail ration from Bags while hurt. Stay still for 10 seconds.",
+    "quest": {
+      "id": "apple_watch",
+      "name": "The long watch",
+      "npc": "warden",
+      "level": 2,
+      "icon": "food",
+      "partyGuide": "Solo · Cooking",
+      "description": "Elin • Bram sells a good trail ration for a coin. Trouble is, he shuts up shop before the night watch comes off the bridge. Take an apple to the kitchen and dry your own. See if it holds you after a scrap as well as one of his.",
+      "objective": "Dry one apple into a trail ration at Hearthvale Kitchen.",
+      "to": "hearth",
+      "goal": 2,
+      "gold": 6,
+      "xp": 10,
+      "readyLine": "Just as good, wasn’t it? I’ve got a whole tree of windfalls behind the guardhouse if you fancy making another batch.",
+      "returnNote": "Tell Elin how the ration held up.",
+      "coda": "Elin writes the drying time on the back of the watch roster."
+    }
+  },
+  {
+    "recipe": "bandage",
+    "vendor": "market",
+    "training": "Learn First Aid at Bram’s Provisions and get a length of flax.",
+    "missing": "Buy flax from Bram or gather it if you know how.",
+    "use": "When hurt, use a flax bandage from Bags. Stay still and avoid damage for 6 seconds.",
+    "quest": {
+      "id": "weavers_wrap",
+      "name": "A strip of good linen",
+      "npc": "farmer",
+      "level": 2,
+      "icon": "robe",
+      "partyGuide": "Solo · First Aid",
+      "description": "Tess • See this cuff? My boy tore the other one off to dress a cut after a run-in at the ford. Cost me half a day to mend his shirt. Wind a strip of flax at the workbench and keep it handy. Next time you come back scraped up, give it a try.",
+      "objective": "Wind one flax bandage at the Camp workbench.",
+      "to": "bench",
+      "goal": 2,
+      "gold": 8,
+      "xp": 10,
+      "readyLine": "Held all the way back here, did it? Good. Make yourself a spare before you head out again.",
+      "returnNote": "Show Tess how the dressing held.",
+      "coda": "Tess sets a roll of clean linen beside her boy’s boots."
+    }
+  }
+]

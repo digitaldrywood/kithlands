@@ -131,6 +131,9 @@ func (f *fieldSession) resumeErrand(id string) bool {
 
 func (f *fieldSession) localErrandFrame(d storyDef, frame *fieldFrame) {
 	f.detourFrame(d, frame)
+	if d.ID == "alden" {
+		f.watchFrame(frame)
+	}
 	if f.hasKeepsake(d.ID) && f.journalView().Pinned == "keepsake_"+d.ID {
 		frame.Detour.Reminder = f.keepsakeEntry(d).Description
 	} else if f.resumeErrand(d.ID) {

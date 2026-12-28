@@ -303,7 +303,7 @@ func (f *fieldSession) openBook() []questDef {
 			book = append(book, f.memoryChapter(q))
 		}
 	}
-	return book
+	return f.classLessonBook(f.appendSupplyLessons(book))
 }
 
 // Count new deeds only while the hero is present. Delivery objectives use

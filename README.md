@@ -181,6 +181,14 @@ You can switch to another face and back. The creator remembers each
 name, look and class until you leave. Choose **Begin adventure** to keep
 the one you picked.
 
+## Try the first eight Road to 60 assignments
+
+Start as Alden in Kingfisher Weir. Click Ferryman Ivo in the plaza near the cart and choose **Accept quest**. Press **J**, select **Two Knots for One House** and choose **Track objective**. Follow the compass southeast to the Ropewalk and inspect the cords. Ivo has follow-ups at levels 2 and 3. Return to him after each job.
+
+In Kingfisher Vale, talk to Warden Elin for Cooking and Tess for First Aid at level 2. Accept before crafting, then use your ration or bandage when hurt. Finish the entire recovery before returning. At level 3, visit Elin with a Mill Warden, Pine Hunter or Springkeeper in control. Each gets a different combat exercise. You can skip every lesson.
+
+To build another lesson, compare the quest definitions in shared/field_class_lessons.json and shared/field_supply_lessons.json with the matching tests under server/cmd/mill_preview. The watch story uses shared/field_watch_shift.json. See the [road to 60](docs/EXPEDITION_LEVEL_60.md) for the remaining playtests.
+
 ## Your first upgrades
 
 Finish a homeland story to earn an uncommon heirloom suited to that hero. Older saves keep their original heirlooms. Ordinary enemies roll once for the whole party. At enemy levels 1–3, common gear drops 1.35% of the time and uncommon gear drops 0.15% of the time. A separate roll gives a 1% chance of a potion. A sparkling body can hold just coins.

@@ -1,0 +1,76 @@
+[
+  {
+    "class": "cleave",
+    "mode": "face",
+    "target": "slate",
+    "slot": "wrists",
+    "distance": 2.5,
+    "quest": {
+      "id": "courier_gap",
+      "name": "A gap for the courier",
+      "npc": "warden",
+      "level": 3,
+      "icon": "armor",
+      "partyGuide": "Mill Warden · Solo",
+      "description": "Elin • Every time I send a runner through Slate pass, that lookout takes a swing at the mailbag. Last time we spent half the morning fishing letters out of the ditch. Get round to the east of him and make him turn his back on the pass.",
+      "objective": "East of Slate pass, strike the Slate Lookout from his east side in melee while holding his attention.",
+      "to": "slate_pass",
+      "goal": 1,
+      "quality": 1,
+      "gold": 8,
+      "xp": 18,
+      "readyLine": "The runner made the crossing with both straps on her bag. I owe you these.",
+      "returnNote": "Report the safe crossing to Warden Elin.",
+      "coda": "The afternoon post goes out on time."
+    }
+  },
+  {
+    "class": "chain",
+    "mode": "isolate",
+    "target": "wood_wolf",
+    "slot": "feet",
+    "distance": 4,
+    "quest": {
+      "id": "one_set_of_tracks",
+      "name": "One set of tracks",
+      "npc": "warden",
+      "level": 3,
+      "icon": "bow",
+      "partyGuide": "Pine Hunter · Solo",
+      "description": "Elin • See the tooth marks on the heel of my boot? I was watching the wolf in front of me. Up on Wolf rise, wait for one to stray, then take your shot from a distance. If you stir up the whole hillside, break away and try again.",
+      "objective": "Shoot the wolf patrolling Wolf rise from at least 4 m away with no other enemies pursuing you.",
+      "to": "wolf_rise",
+      "goal": 1,
+      "quality": 1,
+      "gold": 8,
+      "xp": 18,
+      "readyLine": "Just the one set of tracks behind yours. Good. These boots ought to last you longer than mine.",
+      "returnNote": "Tell Warden Elin how you drew the wolf out.",
+      "coda": "Elin marks the wolf’s run on her patrol map."
+    }
+  },
+  {
+    "class": "spring",
+    "mode": "triage",
+    "slot": "waist",
+    "distance": 9,
+    "quest": {
+      "id": "first_at_the_spring",
+      "name": "First at the spring",
+      "npc": "warden",
+      "level": 3,
+      "icon": "mend",
+      "partyGuide": "Springkeeper · Solo",
+      "description": "Elin • The well crew are home nursing burns. We need someone to tend the Lower spring until they’re back on their feet. Watch for slimes along the bank. If anyone gets hurt, see to whoever’s in the worst shape first. That includes you.",
+      "objective": "Within 9 m of Lower spring, heal the living party member with the lowest health percentage. Alone, heal yourself after taking damage.",
+      "to": "spring_run",
+      "goal": 1,
+      "quality": 1,
+      "gold": 8,
+      "xp": 18,
+      "readyLine": "The next shift is on its way down. Take this sash. There’s a loop inside for a roll of clean linen.",
+      "returnNote": "Report to Warden Elin for relief.",
+      "coda": "A fresh shift takes over at the spring."
+    }
+  }
+]

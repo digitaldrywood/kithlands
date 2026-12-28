@@ -1,0 +1,189 @@
+package main
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestWatchShiftPaths(t *testing.T) {
+	f := fresh(t)
+	for _, s := range f.world.Sites {
+		if s.Kind != "shift" {
+			continue
+		}
+		start := f.story("alden").Start
+		for _, p := range f.mesh.route(start, s.point) {
+			if !f.mesh.clear(start, p) {
+				t.Errorf("%s blocked at %v -> %v", s.ID, start, p)
+			}
+			start = p
+		}
+		if start.dist(s.point) > .01 {
+			t.Errorf("%s unreachable at %v, got %v", s.ID, s.point, start)
+		}
+	}
+}
+
+func TestWatchShiftArc(t *testing.T) {
+	f := fresh(t)
+	host := f.place("shift_ivo")
+	if _, ok := f.siteAction(host); ok {
+		t.Fatal("Ivo available outside Kingfisher Weir")
+	}
+	f.Visiting = "alden"
+	talk := func(id string) *councilCard {
+		t.Helper()
+		s := f.place(id)
+		if _, ok := f.siteAction(s); !ok {
+			t.Fatalf("no option for %s", id)
+		}
+		f.warp(s.point)
+		f.useSite(id)
+		f.interact()
+		c := f.conversation()
+		if c == nil || f.detourHost != id {
+			t.Fatalf("no conversation for %s: %s", id, f.Progress.Message)
+		}
+		return c
+	}
+	choose := func(id string, n int) string {
+		t.Helper()
+		c := talk(id)
+		if n >= len(c.Replies) {
+			t.Fatalf("missing choice %d at %s: %+v", n, id, c)
+		}
+		action := "reply:" + c.Replies[n].ID
+		f.reply(action)
+		return action
+	}
+	check := func(id string, ready bool) {
+		t.Helper()
+		var frame fieldFrame
+		f.watchFrame(&frame)
+		if len(frame.Quests) == 0 {
+			t.Fatal("empty watch journal")
+		}
+		row := frame.Quests[len(frame.Quests)-1]
+		if row.ID != id || row.Ready != ready || row.Action == "" {
+			t.Fatalf("wrong objective for %s: %+v", id, row)
+		}
+	}
+	rations, flax := f.count("ration"), f.count("flax")
+	check("shift_knots", false)
+	choose(host.ID, 0)
+	choose("shift_ropewalk", 0)
+	if f.Marks["work:shift_knots"] != 0 || !strings.Contains(talk("shift_ropewalk").Question, "loop") {
+		t.Fatal("wrong match must offer a hint")
+	}
+	stale := choose("shift_ropewalk", 1)
+	f.reply(stale)
+	if f.Marks["work:shift_knots"] != 1 {
+		t.Fatal("stale answer advanced quest")
+	}
+	choose("shift_ropewalk", 0)
+	choose("shift_ropewalk", 2)
+	check("shift_knots", true)
+	f.journalAction("pin:shift_knots")
+	if frame := f.frame(false); f.journalView().Pinned != "shift_knots" || frame.guidance() != "shift_knots" {
+		t.Fatal("watch quest cannot be pinned")
+	}
+	payout := choose(host.ID, 0)
+	f.reply(payout)
+	if f.Pinned == "shift_knots" {
+		t.Fatal("completed quest still pinned")
+	}
+	if f.count("ration") != rations+2 || !f.done("shift_knots") {
+		t.Fatal("missing or duplicate rations")
+	}
+	if len(talk(host.ID).Replies) != 0 {
+		t.Fatal("level two quest available too soon")
+	}
+	f.Progress.XP = f.rules.Levels[2]
+	f.Lineup[f.Leader] = "alden"
+	choose(host.ID, 0)
+	if c := talk(host.ID); !strings.Contains(c.Question, "River calendar") {
+		t.Fatalf("missing calendar shortcut: %+v", c)
+	}
+	choose(host.ID, 0)
+	choose("shift_apprentice", 0)
+	check("shift_green", true)
+	choose(host.ID, 0)
+	if f.count("flax") != flax+3 {
+		t.Fatal("missing flax")
+	}
+	choose(host.ID, 0)
+	choose("shift_lantern", 0)
+	for i, id := range []string{"shift_bat_1", "shift_bat_2"} {
+		choose("shift_screen", 1-i)
+		if f.watchBatActive(id) {
+			t.Fatal("incorrect screen placement released bat")
+		}
+		choose("shift_screen", i)
+		e := f.foe(id)
+		if e == nil || e.HP <= 0 || !f.watchBatActive(id) {
+			t.Fatalf("missing %s", id)
+		}
+		f.hit(e, f.Leader, e.MaxHP*2, "strike")
+		if e.HP != 0 || f.watchBatActive(id) {
+			t.Fatalf("bat not cleared %s", id)
+		}
+	}
+	choose("shift_screen", 0)
+	check("shift_signal", true)
+	choose(host.ID, 0)
+	if !f.done("shift_signal") || f.PaidQuests["shift_signal"].Name == "" {
+		t.Fatal("missing watch roll entry")
+	}
+}
+
+func TestWatchShiftBakery(t *testing.T) {
+	f := fresh(t)
+	f.Visiting = "alden"
+	f.Lineup[f.Leader] = "rook"
+	f.Studies = map[string]heroStudy{}
+	f.questItem("done:shift_knots", 1)
+	f.questItem("accepted:shift_green", 1)
+	q, n := f.watchCurrent()
+	if step := f.watchStep(q, n); step.Site != "shift_oven" {
+		t.Fatalf("no unskilled path: %+v", step)
+	}
+	f.Studies["rook"] = heroStudy{Practice: map[string]int{"Farming": 1}}
+	if step := f.watchStep(q, n); step.Site != f.watchShift.Host {
+		t.Fatalf("missing practiced farmer shortcut: %+v", step)
+	}
+}
+
+func TestWatchShiftReload(t *testing.T) {
+	f, path := pilgrimWorld(t, 2048, "alden")
+	f.Progress.XP = f.rules.Levels[2]
+	f.questItem("done:shift_knots", 1)
+	f.questItem("done:shift_green", 1)
+	f.questItem("accepted:shift_signal", 1)
+	q, _ := f.watchCurrent()
+	for i, step := range q.Steps {
+		if step.Bat == "" {
+			continue
+		}
+		f.Marks["work:"+q.ID] = i
+		f.prepareWatchBats()
+		f.warp(f.place(step.Site).point)
+		f.journalAction("pin:" + q.ID)
+		e := f.foe(step.Bat)
+		e.HP--
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		g := testGame(t)
+		g.chooseFounder = true
+		loaded, err := g.newField(fieldShared, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		frame := loaded.frame(false)
+		if !loaded.watchBatActive(step.Bat) || loaded.foe(step.Bat).HP != e.HP || frame.guidance() != q.ID {
+			t.Fatalf("lost encounter on reload at %s, guidance %s", step.Bat, frame.guidance())
+		}
+		return
+	}
+	t.Fatal("missing rescue encounter")
+}

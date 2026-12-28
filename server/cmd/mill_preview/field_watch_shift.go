@@ -1,0 +1,281 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
+type watchShiftDef struct {
+	Home             string `json:"watch_shift"`
+	Host, Profession string
+	Quests           []shiftQuest
+}
+
+type shiftQuest struct {
+	ID, Name, Hook, Goal, Finish, Reward, Item string
+	Level, XP, Quantity                        int
+	Steps                                      []shiftStep
+}
+
+type shiftStep struct {
+	Site, Task, Line, Shortcut, Hint, Bat string
+	Choices                               []string
+	Correct                               int
+}
+
+func (f *fieldSession) initWatchShift(dir string) error {
+	data, err := os.ReadFile(filepath.Join(dir, "field_watch_shift.json"))
+	if err != nil {
+		return err
+	}
+	w := &f.watchShift
+	if err = json.Unmarshal(data, w); err != nil {
+		return err
+	}
+	if err = f.mergeRealms(realmLayer{"watch_shift", data}); err != nil {
+		return err
+	}
+	if f.story(w.Home).ID == "" || f.place(w.Host).Kind != "shift" || len(w.Quests) == 0 {
+		return fmt.Errorf("invalid watch shift host")
+	}
+	seen := map[string]bool{}
+	for _, q := range w.Quests {
+		if !strings.HasPrefix(q.ID, "shift_") || seen[q.ID] || q.Level < 1 || q.XP < 1 || len(q.Steps) == 0 || q.Name == "" || q.Hook == "" || q.Finish == "" || q.Goal == "" || q.Reward == "" && q.Item == "" || (q.Item != "") != (q.Quantity > 0) {
+			return fmt.Errorf("invalid watch quest %q", q.ID)
+		}
+		seen[q.ID] = true
+		for n, s := range q.Steps {
+			if f.place(s.Site).Kind != "shift" || s.Task == "" {
+				return fmt.Errorf("invalid watch site %q", s.Site)
+			}
+			if s.Bat != "" {
+				found := false
+				for _, p := range f.world.Patrols {
+					if p.ID == s.Bat {
+						found = true
+						break
+					}
+				}
+				if !found || !strings.HasPrefix(s.Bat, "shift_bat_") || seen[s.Bat] {
+					return fmt.Errorf("invalid watch patrol %q", s.Bat)
+				}
+				seen[s.Bat] = true
+			} else if s.Correct < 0 || s.Correct >= len(s.Choices) || s.Line == "" || len(s.Choices) > 1 && s.Hint == "" {
+				return fmt.Errorf("invalid watch dialogue %s step %d", q.ID, n)
+			}
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) watchCurrent() (*shiftQuest, int) {
+	if f.errandID() != f.watchShift.Home {
+		return nil, 0
+	}
+	for i := range f.watchShift.Quests {
+		q := &f.watchShift.Quests[i]
+		if !f.done(q.ID) {
+			return q, min(len(q.Steps), max(0, f.Marks["work:"+q.ID]))
+		}
+	}
+	return nil, 0
+}
+
+func (f *fieldSession) watchStep(q *shiftQuest, n int) shiftStep {
+	if f.Marks["accepted:"+q.ID] == 0 {
+		return shiftStep{Site: f.watchShift.Host, Task: "Talk to " + f.place(f.watchShift.Host).Name, Line: q.Hook, Choices: []string{"Accept quest"}}
+	}
+	if n == len(q.Steps) {
+		return shiftStep{Site: f.watchShift.Host, Task: "Return to " + f.place(f.watchShift.Host).Name, Line: q.Finish, Choices: []string{"Complete quest"}}
+	}
+	s := q.Steps[n]
+	if s.Shortcut != "" && (f.hero(f.Lineup[f.Leader]).Passive.Profession == f.watchShift.Profession || f.tradeXP(f.watchShift.Profession) > 0) {
+		s.Site = f.watchShift.Host
+		s.Task = "Date the cords with " + f.watchShift.Profession + " or River calendar"
+		s.Line = s.Shortcut
+	}
+	return s
+}
+
+func (f *fieldSession) watchOption(site fieldSite) (option, bool) {
+	q, n := f.watchCurrent()
+	if q == nil {
+		return option{}, false
+	}
+	step := f.watchStep(q, n)
+	if site.ID == f.watchShift.Host {
+		return option{ID: site.ID, Label: "Talk to " + site.Name}, true
+	}
+	return option{ID: site.ID, Label: step.Task}, site.ID == step.Site && step.Bat == ""
+}
+
+func (f *fieldSession) visitWatch(site fieldSite) {
+	if _, ok := f.watchOption(site); !ok || f.inBattle() || !f.near(site) {
+		return
+	}
+	f.detourHost = site.ID
+	f.events = append(f.events, fieldEvent{Kind: "council", Target: site.ID})
+}
+
+func (f *fieldSession) watchLoot(q *shiftQuest) string {
+	if q.Item == "" {
+		return q.Reward
+	}
+	return fmt.Sprintf("%s ×%d", f.material(q.Item).Name, q.Quantity)
+}
+
+func (f *fieldSession) watchCard() *councilCard {
+	site := f.place(f.detourHost)
+	if _, ok := f.watchOption(site); !ok || f.inBattle() || !f.near(site) {
+		return nil
+	}
+	q, n := f.watchCurrent()
+	step := f.watchStep(q, n)
+	c := &councilCard{Name: site.Name, HeroID: f.watchShift.Home, Quest: q.Name, Clue: step.Line, Question: step.Task, Reward: f.journalPrize(q.Level, q.XP, 0, f.watchLoot(q)), Replies: []answer{}}
+	accepted := f.Marks["accepted:"+q.ID] > 0
+	if !accepted {
+		c.Question = q.Goal
+		if f.activeLevel() < q.Level {
+			c.Question = fmt.Sprintf("Requires level %d • %s", q.Level, q.Goal)
+			return c
+		}
+	} else if step.Site != site.ID {
+		c.Clue = q.Goal
+		return c
+	} else if f.Marks["retry:"+q.ID] > 0 {
+		c.Question = step.Hint
+	}
+	for i, label := range step.Choices {
+		c.Replies = append(c.Replies, answer{ID: fmt.Sprintf("shift:%s:%t:%d:%d", q.ID, accepted, n, i), Label: label})
+	}
+	return c
+}
+
+func (f *fieldSession) watchReply(c *councilCard, action string) {
+	q, n := f.watchCurrent()
+	if q == nil || c == nil || c.Quest != q.Name {
+		return
+	}
+	selected := -1
+	for i, r := range c.Replies {
+		if "reply:"+r.ID == action {
+			selected = i
+			break
+		}
+	}
+	if selected < 0 {
+		return
+	}
+	step := f.watchStep(q, n)
+	if selected != step.Correct {
+		f.questItem("retry:"+q.ID, 1)
+		f.Progress.Message = step.Hint
+		return
+	}
+	delete(f.Marks, "retry:"+q.ID)
+	switch {
+	case f.Marks["accepted:"+q.ID] == 0:
+		f.questItem("accepted:"+q.ID, 1)
+	case n == len(q.Steps):
+		f.questItem("done:"+q.ID, 1)
+		if f.Pinned == q.ID {
+			f.Pinned = ""
+		}
+		if q.Item != "" {
+			f.give(q.Item, q.Quantity)
+		}
+		xp, training := f.awardQuestXP(q.Level, q.XP)
+		f.questReceipt(q.ID, q.Name, xp, 0, f.watchLoot(q), training, "")
+		f.Progress.Message = q.Name + " • " + c.Reward
+		f.detourHost = ""
+		return
+	default:
+		f.questItem("work:"+q.ID, 1)
+		n++
+	}
+	next := f.watchStep(q, n)
+	f.Progress.Message = next.Task
+	if next.Bat != "" || next.Site != f.detourHost {
+		f.detourHost = ""
+	}
+	if next.Bat != "" {
+		f.prepareWatchBats()
+	}
+}
+
+func (f *fieldSession) watchBatActive(id string) bool {
+	q, n := f.watchCurrent()
+	return q != nil && n < len(q.Steps) && f.Marks["accepted:"+q.ID] > 0 && q.Steps[n].Bat == id
+}
+
+func (f *fieldSession) prepareWatchBats() {
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if !strings.HasPrefix(e.ID, "shift_bat_") {
+			continue
+		}
+		if !f.watchBatActive(e.ID) {
+			e.HP = 0
+			e.Chasing = false
+			continue
+		}
+		if e.HP == 0 {
+			e.disengage()
+			e.point = f.world.Patrols[i].point
+			e.Returning = false
+			e.Status = ""
+			e.Respawn = 0
+		}
+	}
+}
+
+func (f *fieldSession) watchKill(e *foeState) {
+	if !strings.HasPrefix(e.ID, "shift_bat_") || !f.watchBatActive(e.ID) {
+		return
+	}
+	q, n := f.watchCurrent()
+	f.questItem("work:"+q.ID, 1)
+	f.Progress.Message = f.watchStep(q, n+1).Task
+}
+
+func (f *fieldSession) watchFrame(frame *fieldFrame) {
+	if f.errandID() != f.watchShift.Home {
+		return
+	}
+	for i := range f.watchShift.Quests {
+		q := &f.watchShift.Quests[i]
+		row := journalEntry{Local: true, Region: f.almanac.Places[f.watchShift.Home].Name, Level: q.Level, ID: q.ID, Name: q.Name, Description: q.Goal, Reward: f.journalPrize(q.Level, q.XP, 0, f.watchLoot(q)), Done: f.done(q.ID)}
+		if i > 0 {
+			row.Previous = f.watchShift.Quests[i-1].ID
+		}
+		if row.Done {
+			row.Progress = "Complete"
+			row.Description = q.Finish
+			frame.Quests = append(frame.Quests, row)
+			continue
+		}
+		_, n := f.watchCurrent()
+		s := f.watchStep(q, n)
+		row.Offer = f.Marks["accepted:"+q.ID] == 0
+		row.Ready = !row.Offer && n == len(q.Steps)
+		row.Progress = fmt.Sprintf("%d / %d", n, len(q.Steps))
+		row.Label = s.Task
+		row.Objective = s.Task
+		if name := f.place(s.Site).Name; !strings.Contains(s.Task, name) {
+			row.Objective += " · " + name
+		}
+		row.Action = "use:" + s.Site
+		if row.Offer {
+			row.Description = q.Hook + "\n" + q.Goal
+		}
+		if row.Ready {
+			row.TurnIn = f.place(s.Site).Name
+			row.TurnInPlace = f.place(s.Site).Name
+		}
+		frame.Quests = append(frame.Quests, row)
+		break
+	}
+}

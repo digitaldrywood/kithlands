@@ -361,6 +361,15 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		if site.has("hollow"):
 			prologues[site.story].hollows.append(site)
 			continue
+		if site.kind == "shift":
+			if site.prop == "npc":
+				story_site(site)
+			elif site.id == "shift_lantern":
+				place("Beacon", site.x, site.z, .82, 0)
+				lamp(site.x, site.z, Color("fff4d6"), 3)
+			else:
+				place("Cache", site.x, site.z, 1, 0)
+			continue
 		if site.kind == "detour_work":
 			prologues[site.story].worksites.append(site)
 			continue

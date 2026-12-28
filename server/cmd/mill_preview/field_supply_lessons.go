@@ -1,0 +1,107 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+)
+
+type supplyLesson struct {
+	Quest                                  questDef
+	Recipe, Vendor, Training, Missing, Use string
+	recipe                                 *fieldRecipe
+}
+
+func (f *fieldSession) initSupplyLessons(dir string) error {
+	data, err := os.ReadFile(filepath.Join(dir, "field_supply_lessons.json"))
+	if err != nil {
+		return err
+	}
+	if err := json.Unmarshal(data, &f.supplyLessons); err != nil {
+		return err
+	}
+	seen := map[string]bool{}
+	for i := range f.supplyLessons {
+		l := &f.supplyLessons[i]
+		q := l.Quest
+		if q.ID == "" || seen[q.ID] || q.Name == "" || q.Goal != 2 || q.Level < 1 || q.Level > len(f.rules.Levels) || q.Campaign || q.XP <= 0 || q.Gold < 0 || q.ReturnNote == "" || q.Description == "" || q.Objective == "" || f.place(q.NPC).Kind != "npc" || f.place(l.Vendor).Kind != "merchant" || l.Training == "" || l.Missing == "" || l.Use == "" {
+			return fmt.Errorf("invalid supply lesson %q", q.ID)
+		}
+		seen[q.ID] = true
+		index := slices.IndexFunc(f.economy.Recipes, func(r fieldRecipe) bool { return r.ID == l.Recipe })
+		if index < 0 {
+			return fmt.Errorf("unknown supply lesson recipe %q", l.Recipe)
+		}
+		r := &f.economy.Recipes[index]
+		if _, ok := f.school.Secondary[r.Profession]; !ok || f.place(q.To).Kind != r.Station || f.rules.Supplies[r.Output].Seconds <= 0 {
+			return fmt.Errorf("invalid supply lesson recipe %q", l.Recipe)
+		}
+		for key := range r.Needs {
+			if _, sold := f.ask(f.economy.Exchange.Markets[l.Vendor], key); !sold {
+				return fmt.Errorf("missing %q at supply lesson vendor %q", key, l.Vendor)
+			}
+		}
+		l.recipe = r
+	}
+	return nil
+}
+
+func (l *supplyLesson) forHero(hero string) questDef {
+	q := l.Quest
+	q.ID += "_" + hero
+	q.Event = "supply_lesson:" + q.ID
+	return q
+}
+
+func (f *fieldSession) appendSupplyLessons(book []questDef) []questDef {
+	if !f.ExplicitOffers || f.Studies == nil || f.homelandID() != "" || f.Initiate != "" || f.Leader < 0 || f.Leader >= f.Progress.Size {
+		return book
+	}
+	for i := range f.supplyLessons {
+		l := &f.supplyLessons[i]
+		q := l.forHero(f.Lineup[f.Leader])
+		if f.activeLevel() < q.Level && f.Marks["accepted:"+q.ID] == 0 {
+			continue
+		}
+		r := l.recipe
+		switch {
+		case f.done(q.ID) || f.Marks[q.Event] >= q.Goal:
+			q.To, q.Objective = q.NPC, q.ReturnNote
+		case f.Marks[q.Event] == 1 && (f.count(r.Output) > 0 || f.supply.id == r.Output):
+			q.To, q.Objective = "", l.Use
+		case f.secondarySkill(r.Profession) == 0:
+			q.To, q.Objective = l.Vendor, l.Training
+		case !f.stocked(*r):
+			q.To, q.Objective = l.Vendor, l.Missing
+		}
+		book = append(book, q)
+	}
+	return book
+}
+
+func (f *fieldSession) supplyLessonCraft(r fieldRecipe) {
+	for i := range f.supplyLessons {
+		l := &f.supplyLessons[i]
+		if r.ID == l.Recipe {
+			f.advanceSupplyLesson(l, 0)
+		}
+	}
+}
+
+func (f *fieldSession) supplyLessonUse(id string) {
+	for i := range f.supplyLessons {
+		l := &f.supplyLessons[i]
+		if id == l.recipe.Output {
+			f.advanceSupplyLesson(l, 1)
+		}
+	}
+}
+
+func (f *fieldSession) advanceSupplyLesson(l *supplyLesson, stage int) {
+	q := l.forHero(f.Lineup[f.Leader])
+	if f.Marks["accepted:"+q.ID] > 0 && !f.done(q.ID) && f.Marks[q.Event] == stage {
+		f.questItem(q.Event, 1)
+	}
+}

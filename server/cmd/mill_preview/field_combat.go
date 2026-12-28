@@ -634,6 +634,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		event.StoppedCast = f.stopCast(e)
 	}
 	amount = min(e.HP, amount)
+	if amount > 0 && !groundPulse && event.BounceFrom == "" {
+		f.lessonHit(e, actor)
+	}
 	e.HP -= amount
 	if amount > 0 && (kind == "slash" || kind == "rush") {
 		f.Attack[actor] = max(f.Attack[actor], f.tacticSkill(kind).Recovery)
@@ -755,6 +758,9 @@ func (f *fieldSession) restoreHealth(source, target, amount int, passive bool, d
 		amount = f.healValue(source, target, amount, nil)
 	} else {
 		amount = f.afterWound(target, amount)
+	}
+	if !passive && amount > 0 {
+		f.lessonHeal(source, target)
 	}
 	event := f.applyHealing(&f.Progress, source, target, amount)
 	if !passive {
@@ -901,6 +907,11 @@ func (f *fieldSession) attackTiming(phase fieldPhase, resonant bool) (fieldPhase
 
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
+	if strings.HasPrefix(e.ID, "shift_bat_") && !f.watchBatActive(e.ID) {
+		e.HP = 0
+		e.Chasing = false
+		return
+	}
 	if strings.HasPrefix(e.ID, "origin_") && f.chapterEncounter(e) {
 		return
 	}
