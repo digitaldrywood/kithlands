@@ -151,7 +151,13 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initLift(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initPinesSide(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initChoir(dir); err != nil {
+		return nil, err
+	}
+	if err = f.initTideSide(dir); err != nil {
 		return nil, err
 	}
 	if err = f.initHearing(dir); err != nil {

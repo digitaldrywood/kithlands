@@ -1,0 +1,42 @@
+{
+ "pines_side":"kest","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"side_spool_bird","name":"Siv, first seller","kind":"side","prop":"npc","model":"Weaver","story":"kest","x":-728,"z":28},
+  {"id":"side_spool_broker","name":"Pock, oat buyer","kind":"side","prop":"npc","model":"Trader","story":"kest","x":-718,"z":37},
+  {"id":"side_spool_dyer","name":"Kerr, wool dyer","kind":"side","prop":"npc","model":"Hermit","story":"kest","x":-717,"z":42},
+  {"id":"side_spool_box","name":"Sen’s sewing box","kind":"side","prop":"treasure","story":"kest","x":-721,"z":27},
+  {"id":"side_pins_smith","name":"Wick, latch maker","kind":"side","prop":"npc","model":"Miner","story":"kest","x":-723,"z":23},
+  {"id":"side_pins_top","name":"Pin under the oat basket","kind":"side","prop":"treasure","story":"kest","x":-719,"z":34},
+  {"id":"side_pins_mid","name":"Pin at Hook Bend","kind":"side","prop":"treasure","story":"kest","x":-710,"z":49},
+  {"id":"side_pins_low","name":"Pin above the lower switchback","kind":"side","prop":"treasure","story":"kest","x":-716.4,"z":49.3},
+  {"id":"side_pins_jaw","name":"Spring jaw","kind":"side","prop":"treasure","story":"kest","x":-719,"z":25},
+  {"id":"side_pins_lock","name":"Pine and Feather latch","kind":"side","prop":"treasure","story":"kest","x":-729,"z":21}
+ ],
+ "spool":{
+  "id":"side_spool","host":"side_spool_bird","previous":"roost_hookprint","name":"A Fledgling’s First Sale","level":3,"xp":16,"slot":"head","display":"First Flight","form":"blue_feather","reward":"A travel cap with Siv’s blue feather, fitted to your class",
+  "hook":"Sen gave me oats and asked for blue thread. I thought she'd mixed up the baskets, but she says that's what a market is. Will you come to the stalls with me?",
+  "goal":"Trade the oats at Pock’s stall for something Kerr can use to finish dyed wool. Exchange that for blue thread and put the spool in Sen’s sewing box.",
+  "broker":{"site":"side_spool_broker","task":"Trade Siv’s oats to Pock at Cliff Market","line":"That'll feed my two old hens for a week. You can have a tin whistle or a cake of beeswax for the lot. I'll take it back if you change your mind.","choices":["Take the whistle","Take the beeswax"]},
+  "refusal":{"site":"side_spool_dyer","task":"Offer the whistle at Kerr’s stall","line":"It plays beautifully. But have you ever tried drawing a thread across a whistle? I need wax. Pock will swap it back.","choices":["Take the whistle back to Pock"]},
+  "swap":{"site":"side_spool_broker","task":"Exchange the whistle at Pock’s stall","line":"Back already? Good. The hens have missed their tune.","choices":["Give him the whistle for the wax"]},
+  "dyer":{"site":"side_spool_dyer","task":"Trade beeswax to Kerr at the wool stall","line":"Just the thing for a fraying thread. What colour does Sen need?","choices":["Red","Blue","Yellow"],"correct":1,"hint":"Sen asked for blue thread. You can still change the colour."},
+  "box":{"site":"side_spool_box","task":"Stow the spool in Sen’s sewing box by the market steps","line":"Siv has left a space in the box beside the needle case.","choices":["Let Siv put the spool away"]},
+  "finish":"Sen asked if I wanted to take a whole basket tomorrow. I told her I'd have to see how the hens were doing first."
+ },
+ "pins":{
+  "id":"side_pins","host":"side_pins_smith","previous":"lift_fee","name":"Too Many Teeth","level":5,"xp":31,"item":"silver","quantity":2,"reward":"A new locking pin at Pine and Feather",
+  "hook":"I've put three pins on the same basket this morning. A marten can bite through a hazel rod, but three iron pins? Bring me what you can find along the switchback.",
+  "goal":"Collect three gnawed pins. Fit a replacement in the spring jaw near Wick. Test it, then take it to Pine and Feather.",
+  "scraps":[
+   {"site":"side_pins_top","task":"Search under the oat basket","line":"The chewed pin is thin as a reed. It rattles in the latch.","choices":["Take the thin pin"]},
+   {"site":"side_pins_mid","task":"Search Hook Bend on the switchback","line":"This broad pin never seated. Only the tip bears tooth marks.","choices":["Take the broad pin"]},
+   {"site":"side_pins_low","task":"Search the west end of the bend above the lower landing","line":"A middle pin has snapped at the split in its hollow core. Its outer rim sits snugly in the hole.","choices":["Take the split pin"]}
+  ],
+  "jaw":{"site":"side_pins_jaw","task":"Fit a replacement in the spring jaw","line":"The thin pin rattled. The broad one jammed. The middle size fit but split open along the hollow.","choices":["Thin steel","Solid middle steel","Broad steel","Hollow middle steel"]},
+  "test":{"site":"side_pins_jaw","task":"Release the spring at a safe distance","line":"Wick has closed the safety cover. A cord leads out to your hand.","choices":["Pull the cord"]},
+  "outcomes":["The pin shakes loose.","The pin holds.","Too thick. The cover won't latch.","The hollow core buckles."],
+  "correct":1,
+  "replace":{"site":"side_pins_lock","task":"Fit the tested pin at Pine and Feather","line":"The new pin glides into place. The latch shuts with a crisp click.","choices":["Secure the retaining wire"]},
+  "finish":"So it wasn't the teeth. It was my apprentice trying to save weight on the hollow pins. We can save a lot more by keeping the goods in the basket."
+ }
+}

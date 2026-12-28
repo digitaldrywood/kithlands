@@ -1,0 +1,38 @@
+{
+ "tide_side":"fenn","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"side_beat_nell","name":"Nell, drum leader","kind":"side","prop":"npc","model":"Weaver","story":"fenn","x":-827,"z":5},
+  {"id":"side_beat_drum","name":"Shell drum","kind":"side","prop":"treasure","story":"fenn","x":-824,"z":-5},
+  {"id":"side_beat_shutters","name":"Light shutters","kind":"side","prop":"treasure","story":"fenn","x":-819,"z":1.5},
+  {"id":"side_pearl_diver","name":"Sef, pipe diver","kind":"side","prop":"npc","model":"Courier","story":"fenn","x":-822,"z":5},
+  {"id":"side_pearl_first","name":"Shell sluice","kind":"side","prop":"treasure","story":"fenn","x":-817,"z":0},
+  {"id":"side_pearl_middle","name":"Fan sluice","kind":"side","prop":"treasure","story":"fenn","x":-812,"z":0},
+  {"id":"side_pearl_last","name":"Crown sluice","kind":"side","prop":"treasure","story":"fenn","x":-807,"z":0},
+  {"id":"side_pearl_cage","name":"Pearl cage","kind":"side","prop":"treasure","story":"fenn","x":-802,"z":0}
+ ],
+ "beat":{
+  "id":"side_beat","host":"side_beat_nell","previous":"conch_bubbles","name":"The Silent Part","level":3,"xp":16,
+  "slot":"wrists","form":"pulse_glass","display":"Shutterlight","reward":"A pair of luminous cuffs fitted to your class",
+  "hook":"I'm deaf. Down on the boards I can feel every stroke of the drum, but up on the gallery I lose the quick ones. Can you put the rhythm in the shutters for me?",
+  "goal":"Read the four marks on the shell drum. Copy them at the light shutters, then give Nell the last beat. You can check the drum again at any time.",
+  "finish":"Did you see the rowers turn when I raised my hands? Even the ones beyond the gallery caught that last beat.",
+  "drum":{"site":"side_beat_drum","task":"Check the drum on the north steps","line":"Nell taps the rim and four marks shine through the stretched hide.","choices":["Carry the marks to the shutters"]},
+  "pattern":[1,0,0,1],
+  "shutters":{"site":"side_beat_shutters","task":"Copy the drum marks at the shutters","line":"A long bar holds the lamp open. A dot gives a single flash.","choices":["Dot · flash","Bar · hold"],"hint":"Watch Nell’s hand. Her finger marks the next beat."},
+  "conduct":{"site":"side_beat_nell","task":"Give the final beat to Nell","line":"Nell raises both hands. The rowers lift their oars and wait for her cue.","choices":["Strike the drum yourself","Hand Nell the shutter cord"],"correct":1,"hint":"Nell is conducting. Offer her the cord and watch her hands."}
+ },
+ "pearl":{
+  "id":"side_pearl","host":"side_pearl_diver","previous":"choir_room","name":"Pearl in a Pipe","level":5,"xp":31,"item":"silver","quantity":2,"amber":"amber","reward":"A piece of amber from the catch basket",
+  "hook":"Pip's pearl came loose in the wash. I can see it in the clear pipe. We could break the pipe, or we could persuade the pearl to come out of its own accord.",
+  "goal":"Follow the pipe east. Match each sluice to the mark on its outlet. The pearl rolls as far as the water flows. Reverse a gate to draw it back, or collect it in the cage.",
+  "finish":"Still round. Still pink. Pip will be glad to have it back, and I'll be glad to stop hearing it click in the pipe.",
+  "gates":[
+   {"site":"side_pearl_first","task":"Check the shell sluice","line":"A single white stripe marks the outlet. The shell needs the lower branch."},
+   {"site":"side_pearl_middle","task":"Check the fan sluice","line":"A pair of blue stripes marks the high run. Send the water over the fan."},
+   {"site":"side_pearl_last","task":"Check the crown sluice","line":"The crown has a white stripe like the shell. The low pipe leads to the cage."}
+  ],
+  "directions":["Upper branch","Lower branch"],
+  "reverse":"Reverse the gate",
+  "cage":{"site":"side_pearl_cage","task":"Open the recovery cage east of the crown","line":"A pink pearl rattles in the woven cage. A shard of honey-coloured amber has washed in beside it.","choices":["Lift out the pearl and amber"]}
+ }
+}

@@ -10,6 +10,10 @@ import (
 )
 
 type tollHearing struct {
+	Petitions                                                     []riverJob
+	Residents                                                     []string
+	Appeal                                                        string
+	routes                                                        [2][]riverJob
 	Jobs                                                          []riverJob
 	After, Slot                                                   string
 	Bonus, Discount                                               int
@@ -63,12 +67,30 @@ func (f *fieldSession) initTollHearing(dir string) error {
 		}
 		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
 	}
+	if len(h.Petitions) != 2 || len(h.Residents) != 2 || h.Appeal == "" {
+		return fmt.Errorf("missing river petitions")
+	}
+	for i := range h.Petitions {
+		job := &h.Petitions[i]
+		q := &job.Quest
+		if q.ID != "river_vote" || q.Name == "" || q.NPC == "" || q.Description == "" || q.Level != 7 || q.Gold < 1 || q.XP < 1 || q.Coda == "" || q.ReadyLine == "" || q.ReturnNote == "" || len(job.Steps) != 3 || h.Residents[i] == "" {
+			return fmt.Errorf("invalid petition for ruling %d", i+1)
+		}
+		for _, s := range job.Steps {
+			if s.Task == "" || s.Line == "" || s.Correct < 0 || s.Correct >= len(s.Choices) || len(s.Choices) > 1 && s.Retry == "" {
+				return fmt.Errorf("incomplete vote at %q", s.Site)
+			}
+		}
+		q.After, q.Goal, q.Event = prev, len(job.Steps), "hearing:"+q.ID
+		q.To, q.Objective = job.Steps[0].Site, job.Steps[0].Task
+		h.routes[i] = append(slices.Clip(h.Jobs), *job)
+	}
 	return nil
 }
 
 func (f *fieldSession) checkHearing() error {
 	h := &f.secondToll.hearing
-	for _, j := range h.Jobs {
+	for _, j := range append(slices.Clip(h.Jobs), h.Petitions...) {
 		if f.place(j.Quest.NPC).Kind != "npc" {
 			return fmt.Errorf("missing reeve %q", j.Quest.ID)
 		}
@@ -91,12 +113,20 @@ func (f *fieldSession) paidRuling() int {
 	return 0
 }
 
+func (f *fieldSession) riverCases() []riverJob {
+	h := &f.secondToll.hearing
+	if r := f.paidRuling(); r > 0 {
+		return h.routes[r-1]
+	}
+	return h.Jobs
+}
+
 func (f *fieldSession) appendHearing(book []questDef) []questDef {
 	h := &f.secondToll.hearing
 	if !f.tollAvailable() || !f.done(h.After) {
 		return book
 	}
-	for _, j := range h.Jobs {
+	for _, j := range f.riverCases() {
 		q := j.Quest
 		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
 			break
@@ -130,7 +160,7 @@ func (f *fieldSession) appendHearing(book []questDef) []questDef {
 		case "toll_verdict":
 			if r := f.Marks["toll:ruling"]; r >= 1 && r <= 2 {
 				q.Benefit = h.Posted[r-1]
-				q.Coda = q.Benefit
+				q.Coda = q.Benefit + " " + h.Appeal
 			}
 		}
 		book = append(book, q)
@@ -139,7 +169,7 @@ func (f *fieldSession) appendHearing(book []questDef) []questDef {
 }
 
 func (f *fieldSession) hearingStepAt(id string) (questDef, riverStep) {
-	for _, j := range f.secondToll.hearing.Jobs {
+	for _, j := range f.riverCases() {
 		q := j.Quest
 		if f.done(q.ID) {
 			continue
@@ -169,12 +199,17 @@ func (f *fieldSession) tollHearingCard(site fieldSite) *councilCard {
 		}
 		return c
 	}
+	if r := f.paidRuling(); r > 0 && site.ID == "toll_case_elka" && f.done("river_vote") {
+		c.Quest = h.Petitions[r-1].Quest.Name
+		c.Clue, c.Question = h.Residents[r-1], h.Petitions[r-1].Quest.Coda
+		return c
+	}
 	q, s := f.hearingStepAt(site.ID)
 	if q.ID == "" {
 		return nil
 	}
 	c.Quest, c.Question, c.Clue = q.Name, s.Task, s.Line
-	if f.Marks["retry:"+site.ID] > 0 {
+	if f.Marks["retry:"+q.ID+":"+site.ID] > 0 || q.ID != "river_vote" && f.Marks["retry:"+site.ID] > 0 {
 		c.Question = s.Retry
 	}
 	if site.ID == "toll_case_oath" {
@@ -186,7 +221,11 @@ func (f *fieldSession) tollHearingCard(site fieldSite) *councilCard {
 		c.Clue = h.Statement[min(1, max(0, f.Marks["toll:cut"]))]
 	}
 	for i, label := range s.Choices {
-		add(fmt.Sprint(i), label)
+		if q.ID == "river_vote" {
+			add(fmt.Sprintf("%s:%d:%d", q.ID, f.progress(q), i), label)
+		} else {
+			add(fmt.Sprint(i), label)
+		}
 	}
 	return c
 }
@@ -202,7 +241,7 @@ func (f *fieldSession) tollHearingReply(action string) {
 	}
 	h := &f.secondToll.hearing
 	site := f.detourHost
-	if f.paidRuling() == 2 {
+	if f.paidRuling() == 2 && (site == "toll_case_hearing" || site == "toll_case_landing") {
 		f.detourHost = ""
 		if site == "toll_case_hearing" {
 			f.warpInFormation(h.Away)
@@ -217,8 +256,8 @@ func (f *fieldSession) tollHearingReply(action string) {
 		return
 	}
 	if s.Retry != "" && idx != s.Correct {
-		if f.Marks["retry:"+site] == 0 {
-			f.questItem("retry:"+site, 1)
+		if f.Marks["retry:"+q.ID+":"+site] == 0 {
+			f.questItem("retry:"+q.ID+":"+site, 1)
 		}
 		f.Progress.Message = s.Retry
 		return

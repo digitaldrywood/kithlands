@@ -69,6 +69,15 @@ func build(
 	match section:
 		"head":
 			_coronet(item.role, profile)
+			if item.get("form") == "blue_feather":
+				var base := Vector3(.134,.024,.059)
+				var shaft := Vector3(.077,.215,-.145)
+				_wand(base,base+shaft,.005,Color("b1ccca"),.02,.002)
+				for i in 10:
+					var start := base+shaft*(.08+i*.081)
+					var width := sin((i+1)*PI/11.)
+					for side in [-1.,1.]:
+						_wand(start,start+shaft*.21+Vector3(0,.021,.033)*width*side,.012,Color("349ed7") if side>0 else Color("2858ad"),.02,.001)
 			if item.get("form") == "bee_veil":
 				_bee_veil()
 		"shoulders":
@@ -132,6 +141,10 @@ func build(
 				_gem(p, X * .016, UP * .026, Z * .011, stone)
 			_emblem(Vector3(0, -.04, .06), .023)
 		"wrists":
+			if item.get("form") == "pulse_glass":
+				for i in 4:
+					var at := Vector3(0.,-.077-.045*i,.104)
+					_gem(at,X*(.045 if i in [0,3] else .016),UP*.015,Z*.016,Color("55fddc"),1.45)
 			for j in tier:
 				var at := -.106 - j * .107
 				var p := Vector3(0., at, .107 - .014 * j)

@@ -31,6 +31,11 @@ func TestPilotBarge(t *testing.T) {
 		}
 		pilotRiverJob(p, j, 0)
 	}
+	pilotRiverJob(p, h.Petitions[c.f.paidRuling()-1], 0)
+	c.visit("toll_case_elka")
+	if c.v.Council == nil || c.v.Council.Clue != h.Residents[0] {
+		c.fail("lost school crossing vote")
+	}
 	if c.f.bargeStage() != 3 {
 		c.fail("missing Lintel crew")
 	}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · The petition and the lost pearl
+
+H05 and H06 each have two independent side jobs, .07 and .08. Fresh Kest and Fenn completed the second hand-in at 472.7 and 414.3 simulated seconds respectively, both level 5. Z01.22 lets Elka petition after the ruling. TestRiverPetitions and TestPilotBarge cover the return, and TestFormationAtRegionalHosts passed. [Browser views](proofs/expedition-petitions-BZVrx0pB/petitions.webp) show the spool, lift, shutters, pearl and Elka’s doorstep. The added encounters have yet to be timed by a person.
+
 ## December 28 · A crew for the repaired barge
 
 Z01.09–13 and .23 now lead from Ruth’s cracked hull to an operating crossing and shop. KITHLANDS_BARGE=1 TestPilotBarge took 803.1 simulated seconds through the court, hull, survivors and onboard purchase. 19 encounters, 69% minimum health, 139 gold and level 7. [Browser views](proofs/expedition-shipwright-dWa4bdRM/shipwright.webp) include an active jelly attack at the landing. H04.07–08 took Brin to 309 XP at 491.5 seconds from creation.

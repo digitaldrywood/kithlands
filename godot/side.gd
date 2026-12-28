@@ -9,6 +9,10 @@ const NETS := ["side_shirts_west", "side_shirts_middle", "side_shirts_east"]
 const Orchard := preload("res://side_orchard.gd")
 const Garden := preload("res://side_garden.gd")
 const Lodge := preload("res://side_lodge.gd")
+const Pines := preload("res://side_pines.gd")
+var pines := Pines.new()
+const Tide := preload("res://side_tide.gd")
+var tide := Tide.new()
 var lodge := Lodge.new()
 var garden := Garden.new()
 var orchard := Orchard.new()
@@ -24,10 +28,22 @@ func _init() -> void:
 	add_child(orchard)
 	add_child(garden)
 	add_child(lodge)
+	add_child(tide)
+	add_child(pines)
 
 
 func place(site: Dictionary, mat: Material) -> void:
 	var id: String = site.id
+	if id.begins_with("side_spool_") or id.begins_with("side_pins_"):
+		pines.ground = ground
+		pines.place(site, mat)
+		bounds[id] = pines.bounds[id]
+		return
+	if id.begins_with("side_beat_") or id.begins_with("side_pearl_"):
+		tide.ground = ground
+		tide.place(site, mat)
+		bounds[id] = tide.bounds[id]
+		return
 	if id.begins_with("side_ramp_") or id.begins_with("side_tin_"):
 		lodge.ground = ground
 		lodge.place(site, mat)
@@ -132,6 +148,8 @@ func refresh(v: Dictionary, still: bool) -> void:
 	visible = not v.is_empty()
 	if not visible:
 		return
+	pines.refresh(v)
+	tide.refresh(v,still)
 	lodge.refresh(v)
 	orchard.refresh(v)
 	garden.refresh(v,still)

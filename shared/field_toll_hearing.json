@@ -1,6 +1,7 @@
 {
   "toll_hearing":"vale","areas":[],"blocks":[],"patrols":[],
   "sites":[
+    {"id":"toll_case_elka","name":"Elka, sailmaker","kind":"toll","prop":"npc","model":"Weaver","x":-12.8,"z":-0.15},
     {"id":"vale_reeve","name":"Mae, toll reeve","kind":"npc","model":"Warden","x":-11.8,"z":-2.05},
     {"id":"toll_case_bell","name":"First watch bell","kind":"toll","prop":"treasure","x":-8.7,"z":-4.6},
     {"id":"toll_case_roll","name":"Relief register","kind":"toll","prop":"treasure","x":8.9,"z":-2.9},
@@ -74,6 +75,36 @@
       ]
     }
   ],
+  "petitions":[
+    {
+      "quest":{"id":"river_vote","npc":"vale_reeve","level":7,"xp":39,"gold":7,"icon":"bag","name":"A seat for Lise",
+        "description":"Mae • Your list got the stolen pennies back. It didn’t pay tomorrow’s fare. Elka’s little girl still walks all the way round to school. Find Elka at the west door of the mill. See if Pike’s morning ferry has a spare bench.",
+        "readyLine":"A seat for Lise, and her mother’s mending Pike’s sails. I’ll put Elka’s vote beside mine when the crews meet.",
+        "returnNote":"Take Elka’s vote to Mae by the mill’s north door.",
+        "benefit":"Elka votes for a school crossing at first light.",
+        "coda":"Lise has a seat on the first ferry. Elka votes to reserve a bench for pupils."},
+      "steps":[
+        {"site":"toll_case_elka","task":"Talk to Elka at the mill’s west door.","line":"“When Lise gets to school they’re already clearing the slates. I’d mend Pike’s sails all winter if he’d take her across before the flour boats go.”","choices":["Offer the winter repairs to Pike"]},
+        {"site":"toll_case_roll","task":"Check the relief register over Kingfisher Bridge with Pike.","line":"Pike runs his finger down the page. “Flour goes at six. The half-five carries the baker and an empty flour cart. The seven’s a full load.”","choices":["Book her on the seven","Take the half-five with the baker"],"correct":1,"retry":"She needs a seat before six. The baker has one."},
+        {"site":"toll_case_elka","task":"Bring the baker’s sailing time to Elka west of the mill.","line":"Elka folds a canvas bag small enough for a slate. “Ask Mae to keep that bench for the children, even when Lise is grown.”","choices":["Record Elka’s vote for a school bench"]}
+      ]
+    },
+    {
+      "quest":{"id":"river_vote","npc":"vale_reeve","level":7,"xp":39,"gold":7,"icon":"bag","name":"The cost of a free ride",
+        "description":"Mae • The boats are free now. Elka’s old toll bill is still due on Friday. A bailiff means to take her sailmaker’s bench. She says the sails she mended paid that bill twice over. Start at the mill’s west door.",
+        "readyLine":"I remember her sewing by lamplight on that pier. We owe her a second copy of every bill from now on. Her vote’s in the book.",
+        "returnNote":"Bring Elka’s vote to Mae by the mill’s north door.",
+        "benefit":"Elka votes for duplicate receipts on all repairs.",
+        "coda":"The bailiff returns Elka’s bench. Elka votes for a signed receipt for every worker."},
+      "steps":[
+        {"site":"toll_case_elka","task":"Speak to Elka at the mill’s west door.","line":"“They took the bench this morning. See the white stitches on the Bee? I sewed the whole length of her sail for six pennies off my bill. Ask the clerk to check the dock book.”","choices":["Take the scrap of white thread"]},
+        {"site":"toll_case_book","task":"Compare repair entries behind the Hearthvale exchange.","line":"Bee, sail stitched in white, six pennies due to Elka. Heron, red patch, four to Tom. A folded bill beside the page claims six from Elka.","choices":["Offset the bill against the Bee’s sail","Claim the Heron’s red patch"],"retry":"Elka’s thread was white. The Heron belongs on Tom’s bill."},
+        {"site":"toll_case_elka","task":"Return the cancelled bill to Elka west of the mill.","line":"“If they’d given me a copy, I’d have had the bench all week. Put me down for two receipts on every job. I’ll bring my own paper.”","choices":["Take Elka’s vote for duplicate receipts"]}
+      ]
+    }
+  ],
+  "appeal":"Elka’s petition opens with Mae at level 7.",
+  "residents":["Lise beat the baker to the pier this morning. She says he let her steer.","The bench still rocks a bit. I’ve put the bailiff’s bill under the short leg."],
   "sealed":"With both seals intact, Pike can testify as the watchman who received them.",
   "opened":"The cut cord carries a seamstress’s mark. Nell, who tied the purses, will testify instead of Pike.",
   "statement":["Pike • I saw Corbin copying the tally into a second book after every morning watch.","Nell • Corbin ordered the cords. I stitched a pocket in his coat for the second book myself."],
