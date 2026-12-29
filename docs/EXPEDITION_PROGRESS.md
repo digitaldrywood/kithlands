@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Vara’s ring remembers a voice · #346
+
+[Choose a voice at Siv and cut the ring with Linn](proofs/expedition-ring-X5JnoLys/ring.webp). The keeper’s song can heal an ally after a Briar dodge. The order can shorten Vara’s primary cooldown after a Wildfire interrupt. Both earned routes reached the court lesson from a new save. Controlled copies verified one benefit per fight, with no bonus for a miss. The complete fight under manual control remains unobserved. The combined branch passed the quest sheet checks, browser reload, Mac creation and reload.
+
 ## December 29 · Test the cost of recovery on the two upper roads · #354
 
 [Food and drink in Bags](proofs/expedition-recovery-EgU3pqYY/recovery.webp) now explain the private trial rule. At level 15 or above on the Shoals and in Coal Orchard, natural health recovery stops at 75% and natural mana recovery slows above 40. Active skills, supplies and rest still work. The [ten matched runs](proofs/expedition-recovery-EgU3pqYY/roads.csv) show an automated healer drinking after Ember Sow. Solo Oath spent four waters per route in a separate comparison with the same damage and combat duration. Drinking cost 37–38 seconds without improving those outcomes. No new skill costs or enemy stat changes. Thirteen targeted integration tests passed. The public level 15 game keeps its previous recovery rules.

@@ -982,6 +982,7 @@ func (f *fieldSession) healValue(source, target, amount int, balance *talentFrac
 func (e *foeState) disengage() {
 	e.TauntUntil = 0
 	e.BraceSpent = false
+	e.RingHeard = false
 	e.HelmCut = false
 	e.CrewBeat, e.CrewPatient = 0, 0
 	e.Muster = ""

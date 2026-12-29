@@ -526,6 +526,7 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 						break
 	var y := _write(card.quest, start, 26, INK, MARGIN, BODY, true) + 8
 	y = _write(card.clue, y, 18) + 15
+	var punches: bool = data.status == "active" and card.get("replies") is Array and not card.replies.is_empty() and card.replies.all(func(a): return a.id.begins_with("punch:"))
 	var homecoming: bool = card.get("replies") is Array and card.replies.size() > 1 and card.replies[0].id.begins_with("homecoming:")
 	var practice: bool = data.status == "active" and card.get("replies") is Array and card.replies.size() > 1 and card.replies[0].id.begins_with("practice:")
 	var branching: bool = data.status == "done" and card.get("replies") is Array and card.replies.size() > 1 and card.replies.all(func(a): return a.id.begins_with("track:"))
@@ -563,6 +564,8 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 		for detail in ["work", "cargo"]:
 			if data.get(detail):
 				y = _write(data[detail], y + 4, 17, INK if lead else RUST) + 4
+	if punches:
+		y = _leads(card.replies, y, pending, "Cut the ring")
 	y = _section("Rewards collected" if data.status == "done" else "Rewards", y + 8)
 	prize_y = y
 	if data.get("choices"):
@@ -610,7 +613,7 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	if branching or crafting:
 		y = _leads(card.replies, y, pending, "Fill the order" if crafting else "Track a lead")
 	y += 12 if branching or crafting else 26
-	accept.visible = not practice and not homecoming and not branching and not crafting and card.get("replies") is Array and not card.replies.is_empty() and not card.replies[0].id.ends_with(":decline")
+	accept.visible = not punches and not practice and not homecoming and not branching and not crafting and card.get("replies") is Array and not card.replies.is_empty() and not card.replies[0].id.ends_with(":decline")
 	follow_up = ""
 	if story:
 		accept.visible = true

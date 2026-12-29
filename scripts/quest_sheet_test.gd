@@ -61,7 +61,36 @@ func _local_stories() -> void:
 	print("Local conversations passed ", almanac.circles.size())
 
 
+func _keeper_punches() -> void:
+	var council := Council.new()
+	root.add_child(council)
+	var orders := []
+	council.ordered.connect(func(id): orders.append(id))
+	var book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_chronicles.json"))
+	var ring: Dictionary = book.vara.ring
+	var proof: Dictionary = ring.proofs[1]
+	var card := {
+		"hero_id": "", "name": "Linn", "quest": "A ring without a hand", "selected": "bond_vara_2",
+		"clue": proof.question, "question": ring.cuts[1].voice,
+		"errand": {"level": 4, "status": "active", "count": 4, "goal": 4, "gold": 18, "xp": 17},
+		"replies": []
+	}
+	for i in proof.choices.size():
+		card.replies.append({"id": "punch:bond_vara_2:%d" % i, "label": proof.choices[i]})
+	council.refresh({"council": card})
+	council.show_dialogue()
+	var sheet := council.sheet
+	assert(sheet.visible and sheet.lead_buttons.size() == 2 and not sheet.accept.visible)
+	for view in [Vector2(1087, 843), Vector2(390, 844), Vector2(844, 390)]:
+		council._layout(view)
+		assert(sheet.lead_buttons[0].get_rect().end.y <= sheet.lead_buttons[1].position.y)
+	sheet.lead_buttons[1].pressed.emit()
+	assert(orders == ["reply:punch:bond_vara_2:1"])
+	council.free()
+
+
 func _run() -> void:
+	_keeper_punches()
 	_local_stories()
 	var council := Council.new()
 	root.add_child(council)

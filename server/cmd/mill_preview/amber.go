@@ -233,6 +233,7 @@ func (f *fieldSession) carvingOpening(e *foeState, cast, counter string) {
 			e.Stun += note.Opening
 			e.Status = "Stunned"
 			f.Progress.Message = fmt.Sprintf("%s · %s · +%.1fs stun", wing.Site.Name, cast, note.Opening)
+			f.soundKeeper(e,id)
 			return
 		}
 	}

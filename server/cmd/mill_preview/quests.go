@@ -2230,7 +2230,7 @@ func (f *fieldSession) questChoiceAt(action, choice string, signal *workSignal) 
 		if base != "quest:"+q.ID || f.done(q.ID) || !f.questUnlocked(q) || f.hostStatus(q) != "ready" {
 			continue
 		}
-		if f.Marks["roll_call:"+q.ID] < len(q.Signals) {
+		if f.Marks["roll_call:"+q.ID] < len(q.Signals) || f.keeperPending(q) {
 			return false
 		}
 		if token, _ := f.handoffReview(q); action != base+token {

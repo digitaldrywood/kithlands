@@ -652,6 +652,7 @@ type fieldFrame struct {
 }
 
 type foeState struct {
+	RingHeard   bool          `json:"ring_heard,omitempty"`
 	TauntUntil  float64       `json:"taunt_until,omitempty"`
 	HelmCut     bool          `json:"helm_cut,omitempty"`
 	BraceSpent  bool          `json:"brace_spent,omitempty"`

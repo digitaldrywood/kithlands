@@ -21,6 +21,7 @@ const (
 )
 
 type chronicle struct {
+	Ring                                                          *keeperRing
 	Watch                                                         *lampWatch
 	Manifest                                                      *ferryManifest
 	Nine                                                          *nineKnocks
@@ -53,6 +54,9 @@ func loadChronicles(dir string) (map[string]chronicle, error) {
 }
 
 func (f *fieldSession) extendStory(d *storyDef, c chronicle) error {
+	if c.Ring != nil && !c.Ring.valid(f.court) {
+		return fmt.Errorf("invalid keeper ring %s", d.ID)
+	}
 	for _, t := range d.Trials {
 		if c.Accord == nil || c.Accord.Trial.Kind == t.Kind {
 			return fmt.Errorf("missing unique guardian trial for %s", d.ID)
@@ -578,6 +582,7 @@ func (f *fieldSession) homecomingCard(d storyDef) *councilCard {
 		Errand:  details,
 		Replies: []answer{{ID: "homecoming:" + d.ID, Label: "Finish & return to camp"}},
 	}
+	f.keeperHome(d, card)
 	f.lostCoalHome(d, card)
 	if w := d.Chronicle.Watch; w != nil {
 		w.home(f, card)

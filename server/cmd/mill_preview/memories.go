@@ -187,6 +187,7 @@ func (f *fieldSession) memoryChapter(q questDef) questDef {
 			q.Evidence = &e
 		}
 	}
+	f.keeperMemory(&q)
 	return q
 }
 

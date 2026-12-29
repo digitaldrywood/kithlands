@@ -408,6 +408,8 @@ In the private level 20 trial, learn Journeyman First Aid, bring Ollie back to R
 
 ## Play a private level 20 copy
 
+From level 15 in the Shoals and Coal Orchard, natural healing stops at 75% health and mana recovers more slowly above 40. Press B and [select a ration or water](docs/proofs/expedition-recovery-EgU3pqYY/recovery.webp) between fights. Stay still while you eat or drink. These limits apply only in the private trial.
+
 At level 18 in A berth for the living, [board the launch at Cod’s End](docs/proofs/expedition-proving-VD5dmgXB/proving.webp). For Wella, steer west between the [white water and reefs on the map](docs/proofs/expedition-proving-VD5dmgXB/channel.webp) to keep the flour dry. For Perren, go east and stop before sharp turns to keep his stretcher level. If the cargo slips or soaks through, visit the tender halfway across. Deliver the load and row back to the centre mooring for your licence. A clean crossing saves work on the next dock shift.
 
 In this trial, new heroes earn one talent point per personal level from 10 through 20. A returning hero keeps the original build. Visit Kingfisher Camp or another rest or recruitment site, press N and select **Try a free rebuild** to [compare the two point totals](docs/proofs/expedition-training-bgCqBRzp/training.webp). At level 15 the new schedule gives six points. **Start trial** saves the current build and lets you spend those six. You can restore the original at camp. If you later resume the trial build, the confirmation explains that this last switch discards the saved original within this copy. Keep using the trial launcher for this save.

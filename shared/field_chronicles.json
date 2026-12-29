@@ -89,6 +89,19 @@
   "steps":[["Ask Kes about the green glass","“The fish have glass in their gills. Check the nets on the northern reef before the tide turns.”"],["Lift the reef nets","A reef mantis big enough to split the crate is tracking every glint of green glass."],["Defeat Glassback at the crate","The glass is clear again. The labels slide off in a single sheet."],["Distill a waterproof seal","I turn the first bottle under water. The mark holds."],["Restock the ferry dispensary","Kes takes the first safe shipment out with the tide."]]
  },
  "vara":{
+  "ring":{
+   "intro":"“The last name belonged to an orchard keeper. Mother remembers her singing to a hound through the smoke. Your sister heard her shout an order. Linn can cut one line inside a ring. Which voice should the hound hear again?”",
+   "guide":"Bring Vara to Tess at Sunspool Fields, then take her findings to Linn at Silver Saddle.",
+   "cuts":[
+    {"label":"The keeper’s song","site":"elm_key","voice":"“Sleep under my hand, little thorn.”","benefit":{"name":"Hearth song","mend":14}},
+    {"label":"The keeper’s order","site":"ash_key","voice":"“On your feet! Take the children out first!”","benefit":{"name":"The keeper’s call","recharge":3}}
+   ],
+   "proofs":[
+    {"clue":"The bride stitched two hearts side by side into her wedding clothes.","question":"Linn tips a handful of punches onto the bench. “You saw her work on the family stole. Which of these did she sign it with?”","choices":["Paired hearts","A single crease"],"retry":"“The widow said they were married. There’s room here for both.”","correct":0},
+    {"clue":"A wet crease divides the bride’s signature in two.","question":"Linn holds the contract up to the light. “Look at the mark across the bride’s name. What let the rain through?”","choices":["Two heart-shaped holes","A single fold"],"retry":"The damp runs in a straight line to the edge of the page.","correct":1}
+   ],
+   "finish":"“There.” Linn sets the ring on the bench. A familiar voice speaks from the silver. “Take that to the hound. Bring Vara along so he knows who’s calling.”"
+  },
   "title":"The hundredth name","speaker":"Page Siv",
   "clue":"A hundred names thawed, but only ninety-nine people answered. The last name is written in your own hand.",
   "question":"Who should hold the crew’s confession when we recover it?",

@@ -638,6 +638,9 @@ func (f *fieldSession) questPage(m questMeeting) *councilCard {
 	case "offer":
 		c.Replies = append(c.Replies, answer{ID: "accept:" + q.ID, Label: "Accept quest"})
 	case "ready":
+		if f.keeperPunches(q, c) {
+			return c
+		}
 		if step := f.Marks["roll_call:"+q.ID]; step >= 0 && step < len(q.Signals) {
 			signal := q.Signals[step]
 			c.Clue, c.Question = signal.Prompt, signal.Action
@@ -751,6 +754,10 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		return
 	}
 	verb, id, _ := strings.Cut(c.Replies[index].ID, ":")
+	if verb == "punch" {
+		f.keeperPunch(c.Selected, m.host, index)
+		return
+	}
 	if verb == "practice" || verb == "serve" {
 		f.serviceReply(c, verb, id)
 		return
