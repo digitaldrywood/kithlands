@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Pursue the enemy selected by Tab
+
+With two nearby enemies, Tab and Enter in quick succession used to send an attack on the previous target in the same request. Pursuit now waits for the selected living enemy. [Starfall Quarry comparison](proofs/expedition-tab-knK9rpDS/tab.webp) shows the same rapid interaction with the level 5 founder. Native and headless browser checks selected Copper Thief after the change. The command queue also covers an empty response, the same target, movement, Escape and retry.
+
 ## December 29 · Carry a decision from the cage to the kiln
 
 Baiting the Clinker crab under the cage and dodging the throw now closes the chute. Leaving it open gives the kite a follow-up against the farthest visible party member within 12 m during the crossing. [Browser proof](proofs/expedition-lime-OnY2qUnb/lime.webp) shows the two targets. TestKilnLime covers a fallen ally, a lone survivor, quest order and the closed chute. Four Orchard runs finished with unchanged health floors and supplies. This adds a tactical consequence and leaves the wider party balance question open.

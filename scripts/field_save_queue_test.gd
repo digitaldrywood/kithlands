@@ -142,13 +142,14 @@ class Probe extends "res://field_link.gd":
 	var targets: Array[String] = []
 	var shapes: Array[String] = []
 	var fail_at := -1
+	var reply := '{"party":[{}]}'
 
 	func _send(direction: Vector2) -> void:
 		assert(direction == Vector2.ZERO)
 		var payload := _take_intent()
 		targets.append(payload.get("target", ""))
 		shapes.append(payload.get("formation", ""))
-		var row := [payload.get("leader", -1), orders.pop_front()]
+		var row := [payload.get("leader", -1), payload.get("action")]
 		if payload.has("order"):
 			row.append(payload.order)
 		sent.append(row)
@@ -159,7 +160,7 @@ class Probe extends "res://field_link.gd":
 		if sent.size() == fail_at:
 			retry()
 		else:
-			receive(RESULT_SUCCESS, 200, PackedStringArray(), '{"party":[{}]}'.to_utf8_buffer())
+			receive(RESULT_SUCCESS, 200, PackedStringArray(), reply.to_utf8_buffer())
 
 
 func _initialize() -> void:
@@ -249,6 +250,45 @@ func _check_party_save() -> void:
 			assert(link.sent[3][2].mode == "hold")
 		else:
 			assert(link.sent.size() == 1 and link._party_queue.is_empty())
+		link.free()
+
+
+func _check_pursuit() -> void:
+	for selected in ["thief", "quarry", ""]:
+		for targeting in ["next", "attacker:mira"]:
+			var link := Probe.new()
+			root.add_child(link)
+			link.reply = JSON.stringify({"party": [{}], "target": selected, "enemies": [{"id": selected, "hp": 1}]})
+			link.select_target(targeting)
+			link.enqueue("engage:quarry")
+			link.enqueue("potion")
+			assert(await link.prepare_save())
+			assert(link.targets[0] == targeting and link.sent[0] == [-1, null])
+			if selected:
+				assert(link.sent == [[-1, null], [-1, "engage:" + selected], [-1, "potion"]])
+			else:
+				assert(link.sent == [[-1, null], [-1, "potion"]])
+			link.free()
+	for cancel in ["", "clear", "bat", "walk", "retry"]:
+		var link := Probe.new()
+		root.add_child(link)
+		link.reply = '{"party":[{}],"target":"thief","enemies":[{"id":"thief","hp":12}]}'
+		link.select_target("next")
+		link._send(Vector2.ZERO)
+		link.enqueue("engage:quarry")
+		match cancel:
+			"walk":
+				link.navigate(Vector2(1, 3))
+			"retry":
+				link.fail_at = 1
+			"clear", "bat":
+				link.select_target(cancel)
+		assert(await link.prepare_save() == (cancel != "retry"))
+		assert(link.sent[0] == [-1, null] and link.orders.is_empty())
+		if cancel:
+			assert(link.sent.all(func(row): return row[1] == null))
+		else:
+			assert(link.sent == [[-1, null], [-1, "engage:thief"]])
 		link.free()
 
 
@@ -387,6 +427,7 @@ func _test() -> void:
 	_check_target_dispatch()
 	_check_party_dispatch()
 	await _check_party_save()
+	await _check_pursuit()
 	await _check_retargeting()
 	_check_pages()
 	var link := Probe.new()

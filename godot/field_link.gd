@@ -5,6 +5,7 @@ signal disconnected
 signal movement_sent
 signal action_reply(id: String, data: Dictionary)
 const POLL_INTERVAL := .095
+const AWAIT_TARGET := "engage:"
 const SECTIONS := ["inventory", "recipes", "roster", "loot", "quests", "professions", "contracts", "enemies"]
 var endpoint := ""
 var initialized := false
@@ -174,10 +175,15 @@ func prepare_save() -> bool:
 	var inputs := 0 if intent.is_empty() else 1
 	if pending_profile:
 		inputs = 2 if intent.has("order") else 1
-	var count := maxi(orders.size(), inputs + _party_queue.size())
+	var actions := orders.size()
+	if actions and orders.front() == AWAIT_TARGET:
+		actions += 1
+	var count := maxi(actions, inputs + _party_queue.size())
 	for i in count:
 		if _failures != failures or not is_processing():
 			return false
+		if intent.is_empty() and orders.is_empty() and pending_profile.is_empty():
+			break
 		_send(Vector2.ZERO)
 		while in_flight:
 			await get_tree().process_frame
@@ -223,8 +229,12 @@ func target_pending() -> bool:
 	return orders.any(func(action: String): return action.begins_with("engage:"))
 
 
+func _pending_target() -> String:
+	return intent.get("target", _sent_target if in_flight else "")
+
+
 func pending_scout() -> String:
-	var target: String = intent.get("target", _sent_target if in_flight else "")
+	var target := _pending_target()
 	return target.trim_prefix("scout:") if target.begins_with("scout:") else ""
 
 
@@ -242,6 +252,8 @@ func _take_intent() -> Dictionary:
 		payload.order = pending_profile
 	if intent.is_empty() and not _party_queue.is_empty():
 		intent.merge(_party_queue.pop_front())
+	if not orders.is_empty() and orders.front() != AWAIT_TARGET:
+		payload.action = orders.pop_front()
 	return payload
 
 
@@ -253,8 +265,6 @@ func _send(direction: Vector2) -> void:
 		payload.read_story = read_story
 	if roadmap:
 		payload.roadmap = roadmap
-	if not orders.is_empty():
-		payload.action = orders.pop_front()
 	sent_action = payload.get("action", "")
 	sending_mount = sent_action.begins_with("mount:")
 	_resuming = payload.get("resume_menu", false) or payload.get("resume_drill", false)
@@ -303,6 +313,14 @@ func _decode(result: int, code: int, body: String) -> void:
 	if not _complete(data):
 		retry("invalid section cache")
 		return
+	if _sent_target and not intent.has("target"):
+		var waiting := orders.find(AWAIT_TARGET)
+		if waiting >= 0:
+			var id: String = data.get("target", "")
+			if id and data.get("enemies") and data.enemies.any(func(foe): return foe.id == id and foe.hp > 0):
+				orders[waiting] = "engage:" + id
+			else:
+				orders.remove_at(waiting)
 	if _sending_profile:
 		pending_profile = {}
 		_sending_profile = false
@@ -481,6 +499,14 @@ func orders_full() -> bool:
 
 
 func enqueue(id: String) -> void:
+	if id.begins_with("engage:"):
+		var pending := _pending_target()
+		if pending == "clear":
+			return
+		if pending == "next" or pending.begins_with("attacker:"):
+			id = AWAIT_TARGET
+		elif pending:
+			id = "engage:" + pending.trim_prefix("scout:")
 	if _is_navigation(id):
 		cancel_navigation()
 		intent.erase("go")
