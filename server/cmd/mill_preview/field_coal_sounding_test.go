@@ -31,6 +31,10 @@ func pilotSounding(p *pilgrimage, dir string, boss bool) {
 			}
 			s := c.f.sowStep(j, n)
 			coalGuide(p, q, s.Site, true)
+			if i == 2 && n == 1 {
+				pilotPressure(p, dir, q, s.Site, boss)
+				continue
+			}
 			if i == 3 && n == 2 && boss {
 				pilotSowFight(p)
 				continue

@@ -24,6 +24,7 @@ const (
 )
 
 type coalSounding struct {
+	Pressure                                                                  pressureDef
 	Sling                                                                     storyStrike
 	SlingBelow                                                                int
 	Slot                                                                      string
@@ -69,6 +70,9 @@ func (f *fieldSession) checkSounding() error {
 	if len(d.Jobs) == 0 {
 		return nil
 	}
+	if err := d.Pressure.check(f); err != nil {
+		return err
+	}
 	s := d.Sling
 	if d.SlingBelow <= 0 || d.SlingBelow >= 100 || s.Reach <= foeMeleeReach || s.Reach >= pursuitRange || s.Name == "" || s.Warning == "" || s.Impact < 0 || s.Windup <= 0 || s.Travel != 0 || s.Recovery <= 0 || s.Radius <= 0 || s.CrowdPower < 0 || s.CrowdPower > f.rules.Tempest.Overlap {
 		return fmt.Errorf("invalid coil sling")
@@ -112,6 +116,10 @@ func (f *fieldSession) sowStep(j *coalJob, n int) riverStep {
 	d := &f.secondToll.coal.Sounding
 	s := j.Steps[n]
 	switch j.Quest.ID {
+	case draftQuest:
+		if n == 1 {
+			return f.pressureStep(s)
+		}
 	case "coal_pitch":
 		if n > 0 {
 			index := int((f.Seed >> 4) & 1)
@@ -149,6 +157,10 @@ func (f *fieldSession) sowBook(book []questDef) []questDef {
 		}
 		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
+			if v := f.Marks[pressureRoute]; q.ID == draftQuest && (v == pressureBled || v == pressureClear) {
+				q.Coda = d.Pressure.End[v-pressureBled]
+				q.ReadyLine += " " + q.Coda
+			}
 			if q.ID == sowFinish {
 				q.Coda = f.sowOutcome()
 				q.ReadyLine += " " + q.Coda
@@ -205,6 +217,9 @@ func (f *fieldSession) emberSowCard(site string, c *councilCard, add func(string
 		c.Question = s.Retry
 	}
 	for k, label := range s.Choices {
+		if j.Quest.ID == draftQuest && n == 1 && f.Marks[pressureRoute] == k+1 {
+			continue
+		}
 		if j.Quest.ID == sowFinish && site == j.Steps[0].Site && n > 0 && f.Marks[sowRoute] == k+1 {
 			continue
 		}
@@ -236,6 +251,9 @@ func (f *fieldSession) emberSowReply(site, verb string) {
 		k = 1
 	}
 	switch {
+	case q.ID == draftQuest && n == 1:
+		f.openPressure(k + 1)
+		return
 	case q.ID == sowFinish && site == j.Steps[0].Site:
 		if n > 0 && f.Marks[sowRoute] == k+1 {
 			return
@@ -269,6 +287,9 @@ func (f *fieldSession) emberSowReply(site, verb string) {
 }
 
 func (f *fieldSession) sowDormant(id string) bool {
+	if mask := broodBit(id); mask != 0 {
+		return f.Marks[pressureRoute] != pressureBurst || f.Marks[pressureKills]&mask != 0
+	}
 	return id == cisternBoss && f.Marks[cisternAwake] == 0 || id == sowBoss && f.Marks[sowActive] == 0 || id == choirKeeper && f.Marks[choirCall] == 0
 }
 

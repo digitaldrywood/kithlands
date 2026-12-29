@@ -62,7 +62,7 @@ func place(site: Dictionary, surface: Material) -> void:
 			lid.material_override = surface
 			prop.add_child(lid)
 			_covers[side] = lid
-			_jets[side] = _steam(prop)
+			_jets[side] = steam(prop)
 	elif id == "nursery_drain":
 		c.slab(Vector3.UP * .06, Vector3(1.4, .14, 1.27), IRON)
 		for i in 7:
@@ -97,7 +97,7 @@ func _shell(c: Carving, base: Vector3, r: float, tone: String) -> void:
 		c.quad(lip-.13*p, base+.41*p, base+.41*q, end-.13*q, "653946")
 
 
-func _steam(parent: Node3D) -> CPUParticles3D:
+static func steam(parent: Node3D) -> CPUParticles3D:
 	var tex := GradientTexture2D.new()
 	tex.gradient = Gradient.new()
 	tex.gradient.colors = PackedColorArray([Color(.8, .76, .67, .24), Color(1., 1., 1., 0.)])

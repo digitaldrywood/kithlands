@@ -79,3 +79,63 @@ static func place(land, site: Dictionary) -> void:
 		_:
 			return
 	Salt.add(land, c, at)
+
+
+static func _plate(land, hot: bool) -> Dictionary:
+	var c := Carving.new("blowoff" if hot else "cold_cap")
+	c.beam(Vector3.ZERO, Vector3.UP * .085, 1., IRON, 1., 32)
+	c.beam(Vector3.UP * .084, Vector3.UP * .106, .94, BRASS, .93, 32)
+	c.beam(Vector3.UP * .105, Vector3.UP * .119, .87, "ba421c" if hot else "297781", .86, 32)
+	if hot:
+		for i in 5:
+			c.slab(Vector3(.24 * (i - 2), .126, 0.), Vector3(.105, .036, 1.16), IRON)
+	else:
+		for side in [-1., 1.]:
+			c.slab(Vector3(.43 * side, .147, 0.), Vector3(.13, .06, .82), "9ae2dd")
+		c.beam(Vector3.UP * .12, Vector3.UP * .18, .29, "b4e8dc", .29, 8)
+	var plate := Salt.add(land, c, Vector3.ZERO)
+	var ring := TorusMesh.new()
+	ring.inner_radius = .91
+	ring.outer_radius = 1.
+	ring.rings = 36
+	ring.ring_segments = 6
+	var rim := MeshInstance3D.new()
+	rim.mesh = ring
+	rim.position.y = .135
+	var metal := StandardMaterial3D.new()
+	metal.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rim.material_override = metal
+	plate.add_child(rim)
+	var jet: CPUParticles3D
+	if hot:
+		jet = preload("res://ash_nursery.gd").steam(plate)
+		jet.position.y = .25
+	return {"base": plate, "rim": metal, "jet": jet}
+
+
+static func pressure(land, state: Dictionary) -> void:
+	if state.is_empty():
+		for part in land.pressure_plates:
+			part.base.queue_free()
+		land.pressure_plates.clear()
+		return
+	var fresh: bool = land.pressure_plates.is_empty()
+	for i in state.safe.size():
+		for side in 2:
+			var hot := side == 1
+			if fresh:
+				var part := _plate(land, hot)
+				var at: Dictionary = state.hot[i] if hot else state.safe[i]
+				var point := Vector3(at.x, 0., at.z)
+				point.y = land.footing.height(point)
+				part.base.position = point
+				part.height = point.y
+				part.base.scale = Vector3(state.radius, 1., state.radius)
+				land.pressure_plates.append(part)
+			var item: Dictionary = land.pressure_plates[2 * i + side]
+			if hot:
+				item.rim.albedo_color = Color("ff722b")
+				item.jet.emitting = not land.still_apparatus
+			else:
+				item.rim.albedo_color = Color("79fbff") if i == state.next else Color("529e95")
+				item.base.position.y = item.height - (.1 if i < state.next else 0.)

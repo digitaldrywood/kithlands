@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Coal Orchard · Bleed the pipe or burst the seal
+
+The level 18 heat gauge in the private trial offers three cool caps or a linked brood. Steam can lift the previous cap. The last brood corpse holds a single chowder. Injured Alden at 87/137 HP killed one foe and wiped on the second. The same save using the earned pike won with 33 HP before recovery. The gauge now warns solo players to eat. The trio crossed the cool caps in 13 simulated seconds. Both paths, partial kills, legacy progress and retries passed. The 585 XP and weapon remain unchanged. See docs/proofs/expedition-pressure-VRtQfsjs/pressure.webp.
+
 ## December 29 · River to grove · Party handoff
 
 In a browser replay, the first switch to Rook crossed from river to grove and peaked at 78.1 ms. Keeping the old loop active while the first two frames draw brought that to 57.5 ms. The other five switches peaked at 41.1 ms or less. No new audio assets. Headless mixer, mute, reversal, zone transition and retry tests passed. Rendered Mac timing remains open.

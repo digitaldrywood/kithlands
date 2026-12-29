@@ -751,6 +751,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	frame.ShoalBelay = f.belayView()
 	frame.ChoirCart = f.slateView()
 	frame.Basin = f.basinState()
+	frame.SowPressure = f.pressureView()
 	frame.Wood = f.woodState()
 	if frame.Wood != nil || f.inShelf(f.anchor()) {
 		frame.WhaleView = &WhaleView{WhaleHead: f.Marks[woodWhaleMark] > 0, WhaleTail: f.Marks[shelfWhaleMark] > 0, WhaleHome: f.Marks[whaleAddress]}
@@ -804,6 +805,9 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		}
 		if q.TrophySite != nil {
 			continue
+		}
+		if q.ID == draftQuest && f.inCoal(pos) {
+			q.Beacon = f.pressureBeacon(frame.SowPressure)
 		}
 		if f.basinDirection(q, pos) || f.woodDirection(q, pos) || f.shelfDirection(q, pos) || f.shoalDirection(q, pos) || f.coalDirection(q, pos) || f.mintDirection(q, pos) {
 			continue

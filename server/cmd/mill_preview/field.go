@@ -1207,6 +1207,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		if f.Marks[mothFlight] > 0 {
 			f.walkMoth()
 		}
+		if f.Marks[pressureRoute] == pressureWalk && f.anchor() != beforeTow {
+			f.stepCaps(beforeTow)
+		}
 		if f.Marks[watchWalking] > 0 {
 			f.walkLifeline(h)
 		}

@@ -803,6 +803,7 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	f.wellDrop(e.ID)
 	f.soundDrop(e, &p)
 	f.coalDrop(e, &p)
+	f.broodDrop(e.ID, &p)
 	f.mintDrop(e, &p)
 	f.lightshipDrop(e, &p)
 	if e.Muster != "" {

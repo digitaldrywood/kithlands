@@ -21,6 +21,7 @@ var _stations: Script:
 			_stations = load("res://wild_stations.gd")
 		return _stations
 var sight_flags := {}
+var pressure_plates: Array[Dictionary] = []
 var picker_tree := Vector3.ZERO
 var picker_brake := Vector3.ZERO
 var picker: Dictionary
@@ -719,6 +720,8 @@ func _sync() -> void:
 	_wood.refresh(_progress.get("wood", {}))
 	_stations.PIERS.choir.refresh(self, _progress.get("cistern", {}))
 	_handline.refresh(_progress.get("handline", {}))
+	if _progress.has("sow_pressure") or pressure_plates:
+		_stations.PIERS.sow.pressure(self, _progress.get("sow_pressure", {}))
 	_stations.PIERS.coal.refresh(self, _progress)
 	_stations.PIERS.rescue.refresh(rescue_props, _progress.get("manifest", {}))
 	for kind in utilities:
