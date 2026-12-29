@@ -48,6 +48,9 @@ func pilotShoalCrew(p *pilgrimage, dir string, side int, leads map[string]int, y
 }
 
 func pilotShoalRoute(p *pilgrimage, dir string, side int, leads map[string]int, yew, until string) {
+	pilotShoalPassage(p, dir, side, leads, yew, until, nil)
+}
+func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int, yew, until string, afterChain func()) {
 	c := p.campaign
 	d := c.f.secondToll.shoals
 	if len(d.Jobs) == 0 {
@@ -96,11 +99,13 @@ func pilotShoalRoute(p *pilgrimage, dir string, side int, leads map[string]int, 
 			}
 			switch {
 			case i == 2 && n == 1:
-				for _, k := range []int{1, 1, 1} {
-					press(k)
-				}
-				if c.f.Marks[shoalClicks] != 0 || c.f.progress(q) != n {
-					c.fail("unsafe gear")
+				if !p.continuous {
+					for _, k := range []int{1, 1, 1} {
+						press(k)
+					}
+					if c.f.Marks[shoalClicks] != 0 || c.f.progress(q) != n {
+						c.fail("unsafe gear")
+					}
 				}
 				press(0)
 				trialCheckpoint(p, dir)
@@ -108,13 +113,15 @@ func pilotShoalRoute(p *pilgrimage, dir string, side int, leads map[string]int, 
 				press(1)
 			case i == 5 && n == 1:
 				tone := int(c.f.Seed & 1)
-				press(1 - tone)
+				if !p.continuous {
+					press(1 - tone)
+				}
 				press(tone)
 				trialCheckpoint(p, dir)
 				press(1 - tone)
 				press(tone)
 			case i == 6 && n == 2:
-				if side == 0 {
+				if !p.continuous && side == 0 {
 					for k := 0; k < 500 && c.f.shoalTime() > 0; k++ {
 						c.turn("")
 					}
@@ -171,6 +178,9 @@ func pilotShoalRoute(p *pilgrimage, dir string, side int, leads map[string]int, 
 			c.fail("not paid")
 		}
 		trialCheckpoint(p, dir)
+		if q.ID == "shoal_chain" && afterChain != nil {
+			afterChain()
+		}
 		if q.ID == "shoal_tow" && yew != "" {
 			pilotYew(p, dir, yew)
 		}

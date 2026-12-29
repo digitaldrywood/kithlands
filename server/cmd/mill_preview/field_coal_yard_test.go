@@ -24,6 +24,9 @@ func trialCheckpoint(p *pilgrimage, dir string) {
 	if c.f.Members != loaded.Members || c.f.Progress.XP != loaded.Progress.XP || c.f.Gold != loaded.Gold || !maps.Equal(c.f.Marks, loaded.Marks) || !maps.Equal(c.f.Masteries, loaded.Masteries) || !maps.Equal(c.f.Goods, loaded.Goods) || !slices.Equal(c.f.Equipment, loaded.Equipment) {
 		c.fail("lost band progress")
 	}
+	if p.continuous {
+		return
+	}
 	c.f = loaded
 	c.v = c.f.step(fieldCommand{Init: true}, time.Unix(1, 0))
 }

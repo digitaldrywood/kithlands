@@ -63,6 +63,7 @@ type pilgrimage struct {
 	holdBoss    bool
 	vesperRetry bool
 	skipBunks   bool
+	continuous  bool
 	bonds       int
 }
 
@@ -421,6 +422,9 @@ func (p *pilgrimage) checkpoint(label string) {
 	}
 	if a.Rescue.Index != b.Rescue.Index || a.Rescue.Ready != b.Rescue.Ready || a.Rescue.Active != b.Rescue.Active || a.Rescue.Clears != b.Rescue.Clears || !maps.Equal(a.Rescue.Secured, b.Rescue.Secured) {
 		p.t.Fatal(label, "lost rescue")
+	}
+	if p.continuous {
+		return
 	}
 	p.f = b
 	p.v = b.step(fieldCommand{Init: true}, time.Unix(1, 0))

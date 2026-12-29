@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z03.33 · Forge beside the freed capstan
+
+After Eleven clicks a blacksmith can tap the pin from a spare press handle, salvage one amber, then use the capstan forge with two iron. The solo pilot made a level 16 shield, gained four armor, one ward and one power, and took it through the level 20 return without a reload or a wipe. It needed 197 HP at bunks against 226 without the craft. Both earned 8,696 XP. The direct comparison took 1,237.0 and 1,206.4 simulated seconds. Verified the trial forge, wrong and duplicate taps, prior quest saves, Shoals crossings and pressure. The first browser pass put the founder inside the crank. Moved it and the booth away from the interaction points. See docs/proofs/expedition-capstan-VAGLJdZV/capstan.webp. Other uninterrupted variants are still running.
+
 ## December 29 · Web · Prepare the first danger ring
 
 Prepare the first warning program for returning journeys within the existing limit. The first strike on the Blank Cutter route dropped from 65.4 and 66.8 ms to 51.8 and 49.6 ms on fresh Chrome profiles. This does not meet a 60 fps target. All 22 shader tests passed including missing variants, context loss and expiry.

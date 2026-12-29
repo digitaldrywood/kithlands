@@ -27,6 +27,7 @@ const (
 type tidalShoals struct {
 	rent *shaleRent
 
+	Anvil     shoalAnvil
 	Glass     shoalGlass
 	Yew       rescueYew
 	Muster    patrolMuster
@@ -129,6 +130,9 @@ func (f *fieldSession) checkShoals() error {
 	d := &f.secondToll.shoals
 	if len(d.Jobs) == 0 {
 		return nil
+	}
+	if err := d.Anvil.check(f); err != nil {
+		return err
 	}
 	if err := d.Glass.check(f); err != nil {
 		return err
@@ -382,7 +386,8 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 			switch i {
 			case 2:
-				q.Coda = d.Cord[f.shoalIndex(shoalEvidence)] + " " + d.Prices[f.shoalIndex(shoalFreight)]
+				q.Coda = d.Cord[f.shoalIndex(shoalEvidence)] + " " + d.Prices[f.shoalIndex(shoalFreight)] + " " + d.Anvil.Lead
+				q.ReadyLine += " " + d.Anvil.Lead
 			case 3:
 				if f.Marks[caskSaved] > 0 {
 					q.Coda = d.Glass.Saved
@@ -520,6 +525,9 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		}
 		return c
 	}
+	if site.ID == shoalBooth && f.done("shoal_chain") {
+		return f.shoalSalvageCard(c, add)
+	}
 	if strings.HasPrefix(site.ID, drydockPrefix) {
 		return f.drydockCard(site.ID, c, add)
 	}
@@ -560,6 +568,10 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 
 func (f *fieldSession) shoalReply(site, verb string) {
 	f.detourHost = ""
+	if site == shoalBooth && strings.HasPrefix(verb, "pin:") {
+		f.liftAmber(verb)
+		return
+	}
 	if strings.HasPrefix(verb, "rent:") {
 		f.rentReply(site, verb)
 		return

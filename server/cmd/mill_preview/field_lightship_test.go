@@ -76,16 +76,20 @@ func pilotLightship(p *pilgrimage, dir string, side int) {
 			case i == 12 && n == 0 && c.f.lightSpliceReady():
 				before, skill := c.f.count(d.Lightship.Fiber), c.f.tradeXP(d.Lightship.Trade)
 				pierChoice(c, s.Site, ":splice")
-				c.turn("reply:toll:" + s.Site + ":splice")
+				if !p.continuous {
+					c.turn("reply:toll:" + s.Site + ":splice")
+				}
 				if c.f.count(d.Lightship.Fiber) != before-1 || c.f.tradeXP(d.Lightship.Trade) != skill+d.Lightship.Practice || c.f.progress(q) != 2 {
 					c.fail("bad splice")
 				}
 				continue
 			case i == 12 && n == 2:
-				press(0)
-				press(0)
-				if c.f.shoalToken() != 0 {
-					c.fail("rope held")
+				if !p.continuous {
+					press(0)
+					press(0)
+					if c.f.shoalToken() != 0 {
+						c.fail("rope held")
+					}
 				}
 				for k := 0; k < d.Lightship.Tension; k++ {
 					press(0)

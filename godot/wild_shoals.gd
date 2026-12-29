@@ -37,6 +37,28 @@ static func _barrel(c, key: String) -> void:
 		c.arch(Vector3.UP * 1.29, .38, .059, .063, [ROPE], 9)
 
 
+static func _capstan_forge(c: Carving) -> void:
+	var base := Vector3(1.64, 0., -.53)
+	c.beam(base, base + Vector3.UP * .79, .47, OAK, .41, 10)
+	for y in [.13, .66]:
+		var band: Vector3 = base + Vector3.UP * y
+		c.beam(band, band + Vector3.UP * .08, .485 - y * .07, METAL, -1., 10)
+	c.slab(base + Vector3.UP * .82, Vector3(.77, .112, .57), METAL)
+	c.slab(base + Vector3.UP * .96, Vector3(.36, .26, .32), METAL)
+	c.slab(base + Vector3.UP * 1.145, Vector3(.91, .17, .43), METAL)
+	c.slab(base + Vector3.UP * 1.24, Vector3(.91, .03, .43), "b2b4b5")
+	c.beam(base + Vector3(.45, 1.12, 0.), base + Vector3(.91, 1.22, 0.), .13, "81858c", .019, 9)
+	c.beam(base + Vector3(-.35, 1.32, -.03), base + Vector3(.25, 1.29, .33), .048, PINE)
+	c.slab(base + Vector3(-.29, 1.365, 0.), Vector3(.19, .205, .38), METAL, -.53)
+	var pan := Vector3(1.64, 0., -1.72)
+	c.beam(pan, pan + Vector3.UP * .88, .51, "55382e", .45, 10)
+	c.beam(pan + Vector3.UP * .8, pan + Vector3.UP * 1.04, .45, METAL, .63, 10)
+	c.beam(pan + Vector3.UP * 1.04, pan + Vector3.UP * 1.07, .54, "df4c19", .51, 10)
+	for i in 12:
+		var coal := pan + Vector3(.38 * cos(i * 2.4), 1.07, .38 * sin(i * 2.4))
+		c.slab(coal, Vector3(.19, .105, .155), "f8a033" if i % 4 == 0 else "372625", i * .76, .24)
+
+
 static func _mast(c, key: String) -> void:
 	var flag := key in ["ferry", "return", "coast", "flag", "kite", "shale", "cod", "bank"]
 	var h := 4.19 if flag else 2.71
@@ -313,7 +335,9 @@ static func _fishing(c, key: String) -> void:
 static func place(land, site: Dictionary) -> void:
 	var key: String = site.id.trim_prefix("toll_pier_shoal_")
 	var at := Vector3(site.x, 0., site.z)
-	if key.begins_with("flow_") or key in ["tin", "pail", "brand", "docket", "anvil", "punt"]:
+	if key == "crank":
+		at.x -= .85
+	if key.begins_with("flow_") or key in ["tin", "pail", "brand", "docket", "anvil", "punt", "booth", "crank"]:
 		at.z -= 1.35
 	at.y = land.footing.height(at)
 	var c := Carving.new(site.id)
@@ -364,6 +388,8 @@ static func place(land, site: Dictionary) -> void:
 				land.lamp(at.x, at.z, Color("ffb959"), 2.5, 1.57)
 		"pot", "well", "crank", "cask":
 			_barrel(c, key)
+			if key == "crank":
+				_capstan_forge(c)
 		"ward", "air", "booth", "rack":
 			_loft(c, key)
 		_:
