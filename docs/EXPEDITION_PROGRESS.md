@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Alden · Keep the main quest separate from the Ferry Winch
+
+In a headless browser I played a fresh Mill Warden through Elin, the bat, manual corpse loot and the optional Bell, Rope, Drum puzzle. The bat fell in 3.3 combat seconds without dealing damage. Taking the winch detour left the millstone arrow pointing out of the room. See docs/proofs/expedition-alden-input-me3RUTXY. The tracker now labels unfinished heritage rooms optional and explains how to resume the pinned quest. Modal story trials hide it. Replayed the final Drum interaction in a staged copy with the last two marks cleared and inspected the restored objective in docs/proofs/expedition-winch-focus-8Mq5TdVR. The staged rewards are not an economy sample. Godot field_action_tip_test, field_trial_input_test and field_journal_test passed. No human hours credited.
+
 ## December 29 · Choose who wears the reward
 
 Eligible turn-ins now show each recipient’s slot and current item level. Choose a recipient, compare the offered items, then equip the selected reward from the receipt. In Chrome on a private earned Orchard save, choosing Mira updated both belt comparisons. Hand-in granted one belt, 545 XP and 22 gold. Equip changed the receipt to Worn by Mira. Also inspected gloves, main hand and necklace offers. See docs/proofs/expedition-fit-choice-I97ObrtO and docs/proofs/expedition-fitted-bTQjXZSv. Quest sheet sizing, TestFitReceipt, TestPilotRingFit, TestPilotRingUnconfirmed, TestBandCompanionRewards, validation and balance-sim passed. A matched scripted trio equipped four rewards and kept them after reload. Both runs had 19 kills and no downs. The fitted route took an extra Ember Sow hit, so this pair does not establish a survival advantage.

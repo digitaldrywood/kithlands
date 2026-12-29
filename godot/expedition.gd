@@ -3034,6 +3034,7 @@ func _follow_party(dt: float) -> void:
 			wilderness.boat_lead = actor
 		for land in _lands:
 			land.follow(center, visitors)
+		hud.focus_heritage(is_instance_valid(region._heritage) and region._heritage.showing_puzzle())
 	weather.motes.position = center + Vector3.UP
 	var speaker_mark := Vector4.ZERO
 	if council.visible and not state.get("combat") and is_instance_valid(council.speaker.get("eyes")):

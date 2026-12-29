@@ -227,6 +227,10 @@ func refresh(view: Dictionary, combat: bool, task := "") -> void:
 	_hint.text = view.name + "\n" + task if _helping else caption + "\n" + view.hint
 
 
+func showing_puzzle() -> bool:
+	return inside and _hint.visible and not _running and not _helping
+
+
 func follow(point: Vector3) -> void:
 	if not _roof:
 		return

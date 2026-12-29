@@ -35,6 +35,43 @@ func _phone_tracker() -> void:
 	hud._layout_tracker(377., 672. / 390., false)
 	assert(hud.route.secondary.visible and hud.route.secondary.position.y > hud.route.get_rect().end.y)
 	assert(hud.route.secondary.size.y >= 44. * 672. / 390.)
+	hud.tracked.name = "The First Watch"
+	var original := hud.route.order
+	var room := preload("res://heritage_house.gd").new()
+	assert(not room.showing_puzzle())
+	room.inside = true
+	hud.heritage_focus = room.showing_puzzle()
+	hud.info.legacy = {"name": "The Ferry Winch", "complete": false}
+	for mode in ["sequence", "links", "dials"]:
+		hud.info.legacy.mode = mode
+		hud._layout_tracker(377., 672. / 390., false)
+		assert(hud._puzzle_active() and hud.journal_button.visible)
+		assert(not hud.route.visible and not hud.route.secondary.visible and not hud.steps.visible)
+		assert(hud._return_instruction() == PackedStringArray(["Step outside to resume", "The First Watch"]))
+	hud.info.combat = true
+	hud._layout_tracker(377., 672. / 390., true)
+	assert(not hud._puzzle_active() and not hud.journal_button.visible)
+	hud.info.combat = false
+	hud.info.legacy.complete = true
+	hud._layout_tracker(377., 672. / 390., false)
+	assert(hud.route.visible and hud.route.secondary.visible and hud.route.order == original)
+	hud.info.legacy.complete = false
+	room._helping = true
+	assert(not room.showing_puzzle())
+	room._helping = false
+	room.inside = false
+	hud.heritage_focus = room.showing_puzzle()
+	hud._layout_tracker(377., 672. / 390., false)
+	assert(hud.route.visible and hud.route.secondary.visible and hud.route.order == original)
+	room._hint.free()
+	room.free()
+	for kind in preload("res://field_trial.gd").KEYS:
+		hud.info.trial = {"kind": kind}
+		hud._layout_tracker(377., 672. / 390., false)
+		assert(not hud.route.visible and not hud.journal_button.visible and not hud.route.secondary.visible)
+		hud.info.erase("trial")
+		hud._layout_tracker(377., 672. / 390., false)
+		assert(hud.route.visible and hud.route.secondary.visible and hud.route.order == original)
 	hud.tracked.erase("choice_site")
 	hud._layout_tracker(377., 672. / 390., false)
 	hud.coach_party(.01, true, false)

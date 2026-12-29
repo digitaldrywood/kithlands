@@ -179,6 +179,7 @@ var guide_bottom := 0.
 var guide_faces: Array[Rect2] = []
 var guide_offset := 0.
 var guide_tucked := false
+var heritage_focus := false
 var separate_tutorial := false
 var fold := preload("res://field_hint_button.gd").new()
 var party_tip := Button.new()
@@ -1133,6 +1134,22 @@ static func phone_shortcut(view: Vector2, width: float, offset: float, orders: b
 	return Rect2(161. if orders else 8., view.y - offset - 116. - height, 145., height)
 
 
+func focus_heritage(active: bool) -> void:
+	if heritage_focus != active:
+		heritage_focus = active
+		_layout()
+
+
+func _puzzle_active() -> bool:
+	return info.has("trial") or (heritage_focus and not info.combat and info.has("legacy") and not info.legacy.complete)
+
+
+func _return_instruction() -> PackedStringArray:
+	if tracked.get("name"):
+		return PackedStringArray(["Step outside to resume", tracked.name])
+	return PackedStringArray(["Step outside to leave.", "Your progress is saved."])
+
+
 func _layout_tracker(y: float, phone_units: float, compact: bool) -> void:
 	var dy := y + guide_offset
 	route.size_tracker(phone_units)
@@ -1143,6 +1160,19 @@ func _layout_tracker(y: float, phone_units: float, compact: bool) -> void:
 	journal_button.visible = not compact or tracked.get("wave") != null
 	fold.visible = journal_button.visible
 	fold.refresh_hint()
+	if _puzzle_active():
+		journal_button.visible = not info.has("trial")
+		fold.visible = journal_button.visible
+		route.hide()
+		route.pressed_order = ""
+		if route.secondary:
+			route.secondary.hide()
+			route.held_action = ""
+		separate_tutorial = false
+		steps.hide()
+		recipe_button.hide()
+		party_tip.hide()
+		return
 	route.refresh(self, dy + side + 4.)
 	var next := _tracker_end()
 	steps.refresh(self, Vector2(16, next))
@@ -1812,6 +1842,7 @@ func coach_party(delta: float, field_open: bool, orders_open: bool) -> void:
 	var show_tip: bool = (
 		group
 		and field_open
+		and not _puzzle_active()
 		and party_tip_left > 0
 		and foe.is_empty()
 		and info.get("can_swap", false)
@@ -1914,6 +1945,23 @@ func _guide() -> void:
 	_box(header, GOLD if journal_button.is_hovered() else BRASS)
 	_box(fold.get_rect(), GOLD if fold.is_hovered() else BRASS)
 	_text(fold.get_rect(), "+" if collapsed else "−", maxi(20, route.point + 5), GOLD)
+	if heritage_focus and _puzzle_active() and not collapsed:
+		var room_title := "Optional · " + str(info.legacy.name)
+		var room_size := route.point
+		while room_size > route.point - 3 and font.get_string_size(room_title, HORIZONTAL_ALIGNMENT_LEFT, -1, room_size).x > header.size.x - 8:
+			room_size -= 1
+		_text(header.grow(-4), room_title, room_size, GOLD)
+		if not info.get("hide_objective", false):
+			var note := Rect2(header.position + Vector2(0, route.tap + 5.), Vector2(route.tracker_width, route.goal_height))
+			_box(note, BRASS)
+			var lines := _return_instruction()
+			note = note.grow(-4.)
+			note.size.y *= .5
+			_text(note, lines[0], route.point, LIGHT)
+			note.position.y += note.size.y
+			_text(note, lines[1], route.point, LIGHT)
+			guide_bottom = note.end.y + 4.
+		return
 	var caption := "Journal"
 	var tint := GOLD
 	if not tracked.is_empty() and not collapsed:
