@@ -1312,7 +1312,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			release = p.Opener.Release
 		}
 		trapStrike := p.Trap != nil && (cast == p.Trap.Opener.Name || cast == p.Trap.FollowUp.Name)
-		if release != "" && cast != spec.Cast && !opening && !trapStrike && !followUp && len(f.rules.Foes[e.Kind].Phases) == 0 {
+		feed := f.rigFeed(e.ID)
+		feeding := feed != nil && cast == feed.Name
+		if release != "" && cast != spec.Cast && !opening && !trapStrike && !followUp && !feeding && len(f.rules.Foes[e.Kind].Phases) == 0 {
 			release = ""
 		}
 		// Resolve the announced cast even if damage crossed a health
@@ -1452,6 +1454,10 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 		}
 		f.triggerTrinkets(dodged, blocked)
+		if feeding {
+			f.finishRigFeed(e, p, feed, center, exposed)
+			return
+		}
 		ranged := opening && p.Opener.VolleyBeyond > 0
 		if ranged {
 			if j := f.volleyTarget(e, p.Opener); j >= 0 {
@@ -1548,6 +1554,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			e.Hits = 2
 			s := p.Trap.Opener
 			f.markCast(e, s.Name, s.Windup, s.Radius, p.openingTarget(e.point, pos))
+			return
+		}
+		if !e.BraceSpent && e.Hits > 0 && p.FollowUp != nil && f.startRigFeed(e, p, pos) {
 			return
 		}
 		if trap := p.Trap; trap.counterReady(e, f.Progress.HP) && f.Hunting[e.ID] == 0 && f.mesh.clear(e.point, pos) {

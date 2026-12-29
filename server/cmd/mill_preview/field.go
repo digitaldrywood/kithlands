@@ -1573,6 +1573,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 				e.PulseRadius = f.pendingPulse(&e)
 			}
 			e.CastWarning, e.OpenerTravel, e.OpeningClear, e.PulseRisk = f.openingWarning(i, &e, inside)
+			if b := f.rigFeed(e.ID); b != nil && e.Cast == b.Name {
+				e.CastWarning = b.Warning
+			}
 			if hint := f.guardLessonHint(&e); hint != "" {
 				e.CastWarning = hint
 			}

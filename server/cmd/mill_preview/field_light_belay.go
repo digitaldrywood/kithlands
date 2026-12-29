@@ -12,7 +12,14 @@ const (
 	belayRetry = "tidal:slipped"
 )
 
+type rigFeed struct {
+	Name, Warning  string
+	Windup, Radius float64
+	Below, Heal    int
+}
+
 type spareLine struct {
+	Feed                           rigFeed
 	Guard, Warning, Manual, Result string
 	Stages                         [3]riverStep
 }
@@ -34,8 +41,14 @@ func (d *lightBelay) check(f *fieldSession) error {
 	}
 	seen := map[string]bool{}
 	for i, l := range d.Lines {
-		if slices.Contains([]string{d.Set[i], l.Warning, l.Manual, l.Result}, "") || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == l.Guard && f.shoalIsland(p.point) == 4 }) {
+		at := slices.IndexFunc(f.world.Patrols, func(p patrol) bool { return p.ID == l.Guard && f.shoalIsland(p.point) == 4 })
+		if slices.Contains([]string{d.Set[i], l.Warning, l.Manual, l.Result}, "") || at < 0 {
 			return fmt.Errorf("missing rig guard %s", l.Guard)
+		}
+		p := f.world.Patrols[at]
+		b := l.Feed
+		if p.Opener == nil || p.FollowUp == nil || slices.Contains([]string{p.Opener.Name, p.FollowUp.Name, f.rules.Foes[p.Kind].Cast, ""}, b.Name) || b.Warning == "" || b.Windup < 1.5 || b.Radius <= 0 || b.Below <= 0 || b.Below >= 100 || b.Heal <= 0 || b.Heal+b.Below > 100 {
+			return fmt.Errorf("invalid rig feed for %s", l.Guard)
 		}
 		for _, s := range l.Stages {
 			a := f.place(s.Site)
@@ -186,4 +199,41 @@ func (f *fieldSession) belayReply(id, verb string) {
 	delete(f.Marks, belayPhase)
 	f.questItem(q.Event, 1)
 	f.Progress.Message = f.shoalStep(15-f.belayMark(belayFirst), f.progress(*q)).Task
+}
+
+func (f *fieldSession) rigFeed(id string) *rigFeed {
+	lines := &f.secondToll.shoals.Lightship.Belay.Lines
+	for i := range lines {
+		if id == lines[i].Guard && f.belayMark(belayFirst) == 2-i && f.Marks["rig:clear:"+id] == 0 {
+			return &lines[i].Feed
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) startRigFeed(e *foeState, p patrol, pos point) bool {
+	b := f.rigFeed(e.ID)
+	if b == nil || p.Opener == nil || p.FollowUp == nil || e.HP*100 > e.MaxHP*b.Below || e.dist(pos) > p.Opener.Reach || !f.mesh.clear(e.point, pos) {
+		return false
+	}
+	e.BraceSpent = true
+	f.markCast(e, b.Name, b.Windup, b.Radius, pos)
+	return true
+}
+
+func (f *fieldSession) finishRigFeed(e *foeState, p patrol, b *rigFeed, center point, exposed int) {
+	if e.HP <= 0 {
+		return
+	}
+	if exposed == 0 {
+		f.Progress.Message = b.Name + " • Feeding stopped"
+		return
+	}
+	gain := min(e.MaxHP-e.HP, e.MaxHP*b.Heal/100)
+	e.HP += gain
+	f.events = append(f.events, fieldEvent{Actor: e.ID, Target: e.ID, Kind: "mend", Amount: -gain})
+	f.Progress.Message = fmt.Sprintf("%s recovered %d HP", e.Name, gain)
+	if s := p.FollowUp; s != nil {
+		f.markCast(e, s.Name, s.Windup, s.Radius, center)
+	}
 }

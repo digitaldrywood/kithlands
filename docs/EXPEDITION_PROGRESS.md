@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Break the feeding cast
+
+The rig guards attempt one recovery at half health. On the earned weakened duo, standing through Grease Gnaw turned a 14.7s win into a wipe. A timely interrupt won in 8.9s. The bloom took 22.2s unattended and 10.9s interrupted. TestEarnedRigRecovery and the integrated guard and formation checks passed. Browser warnings inspected in expedition-feeding-o4E1QXMC. A full strength party can still avoid much of the pressure.
+
 ## December 29 · Keep the crossing in sight
 
 An unpinned Mint lead used to jump to Night of the Lanterns after Far Roads. TestAutomaticMintCrossing now follows the solo and trio leads through the crossing and reload. Browser evidence in expedition-mint-crossing-tizWn0xS shows the route and the journal.
