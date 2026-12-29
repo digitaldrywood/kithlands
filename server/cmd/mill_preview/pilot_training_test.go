@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -10,6 +11,7 @@ import (
 
 type founderTraining struct {
 	dir               string
+	preview, camp     fieldHero
 	earned, ready     float64
 	xp, level, points int
 	hint              string
@@ -32,15 +34,13 @@ func (m *founderTraining) observe(c *campaign, v fieldFrame) {
 		}
 		if m.earned == 0 {
 			m.earned, m.xp, m.level, m.hint = c.f.Elapsed, book.XP, v.Level, book.TrainingHint
-			if err := c.f.save(filepath.Join(m.dir, "earned.json")); err != nil {
-				c.t.Fatal(err)
-			}
+			m.preview = h
+			m.capture(c, "earned")
 		}
 		if book.AtCamp && book.Choices[0].Action != "" {
 			m.ready, m.points = c.f.Elapsed, book.Available
-			if err := c.f.save(filepath.Join(m.dir, "camp.json")); err != nil {
-				c.t.Fatal(err)
-			}
+			m.camp = h
+			m.capture(c, "camp")
 		}
 		return
 	}
@@ -116,4 +116,64 @@ func trainingErrand(c *campaign, id string) {
 		}
 	}
 	c.fail("errand stalled")
+}
+
+func (m *founderTraining) capture(c *campaign, label string) {
+	if m.dir != "" {
+		if err := c.f.save(filepath.Join(m.dir, label+".json")); err != nil {
+			c.t.Fatal(err)
+		}
+	}
+}
+
+func (m *founderTraining) trainCareer(t *testing.T, g *game, f *fieldSession, file string) {
+	t.Helper()
+	id := f.Founder
+	class := f.hero(id).ClassID
+	if m.earned <= 0 || m.ready <= m.earned || m.preview.ID != id || m.camp.ID != id || m.preview.ClassID != class || m.camp.ClassID != class || m.preview.Talents.AtCamp || m.preview.Talents.Spent != 0 || m.hint == "" || m.points == 0 {
+		t.Fatal("missing first training opportunity", id, class, m.earned, m.ready, m.hint)
+	}
+	for _, c := range m.preview.Talents.Choices {
+		if c.Action != "" {
+			t.Fatal("purchase available during preview", c.Name)
+		}
+	}
+	camp := m.camp.Talents
+	index := 0
+	if camp.Choices[index].Requirement != "" {
+		index++
+	}
+	choice := camp.Choices[index]
+	if choice.Action == "" || choice.Requirement != "" || choice.Detail != m.preview.Talents.Choices[index].Detail || choice.Detail == "" || choice.Name != m.preview.Talents.Choices[index].Name || choice.Name == "" {
+		t.Fatal("no usable first rank", choice)
+	}
+	pulse(f, fieldCommand{Action: choice.Action})
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	back, err := g.newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, h := range back.frame(false).Roster {
+		if h.ID != id {
+			continue
+		}
+		v := h.Talents
+		if h.ClassID != class || v == nil || v.Spent != 1 || v.Available != m.points-1 || v.Choices[index].Rank != 1 || !v.Choices[index].Learned || v.Choices[index].Name != choice.Name || v.Choices[index].Kind != choice.Kind {
+			t.Fatal("first investment lost", choice.Name, f.Progress.Message)
+		}
+		t.Logf("FIRST %s %s %.1fs to %.1fs, %d points, %s", id, class, m.earned, m.ready, m.points, choice.Name)
+		if dir := os.Getenv("KITHLANDS_TRAINING_FRAMES"); dir != "" {
+			payload, err := json.Marshal(map[string]any{"preview": m.preview, "camp": m.camp, "trained": h, "index": index})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(dir, id+"_"+class+".json"), payload, 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return
+	}
+	t.Fatal("lost founder after training")
 }

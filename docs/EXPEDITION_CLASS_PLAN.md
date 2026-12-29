@@ -72,6 +72,39 @@ Run each row on the same seed with the indicated class IDs. A race passive shoul
 | Oren · Reedhart Treant | CL01, CL02, CL08, CL11 | Check herbalist hints without granting unrelated harvest rights. |
 | Sol · Nightforged Ogre | CL02, CL03, CL05, CL12 | Verify armor bonuses without removing pressure from multiple enemies. |
 
+### The first talent point
+
+A hero earns the first talent point at 24 personal XP on the public build. During the opening story, N opens a preview. The gold Talents button also shows the current leader’s unspent points. Return to camp after the story, compare the three tabs, select a top-row talent and press Train. The first preview favors a rank that works solo. A reset costs gold.
+
+These times measure seconds from character creation to the first point and to the first usable Train command. The automated runs use seed 101, choose each founder’s default class, respond to dodge cues and skip reading time. All 18 reached camp without a knockdown, spent one point and retained the rank on reload. Each route is a separate run.
+
+| Founder | Story only · earned → ready (s) | Opening errand first · earned → ready (s) |
+|---|---:|---:|
+| Alden | 46.3 → 110.5 | 107.8 → 220.5 |
+| Rook | 36.7 → 89.8 | 72.6 → 177.5 |
+| Mira | 41.7 → 123.0 | 68.8 → 208.3 |
+| Brin | 45.5 → 108.3 | 77.6 → 162.8 |
+| Kest | 48.6 → 113.8 | 59.5 → 192.2 |
+| Fenn | 40.2 → 93.0 | 94.7 → 174.1 |
+| Vara | 42.6 → 100.1 | 88.2 → 170.1 |
+| Oren | 36.7 → 106.3 | 99.4 → 191.8 |
+| Sol | 48.1 → 99.2 | 76.8 → 157.4 |
+
+To repeat the timing runs, set `KITHLANDS_ORIGIN_TRAINING` to an empty directory and run `go test ./cmd/mill_preview -run '^TestFounderTraining$' -count=1 -v` from `server`. Each route writes earned.json and camp.json.
+
+On seed 2048, all 38 legal founders following dodge cues reached training in 88.5–127.6 seconds, spent the point and kept it on reload. The 38 runs totaled 4,043.6 simulated seconds, including 968.3 seconds of combat. There were no knockdowns.
+
+A separate run with Sol’s Ember Mage ignored dodge cues and fell to the Wick Thief at 76.1 seconds. Stepping out of both earlier attacks left the mage with 11 HP after the Wick Thief and two points at camp. Both runs used the same equipment and combat stats.
+
+To check all 38 legal class combinations, start at the repository root with the Godot assets imported. The server writes the preview, camp and reloaded roster entries from each earned run. Godot uses those entries to check the real talent panel at desktop and narrow widths, including the exact purchase command. A full run checks 76 layouts. Review the result in a rendered build too.
+
+```sh
+mkdir -p client/tmp
+export KITHLANDS_TRAINING_FRAMES="$(mktemp -d "$PWD/client/tmp/training.XXXXXXXX")"
+(cd server && KITHLANDS_CAREERS=1 go test ./cmd/mill_preview -run '^TestCareerOrigins$' -v -count=1 -timeout=25m)
+godot --headless --path "$PWD/godot" --script "$PWD/scripts/field_talents_test.gd" --quit-after 1200
+```
+
 ### Execution order
 
 1. **Owners and integration.** One integrator owns common quest IDs, authoring schema, serialization, reward eligibility and trainer UI. Tank, damage and healing agents own separate class records and test fixtures. Reserve distinct files under shared for new quest content. Keep rules and validation in Go. Return the IDs tested, checkpoint saves produced in temporary storage and missing hooks. Do not let workers independently rewrite the same quest catalog.

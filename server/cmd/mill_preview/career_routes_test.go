@@ -36,7 +36,7 @@ func TestCareerOrigins(t *testing.T) {
 				if v.Level != 1 || v.Story.ID != h.ID || len(v.Party) != 1 || f.hero(h.ID).ClassID != path {
 					t.Fatal("invalid career", v.Message)
 				}
-				p := &pilgrimage{campaign: &campaign{t: t, f: f, v: v, low: 100, walkQuests: true}, bonds: bonds}
+				p := &pilgrimage{campaign: &campaign{t: t, f: f, v: v, low: 100, walkQuests: true, dodgeWarnings: true, training: &founderTraining{}}, bonds: bonds}
 				p.recruit(h.ID)
 				if p.approaches == 0 {
 					t.Fatal("no local quest approaches")
@@ -79,6 +79,7 @@ func TestCareerOrigins(t *testing.T) {
 				if worn != 1 {
 					t.Fatal("expected one founder heirloom", worn)
 				}
+				p.training.trainCareer(t, g, restored, file)
 				t.Logf("CAREER %s %s %s ticks=%d combat=%d encounters=%d downs=%d low=%d level=%d", h.ID, path, f.hero(h.ID).Role, p.ticks, p.combat, p.encounters, p.downs, p.low, p.v.Level)
 				if p.encounters < 3 || p.v.Level < 2 || p.downs > 0 {
 					t.Fatal("starter balance")

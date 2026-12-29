@@ -363,6 +363,8 @@ func _run() -> void:
 			host.size = bounds
 			await _check_conversion(view, fixture)
 		print("Camp conversion previews, fees, confirmation and cancellation passed.")
+	if OS.has_environment("KITHLANDS_TRAINING_FRAMES"):
+		await _founder_training(host, view, OS.get_environment("KITHLANDS_TRAINING_FRAMES"))
 	view.hide()
 	var map := preload("res://spellbook.gd").new()
 	host.add_child(map)
@@ -445,3 +447,39 @@ func _check_conversion(view: PanelView, fixture: Dictionary) -> void:
 	hero.talents = fixture.trial
 	view.refresh(hero)
 	assert(not view.review and not view.review_button.visible and not view.swap.visible)
+
+
+func _founder_training(host: Control, view: PanelView, directory: String) -> void:
+	var frames := DirAccess.get_files_at(directory)
+	var runs := 0
+	for file in frames:
+		if file.get_extension() != "json":
+			continue
+		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(directory.path_join(file)))
+		var index := int(data.index)
+		var choice: Dictionary = data.camp.talents.choices[index]
+		for bounds in [Vector2(948, 490), Vector2(332, 463)]:
+			host.size = bounds
+			commands.clear()
+			view.refresh(data.preview)
+			await process_frame
+			assert(view.selected == index and view.learn.disabled, file)
+			assert(view.guide.text.contains(data.preview.talents.training_hint), file)
+			assert(view.description.text.contains(choice.detail), file)
+			view.refresh(data.camp)
+			await process_frame
+			assert(view.selected == index and not view.learn.disabled, file)
+			assert(view.guide.text.contains("first point"), file)
+			assert(view.guide.get_rect().end.y <= view.learn.position.y, file)
+			assert(view.options[index].is_visible_in_tree(), file)
+			view.options[index].pressed.emit()
+			assert(commands.is_empty(), file)
+			view.learn.pressed.emit()
+			assert(commands == PackedStringArray([choice.action]), file)
+			view.refresh(data.trained)
+			await process_frame
+			assert(view.data.spent == 1 and view.data.available == data.camp.talents.available - 1, file)
+			assert(view.data.choices[index].learned and view.totals[0] == 1, file)
+			runs += 1
+	assert(runs > 0)
+	print("Founder previews, purchases and reloads passed at ", runs, " class and size combinations.")

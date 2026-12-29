@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · First training on all 38 legal paths
+
+TestCareerOrigins played through the opener, trained and reloaded across all 38 race and class choices with active dodging on seed 2048. A Sol Ember Mage died on the earlier passive run, then survived with 11 HP after responding to two prior warnings. The recap now says when to leave the marked circle. No stats changed. The Godot talent panel passed all 76 [desktop and compact checks](EXPEDITION_CLASS_PLAN.md) with the earned preview, camp and trained frames.
+
 ## December 28 · Z07.11 · Three teeth short
 
 Repair [the broken fish ladder](proofs/expedition-fishgate-YaaVwT5v/comb.webp) and choose a fish refuge for glazed trout or a reed nursery for heavy mint wraps. Both decisions allow a free sample and repeat trades. The first family rescued can draw off one predator. TestCombFullBags checked both rewards with full gear bags, stale requests, duplicate samples, ingredient reserves and the last item in a stack. The two earned trios took 133.4 and 127.0 simulated seconds and kept at least 97% HP. Review their difficulty. The staged solos took 140.8 and 102.1 seconds with lows of 30% and 28%.

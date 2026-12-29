@@ -324,7 +324,7 @@
     "openers": {
       "1": {"name": "Bell rush", "warning": "Sidestep the rush to stun the guardian.", "windup": 2.45, "radius": 1.6, "reach": 4.25, "travel": 0.68, "landing": 1.45, "recovery": 1.85},
       "3": {"name": "Broken tiles", "warning": "Dodge the tiles to stun the scavenger.", "windup": 2.05, "radius": 1.8, "reach": 5.8, "travel": 0, "recovery": 1.5},
-      "7": {"name": "Lantern volley", "release": "lantern", "warning": "Dodge the volley to stun the Wick Thief.", "windup": 1.95, "radius": 2.15, "reach": 5.8, "travel": 0, "recovery": 1.4}
+      "7": {"name": "Lantern volley", "release": "lantern", "warning": "Step out of the circle to stun the Wick Thief.", "windup": 1.95, "radius": 2.15, "reach": 5.8, "travel": 0, "recovery": 1.4}
     },
     "opening": {
       "speaker": "Broken oath",
@@ -338,7 +338,7 @@
         "An empty flask? Then we’ll need your strength to light all nine bowls.",
         "I saw a light across the water when Rua raised the lantern. Answer the signal.",
         "Rua’s right about silver. Pry a piece from the upper quay and we’ll make that light travel.",
-        "Follow the wicks down to the boats. Wait out the thief’s volley before you close in.",
+        "Follow the wicks down to the boats. When the lanterns flare, step out of the circle. That’s your chance to strike.",
         "I’ll see to those wet wicks. Hammer the silver into a reflector up on the signal shelf.",
         "They’ve cast off! Meet them at the quay. I’ll ring the bell for each boat that comes in."
       ]
