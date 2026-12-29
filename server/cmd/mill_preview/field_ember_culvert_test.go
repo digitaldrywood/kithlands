@@ -131,7 +131,8 @@ func pilotCulvert(p *pilgrimage, route, plan int) {
 	c.visit("camp")
 	c.turn("story:visit:rook")
 	c.visit(c.f.nursery.Host)
-	if c.v.Council == nil || c.v.Council.Question != d.Plans[plan].News || !c.v.Nursery.Quiet || !c.v.Nursery.Knocks {
+	news := d.Plans[plan].News + " " + c.f.nursery.Brother.Lead
+	if c.v.Council == nil || c.v.Council.Question != news || c.v.Council.Clue != d.Plans[plan].Coda || !c.v.Nursery.Quiet || !c.v.Nursery.Knocks {
 		c.fail("nursery lost news or hatchling")
 	}
 	c.turn("story:leave")

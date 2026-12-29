@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Check both messages at the nursery
+
+The older full run failed TestCulvertReturn on all three routes. The nursery still gives the selected plan’s news, followed by the invitation to look for the brother. The test now requires both lines, the plan-specific closing dialogue and both hatchling flags. All three routes passed, as did TestCulvertHut and TestCulvertServices. On the same snapshot TestSoloFerryJourney, TestFieldBelfryBalance, TestCaptainChain and the earned ward and whistle runs passed. The older full run remains in progress. A separate fresh linen appeal replay reached 14 in 3,294.3 simulated seconds with 58 encounters, 797.6 seconds of combat and zero downs.
+
 ## December 29 · Recover Nell’s whistle and read abandoned loot trails
 
 In [The borrowed watch](proofs/expedition-whistle-YEhAg16D/trail.webp), a Dusk Knight compares the heel and shell at three new landmarks. Catch the right runner to unlock bearings to nearby unclaimed gear, then other drops. The four earlier Vale caches still work. The first integrated solo retry exposed the wrong ferry. With the routing fix, TestEarnedWatchWhistle passed at 81.4 simulated seconds solo with timeout and decoy, 63.1 seconds in a trio. Both recovered equipment 115 m away and the reading changed after manual looting. TestWatchGlassRevival passed Rook, Vara and Sol. Inspected the rack, brush, fork, pursuit, corrected objectives and service in Chromium. No extra XP or coin. The plan exporter still counts 420 formal briefs. The two class follow-ups are recorded separately.
