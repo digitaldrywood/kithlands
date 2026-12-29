@@ -233,6 +233,14 @@
       "wild": true
     }
   ],
+  "hideout": {
+    "site": "toll_pier_house_cradle",
+    "task": "The guard woke up. Take the stew back to the ferry cradle.",
+    "line": "A hand reaches through a gap in the boards. Boots scrape overhead. The boy puts a finger to his lips.",
+    "choices": ["Call him out", "Slide the bowl under the rail"],
+    "correct": 1,
+    "retry": "He shakes his head. Pass the bowl through quietly."
+  },
   "marks": [
     "The pitch has set around a strip of red wool.",
     "A shred of blue sailcloth is stuck in the pitch."
@@ -280,12 +288,12 @@
         {
           "site": "toll_pier_house_loft",
           "task": "Leave the bowl at the right bunk in the northwest loft.",
-          "line": "A pair of customs boots stands by the other bed.",
+          "line": "Wake the guard and the boy will bolt.",
           "choices": [
             "Tap on the west bunk",
             "Tap on the east bunk"
           ],
-          "retry": "A guard stirs. Wait until the snoring starts again and try the other bed."
+          "retry": "Boots hit the floor. The boy slips down the ladder to the ferry cradle."
         }
       ]
     },

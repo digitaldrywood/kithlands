@@ -8,6 +8,10 @@ import (
 )
 
 func pilotHouse(p *pilgrimage) {
+	pilotBerth(p, false)
+}
+
+func pilotBerth(p *pilgrimage, alarm bool) {
 	c := p.campaign
 	j := c.f.secondToll.house.Jobs[0]
 	q := j.Quest
@@ -16,6 +20,20 @@ func pilotHouse(p *pilgrimage) {
 	for n := range j.Steps {
 		s := c.f.houseStep(j, n)
 		p.saltDirection(q.ID, s.Site, true, false)
+		if alarm && n == 2 {
+			pierChoice(c, s.Site, fmt.Sprintf(":2:%d", 1-s.Correct))
+			if c.f.progress(q) != 2 || c.f.Marks[houseAlarm] != 1 {
+				c.fail("wrong bunk failed to raise the alarm")
+			}
+			p.checkpoint("Guard awake")
+			c.f.houseReply(s.Site, fmt.Sprintf("2:%d", s.Correct))
+			s = c.f.secondToll.house.Hideout
+			p.saltDirection(q.ID, s.Site, true, false)
+			pierChoice(c, s.Site, fmt.Sprintf(":2:%d", 1-s.Correct))
+			if c.f.progress(q) != 2 {
+				c.fail("calling out exposed the ferryhand")
+			}
+		}
 		pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, s.Correct))
 		if c.f.progress(q) != n+1 {
 			c.fail("missing trail " + s.Site)
@@ -27,14 +45,14 @@ func pilotHouse(p *pilgrimage) {
 	p.saltDirection(q.ID, q.NPC, true, true)
 	c.visit(q.NPC)
 	c.claim(q.ID)
-	if !c.f.done(q.ID) || c.f.Progress.XP < xp+q.XP {
+	if !c.f.done(q.ID) || c.f.Progress.XP < xp+q.XP || c.f.Marks[houseAlarm] != 0 {
 		c.fail("missing berth payment")
 	}
 	p.checkpoint(q.Name)
 }
 
 func TestSaltHouse(t *testing.T) {
-	for _, seed := range []int{1, 9} {
+	for _, seed := range []int{1, 9, 2, 10} {
 		t.Run(fmt.Sprint(seed), func(t *testing.T) {
 			f := fresh(t)
 			f.openSchool()
@@ -45,7 +63,7 @@ func TestSaltHouse(t *testing.T) {
 			f.Seed = int64(seed)
 			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100}
 			p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "loft.json")}
-			pilotHouse(p)
+			pilotBerth(p, seed%2 == 0)
 		})
 	}
 }

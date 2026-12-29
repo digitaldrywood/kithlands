@@ -144,7 +144,7 @@ The western households and the workers at the eastern pans both have a stake in 
 | Z03.06 salt_oath | Level 11 after .05 | Replace a missing page with impressions from the plates or a signed witness account. | 142 XP, 19 gold |
 | Z03.07 salt_wash | Level 11 after .06 | Save the lampblack before rinsing the newer charges out of the book. Compare both dates on the slate. | 160 XP, 21 gold |
 | Z03.08 salt_verdict | Level 12 after .07 | Publish the accounts or negotiate amnesty. Changing course requires evidence for the other case. | 195 XP, 25 gold and copying work or the return lift |
-| Z03.09 salt_berth | Level 11 after .05 | Deliver Maud’s stew to a fugitive without alerting his guard. Match traces in pitch to a torn ferry patch and the right bunk. | 115 XP, 14 gold |
+| Z03.09 salt_berth | Level 11 after .05 | Deliver Maud’s stew to a fugitive without alerting his guard. Match traces in pitch to a torn ferry patch and the right bunk. If the guard wakes, find the boy under the ferry cradle and pass the bowl silently. | 115 XP, 14 gold |
 | Z03.10 salt_oil | Level 12 after .09 | Find the diversion on the lamp pipe and defeat the tallow snatcher. | 134 XP, 15 gold |
 | Z03.11 salt_burn | Level 12 after .10 | Carry a coal to the south brazier by way of the fork. Replace cold fuel at the lamp. | 152 XP, 17 gold and the south light |
 | Z03.12 salt_oar | Level 12 after .11 | Trace a mooring, get past the Blackwater cur and identify who used the boat. | 144 XP, 16 gold |

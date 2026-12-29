@@ -11,7 +11,8 @@ import (
 const housePrefix = "toll_pier_house_"
 
 type saltHouse struct {
-	stores saltStores
+	stores  saltStores
+	Hideout riverStep
 
 	Jobs                                    []riverJob
 	Marks, Trails, Signs, Lanes, Passages   []string
@@ -31,6 +32,10 @@ func (f *fieldSession) initSaltHouse(dir string) error {
 	}
 	if len(d.Jobs) != 5 || d.Fuel <= 0 || d.Timer == "" || d.Expired == "" || d.Wait == "" || d.Leave == "" || d.Back == "" || len(d.Signs) != 2 || len(d.Passages) != 2 || len(d.Lanes) != 2 || len(d.Enemies) != 2 || len(d.Marks) != 2 || len(d.Trails) != 2 {
 		return fmt.Errorf("incomplete Lanternhook accounts")
+	}
+	h := d.Hideout
+	if h.Site == "" || h.Task == "" || h.Line == "" || h.Retry == "" || len(h.Choices) != 2 || h.Correct < 0 || h.Correct >= len(h.Choices) {
+		return fmt.Errorf("invalid ferryhand hideout")
 	}
 	prev := "salt_type"
 	for i := range d.Jobs {
@@ -79,6 +84,9 @@ func (f *fieldSession) checkSaltHouse() error {
 				return fmt.Errorf("invalid Lanternhook stop %q", s.Site)
 			}
 		}
+	}
+	if len(d.Jobs[0].Steps) != 3 || d.Hideout.Site != d.Jobs[0].Steps[1].Site {
+		return fmt.Errorf("missing ferry cradle")
 	}
 	return f.registerSaltFitting(d.Jobs[4].Quest, d.Slot, "feet")
 }
@@ -142,6 +150,9 @@ func (f *fieldSession) houseCard(site fieldSite, c *councilCard, add func(string
 		return nil
 	}
 	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
+	if j.Quest.ID == "salt_berth" && f.Marks[houseAlarm] == 0 {
+		c.Question = j.Steps[n].Task
+	}
 	if f.houseGuard(j.Quest, n) != "" {
 		c.Clue = d.Wait
 		add("leave", d.Leave)
@@ -183,6 +194,14 @@ func (f *fieldSession) houseReply(site, verb string) {
 		s.Correct = 1
 	}
 	if verb != fmt.Sprintf("%d:%d", n, s.Correct) {
+		if verb != fmt.Sprintf("%d:%d", n, 1-s.Correct) {
+			return
+		}
+		if q.ID == "salt_berth" && n == 2 && site == j.Steps[2].Site {
+			f.questItem(houseAlarm, 1)
+			f.Progress.Message = s.Retry
+			return
+		}
 		f.questItem("retry:"+site, 1)
 		f.Progress.Message = s.Retry
 		return
@@ -195,6 +214,9 @@ func (f *fieldSession) houseReply(site, verb string) {
 		n = 0
 		delete(f.Marks, q.Event)
 	}
+	if q.ID == "salt_berth" && n == 2 {
+		delete(f.Marks, houseAlarm)
+	}
 	delete(f.Marks, "retry:"+site)
 	f.questItem(q.Event, 1)
 	f.Progress.Message = j.Quest.ReturnNote
@@ -204,6 +226,7 @@ func (f *fieldSession) houseReply(site, verb string) {
 }
 
 const (
+	houseAlarm = "lanternhook:alarm"
 	houseCoal  = "salt_burn"
 	houseRoute = "salt_night"
 	houseShift = "lanternhook:shift"
@@ -216,6 +239,9 @@ func (f *fieldSession) houseRemaining() int {
 
 func (f *fieldSession) houseStop(j riverJob, n int) riverStep {
 	d := &f.secondToll.house
+	if j.Quest.ID == "salt_berth" && n == 2 && f.Marks[houseAlarm] > 0 {
+		return d.Hideout
+	}
 	if j.Quest.ID == houseCoal && n > 0 {
 		if f.houseRemaining() <= 0 {
 			s := j.Steps[0]

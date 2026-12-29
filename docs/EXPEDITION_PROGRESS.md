@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · A guard who actually wakes up
+
+Z03.09 now sends the ferryhand into hiding when the wrong bunk wakes his guard. Both cloth clues, both escapes, stale bunk replies, calling out, save reload and payment passed. Checked [loft and cradle](proofs/expedition-ferryhand-BKGE2jNa/ferryhand.webp) in Chromium. A separate fresh vendor-only Oathkeeper run returned home at level 14 with 4,130 XP in 3,153.9 scripted seconds, 686.5 in combat, 56 encounters, 48% low health and no downs. It spent 34 of 628 gold. Progression is still fast and ordinary spending light.
+
 ## December 29 · Cook with the catch you brought
 
 Elin’s single lesson unlocks both fish choices for Watchman’s pie. The level 12 solo pilot trained Cooking from 6 to 36. Starting at 81 HP after the cutter, 16 seconds of recovery gave 87 plain, 93 with pie and 101 with a ration. After Living Ink those paths finished at 75, 85 and 85 HP. The scripted trio used skills directly and spent no recovery pulses. The mastery, duplicate teaching, reload, cost and recipe checks passed. Checked [Elin’s reward and both recipes](proofs/expedition-riverpie-hXjp6gGp/riverpie.webp) in Chromium.
