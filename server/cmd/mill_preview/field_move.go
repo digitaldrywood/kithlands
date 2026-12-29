@@ -36,7 +36,8 @@ func (f *fieldSession) walkLeader(dt float64) {
 	a := f.anchor()
 	next := a
 	speed := f.moveSpeed(f.Leader)
-	if f.onReedboat(a) {
+	aboard := f.onReedboat(a)
+	if aboard {
 		speed = f.reedboatSpeed(speed)
 	}
 	if f.direction != (point{}) {
@@ -48,6 +49,9 @@ func (f *fieldSession) walkLeader(dt float64) {
 		}
 	}
 	if next != a {
+		if aboard && f.Marks[towLoad] > 0 {
+			f.takeTowWater(a, next)
+		}
 		f.Facing = next.sub(a).mul(1 / next.dist(a))
 		f.Members[f.Leader] = next
 		if f.rider != "" && !f.ridingGround() {

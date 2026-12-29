@@ -127,6 +127,9 @@ func pilotBasin(p *pilgrimage, dir, label string, side, fight int, earned bool) 
 	save("arrival", "basin_lute")
 	for i, j := range c.f.secondToll.basin.Jobs {
 		q := j.Quest
+		if i == basinTow {
+			break
+		}
 		if i == basinBounty && !earned {
 			if c.f.foe(basinWeirjaw) != nil || c.f.Marks[basinTrap] != 0 {
 				c.fail("uninvited Weirjaw")

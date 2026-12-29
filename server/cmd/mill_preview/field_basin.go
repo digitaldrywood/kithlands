@@ -24,6 +24,7 @@ const (
 )
 
 type whiteBasin struct {
+	Tow   basinTowRule
 	Boat  basinBoatRule
 	Mill  basinMill
 	Basin struct {
@@ -47,20 +48,21 @@ type whiteBasin struct {
 }
 
 type basinView struct {
-	Boating   bool    `json:"boating"`
-	Passenger int     `json:"passenger"`
-	Rescued   int     `json:"rescued"`
-	Current   int     `json:"current"`
-	Drive     int     `json:"drive"`
-	Pulse     int     `json:"pulse"`
-	Seconds   float64 `json:"seconds"`
-	Mill      int     `json:"mill"`
-	Marsh     int     `json:"marsh"`
-	Bypass    int     `json:"bypass"`
-	School    string  `json:"school"`
-	Fraction  float64 `json:"fraction"`
-	Nursery   int     `json:"nursery"`
-	DogSafe   bool    `json:"dog_safe"`
+	Tow       *basinTowView `json:"tow,omitempty"`
+	Boating   bool          `json:"boating"`
+	Passenger int           `json:"passenger"`
+	Rescued   int           `json:"rescued"`
+	Current   int           `json:"current"`
+	Drive     int           `json:"drive"`
+	Pulse     int           `json:"pulse"`
+	Seconds   float64       `json:"seconds"`
+	Mill      int           `json:"mill"`
+	Marsh     int           `json:"marsh"`
+	Bypass    int           `json:"bypass"`
+	School    string        `json:"school"`
+	Fraction  float64       `json:"fraction"`
+	Nursery   int           `json:"nursery"`
+	DogSafe   bool          `json:"dog_safe"`
 }
 
 func (f *fieldSession) initBasin(dir string) error {
@@ -75,7 +77,7 @@ func (f *fieldSession) initBasin(dir string) error {
 	if err := json.Unmarshal(b, d); err != nil {
 		return err
 	}
-	if len(d.Jobs) != 9 || d.Basin.Anchor != basinBack || d.Basin.Name == "" || d.Basin.South != d.Basin.Z+d.Basin.D/2 || d.Pulse < 4 || d.Minimum < 1 || d.Gate < d.Minimum || d.Gate > d.Inflow || len(d.Draw) != 2 || len(d.Ending) != 2 || slices.Contains(d.Ending, "") {
+	if len(d.Jobs) != 10 || d.Basin.Anchor != basinBack || d.Basin.Name == "" || d.Basin.South != d.Basin.Z+d.Basin.D/2 || d.Pulse < 4 || d.Minimum < 1 || d.Gate < d.Minimum || d.Gate > d.Inflow || len(d.Draw) != 2 || len(d.Ending) != 2 || slices.Contains(d.Ending, "") {
 		return fmt.Errorf("invalid White Reed Basin")
 	}
 	if slices.Contains([]string{d.Punt, d.Back, d.Leave, d.Dry, d.Wet, d.Held, d.Release, d.Guard, d.Help, d.Late, d.Arrived}, "") {
@@ -90,21 +92,24 @@ func (f *fieldSession) initBasin(dir string) error {
 		return fmt.Errorf("missing Basin recovery")
 	}
 	prev := ""
-	for i, id := range []string{"basin_fry", "basin_snag", "basin_march", "basin_grist", "basin_tide", "basin_jaw", "basin_wrap", "basin_boat", "basin_relief"} {
+	for i, id := range []string{"basin_fry", "basin_snag", "basin_march", "basin_grist", "basin_tide", "basin_jaw", "basin_wrap", "basin_boat", "basin_relief", "basin_tow"} {
 		j := &d.Jobs[i]
 		q := &j.Quest
-		count := []int{2, 3, 3, 2, 3, 2, 3, 3, 3}[i]
+		count := []int{2, 3, 3, 2, 3, 2, 3, 3, 3, 6}[i]
 		reverse := count - 1
 		if i == basinWrap {
 			prev = d.Jobs[basinTide].Quest.ID
 		}
-		if i == basinBounty || i == basinWrap {
+		if i == basinBounty || i == basinWrap || i == basinTow {
 			reverse = 0
 		}
 		if q.ID != id || q.Level != 20 || q.XP < 1 || q.Gold < 1 || q.Name == "" || q.Description == "" || q.ReturnNote == "" || q.Benefit == "" || q.ReadyLine == "" || len(j.Steps) != count || len(j.Reverse) != reverse {
 			return fmt.Errorf("incomplete Basin job %s", id)
 		}
 		q.After, q.Event, q.Goal = prev, "water:"+id, count
+		if i == basinTow {
+			q.Goal = d.Tow.Target
+		}
 		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
 		prev = id
 	}
@@ -164,6 +169,9 @@ func (f *fieldSession) checkBasin() error {
 	if err := f.checkReedboat(); err != nil {
 		return err
 	}
+	if err := f.checkBasinTow(); err != nil {
+		return err
+	}
 	return f.expandWildChart("basin", b.South)
 }
 
@@ -171,7 +179,9 @@ func (f *fieldSession) basinState() *basinView {
 	if !f.inBasin(f.anchor()) {
 		return nil
 	}
-	return f.basinFlow()
+	v := f.basinFlow()
+	v.Tow = f.towState()
+	return v
 }
 
 func (f *fieldSession) basinFlow() *basinView {
@@ -237,6 +247,9 @@ func (f *fieldSession) basinPass(site, verb string) string {
 
 func (f *fieldSession) basinStep(i, n int) riverStep {
 	j := f.secondToll.basin.Jobs[i]
+	if i == basinTow {
+		return j.Steps[f.towStepIndex()]
+	}
 	if i == 1 && n == 0 && f.Marks[basinFelled] > 0 {
 		s := f.secondToll.basin.Unopposed
 		s.Site = j.Steps[0].Site
@@ -260,6 +273,10 @@ func (f *fieldSession) basinBook(book []questDef) []questDef {
 		q := j.Quest
 		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
 			continue
+		}
+		if i == basinTow {
+			h := f.secondToll.basin.Tow.Households[f.shoalIndex(basinFirst)]
+			q.Name, q.Description, q.ReadyLine = h.Name, h.Line, h.Ready
 		}
 		if n := f.progress(q); n >= q.Goal || f.done(q.ID) {
 			q.To, q.Objective = q.NPC, q.ReturnNote

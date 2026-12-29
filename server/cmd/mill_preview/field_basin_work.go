@@ -15,6 +15,12 @@ func (f *fieldSession) basinCurrent(site string) (int, int, riverStep) {
 		if n >= q.Goal {
 			continue
 		}
+		if i == basinTow {
+			if k := f.towScoop(site); k >= 0 {
+				return i, n, j.Steps[k]
+			}
+			continue
+		}
 		if i == 0 && n == 1 && site == j.Reverse[0].Site {
 			return i, n, j.Reverse[0]
 		}
@@ -53,6 +59,8 @@ func (f *fieldSession) basinCard(site fieldSite, c *councilCard, add func(string
 	}
 	c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
 	switch {
+	case i == basinTow:
+		return f.towCard(c, site.ID, add)
 	case i == basinWrap && n == 0 && f.secondarySkill("First Aid") >= d.Boat.Skill:
 		add("liner", d.Boat.Skip)
 	case i == basinBoat && n == 0:
@@ -125,6 +133,10 @@ func (f *fieldSession) basinReply(site, verb string) {
 	}
 	d := &f.secondToll.basin
 	q := d.Jobs[i].Quest
+	if i == basinTow {
+		f.towReply(site, verb)
+		return
+	}
 	if i == 1 && n == 1 && site == basinPrefix+"cache" && verb == "help" && f.basinGuarded() {
 		f.Marks[basinChoice] = 1
 		f.dirty = true

@@ -122,6 +122,19 @@ func place(land, site: Dictionary) -> void:
 			for i in 3:
 				var pos := Vector3(i * .47 - .47, .9, .15)
 				c.beam(pos, pos + Vector3.UP * .17, .23, "c68038" if stove else "efe0af", .13, 9)
+		"store", "hi", "mid", "low", "last":
+			for i in 7:
+				c.slab(Vector3(0., -.066, (i - 3.) * .36), Vector3(2.33, .16, .345), OAK if i % 2 else "865532")
+			for side in [-.92, .92]:
+				c.beam(Vector3(side, -.68, -.92), Vector3(side, 1.51, -.92), .11, OAK)
+				c.beam(Vector3(side, 1.14, -.92), Vector3(side, 1.46, -.92), .125, "ffcf63")
+			if key == "store":
+				for n in 3:
+					c.slab(Vector3((n - 1.) * .67, .46, -.61), Vector3(.63, .85, .91), RUSH)
+					c.slab(Vector3((n - 1.) * .67, .49, -.61), Vector3(.12, .94, .94), OAK)
+			else:
+				c.beam(Vector3(-.26, .04, -.46), Vector3(.83, 1.18, -.91), .059, RUSH)
+				c.slab(Vector3(-.28, .23, -.25), Vector3(.67, .39, .51), "be6535", 0., .21)
 		"bait":
 			for i in 13:
 				var angle := i * TAU / 14.

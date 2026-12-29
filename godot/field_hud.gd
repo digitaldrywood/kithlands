@@ -2220,6 +2220,19 @@ func _paint_bar(layer: Node2D, paint: Callable) -> void:
 	canvas = sheet
 
 
+func _tow_gauge(tow: Dictionary) -> void:
+	var r := _cast_rect("Pole Reach")
+	r.size.y = 47.
+	_box(r)
+	overlay_areas.append(r)
+	var wet := int(tow.wet)
+	var line := "%s ×%d   ·   %d/%d ashore" % [tow.cargo, tow.load, tow.delivered, tow.target]
+	_text(Rect2(r.position + Vector2(6, 2), Vector2(r.size.x - 12., 20.)), line, 15, GOLD)
+	var gauge := Rect2(r.position + Vector2(8, 25), Vector2(r.size.x - 16., 16.))
+	_bar(gauge, wet, 100., Color("bc4934") if wet >= 80 else Color("207a97"))
+	_text(gauge, ("Bail now" if wet >= 80 else "Water") + "  %d%%" % wet, 13)
+
+
 func _paint_overlay() -> void:
 	overlay_areas.clear()
 	if info.is_empty() or bag_open or FOCUS.selectable_cast(self).is_empty():
@@ -2230,6 +2243,9 @@ func _paint_overlay() -> void:
 	canvas = overlay
 	if separate_tutorial and steps.visible:
 		overlay_areas.append(steps.get_rect())
+	var tow: Dictionary = info.get("basin", {}).get("tow", {})
+	if not bag_open and not info.cast and not info.combat and int(tow.get("load", 0)) > 0:
+		_tow_gauge(tow)
 	if info.cast:
 		_cast(_cast_rect(info.cast), info, Color("947035") if info.get("gathering") else Color("346ab3"))
 	var warning: String = foe.get("cast_warning", "") if foe.get("remaining", 0.) > age else ""

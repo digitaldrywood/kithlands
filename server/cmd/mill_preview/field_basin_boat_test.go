@@ -54,7 +54,7 @@ func TestReedboat(t *testing.T) {
 
 func boatTravel(c *campaign, dest point) {
 	c.input(fieldCommand{Go: true, point: dest})
-	for k := 0; k < 420 && len(c.f.path) > 0; k++ {
+	for k := 0; k < 1000 && len(c.f.path) > 0; k++ {
 		if c.v.Basin.Boating {
 			for j := 0; j < c.f.Progress.Size; j++ {
 				if c.f.Members[j].dist(c.f.anchor()) > 1.5 || !c.f.onReedboat(c.f.Members[j]) {

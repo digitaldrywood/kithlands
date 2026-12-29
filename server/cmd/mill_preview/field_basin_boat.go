@@ -31,7 +31,7 @@ func (f *fieldSession) checkReedboat() error {
 	if b.Skill <= 0 || b.Winding <= 0 || b.Winding >= 4 || b.Tow <= 0 || b.Tow > b.Winding || b.Skip == "" || b.Ride == "" || b.Launch == "" || len(b.Current) != 2 || len(b.Helpers) != 2 || len(b.Shelters) != 2 || slices.Contains(slices.Concat(b.Current, b.Helpers, b.Shelters), "") {
 		return fmt.Errorf("incomplete reedboat instructions")
 	}
-	if len(m.Ferry) != 2 || len(m.Snags) != 2 || f.onReedboat(f.place(basinLaunch).point) || !f.onReedboat(f.reedboatLanding()) {
+	if len(m.Ferry) != 3 || len(m.Snags) != 6 || f.onReedboat(f.place(basinLaunch).point) || !f.onReedboat(f.reedboatLanding()) {
 		return fmt.Errorf("invalid reedboat launch")
 	}
 	for _, r := range m.Ferry {
@@ -39,7 +39,7 @@ func (f *fieldSession) checkReedboat() error {
 			return fmt.Errorf("invalid reedboat arm")
 		}
 	}
-	for i, r := range m.Snags {
+	for i, r := range m.Snags[:2] {
 		target := f.place(basinPrefix + []string{"westfloat", "eastfloat"}[i]).point
 		if !slices.Contains(f.world.Blocks, r) || !m.Ferry[1].inside(r.point) || !f.onReedboat(target) || len(f.mesh.route(f.reedboatLanding(), target)) == 0 {
 			return fmt.Errorf("unreachable reedboat family")
@@ -63,6 +63,9 @@ func (f *fieldSession) reedboatLanding() point {
 
 func (f *fieldSession) reedboatSpeed(speed float64) float64 {
 	b := &f.secondToll.basin.Boat
+	if f.Marks[towLoad] == 2 {
+		speed *= f.secondToll.basin.Tow.Drag
+	}
 	d := f.direction
 	if d == (point{}) && len(f.path) > 0 {
 		d = f.path[0].sub(f.anchor())

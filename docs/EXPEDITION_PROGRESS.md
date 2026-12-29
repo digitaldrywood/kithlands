@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Z07.10 · Pole Reach
+
+The family you rescued first changes what you haul and how the raft handles. [Two baskets in tow](proofs/expedition-tow-gTJP8IE0/tow.webp) shows water rising between the store and the first scoop. A spill can cost one basket. TestEarnedPoleReach ran the two prior landings through delivery in 227.2 and 295.5 simulated seconds. TestPoleReach exercised a solo spill, reload, idle and duplicate delivery. The optional handoff is worth 775 XP and 42 gold. TestFrontierBandSupply still stops twelve XP short of 26, since Pole Reach projects at 27. Deficits before 30 are 9,215 solo and 7,360 trio. The planner checks 396 briefs. The public cap remains 15.
+
 ## December 28 · TR01 · Moonrush draught and Saltglass customs
 
 A whistle in the reeds follows the miller’s lesson at level 10 and Alchemy rank 2. Investigate the leak before gathering a fresh Moonblossom. [The draught in Crafting and Bags](proofs/expedition-moonrush-mgTrDKtY/bottle.webp) uses a blue crescent bottle. TestPilotMoonrush spent 195.3 simulated seconds from the miller through brewing. Using it in combat restored 32 mana plus passive regeneration and locked the healing potion for the same cooldown. A separate browser check at the west rail showed the two house names and paid option. TestSaltArrival covered failed bluffs, the rubbing after reload, paying, and fighting for the key. These are changes within the existing Alchemy and Saltglass plans.

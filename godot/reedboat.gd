@@ -7,6 +7,8 @@ const CORD := "d3b57b"
 const CANE := ["976635", "b1874a", "997443", "c5a061"]
 
 var hull: MeshInstance3D
+var sled: MeshInstance3D
+var freight := {}
 var dock := Vector3.ZERO
 var riders := {}
 var current_flags: Array[Node3D] = []
@@ -58,6 +60,7 @@ func build(land, basin: Dictionary) -> void:
 			var tie := rail + Vector3.BACK * (.49 * (n - 3))
 			c.beam(tie, tie + Vector3.BACK * .087, .113, CORD)
 	hull = Salt.add(land, c, dock)
+	_build_tow(land)
 	for side in [-1., 1.]:
 		var paddle := Carving.new("oar")
 		paddle.beam(Vector3.UP * .88, Vector3.DOWN * 1.33, .052, OAK)
@@ -85,6 +88,57 @@ func build(land, basin: Dictionary) -> void:
 		current_flags.append(Salt.add(land, cloth, root + Vector3.UP * 1.17))
 
 
+func _build_tow(land) -> void:
+	var base := Carving.new("tow")
+	for i in 8:
+		var x := (i - 3.5) * .238
+		base.beam(Vector3(x, -.11, -1.), Vector3(x, -.11, 1.), .14, CANE[i % 4])
+	for side in [-1., 1.]:
+		base.rope(Vector3(side * .73, 0., .81), Vector3(side * .56, .14, 2.), .081, .037, CORD)
+		base.slab(Vector3(0., 0., side * .83), Vector3(1.91, .08, .16), OAK)
+	sled = Salt.add(land, base, dock)
+	sled.hide()
+	for family in [1, 2]:
+		var cargo := Carving.new("tow_load")
+		if family == 1:
+			for i in 7:
+				cargo.beam(Vector3.UP * (.05 + i * .105), Vector3.UP * (.15 + i * .105), .42, CANE[i % 4], .42, 10)
+			for i in 10:
+				var foot := Vector3(cos(i * TAU / 10.) * .408, .05, sin(i * TAU / 10.) * .408)
+				cargo.beam(foot, foot + Vector3.UP * .73, .025, CORD)
+			cargo.beam(Vector3.UP * .77, Vector3.UP * .84, .44, OAK, .23, 10)
+		else:
+			for i in 4:
+				var pos := Vector3(0., .21 + .33 * (i >> 1), (i % 2 - .5) * .47)
+				cargo.beam(pos + Vector3.FORWARD * .4, pos + Vector3.BACK * .4, .225, "98a251")
+			for z in [-.39, .39]:
+				cargo.beam(Vector3(0., .04, z), Vector3(0., .81, z), .033, CORD)
+		var mesh := cargo.finish()
+		freight[family] = []
+		for i in 2:
+			var item := MeshInstance3D.new()
+			item.mesh = mesh
+			item.material_override = land.materials.Craft
+			sled.add_child(item)
+			freight[family].append(item)
+
+
+func _tow(state: Dictionary) -> void:
+	var tow: Dictionary = state.get("tow", {})
+	var count := int(tow.get("load", 0))
+	sled.visible = count > 0
+	if not sled.visible:
+		return
+	sled.rotation.y = hull.rotation.y
+	sled.position = hull.position - hull.basis.z * 3.6
+	sled.position.y = -.21 - .0017 * float(tow.wet)
+	for family in freight:
+		for i in 2:
+			var item: MeshInstance3D = freight[family][i]
+			item.visible = family == int(tow.family) and i < count
+			item.position.x = (i - .5) * .94 if count == 2 else 0.
+
+
 func follow(state: Dictionary, leader: Node3D, dt: float) -> void:
 	if not hull:
 		return
@@ -94,6 +148,7 @@ func follow(state: Dictionary, leader: Node3D, dt: float) -> void:
 	var heading := leader.rotation.y if boating else 0.
 	hull.rotation.y = heading if distance > 4. else lerp_angle(hull.rotation.y, heading, 1. - exp(-dt * 9.))
 	hull.position = at
+	_tow(state)
 	if distance < 4.:
 		stroke += distance * 1.35
 	for oar in paddles:
