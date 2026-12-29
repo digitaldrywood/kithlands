@@ -52,6 +52,11 @@ func TestBrothDirections(t *testing.T) {
 	}
 	f.warp(f.place("market").point)
 	step("buy:brook")
+	v = step("recipe-pin:brook_skewer")
+	if v.RecipePlan == nil || !slices.Contains(v.RecipePlan.Lines, "Cooking skill 1/25") {
+		t.Fatal("missing skill progress for stocked skewer", v.RecipePlan)
+	}
+	step("recipe-pin:broth")
 	require(step("make:broth").Message, f.place("hearth").Name)
 	f.warp(f.place("hearth").point)
 	step("make:broth")

@@ -259,11 +259,28 @@ func (f *fieldSession) harvestProgress(r fieldRecipe, id string) (string, string
 	return "", ""
 }
 
+func (f *fieldSession) recipeSkillGoal(r fieldRecipe) string {
+	if _, ok := f.school.Secondary[r.Profession]; ok && f.Studies != nil {
+		return fmt.Sprintf("%s skill %d/%d", r.Profession, f.secondarySkill(r.Profession), secondaryRequirement(r.Level))
+	}
+	return fmt.Sprintf("Requires %s rank %d", r.Profession, r.Level)
+}
+
+func (f *fieldSession) craftHandoff(r fieldRecipe) string {
+	if helper := f.tradeHelper(r.Profession, &r); helper != nil {
+		return "Lead with " + helper.Name + " at " + r.StationName + "."
+	}
+	return ""
+}
+
 func (f *fieldSession) craftBlockReason(r fieldRecipe, station string) string {
 	var hints []string
 	spec, secondary := f.school.Secondary[r.Profession]
 	switch {
 	case !f.hasProfession(r.Profession):
+		if hint := f.craftHandoff(r); hint != "" {
+			return hint
+		}
 		where := ""
 		if secondary {
 			where = " at a merchant or inn"
@@ -273,11 +290,7 @@ func (f *fieldSession) craftBlockReason(r fieldRecipe, station string) string {
 		}
 		hints = append(hints, "Learn "+r.Profession+where+" in Crafting › Trades.")
 	case f.tradeLevel(r.Profession) < r.Level:
-		if secondary && f.Studies != nil {
-			hints = append(hints, fmt.Sprintf("%s skill %d/%d.", r.Profession, f.secondarySkill(r.Profession), secondaryRequirement(r.Level)))
-		} else {
-			hints = append(hints, fmt.Sprintf("Requires %s rank %d.", r.Profession, r.Level))
-		}
+		hints = append(hints, f.recipeSkillGoal(r)+".")
 	case station != r.Station:
 		hints = append(hints, "Visit "+r.StationName+".")
 	case r.Quarry != "" && f.Hunting[r.Quarry] != 0:
@@ -348,9 +361,13 @@ func (f *fieldSession) planRecipe(r fieldRecipe, sky skyReport) *recipePlan {
 	}
 	switch {
 	case !f.hasProfession(r.Profession):
-		p.Lines = []string{"Learn " + r.Profession}
+		if helper := f.tradeHelper(r.Profession, &r); helper != nil {
+			p.Lines = []string{"Lead with " + helper.Name, r.StationName}
+		} else {
+			p.Lines = []string{"Learn " + r.Profession}
+		}
 	case f.tradeLevel(r.Profession) < r.Level:
-		p.Lines = []string{fmt.Sprintf("%s level %d needed", r.Profession, r.Level)}
+		p.Lines = []string{f.recipeSkillGoal(r)}
 	case r.CanMake && r.Reserved:
 		p.Lines = []string{"Ready to fill order"}
 	case r.CanMake:

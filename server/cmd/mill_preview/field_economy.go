@@ -760,7 +760,14 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		for i := range v.Recipes {
 			r := &v.Recipes[i]
 			if !r.Hunting && !f.hasProfession(r.Profession) && (r.Quarry == "" || !f.unclaimedTrophy(r.Quarry)) {
-				r.Description = "Learn " + r.Profession + " in Crafting › Trades. " + r.Description
+				hint := ""
+				if r.Stocked {
+					hint = f.craftHandoff(*r)
+				}
+				if hint == "" {
+					hint = "Learn " + r.Profession + " in Crafting › Trades."
+				}
+				r.Description = hint + " " + r.Description
 			}
 		}
 	}

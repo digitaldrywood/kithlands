@@ -1,6 +1,7 @@
 package main
 
 import (
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -149,6 +150,9 @@ func trialMusterGear(p *pilgrimage, dir, id, gear, wearer string, proof func(str
 	}
 	trialCheckpoint(p, dir)
 	proof("cradle")
+	if w := c.wear.items[id]; w != nil {
+		t.Logf("Preparation save %s %s worn %.1fs, carried %.1fs before the two independent Muster runs", id, w.name, w.worn, w.carried)
+	}
 	damage := map[string]int{}
 	for _, mode := range []string{"pack", gear} {
 		t.Run(mode, func(t *testing.T) {
@@ -172,6 +176,8 @@ func trialMusterGear(p *pilgrimage, dir, id, gear, wearer string, proof func(str
 			if item.Equipped != (mode == gear) || mode == gear && item.OwnerID != wearer {
 				c.fail("wrong project loadout")
 			}
+			w := c.wear.items[id]
+			worn, carried := w.worn, w.carried
 			start := f.Elapsed
 			pierChoice(c, d.Site, ":muster")
 			for range 1100 {
@@ -182,7 +188,15 @@ func trialMusterGear(p *pilgrimage, dir, id, gear, wearer string, proof func(str
 			}
 			damage[mode] = c.pressure.damage
 			elapsed[mode] = f.Elapsed - start
-			t.Logf("Muster %s %.1fs HP %v low %d%% damage %d mana %.1f downs %d kills %d", mode, f.Elapsed-start, f.Progress.HP, c.low, c.pressure.damage, f.Mana[2], c.downs, c.kills)
+			worn, carried = w.worn-worn, w.carried-carried
+			t.Logf("Muster %s %.1fs %s worn %.1fs carried %.1fs HP %v low %d%% damage %d mana %.1f downs %d kills %d", mode, elapsed[mode], id, worn, carried, f.Progress.HP, c.low, c.pressure.damage, f.Mana[2], c.downs, c.kills)
+			duration := carried
+			if mode == gear {
+				duration = worn
+			}
+			if duration <= 0 || math.Abs(duration-elapsed[mode]) > 1e-6 {
+				c.fail("project item did not stay in the selected loadout throughout Muster")
+			}
 			if c.v.Combat || c.wipes > 0 || c.kills != 2 {
 				c.fail("lost pair")
 			}

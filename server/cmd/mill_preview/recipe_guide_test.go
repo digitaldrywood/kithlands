@@ -304,6 +304,39 @@ func TestRecipeSampleAccess(t *testing.T) {
 	}
 }
 
+func TestRecipeCraftHandoff(t *testing.T) {
+	f := marchingTrio(t)
+	f.Foes = nil
+	f.openSchool()
+	f.warp(f.place("camp").point)
+	f.Leader = striker
+	f.commerce("trade:learn:Blacksmithing")
+	f.Leader = tank
+	f.give("iron", 2)
+	v := pulse(f, fieldCommand{Action: "recipe-pin:oreblade"})
+	lead := "Lead with " + f.Company[striker].Name
+	if v.RecipePlan == nil || len(v.RecipePlan.Lines) != 2 || v.RecipePlan.Lines[0] != lead || v.RecipePlan.Lines[1] == "" || f.Leader != tank {
+		t.Fatal("missing party crafter", v.RecipePlan)
+	}
+	found := false
+	for _, r := range v.Recipes {
+		if r.ID == "oreblade" {
+			found = !r.CanMake && strings.HasPrefix(r.Description, lead)
+		}
+	}
+	if !found {
+		t.Fatal("missing party crafter on recipe")
+	}
+	v = pulse(f, fieldCommand{Action: "make:oreblade"})
+	if !strings.Contains(v.Message, lead) || f.count("iron") != 2 || f.Leader != tank {
+		t.Fatal("missing blocked recipe handoff", v.Message)
+	}
+	f.Progress.HP[striker] = 0
+	if plan := f.frame(false).RecipePlan; plan == nil || plan.Lines[0] != "Learn Blacksmithing" {
+		t.Fatal("suggested a fallen companion", plan)
+	}
+}
+
 func TestRecipeSampleHandoff(t *testing.T) {
 	f := marchingTrio(t)
 	f.Foes = nil
@@ -391,4 +424,24 @@ func TestProjectSuggestionKeepsReadyGear(t *testing.T) {
 	check(r.ID)
 	f.give("iron", 2)
 	check("oreblade")
+}
+
+func TestRecipeFirstAidSkill(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.openSchool()
+	f.warp(f.place("bench").point)
+	f.Gold = 30
+	f.give("flax", 2)
+	f.give("honey", 1)
+	pulse(f, fieldCommand{Action: "trade:train:First Aid:75:" + f.Lineup[f.Leader]})
+	check := func(action, want string) {
+		t.Helper()
+		v := pulse(f, fieldCommand{Action: action})
+		if v.RecipePlan == nil || len(v.RecipePlan.Lines) != 1 || v.RecipePlan.Lines[0] != want {
+			t.Fatal("missing First Aid skill progress", v.RecipePlan, v.Message)
+		}
+	}
+	check("recipe-pin:honey_wrap", "First Aid skill 1/25")
+	check("make:bandage", "First Aid skill 6/25")
 }

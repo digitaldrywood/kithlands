@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · TR02, TR05 and TR09 · Party equipment
+
+The [pinned River glyph](proofs/expedition-flour-kSY0WViE/glyph.webp) sends Rowan to the camp workbench with Rook leading instead of asking Rowan to learn Enchanting. [Cooking and First Aid pins](proofs/expedition-flour-kSY0WViE/cooking.webp) use skill points. Vintner’s chain changed from Cooking skill 6/25 to Ready to craft in the browser. An equipped party carried the crest, orb and crook through level 20, wearing them for 1,520.3, 1,321.3 and 1,138.1 simulated seconds respectively. The two mantle comparisons tracked worn time during combat separately from time in the bag. The first combined replay reloaded newer Shelf data during a run built against the prior schema. Both tests passed on a frozen build with matching data.
+
 ## December 28 · Z06.22–26 · Ena’s ferry
 
 After the customs bell, [Ena needs room for the families](proofs/expedition-ena-ei61AW9f/ena.webp). The earlier night and key decisions change the manifest and soundings. The last choice grants a permanent crossing to Grain Harbor or Moth Cove. The staged solo route took 267.4 simulated seconds and the trio took 263.8. Each earned 2,061 XP and 129 gold. Both passed the wrong-channel, ballast, save and return checks. An equipped trio from the Lightship reached the harbor in 788.4 seconds with four kills and no downs. A second turn-in paid nothing. Riding back took 1.8 seconds versus 22.6 on foot.
