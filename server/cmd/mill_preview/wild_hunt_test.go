@@ -248,7 +248,11 @@ func TestWildDistrictHunts(t *testing.T) {
 			}
 			f.reply(complete)
 			paid := card("done")
-			if paid.Clue != h.Finish || paid.Clue == h.Story {
+			wantClue := h.Finish
+			if h.Supply != nil && h.Supply.Handoff != "" {
+				wantClue = h.Supply.Handoff
+			}
+			if paid.Clue != wantClue || paid.Clue == h.Story {
 				t.Fatal("hunt still asks for help after payment", paid.Clue)
 			}
 			if !paid.Solved || len(paid.Replies) != 1 || paid.Replies[0].ID != "track:"+r.ID || paid.Errand.XP != award {

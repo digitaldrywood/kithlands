@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Verify the Sootscar hunt receipt
+
+The broad make test run on the earlier snapshot ended with two failures. TestFormationAtRegionalHosts subsequently passed with the corrected cart placement. TestWildDistrictHunts expected the generic farewell despite outstanding work for Brann. The immediate receipt now expects the authored iron handoff while the permanent journal still requires the completed story. TestWildDistrictHunts, TestWildHuntIronSource, TestWildLegacyHuntGear, TestWildHuntSupplyValidation and TestFormationAtRegionalHosts passed in a combined rerun. A full green suite is still unverified.
+
 ## December 29 · Healer orders on the Orchard road
 
 TestEarnedProfileRoads with KITHLANDS_COMPANION_ROADS=mira ran the earned trio through 18 Orchard encounters in 1533.9 simulated seconds. Five knockdowns, no wipe. With 60 mana reserved for support and a 50% healing threshold, Mira had 57 mana at the Sow and 78 at Orr. She could only Rally in the latter fight. The battle UI now checks the healer’s position before suggesting a switch. TestRallyPositionBeforeSwitch and TestBattleRally passed, and the browser reproduced the obstructed sightline in docs/proofs/expedition-sight-Hmpn5dVc/sight.webp. On the previous live build TestFreshTwenty completed solo and recruited journeys in 4701.1 and 4503.6 simulated seconds with 80 and 85 encounters and no knockdowns. No first-time player duration is inferred.
