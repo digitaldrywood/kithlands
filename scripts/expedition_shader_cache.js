@@ -34,6 +34,21 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
       !code.includes("#define USE_INSTANCING") && !code.includes("#define MODE_RENDER_DEPTH"));
     if (!terrain || !terrain[1].startsWith(base)) return;
     const pair = terrain.map(code => additive + code.slice(base.length));
+    return uniquePair(sources, pair, total);
+  }
+
+  function firstWarning(sources, total) {
+    if (sources.length >= maxPairs) return;
+    const start = "#version 300 es\n#define DISABLE_LIGHTMAP\n#define DISABLE_LIGHT_DIRECTIONAL\n";
+    const lit = start + "#define DISABLE_LIGHT_SPOT\n";
+    const warning = sources.find(([code]) =>
+      code.startsWith(lit) && code.slice(0, 512).includes("#define USE_DEPTH_FOG") && code.includes("m_spill_origin"));
+    if (!warning || !warning[1].startsWith(lit)) return;
+    const pair = warning.map(code => start + "#define DISABLE_LIGHT_OMNI\n" + code.slice(start.length));
+    return uniquePair(sources, pair, total);
+  }
+
+  function uniquePair(sources, pair, total) {
     if (pair[0] === pair[1] || pair.some(code => code.length + 2 > maxStage) ||
         total + pair[0].length + pair[1].length + 4 > maxTotal ||
         sources.some(stages => stages.some(code => pair.includes(code)))) return;
@@ -78,8 +93,11 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
         s.turns.unshift(terrain);
       }
     } else if (s.origin === "") {
+      const warning = firstWarning(sources, total);
       s.turns = sources.filter(([code]) => {
         const flags = code.slice(0, 1024);
+        if (flags.includes("#define DISABLE_LIGHT_OMNI") && flags.includes("#define USE_DEPTH_FOG") &&
+            code.includes("m_spill_origin")) return true;
         if (flags.includes("#define MODE_UNSHADED") && flags.includes("#define APPLY_TONEMAPPING")) {
           return code.includes("smoothstep(0.04, 0.96, m_r)") ||
             (flags.includes("#define COLOR_USED") && code.includes("m_roughness_texture_channel"));
@@ -87,6 +105,10 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
         return flags.includes("#define USE_ADDITIVE_LIGHTING") && flags.includes("#define USE_INSTANCING") &&
           !flags.includes("#define DISABLE_LIGHT_OMNI") && code.includes("m_natural_rock");
       });
+      if (warning) {
+        sources.push(warning);
+        s.turns.unshift(warning);
+      }
     } else if (s.origin === "vale") {
       s.turns = sources.filter(([code]) => code.includes("m_mill_cut") || code.includes("m_millrace"));
       s.turns.push(...sources.filter(([code]) =>

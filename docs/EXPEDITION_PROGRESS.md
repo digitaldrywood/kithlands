@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Web · Prepare the first danger ring
+
+Prepare the first warning program for returning journeys within the existing limit. The first strike on the Blank Cutter route dropped from 65.4 and 66.8 ms to 51.8 and 49.6 ms on fresh Chrome profiles. This does not meet a 60 fps target. All 22 shader tests passed including missing variants, context loss and expiry.
+
 ## December 29 · Kite Island · Moving patrol circuit
 
 TestPatrolCircuit reads copies of the earned solo and trio Mint saves via KITHLANDS_RESERVE_DIR, obtains the writ, crosses by ferry, then alternates between the Chain runner and Bond hound. The solo pilot took 180.6 simulated seconds for 54 XP, 22 gold before supplies, three kills, two corpse collections and three rations. The trio took 180.7 for 70 XP, 35 gold, four kills, three collections and no rations. Both survived. Their 17.9 and 23.2 XP per minute trail the earlier island story runs at 414 and 485. One route cannot establish the most profitable farm.

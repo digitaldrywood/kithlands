@@ -420,6 +420,36 @@ test("Alden retains at most twelve unused local terrain programs and releases th
   }
 });
 
+test("A foggy road can reuse a matching warning with or without nearby lights", async () => {
+  const prefix = "#version 300 es\n#define DISABLE_LIGHTMAP\n#define DISABLE_LIGHT_DIRECTIONAL\n";
+  const effect = "#define DISABLE_LIGHT_SPOT\n#define USE_DEPTH_FOG\nfloat m_spill_origin;";
+  const lit = prefix + effect;
+  const dark = prefix + "#define DISABLE_LIGHT_OMNI\n" + effect;
+  for (const mode of ["lit", "both", "lost", "changed", "expired", "cancel", "mismatch", "vale"]) {
+    const blocks = [lit, mode === "mismatch" ? vertex : lit + " ", dark, dark + " "];
+    const pairs = mode === "both" ? [[[0], [1]], [[2], [3]]] : [[[0], [1]]];
+    const packed = gzipSync(JSON.stringify({ blocks, pairs }));
+    const { gl, cache, link, deadlines } = startup({ match: async () => null }, async () => new Response(packed));
+    await cache.start(gl.canvas, engine, pack, "1f".repeat(32), mode === "vale" ? "vale" : "");
+    const eligible = mode !== "mismatch" && mode !== "vale";
+    assert.equal(gl.links.length, eligible ? 2 : 1);
+    assert.equal(link(lit, blocks[1]), gl.links[0]);
+    await cache.finish(mode !== "cancel");
+    if (!eligible || mode === "cancel") {
+      assert.equal(deadlines.length, 0);
+      assert.equal(gl.programs.size, 1);
+      continue;
+    }
+    if (mode === "lost") gl.isContextLost = () => true;
+    if (mode === "expired") deadlines[0].run();
+    const warning = link(dark, mode === "changed" ? dark + "  " : dark + " ");
+    assert.equal(warning === gl.links[1], mode === "lit" || mode === "both");
+    if (mode !== "expired") deadlines[0].run();
+    assert.equal(gl.programs.size, 2);
+    assert.equal(gl.live.size, 4);
+  }
+});
+
 test("Returning on the road keeps twelve exact light, equipment and contact programs for the first fight", async () => {
   const rock = fragment + "\n#define USE_ADDITIVE_LIGHTING\n#define USE_INSTANCING\nfloat m_natural_rock;";
   const flat = header + "#define MODE_UNSHADED\n";
