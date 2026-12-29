@@ -140,12 +140,14 @@ func _check_pages() -> void:
 class Probe extends "res://field_link.gd":
 	var sent: Array = []
 	var targets: Array[String] = []
+	var shapes: Array[String] = []
 	var fail_at := -1
 
 	func _send(direction: Vector2) -> void:
 		assert(direction == Vector2.ZERO)
 		var payload := _take_intent()
 		targets.append(payload.get("target", ""))
+		shapes.append(payload.get("formation", ""))
 		var row := [payload.get("leader", -1), orders.pop_front()]
 		if payload.has("order"):
 			row.append(payload.order)
@@ -191,6 +193,63 @@ func _check_target_dispatch() -> void:
 	link._process(.01)
 	assert(link.targets == ["next", "clear"])
 	link.free()
+
+
+func _check_party_dispatch() -> void:
+	var link := Probe.new()
+	root.add_child(link)
+	link.retry()
+	link.cycle_formation("wedge")
+	link._process(1.2)
+	assert(link.sent.is_empty())
+	link.initialized = true
+	link.delay = link.POLL_INTERVAL
+	link.menu_open = true
+	link._process(.01)
+	link.menu_open = false
+	assert(link.sent.is_empty())
+	link._process(.01)
+	assert(link.shapes == ["column"])
+	link.cycle_formation("wedge")
+	link.queue_tactic({"order": {"mode": "guard", "hero": "rook"}})
+	link.queue_tactic({"order": {"mode": "party_profiles", "hero": "alden", "switch": "boss"}})
+	link.select_leader(2, "mira")
+	link._process(.01)
+	assert(link.sent.size() == 1)
+	for i in 3:
+		link.in_flight = false
+		link.delay = link.POLL_INTERVAL
+		link._process(.01)
+		assert(link.sent.size() == i + 2)
+	assert(link.shapes == ["column", "spread", "", ""])
+	assert(link.sent[1] == [2, null])
+	assert(link.sent[2][2] == {"mode": "guard", "hero": "rook"})
+	assert(link.sent[3][2] == {"mode": "party_profiles", "hero": "mira", "switch": "boss"})
+	link.in_flight = false
+	link._process(.01)
+	assert(link.sent.size() == 4)
+	link.free()
+
+
+func _check_party_save() -> void:
+	for fail in [-1, 1]:
+		var link := Probe.new()
+		root.add_child(link)
+		link.fail_at = fail
+		link.pending_profile = {"mode": "profile", "hero": "mira"}
+		link.queue_tactic({"order": {"mode": "follow", "hero": "rook"}})
+		link.cycle_formation("column")
+		link.queue_tactic({"order": {"mode": "hold", "hero": "mira"}})
+		assert(await link.prepare_save() == (fail == -1))
+		assert(await link.prepare_save())
+		if fail == -1:
+			assert(link.shapes == ["", "", "spread", ""])
+			assert(link.sent[0][2].mode == "profile")
+			assert(link.sent[1][2].mode == "follow")
+			assert(link.sent[3][2].mode == "hold")
+		else:
+			assert(link.sent.size() == 1 and link._party_queue.is_empty())
+		link.free()
 
 
 func _check_retargeting() -> void:
@@ -326,6 +385,8 @@ func _test() -> void:
 	title.free()
 	await _check_card()
 	_check_target_dispatch()
+	_check_party_dispatch()
+	await _check_party_save()
 	await _check_retargeting()
 	_check_pages()
 	var link := Probe.new()

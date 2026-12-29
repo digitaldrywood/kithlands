@@ -187,7 +187,7 @@ func _select(hero: String) -> void:
 
 
 func _plan(hero: String, mode: int) -> void:
-	game.link.intent.order = {"hero": hero, "mode": "plan", "plan": mode}
+	game.link.queue_tactic({"order": {"hero": hero, "mode": "plan", "plan": mode}})
 
 
 func _row(index: int, count: int, y: float, height: float) -> Rect2:
@@ -361,14 +361,14 @@ func _companion(m: Dictionary, index: int) -> void:
 
 
 func _switch(id: String, mode: String) -> void:
-	game.link.intent.order = {"hero": id, "mode": "switch", "switch": mode}
+	game.link.queue_tactic({"order": {"hero": id, "mode": "switch", "switch": mode}})
 
 
 func _party_switch(mode: String) -> void:
 	var id: String = game.hud.incoming_hero
 	if id.is_empty():
 		id = game.state.party[int(game.state.leader)].hero_id
-	game.link.intent.order = {"hero": id, "mode": "party_profiles", "switch": mode}
+	game.link.queue_tactic({"order": {"hero": id, "mode": "party_profiles", "switch": mode}})
 
 
 func _party_profiles(party: Array) -> void:
@@ -631,7 +631,7 @@ func _roster() -> void:
 
 
 func _shape(shape: String) -> void:
-	game.link.intent.formation = shape
+	game.link.queue_tactic({"formation": shape})
 
 
 func _lead(index: int) -> void:
@@ -641,7 +641,7 @@ func _lead(index: int) -> void:
 
 
 func _order(hero: String, mode: String) -> void:
-	game.link.intent.order = {"hero": hero, "mode": mode}
+	game.link.queue_tactic({"order": {"hero": hero, "mode": mode}})
 
 
 func _post(hero: String, title: String) -> void:
@@ -654,7 +654,7 @@ func _post(hero: String, title: String) -> void:
 func position_member(mouse: Vector2) -> void:
 	var p = game.ground_at(mouse)
 	if p != null:
-		game.link.intent.order = {"hero": pending, "mode": "guard", "x": p.x, "z": p.z}
+		game.link.queue_tactic({"order": {"hero": pending, "mode": "guard", "x": p.x, "z": p.z}})
 	cancel()
 
 

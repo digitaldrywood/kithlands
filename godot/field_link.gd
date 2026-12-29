@@ -25,6 +25,8 @@ var in_flight := false
 var sending_mount := false
 var sent_action := ""
 var _sent_target := ""
+var _sent_formation := ""
+var _party_queue: Array[Dictionary] = []
 
 var menu_open := false
 var battle_open: Callable
@@ -153,7 +155,8 @@ func _process(dt: float) -> void:
 		if not initialized or delay > POLL_INTERVAL:
 			return
 		var moving := not axis.is_zero_approx()
-		if moving == sent_movement and axis.distance_squared_to(_sent_axis) < .09 and not intent.has("target"):
+		var urgent := intent.has("target") or intent.has("formation") or intent.has("order")
+		if not urgent and moving == sent_movement and axis.distance_squared_to(_sent_axis) < .09:
 			return
 	_send(axis)
 	if not axis.is_zero_approx():
@@ -171,7 +174,7 @@ func prepare_save() -> bool:
 	var inputs := 0 if intent.is_empty() else 1
 	if pending_profile:
 		inputs = 2 if intent.has("order") else 1
-	var count := maxi(orders.size(), inputs)
+	var count := maxi(orders.size(), inputs + _party_queue.size())
 	for i in count:
 		if _failures != failures or not is_processing():
 			return false
@@ -179,6 +182,29 @@ func prepare_save() -> bool:
 		while in_flight:
 			await get_tree().process_frame
 	return _failures == failures and intent.is_empty() and orders.is_empty() and pending_profile.is_empty()
+
+
+func queue_tactic(command: Dictionary) -> void:
+	if intent.has("order") or intent.has("formation"):
+		_party_queue.append(command)
+	else:
+		intent.merge(command)
+
+
+func cycle_formation(current: String) -> void:
+	var shape: String = _sent_formation if in_flight and _sent_formation else current
+	shape = intent.get("formation", shape)
+	for command in _party_queue:
+		shape = command.get("formation", shape)
+	queue_tactic({"formation": preload("res://formation_diagrams.gd").NEXT[shape]})
+
+
+func select_leader(slot: int, hero: String) -> void:
+	intent.leader = slot
+	for command in [intent] + _party_queue:
+		if command.get("order", {}).get("mode") == "party_profiles":
+			command.order.hero = hero
+	delay = 0.
 
 
 func select_target(id: String) -> void:
@@ -207,12 +233,15 @@ func _take_intent() -> Dictionary:
 	if _resume_button:
 		payload.resume_menu = true
 	_sent_target = payload.get("target", "")
+	_sent_formation = payload.get("formation", "")
 	intent.clear()
 	if pending_profile:
 		_sending_profile = true
 		if payload.has("order"):
 			intent.order = payload.order
 		payload.order = pending_profile
+	if intent.is_empty() and not _party_queue.is_empty():
+		intent.merge(_party_queue.pop_front())
 	return payload
 
 
@@ -433,6 +462,7 @@ func retry(reason := "") -> void:
 	initialized = false
 	sent_action = ""
 	orders.clear()
+	_party_queue.clear()
 	pending_profile = {}
 	_sending_profile = false
 	intent.clear()

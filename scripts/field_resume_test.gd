@@ -6,7 +6,7 @@ const Orders := preload("res://party_orders.gd")
 
 class SoloGame extends Node:
 	var state := {}
-	var link := {"pending_profile": {}}
+	var link := preload("res://field_link.gd").new()
 	var hud := {"touch": true, "touch_width": 390.}
 	var shelf:
 		get:
@@ -79,7 +79,7 @@ func _check_profile_shortcuts() -> void:
 	event.keycode = KEY_T
 	event.shift_pressed = false
 	assert(orders.handle_key(event) and not orders.curtain.visible)
-	for item in [orders.page, orders.trigger, orders.hint, orders.curtain, orders, host]:
+	for item in [orders.page, orders.trigger, orders.hint, orders.curtain, orders, host.link, host]:
 		item.free()
 
 
@@ -155,7 +155,7 @@ func _check_solo_orders() -> void:
 	assert(orders.profiles.draft.dispel and not plan.has("dispel"))
 	orders.profiles.edit(orders, "alden", "boss")
 	assert(not orders.profiles.draft.dispel)
-	for item in [orders.page, orders.trigger, orders.hint, orders.curtain, orders, host]:
+	for item in [orders.page, orders.trigger, orders.hint, orders.curtain, orders, host.link, host]:
 		item.free()
 
 

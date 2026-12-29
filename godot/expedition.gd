@@ -287,7 +287,7 @@ func _ready() -> void:
 	)
 	council.visibility_changed.connect(_field_labels)
 	bag.ordered.connect(order)
-	bag.formation_requested.connect(func(shape: String): link.intent.formation = shape)
+	bag.formation_requested.connect(func(shape: String): link.queue_tactic({"formation": shape}))
 	bag.trade_lead.connect(_trade_lead)
 	bag.review_loot.connect(hud.review_loot)
 	bag.visibility_changed.connect(feedback.play_effect.bind("page"))
@@ -368,7 +368,7 @@ func shutdown(code := 0) -> void:
 
 func formation() -> void:
 	if not state.is_empty():
-		link.intent.formation = preload("res://formation_diagrams.gd").NEXT[state.formation]
+		link.cycle_formation(state.formation)
 
 
 func change_light() -> void:
@@ -538,10 +538,7 @@ func _select_member(slot: int) -> void:
 	if _jump_after_switch != state.party[slot].hero_id:
 		_jump_after_switch = ""
 	hud.incoming_hero = state.party[slot].hero_id
-	link.intent.leader = slot
-	if link.intent.get("order", {}).get("mode") == "party_profiles":
-		link.intent.order.hero = hud.incoming_hero
-	link.delay = 0.
+	link.select_leader(slot, hud.incoming_hero)
 
 
 func _stop_handoff_run() -> void:

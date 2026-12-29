@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Keep rapid party commands in order
+
+[At Pilots’ Steps](proofs/expedition-orders-BmMfEGv7/orders.webp) the level 14 trio took 20 formation commands and 20 profile commands on each build. In headless Chrome at 1088×842, stationary p95 reply times fell from 112 to 59 ms for formation and 119 to 48 ms for profiles. A six-command burst on Godot retained its order. The four headless save queue, resume, combat return and loot order checks passed. This measures input response while stationary, not frame pacing.
+
 ## December 29 · Show worthwhile replacements at the loom
 
 Dara could make stronger Weir vambraces at level 17 but the guide dropped the pattern because she already wore it. Suggested recipes now compare the rated result for the wearer and leave mixed tradeoffs for manual selection. [The browser run](proofs/expedition-loom-Feut8uDg/loom.webp) shows the preview and crafted item. TestEarnedRecraft verified the replacement after reload with one more Armor and Ward. Thirteen targeted checks passed alongside data validation and the balance smoke test.
