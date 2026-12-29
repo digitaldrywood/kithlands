@@ -46,7 +46,10 @@ func (f *fieldSession) initGalleryReturn(dir string) error {
 	h.guide = h.guideShadow
 	h.tick = h.gavel
 	h.resolve = h.shatter
-	return f.addHomelandElite(d.Home, a.Previous, &h.homelandElite)
+	if err := f.addHomelandElite(d.Home, a.Previous, &h.homelandElite); err != nil {
+		return err
+	}
+	return f.initSeatInquiry(dir, a.ID)
 }
 func (a *appealDef) view(f *fieldSession) appealView {
 	return appealView{Step: f.Marks[a.ID], Record: f.Marks[a.ID+":record"], Route: min(2, max(1, f.Marks["hearing_route"])), Seal: f.Marks[a.ID+":seal"], Filed: f.done(a.ID)}

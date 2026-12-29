@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · H07.11 · The Price of the Back Row
+
+Vara’s earlier decisions now change the source of a disputed ticket and how the player tests the [ink across its torn halves](proofs/expedition-stubs-5DAlk4Ul/ink.webp). Players must support a finding before deciding how to protect the free seats. Four evidence combinations, incorrect findings, reload, spacing and the previous court assignments passed. Two fresh level 10 runs completed in 1,945.3 and 1,949.4 simulated seconds with 44% minimum health and no downs. The camera initially hid the samples, so the frame now sits beside the inspection mat. Both ink patterns were visible on retest. The planner checks 406 briefs.
+
 ## December 28 · Coal Track · Cinder Ooze
 
 An earned level 6 party used to kill the ooze in 1.6 seconds before it attacked. [Kiln shell](proofs/expedition-cinder-nPe8HYjv/shell.webp) now gives players a second decision after Cinder shower. In matched scripted replays the active, missed and idle trio took 5.0, 5.0 and 8.6 seconds with minimum health of 91%, 73% and 56%. Active solo took 12.6 seconds at 84%, missed counters took 14.6 seconds at 55%, and idle solo wiped. Fresh solo and party freight routes reached the receipt without a down. Fixing the trophy handoff also restored the original patrol’s bonus health after a trophy kill. Hunt timing, restoration, farming and fishing replays passed together.

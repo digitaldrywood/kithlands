@@ -8,11 +8,58 @@ const GOLD := "dfac4d"
 const WOOD := "804831"
 const MARKS := ["west","north","east","south"]
 var props := {}
+var notice: MeshInstance3D
+var stamps := {}
 var faces := {}
 var shadows := {}
 var badge: MeshInstance3D
 var seal: MeshInstance3D
 var book: MeshInstance3D
+
+
+func _stubs(id: String,p: MeshInstance3D,c: Carving,mat: Material) -> void:
+	if id=="side_stubs_row":
+		for x in [-1.25,1.25]:
+			c.beam(Vector3(x,0,0),Vector3(x,.52,0),.164,INK)
+			c.beam(Vector3(x,0,-.31),Vector3(x,1.26,-.31),.083,GOLD)
+		for y in [.84,1.11]:
+			c.slab(Vector3(0,y,-.321),Vector3(3.11,.209,.08),WOOD)
+		c.slab(Vector3.UP*.494,Vector3(3.16,.112,.661),WOOD)
+		var board := Carving.new("Public notice")
+		board.slab(Vector3(0,1.4,-.38),Vector3(1.45,.91,.072),INK)
+		for i in 5:
+			board.slab(Vector3(0,1.71-.13*i,-.332),Vector3(.684 if i==0 else 1.146,.049,.03),GOLD if i==0 else PAPER)
+		notice = _part(p,board,mat)
+		return
+	for x in [-.676,.676]:
+		c.beam(Vector3.RIGHT*x,Vector3(x,.819,0),.143,INK,.11)
+	c.slab(Vector3.UP*.843,Vector3(1.87,.127,.956),WOOD)
+	if id=="side_stubs_frame":
+		p.position.x -= 2.15
+		c.slab(Vector3(1.974,.047,0),Vector3(2.152,.081,1.24),INK)
+		for edge in [-.51,.51]:
+			c.slab(Vector3(1.973,.099,edge),Vector3(2.13,.028,.041),GOLD)
+		for x in [-.849,.849]:
+			c.beam(Vector3(x,.894,0),Vector3(x,2.257,0),.068,GOLD)
+		for y in [1.026,2.128]:
+			c.slab(Vector3.UP*y,Vector3(1.82,.079,.087),GOLD)
+		for side in [-1,1]:
+			var mid := Vector3(.389*side,1.581,0)
+			c.slab(mid,Vector3(.716,.854,.063),PAPER)
+			for j in 4:
+				c.slab(mid+Vector3(0,.326-.077*j,0),Vector3(.354+.063*(j%2),.035,.09),INK)
+			var stripe := Carving.new("Ink impression")
+			stripe.slab(mid+Vector3(-.036*side,-.153,0),Vector3(.692,.131,.112),"175dbe")
+			stamps[side] = _part(p,stripe,mat)
+	elif id=="side_stubs_press":
+		c.slab(Vector3.UP*.933,Vector3(1.16,.048,.58),PAPER)
+		c.beam(Vector3(-.589,.946,0),Vector3(.438,1.532,0),.065,INK,.094)
+		c.beam(Vector3(.438,1.532,0),Vector3(.691,1.676,0),.096,GOLD)
+	else:
+		for i in 4:
+			c.slab(Vector3(-.58+.391*i,.987+.034*i,0),Vector3(.35,.124+.068*i,.68),PAPER)
+			c.slab(Vector3(-.58+.391*i,1.062+.068*i,0),Vector3(.371,.036,.71),INK if i%2 else "893738")
+			c.slab(Vector3(-.58+.391*i,1.089+.068*i,0),Vector3(.08,.023,.734),GOLD)
 
 
 func place(site: Dictionary, mat: Material) -> void:
@@ -21,7 +68,9 @@ func place(site: Dictionary, mat: Material) -> void:
 	props[id] = p
 	var c := Carving.new(id)
 	var i := MARKS.find(id.get_slice("_",2))
-	if i>=0:
+	if id.begins_with("side_stubs_"):
+		_stubs(id,p,c,mat)
+	elif i>=0:
 		c.beam(Vector3.ZERO,Vector3.UP*.196,.541,INK,.538,10)
 		c.beam(Vector3.UP*.183,Vector3.UP*.694,.412,ICE,.264,10)
 		c.beam(Vector3.UP*.671,Vector3.UP*.719,.411,GOLD,.421,10)
@@ -95,6 +144,11 @@ func place(site: Dictionary, mat: Material) -> void:
 func refresh(v: Dictionary) -> void:
 	for id: String in props:
 		props[id].visible = v.has(id.rsplit("_",true,1)[0])
+	var inquiry: Dictionary = v.get("side_stubs",{})
+	if notice:
+		notice.visible = inquiry.get("policy",0)==1
+	for side in stamps:
+		stamps[side].visible = inquiry.get("step",0)>=3 and (side==1 or inquiry.get("seal",0)==1)
 	var a: Dictionary = v.get("side_appeal",{})
 	var h: Dictionary = v.get("side_counsel",{})
 	if seal:

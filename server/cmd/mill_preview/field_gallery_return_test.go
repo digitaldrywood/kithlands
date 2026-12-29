@@ -81,15 +81,21 @@ func counselFight(c *campaign, wipe bool) {
 		c.fail("missing buckler")
 	}
 }
-func TestPilotGalleryReturn(t *testing.T) {
+func pilotAnchorAppeal(t *testing.T, route int) *pilgrimage {
 	p := sideFounder(t, "vara", "frost", pilotTestimonyRoute)
 	c := p.campaign
 	pilotWhisper(c)
 	returnFromVale(p, "alden", "mira", "vara:hearing_tube_test")
-	pilotHearing(c, 2)
+	pilotHearing(c, route)
 	pilotMasks(c)
 	returnFromCourt(p, "Public hearing")
-	appealTrip(c, 2, false)
+	appealTrip(c, route, false)
+	return p
+}
+
+func TestPilotGalleryReturn(t *testing.T) {
+	p := pilotAnchorAppeal(t, 2)
+	c := p.campaign
 	earnEliteInvitation(p, "Jory's case")
 	counselFight(c, false)
 	c.turn("story:leave")

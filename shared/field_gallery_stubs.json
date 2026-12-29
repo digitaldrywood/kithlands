@@ -1,0 +1,76 @@
+{
+ "gallery_stubs":"vara",
+ "areas":[
+  {"id":"vara_trail_stubs_0","story":"vara","name":"Readers’ walk","x":-924,"z":1,"w":14,"d":5},
+  {"id":"vara_trail_stubs_1","story":"vara","name":"The last row","trail_label":true,"x":-933,"z":10,"w":15,"d":23}
+ ],
+ "blocks":[],
+ "patrols":[],
+ "sites":[
+  {"id":"side_stubs_sela","story":"vara","kind":"side","prop":"npc","model":"Weaver","name":"Sela, Grenn’s sister","x":-932,"z":4},
+  {"id":"side_stubs_frame","story":"vara","kind":"side","prop":"treasure","name":"The frost frame","x":-929,"z":10},
+  {"id":"side_stubs_docket","story":"vara","kind":"side","prop":"treasure","name":"Vey’s case file","x":-937,"z":10},
+  {"id":"side_stubs_row","story":"vara","kind":"side","prop":"treasure","name":"The back bench","x":-935,"z":18},
+  {"id":"side_stubs_buyer","kind":"side","prop":"npc","model":"Miner","name":"Iva, sawyer","x":-69,"z":216},
+  {"id":"side_stubs_perrin","kind":"side","prop":"npc","model":"Trader","name":"Perrin, ticket clerk","x":58,"z":236},
+  {"id":"side_stubs_talvi","kind":"side","prop":"npc","model":"Courier","name":"Talvi, runner","x":64,"z":258},
+  {"id":"side_stubs_press","kind":"side","prop":"treasure","name":"Ticket shear","x":-62,"z":239},
+  {"id":"side_stubs_order","kind":"side","prop":"treasure","name":"Witness roll","x":-27,"z":241}
+ ],
+ "inquiry":{
+  "id":"side_stubs","host":"side_stubs_sela","previous":"side_appeal","level":9,"xp":96,"name":"The Price of the Back Row",
+  "hook":"I fought three winters for that free bench. This morning six sawyers came up from Hartwood with tickets at two silver apiece. My name’s on every one. Would you mind looking at the first ticket before the court opens?",
+  "goal":"Inspect Iva’s ticket. Hear the sawyer, the clerk and the runner in Hartwood, then check the shear. Compare the torn edges at court before you name anyone.",
+  "reward":"A free seat and a permanent safeguard for the gallery",
+  "finish":"My brother’s down there looking for the sawyers. We’ve got all twelve silver back. I’d like to see them sitting here for the first hearing.",
+  "prior":"Grenn’s left the reflectors where you set them. You can hear his sister from the last seat.",
+  "cases":[
+   {
+    "opening":{"site":"side_stubs_frame","task":"Inspect the ticket at the frost frame","line":"The face bears a copy of Jory’s public order. Beneath Sela’s printed name someone has stamped ‘ROW · 2 SILVER’ in blue. The last curl of the 2 meets the torn edge. The paper is still stiff with ice.","choices":["Keep the edge frozen for comparison"]},
+    "sources":[
+     {"site":"side_stubs_buyer","task":"Far Roads via Candlefen · hear Iva in northwest Hartwood","line":"Iva watched from the head of the queue. ‘The shear snapped. Talvi caught the slip and walked straight to me. She took my coins. I saw her thumb on the blue two.’","choices":["Record Iva’s account"]},
+     {"site":"side_stubs_press","task":"Inspect the shear on the west logging road","line":"Blank stock feeds straight into Perrin’s glass booth. He works alone. The shear drops each torn left half into a locked drawer. Talvi catches the right.","choices":["Lift the matching left half under seal"]},
+     {"site":"side_stubs_perrin","task":"Question Perrin on the east logging road","line":"Perrin says, ‘Jory’s order is on every buoy. Sela sent the design. I fed the paper through without a price. Talvi keeps a blue stamp in her cuff.’","choices":["Keep Perrin’s exact words"]},
+     {"site":"side_stubs_talvi","task":"Hear Talvi south of the eastern sawmill","line":"Talvi says, ‘The price was already there. I took two coins a head, same as the slips said, and tipped the lot through Perrin’s hatch.’","choices":["Keep Talvi’s exact words"]}
+    ],
+    "item":"Iva’s ticket and the locked half fit. A single blue curl crosses the join. The fibres inside both torn edges are white.",
+    "owner":1,"reason":2,
+    "admission":"Perrin counts twelve silver out of the till. ‘I thought a man could charge for printing the order. I shouldn’t have put the price against the seat.’",
+    "outcome":"Perrin stamped the price inside the booth. The blue curl continues across the locked half. Sela’s name only identifies the free bench."
+   },
+   {
+    "opening":{"site":"side_stubs_frame","task":"Inspect the ticket at the frost frame","line":"The ticket is printed on the boat school’s drill sheet. No crew names, just as you promised. Below Sela’s printed name is a blue stamp reading ‘ROW · 2 SILVER’. The foot of the 2 touches the torn edge.","choices":["Keep the edge frozen for comparison"]},
+    "sources":[
+     {"site":"side_stubs_buyer","task":"Far Roads via Candlefen · hear Iva in northwest Hartwood","line":"Iva watched from the head of the queue. ‘The paper fell into Talvi’s hand. She pressed it against her cuff and handed it to me. I paid her twelve silver for all six.’","choices":["Record Iva’s account"]},
+     {"site":"side_stubs_press","task":"Inspect the shear on the west logging road","line":"Blank stock feeds straight to Perrin alone. The shear drops the torn left half into a locked drawer. Only Talvi handles the right half before Iva.","choices":["Lift the matching left half under seal"]},
+     {"site":"side_stubs_perrin","task":"Question Perrin on the east logging road","line":"Perrin says, ‘I stamped Sela’s name on the school slips. I never put a price on those seats. Talvi collected the money. I’ve seen none of it.’","choices":["Keep Perrin’s exact words"]},
+     {"site":"side_stubs_talvi","task":"Hear Talvi south of the eastern sawmill","line":"Talvi says, ‘Two silver, plain as day when it fell out of the shear. I tucked the coins away for Perrin. Ask him about his blue stamp.’","choices":["Keep Talvi’s exact words"]}
+    ],
+    "item":"The torn teeth match exactly. The locked half has no trace of the price. Blue ink has soaked deep into the exposed fibres on Iva’s half.",
+    "owner":2,"reason":1,
+    "admission":"Talvi unpicks a pocket in her cuff. ‘I thought they’d pay for the walk I made to fetch those slips.’ Twelve coins drop onto the bench.",
+    "outcome":"Talvi stamped the torn slip after it left the booth. Only Iva’s torn edge absorbed ink. The school keeps its crew list sealed."
+   }
+  ],
+  "chain":{"site":"side_stubs_order","task":"Record the order of custody by the Hartwood crossing","line":"The witnesses agree on who handled the paper, even if they disagree about the price. Starting in the booth, who had the ticket before Iva? You can revisit any witness or the shear.","choices":["Talvi, then Sela","Sela, then Perrin","Perrin, then Talvi"],"correct":2,"hint":"Check who had access to each side of the glass."},
+  "controls":[
+   {"site":"side_stubs_frame","task":"Run both tests at the frost frame in the Veiled Court","line":"Tor opens the listening room. ‘Tell me when to stamp the test sheet and I’ll work the blade. Watch what happens inside the tear. We’ll need both samples.’","choices":["Stamp before tearing","Tear before stamping"],"hint":"Compare both sequences.","results":["Stamped first, then torn. Blue crosses the join. The tear exposes white fibres.","Torn first, then stamped. Blue soaks into the exposed edge on one side only."]},
+   {"site":"side_stubs_frame","task":"Compare both signed samples at the Veiled Court frost frame","line":"Tor lends you the two samples sworn into the reading room. Hold each one against the frost light to check how the ink travelled.","choices":["Read the early stamp sample","Read the late stamp sample"],"hint":"Compare both signed samples.","results":["Early stamp. One mark runs across both halves. The torn fibres underneath are white.","Late stamp. Ink dyes the exposed fibres of one torn edge. The other half stays clean."]}
+  ],
+  "sample":"File the joined ticket",
+  "charge":{"site":"side_stubs_docket","task":"Prepare a finding at Vey’s desk","line":"Vey closes the door. ‘Nobody outside will hear a name until you can show me the proof. Who put the price on Iva’s ticket?’","choices":["Sela, the petitioner","Perrin, the clerk","Talvi, the runner"],"hint":"Review the witness accounts and the torn paper."},
+  "proof":{"site":"side_stubs_docket","task":"Support your finding with physical evidence","line":"Which observation puts the stamp in that person’s hands?","choices":["Sela’s name is on every ticket","Ink soaked one torn edge","A blue curl spans both halves"],"hint":"Match the fibres to the sequence."},
+  "file":["Iva and the shear","Perrin and Talvi","Comparison samples","The joined ticket"],
+  "review":"Read case notes",
+  "back":"Return to the finding",
+  "repeated":"Keep the original record",
+  "failure":"The name and the evidence don’t fit. Compare the ticket with the samples, then check who could reach the paper.",
+  "policy":{"site":"side_stubs_row","task":"Choose how to keep the back bench free","line":"Sela has money for a permanent notice press or an usher to keep the bench open. Which will it be?","choices":["Public notices · spare flax each dawn","Staffed bench · a place to rest"],"hint":"Choose a safeguard."},
+  "decisions":["The printers will leave spare flax at the back bench each dawn.","The usher has a warm seat for you at the back bench."],
+  "read":"Read the finding",
+  "collect":"Collect spare printer’s flax",
+  "spent":"More flax at dawn",
+  "supply":"flax",
+  "thanks":"The printer hands you the last bundle of flax."
+ }
+}

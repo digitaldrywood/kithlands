@@ -140,6 +140,7 @@ Scribe Vey needs a jury that can recognize a borrowed voice. Examine a speaking 
 | H07.08 | 5 | Loaned Faces | Match three masks to their owners by matching chips and repair marks. Return each to its hook. | A half-mask appearance |
 | H07.09 | 8 | An Appeal From the Vale | Collect a foreign deposition in Kingfisher Vale. Translate it through the room created in .06. | A visiting interpreter and a court seal decoration |
 | H07.10 | 10 | Counsel for the Mirror | Face the silver advocate. Identify the reflection that casts a shadow, shatter its plinth and defeat the exposed original. | An etched mirror buckler wall trophy |
+| H07.11 | 9 | The Price of the Back Row | Track a disputed ticket through Hartwood. Compare stamped halves with two controls, then support a finding with physical evidence. | Keep the bench free through public notices or an usher |
 
 ## H08 · Oren · Reedhart Treant · Moonfen Crossing
 
