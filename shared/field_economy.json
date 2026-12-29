@@ -346,7 +346,7 @@
     {"id":"aid_manual","name":"The Field Surgeon's Manual","icon":"bag","value":1,"description":"Expert First Aid manual. Buy from a merchant and bring it to your First Aid lesson."},
     {"id":"wolf_haunch","name":"Wolf haunch","icon":"food","value":1,"description":"Loot Briar Wolves along the road east of Kingfisher Camp."},
     {"id":"bat_wing","name":"Bat wing","icon":"food","value":1,"description":"Check fallen Mill Bats for wings along the mill road."},
-    {"id":"brook_skewer","name":"Brook trout skewer","icon":"food","value":1,"description":"Eat outside combat to restore 63% health over 10 seconds.","use":"Eat"},
+    {"id":"brook_skewer","name":"Brook trout skewer","icon":"food","value":1,"description":"Restore 63% health over 8 seconds outside combat. Fish for brook trout beside Kingfisher Camp.","use":"Eat"},
     {"id":"cider_rings","name":"Honeyed apple rings","icon":"food","value":1,"description":"Eat outside combat to restore 65% health and 10% mana over 10 seconds.","use":"Eat"},
     {"id":"roast_wings","name":"Roasted bat wings","icon":"food","value":1,"description":"Eat outside combat to restore 70% health over 8 seconds.","use":"Eat"},
     {"id":"squash_cakes","name":"Squash cakes","icon":"food","value":2,"description":"Eat outside combat to restore 70% health and 15% mana over 9 seconds.","use":"Eat"},
@@ -393,7 +393,7 @@
     {"id":"pumpkin_seed","name":"Squash seeds","icon":"crop","value":2,"description":"Plant in any open plot. Compost to save a seed at harvest."},
     {"id":"blossom_seed","name":"Moonblossom seeds","icon":"herb","value":3,"description":"Requires Farming 2. Grow moonblossom at home."},
     {"id":"sunroot_seed","name":"Sunroot seeds","icon":"herb","value":4,"description":"Requires Farming 3. Grow hard-to-find sunroot."},
-    {"id":"brook","name":"Brook trout","icon":"fish","value":3,"description":"A common river fish, best served with mint."}
+    {"id":"brook","name":"Brook trout","icon":"fish","value":3,"description":"Fish beside Kingfisher Camp. Land the second bite for another trout. Cook with mint for broth or grill a skewer at Cooking 25."}
   ],
   "effects":{
     "Harvest":{"power":3,"armor":2,"duration":200},
@@ -475,7 +475,7 @@
     {"id":"broth","name":"Mint broth · restore party","station":"cook","needs":{"brook":1,"mint":1},"output":"restore","profession":"Cooking","level":1},
     {"id":"ration","name":"Trail ration","station":"cook","needs":{"apple":1},"output":"ration","profession":"Cooking","level":1,"description":"Dry an apple for the road. Eat from Bags between fights to recover health."},
     {"id":"bandage","name":"Flax bandage","station":"craft","needs":{"flax":1},"output":"bandage","profession":"First Aid","level":1,"description":"Wind flax into a clean dressing. Use from Bags when you can avoid damage."},
-    {"id":"brook_skewer","name":"Brook trout skewer","station":"cook","needs":{"brook":1},"output":"brook_skewer","profession":"Cooking","level":2,"description":"Eat outside combat to restore 63% health over 10 seconds."},
+    {"id":"brook_skewer","name":"Brook trout skewer","station":"cook","needs":{"brook":1},"output":"brook_skewer","profession":"Cooking","level":2,"description":"Restore 63% health over 8 seconds outside combat. Fish for brook trout beside Kingfisher Camp."},
     {"id":"cider_rings","name":"Honeyed apple rings","station":"cook","needs":{"apple":1,"honey":1},"output":"cider_rings","profession":"Cooking","level":3,"description":"Eat outside combat to restore 65% health and 10% mana over 10 seconds."},
     {"id":"roast_wings","name":"Roasted bat wings","station":"cook","needs":{"bat_wing":1,"sage":1},"output":"roast_wings","profession":"Cooking","level":3,"description":"Eat outside combat to restore 70% health over 8 seconds."},
     {"id":"squash_cakes","name":"Squash cakes","station":"cook","needs":{"pumpkin":1,"sage":1},"output":"squash_cakes","profession":"Cooking","level":4,"description":"Eat outside combat to restore 70% health and 15% mana over 9 seconds."},

@@ -219,3 +219,48 @@ func TestMixedMealRecovery(t *testing.T) {
 		t.Fatal("mixed meal should replace only other food buffs", f.Buffs)
 	}
 }
+
+func TestSkewerRecoveryAcrossSaves(t *testing.T) {
+	for _, tc := range []struct {
+		name           string
+		seconds, eaten int
+	}{
+		{"new", 8, 2},
+		{"old-first-bite", 10, 1},
+		{"old-half-eaten", 10, 5},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			const id = "brook_skewer"
+			f := fresh(t)
+			total := (f.member(f.Progress, 0).MaxHP*63 + 50) / 100
+			f.Progress.HP[0] = 1
+			if tc.name == "new" {
+				f.give(id, 1)
+				f.startSupply(id)
+				f.advanceSupply(float64(tc.eaten) + .5)
+			} else {
+				f.Progress.HP[0] += total * tc.eaten / tc.seconds
+				f.RecoveryUse = &savedSupply{ID: id, Hero: f.Lineup[0], Origin: f.anchor(), Remaining: float64(tc.seconds-tc.eaten) - .5}
+			}
+			path := filepath.Join(t.TempDir(), "meal.json")
+			for n := tc.eaten; n < tc.eaten+2; n++ {
+				if err := f.save(path); err != nil {
+					t.Fatal(err)
+				}
+				var err error
+				f, err = testGame(t).newField(fieldShared, path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if f.supply.Duration != float64(tc.seconds) || f.supply.Remaining != float64(tc.seconds-n)-.5 || f.supply.ticks != n || f.count(id) != 0 || f.Progress.HP[0] != 1+total*n/tc.seconds {
+					t.Fatalf("after %d ticks, resumed %+v with HP %d and %d skewers", n, f.supply, f.Progress.HP[0], f.count(id))
+				}
+				f.advanceSupply(1)
+			}
+			f.advanceSupply(f.supply.Remaining)
+			if f.supply.id != "" || f.Progress.HP[0] != 1+total || f.count(id) != 0 {
+				t.Fatalf("meal did not finish exactly once, HP %d, stock %d", f.Progress.HP[0], f.count(id))
+			}
+		})
+	}
+}

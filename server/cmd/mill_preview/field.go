@@ -661,7 +661,7 @@ func (f *fieldSession) writeSave(path string, publish func(string, string) error
 	}()
 	saved := f.expedition
 	if a := f.supply; a.id != "" && a.Remaining > 0 {
-		saved.RecoveryUse = &savedSupply{Patient: a.patient, ID: a.id, Hero: a.hero, Origin: a.origin, Remaining: a.Remaining}
+		saved.RecoveryUse = &savedSupply{Patient: a.patient, ID: a.id, Hero: a.hero, Origin: a.origin, Remaining: a.Remaining, Duration: a.Duration}
 	}
 	if err = errors.Join(json.NewEncoder(tmp).Encode(saved), tmp.Close()); err != nil {
 		return err

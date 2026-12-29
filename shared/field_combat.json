@@ -4,7 +4,7 @@
     "ration":{"seconds":10,"percent":60,"starter":3},
     "water":{"seconds":10,"percent":70,"starter":2},
     "bandage":{"seconds":6,"percent":40,"cooldown":60},
-    "brook_skewer":{"seconds":10,"percent":63},
+    "brook_skewer":{"seconds":8,"legacySeconds":10,"percent":63},
     "cider_rings":{"seconds":10,"percent":65,"manaPercent":10},
     "red_pear":{"seconds":8,"percent":55,"manaPercent":20},
     "roast_wings":{"seconds":8,"percent":70},

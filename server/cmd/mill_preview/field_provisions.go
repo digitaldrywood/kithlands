@@ -42,6 +42,7 @@ type savedSupply struct {
 	ID, Hero  string
 	Origin    point
 	Remaining float64
+	Duration  float64 `json:"duration,omitempty"`
 }
 
 func (f *fieldSession) resumeSupply() {
@@ -52,6 +53,9 @@ func (f *fieldSession) resumeSupply() {
 	}
 	rule, ok := f.rules.Supplies[a.ID]
 	duration := float64(rule.Seconds)
+	if old := float64(rule.LegacySeconds); old > 0 && (a.Duration == 0 || a.Duration == old) {
+		duration = old
+	}
 	if !ok || a.Remaining <= 0 || a.Remaining > duration {
 		return
 	}
@@ -159,7 +163,8 @@ func (f *fieldSession) advanceSupply(dt float64) {
 		}
 		return
 	}
-	ticks := min(rule.Seconds, int(a.Duration-a.Remaining+1e-7))
+	seconds := int(a.Duration)
+	ticks := min(seconds, int(a.Duration-a.Remaining+1e-7))
 	if ticks <= a.ticks {
 		return
 	}
@@ -168,14 +173,14 @@ func (f *fieldSession) advanceSupply(dt float64) {
 		mana = rule.Percent
 	} else {
 		total := (f.member(f.Progress, i).MaxHP*rule.Percent + 50) / 100
-		f.restoreHealth(i, i, total*ticks/rule.Seconds-total*a.ticks/rule.Seconds, true, "")
+		f.restoreHealth(i, i, total*ticks/seconds-total*a.ticks/seconds, true, "")
 	}
 	if mana > 0 {
 		f.Mana[i] = min(fieldMaxMana, f.Mana[i]+float64(ticks-a.ticks)*fieldMaxMana*float64(mana)/(100*a.Duration))
 	}
 	a.ticks = ticks
 	f.dirty = true
-	if ticks == rule.Seconds {
+	if ticks == seconds {
 		if effect, ok := f.economy.Effects[rule.Buff]; ok && a.use == "Eat" {
 			f.clearFoodBuffs()
 			f.Buffs[rule.Buff] = f.Elapsed + f.boonDuration("Cooking", effect)

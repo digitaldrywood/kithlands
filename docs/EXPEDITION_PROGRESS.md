@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Brook trout on Resonance Ridge
+
+Fishing and Cooking now buy a shorter stop. [A level 9 hero opens Bags and eats on the ridge](proofs/expedition-supper-5rVNwriC/ridge.webp). Brook trout skewers restore 63% over eight seconds. In-progress meals retain their old duration, including after a second save. TestSkewerRecoveryAcrossSaves checked a new meal and two older saves.
+
+In TestFreshPantry a solo hero gathered and cooked four rations and four skewers in 54.2 simulated seconds. Four skewer breaks took 32 seconds versus 40 for four rations. The patrols varied between runs, so the difference in recovery time is the reliable comparison. No manual leveling hours credited.
+
 ## December 28 · Blackpine · A pair of cold feet
 
 After repairing the Ashfall nursery wall, help Nett carry kiln sweepings. Par’s three flues show which vents are open. Use the stove for a grate or a seed bench and revisit Ash to hear the consequences. [Browser checks](proofs/expedition-culvert-SfPvURLu/culvert.webp) show both outcomes, the flues, dialogue and reunion. Three fresh routes covering an unpledged Rook and two recruits took 102.0, 94.7 and 102.6 simulated seconds with zero downs. TestCulvertReturn checked the signed stove and vent state on reload. TestCulvertServices checked cooking restrictions and watering exclusions. Z01.28 brings the plan to 361 briefs. The new quest is level 3 and awards 18 base XP and three gold once.
