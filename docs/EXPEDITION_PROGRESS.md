@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Bellringer’s Cut first fight
+
+On arrival in the Ropewalk, retain the Vale archive and prepare the first fight’s shaders. Cold Chrome control and candidate peaks during the two hooks went from 148 and 279 ms to 72 and 86 ms. Arrival took 9.02 and 9.11 seconds respectively, with 26 MiB additional GPU process memory during combat. One warm reload peaked at 87.4 ms without another archive download. These are local samples with a remaining hitch. The 26 shader tests, TestWinchDefense, TestWinchRetreat and three TestWebBuild cases passed alongside data validation and balance-sim. Cold and warm captures are in docs/proofs/expedition-ropewalk-7kOb4ce4/arrival.webp.
+
 ## December 29 · Warden · Keep the hook away from the crew
 
 During One board wide, a hook that catches two unguarded party members now draws a wider net. Solo, spread and shield controls avoided the second strike. The staged crowded party triggered it. See docs/proofs/expedition-boarding-net-MmxzYWMN/boarding-net.webp. Four Warden origins passed. Earned solo and Auto trio replays still finished in 104.7 and 47.6 simulated seconds at 38% and 100% minimum health. The new penalty matters for poor positioning. Auto trio difficulty remains open.

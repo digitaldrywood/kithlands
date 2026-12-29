@@ -9,6 +9,7 @@ import (
 )
 
 type ropewalk struct {
+	Areas  []fieldRect
 	Quests []questDef
 }
 

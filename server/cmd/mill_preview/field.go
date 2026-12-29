@@ -845,8 +845,14 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 			return "", false
 		}
 		at := party.anchor()
-		if party.Contract == nil && slices.ContainsFunc(party.vale, func(area fieldRect) bool { return area.inside(at) }) {
-			return "vale", true
+		if party.Contract == nil {
+			here := func(area fieldRect) bool { return area.inside(at) }
+			if slices.ContainsFunc(party.secondToll.walk.Areas, here) {
+				return "ropewalk", true
+			}
+			if slices.ContainsFunc(party.vale, here) {
+				return "vale", true
+			}
 		}
 		for i := range party.storyDefs {
 			home := &party.storyDefs[i]

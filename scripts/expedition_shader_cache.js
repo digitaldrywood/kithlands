@@ -56,7 +56,18 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     return pair;
   }
 
-  function restore(s, data) {
+  function winchMaterial([code]) {
+    const flags = code.slice(0, 900);
+    if (code.includes("m_wing_lag") && code.includes("m_kiln_horn")) {
+      return flags.includes("#define DISABLE_LIGHTMAP") && !flags.includes("#define USE_INSTANCING");
+    }
+    if (!flags.includes("#define UV_USED")) return false;
+    if (code.includes("m_footprint")) return !flags.includes("#define COLOR_USED");
+    return code.includes("m_roughness_texture_channel") && !code.includes("m_texture_emission") &&
+      (flags.includes("#define MODE_UNSHADED") || !flags.includes("#define COLOR_USED"));
+  }
+
+  function restore(s, data, common) {
     const { blocks, pairs, programs } = data;
     if (!Array.isArray(blocks) || !Array.isArray(pairs) || !pairs.length || pairs.length > maxPairs) return;
     let total = 0;
@@ -74,7 +85,7 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
       if (total > maxTotal || !spatial(code)) throw Error();
       return code;
     }
-    const sources = pairs.map((pair) => {
+    let sources = pairs.map((pair) => {
       if (programs) {
         if (!Array.isArray(programs) || !Number.isInteger(pair)) throw Error();
         pair = programs[pair];
@@ -82,6 +93,10 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
       if (!Array.isArray(pair) || pair.length !== 2) throw Error();
       return pair.map(decode);
     });
+    if (common) {
+      sources = sources.filter((pair, i) => common.has(pairs[i]) || winchMaterial(pair) ||
+        pair[0].includes("m_mill_cut") || pair[0].includes("m_millrace") || pair[0].includes("m_dyed"));
+    }
     const gl = s.canvas.getContext("webgl2", { alpha: false, antialias: false, preserveDrawingBuffer: true });
     if (!gl || gl.isContextLost() || !gl.getExtension("KHR_parallel_shader_compile")) return;
     s.gl = gl;
@@ -110,8 +125,9 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
         sources.push(warning);
         s.turns.unshift(warning);
       }
-    } else if (s.origin === "vale") {
+    } else if (s.origin === "vale" || s.origin === "ropewalk") {
       s.turns = sources.filter(([code]) => code.includes("m_mill_cut") || code.includes("m_millrace"));
+      if (s.origin === "ropewalk") s.turns.unshift(...sources.filter(winchMaterial));
       s.turns.push(...sources.filter(([code]) =>
         (code.includes("m_texture_emission") && code.includes("m_roughness_texture_channel")) ||
         (code.includes("m_paint") && code.includes("m_dyed"))));
@@ -195,8 +211,10 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
         : await sharedSources(seed);
       if (!body || body.size > maxBytes || session !== s || s.drawing) return;
       const data = JSON.parse(await body.text());
-      if (data.origins && origin && Object.hasOwn(data.origins, origin)) data.pairs = data.origins[origin];
-      if (session === s && !s.drawing) restore(s, data);
+      const region = origin === "ropewalk" ? "vale" : origin;
+      const common = origin === "ropewalk" && data.origins?.vale ? new Set(data.pairs) : null;
+      if (data.origins && region && Object.hasOwn(data.origins, region)) data.pairs = data.origins[region];
+      if (session === s && !s.drawing) restore(s, data, common);
     } catch {
       release(s);
     }
@@ -309,11 +327,12 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     if (!s.turns?.length || s.gl.isContextLost()) return;
     const pending = new Map();
     const programs = [], reserve = [];
-    const limit = s.origin === "vale" ? 42 : 12;
+    const limit = s.origin === "vale" || s.origin === "ropewalk" ? 42 : 12;
     for (const [left, right] of s.turns) {
       const a = s.pending.get(left), b = s.pending.get(right);
       if (a?.length !== 1 || b?.length !== 1 || a[0].entry !== b[0].entry || a === b) continue;
       programs.push(a[0].entry);
+      if (s.origin === "ropewalk") reserve.push([left, right]);
       if (s.origin === "" && reserve.length < 2 && left.slice(0, 512).includes("#define DISABLE_LIGHT_SPOT") &&
           left.includes("m_natural_rock")) reserve.push([left, right]);
       pending.set(left, a);

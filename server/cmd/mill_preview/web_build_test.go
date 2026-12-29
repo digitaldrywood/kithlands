@@ -126,6 +126,8 @@ func TestWebBuildReturningPlayer(t *testing.T) {
 	}
 	store(`"vale"`)
 	camp := f.anchor()
+	f.warp(f.place(ropeDrum).point)
+	store(`"ropewalk"`)
 	f.warp(f.place("vault_exit").point)
 	store("''")
 	f.warp(camp)

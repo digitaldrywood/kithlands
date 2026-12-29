@@ -741,3 +741,39 @@ test("first NPC interaction prepares up to three matching portrait lights withou
     assert.notEqual(link(source, source + " "), gl.links[6]);
   }
 });
+
+test("Ropewalk uses the Vale archive and keeps its first fight ready across a local reload", async () => {
+  const gear = fragment + "\n#define UV_USED\nfloat m_roughness_texture_channel;";
+  const wing = fragment + "\nfloat m_wing_lag, m_kiln_horn;";
+  const mark = fragment + "\n#define UV_USED\nfloat m_footprint;";
+  const stages = [fragment, ...Array.from({ length: 43 }, (_, i) => fragment + "\nfloat m_mill_cut" + i), gear, wing, mark, fragment + "\nfloat unrelated;"];
+  const packed = gzipSync(JSON.stringify({
+    blocks: stages.flatMap(code => [code, code + " "]),
+    programs: stages.map((_, i) => [[i * 2], [i * 2 + 1]]),
+    pairs: [0],
+    origins: { vale: stages.map((_, i) => i) },
+  }));
+  const store = {
+    match: async () => store.response?.clone(),
+    put: async (_, response) => { store.response = response; },
+  };
+  let requests = 0;
+  for (let i = 0; i < 2; i++) {
+    const { gl, cache, link, deadlines } = startup(store, async () => {
+      requests++;
+      return new Response(packed);
+    });
+    await cache.start(gl.canvas, engine, pack, "1f".repeat(32), "ropewalk");
+    assert.equal(gl.links.length, i ? 43 : stages.length - 1);
+    assert.equal(link(fragment, fragment + " "), gl.links[0]);
+    await cache.finish(true);
+    assert.equal(gl.programs.size, 43);
+    const before = gl.links.length;
+    for (const source of [gear, wing, mark]) link(source, source + " ");
+    assert.equal(gl.links.length, before);
+    deadlines[0].run();
+    assert.equal(gl.programs.size, 4);
+    assert.equal(gl.live.size, 8);
+  }
+  assert.equal(requests, 1);
+});
