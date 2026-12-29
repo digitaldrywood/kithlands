@@ -16,6 +16,35 @@ type trialFittings struct {
 	proofs     string
 }
 
+func (c *campaign) compareMintFitting(q questDef, id string, choices []errandChoice, pick int) (int, string) {
+	c.t.Helper()
+	if choices[0].Slot != "main_hand" || q.Keepsake == nil {
+		return pick, ""
+	}
+	if id == "" {
+		id = c.f.Lineup[c.f.Leader]
+	}
+	kit := c.f.rewardLoadout(c.f.hero(id))
+	if kit.worn["main_hand"].ID != mintWeaponID {
+		return pick, ""
+	}
+	q.Companion = id
+	var better [2]bool
+	for i, choice := range choices {
+		item := c.f.keepsakeGear(q, q.Keepsake.Affixes[i])
+		change := c.f.comparison(item, &kit)
+		if item.Name != choice.Name || rewardComparison(change) != choice.Comparison {
+			c.fail("incorrect Mint comparison for " + q.ID)
+		}
+		c.t.Logf("Mint comparison %s · %s · %s", choice.Name, choice.Summary, choice.Comparison)
+		better[i] = c.f.requirement(item) == "" && bandImprovement(change)
+	}
+	if !better[pick] && better[1-pick] {
+		pick = 1 - pick
+	}
+	return pick, choices[pick].Comparison
+}
+
 func (p *pilgrimage) turnInFitting(q questDef, pick int) {
 	c := p.campaign
 	prior := c.f.Leader
@@ -63,10 +92,16 @@ func (p *pilgrimage) turnInFitting(q questDef, pick int) {
 	if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 {
 		c.fail("no fittings for " + q.ID)
 	}
+	pick, preview := c.compareMintFitting(q, hero, card.Errand.Choices, pick)
 	c.turn("reply:complete:" + q.ID + ":" + card.Errand.Choices[pick].ID)
 	paid := c.f.PaidQuests[q.ID]
 	if !c.f.done(q.ID) || paid.GearID == "" || hero != "" && paid.GearHeroID != hero {
 		c.fail("wrong recipient for " + q.ID + " wanted " + hero + " got " + paid.GearHeroID)
+	}
+	if preview != "" && !slices.ContainsFunc(c.v.Inventory, func(g fieldItem) bool {
+		return g.ID == paid.GearID && g.Change != nil && rewardComparison(g.Change) == preview
+	}) {
+		c.fail("Mint comparison changed on claim for " + q.ID)
 	}
 	if hero != "" && p.fittings.compare {
 		command := "wear_reward:" + q.ID + ":" + hero + ":" + paid.GearID

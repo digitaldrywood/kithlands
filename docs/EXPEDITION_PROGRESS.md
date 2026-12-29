@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Choose a fitting by comparing both rewards · #354
+
+The scripted solo crew always chose the Heron finish even when that gave up haste for ward. The revised pilot checks both visible comparisons and the item delivered. In TestEarnedMintWeapons/solo-orchard with the first talent path it wore the Mint commission for 905.2 seconds and the Fox reward for the final 291.1 seconds, finishing with no downs. Player choices and stats are unchanged.
+
 ## December 29 · Two rescues whose outcomes follow the crew · #354
 
 At the [Drydock crane](proofs/expedition-crane-QhHcLYHc/crane.webp), defend one worker or lift both. The solo double lift wiped without preparation and finished at 35% health when a ration staggered the defenders. The Auto trio took 44 versus 25 damage and the healer finished with 77.4 versus 100 mana. One smokehouse share depends on who survived. In [Oil for water](proofs/expedition-fitters-oJoIDVmA/fitters.webp), guide fitters through the crawlway or raise the grate. An iron wedge splits the wave. Rescued fitters can operate the low valve for A walking chord. TestKilnChoir, TestKilnChoirWipe, TestValveGrate, TestEarnedValveGrate, TestEarnedCrane and TestCraneRescue passed together. Headless browser checks covered both decisions and their follow-ups. The complete matched journeys are a separate check.
