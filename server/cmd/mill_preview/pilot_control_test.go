@@ -72,8 +72,16 @@ func (h *trialHandoffs) act(c *campaign) bool {
 		previous := f.Leader
 		state.attempted++
 		c.input(fieldCommand{Leader: &slot})
-		if !c.v.Combat || f.Leader != slot || c.v.Leader != slot {
+		if f.Leader != slot || c.v.Leader != slot {
 			c.fail("lost direct control of " + f.Lineup[slot])
+		}
+		if !c.v.Combat && e.HP <= 0 {
+			c.input(fieldCommand{Leader: &previous})
+			if f.Leader != previous || !f.allAutomatic() {
+				c.fail("lost handback after the last hit")
+			}
+			c.t.Logf("Fight ended during takeover of %s, retry in next fight", f.Lineup[slot])
+			return true
 		}
 		if _, ok := f.activeProfile(previous); !ok {
 			c.fail("no Auto tank")

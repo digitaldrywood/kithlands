@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Both routes pass party handoffs on the live trial build
+
+TestEarnedControlRoutes recorded a manual heal and automatic recovery on both paths. Islands took 1,160.9 simulated seconds with 79% minimum health and Orchard took 1,610.4 with 65%. A last hit during takeover now requires the correct leader and return to automation, then retries the manual action in another fight. TestMainOrchard passed solo and trio in 1,427.1 and 1,377.9 seconds. The regular Mac and browser builds and isolated trial were refreshed from 7a0f399f4. Only the trial allows levels 16 through 20. No human playtime recorded.
+
 ## December 29 · Orchard finale · Ring the empty siding or fight
 
 At the test trolley [choose the diversion or confront the thief](proofs/expedition-brakethief-fWew6AF3/brakethief.webp). A missed 14-second diversion permits another attempt. The earned return took 6.4 simulated seconds. In the level 19 solo fight, dodging the hook after missing the sweep left 18% health. Missing both attacks killed the hero. The graveyard control revived with weakness and completed the diversion. Both approaches reached level 20, with 19 additional kill XP on the fight path. The first browser run recommended a block that triggered a follow-up attack. Corrected the advice for those attacks and visually confirmed the move-clear cue, diversion timer and choice at 19. TestSlateSignal, TestSlateEdges, TestSlateResume, TestGuardHintChain and TestOverlappingGuard passed. Existing saves in the middle of the old sequence keep their route.

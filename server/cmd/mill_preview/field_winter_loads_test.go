@@ -153,11 +153,15 @@ func pilotWinterRoute(c *campaign, mode string, stopAtReeds bool) *pilgrimage {
 }
 
 func pilotWinterRules(c *campaign, mode string, stopAtReeds bool, rules string) *pilgrimage {
-	t := c.t
 	if c.f.hero(c.f.Lineup[c.f.Leader]).ClassID != "oath" {
 		pilotLesson(c)
 	}
 	pilotSupply(c)
+	return pilotWinterDeparture(c, mode, stopAtReeds, rules)
+}
+
+func pilotWinterDeparture(c *campaign, mode string, stopAtReeds bool, rules string) *pilgrimage {
+	t := c.t
 	p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "winter-loads.json"), bonds: 1, trialDir: rules, continuous: rules != ""}
 	if mode != "solo" {
 		for _, id := range []string{"rook", "mira"} {
