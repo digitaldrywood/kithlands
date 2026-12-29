@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Islands · Count experience and recovery across seven routes
+
+The 105 receipts in docs/proofs/expedition-island-cost-XhG8ttCo/receipts.csv exclude the arrival paper. Each of seven automated routes earned 8,325 quest XP and 154–179 other XP, or 97.9–98.2% from quests. On the direct trio course, rigging paid 630 XP for 32.9 simulated seconds and the light check paid 720 for 35.8. A separate 1,033.9 second trio replay needed eleven fights. Mira spent 86 mana healing 135 HP and regenerated all 86. She entered every fight full. Level gains raised both party HP and its maximum by 90. No healing was attributed to quest hand-ins. These measurements cover scripted routes and do not establish first-time human play duration.
+
 ## December 29 · Ferry · Prepare the chart under the crossing curtain
 
 Moved relief generation out of the first playable frame and grouped pier script loading. All 20 chart layers matched byte for byte. In a paired headless browser crossing the peak gap fell from 415 to 351 ms and the last gap from 395 to 185 ms. Total crossing time changed little, from 1,879 to 1,865 ms. Archive reload peaked at 339 ms versus 453 ms. The second crossing measured 81 ms versus 78 ms. A visible hitch remains. Verified headless atlas, climate, pump and pack retry checks and inspected browser arrival, reload and the saved Islands fight on the merged build.
