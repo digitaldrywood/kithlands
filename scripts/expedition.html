@@ -395,7 +395,27 @@ document.addEventListener('pointerlockchange', () => {
     }
 });
 window.addEventListener('blur', () => window.kithlandsLook(false));
+const pollKeys = new Set(['dx', 'dz', 'init', 'survey_rev']);
+function fieldPoll(url, body, sections, timeout, complete) {
+    if (document.hidden || !url.startsWith(fieldURL) || typeof XMLHttpRequest !== 'function') return false;
+    try {
+        const packet = JSON.parse(body);
+        if (packet.init !== false || !Object.keys(packet).every(key => pollKeys.has(key))) return false;
+        const request = new XMLHttpRequest();
+        request.open('POST', url);
+        request.setRequestHeader('Content-Type', 'application/json');
+        request.setRequestHeader('X-Field-Sections', sections);
+        request.setRequestHeader('X-Field-Compression', 'gzip');
+        request.timeout = timeout;
+        request.onloadend = () => complete(request.status, request.status === 200 ? request.responseText : '');
+        request.send(body);
+        return true;
+    } catch {
+        return false;
+    }
+}
 window.kithlandsStep = async (url, body, sections, timeout, complete) => {
+    if (fieldPoll(url, body, sections, timeout, complete)) return;
     if (body.includes('"action":"mount:ride:')) window.kithlandsShaderCache?.ride?.();
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeout);

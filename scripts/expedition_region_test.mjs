@@ -254,3 +254,60 @@ test("a 2.5 Mbps transfer or expired worker readiness keeps one direct download"
     assert.deepEqual(app.deadlines, mode === "expired" ? [10000] : []);
   }
 });
+
+test("visible movement polls decode compressed snapshots once and leave commands on keepalive", async () => {
+  const url = site + "/step?slot=3&pages=1";
+  const polls = [], actions = [], replies = [];
+  const env = {
+    document: { hidden: false },
+    location: { origin: site },
+    AbortController, Headers, Response, setTimeout, clearTimeout,
+    fetch: async (target, options) => {
+      actions.push({ target, ...options });
+      return new Response("saved");
+    },
+    XMLHttpRequest: class {
+      headers = new Headers();
+      open(method, target) {
+        this.method = method;
+        this.target = target;
+      }
+      setRequestHeader(key, value) { this.headers.set(key, value); }
+      send(body) {
+        this.body = body;
+        polls.push(this);
+      }
+    },
+  };
+  env.window = env;
+  const step = shell.slice(shell.indexOf("const pollKeys ="), shell.indexOf("const arrival ="));
+  runInNewContext(loader + step, env);
+  const move = { init: false, dx: 0.25, dz: -0.5, survey_rev: 4 };
+  const request = (data) => env.kithlandsStep(url, JSON.stringify(data), "5/abc", 12000, (...args) => replies.push(args));
+  for (const status of [503, 0, 200]) {
+    await request(move);
+    const poll = polls.at(-1);
+    assert.equal(poll.method, "POST");
+    assert.equal(poll.target, url);
+    assert.equal(poll.timeout, 12000);
+    assert.equal(poll.body, JSON.stringify(move));
+    assert.equal(poll.headers.get("Content-Type"), "application/json");
+    assert.equal(poll.headers.get("X-Field-Sections"), "5/abc");
+    assert.equal(poll.headers.get("X-Field-Compression"), "gzip");
+    Object.assign(poll, { status, responseText: "new" });
+    poll.onloadend();
+  }
+  assert.deepEqual(replies, [[503, ""], [0, ""], [200, "new"]]);
+  for (const extra of [{ init: true }, { leader: 0 }, { action: "spark" }, { future: false }]) {
+    await request({ ...move, ...extra });
+  }
+  env.document.hidden = true;
+  await request(move);
+  env.document.hidden = false;
+  env.XMLHttpRequest = undefined;
+  await request(move);
+  assert.equal(polls.length, 3);
+  assert.equal(actions.length, 6);
+  assert.ok(actions.every(a => a.keepalive && a.headers.get("X-Field-Compression") === "gzip"));
+  assert.deepEqual(replies.slice(3), actions.map(() => [200, "saved"]));
+});
