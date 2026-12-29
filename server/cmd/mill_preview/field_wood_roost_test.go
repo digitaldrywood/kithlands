@@ -177,6 +177,9 @@ func fightPeal(c *campaign, q questDef, lure, baffle int) {
 	if len(phases) != 2 || phases[1].WoundOnHit != (baffle == 1) {
 		c.fail("wrong lining")
 	}
+	if lure == 1 {
+		c.input(fieldCommand{Order: &fieldOrder{Mode: "party_profiles", Hero: c.f.Lineup[c.f.Leader], Switch: "auto"}})
+	}
 	start, kills := c.f.Elapsed, c.kills
 	c.turn("engage:" + clapperHound)
 	for n := 0; n < 660 && c.wipes == 0 && c.f.Marks[woodAlarm] > 0; n++ {
@@ -187,6 +190,10 @@ func fightPeal(c *campaign, q questDef, lure, baffle int) {
 					z = boss.AOEZ - boss.Radius - .45
 				}
 				c.input(fieldCommand{Go: true, point: point{c.f.anchor().X, z}})
+				continue
+			}
+			if c.v.Target == brassRoarer && c.f.foe(clapperHound) == nil && c.f.foe(rimHound) != nil && boss.Remaining <= 0 {
+				c.turn("engage:" + rimHound)
 				continue
 			}
 			c.fight()
