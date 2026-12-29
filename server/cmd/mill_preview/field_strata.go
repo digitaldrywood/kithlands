@@ -246,6 +246,7 @@ func (f *fieldSession) cutSeam(id string, turn int, op string) {
 	default:
 		return
 	}
+	f.filingsCut(id, op, ore)
 	delete(s.Open, id)
 	f.dirty = true
 }
@@ -279,6 +280,7 @@ func (f *fieldSession) miningFrame(v *fieldFrame) {
 			}
 		}
 		if f.hasProfession("Mining") {
+			f.filingsGuide(&c)
 			f.farmOffer(&c.farmPlay, site, r.Turn, v.Combat)
 		} else {
 			c.Board = false

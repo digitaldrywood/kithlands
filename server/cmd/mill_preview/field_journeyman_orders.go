@@ -127,6 +127,9 @@ func (f *fieldSession) checkTradeOrder(l *tradeOrder) error {
 	if l == &f.studiesB.supper.tradeOrder || l == &f.studiesB.aid.tradeOrder {
 		prior = l.Prior != "" && l.Rank == 3 && secondaryRequirement(l.Rank) == f.school.Ranks[1].Skill
 	}
+	if l == &f.miningLesson.Filings.tradeOrder {
+		prior = l.Prior == f.miningLesson.Quest.ID && r.Profession == f.miningLesson.Trade
+	}
 	if l == &f.studiesB.geode.tradeOrder {
 		prior = l.Prior == f.miningLesson.Quest.ID && r.Profession == f.miningLesson.Trade
 		output = r.fittedOutput != nil

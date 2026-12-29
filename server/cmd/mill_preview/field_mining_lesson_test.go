@@ -108,3 +108,66 @@ func TestMiningLesson(t *testing.T) {
 		})
 	}
 }
+
+func TestFilingsOrder(t *testing.T) {
+	f := fresh(t)
+	l := &f.miningLesson.Filings
+	q := orderTrial(t, f, "mining_lesson", l, &l.tradeOrder)
+	b := f.economy.Husbandry.Prospecting
+	resolve := func(id string, survey bool) {
+		t.Helper()
+		f.exposeSeam(id)
+		w := b.Deposits[id]
+		cut := f.Prospecting.Open[id]
+		grade, strain, choice := 0, b.Rich, "a"
+		if survey {
+			grade, strain, choice = w.Grade, f.seamLimit(), "b"
+		}
+		cut.Path = seamPath(t, w, cut.Pattern, grade, strain)
+		f.Prospecting.Open[id] = cut
+		f.cutSeam(id, cut.Turn, choice)
+		f.cutSeam(id, cut.Turn, choice)
+	}
+	f.Refill[l.Iron] = f.Elapsed + 30
+	f.Refill[l.Veins[0]] = f.Elapsed + 60
+	if rows := f.appendFilings(nil); len(rows) != 1 || rows[0].To != l.Veins[1] {
+		t.Fatal("no alternate when depleted")
+	}
+	resolve("silver", true)
+	resolve(l.Iron, true)
+	resolve(l.Veins[1], false)
+	if f.progress(q) != 0 {
+		t.Fatal("wrong survey or ore")
+	}
+	resolve(l.Iron, false)
+	resolve(l.Iron, false)
+	if f.progress(q) != 1 {
+		t.Fatal("duplicate sample")
+	}
+	f = reloadOrders(t, f)
+	l = &f.miningLesson.Filings
+	vein := l.Veins[0]
+	f.Prospecting.Mapped[vein] = true
+	n := f.count(b.Gem)
+	resolve(vein, true)
+	if f.count(b.Gem) != n || f.progress(q) != q.Goal || f.knowsPattern(l.pattern) {
+		t.Fatal("repeat survey or pattern leak")
+	}
+	f.warp(f.place(q.NPC).point)
+	if !f.questAction("quest:"+q.ID) || !f.knowsPattern(l.pattern) {
+		t.Fatal("handoff failed", f.Progress.Message)
+	}
+	f.warp(f.place(l.Quest.To).point)
+	goods := f.count(l.pattern.Output)
+	pulse(f, fieldCommand{Action: "make:" + l.Recipe})
+	if f.count(l.pattern.Output) != goods+1 || f.count(b.Gem) != n-1 {
+		t.Fatal("incorrect cost", f.Progress.Message)
+	}
+	if f.hasProfession(f.economy.Artificer) {
+		t.Fatal("mining granted enchanting")
+	}
+	f.Studies[f.Lineup[0]] = heroStudy{}
+	if f.canMake(l.pattern, l.pattern.Station) {
+		t.Fatal("abandoned trade can still file")
+	}
+}

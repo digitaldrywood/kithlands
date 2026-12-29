@@ -11,6 +11,7 @@ import (
 )
 
 type miningLesson struct {
+	Filings                                                      filingsOrder
 	Quest                                                        questDef
 	Trade, Training, Ore, Target, Mark, Question, Retry, Success string
 	Rank, Quantity                                               int
@@ -64,7 +65,7 @@ func (f *fieldSession) checkMiningLesson() error {
 			seen[id] = true
 		}
 	}
-	return nil
+	return f.checkFilings()
 }
 
 func (f *fieldSession) miningQuest() (questDef, bool) {
@@ -106,7 +107,7 @@ func (f *fieldSession) appendMiningLesson(book []questDef) []questDef {
 			}
 		}
 	}
-	return append(book, q)
+	return f.appendFilings(append(book, q))
 }
 
 func (f *fieldSession) miningOption(site fieldSite) (option, bool) {

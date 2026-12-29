@@ -23,6 +23,23 @@
     "benefit":"Iron ore ×2 · Split wedge ×1",
     "coda":"A smith bends the new hinge over the gate pin. The iron holds."
   },
+  "filings":{
+    "quest":{
+      "id":"hinge_file","name":"The last good file","npc":"warden","level":12,"icon":"ore","partyGuide":"Solo · Mining 2",
+      "description":"Elin • Hear that squeak? Our hinge is holding, but I wore the teeth off my file fitting it. I can make one more if you cut me a clean edge. Take a double cut of iron in Starfall Quarry. Then show me which way the grain runs in the crystal there, or in the amber at the barrow.",
+      "objective":"At Starfall Quarry, mine iron. In Garden › Mine keep strain at 4 or less and take two ore.",
+      "to":"smith","goal":2,"xp":42,"gold":6,
+      "readyLine":"See these bright little curls on the apron? Tip them into the tin. I used to have to break up a whole breastplate to get that much. You keep the ore. Try a piece of iron against rift glass at Emberforge.",
+      "returnNote":"Tell Elin at Hearthvale which way to cut the teeth. Keep your ore.",
+      "benefit":"Make Star filings at Emberforge. Reinforce gear or set a permanent socket with Enchanting."
+    },
+    "prior":"hinge_iron","recipe":"file_riftglass","rank":2,"iron":"iron","veins":["crystal","barrow"],
+    "training":"Relearn Mining, Blacksmithing or Enchanting in Crafting › Trades.",
+    "survey":"Mine Starfall crystal or barrow amber. In Garden › Mine reach the grade shown, then choose Survey.",
+    "rich":"Elin needs a double cut. Keep strain at 4 or less and choose Take Iron ore ×2.",
+    "grade":"Choose Survey for Elin. Taking the extra ore uses up this vein.",
+    "retry":"Try the other cut while this vein recovers. Keep your first haul."
+  },
   "trade":"Mining",
   "rank":1,
   "ore":"iron",

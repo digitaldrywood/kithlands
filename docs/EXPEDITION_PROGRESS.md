@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · TR07 · The last good file
+
+After the hinge lesson, a level 12 miner can earn [Star filings at Emberforge](proofs/expedition-filings-Thn2oRnC/forge.webp) without losing an item. Checked iron and rift glass, both survey orders, crafting, sockets and reinforcement. The earned level 14 solo took 100.5 simulated seconds for Starfall or Reinforce and 145.9 for Honeyglass. Against the Lamp Snuffer, Starfall cleared in 24.6 combat seconds at 55% minimum health and Honeyglass in 25.2 at 60%. All three survived. Seed and chime lessons passed alongside Mining.
+
 ## December 28 · H08.11 · When the Meadow Drains
 
 Wade behind two broods of mudfish and return an adult to the spring. Prior work on the grove alters the barriers. Recall resets the current group without losing a safe brood. Initial testing caught a path blocked by the keeper, overlapping meadow bounds, and another settlement prompt on top of the weir. Moved the keeper and weir and narrowed the meadow. Both earned routes passed in 106.9 and 107.8 simulated seconds, each awarding 96 XP. Checked the [flooded meadow, trout and night reed harvests](proofs/expedition-mudfish-kO6SBCcZ/weir.webp) in the browser. Verified bounds, short and long steps, recall, spacing and fishing interaction. The planner checks 407 briefs.

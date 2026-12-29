@@ -335,7 +335,7 @@
     }
   },
   "materials": [
-    {"id":"filings","name":"Star filings","icon":"ore","value":1,"description":"Salvage spare equipment to recover these fragments for sockets and upgrades."},
+    {"id":"filings","name":"Star filings","icon":"ore","value":1,"description":"Salvage spare gear or learn to file rift glass from Elin at level 12 with Mining 2. Use for upgrades or sockets."},
     {"id":"mint","name":"River mint","icon":"herb","value":2,"description":"Useful in medicine, weaving and cooking."},
     {"id":"flax","name":"Flax","icon":"crop","value":3,"description":"Harvested from planted beds. Strong cloth for trade or armor."},
     {"id":"ration","name":"Trail ration","icon":"food","value":0,"use":"Eat","description":"Eat between fights to restore 60% health over 10 seconds. Stay still until finished or at full health."},
