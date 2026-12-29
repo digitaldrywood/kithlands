@@ -1,0 +1,71 @@
+{
+ "shalerent":"wild",
+ "areas":[
+  {"id":"shoal_rent_rope","name":"Tanner’s walk","x":-82,"z":1461,"w":14,"d":5,"kind":"road","wild":true,"district":"shoals"},
+  {"id":"shoal_rent_punt","name":"Tally punt","x":-94,"z":1464,"w":14,"d":17,"kind":"clearing","wild":true,"district":"shoals"}
+ ],
+ "blocks":[],
+ "sites":[
+  {"id":"shoal_mirel","kind":"npc","name":"Mirel, lodging clerk","race":"fenn","prop":"npc","wild":true,"x":-24,"z":1450},
+  {"id":"toll_pier_shoal_tin","kind":"toll","name":"Vessa’s dinner tin","prop":"Planks","wild":true,"x":-46,"z":1478},
+  {"id":"toll_pier_shoal_pail","kind":"toll","name":"Odt’s well bucket","prop":"Planks","wild":true,"x":46,"z":1478},
+  {"id":"toll_pier_shoal_brand","kind":"toll","name":"Bonded barrel hoop","prop":"Planks","wild":true,"x":32,"z":1450},
+  {"id":"toll_pier_shoal_docket","kind":"toll","name":"Bed roll","prop":"Planks","wild":true,"x":12,"z":1458},
+  {"id":"toll_pier_shoal_anvil","kind":"toll","name":"Brass stamp block","prop":"Planks","wild":true,"x":-39,"z":1451},
+  {"id":"toll_pier_shoal_punt","kind":"toll","name":"Collector’s counterbook","prop":"Planks","wild":true,"x":-94,"z":1464}
+ ],
+ "patrols":[
+  {"id":"shoal_collector","name":"Bond collector","kind":"goblin","livery":"ab633f","x":-94,"z":1465,"to_x":-92,"to_z":1460,"level":16,"bonusHP":302,
+   "opener":{"name":"Weighted purse","warning":"Step out of the purse’s path. A hit or block brings the chain back.","windup":2.1,"reach":8,"radius":2.7,"impact":10,"recovery":1.6,"followOnBlock":true},
+   "followUp":{"name":"Chain haul","warning":"Get clear of the wide sweep. Spread out to protect the crew.","windup":2.1,"radius":3.65,"impact":8,"crowdPower":3}}
+ ],
+ "rent":{
+  "cases":[
+   {"id":"shoal_rent","npc":"shoal_mirel","level":16,"name":"Six dry beds","icon":"bag","xp":212,"gold":13,
+    "description":"Mirel • Den brought me the hoop from that barrel of tanning salt. It’s got one of my rent tags on it. I keep the beds here. What’s my stamp doing in her kitchen?",
+    "readyLine":"Vessa pawned the kitchen barrel to keep a roof over her boy. She asked the collector for plain salt in exchange. He took her rent and gave her the wrong barrel.",
+    "returnNote":"Bring the rent tag back to Mirel on the west quay.","benefit":"A hearing for the two shifts."},
+   {"id":"shoal_redress","npc":"shoal_mirel","level":16,"name":"A bed between shifts","icon":"bag","xp":269,"gold":18,
+    "description":"Mirel • We used to pay by the bed. Now Vessa pays when she lies down and Odt pays again when she gets up. I can call the two of them to give evidence, or you can take the collector’s account book off his punt.",
+    "readyLine":"I’ll tell Den who brought the wrong salt. I’ll tell her why, too.","returnNote":"Report the settlement to Mirel on the west quay.","benefit":"Put the recovered fees back into Shale Bank."}
+  ],
+  "guard":"shoal_collector",
+  "lead":"Mirel found a rent tag on our salt barrel. She’s west of the sick bay, by the beds.",
+  "witness":[
+   {"site":"toll_pier_shoal_tin","task":"Ask Vessa beside the west loft","line":"Vessa’s packed a lunch for her son. “I sleep in the sixth bed by the roof hatch. Odt hands me the key at dawn. I had to pawn the kitchen salt or the two of us would’ve been out in the rain.”","choices":["Check the number on her key"]},
+   {"site":"toll_pier_shoal_pail","task":"Ask Odt by the east well","line":"Odt hauls a bucket out of the well. “I get bed six at sunset. At dawn I dress and give Vessa the key. One day the collector came to the kitchen and swapped her barrel for a green one.”","choices":["Take a rubbing of his key"]}
+  ],
+  "roll":{"site":"toll_pier_shoal_docket","task":"Check bed six on the roll south of Den","line":"The roll lists six keys. Five beds cost a day’s rent apiece. For the sixth there’s a dawn fee and a dusk fee, both at the full rate.","choices":["Copy the two charges"]},
+  "proof":[
+   {"site":"toll_pier_shoal_brand","task":"Match the Kite papers against the bonded hoop","line":"Two names from the Kite Island papers sit beside a six on the hoop. Vessa signed for sunrise. Odt signed for sunset. A fresh tag covers the old charge for one full day.","choices":["Charge Vessa for taking Odt’s place","Show they pay twice for one bed"],"correct":1,"hint":"They sleep at different hours and each pays a full day’s rent."},
+   {"site":"toll_pier_shoal_anvil","task":"Match the Kite seal at the west stamp block","line":"The Kite Island seal has a split star. It fits the extra dusk fee exactly. The official day stamp on each of the other five tags has a whole star.","choices":["Challenge the forged dusk stamp","Challenge every day stamp"],"hint":"Only the extra fee bears the split star."}
+  ],
+  "theory":[
+   "Your papers can recover the double rent if both sleepers agree to testify. The tenants want their money spent on a night skiff.",
+   "Your seal can close the collector’s stamp shop without naming the tenants. The crew want to run the bench themselves."
+  ],
+  "appeal":{"site":"toll_pier_shoal_docket","task":"Choose how to contest the rent at the bed roll","line":"The book on the western punt contains the tenants’ signatures and the collector’s stamp. It could prove either case, but the collector will fight for it.","choices":["Use the evidence from Kite Island","Challenge the collector · Level 16"],"hint":"Return to the bed roll to change course."},
+  "change":{"site":"toll_pier_shoal_docket","task":"Change course at the bed roll","line":"The clerk has kept your place. You can still change course and come back later.","choices":["Continue the hearing","Change approach"],"hint":"The first findings remain on record."},
+  "pledges":[
+   {"site":"toll_pier_shoal_tin","task":"Ask Vessa to testify at the west landing","line":"“Put down when I actually sleep,” Vessa says. “Odt gives me the key when he sets off to fish at first light.”","choices":["Dawn until sunset","Sunset until dawn"],"hint":"Odt comes back at sunset."},
+   {"site":"toll_pier_shoal_pail","task":"Take Odt’s statement at the east landing","line":"“The clerk keeps charging me for the time I’m out on the water. Write when I give back that key and I’ll sign.”","choices":["He returns the key at sunset","He returns the key at dawn"],"correct":1,"hint":"He leaves for work in the morning."}
+  ],
+  "forgery":[
+   {"site":"toll_pier_shoal_brand","task":"Recover an official tag at the east hoop","line":"A whole star shines through a gap in the hoop. A split star sits on a loose slip over it. Mirel needs the original for comparison.","choices":["Preserve the loose slip alone","Ease off the hoop with both tags intact"],"correct":1,"hint":"Bring an original as well as the disputed tag."},
+   {"site":"toll_pier_shoal_anvil","task":"Make a public rubbing on the brass block","line":"A black rubbing would show every name on the back of the tags. Red chalk catches only the raised faces. The hearing agreed to leave the names out.","choices":["Rub just the two stars in red","Read out every name in black"],"hint":"Keep the names private."}
+  ],
+  "counter":{"site":"toll_pier_shoal_punt","task":"Defeat the collector by the west punt · change at bed roll","line":"A loose sheet covers the receipt for Vessa’s kitchen salt. Beneath it, a note in the collector’s own hand says he sent her the cheaper green barrel and pocketed the difference.","choices":["Take the counterbook and the receipt"]},
+  "bind":{"site":"toll_pier_shoal_anvil","task":"Check the counterbook against the original stamp","line":"A nick in the split star runs right through both sets of receipts. The collector signed the change in the margin. You can establish the double charge or invalidate his licence.","choices":["Seal both proofs for the hearing"]},
+  "blocked":"The collector guards the book. Fight him here, or change course at the bed roll beside Den.",
+  "leave":"Step away",
+  "decide":{"site":"toll_pier_shoal_docket","task":"Settle the case on the bed roll","line":"Mirel gives Vessa a clean barrel for Den. She sets your evidence on the bed roll. “Sign here. I’ll see the ruling carried out before the next shift.”","choices":["Repay the tenants · fund a night skiff","Revoke the licence · open the stamp bench"],"hint":"The counterbook supports either settlement."},
+  "endings":[
+   "The tenants hired a boat. It runs between Vessa’s dinner tin and Odt’s well bucket. The next watch can get home before the bed goes cold.",
+   "The crew put the stamp block back to work on the west quay. Bring a piece of spare iron and they’ll file it down for you."
+  ],
+  "rides":["Cross to Odt’s well bucket","Cross to Vessa’s dinner tin"],
+  "iron":"iron","filings":"filings","yield":2,
+  "work":"File one spare iron for two star filings",
+  "need":"The stamp bench takes one iron ore. Set aside enough for your other orders first."
+ }
+}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Shale Bank · two private level 16 assignments
+
+In Six dry beds and A bed between shifts the evidence changes whose case Mirel can hear. Taking the collector’s counterbook opens both rulings. The tenants can operate a night skiff or a bench that turns spare iron into filings. Earned solo runs took 139.1 seconds with testimony and 172.9 seconds with combat, reaching minimum health of 82% and 36%. Trios took 122.9 and 153.2 seconds, with minimum health of 100% and 88%. All four scripted routes passed. [Dinner tin and working stamp bench](proofs/expedition-shale-Fv6QsXGS/shale.webp). Moved the tables clear of arriving players. The plan checks 411 briefs.
+
 ## December 28 · Choose a weapon bearer · private levels 18–19
 
 Aster and Beryl can fit their one weapon to the chosen member of the party. Four automated TestBandFittingRoutes journeys reached 20 with zero downs. Rook wore the new weapon for 204–209 seconds and Mira for 430–435 seconds. A matched Coal Orchard pair of fights fell to 23% minimum health with Mira fitted versus 72% with Alden. Fitting a healer does not make an unattended trio safe. One island journey logged 15 rests with no HP or mana restored. Recovery balance remains open. [Browser fittings](proofs/expedition-weapon-LGBhAmFF/fit.webp).

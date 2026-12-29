@@ -25,6 +25,8 @@ const (
 )
 
 type tidalShoals struct {
+	rent *shaleRent
+
 	Yew       rescueYew
 	Muster    patrolMuster
 	Lightship lightshipDef
@@ -111,7 +113,10 @@ func (f *fieldSession) initShoals(dir string) error {
 		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
 		prev = q.ID
 	}
-	return f.mergeCoalBand("shoals", b)
+	if err := f.mergeCoalBand("shoals", b); err != nil {
+		return err
+	}
+	return f.initShaleRent(dir)
 }
 
 func (f *fieldSession) checkShoals() error {
@@ -162,6 +167,9 @@ func (f *fieldSession) checkShoals() error {
 		return err
 	}
 	if err := f.checkInquiry(); err != nil {
+		return err
+	}
+	if err := f.checkShaleRent(); err != nil {
 		return err
 	}
 	return f.checkLightship()
@@ -363,6 +371,9 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 				q.Coda = d.Cord[f.shoalIndex(shoalEvidence)] + " " + d.Prices[f.shoalIndex(shoalFreight)]
 			case 4:
 				q.Coda = d.Health[f.shoalIndex(shoalFreight)]
+				if !f.done(rentCase) {
+					q.Coda += " " + d.rent.Lead
+				}
 			case 19:
 				q.Coda = d.Shore.Giving[f.shoalIndex("tidal:relief")]
 			case 14:
@@ -389,7 +400,7 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return book
+	return f.rentBook(book)
 }
 
 func (f *fieldSession) shoalCurrent(site string) (int, int) {
@@ -469,6 +480,9 @@ func (f *fieldSession) packetProvisions(dock fieldSite, fallback string) string 
 func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.shoals
 	c.Quest, c.Question = d.Shoals.Name, site.Name
+	if f.rentCard(site.ID, c, add) {
+		return c
+	}
 	i, n := f.shoalCurrent(site.ID)
 	if i >= 0 {
 		s := f.shoalStep(i, n)
@@ -522,6 +536,10 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 
 func (f *fieldSession) shoalReply(site, verb string) {
 	f.detourHost = ""
+	if strings.HasPrefix(verb, "rent:") {
+		f.rentReply(site, verb)
+		return
+	}
 	if strings.HasPrefix(verb, "bind:") {
 		f.bindYew(site, verb)
 		return

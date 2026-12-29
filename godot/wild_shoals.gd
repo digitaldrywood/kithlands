@@ -224,9 +224,62 @@ static func _lightship(c) -> void:
 			c.rope(root + Vector3.UP * 10., Vector3(x, 1., -15.5 + j * 6.), .46, .048, ROPE)
 
 
+static func _rent(c, key: String) -> void:
+	if key == "pail":
+		for x in [-.74, .74]:
+			c.beam(Vector3(x, 0., 0.), Vector3(x, 2., 0.), .097, OAK)
+		c.slab(Vector3.UP * 1.93, Vector3(1.81, .16, .19), PINE)
+		c.beam(Vector3.UP * 1.28, Vector3.UP * 1.91, .028, ROPE)
+		c.arch(Vector3.UP * .91, .37, .044, .06, [METAL], 12)
+		c.beam(Vector3.UP * .36, Vector3.UP * .93, .29, PINE, .37, 12)
+		for h in [.45, .84]:
+			c.beam(Vector3.UP * h, Vector3.UP * (h + .05), .265 + h * .14, METAL, -1., 12)
+		c.beam(Vector3.UP * .93, Vector3.UP * .942, .317, BRINE, -1., 12)
+		return
+	if key == "brand":
+		_barrel(c, "cask")
+		c.arch(Vector3(0., .82, .63), .55, .085, .18, [BRASS], 16, TAU)
+		c.slab(Vector3(.26, 1.17, .78), Vector3(.32, .38, .075), RUST)
+		c.beam(Vector3(.26, 1.14, .8), Vector3(.26, 1.14, .85), .093, BRASS)
+		return
+	for x in [-.65, .65]:
+		for z in [-.39, .39]:
+			c.slab(Vector3(x, .45, z), Vector3(.13, .9, .13), OAK)
+	for i in 4:
+		c.slab(Vector3(0., .92, -.42 + i * .28), Vector3(1.78, .11, .268), PINE)
+	match key:
+		"tin":
+			c.slab(Vector3(-.33, 1.17, 0.), Vector3(.72, .4, .63), SEA)
+			c.slab(Vector3(-.33, 1.38, 0.), Vector3(.77, .079, .66), METAL)
+			c.arch(Vector3(-.33, 1.4, 0.), .151, .028, .054, [BRASS], 9)
+			c.beam(Vector3(.42, .98, 0.), Vector3(.42, 1.09, 0.), .17, SAIL, .29)
+			c.beam(Vector3(.42, 1.09, 0.), Vector3(.42, 1.117, 0.), .226, OAK)
+		"docket":
+			c.slab(Vector3.UP * 1.01, Vector3(1.33, .06, .77), SAIL)
+			for x in [-.66, .66]:
+				c.beam(Vector3(x, 1.07, -.47), Vector3(x, 1.07, .47), .107, ROPE)
+			for i in 6:
+				c.slab(Vector3(-.44 + i * .165, 1.05, 0.), Vector3(.031, .012, .55), OAK)
+			c.beam(Vector3(.42, 1.045, .22), Vector3(.42, 1.111, .22), .114, RUST)
+		"anvil":
+			c.slab(Vector3.UP * 1.14, Vector3(.77, .32, .64), METAL)
+			c.slab(Vector3.UP * 1.34, Vector3(.96, .11, .73), BRASS)
+			c.beam(Vector3.UP * 1.39, Vector3.UP * 1.72, .086, METAL)
+			c.beam(Vector3(-.67, 1.04, .51), Vector3(.37, 1.59, .49), .049, OAK)
+			c.beam(Vector3(.46, 1.39, .49), Vector3(.26, 1.77, .49), .127, BRASS)
+		"punt":
+			c.slab(Vector3.UP * 1.29, Vector3(1.31, .64, .87), OAK)
+			c.slab(Vector3.UP * 1.63, Vector3(1.37, .13, .92), SEA)
+			for x in [-.47, .47]:
+				c.slab(Vector3(x, 1.34, 0.), Vector3(.105, .77, .944), METAL)
+			c.slab(Vector3(0., 1.46, .49), Vector3(.23, .32, .093), BRASS)
+
+
 static func place(land, site: Dictionary) -> void:
 	var key: String = site.id.trim_prefix("toll_pier_shoal_")
 	var at := Vector3(site.x, 0., site.z)
+	if key in ["tin", "pail", "brand", "docket", "anvil", "punt"]:
+		at.z -= 1.35
 	at.y = land.footing.height(at)
 	var c := Carving.new(site.id)
 	if key == "wheel":
@@ -234,6 +287,8 @@ static func place(land, site: Dictionary) -> void:
 	elif key == "raft":
 		_landing(c)
 	match key:
+		"tin", "pail", "brand", "docket", "anvil", "punt":
+			_rent(c, key)
 		"yard", "mirror", "wheel", "steps", "mark":
 			_drydock(c, key)
 		"book", "cash":

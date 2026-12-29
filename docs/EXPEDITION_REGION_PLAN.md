@@ -208,6 +208,13 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.48 salt_press | Level 14 after .20 | Signal a relief crew to bring seven hands ashore or fight the linked watch for the list that proves their wages. Check the notice at the Moon Gate. | 220 XP, 19 gold and either a Seven-knot sash or three portions of sage-wrapped pike at the Moon Gate |
 | Z03.49 salt_stores | Level 13 after .13 | Return to the landing you passed over. Match its order by balancing two slings or recover the cooper’s handcart from a scavenger. Choose a daily share of food or water. | 167 XP, 16 gold |
 
+### Tidemarks · Shale Bank
+
+| Assignment | Requirement | Objective | Reward |
+| --- | --- | --- | --- |
+| Z03.50 shoal_rent | Level 16 after .35, trial only | Compare Vessa and Odt’s accounts with the bed roll. Trace the barrel hoop to a forged stamp or a double charge. | 212 XP, 13 gold |
+| Z03.51 shoal_redress | Level 16 after .50, trial only | Pursue the case your evidence supports or defeat the collector for both proofs. Fund the tenants’ night skiff or give the stamp bench to the crew. | 269 XP, 18 gold |
+
 ### Coal Orchard · Tip Yard and the leat
 
 | Assignment | Requirement | Objective | Reward |

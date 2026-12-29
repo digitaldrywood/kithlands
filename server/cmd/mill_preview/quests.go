@@ -1207,6 +1207,7 @@ func (f *fieldSession) evidenceStory(q questDef) questDef {
 
 func (f *fieldSession) questKill(e *foeState) {
 	f.diveKill(e.ID)
+	f.rentKill(e.ID)
 	f.houseKill(e.ID)
 	if e.ID == surveyGuardian && f.surveyKeeperActive() {
 		f.questItem("survey:keeper", 1)
