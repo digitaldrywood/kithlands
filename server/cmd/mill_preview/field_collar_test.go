@@ -8,10 +8,11 @@ import (
 )
 
 func TestCollarHunt(t *testing.T) {
-	for _, route := range []string{"guard", "help", "alarm"} {
+	for _, route := range []string{"guard", "help", "alarm", "pack", "pack retreat"} {
 		t.Run(route, func(t *testing.T) {
+			pack := route == "pack" || route == "pack retreat"
 			start := fresh
-			if route == "help" {
+			if route == "help" || pack {
 				start = marchingTrio
 			}
 			f := start(t)
@@ -49,6 +50,17 @@ func TestCollarHunt(t *testing.T) {
 				if c.f.Marks[chainHelp] != 1 || c.f.Mana[c.f.Leader] >= mana {
 					t.Fatal("no aid cost")
 				}
+			} else if pack {
+				pierChoice(c, chainGate, ":pair")
+				if c.f.foe(chainSlinger) != nil || c.f.foe(chainHound) != nil {
+					t.Fatal("pack engaged during briefing")
+				}
+				if route == "pack" {
+					savePressure(&pilgrimage{campaign: c, continuous: true}, "pack-brief")
+				}
+				replyPier(c, chainGate, ":back")
+				replyPier(c, chainGate, ":pair")
+				replyPier(c, chainGate, ":pack")
 			} else {
 				pierChoice(c, chainGate, ":open")
 			}
@@ -57,8 +69,11 @@ func TestCollarHunt(t *testing.T) {
 			if c.f.foe(chainHound) == nil || c.f.Marks[q.Event] != 2 {
 				t.Fatal("missing hound")
 			}
+			if pack != (c.f.foe(chainSlinger) != nil) {
+				t.Fatal("wrong pack after reload")
+			}
 			choice := "Oak"
-			if route == "alarm" {
+			if route == "alarm" || route == "pack retreat" {
 				c.input(fieldCommand{Go: true, point: c.f.place(chainPost).point})
 				for range 80 {
 					if c.v.Combat {
@@ -103,15 +118,33 @@ func TestCollarHunt(t *testing.T) {
 					t.Fatal("no chain warning")
 				}
 
-				for range 120 {
+				if pack {
+					choice = c.f.secondToll.collar.Pack.Affix
+					if skiv := c.f.foe(chainSlinger); skiv == nil || !skiv.Chasing {
+						t.Fatal("Skiv did not join")
+					}
+					savePressure(&pilgrimage{campaign: c, continuous: true}, "pack-windup")
+				}
+				reloaded := false
+				for range 230 {
 					if !c.v.Combat || c.wipes > 0 {
 						break
 					}
 					c.fight()
+					if pack && !reloaded && (c.f.Marks[chainPack] == packHoundLeft || c.f.Marks[chainPack] == packSkivLeft) {
+						p.checkpoint("One left")
+						reloaded = true
+						if c.f.Marks[q.Event] != 2 || (c.f.foe(chainSlinger) == nil) == (c.f.foe(chainHound) == nil) {
+							t.Fatal("lost half-clear")
+						}
+					}
+				}
+				if pack && !reloaded {
+					t.Fatal("no half-clear")
 				}
 				t.Logf("party %d • %.1fs • %d%% low • %d downs", c.f.Progress.Size, c.f.Elapsed-startTime, c.low, c.downs)
 			}
-			if c.f.foe(chainHound) != nil || c.f.Marks[q.Event] != q.Goal {
+			if c.f.foe(chainSlinger) != nil || c.f.foe(chainHound) != nil || c.f.Marks[q.Event] != q.Goal {
 				t.Fatalf("unresolved hunt %s", c.f.Progress.Message)
 			}
 			p.checkpoint("Road safe")

@@ -811,9 +811,8 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	}
 	stage := f.frontierStage()
 	showSupply := f.recoverSupply(e, &p)
-	if e.ID == chainHound && !f.collarDormant(e.ID) {
-		f.questItem(f.secondToll.collar.Quest.Event, 1)
-		trailNotice = f.secondToll.collar.Won
+	if (e.ID == chainHound || e.ID == chainSlinger) && !f.collarDormant(e.ID) {
+		trailNotice = f.collarDefeat(e.ID)
 	}
 	f.reedDrop(e.ID, &p)
 	f.roostDrop(e.ID, &p)

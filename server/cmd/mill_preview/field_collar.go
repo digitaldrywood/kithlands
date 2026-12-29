@@ -10,16 +10,30 @@ import (
 )
 
 const (
-	chainPrefix = "toll_pier_chain_"
-	chainLinks  = chainPrefix + "links"
-	chainGate   = chainPrefix + "gate"
-	chainPost   = chainPrefix + "post"
-	chainHound  = "chain_hound"
-	chainAlarm  = "collar:alarm"
-	chainHelp   = "collar:nell"
+	chainPrefix  = "toll_pier_chain_"
+	chainLinks   = chainPrefix + "links"
+	chainGate    = chainPrefix + "gate"
+	chainPost    = chainPrefix + "post"
+	chainHound   = "chain_hound"
+	chainSlinger = "chain_slinger"
+	chainPack    = "collar:pack"
+	chainAlarm   = "collar:alarm"
+	chainHelp    = "collar:nell"
+)
+
+const (
+	packClosed = iota
+	packOffer
+	packOpen
+	packHoundLeft
+	packSkivLeft
+	packWon
 )
 
 type collarHunt struct {
+	Pack struct {
+		Ask, Clue, Start, Back, Armed, Hunt, HoundLeft, SkivLeft, Won, Affix string
+	}
 	Brace                                                                             int
 	cast                                                                              string
 	Quest                                                                             questDef
@@ -59,12 +73,26 @@ func (f *fieldSession) checkCollar() error {
 	if i < 0 {
 		return fmt.Errorf("invalid collar hound")
 	}
-	d.cast = f.world.Patrols[i].Opener.Name
+	hound := f.world.Patrols[i]
+	b := d.Pack
+	if slices.Contains([]string{b.Ask, b.Clue, b.Start, b.Back, b.Armed, b.Hunt, b.HoundLeft, b.SkivLeft, b.Won, b.Affix}, "") || d.Quest.Keepsake == nil || slices.Contains(d.Quest.Keepsake.Affixes, b.Affix) || !slices.ContainsFunc(f.economy.Affixes, func(a itemAffix) bool { return a.Name == b.Affix }) {
+		return fmt.Errorf("invalid collar pack reward or instructions")
+	}
+	if !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
+		return p.ID == chainSlinger && p.Level == hound.Level+1 && p.Group != "" && p.Group == hound.Group && p.dist(hound.point) <= min(p.AssistRange, hound.AssistRange) && p.dist(f.place(chainGate).point) > 14 && p.Opener != nil && p.Opener.VolleyBeyond > 0 && p.FollowUp != nil
+	}) {
+		return fmt.Errorf("invalid collar pack")
+	}
+	d.cast = hound.Opener.Name
 	return f.registerSaltFitting(d.Quest, d.Slot, "waist")
 }
 
 func (d *collarHunt) validateMarks(m map[string]int) error {
 	n, a, h := m[d.Quest.Event], m[chainAlarm], m[chainHelp]
+	pack := m[chainPack]
+	if pack < packClosed || pack > packWon || pack != packClosed && h != 0 || pack == packOffer && n != 1 || pack >= packOpen && pack < packWon && n != 2 && a == 0 || pack == packWon && (n != d.Quest.Goal || a != 0) {
+		return fmt.Errorf("invalid collar pack progress")
+	}
 	if n < 0 || n > d.Quest.Goal || a < 0 || a > 1 || h < 0 || h > 1 || a > 0 && n != d.Quest.Goal || h > 0 && n < 2 || n > 0 && m["accepted:"+d.Quest.ID] == 0 && m["done:"+d.Quest.ID] == 0 {
 		return fmt.Errorf("invalid collar hunt progress")
 	}
@@ -83,10 +111,24 @@ func (f *fieldSession) collarBook(book []questDef) []questDef {
 	case 2:
 		q.To, q.Objective = chainPost, d.Hunt
 		q.Description = d.Armed
+		switch f.Marks[chainPack] {
+		case packOpen:
+			q.Objective, q.Description = d.Pack.Hunt, d.Pack.Armed
+		case packHoundLeft:
+			q.Objective = d.Hunt
+		case packSkivLeft:
+			q.Objective, q.Description = d.Pack.SkivLeft, d.Pack.Armed
+		}
 	case q.Goal:
 		if f.Marks[chainAlarm] != 0 {
 			q.Quality, q.Keepsake, q.XP, q.Gold = 0, nil, d.SafeXP, d.SafeGold
 			q.Benefit, q.ReturnNote, q.ReadyLine, q.Coda = d.Safer, d.Back, d.Safe, d.Relief
+		}
+		if f.Marks[chainPack] == packWon {
+			k := *q.Keepsake
+			k.Affixes = append(slices.Clone(k.Affixes), d.Pack.Affix)
+			q.Keepsake = &k
+			q.ReadyLine = d.Pack.Won
 		}
 		q.To, q.Objective = q.NPC, q.ReturnNote
 	}
@@ -107,12 +149,24 @@ func (f *fieldSession) collarCard(site string, c *councilCard, add func(string, 
 		add("follow", d.Follow)
 	case site == chainGate && (n == 1 || n == 2):
 		c.Clue, c.Question = d.Gate, d.Hunt
+		if f.Marks[chainPack] == packOffer {
+			c.Clue, c.Question = d.Pack.Clue, d.Pack.Hunt
+			add("pack", d.Pack.Start)
+			add("back", d.Pack.Back)
+			return c
+		}
 		if n == 1 {
 			add("open", d.Open)
 			s := f.readiness(f.ability(f.tacticSkill("mend")))
 			if s.Learned && s.Owner == f.Leader && !s.Locked && s.Remaining <= 0 && !f.channeling(s.Owner) {
 				c.Clue += " " + d.Assist
 				add("help:"+f.Lineup[s.Owner], fmt.Sprintf(d.Heal, s.Name, s.Cost))
+			}
+			add("pair", d.Pack.Ask)
+		} else if f.Marks[chainPack] >= packOpen && f.Marks[chainPack] != packHoundLeft {
+			c.Clue, c.Question = d.Pack.Armed, d.Pack.Hunt
+			if f.Marks[chainPack] == packSkivLeft {
+				c.Question = d.Pack.SkivLeft
 			}
 		} else {
 			c.Clue = d.Armed
@@ -127,6 +181,14 @@ func (f *fieldSession) collarCard(site string, c *councilCard, add func(string, 
 func (f *fieldSession) collarReply(verb string) {
 	d := &f.secondToll.collar
 	q := d.Quest
+	switch verb {
+	case "pair":
+		f.questItem(chainPack, 1)
+		return
+	case "back":
+		f.questItem(chainPack, -1)
+		return
+	}
 	f.detourHost = ""
 	switch verb {
 	case "follow":
@@ -141,7 +203,11 @@ func (f *fieldSession) collarReply(verb string) {
 		f.questItem(q.Event, 1)
 		f.revivePatrol(chainHound)
 		f.Progress.Message = d.Armed
-		if strings.HasPrefix(verb, "help:") {
+		if verb == "pack" {
+			f.questItem(chainPack, 1)
+			f.revivePatrol(chainSlinger)
+			f.Progress.Message = d.Pack.Armed
+		} else if strings.HasPrefix(verb, "help:") {
 			s := f.readiness(f.ability(f.tacticSkill("mend")))
 			f.spendMana(s.Owner, float64(s.Cost))
 			f.startCooldown(s)
@@ -151,17 +217,43 @@ func (f *fieldSession) collarReply(verb string) {
 	}
 }
 
+func (f *fieldSession) collarDefeat(id string) string {
+	d := &f.secondToll.collar
+	line := d.Won
+	switch pack := f.Marks[chainPack]; pack {
+	case packOpen:
+		if id == chainHound {
+			f.questItem(chainPack, packSkivLeft-pack)
+			return d.Pack.SkivLeft
+		}
+		f.questItem(chainPack, packHoundLeft-pack)
+		return d.Pack.HoundLeft
+	case packHoundLeft, packSkivLeft:
+		f.questItem(chainPack, packWon-pack)
+		line = d.Pack.Won
+	}
+	f.questItem(d.Quest.Event, 1)
+	return line
+}
+
 func (f *fieldSession) collarDormant(id string) bool {
-	return id == chainHound && f.Marks[f.secondToll.collar.Quest.Event] != 2
+	if id != chainHound && id != chainSlinger {
+		return false
+	}
+	if f.Marks[f.secondToll.collar.Quest.Event] != 2 {
+		return true
+	}
+	pack := f.Marks[chainPack]
+	if id == chainSlinger {
+		return pack != packOpen && pack != packSkivLeft
+	}
+	return pack == packSkivLeft
 }
 
 func (f *fieldSession) hideCollarHound() {
-	if !f.collarDormant(chainHound) {
-		return
-	}
 	for i := range f.Foes {
 		e := &f.Foes[i]
-		if e.ID == chainHound {
+		if f.collarDormant(e.ID) {
 			if e.HP > 0 {
 				e.disengage()
 			}
@@ -169,7 +261,6 @@ func (f *fieldSession) hideCollarHound() {
 			if f.Target == e.ID {
 				f.Target = ""
 			}
-			return
 		}
 	}
 }

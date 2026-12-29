@@ -11,9 +11,12 @@
     {"id":"toll_pier_chain_post","name":"Charcoal post","kind":"toll","prop":"Planks","wild":true,"x":-37,"z":304}
   ],
   "patrols":[
-    {"id":"chain_hound","kind":"wolf","level":8,"name":"Rattlejaw","livery":"db813d","x":-37,"z":300,"to_x":-37,"to_z":300,"bonusHP":66,
+    {"id":"chain_hound","kind":"wolf","level":8,"name":"Rattlejaw","livery":"db813d","x":-37,"z":300,"to_x":-37,"to_z":300,"bonusHP":66,"group":"pound","assistRange":10,
       "opener":{"name":"Dragging chain","reach":8,"windup":2.7,"travel":0.45,"radius":2.7,"impact":8,"recovery":0.7,"warning":"Block or dodge by the post to stun."},
-      "followUp":{"name":"Chain recoil","windup":2,"radius":3.1,"impact":10,"warning":"Get clear! The chain is whipping back."}}
+      "followUp":{"name":"Chain recoil","windup":2,"radius":3.1,"impact":10,"warning":"Get clear! The chain is whipping back."}},
+    {"id":"chain_slinger","kind":"goblin","level":9,"name":"Skiv the riveter","livery":"ab4330","x":-33,"z":302,"to_x":-33,"to_z":302,"bonusHP":165,"group":"pound","assistRange":10,
+      "opener":{"name":"Kiln burst","cue":"bolt","reach":12,"windup":2.35,"radius":3.65,"impact":13,"crowdPower":4,"recovery":1.55,"volleyBeyond":2,"warning":"Interrupt or get within 2 m to stop the second shot."},
+      "followUp":{"name":"Hot rivets","cue":"scatter","windup":1.9,"radius":3.5,"impact":12,"crowdPower":4,"warning":"Rivets on the farthest ally. Move apart!"}}
   ],
   "quest":{"id":"hind_collar","name":"The collar in the ash","level":8,"after":"hind_pact","npc":"hind_counter","xp":84,"gold":8,"icon":"armor","quality":2,
     "description":"Leora • The doe we freed came back with a length of chain in her antlers. Hear those two notes? I made that bell for my sister Hesta. She went south with the charcoal wagons. Look for the broken end by the ford. If her hound got loose, come back with his collar or warn the drovers off the trail.",
@@ -30,14 +33,26 @@
   "assist":"Heal my wrist and I can catch his first chain after it lands.",
   "saved":"Hesta can catch his chain. Meet Rattlejaw by the post.",
   "armed":"Run south past Hesta if you need to pull back. Try again or hang the warning bell here.",
-  "hunt":"Face Rattlejaw at the charcoal post",
+  "hunt":"Rattlejaw at the post",
   "retreat":"Hang the warning bell · no belt",
-  "alarm":"The wagons take the long road. Rattlejaw keeps the pound. The belt stays with Hesta.",
+  "alarm":"The wagons take the long road. Hesta hangs the belt on a nail by the gate.",
   "back":"Report the warning to Leora",
   "safe":"The bell rang twice at dusk. Hesta’s wagon went round by the ridge with the others.",
   "relief":"Leora puts down her sewing. “That was Hesta whistling outside. She’s home.”",
   "safer":"Road closed · no belt",
   "safeXP":28,"safeGold":3,
+  "pack":{
+    "ask":"Hard · Who cut the chain?",
+    "clue":"Skiv cut it. He wants the ash pound for his carts. Open the east gate too and he’ll fire on us. Interrupt him or get within 2 m to stop his second shot. Beat both for a Kingfisher belt option with power and armor.",
+    "start":"Face both · Lv 9 group hunt",
+    "back":"Keep the east gate shut",
+    "armed":"Skiv east, hound north. Get within 2 m of Skiv or interrupt to prevent a second shot. Flee south to retry or ring the bell.",
+    "hunt":"Defeat Skiv and Rattlejaw",
+    "houndLeft":"Skiv drops his tongs. Stop Rattlejaw.",
+    "skivLeft":"Hesta has the collar. Stop Skiv.",
+    "won":"Hesta pockets Skiv’s rivets. Ask Leora for the Kingfisher finish.",
+    "affix":"Kingfisher"
+  },
   "brace":75,"postRadius":3.5,"stun":4.5,
   "guarded":"You pin the chain underfoot. Strike now!",
   "snared":"The chain coils round the post. Strike now!",

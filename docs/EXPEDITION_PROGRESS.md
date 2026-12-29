@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Skiv and Rattlejaw · #354
+
+Hesta can open both gates for an optional group hunt. [The warning and two attacks](proofs/expedition-chain-f6KNNZvA/chain.webp) show how to stop Skiv’s second shot. The staged trio reached 42% minimum health and returned without a down. TestCollarHunt, TestCollarCounterplay and TestEarnedCollar passed. On ea29332dc TestEarnedControlRoutes passed both private level 20 roads with manual takeovers. Lightship took 1,219.5 simulated seconds with 68% minimum health and Orchard 1,625.3 with 65%. See [the first 28 solo timing results](https://github.com/digitaldrywood/kithlands/issues/354#issuecomment-8199041844) for the travel and spending concerns.
+
 ## December 29 · The noon boat · Z01.36–39 · #346
 
 Elka’s four jobs carry the hearing verdict to the river. Follow the [planks and choose the confrontation](proofs/expedition-noon-fhHJrxbk/noon.webp). Both uninterrupted TestPilotNoon routes passed with earned saves, as did recovery, the Winch, the hearing and legacy trial copy tests. Chromium showed the free crossing after the final claim. Work now concentrates on the two roads from the Mint to 20.
