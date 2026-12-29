@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Keep the second line inside quest buttons · #346
+
+[Before and after](proofs/expedition-replies-qMKWBxHM/replies.webp) use the same long reply from the nursery draft. The new quest sheet test failed against the prior renderer, then passed desktop, portrait and landscape on the replacement. The browser also passed the saved homeland reload and the Mac app passed headless creation through first quest and reload.
+
 ## December 29 · Which boat gets the water · #346
 
 Fenn can [inspect the labels](proofs/expedition-manifest-Ylaqmmo7/manifest.webp) at the quay or dispatch the water immediately. A daily purchase from Bram now brings reef cordial or tide broth according to that decision. Both fresh founders reached Bram, bought the provision and reloaded. The gifts restore mana or health over six seconds and cannot be sold for profit. The five integration tests passed including full equipment bags, which still have room for supplies.

@@ -324,8 +324,9 @@ func _leads(replies: Array, y: float, pending: bool, heading := "Track a lead") 
 		if preview:
 			bottom = _reward_text(button, preview, 42, bottom, BODY - 46, 15, GOLD)
 		else:
-			button.get_child(-1).position.y = 12.
-			bottom = 43.
+			var padding := maxf(0., (43. - bottom) * 0.5)
+			button.get_child(-1).position.y += padding
+			bottom = maxf(43., bottom)
 		button.size = Vector2(BODY + 10, bottom + 5)
 		y += button.size.y + 4
 	return y

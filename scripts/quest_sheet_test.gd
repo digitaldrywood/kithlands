@@ -495,6 +495,7 @@ func _service(council, orders: Array) -> void:
 		}
 		for i in service.choices.size():
 			card.replies.append({"id": "practice:%s:%d" % [id, i], "label": service.choices[i]})
+		card.replies[0].label += " · Follow the prints and choose a stone for your charm"
 		council.refresh({"council": card.duplicate(true), "level": 2})
 		council.show_dialogue()
 		council._process(1.)
@@ -504,6 +505,9 @@ func _service(council, orders: Array) -> void:
 			sheet.layout(view, view.x < 1000)
 			assert(Rect2(Vector2.ZERO, view).encloses(Rect2(sheet.position, sheet.size * sheet.scale)))
 			assert(not sheet.lead_buttons[0].get_rect().intersects(sheet.lead_buttons[1].get_rect()))
+			for button in sheet.lead_buttons:
+				for label in button.get_children():
+					assert(label.position.y + label.get_minimum_size().y <= button.size.y)
 		await _proof(id + "-hint")
 		var index := int(service.correct)
 		sheet.lead_buttons[index].pressed.emit()
