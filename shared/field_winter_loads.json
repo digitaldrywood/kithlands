@@ -27,7 +27,7 @@
       "opener":{"name":"Stolen flare","cue":"bolt","warning":"Interrupt or dodge the flare. A block scatters sparks.","reach":7,"windup":2.5,"radius":2.7,"impact":6,"followOnBlock":true,"recovery":1.6},
       "followUp":{"name":"Burning pitch","cue":"scatter","warning":"Get out of the pitch to avoid a wound.","windup":2.2,"radius":3.4,"impact":6,"woundOnHit":true}},
     {"id":"load_dray_2","name":"Avalanche hound","kind":"wolf","level":9,"x":-62,"z":400,"to_x":-62,"to_z":400,"livery":"d5d5e8","bonusHP":370,
-      "trap":{"braceBelow":65,"bracePercent":50,"opener":{"name":"Cornice crack","warning":"Leave the snow ring and spread out.","windup":2.4,"radius":3,"impact":6,"crowdPower":4},"followUp":{"name":"Slab fall","warning":"Interrupt the second strike or dodge. The hound braces below 65% health.","windup":2.1,"radius":3.5,"impact":7,"crowdPower":4,"woundOnHit":true}}}
+      "trap":{"counterOnBrace":true,"counterThreats":2,"braceBelow":65,"bracePercent":50,"opener":{"name":"Cornice crack","warning":"Interrupt to stop the slab, or leave the ring.","windup":2.4,"radius":3,"impact":6,"crowdPower":4},"followUp":{"name":"Slab fall","warning":"Dodge or interrupt to avoid a wound.","windup":2.1,"radius":3.5,"impact":7,"crowdPower":4,"woundOnHit":true}}}
   ],
   "reset":"The load slipped. Return to the rig and pick a load to try again.",
   "jobs":[
@@ -35,29 +35,29 @@
       "description":"Tobel • I took a cart of fuel up to Starfall last night. It burned out before midnight. The hospice had to put everyone in one room. I want coke from the east sieve, past the furnace jellies. Rake the top layer if you’re alone. Open the whole hopper and the breaker comes running too.",
       "readyLine":"Hear that ring? Good hard coke. Yesterday’s load was soaked through. I know which pump to blame.",
       "returnNote":"Deliver dry coke to Tobel in northern Cinder Yard.","benefit":"One iron ore for a small load, two for a full one."},
-      "item":"iron","foes":["load_sieve_1","load_sieve_2"],
+      "item":"iron","secondDelay":1.85,"foes":["load_sieve_1","load_sieve_2"],
       "step":{"site":"toll_pier_load_sieve","task":"Reclaim coke from the sieve east of Cinder Yard.","line":"Kiln scum bubbles beneath the screen. Interrupt its boil. With a full load, step away from the breaker’s leap.","choices":["Rake one tray · L6 solo","Open the hopper · L6 pair"]},
       "finish":{"task":"Sort the dry coke at the sieve.","line":"One bed rings under your rake. The other breaks into wet clumps.","choices":["Bag the clumps","Bag the ringing chunks"],"correct":1,"retry":"The wet coke went out at midnight. Listen for the ring."}},
     {"quest":{"id":"load_valve","name":"A pump made of spoons","npc":"load_carter","level":7,"icon":"ore","xp":42,"gold":8,
       "description":"Tobel • The washer under the west pump is hammered out of an old spoon. My work. I should’ve fixed it properly before the rain. Collect a real brass washer from the cradle southwest of Flue No. 6. Salvagers strip that place every morning.",
       "readyLine":"It fits. Here, take the old spoon. No, wait. I still need that for supper. Anet at Starfall Hospice will want a hand when you’re ready.",
       "returnNote":"Fit the washer with Tobel in northern Cinder Yard.","benefit":"One flax bandage for the washer, two for the whole valve."},
-      "item":"bandage","foes":["load_pump_1","load_pump_2"],
+      "item":"bandage","secondDelay":1.85,"foes":["load_pump_1","load_pump_2"],
       "step":{"site":"toll_pier_load_pump","task":"Open the pump cradle southwest of Flue No. 6.","line":"Dodge the collector’s piston shot. A block sends rivets flying. Hauling the valve also wakes a rust eater. Spread out.","choices":["Unhook the washer · L7 solo","Raise the whole valve · L7 pair"]},
       "finish":{"task":"Test the cradle seal.","line":"The brass ring sits flush. The iron ring rocks when you press one edge.","choices":["Keep the flush brass","Keep the loose iron"],"retry":"Water leaks past a loose seal."}},
     {"quest":{"id":"load_wick","name":"A lamp by every cot","npc":"load_steward","level":8,"icon":"herb","xp":47,"gold":9,
       "description":"Anet • Thanks to Tobel, I can feel my toes. If I could see them I’d be happier still. Bats have been nesting in our wick rack east of here. Tear off a strip of waxed linen or pull the entire bolt down. A wolf hunts there, so watch what you shake loose.",
       "readyLine":"I can read the labels again. This bottle’s for cleaning harness, and I put it with the cough syrup. That was close.",
       "returnNote":"Bring wicks to Anet east of Starfall Hospice.","benefit":"One wild sage for a strip, two for a bolt."},
-      "item":"sage","foes":["load_rack_1","load_rack_2"],
+      "item":"sage","secondDelay":1.85,"foes":["load_rack_1","load_rack_2"],
       "step":{"site":"toll_pier_load_rack","task":"Loosen the wick rack east of Starfall Hospice.","line":"Interrupt the bat’s dive or step out of range. Blocking draws a second pass. Pulling the bolt also draws a wolf.","choices":["Cut a strip · L8 solo","Unwind the bolt · L8 pair"]},
       "finish":{"task":"Roll the wicks at the rack.","line":"The wick needs a loose end to catch a spark. Wax covers both ends of the strip.","choices":["Seal the tips","Fray one end"],"correct":1,"retry":"Scrape wax from one end so the fibres can catch."}},
     {"quest":{"id":"load_dose","name":"The last blue bottle","npc":"load_steward","level":9,"icon":"potion","xp":52,"gold":10,
       "description":"Anet • I gave out the last fever dose this morning. There’s another chest on the dray west of here, near the Blue Stair. Somebody’s been setting off our rescue flares out there. Cut the blue case free if you can. You’ll need help for the whole chest.",
       "readyLine":"The carter’s fever finally broke. The first thing he wanted to know was whether his horses had been fed. I told him Tobel’s eating with them.",
       "returnNote":"Return the medicine to Anet east of Starfall Hospice.","benefit":"One potion for the case, two for the chest."},
-      "item":"potion","foes":["load_dray_1","load_dray_2"],
-      "step":{"site":"toll_pier_load_dray","task":"Salvage the dray west of Starfall Hospice.","line":"Dodge the snow thief’s flare. The chest also draws a hound. It braces below 65% health. Interrupt the second fall.","choices":["Cut the case free · L9 solo","Pull down the chest · L9 pair"]},
+      "item":"potion","secondDelay":4,"foes":["load_dray_1","load_dray_2"],
+      "step":{"site":"toll_pier_load_dray","task":"Salvage the dray west of Starfall Hospice.","line":"Spread out for the thief’s flare. Lift the chest and four seconds later the hound starts cracking the snow. Interrupt the crack or watch for a second ring when the hound braces.","choices":["Cut the case free · L9 solo","Pull down the chest · L9 pair"]},
       "finish":{"task":"Find the medicine on the dray.","line":"Blue glass clinks inside a padded case. The open crate bears the hospice harness stamp.","choices":["Wrap the blue bottles","Take the harness crate"],"retry":"The harness supplies are for the stable."}}
   ]
 }

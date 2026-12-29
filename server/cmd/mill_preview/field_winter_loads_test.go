@@ -366,3 +366,58 @@ func TestCargoWithdrawal(t *testing.T) {
 		t.Fatal("retry kept larger load")
 	}
 }
+
+func TestDrayCounter(t *testing.T) {
+	f := marchingTrio(t)
+	f.openSchool()
+	jobs := f.secondToll.cargo.Jobs
+	j := jobs[3]
+	f.awardXP(f.rules.Levels[j.Quest.Level-1] - f.Progress.XP)
+	f.rest(&f.Progress)
+	f.warp(f.place(j.Quest.NPC).point)
+	for _, prior := range jobs[:3] {
+		f.questItem("done:"+prior.Quest.ID, 1)
+	}
+	if !f.questAction("quest:accept:" + j.Quest.ID) {
+		t.Fatal("missing medicine job")
+	}
+	f.warp(f.place(j.Step.Site).point)
+	f.cargoReply(j.Step.Site, "0:1")
+	i, hound := f.liveFoe(j.Foes[1])
+	if hound == nil || hound.Timer != 4 || f.foe(j.Foes[0]).Timer != 0 {
+		t.Fatal("missing staggered guards")
+	}
+	trap := f.currentPatrol(i).Trap
+	f.advanceFoe(i, 3.85)
+	if liveBlast(hound) {
+		t.Fatal("hound opened early")
+	}
+	f.advanceFoe(i, .16)
+	if hound.Cast != trap.Opener.Name || hound.Remaining < 2 {
+		t.Fatal("missing first warning", hound.fieldCast)
+	}
+	hound.Threat = [3]float64{20, 10, 0}
+	hound.HP = hound.MaxHP / 2
+	interrupted := copyCareer(t, f)
+	dog := &interrupted.Foes[i]
+	interrupted.stopCast(dog)
+	interrupted.advanceFoe(i, .05)
+	if !dog.BraceSpent || dog.Cast == trap.FollowUp.Name {
+		t.Fatal("interrupted crack still triggered a slab")
+	}
+	for slot := range f.Progress.Size {
+		f.Members[slot] = point{X: hound.AOEX + 4, Z: hound.AOEZ}
+	}
+	f.advanceFoe(i, hound.Remaining+.01)
+	f.advanceFoe(i, .05)
+	if !hound.BraceSpent || hound.Cast != trap.FollowUp.Name || !trap.braced(hound) {
+		t.Fatal("missed crack did not trigger the delayed fall", hound.fieldCast)
+	}
+	f = reloadOrders(t, f)
+	hound = &f.Foes[i]
+	f.stopCast(hound)
+	f.advanceFoe(i, .05)
+	if !hound.BraceSpent || hound.Cast == trap.FollowUp.Name || trap.braced(hound) {
+		t.Fatal("fall repeated after interrupt and reload")
+	}
+}

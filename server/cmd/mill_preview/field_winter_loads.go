@@ -24,6 +24,7 @@ type cargoJob struct {
 	Step, Finish riverStep
 	Foes         []string
 	Item         string
+	SecondDelay  float64
 }
 
 func (f *fieldSession) initCargo(dir string) error {
@@ -42,7 +43,7 @@ func (f *fieldSession) initCargo(dir string) error {
 	for i, id := range []string{"load_coke", "load_valve", "load_wick", "load_dose"} {
 		j := &d.Jobs[i]
 		q := &j.Quest
-		if q.ID != id || q.Name == "" || q.Description == "" || q.ReturnNote == "" || q.ReadyLine == "" || q.Benefit == "" || q.Level != 6+i || q.XP <= 0 || q.Gold < 0 || len(j.Foes) != 2 || !strings.HasPrefix(j.Step.Site, cargoPrefix) || j.Finish.Retry == "" || j.Finish.Correct < 0 || j.Finish.Correct >= len(j.Finish.Choices) {
+		if j.SecondDelay <= 0 || q.ID != id || q.Name == "" || q.Description == "" || q.ReturnNote == "" || q.ReadyLine == "" || q.Benefit == "" || q.Level != 6+i || q.XP <= 0 || q.Gold < 0 || len(j.Foes) != 2 || !strings.HasPrefix(j.Step.Site, cargoPrefix) || j.Finish.Retry == "" || j.Finish.Correct < 0 || j.Finish.Correct >= len(j.Finish.Choices) {
 			return fmt.Errorf("invalid cargo %q", id)
 		}
 		for _, s := range []riverStep{j.Step, j.Finish} {
@@ -183,7 +184,7 @@ func (f *fieldSession) cargoReply(site, verb string) {
 	for n, id := range j.Foes[:size] {
 		f.revivePatrol(id)
 		if e := f.foe(id); e != nil {
-			e.Chasing, e.Timer = true, float64(n)*1.85
+			e.Chasing, e.Timer = true, float64(n)*j.SecondDelay
 		}
 	}
 	f.Progress.Message = j.Step.Line

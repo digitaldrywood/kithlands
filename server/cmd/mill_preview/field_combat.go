@@ -1602,6 +1602,9 @@ func (f *fieldSession) stopCast(e *foeState) string {
 	if e.Remaining > 0 {
 		stopped = e.Cast
 		f.tollInterrupt(e)
+		if trap := f.bracedTraps[e.ID]; trap != nil && stopped == trap.Opener.Name && strings.HasPrefix(e.ID, "load_") {
+			e.BraceSpent = true
+		}
 		for _, phase := range f.combatSpec(e.fieldEnemy).Phases {
 			warning := phase.Levy.Warning
 			if phase.Name == stopped && warning != "" && (f.Progress.Message == warning || strings.HasSuffix(f.Progress.Message, " • "+warning)) {

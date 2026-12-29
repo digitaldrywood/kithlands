@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Level 9 · defend the medicine chest
+
+The linked cargo fight gives four seconds between the thief’s flare and the hound starting Cornice crack. Interrupting it also cancels the later fall. Otherwise the hound can brace at 65% health and [trigger a second ring](proofs/expedition-slab-T2xyPG5q/dray.webp). From matched pre-choice saves, stacked companions took 251 damage versus 46 with Spread. Moving the healer cut incoming damage from 115 to 56. The active solo control was unchanged at 8.1 simulated seconds and 22 damage. TestWinterLoads covered all eight level 6–9 solo and group combinations. TestDrayCounter, TestCargoWithdrawal and the tactical checks passed. Running fresh route checks separately.
+
 ## December 29 · Bram’s stable · ride from the counter
 
 Clicking the merchant previously stopped some buyers under the awning. Approach from a clear angle when the usual arrival would prevent mounting. The building restriction remains. Verified [purchase and first ride](proofs/expedition-first-ride-PuQwLRkP/stable.webp) in Chromium using a level 4 save with 114 gold. Paid 100 gold and rode away with 14 remaining. The five-stop trip after Drovers took 44.9 simulated travel seconds on foot and 35.7 mounted. TestMountStableApproach, TestMountSavings, the mount catalog, movement and formation checks passed. The price stays at 100 gold.
