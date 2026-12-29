@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestHearingPaths(t *testing.T) {
 	f := fresh(t)
@@ -93,11 +96,27 @@ func TestHearingReturn(t *testing.T) {
 				t.Fatal("changed deposition type")
 			}
 			answer("chair", 0)
-			answer("seal", 2)
-			if f.hearingState().Sealed {
-				t.Fatal("sealed reversed meaning")
+			q := &f.hearing.Quests[2]
+			notes := f.hearingJobs().row(q).Description
+			for _, sheet := range f.hearing.Sheets {
+				if !strings.Contains(notes, sheet.Choices[sheet.Correct]) {
+					t.Fatal("lost evidence on old save", notes)
+				}
 			}
-			answer("seal", 1)
+			draft := f.hearingTask(q, "")
+			answer("seal", (draft.Correct+1)%3)
+			f.reply("reply:hearing:hearing_order:hearing_seal:seal:0:1")
+			if f.hearingState().Sealed || !strings.Contains(f.hearingCard().Question, f.hearingRecord(true)[draft.Correct]) {
+				t.Fatal("sealed false entry or lost retry clue")
+			}
+			f = reloadOrders(t, f)
+			if next := f.hearingTask(&f.hearing.Quests[2], ""); next.Line != draft.Line || next.Correct != draft.Correct {
+				t.Fatal("the draft changed on reload")
+			}
+			answer("seal", draft.Correct)
+			if !f.hearingState().Sealed {
+				t.Fatal("rejected the original entry")
+			}
 			answer("cell", 0)
 			if f.hearingState().Open || !f.hearingState().Released {
 				t.Fatal("missing Tor at hall")
@@ -116,5 +135,28 @@ func TestHearingReturn(t *testing.T) {
 				t.Fatal("replayed story or payout")
 			}
 		})
+	}
+}
+
+func TestHearingClerkDraft(t *testing.T) {
+	f := fresh(t)
+	d := &f.hearing
+	f.questItem("hearing_evidence", 3)
+	for route, r := range d.Routes {
+		f.Marks["hearing_route"] = route + 1
+		seen := map[int]bool{}
+		for seed := range 3 {
+			f.Seed = int64(seed*3 + 1)
+			m := f.hearingTask(&d.Quests[2], "")
+			if !strings.Contains(m.Line, r.Source) || seen[m.Correct] {
+				t.Fatal("missing source or repeated correction", m)
+			}
+			seen[m.Correct] = true
+			for i, line := range f.hearingRecord(true) {
+				if strings.Contains(m.Line, line) != (i != m.Correct) || strings.Contains(m.Line, d.Errors[i]) != (i == m.Correct) {
+					t.Fatal("the draft must contradict exactly one original line", m)
+				}
+			}
+		}
 	}
 }

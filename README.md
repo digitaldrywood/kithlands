@@ -144,6 +144,8 @@ After Oren finds Moss a winter home, visit Leora at Hind’s Rest at level 9. Th
 
 ## Hear Kell’s appeal
 
+At Vara’s seal press, compare the clerk’s draft against the three statements in your journal. Look for the line that changes what happened. The draft depends on how Tor testified.
+
 After Vara settles Tor’s appeal, visit Anet at Starfall hospice at level 9. Hear Kell and Hett before you let Orr read the record. Watch for the moment he stops describing what he saw and starts speaking for someone else. In Saltglass, interrupt or fully dodge the Deputy’s Molten seal to use what you learned.
 
 ## Rescue the Cinder Yard crew

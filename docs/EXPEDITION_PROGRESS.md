@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · H07 · Correct the clerk’s version of Tor’s testimony
+
+Vara must spot the altered line before the seal can be pressed. Both signed and live versions passed the hearing pilots. In the browser a wrong answer quoted the original statement, then restoring the missing word opened delivery of the release order. Tightened the spacing after the third reply was clipped. All three replies and the reward fit in docs/proofs/expedition-testimony-zA0IbuA8/testimony.webp.
+
 ## December 29 · Ferry · Spread region loading across frames
 
 The browser now stages camp and region work separately. On two fresh crossings the longest stall fell from 963–968 ms to 507–518 ms. On reload it fell from 1,392–1,436 ms to 498–519 ms. An independent crossing still stalled for 536.5 ms, so the hitch remains visible. Pack completion order, camp staging, failures and retry passed headless. The browser reached the far shore without script errors.

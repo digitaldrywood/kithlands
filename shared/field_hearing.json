@@ -27,7 +27,7 @@
    "finish":"There it is. Five little letters in the space where she rested her thumb. Tie this round your waist. Those two long pockets will hold the originals without folding them."},
   {"id":"hearing_order","level":6,"xp":50,"name":"Let the Court Hear","reward":"Tor’s public room in the old records hall",
    "hook":"I’ve got the seal and the whole court’s here. Tor says he’ll speak through the chair if you keep the mirror covered. Or he’ll sign both copies if you’d rather have his words in ink. Either way, he wants the public to hear the correction.",
-   "goal":"Choose a live deposition or a signed transcript at the witness chair. Present Tor’s evidence at the seal press and restore the missing word. Take the release order to his cell, then meet him in the old records hall south of the chair.",
+   "goal":"Choose a live deposition or a signed transcript at the witness chair. Compare the draft at the seal press with the three lines in your journal. Correct one false entry. Take the release order to his cell, then meet him in the old records hall south of the chair.",
    "finish":"The first thing Tor did was take the lock off the records hall. He left it here for me with a note. “For the door of the room where you keep your mirrors.”"}
  ],
  "tube":{"site":"hearing_tube","task":"Collect the ivory tube inside the Snow Loom","line":"A bent length of ivory lies among the empty spindles. The wide end bears a neat drawing of an ear. Someone’s scratched a pair of lips into the narrow end.","choices":["Wrap the tube in a strip of wool"]},
@@ -43,20 +43,21 @@
  "word":{"site":"hearing_board","task":"Identify the missing word for Vey","line":"Vey lays the sheets side by side. “Read the original. Which word did the accuser leave out?”","choices":["Nearly","Never","Alone"],"correct":1,"hint":"Read the five indented letters."},
  "choose":{"site":"hearing_chair","task":"Choose how Tor will testify","line":"Tor has sent a message. “If they hear me speak, I’ll keep the pipes open for others. If they take my signature, I’ll have every page on a public shelf.”","hint":"Choose how the court will hear Tor’s account.","choices":["Hear Tor’s voice through the chair","Enter a signed transcript"]},
  "routes":[
-  {"name":"Listening room","path":[
+  {"name":"Listening room","source":"Gallery clerk’s notes","path":[
    {"site":"hearing_accuser","task":"Cover the mirror before Tor speaks","line":"The silver is still bright enough to catch a face. A sheet of clear ice and a thick felt curtain hang from the rail.","choices":["Draw the felt curtain","Angle the ice over the silver"],"hint":"Hide the whole reflection."},
    {"site":"hearing_cell","task":"Ask Tor to speak at the hatch","line":"“I was waiting for my coat to dry. When the clerk asked about the order, I made her repeat my answer back to me. Did she write it down?”","choices":["Open the channel to the gallery"]},
    {"site":"hearing_chair","task":"Hear the deposition at the chair","line":"You hear Tor breathe in. “Did I give that order? I never gave the order.” The guard at the back mouths the word “never”.","choices":["Record the full question and answer"]}
   ],"welcome":"Tor fits a little brass horn into the wall. “The clerk can hear the back row now. Would you mind trying the other end?”",
    "stories":["“First day we opened, a guard came in with a tune his father used to whistle. Someone in the next room knew the missing verse.”","“Osa reads the orders twice now. Once facing the watch and once with her back to them. You’d be surprised what gets lost.”"]},
-  {"name":"Reading room","path":[
+  {"name":"Reading room","source":"Clerk’s copy for the public shelf","path":[
    {"site":"hearing_board","task":"Make two fair copies in the Winter Archive","line":"Vey lays out two sheets. “One for the bench. One for the man who signs it. If they disagree, don’t bring me either.”","choices":["Copy only the answer","Copy the question and answer on both sheets"],"correct":1,"hint":"The court must see the question he answered."},
    {"site":"hearing_cell","task":"Get Tor’s signature on both copies","line":"Tor reads the pages aloud. “Did I give that order? I never gave the order.” He signs the first sheet and hands you the second.","choices":["Return the second for a matching signature","Take one signed copy and one blank"],"hint":"Both copies need Tor’s hand."},
    {"site":"hearing_chair","task":"Read the signed sheet to the public gallery","line":"You set one sheet on the empty chair. The signatures match down to a little curl at the end of Tor’s name.","choices":["Read the entire deposition to the gallery"]}
   ],"welcome":"Tor runs a thumb along a row of new shelves. “No one has to ask a clerk for permission to see their own words again.”",
    "stories":["The first book is a list of people who never signed their confessions. Tor left a wide space beneath each name for a reply.","Between two ledgers you find a child’s drawing of a room full of chairs. Every chair is taken."]}
  ],
- "seal":{"site":"hearing_seal","task":"Restore the answer at the seal press","line":"Tor’s statement reads, “I ___ gave the order.” Set his exact word in the empty space before sealing the page.","choices":["nearly","never","always"],"correct":1,"hint":"Use the answer from the restored transcript."},
+ "errors":["Tor came in at the dawn bell.","He hid his coat under the mirror.","I gave the order."],
+ "seal":{"site":"hearing_seal","task":"Which line should Vey strike out?","line":"Vey holds the seal above the wax. “Wait. One of those lines came from the accuser’s copy.”","choices":["Correct the bell","Correct the coat’s location","Restore Tor’s missing word"],"hint":"Your original reads:"},
  "release":{"site":"hearing_cell","task":"Give Tor the release order","line":"The guard reads the seal and slides the bolt back. Tor waits a moment before he steps out. “I thought I’d have more to say.”","choices":["Walk with Tor as far as the public stair"]},
  "room":{"site":"hearing_room","task":"Meet Tor in the old records hall south of the chair","line":"The room smells of paper and cold stone.","choices":["Help Tor take the lock off the door"]}
 }

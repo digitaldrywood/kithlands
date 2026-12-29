@@ -135,7 +135,7 @@ Scribe Vey needs a jury that can recognize a borrowed voice. Examine a speaking 
 | H07.03 | 3 | The Second Mouth | Turn the mirror toward its hidden speaker. Evade its reflected bolts and defeat the escaped echo. | The mirror goes quiet and a prisoner’s real voice returns |
 | H07.04 | 4 | An Empty Witness Chair | Bring a speaking tube to the prisoner’s cell and test it from the public gallery. | An ivory tube ornament |
 | H07.05 | 5 | The Shape of a Lie | Reconstruct three sentences from competing transcripts. Expose the one word the accuser omitted. | A fitted scribe’s sash |
-| H07.06 | 6 | Let the Court Hear | Present a live deposition or a signed transcript. Use the omitted word to obtain the release order. | The prisoner opens a public listening room or reading room |
+| H07.06 | 6 | Let the Court Hear | Present a live deposition or a signed transcript. Find the false statement in the clerk’s draft using the three witness records. | The prisoner opens a public listening room or reading room |
 | H07.07 | 3 | A Cheap Seat | Adjust two gallery reflectors until a whisper reaches the rear bench without feedback. | Two crystal |
 | H07.08 | 5 | Loaned Faces | Match three masks to their owners by matching chips and repair marks. Return each to its hook. | A half-mask appearance |
 | H07.09 | 8 | An Appeal From the Vale | Collect a foreign deposition in Kingfisher Vale. Translate it through the room created in .06. | A visiting interpreter and a court seal decoration |

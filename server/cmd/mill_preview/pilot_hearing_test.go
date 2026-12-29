@@ -60,7 +60,28 @@ func pilotHearing(c *campaign, route int) {
 	if c.v.Hearing.Evidence != 3 || c.v.Hearing.Released {
 		c.fail("missing deposition or premature release")
 	}
-	p.say("seal", 1)
+	note = p.row("hearing_order").Description
+	card = p.open("seal")
+	record := strings.Split(note, "\n")
+	if len(record) < 4 || len(card.Replies) != 3 {
+		c.fail("missing court records")
+	}
+	correction := -1
+	for i, line := range record[len(record)-3:] {
+		if !strings.Contains(card.Clue, line) {
+			if correction >= 0 {
+				c.fail("multiple errors in the clerk’s copy")
+			}
+			correction = i
+		}
+	}
+	if correction < 0 {
+		c.fail("no error in the clerk’s copy")
+	}
+	c.turn("reply:" + card.Replies[correction].ID)
+	if !c.v.Hearing.Sealed {
+		c.fail("valid correction rejected")
+	}
 	p.say("cell", 0)
 	p.say("room", 0)
 	p.finish("hearing_order")

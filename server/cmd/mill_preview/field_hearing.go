@@ -12,11 +12,11 @@ type hearingDef struct {
 	Quests                                                       []homelandJob
 	Tube, Fit, Sample, Repeat, Word, Choose, Seal, Release, Room jobPrompt
 	Sheets                                                       []jobPrompt
-	Signals                                                      []string
+	Signals, Errors                                              []string
 	Routes                                                       []struct {
-		Name, Welcome string
-		Path          []jobPrompt
-		Stories       []string
+		Name, Welcome, Source string
+		Path                  []jobPrompt
+		Stories               []string
 	}
 }
 type hearingView struct {
@@ -40,15 +40,26 @@ func (f *fieldSession) initHearing(dir string) error {
 	if len(f.testimony.Quests) != 3 || f.testimony.Home != d.Home || d.Previous != f.testimony.Quests[2].ID || d.Slot == "" || d.Sash == "" || len(d.Sheets) != 3 || len(d.Signals) != 3 || len(d.Repeat.Choices) != 3 || len(d.Routes) != 2 || len(d.Choose.Choices) != 2 {
 		return fmt.Errorf("incomplete hearing for %q", d.Home)
 	}
+	if len(d.Errors) != len(d.Sheets) || len(d.Seal.Choices) != len(d.Sheets) {
+		return fmt.Errorf("incomplete seal press records for %q", d.Home)
+	}
 	prompts := []jobPrompt{d.Tube, d.Fit, d.Sample, d.Repeat, d.Word, d.Choose, d.Seal, d.Release, d.Room}
 	prompts = append(prompts, d.Sheets...)
 	for _, r := range d.Routes {
-		if len(r.Path) != 3 || r.Name == "" || r.Welcome == "" || len(r.Stories) != 2 {
+		if len(r.Path) != 3 || r.Source == "" || r.Name == "" || r.Welcome == "" || len(r.Stories) != 2 {
 			return fmt.Errorf("invalid evidence route %q", r.Name)
 		}
 		prompts = append(prompts, r.Path...)
 	}
-	return f.hearingJobs().checkStops(prompts)
+	if err := f.hearingJobs().checkStops(prompts); err != nil {
+		return err
+	}
+	for i, p := range d.Sheets {
+		if d.Errors[i] == "" || d.Errors[i] == p.Choices[p.Correct] || d.Seal.Choices[i] == "" {
+			return fmt.Errorf("invalid seal press correction %d", i)
+		}
+	}
+	return nil
 }
 func (f *fieldSession) hearingJobs() homelandJobs {
 	d := &f.hearing
@@ -82,6 +93,16 @@ func (f *fieldSession) hearingPayout(q *homelandJob) (string, string, bool) {
 	return q.Reward, "", true
 }
 func (f *fieldSession) hearingSignal() int { return int(uint64(f.Seed) % 3) }
+func (f *fieldSession) hearingRecord(full bool) []string {
+	var lines []string
+	for i, p := range f.hearing.Sheets {
+		if full || f.Marks["hearing_sheets"]&(1<<i) != 0 {
+			lines = append(lines, p.Choices[p.Correct])
+		}
+	}
+	return lines
+}
+
 func (f *fieldSession) hearingNotes(q *homelandJob) string {
 	d := &f.hearing
 	v := f.hearingState()
@@ -91,17 +112,13 @@ func (f *fieldSession) hearingNotes(q *homelandJob) string {
 			return "At the witness chair · " + d.Signals[f.hearingSignal()]
 		}
 	case &d.Quests[1]:
-		var lines []string
-		for i, p := range d.Sheets {
-			if v.Sheets&(1<<i) != 0 {
-				lines = append(lines, p.Choices[p.Correct])
-			}
+		return strings.Join(f.hearingRecord(false), "\n")
+	case &d.Quests[2]:
+		lines := f.hearingRecord(true)
+		if v.Route > 0 {
+			lines = append([]string{d.Routes[v.Route-1].Name}, lines...)
 		}
 		return strings.Join(lines, "\n")
-	case &d.Quests[2]:
-		if v.Route > 0 {
-			return d.Routes[v.Route-1].Name + " · " + d.Sheets[2].Choices[d.Sheets[2].Correct]
-		}
 	}
 	return ""
 }
@@ -150,7 +167,14 @@ func (f *fieldSession) hearingTask(q *homelandJob, requested string) jobStep {
 			return jobStep{jobPrompt: r.Path[v.Evidence], mode: "present", index: v.Evidence}
 		}
 		if !v.Sealed {
-			return jobStep{jobPrompt: d.Seal, mode: "seal"}
+			lines := f.hearingRecord(true)
+			i := (int(uint64(f.Seed)/3%3) + v.Route - 1) % 3
+			m := jobStep{jobPrompt: d.Seal, mode: "correct", index: i}
+			m.Correct = i
+			m.Hint += " " + lines[i]
+			lines[i] = d.Errors[i]
+			m.Line = r.Source + "\n" + strings.Join(lines, "\n") + "\n" + m.Line
+			return m
 		}
 		if !v.Released {
 			return jobStep{jobPrompt: d.Release, mode: "release"}
@@ -200,7 +224,7 @@ func (f *fieldSession) advanceHearing(m jobStep, chosen int) string {
 		}
 	case "present":
 		f.questItem("hearing_evidence", 1)
-	case "seal":
+	case "correct":
 		f.questItem("hearing_sealed", 1)
 	case "release":
 		f.questItem("hearing_released", 1)
