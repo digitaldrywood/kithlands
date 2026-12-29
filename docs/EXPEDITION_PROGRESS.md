@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Keep pressure after the opening dodge
+
+Twenty-two level 15–19 patrols now recover their basic attack during the stun after a missed opener. The full dodge window, stun duration, base attack strength and enemy levels are unchanged. TestEarnedControlRoutes used the same post-Mint party and automated switches on both routes. In docs/proofs/expedition-patrols-n4js0Yj1/patrols.csv, direct damage taken across 31 encounters rose from 403 to 569. Encounters dealing at most four damage fell from 19 to 11. No one fell on either crossing. A separate west-route test showed that a shorter recovery after Condense erased the measured benefit of filtering poison for a trio, so that enemy keeps its original timing. Neither control route in the CSV fights it.
+
 ## December 29 · What the two crossings cost
 
 The solo courier started at 14 with 4,919 XP and crossed 15 after the first delivery. The trio started at 15 with 5,020 XP. Both completed the continuous route to 20. The automated solo route took 1,183.9 simulated seconds through the level change with 150.7 in combat and the trio took 1,057.8 with 115.4 in combat. Both fought 13 encounters. They earned 389 and 375 gold and spent none. Prepared routes are still short and carry little supply pressure. No measured first-time player duration yet.

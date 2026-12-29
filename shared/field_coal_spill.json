@@ -29,9 +29,9 @@
  ],
  "patrols":[
   {"id":"leat_mite","name":"Pear borer","kind":"slime","level":15,"x":-51,"z":1098,"to_x":-50,"to_z":1105,"bonusHP":247,"livery":"c89d2d",
-   "opener":{"name":"Bitter sap","warning":"Step out before the sap sticks.","windup":2.6,"impact":10,"radius":3,"reach":7,"recovery":1.55}},
+   "opener":{"name":"Bitter sap","warning":"Step out before the sap sticks.","windup":2.6,"impact":10,"radius":3,"reach":7,"recovery":1.55,"nextAttack":1.85}},
   {"id":"leat_crow","name":"Coke crow","kind":"bat","level":15,"x":52,"z":1100,"to_x":51,"to_z":1106,"bonusHP":282,"livery":"bc6745",
-   "opener":{"name":"Whistle dive","warning":"Clear the circle. A block scatters hot grit.","windup":2.3,"impact":11,"radius":3.2,"reach":7,"followOnBlock":true,"recovery":1.5},
+   "opener":{"name":"Whistle dive","warning":"Clear the circle. A block scatters hot grit.","windup":2.3,"impact":11,"radius":3.2,"reach":7,"followOnBlock":true,"recovery":1.5,"nextAttack":1.85},
    "followUp":{"name":"Hot grit","cue":"rigging_echo","warning":"Keep moving until the grit settles.","windup":2.2,"impact":9,"radius":3.2}}
  ],
  "assay":{

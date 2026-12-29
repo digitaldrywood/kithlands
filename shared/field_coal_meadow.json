@@ -32,7 +32,7 @@
   {"id":"flock_ash","name":"Ash tick","kind":"slime","level":14,"livery":"9b6a34","x":-96,"z":1053,"to_x":-95,"to_z":1058,"bonusHP":223,
    "opener":{"name":"Choking dust","warning":"Clear the dust around its shell.","reach":6,"windup":2.45,"impact":8,"radius":2.9,"recovery":1.45}},
   {"id":"flock_fang","name":"Ragtooth","aimInside":1.6,"kind":"wolf","level":15,"livery":"e3cabe","x":-94,"z":1102,"to_x":-94,"to_z":1107,"bonusHP":492,
-   "opener":{"name":"Latch on","warning":"Block or dodge to avoid the bleeding bite.","reach":7,"windup":1.94,"impact":12,"radius":3.08,"crowdPower":5,"woundOnHit":true,"recovery":1.25}}
+   "opener":{"name":"Latch on","warning":"Block or dodge to avoid the bleeding bite.","reach":7,"windup":1.94,"impact":12,"radius":3.08,"crowdPower":5,"woundOnHit":true,"recovery":1.25,"nextAttack":1.85}}
  ],
  "tracker":"Hunter · Read the foreprint here",
  "inspect":"Check the other wickets. The tracks can be read in any order.",
