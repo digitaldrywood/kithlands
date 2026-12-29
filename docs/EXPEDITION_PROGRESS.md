@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Two shores on one earned save
+
+TestEarnedTwoShores ran from post-Mint through the lightship and six opening assignments on both shores without reloading. Solo took 1,738.0 simulated seconds and finished 124 XP short of the projected 15,400 threshold. The trio took 1,659.6 seconds and finished 556 XP above it. Reuniting the carved whale in opposite orders added 131.3 and 115.0 seconds respectively and brought the margins to +501 and +1,181. Neither party went down through the opening assignments. The fast clears warrant encounter review. These are private level 20 simulations with no human time or cap change.
+
 ## December 29 · Z04.31 · Railwalk boots
 
 Myra now offers A bite on wet iron after the hook repair in the private Orchard. Read the brake and unload the pin, or use a personally earned Ironbound key. Forge with one unreserved iron at Blacksmithing 2 or pay 45 gold. Resale is 36. The earned solo route replaced level 13 boots with a choice that traded armour for offence. The earned trio filled Mira’s empty slot. Both took 39.4 simulated seconds including two mistakes and four save checks. No XP or gold reward. TestBandQuestFits covered all 38 pairings, TestEarnedRailTread, TestTreadKeyAndHammer and TestTrialBandBoundary passed. Checked the offer, pin tray and reward in Chrome. See docs/proofs/expedition-railwalk-xOjIfmOl/railwalk.webp. The planner checks 429 briefs, including this optional job.
