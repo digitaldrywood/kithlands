@@ -275,7 +275,7 @@ func TestDirectTrio(t *testing.T) {
 				pilotShoals(p, dir, 1)
 				pilotLightship(p, dir, 1)
 			} else {
-				orchardPassage(p, dir, 1, hold)
+				orchardPassage(p, dir, 1, hold, true)
 			}
 			if p.f != f || p.v.Level != 20 || p.wipes != 0 {
 				p.fail("incomplete direct route")
@@ -287,9 +287,10 @@ func TestDirectTrio(t *testing.T) {
 	}
 }
 
-func TestReserveOrchard(t *testing.T)    { reserveOrchard(t, false) }
-func TestContinuousOrchard(t *testing.T) { reserveOrchard(t, true) }
-func reserveOrchard(t *testing.T, continuous bool) {
+func TestReserveOrchard(t *testing.T)    { reserveOrchard(t, false, true) }
+func TestContinuousOrchard(t *testing.T) { reserveOrchard(t, true, true) }
+func TestMainOrchard(t *testing.T)       { reserveOrchard(t, true, false) }
+func reserveOrchard(t *testing.T, continuous, meadow bool) {
 	root := os.Getenv("KITHLANDS_RESERVE_DIR")
 	if root == "" {
 		t.Skip("set KITHLANDS_RESERVE_DIR to the solo183.json and trio183.json directory")
@@ -299,12 +300,15 @@ func reserveOrchard(t *testing.T, continuous bool) {
 		t.Run(name, func(t *testing.T) {
 			p, hold := reservePilot(t, filepath.Join(root, name+"183.json"), dir)
 			p.continuous = continuous
+			if continuous {
+				auditCap(p, "coal_roof")
+			}
 			initial := p.f
 			if p.f.Progress.Size != 1+side*2 || !p.f.done("salt_wages") || p.f.done("coal_wind") || p.v.Level > 15 {
 				t.Fatal("expected post-Mint founder before Orchard")
 			}
 			start, xp := p.f.Elapsed, p.f.Progress.XP
-			orchardPassage(p, dir, side, hold)
+			orchardPassage(p, dir, side, hold, meadow)
 			if p.v.Level != 20 || p.wipes != 0 || p.f.Progress.XP+p.f.XPCredit < p.f.rules.Levels[19] {
 				p.fail("missed trial Orchard return")
 			}
@@ -328,9 +332,9 @@ func reserveOrchard(t *testing.T, continuous bool) {
 	}
 }
 
-func orchardPassage(p *pilgrimage, dir string, side int, hold bandReserve) {
+func orchardPassage(p *pilgrimage, dir string, side int, hold bandReserve, meadow bool) {
 	party := side == 1
-	approachYard(p, side)
+	orchardApproach(p, side, meadow)
 	reserveGear(p, hold)
 	pilotYard(p, dir, false, 4)
 	pilotSounding(p, dir, party)
@@ -343,7 +347,8 @@ func orchardPassage(p *pilgrimage, dir string, side int, hold bandReserve) {
 	reserveGear(p, hold)
 }
 
-func approachYard(p *pilgrimage, side int) {
+func approachYard(p *pilgrimage, side int) { orchardApproach(p, side, true) }
+func orchardApproach(p *pilgrimage, side int, meadow bool) {
 	party := side == 1
 	p.previous = p.f.Elapsed
 	p.prepared = true
@@ -352,7 +357,9 @@ func approachYard(p *pilgrimage, side int) {
 		p.route("roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out")
 	}
 	pilotCoal(p, party, side+1, 2)
-	pilotMeadow(p, party)
+	if meadow {
+		pilotMeadow(p, party)
+	}
 	pilotCoal(p, party, side+1, 3)
 	pilotSpill(p, side+1, 2-side)
 	p.checkpoint("Orchard before yard")

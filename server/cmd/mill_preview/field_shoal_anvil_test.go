@@ -18,6 +18,7 @@ func TestContinuousIslands(t *testing.T) {
 			t.Run(name+"-"+recipe, func(t *testing.T) {
 				p, hold := reservePilot(t, filepath.Join(root, name+"183.json"), dir)
 				p.continuous = true
+				auditCap(p, "shoal_light")
 				f := p.f
 				if f.Progress.Size != 1+2*side || f.activeLevel() > 15 || f.done(shoalPass) || !f.done("salt_wages") {
 					t.Fatal("expected earned pre-Kite party")

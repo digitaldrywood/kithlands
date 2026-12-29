@@ -74,6 +74,7 @@ func (r *journeyRecovery) log(t *testing.T) {
 }
 
 type journeyBudget struct {
+	audit *capAudit
 	journeyRecovery
 	level, rests, hp, mana int
 	food, water, aid       int
@@ -81,6 +82,9 @@ type journeyBudget struct {
 }
 
 func (b *journeyBudget) observe(c *campaign, v fieldFrame, action string) {
+	if b.audit != nil {
+		b.audit.observe(c, action)
+	}
 	f := c.f
 	if id, ok := strings.CutPrefix(action, "reply:accept:"); ok && c.v.Council != nil && c.v.Council.Errand != nil && f.Marks["accepted:"+id] == 1 {
 		level := c.v.Council.Errand.Level

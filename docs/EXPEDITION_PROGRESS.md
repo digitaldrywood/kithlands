@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Level 20 · Where the last level lands
+
+TestContinuousIslands, TestContinuousOrchard and TestMainOrchard passed on the integrated branch using earned copies, with final reloads. Eight comparable rows in docs/proofs/expedition-crossing-PhkVCUrd/crossing.csv total 10,830.1 simulated seconds. Across repeated solo and trio routes 67,120 XP came from main jobs, 5,266 from optional work and 1,576 from kills. These runs earned no company XP from crafting. Both main Orchard routes hit 20 at the roof, both Meadow routes crossed earlier and all four Islands controls reached 20 at the light. Two additional oreblade variants also passed and are excluded from those totals. The uncrafted solo Islands minimum rounds to 0% with no down. The forged off-hand route bottomed at 46%, with one fewer kill. No causal claim or cap change. Restock spending remained zero in these routes. Next check how often a player needs to decide between an inn and provisions.
+
 ## December 29 · Alden · Keep the main quest separate from the Ferry Winch
 
 In a headless browser I played a fresh Mill Warden through Elin, the bat, manual corpse loot and the optional Bell, Rope, Drum puzzle. The bat fell in 3.3 combat seconds without dealing damage. Taking the winch detour left the millstone arrow pointing out of the room. See docs/proofs/expedition-alden-input-me3RUTXY. The tracker now labels unfinished heritage rooms optional and explains how to resume the pinned quest. Modal story trials hide it. Replayed the final Drum interaction in a staged copy with the last two marks cleared and inspected the restored objective in docs/proofs/expedition-winch-focus-8Mq5TdVR. The staged rewards are not an economy sample. Godot field_action_tip_test, field_trial_input_test and field_journal_test passed. No human hours credited.
