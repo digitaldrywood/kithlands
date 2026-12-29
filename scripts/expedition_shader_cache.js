@@ -249,26 +249,32 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     }
     s.total += left.code.length + right.code.length + 4;
     if (s.total > maxTotal) return;
+    encodePair(s, left.code, right.code);
+    s.sources.delete(a);
+    s.sources.delete(b);
+  }
+
+  function encodePair(s, left, right) {
     function encode(code) {
       return code.split("\n\n").map((block) => {
         if (!s.blocks.has(block)) s.blocks.set(block, s.blocks.size);
         return s.blocks.get(block);
       });
     }
-    s.pairs.push([encode(left.code), encode(right.code)]);
-    s.sources.delete(a);
-    s.sources.delete(b);
+    s.pairs.push([encode(left), encode(right)]);
   }
 
   function retainCamera(s) {
     if (!s.turns?.length || s.gl.isContextLost()) return;
     const pending = new Map();
-    const programs = [];
+    const programs = [], reserve = [];
     const limit = s.origin === "vale" ? 42 : 12;
     for (const [left, right] of s.turns) {
       const a = s.pending.get(left), b = s.pending.get(right);
       if (a?.length !== 1 || b?.length !== 1 || a[0].entry !== b[0].entry || a === b) continue;
       programs.push(a[0].entry);
+      if (s.origin === "" && reserve.length < 2 && left.slice(0, 512).includes("#define DISABLE_LIGHT_SPOT") &&
+          left.includes("m_natural_rock")) reserve.push([left, right]);
       pending.set(left, a);
       pending.set(right, b);
       s.pending.delete(left);
@@ -282,6 +288,7 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
       if (turning === held) turning = null;
       release(held);
     }, 30000);
+    return reserve;
   }
 
   function finish(save) {
@@ -290,12 +297,24 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     if (!save) saddle = null;
     if (!s) return;
     if (save && s.gl && s.seed) saddle = { canvas: s.canvas, gl: s.gl, seed: s.seed };
-    if (save) retainCamera(s);
+    const reserve = save && retainCamera(s);
     const matched = s.programs.filter((entry) => entry.used).length;
     release(s);
     if (!save || !s.store || !s.pairs.length || (s.local && matched >= s.pairs.length * .95)) return;
     try {
-      const body = new Blob([JSON.stringify({ blocks: [...s.blocks.keys()], pairs: s.pairs })]);
+      const initial = s.pairs.length, blocks = s.blocks.size;
+      for (const [left, right] of reserve || []) {
+        s.total += left.length + right.length + 4;
+        if (s.total > maxTotal || s.pairs.length >= maxPairs) break;
+        encodePair(s, left, right);
+      }
+      const data = { blocks: [...s.blocks.keys()], pairs: s.pairs };
+      let body = new Blob([JSON.stringify(data)]);
+      if (body.size > maxBytes && data.pairs.length > initial) {
+        data.pairs.length = initial;
+        data.blocks.length = blocks;
+        body = new Blob([JSON.stringify(data)]);
+      }
       if (body.size > maxBytes) return;
       return s.store.put(key, new Response(body, { headers: { "X-Build": s.version } })).catch(() => {});
     } catch {

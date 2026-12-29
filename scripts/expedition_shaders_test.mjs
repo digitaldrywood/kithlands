@@ -487,6 +487,51 @@ test("Returning on the road keeps twelve exact light, equipment and contact prog
   }
 });
 
+test("A local road reload can still reuse the first unseen terrain pass without growing the cache", async () => {
+  const rock = fragment + "\n#define USE_ADDITIVE_LIGHTING\n#define DISABLE_LIGHT_SPOT\n#define USE_INSTANCING\nfloat m_natural_rock;";
+  const packed = gzipSync(JSON.stringify({ blocks: [fragment, vertex, rock, rock + " "], pairs: [[[0], [1]], [[2], [3]]] }));
+  const store = {
+    match: async () => store.response?.clone(),
+    put: async (_, response) => { store.response = response; },
+  };
+  let requests = 0;
+  for (let i = 0; i < 3; i++) {
+    const { gl, cache, link, deadlines } = startup(store, async () => {
+      requests++;
+      return new Response(packed);
+    });
+    await cache.start(gl.canvas, engine, pack, "1f".repeat(32), "");
+    assert.equal(gl.links.length, 2);
+    assert.equal(link(fragment, vertex), gl.links[0]);
+    await cache.finish(true);
+    assert.equal((await store.response.clone().json()).pairs.length, 2);
+    assert.equal(link(rock, rock + " "), gl.links[1]);
+    deadlines[0].run();
+  }
+  assert.equal(requests, 1);
+});
+
+test("Optional terrain does not displace a full arrival cache", async () => {
+  const rock = fragment + "\n#define USE_ADDITIVE_LIGHTING\n#define DISABLE_LIGHT_SPOT\n#define USE_INSTANCING\nfloat m_natural_rock;";
+  const packed = gzipSync(JSON.stringify({
+    blocks: [rock + "x".repeat(24000), rock + "y".repeat(24000)],
+    pairs: [[[0], [1]]],
+  }));
+  const store = {
+    match: async () => null,
+    put: async (_, response) => { store.response = response; },
+  };
+  const { gl, cache, link, deadlines } = startup(store, async () => new Response(packed));
+  await cache.start(gl.canvas, engine, pack, "1f".repeat(32), "");
+  for (let i = 0; i < 9; i++) {
+    const data = "x".repeat(113 * 1024) + i;
+    link(fragment + data, vertex + data);
+  }
+  await cache.finish(true);
+  assert.equal((await store.response.json()).pairs.length, 9);
+  deadlines[0].run();
+});
+
 test("Vale reuses at most 42 prepared mill, camp, light and wing programs after arrival", async () => {
   const mill = Array.from({ length: 18 }, (_, i) =>
     fragment + "\nfloat " + (i < 10 ? "m_mill_cut" : "m_millrace") + i + ";");

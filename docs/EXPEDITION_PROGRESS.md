@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Web · Retain two terrain programs on reload
+
+Reloading a local cache missed the programs prepared for the first approach. Two extra indices now reuse existing blocks. In Chrome the first movement frame dropped from 105–106 ms to at most 46 ms. The full approach still peaked at 66–72 ms. A larger trial added almost 400 ms to startup and was discarded. All 24 shader checks passed.
+
 ## December 29 · Mac · Load the next creature’s coat on approach
 
 A native Mac headless trace of the Blank Cutter encounter measured 4.19 ms for the first spawn versus 13.65 ms before loading the coat library on approach. This measures script work, not rendered Mac frame time. Teleporting into the encounter can still require a synchronous load. All five motion checks passed with the full roster, including a reversal, immediate arrival and unrelated enemies.
