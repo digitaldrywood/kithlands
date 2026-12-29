@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · River audio on the first crossing
+
+The stereo river loop now repeats every 12 seconds with a one-second crossfade. The pack shrank by 81,749 bytes. The first measured Chrome crossing frame fell from 56.0 to 46.3 ms on desktop and 59.2 to 47.8 ms in tablet emulation. Headless field_audio_test and field_audio_mix_test passed. Regenerate with uv run --python 3.14 art/soundscapes.py. More frequent repetition is the tradeoff. Physical tablet audio remains unverified.
+
 ## December 29 · Hear the answer across the fog
 
 In the private level 20 Skald rehearsal Kessa’s destination pipes require the second signal. A Skald who crossed on one note can echo the first call at the far bank instead of walking back. The earned Fenn solo and trio scripts recovered a wrong pitch and brought Kessa home. The ballad suite passed, including both shores, four origins and the live cap boundary. Checked [retry and answer](proofs/expedition-fogcall-HUTshJpa/fogcall.webp) in Chromium using copied trial rules. Public progression still stops at 15.

@@ -93,6 +93,11 @@ for zone, freq, width in [
         for _ in range(128 if zone == "river" else 39):
             pitch = rng.uniform(480, 1100) * (2.3 if zone == "river" else 0.76)
             note(rng.uniform(0, 24), pitch, pitch * 2, 0.21, 0.049, rng.random())
+    if zone == "river":
+        loop = mix[: R * 12].copy()
+        fade = np.linspace(0, np.pi / 2, R)[:, None]
+        loop[-R:] = loop[-R:] * np.cos(fade) + mix[-R:] * np.sin(fade)
+        mix = loop
     sf.write(
         OUT / (zone + ".ogg"),
         np.clip(mix, -0.95, 0.95),
