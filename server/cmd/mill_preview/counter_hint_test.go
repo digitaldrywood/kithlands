@@ -210,6 +210,52 @@ func TestSoloDazeAfterHomecoming(t *testing.T) {
 	}
 }
 
+func TestColdSnapCounter(t *testing.T) {
+	f := fresh(t)
+	f.unlock("kest")
+	f.changeClass("kest:frost")
+	f.swap("kest")
+	f.unlock("mira")
+	f.openSchool()
+	f.Leader = striker
+	f, e := startProfileFight(t, f)
+	f.Members[striker] = e.point
+	f.markCast(e, "Sweep", 3, 3, e.point)
+	check := func(want string) {
+		t.Helper()
+		got := ""
+		for _, s := range f.frame(false).Skills {
+			if s.Counter {
+				got += s.ID
+			}
+		}
+		if got != want {
+			t.Fatalf("counter %q, want %q", got, want)
+		}
+	}
+	check("interrupt")
+	f.Cooldowns["interrupt"] = 5
+	check("spark")
+	s := f.readiness(f.ability(f.tacticSkill("spark")))
+	e.Remaining = s.Duration
+	check("guard")
+	e.Remaining = 3
+	f.Mana[striker] = 0
+	check("guard")
+	f.Mana[striker] = 100
+	f.Members[striker].X += 9
+	check("guard")
+	f.Members[striker] = e.point
+	check("spark")
+	f.cast("spark")
+	if f.CastID == "spark" {
+		f.finishCast()
+	}
+	if liveBlast(e) || e.Stun <= 0 {
+		t.Fatal("Cold snap did not stop the marked cast")
+	}
+}
+
 func TestCounterHint(t *testing.T) {
 	f, e := profileParty(t)
 	check := func(want string) {

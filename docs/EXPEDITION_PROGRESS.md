@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Frostblade · Cold Snap as a counter
+
+If Daze is unavailable, the action bar can recommend the upgraded Frostblade attack in time to interrupt an incoming cast. It checks range, mana, recovery and time remaining. The apprentice root is not an interrupt. In a [staged browser fight](proofs/expedition-snap-FSYm4QdN/strike.webp) Kest stopped Sweep while Daze was recharging. The group took no damage. TestColdSnapCounter, existing guard and channel hints and the three legal Frostblade starts passed. This changes guidance only.
+
 ## December 28 · Coal Orchard · The road back to Myra
 
 [Both return warnings and Shift kitchen](proofs/expedition-hoist-8ULDZDF2/hoist.webp) were verified on private level 20 trial saves. The road back from the signal ropes and cooling cradle crosses a Chain chewer patrol. A wounded hero now gets a warning before answering, with directions to the bunk. The kitchen shows current First Aid against the requirement before taking gold. You may still buy for later.

@@ -2086,13 +2086,17 @@ func (f *fieldSession) counterHint(skills []fieldSkill) {
 	if f.guardLessonCounter(e, skills) {
 		return
 	}
-	fallback := -1
+	freeze, fallback := -1, -1
 	heritage := f.rules.Ancestry[f.Lineup[f.Leader]]
 	for i, s := range skills {
 		if !s.Learned || s.Locked || s.Reason != "" || s.Remaining > 0 {
 			continue
 		}
 		switch s.ID {
+		case "spark":
+			if s.Upgraded && f.hero(f.Lineup[s.Owner]).Trait == "frost" && e.Remaining > s.Duration+combatStep {
+				freeze = i
+			}
 		case "interrupt":
 			skills[i].Counter = true
 			return
@@ -2115,7 +2119,9 @@ func (f *fieldSession) counterHint(skills []fieldSkill) {
 			}
 		}
 	}
-	if fallback >= 0 {
+	if freeze >= 0 {
+		skills[freeze].Counter = true
+	} else if fallback >= 0 {
 		skills[fallback].Counter = true
 	}
 }
