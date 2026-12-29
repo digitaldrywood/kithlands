@@ -287,6 +287,9 @@ func (v *fieldFrame) guidance() string {
 		if q.ID == v.Pinned {
 			return q.ID
 		}
+		if q.ID == temperRoute {
+			continue
+		}
 		if pick == nil || q.before(*pick, v.Level) {
 			pick = q
 		}
@@ -456,6 +459,10 @@ func (f *fieldSession) journalAction(action string) bool {
 	switch id {
 	case "auto":
 		id = ""
+	case temperRoute:
+		if !f.canTrackPan() {
+			return true
+		}
 	case bellQuest:
 		if !f.bellReady() {
 			return true

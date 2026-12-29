@@ -1,5 +1,6 @@
 {
  "mint":{"name":"The Flooded Mint","x":0,"z":910,"w":153,"d":128},
+ "temperGuide":{"name":"The last bar of steel","lead":"Edda left a bar of good steel under the pan. Take the hand who needs the weapon down in the cage. Put the iron in the pan and choose the finish before you pay.","task":"Use the Receiver’s pan southwest of Edda.","reward":"One fitted weapon per crew"},
  "order":{
   "site":"toll_pier_mint_weigh","item":"iron","level":15,
   "name":"The night shift’s last billet","slot":"main_hand","quality":1,"price":160,"finishes":["Fox","Oak"],"haste":"Fox",

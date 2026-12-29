@@ -92,6 +92,9 @@ func (f *fieldSession) mintOrderReply(verb string) {
 		f.Gold -= d.Price
 		f.storeGear(g)
 		f.questItem(mintOrdered, 1)
+		if f.Pinned == temperRoute {
+			f.Pinned = ""
+		}
 		f.Progress.Message = fmt.Sprintf("%s · −%dg · −1 %s · Equip in Bags", f.fitted(g).Name, d.Price, f.material(d.Item).Name)
 		return
 	}

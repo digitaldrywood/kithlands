@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Find the Receiver’s pan · #346
+
+After Back Pay the optional order appears in the journal. [Pin The last bar of steel](proofs/expedition-pan-FzJAZuNE/pan.webp) to find the launch, cage and pan. The next story remains selected until the player pins the order. TestTemperDirections passed on both earned Quay returns, including a reload, no new charge and reselecting automatic guidance. Browser inspection confirmed the launch and the pan on the journal page. The order price is visible at the pan but still needs to be visible before travel.
+
 ## December 29 · Four fresh campaigns on 3be50f215 · #346
 
 [TestFreshTwenty results](proofs/expedition-live-lBOpsuGQ/runs.csv) from blank rosters through level 20 and a final reload. Lightship took 77.8 minutes solo and 75.6 with a party. Orchard took 84.3 and 84.4. Each route used a different seed. All four avoided downs, walking 13.5 to 16.0 km apiece. Solo spent 39 or 47 gold and trios spent 16 or 22. These are scripted routes. The two private play clocks still had no manual samples at release.

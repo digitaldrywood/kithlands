@@ -1849,6 +1849,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	f.rosterFrame(&frame)
 	f.questFrame(&frame)
 	f.watchRelayFrame(&frame)
+	f.temperFrame(&frame)
 	f.wildFrame(&frame)
 	f.coachFrame(&frame)
 	f.storyFrame(&frame)

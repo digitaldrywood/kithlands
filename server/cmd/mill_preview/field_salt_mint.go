@@ -34,9 +34,10 @@ type saltMint struct {
 		ValeStable, YardStable, Cage, Sluices, Return string
 	}
 
-	Order   mintOrder
-	Dispute mintDispute
-	Mint    struct {
+	TemperGuide struct{ Name, Lead, Task, Reward string }
+	Order       mintOrder
+	Dispute     mintDispute
+	Mint        struct {
 		fieldRect
 		Name string
 	}
@@ -101,6 +102,10 @@ func (f *fieldSession) inMint(at point) bool { return f.secondToll.mint.Mint.ins
 
 func (f *fieldSession) checkSaltMint() error {
 	d := &f.secondToll.mint
+	g := d.TemperGuide
+	if slices.Contains([]string{g.Name, g.Lead, g.Task, g.Reward}, "") {
+		return fmt.Errorf("missing directions to receiver")
+	}
 	if err := f.checkMintOrder(); err != nil {
 		return err
 	}
@@ -348,7 +353,7 @@ func (f *fieldSession) quayReturn(v *fieldFrame) {
 		if q.ID == v.Guidance {
 			free = q.Offer && !q.Ready && q.Level > 0 && q.Level < v.Level-2
 		}
-		if q.Done || q.Level != v.Level {
+		if q.Done || q.ID == temperRoute || q.Level != v.Level {
 			continue
 		}
 		via := q.Action == "use:salt_out"
