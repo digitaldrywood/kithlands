@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · A hole in the lunch bag · TR06 · #346
+
+Send one crew water or food, walk the other route, and learn how to fit a buckle from Eda. The resulting belt shortens ordinary recovery while worn. TestLunchBelt, TestEarnedLunchBelt and the meal interruption and reload checks passed. [Browser views](proofs/expedition-lunch-JLGxfWxx/lunch.webp) show both dispatch choices and Ned’s lunch belt at the crafting bench.
+
 ## December 29 · The collar in the ash · #346
 
 After the hind pact, Leora sends the player to Hesta. Hunt Rattlejaw for a choice of belts or warn the camp for a smaller reward. TestEarnedCollar passed with Brin and Mira. [Browser views](proofs/expedition-collar-tUtlrEZX/collar.webp) show the healing choice and chain windup. The separate level 20 Orchard pilot with the ward delivery returned at 5,095.5 simulated seconds, 92 encounters, minimum HP 37% and zero downs.

@@ -10,6 +10,7 @@ import (
 )
 
 type leatherLesson struct {
+	Sling                                                                    millSling
 	Quest                                                                    questDef
 	Recipe, Vendor, Purchase, Training, Patch, Instructions, Replace, Result string
 	Ingredients                                                              []string
@@ -43,7 +44,7 @@ func (f *fieldSession) initLeatherLesson(dir string) error {
 			return fmt.Errorf("missing leather supplier for %q", id)
 		}
 	}
-	return nil
+	return f.checkSling()
 }
 
 func (l *leatherLesson) forHero(hero string) questDef {
@@ -99,13 +100,17 @@ func (f *fieldSession) appendLeatherLesson(book []questDef) []questDef {
 			q.Description = l.Replace + " " + q.Description
 		}
 	}
-	return append(book, q)
+	return f.appendSling(append(book, q))
 }
 
 func (f *fieldSession) leatherClaims(add func(string, questDef, string, int)) {
 	l := &f.leatherLesson
 	owner, eligible := f.leatherQuest()
 	for _, h := range f.heroes {
+		s := l.Sling.forHero(h.ID)
+		if f.Marks["accepted:"+s.ID] > 0 && !f.done(s.ID) && f.progress(s) == 0 {
+			add(l.cure.Output, s, "", 1)
+		}
 		q := l.forHero(h.ID)
 		if f.Marks["accepted:"+q.ID] == 0 || f.done(q.ID) || f.Marks[q.Event] >= q.Goal {
 			continue

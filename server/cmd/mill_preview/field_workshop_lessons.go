@@ -301,6 +301,13 @@ func (f *fieldSession) workshopOption(site fieldSite) (option, bool) {
 	}
 	l, _ := f.workshopAt(site.ID)
 	if l == nil {
+		if q, ok := f.slingAt(site.ID); ok {
+			lead := q.Objective
+			if site.ID == f.leatherLesson.Sling.Miller {
+				lead = f.leatherLesson.Sling.Repair
+			}
+			return option{ID: site.ID, Label: lead}, true
+		}
 		return option{}, false
 	}
 	if site.ID != l.Post {
@@ -322,7 +329,10 @@ func (f *fieldSession) workshopCard() *councilCard {
 		return f.kilnCard()
 	}
 	l, q := f.workshopAt(f.detourHost)
-	if l == nil || f.inBattle() || !f.near(f.place(f.detourHost)) {
+	if l == nil {
+		return f.slingCard()
+	}
+	if f.inBattle() || !f.near(f.place(f.detourHost)) {
 		return nil
 	}
 	if r := l.Recovery; r != nil {
@@ -361,6 +371,9 @@ func (f *fieldSession) workshopReply(c *councilCard, action string) {
 		return
 	}
 	if c == nil || !slices.ContainsFunc(c.Replies, func(a answer) bool { return action == "reply:"+a.ID }) {
+		return
+	}
+	if f.slingReply(c, action) {
 		return
 	}
 	l, q := f.workshopAt(f.detourHost)

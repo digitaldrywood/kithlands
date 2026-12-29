@@ -841,7 +841,8 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 			}
 			continue
 		}
-		if strings.HasPrefix(q.ID, "rivet_trail_") && !q.Ready && !q.Offer || strings.HasPrefix(q.ID, "winter_") || strings.HasPrefix(q.ID, "hind_") || strings.HasPrefix(q.ID, "load_") {
+		slingStop := strings.HasPrefix(q.ID, "mill_sling_") && (q.Action == "use:"+f.leatherLesson.Sling.Routes[0].Source || q.Action == "use:"+f.leatherLesson.Sling.Routes[1].Source)
+		if slingStop || strings.HasPrefix(q.ID, "rivet_trail_") && !q.Ready && !q.Offer || strings.HasPrefix(q.ID, "winter_") || strings.HasPrefix(q.ID, "hind_") || strings.HasPrefix(q.ID, "load_") {
 			id, ok := strings.CutPrefix(q.Action, "use:")
 			if !ok {
 				id = q.Speaker

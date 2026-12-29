@@ -14,8 +14,34 @@
     "objective": "Cure river hide at the camp workbench. Keep the batch for yourself.",
     "returnNote": "Bring Ned’s patched boots back to Tess at Sunspool Farm.",
     "readyLine": "See how the stitches sit above the sole? He can wear that heel down all winter and never touch them. Here’s your pay. I’ll take him his boots before he wears out my clogs.",
-    "benefit": "Dry boots for Ned. Return to Tess at level 10 to make a towpath harness.",
+    "benefit": "Dry boots for Ned. Tess has a supply run at level 7 and a towpath harness at level 10.",
     "coda": "The next ferry comes in so quietly that Tess misses it."
+  },
+  "sling": {
+    "quest": {
+      "id":"mill_sling","name":"A hole in the lunch bag","npc":"farmer","level":7,"icon":"armor","partyGuide":"Solo · Leatherworking",
+      "description":"Tess • The hive hands sent us a note. ‘Thanks for the lunch bag. Tomorrow could you put lunch in it?’ Then the sage cutters wrote about their water. Both loads fell out on the road. Ned’s got room for one more bag on the mill rope. Patch it and send something along. You’ll have to walk out to the other crew.",
+      "objective":"Patch the bag at the mill rescue post with a river hide. Bring a ration or spring water.",
+      "goal":3,"gold":14,"xp":51,
+      "readyLine":"Eda says you moved the buckle. Here, show me. Oh, that’s clever. You can get to the bread without undoing the whole strap.",
+      "returnNote":"Show Tess the repaired bag at Sunspool Farm.",
+      "benefit":"Ned’s lunch belt · Rare waist pattern. Wear it to eat trail rations and drink spring water in 7s instead of 10s.",
+      "coda":"Eda hangs the belt by the mill door. The buckle faces out. Make your own at camp with two river hides and night reed from the marsh southeast of town."
+    },
+    "recipe":"stitch_sling","seconds":7,"post":"order_post_line","miller":"order_post_mill",
+    "cure":"Cure a river hide at camp with brown trout and sage. Bram sells both.",
+    "stock":"Buy a trail ration or spring water at Bram’s stall. Either costs 1 gold.",
+    "choice":"One empty bag, two hungry crews. Patch the hole with one river hide. Send supplies to one crew. You’ll walk to the other and look for their missing load.",
+    "missing":"Bram sells the other supply for 1 gold.",
+    "routes":[
+      {"supply":"ration","send":"Send a ration to Hartwood · Walk to Candlefen","source":"brine_ore1","search":"Cut sage on Candlefen’s eastern shore. Look beneath the stalks for the cutters’ water flask.","found":"A long strap catches on your sickle. The flask is full. The cutters pass it down the row and give you the torn strap.","report":"The cutters sent word. They’re filling the flask straight from the spring now that they know it holds."},
+      {"supply":"water","send":"Send water to Candlefen · Walk to Hartwood","source":"rowan_ore0","search":"Gather lantern nettle in eastern Hartwood. Look for the hive hands’ bread under the leaves.","found":"The loaf is still wrapped. One of the hive hands breaks it open and hands you the strap that gave way.","report":"So the hive hands got their bread before the ants did. I’ll write back and ask how they liked it."}
+    ],
+    "repair":"Bring the torn strap to Eda by the mill. Fit a better buckle.",
+    "question":"Eda • Feel the teeth on this buckle. Run it straight through the strap again and we’ll be fishing lunches out of the weeds all summer.",
+    "answers":["Punch a bigger hole","Fold the strap over the teeth"],
+    "correct":1,"retry":"Eda • That’ll just give the teeth a head start. Which way do they need to face?",
+    "settled":"The leather takes the strain. Eda yanks on the strap and the buckle stays shut."
   },
   "recipe": "guild_riverhide",
   "ingredients": ["sage", "trout"],

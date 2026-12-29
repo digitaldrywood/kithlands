@@ -59,6 +59,9 @@ func (f *fieldSession) resumeSupply() {
 	if old := float64(rule.LegacySeconds); old > 0 && (a.Duration == 0 || a.Duration == old) {
 		duration = old
 	}
+	if quick := f.leatherLesson.Sling.timing(a.ID); quick > 0 && a.Duration == quick {
+		duration = quick
+	}
 	if !ok || a.Remaining <= 0 || a.Remaining > duration {
 		return
 	}
@@ -216,6 +219,9 @@ func (f *fieldSession) startSupply(id string) {
 			f.Cooldowns[key] = float64(rule.Cooldown)
 		}
 		duration := float64(rule.Seconds)
+		if quick := f.leatherLesson.Sling.timing(id); quick > 0 && f.wearingSling() {
+			duration = quick
+		}
 		f.supply = supplyUse{fieldCast: fieldCast{m.Name, duration, duration}, hero: f.Lineup[i], id: id, use: m.Use, origin: f.anchor()}
 		f.Progress.Message = m.Name + " · Stay still"
 		f.dirty = true

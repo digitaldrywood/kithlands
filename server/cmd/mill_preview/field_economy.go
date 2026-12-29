@@ -584,6 +584,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			continue
 		}
 		m := f.economy.Materials[i]
+		if seconds := f.leatherLesson.Sling.timing(m.ID); seconds > 0 && f.wearingSling() {
+			m.Description = strings.Replace(m.Description, fmt.Sprintf("%d seconds", f.rules.Supplies[m.ID].Seconds), fmt.Sprintf("%.0f seconds", seconds), 1)
+		}
 		if m.Rarity == "" {
 			m.Rarity = "common"
 		}
@@ -1513,6 +1516,10 @@ func (f *fieldSession) keepBatch(r fieldRecipe) {
 				}
 				piece.Name = r.Name + " of the " + piece.Affix
 				piece.Description = r.Source
+				if s, ok := r.teacher.(*millSling); ok {
+					piece.Source = s.Quest.ID
+					piece.Description = s.benefit
+				}
 				s.Message = "Crafted " + piece.Name
 			}
 			if d := f.economy.Hunts.byRecipe[r.ID]; d != nil {
@@ -1661,6 +1668,7 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		s.Message = fmt.Sprintf("+%d %s • %s +%d", count, f.material(n.Item).Name, n.Profession, xp)
 		f.harvestSource(site.ID)
 		f.recordHerbSample(site.ID)
+		f.slingFind(site.ID)
 		f.recordSurveyCut(site.ID)
 		f.workshopFind(site.ID)
 		f.recordRouteSupply(n.Item, site.ID)
