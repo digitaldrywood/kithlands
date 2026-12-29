@@ -127,6 +127,16 @@ func (f *fieldSession) checkQuestRewards() error {
 			if q.Quality < 0 || q.Quality >= len(f.economy.Rarities) || q.LegacyQuality < 0 || q.LegacyQuality >= len(f.economy.Rarities) {
 				return fmt.Errorf("invalid quest rarity for %q", q.ID)
 			}
+			if r := q.Refit; r != nil {
+				if q.Keepsake != nil || q.Quality < 1 || slots[q.ID] != "off_hand" || f.economy.Drops.StarterRewardAlternatives[r.Prior] != slots[q.ID] || len(r.Affixes) < 2 {
+					return fmt.Errorf("invalid off-hand refit for %q", q.ID)
+				}
+				for i, name := range r.Affixes {
+					if slices.Contains(r.Affixes[:i], name) || !slices.ContainsFunc(f.economy.Affixes, func(a itemAffix) bool { return a.Name == name }) {
+						return fmt.Errorf("invalid refit affix %q for %q", name, q.ID)
+					}
+				}
+			}
 			if q.Quality > 0 || q.LegacyQuality > 0 {
 				expected[q.ID] = true
 			}
@@ -373,6 +383,28 @@ func (f *fieldSession) previewQuestGear(row *journalEntry, quality int) {
 	}
 }
 
+func (f *fieldSession) offerRefit(q *questDef) bool {
+	if q.Refit == nil {
+		return false
+	}
+	if f.Marks["accepted:"+q.ID] > 0 {
+		if f.Marks["refit:"+q.ID] == 0 {
+			return false
+		}
+	} else {
+		id := f.PaidQuests[q.Refit.Prior].GearID
+		if id == "" {
+			return false
+		}
+		i := slices.IndexFunc(f.Equipment, func(g fieldItem) bool { return g.ID == id })
+		if i < 0 || !f.wearablePiece(f.hero(f.Lineup[f.Leader]), f.economy.Drops.QuestSlots[q.ID], f.Equipment[i:i+1]) {
+			return false
+		}
+	}
+	q.Keepsake = &memoryKeepsake{Affixes: q.Refit.Affixes}
+	return true
+}
+
 func (f *fieldSession) keepsakeGear(q questDef, choice string) fieldItem {
 	if q.Keepsake == nil || !slices.Contains(q.Keepsake.Affixes, choice) {
 		return fieldItem{}
@@ -383,7 +415,7 @@ func (f *fieldSession) keepsakeGear(q questDef, choice string) fieldItem {
 			if q.ID == f.kiln.Measure.Quest.ID {
 				base.Source = q.ID
 				base.Name = f.kiln.Measure.Mark + " " + base.Name
-			} else if base.Slot != "main_hand" {
+			} else if base.Slot != "main_hand" && q.Refit == nil {
 				base.Name, base.Icon = q.Keepsake.Name, q.Keepsake.Icon
 			}
 			return f.buildGear(base, fmt.Sprintf("gear-%d", f.Serial+1), q.Quality, q.Level, affix, choice == q.Keepsake.Haste)
@@ -409,7 +441,7 @@ func (f *fieldSession) keepsakeChoices(q questDef) []errandChoice {
 func (f *fieldSession) gearChoice(id string, g fieldItem, hero fieldHero, kit *gearLoadout) errandChoice {
 	summary := fmt.Sprintf("%s · %s · %s", hero.Name, g.Rarity, f.slotLabel(g.Slot))
 	if g.Minimum > 1 {
-		summary += fmt.Sprintf(" · Lv %d", g.Minimum)
+		summary += fmt.Sprintf(" · Requires Lv %d", g.Minimum)
 	}
 	return errandChoice{ID: id, Name: g.Name, Icon: g.Icon, rewardArt: g.rewardArt(), Summary: summary, Comparison: rewardComparison(f.comparison(g, kit))}
 }

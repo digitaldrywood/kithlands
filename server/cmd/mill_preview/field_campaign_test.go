@@ -679,6 +679,9 @@ func (c *campaign) questReply(id, verb string) {
 		wanted = "forfeit:" + id
 	}
 	if verb == "complete" && len(card.Errand.Choices) > 0 {
+		if c.f.Marks["refit:"+id] > 0 {
+			wanted += ":" + card.Errand.Choices[0].ID
+		}
 		for _, q := range c.f.memories {
 			if q.ID == id {
 				wanted += ":" + card.Errand.Choices[c.f.memoryBranch(q.Companion)].ID

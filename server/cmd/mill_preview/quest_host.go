@@ -455,6 +455,13 @@ func (f *fieldSession) replyBatch(action string) {
 			}
 			names = append(names, line)
 		}
+		if page := f.questPage(f.meeting); page != nil {
+			for _, topic := range page.Topics {
+				if topic.Status == "ready" && f.Marks["refit:"+topic.ID] > 0 {
+					names = append(names, topic.Name)
+				}
+			}
+		}
 		last.Quest = fmt.Sprintf("%d quests turned in", len(receipts))
 		last.Clue = strings.Join(names, "\n")
 		f.Progress.Message = last.Quest
@@ -475,6 +482,9 @@ func (f *fieldSession) questPage(m questMeeting) *councilCard {
 	var best questTopic
 	consider := func(q questDef, s string, n int) {
 		topic := q.topic(s, level, f.Progress.Size)
+		if s == "ready" && q.Refit != nil && f.Marks["refit:"+q.ID] > 0 {
+			topic.Name = "Choose reward · " + topic.Name
+		}
 		if q.Companion != "" {
 			topic.Name = f.hero(q.Companion).Name + " · " + topic.Name
 		}
@@ -520,6 +530,7 @@ func (f *fieldSession) questPage(m questMeeting) *councilCard {
 		return nil
 	}
 	q := f.questDirections(selected)
+	f.offerRefit(&q)
 	if f.revisiting(q) {
 		count = f.progress(q)
 	}
@@ -921,7 +932,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	completed := questTopic{ID: c.Selected, Name: c.Quest, Level: details.Level, Status: "done"}
 	for _, topic := range c.Topics {
 		if topic.ID == c.Selected {
-			completed.Name = topic.Name
+			completed.Name = strings.TrimPrefix(topic.Name, "Choose reward · ")
 			break
 		}
 	}

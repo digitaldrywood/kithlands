@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Linn · Choose an off-hand suited to your build
+
+Tor’s off-hand stayed equipped for 15–19 encounters. Linn now offers a choice of armor, power or mana regeneration when upgrading that reward. Existing terms are preserved, and bulk turn-in leaves the choice for the player. The level 5 items require wearer level 3. Three automated solo continuations reached 10 without deaths. Brin needed a Sootscar hunt after Rime. All three reward choices, invalid and duplicate replies, and career checks passed. See docs/proofs/expedition-linn-cfkiVhqw/linn.webp for the offer and selected mana option.
+
 ## December 29 · Level 15–20 · Separate direct travel from planned rest stops
 
 Ten uninterrupted automated routes passed on earned copies with final reload checks. See docs/proofs/expedition-route-times-VCdcE9Is/times.csv for level crossings. Solo starts at 14 and sets the timer to zero at 15. The trio starts at 15 with 597 XP in reserve, so the first recorded crossing is 16. From 15 to 20 the solo Islands path took 1,149.2 simulated seconds without smithing versus 1,533.1 for Orchard. Removing unnecessary bunk visits brought the trio to 974.3 and 1,273.9 seconds respectively. Totals stop at 20 before the final return. The routes are much shorter than the intended progression budget. Island variants passed again on the integrated branch. The combined Orchard and direct route rerun is in progress. No public cap change.

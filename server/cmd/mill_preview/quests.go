@@ -120,7 +120,13 @@ type splitApproach struct {
 	Hint, Alternate, Primary string
 }
 
+type rewardRefit struct {
+	Prior   string
+	Affixes []string
+}
+
 type questDef struct {
+	Refit                                                         *rewardRefit
 	SplitApproach                                                 *splitApproach
 	BankRoute                                                     *bankRoute
 	OriginPartyStart                                              bool
@@ -1728,8 +1734,9 @@ func (f *fieldSession) previewJournalReward(row *journalEntry, q questDef, compa
 	if quality := f.questQuality(q); quality > 0 {
 		loot = append(loot, f.questGearLabel(q.ID, quality))
 		f.previewQuestGear(row, quality)
+		f.offerRefit(&q)
 		if q.Keepsake != nil && row.Prize != nil {
-			if row.Prize.Slot != "main_hand" {
+			if row.Prize.Slot != "main_hand" && q.Refit == nil {
 				row.Prize.Name, row.Prize.Icon = q.Keepsake.Name, q.Keepsake.Icon
 			}
 			row.Prize.Affixes = q.Keepsake.Affixes
@@ -2176,6 +2183,9 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			if q.OriginPartyStart && !f.done(q.After) {
 				f.questItem("direct:"+q.ID, 1)
 			}
+			if f.offerRefit(&q) {
+				f.questItem("refit:"+q.ID, 1)
+			}
 			if f.heirloomAlternative(q.ID, f.hero(f.Lineup[f.Leader])) {
 				f.questItem("heirloom_fit:"+q.ID, 1)
 			}
@@ -2207,6 +2217,7 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			f.Progress.Message = "Review quest supplies before turning in."
 			return false
 		}
+		f.offerRefit(&q)
 		var keepsake fieldItem
 		recipient := q.Companion
 		if q.Keepsake != nil {

@@ -715,3 +715,92 @@ func TestBellLiftLoot(t *testing.T) {
 	f.warp(lift.point)
 	check(false)
 }
+
+func TestBellRefit(t *testing.T) {
+	f := marchingTrio(t)
+	f.awardXP(f.rules.Levels[6])
+	f.Leader = healer
+	f.warpInFormation(f.place("shaft").point)
+	f.questItem("done:mine", 1)
+	f.questItem("done:drovers", 1)
+	f.questItem("heirloom_fit:nettle", 1)
+	f.questItem("accepted:nettle", 1)
+	f.questItem("done:nettle", 1)
+	g := f.questGear("nettle", "", 1, 3)
+	f.questReceiptFor("nettle", "A light in the ruins", 22, 19, g.Name, "", g.ID, "")
+	f.commerce("equip:" + g.ID)
+	step := func(action string) *councilCard {
+		t.Helper()
+		c := pulse(f, fieldCommand{Action: action}).Council
+		if c == nil {
+			t.Fatal("missing conversation", action)
+		}
+		return c
+	}
+	batch := func(card *councilCard, prefix string) string {
+		t.Helper()
+		for _, action := range card.Batch {
+			if strings.HasPrefix(action.ID, prefix) {
+				return "reply:" + action.ID
+			}
+		}
+		t.Fatal("missing batch", prefix, card.Batch, card.Topics)
+		return ""
+	}
+	offer := step("talk:bells")
+	if len(offer.Errand.Choices) != 3 {
+		t.Fatal("missing off-hand offer", offer.Errand)
+	}
+	step(batch(offer, "accept_all:"))
+	if f.Marks["refit:bells"] != 1 {
+		t.Fatal("accept all dropped the refit")
+	}
+	f.questItem("bells", 2)
+	f.questItem("order:smith", 1)
+	f.questItem("investigate:smith", 1)
+	f.questItem("patrol:levy", 6)
+	f.questItem("picked:levy:"+evidenceSource, 1)
+	f = reloadOrders(t, f)
+	ready := step("talk:bells")
+	turn := batch(ready, "turn_in_all:")
+	if strings.Contains(turn, "bells") || f.questAction("quest:bells") || f.questChoice("quest:bells", "Fox") {
+		t.Fatal("choice bypassed", turn)
+	}
+	paid := step(turn)
+	if !f.done("levy") || !f.done("smith") || f.done("bells") || !strings.Contains(paid.Clue, "Choose reward") {
+		t.Fatal("batch missed pending choice", paid.Clue)
+	}
+	for _, id := range []string{"Oak", "Kingfisher", "Heron"} {
+		t.Run(id, func(t *testing.T) {
+			copy := reloadOrders(t, f)
+			v := pulse(copy, fieldCommand{Action: "talk:bells"})
+			var offer errandChoice
+			for _, option := range v.Council.Errand.Choices {
+				if option.ID == id {
+					offer = option
+				}
+			}
+			if !strings.Contains(offer.Summary, "Requires Lv 3") || offer.Slot != "off_hand" || offer.Form != copy.hero("mira").StarterProp {
+				t.Fatal("missing class-specific choice", offer)
+			}
+			n := len(copy.Equipment)
+			reply := "reply:complete:bells:" + id
+			pulse(copy, fieldCommand{Action: reply})
+			pulse(copy, fieldCommand{Action: reply})
+			if !copy.done("bells") || len(copy.Equipment) != n+1 {
+				t.Fatal("wrong payment count")
+			}
+			copy = reloadOrders(t, copy)
+			item := copy.Equipment[n]
+			kit := copy.rewardLoadout(copy.hero("mira"))
+			if item.TemplateID != g.TemplateID || item.Rarity != "rare" || item.Level != 5 || item.Affix != id || copy.fitted(item).Name != offer.Name || rewardComparison(copy.comparison(item, &kit)) != offer.Comparison {
+				t.Fatal("reward changed", offer, item)
+			}
+		})
+	}
+	delete(f.Marks, "refit:bells")
+	legacy := step("talk:bells")
+	if len(legacy.Errand.Choices) != 0 || legacy.Replies[0].ID != "complete:bells" {
+		t.Fatal("old acceptance no longer payable")
+	}
+}
