@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Live crossing release and fresh comparisons · #346 and #354
+
+The regular game and Mac app remain capped at 15. The two private trials have the rescues from 3f11bdcb2. The release passed 45 targeted tests, Mac creation through first quest and reload, browser return and matching served assets. [Four blank rosters](proofs/expedition-fresh-_5m901m9/runs.csv) reached 20 in 75.6–84.6 simulated minutes each, with no wipes. [Eight matched journeys](proofs/expedition-fresh-_5m901m9/summary.csv) also reached 20. The [solo founder](proofs/expedition-fresh-_5m901m9/solo.csv) spent a ration on the double lift and fell to 13% at the next gang. [Three Orchard trios](proofs/expedition-fresh-_5m901m9/trio.csv) finished 10.9–13.6 seconds faster with the fitters despite the extra fight. The earlier full suite finished with two failures, TestHoistOrders and TestShiftKitchenTraining. Both passed on the next snapshot, whose full run remains outstanding. No measured first-time human playtime.
+
 ## December 29 · Choose a fitting by comparing both rewards · #354
 
 The scripted solo crew always chose the Heron finish even when that gave up haste for ward. The revised pilot checks both visible comparisons and the item delivered. In TestEarnedMintWeapons/solo-orchard with the first talent path it wore the Mint commission for 905.2 seconds and the Fox reward for the final 291.1 seconds, finishing with no downs. Player choices and stats are unchanged.
