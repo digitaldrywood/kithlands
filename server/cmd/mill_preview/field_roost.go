@@ -235,7 +235,11 @@ func (f *fieldSession) roostTask(q *homelandJob, requested string) jobStep {
 			return jobStep{jobPrompt: d.Latch, mode: "latch"}
 		}
 	}
-	return f.jobFinish(q, d.Host)
+	m := f.jobFinish(q, d.Host)
+	if q == &d.Quests[2] && !f.done(f.secondToll.pier.counterfoil.Quest.ID) {
+		m.Line += " " + f.secondToll.pier.counterfoil.Lead
+	}
+	return m
 }
 
 func (f *fieldSession) roostDetail(row *journalEntry, m jobStep) {

@@ -1,0 +1,69 @@
+{
+  "cart_seat":"vale","areas":[{"id":"cart_apron","name":"Cart yard","x":-14.8,"z":9,"w":5,"d":4}],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"toll_pier_seat_inn","name":"Odile, kitchen porter","kind":"toll","prop":"npc","model":"Weaver","x":-43,"z":-1},
+    {"id":"toll_pier_seat_farm","name":"Walt, flax puller","kind":"toll","prop":"npc","model":"Trader","x":-38,"z":-27},
+    {"id":"toll_pier_seat_yard","name":"Larst, cart driver","kind":"toll","prop":"npc","model":"Courier","x":-16,"z":9}
+  ],
+  "quest":{
+    "id":"cart_seat","name":"A Seat Beside the Driver","npc":"pier_factor","level":3,"xp":20,"icon":"bag",
+    "description":"Fennel • I heard Larst say ‘Stop the cart’ as plain as I hear you. Now he swears he never gave that order. He sent a strip of talking glass down the road. Each stop kept a piece. Will you go and listen? Half my crew’s walking to work in the dark.",
+    "benefit":"Reopen one free return route from the second pier to Hearthvale or Sunspool Fields.",
+    "returnNote":"Take the signed route to Fennel, just east of Larst on the second pier."
+  },
+  "lead":"Fennel’s got another clipped order down in the Vale. At level 3, ask the wharf keeper at the second pier south of the Old Mill.",
+  "yard":"toll_pier_seat_yard","landing":{"x":-15,"z":9},
+  "back":"Ride to the second pier · free",
+  "leave":"Step away",
+  "blocked":"Finish the escort or defense before boarding.",
+  "levelGate":"Passengers must be level 3.",
+  "listen":"Play both ends. Match Odile’s bell and Walt’s sickle.",
+  "task":"Fit the glass at Larst’s cart west of Fennel on the second pier.",
+  "record":"%s stop the cart %s",
+  "retry":"The cuts don’t meet. A bell goes first. A sickle goes last.",
+  "controls":["Turn the first piece","Turn the last piece","Read it to Larst"],
+  "choice":{
+    "task":"Choose a route with Larst at the second pier.",
+    "line":"‘Who told you to stop the cart after dusk?’ That’s what I asked! My mare’s gone lame from walking both roads. I can borrow a horse, but he’s only good for one run. Who should I pick up?",
+    "choices":["Odile’s kitchen crew","Walt’s flax pullers"]
+  },
+  "stops":[
+    {
+      "sign":{
+        "site":"toll_pier_seat_inn","task":"Find Odile west of the Blue Kettle in Hearthvale.",
+        "line":"My boy sits up till I get in. Last night he fell asleep with his face in a book. Here, take the first piece. See that little bell cut into the edge? That’s our kitchen mark.",
+        "choices":["Keep the bell end"]
+      },
+      "pieces":["Loaf · Please","Bell · Who told you to","Cup · I asked you to"],"correct":1,
+      "confirm":{
+        "task":"Sign for Hearthvale?",
+        "line":"I’ll take the kitchen crew between the Blue Kettle and the pier for free. Walt’s lot will walk. Once Fennel has this in ink, that’s our road for good.",
+        "choices":["Sign for Hearthvale","Reconsider"]
+      },
+      "ready":"Fennel • Odile’s boy put a book down on the seat beside Larst. Says it holds the place till his mum gets off work.",
+      "coda":"Odile saves you a seat. Free cart between Larst on the second pier and Odile west of the Blue Kettle.",
+      "news":"Odile sent the boy’s book back with a note. Turns out he’s read it twice while he waited. I’ll find him a longer one.",
+      "other":"We go in twos now. I take the lamp on the way out. My brother brings it back.",
+      "out":"Ride to Hearthvale · free","landing":{"x":-42,"z":-1}
+    },
+    {
+      "sign":{
+        "site":"toll_pier_seat_farm","task":"Find Walt at the south edge of Sunspool Fields, north of Hearthvale.",
+        "line":"We walk in clogs. You should see what’s left of mine. Mind the glass now. That sickle on the last piece is so sharp it took the thumb off my glove.",
+        "choices":["Keep the sickle end"]
+      },
+      "pieces":["at noon. · Fork","at dawn. · Sheaf","after dusk? · Sickle"],"correct":2,
+      "confirm":{
+        "task":"Sign for Sunspool Fields?",
+        "line":"I’ll take the flax pullers between Sunspool and the pier for free. Odile’s crew will walk. Once Fennel has this in ink, that’s our road for good.",
+        "choices":["Sign for Sunspool","Reconsider"]
+      },
+      "ready":"Fennel • Walt’s bought himself a pair of slippers. First thing he does when Larst pulls up is kick those clogs under the seat.",
+      "coda":"Walt saves you a seat. Free cart between Larst on the second pier and Walt at the south edge of Sunspool Fields.",
+      "news":"Odile sent the boy’s book back with a note. Turns out he’s read it twice while he waited. I’ll find him a longer one.",
+      "news":"Walt sent us a pair of wooden shoes for the exhibit. Hold them up to the light. You can see right through the soles.",
+      "other":"We got a room above the kitchen for the late shifts. My boy comes up after supper with his book.",
+      "out":"Ride to Sunspool · free","landing":{"x":-38,"z":-28}
+    }
+  ]
+}

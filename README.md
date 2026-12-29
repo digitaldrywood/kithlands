@@ -158,6 +158,8 @@ Lead with a level 10 Mill Warden and visit Elin. Read the flour line on the mill
 
 In Kingfisher Vale, help the cook, medic or builder, then choose who gets the second stall. Press F for the main action or open More to see nearby alternatives. At level 9, return to Fennel to open a wagon link to Candlefen. A level 12 hero with rank 2 Blacksmithing can take Linn’s kiln order.
 
+At level 3, follow leads from the homelands back to the Vale. After Kest’s basket investigation, ask Elin about Pella’s freight bill. Pella stands just west of Bram and sells the bundle you choose. After Vara’s recording, speak to Fennel about a cart ride. After Oren helps Nel at the pool, ask Tess about the willow. You can change your mind before signing or planting. The gold F shows who answers the key when several people are close together. Click another name to talk to them instead.
+
 ## Choose a party
 
 Pick from [12 classes across nine homelands](docs/proofs/expedition-classes-1calfDYR/README.md). Each hero has four or five choices. You start at level one, earn a new move at level two and learn your group specialty at level four with three heroes.

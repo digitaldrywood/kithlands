@@ -81,6 +81,9 @@ This is an example of the resolution required before production. Titles are work
 | Z01.29 bloom_walk | Level 3 after Lyra’s bees | Teach Dovie to read pollen on her sleeve and decide where the bees will live. | 19 XP, 0 gold, sheltered honey collection or quicker apple harvests |
 | Z01.30 causeway_signal | Level 3 after Tarn’s petition | Answer the night shift on two speaking pipes and help Kilda account for the missing workers. | 22 XP, 0 gold, open a two-way passage to Stagmoor or Lantern Ruins |
 | Z01.31 fry_glass | Level 3 after Fenn’s opening and Pip’s crab run | Fish two banks for Ansel, then help Cinn place a glass nursery. | 20 XP, 0 gold, recover a bad pull at one fishing spot |
+| Z01.32 counterfoil | Level 3 after Kest’s opening and Sen’s martens | Compare the waybill to the basket weights, match the cut seal and sign Pella’s standing order. | 19 XP, 0 gold, three rations or three waters for two gold |
+| Z01.33 cart_seat | Level 3 after Vara’s opening and the clipped order | Reassemble the recorded order for Larst and choose which crew gets a lift. | 20 XP, 0 gold, free return cart to Hearthvale or Sunspool |
+| Z01.34 walking_cutting | Level 3 after Oren’s opening and Nel’s pool | Wake a walking willow and choose which bed it waters. | 21 XP, 0 gold, wild apples or sage return 25% sooner |
 
 **Pilot gate.** First implement only .01–.03. Accept either choice from a clean Alden save and a nonhuman healer, including a solo noncrafter. Log outbound time, time lost, optional fights and reward. Save after finding the die, after choosing a claimant and after first use of the new service. On each reload, exactly one outcome is active, the gate stays open, the other claimant has appropriate dialogue and repeated turn-in gives no second payment. Verify prior Vale saves have a deliberate entry rule. Capture browser and Mac proof before expanding to .04–.08.
 

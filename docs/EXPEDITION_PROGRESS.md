@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Two more roads back to the Vale
+
+Kest’s [waybill](proofs/expedition-cart-xuZpHFG3/waybill.webp) opens a standing order at Pella’s cart. Solo, duo and trio checks took 37.8, 37.7 and 37.7 simulated seconds and each exchanged two gold for three supplies. Vara’s [recording](proofs/expedition-cart-xuZpHFG3/seat.webp) determines which crew rides free. Each branch took 51.9 simulated seconds, and the travel test checked 96 party landings. The browser showed both the cut recording and the signed order. F at the midway point opened Bram’s shop, while clicking Pella opened her offer. Alden’s saved arrival and reload passed. The planning exporter now skips the equipment evidence table when reading trade briefs. All 419 briefs validate, with 34 in the Vale. These are design counts only.
+
 ## December 29 · Make the interact key follow the selected speaker
 
 The [gold F](proofs/expedition-focus-3mlv3diP/focus.webp) moves with the nearby speaker who will actually answer. Touch still shows separate actions. The headless Godot input test and the browser handoff at Ivo and Bren agreed on Bren and opened Kingfisher Weir. Reticle, sign clearance, quest host and merchant checks passed. The input command was already going to the right host.

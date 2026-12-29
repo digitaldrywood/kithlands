@@ -18,7 +18,7 @@ EXTRA_HOMELAND_BRIEFS = {
     "H08.11": ("fen_shoal", "fish", "side_shoal"),
     "H09.11": ("cloister_lifeline", "watch", "side_lifeline"),
 }
-REGIONAL_BRIEFS = {"Z01": 31, "Z02": 31, "Z03": 52, "Z04": 30, "Z05": 31, "Z06": 30, "Z07": 13}
+REGIONAL_BRIEFS = {"Z01": 34, "Z02": 31, "Z03": 52, "Z04": 30, "Z05": 31, "Z06": 30, "Z07": 13}
 TRIAL_REGIONS = {"Z05": "walking_wood", "Z06": "shelf", "Z07": "basin"}
 
 
@@ -68,8 +68,9 @@ def briefs():
     school = data("professions")["school"]
     trades = set(school["primary"]) | set(school["common"])
     for label, *cells in rows("TRADE"):
-        if re.fullmatch(r"TR\d\d .+", label):
+        if len(cells) == 4 and re.fullmatch(r"TR\d\d .+", label):
             code, name = label.split(" ", 1)
+            require(name in trades, f"Unknown or repeated trade {label}")
             trades.remove(name)
             for suffix, cell in zip("ABC", cells[:3], strict=True):
                 gate, task = cell.split(" · ", 1)
@@ -81,6 +82,9 @@ def briefs():
     extras.update(shoals)
     extras["bloom_walk"] = data("bloom")["quest"]
     extras["causeway_signal"] = data("knock")["quest"]
+    extras["counterfoil"] = data("counterfoil")["quest"]
+    extras["cart_seat"] = data("cart_seat")["quest"]
+    extras["walking_cutting"] = data("cutting")["quest"]
     extras["fry_glass"] = data("fry")["quest"]
     extras["winter_relief"] = data("relief")["quest"]
     extras["winter_thrush"] = data("thrush")["quest"]

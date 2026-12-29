@@ -1,0 +1,26 @@
+{
+  "counterfoil":"vale","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"toll_pier_slip_book","name":"Waybill desk","kind":"toll","prop":"treasure","x":-21.9,"z":1.8},
+    {"id":"toll_pier_slip_box","name":"Box of cut seals","kind":"toll","prop":"treasure","x":-14.9,"z":1.8},
+    {"id":"toll_pier_slip_cart","name":"Pella, cart driver","kind":"toll","prop":"npc","model":"Trader","x":-35,"z":-3.5}
+  ],
+  "quest":{
+    "id":"counterfoil","name":"The weight of a stone","npc":"warden","level":3,"xp":19,"icon":"food",
+    "description":"Elin • Pella’s been paying to haul a stone all the way from Cliff Market. Every week they take a crate off her cart to make room. Find the charge on the waybill and bring her the seal that goes with it.",
+    "benefit":"Give the spare space to the bakers or the spring house. Pella will sell three rations or three waters for two gold.",
+    "returnNote":"Take Pella’s signed waybill to Warden Elin in Hearthvale."
+  },
+  "lead":"Pella’s paying for that ballast by the pound. Take my scale readings to Warden Elin in Hearthvale when you reach level 3.",
+  "wait":"Pella keeps the Cliff Market receipts here. Sen has the scale readings up in High Pines.",
+  "leave":"Leave",
+  "book":{"site":"toll_pier_slip_book","task":"Check the waybill east of Elin, across from the smith.","line":"Sen’s three readings are tucked inside the cover. Which basket carried the extra weight?","retry":"Compare the two weights. Only one basket weighed more than the clerk declared."},
+  "box":{"site":"toll_pier_slip_box","task":"Find the matching seal on Cobbler’s Row, east of the desk.","line":"%s. Someone pressed the hook that pried the lid into the soft wax. You took a rubbing at the lower hook in Cliff Market. One deep cut, then two little nicks.","choices":["Two deep cuts","Three shallow nicks","One deep, two shallow"],"correct":2,"retry":"Feel the old rubbing in your pocket. The tip bit deep and the burrs barely scratched the wax."},
+  "choose":{"site":"toll_pier_slip_cart","task":"Show Pella the seal just west of Bram’s Provisions.","line":"That’s the clerk’s hook all right. Now there’s room for one more crate. The bakers want to send loaves. The spring house has a rack of flasks. Which shall I carry every week?","choices":["Bakers · 3 rations for 2 gold","Spring house · 3 waters for 2 gold"]},
+  "sign":{"site":"toll_pier_slip_cart","task":"Sign the standing order with Pella.","choices":["Sign the order","Choose again"]},
+  "plans":[
+    {"item":"ration","line":"I’ll bring the bread every week. Once I ink this in, the bakers will count on me. Three rations for two gold at my cart.","ready":"The bakers have their space. Look at that little loaf Pella drew where the stone used to go.","coda":"Fresh off the cart. The end pieces are mine."},
+    {"item":"water","line":"I’ll carry the flasks every week. Once I sign, the spring house will order the racks. Three waters for two gold at my cart.","ready":"The spring house has its space. Pella’s tied a cup to the cart for the children on the hill.","coda":"Lift the rack from the bottom. Last week I pulled the handle clean off."}
+  ],
+  "price":2,"quantity":3,"buy":"%s ×%d · %d gold","short":"Come back with %d gold for a bundle.","sold":"%s ×%d · −%d gold"
+}

@@ -57,7 +57,18 @@ func (f *fieldSession) testimonyOption(site fieldSite) (option, bool) {
 	return f.testimonyJobs().option(site)
 }
 func (f *fieldSession) visitTestimony(site fieldSite) { f.testimonyJobs().visit(site) }
-func (f *fieldSession) testimonyCard() *councilCard   { return f.testimonyJobs().card() }
+func (f *fieldSession) testimonyCard() *councilCard {
+	c := f.testimonyJobs().card()
+	if c != nil && f.detourHost == f.testimony.Host && f.done("testimony_mouth") {
+		d := &f.secondToll.pier.seat
+		c.Question = d.Lead
+		if f.done(d.Quest.ID) {
+			s := d.Stops[f.seatIndex()]
+			c.Quest, c.Question, c.Clue = d.Quest.Name, s.News, s.Coda
+		}
+	}
+	return c
+}
 func (f *fieldSession) testimonyReply(c *councilCard, action string) {
 	f.testimonyJobs().reply(c, action, f.advanceTestimony)
 }
@@ -155,7 +166,11 @@ func (f *fieldSession) testimonyTask(q *homelandJob, requested string) jobStep {
 			return jobStep{jobPrompt: d.Tor, mode: "tor"}
 		}
 	}
-	return f.jobFinish(q, d.Host)
+	m := f.jobFinish(q, d.Host)
+	if q == &d.Quests[2] {
+		m.Line += " " + f.secondToll.pier.seat.Lead
+	}
+	return m
 }
 func (f *fieldSession) testimonyDetail(row *journalEntry, m jobStep) {
 	switch m.mode {

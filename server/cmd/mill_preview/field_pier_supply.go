@@ -27,9 +27,11 @@ type pierSupply struct {
 	rota                                             quayRota
 	barge                                            bargeDef
 	culvert                                          emberCulvert
+	counterfoil                                      freightSlip
 	bloom                                            bloomWalk
 	cutting                                          walkingCutting
 	knock                                            knockWalk
+	seat                                             workersCart
 	fry                                              fryRun
 	objection                                        objectionCase
 	Charter                                          pierCharter
@@ -59,6 +61,9 @@ func (f *fieldSession) initPierSupply(dir string) error {
 	if err := f.initCulvert(dir); err != nil {
 		return err
 	}
+	if err := f.initCounterfoil(dir); err != nil {
+		return err
+	}
 	if err := f.initBloom(dir); err != nil {
 		return err
 	}
@@ -66,6 +71,9 @@ func (f *fieldSession) initPierSupply(dir string) error {
 		return err
 	}
 	if err := f.initKnock(dir); err != nil {
+		return err
+	}
+	if err := f.initSeat(dir); err != nil {
 		return err
 	}
 	if err := f.initFry(dir); err != nil {
@@ -190,6 +198,9 @@ func (f *fieldSession) checkPierSupply() error {
 	if err := f.checkCulvert(); err != nil {
 		return err
 	}
+	if err := f.checkCounterfoil(); err != nil {
+		return err
+	}
 	if err := f.checkBloom(); err != nil {
 		return err
 	}
@@ -197,6 +208,9 @@ func (f *fieldSession) checkPierSupply() error {
 		return err
 	}
 	if err := f.checkKnock(); err != nil {
+		return err
+	}
+	if err := f.checkSeat(); err != nil {
 		return err
 	}
 	if err := f.checkFry(); err != nil {
@@ -267,9 +281,11 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 	supplied := false
 	book = f.appendBarge(book)
 	book = f.appendCulvert(book)
+	book = f.appendCounterfoil(book)
 	book = f.appendBloom(book)
 	book = f.appendCutting(book)
 	book = f.appendKnock(book)
+	book = f.appendSeat(book)
 	book = f.appendFry(book)
 	book = f.appendRota(book)
 	book = f.appendObjection(book)
@@ -348,6 +364,9 @@ func (f *fieldSession) fillPierCard(site fieldSite, c *councilCard) *councilCard
 	if strings.HasPrefix(site.ID, objectionPrefix) {
 		return f.objectionCard(site.ID, c, add)
 	}
+	if strings.HasPrefix(site.ID, seatPrefix) {
+		return f.seatCard(site.ID, c, add)
+	}
 	if site.ID == p.fry.Choice.Site {
 		return f.fryCard(c, add)
 	}
@@ -356,6 +375,9 @@ func (f *fieldSession) fillPierCard(site fieldSite, c *councilCard) *councilCard
 	}
 	if strings.HasPrefix(site.ID, knockPrefix) {
 		return f.knockCard(site.ID, c, add)
+	}
+	if strings.HasPrefix(site.ID, slipPrefix) {
+		return f.slipCard(site.ID, c, add)
 	}
 	if strings.HasPrefix(site.ID, bloomPrefix) {
 		return f.bloomCard(site.ID, c, add)
@@ -554,6 +576,10 @@ func (f *fieldSession) pierReply(action string) {
 		f.objectionReply(host, verb)
 		return
 	}
+	if strings.HasPrefix(host, seatPrefix) {
+		f.seatReply(verb)
+		return
+	}
 	if host == p.fry.Choice.Site {
 		f.fryReply(verb)
 		return
@@ -564,6 +590,10 @@ func (f *fieldSession) pierReply(action string) {
 	}
 	if strings.HasPrefix(host, knockPrefix) {
 		f.knockReply(host, verb)
+		return
+	}
+	if strings.HasPrefix(host, slipPrefix) {
+		f.slipReply(verb)
 		return
 	}
 	if strings.HasPrefix(host, bloomPrefix) {
