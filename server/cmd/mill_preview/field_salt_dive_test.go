@@ -245,6 +245,49 @@ func TestSaltDiveReconsider(t *testing.T) {
 	}
 }
 
+func TestSealCutterApproach(t *testing.T) {
+	for _, action := range []string{"approach", "sidestep", "interrupt"} {
+		t.Run(action, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.openSchool()
+			f.awardXP(f.rules.Levels[10] - f.Progress.XP)
+			f.rest(&f.Progress)
+			e := f.foe("dive_bailiff")
+			f.orderFormation("spread")
+			f.warpInFormation(e.add(point{X: -7}))
+			pulse(f, fieldCommand{Action: "engage:" + e.ID})
+			waitFor(t, f, func() bool { return liveBlast(e) })
+			at := point{e.AOEX, e.AOEZ}
+			hp := f.Progress.HP[tank]
+			for range 5 {
+				pulse(f, fieldCommand{})
+			}
+			switch action {
+			case "sidestep":
+				exit := f.frame(false).Party[tank].DodgeExit
+				if exit == nil {
+					t.Fatal("no safe exit")
+				}
+				pulse(f, fieldCommand{Go: true, point: *exit})
+			case "interrupt":
+				pulse(f, fieldCommand{Action: "interrupt"})
+				if liveBlast(e) || e.Stun <= 0 {
+					t.Fatal("throw not interrupted")
+				}
+			}
+			for liveBlast(e) {
+				if (point{e.AOEX, e.AOEZ}) != at {
+					t.Fatal("throw followed the player")
+				}
+				pulse(f, fieldCommand{})
+			}
+			if hit := f.Progress.HP[tank] < hp; hit != (action == "approach") {
+				t.Fatalf("HP %d to %d at %.2fm from mark", hp, f.Progress.HP[tank], at.dist(f.anchor()))
+			}
+		})
+	}
+}
+
 func TestSaltDeputyCounter(t *testing.T) {
 	for _, path := range []string{"interrupt", "dodge", "hit"} {
 		t.Run(path, func(t *testing.T) {

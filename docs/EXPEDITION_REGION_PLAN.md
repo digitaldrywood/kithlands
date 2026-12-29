@@ -140,7 +140,7 @@ The western households and the workers at the eastern pans both have a stake in 
 | Z03.02 salt_runner_note | Level 10 after .01 | Call out the family name, pay a fee or fight for the writ. A peaceful settlement keeps the runner away. | 74 XP, 12 gold |
 | Z03.03 salt_bell | Level 10 after .02 | Test the pressure rig. Choose iron for a quicker descent or slate for a larger air reserve. | 83 XP, 14 gold, Bell rigger’s gloves fitted to a party member with a choice of Kingfisher or Heron |
 | Z03.04 salt_flask | Level 10 after .03 | Bring up the clerk’s dispatch book and learn where to refill the flask. | 105 XP, 16 gold |
-| Z03.05 salt_type | Level 10 after .04 | Inspect the reversed letter on the counterfeit press. Decide how to collect evidence. | 120 XP, 17 gold |
+| Z03.05 salt_type | Level 10 after .04 | Dodge sideways or interrupt the [Seal cutter’s throw](proofs/expedition-cutter-5McGavk6/throw.webp). Inspect the reversed letter on the counterfeit press. Decide how to collect evidence. | 120 XP, 17 gold |
 | Z03.06 salt_oath | Level 11 after .05 | Replace a missing page with impressions from the plates or a signed witness account. | 142 XP, 19 gold |
 | Z03.07 salt_wash | Level 11 after .06 | Save the lampblack before rinsing the newer charges out of the book. Compare both dates on the slate. | 160 XP, 21 gold |
 | Z03.08 salt_verdict | Level 12 after .07 | Publish the accounts or negotiate amnesty. Changing course requires evidence for the other case. | 195 XP, 25 gold and copying work or the return lift |

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Make the Seal cutter read an approaching tank
+
+Clicking the Seal cutter and leaving the party alone carried the tank beyond the throw before impact. The [warning](proofs/expedition-cutter-5McGavk6/throw.webp) now leads the approach by 0.65 m and stays fixed once cast. In the earned trio replay a straight approach cost 70 health, guarding cost 31 and active handling avoided damage. Active solo still finished at 48% health. TestSealCutterApproach reproduced the old miss, then passed with the approach, sidestep and interrupt controls. Verified the cue in Chromium. All four SaltDive paths, air, public work, reconsideration, InkCloudSpread, SaltDeputyCounter, SaltWorks and ward regressions passed together.
+
 ## December 29 · Give the Field Alchemist two patients in Dry Court
 
 After When the glass sings, level 12 Fenn or Vara can help Jessa with [A song in the splinters](proofs/expedition-ward-lJxXPn5k/ward.webp). Two manual casts use ordinary mana and cooldowns. The first dispel supply costs two gold per company and later exchanges need a spare. No XP or gold payout. Earned Fenn preparation took 1,238.4 simulated seconds including 24 encounters. The ward through opening supplies took 23.5 seconds solo and 28.9 in a trio. TestEarnedGlassWard, both origins, retries, full bags, glass lessons, CaptainChain and dodge tests passed together. Verified the chart, active patient, timeout and supply offer in Chromium. Signed Mac and browser through caf805f02 passed creation or reload. The three failures identified so far on the older full run have passed targeted replays.

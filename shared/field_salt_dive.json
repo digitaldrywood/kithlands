@@ -29,8 +29,8 @@
     {"id":"toll_pier_dive_deep","kind":"toll","prop":"Planks","name":"Lower air pump","x":7,"z":792,"wild":true,"delta":false}
   ],
   "patrols":[
-    {"id":"dive_bailiff","kind":"goblin","name":"Seal cutter","x":40,"z":718,"to_x":46,"to_z":718,"level":10,"livery":"daa972","bonusHP":245,
-     "opener":{"name":"Flying type","warning":"Dodge the lead type or interrupt the cutter.","cue":"bolt","reach":7,"windup":2.4,"radius":2.5,"impact":8,"recovery":1.8}},
+    {"id":"dive_bailiff","kind":"goblin","name":"Seal cutter","x":40,"z":718,"to_x":46,"to_z":718,"level":10,"livery":"daa972","bonusHP":245,"aimInside":0.65,
+     "opener":{"name":"Flying type","warning":"The cutter aims ahead. Step sideways or interrupt the throw.","cue":"bolt","reach":7,"windup":2.4,"radius":2.5,"impact":8,"recovery":1.8}},
     {"id":"dive_watch","kind":"wolf","name":"Cage hound","x":-51,"z":774,"to_x":-50,"to_z":768,"level":11,"livery":"6f9f95","bonusHP":230,
      "opener":{"name":"Chain drag","warning":"Step out of the flying chain. A direct hit opens a wound.","reach":6,"windup":2.1,"radius":3.1,"impact":8,"woundOnHit":true,"recovery":1.5}},
     {"id":"dive_snuffer","kind":"bat","name":"Lamp snuffer","x":50,"z":777,"to_x":48,"to_z":774,"level":11,"livery":"ceb490","bonusHP":210,
