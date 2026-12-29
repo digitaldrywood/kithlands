@@ -17,3 +17,4 @@ const PIERS := {
 	"thrush": preload("res://wild_hind.gd"),
 	"works": preload("res://wild_works.gd"),
 }
+const RELICS = preload("res://wild_relics.gd")

@@ -687,18 +687,23 @@ func _relief(chart: Dictionary, homeland: Dictionary, anchor: Vector2) -> ImageT
 		forest = Color("0c2535")
 		bright = Color("205365")
 	var river := Color("327580")
+	var shoreline := coast.get_data()
+	var ground := mask.get_data()
+	var strength := PackedFloat32Array()
+	for value in 256:
+		strength.append(value / 255.)
 	for j in N:
 		for i in N:
 			var n := noise.get_noise_2d(i, j)
-			var delta := Vector2(i - N / 2, j - N / 2) / density
+			var delta := Vector2(i - N / 2, j - N / 2) / density if millriver else Vector2.ZERO
 			var color := forest.lerp(bright, clampf(0.47 + n, 0, 1))
-			var land := mask.get_pixel(i, j).r
+			var land := strength[ground[j * N + i]]
 			var level := land
 			var margin := 0.0
 			if not below:
 				var x := clampi(i + roundi(n * 4), 0, N - 1)
 				var y := clampi(j + roundi(noise.get_noise_2d(j, i) * 4), 0, N - 1)
-				margin = coast.get_pixel(x, y).r
+				margin = strength[shoreline[y * N + x]]
 				level = maxf(land * 0.50, smoothstep(0.30, 0.61, margin))
 			if level > 0.0:
 				var dirt := field.lerp(clearing, clampf(0.51 + n * 0.84, 0, 1))

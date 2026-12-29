@@ -1599,6 +1599,7 @@ func _prepare_outer_lands() -> void:
 
 
 func prepare_ferry(frame: Dictionary) -> void:
+	var stations: Script = load("res://wild_stations.gd")
 	if atlas.prepare_crossing(frame.party[int(frame.leader)].z):
 		await RenderingServer.frame_post_draw
 		if not is_same(frame, landscapes.pending):
@@ -1608,7 +1609,7 @@ func prepare_ferry(frame: Dictionary) -> void:
 	if not is_same(frame, landscapes.pending):
 		return
 	wilderness.still_apparatus = region.still_apparatus
-	wilderness.prepare_arrival(frame)
+	wilderness.prepare_arrival(frame, stations)
 	await RenderingServer.frame_post_draw
 	if is_same(frame, landscapes.pending):
 		wilderness.prepare_landing(point(frame.party[int(frame.leader)]))

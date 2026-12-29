@@ -15,7 +15,11 @@ const VOICES := {
 	"Anvil": ["ff7541", .49, .72],
 }
 var _tern_lights := {}
-var _stations: Script
+var _stations: Script:
+	get:
+		if not _stations:
+			_stations = load("res://wild_stations.gd")
+		return _stations
 var sight_flags := {}
 var _reeds := preload("res://wild_reed.gd").new()
 var coal_fire: Node3D
@@ -252,7 +256,7 @@ func _floor_zones(corner: Vector2, points: PackedVector3Array, districts: Packed
 func _water_piers() -> PackedVector4Array:
 	var piers := PackedVector4Array()
 	for i in 4:
-		var post := preload("res://wild_relics.gd").pier(i)
+		var post: Vector3 = _stations.RELICS.pier(i)
 		var center: Vector2 = _passages.ANCHORS.chapel + Vector2(post.x, post.z)
 		piers.append(Vector4(center.x, center.y, .53, post.y - WATER_LEVEL))
 	for item in _world.get("sunwash", {}).get("decor", []):
@@ -289,7 +293,9 @@ func _bind_piers() -> void:
 	materials.Pool.set_shader_parameter("pier_field", true)
 
 
-func prepare_arrival(frame: Dictionary) -> void:
+func prepare_arrival(frame: Dictionary, stations: Script = null) -> void:
+	if stations:
+		_stations = stations
 	refresh(frame)
 	_initialize_land()
 
@@ -297,7 +303,8 @@ func prepare_arrival(frame: Dictionary) -> void:
 func prepare_landing(at: Vector3) -> void:
 	residents._approach_hosts(at)
 	if not _world.has("sunwash") or at.z < WorldPacks.sunwash_entry(_world.sunwash):
-		_stream(Vector2(at.x, at.z))
+		_stream_origin = Vector2.INF
+		_load_tiles(Vector2i((Vector2(at.x, at.z) / TILE).floor()), 1)
 
 
 func _initialize_land() -> void:
@@ -387,8 +394,6 @@ func _station(site: Dictionary) -> void:
 		_reeds.place(self, site)
 		return
 	if site.id.begins_with("toll_pier_") and site.id.get_slice_count("_") >= 4:
-		if not _stations:
-			_stations = load("res://wild_stations.gd")
 		var station: Script = _stations.PIERS.get(site.id.get_slice("_", 2))
 		if station:
 			station.place(self, site)
@@ -700,10 +705,10 @@ func _sync() -> void:
 	_shelf.mail(self, _progress.get("post", {}))
 	_shelf.refresh(int(_progress.get("shelf_light", 0)), int(_progress.get("shelf_trade", 0)), int(_progress.get("shelf_shares", 0)), int(_progress.get("shelf_launch", 0)), int(_progress.get("shelf_pump", 0)))
 	_wood.refresh(_progress.get("wood", {}))
-	preload("res://wild_choir.gd").refresh(self, _progress.get("cistern", {}))
+	_stations.PIERS.choir.refresh(self, _progress.get("cistern", {}))
 	_handline.refresh(_progress.get("handline", {}))
-	preload("res://wild_coal.gd").refresh(self, _progress)
-	preload("res://wild_rescue.gd").refresh(rescue_props, _progress.get("manifest", {}))
+	_stations.PIERS.coal.refresh(self, _progress)
+	_stations.PIERS.rescue.refresh(rescue_props, _progress.get("manifest", {}))
 	for kind in utilities:
 		utilities[kind].sync(_progress.get("utility", {}))
 	if is_instance_valid(coal_fire):

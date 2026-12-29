@@ -96,9 +96,9 @@ func _check_landing(frame: Dictionary, sky: TestSky) -> void:
 	var pier := Vector3(0, 0, 162)
 	roads.prepare_landing(pier)
 	var approach := roads._tiles.duplicate()
-	assert(not roads.visible and approach.size() == 9)
+	assert(not roads.visible and approach.size() == 9 and roads._outskirts.is_empty())
 	roads.follow(pier)
-	assert(roads.visible and roads._tiles == approach)
+	assert(roads.visible and roads._tiles == approach and _check_rim(roads))
 	roads.free()
 
 

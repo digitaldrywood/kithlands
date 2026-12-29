@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Ferry · Keep nearby terrain ready first
+
+The second paired trial moved the fresh peak from 358 to 320 ms, held cached at 339 ms and repeated at 78 ms. Inspected the matching before-play views and rechecked the merged terrain with 43 road arrivals, 14 wilderness hosts, 44 reflected supports, 72 climate samples, the atlas, pack failures and retries, and both pump states. A visible hitch remains and there is no rendered Mac timing claim.
+
 ## December 29 · Z03.34 · Watch the loft hound
 
 Den warns about the linked cask patrol. Waiting for the hound to leave let a solo pilot take the slug alone at 77% minimum health. Rushing both left 13%. An idle solo wiped. Inspected the shared pull in docs/proofs/expedition-shale-7XMn6fBp/cask.webp. With the new sighting step in both control and treatment, the direct trio changed from 11 kills in 94.7 seconds of combat to 12 in 103.3. Neither needed a rest. Solo and trio completed the uninterrupted routes and the approach warning matched the actual assist radius. Retained the tested text that explicitly asks for the slug to be cleared.

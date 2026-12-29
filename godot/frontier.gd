@@ -411,15 +411,10 @@ func _district(z: float) -> int:
 	return clampi(floori((z + 160) / 80), 0, 3)
 
 
-func _stream(p: Vector2) -> void:
-	var key := Vector2i((p / TILE).floor())
-	if not _tiles.is_empty() and (key == _stream_center or p.distance_squared_to(_stream_origin) < .75 * .75):
-		return
-	_stream_origin = p
-	_stream_center = key
+func _load_tiles(key: Vector2i, radius: int) -> void:
 	# Load the nearby cells before they can enter the camera frustum.
-	for x in range(key.x - 2, key.x + 3):
-		for z in range(key.y - 2, key.y + 3):
+	for x in range(key.x - radius, key.x + radius + 1):
+		for z in range(key.y - radius, key.y + radius + 1):
 			var cell := Vector2i(x, z)
 			var distant := maxi(absi(key.x - x), absi(key.y - z)) == 2
 			if _tiles.has(cell) or distant and _outskirts.has(cell):
@@ -434,6 +429,17 @@ func _stream(p: Vector2) -> void:
 				_outskirts[cell] = _landscape(cell, nearby)
 			else:
 				_tiles[cell] = _tile(cell, nearby)
+
+
+func _stream(p: Vector2) -> void:
+	var key := Vector2i((p / TILE).floor())
+	if _stream_origin.is_finite() and not _tiles.is_empty() and (
+		key == _stream_center or p.distance_squared_to(_stream_origin) < .75 * .75
+	):
+		return
+	_stream_origin = p
+	_stream_center = key
+	_load_tiles(key, 2)
 	for cell: Vector2i in _outskirts.keys():
 		if (cell - key).length_squared() > 8:
 			_outskirts[cell].queue_free()
