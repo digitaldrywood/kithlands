@@ -11,7 +11,12 @@ type assayRail struct {
 	Line, Choice, Rim, Bottom, Retry, Stamp string
 	Pick                                    [2]string
 }
+type assayClasp struct {
+	Task, Line, Rim, Hooks, Turn, Shift, Lift, Rotate, Narrow, Wide string
+}
+
 type assayDef struct {
+	Clasp                                               assayClasp
 	Rail                                                assayRail
 	Float                                               tavFloat
 	Home                                                string `json:"abandoned_mint"`
@@ -43,6 +48,10 @@ func (f *fieldSession) initAssay(dir string) error {
 	}
 	if !d.Float.valid() || len(d.Tags) != 5 || d.Cool <= 0 || d.Insulated < d.Cool || d.Profession == "" || d.Trait == "" || d.Floats == "" || d.Sinks == "" || d.Cold == "" {
 		return fmt.Errorf("incomplete offering table for %q", d.Home)
+	}
+	c := d.Clasp
+	if c.Task == "" || c.Line == "" || c.Rim == "" || c.Hooks == "" || c.Turn == "" || c.Shift == "" || c.Lift == "" || c.Rotate == "" || c.Narrow == "" || c.Wide == "" {
+		return fmt.Errorf("incomplete sweepings box for %q", d.Home)
 	}
 	r := d.Rail
 	if r.Line == "" || r.Choice == "" || r.Rim == "" || r.Bottom == "" || r.Retry == "" || r.Stamp == "" || r.Pick[0] == "" || r.Pick[1] == "" {
@@ -142,10 +151,61 @@ func (f *fieldSession) assayNotes(q *homelandJob) string {
 		}
 		return strings.Join(lines, "\n")
 	}
+	if q == &d.Quests[2] && !v.Recovered {
+		_, note := f.assayTags()
+		return note
+	}
 	if q == &d.Quests[1] && !v.Exposed && !v.Warm && f.Marks["assay_heated"] > 0 {
 		return d.Cold
 	}
 	return ""
+}
+
+func (f *fieldSession) assayTags() (int, string) {
+	d := &f.assay
+	mask := f.Marks["assay_aside"]
+	if mask>>len(d.Tags) != 0 || bits.OnesCount(uint(mask)) != 2 {
+		mask = f.hollowOfferings()
+	}
+	var names []string
+	for i, tag := range d.Tags {
+		if mask&(1<<i) != 0 {
+			names = append(names, tag)
+		}
+	}
+	return mask, d.Clasp.Rim + strings.Join(names, " + ")
+}
+
+func (f *fieldSession) assayClaspStep() jobStep {
+	d := &f.assay
+	ring, lock := d.Tags, d.Clasp
+	target, note := f.assayTags()
+	turns, shifts, misses := f.Marks["assay_turn"], f.Marks["assay_shift"], f.Marks["assay_miss"]
+	first := max(0, turns) % len(ring)
+	if target == 1<<0|1<<1 {
+		first = (first + 1) % len(ring)
+	}
+	gap := 1 + max(0, shifts)%2
+	pair := func(at, gap int) string { return ring[at%len(ring)] + " + " + ring[(at+gap)%len(ring)] }
+	m := jobStep{mode: "clasp", index: turns + shifts + misses, anyChoice: true}
+	m.Site, m.Task = d.Cache.Site, lock.Task
+	m.Line = strings.Join([]string{lock.Line, strings.Join(ring, " → "), note, lock.Hooks + pair(first, gap)}, "\n")
+	m.Choices = []string{lock.Turn + " · " + pair(first+1, gap), lock.Shift + " · " + pair(first, 3-gap), lock.Lift}
+	if 1<<first|1<<((first+gap)%len(ring)) == target {
+		m.mode = "aligned"
+		m.Task = lock.Lift
+	} else if misses > 0 {
+		adjacent := target&(target<<1|target>>(len(ring)-1)) != 0
+		switch {
+		case adjacent && gap == 2:
+			m.Task = lock.Narrow
+		case !adjacent && gap == 1:
+			m.Task = lock.Wide
+		default:
+			m.Task = lock.Rotate
+		}
+	}
+	return m
 }
 
 func (f *fieldSession) assayRailStep(v assayView) jobStep {
@@ -242,6 +302,9 @@ func (f *fieldSession) assayTask(q *homelandJob, requested string) jobStep {
 			return jobStep{jobPrompt: jobPrompt{Site: d.Gong.Site, Task: "Dodge the pounce and defeat the gilded scavenger"}, mode: "hunt"}
 		}
 		if !v.Recovered {
+			if f.Marks["assay_open"] == 0 {
+				return f.assayClaspStep()
+			}
 			return jobStep{jobPrompt: d.Cache, mode: "recover"}
 		}
 	}
@@ -312,6 +375,20 @@ func (f *fieldSession) advanceAssay(m jobStep, chosen int) string {
 		f.events = append(f.events, fieldEvent{Kind: "market_bell", Target: site.ID, X: site.X, Z: site.Z})
 		f.questItem("assay_rung", 1)
 		f.revivePatrol(d.Enemy)
+	case "clasp", "aligned":
+		switch chosen {
+		case 0:
+			f.questItem("assay_turn", 1)
+		case 1:
+			f.questItem("assay_shift", 1)
+		case 2:
+			if m.mode == "aligned" {
+				f.questItem("assay_open", 1)
+			} else {
+				f.questItem("assay_miss", 1)
+			}
+		}
+		f.detourHost = m.Site
 	case "recover":
 		f.questItem("assay_recovered", 1)
 	}

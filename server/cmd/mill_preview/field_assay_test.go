@@ -92,7 +92,48 @@ func TestAssayReturn(t *testing.T) {
 	if !f.assayState().Defeated || f.assayState().Recovered {
 		t.Fatal("gold requires pickup")
 	}
-	answer("cache", 0)
+	xp := f.Progress.XP
+	miss := answer("cache", 2)
+	card := f.assayCard()
+	if card == nil || card.Question == f.assay.Clasp.Task || len(card.Replies) != 3 || f.Marks["assay_open"] != 0 {
+		t.Fatal("missing hook hint after premature lift", card)
+	}
+	_, note := f.assayTags()
+	if !strings.Contains(card.Clue, note) || !strings.Contains(f.assayJobs().row(f.assayJobs().next()).Description, note) {
+		t.Fatal("missing offering tags")
+	}
+	action := "reply:" + card.Replies[0].ID
+	f.reply(action)
+	next := f.assayCard()
+	f.reply(action)
+	f.reply(miss)
+	if f.Marks["assay_turn"] != 1 || f.Marks["assay_miss"] != 1 || next == nil {
+		t.Fatal("stale turn or latch reply")
+	}
+	f = reloadOrders(t, f)
+	f.useSite("assay_cache")
+	f.interact()
+	card = f.assayCard()
+	if card == nil || card.Clue != next.Clue || card.Question != next.Question || !f.HideObjective {
+		t.Fatal("lost hook position, hint or tracking")
+	}
+	for range 6 {
+		if card == nil || len(card.Replies) == 1 {
+			break
+		}
+		f.reply("reply:" + card.Replies[assayHookMove(t, card)].ID)
+		card = f.assayCard()
+	}
+	if card == nil || len(card.Replies) != 1 || f.Progress.XP != xp || f.assayState().Recovered {
+		t.Fatal("unlock should expose unclaimed gold")
+	}
+	f = reloadOrders(t, f)
+	take := answer("cache", 0)
+	f.reply(take)
+	if !f.assayState().Recovered || f.Marks["assay_recovered"] != 1 || f.Progress.XP != xp {
+		t.Fatal("lost or duplicated gold")
+	}
+	f = reloadOrders(t, f)
 	answer("board", 0)
 	f = reloadOrders(t, f)
 	v := f.frame(false)
@@ -148,5 +189,33 @@ func TestAssayRail(t *testing.T) {
 	f.reply(pay)
 	if f.count("ration") != rations+2 || f.Progress.XP != earned {
 		t.Fatal("duplicate rack payment")
+	}
+}
+
+func TestAssayHooks(t *testing.T) {
+	f := fresh(t)
+	for target := 1; target < 1<<len(f.assay.Tags); target++ {
+		if bits.OnesCount(uint(target)) != 2 {
+			continue
+		}
+		f.Marks = map[string]int{"assay_aside": target}
+		m := f.assayClaspStep()
+		if m.mode != "clasp" {
+			t.Fatalf("pair %05b starts unlocked", target)
+		}
+		for range 6 {
+			card := &councilCard{Clue: m.Line}
+			for _, label := range m.Choices {
+				card.Replies = append(card.Replies, answer{Label: label})
+			}
+			f.advanceAssay(m, assayHookMove(t, card))
+			if f.Marks["assay_open"] > 0 {
+				break
+			}
+			m = f.assayClaspStep()
+		}
+		if f.Marks["assay_open"] != 1 || f.Marks["assay_miss"] != 0 {
+			t.Fatalf("could not align %05b using only the inscription: %+v", target, m)
+		}
 	}
 }

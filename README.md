@@ -415,7 +415,7 @@ Return to your homeland from camp after the first three local jobs. Follow the i
 
 An Oathkeeper can help Lise at Lower spring. Stand between her and the surge, then time Pledge during a lull. Weavers can recover a pattern west of Pilgrim’s Crossing and rig a rescue line at Kingfisher Bridge. Tailors can line Jory’s cuffs. Farmers can grow the flax for Sella’s field dressing and learn First Aid without spending another profession slot.
 
-Sol’s first three jobs start at Vos’s offering table. Test the offerings in water, keep the wax warm long enough to take an impression and ring the mint bell. Search the sweepings box after the fight, then return to see what happens to Tav. At level 4, learn Alchemy and take Elin’s order for Eda. Craft for yourself to keep two doses from the batch.
+Sol’s first three jobs start at Vos’s offering table. Test the offerings in water, keep the wax warm long enough to take an impression and ring the mint bell. After the fight, [turn the two hooks](docs/proofs/expedition-mintlock-uglEwvOs/mintlock.webp) to match the stamps that floated. Lift the latch, recover the donation and return to see what happens to Tav. At level 4, learn Alchemy and take Elin’s order for Eda. Craft for yourself to keep two doses from the batch.
 
 At level 9 in Sol, finish payday and speak to Keld in the bell drain. Stay within earshot of Nettan. Speak to her to hold or regroup, tie the rope at the landing and shut off the spray before leading her through. The signal loft offers a second rescue. At the dry arch, choose daily soup or iron.
 

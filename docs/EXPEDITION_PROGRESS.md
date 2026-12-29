@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Two hooks on the mint box
+
+Sol’s H09.03 now uses the two tags that floated at the assay basin. Ten pairs, interrupted attempts and earlier saves passed. Five pre-change saves paid 22 quest XP once each. The lock took 6.3 scripted seconds versus 1.8 before. In Chromium an early lift gave a spacing hint, then three turns and one shift opened [the box](proofs/expedition-mintlock-uglEwvOs/mintlock.webp). Shortened the final text and verified that the pickup fits.
+
 ## December 29 · Keep seven more Vale programs ready
 
 The web build keeps up to 42 shared Vale shader programs for the first 30 seconds. The lantern frame fell from 71.5 and 75.5 ms to 33.0, 37.1 and 40.9 ms. Startup GPU memory stayed between 778 and 783 MiB. All 20 shader tests and the earned three-person Vale cold start and reload passed in Chromium. Four frames still exceeded 50 ms in the last crossing. The combined mist shader was discarded after a much longer stall.

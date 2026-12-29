@@ -60,7 +60,7 @@ func pilotAssayRoute(c *campaign, early bool) {
 	if c.v.Assay.Recovered {
 		c.fail("gold collected at a distance")
 	}
-	p.say("cache", 0)
+	pilotAssayCache(p)
 	p.finish("assay_tin")
 	if !c.v.Assay.Returned || !c.v.Assay.Recovered || c.v.QuestHosts["assay_board"] != "" {
 		c.fail("missing gold or stale offer")
@@ -108,4 +108,47 @@ func pilotAssayRail(p *homelandPilot, retry bool) {
 		c.turn("tracking:on")
 		p.hidden = false
 	}
+}
+
+func pilotAssayCache(p *homelandPilot) {
+	c := p.c
+	c.t.Helper()
+	card := p.open("cache")
+	for range 7 {
+		if card == nil {
+			c.fail("closed sweepings box")
+		}
+		if len(card.Replies) == 1 {
+			c.turn("reply:" + card.Replies[0].ID)
+			if c.v.Assay == nil || !c.v.Assay.Recovered {
+				c.fail("missing gold in the open box")
+			}
+			return
+		}
+		choice := assayHookMove(c.t, card)
+		c.turn("reply:" + card.Replies[choice].ID)
+		card = c.v.Council
+	}
+	c.fail("could not open sweepings box")
+}
+
+func assayHookMove(t *testing.T, card *councilCard) int {
+	t.Helper()
+	lines := strings.Split(card.Clue, "\n")
+	if len(lines) != 4 || len(card.Replies) != 3 {
+		t.Fatalf("missing hook readings: %+v", card)
+	}
+	_, aim, _ := strings.Cut(lines[2], " · ")
+	a, b, ok := strings.Cut(aim, " + ")
+	if !ok {
+		t.Fatal("missing pair of hollow tags", card.Clue)
+	}
+	matches := func(s string) bool { return strings.HasSuffix(s, " · "+aim) || strings.HasSuffix(s, " · "+b+" + "+a) }
+	if matches(lines[3]) {
+		return 2
+	}
+	if matches(card.Replies[1].Label) {
+		return 1
+	}
+	return 0
 }

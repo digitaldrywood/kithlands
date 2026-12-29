@@ -56,7 +56,7 @@
   {"id":"assay_tin","level":3,"xp":22,"reward":"Tav returns and the novices’ gold goes on display",
    "name":"The Sound of Tin",
    "hook":"Something chewed through the door last night. I found gold dust on the teeth marks. Take the hollow piece down to the sounding bell. If the same beast stole the gold, it’ll know the sound.",
-   "goal":"Take the west road and turn south at Founders’ walk. Ring the hollow offering at the abandoned mint. Dodge the gilded scavenger’s pounce, recover the novices’ real donation and bring it back to Vos.",
+   "goal":"Take the west road and turn south at Founders’ walk. Ring the hollow offering at the abandoned mint. Dodge the scavenger. Match the hooks on the sweepings box to the two tags that floated. Bring the gold back to Vos.",
    "finish":"Tav, come in. Your friends left a seat by the fire. I’ve put the real gold out where everyone can see it. Now I owe you an apology, and I’ll give it in front of the same people who heard the charge."}
  ],
  "rack":{"site":"assay_rack","task":"Collect the five offerings from the northwest rack","line":"Five ribbons hang over the rail. Each one ties a coin to a wooden tag so a wet hand can lift it out of the basin.","choices":["Take the five tagged offerings"]},
@@ -78,5 +78,14 @@
  "seal":{"site":"assay_seal","task":"Read the mark at the stamp bench to the west","line":"The warm wax slips away. Two little dents sit beside a hooked tooth. The old mint’s sample has two dents and a bent tooth. The novices’ new die has a single straight tooth.","choices":["The novices’ new die","The old mint die"],"correct":1,"hint":"Compare the shape of the tooth with the samples on the bench."},
  "cold":"The wax has clouded over. Warm the cup again. The cork tray keeps it warm longer.",
  "gong":{"site":"assay_gong","task":"Ring the hollow piece at the mint bell","line":"A bronze striker would flatten the hollow coin. A little cord lets it swing freely against the bell. The sweepings box begins to rattle when you touch the cord.","choices":["Hammer the coin flat","Hang it by the cord and strike the bell"],"correct":1,"hint":"The hollow piece must keep its shape to ring."},
- "cache":{"site":"assay_cache","task":"Search the sweepings box southwest of the bell","line":"There’s a bundle of gold tangled in the old lining. A strip of red apron cloth runs through the knot. Someone has stitched Tav’s name in tiny yellow letters along the hem.","choices":["Wrap the gold in the lining and take it to Vos"]}
+ "clasp":{
+  "task":"Match both hooks to the tags that floated.",
+  "line":"The mint’s old return box has a hook for each missing coin. The stamps run in a circle.",
+  "rim":"Floated · ","hooks":"Hooks · ",
+  "turn":"Turn both","shift":"Move second","lift":"Lift latch",
+  "rotate":"Keep the gap. Turn both hooks together.",
+  "narrow":"The tags are neighbours. Bring the hooks closer.",
+  "wide":"Leave one stamp between the two hooks."
+ },
+ "cache":{"site":"assay_cache","task":"Take the donation back to Vos.","line":"The gold is tied up in a scrap of red apron. Someone stitched Tav’s name along the hem in yellow thread.","choices":["Wrap the gold in the lining"]}
 }
