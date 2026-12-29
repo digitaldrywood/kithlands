@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Glasswing pin · tracking a rare ingredient
+
+The pinned recipe and failed craft now explain how many different harvests count and suggest an uncollected source, favoring ingredients the recipe needs. [Mira at Honeyhill](proofs/expedition-rare-guide-j6RisPxh/rare-guide.webp) shows one of three types and names Lantern nettle. In the earned level 14 replay, the detour took 168.8 simulated seconds with 33 gold gained. Compared to a disposable save with the pin salvaged, Bow Tax fell in 18.1 instead of 18.7 seconds, the Mint Warden in 18.3 instead of 19.4. Healing was unchanged at 46 and 25. Neither branch had a down. Recipe tests, rare harvest, Glasswing replay, data validation and simulation passed.
+
 ## December 28 · Bow Tax at the edge of Anchor Court
 
 Dodge recommendations for phase bosses use the live encounter classification. Both level 14 healer replays previously escaped the marked circle but reset combat after 57.9 seconds. The redirected diagonal stays in the fight. Both solo healers eventually fell, while three level 15 parties with Auto companions won in 18.0–20.3 seconds. No changes to damage or enemy stats. Restored [Springkeeper and Oath warnings](proofs/expedition-anchor-edge-dbOaUu7d/anchor-edge.webp) at 2.1 seconds, verified direction in Go. Dodge, regional profile, Salt Sound, both Vara journeys, data validation and balance simulation passed.

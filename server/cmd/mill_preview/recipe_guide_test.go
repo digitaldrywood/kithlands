@@ -256,3 +256,50 @@ func TestRecipeGearPreview(t *testing.T) {
 		t.Fatal("missing active wearer or repeated catalogue", v.CraftWearers)
 	}
 }
+
+func TestRecipeSampleProgress(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	for name, s := range f.economy.Specialties {
+		if s.Rare == "" {
+			continue
+		}
+		r := fieldRecipe{Needs: map[string]int{s.Rare: 1, s.Sources[1]: 1}, Profession: name, Level: 1}
+		next := f.material(s.Sources[1]).Name
+		plan := strings.Join(f.planRecipe(r, skyReport{}).Lines, " ")
+		if !strings.Contains(plan, "0/3 types") || !strings.Contains(plan, "Try "+next) {
+			t.Fatal("missing shared ingredient", name, plan)
+		}
+		f.discover(name, s.Sources[1])
+		f.discover(name, s.Sources[1])
+		blocked := f.craftBlockReason(r, r.Station)
+		if !strings.Contains(blocked, "1/3 types") || !strings.Contains(blocked, "Try "+f.material(s.Sources[0]).Name) {
+			t.Fatal("duplicate sample or bad lead", name, blocked)
+		}
+		f.gainTrade(name, 10)
+		progress, _ := f.harvestProgress(r, s.Rare)
+		if progress != "1/2 types" {
+			t.Fatal("wrong specialist threshold", name, progress)
+		}
+		f.discover(name, s.Sources[0])
+		if f.count(s.Rare) == 0 || strings.Contains(strings.Join(f.planRecipe(r, skyReport{}).Lines, " "), "types") {
+			t.Fatal("stale sample requirement", name)
+		}
+	}
+}
+
+func TestRecipeSampleAccess(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	r := f.economy.Projects["Alchemy"].Recipe
+	if progress, _ := f.harvestProgress(r, "dewheart"); progress != "" {
+		t.Fatal("suggested locked herb")
+	}
+	f.commerce("trade:learn:Alchemy")
+	f.discover("Herbalism", "mint")
+	f.discover("Herbalism", "sage")
+	f.gainTrade("Herbalism", 10)
+	if progress, next := f.harvestProgress(r, "dewheart"); progress != "1 new type" || !strings.Contains(next, f.material("moss").Name) {
+		t.Fatal("unearned discovery after rank change", progress, next)
+	}
+}

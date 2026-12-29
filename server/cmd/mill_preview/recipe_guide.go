@@ -167,6 +167,37 @@ func (f *fieldSession) recipeQuote(r fieldRecipe) string {
 	return fmt.Sprintf("%s · %dg", shop.Name, cost)
 }
 
+func (f *fieldSession) harvestProgress(r fieldRecipe, id string) (string, string) {
+	for trade, spec := range f.economy.Specialties {
+		if spec.Rare != id || !f.hasProfession(trade) {
+			continue
+		}
+		collected := f.Samples[trade]
+		next := ""
+		for _, item := range spec.Sources {
+			if slices.Contains(collected, item) {
+				continue
+			}
+			if next == "" {
+				next = item
+			}
+			if r.Needs[item] > f.count(item) {
+				next = item
+				break
+			}
+		}
+		if next != "" {
+			goal := f.discoveryGoal(trade)
+			progress := fmt.Sprintf("%d/%d types", len(collected), goal)
+			if len(collected) >= goal {
+				progress = "1 new type"
+			}
+			return progress, trade + " · Try " + f.material(next).Name
+		}
+	}
+	return "", ""
+}
+
 func (f *fieldSession) craftBlockReason(r fieldRecipe, station string) string {
 	var hints []string
 	spec, secondary := f.school.Secondary[r.Profession]
@@ -194,15 +225,23 @@ func (f *fieldSession) craftBlockReason(r fieldRecipe, station string) string {
 		return "Serve your packed meal from Bags first."
 	}
 	var missing []string
+	var sample string
 	for _, id := range slices.Sorted(maps.Keys(r.Needs)) {
 		if short := r.Needs[id] - f.count(id); short > 0 {
 			missing = append(missing, fmt.Sprintf("%s ×%d", f.material(id).Name, short))
+			if sample == "" {
+				if progress, next := f.harvestProgress(r, id); progress != "" {
+					sample = f.material(id).Name + " · " + progress + ". " + next + "."
+				}
+			}
 		}
 	}
 	if len(missing) > 0 {
 		hints = append(hints, "Need "+strings.Join(missing, ", ")+".")
 		if quote := f.recipeQuote(r); quote != "" {
 			hints = append(hints, quote)
+		} else if sample != "" {
+			hints = append(hints, sample)
 		}
 	}
 	return strings.Join(hints, " ")
@@ -214,7 +253,7 @@ func (f *fieldSession) planRecipe(r fieldRecipe, sky skyReport) *recipePlan {
 		p.Lines = f.patternDirections(r.pattern, sky)
 		return p
 	}
-	var local string
+	var local, sample string
 	d := f.heritageStory()
 	for _, id := range slices.Sorted(maps.Keys(r.Needs)) {
 		if d.ID != "" && f.count(id) < r.Needs[id] {
@@ -224,7 +263,14 @@ func (f *fieldSession) planRecipe(r fieldRecipe, sky skyReport) *recipePlan {
 			}
 		}
 		if have := f.count(id); have < r.Needs[id] {
-			p.Lines = append(p.Lines, fmt.Sprintf("%s   %d/%d", f.material(id).Name, have, r.Needs[id]))
+			line := fmt.Sprintf("%s   %d/%d", f.material(id).Name, have, r.Needs[id])
+			if progress, next := f.harvestProgress(r, id); progress != "" {
+				line = fmt.Sprintf("%s %d/%d · %s", f.material(id).Name, have, r.Needs[id], progress)
+				if sample == "" {
+					sample = next
+				}
+			}
+			p.Lines = append(p.Lines, line)
 		}
 	}
 	if len(p.Lines) > 0 {
@@ -233,6 +279,8 @@ func (f *fieldSession) planRecipe(r fieldRecipe, sky skyReport) *recipePlan {
 				p.Lines = append(p.Lines, local)
 			} else if quote := f.recipeQuote(r); quote != "" {
 				p.Lines = append(p.Lines, quote)
+			} else if sample != "" {
+				p.Lines = append(p.Lines, sample)
 			}
 		}
 		return p
