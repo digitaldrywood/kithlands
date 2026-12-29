@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Ferry Bank · equip what you earn
+
+The full run found seven wipes in 206.6 simulated seconds on the solo direct route. Alden was carrying the ferry ring and gauntlets without equipping either. The [journal and map](proofs/expedition-ferry-ztbvUYqy/shore.webp) now remind him to check Bags and show the shore approach. The direct pilot equips only positive upgrades from his own bag. It finished in 92.6 seconds with one wipe under the unchanged limits of 180 seconds and two recoveries. A separate unprepared shore replay still kept at least 54% HP and had no downs. TestSoloFerryJourney, TestFerryBank, TestFerryPassage, TestPatrolPartyAdvice and the browser ferry hunt passed.
+
 ## December 29 · Hartwood · face the eastern wolf
 
 [Burr snap](proofs/expedition-coil-BIPQuIeq/burr.webp) warns the party to spread out or interrupt. A level 6 trio took 37 damage across two members when idle, down to 17 with the others standing clear and zero with a timed Daze. The idle baseline took zero damage. Solo active damage remained 5. The direct lunge controls, patrol checks and browser view passed. No health increase.

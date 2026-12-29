@@ -114,6 +114,8 @@ func TestSoloFerryJourney(t *testing.T) {
 	p.approachQuest("use:weir_boat")
 	checkpoint("hunt", "A roof for the crossing")
 	checkSoloShore(t, path)
+	p.prepared = true
+	p.refit()
 	for _, q := range p.f.questBook {
 		if q.ID == id {
 			p.followPatrol(q)
