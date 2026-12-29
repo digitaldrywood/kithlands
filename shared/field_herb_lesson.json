@@ -35,5 +35,24 @@
   "safe":"herb_sample_reed",
   "mark":"Tie the white ribbon",
   "direction":"Mark the clean patch on Willowbank, south of the bridge.",
-  "retry":"Orange spots stain the mint page. Save the ribbon for the reed on Willowbank."
+  "retry":"Orange spots stain the mint page. Save the ribbon for the reed on Willowbank.",
+  "salve":{
+    "quest":{
+      "id":"cold_penny","name":"A penny gone cold","npc":"farmer","to":"bench","level":12,"partyGuide":"Solo · Herbalism 2","icon":"herb","goal":2,"gold":7,"xp":43,
+      "description":"Tess • My sister came home from the mint with a penny stuck to her palm. The man who paid her called down a curse when she asked for her other nine. I got it off with a poultice, but the writing on my jars has worn away. Fetch me fresh fern and lantern nettle. I remember the leaf that drew out the cold left a blue stain on my apron.",
+      "objective":"Clip rusted fern and lantern nettle in the wild. Compare their stains at the camp workbench.",
+      "readyLine":"That’s my blue! Here, rub a little into your palm before you set out. If the salve turns white, it’s spent. My sister keeps a pot in her purse now, right beside those other nine pennies.",
+      "returnNote":"Tell Tess at Sunspool Farm which leaf stained the linen blue.",
+      "benefit":"Learn Coldpenny salve. Apply before battle to stop one curse within five minutes."
+    },
+    "recipe":"grind_coldpenny","rank":2,"prior":"white_ribbon","training":"Relearn Herbalism or a trade that grants it in Crafting › Trades.",
+    "leaves":[
+      {"node":"fern","lead":"Gather rusted fern north of Kingfisher Camp.","print":"The fern leaves a rust-red print.","choice":"Test the fern on the penny"},
+      {"node":"moss","spare":"moss_east","lead":"Gather lantern nettle southwest of Kingfisher Camp.","print":"A blue line spreads from the nettle stem.","choice":"Test the nettle on the penny"}
+    ],
+    "blue":"moss","press":"At the camp workbench, test the leaf that stains linen blue.",
+    "retry":"The coin sticks to the cloth. The fern left a red stain. Try the blue one.",
+    "result":"The penny drops onto the workbench. You saved enough of each leaf for a jar.",
+    "seconds":300,"guard":"Blocks one curse. The hit still hurts.","spent":"Coldpenny salve turned white · Curse blocked"
+  }
 }

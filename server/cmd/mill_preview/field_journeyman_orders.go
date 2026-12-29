@@ -134,6 +134,9 @@ func (f *fieldSession) checkTradeOrder(l *tradeOrder) error {
 		prior = l.Prior == f.miningLesson.Quest.ID && r.Profession == f.miningLesson.Trade
 		output = r.fittedOutput != nil
 	}
+	if l == &f.herbLesson.Salve.tradeOrder {
+		prior = l.Prior == f.herbLesson.Quest.ID && r.Profession == f.herbLesson.Trade
+	}
 	if l == &f.studiesB.dew.tradeOrder {
 		prior = l.Prior == f.herbLesson.Quest.ID && r.Profession == f.herbLesson.Trade
 		output = r.fittedOutput != nil

@@ -1281,6 +1281,9 @@ func (f *fieldSession) partyEffects(frame *fieldFrame) {
 			continue
 		}
 		target, _, _ := blessingIDs(b.ID)
+		if id, ok := strings.CutPrefix(b.ID, salveKey); ok {
+			target = id
+		}
 		if id, ok := strings.CutPrefix(b.ID, greenKey); ok {
 			target = id
 		}

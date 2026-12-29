@@ -51,6 +51,8 @@ Each row contains three separately resumable assignments. A → B → C gives th
 
 For TR12 and TR13 test 49/50, 124/125 and 224/225 before and after reload. Journeyman costs 3 gold at 50. Expert requires the matching manual at 125. Artisan requires two matching samples at 225. Verify caps 75/150/225/300 and gains 5/3/1/0 on orange/yellow/green/gray recipes. Try paying with exactly the fee, one gold short, a different hero’s training and the wrong manual. A town work order should cover the fee if the player is broke. Buying the finished product should satisfy an ordinary delivery but never award personal craft skill.
 
+TR08 adds a level 12 Herbalism lesson for Coldpenny salve after A White Ribbon. Test both stains, a spent coating, expiry and handing control to a companion. A protected hit should cost health and spare the healer a cleanse. A second curse should require normal treatment.
+
 TR07 adds a level 12 Mining lesson for Star filings. Test both survey orders and a missed cut. A miner can reinforce an item with the result. An enchanter can instead use a crystal or amber socket. Compare identical encounters before treating an upgrade as useful.
 
 TR10 has an extra level 12 lesson between the first cast and current reading. Elin teaches the Reed chime after a steady release at the Silver pike jetty. Verify that landing the second fish gives no credit, reloading keeps the line, the owner receives the pattern, and a healthy party keeps the chime.

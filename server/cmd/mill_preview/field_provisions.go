@@ -173,6 +173,10 @@ func (f *fieldSession) startSupply(id string) {
 	}
 	rule, ok := f.rules.Supplies[id]
 	m := f.material(id)
+	if id != "" && id == f.herbLesson.Salve.pattern.Output {
+		f.rubSalve(m)
+		return
+	}
 	if m.Dispel != "" {
 		f.breakSeal(m)
 		return

@@ -105,6 +105,7 @@ type impactSequence struct {
 	deepUntil    float64
 	diseaseUntil float64
 	curseUntil   float64
+	salveSpent   bool
 }
 
 func (seq impactSequence) netLoss() int {
@@ -138,7 +139,11 @@ func (seq *impactSequence) add(f *fieldSession, j int, e *foeState, power int, g
 			}
 		case "curse":
 			if !cursed {
-				seq.curseUntil = elapsed + afflictionDuration
+				if !seq.salveSpent && f.Cooldowns[salveKey+id] > elapsed {
+					seq.salveSpent = true
+				} else {
+					seq.curseUntil = elapsed + afflictionDuration
+				}
 			}
 		}
 	}

@@ -1659,7 +1659,7 @@ func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast
 	if heavy && amount > 0 && f.Progress.HP[victim] > 0 && f.Cooldowns["wound:"+f.Lineup[victim]] <= 0 {
 		if kind := f.inflictedBy(e, f.guarded(victim)); kind != "" {
 			key := kind + ":" + f.Lineup[victim]
-			if f.Cooldowns[key] <= 0 {
+			if f.Cooldowns[key] <= 0 && !(kind == "curse" && f.stopCurse(victim)) {
 				f.Cooldowns[key] = afflictionDuration
 			}
 		}

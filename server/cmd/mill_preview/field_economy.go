@@ -432,6 +432,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 	if err = f.readKits(dir); err != nil {
 		return err
 	}
+	if err := f.checkSalve(); err != nil {
+		return err
+	}
 	if err := f.checkMiningLesson(); err != nil {
 		return err
 	}
@@ -587,7 +590,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 					m.QuestSale = f.questSale(m, vendor, claims)
 				}
 			}
-			if m.Dispel != "" {
+			if m.ID == f.herbLesson.Salve.pattern.Output {
+				m.UseBlock = f.salveBlock(m)
+			} else if m.Dispel != "" {
 				target, _, blocked := f.sealTarget(m)
 				m.UseBlock = blocked
 				if target >= 0 {
@@ -802,6 +807,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	if station.Kind == "craft" {
 		if r, ok := f.leatherPatch(station); ok {
 			v.Recipes = slices.Insert(v.Recipes, 0, r)
+		}
+		if rows := f.salveRecipes(station); len(rows) > 0 {
+			v.Recipes = slices.Insert(v.Recipes, 0, rows...)
 		}
 		if r, ok := f.blotterRecipe(station); ok {
 			v.Recipes = slices.Insert(v.Recipes, 0, r)
@@ -1222,6 +1230,9 @@ func (f *fieldSession) commerce(command string) {
 		if strings.HasPrefix(id, "quest_") {
 			if r, ok := f.blotterRecipe(facility); ok && r.CanMake && r.ID == id {
 				f.pressHerbs()
+				return
+			}
+			if f.testSalve(id, facility) {
 				return
 			}
 			if f.patchBoots(id, facility) {

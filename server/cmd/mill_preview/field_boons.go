@@ -105,6 +105,12 @@ func (f *fieldSession) boonCards() []boonCard {
 		if left <= 0 {
 			continue
 		}
+		if id, ok := strings.CutPrefix(key, salveKey); ok && slices.Contains(f.Lineup[:f.Progress.Size], id) {
+			l := &f.herbLesson.Salve
+			m := f.material(l.pattern.Output)
+			cards = append(cards, boonCard{key, m.Name, m.Icon, l.pattern.Profession + " · " + f.hero(id).Name, l.Guard, int(math.Ceil(left))})
+			continue
+		}
 		target, class, caster := blessingIDs(key)
 		if target == "" || !slices.Contains(f.Lineup[:f.Progress.Size], target) {
 			continue

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Herbalism · A penny gone cold
+
+At level 12 with Herbalism 2, solve Tess’s sample test and learn Coldpenny salve. It blocks the next curse for five minutes, with the blow still landing. In two 17.9-second scripted Seal cutter fights the first impact left 68 HP both times. Curse duration went from 11.9 seconds to zero, minimum health rose from 12% to 17%, and a healer kept eight mana for the next curse. [Browser checks](proofs/expedition-coldpenny-vPDnOaNl/salve.webp) show the test, crafting at the bench, consumption of both materials and the timed coating. Verified a wrong sample, reload, matching forecasts, party handoff and expiry.
+
 ## December 28 · Mint · the Pay seizer answers a group
 
 When at least two living heroes generate threat and the Pay seizer braces, it can swing back once. [The browser replay](proofs/expedition-rake-GyWvI5mO/interrupt.webp) shows the threatened heroes, the warning and Daze stopping the return. In matched scripted trio pulls, an unanswered return dropped minimum health from 86% to 56%. Timely interruption kept 86%, idle play reached 35%. Nine solo results were unchanged, including two failed pulls. Four continuous Soundings to Mint scripts passed. The targeted Mint, threat, reset and injury tests passed. The older full suite is still separate.

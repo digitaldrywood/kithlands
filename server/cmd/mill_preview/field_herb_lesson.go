@@ -10,6 +10,7 @@ import (
 )
 
 type herbLesson struct {
+	Salve                                                                      salveOrder
 	Quest                                                                      questDef
 	Trade, Training, Press, Instructions, Result, Safe, Mark, Direction, Retry string
 	Rank                                                                       int
@@ -89,7 +90,7 @@ func (f *fieldSession) appendHerbLesson(book []questDef) []questDef {
 			break
 		}
 	}
-	return append(book, q)
+	return f.appendSalve(append(book, q))
 }
 
 func (f *fieldSession) herbOption(site fieldSite) (option, bool) {
@@ -111,6 +112,7 @@ func (f *fieldSession) herbOption(site fieldSite) (option, bool) {
 }
 
 func (f *fieldSession) recordHerbSample(id string) {
+	f.salveSample(id)
 	l := &f.herbLesson
 	for _, s := range l.Samples {
 		if id != s.Node && id != s.Patch {
