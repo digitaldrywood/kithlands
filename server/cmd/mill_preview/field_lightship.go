@@ -16,6 +16,7 @@ const (
 )
 
 type lightshipDef struct {
+	Sights                                                                lightSights
 	fishing                                                               *drydockFishery
 	Ride, Back, Locked, Rig, Fiber, Trade, Rope, Count, Helm, Prize, Slot string
 	Pay, Glass                                                            []string
@@ -27,6 +28,9 @@ type lightshipDef struct {
 
 func (f *fieldSession) checkLightship() error {
 	d := &f.secondToll.shoals.Lightship
+	if err := d.Sights.check(f); err != nil {
+		return err
+	}
 	if err := f.checkDrydockFishing(); err != nil {
 		return err
 	}

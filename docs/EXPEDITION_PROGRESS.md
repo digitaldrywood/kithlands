@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z03.45 · A star at both ends
+
+The lens chosen at the dry dock now affects two field observations. Set the east and west shutters in either order. A white pennant records the first correct setting. Browser inspection of both lenses and the saved pennant is in docs/proofs/expedition-drydock-siSwrTDP/drydock.webp. Earlier saves at the loading steps retain their progress. Three legacy stages, both Lightship routes, five eel reactions, browser cold launch and reload and two uninterrupted level 20 routes passed. The narrow solo route took 72.2 seconds between receipts and the broad trio took 68.6, up from 44.0 in matched runs. Same 720 XP. The added time comes from making the two readings and adjusting the lantern, with no forced wait.
+
 ## December 29 · Islands · Count experience and recovery across seven routes
 
 The 105 receipts in docs/proofs/expedition-island-cost-XhG8ttCo/receipts.csv exclude the arrival paper. Each of seven automated routes earned 8,325 quest XP and 154–179 other XP, or 97.9–98.2% from quests. On the direct trio course, rigging paid 630 XP for 32.9 simulated seconds and the light check paid 720 for 35.8. A separate 1,033.9 second trio replay needed eleven fights. Mira spent 86 mana healing 135 HP and regenerated all 86. She entered every fight full. Level gains raised both party HP and its maximum by 90. No healing was attributed to quest hand-ins. These measurements cover scripted routes and do not establish first-time human play duration.

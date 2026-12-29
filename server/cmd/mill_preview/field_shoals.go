@@ -338,6 +338,13 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 		if n == 1 && f.Marks["tidal:relief"] == 2 {
 			s = j.Reverse[0]
 		}
+	case 15:
+		if n == 2 {
+			s.Line = d.Lightship.Sights.Pin + " " + d.Lightship.Sights.Lens[f.shoalIndex(lightLens)]
+		}
+		if n == 3 && f.Marks[lightPending] > 0 && f.Marks[lightPending] <= 3 {
+			s = f.sightStep()
+		}
 	case 16:
 		s.Line += " " + d.Lightship.Helm
 	case 6:
@@ -506,6 +513,9 @@ func (f *fieldSession) packetProvisions(dock fieldSite, fallback string) string 
 func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.shoals
 	c.Quest, c.Question = d.Shoals.Name, site.Name
+	if f.sightCard(site.ID, c, add) {
+		return c
+	}
 	if f.rentCard(site.ID, c, add) {
 		return c
 	}
@@ -570,6 +580,10 @@ func (f *fieldSession) shoalReply(site, verb string) {
 	f.detourHost = ""
 	if site == shoalBooth && strings.HasPrefix(verb, "pin:") {
 		f.liftAmber(verb)
+		return
+	}
+	if strings.HasPrefix(verb, "sight:") {
+		f.sightReply(site, verb)
 		return
 	}
 	if strings.HasPrefix(verb, "rent:") {
@@ -688,6 +702,8 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		if !f.lightTurn(k) {
 			return
 		}
+	case i == 15 && n == 2:
+		f.Marks[lightPending] = 3
 	case i == 14 && n == 2:
 		f.Marks[lightLens] = k + 1
 	case i == 16:

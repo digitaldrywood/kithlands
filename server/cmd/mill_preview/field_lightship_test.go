@@ -69,6 +69,9 @@ func pilotLightship(p *pilgrimage, dir string, side int) {
 			if c.f.progress(q) > n {
 				continue
 			}
+			if i == 15 && n == 3 && c.f.Marks[lightPending] != 0 {
+				pilotSight(p, dir, side)
+			}
 			s := c.f.shoalStep(i, n)
 			mintGuide(p, q.ID, s.Site, true)
 			press := func(k int) { pierChoice(c, s.Site, fmt.Sprintf(":%d:%d:%d", n, k, c.f.shoalToken())) }

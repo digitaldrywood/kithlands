@@ -1,0 +1,121 @@
+package main
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
+
+const lightPending = "tidal:sights"
+
+type lightSights struct {
+	Pegs                         [4]string
+	Lens, Miss, Readings, Adjust [2]string
+	Remaining                    [3]string
+	Pin, Retry, Clear, Finish    string
+}
+
+type sightView struct {
+	Lens    int      `json:"lens"`
+	Checked int      `json:"checked"`
+	Points  [4]point `json:"points"`
+}
+
+func (d *lightSights) check(f *fieldSession) error {
+	if slices.Contains(slices.Concat(d.Lens[:], d.Miss[:], d.Readings[:], d.Adjust[:], d.Remaining[:], []string{d.Pin, d.Retry, d.Clear, d.Finish}), "") {
+		return fmt.Errorf("missing drydock sight instructions")
+	}
+	for i, id := range d.Pegs {
+		site := f.place(id)
+		if site.Kind != "toll" || !strings.HasPrefix(id, shoalPrefix) || f.shoalIsland(site.point) != 4 || slices.Contains(d.Pegs[:i], id) {
+			return fmt.Errorf("bad drydock sight %q", id)
+		}
+		if i%2 == 1 {
+			inner := f.place(d.Pegs[i-1])
+			if inner.dist(site.point) < 5 || !f.mesh.clear(site.point, inner.point) {
+				return fmt.Errorf("obstructed sights at %s", id)
+			}
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) sightView() *sightView {
+	pending := f.Marks[lightPending]
+	if pending <= 0 || pending > 3 || f.shoalIsland(f.anchor()) != 4 {
+		return nil
+	}
+	v := &sightView{Lens: 1 + f.shoalIndex(lightLens), Checked: 3 &^ pending}
+	for i, id := range f.secondToll.shoals.Lightship.Sights.Pegs {
+		v.Points[i] = f.place(id).point
+	}
+	return v
+}
+
+func (f *fieldSession) sightStep() riverStep {
+	d := &f.secondToll.shoals.Lightship.Sights
+	pending := f.Marks[lightPending] & 3
+	side := 0
+	if pending == 2 {
+		side = 1
+	}
+	lens := f.shoalIndex(lightLens)
+	return riverStep{Site: d.Pegs[2*side+1-lens], Task: d.Remaining[pending-1] + " " + d.Lens[lens]}
+}
+
+func (f *fieldSession) sightCard(site string, c *councilCard, add func(string, string)) bool {
+	pending := f.Marks[lightPending]
+	if pending <= 0 || pending > 3 {
+		return false
+	}
+	h := &f.secondToll.shoals
+	d := &h.Lightship.Sights
+	i := slices.Index(d.Pegs[:], site)
+	if i < 0 {
+		return false
+	}
+	q := h.Jobs[15].Quest
+	if f.done(q.ID) || f.progress(q) != 3 {
+		return false
+	}
+	side, lens := i/2, f.shoalIndex(lightLens)
+	c.Quest, c.Question = q.Name, d.Remaining[pending-1]
+	switch {
+	case pending&(1<<side) == 0:
+		c.Clue = d.Clear
+	case i%2 == lens:
+		c.Clue = d.Miss[lens]
+	default:
+		c.Clue = d.Readings[side]
+		if f.Marks["retry:"+site] != 0 {
+			c.Question = d.Retry
+		}
+		for k, label := range d.Adjust {
+			add(fmt.Sprintf("sight:%d:%d", pending, k), label)
+		}
+		return true
+	}
+	add("leave", h.Leave)
+	return true
+}
+
+func (f *fieldSession) sightReply(site, verb string) {
+	d := &f.secondToll.shoals.Lightship.Sights
+	side := slices.Index(d.Pegs[:], site) / 2
+	pending := f.Marks[lightPending]
+	f.dirty = true
+	if verb != fmt.Sprintf("sight:%d:%d", pending, 1-side) {
+		f.Marks["retry:"+site] = 1
+		f.Progress.Message = d.Retry
+		return
+	}
+	delete(f.Marks, "retry:"+site)
+	pending &^= 1 << side
+	if pending == 0 {
+		delete(f.Marks, lightPending)
+		f.Progress.Message = d.Finish
+		return
+	}
+	f.Marks[lightPending] = pending
+	f.Progress.Message = f.sightStep().Task
+}

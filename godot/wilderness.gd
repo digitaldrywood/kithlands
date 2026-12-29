@@ -16,6 +16,7 @@ const VOICES := {
 }
 var _tern_lights := {}
 var _stations: Script
+var sight_flags := {}
 var _reeds := preload("res://wild_reed.gd").new()
 var coal_fire: Node3D
 var _sound_bearing: Node3D
@@ -685,6 +686,11 @@ func _whale_bench(site: Dictionary, side: int) -> void:
 
 
 func _sync() -> void:
+	var sights: Dictionary = _progress.get("shoal_sights", {})
+	for key: String in sight_flags:
+		var side := 1 if key.begins_with("west") else 2
+		var chosen := key.ends_with("outer") == (int(sights.get("lens", 0)) == 1)
+		sight_flags[key].visible = chosen and (int(sights.get("checked", 0)) & side) != 0
 	var home := int(_progress.get("whale_home", 0))
 	for side in _carvings:
 		_carvings[side][0].visible = side == home or (side == 1 and not _progress.get("whale_head", false))

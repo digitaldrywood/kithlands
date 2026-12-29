@@ -743,6 +743,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	if f.done(roofQuest) {
 		frame.HospiceRoof = f.Marks[roofSide]
 	}
+	frame.ShoalSights = f.sightView()
 	frame.Basin = f.basinState()
 	frame.Wood = f.woodState()
 	if frame.Wood != nil || f.inShelf(f.anchor()) {

@@ -332,6 +332,31 @@ static func _fishing(c, key: String) -> void:
 			c.slab(Vector3.UP * .35, Vector3(1.33, .06, .76), RUST)
 
 
+static func _glass(c: Carving, land, at: Vector3, key: String) -> void:
+	var west := key.begins_with("west")
+	var outer := key.ends_with("outer")
+	var hub := Vector3.UP * 1.38
+	for i in 3:
+		var a := TAU * i / 3.
+		var foot := Vector3(cos(a), 0., sin(a)) * .58
+		c.beam(foot, hub, .054, OAK, .09)
+		c.beam(foot, foot.lerp(hub, .13), .067, BRASS)
+	c.beam(hub - Vector3.UP * .12, hub + Vector3.UP * .21, .15, METAL)
+	var axis := Vector3(1. if west else -1., .18, .62).normalized()
+	var pivot := hub + Vector3.UP * .27
+	c.beam(pivot - axis * .77, pivot + axis * .72, .105, SEA if outer else RUST, .184, 12)
+	for t in [-.74, -.38, .28, .62]:
+		c.beam(pivot + axis * t, pivot + axis * (t + .12), .15 + .067 * t, BRASS, -1., 12)
+	c.beam(pivot + axis * .74, pivot + axis * .76, .165, "8acadd", -1., 12)
+	var flag := Carving.new(key)
+	flag.beam(Vector3(.01, .55, 0.), Vector3(.01, 2.54, 0.), .025, PINE)
+	flag.slab(Vector3(.26, 2.32, 0.), Vector3(.5, .31, .035), SAIL)
+	flag.slab(Vector3(.26, 2.32, .02), Vector3(.1, .31, .035), SEA)
+	var marker := Salt.add(land, flag, at + Vector3(0., 0., -.51))
+	marker.hide()
+	land.sight_flags[key] = marker
+
+
 static func place(land, site: Dictionary) -> void:
 	var key: String = site.id.trim_prefix("toll_pier_shoal_")
 	var at := Vector3(site.x, 0., site.z)
@@ -346,6 +371,9 @@ static func place(land, site: Dictionary) -> void:
 	elif key == "raft":
 		_landing(c)
 	match key:
+		"westglass", "eastglass", "westouter", "eastouter":
+			at.z -= 1.17
+			_glass(c, land, at, key)
 		"flow_west", "flow_east", "flow_line", "flow_bench", "flow_smoker":
 			_fishing(c, key)
 		"tin", "pail", "brand", "docket", "anvil", "punt":
