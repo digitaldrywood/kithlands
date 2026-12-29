@@ -368,6 +368,16 @@ func runPilgrimage(t *testing.T, seed int64, setting string) {
 	t.Logf("TOTAL seed=%d ticks=%d wall=%v ticks/s=%.1f save_count=%d largest_save=%d bytes save_total=%v reload_total=%v combat=%.1f%%", seed, p.ticks, elapsed.Round(time.Millisecond), float64(p.ticks)/elapsed.Seconds(), p.saves, p.bytes, p.write.Round(time.Millisecond), p.load.Round(time.Millisecond), 100*float64(p.combat)/float64(p.ticks))
 }
 
+func samePartyOrders(a, b *fieldSession) bool {
+	if !maps.Equal(a.Doctrine, b.Doctrine) {
+		return false
+	}
+	if !maps.EqualFunc(a.Profiles, b.Profiles, func(x, y profilePair) bool { return reflect.DeepEqual(x, y) }) {
+		return false
+	}
+	return maps.EqualFunc(a.CareerOrders, b.CareerOrders, func(x, y map[string]careerOrders) bool { return reflect.DeepEqual(x, y) })
+}
+
 // A cold reload constructs a new game and reads only the shared catalogues and
 // serialized expedition. No path, target assistance or in-memory cache is copied.
 func (p *pilgrimage) checkpoint(label string) {
@@ -400,10 +410,10 @@ func (p *pilgrimage) checkpoint(label string) {
 	if !maps.Equal(a.Shelves, b.Shelves) || !maps.Equal(a.Prepared, b.Prepared) || !maps.Equal(a.Beds, b.Beds) {
 		p.t.Fatal(label, "lost material shelves or fieldwork")
 	}
-	if !maps.Equal(a.Chapters, b.Chapters) || !maps.Equal(a.Marks, b.Marks) || !maps.Equal(a.Priorities, b.Priorities) || !maps.Equal(a.Doctrine, b.Doctrine) || !maps.Equal(a.Masteries, b.Masteries) || !maps.Equal(a.Goods, b.Goods) || !maps.Equal(a.Trades, b.Trades) || !slices.Equal(a.Equipment, b.Equipment) {
+	if !maps.Equal(a.Chapters, b.Chapters) || !maps.Equal(a.Marks, b.Marks) || !maps.Equal(a.Priorities, b.Priorities) || !maps.Equal(a.Masteries, b.Masteries) || !maps.Equal(a.Goods, b.Goods) || !maps.Equal(a.Trades, b.Trades) || !slices.Equal(a.Equipment, b.Equipment) {
 		p.t.Fatal(label, "lost progress on reload")
 	}
-	if !reflect.DeepEqual(a.Profiles, b.Profiles) || a.Support != b.Support || !maps.Equal(a.ClassChoices, b.ClassChoices) || !maps.Equal(a.Unlocked, b.Unlocked) || a.Founder != b.Founder || a.Mana != b.Mana || !maps.Equal(a.Cooldowns, b.Cooldowns) {
+	if !samePartyOrders(a, b) || a.Support != b.Support || !maps.Equal(a.ClassChoices, b.ClassChoices) || !maps.Equal(a.Unlocked, b.Unlocked) || a.Founder != b.Founder || a.Mana != b.Mana || !maps.Equal(a.Cooldowns, b.Cooldowns) {
 		p.t.Fatal(label, "lost a cast, training, cooldown, mana or hero on reload")
 	}
 	if !reflect.DeepEqual(a.Studies, b.Studies) {

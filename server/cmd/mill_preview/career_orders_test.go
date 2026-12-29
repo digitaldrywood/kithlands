@@ -41,6 +41,14 @@ func TestProfileCareerRoundTrip(t *testing.T) {
 	if f.Lineup[healer] != "alden" || f.tacticCard(healer).Active != "preset" {
 		t.Fatal("old career leaked into healer")
 	}
+	restored := reloadOrders(t, f)
+	if !samePartyOrders(f, restored) {
+		t.Fatal("career orders changed on reload")
+	}
+	delete(restored.CareerOrders, "alden")
+	if samePartyOrders(f, restored) {
+		t.Fatal("missing tank archive went undetected")
+	}
 	f.assignPlan(healer, 1)
 	newPlan := f.profilePair(healer).Normal
 	newPlan.Target = "nearest"

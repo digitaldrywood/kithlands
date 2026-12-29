@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Keep inactive party orders under test
+
+The reload check treated an empty active profile map and an omitted map as different after a class change. It now compares actual entries, including the inactive career archive. The regression test drops the archived tank orders from a disposable reload and confirms the check detects the loss. Active, reserve and legacy career tests, Lanternhook, the earned kitchen replay and a fresh solo vendor run passed. This changed validation only.
+
 ## December 29 · Web loot pouch shader reuse
 
 The first Siltbell gold drop reused a two-sided shader in Chrome. Its frame took 28.3 and 38.4 ms versus 83.9 and 91 ms before. The [material comparison and mounted pickup](proofs/expedition-pouch-JNj6hJeL/pouch.webp) show the formerly open neck now filled. All 128 rapid pickups released their visual instances. Pose, selection and Chromium homeland reload checks passed. Native rendering is unchanged.
