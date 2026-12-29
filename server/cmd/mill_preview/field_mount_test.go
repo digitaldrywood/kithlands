@@ -675,3 +675,118 @@ func TestMountGatherApproach(t *testing.T) {
 		t.Fatal("expected dismount at the ore")
 	}
 }
+
+func TestMountPumpStable(t *testing.T) {
+	f := fresh(t)
+	d := &f.secondToll.cargo
+	q := d.Jobs[1].Quest
+	f.awardXP(f.rules.Levels[q.Level-1])
+	f.warp(f.place(d.Stable).point)
+	f.Gold = f.economy.Mounts["alden"].Cost
+	if v := pulse(f, fieldCommand{Action: "mount:buy:alden"}); v.Mount.AtVendor || v.Mount.Owned || v.Gold == 0 {
+		t.Fatal("sold before the troughs filled")
+	}
+	f.questItem("done:"+q.ID, 1)
+	for _, hero := range f.heroes {
+		t.Run(hero.ID, func(t *testing.T) {
+			id := hero.ID
+			f.unlock(id)
+			f.Lineup = [3]string{id}
+			f.Progress.Size, f.Leader = 1, 0
+			f.rest(&f.Progress)
+			f.warp(f.place(q.NPC).point)
+			use(t, f, d.Stable)
+			offer := f.economy.Mounts[id]
+			f.Gold = offer.Cost
+			action := fieldCommand{Action: "mount:buy:" + id}
+			if !f.completedOrigin(id) {
+				if v := pulse(f, action); !v.Mount.AtVendor || v.Mount.Owned || v.Gold != offer.Cost {
+					t.Fatal("sold before origin")
+				}
+				f.questItem("completed_origin:"+id, 1)
+			}
+			f.Gold--
+			if v := pulse(f, action); v.Gold != offer.Cost-1 || v.Mount.Owned {
+				t.Fatal("underpaid mount")
+			}
+			f.Gold++
+			if v := pulse(f, action); !v.Mount.AtVendor || !v.Mount.Owned || v.Mount.Vendor != d.Stable || v.Mount.VendorName != f.place(d.Stable).Name || v.Gold != 0 || v.Mount.Cost != offer.Cost {
+				t.Fatal("pump mount", v.Mount, v.Message)
+			}
+			if v := pulse(f, fieldCommand{Action: "mount:ride:" + id}); !v.Mount.Riding || v.Mount.Model != offer.Model {
+				t.Fatal("failed departure", v.Mount, v.Message)
+			}
+			use(t, f, q.NPC)
+			if !f.near(f.place(q.NPC)) {
+				t.Fatal("missed carter")
+			}
+			pulse(f, fieldCommand{Action: "mount:off"})
+			f.warp(f.place(offer.Vendor).point)
+			f.Gold = offer.Cost
+			if v := pulse(f, action); !v.Mount.AtVendor || !v.Mount.Owned || v.Gold != offer.Cost || f.Marks["mount:"+id] != 1 {
+				t.Fatal("repeat purchase at original stable")
+			}
+		})
+	}
+}
+
+func TestPilotPumpStable(t *testing.T) {
+	path := os.Getenv("KITHLANDS_PUMP_REPLAY")
+	if path == "" {
+		t.Skip("requires an earned L7 solo save after the pump delivery")
+	}
+	for _, mode := range []string{"vale", "pump"} {
+		t.Run(mode, func(t *testing.T) {
+			p, save := earnedDrillFrom(t, fieldShared, path, "stable-"+mode)
+			c := p.campaign
+			c.provisioned, c.collectNearby = true, true
+			p.prepared = true
+			d := &c.f.secondToll.cargo
+			site := d.Stable
+			id := c.f.Lineup[c.f.Leader]
+			offer := c.f.economy.Mounts[id]
+			start, gold := c.f.Elapsed, c.f.Gold
+			if !c.f.done(d.Jobs[1].Quest.ID) || gold < offer.Cost || c.f.Marks["mount:"+id] != 0 {
+				c.fail("expected an unmounted company after the pump")
+			}
+			if mode == "vale" {
+				p.visit("clinker_back")
+				site = offer.Vendor
+			}
+			p.visit(site)
+			if c.v.Mount == nil || !c.v.Mount.AtVendor || c.v.Mount.BuyBlocked != "" {
+				c.fail("no stable offer")
+			}
+			save("offer")
+			c.turn("mount:buy:" + id)
+			p.checkpoint("First mount")
+			if c.f.Gold != gold-offer.Cost || c.f.Marks["mount:"+id] != 1 {
+				c.fail("lost first mount")
+			}
+			c.turn("mount:ride:" + id)
+			if c.f.rider != id {
+				c.fail("ground blocked at stable")
+			}
+			if mode == "vale" {
+				p.route("roads", "brine_down", "rowan_down")
+			}
+			p.visit(d.Jobs[1].Quest.NPC)
+			c.t.Logf("Stable %s round trip %.1fs · gold %d to %d", mode, c.f.Elapsed-start, gold, c.f.Gold)
+			if !c.f.near(c.f.place(d.Jobs[1].Quest.NPC)) || !c.f.cargoForgeOpen(d.Jobs[0].Step.Site) {
+				c.fail("lost pump smith")
+			}
+			p.visit(d.Stable)
+			c.turn("mount:buy:" + id)
+			if !c.v.Mount.Owned || c.f.Gold != gold-offer.Cost || c.f.Marks["mount:"+id] != 1 {
+				c.fail("charged again")
+			}
+			save("owned")
+			c.turn("mount:ride:" + id)
+			pilotWinterDeliveries(p, 2, false)
+			p.checkpoint("Mounted winter return")
+			if c.downs != 0 || c.v.Level < 9 || !c.f.done("load_dose") || c.f.Marks["mount:"+id] != 1 {
+				c.fail("lost winter supplies or mount")
+			}
+		})
+	}
+}

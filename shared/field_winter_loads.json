@@ -1,5 +1,5 @@
 {
-  "winterloads":"wild","areas":[],"blocks":[],
+  "winterloads":"wild","stable":"clinker_trade","areas":[],"blocks":[],
   "forge":{"slot":"main_hand","name":"The pump smith","quality":1,"price":65,"finishes":["Fox","Oak"],"haste":"Fox","terms":"The pump’s running. I can quench one weapon for your company."},
   "sites":[
     {"id":"load_carter","kind":"npc","prop":"npc","wild":true,"race":"brin","name":"Tobel, hospice carter","x":16,"z":315},
@@ -41,8 +41,8 @@
       "finish":{"task":"Sort the dry coke at the sieve.","line":"One bed rings under your rake. The other breaks into wet clumps.","choices":["Bag the clumps","Bag the ringing chunks"],"correct":1,"retry":"The wet coke went out at midnight. Listen for the ring."}},
     {"quest":{"id":"load_valve","name":"A pump made of spoons","npc":"load_carter","level":7,"icon":"ore","xp":42,"gold":8,
       "description":"Tobel • The washer under the west pump is hammered out of an old spoon. My work. I should’ve fixed it properly before the rain. Collect a real brass washer from the cradle southwest of Flue No. 6. Salvagers strip that place every morning.",
-      "readyLine":"Hear the water? The smith at the Coke sieve east of here can quench a weapon for you now. Take her a piece of iron ore and 65 gold. Then ask for Anet at Starfall Hospice.",
-      "returnNote":"Fit the washer with Tobel in northern Cinder Yard.","benefit":"One bandage for the washer, two for the valve. Unlock one weapon order at the Coke sieve."},
+      "readyLine":"Hear that? The troughs are filling. The Sootscar trader just east of me can sell you a mount now. Keep going east and the smith at the Coke sieve will quench a weapon for one iron ore and 65 gold. Ask for Anet at Starfall Hospice.",
+      "returnNote":"Fit the washer with Tobel in northern Cinder Yard.","benefit":"One bandage for the washer, two for the valve. Visit the Sootscar trader’s stable or order a weapon at the Coke sieve."},
       "item":"bandage","secondDelay":1.85,"foes":["load_pump_1","load_pump_2"],
       "step":{"site":"toll_pier_load_pump","task":"Open the pump cradle southwest of Flue No. 6.","line":"Dodge the collector’s piston shot. A block sends rivets flying. Hauling the valve also wakes a rust eater. Spread out.","choices":["Unhook the washer · L7 solo","Raise the whole valve · L7 pair"]},
       "finish":{"task":"Test the cradle seal.","line":"The brass ring sits flush. The iron ring rocks when you press one edge.","choices":["Keep the flush brass","Keep the loose iron"],"retry":"Water leaks past a loose seal."}},

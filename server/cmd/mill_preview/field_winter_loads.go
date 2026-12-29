@@ -15,10 +15,11 @@ const (
 )
 
 type winterCargo struct {
-	rig   winterRig
-	Forge freightFitting
-	Jobs  []cargoJob
-	Reset string
+	rig    winterRig
+	Forge  freightFitting
+	Stable string
+	Jobs   []cargoJob
+	Reset  string
 }
 
 type cargoJob struct {
@@ -69,6 +70,9 @@ func (f *fieldSession) initCargo(dir string) error {
 
 func (f *fieldSession) checkCargo() error {
 	cargo := &f.secondToll.cargo
+	if f.place(cargo.Stable).Kind != "merchant" {
+		return fmt.Errorf("missing pump stable")
+	}
 	if err := f.checkFitting(&cargo.Forge, "main_hand", cargo.Jobs[1].Quest.Level, 0); err != nil {
 		return err
 	}

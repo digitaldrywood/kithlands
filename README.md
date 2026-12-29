@@ -114,7 +114,7 @@ In Sootscar, accept Enna’s Charcoal Run. The ore she pays for the hunt counts 
 
 At level 8 in Bellrush Basin, [take a flare at Cutter’s blind](docs/proofs/expedition-flare-2cRlIjkP/flare.webp). Stay about three metres behind the bell thief as it heads north. When it turns, move to its west side and follow it east. Return to the blind to put out the flare if you want to hunt for the cache instead.
 
-At level 6 talk to Tobel in Sootscar to supply Starfall Hospice. A small load draws one defender. Take a full load for a harder fight against two and double the supplies.
+At level 6 talk to Tobel in Sootscar to supply Starfall Hospice. A small load draws one defender. Take a full load for a harder fight against two and double the supplies. After you restore the pump, visit the Sootscar trader east of Tobel. Open Stable to buy your racial mount at the same price as back home.
 
 At level 7 visit Talla at the hill shrine. Survey the channel to reopen the lift, then bring back the marker at level 8. At level 9 you can challenge Vorra in the Sounding Chamber for a choice of compass settings.
 

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Sootscar · Buy a mount after the pump repair
+
+The trader opens a stable when the troughs fill. Nine race checks passed. From an earned level 7 pump save, walking to purchase took 6.4 seconds locally versus 23.9 via the Vale. Both routes went from 102 gold to 2, then reached level 9 with 99. Browser proof in docs/proofs/expedition-pumpstable-LWvtme4K/pumpstable.webp shows Trade and Stable. A separate scripted level 14 route finished with 489 gold after a mount and supplies. That surplus still needs balancing.
+
 ## December 29 · H03.03 · Lyra brews honey tea
 
 Clearing the hives opens a repeatable trade at the tray. One honey and one water yield a portable flask. From empty mana in a controlled Mira test, passive recovery took 20 seconds, water took 8.8 and tea took 6. At the earned 76.5 mana, both drinks took 2 seconds. Browser proof in docs/proofs/expedition-honeytea-ii7TGxDz/honeytea.webp shows the offer and result. Six fresh pilots and the old reward path passed. The recovery comparison measures mechanics, not player demand.

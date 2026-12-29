@@ -78,8 +78,16 @@ func (f *fieldSession) mountObstructed(p point) bool {
 	})
 }
 
+func (f *fieldSession) stableVendor(offer mountOffer, vendor string) string {
+	cargo := &f.secondToll.cargo
+	if vendor != "" && vendor == cargo.Stable && f.done(cargo.Jobs[1].Quest.ID) {
+		return vendor
+	}
+	return offer.Vendor
+}
+
 func (f *fieldSession) blockedAtStable(site fieldSite, p point) bool {
-	return site.Kind == "merchant" && site.ID == f.economy.Mounts[f.Lineup[f.Leader]].Vendor && f.mountObstructed(p)
+	return site.Kind == "merchant" && site.ID == f.stableVendor(f.economy.Mounts[f.Lineup[f.Leader]], site.ID) && f.mountObstructed(p)
 }
 
 func (f *fieldSession) stableArrival(site fieldSite, stop point) point {
@@ -100,6 +108,7 @@ func (f *fieldSession) mountCard(vendor string, combat bool) *mountCard {
 	if !ok {
 		return nil
 	}
+	m.Vendor = f.stableVendor(m, vendor)
 	card := &mountCard{mountOffer: m, Hero: id, VendorName: f.place(m.Vendor).Name, AtVendor: vendor == m.Vendor, Owned: f.Marks["mount:"+id] > 0, Riding: f.rider == id}
 	blocked := ""
 	switch {
