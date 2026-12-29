@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · First cargo · private Drydock provisions
+
+After the ship unloads, the [smokehouse](proofs/expedition-smoker-r7j09BJc/cargo.webp) sells trail rations and spring water at Court prices. Fishing stays optional. When Aster is waiting for a pike delivery, the smokehouse takes the catch first. Both earned fishing routes then bought four rations and two waters for nine gold and preserved the items on reload. A repeated purchase command could not charge twice. The Court, Drydock, cap boundary and wild road checks passed. Separately, both repair and pledge passed TestCareerOrigins for all 38 legal pairings including creation, recruitment and camp reload on e6e434a98. These are 76 scripted opener checks.
+
 ## December 28 · Old pier saves · Sela’s escort
 
 A copy saved on the displaced strip of Pilots’ walk failed to load with an invalid companion position. Only guide positions on the two retired floor strips now move to the nearest valid point like the player. TestLegacyPierEscort passed both reloads with progress intact and rejected the opposite wall. Paused guides, the other save guards, all council routes, beacon bounds and the cap check passed.

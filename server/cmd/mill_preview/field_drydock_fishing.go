@@ -22,6 +22,7 @@ type drydockBankDef struct {
 }
 
 type drydockFishery struct {
+	Smokehouse, Provisions                                                           string
 	Quest                                                                            questDef
 	Trade, Line, Choose, Offer, Training, Read, Meter, Miss, Reset, Retry, Delivered string
 	Rank, Practice                                                                   int
@@ -52,8 +53,11 @@ func (f *fieldSession) checkDrydockFishing() error {
 	if q.ID != "shoal_basket" || q.Level != 18 || q.After != "shoal_hold" || q.XP < 1 || q.Gold < 1 || f.place(q.NPC).Kind != "npc" || !f.knownTrade(d.Trade) || d.Practice <= 0 || d.Rank != practiceRank(2*d.Practice) {
 		return fmt.Errorf("invalid drydock fishing order")
 	}
-	if len(d.Banks) != 2 || len(d.Pull) != 2 || len(d.Cue) != 2 || slices.Contains(d.Pull, "") || slices.Contains(d.Cue, "") || slices.Contains([]string{q.Name, q.Description, q.ReturnNote, q.Benefit, d.Choose, d.Offer, d.Training, d.Read, d.Meter, d.Miss, d.Reset, d.Retry, d.Delivered}, "") {
+	if len(d.Banks) != 2 || len(d.Pull) != 2 || len(d.Cue) != 2 || slices.Contains(d.Pull, "") || slices.Contains(d.Cue, "") || slices.Contains([]string{d.Provisions, q.Name, q.Description, q.ReturnNote, q.Benefit, d.Choose, d.Offer, d.Training, d.Read, d.Meter, d.Miss, d.Reset, d.Retry, d.Delivered}, "") {
 		return fmt.Errorf("invalid drydock fishing lesson")
+	}
+	if !slices.ContainsFunc(d.Banks, func(b drydockBankDef) bool { return b.Drop == d.Smokehouse }) {
+		return fmt.Errorf("missing drydock smokehouse")
 	}
 	sites := []string{d.Line}
 	for _, b := range d.Banks {
@@ -115,6 +119,9 @@ func (f *fieldSession) drydockCard(site string, c *councilCard, add func(string,
 	}
 	q := f.drydockQuest()
 	if site != q.To || f.Marks["accepted:"+q.ID] == 0 || f.done(q.ID) {
+		if site == d.Smokehouse && f.done(q.After) {
+			return f.provisionCard(f.place(site).Name, d.Provisions, c, add)
+		}
 		return nil
 	}
 	c.Quest, c.Question = q.Name, q.Objective
@@ -164,6 +171,9 @@ func (f *fieldSession) drydockReply(site, verb string) {
 	}
 	q := f.drydockQuest()
 	if site != q.To || f.Marks["accepted:"+q.ID] == 0 || f.done(q.ID) {
+		if site == d.Smokehouse && f.done(q.After) {
+			f.buyProvisions(verb)
+		}
 		return
 	}
 	n := f.progress(q)

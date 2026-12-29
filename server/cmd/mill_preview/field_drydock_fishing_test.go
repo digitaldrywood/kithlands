@@ -20,6 +20,11 @@ func TestDrydockLesson(t *testing.T) {
 	}
 	d := f.secondToll.shoals.Lightship.fishing
 	q := d.Quest
+	f.detourHost = d.Smokehouse
+	f.warp(f.place(d.Smokehouse).point)
+	if _, ok := f.tollOption(f.place(d.Smokehouse)); ok {
+		t.Fatal("opened before unloading the cargo")
+	}
 	f.questItem("accepted:"+q.ID, 1)
 	for n, b := range d.Banks {
 		before := f.tradeXP(d.Trade)
@@ -146,6 +151,25 @@ func TestDrydockFishing(t *testing.T) {
 				c.fail("lost drydock catch")
 			}
 			t.Logf("Drydock fishing %s +1, %.1fs, practice %d→%d, rank %d, kills %d, low %d%%", bank.Item, c.f.Elapsed-start, xp, c.f.tradeXP(d.Trade), c.f.tradeLevel(d.Trade), c.kills, c.low)
+			gold, food, water := c.f.Gold, c.f.count("ration"), c.f.count("water")
+			c.visit(d.Smokehouse)
+			card := c.v.Council
+			if card == nil || len(card.Replies) != 3 || card.Clue != d.Provisions {
+				c.fail("no drydock provisions after delivery")
+			}
+			buy := "reply:" + card.Replies[0].ID
+			c.tick(buy)
+			c.visit(d.Smokehouse)
+			c.tick(buy)
+			if c.f.Gold != gold-6 || c.f.count("ration") != food+4 {
+				c.fail("replayed a stale smokehouse purchase")
+			}
+			c.visit(d.Smokehouse)
+			c.turn("reply:" + c.v.Council.Replies[2].ID)
+			trialCheckpoint(p, dir)
+			if c.f.Gold != gold-9 || c.f.count("water") != water+2 || c.f.count("ration") != food+4 {
+				c.fail("lost drydock provisions on reload")
+			}
 		})
 	}
 }

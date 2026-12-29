@@ -247,19 +247,41 @@ func (f *fieldSession) diveKill(id string) {
 	}
 }
 
+func (f *fieldSession) provisionCard(name, offer string, c *councilCard, add func(string, string)) *councilCard {
+	c.Quest, c.Question, c.Clue = name, fmt.Sprintf("%d gold", f.Gold), offer
+	for _, b := range f.secondToll.dive.Larder.Bundles {
+		held := f.count(b.Item)
+		label := fmt.Sprintf("%s ×%d · %dg · In bags %d → %d", f.material(b.Item).Name, b.Count, b.Price, held, held+b.Count)
+		add(b.action(f.Gold), label)
+	}
+	return c
+}
+
+func (f *fieldSession) buyProvisions(verb string) {
+	d := &f.secondToll.dive
+	for _, b := range d.Larder.Bundles {
+		if verb != b.action(f.Gold) {
+			continue
+		}
+		if f.Gold < b.Price {
+			f.Progress.Message = f.secondToll.pier.Empty
+			return
+		}
+		f.Gold -= b.Price
+		f.give(b.Item, b.Count)
+		f.Progress.Message = fmt.Sprintf(d.Larder.Receipt, f.material(b.Item).Name, b.Count, b.Price)
+		f.dirty = true
+		return
+	}
+}
+
 func (f *fieldSession) diveCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.dive
 	if site.ID == courtLarder {
 		if !f.done(d.Jobs[0].Quest.ID) {
 			return nil
 		}
-		c.Quest, c.Question, c.Clue = site.Name, fmt.Sprintf("%d gold", f.Gold), d.Larder.Offer
-		for _, b := range d.Larder.Bundles {
-			held := f.count(b.Item)
-			label := fmt.Sprintf("%s ×%d · %dg · In bags %d → %d", f.material(b.Item).Name, b.Count, b.Price, held, held+b.Count)
-			add(b.action(f.Gold), label)
-		}
-		return c
+		return f.provisionCard(site.Name, d.Larder.Offer, c, add)
 	}
 	if f.cradleCard(site.ID, c, add) {
 		return c
@@ -338,20 +360,7 @@ func (f *fieldSession) diveReply(site, verb string) {
 	d := &f.secondToll.dive
 	f.detourHost = ""
 	if site == courtLarder {
-		for _, b := range d.Larder.Bundles {
-			if verb != b.action(f.Gold) {
-				continue
-			}
-			if f.Gold < b.Price {
-				f.Progress.Message = f.secondToll.pier.Empty
-				return
-			}
-			f.Gold -= b.Price
-			f.give(b.Item, b.Count)
-			f.Progress.Message = fmt.Sprintf(d.Larder.Receipt, f.material(b.Item).Name, b.Count, b.Price)
-			f.dirty = true
-			return
-		}
+		f.buyProvisions(verb)
 		return
 	}
 	if strings.HasPrefix(verb, "cradle:") {
