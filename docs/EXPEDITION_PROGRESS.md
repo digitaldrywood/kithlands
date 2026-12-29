@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Four hospice fights · #354
+
+Kiln scum, Scrap collector, Wick snuffer and Snow thief now have fixed health bonuses. TestWinterLoads on same-level solo characters logged 9.9, 11.7, 10.8 and 11.7 seconds. The uninterrupted solo TestFreshTwenty run with the bell coat and pump weapon took 6.3, 8.3, 7.9 and 6.3 seconds in those fights. It returned from the Lightship at level 20 after 4,423.3 simulated seconds with 77 encounters, 47% minimum HP and zero downs. Both TestPilotWinterLoads routes and the three TestPilotPumpOrder choices passed. No level scaling or XP changes.
+
 ## December 29 · Six nails for a coffin · TR07 · #346
 
 After Iron for a Hinge, Elin sends a level 6 miner across three regions to find out what became of Len. [Read the wax and forge a personal pattern](proofs/expedition-rivet-pLRuqjVK/rivet.webp). Mining the second seam recovers the other pattern without paying twice. Four TestEarnedRivet runs took 181–235 simulated seconds from acceptance to fitting with seven to nine kills each. On Alden, the solo handguard gave six armor and one power, while the trio weapon gave seven power and two armor. Checked inscription, workshop and equipped character in headless Chrome. The earlier pump weapon pilot and these mining runs used separate saves.
