@@ -1634,6 +1634,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 				}
 			}
 		}
+		if e.ID == shaleSlug && liveBlast(&e) {
+			f.pannierWarning(&e, i)
+		}
 		if e.ID == lightCaptain && liveBlast(&e) {
 			f.winchWarning(&e)
 		}

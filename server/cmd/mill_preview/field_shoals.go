@@ -64,6 +64,7 @@ type tidalShoals struct {
 
 	Anvil     shoalAnvil
 	Glass     shoalGlass
+	Pannier   shoalPannier
 	Yew       rescueYew
 	Muster    patrolMuster
 	Lightship lightshipDef
@@ -191,6 +192,9 @@ func (f *fieldSession) checkShoals() error {
 		if step.Site != d.Jobs[6].Steps[0].Site || len(step.Choices) != 2 || step.Retry == "" {
 			return fmt.Errorf("invalid field repair at %s", step.Site)
 		}
+	}
+	if err := d.Pannier.check(f); err != nil {
+		return err
 	}
 	if err := d.Glass.check(f); err != nil {
 		return err
@@ -445,6 +449,13 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 		}
 	case 3:
 		s = d.Glass.step(f, s, n)
+		if n == 0 {
+			if f.Marks[lostPannier] > 0 {
+				s.Line += " " + d.Pannier.Found
+			} else {
+				s.Task = d.Pannier.Task
+			}
+		}
 	case 4:
 		if f.Marks[shoalFreight] == 2 {
 			s = j.Reverse[n]
@@ -595,6 +606,9 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 		}
 		if i == 3 && !f.done(q.ID) && f.progress(q) == 0 {
 			q.Description += " " + d.Glass.Lead
+			if f.Marks[lostPannier] == 0 {
+				q.Benefit = d.Pannier.Lead
+			}
 		}
 		if i == 6 && f.Marks[shoalLitter] == 2 {
 			q.Description += " " + d.Litter.Landed

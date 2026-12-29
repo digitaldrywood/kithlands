@@ -707,6 +707,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	e.ExposedLast = 0
 	if wasChasing {
 		f.markPatrolPartner(e)
+		if e.ID == shaleSlug || e.ID == loftHound {
+			f.markPannier(e)
+		}
 	}
 	if e.ID == pressScribe {
 		f.pressCharge(e)
@@ -806,6 +809,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	f.broodDrop(e.ID, &p)
 	f.mintDrop(e, &p)
 	f.lightshipDrop(e, &p)
+	if e.PairedQuest == lostPannier {
+		f.pannierDrop(e, &p)
+	}
 	if e.Muster != "" {
 		f.musterDrop(e, &p)
 	}
@@ -1458,6 +1464,13 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if feeding {
 			f.finishRigFeed(e, p, feed, center, exposed)
 			return
+		}
+		if opening && e.ID == shaleSlug && p.FollowUp != nil {
+			if j, _ := f.pannierTarget(e, p.Opener); j >= 0 {
+				s := p.FollowUp
+				f.markCast(e, s.Name, s.Windup, s.Radius, f.Members[j])
+				return
+			}
 		}
 		ranged := opening && p.Opener.VolleyBeyond > 0
 		if ranged {

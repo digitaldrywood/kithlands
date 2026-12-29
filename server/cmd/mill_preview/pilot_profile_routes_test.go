@@ -9,9 +9,10 @@ import (
 )
 
 type roadRoles struct {
-	damage              [3]int
-	heal, sparks, wards int
-	boss                bool
+	damage                             [3]int
+	guards, dazes, dodges, shieldTicks int
+	heal, sparks, wards                int
+	boss                               bool
 }
 
 func (r *roadRoles) observe(c *campaign, cmd fieldCommand, v fieldFrame) {
@@ -21,6 +22,12 @@ func (r *roadRoles) observe(c *campaign, cmd fieldCommand, v fieldFrame) {
 	if cmd.Action == "spark" || cmd.Action == "mend" {
 		c.fail("manual companion spell in profile comparison")
 	}
+	if c.f.Shield > 0 {
+		r.shieldTicks++
+	}
+	if cmd.Go && c.v.Combat && c.v.Party[c.f.Leader].DodgeExit != nil {
+		r.dodges++
+	}
 	if v.Combat && !r.boss && c.f.bossEngaged() {
 		r.boss = true
 	}
@@ -28,6 +35,12 @@ func (r *roadRoles) observe(c *campaign, cmd fieldCommand, v fieldFrame) {
 		i, err := strconv.Atoi(e.Actor)
 		if err != nil || i < 0 || i >= len(r.damage) {
 			continue
+		}
+		switch e.Kind {
+		case "guard":
+			r.guards++
+		case "interrupt":
+			r.dazes++
 		}
 		if e.Amount > 0 && e.Kind != "hit" {
 			r.damage[i] += e.Amount
@@ -43,7 +56,7 @@ func (r *roadRoles) observe(c *campaign, cmd fieldCommand, v fieldFrame) {
 		}
 	}
 	if !v.Combat {
-		c.t.Logf("ROLES fight=%d foe=%s elite=%t tank=%d dps=%d spark=%d assisted=%d heal=%d ward=%d", c.pressure.episodes, c.pressure.id, r.boss, r.damage[tank], r.damage[striker], r.sparks, r.damage[healer], r.heal, r.wards)
+		c.t.Logf("ROLES fight=%d foe=%s elite=%t tank=%d dps=%d spark=%d assisted=%d heal=%d ward=%d guard=%d daze=%d dodges=%d shield=%.1fs", c.pressure.episodes, c.pressure.id, r.boss, r.damage[tank], r.damage[striker], r.sparks, r.damage[healer], r.heal, r.wards, r.guards, r.dazes, r.dodges, float64(r.shieldTicks)*fieldPulse.Seconds())
 		*r = roadRoles{}
 	}
 }
@@ -135,4 +148,133 @@ func TestEarnedProfileRoads(t *testing.T) {
 			})
 		}
 	}
+}
+
+func TestEarnedShaleApproach(t *testing.T) {
+	root := os.Getenv("KITHLANDS_SHALE_REPLAY")
+	if root == "" {
+		t.Skip("requires preset.json and auto.json at Den after accepting The singing cask")
+	}
+	dir := trialBandDir(t)
+	for _, profile := range []string{"preset", "auto"} {
+		for _, play := range []string{"active", "dodge", "idle", "scout", "daze"} {
+			t.Run(profile+"/"+play, func(t *testing.T) {
+				p, save := earnedDrillFrom(t, dir, filepath.Join(root, profile+".json"), profile+"-"+play)
+				c, f := p.campaign, p.f
+				if f.Progress.Size != 3 || c.v.Level != 16 || f.Leader != tank || !f.done("shoal_chain") || f.Marks["accepted:shoal_salt"] == 0 || f.foe("shoal_slug") == nil || f.foe("shoal_hound") == nil {
+					t.Fatal("expected Shale Bank trio")
+				}
+				for i := range f.Progress.Size {
+					if f.profilePair(i).Switch != profile {
+						t.Fatal("profile missing on arrival")
+					}
+				}
+				c.roles, c.pressure = &roadRoles{}, &partyPressure{}
+				c.patrolCasts, c.patrolStops, c.patrolImpacts = map[string]int{}, map[string]int{}, map[string]int{}
+				c.ignoreCounters = play == "dodge"
+				site := f.shoalStep(3, 0).Site
+				if play == "scout" {
+					scoutShoal(c, site, "shoal_slug", "shoal_hound", point{X: 12, Z: -2})
+				}
+				goal := f.place(site).point
+				if play != "scout" {
+					watchShalePair(c, site)
+					goal.Z += 3
+				}
+				c.input(fieldCommand{Go: true, point: goal})
+				joined, warned := false, false
+				r := f.secondToll.shoals.Pannier
+				before := f.count(r.Prize)
+				for k := 0; k < 1200 && c.wipes == 0 && (c.kills == 0 || c.v.Combat); k++ {
+					if c.v.Combat && !joined {
+						s, h := f.foe(shaleSlug), f.foe(loftHound)
+						if s != nil && h != nil && s.Chasing && h.Chasing {
+							joined = true
+							save("pair")
+						}
+					}
+					if c.v.Combat && !warned {
+						for _, e := range c.v.Enemies {
+							if e.ID == shaleSlug && e.PriorityWarning {
+								t.Logf("Threat %s", e.CastWarning)
+								save("notice")
+								warned = true
+								break
+							}
+						}
+					}
+					if c.v.Combat && play == "daze" {
+						c.haulTurn()
+					} else if c.v.Combat && play != "idle" {
+						c.fight()
+					} else {
+						c.tick("")
+					}
+				}
+				a := c.pressure
+				t.Logf("SHALE %s %s fight=%.1f incoming=%d heal=%d low=%d mana=%.1f kills=%d downs=%d wipes=%d joined=%t warned=%t casts=%v stops=%v hits=%v", profile, play, float64(c.combat)*fieldPulse.Seconds(), a.damage, a.heal, a.low, a.mana, c.kills, c.downs, c.wipes, joined, warned, c.patrolCasts, c.patrolStops, c.patrolImpacts)
+				if play == "idle" && c.counters > 0 || a.episodes != 1 || c.wipes+c.kills == 0 || play == "scout" && c.kills != 1 || play == "active" && c.kills != 2 {
+					c.fail("unexpected Shale pull")
+				}
+				if play == "scout" {
+					if joined || f.Marks[lostPannier] != 0 {
+						c.fail("pannier on split pull")
+					}
+				} else if play == "active" || play == "daze" {
+					if !joined || c.kills != 2 || f.Marks[lostPannier] != 1 || f.count(r.Prize) != before {
+						c.fail("missing paired pannier")
+					}
+					save("won")
+					pickup := patrolCircuit{campaign: c, goods: map[string]int{}, seen: map[string]bool{}}
+					for range 3 {
+						if !pickup.pickup() {
+							break
+						}
+					}
+					if pickup.goods[r.Prize] != r.Portions || f.count(r.Prize) != before+r.Portions {
+						c.fail("pannier loot")
+					}
+					trialCheckpoint(p, dir)
+					f = p.f
+					if f.Marks[lostPannier] != 1 || f.count(r.Prize) != before+r.Portions {
+						c.fail("lost stew on reload")
+					}
+				}
+				if play == "active" || play == "scout" || play == "daze" {
+					if c.v.Combat || c.wipes > 0 {
+						c.fail("failed cask defense")
+					}
+					pierChoice(c, site, ":0:0:"+strconv.Itoa(f.Marks[shoalClicks]+f.Marks[shoalSignal]))
+					if f.progress(f.secondToll.shoals.Jobs[3].Quest) != 1 {
+						c.fail("no salt sample")
+					}
+				}
+			})
+		}
+	}
+}
+
+func watchShalePair(c *campaign, site string) {
+	c.t.Helper()
+	dest := c.f.place(site).point
+	walkShore(c, []point{dest.add(point{X: 12, Z: -2})})
+	c.input(fieldCommand{Target: "scout:shoal_slug"})
+	previous := 0.0
+	for range 390 {
+		if c.v.Combat {
+			c.fail("unsafe cask approach")
+		}
+		for _, e := range c.v.Enemies {
+			if e.ID == "shoal_hound" {
+				gap := e.dist(dest)
+				if gap < previous && gap <= 10 && c.v.Focus != nil && c.v.Focus.ApproachRisk {
+					return
+				}
+				previous = gap
+				break
+			}
+		}
+		c.tick("")
+	}
+	c.fail("hound never came to the cask")
 }
