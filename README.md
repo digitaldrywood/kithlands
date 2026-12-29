@@ -42,6 +42,8 @@ After settling customs or paying the crew, take the ash wagon to [Coal Orchard](
 
 In the private level 20 trial, either Saltglass customs decision opens two more routes. Take the house cart to Swallow Row to save the cottages or move them across the cut. At Lantern Shelf, take two bearings before you trust the light. Your decision at the quay changes which crossing you can use later. The public build still caps characters at 15.
 
+At level 20 in the trial, finish Two houses on one axle in Walking Wood or A clear night for grain on Lantern Shelf. Return to that landing and choose Take the punt to White Reed Basin. Talk to Lute and watch which pool fills before releasing the fry. If you want Tow to live, treat his handler before approaching the net. The punt takes you back to the shore you left.
+
 Once you’ve tested Itta’s tram in Walking Wood, ask her about the knocking and ride the cooper’s cage down into Rootbound Well. Divert the stream to slip past the guards. Decide who gets the last cutting from the school tree. If you bring a party, ask Linnet about the third knock. The press quiets the echo. With the sling, get everyone clear of the second strike to tear a root loose.
 
 On Lantern Shelf, finish the customs bell and talk to Ena at the Parcel Steps. Read both soundings before choosing the channel. You can try the ballast again if the cup spills. Your last choice opens a two-way ferry to Grain Harbor or Moth Cove. You can help the families without fighting the Ragged Kite.

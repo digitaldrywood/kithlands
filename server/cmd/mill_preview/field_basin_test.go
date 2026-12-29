@@ -1,0 +1,213 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func TestBasinFlow(t *testing.T) {
+	live := fresh(t)
+	if live.place(basinBack).ID != "" || live.basinState() != nil || live.basinAccess() {
+		t.Fatal("basin leaked into public save")
+	}
+	f, err := testGame(t).newField(trialBandDir(t), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := &f.secondToll.basin
+	if f.basinAccess() || f.basinPass(shelfBack, "punt") != "" || f.basinPass(woodHome, "punt") != "" {
+		t.Fatal("early crossing")
+	}
+	f.Marks = make(map[string]int)
+	for pin := 0; pin <= 2; pin++ {
+		f.Marks[basinPin] = pin
+		if pin > 0 {
+			f.Marks[basinRun] = 1
+		}
+		var wet [2]bool
+		for step := range 8 * d.Pulse {
+			f.Elapsed = float64(step) / 4
+			v := f.basinFlow()
+			if v.Mill+v.Marsh+v.Bypass != d.Inflow || min(v.Mill, v.Marsh, v.Bypass) < 0 || v.Fraction < 0 || v.Fraction > 1 || v.Seconds <= 0 || v.Seconds > float64(d.Pulse) || len(d.Basin.Channels[v.School]) < 2 {
+				t.Fatal("bad flow", v)
+			}
+			if pin == 0 {
+				wet[v.Pulse] = true
+			}
+			if pin == 1 && v.Bypass < d.Minimum || pin == 2 && v.Marsh < d.Minimum {
+				t.Fatal("stranded shoal")
+			}
+		}
+		if pin == 0 && (!wet[0] || !wet[1]) {
+			t.Fatal("missed pulse")
+		}
+	}
+}
+
+func TestWhiteReedBasin(t *testing.T) { testBasin(t, false) }
+func TestEarnedBasin(t *testing.T)    { testBasin(t, true) }
+func testBasin(t *testing.T, earned bool) {
+	dir := trialBandDir(t)
+	for shore, key := range []string{"KITHLANDS_WHALE_WOOD", "KITHLANDS_WHALE_SHELF"} {
+		t.Run(fmt.Sprint(shore), func(t *testing.T) {
+			g := testGame(t)
+			src := ""
+			if earned {
+				src = os.Getenv(key)
+				if src == "" {
+					t.Skip("set " + key + " to a private save after the house cart return or watch handoff")
+				}
+				g.chooseFounder = true
+			}
+			f, err := g.newField(dir, src)
+			if err != nil {
+				t.Fatal(err)
+			}
+			landing := []string{woodHome, shelfBack}[shore]
+			if !earned {
+				f.openSchool()
+				f.awardXP(f.rules.Levels[19])
+				f.rest(&f.Progress)
+				f.warpInFormation(f.place(landing).point)
+				f.questItem("done:"+[]string{"wood_sills", shelfWatch}[shore], 1)
+			}
+			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, dodgeWarnings: true}
+			p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "basin.json"), trialDir: dir}
+			if earned && shore == 0 {
+				pierChoice(c, woodCart, ":cross")
+			}
+			mintGuide(p, "basin_fry", landing, false)
+			pierChoice(c, landing, ":punt")
+			trialCheckpoint(p, dir)
+			if c.v.Basin == nil || !c.f.near(c.f.place(basinBack)) || c.f.Marks[basinFrom] != shore+1 {
+				c.fail("missing punt")
+			}
+			fight := shore
+			if earned {
+				fight = 1 - shore
+			}
+			pilotBasin(p, dir, fmt.Sprintf("basin%d%d", shore, fight), shore, fight)
+			pierChoice(c, basinBack, ":return")
+			if !c.f.near(c.f.place(landing)) || c.v.Basin != nil {
+				c.fail("missed punt home")
+			}
+		})
+	}
+}
+
+func pilotBasin(p *pilgrimage, dir, label string, side, fight int) {
+	c := p.campaign
+	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
+	save := func(tag, site string) {
+		at := c.f.place(site).point
+		at.Z += 3
+		yardFixture(c, label+tag, at)
+	}
+	save("arrival", "basin_lute")
+	for i, j := range c.f.secondToll.basin.Jobs {
+		q := j.Quest
+		c.acceptQuest(q.ID)
+		for n := range j.Steps {
+			s := c.f.basinStep(i, n)
+			mintGuide(p, q.ID, s.Site, true)
+			if i == 0 && n == 1 && side == 1 {
+				s = j.Reverse[0]
+			}
+			press := func(k int) { pierChoice(c, s.Site, fmt.Sprintf(":%d:%d:%d", i, n, k)) }
+			switch {
+			case i == 0 && n == 0:
+				save("wheel", s.Site)
+				press(0)
+			case i == 0 && n == 1:
+				c.visit(s.Site)
+				for range 110 {
+					if !c.f.basinWet(s.Site) {
+						break
+					}
+					c.tick("")
+				}
+				c.turn("reply:toll:" + s.Site + ":release")
+				if c.f.progress(q) != 1 {
+					c.fail("released on dry stones")
+				}
+				trialCheckpoint(p, dir)
+				waitBasin(p, s.Site, ":release")
+				if c.f.Marks[basinPool] != side+1 {
+					c.fail("wrong release")
+				}
+			case i == 1 && n == 0:
+				press(1)
+				if fight == 0 {
+					pierChoice(c, s.Site, ":help")
+					trialCheckpoint(p, dir)
+				}
+			case i == 1 && n == 1 && fight == 0:
+				press(1)
+				if c.f.progress(q) != 1 || c.v.Basin.DogSafe {
+					c.fail("wrong dressing")
+				}
+				press(0)
+				trialCheckpoint(p, dir)
+				if !c.v.Basin.DogSafe {
+					c.fail("lost whistle")
+				}
+			case i == 1 && n == 1:
+				save("dog", s.Site)
+				c.visit(s.Site)
+				trialCheckpoint(p, dir)
+				if c.f.basinGuarded() || c.f.Marks[basinFelled] != 1 || c.f.foe(basinDog) != nil || c.f.basinStep(1, 0).Line != c.f.secondToll.basin.Unopposed.Line {
+					c.fail("lost Tow outcome")
+				}
+				press(0)
+			case i == 2 && n == 0:
+				press(side)
+			case i == 2 && n == 1:
+				press(0)
+				trialCheckpoint(p, dir)
+				if c.v.Basin.Nursery != side+1 {
+					c.fail("lost school")
+				}
+				save("flow", s.Site)
+			case i == 2 && n == 2:
+				waitBasin(p, s.Site, ":2:2:0")
+				save("pool", s.Site)
+			default:
+				press(0)
+			}
+			if c.f.progress(q) != n+1 || c.wipes != wipes {
+				c.fail("stalled " + s.Site)
+			}
+			if grave, ok := c.f.graveyard(c.f.anchor()); !ok || grave != c.f.place("basin_hut").point {
+				c.fail("lost basin grave")
+			}
+		}
+		mintGuide(p, q.ID, q.NPC, true)
+		c.visit(q.NPC)
+		c.claim(q.ID)
+		trialCheckpoint(p, dir)
+		c.t.Logf("%s %s %.1fs XP %d kills %d low %d%%", label, q.ID, c.f.Elapsed-start, c.f.Progress.XP-xp, c.kills-kills, c.low)
+	}
+	if c.kills-kills != fight || c.v.Basin.DogSafe != (fight == 0) || c.v.Basin.Nursery != side+1 {
+		c.fail("bad migration")
+	}
+}
+
+func waitBasin(p *pilgrimage, site, verb string) {
+	c := p.campaign
+	c.visit(site)
+	for range 210 {
+		if c.v.Council != nil {
+			for _, r := range c.v.Council.Replies {
+				if r.ID == "toll:"+site+verb {
+					c.turn("reply:" + r.ID)
+					return
+				}
+			}
+		}
+		c.tick("")
+	}
+	c.fail("missed water cycle " + site)
+}

@@ -18,6 +18,7 @@ var _tern_lights := {}
 var coal_fire: Node3D
 var rescue_props := []
 var rig_scarf: MeshInstance3D
+var _basin := preload("res://wild_basin.gd").new()
 var _shelf := preload("res://wild_shelf.gd").new()
 var _wood := preload("res://wild_wood.gd").new()
 var _handline := preload("res://wild_handline.gd").new()
@@ -68,6 +69,11 @@ func _blend(z: float) -> float:
 
 
 func _elevation(p: Vector2, shore: float, bank: float) -> float:
+	if _world.has("basin") and _rectangle(_world.basin).has_point(p):
+		for bridge in _world.basin.bridges:
+			if _rectangle(bridge).has_point(p):
+				return -1.
+		return -.022 - 1.15 * shore
 	if bank < 0.35:
 		return -0.022
 	if _world.has("choir") and _rectangle(_world.choir).has_point(p):
@@ -119,6 +125,18 @@ func sheltered(at: Vector3) -> bool:
 
 
 func _floor_zones(corner: Vector2, points: PackedVector3Array, districts: PackedVector2Array, colors: PackedColorArray) -> void:
+	if _world.has("basin") and _rectangle(_world.basin).intersects(Rect2(corner, Vector2.ONE * TILE)):
+		var marsh := _rectangle(_world.basin)
+		var sedge := Color("76894d").srgb_to_linear()
+		var moss := Color("435636").srgb_to_linear()
+		var peat := Color("694b33").srgb_to_linear()
+		for i in points.size():
+			var pos := Vector2(points[i].x, points[i].z)
+			if marsh.has_point(pos):
+				var grass := sedge.lerp(moss, smoothstep(-.24, .39, _growth.get_noise_2dv(pos)))
+				var bank := grass.lerp(peat, smoothstep(.06, .51, _growth.get_noise_2dv(pos * 1.77) - points[i].y))
+				districts[i] = Vector2(1.5, -1.)
+				colors[i] = Color(bank.r, bank.g, bank.b, colors[i].a)
 	if _world.has("shelf") and _rectangle(_world.shelf).intersects(Rect2(corner, Vector2.ONE * TILE)):
 		var cliffs := _rectangle(_world.shelf)
 		var slate := Color("354451").srgb_to_linear()
@@ -316,6 +334,9 @@ func _station(site: Dictionary) -> void:
 		if site.prop != "Rune":
 			place("Rune", site.x, site.z - .57, .52, 0., .02)
 		lamp(site.x, site.z, Color("ffcb77"), 1.72, 1.48)
+		return
+	if site.id.begins_with("toll_pier_basin_") and site.prop == "Planks":
+		_basin.place(self, site)
 		return
 	if site.id.begins_with("toll_pier_shelf_"):
 		_shelf.place(self, site)
@@ -691,6 +712,10 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 		return
 	if not _initialized:
 		_initialize_land()
+	if _world.has("basin") and _rectangle(_world.basin).has_point(p):
+		if _basin.routes.is_empty():
+			_basin.prepare(self, _world.basin)
+		_basin.update(_progress.get("basin", {}), get_process_delta_time())
 	if not _sunwash and _world.has("sunwash") and point.z >= WorldPacks.sunwash_entry(_world.sunwash):
 		_sunwash = preload("res://sunwash.gd").new()
 		add_child(_sunwash)
@@ -858,6 +883,10 @@ func _wilds(corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
 			var size := rng.randf_range(0.62, 1.6)
 			var angle := rng.randf() * TAU
 			var density := _growth.get_noise_2dv(p)
+			if _world.has("basin") and _rectangle(_world.basin).has_point(p):
+				if bank > .35 and bank < 2.8 and density < .28:
+					place("Reeds", p.x, p.y, size * 1.24, angle, -.37)
+				continue
 			if _world.has("shelf") and _rectangle(_world.shelf).has_point(p):
 				if bank > .64 and bank < 12.:
 					var y := _elevation(p, clampf((bank - .42) * .78, 0., 1.), bank)

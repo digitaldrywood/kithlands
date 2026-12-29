@@ -459,6 +459,7 @@ type trialXPReport struct {
 }
 
 type fieldFrame struct {
+	Basin *basinView `json:"basin,omitempty"`
 	*WhaleView
 	ThrushCall     string           `json:"thrush_call,omitempty"`
 	ThrushSerial   int              `json:"thrush_serial,omitempty"`

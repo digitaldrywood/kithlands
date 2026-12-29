@@ -42,6 +42,9 @@ func (f *fieldSession) readCircles(dir string) error {
 	if err = json.Unmarshal(raw, &f.almanac.Circles); err != nil {
 		return err
 	}
+	if d := &f.secondToll.basin; len(d.Jobs) > 0 {
+		f.almanac.Circles["basin"] = d.Circle
+	}
 	if d := &f.secondToll.wood; len(d.Jobs) > 0 {
 		f.almanac.Circles["wood"] = d.Circle
 	}

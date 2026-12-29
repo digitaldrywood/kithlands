@@ -1,0 +1,280 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
+const (
+	basinPrefix = "toll_pier_basin_"
+	basinBack   = basinPrefix + "back"
+	basinDog    = "basin_dog"
+	basinFrom   = "basin:shore"
+	basinFelled = "basin:felled"
+	basinMercy  = "basin:called"
+	basinChoice = "basin:aid"
+	basinPin    = "basin:pin"
+	basinRun    = "basin:run"
+	basinPool   = "basin:pool"
+)
+
+type whiteBasin struct {
+	Basin struct {
+		fieldRect
+		Name, Anchor string
+		South        float64
+		Wheel        point
+		Pools        map[string]point
+		Channels     map[string][]point
+		Bridges      []fieldRect
+	}
+	Habitat                                                                habitat
+	Circle                                                                 streetCircle
+	Tradition                                                              tradition
+	Pulse, Inflow, Gate, Minimum                                           int
+	Draw                                                                   []int
+	Punt, Back, Leave, Dry, Wet, Held, Release, Guard, Help, Late, Arrived string
+	Unopposed                                                              riverStep
+	Ending                                                                 []string
+	Jobs                                                                   []coalJob
+}
+
+type basinView struct {
+	Pulse    int     `json:"pulse"`
+	Seconds  float64 `json:"seconds"`
+	Mill     int     `json:"mill"`
+	Marsh    int     `json:"marsh"`
+	Bypass   int     `json:"bypass"`
+	School   string  `json:"school"`
+	Fraction float64 `json:"fraction"`
+	Nursery  int     `json:"nursery"`
+	DogSafe  bool    `json:"dog_safe"`
+}
+
+func (f *fieldSession) initBasin(dir string) error {
+	if len(f.rules.Levels) < 20 {
+		return nil
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "field_basin.json"))
+	if err != nil {
+		return err
+	}
+	d := &f.secondToll.basin
+	if err := json.Unmarshal(b, d); err != nil {
+		return err
+	}
+	if len(d.Jobs) != 3 || d.Basin.Anchor != basinBack || d.Basin.Name == "" || d.Basin.South != d.Basin.Z+d.Basin.D/2 || d.Pulse < 4 || d.Minimum < 1 || d.Gate < d.Minimum || d.Gate > d.Inflow || len(d.Draw) != 2 || len(d.Ending) != 2 || slices.Contains(d.Ending, "") {
+		return fmt.Errorf("invalid White Reed Basin")
+	}
+	if slices.Contains([]string{d.Punt, d.Back, d.Leave, d.Dry, d.Wet, d.Held, d.Release, d.Guard, d.Help, d.Late, d.Arrived}, "") {
+		return fmt.Errorf("missing Basin dialogue")
+	}
+	for _, draw := range d.Draw {
+		if draw < 0 || draw > d.Inflow || max(draw, d.Inflow-draw) < d.Minimum {
+			return fmt.Errorf("unusable Basin pulse")
+		}
+	}
+	if d.Unopposed.Line == "" || d.Unopposed.Task == "" || len(d.Unopposed.Choices) != 1 || d.Unopposed.Choices[0] == "" {
+		return fmt.Errorf("missing Basin recovery")
+	}
+	prev := ""
+	for i, id := range []string{"basin_fry", "basin_snag", "basin_march"} {
+		j := &d.Jobs[i]
+		q := &j.Quest
+		count := []int{2, 3, 3}[i]
+		if q.ID != id || q.Level != 20 || q.XP < 1 || q.Gold < 1 || q.Name == "" || q.Description == "" || q.ReturnNote == "" || q.Benefit == "" || q.ReadyLine == "" || len(j.Steps) != count || len(j.Reverse) != count-1 {
+			return fmt.Errorf("incomplete Basin job %s", id)
+		}
+		q.After, q.Event, q.Goal = prev, "water:"+id, count
+		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
+		prev = id
+	}
+	return f.mergeRealms(realmLayer{"basin", b})
+}
+
+func (f *fieldSession) inBasin(p point) bool {
+	r := f.secondToll.basin.Basin
+	return r.W > 0 && r.inside(p)
+}
+
+func (f *fieldSession) checkBasin() error {
+	d := &f.secondToll.basin
+	if len(d.Jobs) == 0 {
+		return nil
+	}
+	b := d.Basin
+	start := f.place(basinBack)
+	if start.Kind != "toll" || !f.inBasin(start.point) || f.place("basin_hut").Kind != "rest" || !b.inside(b.Wheel) || len(b.Bridges) == 0 {
+		return fmt.Errorf("invalid Basin landing")
+	}
+	for _, bridge := range b.Bridges {
+		if !b.inside(bridge.point) || bridge.W <= 0 || bridge.D <= 0 || len(f.mesh.route(start.point, bridge.point)) == 0 {
+			return fmt.Errorf("unreachable Basin bridge")
+		}
+	}
+	for _, branch := range []string{"mill", "marsh", "bypass"} {
+		path := b.Channels[branch]
+		end := branch
+		if end == "bypass" {
+			end = "mill"
+		}
+		if len(path) < 2 || path[len(path)-1] != b.Pools[end] || slices.ContainsFunc(path, func(p point) bool { return !b.inside(p) }) {
+			return fmt.Errorf("invalid Basin channel %s", branch)
+		}
+	}
+	for _, j := range d.Jobs {
+		host := f.place(j.Quest.NPC)
+		if host.Kind != "npc" || !f.inBasin(host.point) || len(f.mesh.route(start.point, host.point)) == 0 {
+			return fmt.Errorf("unreachable Basin host %s", j.Quest.NPC)
+		}
+		for _, s := range slices.Concat(j.Steps, j.Reverse) {
+			site := f.place(s.Site)
+			if !strings.HasPrefix(s.Site, basinPrefix) || site.Kind != "toll" || !f.inBasin(site.point) || len(f.mesh.route(start.point, site.point)) == 0 || s.Task == "" || s.Line == "" || s.Correct < 0 || s.Correct >= len(s.Choices) || len(s.Choices) > 2 || slices.Contains(s.Choices, "") {
+				return fmt.Errorf("bad Basin site %s", s.Site)
+			}
+		}
+	}
+	if !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
+		return p.ID == basinDog && p.Level == 20 && p.dist(f.place(basinPrefix+"snag").point) < 3 && p.dist(f.place(basinPrefix+"handler").point) > 20
+	}) {
+		return fmt.Errorf("unsafe Basin parley")
+	}
+	return f.expandWildChart("basin", b.South)
+}
+
+func (f *fieldSession) basinState() *basinView {
+	if !f.inBasin(f.anchor()) {
+		return nil
+	}
+	return f.basinFlow()
+}
+
+func (f *fieldSession) basinFlow() *basinView {
+	d := &f.secondToll.basin
+	start := f.Marks[basinRun]
+	pulse := float64(d.Pulse)
+	elapsed := f.Elapsed
+	if start > 0 {
+		elapsed = max(0., elapsed-float64(start-1)/1000)
+	}
+	cycle := math.Mod(elapsed, 2*pulse)
+	v := &basinView{Pulse: int(cycle / pulse), Seconds: pulse - math.Mod(cycle, pulse), DogSafe: f.Marks[basinMercy] == 1}
+	draw := d.Draw[v.Pulse]
+	v.Mill = draw
+	v.Marsh = d.Inflow - draw
+	v.School = "mill"
+	if v.Marsh > v.Mill {
+		v.School = "marsh"
+	}
+	v.Fraction = math.Mod(cycle, pulse) / pulse
+	if start > 0 {
+		v.Nursery = f.Marks[basinPin]
+		v.Mill = min(draw, d.Inflow-d.Gate)
+		if v.Nursery == 1 {
+			v.School = "bypass"
+			v.Bypass = d.Gate
+		} else {
+			v.School = "marsh"
+		}
+		v.Marsh = d.Inflow - v.Mill - v.Bypass
+		v.Fraction = min(1., cycle/(pulse*1.5))
+	}
+	return v
+}
+
+func (f *fieldSession) basinAccess() bool {
+	return len(f.secondToll.basin.Jobs) > 0 && (f.done("wood_sills") || f.done(shelfWatch))
+}
+
+func (f *fieldSession) basinPass(site, verb string) string {
+	if site == basinBack && verb == "return" {
+		if f.Marks[basinFrom] == 2 {
+			return shelfBack
+		}
+		return woodHome
+	}
+	if verb != "punt" || site != woodHome && site != shelfBack || !f.basinAccess() || f.activeLevel() < 20 {
+		return ""
+	}
+	if site == woodHome && f.done("wood_sills") || site == shelfBack && f.done(shelfWatch) {
+		return basinBack
+	}
+	return ""
+}
+
+func (f *fieldSession) basinStep(i, n int) riverStep {
+	j := f.secondToll.basin.Jobs[i]
+	if i == 1 && n == 0 && f.Marks[basinFelled] > 0 {
+		s := f.secondToll.basin.Unopposed
+		s.Site = j.Steps[0].Site
+		return s
+	}
+	if n > 0 && (i == 1 && f.Marks[basinChoice] == 2 || i == 2 && f.Marks[basinPin] == 2) {
+		return j.Reverse[n-1]
+	}
+	return j.Steps[n]
+}
+
+func (f *fieldSession) basinBook(book []questDef) []questDef {
+	if !f.basinAccess() {
+		return book
+	}
+	for i, j := range f.secondToll.basin.Jobs {
+		q := j.Quest
+		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
+			continue
+		}
+		if n := f.progress(q); n >= q.Goal || f.done(q.ID) {
+			q.To, q.Objective = q.NPC, q.ReturnNote
+			if i == 2 {
+				q.Coda = f.secondToll.basin.Ending[f.shoalIndex(basinPin)]
+				q.ReadyLine += " " + q.Coda
+			}
+		} else {
+			s := f.basinStep(i, n)
+			q.To, q.Objective = s.Site, s.Task
+		}
+		book = append(book, q)
+	}
+	return book
+}
+
+func (f *fieldSession) basinDirection(row *journalEntry, pos point) bool {
+	inside := f.inBasin(pos)
+	if !strings.HasPrefix(row.ID, "basin_") {
+		if inside {
+			row.Local = false
+			row.via(f.place(basinBack))
+		}
+		return inside
+	}
+	row.Region = f.secondToll.basin.Basin.Name
+	row.Local = inside
+	switch {
+	case inside:
+	case f.inWood(pos):
+		row.via(f.place(woodHome))
+	case f.inShelf(pos):
+		row.via(f.place(shelfBack))
+	case f.wild.Reach.inside(pos):
+		if f.done("wood_sills") {
+			row.via(f.place(woodCart))
+		} else {
+			row.via(f.place(shelfSail))
+		}
+	case f.inShoals(pos):
+		return f.shoalDirection(row, pos)
+	case f.inMint(pos):
+		row.via(f.place(mintReturn))
+	case f.inCoal(pos):
+		return f.coalDirection(row, pos)
+	default:
+		f.routeToWildSite(row, f.place("salt_back"))
+	}
+	return true
+}

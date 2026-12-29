@@ -20,6 +20,7 @@ const (
 )
 
 type secondTollDef struct {
+	basin                                                   whiteBasin
 	line                                                    rimeHandrail
 	mint                                                    saltMint
 	coal                                                    coalArrival
@@ -131,6 +132,9 @@ func (f *fieldSession) initSecondToll(dir string) error {
 		return err
 	}
 	if err := f.initWood(dir); err != nil {
+		return err
+	}
+	if err := f.initBasin(dir); err != nil {
 		return err
 	}
 	if err := f.initShelf(dir); err != nil {

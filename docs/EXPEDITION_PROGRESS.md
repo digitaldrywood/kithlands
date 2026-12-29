@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Z07.01–03 · White Reed Basin
+
+In the private level 20 trial, finish Two houses on one axle or A clear night for grain to unlock the basket punt on that shore. Save a school of fry, confront Tow or treat Siv, then route the nursery past the mill. [Browser captures of the wheel and net walk](proofs/expedition-basin-gl23se15/basin.webp) use copies of earned saves. The initial shot hid the wheel offscreen and placed the caption over the basket. Moving the wheel toward Flour Bank and raising the label put both in view. TestEarnedBasin took 258.9 simulated seconds from Wood and 266.5 from Shelf through the third handoff, including one kill for 1,011 XP or no kills for 995 XP. Neither route pressed the trio below 97% HP. The punt returned to the original shore after reload. The private forecast assigns all three jobs to 24. TestFrontierBandSupply pays 14,283 XP across 48 turn-ins, reaching 25 and stopping 1,497 XP below 26. Counting all eligible pre-30 jobs leaves 11,900 XP missing solo and 10,855 with a trio. These are projections across 63 trial jobs. The public cap stays 15. No human play hours claimed.
+
 ## December 28 · Field recovery after a pull
 
 TestPilotResupplyRoute repeated the Saddle Thief return on three earned solo saves, comparing camp, recall, idle, food and water. Plain rations now finish at full health in 5–9 seconds and water at full mana in 2.4–3 seconds on these pulls. Buff meals and bandages still require their full channel. The level 14 Gilt sludge comparison took 8 seconds for a ration against 31.1 seconds for the bunk round trip. No changes to price or healing rate. Browser Bags showed the revised descriptions on a level 4 hunter. The Alden loading check measured 48.6 FPS cold and 48.0 on reload, with one frame over 33 ms across 362 frames. This measures loading and idle rendering only.

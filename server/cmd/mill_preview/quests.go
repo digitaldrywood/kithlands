@@ -1221,6 +1221,10 @@ func (f *fieldSession) questKill(e *foeState) {
 	f.reedwayKill(e)
 	f.testimonyKill(e)
 	f.conchKill(e)
+	if e.ID == basinDog {
+		f.questItem(basinFelled, 1)
+		f.Marks[basinChoice] = 2
+	}
 	f.questItem("kill:"+e.Kind, 1)
 	if e.ID == f.rules.Watch.Patrol {
 		f.creditWatch("patrol")

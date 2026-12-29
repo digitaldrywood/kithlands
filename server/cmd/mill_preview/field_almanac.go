@@ -83,6 +83,10 @@ func (f *fieldSession) initAlmanac(dir string) error {
 		}
 	}
 	centers := map[string]fieldSite{"vale": f.place("camp"), "delta": f.place("sun_camp"), "reach": f.place("reach_camp"), "coal": f.place("coal_camp")}
+	if d := &f.secondToll.basin; len(d.Jobs) > 0 {
+		centers["basin"] = f.place("basin_hut")
+		a.Places["basin"] = d.Habitat
+	}
 	if d := &f.secondToll.wood; len(d.Jobs) > 0 {
 		centers["wood"] = f.place("wood_cot")
 		a.Places["wood"] = d.Habitat
@@ -118,6 +122,9 @@ func (f *fieldSession) initAlmanac(dir string) error {
 		fronts["delta"] = a.Places["delta"].Weather[slot]
 		fronts["coal"] = a.Places["coal"].Weather[slot]
 		fronts["reach"] = a.Places["reach"].Weather[slot]
+		if h, ok := a.Places["basin"]; ok {
+			fronts["basin"] = h.Weather[slot]
+		}
 		if h, ok := a.Places["wood"]; ok {
 			fronts["wood"] = h.Weather[slot]
 		}
@@ -182,7 +189,9 @@ func (f *fieldSession) skyReport() skyReport {
 	onRoad := false
 	if id == "" {
 		id = "vale"
-		if f.inShelf(f.anchor()) {
+		if f.inBasin(f.anchor()) {
+			id = "basin"
+		} else if f.inShelf(f.anchor()) {
 			id = "shelf"
 		} else if f.inWood(f.anchor()) {
 			id = "wood"

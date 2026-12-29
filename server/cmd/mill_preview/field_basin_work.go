@@ -1,0 +1,162 @@
+package main
+
+import (
+	"fmt"
+	"slices"
+)
+
+func (f *fieldSession) basinCurrent(site string) (int, int, riverStep) {
+	for i, j := range f.secondToll.basin.Jobs {
+		q := j.Quest
+		if f.done(q.ID) || !f.done(q.After) || f.Marks["accepted:"+q.ID] == 0 {
+			continue
+		}
+		n := f.progress(q)
+		if n >= q.Goal {
+			continue
+		}
+		if i == 0 && n == 1 && site == j.Reverse[0].Site {
+			return i, n, j.Reverse[0]
+		}
+		if i == 1 && n == 1 && f.Marks[basinChoice] == 2 && site == j.Steps[0].Site {
+			return i, n, j.Steps[0]
+		}
+		if s := f.basinStep(i, n); s.Site == site {
+			return i, n, s
+		}
+	}
+	return -1, 0, riverStep{}
+}
+
+func (f *fieldSession) basinWet(site string) bool {
+	v := f.basinFlow()
+	if site == basinPrefix+"millpool" {
+		return v.Mill+v.Bypass >= f.secondToll.basin.Minimum
+	}
+	return v.Marsh >= f.secondToll.basin.Minimum
+}
+
+func (f *fieldSession) basinGuarded() bool {
+	return f.Marks[basinFelled] == 0 && f.Marks[basinMercy] == 0
+}
+
+func (f *fieldSession) basinCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+	d := &f.secondToll.basin
+	c.Quest, c.Question = d.Basin.Name, site.Name
+	if dest := f.basinPass(site.ID, "return"); dest != "" {
+		add("return", fmt.Sprintf(d.Back, f.place(dest).Name))
+		return c
+	}
+	i, n, s := f.basinCurrent(site.ID)
+	if i < 0 {
+		return nil
+	}
+	c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
+	switch {
+	case i == 0 && n == 1:
+		if !f.basinWet(site.ID) {
+			c.Clue = d.Dry
+			add("leave", d.Held)
+			return c
+		}
+		c.Clue = d.Wet
+		add("release", d.Release)
+		return c
+	case i == 1 && n == 1 && site.ID == basinPrefix+"cache":
+		if !f.basinGuarded() {
+			return nil
+		}
+		add("help", d.Help)
+		return c
+	case i == 1 && site.ID == basinPrefix+"snag" && f.basinGuarded():
+		c.Clue = d.Guard
+		add("leave", d.Leave)
+		return c
+	case i == 2 && n == 2:
+		if f.basinFlow().Fraction < 1 {
+			c.Clue = d.Late
+			add("leave", d.Leave)
+			return c
+		}
+		c.Clue = d.Arrived
+	}
+	if f.Marks["retry:"+site.ID] > 0 && s.Retry != "" {
+		c.Clue = s.Retry
+	}
+	for k, label := range s.Choices {
+		add(fmt.Sprintf("%d:%d:%d", i, n, k), label)
+	}
+	return c
+}
+
+func (f *fieldSession) basinReply(site, verb string) {
+	f.detourHost = ""
+	if dest := f.basinPass(site, verb); dest != "" {
+		if dest == basinBack {
+			f.Marks[basinFrom] = 1
+			if site == shelfBack {
+				f.Marks[basinFrom] = 2
+			}
+		}
+		landing := f.place(dest)
+		f.warpInFormation(landing.point)
+		f.Progress.Message = landing.Name
+		f.dirty = true
+		return
+	}
+	i, n, s := f.basinCurrent(site)
+	if i < 0 || verb == "leave" {
+		return
+	}
+	d := &f.secondToll.basin
+	q := d.Jobs[i].Quest
+	if i == 1 && n == 1 && site == basinPrefix+"cache" && verb == "help" && f.basinGuarded() {
+		f.Marks[basinChoice] = 1
+		f.dirty = true
+		f.Progress.Message = f.basinStep(i, n).Task
+		return
+	}
+	if i == 0 && n == 1 {
+		if verb != "release" || !f.basinWet(site) {
+			return
+		}
+		f.Marks[basinPool] = 1
+		if site == basinPrefix+"reedpool" {
+			f.Marks[basinPool] = 2
+		}
+	} else {
+		k := slices.IndexFunc([]int{0, 1}, func(k int) bool { return verb == fmt.Sprintf("%d:%d:%d", i, n, k) })
+		if k < 0 || k >= len(s.Choices) {
+			return
+		}
+		switch {
+		case i == 1 && n == 0:
+			if f.Marks[basinFelled] == 0 {
+				f.Marks[basinChoice] = k + 1
+			}
+		case i == 1 && site == basinPrefix+"snag" && f.basinGuarded():
+			return
+		case i == 2 && n == 0:
+			f.Marks[basinPin] = k + 1
+		case i == 2 && n == 1:
+			f.Marks[basinRun] = 1 + int(f.Elapsed*1000)
+		case i == 2 && n == 2 && f.basinFlow().Fraction < 1:
+			return
+		case k != s.Correct:
+			f.Marks["retry:"+site] = 1
+			f.detourHost = site
+			f.dirty = true
+			f.Progress.Message = s.Retry
+			return
+		case i == 1 && n == 1 && f.Marks[basinChoice] == 1:
+			f.Marks[basinMercy] = 1
+			f.prepareSaltCeasefire()
+		}
+	}
+	delete(f.Marks, "retry:"+site)
+	f.questItem(q.Event, 1)
+	f.Progress.Message = q.ReturnNote
+	if n+1 < q.Goal {
+		f.Progress.Message = f.basinStep(i, n+1).Task
+	}
+}

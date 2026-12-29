@@ -21,6 +21,7 @@ func frontierBands(t *testing.T) []frontierBand {
 	bands := []frontierBand{
 		{name: "wood", file: "field_walking_wood.json", levels: []int{20, 20, 20, 21, 21, 22, 22, 23, 20, 21, 22, 23, 24, 20, 21, 24, 25, 24, 25, 26, 28, 24, 25, 26, 27, 29, 21, 22, 23, 23}},
 		{name: "shelf", file: "field_shelf.json", levels: []int{20, 20, 20, 21, 22, 23, 24, 25, 20, 21, 22, 23, 25, 21, 22, 24, 26, 26, 27, 28, 30, 26, 27, 28, 29, 30, 22, 22, 23, 23}},
+		{name: "basin", file: "field_basin.json", levels: []int{24, 24, 24}},
 	}
 	for i := range bands {
 		b := &bands[i]
@@ -134,7 +135,7 @@ func TestFrontierBandSupply(t *testing.T) {
 		selected         []frontierBand
 		staggered, group bool
 	}{
-		{"flat", bands, false, true}, {"wood", bands[:1], true, false}, {"shelf", bands[1:], true, false}, {"solo", bands, true, false}, {"trio", bands, true, true},
+		{"flat", bands, false, true}, {"wood", bands[:1], true, false}, {"shelf", bands[1:2], true, false}, {"solo", bands, true, false}, {"trio", bands, true, true},
 	} {
 		t.Run(run.name, func(t *testing.T) {
 			f, err := testGame(t).newField(dir, "")
@@ -163,6 +164,9 @@ func TestFrontierBandSupply(t *testing.T) {
 				supply[q.Level] += q.XP
 				if q.Level > f.activeLevel() {
 					continue
+				}
+				if q.ID == "basin_fry" && !claimed["wood_sills"] && !claimed[shelfWatch] {
+					t.Fatal("missing passage to the Basin")
 				}
 				if q.After != "" && !claimed[q.After] || claimed[q.ID] {
 					t.Fatal("unfulfilled chain", q.ID, q.After)

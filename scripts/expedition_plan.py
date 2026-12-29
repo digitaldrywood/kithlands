@@ -7,7 +7,8 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
-REGIONAL_BRIEFS = {"Z01": 31, "Z02": 31, "Z03": 48, "Z04": 27, "Z05": 30, "Z06": 30}
+REGIONAL_BRIEFS = {"Z01": 31, "Z02": 31, "Z03": 48, "Z04": 27, "Z05": 30, "Z06": 30, "Z07": 3}
+TRIAL_REGIONS = {"Z05": "walking_wood", "Z06": "shelf", "Z07": "basin"}
 
 
 def data(name):
@@ -80,7 +81,7 @@ def briefs():
     extras["salt_press"] = data("salt_sound")["press"]["quest"]
     trials = {
         f"{region}.{index:02d}": job["quest"]
-        for region, name in (("Z05", "walking_wood"), ("Z06", "shelf"))
+        for region, name in TRIAL_REGIONS.items()
         for index, job in enumerate(data(name)["jobs"], 1)
     }
     for label, *cells in rows("REGION"):
@@ -92,7 +93,7 @@ def briefs():
             region, seat = code.split(".")
             require(region in regions and 1 <= int(seat) <= REGIONAL_BRIEFS.get(region, 0), f"Invalid regional seat {code}")
             gate, objective, reward = cells
-            if region in ("Z05", "Z06"):
+            if region in TRIAL_REGIONS:
                 quest = trials.pop(code, None)
                 require(quest and label == f"{code} {quest['id']}" and gate.startswith(f"Level {quest['level']} ") and reward.startswith(f"{quest['xp']} XP, {quest['gold']} gold"), f"Trial brief mismatch {label}")
             elif int(seat) > 26:

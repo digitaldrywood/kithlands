@@ -44,6 +44,10 @@ func (f *fieldSession) readTraditions(dir string) error {
 		return err
 	}
 	local := []string{"reach", "coal"}
+	if d := &f.secondToll.basin; len(d.Jobs) > 0 {
+		b.Towns["basin"] = d.Tradition
+		local = append(local, "basin")
+	}
 	if d := &f.secondToll.wood; len(d.Jobs) > 0 {
 		b.Towns["wood"] = d.Tradition
 		local = append(local, "wood")

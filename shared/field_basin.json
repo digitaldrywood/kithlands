@@ -1,0 +1,66 @@
+{
+  "basin":{
+    "id":"wild","name":"White Reed Basin","quest":"basin_fry","anchor":"toll_pier_basin_back","x":0,"z":2240,"w":206,"d":200,"south":2340,
+    "wheel":{"x":-36,"z":2197},
+    "pools":{"mill":{"x":-30,"z":2240},"marsh":{"x":30,"z":2240}},
+    "channels":{
+      "mill":[{"x":0,"z":2160},{"x":0,"z":2166},{"x":-30,"z":2172},{"x":-30,"z":2240}],
+      "marsh":[{"x":0,"z":2160},{"x":0,"z":2166},{"x":30,"z":2172},{"x":30,"z":2240}],
+      "bypass":[{"x":0,"z":2160},{"x":0,"z":2230},{"x":-30,"z":2240}]
+    },
+    "bridges":[{"x":-30,"z":2176,"w":14,"d":8},{"x":0,"z":2176,"w":14,"d":8},{"x":30,"z":2176,"w":14,"d":8},{"x":-30,"z":2218,"w":14,"d":8},{"x":0,"z":2218,"w":14,"d":8},{"x":30,"z":2218,"w":14,"d":8}]
+  },
+  "habitat":{"name":"White Reed Basin","animal":"Chalk newt","model":"Newt","watch":0,"hint":"Look for little white toes on the steps by the dressing hut at dawn.","note":"Chalk newts tuck themselves into damp bandage rolls left out overnight.","weather":["Mist","Breeze","Fair","Rain","Swell","Storm","Clear tide","Fair"]},
+  "circle":{"x":0,"z":3,"race":"mira","hosts":["Aven","Pol"],"roles":["Warden","Weaver"],"begin":0,"end":2,"title":"A splint for a sparrow","hours":[{"act":"measure","line":"Will a drinking reed fit under that wing?"},{"act":"haul","line":"I’ve a whole bundle. Take your pick."},{"act":"pass","line":"There. Mind the little claws."},{"act":"tell","line":"On my word, that bird is going to bite me."}],"ask":"She keeps picking at the knot. What shall we give her to peck?","choices":[{"label":"A dry seed head","token":"Seed tassel","tint":"d6b670","reply":"That should keep the beak busy till the gum sets."},{"label":"My spare button","token":"Blue button","tint":"72abd3","reply":"See how she turns it in the light."}]},
+  "tradition":{"source":"basin","watch":1,"title":"The fledgling box","greeting":"The bird’s flying again. Pol left you something she shed on her way out.","works":[{"form":"wing","item":"flax","line":"Pol unwinds the linen that held the wing in place."},{"form":"leaf","item":"sage","line":"Aven changes the fragrant leaves lining the box."}]},
+  "areas":[
+    {"id":"basin_green","district":"basin","kind":"clearing","wild":true,"name":"Dressing Hut","x":0,"z":2151,"w":40,"d":16},
+    {"id":"basin_approach","district":"basin","kind":"road","wild":true,"name":"Punt Steps","x":-15,"z":2165,"w":9,"d":27},
+    {"id":"basin_top","district":"basin","kind":"road","wild":true,"name":"Head Walk","x":0,"z":2176,"w":103,"d":8},
+    {"id":"basin_lower","district":"basin","kind":"road","wild":true,"name":"Net Walk","x":0,"z":2218,"w":103,"d":8},
+    {"id":"basin_meal","district":"basin","kind":"road","wild":true,"name":"Flour Bank","x":-45,"z":2210,"w":12,"d":76},
+    {"id":"basin_reeds","district":"basin","kind":"road","wild":true,"name":"Rush Bank","x":45,"z":2216,"w":12,"d":88},
+    {"id":"basin_rail","district":"basin","kind":"road","wild":true,"name":"Mill Fence","x":61,"z":2206,"w":38,"d":9},
+    {"id":"basin_pen","district":"basin","kind":"clearing","wild":true,"name":"The Catch Fence","x":76,"z":2206,"w":28,"d":26},
+    {"id":"basin_safe","district":"basin","kind":"road","wild":true,"name":"Nurses’ Walk","x":62,"z":2253,"w":44,"d":10},
+    {"id":"basin_hay","district":"basin","kind":"clearing","wild":true,"name":"Reed Bales","x":78,"z":2252,"w":22,"d":18}
+  ],
+  "sites":[
+    {"id":"toll_pier_basin_back","name":"Basket punt","x":0,"z":2148,"kind":"toll","prop":"Skiff","wild":true},
+    {"id":"basin_lute","name":"Lute, mill apprentice","x":-7,"z":2150,"kind":"npc","prop":"npc","race":"alden","wild":true},
+    {"id":"basin_hut","name":"Dressing hut","x":7,"z":2150,"kind":"rest","prop":"Kettle","wild":true},
+    {"id":"basin_doss","name":"Doss, keeper of the marsh","x":47,"z":2190,"kind":"npc","prop":"npc","race":"mira","wild":true},
+    {"id":"toll_pier_basin_basket","name":"Stranded fry","x":-44,"z":2200,"kind":"toll","prop":"Planks","wild":true},
+    {"id":"toll_pier_basin_millpool","name":"Wheel pool","x":-43,"z":2240,"kind":"toll","prop":"Planks","wild":true},
+    {"id":"toll_pier_basin_reedpool","name":"Reed pool","x":43,"z":2240,"kind":"toll","prop":"Planks","wild":true},
+    {"id":"toll_pier_basin_cache","name":"Dressing chest","x":45,"z":2254,"kind":"toll","prop":"Planks","wild":true},
+    {"id":"toll_pier_basin_handler","name":"Siv, dog handler","x":77,"z":2253,"kind":"toll","prop":"npc","race":"mira","wild":true},
+    {"id":"toll_pier_basin_snag","name":"Snared net","x":74,"z":2206,"kind":"toll","prop":"Planks","wild":true},
+    {"id":"toll_pier_basin_split","name":"Fork in the head race","x":0,"z":2176,"kind":"toll","prop":"Planks","wild":true},
+    {"id":"toll_pier_basin_west","name":"West net pin","x":-15,"z":2218,"kind":"toll","prop":"Planks","wild":true},
+    {"id":"toll_pier_basin_east","name":"East net pin","x":15,"z":2218,"kind":"toll","prop":"Planks","wild":true}
+  ],
+  "patrols":[{"id":"basin_dog","kind":"wolf","name":"Tow, mill dog","livery":"ae7952","level":20,"bonusHP":210,"x":74,"z":2205,"to_x":76,"to_z":2207,"opener":{"name":"Chain sweep","warning":"Step out of the swinging chain or interrupt Tow.","reach":6,"windup":2.5,"radius":3.1,"impact":12,"recovery":1.7}}],
+  "blocks":[],
+  "pulse":8,"inflow":10,"draw":[8,2],"gate":5,"minimum":5,
+  "punt":"Take the punt to White Reed Basin","back":"Return to %s","leave":"Step back",
+  "dry":"The stones are bare. Keep the basket wet and release at the other pool or wait for the next surge.",
+  "wet":"Water covers the reeds. The fry can swim here.",
+  "held":"Keep the basket wet","release":"Tip the basket into deep water",
+  "unopposed":{"task":"Take linen from the chest south of Doss.","line":"The barking has stopped. There’s a roll of clean linen left for Siv.","choices":["Take the linen and fetch the net"]},
+  "guard":"Tow has his chain hooked round the float. Defeat him or go back to the dressing chest and try to reach Siv.",
+  "help":"Take a dressing to Siv instead","late":"Watch the school come down the race. Lift the mesh when the first fish reach the pool.",
+  "arrived":"There are silver backs under the mesh. They’ve made it past the wheel.",
+  "ending":["The bypass carries fish past the wheel into the west pool. Lute can only grind half a sack on a full surge now.","The extra water runs east through the reeds. Doss is setting out baskets for the next hatch."],
+  "jobs":[
+    {"quest":{"id":"basin_fry","level":20,"name":"What the wheel leaves behind","npc":"basin_lute","icon":"fish","xp":285,"gold":16,"description":"Lute • Every time I take a sack off the stone I hear tapping. I went down to the wheel and found a whole shoal beating their tails on dry boards. There’s a willow basket on the bank. Can you get them back into deep water?","benefit":"Rescue a shoal at either pool. Watch the wheel and the waterline.","readyLine":"I grew up thinking that sound was loose pegs. How many springs have I stood there and let it go on?","returnNote":"Tell Lute which pool took the fry."},
+    "steps":[{"site":"toll_pier_basin_basket","task":"Scoop up the stranded fry beside the west wheel.","line":"The boards are drying. The willow basket has a felt lining and a loop that’ll fit over your shoulder.","choices":["Soak the felt and scoop up the fry"]},{"site":"toll_pier_basin_millpool","task":"Release in a full pool. The west pool fills when the wheel races. East fills when it slows.","line":"The west pool lies below the wheel.","choices":["Check the water"]}],
+    "reverse":[{"site":"toll_pier_basin_reedpool","task":"Release in a full pool on either bank.","line":"The reed pool fills when the wheel slows.","choices":["Check the water"]}]},
+    {"quest":{"id":"basin_snag","level":20,"name":"Two notes for Tow","npc":"basin_doss","icon":"robe","xp":330,"gold":21,"description":"Doss • Siv gashed her hand dragging our net clear of the catch fence. Her dog won’t let anyone else touch it. She can call him off with two notes, if you can get enough feeling back in her fingers to hold a whistle.","benefit":"Use the free dressing to avoid a fight, or take the net by force.","readyLine":"That net kept us fed through winter. I’ll lend it to the mill if they can find a way round those blades.","returnNote":"Bring the net back to Doss."},
+    "steps":[{"site":"toll_pier_basin_cache","task":"Choose a way to recover the net at the chest south of Doss.","line":"A sealed roll of linen sits on top. The raised walk east of here goes straight to Siv. Tow is guarding the fence farther north.","choices":["Carry the dressing to Siv","Face Tow at the catch fence"]},{"site":"toll_pier_basin_handler","task":"Follow the raised walk east to Siv.","line":"The knot is digging into my palm. Please leave the tips of my fingers free. I need to feel the holes in the whistle.","choices":["Wrap the palm and leave the fingers free","Cover the fingertips"],"retry":"I can’t feel a thing. Could you leave my fingers out?"},{"site":"toll_pier_basin_snag","task":"Free the catch net by the mill fence.","line":"Tow drops his chain at the second note. The last float slips out of its loops.","choices":["Fold the net over one shoulder"]}],
+    "reverse":[{"site":"toll_pier_basin_snag","task":"Defeat Tow at the catch fence or return to the dressing chest.","line":"The chain’s still tangled in the float. You can get at the knot now.","choices":["Loosen the chain and take the net"]},{"site":"toll_pier_basin_handler","task":"Bring the dressing to Siv on the raised walk.","line":"I heard the chain go slack. Just leave the linen. I’ll manage the knot myself.","choices":["Set the linen beside Siv"]}]},
+    {"quest":{"id":"basin_march","level":20,"name":"A way past the blades","npc":"basin_lute","icon":"fish","xp":380,"gold":24,"description":"Lute • Doss showed me how to stretch a net across the fork so the fry turn before the blades. The old bypass runs right under us. We could send them down there or let them take the long way through the reeds.","benefit":"Change the water split and where the migrating fish arrive.","readyLine":"I’ll have to explain the flour bill to my father. Stay a bit and help me count the little ones first.","returnNote":"Tell Lute where the school came through."},
+    "steps":[{"site":"toll_pier_basin_split","task":"Pick a route for the migrating fish at the head race.","line":"The west pin opens a channel around the wheel. The east pin sends more water into the salt marsh. Once the net is set it stays.","choices":["Feed the bypass · west pool","Feed the marsh · east pool"]},{"site":"toll_pier_basin_west","task":"Secure the bypass line at the west pin on Net Walk.","line":"The corks stand up one after the next as the bypass begins to fill.","choices":["Seat the pin and release the school"]},{"site":"toll_pier_basin_millpool","task":"Follow the bypass to the west pool. Lift the mesh as the fish arrive.","line":"The little gate opens upwards.","choices":["Lift the mesh"]}],
+    "reverse":[{"site":"toll_pier_basin_east","task":"Secure the reed line at the east pin on Net Walk.","line":"The entire marsh rustles as the channel fills.","choices":["Seat the pin and release the school"]},{"site":"toll_pier_basin_reedpool","task":"Follow the reeds to the east pool. Lift the mesh as the fish arrive.","line":"The little gate opens upwards.","choices":["Lift the mesh"]}]}
+  ]
+}

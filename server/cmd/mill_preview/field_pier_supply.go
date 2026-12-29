@@ -147,6 +147,9 @@ func (f *fieldSession) checkPierSupply() error {
 	if err := f.checkShelf(); err != nil {
 		return err
 	}
+	if err := f.checkBasin(); err != nil {
+		return err
+	}
 	if err := f.checkWood(); err != nil {
 		return err
 	}
@@ -248,6 +251,7 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 	book = f.shoalBook(book)
 	book = f.woodBook(book)
 	book = f.shelfBook(book)
+	book = f.basinBook(book)
 	book = f.coalBook(book)
 	book = f.reedBook(book)
 	book = f.lineBook(f.cargoBook(book))
@@ -353,6 +357,20 @@ func (f *fieldSession) fillPierCard(site fieldSite, c *councilCard) *councilCard
 			return primary
 		}
 		return f.musterCard(site.ID, c, add)
+	}
+	if strings.HasPrefix(site.ID, basinPrefix) {
+		return f.basinCard(site, c, add)
+	}
+	if site.ID == woodHome || site.ID == shelfBack {
+		if site.ID == woodHome {
+			f.woodCard(site, c, add)
+		} else {
+			f.shelfCard(site, c, add)
+		}
+		if f.basinPass(site.ID, "punt") != "" {
+			add("punt", f.secondToll.basin.Punt)
+		}
+		return c
 	}
 	if strings.HasPrefix(site.ID, shelfPrefix) {
 		return f.shelfCard(site, c, add)
@@ -501,6 +519,10 @@ func (f *fieldSession) pierReply(action string) {
 		return
 	}
 	verb := strings.TrimPrefix(action, "reply:toll:"+host+":")
+	if verb == "punt" || strings.HasPrefix(host, basinPrefix) {
+		f.basinReply(host, verb)
+		return
+	}
 	if verb == "muster" || verb == "muster-later" {
 		f.detourHost = ""
 		if verb == "muster" {
