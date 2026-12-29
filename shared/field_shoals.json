@@ -254,8 +254,8 @@
   "aboard":"Roly’s asleep in the sling. I’ve kept both beds free for Beck’s crew.",
   "landed":"Roly made it across. First thing he asked for was his boots.",
   "routes":[
-   {"site":"toll_pier_shoal_well","guard":"shoal_sour","risk":"Beck needs both beds. Roly can wait here with his broken leg, or ride to the surgeon in a litter. The spare’s by the east well, past the ooze.","task":"Kill the ooze by the east well. Sidestep its burst. Return to the sick bay to cancel."},
-   {"site":"toll_pier_shoal_ward","guard":"shoal_hound","risk":"Beck needs both beds. Roly can wait here with his broken leg, or ride to the surgeon in a litter. The spare’s in the west loft, past the hound.","task":"Fight the loft hound from the bell side to avoid the slug. Return to the sick bay to cancel."}
+   {"site":"toll_pier_shoal_well","guard":"shoal_sour","threat":"Clear the Sourwater ooze at the east well before the crew drinks. Step away when the water starts to rise.","defend":"Attack the Sourwater ooze","risk":"Beck needs both beds. Roly can wait here with his broken leg, or ride to the surgeon in a litter. The spare’s by the east well, past the ooze.","task":"Kill the ooze by the east well. Sidestep its burst. Return to the sick bay to cancel."},
+   {"site":"toll_pier_shoal_ward","guard":"shoal_hound","threat":"Drive the loft hound off the west reef. Wait for it to leave the cask before you attack or the slug may join in.","defend":"Attack the loft hound","risk":"Beck needs both beds. Roly can wait here with his broken leg, or ride to the surgeon in a litter. The spare’s in the west loft, past the hound.","task":"Fight the loft hound from the bell side to avoid the slug. Return to the sick bay to cancel."}
   ]
  },
  "chimes":["Low. High. Low.","High. Low. High."],

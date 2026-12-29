@@ -116,6 +116,22 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 				}
 			}
 			mintGuide(p, q.ID, s.Site, true)
+			if lane := c.f.shelterGuard(i, n); lane != nil {
+				c.visit(s.Site)
+				if c.f.shelterGuard(i, n) != nil {
+					pierChoice(c, s.Site, ":defend:"+lane.Guard)
+					for k := 0; k < 350 && c.f.shelterGuard(i, n) != nil && c.wipes == wipes; k++ {
+						if c.v.Combat {
+							c.fight()
+						} else {
+							c.tick("")
+						}
+					}
+				}
+				if c.f.shelterGuard(i, n) != nil || c.wipes != wipes {
+					c.fail("shelter still unsafe")
+				}
+			}
 			press := func(k int) {
 				pierChoice(c, s.Site, fmt.Sprintf(":%d:%d:%d", n, k, c.f.Marks[shoalClicks]+c.f.Marks[shoalSignal]))
 			}
@@ -301,5 +317,53 @@ func TestShoalLitter(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestShelterDefense(t *testing.T) {
+	dir := trialBandDir(t)
+	for i := range 2 {
+		f, err := testGame(t).newField(dir, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.openSchool()
+		f.awardXP(f.rules.Levels[15] - f.Progress.XP)
+		q := f.secondToll.shoals.Jobs[4].Quest
+		f.questItem("done:"+q.After, 1)
+		f.questItem("accepted:"+q.ID, 1)
+		f.questItem(shoalFreight, i+1)
+		f.questItem(q.Event, 1)
+		s := f.shoalStep(4, 1)
+		lane := f.shelterGuard(4, 1)
+		if lane == nil || lane.Site != s.Site || !f.shoalRecovery(lane.Guard) {
+			t.Fatal("missing shelter patrol", i)
+		}
+		f.warp(f.place(s.Site).point)
+		card := f.pierCard(f.place(s.Site))
+		if card == nil || card.Clue != lane.Threat || len(card.Replies) != 2 {
+			t.Fatal("missing patrol warning", card)
+		}
+		old := f.shoalAnswer(4, 1, s.Correct, s)
+		f.shoalReply(s.Site, old)
+		if f.progress(q) != 1 {
+			t.Fatal("accepted repair with a live patrol")
+		}
+		e := f.foe(lane.Guard)
+		e.Returning = true
+		f.shoalReply(s.Site, old)
+		if f.progress(q) != 1 {
+			t.Fatal("retreat bypassed patrol")
+		}
+		e.Returning = false
+		f.shoalReply(s.Site, "defend:"+lane.Guard)
+		if f.Target != lane.Guard {
+			t.Fatal("wrong patrol", f.Target)
+		}
+		e.HP = 0
+		f.shoalReply(s.Site, old)
+		if f.progress(q) != 2 || f.shelterGuard(4, 1) != nil {
+			t.Fatal("could not repair cleared shelter")
+		}
 	}
 }

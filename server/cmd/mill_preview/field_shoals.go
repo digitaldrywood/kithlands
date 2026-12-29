@@ -26,7 +26,7 @@ const (
 	shoalFirst    = "shoal:first"
 )
 
-type litterRoute struct{ Site, Guard, Risk, Task string }
+type litterRoute struct{ Site, Guard, Risk, Task, Threat, Defend string }
 
 type shoalLitterRun struct {
 	Prize, Offer, Reserve, Wait, Secured, Line, Back, Aboard, Landed string
@@ -182,7 +182,7 @@ func (f *fieldSession) checkShoals() error {
 		return fmt.Errorf("missing litter terms")
 	}
 	for i, path := range r.Routes {
-		if path.Task == "" || path.Risk == "" || path.Site != []string{d.Jobs[4].Reverse[1].Site, d.Jobs[4].Steps[1].Site}[i] || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == path.Guard && p.dist(f.place(path.Site).point) < 4 }) {
+		if path.Threat == "" || path.Defend == "" || path.Task == "" || path.Risk == "" || path.Site != []string{d.Jobs[4].Reverse[1].Site, d.Jobs[4].Steps[1].Site}[i] || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == path.Guard && p.dist(f.place(path.Site).point) < 4 }) {
 			return fmt.Errorf("invalid litter route %s", path.Site)
 		}
 	}
@@ -396,7 +396,23 @@ func (f *fieldSession) shoalTime() int {
 	return max(0, int(math.Ceil(float64(f.Marks[shoalUntil])/1000-f.Elapsed)))
 }
 
+func (f *fieldSession) shelterGuard(i, n int) *litterRoute {
+	if i != 4 || n != 1 {
+		return nil
+	}
+	lane := &f.secondToll.shoals.Litter.Routes[1-f.shoalIndex(shoalFreight)]
+	for j := range f.Foes {
+		if e := &f.Foes[j]; e.ID == lane.Guard && e.HP > 0 {
+			return lane
+		}
+	}
+	return nil
+}
+
 func (f *fieldSession) shoalRecovery(id string) bool {
+	if f.Marks["accepted:shoal_shelter"] > 0 && !f.done("shoal_shelter") && id == f.secondToll.shoals.Litter.Routes[1-f.shoalIndex(shoalFreight)].Guard {
+		return true
+	}
 	switch id {
 	case "shoal_crab":
 		return f.Marks["accepted:shoal_pitch"] > 0 && !f.done("shoal_pitch")
@@ -622,6 +638,9 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 			s := f.shoalStep(i, n)
 			q.To, q.Objective = s.Site, s.Task
 			f.rigObjective(i, n, &q)
+			if lane := f.shelterGuard(i, n); lane != nil {
+				q.Objective = lane.Threat
+			}
 		}
 		if fish := d.Lightship.fishing; fish != nil && q.ID == fish.Quest.After && f.done(q.ID) {
 			book = append(book, f.drydockQuest())
@@ -741,6 +760,12 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 	if i >= 0 {
 		s := f.shoalStep(i, n)
 		c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
+		if lane := f.shelterGuard(i, n); lane != nil {
+			c.Clue, c.Question = lane.Threat, ""
+			add("defend:"+lane.Guard, lane.Defend)
+			add("leave", d.Leave)
+			return c
+		}
 		if line := f.rigGuard(i, n); line != nil {
 			c.Clue = line.Warning
 			add("leave", d.Leave)
@@ -878,6 +903,12 @@ func (f *fieldSession) shoalReply(site, verb string) {
 	d := &f.secondToll.shoals
 	q := d.Jobs[i].Quest
 	s := f.shoalStep(i, n)
+	if lane := f.shelterGuard(i, n); lane != nil {
+		if verb == "defend:"+lane.Guard && f.near(f.place(site)) && !f.inBattle() {
+			f.engage(lane.Guard)
+		}
+		return
+	}
 	if i == 12 && n == 0 && verb == "splice" {
 		l := d.Lightship
 		if f.lightSpliceReady() && f.take(l.Fiber, 1) {

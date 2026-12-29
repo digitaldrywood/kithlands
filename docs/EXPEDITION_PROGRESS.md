@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Defend the chosen shelter
+
+The 266 level crossings in expedition-shelter-u9D6nZPz/pace.csv cover fourteen successful fresh solo runs on Mira, Brin and Fenn before this change. The median 16 to 17 interval had one encounter over 704 m. At the west loft, a player could repair the roof with the hound still on patrol. Both shelter sites now check the local threat, including a returning enemy, and point out the tactic before repair. TestShelterDefense passed. The earned solo run now had two fights across this interval, finishing at 20 in 1,160.5 simulated seconds from the Mint. The east well trio already killed its ooze and finished in 1,105.8s. Both reloaded cleanly. The full cohort has not been replayed on this revision.
+
 ## December 29 · Spend supplies before the next fight
 
 The Balance Cage shows a low healer’s mana and offers the actual switch and drink before setting ballast. A preset party wiped on a rush. Taking spring water allowed an uninterrupted 1,207.1s Orchard finish, thirteen kills with a 2% health low. At Kite, a smith can spend 12 gold on fern for the helm or keep the money and use crystal for the cloak. Both recipes use two iron. TestEarnedCage, TestCageDrink, both hoist tests, TestEarnedKiteLining, TestKiteForge and both save checks passed. Inspected both offers in expedition-supplies-BD7gvLSi.
