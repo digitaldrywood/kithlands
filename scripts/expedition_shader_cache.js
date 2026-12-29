@@ -4,7 +4,7 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
   const maxStage = 256 * 1024;
   const maxTotal = 48 * 1024 * 1024;
   const key = "/kithlands-arrival-shaders";
-  let session, turning;
+  let session, turning, saddle;
 
   function spatial(code) {
     return code.startsWith("#version 300 es\n#define DISABLE_REFLECTION_PROBE\n") ||
@@ -123,8 +123,9 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
   async function start(canvas, engine, pack, seed, origin) {
     if (session || !/^kith-[a-f0-9]{64}$/.test(engine) || !/^kith-[a-f0-9]{64}\.pck$/.test(pack)) return;
     turning = null;
+    saddle = null;
     const s = session = {
-      canvas, origin, version: "1/" + engine + "/" + pack + "/" + (origin || ""),
+      canvas, origin, seed, version: "1/" + engine + "/" + pack + "/" + (origin || ""),
       pending: new Map(), programs: [], sources: new WeakMap(),
       blocks: new Map(), pairs: [], total: 0,
     };
@@ -147,8 +148,32 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     }
   }
 
+  async function ride() {
+    const s = saddle;
+    if (!s?.seed || s.gl.isContextLost()) return;
+    const seed = s.seed;
+    s.seed = null;
+    try {
+      const body = await sharedSources(seed);
+      if (!body || s !== saddle || s.gl.isContextLost()) return;
+      const data = JSON.parse(await body.text());
+      if (s !== saddle || !Array.isArray(data.saddle) ||
+          !data.saddle.length || data.saddle.length > 12) return;
+      s.programs = [];
+      s.pending = new Map();
+      restore(s, { ...data, pairs: data.saddle });
+      s.gl.flush();
+      setTimeout(() => {
+        if (s === saddle) saddle = null;
+        release(s);
+      }, 3000);
+    } catch {
+      if (s.programs) release(s);
+    }
+  }
+
   function take(gl, type, code) {
-    const s = session || turning;
+    const s = session || (saddle?.pending?.has(code) ? saddle : turning);
     if (!s || gl.canvas !== s.canvas) return;
     s.drawing = true;
     if (gl !== s.gl || gl.isContextLost()) return;
@@ -224,7 +249,9 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
   function finish(save) {
     const s = session;
     session = null;
+    if (!save) saddle = null;
     if (!s) return;
+    if (save && s.gl && s.seed) saddle = { canvas: s.canvas, gl: s.gl, seed: s.seed };
     if (save) retainCamera(s);
     const matched = s.programs.filter((entry) => entry.used).length;
     release(s);
@@ -238,5 +265,5 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     }
   }
 
-  return { start, take, record, capture, finish };
+  return { start, take, record, capture, finish, ride };
 })();

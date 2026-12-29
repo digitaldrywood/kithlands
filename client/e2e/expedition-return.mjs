@@ -83,7 +83,13 @@ if (battle) {
     process.env.KITHLANDS_THIRD_RECRUIT,
     "Run TestSecondLanternCompany first",
   );
-  copyFileSync(process.env.KITHLANDS_THIRD_RECRUIT, join(dir, "company.json"));
+  const path = join(dir, "company.json");
+  copyFileSync(process.env.KITHLANDS_THIRD_RECRUIT, path);
+  if (capture) {
+    const fixture = JSON.parse(readFileSync(path, "utf8"));
+    fixture.marks["mount:" + hero] = 1;
+    writeFileSync(path, JSON.stringify(fixture));
+  }
 } else if (vale) {
   assert.equal(hero, "alden", "The ferry save uses Alden");
   assert(
@@ -423,6 +429,7 @@ try {
           flag: "wx",
         },
       );
+      if (company) await captureMount(page, scratch);
       break;
     }
     if (vale) assert.equal(requests, retry ? 2 : 1, run + " Vale downloads");
@@ -648,6 +655,45 @@ try {
 } finally {
   server.kill();
   await closeProofBrowser(context, dir);
+}
+
+async function captureMount(page, scratch) {
+  await page.evaluate(() => {
+    const api = WebGL2RenderingContext.prototype;
+    const query = api.getProgramParameter;
+    const seen = new WeakSet();
+    window.mountPrograms = [];
+    api.getProgramParameter = function (program, key) {
+      const value = query.call(this, program, key);
+      if (key === this.LINK_STATUS && value && !seen.has(program)) {
+        seen.add(program);
+        const pair = [];
+        for (const shader of this.getAttachedShaders(program)) {
+          const type = this.getShaderParameter(shader, this.SHADER_TYPE);
+          pair[type === this.FRAGMENT_SHADER ? 0 : 1] =
+            this.getShaderSource(shader);
+        }
+        const code = pair[0] || "";
+        if (
+          code.includes("m_departure") ||
+          (code.includes("m_presence") && code.includes("m_hoof0")) ||
+          (code.includes("m_density") && code.includes("m_dapple"))
+        )
+          window.mountPrograms.push(pair);
+      }
+      return value;
+    };
+  });
+  await page.keyboard.press("F4");
+  await page.waitForFunction(
+    () => window.mountPrograms.some(([code]) => code.includes("m_dapple")),
+    undefined,
+    { timeout: 10000 },
+  );
+  const pairs = await page.evaluate(() => window.mountPrograms);
+  writeFileSync(join(scratch, "mount.json"), JSON.stringify(pairs), {
+    flag: "wx",
+  });
 }
 
 async function persistedAmbience(hash) {

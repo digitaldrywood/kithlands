@@ -147,7 +147,19 @@ function arrivalSeed(scratch) {
       origins[id] = collect(id, scratch).map(identify);
   }
   origins.vale = collect("vale", scratch).map(identify);
-  return { blocks: [...blocks.keys()], programs, pairs, origins };
+  const mount = JSON.parse(readFileSync(join(scratch, "mount.json"), "utf8"));
+  assert(Array.isArray(mount) && mount.length > 0 && mount.length <= 12);
+  for (const pair of mount) {
+    assert(Array.isArray(pair) && pair.length === 2);
+    for (const stage of pair) {
+      assert(
+        stage.startsWith("#version 300 es\n") &&
+          Buffer.byteLength(stage) <= 256 * 1024,
+      );
+    }
+  }
+  const saddle = mount.map(identify);
+  return { blocks: [...blocks.keys()], programs, pairs, origins, saddle };
 }
 
 const scratch = mkdtempSync(join(tmp, "shader-samples-"));

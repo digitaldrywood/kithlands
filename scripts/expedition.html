@@ -396,6 +396,7 @@ document.addEventListener('pointerlockchange', () => {
 });
 window.addEventListener('blur', () => window.kithlandsLook(false));
 window.kithlandsStep = async (url, body, sections, timeout, complete) => {
+    if (body.includes('"action":"mount:ride:')) window.kithlandsShaderCache?.ride?.();
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeout);
     let status = 0;

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Prepare mount shaders on the first ride request
+
+The browser now prepares twelve shared mount programs on the first ride command. The nine homelands and Vale add 1,471 compressed bytes to the shader archive. On the earned level 4 and 10 crossings first summon peaks fell from 93.1 to 33.2 and 89 to 39.2 ms. Remount and jump stayed under 24 ms. No extra requests on foot. Walking results were mixed and eleven frames on the level 10 approach still exceeded 50 ms. Verified the production seed, mounted character and saved Chromium arrival and reload. All 20 shader checks, 880 Vitest cases and Vite build passed.
+
 ## December 29 · Keep the party in pursuit through Haul’s aftershock
 
 In TestCaptainChain the third broad-lens dodge walked the party out of pursuit and left a live boss with no duel. The dodge cue now favors a reachable safe exit within the boss’s pursuit distance for parties as well as solo heroes. It still allows escape if that is the only safe direction. Verified the [level 20 warning](proofs/expedition-pursuit-xcSPrto5/haul.webp) in an isolated Chromium trial. Both Lightship routes, CaptainChain, CaptainLens, dodge tests, field leash and Belfry comparisons passed. Answering the chains won in 46.1 and 56.1 simulated seconds, with one down on the broad lens. Ignoring them wiped both groups. The public cap remains 15.

@@ -206,6 +206,7 @@ function startup(store, fetch) {
   const cache = env.kithlandsShaderCache;
   const gl = {
     ...renderer(),
+    flush() {},
     FRAGMENT_SHADER: 1,
     VERTEX_SHADER: 2,
     getContextAttributes: () => ({ preserveDrawingBuffer: true, depth: true, premultipliedAlpha: true }),
@@ -446,6 +447,68 @@ test("Vale reuses at most fifteen prepared wheel and mill cover programs after a
     deadlines[0].run();
     assert.equal(gl.programs.size, 3);
     assert.equal(gl.live.size, 6);
+  }
+});
+
+test("riding submits separate exact mount programs once without disturbing a pending Vale crossing", async () => {
+  const mill = fragment + "\nfloat m_millrace;";
+  const coat = fragment + "\nfloat m_density;";
+  const veil = fragment + "\nfloat m_departure;";
+  const stages = [mill, coat, veil];
+  const packed = gzipSync(JSON.stringify({
+    blocks: stages.flatMap(stage => [stage, stage + " "]),
+    programs: stages.map((_, i) => [[2 * i], [2 * i + 1]]),
+    pairs: [0], saddle: [1, 2],
+  }));
+  let requests = 0;
+  const { gl, cache, link, deadlines } = startup({ match: async () => null }, async () => {
+    requests++;
+    return new Response(packed);
+  });
+  await cache.start(gl.canvas, engine, pack, "1f".repeat(32), "vale");
+  await cache.finish(true);
+  assert.equal(gl.links.length, 1);
+  assert.equal(requests, 1);
+  await Promise.all([cache.ride(), cache.ride()]);
+  assert.equal(requests, 2);
+  assert.equal(gl.links.length, 3);
+  assert.equal(link(coat, coat + " "), gl.links[1]);
+  assert.equal(link(mill, mill + " "), gl.links[0]);
+  assert.equal(deadlines.length, 2);
+  deadlines.find(({ ms }) => ms === 3000).run();
+  assert.equal(gl.programs.size, 2);
+  assert.equal(gl.live.size, 4);
+  assert.notEqual(link(veil, veil + " "), gl.links[2]);
+  await cache.ride();
+  assert.equal(requests, 2);
+});
+
+test("mount warming falls back on local reload, interruption, old seeds or unsupported graphics", async () => {
+  for (const mode of ["reload", "lost", "old", "oversize", "offline", "cancel", "interrupted", "unsupported"]) {
+    const store = await savedShaders();
+    let requests = 0;
+    const { gl, cache, link, deadlines } = startup(store, async () => {
+      requests++;
+      if (mode === "offline") throw Error();
+      if (mode === "interrupted") cache.finish(false);
+      return new Response(gzipSync(JSON.stringify({
+        blocks: [fragment, vertex], programs: [[[0], [1]]],
+        saddle: mode === "old" ? undefined : Array(mode === "oversize" ? 13 : 1).fill(0),
+      })));
+    });
+    if (mode === "unsupported") gl.getExtension = () => false;
+    await cache.start(gl.canvas, engine, pack, "1f".repeat(32));
+    await cache.finish(mode !== "cancel");
+    assert.equal(requests, 0);
+    if (mode === "lost") gl.isContextLost = () => true;
+    await cache.ride();
+    assert.equal(requests, ["lost", "cancel", "unsupported"].includes(mode) ? 0 : 1);
+    assert.equal(deadlines.length, mode === "reload" ? 1 : 0);
+    if (mode === "reload") {
+      assert.equal(link(fragment, vertex), gl.links.at(-1));
+      deadlines[0].run();
+    }
+    assert.equal(gl.programs.size, mode === "reload" ? 1 : 0);
   }
 });
 
