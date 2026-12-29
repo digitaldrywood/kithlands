@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Belfry · follow the warning underfoot
+
+The full run found the active pilot wiping at levels 8 and 10. It stood still through danger circles. The pilot now clicks the visible escape point on its existing 0.8-second decision cadence. On replay the level 8 team used nine moves and won in 74.8 simulated seconds. At 10 it used eight moves and won in 64.1 seconds. Idle teams still wiped at all three levels. TestFieldBelfryTeams passed 27 of 27 attentive and relaxed parties on the prior snapshot. Boss values and victory checks are unchanged.
+
 ## December 29 · Ferry Bank · equip what you earn
 
 The full run found seven wipes in 206.6 simulated seconds on the solo direct route. Alden was carrying the ferry ring and gauntlets without equipping either. The [journal and map](proofs/expedition-ferry-ztbvUYqy/shore.webp) now remind him to check Bags and show the shore approach. The direct pilot equips only positive upgrades from his own bag. It finished in 92.6 seconds with one wipe under the unchanged limits of 180 seconds and two recoveries. A separate unprepared shore replay still kept at least 54% HP and had no downs. TestSoloFerryJourney, TestFerryBank, TestFerryPassage, TestPatrolPartyAdvice and the browser ferry hunt passed.

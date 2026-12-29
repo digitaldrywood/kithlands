@@ -78,28 +78,36 @@ func TestFieldBelfryBalance(t *testing.T) {
 	for _, level := range []int{6, 8, 10} {
 		for _, active := range []bool{false, true} {
 			f, e := belfryTrial(t, level)
+			var v fieldFrame
+			steps := 0
 			phase := 0
 			elapsed := 0
 			for ; elapsed < 1200 && e.HP > 0 && !e.Returning && f.anchor() != f.rules.Spawn; elapsed++ {
-				skill := ""
-				if active && elapsed%8 == 0 && e.Chasing && f.Casting.Remaining <= 0 {
+				cmd := fieldCommand{}
+				if active && elapsed%8 == 0 && e.Chasing && f.Leader < len(v.Party) && f.Casting.Remaining <= 0 {
+					exit := v.Party[f.Leader].DodgeExit
 					switch {
+					case exit != nil:
+						if len(f.path) == 0 {
+							cmd = fieldCommand{Go: true, point: *exit}
+							steps++
+						}
 					case e.Remaining > .1 && f.Cooldowns["interrupt"] == 0 && f.Mana[tank] >= 8:
-						skill = "interrupt"
+						cmd.Action = "interrupt"
 					case e.Remaining > .1 && f.Cooldowns["guard"] == 0 && f.Mana[tank] >= 12:
-						skill = "guard"
+						cmd.Action = "guard"
 					case f.Progress.HP[tank] < 40 && f.Cooldowns["mend"] == 0 && f.Mana[healer] >= 23:
-						skill = "mend"
+						cmd.Action = "mend"
 					case f.Cooldowns["slash"] == 0 && f.Mana[tank] > 20:
-						skill = "slash"
+						cmd.Action = "slash"
 					case e.Remaining <= 0 && f.Cooldowns["spark"] == 0 && f.Mana[striker] >= 18:
-						skill = "spark"
+						cmd.Action = "spark"
 					}
 				}
-				pulse(f, fieldCommand{Action: skill})
+				v = pulse(f, cmd)
 				phase = max(phase, e.Phase)
 			}
-			t.Logf("Lv%d active=%t %.1fs phase=%d boss=%d party=%v", level, active, float64(elapsed)*.1, phase, e.HP, f.Progress.HP)
+			t.Logf("Lv%d active=%t %.1fs phase=%d steps=%d boss=%d party=%v", level, active, float64(elapsed)*.1, phase, steps, e.HP, f.Progress.HP)
 			if active && level >= 8 && (phase < 3 || e.HP > 0) {
 				t.Error("active level 8+ party should defeat the boss")
 			}
