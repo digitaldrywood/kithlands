@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Coal Orchard · Tova’s valve shift
+
+In the private trial, compare two moving wicks and trim the stronger draught to free Tova. Have her recover a kitchen supply at the foot valve or hold one end of the timed crossing. TestEarnedTova ran from post-Mint saves through the final reload at 20 in 1,656.2 simulated seconds solo and 1,567.4 for the trio, with 15 and 17 kills and no downs. The kitchen tests covered full bags, duplicate input and reload. Kiln Choir, wipe recovery and road coverage passed. Browser proof is in docs/proofs/expedition-choir-hood-mby12OQ2/choir-hood.webp. No new human playtime.
+
 ## December 29 · Browser movement response
 
 Visible movement polls use asynchronous XMLHttpRequest. Initial loads, commands, hidden windows and unexpected fields retain keepalive. In two isolated Chrome comparisons median poll latency fell from 58.1 to 19.1 ms and 62.5 to 20.0 ms. A mixed command replay recorded 20 ms median and 61 ms p95. A forced 503 recovered with a full snapshot and one successful cast. The 35 web tests, expedition-departure.mjs navigation check and browser save reload passed. These are input timings only.

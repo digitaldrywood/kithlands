@@ -48,6 +48,10 @@ func TestKilnChoir(t *testing.T) {
 }
 
 func pilotKilnChoir(p *pilgrimage, dir string, valve int, boss bool) {
+	pilotChoirShift(p, dir, valve, boss, 0)
+}
+
+func pilotChoirShift(p *pilgrimage, dir string, valve int, boss bool, shift int) {
 	c := p.campaign
 	d := c.f.secondToll.coal.Choir
 	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
@@ -73,8 +77,18 @@ func pilotKilnChoir(p *pilgrimage, dir string, valve int, boss bool) {
 			trialCheckpoint(p, dir)
 		}
 		for n := range j.Steps {
+			if shift == i && n == 1 && i > 0 {
+				continue
+			}
 			s := c.f.choirStep(i, n)
 			mintGuide(p, q.ID, s.Site, true)
+			if shift != 0 && i == 0 && n == 1 {
+				pilotHood(p, dir, q, s.Site)
+			}
+			if shift == i && i > 0 && n == 0 {
+				pilotTovaCall(p, dir, i, q, s)
+				continue
+			}
 			if i == 3 && n == 1 {
 				pilotChoirKeeper(p, s.Site)
 				break
@@ -91,7 +105,7 @@ func pilotKilnChoir(p *pilgrimage, dir string, valve int, boss bool) {
 			}
 			if i == 2 && n == 2 {
 				trialCheckpoint(p, dir)
-				if !boss && !p.continuous {
+				if !boss && !p.continuous && shift != 2 {
 					for k := 0; k < 400 && c.f.choirTime() > 0; k++ {
 						c.turn("")
 					}
@@ -130,7 +144,7 @@ func pilotKilnChoir(p *pilgrimage, dir string, valve int, boss bool) {
 			c.claim(q.ID)
 		}
 		trialCheckpoint(p, dir)
-		c.t.Logf("Choir %s %d XP", q.ID, c.f.Progress.XP)
+		c.t.Logf("Choir %s %d XP at %.1fs", q.ID, c.f.Progress.XP, c.f.Elapsed)
 	}
 	if c.f.Marks[choirRoof] != valve || c.f.foe(choirKeeper) != nil || c.v.Level < 20 {
 		c.fail("lost Choir progress")

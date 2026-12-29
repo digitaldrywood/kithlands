@@ -55,6 +55,21 @@ static func place(land, site: Dictionary) -> void:
 	at.y = land.footing.height(at)
 	var c := Carving.new(site.id)
 	match key:
+		"grille_west", "grille_east":
+			at.z -= 1.08
+			for i in 5:
+				c.slab(Vector3(.38 * (i - 2), .045, 0.), Vector3(.36, .14, 1.19), "734531" if i % 2 else "87553b")
+			c.slab(Vector3(0., .64, 0.), Vector3(1.53, 1.09, .48), SOOT)
+			for j in 6:
+				c.slab(Vector3(0., .23 + j * .167, .26), Vector3(1.32, .071, .16), SLATE[2])
+			for x in [-.7, .7]:
+				c.beam(Vector3(x, .11, .26), Vector3(x, 1.27, .26), .067, COPPER)
+			c.beam(Vector3(-.84, 1.25, .26), Vector3(.84, 1.25, .26), .074, BRASS)
+			for x in [-.4, 0., .4]:
+				var wick := Carving.new(key + str(x))
+				wick.slab(Vector3(0., 0., .39), Vector3(.15, .025, .78), "f7edd1")
+				wick.slab(Vector3(0., 0., .69), Vector3(.154, .029, .045), "b54723")
+				land.duct_wicks.append(Salt.add(land, wick, at + Vector3(x, 1.24, .29)))
 		"drain":
 			c.beam(Vector3.DOWN * .32, Vector3.UP * .045, 1.8, SOOT, 1.8, 36)
 			for i in 17:

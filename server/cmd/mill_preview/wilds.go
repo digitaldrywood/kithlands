@@ -743,6 +743,10 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	if f.done(roofQuest) {
 		frame.HospiceRoof = f.Marks[roofSide]
 	}
+	if f.Marks[hoodTest] >= 2 && f.inChoir(f.anchor()) {
+		wicks := f.hoodWicks()
+		frame.ChoirWicks = &wicks
+	}
 	frame.ShoalSights = f.sightView()
 	frame.ShoalBelay = f.belayView()
 	frame.Basin = f.basinState()

@@ -22,6 +22,7 @@ const (
 
 type coalChoir struct {
 	cistern *ashCistern
+	Hood    choirHood
 
 	Choir struct {
 		fieldRect
@@ -128,6 +129,9 @@ func (f *fieldSession) checkChoir() error {
 	if len(d.Jobs) == 0 {
 		return nil
 	}
+	if err := d.Hood.check(f); err != nil {
+		return err
+	}
 	if err := f.expandWildChart("choir", d.Choir.South); err != nil {
 		return err
 	}
@@ -209,9 +213,20 @@ func (f *fieldSession) choirStep(i, n int) riverStep {
 	j := d.Jobs[i]
 	s := j.Steps[n]
 	switch i {
+	case 0:
+		if n == 1 && f.Marks[hoodHelp] == 0 {
+			s.Line += " " + d.Hood.Lead
+		}
 	case 1:
 		if f.choirSupply() == 1 && n < 2 {
 			s = j.Reverse[n]
+		}
+		if n == 0 && f.Marks[hoodHelp] == 1 {
+			if f.Marks[hoodStandby] == 1 {
+				s.Line += " " + d.Hood.Standby
+			} else {
+				s.Line += " " + f.hoodOffer(d.Hood.Feed)
+			}
 		}
 	case 2:
 		tone := int(f.Seed & 1)
@@ -224,7 +239,13 @@ func (f *fieldSession) choirStep(i, n int) riverStep {
 		if n < 3 {
 			s.Line += " " + d.Tune[tone]
 		}
+		if n == 0 && f.Marks[hoodHelp] == 1 {
+			s.Line += " " + d.Hood.Relay
+		}
 		if n == 2 && f.choirTime() > 0 {
+			if f.Marks[hoodHelp] == 3 {
+				s.Line = d.Hood.Waiting + " " + s.Line
+			}
 			s.Task += " " + fmt.Sprintf(d.Clock, f.choirTime())
 		}
 	case 3:
@@ -240,7 +261,20 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 		if q.Level > len(f.rules.Levels) || !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
 			continue
 		}
+		if i == 0 {
+			if f.Marks[hoodHelp] > 0 {
+				q.Benefit += " " + d.Hood.Balanced
+			} else if !f.done(q.ID) {
+				q.Description += " " + d.Hood.Lead
+			}
+		}
+		if i > 0 && i <= 2 && f.Marks[hoodHelp] == i+1 {
+			q.Coda = d.Hood.After[i-1]
+		}
 		if i == 1 {
+			if f.Marks[hoodHelp] == 1 {
+				q.Description += " " + f.hoodOffer(d.Hood.Feed)
+			}
 			q.Description += " " + d.Clue[f.choirSupply()]
 			q.ReadyLine += " " + d.Report[f.choirSupply()]
 		}
@@ -256,6 +290,9 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 		} else {
 			s := f.choirStep(i, n)
 			q.To, q.Objective = s.Site, s.Task
+			if i == 0 && n == 1 {
+				f.hoodGuide(&q)
+			}
 		}
 		book = append(book, q)
 	}
@@ -298,7 +335,7 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 		}
 		return c
 	}
-	if f.cisternCard(site.ID, c, add) {
+	if f.cisternCard(site.ID, c, add) || f.hoodCard(site.ID, c, add) {
 		return c
 	}
 	i, n := f.choirCurrent(site.ID)
@@ -312,6 +349,19 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 	}
 	for k, label := range s.Choices {
 		add(fmt.Sprintf("%d:%d", n, k), label)
+	}
+	switch {
+	case i == 0 && n == 1 && f.Marks[hoodHelp] == 0:
+		add("hood:begin", d.Hood.Offer)
+	case i == 1 && n == 0 && f.Marks[hoodHelp] == 1:
+		if f.Marks[hoodStandby] == 1 {
+			add("assist:cancel", d.Hood.Cancel)
+		} else {
+			add("assist:feed", f.hoodOffer(d.Hood.Send))
+		}
+	case i == 2 && n == 0 && f.Marks[hoodHelp] == 1:
+		add("assist:west", d.Hood.Signal[0])
+		add("assist:east", d.Hood.Signal[1])
 	}
 	return c
 }
@@ -332,6 +382,10 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 		f.Progress.Message = f.place(dest).Name
 		return
 	}
+	if strings.HasPrefix(verb, "hood:") {
+		f.hoodReply(site, verb)
+		return
+	}
 	if strings.HasPrefix(verb, "cistern:") {
 		f.cisternReply(site, verb)
 		return
@@ -348,15 +402,48 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 		k = 1
 	}
 	switch {
+	case i == 0 && n == 1 && k == s.Correct:
+		delete(f.Marks, hoodTest)
+	case i == 1 && n == 0 && verb == "assist:feed" && f.Marks[hoodHelp] == 1:
+		f.Marks[hoodStandby] = 1
+		f.dirty = true
+		f.Progress.Message = d.Hood.Standby
+		return
+	case i == 1 && n == 0 && verb == "assist:cancel":
+		delete(f.Marks, hoodStandby)
+		f.dirty = true
+		f.Progress.Message = f.hoodOffer(d.Hood.Feed)
+		return
+	case i == 1 && n == 0 && f.Marks[hoodStandby] == 1 && f.Marks[hoodHelp] == 1 && k == s.Correct:
+		delete(f.Marks, hoodStandby)
+		f.Marks[hoodHelp] = 2
+		f.give(f.hoodSupply(), 1)
+		f.questItem(q.Event, 2)
+		f.Progress.Message = f.hoodOffer(d.Hood.Opened)
+		return
+	case i == 2 && n == 0 && strings.HasPrefix(verb, "assist:") && f.Marks[hoodHelp] == 1:
+		if (verb == "assist:west") != (f.Seed&1 == 0) {
+			f.Progress.Message = d.Hood.Wrong
+			return
+		}
+		f.Marks[hoodHelp] = 3
+		f.Marks[choirUntil] = int(math.Ceil(f.Elapsed*1000)) + 1000*d.Seconds
+		f.questItem(q.Event, 2)
+		f.Progress.Message = d.Hood.Waiting + " " + f.choirStep(i, 2).Task
+		return
 	case i == 2 && n == 1:
 		f.Marks[choirUntil] = int(math.Ceil(f.Elapsed*1000)) + 1000*d.Seconds
 	case i == 2 && n == 2:
 		if f.choirTime() == 0 {
 			if site == j.Steps[0].Site {
 				f.Marks[q.Event] = 1
+				if f.Marks[hoodHelp] == 3 {
+					f.Marks[hoodHelp] = 1
+					delete(f.Marks, q.Event)
+				}
 				delete(f.Marks, choirUntil)
 				f.dirty = true
-				f.Progress.Message = f.choirStep(i, 1).Task
+				f.Progress.Message = f.choirStep(i, f.progress(q)).Task
 			}
 			return
 		}

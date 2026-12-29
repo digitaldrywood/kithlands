@@ -21,6 +21,7 @@ var _stations: Script:
 			_stations = load("res://wild_stations.gd")
 		return _stations
 var sight_flags := {}
+var duct_wicks: Array[MeshInstance3D] = []
 var belay_loads := {}
 var _reeds := preload("res://wild_reed.gd").new()
 var coal_fire: Node3D
@@ -394,7 +395,7 @@ func _station(site: Dictionary) -> void:
 	if site.id.begins_with("toll_pier_rush_"):
 		_reeds.place(self, site)
 		return
-	if site.id.begins_with("toll_pier_") and site.id.get_slice_count("_") >= 4:
+	if site.id != "toll_pier_choir_tova" and site.id.begins_with("toll_pier_") and site.id.get_slice_count("_") >= 4:
 		var station: Script = _stations.PIERS.get(site.id.get_slice("_", 2))
 		if station:
 			station.place(self, site)
@@ -733,6 +734,14 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 		return
 	if not _initialized:
 		_initialize_land()
+	for strip in duct_wicks:
+		if strip.position.distance_squared_to(point) < 40. * 40.:
+			var phase := Time.get_ticks_msec() * .012 + strip.position.x * 5.
+			var draw := 2
+			if _progress.has("choir_wicks"):
+				draw = int(_progress.choir_wicks[0 if strip.position.x < 0. else 1])
+			var wave := 0. if still_apparatus else sin(phase) * .085 + sin(phase * .57) * .042
+			strip.rotation.x = 1.68 - draw * .39 + wave
 	if not _sound_bearing and _progress.has("bearing"):
 		_sound_bearing = preload("res://sound_bearing.gd").new()
 		add_child(_sound_bearing)
