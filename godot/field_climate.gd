@@ -360,6 +360,7 @@ func _soundscape(pos: Vector3, zone: String, sheltered: bool, front: String) -> 
 				air_db = -29.
 	if ambience == sound and air == weather_sound and air_db == weather_db and sheltered == indoors:
 		return
+	var previous := sound
 	indoors = sheltered
 	sound = ambience
 	weather_sound = air
@@ -367,12 +368,19 @@ func _soundscape(pos: Vector3, zone: String, sheltered: bool, front: String) -> 
 	if _ambience_pending:
 		return
 	var packs = get_tree().get_first_node_in_group("hero_packs")
-	if packs and packs.missing.has("ambience"):
+	var missing: bool = packs != null and packs.missing.has("ambience")
+	var crossing := (previous == "river" and sound == "grove") or (previous == "grove" and sound == "river")
+	if missing or (crossing and not players[sound].stream and players[sound].playback_type == AudioServer.PLAYBACK_TYPE_SAMPLE):
 		_ambience_pending = true
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
-		_request_ambience()
-		return
+		if missing:
+			_request_ambience()
+			return
+		await get_tree().process_frame
+		_ambience_pending = false
+		if not players[previous].playing:
+			return
 	_mix_ambience()
 
 

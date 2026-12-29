@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · River to grove · Party handoff
+
+In a browser replay, the first switch to Rook crossed from river to grove and peaked at 78.1 ms. Keeping the old loop active while the first two frames draw brought that to 57.5 ms. The other five switches peaked at 41.1 ms or less. No new audio assets. Headless mixer, mute, reversal, zone transition and retry tests passed. Rendered Mac timing remains open.
+
 ## December 29 · Coal Orchard · Brake the slate trolley
 
 In the private trial, test a trolley on the track the roof crew will use. Match the brake shoe to the lining or spend one iron to widen the stop. An overrun lets you try again from the yellow marker. Both directions, keyboard and tap movement, old saves, reload during coasting, Tova and the road checks passed. Moving the rails alongside the player and shifting two towers cleared the view of the wagon. See docs/proofs/expedition-slate-QCKCi6HK/slate.webp. The reward remains 680 XP.

@@ -39,6 +39,50 @@ class DelayedAmbience:
 		return attempts == 2
 
 
+func _check_vale_crossing() -> void:
+	var sky := SoundWeather.new()
+	root.add_child(sky)
+	var bank := Vector3(8, 0, 0)
+	for route in ["to_grove", "to_river", "reverse", "region", "stop", "native"]:
+		var climate := preload("res://field_climate.gd").new()
+		root.add_child(climate)
+		climate.setup(sky)
+		var from_grove: bool = route == "to_river"
+		climate._soundscape(bank if from_grove else Vector3.ZERO, "", false, "")
+		climate.fades[climate.sound].custom_step(1.7)
+		var current: AudioStreamPlayer = climate.players[climate.sound]
+		var incoming: AudioStreamPlayer = climate.players.river if from_grove else climate.players.grove
+		var previous := current.get_stream_playback()
+		if route != "native":
+			incoming.playback_type = AudioServer.PLAYBACK_TYPE_SAMPLE
+		climate._soundscape(Vector3.ZERO if from_grove else bank, "", false, "")
+		if route == "native":
+			check(incoming.playing and not climate._ambience_pending, "Stream playback must stay immediate")
+			climate.free()
+			continue
+		check(climate._ambience_pending and not incoming.stream, "Cold sample should wait for the handoff")
+		incoming.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
+		RenderingServer.frame_post_draw.emit()
+		check(not incoming.playing and current.get_stream_playback() == previous and current.volume_db > -11., "Ambience gap during handoff")
+		if route == "reverse":
+			climate._soundscape(Vector3.ZERO, "", false, "")
+		elif route == "region":
+			climate._soundscape(bank, "fenn", false, "Clear tide")
+		elif route == "stop":
+			current.stop()
+		AudioServer.set_bus_mute(0, true)
+		RenderingServer.frame_post_draw.emit()
+		await process_frame
+		check(not climate._ambience_pending and AudioServer.is_bus_mute(0), "Pending mix changed mute")
+		AudioServer.set_bus_mute(0, false)
+		check(incoming.playing == (route in ["to_grove", "to_river"]), "Stale mix at " + route)
+		check(climate.players.reef.playing == (route == "region"), "Wrong shore at " + route)
+		if route != "stop":
+			check(current.get_stream_playback() == previous, "Ambient loop interrupted before the new loop started")
+		climate.free()
+	sky.free()
+
+
 func _check_ambience_retry() -> void:
 	var packs := DelayedAmbience.new()
 	root.add_child(packs)
@@ -144,6 +188,7 @@ func check_shutdown(fx: Feedback, snapshot: Dictionary) -> void:
 
 func run() -> void:
 	_check_music_cache()
+	await _check_vale_crossing()
 	if "--ambience-retry" in OS.get_cmdline_user_args():
 		await _check_ambience_retry()
 		quit(int(failed))
