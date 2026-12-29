@@ -1,0 +1,65 @@
+{
+ "oven":"brin",
+ "areas":[{"id":"brin_trail_oven_0","name":"Council bake stand","story":"brin","x":-633,"z":4,"w":11,"d":9},{"id":"brin_trail_oven_1","name":"Bakers’ walk","story":"brin","x":-633,"z":24,"w":11,"d":14},{"id":"brin_trail_oven_2","name":"Night kitchen","story":"brin","x":-634,"z":35,"w":10,"d":12}],
+ "blocks":[],
+ "patrols":[],
+ "sites":[
+  {"id":"side_oven_oma","name":"Oma, night baker","kind":"side","prop":"npc","model":"Weaver","story":"brin","x":-631,"z":26},
+  {"id":"side_oven_tally","name":"Shift register","kind":"side","prop":"treasure","story":"brin","x":-633,"z":19},
+  {"id":"side_oven_cart","name":"Council bake stand","kind":"side","prop":"treasure","story":"brin","x":-635,"z":5},
+  {"id":"side_oven_hearth","name":"Night kitchen","kind":"side","prop":"treasure","story":"brin","x":-634,"z":35},
+  {"id":"side_oven_cooper","name":"Fenna, barrel maker","kind":"side","prop":"npc","model":"Trader","x":-16,"z":234},
+  {"id":"side_oven_stump","name":"Fallen ash","kind":"side","prop":"treasure","x":55,"z":239},
+  {"id":"side_oven_steam","name":"Bending vat","kind":"side","prop":"treasure","x":58,"z":268},
+  {"id":"side_oven_jig","name":"Cooper’s jig","kind":"side","prop":"treasure","x":-56,"z":237},
+  {"id":"side_oven_sweep","name":"Pev, flue sweep","kind":"side","prop":"npc","model":"Miner","x":17,"z":318},
+  {"id":"side_oven_stack","name":"Abandoned stack","kind":"side","prop":"treasure","x":-60,"z":318},
+  {"id":"side_oven_lintel","name":"Kiln arch","kind":"side","prop":"treasure","x":67,"z":323},
+  {"id":"side_oven_draft","name":"Smoke hood","kind":"side","prop":"treasure","x":21,"z":329}
+ ],
+ "project":{
+  "id":"side_oven","name":"The Cook Eats First","level":9,"xp":86,"host":"side_oven_oma","previous":"side_freight",
+  "hook":"Nim’s pies made it across on your cart. She didn’t get one. Yesterday I found Jit asleep with his head on a sack of meal. I want a second oven, and I want the press crew to spell us at the fire.",
+  "goal":"Settle the relief vote. Choose a travelling oven from Hartwood or a night kitchen from Sootscar. Build it at Splitstone and fit six pans into three bakes.",
+  "reward":"Daily food at the oven you build",
+  "finish":"Jit’s sitting down. Leave him be till he’s licked the plate.",
+  "votes":[
+   {"site":"side_oven_tally","task":"Settle the open vote on relief cooks","line":"The press crew put up five hands for relief and four against. Fenrick has struck off two of the five for having flour on their cuffs. He says they’re cooks. Nim knows both by name. They hauled sacks before the vote.","choices":["Strike their votes","Call the two up to show their press badges"],"correct":1,"hint":"Flour washes off. Ask for the badges."},
+   {"site":"side_oven_tally","task":"Settle the screened vote on relief cooks","line":"Five warm coppers for relief, four cold against. Fenrick wants the five names so he can put them on kitchen duty. Nim has the blank duty roll under her coat.","choices":["Seal the vote and post a separate duty roll","Open the screen for Fenrick"],"hint":"Let the press crew sign for shifts without giving up their votes."}
+  ],
+  "choose":{"site":"side_oven_tally","task":"Choose a permanent kitchen","line":"The first relief cook signs with a thumbprint in flour. You have iron for one oven. A light cart feeds both banks by day. A stone hearth holds heat for the night crew.","choices":["Hartwood cart · 2 apple rings daily","Sootscar hearth · 1 squash cake daily"],"hint":"Choose one kitchen for Splitstone."},
+  "trays":["bun","loaf","pie"],
+  "remaining":"Left to place: %d buns, %d loaves, %d pies.",
+  "retry":"That layout won’t fit. All six pans are back on the board.",
+  "full":"Both shifts have a hot meal.",
+  "closed":"Next batch at dawn",
+  "plans":[
+   {
+    "road":[
+     {"site":"side_oven_cooper","task":"Find Fenna in Hartwood via the Far Roads ferry and Candlefen","line":"A baker came here once with a wheel that had caught fire. Let’s keep the ash for the wheels and hang your iron oven clear of the wood. Take a strip along the grain from the windfall east of here.","choices":["Borrow Fenna’s splitting knife"]},
+     {"site":"side_oven_stump","task":"Split the fallen ash east of Fenna","line":"The dark grain runs straight up the trunk, then curls around an old knot. Water beads in the cut. There’s room for one pair of rims below the knot.","choices":["Cut two circles across the trunk","Split two long lengths below the knot"],"correct":1,"hint":"Follow the grain so the strip can bend without breaking."},
+     {"site":"side_oven_steam","task":"Soften the ash in the southern vat","line":"One strip still carries the knot’s edge. The lad at the vat offers you a third strip if you’ll leave him the offcut. He carves little ducks from the knots.","choices":["Trade the weak strip and steam the pair","Bend the knot over the rim"],"hint":"A hard knot will crack when you bend the rim."},
+     {"site":"side_oven_jig","task":"Bend two rims at the west jig","line":"The jig has two settings. The narrow hoop fits through the lodge doorway with a finger to spare. The broad hoop leaves a lovely wide base and won’t get past the door.","choices":["Bend two broad hoops","Bend two narrow hoops"],"correct":1,"hint":"The cart must fit the lodge door."}
+    ],
+    "assemble":{"site":"side_oven_cart","task":"Cross the lodge bridge and fit the cart on the council bank","line":"Fenna sent long iron hooks and a note. ‘I can make more wheels. I’d rather you kept these.’ There’s a gap between the rims for the iron firebox.","choices":["Suspend the box from the hooks","Rest the box on the ash frame"],"hint":"Leave air between the iron and the wood."},
+    "batches":[4,4,4],
+    "bake":{"site":"side_oven_cart","task":"Fill each rack exactly · bake","line":"Plan three loads of four spaces each. An extra or oversized pan clears the board. Try a pie beside a bun.","choices":["Bun · 1 space","Loaf · 2 spaces","Pie · 3 spaces"],"hint":"Fill each four-space rack."},
+    "finish":"Nim got her pie on the first run. I’ve tied two bags of apple rings under the cart on the council bank. Take a pair each dawn.",
+    "item":"cider_rings","quantity":2,"collect":"Take two bags of apple rings","served":"Nim saved two bags of honeyed apple rings for you."
+   },
+   {
+    "road":[
+     {"site":"side_oven_sweep","task":"Find Pev in Sootscar via the Far Roads, Candlefen and Hartwood","line":"You can have the old west stack. Save the bricks from the cool end. Tap them first. A good one rings so sweetly my boy keeps a row of them to play tunes on.","choices":["Borrow Pev’s hammer"]},
+     {"site":"side_oven_stack","task":"Sound the bricks in the west stack","line":"The black row crumbles. The middle row answers with a dull thud. The top row chimes clear down to the ferry.","choices":["Salvage the middle row","Salvage the top row"],"correct":1,"hint":"Pev listens for a clear ringing note."},
+     {"site":"side_oven_lintel","task":"Examine the eastern kiln arch","line":"The arch still stands. It narrows toward the top, where one wedge sits between the two sides. On a low shelf someone has laid spare shapes in order, wide ends up.","choices":["Copy the arch and take a spare wedge","Pry out the middle stone"],"hint":"Leave the standing arch intact. Copy the spare pieces."},
+     {"site":"side_oven_draft","task":"Trace the smoke at Pev’s hood","line":"Pev has hung white wool over the three vents. The north strand lies still. The south one flutters into your face. The middle one streams up the chimney.","choices":["Copy the south vent","Copy the middle vent","Copy the north vent"],"correct":1,"hint":"Follow the strand that lifts away from the kitchen."}
+    ],
+    "assemble":{"site":"side_oven_hearth","task":"Set the arch in the lodge night kitchen","line":"The press hands have laid the ringing bricks. One space remains at the crown of the arch. Pev tucked a sketch of the spare shelf into your coat.","choices":["Set the wedge narrow end up","Set the wedge wide end up"],"correct":1,"hint":"Match the spare shelf, wide end up."},
+    "batches":[6,4,2],
+    "bake":{"site":"side_oven_hearth","task":"Spend the remaining heat · bake","line":"Plan six heat marks, then four, then two as the coals cool. An extra or oversized pan clears the board. Save a loaf for last.","choices":["Bun · 1 heat","Loaf · 2 heat","Pie · 3 heat"],"hint":"Use exactly six, four and two heat marks."},
+    "finish":"The night crew sent a plate down to Nim. There’s a squash cake for you in the lodge kitchen each dawn. Mind the hot syrup.",
+    "item":"squash_cakes","quantity":1,"collect":"Take a warm squash cake","served":"Oma packed a warm squash cake for you."
+   }
+  ]
+ }
+}

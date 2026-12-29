@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · H04.11 · The Cook Eats First
+
+Brin can commission a travelling oven from Hartwood or a night kitchen from Sootscar. Each uses a different six-pan puzzle. [Baking and daily meals](proofs/expedition-pressoven-J5e2aiqb/pans.webp). In the first browser run the kitchen shared a prompt with camp, so pressing F rested the party. Moving it south put the oven first. Both earned saves now select the correct meal and F delivered apple rings or a squash cake in the browser. TestEarnedOven passed the original fresh journeys and the corrected earned replays. There are 402 checked briefs.
+
 ## December 28 · Vell’s closing strike
 
 Vell now warns about the wound before the press comes down. In the [browser fight](proofs/expedition-lastpress-820j8gjj/counter.webp) the portrait click took Rowan into range and key 2 guarded the party before impact. Standing still and attacking through the warning dropped the earned trio to 10% health, down from 28%. Dodging without counters held at 63% and active play at 78%. TestSaltMintClosingStrike checked movement, guarding, interruption and standing still on both valve routes. The solo route passed with a low of 29%.

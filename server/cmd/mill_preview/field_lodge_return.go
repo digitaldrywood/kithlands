@@ -54,7 +54,10 @@ func (f *fieldSession) initLodgeReturn(dir string) error {
 	}
 	h.guide = h.marker
 	h.resolve = h.strike
-	return f.addHomelandElite(d.Home, a.Previous, &h.homelandElite)
+	if err := f.addHomelandElite(d.Home, a.Previous, &h.homelandElite); err != nil {
+		return err
+	}
+	return f.initOven(dir, a.ID)
 }
 func (a *freightDef) duration(f *fieldSession) float64 {
 	if f.done(a.ID) {

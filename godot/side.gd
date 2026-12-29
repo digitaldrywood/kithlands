@@ -17,6 +17,7 @@ const GROUPS := {
 	"salt": preload("res://side_cloister.gd"),
 	"alarm": preload("res://side_weir_return.gd"),
 	"cup": preload("res://side_orchard_return.gd"),
+	"oven": preload("res://side_oven.gd"),
 	"bloom": preload("res://side_moth.gd"),
 	"pear": preload("res://side_garden_return.gd"),
 	"freight": preload("res://side_lodge_return.gd"),

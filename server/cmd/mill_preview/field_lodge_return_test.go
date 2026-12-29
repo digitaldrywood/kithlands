@@ -116,7 +116,7 @@ func dissentFight(c *campaign, wipe bool) {
 		c.fail("counter reverted after revisit")
 	}
 }
-func TestPilotLodgeReturn(t *testing.T) {
+func pilotFirstCart(t *testing.T, rule int) *pilgrimage {
 	p := sideFounder(t, "brin", "ward", pilotPlumbRoute)
 	c := p.campaign
 	pilotTin(c)
@@ -132,7 +132,7 @@ func TestPilotLodgeReturn(t *testing.T) {
 	p.visit("camp")
 	pilotToll(c, tollCrew)
 	c.turn("story:visit:brin:quorum_sight")
-	pilotQuorum(c, 2)
+	pilotQuorum(c, rule)
 	pilotRamp(c)
 	c.turn("story:leave")
 	p.refit()
@@ -142,9 +142,15 @@ func TestPilotLodgeReturn(t *testing.T) {
 	p.route("amber_return", "hermit", "quest:vesper", "quest:queen", "market", "buy:flax", "bench", "make:quest_cloth", "farmer", "quest:cloth")
 	p.visit("camp")
 	p.checkpoint("Lodge invitation")
-	freightTrip(c, 2, false)
+	freightTrip(c, rule, false)
 	c.turn("story:leave")
 	p.checkpoint("First cart")
+	return p
+}
+
+func TestPilotLodgeReturn(t *testing.T) {
+	p := pilotFirstCart(t, 2)
+	c := p.campaign
 	if c.v.Level < 10 {
 		p.patrolQuests("")
 		p.visit("camp")

@@ -86,6 +86,7 @@ Carver Tarn’s council table rings when nobody touches it. Find the source, get
 | H04.08 | 5 | Stone Offcuts | Arrange rejected stone wedges into a level access ramp at the lodge entrance. | A permanent ramp and two silver |
 | H04.09 | 8 | The First Cart Across | Return with a quarry bearing. Fit the bridge roller and push a test cart over the span. | A working freight crossing bearing the council’s chosen seal |
 | H04.10 | 10 | The Brass Dissenter | Challenge the old tally automaton. Redirect its charge into two counterweights and strike the exposed governor. | A moving brass counter for the lodge |
+| H04.11 | 9 | The Cook Eats First | Settle the night shift vote, build a travelling oven with Hartwood’s cooper or a kitchen with Sootscar’s sweep and fit six pans into three bakes. | 86 XP and a daily choice determined by the oven, two bags of apple rings or a squash cake. |
 
 ## H05 · Kest · Skyrill Birdfolk · The High Pines
 
