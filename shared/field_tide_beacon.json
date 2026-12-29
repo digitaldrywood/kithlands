@@ -1,8 +1,8 @@
 {
  "tide_beacon":"fenn",
  "areas":[
-  {"id":"fenn_trail_beacon_0","story":"fenn","name":"Pilots’ walk","x":-836,"z":5,"w":14,"d":7},
-  {"id":"fenn_trail_beacon_1","story":"fenn","name":"The Shutter Wall","x":-840,"z":38,"w":6,"d":70,"trail_label":true},
+  {"id":"fenn_trail_beacon_0","story":"fenn","name":"Pilots’ walk","x":-836,"z":6.25,"w":14,"d":4.5},
+  {"id":"fenn_trail_beacon_1","story":"fenn","name":"The Shutter Wall","x":-840,"z":38.5,"w":6,"d":69,"trail_label":true},
   {"id":"fenn_trail_beacon_2","story":"fenn","name":"West landing","x":-840,"z":14,"w":10,"d":13},
   {"id":"fenn_trail_beacon_3","story":"fenn","name":"East landing","x":-775,"z":15,"w":8,"d":9},
   {"id":"fenn_trail_beacon_4","story":"fenn","name":"Refuge pier","x":-840,"z":69,"w":9,"d":9},
