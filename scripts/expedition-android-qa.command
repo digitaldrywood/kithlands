@@ -222,7 +222,6 @@ stage() {
 }
 stage import --import
 stage terrain --script "$root/scripts/terrain_export.gd"
-sed -i '' 's@assets/region_ground.glb@assets/valley_tiles.scn@' "$game/region.gd"
 stage compile --check-only --script res://expedition.gd
 stage export --export-debug Android "$work/client.apk"
 verify_editor "$work/Godot.app"

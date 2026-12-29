@@ -12,6 +12,7 @@ const ORIGINS := "res://assets/region_origins.glb"
 const BASE := "res://assets/origin_base.scn"
 const VAULT := preload("res://assets/region_vault.glb")
 const LAND := preload("res://homeland_terrain.gd")
+const VALLEY_TILES := "res://assets/valley_tiles.scn"
 const EARTH := "res://assets/region_ground.glb"
 const VALE_APPROACH := preload("res://world_packs.gd").VALE_APPROACH
 const VALE_SCENERY := 190.
@@ -1024,7 +1025,7 @@ func _shade_village(dt: float) -> void:
 func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 	_approach_vault(point.x)
 	if not _vale_ground and absf(point.x) <= VALE_APPROACH:
-		var terrain := load(EARTH) as PackedScene
+		var terrain := load(VALLEY_TILES if ResourceLoader.exists(VALLEY_TILES) else EARTH) as PackedScene
 		_vale_ground = terrain.instantiate()
 		add_child(_vale_ground)
 		for mesh in _vale_ground.find_children("*", "MeshInstance3D", true, false):

@@ -151,7 +151,6 @@ elif [[ "${FIELD_PACKS:-1}" == 1 ]]; then
   sed -i '' 's@exclude_filter="@exclude_filter="assets/wardrobe.glb,assets/career_mantles.glb,assets/civic.glb,@' "$out/game/export_presets.cfg"
 fi
 godot --headless --path "$out/game" --script "$PWD/scripts/terrain_export.gd"
-sed -i '' 's@assets/region_ground.glb@assets/valley_tiles.scn@' "$out/game/region.gd"
 # Godot 4.7 may exit successfully even when a nested preload failed.
 # Check the staged entry point before launching a server or signing an app.
 for script in expedition region frontier wilderness; do

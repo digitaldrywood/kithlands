@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Vale terrain on reload
+
+An incremental pack loaded the starter island successfully but repeatedly requested an excluded terrain model in the Vale. The renderer now picks the packed tiles when present, including when a script is refreshed after staging. [Old Mill at level 15](proofs/expedition-vale-ybavjO2w/tiles.webp) loaded from the Logging pilot without resource errors. Both export scripts passed bash syntax checks. Android device verification remains open.
+
 ## December 28 · White Howl pursuit
 
 Two earned solo attempts lost White Howl at 101 and 113 of 649 HP when a dodge crossed the pursuit boundary. The solo hint now favors clear exits that retain attack range. The same save cleared the hunt and turned it in after 92.4 simulated seconds with a low of 41% HP. TestDodgeExitWhiteHowl verified an intentional retreat still resets the boss and permits another pull. Active and idle controls retained the same enemy stats.
