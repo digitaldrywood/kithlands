@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Ragtooth and Old Caskjaw · make the first bite avoidable
+
+Adjusted both creatures’ aim so an approaching player must react to the [opening attacks](proofs/expedition-openers-iJsjR1e4/wounds.webp). In automated comparisons, standing still cost 141 damage against Ragtooth and 159 against Old Caskjaw. Sidestepping reduced those totals to 59 and 71, interrupting to 13 and 16. The multi-zone replay and opening wound checks passed. Old Caskjaw remains in the private trial.
+
 ## December 29 · Patrol wounds · forecast and impact
 
 Ordinary opening attacks were missing wound effects in both the incoming damage forecast and actual impact. TestPatrolOpeningWound covered Vapour lock, Latch on and the Sieve attack. The twelve cases verified that a direct hit reduces healing for four seconds while guarding, dodging or interrupting prevents the wound. The four earlier full-suite failures passed again alongside these controls. Further multi-zone replays are running.

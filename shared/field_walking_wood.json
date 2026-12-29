@@ -140,7 +140,7 @@
   {"id":"toll_pier_wood_shade","name":"Shade leaf","x":-17,"z":1728,"kind":"toll","wild":true,"prop":"Reeds"},
   {"id":"toll_pier_wood_glint","name":"Glint leaf","x":34,"z":1728,"kind":"toll","wild":true,"prop":"Reeds"}
  ],
- "patrols":[{"id":"old_caskjaw","name":"Old Caskjaw","x":76,"z":1866,"to_x":78,"to_z":1869,"kind":"wolf","level":20,"bonusHP":655,"livery":"915748","opener":{"name":"Stave splitter","warning":"Clear the splintered boards.","windup":2.15,"reach":6,"radius":2.7,"impact":18,"recovery":1.4,"woundOnHit":true}},
+ "patrols":[{"id":"old_caskjaw","name":"Old Caskjaw","aimInside":1.2,"x":76,"z":1866,"to_x":78,"to_z":1869,"kind":"wolf","level":20,"bonusHP":655,"livery":"915748","opener":{"name":"Stave splitter","warning":"Block or sidestep the splinters. A cut slows healing.","windup":2.15,"reach":6,"radius":2.7,"impact":18,"recovery":1.4,"woundOnHit":true}},
   {"id":"bell_pip","name":"Glasswing","kind":"bat","livery":"db9b44","x":-73,"z":1752,"to_x":-74,"to_z":1753,"level":20,"bonusHP":115,"opener":{"name":"Window rattle","warning":"Step clear of the rattling glass or interrupt Glasswing.","reach":7,"windup":2.4,"radius":2.6,"impact":12,"recovery":1.6}},
   {"id":"brass_roarer","name":"Brassmouth","kind":"bat","livery":"edb04c","x":-80,"z":1743,"to_x":-81,"to_z":1744,"level":20,"bonusHP":1595,"group":"west_bell","assistRange":11},
   {"id":"clapper_hound","name":"Clapper hound","kind":"wolf","livery":"714a6a","x":-82,"z":1745,"to_x":-83,"to_z":1746,"level":20,"bonusHP":123,"group":"west_bell","assistRange":11},
