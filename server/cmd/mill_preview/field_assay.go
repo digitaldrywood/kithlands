@@ -8,6 +8,7 @@ import (
 )
 
 type assayDef struct {
+	Float                                               tavFloat
 	Home                                                string `json:"abandoned_mint"`
 	Host, Profession, Trait, Enemy, Floats, Sinks, Cold string
 	Cool, Insulated                                     float64
@@ -35,7 +36,7 @@ func (f *fieldSession) initAssay(dir string) error {
 	if err := f.loadLocalJobs(dir, "assay", "abandoned_mint", d); err != nil {
 		return err
 	}
-	if len(d.Tags) != 5 || d.Cool <= 0 || d.Insulated < d.Cool || d.Profession == "" || d.Trait == "" || d.Floats == "" || d.Sinks == "" || d.Cold == "" {
+	if !d.Float.valid() || len(d.Tags) != 5 || d.Cool <= 0 || d.Insulated < d.Cool || d.Profession == "" || d.Trait == "" || d.Floats == "" || d.Sinks == "" || d.Cold == "" {
 		return fmt.Errorf("incomplete offering table for %q", d.Home)
 	}
 	return f.assayJobs().checkStops([]jobPrompt{d.Rack, d.Basin, d.Report, d.Tray, d.Stove, d.Seal, d.Gong, d.Cache}, d.Enemy)
@@ -45,12 +46,39 @@ func (f *fieldSession) assayJobs() homelandJobs {
 	return homelandJobs{f: f, kind: "assay", home: d.Home, host: d.Host, quests: d.Quests, task: f.assayTask, notes: f.assayNotes, detail: f.assayDetail}
 }
 
-func (f *fieldSession) assayPin(id string) bool                   { return f.assayJobs().canPin(id) }
-func (f *fieldSession) assayHosts(hosts map[string]string)        { f.assayJobs().hosts(hosts) }
-func (f *fieldSession) assayOption(site fieldSite) (option, bool) { return f.assayJobs().option(site) }
-func (f *fieldSession) visitAssay(site fieldSite)                 { f.assayJobs().visit(site) }
-func (f *fieldSession) assayCard() *councilCard                   { return f.assayJobs().card() }
+func (f *fieldSession) assayPin(id string) bool            { return f.assayJobs().canPin(id) }
+func (f *fieldSession) assayHosts(hosts map[string]string) { f.assayJobs().hosts(hosts) }
+func (f *fieldSession) assayOption(site fieldSite) (option, bool) {
+	if label := f.tavPrompt(site); label != "" {
+		return option{ID: site.ID, Label: label}, true
+	}
+	return f.assayJobs().option(site)
+}
+func (f *fieldSession) visitAssay(site fieldSite) {
+	if _, ok := f.assayOption(site); !ok || f.inBattle() || !f.near(site) {
+		return
+	}
+	f.detourHost = site.ID
+	f.events = append(f.events, fieldEvent{Kind: "council", Target: site.ID})
+}
+func (f *fieldSession) assayCard() *councilCard {
+	if c := f.tavCard(); c != nil {
+		return c
+	}
+	j := f.assayJobs()
+	c := j.card()
+	if c != nil && f.detourHost == f.assay.Host && f.Marks[tavReady] == 0 {
+		if q := j.next(); q == nil || q.ID == "assay_tin" && j.step(q, f.detourHost).mode == "finish" {
+			c.Question = f.tavLead()
+		}
+	}
+	return c
+}
 func (f *fieldSession) assayReply(c *councilCard, action string) {
+	if strings.HasPrefix(action, "reply:assay:tav:") {
+		f.tavReply(action)
+		return
+	}
 	f.assayJobs().reply(c, action, f.advanceAssay)
 }
 func (f *fieldSession) pendingAssay(home string) *journalEntry { return f.assayJobs().pending(home) }
@@ -64,12 +92,16 @@ func (f *fieldSession) assayFrame(frame *fieldFrame) {
 	f.assayJobs().appendRows(frame)
 }
 
+func (f *fieldSession) hollowOfferings() int {
+	first := int(uint64(f.Seed) % 5)
+	second := (first + 1 + int(uint64(f.Seed)/5%4)) % 5
+	return 1<<first | 1<<second
+}
+
 func (f *fieldSession) assayState() assayView {
 	d := &f.assay
 	v := assayView{Collected: f.Marks["assay_collected"] > 0, Tested: f.Marks["assay_tested"], SetAside: f.Marks["assay_aside"], Tray: f.Marks["assay_insulated"] > 0, Exposed: f.Marks["assay_exposed"] > 0, Rung: f.Marks["assay_rung"] > 0, Defeated: f.Marks["assay_defeated"] > 0, Recovered: f.Marks["assay_recovered"] > 0, Returned: f.done(d.Quests[2].ID)}
-	first := int(uint64(f.Seed) % 5)
-	second := (first + 1 + int(uint64(f.Seed)/5%4)) % 5
-	v.Floating = v.Tested & (1<<first | 1<<second)
+	v.Floating = v.Tested & f.hollowOfferings()
 	v.WarmLeft = max(0, f.Refill[d.Stove.Site]-f.Elapsed)
 	v.Warm = v.WarmLeft > 0
 	return v

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Tav’s float · Bell Chamber
+
+After The Sound of Tin, [take a hollow offering to Tav](proofs/expedition-tav-ZIYPZxxQ/float.webp). Trim it, try the basin and correct a bad cut. The Wick Thief decision gives a forecast or wax drag on Vale second bites. It costs no coins and pays no XP. Two fresh Sol routes reached a second bite in 167.4 and 174.6 simulated seconds. Brin recruiting Sol took 289.2 seconds. TestTavFloat, TestTavLegacy, TestTavDrag, Assay returns, Fishing lesson and Fry safety passed.
+
 ## December 29 · Market frame cost · comparison on M1 Max
 
 The frame builder skips merchant pricing for materials the player neither holds nor sees for sale, and looks up an item without copying each preceding record. Three alternating BenchmarkFieldFrame/simulate measurements per version moved from a median of 1.630 to 1.543 ms per server step. The serialized market view matched byte for byte on eight merchant, rest, forge and craft frames across earned solo and trio saves. Trade, supply, bag, vendor and shop reload tests passed. A separate site lookup experiment failed to improve step time and was discarded. No client FPS gain is claimed.

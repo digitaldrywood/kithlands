@@ -168,7 +168,7 @@ Bell keeper Vos keeps receiving gold offerings that float. Find what the gold co
 |---|---:|---|---|---|
 | H09.01 | 1 | Gold That Floats | Place five offerings in the assay basin and set aside the two that rise. Show their matching stamps to Vos. | Two rations and the assay key |
 | H09.02 | 2 | Wax Under the Rim | Warm the false offerings in the kitchen. Deliver the cup and read the maker’s mark under the wax. | Two filings and a novice’s stamped token |
-| H09.03 | 3 | The Sound of Tin | Ring the hollow offering at the abandoned mint. Defeat the gilded scavenger and recover the novices’ real donation. | The real gold goes on display and the accused novice returns |
+| H09.03 | 3 | The Sound of Tin | Ring the hollow offering at the abandoned mint. Defeat the gilded scavenger and recover the novices’ real donation. | The real gold goes on display. Tav helps turn the hollow offering into a float for Vale second bites. |
 | H09.04 | 4 | A Debt Paid in Hours | Interview a cook and a sick veteran. Record how many shifts the novice worked on the veteran’s behalf. | Two bowls of mill soup |
 | H09.05 | 5 | The Cost of a Seat | Reopen the seized mint under guard. Strike a labor token and compare its weight to a veteran’s coin. | A fitted stamped ring |
 | H09.06 | 6 | What the Table Takes | Present the hours and the coin. Have the order recognize service through a common meal or a repair crew. | A communal table or staffed repair stall opens in the courtyard |

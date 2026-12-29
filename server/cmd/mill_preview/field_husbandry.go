@@ -24,6 +24,7 @@ type husbandryBook struct {
 	Rotation       int
 }
 type lineRun struct {
+	WickUsed                           bool `json:"wick_used,omitempty"`
 	Survey                             bool `json:"survey,omitempty"`
 	GlassUsed                          bool `json:"glass_used,omitempty"`
 	Turn, Offset, Step, Tension, Marks int
@@ -141,11 +142,15 @@ func (f *fieldSession) drawLine(id string, turn int, op string) {
 			}
 			return
 		}
+		corrected := f.adjustWick(&r)
 		if r.Tension >= 3 && r.Tension <= 5 {
 			r.Marks++
 		}
 		f.Lines[id] = r
 		f.Progress.Message = fmt.Sprintf("Line tension %d • Steady pulls %d / %d", r.Tension, min(r.Marks, w.Marks), w.Marks)
+		if corrected {
+			f.Progress.Message = f.assay.Float.Correct + " " + f.Progress.Message
+		}
 		return
 	}
 	item := f.economy.Nodes[id].Item
@@ -307,6 +312,7 @@ func (f *fieldSession) husbandryFrame(v *fieldFrame) {
 				c.First = fmt.Sprintf("Reel +2   (to %d)", r.Tension+c.Pull+2)
 				c.Second = fmt.Sprintf("Ease −2   (to %d)", r.Tension+c.Pull-2)
 				c.Detail = fmt.Sprintf("Keep tension between 1 and 7. Reach the middle (3–5) on %d pulls for an opal scale on release.", w.Marks)
+				f.tavGuide(r, w, &c)
 				f.fryGuide(id, r, &c)
 			} else {
 				c.First = fmt.Sprintf("Land ×%d", w.Land)

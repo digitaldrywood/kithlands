@@ -1,5 +1,26 @@
 {
  "abandoned_mint":"sol","host":"assay_board","profession":"Cooking","trait":"Iron hide","enemy":"assay_scavenger",
+ "float":{
+  "title":"The price of a bite","name":"Tav","lead":"Optional · Tav has the two hollow offerings at the stamp bench west of the table.",
+  "wait":"Tav wants to hear how Sol settled things with the Wick Thief before he cuts the tin.",
+  "start":"Make a float with Tav","test":"Trim Tav’s float in the basin","again":"Ask Tav about the float",
+  "pick":"“I’d have thrown these straight in the furnace. Then my little sister asked if we could take them fishing. She’s got a better head for money than I have. Pick one. We’ll keep the other for her.”",
+  "make":"Shape the %s shell","carry":"Take the %s float east to the assay basin. The red shoulder should sit just under the water, with the white tip clear.",
+  "goal":"Set the red shoulder just under water. Leave the white tip in sight.",
+  "tune":["The %s rolls on its side. Even the red shoulder rides above the surface.","The %s stands upright, then sinks until the white tip disappears."],
+  "trim":["Crimp a little tin under the keel","File a little tin off the keel"],
+  "retry":["It rolls even further. Tav replaces the shaving. “Try putting the weight down low.”","A few bubbles rise. Tav fishes it out with a spoon. “She’s sitting too deep already.”"],
+  "thanks":"“There. See that white fleck? Even I could spot that from shore. If you’re going past the Vale, try it there. My sister wants to know what you catch.”",
+  "lessons":[
+   "“The Wick Thief showed me how you taught him the harbour call. I cut two little flags from his pattern. One tells you what the fish is doing, the other tells you what’s coming.”",
+   "“We teased a strand out of one of the wicks you brought back. I wound it round the eye. Give that a tug. Feel it slip just a little, then catch?”"
+  ],
+  "effects":[
+   "Vale second bites · The signal float shows the following pull as well as the current one.",
+   "Vale second bites · Once per line, the wick nudges a pull ending at 2 or 6 into the steady band."
+  ],
+  "forecast":"Tav’s flag · Following pull %+d","ready":"Tav’s wick · One correction ready","used":"Tav’s wick · Correction used","correct":"Tav’s wick steadies the line."
+ },
  "cool":60,"insulated":90,
  "areas":[
   {"id":"sol_trail_assay_0","story":"sol","name":"Founders’ walk","x":-1088,"z":28,"w":4,"d":10},
