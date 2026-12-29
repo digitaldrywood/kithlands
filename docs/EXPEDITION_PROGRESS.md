@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Keep class directions inside Saltglass
+
+The tracker replaced two local objectives with a ferry back to Saffron Quay. TestEarnedWatchWhistle exposed this on a solo retry and Chromium reproduced it with a trio. Route the ward and whistle to Saltglass. Verified the [ward chest and boot rack](proofs/expedition-directions-DSz5RVe4/local.webp) with local directions on existing saves in Chromium. TestEarnedGlassWard passed solo and trio with exact objective checks. The whistle replay is tracked separately.
+
 ## December 29 · Pick posed wings without rebuilding the index
 
 Preserve mesh indices when preparing wing hit tests. First Mill Bat spawn fell from 12.45 to 6.72 ms on the native CPU and 15.8 to 8.4 ms in Chromium. The headless picker verified reconstructed triangles, desktop and touch projection from three angles and 720 dialogue camera positions. The loot pose check passed ten families and 960 ramp drops. Verified saved Chromium arrival and reload. Old Mill approach still has separate shader and sound stalls.

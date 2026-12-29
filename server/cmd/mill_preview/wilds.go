@@ -787,7 +787,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		if f.basinDirection(q, pos) || f.woodDirection(q, pos) || f.shelfDirection(q, pos) || f.shoalDirection(q, pos) || f.coalDirection(q, pos) || f.mintDirection(q, pos) {
 			continue
 		}
-		if strings.HasPrefix(q.ID, "salt_") {
+		if strings.HasPrefix(q.ID, "salt_") || strings.HasPrefix(q.ID, "glass_ward_") || strings.HasPrefix(q.ID, "glass_whistle_") {
 			q.Region = f.almanac.Places["reach"].Name
 			q.Local = f.wild.Reach.inside(pos)
 			if !q.Local {

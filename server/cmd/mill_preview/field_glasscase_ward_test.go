@@ -93,6 +93,9 @@ func pilotGlassWard(p *pilgrimage, save func(string)) {
 	q := w.quest(c.f, base)
 	start, gold, xp := c.f.Elapsed, c.f.Gold, c.f.Progress.XP
 	c.acceptQuest(q.ID)
+	if row := c.utilityRow(q.ID); !row.Local || row.Objective != q.Objective {
+		c.fail("incorrect local directions " + row.Objective)
+	}
 	c.visit(q.To)
 	if c.v.Council == nil || !strings.Contains(c.v.Council.Clue, "HP") {
 		c.fail("no chart")
