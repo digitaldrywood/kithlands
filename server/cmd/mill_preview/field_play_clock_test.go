@@ -114,3 +114,20 @@ func TestPlayClockOutcomes(t *testing.T) {
 		t.Fatal(dst.String())
 	}
 }
+
+func TestPlayClockRecovery(t *testing.T) {
+	var dst strings.Builder
+	p := newPlayClock(&dst, "manual")
+	f := fieldFrame{Party: []fieldMember{{}}, Level: 8}
+	for second := 0; second <= 18; second++ {
+		cmd := fieldCommand{}
+		if second == 0 {
+			cmd.Action = "consume:ration"
+		}
+		p.observe(time.Unix(int64(second), 0), cmd, &f, "cleave", playTotals{recovering: second < 8})
+	}
+	p.pause()
+	if strings.Count(dst.String(), "play mode=") != 1 || !strings.Contains(dst.String(), "active_ms=8000 combat_ms=0 travel_ms=0") || !strings.Contains(dst.String(), "recovery_ms=8000") {
+		t.Fatal(dst.String())
+	}
+}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Play clock · count meals and bandages
+
+The optional clock previously applied its three-second idle cutoff even while eating. It now includes active supply use in active_ms and outputs the subset as recovery_ms. TestPlayClockRecovery verifies that an eight-second meal followed by ten seconds idle records exactly eight seconds. TestPlayClock, menu polling, outcome attribution, supply and secondary progression checks passed. No historical logs were relabeled. Both local builds passed startup and reload checks through 2e602d744 before this measurement change.
+
 ## December 29 · CL09.3–12.3 · protect the patient’s cast window
 
 Auto companions now leave the current practice cast for the healer unless it will kill someone. Manual Daze remains available. Verified the [patient names and skill prompts](proofs/expedition-triage-gGG03IHo/lessons.webp) for all four classes in Chromium. The first TestEarnedWagon trio failed a centisecond comparison after reload. After rounding the measurement, all eight earned solo and Auto runs across TestEarnedWagon, TestEarnedSeedlings, TestEarnedDivers and TestEarnedWitness passed. The largest imbalance remains solo Field Alchemist, which dipped to 2% health over 243.6 simulated seconds. The Springkeeper trio stayed at 100%. These private lessons still need player testing.

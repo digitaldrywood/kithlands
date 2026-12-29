@@ -9,10 +9,11 @@ import (
 
 type playTotals struct {
 	wins, paid, items, gear int
+	recovering              bool
 }
 
 func (f *fieldSession) playTotals() playTotals {
-	totals := playTotals{wins: f.Progress.Wins, paid: len(f.PaidQuests), gear: len(f.Equipment)}
+	totals := playTotals{wins: f.Progress.Wins, paid: len(f.PaidQuests), gear: len(f.Equipment), recovering: f.supply.Cast != ""}
 	for _, n := range f.Goods {
 		totals.items += n
 	}
@@ -38,7 +39,7 @@ type playClock struct {
 	previous, until                             time.Time
 	position                                    point
 	fighting                                    bool
-	active, combat, travel                      time.Duration
+	active, combat, travel, recovery            time.Duration
 	xp, gold, earned, netGold                   int
 }
 
@@ -51,10 +52,10 @@ func newPlayClock(out io.Writer, mode string) *playClock {
 
 func (p *playClock) flush() {
 	if p.active > 0 || p.earned != 0 || p.quests+p.kills+p.downs+p.fights+p.spent+p.income > 0 {
-		fmt.Fprintf(p.out, "play mode=%s class=%q level=%d party=%d active_ms=%d combat_ms=%d travel_ms=%d xp_delta=%d gold_delta=%d\n", p.mode, p.band.class, p.band.level, p.band.party, p.active.Milliseconds(), p.combat.Milliseconds(), p.travel.Milliseconds(), p.earned, p.netGold)
+		fmt.Fprintf(p.out, "play mode=%s class=%q level=%d party=%d active_ms=%d combat_ms=%d travel_ms=%d xp_delta=%d gold_delta=%d recovery_ms=%d\n", p.mode, p.band.class, p.band.level, p.band.party, p.active.Milliseconds(), p.combat.Milliseconds(), p.travel.Milliseconds(), p.earned, p.netGold, p.recovery.Milliseconds())
 		fmt.Fprintf(p.out, "outcome mode=%s hero=%q role=%q quest=%q profiles=%q plans=%v starts=%d kills=%d downs=%d handins=%d spent=%d income=%d\n", p.mode, p.band.hero, p.band.role, p.band.quest, p.band.profiles, p.band.plans, p.fights, p.kills, p.downs, p.quests, p.spent, p.income)
 	}
-	p.active, p.combat, p.travel = 0, 0, 0
+	p.active, p.combat, p.travel, p.recovery = 0, 0, 0, 0
 	p.earned, p.netGold = 0, 0
 	p.downs, p.kills, p.fights, p.quests, p.spent, p.income = 0, 0, 0, 0, 0, 0
 }
@@ -101,7 +102,8 @@ func (p *playClock) observe(now time.Time, cmd fieldCommand, frame *fieldFrame, 
 	moved := at.dist(p.position)
 	travel := moved > .001 && moved <= dt.Seconds()*20
 	end := p.until
-	if !p.fighting && !travel {
+	recovering := p.last.recovering && !p.previous.IsZero()
+	if !p.fighting && !travel && !recovering {
 		end = end.Add(-27 * time.Second)
 	}
 	if !p.previous.IsZero() && (end.After(p.previous) || input) {
@@ -138,6 +140,8 @@ func (p *playClock) observe(now time.Time, cmd fieldCommand, frame *fieldFrame, 
 		p.active += duration
 		if p.fighting {
 			p.combat += duration
+		} else if recovering {
+			p.recovery += duration
 		} else if travel {
 			p.travel += duration
 		}
