@@ -455,6 +455,18 @@ func _run() -> void:
 	panel._process(.6)
 	press(KEY_KP_ENTER)
 	check(not panel.visible, "keypad farewell")
+	var cart := card.duplicate(true)
+	cart.solved = false
+	cart.erase("dismiss")
+	cart.replies = [{"id":"toll:toll_pier_slip_cart:leave", "label":"Leave"}]
+	for count in [1, 2]:
+		panel.refresh({"council":cart.duplicate(true)})
+		panel.show_dialogue()
+		check(not panel.farewell.visible, "one exit at the cart")
+		panel._choose(count - 1)
+		check(actions[-1] == "reply:toll:toll_pier_slip_cart:leave", "the cart exit works")
+		panel.handle_escape()
+		cart.replies.push_front({"id":"toll:toll_pier_slip_cart:order", "label":"Order supplies"})
 	card.erase("follow_up")
 	var report := card.duplicate(true)
 	report.solved = false

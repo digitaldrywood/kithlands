@@ -290,9 +290,12 @@ func _present() -> void:
 			elif pledge_rows.visible and not card.get("approach") and cut >= 0:
 				b.get_child(2).text = "Now  ·  " + b.get_child(2).text + " ×1"
 	_mark_choice()
-	var dismiss_in_list: bool = not card.replies.is_empty() and card.replies[0].id == card.get("dismiss")
-	var leaving_perch: bool = watch_action.visible and card.replies[0].id.begins_with("toll:toll_pier_thrush_") and card.replies[0].id.ends_with(":leave")
-	farewell.visible = not leaving_perch and not confirm.visible and not dismiss_in_list and card.get("dismiss") != "contract:stay"
+	var dismiss_in_list := false
+	for reply in card.replies:
+		if reply.id == card.get("dismiss") or (reply.id.begins_with("toll:") and reply.id.ends_with(":leave")):
+			dismiss_in_list = true
+			break
+	farewell.visible = not confirm.visible and not dismiss_in_list and card.get("dismiss") != "contract:stay"
 	var offered: bool = quest and card.replies and card.replies[0].id.ends_with(":accept")
 	farewell.text = "Step away" if card.get("brush") else ("Not now" if offered else "Farewell")
 	farewell.add_theme_stylebox_override("normal", normal if card.replies else chosen)

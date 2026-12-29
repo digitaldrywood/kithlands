@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Pella · Keep one exit in the cart conversation
+
+A toll conversation with an explicit leave reply now hides the duplicate footer. Godot dialogue tests covered leave alone and a purchase plus leave. A copied Rowan save at Bram’s opened Pella with F and returned to the Vale without browser errors. The inspected panel showed a single Leave action.
+
 ## December 29 · Vale · Keep greetings planted
 
 Grounded speakers skip walking calculations during greetings. Matched Vale headless median script work fell from 2.37 to 2.10 ms and p95 from 3.25 to 2.91 ms. Across 172,800 sampled joint transforms no pose changed. The integrated civic run passed 54 fittings and 162 conversations. Chromium travel, interaction and reload passed. These are CPU and behavior checks. Native Metal frame pacing remains unmeasured.
