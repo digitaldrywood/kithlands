@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Targeting · Send Tab on the next free frame
+
+A target request now skips the idle poll wait. The client still honors pending requests, menus and retry delays. Across 20 presses per build, p95 key-to-reply fell from 117.4 to 37.1 ms on native headless and 105.6 to 38 ms in Chrome. The L14 Blank Cutter trial confirmed the faster dispatch in combat. The integrated save queue suite passed.
+
 ## December 29 · H07 · Correct the clerk’s version of Tor’s testimony
 
 Vara must spot the altered line before the seal can be pressed. Both signed and live versions passed the hearing pilots. In the browser a wrong answer quoted the original statement, then restoring the missing word opened delivery of the release order. Tightened the spacing after the third reply was clipped. All three replies and the reward fit in docs/proofs/expedition-testimony-zA0IbuA8/testimony.webp.

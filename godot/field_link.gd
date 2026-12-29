@@ -153,7 +153,7 @@ func _process(dt: float) -> void:
 		if not initialized or delay > POLL_INTERVAL:
 			return
 		var moving := not axis.is_zero_approx()
-		if moving == sent_movement and axis.distance_squared_to(_sent_axis) < .09:
+		if moving == sent_movement and axis.distance_squared_to(_sent_axis) < .09 and not intent.has("target"):
 			return
 	_send(axis)
 	if not axis.is_zero_approx():

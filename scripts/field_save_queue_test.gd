@@ -164,6 +164,35 @@ func _initialize() -> void:
 	call_deferred("_test")
 
 
+func _check_target_dispatch() -> void:
+	var link := Probe.new()
+	root.add_child(link)
+	link.retry()
+	link.select_target("wolf")
+	link._process(1.)
+	link._process(.2)
+	assert(link.targets.is_empty())
+	link.initialized = true
+	link.delay = link.POLL_INTERVAL
+	link.menu_open = true
+	link._process(.01)
+	link.menu_open = false
+	link.in_flight = true
+	link.select_target("next")
+	link._process(.01)
+	assert(link.targets.is_empty())
+	link.in_flight = false
+	link._process(.01)
+	assert(link.targets == ["next"] and link.sent == [[-1, null]])
+	link.select_target("clear")
+	link._process(.01)
+	assert(link.targets == ["next"])
+	link.in_flight = false
+	link._process(.01)
+	assert(link.targets == ["next", "clear"])
+	link.free()
+
+
 func _check_retargeting() -> void:
 	var link := Probe.new()
 	root.add_child(link)
@@ -296,6 +325,7 @@ func _test() -> void:
 		assert(display.get_string_size("Your adventures").x > 0.)
 	title.free()
 	await _check_card()
+	_check_target_dispatch()
 	await _check_retargeting()
 	_check_pages()
 	var link := Probe.new()
