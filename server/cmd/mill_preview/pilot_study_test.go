@@ -4,6 +4,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"strconv"
 	"time"
 )
 
@@ -79,4 +80,78 @@ func (c *campaign) studyPilot(id string) {
 			}
 		}
 	}
+}
+
+func (c *campaign) healPilot(id string) {
+	c.t.Helper()
+	f := c.f
+	lead := f.roleIndex(healer)
+	if lead < 0 || lead >= f.Progress.Size || f.Lineup[lead] != "mira" || f.Leader == lead {
+		c.fail("Mira must start as a companion")
+	}
+	start, counters := f.Elapsed, c.counters
+	c.input(fieldCommand{Leader: &lead})
+	if f.Leader != lead || c.v.Leader != lead {
+		c.fail("could not take control of Mira")
+	}
+	c.t.Log("Take over Mira. Leave the other heroes in Spread. Cast Springwell when anyone drops below 65% health. Use Moonwell when Mira falls below 55 mana.")
+	c.tick("")
+	c.tick("")
+	healing, casts, wells := 0, 0, 0
+	for f.Elapsed-start < 180 && c.v.Combat && f.foe(id) != nil {
+		if c.v.Leader != lead || c.downs != 0 {
+			c.fail("lost a hero during the handoff")
+		}
+		lowest := 100
+		for _, m := range c.v.Party {
+			lowest = min(lowest, 100*m.HP/m.MaxHP)
+		}
+		action := ""
+		for _, s := range c.v.Skills {
+			if s.Owner != lead || s.Locked || s.Reason != "" {
+				continue
+			}
+			if s.ID == "moonwell" && c.v.Party[lead].Mana < 55 {
+				action = s.ID
+				break
+			}
+			if s.ID == "mend" && lowest < 65 {
+				action = s.ID
+			}
+		}
+		for range 9 {
+			before := f.Mana[lead]
+			releasing := f.CastID == "mend"
+			c.tick(action)
+			switch action {
+			case "mend":
+				if f.CastID != action {
+					c.fail("Springwell did not begin")
+				}
+				casts++
+				c.t.Logf("+%.1fs  Springwell with the weakest ally at %d%% health", f.Elapsed-start, lowest)
+			case "moonwell":
+				if f.Cooldowns[action] <= 0 || f.Mana[lead] <= before {
+					c.fail("Moonwell did not restore mana")
+				}
+				wells++
+				c.t.Logf("+%.1fs  Moonwell raised Mira from %.0f to %.0f mana", f.Elapsed-start, before, f.Mana[lead])
+			}
+			if releasing && f.CastID != "mend" {
+				for _, ev := range c.v.Events {
+					if ev.Kind == "mend" && !ev.Passive && ev.Actor == strconv.Itoa(lead) {
+						healing -= ev.Amount
+					}
+				}
+			}
+			action = ""
+			if !c.v.Combat {
+				break
+			}
+		}
+	}
+	if !f.Rescue.Secured[id] || f.Leader != lead || c.downs != 0 || casts == 0 || healing <= 0 || wells == 0 {
+		c.fail("Mira did not clear the Pilot with both healing skills")
+	}
+	c.t.Logf("Pilot defeated in %.1fs. Springwell restored %d HP across %d casts. Moonwell casts %d. Companions countered %d times.", f.Elapsed-start, healing, casts, wells, c.counters-counters)
 }

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Return voyage · Take over Mira in Black Flood
+
+The older full run exposed a spread wipe on the second voyage and a second wipe after reclaiming a body on the third. The ordinary spread pilot now interrupts when available and dodges marked attacks. The live recovery pilot also uses visible dodge cues after recovery. Enemy stats, healing and death rules are unchanged. All five variants passed together with the other seven previous failures, the sighting migration and the cask patrol. A separate opt-in healer pilot cleared 57 encounters without a down. Mira restored 369 HP across six Springwells, spent one Moonwell and let companions counter 20 times in the 85.5 simulated second finish. See the README for the replay command. This is automated combat evidence.
+
 ## December 29 · Ferry · Keep nearby terrain ready first
 
 The second paired trial moved the fresh peak from 358 to 320 ms, held cached at 339 ms and repeated at 78 ms. Inspected the matching before-play views and rechecked the merged terrain with 43 road arrivals, 14 wilderness hosts, 44 reflected supports, 72 climate samples, the atlas, pack failures and retries, and both pump states. A visible hitch remains and there is no rendered Mac timing claim.

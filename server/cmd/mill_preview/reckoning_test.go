@@ -259,6 +259,12 @@ func TestReturnVoyage(t *testing.T) {
 	// Reward affixes change the final fight. Keep an unaided clear and
 	// replay the same difficult roll with early and late companion orders.
 	t.Run("spread", func(t *testing.T) { returnVoyage(t, 7331, false, "") })
+	t.Run("healer", func(t *testing.T) {
+		if os.Getenv("KITHLANDS_PILOT_HEALER") != "1" {
+			t.Skip("set KITHLANDS_PILOT_HEALER=1 to take over Mira in Black Flood")
+		}
+		returnVoyage(t, 7331, false, "healer")
+	})
 	t.Run("auto", func(t *testing.T) { returnVoyage(t, 30, true, "") })
 	t.Run("recover", func(t *testing.T) { returnVoyage(t, 30, false, "camp") })
 	for _, route := range []string{"reclaim", "revive"} {
@@ -267,7 +273,8 @@ func TestReturnVoyage(t *testing.T) {
 }
 
 func returnVoyage(t *testing.T, seed int64, proactive bool, route string) {
-	recoverPilot := route != ""
+	manual := route == "healer"
+	recoverPilot := route != "" && !manual
 	live := route == "reclaim" || route == "revive"
 	f := tideParty(t)
 	f.Seed = seed
@@ -276,6 +283,7 @@ func returnVoyage(t *testing.T, seed int64, proactive bool, route string) {
 	// rather than soaking consecutive guardian blasts with the whole party.
 	c := campaign{t: t, f: f, v: pulse(f, fieldCommand{Formation: "spread"}), low: 100, walkQuests: live}
 
+	c.dodgeWarnings = !proactive && !recoverPilot
 	if proactive {
 		c.enableCompanionAuto()
 	}
@@ -331,7 +339,18 @@ func returnVoyage(t *testing.T, seed int64, proactive bool, route string) {
 						}
 					}
 				}
-				c.fight()
+				if manual && tier == len(f.rescue.Return.Tiers)-1 {
+					if e := c.f.foe(c.f.frontierStage().Patrol); e != nil && e.Kind == "wake_lord" && e.Chasing {
+						c.healPilot(e.ID)
+						ready = true
+						continue
+					}
+				}
+				if !proactive && route == "" {
+					c.haulTurn()
+				} else {
+					c.fight()
+				}
 				if recoverPilot && !retried && c.wipes == 1 {
 					if !ready || c.skippedCounters == 0 {
 						c.fail("lost the party before ignoring a Pilot warning")
@@ -369,7 +388,7 @@ func returnVoyage(t *testing.T, seed int64, proactive bool, route string) {
 		c.turn("equip:" + item.ID)
 		c.report(c.f.rescue.Return.TierNames[tier])
 	}
-	if study && !ready {
+	if (study || manual) && !ready {
 		c.fail("no final Pilot checkpoint")
 	}
 	if retried != recoverPilot || c.wipes > 1 || (!recoverPilot && c.wipes != 0) {
@@ -411,6 +430,7 @@ func (c *campaign) retryPilot(t *testing.T, tier int, route string) {
 	leader := tank
 	c.input(fieldCommand{Leader: &leader})
 	c.enableCompanionAuto()
+	c.dodgeWarnings = true
 }
 
 // Resume the failed attempt from the camp save, keeping the loss and
