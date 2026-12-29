@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Living ink · public level 11
+
+At the east sluice the [warning](proofs/expedition-ink-f5tOWQXY/cloud.webp) shows the cost of standing together. If at least two heroes stay inside the opening stain, each unguarded victim loses 34 mana. Spreading, guarding and interrupting remain alternatives. TestInkCloudSpread, both rigging variants, TestSaltDive, TestSaltDeputyCounter, TestTrialBandBoundary and TestWildRoads passed. Before the separate healer recovery change, three earned pulls with a missed ink attack left the trio at 14, 23 and 52 mana instead of 43, 57 and 86. Two waters brought those totals to 58, 55 and 97. Solo damage stayed unchanged. Combined recovery checks remain open.
+
 ## December 28 · First cargo · private Drydock provisions
 
 After the ship unloads, the [smokehouse](proofs/expedition-smoker-r7j09BJc/cargo.webp) sells trail rations and spring water at Court prices. Fishing stays optional. When Aster is waiting for a pike delivery, the smokehouse takes the catch first. Both earned fishing routes then bought four rations and two waters for nine gold and preserved the items on reload. A repeated purchase command could not charge twice. The Court, Drydock, cap boundary and wild road checks passed. Separately, both repair and pledge passed TestCareerOrigins for all 38 legal pairings including creation, recruitment and camp reload on e6e434a98. These are 76 scripted opener checks.

@@ -318,3 +318,60 @@ func TestSaltDeputyCounter(t *testing.T) {
 		})
 	}
 }
+
+func TestInkCloudSpread(t *testing.T) {
+	f := marchingTrio(t)
+	f.awardXP(f.rules.Levels[10] - f.Progress.XP)
+	f.rest(&f.Progress)
+	i, e := f.liveFoe("dive_spill")
+	if e == nil {
+		t.Fatal("missing living ink")
+	}
+	f.warp(e.add(point{Z: -3}))
+	f.Target = e.ID
+	f.advanceFoe(i, combatStep)
+	opening := f.currentPatrol(i).Opener
+	if !liveBlast(e) || e.Cast != opening.Name || opening.CrowdDrain <= 0 {
+		t.Fatal("missing ink opener")
+	}
+	mark := point{e.AOEX, e.AOEZ}
+	f.Members = [3]point{mark, mark, mark}
+	f.Mana = [3]float64{100, 100, 10}
+	outside := mark.add(point{X: e.Radius + 1})
+	for _, mode := range []string{"stack", "spread", "guard", "interrupt", "late"} {
+		t.Run(mode, func(t *testing.T) {
+			b := reloadOrders(t, f)
+			a := &b.Foes[i]
+			warning := func() string { return b.frame(false).Enemies[i].CastWarning }
+			if !strings.Contains(warning(), "Spread or interrupt") || !strings.Contains(warning(), fmt.Sprintf("−%d mana", opening.CrowdDrain)) {
+				t.Fatal("missing spread warning", warning())
+			}
+			want := b.Mana
+			switch mode {
+			case "spread", "late":
+				b.Members[striker], b.Members[healer] = outside, outside
+				if warning() != opening.Warning {
+					t.Fatal("stale overlap", warning())
+				}
+				if mode == "late" {
+					b.Members[striker] = mark
+				}
+			case "guard":
+				b.Shield = a.Remaining + 1
+			case "interrupt":
+				b.stopCast(a)
+			}
+			if mode != "interrupt" && mode != "spread" {
+				for j := range b.Progress.Size {
+					if b.Members[j] == mark && !b.guarded(j) {
+						want[j] = max(0, want[j]-float64(opening.CrowdDrain))
+					}
+				}
+			}
+			b.advanceFoe(i, a.Remaining+combatStep)
+			if b.Mana != want {
+				t.Fatalf("%s applied %v want %v", mode, b.Mana, want)
+			}
+		})
+	}
+}

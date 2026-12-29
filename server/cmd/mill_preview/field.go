@@ -273,6 +273,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 			if s.NextAttack < 0 || s.NextAttack > spec.Interval {
 				return nil, fmt.Errorf("invalid attack delay for %q", p.ID)
 			}
+			if s.CrowdDrain < 0 || s.CrowdDrain > fieldMaxMana || (s.CrowdDrain != 0 && s.CrowdPower == 0) {
+				return nil, fmt.Errorf("invalid crowd drain for %q", p.ID)
+			}
 			if s.CrowdPower < 0 || s.CrowdPower > f.rules.Tempest.Overlap {
 				return nil, fmt.Errorf("invalid crowd power for %q", p.ID)
 			}

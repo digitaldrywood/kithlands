@@ -36,7 +36,7 @@
      "opener":{"name":"Spilled wax","warning":"Interrupt the dive or step clear. A block draws a second strike.","reach":6,"windup":2.25,"radius":2.5,"impact":5,"followOnBlock":true,"recovery":1.5},
      "followUp":{"name":"Hot wick","cue":"rigging_echo","warning":"Step away from the spilled wax.","windup":2.3,"radius":3.1,"impact":5}},
     {"id":"dive_spill","kind":"slime","name":"Blot of living ink","x":50,"z":754,"to_x":50,"to_z":759,"level":11,"livery":"624096","bonusHP":248,
-     "opener":{"name":"Ink cloud","warning":"Leave the stain before it closes. Spread out.","reach":6,"windup":2.6,"radius":3.1,"impact":9,"crowdPower":4,"recovery":1.5}},
+     "opener":{"name":"Ink cloud","warning":"Leave the stain before it closes. Spread out.","reach":6,"windup":2.6,"radius":3.1,"impact":9,"crowdPower":4,"crowdDrain":34,"recovery":1.5}},
     {"id":"dive_notary","kind":"goblin","name":"Deputy of seals","x":34,"z":796,"to_x":38,"to_z":796,"level":12,"livery":"bb664a","bonusHP":304,
      "trap":{"counterOnBrace":true,"braceBelow":55,"bracePercent":40,"opener":{"name":"Molten seal","warning":"Leave the wax. A hit brings the second stamp early.","windup":2.35,"radius":3,"impact":7,"recovery":1.8},"followUp":{"name":"Red impression","warning":"Interrupt the stamp or dodge to avoid a wound.","windup":2.3,"radius":3.15,"impact":8,"woundOnHit":true}}}
   ],
@@ -102,7 +102,7 @@
      "readyLine":"Six days between a payment and the next bill. Whole streets paid twice. If I bring this to the collector he’ll have to answer for it.",
      "returnNote":"Bring both impressions to Jessa in the Dry Court.","benefit":"Prove the collector charged a second time."},
      "steps":[
-       {"site":"toll_pier_dive_gate","task":"Clear the living ink at the east sluice. Save the old receipts.","line":"The cold sluice is shut. A stack of dry linen lies by the handle. Lampblack will bleed the moment it gets wet.","choices":["Open the sluice","Press linen to the page"],"correct":1,"cost":2,"enemy":"dive_spill","retry":"The dry sheet needs to touch the lampblack first."},
+       {"site":"toll_pier_dive_gate","task":"Clear the living ink at the east sluice and save the receipts. Spread out. The cloud drains mana if it catches two of you.","line":"The cold sluice is shut. A stack of dry linen lies by the handle. Lampblack will bleed the moment it gets wet.","choices":["Open the sluice","Press linen to the page"],"correct":1,"cost":2,"enemy":"dive_spill","retry":"The dry sheet needs to touch the lampblack first."},
        {"site":"toll_pier_dive_gate","task":"Open the cold sluice for the second layer.","line":"The lampblack has transferred to the linen. Hot water will set what remains. Cold water will carry the loose pigment away.","choices":["Turn the cold valve","Turn the hot valve"],"cost":2,"retry":"Leave the hot water off. Rinse the loose pigment away."},
        {"site":"toll_pier_dive_slate","task":"Set the two rubbings beside the original names on the west slate.","line":"Every bill carries the same serial as its receipt. The receipt was signed first. The later bill bears another seal.","choices":["Mark a second debt","Match the serial numbers"],"correct":1,"retry":"Compare the numbers. Each receipt covers one bill in full."}]},
     {"quest":{"id":"salt_verdict","name":"Who gets to read the book","level":12,"npc":"salt_jessa","icon":"charm","xp":195,"gold":25,

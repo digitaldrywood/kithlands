@@ -1240,7 +1240,8 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			// Crossing an HP phase must not alter the follow-up's strength.
 			phase.Power = f.rules.Resonance.Power
 		}
-		bonusPower += f.strikeBonus(p, cast, f.impactCount(center, radius))
+		inside := f.impactCount(center, radius)
+		bonusPower += f.strikeBonus(p, cast, inside)
 		if e.Trial != nil {
 			bonusPower += f.homelandElites[e.ID].Power
 		}
@@ -1265,6 +1266,10 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		// Resolve the announced cast even if damage crossed a health
 		// threshold mid-windup. Follow-ups keep the encounter default.
 		var levy levyRule
+		crowdDrain := opening && inside > 1 && p.Opener.CrowdDrain > 0
+		if crowdDrain {
+			levy.Mana = p.Opener.CrowdDrain
+		}
 		rebound := false
 		resonateOnHit := false
 		wounding := resonant || p.patrolStrike(cast).WoundOnHit
@@ -1355,7 +1360,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			f.homelandElites[e.ID].impact(f, e, center)
 			return
 		}
-		if levy.Warning != "" && strings.HasSuffix(f.Progress.Message, levy.Warning) {
+		if crowdDrain || levy.Warning != "" && strings.HasSuffix(f.Progress.Message, levy.Warning) {
 			switch {
 			case caught == 0:
 				f.Progress.Message = cast + " • Party clear"

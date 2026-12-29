@@ -24,6 +24,7 @@ type storyStrike struct {
 	Landing                 float64 `json:"landing,omitempty"`
 	NextAttack              float64 `json:"nextAttack,omitempty"`
 	CrowdPower              int     `json:"crowdPower,omitempty"`
+	CrowdDrain              int     `json:"crowdDrain,omitempty"`
 	MusterVolley            string  `json:"musterVolley,omitempty"`
 	FollowOnBlock           bool    `json:"followOnBlock,omitempty"`
 }
@@ -187,7 +188,12 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 	} else if p := f.currentPatrol(i); p.Opener != nil {
 		e.WindupCue = p.strikeCue(e.Cast, e.WindupCue)
 		if e.Cast == p.Opener.Name {
-			warning, travel = f.patrolWarning(p.Opener.Warning, p.Opener.CrowdPower, inside), p.Opener.Travel
+			travel = p.Opener.Travel
+			if inside > 1 && p.Opener.CrowdDrain > 0 {
+				warning = fmt.Sprintf("Spread or interrupt · +%d power · −%d mana", f.overlapBonus(inside, p.Opener.CrowdPower), p.Opener.CrowdDrain)
+			} else {
+				warning = f.patrolWarning(p.Opener.Warning, p.Opener.CrowdPower, inside)
+			}
 		} else if p.FollowUp != nil && e.Cast == p.FollowUp.Name {
 			warning = f.patrolWarning(p.FollowUp.Warning, p.FollowUp.CrowdPower, inside)
 		}
