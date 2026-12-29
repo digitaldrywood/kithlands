@@ -213,13 +213,25 @@ try {
     assert.equal(command.action, "use:crossing");
     await frame((f) => f.gathering === "crossing", 15000);
     await shot("fishing");
-    await frame((f) => !f.available.includes("crossing"));
+    const hooked = await frame((f) =>
+      f.angling?.some((line) => line.id === "crossing" && line.command),
+    );
+    assert(hooked.available.includes("crossing"));
     await shot("catch");
+    const opened = frame((f) =>
+      f.events?.some(
+        (event) => event.kind === "angle" && event.target === "crossing",
+      ),
+    );
+    if (touchFishing) await page.touchscreen.tap(1140, 677);
+    else await page.keyboard.press("f");
+    await opened;
+    await shot("second-bite");
     const saved = await step({ init: true });
     assert.equal(saved.inventory.find((i) => i.id === "trout")?.quantity, 1);
     assert.deepEqual(errors, []);
     console.log(
-      "PASS · distant shoal click, bank approach and Brown trout in bags",
+      "PASS · shoal approach, Brown trout in bags and second bite controls",
     );
   } else if (craft) {
     const click = async (x, y) => {
