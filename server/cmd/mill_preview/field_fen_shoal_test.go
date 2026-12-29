@@ -99,7 +99,7 @@ func pilotFenShoal(c *campaign, design, nest int, earned bool) {
 		}
 	}
 	start := v().point
-	walk(point{start.X, 5})
+	walk(point{start.X, start.Z - 3})
 	walk(point{start.X, 21})
 	if !v().Blocked || v().Secured {
 		c.fail(fmt.Sprintf("missed barrier %+v", v()))
@@ -153,7 +153,7 @@ func pilotFenShoal(c *campaign, design, nest int, earned bool) {
 				c.fail("recall lost sheltered brood")
 			}
 			walk(point{-970, 28})
-			walk(point{-970, 4})
+			walk(c.f.place(prefix + "sluice").point)
 		}
 		if school == 3 {
 			save("Adult")
@@ -251,7 +251,7 @@ func TestFenWake(t *testing.T) {
 		if a.view(f).point != initial {
 			t.Fatal("school disturbed while still or backing away")
 		}
-		a.wade(f, initial.add(point{.51, -3}), initial.add(point{.51, 2}))
+		a.wade(f, initial.add(point{.51, -3}), initial.add(point{.51, 1}))
 		if fish := a.view(f).point; fish.X != initial.X || fish.Z < initial.Z+3 {
 			t.Fatal("near-straight wade scattered school", fish)
 		}
@@ -292,7 +292,7 @@ func TestFenBounds(t *testing.T) {
 			continue
 		}
 		for _, b := range world.Areas {
-			if b.Story != "oren" || strings.HasPrefix(b.ID, "oren_trail_shoal_") || b.Z <= 0 || a.Z <= 1 {
+			if b.Story != "oren" || strings.HasPrefix(b.ID, "oren_trail_shoal_") || b.ID != "oren_gallery" && (b.Z <= 0 || a.Z <= 1) {
 				continue
 			}
 			if math.Abs(a.X-b.X) < (a.W+b.W)/2 && math.Abs(a.Z-b.Z) < (a.D+b.D)/2 {

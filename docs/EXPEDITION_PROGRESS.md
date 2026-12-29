@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · H08 · Keep Oren’s gallery separate from the fish run
+
+Mudfish meadow crossed the gallery wall. A returning player could land on the wrong side of a control. Split off the sluice bank, moved the recall lever and left room to approach both broods from behind. TestHeritageClearance passed for all nine origins. Both course designs, steering, barrier collisions and gallery bounds passed in TestFenShoal, TestFenWake and TestFenBounds. Inspected [the Vine control before and after interaction and the fish run](proofs/expedition-rooms-1hx2muSA/rooms.webp) in the browser.
+
 ## December 29 · Browser memory · 30 circuits with audio
 
 On 45c486692, node client/e2e/expedition-travel.mjs 27047 30 --rss --audio completed [270 visits](proofs/expedition-travel-RIj18stG/travel.csv) with zero orphan nodes. Median first frame was 654.5 ms, maximum 2,682 ms. Median renderer RSS at the five circuit ends for laps 21–25 and 26–30 rose from 1,488.92 to 1,489.16 MiB. GPU process RSS rose from 988.52 to 989.16 MiB. The renderer settled about 436 MiB above the earlier 1,053.05 MiB Chrome result. Browser, audio and asset differences need isolation before attributing the increase. These are automated visits and do not establish frame pacing in combat.

@@ -1,14 +1,15 @@
 {
  "fen_shoal":"oren",
  "areas":[
-  {"id":"oren_trail_shoal_0","story":"oren","name":"Mudfish meadow","trail_label":true,"x":-970,"z":18,"w":24.8,"d":32},
+  {"id":"oren_trail_shoal_0","story":"oren","name":"Mudfish meadow","trail_label":true,"x":-970,"z":20.25,"w":24.8,"d":27.5},
+  {"id":"oren_trail_shoal_2","story":"oren","name":"Sluice bank","x":-974.95,"z":4.25,"w":14.9,"d":4.5},
   {"id":"oren_trail_shoal_1","story":"oren","name":"North ford","x":-976,"z":1,"w":8,"d":8}
  ],
  "blocks":[],
  "patrols":[],
  "sites":[
   {"id":"side_shoal_wren","story":"oren","kind":"side","prop":"npc","model":"Hermit","name":"Wrenroot, keeper of the run","x":-981,"z":4},
-  {"id":"side_shoal_sluice","story":"oren","kind":"side","prop":"treasure","name":"Recall sluice","x":-970,"z":4},
+  {"id":"side_shoal_sluice","story":"oren","kind":"side","prop":"treasure","name":"Recall sluice","x":-970,"z":7},
   {"id":"side_shoal_willow","story":"oren","kind":"side","prop":"treasure","name":"Willow pool","x":-976,"z":28},
   {"id":"side_shoal_shingle","story":"oren","kind":"side","prop":"treasure","name":"Shingle pool","x":-964,"z":28},
   {"id":"side_shoal_mouth","story":"oren","kind":"side","prop":"treasure","name":"Spring mouth","x":-970,"z":8},
@@ -38,12 +39,12 @@
   "reset":{"site":"side_shoal_sluice","task":"Recall this group to its starting pool","line":"A pull on the sluice brings this group back. The sheltered broods stay put.","choices":["Recall this group"]},
   "schools":[
    {
-    "start":{"x":-976,"z":8},
+    "start":{"x":-976,"z":10},
     "guide":{"site":"side_shoal_willow","task":"Walk behind the fry · guide to southwest Willow pool","line":"The striped fry start in the northwest. They swim away from your feet. Walk right over a barrier to get behind them, then steer around the open end.","choices":["Keep guiding","Recall the striped fry"],"hint":"Move wide of the school to turn it."},
     "release":{"site":"side_shoal_willow","task":"Untie the reed screen at Willow pool","line":"The striped fry are waiting in the shade. You can see the roots of Moss’s family woven through the bank.","choices":["Let the striped fry into the roots"]}
    },
    {
-    "start":{"x":-964,"z":8},
+    "start":{"x":-964,"z":10},
     "guide":{"site":"side_shoal_shingle","task":"Walk behind the fry · guide to southeast Shingle pool","line":"The bright fry start in the northeast. They need the heat held in these stones. Push them around the open ends, then circle wide before you change direction.","choices":["Keep guiding","Recall the bright fry"],"hint":"Move wide of the school to turn it."},
     "release":{"site":"side_shoal_shingle","task":"Lift the screen at Shingle pool","line":"Sunlight glitters over the shallow water. A hundred specks of silver tuck themselves against the stones.","choices":["Open the warm shallows"]}
    },
