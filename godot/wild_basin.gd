@@ -8,6 +8,9 @@ const RED := "b74c36"
 
 var routes := {}
 var wheel: MeshInstance3D
+var sail: MeshInstance3D
+var sluice: MeshInstance3D
+var float_log: MeshInstance3D
 var fry: MeshInstance3D
 var vanes := {}
 var prior_school := ""
@@ -65,6 +68,78 @@ func place(land, site: Dictionary) -> void:
 	var c := Carving.new(key)
 	var at := Vector3(site.x, 0., site.z - 1.1)
 	match key:
+		"sail":
+			var pivot := Vector3(0., 3.55, -2.)
+			for side in [-1., 1.]:
+				c.beam(Vector3(1.12 * side, -.35, -2.), pivot, .22, OAK, .14)
+			c.beam(pivot - Vector3.BACK * .3, pivot + Vector3.BACK * .78, .28, RED)
+			var fan := Carving.new("mill_canvas")
+			for i in 4:
+				var ray := Vector3(cos(i * PI * .5), sin(i * PI * .5), 0.)
+				var across := Vector3(-ray.y, ray.x, 0.)
+				fan.beam(Vector3.ZERO, ray * 2.94, .1, OAK, .052)
+				for j in 6:
+					var r := .63 + .37 * j
+					var corner := ray * r + across * (.32 + .14 * r) - Vector3.BACK * .16
+					var edge := ray * (r + .37) + across * (.32 + .14 * (r + .37)) - Vector3.BACK * .16
+					fan.quad(ray * r, ray * (r + .37), edge, corner, "e5cf99" if j != 4 else RED)
+					fan.beam(ray * r, corner, .026, OAK)
+			sail = Salt.add(land, fan, at + pivot + Vector3.BACK * .5)
+		"sluice":
+			for side in [-1.52, 1.52]:
+				c.slab(Vector3(side, .89, 0.), Vector3(.3, 3., .36), OAK)
+			c.slab(Vector3(0., 2.18, 0.), Vector3(3.8, .34, .54), OAK)
+			var shutter := Carving.new("sluice_gate")
+			for n in 5:
+				shutter.slab(Vector3(0., n * .29, 0.), Vector3(2.94, .27, .21), "804830")
+			for x in [-1., 1.]:
+				shutter.slab(Vector3(x, .57, .14), Vector3(.125, 1.5, .08), "465457")
+			sluice = Salt.add(land, shutter, at)
+		"trough", "bed":
+			var tub := Carving.new("meal_trough")
+			tub.slab(Vector3.ZERO, Vector3(1.84, .14, .78), OAK)
+			for side in [-1., 1.]:
+				tub.slab(Vector3(0., .19, side * .36), Vector3(1.84, .4, .08), RUSH)
+				tub.slab(Vector3(side * .87, .19, 0.), Vector3(.12, .41, .74), OAK)
+			if key == "bed":
+				land.scatter.append(Rect2(at.x - 7.8, at.z - 2.8, 6.8, 6.8))
+				float_log = Salt.add(land, tub, at + Vector3(-4.9, -.32, 0.))
+				c.beam(Vector3(-2.5, -.75, 0.), Vector3(-2.5, .99, 0.), .092, OAK)
+				c.rope(Vector3(-2.5, .7, 0.), Vector3(-4.03, .04, 0.), .19, .037, RUSH)
+				for n in 19:
+					var root := Vector3(cos(n * 2.4) * 1.63, -.15, sin(n * 2.4) * .87)
+					c.beam(root, root + Vector3.UP * (.54 + .18 * sin(n)), .09, "698337", .047)
+			else:
+				c.slab(Vector3.UP * .38, Vector3(1.7, .75, .67), OAK)
+				tub.slab(Vector3.UP * .19, Vector3(1.61, .23, .61), "eedca4")
+				Salt.add(land, tub, at + Vector3.UP * .78)
+		"weigh", "kiln":
+			var stove := key == "kiln"
+			c.beam(Vector3.DOWN * .2, Vector3.UP * .74, .92, "72685e" if stove else OAK, .94, 12)
+			c.beam(Vector3.UP * .74, Vector3.UP * .89, 1., "3a3835" if stove else RUSH, .96, 12)
+			if not stove:
+				c.slab(Vector3(0., 1.55, -.65), Vector3(.8, .18, 1.85), OAK, 0., .6)
+			for i in 3:
+				var pos := Vector3(i * .47 - .47, .9, .15)
+				c.beam(pos, pos + Vector3.UP * .17, .23, "c68038" if stove else "efe0af", .13, 9)
+		"bait":
+			for i in 13:
+				var angle := i * TAU / 14.
+				var rib := Vector3(0., .57 + .54 * sin(angle), .54 * cos(angle))
+				c.beam(rib + Vector3.LEFT * .98, rib + Vector3.RIGHT * .98, .043, RUSH)
+				var next := angle + TAU / 14.
+				var end := Vector3(0., .57 + .54 * sin(next), .54 * cos(next))
+				for x in [-.87, -.28, .28, .87]:
+					c.beam(rib + Vector3.RIGHT * x, end + Vector3.RIGHT * x, .052, OAK)
+			c.rope(Vector3(.83, .5, .42), Vector3(1.53, .1, .63), .28, .043, RUSH)
+			c.beam(Vector3(1.45, .03, .63), Vector3(1.61, .16, .65), .16, RED)
+		"trap":
+			for side in [-.95, .95]:
+				c.beam(Vector3(side, -.31, 0.), Vector3(side, 1.35, 0.), .17, OAK)
+			c.beam(Vector3(-1.4, 1., 0.), Vector3(1.4, 1., 0.), .155, "465457")
+			for n in 10:
+				c.beam(Vector3(-.66 + .13 * n, 1., 0.), Vector3(-.55 + .13 * n, 1., 0.), .34, RUSH)
+			c.rope(Vector3(0., 1., .27), Vector3(1.95, -.46, 1.22), .23, .064, RUSH)
 		"basket", "millpool", "reedpool":
 			for i in 9:
 				c.beam(Vector3.UP * i * .084, Vector3.UP * (i * .084 + .081), .59 + .026 * i, RUSH if i % 3 else OAK, -1., 14)
@@ -94,6 +169,9 @@ func place(land, site: Dictionary) -> void:
 				flag.slab(Vector3(.4, 0., 0.), Vector3(.81, .32, .075), RED)
 				var channel: String = {"west":"mill", "east":"marsh", "split":"bypass"}[key]
 				vanes[channel] = Salt.add(land, flag, at + Vector3(1.3, 1.46, 0.))
+		_:
+			land.place(site.prop, site.x, site.z, 1., 0.)
+			return
 	Salt.add(land, c, at)
 
 
@@ -104,7 +182,16 @@ func update(state: Dictionary, delta: float) -> void:
 	fry.visible = route != null
 	if state.is_empty():
 		return
-	wheel.rotate_z(delta * float(state.mill) * .12)
+	var drive := int(state.get("drive", 0))
+	wheel.rotate_z(delta * (.68 if drive == 1 else float(state.mill) * .12))
+	if sail and drive == 1:
+		sail.rotate_z(delta * .68)
+	if sluice:
+		var lift := .84 if drive == 2 and state.mill > 0 else .14
+		sluice.position.y = move_toward(sluice.position.y, lift, delta)
+	if float_log:
+		float_log.position.y = move_toward(float_log.position.y, -.38 + .013 * float(state.marsh), delta)
+		float_log.rotation.z = .024 * sin(Time.get_ticks_msec() * .0028)
 	for key in vanes:
 		vanes[key].rotation.z = (float(state[key]) / 10. - .5) * PI * .8
 	if route:

@@ -794,6 +794,7 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		f.musterDrop(e, &p)
 	}
 	f.kiteDrop(e, &p)
+	f.basinWeirDrop(e, &p)
 	f.salvageQuest(e, &p)
 	f.evidenceDrop(e, &p)
 	f.huntLoot(e, spec.Boss || (f.Rescue.Active && stage.Elite && stage.Patrol == e.ID), &p)
@@ -924,6 +925,9 @@ func (f *fieldSession) combatSpec(e fieldEnemy) foeSpec {
 	f.mintSpec(e.ID, &spec)
 	f.lightshipSpec(e.ID, &spec)
 	f.kiteSpec(e.ID, &spec)
+	if e.ID == basinWeirjaw {
+		spec.Phases = f.secondToll.basin.Mill.Phases
+	}
 	f.roostSpec(e.ID, &spec)
 	f.wellSpec(e.ID, &spec)
 	if e.Kind == f.court.Throne.Enemy && e.Cast == f.court.Collar.Name {

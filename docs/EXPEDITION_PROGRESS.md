@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Z07.04–06 · The mill and Weirjaw
+
+Orven teaches the difference between grinds through the vibration under his boots. Try a canvas drive or a sluice before choosing the mill’s future. Both solo trials reached the fifth handoff without fighting. Doss offers an optional hunt for the sunken winch. [Wind drive and Weirjaw attack warning](proofs/expedition-weirjaw-QBXxMkWz/weirjaw.webp) show the new canvas rotor and the boss’s spined mudfish body. The earned Wood and Shelf trios took 574.1 and 582.8 simulated seconds through all six handoffs. Both unattended controls wiped. Both active groups saw Jaw lock, Flood the bank and Drag under, finishing in 29.7 and 29.0 seconds with minimum party health 70% and 65%. TestEarnedBasin checked click-to-loot, glove choices and repeat claims after reload. The projection pays 15,043 XP across 50 handoffs, leaving 737 to 26 and projected pre-30 deficits of 11,140 solo and 9,285 trio. The public and trial caps stay 15 and 20. The planner tracks 392 briefs.
+
 ## December 28 · TR02.B · Cora’s fireclasp
 
 Personal completion of the kiln repair teaches the Blacksmithing pattern on new and existing saves. Forge a class-fitted belt from one Nightsteel and one Star slate. Opening Crafting at the bench now selects a matching pin even with K. [Crafting and equipped belt](proofs/expedition-fireclasp-ooA71m7V/forge.webp) were inspected on a copied public level 14 save. TestPilotFireclasp spent 370.3 simulated seconds including mining and forging. The same Gilt sludge approach and fight took 31.6 seconds with the belt in Bags and left 61 of 113 HP. Wearing it took 28.9 seconds and left 91 HP on that seed. All 27 targeted tests passed, including class fittings. This expands TR02.B without adding a quest count.

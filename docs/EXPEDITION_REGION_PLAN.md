@@ -299,3 +299,6 @@ The house cart at Saltglass Reach opens in the private level 20 trial. Wenna’s
 | Z07.01 basin_fry | Level 20 after Z05.02 or Z06.03, trial only | Follow the mill draw and release the stranded fry into either pool while it has water. | 285 XP, 16 gold |
 | Z07.02 basin_snag | Level 20 after .01, trial only | Treat Siv’s wound to learn how to call Tow away from the net, or fight the dog. | 330 XP, 21 gold |
 | Z07.03 basin_march | Level 20 after .02, trial only | Set a nursery channel past the wheel and follow the school to its new pool. | 380 XP, 24 gold |
+| Z07.04 basin_grist | Level 20 after .03, trial only | Feel the mill shake with Orven, collect the last grind and choose the baking method that suits the flour. | 335 XP, 19 gold |
+| Z07.05 basin_tide | Level 20 after .04, trial only | Test canvas or sluice, float the trough in the marsh and choose a drive for the night shift. | 425 XP, 25 gold |
+| Z07.06 basin_jaw | Level 20 after .05, optional party hunt in trial | Pull the sunken winch, survive three attacks from the Weirjaw and return the handle. | 810 XP, 39 gold and Doss’s line gloves |

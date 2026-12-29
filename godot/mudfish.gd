@@ -15,8 +15,10 @@ static var variants := {}
 
 
 static func fit(rig: Node3D, id: String) -> void:
-	var adult := id == "reedway_fish_2"
-	if not variants.has(adult):
+	var weirjaw := id == "basin_weirjaw"
+	var adult := weirjaw or id == "reedway_fish_2"
+	var form := 2 if weirjaw else int(adult)
+	if not variants.has(form):
 		var pieces := {}
 		var material := StandardMaterial3D.new()
 		material.vertex_color_use_as_albedo = true
@@ -27,6 +29,8 @@ static func fit(rig: Node3D, id: String) -> void:
 			match key:
 				"Beast":
 					_body(c,adult)
+					if weirjaw:
+						_weirjaw(c)
 				"Fronds":
 					_tail(c,adult)
 				_:
@@ -34,14 +38,14 @@ static func fit(rig: Node3D, id: String) -> void:
 			var mesh := c.finish()
 			mesh.surface_set_material(0,material)
 			pieces[key] = mesh
-		variants[adult] = pieces
+		variants[form] = pieces
 	var size := 1. if adult else .76
 	var body := rig.find_child("Beast",true,false) as MeshInstance3D
-	body.mesh = variants[adult].Beast
+	body.mesh = variants[form].Beast
 	body.scale = Vector3.ONE*size
 	for key in ["Fronds","PalpL","PalpR"]:
 		var limb := body.get_node(key) as MeshInstance3D
-		limb.mesh = variants[adult][key]
+		limb.mesh = variants[form][key]
 		if key == "Fronds":
 			limb.position = Vector3(0,.31,-.54)
 		else:
@@ -100,6 +104,21 @@ static func _body(c: Carving, adult: bool) -> void:
 		var end := Vector3(0,.924-.069*i,z-.165)
 		c.beam(base,end,.047,trim,.006)
 		c.quad(base,end,end-Vector3(.0,.069,.135),base-Vector3(.0,.06,.135),flank)
+
+
+static func _weirjaw(c: Carving) -> void:
+	for side in [-1., 1.]:
+		for i in 4:
+			var base := Vector3(.19 * side, .56 - i * .042, .34 - i * .15)
+			var tip := base + Vector3(.21 * side, .26 - i * .023, -.19)
+			c.beam(base, tip, .079, "aa6c32", .018)
+			c.beam(tip, tip + Vector3(.017 * side, .046, -.064), .018, IVORY, .001)
+		var jaw := Vector3(.191 * side, .21, .598)
+		var hook := Vector3(.28 * side, .33, .84)
+		c.beam(jaw, hook, .078, IVORY, .04)
+		c.beam(hook, hook + Vector3(-.065 * side, .175, -.055), .041, IVORY, .003)
+		var barb := Vector3(.29 * side, .231, .49)
+		c.rope(barb, Vector3(.58 * side, .13, .84), .084, .021, "dea857")
 
 
 static func _fin(c: Carving, side: float, adult: bool) -> void:

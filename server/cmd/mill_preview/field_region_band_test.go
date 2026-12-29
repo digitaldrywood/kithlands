@@ -21,7 +21,7 @@ func frontierBands(t *testing.T) []frontierBand {
 	bands := []frontierBand{
 		{name: "wood", file: "field_walking_wood.json", levels: []int{20, 20, 20, 21, 21, 22, 22, 23, 20, 21, 22, 23, 24, 20, 21, 24, 25, 24, 25, 26, 28, 24, 25, 26, 27, 29, 21, 22, 23, 23}},
 		{name: "shelf", file: "field_shelf.json", levels: []int{20, 20, 20, 21, 22, 23, 24, 25, 20, 21, 22, 23, 25, 21, 22, 24, 26, 26, 27, 28, 30, 26, 27, 28, 29, 30, 22, 22, 23, 23}},
-		{name: "basin", file: "field_basin.json", levels: []int{24, 24, 24}},
+		{name: "basin", file: "field_basin.json", levels: []int{24, 24, 24, 25, 25, 26}},
 	}
 	for i := range bands {
 		b := &bands[i]
@@ -106,7 +106,7 @@ func frontierRewards(bands []frontierBand, staggered, group bool) []questDef {
 	var jobs []questDef
 	for _, b := range bands {
 		for k, q := range b.jobs {
-			if !group && (k == 20 || q.ID == "wood_drawroot") {
+			if !group && (k == 20 || q.ID == "wood_drawroot" || q.ID == "basin_jaw") {
 				continue
 			}
 			if staggered {

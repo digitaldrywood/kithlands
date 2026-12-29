@@ -53,6 +53,15 @@ func (f *fieldSession) basinCard(site fieldSite, c *councilCard, add func(string
 	}
 	c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
 	switch {
+	case i == basinGrist && n == 0:
+		c.Clue = d.Mill.Flour[f.basinGrind()]
+	case i == basinTide && n == 2:
+		c.Clue = d.Mill.Report[f.shoalIndex(basinDrive)]
+		add("switch", d.Mill.Retrial)
+	case i == basinBounty && n == 1 && f.Marks[basinTrap] != 2:
+		c.Clue = d.Mill.Guard
+		add("leave", d.Leave)
+		return c
 	case i == 0 && n == 1:
 		if !f.basinWet(site.ID) {
 			c.Clue = d.Dry
@@ -116,6 +125,13 @@ func (f *fieldSession) basinReply(site, verb string) {
 		f.Progress.Message = f.basinStep(i, n).Task
 		return
 	}
+	if i == basinTide && n == 2 && verb == "switch" {
+		f.Marks[basinTrial] = 3 - f.Marks[basinDrive]
+		f.Marks[q.Event]--
+		f.Progress.Message = f.basinStep(i, 1).Task
+		f.dirty = true
+		return
+	}
 	if i == 0 && n == 1 {
 		if verb != "release" || !f.basinWet(site) {
 			return
@@ -141,6 +157,17 @@ func (f *fieldSession) basinReply(site, verb string) {
 		case i == 2 && n == 1:
 			f.Marks[basinRun] = 1 + int(f.Elapsed*1000)
 		case i == 2 && n == 2 && f.basinFlow().Fraction < 1:
+			return
+		case i == basinGrist && n == 0:
+			f.Marks[basinMeal] = 1 + f.basinGrind()
+		case i == basinTide && n == 0:
+			f.Marks[basinTrial] = 1 + k
+		case i == basinTide && n == 1:
+			f.Marks[basinDrive] = f.Marks[basinTrial]
+		case i == basinBounty && n == 0:
+			f.Marks[basinTrap] = 1
+			f.revivePatrol(basinWeirjaw)
+		case i == basinBounty && n == 1 && f.Marks[basinTrap] != 2:
 			return
 		case k != s.Correct:
 			f.Marks["retry:"+site] = 1

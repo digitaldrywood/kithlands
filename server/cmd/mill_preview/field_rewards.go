@@ -108,6 +108,7 @@ func (f *fieldSession) checkQuestRewards() error {
 		expected["wood_drawroot"] = true
 		expected["shelf_bell"] = true
 		expected["shelf_kite"] = true
+		expected["basin_jaw"] = true
 	}
 	expected[f.secondToll.survey.Jobs[2].Quest.ID] = true
 	for _, l := range f.classLessons {

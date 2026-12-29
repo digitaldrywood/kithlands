@@ -24,6 +24,7 @@ const (
 )
 
 type whiteBasin struct {
+	Mill  basinMill
 	Basin struct {
 		fieldRect
 		Name, Anchor string
@@ -45,6 +46,7 @@ type whiteBasin struct {
 }
 
 type basinView struct {
+	Drive    int     `json:"drive"`
 	Pulse    int     `json:"pulse"`
 	Seconds  float64 `json:"seconds"`
 	Mill     int     `json:"mill"`
@@ -68,7 +70,7 @@ func (f *fieldSession) initBasin(dir string) error {
 	if err := json.Unmarshal(b, d); err != nil {
 		return err
 	}
-	if len(d.Jobs) != 3 || d.Basin.Anchor != basinBack || d.Basin.Name == "" || d.Basin.South != d.Basin.Z+d.Basin.D/2 || d.Pulse < 4 || d.Minimum < 1 || d.Gate < d.Minimum || d.Gate > d.Inflow || len(d.Draw) != 2 || len(d.Ending) != 2 || slices.Contains(d.Ending, "") {
+	if len(d.Jobs) != 6 || d.Basin.Anchor != basinBack || d.Basin.Name == "" || d.Basin.South != d.Basin.Z+d.Basin.D/2 || d.Pulse < 4 || d.Minimum < 1 || d.Gate < d.Minimum || d.Gate > d.Inflow || len(d.Draw) != 2 || len(d.Ending) != 2 || slices.Contains(d.Ending, "") {
 		return fmt.Errorf("invalid White Reed Basin")
 	}
 	if slices.Contains([]string{d.Punt, d.Back, d.Leave, d.Dry, d.Wet, d.Held, d.Release, d.Guard, d.Help, d.Late, d.Arrived}, "") {
@@ -83,11 +85,15 @@ func (f *fieldSession) initBasin(dir string) error {
 		return fmt.Errorf("missing Basin recovery")
 	}
 	prev := ""
-	for i, id := range []string{"basin_fry", "basin_snag", "basin_march"} {
+	for i, id := range []string{"basin_fry", "basin_snag", "basin_march", "basin_grist", "basin_tide", "basin_jaw"} {
 		j := &d.Jobs[i]
 		q := &j.Quest
-		count := []int{2, 3, 3}[i]
-		if q.ID != id || q.Level != 20 || q.XP < 1 || q.Gold < 1 || q.Name == "" || q.Description == "" || q.ReturnNote == "" || q.Benefit == "" || q.ReadyLine == "" || len(j.Steps) != count || len(j.Reverse) != count-1 {
+		count := []int{2, 3, 3, 2, 3, 2}[i]
+		reverse := count - 1
+		if i == basinBounty {
+			reverse = 0
+		}
+		if q.ID != id || q.Level != 20 || q.XP < 1 || q.Gold < 1 || q.Name == "" || q.Description == "" || q.ReturnNote == "" || q.Benefit == "" || q.ReadyLine == "" || len(j.Steps) != count || len(j.Reverse) != reverse {
 			return fmt.Errorf("incomplete Basin job %s", id)
 		}
 		q.After, q.Event, q.Goal = prev, "water:"+id, count
@@ -144,6 +150,9 @@ func (f *fieldSession) checkBasin() error {
 	}) {
 		return fmt.Errorf("unsafe Basin parley")
 	}
+	if err := f.checkBasinMill(); err != nil {
+		return err
+	}
 	return f.expandWildChart("basin", b.South)
 }
 
@@ -175,6 +184,10 @@ func (f *fieldSession) basinFlow() *basinView {
 	if start > 0 {
 		v.Nursery = f.Marks[basinPin]
 		v.Mill = min(draw, d.Inflow-d.Gate)
+		v.Drive = f.Marks[basinDrive]
+		if v.Drive == 1 || v.Drive == 2 && v.Pulse == 1 {
+			v.Mill = 0
+		}
 		if v.Nursery == 1 {
 			v.School = "bypass"
 			v.Bypass = d.Gate
@@ -214,7 +227,8 @@ func (f *fieldSession) basinStep(i, n int) riverStep {
 		s.Site = j.Steps[0].Site
 		return s
 	}
-	if n > 0 && (i == 1 && f.Marks[basinChoice] == 2 || i == 2 && f.Marks[basinPin] == 2) {
+	reverse := i == 1 && f.Marks[basinChoice] == 2 || i == 2 && f.Marks[basinPin] == 2 || i == basinGrist && f.Marks[basinMeal] == 2 || i == basinTide && f.Marks[basinTrial] == 2
+	if n > 0 && reverse {
 		return j.Reverse[n-1]
 	}
 	return j.Steps[n]
@@ -233,6 +247,9 @@ func (f *fieldSession) basinBook(book []questDef) []questDef {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 			if i == 2 {
 				q.Coda = f.secondToll.basin.Ending[f.shoalIndex(basinPin)]
+				q.ReadyLine += " " + q.Coda
+			} else if i == basinTide {
+				q.Coda = f.secondToll.basin.Mill.Coda[f.shoalIndex(basinDrive)]
 				q.ReadyLine += " " + q.Coda
 			}
 		} else {

@@ -45,6 +45,24 @@ func TestBasinFlow(t *testing.T) {
 			t.Fatal("missed pulse")
 		}
 	}
+	for pin := 1; pin <= 2; pin++ {
+		f.Marks[basinPin] = pin
+		for drive := 1; drive <= 2; drive++ {
+			f.Marks[basinDrive] = drive
+			f.Elapsed = 0
+			a := f.basinFlow()
+			f.Elapsed = float64(d.Pulse)
+			b := f.basinFlow()
+			for _, v := range []*basinView{a, b} {
+				if v.Mill+v.Bypass+v.Marsh != d.Inflow || v.Nursery != pin || v.Drive != drive || pin == 1 && v.Bypass < d.Minimum || pin == 2 && v.Marsh < d.Minimum {
+					t.Fatal("drive flooded nursery", v)
+				}
+			}
+			if drive == 1 && (a.Marsh != b.Marsh || a.Mill != 0) || drive == 2 && (a.Marsh >= b.Marsh || a.Mill <= b.Mill) {
+				t.Fatal("drive did not alter tidal flats", a, b)
+			}
+		}
+	}
 }
 
 func TestWhiteReedBasin(t *testing.T) { testBasin(t, false) }
@@ -89,7 +107,7 @@ func testBasin(t *testing.T, earned bool) {
 			if earned {
 				fight = 1 - shore
 			}
-			pilotBasin(p, dir, fmt.Sprintf("basin%d%d", shore, fight), shore, fight)
+			pilotBasin(p, dir, fmt.Sprintf("basin%d%d", shore, fight), shore, fight, earned)
 			pierChoice(c, basinBack, ":return")
 			if !c.f.near(c.f.place(landing)) || c.v.Basin != nil {
 				c.fail("missed punt home")
@@ -98,7 +116,7 @@ func testBasin(t *testing.T, earned bool) {
 	}
 }
 
-func pilotBasin(p *pilgrimage, dir, label string, side, fight int) {
+func pilotBasin(p *pilgrimage, dir, label string, side, fight int, earned bool) {
 	c := p.campaign
 	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
 	save := func(tag, site string) {
@@ -109,6 +127,15 @@ func pilotBasin(p *pilgrimage, dir, label string, side, fight int) {
 	save("arrival", "basin_lute")
 	for i, j := range c.f.secondToll.basin.Jobs {
 		q := j.Quest
+		if i == basinBounty && !earned {
+			if c.f.foe(basinWeirjaw) != nil || c.f.Marks[basinTrap] != 0 {
+				c.fail("uninvited Weirjaw")
+			}
+			break
+		}
+		if i == basinGrist {
+			save("orven", q.NPC)
+		}
 		c.acceptQuest(q.ID)
 		for n := range j.Steps {
 			s := c.f.basinStep(i, n)
@@ -118,6 +145,56 @@ func pilotBasin(p *pilgrimage, dir, label string, side, fight int) {
 			}
 			press := func(k int) { pierChoice(c, s.Site, fmt.Sprintf(":%d:%d:%d", i, n, k)) }
 			switch {
+			case i == basinGrist && n == 0:
+				save("weigh", s.Site)
+				press(0)
+				trialCheckpoint(p, dir)
+			case i == basinGrist && n == 1:
+				press(1 - s.Correct)
+				if c.f.progress(q) != n {
+					c.fail("wrong grind")
+				}
+				press(s.Correct)
+			case i == basinTide && n == 0:
+				press(1 - side)
+			case i == basinTide && n == 1:
+				press(0)
+				trialCheckpoint(p, dir)
+				if c.v.Basin.Drive != 2-side {
+					c.fail("lost trial")
+				}
+			case i == basinTide && n == 2:
+				save("trial", s.Site)
+				pierChoice(c, s.Site, ":switch")
+				trialCheckpoint(p, dir)
+				if c.f.progress(q) != 1 || c.v.Basin.Drive != 2-side {
+					c.fail("lost trial on switching")
+				}
+				alt := c.f.basinStep(i, 1)
+				mintGuide(p, q.ID, alt.Site, true)
+				pierChoice(c, alt.Site, ":4:1:0")
+				trialCheckpoint(p, dir)
+				if c.v.Basin.Drive != 1+side {
+					c.fail("lost replacement")
+				}
+				save("drive", alt.Site)
+				save("bed", s.Site)
+				press(0)
+				c.turn("reply:toll:" + s.Site + ":switch")
+				if c.v.Basin.Drive != 1+side {
+					c.fail("stale trial")
+				}
+			case i == basinBounty && n == 0:
+				press(0)
+				trialCheckpoint(p, dir)
+				save("jaw", s.Site)
+			case i == basinBounty && n == 1:
+				pilotWeirjaw(p, dir)
+				trialCheckpoint(p, dir)
+				if c.f.foe(basinWeirjaw) != nil || c.f.Marks[basinTrap] != 2 {
+					c.fail("Weirjaw returned")
+				}
+				press(0)
 			case i == 0 && n == 0:
 				save("wheel", s.Site)
 				press(0)
@@ -186,11 +263,34 @@ func pilotBasin(p *pilgrimage, dir, label string, side, fight int) {
 		}
 		mintGuide(p, q.ID, q.NPC, true)
 		c.visit(q.NPC)
-		c.claim(q.ID)
-		trialCheckpoint(p, dir)
+		if i == basinBounty {
+			save("gloves", q.NPC)
+			c.tick("talk:" + q.ID)
+			card := c.v.Council
+			if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 {
+				c.fail("missing line gloves")
+			}
+			claim := "reply:complete:" + q.ID + ":" + card.Errand.Choices[side].ID
+			before := len(c.f.Equipment)
+			gold, total := c.f.Gold, c.f.Progress.XP
+			c.turn(claim)
+			trialCheckpoint(p, dir)
+			c.turn(claim)
+			receipt := c.f.PaidQuests[q.ID]
+			if !c.f.done(q.ID) || len(c.f.Equipment) != before+1 || receipt.GearID == "" || c.f.Equipment[before].ID != receipt.GearID || c.f.Equipment[before].Slot != c.f.secondToll.basin.Mill.Slot || c.f.Gold-gold != receipt.Gold || c.f.Progress.XP-total != receipt.XP {
+				c.fail("missing or duplicate bounty")
+			}
+		} else {
+			c.claim(q.ID)
+			trialCheckpoint(p, dir)
+		}
 		c.t.Logf("%s %s %.1fs XP %d kills %d low %d%%", label, q.ID, c.f.Elapsed-start, c.f.Progress.XP-xp, c.kills-kills, c.low)
 	}
-	if c.kills-kills != fight || c.v.Basin.DogSafe != (fight == 0) || c.v.Basin.Nursery != side+1 {
+	want := fight
+	if earned {
+		want++
+	}
+	if c.kills-kills != want || c.v.Basin.Drive != side+1 || c.v.Basin.DogSafe != (fight == 0) || c.v.Basin.Nursery != side+1 {
 		c.fail("bad migration")
 	}
 }
@@ -210,4 +310,54 @@ func waitBasin(p *pilgrimage, site, verb string) {
 		c.tick("")
 	}
 	c.fail("missed water cycle " + site)
+}
+
+func pilotWeirjaw(p *pilgrimage, dir string) {
+	c := p.campaign
+	g := testGame(c.t)
+	g.chooseFounder = true
+	f, err := g.newField(dir, p.path)
+	if err != nil {
+		c.t.Fatal(err)
+	}
+	idle := &campaign{t: c.t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100}
+	idle.input(fieldCommand{Formation: "spread"})
+	idle.turn("engage:" + basinWeirjaw)
+	for k := 0; k < 900 && idle.f.Marks[basinTrap] == 1 && idle.wipes == 0; k++ {
+		idle.turn("")
+	}
+	c.t.Logf("Weirjaw unattended leader low %d%% downs %d wipes %d win %t", idle.low, idle.downs, idle.wipes, idle.f.Marks[basinTrap] == 2)
+
+	e := c.f.foe(basinWeirjaw)
+	if e == nil || c.f.Marks[basinTrap] != 1 {
+		c.fail("lost Weirjaw")
+	}
+	m := c.f.secondToll.basin.Mill
+	t0, wipes, stock := c.f.Elapsed, c.wipes, c.f.count(m.Gift)
+	c.input(fieldCommand{Formation: "spread"})
+	c.turn("engage:" + basinWeirjaw)
+	seen := map[string]bool{}
+	for k := 0; k < 900 && c.f.Marks[basinTrap] == 1 && c.wipes == wipes; k++ {
+		if e.Remaining > 0 {
+			seen[e.Cast] = true
+		}
+		c.haulTurn()
+	}
+	c.t.Logf("Weirjaw %.1fs party %v low %d%% downs %d remaining %d tells %v", c.f.Elapsed-t0, c.f.Progress.HP, c.low, c.downs, e.HP, seen)
+	if c.f.Marks[basinTrap] != 2 || e.LootID == "" || stock != c.f.count(m.Gift) {
+		c.fail("Weirjaw survived or loot given without a click")
+	}
+	for _, phase := range m.Phases {
+		if !seen[phase.Name] {
+			c.fail("unseen tell " + phase.Name)
+		}
+	}
+	c.turn("approach-loot:" + e.LootID)
+	for k := 0; k < 80 && c.f.lootWalk != nil; k++ {
+		c.turn("")
+	}
+	c.turn("loot:" + e.LootID + ":all")
+	if c.f.count(m.Gift) < stock+2 {
+		c.fail("missed Weirjaw reward")
+	}
 }
