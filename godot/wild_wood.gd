@@ -26,6 +26,7 @@ var _goods := {}
 var _bell: MeshInstance3D
 var _baffles := {}
 var _stalls := {}
+var _nurseries := {}
 
 
 func _house(land, side: int, ridge := false) -> void:
@@ -104,6 +105,9 @@ func refresh(state: Dictionary) -> void:
 	var access: int = -int(state.side) if moved else int(state.side)
 	if is_instance_valid(_bell):
 		_bell.rotation.z = .39 if state.get("alarm", false) else -.13 if state.get("hush", false) else 0.
+	for i in _nurseries:
+		if is_instance_valid(_nurseries[i]):
+			_nurseries[i].visible = state.get("nursery", 0) == i
 	for i in _stalls:
 		_stalls[i].visible = state.get("lodging", 0) == i
 	for i in _baffles:
@@ -146,6 +150,9 @@ func place(land, site: Dictionary) -> void:
 	var c := Carving.new(site.id)
 	var at := position_for(site)
 	at.y = land.footing.height(at)
+	if key in ["classbed", "pearbed", "glint", "shade"]:
+		_nursery(land, c, at, key)
+		return
 	if key in ["floodmark", "seedbed", "docket", "spool", "den", "lease", "clinic", "pantry"]:
 		_lodging(c, key, land, at)
 		Salt.add(land, c, at)
@@ -426,6 +433,60 @@ func place(land, site: Dictionary) -> void:
 			c.slab(Vector3(.17, .61 + i * .141, .129), Vector3(.34 if i % 3 else .52, .059, .067), ROPE)
 		c.beam(Vector3.UP * 2.14, Vector3.UP * 2.38, .213, BRASS)
 	Salt.add(land, c, at)
+
+
+func _nursery(land, c: Carving, at: Vector3, key: String) -> void:
+	if key in ["glint", "shade"]:
+		for i in 7:
+			var angle := i * 2.4
+			var root := Vector3(cos(angle), 0., sin(angle)) * .13 * i
+			c.crag(root, Vector3(.22, .11, .25), Salt.STONE, 5)
+			_dewheart(c, root, .63 + .09 * (i % 3), key == "glint")
+		Salt.add(land, c, at)
+		return
+	var school := key == "classbed"
+	for x in [-1., 1.]:
+		for z in [-.36, .36]:
+			c.slab(Vector3(x, .48, z), Vector3(.13, 1.08, .13), OAK)
+	for i in 4:
+		c.slab(Vector3(0., .92, (i - 1.5) * .26), Vector3(2.53, .12, .246), PINE)
+	var grown := Carving.new(key)
+	for i in 5:
+		var base := Vector3((i - 2) * .46, .98, .06 * (i % 2))
+		var soil := base + Vector3.UP * .34
+		c.beam(base, soil, .145, "aa5535", .209, 9)
+		c.beam(soil - Vector3.UP * .063, soil, .228, "db8050", .228, 9)
+		c.beam(soil, soil + Vector3.UP * .008, .189, BARK, .189, 9)
+		if school:
+			c.slab(soil + Vector3(0., .22, -.18), Vector3(.048, .48, .041), OAK)
+			c.slab(soil + Vector3(0., .43, -.16), Vector3(.26, .19, .039), ROPE)
+			c.slab(soil + Vector3(0., .43, -.137), Vector3(.11, .05, .012), TAR)
+		if i == 2:
+			_dewheart(grown, soil, .97, true)
+		else:
+			_dewheart(c, soil, .24 + .09 * (i % 2), false)
+	Salt.add(land, c, at)
+	var sprig := Salt.add(land, grown, at)
+	sprig.visible = false
+	_nurseries[1 if school else 2] = sprig
+
+
+static func _dewheart(c: Carving, base: Vector3, size: float, flowering: bool) -> void:
+	var top := base + Vector3(.07, .91, 0.) * size
+	c.beam(base, top, .046 * size, "47714a", .026 * size, 5)
+	for i in 7:
+		var arm := Vector3.RIGHT.rotated(Vector3.UP, 2.4 * i)
+		var leaf := base.lerp(top, .07 + .095 * i)
+		var mid := leaf + (arm * .24 + Vector3.UP * .14) * size
+		var end := leaf + (arm * .47 + Vector3.UP * .17) * size
+		var color: String = ["258675", "45a48b", "72c3a3"][i % 3] if flowering else FOLIAGE[i % 3]
+		c.beam(leaf, mid, .026 * size, color, .099 * size, 4)
+		c.beam(mid, end, .099 * size, color, .004 * size, 4)
+	if flowering:
+		for i in 5:
+			var stem := Vector3(.12, .12, 0.).rotated(Vector3.UP, TAU * i / 5.) * size
+			c.beam(top, top + stem, .036 * size, "9fe4c1", .073 * size, 5)
+		c.beam(top, top + Vector3.UP * .19 * size, .064 * size, BRASS, .04 * size, 6)
 
 
 func _well(c: Carving, key: String) -> void:

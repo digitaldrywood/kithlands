@@ -287,6 +287,7 @@ The house cart at Saltglass Reach opens in the private level 20 trial. Wenna’s
 | Z05.28 wood_thimble | Level 20 after .27, trial only | Follow the loose thread to the spool thief. Interrupt the tightening loop and recover Salka’s thimble. | 278 XP, 17 gold |
 | Z05.29 wood_lodging | Level 20 after .28, trial only | Choose where Salka works for her rent. The linen ward sells bandages, and the crew pantry sells rations and water. Only one opens. | 295 XP, 18 gold and a supply counter |
 | Z05.30 wood_whale | Level 20 after .02, trial only | Ask Berna why she kept the head of a carved whale. Carry her message across the water. | 290 XP, 19 gold |
+| Z05.31 wood_dew | Level 20 after .25, trial only | Help Hettie or Orren raise a dewheart for the families on the labels. Identify the wild plant with Herbalism or nurse a start in a tray. | 255 XP, 16 gold, one dewheart and a nursery at the chosen site |
 
 ### Lantern Shelf · The Blind Quay
 

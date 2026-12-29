@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Walking Wood · A name for every pot
+
+Z05.31 follows the graft decision in the private level 20 trial. Help Hettie at the school or Orren in the orchard, nurse a start or identify a wild cutting with Herbalism. Two earned trio saves reached the handoff in 114.2 seconds over 427 m and 107 seconds over 393 m with no fights. Each received 255 XP, 16 gold and a dewheart. TestWoodDew covered both choices at both sites. TestEarnedWoodDew, validation and balance checks passed. Inspected the [offer and both growing sites](proofs/expedition-nursery-aKE9ubq4/dew.webp) in the private browser build. The planning check counts 416 briefs. The public cap remains 15.
+
 ## December 29 · Mastery market check · 28 vendor recipes
 
 The full run stopped this transaction check at Watchman’s pie because the simulated master had never learned the recipe. TestFieldTradeAtMastery now checks the initial lock before recording the required lesson on its temporary character. All 28 buy, craft and sell cycles lost gold, including 12 gold for the pie. Supply lessons and discovery tests passed with the live unlock rules intact. The same focused run passed TestCouncilHallRoutes, TestFormationAtRegionalHosts and TestWorkshopServices.

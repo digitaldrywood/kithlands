@@ -20,6 +20,7 @@ const (
 )
 
 type walkingWood struct {
+	Dew        woodDew
 	Whale      whaleTale
 	Mender     woodMender
 	Well       rootWell
@@ -48,6 +49,7 @@ type woodView struct {
 	woodRidgeView
 	woodGarthView
 	woodRoostView
+	Nursery int  `json:"nursery"`
 	Lodging int  `json:"lodging"`
 	Side    int  `json:"side"`
 	Route   int  `json:"route"`
@@ -88,6 +90,9 @@ func (f *fieldSession) initWood(dir string) error {
 		}
 		if q.ID == "wood_plumb" {
 			prev = "wood_line"
+		}
+		if q.ID == woodDewQuest {
+			prev = "wood_graft"
 		}
 		q.After, q.Event, q.Goal = prev, "walk:"+row.key, len(j.Steps)
 		prev = q.ID
@@ -165,6 +170,9 @@ func (f *fieldSession) checkWood() error {
 	if err := f.checkMender(); err != nil {
 		return err
 	}
+	if err := f.checkWoodDew(); err != nil {
+		return err
+	}
 	return f.checkRoost()
 }
 
@@ -186,6 +194,9 @@ func (f *fieldSession) woodState() *woodView {
 	d := &f.secondToll.wood
 	v := &woodView{woodYardView: f.yardState(), woodRidgeView: f.ridgeState(), woodGarthView: f.garthState(), woodRoostView: f.westBellState(), Side: f.woodIndex()*2 - 1, Route: f.Marks[woodRoute], Seconds: f.woodSeconds(), Open: f.woodOpen()}
 	v.Lodging = f.woodLodging()
+	if f.done(woodDewQuest) {
+		v.Nursery = f.graftSide() + 1
+	}
 	switch {
 	case v.Open:
 		v.Stage = 3
@@ -227,6 +238,9 @@ func (f *fieldSession) woodStep(i, n int) riverStep {
 	side, route := f.woodIndex(), f.Marks[woodRoute]
 	j := d.Jobs[i]
 	s := j.Steps[n]
+	if j.Quest.ID == woodDewQuest {
+		return f.dewStep(n)
+	}
 	if j.Quest.ID == woodWhale {
 		return f.whaleStep(j, n)
 	}
@@ -290,6 +304,9 @@ func (f *fieldSession) woodBook(book []questDef) []questDef {
 		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
 			continue
 		}
+		if q.ID == woodDewQuest {
+			f.dewDetails(&q)
+		}
 		if n := f.progress(q); n >= q.Goal || f.done(q.ID) {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 			if i == 1 {
@@ -303,7 +320,7 @@ func (f *fieldSession) woodBook(book []questDef) []questDef {
 		}
 		if q.ID == woodWhale {
 			f.whaleDetails(&q, d.Whale)
-		} else if i >= woodRegister {
+		} else if i >= woodRegister && i <= woodLodgingJob {
 			f.menderText(i, &q)
 		} else if i >= 21 {
 			if i == 24 && f.Marks["wood:graft"] > 0 {
@@ -438,7 +455,7 @@ func (f *fieldSession) woodDirection(q *journalEntry, pos point) bool {
 func (f *fieldSession) woodCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.wood
 	c.Quest, c.Question = d.Wood.Name, site.Name
-	if f.menderCard(site.ID, c, add) {
+	if f.woodDewCard(site.ID, c, add) || f.menderCard(site.ID, c, add) {
 		return c
 	}
 	if i, n, s := f.woodCurrent(site.ID); i >= 0 {
@@ -471,6 +488,10 @@ func (f *fieldSession) woodCard(site fieldSite, c *councilCard, add func(string,
 
 func (f *fieldSession) woodReply(site, verb string) {
 	f.detourHost = ""
+	if strings.HasPrefix(verb, "dew:") {
+		f.dewHarvest(site, verb)
+		return
+	}
 	if strings.HasPrefix(verb, "buy:") {
 		f.menderBuy(site, verb)
 		return
@@ -493,7 +514,11 @@ func (f *fieldSession) woodReply(site, verb string) {
 			continue
 		}
 		f.dirty = true
-		if i >= woodRegister {
+		if q.ID == woodDewQuest {
+			if !f.dewWork(n, k, s) {
+				return
+			}
+		} else if i >= woodRegister {
 			if !f.menderWork(i, n, k, s) {
 				return
 			}
