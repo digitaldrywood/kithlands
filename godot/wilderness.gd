@@ -17,6 +17,7 @@ const VOICES := {
 var _tern_lights := {}
 var coal_fire: Node3D
 var rescue_props := []
+var rig_scarf: MeshInstance3D
 var _shelf := preload("res://wild_shelf.gd").new()
 var _wood := preload("res://wild_wood.gd").new()
 var _handline := preload("res://wild_handline.gd").new()
@@ -595,6 +596,8 @@ func refresh(data: Dictionary) -> void:
 
 
 func _sync() -> void:
+	if is_instance_valid(rig_scarf):
+		rig_scarf.visible = _progress.get("rig_rescued", false)
 	_shelf.refresh(int(_progress.get("shelf_light", 0)), int(_progress.get("shelf_trade", 0)))
 	_wood.refresh(_progress.get("wood", {}))
 	_handline.refresh(_progress.get("handline", {}))

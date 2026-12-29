@@ -464,6 +464,7 @@ type fieldFrame struct {
 	ShelfTrade     int              `json:"shelf_trade,omitempty"`
 	Wood           *woodView        `json:"wood,omitempty"`
 	FryBank        string           `json:"fry_bank,omitempty"`
+	RigRescued     bool             `json:"rig_rescued,omitempty"`
 	KnockRoute     string           `json:"knock_route,omitempty"`
 	Handline       *lineView        `json:"handline,omitempty"`
 	Patient        *point           `json:"patient,omitempty"`

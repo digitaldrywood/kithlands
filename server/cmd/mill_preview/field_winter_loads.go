@@ -14,6 +14,7 @@ const (
 )
 
 type winterCargo struct {
+	rig   winterRig
 	Jobs  []cargoJob
 	Reset string
 }
@@ -53,10 +54,17 @@ func (f *fieldSession) initCargo(dir string) error {
 		q.To, q.Objective = j.Step.Site, j.Step.Task
 		prev = id
 	}
+	if err = f.initRig(dir); err != nil {
+		return err
+	}
 	return f.mergeRealms(realmLayer{"winterloads", b})
 }
 
 func (f *fieldSession) checkCargo() error {
+	d := &f.secondToll.cargo.rig
+	if f.place(d.Fare.Site).Kind != "toll" || f.place(d.Quest.NPC).Kind != "npc" {
+		return fmt.Errorf("missing rescue sling")
+	}
 	seen := map[string]bool{}
 	for _, j := range f.secondToll.cargo.Jobs {
 		site := f.place(j.Step.Site)
@@ -94,7 +102,7 @@ func (f *fieldSession) cargoBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return book
+	return f.appendRig(book)
 }
 
 func (f *fieldSession) cargoActivity(site string) (*cargoJob, int) {
@@ -109,6 +117,10 @@ func (f *fieldSession) cargoActivity(site string) (*cargoJob, int) {
 }
 
 func (f *fieldSession) cargoCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+	d := &f.secondToll.cargo.rig
+	if site.ID == d.Fare.Site {
+		return f.rigCard(c, add)
+	}
 	j, _ := f.cargoActivity(site.ID)
 	if j == nil || f.Marks[cargoDefense] != 0 {
 		return nil
@@ -125,10 +137,18 @@ func (f *fieldSession) cargoCard(site fieldSite, c *councilCard, add func(string
 	for i, label := range s.Choices {
 		add(fmt.Sprintf("%d:%d", n, i), label)
 	}
+	if n == 0 && f.done(d.Quest.ID) {
+		add("0:2", d.Split)
+	}
 	return c
 }
 
 func (f *fieldSession) cargoReply(site, verb string) {
+	d := &f.secondToll.cargo.rig
+	if site == d.Fare.Site {
+		f.rigReply(verb)
+		return
+	}
 	j, index := f.cargoActivity(site)
 	if j == nil || f.Marks[cargoDefense] != 0 {
 		return
@@ -146,8 +166,17 @@ func (f *fieldSession) cargoReply(site, verb string) {
 		return
 	}
 	size := 1
-	if verb == "0:1" {
+	switch verb {
+	case "0:0":
+	case "0:1":
 		size = 2
+	case "0:2":
+		if !f.done(d.Quest.ID) {
+			return
+		}
+		f.Marks[rigWave] = index
+	default:
+		return
 	}
 	f.Marks[cargoDefense] = index
 	f.Marks["haul:"+q.ID] = size
@@ -162,6 +191,7 @@ func (f *fieldSession) cargoReply(site, verb string) {
 }
 
 func (f *fieldSession) endCargo(msg string) {
+	delete(f.Marks, rigWave)
 	delete(f.Marks, cargoDefense)
 	for i := range f.Foes {
 		e := &f.Foes[i]
@@ -211,6 +241,19 @@ func (f *fieldSession) cargoDefeat() {
 		if e.HP > 0 && strings.HasPrefix(e.ID, "load_") {
 			return
 		}
+	}
+	if f.Marks[rigWave] == i {
+		delete(f.Marks, rigWave)
+		f.revivePatrol(j.Foes[1])
+		if e := f.foe(j.Foes[1]); e != nil {
+			e.Chasing, e.Timer = true, 1.85
+			f.Marks["haul:"+j.Quest.ID] = 2
+			f.Progress.Message = f.secondToll.cargo.rig.SecondGuard
+			f.dirty = true
+		} else {
+			f.endCargo(f.secondToll.cargo.Reset)
+		}
+		return
 	}
 	f.questItem(j.Quest.Event, 1)
 	f.endCargo(j.Finish.Task)

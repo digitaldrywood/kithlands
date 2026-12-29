@@ -45,10 +45,10 @@ Count one minute in one place. A battle on the way to a quest is quest time. A c
 | H01–H09 | 6 core + 4 optional per origin | 90 | 90 |
 | CL01–CL12 | Lessons at 3, 10, 20, 40 and an optional mastery at 60 | 60 | 60 |
 | TR01–TR13 | First useful result, field decision, optional mastery | 39 | 39 |
-| Z01–Z18 | 26 assignments per shared region on average | 175 | 468 |
-| Total | Named or described work versus reserved capacity | 364 | 657 |
+| Z01–Z18 | 26 assignments per shared region on average | 176 | 468 |
+| Total | Named or described work versus reserved capacity | 365 | 657 |
 
-**293 regional assignments have no individual brief yet.** The regional count includes 31 briefs in Kingfisher Vale, 27 each in the Far Roads and Coal Orchard, 48 in Saltglass Reach, and twenty-one each in the Walking Wood and Lantern Shelf. Each remaining region has a conflict, side activity, boss or challenge and a packet structure. Author its first three only when the preceding route is understood. These totals include redesigns of existing content. Never add the current journal count on top. Give an overlapping activity like the infirmary and First Aid lesson a single primary ID or genuinely different objectives. Count a choice, its alternate solution and its reload as one assignment.
+**292 regional assignments have no individual brief yet.** The regional count includes 31 briefs in Kingfisher Vale, 28 in the Far Roads, 27 in Coal Orchard, 48 in Saltglass Reach, and twenty-one each in the Walking Wood and Lantern Shelf. Each remaining region has a conflict, side activity, boss or challenge and a packet structure. Author its first three only when the preceding route is understood. These totals include redesigns of existing content. Never add the current journal count on top. Give an overlapping activity like the infirmary and First Aid lesson a single primary ID or genuinely different objectives. Count a choice, its alternate solution and its reload as one assignment.
 
 ## First parallel dispatch
 

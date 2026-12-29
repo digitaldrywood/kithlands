@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Kest · The fifth fare
+
+Sen’s tariff travels to Cinder Yard. Tobel needs help bringing four workers down on seventeen turns of line. [The rescue, a failed plan, Joss’s scarf and the new delivery option](proofs/expedition-cinder-lzF3jLjc/cinder.webp) were checked in the browser. The scarf stays on the brake after reload. Split the load to face one guard at a time and earn both supplies. Withdrawing midway pays nothing.
+
+Both TestRigReturn journeys reached level 7 with no deaths. The rescue paid 48 XP and no gold. TestRigWithdrawal verified a mid-fight save and retreat at levels 6 through 9. TestWinterLoads, TestCargoWithdrawal, TestLiftPilot and regional formations passed. Z02.28 brings the catalog to 365 briefs, leaving 292 undescribed regional slots.
+
 ## December 28 · Mining · A Thumb of Glass
 
 [Ess names the guard and Hoy offers the missing ink](proofs/expedition-geode-C7k5rGo1/geode.webp). Both crews let a miner buy iron ink for 21 gold after cutting crystal. A stale purchase cannot charge twice. The Geode guard requires a tank. Both contract choices were checked through reload and the daily supply.

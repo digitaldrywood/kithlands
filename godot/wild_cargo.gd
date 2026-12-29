@@ -3,12 +3,26 @@ extends RefCounted
 
 static func place(land, site: Dictionary) -> void:
 	var at := Vector3(site.x, 0., site.z)
+	if site.id == "toll_pier_load_rig":
+		at += Vector3(1.64, 0., -.43)
 	at.y = land.footing.height(at)
 	var shape := MeshInstance3D.new()
 	shape.mesh = carve(site.id)
 	shape.position = at
 	shape.material_override = land.materials.Craft
 	shape.visibility_range_end = 42.
+	if site.id == "toll_pier_load_rig":
+		var scarf := preload("res://wild_carving.gd").new("Joss")
+		scarf.slab(Vector3(1.29, 1.53, -.3), Vector3(.22,.15,.16), "ee412a", .24)
+		for i in 2:
+			var end := Vector3(1.39 + .16 * i, .91 + .19 * i, -.19)
+			scarf.beam(Vector3(1.29, 1.54, -.3), end, .081, "cc2523", .05, 5)
+		land.rig_scarf = MeshInstance3D.new()
+		land.rig_scarf.mesh = scarf.finish()
+		land.rig_scarf.material_override = shape.material_override
+		land.rig_scarf.visibility_range_end = 35.
+		land.rig_scarf.hide()
+		shape.add_child(land.rig_scarf)
 	land._scenery(shape)
 
 
@@ -25,6 +39,31 @@ static func carve(id: String) -> ArrayMesh:
 	for i in 5:
 		c.slab(Vector3(0, .59, -.2 - .21 * i), Vector3(1.86, .12, .197), "9b6d42" if i % 2 else "98633f")
 	match key:
+		"rig":
+			c.slab(Vector3(0., 2.81, -.64), Vector3(2.46,.18,.23), wood)
+			for side in [-1., 1.]:
+				var post := Vector3(.86 * side, 0., -.64)
+				c.beam(post, post + Vector3.UP * 2.92, .117, wood)
+				c.beam(post + Vector3.UP * 2.13, Vector3(.31 * side, 2.8, -.64), .086, wood)
+				c.beam(post + Vector3.UP * 2.53, post + Vector3.UP * 2.73, .135, iron)
+				var seat := Vector3(.34 * side, 1.04, -.51)
+				c.slab(seat, Vector3(.55, .11, .64), "c49054")
+				for edge in [-1., 1.]:
+					var anchor := seat + Vector3(.24 * edge, 0., 0.)
+					c.beam(anchor, anchor + Vector3.UP * .39, .032, brass)
+					c.beam(anchor + Vector3.UP * .39, seat + Vector3.UP * 1.37, .023, "dfba7b")
+				c.beam(seat + Vector3.UP * 1.37, seat + Vector3.UP * 1.73, .046, "dfba7b")
+				var hub := seat + Vector3.UP * 1.65
+				c.beam(hub, hub + Vector3.BACK * .11, .154, brass, .154, 12)
+			var axle := Vector3(.92, 1.45, -.61)
+			c.beam(axle, axle + Vector3.BACK * .24, .116, iron)
+			for i in 12:
+				var a := TAU * i / 12
+				var b := TAU * (i + 1) / 12
+				var rim := axle + Vector3(.37 * cos(a), .37 * sin(a), .21)
+				if i % 2 == 0:
+					c.beam(axle + Vector3.BACK * .21, rim, .035, wood)
+				c.beam(rim, axle + Vector3(.37 * cos(b), .37 * sin(b), .21), .054, brass)
 		"sieve":
 			for i in 12:
 				c.beam(Vector3(-.77 + i * .14, .77, -.12), Vector3(-.77 + i * .14, 1.24, -1.18), .046, iron)

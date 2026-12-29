@@ -1,0 +1,36 @@
+{
+  "winterrig":"wild","areas":[],"blocks":[],"patrols":[],
+  "sites":[{"id":"toll_pier_load_rig","kind":"toll","prop":"Planks","name":"Cinder rescue sling","wild":true,"x":33,"z":320}],
+  "quest":{
+    "id":"winter_rig","name":"The fifth fare","npc":"load_carter","level":6,"icon":"ore","xp":48,
+    "description":"Tobel • Four of my crew are up on the kiln roof. The ladder came away in Joss’s hands. She can walk, but someone’s put her on the bill as a fifth piece of freight along with four baskets of coke. Take Sen’s rate to the sling east of the yard. Get her name off that bill and all four of them down.",
+    "readyLine":"Joss came straight over and put her name back on the sheet. Under crew. Then she showed me how to run the brake on my cart. I can split a delivery now. Once the first guard falls I’ll let the rest through.",
+    "returnNote":"Tell Tobel in Cinder Yard the crew is down.",
+    "benefit":"Split a full winter load into two consecutive fights for both supplies.",
+    "coda":"At the coke sieve, pump and both hospice rigs, split the load to face the guards one at a time."
+  },
+  "lead":"My cousin Joss works for Tobel in Cinder Yard, Sootscar. Take him a copy of our rates. I’ve heard what they charge if you can’t climb down a ladder.",
+  "news":"Joss sent back her fare tag. We’ve nailed it to the post where the children can see it.",
+  "fare":{
+    "site":"toll_pier_load_rig","task":"Correct the freight bill at the sling east of Cinder Yard.",
+    "line":"Four baskets of coke at two pounds each. Joss rides free with the other three. Apply Sen’s rate to the coke alone.",
+    "choices":["Four feathers","Twelve feathers","Add a fare for Joss"],
+    "retry":"Take Joss off the bill. Count eight pounds or four baskets, whichever Sen posted."
+  },
+  "task":"Plan all four descents at the rescue sling.",
+  "rules":"Two go down on one brake. Use the slower rider’s turns. One comes back up with the brake at their own cost. Try it in chalk first.",
+  "board":"Turns left · %d · %d of 4 down",
+  "rider":"%s · %d turns",
+  "quick":"%s · one turn",
+  "first":"Pick the first rider.",
+  "second":"%s. Who rides with them?",
+  "back":"Send one back up with the brake.",
+  "erase":"Erase the plan and start over",
+  "stuck":"Too little line. Try sending the two quickest first. Save the slowest pair for one trip together.",
+  "launch":"Lower all four as planned",
+  "ready":"Joss ties her red scarf around the brake handle so the next rider can see it. The crew signals from the roof.",
+  "riders":[{"name":"Pell","turns":5},{"name":"Weft","turns":1},{"name":"Joss","turns":10},{"name":"Merrin","turns":2}],
+  "turns":17,
+  "split":"Split full load · two fights in succession",
+  "secondGuard":"The second half is coming through. Watch for the last guard."
+}

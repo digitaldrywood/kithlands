@@ -66,6 +66,10 @@ Finish Grain or Iron in Kingfisher Weir. Click a signal ring once or use F nearb
 
 After Fenn helps Pip, find Ansel on the second pier south of the Old Mill at level 3 or later. Compare the second bite at the millrace and Pilgrim’s Crossing. Cinn will help you pick one bank for a nursery. Look for three glass tubes beside the water. They catch one bad pull per cast there.
 
+## Rescue the Cinder Yard crew
+
+After Kest settles the tariff with Sen, talk to Tobel in Cinder Yard at level 6 or later. Work out which fares apply to the rescue, then lower the workers with seventeen turns of line. The crew can help divide later deliveries so you face one guard at a time and still bring both supplies.
+
 ## Who’s still underground?
 
 Once Brin has helped Tarn, visit Warden Elin at level 3 or later. Read the call on each speaking pipe and tap out the pattern. Listen for an answer before reporting to Kilda. After you turn in the quest, the pipe with the brass lamp connects to Kilda’s end of the Forgotten Causeway. The whole party can travel in either direction.

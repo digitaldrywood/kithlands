@@ -56,7 +56,17 @@ func (f *fieldSession) pendingLift(home string) *journalEntry {
 }
 func (f *fieldSession) liftOption(s fieldSite) (option, bool) { return f.liftTrip().option(s) }
 func (f *fieldSession) visitLift(s fieldSite)                 { f.liftTrip().visit(s) }
-func (f *fieldSession) liftCard() *councilCard                { return f.liftTrip().card() }
+func (f *fieldSession) liftCard() *councilCard {
+	c := f.liftTrip().card()
+	if c != nil && f.detourHost == f.lift.Host && f.done("lift_tariff") {
+		d := &f.secondToll.cargo.rig
+		c.Question = d.Lead
+		if f.done(d.Quest.ID) {
+			c.Quest, c.Question, c.Clue = d.Quest.Name, d.News, d.Quest.Coda
+		}
+	}
+	return c
+}
 func (f *fieldSession) liftReply(c *councilCard, action string) {
 	f.liftTrip().reply(c, action, f.advanceLift)
 }
