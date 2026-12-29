@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · H01.03 · Break the downstream bat’s dive
+
+Fen warns of a marked dive on the second bat. Stepping clear stuns it. A stationary earned trio lost 14 HP instead of 4, while a dodge after 0.8 seconds avoided damage. All four solo classes survived ignoring the ring. The integrated watch tests passed including reload, solo and party returns. Browser proof in docs/proofs/expedition-jettydive-kV5f4q2a/jettydive.webp shows the saved warning and the player strafing out.
+
 ## December 29 · Ferry · Separate settlement and resident preparation
 
 Prepare nearby residents and terrain on the next loading frame. Fresh Chrome peak stalls fell from 507–518 to 388–418 ms at a cost of 23–65 ms total. A repeat crossing took 78–80 ms. The audio layers continued through the Tavi conversation. Integrated pack retry, tile lifetime, streaming and 40,224 bridge interpolation checks passed. The first crossing still misses the frame target.

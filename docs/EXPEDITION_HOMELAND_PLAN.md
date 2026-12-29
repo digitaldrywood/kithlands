@@ -24,7 +24,7 @@ Ferryman Ivo finds the same watch knot on two ropes. The first arc finds the mis
 |---|---:|---|---|---|
 | H01.01 | 1 | Two Knots for One House | Match three family cords at the Ropewalk to the names at Ivo’s dock. Show him the repeated knot. | Two rations and the watch roll |
 | H01.02 | 2 | The Knot Still Green | Date both cords and trace the newer one to a shuttered tannery. Ask the apprentice who paid for it. | Three flax and the apprentice’s account |
-| H01.03 | 3 | A False All-Clear | Follow the false lantern to the dry pier. Shield the stranded watchman with a movable screen while driving off two river bats. | Watchman returns to his post and marks the false signal on the roll |
+| H01.03 | 3 | A False All-Clear | Follow the false lantern to the dry pier. Shield the stranded watchman with a movable screen while driving off two river bats. Step clear of the second bat’s dive to stun it. | Watchman returns to his post and marks the false signal on the roll |
 | H01.04 | 4 | A Watch Without a Bell | Carry the watchman’s hand signs to two deaf net makers. Repeat their warning from across the yard. | A shuttered signal lantern appearance |
 | H01.05 | 5 | The Spare Key | Bait the tannery locker with a replica key. Track the runner to the buyer and recover his forged roster. | A choice of a fitted belt or three iron |
 | H01.06 | 6 | Who Wakes the River | Demonstrate the forgery at the Ropewalk. Choose a rotating family watch or paid ferrymen. | The chosen crew mans the pier and runs a new short crossing |

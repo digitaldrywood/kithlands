@@ -261,3 +261,47 @@ func TestWatchShiftProof(t *testing.T) {
 		t.Fatal("wrong payment after presenting the dated sample")
 	}
 }
+
+func TestWatchShiftDive(t *testing.T) {
+	f, _ := pilgrimWorld(t, 2048, "alden")
+	f.Progress.XP = f.rules.Levels[2]
+	f.rest(&f.Progress)
+	f.questItem("done:shift_knots", 1)
+	f.questItem("done:shift_green", 1)
+	f.questItem("accepted:shift_signal", 1)
+	f.questItem("work:shift_signal", 3)
+	site := f.place("shift_screen")
+	f.warp(site.point.add(point{X: -2.55, Z: .7}))
+	f.visitWatch(site)
+	card := f.watchCard()
+	if card == nil || len(card.Replies) != 2 {
+		t.Fatal("Fen did not offer the second screen placement")
+	}
+	f.reply("reply:" + card.Replies[1].ID)
+	id := "shift_bat_2"
+	pulse(f, fieldCommand{Action: "engage:" + id})
+	waitFor(t, f, func() bool { e := f.foe(id); return e != nil && liveBlast(e) })
+	f = reloadOrders(t, f)
+	i, e := f.liveFoe(id)
+	if e == nil || !liveBlast(e) || f.frame(false).Enemies[i].CastWarning == "" || e.Remaining < 1.9 {
+		t.Fatal("missing dive warning after reload")
+	}
+	for range 8 {
+		pulse(f, fieldCommand{})
+	}
+	here := f.Progress.HP[0]
+	exit := f.frame(false).Party[0].DodgeExit
+	if exit == nil {
+		t.Fatal("no reachable dodge after reading the warning")
+	}
+	ignored := copyCareer(t, f)
+	waitFor(t, ignored, func() bool { return ignored.Progress.HP[0] < here })
+	if ignored.Progress.HP[0] <= 0 || ignored.Progress.HP[0]*2 < here {
+		t.Fatal("single missed dive too punishing", here, ignored.Progress.HP[0])
+	}
+	pulse(f, fieldCommand{Go: true, point: *exit})
+	waitFor(t, f, func() bool { return e.Remaining <= 0 })
+	if f.Progress.HP[0] != here || e.Stun <= 0 {
+		t.Fatal("stepping clear did not punish the missed dive", here, f.Progress.HP[0], e.Stun)
+	}
+}
