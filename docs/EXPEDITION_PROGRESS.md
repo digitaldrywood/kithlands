@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Z02.30 · One bird short
+
+At level 9 Leora asks Oren to find Moss’s missing thrush. Your H08.09 decision determines how to answer. One choice reverses the phrase and the other swaps pitches. Three new perches play short whistles with a written alternative. At level 12 you can protect the Saltwing clutch, creating a permanent refuge with rested credit. Both earned journeys reached level 10 with 86 XP from the song in 37.5 simulated seconds each, then crossed Roof Run at 12. Both shelter choices and rest checks passed. [Mouse interaction, wrong note, longer phrase and refuge decision](proofs/expedition-thrush-xgqxuL4P/thrush.webp). The Godot audio test checks separate notes, a silent rest, mute, replay and cleanup. Audibility on real speakers is unverified. The planning inventory now lists 367 briefs.
+
 ## December 28 · Glasswing pin · tracking a rare ingredient
 
 The pinned recipe and failed craft now explain how many different harvests count and suggest an uncollected source, favoring ingredients the recipe needs. [Mira at Honeyhill](proofs/expedition-rare-guide-j6RisPxh/rare-guide.webp) shows one of three types and names Lantern nettle. In the earned level 14 replay, the detour took 168.8 simulated seconds with 33 gold gained. Compared to a disposable save with the pin salvaged, Bow Tax fell in 18.1 instead of 18.7 seconds, the Mint Warden in 18.3 instead of 19.4. Healing was unchanged at 46 and 25. Neither branch had a down. Recipe tests, rare harvest, Glasswing replay, data validation and simulation passed.

@@ -307,6 +307,9 @@ func (f *fieldSession) pierCard(site fieldSite) *councilCard {
 	add := func(id, label string) {
 		c.Replies = append(c.Replies, answer{ID: "toll:" + site.ID + ":" + id, Label: label})
 	}
+	if strings.HasPrefix(site.ID, thrushPrefix) {
+		return f.thrushCard(site.ID, c, add)
+	}
 	if strings.HasPrefix(site.ID, objectionPrefix) {
 		return f.objectionCard(site.ID, c, add)
 	}
@@ -483,6 +486,10 @@ func (f *fieldSession) pierReply(action string) {
 		return
 	}
 	p := &f.secondToll.pier
+	if strings.HasPrefix(host, thrushPrefix) {
+		f.thrushReply(host, verb)
+		return
+	}
 	if strings.HasPrefix(host, objectionPrefix) {
 		f.objectionReply(host, verb)
 		return

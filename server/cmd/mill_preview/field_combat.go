@@ -1027,7 +1027,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	if f.drills != nil && f.holdDrill(e) {
 		return
 	}
-	if f.saltRunnerHeld(e.ID) {
+	if f.saltCeasefire(e.ID) {
 		e.HP, e.Chasing = 0, false
 		return
 	}

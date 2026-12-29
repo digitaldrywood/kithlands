@@ -354,7 +354,7 @@ func _station(site: Dictionary) -> void:
 	if site.id.begins_with("toll_pier_load_"):
 		preload("res://wild_cargo.gd").place(self, site)
 		return
-	if site.id.begins_with("toll_pier_hind_"):
+	if site.id.begins_with("toll_pier_hind_") or site.id.begins_with("toll_pier_thrush_"):
 		preload("res://wild_hind.gd").place(self, site)
 		return
 	if site.id.begins_with("toll_pier_ice_") and site.prop == "Planks":

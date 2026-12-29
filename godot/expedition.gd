@@ -1684,6 +1684,7 @@ func receive(data: Dictionary) -> void:
 	if gestures.visible and (handoff or (data.combat and not was_fighting) or data.party[int(data.leader)].hp <= 0):
 		gestures.dismiss()
 	feedback.pickup(state, data, 0. if shelf.settings.values.motion > 0 else region.CHEST_REACH)
+	feedback.thrush(state, data)
 	state = data
 	region.still_apparatus = shelf.settings.values.motion > 0
 	region.council_open = council.visible

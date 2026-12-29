@@ -99,6 +99,32 @@ func _run() -> void:
 	fx.signal_station("brin", 3, 7, station)
 	check(fx.get_child(-1).stream == fx.sounds.rings, "lunchbox caught")
 	await wait_for_voices(fx, "apparatus")
+	var call := {"thrush_call": "L-H", "thrush_serial": 1}
+	fx.muted = true
+	fx.thrush({}, call)
+	check(fx._songbird == null, "silent bird")
+	fx.muted = false
+	fx.thrush({}, call)
+	var wave := fx._songbird.stream as AudioStreamWAV
+	check(fx._songbird.bus == &"Effects" and is_equal_approx(wave.get_length(), .9), "thrush routing and rhythm")
+	var samples := wave.data
+	var rest := PackedByteArray()
+	rest.resize(9600)
+	check(samples.slice(9600, 19200) == rest, "breath between whistles")
+	var low := samples.slice(0, 9600)
+	var high := samples.slice(19200)
+	check(low != rest and high != rest and low != high, "distinct bird notes")
+	fx.thrush(call, call)
+	check(fx._songbird.stream == wave, "unchanged call restarted")
+	await create_timer(.12).timeout
+	var replay := call.duplicate()
+	replay.thrush_serial += 1
+	fx.thrush(call, replay)
+	check(fx._songbird.stream != wave, "requested replay ignored")
+	await create_timer(.12).timeout
+	fx.thrush(replay, {})
+	check(not fx._songbird.playing, "leaving the perch")
+	await create_timer(.12).timeout
 	await fx.drain([])
 	fx.free()
 	quit(1 if failed else 0)

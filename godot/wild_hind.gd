@@ -14,6 +14,8 @@ static func place(land, site: Dictionary) -> void:
 
 static func carve(id: String) -> ArrayMesh:
 	var c := preload("res://wild_carving.gd").new(id)
+	if id.begins_with("toll_pier_thrush_"):
+		return _perch(c, id.ends_with("south"))
 	var key := id.trim_prefix("toll_pier_hind_")
 	for x in [-.78, .78]:
 		var h := 1.86 if key in ["bend", "hut"] else 1.22
@@ -58,4 +60,31 @@ static func carve(id: String) -> ArrayMesh:
 			c.beam(Vector3(.24, .73, -.54), Vector3(.81, 1., -.54), .25, "b88441", .4)
 			c.beam(Vector3(.8, 1., -.54), Vector3(.89, 1.04, -.54), .41, "edc066")
 			c.beam(Vector3(.89, 1.04, -.54), Vector3(.91, 1.05, -.54), .34, "412d23")
+	return c.finish()
+
+
+static func _perch(c, salt: bool) -> ArrayMesh:
+	var fork := Vector3(-.08, 1.18, -.6)
+	var rail := Vector3(.77, 1.39, -.63)
+	c.beam(Vector3(.12, -.18, -.65), fork, .135, "604431", .093)
+	c.beam(fork, Vector3(-.61, 1.81, -.54), .092, "735039", .036)
+	c.beam(fork, rail, .078, "835538", .038)
+	for i in 4:
+		var base := fork + Vector3(.024, -.12 - i * .044, 0.)
+		c.beam(base, base + Vector3.UP * .038, .125, "e0b473" if i % 2 else "387b7e")
+	for i in 3:
+		var pin := fork.lerp(rail, .16 + i * .14)
+		var end := pin - Vector3.UP * (.32 + .09 * i)
+		c.beam(pin, end, .013, "392515")
+		c.beam(end, end - Vector3.UP * .23, .044, "ffcb65", .059)
+	if salt:
+		for i in 12:
+			var a := TAU * i / 12.
+			c.beam(Vector3(.41 + .23 * cos(a), 1.43, -.61 + .23 * sin(a)), Vector3(.41 + .26 * cos(a + .62), 1.5, -.61 + .26 * sin(a + .62)), .051, "b67b42")
+	else:
+		var breast := Vector3(.49, 1.57, -.62)
+		c.beam(breast - Vector3(.12, .03, 0.), breast + Vector3(.1, .05, 0.), .113, "d48d42", .089)
+		c.beam(breast, breast + Vector3(-.34, -.07, .02), .08, "49352a", .026)
+		c.crag(breast + Vector3(.09, .07, 0.), Vector3(.09, .13, .089), ["765138", "684631"])
+		c.beam(breast + Vector3(.15, .12, 0.), breast + Vector3(.26, .1, 0.), .027, "fdb344", .003)
 	return c.finish()

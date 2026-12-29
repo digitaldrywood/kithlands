@@ -16,6 +16,7 @@ const (
 )
 
 type saltWorks struct {
+	thrush                              thrushFlight
 	Jobs                                []worksJob
 	Shares                              []worksShare
 	Withdraw, Payment, Market, Purchase string
@@ -63,10 +64,16 @@ func (f *fieldSession) initSaltWorks(dir string) error {
 		}
 		prev = id
 	}
+	if err := f.initThrush(dir); err != nil {
+		return err
+	}
 	return f.mergeRealms(realmLayer{"saltworks", b})
 }
 
 func (f *fieldSession) checkSaltWorks() error {
+	if err := f.checkThrush(); err != nil {
+		return err
+	}
 	d := &f.secondToll.works
 	for _, j := range d.Jobs {
 		if f.place(j.Quest.NPC).Kind != "npc" {
@@ -94,7 +101,8 @@ func (f *fieldSession) checkSaltWorks() error {
 }
 
 func (f *fieldSession) worksBook(book []questDef) []questDef {
-	for _, j := range f.secondToll.works.Jobs {
+	d := &f.secondToll.works
+	for _, j := range d.Jobs {
 		q := j.Quest
 		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
 			break
@@ -104,13 +112,20 @@ func (f *fieldSession) worksBook(book []questDef) []questDef {
 		} else {
 			s := j.Steps[n]
 			q.To, q.Objective = s.Site, s.Task
+			if q.ID == "salt_roof" && n < 2 && f.done(d.thrush.Quest.ID) {
+				if f.Marks[thrushQuiet] > 0 {
+					q.Objective += " " + d.thrush.Safe
+				} else {
+					q.Objective += " " + d.thrush.Hint
+				}
+			}
 			if n == 0 && j.Resource != "" {
 				q.Description += " " + j.Hint
 			}
 		}
 		book = append(book, q)
 	}
-	return book
+	return f.appendThrush(book)
 }
 
 func (f *fieldSession) worksStep(site string) (*worksJob, int) {

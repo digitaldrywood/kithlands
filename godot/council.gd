@@ -291,7 +291,8 @@ func _present() -> void:
 				b.get_child(2).text = "Now  ·  " + b.get_child(2).text + " ×1"
 	_mark_choice()
 	var dismiss_in_list: bool = not card.replies.is_empty() and card.replies[0].id == card.get("dismiss")
-	farewell.visible = not confirm.visible and not dismiss_in_list and card.get("dismiss") != "contract:stay"
+	var leaving_perch: bool = watch_action.visible and card.replies[0].id.begins_with("toll:toll_pier_thrush_") and card.replies[0].id.ends_with(":leave")
+	farewell.visible = not leaving_perch and not confirm.visible and not dismiss_in_list and card.get("dismiss") != "contract:stay"
 	var offered: bool = quest and card.replies and card.replies[0].id.ends_with(":accept")
 	farewell.text = "Step away" if card.get("brush") else ("Not now" if offered else "Farewell")
 	farewell.add_theme_stylebox_override("normal", normal if card.replies else chosen)
@@ -353,18 +354,26 @@ func _layout(view := get_viewport().get_visible_rect().size) -> void:
 	var story_height := y
 	if pledge_rows.visible:
 		y = 0.
-	for b in replies:
+	var singing: bool = card.replies.size() == 4 and card.replies[0].id.begins_with("toll:toll_pier_thrush_") and card.replies[0].id.contains(":note:")
+	var row_height := 0.
+	for index in replies.size():
+		var b := replies[index]
 		if not b.visible:
 			continue
+		var note := singing and index < 3
+		var cell := (width - 12.) / 3. if note else float(width)
 		var bottom := 8.
 		for i in range(1, 4):
 			var label: Label = b.get_child(i)
 			label.visible = not label.text.is_empty()
 			if label.visible:
-				bottom += _fit(label, 38, bottom, width - 50)
+				bottom += _fit(label, 38, bottom, cell - 50)
 		_place(b.get_child(0), 12, 8, 24, 28)
-		_place(b, 0, y, width, maxf(48, bottom + 8))
-		y += b.size.y + 8
+		_place(b, (cell + 6.) * index if note else 0., y, cell, maxf(48, bottom + 8))
+		row_height = maxf(row_height, b.size.y)
+		if not note or index == 2:
+			y += row_height + 8.
+			row_height = 0.
 	var fit := sheet.page_fit(view, touch)
 	if pledge_rows.visible:
 		pledge_note.visible = confirm.visible
@@ -395,14 +404,16 @@ func _layout(view := get_viewport().get_visible_rect().size) -> void:
 	var minimum_scale := minf(fit.x, .92) if compact else fit.x
 	if not compact and card.replies.size() in [2, 3]:
 		minimum_scale = minf(minimum_scale, 1.08)
-	if card.get("brush") or str(card.get("dismiss", "")).get_slice(":", 0) in ["resident", "project"]:
+	if singing or card.get("brush") or str(card.get("dismiss", "")).get_slice(":", 0) in ["resident", "project"]:
 		minimum_scale = minf(fit.x, 1.)
-	var chrome_height := 196 if confirm.visible or farewell.visible else 132
+	var chrome_height := 196 if confirm.visible or farewell.visible or watch_action.visible else 132
 	var body := minf(y, maxf(136, fit.y / minimum_scale - chrome_height))
 	_place(scroll, sheet.MARGIN, 102, width + 20, body)
 	sheet.height = body + chrome_height
 	sheet.size = Vector2(sheet.WIDTH, sheet.height)
-	if watch_action.visible:
+	if watch_action.visible and not farewell.visible:
+		_place(watch_action, 22, sheet.height - 72, sheet.WIDTH - 44, 50)
+	elif watch_action.visible:
 		_place(watch_action, 22, sheet.height - 72, sheet.WIDTH - 202, 50)
 		_place(farewell, sheet.WIDTH - 170, sheet.height - 72, 148, 50)
 	elif reminder.visible:

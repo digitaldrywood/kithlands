@@ -1,0 +1,40 @@
+{
+ "thrush":"wild","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"toll_pier_thrush_west","name":"Willow whistle","wild":true,"kind":"toll","prop":"Reeds","x":-34,"z":245},
+  {"id":"toll_pier_thrush_east","name":"Red antler whistle","wild":true,"kind":"toll","prop":"Reeds","x":4,"z":240},
+  {"id":"toll_pier_thrush_south","name":"Nest on Roof Run","wild":true,"kind":"toll","prop":"Reeds","x":73,"z":778}
+ ],
+ "quest":{
+  "id":"winter_thrush","level":9,"npc":"hind_counter","name":"One bird short","xp":86,"icon":"herb",
+  "description":"Leora • Every year Moss brings a pair of thrushes up from the fen. This one came alone. She’s been singing into a hollow reed all morning and waiting for an answer. Help her call. Her mate might hear us from the road.",
+  "readyLine":"There they are, sitting on the same antler. Look at the little one trying to stay awake. If you ever make it down to the salt pans, try that call again. The Saltwing on Roof Run has eggs of her own.",
+  "returnNote":"Tell Leora at Hind’s Rest where the missing thrush was.",
+  "benefit":"At level 12 on Roof Run, sing to the Saltwing to shelter the eggs, end the bird’s attacks and open a resting place.",
+  "coda":"South of Ren’s cracked cistern, follow the song to the reeds before the catch cloth."
+ },
+ "lead":"I sent two birds to Hartwood. Will you ask Leora at Hind’s Rest if they both arrived?",
+ "news":["I could hear them from the porch. I put out a third bowl of seed, just in case.","I heard three birds on the roof last night. Two of them could carry a tune."],
+ "rules":["Willow porch · Swap high and low. Keep each pause.","Shingle Row · Answer in reverse order, pauses included."],
+ "stations":[
+  {"site":"toll_pier_thrush_west","task":"Answer the bird just north of Leora at the willow reeds.","calls":["LH-","H-L"],"success":"An answer comes from the east. A pair of young stags lift their heads at the same instant."},
+  {"site":"toll_pier_thrush_east","task":"Follow the reply east to the reeds beyond the split rail.","calls":["H-LL","LL-H"],"success":"A thrush with a crooked tail pokes his head out of the hollow antler on the fence. His mate lands beside him."},
+  {"site":"toll_pier_thrush_south","task":"At level 12, answer the Saltwing south of the cracked cistern.","calls":["HL-HH","L-HLH"],"success":"The Saltwing flattens her feathers and moves over, leaving a dry hollow beside the nest."}
+ ],
+ "notes":["Low","High","Pause"],
+ "heard":"Call · %s",
+ "answer":"Your reply · %s",
+ "start":"Choose the first note",
+ "replay":"Hear the call again",
+ "leave":"Leave the reeds",
+ "retry":"Beat %d needs %s. Try this phrase again.",
+ "choice":"Make this a permanent refuge? The Saltwing will stop fighting. You can rest by the nest.",
+ "accept":"Protect the clutch and lay down arms",
+ "refuse":"Keep the hunting ground for now",
+ "rest":"Rest by the nest",
+ "quiet":"The bird settles over the eggs. There’s a clean blanket tucked under the eaves. You can recover here and earn rested XP while away.",
+ "roost":"Saltwing refuge",
+ "wing":"works_gull","level":12,
+ "hint":"Sing at the reeds between the cistern and the cloth to spare the Saltwing.",
+ "safe":"A thrush pecks at a loose thread along the lower edge. The Saltwing watches from her perch."
+}

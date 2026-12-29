@@ -66,6 +66,10 @@ Finish Grain or Iron in Kingfisher Weir. Click a signal ring once or use F nearb
 
 After Fenn helps Pip, find Ansel on the second pier south of the Old Mill at level 3 or later. Compare the second bite at the millrace and Pilgrim’s Crossing. Cinn will help you pick one bank for a nursery. Look for three glass tubes beside the water. They catch one bad pull per cast there.
 
+## Answer Moss’s thrush
+
+After Oren finds Moss a winter home, visit Leora at Hind’s Rest at level 9. The west and east perches let you replay each phrase or read it on screen. At Willow porch, swap high and low and keep the pauses. At Shingle Row, reverse the whole phrase. On Roof Run at level 12, try answering the Saltwing before you approach her nest.
+
 ## Hear Kell’s appeal
 
 After Vara settles Tor’s appeal, visit Anet at Starfall hospice at level 9. Hear Kell and Hett before you let Orr read the record. Watch for the moment he stops describing what he saw and starts speaking for someone else. In Saltglass, interrupt or fully dodge the Deputy’s Molten seal to use what you learned.

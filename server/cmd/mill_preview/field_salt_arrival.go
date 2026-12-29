@@ -81,14 +81,14 @@ func (f *fieldSession) checkSaltArrival() error {
 	return fmt.Errorf("missing runner or unsafe parley")
 }
 
-func (f *fieldSession) saltRunnerHeld(id string) bool {
-	return id == saltRunner && f.Marks[saltSettlement] != 0
+func (f *fieldSession) saltCeasefire(id string) bool {
+	return id == saltRunner && f.Marks[saltSettlement] != 0 || id == f.secondToll.works.thrush.Wing && f.Marks[thrushQuiet] > 0
 }
 
-func (f *fieldSession) prepareSaltRunner() {
+func (f *fieldSession) prepareSaltCeasefire() {
 	for i := range f.Foes {
 		e := &f.Foes[i]
-		if f.saltRunnerHeld(e.ID) {
+		if f.saltCeasefire(e.ID) {
 			e.HP, e.Chasing, e.Returning = 0, false, false
 			if f.Target == e.ID {
 				f.Target = ""
@@ -262,7 +262,7 @@ func (f *fieldSession) saltReply(site, verb string) {
 	}
 	amount := 1
 	if q.ID == saltWrit && n == 0 {
-		f.prepareSaltRunner()
+		f.prepareSaltCeasefire()
 		if site == j.Steps[1].Site {
 			amount = q.Goal
 		}

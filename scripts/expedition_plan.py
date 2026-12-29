@@ -7,7 +7,7 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
-REGIONAL_BRIEFS = {"Z01": 31, "Z02": 29, "Z03": 48, "Z04": 27, "Z05": 21, "Z06": 21}
+REGIONAL_BRIEFS = {"Z01": 31, "Z02": 30, "Z03": 48, "Z04": 27, "Z05": 21, "Z06": 21}
 
 
 def data(name):
@@ -70,6 +70,7 @@ def briefs():
     extras["bloom_walk"] = data("bloom")["quest"]
     extras["causeway_signal"] = data("knock")["quest"]
     extras["fry_glass"] = data("fry")["quest"]
+    extras["winter_thrush"] = data("thrush")["quest"]
     extras["winter_objection"] = data("objection")["quest"]
     extras["winter_rig"] = data("winter_rig")["quest"]
     extras["ember_culvert"] = data("ember_culvert")["quest"]

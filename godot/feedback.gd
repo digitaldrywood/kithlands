@@ -184,6 +184,8 @@ var voices := 0
 var scenery_at := 0
 var variation := RandomNumberGenerator.new()
 var _closing := false
+var _songbird: AudioStreamPlayer
+var _whistles := {}
 const COMMON_EFFECTS := 1
 const REEF_EFFECTS := 2
 const BOSS_EFFECTS := 4
@@ -531,6 +533,52 @@ func mill_paddle(at: Vector2) -> void:
 	if not sounds.has("paddle"):
 		sounds.paddle = load("res://audio/sfx/splash.wav")
 	play_effect("paddle", at, -9., variation.randf_range(.63, .74))
+
+
+func thrush(previous: Dictionary, data: Dictionary) -> void:
+	var call: String = data.get("thrush_call", "")
+	if _closing or (call == previous.get("thrush_call", "") and data.get("thrush_serial") == previous.get("thrush_serial")):
+		return
+	if _songbird:
+		_songbird.stop()
+	if muted or call.is_empty() or call.length() > 5:
+		return
+	if not _songbird:
+		_songbird = AudioStreamPlayer.new()
+		_songbird.bus = &"Effects"
+		_songbird.volume_db = -16.
+		_songbird.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
+		add_child(_songbird)
+	var wave := AudioStreamWAV.new()
+	wave.format = AudioStreamWAV.FORMAT_16_BITS
+	wave.mix_rate = 16000
+	var notes := PackedByteArray()
+	var rest := PackedByteArray()
+	rest.resize(9600)
+	for i in call.length():
+		var key := "thrush_" + call[i]
+		if call[i] not in ["H", "L"]:
+			notes.append_array(rest)
+			continue
+		if not _whistles.has(key):
+			_whistles[key] = _whistle(1776. if call[i] == "H" else 1184.)
+		notes.append_array(_whistles[key])
+	wave.data = notes
+	_songbird.stream = wave
+	_songbird.play()
+
+
+func _whistle(hz: float) -> PackedByteArray:
+	var pcm := PackedByteArray()
+	pcm.resize(9600)
+	var phase := 0.
+	for i in 3200:
+		var t := i / 3200.
+		var sweep := .93 + .18 * sin(PI * t) + .019 * sin(TAU * 4. * t)
+		phase += TAU * hz * sweep / 16000.
+		var breath := sin(PI * t) * (1. - .35 * t)
+		pcm.encode_s16(i * 2, int(24500. * breath * (sin(phase) + .13 * sin(phase * 2.))))
+	return pcm
 
 
 func chapel_bell(at: Vector2, tone := .375) -> void:

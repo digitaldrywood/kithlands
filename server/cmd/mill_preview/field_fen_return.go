@@ -60,6 +60,12 @@ func (a *winterDef) listen(f *fieldSession, s fieldSite, use bool) string {
 	}
 	if use {
 		f.Progress.Message = a.Lines[v.Nest-1]
+		d := &f.secondToll.works.thrush
+		if f.done(d.Quest.ID) {
+			f.Progress.Message = d.News[v.Nest-1]
+		} else {
+			f.Progress.Message += " " + d.Lead
+		}
 	}
 	return a.Listen
 }
@@ -97,6 +103,7 @@ func (a *winterDef) task(f *fieldSession, requested string) jobStep {
 		m.Site = a.Bed[bed].Site
 	default:
 		m = f.jobFinish(&a.homelandJob, a.Host)
+		m.Line += " " + f.secondToll.works.thrush.Lead
 	}
 	return m
 }

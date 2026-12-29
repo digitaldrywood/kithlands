@@ -205,7 +205,7 @@ func (f *fieldSession) prepareTollLookout() {
 	if f.Marks[cargoDefense] == 0 {
 		f.endCargo("")
 	}
-	f.prepareSaltRunner()
+	f.prepareSaltCeasefire()
 	f.prepareReedCrown()
 	f.prepareRoost()
 	f.prepareMint()
@@ -303,10 +303,20 @@ func (f *fieldSession) visitToll(site fieldSite) {
 		return
 	}
 	f.detourHost = site.ID
+	if strings.HasPrefix(site.ID, thrushPrefix) {
+		d := &f.secondToll.works.thrush
+		s, i := f.thrushPost(site.ID)
+		d.serial++
+		d.sound = ""
+		if s != nil && (i < 2 && f.progress(d.Quest) == i || i == 2 && f.Marks[thrushQuiet] == 0 && f.activeLevel() >= d.Level) {
+			d.sound = s.Calls[f.thrushNest()]
+		}
+	}
 	f.events = append(f.events, fieldEvent{Kind: "council", Target: site.ID})
 }
 
 func (f *fieldSession) tollFrame(frame *fieldFrame) {
+	f.thrushFrame(frame)
 	frame.FryBank = f.fryBank()
 	rig := f.secondToll.cargo.rig.Quest
 	frame.RigRescued = rig.ID != "" && (f.done(rig.ID) || f.progress(rig) >= rig.Goal)
