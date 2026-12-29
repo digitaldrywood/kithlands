@@ -1508,6 +1508,9 @@ func (f *fieldSession) keepBatch(r fieldRecipe) {
 			f.craftPrice(r, piece)
 			f.finishPattern(r, piece)
 			if r.teacher != nil && r.fittedOutput != nil {
+				if _, rivet := r.teacher.(*rivetCut); rivet {
+					piece.Source = f.miningLesson.Trail.Quest.ID
+				}
 				piece.Name = r.Name + " of the " + piece.Affix
 				piece.Description = r.Source
 				s.Message = "Crafted " + piece.Name

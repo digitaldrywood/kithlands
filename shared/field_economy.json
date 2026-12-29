@@ -465,6 +465,8 @@
   "stations":{"forge":"Emberforge","alchemy":"Juniper Apothecary","cook":"Hearthvale Kitchen","craft":"Camp workbench"},
   "recipes":[
     {"id":"coat","name":"Thornweave + Potion","station":"craft","needs":{"mint":1,"flax":1},"output":"weave","profession":"Weaving","level":1},
+    {"id":"rivet_guard","name":"Len’s handguard","station":"forge","needs":{"iron":3,"riftglass":1},"output":"weirguard_off_hand","profession":"Mining","level":2,"quality":2},
+    {"id":"rivet_edge","name":"Len’s ovenfire","station":"forge","needs":{"iron":2,"amber":1,"riftglass":1},"output":"stonecut","profession":"Mining","level":2,"quality":2},
     {"id":"oreblade","name":"Stonecut edge","station":"forge","needs":{"iron":2},"output":"stonecut","profession":"Blacksmithing","level":1},
     {"id":"reedplate","name":"Bracken mail","station":"forge","needs":{"iron":2,"fern":1},"output":"bracken","profession":"Blacksmithing","level":1},
     {"id":"silverstaff","name":"Starfall branch","station":"forge","needs":{"silver":1,"crystal":1,"iron":1},"output":"starfall","profession":"Blacksmithing","level":2},

@@ -44,7 +44,7 @@ After the orchard flue decision, return at level 8 to shape a cup for the night 
 
 ## Choose a crossing in Candlefen
 
-At level 3, take the Far Roads ferry and speak to Nim on Sailcloth Quay. Clear the path before you release the brake. If you miss the rescue window, return to the brake and try again. At level 4 choose which bank gets a permanent crossing. Find Siv in Hartwood to follow the trail of the Tern’s missing mast bill. At level 8 the winter key opens a second crossing to either Hartwood or Sootscar. Your choice is permanent.
+At level 3, take the Far Roads ferry and speak to Nim on Sailcloth Quay. Clear the path before you release the brake. If you miss the rescue window, return to the brake and try again. At level 4 choose which bank gets a permanent crossing. At level 5, ask Nim about Brida’s bell coat. Ring the bell on your chosen bank. You can save the clasp in combat or fetch a spare from Venn. Find Siv in Hartwood to follow the trail of the Tern’s missing mast bill. At level 8 the winter key opens a second crossing to either Hartwood or Sootscar. Your choice is permanent.
 
 After fitting the winter key, ask Nim about the missing packet boat. The unlit jetty is on the bank you passed over at level 4. Seat a pair and one other passenger, then cast off. Walk up to the canvas infirmary and check off all three names before going back for the others. At level 9, use the Tern’s winter route to recover the bell weight. Return to Nim to open the last crossing.
 
@@ -129,6 +129,8 @@ In the private Lantern Shelf trial, ask Neris about the crab on her daughter’s
 On Lantern Shelf, finish the customs bell and talk to Ena at the Parcel Steps. Read both soundings before choosing the channel. You can try the ballast again if the cup spills. Your last choice opens a two-way ferry to Grain Harbor or Moth Cove. You can help the families without fighting the Ragged Kite.
 
 Ask Salka at the Rag Market about her missing bed. Look for the carving, then choose which business gets her help. At Net Row, Fia needs to know how many people can eat tonight. Blue tags mark fish owed to a buyer. Fishing 2 lets you use a spare brook trout to avoid the raider. Save a length of flax to trade at the stall once the agreement is signed.
+
+At level 6 after Iron for a Hinge, ask Elin about **Six nails for a coffin**. Follow the inscriptions through Candlefen, Hartwood and Sootscar. The western iron seam leads to Len’s handguard, the eastern amber seam to Len’s ovenfire. Bring the stamp to Elin and forge the piece at Emberforge with Mining 2. You can still recover the other pattern from the second seam.
 
 After Iron for a Hinge, return to Elin at level 12 with Mining 2 for The last good file. Take a double cut at Starfall Quarry and follow the vein clues. Search for “File rift glass” at Emberforge. You can reinforce an item with the filings or use Enchanting to set a permanent socket.
 

@@ -332,6 +332,10 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 				f.questItem("clue:"+id, 1)
 			}
 			f.Progress.Message = secret.Hint
+			if _, _, ok := f.rivetStop(s.ID); ok {
+				f.detourHost = s.ID
+				f.events = append(f.events, fieldEvent{Kind: "council", Target: s.ID})
+			}
 			return true
 		}
 		if s.ID == id {
@@ -837,7 +841,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 			}
 			continue
 		}
-		if strings.HasPrefix(q.ID, "winter_") || strings.HasPrefix(q.ID, "hind_") || strings.HasPrefix(q.ID, "load_") {
+		if strings.HasPrefix(q.ID, "rivet_trail_") && !q.Ready && !q.Offer || strings.HasPrefix(q.ID, "winter_") || strings.HasPrefix(q.ID, "hind_") || strings.HasPrefix(q.ID, "load_") {
 			id, ok := strings.CutPrefix(q.Action, "use:")
 			if !ok {
 				id = q.Speaker

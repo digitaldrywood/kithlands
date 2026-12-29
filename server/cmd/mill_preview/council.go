@@ -189,6 +189,9 @@ func (f *fieldSession) conversation() *councilCard {
 		if strings.HasPrefix(f.detourHost, "utility_") {
 			return f.utilityCard()
 		}
+		if strings.HasSuffix(f.detourHost, "_hint") {
+			return f.rivetCard()
+		}
 		if strings.HasPrefix(f.detourHost, "sample_cut_") {
 			return f.miningCard()
 		}
@@ -518,6 +521,10 @@ func (f *fieldSession) reply(action string) {
 	}
 	if strings.HasPrefix(action, "reply:utility:") {
 		f.utilityReply(action)
+		return
+	}
+	if strings.HasPrefix(action, "reply:rivet:") {
+		f.rivetReply(c, action)
 		return
 	}
 	if strings.HasPrefix(action, "reply:survey_cut:") {

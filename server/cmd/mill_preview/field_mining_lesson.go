@@ -11,6 +11,7 @@ import (
 )
 
 type miningLesson struct {
+	Trail                                                        rivetTrail
 	Filings                                                      filingsOrder
 	Quest                                                        questDef
 	Trade, Training, Ore, Target, Mark, Question, Retry, Success string
@@ -65,6 +66,9 @@ func (f *fieldSession) checkMiningLesson() error {
 			seen[id] = true
 		}
 	}
+	if err := f.checkRivetTrail(); err != nil {
+		return err
+	}
 	return f.checkFilings()
 }
 
@@ -107,7 +111,7 @@ func (f *fieldSession) appendMiningLesson(book []questDef) []questDef {
 			}
 		}
 	}
-	return f.appendFilings(append(book, q))
+	return f.appendFilings(f.appendRivetTrail(append(book, q)))
 }
 
 func (f *fieldSession) miningOption(site fieldSite) (option, bool) {
@@ -129,6 +133,7 @@ func (f *fieldSession) miningOption(site fieldSite) (option, bool) {
 
 func (f *fieldSession) recordSurveyCut(id string) {
 	f.geodeBonus(id)
+	f.rivetHarvest(id)
 	for _, cut := range f.miningLesson.Cuts {
 		if cut.Site != id && !slices.Contains(cut.Nodes, id) {
 			continue
@@ -200,6 +205,10 @@ func (f *fieldSession) miningReply(c *councilCard, action string) {
 }
 
 func (f *fieldSession) payMiningLesson(q questDef) {
+	if strings.HasPrefix(q.Event, "rivet:") {
+		f.finishRivet(q)
+		return
+	}
 	if !strings.HasPrefix(q.Event, "survey_cut:") || !f.done(q.ID) || f.Marks[q.Event] != q.Goal || f.Marks["shipment:"+q.ID] > 0 {
 		return
 	}

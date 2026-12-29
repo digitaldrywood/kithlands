@@ -23,6 +23,29 @@
     "benefit":"Iron ore ×2 · Split wedge ×1",
     "coda":"A smith bends the new hinge over the gate pin. The iron holds."
   },
+  "trail":{
+    "quest":{
+      "id":"rivet_trail","name":"Six nails for a coffin","npc":"warden","level":6,"icon":"ore","partyGuide":"Solo · Mining",
+      "description":"Elin • Six nails. That’s all they brought back when the roof came down on my apprentice. We buried them in a little box. Yesterday a boatman handed me a seventh. See the nick in the head? That’s Len’s punch. The boatman found it in Candlefen.",
+      "objective":"Read the coral inscription in northwest Candlefen.",
+      "goal":4,"xp":58,"gold":11,
+      "readyLine":"A baker? I kept a place by the forge for him all winter. Should’ve kept one at the table. I’ll take the first boat out and buy a loaf.",
+      "returnNote":"Take Len’s stamp back to Elin at Hearthvale.",
+      "benefit":"Recover a personal off-hand or weapon pattern. At Mining 2, forge it with iron and rift glass at Emberforge."
+    },
+    "stops":[
+      {"site":"brine_hint","task":"Read the coral inscription in northwest Candlefen.","line":"A strip of lead is nailed over the boat tally. Six nails sit flush. The seventh stands proud, its head nicked on one side. There’s yellow wax under the lip.","question":"How do you lift the lead without losing the stamp?","choices":["Lever up the strip from behind","Strike the nail flush"],"correct":0,"retry":"The hammer will flatten the nick.","found":"The back reads ‘Len, two empty hives, paid through to Hartwood.’"},
+      {"site":"rowan_hint","task":"Check the maple inscription southeast of Hartwood’s Waxpress Hill.","line":"The maple has swallowed half the tally. Under a lump of wax someone drew a loaf and a broken pick. A thread sticks out of the wax.","question":"How do you read the tally?","choices":["Cut through the middle","Peel back the thread"],"correct":1,"retry":"There’s paper under that wax. Leave the knife in its sheath.","found":"‘First pay as an oven hand. I left my tools at the basalt post in Sootscar.’"},
+      {"site":"clinker_hint","task":"Look for Len’s roll of tools at the basalt inscription northwest of Sootscar.","line":"‘Elin, I got out through the flue. I can’t go back underground. I bake bread now, three doors up from the quay. Please come.’ There’s a punch in the roll, and two patterns worn too thin to read.","question":"Press a pattern against fresh ore. Come back here to change your choice.","choices":["West · Iron for an off hand","East · Amber for a weapon near the Slag King"]}
+    ],
+    "cuts":[
+      {"site":"clinker_ore0","task":"Mine the western iron seam below the basalt post for the off-hand pattern.","recipe":"rivet_guard","slot":"off_hand","report":"The iron takes a clean imprint. Len signed it with the same nick.","source":"Western iron in Sootscar","finish":"Len’s handguard · Off hand. Forge with 3 iron and 1 rift glass."},
+      {"site":"clinker_ore1","task":"Mine the eastern amber seam north of the Slag King for the weapon pattern.","recipe":"rivet_edge","slot":"main_hand","report":"Held up to the light, the amber shows every line of Len’s drawing.","source":"Eastern amber in Sootscar","finish":"Len’s ovenfire · Weapon. Forge with 2 iron, 1 amber and 1 rift glass."}
+    ],
+    "after":"Pack a split wedge before mining for rift glass. Work the pattern at Emberforge. Mine the other seam in Sootscar for Len’s second pattern.",
+    "busy":"This seam is resting. Return to the basalt inscription to switch patterns.",
+    "learned":"Len’s second pattern is legible. %s"
+  },
   "filings":{
     "quest":{
       "id":"hinge_file","name":"The last good file","npc":"warden","level":12,"icon":"ore","partyGuide":"Solo · Mining 2",

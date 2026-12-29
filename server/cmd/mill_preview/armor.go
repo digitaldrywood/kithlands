@@ -299,6 +299,9 @@ func (f *fieldSession) fittedFor(item fieldItem, h fieldHero) fieldItem {
 	item.Form = h.StarterProp
 	form := f.regalia(h)
 	item.Regalia = form.ClassID
+	if item.Source != "" && item.Source == f.miningLesson.Trail.Quest.ID {
+		return item
+	}
 	item.Name = form.Main
 	if item.Slot == "off_hand" {
 		item.Name = form.Off

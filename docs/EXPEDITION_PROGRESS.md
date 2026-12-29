@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Six nails for a coffin · TR07 · #346
+
+After Iron for a Hinge, Elin sends a level 6 miner across three regions to find out what became of Len. [Read the wax and forge a personal pattern](proofs/expedition-rivet-pLRuqjVK/rivet.webp). Mining the second seam recovers the other pattern without paying twice. Four TestEarnedRivet runs took 181–235 simulated seconds from acceptance to fitting with seven to nine kills each. On Alden, the solo handguard gave six armor and one power, while the trio weapon gave seven power and two armor. Checked inscription, workshop and equipped character in headless Chrome. The earlier pump weapon pilot and these mining runs used separate saves.
+
 ## December 29 · Brida’s bell coat and the hospice road · #346
 
 At level 5 after winter_light, help Nim recover [Brida’s coat](proofs/expedition-brida-9d9Qw97D/brida.webp). Guard, strike, heal or replace the clasp with Venn’s spare. The revised prompt keeps the fight above the sailing option. Both banks and all 38 cloak fittings passed. TestPilotWinterLoads with KITHLANDS_LOAD=solo KITHLANDS_COAT=1 KITHLANDS_WATER_SHARE=equal took a fresh Alden through both upgrades and the level 9 dray fight in about 25 simulated minutes with no downs. The weapon stayed equipped for 341 seconds. Separate solo and trio tests without the cloak acquired the pump weapon and completed the dray. The trio sent five gallons to the ward. No human pacing claim.
