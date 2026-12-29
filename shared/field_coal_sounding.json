@@ -87,6 +87,23 @@
   "end":["The brood crawled back under the nest. I can hear the little ones moving.","The grate’s clear. We’ll need a smaller mesh if we want to keep them out."],
   "cap":"Cool cap","nest":"The ember brood"
  },
+ "leaf":{
+  "east":["One knock. One ring.","Three quick knocks, three rings."],
+  "west":"Two rings break against the rim.",
+  "report":["Fold that leaf along the crease. Our graft hound knows the supper call. Use it at the windfall cart if you take the sow west.","Keep the leaf flat. My brother Pell has a crossing to make down there, and you’ve just made him a spare pair of hands."],
+  "lure":"The hound comes in for supper when the whistle sounds the stronger pipe’s count.",
+  "listen":"Roll the cart west. Use the supper call here if you want the stile clear.",
+  "direct":"Roll on and face the hound","calls":["Whistle twice","Whistle three times"],
+  "miss":"She pricks up one ear. How many knocks did you hear on the louder side?",
+  "clear":"The hound’s gone for supper. Leave the pears at the meadow stile west of the cart.",
+  "back":"I had to find a bigger bowl. That old dog licked the glaze off the first one.",
+  "offer":"Fit Beryl’s reed at the low valve to play the high note from the first pipe instead of crossing the whole bridge.",
+  "fit":"Fit the reed and pin low","high":"Sound the high valve from the first pipe on Bellows Landing.",
+  "lead":"The reed fits either branch. Which one carries the high note?",
+  "lines":["Blow down the west branch","Blow down the east branch"],
+  "again":"That’s the pipe you pinned. Try the other branch before the note fades.",
+  "thanks":"I’d know my sister’s work anywhere. See that little curl she left on the edge? Keeps the copper off your lip."
+ },
  "tone":["The west ear gives two knocks. The east gives one.","The east ear gives three knocks. The west gives two."],
  "scent":"Her family has moved to Windfall Lane. The pickers leave orchard chowder at the door every ten minutes.",
  "raid":"The gate crew sold the tusk to a smith. They leave silver ore at the door every ten minutes.",
@@ -102,7 +119,7 @@
    "readyLine":"That’s the beat I heard under the wall. Something has been turning over the slabs above the choir.",
    "returnNote":"Bring the stronger note back to Beryl.","benefit":"Learn to read the listening pipes. No fighting needed."},
    "steps":[
-    {"site":"toll_pier_sow_basin","task":"Fill the singing bowl east of Beryl.","line":"Cold water makes a fine level surface. Each knock sends out a ring.","choices":["Float the copper leaf"]},
+    {"site":"toll_pier_sow_basin","task":"Fill the singing bowl east of Beryl.","line":"“One leaf left,” Beryl calls. “Fold it for a whistle to call the graft hound off the west stile. Leave it flat for a reed and you can work Pell’s far valve from the middle of the bridge. Either will float.”","choices":["Fold a hound whistle","Save a bridge reed"]},
     {"site":"toll_pier_sow_horn","task":"Hold the bowl under the east ear on the ridge.","line":"Count the rings before the water settles.","choices":["Record the east note"]},
     {"site":"toll_pier_sow_fork","task":"Compare the west ear on the far side of Tuning House.","line":"A second pipe brings the beat from the west.","choices":["Record the west note"]},
     {"site":"toll_pier_sow_gong","task":"Sound the stronger side on the split gong south of Beryl.","line":"The side with more knocks carries the stronger sound.","choices":["West plate","East plate"],"retry":"Strike the side with more knocks."}]},

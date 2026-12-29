@@ -105,6 +105,21 @@ func pilotChoirWithDraw(p *pilgrimage, dir string, valve int, boss bool, shift i
 				break
 			}
 			choice := s.Correct
+			if i == 2 && c.f.Marks[leafBlank] == leafReed && shift != 2 {
+				if n == 1 {
+					c.visit(s.Site)
+					saveCopperLeaf(p, "valve")
+					choice = 1
+				}
+				if n == 2 {
+					c.visit(s.Site)
+					saveCopperLeaf(p, "pipe")
+					pierChoice(c, s.Site, fmt.Sprintf(":2:%d", 1-choice))
+					if c.f.progress(q) != 2 || c.f.choirTime() <= 0 {
+						c.fail("wrong note advanced chord")
+					}
+				}
+			}
 			if i == 4 && n == 0 {
 				choice = valve - 1
 			}

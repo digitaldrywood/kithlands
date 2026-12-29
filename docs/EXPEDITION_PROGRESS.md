@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · One leaf, two uses
+
+At Beryl’s basin, a whistle can lure the hound off the stile. Taking the reed instead lets Pell reach a valve from the opposite side while the clock runs. The gong shows both readings together. Inspected both interfaces in expedition-copper-leaf-p5uppLv1. TestEarnedCopperLeaf, TestCopperLeafChord and TestCopperLeafCall passed alongside the shelter and save checks. The solo whistle run took 1,415.2 simulated seconds and twelve kills from the Mint. The trio reed run included optional fights, took 1,358.8 seconds and seventeen kills. Both reached 20 with no downs.
+
 ## December 29 · Defend the chosen shelter
 
 The 266 level crossings in expedition-shelter-u9D6nZPz/pace.csv cover fourteen successful fresh solo runs on Mira, Brin and Fenn before this change. The median 16 to 17 interval had one encounter over 704 m. At the west loft, a player could repair the roof with the hound still on patrol. Both shelter sites now check the local threat, including a returning enemy, and point out the tactic before repair. TestShelterDefense passed. The earned solo run now had two fights across this interval, finishing at 20 in 1,160.5 simulated seconds from the Mint. The east well trio already killed its ooze and finished in 1,105.8s. Both reloaded cleanly. The full cohort has not been replayed on this revision.

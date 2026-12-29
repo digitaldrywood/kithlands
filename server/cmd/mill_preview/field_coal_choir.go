@@ -268,6 +268,9 @@ func (f *fieldSession) choirStep(i, n int) riverStep {
 		} else if (n == 1 || n == 2) && tone == 1 {
 			s = j.Reverse[n-1]
 		}
+		if f.Marks[leafBlank] == leafReed {
+			s = f.leafValve(s, n)
+		}
 		if n < 3 {
 			s.Line += " " + d.Tune[tone]
 		}
@@ -302,6 +305,14 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 				q.Benefit += " " + d.Hood.Balanced
 			} else if !f.done(q.ID) {
 				q.Description += " " + d.Hood.Lead
+			}
+		}
+		if i == 2 && f.Marks[leafBlank] == leafReed {
+			if f.Marks[leafAnswered] == 1 {
+				q.Coda = f.secondToll.coal.Sounding.Leaf.Thanks
+				q.ReadyLine += " " + q.Coda
+			} else if !f.done(q.ID) && f.progress(q) < 2 {
+				q.Description += " " + f.secondToll.coal.Sounding.Leaf.Offer
 			}
 		}
 		if i > 0 && i <= 2 && f.Marks[hoodHelp] == i+1 {
@@ -489,6 +500,12 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 		f.Progress.Message = d.Hood.Waiting + " " + f.choirStep(i, 2).Task
 		return
 	case i == 2 && n == 1:
+		if k == 1 {
+			if f.Marks[leafBlank] != leafReed || verb != "1:1" {
+				return
+			}
+			f.Marks[leafMounted] = 1
+		}
 		f.Marks[choirUntil] = int(math.Ceil(f.Elapsed*1000)) + 1000*d.Seconds
 	case i == 2 && n == 2:
 		if f.choirTime() == 0 {
@@ -499,10 +516,24 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 					delete(f.Marks, q.Event)
 				}
 				delete(f.Marks, choirUntil)
+				delete(f.Marks, leafMounted)
+				delete(f.Marks, "retry:"+site)
 				f.dirty = true
 				f.Progress.Message = f.choirStep(i, f.progress(q)).Task
 			}
 			return
+		}
+		if f.Marks[leafMounted] == 1 {
+			if k != s.Correct {
+				f.Marks["retry:"+site] = 1
+				f.Progress.Message = s.Retry
+				f.dirty = true
+				f.detourHost = site
+				return
+			}
+			delete(f.Marks, "retry:"+site)
+			delete(f.Marks, leafMounted)
+			f.Marks[leafAnswered] = 1
 		}
 		delete(f.Marks, choirUntil)
 	case i == 3:

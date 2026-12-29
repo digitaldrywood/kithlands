@@ -34,6 +34,7 @@ type coilWhistle struct {
 }
 
 type coalSounding struct {
+	Leaf                                                                      singingLeaf
 	Whistle                                                                   coilWhistle
 	Pressure                                                                  pressureDef
 	Sling                                                                     storyStrike
@@ -80,6 +81,9 @@ func (f *fieldSession) checkSounding() error {
 	d := &f.secondToll.coal.Sounding
 	if len(d.Jobs) == 0 {
 		return nil
+	}
+	if err := d.Leaf.check(f); err != nil {
+		return err
 	}
 	if err := d.Pressure.check(f); err != nil {
 		return err
@@ -154,19 +158,16 @@ func (f *fieldSession) sowStep(j *coalJob, n int) riverStep {
 			return f.pressureStep(s)
 		}
 	case "coal_pitch":
-		if n > 0 {
-			index := int((f.Seed >> 4) & 1)
-			s.Line += " " + d.Tone[index]
-			if n == 3 {
-				s.Correct = index
-			}
-		}
+		return f.leafPitch(s, n)
 	case sowFinish:
 		if f.Marks[sowRoute] == 2 && (n == 1 || n == 2) {
 			s = j.Reverse[n-1]
 			s.Line += " " + d.Arena
 		} else if n == 0 {
 			s.Line += " " + d.Choose
+		}
+		if f.Marks[leafBlank] == leafWhistle && f.Marks[sowRoute] != 2 {
+			s = f.leafLane(s, n)
 		}
 	}
 	return s
@@ -206,8 +207,15 @@ func (f *fieldSession) sowBook(book []questDef) []questDef {
 				q.Coda = d.Whistle.Outcomes[k-1] + " " + d.Whistle.Delivery
 				q.ReadyLine += " " + q.Coda
 			}
+			if q.ID == "coal_pitch" && f.Marks[leafBlank] > 0 && f.Marks[leafBlank] <= 2 {
+				q.Coda = d.Leaf.Report[f.Marks[leafBlank]-1]
+				q.ReadyLine += " " + q.Coda
+			}
 			if q.ID == sowFinish {
 				q.Coda = f.sowOutcome()
+				if f.Marks[leafCalled] == 2 {
+					q.Coda += " " + d.Leaf.Back
+				}
 				q.ReadyLine += " " + q.Coda
 			}
 		} else {
@@ -291,6 +299,9 @@ func (f *fieldSession) emberSowCard(site string, c *councilCard, add func(string
 	} else if site != s.Site {
 		return nil
 	}
+	if j.Quest.ID == sowFinish && site == j.Steps[1].Site && f.Marks[leafBlank] == leafWhistle && f.foe(graftHound) == nil {
+		s = j.Steps[1]
+	}
 	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
 	if f.Marks["retry:"+site] > 0 && s.Retry != "" {
 		c.Question = s.Retry
@@ -334,6 +345,18 @@ func (f *fieldSession) emberSowReply(site, verb string) {
 		k = 1
 	}
 	switch {
+	case q.ID == "coal_pitch" && n == 0:
+		if verb != "0:0" && verb != "0:1" {
+			return
+		}
+		f.Marks[leafBlank] = k + 1
+	case q.ID == sowFinish && n == 1 && site == j.Steps[1].Site && f.Marks[sowRoute] == 1 && f.Marks[leafBlank] == leafWhistle:
+		if !f.callGraftHound(site, verb) {
+			return
+		}
+	case q.ID == sowFinish && n == 3 && f.Marks[leafCalled] == 1:
+		f.returnGraftHound()
+		f.Marks[leafCalled] = 2
 	case q.ID == coilQuest && n == 2:
 		f.Marks[coilTrail] = k + 1
 	case q.ID == draftQuest && n == 1:
@@ -343,6 +366,8 @@ func (f *fieldSession) emberSowReply(site, verb string) {
 		if n > 0 && f.Marks[sowRoute] == k+1 {
 			return
 		}
+		f.returnGraftHound()
+		delete(f.Marks, "retry:"+j.Steps[1].Site)
 		f.Marks[sowRoute] = k + 1
 		if n > 0 {
 			delete(f.Marks, sowActive)
@@ -377,6 +402,9 @@ func (f *fieldSession) emberSowReply(site, verb string) {
 }
 
 func (f *fieldSession) sowDormant(id string) bool {
+	if id == graftHound {
+		return f.Marks[leafCalled] == 1
+	}
 	if id == cartThief {
 		return f.Marks[cartSignal] != cartDefend
 	}

@@ -8,6 +8,9 @@ import (
 )
 
 func pilotSounding(p *pilgrimage, dir string, boss bool) {
+	pilotLeaf(p, dir, boss, 0)
+}
+func pilotLeaf(p *pilgrimage, dir string, boss bool, leaf int) {
 	c := p.campaign
 	d := c.f.secondToll.coal.Sounding
 	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
@@ -49,6 +52,9 @@ func pilotSounding(p *pilgrimage, dir string, boss bool) {
 				coalGuide(p, q, s.Site, true)
 			}
 			k := s.Correct
+			if leaf > 0 {
+				k = pilotLeafChoice(p, i, n, s, k, leaf)
+			}
 			if q.ID == coilQuest && n == 2 && !boss {
 				k = 1
 			}

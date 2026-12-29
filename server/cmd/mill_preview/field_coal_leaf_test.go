@@ -1,0 +1,165 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func saveCopperLeaf(p *pilgrimage, stage string) {
+	if dest := os.Getenv("KITHLANDS_LEAF_PROOF"); dest != "" && p.continuous {
+		path := filepath.Join(dest, fmt.Sprintf("%d-%s.json", p.f.Progress.Size, stage))
+		if _, err := os.Lstat(path); !os.IsNotExist(err) {
+			p.t.Fatal(path)
+		}
+		if err := p.f.save(path); err != nil {
+			p.t.Fatal(err)
+		}
+	}
+}
+
+func pilotLeafChoice(p *pilgrimage, i, n int, s riverStep, k, leaf int) int {
+	switch {
+	case i == 0:
+		p.visit(s.Site)
+		saveCopperLeaf(p, []string{"bowl", "east", "west", "gong"}[n])
+		if n == 0 {
+			return leaf - 1
+		}
+	case i == 3 && leaf == leafWhistle && n == 1:
+		p.visit(s.Site)
+		saveCopperLeaf(p, "cart")
+		right := 1 + p.f.leafReading()
+		pierChoice(p.campaign, s.Site, fmt.Sprintf(":1:%d", 3-right))
+		if p.f.foe(graftHound) == nil || p.f.Marks["retry:"+s.Site] == 0 {
+			p.fail("wrong supper call")
+		}
+		return right
+	case i == 3 && leaf == leafWhistle && n == 2:
+		before := p.kills
+		p.visit(s.Site)
+		saveCopperLeaf(p, "stile")
+		if p.kills != before || p.f.foe(graftHound) != nil {
+			p.fail("hound still at stile")
+		}
+	}
+	return k
+}
+
+func TestEarnedCopperLeaf(t *testing.T) {
+	root := os.Getenv("KITHLANDS_RESERVE_DIR")
+	if root == "" {
+		t.Skip("requires earned post-Mint solo183 and trio183")
+	}
+	dir := trialBandDir(t)
+	for side, name := range []string{"solo", "trio"} {
+		t.Run(name, func(t *testing.T) {
+			p, hold := reservePilot(t, filepath.Join(root, name+"183.json"), dir)
+			start, f := p.f.Elapsed, p.f
+			p.continuous = true
+			orchardApproach(p, side, 2-side, false)
+			reserveGear(p, hold)
+			pilotYard(p, dir, false, 4)
+			pilotLeaf(p, dir, side == 1, side+1)
+			if f.Marks[leafBlank] != side+1 || side == 0 && (f.foe(graftHound) == nil || f.Marks[leafCalled] != 2) {
+				p.fail("lost supper outcome")
+			}
+			reserveGear(p, hold)
+			pilotKilnChoir(p, dir, side+1, side == 1)
+			if f != p.f || p.v.Level != 20 || p.wipes > 0 || !f.done("coal_roof") {
+				p.fail("incomplete Orchard")
+			}
+			p.continuous = false
+			trialCheckpoint(p, dir)
+			if p.f.Marks[leafAnswered] != side || p.f.Marks[leafMounted] != 0 {
+				p.fail("lost reed outcome")
+			}
+			t.Logf("Orchard %.1fs combat %.1fs %d kills %d downs", f.Elapsed-start, float64(p.combat)*fieldPulse.Seconds(), p.kills, p.downs)
+		})
+	}
+}
+
+func TestCopperLeafChord(t *testing.T) {
+	dir := trialBandDir(t)
+	for tone := range 2 {
+		p := choirPilot(t, dir, false)
+		f := p.f
+		f.Seed = f.Seed&^1 | int64(tone)
+		f.awardXP(f.rules.Levels[18] - f.Progress.XP)
+		j := f.secondToll.coal.Choir.Jobs[2]
+		f.questItem("done:coal_breath", 1)
+		q := j.Quest
+		f.questItem("done:"+q.After, 1)
+		f.questItem("accepted:"+q.ID, 1)
+		f.questItem(q.Event, 1)
+		f.warpInFormation(f.place(f.choirStep(2, 1).Site).point)
+		if len(f.choirStep(2, 1).Choices) != 1 {
+			t.Fatal("legacy reed")
+		}
+		f.questItem(leafBlank, leafReed)
+		trialCheckpoint(p, dir)
+		low := p.f.choirStep(2, 1).Site
+		pierChoice(p.campaign, low, ":1:1")
+		trialCheckpoint(p, dir)
+		pipe := j.Steps[0].Site
+		mintGuide(p, q.ID, pipe, true)
+		if p.f.choirStep(2, 2).Correct != 1-tone || p.f.choirTime() == 0 {
+			t.Fatal("lost note")
+		}
+		p.f.Elapsed += float64(p.f.secondToll.coal.Choir.Seconds + 1)
+		pierChoice(p.campaign, pipe, ":2:0")
+		if p.f.progress(q) != 1 || p.f.Marks[leafMounted] != 0 {
+			t.Fatal("reed bypassed expiry")
+		}
+		pierChoice(p.campaign, low, ":1:0")
+		if p.f.choirStep(2, 2).Site == pipe {
+			t.Fatal("cannot run original crossing")
+		}
+	}
+}
+
+func TestCopperLeafCall(t *testing.T) {
+	dir := trialBandDir(t)
+	f, err := testGame(t).newField(dir, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.openSchool()
+	f.awardXP(f.rules.Levels[17] - f.Progress.XP)
+	f.rest(&f.Progress)
+	d := &f.secondToll.coal.Sounding
+	j := &d.Jobs[3]
+	q := j.Quest
+	site := j.Steps[1].Site
+	f.warpInFormation(f.place(site).point)
+	for _, prior := range d.Jobs[:3] {
+		f.questItem("done:"+prior.Quest.ID, 1)
+	}
+	f.questItem("accepted:"+q.ID, 1)
+	f.questItem(q.Event, 1)
+	f.questItem(sowRoute, 1)
+	for i := range 2 {
+		f.Seed = f.Seed&^16 | int64(i<<4)
+		for n := 1; n <= 3; n++ {
+			if strings.Contains(f.sowStep(&d.Jobs[0], n).Line, d.Tone[i]) != (n == 3) {
+				t.Fatal("wrong comparison")
+			}
+		}
+	}
+	if len(f.sowStep(j, 1).Choices) != 1 {
+		t.Fatal("legacy cart")
+	}
+	f.questItem(leafBlank, leafWhistle)
+	p := &pilgrimage{campaign: &campaign{t: t, f: f, v: f.frame(false), low: 100, walkQuests: true, dodgeWarnings: true}, path: filepath.Join(t.TempDir(), "whistle.json"), trialDir: dir}
+	pierChoice(p.campaign, site, ":1:2")
+	trialCheckpoint(p, dir)
+	if p.f.foe(graftHound) != nil || p.f.progress(q) != 2 {
+		t.Fatal("hound returned early")
+	}
+	pierChoice(p.campaign, j.Steps[0].Site, ":2:1")
+	if p.f.foe(graftHound) == nil || p.f.Marks[leafCalled] != 0 {
+		t.Fatal("missing hound on route change")
+	}
+}
