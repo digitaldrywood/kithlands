@@ -11,7 +11,15 @@ import (
 	"strings"
 )
 
+const apiaryNet = "apiary_net"
+
+type apiaryKeeper struct {
+	Offer, Ready, Cast string
+	Seconds            int
+}
+
 type apiaryDef struct {
+	Keeper                           apiaryKeeper
 	Home                             string `json:"garden_apiary"`
 	Host, Profession, Hunter, Reseal string
 	Window                           int
@@ -59,6 +67,9 @@ func (f *fieldSession) initApiary(dir string) error {
 	}
 	if !strings.HasPrefix(a.Hunter, "apiary_") || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == a.Hunter && p.Level == a.Quests[2].Level }) {
 		return fmt.Errorf("missing silk hunter %q", a.Hunter)
+	}
+	if k := a.Keeper; strings.Count(k.Offer, "%d") != 1 || k.Ready == "" || k.Cast == "" || k.Seconds <= 0 || k.Seconds >= a.Window {
+		return fmt.Errorf("invalid keeper at %q", a.Host)
 	}
 	used := map[string]bool{a.Host: true}
 	for _, p := range []jobPrompt{a.Pot, a.Bed, a.Basin, a.Wall} {
@@ -252,8 +263,37 @@ func (f *fieldSession) apiaryOption(site fieldSite) (option, bool) {
 	return f.apiaryJobs().option(site)
 }
 func (f *fieldSession) visitApiary(site fieldSite) { f.apiaryJobs().visit(site) }
+func (f *fieldSession) apiaryKeeperOffer(c *councilCard) {
+	if c == nil || f.Marks["apiary_open"] == 0 {
+		return
+	}
+	m := f.apiaryRescue(f.apiaryState(), f.detourHost)
+	if m.mode != "smoke" || m.Site != f.detourHost {
+		return
+	}
+	k := f.apiary.Keeper
+	if f.Marks[apiaryNet] != 0 {
+		c.Clue += "\n" + k.Ready
+		return
+	}
+	s := f.readiness(f.ability(f.tacticSkill("mend")))
+	if s.Owner != f.Leader || !s.Learned {
+		return
+	}
+	c.Clue += "\n" + fmt.Sprintf(k.Offer, k.Seconds)
+	if s.Locked || s.Remaining > 0 || f.channeling(s.Owner) {
+		c.Clue += " " + s.Reason
+		return
+	}
+	c.Replies = append(c.Replies, answer{
+		ID:    "apiary:tend:" + m.Site + ":" + f.Lineup[s.Owner],
+		Label: fmt.Sprintf("%s %s · %d mana · %g s cooldown", s.Name, k.Cast, s.Cost, s.Cooldown),
+	})
+}
+
 func (f *fieldSession) apiaryCard() *councilCard {
 	c := f.apiaryJobs().card()
+	f.apiaryKeeperOffer(c)
 	if c != nil && f.detourHost == f.apiary.Host && f.done("apiary_quiet") {
 		d := &f.secondToll.pier.bloom
 		c.Question = d.Lead
@@ -265,6 +305,18 @@ func (f *fieldSession) apiaryCard() *councilCard {
 	return c
 }
 func (f *fieldSession) apiaryReply(c *councilCard, action string) {
+	if strings.HasPrefix(action, "reply:apiary:tend:") {
+		live := f.apiaryCard()
+		if live == nil || !slices.ContainsFunc(live.Replies, func(r answer) bool { return action == "reply:"+r.ID }) {
+			return
+		}
+		s := f.readiness(f.ability(f.tacticSkill("mend")))
+		f.spendMana(s.Owner, float64(s.Cost))
+		f.startCooldown(s)
+		f.questItem(apiaryNet, 1)
+		f.Progress.Message = f.apiary.Keeper.Ready
+		return
+	}
 	f.apiaryJobs().reply(c, action, f.advanceApiary)
 }
 
@@ -294,6 +346,13 @@ func (f *fieldSession) advanceApiary(m jobStep, chosen int) string {
 		if f.Marks["apiary_open"] == f.Marks["apiary_bland"] {
 			f.Refill[f.apiary.Hunter] = f.Elapsed + float64(f.apiary.Window)
 			f.revivePatrol(f.apiary.Hunter)
+			if f.Marks[apiaryNet] > 0 {
+				delete(f.Marks, apiaryNet)
+				if e := f.foe(f.apiary.Hunter); e != nil {
+					e.Stun = float64(f.apiary.Keeper.Seconds)
+					e.Status = "Stunned"
+				}
+			}
 		}
 	case "bed":
 		f.questItem("apiary_bees", 1)

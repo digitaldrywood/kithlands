@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · H03 · spend a heal before the hive opens
+
+An active healer can [treat Lyra’s hand](proofs/expedition-keeper-NaahVNFq/lyra.webp) with the learned spell or keep its mana and cooldown. With help Lyra nets the hunter for three seconds. In active controls Springkeeper finished with 33/40 HP instead of 26 and Fen Druid with 36/42 instead of 30. Both took 8.1 seconds. Six fresh TestApiaryEarly routes reached Herbalism. TestApiaryReturn checked invalid casts, party changes and repeated input. In Chrome 27091 checked both prices and used 3 to see the net ready. No changes to XP or ordinary completion.
+
 ## December 29 · H04 · brace the tooth between tremors
 
 A late pull leaves the lever open for another attempt. The timer tells you when to start and the tooth catches while you stay close. Nim remembers how you found the hollow. Five fresh TestPlumbEarly runs reached the third turn-in in 234.0–244.5 simulated seconds. TestPlumbReturn covered late and repeated pulls, walking away and reloading during a pull. In [Chrome 27091](proofs/expedition-brace-qVVLr5GY/pull.webp), pressed 1 during the tremor, waited with the card open and pressed 1 at the next opportunity. Verified the change to the stay-close prompt.

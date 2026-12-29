@@ -17,6 +17,10 @@ func pilotApiary(c *campaign) {
 }
 
 func pilotApiaryRoute(c *campaign, early bool) {
+	pilotApiaryRun(c, early, false)
+}
+
+func pilotApiaryRun(c *campaign, early, treatKeeper bool) {
 	c.t.Helper()
 	p := newHomelandPilot(c, "B03", "mira", "apiary_", "tray", early)
 	job := c.f.hero("mira").ClassID
@@ -63,12 +67,21 @@ func pilotApiaryRoute(c *campaign, early bool) {
 	p.offer("apiary_quiet", 3)
 	p.say("pot", 1)
 	p.recover()
-	for _, label := range affected {
+	for n, label := range affected {
 		choice := 1
 		if label == "reed" {
 			choice = 0
 		}
+		if n == 1 && treatKeeper {
+			pilotTreatKeeper(p, label)
+		}
 		p.say(label, choice)
+	}
+	if treatKeeper {
+		e := c.f.foe(c.f.apiary.Hunter)
+		if e == nil || e.Stun <= 0 || c.f.Marks[apiaryNet] != 0 {
+			c.fail("keeper missed the hunter")
+		}
 	}
 	if c.v.Apiary.Seconds <= 0 || p.row("apiary_quiet").Action != "engage:apiary_hunter" {
 		c.fail("silk hunter did not arrive")
@@ -98,9 +111,50 @@ func pilotApiaryRoute(c *campaign, early bool) {
 	}
 }
 
+func pilotTreatKeeper(p *homelandPilot, label string) {
+	c := p.c
+	f := c.f
+	card := p.open(label)
+	if len(card.Replies) != 3 || !strings.HasPrefix(card.Replies[2].ID, "apiary:tend:") {
+		c.fail("missing keeper choice")
+	}
+	action := "reply:" + card.Replies[2].ID
+	s := f.readiness(f.ability(f.tacticSkill("mend")))
+	if !strings.Contains(card.Replies[2].Label, s.Name) || !strings.Contains(card.Replies[2].Label, "mana") {
+		c.fail("missing spell cost")
+	}
+	for _, block := range []string{"mana", "cooldown", "channel"} {
+		check := copyCareer(c.t, f)
+		switch block {
+		case "mana":
+			check.Mana[s.Owner] = float64(s.Cost - 1)
+		case "cooldown":
+			check.Cooldowns[s.ID] = .25
+		case "channel":
+			check.Support[s.Owner].Remaining = .25
+		}
+		before := check.Mana
+		check.reply(action)
+		if check.Marks[apiaryNet] != 0 || before != check.Mana {
+			c.fail("keeper ignored " + block)
+		}
+	}
+	mana := f.Mana[s.Owner]
+	f.reply(action)
+	f.reply(action)
+	if f.Marks[apiaryNet] != 1 || f.Mana[s.Owner] != mana-float64(s.Cost) || f.Cooldowns[s.ID] != s.Cooldown || f.apiaryState().Seconds != 0 {
+		c.fail("keeper advanced the puzzle or charged the wrong spell cost")
+	}
+	saved := reloadOrders(c.t, f)
+	if saved.Marks[apiaryNet] != 1 || saved.Cooldowns[s.ID] <= 0 || saved.Mana != f.Mana {
+		c.fail("keeper payment lost on reload")
+	}
+}
+
 func TestApiaryEarly(t *testing.T) {
-	for _, job := range []string{"spring", "chain", "bloom", "cleave"} {
-		t.Run(job, func(t *testing.T) {
+	for _, route := range []string{"spring", "chain", "bloom", "cleave", "spring/keeper", "bloom/keeper"} {
+		t.Run(route, func(t *testing.T) {
+			job, treatment, _ := strings.Cut(route, "/")
 			g := testGame(t)
 			g.chooseFounder = true
 			path := filepath.Join(t.TempDir(), "briarwell.json")
@@ -117,7 +171,7 @@ func TestApiaryEarly(t *testing.T) {
 			if f.hero("mira").ClassID != job || c.v.Level != 1 || f.soloID() != "mira" {
 				c.fail("wrong Mira starting state")
 			}
-			pilotApiaryRoute(c, true)
+			pilotApiaryRun(c, true, treatment == "keeper")
 			if c.v.Visiting == "mira" {
 				c.turn("story:leave")
 			}

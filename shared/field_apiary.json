@@ -1,5 +1,6 @@
 {
   "garden_apiary":"mira","areas":[],"blocks":[],
+  "keeper":{"offer":"Heal Lyra’s hand. She’ll net it for %d s.","cast":"on Lyra","ready":"Lyra grips the net. “Go on. I’m ready.”","seconds":3},
   "host":"apiary_tray","profession":"Herbalism","hunter":"apiary_hunter","window":22,
   "sites":[
     {"id":"apiary_tray","name":"Lyra’s honey tray","kind":"apiary","story":"mira","prop":"treasure","x":-511.5,"z":22},

@@ -133,6 +133,9 @@ func TestApiaryReturn(t *testing.T) {
 				index = 0
 			}
 			respond(label, 1-index)
+			if i == 1 {
+				checkKeeperHandoff(t, copyCareer(t, f))
+			}
 			if f.foe(f.apiary.Hunter) != nil {
 				t.Fatal("hunter active on failed smoke")
 			}
@@ -185,5 +188,27 @@ func TestApiaryReturn(t *testing.T) {
 	v := pulse(f, fieldCommand{Action: "story:visit:mira"})
 	if v.Apiary == nil || !v.Apiary.Bees || !v.Apiary.Drink || v.Apiary.Open != v.Apiary.Bland || !v.HideObjective || v.QuestHosts["apiary_tray"] != "" || f.foe(f.apiary.Hunter) != nil {
 		t.Fatal("lost hive repairs or tracking preference", v.Message, v.Apiary)
+	}
+}
+
+func checkKeeperHandoff(t *testing.T, f *fieldSession) {
+	t.Helper()
+	f.rest(&f.Progress)
+	f.Leader = f.roleIndex(healer)
+	card := f.apiaryCard()
+	if card == nil || len(card.Replies) != 3 || f.injured(f.Progress) >= 0 {
+		t.Fatal("healthy party could not aid the keeper")
+	}
+	action := "reply:" + card.Replies[2].ID
+	mana := f.Mana
+	f.Leader = tank
+	f.reply(action)
+	if f.Marks[apiaryNet] != 0 || f.Mana != mana || len(f.apiaryCard().Replies) != 2 {
+		t.Fatal("a stale keeper offer spent a companion's mana")
+	}
+	f.Leader = f.roleIndex(healer)
+	f.reply(action)
+	if f.Marks[apiaryNet] != 1 || f.Mana[f.Leader] >= mana[f.Leader] || f.Mana[tank] != mana[tank] {
+		t.Fatal("keeper did not charge the healer")
 	}
 }
