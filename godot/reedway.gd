@@ -19,6 +19,8 @@ var hoop: MeshInstance3D
 var wicker: MeshInstance3D
 var shoot: MeshInstance3D
 var signs: MeshInstance3D
+var _can_free := false
+var _release: Tween
 var ripples: Array[MeshInstance3D] = []
 
 
@@ -159,6 +161,30 @@ func _trail(mat: Material) -> void:
 	signs.position = origin
 
 
+func _free_shoot(lifted: bool, cleared: int, still: bool, fighting: bool) -> void:
+	var animate := lifted and _can_free and not still and is_instance_valid(signs)
+	_can_free = not lifted and cleared == 2
+	if _release and _release.is_running():
+		if lifted and not still:
+			return
+		_release.kill()
+	if animate:
+		_release = create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+		_release.tween_property(wicker, "position:x", 1.54, .86).set_ease(Tween.EASE_IN_OUT)
+		_release.tween_property(wicker, "rotation:z", -.36, .38).set_ease(Tween.EASE_OUT)
+		_release.tween_property(wicker, "rotation:z", 0., .48).set_delay(.38).set_ease(Tween.EASE_IN)
+		_release.tween_property(wicker, "position:y", .39, .38).set_ease(Tween.EASE_OUT)
+		_release.tween_property(wicker, "position:y", 0., .48).set_delay(.38).set_ease(Tween.EASE_IN)
+		_release.tween_property(shoot, "scale:y", 1., .82).set_delay(.44).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_release.tween_property(signs, "scale:y", 1., 1.1).set_delay(.78).set_ease(Tween.EASE_IN_OUT)
+		return
+	wicker.position = Vector3(1.54 if lifted else 0., -.64 if fighting else 0., 0.)
+	wicker.rotation.z = 0.
+	shoot.scale.y = 1. if lifted else .49
+	if signs:
+		signs.scale.y = 1. if lifted else .01
+
+
 func refresh(v: Dictionary, still: bool) -> void:
 	var stable: bool = v.get("stable",false)
 	for bit in sights:
@@ -174,10 +200,8 @@ func refresh(v: Dictionary, still: bool) -> void:
 	if signs:
 		signs.visible = lifted
 	if wicker:
-		wicker.visible = not lifted
 		var fighting := int(v.get("flushed",0)) > int(v.get("cleared",0))
-		wicker.position.y = -.64 if fighting else 0.
-		shoot.scale.y = 1. if lifted else .49
+		_free_shoot(lifted, int(v.get("cleared", 0)), still, fighting)
 		for i in ripples.size():
 			ripples[i].visible = not lifted and int(v.get("flushed",0)) == i and int(v.get("cleared",0)) == i
 			ripples[i].position.y = 0. if still else .05*sin(Time.get_ticks_msec()*.005)

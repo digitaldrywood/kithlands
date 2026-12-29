@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · H08 · free the sapling
+
+The [wicker trap](proofs/expedition-shoot-8gnWz7IE/lift.webp) lifts and slides aside, the shoot springs up and the buds unfold toward the village. On reload and reduced motion the trail appears immediately. Checked the transition, cancellation, repeat snapshots, reduced motion and restored state in headless Godot. In Chrome 27098 pressed F and 2 after both mudfish fights on a fresh Oren healer route. Earlier TestReedwayEarly passed four founders. In 48 earned controls the active heroes finished the second fight with 59–90% HP and the idle controls with 0–26%. Kept the combat rules.
+
 ## December 29 · Alden · prepare the first turn
 
 The browser was spending about 95 ms waiting for terrain shader compilation during the first turn. Prepare the exact lighting variant at arrival, release unused handles after 30 seconds and preserve older cached samples. Across three pairs of cold and reload trials on Chromium Metal, median worst frames fell from 125.4 to 77.5 ms and from 112.6 to 76.2 ms. Reload p95 rose from 28 to 30 ms. All 16 tests in node --test scripts/expedition_shaders_test.mjs passed. Chrome 27098 loaded and resumed Alden. A different starting position can still stall. No native renderer claim.
