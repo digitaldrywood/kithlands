@@ -8,6 +8,19 @@ The level 18 Cod’s End crossing now tests handling a loaded launch. In two fre
 
 **Evidence for the decision.** Compare uninterrupted solo, basic trio, configured trio and manual switches from comparable earned saves on both routes. Track missed objectives, supplies, deaths, upgrades still worn, and the quests left when 20 arrives. Compare against first-time play before tuning XP. Verify that an ordinary save survives conversion and reload, then exercise the campaign on Mac and browser. Report the playable build, outstanding blockers, and observed human minutes separately from simulation. Commits and brief counts do not measure playable depth.
 
+**What holds up the release, December 29.** In the [first 28 solo crossings](https://github.com/digitaldrywood/kithlands/issues/354#issuecomment-8199041844), travel accounted for a median 68% of the time between reaching levels 15 and 20 on the Lightship route. Combat took 12%. All 28 scripted heroes spent zero gold in that interval. In a separate sample of 35 earned Mint saves, 30 heroes still relied on their class starter weapon. Check the mirror backtrack, main-hand upgrades and healer recovery before adding more jobs. Human playtime is still unmeasured.
+
+**Same earned Mint trio, both endings.** TestEarnedProfileRoads and TestEarnedControlRoutes passed on ea29332dc. The pilot actively controls the leader in all modes. Handoffs include switching during combat and resuming automation. The pilots use different tactics and stops, so the time difference alone cannot rank the profiles.
+
+| Route | Controls | Simulated minutes | Combat minutes | Lowest HP | Downs |
+|---|---|---:|---:|---:|---:|
+| Lightship | Preset | 18.0 | 1.6 | 38% | 0 |
+| Lightship | Auto | 18.4 | 2.0 | 68% | 0 |
+| Lightship | Manual handoffs | 20.3 | 2.1 | 68% | 0 |
+| Orchard | Preset | 24.5 | 2.4 | 30% | 0 |
+| Orchard | Auto | 24.7 | 2.6 | 45% | 0 |
+| Orchard | Manual handoffs | 27.1 | 2.9 | 65% | 0 |
+
 **Fresh level 1–20 on both roads, December 29.** All four uninterrupted runs on e8b4600f4 reached the ending and reloaded. Each began with a blank roster. The Orchard route includes the Meadow jobs and the party takes on Orr. Lightship crews can fight Haul. These are scripted solutions before the sailing chapter. No one fell. The gap between a practiced 75–84 minutes and the cumulative 34-hour design budget calls for more playable decisions and first-time observation before any XP change.
 
 | Road | Party | Simulated minutes | Combat minutes | Kills | Final XP |
