@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Show worthwhile replacements at the loom
+
+Dara could make stronger Weir vambraces at level 17 but the guide dropped the pattern because she already wore it. Suggested recipes now compare the rated result for the wearer and leave mixed tradeoffs for manual selection. [The browser run](proofs/expedition-loom-Feut8uDg/loom.webp) shows the preview and crafted item. TestEarnedRecraft verified the replacement after reload with one more Armor and Ward. Thirteen targeted checks passed alongside data validation and the balance smoke test.
+
 ## December 29 · Compare eight earned crossings
 
 [All eight runs](proofs/expedition-matched-CTmX07ew/journeys.csv) finished, reloaded and recorded 120 encounters without a down. TestMatchedMintRoads takes KITHLANDS_RESERVE_DIR for the trio, KITHLANDS_MATCHED_SOLO for a native trial save and KITHLANDS_MATCHED_CSV for a new results path. The six trio runs had no routine meal policy. Zero supplies used cannot establish that supplies are unnecessary. Mend counts cover combat only. Separate recovery during travel before tuning damage. Human time remains unmeasured.

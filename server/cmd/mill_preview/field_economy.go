@@ -89,6 +89,7 @@ type fieldRecipe struct {
 	QualityRange  string         `json:"quality_range,omitempty"`
 	HigherRecipe  string         `json:"higher_recipe,omitempty"`
 	fittedOutput  *fieldItem
+	directUpgrade bool
 	NoUpgrade     bool   `json:"no_upgrade,omitempty"`
 	Replacement   string `json:"replacement,omitempty"`
 	lesson        *hollowLesson

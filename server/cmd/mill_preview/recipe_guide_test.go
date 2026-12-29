@@ -2,9 +2,11 @@ package main
 
 import (
 	"encoding/json"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestPartyRecipeRecovery(t *testing.T) {
@@ -579,4 +581,103 @@ func TestRecipePracticeSources(t *testing.T) {
 	if hint := check("", "River mint"); strings.Contains(hint, "Kingfisher Camp") {
 		t.Fatal("out-of-region lead", hint)
 	}
+}
+
+func TestEarnedRecraft(t *testing.T) {
+	source := os.Getenv("KITHLANDS_RECRAFT_BENCH")
+	if source == "" {
+		t.Skip("requires earned TestEarnedLoftWeaver bench save")
+	}
+	dir := trialBandDir(t)
+	path := restSaveCopy(t, source)
+	g := trialGame20(t)
+	f, err := g.newField(dir, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100}
+	r := hollowRecipe(t, f, "makeweircuff")
+	h := f.hero(f.Lineup[f.Leader])
+	before := f.rewardLoadout(h)
+	worn := before.worn[r.fittedOutput.Slot]
+	if worn.TemplateID != r.Output || !r.CanMake || !r.directUpgrade {
+		t.Fatalf("wrong bench %s %+v", worn.Name, r.Replacement)
+	}
+	suggestion := ""
+	for _, trade := range p.v.Professions {
+		if trade.Name == r.Profession {
+			suggestion = trade.Suggested
+		}
+	}
+	if suggestion != r.ID {
+		t.Fatalf("suggested %q instead of %q for %s", suggestion, r.ID, r.Replacement)
+	}
+	yardProof(t, f, "recraft-before.json")
+	cmd := "make:" + r.ID
+	if r.BatchReview != nil {
+		cmd = r.BatchReview.Command
+	}
+	n := len(f.Equipment)
+	p.tick(cmd)
+	if len(f.Equipment) != n+1 {
+		t.Fatal(f.Progress.Message)
+	}
+	item := f.Equipment[n]
+	change := f.comparison(item, &before)
+	if !bandImprovement(change) || !strings.Contains(r.Replacement, rewardComparison(change)) {
+		t.Fatal(r.Replacement, rewardComparison(change))
+	}
+	p.tick("equip:" + item.ID)
+	if err = f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	reloaded, err := g.newField(dir, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if reloaded.rewardLoadout(h).worn[item.Slot].ID != item.ID {
+		t.Fatal("lost recraft")
+	}
+	yardProof(t, reloaded, "recraft-after.json")
+	t.Logf("%s %s L%d → L%d %s", h.Name, r.ID, worn.Level, item.Level, rewardComparison(change))
+}
+
+func TestRecraftSuggestion(t *testing.T) {
+	f := marchingTrio(t)
+	f.openSchool()
+	equipTrialGear(t, f, 3, "weirguard_neck", "ashwing_neck")
+	f.schoolAction("learn:Blacksmithing")
+	f.gainTrade("Blacksmithing", 10)
+	r := hollowRecipe(t, f, "bind_moondrop_neck")
+	workProject(t, f, r, 1)
+	lo, hi := f.craftRange(r)
+	next := f.gearAtSerial(r.Output, lo, hi, f.craftedLevel(r), f.Serial+1)
+	next.ID = "old"
+	f.storeGear(next)
+	f.commerce("equip:old")
+	if f.Equipment[2].OwnerID != "mira" {
+		t.Fatal("missing Mira")
+	}
+	check := func(want bool) {
+		t.Helper()
+		v := f.frame(false)
+		for _, trade := range v.Professions {
+			if trade.Name == r.Profession {
+				if (trade.Suggested == r.ID) != want {
+					t.Fatalf("suggested %q, wanted recraft %t: %s", trade.Suggested, want, hollowRecipe(t, f, r.ID).Replacement)
+				}
+				return
+			}
+		}
+		t.Fatal("missing smith")
+	}
+	check(false)
+	f.Equipment[2].Armor++
+	check(false)
+	f.Equipment[2].Mana--
+	check(false)
+	f.Equipment[2].Armor--
+	check(true)
+	f.warp(f.place("camp").point)
+	check(false)
 }

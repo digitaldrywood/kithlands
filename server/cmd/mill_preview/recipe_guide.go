@@ -102,8 +102,10 @@ func (f *fieldSession) previewReplacement(r *fieldRecipe, kit *gearLoadout) {
 	change := f.comparison(next, kit)
 	wearer := f.hero(f.wearer(next)).Name
 	r.NoUpgrade = change.Gain == "" && max(change.Power, change.Armor, change.Mana, change.Haste, change.Ward) <= 0
+	loss := change.Loss != "" || min(change.Power, change.Armor, change.Mana, change.Haste, change.Ward) < 0
+	r.directUpgrade = !r.NoUpgrade && !loss
 	label := "Next craft"
-	if r.NoUpgrade && (change.Loss != "" || min(change.Power, change.Armor, change.Mana, change.Haste, change.Ward) < 0) {
+	if r.NoUpgrade && loss {
 		label = "Downgrade"
 	}
 	line := fmt.Sprintf("%s for %s · %s Lv %d\n%s\nCost · %s", label, wearer, next.Rarity, next.Level, rewardComparison(change), r.Ingredients)
@@ -157,7 +159,7 @@ func (f *fieldSession) suggestEquipment(v *fieldFrame, kits map[string]*gearLoad
 				project = r.ID
 				continue
 			}
-			if r.NoUpgrade || !open && kit.worn[piece.Slot].TemplateID == piece.ID {
+			if !open && !r.directUpgrade && (r.Replacement != "" || kit.worn[piece.Slot].TemplateID == piece.ID) {
 				continue
 			}
 			missing := 0
