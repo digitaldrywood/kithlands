@@ -3404,6 +3404,12 @@ func _bank_turn(profile: Dictionary, model: String, rate: int, variable := false
 
 func _saddle_support() -> void:
 	var field := preload("res://field_footing.gd").new()
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.ground = field
+	actor.spawn({"hero_id": "alden", "id": "0", "x": 0., "z": 0.}, false)
+	check(actor.shoe(Vector3.ZERO) == 0., "Unexpected support under resting boots")
 	var board := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = Vector3(4., .12, 4.)
@@ -3414,9 +3420,13 @@ func _saddle_support() -> void:
 	field.repair([board], true)
 	check(is_equal_approx(field.saddle_deck(Vector3.ZERO), .12), "Missed restored planks")
 	check(is_equal_approx(field.resident_height(Vector3.UP), .12), "Resident missed restored boards")
+	check(is_equal_approx(actor.shoe(Vector3.ZERO), .12), "Resting boots missed the repair")
+	actor.position.y = .04
+	check(is_equal_approx(actor.shoe(Vector3.ZERO), .08), "Support retained the previous actor height")
 	field.repair([board], false)
 	check(field.saddle_deck(Vector3.ZERO) == 0., "Kept missing planks")
 	check(field.resident_height(Vector3.ZERO) == 0., "Resident stood on missing boards")
+	check(is_equal_approx(actor.shoe(Vector3.ZERO), -.04), "Resting boots stood on missing boards")
 	field.place(mesh, board.transform, true)
 	check(is_equal_approx(field.saddle_deck(Vector3.ZERO), .12), "Missed new deck")
 	check(is_equal_approx(field.resident_height(Vector3.ZERO), .12), "Resident missed new deck")
@@ -3427,6 +3437,8 @@ func _saddle_support() -> void:
 	check(is_equal_approx(field.resident_height(Vector3.ZERO), .12), "Resident lost the deck after walking")
 	field.unload()
 	check(field.resident_height(Vector3.UP) == 0., "Resident kept unloaded deck")
+	check(is_equal_approx(actor.shoe(Vector3.ZERO), -.04), "Resting boots kept unloaded deck")
+	actor.free()
 	check(field.saddle_deck(Vector3.ZERO) == 0., "Kept unloaded deck")
 	board.free()
 

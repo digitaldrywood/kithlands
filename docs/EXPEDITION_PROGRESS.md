@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Party footing · Reuse stationary samples
+
+Standing actors share the terrain cache that invalidates on bridge changes. Across 1,620 paired animation ticks all bones matched. The combat foot calculation median fell from 161 to 116 microseconds. Running stayed at 129. Headless foot and mounted bridge tests passed at 30, 60 and 120 Hz. Browser combat delivered 31 of 31 commands. This measurement covers script cost, not whole-frame time.
+
 ## December 29 · District labels · Preserve area priority in the map index
 
 The atlas and gathering labels share a 32 m grid that preserves the source ordering for overlapping names. Across 14,926 sampled locations all labels matched. Mint median lookup fell from 370 to 6 microseconds and whole atlas refresh from 606 to 236. Vale lookup changed from 5 to 6. Startup lookup of 71 labels including index work fell from 13.826 to 2.407 ms. Retested both Godot scripts with shared data present after an initial staging error. Atlas, journal and browser reload passed.

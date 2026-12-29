@@ -1681,6 +1681,8 @@ func _surface_height(at: Vector3) -> float:
 func shoe(at: Vector3) -> float:
 	if not ground:
 		return 0.
+	if motion < .001:
+		return ground.resident_height(at) - position.y
 	return ground.sample(at) + ground.height(at) - position.y
 
 
