@@ -827,9 +827,9 @@ func TestGraveyardDungeon(t *testing.T) {
 				if v.Combat || v.Afterlife != nil {
 					t.Fatal("escape drew patrol", f.anchor(), v.Message)
 				}
-				if v.ReturningGrace > 0 && !f.inPatrolRange(f.anchor()) {
-					if v.Escape != nil {
-						t.Fatal("escape marker remained in safety", f.anchor())
+				if v.ReturningGrace > 0 && v.Escape == nil {
+					if f.inPatrolRange(f.anchor()) {
+						t.Fatal("escape marker disappeared inside aggro range", f.anchor())
 					}
 					safeDuringGrace = true
 				}
@@ -939,5 +939,31 @@ func TestGraveyardPossessions(t *testing.T) {
 				t.Fatal("failed to recover")
 			}
 		})
+	}
+}
+
+func TestGraveyardLongPatrol(t *testing.T) {
+	f := fresh(t)
+	i, e := f.liveFoe("ravens")
+	if e == nil {
+		t.Fatal("missing ravens")
+	}
+	for n := range f.Foes {
+		if n != i {
+			f.Foes[n].HP = 0
+		}
+	}
+	at := e.point
+	reach := f.patrolReach(e.ID, f.combatSpec(e.fieldEnemy).Aggro)
+	p := &f.world.Patrols[i]
+	p.point = at.add(point{X: reach + 20})
+	p.ToX, p.ToZ = at.X, at.Z
+	e.point = p.point
+	if f.patrolThreatens(at, true) {
+		t.Fatal("distant patrol called for a retreat")
+	}
+	e.point = at.add(point{X: reach + 1})
+	if f.inPatrolRange(at) || !f.patrolThreatens(at, true) {
+		t.Fatal("no warning for approaching patrol")
 	}
 }

@@ -9,6 +9,7 @@ import (
 
 const reclaimProtection = 5
 const reclaimReach = 3
+const retreatLookahead = 4
 const graceMessage = "Protected for 5 seconds • Move to safety. Targeting, skills or interaction end protection."
 const weaknessDuration = 60
 const weaknessMessage = "Graveyard weakness • Deal 20% less damage for 60 seconds."
@@ -411,14 +412,26 @@ func (f *fieldSession) bodyApproach() []point {
 }
 
 func (f *fieldSession) inPatrolRange(at point) bool {
+	return f.patrolThreatens(at, false)
+}
+
+func (f *fieldSession) patrolThreatens(at point, includeRoute bool) bool {
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if e.HP <= 0 || e.Returning {
 			continue
 		}
 		reach := f.patrolReach(e.ID, f.combatSpec(e.fieldEnemy).Aggro)
-		if e.dist(at) <= reach && f.mesh.clear(e.point, at) {
+		distance := e.dist(at)
+		if distance <= reach && f.mesh.clear(e.point, at) {
 			return true
+		}
+		if includeRoute && distance <= reach+retreatLookahead && i < len(f.world.Patrols) && f.world.Patrols[i].ID == e.ID {
+			patrol := f.currentPatrol(i)
+			near := e.toward(closestOnSegment(patrol.point, point{patrol.ToX, patrol.ToZ}, at), retreatLookahead)
+			if near.dist(at) <= reach && f.mesh.clear(near, at) {
+				return true
+			}
 		}
 	}
 	return false
@@ -426,7 +439,7 @@ func (f *fieldSession) inPatrolRange(at point) bool {
 
 func (f *fieldSession) retreatBearing() *point {
 	at := f.anchor()
-	if !f.inPatrolRange(at) {
+	if !f.patrolThreatens(at, true) {
 		return nil
 	}
 	grave, ok := f.graveyard(at)

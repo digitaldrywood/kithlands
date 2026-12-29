@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Step clear of the returning hound
+
+After a deliberate wipe on Shale Bank, [the graveyard and reclaim marker](proofs/expedition-reclaim-jqZMK0MM/reclaim.webp) guide the player back to the barrel and away again. Previously the marker stopped where the moving hound pulled again at 5.6 seconds. The new hint checks the nearest four metres of patrol movement. In TestEarnedCaskRecovery, a one-second reaction and following the arrow kept the player clear through eight seconds. Standing still repulled at 5.1 seconds. The retry reached Olin at level 17. The isolated graveyard and recovery checks passed. Combined checks are underway.
+
 ## December 29 · Rook’s Dusk Knight can skip the cooking lesson
 
 The pilot expected a Moss Jelly to leave a wound for cooking practice. Rook’s life drain ended the fight at full health. The Dusk Knight pilot now buys food and water instead. TestFreshFounderMatrix/rook/leech finished at 13,582 XP in 4,456.6 simulated seconds, with 72 kills and no downs or wipes. Rook’s Oathkeeper also finished at 13,599 XP in 4,770.6 simulated seconds. This brings the across-revision count to 23 of 38. Repeating the older Ember route without new trader stops still produced a wipe.
