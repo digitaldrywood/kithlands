@@ -56,7 +56,7 @@ func points_to(mouse: Vector2, target: String) -> bool:
 func _process(_delta: float) -> void:
 	visible = hud.sheet.visible and (
 		not hover_id.is_empty() or not hud.foe.is_empty() or hud.info.get("combat", false) or hud.info.has("caster")
-		or (hud.loot_button and hud.loot_button.is_visible_in_tree())
+		or (hud.loot_button and hud.loot_button.is_visible_in_tree()) or not hud.interaction_marker().is_empty()
 	)
 	if visible:
 		queue_redraw()
@@ -257,6 +257,9 @@ func _draw_focus(marks: Array[Dictionary]) -> void:
 	look_target = ""
 	_marked = ""
 	_escape_center = Vector2.INF
+	var site_id: String = hud.interaction_marker()
+	if site_id and game.markers.has(site_id):
+		_draw_interaction(game.markers[site_id])
 	if hud.loot_button and not hud.info.get("combat", false):
 		var drop = game.drops.shortcut_marker(hud.loot_button)
 		if drop:
@@ -354,6 +357,44 @@ func _draw_focus(marks: Array[Dictionary]) -> void:
 		draw_polyline(bracket, GOLD, 3 * scale_ui, true)
 		Frames.roundel(self, ends + dir * 3 * scale_ui, 3.5 * scale_ui, INK)
 		Frames.roundel(self, ends + dir * 3 * scale_ui, 2.5 * scale_ui, SCARLET)
+
+
+static func interaction_slot(point: Vector2, radius: float, screen: Rect2, obstacles: Array[Rect2]) -> Vector2:
+	for direction in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		var at: Vector2 = point + direction * (radius + 16.)
+		var area := Rect2(at, Vector2.ZERO).grow(15.)
+		if screen.encloses(area) and not obstacles.any(func(other): return other.intersects(area)):
+			return at
+	return Vector2.INF
+
+
+func _draw_interaction(marker) -> void:
+	if not marker.is_visible_in_tree():
+		return
+	var camera: Camera3D = game.camera
+	var at: Vector3 = marker.click_point()
+	if not camera.is_position_in_frustum(at):
+		return
+	var unit: float = hud.sheet.scale.x
+	var point := camera.unproject_position(at) / unit
+	var obstacles := _hud_obstacles(unit)
+	for other in game.markers.values():
+		if not other.visible:
+			continue
+		if other.text:
+			var area := preload("res://field_sign.gd").caption_bounds(camera, other)
+			obstacles.append(Rect2(area.position / unit, area.size / unit))
+		if other != marker and camera.is_position_in_frustum(other.click_point()):
+			var neighbor := camera.unproject_position(other.click_point()) / unit
+			obstacles.append(Rect2(neighbor, Vector2.ZERO).grow(35. / unit))
+	var radius := (23. if marker.quest_mark and marker.quest_mark.visible else 15.) / unit
+	var center := interaction_slot(point, radius, Rect2(Vector2.ZERO, hud.sheet.size), obstacles)
+	if not center.is_finite():
+		return
+	draw_set_transform(center, 0., Vector2.ONE * unit)
+	hud.panels.draw(self, Rect2(-13, -13, 26, 26), INK, GOLD, 5)
+	draw_string(hud.font, Vector2(-13, 6), "F", HORIZONTAL_ALIGNMENT_CENTER, 26, 16, INK)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_loot(at: Vector3, camera: Camera3D, unit: float) -> void:

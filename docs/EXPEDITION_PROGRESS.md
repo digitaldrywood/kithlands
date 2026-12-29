@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Make the interact key follow the selected speaker
+
+The [gold F](proofs/expedition-focus-3mlv3diP/focus.webp) moves with the nearby speaker who will actually answer. Touch still shows separate actions. The headless Godot input test and the browser handoff at Ivo and Bren agreed on Bren and opened Kingfisher Weir. Reticle, sign clearance, quest host and merchant checks passed. The input command was already going to the right host.
+
 ## December 29 · Oren brings Nel’s willow to the Vale
 
 Z01.34 opens at level 3 after Oren’s opening and Nel’s pool. Read the roots, answer the knock and plant a willow to shorten the local wild apple or sage refill by 25% after turn-in. The two [willow routes](proofs/expedition-willow-Jz0jGcAb/willow.webp) took 61.1 and 65.6 simulated seconds from acceptance with retries, a changed decision and save reloads. Checks covered withheld benefits, one reward, tracking disabled, Reedway and watch regressions, data validation and balance simulation. Headless browser inspection covered the root, the decision and both planted trees. Human pacing remains unmeasured.

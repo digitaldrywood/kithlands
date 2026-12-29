@@ -618,11 +618,28 @@ func cancel_approach() -> void:
 		_redraw()
 
 
+func primary_action() -> Dictionary:
+	if not options or (approach_id and toast_left > 0.):
+		return {}
+	return options[0]
+
+
+func interaction_marker() -> String:
+	if touch or info.get("combat") or options.size() < 2:
+		return ""
+	var id: String = primary_action().get("id", "")
+	if id not in sites or sites[id].get("resource"):
+		return ""
+	for i in range(1, options.size()):
+		if options[i].id in sites:
+			return id
+	return ""
+
+
 func interact_first() -> void:
-	if approach_id and toast_left > 0.:
-		return
-	if options:
-		interact_option(options[0])
+	var action := primary_action()
+	if action:
+		interact_option(action)
 
 
 func _party_shortcut() -> void:
@@ -2152,11 +2169,13 @@ func _reward() -> void:
 func _prompt(i: int) -> void:
 	var b := nearby[i]
 	var r := b.get_rect()
-	_box(r, GOLD if b.is_hovered() else BRASS)
-	if i == 0 and not touch and not approach_id:
+	var shortcut := i == 0 and not touch and not primary_action().is_empty()
+	var highlight := shortcut and visible_actions() > 1
+	_box(r, GOLD if highlight or b.is_hovered() else BRASS)
+	if shortcut:
 		var key := Rect2(r.position + Vector2(8, (r.size.y - 27) * .5), Vector2(27, 27))
-		_box(key, BRASS)
-		_text(key, "F", 15, GOLD)
+		_box(key, GOLD if highlight else BRASS, GOLD if highlight else INK)
+		_text(key, "F", 15, INK if highlight else GOLD)
 		r.position.x += 35
 		r.size.x -= 35
 	var label := b.accessibility_name

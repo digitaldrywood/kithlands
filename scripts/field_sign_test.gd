@@ -114,7 +114,7 @@ func _run() -> void:
 	_cast_changes(camera)
 	var actor := Member.new()
 	root.add_child(actor)
-	var site := {"kind": "npc", "x": 0., "z": 0., "name": "Instructor"}
+	var site := {"id": "instructor", "kind": "npc", "x": 0., "z": 0., "name": "Instructor"}
 	var marker := Sign.new()
 	root.add_child(marker)
 	marker.prepare(site)

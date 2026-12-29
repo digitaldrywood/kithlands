@@ -8,7 +8,7 @@ const NOTES := [
 		"Your first steps",
 		"Travel and speak to a local",
 		(
-			"Click the ground to travel or a person to interact. Press F for the nearest action."
+			"Click the ground to travel. Press F for the marked action or click another person."
 			+ " {movement} Space jumps."
 		),
 		(
@@ -123,7 +123,7 @@ const NOTES := [
 		"herb",
 		"Gather and make",
 		"Craft at the station shown on the recipe",
-		"Click a plant, ore or ripples. Stand still. F uses the first prompt. K opens Crafting.",
+		"Click a plant, ore or ripples. Stand still. Use the prompt marked F. K opens Crafting.",
 		"Tap a plant, ore or ripples and stand still. Check the nearby action before tapping it.",
 		(
 			"To track resources, open Compass settings › Gathering filters and turn on Gathering overlay."

@@ -49,6 +49,54 @@ func _check_look_controls(size: Vector2, portrait: bool) -> void:
 	check(not Focus.look_position(screen, size * .5, Vector2.DOWN, [screen]).is_finite(), "Look through modal")
 
 
+func _check_interactions(hud) -> void:
+	var screen := Rect2(0., 0., 1088., 842.)
+	var anchor := Vector2(445, 305)
+	var slot := Focus.interaction_slot(anchor, 23., screen, [])
+	check(slot.distance_to(anchor) >= 38., "F covered a quest or turn-in icon")
+	var blocked: Array[Rect2] = [Rect2(slot, Vector2.ZERO).grow(24.)]
+	var alternate := Focus.interaction_slot(anchor, 23., screen, blocked)
+	check(alternate.is_finite() and not blocked[0].has_point(alternate), "F covered another NPC")
+	blocked.append(screen)
+	check(not Focus.interaction_slot(anchor, 23., screen, blocked).is_finite(), "F forced into occupied space")
+	var previous_touch: bool = hud.touch
+	hud.touch = false
+	var ivo := {"id":"shift_ivo", "label":"Talk to Ferryman Ivo"}
+	var bren := {"id":"aid_alden_0", "label":"Lockhand Bren"}
+	hud.sites = {ivo.id: ivo, bren.id: bren}
+	var sent := []
+	var record := func(action): sent.append(action)
+	hud.ordered.connect(record)
+	for pair in [[ivo, bren], [bren, ivo]]:
+		hud.options = pair
+		var marker: String = hud.interaction_marker()
+		check(marker == pair[0].id, "crossing the bridge left F on the previous speaker")
+		hud.interact_first()
+		check(sent.pop_back() == "use:" + marker, "F and its world cue disagreed")
+	hud.approach_id = ivo.id
+	hud.toast_left = 4.
+	hud.interact_first()
+	check(not hud.interaction_marker() and not sent, "approaching Ivo offered a different speaker")
+	hud.cancel_approach()
+	hud.arrival_id = ivo.id
+	hud._prioritize_arrival()
+	check(hud.interaction_marker() == ivo.id, "arrival lost the chosen speaker")
+	hud.interact_first()
+	check(sent.pop_back() == "use:" + ivo.id, "F ignored arrival priority")
+	hud.touch = true
+	check(not hud.interaction_marker(), "keyboard prompt on touch")
+	hud.touch = false
+	hud.options = [ivo, {"id":"@roster"}]
+	check(not hud.interaction_marker(), "single speaker and roster drew a world cue")
+	hud.options = [ivo, bren]
+	ivo.resource = true
+	check(not hud.interaction_marker(), "revealed a hidden gathering node")
+	hud.ordered.disconnect(record)
+	hud.options = []
+	hud.sites = {}
+	hud.touch = previous_touch
+
+
 func _run() -> void:
 	_check_look_controls(Vector2(672, 1075), true)
 	_check_look_controls(Vector2(1280, 720), false)
@@ -107,6 +155,7 @@ func _run() -> void:
 	live_hud.process_mode = Node.PROCESS_MODE_DISABLED
 	view.add_child(live_hud)
 	live_hud.hide()
+	_check_interactions(live_hud)
 	var scene := {"camera":camera, "actors":{"a":selected, "b":neighbor}, "hud":hud}
 	camera.position = Vector3(0., selected.anchor_height, 7.)
 	view.size = Vector2i(1280, 2770)
