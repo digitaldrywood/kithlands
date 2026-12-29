@@ -21,6 +21,9 @@ func (l partyLink) validPower() bool {
 }
 
 func (f *fieldSession) checkLinks() error {
+	if !f.rules.Watch.Relay.valid() {
+		return fmt.Errorf("missing watch relay instructions")
+	}
 	pairs := map[int]bool{}
 	for i, l := range f.rules.Duets {
 		a, b := f.tacticSkill(l.Start), f.tacticSkill(l.Finish)
@@ -65,6 +68,7 @@ func (f *fieldSession) checkLinks() error {
 }
 
 type watchLesson struct {
+	Relay          watchRelayDef
 	Quest          questDef
 	LegacyLevel    int
 	HealAdvice     string
@@ -150,6 +154,11 @@ func (f *fieldSession) watchQuest(book []questDef) []questDef {
 	}
 	if f.duet() != nil && !f.done(q.ID) && f.Marks[q.Event+":patrol"] == 0 && f.Marks[q.Event+":stagger"] == 0 {
 		q.Description += " " + strings.ReplaceAll(f.rules.Watch.StaggerAdvice, "#", fmt.Sprint(f.rules.Watch.Stagger))
+	}
+	if f.Marks[watchRelayed] != 0 {
+		q.ReadyLine = f.rules.Watch.Relay.Recognition
+	} else if !f.done(q.ID) && f.Marks[q.Event+":patrol"] == 0 {
+		q.Description += "\n\n" + f.rules.Watch.Relay.Offer
 	}
 	return append(book, q)
 }

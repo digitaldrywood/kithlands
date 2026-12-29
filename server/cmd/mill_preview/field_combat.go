@@ -569,6 +569,9 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 			f.hit(target, tank, f.power()+8, id)
 		}
 	}
+	if f.WatchRelay != nil {
+		f.relaySkill(id, target, before, first, automatic)
+	}
 	f.startRhythm(id, first)
 	impacts := f.events[first:]
 	f.finishTechnique(technique)
@@ -2114,6 +2117,9 @@ func (f *fieldSession) fight(dt float64) {
 				level := f.heroLevel(f.Lineup[i])
 				f.decisions[i] = "Healing"
 				f.directHeal(i, ally, basicHealAmount(level))
+				if f.WatchRelay != nil && closest != nil {
+					f.relayCover(i)
+				}
 				f.Attack[i] = 3.2 - carry
 				f.spendMana(i, 7)
 				if f.Progress.Size == 1 {
@@ -2151,6 +2157,9 @@ func (f *fieldSession) fight(dt float64) {
 		}
 		f.Attack[i] = max(0, f.Attack[i]-carry)
 		if target.HP < hp {
+			if f.WatchRelay != nil {
+				f.relayCover(i)
+			}
 			f.releaseRhythm(i, target, -1)
 		}
 	}

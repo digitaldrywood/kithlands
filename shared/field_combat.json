@@ -85,6 +85,21 @@
   }},
   "watch":{
     "legacyLevel":3,
+    "relay":{
+      "title":"Changing watch",
+      "recruit":"Roster at the Company banner · Finish %s’s story for %s.",
+      "reserve":"Roster at the Company banner · Add %s as %s.",
+      "pair":"Warden Elin needs a pair. Ask about The second lantern.",
+      "offer":"Optional at Wolf rise: switch portraits mid-fight. Use your new lead’s skill while the first hero covers you, then switch back.",
+      "open":"Start with %s.",
+      "switch":"Take over as %s. %s keeps fighting.",
+      "act":"Use %s as %s.",
+      "patient":"Wait for a wound, then use %s.",
+      "cover":"Keep fighting. Let %s cover you.",
+      "back":"%s covered you. Hand the lead back.",
+      "done":"Both lanterns answered.",
+      "recognition":"I saw you change places up there. Neither light went out, even for a moment. That’s the watch I want my recruits to see."
+    },
     "healAdvice":"Pair · Wait for a hit. Your heal must restore missing health.",
     "patrol":"wood_wolf",
     "stagger":2,

@@ -490,7 +490,8 @@ type trialXPReport struct {
 }
 
 type fieldFrame struct {
-	Basin *basinView `json:"basin,omitempty"`
+	Relay *watchRelayCard `json:"relay,omitempty"`
+	Basin *basinView      `json:"basin,omitempty"`
 	*WhaleView
 	ThrushCall     string           `json:"thrush_call,omitempty"`
 	ThrushSerial   int              `json:"thrush_serial,omitempty"`
@@ -673,6 +674,7 @@ type foeState struct {
 }
 
 type expedition struct {
+	WatchRelay     *watchRelayRun         `json:"watch_relay,omitempty"`
 	TrialReserveID string                 `json:"trial_reserve_id,omitempty"`
 	Dusk           *duskHeal              `json:"dusk,omitempty"`
 	TalentPlan     *talentPlan            `json:"talent_plan,omitempty"`

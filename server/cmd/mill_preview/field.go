@@ -1032,6 +1032,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	}
 	if c.Leader != nil && *c.Leader >= 0 && *c.Leader < f.Progress.Size && f.Progress.HP[*c.Leader] > 0 && f.Leader != *c.Leader {
 		f.lastPatrolInput = f.Elapsed
+		f.passWatch(*c.Leader)
 		f.handoff(*c.Leader)
 		f.resumeMarch()
 	}
@@ -1278,6 +1279,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.maintainBlessings()
 	}
 	f.practiceCampLead()
+	if f.WatchRelay != nil {
+		f.checkWatchRelay()
+	}
 	frame := f.frame(c.Init)
 	if f.direction != (point{}) && f.anchor() == priorMembers[f.Leader] && !frame.Combat && c.Action == "" {
 		f.blockedSeconds += dtGather
@@ -1834,6 +1838,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	f.gardenFrame(&frame)
 	f.rosterFrame(&frame)
 	f.questFrame(&frame)
+	f.watchRelayFrame(&frame)
 	f.wildFrame(&frame)
 	f.coachFrame(&frame)
 	f.storyFrame(&frame)

@@ -1725,6 +1725,9 @@ func _member(i: int) -> void:
 	var full_party: bool = info.party.size() > 1
 	var ground := Color("112f34f5") if leading and full_party else INK
 	_box(r, GOLD if b.is_hovered() or leading else BRASS, ground)
+	var relay: Dictionary = info.get("relay", {})
+	if relay.get("phase") in ["switch", "back"] and relay.slot == i:
+		canvas.draw_rect(r.grow(2), GOLD, false, 3.)
 	if extra:
 		PARTY_FRAME.draw_effects(self, r, m, extra)
 		r.size.y -= extra
@@ -1896,6 +1899,7 @@ func coach_party(delta: float, field_open: bool, orders_open: bool) -> void:
 		and field_open
 		and not _puzzle_active()
 		and party_tip_left > 0
+		and not info.get("relay")
 		and foe.is_empty()
 		and info.get("can_swap", false)
 		and not info.combat
@@ -1986,6 +1990,27 @@ func _wave_header(header: Rect2, wave: Dictionary) -> void:
 		canvas.draw_rect(Rect2(row.position.x + i * width, row.end.y, width - 4., 4), fill)
 
 
+func _watch_hint(relay: Dictionary) -> PackedStringArray:
+	var lead: String = relay.title
+	match relay.phase:
+		"switch", "back":
+			lead = "Tap the gold portrait" if touch else "F%d   ·   %s" % [int(relay.slot) + 1, lead]
+		"open", "act":
+			for i in mini(skills.size(), action_keys.length()):
+				if skills[i].id == relay.skill:
+					lead = "Tap " + skills[i].name if touch else action_keys[i] + "   ·   " + lead
+					break
+		"recruit":
+			lead = "Tap Roster" if touch else "R   ·   Roster"
+	var hint := PackedStringArray([lead])
+	var rest: String = relay.cue
+	while not rest.is_empty():
+		var lines := _lines(rest, 260., 15)
+		hint.append(lines[0])
+		rest = lines[1]
+	return hint
+
+
 func _guide() -> void:
 	var area := journal_button.get_rect()
 	var header := area
@@ -2073,7 +2098,9 @@ func _guide() -> void:
 		return
 	var hint := PackedStringArray()
 	var opener := FOCUS.first_heal(info, skills, action_keys, touch)
-	if _frontier_active() and info.frontier.get("crew"):
+	if info.get("relay"):
+		hint = _watch_hint(info.relay)
+	elif _frontier_active() and info.frontier.get("crew"):
 		var crew: Dictionary = info.frontier.crew
 		hint.append("%s   ·   %.1f m" % [info.frontier.escort, crew.range])
 		hint.append("Hauling " + crew.supply if crew.hauling else "Protection within 6 m")

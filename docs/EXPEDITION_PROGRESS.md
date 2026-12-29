@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Changing watch · #354
+
+In The second lantern, switch to the other hero, use their skill and let your original hero cover you. Switch back for Elin’s recognition. [Keyboard and touch in Chrome](proofs/expedition-watch-8vmT7fbF/watch.webp) show the suggested skill and portrait. TestFreshChangingWatch went from creation through Elin’s hand-in twice. The wolf fights took 12.7 and 17.6 simulated seconds with no downs. Both paid the ordinary 24 XP and 18 gold. TestWatchRelayControls checked disengaging, orders and empty switches. Headless Mac creation and reload passed. These are scripted runs. First-time human pacing remains unmeasured.
+
 ## December 29 · Fenn’s first fight · #354
 
 The [spellbook and opening attack](proofs/expedition-heal-T9Id428I/heal.webp) distinguish a basic heal from a class heal. Solo healers get separate directions for starting attacks and healing with the actual key or touch control. Checked fresh Fenn in headless Chrome and ran field_action_keys_test.gd, the HUD regression scripts and the saved homeland reload test.
