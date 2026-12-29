@@ -1807,6 +1807,27 @@ func (f *fieldSession) closestPursuer() *foeState {
 	return closest
 }
 
+func (f *fieldSession) releaseLostCasts() {
+	if f.Casting.Remaining > 0 && f.tacticSkill(f.CastID).Range > 0 {
+		if owner := f.manualCaster(); owner < 0 || owner >= f.Progress.Size || f.foe(f.CastTarget) == nil {
+			f.Casting = fieldCast{}
+			f.CastID, f.CastTarget = "", ""
+			f.dirty = true
+		}
+	}
+	for i := range f.Support {
+		cast := &f.Support[i]
+		if cast.Remaining <= 0 || f.tacticSkill(cast.ID).Range <= 0 {
+			continue
+		}
+		if i >= f.Progress.Size || cast.Owner != f.Lineup[i] || f.foe(cast.Target) == nil {
+			*cast = supportCast{}
+			f.decisions[i] = ""
+			f.dirty = true
+		}
+	}
+}
+
 func (f *fieldSession) advanceManualCasts(dt float64) {
 	if f.Casting.Remaining > 0 {
 		f.Casting.Remaining -= dt

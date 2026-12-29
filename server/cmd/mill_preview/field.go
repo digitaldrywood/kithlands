@@ -1208,6 +1208,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.frontierTick(h)
 		dt -= h
 	}
+	f.releaseLostCasts()
 	if len(f.Rounds) > 0 && (f.Members != priorMembers || f.rider != priorRider) {
 		f.refreshRoundDeparture()
 	}

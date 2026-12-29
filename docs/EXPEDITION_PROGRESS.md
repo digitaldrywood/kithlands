@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Movement after the last hit
+
+TestEarnedInkSteering replayed 75 directional inputs on a saved trio. The first 64 ms step after the kill traveled 0.294 m, up from 0.141 m. The game clears hostile casts that lose the target or owner and retains paid costs, valid casts and healing. TestChannelLostTarget, TestChannelMovementOwnership, TestEarnedInkOrder and the directed Mend handoff passed. This measures input response on the server. Mac frame pacing still needs its own test.
+
 ## December 29 · Dry Court smithing
 
 After The backward letter, the [die furnace](proofs/expedition-dies-zbMhdZmf/forge.webp) works for the solo and party saves. Blacksmiths can buy one lot of cracked dies at the larder. TestCourtForgeSafety waited 90 simulated seconds on three earned saves. TestEarnedCourtForge compared six Ink fights. The solo character took 16.2 seconds without a new piece, 13.5 with leggings and 11.7 with the cloak. The trio already had enough protection. TestCourtForgeReplacement recorded 320.2 seconds wearing the level 14 leggings through the Mint. The level 15 replacement cost another crystal and two iron and gave no effective armor, power or mana increase.

@@ -196,3 +196,59 @@ func TestChannelMovementOwnership(t *testing.T) {
 		})
 	}
 }
+
+func TestChannelLostTarget(t *testing.T) {
+	for _, mode := range []string{"manual", "handoff", "automatic", "returning", "missing owner", "invalid target", "retarget", "heal"} {
+		t.Run(mode, func(t *testing.T) {
+			f, e := profileParty(t)
+			if mode == "automatic" {
+				f.cyclePlan(striker)
+				f.assist(.1, e)
+			} else {
+				f.cast("spark")
+			}
+			if !f.channeling(striker) {
+				t.Fatal("no opening channel")
+			}
+			if mode == "handoff" || mode == "missing owner" {
+				f.handoff(healer)
+			}
+			if mode == "heal" {
+				f.Progress.HP[tank]--
+				f.cast("mend")
+				if !f.channeling(healer) {
+					t.Fatal("missing simultaneous heal")
+				}
+			}
+			paid, cooldown := f.Mana[striker], f.Cooldowns["spark"]
+			switch mode {
+			case "returning":
+				e.disengage()
+			case "missing owner":
+				f.Support[striker].Owner = ""
+			case "invalid target":
+				f.CastTarget = "-1"
+			case "retarget":
+				f.Target = f.Foes[1].ID
+			default:
+				f.hit(e, tank, e.HP+500, "attack")
+			}
+			v := f.step(fieldCommand{}, f.last)
+			if f.Mana[striker] != paid || v.Party[striker].Mana != int(paid) || f.Cooldowns["spark"] != cooldown {
+				t.Fatal("paid cast changed resources", f.Mana, f.Cooldowns)
+			}
+			if mode == "retarget" {
+				if f.CastTarget != e.ID || !f.channeling(striker) {
+					t.Fatal("switching targets cancelled a valid channel")
+				}
+				return
+			}
+			if f.channeling(striker) || v.Caster != "" || v.Party[striker].Tactic.Channel != nil || f.CastTarget != "" {
+				t.Fatal("stale channel", f.Casting, f.Support, v.Caster)
+			}
+			if mode == "heal" && !f.channeling(healer) {
+				t.Fatal("lost a non-hostile channel")
+			}
+		})
+	}
+}

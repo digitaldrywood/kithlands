@@ -413,24 +413,62 @@ func TestInkCloudSpread(t *testing.T) {
 	}
 }
 
-func TestEarnedInkOrder(t *testing.T) {
+func earnedInkCast(t *testing.T) (*fieldSession, *foeState) {
+	t.Helper()
 	path := os.Getenv("KITHLANDS_INK_CAST")
 	if path == "" {
 		t.Skip("set KITHLANDS_INK_CAST to an earned trio save mid-warning with passive companions")
 	}
+	g := testGame(t)
+	g.chooseFounder = true
+	f, err := g.newField(fieldShared, restSaveCopy(t, path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.step(fieldCommand{Init: true}, time.Unix(1, 0))
+	e := f.foe("dive_spill")
+	if e == nil || !liveBlast(e) || f.Progress.Size != 3 {
+		t.Fatal("expected a live Ink cloud on a trio")
+	}
+	return f, e
+}
+
+func TestEarnedInkSteering(t *testing.T) {
+	f, e := earnedInkCast(t)
+	const interval = 64 * time.Millisecond
+	inputs := 0
+	for ; inputs < 210 && e.HP > 0; inputs++ {
+		lead := inputs % 3
+		cmd := fieldCommand{Target: [3]string{"next", "clear", e.ID}[lead], DX: [4]float64{1, 1, -1, -1}[inputs%4]}
+		if lead != tank {
+			cmd.Leader = &lead
+		}
+		if inputs == 0 {
+			cmd.Action = "interrupt"
+		}
+		before := f.Members
+		f.step(cmd, f.last.Add(interval))
+		if f.Facing.X*cmd.DX < .995 || f.anchor().dist(before[f.Leader]) < .125 {
+			t.Fatal("lost steering", inputs, f.Leader, f.Facing)
+		}
+	}
+	if e.HP > 0 || f.inBattle() || f.Cooldowns["spark"] <= 0 {
+		t.Fatal("expected a paid channel in the final pull", e.HP, f.Cooldowns)
+	}
+	lead := striker
+	before := f.Members[lead]
+	v := f.step(fieldCommand{Leader: &lead, DX: -1}, f.last.Add(interval))
+	distance := before.dist(f.anchor())
+	t.Logf("%d inputs, first post-combat step %.3f m", inputs, distance)
+	if f.Leader != lead || distance < .29 || v.Party[lead].Tactic.Channel != nil || f.channeling(lead) {
+		t.Fatal("still slowed after victory", distance, f.Casting, f.Support)
+	}
+}
+
+func TestEarnedInkOrder(t *testing.T) {
 	for _, shape := range []string{"column", "spread"} {
 		t.Run(shape, func(t *testing.T) {
-			g := testGame(t)
-			g.chooseFounder = true
-			f, err := g.newField(fieldShared, restSaveCopy(t, path))
-			if err != nil {
-				t.Fatal(err)
-			}
-			f.step(fieldCommand{Init: true}, time.Unix(1, 0))
-			e := f.foe("dive_spill")
-			if e == nil || !liveBlast(e) || f.Progress.Size != 3 {
-				t.Fatal("expected a live Ink cloud on a trio")
-			}
+			f, e := earnedInkCast(t)
 			mark, radius := point{e.AOEX, e.AOEZ}, e.Radius
 			if f.impactCount(mark, radius) != 3 {
 				t.Fatal("expected all three heroes inside the cloud")
