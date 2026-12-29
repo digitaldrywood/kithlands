@@ -50,6 +50,7 @@ func (f *fieldSession) warrantPath() *warrantPath {
 }
 
 type tidalShoals struct {
+	Passage    dockPassage
 	WorkSignal workSignal
 	Patch      struct {
 		Offer, Found, Result []string
@@ -292,6 +293,9 @@ func (f *fieldSession) checkShoals() error {
 	if err := f.checkLaunch(); err != nil {
 		return err
 	}
+	if err := f.checkDockPassage(); err != nil {
+		return err
+	}
 	return f.checkLightship()
 }
 
@@ -382,7 +386,7 @@ func (f *fieldSession) shoalDirection(q *journalEntry, pos point) bool {
 	q.Local = false
 	switch {
 	case on == 4 && to != 4:
-		q.via(f.place(lightReturn))
+		q.via(f.dockPassageStop(id))
 	case on == 3 && to == 4:
 		q.via(f.place(shoalCoast))
 	case on == 0 && to == 4 && f.wild.Delta.Sunwash.inside(pos):
@@ -742,6 +746,9 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 				q.Objective = lane.Threat
 			}
 		}
+		if q.ID == d.Passage.Quest.After && !f.done(q.ID) && f.dockPassageAvailable() {
+			q.ReadyLine += " " + d.Passage.Lead
+		}
 		if fish := d.Lightship.fishing; fish != nil && q.ID == fish.Quest.After && f.done(q.ID) {
 			book = append(book, f.drydockQuest())
 		}
@@ -749,6 +756,9 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 			q.Description += " " + d.Muster.Tip
 		}
 		book = append(book, q)
+	}
+	if f.dockPassageAvailable() && f.done(d.Passage.Quest.After) {
+		book = append(book, f.dockPassageQuest())
 	}
 	return f.bowlBook(f.boltBook(f.rentBook(book)))
 }
@@ -848,6 +858,9 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		c.Clue = d.Launch.Back
 		add("launch:back", d.Launch.Back)
 		add("leave", d.Leave)
+		return c
+	}
+	if f.dockPassageCard(site.ID, c, add) {
 		return c
 	}
 	if f.saltCrossingCard(site.ID, c, add) {
@@ -956,6 +969,9 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 			c.Clue = d.Office[f.shoalIndex(shoalFirst)]
 		}
 		add("cross", label)
+		if site.ID == lightReturn {
+			f.dockPassageRides(add)
+		}
 		if site.ID == lightFerry && f.Marks[shoalWatch] != 0 {
 			f.quayCard(c, add)
 		}
@@ -970,6 +986,10 @@ func (f *fieldSession) litterClear() bool {
 
 func (f *fieldSession) shoalReply(site, verb string) {
 	f.detourHost = ""
+	if strings.HasPrefix(verb, "passage:") {
+		f.dockPassageReply(site, verb)
+		return
+	}
 	if verb == "alarm" || verb == "muffle" {
 		f.saltCrossingReply(site, verb)
 		return

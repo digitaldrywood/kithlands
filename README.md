@@ -384,6 +384,10 @@ At level 20, finish the Lightship or Orchard story and loot amber from Haul or a
 
 For an extra challenge, [signal both watches](docs/proofs/expedition-watch-kDC6ETNd/watch.webp) at the cabin latch or [raise the chain crew’s cage](docs/proofs/expedition-rescue-y8jbvDoD/rescue.webp) at the glass striker. The Mint will stamp your recut weapon Keelmarked or Bellmarked. Each stamp pays for one reinforcement if the weapon has room. Earn both on one save for Twinmarked. Fox gains 1% Ward and Oak gains 1% Haste even on a fully upgraded weapon.
 
+After Haul, ask Aster about [The last pay boat](docs/proofs/expedition-payboat-OKa6Nmxl/payboat.webp). Find the pilot your earlier crossing left behind. Bring food or a bandage, or pay for help. Check the crane brake before loading. The boat runs directly to the Mint. Defeating both watches also opens a stop at the Coal Orchard wagon.
+
+After Orr, ask Neve about [The second sluice](docs/proofs/expedition-sluice-feQKzMI5/sluice.webp). Keep the wheel you chose earlier running while you restore the other water line. If you saved the riggers, they can hold the spill shut. After a duel, use the bypass. The Shift kitchen will stock both specialties.
+
 On the Orchard road, take your time reading [the brake choices](docs/proofs/expedition-lamps-TeEf5z2E/brake.webp) during One live coal. The ember cools again once you close the offer or start the rescue. At level 18 in [Two cold lamps](docs/proofs/expedition-lamps-TeEf5z2E/lamps.webp), ask Pell’s crew about the draught gauge. Send them up and work both footplates to gain twelve seconds on the low valve later. Or whistle, fight the Cinder leech and earn a wider braking zone for the cart.
 
 In Coal Orchard’s level 17 quest The travelling oven, bring the Clinker crab under the balance cage. Dodge its throw together to drop the weight, crack the shell and shut the lime chute. If the chute stays open, [the Kiln kite can hit the back line](docs/proofs/expedition-lime-OnY2qUnb/lime.webp). Interrupt Scalding pass or watch for a second ring under the farthest ally.

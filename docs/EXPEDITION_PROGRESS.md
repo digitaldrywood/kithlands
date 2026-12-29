@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · The last pay boat · #346
+
+[Find the pilot and choose a crossing](proofs/expedition-payboat-OKa6Nmxl/payboat.webp) after Aster settles the wages. The original evacuation order determines who was left behind. TestEarnedDockPassage passed after both Haul endings. The two crews used two rations or spent 18 gold. The trips took 55.7 and 54.8 simulated seconds, both with 14 XP from an existing mill rat and none from the hand-in. The Mint and wagon crossings survived reload and allowed returns. TestDockPassage covered the bandage option separately.
+
 ## December 29 · Twinmarked adds the other finish · #346
 
 [Before and after equipping](proofs/expedition-twinbonus-w7wDKbpg/twinbonus.webp) on the same save that previously showed no gain. Fox gains one percent Ward and Oak gains one percent Haste. Existing Twinmarked weapons receive the missing attribute on load. The first migration attempt failed because the template lacked the selected finish. The corrected TestTwinFinish restored both variants twice, rejected the bonus on other gear, and the old Rook save loaded in the browser with 2% Haste and 1% Ward. TestEarnedTwinmarked passed through reload in an isolated directory.
