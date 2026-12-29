@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · TR12 · Cooking on the crossing
+
+The private trial’s cooking route raised skill from 6 to 34 and cost 56 gold net. Vintner’s chain stayed equipped for 1,148.8 simulated seconds through the level 20 handoff. On the return, Cooking reached 60 for 23 more gold net. Well fed persisted through reload with 240 seconds remaining. Only the first of two crafts paid the daily spice. The restored Moth Cove save also passed the ferry comparison at 1.8 seconds versus 22.6 on foot, with 597 XP still reserved.
+
+The signed Mac app and local browser now include 359c508f2. Desktop creation, first quest and reload passed. The headless browser’s saved Alden route recorded 47.7 and 49.1 FPS on cold and cached loads, with slowest frames of 63.6 and 28.6 ms. This check does not establish native frame pacing. The public cap is still 15.
+
 ## December 28 · TR02, TR05 and TR09 · Party equipment
 
 The [pinned River glyph](proofs/expedition-flour-kSY0WViE/glyph.webp) sends Rowan to the camp workbench with Rook leading instead of asking Rowan to learn Enchanting. [Cooking and First Aid pins](proofs/expedition-flour-kSY0WViE/cooking.webp) use skill points. Vintner’s chain changed from Cooking skill 6/25 to Ready to craft in the browser. An equipped party carried the crest, orb and crook through level 20, wearing them for 1,520.3, 1,321.3 and 1,138.1 simulated seconds respectively. The two mantle comparisons tracked worn time during combat separately from time in the bag. The first combined replay reloaded newer Shelf data during a run built against the prior schema. Both tests passed on a frozen build with matching data.
