@@ -30,7 +30,7 @@ func (f *fieldSession) checkLightship() error {
 	if err := f.checkDrydockFishing(); err != nil {
 		return err
 	}
-	if d.Tension < 1 || d.Tension > 6 || d.Practice < 1 || d.Delay <= 0 || d.Radius <= 0 || len(d.Glass) != 2 || len(d.Pay) != 2 || len(d.Phases) != 3 || f.material(d.Fiber).ID == "" || f.material(d.Prize).ID == "" || slices.Contains([]string{d.Ride, d.Back, d.Locked, d.Rig, d.Trade, d.Rope, d.Count, d.Helm, d.Slot}, "") || f.place(lightFerry).Kind != "toll" || f.place(lightReturn).Kind != "toll" {
+	if d.Tension < 1 || d.Tension > 6 || d.Practice < 1 || d.Delay <= 0 || d.Radius <= 0 || len(d.Glass) != 2 || slices.Contains(d.Glass, "") || len(d.Pay) != 2 || len(d.Phases) != 3 || f.material(d.Fiber).ID == "" || f.material(d.Prize).ID == "" || slices.Contains([]string{d.Ride, d.Back, d.Locked, d.Rig, d.Trade, d.Rope, d.Count, d.Helm, d.Slot}, "") || f.place(lightFerry).Kind != "toll" || f.place(lightReturn).Kind != "toll" {
 		return fmt.Errorf("invalid lightship charts")
 	}
 	for i, p := range d.Phases {
@@ -38,7 +38,12 @@ func (f *fieldSession) checkLightship() error {
 			return fmt.Errorf("invalid lightship strike")
 		}
 	}
+	if d.Radius >= min(d.Phases[0].Radius, d.Phases[1].Radius) {
+		return fmt.Errorf("narrow beam must shrink both rings")
+	}
 	d.broad = slices.Clone(d.Phases)
+	d.Phases[0].Radius = d.Radius
+	d.broad[0].Windup += d.Delay
 	d.Phases[1].Radius = d.Radius
 	d.broad[2].Windup += d.Delay
 	if len(f.rules.Levels) >= 20 {

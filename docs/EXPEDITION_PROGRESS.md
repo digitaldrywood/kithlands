@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · A light for fog · private level 19 choice
+
+A narrow beam reduces the reach of Captain Haul’s chain and glare. A broad beam gives more time to move clear of the chain and final wave. [The choice before locking the lens](proofs/expedition-lens-7Xo9sj8S/lanterns.webp) was inspected using a staged copy at the lanterns. One early integrated run unexpectedly wiped on broad. Haul’s patrol rhythm depended on the number of other enemies in the region. TestCaptainPatrolOrder now inserts a distant patrol and compares 240 steps. The lower-gear controls finished on 23% health with narrow and 13% with broad. Both wiped when ignoring the chains. Lightship, both Cistern tiers on their respective checks, drydock lesson and trial boundary passed.
+
 ## December 28 · A wet boot in the hamper · private level 19
 
 Pell’s sister is trapped beyond the Ash Cistern. Move off the red blast and hold the brass grate during reverse flow. A ring closes as the pull runs down and changes color when a living hero is in range. A geared trio originally finished before any vent. The first blast now follows the opening ready interval. Staged level 19 and earned level 20 solo and trio replays all vented without downs. Earned journeys took 103.2 and 90.6 seconds including travel. The equipped trio lost no health, so difficulty still needs review. [Browser inspection of the four states](proofs/expedition-siphon-yZKliu3A/grate.webp) used paused encounter copies. The plan checks 413 briefs.

@@ -862,16 +862,20 @@ func (f *fieldSession) patrol(i int, dt float64) {
 		e.Pause -= dt
 		return
 	}
+	phase := p.PacePhase
+	if phase == 0 {
+		phase = float64(i)
+	}
 	goal := point{p.ToX, p.ToZ}
 	if e.Reverse {
 		goal = p.point
 	}
 	if e.dist(goal) < 0.06 {
 		e.Reverse = !e.Reverse
-		e.Pause = 0.7 + 0.5*math.Sin(f.Elapsed+float64(i))
+		e.Pause = 0.7 + 0.5*math.Sin(f.Elapsed+phase)
 	}
 	e.Status = "Patrol"
-	e.point = f.mesh.approach(e.point, goal, dt*(1.17+0.16*math.Sin(float64(i)+f.Elapsed*0.5)))
+	e.point = f.mesh.approach(e.point, goal, dt*(1.17+0.16*math.Sin(phase+f.Elapsed*0.5)))
 }
 
 // Engage is a deliberate attack order. Merely inspecting an enemy or

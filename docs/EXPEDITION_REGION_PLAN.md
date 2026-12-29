@@ -196,7 +196,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.41 shoal_hold | Level 18 after .40 | Salvage the first ship’s flour and stack only dry sacks. | 600 XP, 28 gold |
 | Z03.42 shoal_rig | Level 18 after .41 | Recover the blocks and balance the cradle ropes before lifting. | 630 XP, 28 gold and access to the Cradle rope bench |
 | Z03.43 shoal_tiller | Level 19 after .42 | Read the waterline, free the rudder and recover the wedge. | 650 XP, 29 gold and a rare main hand fitted to a chosen party member’s class |
-| Z03.44 shoal_optic | Level 19 after .43 | Install a wick and align the mirror with the twin lanterns. | 680 XP, 29 gold |
+| Z03.44 shoal_optic | Level 19 after .43 | Install the wick. Set the twin lanterns for smaller rings or more time to evade Captain Haul’s attacks. | 680 XP, 29 gold |
 | Z03.45 shoal_light | Level 19 after .44 | Choose a stencil and check the signal from the steps. | 720 XP, 29 gold |
 | Z03.46 shoal_master | Level 20 after .45 with a party | Call Captain Haul at the shutter latch and fight at the helm for a storm belt and amber. | 750 XP, 30 gold |
 

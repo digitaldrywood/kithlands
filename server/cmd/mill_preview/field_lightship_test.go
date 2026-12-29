@@ -95,7 +95,12 @@ func pilotLightship(p *pilgrimage, dir string, side int) {
 					press(1)
 				}
 			case i == 14 && n == 2:
-				press(side)
+				c.visit(s.Site)
+				card := c.v.Council
+				if card == nil || card.Clue != s.Line || len(card.Replies) < 2 || card.Replies[0].Label != s.Choices[0] || card.Replies[1].Label != s.Choices[1] || c.f.Marks[lightLens] != 0 {
+					c.fail("missing lens tradeoff before choice")
+				}
+				c.turn("reply:" + card.Replies[side].ID)
 			case i == 16 && n == 1:
 				pilotCaptain(p, s.Site)
 			default:

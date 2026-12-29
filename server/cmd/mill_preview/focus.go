@@ -330,6 +330,9 @@ func (f *fieldSession) focusReadout() *focusReadout {
 		}
 	}
 	view.CampCue = f.campCue(e, view)
+	if e.ID == lightCaptain && view.Scouting && view.Clear && view.Distance <= scoutRange && f.Marks[lightActive] != 0 {
+		view.CampCue = f.secondToll.shoals.Lightship.Glass[f.shoalIndex(lightLens)]
+	}
 	if d := f.drillTargets[e.ID]; d != nil {
 		f.describeDrill(d, e, view)
 	}
