@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -240,5 +241,114 @@ func TestMintDeparture(t *testing.T) {
 		if coda() != "" {
 			t.Fatal("offered an accepted wagon route")
 		}
+	}
+}
+
+func TestEarnedMintApproach(t *testing.T) {
+	dir := os.Getenv("KITHLANDS_COVE_DIR")
+	if dir == "" {
+		t.Skip("requires earned moth handoffs")
+	}
+	for i, key := range []string{"boot38150", "bootteam38150"} {
+		t.Run(key, func(t *testing.T) {
+			p, save := earnedDrillFrom(t, fieldShared, filepath.Join(dir, "moth-"+key+"-paid.json"), "mint-"+key)
+			check := func(id string) {
+				t.Helper()
+				q := mintGuideEntry(t, p.v, id)
+				t.Logf("Level %d after %s: ordinary pick %s, tracker %s via %s", p.v.Level, p.f.Recent[0].Name, p.v.guidance(), p.v.Guidance, q.Action)
+				if !q.Offer || q.Level > p.v.Level || p.v.Guidance != id || p.v.Pinned != "" || p.f.Marks["accepted:"+id] != 0 {
+					t.Fatalf("missing unclaimed offer %s at Linn", id)
+				}
+			}
+			check("salt_cove")
+			pilotSaltSound(p, false, i+1, 3)
+			j := p.f.secondToll.mint.Jobs[0]
+			if p.v.Level < j.Quest.Level {
+				night := p.f.secondToll.house.Jobs[4].Quest
+				q := mintGuideEntry(t, p.v, night.ID)
+				if p.v.Guidance != night.ID || !q.Ready || q.PartyGuide != fmt.Sprintf(p.f.secondToll.mint.Departure.Return, j.Quest.Level) {
+					t.Fatal("missing turn-in at Dory", p.v.Guidance, q.PartyGuide)
+				}
+				save("dory")
+				mintGuide(p, night.ID, night.NPC, true)
+				p.visit(night.NPC)
+				p.claimSaltFitting(night)
+				p.checkpoint("Dory's boots")
+				check(mintStart)
+				mintGuide(p, mintStart, j.Quest.NPC, true)
+				save("return")
+				p.visit(j.Quest.NPC)
+			}
+			check(mintStart)
+			save("linn")
+			p.turn("pin:" + cradleQuest)
+			p.checkpoint("Pinned wire")
+			if p.v.Guidance != cradleQuest {
+				t.Fatal("lost a deliberate detour")
+			}
+			p.turn("pin:auto")
+			check(mintStart)
+			p.acceptQuest(mintStart)
+			pierChoice(p.campaign, mintLift, ":descend")
+			for n, step := range j.Steps {
+				pierChoice(p.campaign, step.Site, fmt.Sprintf(":%d:%d", n, step.Correct))
+			}
+			pierChoice(p.campaign, mintReturn, ":ascend")
+			p.visit(j.Quest.NPC)
+			p.claim(mintStart)
+			p.checkpoint("Edda's lead")
+			check("salt_sluices")
+			mintGuide(p, "salt_sluices", mintLift, false)
+			if mintGuideEntry(t, p.v, "salt_sluices").PartyGuide != p.f.secondToll.mint.Departure.Sluices {
+				t.Fatal("missing cage direction")
+			}
+			save("edda")
+			pierChoice(p.campaign, mintLift, ":descend")
+			check("salt_sluices")
+			mintGuide(p, "salt_sluices", "mint_edda", true)
+		})
+	}
+}
+
+func TestMintWagesBeforeVell(t *testing.T) {
+	f := mintPilot(t, true).f
+	jobs := f.secondToll.mint.Jobs
+	f.warpInFormation(f.place("mint_edda").point)
+	for _, j := range jobs[:3] {
+		f.questItem("done:"+j.Quest.ID, 1)
+	}
+	f.Recent = []questPayout{{Name: jobs[2].Quest.Name}}
+	v := f.frame(false)
+	if !mintGuideEntry(t, v, "salt_coiner").Offer || v.Guidance != "salt_wages" || !mintGuideEntry(t, v, "salt_wages").Offer {
+		t.Fatal("lost peaceful payment route", v.Guidance)
+	}
+	f.Pinned = "salt_coiner"
+	if f.frame(false).Guidance != "salt_coiner" {
+		t.Fatal("displaced the selected hunt")
+	}
+	f.Pinned = ""
+	f.questItem("accepted:salt_coiner", 1)
+	if f.frame(false).Guidance != "salt_coiner" {
+		t.Fatal("displaced an active hunt")
+	}
+}
+
+func TestMintSharesLead(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[12] - f.Progress.XP)
+	f.warpInFormation(f.place("salt_linn").point)
+	for _, id := range []string{"salt_cove", houseRoute, "salt_pans", "salt_roof", "salt_glare"} {
+		f.questItem("done:"+id, 1)
+	}
+	f.Recent = []questPayout{{Name: f.secondToll.sound.Jobs[2].Quest.Name}}
+	v := f.frame(false)
+	q := mintGuideEntry(t, v, worksEnd)
+	if v.Guidance != worksEnd || !q.Offer || q.PartyGuide == "" || f.Marks["accepted:"+worksEnd] != 0 {
+		t.Fatal("missing Ren's alternative", v.Guidance)
+	}
+	f.Pinned = worksEnd
+	if mintGuideEntry(t, f.frame(false), worksEnd).PartyGuide != "" {
+		t.Fatal("added automatic handoff to a pinned job")
 	}
 }

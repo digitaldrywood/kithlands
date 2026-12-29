@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Reach the Mint without losing the main lead
+
+An old level 11 offer could displace the lead to Linn. The tracker now follows the earned chain toward Edda and prefers wages to the optional fight. In TestEarnedMintApproach the level 13 solo save could return to Dory, earn boots and reach level 14. The trio could go directly to Linn. TestMintWagesBeforeVell, TestMintSharesLead and TestMintDeparture passed. Inspected the [level handoff](proofs/expedition-dory-GJPOwDRL/dory.webp) and [journal](proofs/expedition-mintlead-hFoCIMZH/mintlead.webp) in the browser.
+
 ## December 29 · Capture level 15 without changing the journey
 
 TestFreshTwenty/solo can publish an exclusive Mint snapshot in KITHLANDS_MINT_SOURCES. Opening that snapshot with the public converter incorrectly rejected the expanded talents. The test now checks the trial save with the trial loader, compares the lineup, progress and every mastery, then continues the original session. The integrated rerun reached the Mint at 5086 XP and finished at 4614.2 simulated seconds, 81 encounters, 20% minimum HP and no knockdowns. Public save conversion is still checked separately.

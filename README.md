@@ -8,6 +8,8 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 ## Test the island crossing
 
+After **Half a biscuit**, check for a [turn-in with Dory](docs/proofs/expedition-dory-GJPOwDRL/dory.webp) if you’re still level 13. At level 14, [ask Linn about the light coin](docs/proofs/expedition-mintlead-hFoCIMZH/mintlead.webp), then take the diving cage to Edda. The tracker suggests the next lead unless you’ve pinned another quest.
+
 In the [level 20 trial](#play-a-private-level-20-copy), an earned level 15 crew can start at the Old Mill. Open the journal with J. In **A bill for the dead**, [choose your road](docs/proofs/expedition-mintfork-0aHyEDRm/mintfork.webp). Pin Tidemarks to meet Tamsin, or select Coal Orchard and pin the route to Jori. Both start with the Far Roads ferry. If you’re leaving the Mint after Back pay, use the Cage to the Sound and [transfer to Saffron Quay](docs/proofs/expedition-transfer-IeRfILA4/transfer.webp) for the launch. Riding up to Linn takes the longer road. At Saltglass Reach, Tamsin stands at the landing and the ash wagon waits northeast of her. If you can afford a mount, scroll down for the nearest [stable and price](docs/proofs/expedition-departure-3P5GejpC/departure.webp).
 
 On Kite Island, [choose which clue to follow](docs/proofs/expedition-warrants-6eUF7vsS/warrants.webp). Compare the date on the bill with the potter’s stamp or test the clerk’s ink. Bring your evidence back to Cairn. The cargo you send ahead matters at level 17. At the [broken keel](docs/proofs/expedition-keel-packet-H11ZmpTM/keel-packet.webp), look under the seat before running back for hot pitch.

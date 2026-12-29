@@ -30,8 +30,8 @@ type saltMint struct {
 		open                                     bool
 	}
 	Departure struct {
-		Fork, Wagon, Orchard, Paper, Packet, Track string
-		ValeStable, YardStable, Cage               string
+		Fork, Wagon, Orchard, Paper, Packet, Track    string
+		ValeStable, YardStable, Cage, Sluices, Return string
 	}
 
 	Dispute mintDispute
@@ -67,7 +67,7 @@ func (f *fieldSession) initSaltMint(dir string) error {
 		return fmt.Errorf("missing Old Mill ferry news")
 	}
 	route := d.Departure
-	if slices.Contains([]string{route.Fork, route.Wagon, route.Orchard, route.Paper, route.Packet, route.Track, route.ValeStable, route.YardStable, route.Cage}, "") {
+	if strings.Count(route.Return, "%d") != 1 || slices.Contains([]string{route.Fork, route.Wagon, route.Orchard, route.Paper, route.Packet, route.Track, route.ValeStable, route.YardStable, route.Cage, route.Sluices}, "") {
 		return fmt.Errorf("missing Mint departure directions")
 	}
 	if len(d.Jobs) != 5 || d.Mint.Name == "" || d.Slot == "" || d.Below == "" || d.Above == "" || d.Need == "" || d.Leave == "" || d.Ride == "" || d.Quay == "" || d.Again == "" || d.Closed == "" || d.Warn == "" || d.Crack == "" || d.Recover == "" || d.Dry == "" || d.Refund < 1 || d.Debit < 1 || d.Respawn < 1 || len(d.Salvage) != 2 || len(d.Paths) != 2 || len(d.Stamps) != 3 || len(d.Payments) != 2 || len(d.Phases) != 3 || d.Narrow <= 0 || d.Phases[2].Radius <= d.Narrow {
@@ -167,6 +167,9 @@ func (f *fieldSession) mintDirection(row *journalEntry, pos point) bool {
 	row.Local = inside
 	if f.wild.Reach.inside(pos) {
 		row.via(f.place(mintLift))
+		if row.Offer && row.ID == f.secondToll.mint.Jobs[1].Quest.ID {
+			row.PartyGuide = f.secondToll.mint.Departure.Sluices
+		}
 	} else if !inside {
 		f.routeToWildSite(row, f.place("salt_back"))
 	}
@@ -253,8 +256,84 @@ func (f *fieldSession) mintStableNote(v *fieldFrame, action string) string {
 	return "\n" + fmt.Sprintf(hint, offer.VendorName, offer.Name, offer.Cost, int(math.Round((offer.Speed-1)*100)))
 }
 
+func (f *fieldSession) mintLandingWork(v *fieldFrame, entry *questDef) {
+	if !f.done(entry.After) || f.done(entry.ID) || f.Marks["accepted:"+entry.ID] > 0 {
+		return
+	}
+	last := f.Recent[0].Name
+	night := &f.secondToll.house.Jobs[4].Quest
+	shares := &f.secondToll.works.Jobs[3].Quest
+	if v.Level >= entry.Level {
+		if last == night.Name {
+			f.chainHandoff(v, *night, *entry)
+		} else if last == shares.Name {
+			f.chainHandoff(v, *shares, *entry)
+		}
+		return
+	}
+	if last != f.secondToll.sound.Jobs[2].Quest.Name && last != night.Name && last != shares.Name {
+		return
+	}
+	var lead *journalEntry
+	free := v.Guidance == ""
+	for i := range v.Quests {
+		q := &v.Quests[i]
+		if q.ID == v.Guidance {
+			free = q.Offer && !q.Ready
+		}
+		if q.Done || !q.Local || q.Level != v.Level || q.ID != night.ID && q.ID != shares.ID {
+			continue
+		}
+		if lead == nil || q.Ready && !lead.Ready || !q.Offer && lead.Offer {
+			lead = q
+		}
+	}
+	if lead != nil && (free || v.Guidance == lead.ID) {
+		lead.PartyGuide = fmt.Sprintf(f.secondToll.mint.Departure.Return, entry.Level)
+		v.Guidance = lead.ID
+	}
+}
+
+func (f *fieldSession) mintApproach(v *fieldFrame) {
+	if len(f.Recent) == 0 || v.Pinned != "" || v.HideObjective {
+		return
+	}
+	sound := &f.secondToll.sound
+	jobs := f.secondToll.mint.Jobs
+	pos := f.anchor()
+	if len(sound.Jobs) == 0 || v.Level < sound.Jobs[0].Quest.Level {
+		return
+	}
+	if f.wild.Reach.inside(pos) {
+		f.mintLandingWork(v, &jobs[0].Quest)
+	}
+	if !f.inMint(pos) && pos.dist(f.place(sound.Jobs[0].Quest.NPC).point) > 16 {
+		return
+	}
+	for _, link := range [...]struct{ from, to *questDef }{
+		{&sound.Jobs[0].Quest, &sound.Jobs[1].Quest},
+		{&sound.Jobs[1].Quest, &sound.Jobs[2].Quest},
+		{&sound.Jobs[2].Quest, &jobs[0].Quest},
+		{&sound.Jobs[3].Quest, &jobs[0].Quest},
+		{&sound.Press.Quest, &jobs[0].Quest},
+		{&jobs[0].Quest, &jobs[1].Quest},
+		{&jobs[1].Quest, &jobs[2].Quest},
+		{&jobs[2].Quest, &jobs[4].Quest},
+		{&jobs[3].Quest, &jobs[4].Quest},
+	} {
+		if f.Recent[0].Name == link.from.Name {
+			f.chainHandoff(v, *link.from, *link.to)
+			return
+		}
+	}
+}
+
 func (f *fieldSession) mintDeparture(v *fieldFrame) {
-	if !f.done("salt_wages") || !f.mintFork() || f.done("coal_wind") || f.Marks["accepted:coal_wind"] > 0 {
+	if !f.done("salt_wages") {
+		f.mintApproach(v)
+		return
+	}
+	if !f.mintFork() || f.done("coal_wind") || f.Marks["accepted:coal_wind"] > 0 {
 		return
 	}
 	var orchard, packet, paper, current *journalEntry
