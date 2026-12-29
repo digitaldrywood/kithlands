@@ -21,6 +21,9 @@ const SIZE := {
 const FIT := preload("res://headwear.gd").FIT
 const FINISH := preload("res://field_finish.gd")
 const CIVIC := preload("res://assets/civic.glb")
+const POST_GUIDE := "order_post_patient"
+const HOST_APPROACH := 32.
+const HOST_SCAN_STEP := 4.
 const CUTS := {
 	"Trader": "021012",
 	"Courier": "110210",
@@ -53,6 +56,8 @@ var _portraits: Portraits
 var defer_vale := false
 var _vale_hosts: Array[Callable] = []
 var _vale_square := Vector2.INF
+var _unvisited_hosts: Array[Dictionary] = []
+var _last_host_scan := Vector3.INF
 var _mesh_cache: Dictionary = {}
 var _work_hide := StandardMaterial3D.new()
 var _shadow := ShaderMaterial.new()
@@ -347,10 +352,30 @@ func configure(world: Dictionary) -> void:
 
 func vale_host(site: Dictionary, role: String) -> void:
 	var at := Vector3(site.x, 0., site.z)
-	if defer_vale:
+	if site.get("kind") in ["side", "toll", "work_order"] and site.id != POST_GUIDE:
+		_unvisited_hosts.append({"at": at, "role": role, "site": site.id})
+		_last_host_scan = Vector3.INF
+	elif defer_vale:
 		_vale_hosts.append(townsfolk.bind(role, at, site.id))
 	else:
 		townsfolk(role, at, site.id)
+
+
+func _approach_hosts(point: Vector3) -> void:
+	if _unvisited_hosts.is_empty() or _last_host_scan.distance_squared_to(point) < HOST_SCAN_STEP * HOST_SCAN_STEP:
+		return
+	_last_host_scan = point
+	var index := 0
+	while index < _unvisited_hosts.size():
+		var host := _unvisited_hosts[index]
+		if point.distance_squared_to(host.at) > HOST_APPROACH * HOST_APPROACH:
+			index += 1
+			continue
+		if not _portraits:
+			_portraits = Portraits.new()
+		townsfolk(host.role, host.at, host.site)
+		_unvisited_hosts.remove_at(index)
+	_portraits = null
 
 
 func populate_vale() -> void:
@@ -516,7 +541,7 @@ func townsfolk(role: String, at: Vector3, talk_site := "") -> void:
 	_person("alden", at, 0, role, true)
 	if talk_site:
 		locals.back().talk_site = talk_site
-		if talk_site == "order_post_patient":
+		if talk_site == POST_GUIDE:
 			locals.back().guide = talk_site
 	if role in ["Weaver", "Hermit", "Miner"]:
 		_critters.populate("", Vector2(at.x, at.z), "Newt" if role == "Miner" else "Hare")
@@ -872,6 +897,7 @@ func _square_visitors(visitors: Array[Rect2], point: Vector3) -> Array[Rect2]:
 func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void:
 	var clock := Time.get_ticks_msec() * 0.001
 	var blend := 1.0 - exp(-get_process_delta_time() * 5)
+	_approach_hosts(point)
 	_wildlife.follow(point, clock, report)
 	_critters.follow(point, clock, report)
 	captions.clear()

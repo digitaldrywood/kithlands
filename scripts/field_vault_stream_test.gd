@@ -11,9 +11,13 @@ class Probe extends Region:
 	var builds := 0
 	var rooms := 0
 	var gates: Array[Vector3] = []
+	var home_caches: Array[Vector2] = []
 
 	func flush() -> void:
 		for key in batches:
+			if key[0] == "Cache" and _building_land:
+				for pose: Transform3D in batches[key]:
+					home_caches.append(Vector2(pose.origin.x, pose.origin.z))
 			if key[0] == "LockGate":
 				for pose: Transform3D in batches[key]:
 					gates.append(pose.origin)
@@ -184,6 +188,9 @@ func _run() -> void:
 	for actor in region.residents.locals:
 		_check(actor.origin == "alden", "Vale resident present at homeland start")
 	_check(region._active_land == "alden" and region.builds == 0, "Alden loaded dungeon geometry")
+	for id in ["shift_locker", "shift_oven"]:
+		var cache := Vector2(sites[id].x, sites[id].z)
+		_check(region.home_caches.any(func(at): return cache.is_equal_approx(at)), "Missing starter cache " + id)
 	region.follow(Vector3(edge, 0., 0.))
 	_ready_once(region)
 	region.refresh(_state(sites.amber_lock_lift))

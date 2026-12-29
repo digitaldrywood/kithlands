@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Vale arrivals · keep nearby people and props
+
+Recreate the starter shift caches with their chapter and load stationary residents on approach. Checked [Kit and the mill](proofs/expedition-residents-GZNR6Jbd/residents.webp) in Chrome 27081, field_stream_test, field_vault_stream_test and field_quest_hosts_test with 13 speakers and 14 merchants. In [two Chrome runs](proofs/expedition-hosttravel-xzqp9u9h/travel.csv) of 270 visits each, median nodes in laps 26–30 fell from 8,735 to 8,060 and reported GPU allocations fell from 301.04 to 263.28 MiB. Renderer RSS changed little at 1,405.25 versus 1,403.62 MiB. Median first frame 650.5 versus 645 ms. Zero orphan nodes. No sustained FPS claim.
+
 ## December 29 · Lanternhook · split the party or close in
 
 The Tallow snatcher follows burning pitch with a [second throw](proofs/expedition-flasks-LTg0hPKW/flasks.webp) at the farthest visible hero. Interrupt or close within 2 m to cancel. An initial 59 damage follow-up killed the fresh solo control and camp recovery disguised the death. Removed the extra impact. Final consecutive hits left the fresh control at 8/89 HP and three earned solos at 15/94, 24/101 and 13/94. In a stationary trio the hits landed on different heroes. TestLanternhookFlasks passed for close, interrupt, outrange, dodge and wait on the integrated snapshot. Checked both warnings in headless Chrome on 27081. Automated controls only.

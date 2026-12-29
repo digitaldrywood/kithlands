@@ -509,7 +509,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			elif site.id in ["shift_lantern", "shift_pier", "shift_gull", "shift_signpost", "shift_chalk", "shift_trail", "shift_ropewalk"]:
 				add_child(_river_watch.marker(site, materials.Wood))
 			else:
-				place("Cache", site.x, site.z, 1, 0)
+				prologues[site.story].get_or_add("shift_caches", []).append(site)
 			continue
 		if site.kind == "detour_work":
 			prologues[site.story].worksites.append(site)
@@ -1969,6 +1969,8 @@ func landscape(id: String, chapter: Dictionary) -> void:
 	footing.dressing = footing.grade(Vector3(focus.x, 0, focus.y))
 	for item in chapter.evidence:
 		story_site(item)
+	for site in chapter.get("shift_caches", []):
+		place("Cache", site.x, site.z, 1, 0)
 	var building: Array[Vector2] = []
 	_hall = preload("res://council_house.gd").new()
 	_scenery(_hall)

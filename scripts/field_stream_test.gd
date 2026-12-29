@@ -81,7 +81,60 @@ func _residents_on_decks(residents: Node3D) -> void:
 	common.free()
 
 
+func _first_approach() -> void:
+	const Pick := preload("res://field_pick.gd")
+	var world := World.new()
+	root.add_child(world)
+	var camera := Camera3D.new()
+	world.add_child(camera)
+	var town := preload("res://region_residents.gd").new()
+	world.add_child(town)
+	var index := Sign.Index.new()
+	for kind in ["side", "toll", "work_order"]:
+		var site := {"id": kind, "kind": kind, "prop": "npc", "x": 120. * (world.sites.size() + 1), "z": 0.}
+		world.sites[kind] = site
+		index.add(site)
+		town.vale_host(site, "Clerk")
+	town.follow(Vector3.ZERO)
+	check(town.locals.is_empty(), "Built distant speakers on arrival")
+	var step := 0
+	for id in world.sites:
+		var home := Vector3(world.sites[id].x, 0., 0.)
+		var player := home + Vector3.BACK * 2.
+		var approach := home + Vector3.BACK * 27. if step == 0 else player
+		town.follow(approach)
+		step += 1
+		check(town.locals.size() == step, "Unexpected speaker count at " + id)
+		var person: Dictionary = town.locals.back()
+		var rig: Node3D = person.rig
+		check(person.talk_site == id and rig.visible == (approach == player), "Unexpected visibility at " + id)
+		camera.position = home + Vector3(0., 2., 5.)
+		camera.look_at(home + Vector3.UP)
+		var click := camera.unproject_position(home + Vector3.UP)
+		for visit in 2:
+			town.follow(player)
+			index.follow(player, world)
+			var marker: Label3D = world.markers[id]
+			marker.show()
+			Sign.QuestMark.align(marker, id, town.locals, camera)
+			check(marker.visible and marker.host_bounds.has_volume(), "Lost quest anchor at " + id)
+			check(person.rig == rig and rig.visible and town.locals.size() == step, "Replaced speaker at " + id)
+			for touch in [false, true]:
+				check(Pick.host(camera, town.locals, click, touch) == id, "Missed host at " + id)
+				check(Pick.host_area(camera, town.locals, id, touch).has_point(click), "Missed hover at " + id)
+			person.speaking = true
+			town.follow(Vector3.ZERO)
+			index.follow(Vector3.ZERO, world)
+			check(person.rig == rig and not rig.visible and not world.markers.has(id), "Stale speaker at " + id)
+			check(Pick.host(camera, town.locals, click, false).is_empty(), "Picked hidden speaker at " + id)
+			person.speaking = false
+	town.vale_host({"id": town.POST_GUIDE, "kind": "work_order", "x": -56.5, "z": -12.}, "Courier")
+	check(town.locals.back().get("guide") == town.POST_GUIDE, "Deferred a mobile work-order guide")
+	world.free()
+
+
 func _run() -> void:
+	_first_approach()
 	var world := World.new()
 	root.add_child(world)
 	var index := Sign.Index.new()
@@ -146,5 +199,5 @@ func _run() -> void:
 	check(map.sample(Vector3(40., 0., 1.)) == 0., "Stale unvisited bridge")
 	check(map.sample(crossing.origin) > .08, "Permanent crossing disappeared")
 	if not failed:
-		print("Label order, tile release and 40,224 bridge interpolation checks passed.")
+		print("Host arrivals, label order, tile release and 40,224 bridge interpolation checks passed.")
 	quit(int(failed))
