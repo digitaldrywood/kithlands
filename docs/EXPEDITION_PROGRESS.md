@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Remove the veteran artifact loop · #354
+
+[Nine paired repeat contracts](proofs/expedition-replay-hvg31690/repeat.csv) tested twice with each named companion. For the lower tier only, a scratch copy of the earned roster was set to level 14 after the first three clears. The median 119.1-second replay previously paid 110 gold and an artifact. A new booking pays 10 gold and uncommon gear with the companion, or 6 and common gear without. Level 15 relief replays with the companion still pay 20 gold and rare gear in a median 144.7 seconds. Durations, first clears and experience rules are unchanged. Existing bookings and active contracts retain their original prices across reload. Data validation, the balance simulator and six targeted contract tests passed. These figures exclude selling drops and equipment.
+
 ## December 29 · Sixteen journeys and 91 separate fights · #354
 
 [Four builds on both roads, alone and with a trio](proofs/expedition-builds-enzvraee/mint.csv) took 948–1,323 simulated seconds each from earned Mint saves through level 20 and reload. They used six points per hero. The commission was equipped for 782–1,249 seconds. Alden never equipped the Orchard reward on the solo route. Total runtime of 18,046 simulated seconds across repeated tests measures coverage only. This sample predates the mounted reading change. In [eight additional journeys](proofs/expedition-builds-enzvraee/mint36.csv) on check1636, no one fell. [Separate basic attacks from saved pulls](proofs/expedition-builds-enzvraee/controls36.csv) cleared 23/25 ordinary fights on the preset, 25/25 on Auto and 0/27 solo. Optional fights left Auto with two wipes and one reset in seven attempts. None of these samples measures human playtime.

@@ -157,6 +157,7 @@ type contractRun struct {
 	AnsweredUntil     float64 `json:",omitempty"`
 	Route             int     `json:",omitempty"`
 	Pledge            int     `json:",omitempty"`
+	Replay            bool    `json:",omitempty"`
 	Ready, VisitTasks bool
 	ID                string
 	Tier, Index, Wave int
@@ -358,7 +359,7 @@ func (f *fieldSession) contractTier(id string) int {
 	if c := f.Contract; c != nil && c.ID == id {
 		return c.Tier
 	}
-	if f.Marks["booked:"+id] == 1 && f.Marks["contract:"+id] >= reliefTier-1 {
+	if booking := f.Marks["booked:"+id]; (booking == 1 || booking == reliefTier-1) && f.Marks["contract:"+id] >= reliefTier-1 {
 		return reliefTier - 1
 	}
 	return f.nextContractTier(f.Marks["contract:"+id])
@@ -366,6 +367,7 @@ func (f *fieldSession) contractTier(id string) int {
 
 func (f *fieldSession) planContract(d contractDef) *contractRun {
 	c := &contractRun{ID: d.ID, VisitTasks: true, Tier: f.contractTier(d.ID)}
+	c.Replay = f.contractReplay(d.ID, c.Tier)
 	c.Pledge = f.contractPledge(d.ID, c.Tier)
 	if choice := f.Marks["relic:"+d.ID]; d.route(c.Tier, choice).Objective != "" {
 		c.Route = choice
@@ -564,8 +566,8 @@ func (f *fieldSession) contractCommand(command string) {
 		return
 	}
 	booking := 1
-	if f.contractTier(id) == reliefTier {
-		booking = reliefTier
+	if tier := f.contractTier(id); tier == reliefTier || f.contractReplay(id, tier) {
+		booking = tier
 	}
 	f.questItem("booked:"+id, booking)
 	f.Progress.Message = d.Name + " accepted. Depart from Contracts when ready."
@@ -655,7 +657,28 @@ func (f *fieldSession) contractPrize(tier int, companion bool) (int, int) {
 	return gold, min(quality, len(f.economy.Rarities)-1)
 }
 
+func (f *fieldSession) contractReplay(id string, tier int) bool {
+	if tier != reliefTier-1 || f.Marks["contract:"+id] < tier {
+		return false
+	}
+	if c := f.Contract; c != nil && c.ID == id {
+		return c.Replay
+	}
+	return f.Marks["booked:"+id] != 1
+}
+
 func (f *fieldSession) visitPrize(id string, tier int, companion bool) (int, int) {
+	if f.contractReplay(id, tier) {
+		r := f.economy.ContractReplay
+		if companion {
+			r.Gold += r.Companion
+			r.Quality++
+		}
+		if f.tempestActive() {
+			r.Gold = f.tempestGold(r.Gold)
+		}
+		return r.Gold, r.Quality
+	}
 	if tier != reliefTier {
 		return f.contractPrize(tier, companion)
 	}
@@ -785,6 +808,8 @@ func (f *fieldSession) finishContract(won, alternative bool) {
 	if c == nil {
 		return
 	}
+	d := f.contract(c.ID)
+	_, gold, quality := f.contractReward(d, c.Tier)
 	enemies := f.contractEnemies()
 	for i := range f.Drops {
 		p := &f.Drops[i]
@@ -805,8 +830,6 @@ func (f *fieldSession) finishContract(won, alternative bool) {
 		f.Progress.Message = "Contract ended • Back at camp."
 		return
 	}
-	d := f.contract(c.ID)
-	_, gold, quality := f.contractReward(d, c.Tier)
 	pair := f.contractRelics(d, c.Tier)
 	choice := pair[0]
 	if alternative {

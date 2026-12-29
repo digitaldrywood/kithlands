@@ -275,6 +275,7 @@ type economyRules struct {
 		Seed                       string `json:"-"`
 		Delay                      float64
 	}
+	ContractReplay        struct{ Gold, Companion, Quality int } `json:"contract_replay"`
 	Professions, Rarities []string
 	Stations              map[string]string
 	Recipes               []fieldRecipe
@@ -320,6 +321,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 	}
 	if len(e.Equipment) == 0 || len(e.Rarities) == 0 || len(e.Affixes) == 0 {
 		return errors.New("no equipment")
+	}
+	if r := e.ContractReplay; r.Gold <= 0 || r.Companion <= 0 || r.Quality < 0 || r.Quality >= len(e.Rarities)-1 {
+		return errors.New("invalid contract replay payout")
 	}
 	if len(e.WeaveLevels) != maxWeave || e.WeaveLevels[0] != 1 {
 		return errors.New("invalid reinforcement levels")

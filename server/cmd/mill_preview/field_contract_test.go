@@ -618,3 +618,42 @@ func TestReliefCarrier(t *testing.T) {
 		}
 	}
 }
+
+func TestVeteranReplayPrice(t *testing.T) {
+	for _, legacy := range []bool{false, true} {
+		f := contractParty(t, "alden")
+		f.questItem("contract:alden", 3)
+		if legacy {
+			f.questItem("booked:alden", 1)
+		}
+		pay, rank := 10, 1
+		if legacy {
+			pay, rank = 110, 5
+		}
+		check := func() {
+			t.Helper()
+			_, g, q := f.contractReward(f.contract("alden"), 3)
+			if g != pay || q != rank {
+				t.Fatal(legacy, g, q)
+			}
+		}
+		check()
+		if !legacy {
+			f.contractCommand("alden")
+		}
+		f.Progress.XP = f.rules.Levels[14]
+		f = reloadOrders(t, f)
+		check()
+		f.contractCommand("depart:alden")
+		f = reloadOrders(t, f)
+		if f.Contract == nil || f.Contract.Tier != 3 || f.Contract.Replay == legacy {
+			t.Fatal(f.Contract)
+		}
+		check()
+		gold := f.Gold
+		f.finishContract(true, false)
+		if f.Gold != gold+pay || f.contractTier("alden") != reliefTier || f.Marks["contract:alden"] != 4 {
+			t.Fatal(legacy, f.Gold-gold)
+		}
+	}
+}

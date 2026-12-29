@@ -1,4 +1,5 @@
 {
+  "contract_replay":{"gold":6,"companion":4,"quality":0},
   "legacy_names": {"feather":"Goldfinch seal"},
   "drops": {
     "cooking_cuts":{"wolf":{"item":"wolf_haunch","percent":55},"bat":{"item":"bat_wing","percent":50}},
