@@ -135,6 +135,37 @@ static func _timber(c, key: String) -> void:
 			c.slab(Vector3(0., 1.18, .02), Vector3(.164, .507, 1.054), RUST)
 
 
+static func _crane_house(c) -> void:
+	for i in range(-7, 8):
+		c.slab(Vector3(i * .39, -.07, 0.), Vector3(.38, .22, 3.64), "916044" if i % 2 else "89553c")
+	for side in [-1., 1.]:
+		var x: float = side * 2.34
+		for end in [-1., 1.]:
+			var z: float = end * 1.36
+			c.slab(Vector3(x, 1.72, z), Vector3(.3, 3.94, .3), OAK)
+			c.slab(Vector3(x, .26, z), Vector3(.52, .61, .52), "647172")
+			for h in [.63, 3.23]:
+				c.slab(Vector3(x, h, z), Vector3(.35, .13, .35), METAL)
+			c.beam(Vector3(x, 2.24, z), Vector3(x * .54, 3.52, z), .126, PINE)
+			c.beam(Vector3(x, 2.46, z), Vector3(x, 3.45, 0.), .112, PINE)
+			c.beam(Vector3(0., 4.89, z), Vector3(x, 3.57, z), .143, OAK)
+		c.slab(Vector3(0., 3.56, side * 1.36), Vector3(5.54, .31, .28), OAK)
+		c.slab(Vector3(x, 3.54, 0.), Vector3(.27, .31, 3.78), PINE)
+		for row in 6:
+			var run := .26 + row * .49
+			c.slab(Vector3(side * run, 5.02 - run * .55, 0.), Vector3(.62, .14, 3.94), "366c6d" if row % 2 else "326262", 0., -side * .47)
+		c.slab(Vector3(1.47 * side, 4.21, 1.99), Vector3(3.46, .18, .15), PINE, 0., -side * .5)
+		c.slab(Vector3(2.95 * side, 3.4, 0.), Vector3(.14, .21, 4.16), OAK)
+	c.slab(Vector3.UP * 5.09, Vector3(.32, .21, 4.18), BRASS)
+	c.slab(Vector3(0., 4.12, 1.58), Vector3(.23, 1.27, .32), OAK)
+	c.slab(Vector3(0., 3.76, 1.37), Vector3(.31, .28, 5.87), PINE)
+	c.beam(Vector3(0., 4.84, 1.49), Vector3(0., 3.88, 4.06), .057, METAL)
+	for side in [-1., 1.]:
+		c.beam(Vector3(side * .14, 3.72, 3.96), Vector3(side * .14, 2.67, 3.96), .031, ROPE)
+	c.beam(Vector3(0., 2.71, 3.82), Vector3(0., 2.71, 4.1), .21, METAL)
+	c.arch(Vector3(0., 2.34, 4.), .18, .065, .12, [BRASS], 12, PI * 1.67)
+
+
 static func _drydock(c, key: String) -> void:
 	match key:
 		"yard":
@@ -485,7 +516,10 @@ static func place(land, site: Dictionary) -> void:
 			_timber(c, "hull")
 		"pilotboat", "raft":
 			_mast(c, "coast")
-		"blocks", "nets", "wick":
+		"nets":
+			_crane_house(c)
+			_timber(c, "rope")
+		"blocks", "wick":
 			_timber(c, "rope")
 		"rudder":
 			_timber(c, "keel")

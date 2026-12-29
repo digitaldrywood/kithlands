@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · A light for fog · #346
+
+The signal mirror stands beside a new open-sided crane house. The bench and mirror have [visible landmarks and shorter directions](proofs/expedition-crane-BL4v4cgV/crane.webp). The same earned trio walked the two legs in 8.1 seconds instead of 37.8, with both lens options, the same 13 fights and unchanged rewards. TestLightshipMirrorHandoff reloads a character at the former location and checks that the pin and remaining lens choice survive. TestLightship, TestShoalHandoff, TestChainHandoff and TestTrialCopyLegacy passed. The regular cap stays at 15.
+
 ## December 29 · One dry pocket · #346
 
 Ren can teach a cook and first aider to [pack one defense](proofs/expedition-parcel-Pw20fTTY/parcel.webp) for the Bow Tax. TestEarnedSaltParcel, TestParcelStrike and TestParcelLessons passed on the combined noon boat and pack hunt build. The broth protects against mana loss from one anchor. The dressing prevents a sweep wound. Neither negates the impact. The first 35 saved Mint departures reviewed had 30 starter weapons and five equipped main-hand upgrades. Both routes need a reason to use earned money before the level 19 drops.

@@ -78,3 +78,39 @@ func TestChainHandoff(t *testing.T) {
 		}
 	}
 }
+
+func TestLightshipMirrorHandoff(t *testing.T) {
+	dir := trialBandDir(t)
+	f, err := testGame(t).newField(dir, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.openSchool()
+	f.awardXP(f.rules.Levels[18] - f.Progress.XP)
+	f.rest(&f.Progress)
+	d := f.secondToll.shoals
+	j := d.Jobs[14]
+	q := j.Quest
+	mirror, beams := f.place(j.Steps[1].Site).point, f.place(j.Steps[2].Site).point
+	for _, site := range []string{j.Steps[0].Site, d.Lightship.Belay.Lines[0].Stages[2].Site} {
+		start := f.place(site).point
+		if extra := start.dist(mirror) + mirror.dist(beams) - start.dist(beams); extra > 8 || !f.mesh.clear(start, mirror) || !f.mesh.clear(mirror, beams) {
+			t.Fatalf("mirror detour from %s adds %.1f m or leaves the planks", site, extra)
+		}
+	}
+	f.questItem("done:"+q.After, 1)
+	f.questItem("accepted:"+q.ID, 1)
+	f.questItem(q.Event, 1)
+	f.Pinned = q.ID
+	f.warpInFormation(point{X: 68, Z: 1614})
+	c := &campaign{t: t, f: f, walkQuests: true, dodgeWarnings: true, low: 100}
+	p := &pilgrimage{campaign: c, path: t.TempDir() + "/mirror.json", trialDir: dir}
+	trialCheckpoint(p, dir)
+	mintGuide(p, q.ID, j.Steps[1].Site, true)
+	pierChoice(c, j.Steps[1].Site, ":1:0:0")
+	trialCheckpoint(p, dir)
+	mintGuide(p, q.ID, j.Steps[2].Site, true)
+	if c.v.Pinned != q.ID || c.f.progress(q) != 2 || c.f.Marks[lightLens] != 0 {
+		t.Fatal("mirror skipped the lens choice")
+	}
+}
