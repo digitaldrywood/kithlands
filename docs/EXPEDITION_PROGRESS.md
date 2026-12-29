@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Kite Island · Moving patrol circuit
+
+TestPatrolCircuit reads copies of the earned solo and trio Mint saves via KITHLANDS_RESERVE_DIR, obtains the writ, crosses by ferry, then alternates between the Chain runner and Bond hound. The solo pilot took 180.6 simulated seconds for 54 XP, 22 gold before supplies, three kills, two corpse collections and three rations. The trio took 180.7 for 70 XP, 35 gold, four kills, three collections and no rations. Both survived. Their 17.9 and 23.2 XP per minute trail the earlier island story runs at 414 and 485. One route cannot establish the most profitable farm.
+
 ## December 29 · Web · Reuse terrain shaders on returning journeys
 
 Reuse already prepared terrain and equipment programs for a returning founder outside the homeland packs. In two Chrome runs on the Blank Cutter approach the worst frame fell from 112.7 to 41.5 and 48.9 ms. The first attack still cost 65–67 ms. All 21 shader cache tests passed. No additional download or increase to the 12-program limit.
