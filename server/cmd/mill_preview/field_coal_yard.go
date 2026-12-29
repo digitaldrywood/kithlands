@@ -12,6 +12,7 @@ const yardPrefix = coalPrefix + "yard_"
 
 type coalYard struct {
 	Muster                       patrolMuster
+	Rest                         []string
 	Jobs                         []worksJob
 	Signals, Invoice, Shift, Pay []string
 	Slot                         string
@@ -27,7 +28,7 @@ func (f *fieldSession) initCoalYard(dir string) error {
 	if err = json.Unmarshal(b, d); err != nil {
 		return err
 	}
-	if len(d.Jobs) != 4 || len(d.Signals) != 2 || len(d.Invoice) != 2 || len(d.Shift) != 2 || len(d.Pay) != 3 || d.Slot == "" || d.Practice < 1 {
+	if len(d.Rest) != 2 || d.Rest[0] == "" || d.Rest[1] == "" || len(d.Jobs) != 4 || len(d.Signals) != 2 || len(d.Invoice) != 2 || len(d.Shift) != 2 || len(d.Pay) != 3 || d.Slot == "" || d.Practice < 1 {
 		return fmt.Errorf("incomplete hoist contract")
 	}
 	if f.wild.Resources == nil {
@@ -189,6 +190,9 @@ func (f *fieldSession) hoistCard(site string, c *councilCard, add func(string, s
 	j := &f.secondToll.coal.Yard.Jobs[i]
 	s := f.hoistStep(j, n)
 	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
+	if i >= 2 && n == len(j.Steps)-1 && f.Progress.HP[f.Leader]*3 <= 2*f.member(f.Progress, f.Leader).MaxHP {
+		c.Clue += " " + f.secondToll.coal.Yard.Rest[i-2]
+	}
 	if f.Marks["retry:"+site] > 0 {
 		c.Question = s.Retry
 	}

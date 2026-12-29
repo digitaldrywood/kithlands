@@ -38,8 +38,11 @@
  "meter":"Water %d / %d · target %d","high":"The safety plug flies out at nine. The drum drains to zero.",
  "low":"The bleed cup needs three marks of water. Fill the drum first.",
  "wind":["Smoke blows west. Wet the thorns on the west side before you light the eastern brush.","Smoke blows east. Wet the brush on the east side before you light the western thorns."],
- "posted":["The irrigation wheel turns. The kiln will have to wait. The growers serve pike at the Shift kitchen for 6 gold.","The annealing kiln is back in service. The pears will ripen late. The glassworkers sell sage compresses at the Shift kitchen for 3 gold. Requires First Aid 75."],
+ "posted":["The irrigation wheel turns. The kiln will have to wait. The growers serve pike at the Shift kitchen for 6 gold.","The kiln is running again. The pears will ripen late. The kitchen stocks sage compresses for 3 gold (First Aid 75)."],
  "wares":[{"item":"midsummer_pike","price":6},{"item":"sage_wrap","price":3}],
+ "skill":"First Aid %d/%d · You can use the compress.",
+ "short":"First Aid %d/%d · Save the compress for a trained hero.",
+ "stash":"Buy for later · %d gold",
  "offer":"Buy %s · %d gold","leave":"Leave the kitchen","empty":"The cook is waiting for the water order.","poor":"Come back with enough gold for the next shift.",
  "jobs":[
   {"quest":{"id":"coal_short","npc":"coal_neve","level":15,"xp":171,"gold":15,"name":"The missing bucket","icon":"bag",
@@ -80,7 +83,7 @@
     "readyLine":"I’ve taken the names of everyone who missed a shift. They get the first call tomorrow.",
     "returnNote":"Tell Neve whose line you opened.","benefit":"The first crew back at work supplies the Shift kitchen permanently."},
    "steps":[
-    {"site":"toll_pier_coal_leat_gate","task":"Choose the first water line at the divider south of Neve.","line":"The west wheel feeds the trees. The east pipe cools the kiln. The kitchen will stock pike for 6 gold or sage compresses for 3 (First Aid 75) according to which crew you send back.","choices":["Restore irrigation","Reopen the kiln"]},
+    {"site":"toll_pier_coal_leat_gate","task":"Choose the first water line at the divider south of Neve.","line":"Choose the kitchen’s permanent stock. Irrigation brings pike for 6 gold. The kiln brings sage compresses for 3.","choices":["Restore irrigation","Reopen the kiln"]},
     {"site":"toll_pier_coal_leat_stall","task":"Post the water order at the kitchen west of the brass scales.","line":"Both cooks wait at the counter. The first order fills the day’s shelves.","choices":["Post the order"]}]}
  ]
 }

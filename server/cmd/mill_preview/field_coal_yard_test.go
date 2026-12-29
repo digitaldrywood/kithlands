@@ -33,6 +33,10 @@ func pilotYard(p *pilgrimage, dir string, skilled bool, limit int) {
 }
 
 func pilotYardLeg(p *pilgrimage, dir string, skilled bool, limit int, stopBeforeKite bool) {
+	pilotYardReturns(p, dir, skilled, limit, stopBeforeKite, nil)
+}
+
+func pilotYardReturns(p *pilgrimage, dir string, skilled bool, limit int, stopBeforeKite bool, beforeReturn func(questDef)) {
 	c := p.campaign
 	d := c.f.secondToll.coal.Yard
 	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
@@ -94,6 +98,9 @@ func pilotYardLeg(p *pilgrimage, dir string, skilled bool, limit int, stopBefore
 			if n == 1 {
 				trialCheckpoint(p, dir)
 			}
+		}
+		if i >= 2 && beforeReturn != nil {
+			beforeReturn(q)
 		}
 		if i >= 2 && c.v.Party[0].HP*2 < c.v.Party[0].MaxHP {
 			p.visit("coal_dorm")

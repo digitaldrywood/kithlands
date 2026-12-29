@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Coal Orchard · The road back to Myra
+
+[Both return warnings and Shift kitchen](proofs/expedition-hoist-8ULDZDF2/hoist.webp) were verified on private level 20 trial saves. The road back from the signal ropes and cooling cradle crosses a Chain chewer patrol. A wounded hero now gets a warning before answering, with directions to the bunk. The kitchen shows current First Aid against the requirement before taking gold. You may still buy for later.
+
+In TestHoistCounter the solo left the cradle on 69/131 HP and took four hits of 17, returning on 5. The minimum over the four jobs was 3% without preparation, 9% after buying 36-gold cuffs, 48% with two earned meals, and 78% for the trio. No downs. The earlier 23% figure measured the entire Orchard route. TestReedCrownRewards and TestIslandChart also passed on this snapshot. The older full run still records those failures.
+
 ## December 28 · The White Howl · Hold the line or move
 
 Whiteout marks the hero with the most mana. [In a browser replay](proofs/expedition-whiteout-i0Pu51Qn/howl.webp) the Warden had control and Mira was marked. On resuming the saved cast she moved clear before impact. The party finished at full health. A sparkling body still required a loot interaction.

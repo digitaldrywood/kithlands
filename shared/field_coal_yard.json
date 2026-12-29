@@ -60,6 +60,7 @@
    "opener":{"name":"Scalding pass","warning":"Spread out and leave the rails. A block spills lime.","windup":2.3,"impact":10,"radius":4.15,"reach":7,"followOnBlock":true,"recovery":0.65,"crowdPower":5,"travel":0.9,"landing":1.25,"nextAttack":0.95},
    "followUp":{"name":"Quicklime cloud","cue":"rigging_echo","warning":"Stay apart. Get clear before the kite turns.","windup":2.2,"impact":9,"radius":3.75,"crowdPower":4}}
  ],
+ "rest":["A chain chewer patrols the road back. Eat or rest at the toolroom bunk northeast of the ropes first.","A chain chewer patrols the road back. Eat or rest at the toolroom bunk northwest of the cradle first."],
  "slot":"hands",
  "pay":["barley_supper","iron","silver"],
  "practice":2,

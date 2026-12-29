@@ -15,6 +15,7 @@ const (
 )
 
 type coalSpill struct {
+	Skill, Short, Stash                         string
 	Jobs                                        []coalJob
 	Wind, Posted                                []string
 	Target, Raise, Bleed, Maximum               int
@@ -35,7 +36,7 @@ func (f *fieldSession) initCoalSpill(dir string) error {
 	if err = json.Unmarshal(b, r); err != nil {
 		return err
 	}
-	if len(r.Jobs) != 5 || len(r.Wind) != 2 || len(r.Posted) != 2 || len(r.Wares) != 2 || r.Target < 1 || r.Bleed < 1 || r.Raise < 1 || r.Target+r.Bleed != r.Maximum || r.Maximum%r.Raise != 0 || r.Meter == "" || r.High == "" || r.Low == "" || r.Offer == "" || r.Leave == "" || r.Empty == "" || r.Poor == "" {
+	if r.Skill == "" || r.Short == "" || r.Stash == "" || len(r.Jobs) != 5 || len(r.Wind) != 2 || len(r.Posted) != 2 || len(r.Wares) != 2 || r.Target < 1 || r.Bleed < 1 || r.Raise < 1 || r.Target+r.Bleed != r.Maximum || r.Maximum%r.Raise != 0 || r.Meter == "" || r.High == "" || r.Low == "" || r.Offer == "" || r.Leave == "" || r.Empty == "" || r.Poor == "" {
 		return fmt.Errorf("invalid beam engine")
 	}
 	for i, id := range []string{"coal_short", "coal_prime", "coal_lining", "coal_backburn", "coal_water"} {
@@ -106,8 +107,22 @@ func (f *fieldSession) spillStep(j coalJob, n int) riverStep {
 		if k := f.Marks[coalWater]; n == 1 && k >= 1 && k <= 2 {
 			s.Line = r.Posted[k-1]
 		}
+		if n == 0 || f.Marks[coalWater] == 2 {
+			note, _ := f.shiftTraining()
+			s.Line += " " + note
+		}
 	}
 	return s
+}
+
+func (f *fieldSession) shiftTraining() (string, bool) {
+	r := &f.secondToll.coal.Spill
+	need := f.bandageRequirement(r.Wares[1].Item)
+	skill := f.secondarySkill("First Aid")
+	if skill < need {
+		return fmt.Sprintf(r.Short, skill, need), false
+	}
+	return fmt.Sprintf(r.Skill, skill, need), true
 }
 
 func (f *fieldSession) shiftCard(c *councilCard, add func(string, string)) *councilCard {
@@ -116,8 +131,16 @@ func (f *fieldSession) shiftCard(c *councilCard, add func(string, string)) *coun
 	if k := f.Marks[coalWater]; f.done("coal_water") && k >= 1 && k <= 2 {
 		w := r.Wares[k-1]
 		c.Clue = r.Posted[k-1]
+		label := fmt.Sprintf(r.Offer, f.material(w.Item).Name, w.Price)
+		if k == 2 {
+			note, usable := f.shiftTraining()
+			c.Clue += " " + note
+			if !usable {
+				label = fmt.Sprintf(r.Stash, w.Price)
+			}
+		}
 		if f.Gold >= w.Price {
-			add("buy", fmt.Sprintf(r.Offer, f.material(w.Item).Name, w.Price))
+			add("buy", label)
 		} else {
 			c.Clue += " " + r.Poor
 		}
