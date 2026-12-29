@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Contest the family’s second sale order · #346
+
+The [writ and reopened supper counter](proofs/expedition-household-DX8AhW8Q/household.webp) connect Tamsin’s household to the court and the Mint. A runner who left peacefully can bring the matching stub. Carry it yourself and the blanking wheel holds the evidence. The family opens a provisions counter if the order is stopped. The old freight save passed both journeys through level 15. TestHouseholdContinuity covered earlier payroll saves, declining, withdrawal and existing purchases. Four headless browser views checked the hearing, decision, counterfoil and reopened counter.
+
 ## December 29 · Live crossing release and fresh comparisons · #346 and #354
 
 The regular game and Mac app remain capped at 15. The two private trials have the rescues from 3f11bdcb2. The release passed 45 targeted tests, Mac creation through first quest and reload, browser return and matching served assets. [Four blank rosters](proofs/expedition-fresh-_5m901m9/runs.csv) reached 20 in 75.6–84.6 simulated minutes each, with no wipes. [Eight matched journeys](proofs/expedition-fresh-_5m901m9/summary.csv) also reached 20. The [solo founder](proofs/expedition-fresh-_5m901m9/solo.csv) spent a ration on the double lift and fell to 13% at the next gang. [Three Orchard trios](proofs/expedition-fresh-_5m901m9/trio.csv) finished 10.9–13.6 seconds faster with the fitters despite the extra fight. The earlier full suite finished with two failures, TestHoistOrders and TestShiftKitchenTraining. Both passed on the next snapshot, whose full run remains outstanding. No measured first-time human playtime.

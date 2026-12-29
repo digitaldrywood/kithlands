@@ -98,6 +98,23 @@
  "refund":4,"debit":3,"crack":"The die cracks · Vell loses %d health","recover":"Vell melts your payment · restores %d health","dry":"Dry press · Vell cannot recover health",
  "paths":["Settling valve closed. Vell can no longer heal.","Boiler vented. Vell’s final sweep is narrower."],
  "stamps":["A published list already gives the families a receipt. Edda can match the names in public.","The debts are sealed. Edda can pay by number without opening Jessa’s book.","Edda still has the old tally strips. Pay the workers by their marks."],
+ "stay":{
+  "hearing":["The runner’s mother has a buyer at her door. Seal your ruling and carry the {family} writ to the Mint yourself, or trust him to fetch the other half. The seal is final.","The runner’s back. He’s bought his mother another night with your money. Who’ll take the {family} writ to the Mint? Once sealed, the ruling stands.","The runner won’t come near you after that fight. His mother’s still facing eviction. Seal your ruling and take the {family} writ to the Mint yourself. The seal is final."],
+  "carry":"Seal · take the writ myself","dispatch":"Seal · send the runner ahead",
+  "lead":"Look for the {family} writ under the red wax on the west roll.",
+  "routes":["The red wax covers a second sale order against the {family} house. You’ll need the matching stub from the blanking wheel to stop it. The family could reopen their supper counter.","The runner’s waiting at the east stamp with the sale stubs. Lift the {family} writ with the wax and he can save his mother’s house. She’ll reopen the supper counter."],
+  "decision":"Lift the wax from the west pay roll. Will you contest the {family} sale?",
+  "pass":"Take only the roll · family moves out","trace":"Take both · challenge the sale",
+  "destination":["Find the {family} stub at the blanking wheel north of the pay roll.","Meet the {family} runner at the east pay stamp. Match the stub."],
+  "evidence":["Two nicks on the {family} writ. You sounded that same row at the steps.","The {family} writ has three nicks along its edge, one per notch on the sounding staff."],
+  "ruling":["Jessa printed the names. Which sale notice goes on the public board?","The court sealed the book. Match the cuts and slip the numbered stub into the locked box."],
+  "public":["Challenge the sale with two cuts","Challenge the sale with three cuts"],
+  "private":["File 02 under seal","File 03 under seal"],
+  "decline":"Leave the sale standing","retry":"The edges don’t meet.",
+  "saved":"The {family} house is safe. The runner’s mother writes, “You’ll eat at my counter next time.” She sends provisions to the east pay stamp and the signal rail.",
+  "shelter":"The {family} house went to auction. Tamsin found them a room above the customs steps. The supper counter’s boarded up.",
+  "shop":"The {family} supper counter is open. The runner drops a fresh hamper off every morning."
+ },
  "dispute":{
    "open":"Trace the missing share",
    "wheel":{"site":"toll_pier_mint_cast","task":"Fit the split tally at the blanking wheel south of the window.","line":"Imrie kept the half with five teeth. Match it to blank 5. The wheel wraps from 7 to 1. A chalk arrow points to %d.","choices":["Advance three teeth","Reverse two teeth"]},

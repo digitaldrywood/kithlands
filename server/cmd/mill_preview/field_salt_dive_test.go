@@ -10,6 +10,10 @@ import (
 )
 
 func pilotSaltDive(p *pilgrimage, branch, ruling int) {
+	pilotSaltHearing(p, branch, ruling, nil)
+}
+
+func pilotSaltHearing(p *pilgrimage, branch, ruling int, seal func(*pilgrimage, diveStep) int) {
 	c := p.campaign
 	d := c.f.secondToll.dive
 	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
@@ -67,6 +71,9 @@ func pilotSaltDive(p *pilgrimage, branch, ruling int) {
 			choice := s.Correct
 			if s.Branch {
 				choice = branch - 1
+			}
+			if q.ID == diveFinal && n == 2 && s.Site == diveDesk && seal != nil {
+				choice = seal(p, s)
 			}
 			if s.Verdict {
 				choice = ruling - 1

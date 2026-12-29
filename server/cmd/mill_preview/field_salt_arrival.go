@@ -270,6 +270,9 @@ func (f *fieldSession) saltBook(book []questDef) []questDef {
 			if q.ID == saltNames {
 				q.ReadyLine = fmt.Sprintf(d.Match, d.Depths[f.saltDepth()].House) + " " + q.ReadyLine
 			}
+			if q.ID == saltWrit && f.Marks[householdPaper] != 0 && f.done(f.secondToll.mint.Jobs[2].Quest.ID) {
+				q.Coda = f.stayedHouse()
+			}
 			if q.ID == saltBell && f.Marks[saltWeight] >= 1 && f.Marks[saltWeight] <= 2 {
 				q.ReadyLine = d.Test[f.Marks[saltWeight]-1] + " " + q.ReadyLine
 			}
@@ -321,6 +324,9 @@ func (d *saltArrival) retryKey(quest, site string) string {
 }
 
 func (f *fieldSession) saltCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+	if f.familyShop(site.ID) {
+		return f.provisionCard(site, f.familyLine(f.secondToll.mint.Stay.Shop), c, add)
+	}
 	j, n, s := f.saltJob(site.ID)
 	if j == nil {
 		return nil
@@ -418,6 +424,11 @@ func (f *fieldSession) saltCableReply(j riverJob, s riverStep, verb string) {
 }
 
 func (f *fieldSession) saltReply(site, verb string) {
+	if f.familyShop(site) {
+		f.detourHost = ""
+		f.buyProvisions(site, verb)
+		return
+	}
 	j, n, s := f.saltJob(site)
 	if j == nil {
 		return

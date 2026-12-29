@@ -46,6 +46,10 @@ func pilotMint(p *pilgrimage, valve int, boss bool) {
 }
 
 func pilotMintCollar(p *pilgrimage, valve int, boss bool, beforeCollar func()) {
+	pilotMintShift(p, valve, boss, beforeCollar, nil)
+}
+
+func pilotMintShift(p *pilgrimage, valve int, boss bool, beforeCollar func(), trace func(*pilgrimage, questDef)) {
 	c := p.campaign
 	d := c.f.secondToll.mint
 	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
@@ -106,6 +110,10 @@ func pilotMintCollar(p *pilgrimage, valve int, boss bool, beforeCollar func()) {
 				if c.f.progress(q) != 0 {
 					c.fail("wrong weight accepted")
 				}
+			}
+			if trace != nil && i == 2 && n == 0 {
+				trace(p, q)
+				continue
 			}
 			if c.v.Party[0].HP*2 < c.v.Party[0].MaxHP && i != 3 {
 				p.visit("mint_camp")

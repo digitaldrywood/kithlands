@@ -37,6 +37,7 @@ type saltMint struct {
 	TemperGuide struct{ Name, Lead, Task, Reward, Refit, Stamp, Mark string }
 	Order       mintOrder
 	Dispute     mintDispute
+	Stay        householdStay
 	Mint        struct {
 		fieldRect
 		Name string
@@ -107,6 +108,9 @@ func (f *fieldSession) checkSaltMint() error {
 		return fmt.Errorf("missing directions to receiver")
 	}
 	if err := f.checkMintOrder(); err != nil {
+		return err
+	}
+	if err := f.checkHousehold(); err != nil {
 		return err
 	}
 	if err := f.checkDispute(); err != nil {
@@ -191,6 +195,9 @@ func (f *fieldSession) mintStep(i, n int) riverStep {
 	s := j.Steps[n]
 	if i == 1 && n == 1 && f.Marks[mintValve] == 2 {
 		return j.Alternate
+	}
+	if i == 2 {
+		return f.householdStep(s, n)
 	}
 	if i == 3 && n == 0 {
 		if k := f.Marks[mintValve]; k == 1 || k == 2 {
@@ -447,6 +454,10 @@ func (f *fieldSession) mintBook(book []questDef) []questDef {
 		}
 		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
+			if i == 2 && f.Marks[householdPaper] != 0 {
+				q.ReadyLine = f.stayedHouse() + " " + q.ReadyLine
+				q.Coda = f.stayedHouse()
+			}
 			if k := f.Marks[mintWages]; i == 4 && (k == 1 || k == 2) {
 				if !f.done("coal_wind") && f.Marks["accepted:coal_wind"] == 0 {
 					q.Coda = d.Departure.Wagon
@@ -462,6 +473,9 @@ func (f *fieldSession) mintBook(book []questDef) []questDef {
 		} else {
 			s := f.mintStep(i, n)
 			q.To, q.Objective = s.Site, s.Task
+			if i == 2 && n == 0 && f.Marks[householdPaper] != 0 {
+				q.Description += " " + f.familyLine(d.Stay.Lead)
+			}
 			if i == 4 {
 				q.Description += " " + d.Stamps[f.mintLedger()]
 			}
@@ -500,6 +514,9 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 	}
 	if f.disputeCard(site.ID, c, add) {
 		return c
+	}
+	if f.familyShop(site.ID) {
+		return f.provisionCard(site, f.familyLine(d.Stay.Shop), c, add)
 	}
 	switch site.ID {
 	case mintLift:
@@ -551,6 +568,12 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 		add("leave", d.Leave)
 		return c
 	}
+	if i == 2 && n == 1 && f.householdPending() {
+		for k, label := range s.Choices {
+			add(fmt.Sprintf("foil:%d", k), label)
+		}
+		return c
+	}
 	if s.Retry != "" && f.Marks["retry:"+site.ID] > 0 {
 		c.Question = s.Retry
 	}
@@ -569,6 +592,14 @@ func (f *fieldSession) mintReply(site, verb string) {
 	}
 	if site == d.Order.Site && strings.HasPrefix(verb, "recut:") {
 		f.mintRecutReply(verb)
+		return
+	}
+	if strings.HasPrefix(verb, "foil:") {
+		f.matchHouseholdStub(site, verb)
+		return
+	}
+	if strings.HasPrefix(verb, "buy:") && f.familyShop(site) {
+		f.buyProvisions(site, verb)
 		return
 	}
 	if strings.HasPrefix(verb, "dispute:") {
@@ -622,6 +653,14 @@ func (f *fieldSession) mintReply(site, verb string) {
 		f.prepareMint()
 	case i == 1 && n == 0:
 		f.questItem(mintValve, k+1)
+	case i == 2 && n == 0 && f.Marks[householdPaper] != 0:
+		if k == 1 && len(s.Choices) == 2 {
+			f.Marks[householdCase] = traceSale
+		} else {
+			f.Marks[householdCase] = saleLapsed
+		}
+	case i == 2 && n == 1 && f.householdPending():
+		return
 	case i == 3:
 		if n == 0 {
 			f.questItem(q.Event, 1)

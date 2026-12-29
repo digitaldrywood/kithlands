@@ -191,6 +191,7 @@ func (f *fieldSession) diveStep(j diveJob, n int) diveStep {
 			s.Line = d.Alternative + " " + s.Line
 		} else if k := f.Marks[divePetition]; k == 1 || k == 2 {
 			s.Task = d.Decisions[k-1] + " · " + s.Task
+			s = f.hearingOffer(s)
 		}
 	}
 	if o := &f.secondToll.pier.objection; s.Enemy != "" && s.Enemy == o.Target && f.done(o.Quest.ID) {
@@ -505,6 +506,12 @@ func (f *fieldSession) diveReply(site, verb string) {
 			f.Progress.Message = j.Steps[1].Task
 			f.dirty = true
 			return
+		}
+		if f.done(saltWrit) && f.Marks[saltSettlement] >= 1 && f.Marks[saltSettlement] <= 3 {
+			f.Marks[householdPaper] = handCarry
+			if verb == "2:2" && len(s.Choices) == 3 {
+				f.Marks[householdPaper] = handRunner
+			}
 		}
 		f.Marks[diveRuling] = f.Marks[divePetition]
 	case k != s.Correct:
