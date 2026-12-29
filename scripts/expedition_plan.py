@@ -18,7 +18,7 @@ EXTRA_HOMELAND_BRIEFS = {
     "H08.11": ("fen_shoal", "fish", "side_shoal"),
     "H09.11": ("cloister_lifeline", "watch", "side_lifeline"),
 }
-REGIONAL_BRIEFS = {"Z01": 35, "Z02": 32, "Z03": 53, "Z04": 30, "Z05": 32, "Z06": 34, "Z07": 14}
+REGIONAL_BRIEFS = {"Z01": 35, "Z02": 32, "Z03": 53, "Z04": 31, "Z05": 32, "Z06": 34, "Z07": 14}
 TRIAL_REGIONS = {"Z05": "walking_wood", "Z06": "shelf", "Z07": "basin"}
 
 
@@ -96,6 +96,7 @@ def briefs():
     extras["kiln_measure"] = data("kiln_order")["measure"]["quest"]
     extras["salt_stores"] = data("salt_stores")["stores"]["quest"]
     extras["coal_cradle"] = data("coal_relief")["cradle"]
+    extras["coal_tread"] = data("coal_yard")["tread"]["quest"]
     extras["coal_names"] = data("coal_relief")["names"]
     extras["coal_cistern"] = data("coal_cistern")["cistern"]["quest"]
     extras["shoal_basket"] = data("drydock_fishing")["quest"]

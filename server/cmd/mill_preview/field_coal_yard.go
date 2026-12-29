@@ -11,6 +11,7 @@ import (
 const yardPrefix = coalPrefix + "yard_"
 
 type coalYard struct {
+	Tread                        railTread
 	Splice                       benchSplice
 	Muster                       patrolMuster
 	Rest                         []string
@@ -114,6 +115,9 @@ func (f *fieldSession) checkCoalYard() error {
 			slots[q.ID] = slot
 		}
 	}
+	if err := f.checkTread(); err != nil {
+		return err
+	}
 	return f.checkMuster(d.Muster)
 }
 
@@ -166,7 +170,7 @@ func (f *fieldSession) hoistBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return book
+	return f.treadBook(book)
 }
 
 func (f *fieldSession) hoistJob(site string) (int, int) {
@@ -191,7 +195,7 @@ func (f *fieldSession) canSupplyYard(j *worksJob) bool {
 func (f *fieldSession) hoistCard(site string, c *councilCard, add func(string, string)) *councilCard {
 	i, n := f.hoistJob(site)
 	if i < 0 {
-		return nil
+		return f.treadCard(site, c, add)
 	}
 	j := &f.secondToll.coal.Yard.Jobs[i]
 	s := f.hoistStep(j, n)
@@ -217,6 +221,7 @@ func (f *fieldSession) hoistCard(site string, c *councilCard, add func(string, s
 func (f *fieldSession) hoistReply(site, verb string) {
 	i, n := f.hoistJob(site)
 	if i < 0 {
+		f.treadReply(site, verb)
 		return
 	}
 	d := &f.secondToll.coal.Yard

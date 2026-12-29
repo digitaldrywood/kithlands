@@ -6,6 +6,25 @@
   "original":"makestarwrap",
   "recipe":{"id":"starsplice","name":"Starsplice · DPS","needs":{"flax":2,"crystal":1},"source":"Finish A hook with a thumb in Coal Orchard or A cradle for a ship on the islands.","description":"Bind Starlight wraps with a crystal instead of mint."}
  },
+ "tread":{
+  "quest":{"id":"coal_tread","level":16,"npc":"coal_myra","name":"A bite on wet iron","quality":2,"icon":"armor",
+   "description":"Myra • See that smooth patch on the rail? That’s where I lost my footing. We used to cut heel plates from the teeth of a brake shoe. The broken bogie’s still got its brakes.",
+   "returnNote":"Take the cleats to Myra at Hoist House and choose who gets the boots.",
+   "readyLine":"Here, plant your heel. Feel the teeth catch? I can fit those to any pair you bring me.",
+   "keepsake":{"name":"Railwalk boots","icon":"armor","affixes":["Oak","Minnow"]}},
+  "slot":"feet","trade":"Blacksmithing","rank":2,"price":45,"material":"iron","class":"anchor","lesson":"widow_drum",
+  "benefit":"Rare boots. %s %d and one spare %s, or pay %d gold.",
+  "key":"Use the drum key · lift both shoes",
+  "keyHint":"Your drum key fits. Lift both shoes intact to skip the pin tray.",
+  "smith":"Forge cleats · 1 %s","hire":"Hire the fitter · %d gold","later":"Come back later",
+  "short":"Bring %d gold or a rank 2 smith with spare iron.",
+  "reserved":"Bring spare iron. The black seam is north of here.",
+  "steps":[
+   {"site":"toll_pier_coal_yard_wreck","task":"Recover a brake shoe at the broken bogie southeast of Myra.","line":"The track falls away to the north. There’s a wooden chock on a chain. The moment you lift the shoe, the wheel will roll.","choices":["Chock the south side","Chock the north side"],"correct":1,"retry":"The wheel rolled north. Wedge the downhill side."},
+   {"site":"toll_pier_coal_yard_pin","task":"Make a matched pair at the pin tray west of the bogie.","line":"One long brake shoe, two heels. A row of short pins runs down each edge. The middle is bare.","choices":["Split between the rows","Cut off both rows"],"retry":"Each heel needs one row of pins."},
+   {"site":"toll_pier_coal_yard_fitter","task":"Set the teeth at the fitting block south of Myra.","line":"The fitter turns the teeth toward the heel. “I’ll set them for a fee. If you’re a smith, take the hammer.”"}
+  ]
+ },
  "muster":{
   "secondDelay":3.1,
   "tip":"Bring two friends to the Cooling cradle just north of the oven. I’ve got supper for anyone who can keep both birds off the bottles.",

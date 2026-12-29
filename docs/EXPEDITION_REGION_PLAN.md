@@ -261,6 +261,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z04.28 coal_cistern | Level 19 after .26, trial only | Read the note in the dinner hamper. Dodge the siphon’s blast, hold the grate during reverse flow and haul the wagon free. | 394 XP, 24 gold and a dinner wagon with a bonus parcel for venting |
 | Z04.29 coal_names | Level 16 after .15, trial only | Neve promised the next shift to the crew left without water. Follow their work marks to Dessa or Yor and make a board that both crews can read. | 410 XP, 18 gold and a place on the next shift |
 | Z04.30 coal_cradle | Level 17 after .17 and .29, trial only | Take Merith’s kite to the gap. Set the catch, test the brake with ballast and choose one permanent rope crossing for the two crews. | 495 XP, 24 gold and a two-way crossing |
+| Z04.31 coal_tread | Level 16 after .15, optional trial only | Salvage a tread plate from the bogie. Use the Ironbound’s earned key or unload the pin. Forge the cleats with spare iron or pay Myra 45 gold. | 0 XP, 0 gold and fitted rare Railwalk boots |
 
 ### The Walking Wood · Swallow Row
 

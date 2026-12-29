@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z04.31 · Railwalk boots
+
+Myra now offers A bite on wet iron after the hook repair in the private Orchard. Read the brake and unload the pin, or use a personally earned Ironbound key. Forge with one unreserved iron at Blacksmithing 2 or pay 45 gold. Resale is 36. The earned solo route replaced level 13 boots with a choice that traded armour for offence. The earned trio filled Mira’s empty slot. Both took 39.4 simulated seconds including two mistakes and four save checks. No XP or gold reward. TestBandQuestFits covered all 38 pairings, TestEarnedRailTread, TestTreadKeyAndHammer and TestTrialBandBoundary passed. Checked the offer, pin tray and reward in Chrome. See docs/proofs/expedition-railwalk-xOjIfmOl/railwalk.webp. The planner checks 429 briefs, including this optional job.
+
 ## December 29 · Minimap · Skip distant markers before projection
 
 Cull distant sites before checking layers and projecting nearby icons. Tested 60 bearings and three zoom settings per zone across six zones with matching pin order and target bearings. In the headless Mint run, median atlas drawing work fell from 1.85 to 0.78 ms and p95 from 2.13 to 0.89 ms. The count of process gaps above 25 ms fell from 66 to 59 in 1,126 updates. The dummy renderer cannot measure Metal frame delivery. Godot atlas_test and browser start and reload passed. Inspected the Alden minimap and opened the Orchard chart in Chrome, recorded in docs/proofs/expedition-wayfinder-JGKwer4x/wayfinder.webp.
