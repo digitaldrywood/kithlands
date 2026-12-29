@@ -188,13 +188,13 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.28 shoal_pulp | Level 14 after .27 | Hold the wet bill to the light and compare its watermark against the rubbing. | 262 XP, 14 gold |
 | Z03.29 shoal_cedar | Level 14 after .28 | Check the smokehouse count against the cooper’s staves under guard. | 275 XP, 14 gold |
 | Z03.30 shoal_change | Level 14 after .29 | Decide how to repay eight households and send the cook your tally. | 303 XP, 14 gold |
-| Z03.31 shoal_writ | Level 15 after Saltglass | Check the dead man’s warrants against fishing tags and test the ink. | 390 XP, 22 gold |
+| Z03.31 shoal_writ | Level 15 after Saltglass | Prove the forgery using the chipped date stamp or the clerk’s ink. Tamsin’s testimony follows your evidence and the earlier ruling. | 390 XP, 22 gold |
 | Z03.32 shoal_snag | Level 15 after .31 | Recover the hook, match the chain number and clear the spillway. | 430 XP, 22 gold |
 | Z03.33 shoal_chain | Level 15 after .32 | Decide which evidence to keep and wind exactly eleven teeth. Earn boots. At the booth, blacksmiths can salvage one spare amber setting and forge gear beside the freed capstan. | 480 XP, 22 gold |
 | Z03.34 shoal_salt | Level 16 after .33 | Time the approach to the cask around the loft hound’s patrol, weigh the salt and clear the sick bay. | 455 XP, 23 gold |
 | Z03.35 shoal_shelter | Level 16 after .34 | Use the supplies from Kite Island to shelter patients in the loft. | 490 XP, 23 gold |
 | Z03.36 shoal_call | Level 16 after .35 | Repeat the lantern call. Reserve two beds or defeat the guard at the other shelter to bring Roly a litter. Beck remembers his arrival. | 530 XP, 23 gold, fitted rescue harness |
-| Z03.37 shoal_pitch | Level 17 after .36 | Dodge the rake. When the splitter braces against a group, [interrupt or spread out](proofs/expedition-split-keel-bJ8VcYGS/split-keel.webp). Heat the pitch after the fight and patch the keel. | 510 XP, 24 gold |
+| Z03.37 shoal_pitch | Level 17 after .36 | Dodge the rake. When the splitter braces against a group, [interrupt or spread out](proofs/expedition-split-keel-bJ8VcYGS/split-keel.webp). After the fight, run the hot pitch back within 39 seconds or use [Cairn’s packet](proofs/expedition-keel-packet-H11ZmpTM/keel-packet.webp) to tar the dry seam or caulk it with teased line. | 510 XP, 24 gold |
 | Z03.38 shoal_tow | Level 17 after .37 | Rig the chair and bring both deckhands ashore one at a time. | 550 XP, 24 gold, optional yew weapon craft for a companion |
 | Z03.39 shoal_reef | Level 17 after .38 | Trace the forged light with the earlier evidence. Optionally train a pilot whose home port opens after a rescue. Earn a mantle. | 585 XP, 24 gold |
 | Z03.40 shoal_post | Level 18 after .39 | Set a priority rule for the rescue boats and seal the licence. | 625 XP, 25 gold |

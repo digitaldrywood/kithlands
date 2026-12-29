@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Prove the forgery
+
+A bill for the dead lets you follow a potter’s chipped stamp or risk the bond hound for an ink sample. Tamsin remembers both your finding and the Saltglass ruling. TestWritEvidence completed both old partial quest orders. TestEarnedWritEvidence covered both new paths solo and with a trio, retries across reloads and a duplicate payment attempt. The stamp path took 62.1s in each run. Ink took 88.6s solo and 67.3s with companions, with one fight each. Inspected both browser cards in expedition-warrants-6eUF7vsS. Full voyages with the evidence and packet choices remain a separate check.
+
 ## December 29 · Cairn’s cargo reaches the wreck
 
 At level 17, spare tar and spare line now open distinct repairs alongside the original timed pitch run. TestEarnedKeelPatch reached Beck from earned solo and trio saves in 55.3s and 57.9s with retries and reloads, one hull splitter kill and the same payout. TestKeelRoute retained the hot pitch option. Browser inspection caught a stale guard instruction and confirmed the corrected choices in expedition-keel-packet-H11ZmpTM. TestContinuousIslands on the original path with the revised guards ended at 20 in 1,221.4s solo and 1,166.9s trio from the Mint, with 46% and 79% minimum health. These are simulated times.

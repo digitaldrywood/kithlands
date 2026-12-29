@@ -33,15 +33,32 @@ type shoalLitterRun struct {
 	Routes                                                           [2]litterRoute
 }
 
+type warrantPath struct {
+	Steps [2]riverStep
+	Reply string
+	Coda  [2]string
+}
+
+const warrantRoute = "shoal:warrant"
+
+func (f *fieldSession) warrantPath() *warrantPath {
+	paths := &f.secondToll.shoals.Warrant
+	if choice := f.Marks[warrantRoute]; choice > 0 && choice <= len(paths) {
+		return &paths[choice-1]
+	}
+	return nil
+}
+
 type tidalShoals struct {
 	Patch struct {
 		Offer, Found, Result []string
 		Back, Inspect        string
 	}
-	Litter shoalLitterRun
-	rent   *shaleRent
-	bolts  *shoalBolts
-	bowl   *supperRun
+	Warrant [2]warrantPath
+	Litter  shoalLitterRun
+	rent    *shaleRent
+	bolts   *shoalBolts
+	bowl    *supperRun
 
 	Anvil     shoalAnvil
 	Glass     shoalGlass
@@ -190,7 +207,24 @@ func (f *fieldSession) checkShoals() error {
 		if host := f.place(q.NPC); host.Kind != "npc" || f.shoalIsland(host.point) != shoalOrders[i].host {
 			return fmt.Errorf("wrong island for %s", q.NPC)
 		}
-		for _, s := range append(slices.Clip(j.Steps), j.Reverse...) {
+		stations := append(slices.Clip(j.Steps), j.Reverse...)
+		if i == 0 {
+			if len(j.Steps) != 3 || len(j.Steps[0].Choices) != len(d.Warrant) {
+				return fmt.Errorf("invalid warrant routes")
+			}
+			for _, path := range d.Warrant {
+				if path.Reply == "" || slices.Contains(path.Coda[:], "") || path.Steps[1].Site != j.Steps[0].Site {
+					return fmt.Errorf("invalid warrant testimony")
+				}
+				for _, step := range path.Steps {
+					if len(step.Choices) != 2 || step.Retry == "" || slices.Contains(step.Choices, "") {
+						return fmt.Errorf("invalid warrant evidence at %s", step.Site)
+					}
+					stations = append(stations, step)
+				}
+			}
+		}
+		for _, s := range stations {
 			site := f.place(s.Site)
 			if site.Kind != "toll" || !strings.HasPrefix(s.Site, shoalPrefix) || f.shoalIsland(site.point) != shoalOrders[i].zone || s.Task == "" || s.Line == "" || s.Correct < 0 || s.Correct >= len(s.Choices) || len(s.Choices) > 2 {
 				return fmt.Errorf("bad tidal station %s", s.Site)
@@ -376,6 +410,8 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 	case 0:
 		if n == 0 {
 			s.Line += " " + d.Paper[f.shoalIndex(diveRuling)]
+		} else if path := f.warrantPath(); path != nil {
+			s = path.Steps[n-1]
 		} else if f.Marks[diveRuling] == 2 {
 			s = j.Reverse[n-1]
 		}
@@ -517,6 +553,11 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 			switch i {
+			case 0:
+				if path := f.warrantPath(); path != nil {
+					q.ReadyLine = path.Reply
+					q.Coda = path.Coda[f.shoalIndex(diveRuling)]
+				}
 			case 2:
 				q.Coda = d.Cord[f.shoalIndex(shoalEvidence)] + " " + d.Prices[f.shoalIndex(shoalFreight)] + " " + d.Anvil.Lead
 				q.ReadyLine += " " + d.Anvil.Lead
@@ -844,6 +885,8 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		return
 	}
 	switch {
+	case i == 0 && n == 0:
+		f.Marks[warrantRoute] = k + 1
 	case i == 3 && n == 0 && k == 1:
 		f.questItem(caskTest, 1)
 	case i == 3 && n == 1 && len(s.Choices) == 3 && k == s.Correct:
