@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · H09 · weigh the offering rack
+
+Lower five pieces together, use the tags to pick out the two that rise and keep the first answer after a miss. Individual dips remain available. The first Chrome check raised Broken Oath on F. Moved the basin clear of the oath and wage stations on Saltwind Stair. Walked an earlier save over and verified [F, the rack and a retry](proofs/expedition-rack-0EOwIFOp/basin.webp) with tracking off in Chrome 27099. TestAssayEarly passed all four founders. TestAssayRail, TestAssayReturn, TestTavFloat, TestTavDrag and TestTavLegacy passed with the new position. Browser arrival and reload passed. The next full Go suite is running against this snapshot with its own cache.
+
 ## December 29 · H07 · catch the shards
 
 At [the speaking mirror](proofs/expedition-vara-mY2BWhVz/choice.webp) use one Flax from the preceding assignment or sound the pipe for free. The binding catches the follow-up shards. Both routes still require an answer to the bolt. Across 48 matched controls the four classes cleared in 6.3–9.9 seconds with active play. All idle controls died after 3.7–5.1 seconds without flax or 9.6–18.5 with it. Verified all four options in Chrome 27095. TestTestimonyEarly, TestTestimonyReturn, TestTestimonyPaths and TestTestimonyWrap passed, including stale reply, duplicate payment, reload, death, spirit run and successful retry.

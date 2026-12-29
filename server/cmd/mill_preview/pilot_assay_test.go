@@ -1,6 +1,10 @@
 package main
 
-import "testing"
+import (
+	"slices"
+	"strings"
+	"testing"
+)
 
 func TestAssayEarly(t *testing.T) {
 	pilotLocalClasses(t, "sol", []string{"leech", "ward", "flame", "oath"}, pilotAssayRoute)
@@ -15,12 +19,20 @@ func pilotAssayRoute(c *campaign, early bool) {
 	if c.v.Assay == nil || !c.v.Assay.Collected || c.v.Assay.Tested != 0 {
 		c.fail("offering rack did not empty before test")
 	}
-	for i := 0; i < 5; i++ {
-		p.say("basin", 0)
-		if c.v.Assay == nil || c.v.Assay.Tested&(1<<i) == 0 {
-			c.fail("missing offering reading")
+	c.approachQuest("use:assay_basin")
+	if len(c.v.Nearby) == 0 || c.v.Nearby[0].ID != "assay_basin" {
+		c.fail("basin approach selected another interaction")
+	}
+	if early && (job == "ward" || job == "leech") {
+		pilotAssayRail(p, job == "ward")
+	} else {
+		for i := 0; i < 5; i++ {
+			p.say("basin", 0)
+			if c.v.Assay == nil || c.v.Assay.Tested&(1<<i) == 0 {
+				c.fail("missing offering reading")
+			}
+			p.say("basin", (c.v.Assay.Floating>>i)&1)
 		}
-		p.say("basin", (c.v.Assay.Floating>>i)&1)
 	}
 	if c.v.Assay.SetAside != c.v.Assay.Floating {
 		c.fail("wrong offerings set aside")
@@ -52,5 +64,48 @@ func pilotAssayRoute(c *campaign, early bool) {
 	p.finish("assay_tin")
 	if !c.v.Assay.Returned || !c.v.Assay.Recovered || c.v.QuestHosts["assay_board"] != "" {
 		c.fail("missing gold or stale offer")
+	}
+}
+
+func pilotAssayRail(p *homelandPilot, retry bool) {
+	c := p.c
+	c.t.Helper()
+	if retry {
+		c.turn("tracking:off")
+		p.hidden = true
+	}
+	if len(c.v.Nearby) == 0 || c.v.Nearby[0].ID != "assay_basin" {
+		c.fail("expected basin as first action")
+	}
+	c.turn("use:" + c.v.Nearby[0].ID)
+	if c.v.Council == nil || c.f.detourHost != "assay_basin" || len(c.v.Council.Replies) != 2 {
+		c.fail("first action did not open the basin")
+	}
+	c.turn("reply:" + c.v.Council.Replies[1].ID)
+	for side := range 2 {
+		card := c.v.Council
+		if card == nil || len(card.Replies) != 3-side || c.v.Assay.Tested != 31 {
+			c.fail("missing the paired basin readings")
+		}
+		rim, _, _ := strings.Cut(card.Clue, "\n")
+		pick := slices.IndexFunc(card.Replies, func(r answer) bool { return strings.Contains(rim, r.Label) })
+		if pick < 0 {
+			c.fail("no rising tag on this rail")
+		}
+		if retry && side == 1 {
+			first := c.v.Assay.SetAside
+			c.turn("reply:" + card.Replies[1-pick].ID)
+			if c.v.Council == nil || first == 0 || c.v.Assay.SetAside != first || !strings.Contains(c.v.Council.Question, "sank") {
+				c.fail("wrong second tag lost the first reading")
+			}
+		}
+		c.turn("reply:" + card.Replies[pick].ID)
+		if c.v.HideObjective != p.hidden {
+			c.fail("assay changed tracking")
+		}
+	}
+	if retry {
+		c.turn("tracking:on")
+		p.hidden = false
 	}
 }

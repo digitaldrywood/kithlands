@@ -2,6 +2,8 @@ package main
 
 import (
 	"math/bits"
+	"slices"
+	"strings"
 	"testing"
 )
 
@@ -96,5 +98,55 @@ func TestAssayReturn(t *testing.T) {
 	v := f.frame(false)
 	if v.Assay == nil || !v.Assay.Returned || !v.Assay.Recovered || !v.HideObjective || v.QuestHosts["assay_board"] != "" {
 		t.Fatal("missing gold at table", v.Assay)
+	}
+}
+
+func TestAssayRail(t *testing.T) {
+	f := reloadOrders(t, contractParty(t, "sol"))
+	pulse(f, fieldCommand{Action: "story:visit:sol"})
+	say := localResponder(t, &f, "assay_")
+	say("board", 0)
+	say("rack", 0)
+	lower := say("basin", 1)
+	f.reply(lower)
+	f.journalAction("tracking:off")
+	for side := range 2 {
+		card := f.assayCard()
+		if card == nil || len(card.Replies) != 3-side {
+			t.Fatal("unexpected rail", card)
+		}
+		rim, _, _ := strings.Cut(card.Clue, "\n")
+		correct := slices.IndexFunc(card.Replies, func(a answer) bool { return strings.Contains(rim, a.Label) })
+		if correct < 0 {
+			t.Fatal("no rising tag", card.Clue)
+		}
+		cmd := "reply:" + card.Replies[correct].ID
+		f.reply("reply:" + card.Replies[(correct+1)%len(card.Replies)].ID)
+		if bits.OnesCount(uint(f.assayState().SetAside)) != side {
+			t.Fatal("accepted a sunken tag")
+		}
+		f = reloadOrders(t, f)
+		f.useSite("assay_basin")
+		f.interact()
+		if c := f.assayCard(); c == nil || !strings.Contains(c.Question, "sank") || !f.HideObjective {
+			t.Fatal("lost retry", side)
+		}
+		f.reply(cmd)
+		f.reply(cmd)
+		if bits.OnesCount(uint(f.assayState().SetAside)) != side+1 {
+			t.Fatal("stale tag selection")
+		}
+	}
+	v := f.assayState()
+	if v.SetAside != v.Floating || f.Marks["assay_sorted"] != 5 {
+		t.Fatal("invalid rack", v)
+	}
+	say("board", 0)
+	rations := f.count("ration")
+	pay := say("board", 0)
+	earned := f.Progress.XP
+	f.reply(pay)
+	if f.count("ration") != rations+2 || f.Progress.XP != earned {
+		t.Fatal("duplicate rack payment")
 	}
 }

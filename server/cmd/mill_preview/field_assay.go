@@ -7,7 +7,12 @@ import (
 	"strings"
 )
 
+type assayRail struct {
+	Line, Choice, Rim, Bottom, Retry, Stamp string
+	Pick                                    [2]string
+}
 type assayDef struct {
+	Rail                                                assayRail
 	Float                                               tavFloat
 	Home                                                string `json:"abandoned_mint"`
 	Host, Profession, Trait, Enemy, Floats, Sinks, Cold string
@@ -38,6 +43,10 @@ func (f *fieldSession) initAssay(dir string) error {
 	}
 	if !d.Float.valid() || len(d.Tags) != 5 || d.Cool <= 0 || d.Insulated < d.Cool || d.Profession == "" || d.Trait == "" || d.Floats == "" || d.Sinks == "" || d.Cold == "" {
 		return fmt.Errorf("incomplete offering table for %q", d.Home)
+	}
+	r := d.Rail
+	if r.Line == "" || r.Choice == "" || r.Rim == "" || r.Bottom == "" || r.Retry == "" || r.Stamp == "" || r.Pick[0] == "" || r.Pick[1] == "" {
+		return fmt.Errorf("incomplete basin instructions for %q", d.Home)
 	}
 	return f.assayJobs().checkStops([]jobPrompt{d.Rack, d.Basin, d.Report, d.Tray, d.Stove, d.Seal, d.Gong, d.Cache}, d.Enemy)
 }
@@ -130,6 +139,32 @@ func (f *fieldSession) assayNotes(q *homelandJob) string {
 	return ""
 }
 
+func (f *fieldSession) assayRailStep(v assayView) jobStep {
+	d := &f.assay
+	side := bits.OnesCount(uint(v.SetAside & v.Floating))
+	m := jobStep{mode: "rail", index: side}
+	m.Site, m.Task, m.Hint = d.Basin.Site, d.Rail.Pick[side], d.Rail.Retry
+	var rim, bottom []string
+	for i, tag := range d.Tags {
+		if v.Floating&(1<<i) != 0 {
+			rim = append(rim, tag)
+			if len(rim)-1 != side {
+				continue
+			}
+			m.Correct = len(m.Choices)
+		} else {
+			bottom = append(bottom, tag)
+			if (len(bottom)-1)%2 != side {
+				continue
+			}
+		}
+		m.Choices = append(m.Choices, tag)
+		m.choices = append(m.choices, i)
+	}
+	m.Line = d.Rail.Rim + strings.Join(rim, ", ") + "\n" + d.Rail.Bottom + strings.Join(bottom, ", ")
+	return m
+}
+
 func (f *fieldSession) assayTask(q *homelandJob, requested string) jobStep {
 	d := &f.assay
 	v := f.assayState()
@@ -138,11 +173,20 @@ func (f *fieldSession) assayTask(q *homelandJob, requested string) jobStep {
 		if !v.Collected {
 			return jobStep{jobPrompt: d.Rack, mode: "collect"}
 		}
+		if f.Marks["assay_rail"] > 0 && v.SetAside&v.Floating != v.Floating {
+			return f.assayRailStep(v)
+		}
 		i := f.Marks["assay_sorted"]
 		if i < len(d.Tags) {
 			m := jobStep{jobPrompt: d.Basin, index: i, mode: "dip"}
 			m.Task += " · " + d.Tags[i]
 			m.Choices = []string{"Lower the " + d.Tags[i] + " offering"}
+			if i == 0 && v.Tested == 0 {
+				m.Line = d.Rail.Line
+				m.Task = d.Basin.Task
+				m.Choices = append(m.Choices, d.Rail.Choice)
+				m.anyChoice = true
+			}
 			if v.Tested&(1<<i) != 0 {
 				m.mode = "sort"
 				m.Line = d.Tags[i] + " · " + d.Sinks
@@ -158,7 +202,11 @@ func (f *fieldSession) assayTask(q *homelandJob, requested string) jobStep {
 		}
 		if f.Marks["assay_compared"] == 0 {
 			m := jobStep{jobPrompt: d.Report, mode: "compare"}
-			m.Line += "\n" + f.assayNotes(q)
+			if f.Marks["assay_rail"] > 0 {
+				m.Line += "\n" + d.Rail.Stamp
+			} else {
+				m.Line += "\n" + f.assayNotes(q)
+			}
 			return m
 		}
 	case &d.Quests[1]:
@@ -193,6 +241,8 @@ func (f *fieldSession) assayTask(q *homelandJob, requested string) jobStep {
 
 func (f *fieldSession) assayDetail(row *journalEntry, m jobStep) {
 	switch m.mode {
+	case "rail":
+		row.Progress = fmt.Sprintf("5 tested · %d / 2 set aside", m.index)
 	case "dip", "sort":
 		row.Progress = fmt.Sprintf("%d / 5 sorted · %d / 2 set aside", m.index, bits.OnesCount(uint(f.Marks["assay_aside"])))
 	case "seal":
@@ -211,7 +261,20 @@ func (f *fieldSession) advanceAssay(m jobStep, chosen int) string {
 	case "collect":
 		f.questItem("assay_collected", 1)
 	case "dip":
-		f.questItem("assay_tested", 1<<m.index)
+		if chosen == 1 {
+			f.questItem("assay_rail", 1)
+			f.questItem("assay_tested", (1<<len(d.Tags))-1)
+			f.detourHost = m.Site
+		} else {
+			f.questItem("assay_tested", 1<<m.index)
+		}
+	case "rail":
+		f.questItem("assay_aside", 1<<m.choices[chosen])
+		if m.index == 0 {
+			f.detourHost = m.Site
+		} else {
+			f.questItem("assay_sorted", len(d.Tags))
+		}
 	case "sort":
 		f.questItem("assay_sorted", 1)
 		if chosen == 1 {
