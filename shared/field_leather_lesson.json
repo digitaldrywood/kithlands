@@ -14,7 +14,7 @@
     "objective": "Cure river hide at the camp workbench. Keep the batch for yourself.",
     "returnNote": "Bring Ned’s patched boots back to Tess at Sunspool Farm.",
     "readyLine": "See how the stitches sit above the sole? He can wear that heel down all winter and never touch them. Here’s your pay. I’ll take him his boots before he wears out my clogs.",
-    "benefit": "A pair of dry boots for Ned",
+    "benefit": "Dry boots for Ned. Return to Tess at level 10 to make a towpath harness.",
     "coda": "The next ferry comes in so quietly that Tess misses it."
   },
   "recipe": "guild_riverhide",

@@ -231,6 +231,9 @@ func pilotDiscovery(t *testing.T, p *pilgrimage, recipe string, answer int, proo
 	proof("accepted")
 	l = workshopAssignment(t, p.f, recipe)
 	pilotWorkshopBatch(p.campaign, l, q)
+	if l.Spare != "" && !p.f.workshopReady(l) {
+		pilotWorkshopBatch(p.campaign, l, q)
+	}
 	if p.f.progress(q) != 1 || !p.f.workshopReady(l) {
 		p.fail("missing batch")
 	}

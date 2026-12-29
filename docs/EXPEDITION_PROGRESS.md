@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · TR06 · A shoulder to the rope
+
+Ned’s level 10 follow-up teaches a [fitted shoulder harness](proofs/expedition-haul-jyQP1mde/harness.webp). Spend pitch on permanent shoulders or temporary armor for the party. TestPilotTowpath took 220.8 simulated seconds on a fresh earned Chain save. The level 10 Seal cutter fight took 22.6 seconds in each branch. Remaining HP was 52 with neither craft, 54 with Resin coat and 58 with the harness. The ingredient route spent six gold and used the same timber and pitch. TestTowpathFits checked 38 legal starts. TestTowpathCoating checked three recipients and expiry after reload. The first integrated replay lost its temporary fixture during a sparse checkout change. Regenerated the save from play and reran both the tailoring and leatherworking paths successfully.
+
 ## December 29 · Z03.19 · Honey in the lantern
 
 After opening the jar, walk through three patches of shade. At [the sighting eye](proofs/expedition-beacon-F0VAcMGC/flight.webp), choose whether to keep the honey at the castaway box or use the moth as an early warning at the capstan. The second route adds 0.35 seconds of warning before the Bow Tax attacks. Both earned saves passed TestEarnedMoth with a missed ring and a change of mind. Solo took 68.8 simulated seconds and trio 74.1 from acceptance to handoff. The reef hunt and previous turn-ins stay available. Verified the ring, animated moth, roost choice and box in Chromium. TestMothFlight, TestSaltSound and the guard regressions passed.

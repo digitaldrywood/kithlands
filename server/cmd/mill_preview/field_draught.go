@@ -11,7 +11,9 @@ import (
 func (l *workshopLesson) discoverySteps(f *fieldSession) []string {
 	q := l.Quest
 	var prior questDef
-	if l.Discovery.OtherWard != "" {
+	if l.Discovery.Prior == f.leatherLesson.Quest.ID && l.Recipe == f.leatherLesson.Recipe {
+		prior = f.leatherLesson.Quest
+	} else if l.Discovery.OtherWard != "" {
 		if l.Recipe == f.inkLesson.Recipe {
 			prior = f.inkLesson.Quest
 		}
@@ -59,7 +61,10 @@ func (f *fieldSession) bindWorkshopDiscovery(l *workshopLesson) error {
 			slices.ContainsFunc(f.economy.Recipes, func(batch fieldRecipe) bool {
 				return batch.Output == cloth && batch.Profession == r.Profession && batch.Level <= r.Level
 			})
-		if !carved && !woven {
+		harness := l.Recipe == f.leatherLesson.Recipe && d.Prior == f.leatherLesson.Quest.ID && l.Spare != "" &&
+			f.woodSource(source.Item) && slices.Contains(f.school.Primary[r.Profession], w.Trade) && r.fittedOutput.Slot == "shoulders" &&
+			len(r.Needs) == 3 && r.Needs[l.pattern.Output] == 1 && r.Needs[trade.Find] == 1 && r.Needs[w.Yield] == 1
+		if !carved && !woven && !harness {
 			return fmt.Errorf("invalid workshop fitting %s", r.ID)
 		}
 		if err := f.checkSmithFits(*r); err != nil {

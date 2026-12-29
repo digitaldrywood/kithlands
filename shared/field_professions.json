@@ -119,6 +119,7 @@
     {"id":"guild_blackglass","name":"Smelt nightsteel","output":"blackglass","station":"forge","profession":"Blacksmithing","level":2,"needs":{"starslate":1,"iron":2},"description":"Mine distinct deposits for Star slate. Used for masterwork gear."},
     {"id":"guild_sunrise_platter","name":"Sunrise platter","output":"Sunrise platter","station":"cook","profession":"Cooking","level":3,"needs":{"deepamber":1,"pumpkin":1,"pike":1}},
     {"id":"guild_nightgarden","name":"Nightgarden tonic","output":"Nightgarden","station":"alchemy","profession":"Alchemy","level":3,"needs":{"dewheart":1,"mireoil":1,"blossom":1}},
+    {"id":"bind_haul","name":"Towpath harness","output":"pinewatch_shoulders","profession":"Leatherworking","station":"craft","level":2,"quality":2,"needs":{"riverhide":1,"pitch":1,"deadfall":1},"description":"Seal a padded yoke with pine pitch. Pack a pruning saw strip before gathering Coppercap, Wild apple or Lantern nettle."},
     {"id":"guild_pineguard","name":"Pine bracers","output":"pineguard","station":"craft","profession":"Leatherworking","level":1,"needs":{"riverhide":1,"reed":1},"description":"DPS · Pinewatch set.","quality":1},
     {"id":"guild_riverwrap","name":"River bindings","output":"riverwrap","station":"craft","profession":"Tailoring","level":1,"needs":{"flaxlinen":1,"moss":1},"description":"Healer · Moondrop set.","quality":1},
     {"id":"guild_shard","name":"Smoldering eye","output":"shard","station":"craft","profession":"Enchanting","level":1,"needs":{"ironink":1,"amber":1},"description":"DPS · Ashwing set.","quality":1},

@@ -2,6 +2,7 @@
   "workshop_lessons":"vale",
   "areas":[], "blocks":[], "patrols":[],
   "sites":[
+    {"id":"order_post_yoke","name":"Ned’s tow yoke","kind":"work_order","prop":"treasure","x":12,"z":-24.6},
     {"id":"order_post_coat","name":"Jory’s stained coat","kind":"work_order","prop":"treasure","x":20,"z":-45},
     {"id":"order_post_visor","name":"Split ferry visor","kind":"work_order","prop":"treasure","x":22.7,"z":43.5},
     {"id":"order_post_keel","name":"Stranded punt","kind":"work_order","prop":"treasure","x":17.5,"z":48.5},
@@ -385,6 +386,47 @@
         "recipe":"fold_fern",
         "wrong":"Patch the outside · 1 linen",
         "retry":"Silver seeps through the patch. Turn the cuff inside out."
+      }
+    },
+    {
+      "quest":{
+        "id":"towpath",
+        "name":"A shoulder to the rope",
+        "npc":"farmer",
+        "level":10,
+        "icon":"armor",
+        "partyGuide":"Solo · Leatherworking",
+        "description":"Tess • I saw Ned trying to button his shirt with one hand. He says the new boots grip so well he can haul twice the load. His shoulder’s another matter. Cure two hides at camp. Fit one to his tow yoke up on Alderbank and keep one for your own.",
+        "objective":"Cure two river hides at the camp workbench. Each takes one brown trout and one wild sage.",
+        "to":"bench",
+        "goal":3,
+        "gold":12,
+        "xp":42,
+        "readyLine":"Look at the pitch in that split. Warm up a little and it’ll hold your hide to the wood. Make a pruning saw strip with that timber and a bit of iron. Pack it before you cut under the wild apple and you’ll get the pitch you need.",
+        "returnNote":"Take the timber back to Tess at Sunspool Farm. Keep your second hide.",
+        "benefit":"Learn Towpath harness · Shoulder armor fitted to your class.",
+        "coda":"Spend pine pitch on a harness for yourself, or use it for a temporary party defense with Resin coat at Logging 2."
+      },
+      "recipe":"guild_riverhide",
+      "vendor":"market",
+      "shop":"Bram sells brown trout and wild sage.",
+      "materials":[{"item":"trout","sites":["crossing"]},{"item":"sage","sites":["well"]}],
+      "training":"Relearn Leatherworking at camp.",
+      "spare":"Cure one more river hide before visiting Ned’s yoke.",
+      "replace":"Bring two river hides. One for Ned and one for your own harness.",
+      "post":"order_post_yoke",
+      "direction":"Examine Ned’s tow yoke north of the Alderbank head gate.",
+      "clue":"The leather is thick and smooth under the rope. On the underside, the bare edge of the wood has worn a red groove in Ned’s shirt.",
+      "confirm":"Pad the underside · 1 river hide",
+      "result":"The new pad rides flat. A splinter slips out, sticky with the same pitch you find under the coppercaps.",
+      "source":"redcap",
+      "lead":"Gather fallen timber at the Coppercap in Hawthorn Glen.",
+      "discovery":{
+        "prior":"ferry_soles",
+        "recipe":"bind_haul",
+        "practice":true,
+        "wrong":"Double the rope strap · 1 river hide",
+        "retry":"The rope sits higher, but the wooden edge still digs into your shoulder."
       }
     }
   ]

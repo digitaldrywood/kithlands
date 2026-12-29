@@ -451,6 +451,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 	if err := f.checkMiningLesson(); err != nil {
 		return err
 	}
+	if err := f.initLeatherLesson(dir); err != nil {
+		return err
+	}
 	if err := f.checkWorkshopLessons(); err != nil {
 		return err
 	}
@@ -458,9 +461,6 @@ func (f *fieldSession) initEconomy(dir string) error {
 		return err
 	}
 	if err := f.initFishingLesson(dir); err != nil {
-		return err
-	}
-	if err := f.initLeatherLesson(dir); err != nil {
 		return err
 	}
 	if err := f.initSmithLesson(dir); err != nil {
