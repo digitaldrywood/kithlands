@@ -421,11 +421,28 @@ func (f *fieldSession) questQuality(q questDef) int {
 	return q.Quality
 }
 
+func (f *fieldSession) heirloomAlternative(id string, h fieldHero) bool {
+	alt := f.economy.Drops.StarterRewardAlternatives[id]
+	if alt == "" || f.Marks["accepted:"+id] != 0 {
+		return false
+	}
+	base := f.economy.Drops.QuestSlots[id]
+	for i, g := range f.Equipment {
+		if g.Heirloom == h.ID && f.wearablePiece(h, base, f.Equipment[i:i+1]) {
+			return !f.wearablePiece(h, alt, f.Equipment)
+		}
+	}
+	return false
+}
+
 func (f *fieldSession) rewardSlot(id string, h fieldHero) string {
 	base := f.economy.Drops.QuestSlots[id]
 	alt := f.economy.Drops.StarterRewardAlternatives[id]
 	if alt == "" {
 		return base
+	}
+	if f.Marks["heirloom_fit:"+id] != 0 || f.heirloomAlternative(id, h) {
+		return alt
 	}
 	for i, g := range f.Equipment {
 		if g.ID == errandGearID(h.ID) && f.wearablePiece(h, base, f.Equipment[i:i+1]) && !f.wearablePiece(h, alt, f.Equipment) {

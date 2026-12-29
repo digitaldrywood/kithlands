@@ -100,6 +100,23 @@ func TestCareerRewards(t *testing.T) {
 						t.Fatal("class reward mismatch", id, got, item)
 					}
 				}
+				f.Equipment = []fieldItem{heirloom}
+				want := "neck"
+				if heirloom.Slot == "neck" {
+					want = "off_hand"
+				}
+				lamp := journalEntry{ID: "nettle", Level: 3}
+				f.previewQuestGear(&lamp, 1)
+				if lamp.Prize == nil || lamp.Prize.Slot != want || !strings.HasPrefix(f.questGearLabel(lamp.ID, 1), f.slotLabel(want)) {
+					t.Fatal("wrong preview", lamp.Prize)
+				}
+				if want == "off_hand" && (lamp.Prize.Name != f.regalia(h).Off || lamp.Prize.Form != h.StarterProp) {
+					t.Fatal("off-hand does not match main weapon", lamp.Prize)
+				}
+				f.questGear("bells", "", 1, 1)
+				if f.questPiece(lamp.ID, "").Slot != "neck" {
+					t.Fatal("already owns a usable off-hand")
+				}
 			})
 		}
 	}
@@ -207,6 +224,49 @@ func TestWatchRewardAfterGloves(t *testing.T) {
 		t.Fatal("missing usable second slot", item.Name)
 	}
 	expect("hands")
+}
+
+func TestNettleHeirloomTerms(t *testing.T) {
+	f := marchingTrio(t)
+	f.awardXP(f.rules.Levels[5])
+	f.Leader = healer
+	h := f.hero(f.Lineup[f.Leader])
+	gift := f.chronicleReward(f.story(h.ID))
+	f.warp(f.place("hermit").point)
+	f.commerce("equip:" + gift.ID)
+	if !f.Equipment[0].Equipped || !f.openQuestTopic("nettle") {
+		t.Fatal("expected a worn heirloom at Tor")
+	}
+	card := f.conversation()
+	if card.Errand.Slot != "off_hand" {
+		t.Fatal("off-hand missing on offer")
+	}
+	i := slices.IndexFunc(card.Batch, func(a answer) bool { return strings.HasPrefix(a.ID, "accept_all:") && strings.Contains(a.ID, "nettle") })
+	if i < 0 {
+		t.Fatal("missing group of offers", card.Batch)
+	}
+	f.reply("reply:" + card.Batch[i].ID)
+	if f.Marks["accepted:nettle"] != 1 || f.Marks["heirloom_fit:nettle"] != 1 {
+		t.Fatal("missing off-hand promise")
+	}
+	f = reloadOrders(t, f)
+	f.questGear("bells", "", 2, 5)
+	f.Leader = tank
+	if piece := f.questPiece("nettle", ""); piece.Slot != "off_hand" || piece.Role != f.hero(f.Lineup[tank]).Role {
+		t.Fatal("switching heroes changed the promised slot", piece)
+	}
+	f.Leader = healer
+	if f.questPiece("nettle", "").Slot != "off_hand" {
+		t.Fatal("a later reward changed the promised slot")
+	}
+	f.Equipment = f.Equipment[:1]
+	delete(f.Marks, "heirloom_fit:nettle")
+	for _, version := range []int{0, 1} {
+		f.Marks["terms:nettle"] = version
+		if f.questPiece("nettle", "").Slot != "neck" {
+			t.Fatal("altered a previously accepted reward", version)
+		}
+	}
 }
 
 func TestQuestRewardSlots(t *testing.T) {

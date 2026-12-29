@@ -2176,6 +2176,9 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			if q.OriginPartyStart && !f.done(q.After) {
 				f.questItem("direct:"+q.ID, 1)
 			}
+			if f.heirloomAlternative(q.ID, f.hero(f.Lineup[f.Leader])) {
+				f.questItem("heirloom_fit:"+q.ID, 1)
+			}
 			f.questItem("accepted:"+q.ID, 1)
 			if q.ID == f.secondToll.pier.Charter.Quest.ID {
 				if j := f.charterSupplier(); j != nil {

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Tor · Keep the family pendant
+
+Across 38 matched fresh starts through A light in the ruins, automatic refitting used 21 of Tor’s 38 original necklaces. With the new offers it used all 38 rewards. Seventeen heroes kept an heirloom and equipped an off-hand. The other 21 received the original necklace. The pilots spent 10,589.4 simulated seconds reaching turn-in across the 38 founders with zero downs. Four existing promises retained their necklace. Bulk acceptance, reload and class switching passed. The browser comparison in docs/proofs/expedition-torreward-AXzAlctZ/torreward.webp shows Brin’s previous necklace and the new shield.
+
 ## December 29 · Z03.33 · Forge beside the freed capstan
 
 After Eleven clicks a blacksmith can tap the pin from a spare press handle, salvage one amber, then use the capstan forge with two iron. The solo pilot made a level 16 shield, gained four armor, one ward and one power, and took it through the level 20 return without a reload or a wipe. It needed 197 HP at bunks against 226 without the craft. Both earned 8,696 XP. The direct comparison took 1,237.0 and 1,206.4 simulated seconds. Verified the trial forge, wrong and duplicate taps, prior quest saves, Shoals crossings and pressure. The first browser pass put the founder inside the crank. Moved it and the booth away from the interaction points. See docs/proofs/expedition-capstan-VAGLJdZV/capstan.webp. Other uninterrupted variants are still running.
