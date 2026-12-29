@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Rook completes a continuous Ember Mage route
+
+Rook finished the Ash Nursery, Ember lesson and Lightship from a blank roster. TestFreshRookTwenty reached 13,612 XP in 4,493.3 simulated seconds with 542.2 in combat and 76 kills, zero downs or wipes and a successful reload. The early nursery checkpoint previously reloaded public rules during this trial. The fresh route keeps the same field throughout and TestAshNurseryEarly retains the mid-route reload in all four variants.
+
 ## December 29 · Brin reaches the lightship from a blank roster
 
 TestFreshBrinTwenty passed the uninterrupted solo route from the Plumb opening through the Mint and the final lightship reload. Brin earned 5,096 XP by the Mint and 13,604 XP by the lightship, with 77 kills and zero downs in 5,104.4 simulated seconds. The run used the private rules and an isolated save. We still lack first-time player timing.

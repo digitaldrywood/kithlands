@@ -33,6 +33,11 @@ func pilotNursery(c *campaign) {
 
 func pilotNurseryRoute(c *campaign, early bool) {
 	c.t.Helper()
+	pilotNurseryJourney(c, early, true)
+}
+
+func pilotNurseryJourney(c *campaign, early, pause bool) {
+	c.t.Helper()
 	hidden, team := c.v.HideObjective, c.f.Lineup
 	start, walked, xp, kills := c.f.Elapsed, c.walked, c.f.Progress.XP, c.kills
 	say := func(site string, index int) {
@@ -88,7 +93,9 @@ func pilotNurseryRoute(c *campaign, early bool) {
 	for _, color := range []string{"ochre", "blue", "red"} {
 		say(color, 0)
 		if early && color == "ochre" {
-			nurseryPause(c)
+			if pause {
+				nurseryPause(c)
+			}
 			c.turn("tracking:off")
 			c.approachQuest("use:nursery_ochre")
 			c.turn("use:nursery_ochre")
