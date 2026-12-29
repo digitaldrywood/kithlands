@@ -328,3 +328,71 @@ func TestQuickstrip(t *testing.T) {
 		t.Fatal("shared pattern")
 	}
 }
+
+func TestWatchMealChoice(t *testing.T) {
+	f := marchingTrio(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[10] - f.Progress.XP)
+	f.rest(&f.Progress)
+	hero := f.Lineup[0]
+	f.Studies[hero] = heroStudy{Training: map[string]tradeTraining{"Cooking": {Skill: 25, Cap: 75}}}
+	f.questItem("done:apple_watch_"+hero, 1)
+	f.warp(f.place("hearth").point)
+	lookup := func(id string) fieldRecipe {
+		for _, r := range f.economy.Recipes {
+			if r.ID == id && r.teacher != nil {
+				return r
+			}
+		}
+		t.Fatal("missing recipe", id)
+		return fieldRecipe{}
+	}
+	const id = "watch_pie"
+	const alt = "river_watch_pie"
+	original, other := lookup(id), lookup(alt)
+	if original.teacher != other.teacher || original.Output != other.Output {
+		t.Fatal("separate discoveries")
+	}
+	q := original.teacher.forHero(hero)
+	count := 0
+	for _, row := range f.appendSupplyLessons(nil) {
+		if row.ID == q.ID {
+			count++
+		}
+	}
+	if count != 1 {
+		t.Fatal("duplicate offer")
+	}
+	for _, material := range []string{"trout", "brook", "sage", "market_spice"} {
+		f.setCount(material, 2)
+	}
+	f.commerce("make:" + alt)
+	if f.count(id) != 0 || f.count("trout") != 2 || f.secondarySkill("Cooking") != 25 {
+		t.Fatal("unearned alternative")
+	}
+	f.questItem("done:"+q.ID, 1)
+	f = reloadOrders(t, f)
+	for i, item := range []string{alt, id} {
+		r := lookup(item)
+		if !f.knowsPattern(r) {
+			t.Fatal("missing on reload", item)
+		}
+		before := f.Progress.XP
+		f.commerce("make:" + item)
+		if f.count(id) != i+1 || f.count("trout") != 1 || f.count("brook") != 2-i || f.count("market_spice") != 1-i || f.count("sage") != 1-i || f.secondarySkill("Cooking") != 30+5*i || f.Progress.XP != before || f.Marks["done:"+q.ID] != 1 {
+			t.Fatal("incorrect craft", item, f.Progress.Message)
+		}
+	}
+	f.Buffs["Well fed"] = f.Elapsed + 150
+	travel := f.economy.Provisions["road_loaf"].Output
+	f.Buffs[travel] = f.Elapsed + 100
+	f.startSupply(id)
+	f.advanceSupply(8)
+	if f.Buffs["Well fed"] > 0 || f.Buffs[travel] <= f.Elapsed || f.MealPulses != 5 {
+		t.Fatal("meal replacement")
+	}
+	f.Leader = 1
+	if f.knowsPattern(lookup(alt)) {
+		t.Fatal("shared recipe")
+	}
+}

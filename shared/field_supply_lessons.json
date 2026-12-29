@@ -52,6 +52,7 @@
     "vendor": "market",
     "prior": "apple_watch",
     "unlock": "watch_pie",
+    "alternate": "river_watch_pie",
     "training": "Reach Cooking 25 by drying apples at Hearthvale Kitchen.",
     "missing": "Catch brook trout by Kingfisher Camp or buy one from Bram.",
     "use": "After a fight, eat the brook trout skewer from Bags while hurt. Stay still until you finish.",
@@ -68,9 +69,9 @@
       "goal": 2,
       "gold": 12,
       "xp": 46,
-      "readyLine": "You were ready for another round, then? Good. I need him fit for the walk home, too. Here’s what my mother packed me. Flake the trout into a crust with sage and a pinch of hearth spice. Eat it before you go on watch.",
+      "readyLine": "You were ready for another round, then? Good. I need him fit for the walk home, too. Here’s what my mother packed me. Brown trout or brook, either will do. Flake it into the crust with sage and a pinch of hearth spice. Wait till you get to the bridge to eat it.",
       "returnNote": "Tell Elin how the skewer held up on the road.",
-      "benefit": "Learn Watchman’s pie · Five chances to recover extra health between fights.",
+      "benefit": "Learn Watchman’s pie with either trout. Eat before combat for five stronger recovery ticks in 100s. Replaces kitchen buffs.",
       "coda": "Elin wraps a slice of pie in the duty roster and takes it out to the bridge."
     }
   },

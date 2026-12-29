@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Cook with the catch you brought
+
+Elin’s single lesson unlocks both fish choices for Watchman’s pie. The level 12 solo pilot trained Cooking from 6 to 36. Starting at 81 HP after the cutter, 16 seconds of recovery gave 87 plain, 93 with pie and 101 with a ration. After Living Ink those paths finished at 75, 85 and 85 HP. The scripted trio used skills directly and spent no recovery pulses. The mastery, duplicate teaching, reload, cost and recipe checks passed. Checked [Elin’s reward and both recipes](proofs/expedition-riverpie-hXjp6gGp/riverpie.webp) in Chromium.
+
 ## December 29 · River audio on the first crossing
 
 The stereo river loop now repeats every 12 seconds with a one-second crossfade. The pack shrank by 81,749 bytes. The first measured Chrome crossing frame fell from 56.0 to 46.3 ms on desktop and 59.2 to 47.8 ms in tablet emulation. Headless field_audio_test and field_audio_mix_test passed. Regenerate with uv run --python 3.14 art/soundscapes.py. More frequent repetition is the tradeoff. Physical tablet audio remains unverified.

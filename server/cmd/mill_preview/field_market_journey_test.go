@@ -55,6 +55,11 @@ func TestFieldTradeAtMastery(t *testing.T) {
 		}
 	}
 	stations := map[string]string{"craft": "bench", "forge": "smith", "cook": "hearth", "alchemy": "distillery"}
+	for _, r := range f.economy.Recipes {
+		if r.teacher != nil && f.recipeCost(r) > 0 && f.knowsPattern(r) {
+			t.Fatalf("learned %s before %s", r.ID, r.teacher.forHero(f.Lineup[f.Leader]).ID)
+		}
+	}
 	tried := 0
 	for _, r := range f.economy.Recipes {
 		if f.recipeCost(r) == 0 {
@@ -62,10 +67,12 @@ func TestFieldTradeAtMastery(t *testing.T) {
 		}
 		if r.teacher != nil {
 			lesson := r.teacher.forHero(f.Lineup[f.Leader])
-			if f.knowsPattern(r) {
-				t.Fatalf("learned %s before %s", r.ID, lesson.ID)
+			if !f.done(lesson.ID) {
+				f.questItem("done:"+lesson.ID, 1)
 			}
-			f.questItem("done:"+lesson.ID, 1)
+			if !f.knowsPattern(r) {
+				t.Fatalf("missing %s after %s", r.ID, lesson.ID)
+			}
 		}
 		before := f.Gold
 		for id, n := range r.Needs {

@@ -64,7 +64,7 @@ At level 10 with Alchemy rank 2, finish the miller’s lesson and ask Warden Eli
 
 At level 11, finish The backward letter and look south of Jessa for the [Dry Court die furnace](docs/proofs/expedition-dies-zbMhdZmf/forge.webp). Blacksmiths can buy three iron for 39 gold at the court larder once. Practice with a Stonecut edge if necessary. Keep two iron and a crystal for leggings or a cloak. If you have the materials and someone already wears that kind of gear, [check the next craft](docs/proofs/expedition-forgequote-04NsJqZn/replacement.webp) before spending. A higher level can leave your stats unchanged.
 
-At level 11 with Cooking 25, ask Elin about **Breakfast at midnight** after The long watch. Eat a [Watchman’s pie](docs/proofs/expedition-watchpie-mTxBhtGt/pie.webp) before a string of fights. It gives you extra health on five recovery pulses outside combat.
+At level 11 with Cooking 25, ask Elin about **Breakfast at midnight** after The long watch. Eat a [Watchman’s pie](docs/proofs/expedition-watchpie-mTxBhtGt/pie.webp) before a string of fights. Use [brown or brook trout](docs/proofs/expedition-riverpie-hXjp6gGp/riverpie.webp) with sage and hearth spice. Choose which fish to spend. Second watch boosts up to five recovery pulses between fights over 100 seconds. It replaces other kitchen buffs.
 
 At level 12 with Enchanting rank 2, return to Tor after the ferry lesson. Finish **A fare for the dead** to learn the [Ferryman’s seal](docs/proofs/expedition-ferryseal-ry9YYWEf/seal.webp). Craft one with iron ink and a Starfall crystal. In combat, open Bags and choose **Break curse**. It removes the longest remaining curse in reach and stays in your bag if nobody needs it.
 

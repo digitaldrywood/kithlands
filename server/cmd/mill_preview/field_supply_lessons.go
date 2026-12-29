@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -11,7 +12,7 @@ import (
 
 type supplyLesson struct {
 	Gather, Harvest                        string
-	Prior, Unlock                          string
+	Prior, Unlock, Alternate               string
 	Quest                                  questDef
 	Recipe, Vendor, Training, Missing, Use string
 	recipe                                 *fieldRecipe
@@ -54,7 +55,7 @@ func (f *fieldSession) initSupplyLessons(dir string) error {
 			}
 		}
 		l.recipe = r
-		if l.Unlock != "" || l.Prior != "" {
+		if l.Unlock != "" || l.Prior != "" || l.Alternate != "" {
 			steps := l.discoverySteps(f)
 			j := slices.IndexFunc(f.economy.Recipes, func(recipe fieldRecipe) bool { return recipe.ID == l.Unlock })
 			if j < 0 || len(steps) == 0 || q.Benefit == "" {
@@ -73,6 +74,17 @@ func (f *fieldSession) initSupplyLessons(dir string) error {
 			u.teacher = l
 			u.Icon = supply.Icon
 			u.Source = strings.Join(steps, " · ")
+			if l.Alternate != "" {
+				k := slices.IndexFunc(f.economy.Recipes, func(recipe fieldRecipe) bool { return recipe.ID == l.Alternate })
+				if k < 0 {
+					return fmt.Errorf("missing alternate recipe %q", l.Alternate)
+				}
+				alt := &f.economy.Recipes[k]
+				if alt.teacher != nil || alt.pattern != nil || alt.Profession != u.Profession || alt.Station != u.Station || alt.Level != u.Level || alt.Output != u.Output || maps.Equal(alt.Needs, u.Needs) || len(alt.Needs) == 0 {
+					return fmt.Errorf("invalid alternate recipe %q", l.Alternate)
+				}
+				alt.teacher, alt.Icon, alt.Source = l, u.Icon, u.Source
+			}
 		}
 	}
 	for _, order := range []*tradeOrder{&f.studiesB.supper.tradeOrder, &f.studiesB.aid.tradeOrder} {
