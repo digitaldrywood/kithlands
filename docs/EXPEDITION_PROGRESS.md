@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Z07.13 · Her father’s window
+
+Lute can now signal a night passage along the mill or marsh in the private trial. Three posts distinguish a dangerous reach from a safe one. The saved channel changes the [lights and return conversation](proofs/expedition-nightlights-B0fXWhAO/channel.webp). Earned solo and trio runs took 114.2 and 107.9 simulated seconds without combat. Wrong signals, replayed replies, travel, reload, hand-in and the revised frontier forecast passed. The planner checks 403 briefs. Public cap stays 15.
+
 ## December 28 · Private Yard patrol timing
 
 The Wick thief used to dive on top of the Kiln kite. The [two warnings](proofs/expedition-yarddive-FycHv9vr/second.webp) now require separate responses. In the earned trial, default companions went from 71% to 59% minimum health. Manual play went from 83% to 68%. All active groups survived and the idle group lost its tank. TestEarnedMuster, TestMusterBoundaries, TestFlourPenVolley, TestTrialBandBoundary and both TestPilotCircuit routes passed. Drydock timing is unchanged.

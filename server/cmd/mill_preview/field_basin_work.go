@@ -214,6 +214,8 @@ func (f *fieldSession) basinReply(site, verb string) {
 			f.Marks[basinRun] = 1 + int(f.Elapsed*1000)
 		case i == 2 && n == 2 && f.basinFlow().Fraction < 1:
 			return
+		case i == basinLights && n == 0:
+			f.Marks[basinNight] = k + 1
 		case i == basinRounds && n == 1:
 			f.Marks[roundsSeen] = 1
 			if site == f.roundsRoute()[1].Site {
@@ -242,6 +244,8 @@ func (f *fieldSession) basinReply(site, verb string) {
 			f.dirty = true
 			f.Progress.Message = s.Retry
 			return
+		case i == basinLights:
+			f.Marks[basinNight+":"+site] = k + 1
 		case (i == basinBoat || i == basinRelief) && n == 1:
 			f.Marks[basinPassenger] = f.Marks[basinFamily]
 		case (i == basinBoat || i == basinRelief) && n == 2:

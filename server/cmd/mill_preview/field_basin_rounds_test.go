@@ -178,3 +178,64 @@ func TestBasinApprenticeSwitch(t *testing.T) {
 		t.Fatal("returning apprentice did not receive one lesson")
 	}
 }
+
+func TestBasinLights(t *testing.T) {
+	dir := trialBandDir(t)
+	for route, want := range [][3]int{{2, 1, 2}, {1, 2, 1}} {
+		t.Run(fmt.Sprint(route), func(t *testing.T) {
+			g := testGame(t)
+			file := ""
+			if src := os.Getenv("KITHLANDS_ROUND_SAVES"); src != "" {
+				g.chooseFounder = true
+				file = filepath.Join(src, fmt.Sprintf("rounds%dresult.json", route))
+			}
+			f, err := g.newField(dir, file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if file == "" {
+				f.openSchool()
+				f.awardXP(f.rules.Levels[19])
+				f.rest(&f.Progress)
+				f.questItem("done:wood_sills", 1)
+				f.questItem("done:"+roundsQuest, 1)
+				f.warpInFormation(f.place("basin_pella").point)
+			}
+			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, dodgeWarnings: true}
+			p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "lamps.json"), trialDir: dir}
+			q := f.secondToll.basin.Jobs[basinLights].Quest
+			start := f.Elapsed
+			c.acceptQuest(q.ID)
+			for n := 0; n < q.Goal; n++ {
+				s := c.f.basinStep(basinLights, n)
+				mintGuide(p, q.ID, s.Site, true)
+				choice := func(k int) string { return fmt.Sprintf(":%d:%d:%d", basinLights, n, k) }
+				k := route
+				if n > 0 {
+					k = s.Correct
+					before := c.f.basinState().Lights
+					pierChoice(c, s.Site, choice(1-k))
+					if c.f.progress(q) != n || c.f.basinState().Lights != before || c.v.Council == nil || c.v.Council.Clue != s.Retry {
+						c.fail("wrong signal lit a lamp")
+					}
+				}
+				pierChoice(c, s.Site, choice(k))
+				c.turn("reply:toll:" + s.Site + choice(k))
+				trialCheckpoint(p, dir)
+				if c.f.progress(q) != n+1 || c.f.Marks[basinNight] != route+1 {
+					c.fail("lost landing")
+				}
+			}
+			at := c.f.place(basinPrefix + "split").point
+			at.Z += 3
+			yardFixture(c, fmt.Sprintf("lights%d", route), at)
+			c.visit(q.NPC)
+			c.claim(q.ID)
+			trialCheckpoint(p, dir)
+			if !c.f.done(q.ID) || c.f.basinState().Lights != want || c.f.PaidQuests[q.ID].XP != q.XP {
+				c.fail("lost signals or reward")
+			}
+			t.Logf("Landing %d %.1fs %d fights %d downs", route, c.f.Elapsed-start, c.kills, c.wipes)
+		})
+	}
+}

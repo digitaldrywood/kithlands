@@ -13,6 +13,7 @@ var sluice: MeshInstance3D
 var float_log: MeshInstance3D
 var fry: MeshInstance3D
 var vanes := {}
+var lamps := {}
 var diverter: MeshInstance3D
 var repairs: MeshInstance3D
 var prior_school := ""
@@ -205,6 +206,25 @@ func place(land, site: Dictionary) -> void:
 				var h := .1 + .32 * pow(x / 1.3, 2.)
 				c.beam(Vector3(x, h, 0.), Vector3(x, h + .9, 0.), .025, RUSH)
 			if key != "snag":
+				var index := ["west","east","split"].find(key)
+				lamps[index] = []
+				c.beam(Vector3(-1.3,1.35,0.), Vector3(-1.3,2.6,0.), .082, OAK)
+				c.beam(Vector3(-1.91,2.55,0.), Vector3(-.69,2.55,0.), .061, OAK)
+				for count in [1,2]:
+					var panes := Carving.new("river lights")
+					for i in count:
+						var top := Vector3(-1.3+.72*(i-(count-1)*.5),2.55,0.)
+						panes.beam(top,top+Vector3.DOWN*.18,.036,OAK)
+						panes.beam(top+Vector3.DOWN*.18,top+Vector3.DOWN*.28,.081,OAK,.231)
+						panes.beam(top+Vector3.DOWN*.28,top+Vector3.DOWN*.68,.189,"ffae34" if count==1 else "65dfff",.204,10)
+						panes.beam(top+Vector3.DOWN*.68,top+Vector3.DOWN*.75,.213,OAK,.184)
+					var light := Salt.add(land,panes,at)
+					var glass := StandardMaterial3D.new()
+					glass.vertex_color_use_as_albedo = true
+					glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+					light.material_override = glass
+					light.visible = false
+					lamps[index].append(light)
 				var flag := Carving.new("flow")
 				flag.slab(Vector3(.4, 0., 0.), Vector3(.81, .32, .075), RED)
 				var channel: String = {"west":"mill", "east":"marsh", "split":"bypass"}[key]
@@ -257,6 +277,10 @@ func _screen(land, c, key: String, at: Vector3) -> void:
 func update(state: Dictionary, delta: float) -> void:
 	if not fry:
 		return
+	var signals: Array = state.get("lights",[])
+	for index in lamps:
+		for i in lamps[index].size():
+			lamps[index][i].visible = index<signals.size() and signals[index]==i+1
 	var route: Curve3D = routes.get(state.get("school", ""))
 	fry.visible = route != null
 	if state.is_empty():

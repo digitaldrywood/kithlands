@@ -20,16 +20,19 @@ const (
 	basinChoice = "basin:aid"
 	basinPin    = "basin:pin"
 	basinRun    = "basin:run"
+	basinLights = 12
+	basinNight  = "basin:night"
 	basinPool   = "basin:pool"
 )
 
 type whiteBasin struct {
-	Rounds basinRoundsRule
-	Comb   basinCombRule
-	Tow    basinTowRule
-	Boat   basinBoatRule
-	Mill   basinMill
-	Basin  struct {
+	Landings []string
+	Rounds   basinRoundsRule
+	Comb     basinCombRule
+	Tow      basinTowRule
+	Boat     basinBoatRule
+	Mill     basinMill
+	Basin    struct {
 		fieldRect
 		Name, Anchor          string
 		South                 float64
@@ -50,6 +53,7 @@ type whiteBasin struct {
 }
 
 type basinView struct {
+	Lights    [3]int        `json:"lights"`
 	Refuge    int           `json:"refuge"`
 	Tow       *basinTowView `json:"tow,omitempty"`
 	Boating   bool          `json:"boating"`
@@ -80,7 +84,7 @@ func (f *fieldSession) initBasin(dir string) error {
 	if err := json.Unmarshal(b, d); err != nil {
 		return err
 	}
-	if len(d.Jobs) != 12 || d.Basin.Anchor != basinBack || d.Basin.Name == "" || d.Basin.South != d.Basin.Z+d.Basin.D/2 || d.Pulse < 4 || d.Minimum < 1 || d.Gate < d.Minimum || d.Gate > d.Inflow || len(d.Draw) != 2 || len(d.Ending) != 2 || slices.Contains(d.Ending, "") {
+	if len(d.Jobs) != basinLights+1 || len(d.Landings) != 2 || slices.Contains(d.Landings, "") || d.Basin.Anchor != basinBack || d.Basin.Name == "" || d.Basin.South != d.Basin.Z+d.Basin.D/2 || d.Pulse < 4 || d.Minimum < 1 || d.Gate < d.Minimum || d.Gate > d.Inflow || len(d.Draw) != 2 || len(d.Ending) != 2 || slices.Contains(d.Ending, "") {
 		return fmt.Errorf("invalid White Reed Basin")
 	}
 	if slices.Contains([]string{d.Punt, d.Back, d.Leave, d.Dry, d.Wet, d.Held, d.Release, d.Guard, d.Help, d.Late, d.Arrived}, "") {
@@ -95,10 +99,10 @@ func (f *fieldSession) initBasin(dir string) error {
 		return fmt.Errorf("missing Basin recovery")
 	}
 	prev := ""
-	for i, id := range []string{"basin_fry", "basin_snag", "basin_march", "basin_grist", "basin_tide", "basin_jaw", "basin_wrap", "basin_boat", "basin_relief", "basin_tow", combQuest, roundsQuest} {
+	for i, id := range []string{"basin_fry", "basin_snag", "basin_march", "basin_grist", "basin_tide", "basin_jaw", "basin_wrap", "basin_boat", "basin_relief", "basin_tow", combQuest, roundsQuest, "basin_lights"} {
 		j := &d.Jobs[i]
 		q := &j.Quest
-		count := []int{2, 3, 3, 2, 3, 2, 3, 3, 3, 6, 5, 6}[i]
+		count := []int{2, 3, 3, 2, 3, 2, 3, 3, 3, 6, 5, 6, 4}[i]
 		reverse := count - 1
 		if i == basinWrap {
 			prev = d.Jobs[basinTide].Quest.ID
@@ -178,6 +182,19 @@ func (f *fieldSession) checkBasin() error {
 	if err := f.checkBasinComb(); err != nil {
 		return err
 	}
+	lights := d.Jobs[basinLights]
+	if len(lights.Steps[0].Choices) != len(d.Landings) {
+		return fmt.Errorf("missing night landing")
+	}
+	for _, route := range [][]riverStep{lights.Steps[1:], lights.Reverse} {
+		seen := map[string]bool{}
+		for _, signal := range route {
+			if seen[signal.Site] || !slices.Contains([]string{basinPrefix + "west", basinPrefix + "east", basinPrefix + "split"}, signal.Site) || len(signal.Choices) != 2 || signal.Retry == "" {
+				return fmt.Errorf("invalid night signal at %s", signal.Site)
+			}
+			seen[signal.Site] = true
+		}
+	}
 	if err := f.checkBasinRounds(); err != nil {
 		return err
 	}
@@ -190,6 +207,9 @@ func (f *fieldSession) basinState() *basinView {
 	}
 	v := f.basinFlow()
 	v.Tow = f.towState()
+	for i, site := range []string{"west", "east", "split"} {
+		v.Lights[i] = f.Marks[basinNight+":"+basinPrefix+site]
+	}
 	if f.done(combQuest) {
 		v.Refuge = f.Marks[combCut]
 	}
@@ -277,7 +297,7 @@ func (f *fieldSession) basinStep(i, n int) riverStep {
 		s.Site = j.Steps[0].Site
 		return s
 	}
-	reverse := i == 1 && f.Marks[basinChoice] == 2 || i == 2 && f.Marks[basinPin] == 2 || i == basinGrist && f.Marks[basinMeal] == 2 || i == basinTide && f.Marks[basinTrial] == 2
+	reverse := i == basinLights && f.Marks[basinNight] == 2 || i == 1 && f.Marks[basinChoice] == 2 || i == 2 && f.Marks[basinPin] == 2 || i == basinGrist && f.Marks[basinMeal] == 2 || i == basinTide && f.Marks[basinTrial] == 2
 	if i == basinBoat || i == basinRelief {
 		reverse = f.Marks[basinFamily] == 2
 	}
@@ -316,6 +336,9 @@ func (f *fieldSession) basinBook(book []questDef) []questDef {
 				q.ReadyLine += " " + q.Coda
 			} else if i == basinTide {
 				q.Coda = f.secondToll.basin.Mill.Coda[f.shoalIndex(basinDrive)]
+				q.ReadyLine += " " + q.Coda
+			} else if i == basinLights {
+				q.Coda = f.secondToll.basin.Landings[f.shoalIndex(basinNight)]
 				q.ReadyLine += " " + q.Coda
 			} else if i == basinRounds {
 				q.Coda = f.secondToll.basin.Rounds.Results[f.shoalIndex(combCut)]
