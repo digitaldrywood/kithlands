@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Brin reaches the lightship from a blank roster
+
+TestFreshBrinTwenty passed the uninterrupted solo route from the Plumb opening through the Mint and the final lightship reload. Brin earned 5,096 XP by the Mint and 13,604 XP by the lightship, with 77 kills and zero downs in 5,104.4 simulated seconds. The run used the private rules and an isolated save. We still lack first-time player timing.
+
 ## December 29 · Both routes pass party handoffs on the live trial build
 
 TestEarnedControlRoutes recorded a manual heal and automatic recovery on both paths. Islands took 1,160.9 simulated seconds with 79% minimum health and Orchard took 1,610.4 with 65%. A last hit during takeover now requires the correct leader and return to automation, then retries the manual action in another fight. TestMainOrchard passed solo and trio in 1,427.1 and 1,377.9 seconds. The regular Mac and browser builds and isolated trial were refreshed from 7a0f399f4. Only the trial allows levels 16 through 20. No human playtime recorded.
