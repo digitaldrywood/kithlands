@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 100 100">
+<defs>
+ <linearGradient id="glass" x2="1" y2=".4"><stop stop-color="#285e78"/><stop offset=".26" stop-color="#aedfeb"/><stop offset=".72" stop-color="#347aaa"/><stop offset="1" stop-color="#173953"/></linearGradient>
+ <linearGradient id="spring" x2=".26" y2="1"><stop stop-color="#56faff"/><stop offset=".42" stop-color="#169fdf"/><stop offset="1" stop-color="#163487"/></linearGradient>
+</defs>
+<g transform="rotate(13 50 50)" stroke-linejoin="round">
+ <path fill="#b27638" stroke="#ffdf95" stroke-width="3" d="M38 5h24l-3 17H41z"/>
+ <path fill="url(#glass)" stroke="#d2ffff" stroke-width="4" d="M36 16h28v16q0 4 10 8l4 7v35q0 10-10 10H32q-10 0-10-10V47l4-7q10-4 10-8z"/>
+ <path fill="url(#spring)" d="M25 51Q38 44 51 50T75 49v31q0 9-9 9H34q-9 0-9-9z"/>
+ <path fill="none" stroke="#d3ffff" stroke-width="3" d="M25 51Q38 44 51 50T75 49M33 58v19"/>
+ <path fill="#9b683b" stroke="#ffc568" stroke-width="3" d="M32 18h36v10H32z"/>
+ <path fill="#defcff" d="M53 55q-10 14-10 18a10 10 0 0 0 20 0q0-4-10-18"/>
+ <path fill="#245c9f" d="M47 70q2 7 9 9-11 0-9-9"/>
+</g>
+</svg>
