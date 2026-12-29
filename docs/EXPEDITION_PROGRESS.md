@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · The second stamp
+
+At level 12 the Deputy of Seals can now brace and use [Red impression](proofs/expedition-impression-91Wa0Evj/seals.webp) after the opener misses. Interrupt it or leave the circle. TestSaltDeputyCounter checked dodging, interrupting, older saves, retreat, death and respawn. TestSaltDive covered all four routes. Fresh automated founders reached the verdict after 2,262.7 simulated seconds with companions and 2,231.3 solo. In a separate fight test the active solo finished at 48% minimum HP and the idle solo died after 7.1 seconds. No global damage or health changes.
+
 ## December 28 · First training across all nine homelands
 
 [Rook’s Ashfall Orchard preview and camp](proofs/expedition-training-story-LTSHgWcr/rook.webp) show the step count while training is locked and Quickdraw once training opens. TestFounderTraining took 2,629.3 simulated seconds including verification across 18 fresh starts, with 447.8 seconds in combat. All nine story routes and nine errand-first routes earned a point before training was available. The gap was 51.1 to 139.5 seconds. Replayed the four TestPilotJourney openings in 1,596.2 simulated seconds with zero downs. No human gameplay time credited.

@@ -886,6 +886,7 @@ func (f *fieldSession) healValue(source, target, amount int, balance *talentFrac
 }
 
 func (e *foeState) disengage() {
+	e.BraceSpent = false
 	e.Muster = ""
 	e.Trial = nil
 	e.Drill = ""
@@ -1400,6 +1401,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			e.Status = "Stunned"
 			f.Progress.Message = cast + " dodged • Strike back!"
 		} else if s := p.nextStrike(cast); s != nil && (exposed > 0 || opening && p.Opener.FollowOnBlock && blocked != 0) {
+			if p.Trap != nil && p.Trap.CounterOnBrace {
+				e.BraceSpent = true
+			}
 			f.markCast(e, s.Name, s.Windup, s.Radius, center)
 		} else if native != nil {
 			f.finishNative(e, native, cast, caught, damage)
@@ -1452,6 +1456,12 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			e.Hits = 2
 			s := p.Trap.Opener
 			f.markCast(e, s.Name, s.Windup, s.Radius, p.openingTarget(e.point, pos))
+			return
+		}
+		if trap := p.Trap; trap.counterReady(e) && f.Hunting[e.ID] == 0 && f.mesh.clear(e.point, pos) {
+			e.BraceSpent = true
+			s := trap.FollowUp
+			f.markCast(e, s.Name, s.Windup, s.Radius, pos)
 			return
 		}
 		if e.Hits == 0 && (native != nil || p.storyGuardian && f.Home != nil) {

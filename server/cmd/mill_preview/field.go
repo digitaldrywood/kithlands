@@ -310,7 +310,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 			if trap.Opener.Name == trap.FollowUp.Name || len(spec.Phases) > 0 || spec.Release == "" {
 				return nil, fmt.Errorf("invalid patrol trap for %q", p.ID)
 			}
-			if trap.BracePercent < 0 || trap.BracePercent >= 100 || trap.BraceBelow < 0 || trap.BraceBelow > 100 || (trap.BracePercent == 0) != (trap.BraceBelow == 0) {
+			if trap.BracePercent < 0 || trap.BracePercent >= 100 || trap.BraceBelow < 0 || trap.BraceBelow > 100 || (trap.BracePercent == 0) != (trap.BraceBelow == 0) || trap.CounterOnBrace && trap.BraceBelow == 0 {
 				return nil, fmt.Errorf("invalid brace for %q", p.ID)
 			}
 			if trap.BracePercent > 0 {
@@ -540,6 +540,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 					old.Level, old.Name, old.Aggro = next.Level, next.Name, next.Aggro
 					untouched := old.HP > 0 && old.HP == old.MaxHP && !old.Chasing && !old.Returning
 					old.MaxHP = next.MaxHP
+					if trap := f.bracedTraps[old.ID]; trap != nil && trap.CounterOnBrace && old.Cast == trap.FollowUp.Name {
+						old.BraceSpent = true
+					}
 					f.applyTide(&old, saved.Rescue)
 					if saved.Hunting[old.ID] > 0 {
 						f.economy.Hunts.apply(&old)

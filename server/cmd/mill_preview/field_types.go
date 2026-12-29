@@ -56,14 +56,23 @@ type patrolStrike struct {
 }
 
 type patrolTrap struct {
+	CounterOnBrace   bool   `json:"counterOnBrace,omitempty"`
 	BraceBelow       int    `json:"braceBelow,omitempty"`
 	BracePercent     int    `json:"bracePercent,omitempty"`
 	Cue              string `json:"cue,omitempty"`
 	Opener, FollowUp patrolStrike
 }
 
+func (t *patrolTrap) belowBrace(e *foeState) bool {
+	return t != nil && t.BracePercent > 0 && e.HP*100 < e.MaxHP*t.BraceBelow
+}
+
+func (t *patrolTrap) counterReady(e *foeState) bool {
+	return t != nil && t.CounterOnBrace && !e.BraceSpent && e.Hits > 0 && t.belowBrace(e)
+}
+
 func (t *patrolTrap) braced(e *foeState) bool {
-	return t != nil && t.BracePercent > 0 && e.Cast == t.FollowUp.Name && liveBlast(e) && e.HP*100 < e.MaxHP*t.BraceBelow
+	return t.belowBrace(e) && e.Cast == t.FollowUp.Name && liveBlast(e)
 }
 
 type patrol struct {
@@ -598,6 +607,7 @@ type fieldFrame struct {
 }
 
 type foeState struct {
+	BraceSpent  bool          `json:"brace_spent,omitempty"`
 	Muster      string        `json:"muster,omitempty"`
 	Trial       *eliteAttempt `json:"trial,omitempty"`
 	Drill       string        `json:",omitempty"`

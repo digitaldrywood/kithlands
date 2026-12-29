@@ -38,7 +38,7 @@
     {"id":"dive_spill","kind":"slime","name":"Blot of living ink","x":50,"z":754,"to_x":50,"to_z":759,"level":11,"livery":"624096","bonusHP":248,
      "opener":{"name":"Ink cloud","warning":"Leave the stain before it closes. Spread out.","reach":6,"windup":2.6,"radius":3.1,"impact":9,"crowdPower":4,"recovery":1.5}},
     {"id":"dive_notary","kind":"goblin","name":"Deputy of seals","x":34,"z":796,"to_x":38,"to_z":796,"level":12,"livery":"bb664a","bonusHP":304,
-     "trap":{"braceBelow":55,"bracePercent":40,"opener":{"name":"Molten seal","warning":"Leave the wax or interrupt. The deputy braces below half health.","windup":2.35,"radius":3,"impact":7,"recovery":1.8},"followUp":{"name":"Red impression","warning":"Evade or interrupt the second stamp to prevent a wound.","windup":2.3,"radius":3.15,"impact":8,"woundOnHit":true}}}
+     "trap":{"counterOnBrace":true,"braceBelow":55,"bracePercent":40,"opener":{"name":"Molten seal","warning":"Leave the wax. A hit brings the second stamp early.","windup":2.35,"radius":3,"impact":7,"recovery":1.8},"followUp":{"name":"Red impression","warning":"Interrupt the stamp or dodge to avoid a wound.","windup":2.3,"radius":3.15,"impact":8,"woundOnHit":true}}}
   ],
   "cradle":{
     "quest":{"id":"salt_cradle","name":"One good length of wire","level":11,"npc":"salt_jessa","icon":"bag","xp":75,"gold":8,
@@ -110,7 +110,7 @@
      "readyLine":"I was afraid you’d leave me to sign this on my own. Put your mark here, next to mine.",
      "returnNote":"Sign beside Jessa in the Dry Court.","benefit":"Publishing opens paid copying work. Amnesty opens the return lift."},
      "steps":[
-       {"site":"toll_pier_dive_seal","task":"Defeat the deputy on the Bottom Stair east of the lower pump and recover the seal.","line":"A thin wire catches the court seal under the balance. A loose impression is lying on the desk.","choices":["Free the court seal","Take the impression"],"cost":3,"haul":true,"enemy":"dive_notary","retry":"The wax copy is useless. Free the original stamp."},
+       {"site":"toll_pier_dive_seal","task":"Recover the seal on the Bottom Stair east of the lower pump. The deputy saves his second stamp for low health unless the first hits.","line":"A thin wire catches the court seal under the balance. A loose impression is lying on the desk.","choices":["Free the court seal","Take the impression"],"cost":3,"haul":true,"enemy":"dive_notary","retry":"The wax copy is useless. Free the original stamp."},
        {"site":"toll_pier_dive_desk","task":"Hear the terms at the public desk on the Last Landing.","line":"Publish to keep the records public and earn reeds for stolen bills, or seal them for amnesty and open the cage lift. Changing your case requires the other evidence.","choices":["Publish the ledger","Negotiate amnesty"],"verdict":true},
        {"site":"toll_pier_dive_desk","task":"File the chosen ruling at the public desk.","line":"Jessa has signed. Once you apply the seal, the ruling is permanent.","choices":["Apply the seal","Reconsider"]}]}
   ]

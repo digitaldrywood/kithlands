@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -241,5 +242,79 @@ func TestSaltDiveReconsider(t *testing.T) {
 	_, _, s := f.currentDive()
 	if !f.diveAlternative() || s.Site != d.Jobs[2].Testimony[0].Site || f.tollCard() != nil || f.Marks[diveRuling] != 0 {
 		t.Fatal("missing witness requirement")
+	}
+}
+
+func TestSaltDeputyCounter(t *testing.T) {
+	for _, path := range []string{"interrupt", "dodge", "hit"} {
+		t.Run(path, func(t *testing.T) {
+			f, i := patrolWindup(t, "dive_notary")
+			f.Progress.XP = f.rules.Levels[11]
+			f.rest(&f.Progress)
+			trap := f.currentPatrol(i).Trap
+			e := &f.Foes[i]
+			if path == "interrupt" {
+				f.stopCast(e)
+			} else {
+				if path == "dodge" {
+					f.Members[0] = point{e.AOEX - 4, e.AOEZ}
+				}
+				f.advanceFoe(i, e.Remaining+.01)
+			}
+			if path != "hit" {
+				if e.BraceSpent || liveBlast(e) {
+					t.Fatal("counter fired before threshold", e.fieldCast)
+				}
+				e.HP = e.MaxHP / 2
+				f.advanceFoe(i, .05)
+			}
+			if !e.BraceSpent || e.Cast != trap.FollowUp.Name || e.Remaining < 2 {
+				t.Fatal("expected one telegraphed counter", e.fieldCast, e.HP)
+			}
+			warning := f.frame(false).Enemies[i].CastWarning
+			wantBrace := path != "hit"
+			if trap.braced(e) != wantBrace || strings.Contains(warning, "Braced") != wantBrace {
+				t.Fatal("brace and warning disagree", warning, e.HP)
+			}
+			if path == "hit" {
+				e.BraceSpent = false
+			}
+			f = reloadOrders(t, f)
+			e = &f.Foes[i]
+			if !e.BraceSpent || e.Cast != trap.FollowUp.Name {
+				t.Fatal("lost counter on reload")
+			}
+			e.HP = e.MaxHP / 2
+			if path == "dodge" {
+				hp := f.Progress.HP[0]
+				f.Members[0] = point{e.AOEX - 4, e.AOEZ}
+				f.advanceFoe(i, e.Remaining+.01)
+				if f.Progress.HP[0] != hp {
+					t.Fatal("hit outside stamp")
+				}
+			} else {
+				f.stopCast(e)
+			}
+			f.advanceFoe(i, .05)
+			if e.Cast == trap.FollowUp.Name || trap.braced(e) {
+				t.Fatal("counter repeated or brace persisted")
+			}
+			if path == "interrupt" {
+				f.Members[0] = f.place("salt_camp").point
+				f.advanceFoe(i, .05)
+				if e.Chasing || !e.Returning || e.BraceSpent || e.HP != e.MaxHP {
+					t.Fatal("leash retained the counter")
+				}
+				return
+			}
+			f.hitFrom(e, 0, e.MaxHP*3, "attack", "")
+			if e.HP != 0 || e.Chasing || liveBlast(e) {
+				t.Fatal("defeat left an active counter")
+			}
+			f.advanceFoe(i, e.Respawn+.1)
+			if e.BraceSpent || e.HP != e.MaxHP {
+				t.Fatal("respawn did not restore the counter")
+			}
+		})
 	}
 }
