@@ -18,6 +18,7 @@ const SADDLE_RADIUS := 6
 const SADDLE_TOTAL := 120.
 const SUPPORT_SPAN := [Vector2i(3, 0), Vector2i(0, 3)]
 const MAX_SUPPORT_CELLS := 8192
+const MAX_RESIDENT_SAMPLES := 2048
 var _arenas: Array[Rect2] = []
 var grades: Array[RefCounted] = []
 var dressing: RefCounted
@@ -29,6 +30,7 @@ var _pending_land := {}
 var _saddle: Dictionary[Vector2i, float] = {}
 var _rows: Dictionary[Vector2i, float] = {}
 var _support: Dictionary[Vector2i, float] = {}
+var _resident_heights: Dictionary[Vector2, float] = {}
 
 
 class Deck:
@@ -41,6 +43,7 @@ class Deck:
 
 
 func _invalidate() -> void:
+	_resident_heights.clear()
 	_support.clear()
 	_rows.clear()
 	_saddle.clear()
@@ -191,12 +194,20 @@ func saddle_deck(at: Vector3) -> float:
 
 
 func resident_height(at: Vector3) -> float:
-	return height(at) + sample(at)
+	var point := Vector2(at.x, at.z)
+	if _resident_heights.has(point):
+		return _resident_heights[point]
+	if _resident_heights.size() >= MAX_RESIDENT_SAMPLES:
+		_resident_heights.clear()
+	var level := height(at) + sample(at)
+	_resident_heights[point] = level
+	return level
 
 
 func configure(world: Dictionary, residents: Node3D) -> void:
 	# The den is reached through a portal, with no adjoining corridor.
 	# Its low front wall can otherwise leave the spell floating over rubble.
+	_resident_heights.clear()
 	_arenas.clear()
 	for room in world.get("vault", []):
 		if room.id in ["hound", "belfry"]:

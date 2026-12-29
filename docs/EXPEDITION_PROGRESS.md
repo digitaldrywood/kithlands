@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Reuse exact ground samples for residents
+
+A bounded cache of 2,048 exact coordinates is cleared when terrain changes. In 390 matched walking frames on Alden’s route, median terrain update time fell from 1.046 to 0.939 ms, p95 from 1.468 to 1.143 ms. Overall p95 frame time was essentially unchanged at 23.28 versus 23.67 ms. Headless checks covered unloading, board repairs, slope contacts and mounted bridge crossings. The first isolated test directory lacked shared data. The corrected game and shared layout passed.
+
 ## December 29 · Sol · The Short Pan
 
 Z01.35 opens after Tav’s assay. At the [freight scales](proofs/expedition-scale-yAgqYOHa/repair.webp), swapping the loads and the pans clears Cubb. A permanent stamp saves one gold on first reinforcements or two on full-price sockets at two Vale stations. Enchanting is required for sockets. Sol and Brin with Sol took 74.7 and 75.6 simulated seconds. Checked alternate choices, reload, actual payments, blocked stations and existing artisan discounts. The plan checks 420 distinct briefs. The public level limit stays at 15.

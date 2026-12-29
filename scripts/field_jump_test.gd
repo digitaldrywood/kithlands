@@ -3410,13 +3410,23 @@ func _saddle_support() -> void:
 	board.mesh = mesh
 	board.position.y = .06
 	check(field.saddle_deck(Vector3.ZERO) == 0., "Unexpected support on empty ground")
+	check(field.resident_height(Vector3.ZERO) == 0., "Unexpected support under resident")
 	field.repair([board], true)
 	check(is_equal_approx(field.saddle_deck(Vector3.ZERO), .12), "Missed restored planks")
+	check(is_equal_approx(field.resident_height(Vector3.UP), .12), "Resident missed restored boards")
 	field.repair([board], false)
 	check(field.saddle_deck(Vector3.ZERO) == 0., "Kept missing planks")
+	check(field.resident_height(Vector3.ZERO) == 0., "Resident stood on missing boards")
 	field.place(mesh, board.transform, true)
 	check(is_equal_approx(field.saddle_deck(Vector3.ZERO), .12), "Missed new deck")
+	check(is_equal_approx(field.resident_height(Vector3.ZERO), .12), "Resident missed new deck")
+	for i in field.MAX_RESIDENT_SAMPLES + 1:
+		var at := Vector3(1.95 + .0001 * i, 0., 0.)
+		check(field.resident_height(at) == field.height(at) + field.sample(at), "Resident rounded the board edge")
+	check(field._resident_heights.size() <= field.MAX_RESIDENT_SAMPLES, "Resident heights grew without bound")
+	check(is_equal_approx(field.resident_height(Vector3.ZERO), .12), "Resident lost the deck after walking")
 	field.unload()
+	check(field.resident_height(Vector3.UP) == 0., "Resident kept unloaded deck")
 	check(field.saddle_deck(Vector3.ZERO) == 0., "Kept unloaded deck")
 	board.free()
 
