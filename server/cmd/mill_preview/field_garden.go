@@ -156,7 +156,7 @@ func (f *fieldSession) gardenFrame(v *fieldFrame) {
 			continue
 		}
 		s := f.seed(b.ID)
-		c := cropView{ID: s.ID, Plot: site.ID, Name: s.Name, Icon: s.Icon, Duration: s.Duration, Remaining: max(0, b.Due-f.Elapsed), Ripe: b.Due <= f.Elapsed, Watered: b.Watered, Fed: b.Fed}
+		c := cropView{ID: s.ID, Plot: site.ID, Name: s.Name, Icon: s.Icon, Duration: f.bloomSeason(site.ID, s), Remaining: max(0, b.Due-f.Elapsed), Ripe: b.Due <= f.Elapsed, Watered: b.Watered, Fed: b.Fed}
 		if !f.nearBed(site) {
 			c.Hint, c.Landmark = f.plotDirections(site)
 		} else if !v.Combat {
@@ -212,7 +212,7 @@ func (f *fieldSession) sow(plot, id string) {
 	case s.Stock != "" && !f.take(s.Stock, 1):
 		f.Progress.Message = f.seedSource(s.ID)
 	default:
-		f.Beds[plot] = farmBed{ID: id, Due: f.Elapsed + s.Duration, Flow: f.startChannels(plot, id)}
+		f.Beds[plot] = farmBed{ID: id, Due: f.Elapsed + f.bloomSeason(plot, s), Flow: f.startChannels(plot, id)}
 		if plot == "plot" {
 			f.Progress.Growth = 1
 		}

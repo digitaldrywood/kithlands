@@ -1,0 +1,58 @@
+{
+  "bloom_walk":"vale","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"toll_pier_bloom_keeper","name":"Dovie, veil maker","kind":"toll","prop":"npc","model":"Weaver","x":-64.5,"z":-52},
+    {"id":"toll_pier_bloom_dawn","name":"White mooncup","kind":"toll","prop":"treasure","x":-64,"z":-58},
+    {"id":"toll_pier_bloom_dusk","name":"Blue bell","kind":"toll","prop":"treasure","x":-57,"z":-59}
+  ],
+  "quest":{
+    "id":"bloom_walk","name":"The empty sleeve","npc":"farmer","level":3,"xp":19,"icon":"honey",
+    "description":"Tess • My niece Dovie stitched flowers on her sleeve, just like the apprentices in Briarwell. She wears it to the hill every morning. Not a bee’s come near it. Will you show her how Lyra reads the dust?",
+    "benefit":"Choose where Dovie leads her bees. A sheltered hive or an early crop at Cider Row.",
+    "returnNote":"Bring Dovie’s old practice sleeve back to Tess at Sunspool Farm."
+  },
+  "lead":"At level 3, visit Tess at Sunspool Farm in the Vale. Her niece wants to learn how we read a sleeve.",
+  "tide":"utility_seedbed_tide",
+  "threads":[
+    {"line":"I dyed this thread with squash flowers from Aunt Tess’s kitchen plot. See how the gold nearly disappears on it? Lyra says to start with a pale cuff.","label":"Turn the cuff inside out"},
+    {"line":"The boat hands at Candlefen wrapped a live vine in this sailcloth. Look at the seam. The little gold grains are still caught between the stitches.","label":"Copy the seam on Dovie’s sleeve","news":"Aunt Tess says the vine at Candlefen’s free. I’ve sewn its curling tip along the brim of my veil."},
+    {"line":"The cooks saved a strip of rind from that Candlefen squash you took for supper. I used it to dye the thread. The bees are after the smell.","label":"Unpick a scented thread for the cuff","news":"The cooks at Candlefen sent me a little pot of squash dye. My thumbnail’s been yellow ever since."},
+    {"line":"Aunt Tess found a strand of silk under the fold of your Candlefen seed packet. See that pale streak? It’s dusty with pollen. I’ve woven it into the cuff.","label":"Raise the silk loops to catch the dust","news":"I copied the fold on your Candlefen seed packet. Now I can slip a cutting into a letter without crushing it."}
+  ],
+  "first":"Meet Dovie on the west edge of Honeyhill, northwest of Tess.",
+  "lesson":"Lay the sleeve first where the wind can’t reach it. Cross to the sunny side to watch a bee take the pollen. Both flowers grow along the north edge of the hill.",
+  "strokes":[
+    {"site":"toll_pier_bloom_dawn","side":-1,"task":"White mooncup · Stand one step west of the white flower on northern Honeyhill.","line":"A violet crescent under five petals. You’ve seen this flower in the wall at Briarwell. Its stamens leave a streak the colour of butter.","label":"Brush pollen onto the cuff"},
+    {"site":"toll_pier_bloom_dawn","side":1,"task":"Circle to the east side of the same white flower.","line":"A bee works its way along the new stitches. It lifts off, turns twice and flies towards the blue bell to the east.","label":"Follow the bee’s flight"},
+    {"site":"toll_pier_bloom_dusk","side":1,"task":"Blue bell · Stand one step east of the blue flower on northern Honeyhill.","line":"The bee crawls down the bell. Halfway out, it catches on a torn thread trailing from Dovie’s first attempt.","label":"Ease the thread off its leg"},
+    {"site":"toll_pier_bloom_dusk","side":-1,"task":"Circle to the west side of the same blue flower.","line":"The bee walks across your wrist and leaves a second streak, rusty red beside the yellow. A line of bees follows it back to Dovie.","label":"Fold both colours into the sleeve"}
+  ],
+  "wrong":"Step away from the centre and touch the flower again from the side shown. Use the compass. The pollen will keep.",
+  "move":"Let me move round",
+  "choose":{"site":"toll_pier_bloom_keeper","task":"Bring both colours to Dovie on western Honeyhill.","line":"The bees followed me all the way down the path! I can hang the sleeve here so the cutters can reach a hive in safety. Or I can hang it in the apple trees. Aunt Tess lost half her blossom before the bees came last spring.","choices":["Lead them to a sheltered hive","Lead them to Cider Row"]},
+  "plans":[
+    {
+      "sign":{"site":"toll_pier_bloom_keeper","task":"Hang the sleeve by Dovie’s door for good?","line":"Collect honey here instead of crossing the hill. The same bees fill both combs. Picking one empties the other. The orchard will ripen at its usual pace.","choices":["Hang it by the door","Look at both sites again"]},
+      "ready":"Tess • She sent you home with the old sleeve? All those nights I spent helping her stitch the petals and I never once thought to turn the thing inside out.",
+      "coda":"Dovie keeps a sheltered hive on western Honeyhill. Ask her for honey when the hill comb is full.",
+      "news":"Dovie sent her first veil. I held it to the light. Every little opening is the shape of a mooncup.",
+      "service":"Hold the jar level. The bees are still licking the rim.",
+      "action":"Collect the hill’s honey"
+    },
+    {
+      "sign":{"site":"toll_pier_bloom_keeper","task":"Hang the sleeve at Cider Row for good?","line":"Apples planted at Cider Row will ripen 15% sooner. You’ll still need to cross the hill to gather honey.","choices":["Hang it among the apples","Look at both sites again"]},
+      "ready":"Tess • There was a bee inside the kitchen this morning. I thought she’d lost her way. Then I looked out at the orchard. You could hear the trees humming from here.",
+      "coda":"Dovie’s bees visit Cider Row. New apple crops there ripen 15% sooner.",
+      "news":"Dovie’s first apples came in the practice sleeve you brought to Tess. Orri ate his down to the pips and planted every one.",
+      "service":"Aunt Tess says you can hear the bees from her kitchen. I’m keeping count of the blossom for her.",
+      "action":"Ask about Cider Row"
+    }
+  ],
+  "empty":"The comb needs another %d s. Both hives share the harvest.",
+  "wait":"The bees have yet to find Dovie’s sleeve.",
+  "leave":"Goodbye",
+  "honey":"apiary",
+  "orchard":"orchard",
+  "fruit":"apple",
+  "earlier":15
+}

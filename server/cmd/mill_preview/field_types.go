@@ -490,6 +490,7 @@ type fieldFrame struct {
 	Apiary         *apiaryView      `json:"apiary,omitempty"`
 	Nursery        *nurseryView     `json:"nursery,omitempty"`
 	Culvert        string           `json:"culvert,omitempty"`
+	Honeyhill      string           `json:"honeyhill,omitempty"`
 	VentMask       int              `json:"vent_mask,omitempty"`
 	Willowbank     string           `json:"willowbank,omitempty"`
 	WatchScreen    *watchScreen     `json:"watch_screen,omitempty"`

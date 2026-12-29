@@ -151,6 +151,7 @@ func (d *tideRoot) resolve(f *fieldSession, q questDef, s utilityStop, choice in
 			return
 		}
 		if s.Value == 4 {
+			f.Marks[d.Quay+":share"] = choice + 1
 			f.questItem(key, 1)
 		}
 		f.Marks[d.Quay+":due"] = d.cropCount(f) + d.Threshold

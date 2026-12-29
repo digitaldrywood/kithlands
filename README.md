@@ -62,6 +62,10 @@ At level 7 visit Talla at the hill shrine. Survey the channel to reopen the lift
 
 Finish Grain or Iron in Kingfisher Weir. Click a signal ring once or use F nearby. Moving cancels a wait. At level 3 ask Ruth on Roundroot Lane for The other load. What you saved at the ford decides what Ottie needs on Willowbank. Check Jory’s bill and visit the proposed site before signing. A workshop lets Jory trade flax and iron both ways. A shelter gives your party a place to rest at the split bow.
 
+## Where should Dovie hang the sleeve?
+
+After Mira helps Lyra, ask Tess about her niece at level 3 or later. Compare the flowers on Honeyhill with the dust on Dovie’s sleeve. A sheltered hive lets you collect the hill’s honey from Dovie. Choose Cider Row instead and newly planted apples ripen 15% sooner. You can check both options before committing.
+
 ## Warm the Blackpine stove
 
 Once Rook has helped at the nursery wall, ask Old Tor in Whispering Hollow about his granddaughter. Find Nett and Par. Each lever reverses all the vents it touches. Leave only the ones Par names open. A grate lets you use learned cooking recipes at Hedd’s stove. A seed bench lets you call for water for untreated growing beds. Return to Ash to hear what became of your choice.

@@ -489,6 +489,8 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 				residents.vale_host(site, site.model)
 				if site.id in ["toll_pier_ember_hut", "toll_pier_ember_flue"]:
 					add_child(_river_watch.works(site, materials.Wood))
+				elif site.id == "toll_pier_bloom_keeper":
+					add_child(_river_watch.apiary(site, materials.Wood))
 			else:
 				add_child(_river_watch.marker(site, materials.Wood))
 			continue
@@ -1360,6 +1362,7 @@ func refresh(data: Dictionary) -> void:
 	_lesson_people_update(data.get("lesson_actor", {}))
 	_watch_update(data.get("watch_screen", {}))
 	_river_watch.lease(data.get("willowbank", ""))
+	_river_watch.bloom(data.get("honeyhill", ""))
 	_river_watch.warmth(data.get("culvert", ""), int(data.get("vent_mask", 0)))
 	nursery.refresh(data.get("nursery", {}), still_apparatus)
 	cliff_market.refresh(data.get("roost", {}), still_apparatus)

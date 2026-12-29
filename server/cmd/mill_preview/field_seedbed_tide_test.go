@@ -40,10 +40,16 @@ func TestSeedbedTide(t *testing.T) {
 		}
 		choose(ends[side], 1)
 		choose("tide", 2)
+		if f.bloomThread() != 1 {
+			t.Fatal("unclaimed or old vine lost its sailcloth")
+		}
 		seed, crop := f.count("pumpkin_seed"), f.count("pumpkin")
 		stale := choose("tide", side)
 		f = reloadOrders(t, f)
 		f.reply(stale)
+		if f.bloomThread() != side+2 {
+			t.Fatal("lost the cook or seed thread on reload")
+		}
 		choose("tide", 0)
 		if f.count("pumpkin_seed") != seed+side*2 || f.count("pumpkin") != crop+(1-side)*2 {
 			t.Fatal("unearned packet")
@@ -67,7 +73,7 @@ func TestSeedbedTide(t *testing.T) {
 		f = reloadOrders(t, f)
 		f.reply(stale)
 		choose("tide", 0)
-		if f.count("pumpkin_seed") != before+1 {
+		if f.count("pumpkin_seed") != before+1 || f.bloomThread() != side+2 {
 			t.Fatal("renewal failed", f.Progress.Message)
 		}
 	}

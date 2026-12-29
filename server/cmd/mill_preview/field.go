@@ -1746,6 +1746,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	f.surveyFilters(&frame)
 	f.recoveryFrame(&frame)
 	frame.WatchScreen = f.watchScreen()
+	frame.Honeyhill = f.bloomDisplay()
 	frame.VentMask = f.Marks[emberVents]
 	if q := f.secondToll.pier.culvert.Quest; q.ID != "" && f.Marks[emberPlanKey] != 0 && (f.done(q.ID) || f.progress(q) >= q.Goal) {
 		frame.Culvert = []string{"grate", "seeds"}[f.emberPlan()]

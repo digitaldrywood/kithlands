@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Honeyhill · The empty sleeve
+
+Mira can bring Lyra’s pollen lesson to Dovie. [White mooncups and blue bells, both outcomes and the retry prompt](proofs/expedition-honey-KA9hmYnQ/hill.webp) were checked in the browser. The hive shares Honeyhill’s harvest timer. The orchard ripens newly planted Cider Row apples 15% sooner. Confirming either outcome pays 19 XP at Tess, with no gold. The level 10 trellis visit remembers a late return.
+
+TestBloomReturn ran a solo founder and a recruited Mira through both routes with no downs. The initial frame after reload and ordinary updates preserve the choice. TestBloomLateVine checked the reverse order separately. The planner now counts 362 named briefs, including 29 in the Vale. This count measures design coverage.
+
 ## December 28 · Converted saves on both level 20 routes
 
 TestReserveIslands and TestReserveOrchard now start with the same converter as the private trial. A level 14 solo entered on 4,919 XP. A level 15 trio entered on 5,020 XP with 597 held separately. The island runs finished on 13,615 and 14,879 lifetime XP. Orchard finished on 14,536 and 15,990. The reserve file stayed byte-identical and the live balance reconciled on all four returns. No downs, but the solo reached 3% health at the hoist. These are automated continuations from earned saves. The public cap stays at 15.

@@ -10,6 +10,7 @@ var _landings := {}
 var _leases := {}
 var _open_lease := ""
 var _hearth := {}
+var _honey := {}
 var _lids: Array[MeshInstance3D] = []
 var _lease_bounds := {}
 var _signs: Array[MeshInstance3D] = []
@@ -30,6 +31,8 @@ func marker(site: Dictionary, wood: Material) -> Node3D:
 	piece.visibility_range_end = 42.
 	var c := Carving.new(site.id)
 	match site.id:
+		"toll_pier_bloom_dawn", "toll_pier_bloom_dusk":
+			_flowers(c, site.id == "toll_pier_bloom_dawn")
 		"toll_pier_hull_north", "toll_pier_hull_south":
 			c.beam(Vector3.ZERO, Vector3.UP * 1.38, .21, OAK, .185, 9)
 			for row in 3:
@@ -388,6 +391,72 @@ func marker(site: Dictionary, wood: Material) -> Node3D:
 	if _leases.has(site.id):
 		_lease_bounds[site.id] = bounds[site.id]
 	return piece
+
+
+func _flowers(c, white: bool) -> void:
+	var tint := "fff8dd" if white else "709dff"
+	var lower := "f3cd7f" if white else "393784"
+	for i in 7:
+		var angle := i * 2.4
+		var stem := Vector3(.195 * sqrt(float(i)), 0., 0.).rotated(Vector3.UP, angle)
+		var top := stem * 1.2 + Vector3.UP * (1.35 - i * .093)
+		c.beam(stem, top, .028, "4c7731", .016, 5)
+		for j in 3:
+			var base := stem.lerp(top, .19 + j * .19)
+			var mid := Vector3(.185, .155, 0.).rotated(Vector3.UP, angle + j * 2.1)
+			var width := mid.cross(Vector3.UP) * .52
+			c.quad(base, base + mid - width, base + mid * 1.92, base + mid + width, "6e9d43")
+			c.quad(base, base + mid + width, base + mid * 1.92, base + mid - width, "467838")
+		var up := Vector3.UP if white else Vector3(.46, -.8, .2).rotated(Vector3.UP, angle).normalized()
+		if not white:
+			c.beam(top, top + up * -.13, .021, "5c7b36")
+			top -= up * .13
+		var across := up.cross(Vector3.BACK).normalized()
+		c.beam(top, top + up * .115, .071, lower, .09, 7)
+		c.beam(top + up * .092, top + up * .202, .051, "ffc83b", .044, 7)
+		for p in 7:
+			var ray := across.rotated(up, TAU * p / 7.)
+			var tip := top + up * .156 + ray * (.198 if white else .155)
+			var mid := top + up * .077 + ray * .122
+			var radius := up.cross(ray) * .096
+			c.quad(top, mid + radius, tip, mid - radius, tint)
+			c.quad(top, mid - radius, tip, mid + radius, tint)
+
+
+func apiary(site: Dictionary, wood: Material) -> Node3D:
+	var piece := MeshInstance3D.new()
+	piece.material_override = wood
+	piece.position = Vector3(site.x + 1.56, 0., site.z - .55)
+	piece.visibility_range_end = 33.
+	var bench := Carving.new("honeyhill")
+	for side in [-1., 1.]:
+		bench.slab(Vector3(side * .48, .24, 0.), Vector3(.15, .52, .61), OAK)
+	bench.slab(Vector3.UP * .53, Vector3(1.46, .106, .88), EDGE)
+	piece.mesh = bench.finish()
+	var hive := Carving.new("honey box")
+	for i in 4:
+		hive.slab(Vector3.UP * (.72 + i * .279), Vector3(.914, .262, .715), "d99539" if i % 2 else "ffe0a1")
+		hive.slab(Vector3(0., .72 + i * .279, .366), Vector3(.33, .056, .064), "5b3523")
+	for side in [-1., 1.]:
+		hive.slab(Vector3(.287 * side, 1.806, 0.), Vector3(.672, .112, .98), "395855", 0., -.361 * side)
+	var orchard := Carving.new("grafts")
+	for i in 3:
+		var pot := Vector3((i - 1) * .461, .59, 0.)
+		orchard.beam(pot, pot + Vector3.UP * .342, .135, "ba6245", .215, 8)
+		orchard.beam(pot + Vector3.UP * .324, pot + Vector3.UP * 1.07, .044, OAK)
+		for j in 6:
+			var end := pot + Vector3.UP * (.612 + j * .101) + Vector3(.211, 0., 0.).rotated(Vector3.UP, 2.4 * j)
+			orchard.beam(pot + Vector3.UP * (.46 + j * .1), end, .087, "79a052", .013, 5)
+			orchard.beam(end, end + Vector3.DOWN * .1, .062, "d94f2d", .044, 7)
+	_honey.hive = _fitting(piece, hive, Vector3.ZERO)
+	_honey.orchard = _fitting(piece, orchard, Vector3.ZERO)
+	bounds[site.id] = AABB(piece.position - Vector3(.74, 0., .53), Vector3(1.48, 2., 1.06))
+	return piece
+
+
+func bloom(choice: String) -> void:
+	for key in _honey:
+		_honey[key].visible = key == choice
 
 
 func works(site: Dictionary, wood: Material) -> Node3D:

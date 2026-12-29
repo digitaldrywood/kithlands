@@ -241,14 +241,29 @@ func (f *fieldSession) apiaryTask(q *homelandJob, requested string) jobStep {
 			return f.apiaryRescue(v, requested)
 		}
 	}
-	return f.jobFinish(q, a.Host)
+	m := f.jobFinish(q, a.Host)
+	if q.ID == "apiary_quiet" {
+		m.Line += " " + f.secondToll.pier.bloom.Lead
+	}
+	return m
 }
 func (f *fieldSession) apiaryHosts(hosts map[string]string) { f.apiaryJobs().hosts(hosts) }
 func (f *fieldSession) apiaryOption(site fieldSite) (option, bool) {
 	return f.apiaryJobs().option(site)
 }
 func (f *fieldSession) visitApiary(site fieldSite) { f.apiaryJobs().visit(site) }
-func (f *fieldSession) apiaryCard() *councilCard   { return f.apiaryJobs().card() }
+func (f *fieldSession) apiaryCard() *councilCard {
+	c := f.apiaryJobs().card()
+	if c != nil && f.detourHost == f.apiary.Host && f.done("apiary_quiet") {
+		d := &f.secondToll.pier.bloom
+		c.Question = d.Lead
+		if f.done(d.Quest.ID) {
+			plan := d.Plans[f.bloomPlan()]
+			c.Quest, c.Question, c.Clue = d.Quest.Name, plan.News, plan.Coda
+		}
+	}
+	return c
+}
 func (f *fieldSession) apiaryReply(c *councilCard, action string) {
 	f.apiaryJobs().reply(c, action, f.advanceApiary)
 }
