@@ -1057,6 +1057,23 @@ func (f *fieldSession) holdRepeatPatrol(e *foeState, spec foeSpec) bool {
 		f.valePatrols[e.ID] && !f.Contract.owns(e.ID) && !f.elite(e) && !f.inBattle()
 }
 
+func (f *fieldSession) volleyTarget(e *foeState, s *storyStrike) int {
+	target, farthest := -1, s.VolleyBeyond
+	for i := range f.Progress.Size {
+		if !f.insideImpact(i, e.point, s.Reach) {
+			continue
+		}
+		distance := e.dist(f.Members[i])
+		if distance <= s.VolleyBeyond {
+			return -1
+		}
+		if distance > farthest {
+			target, farthest = i, distance
+		}
+	}
+	return target
+}
+
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
 	if f.drills != nil && f.holdDrill(e) {
@@ -1426,6 +1443,14 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 		}
 		f.triggerTrinkets(dodged, blocked)
+		ranged := opening && p.Opener.VolleyBeyond > 0
+		if ranged {
+			if j := f.volleyTarget(e, p.Opener); j >= 0 {
+				s := p.FollowUp
+				f.markCast(e, s.Name, s.Windup, s.Radius, f.Members[j])
+				return
+			}
+		}
 		if opening && caught == 0 && dodged != 0 {
 			e.Stun = p.Opener.Recovery
 			if d := f.drillTargets[e.ID]; d != nil && d.Class == "frost" && d.Steps[1].ID == e.ID {
@@ -1439,7 +1464,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 			e.Status = "Stunned"
 			f.Progress.Message = cast + " dodged • Strike back!"
-		} else if s := p.nextStrike(cast); s != nil && (exposed > 0 || opening && p.Opener.FollowOnBlock && blocked != 0) {
+		} else if s := p.nextStrike(cast); s != nil && !ranged && (exposed > 0 || opening && p.Opener.FollowOnBlock && blocked != 0) {
 			if p.Trap != nil && p.Trap.CounterOnBrace {
 				e.BraceSpent = true
 			}

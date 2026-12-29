@@ -21,6 +21,7 @@ type storyStrike struct {
 	patrolStrike
 	Release                 string `json:"release,omitempty"`
 	Reach, Travel, Recovery float64
+	VolleyBeyond            float64 `json:"volleyBeyond,omitempty"`
 	Landing                 float64 `json:"landing,omitempty"`
 	NextAttack              float64 `json:"nextAttack,omitempty"`
 	CrowdPower              int     `json:"crowdPower,omitempty"`
@@ -189,6 +190,9 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 		e.WindupCue = p.strikeCue(e.Cast, e.WindupCue)
 		if e.Cast == p.Opener.Name {
 			travel = p.Opener.Travel
+			if p.Opener.VolleyBeyond > 0 && f.volleyTarget(e, p.Opener) >= 0 {
+				return p.Opener.Warning, travel, false, false
+			}
 			if inside > 1 && p.Opener.CrowdDrain > 0 {
 				warning = fmt.Sprintf("Spread or interrupt · +%d power · −%d mana", f.overlapBonus(inside, p.Opener.CrowdPower), p.Opener.CrowdDrain)
 			} else {

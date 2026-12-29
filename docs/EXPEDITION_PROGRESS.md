@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Lanternhook · split the party or close in
+
+The Tallow snatcher follows burning pitch with a [second throw](proofs/expedition-flasks-LTg0hPKW/flasks.webp) at the farthest visible hero. Interrupt or close within 2 m to cancel. An initial 59 damage follow-up killed the fresh solo control and camp recovery disguised the death. Removed the extra impact. Final consecutive hits left the fresh control at 8/89 HP and three earned solos at 15/94, 24/101 and 13/94. In a stationary trio the hits landed on different heroes. TestLanternhookFlasks passed for close, interrupt, outrange, dodge and wait on the integrated snapshot. Checked both warnings in headless Chrome on 27081. Automated controls only.
+
 ## December 29 · Browser comparison · Vale geometry change held
 
 Compared [two 270-visit runs](proofs/expedition-valetravel-cljj7o42/travel.csv) of f17ce595a with and without f29cd6b98, via node client/e2e/expedition-travel.mjs on ports 27070 and 27074 with 30 --rss. The first archive had retained the original region.gd, so it served as the control. Verified the replacement script before exporting the second pack. Neither run reported orphan nodes. Laps 26–30 median scene nodes fell from 8,735 to 6,293, but renderer RSS went from 1,405.25 to 1,414.44 MiB and tracked GPU assets only fell from 301.04 to 299.84 MiB. Median first frame went from 650.5 to 659 ms, maximum from 2,713 to 3,497 ms. Runs overlapped briefly and this is one pair. The evidence does not establish a user benefit. Kept the existing implementation in both play builds.

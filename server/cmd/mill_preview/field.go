@@ -270,6 +270,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 			if (s.FollowOnBlock || s.MusterVolley != "") && p.FollowUp == nil {
 				return nil, fmt.Errorf("missing follow-up on block for %q", p.ID)
 			}
+			if s.VolleyBeyond != 0 && (s.VolleyBeyond < foeMeleeReach || s.VolleyBeyond >= s.Reach || p.FollowUp == nil || spec.Projectile == "" || s.FollowOnBlock || s.MusterVolley != "") {
+				return nil, fmt.Errorf("invalid ranged follow-up for %q", p.ID)
+			}
 			if s.NextAttack < 0 || s.NextAttack > spec.Interval {
 				return nil, fmt.Errorf("invalid attack delay for %q", p.ID)
 			}

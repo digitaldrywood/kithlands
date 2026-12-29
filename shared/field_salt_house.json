@@ -95,11 +95,18 @@
       "bonusHP": 255,
       "opener": {
         "name": "Burning pitch",
-        "warning": "Step out of the splash before the oil catches.",
+        "warning": "Dodge toward him. Get within 2 m or interrupt to stop the next throw.",
+        "volleyBeyond": 2,
         "windup": 2.1,
         "radius": 2.5,
         "reach": 7,
         "recovery": 1.65
+      },
+      "followUp": {
+        "name": "Second flask",
+        "warning": "He aims for the farthest traveler. Get clear of the oil.",
+        "windup": 2.2,
+        "radius": 2.7
       }
     },
     {
@@ -310,7 +317,7 @@
         },
         {
           "site": "toll_pier_house_still",
-          "task": "Defeat the tallow snatcher by the still and reopen the pipe.",
+          "task": "Defeat the tallow snatcher and reopen the pipe. When he throws, dodge toward him so he can’t reach for another flask.",
           "line": "One tap runs to a tin under the bench. The pipe to the cold lamp is marked with a star.",
           "choices": [
             "Open the star tap",

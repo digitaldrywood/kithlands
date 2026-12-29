@@ -154,6 +154,82 @@ func TestSaltNight(t *testing.T) {
 	}
 }
 
+func TestLanternhookFlasks(t *testing.T) {
+	for _, response := range []string{"close", "interrupt", "outrange", "dodge", "wait"} {
+		t.Run(response, func(t *testing.T) {
+			f, i := patrolWindup(t, "hook_wick")
+			f.Progress.XP = f.rules.Levels[11]
+			f.rest(&f.Progress)
+			e := &f.Foes[i]
+			p := f.currentPatrol(i)
+			hp := f.Progress.HP[0]
+			switch response {
+			case "close":
+				f.Members[0] = e.add(point{Z: p.Opener.VolleyBeyond})
+			case "interrupt":
+				f.stopCast(e)
+			case "outrange":
+				f.Members[0] = e.add(point{Z: -p.Opener.Reach - 1})
+			case "dodge":
+				f.Members[0] = e.add(point{Z: -6})
+			}
+			f.advanceFoe(i, e.Remaining+.01)
+			if response != "wait" && f.Progress.HP[0] != hp {
+				t.Fatal("hit beyond the first splash")
+			}
+			if response != "dodge" && response != "wait" {
+				if liveBlast(e) {
+					t.Fatal("unexpected second throw", e.fieldCast)
+				}
+				return
+			}
+			if response == "wait" && f.Progress.HP[0] >= hp {
+				t.Fatal("unanswered throw missed")
+			}
+			target := f.anchor()
+			second := e.fieldCast
+			if e.Cast != p.FollowUp.Name || e.Remaining != p.FollowUp.Windup || f.frame(false).Enemies[i].CastWarning != p.FollowUp.Warning {
+				t.Fatal("second throw missing", e.fieldCast)
+			}
+			f = reloadOrders(t, f)
+			e = &f.Foes[i]
+			if e.fieldCast != second || (point{e.AOEX, e.AOEZ}) != target {
+				t.Fatal("reload moved the second flask")
+			}
+			hp = f.Progress.HP[0]
+			if response == "dodge" {
+				f.Members[0] = e.point
+			}
+			f.advanceFoe(i, e.Remaining+.01)
+			if liveBlast(e) || (hp > f.Progress.HP[0]) != (response == "wait") {
+				t.Fatal("wrong second splash", hp, f.Progress.HP[0], e.fieldCast)
+			}
+		})
+	}
+}
+
+func TestLanternhookBackLine(t *testing.T) {
+	f := marchingTrio(t)
+	i, e := f.liveFoe("hook_wick")
+	if e == nil {
+		t.Fatal("missing oil yard guard")
+	}
+	s := f.currentPatrol(i).Opener
+	f.Members = [3]point{e.add(point{Z: -3}), e.add(point{Z: -6}), e.add(point{Z: -5})}
+	if f.volleyTarget(e, s) != 1 {
+		t.Fatal("missed the farthest traveler")
+	}
+	f.Members[0] = e.point
+	if f.volleyTarget(e, s) != -1 {
+		t.Fatal("ignored the tank at hand")
+	}
+	f.Progress.HP[0] = 0
+	f.Members[1] = e.add(point{Z: -9})
+	if f.volleyTarget(e, s) != 2 {
+		t.Fatal("downed guard or distant archer prevented the throw")
+	}
+}
+
 func TestLanternhookGuardReturning(t *testing.T) {
 	for _, index := range []int{1, 3} {
 		f := fresh(t)
