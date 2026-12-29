@@ -419,6 +419,36 @@ test("Alden retains at most twelve unused local terrain programs and releases th
   }
 });
 
+test("Vale reuses at most fifteen prepared wheel and mill cover programs after arrival", async () => {
+  const mill = Array.from({ length: 16 }, (_, i) =>
+    fragment + "\nfloat " + (i < 10 ? "m_mill_cut" : "m_millrace") + i + ";");
+  const stages = [fragment, ...mill];
+  const packed = gzipSync(JSON.stringify({
+    blocks: stages.flatMap(stage => [stage, stage + " "]),
+    pairs: stages.map((_, i) => [[2 * i], [2 * i + 1]]),
+  }));
+  for (const origin of ["vale", "alden"]) {
+    const { gl, cache, link, deadlines } = startup({ match: async () => null }, async () => new Response(packed));
+    await cache.start(gl.canvas, engine, pack, "1f".repeat(32), origin);
+    await cache.finish(true);
+    assert.equal(gl.links.length, stages.length);
+    if (origin === "alden") {
+      assert.equal(deadlines.length, 0);
+      assert.equal(gl.programs.size, 0);
+      continue;
+    }
+    assert.equal(gl.programs.size, 15);
+    assert.equal(gl.live.size, 30);
+    assert.equal(link(mill[0], mill[0] + " "), gl.links[1]);
+    assert.equal(link(mill[14], mill[14] + " "), gl.links[15]);
+    assert.notEqual(link(mill[15], mill[15] + " "), gl.links[16]);
+    assert.equal(deadlines[0].ms, 30000);
+    deadlines[0].run();
+    assert.equal(gl.programs.size, 3);
+    assert.equal(gl.live.size, 6);
+  }
+});
+
 test("a fully matched cold seed still saves a local copy for the next visit", async () => {
   const sample = await savedShaders();
   const packed = gzipSync(await sample.response.clone().text());

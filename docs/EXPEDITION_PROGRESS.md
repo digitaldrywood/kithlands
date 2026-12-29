@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Reuse hoof shadows and Old Mill foliage shaders
+
+A [Riverfolk Bay](proofs/expedition-remount-KYgAVeh7/bay.webp) browser replay reduced the level 4 remount peak from 59 to 20 ms and Old Mill approach p95 from 72 to 43 ms. A level 10 crossing still peaked near 157 ms and the initial summon can take over 90 ms. The Vale reuses up to 15 previously prepared shader pairs for 30 seconds. Other arrivals retain the 12-pair limit. All nine mount checks, 18 shader tests, Alden hover, saved arrival and reload passed.
+
 ## December 29 · Dispel the most injured ally first
 
 All 12 legal origin and healer combinations previously cleansed the longer effect on a full-health caster while an injured ally waited. Each now cleanses the injured member first, then itself after the six-second cooldown. Seals use the same health percentage and duration rule. Reloaded profiles, reserves, response delay, visibility checks, urgent heals, curse protection and Fernwick controls passed in headless tests. These are controlled cases, separate from a field run.

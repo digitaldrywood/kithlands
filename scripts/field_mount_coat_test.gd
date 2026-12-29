@@ -61,10 +61,16 @@ func _run() -> void:
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	stage.add_child(camera)
 	preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("283041"))
+	var previous_shade: ShaderMaterial
 	for model in Mount.GAITS:
 		var mount := Mount.new()
 		stage.add_child(mount)
 		assert(mount.setup(model))
+		assert(mount._shade.shader.code == Mount.PATCH)
+		if previous_shade:
+			assert(mount._shade != previous_shade)
+			assert(mount._shade.shader == previous_shade.shader)
+		previous_shade = mount._shade
 		var layers := {}
 		var bounds := AABB()
 		for part: MeshInstance3D in mount.find_children("*", "MeshInstance3D", true, false):

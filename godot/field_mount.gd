@@ -99,6 +99,7 @@ void fragment() {
 }
 """
 static var _release_shader: Shader
+static var _patch_shader: Shader
 
 const PATCH := """
 shader_type spatial;
@@ -636,8 +637,10 @@ func setup(model: String) -> bool:
 	patch.mesh = plane
 	patch.position.y = .041
 	patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_shade.shader = Shader.new()
-	_shade.shader.code = PATCH
+	if _patch_shader == null:
+		_patch_shader = Shader.new()
+		_patch_shader.code = PATCH
+	_shade.shader = _patch_shader
 	patch.material_override = _shade
 	add_child(patch)
 	advance(0., Vector3.ZERO)
