@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Campaign trial · Stable local address
+
+TestPlayTrial20 accepts an optional KITHLANDS_TRIAL_PORT on loopback. Tested TestCopyTrial20 with the earned trio, opened the converted copy, verified 5,020 active and 597 held XP in the first level 15 response and confirmed graceful shutdown. This keeps the player’s regular save separate. The trial remains outside production.
+
 ## December 29 · Mac · First combat warning
 
 The native Mac path prepares the warning ring, portrait and audio over separate approach frames. Two headless comparisons took 26.36 and 26.80 ms of CPU work at first contact, previously 44.58 and 33.76 ms. Later spikes reached 49.68 ms. The seven warning clips matched byte for byte. The headless mix and patrol portrait suites passed, as did browser arrival and reload. This does not establish live Mac frame rate.

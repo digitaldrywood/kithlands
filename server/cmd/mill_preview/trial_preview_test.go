@@ -2,7 +2,8 @@ package main
 
 import (
 	"context"
-	"net/http/httptest"
+	"net"
+	"net/http"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -63,8 +64,24 @@ func TestPlayTrial20(t *testing.T) {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	host := httptest.NewServer(withWeb(h, web))
-	defer host.Close()
-	t.Logf("Private level 20 trial %s", host.URL)
-	<-ctx.Done()
+	port := os.Getenv("KITHLANDS_TRIAL_PORT")
+	if port == "" {
+		port = "0"
+	}
+	listener, err := net.Listen("tcp4", net.JoinHostPort("127.0.0.1", port))
+	if err != nil {
+		t.Fatal(err)
+	}
+	host := &http.Server{Handler: withWeb(h, web)}
+	exited := make(chan error, 1)
+	go func() { exited <- host.Serve(listener) }()
+	t.Logf("Private level 20 trial http://%s", listener.Addr())
+	select {
+	case err := <-exited:
+		t.Fatal(err)
+	case <-ctx.Done():
+		if err := host.Shutdown(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+	}
 }

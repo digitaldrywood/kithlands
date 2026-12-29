@@ -345,7 +345,7 @@ export KITHLANDS_TRIAL_SOURCE="/absolute/path/to/save.json"
 (cd server && GOMAXPROCS=1 nice -n 19 go test -p 1 ./cmd/mill_preview -run '^TestCopyTrial20$' -count=1 -v)
 ```
 
-Copy the folder path printed after “Private trial” into the next command. Open the loopback address printed by the test. Press I and select a hero to compare earned, active and held XP. XP earned above the old cap stays on record while new play advances the copy. Stop with Ctrl+C. Reuse this folder to resume. Never replace your ordinary save with the trial.
+Copy the folder path printed after “Private trial” into the next command. Open the loopback address printed by the test. For a stable local address, set KITHLANDS_TRIAL_PORT to an unused port before launching. Leave it unset to pick a free port. Press I and select a hero to compare earned, active and held XP. XP earned above the old cap stays on record while new play advances the copy. Stop with Ctrl+C. Reuse this folder to resume. Never replace your ordinary save with the trial.
 
 ```sh
 export KITHLANDS_TRIAL_RUN="$KITHLANDS_TRIAL_OUT/trial20-replace-with-printed-suffix"
