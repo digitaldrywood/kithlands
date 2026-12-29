@@ -57,6 +57,9 @@ func pilotChoirShift(p *pilgrimage, dir string, valve int, boss bool, shift int)
 }
 
 func pilotChoirWithDraw(p *pilgrimage, dir string, valve int, boss bool, shift int, atDraw func()) {
+	pilotChoirRoute(p, dir, valve, boss, shift, atDraw, nil)
+}
+func pilotChoirRoute(p *pilgrimage, dir string, valve int, boss bool, shift int, atDraw func(), call func(string)) {
 	c := p.campaign
 	d := c.f.secondToll.coal.Choir
 	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
@@ -102,6 +105,10 @@ func pilotChoirWithDraw(p *pilgrimage, dir string, valve int, boss bool, shift i
 			}
 			if shift == i && i > 0 && n == 0 {
 				pilotTovaCall(p, dir, i, q, s)
+				continue
+			}
+			if i == 3 && n == 0 && call != nil {
+				call(s.Site)
 				continue
 			}
 			if i == 3 && n == 1 {
@@ -213,6 +220,16 @@ func pilotChoirKeeper(p *pilgrimage, site string) {
 	for k := 0; k < 750 && c.f.Marks[choirCall] != 0 && c.wipes == wipes; k++ {
 		if k > 20 && !c.v.Combat && len(c.f.path) == 0 {
 			c.fail("lost Orr")
+		}
+		if c.f.rescuing(e) && liveBlast(e) {
+			if e.CrewBeat == 0 && e.Cast == d.Phases[0].Name && e.Remaining > 1.5 {
+				c.tick("interrupt")
+			} else if exit := c.v.Party[c.f.Leader].DodgeExit; exit != nil {
+				c.input(fieldCommand{Go: true, point: *exit})
+			} else {
+				c.tick("")
+			}
+			continue
 		}
 		c.fight()
 	}
