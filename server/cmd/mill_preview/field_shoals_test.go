@@ -194,6 +194,9 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 				press(1)
 			case packet && i == 6:
 				press(s.Correct)
+			case i == 3 && n == 1:
+				pilotQuietBoards(c)
+				press(s.Correct)
 			case i == 2 && n == 1:
 				if !p.continuous {
 					for _, k := range []int{1, 1, 1} {

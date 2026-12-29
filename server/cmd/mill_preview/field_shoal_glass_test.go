@@ -76,6 +76,9 @@ func checkCask(t *testing.T, dir, src string) {
 				c.fail("missing Den lead")
 			}
 			for n, base := range c.f.secondToll.shoals.Jobs[3].Steps {
+				if n == 1 && c.f.nextBoard() != nil {
+					pilotQuietBoards(c)
+				}
 				mintGuide(p, q.ID, base.Site, true)
 				c.visit(base.Site)
 				card := c.v.Council
@@ -84,12 +87,16 @@ func checkCask(t *testing.T, dir, src string) {
 				}
 				save([]string{"shed", "scale", "bay"}[n])
 				if ordinary {
-					if len(card.Replies) != len(base.Choices) {
+					want := len(base.Choices)
+					if n == 0 {
+						want++
+					}
+					if len(card.Replies) != want || n == 0 && card.Replies[1].Label != c.f.secondToll.shoals.Crossing.Alarm {
 						c.fail("ordinary freight changed")
 					}
 					c.turn("reply:" + card.Replies[base.Correct].ID)
 				} else if n == 0 {
-					if len(card.Replies) != 2 || card.Replies[1].Label != g.Test {
+					if len(card.Replies) != 3 || card.Replies[1].Label != g.Test {
 						c.fail("no glass option")
 					}
 					c.turn("reply:" + card.Replies[1].ID)

@@ -28,7 +28,7 @@ var region
 var _lands: Array = []
 var frontier
 var wilderness
-var noon_boards: MeshInstance3D
+var crossing_boards: MeshInstance3D
 var hud
 const MINT_BED := Vector3(-3.4, 0, 1.55)
 var mill: Node3D
@@ -1678,13 +1678,20 @@ func prepare_ferry(frame: Dictionary) -> void:
 		wilderness.prepare_landing(point(frame.party[int(frame.leader)]))
 
 
-func _show_noon_crossing() -> void:
+func _show_crossing_boards() -> void:
 	var beacon: Dictionary = hud.tracked.get("beacon", {})
-	if beacon.get("id") != "noon_boards":
-		if noon_boards:
-			noon_boards.hide()
+	var quiet: bool = beacon.get("id", "") == "shoal_quiet_boards"
+	if not quiet and beacon.get("id") != "noon_boards":
+		if crossing_boards:
+			crossing_boards.hide()
 		return
-	if not noon_boards:
+	if not crossing_boards:
+		crossing_boards = MeshInstance3D.new()
+		crossing_boards.material_override = region.materials.Craft
+		crossing_boards.visibility_range_end = 38.
+		add_child(crossing_boards)
+	if crossing_boards.name != beacon.id:
+		crossing_boards.name = beacon.id
 		var wood := preload("res://wild_carving.gd").new("noon_boards")
 		for i in range(-2, 3):
 			wood.slab(Vector3(.035 * (i % 2), .07, i * .29), Vector3(1.65, .14, .27), "ad713e" if i % 2 else "d49352")
@@ -1692,15 +1699,17 @@ func _show_noon_crossing() -> void:
 			wood.slab(Vector3(side * .62, .14, 0.), Vector3(.085, .035, 1.44), "ffcf64")
 			for end in [-1., 1.]:
 				wood.beam(Vector3(side * .62, .155, end * .57), Vector3(side * .62, .18, end * .57), .03, "513525")
-		noon_boards = MeshInstance3D.new()
-		noon_boards.mesh = wood.finish()
-		noon_boards.material_override = region.materials.Craft
-		noon_boards.visibility_range_end = 38.
-		add_child(noon_boards)
+		if quiet:
+			for side in [-1., 1.]:
+				for offset in [-.37, .1]:
+					wood.slab(Vector3(side * .205, .152, offset), Vector3(.56, .015, .115), "fff9da", side * .65)
+		crossing_boards.mesh = wood.finish()
+		crossing_boards.rotation.y = PI * .5 if quiet else 0.
+		crossing_boards.scale = Vector3(1.35, 1., 1.42) if quiet else Vector3.ONE
 	var spot := point(beacon)
 	spot.y = region.footing.height(spot)
-	noon_boards.position = spot
-	noon_boards.show()
+	crossing_boards.position = spot
+	crossing_boards.show()
 
 
 func make_marker(site: Dictionary) -> Label3D:
@@ -2070,7 +2079,7 @@ func receive(data: Dictionary) -> void:
 	spirits.refresh(data)
 
 	atlas.tracked = hud.tracked
-	_show_noon_crossing()
+	_show_crossing_boards()
 	atlas.update_state(data)
 	if not enemy_names.is_empty() or not enemy_warnings.is_empty():
 		_place_battle_captions(0.)

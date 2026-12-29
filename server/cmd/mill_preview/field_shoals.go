@@ -66,6 +66,7 @@ type tidalShoals struct {
 
 	Anvil     shoalAnvil
 	Glass     shoalGlass
+	Crossing  shoalBoards
 	Pannier   shoalPannier
 	Yew       rescueYew
 	Muster    patrolMuster
@@ -199,6 +200,9 @@ func (f *fieldSession) checkShoals() error {
 		}
 	}
 	if err := d.Pannier.check(f); err != nil {
+		return err
+	}
+	if err := d.Crossing.check(f); err != nil {
 		return err
 	}
 	if err := d.Glass.check(f); err != nil {
@@ -386,6 +390,11 @@ func (f *fieldSession) shoalDirection(q *journalEntry, pos point) bool {
 		q.via(f.place([3]string{"", shoalPrefix + "shale", shoalPrefix + "cod"}[on]))
 	case on != 0:
 		q.Local = true
+		if on == 2 && q.ID == "shoal_salt" {
+			if b := f.nextBoard(); b != nil {
+				q.Beacon = &fieldSite{ID: "shoal_quiet_boards", Name: b.Name, Kind: "search", Prop: "quest", point: b.point}
+			}
+		}
 	case f.wild.Reach.inside(pos) && to > 0:
 		q.via(f.place(shoalFerry))
 	case f.wild.Reach.inside(pos):
@@ -457,6 +466,13 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 		}
 	case 3:
 		s = d.Glass.step(f, s, n)
+		if n == 1 {
+			if b := f.nextBoard(); b != nil {
+				s.Task = b.Task
+			} else if f.Marks[saltWatch] != 0 {
+				s.Task = d.Crossing.Fight
+			}
+		}
 		if n == 0 {
 			if f.Marks[lostPannier] > 0 {
 				s.Line += " " + d.Pannier.Found
@@ -653,6 +669,10 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 			case 3:
 				if f.Marks[caskSaved] > 0 {
 					q.Coda = d.Glass.Saved
+				} else if f.Marks[quietStride] > 0 {
+					q.Coda = d.Crossing.Safe
+				} else if f.Marks[saltAlarm] != 0 {
+					q.Coda = d.Crossing.Clear
 				}
 			case 4:
 				q.Coda = d.Health[f.shoalIndex(shoalFreight)] + f.supperLead(false)
@@ -817,6 +837,9 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		add("leave", d.Leave)
 		return c
 	}
+	if f.saltCrossingCard(site.ID, c, add) {
+		return c
+	}
 	if f.belayCard(site.ID, c, add) {
 		return c
 	}
@@ -838,6 +861,14 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 	if i >= 0 {
 		s := f.shoalStep(i, n)
 		c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
+		if i == 3 && n == 0 {
+			c.Question = d.Crossing.Choice
+		}
+		if i == 3 && n == 1 && f.sampleHeld() {
+			c.Clue, c.Question = s.Task, ""
+			add("leave", d.Leave)
+			return c
+		}
 		if lane := f.shelterGuard(i, n); lane != nil {
 			c.Clue, c.Question = lane.Threat, ""
 			add("defend:"+lane.Guard, lane.Defend)
@@ -866,6 +897,9 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		}
 		for k, v := range s.Choices {
 			add(f.shoalAnswer(i, n, k, s), v)
+		}
+		if i == 3 && n == 0 {
+			add("alarm", d.Crossing.Alarm)
 		}
 		if reefStop(i, n) {
 			f.reefOptions(i, c, add)
@@ -923,6 +957,10 @@ func (f *fieldSession) litterClear() bool {
 
 func (f *fieldSession) shoalReply(site, verb string) {
 	f.detourHost = ""
+	if verb == "alarm" || verb == "muffle" {
+		f.saltCrossingReply(site, verb)
+		return
+	}
 	if verb == "launch:back" && site == f.secondToll.shoals.Launch.Return.Site && f.Marks[provingRun] == provingOut && f.onLaunch(f.anchor()) && f.near(f.place(site)) {
 		f.launchBack()
 		return
@@ -994,6 +1032,9 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		}
 		return
 	}
+	if i == 3 && n == 1 && f.sampleHeld() {
+		return
+	}
 	if reefStop(i, n) && (verb == "bandage" || verb == "bell") {
 		f.reefReply(i, site, verb)
 		return
@@ -1020,6 +1061,8 @@ func (f *fieldSession) shoalReply(site, verb string) {
 	switch {
 	case i == 0 && n == 0:
 		f.Marks[warrantRoute] = k + 1
+	case i == 3 && n == 0 && k == 0:
+		f.questItem(quietStride, 1)
 	case i == 3 && n == 0 && k == 1:
 		f.questItem(caskTest, 1)
 	case i == 3 && n == 1 && len(s.Choices) == 3 && k == s.Correct:

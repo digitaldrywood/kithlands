@@ -209,7 +209,10 @@ func pilotCaskToLoft(p *pilgrimage) {
 			s := c.f.shoalStep(i, n)
 			mintGuide(p, q.ID, s.Site, true)
 			press := func(k int) { pierChoice(c, s.Site, ":"+c.f.shoalAnswer(i, n, k, s)) }
-			if i == 5 && n == 1 {
+			if i == 3 && n == 1 {
+				pilotQuietBoards(c)
+				press(s.Correct)
+			} else if i == 5 && n == 1 {
 				tone := int(c.f.Seed & 1)
 				press(tone)
 				press(1 - tone)

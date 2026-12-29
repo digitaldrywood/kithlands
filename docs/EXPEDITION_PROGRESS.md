@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · The singing cask · #346
+
+[Ring the bell or follow the chalk](proofs/expedition-chalk-pwUZynkm/chalk.webp) across Shale Bank. In TestReserveQuietBoards the quiet solo crossing took 55.7 simulated seconds. Ringing brought both guards, cost one meal and a corpse run and took 82.3 seconds. The trio finished the fight route in 61.9 seconds with 84% minimum health. Both roads pay the job once. TestQuietBoardRecovery and TestEarnedBoardRecovery covered returning to the boards after a retreat and keeping earlier progress. The first pilot kept walking after reclaiming its body and had to be taught to finish the surviving guard.
+
 ## December 29 · The boiler door · #346
 
 At level 18 a crew can bleed the pipe, fight the pair or leave the door open for a third attacker. [Heat gauge and Coal shovel](proofs/expedition-boiler-wrcpNda0/boiler.webp) show the offer and the interrupt window. TestEarnedBoilerStoker passed all five cases. The actively managed trio kept everyone up in 22.8 simulated seconds. The unattended trio lost Alden and finished in 38.6 seconds. These are encounter probes on earned saves. Both full journeys still need timing on this revision.
