@@ -39,7 +39,7 @@ func pilotSpill(p *pilgrimage, tool, water int) {
 				choice = 1
 			case q.ID == "coal_lining" && n == 0:
 				choice = tool - 1
-			case q.ID == "coal_backburn" && n == 0:
+			case q.ID == "coal_backburn" && n == 0 && !p.continuous:
 				pierChoice(c, s.Site, fmt.Sprintf(":0:%d", 1-s.Correct))
 				if c.f.progress(q) != 0 {
 					c.fail("unsafe burn accepted")

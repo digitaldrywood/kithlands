@@ -15,6 +15,9 @@ func trialCheckpoint(p *pilgrimage, dir string) {
 	if err := c.f.save(p.path); err != nil {
 		c.t.Fatal(err)
 	}
+	if p.continuous {
+		return
+	}
 	g := testGame(c.t)
 	g.chooseFounder = true
 	loaded, err := g.newField(dir, p.path)
@@ -23,9 +26,6 @@ func trialCheckpoint(p *pilgrimage, dir string) {
 	}
 	if c.f.Members != loaded.Members || c.f.Progress.XP != loaded.Progress.XP || c.f.Gold != loaded.Gold || !maps.Equal(c.f.Marks, loaded.Marks) || !maps.Equal(c.f.Masteries, loaded.Masteries) || !maps.Equal(c.f.Goods, loaded.Goods) || !slices.Equal(c.f.Equipment, loaded.Equipment) {
 		c.fail("lost band progress")
-	}
-	if p.continuous {
-		return
 	}
 	c.f = loaded
 	c.v = c.f.step(fieldCommand{Init: true}, time.Unix(1, 0))
@@ -55,7 +55,7 @@ func pilotYardReturns(p *pilgrimage, dir string, skilled bool, limit int, stopBe
 		if c.v.Level < q.Level {
 			c.fail(fmt.Sprintf("underlevel %s with %d XP", q.ID, c.f.Progress.XP))
 		}
-		p.visit("coal_bay")
+		p.bunk("coal_bay")
 		c.acceptQuest(q.ID)
 		for n := range j.Steps {
 			if n < c.f.progress(q) {
@@ -83,12 +83,12 @@ func pilotYardReturns(p *pilgrimage, dir string, skilled bool, limit int, stopBe
 			if i == 3 && n == 2 && c.v.Party[0].HP*2 < c.v.Party[0].MaxHP && c.f.count(d.Pay[0]) > 0 {
 				pilotConsume(c, d.Pay[0])
 			} else if i == 3 && n > 0 && n < 3 || i == 2 && n == 2 && c.v.Party[0].HP*2 < c.v.Party[0].MaxHP {
-				p.visit("coal_dorm")
+				p.bunk("coal_dorm")
 			}
 			if stopBeforeKite && i == 3 && n == 2 {
 				return
 			}
-			if len(s.Choices) == 2 {
+			if !p.continuous && len(s.Choices) == 2 {
 				pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, 1-s.Correct))
 				if c.f.progress(q) != n {
 					c.fail("unsafe load advanced")
@@ -106,7 +106,7 @@ func pilotYardReturns(p *pilgrimage, dir string, skilled bool, limit int, stopBe
 			beforeReturn(q)
 		}
 		if i >= 2 && c.v.Party[0].HP*2 < c.v.Party[0].MaxHP {
-			p.visit("coal_dorm")
+			p.bunk("coal_dorm")
 		}
 		coalGuide(p, q, q.NPC, true)
 		c.visit(q.NPC)

@@ -18,14 +18,14 @@ func pilotFlock(p *pilgrimage, hunt bool, cuffs string) {
 	d := c.f.secondToll.coal.Meadow
 	coalGuide(p, d.Jobs[0].Quest, coalTram, false)
 	pierChoice(c, coalTram, ":out")
-	p.visit("coal_camp")
+	p.bunk("coal_camp")
 	for i := range d.Jobs {
 		j := &d.Jobs[i]
 		q := j.Quest
 		if c.v.Level < q.Level {
 			c.fail("cannot reach " + q.ID)
 		}
-		p.visit("coal_fold")
+		p.bunk("coal_fold")
 		c.acceptQuest(q.ID)
 		for n := 0; n < q.Goal; n++ {
 			s := c.f.flockStep(j, n, "")
@@ -33,11 +33,15 @@ func pilotFlock(p *pilgrimage, hunt bool, cuffs string) {
 			if i == 0 {
 				s = j.Steps[[]int{2, 1, 0}[n]]
 				pierChoice(c, s.Site, fmt.Sprintf(":%d:0", n))
-				c.turn(fmt.Sprintf("reply:toll:%s:%d:0", s.Site, n))
+				if !p.continuous {
+					c.turn(fmt.Sprintf("reply:toll:%s:%d:0", s.Site, n))
+				}
 			} else if i == 2 && n == 1 {
-				pierChoice(c, s.Site, fmt.Sprintf(":1:%d", 1-s.Correct))
-				if c.f.Marks[flockCall] != 0 {
-					c.fail("accepted wrong whistle")
+				if !p.continuous {
+					pierChoice(c, s.Site, fmt.Sprintf(":1:%d", 1-s.Correct))
+					if c.f.Marks[flockCall] != 0 {
+						c.fail("accepted wrong whistle")
+					}
 				}
 				for k, tone := range d.Calls[int(c.f.Seed&1)] {
 					pierChoice(c, s.Site, fmt.Sprintf(":1:%d", tone))
@@ -75,11 +79,11 @@ func pilotFlock(p *pilgrimage, hunt bool, cuffs string) {
 				}
 			} else {
 				choice := s.Correct
-				if i == 4 && n == 0 {
+				if i == 4 && n == 0 && (hunt || !p.continuous) {
 					choice = 1
 				}
 				pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, choice))
-				if i == 4 && n == 0 && !hunt {
+				if i == 4 && n == 0 && !hunt && !p.continuous {
 					pierChoice(c, s.Site, ":1:0")
 				}
 			}

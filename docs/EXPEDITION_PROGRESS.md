@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Level 15–20 · Separate direct travel from planned rest stops
+
+Ten uninterrupted automated routes passed on earned copies with final reload checks. See docs/proofs/expedition-route-times-VCdcE9Is/times.csv for level crossings. Solo starts at 14 and sets the timer to zero at 15. The trio starts at 15 with 597 XP in reserve, so the first recorded crossing is 16. From 15 to 20 the solo Islands path took 1,149.2 simulated seconds without smithing versus 1,533.1 for Orchard. Removing unnecessary bunk visits brought the trio to 974.3 and 1,273.9 seconds respectively. Totals stop at 20 before the final return. The routes are much shorter than the intended progression budget. Island variants passed again on the integrated branch. The combined Orchard and direct route rerun is in progress. No public cap change.
+
 ## December 29 · Play clock · Time first encounters and recovery locally
 
 An opt-in run records first combat, kill, quest hand-in, supply use and wipe once per adventure session. Events use the same active-time estimate as the existing intervals. They exclude long pauses and never record raw commands. The browser ration test recorded a supply event at zero because Eat was the first command seen by the server. It removed one ration and started recovery. Scripted timing tests passed, including cumulative time across a level change and a new session. No human playtime is claimed.

@@ -247,7 +247,46 @@ func TestPatrolReturns(t *testing.T) {
 	}
 }
 
-func TestReserveOrchard(t *testing.T) {
+func (p *pilgrimage) bunk(id string) {
+	if !p.skipBunks {
+		p.visit(id)
+	}
+}
+
+func TestDirectTrio(t *testing.T) {
+	root := os.Getenv("KITHLANDS_RESERVE_DIR")
+	if root == "" {
+		t.Skip("requires an earned post-Mint trio183.json")
+	}
+	dir := trialBandDir(t)
+	for _, road := range []string{"orchard", "islands"} {
+		t.Run(road, func(t *testing.T) {
+			p, hold := reservePilot(t, filepath.Join(root, "trio183.json"), dir)
+			p.continuous, p.skipBunks = true, true
+			f := p.f
+			if f.Progress.Size != 3 || p.v.Level != 15 || !f.done("salt_wages") || f.done(shoalPass) || f.done("coal_wind") {
+				t.Fatal("expected post-Mint trio")
+			}
+			start := f.Elapsed
+			if road == "islands" {
+				pilotShoals(p, dir, 1)
+				pilotLightship(p, dir, 1)
+			} else {
+				orchardPassage(p, dir, 1, hold)
+			}
+			if p.f != f || p.v.Level != 20 || p.wipes != 0 {
+				p.fail("incomplete direct route")
+			}
+			t.Logf("Direct %s %.1fs combat=%.1fs encounters=%d kills=%d low=%d%% downs=%d wipes=%d rests=%d HP restored=%d", road, f.Elapsed-start, float64(p.combat)*fieldPulse.Seconds(), p.encounters, p.kills, p.low, p.downs, p.wipes, p.budget.rests, p.budget.hp)
+			p.continuous = false
+			p.checkpoint("Direct final reload")
+		})
+	}
+}
+
+func TestReserveOrchard(t *testing.T)    { reserveOrchard(t, false) }
+func TestContinuousOrchard(t *testing.T) { reserveOrchard(t, true) }
+func reserveOrchard(t *testing.T, continuous bool) {
 	root := os.Getenv("KITHLANDS_RESERVE_DIR")
 	if root == "" {
 		t.Skip("set KITHLANDS_RESERVE_DIR to the solo183.json and trio183.json directory")
@@ -256,22 +295,13 @@ func TestReserveOrchard(t *testing.T) {
 	for side, name := range []string{"solo", "trio"} {
 		t.Run(name, func(t *testing.T) {
 			p, hold := reservePilot(t, filepath.Join(root, name+"183.json"), dir)
-			if p.f.Progress.Size != 1+side*2 || !p.f.done("salt_wages") || p.f.done("coal_wind") {
+			p.continuous = continuous
+			initial := p.f
+			if p.f.Progress.Size != 1+side*2 || !p.f.done("salt_wages") || p.f.done("coal_wind") || p.v.Level > 15 {
 				t.Fatal("expected post-Mint founder before Orchard")
 			}
-			party := side == 1
 			start, xp := p.f.Elapsed, p.f.Progress.XP
-			approachYard(p, side)
-			reserveGear(p, hold)
-			pilotYard(p, dir, false, 4)
-			pilotSounding(p, dir, party)
-			reserveGear(p, hold)
-			pilotKilnChoir(p, dir, side+1, party)
-			pierChoice(p.campaign, coalHome, ":back")
-			p.route("salt_back", "sun_back", "camp")
-			p.campFit()
-			p.checkpoint("Orchard return")
-			reserveGear(p, hold)
+			orchardPassage(p, dir, side, hold)
 			if p.v.Level != 20 || p.wipes != 0 || p.f.Progress.XP+p.f.XPCredit < p.f.rules.Levels[19] {
 				p.fail("missed trial Orchard return")
 			}
@@ -282,9 +312,32 @@ func TestReserveOrchard(t *testing.T) {
 					t.Fatal("unworn trial gear", id, gear)
 				}
 			}
+			if continuous {
+				if p.f != initial {
+					p.fail("replaced Orchard session")
+				}
+				t.Logf("Continuous Orchard %s %.1fs combat=%.1fs encounters=%d kills=%d low=%d%% downs=%d wipes=%d rests=%d HP restored=%d", name, p.f.Elapsed-start, float64(p.combat)*fieldPulse.Seconds(), p.encounters, p.kills, p.low, p.downs, p.wipes, p.budget.rests, p.budget.hp)
+				p.continuous = false
+				p.checkpoint("Orchard final reload")
+			}
 			t.Logf("Orchard return %.1fs earned %d lifetime %d credit %d low HP %d%% downs %d", p.f.Elapsed-start, p.f.Progress.XP-xp, p.f.Progress.XP+hold.Company, p.f.XPCredit+hold.Credit, p.low, p.downs)
 		})
 	}
+}
+
+func orchardPassage(p *pilgrimage, dir string, side int, hold bandReserve) {
+	party := side == 1
+	approachYard(p, side)
+	reserveGear(p, hold)
+	pilotYard(p, dir, false, 4)
+	pilotSounding(p, dir, party)
+	reserveGear(p, hold)
+	pilotKilnChoir(p, dir, side+1, party)
+	pierChoice(p.campaign, coalHome, ":back")
+	p.route("salt_back", "sun_back", "camp")
+	p.campFit()
+	p.checkpoint("Orchard return")
+	reserveGear(p, hold)
 }
 
 func approachYard(p *pilgrimage, side int) {

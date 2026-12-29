@@ -64,7 +64,7 @@ func pilotKilnChoir(p *pilgrimage, dir string, valve int, boss bool) {
 			pierChoice(c, choirHoist, ":sink")
 		}
 		if i > 0 {
-			p.visit("choir_bunk")
+			p.bunk("choir_bunk")
 		}
 		c.acceptQuest(q.ID)
 		if i == 0 {
@@ -83,7 +83,7 @@ func pilotKilnChoir(p *pilgrimage, dir string, valve int, boss bool) {
 			if i == 4 && n == 0 {
 				choice = valve - 1
 			}
-			if i == 0 && n == 1 {
+			if i == 0 && n == 1 && !p.continuous {
 				pierChoice(c, s.Site, ":1:0")
 				if c.f.progress(q) != 1 {
 					c.fail("bad draught")
@@ -91,7 +91,7 @@ func pilotKilnChoir(p *pilgrimage, dir string, valve int, boss bool) {
 			}
 			if i == 2 && n == 2 {
 				trialCheckpoint(p, dir)
-				if !boss {
+				if !boss && !p.continuous {
 					for k := 0; k < 400 && c.f.choirTime() > 0; k++ {
 						c.turn("")
 					}

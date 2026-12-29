@@ -397,6 +397,9 @@ func (p *pilgrimage) checkpoint(label string) {
 	}
 	p.bytes = max(p.bytes, info.Size())
 	p.saves++
+	if p.continuous {
+		return
+	}
 	begin = time.Now()
 	g := testGame(p.t)
 	g.chooseFounder = true
@@ -422,9 +425,6 @@ func (p *pilgrimage) checkpoint(label string) {
 	}
 	if a.Rescue.Index != b.Rescue.Index || a.Rescue.Ready != b.Rescue.Ready || a.Rescue.Active != b.Rescue.Active || a.Rescue.Clears != b.Rescue.Clears || !maps.Equal(a.Rescue.Secured, b.Rescue.Secured) {
 		p.t.Fatal(label, "lost rescue")
-	}
-	if p.continuous {
-		return
 	}
 	p.f = b
 	p.v = b.step(fieldCommand{Init: true}, time.Unix(1, 0))

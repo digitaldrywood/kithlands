@@ -42,7 +42,7 @@ func pilotCoal(p *pilgrimage, hunt bool, side, limit int) {
 			c.fail("underlevel " + q.ID)
 		}
 		if i > 0 {
-			p.visit("coal_camp")
+			p.bunk("coal_camp")
 		}
 		c.acceptQuest(q.ID)
 		for n := 0; n < 2; n++ {
@@ -79,20 +79,20 @@ func pilotCoal(p *pilgrimage, hunt bool, side, limit int) {
 				break
 			}
 			choice := s.Correct
-			if i == 1 && n == 0 {
+			if i == 1 && n == 0 && (hunt || !p.continuous) {
 				choice = 1
 			}
 			if i == 2 && n == 0 {
 				choice = side - 1
 			}
-			if i == 0 && n == 0 {
+			if i == 0 && n == 0 && !p.continuous {
 				pierChoice(c, s.Site, ":0:1")
 				if c.f.progress(q) != 0 {
 					c.fail("wrong wind accepted")
 				}
 			}
 			pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, choice))
-			if i == 1 && n == 0 && !hunt {
+			if i == 1 && n == 0 && !hunt && !p.continuous {
 				pierChoice(c, s.Site, ":1:0")
 			}
 			if n == 0 {

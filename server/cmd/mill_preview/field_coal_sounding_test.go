@@ -23,7 +23,7 @@ func pilotSounding(p *pilgrimage, dir string, boss bool) {
 		if c.v.Level < q.Level {
 			c.fail(fmt.Sprintf("underlevel %s at %d XP", q.ID, c.f.Progress.XP))
 		}
-		p.visit("sow_camp")
+		p.bunk("sow_camp")
 		c.acceptQuest(q.ID)
 		for n := range j.Steps {
 			if n < c.f.progress(q) {
@@ -36,11 +36,11 @@ func pilotSounding(p *pilgrimage, dir string, boss bool) {
 				continue
 			}
 			k := s.Correct
-			if i == 3 && n == 0 {
+			if i == 3 && n == 0 && (boss || !p.continuous) {
 				k = 1
 			}
 			pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, k))
-			if i == 3 && n == 0 && !boss {
+			if i == 3 && n == 0 && !boss && !p.continuous {
 				pierChoice(c, j.Reverse[0].Site, ":1:0")
 				trialCheckpoint(p, dir)
 				if c.f.foe(sowBoss) == nil {
@@ -51,7 +51,7 @@ func pilotSounding(p *pilgrimage, dir string, boss bool) {
 				if c.f.foe(sowBoss) != nil {
 					c.fail("sow remains")
 				}
-				p.visit("sow_camp")
+				p.bunk("sow_camp")
 			}
 			if c.f.progress(q) != n+1 || c.wipes != wipes {
 				c.fail("station " + s.Site)
@@ -81,7 +81,9 @@ func pilotSounding(p *pilgrimage, dir string, boss bool) {
 	id := d.Stock[k-1]
 	stock := c.f.count(id)
 	pierChoice(c, sowDoor, ":collect")
-	c.turn("reply:toll:" + sowDoor + ":collect")
+	if !p.continuous {
+		c.turn("reply:toll:" + sowDoor + ":collect")
+	}
 	trialCheckpoint(p, dir)
 	pierChoice(c, sowDoor, ":leave")
 	if c.f.count(id) != stock+1 || c.f.Marks[sowShift] <= int(c.f.Elapsed) {
