@@ -791,6 +791,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		}
 		frame.CoalKid = f.Marks[flockKid]
 		frame.CoalWater = f.Marks[coalWater]
+		frame.CoalLevel = f.Marks[coalLevel]
 		if f.secondToll.coal.relief != nil && f.done(coalCradleQuest) {
 			frame.CoalCradle = f.Marks[coalCradle]
 		}

@@ -130,11 +130,26 @@ func TestLeatPumpAndStall(t *testing.T) {
 	if f.Marks[coalLevel] != 0 || f.Progress.Message != f.secondToll.coal.Spill.Low {
 		t.Fatal("empty pump bled")
 	}
-	for range 5 {
-		f.reply(action + "0")
+	for _, want := range []int{2, 4, 6, 8, 0} {
+		if got := pulse(f, fieldCommand{Action: action + "0"}).CoalLevel; got != want {
+			t.Fatalf("pump read %d, want %d", got, want)
+		}
 	}
 	if f.Marks[coalLevel] != 0 || f.progress(j.Quest) != 0 || f.Progress.Message != f.secondToll.coal.Spill.High || f.tollCard() == nil {
 		t.Fatal("overflow jammed pump")
+	}
+	for _, want := range []int{2, 4, 6, 8, 5} {
+		lever := "0"
+		if want == 5 {
+			lever = "1"
+		}
+		if got := pulse(f, fieldCommand{Action: action + lever}).CoalLevel; got != want {
+			t.Fatalf("pump read %d, want %d", got, want)
+		}
+	}
+	f = reloadOrders(t, f)
+	if got := pulse(f, fieldCommand{}).CoalLevel; got != 5 {
+		t.Fatal("lost pump level after reload", got)
 	}
 	f.warp(f.place(coalStall).point)
 	buy := "reply:toll:" + coalStall + ":buy"

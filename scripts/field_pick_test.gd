@@ -78,6 +78,22 @@ func _test_orchard(camera: Camera3D) -> void:
 			var air := camera.unproject_position(base + Vector3(.8, 2.35, -.75))
 			if key == "vane":
 				assert(Pick.station(camera, air, road.station_meshes, [id], base) == "")
+	var pump := "toll_pier_coal_leat_feed"
+	var pump_base := Vector3(0., .4, 1100.)
+	const Orchard := preload("res://wild_coal.gd")
+	Orchard.place(road, {"id": pump, "x": pump_base.x, "z": pump_base.z})
+	camera.position = pump_base + Vector3(0., 5., 10.)
+	camera.look_at(pump_base + Vector3.UP * 2.)
+	var glass := camera.unproject_position(pump_base + Vector3(0., 2., -.34))
+	assert(Pick.station(camera, glass, road.station_meshes, [pump], pump_base) == pump)
+	for level in [0, 2, 4, 6, 8, 0, 5]:
+		Orchard.refresh(road, {"coal_level": level} if level else {})
+		var lit := 0
+		for row in road.get_meta("leat_effects"):
+			if row[0].visible:
+				lit += 1
+				assert(row[2] == level)
+		assert(lit == (1 if level else 0))
 	road.free()
 
 

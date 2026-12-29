@@ -175,7 +175,7 @@ static func place(land, site: Dictionary) -> void:
 		_flock(land, c, at, key.trim_prefix("flock_"))
 		return
 	if key.begins_with("leat_"):
-		_leat(land, c, at, key.trim_prefix("leat_"))
+		land.station_meshes[site.id] = _leat(land, c, at, key.trim_prefix("leat_"))
 		return
 	match key:
 		"tram", "home":
@@ -373,7 +373,7 @@ static func refresh(land, data: Dictionary) -> void:
 		row[0].visible = int(data.get(row[1], 0)) == row[2]
 
 
-static func _leat(land, c, at: Vector3, key: String) -> void:
+static func _leat(land, c, at: Vector3, key: String) -> MeshInstance3D:
 	var axis := Vector3(0., 0., -.8)
 	match key:
 		"feed":
@@ -386,8 +386,7 @@ static func _leat(land, c, at: Vector3, key: String) -> void:
 				c.beam(foot + Vector3.UP * 3., foot + Vector3.UP * 4.2, .13, SOOT)
 				for y in 4:
 					c.beam(foot + Vector3.UP * .76 * y, foot + Vector3.UP * (.76 * y + .12), .74, SOOT)
-			for i in 9:
-				c.slab(Vector3(0., .76 + .239 * i, -.62), Vector3(.53 if i == 5 else .28, .182, .45), LIME if i == 5 else GLASS[i % 4])
+			_sight_glass(land, c, at)
 		"gate":
 			for side in [-1., 1.]:
 				var foot := Vector3(1.1 * side, 0., -.86)
@@ -440,7 +439,24 @@ static func _leat(land, c, at: Vector3, key: String) -> void:
 			for i in 9:
 				c.beam(Vector3((i - 4) * .21, .89, -1.32), Vector3((i - 4) * .21, .89, -.43), .057, SOOT)
 			c.crag(axis + Vector3.UP * .71, Vector3(.66, .62, .59), [LIME, BRICK[3]])
-	Salt.add(land, c, at)
+	return Salt.add(land, c, at)
+
+
+static func _sight_glass(land, c, at: Vector3) -> void:
+	const BASE := .94
+	const STEP := .27
+	var axis := Vector3(0., BASE, -.34)
+	c.slab(axis + Vector3.UP * (4. * STEP), Vector3(.36, STEP * 8., .36), "1c292f")
+	for y in [0., 8. * STEP]:
+		c.slab(axis + Vector3.UP * y, Vector3(.56, .09, .56), COPPER)
+	for i in range(1, 9):
+		var line := axis + Vector3.UP * (STEP * i)
+		c.slab(line, Vector3(.74 if i == 5 else .52, .06 if i == 5 else .025, .52), LIME if i == 5 else COPPER)
+		var water := Carving.new("pump_water_" + str(i))
+		for row in i:
+			var center := axis + Vector3.UP * (STEP * (row + .5))
+			water.slab(center, Vector3(.42, STEP - .035, .42), "85f4ed" if row == i - 1 else "299ec0")
+		_effect(land, water, at, "coal_level", i)
 
 
 static func _kid(land, at: Vector3, stage: int) -> void:

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Five on the glass · #346
+
+The [pump now shows each confirmed water level](proofs/expedition-leat-gCjVPX72/leat.webp). In headless Chrome four quick pulls reached eight, overflow cleared the glass, a reload preserved four and the next two fills and a bleed solved at five. TestLeatPumpAndStall, TestGrovewalkLift and the projected picking checks passed.
+
 ## December 29 · Hartwood’s eastern hive · #354
 
 Stay within 2.5 m of the raider or interrupt the first throw to protect the back line. The [warning in Chrome](proofs/expedition-hive-p18cPzV1/hive.webp) names both options. The paired level 5 trio reached 23% minimum health if both throws landed. Earned solo Brin and Mira finished at 88% and 81%, matching their baselines. TestEastHiveVolley, TestHind, TestHindHunter, TestHindHiveCrossing and TestFogReattempt passed.

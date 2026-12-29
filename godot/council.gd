@@ -137,7 +137,13 @@ func refresh(data: Dictionary) -> void:
 	if card == update and sheet.hero_level == level:
 		_lever()
 		return
-	if pending_topic and update.get("selected", "") == pending_topic:
+	var pump_ack: bool = (
+		pending > 0 and not update.replies.is_empty()
+		and card.get("replies") == update.replies
+		and str(update.replies[0].id).begins_with("toll:toll_pier_coal_leat_feed:")
+		and card.get("question") != update.get("question")
+	)
+	if pump_ack or (pending_topic and update.get("selected", "") == pending_topic):
 		pending_topic = ""
 		pending = 0.
 		set_process(false)
