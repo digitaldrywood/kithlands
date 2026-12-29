@@ -371,6 +371,9 @@ func TestProfileLiveThreat(t *testing.T) {
 	check(tank, "80")
 	check(striker, "100")
 	f.Shield = 1
+	check(tank, "80")
+	check(striker, "100")
+	e.TauntUntil = f.Elapsed + f.Shield
 	check(tank, "100")
 	check(striker, "3")
 	f.Shield = 0

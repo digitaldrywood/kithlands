@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Bulwark · only challenge enemies in range
+
+Bulwark catches attackers fighting the group within eight metres at the moment of the cast. Shield protection alone cannot redirect a distant enemy or a late arrival. The HUD and automated tank use the same rule. In the scripted 28-pull replay, forced targeting fell from 23.2 to 11.5 seconds. Rook drew attention for 19.4 seconds instead of 7.8. Minimum health remained 67% without food, water or camp. Reload checks cover an active challenge, partial expiry and an older shield-only save. [Browser verification](proofs/expedition-guard-JhKRom5S/challenge.webp) shows the range and protection during Iron rake. The first local build lost shared compiler cache files. A clean isolated cache passed the combat and navigation checks.
+
 ## December 28 · Workshop · ready recipes first
 
 The Here tab led with a weaving recipe an herbalist could not make. [The revised station list](proofs/expedition-craft-2zJJVHbO/station.webp) keeps lesson steps first and puts usable recipes ahead of those with ingredients but unmet requirements. Ready and Stocked now have distinct labels. Headless Godot list checks and two browser workshop visits passed.

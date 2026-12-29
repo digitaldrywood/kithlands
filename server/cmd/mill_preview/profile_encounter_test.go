@@ -121,7 +121,7 @@ func TestDefensiveThreatBoundaries(t *testing.T) {
 }
 
 func TestGuardBackLineAfterHandoff(t *testing.T) {
-	for _, mode := range []string{"normal", "boss", "dps", "healthy", "far", "idle", "stunned", "dead", "hold", "spent", "empty", "disabled", "manual", "shielded", "stranded"} {
+	for _, mode := range []string{"normal", "boss", "dps", "healthy", "far", "idle", "stunned", "dead", "hold", "spent", "empty", "disabled", "manual", "shielded", "taunted", "stranded"} {
 		t.Run(mode, func(t *testing.T) {
 			f, focus := profileParty(t)
 			f.mesh = makeMesh([]fieldRect{{point: focus.point, W: 40, D: 40}}, nil)
@@ -159,6 +159,9 @@ func TestGuardBackLineAfterHandoff(t *testing.T) {
 				p.Moves = []string{"interrupt", "slash"}
 			case "shielded":
 				f.Shield = 1
+			case "taunted":
+				f.Shield = 1
+				add.TauntUntil = f.Elapsed + f.Shield
 			case "stranded":
 				f.Members[tank] = focus.add(point{X: -10})
 			}
@@ -171,7 +174,7 @@ func TestGuardBackLineAfterHandoff(t *testing.T) {
 			}
 			before := f.Shield
 			f.assist(.1, focus)
-			want := mode == "normal" || mode == "boss" || mode == "dps"
+			want := mode == "normal" || mode == "boss" || mode == "dps" || mode == "shielded"
 			if (f.Shield > before) != want || f.Target != focus.ID {
 				t.Fatal("unexpected guard or changed focus", mode, f.Shield, f.Target, f.decisions, f.Members)
 			}

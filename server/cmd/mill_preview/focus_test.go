@@ -460,6 +460,7 @@ func TestFocusThreatWarning(t *testing.T) {
 	e.Threat[2] = 101
 	check("2", "0", 99)
 	f.Shield = 1
+	e.TauntUntil = f.Elapsed + f.Shield
 	check("0", "", 0)
 	f.Shield = 0
 	e.Remaining = 1
@@ -480,6 +481,7 @@ func TestFocusAfterGuard(t *testing.T) {
 	e.point = f.anchor()
 	f.Members[1], f.Members[2] = e.point, e.point
 	f.Target, e.Chasing, f.Shield = e.ID, true, 2
+	e.TauntUntil = f.Elapsed + f.Shield
 	e.Threat[0], e.Threat[1], e.Threat[2] = 100-tankThreat, 100, 101
 	check := func(want string) {
 		t.Helper()
@@ -535,6 +537,7 @@ func TestFocusPursuit(t *testing.T) {
 	e.Threat[1] = 90
 	check("1")
 	f.Shield = 1
+	e.TauntUntil = f.Elapsed + f.Shield
 	check("0")
 	f.Shield = 0
 	e.Remaining = 1

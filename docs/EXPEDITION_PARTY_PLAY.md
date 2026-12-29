@@ -34,6 +34,8 @@ Companions look for visible, living enemies already in combat within eight metre
 
 **Healing under pressure.** If the tank finishes your target while another enemy attacks, the healer can still act on that same combat tick. A healer following a saved profile uses the same health threshold for basic healing in combat even when the enemy moves out of reach. Between fights, the healer can top up allies. A manually ordered Mend keeps that healer busy until the channel finishes, including when you take over or switch away. Other heroes remain free to act.
 
+**Time Bulwark for the pull.** Wait until the attackers you want to draw are fighting your party and within eight metres of the tank. Bulwark holds their attention even if they move farther away. Late arrivals can still chase a healer through the shield. Watch the target frame to see who takes over when the taunt ends.
+
 **Watch for new enemies.** Avoid aggro checks threat separately for each enemy. If a new enemy joins during an automatic chained shot, the paid first shot still lands on a valid target. The extra hit is skipped if it would break the threat limit. A downed tank’s old threat gives no protection. Directly ordering the shot leaves that decision to you.
 
 ## Evidence and limits · December 12, 2026

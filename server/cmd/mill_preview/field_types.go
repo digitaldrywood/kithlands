@@ -620,6 +620,7 @@ type fieldFrame struct {
 }
 
 type foeState struct {
+	TauntUntil  float64       `json:"taunt_until,omitempty"`
 	BraceSpent  bool          `json:"brace_spent,omitempty"`
 	Muster      string        `json:"muster,omitempty"`
 	Trial       *eliteAttempt `json:"trial,omitempty"`

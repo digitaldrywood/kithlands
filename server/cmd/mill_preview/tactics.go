@@ -255,7 +255,7 @@ func (f *fieldSession) shouldAssist(move tacticMove, skill fieldSkill, enemy *fo
 			if f.guardNeeded(e, skill) && (e.Radius <= 0 || f.forecastGuard(e, f.guardDuration(skill.Owner), 0).survivors > 0) {
 				return true
 			}
-			if !custom || f.Shield > 0 || !f.inChallengeReach(e, skill.Owner) {
+			if !custom || !f.inChallengeReach(e, skill.Owner) || f.tauntLeft(e) > 0 {
 				continue
 			}
 			victim := f.pursuitVictim(e)

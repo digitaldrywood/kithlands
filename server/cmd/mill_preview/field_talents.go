@@ -843,7 +843,7 @@ func (f *fieldSession) trainedSkill(s fieldSkill) fieldSkill {
 func (f *fieldSession) trainedValues(s fieldSkill) fieldSkill {
 	i := s.Owner
 	if s.ID == "guard" {
-		s.Description = fmt.Sprintf("Hold nearby foes’ attention and block 75%% of damage for %gs. Protect everyone at level 4 with three heroes.", f.guardDuration(i))
+		s.Description = fmt.Sprintf("Hold attackers within 8 m and block 75%% of damage for %gs. Protect everyone at level 4 with three heroes.", f.guardDuration(i))
 	}
 	if s.ID == "interrupt" {
 		s.Description = fmt.Sprintf("Solo heroes and tanks stop a cast and stun for %gs, or %gs against enraged foes.", f.dazeDuration(i, false), f.dazeDuration(i, true))
@@ -994,12 +994,24 @@ func (f *fieldSession) challenge() {
 	if i < 0 {
 		return
 	}
+	until := f.Elapsed + min(f.Shield, f.guardDuration(i))
 	for j := range f.Foes {
 		e := &f.Foes[j]
 		if f.inChallengeReach(e, i) {
 			e.applyChallenge(i)
+			e.TauntUntil = until
 		}
 	}
+}
+
+func (f *fieldSession) tauntLeft(e *foeState) float64 {
+	if e.TauntUntil <= f.Elapsed+impactTolerance || !e.Chasing || e.Returning {
+		return 0
+	}
+	if owner := f.roleIndex(tank); owner < 0 || f.Progress.HP[owner] <= 0 {
+		return 0
+	}
+	return min(f.Shield, e.TauntUntil-f.Elapsed)
 }
 
 const tankThreat = 22
@@ -1060,21 +1072,21 @@ func (f *fieldSession) threatTarget(e *foeState, dt float64) int {
 	if dt > 0 {
 		e.decayThreat(dt)
 	}
-	return f.leadingThreat(e, f.Shield > 0)
+	return f.leadingThreat(e, f.tauntLeft(e) > 0)
 }
 
-func threatScore(e *foeState, i, front int, shielded bool) float64 {
+func threatScore(e *foeState, i, front int, taunted bool) float64 {
 	score := e.Threat[i]
 	if i == front {
 		score += tankThreat
-		if shielded {
+		if taunted {
 			score += 1000
 		}
 	}
 	return score
 }
 
-func (f *fieldSession) leadingThreat(e *foeState, shielded bool) int {
+func (f *fieldSession) leadingThreat(e *foeState, taunted bool) int {
 	victim := f.Leader
 	best := -1.0
 	front := f.frontliner()
@@ -1082,7 +1094,7 @@ func (f *fieldSession) leadingThreat(e *foeState, shielded bool) int {
 		if !f.threatCandidate(e, i) {
 			continue
 		}
-		score := threatScore(e, i, front, shielded)
+		score := threatScore(e, i, front, taunted)
 		if score > best {
 			best = score
 			victim = i

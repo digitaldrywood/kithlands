@@ -22,6 +22,7 @@ func TestProtectPartyHandoff(t *testing.T) {
 	b.Threat[healer] = 25
 	b.X += 1.5
 	f.Shield = 2
+	b.TauntUntil = f.Elapsed + f.Shield
 	if f.threatTarget(b, 0) != tank || f.priorityTarget(tank, focus) != b || f.priorityInReach(tank, focus, true) != b || f.Target != focus.ID {
 		t.Fatal("shield masked exposed healer or changed focus")
 	}

@@ -700,6 +700,7 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	e.Status = "Defeated"
 	e.Respawn = spec.Respawn
 	e.Chasing = false
+	e.TauntUntil = 0
 	e.endWindup()
 	if f.Target == e.ID {
 		f.Target = ""
@@ -886,6 +887,7 @@ func (f *fieldSession) healValue(source, target, amount int, balance *talentFrac
 }
 
 func (e *foeState) disengage() {
+	e.TauntUntil = 0
 	e.BraceSpent = false
 	e.Muster = ""
 	e.Trial = nil

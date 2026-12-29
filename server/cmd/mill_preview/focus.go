@@ -179,7 +179,7 @@ func (f *fieldSession) pursuitVictim(e *foeState) int {
 	if !e.Chasing || e.HP <= 0 || e.Returning || e.Remaining > 0 || e.Stun > 0 {
 		return -1
 	}
-	i := f.leadingThreat(e, f.Shield > 0)
+	i := f.leadingThreat(e, f.tauntLeft(e) > 0)
 	if i < 0 || i >= f.Progress.Size || f.Progress.HP[i] <= 0 {
 		return -1
 	}
@@ -199,29 +199,31 @@ func (f *fieldSession) liveThreat(i int, e *foeState) *int {
 		return nil
 	}
 	front := f.frontliner()
-	high := threatScore(e, victim, front, f.Shield > 0)
+	taunt := f.tauntLeft(e)
+	high := threatScore(e, victim, front, taunt > 0)
 	if high <= 0 {
 		return nil
 	}
 	pct := 100
 	if i != victim {
-		pct = int(100 * threatScore(e, i, front, f.Shield > 0) / high)
+		pct = int(100 * threatScore(e, i, front, taunt > 0) / high)
 	}
 	return &pct
 }
 
 func (f *fieldSession) compareThreat(view *focusReadout, e *foeState, victim int) {
 	front := f.frontliner()
-	high := threatScore(e, victim, front, f.Shield > 0)
+	taunt := f.tauntLeft(e)
+	high := threatScore(e, victim, front, taunt > 0)
 	if high <= 0 || !f.threatCandidate(e, victim) {
 		return
 	}
-	if f.Shield > 0 && victim == front && f.leadingThreat(e, false) != victim {
+	if taunt > 0 && victim == front && f.leadingThreat(e, false) != victim {
 		preview := *e
-		preview.forecastThreat(f.Shield)
+		preview.forecastThreat(taunt)
 		if next := f.leadingThreat(&preview, false); next != victim && f.threatCandidate(&preview, next) {
 			view.AfterGuard = strconv.Itoa(next)
-			view.GuardLeft = f.Shield
+			view.GuardLeft = taunt
 		}
 	}
 	best := 0.
@@ -229,7 +231,7 @@ func (f *fieldSession) compareThreat(view *focusReadout, e *foeState, victim int
 		if i == victim {
 			continue
 		}
-		score := threatScore(e, i, front, f.Shield > 0)
+		score := threatScore(e, i, front, taunt > 0)
 		if score >= high*.8 && score > best && f.threatCandidate(e, i) {
 			best = score
 			view.Challenger = strconv.Itoa(i)

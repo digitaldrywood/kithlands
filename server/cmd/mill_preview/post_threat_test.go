@@ -128,6 +128,7 @@ func TestHealingThreat(t *testing.T) {
 		t.Fatal("uncontested healing should draw an unmarked enemy", e.Threat)
 	}
 	f.Target, f.Shield = e.ID, 1
+	e.TauntUntil = f.Elapsed + f.Shield
 	if aim := f.focusReadout(); aim.Pursued != "0" || aim.AfterGuard != "2" {
 		t.Fatal("missing warning for posted healer", aim)
 	}
@@ -279,5 +280,78 @@ func TestPursuitBoundaries(t *testing.T) {
 	f.advanceFoe(0, .1)
 	if !e.Returning || e.Chasing {
 		t.Fatal("guard pulled patrol out of its territory")
+	}
+}
+
+func TestBulwarkRangeAndReload(t *testing.T) {
+	f, near := profileParty(t)
+	f.mesh = makeMesh([]fieldRect{{W: 60, D: 60}}, nil)
+	f.warp(point{})
+	f.Members = [3]point{{}, {X: 2}, {X: 1}}
+	far, late := &f.Foes[1], &f.Foes[2]
+	near.point, far.point, late.point = point{X: 8}, point{X: 8.01}, point{X: 3}
+	far.Chasing, late.Chasing = true, false
+	for _, e := range []*foeState{near, far, late} {
+		e.Threat = [3]float64{5, 100, 0}
+	}
+	f.resolveCast("guard", near)
+	if near.Threat[tank] != 130 || far.Threat[tank] != 5 || late.Threat[tank] != 5 {
+		t.Fatal("challenge changed the wrong threats", near.Threat, far.Threat, late.Threat)
+	}
+	late.Chasing = true
+	far.point.X = 4
+	near.Threat[striker] = 250
+	check := func(f *fieldSession, e *foeState, taunt float64) {
+		t.Helper()
+		want, after := striker, ""
+		if taunt > 0 {
+			want, after = tank, "1"
+		}
+		f.Target = e.ID
+		view := f.focusReadout()
+		pct := f.liveThreat(striker, e)
+		if f.threatTarget(e, 0) != want || view == nil || view.Pursued != strconv.Itoa(want) || view.AfterGuard != after || view.GuardLeft != taunt || pct == nil || (*pct == 100) != (want == striker) {
+			t.Fatalf("%s taunt %.1f, wrong pursuit or forecast %+v", e.ID, taunt, view)
+		}
+	}
+	length := f.guardDuration(tank)
+	f.Shield += 2
+	check(f, near, length)
+	check(f, far, 0)
+	check(f, late, 0)
+	f.Elapsed += .75
+	f.Shield -= .75
+	length -= .75
+	g := reloadOrders(t, f)
+	g.mesh, g.Members = f.mesh, f.Members
+	for _, e := range []*foeState{near, far, late} {
+		g.foe(e.ID).point = e.point
+	}
+	check(g, g.foe(near.ID), length)
+	check(g, g.foe(far.ID), 0)
+	g.Elapsed += length
+	g.Shield -= length
+	check(g, g.foe(near.ID), 0)
+	if !g.guarded(striker) {
+		t.Fatal("independent protection expired with taunt")
+	}
+	f.Company[tank].Role = f.Company[striker].Role
+	if f.tauntLeft(near) != 0 {
+		t.Fatal("taunt transferred to a party without a tank")
+	}
+	near.disengage()
+	if near.TauntUntil != 0 {
+		t.Fatal("retreat kept the taunt active")
+	}
+}
+
+func TestShieldWithoutTaunt(t *testing.T) {
+	f, e := profileParty(t)
+	f.Shield = 3
+	e.Threat = [3]float64{10, 100, 0}
+	g := reloadOrders(t, f)
+	foe := g.foe(e.ID)
+	if !g.guarded(tank) || g.threatTarget(foe, 0) != striker || g.focusReadout().AfterGuard != "" {
+		t.Fatal("loading a shield without a taunt changed pursuit")
 	}
 }
