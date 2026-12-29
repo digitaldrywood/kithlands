@@ -156,7 +156,12 @@ func pilotBakery(c *campaign) func(string) {
 		if f.gathering != site {
 			t.Fatalf("could not work at %s: %s", site, f.Progress.Message)
 		}
-		waitFor(t, f, func() bool { return f.gathering == "" })
+		for i := 0; i < 300 && f.gathering != ""; i++ {
+			act("")
+		}
+		if f.gathering != "" {
+			t.Fatalf("harvest timed out at %s", site)
+		}
 	}
 	flax, trout := f.count("flax"), f.count("trout")
 	for _, island := range []int{2, 1, 3} {

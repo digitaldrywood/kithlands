@@ -63,7 +63,7 @@ func (r *journeyRecovery) log(t *testing.T) {
 		total.hp += entry.window.hp
 		total.mana += entry.window.mana
 	}
-	t.Logf("Recovery by activity, %.1fs simulated over %.1fs wall time, observed gains %d HP and %d mana", float64(total.pulses)*fieldPulse.Seconds(), time.Since(r.started).Seconds(), total.hp, total.mana)
+	t.Logf("Recovery by activity, %.1fs sampled simulation over %.1fs wall time, observed gains %d HP and %d mana", float64(total.pulses)*fieldPulse.Seconds(), time.Since(r.started).Seconds(), total.hp, total.mana)
 	for _, entry := range windows {
 		w := entry.window
 		if w.pulses == 0 {

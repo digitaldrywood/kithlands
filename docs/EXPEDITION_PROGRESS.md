@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Harvest time restored to the recovery log
+
+The bakery pilot skipped 24.3 seconds of gathering in its recovery samples. Harvesting now uses the same clock as movement and fights. The level 2 sample covers 99.6 seconds including creation input versus 99.5 on the game clock. The fresh pantry comparisons, journey recovery and towrope checks passed. No gameplay rates changed.
+
 ## December 28 · Recovery pressure on the road to 15
 
 Scripted runs now separate time and recovery in camp, combat, transit and deliberate waits. A Warden skipping camps and supplies died at 13. Buying 16 rations and two waters for 27 gold plus six in freight got the Warden through 23 fights in 1,684.4 simulated seconds, consuming 17 meals and three waters including existing stock, with a 46% health floor. A trio without supplies or camps finished at 67% minimum health and beat the water run by 24.2 seconds. Deliberate waits accounted for 2.2%, 2.3% and 0% of Warden, Hunter and Keeper time respectively. Party pressure remains open. These measurements add no human hours.
