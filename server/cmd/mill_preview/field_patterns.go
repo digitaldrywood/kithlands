@@ -48,7 +48,7 @@ func (f *fieldSession) readPatterns(dir string) error {
 		r.Pattern = true
 		e.Recipes = append(e.Recipes, r)
 	}
-	return nil
+	return f.readSplice(seen)
 }
 
 // Bind after the workshops, hollow chests and instructor timetables load.
@@ -107,6 +107,14 @@ func (f *fieldSession) bindPatterns() error {
 // Use permanent discoveries, including those from older saves. The client
 // only sees a preview. Always check the server flags again when crafting.
 func (f *fieldSession) knowsPattern(r fieldRecipe) bool {
+	if len(r.benchLessons) > 0 {
+		for _, quest := range r.benchLessons {
+			if f.done(quest) {
+				return true
+			}
+		}
+		return false
+	}
 	if r.teacher != nil {
 		return f.Leader >= 0 && f.Leader < f.Progress.Size && f.done(r.teacher.forHero(f.Lineup[f.Leader]).ID)
 	}

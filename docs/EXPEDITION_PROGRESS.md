@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Starsplice · two trial benches
+
+The Toolroom and island nets teach [Starsplice](proofs/expedition-splice-5FklquaH/wraps.webp). Two flax and one crystal made Rook’s wraps without mint and left one flax in the level 17 browser save. TestEarnedBenchSplice compared twelve replays. On the island trio the same two fights took 31 seconds keeping supplies, 28.4 making Mira’s bindings and 30.5 making Rook’s wraps. The solo island choices drew different patrols and cannot be compared directly. The level 15 boundary, gear ceilings and replacement checks passed. TestReserveOrchard starts directly from the Mint when the save is already in Saltglass Reach.
+
 ## December 29 · Cold Coil · a retreating shot in the private trial
 
 A rushed robber can back away while aiming Parting shot. [Pressing 5 to Daze](proofs/expedition-parting-4MdmUVEt/coil.webp) stopped the shot on the earned trio in a headless browser. The level 18 encounter comparison reached 47% minimum health standing still, 89% dodging and 100% saving the interrupt. The solo route still had a timed way past the patrol. Listening Ground continuations took 352.1 simulated seconds solo and 310.7 with the trio. TestCoilRetreat, TestSounding, TestSoundingBurst, TestSoundingPost, TestAshCistern, TestKilnChoir and TestHoistOrders passed together.

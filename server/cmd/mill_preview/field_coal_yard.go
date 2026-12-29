@@ -11,6 +11,7 @@ import (
 const yardPrefix = coalPrefix + "yard_"
 
 type coalYard struct {
+	Splice                       benchSplice
 	Muster                       patrolMuster
 	Rest                         []string
 	Jobs                         []worksJob

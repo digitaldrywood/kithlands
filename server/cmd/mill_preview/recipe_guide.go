@@ -380,6 +380,10 @@ func (f *fieldSession) planRecipe(r fieldRecipe, sky skyReport) *recipePlan {
 		p.Lines = f.patternDirections(r.pattern, sky)
 		return p
 	}
+	if len(r.benchLessons) > 0 && !r.Learned {
+		p.Lines = []string{r.Source}
+		return p
+	}
 	var local, sample, crop string
 	d := f.heritageStory()
 	for _, id := range slices.Sorted(maps.Keys(r.Needs)) {

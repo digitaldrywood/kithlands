@@ -59,7 +59,8 @@ type fieldItem struct {
 	Level       int    `json:"level"`
 }
 type fieldRecipe struct {
-	teacher interface {
+	benchLessons []string
+	teacher      interface {
 		forHero(string) questDef
 		discoverySteps(*fieldSession) []string
 	}
@@ -786,7 +787,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			r.LessonSource = r.lesson.source
 			r.Description = strings.TrimSpace(fmt.Sprintf("%s · +1 %s XP per craft. %s\n%s", r.lesson.source, r.Profession, r.lesson.Note, r.Description))
 		}
-		if r.teacher != nil {
+		if r.teacher != nil || len(r.benchLessons) > 0 {
 			r.Pattern = true
 		}
 		if r.Pattern {
@@ -799,6 +800,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	}
 	f.suggestHigherRecipes(v.Recipes)
 	f.suggestEquipment(v, kits)
+	f.guideSplice(v, station)
 	f.guideWorkshop(v, station, claims)
 	if f.Studies != nil {
 		for i := range v.Recipes {
