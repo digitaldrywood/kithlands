@@ -124,6 +124,14 @@ func (f *fieldSession) rigGuard(i, n int) *spareLine {
 			return nil
 		}
 	}
+	if s := &f.secondToll.shoals.WorkSignal; s.Foes[0] == l.Guard && s.armed(f) {
+		advised := *l
+		advised.Warning = s.Warning
+		if f.guardHelper(l.Guard) != nil {
+			advised.Warning += " " + s.Help
+		}
+		return &advised
+	}
 	if h := f.guardHelper(l.Guard); h != nil {
 		advised := *l
 		advised.Warning = h.Warning

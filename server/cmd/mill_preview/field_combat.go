@@ -1108,6 +1108,10 @@ func (f *fieldSession) volleyTarget(e *foeState, s *storyStrike) int {
 	return target
 }
 
+func (f *fieldSession) encounterDormant(id string) bool {
+	return f.mintDormant(id) || f.lightshipDormant(id) || f.kiteDormant(id) || f.sowDormant(id) || f.collarDormant(id) || f.reedDormant(id) || f.roostDormant(id) || f.wellDormant(id)
+}
+
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
 	if f.drills != nil && f.holdDrill(e) {
@@ -1117,7 +1121,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		e.HP, e.Chasing = 0, false
 		return
 	}
-	if f.mintDormant(e.ID) || f.lightshipDormant(e.ID) || f.kiteDormant(e.ID) || f.sowDormant(e.ID) || f.collarDormant(e.ID) || f.reedDormant(e.ID) || f.roostDormant(e.ID) || f.wellDormant(e.ID) {
+	if f.encounterDormant(e.ID) {
 		return
 	}
 	if e.HP == 0 && strings.HasPrefix(e.ID, "load_") {
@@ -1232,6 +1236,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if joining && f.sharedPatrolXP(e.ID) && !f.elite(e) {
 			f.Progress.Message = e.Name + " joined • Run or click open ground to break away."
 		}
+	}
+	if e.Muster == "" {
+		f.signalAlarm(e)
 	}
 	if e.Muster != "" {
 		if f.anchor().dist(f.place(e.Muster).point) > 10 {

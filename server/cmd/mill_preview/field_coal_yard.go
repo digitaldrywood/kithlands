@@ -16,12 +16,13 @@ const yardSealed = "yard:lime-sealed"
 
 type coalYard struct {
 	LooseChain string
+	Signal     workSignal
 	Cage       struct {
-		Water, Low, Prepare, Switch, Sip string
-		LimeReach                        float64
-		LimeWarning, LimeTask, Sealed    string
-		Fracture                         int
-		Crack                            string
+		Water, Low, Prepare, Switch, Sip     string
+		LimeReach                            float64
+		LimeWarning, LimeTask, Sealed, Clear string
+		Fracture                             int
+		Crack                                string
 	}
 	Tread                        railTread
 	Splice                       benchSplice
@@ -99,6 +100,9 @@ func (f *fieldSession) mergeCoalBand(key string, b []byte) error {
 
 func (f *fieldSession) checkCoalYard() error {
 	d := &f.secondToll.coal.Yard
+	if len(d.Jobs) != 4 {
+		return fmt.Errorf("missing hoist jobs")
+	}
 	if d.LooseChain == "" {
 		return fmt.Errorf("missing chain chewer warning")
 	}
@@ -106,7 +110,7 @@ func (f *fieldSession) checkCoalYard() error {
 	if f.material(bowl.Water).Use != "Drink" || f.rules.Supplies[bowl.Water].Seconds <= 0 || bowl.Low == "" || bowl.Prepare == "" || bowl.Switch == "" || bowl.Sip == "" {
 		return fmt.Errorf("invalid balance cage drink")
 	}
-	if bowl.LimeReach <= 0 || bowl.LimeReach > scoutRange || bowl.LimeTask == "" || bowl.LimeWarning == "" || bowl.Sealed == "" || d.Cage.Fracture < 1 || d.Cage.Fracture >= 100 || !strings.Contains(d.Cage.Crack, "%d") {
+	if bowl.LimeReach <= 0 || bowl.LimeReach > scoutRange || bowl.LimeTask == "" || bowl.Clear == "" || bowl.LimeWarning == "" || bowl.Sealed == "" || d.Cage.Fracture < 1 || d.Cage.Fracture >= 100 || !strings.Contains(d.Cage.Crack, "%d") {
 		return fmt.Errorf("invalid balance cage")
 	}
 	for i, j := range d.Jobs {
@@ -140,6 +144,9 @@ func (f *fieldSession) checkCoalYard() error {
 	if err := f.checkTread(); err != nil {
 		return err
 	}
+	if err := d.Signal.link(f, &d.Jobs[2].riverJob, &d.Jobs[3].riverJob); err != nil {
+		return err
+	}
 	return f.checkMuster(d.Muster)
 }
 
@@ -156,8 +163,15 @@ func (f *fieldSession) hoistStep(j *worksJob, n int) riverStep {
 			}
 		}
 	case "coal_lift":
-		if n == 2 && f.Progress.Size > 1 && f.Marks[yardSealed] == 0 {
-			s.Task = d.Cage.LimeTask
+		if n == 1 && d.Signal.armed(f) {
+			s.Task = d.Signal.Warning
+		}
+		if n == 2 {
+			if _, kite := f.liveFoe(yardKiteID); kite == nil {
+				s.Task = d.Cage.Clear
+			} else if f.Progress.Size > 1 && f.Marks[yardSealed] == 0 {
+				s.Task = d.Cage.LimeTask
+			}
 		}
 		if n <= 1 {
 			cargo := int((f.Seed >> 3) & 1)
@@ -309,6 +323,9 @@ func (f *fieldSession) hoistReply(site, verb string) {
 	if n+count < j.Quest.Goal {
 		f.Progress.Message = f.hoistStep(&d.Jobs[i], n+count).Task
 		return
+	}
+	if i == 2 && d.Signal.site == site {
+		f.detourHost = site
 	}
 	f.Progress.Message = j.Quest.ReturnNote
 	if i < len(d.Pay) {

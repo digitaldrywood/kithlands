@@ -2154,6 +2154,10 @@ func (f *fieldSession) questAction(action string) bool {
 }
 
 func (f *fieldSession) questChoice(action, choice string) bool {
+	return f.questChoiceAt(action, choice, nil)
+}
+
+func (f *fieldSession) questChoiceAt(action, choice string, signal *workSignal) bool {
 	base, _, _ := strings.Cut(action, ":review:")
 	for _, e := range f.Foes {
 		if e.Chasing {
@@ -2161,7 +2165,18 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 		}
 	}
 	for _, q := range f.openBook() {
-		if action == "quest:accept:"+q.ID && f.hostStatus(q) == "offer" && f.questUnlocked(q) && !f.done(q.ID) && f.near(f.place(q.NPC)) {
+		if action != "quest:accept:"+q.ID && base != "quest:"+q.ID {
+			continue
+		}
+		if signal != nil {
+			offer := signal.offered(f)
+			if offer == nil || q.ID != offer.ID || !f.near(f.place(signal.site)) {
+				continue
+			}
+		} else if !f.near(f.place(q.NPC)) {
+			continue
+		}
+		if action == "quest:accept:"+q.ID && f.hostStatus(q) == "offer" && f.questUnlocked(q) && !f.done(q.ID) {
 			if len(q.Sources) > 0 {
 				f.questItem("fresh:"+q.ID, 1)
 			}
@@ -2211,7 +2226,7 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			f.Progress.Message = f.questDirections(q).Objective
 			return true
 		}
-		if base != "quest:"+q.ID || f.done(q.ID) || !f.questUnlocked(q) || !f.near(f.place(q.NPC)) || f.hostStatus(q) != "ready" {
+		if base != "quest:"+q.ID || f.done(q.ID) || !f.questUnlocked(q) || f.hostStatus(q) != "ready" {
 			continue
 		}
 		if f.Marks["roll_call:"+q.ID] < len(q.Signals) {

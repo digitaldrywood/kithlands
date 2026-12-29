@@ -50,7 +50,8 @@ func (f *fieldSession) warrantPath() *warrantPath {
 }
 
 type tidalShoals struct {
-	Patch struct {
+	WorkSignal workSignal
+	Patch      struct {
 		Offer, Found, Result []string
 		Back, Inspect        string
 	}
@@ -175,6 +176,12 @@ func (f *fieldSession) checkShoals() error {
 	d := &f.secondToll.shoals
 	if len(d.Jobs) == 0 {
 		return nil
+	}
+	if len(d.Jobs) != len(shoalOrders) || d.WorkSignal.Help == "" {
+		return fmt.Errorf("missing island orders")
+	}
+	if err := d.WorkSignal.link(f, &d.Jobs[12].riverJob, &d.Jobs[13].riverJob); err != nil {
+		return err
 	}
 	if err := d.Relief.check(); err != nil {
 		return err
@@ -1176,6 +1183,9 @@ func (f *fieldSession) shoalReply(site, verb string) {
 	case i == 12 && n == 2:
 		if !f.lightTurn(k) {
 			return
+		}
+		if d.WorkSignal.site == site && f.belayMark(belayFirst) == 1 {
+			f.detourHost = site
 		}
 	case i == 15 && n == 2:
 		f.Marks[lightPending] = 3

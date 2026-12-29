@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Orders from the field · #346
+
+The [ropes and winch](proofs/expedition-signals-mflVWczu/signals.webp) allow a local turn-in and separate choice to call the next job. TestSignalBoundaries and all eight TestEarnedWorkSignal comparisons passed with no downs. In the Orchard, the trio walked 184 m instead of 332 m and dropped to 40% instead of 85%. The injured solo recovered with a meal and pulled north. At the winch the southern approach took solo 69.4 seconds without the alarm and 87.2 with it. The signal saves walking, but the second enemy can cost more time. The starboard branch skips this offer. Verified both warnings in browser, plus data validation, balance simulation and native headless creation and reload.
+
 ## December 29 · Two full roads, four ways to play · #346
 
 All eight [TestMatchedMintRoads journeys](proofs/expedition-routes-8BX7CCJi/journeys.csv) on 64c611064 passed from earned level 15 saves through level 20 and reload, 2.86 simulated hours combined. No downs. Party switches handed back control four times. The solo journeys used three meals and one drink combined. All six trios finished without consumables. First-time human duration remains unknown. This is the baseline for the new combat and station choices.

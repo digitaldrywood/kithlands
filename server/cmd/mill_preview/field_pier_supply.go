@@ -370,6 +370,9 @@ func (f *fieldSession) fillPierCard(site fieldSite, c *councilCard) *councilCard
 	add := func(id, label string) {
 		c.Replies = append(c.Replies, answer{ID: "toll:" + site.ID + ":" + id, Label: label})
 	}
+	if s := f.workSignalAt(site.ID); s != nil && f.signalCard(s, c, add) {
+		return c
+	}
 	if site.ID == p.rota.Site {
 		return f.rotaCard(c, add)
 	}
@@ -573,6 +576,10 @@ func (f *fieldSession) pierReply(action string) {
 		return
 	}
 	verb := strings.TrimPrefix(action, "reply:toll:"+host+":")
+	if s := f.workSignalAt(host); s != nil && s.offered(f) != nil {
+		f.signalDispatch(s, verb)
+		return
+	}
 	if verb == "punt" || strings.HasPrefix(host, basinPrefix) {
 		f.basinReply(host, verb)
 		return

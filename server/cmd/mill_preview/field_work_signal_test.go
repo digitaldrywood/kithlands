@@ -1,0 +1,293 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestSignalBoundaries(t *testing.T) {
+	f := fresh(t)
+	if f.workSignalAt("") != nil || f.workSignalAt("toll_pier_coal_yard_rope") != nil || f.secondToll.coal.Yard.Signal.offered(f) != nil {
+		t.Fatal("signal in public rules")
+	}
+	dir := trialBandDir(t)
+	for _, islands := range []bool{false, true} {
+		f, err := testGame(t).newField(dir, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.openSchool()
+		d := &f.secondToll
+		s := &d.coal.Yard.Signal
+		if islands {
+			s = &d.shoals.WorkSignal
+		}
+		if s.report == nil || s.order == nil {
+			t.Fatal("unbound relay")
+		}
+		q, o := *s.report, *s.order
+		f.awardXP(f.rules.Levels[q.Level-1] - f.Progress.XP)
+		f.warpInFormation(f.place(s.site).point)
+		if !islands {
+			f.questItem("done:coal_water", 1)
+			f.questItem("done:coal_smoke", 1)
+		}
+		f.questItem("done:"+q.After, 1)
+		f.questItem("accepted:"+q.ID, 1)
+		if s.offered(f) != nil || f.questChoiceAt("quest:"+q.ID, "", s) {
+			t.Fatal("reported unfinished job")
+		}
+		f.questItem(q.Event, q.Goal)
+		if islands {
+			f.Marks[belayFirst] = 2
+			if s.offered(f) != nil {
+				t.Fatal("starboard bypasses the bloom")
+			}
+			f.Marks[belayFirst] = 1
+		}
+		if s.offered(f) != s.report || f.questAction("quest:"+q.ID) || f.questChoiceAt("quest:accept:"+o.ID, "", s) {
+			t.Fatal("ordinary command bypassed station")
+		}
+		f.warpInFormation(f.place("inn").point)
+		if f.questChoiceAt("quest:"+q.ID, "", s) {
+			t.Fatal("reported away from station")
+		}
+		f.warpInFormation(f.place(s.site).point)
+		if !f.questChoiceAt("quest:"+q.ID, "", s) || f.questChoiceAt("quest:"+q.ID, "", s) {
+			t.Fatal("expected a single receipt", q.ID, f.Progress.Message, f.near(f.place(s.site)))
+		}
+		f.questItem("reported:"+q.ID, 1)
+		if s.offered(f) != nil || f.questChoiceAt("quest:accept:"+o.ID, "", s) {
+			t.Fatal("bypassed next level")
+		}
+		f.awardXP(f.rules.Levels[o.Level-1] - f.Progress.XP)
+		if s.offered(f) != s.order {
+			t.Fatal("earned order unavailable")
+		}
+		f.detourHost = s.site
+		f.signalDispatch(s, "walk")
+		if f.Marks["alarm:"+o.ID] != 0 || f.Marks["accepted:"+o.ID] != 0 {
+			t.Fatal("decline sounded the signal")
+		}
+		f.detourHost = s.site
+		f.signalDispatch(s, "dispatch")
+		if f.Pinned != o.ID || f.Marks["alarm:"+o.ID] != 1 || s.offered(f) != nil {
+			t.Fatal("missing dispatch", f.Progress.Message)
+		}
+		if islands {
+			if l := f.rigGuard(13, 1); l == nil || l.Warning != s.Warning {
+				t.Fatal("lost rudder clue")
+			}
+		} else if f.hoistStep(&d.coal.Yard.Jobs[3], 1).Task != s.Warning {
+			t.Fatal("lost cage clue")
+		}
+		checkAlarmEscape(t, f, s)
+		f.questItem(o.Event, o.Goal)
+		if f.questChoiceAt("quest:"+o.ID, "", s) {
+			t.Fatal("remote fitting")
+		}
+		if islands {
+			d.shoals.Jobs[12].Steps = nil
+			if f.checkShoals() == nil {
+				t.Fatal("short winch")
+			}
+			d.shoals.Jobs = d.shoals.Jobs[:1]
+			if f.checkShoals() == nil {
+				t.Fatal("short shoals")
+			}
+		} else {
+			d.coal.Yard.Jobs[3].Steps = nil
+			if f.checkCoalYard() == nil {
+				t.Fatal("short lift")
+			}
+			d.coal.Yard.Jobs = d.coal.Yard.Jobs[:1]
+			if f.checkCoalYard() == nil {
+				t.Fatal("short yard")
+			}
+		}
+	}
+}
+
+func checkAlarmEscape(t *testing.T, f *fieldSession, s *workSignal) {
+	t.Helper()
+	key := "alarm:" + s.order.ID
+	f.recall()
+	if f.Marks[key] != 1 {
+		t.Fatal("leaving before contact cancelled the order")
+	}
+	f.warpInFormation(f.place(s.anchor).point)
+	lead, other := f.foe(s.Foes[0]), f.foe(s.Foes[1])
+	if lead == nil || other == nil {
+		t.Fatal("no available patrol")
+	}
+	lead.Chasing = true
+	other.HP = 0
+	f.signalAlarm(lead)
+	yard := &f.secondToll.coal.Yard
+	if s == &yard.Signal && f.hoistStep(&yard.Jobs[3], 2).Task != yard.Cage.Clear {
+		t.Fatal("dive warning after kite fell")
+	}
+	other.HP = other.MaxHP
+	if s == &yard.Signal && f.hoistStep(&yard.Jobs[3], 2).Task == yard.Cage.Clear {
+		t.Fatal("missing respawn warning")
+	}
+	f.signalAlarm(lead)
+	if other.Chasing || f.Marks[key] != 0 {
+		t.Fatal("called a defeated or respawned patrol")
+	}
+	f.Marks[key] = 1
+	f.signalAlarm(lead)
+	if !other.Chasing || other.Muster != s.anchor {
+		t.Fatal("no alarm at guard")
+	}
+	f.recall()
+	if f.Marks[key] != 0 || f.inBattle() || other.Muster != "" || !other.Returning {
+		t.Fatal("failed to release patrols on retreat")
+	}
+	f.warpInFormation(f.place(s.site).point)
+}
+
+func TestEarnedWorkSignal(t *testing.T) {
+	root := os.Getenv("KITHLANDS_SIGNAL_RUN")
+	if root == "" {
+		t.Skip("set KITHLANDS_SIGNAL_RUN to earned 1/3-winch and 1/3-ropes checkpoints")
+	}
+	dir := trialBandDir(t)
+	for _, site := range []string{"ropes", "winch"} {
+		for _, size := range []int{3, 1} {
+			for _, quick := range []bool{true, false} {
+				prefix := fmt.Sprintf("%d-%s", size, site)
+				name := fmt.Sprintf("%s-%t", prefix, quick)
+				t.Run(name, func(t *testing.T) {
+					p, save := earnedDrillFrom(t, dir, filepath.Join(root, prefix+".json"), name)
+					c, f := p.campaign, p.f
+					if f.Progress.Size != size {
+						t.Fatal("wrong party")
+					}
+					c.pressure = &partyPressure{}
+					if size == 3 {
+						p.roadOrders("preset")
+					}
+					s := &f.secondToll.coal.Yard.Signal
+					if site == "winch" {
+						s = &f.secondToll.shoals.WorkSignal
+						if f.progress(*s.report) != 2 || f.shoalToken() != 0 {
+							t.Fatal("need winch approach")
+						}
+						for range f.secondToll.shoals.Lightship.Tension {
+							for _, k := range []int{0, 1} {
+								pierChoice(c, s.site, fmt.Sprintf(":2:%d:%d", k, f.shoalToken()))
+							}
+						}
+					} else if f.progress(*s.report) == 3 {
+						last := f.hoistStep(&f.secondToll.coal.Yard.Jobs[2], 3)
+						pierChoice(c, s.site, fmt.Sprintf(":3:%d", last.Correct))
+					} else {
+						c.visit(s.site)
+					}
+					if f.done(s.report.ID) || f.detourHost != s.site || c.v.Council == nil {
+						c.fail("expected signal turn-in")
+					}
+					start, walk, combat, kills := f.Elapsed, c.walked, c.combat, c.kills
+					c.low = 100
+					save("report")
+					o := *s.order
+					if quick {
+						replyPier(c, s.site, ":report")
+						if !f.done(s.report.ID) || f.Marks["accepted:"+o.ID] != 0 || c.v.Council == nil || c.v.Council.Clue != s.Risk {
+							c.fail("expected new offer")
+						}
+						save("offer")
+						replyPier(c, s.site, ":dispatch")
+						if f.Marks["alarm:"+o.ID] != 1 {
+							c.fail("missing alarm")
+						}
+					} else {
+						replyPier(c, s.site, ":walk")
+						if size == 1 && site == "ropes" && f.Progress.HP[0]*4 < c.v.Party[0].MaxHP*3 {
+							pilotConsume(c, "ration")
+						}
+						c.visit(s.report.NPC)
+						c.claim(s.report.ID)
+						c.acceptQuest(o.ID)
+					}
+					if f.Pinned != o.ID || f.progress(o) != 0 {
+						c.fail("incorrect next order")
+					}
+					save("start")
+					for n := range o.Goal {
+						if site == "winch" {
+							step := f.shoalStep(13, n)
+							if guard := f.rigGuard(13, n); guard != nil {
+								south := point{X: 58, Z: 1630}
+								c.input(fieldCommand{Go: true, point: south})
+								for i := 0; i < 300 && f.anchor().dist(south) > 0.5 && !c.v.Combat; i++ {
+									c.tick("")
+								}
+								if c.v.Combat || f.anchor().dist(south) > 0.5 {
+									c.fail("unexpected south approach")
+								}
+								pilotRigGuard(p, 13, n, step.Site, guard)
+							}
+							pierChoice(c, step.Site, fmt.Sprintf(":%d:%d:%d", n, step.Correct, f.shoalToken()))
+						} else {
+							if size == 1 && f.Progress.HP[0]*4 < c.v.Party[0].MaxHP*3 {
+								food := "ration"
+								if n == 0 && f.count("barley_supper") > 0 {
+									food = "barley_supper"
+								}
+								pilotConsume(c, food)
+							}
+							if n == 1 && quick && size == 1 {
+								kiteBreak(c, s, save)
+							}
+							step := f.hoistStep(&f.secondToll.coal.Yard.Jobs[3], n)
+							pierChoice(c, step.Site, fmt.Sprintf(":%d:%d", n, step.Correct))
+						}
+						if f.progress(o) != n+1 {
+							c.fail("skipped order step")
+						}
+					}
+					if f.Marks["alarm:"+o.ID] != 0 {
+						c.fail("unspent signal")
+					}
+					if size == 1 && site == "ropes" && f.Progress.HP[0]*4 < c.v.Party[0].MaxHP*3 {
+						pilotConsume(c, "ration")
+					}
+					c.visit(o.NPC)
+					p.turnInFitting(o, 0)
+					if !f.done(o.ID) || f.PaidQuests[o.ID].GearID == "" || c.wipes != 0 {
+						c.fail("failed order")
+					}
+					t.Logf("Signal %s %.1fs %.1fm %.1fs combat %d kills low %d%% downs %d", name, f.Elapsed-start, c.walked-walk, float64(c.combat-combat)/10, c.kills-kills, c.low, c.downs)
+				})
+			}
+		}
+	}
+}
+
+func kiteBreak(c *campaign, s *workSignal, save func(string)) {
+	f := c.f
+	cage := f.place(s.anchor).point
+	c.input(fieldCommand{Go: true, point: cage})
+	for k := 0; k < 180 && !c.v.Combat; k++ {
+		c.tick("")
+	}
+	bird := f.foe(s.Foes[1])
+	if bird == nil || bird.Muster != s.anchor {
+		c.fail("missing kite alarm")
+	}
+	save("pair")
+	ropes := f.place(s.site).point
+	c.input(fieldCommand{Go: true, point: ropes})
+	for k := 0; k < 80 && bird.Chasing; k++ {
+		c.tick("")
+	}
+	if bird.Chasing || !c.v.Combat {
+		c.fail("failed to split the kite")
+	}
+	c.t.Logf("Broke kite pursuit %.1fm north of the cage", f.anchor().dist(cage))
+	c.turn("engage:" + s.Foes[0])
+}
