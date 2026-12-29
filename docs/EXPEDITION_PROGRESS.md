@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Browser comparison · Vale geometry change held
+
+Compared [two 270-visit runs](proofs/expedition-valetravel-cljj7o42/travel.csv) of f17ce595a with and without f29cd6b98, via node client/e2e/expedition-travel.mjs on ports 27070 and 27074 with 30 --rss. The first archive had retained the original region.gd, so it served as the control. Verified the replacement script before exporting the second pack. Neither run reported orphan nodes. Laps 26–30 median scene nodes fell from 8,735 to 6,293, but renderer RSS went from 1,405.25 to 1,414.44 MiB and tracked GPU assets only fell from 301.04 to 299.84 MiB. Median first frame went from 650.5 to 659 ms, maximum from 2,713 to 3,497 ms. Runs overlapped briefly and this is one pair. The evidence does not establish a user benefit. Kept the existing implementation in both play builds.
+
 ## December 29 · Gate retry · a late crossing must be called again
 
 The solo pilot arrived at the salt gate at 706.0 seconds after two meals, three seconds after it closed. The pilot now reads the journal, returns to the horn and retries with the ordinary controls. TestFogReattempt forces the missed crossing. The naturally late replay recovered and returned home in 3,298.9 simulated seconds. The integrated TestPilotVendorRoad returned in 3,229.9 seconds at level 14 after 58 encounters and 57 combat wins, with 48% minimum HP and zero downs. Of 32 piles, 27 contained coins alone and three dropped equipment. These runs establish route completion and expose a continuing lack of danger for this build. No player time credited.
