@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Take Orr first · #346
+
+Trial build 740141a5e passed TestReserveTwinmarked uninterrupted from the earned level 15 Mint trio through both hard finales and a final reload. It took 2,641.8 simulated seconds across 32 encounters, with no downs or wipes and 1% minimum health against Haul. TestEarnedTwinmarked in the other order resumed at Haul’s payout, finished 19 encounters in 1,567.1 seconds and reloaded. Both weapons retained two upgrades and both traits. Seventeen release checks and both cases of TestHoistOrders passed. The older full suite still has its previous failure. Mac headless creation, first quest and reload passed. Browser ports 19728, 19729 and 19730 served the checked assets. The level 20 content remains private.
+
 ## December 29 · The last pay boat · #346
 
 [Find the pilot and choose a crossing](proofs/expedition-payboat-OKa6Nmxl/payboat.webp) after Aster settles the wages. The original evacuation order determines who was left behind. TestEarnedDockPassage passed after both Haul endings. The two crews used two rations or spent 18 gold. The trips took 55.7 and 54.8 simulated seconds, both with 14 XP from an existing mill rat and none from the hand-in. The Mint and wagon crossings survived reload and allowed returns. TestDockPassage covered the bandage option separately.

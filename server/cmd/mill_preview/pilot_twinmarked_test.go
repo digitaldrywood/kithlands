@@ -2,6 +2,7 @@ package main
 
 import (
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -13,11 +14,41 @@ func TestEarnedTwinmarked(t *testing.T) {
 	}
 	dir := trialBandDir(t)
 	p, save := earnedDrillFrom(t, dir, src, "twin")
-	c := p.campaign
 	f := p.f
 	if p.v.Level != 20 || f.Progress.Size != 3 || f.shoalIsland(f.anchor()) != 4 || !f.done("shoal_master") || !f.done("shoal_light") || f.Marks[watchWon] != 1 || f.done("coal_wind") || f.Marks[choirRescueWon] != 0 || f.Marks[mintRecut] != 0 {
 		t.Fatal("expected a crew starting its second road at the drydock")
 	}
+	pilotTwinmarked(p, dir, false, save)
+}
+
+func TestReserveTwinmarked(t *testing.T) {
+	src := os.Getenv("KITHLANDS_TWIN_MINT")
+	if src == "" {
+		t.Skip("requires an earned Mint trio before either road")
+	}
+	dir := trialBandDir(t)
+	p, _ := reservePilot(t, src, dir)
+	f := p.f
+	if p.v.Level != 15 || f.Progress.Size != 3 || !f.done("salt_wages") || f.done(shoalPass) || f.done("coal_wind") || f.Marks[mintRecut] != 0 {
+		t.Fatal("expected an uncommitted Mint crew")
+	}
+	pilotTwinmarked(p, dir, true, func(stage string) {
+		if dest := os.Getenv("KITHLANDS_DRILL_SAVES"); dest != "" {
+			path := filepath.Join(dest, "reverse-"+stage+".json")
+			if _, err := os.Lstat(path); !os.IsNotExist(err) {
+				t.Fatal(path)
+			}
+			if err := p.f.save(path); err != nil {
+				t.Fatal(err)
+			}
+		}
+	})
+}
+
+func pilotTwinmarked(p *pilgrimage, dir string, orrFirst bool, save func(string)) {
+	c := p.campaign
+	f := p.f
+	t := c.t
 	p.continuous, p.skipBunks = true, true
 	p.budget = &journeyBudget{}
 	p.pressure = &partyPressure{}
@@ -51,19 +82,48 @@ func TestEarnedTwinmarked(t *testing.T) {
 			c.fail("missing stamp")
 		}
 		action := "reply:" + c.v.Council.Replies[0].ID
-		gold, amber := f.Gold, f.count(r.Stones[0])
+		gold, amber, crystal := f.Gold, f.count(r.Stones[0]), f.count(r.Stones[1])
 		first()
 		item := *f.mintOriginal()
 		c.tick(action)
-		if f.Marks[r.Watch[n].receipt()] != 1 || f.mintStampOpen() || f.mintStampName() != title || !strings.HasPrefix(f.fitted(item).Name, title+" ") || gold != f.Gold || amber != f.count(r.Stones[0]) || f.mintOriginal().Upgrade != item.Upgrade {
+		if f.Marks[r.Watch[n].receipt()] != 1 || f.mintStampOpen() || f.mintStampName() != title || !strings.HasPrefix(f.fitted(item).Name, title+" ") || gold != f.Gold || amber != f.count(r.Stones[0]) || crystal != f.count(r.Stones[1]) || f.mintOriginal().Upgrade != item.Upgrade {
 			c.fail("wrong stamp")
 		}
 	}
-	pierChoice(c, lightReturn, ":cross")
-	c.turn("pin:" + temperRoute)
-	mintGuide(p, temperRoute, "salt_out", false)
-	c.visit("salt_out")
-	mintGuide(p, temperRoute, mintLift, false)
+	fromQuay := func() {
+		c.turn("pin:" + temperRoute)
+		mintGuide(p, temperRoute, "salt_out", false)
+		c.visit("salt_out")
+		mintGuide(p, temperRoute, mintLift, false)
+	}
+	rescue := func() {
+		orchardApproach(p, 1, 1, true)
+		pilotYard(p, dir, false, 4)
+		pilotSounding(p, dir, true)
+		pilotChoirRoute(p, dir, 2, true, 0, nil, func(site string) {
+			c.visit(site)
+			replyPier(c, site, ":rescue")
+			save("plan")
+			replyPier(c, site, ":launch")
+			if c.f.Marks[choirCall] != choirRescue {
+				c.fail("no rescue order")
+			}
+		})
+		if c.f != f || f.Marks[choirRescueWon] != 1 || !f.done("coal_orr") || !f.done("coal_interval") || c.wipes != 0 {
+			c.fail("unfinished Orchard")
+		}
+		save("rescued")
+		pierChoice(c, coalHome, ":back")
+	}
+	initial, stage := 0, "keel"
+	if orrFirst {
+		initial, stage = 1, "bell"
+		p.roadOrders("preset")
+		rescue()
+	} else {
+		pierChoice(c, lightReturn, ":cross")
+		fromQuay()
+	}
 	visitPan()
 	if f.mintOrderOpen() {
 		first()
@@ -72,40 +132,42 @@ func TestEarnedTwinmarked(t *testing.T) {
 	if !f.mintRecutOpen() {
 		c.fail("missing recut")
 	}
-	amber, gold := f.count(r.Stones[0]), f.Gold
+	stoneCount := func() int { return f.count(r.Stones[0]) + f.count(r.Stones[1]) }
+	stones, gold, amber := stoneCount(), f.Gold, f.count(r.Stones[0])
 	first()
-	if f.Marks[mintRecut] != 1 || f.count(r.Stones[0]) != amber-1 || f.Gold != gold-r.Commission {
-		c.fail("missing amber receipt")
+	if f.Marks[mintRecut] != 1 || stoneCount() != stones-1 || f.Gold != gold-r.Commission {
+		c.fail("missing recut receipt")
+	}
+	spent := r.Stones[0]
+	if f.count(r.Stones[0]) == amber {
+		spent = r.Stones[1]
 	}
 	c.visit(d.Site)
-	stamp(0, r.Watch[0].Name)
+	stamp(initial, r.Watch[initial].Name)
 	c.turn("equip:" + mintWeaponID)
 	if !f.mintOriginal().Equipped {
-		c.fail("Keelmarked gear not equipped")
+		c.fail("first stamped weapon not equipped")
 	}
-	save("keel")
+	save(stage)
 	leavePan()
-	t.Logf("Keelmarked %.1fs %d gold, %d amber left", f.Elapsed-start, f.Gold, f.count(r.Stones[0]))
-	orchardApproach(p, 1, 1, true)
-	pilotYard(p, dir, false, 4)
-	pilotSounding(p, dir, true)
-	pilotChoirRoute(p, dir, 2, true, 0, nil, func(site string) {
-		c.visit(site)
-		replyPier(c, site, ":rescue")
-		save("plan")
-		replyPier(c, site, ":launch")
-		if c.f.Marks[choirCall] != choirRescue {
-			c.fail("no rescue order")
-		}
-	})
-	if c.f != f || f.Marks[choirRescueWon] != 1 || !f.done("coal_orr") || !f.done("coal_interval") || c.wipes != 0 {
-		c.fail("unfinished second road")
+	t.Logf("%s %.1fs %d gold, paid one %s", r.Watch[initial].Name, f.Elapsed-start, f.Gold, spent)
+
+	if orrFirst {
+		p.fittings = &trialFittings{compare: true, wearers: roadWearers(true)}
+		pilotShoals(p, dir, 1)
+		pilotLightshipEnd(p, dir, 1, func() {
+			pilotHelmWatch(p, dir, "mint", save)
+		})
+		fromQuay()
+	} else {
+		rescue()
 	}
-	save("rescued")
-	pierChoice(c, coalHome, ":back")
+	if c.f != f || c.wipes != 0 || !f.done("shoal_master") || !f.done("shoal_light") || f.Marks[watchWon] != 1 {
+		c.fail("incomplete lightship route")
+	}
 	visitPan()
 	save("offer")
-	stamp(1, r.Both)
+	stamp(1-initial, r.Both)
 	if !f.mintOriginal().Equipped {
 		c.turn("equip:" + mintWeaponID)
 	}
