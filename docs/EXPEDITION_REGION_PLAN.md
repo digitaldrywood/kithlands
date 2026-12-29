@@ -117,7 +117,7 @@ Nim, the flood pilot at Sailcloth Quay, offers and closes the first three jobs. 
 | Z02.23 winter_bell | Level 9 after .22 | Recover a counterweight from the berth chosen in .08. Resolve the discrepancy between the list of fares and the number of people carried. | 82 XP, 15 gold and a third crossing |
 | Z02.24 winter_roll | Level 8 | Recover Ett’s needles in White Howl territory. This optional errand lowers prices at the new counter. | 58 XP, 12 gold |
 | Z02.25 winter_cart | Level 9 | Match the brass halves and take the freight claim from the hospice to Tavra at Saffron Quay. | 46 XP, 8 gold |
-| Z02.26 winter_invoice | Level 10 after .25 | Clear the patrol and identify spilled seeds west of the quay or weigh thawed freight to the east. Bring the right proof for the supplier you sign with. | 68 XP, 13 gold, a permanent supplier and one optional Quayguard fitting per hero |
+| Z02.26 winter_invoice | Level 10 after .25 | Guard or dodge the [wolf’s pounce](proofs/expedition-pounce-O15YZ9GG/pounce.webp) before inspecting spilled seeds west of the quay, or weigh thawed freight to the east. Bring the right proof for the supplier you sign with. | 68 XP, 13 gold, a permanent supplier and one optional Quayguard fitting per hero |
 | Z02.27 winter_handrail | Level 8 after .16 | Run a guide rope to the choir or drivers. Wind back to the last pin if you run out. | 78 XP, 9 gold and two rations or bandages |
 | Z02.28 winter_rig | Level 6 after H05.06 | Correct the fare under Sen’s tariff and bring down four workers on a single brake. Return to Sen with news of Joss. | 48 XP, 0 gold, split-load tactic for remaining .14–17 deliveries |
 | Z02.29 winter_objection | Level 9 after H07.09 | Uphold the public or sealed appeal in a pension dispute. Hear both witnesses, challenge Orr’s claim and give Kell or Hett the public record. | 84 XP, 0 gold, a once-per-fight counter to the Deputy of Seals in Z03.08 |
@@ -150,8 +150,8 @@ The western households and the workers at the eastern pans both have a stake in 
 | Z03.16 salt_glare | Level 12 after .15 | Replace the cracked timekeeper with a mined crystal or salvage and align the spot with the end of the shift. | 132 XP, 14 gold |
 | Z03.17 salt_shares | Level 13 after .16 | Read the hoist terms and restore injured workers’ places at the table. | 158 XP, 18 gold and parcel exchange |
 | Z03.18 salt_gate | Level 12 | Compare the gate horns with the sighting eye to locate a drifting light. | 135 XP, 15 gold |
-| Z03.19 salt_moth | Level 13 after .18 | Hunt the beacon moth or lead it inland with the honey jar. | 151 XP, 16 gold |
-| Z03.20 salt_cove | Level 13 after .19 | Inspect the castaway box and rig the spare capstan for the next crossing. | 155 XP, 16 gold |
+| Z03.19 salt_moth | Level 13 after .18 | Hunt the beacon moth or [lead it through three patches of shade](proofs/expedition-beacon-F0VAcMGC/flight.webp). Pick a roost to keep the honey or gain earlier warning of the Bow Tax. | 151 XP, 16 gold |
+| Z03.20 salt_cove | Level 13 after .19 | [Tow Otta](proofs/expedition-cove-mIEPB7L9/rescue.webp) around the spar. Recover food to the west or bait to the east, then rig the capstan. | 155 XP, 16 gold |
 | Z03.21 salt_tax | Optional group hunt at level 14 after .20 | Face the Bow Tax with the chain set by the crew. Recover the prize from his body. | 208 XP, 24 gold and Linn’s ring |
 | Z03.22 salt_tender | Level 14 after .20 | Take Linn’s light pay down the cage. Weigh it and match the blank. | 176 XP, 16 gold |
 | Z03.23 salt_sluices | Level 14 after .22 | Divert one supply to the press. Stop Vell healing or narrow his hammer strike. | 184 XP, 18 gold |

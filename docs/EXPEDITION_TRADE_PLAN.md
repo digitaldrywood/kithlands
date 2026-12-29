@@ -40,6 +40,16 @@ Each row contains three separately resumable assignments. A → B → C gives th
 | TR08 Herbalism | 3/R1 · Press mint and reed samples with a blotter. Mark a safe harvesting patch. | 20/R3 · Identify dewheart in the field or grow a sample through a nursery order. Leave a cutting. | 43/R5 · Restore the patch, finish a Mothwing pendant order and unlock a nursery cutting for future brews. | An exhausted patch offers a second source immediately. Harvesting cannot duplicate a quest sample. |
 | TR09 Logging | 4/R1 · Split two fallen timbers into a plank and replace a broken board at the ferry. | 23/R3 · Follow pitch marks, select a fallen heartwood trunk or salvage a stranded boat, then build a Pilgrim’s crook. | 46/R5 · Choose where to place a flood barrier. Revisit both banks and claim the surviving ferry’s timber contract. | Both choices leave a viable crossing, a timber source and a way home. Reloading never charges the lumber twice. |
 
+## Field tests at levels 8–10
+
+These follow-ups use earned characters and keep the production cap at 15. They do not complete the higher-level B or C assignments.
+
+| Trade | Playable follow-up | Evidence |
+|---|---|---|
+| TR03 Weaving | At level 8, take a rubbing and gather reed for Tess. | [Reedshade visor](proofs/expedition-visor-QK3HwBFp/visor.webp) fits 38 starts. The time saving varied by class. |
+| TR04 Tailoring | At level 10, inspect Jory’s cuff and keep a second roll of linen to stitch a poison remedy. | [Fernwick pad](proofs/expedition-fern-J8LcuUD4/fern.webp) saved 2 HP against the Rime ooze and 8 against living ink in one matched pair of encounters. |
+| TR06 Leatherworking | At level 10, gather pitch with a pruning saw and choose between permanent shoulders and a temporary party coating. | [Towpath harness](proofs/expedition-haul-jyQP1mde/harness.webp) left 58 HP against the Seal cutter compared with 54 for the coating and 52 for neither. |
+
 ## Common work orders
 
 | ID and trade | A · first useful result | B · field decision | C · optional mastery | Required test |
