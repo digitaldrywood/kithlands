@@ -1464,7 +1464,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 			e.Status = "Stunned"
 			f.Progress.Message = cast + " dodged • Strike back!"
-		} else if s := p.nextStrike(cast); s != nil && !ranged && (exposed > 0 || opening && p.Opener.FollowOnBlock && blocked != 0) {
+		} else if s := p.nextStrike(cast, exposed); s != nil && !ranged && (exposed > 0 || opening && p.Opener.FollowOnBlock && blocked != 0) {
 			if p.Trap != nil && p.Trap.CounterOnBrace {
 				e.BraceSpent = true
 			}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Hartwood · spread out before the hive breaks
+
+The [Hive Raider](proofs/expedition-hive-dDW4wwB9/raider.webp) starts a second attack only when the toss catches two unguarded heroes. An earlier version could knock out eight of 38 level 4 solo builds. All 38 survived the revised first hit with at least 21 HP. In a two-hero test the tank kept 32 HP after leaving the second ring and 7 after staying. The four opening pilots and seven toss responses passed. Browser inspection covered both warnings, saved arrival and reload. A separate solo Oath replay on a9f461258 with the encounter patch reached level 14 in 3,298.3 simulated seconds, including 807.7 combat seconds and 57 encounters. No knockdowns. Human play time remains unmeasured.
+
 ## December 29 · Reuse exact ground samples for residents
 
 A bounded cache of 2,048 exact coordinates is cleared when terrain changes. In 390 matched walking frames on Alden’s route, median terrain update time fell from 1.046 to 0.939 ms, p95 from 1.468 to 1.143 ms. Overall p95 frame time was essentially unchanged at 23.28 versus 23.67 ms. Headless checks covered unloading, board repairs, slope contacts and mounted bridge crossings. The first isolated test directory lacked shared data. The corrected game and shared layout passed.

@@ -1907,6 +1907,9 @@
     },
     {
       "id": "rowan_pack4",
+      "aimInside": 0.65,
+      "opener": {"name":"Hive toss","cue":"bolt","followOnCrowd":true,"warning":"Stand apart. Two unguarded hits release a swarm. Dodge or interrupt.","windup":1.8,"radius":1.9,"reach":7,"recovery":1.5},
+      "followUp": {"name":"Angry swarm","cue":"scatter","warning":"Leave the wider ring before the bees strike.","windup":2.25,"radius":2.75},
       "kind": "goblin",
       "level": 4,
       "x": -21,

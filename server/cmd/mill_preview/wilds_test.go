@@ -705,6 +705,80 @@ func TestCloudbreakBackstep(t *testing.T) {
 	}
 }
 
+func TestHartwoodHiveToss(t *testing.T) {
+	for _, response := range []string{"solo", "spread", "guard", "interrupt", "dodge", "escape", "stand"} {
+		t.Run(response, func(t *testing.T) {
+			f := fresh(t)
+			if response != "solo" && response != "dodge" && response != "interrupt" {
+				f.unlock("rook")
+			}
+			i, e := f.liveFoe("rowan_pack4")
+			if e == nil {
+				t.Fatal("missing road raider")
+			}
+			f.awardXP(f.rules.Levels[e.Level-1])
+			f.rest(&f.Progress)
+			f.warp(e.add(point{Z: -4}))
+			f.Target = e.ID
+			f.advanceFoe(i, .05)
+			f.advanceFoe(i, .05)
+			p := f.currentPatrol(i)
+			if !liveBlast(e) || e.Cast != p.Opener.Name || e.Remaining < 1.5 {
+				t.Fatal("missing opening warning", e.Cast, e.Remaining)
+			}
+			hp := f.Progress.HP[tank]
+			mark := point{e.AOEX, e.AOEZ}
+			switch response {
+			case "guard", "interrupt":
+				pulse(f, fieldCommand{Action: response})
+				if response == "interrupt" {
+					if liveBlast(e) || f.Progress.HP[tank] != hp {
+						t.Fatal("interruption left a hive in flight", e.Cast)
+					}
+					return
+				}
+				if !f.guarded(tank) {
+					t.Fatal("guard unavailable")
+				}
+			case "spread":
+				f.Members[striker].Z -= 1.5
+			case "dodge":
+				f.Members[tank].Z -= 1.5
+			}
+			f.advanceFoe(i, e.Remaining+.01)
+			if response == "solo" || response == "spread" {
+				if liveBlast(e) || f.Progress.HP[tank] >= hp || f.Progress.HP[tank] <= 0 {
+					t.Fatal("an isolated hit should not break the hive", e.Cast, f.Progress.HP)
+				}
+				return
+			}
+			if response == "dodge" || response == "guard" {
+				if liveBlast(e) || response == "dodge" && (f.Progress.HP[tank] != hp || e.Stun <= 0) {
+					t.Fatal("defended toss released bees", e.Cast, f.Progress.HP)
+				}
+				return
+			}
+			if f.Progress.HP[tank] <= 0 || f.Progress.HP[tank] >= hp || !liveBlast(e) || e.Cast != p.FollowUp.Name {
+				t.Fatal("expected a second chance", e.Cast, f.Progress.HP)
+			}
+			f = reloadOrders(t, f)
+			e = &f.Foes[i]
+			if !liveBlast(e) || e.Cast != p.FollowUp.Name || e.Radius <= p.Opener.Radius || e.Remaining < 2 || (point{e.AOEX, e.AOEZ}) != mark || f.frame(false).Enemies[i].CastWarning != p.FollowUp.Warning {
+				t.Fatal("swarm warning changed on load", e.Cast)
+			}
+			hp = f.Progress.HP[tank]
+			if response == "escape" {
+				f.Members[tank].Z -= e.Radius
+			}
+			f.advanceFoe(i, e.Remaining+.01)
+			if liveBlast(e) || f.Progress.HP[tank] <= 0 || (f.Progress.HP[tank] == hp) != (response == "escape") {
+				t.Fatal("bad swarm impact", hp, f.Progress.HP)
+			}
+			t.Logf("L%d after toss %d after swarm %d", e.Level, hp, f.Progress.HP[tank])
+		})
+	}
+}
+
 func TestWildPatrolStrikes(t *testing.T) {
 	f := fresh(t)
 	for _, r := range f.wild.Regions {

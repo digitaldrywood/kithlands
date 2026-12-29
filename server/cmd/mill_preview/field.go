@@ -267,6 +267,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 			if s.Cue != "" && s.Cue != "toll" && (s.Cue != "bolt" || spec.Projectile == "") {
 				return nil, fmt.Errorf("invalid opening cue for %q", p.ID)
 			}
+			if s.FollowOnCrowd && (p.FollowUp == nil || s.VolleyBeyond != 0 || s.FollowOnBlock || s.MusterVolley != "") {
+				return nil, fmt.Errorf("invalid crowd follow-up for %q", p.ID)
+			}
 			if (s.FollowOnBlock || s.MusterVolley != "") && p.FollowUp == nil {
 				return nil, fmt.Errorf("missing follow-up on block for %q", p.ID)
 			}

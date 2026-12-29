@@ -152,11 +152,14 @@ func (p patrol) patrolStrike(cast string) patrolStrike {
 	return patrolStrike{}
 }
 
-func (p patrol) nextStrike(cast string) *patrolStrike {
+func (p patrol) nextStrike(cast string, exposed int) *patrolStrike {
 	if p.Trap != nil && cast == p.Trap.Opener.Name {
 		return &p.Trap.FollowUp
 	}
 	if p.Opener != nil && cast == p.Opener.Name {
+		if p.Opener.FollowOnCrowd && exposed < 2 {
+			return nil
+		}
 		return p.FollowUp
 	}
 	return nil

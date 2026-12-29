@@ -27,6 +27,7 @@ type storyStrike struct {
 	CrowdPower              int     `json:"crowdPower,omitempty"`
 	CrowdDrain              int     `json:"crowdDrain,omitempty"`
 	MusterVolley            string  `json:"musterVolley,omitempty"`
+	FollowOnCrowd           bool    `json:"followOnCrowd,omitempty"`
 	FollowOnBlock           bool    `json:"followOnBlock,omitempty"`
 }
 
