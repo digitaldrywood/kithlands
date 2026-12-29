@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Integration · eight failures replayed
+
+The long 403 snapshot finished the mill package after 14,390.7 seconds. Across Go packages in that run, 2,443 top-level tests passed, 166 skipped and eight failed. Missing build-cache files also prevented later packages from compiling. Rebuilt every package outside mill_preview using go test -count=1 -timeout=30m on the same source with an isolated cache. All 21 packages with tests passed. Replayed TestCouncilHallRoutes, TestFormationAtRegionalHosts, TestFieldTradeAtMastery, TestSecondaryProgression, TestHeritageClearance, TestHomelandQuarries, TestResumeHomelandHuntFromCamp and TestWorkshopServices together on the 522 integration copy. Eight passed in 125.46 seconds. The last failure was from the old Copperbell footprint. The integrated full suite still needs a clean run.
+
 ## December 29 · H06 · follow the gauge
 
 Pip and the journal remember both marked doors. At the [fork below the ledge](proofs/expedition-current-zxKsqLT1/fork.webp), compare the dial with drifting kelp, beads or scales. An incorrect choice stays open after reload. The first version clipped the third choice. Shortened the clue, restored the retry phrase after three text checks failed and checked all three options on Chrome 27095. TestConchEarly, TestConchReturn and TestConchPressure passed afterward, with five fresh origins and a tracking-off retry. The agent also replayed six earlier saves.
