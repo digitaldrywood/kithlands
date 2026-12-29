@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Gate retry · a late crossing must be called again
+
+The solo pilot arrived at the salt gate at 706.0 seconds after two meals, three seconds after it closed. The pilot now reads the journal, returns to the horn and retries with the ordinary controls. TestFogReattempt forces the missed crossing. The naturally late replay recovered and returned home in 3,298.9 simulated seconds. The integrated TestPilotVendorRoad returned in 3,229.9 seconds at level 14 after 58 encounters and 57 combat wins, with 48% minimum HP and zero downs. Of 32 piles, 27 contained coins alone and three dropped equipment. These runs establish route completion and expose a continuing lack of danger for this build. No player time credited.
+
 ## December 29 · Z02.26 · Quay pounce
 
 The west guard now [prepares a pounce](proofs/expedition-pounce-O15YZ9GG/pounce.webp). A hit sets up Hamstring, which weakens healing. Dodge or guard the first attack to prevent the second. Joint freight keeps the bat’s existing attack without stacking both warnings. The earned trio previously won in 3.6 simulated seconds without taking a hit. In the same replay the lowest party health fell to 59% when ignored and 89% with guard. An active solo Cleave won in 9.5 seconds and an idle one fell in 11.7. All nine freight groups passed, including four responses after a mid-cast reload. An unrelated timer expired during the fresh vendor route, tracked separately.

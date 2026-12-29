@@ -83,9 +83,10 @@ func pilotHind(p *pilgrimage, stall bool) {
 				if q, _, _ := c.f.hindActivity(hindSalt); q.ID != "" {
 					c.fail("expired herd gate")
 				}
-				pierChoice(c, hindPrefix+"horn", ":hind_fog:1:0")
 			}
-			pierChoice(c, hindSalt, ":hind_fog:1:0")
+			if retries := pilotFogGate(c, q); stall && retries == 0 {
+				c.fail("missed fog restart")
+			}
 		case 4:
 			if stall {
 				pierChoice(c, hindHut, ":hind_pact:0:1")
@@ -126,6 +127,79 @@ func pilotHind(p *pilgrimage, stall bool) {
 	}
 	p.checkpoint("Herd counted")
 	c.t.Logf("Hind census %.1fs, XP %d to %d, %d kills, %d downs, minHP %d%%", c.f.Elapsed-start, xp, c.f.Progress.XP, c.kills-kills, c.downs, c.low)
+}
+
+func pilotFogGate(c *campaign, q questDef) int {
+	c.t.Helper()
+	horn := hindPrefix + "horn"
+	for attempt := 0; attempt < 3; attempt++ {
+		if c.f.progress(q) != 1 {
+			c.fail("missing herd call")
+		}
+		deadline := c.f.Marks[hindLimit]
+		if int(c.f.Elapsed) < deadline {
+			c.visit(hindSalt)
+			if int(c.f.Elapsed) < deadline {
+				card := c.v.Council
+				if card == nil || len(card.Replies) != 1 || card.Replies[0].ID != "toll:"+hindSalt+":hind_fog:1:0" {
+					c.fail("missing live salt gate reply")
+				}
+				c.turn("reply:" + card.Replies[0].ID)
+				if c.f.progress(q) == q.Goal && c.utilityRow(q.ID).Ready {
+					return attempt
+				}
+			}
+		}
+		if int(c.f.Elapsed) < deadline || c.f.progress(q) != 1 || c.utilityRow(q.ID).Action != "use:"+horn {
+			c.fail("missing direction to restart expired gate")
+		}
+		if live, _, _ := c.f.hindActivity(hindSalt); live.ID != "" {
+			c.fail("salt gate stayed open after expiry")
+		}
+		if attempt == 2 {
+			break
+		}
+		c.t.Logf("Fog expired at %ds, returning to horn at %.1fs after %d meals", deadline, c.f.Elapsed, c.meals)
+		pierChoice(c, horn, ":hind_fog:1:0")
+		if c.f.Marks[hindLimit] <= deadline || c.f.progress(q) != 1 || c.utilityRow(q.ID).Action != "use:"+hindSalt {
+			c.fail("horn did not renew the crossing")
+		}
+	}
+	c.fail("salt gate missed three crossings")
+	return 0
+}
+
+func TestFogReattempt(t *testing.T) {
+	f := marchingTrio(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[5] - f.Progress.XP)
+	f.rest(&f.Progress)
+	for _, id := range []string{"winter_oar", "hind_tracks", "hind_count", "hind_net"} {
+		f.questItem("done:"+id, 1)
+	}
+	q := f.secondToll.hind.Jobs[3].Quest
+	f.warpInFormation(f.place(q.NPC).point)
+	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100}
+	c.acceptQuest(q.ID)
+	pierChoice(c, hindPrefix+"horn", ":hind_fog:0:0")
+	deadline := f.Marks[hindLimit]
+	for range 600 {
+		if int(f.Elapsed) >= deadline-2 {
+			break
+		}
+		c.tick("")
+	}
+	if int(f.Elapsed) >= deadline || c.utilityRow(q.ID).Action != "use:"+hindSalt {
+		t.Fatal("expected live crossing at departure")
+	}
+	if retries := pilotFogGate(c, q); retries != 1 || f.Marks[hindLimit] <= deadline || f.Marks[q.Event] != q.Goal {
+		t.Fatal("missed or repeated recovery", retries)
+	}
+	c.visit(q.NPC)
+	c.claim(q.ID)
+	if !f.done(q.ID) {
+		t.Fatal("no census handoff")
+	}
 }
 
 func TestHindHunter(t *testing.T) {
