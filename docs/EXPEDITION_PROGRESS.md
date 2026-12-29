@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Track interruptions on both roads · #346
+
+[Eight matched journeys](proofs/expedition-rides-m_8kjj_g/journeys.csv) passed TestMatchedMintRoads with the default walking controls and with KITHLANDS_MATCHED_RIDE=1. The riding pilot bought the founder’s mount at market and called it on clear paths of at least 12 metres. All four mounted trips finished about 17–19% faster including the purchase. They took 57–58 calls on the Islands and 89–90 on Orchard. The pilot issued commands only on unoccupied ticks. This measures how often a player might have to remount. It does not change player controls.
+
 ## December 29 · Choose a weapon before taking the lift · #346
 
 [Track the Mint order at the lift](proofs/expedition-weaponroad-pePcd8Go/weaponroad.webp) to compare the purchase against the current wearer. The later reward shows the level change even if the names match. TestEarnedMintWeapons ran an earned solo founder and trio down both roads through the ending, 5,485.1 simulated seconds combined, with no downs. Each bought and equipped one weapon. The solo Lightship founder swapped to the higher-level weapon. The solo Orchard founder kept the commissioned weapon for its haste. TestMintOrder, TestMintOrderCareers, TestMintDeparture and TestMintUpgradeDirections passed on the agent build. Verified the lift and pan in isolated headless Chromium. Deployment is pending.

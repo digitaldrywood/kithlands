@@ -1,0 +1,9 @@
+road,order,travel_mode,simulated_seconds,downs,mount_requests,riding_metres,total_metres
+islands,auto,foot,1078.3,0,0,0,
+islands,solo,foot,1108.0,0,0,0,
+orchard,auto,foot,1510.3,0,0,0,
+orchard,solo,foot,1490.2,0,0,0,
+islands,auto,mount,869.9,0,57,3013.3,3497.5
+islands,solo,mount,916.9,0,58,2988.7,3461.9
+orchard,auto,mount,1232.0,0,90,4372.6,4813.5
+orchard,solo,mount,1219.9,0,89,4292.8,4665.0

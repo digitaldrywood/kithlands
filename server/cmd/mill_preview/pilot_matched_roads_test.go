@@ -182,6 +182,19 @@ func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []strin
 		p.logRoadKit("before")
 	}
 	start := f.Elapsed
+	if os.Getenv("KITHLANDS_MATCHED_RIDE") == "1" {
+		p.visit("market")
+		m := p.v.Mount
+		if m == nil || m.Owned || m.BuyBlocked != "" {
+			t.Fatal("mount unavailable at market", m)
+		}
+		gold := f.Gold
+		p.turn("mount:buy:" + m.Hero)
+		if !p.v.Mount.Owned || f.Gold != gold-m.Cost {
+			t.Fatal("incorrect mount charge")
+		}
+		p.rideRoad = true
+	}
 	end := "shoal_light"
 	if road == "islands" {
 		pilotShoals(p, dir, side)
@@ -230,6 +243,12 @@ func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []strin
 		if p.f.Lineup[i] != id || p.f.Leader != tank || !reflect.DeepEqual(plans[i], p.f.profilePair(i)) {
 			t.Fatalf("lost %s profile after reload", id)
 		}
+	}
+	if p.rideRoad {
+		if p.mountedMetres == 0 || p.f.Marks["mount:"+f.Lineup[tank]] == 0 {
+			t.Fatal("lost mount on journey")
+		}
+		t.Logf("Riding %s %s %.1fs %.1fm mounted of %.1fm across %d calls", road, mode, f.Elapsed-start, p.mountedMetres, p.walked, p.mountCalls)
 	}
 	j.gap.log(p.campaign, "finish")
 	b := p.budget

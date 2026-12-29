@@ -17,6 +17,9 @@ import (
 // client. No position changes, XP grants or inventory shortcuts. This is a
 // lower-bound pacing check, not a measurement of human reading or exploration.
 type campaign struct {
+	rideRoad                                  bool
+	mountedMetres                             float64
+	mountCalls                                int
 	roles                                     *roadRoles
 	roadAid                                   *roadRecovery
 	handoffs                                  *trialHandoffs
@@ -96,6 +99,12 @@ func (c *campaign) approachQuest(action string) {
 }
 
 func (c *campaign) input(cmd fieldCommand) {
+	if c.rideRoad && cmd.Action == "" && !cmd.Go && !cmd.intentional() && !c.v.Combat && c.v.Council == nil && c.v.Remaining == 0 && len(c.f.path) > 0 && c.f.anchor().dist(c.f.path[len(c.f.path)-1]) >= 12 {
+		if m := c.v.Mount; m != nil && m.Owned && !m.Riding && m.RideBlocked == "" {
+			cmd.Action = "mount:ride:" + m.Hero
+			c.mountCalls++
+		}
+	}
 	if c.walkQuests && c.f.remoteQuestAction(cmd.Action) {
 		c.approachQuest(cmd.Action)
 		if c.f.remoteQuestAction(cmd.Action) {
@@ -273,6 +282,9 @@ func (c *campaign) input(cmd fieldCommand) {
 	}
 	if d := c.f.anchor().dist(before); d < 1 {
 		c.walked += d
+		if c.rideRoad && v.Mount != nil && v.Mount.Riding {
+			c.mountedMetres += d
+		}
 		if !v.Combat && d > 0 {
 			c.travel++
 		}
