@@ -512,6 +512,11 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 		var actions := batch.filter(func(a): return _batch_group(a.id) == group)
 		if not actions.is_empty():
 			start = _batch_row(actions, start, pending)
+			if group == "fit":
+				for action: Dictionary in actions:
+					if action.get("task", "") != "":
+						start = ceili(_write(action.task, start, 17, RUST)) + 4
+						break
 	var y := _write(card.quest, start, 26, INK, MARGIN, BODY, true) + 8
 	y = _write(card.clue, y, 18) + 15
 	var branching: bool = data.status == "done" and card.get("replies") is Array and card.replies.size() > 1 and card.replies.all(func(a): return a.id.begins_with("track:"))

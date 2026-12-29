@@ -222,11 +222,14 @@ func _rewards(council, orders: Array, card: Dictionary) -> void:
 	var fittings := card.duplicate(true)
 	fittings.batch = [
 		{"id":"fit:lift:alden", "label":"Fit Alden", "active":true, "preview":"Main hand · Lv 10"},
-		{"id":"fit:lift:rook", "label":"Fit Rook", "preview":"Main hand · empty"},
+		{"id":"fit:lift:rook", "label":"Fit Rook", "preview":"Main hand · empty", "task":"Suggested · Rook · 1 worn · +8 power"},
 		{"id":"fit:lift:mira", "label":"Fit Mira", "preview":"Main hand · Lv 1"},
 		{"id":"accept_all:myra", "label":"Accept all (2)"}
 	]
 	council.refresh({"council":fittings})
+	var hints: Array = sheet.writing.get_children().filter(func(node): return node is Label and node.text == fittings.batch[1].task)
+	assert(hints.size() == 1)
+	var hint: Label = hints[0]
 	sheet.set_pending(true)
 	assert(sheet.batch_buttons.all(func(b): return b.disabled))
 	sheet.set_pending(false)
@@ -234,6 +237,8 @@ func _rewards(council, orders: Array, card: Dictionary) -> void:
 	for view in [Vector2(390, 844), Vector2(844, 390), Vector2(1280, 720)]:
 		sheet.layout(view, view.x < 1000)
 		assert(Rect2(Vector2.ZERO, view).encloses(Rect2(sheet.position, sheet.size * sheet.scale)))
+		assert(hint.get_line_count() == 1 and hint.position.y >= sheet.batch_buttons[1].get_rect().end.y)
+		assert(hint.position.y + hint.get_minimum_size().y <= sheet.batch_buttons[3].position.y)
 		for i in 3:
 			var fit: Button = sheet.batch_buttons[i]
 			assert(fit.get_rect().end.x <= sheet.WIDTH and fit.get_rect().end.y < sheet.batch_buttons[3].position.y)

@@ -127,3 +127,36 @@ func TestFitReceipt(t *testing.T) {
 		t.Fatal("lost or toggled gear, reward or leader")
 	}
 }
+
+func TestPilotRingSuggestion(t *testing.T) {
+	f, q := readyPilotRing(t)
+	wear := func(id string) {
+		prior := q
+		prior.Companion = id
+		ring := f.keepsakeGear(prior, q.Keepsake.Affixes[0])
+		ring.ID, ring.OwnerID = "prior-"+id, id
+		f.Equipment = append(f.Equipment, ring)
+	}
+	wear("alden")
+	wear("rook")
+	leader, serial, gold, count := f.Leader, f.Serial, f.Gold, len(f.Equipment)
+	card := pulse(f, fieldCommand{Action: "talk:" + q.ID}).Council
+	suggested := 0
+	for _, a := range card.Batch {
+		if !strings.HasPrefix(a.ID, "fit:") || a.Task == "" {
+			continue
+		}
+		suggested++
+		if a.ID != "fit:"+q.ID+":mira" || a.Active || !strings.Contains(a.Task, f.hero("mira").Name+" · ") || !strings.Contains(a.Task, " · +") {
+			t.Fatal("unexpected advice", a)
+		}
+	}
+	if suggested != 1 || f.Leader != leader || f.Serial != serial || f.Gold != gold || len(f.Equipment) != count || f.done(q.ID) {
+		t.Fatal("preview should only suggest the unserved hero", card.Batch)
+	}
+	wear("mira")
+	card = pulse(f, fieldCommand{Action: "talk:" + q.ID}).Council
+	if card == nil || slices.ContainsFunc(card.Batch, func(a answer) bool { return strings.HasPrefix(a.ID, "fit:") && a.Task != "" }) {
+		t.Fatal("one equal choice cannot guarantee an upgrade", card)
+	}
+}

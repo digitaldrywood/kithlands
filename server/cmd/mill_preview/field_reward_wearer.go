@@ -27,6 +27,38 @@ func (f *fieldSession) keepsakeFit(q questDef, m questMeeting) (questDef, string
 	return q, ""
 }
 
+func (f *fieldSession) fittingBenefit(q questDef, hero string, kit *gearLoadout) string {
+	q.Companion = hero
+	var floor [5]int
+	for i, affix := range q.Keepsake.Affixes {
+		g := f.keepsakeGear(q, affix)
+		if g.TemplateID == "" || f.requirement(g) != "" {
+			return ""
+		}
+		change := f.comparison(g, kit)
+		if change.Loss != "" || min(change.Power, change.Armor, change.Haste, change.Mana, change.Ward) < 0 {
+			return ""
+		}
+		stats := [5]int{change.Power, change.Armor, change.Haste, change.Mana, change.Ward}
+		for k, stat := range stats {
+			if i == 0 || stat < floor[k] {
+				floor[k] = stat
+			}
+		}
+	}
+	names := [5]string{"power", "armor", "haste", "mana/s", "ward"}
+	best := 0
+	for i, v := range floor {
+		if v > floor[best] {
+			best = i
+		}
+	}
+	if floor[best] <= 0 {
+		return ""
+	}
+	return fmt.Sprintf("+%d %s", floor[best], names[best])
+}
+
 func (f *fieldSession) previewFits(q questDef, m questMeeting, c *councilCard) {
 	preview, prefix := f.keepsakeFit(q, m)
 	current := f.Lineup[f.Leader]
@@ -41,22 +73,33 @@ func (f *fieldSession) previewFits(q questDef, m questMeeting, c *councilCard) {
 		return
 	}
 	var fits []answer
+	best, least, level := -1, 0, 0
+	hint := ""
 	slot := c.Errand.Choices[0].Slot
 	for _, id := range f.Lineup[:f.Progress.Size] {
 		if !f.canFitKeepsake(q, id) {
 			continue
 		}
+		h := f.hero(id)
+		kit := f.rewardLoadout(h)
+		item := kit.worn[slot]
 		worn := "empty"
-		for i := range f.Equipment {
-			g := &f.Equipment[i]
-			if g.OwnerID == id && g.Slot == slot {
-				worn = fmt.Sprintf("Lv %d", g.Level)
-				break
+		if item.ID != "" {
+			worn = fmt.Sprintf("Lv %d", item.Level)
+		}
+		count := len(kit.worn)
+		if best < 0 || count < least || count == least && item.Level < level {
+			if gain := f.fittingBenefit(q, id, &kit); gain != "" {
+				best, least, level = len(fits), count, item.Level
+				hint = fmt.Sprintf("Suggested · %s · %d worn · %s", h.Name, count, gain)
 			}
 		}
-		fits = append(fits, answer{ID: "fit:" + q.ID + ":" + id, Label: "Fit " + f.hero(id).Name, Active: id == current, Preview: f.slotLabel(slot) + " · " + worn})
+		fits = append(fits, answer{ID: "fit:" + q.ID + ":" + id, Label: "Fit " + h.Name, Active: id == current, Preview: f.slotLabel(slot) + " · " + worn})
 	}
 	if len(fits) > 1 || len(fits) == 1 && !fits[0].Active {
+		if best >= 0 {
+			fits[best].Task = hint
+		}
 		c.Batch = append(c.Batch, fits...)
 	}
 }

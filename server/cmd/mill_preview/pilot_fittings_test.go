@@ -11,6 +11,7 @@ import (
 type trialFittings struct {
 	wearers    map[string]string
 	switchLead bool
+	suggest    bool
 	compare    bool
 	proofs     string
 }
@@ -39,6 +40,19 @@ func (p *pilgrimage) turnInFitting(q questDef, pick int) {
 		}
 	}
 	c.tick("talk:" + q.ID)
+	if plan := p.fittings; plan != nil && plan.suggest && c.v.Council != nil {
+		for _, fit := range c.v.Council.Batch {
+			id, ok := strings.CutPrefix(fit.ID, "fit:"+q.ID+":")
+			if !ok || fit.Task == "" {
+				continue
+			}
+			c.t.Logf("RECOMMEND %s %s", q.ID, fit.Task)
+			plan.wearers[q.ID] = id
+			if !fit.Active {
+				hero = id
+			}
+		}
+	}
 	if p.fittings != nil && p.fittings.compare && hero == "" {
 		c.tick("")
 	}
@@ -91,7 +105,7 @@ func TestBandFittingRoutes(t *testing.T) {
 	}
 	dir := trialBandDir(t)
 	for _, route := range []string{"coal", "islands"} {
-		for _, mode := range []string{"counter", "switch", "default", "receipt"} {
+		for _, mode := range []string{"counter", "switch", "default", "receipt", "suggested"} {
 			t.Run(route+"/"+mode, func(t *testing.T) {
 				p, _ := reservePilot(t, filepath.Join(root, "trio183.json"), dir)
 				start := p.f.Elapsed
@@ -100,6 +114,10 @@ func TestBandFittingRoutes(t *testing.T) {
 					plan.wearers = map[string]string{"coal_catch": "mira", "coal_lift": "rook", "coal_orr": "mira", "coal_draft": "mira"}
 				} else {
 					plan.wearers = map[string]string{"shoal_chain": "mira", "shoal_reef": "rook", "shoal_tiller": "rook"}
+				}
+				if mode == "suggested" {
+					plan.compare, plan.suggest = true, true
+					plan.wearers = map[string]string{}
 				}
 				if root := os.Getenv("KITHLANDS_FITTING_PROOF"); root != "" {
 					plan.proofs = filepath.Join(root, route, mode)
@@ -134,6 +152,13 @@ func TestBandFittingRoutes(t *testing.T) {
 				trialCheckpoint(p, dir)
 				if p.f.Leader != 0 || p.wipes != 0 || p.v.Level != 20 {
 					p.fail("unexpected end of trial")
+				}
+				if plan.suggest {
+					for _, hero := range p.f.Lineup[1:p.f.Progress.Size] {
+						if len(p.f.rewardLoadout(p.f.hero(hero)).worn) < 2 {
+							t.Fatal("no additional equipment worn by", hero)
+						}
+					}
 				}
 				for quest, id := range plan.wearers {
 					gear := p.f.PaidQuests[quest].GearID

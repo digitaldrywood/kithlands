@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Fit party rewards before handing them over
+
+The reward panel suggests an eligible hero with fewer pieces worn when either reward improves the same stat. The player still chooses the wearer. TestBandQuestFits covered 38 combinations. TestPilotRingSuggestion and TestFitReceipt passed. Both earned suggested routes retained four fitted rewards after reload. See docs/proofs/expedition-fitting-IvOfSHFN/fitting.webp for the browser view of the belt offer.
+
 ## December 29 · Fishing for a larger bag
 
 Aster sells the permanent Tidal winch with a separate confirmation and a free way back to the handline. TestHandlineQuote, TestDrydockFishing and TestEarnedHandline passed through pike and pearl casts, reload and the return to Olin for a 20-slot bag. Browser review covered the price, remaining balance and both bonus catches in docs/proofs/expedition-handline-HiNYY5fv/handline.webp.
