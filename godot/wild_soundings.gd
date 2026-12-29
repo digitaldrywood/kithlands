@@ -9,9 +9,39 @@ const FIRE := "ff9638"
 const TILE := ["70372a", "985034", "713940", "89433b"]
 
 
+static func _heat_gauge(c) -> void:
+	c.slab(Vector3(0., .13, 0.), Vector3(1.34, .41, 1.02), TILE[0])
+	c.beam(Vector3.UP * .32, Vector3.UP * 1.31, .29, IRON, .19, 12)
+	for h in [.38, .62, .92]:
+		c.beam(Vector3.UP * h, Vector3.UP * (h + .075), .31, BRASS, .31, 12)
+	for side in [-1., 1.]:
+		var valve := Vector3(side * .96, .62, 0.)
+		c.beam(Vector3.UP * .62, valve, .108, "a4542b")
+		c.beam(valve, Vector3(side * .96, -.18, 0.), .112, BRASS)
+		c.beam(valve, valve + Vector3.UP * .25, .17, IRON)
+		c.beam(valve + Vector3.UP * .25, valve + Vector3.UP * .33, .235, "ac3828", .235, 10)
+	var dial := Vector3.UP * 1.35
+	var normal := Vector3(0., .78, .625).normalized()
+	var top := normal.cross(Vector3.RIGHT)
+	c.beam(dial - normal * .21, dial, .74, IRON, .86, 28)
+	c.beam(dial, dial + normal * .11, .89, BRASS, .86, 28)
+	c.beam(dial + normal * .11, dial + normal * .135, .745, "c9b684", .745, 28)
+	var face := dial + normal * .15
+	for tick in 17:
+		var angle := (tick - 8) * PI / 12.
+		var direction := top * cos(angle) + Vector3.RIGHT * sin(angle)
+		c.beam(face + direction * (.46 if tick % 4 == 0 else .55), face + direction * .68, .032, "c43719" if tick >= 12 else IRON, .032, 4)
+	c.beam(face, face + top * .24 + Vector3.RIGHT * .52, .092, "b92516", .025)
+	c.beam(face, face + normal * .09, .1, IRON)
+
+
+static func position_for(site: Dictionary) -> Vector3:
+	return Vector3(site.x + 1.72, 0., site.z - .75)
+
+
 static func place(land, site: Dictionary) -> void:
 	var key: String = site.id.trim_prefix("toll_pier_sow_")
-	var at := Vector3(site.x, 0., site.z)
+	var at := position_for(site) if key == "gauge" else Vector3(site.x, 0., site.z)
 	at.y = land.footing.height(at)
 	var c := Carving.new(site.id)
 	match key:
@@ -28,11 +58,13 @@ static func place(land, site: Dictionary) -> void:
 			c.arch(Vector3(0., h, .27 * h), .748 * h, h * .064, h * .07, [BRASS])
 			c.beam(Vector3.UP * h * 1.19, Vector3.UP * h * 1.59, .24 * h, BRASS, .11 * h)
 			c.rope(Vector3(-h * .85, h * 1.81, 0.), Vector3(h * .85, h * 1.81, 0.), h * .31, .041, IRON)
-		"horn", "fork", "gong", "basin", "gauge":
+		"gauge":
+			_heat_gauge(c)
+		"horn", "fork", "gong", "basin":
 			var base := Vector3.UP * 1.24
 			c.beam(Vector3.DOWN * .2, base, .24, OAK, .14)
 			c.beam(Vector3.UP * .81, Vector3.UP * .98, .24, BRASS)
-			if key == "gong" or key == "gauge":
+			if key == "gong":
 				var center := base + Vector3.UP * .38
 				c.beam(center, center + Vector3.BACK * .16, .74, BRASS, .7, 22)
 				c.beam(center, center + Vector3.BACK * .21, .58, IRON, .54, 22)
@@ -78,7 +110,14 @@ static func place(land, site: Dictionary) -> void:
 				c.slab(Vector3.UP * 1.46, Vector3(1.37, .14, .74), BRASS)
 		_:
 			return
-	Salt.add(land, c, at)
+	var model := Salt.add(land, c, at)
+	if key == "gauge":
+		var enamel := StandardMaterial3D.new()
+		enamel.vertex_color_use_as_albedo = true
+		enamel.cull_mode = BaseMaterial3D.CULL_DISABLED
+		enamel.roughness = .56
+		enamel.metallic = .18
+		model.material_override = enamel
 
 
 static func plate(land, hot: bool, steam := true) -> Dictionary:

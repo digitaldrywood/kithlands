@@ -310,8 +310,10 @@ func (f *fieldSession) emberSowCard(site string, c *councilCard, add func(string
 		c.Question = s.Retry
 	}
 	for k, label := range s.Choices {
-		if j.Quest.ID == draftQuest && n == 1 && f.Marks[pressureRoute] == k+1 {
-			continue
+		if j.Quest.ID == draftQuest && n == 1 {
+			if f.Marks[pressureRoute] == k+1 || k == 1 && f.Marks[pressureKills] != 0 && f.Marks[pressureWave] != 0 {
+				continue
+			}
 		}
 		if j.Quest.ID == sowFinish && site == j.Steps[0].Site && n > 0 && f.Marks[sowRoute] == k+1 {
 			continue
@@ -363,7 +365,11 @@ func (f *fieldSession) emberSowReply(site, verb string) {
 	case q.ID == coilQuest && n == 2:
 		f.Marks[coilTrail] = k + 1
 	case q.ID == draftQuest && n == 1:
-		f.openPressure(k + 1)
+		if verb == "1:2" {
+			f.openPressure(pressureBurst, true)
+		} else {
+			f.openPressure(k+1, false)
+		}
 		return
 	case q.ID == sowFinish && site == j.Steps[0].Site:
 		if n > 0 && f.Marks[sowRoute] == k+1 {
@@ -413,6 +419,9 @@ func (f *fieldSession) sowDormant(id string) bool {
 	}
 	if id == cartThief {
 		return f.Marks[cartSignal] != cartDefend
+	}
+	if id == pitchStoker && (f.Marks[pressureWave] == 0 || f.Marks[pressureKills] == 0) {
+		return true
 	}
 	if mask := broodBit(id); mask != 0 {
 		return f.Marks[pressureRoute] != pressureBurst || f.Marks[pressureKills]&mask != 0

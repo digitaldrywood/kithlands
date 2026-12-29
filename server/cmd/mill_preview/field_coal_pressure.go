@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math/bits"
 	"slices"
 )
 
@@ -10,6 +11,8 @@ const (
 	pressureRoute = "sow:pressure"
 	pressureCaps  = "sow:caps"
 	pressureKills = "sow:brood"
+	pressureWave  = "sow:stoker"
+	pitchStoker   = "sow_stoker"
 	cinderback    = "sow_cinder"
 	pitchLarva    = "sow_slug"
 )
@@ -22,6 +25,7 @@ const (
 
 type pressureDef struct {
 	Caps                                      [3]point
+	Fight, Hold, Rush                         string
 	Radius                                    float64
 	Meal, Step, Slip, Hunt, Switch, Cap, Nest string
 	Side, End                                 [2]string
@@ -39,11 +43,13 @@ func broodBit(id string) int {
 		return 1
 	case pitchLarva:
 		return 2
+	case pitchStoker:
+		return 4
 	}
 	return 0
 }
 func (d *pressureDef) check(f *fieldSession) error {
-	if d.Radius < 1 || d.Radius > 2 || f.material(d.Meal).ID == "" || slices.Contains([]string{d.Step, d.Slip, d.Hunt, d.Switch, d.Cap, d.Nest, d.Side[0], d.Side[1], d.End[0], d.End[1]}, "") {
+	if d.Radius < 1 || d.Radius > 2 || f.material(d.Meal).ID == "" || slices.Contains([]string{d.Step, d.Slip, d.Fight, d.Hold, d.Rush, d.Hunt, d.Switch, d.Cap, d.Nest, d.Side[0], d.Side[1], d.End[0], d.End[1]}, "") {
 		return fmt.Errorf("invalid boiler pressure")
 	}
 	for i, at := range d.Caps {
@@ -63,10 +69,13 @@ func (d *pressureDef) check(f *fieldSession) error {
 		if p.Level != 18 || p.Group == "" || group != "" && group != p.Group || !f.inCoal(p.point) || p.Opener == nil {
 			return fmt.Errorf("invalid brood %s", p.ID)
 		}
+		if p.ID == pitchStoker && (p.Opener.VolleyBeyond <= 0 || p.FollowUp == nil || p.AssistRange < patrolAssistRange) {
+			return fmt.Errorf("invalid stoker")
+		}
 		group = p.Group
 		found |= bit
 	}
-	if found != 3 {
+	if found != 7 {
 		return fmt.Errorf("missing brood")
 	}
 	return nil
@@ -93,7 +102,7 @@ func (f *fieldSession) pressureBeacon(v *pressureView) *fieldSite {
 		return &fieldSite{ID: sowPrefix + "cap", Name: d.Cap, Kind: "search", Prop: "quest", point: v.Safe[v.Next]}
 	}
 	if f.Marks[pressureRoute] == pressureBurst {
-		for _, id := range []string{cinderback, pitchLarva} {
+		for _, id := range []string{cinderback, pitchLarva, pitchStoker} {
 			if e := f.foe(id); e != nil {
 				return &fieldSite{ID: sowPrefix + "brood", Name: d.Nest, Kind: "search", Prop: "quest", point: e.point}
 			}
@@ -104,31 +113,42 @@ func (f *fieldSession) pressureBeacon(v *pressureView) *fieldSite {
 
 func (f *fieldSession) pressureStep(s riverStep) riverStep {
 	d := &f.secondToll.coal.Sounding.Pressure
+	wave := f.Marks[pressureWave] != 0
+	if len(s.Choices) == 2 && f.Marks[pressureRoute] != pressureBurst && (wave || f.Marks[pressureKills] == 0) {
+		s.Choices = append(slices.Clip(s.Choices), d.Fight)
+	}
 	switch f.Marks[pressureRoute] {
 	case pressureWalk:
 		next := min(2, max(0, f.Marks[pressureCaps]))
 		side := (next + int((f.Seed>>4)&1)) % 2
 		s.Task = fmt.Sprintf(d.Step, next+1, d.Side[side]) + " " + d.Switch
 	case pressureBurst:
-		kills := 0
-		if f.Marks[pressureKills] != 0 {
-			kills = 1
+		hunt := d.Hunt
+		if wave {
+			hunt = d.Hold
 		}
-		s.Task = fmt.Sprintf(d.Hunt, kills) + " " + d.Switch
+		s.Task = fmt.Sprintf(hunt, bits.OnesCount(uint(f.Marks[pressureKills]))) + " " + d.Switch
 	}
 	return s
 }
 
-func (f *fieldSession) openPressure(mode int) {
+func (f *fieldSession) openPressure(mode int, wave bool) {
 	if f.inBattle() || f.Marks[pressureRoute] == mode {
 		return
+	}
+	if mode == pressureBurst && f.Marks[pressureKills] == 0 {
+		if wave {
+			f.Marks[pressureWave] = 1
+		} else {
+			delete(f.Marks, pressureWave)
+		}
 	}
 	f.Marks[pressureRoute] = mode
 	if mode == pressureWalk {
 		f.prepareSow()
 	} else {
-		for _, id := range []string{cinderback, pitchLarva} {
-			if f.Marks[pressureKills]&broodBit(id) == 0 {
+		for _, id := range []string{cinderback, pitchLarva, pitchStoker} {
+			if !f.sowDormant(id) {
 				f.revivePatrol(id)
 			}
 		}
@@ -175,13 +195,23 @@ func (f *fieldSession) stepCaps(before point) {
 
 func (f *fieldSession) broodDrop(id string, p *lootPile) {
 	mask := broodBit(id)
-	if mask == 0 || f.Marks[pressureRoute] != pressureBurst || f.Marks[pressureKills]&mask != 0 {
+	if mask == 0 || f.sowDormant(id) {
 		return
 	}
 	f.Marks[pressureKills] |= mask
 	f.dirty = true
-	if f.Marks[pressureKills] == 3 {
+	goal := broodBit(cinderback) | broodBit(pitchLarva)
+	meals := 1
+	if f.Marks[pressureWave] != 0 {
+		goal |= broodBit(pitchStoker)
+		meals++
+		if f.Marks[pressureKills] == mask {
+			f.revivePatrol(pitchStoker)
+			f.Progress.Message += " • " + f.secondToll.coal.Sounding.Pressure.Rush
+		}
+	}
+	if f.Marks[pressureKills] == goal {
 		f.clearPressure(pressureClear)
-		p.Items = append(p.Items, f.lootMaterial(f.secondToll.coal.Sounding.Pressure.Meal, 1))
+		p.Items = append(p.Items, f.lootMaterial(f.secondToll.coal.Sounding.Pressure.Meal, meals))
 	}
 }

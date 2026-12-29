@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · The boiler door · #346
+
+At level 18 a crew can bleed the pipe, fight the pair or leave the door open for a third attacker. [Heat gauge and Coal shovel](proofs/expedition-boiler-wrcpNda0/boiler.webp) show the offer and the interrupt window. TestEarnedBoilerStoker passed all five cases. The actively managed trio kept everyone up in 22.8 simulated seconds. The unattended trio lost Alden and finished in 38.6 seconds. These are encounter probes on earned saves. Both full journeys still need timing on this revision.
+
 ## December 29 · The night shift’s last billet · #346
 
 After Back Pay, the [Receiver’s pan](proofs/expedition-mint-order-Q2aJMEgB/mint-order.webp) offers one crew weapon for 160 gold and one iron ore. Choose the intended wearer first. TestEarnedMintOrder passed both purchase and decline routes for solo and trio on the Mint branch. The solo buyer wore Fox for 975.7 simulated seconds before the drydock upgrade. In the trio Fit run Alden kept Oak and Mira wore the later Heron for 463 seconds, earning a second Moondrop piece. Newly rolled trial main hands at 18–20 can carry an extra point of haste or ward. Old equipment keeps its existing values. The combined route rerun is separate.

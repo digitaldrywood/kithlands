@@ -36,7 +36,11 @@ func pilotPressure(p *pilgrimage, dir string, q questDef, gauge string, burst bo
 		}
 	}
 	if burst {
-		pierChoice(c, gauge, ":1:1")
+		choice := ":1:1"
+		if c.f.Progress.Size == 3 {
+			choice = ":1:2"
+		}
+		pierChoice(c, gauge, choice)
 		savePressure(p, "burst")
 		pilotBrood(p)
 	} else {
@@ -106,16 +110,29 @@ func pilotBrood(p *pilgrimage) {
 	c.input(fieldCommand{Formation: "spread"})
 	c.turn("engage:" + cinderback)
 	linked := false
+	var stoker *foeState
+	warning := false
 	for i := 0; i < 720 && c.wipes == wipes && c.f.Marks[pressureRoute] == pressureBurst; i++ {
 		if a.Chasing && b.Chasing && !linked {
 			linked = true
 			savePressure(p, "linked")
 		}
+		if stoker == nil {
+			stoker = c.f.foe(pitchStoker)
+		}
+		if stoker != nil && stoker.Remaining > 0 && !warning {
+			savePressure(p, "stoker")
+			warning = true
+		}
 		if !c.v.Combat && c.f.engaging == "" {
 			if a.HP > 0 {
 				c.turn("engage:" + a.ID)
-			} else {
+			} else if b.HP > 0 {
 				c.turn("engage:" + b.ID)
+			} else if stoker != nil {
+				c.turn("engage:" + stoker.ID)
+			} else {
+				c.fail("untracked brood")
 			}
 		} else {
 			c.fight()
@@ -124,7 +141,10 @@ func pilotBrood(p *pilgrimage) {
 	if !linked || c.wipes != wipes || c.f.Marks[pressureRoute] != pressureClear || c.f.count(meal) != before {
 		c.fail(fmt.Sprintf("brood survived linked=%v kills=%d", linked, c.f.Marks[pressureKills]))
 	}
-	for _, e := range []*foeState{a, b} {
+	for _, e := range []*foeState{a, b, stoker} {
+		if e == nil {
+			continue
+		}
 		if e.LootID == "" {
 			continue
 		}
@@ -134,7 +154,7 @@ func pilotBrood(p *pilgrimage) {
 		}
 		c.turn("loot:" + e.LootID + ":all")
 	}
-	if c.f.count(meal) != before+1 {
+	if c.f.count(meal) != before+1+c.f.Marks[pressureWave] {
 		c.fail("missing or duplicate chowder")
 	}
 	c.collectNearby = auto
@@ -203,7 +223,7 @@ func TestPressureRemembered(t *testing.T) {
 				return
 			}
 			trialCheckpoint(p, dir)
-			pierChoice(c, gauge, ":1:1")
+			pierChoice(c, gauge, ":1:2")
 			f = c.f
 			first := f.foe(cinderback)
 			if first == nil {
@@ -218,7 +238,7 @@ func TestPressureRemembered(t *testing.T) {
 			}
 			pierChoice(c, gauge, ":1:0")
 			trialCheckpoint(p, dir)
-			pierChoice(c, gauge, ":1:1")
+			pierChoice(c, gauge, ":1:2")
 			trialCheckpoint(p, dir)
 			f = c.f
 			if f.foe(cinderback) != nil || f.foe(pitchLarva) == nil {
@@ -226,9 +246,103 @@ func TestPressureRemembered(t *testing.T) {
 			}
 			f.broodDrop(pitchLarva, &pile)
 			f.broodDrop(pitchLarva, &pile)
-			if len(pile.Items) != 1 || f.progress(q) != 2 {
+			if f.foe(pitchStoker) == nil || len(pile.Items) != 0 || f.progress(q) != 1 {
+				t.Fatal("lost second wave")
+			}
+			f.broodDrop(pitchStoker, &pile)
+			f.broodDrop(pitchStoker, &pile)
+			if len(pile.Items) != 1 || pile.Items[0].Quantity != 2 || f.progress(q) != 2 {
 				t.Fatal("lost or duplicate claim")
 			}
+		})
+	}
+}
+
+func TestEarnedBoilerStoker(t *testing.T) {
+	root := os.Getenv("KITHLANDS_PRESSURE_REPLAY")
+	if root == "" {
+		t.Skip("requires solo and trio gauge saves")
+	}
+	dir := trialBandDir(t)
+	for _, mode := range []string{"active", "idle", "withdraw", "tired", "pair"} {
+		t.Run(mode, func(t *testing.T) {
+			file := "3-gauge.json"
+			if mode == "tired" {
+				file = "1-gauge.json"
+			}
+			p, save := earnedDrillFrom(t, dir, filepath.Join(root, file), mode)
+			c := p.campaign
+			j := c.f.secondToll.coal.Sounding.Jobs[2]
+			gauge := j.Steps[1].Site
+			c.pressure = &partyPressure{}
+			c.tick("")
+			if mode == "tired" {
+				if c.v.Party[0].HP >= c.v.Party[0].MaxHP {
+					t.Fatal("expected a wounded arrival")
+				}
+				pilotPressure(p, dir, j.Quest, gauge, false)
+				return
+			}
+			c.visit(gauge)
+			if c.v.Council == nil || c.v.Council.Clue != j.Steps[1].Line || len(c.v.Council.Replies) != 3 {
+				t.Fatal("missing wave briefing")
+			}
+			save("gate")
+			if mode == "pair" {
+				replyPier(c, gauge, ":1:1")
+				trialCheckpoint(p, dir)
+				pilotBrood(p)
+				if c.f.Marks[pressureKills] != 3 || c.f.foe(pitchStoker) != nil {
+					t.Fatal("stoker joined a sealed fight")
+				}
+				return
+			}
+			replyPier(c, gauge, ":1:2")
+			if c.f.foe(pitchStoker) != nil {
+				t.Fatal("early stoker")
+			}
+			c.companionsOnly = mode == "idle"
+			if mode != "withdraw" {
+				p.continuous = mode == "active"
+				pilotBrood(p)
+				if c.f.Marks[pressureKills] != 7 || c.wipes != 0 || c.encounters != 1 {
+					c.fail("missing continuous wave")
+				}
+				return
+			}
+			c.input(fieldCommand{Formation: "spread"})
+			c.turn("engage:" + cinderback)
+			for range 100 {
+				if c.f.foe(pitchStoker) != nil {
+					break
+				}
+				c.fight()
+			}
+			if c.f.foe(pitchStoker) == nil || !c.v.Combat {
+				t.Fatal("stoker absent at first kill")
+			}
+			save("incoming")
+			trialCheckpoint(p, dir)
+			mask := c.f.Marks[pressureKills]
+			if c.f.foe(pitchStoker) == nil || mask == 0 {
+				t.Fatal("lost second wave on reload")
+			}
+			c.input(fieldCommand{Go: true, point: c.f.place(gauge).add(point{X: 6})})
+			for range 120 {
+				if !c.v.Combat && len(c.f.path) == 0 {
+					break
+				}
+				c.tick("")
+			}
+			if c.v.Combat || c.wipes != 0 {
+				c.fail("could not retreat")
+			}
+			pierChoice(c, gauge, ":1:0")
+			trialCheckpoint(p, dir)
+			if c.f.foe(pitchStoker) != nil || c.f.Marks[pressureKills]&mask != mask || c.v.SowPressure == nil {
+				t.Fatal("retreat did not preserve brood")
+			}
+			pilotCaps(p, dir)
 		})
 	}
 }

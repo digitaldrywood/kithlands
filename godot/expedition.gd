@@ -1639,6 +1639,8 @@ func prepare_world(data: Dictionary) -> void:
 			site.work_spot = preload("res://wild_shelf.gd").position_for(site)
 		elif site.id.begins_with("toll_pier_wood_"):
 			site.work_spot = preload("res://wild_wood.gd").position_for(site)
+		elif site.id == "toll_pier_sow_gauge":
+			site.work_spot = preload("res://wild_soundings.gd").position_for(site)
 		elif site.id.begins_with("toll_pier_shoal_"):
 			site.work_spot = preload("res://wild_shoals.gd").position_for(site)
 		sign_index.add(site)
