@@ -23,6 +23,7 @@ const FINISH := preload("res://field_finish.gd")
 const CIVIC := preload("res://assets/civic.glb")
 const POST_GUIDE := "order_post_patient"
 const HOST_APPROACH := 32.
+const HOST_IMMEDIATE := 27.
 const HOST_SCAN_STEP := 4.
 const HOST_PORTRAIT_MS := 30000
 const VALE_APPROACH := preload("res://world_packs.gd").VALE_APPROACH
@@ -380,14 +381,21 @@ func _approach_hosts(point: Vector3) -> void:
 		return
 	_last_host_scan = point
 	var index := 0
+	var built := false
 	while index < _unvisited_hosts.size():
 		var host := _unvisited_hosts[index]
-		if point.distance_squared_to(host.at) > HOST_APPROACH * HOST_APPROACH:
+		var distance := point.distance_squared_to(host.at)
+		if distance > HOST_APPROACH * HOST_APPROACH:
+			index += 1
+			continue
+		if built and distance > HOST_IMMEDIATE * HOST_IMMEDIATE:
+			_last_host_scan = Vector3.INF
 			index += 1
 			continue
 		if not _portraits:
 			_portraits = _host_portraits if _host_portraits else Portraits.new()
 		townsfolk(host.role, host.at, host.site)
+		built = true
 		_unvisited_hosts.remove_at(index)
 	_end_host_batch()
 

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Spread distant residents across frames
+
+In the first 32 m approach, residents within 27 m still appear immediately. Staggering the outer ring cut measured headless CPU peaks from 21.2 to 12.9 ms mounted and 20.6 to 12.4 ms walking. Desktop and touch marker checks, direction reversal, teleport, 40,224 bridge samples and a Chromium saved-field reload passed. The two residents appeared on separate browser frames of 24.8 and 26.1 ms. The whole sample still peaked at 94 ms. Native Metal timing is unverified.
+
 ## December 29 · Warn injured leaders before the reef hunt
 
 At [the pilot’s mast](proofs/expedition-reef-4ewU0gQW/rations.webp), leaders below half health get a reminder to eat from their bags or use the inland route. At 32/102 health the earned solo replay died after 15.4 simulated seconds. Waiting 10 seconds first only restored 4 health and still lost. Eating a ration for those same 10 seconds brought health to 93 and the active replay won in 28.5 seconds. An idle replay still lost. TestMothAtMast and TestMothFlight passed. Verified the choice in Chromium. Combat and normal dialogue are unchanged.

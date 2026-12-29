@@ -133,6 +133,32 @@ func _first_approach() -> void:
 	world.free()
 
 
+func _host_crossing() -> void:
+	for step in [.08, .8, 30.]:
+		var town := preload("res://region_residents.gd").new()
+		root.add_child(town)
+		for i in 5:
+			town.vale_host({"id": str(i), "kind": "toll", "x": 31., "z": float(i - 2)}, "Clerk")
+		town.follow(Vector3.ZERO)
+		check(town.locals.size() == 1, "Built a whole distant crowd in one frame")
+		town.follow(Vector3.ZERO)
+		check(town.locals.size() == 2, "Paused the crowd while the player stood still")
+		town.follow(Vector3.LEFT * 8.)
+		check(town.locals.size() == 2, "Built distant speakers while moving away")
+		var x := 0.
+		while x < 30.:
+			x = minf(x + step, 30.)
+			town.follow(Vector3.RIGHT * x)
+			if x >= 11.:
+				check(town.locals.size() == 5, "Missing a speaker in visible range")
+				for person in town.locals:
+					check(person.rig.visible, "Hidden speaker while approaching")
+		town.follow(Vector3.LEFT * 8.)
+		town.follow(Vector3.RIGHT * 30.)
+		check(town.locals.size() == 5, "Duplicated a speaker on return")
+		town.free()
+
+
 func _host_lifetime() -> void:
 	var town := preload("res://region_residents.gd").new()
 	root.add_child(town)
@@ -160,6 +186,7 @@ func _host_lifetime() -> void:
 
 
 func _run() -> void:
+	_host_crossing()
 	_host_lifetime()
 	_first_approach()
 	var world := World.new()
