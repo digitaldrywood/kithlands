@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · A continuous alternative to three hunts · #346
+
+A fresh solo TestPilotWinterLoads with the bee line, forge and lamp choices reached level 7 with 544 XP, level 8 at the charcoal hand-in and level 9 after the lamp defenses. The [two colonies](proofs/expedition-colonies-4q6nHCFF/colonies.webp) took 55.4 simulated seconds, the [wagon seals](proofs/expedition-tallies-RWe34ty1/tallies.webp) 126.1 and [both lamps](proofs/expedition-ridge-V6SRWrHS/ridge.webp) 176.5. The route uses the original hunts as alternatives. Saving both [ridge crews](proofs/expedition-bellcrew-LALqK4b5/bellcrew.webp) delayed the next dray flare. Checked the reward choices, both outcomes, lantern visibility and white petal placement with headless Chrome. A separate trio reached Enna with 689/700 XP. The optional water job led both fuel choices to 741. One longer solo route reached the Mint at 4,946/5,000 XP and still needs a follow-up to 15. No human completion time has been recorded.
+
 ## December 29 · Contest the family’s second sale order · #346
 
 The [writ and reopened supper counter](proofs/expedition-household-DX8AhW8Q/household.webp) connect Tamsin’s household to the court and the Mint. A runner who left peacefully can bring the matching stub. Carry it yourself and the blanking wheel holds the evidence. The family opens a provisions counter if the order is stopped. The old freight save passed both journeys through level 15. TestHouseholdContinuity covered earlier payroll saves, declining, withdrawal and existing purchases. Four headless browser views checked the hearing, decision, counterfoil and reopened counter.

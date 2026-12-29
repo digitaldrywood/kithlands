@@ -176,6 +176,9 @@ func (f *fieldSession) deltaOption(id string) bool {
 	return false
 }
 func (f *fieldSession) intakeTarget(s deltaCrew) (dest, objective, cost string) {
+	if f.beeSeal(s) {
+		return s.Site, f.wild.BeeLine.Seal, ""
+	}
 	if s.Item == "" {
 		if f.Marks[s.Source] == 0 {
 			return s.Source, f.place(s.Source).Name, ""
@@ -268,6 +271,9 @@ func (f *fieldSession) visitDeltaWithReview(id, reply string) string {
 			}
 			f.questItem(id, 1)
 			f.events = append(f.events, fieldEvent{Kind: "chime", Target: id})
+			if f.beeSeal(s) {
+				s.Story = f.wild.BeeLine.Pressed
+			}
 			return fmt.Sprintf("%s • %s %d", s.Story, f.place(deltaLocks[i]).Name, f.deltaState().Goal[i])
 		}
 	}
@@ -391,6 +397,9 @@ func (f *fieldSession) deltaJournal(d deltaSnapshot, local, inside bool) journal
 		for i, s := range t.Sections {
 			if d.Fixed[i] {
 				n++
+				if f.beeSeal(s) {
+					s.Story = f.wild.BeeLine.Pressed
+				}
 				row.Description += "\n" + s.Story
 				continue
 			}

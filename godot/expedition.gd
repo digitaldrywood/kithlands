@@ -1678,10 +1678,32 @@ func prepare_ferry(frame: Dictionary) -> void:
 		wilderness.prepare_landing(point(frame.party[int(frame.leader)]))
 
 
+func _bee_petals() -> ArrayMesh:
+	var trail := preload("res://wild_carving.gd").new("rowan_bee")
+	for i in 24:
+		var angle := i * 2.4
+		var outward := Vector3(cos(angle), 0., sin(angle))
+		var offset := outward * (.3 + .63 * (i % 5) / 4.)
+		var stem := Vector3.UP * (.14 + .045 * i) + offset
+		var side := outward.cross(Vector3.UP) * .078
+		var tip := stem + outward * .24 + Vector3.UP * .08
+		var mid := (stem + tip) * .5
+		trail.quad(stem, mid + side, tip, mid - side, "fffbe1")
+		trail.quad(stem, mid - side, tip, mid + side, "b6edff")
+	for i in 3:
+		var body := Vector3(cos(i * 2.1) * .55, .8 + i * .32, sin(i * 2.1) * .55)
+		trail.beam(body - Vector3.RIGHT * .1, body + Vector3.RIGHT * .085, .065, "46220d")
+		trail.beam(body - Vector3.RIGHT * .052, body + Vector3.RIGHT * .025, .071, "ffb326")
+		for side in [-1., 1.]:
+			trail.slab(body + Vector3(.02, .075, side * .067), Vector3(.11, .019, .18), "e4faff", .22 * side, -.54 * side)
+	return trail.finish()
+
+
 func _show_crossing_boards() -> void:
 	var beacon: Dictionary = hud.tracked.get("beacon", {})
 	var quiet: bool = beacon.get("id", "") == "shoal_quiet_boards"
-	if not quiet and beacon.get("id") != "noon_boards":
+	var petals: bool = beacon.get("id", "") == "rowan_bee"
+	if not quiet and not petals and beacon.get("id") != "noon_boards":
 		if crossing_boards:
 			crossing_boards.hide()
 		return
@@ -1690,7 +1712,13 @@ func _show_crossing_boards() -> void:
 		crossing_boards.material_override = region.materials.Craft
 		crossing_boards.visibility_range_end = 38.
 		add_child(crossing_boards)
-	if crossing_boards.name != beacon.id:
+	if petals:
+		if crossing_boards.name != beacon.id:
+			crossing_boards.name = beacon.id
+			crossing_boards.mesh = _bee_petals()
+			crossing_boards.rotation.y = 0.
+			crossing_boards.scale = Vector3.ONE
+	elif crossing_boards.name != beacon.id:
 		crossing_boards.name = beacon.id
 		var wood := preload("res://wild_carving.gd").new("noon_boards")
 		for i in range(-2, 3):

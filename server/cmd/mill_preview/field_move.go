@@ -387,6 +387,9 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 		return option{ID: site.ID, Label: q.Investigate}, true
 	}
 	if site.Kind == "search" {
+		if f.combAt(site.ID) > 0 {
+			return option{ID: site.ID, Label: f.wild.BeeLine.Tip}, true
+		}
 		return option{}, false
 	}
 	if strings.HasPrefix(site.ID, lockPrefix) {
@@ -590,6 +593,10 @@ func (f *fieldSession) interact() {
 			f.rider = ""
 		}
 		if site.Kind == "search" && f.investigationAt(site.ID) == nil {
+			if side := f.combAt(site.ID); side != 0 {
+				f.tipComb(side)
+				return
+			}
 			f.Progress.Message = site.Name + " • Search the surrounding area."
 			return
 		}

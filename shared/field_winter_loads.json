@@ -30,7 +30,33 @@
     "dray":"Tobel’s second cart blocks the hound for four extra seconds on the full load."
   },
   "forge":{"slot":"main_hand","name":"The pump smith","quality":1,"price":65,"finishes":["Fox","Oak"],"haste":"Fox","terms":"The pump’s running. I can quench one weapon for your company."},
+  "tallies":{
+    "hint":"Or check both tally desks beside the thieves after clearing each slope. Find the dry wagon and skip the return hunt.",
+    "first":"Take the torn tally",
+    "other":"Take the other half from %s.",
+    "seal":"Which seal is on the dry load?",
+    "wrong":"That cart leaks black water. Check both marks.",
+    "who":"One dry load. Where should Enna send it?",
+    "closed":"Iva already filled your order.",
+    "forge":"Iva · save %dg on one weapon",
+    "discount":15,
+    "forgeLine":"Iva saved the coals. Bring spare iron to the Coke sieve for a %dg weapon.",
+    "meal":"Anet · barley supper at the wick rack",
+    "dish":"barley_supper",
+    "mealLine":"Anet’s pot is on. Collect your supper at the wick rack east of Starfall Hospice.",
+    "supper":"Take the barley supper",
+    "taken":"Anet • Mind the handle. Those coals will last us till morning.",
+    "route":"Tallies matched",
+    "sites":["toll_pier_load_regulator","toll_pier_load_pit"],
+    "slips":[
+      {"correct":0,"west":"Regulator Hill • Dry wagon wore a copper seal.","east":"Charcoal Pit • The covered wagon bore a pine.","seals":["Copper pine","Iron pine","Copper hare"]},
+      {"correct":2,"west":"Regulator Hill • Dry wagon wore an iron seal.","east":"Charcoal Pit • The covered wagon bore a hare.","seals":["Iron pine","Copper hare","Iron hare"]},
+      {"correct":1,"west":"Regulator Hill • Dry wagon wore a copper seal.","east":"Charcoal Pit • The covered wagon bore a hare.","seals":["Copper pine","Copper hare","Iron hare"]}
+    ]
+  },
   "sites":[
+    {"id":"toll_pier_load_regulator","kind":"toll","prop":"Planks","name":"Hill tally desk","wild":true,"x":-51,"z":299},
+    {"id":"toll_pier_load_pit","kind":"toll","prop":"Planks","name":"Pit tally desk","wild":true,"x":75,"z":346},
     {"id":"load_carter","kind":"npc","prop":"npc","wild":true,"race":"brin","name":"Tobel, hospice carter","x":16,"z":315},
     {"id":"load_steward","kind":"npc","prop":"npc","wild":true,"race":"vara","name":"Anet, hospice steward","x":8.5,"z":404.5},
     {"id":"toll_pier_load_sieve","kind":"toll","prop":"Planks","name":"Coke sieve","wild":true,"x":59,"z":318},

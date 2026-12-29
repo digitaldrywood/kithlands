@@ -139,7 +139,9 @@ func pilotWinterDeliveries(p *pilgrimage, first int, party bool) {
 	c := p.campaign
 	for i := first; i < 4; i++ {
 		if i == 2 {
-			if local := c.f.wild.Regions[2]; c.v.Level < 8 && !c.f.done(local.Hunt.Host) {
+			if branch := os.Getenv("KITHLANDS_FUEL_BRANCH"); branch != "" {
+				pilotFuel(p, branch)
+			} else if local := c.f.wild.Regions[2]; c.v.Level < 8 && !c.f.done(local.Hunt.Host) {
 				p.visit(local.Hunt.Host)
 				p.turn("reply:accept:" + local.Hunt.Host)
 				p.completeDistrictHunt(local)
@@ -149,7 +151,9 @@ func pilotWinterDeliveries(p *pilgrimage, first int, party bool) {
 		}
 		r := c.f.wild.Regions[2+i/2]
 		p.visit(r.ID + "_camp")
-		if c.v.Level < 6+i && !c.f.done(r.Hunt.Host) {
+		if i == 3 && os.Getenv("KITHLANDS_RIDGE_BRANCH") != "" {
+			pilotRidgeBranch(p, party)
+		} else if c.v.Level < 6+i && !c.f.done(r.Hunt.Host) {
 			p.visit(r.Hunt.Host)
 			p.turn("reply:accept:" + r.Hunt.Host)
 			p.completeDistrictHunt(r)
@@ -218,7 +222,11 @@ func pilotWinterDeparture(c *campaign, mode string, stopAtReeds bool, rules stri
 		r := c.f.wild.Regions[1]
 		p.visit(r.Hunt.Host)
 		p.turn("reply:accept:" + r.Hunt.Host)
-		p.completeDistrictHunt(r)
+		if os.Getenv("KITHLANDS_BEE_LINE") == "1" {
+			pilotBeeLine(c, nil, nil)
+		} else {
+			p.completeDistrictHunt(r)
+		}
 		p.refit()
 	}
 	p.checkpoint("Ready for Sootscar")

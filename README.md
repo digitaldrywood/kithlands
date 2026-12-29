@@ -6,6 +6,16 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 [Start playing](docs/EXPEDITION_DELIVERY.md#your-first-quest) · [Build the game](#build-and-play-the-3d-game) · [Install on Android](docs/EXPEDITION_ANDROID.md)
 
+## Take the freight road
+
+In Rowan, clear the hive trails before tipping a comb. Follow the [white petals](docs/proofs/expedition-colonies-4q6nHCFF/colonies.webp) on foot to bring both queens home. Sable’s wax can seal a leak later in Sunwash.
+
+In Sootscar, compare the marks on the [two tally desks](docs/proofs/expedition-tallies-RWe34ty1/tallies.webp). Iva will knock 15 gold off one weapon if you send her the charcoal. Anet can use it to cook a barley supper instead. If you still need level 8, look for **The last eight gallons** at Enna’s hand-in.
+
+After delivering the wicks, clear both sides of Rime and look for [brass lamps](docs/proofs/expedition-ridge-V6SRWrHS/ridge.webp). Stay near the lamp when you signal. Rescue both crews and Leth buys you three more seconds before the first flare at the dray. You can still finish the original hunts in all three districts.
+
+In Saltglass, take the family’s sale order to the Mint. What happened with the runner determines who can carry the paperwork. Find the matching stub to [contest the sale](docs/proofs/expedition-household-DX8AhW8Q/household.webp).
+
 ## Try the two crew rescues
 
 In the [level 20 trial](#play-a-private-level-20-copy), take a spare trail ration to the [Drydock crane house](docs/proofs/expedition-crane-QhHcLYHc/crane.webp). You can lift Delva or Sebb, take on both guards together, or spend the ration to fight them one at a time. Stay within ten metres. Visit the smokehouse afterward for the crew’s share.

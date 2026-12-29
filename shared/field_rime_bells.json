@@ -1,0 +1,35 @@
+{
+  "ridgeBells":"wild","areas":[],"blocks":[],
+    "hint":"Light both ooze trails to draw your quarry. Leth can delay the thief if the dray still needs saving.",
+    "lead":"Light %s or keep hunting",
+    "next":"Clear the other stair and its ooze trail.",
+    "first":"One crew is safe. Signal the other ridge.",
+    "last":"Leth walks in with a sleeping boy inside her coat. “He jumped.”",
+    "dray":"Leth soaked the thief’s fuse. You have three extra seconds before his first flare.",
+    "delay":3,
+    "question":"Which signal will you send?",
+    "risk":"Stay within 11 m. Dodge the dive and leave the ice ring.",
+    "single":"Shade the lamp · %s",
+    "pair":"Ring twice · both at once",
+    "clear":"Light the way down",
+    "again":"Signal again for the last crew, or keep hunting.",
+    "retreat":"The crew took shelter. Return to the lamp or finish Neri’s hunt.",
+    "stations":[
+      {"site":"toll_pier_load_east","line":"Leth • My boys are up there. The little one won’t jump.","foes":["load_bell_east_bat","load_bell_east_ice"]},
+      {"site":"toll_pier_load_west","line":"Leth • Our midwife broke two fingers. Show her the path.","foes":["load_bell_west_bat","load_bell_west_ice"]}
+    ],
+  "sites":[
+    {"id":"toll_pier_load_east","kind":"toll","prop":"Planks","name":"Resonance lamp","wild":true,"x":64,"z":424},
+    {"id":"toll_pier_load_west","kind":"toll","prop":"Planks","name":"Snowshoe lamp","wild":true,"x":-79,"z":375}
+  ],
+  "patrols":[
+    {"id":"load_bell_east_bat","name":"Rime Bat","kind":"bat","level":8,"x":62,"z":424,"to_x":62,"to_z":424,"livery":"7493bd","bonusHP":150,
+      "opener":{"name":"Lantern dive","warning":"Step clear of the dive.","reach":6,"windup":2,"radius":2.15,"travel":0.6,"impact":4,"recovery":2.1}},
+    {"id":"load_bell_east_ice","name":"Ice Floe Ooze","kind":"slime","level":8,"x":66,"z":425,"to_x":66,"to_z":425,"livery":"60a8b8","bonusHP":100,
+      "opener":{"name":"Ice spray","warning":"Leave the ring. Spread to avoid extra damage.","reach":6,"windup":1.8,"radius":2.6,"crowdPower":5,"impact":4,"recovery":1.6}},
+    {"id":"load_bell_west_bat","name":"Rime Bat","kind":"bat","level":8,"x":-82,"z":375,"to_x":-82,"to_z":375,"livery":"7493bd","bonusHP":150,
+      "opener":{"name":"Lantern dive","warning":"Step clear of the dive.","reach":6,"windup":2,"radius":2.15,"travel":0.6,"impact":4,"recovery":2.1}},
+    {"id":"load_bell_west_ice","name":"Ice Floe Ooze","kind":"slime","level":8,"x":-77,"z":374,"to_x":-77,"to_z":374,"livery":"60a8b8","bonusHP":100,
+      "opener":{"name":"Ice spray","warning":"Leave the ring. Spread to avoid extra damage.","reach":6,"windup":1.8,"radius":2.6,"crowdPower":5,"impact":4,"recovery":1.6}}
+  ]
+}

@@ -1,4 +1,25 @@
 {
+  "beeLine": {
+    "lead":"Or bring both colonies home. After a raider falls, tip the comb on that hive trail and follow the white petals to Sable on foot.",
+    "finish":"Sable’s got both queens in the yard. The wolves can lick that old cart clean for all I care. I’ve sent a cake of wax ahead to the Floating Nursery in Sunwash.",
+    "tip":"Tip the comb · Lead the bees",
+    "first":"Tip a comb on either cleared hive trail.",
+    "start":"Keep to the white petals on foot. Each cloud leads to the next.",
+    "step":"Follow the white petals on foot",
+    "last":"Bring the colony to Sable",
+    "settled":"One queen’s in. Bring in the other colony or finish Perrin’s hunt.",
+    "ready":"Both hives settled. Return to Perrin.",
+    "label":"White petals",
+    "progress":"Colonies %d/2",
+    "stand":"Tip the comb at %s",
+    "seal":"Seal the Floating Nursery with Sable’s wax",
+    "pressed":"Fen presses Sable’s wax into the leaking joint. Water rises round the roots, lifting a moon tile.",
+    "radius":1.65,
+    "runs":[
+      {"foe":"rowan_pack0","path":[{"x":13,"z":240},{"x":7,"z":241},{"x":2,"z":239},{"x":-3,"z":238},{"x":-10,"z":242},{"x":-17,"z":239}]},
+      {"foe":"rowan_pack2","path":[{"x":-38,"z":238},{"x":-31,"z":242},{"x":-24,"z":239},{"x":-17,"z":239}]}
+    ]
+  },
   "coaches": [
     {"region":"brine","name":"Candlefen","fare":12,"pass":120},
     {"region":"rowan","name":"Hartwood","fare":18,"pass":180},

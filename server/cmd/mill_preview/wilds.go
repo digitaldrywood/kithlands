@@ -59,6 +59,7 @@ type saltReach struct {
 	Landing point
 }
 type wildRoads struct {
+	BeeLine    beeLine
 	coats      map[string]wildHuntTarget
 	Coaches    []coachRoute
 	Delta      deltaWorld
@@ -198,6 +199,11 @@ func (f *fieldSession) checkWild() error {
 			}
 			delete(kinds, target.Kind)
 			total += target.Count
+		}
+		if h.Host == beeHunt {
+			if err := w.BeeLine.check(f, r); err != nil {
+				return err
+			}
 		}
 		if len(kinds) != 0 || total != h.Goal {
 			return fmt.Errorf("hunt quotas do not match patrols in %s", r.ID)
@@ -1036,13 +1042,14 @@ func (f *fieldSession) needsPatrol(h wildHunt, target wildHuntTarget, id string,
 
 func (f *fieldSession) huntQuota(r wildRegion, e *foeState) (int, int) {
 	h := r.Hunt
-	if f.huntStatus(h) != "active" || !slices.Contains(h.Patrols, e.ID) || !f.inHuntDistrict(r, e.point) {
+	id := f.ridgeSource(h, e.ID)
+	if f.huntStatus(h) != "active" || !slices.Contains(h.Patrols, id) || !f.inHuntDistrict(r, e.point) {
 		return 0, 0
 	}
 	for i, t := range h.Targets {
 		if t.Kind == e.Kind {
 			count := f.huntCounts(h)[i]
-			if f.needsPatrol(h, t, e.ID, count) {
+			if f.needsPatrol(h, t, id, count) {
 				return count, t.Count
 			}
 			return 0, 0
@@ -1052,6 +1059,7 @@ func (f *fieldSession) huntQuota(r wildRegion, e *foeState) (int, int) {
 }
 
 func (f *fieldSession) wildHuntKill(e *foeState) string {
+	f.freeComb(e.ID)
 	for _, r := range f.wild.Regions {
 		count, goal := f.huntQuota(r, e)
 		if count >= goal {
@@ -1059,13 +1067,34 @@ func (f *fieldSession) wildHuntKill(e *foeState) string {
 		}
 		h := r.Hunt
 		key := "hunt:" + h.Host
-		f.Marks["sweep:"+e.ID]++
+		f.Marks["sweep:"+f.ridgeSource(h, e.ID)]++
 		f.Marks[key+":"+e.Kind]++
 		f.questItem(key, 1)
+		if strings.HasPrefix(e.ID, ridgeGuard) && !f.cargoEngaged() {
+			f.ridgeSafe()
+			return ""
+		}
 		if f.HideObjective {
 			return ""
 		}
 		notice := f.huntObjective(h)
+		if h.Host == beeHunt && f.combAt(e.ID+"_ground") != 0 {
+			notice += " • " + f.wild.BeeLine.Tip
+		}
+		if h.Host == ridgeHunt && f.ridgeAvailable() {
+			for i, s := range f.secondToll.cargo.Ridge.Stations {
+				if f.Marks[ridgeLamp]&(1<<i) == 0 && f.ridgeCleared(h, i) && f.place(s.Site).dist(f.anchor()) < 16 {
+					notice += " • " + fmt.Sprintf(f.secondToll.cargo.Ridge.Lead, f.place(s.Site).Name)
+				}
+			}
+		}
+		if h.Host == fuelHunt && f.fuelOffer() {
+			for i, id := range f.secondToll.cargo.Tallies.Sites {
+				if f.Marks[tallyHalf] != i+1 && f.tallySite(h, i) && f.place(id).dist(f.anchor()) < 16 {
+					notice += " • " + f.place(id).Name
+				}
+			}
+		}
 		if f.Marks[key] == h.Goal {
 			notice += " • Return to " + f.place(h.Host).Name
 		}
@@ -1107,9 +1136,18 @@ func (f *fieldSession) huntingGround(h wildHunt, counts []int) (fieldSite, strin
 	return best, ""
 }
 
+func (f *fieldSession) huntTerms(r wildRegion) (wildHunt, int) {
+	if r.Hunt.Host == beeHunt {
+		return f.beeTerms(r)
+	}
+	if r.Hunt.Host == fuelHunt {
+		return f.charcoalTerms(r)
+	}
+	return r.Hunt, f.Marks["hunt:"+r.Hunt.Host]
+}
+
 func (f *fieldSession) huntNotice(r wildRegion) journalEntry {
-	h := r.Hunt
-	n := f.Marks["hunt:"+h.Host]
+	h, n := f.huntTerms(r)
 	host := f.place(h.Host)
 	reward := f.huntGift(h.Supply)
 	if h.Supply == nil {
@@ -1146,6 +1184,15 @@ func (f *fieldSession) huntNotice(r wildRegion) journalEntry {
 			}
 		}
 	}
+	if h.Host == beeHunt {
+		f.beeJournal(&row, r)
+	}
+	if h.Host == fuelHunt {
+		f.fuelJournal(&row, h)
+	}
+	if h.Host == ridgeHunt {
+		f.ridgeJournal(&row, h)
+	}
 	f.wildWaypoint(&row)
 	return row
 }
@@ -1176,12 +1223,19 @@ func (f *fieldSession) wildHostReply(host, action string) bool {
 	if !ok {
 		return false
 	}
-	h := r.Hunt
+	h, _ := f.huntTerms(r)
 	switch {
 	case action == "accept" && f.huntStatus(h) == "offer":
 		f.questItem(host, 1)
+		if h.Host == beeHunt {
+			f.recoverCombs()
+		}
 		f.Progress.Message = h.Title + " • " + f.huntObjective(h)
 	case action == "complete" && f.huntStatus(h) == "ready":
+		if h.Host == beeHunt {
+			delete(f.Marks, beeStep)
+			delete(f.Marks, beeCarry)
+		}
 		f.questItem("done:"+h.Host, 1)
 		f.finishWildQuest(h.Host, h.Title, r.Level, h.XP, h.Gold, h.Quality, h.Supply)
 		if step, ok := f.huntHandoff(r); ok {

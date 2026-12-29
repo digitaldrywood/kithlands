@@ -222,6 +222,9 @@ func (g *game) newFieldWithSeed(dir, path string, seed int64) (*fieldSession, er
 	if err = f.initMasterDrills(dir); err != nil {
 		return nil, err
 	}
+	if err = f.loadLocalJobs(dir, "rime_bells", "ridgeBells", &f.secondToll.cargo.Ridge); err != nil {
+		return nil, err
+	}
 	if err = f.initAlmanac(dir); err != nil {
 		return nil, err
 	}
@@ -1239,6 +1242,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		}
 		if f.Marks["ribbon:active"] > 0 {
 			f.walkPatient(h)
+		}
+		if f.Marks[beeCarry] != 0 && f.anchor() != beforeTow {
+			f.walkBees()
 		}
 		if f.Marks["case:noon_burden"] == 1 && f.anchor() != beforeTow {
 			f.walkNoon()

@@ -758,7 +758,7 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	if f.drills != nil && f.drillDefeat(e) {
 		return
 	}
-	if strings.HasPrefix(e.ID, "load_") {
+	if strings.HasPrefix(e.ID, "load_") && !strings.HasPrefix(e.ID, ridgeGuard) {
 		f.cargoDefeat()
 		return
 	}

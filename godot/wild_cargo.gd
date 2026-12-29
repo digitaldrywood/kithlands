@@ -3,7 +3,7 @@ extends RefCounted
 
 static func place(land, site: Dictionary) -> void:
 	var at := Vector3(site.x, 0., site.z)
-	if site.id == "toll_pier_load_rig":
+	if site.id in ["toll_pier_load_rig", "toll_pier_load_west"]:
 		at += Vector3(1.64, 0., -.43)
 	at.y = land.footing.height(at)
 	var shape := MeshInstance3D.new()
@@ -39,6 +39,25 @@ static func carve(id: String) -> ArrayMesh:
 	for i in 5:
 		c.slab(Vector3(0, .59, -.2 - .21 * i), Vector3(1.86, .12, .197), "9b6d42" if i % 2 else "98633f")
 	match key:
+		"east", "west":
+			var base := Vector3(0., .65, -.64)
+			var trim := "ffda81"
+			var copper := "824126"
+			c.beam(base, base + Vector3.UP * .25, .47, iron, .27, 8)
+			c.beam(base + Vector3.UP * .25, base + Vector3.UP * .69, .16, brass, .2, 8)
+			var sill := base + Vector3.UP * .69
+			c.beam(sill, sill + Vector3.UP * .14, .29, brass, .49, 8)
+			var panes := sill + Vector3.UP * .14
+			var roof := panes + Vector3.UP * .79
+			c.beam(panes, roof, .36, "ffdc8d", .42, 8)
+			for i in 8:
+				var spoke := Vector3(cos(i * PI / 4.), 0., sin(i * PI / 4.))
+				c.beam(panes + spoke * .37, roof + spoke * .43, .037, copper, .045, 4)
+			c.beam(roof, roof + Vector3.UP * .09, .56, trim, .56, 8)
+			c.beam(roof + Vector3.UP * .09, roof + Vector3.UP * .43, .59, copper, .12, 8)
+			c.beam(roof + Vector3.UP * .43, roof + Vector3.UP * .64, .12, brass, .065, 8)
+			for side in [-1., 1.]:
+				c.beam(base + Vector3.RIGHT * side * .85, sill, .047, brass, .047, 5)
 		"rig":
 			c.slab(Vector3(0., 2.81, -.64), Vector3(2.46,.18,.23), wood)
 			for side in [-1., 1.]:

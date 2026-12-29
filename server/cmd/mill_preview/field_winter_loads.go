@@ -20,12 +20,14 @@ type winterCargo struct {
 		Meals                 int
 		Food, Drink, Eat, Sip string
 	}
-	rig    winterRig
-	Forge  freightFitting
-	Quench winterQuench
-	Stable string
-	Jobs   []cargoJob
-	Reset  string
+	rig     winterRig
+	Ridge   ridgeRescue
+	Tallies charcoalTallies
+	Forge   freightFitting
+	Quench  winterQuench
+	Stable  string
+	Jobs    []cargoJob
+	Reset   string
 }
 
 type cargoJob struct {
@@ -78,6 +80,12 @@ func (f *fieldSession) initCargo(dir string) error {
 }
 
 func (f *fieldSession) checkCargo() error {
+	if err := f.checkTallies(); err != nil {
+		return err
+	}
+	if err := f.checkRidgeBells(); err != nil {
+		return err
+	}
 	cargo := &f.secondToll.cargo
 	stock := cargo.Provisions
 	if len(stock.Stops) == 0 || stock.Meals < 1 || stock.Eat == "" || stock.Sip == "" || f.material(stock.Food).Use != "Eat" || f.material(stock.Drink).Use != "Drink" || f.economy.Vendor[stock.Food] <= 0 || f.economy.Vendor[stock.Drink] <= 0 {
@@ -197,6 +205,17 @@ func (f *fieldSession) cargoActivity(site string) (*cargoJob, int) {
 
 func (f *fieldSession) cargoCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.cargo.rig
+	for i, s := range f.secondToll.cargo.Ridge.Stations {
+		if site.ID == s.Site {
+			return f.ridgeCard(i, c, add)
+		}
+	}
+	tallies := &f.secondToll.cargo.Tallies
+	for i, id := range tallies.Sites {
+		if site.ID == id {
+			return f.tallyCard(i, c, add)
+		}
+	}
 	if site.ID == d.Fare.Site {
 		return f.rigCard(c, add)
 	}
@@ -207,6 +226,11 @@ func (f *fieldSession) cargoCard(site fieldSite, c *councilCard, add func(string
 		return f.cargoForgeCard(site, c, add)
 	}
 	j, _ := f.cargoActivity(site.ID)
+	if j == nil && f.tallySupperReady(site.ID) {
+		c.Quest, c.Question = site.Name, tallies.MealLine
+		add("supper", tallies.Supper)
+		return c
+	}
 	if j == nil || f.Marks[cargoDefense] != 0 {
 		return nil
 	}
@@ -219,6 +243,9 @@ func (f *fieldSession) cargoCard(site fieldSite, c *councilCard, add func(string
 		}
 	}
 	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
+	if _, hint := f.ridgeDray(j); n == 0 && hint != "" {
+		c.Clue += " " + hint
+	}
 	if _, help := f.quenchHelp(j); n == 0 && help != "" {
 		c.Clue += " " + help
 	}
@@ -232,11 +259,34 @@ func (f *fieldSession) cargoCard(site fieldSite, c *councilCard, add func(string
 	if n == 0 && f.done(d.Quest.ID) {
 		add("0:2", d.Split)
 	}
+	if f.tallySupperReady(site.ID) {
+		add("supper", tallies.Supper)
+	}
 	return c
 }
 
 func (f *fieldSession) cargoReply(site, verb string) {
 	d := &f.secondToll.cargo.rig
+	for i, s := range f.secondToll.cargo.Ridge.Stations {
+		if site == s.Site {
+			f.ridgeReply(i, verb)
+			return
+		}
+	}
+	tallies := &f.secondToll.cargo.Tallies
+	if verb == "supper" && f.tallySupperReady(site) {
+		f.give(tallies.Dish, 1)
+		f.questItem(tallySupper, 1)
+		f.Progress.Message = tallies.Taken
+		f.detourHost = ""
+		return
+	}
+	for i, id := range tallies.Sites {
+		if site == id {
+			f.tallyReply(i, verb)
+			return
+		}
+	}
 	if site == d.Fare.Site {
 		f.rigReply(verb)
 		return
@@ -281,13 +331,17 @@ func (f *fieldSession) cargoReply(site, verb string) {
 	f.Marks[cargoDefense] = index
 	f.Marks["haul:"+q.ID] = size
 	delay, help := f.quenchHelp(j)
+	lead, hint := f.ridgeDray(j)
 	for n, id := range j.Foes[:size] {
 		f.revivePatrol(id)
 		if e := f.foe(id); e != nil {
-			e.Chasing, e.Timer = true, float64(n)*(j.SecondDelay+delay)
+			e.Chasing, e.Timer = true, lead+float64(n)*(j.SecondDelay+delay)
 		}
 	}
 	f.Progress.Message = j.Step.Line
+	if hint != "" {
+		f.Progress.Message = hint
+	}
 	if size == 2 && help != "" {
 		f.Progress.Message = help
 	}
@@ -300,6 +354,9 @@ func (f *fieldSession) endCargo(msg string) {
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if strings.HasPrefix(e.ID, "load_") {
+			if e.HP <= 0 && e.LootID != "" && strings.HasPrefix(e.ID, ridgeGuard) {
+				continue
+			}
 			e.disengage()
 			e.HP, e.Returning, e.Status = 0, false, ""
 			if f.Target == e.ID {
@@ -319,6 +376,13 @@ func (f *fieldSession) checkCargoDefense() {
 		return
 	}
 	d := &f.secondToll.cargo
+	if i > len(d.Jobs) && i <= len(d.Jobs)+len(d.Ridge.Stations) {
+		s := d.Ridge.Stations[i-len(d.Jobs)-1]
+		if f.departed() || !f.tollAvailable() || !f.ridgeAvailable() || f.place(s.Site).dist(f.anchor()) > 11 || !f.cargoEngaged() {
+			f.endCargo(d.Ridge.Retreat)
+		}
+		return
+	}
 	if i < 1 || i > len(d.Jobs) {
 		f.endCargo(d.Reset)
 		return
@@ -418,7 +482,7 @@ func (f *fieldSession) cargoForgeCard(site fieldSite, c *councilCard, add func(s
 	}
 	h := f.hero(f.Lineup[f.Leader])
 	item := d.Jobs[0].Item
-	price := d.Forge.Price
+	price := f.fuelPrice()
 	c.Question = fmt.Sprintf("%s · %s · Lv %d", h.Name, f.regalia(h).Main, d.Jobs[1].Quest.Level)
 	c.Clue = fmt.Sprintf("%s  %d/%dg · %s %d/1", d.Forge.Terms, f.Gold, price, f.material(item).Name, f.count(item))
 	g := f.cargoWeapon(d.Forge.affixes[0])
@@ -449,17 +513,18 @@ func (f *fieldSession) cargoForgeReply(verb string) {
 	d := &f.secondToll.cargo
 	f.detourHost = ""
 	for _, a := range d.Forge.affixes {
-		if verb != f.cargoOrderToken(a) {
+		if f.Marks[cargoOrder] != 0 || f.Gold < f.fuelPrice() || verb != f.cargoOrderToken(a) {
 			continue
 		}
 		g := f.cargoWeapon(a)
 		if g.ID == "" || !f.take(d.Jobs[0].Item, 1) {
 			return
 		}
-		f.Gold -= d.Forge.Price
+		price := f.fuelPrice()
+		f.Gold -= price
 		f.storeGear(g)
 		f.questItem(cargoOrder, 1)
-		f.Progress.Message = fmt.Sprintf("%s · −%dg · −1 ore", f.fitted(g).Name, d.Forge.Price)
+		f.Progress.Message = fmt.Sprintf("%s · −%dg · −1 ore", f.fitted(g).Name, price)
 		return
 	}
 }

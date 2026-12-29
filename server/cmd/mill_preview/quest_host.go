@@ -178,6 +178,10 @@ func (f *fieldSession) huntStatus(h wildHunt) string {
 		return "done"
 	case f.Marks[h.Host] == 0:
 		return "offer"
+	case h.Host == beeHunt && f.Marks[beeHome] == 3:
+		return "ready"
+	case h.Host == fuelHunt && f.Marks[tallyChoice] != 0:
+		return "ready"
 	case f.Marks["hunt:"+h.Host] >= h.Goal:
 		return "ready"
 	default:
@@ -506,13 +510,22 @@ func (f *fieldSession) questPage(m questMeeting) *councilCard {
 		}
 	}
 	if r, ok := f.nearbyHunt(m.host); ok && !f.done(m.host) {
-		h := r.Hunt
+		h, n := f.huntTerms(r)
 		offer := questDef{ID: h.Host, Name: h.Title, Level: r.Level, Description: h.Story, Objective: f.huntObjective(h), Goal: h.Goal, XP: h.XP, Gold: h.Gold, Quality: h.Quality}
 		if h.Supply != nil {
 			offer.Benefit = f.huntGift(h.Supply)
 			offer.Icon = f.material(h.Supply.Item).Icon
 		}
-		consider(offer, f.huntStatus(h), f.Marks["hunt:"+m.host])
+		if h.Host == ridgeHunt && f.done("load_wick") {
+			offer.Description += " " + f.secondToll.cargo.Ridge.Hint
+		}
+		if h.Host == beeHunt && f.Marks[beeHome] == 3 {
+			offer.Objective = h.Objective
+		}
+		if h.Host == fuelHunt && f.Marks[tallyChoice] != 0 {
+			offer.Objective = f.secondToll.cargo.Tallies.Route
+		}
+		consider(offer, f.huntStatus(h), n)
 	}
 	if m.host == "sun_home" && f.deltaStatus() != "done" {
 		consider(f.deltaOffer())
@@ -822,9 +835,16 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 			return
 		}
 		if verb == "complete" {
-			c.Clue = district.Hunt.Finish
+			h, _ := f.huntTerms(district)
+			c.Clue = h.Finish
+			if id == ridgeHunt && f.Marks[ridgeLamp] == 3 {
+				c.Clue = f.secondToll.cargo.Ridge.Last
+			}
 			if _, ok := f.huntHandoff(district); ok {
 				c.Clue = district.Hunt.Supply.Handoff
+				if id == fuelHunt && f.Marks[tallyChoice] != 0 {
+					c.Clue = f.tallyNote() + " " + c.Clue
+				}
 			}
 		}
 	} else {
@@ -873,6 +893,9 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 			}
 		}
 		if f.previousQuest(q) == id && !f.done(q.ID) {
+			leads = append(leads, q)
+		} else if id == fuelHunt && q.ID == f.secondToll.cargo.Quench.Quest.ID && f.activeLevel() < f.secondToll.cargo.Jobs[2].Quest.Level && f.hostStatus(q) == "offer" {
+			q.Name = fmt.Sprintf("%s · %d XP", q.Name, f.questXP(q.Level, q.XP))
 			leads = append(leads, q)
 		} else if q.ID == passCart && f.freightHuntLead(id, q) {
 			q.Name = "Solo · " + q.Name
