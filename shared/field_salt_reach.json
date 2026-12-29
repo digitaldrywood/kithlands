@@ -1,5 +1,5 @@
 {
-  "saltreach":{"name":"Saltglass Reach","x":0,"z":745.75,"w":218,"d":199.5},
+  "saltreach":{"name":"Saltglass Reach","x":0,"z":745.75,"w":218,"d":199.5,"landing":{"x":2.3,"z":670}},
   "areas":[
     {"id":"salt_customs","name":"Customs Steps","x":0,"z":671,"w":26,"d":24,"kind":"clearing","district":"reach","wild":true},
     {"id":"salt_plank","name":"Salvage Walk","x":-19,"z":680,"w":24,"d":8,"kind":"road","district":"reach","wild":true},
@@ -9,7 +9,7 @@
   ],
   "sites":[
     {"id":"salt_out","kind":"wild","name":"Launch to Saltglass Reach","prop":"Skiff","wild":true,"delta":true,"x":-6,"z":494,"to":"salt_back"},
-    {"id":"salt_back","kind":"wild","name":"Launch to Saffron Quay","prop":"Skiff","wild":true,"x":0,"z":670,"to":"salt_out"},
+    {"id":"salt_back","kind":"wild","name":"Launch to Saffron Quay","prop":"Skiff","wild":true,"x":0.45,"z":670,"to":"salt_out"},
     {"id":"reach_camp","kind":"rest","name":"Tally house cot","prop":"Kettle","wild":true,"x":-6,"z":665},
     {"id":"salt_clerk","kind":"npc","prop":"npc","wild":true,"name":"Tamsin, customs tallywoman","race":"fenn","x":4,"z":670}
   ],

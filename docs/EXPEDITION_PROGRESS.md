@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Saltglass landing opens the quest giver first
+
+[Solo and party browser arrivals](proofs/expedition-landings-xBqVF7kW/landings.webp) show Tamsin after pressing F. The party can accept both offers or choose one. Moving back toward the skiff restores the free return. TestEarnedMintDeparture checks the first interaction, manual acceptance and a pinned Orchard journey after reload. The headless browser also passed saved homeland arrival and reload.
+
 ## December 29 · Rook completes a continuous Ember Mage route
 
 Rook finished the Ash Nursery, Ember lesson and Lightship from a blank roster. TestFreshRookTwenty reached 13,612 XP in 4,493.3 simulated seconds with 542.2 in combat and 76 kills, zero downs or wipes and a successful reload. The early nursery checkpoint previously reloaded public rules during this trial. The fresh route keeps the same field throughout and TestAshNurseryEarly retains the mid-route reload in all four variants.

@@ -55,9 +55,16 @@ func TestEarnedMintDeparture(t *testing.T) {
 				p.visit(site)
 				check("coal_wind")
 			}
+			checkSaltLanding(t, p.v)
 			mintGuide(p, "coal_wind", coalTram, false)
-			mintGuide(p, shore, "salt_clerk", true)
+			offer := mintGuideEntry(t, p.v, shore)
+			if !offer.Local || !offer.Offer || offer.Speaker != "salt_clerk" || offer.Action != "quest:accept:"+shore || p.f.Marks["accepted:"+shore] != 0 {
+				t.Fatal("landing should allow manual acceptance from Tamsin", offer)
+			}
 			save("wagon")
+			trialCheckpoint(p, dir)
+			check("coal_wind")
+			checkSaltLanding(t, p.v)
 			p.turn("pin:auto")
 			check(shore)
 			save("landing")

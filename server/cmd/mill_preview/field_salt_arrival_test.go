@@ -329,6 +329,13 @@ func TestSaltArrivalPoorTraveller(t *testing.T) {
 	}
 }
 
+func checkSaltLanding(t *testing.T, v fieldFrame) {
+	t.Helper()
+	if len(v.Nearby) < 2 || v.Nearby[0].ID != "salt_clerk" || v.Nearby[1].ID != "salt_back" || !v.Nearby[1].Travel {
+		t.Fatal("landing should offer Tamsin first and return skiff second", v.Nearby)
+	}
+}
+
 func TestSaltReachRecovery(t *testing.T) {
 	f := fresh(t)
 	f.openSchool()
@@ -337,7 +344,9 @@ func TestSaltReachRecovery(t *testing.T) {
 	f.rest(&f.Progress)
 	f.warp(f.place("sun_home").point)
 	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, low: 100}
+	gold := f.Gold
 	c.visit("salt_out")
+	checkSaltLanding(t, c.v)
 	if !f.near(f.place("salt_back")) || f.skyReport().Place != "reach" {
 		t.Fatal("lost arrival chart")
 	}
@@ -346,6 +355,16 @@ func TestSaltReachRecovery(t *testing.T) {
 		t.Fatal("launch did not return to Saffron Quay")
 	}
 	c.visit("salt_out")
+	checkSaltLanding(t, c.v)
+	c.turn("use:" + c.v.Nearby[0].ID)
+	if c.v.Council == nil || !f.near(f.place("salt_clerk")) || f.Gold != gold {
+		t.Fatal("arrival interaction should open customs without another crossing or fare")
+	}
+	c.input(fieldCommand{Go: true, point: f.place("salt_back").point})
+	c.turn("")
+	if len(c.v.Nearby) == 0 || c.v.Nearby[0].ID != "salt_back" {
+		t.Fatal("walking back to the launch should restore return priority", c.v.Nearby)
+	}
 	runner := f.foe(saltRunner)
 	f.warp(runner.point)
 	if !f.hurt(runner, 0, 5000, false) || !f.departed() {

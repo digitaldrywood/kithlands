@@ -54,11 +54,15 @@ type wildSecret struct {
 	Clue, Hint, Item string
 	Quality          int
 }
+type saltReach struct {
+	fieldRect
+	Landing point
+}
 type wildRoads struct {
 	coats      map[string]wildHuntTarget
 	Coaches    []coachRoute
 	Delta      deltaWorld
-	Reach      fieldRect
+	Reach      saltReach
 	Crossing   *crossingTale
 	Wilderness struct {
 		fieldRect
@@ -101,7 +105,7 @@ func (f *fieldSession) initWild(dir string) error {
 	if err != nil {
 		return err
 	}
-	var bounds struct{ SaltReach fieldRect }
+	var bounds struct{ SaltReach saltReach }
 	if err = json.Unmarshal(coast, &bounds); err != nil {
 		return err
 	}
@@ -116,6 +120,11 @@ func (f *fieldSession) checkWild() error {
 	}
 	f.wild.coats = make(map[string]wildHuntTarget)
 	w := f.wild
+	landing := w.Reach.Landing
+	clerk, skiff := f.place("salt_clerk"), f.place("salt_back")
+	if !w.Reach.inside(landing) || landing.dist(skiff.point) > interactionReach || landing.dist(clerk.point) >= landing.dist(skiff.point) {
+		return fmt.Errorf("Saltglass landing must reach the return skiff and be closer to customs")
+	}
 	for id, src := range w.Resources {
 		node, ok := f.economy.Nodes[src]
 		if !ok || f.place(id).ID == "" {
@@ -304,6 +313,8 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 		arrival := f.place(dest).point
 		if dest == "sun_home" {
 			arrival = f.wild.Delta.Sunwash.Landing
+		} else if dest == "salt_back" {
+			arrival = f.wild.Reach.Landing
 		}
 		for _, r := range f.wild.Regions {
 			if r.Steps[0].Site == dest {
