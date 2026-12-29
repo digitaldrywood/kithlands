@@ -193,3 +193,79 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 	}
 	c.t.Logf("Tidal route %.1fs XP %d to %d, kills %d, min HP %d%% downs %d", c.f.Elapsed-start, xp, c.f.Progress.XP, c.kills-kills, c.low, c.downs)
 }
+
+func TestShoalLitter(t *testing.T) {
+	dir := trialBandDir(t)
+	for _, route := range []string{"east", "west", "decline", "return"} {
+		t.Run(route, func(t *testing.T) {
+			f, err := testGame(t).newField(dir, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.openSchool()
+			f.awardXP(f.rules.Levels[15])
+			f.rest(&f.Progress)
+			d := &f.secondToll.shoals
+			q := d.Jobs[5].Quest
+			rack := d.Jobs[5].Steps[2].Site
+			f.questItem("done:"+q.After, 1)
+			f.questItem("accepted:"+q.ID, 1)
+			f.questItem(q.Event, 2)
+			side := 0
+			if route == "west" {
+				side = 1
+			}
+			f.questItem(shoalFreight, side+1)
+			lane := d.Litter.Routes[side]
+			f.warp(f.place(rack).point)
+			p := &pilgrimage{campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100}, path: filepath.Join(t.TempDir(), "sickbay.json")}
+			trialCheckpoint(p, dir)
+			stock := p.f.count(d.Litter.Prize)
+			if route == "decline" {
+				pierChoice(p.campaign, rack, ":2:0:0")
+			} else {
+				pierChoice(p.campaign, rack, ":2:1:0")
+				trialCheckpoint(p, dir)
+				if p.f.shoalStep(5, 2).Site != lane.Site || p.f.progress(q) != 2 || !p.f.litterPending(rack) {
+					t.Fatal("lost rescue", p.f.Marks[shoalLitter])
+				}
+				p.f.shoalReply(lane.Site, "2:0:0")
+				if p.f.progress(q) != 2 || p.f.count(d.Litter.Prize) != stock {
+					t.Fatal("bypassed guard")
+				}
+				if route == "return" {
+					pierChoice(p.campaign, rack, ":release")
+				} else {
+					e := p.f.foe(lane.Guard)
+					if e == nil {
+						t.Fatal("guard missing")
+					}
+					if p.f.shoalStep(5, 2).Task != lane.Task {
+						t.Fatal("missing warning about the guard")
+					}
+					e.HP, e.Respawn = 0, 45
+					if p.f.shoalStep(5, 2).Task != d.Litter.Secured {
+						t.Fatal("guard warning remained after the fight")
+					}
+					p.f.warp(p.f.place(lane.Site).point)
+					pierChoice(p.campaign, lane.Site, ":2:0:0")
+				}
+			}
+			trialCheckpoint(p, dir)
+			p.f.shoalReply(lane.Site, "2:0:0")
+			p.f.shoalReply(rack, "release")
+			extra := route == "east" || route == "west"
+			if extra {
+				stock++
+			}
+			if p.f.progress(q) != 3 || p.f.count(d.Litter.Prize) != stock || (p.f.Marks[shoalLitter] == 2) != extra {
+				t.Fatalf("manifest progress %d, mark %d, prize %d", p.f.progress(q), p.f.Marks[shoalLitter], p.f.count(d.Litter.Prize))
+			}
+			for _, entry := range p.f.shoalBook(nil) {
+				if entry.ID == q.ID && (entry.Coda == d.Litter.Aboard) != extra {
+					t.Fatal("wrong manifest", entry)
+				}
+			}
+		})
+	}
+}

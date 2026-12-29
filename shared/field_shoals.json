@@ -228,6 +228,20 @@
   "saved":"There’s enough for the whole crew. That last potion’s yours. I’ll write to Nell myself."
  },
  "health":["Den moves her cookfire to the sick bay. The roof keeps the pots hot.","Den shares the rain well with the fish sheds. Everyone drinks fresh water."],
+ "litter":{
+  "prize":"potion","offer":"Fetch the litter · +1 potion",
+  "reserve":"Reserve two beds",
+  "wait":"Roly can wait here with Den. Reserve the beds for Beck’s crew now, or keep looking for the litter.",
+  "secured":"Take the litter",
+  "line":"A canvas litter hangs from the rafters. A bottle of medicine is tucked into the sling.",
+  "back":"Bring the litter to Den for Roly.",
+  "aboard":"Roly’s asleep in the sling. I’ve kept both beds free for Beck’s crew.",
+  "landed":"Roly made it across. First thing he asked for was his boots.",
+  "routes":[
+   {"site":"toll_pier_shoal_well","guard":"shoal_sour","risk":"Beck needs both beds. Roly can wait here with his broken leg, or ride to the surgeon in a litter. The spare’s by the east well, past the ooze.","task":"Kill the ooze by the east well. Sidestep its burst. Return to the sick bay to cancel."},
+   {"site":"toll_pier_shoal_ward","guard":"shoal_hound","risk":"Beck needs both beds. Roly can wait here with his broken leg, or ride to the surgeon in a litter. The spare’s in the west loft, past the hound.","task":"Fight the loft hound from the bell side to avoid the slug. Return to the sick bay to cancel."}
+  ]
+ },
  "chimes":["Low. High. Low.","High. Low. High."],
  "signal":"Follow the call from Shale Bank. Note %d of three. %s",
  "miss":"The keeper taps the count again. Start on the first note.",

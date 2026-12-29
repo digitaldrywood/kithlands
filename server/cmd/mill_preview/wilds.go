@@ -747,6 +747,9 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		wicks := f.hoodWicks()
 		frame.ChoirWicks = &wicks
 	}
+	if f.Marks[shoalLitter] == 1 {
+		frame.ShoalLitter = f.secondToll.shoals.Litter.Routes[f.shoalIndex(shoalFreight)].Site
+	}
 	frame.ShoalSights = f.sightView()
 	frame.ShoalBelay = f.belayView()
 	frame.ChoirCart = f.slateView()

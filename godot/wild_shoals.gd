@@ -393,6 +393,23 @@ static func _belay(c: Carving, land, at: Vector3, key: String) -> void:
 	land.belay_loads[Vector2i(1 if west else 2, phase)] = bundle
 
 
+static func _litter(land, id: String, at: Vector3) -> void:
+	var sling := Carving.new(id + "_canvas")
+	for edge in [-1., 1.]:
+		var x: float = edge * .86
+		sling.rope(Vector3(x, 2.3, .07), Vector3(x, 1.54, .99), .09, .027, ROPE)
+		sling.beam(Vector3(-1.39, 1.53, 1.32 + edge * .34), Vector3(1.39, 1.53, 1.32 + edge * .34), .053, OAK)
+		sling.beam(Vector3(x, 1.53, .98), Vector3(x, 1.53, 1.66), .036, ROPE)
+	for i in 7:
+		var z := float(i - 3) / 3.
+		sling.slab(Vector3(0., 1.42 + .1 * z * z, 1.32 + z * .3), Vector3(2.1, .064, .12), SAIL if i != 3 else RUST)
+	sling.beam(Vector3(.6, 1.47, 1.33), Vector3(.6, 1.74, 1.33), .13, "a3354b", .106)
+	sling.beam(Vector3(.6, 1.74, 1.33), Vector3(.6, 1.84, 1.33), .062, BRASS)
+	var mesh := Salt.add(land, sling, at)
+	mesh.visible = false
+	land.canvas_litters[id] = mesh
+
+
 static func place(land, site: Dictionary) -> void:
 	var key: String = site.id.trim_prefix("toll_pier_shoal_")
 	var at := Vector3(site.x, 0., site.z)
@@ -402,6 +419,8 @@ static func place(land, site: Dictionary) -> void:
 		at.z -= 1.35
 	at.y = land.footing.height(at)
 	var c := Carving.new(site.id)
+	if key in ["well", "ward"]:
+		_litter(land, site.id, at)
 	if key == "wheel":
 		_lightship(c)
 	elif key == "raft":

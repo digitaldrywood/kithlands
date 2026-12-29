@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Saltglass · A third patient for Den
+
+At level 16 in the private trial you can reserve two beds immediately or fetch a canvas litter from the other shelter so Roly can cross as well. Beck remembers the rescue. One potion, no extra quest XP. The paired replays from the same bell save took 12 seconds to reserve beds versus 50.9 seconds solo and 51.1 seconds in a trio to recover the litter. Both guards, withdrawal, duplicate claims and reloads passed. A browser check caught a stale kill instruction after combat. The prompt now reads Take the litter. See docs/proofs/expedition-litter-LgfWSFpf/litter.webp.
+
 ## December 29 · Coal Orchard · Bleed the pipe or burst the seal
 
 The level 18 heat gauge in the private trial offers three cool caps or a linked brood. Steam can lift the previous cap. The last brood corpse holds a single chowder. Injured Alden at 87/137 HP killed one foe and wiped on the second. The same save using the earned pike won with 33 HP before recovery. The gauge now warns solo players to eat. The trio crossed the cool caps in 13 simulated seconds. Both paths, partial kills, legacy progress and retries passed. The 585 XP and weapon remain unchanged. See docs/proofs/expedition-pressure-VRtQfsjs/pressure.webp.

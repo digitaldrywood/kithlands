@@ -20,12 +20,21 @@ const (
 	shoalFreight  = "shoal:freight"
 	shoalClicks   = "shoal:clicks"
 	shoalSignal   = "shoal:signal"
+	shoalLitter   = "shoal:litter"
 	shoalUntil    = "shoal:until"
 	shoalFirst    = "shoal:first"
 )
 
+type litterRoute struct{ Site, Guard, Risk, Task string }
+
+type shoalLitterRun struct {
+	Prize, Offer, Reserve, Wait, Secured, Line, Back, Aboard, Landed string
+	Routes                                                           [2]litterRoute
+}
+
 type tidalShoals struct {
-	rent *shaleRent
+	Litter shoalLitterRun
+	rent   *shaleRent
 
 	Anvil     shoalAnvil
 	Glass     shoalGlass
@@ -133,6 +142,15 @@ func (f *fieldSession) checkShoals() error {
 	}
 	if err := d.Anvil.check(f); err != nil {
 		return err
+	}
+	r := d.Litter
+	if f.material(r.Prize).ID == "" || slices.Contains([]string{r.Offer, r.Reserve, r.Wait, r.Secured, r.Line, r.Back, r.Aboard, r.Landed}, "") {
+		return fmt.Errorf("missing litter terms")
+	}
+	for i, path := range r.Routes {
+		if path.Task == "" || path.Risk == "" || path.Site != []string{d.Jobs[4].Reverse[1].Site, d.Jobs[4].Steps[1].Site}[i] || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == path.Guard && p.dist(f.place(path.Site).point) < 4 }) {
+			return fmt.Errorf("invalid litter route %s", path.Site)
+		}
 	}
 	if err := d.Glass.check(f); err != nil {
 		return err
@@ -304,6 +322,19 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 			s = j.Reverse[n]
 		}
 	case 5:
+		if n == 2 {
+			r := d.Litter
+			lane := r.Routes[f.shoalIndex(shoalFreight)]
+			if f.Marks[shoalLitter] == 1 {
+				s.Site, s.Task, s.Line, s.Choices = lane.Site, lane.Task, r.Line, []string{r.Secured}
+				if f.litterClear() {
+					s.Task = r.Secured
+				}
+			} else {
+				s.Line = lane.Risk
+				s.Choices = []string{r.Reserve, r.Offer}
+			}
+		}
 		call := d.Chimes[int(f.Seed&1)]
 		if n == 0 {
 			s.Line += " " + call
@@ -397,6 +428,9 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 		if i == 3 && !f.done(q.ID) && f.progress(q) == 0 {
 			q.Description += " " + d.Glass.Lead
 		}
+		if i == 6 && f.Marks[shoalLitter] == 2 {
+			q.Description += " " + d.Litter.Landed
+		}
 		if i == 4 {
 			q.Description += " " + d.Prices[f.shoalIndex(shoalFreight)]
 		}
@@ -414,6 +448,12 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 				q.Coda = d.Health[f.shoalIndex(shoalFreight)]
 				if !f.done(rentCase) {
 					q.Coda += " " + d.rent.Lead
+				}
+			case 5:
+				if f.Marks[shoalLitter] == 2 {
+					q.Coda = d.Litter.Aboard
+					q.ReturnNote = d.Litter.Back
+					q.Objective = q.ReturnNote
 				}
 			case 19:
 				q.Coda = d.Shore.Giving[f.shoalIndex("tidal:relief")]
@@ -446,6 +486,15 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 		book = append(book, q)
 	}
 	return f.rentBook(book)
+}
+
+func (f *fieldSession) litterPending(site string) bool {
+	d := &f.secondToll.shoals
+	if f.Marks[shoalLitter] != 1 || site != d.Jobs[5].Steps[2].Site {
+		return false
+	}
+	q := d.Jobs[5].Quest
+	return !f.done(q.ID) && f.done(q.After) && f.progress(q) == 2
 }
 
 func (f *fieldSession) shoalCurrent(site string) (int, int) {
@@ -534,6 +583,11 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 	if f.rentCard(site.ID, c, add) {
 		return c
 	}
+	if f.litterPending(site.ID) {
+		c.Quest, c.Clue = d.Jobs[5].Quest.Name, d.Litter.Wait
+		add("release", d.Litter.Reserve)
+		return c
+	}
 	i, n := f.shoalCurrent(site.ID)
 	if i >= 0 {
 		s := f.shoalStep(i, n)
@@ -552,6 +606,11 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		}
 		if i == 12 && n == 0 && f.lightSpliceReady() {
 			add("splice", d.Lightship.Rig)
+		}
+		if i == 5 && n == 2 && f.Marks[shoalLitter] == 1 && !f.litterClear() {
+			c.Clue = s.Task
+			add("leave", d.Leave)
+			return c
 		}
 		for k, v := range s.Choices {
 			add(f.shoalAnswer(i, n, k, s), v)
@@ -599,8 +658,20 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 	return c
 }
 
+func (f *fieldSession) litterClear() bool {
+	route := f.secondToll.shoals.Litter.Routes[f.shoalIndex(shoalFreight)]
+	return slices.ContainsFunc(f.Foes, func(e foeState) bool { return e.ID == route.Guard && e.HP <= 0 })
+}
+
 func (f *fieldSession) shoalReply(site, verb string) {
 	f.detourHost = ""
+	if verb == "release" && f.litterPending(site) {
+		delete(f.Marks, shoalLitter)
+		q := f.secondToll.shoals.Jobs[5].Quest
+		f.questItem(q.Event, 1)
+		f.Progress.Message = q.ReturnNote
+		return
+	}
 	if site == shoalBooth && strings.HasPrefix(verb, "pin:") {
 		f.liftAmber(verb)
 		return
@@ -713,6 +784,18 @@ func (f *fieldSession) shoalReply(site, verb string) {
 			return
 		}
 		delete(f.Marks, shoalSignal)
+	case i == 5 && n == 2 && k == 1:
+		f.questItem(shoalLitter, 1)
+		f.Progress.Message = f.shoalStep(i, n).Task
+		return
+	case i == 5 && n == 2 && f.Marks[shoalLitter] == 1:
+		if !f.litterClear() {
+			return
+		}
+		f.questItem(shoalLitter, 1)
+		f.give(d.Litter.Prize, 1)
+		f.chestReceipt(f.place(site), f.material(d.Litter.Prize).Name+" ×1")
+		q.ReturnNote = d.Litter.Back
 	case i == 6 && n == 1:
 		f.Marks[shoalUntil] = int(f.Elapsed*1000) + d.Seconds*1000
 	case i == 6 && n == 2:

@@ -20,6 +20,7 @@ var _stations: Script:
 		if not _stations:
 			_stations = load("res://wild_stations.gd")
 		return _stations
+var canvas_litters := {}
 var sight_flags := {}
 var pressure_plates: Array[Dictionary] = []
 var picker_tree := Vector3.ZERO
@@ -705,6 +706,8 @@ func _sync() -> void:
 	for slot in belay_loads:
 		belay_loads[slot].visible = slot == load_at
 	var sights: Dictionary = _progress.get("shoal_sights", {})
+	for site_id in canvas_litters:
+		canvas_litters[site_id].visible = site_id == _progress.get("shoal_litter", "")
 	for key: String in sight_flags:
 		var side := 1 if key.begins_with("west") else 2
 		var chosen := key.ends_with("outer") == (int(sights.get("lens", 0)) == 1)
