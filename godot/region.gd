@@ -470,6 +470,9 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			continue
 		if site.kind in return_jobs:
 			if site.get("prop") == "npc":
+				if not site.get("story"):
+					residents.vale_host(site, site.model)
+					continue
 				story_site(site)
 				if site.id in ["side_cinder_market", "side_cinder_baths"]:
 					var stove: Dictionary = site.duplicate()

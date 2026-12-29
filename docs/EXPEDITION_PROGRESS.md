@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Regional residents · restore thirteen missing quest NPCs
+
+A native profile stopped thirteen times in region.gd because the renderer treated shared region residents as homeland residents. Route those characters through the same placement code as trade hosts. The same browser save showed [Iva missing, restored and in conversation](proofs/expedition-sawyer-qz4LIgXB/iva.webp). FIELD_PROFILE=1 FIELD_BENCHMARK=1 scripts/expedition.command mac --minimized --quit-after 2400 completed without script errors on Metal at 1280×720. Fenn averaged 120 FPS over 386 frames and Rook 109.9 over 353. The first frame took 8.8 seconds and both transitions exceeded one second. These were short offscreen samples.
+
 ## December 29 · Warden mastery · One board wide
 
 The private level 20 route now marks the west bank of Pilgrim’s Crossing instead of a fishing spot. Talents shows the trainer and progress for class drills, then whether the chosen stance is active or needs a full party. Inspected [offer, objective and both Keel strike states](proofs/expedition-plank-h3z1FBEa/lesson.webp). TestEarnedGangplank reached handoff and verified the switch after reload in 104.7 seconds solo over 144 m with 38% minimum health and 47.6 seconds over 152 m with Auto companions at 100%. Both earned 85 XP and 32 gold. The four Warden origins, twelve trio drills, lesson states and public cap boundary passed. The trio result leaves difficulty open.
