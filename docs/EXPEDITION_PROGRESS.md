@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Field recovery after a pull
+
+TestPilotResupplyRoute repeated the Saddle Thief return on three earned solo saves, comparing camp, recall, idle, food and water. Plain rations now finish at full health in 5–9 seconds and water at full mana in 2.4–3 seconds on these pulls. Buff meals and bandages still require their full channel. The level 14 Gilt sludge comparison took 8 seconds for a ration against 31.1 seconds for the bunk round trip. No changes to price or healing rate. Browser Bags showed the revised descriptions on a level 4 hunter. The Alden loading check measured 48.6 FPS cold and 48.0 on reload, with one frame over 33 ms across 362 frames. This measures loading and idle rendering only.
+
 ## December 28 · Quest list reuse during a field update
 
 The server builds one quest list per frame and discards it before the next update. Replaying 1,080 earned solo and trio frames produced matching output, 38% fewer allocated bytes and 11% faster steps. Peak stalls remained. These measurements exclude rendering and networking. Class lessons appeared on the frame after leveling. The combined class, journal, memory, Cold Snap and whale tests passed with make validate-data and make balance-sim.

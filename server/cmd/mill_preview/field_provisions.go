@@ -189,22 +189,24 @@ func (f *fieldSession) advanceSupply(dt float64) {
 	}
 	seconds := int(a.Duration)
 	ticks := min(seconds, int(a.Duration-a.Remaining+1e-7))
-	if ticks <= a.ticks {
-		return
+	if ticks > a.ticks {
+		mana := rule.ManaPercent
+		if a.use == "Drink" {
+			mana = rule.Percent
+		} else {
+			total := (f.member(f.Progress, i).MaxHP*rule.Percent + 50) / 100
+			f.restoreHealth(i, i, total*ticks/seconds-total*a.ticks/seconds, true, "")
+		}
+		if mana > 0 {
+			f.Mana[i] = min(fieldMaxMana, f.Mana[i]+float64(ticks-a.ticks)*fieldMaxMana*float64(mana)/(100*a.Duration))
+		}
+		a.ticks = ticks
+		f.dirty = true
 	}
-	mana := rule.ManaPercent
-	if a.use == "Drink" {
-		mana = rule.Percent
-	} else {
-		total := (f.member(f.Progress, i).MaxHP*rule.Percent + 50) / 100
-		f.restoreHealth(i, i, total*ticks/seconds-total*a.ticks/seconds, true, "")
-	}
-	if mana > 0 {
-		f.Mana[i] = min(fieldMaxMana, f.Mana[i]+float64(ticks-a.ticks)*fieldMaxMana*float64(mana)/(100*a.Duration))
-	}
-	a.ticks = ticks
-	f.dirty = true
-	if ticks == seconds {
+	fullMana := f.Mana[i] >= fieldMaxMana
+	finishedDrink := a.use == "Drink" && fullMana
+	finishedMeal := a.use == "Eat" && rule.Buff == "" && (rule.ManaPercent == 0 || fullMana) && f.Progress.HP[i] >= f.member(f.Progress, i).MaxHP
+	if ticks == seconds || finishedDrink || finishedMeal {
 		if effect, ok := f.economy.Effects[rule.Buff]; ok && a.use == "Eat" {
 			f.clearFoodBuffs()
 			f.Buffs[rule.Buff] = f.Elapsed + f.boonDuration("Cooking", effect)
@@ -212,5 +214,6 @@ func (f *fieldSession) advanceSupply(dt float64) {
 		f.Progress.Message = a.Cast + " finished."
 		f.supplyLessonUse(a.id)
 		f.supply = supplyUse{}
+		f.dirty = true
 	}
 }

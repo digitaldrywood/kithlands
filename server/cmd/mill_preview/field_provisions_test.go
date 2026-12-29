@@ -303,3 +303,40 @@ func TestSkewerRecoveryAcrossSaves(t *testing.T) {
 		})
 	}
 }
+
+func TestPlainSupplyEndsAtFull(t *testing.T) {
+	for _, tc := range []struct {
+		id       string
+		mana     float64
+		finished bool
+	}{
+		{"ration", 40, true},
+		{"water", 99, true},
+		{"mill_soup", 40, false},
+		{"mill_soup", 99, true},
+		{"midsummer_pike", 99, false},
+		{"bandage", 99, false},
+	} {
+		t.Run(tc.id, func(t *testing.T) {
+			f := fresh(t)
+			f.Trades["First Aid"] = 1
+			maxHP := f.member(f.Progress, 0).MaxHP
+			f.give(tc.id, 1)
+			f.Progress.HP[0], f.Mana[0] = maxHP-1, tc.mana
+			f.startSupply(tc.id)
+			if f.supply.id != tc.id {
+				t.Fatal("could not start", f.Progress.Message)
+			}
+			f.advanceSupply(1)
+			if (f.supply.Cast == "") != tc.finished || f.Buffs["Festival"] > f.Elapsed {
+				t.Fatal("wrong completion", tc.id, f.supply)
+			}
+			if !tc.finished {
+				f.advanceSupply(f.supply.Remaining)
+				if f.supply.Cast != "" {
+					t.Fatal("still consuming", tc.id)
+				}
+			}
+		})
+	}
+}

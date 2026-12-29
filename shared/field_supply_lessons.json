@@ -4,7 +4,7 @@
     "vendor": "market",
     "training": "Learn Cooking at Bram’s Provisions and get an apple.",
     "missing": "Get an apple from Bram or the orchard.",
-    "use": "After a fight, eat a trail ration from Bags while hurt. Stay still for 10 seconds.",
+    "use": "After a fight, eat a trail ration from Bags while hurt. Stay still for up to 10 seconds. Eating ends early at full health.",
     "quest": {
       "id": "apple_watch",
       "name": "The long watch",
