@@ -345,7 +345,7 @@ func reserveOrchard(t *testing.T, continuous, meadow bool) {
 
 func orchardPassage(p *pilgrimage, dir string, side int, hold bandReserve, meadow bool) {
 	party := side == 1
-	orchardApproach(p, side, meadow)
+	orchardApproach(p, side, 2-side, meadow)
 	stock := p.f.count("ration")
 	if p.skipBunks && p.provisioned {
 		stock += p.budget.food
@@ -369,8 +369,8 @@ func orchardPassage(p *pilgrimage, dir string, side int, hold bandReserve, meado
 	reserveGear(p, hold)
 }
 
-func approachYard(p *pilgrimage, side int) { orchardApproach(p, side, true) }
-func orchardApproach(p *pilgrimage, side int, meadow bool) {
+func approachYard(p *pilgrimage, side int) { orchardApproach(p, side, 2-side, true) }
+func orchardApproach(p *pilgrimage, side, water int, meadow bool) {
 	party := side == 1
 	p.previous = p.f.Elapsed
 	p.prepared = true
@@ -383,6 +383,6 @@ func orchardApproach(p *pilgrimage, side int, meadow bool) {
 		pilotMeadow(p, party)
 	}
 	pilotCoal(p, party, side+1, 3)
-	pilotSpill(p, side+1, 2-side)
+	pilotSpill(p, side+1, water)
 	p.checkpoint("Orchard before yard")
 }

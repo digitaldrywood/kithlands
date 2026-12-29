@@ -43,7 +43,7 @@
  },
  "patrols":[
   {"id":"choir_midge","kind":"slime","name":"Steam bladder","level":19,"x":-49,"z":1253,"to_x":-47,"to_z":1256,"bonusHP":284,"livery":"7cc6ce",
-   "opener":{"name":"Condense","warning":"Move out of the steam.","windup":2.6,"radius":3.3,"reach":7,"impact":11,"recovery":1.8}},
+   "opener":{"name":"Condense","warning":"Leave the steam or guard to avoid poison.","windup":2.6,"radius":3.3,"reach":7,"impact":11,"recovery":1.8}},
   {"id":"choir_snuff","kind":"goblin","name":"Oil thief","level":19,"x":49,"z":1254,"to_x":47,"to_z":1256,"bonusHP":268,"livery":"d76e47",
    "opener":{"name":"Spilled oil","warning":"Clear the oil. Close to 2 m or interrupt to stop the torch.","windup":2.5,"radius":3.45,"reach":7,"impact":12,"recovery":1.7,"volleyBeyond":2},
    "followUp":{"name":"Thrown torch","warning":"Step out or guard. Interrupt to stop the throw.","windup":2.4,"radius":3.6,"impact":5}},
@@ -123,7 +123,7 @@
      {"site":"toll_pier_choir_east","task":"Open the east foot valve south of the lamp.","line":"Oil climbs the sight glass. The lamp holds.","choices":["Pin the lever"]},
      {"site":"toll_pier_choir_pipe","task":"Bleed the first pipe on Bellows Landing.","line":"A pair of notes sounds as the pressure settles.","choices":["Let the air escape"]}],
     "reverse":[
-     {"site":"toll_pier_choir_sump","task":"Restore the drenching trough west of the Kiln Mouth. Avoid the steam bladder.","line":"The clay trough is white hot. A second basin lies underneath it.","choices":["Fill the lower basin","Flood the trough"],"retry":"Give the clay time to cool."},
+     {"site":"toll_pier_choir_sump","task":"Restore the drenching trough west of the Kiln Mouth. Interrupt Condense or step clear of the poisonous steam.","line":"The clay trough is white hot. A second basin lies underneath it.","choices":["Fill the lower basin","Flood the trough"],"retry":"Give the clay time to cool."},
      {"site":"toll_pier_choir_west","task":"Open the west foot valve south of the trough.","line":"Water catches each drop of falling glass.","choices":["Pin the lever"]}]},
   {"quest":{"id":"coal_interval","level":19,"name":"A walking chord","npc":"choir_pell","xp":675,"gold":31,"icon":"gem",
     "description":"Pell • The valve on the low pipe springs back in thirty-eight seconds. Walk the bridge first if you like. When you’re ready, take the low note, then the high one before the low one fades.",

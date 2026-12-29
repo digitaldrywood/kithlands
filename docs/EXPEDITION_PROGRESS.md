@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · West trough · Tell players why the steam matters
+
+The west route now warns that Condense poisons the hero. Kept its existing damage and counterplay. The earned solo basic-attack control wiped, while the active control bottomed at 77%. The basic trio reached 49% and the active trio kept full health. Both continuations reached 20 and reloaded. Inspected the journal at the trough in Chrome and repeated TestEarnedWestCondense with the new trolley finale.
+
 ## December 29 · Party Orders · Change the whole party from the open panel
 
 Shift+B, Shift+N and Shift+T now [select Boss, Normal and Auto](proofs/expedition-orders-uc8fPdVl/orders.webp) when Party Orders is visible. The key handler used to check only the hidden launch button. In a browser replay with the earned trio each shortcut changed the whole team without closing the panel. Headless field_resume_test.gd and field_profile_summary_test.gd also covered the existing field shortcuts and protecting an unsaved profile draft.

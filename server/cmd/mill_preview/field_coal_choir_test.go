@@ -53,6 +53,10 @@ func pilotKilnChoir(p *pilgrimage, dir string, valve int, boss bool) {
 }
 
 func pilotChoirShift(p *pilgrimage, dir string, valve int, boss bool, shift int) {
+	pilotChoirWithDraw(p, dir, valve, boss, shift, nil)
+}
+
+func pilotChoirWithDraw(p *pilgrimage, dir string, valve int, boss bool, shift int, atDraw func()) {
 	c := p.campaign
 	d := c.f.secondToll.coal.Choir
 	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
@@ -72,6 +76,9 @@ func pilotChoirShift(p *pilgrimage, dir string, valve int, boss bool, shift int)
 			p.bunk("choir_bunk")
 		}
 		c.acceptQuest(q.ID)
+		if i == 1 && atDraw != nil {
+			atDraw()
+		}
 		if i == 0 {
 			mintGuide(p, q.ID, choirHoist, false)
 			pierChoice(c, choirHoist, ":sink")
@@ -430,5 +437,108 @@ func TestEarnedThiefLens(t *testing.T) {
 				c.fail("lamp blocked")
 			}
 		})
+	}
+}
+
+func TestEarnedWestCondense(t *testing.T) {
+	root := os.Getenv("KITHLANDS_RESERVE_DIR")
+	if root == "" {
+		t.Skip("requires earned solo183.json and trio183.json at the post-Mint handoff")
+	}
+	dir := trialBandDir(t)
+	for side, name := range []string{"solo", "trio"} {
+		t.Run(name, func(t *testing.T) {
+			p, hold := reservePilot(t, filepath.Join(root, name+"183.json"), dir)
+			if p.f.Progress.Size != 1+2*side || !p.f.done("salt_wages") || p.f.done("coal_wind") {
+				t.Fatal("expected post-Mint party")
+			}
+			p.continuous = true
+			orchardApproach(p, side, 2, false)
+			reserveGear(p, hold)
+			pilotYard(p, dir, false, 4)
+			pilotSounding(p, dir, side == 1)
+			reserveGear(p, hold)
+			pilotChoirWithDraw(p, dir, side+1, side == 1, 0, func() {
+				if p.f.choirSupply() != 1 || p.v.Level != 19 {
+					t.Fatal("expected west at level 19")
+				}
+				path := filepath.Join(t.TempDir(), "pell.json")
+				if err := p.f.save(path); err != nil {
+					t.Fatal(err)
+				}
+				modes := []string{"basic", "active"}
+				if side == 1 {
+					modes = append(modes, "handoff")
+				}
+				for _, mode := range modes {
+					t.Run(mode, func(t *testing.T) { checkWestCondense(t, dir, path, name, mode) })
+				}
+			})
+			if !p.f.done("coal_roof") || p.wipes != 0 {
+				t.Fatal("failed west route")
+			}
+			p.continuous = false
+			p.checkpoint("West route return")
+		})
+	}
+}
+
+func checkWestCondense(t *testing.T, dir, path, name, mode string) {
+	p, save := earnedDrillFrom(t, dir, path, "west-"+name+"-"+mode)
+	c, f := p.campaign, p.f
+	c.pressure = &partyPressure{}
+	c.patrolStops = map[string]int{}
+	c.patrolCasts = map[string]int{}
+	if mode == "handoff" {
+		rook := 1
+		c.input(fieldCommand{Leader: &rook})
+		if f.Leader != rook || f.Lineup[rook] != "rook" {
+			t.Fatal("expected Rook to take over")
+		}
+	}
+	site := f.choirStep(1, 0).Site
+	c.input(fieldCommand{Go: true, point: f.place(site).point})
+	for i := 0; i < 450 && !c.v.Combat; i++ {
+		c.tick("")
+	}
+	i, e := f.liveFoe("choir_midge")
+	if !c.v.Combat || e == nil || c.v.Target != e.ID {
+		t.Fatal("steam bladder not engaged")
+	}
+	save("pull")
+	opener := f.currentPatrol(i).Opener.Name
+	start := f.Elapsed
+	poisoned := false
+	if mode == "basic" {
+		c.tick("engage:" + e.ID)
+	}
+	for i := 0; i < 480 && c.v.Combat; i++ {
+		if mode == "basic" {
+			c.tick("")
+		} else {
+			c.fight()
+		}
+		for _, id := range f.Lineup[:f.Progress.Size] {
+			poisoned = poisoned || f.Cooldowns["poison:"+id] > 0
+		}
+	}
+	t.Logf("%.1fs, low %d%%, damage %d, direct heals %d, poison %t, stops %v", f.Elapsed-start, c.low, c.pressure.damage, c.pressure.casts, poisoned, c.patrolStops)
+	if c.patrolCasts[opener] == 0 || c.v.Combat {
+		t.Fatal("unresolved opener or fight")
+	}
+	if mode == "basic" {
+		if !poisoned || c.pressure.damage == 0 {
+			t.Fatal("standing in steam had no cost")
+		}
+		if f.Progress.Size == 1 && c.wipes != 1 || f.Progress.Size == 3 && (c.kills != 1 || c.downs != 0 || c.pressure.casts == 0) {
+			t.Fatal("unexpected unassisted outcome")
+		}
+		return
+	}
+	if poisoned || c.kills != 1 || c.downs != 0 || c.wipes != 0 {
+		t.Fatal("failed to avoid the poison")
+	}
+	if mode == "handoff" && c.patrolStops[opener] == 0 {
+		t.Fatal("missed interrupt")
 	}
 }
