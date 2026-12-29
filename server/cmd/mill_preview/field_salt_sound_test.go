@@ -184,3 +184,36 @@ func TestSaltSoundRepeat(t *testing.T) {
 		}
 	}
 }
+
+func TestSaltSoundPursuit(t *testing.T) {
+	f := marchingTrio(t)
+	i, e := f.liveFoe(soundTax)
+	f.warpInFormation(e.add(point{X: -7}))
+	f.Members[healer] = f.anchor().add(point{Z: 2})
+	f.Mana = [3]float64{25, 60, 95}
+	for rig := 1; rig <= 2; rig++ {
+		f.questItem(soundRig, 1)
+		e.Chasing = true
+		e.Timer = 0
+		f.advanceFoe(i, .05)
+		want := f.Members[healer]
+		if rig == 2 {
+			want = f.Members[tank]
+		}
+		if !liveBlast(e) || (point{e.AOEX, e.AOEZ}) != want || e.Marked == 0 {
+			t.Fatal("wrong ranged anchor target", rig, e.fieldCast, e.AOEX, e.AOEZ, want)
+		}
+		f.stopCast(e)
+	}
+	e.HP = e.MaxHP / 2
+	e.Timer = 0
+	for range 60 {
+		f.advanceFoe(i, .05)
+		if liveBlast(e) {
+			break
+		}
+	}
+	if !liveBlast(e) || e.Cast != "Chain sweep" || (point{e.AOEX, e.AOEZ}) != e.point || e.Marked == 0 {
+		t.Fatal("pirate swept empty ground or moved the circle off himself", e.point, e.fieldCast, e.AOEX, e.AOEZ, e.Marked)
+	}
+}

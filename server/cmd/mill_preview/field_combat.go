@@ -1443,11 +1443,18 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		// A shooter holds its ground once it has a clear shot. A melee
 		// party member can still close and pin it in place.
 		reach := max(foeMeleeReach, spec.Reach)
+		if phase.Pursuit > 0 && phase.Levy.Aim == "self" && (e.Hits-1)%phase.Frequency == 0 {
+			reach = min(reach, phase.Radius)
+		}
 		distance := e.dist(pos)
 		visible := f.mesh.clear(e.point, pos)
 		if distance > reach || !visible {
-			if visible && distance <= phase.Pursuit && e.Timer <= 0 && e.Bind <= 0 {
+			if visible && phase.Levy.Aim != "self" && distance <= phase.Pursuit && e.Timer <= 0 && e.Bind <= 0 {
 				e.Hits = 2
+				if phase.Levy.Aim != "" {
+					f.markLevy(e, phase, victim)
+					return
+				}
 				f.markCast(e, phase.Name, phase.Windup, phase.Radius, f.windupPoint(e, phase.Name, pos))
 				return
 			}

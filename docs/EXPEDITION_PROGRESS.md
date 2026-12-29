@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Saltglass · Bow Tax and Chain sweep
+
+A pirate pursuing the party now uses the same target rules as a pirate already in reach. The anchor can mark the high-mana hero or the threat leader according to the rig. For Chain sweep the pirate must close and center the strike on himself. TestSaltSoundPursuit checked both targets and the moving caster. Both hunt outcomes, repeat loot, Steward Levy, regional boss profiles and wild pursuit passed. No damage or level changes.
+
 ## December 28 · Cinder Road · A readable first pull
 
 The Briar Wolf turns before it crosses the thief’s route. Coming from the south you can [pick the wolf, dodge its pounce and win for 16 XP](proofs/expedition-bend-PwcxC3Md/wolf.webp). Crossing into the bend can still bring both enemies. TestCinderSouthernPull checked the approach indicator and the actual pursuit.
