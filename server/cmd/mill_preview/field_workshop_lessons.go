@@ -64,7 +64,14 @@ func (f *fieldSession) checkWorkshopLessons() error {
 				return fmt.Errorf("missing workshop field lead %q", l.Source)
 			}
 		}
-		if q.ID == "" || seen[q.ID] || seen[l.Post] || seen[l.Recipe] || q.Name == "" || q.Goal != steps || q.Level < 1 || q.Level > len(f.rules.Levels) || q.Gold < 0 || q.XP <= 0 || q.Campaign || q.Description == "" || q.Objective == "" || q.ReturnNote == "" || f.place(q.NPC).Kind != "npc" || !strings.HasPrefix(l.Post, "order_post_") || f.place(l.Post).Kind != "work_order" || l.Training == "" || l.Recovery == nil && l.Replace == "" || l.Direction == "" || l.Clue == "" || l.Confirm == "" || l.Result == "" || l.Reward != "" && f.material(l.Reward).ID == "" {
+		if seen[l.Recipe] {
+			if l.Discovery == nil || l.Spare == "" || !slices.ContainsFunc(f.workshopLessons.Orders[:i], func(prior workshopLesson) bool {
+				return prior.Quest.ID == l.Discovery.Prior && prior.Recipe == l.Recipe && prior.Spare != ""
+			}) {
+				return fmt.Errorf("unrelated repeat workshop recipe %q", l.Recipe)
+			}
+		}
+		if q.ID == "" || seen[q.ID] || seen[l.Post] || q.Name == "" || q.Goal != steps || q.Level < 1 || q.Level > len(f.rules.Levels) || q.Gold < 0 || q.XP <= 0 || q.Campaign || q.Description == "" || q.Objective == "" || q.ReturnNote == "" || f.place(q.NPC).Kind != "npc" || !strings.HasPrefix(l.Post, "order_post_") || f.place(l.Post).Kind != "work_order" || l.Training == "" || l.Recovery == nil && l.Replace == "" || l.Direction == "" || l.Clue == "" || l.Confirm == "" || l.Result == "" || l.Reward != "" && f.material(l.Reward).ID == "" {
 			return fmt.Errorf("invalid workshop order %q", q.ID)
 		}
 		seen[q.ID], seen[l.Post], seen[l.Recipe] = true, true, true
@@ -226,9 +233,15 @@ func (f *fieldSession) workshopClaims(add func(string, questDef, string, int)) {
 			if f.Marks[q.Event] >= 2 {
 				continue
 			}
-			if l.Recovery == nil && f.Marks[q.Event] == 1 && f.count(l.pattern.Output) > 0 {
-				add(l.pattern.Output, q, "", 1)
-				if f.workshopReady(l) {
+			if l.Recovery == nil {
+				heldForOrder := f.Marks[q.Event]
+				if l.Spare != "" {
+					heldForOrder++
+				}
+				if n := min(heldForOrder, f.count(l.pattern.Output)); n > 0 {
+					add(l.pattern.Output, q, "", n)
+				}
+				if f.Marks[q.Event] == 1 && f.workshopReady(l) {
 					continue
 				}
 			}

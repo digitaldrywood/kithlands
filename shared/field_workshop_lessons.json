@@ -2,6 +2,7 @@
   "workshop_lessons":"vale",
   "areas":[], "blocks":[], "patrols":[],
   "sites":[
+    {"id":"order_post_coat","name":"Jory’s stained coat","kind":"work_order","prop":"treasure","x":20,"z":-45},
     {"id":"order_post_visor","name":"Split ferry visor","kind":"work_order","prop":"treasure","x":22.7,"z":43.5},
     {"id":"order_post_keel","name":"Stranded punt","kind":"work_order","prop":"treasure","x":17.5,"z":48.5},
     {"id":"order_post_tally","name":"Ferryman’s tally board","kind":"work_order","prop":"treasure","x":-1,"z":-37},
@@ -132,7 +133,7 @@
         "xp":24,
         "readyLine":"He sent my gloves back. Said it was the first night he’d managed to turn the gate key without taking them off. You’ve earned this.",
         "returnNote":"Return to Elin in Hearthvale with news from the watch.",
-        "benefit":"Keep one roll of flax linen",
+        "benefit":"Keep one roll. Elin needs it for a poison remedy at level 10.",
         "coda":"Jory writes his report without splashing rain across the page."
       },
       "recipe":"guild_flaxlinen",
@@ -344,6 +345,46 @@
         "practice":true,
         "wrong":"Rub the crown · 1 press paper",
         "retry":"A blank sheet. Try the loops under the brim."
+      }
+    },
+    {
+      "quest":{
+        "id":"silver_cuff",
+        "name":"Silver up the sleeve",
+        "npc":"warden",
+        "level":10,
+        "icon":"robe",
+        "partyGuide":"Solo · Tailoring 2",
+        "description":"Elin • Jory got his arm out of a silver jelly this morning. Then he went and hung his coat up on the Cairnwalk for the next watch to wear. Spin a fresh roll of linen and take it up there. Find out how far the silver got before you patch the sleeve. Keep a second roll for yourself.",
+        "objective":"Spin fresh flax linen at camp with flax and river mint. Take two rolls including your spare.",
+        "to":"bench",
+        "goal":3,
+        "gold":12,
+        "xp":42,
+        "readyLine":"That fern’s why Jory can still turn a key. Lay a frond along your spare roll, fold the edges in and stitch them shut. Keep a pad handy if you’re going after slimes. You can pull the poison out of a friend with one, too.",
+        "returnNote":"Show Elin at Hearthvale the rusted fern you found. Keep the spare linen.",
+        "benefit":"Learn Fernwick pad · Remove poison from yourself or a nearby ally.",
+        "coda":"Jory leaves a pad in the pocket of every coat on the watch peg."
+      },
+      "recipe":"guild_flaxlinen",
+      "vendor":"market",
+      "shop":"Bram sells flax and river mint. Spin more linen at the camp workbench.",
+      "materials":[{"item":"flax"},{"item":"mint","sites":["mint"]}],
+      "training":"Reach Tailoring 2 by spinning flax linen at camp.",
+      "spare":"Spin one more roll of linen. Take two to the Cairnwalk.",
+      "replace":"You need two rolls. One for the coat, one for your first pad.",
+      "post":"order_post_coat",
+      "direction":"Check Jory’s stained coat on the Cairnwalk south of Silver Saddle.",
+      "clue":"Silver beads roll off the outside of the cuff. Inside, a dark stripe runs up the seam as far as a brittle leaf tucked beneath the stitches.",
+      "confirm":"Replace the stained lining · 1 linen",
+      "result":"The stain stops where the leaf begins. Its underside is dotted with rust.",
+      "source":"fern",
+      "lead":"Pick rusted fern just west of Pilgrim’s Crossing.",
+      "discovery":{
+        "prior":"watch_lining",
+        "recipe":"fold_fern",
+        "wrong":"Patch the outside · 1 linen",
+        "retry":"Silver seeps through the patch. Turn the cuff inside out."
       }
     }
   ]

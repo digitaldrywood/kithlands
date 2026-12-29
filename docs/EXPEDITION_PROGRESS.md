@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · TR04 · Silver up the sleeve
+
+After Jory’s cuffs, a level 10 tailor can inspect the sleeve and learn a Fernwick pad that removes one poison from the wearer or a nearby ally. Inspected [the failed patch, pinned recipe and crafted pads](proofs/expedition-fern-J8LcuUD4/fern.webp). TestPilotFernwick took 66 simulated seconds from the cuffs through the first pad, with 42 XP, 12 gold and no new purchases. After matched recovery, using a pad improved remaining HP from 45 to 47 against a Rime ooze and 43 to 51 against a level 11 Blot of living ink. Verified reserve warnings, replacement supplies, targeting and companion cleanses.
+
 ## December 29 · H08 · Keep Oren’s gallery separate from the fish run
 
 Mudfish meadow crossed the gallery wall. A returning player could land on the wrong side of a control. Split off the sluice bank, moved the recall lever and left room to approach both broods from behind. TestHeritageClearance passed for all nine origins. Both course designs, steering, barrier collisions and gallery bounds passed in TestFenShoal, TestFenWake and TestFenBounds. Inspected [the Vine control before and after interaction and the fish run](proofs/expedition-rooms-1hx2muSA/rooms.webp) in the browser.

@@ -41,7 +41,7 @@ func (f *fieldSession) bindWorkshopDiscovery(l *workshopLesson) error {
 	source := f.economy.Nodes[l.Source]
 	reagent := f.economy.Specialties[source.Profession].Rare
 	validEffect := m.RestoreMana > 0 && m.RestoreMana <= fieldMaxMana && m.Dispel == ""
-	if d.OtherWard != "" {
+	if d.OtherWard != "" || m.Dispel != "" {
 		reagent = l.pattern.Output
 		validEffect = slices.Contains(ailments[:], m.Dispel) && m.RestoreMana == 0
 	}

@@ -10,7 +10,7 @@ func workshopAssignment(t *testing.T, f *fieldSession, recipe string) *workshopL
 	t.Helper()
 	for i := range f.workshopLessons.Orders {
 		l := &f.workshopLessons.Orders[i]
-		if l.Recipe == recipe {
+		if l.Recipe == recipe || recipe != "" && l.unlock.ID == recipe {
 			return l
 		}
 	}
