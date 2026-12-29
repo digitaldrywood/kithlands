@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Rebuild the quest journal with less allocation · #346
+
+Nine targeted journal and field tests passed, including a check for stale entries after a quest changes. On 640 paired frames per road the server allocated 951,868 → 828,988 bytes per frame in Orchard and 877,566 → 771,069 on the Islands. Median frame time changed by less than 1.3%. This measures server work only. Browser and native smoothness still need testing.
+
 ## December 29 · Take a trained crew from Mint to the ending · #346
 
 The Mac app and ports 19728, 19729 and 19730 now run cf57edb7c. Thirty-three targeted tests passed, one optional fixture generator skipped, and Mac headless creation, first quest and reload passed. The full earlier suite has two failures whose targeted reruns passed. TestEarnedMintWeapons with KITHLANDS_MINT_BUILD=first spent six points per hero at level 15 using the commands shown in their talent views. Solo and trio bought a mount and commissioned a weapon, finished both roads and reloaded at 20 without a down. The four journeys from earned Mint saves totaled 4,522.6 simulated seconds before the latest mount change. The second, third and hybrid paths remain separate checks. No first-time human duration has been measured.

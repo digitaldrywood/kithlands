@@ -1376,9 +1376,14 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	if f.creating {
 		return f.creationFrame(init, "")
 	}
-	f.frameBook = f.openBook()
+	f.frameBook = f.completeBook(append(f.bookScratch, f.regionalBook()...))
+	f.bookScratch = nil
 	f.frameBookSize = len(f.frameBook)
-	defer func() { f.frameBook = nil }()
+	defer func() {
+		clear(f.frameBook)
+		f.bookScratch = f.frameBook[:0]
+		f.frameBook = nil
+	}()
 	s := f.Progress
 	if f.restoredMessage != "" {
 		if s.Message != f.restoredMessage {

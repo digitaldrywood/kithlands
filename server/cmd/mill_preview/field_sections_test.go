@@ -47,6 +47,38 @@ func sectionsReply(t *testing.T, frame fieldFrame, validator string, compressed 
 	return reply, version + "/" + strings.Join(tags, "/")
 }
 
+func TestFrameBookScratch(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("warden").point)
+	before := f.frame(false)
+	first, tags := sectionsReply(t, before, "5", false)
+	if !f.questAction("quest:accept:letter") {
+		t.Fatal("missing letter")
+	}
+	f.questKill(f.foe("barley"))
+	f.questKill(f.foe("bank"))
+	after := f.frame(false)
+	if !slices.ContainsFunc(after.Quests, func(q journalEntry) bool { return q.ID == "letter" && q.Ready }) {
+		t.Fatal("stale letter")
+	}
+	next, _ := sectionsReply(t, after, tags, false)
+	if next["quests"] == nil {
+		t.Fatal("quest delta missing")
+	}
+	kept, _ := sectionsReply(t, before, "5", false)
+	if !reflect.DeepEqual(first["quests"], kept["quests"]) {
+		t.Fatal("prior journal changed")
+	}
+	if f.frameBook != nil || len(f.bookScratch) != 0 || cap(f.bookScratch) == 0 {
+		t.Fatal("working book still active")
+	}
+	for _, q := range f.bookScratch[:cap(f.bookScratch)] {
+		if !reflect.ValueOf(q).IsZero() {
+			t.Fatal("stale quest scratch")
+		}
+	}
+}
+
 func TestJournalSectionInvalidation(t *testing.T) {
 	t.Parallel()
 	frame := fieldFrame{Enemies: []fieldEnemy{{HP: 10}}}

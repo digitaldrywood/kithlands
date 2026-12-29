@@ -307,6 +307,10 @@ func (f *fieldSession) openBook() []questDef {
 	if len(book) < f.frameBookSize {
 		book = slices.Grow(book, f.frameBookSize-len(book))
 	}
+	return f.completeBook(book)
+}
+
+func (f *fieldSession) completeBook(book []questDef) []questDef {
 	book = f.appendHearing(f.appendPierSupply(book))
 	book = f.appendSurveyLift(book)
 	for _, q := range f.memories {

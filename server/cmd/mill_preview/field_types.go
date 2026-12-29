@@ -779,6 +779,7 @@ type fieldSession struct {
 	questBook         []questDef
 	frameBook         []questDef
 	frameBookSize     int
+	bookScratch       []questDef
 	classUtilities    map[string]classUtility
 	classLessons      []classLesson
 	drills            map[string]*masterDrill
