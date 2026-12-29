@@ -190,6 +190,9 @@ func (f *fieldSession) pressCard(site fieldSite, c *councilCard, add func(string
 	}
 	if site.ID == d.Fork.Site {
 		c.Hunt = true
+		if f.coveBaitReady() {
+			add("press:"+coveBait, f.secondToll.sound.Cove.Bait)
+		}
 		d.Bait.options(f, pressHound, func(id, name string) { add("press:"+id, name) })
 	}
 	return true
@@ -223,7 +226,7 @@ func (f *fieldSession) pressReply(site, verb string) {
 		return
 	}
 	n := f.progress(q)
-	if mode := strings.TrimPrefix(verb, "press:"); mode == baitPack || mode == baitBuy {
+	if mode := strings.TrimPrefix(verb, "press:"); mode == baitPack || mode == baitBuy || mode == coveBait {
 		if d.Bait.arm(f, pressHound, mode) {
 			f.Marks[pressRoute] = 2
 			if n == 0 {

@@ -18,6 +18,7 @@ const (
 )
 
 type saltSound struct {
+	Cove                                    coveTow
 	Flight                                  soundFlight
 	Press                                   pressWatch
 	Jobs                                    []soundJob
@@ -104,6 +105,9 @@ func (f *fieldSession) checkSaltSound() error {
 	if err := f.checkMothFlight(); err != nil {
 		return err
 	}
+	if err := f.checkCove(); err != nil {
+		return err
+	}
 	return f.checkPress()
 }
 
@@ -115,6 +119,9 @@ func (f *fieldSession) soundStep(i, n int) riverStep {
 			return f.mothStep()
 		}
 		return j.Safe
+	}
+	if i == 2 && n == 1 && f.Marks[coveStage] > 0 {
+		return f.coveStep()
 	}
 	s := j.Steps[n]
 	if i == 3 {
@@ -142,6 +149,8 @@ func (f *fieldSession) soundBook(book []questDef) []questDef {
 		}
 		if i == 1 {
 			f.describeMoth(&q)
+		} else if i == 2 {
+			f.describeCove(&q)
 		}
 		book = append(book, q)
 	}
@@ -180,6 +189,9 @@ func (f *fieldSession) soundCard(site fieldSite, c *councilCard, add func(string
 	if i == 1 && n == 1 && f.Marks[mothFlight] > 0 {
 		return f.mothCard(site, c, add)
 	}
+	if i == 2 && n == 1 && f.Marks[coveStage] > 0 {
+		return f.coveCard(site, c, add)
+	}
 	j := d.Jobs[i]
 	s := f.soundStep(i, n)
 	if s.Site != site.ID {
@@ -215,6 +227,10 @@ func (f *fieldSession) soundReply(site, verb string) {
 		f.mothReply(site, verb)
 		return
 	}
+	if i == 2 && n == 1 && f.Marks[coveStage] > 0 {
+		f.coveReply(site, verb)
+		return
+	}
 	q := j.Quest
 	s := f.soundStep(i, n)
 	k := 0
@@ -244,6 +260,7 @@ func (f *fieldSession) soundReply(site, verb string) {
 		f.Progress.Message = d.Flight.Shades[0].Hint
 		return
 	case i == 2 && n == 0:
+		f.questItem(coveStage, 1)
 		for _, id := range d.Provisions {
 			f.give(id, 1)
 		}

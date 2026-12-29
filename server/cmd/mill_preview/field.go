@@ -1181,7 +1181,11 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	for dt > 0 {
 		h := min(dt, combatStep)
 		f.approachTarget()
+		beforeTow := f.anchor()
 		f.move(h)
+		if f.Marks[coveStage] > 0 && f.anchor() != beforeTow {
+			f.walkCove(beforeTow)
+		}
 		if f.Marks[mothFlight] > 0 {
 			f.walkMoth()
 		}
@@ -1346,6 +1350,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		Planted: s.Growth > 0, Ripe: s.Growth == ripe, Herbs: !s.Picked || f.investigationAt("mint") != nil, Boons: []string{}, Available: make([]string, 0, len(f.world.Sites)), Path: append([]point{}, f.path...)}
 	frame.Cistern = f.cisternView()
 	frame.Moth = f.mothState()
+	frame.Cove = f.coveState()
 	if f.Marks["ribbon:active"] > 0 {
 		frame.Patient = f.patientPosition()
 	}

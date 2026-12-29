@@ -16,6 +16,7 @@ const VOICES := {
 }
 var _tern_lights := {}
 var coal_fire: Node3D
+var _sound_cove: Node3D
 var _sound_moth: Node3D
 var cistern_ladders := []
 var drain_rim: MeshInstance3D
@@ -730,6 +731,12 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 		return
 	if not _initialized:
 		_initialize_land()
+	if not _sound_cove and _progress.has("cove"):
+		_sound_cove = preload("res://sound_cove.gd").new()
+		add_child(_sound_cove)
+		_sound_cove.build(self)
+	if _sound_cove:
+		_sound_cove.follow(_progress.get("cove", {}), footing, get_process_delta_time())
 	if not _sound_moth and _progress.has("moth"):
 		_sound_moth = preload("res://sound_moth.gd").new()
 		add_child(_sound_moth)

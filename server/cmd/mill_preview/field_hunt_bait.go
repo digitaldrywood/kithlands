@@ -44,6 +44,11 @@ func (b huntBait) arm(f *fieldSession, id, verb string) bool {
 		return false
 	}
 	switch verb {
+	case coveBait:
+		if id != pressHound || !f.coveBaitReady() {
+			return false
+		}
+		f.questItem(coveUsed, 1)
 	case baitPack:
 		if !b.available(f) {
 			return false

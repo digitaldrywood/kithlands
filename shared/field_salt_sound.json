@@ -62,6 +62,20 @@
   "hound":[{"name":"Haul down","threshold":100,"power":6,"frequency":3,"windup":1.9,"impact":8,"radius":3.5,"interval":1.85,"release":"levy_debt","levy":{"aim":"self","warning":"Leave the hound’s circle to avoid bleeding."},"woundOnHit":true}],
   "scribe":[{"name":"Blue ink","threshold":100,"power":3,"frequency":2,"pursuit":8,"windup":2.35,"impact":6,"radius":3.8,"interval":1.5,"release":"levy_interest","levy":{"aim":"mana","mana":32,"warning":"Interrupt or dodge the ink. A hit drains 32 mana."}}]
  },
+ "cove":{
+  "hatch":{"x":35,"z":830},"spar":{"x":35,"z":825},"radius":1.5,"bank":822,
+  "lead":"Otta • I’m sitting on the hatch! Pull me straight in and that broken mast will split it. Take the line along the south edge first. West for the galley sack, east for the hound’s feed. I can only save one.",
+  "task":"Tow sideways along the south edge. West for food, east for bait.",
+  "repeat":"Check the line","haul":"Walk north up the planks. Keep the line straight.",
+  "legacy":"Recover a ration and water. Choose a rig for an optional group hunt.",
+  "loose":"The rope’s gone slack. Return to the ring and pull from there.",
+  "reward":"pike_parcels","portions":2,
+  "bait":"Use Otta’s feed · distract Cairn for 3s and rinse the first ink",
+  "landings":[
+    {"turn":{"x":23,"z":819},"pull":{"x":23,"z":812},"site":"toll_pier_sound_eye","task":"Tie Otta’s line to the sighting eye.","line":"Otta holds up a dripping canvas sack. “Feel that knot. Whoever tied it saved our supper. Give me a hand up.”","secure":"Belay at the eye · take two pike parcels","end":"Otta made it to the sighting eye with the galley sack. She left you two pike parcels."},
+    {"turn":{"x":47,"z":819},"pull":{"x":47,"z":812},"site":"toll_pier_sound_wheel","task":"Tie Otta’s line to the spare capstan.","line":"“I fed Cairn every morning before they took him up to the yard. Shake this tin once and he’ll come running. There’s clean water underneath.”","secure":"Belay at the capstan · keep the hound’s tin","end":"Otta saved Cairn’s feed and water. At level 14, take it to the Moon Gate on The names under the tar for one free distraction."}
+  ]
+ },
  "flight":{
   "radius":2.1,"warning":0.35,
   "shades":[
@@ -95,9 +109,9 @@
    "safe":{"site":"toll_pier_sound_gate","task":"Open the inland bait jar at the Moon Gate.","line":"A young moth settles on the jar. Shield her glow from the ships, then carry her through the shaded rings east to the sighting eye.","choices":["Shut the seaward side","Shut the inland side"],"retry":"Block the line of sight from the ships."}},
   {"quest":{"id":"salt_cove","name":"Half a biscuit","npc":"salt_linn","level":13,"icon":"bag","xp":155,"gold":16,
    "description":"Linn • I lived three days on half a biscuit under that sighting eye. I put a box there when I made pilot. We keep it full for the next poor soul who washes up on the steps. Count the parcels for me.",
-   "readyLine":"A hook through the lid? The Bow Tax used to stop boats and charge by the length of the bow. He’s come down to robbing biscuit tins.","returnNote":"Show Linn the hook mark at the Pilots’ Steps.","benefit":"Recover a ration and water. Choose a rig for an optional group hunt."},
+   "readyLine":"A hook through the lid? The Bow Tax used to stop boats and charge by the length of the bow. He’s come down to robbing biscuit tins.","returnNote":"Show Linn the hook mark at the Pilots’ Steps.","benefit":"Rescue Otta for food or Press Yard bait. Then rig the capstan for an optional hunt."},
    "steps":[
-    {"site":"toll_pier_sound_box","task":"Check the castaway box just east of the sighting eye.","line":"The lid has a hook hole in it. Two parcels are soaked. Three sealed ones lie in a dry compartment marked ‘Leave two for the next crew.’","choices":["Take three","Take one"],"correct":1,"retry":"Keep two dry parcels for the next crew."},
+    {"site":"toll_pier_sound_box","task":"Check the castaway box just east of the sighting eye.","line":"The lid has a hook hole in it. Two parcels are soaked. Three sealed ones lie beside a coil of rope marked ‘Leave two for the next crew.’ A deckhand on a hatch is waving both arms.","choices":["Take three","Take one and throw the line"],"correct":1,"retry":"Keep two dry parcels for the next crew."},
     {"site":"toll_pier_sound_wheel","task":"Rig the spare capstan east of the box. Stop here to avoid the group hunt.","line":"A chain leads east across Anchor Court. Snub it for longer warnings or ground the hook so it targets the highest threat instead of the most mana. This choice lasts for future hunts.","choices":["Snub the chain","Ground the hook"]}]},
   {"quest":{"id":"salt_tax","name":"The Bow Tax","npc":"salt_linn","level":14,"icon":"charm","xp":208,"gold":24,"quality":2,
     "description":"Linn • If you’re going after him, take company. His crew went ashore years ago, but he can still swing a length of chain clean across a deck. Check the rig at the capstan before you cross into Anchor Court.",

@@ -74,6 +74,9 @@ func pilotSaltSound(p *pilgrimage, hunt bool, rig, limit int) {
 				choice = rig - 1
 			}
 			pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, choice))
+			if i == 2 && n == 0 && c.f.Marks[coveStage] > 0 {
+				pilotCoveTow(p, rig, nil)
+			}
 			if i == 1 && n == 1 && !hunt {
 				pilotMothFlight(p, rig, nil)
 			}
