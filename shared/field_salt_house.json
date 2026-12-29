@@ -1,5 +1,6 @@
 {
   "salthouse": "wild",
+  "slot": "feet",
   "areas": [
     {
       "id": "salt_hook_0",
@@ -412,6 +413,12 @@
     {
       "quest": {
         "id": "salt_night",
+        "quality": 1,
+        "keepsake": {
+          "name": "Star-stitched deck boots",
+          "icon": "armor",
+          "affixes": ["Oak", "Minnow"]
+        },
         "npc": "salt_dory",
         "level": 13,
         "name": "A light for the crossing",
@@ -419,7 +426,7 @@
         "xp": 164,
         "gold": 18,
         "description": "Dory • I’ve only one crew tonight. They can take those families upriver, or run the lamps so the rest of us can travel safely. Decide which route they’ll serve. I’ll tell my sister myself.",
-        "readyLine": "Listen. Two bells means she’s got everyone aboard. From here on, wave at the winch for a ride.",
+        "readyLine": "Hear those two bells? My sister’s ready. Wave at the winch when you want a ride. Here, take a pair of deck boots. See the stars on the heel? Same cobbler who made that little one. He fits the whole crew.",
         "returnNote": "Return to Dory at the top of Wick Street.",
         "benefit": "Open a permanent ferry to one landing."
       },

@@ -101,7 +101,11 @@ func pilotNight(p *pilgrimage, limit, route int) {
 		}
 		p.saltDirection(q.ID, q.NPC, true, true)
 		c.visit(q.NPC)
-		c.claim(q.ID)
+		if q.ID == houseRoute {
+			p.claimSaltFitting(q)
+		} else {
+			c.claim(q.ID)
+		}
 		p.checkpoint(q.Name)
 	}
 	if limit == 5 {

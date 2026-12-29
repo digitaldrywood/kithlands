@@ -62,6 +62,20 @@ func (f *fieldSession) initSaltArrival(dir string) error {
 	return f.mergeRealms(realmLayer{"saltarrival", b})
 }
 
+func (f *fieldSession) registerSaltFitting(q questDef, slot, expected string) error {
+	slots := f.economy.Drops.QuestSlots
+	if slot != expected || slots[q.ID] != "" && slots[q.ID] != slot || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || q.Keepsake == nil || q.Keepsake.Name == "" || len(q.Keepsake.Affixes) != 2 || q.Keepsake.Affixes[0] == q.Keepsake.Affixes[1] {
+		return fmt.Errorf("invalid equipment reward for %q", q.ID)
+	}
+	for _, affix := range q.Keepsake.Affixes {
+		if !slices.ContainsFunc(f.economy.Affixes, func(item itemAffix) bool { return item.Name == affix }) {
+			return fmt.Errorf("unknown finish %q for %q", affix, q.ID)
+		}
+	}
+	slots[q.ID] = slot
+	return nil
+}
+
 func (f *fieldSession) checkSaltArrival() error {
 	d := &f.secondToll.salt
 	for _, j := range d.Jobs {
@@ -77,17 +91,9 @@ func (f *fieldSession) checkSaltArrival() error {
 	if r := d.Rubbing; r.Site != d.Jobs[0].Steps[1].Site || len(r.Choices) != len(d.Depths) || r.Line == "" || r.Task == "" || r.Retry == "" || d.SeekProof == "" {
 		return fmt.Errorf("invalid customs rubbing")
 	}
-	q := d.Jobs[2].Quest
-	slots := f.economy.Drops.QuestSlots
-	if d.Slot != "hands" || slots[q.ID] != "" && slots[q.ID] != d.Slot || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || q.Keepsake == nil || q.Keepsake.Name == "" || len(q.Keepsake.Affixes) != 2 || q.Keepsake.Affixes[0] == q.Keepsake.Affixes[1] {
-		return fmt.Errorf("invalid bell rigger reward")
+	if err := f.registerSaltFitting(d.Jobs[2].Quest, d.Slot, "hands"); err != nil {
+		return err
 	}
-	for _, affix := range q.Keepsake.Affixes {
-		if !slices.ContainsFunc(f.economy.Affixes, func(item itemAffix) bool { return item.Name == affix }) {
-			return fmt.Errorf("unknown bell rigger finish %q", affix)
-		}
-	}
-	slots[q.ID] = d.Slot
 	rail, cache := f.place(d.Jobs[1].Steps[0].Site), f.place(d.Jobs[1].Steps[1].Site)
 	for _, p := range f.world.Patrols {
 		if p.ID == saltRunner && p.Level == 10 && p.dist(cache.point) < 6 && p.dist(rail.point) > 9 && rail.dist(point{p.ToX, p.ToZ}) > 9 {

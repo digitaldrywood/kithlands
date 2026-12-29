@@ -144,7 +144,7 @@ The western households and the workers at the eastern pans both have a stake in 
 | Z03.10 salt_oil | Level 12 after .09 | Find the diversion on the lamp pipe and defeat the tallow snatcher. | 134 XP, 15 gold |
 | Z03.11 salt_burn | Level 12 after .10 | Carry a coal to the south brazier by way of the fork. Replace cold fuel at the lamp. | 152 XP, 17 gold and the south light |
 | Z03.12 salt_oar | Level 12 after .11 | Trace a mooring, get past the Blackwater cur and identify who used the boat. | 144 XP, 16 gold |
-| Z03.13 salt_night | Level 13 after .12 | Commit the night crew to the fleeing families or the lighthouse. Confirm the choice with signal flags. | 164 XP, 18 gold and a two-way crossing on the chosen route |
+| Z03.13 salt_night | Level 13 after .12 | Commit the night crew to the fleeing families or the lighthouse. Confirm the choice with signal flags. | 164 XP, 18 gold, a two-way crossing and fitted Star-stitched deck boots with a choice of Oak or Minnow |
 | Z03.14 salt_pans | Level 11 | Weigh the workers’ catch for the widow’s pot. Fish for pike or recover fresh stock from the ice rack. | 102 XP, 12 gold |
 | Z03.15 salt_roof | Level 12 after .14 | Trace the leak in the rain cistern. Gather a reed or weave a patch from a net. | 128 XP, 14 gold |
 | Z03.16 salt_glare | Level 12 after .15 | Replace the cracked timekeeper with a mined crystal or salvage and align the spot with the end of the shift. | 132 XP, 14 gold |
@@ -168,6 +168,10 @@ Seven headless continuations started at the Rime camp from two earned level 10 s
 | Alden solo, spring / oath | 47% / 48% | 5,056 after Coal Orchard's first job | Only the level 1 ring and level 10 gloves equipped |
 | Alden solo, chain / cleave | 25% / 36% | 5,075 after Coal Orchard's first job | Only gloves equipped after changing class. The Warden exhausted food and water. |
 | Trio, Alden / Rook / Mira | 78% / 76% / 81% | 5,617 / 5,617 / 5,636 after Vell | The elite fights added a ring and collar. All seven controls still had empty feet slots. |
+
+### Level 13 ferry reward replay
+
+From the same post-dive saves the Hunter and Mill Warden chose Oak boots, and the Alden-led trio chose Minnow. All three reached level 15 with the gloves and boots still equipped. The Hunter’s minimum health improved from 25% to 43% and the Mint took 240.7 simulated seconds instead of 256.2. The Warden’s Mint took 367.6 seconds instead of 398.1, but still exhausted food and water. The trio’s minimum stayed at 78%. Both finishes passed equip and replacement checks across 38 race and class combinations. Previously completed ferry saves retained their original receipt.
 
 ### The Tidemarks · Shore bills, three islands and the lightship
 

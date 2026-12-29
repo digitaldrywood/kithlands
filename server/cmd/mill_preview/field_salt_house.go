@@ -11,11 +11,11 @@ import (
 const housePrefix = "toll_pier_house_"
 
 type saltHouse struct {
-	Jobs                                  []riverJob
-	Marks, Trails, Signs, Lanes, Passages []string
-	Fuel                                  int
-	Timer, Expired, Wait, Leave, Back     string
-	Enemies                               map[string]string
+	Jobs                                    []riverJob
+	Marks, Trails, Signs, Lanes, Passages   []string
+	Fuel                                    int
+	Timer, Expired, Wait, Leave, Back, Slot string
+	Enemies                                 map[string]string
 }
 
 func (f *fieldSession) initSaltHouse(dir string) error {
@@ -72,7 +72,7 @@ func (f *fieldSession) checkSaltHouse() error {
 			}
 		}
 	}
-	return nil
+	return f.registerSaltFitting(d.Jobs[4].Quest, d.Slot, "feet")
 }
 
 func (f *fieldSession) houseStep(j riverJob, n int) riverStep {

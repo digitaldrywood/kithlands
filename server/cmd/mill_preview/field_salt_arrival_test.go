@@ -139,16 +139,7 @@ func pilotSaltArrival(p *pilgrimage, route int) {
 		p.saltDirection(q.ID, q.NPC, true, true)
 		c.visit(q.NPC)
 		if q.ID == saltBell {
-			c.tick("talk:" + q.ID)
-			card := c.v.Council
-			if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 {
-				c.fail("no bell rigger gloves")
-			}
-			c.turn("reply:complete:" + q.ID + ":" + p.campPrize(q, card.Errand.Choices))
-			if !c.f.done(q.ID) || c.f.PaidQuests[q.ID].GearID == "" {
-				c.fail("missing bell rigger receipt")
-			}
-			p.campFit()
+			p.claimSaltFitting(q)
 		} else {
 			c.claim(q.ID)
 		}
@@ -299,9 +290,34 @@ func TestSaltRunnerGlass(t *testing.T) {
 	}
 }
 
+func (p *pilgrimage) claimSaltFitting(q questDef) {
+	p.t.Helper()
+	c := p.campaign
+	c.tick("talk:" + q.ID)
+	card := c.v.Council
+	if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 {
+		c.fail("missing fittings for " + q.ID)
+	}
+	c.turn("reply:complete:" + q.ID + ":" + p.campPrize(q, card.Errand.Choices))
+	if !c.f.done(q.ID) || c.f.PaidQuests[q.ID].GearID == "" {
+		c.fail("missing fitting receipt for " + q.ID)
+	}
+	p.campFit()
+}
+
 func TestSaltBellGloves(t *testing.T) {
 	f := fresh(t)
-	q := f.secondToll.salt.Jobs[2].Quest
+	checkSaltFitting(t, f, f.secondToll.salt.Jobs[2].Quest, "hands")
+}
+
+func TestSaltNightBoots(t *testing.T) {
+	f := fresh(t)
+	checkSaltFitting(t, f, f.secondToll.house.Jobs[4].Quest, "feet")
+}
+
+func checkSaltFitting(t *testing.T, f *fieldSession, q questDef, slot string) {
+	t.Helper()
+	paths := 0
 	f.awardXP(f.rules.Levels[q.Level-1] - f.Progress.XP)
 	for _, origin := range f.heroes {
 		for _, class := range origin.Paths {
@@ -312,6 +328,7 @@ func TestSaltBellGloves(t *testing.T) {
 			m.Training = f.Progress.XP
 			f.Masteries[origin.ID] = m
 			hero := f.hero(origin.ID)
+			paths++
 			starter := q
 			starter.Level = 1
 			prior := f.keepsakeGear(starter, q.Keepsake.Affixes[0])
@@ -321,7 +338,7 @@ func TestSaltBellGloves(t *testing.T) {
 				g := f.keepsakeGear(q, affix)
 				f.Equipment = []fieldItem{prior, g}
 				kit := f.rewardLoadout(hero)
-				if hero.ClassID != class || g.Slot != "hands" || g.Level != q.Level || g.ArmorType != hero.StarterArmor || f.requirement(g) != "" {
+				if hero.ClassID != class || g.Slot != slot || g.Level != q.Level || g.ArmorType != hero.StarterArmor || f.requirement(g) != "" {
 					t.Fatal("wrong fitting", origin.ID, class, g.Name, g.ArmorType, f.requirement(g))
 				}
 				diff := f.comparison(g, &kit)
@@ -329,10 +346,11 @@ func TestSaltBellGloves(t *testing.T) {
 					t.Fatal("no improvement", origin.ID, class, g.Name, diff)
 				}
 				f.commerce("equip:" + g.ID)
-				if f.Equipment[0].Equipped || f.Equipment[0].OwnerID != "" || f.rewardLoadout(hero).worn["hands"].ID != g.ID {
-					t.Fatal("failed to swap gloves", origin.ID, class, g.Name, f.Progress.Message)
+				if f.Equipment[0].Equipped || f.Equipment[0].OwnerID != "" || f.rewardLoadout(hero).worn[slot].ID != g.ID {
+					t.Fatal("failed to swap gear", origin.ID, class, g.Name, f.Progress.Message)
 				}
 			}
 		}
 	}
+	t.Logf("%s fitted %d paths, %d finishes each", q.ID, paths, len(q.Keepsake.Affixes))
 }

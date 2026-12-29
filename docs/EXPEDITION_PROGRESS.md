@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Z03.13 · Star-stitched deck boots
+
+All seven Saltglass controls finished with empty boot slots. Dory now offers [two fittings at the ferry](proofs/expedition-deck-URhJWwu9/ferry.webp). Both choices passed 38 equip and replacement checks each. The earned Hunter replay improved from 25% to 43% minimum HP. The Mill Warden still spent every ration and water. The trio stayed at 78%. Existing receipts remain intact. The browser recorded the chosen reward after clicking the Oak and Minnow options. TestSaltNight and TestHeritageCounter also passed on this revision.
+
 ## December 28 · H03.11 · A light in the pear leaves
 
 Mira can lead a [lantern moth through the garden](proofs/expedition-moth-SPbzEEgI/lantern.webp) after grafting the pear. The old glasshouse route determines the two stops. The spare graft gives a recall whistle or a hardier moth. Choose daily honey or apples. TestEarnedLanternMoth ran both fresh founders through the first harvest in 1,765.0 and 1,764.7 simulated seconds with a 47% low and zero downs. The new assignment accounts for about a minute of each route. TestLanternMoth covered separation, rescue, reload and the next harvest. The planner checks 401 briefs.

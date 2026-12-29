@@ -20,7 +20,7 @@ At level 11, speak to Jessa after washing the Saltglass ledger. Choose a use for
 
 ## Return for optional work
 
-After the heat vote in Ashfall Orchard, return at level 7 to help [the cold end of the pipe](docs/proofs/expedition-ember-dxmbOk43/ember.webp). After the Weir alarm, talk to Sid at level 9. Compare the bell with both witnesses’ accounts before you [change the signal](docs/proofs/expedition-wake-SKkQ16U9/record.webp). You can leave an errand in progress and pick it up again. At level 10 a Stonebreaker can learn to find brittle seams from Linn. A Dusk Knight can follow the sentries’ trail from Elin at dusk.
+After the heat vote in Ashfall Orchard, return at level 7 to help [the cold end of the pipe](docs/proofs/expedition-ember-dxmbOk43/ember.webp). After the Weir alarm, talk to Sid at level 9. Compare the bell with both witnesses’ accounts before you [change the signal](docs/proofs/expedition-wake-SKkQ16U9/record.webp). At level 9, take Mira back to the grafted pear and [lead a moth to its mate](docs/proofs/expedition-moth-SPbzEEgI/lantern.webp). Wait for it to land before leaving each patch of flowers. You can leave an errand in progress and pick it up again. At level 10 a Stonebreaker can learn to find brittle seams from Linn. A Dusk Knight can follow the sentries’ trail from Elin at dusk.
 
 After the orchard flue decision, return at level 8 to shape a cup for the night hearth. At level 10, challenge Old Whiteback and lure the charge across the grates. The reward is a mantle you can wear.
 
@@ -34,7 +34,7 @@ At Starfall’s west gate, Nelda needs someone to investigate a bell under the i
 
 After Nim’s first job, look for Leora in Hartwood at level 4. The drovers have enough timber for a safer crossing or a pantry. On the Far Roads, if a story asks for a material you cannot gather, follow its patrol count and loot the final body.
 
-Take the launch at Saffron Quay to [Saltglass Reach](docs/proofs/expedition-saltglass-3f6HYn4W/saltglass.webp). Tamsin needs help reading the drowned customs records. Check your air before working a submerged station. The pumps refill your flask. Complete the bell test at level 10 for [gloves fitted to your class](docs/proofs/expedition-riggers-9tENXKAb/hands.webp). At level 12 you can publish the names or negotiate amnesty.
+Take the launch at Saffron Quay to [Saltglass Reach](docs/proofs/expedition-saltglass-3f6HYn4W/saltglass.webp). Tamsin needs help reading the drowned customs records. Check your air before working a submerged station. The pumps refill your flask. Complete the bell test at level 10 for [gloves fitted to your class](docs/proofs/expedition-riggers-9tENXKAb/hands.webp). At level 12 you can publish the names or negotiate amnesty. At level 13, help Dory open the night ferry and [choose deck boots](docs/proofs/expedition-deck-URhJWwu9/ferry.webp). Compare the Oak and Minnow bonuses before you accept.
 
 At level 14, ask Linn about the coin after investigating the hidden cove. Ride the cage to the [Saltglass Mint](docs/proofs/expedition-mint-w9vuwE8S/mint.webp). Edda can shut down one half of the press. Pick the west valve to stop Vell healing or the east to give yourself more room to dodge. You can pay the crew and go home without challenging him. In Back Pay, check the short count at the receiving pan. If you follow Imrie’s half tally to the blanking wheel, you can restore her name to the roll or protect her identity with a numbered slip. Return to the pay window after settlement to see who offers you a ride.
 
