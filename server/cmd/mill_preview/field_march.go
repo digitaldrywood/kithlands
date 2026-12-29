@@ -521,8 +521,12 @@ func (f *fieldSession) dodgeExit(deadline float64) *point {
 		}
 	}
 	var boundary patrol
+	var attackRange float64
 	if !preferExit && firstIndex < len(f.world.Patrols) && f.world.Patrols[firstIndex].ID == first.ID && f.bossEncounter(first) {
 		boundary = f.currentPatrol(firstIndex)
+		if f.Progress.Size == 1 {
+			attackRange = f.attackReach(f.Leader)
+		}
 	}
 	idle := f.detourPatrols(at, budget)
 	best, cost := at, math.Inf(1)
@@ -551,6 +555,15 @@ bearings:
 		}
 		if boundary.ID != "" && boundary.beyondLeash(end) {
 			score += 1
+		}
+		if attackRange > 0 {
+			gap := first.dist(end)
+			if gap > pursuitRange {
+				score += 2
+			}
+			if attackRange > 3 {
+				score += min(.8, .2*max(0, gap-attackRange))
+			}
 		}
 		if score >= cost {
 			continue

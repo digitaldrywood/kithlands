@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · White Howl pursuit
+
+Two earned solo attempts lost White Howl at 101 and 113 of 649 HP when a dodge crossed the pursuit boundary. The solo hint now favors clear exits that retain attack range. The same save cleared the hunt and turned it in after 92.4 simulated seconds with a low of 41% HP. TestDodgeExitWhiteHowl verified an intentional retreat still resets the boss and permits another pull. Active and idle controls retained the same enemy stats.
+
 ## December 28 · H02.11 · The cold end of the pipe
 
 At level 7, return to Ashfall Orchard after the heat vote. Help whichever household lost the vote. A brazier is easier. Carrying a live coal all the way opens a kiln and earns two extra apple rings. The [windbreak, kiln and shared brazier](proofs/expedition-ember-dxmbOk43/ember.webp) show the remaining distance and both outcomes. Movement costs heat and standing still costs none. TestCinderThroughFlue started with a staged level 6 party, earned level 7 and finished both branches. TestCinderLeave checked interruption, return and duplicate rewards. The planner now checks 399 briefs, including one above the original 90 homeland estimate.

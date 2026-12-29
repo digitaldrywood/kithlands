@@ -766,3 +766,48 @@ func TestImpactCurseChain(t *testing.T) {
 		})
 	}
 }
+
+func TestDodgeExitWhiteHowl(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("camp").point)
+	f.changeClass("alden:oath")
+	f.awardXP(f.rules.Levels[9] - f.Progress.XP)
+	f.rest(&f.Progress)
+	i, e := f.liveFoe(f.secondToll.freight.Guardian)
+	at := f.currentPatrol(i).add(point{X: 1})
+	f.warp(at)
+	e.point = at.add(point{X: 7})
+	e.Chasing = true
+	f.Target = e.ID
+	phase := f.combatSpec(e.fieldEnemy).Phases[1]
+	e.HP = e.MaxHP / 3
+	f.markLevy(e, phase, f.Leader)
+	reach := f.attackReach(f.Leader)
+	if !f.bossEngaged() || reach < e.dist(at) || e.dist(at)+e.Radius <= pursuitRange {
+		t.Fatal("expected a Whiteout near the pursuit limit", reach, e.dist(at), e.Radius)
+	}
+	hint := f.frame(false).Party[f.Leader].DodgeExit
+	if hint == nil || hint.dist(at) <= e.Radius || e.dist(*hint) > reach || !f.travelMesh().clear(at, *hint) {
+		t.Fatal("Whiteout hint would lose the target", hint)
+	}
+	pulse(f, fieldCommand{Go: true, point: *hint})
+	waitFor(t, f, func() bool { return e.Remaining <= 0 })
+	if !e.Chasing || e.Returning || f.anchor().dist(at) <= phase.Radius {
+		t.Fatal("dodge lost the encounter", f.anchor(), e.point, e.HP)
+	}
+	for range 55 {
+		pulse(f, fieldCommand{DX: -1})
+		if e.Returning {
+			break
+		}
+	}
+	if !e.Returning || e.Chasing || e.HP != e.MaxHP || e.Phase != 1 {
+		t.Fatal("voluntary retreat did not reset White Howl", e.point, e.HP)
+	}
+	waitFor(t, f, func() bool { return !e.Returning })
+	pulse(f, fieldCommand{Action: "engage:" + e.ID})
+	waitFor(t, f, func() bool { return e.Chasing })
+	if e.Phase != 1 || f.Target != e.ID {
+		t.Fatal("failed to retry the encounter", e.Phase, f.Target)
+	}
+}
