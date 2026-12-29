@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Old pier saves · Sela’s escort
+
+A copy saved on the displaced strip of Pilots’ walk failed to load with an invalid companion position. Only guide positions on the two retired floor strips now move to the nearest valid point like the player. TestLegacyPierEscort passed both reloads with progress intact and rejected the opposite wall. Paused guides, the other save guards, all council routes, beacon bounds and the cap check passed.
+
 ## December 28 · A light for fog · private level 19 choice
 
 A narrow beam reduces the reach of Captain Haul’s chain and glare. A broad beam gives more time to move clear of the chain and final wave. [The choice before locking the lens](proofs/expedition-lens-7Xo9sj8S/lanterns.webp) was inspected using a staged copy at the lanterns. One early integrated run unexpectedly wiped on broad. Haul’s patrol rhythm depended on the number of other enemies in the region. TestCaptainPatrolOrder now inserts a distant patrol and compares 240 steps. The lower-gear controls finished on 23% health with narrow and 13% with broad. Both wiped when ignoring the chains. Lightship, both Cistern tiers on their respective checks, drydock lesson and trial boundary passed.

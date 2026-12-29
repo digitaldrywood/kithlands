@@ -1309,3 +1309,30 @@ func TestFellowshipSaveValidation(t *testing.T) {
 		}
 	}
 }
+
+func TestLegacyPierEscort(t *testing.T) {
+	f := contractParty(t, "fenn")
+	if !f.storyAction("story:fenn") {
+		t.Fatal("cannot enter Glasshouse Hollow")
+	}
+	for _, old := range []point{{-832, 2}, {-841, 3.5}} {
+		next, _ := f.mesh.project(old)
+		if next == old {
+			t.Fatal("pier overlaps the old wall", old)
+		}
+		f.Fellows = map[string]*fellowshipRun{"fenn": {Guide: old, Stage: 1}}
+		f.Members[f.Leader] = old
+		f = reloadOrders(t, f)
+		if r := f.Fellows["fenn"]; r == nil || r.Stage != 1 || r.Guide != next || f.anchor() != next {
+			t.Fatal("lost player or escort at the old pier", old, next, r, f.anchor())
+		}
+		f = reloadOrders(t, f)
+		if f.Fellows["fenn"].Guide != next {
+			t.Fatal("escort moved twice")
+		}
+	}
+	f.Fellows["fenn"].Guide = point{-832, -2}
+	if f.validateFellows(&f.expedition) == nil {
+		t.Fatal("accepted a location outside the former pier")
+	}
+}

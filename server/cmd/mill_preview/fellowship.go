@@ -14,7 +14,8 @@ import (
 // A local expedition may be put aside and resumed without changing a
 // numbered story objective. Its travelling partner has a real nav position.
 type fellowshipDef struct {
-	PreviousTitle                      string `json:"previous_title"`
+	RetiredFloors                      []fieldRect `json:"retired_floors"`
+	PreviousTitle                      string      `json:"previous_title"`
 	home                               point
 	Name, Model, Title, Clue, Question string
 	Level, XP, Gold, Quantity          int
@@ -175,6 +176,11 @@ func (f *fieldSession) validateFellows(s *expedition) error {
 		}
 		home := d.Fellow.home
 		projected, _ := f.mesh.project(run.Guide)
+		if projected.dist(run.Guide) > .01 && slices.ContainsFunc(d.Fellow.RetiredFloors, func(area fieldRect) bool {
+			return area.inside(run.Guide)
+		}) {
+			run.Guide = projected
+		}
 		if projected.dist(run.Guide) > .01 || home.dist(run.Guide) > 90 {
 			return fmt.Errorf("invalid companion position for %s", id)
 		}

@@ -497,6 +497,7 @@
     ]
   },
   "fenn": {
+    "retired_floors": [{"x": -836, "z": 2.75, "w": 14, "d": 2.5}, {"x": -840, "z": 3.5, "w": 6, "d": 1}],
     "name": "Reef pilot Sela",
     "model": "Trader",
     "title": "The Blue Quarantine",
