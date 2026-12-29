@@ -193,7 +193,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.33 shoal_chain | Level 15 after .32 | Decide which evidence to keep and wind exactly eleven teeth. Earn boots. At the booth, blacksmiths can salvage one spare amber setting and forge gear beside the freed capstan. | 480 XP, 22 gold |
 | Z03.34 shoal_salt | Level 16 after .33 | Time the approach to the cask around the loft hound’s patrol, weigh the salt and clear the sick bay. | 455 XP, 23 gold |
 | Z03.35 shoal_shelter | Level 16 after .34 | Use the supplies from Kite Island to shelter patients in the loft. | 490 XP, 23 gold |
-| Z03.36 shoal_call | Level 16 after .35 | Repeat the lantern call on the bell and count the empty beds. | 530 XP, 23 gold, fitted rescue harness |
+| Z03.36 shoal_call | Level 16 after .35 | Repeat the lantern call. Reserve two beds or defeat the guard at the other shelter to bring Roly a litter. Beck remembers his arrival. | 530 XP, 23 gold, fitted rescue harness |
 | Z03.37 shoal_pitch | Level 17 after .36 | Remove the hull splitter and patch the keel before the pitch cools. | 510 XP, 24 gold |
 | Z03.38 shoal_tow | Level 17 after .37 | Rig the chair and bring both deckhands ashore one at a time. | 550 XP, 24 gold, optional yew weapon craft for a companion |
 | Z03.39 shoal_reef | Level 17 after .38 | Trace the forged light with the earlier evidence. Optionally train a pilot whose home port opens after a rescue. Earn a mantle. | 585 XP, 24 gold |
@@ -233,7 +233,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | --- | --- | --- | --- |
 | Z04.01 coal_wind | Level 14 with a customs ruling or Mint wages | Ride the ash wagon. Read the copper swallow and trace its dust to the pears or glass bins. | 176 XP, 17 gold |
 | Z04.02 coal_flue | Level 14 after .01 | Inspect the sieve, then hunt the winged thief or track its trail. | 184 XP, 18 gold |
-| Z04.03 coal_brake | Level 15 after .02 | Carry an ember to one of two firebreaks before it goes cold. | 201 XP, 19 gold |
+| Z04.03 coal_brake | Level 15 after .02 | Carry a live ember to either firebreak. At the roots, bank it for 50 seconds to rescue the picker from the pit hound for a second skewer. Missing the rescue leaves the brake usable. | 201 XP, 19 gold |
 | Z04.04 coal_short | Level 15 after .03 | Search the damaged trough on the side left exposed. Weigh the plug to tell lime from clay. | 171 XP, 15 gold |
 | Z04.05 coal_prime | Level 15 after .04 | Use the beam engine to draw exactly five marks of water. | 182 XP, 16 gold |
 | Z04.06 coal_lining | Level 15 after .05 | Fit the last handle to a rake or shovel and clear the nursery grate or clay pit. | 213 XP, 19 gold |
@@ -250,13 +250,13 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z04.17 coal_lift | Level 17 after .16, trial only | Balance a travelling oven including the trolley weight, then cross to the crew. | 590 XP, 28 gold and a choice of fitted gloves |
 | Z04.18 coal_pitch | Level 17 after .17, trial only | Fill Beryl’s bowl and compare two listening horns. Strike the matching side of the gong. | 470 XP, 22 gold |
 | Z04.19 coal_coil | Level 17 after .18, trial only | Retrieve the glass coil with tongs and get it past the robber. | 505 XP, 23 gold |
-| Z04.20 coal_draft | Level 18 after .19, trial only | Read the heat gauge and set the vents before bracing the gate. | 585 XP, 26 gold and a rare main hand fitted to a chosen party member’s class |
+| Z04.20 coal_draft | Level 18 after .19, trial only | Bleed the line by crossing three cool caps without stepping into steam, or burst the seal and kill the linked brood for chowder. The gauge lets you change course outside combat. | 585 XP, 26 gold and a rare main hand fitted to a chosen party member’s class |
 | Z04.21 coal_choir | Level 18 after .20, trial only | Take the hound route or lure the Ember Sow into the brass post. A withdrawal reopens the other path. | 630 XP, 28 gold and cellar supplies |
-| Z04.22 coal_breath | Level 18 after .21, trial only | Ride the cage below the soot line. Read the draught from the lamp flame. | 585 XP, 28 gold |
-| Z04.23 coal_draw | Level 19 after .22, trial only | Repair the lamp room or drenching trough according to who got the first water. | 670 XP, 31 gold |
-| Z04.24 coal_interval | Level 19 after .23, trial only | Sound both foot valves before the first note fades. A missed note allows a retry. | 675 XP, 31 gold |
+| Z04.22 coal_breath | Level 18 after .21, trial only | Ride the cage below the soot line. Read the draught from the lamp flame. Optionally compare both grilles and trim the stronger draught to free Tova for one valve shift. | 585 XP, 28 gold |
+| Z04.23 coal_draw | Level 19 after .22, trial only | Repair the lamp room or drenching trough according to who got the first water. Send Tova to the foot valve for a kitchen supply or save her help for the timed crossing. | 670 XP, 31 gold |
+| Z04.24 coal_interval | Level 19 after .23, trial only | Sound both foot valves before the first note fades or signal Tova to cover one end. A missed note allows a retry. | 675 XP, 31 gold |
 | Z04.25 coal_orr | Optional level 20 after .24, trial only | Challenge Orr at the fire drum. Separate before the bell and deny him a hit to break his armor. | 720 XP, 47 gold and a choice of gear |
-| Z04.26 coal_roof | Level 19 after .24, trial only | Send the last wagon of roof slate to one crew. Check the repair before leaving. | 680 XP, 36 gold |
+| Z04.26 coal_roof | Level 19 after .24, trial only | Choose a crew, test the slate trolley and stop on the white stripe. Matching brake lining or an iron facing widens the stripe. An overrun resets at the yellow mark. Check the repair before leaving. | 680 XP, 36 gold |
 | Z04.27 kiln_measure | Level 20 after .26, payroll, Orr and TR02.B, trial only | Use the original pay packet to calibrate public scales for Linn. Forge a matching weight for one hero. | 0 XP, 0 gold, fitted epic off-hand |
 | Z04.28 coal_cistern | Level 19 after .26, trial only | Read the note in the dinner hamper. Dodge the siphon’s blast, hold the grate during reverse flow and haul the wagon free. | 394 XP, 24 gold and a dinner wagon with a bonus parcel for venting |
 | Z04.29 coal_names | Level 16 after .15, trial only | Neve promised the next shift to the crew left without water. Follow their work marks to Dessa or Yor and make a board that both crews can read. | 410 XP, 18 gold and a place on the next shift |
