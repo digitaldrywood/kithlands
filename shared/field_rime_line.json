@@ -14,6 +14,7 @@
    "objective":"Choose a road at the hospice reel. Every step spends rope. Scout for trouble before you start.",
    "returnNote":"Tell Anet the line is fast.",
    "benefit":"The singers send two rations. The drivers send two bandages. Choose one road."},
+ "extraLength":3,"splice":"Anet spliced the linen you saved into each span. You have %d extra metres between posts.",
  "choose":"Only one road gets the line. Each post holds the coil for the next span. Walk straight to save rope. If you run out, wind it back at your last post.",
  "tie":"Tie off here",
  "retry":"Rewind this span",

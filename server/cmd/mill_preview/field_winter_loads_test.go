@@ -5,6 +5,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -61,6 +62,12 @@ func pilotLoad(p *pilgrimage, i int, team bool) {
 	if c.v.Council == nil || len(c.v.Council.Replies) <= choice || c.v.Council.Replies[choice].ID != fmt.Sprintf("toll:%s:0:%d", j.Step.Site, choice) {
 		c.fail("missing winter load choice")
 	}
+	if j.ExtraXP > 0 {
+		bonus := c.f.questXP(q.Level, q.XP+j.ExtraXP) - c.f.questXP(q.Level, q.XP)
+		if len(c.v.Council.Replies) < 2 || !strings.Contains(c.v.Council.Replies[1].Label, fmt.Sprintf("+%d XP", bonus)) {
+			c.fail("missing full load bonus")
+		}
+	}
 	clock, combat, meals := c.f.Elapsed, c.combat, c.meals
 	c.turn("reply:" + c.v.Council.Replies[choice].ID)
 	for n, id := range j.Foes {
@@ -84,8 +91,15 @@ func pilotLoad(p *pilgrimage, i int, team bool) {
 	pierChoice(c, j.Step.Site, fmt.Sprintf(":1:%d", j.Finish.Correct))
 	c.visit(q.NPC)
 	before := c.f.count(j.Item)
+	want := c.f.questXP(q.Level, q.XP+choice*j.ExtraXP)
+	if !strings.HasPrefix(c.utilityRow(q.ID).Reward, fmt.Sprintf("%d ", want)) {
+		c.fail("wrong delivery preview")
+	}
 	c.claim(q.ID)
 	p.checkpoint("Winter delivery")
+	if c.f.PaidQuests[q.ID].XP != want {
+		c.fail("wrong cargo bonus")
+	}
 	if c.f.count(j.Item) != before+choice+1 || !c.f.done(q.ID) || c.f.questAction("quest:"+q.ID) {
 		c.fail("wrong delivery")
 	}
@@ -588,5 +602,54 @@ func TestPumpReceipt(t *testing.T) {
 	f = reloadOrders(t, f)
 	if f.cargoForgeOpen(site.ID) || len(f.Equipment) != before+1 {
 		t.Fatal("lost receipt")
+	}
+}
+
+func TestWickSling(t *testing.T) {
+	f := marchingTrio(t)
+	f.openSchool()
+	j := f.secondToll.cargo.Jobs[2]
+	q := j.Quest
+	f.awardXP(f.rules.Levels[14] - f.Progress.XP)
+	f.rest(&f.Progress)
+	f.warp(f.place(q.NPC).point)
+	for _, prev := range f.secondToll.cargo.Jobs[:2] {
+		f.questItem("done:"+prev.Quest.ID, 1)
+	}
+	f.questItem("done:winter_rig", 1)
+	if !f.questAction("quest:accept:" + q.ID) {
+		t.Fatal("missing wick job")
+	}
+	f.warp(f.place(j.Step.Site).point)
+	use(t, f, j.Step.Site)
+	if j.ExtraXP != 12 {
+		t.Fatal("missing full bolt terms")
+	}
+	xp := f.Progress.XP
+	pulse(f, fieldCommand{Action: "reply:toll:" + j.Step.Site + ":0:2"})
+	for n, id := range j.Foes {
+		e := f.foe(id)
+		if e == nil || f.cargoBook(nil)[2].XP != q.XP {
+			t.Fatal("premature bolt credit", n)
+		}
+		f.hitFrom(e, 0, e.MaxHP*3, "attack", "")
+		f = reloadOrders(t, f)
+		if f.Progress.XP != xp {
+			t.Fatal("paid before turn-in")
+		}
+	}
+	if got := f.cargoBook(nil)[2]; got.XP != 59 || got.Benefit != j.FullBenefit {
+		t.Fatal("missing earned bonus", got.XP, got.Benefit)
+	}
+	use(t, f, j.Step.Site)
+	pulse(f, fieldCommand{Action: fmt.Sprintf("reply:toll:%s:1:%d", j.Step.Site, j.Finish.Correct)})
+	f.warp(f.place(q.NPC).point)
+	if !f.questAction("quest:"+q.ID) || f.PaidQuests[q.ID].XP != 36 {
+		t.Fatal("level 15 hand-in", f.PaidQuests[q.ID], f.Progress.Message)
+	}
+	f = reloadOrders(t, f)
+	xp = f.Progress.XP
+	if f.questAction("quest:"+q.ID) || f.Progress.XP != xp || f.PaidQuests[q.ID].XP != 36 {
+		t.Fatal("paid twice")
 	}
 }

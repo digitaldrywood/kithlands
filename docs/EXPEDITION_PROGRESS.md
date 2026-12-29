@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Pay for the full bolt at the hospice
+
+At the [wick rack](proofs/expedition-wick-Ml16VTc3/rack.webp) the larger haul draws two attackers. Anet pays the premium after delivery and saves three metres of cloth for the handline. Solo combat time went from 8.1 to 37.4 seconds and minimum health from 66% to 25%. Trio combat went from 4.2 to 12.3 seconds and minimum health from 100% to 46%. Eight earned route combinations passed. The level 8 total is 59 XP with the bolt and 47 with the strip. At 15 the bolt pays 36. Legacy receipts stay unchanged. Verified the choice, offer and next quest in Chromium. WinterLoads, WickSling, RimeLine, withdrawals, SaltSound and the Belfry comparison passed. Browser and signed Mac releases through 9532967b3 include Otta, Vale fittings and Elin’s belt. The original full run has also flagged Captain Haul in the private trial.
+
 ## December 29 · Offer Otta a second rescue line
 
 At night or in a storm, the [castaway box](proofs/expedition-rescue-AR0Y714y/signal.webp) asks before spending its parcel on a second line. Defeat level 13 Hookhand Dall and haul from both banks for food and the Press Yard bait. Cutting the line forfeits the parcel and preserves a normal rescue. Earned solo and trio simulations from the box took 55.3 and 52.9 seconds including 15.1 and 3.9 in combat. Dall paid 19 XP once, the quest still pays 155 XP and 16 gold. Verified the offer, cost, fight and second bank objective in Chromium. TestSaltSound, TestCoveTow and TestCoveSignalCut passed on integration. Party pressure still needs work.

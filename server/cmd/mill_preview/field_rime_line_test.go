@@ -164,3 +164,33 @@ func TestRimeLineProgress(t *testing.T) {
 		t.Fatal("walking should use regular autosave", f.Marks[rimeSlack])
 	}
 }
+
+func TestRimeLineSplice(t *testing.T) {
+	p := linePilot(t, false)
+	d := p.f.secondToll.line
+	q := d.Quest
+	p.f.Marks["haul:"+q.After] = 2
+	wick := p.f.secondToll.cargo.Jobs[2].Quest
+	p.f.questReceipt(wick.ID, wick.Name, 47, wick.Gold, "Two wild sage", "", "")
+	xp := p.f.Progress.XP
+	p.checkpoint("Original full bolt receipt")
+	if p.f.PaidQuests[wick.ID].XP != 47 || p.f.questAction("quest:"+wick.ID) || p.f.Progress.XP != xp {
+		t.Fatal("changed prior hand-in")
+	}
+	p.acceptQuest(q.ID)
+	pierChoice(p.campaign, q.To, ":1")
+	p.checkpoint("Saved linen")
+	if p.v.Handline == nil || p.v.Handline.Left != 26 {
+		t.Fatal("missing spare linen", p.v.Handline)
+	}
+	p.input(fieldCommand{DX: -1})
+	p.input(fieldCommand{})
+	pierChoice(p.campaign, q.To, ":rewind")
+	if p.v.Handline.Left != 26 {
+		t.Fatal("wrong rewind length", p.v.Handline)
+	}
+	delete(p.f.Marks, "haul:"+q.After)
+	if d.validateMarks(p.f.Marks) == nil {
+		t.Fatal("extra linen without full bolt")
+	}
+}

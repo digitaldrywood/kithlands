@@ -111,7 +111,7 @@ Nim, the flood pilot at Sailcloth Quay, offers and closes the first three jobs. 
 | Z02.13 hind_pact | Level 5 after .12 | Assign the timber to an escorted crossing or a pantry. The other service stays closed. | 31 XP, 6 gold |
 | Z02.14 load_coke | Level 6 | Collect dry fuel for the hospice from the Sootscar sieve. A small load attracts one enemy. A full load requires fighting a pair and doubles the goods on all four deliveries. | 38 XP, 7 gold and iron |
 | Z02.15 load_valve | Level 7 after .14 | Recover a brass washer or a complete valve for Tobel’s failing pump. | 42 XP, 8 gold and bandages |
-| Z02.16 load_wick | Level 8 after .15 | Cut a strip of cloth or take the bolt at the wax rack, then roll wicks for Anet’s patients. | 47 XP, 9 gold and sage |
+| Z02.16 load_wick | Level 8 after .15 | Cut a strip or guard the [whole bolt](proofs/expedition-wick-Ml16VTc3/rack.webp) against a second attacker. Roll wicks for Anet. The bolt extends the handline by 3 m. | 47 or 59 XP, 9 gold and sage |
 | Z02.17 load_dose | Level 9 after .16 | Secure a case or chest of medicine for the night ward. | 52 XP, 10 gold and potions |
 | Z02.18 winter_rush_bell | Level 7 | Find the source of the bell beneath the ice and reopen the cutters’ trail. | 48 XP, 7 gold |
 | Z02.19 winter_rush_thief | Level 8 after .18 | Drive the thief away for good or fight it for its cache. | 54 XP, 9 gold |

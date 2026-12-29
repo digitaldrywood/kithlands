@@ -14,7 +14,9 @@ In a [private copy](#play-a-private-level-20-copy), take three heroes to the Coo
 
 ## Two ways to help on the road
 
-At level 8, return to Anet after delivering wicks in Rime. Take [A hand on the way home](docs/proofs/expedition-handrail-oDBqky3l/handrail.webp) and choose a route at the hospice reel. The east route earns rations and the west earns bandages. Tie off at each flag. If the rope runs out, wind it back at the last post.
+At level 8 in Rime, choose your fight at the [wick rack](docs/proofs/expedition-wick-Ml16VTc3/rack.webp). Cut a strip to face the bat alone. Take the bolt and a wolf joins the fight. Anet pays 12 extra XP at level 8 for the whole bolt and saves enough cloth for three more metres of handline.
+
+Return to Anet after delivering the wicks. Take [A hand on the way home](docs/proofs/expedition-handrail-oDBqky3l/handrail.webp) and choose a route at the hospice reel. The east route earns rations and the west earns bandages. Tie off at each flag. If the rope runs out, wind it back at the last post.
 
 At level 11, speak to Jessa after washing the Saltglass ledger. Choose a use for the wire at the pearl grate, then [work the winch](docs/proofs/expedition-winch-wYgzTEbH/winch.webp) at the West Cage. Splice a ferry line for a permanent crossing or wind the wire for sale to earn more gold.
 

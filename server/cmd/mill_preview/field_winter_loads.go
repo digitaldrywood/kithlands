@@ -22,11 +22,12 @@ type winterCargo struct {
 }
 
 type cargoJob struct {
-	Quest        questDef
-	Step, Finish riverStep
-	Foes         []string
-	Item         string
-	SecondDelay  float64
+	Quest             questDef
+	Step, Finish      riverStep
+	Foes              []string
+	Item, FullBenefit string
+	ExtraXP           int
+	SecondDelay       float64
 }
 
 func (f *fieldSession) initCargo(dir string) error {
@@ -45,6 +46,9 @@ func (f *fieldSession) initCargo(dir string) error {
 	for i, id := range []string{"load_coke", "load_valve", "load_wick", "load_dose"} {
 		j := &d.Jobs[i]
 		q := &j.Quest
+		if j.ExtraXP < 0 || (j.ExtraXP > 0) != (j.FullBenefit != "") {
+			return fmt.Errorf("invalid full load reward %q", id)
+		}
 		if j.SecondDelay <= 0 || q.ID != id || q.Name == "" || q.Description == "" || q.ReturnNote == "" || q.ReadyLine == "" || q.Benefit == "" || q.Level != 6+i || q.XP <= 0 || q.Gold < 0 || len(j.Foes) != 2 || !strings.HasPrefix(j.Step.Site, cargoPrefix) || j.Finish.Retry == "" || j.Finish.Correct < 0 || j.Finish.Correct >= len(j.Finish.Choices) {
 			return fmt.Errorf("invalid cargo %q", id)
 		}
@@ -102,7 +106,12 @@ func (f *fieldSession) cargoBook(book []questDef) []questDef {
 		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
 			break
 		}
-		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
+		n := f.progress(q)
+		if j.ExtraXP > 0 && n > 0 && f.Marks["haul:"+q.ID] == 2 && !f.done(q.ID) {
+			q.XP += j.ExtraXP
+			q.Benefit = j.FullBenefit
+		}
+		if f.done(q.ID) || n >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 		} else if n == 1 {
 			q.Objective = j.Finish.Task
@@ -145,6 +154,10 @@ func (f *fieldSession) cargoCard(site fieldSite, c *councilCard, add func(string
 	}
 	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
 	for i, label := range s.Choices {
+		if n == 0 && i == 1 && j.ExtraXP > 0 {
+			q := j.Quest
+			label += fmt.Sprintf(" · +%d XP", f.questXP(q.Level, q.XP+j.ExtraXP)-f.questXP(q.Level, q.XP))
+		}
 		add(fmt.Sprintf("%d:%d", n, i), label)
 	}
 	if n == 0 && f.done(d.Quest.ID) {

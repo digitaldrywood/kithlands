@@ -23,6 +23,8 @@ type rimeHandrail struct {
 	Sites                                        []fieldSite
 	Choose, Tie, Retry, Recover, Status, Warning string
 	Routes                                       []rimeRoad
+	ExtraLength                                  int
+	Splice                                       string
 }
 
 type rimeRoad struct {
@@ -41,7 +43,7 @@ func (f *fieldSession) initRimeLine(dir string) error {
 		return err
 	}
 	q := &d.Quest
-	if len(d.Sites) != 7 || len(d.Routes) != 2 || q.ID != "winter_handrail" || q.After != "load_wick" || q.Level != 8 || q.XP <= 0 || q.Gold < 0 || slices.Contains([]string{q.Name, q.Description, q.Objective, q.ReturnNote, q.Benefit, d.Choose, d.Tie, d.Retry, d.Recover, d.Status, d.Warning}, "") {
+	if d.ExtraLength <= 0 || strings.Count(d.Splice, "%d") != 1 || len(d.Sites) != 7 || len(d.Routes) != 2 || q.ID != "winter_handrail" || q.After != "load_wick" || q.Level != 8 || q.XP <= 0 || q.Gold < 0 || slices.Contains([]string{q.Name, q.Description, q.Objective, q.ReturnNote, q.Benefit, d.Choose, d.Tie, d.Retry, d.Recover, d.Status, d.Warning}, "") {
 		return fmt.Errorf("invalid hospice handline")
 	}
 	q.Goal, q.To, q.Event = 4, d.Sites[0].ID, "line:"+q.ID
@@ -79,12 +81,19 @@ func (d *rimeHandrail) post(route, n int) fieldSite {
 	return d.Sites[3*(route-1)+n]
 }
 
+func (d *rimeHandrail) extraLine(m map[string]int) int {
+	if m["done:"+d.Quest.After] > 0 && m["haul:"+d.Quest.After] == 2 {
+		return d.ExtraLength
+	}
+	return 0
+}
+
 func (d *rimeHandrail) validateMarks(m map[string]int) error {
 	r, n, left := m[rimeRoute], m[d.Quest.Event], m[rimeSlack]
 	if r < 0 || r > len(d.Routes) || n < 0 || n > d.Quest.Goal || (r == 0) != (n == 0) {
 		return fmt.Errorf("invalid hospice handline progress")
 	}
-	if left < 0 || left > 0 && (r == 0 || n >= d.Quest.Goal || left > d.Routes[r-1].Lengths[n-1]*1000) {
+	if left < 0 || left > 0 && (r == 0 || n >= d.Quest.Goal || left > (d.Routes[r-1].Lengths[n-1]+d.extraLine(m))*1000) {
 		return fmt.Errorf("invalid hospice rope allowance")
 	}
 	return nil
@@ -125,6 +134,9 @@ func (f *fieldSession) lineCard(site fieldSite, c *councilCard, add func(string,
 	c.Quest = q.Name
 	if n == 0 && site.ID == q.To {
 		c.Clue = d.Choose
+		if extra := d.extraLine(f.Marks); extra > 0 {
+			c.Clue = fmt.Sprintf(d.Splice, extra) + " " + c.Clue
+		}
 		for i, road := range d.Routes {
 			add(fmt.Sprint(i+1), road.Label)
 		}
@@ -174,7 +186,7 @@ func (f *fieldSession) lineReply(verb string) {
 		f.Progress.Message = q.ReturnNote
 		return
 	}
-	f.Marks[rimeSlack] = d.Routes[r-1].Lengths[n-1] * 1000
+	f.Marks[rimeSlack] = (d.Routes[r-1].Lengths[n-1] + d.extraLine(f.Marks)) * 1000
 	f.setHandPosition()
 	f.Progress.Message = fmt.Sprintf(d.Status, float64(f.Marks[rimeSlack])/1000, d.post(r, n).Name)
 	f.dirty = true
