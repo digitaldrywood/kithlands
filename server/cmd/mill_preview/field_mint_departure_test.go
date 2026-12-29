@@ -1,0 +1,159 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestEarnedMintDeparture(t *testing.T) {
+	root := os.Getenv("KITHLANDS_RESERVE_DIR")
+	if root == "" {
+		t.Skip("requires earned Mint departures")
+	}
+	dir := trialBandDir(t)
+	for _, name := range []string{"solo", "trio"} {
+		t.Run(name, func(t *testing.T) {
+			p, _ := reservePilot(t, filepath.Join(root, name+"183.json"), dir)
+			d := &p.f.secondToll.mint.Departure
+			shore, label := "shoal_paper", d.Paper
+			if name == "trio" {
+				shore, label = shoalPass, d.Packet
+			}
+			check := func(want string) {
+				t.Helper()
+				if p.v.Guidance != want {
+					t.Fatalf("guide %s, expected %s at %v", p.v.Guidance, want, p.f.anchor())
+				}
+				for id, alt := range map[string]fieldOption{shore: {ID: "coal_wind", Label: d.Orchard}, "coal_wind": {ID: shore, Label: label}} {
+					q := mintGuideEntry(t, p.v, id)
+					if !q.Offer || q.AlternateQuest == nil || *q.AlternateQuest != alt || q.PartyGuide != d.Track {
+						t.Fatalf("incomplete route %s %v", id, q.AlternateQuest)
+					}
+				}
+			}
+			save := func(tag string) {
+				if out := os.Getenv("KITHLANDS_MINT_GUIDE_SAVES"); out != "" {
+					path := filepath.Join(out, name+"-"+tag+".json")
+					if _, err := os.Lstat(path); !os.IsNotExist(err) {
+						t.Fatal("existing proof", path)
+					}
+					if err := p.f.save(path); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			check(shore)
+			save("camp")
+			p.turn("pin:coal_wind")
+			check("coal_wind")
+			trialCheckpoint(p, dir)
+			check("coal_wind")
+			for _, site := range []string{"roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out"} {
+				mintGuide(p, "coal_wind", site, false)
+				mintGuide(p, shore, site, false)
+				p.visit(site)
+				check("coal_wind")
+			}
+			mintGuide(p, "coal_wind", coalTram, false)
+			mintGuide(p, shore, "salt_clerk", true)
+			save("wagon")
+			p.turn("pin:auto")
+			check(shore)
+			save("landing")
+			p.turn("pin:salt_cradle")
+			check("salt_cradle")
+			p.turn("pin:" + shore)
+			check(shore)
+			save("tamsin")
+			if name == "solo" {
+				p.turn("pin:coal_wind")
+				pierChoice(p.campaign, coalTram, ":out")
+				mintGuide(p, "coal_wind", "coal_jori", true)
+				p.acceptQuest("coal_wind")
+			} else {
+				p.acceptQuest(shore)
+			}
+			for _, q := range p.v.Quests {
+				if (q.ID == shore || q.ID == "coal_wind") && q.AlternateQuest != nil {
+					t.Fatal("accepted route still offers comparison", q.ID)
+				}
+			}
+		})
+	}
+}
+
+func mintGuideEntry(t *testing.T, v fieldFrame, id string) journalEntry {
+	t.Helper()
+	for _, q := range v.Quests {
+		if q.ID == id {
+			return q
+		}
+	}
+	t.Fatal("missing route", id)
+	return journalEntry{}
+}
+
+func TestMintDeparture(t *testing.T) {
+	for _, trial := range []bool{false, true} {
+		f := fresh(t)
+		if trial {
+			var err error
+			f, err = testGame(t).newField(trialBandDir(t), "")
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+		f.openSchool()
+		f.awardXP(f.rules.Levels[13] - f.Progress.XP)
+		d := &f.secondToll.mint
+		f.questItem("done:"+diveFinal, 1)
+		f.questItem("done:salt_payroll", 1)
+		f.questItem(mintWages, 1)
+		f.questItem("done:salt_wages", 1)
+		coda := func() string {
+			for _, q := range f.mintBook(nil) {
+				if q.ID == "salt_wages" {
+					return q.Coda
+				}
+			}
+			t.Fatal("missing Back pay")
+			return ""
+		}
+		if !trial {
+			if coda() != d.Departure.Wagon {
+				t.Fatal("public guide offers a closed road")
+			}
+			continue
+		}
+		if coda() != d.Departure.Fork {
+			t.Fatal("missing two departure leads")
+		}
+		f.warpInFormation(f.place("salt_back").point)
+		v := fieldFrame{Guidance: "salt_cradle"}
+		v.Quests = []journalEntry{
+			{ID: "salt_cradle", Local: true},
+			{ID: "shoal_paper", Local: true, Offer: true},
+			{ID: "coal_wind", Offer: true},
+		}
+		f.mintDeparture(&v)
+		if v.Guidance != "salt_cradle" || v.Quests[1].AlternateQuest == nil {
+			t.Fatal("displaced active job")
+		}
+		v.Quests[0].Offer = true
+		v.HideObjective = true
+		f.mintDeparture(&v)
+		if v.Guidance != "salt_cradle" {
+			t.Fatal("displaced hidden tracker")
+		}
+		v.HideObjective = false
+		f.mintDeparture(&v)
+		if v.Guidance != "shoal_paper" {
+			t.Fatal("overlooked the soaked mail")
+		}
+		f.questItem("accepted:coal_wind", 1)
+		if coda() != "" {
+			t.Fatal("offered an accepted wagon route")
+		}
+	}
+}

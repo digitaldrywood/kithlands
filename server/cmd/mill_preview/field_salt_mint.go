@@ -24,6 +24,10 @@ const (
 )
 
 type saltMint struct {
+	Departure struct {
+		Fork, Wagon, Orchard, Paper, Packet, Track string
+	}
+
 	Dispute mintDispute
 	Mint    struct {
 		fieldRect
@@ -51,6 +55,10 @@ func (f *fieldSession) initSaltMint(dir string) error {
 	d := &f.secondToll.mint
 	if err = json.Unmarshal(b, d); err != nil {
 		return err
+	}
+	route := d.Departure
+	if slices.Contains([]string{route.Fork, route.Wagon, route.Orchard, route.Paper, route.Packet, route.Track}, "") {
+		return fmt.Errorf("missing Mint departure directions")
 	}
 	if len(d.Jobs) != 5 || d.Mint.Name == "" || d.Slot == "" || d.Below == "" || d.Above == "" || d.Need == "" || d.Leave == "" || d.Ride == "" || d.Quay == "" || d.Again == "" || d.Closed == "" || d.Warn == "" || d.Crack == "" || d.Recover == "" || d.Dry == "" || d.Refund < 1 || d.Debit < 1 || d.Respawn < 1 || len(d.Salvage) != 2 || len(d.Paths) != 2 || len(d.Stamps) != 3 || len(d.Payments) != 2 || len(d.Phases) != 3 || d.Narrow <= 0 || d.Phases[2].Radius <= d.Narrow {
 		return fmt.Errorf("incomplete Mint")
@@ -186,6 +194,51 @@ func (f *fieldSession) mintLedger() int {
 	return 2
 }
 
+func (f *fieldSession) mintFork() bool {
+	return len(f.secondToll.shoals.Jobs) > 0 && f.done(diveFinal) && !f.done(shoalPass) && f.Marks["accepted:"+shoalPass] == 0
+}
+
+func (f *fieldSession) mintDeparture(v *fieldFrame) {
+	if !f.done("salt_wages") || !f.mintFork() || f.done("coal_wind") || f.Marks["accepted:coal_wind"] > 0 {
+		return
+	}
+	var orchard, packet, paper, current *journalEntry
+	for i := range v.Quests {
+		q := &v.Quests[i]
+		if q.ID == v.Guidance {
+			current = q
+		}
+		if q.Done || !q.Offer {
+			continue
+		}
+		switch q.ID {
+		case "coal_wind":
+			orchard = q
+		case shoalPass:
+			packet = q
+		case "shoal_paper":
+			paper = q
+		}
+	}
+	route := f.secondToll.mint.Departure
+	shore, label := packet, route.Packet
+	if shore == nil {
+		shore, label = paper, route.Paper
+	}
+	if orchard == nil || shore == nil {
+		return
+	}
+	orchard.AlternateQuest = &fieldOption{ID: shore.ID, Label: label}
+	shore.AlternateQuest = &fieldOption{ID: orchard.ID, Label: route.Orchard}
+	orchard.PartyGuide, shore.PartyGuide = route.Track, route.Track
+	if current == nil || !current.Offer || current.Ready || v.Pinned != "" || v.HideObjective {
+		return
+	}
+	if shore.Action == "use:roads" && !current.Local || shore.Local && f.anchor().dist(f.place("salt_back").point) < 10 {
+		v.Guidance = shore.ID
+	}
+}
+
 func (f *fieldSession) mintBook(book []questDef) []questDef {
 	d := &f.secondToll.mint
 	for i, j := range d.Jobs {
@@ -196,6 +249,12 @@ func (f *fieldSession) mintBook(book []questDef) []questDef {
 		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 			if k := f.Marks[mintWages]; i == 4 && (k == 1 || k == 2) {
+				if !f.done("coal_wind") && f.Marks["accepted:coal_wind"] == 0 {
+					q.Coda = d.Departure.Wagon
+					if f.mintFork() {
+						q.Coda = d.Departure.Fork
+					}
+				}
 				q.ReadyLine += " " + d.Payments[k-1]
 				if route := f.disputeOutcome(); route != nil {
 					q.ReadyLine += " " + route.Receipt

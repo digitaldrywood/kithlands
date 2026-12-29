@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Saltglass · Choose the campaign from the journal
+
+Post-Mint travelers can [switch between Tidemarks and Coal Orchard](proofs/expedition-mintfork-0aHyEDRm/mintfork.webp) without searching dozens of offers. The journal suggests Tamsin at the landing and preserves active quests and pinned destinations. TestEarnedMintDeparture passed on earned solo and trio saves with six crossings, a reload, manual pins and acceptance. In headless Chrome, opened the trio journal at Saltglass, selected the alternative, pinned Jori’s route and saw the ash wagon on the tracker. Checked the other opening on the solo save. Browser arrival and reload passed.
+
 ## December 29 · Campaign trial · Stable local address
 
 TestPlayTrial20 accepts an optional KITHLANDS_TRIAL_PORT on loopback. Tested TestCopyTrial20 with the earned trio, opened the converted copy, verified 5,020 active and 597 held XP in the first level 15 response and confirmed graceful shutdown. This keeps the player’s regular save separate. The trial remains outside production.

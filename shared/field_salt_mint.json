@@ -42,6 +42,14 @@
    "trap":{"counterOnBrace":true,"counterThreats":2,"braceBelow":56,"bracePercent":40,"opener":{"name":"Iron rake","warning":"Dodge! He swings back on a hit or against a group.","windup":2.2,"radius":3.1,"impact":8,"recovery":1.75},"followUp":{"name":"Raking return","warning":"Interrupt the return or dodge its teeth.","windup":2.4,"radius":3.3,"impact":8,"woundOnHit":true}}},
   {"id":"mint_warden","name":"Vell the Coiner","kind":"goblin","level":15,"x":0,"z":950,"to_x":1,"to_z":950,"livery":"ffc655","bonusHP":2050}
  ],
+ "departure":{
+  "fork":"At Saffron Quay take the launch to Saltglass Reach. Tamsin needs a hand at the landing. For Coal Orchard, catch the ash wagon just northeast of her.",
+  "wagon":"Take the launch from Saffron Quay to Saltglass Reach. The ash wagon northeast of the landing takes you to Jori in Coal Orchard.",
+  "orchard":"Coal Orchard · Ash wagon to Jori",
+  "paper":"Tidemarks · Tamsin’s missing mail",
+  "packet":"Tidemarks · Tamsin’s island bill",
+  "track":"Track either road to follow each crossing."
+ },
  "leave":"Step away","quay":"Transfer to Saffron Quay","ride":"The cage runs between the Sound and the north landing. You can ride back at any time outside combat.","below":"Descend to the Mint","above":"Ride up to Linn","need":"Level 14 · Help Linn check the castaway box and accept The light coin.",
  "slot":"neck","crystal":"crystal","respawn":180,"salvage":["sage_wrap","midsummer_pike"],
  "closed":"The die is cooling. The crew can start another run in %d s.",
