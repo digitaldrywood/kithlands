@@ -97,7 +97,9 @@ func TestPilotWinterLoads(t *testing.T) {
 	if mode != "1" && mode != "solo" {
 		t.Skip("set KITHLANDS_LOAD=1 or solo for the fresh winter supply route")
 	}
-	pilotWinterLoads(pilotFounder(t, "cleave"), mode)
+	c := pilotFounder(t, "cleave")
+	c.provisioned = mode == "solo"
+	pilotWinterLoads(c, mode)
 }
 
 func pilotWinterDeliveries(p *pilgrimage, first int, party bool) {
@@ -314,7 +316,9 @@ func TestPilotVendorRoad(t *testing.T) {
 	for _, flag := range []string{"REED", "FREIGHT", "SALT", "DIVE", "HOUSE", "NIGHT"} {
 		t.Setenv("KITHLANDS_"+flag, "1")
 	}
-	p := pilotWinterLoads(pilotFounder(t, "oath"), "solo")
+	c := pilotFounder(t, "oath")
+	c.provisioned = true
+	p := pilotWinterLoads(c, "solo")
 	if p.f.Progress.Size != 1 || len(p.f.Studies["alden"].Primaries) != 0 || p.f.secondarySkill("Cooking") != 0 || p.f.secondarySkill("First Aid") != 0 || !p.f.done("salt_cove") {
 		p.fail("vendor route missed the Sound or required a craft")
 	}

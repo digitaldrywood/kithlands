@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Sootscar · react to the Flue Thief
+
+The [Flue Thief](proofs/expedition-steam-ojZ96qjb/steam.webp) now fires a steam blast that can be interrupted or avoided. In a matched trio, ignoring counters left the lowest member at 54%, spreading while idle at 70% and handing off for an interrupt at 100%. Two solo replays initially wiped downstream with food untouched. Enabled recovery in the solo Winter and vendor pilots only. Both matched runs recovered using their own food. TestPilotWinterLoads finished level 9 solo in 1,676.6 simulated seconds with a 43% floor. TestPilotVendorRoad finished level 14 with a 48% floor and no downs. TestFreshPantry still supports the deliberate no-food control. Player controls are unchanged.
+
 ## December 29 · Saltglass · find the coat after customs
 
 Tavra quotes the fitted coat and the current price at turn-in. The journal preserves the lead. Inspected the [quest reward and freight desk](proofs/expedition-fitting-weEp0mvK/coat.webp) in the browser with an earned hunter. Both coats displayed the Pinewatch two-piece bonus, differences in armor, haste, ward and mana, and the 39 gold price. TestFreightFittingLead passed on both supplier routes with standard and discounted prices. Joint freight, pump orders and receipt tests passed.

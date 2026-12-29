@@ -1937,6 +1937,8 @@
     },
     {
       "id": "clinker_pack1",
+      "bonusHP": 48,
+      "opener": {"name":"Flue blast","warning":"Leave the steam ring or interrupt. Bunched allies take extra damage.","windup":1.95,"radius":2.3,"reach":6,"recovery":1.45,"impact":0,"cue":"bolt","crowdPower":1},
       "kind": "goblin",
       "level": 6,
       "x": -56,
