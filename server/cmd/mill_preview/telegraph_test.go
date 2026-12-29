@@ -71,6 +71,35 @@ func TestDodgeExitEliteLeash(t *testing.T) {
 	}
 }
 
+func TestDodgeExitAnchorCourt(t *testing.T) {
+	for _, path := range []string{"spring", "oath"} {
+		t.Run(path, func(t *testing.T) {
+			f := fresh(t)
+			f.warp(f.place("camp").point)
+			f.changeClass("alden:" + path)
+			f.awardXP(f.rules.Levels[13] - f.Progress.XP)
+			f.rest(&f.Progress)
+			i, e := f.liveFoe(soundTax)
+			home := f.currentPatrol(i)
+			at := home.add(point{X: -11.4})
+			f.warp(at)
+			e.point = at.add(point{X: 5.7})
+			e.Chasing = true
+			f.Target = e.ID
+			f.questItem(soundRig, 2)
+			f.markLevy(e, f.combatSpec(e.fieldEnemy).Phases[0], f.Leader)
+			if f.hero("alden").ClassID != path || !f.bossEngaged() || e.Cast != "Weigh anchor" || !home.beyondLeash(at.add(point{X: -e.Radius})) {
+				t.Fatal("expected a ranged anchor at the patrol boundary", f.anchor(), e.fieldCast)
+			}
+			v := f.frame(false)
+			exit := v.Party[f.Leader].DodgeExit
+			if exit == nil || home.beyondLeash(*exit) || exit.dist(at) <= e.Radius || !f.travelMesh().clear(at, *exit) {
+				t.Fatal("lost Anchor Court during a recommended dodge", exit)
+			}
+		})
+	}
+}
+
 func TestImpactWarnings(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

@@ -35,10 +35,14 @@ func (f *fieldSession) elite(e *foeState) bool {
 		(f.Contract.owns(e.ID) && f.contractStage().Elite != "")
 }
 
+func (f *fieldSession) bossEncounter(e *foeState) bool {
+	return f.elite(e) || len(f.combatSpec(e.fieldEnemy).Phases) != 0
+}
+
 func (f *fieldSession) bossEngaged() bool {
 	for k := range f.Foes {
 		e := &f.Foes[k]
-		if e.Chasing && e.HP > 0 && !e.Returning && (f.elite(e) || len(f.combatSpec(e.fieldEnemy).Phases) != 0) {
+		if e.Chasing && e.HP > 0 && !e.Returning && f.bossEncounter(e) {
 			return true
 		}
 	}

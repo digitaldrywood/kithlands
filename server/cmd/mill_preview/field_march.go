@@ -521,7 +521,7 @@ func (f *fieldSession) dodgeExit(deadline float64) *point {
 		}
 	}
 	var boundary patrol
-	if !preferExit && firstIndex < len(f.world.Patrols) && f.world.Patrols[firstIndex].ID == first.ID && f.elite(first) {
+	if !preferExit && firstIndex < len(f.world.Patrols) && f.world.Patrols[firstIndex].ID == first.ID && f.bossEncounter(first) {
 		boundary = f.currentPatrol(firstIndex)
 	}
 	idle := f.detourPatrols(at, budget)

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Bow Tax at the edge of Anchor Court
+
+Dodge recommendations for phase bosses use the live encounter classification. Both level 14 healer replays previously escaped the marked circle but reset combat after 57.9 seconds. The redirected diagonal stays in the fight. Both solo healers eventually fell, while three level 15 parties with Auto companions won in 18.0–20.3 seconds. No changes to damage or enemy stats. Restored [Springkeeper and Oath warnings](proofs/expedition-anchor-edge-dbOaUu7d/anchor-edge.webp) at 2.1 seconds, verified direction in Go. Dodge, regional profile, Salt Sound, both Vara journeys, data validation and balance simulation passed.
+
 ## December 28 · Z02.29 · A thumb on the glass
 
 After H07.09, Vara’s public or sealed appeal decides how to challenge a false record. A correct objection earns 84 XP and a once-per-fight extension to the Deputy’s stun on a clean dodge or interrupt. The two fresh runs through the hearing passed with KITHLANDS_SIDE=1. The hearing took 40.5 simulated seconds with Vara leading and 47.9 with Vara recruited, including a recess. Separate continuations reached level 12 at 2,366.1 and 2,482.4 simulated seconds. No wipes, two downs on the second route. [Orr, Kell and Anet](proofs/expedition-hearing-TNuE4opd/hearing.webp). Planning inventory is 366 of 657 briefs, not an estimate of campaign completion.
