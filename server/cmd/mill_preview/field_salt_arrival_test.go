@@ -138,7 +138,20 @@ func pilotSaltArrival(p *pilgrimage, route int) {
 		}
 		p.saltDirection(q.ID, q.NPC, true, true)
 		c.visit(q.NPC)
-		c.claim(q.ID)
+		if q.ID == saltBell {
+			c.tick("talk:" + q.ID)
+			card := c.v.Council
+			if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 {
+				c.fail("no bell rigger gloves")
+			}
+			c.turn("reply:complete:" + q.ID + ":" + p.campPrize(q, card.Errand.Choices))
+			if !c.f.done(q.ID) || c.f.PaidQuests[q.ID].GearID == "" {
+				c.fail("missing bell rigger receipt")
+			}
+			p.campFit()
+		} else {
+			c.claim(q.ID)
+		}
 		p.checkpoint(q.Name)
 	}
 	if c.f.Marks[saltWeight] != rig+1 || !c.f.done(saltBell) || c.f.foe(saltRunner) != nil || (route == 3) != (c.kills > kills) {
@@ -283,5 +296,43 @@ func TestSaltRunnerGlass(t *testing.T) {
 				t.Fatal("glass hit outside warning or missed stationary target")
 			}
 		})
+	}
+}
+
+func TestSaltBellGloves(t *testing.T) {
+	f := fresh(t)
+	q := f.secondToll.salt.Jobs[2].Quest
+	f.awardXP(f.rules.Levels[q.Level-1] - f.Progress.XP)
+	for _, origin := range f.heroes {
+		for _, class := range origin.Paths {
+			f.ClassChoices = map[string]string{origin.ID: class}
+			f.Lineup = [3]string{origin.ID}
+			f.Progress.Size, f.Leader = 1, 0
+			m := f.Masteries[origin.ID]
+			m.Training = f.Progress.XP
+			f.Masteries[origin.ID] = m
+			hero := f.hero(origin.ID)
+			starter := q
+			starter.Level = 1
+			prior := f.keepsakeGear(starter, q.Keepsake.Affixes[0])
+			prior.ID = "prior"
+			prior.OwnerID, prior.Equipped = origin.ID, true
+			for _, affix := range q.Keepsake.Affixes {
+				g := f.keepsakeGear(q, affix)
+				f.Equipment = []fieldItem{prior, g}
+				kit := f.rewardLoadout(hero)
+				if hero.ClassID != class || g.Slot != "hands" || g.Level != q.Level || g.ArmorType != hero.StarterArmor || f.requirement(g) != "" {
+					t.Fatal("wrong fitting", origin.ID, class, g.Name, g.ArmorType, f.requirement(g))
+				}
+				diff := f.comparison(g, &kit)
+				if diff.Power+diff.Armor+diff.Mana+diff.Ward <= 0 {
+					t.Fatal("no improvement", origin.ID, class, g.Name, diff)
+				}
+				f.commerce("equip:" + g.ID)
+				if f.Equipment[0].Equipped || f.Equipment[0].OwnerID != "" || f.rewardLoadout(hero).worn["hands"].ID != g.ID {
+					t.Fatal("failed to swap gloves", origin.ID, class, g.Name, f.Progress.Message)
+				}
+			}
+		}
 	}
 }

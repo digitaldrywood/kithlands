@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Z03.03 · Bell rigger’s gloves
+
+Tamsin awards [level 10 gloves](proofs/expedition-riggers-9tENXKAb/hands.webp) fitted to the recipient after the bell test. Both earned pilots replaced level 1 gloves. On a paired solo replay of Dive Watch, combat fell from 28.5 to 20.4 seconds and healing from 66 to 25. Idle solo still failed. The trio absorbed one extra point on ordinary hits. TestSaltBellGloves, TestSaltArrival and TestPilotRingFit passed. Completed quests do not pay again.
+
 ## December 28 · TR05 · Ferryman’s seal
 
 Tor’s level 12 Enchanting follow-up uses the mark you chose for the ferry. The [recipe and bag action](proofs/expedition-ferryseal-ry9YYWEf/seal.webp) show iron ink, a crystal and the safe no-curse state. TestPilotSeal finished both branches from a level 14 save and lifted a 12-second curse at 66 HP against the Deputy of Seals. TestSealParty checked party targets. Moonrush, profile dispels and bag navigation passed alongside it. This is a follow-up inside an existing trade brief.

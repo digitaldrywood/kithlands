@@ -23,7 +23,7 @@ const (
 
 type saltArrival struct {
 	Rubbing                                                                     riverStep
-	SeekProof                                                                   string
+	SeekProof, Slot                                                             string
 	Jobs                                                                        []riverJob
 	Depths                                                                      []struct{ Reading, Reach, House string }
 	Fee                                                                         int
@@ -77,6 +77,17 @@ func (f *fieldSession) checkSaltArrival() error {
 	if r := d.Rubbing; r.Site != d.Jobs[0].Steps[1].Site || len(r.Choices) != len(d.Depths) || r.Line == "" || r.Task == "" || r.Retry == "" || d.SeekProof == "" {
 		return fmt.Errorf("invalid customs rubbing")
 	}
+	q := d.Jobs[2].Quest
+	slots := f.economy.Drops.QuestSlots
+	if d.Slot != "hands" || slots[q.ID] != "" && slots[q.ID] != d.Slot || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || q.Keepsake == nil || q.Keepsake.Name == "" || len(q.Keepsake.Affixes) != 2 || q.Keepsake.Affixes[0] == q.Keepsake.Affixes[1] {
+		return fmt.Errorf("invalid bell rigger reward")
+	}
+	for _, affix := range q.Keepsake.Affixes {
+		if !slices.ContainsFunc(f.economy.Affixes, func(item itemAffix) bool { return item.Name == affix }) {
+			return fmt.Errorf("unknown bell rigger finish %q", affix)
+		}
+	}
+	slots[q.ID] = d.Slot
 	rail, cache := f.place(d.Jobs[1].Steps[0].Site), f.place(d.Jobs[1].Steps[1].Site)
 	for _, p := range f.world.Patrols {
 		if p.ID == saltRunner && p.Level == 10 && p.dist(cache.point) < 6 && p.dist(rail.point) > 9 && rail.dist(point{p.ToX, p.ToZ}) > 9 {

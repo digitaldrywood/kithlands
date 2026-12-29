@@ -9,6 +9,7 @@
     {"id":"toll_pier_salt_bell","kind":"toll","prop":"Planks","name":"Customs diving bell","x":12,"z":676,"wild":true,"delta":false}
   ],
   "fee":8,
+  "slot":"hands",
   "depths":[
     {"reading":"Two notches wet.","reach":"The staff was wet to the second notch.","house":"Perris"},
     {"reading":"Three notches wet.","reach":"The staff was wet to the third notch.","house":"Dova"}
@@ -43,9 +44,10 @@
      "steps":[
        {"site":"toll_pier_salt_rail","task":"At the west rail, call out the paid name or pay. For a fight, approach the case beyond it.","line":"The runner stands guard by a leather case. He calls across the gap. “What house are you asking after?”","choices":["The Perris house","The Dova house"],"retry":"“They moved away years ago. Show me the lettering on that step, or I keep the key.”"},
        {"site":"toll_pier_salt_cache","task":"Collect the writ from the case west of the rail.","line":"A loose copy has a blank margin. The original has a wet seal and a diver’s thumbprint.","choices":["Take the original","Take the loose copy"],"retry":"A copy won’t prove when the seal was struck."}]},
-    {"quest":{"id":"salt_bell","npc":"salt_clerk","level":10,"name":"Enough iron to sink","icon":"ore","xp":83,"gold":14,
+    {"quest":{"id":"salt_bell","npc":"salt_clerk","level":10,"name":"Enough iron to sink","icon":"ore","xp":83,"gold":14,"quality":1,
+      "keepsake":{"name":"Bell rigger’s gloves","icon":"armor","affixes":["Kingfisher","Heron"]},
       "description":"Tamsin • I rode the customs bell down once. I remember every inch of that chain. Bring a weight from the east sluice and try the bell empty first. Iron gets you down fast. Fit slate and you’ll have room for another flask of air.",
-      "readyLine":"You can hear the chain scrape the office sill. Someone’s been down there lately. The clerk who holds the ledger can strike out a debt, but only if the townsfolk trust the book.",
+      "readyLine":"Hear that scrape? That’s the office sill. Take my spare gloves. I lost half a fingernail to that chain. The clerk downstairs can strike out the debt if you bring back a ledger the families trust.",
       "benefit":"Reopen the diving bell. Choose quicker descent or extra air.","returnNote":"Report the dry test to Tamsin at the Customs Steps."},
      "steps":[
        {"site":"toll_pier_salt_weights","task":"Choose a ballast weight at the east sluice.","line":"Iron pulls hard and needs the short chain. Slate rides on the long chain. Once you lock a chain to the bell the rivets have to stay in place.","choices":["Iron · quicker descent","Slate · reserve air"]},
