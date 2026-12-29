@@ -70,3 +70,37 @@ func pilotSoloTwenty(t *testing.T, origin, class string, early func(*campaign, b
 	p.continuous = false
 	p.checkpoint(origin + " lightship return")
 }
+
+func TestFreshFounderMatrix(t *testing.T) {
+	if os.Getenv("KITHLANDS_FOUNDER_MATRIX") != "1" {
+		t.Skip("set KITHLANDS_FOUNDER_MATRIX=1 for all solo journeys through level 20")
+	}
+	t.Setenv("KITHLANDS_FRESH_TWENTY", "1")
+	openings := map[string]func(*campaign, bool){
+		"alden": func(c *campaign, _ bool) { pilotFirstWatch(c) },
+	}
+	for _, plan := range homelandJourneys() {
+		openings[plan.home] = plan.early
+	}
+	openings["rook"] = func(c *campaign, early bool) { pilotNurseryJourney(c, early, false) }
+	lessons := map[string]func(*campaign){
+		"cleave": pilotLesson, "chain": pilotLesson, "spring": pilotLesson,
+		"ward": pilotStonebreaker, "leech": pilotDuskKnight, "anchor": pilotIronbound,
+		"flame": pilotEmber, "frost": pilotFrostblade, "song": pilotSkald,
+		"barrier": pilotAlchemist, "bloom": pilotDruid, "oath": pilotOathkeeper,
+	}
+	pairs := 0
+	for _, hero := range fresh(t).heroes {
+		for _, class := range hero.Paths {
+			pairs++
+			early, lesson := openings[hero.ID], lessons[class]
+			if early == nil || lesson == nil {
+				t.Fatalf("missing journey for %s/%s", hero.ID, class)
+			}
+			t.Run(hero.ID+"/"+class, func(t *testing.T) { pilotSoloTwenty(t, hero.ID, class, early, lesson) })
+		}
+	}
+	if pairs != 38 {
+		t.Fatalf("expected 38 legal founders, got %d", pairs)
+	}
+}

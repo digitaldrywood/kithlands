@@ -1,0 +1,11 @@
+founder,class,simulated_seconds,combat_seconds,xp,kills,downs,wipes,route_variant
+fenn,barrier,4652.4,887.4,13585,76,0,0,initial
+vara,barrier,4737.1,970.9,13586,76,0,0,initial
+sol,oath,4844.3,1130.1,13577,75,0,0,initial
+fenn,frost,4449.2,599.5,13566,74,0,0,provision before leaving the mill
+vara,frost,4485.7,638.7,13589,76,0,0,provision before leaving the mill
+kest,chain,4529.0,619.5,13601,75,0,0,initial
+kest,bloom,4922.4,1091.6,13606,76,0,0,initial
+kest,frost,4449.9,582.3,13598,76,0,0,buy food along the road
+kest,anchor,4528.5,700.8,13593,73,0,0,use skill range
+oren,bloom,4827.1,1052.1,13576,77,0,0,initial

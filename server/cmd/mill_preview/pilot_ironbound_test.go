@@ -26,6 +26,7 @@ func pilotIronbound(c *campaign) {
 	c.acceptQuest(q.ID)
 	c.visit("camp")
 	c.input(fieldCommand{Go: true, point: f.place(q.To).point})
+	retries := 0
 	for range 800 {
 		low = min(low, f.Progress.HP[tank])
 		if c.v.Afterlife != nil || c.downs != downs {
@@ -40,9 +41,32 @@ func pilotIronbound(c *campaign) {
 			c.fight()
 		case e != nil && e.Chasing:
 			if e.Hits > 0 {
-				c.fail("missed the alarm")
+				retries++
+				if retries > 3 {
+					c.fail("could not intercept after retreating south")
+				}
+				c.t.Logf("Alarm at %.1fs, retreating to camp for attempt %d", f.Elapsed, retries+1)
+				c.input(fieldCommand{Go: true, point: f.place("camp").point})
+				for range 240 {
+					if !c.v.Combat && !e.Returning && !e.Chasing && e.Hits == 0 && f.near(f.place("camp")) {
+						break
+					}
+					if c.v.Afterlife != nil || c.downs != downs {
+						c.fail("defeat on retreat")
+					}
+					if len(f.path) == 0 && !f.near(f.place("camp")) {
+						c.input(fieldCommand{Go: true, point: f.place("camp").point})
+					} else {
+						c.tick("")
+					}
+				}
+				if e.Returning || e.Chasing || e.Hits != 0 || !f.near(f.place("camp")) {
+					c.fail("the wolf did not return to patrol")
+				}
+				c.input(fieldCommand{Go: true, point: f.place(q.To).point})
+				continue
 			}
-			if e.dist(f.anchor()) <= f.attackReach(tank) {
+			if e.dist(f.anchor()) <= f.ability(f.tacticSkill("slash")).Range {
 				c.t.Logf("%s interception %.1f m from ridge at %.1fs, HP %d, mana %.1f", q.ID, e.dist(l.Refuge), f.Elapsed, f.Progress.HP[tank], f.Mana[tank])
 				c.input(fieldCommand{Action: "slash", Target: e.ID})
 			} else if f.engaging != e.ID {

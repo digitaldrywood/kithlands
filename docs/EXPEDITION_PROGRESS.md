@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Level 1 to 20 across nine origins
+
+[Ten additional solo finishes](proofs/expedition-founders-qtx3o7ye/runs.csv) alongside Alden, Brin, Rook and Mira give 14 distinct founder and class pairs with a complete trial run across several revisions. These are successful routes only. Fenn and Vara Frostblades wiped on the initial hunt. With more food they reached the lightship. Kest Frostblade wiped at White Howl before the route included trader stops. Kest Ironbound initially missed the alarm by using basic attack range instead of the pin skill range. Oren Mill Warden still has a failed Saltglass run. The full 38-pair sweep is underway. TestEarnedSupperRun passed in both orders on the combined build. Browser and Mac builds were updated to 64cfe15fd, with both ports verified. The private campaign remains separate.
+
 ## December 29 · Balance cage and Salt Works mirror
 
 [The live combat warnings in headless Chrome](proofs/expedition-warnings-ga0NwFIw/warnings.webp) identify who needs to move. At the cage the passive trio lost 154 HP before heals, up from 77. Baiting the throw and getting everyone clear broke the shell for 111 damage. Active solo stayed at 56 damage taken. An unguarded first flash at the shutter can now reflect toward a companion. A passive trio took 164 damage against 54 previously. An active trio took none. Solo outcomes stayed the same. TestBalanceCage, TestEarnedBalanceCage, TestHoistOrders, TestSaltWorks and TestShutterReflection passed on the integrated candidate. The full supper run across both regions is still under test.

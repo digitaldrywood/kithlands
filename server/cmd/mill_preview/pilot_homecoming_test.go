@@ -10,15 +10,14 @@ import (
 	"time"
 )
 
-func TestPilotHomecoming(t *testing.T) {
-	if os.Getenv("KITHLANDS_HOMECOMING") != "1" {
-		t.Skip("set KITHLANDS_HOMECOMING=1 for eight founder journeys")
-	}
-	for i, plan := range []struct {
-		home, job, first, later string
-		early                   func(*campaign, bool)
-		visit                   func(*campaign, int)
-	}{
+type homelandJourney struct {
+	home, job, first, later string
+	early                   func(*campaign, bool)
+	visit                   func(*campaign, int)
+}
+
+func homelandJourneys() []homelandJourney {
+	return []homelandJourney{
 		{"rook", "flame", "nursery_", "flue_", pilotNurseryRoute, pilotFlue},
 		{"mira", "spring", "apiary_", "swarm_", pilotApiaryRoute, pilotSwarm},
 		{"brin", "ward", "plumb_", "quorum_", pilotPlumbRoute, pilotQuorum},
@@ -27,7 +26,14 @@ func TestPilotHomecoming(t *testing.T) {
 		{"vara", "frost", "testimony_", "hearing_", pilotTestimonyRoute, pilotHearing},
 		{"oren", "cleave", "reedway_", "grovewalk_", pilotReedwayRoute, pilotGrovewalk},
 		{"sol", "oath", "assay_", "wage_", pilotAssayRoute, pilotWage},
-	} {
+	}
+}
+
+func TestPilotHomecoming(t *testing.T) {
+	if os.Getenv("KITHLANDS_HOMECOMING") != "1" {
+		t.Skip("set KITHLANDS_HOMECOMING=1 for eight founder journeys")
+	}
+	for i, plan := range homelandJourneys() {
 		compare := plan.job == "chain" || plan.job == "frost" || plan.job == "cleave"
 		run := func(t *testing.T, party bool) {
 			g := testGame(t)
