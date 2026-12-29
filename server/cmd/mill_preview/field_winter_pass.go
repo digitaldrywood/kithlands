@@ -12,6 +12,7 @@ import (
 const (
 	passPrefix   = "toll_pier_pass_"
 	freightGuard = "freight_guard_"
+	passWolf     = "freight_guard_west"
 	passBat      = "freight_guard_east"
 	passJoint    = "winter:joint"
 	passCargo    = "winter:cargo"
@@ -115,7 +116,7 @@ func (f *fieldSession) checkFreight() error {
 			}
 		}
 	}
-	if d.Stock[1].Enemy != passBat || !f.mesh.clear(d.Joint.Perch, d.Joint.Perch.add(point{X: 1})) || d.Joint.Offer == "" || d.Joint.Task == "" || d.Joint.Line == "" || d.Joint.Split == "" || d.Joint.Perch.dist(f.place(d.Stock[0].Cargo.Site).point) > 5 {
+	if d.Stock[0].Enemy != passWolf || d.Stock[1].Enemy != passBat || !f.mesh.clear(d.Joint.Perch, d.Joint.Perch.add(point{X: 1})) || d.Joint.Offer == "" || d.Joint.Task == "" || d.Joint.Line == "" || d.Joint.Split == "" || d.Joint.Perch.dist(f.place(d.Stock[0].Cargo.Site).point) > 5 {
 		return fmt.Errorf("invalid joint freight")
 	}
 	for i, stall := range d.Stock {
@@ -127,7 +128,7 @@ func (f *fieldSession) checkFreight() error {
 			return fmt.Errorf("invalid freight claim %q", stall.Name)
 		}
 		if !strings.HasPrefix(stall.Enemy, freightGuard) || stall.Enemy == d.Stock[1-i].Enemy || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
-			return p.ID == stall.Enemy && p.Group == "pass_cargo" && (i == 0 || p.Opener != nil) && p.Level == d.Jobs[2].Quest.Level && p.dist(f.place(cargo.Site).point) < 7
+			return p.ID == stall.Enemy && p.Group == "pass_cargo" && p.Opener != nil && (i == 1 || p.FollowUp != nil) && p.Level == d.Jobs[2].Quest.Level && p.dist(f.place(cargo.Site).point) < 7
 		}) {
 			return fmt.Errorf("missing freight patrol %q", stall.Enemy)
 		}

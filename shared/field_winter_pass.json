@@ -1,6 +1,6 @@
 {
   "winterpass":"wild","areas":[],"blocks":[],"patrols":[
-    {"id":"freight_guard_west","kind":"wolf","name":"Quay wolf","level":10,"x":-14,"z":467,"to_x":-12,"to_z":467,"bonusHP":10,"group":"pass_cargo","assistRange":11},
+    {"id":"freight_guard_west","kind":"wolf","name":"Quay wolf","level":10,"x":-14,"z":467,"to_x":-12,"to_z":467,"bonusHP":10,"group":"pass_cargo","assistRange":11,"opener":{"name":"Quay pounce","warning":"Clear the circle or guard. One hit draws a second bite.","reach":6,"travel":0.58,"windup":2.25,"radius":2.65,"recovery":1.4},"followUp":{"name":"Hamstring","warning":"Step clear or block the bite. A wound weakens healing.","windup":1.85,"radius":2.35,"woundOnHit":true}},
     {"id":"freight_guard_east","kind":"bat","name":"Icehouse bat","level":10,"x":14,"z":467,"to_x":12,"to_z":467,"bonusHP":40,"group":"pass_cargo","assistRange":11,"opener":{"name":"Shattering ice","warning":"Spread out or interrupt the bat. The ice cuts deeper in a crowd.","windup":2.1,"radius":3.5,"reach":8,"impact":8,"crowdPower":4,"recovery":1.8}}
   ],
   "joint":{"offer":"West · both guards + sample","task":"Clear the west sacks of both beasts. Spread or interrupt the bat.","line":"We strapped the cold box to the seed cart. Now the bat’s diving at the wolf. Drive them off and the crew without a stall will give you a sample. Return to the balance to split the loads.","split":"Separate the loads · growers only · lose sample","perch":{"x":-11,"z":465}},
@@ -23,7 +23,7 @@
   "rebate":"Ett sends her thanks. Each purchase here costs one gold less.",
   "stock":[
     {"name":"The growers’ counter",
-     "enemy":"freight_guard_west","recover":"Inspect the spilled sacks for the growers’ freight tag.","danger":"The Quay wolf has its teeth in the seed sacks. Kill it before you reach for a tag.","leave":"Back away from the sacks",
+     "enemy":"freight_guard_west","recover":"Inspect the spilled sacks for the growers’ freight tag.","danger":"Step aside or block when the wolf springs. If it gets a grip, it goes for the leg.","leave":"Back away from the sacks",
      "cargo":{"site":"toll_pier_pass_seed","task":"Kill the Quay wolf behind the northwest house.","line":"The wolf tore through both sacks. One tag says four stone in barley. The other says four stone in moonblossom. The seeds on the road are tiny silver crescents.","choices":["Save the moonblossom tag","Save the barley tag"],"retry":"A barley grain is long and gold. Check the spill again."},
      "sign":"Sign for moonblossom and sunroot seeds","switch":"Review the infirmary’s claim instead",
      "clue":"The growers have room for a seed chest. Buy seeds here to plant on your own plots.","goods":[{"id":"blossom_seed","price":6},{"id":"sunroot_seed","price":8}]},

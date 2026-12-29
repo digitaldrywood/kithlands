@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z02.26 · Quay pounce
+
+The west guard now [prepares a pounce](proofs/expedition-pounce-O15YZ9GG/pounce.webp). A hit sets up Hamstring, which weakens healing. Dodge or guard the first attack to prevent the second. Joint freight keeps the bat’s existing attack without stacking both warnings. The earned trio previously won in 3.6 simulated seconds without taking a hit. In the same replay the lowest party health fell to 59% when ignored and 89% with guard. An active solo Cleave won in 9.5 seconds and an idle one fell in 11.7. All nine freight groups passed, including four responses after a mid-cast reload. An unrelated timer expired during the fresh vendor route, tracked separately.
+
 ## December 29 · Far Roads · mainland lighting and camp racks
 
 A fifth terrain district was indexing four-entry lamp and paving palettes. Coal Orchard and the Mint now use the foundry motif. The other outer coast stations use the tide motif. The existing delta treatment stays in place. The tile lifetime check now verifies the geometry, contents, clear approach and distinct designs at all thirteen wild kettles. It passed without index errors on the complete world frame. Inspected [the assay camp, Dry Court and customs stop](proofs/expedition-campfires-KZgKHLGn/camps.webp) in Chromium.

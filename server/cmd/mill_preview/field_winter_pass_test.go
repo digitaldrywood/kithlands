@@ -187,6 +187,64 @@ func TestFreightGuards(t *testing.T) {
 	}
 }
 
+func TestFreightPounce(t *testing.T) {
+	for _, response := range []string{"guard", "dodge", "late", "miss"} {
+		t.Run(response, func(t *testing.T) {
+			f := fresh(t)
+			f.openSchool()
+			f.awardXP(f.rules.Levels[9] - f.Progress.XP)
+			f.rest(&f.Progress)
+			f.questItem("done:"+passCart, 1)
+			f.questItem("accepted:"+passBill, 1)
+			f.questItem(passCargo, 1)
+			f.prepareFreight()
+			i, wolf := f.liveFoe(passWolf)
+			f.warp(wolf.add(point{X: 4}))
+			f.Target = passWolf
+			f.advanceFoe(i, .1)
+			f.advanceFoe(i, .2)
+			if !liveBlast(wolf) {
+				t.Fatalf("wolf did not open at %v against %v: %s", wolf.point, f.anchor(), wolf.Status)
+			}
+			f = reloadOrders(t, f)
+			wolf = &f.Foes[i]
+			p := f.currentPatrol(i)
+			v := f.frame(false)
+			if wolf.Cast != p.Opener.Name || v.Enemies[i].CastWarning == "" || v.Party[tank].DodgeExit == nil {
+				t.Fatalf("lost the pounce warning on reload: %+v, %q, exit %v", wolf.fieldCast, v.Enemies[i].CastWarning, v.Party[tank].DodgeExit)
+			}
+			hp := f.Progress.HP[tank]
+			switch response {
+			case "guard":
+				f.Shield = wolf.Remaining + 1
+			case "dodge":
+				f.Members[tank] = *v.Party[tank].DodgeExit
+			}
+			f.advanceFoe(i, wolf.Remaining+.01)
+			if response == "guard" || response == "dodge" {
+				if liveBlast(wolf) || f.frame(false).Party[tank].Wound > 0 || response == "dodge" && (f.Progress.HP[tank] != hp || wolf.Stun <= 0) {
+					t.Fatal("answered pounce still threatened a bite")
+				}
+				return
+			}
+			if wolf.Cast != p.FollowUp.Name || hp-f.Progress.HP[tank] != v.Party[tank].ImpactDamage {
+				t.Fatal("missed pounce did not match forecast or start bite")
+			}
+			v = f.frame(false)
+			if v.Enemies[i].CastWarning == "" || v.Party[tank].DodgeExit == nil || v.Party[tank].Wound > 0 {
+				t.Fatal("no second chance to prevent the wound")
+			}
+			if response == "late" {
+				f.Members[tank] = *v.Party[tank].DodgeExit
+			}
+			f.advanceFoe(i, wolf.Remaining+.01)
+			if (f.frame(false).Party[tank].Wound > 0) != (response == "miss") || f.Progress.HP[tank] <= 0 {
+				t.Fatal("unexpected bite wound or lethal opener")
+			}
+		})
+	}
+}
+
 func TestPilotFreightClaims(t *testing.T) {
 	src := os.Getenv("KITHLANDS_FREIGHT_REPLAY")
 	if src == "" {
@@ -549,6 +607,9 @@ func TestFreightJoint(t *testing.T) {
 			i, bat := f.liveFoe(east.Enemy)
 			if bat == nil || bat.dist(d.Joint.Perch) > 1 || f.currentPatrol(i).Opener == nil || f.freightStep(j, 1).Task != d.Joint.Task {
 				t.Fatal("lost joint shipment on reload", i, bat, f.Marks[passJoint], f.freightStep(j, 1).Task)
+			}
+			if w, _ := f.liveFoe(west.Enemy); w < 0 || f.currentPatrol(w).Opener != nil {
+				t.Fatal("joint claim stacked the wolf pounce with the bat")
 			}
 			if mode == "split" {
 				reply(balance, "split")
