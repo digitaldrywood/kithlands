@@ -1,6 +1,8 @@
 # The road to 60
 
-**Current decision.** Can a group play from the Mint to either ending and feel the difference between a cautious route, a coordinated assault and leaving companions on their own? Judge each build on both complete journeys. Report the decisions that affected survival or resources, where players got lost, and how long they spent playing. Keep first-time player observations separate from scripted results.
+**Current decision.** Keep the public cap at 15. Judge the next trial by whether both roads make players choose whom to protect, what supplies to bring and when to take control. Record how those choices affect the next encounter. A rescue that plays out the same way without the player needs another pass.
+
+The [16 talent journeys](proofs/expedition-builds-enzvraee/mint.csv) all reached level 20 and reloaded without a down. In [91 separate fight replays](proofs/expedition-builds-enzvraee/controls36.csv), a leader limited to basic attacks and closing on ranged enemies survived 0 of 27 ordinary solo fights. With companions using Auto the group cleared 25 of 25 ordinary fights but only four of seven optional fights. Preserve solo counterplay. Test linked threats on the two rescues before increasing general damage. Compare ordinary and optional encounters separately against the [eight continuous journeys](proofs/expedition-builds-enzvraee/mint36.csv). These three samples use different controls and overlap in story content.
 
 **Release measure, December 29.** Keep the two complete Mint journeys as the unit of work. The [four blank rosters](proofs/expedition-fresh-hzf13pug/runs.csv) took 75–84 simulated minutes to reach 20 and finish. Each trio spent less than 2% of the gold it earned. These scripted times omit human reading, navigation mistakes and deliberation. We still lack a first-time human clock for the 34-hour budget. Report regular and trial availability separately.
 

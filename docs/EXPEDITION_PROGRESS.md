@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Sixteen journeys and 91 separate fights · #354
+
+[Four builds on both roads, alone and with a trio](proofs/expedition-builds-enzvraee/mint.csv) took 948–1,323 simulated seconds each from earned Mint saves through level 20 and reload. They used six points per hero. The commission was equipped for 782–1,249 seconds. Alden never equipped the Orchard reward on the solo route. Total runtime of 18,046 simulated seconds across repeated tests measures coverage only. This sample predates the mounted reading change. In [eight additional journeys](proofs/expedition-builds-enzvraee/mint36.csv) on check1636, no one fell. [Separate basic attacks from saved pulls](proofs/expedition-builds-enzvraee/controls36.csv) cleared 23/25 ordinary fights on the preset, 25/25 on Auto and 0/27 solo. Optional fights left Auto with two wipes and one reset in seven attempts. None of these samples measures human playtime.
+
 ## December 29 · Rebuild the quest journal with less allocation · #346
 
 Nine targeted journal and field tests passed, including a check for stale entries after a quest changes. On 640 paired frames per road the server allocated 951,868 → 828,988 bytes per frame in Orchard and 877,566 → 771,069 on the Islands. Median frame time changed by less than 1.3%. This measures server work only. Browser and native smoothness still need testing.

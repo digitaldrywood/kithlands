@@ -1,0 +1,17 @@
+build,group_road,sim_s,mint_weapon_worn_s,reward,wearer,reward_worn_s,combat_s,low_hp_pct,downs,start_gold,end_gold,riding_m,calls
+first,solo-islands,982.5,783.2,shoal_tiller,alden,136.2,132.3,56,0,734,892,3337.4,62
+first,solo-orchard,1259.3,1196.2,coal_draft,alden,0.0,151.6,51,0,734,1033,4613.4,91
+first,trio-islands,965.9,892.0,shoal_tiller,rook,156.5,122.3,77,0,737,940,3345.4,61
+first,trio-orchard,1314.9,1241.0,coal_draft,mira,376.3,181.7,45,0,737,1113,4705.2,94
+second,solo-islands,981.6,783.2,shoal_tiller,alden,135.3,129.4,57,0,734,892,3337.4,62
+second,solo-orchard,1260.1,1197.0,coal_draft,alden,0.0,151.2,50,0,734,1033,4613.8,91
+second,trio-islands,964.2,890.3,shoal_tiller,rook,152.9,120.6,68,0,737,940,3352.9,61
+second,trio-orchard,1322.8,1248.9,coal_draft,mira,376.1,189.7,44,0,737,1118,4724.9,94
+third,solo-islands,971.4,782.1,shoal_tiller,alden,126.2,129.0,59,0,734,906,3307.4,62
+third,solo-orchard,1254.5,1191.4,coal_draft,alden,0.0,143.7,50,0,734,1033,4633.9,92
+third,trio-islands,948.2,874.3,shoal_tiller,rook,150.1,107.1,69,0,737,947,3337.3,61
+third,trio-orchard,1298.6,1224.7,coal_draft,mira,365.9,168.9,68,0,737,1118,4710.8,94
+hybrid,solo-islands,982.5,783.2,shoal_tiller,alden,136.2,131.0,57,0,734,892,3337.4,62
+hybrid,solo-orchard,1258.6,1195.5,coal_draft,alden,0.0,150.6,51,0,734,1033,4630.0,92
+hybrid,trio-islands,966.0,892.1,shoal_tiller,rook,154.7,120.4,77,0,737,940,3351.4,61
+hybrid,trio-orchard,1315.0,1241.1,coal_draft,mira,376.2,180.3,67,0,737,1104,4714.8,94
