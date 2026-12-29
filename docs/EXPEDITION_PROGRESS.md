@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Test the cost of recovery on the two upper roads · #354
+
+[Food and drink in Bags](proofs/expedition-recovery-EgU3pqYY/recovery.webp) now explain the private trial rule. At level 15 or above on the Shoals and in Coal Orchard, natural health recovery stops at 75% and natural mana recovery slows above 40. Active skills, supplies and rest still work. The [ten matched runs](proofs/expedition-recovery-EgU3pqYY/roads.csv) show an automated healer drinking after Ember Sow. Solo Oath spent four waters per route in a separate comparison with the same damage and combat duration. Drinking cost 37–38 seconds without improving those outcomes. No new skill costs or enemy stat changes. Thirteen targeted integration tests passed. The public level 15 game keeps its previous recovery rules.
+
 ## December 29 · Sol’s last boat · #346
 
 [Sol can stay with Rua](proofs/expedition-lastwatch-f2smhpIE/lastwatch.webp) to read the water and signal the red sail home. The rescued family offers silver toward Tor’s mirror or honey and an apple toward Tess’s pie. Accepting the relevant job collects the contribution once. Both fresh scripted runs passed. The headless Mac app and the browser reload passed with this set of homeland choices.

@@ -124,6 +124,7 @@ func (f *fieldSession) recoverBetweenFights() {
 		}
 	}
 	used := false
+	upperRoad := f.onUpperRoad()
 	for i := range f.Progress.Size {
 		if f.supply.Cast != "" && i == f.Leader || f.Progress.HP[i] <= 0 {
 			continue
@@ -132,9 +133,15 @@ func (f *fieldSession) recoverBetweenFights() {
 		if f.Progress.HP[i] >= hp {
 			continue
 		}
+		base := 2
+		if upperRoad {
+			base = min(base, max(0, hp*f.rules.RoadRecovery.Health/100-f.Progress.HP[i]))
+		}
 		bonus := (hp*percent + 50) / 100
-		used = used || bonus > 0 && hp-f.Progress.HP[i] > 2
-		f.restoreHealth(i, i, 2+bonus, true, "")
+		used = used || bonus > 0 && hp-f.Progress.HP[i] > base
+		if base+bonus > 0 {
+			f.restoreHealth(i, i, base+bonus, true, "")
+		}
 	}
 	if used {
 		f.MealPulses--

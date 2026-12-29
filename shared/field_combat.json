@@ -37,6 +37,7 @@
     "sunweave_wrap":{"seconds":4,"percent":90,"cooldown":60},
     "dawn_bandage":{"seconds":4,"percent":100,"cooldown":60}
   },
+  "road_recovery":{"level":15,"health":75,"reserve":40,"rate":4,"meal":"Here, natural healing stops at %d%% health. Eat or rest to recover fully.","drink":"Here, mana returns slowly above %d. Drink or rest between fights."},
   "mana_recovery":{"full":4,"casting":1,"seconds":5},
   "recall":{
     "contract":"Confirm to return to camp. This contract restarts from the first objective.",

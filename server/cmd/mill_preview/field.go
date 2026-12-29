@@ -427,6 +427,9 @@ func (g *game) newFieldWithSeed(dir, path string, seed int64) (*fieldSession, er
 	if err = f.initRounds(dir); err != nil {
 		return nil, err
 	}
+	if !f.rules.RoadRecovery.valid() {
+		return nil, errors.New("invalid road recovery")
+	}
 	mana := f.rules.ManaRecovery
 	if mana.Casting <= 0 || mana.Full < mana.Casting || mana.Seconds <= 0 {
 		return nil, errors.New("invalid mana recovery")

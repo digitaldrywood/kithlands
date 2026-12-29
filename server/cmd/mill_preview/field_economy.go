@@ -584,12 +584,22 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		shipment = f.ferryDelivery(vendor)
 		claims = f.ingredientClaims()
 	}
+	upperRoad := f.onUpperRoad()
 	for i := range f.economy.Materials {
 		count := f.count(f.economy.Materials[i].ID)
 		if count <= 0 && !v.Vendor {
 			continue
 		}
 		m := f.economy.Materials[i]
+		if upperRoad {
+			r := f.rules.RoadRecovery
+			switch m.Use {
+			case "Drink":
+				m.Description += " " + fmt.Sprintf(r.Drink, r.Reserve)
+			case "Eat":
+				m.Description += " " + fmt.Sprintf(r.Meal, r.Health)
+			}
+		}
 		if seconds := f.leatherLesson.Sling.timing(m.ID); seconds > 0 && f.wearingSling() {
 			m.Description = strings.Replace(m.Description, fmt.Sprintf("%d seconds", f.rules.Supplies[m.ID].Seconds), fmt.Sprintf("%.0f seconds", seconds), 1)
 		}

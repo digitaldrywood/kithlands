@@ -214,6 +214,9 @@ func (f *fieldSession) manaDelay(i int, needed float64, bonus int) float64 {
 	if needed <= 0 {
 		return 0
 	}
+	if f.onUpperRoad() {
+		needed = f.rules.RoadRecovery.manaNeeded(f.Mana[i], needed)
+	}
 	full := rule.Full + float64(bonus)
 	pause := f.partyHealingPause(i)
 	if pause > 0 {
@@ -2224,12 +2227,16 @@ func (f *fieldSession) fight(dt float64) {
 	} else if f.recentHits[2].Damage > 0 {
 		f.recentHits = [3]recoveryHit{}
 	}
+	upperRoad := f.onUpperRoad()
 	for i := range f.Progress.Size {
 		_, _, regen, haste, _ := f.memberBonuses(i)
 		rule := f.rules.ManaRecovery
 		gain := dt*(rule.Full+float64(regen)) - basePause[i]*rule.Full
 		if closest != nil {
 			gain -= paused*(rule.Full+float64(regen)) + max(0, restricted[i]-paused-basePause[i])*(rule.Full-rule.Casting)
+		}
+		if upperRoad {
+			gain = f.rules.RoadRecovery.manaGain(f.Mana[i], gain)
 		}
 		f.Mana[i] = min(fieldMaxMana, f.Mana[i]+gain)
 		speed := f.speedAt(i, haste, 0)

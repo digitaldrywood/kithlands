@@ -1,0 +1,11 @@
+recovery,road,order,journey_sim_s,downs,auto_handbacks,rests,food,water,aid,potions_looted,route_fights,route_combat_sim_s,route_min_hp_pct,route_min_healer_mana,route_hit_damage,route_healer_mend_hp,route_healed_fights,optional_fights,optional_combat_sim_s,optional_min_hp_pct,optional_min_healer_mana,optional_hit_damage,optional_healer_mend_hp,optional_healed_fights
+baseline,islands,auto,1087.0,0,0,0,0,0,0,0,13,114.1,65,77.7,190,43,1,1,20.4,78,77.4,32,32,1
+baseline,orchard,auto,1501.9,0,0,1,0,0,0,0,13,89.5,85,93.2,119,14,1,7,107.9,65,77.5,316,189,4
+baseline,islands,solo,1213.4,0,0,0,1,0,0,0,14,253.5,53,,869,,,0,0.0,,,0,,
+baseline,orchard,solo,1596.7,0,0,1,1,0,0,0,14,262.0,54,,857,,,1,38.3,63,,120,,
+limited,islands,auto,1089.7,0,0,0,0,0,0,0,13,115.0,65,64.8,190,43,1,1,22.0,78,71.5,32,32,1
+limited,islands,solo,1319.6,0,0,0,0,0,0,0,14,341.0,47,,1253,,,0,0.0,,,0,,
+limited,orchard,auto,1529.7,0,0,1,0,1,0,0,13,90.6,85,58.0,133,14,1,7,123.7,65,23.2,378,230,4
+limited,orchard,solo,1629.9,0,0,1,2,0,0,0,14,288.9,56,,952,,,1,38.3,60,,120,,
+drink,islands,solo,1356.9,0,0,0,0,4,0,0,14,341.0,47,,1253,,,0,0.0,,,0,,
+drink,orchard,solo,1667.8,0,0,1,2,4,0,0,14,288.7,56,,952,,,1,38.3,60,,120,,

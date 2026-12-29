@@ -68,6 +68,11 @@ func (c *campaign) partyMealBreak() {
 	if patient < 0 {
 		return
 	}
+	c.packedBreak(patient, item)
+}
+
+func (c *campaign) packedBreak(patient int, item string) {
+	f := c.f
 	leader := f.Leader
 	if patient != leader {
 		c.input(fieldCommand{Leader: &patient})

@@ -475,6 +475,8 @@ func (c *campaign) catchBreath() {
 	if c.provisioned && !c.v.Combat && c.v.Afterlife == nil && len(c.v.Party) == 1 {
 		if c.v.Party[0].HP*5 < c.v.Party[0].MaxHP*3 || c.f.Marks["accepted:"+passKit] > 0 && !c.f.done(passKit) {
 			(&homelandPilot{c: c}).recover()
+		} else if c.roles != nil && c.roles.matched != nil && c.v.Party[0].Mana <= c.f.rules.RoadRecovery.Reserve && c.f.count("water") > 0 && os.Getenv("KITHLANDS_MATCHED_DRINK") == "1" {
+			c.packedBreak(c.f.Leader, "water")
 		}
 	}
 	if c.v.Combat || len(c.v.Party) != 1 || c.v.Party[0].HP*2 >= c.v.Party[0].MaxHP {
