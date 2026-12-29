@@ -2,6 +2,7 @@
   "workshop_lessons":"vale",
   "areas":[], "blocks":[], "patrols":[],
   "sites":[
+    {"id":"order_post_visor","name":"Split ferry visor","kind":"work_order","prop":"treasure","x":22.7,"z":43.5},
     {"id":"order_post_keel","name":"Stranded punt","kind":"work_order","prop":"treasure","x":17.5,"z":48.5},
     {"id":"order_post_tally","name":"Ferryman’s tally board","kind":"work_order","prop":"treasure","x":-1,"z":-37},
     {"id":"order_post_coil","name":"Loaned copper still","kind":"work_order","prop":"treasure","x":49,"z":58},
@@ -92,7 +93,7 @@
         "xp":26,
         "readyLine":"I gave that line a good hard tug on the way home. Didn’t budge. Pass the knot on to someone who can wear it, if you like.",
         "returnNote":"Tell Tess at Sunspool Farm the line is ready.",
-        "benefit":"Keep your Towrope knot and the recovered pattern",
+        "benefit":"Keep your knot and pattern. Return to Tess at level 8 for a ferry pilot’s visor.",
         "coda":"The mill crew takes turns practising with the new line."
       },
       "recipe":"pattern_towrope",
@@ -303,6 +304,46 @@
         "recipe":"cut_keelbird",
         "wrong":"Cut across the beak · 1 saw strip",
         "retry":"The keel shudders as the teeth bite. Find the split beneath the feet."
+      }
+    },
+    {
+      "quest":{
+        "id":"glare_rim",
+        "name":"Against the glare",
+        "npc":"farmer",
+        "level":8,
+        "icon":"robe",
+        "partyGuide":"Solo · Weaving",
+        "description":"Tess • The ferry ran up on the mud this morning. I asked the pilot how she missed a red post twice my height. She handed me half a visor and pointed into the sun. The other half’s still on the bank. Make some press paper and take a rubbing before the tide comes in.",
+        "objective":"Weave press paper from flax and river mint at the camp workbench. Keep it in Bags.",
+        "to":"bench",
+        "goal":3,
+        "gold":10,
+        "xp":36,
+        "readyLine":"There’s her trick. Feel how the reed curls? Stitch it under the brim and the light off the water can’t get at your eyes. I’ll sew hers. Keep that reed for your own.",
+        "returnNote":"Bring the rubbing and night reed to Tess at Sunspool Farm.",
+        "benefit":"Learn Reedshade visor · Head armor fitted to your class at Weaving 2.",
+        "coda":"Irrigate flax and choose Save root gold. Release your second bite at the brook for an opal scale. Weave both with flax at camp."
+      },
+      "recipe":"field_blotter",
+      "vendor":"market",
+      "shop":"Bram sells flax and river mint.",
+      "materials":[{"item":"flax"},{"item":"mint","sites":["mint"]}],
+      "training":"Relearn Weaving to make press paper.",
+      "replace":"Used your paper gathering herbs? Weave another sheet at camp.",
+      "post":"order_post_visor",
+      "direction":"Take a rubbing of the split ferry visor southeast of Ferry Bank.",
+      "clue":"Sun and salt have worn the top of the brim smooth. Underneath, a row of tiny loops catches your thumbnail.",
+      "confirm":"Rub the underside · 1 press paper",
+      "result":"The loops leave a crescent of narrow ridges. A strand of night reed clings to the last one.",
+      "source":"marsh",
+      "lead":"Gather fresh night reed at Moonrush Marsh.",
+      "discovery":{
+        "prior":"mill_lifeline",
+        "recipe":"weave_visor",
+        "practice":true,
+        "wrong":"Rub the crown · 1 press paper",
+        "retry":"A blank sheet. Try the loops under the brim."
       }
     }
   ]

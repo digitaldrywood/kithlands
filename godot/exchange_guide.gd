@@ -575,6 +575,7 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	if e.get("needs") and not e.get("technique") and not e.id.begins_with("quest_") and not e.id.begins_with("call_rare_"):
 		var pin := "Unpin recipe" if bag.state.get("recipe_pin") == e.id else "Pin recipe"
 		materials += "      [color=#8dd9ec][url=pin-recipe/%s]%s[/url][/color]" % [e.id, pin]
+	var equipment_note := ""
 	var wearable: bool = not e.get("reserved", false) and gear.has(e.get("output"))
 	if wearable:
 		_gear_preview(bag, gear[e.output], lines, e)
@@ -604,7 +605,9 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		var effect: String = e.description
 		if review_trade:
 			effect = effect.trim_prefix("Learn " + e.profession + " in Crafting › Trades. ").strip_edges()
-		if effect:
+		if wearable:
+			equipment_note = effect
+		elif effect:
 			lines.append(effect)
 	if e.get("quarry"):
 		var rewards := PackedStringArray()
@@ -656,6 +659,8 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	lines.append(ingredients(bag, e))
 	if wearable and requirement:
 		lines.append(requirement)
+	if equipment_note:
+		lines.append(equipment_note)
 	if e.has("technique"):
 		lines.append(e.technique.source)
 	var local: Dictionary = bag.state.get("workshop", {})

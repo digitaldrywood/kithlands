@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · TR03 · Against the glare
+
+Level 8 weavers can return to Tess after Two blue threads. Read the brim, take a rubbing, gather reed and make a fitted visor. Moved the work site away from an interrupting patrol. Verified [retry, workbench and bags](proofs/expedition-visor-QK3HwBFp/visor.webp) and placed equipment ingredients before flavor text so they fit. TestReedshadeFits checked all 38 legal starts. Earned Chain and Oath replays completed with no purchases or knockouts. Against the same level 8 target the Chain user finished 0.9 seconds faster with 11 more HP, while Oath took 3.6 fewer seconds but finished with two fewer HP.
+
 ## December 29 · Between fights · choose supplies for the current leader
 
 Press ? and choose Between fights. Inspected [the guide and both actions](proofs/expedition-recovery-MoOEaO70/recovery.webp) in Chromium. The party kept five food, two water and four bandages when switching from Rowan at First Aid 6/75 to untrained Rook. Open Bags focused the trail ration without consuming it. First Aid opened the right profession and training instructions. Bandages now expose skill and cooldown blocks in the same format as other supplies. Headless Godot guide checks and the supply and bandage tests passed.

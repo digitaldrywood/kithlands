@@ -12,7 +12,10 @@ import (
 type workshopLessons struct{ Orders []workshopLesson }
 
 type workshopLesson struct {
-	Discovery                                                                 *struct{ Prior, Recipe, Wrong, Retry, OtherWard string }
+	Discovery *struct {
+		Prior, Recipe, Wrong, Retry, OtherWard string
+		Practice                               bool
+	}
 	unlock                                                                    fieldRecipe
 	Farm                                                                      *farmOrder
 	Recovery                                                                  *struct{ Site, Lead, Clue, Confirm, Item, Wrong, Retry string }
@@ -134,7 +137,11 @@ func (f *fieldSession) workshopQuest(l *workshopLesson) (questDef, bool) {
 	hero := f.Lineup[f.Leader]
 	q := l.forHero(hero)
 	if d := l.Discovery; d != nil {
-		return q, f.done(d.Prior+"_"+hero) && f.heroLevel(hero) >= q.Level && f.tradeLevel(l.pattern.Profession) >= l.unlock.Level
+		rank := l.unlock.Level
+		if d.Practice {
+			rank = l.pattern.Level
+		}
+		return q, f.done(d.Prior+"_"+hero) && f.heroLevel(hero) >= q.Level && f.tradeLevel(l.pattern.Profession) >= rank
 	}
 	return q, f.activeLevel() >= q.Level && f.tradeLevel(l.pattern.Profession) >= l.pattern.Level
 }

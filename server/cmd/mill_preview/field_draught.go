@@ -51,8 +51,16 @@ func (f *fieldSession) bindWorkshopDiscovery(l *workshopLesson) error {
 	if r.fittedOutput != nil {
 		w := f.economy.Woodlot
 		trade := f.economy.Specialties[w.Trade]
-		if r.Profession != w.Trade || !f.woodSource(source.Item) || r.fittedOutput.Slot != "neck" || len(r.Needs) != 3 || r.Needs[trade.Rare] != 1 || r.Needs[trade.Find] != 1 || r.Needs[w.Yield] != 1 {
-			return fmt.Errorf("invalid carved fitting %s", r.ID)
+		carved := r.Profession == w.Trade && f.woodSource(source.Item) && r.fittedOutput.Slot == "neck" &&
+			len(r.Needs) == 3 && r.Needs[trade.Rare] == 1 && r.Needs[trade.Find] == 1 && r.Needs[w.Yield] == 1
+		cloth := f.studiesB.braid.Cloth
+		woven := r.fittedOutput.Slot == "head" && len(r.Needs) == 2 && r.Needs[source.Item] == 1 && r.Needs[cloth] == 1 &&
+			slices.Contains(f.school.Primary[r.Profession], source.Profession) && l.pattern.Output == f.economy.Specialties[source.Profession].Preparation &&
+			slices.ContainsFunc(f.economy.Recipes, func(batch fieldRecipe) bool {
+				return batch.Output == cloth && batch.Profession == r.Profession && batch.Level <= r.Level
+			})
+		if !carved && !woven {
+			return fmt.Errorf("invalid workshop fitting %s", r.ID)
 		}
 		if err := f.checkSmithFits(*r); err != nil {
 			return err
