@@ -24,11 +24,12 @@ const (
 )
 
 type whiteBasin struct {
-	Comb  basinCombRule
-	Tow   basinTowRule
-	Boat  basinBoatRule
-	Mill  basinMill
-	Basin struct {
+	Rounds basinRoundsRule
+	Comb   basinCombRule
+	Tow    basinTowRule
+	Boat   basinBoatRule
+	Mill   basinMill
+	Basin  struct {
 		fieldRect
 		Name, Anchor          string
 		South                 float64
@@ -79,7 +80,7 @@ func (f *fieldSession) initBasin(dir string) error {
 	if err := json.Unmarshal(b, d); err != nil {
 		return err
 	}
-	if len(d.Jobs) != 11 || d.Basin.Anchor != basinBack || d.Basin.Name == "" || d.Basin.South != d.Basin.Z+d.Basin.D/2 || d.Pulse < 4 || d.Minimum < 1 || d.Gate < d.Minimum || d.Gate > d.Inflow || len(d.Draw) != 2 || len(d.Ending) != 2 || slices.Contains(d.Ending, "") {
+	if len(d.Jobs) != 12 || d.Basin.Anchor != basinBack || d.Basin.Name == "" || d.Basin.South != d.Basin.Z+d.Basin.D/2 || d.Pulse < 4 || d.Minimum < 1 || d.Gate < d.Minimum || d.Gate > d.Inflow || len(d.Draw) != 2 || len(d.Ending) != 2 || slices.Contains(d.Ending, "") {
 		return fmt.Errorf("invalid White Reed Basin")
 	}
 	if slices.Contains([]string{d.Punt, d.Back, d.Leave, d.Dry, d.Wet, d.Held, d.Release, d.Guard, d.Help, d.Late, d.Arrived}, "") {
@@ -94,10 +95,10 @@ func (f *fieldSession) initBasin(dir string) error {
 		return fmt.Errorf("missing Basin recovery")
 	}
 	prev := ""
-	for i, id := range []string{"basin_fry", "basin_snag", "basin_march", "basin_grist", "basin_tide", "basin_jaw", "basin_wrap", "basin_boat", "basin_relief", "basin_tow", combQuest} {
+	for i, id := range []string{"basin_fry", "basin_snag", "basin_march", "basin_grist", "basin_tide", "basin_jaw", "basin_wrap", "basin_boat", "basin_relief", "basin_tow", combQuest, roundsQuest} {
 		j := &d.Jobs[i]
 		q := &j.Quest
-		count := []int{2, 3, 3, 2, 3, 2, 3, 3, 3, 6, 5}[i]
+		count := []int{2, 3, 3, 2, 3, 2, 3, 3, 3, 6, 5, 6}[i]
 		reverse := count - 1
 		if i == basinWrap {
 			prev = d.Jobs[basinTide].Quest.ID
@@ -175,6 +176,9 @@ func (f *fieldSession) checkBasin() error {
 		return err
 	}
 	if err := f.checkBasinComb(); err != nil {
+		return err
+	}
+	if err := f.checkBasinRounds(); err != nil {
 		return err
 	}
 	return f.expandWildChart("basin", b.South)
@@ -255,6 +259,13 @@ func (f *fieldSession) basinPass(site, verb string) string {
 
 func (f *fieldSession) basinStep(i, n int) riverStep {
 	j := f.secondToll.basin.Jobs[i]
+	if i == basinRounds && n > 0 {
+		route := f.roundsRoute()
+		if n == 2 && f.Marks[roundsSeen] == 2 {
+			return route[0]
+		}
+		return route[n-1]
+	}
 	if i == basinComb && n > 0 && n < 4 {
 		return f.combGuide()
 	}
@@ -305,6 +316,9 @@ func (f *fieldSession) basinBook(book []questDef) []questDef {
 				q.ReadyLine += " " + q.Coda
 			} else if i == basinTide {
 				q.Coda = f.secondToll.basin.Mill.Coda[f.shoalIndex(basinDrive)]
+				q.ReadyLine += " " + q.Coda
+			} else if i == basinRounds {
+				q.Coda = f.secondToll.basin.Rounds.Results[f.shoalIndex(combCut)]
 				q.ReadyLine += " " + q.Coda
 			} else if i == basinBoat {
 				q.Coda = f.secondToll.basin.Boat.Shelters[f.shoalIndex(basinFirst)]

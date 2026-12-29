@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Z07.12 · A light under the cuff
+
+[Pella’s linen and the two outcomes for Ewa](proofs/expedition-linen-HqBCofy7/rounds.webp) show how the flooded bed changes the diagnosis. Use supplied linen to train First Aid, or advise Pella without learning it. TestEarnedBasinRounds covered four returns, 91.0 to 127.0 simulated seconds each. The solo saves rose from 0 to 11 and the earned trios from 6 to 16. Two controls stayed at zero and 300. TestBasinApprenticeSwitch verified switching leaders without affecting primary trades. The planner checks 398 briefs. Projected quest reward deficits before 30 are 7,980 solo and 6,125 trio. This route is in the private trial.
+
 ## December 28 · A linked fight at the mesh
 
 The second bell now draws a [Copperfin reaver beside the brine bladder](proofs/expedition-copperfin-Q6JyBtzr/pair.webp). On the same earned trio the full route took 149.0 simulated seconds, up from 133.4, and minimum health fell from 97% to 66%. The household diversion keeps the solo route intact. Existing single-guard saves retain the original encounter. TestCombPairOrder checked both kill orders and the tooth stays locked until both enemies fall.

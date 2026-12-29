@@ -15,6 +15,12 @@ func (f *fieldSession) basinCurrent(site string) (int, int, riverStep) {
 		if n >= q.Goal {
 			continue
 		}
+		if i == basinRounds && (n == 1 || n == 2) {
+			if step, ok := f.roundsWorker(site, n); ok {
+				return i, n, step
+			}
+			continue
+		}
 		if i == basinComb && n > 0 && n < 4 {
 			if k := f.combGate(site); k >= 1 && k <= 3 && f.Marks[combTeeth]&(1<<k) == 0 {
 				return i, n, j.Steps[k]
@@ -69,6 +75,8 @@ func (f *fieldSession) basinCard(site fieldSite, c *councilCard, add func(string
 	}
 	c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
 	switch {
+	case i == basinRounds && f.roundsChoice(c, s, n, add):
+		return c
 	case i == basinComb:
 		f.combCard(n, s, c, add)
 		return c
@@ -150,6 +158,10 @@ func (f *fieldSession) basinReply(site, verb string) {
 	}
 	d := &f.secondToll.basin
 	q := d.Jobs[i].Quest
+	if i == basinRounds && n == 0 {
+		f.roundsBegin(verb)
+		return
+	}
 	if i == basinComb {
 		f.combReply(site, verb, n)
 		return
@@ -202,6 +214,11 @@ func (f *fieldSession) basinReply(site, verb string) {
 			f.Marks[basinRun] = 1 + int(f.Elapsed*1000)
 		case i == 2 && n == 2 && f.basinFlow().Fraction < 1:
 			return
+		case i == basinRounds && n == 1:
+			f.Marks[roundsSeen] = 1
+			if site == f.roundsRoute()[1].Site {
+				f.Marks[roundsSeen] = 2
+			}
 		case i == basinGrist && n == 0:
 			f.Marks[basinMeal] = 1 + f.basinGrind()
 		case i == basinTide && n == 0:
@@ -242,5 +259,8 @@ func (f *fieldSession) basinReply(site, verb string) {
 	f.Progress.Message = q.ReturnNote
 	if n+1 < q.Goal {
 		f.Progress.Message = f.basinStep(i, n+1).Task
+	}
+	if i == basinRounds && n >= 4 && f.Studies != nil && f.Marks[roundsLesson+f.Lineup[f.Leader]] > 0 {
+		f.practiceSecondary(f.roundsRecipe())
 	}
 }

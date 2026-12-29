@@ -175,6 +175,18 @@ func place(land, site: Dictionary) -> void:
 			for i in 5:
 				var p := Vector3(sin(i * 4.) * .39, .81, (i - 2) * .19)
 				c.beam(p, p + Vector3.RIGHT * .24, .063, "ffcc71", .014)
+		"linen":
+			c.slab(Vector3.UP * .37, Vector3(1.84, .74, .94), OAK)
+			c.slab(Vector3(0., 1.19, -.45), Vector3(1.84, .92, .11), "87604a")
+			c.slab(Vector3(0., .86, .48), Vector3(.69, .62, .04), "438177")
+			for side in [-.76, .76]:
+				c.slab(Vector3(side, .43, .0), Vector3(.083, .88, 1.02), "bd925e")
+				c.slab(Vector3(side, 1.2, -.45), Vector3(.083, .92, .14), "bd925e")
+			for i in 3:
+				var roll := Vector3((i - 1.) * .53, .88, .0)
+				c.beam(roll + Vector3.FORWARD * .33, roll + Vector3.BACK * .33, .216, "f4ead4", .216, 14)
+				c.beam(roll + Vector3.BACK * .33, roll + Vector3.BACK * .35, .07, OAK)
+				c.beam(roll, roll + Vector3.BACK * .095, .22, "327275", .22, 14)
 		"cache":
 			c.slab(Vector3.UP * .39, Vector3(1.68, .78, .93), OAK)
 			c.slab(Vector3.UP * .83, Vector3(1.76, .16, 1.), RUSH)
