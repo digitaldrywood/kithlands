@@ -1,0 +1,64 @@
+{
+  "short_pan":"vale","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"toll_pier_pan_apprentice","name":"Cubb, builder’s apprentice","kind":"toll","prop":"npc","model":"Trader","x":-26.9,"z":-1.0},
+    {"id":"toll_pier_pan_scales","name":"Freight scales","kind":"toll","prop":"treasure","x":13,"z":-3}
+  ],
+  "quest":{
+    "id":"short_pan","name":"The Short Pan","npc":"pier_builder","level":3,"xp":20,"icon":"iron",
+    "description":"Ruth • Cubb’s two pinches short again. I swept those filings into the bag myself. He says he’ll make it up out of his wages, which is a fine offer from a lad I pay in boots. Tav says you caught a bad weight once. Will you try ours?",
+    "benefit":"Correct one fee at Emberforge and the camp bench. Save 1 gold on first upgrades or 2 on full-price sockets.",
+    "returnNote":"Tell Ruth at the second pier which fee to correct."
+  },
+  "lead":"Ruth has a short weight to check. At level 3, find her on the second pier south of the Old Mill.",
+  "leave":"Leave the scales",
+  "worker":{
+    "site":"toll_pier_pan_apprentice","task":"Ask Cubb for the sealed bag just south of Emberforge in Hearthvale.",
+    "line":"I tied the bag shut before we left. They’ve had me empty my pockets twice. Here’s the bag and the guild weight they used at the landing. You can try it yourself.",
+    "choices":["Take both to the scales"]
+  },
+  "compare":{
+    "site":"toll_pier_pan_scales","task":"Test the bag and pans at Wheelhouse Landing. Cross Kingfisher Bridge east and look north.",
+    "line":"Bag against guild weight. Each test starts fresh. A heavy bag follows the load, a heavy pan follows the pan, a bent beam always dips the same way.",
+    "choices":["Swap only the loads","Swap only the pans","Give a finding"],
+    "retry":"Try both swaps before making a finding."
+  },
+  "log":"Start %s · Loads %s · Pans %s",
+  "untested":"—","left":"left","right":"right",
+  "finding":{
+    "task":"Read the low side of the beam at the freight scales.",
+    "line":"Which part carried the fault across to the other side?",
+    "retry":"The low side changed only when you moved the empty pans. What went with them?",
+    "choices":["The beam","One pan","The sealed bag"],"correct":1
+  },
+  "repair":{
+    "task":"Balance the empty pans at Wheelhouse Landing.",
+    "line":"An old patch of solder weighs one pan down. Add brass to the high side until the beam sits level. You can move it back.",
+    "choices":["One notch left","One notch right","Weigh the bag again"],
+    "retry":"The bag still weighs wrong. Slide the brass toward the high side before weighing it."
+  },
+  "level":"Beam level · weigh again",
+  "tilt":"Low side · %s by %d",
+  "choice":{
+    "task":"Take the new weight to Cubb by Emberforge.",
+    "line":"Dead even? Wait till I tell Ruth. They charged everyone a bit extra to cover the missing metal. I’ve time to reweigh one set of tools before payday. Which should I do?",
+    "choices":["Reinforcing dies","Socket punches"]
+  },
+  "sitesForWork":["bench","smith"],
+  "plans":[
+    {
+      "action":"upgrade","discount":1,
+      "confirm":{"task":"Correct the reinforcing fee for good?","line":"At Emberforge and the camp bench, Reinforce will cost 4 gold instead of 5. Later upgrades and socket fees stay as they are.","choices":["Stamp the dies","Reconsider"]},
+      "ready":"Ruth • He wanted to know whether he could have wages in coin now. I suppose he’s earned that much. I’m still buying him boots.",
+      "coda":"Cubb stamps the reinforcing dies. Save 1 gold on Reinforce at Emberforge and the camp bench.",
+      "news":"Ruth sent us the first pair of boots Cubb ever earned. She said the holes were there when she bought them."
+    },
+    {
+      "action":"socket","discount":2,
+      "confirm":{"task":"Correct the socket fee for good?","line":"Setting a socket requires Enchanting. At Emberforge and the camp bench, a full-price socket will cost 6 gold instead of 8. Any artisan discount takes its place. Upgrade fees stay as they are.","choices":["Stamp the punches","Reconsider"]},
+      "ready":"Ruth • Cubb made himself a punch with his own mark on it. A little boot. You’ll find it under the rim of every setting he weighs.",
+      "coda":"Cubb stamps the socket punches. Save 2 gold on full-price sockets at Emberforge and the camp bench.",
+      "news":"Tav’s got a little boot stamped inside his new ring. He holds it up to the light every time he tells the story."
+    }
+  ]
+}

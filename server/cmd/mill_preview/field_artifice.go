@@ -135,12 +135,20 @@ func (f *fieldSession) gearPlan(g fieldItem, action, station string) (treatment,
 		if g.Upgrade >= len(rules.Upgrades) {
 			return treatment{}, "Fully upgraded."
 		}
-		return rules.Upgrades[g.Upgrade], ""
+		t := rules.Upgrades[g.Upgrade]
+		if g.Upgrade == 0 {
+			t = f.panCost(t, action, station)
+		}
+		return t, ""
 	case "socket":
 		if g.Gem != "" {
 			return treatment{}, "Socket filled."
 		}
-		return f.artisanCost(rules.Socket[station]), ""
+		t := rules.Socket[station]
+		if bill := f.artisanCost(t); bill.Gold != t.Gold {
+			return bill, ""
+		}
+		return f.panCost(t, action, station), ""
 	case "enchant":
 		if g.Enchant != "" {
 			return treatment{}, "Already enchanted."

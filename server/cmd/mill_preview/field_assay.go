@@ -81,6 +81,15 @@ func (f *fieldSession) assayCard() *councilCard {
 			c.Question = f.tavLead()
 		}
 	}
+	if c != nil && f.detourHost == f.assay.Host && f.done("assay_tin") {
+		d := &f.secondToll.pier.pan
+		if f.done(d.Quest.ID) {
+			plan := d.Plans[f.panIndex()]
+			c.Quest, c.Clue = d.Quest.Name, plan.News+" "+plan.Coda
+		} else {
+			c.Clue += " " + d.Lead
+		}
+	}
 	return c
 }
 func (f *fieldSession) assayReply(c *councilCard, action string) {
@@ -236,7 +245,11 @@ func (f *fieldSession) assayTask(q *homelandJob, requested string) jobStep {
 			return jobStep{jobPrompt: d.Cache, mode: "recover"}
 		}
 	}
-	return f.jobFinish(q, d.Host)
+	m := f.jobFinish(q, d.Host)
+	if q == &d.Quests[2] {
+		m.Line += " " + f.secondToll.pier.pan.Lead
+	}
+	return m
 }
 
 func (f *fieldSession) assayDetail(row *journalEntry, m jobStep) {

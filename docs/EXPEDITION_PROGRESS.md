@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Sol · The Short Pan
+
+Z01.35 opens after Tav’s assay. At the [freight scales](proofs/expedition-scale-yAgqYOHa/repair.webp), swapping the loads and the pans clears Cubb. A permanent stamp saves one gold on first reinforcements or two on full-price sockets at two Vale stations. Enchanting is required for sockets. Sol and Brin with Sol took 74.7 and 75.6 simulated seconds. Checked alternate choices, reload, actual payments, blocked stations and existing artisan discounts. The plan checks 420 distinct briefs. The public level limit stays at 15.
+
 ## December 29 · Two more roads back to the Vale
 
 Kest’s [waybill](proofs/expedition-cart-xuZpHFG3/waybill.webp) opens a standing order at Pella’s cart. Solo, duo and trio checks took 37.8, 37.7 and 37.7 simulated seconds and each exchanged two gold for three supplies. Vara’s [recording](proofs/expedition-cart-xuZpHFG3/seat.webp) determines which crew rides free. Each branch took 51.9 simulated seconds, and the travel test checked 96 party landings. The browser showed both the cut recording and the signed order. F at the midway point opened Bram’s shop, while clicking Pella opened her offer. Alden’s saved arrival and reload passed. The planning exporter now skips the equipment evidence table when reading trade briefs. All 419 briefs validate, with 34 in the Vale. These are design counts only.
