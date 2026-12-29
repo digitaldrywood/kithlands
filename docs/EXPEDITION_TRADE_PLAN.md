@@ -53,6 +53,8 @@ For TR12 and TR13 test 49/50, 124/125 and 224/225 before and after reload. Journ
 
 TR10 has an extra level 12 lesson between the first cast and current reading. Elin teaches the Reed chime after a steady release at the Silver pike jetty. Verify that landing the second fish gives no credit, reloading keeps the line, the owner receives the pattern, and a healthy party keeps the chime.
 
+TR11 adds a level 11 order at Cider Row. Test both compost and an irrigated neighboring bed. The apple must yield root gold before sage can follow it on the original plot. Tess teaches seed preparation at Farming 2, with planting at Farming 3.
+
 ## Optional epic conclusions
 
 **The Kiln That Remembers** continues TR02 through the [audit’s six milestones](EXPEDITION_CLASSIC_AUDIT.md#7-crafting-that-tells-a-story). At 22 recover a lining from a shed plate or a salvage order. At 46 reopen the furnace with one personal component and two commissions. At 55 take the guardian route or assemble the heartstone from five guaranteed contract fragments. At 60 demonstrate the level-34 quench and sign a fitted sidegrade. The protective quench guards an ally after a successful interrupt. The second quench refunds part of a resource cost. Compare both against a same-band boss item on the same encounter before setting percentages.

@@ -6,6 +6,7 @@ import (
 )
 
 type sowOrder struct {
+	Rotation rotationOrder
 	tradeOrder
 	Crop, Fruit, Rescue, Swap, Grow, Clear, Share, Short, Offer string
 	Choices                                                     []struct{ Label, Benefit, Bonus string }
@@ -28,7 +29,7 @@ func (f *fieldSession) checkSow() error {
 			return fmt.Errorf("invalid kitchen crop")
 		}
 	}
-	return nil
+	return f.checkRotation()
 }
 
 func (f *fieldSession) sowPlot(crop string) (string, string) {
@@ -57,6 +58,7 @@ func (f *fieldSession) sowPlot(crop string) (string, string) {
 	return planted, free
 }
 func (f *fieldSession) appendSow(book []questDef) []questDef {
+	book = f.appendRotation(book)
 	l := &f.studiesB.sow
 	q, ok := f.tradeOrderQuest(&l.tradeOrder)
 	if q.ID == "" {

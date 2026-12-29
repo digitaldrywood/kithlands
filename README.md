@@ -62,6 +62,8 @@ On Lantern Shelf, finish the customs bell and talk to Ena at the Parcel Steps. R
 
 Ask Salka at the Rag Market about her missing bed. Look for the carving, then choose which business gets her help. At Net Row, Fia needs to know how many people can eat tonight. Blue tags mark fish owed to a buyer. Fishing 2 lets you use a spare brook trout to avoid the raider. Save a length of flax to trade at the stall once the agreement is signed.
 
+At level 11 with Farming 2, ask Tess about What follows the apple. Plant a Russet apple at Cider Row and save the root gold. Sow sage in that same bed and irrigate it. After turning in the harvest, search for “Wake a sunroot seed” at the workbench. You can plant it at Farming 3.
+
 At level 12 with Fishing 2, finish The one that got away and ask Elin for A bell in the reeds. Catch a silver pike and use the jetty again to open the fishing controls. Keep tension between 3 and 5 on three pulls, then release the second fish. Bring the news to Elin and craft a Reed chime with the first pike and the opal scale. A chime clears one disease from you or a nearby ally.
 
 If you need experience before the verdict, talk to Maud on Chain Walk after inspecting the press. Follow the torn cloth to [Lanternhook](docs/proofs/expedition-lanternhook-DM46lMEg/lanternhook.webp). Ren takes help on the eastern salt pans from level 11. You can use your own catch and gathered materials or recover stock from the work sites.

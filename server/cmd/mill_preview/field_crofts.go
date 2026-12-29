@@ -31,6 +31,9 @@ func (f *fieldSession) seedSource(id string) string {
 			hint = "First harvest at " + lane + " (" + f.hero(d.ID).Homeland + ") or buy at market."
 		}
 	}
+	if l := &f.studiesB.sow.Rotation; id == l.Seed && f.knowsPattern(l.pattern) {
+		hint += " " + l.Source
+	}
 	return hint
 }
 

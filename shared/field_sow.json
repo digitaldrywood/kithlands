@@ -1,6 +1,26 @@
 {
  "sow":"vale","areas":[],"blocks":[],"patrols":[],
  "sites":[{"id":"order_post_soup","name":"Cilla, kitchen gardener","kind":"work_order","prop":"npc","model":"Weaver","x":-38,"z":-3}],
+ "rotation":{
+  "quest":{
+   "id":"cider_row","name":"What follows the apple","npc":"farmer","level":11,"icon":"crop","partyGuide":"Solo · Farming 2",
+   "description":"Tess • See that tin on the sill? Sunroot seed, hard as gravel. My father used to wake it in apple mash with a little root gold. He’d send me back to sow sage in the very same bed. Said you could smell the cider in the leaves.",
+   "objective":"Plant Russet apple at Cider Row. Get root gold from the harvest, then grow sage there.",
+   "to":"bench","goal":2,"gold":6,"xp":38,
+   "readyLine":"Here, rub a leaf between your palms. There it is. Crush one apple with the sage, stir in the root gold and roll a seed in the mash. Try it at the workbench. If you compost the sunroot bed, you’ll have seed for next year.",
+   "returnNote":"Tell Tess what you smelled in the sage. Keep your harvest.",
+   "benefit":"Learn to wake Sunroot seeds at the workbench. Plant at Farming 3 for strong dressings and meals."
+  },
+  "recipe":"wake_sunroot","rank":2,"prior":"first_dressing","plot":"orchard","herb":"sage","seed":"sunroot",
+  "training":"Reach Farming 2 with free flax, apple or sage crops.",
+  "press":"Garden › Water. Connect all nine tiles. Save root gold and let apples ripen, or compost before watering and Ripen now.",
+  "rotate":"Plant Wild sage in the same bed at Cider Row. Connect all nine tiles in Garden › Water, then harvest.",
+  "failed":"No root gold. Try apples again with compost or choose Save root gold under Garden › Water.",
+  "retry":"Sage needs fresh apple soil and all nine channels. Grow apples at Cider Row again, then irrigate sage.",
+  "ripe":"Harvest at Cider Row when ripe.",
+  "clear":"Finish the crop at Cider Row, then harvest to clear the bed.",
+  "source":"At a workbench, wake a seed with an apple, sage and root gold."
+ },
  "quest":{
   "id":"seed_share","name":"One for the Garden","npc":"farmer","level":16,"icon":"crop","partyGuide":"Solo · Farming 3",
   "description":"Tess • The kitchen’s asked for every squash we can spare. Cilla’s got a good heart, but last time she cooked the seed squash too. Grow a crop, then show her what to save. Her kitchen’s by the Blue Kettle.",

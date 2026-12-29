@@ -256,6 +256,7 @@ func (f *fieldSession) tend(plot string) {
 		if f.LastCrop == nil {
 			f.LastCrop = map[string]string{}
 		}
+		previous := f.LastCrop[plot]
 		f.LastCrop[plot] = s.ID
 		f.give(s.ID, n)
 		xp := f.practice("Farming", 2)
@@ -280,6 +281,7 @@ func (f *fieldSession) tend(plot string) {
 			f.Progress.Message += " • +1 " + item.Name
 		}
 		f.discover("Farming", s.ID)
+		f.rotationHarvest(plot, previous, b)
 		f.sowHarvest(s.ID)
 		delete(f.Beds, plot)
 		if plot == "plot" {

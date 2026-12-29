@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · TR11 · What follows the apple
+
+Cider Row now rewards rotating irrigated sage after an apple yields root gold. The compost and neighboring crop routes both produced four Sunroot, taking 148.4 and 165.7 simulated seconds with prerequisites. The faster route cost ten additional gold. Verified [Tess’s reward and the workbench](proofs/expedition-cider-nRVaaJDH/seed.webp) in the browser, including the ingredient limit. Garden regressions and both earned seed runs passed.
+
 ## December 28 · TR10 · A bell in the reeds
 
 Elin teaches Fishing 2 heroes a level 12 disease remedy. Using the jetty again opens the active line directly. The [browser release and hand-in](proofs/expedition-reedchime-2M63ykG3/release.webp) showed all three required steady pulls, the scale entering the bag, and the return objective. The earned solo pilot learned and made the chime in 45.2 simulated seconds. It lifted 11.9 seconds of disease during combat and restored healing from 70 to 100 per hundred. Checked an unneeded use, owner credit, saved line, ordinary recast, all banks and the older fry survey.
