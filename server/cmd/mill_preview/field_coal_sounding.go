@@ -432,7 +432,15 @@ func (f *fieldSession) sowSpec(id string, s *foeSpec) {
 		s.Phases = f.secondToll.coal.Choir.cistern.Phases
 	}
 	if id == choirKeeper {
-		s.Phases = f.secondToll.coal.Choir.Phases
+		d := &f.secondToll.coal.Choir
+		switch f.Marks[choirCall] {
+		case hammerDamped:
+			s.Phases = d.Striker.hammerOff
+		case pipeDamped:
+			s.Phases = d.Striker.pipeOff
+		default:
+			s.Phases = d.Phases
+		}
 	}
 	if id == sowBoss {
 		s.Phases = f.secondToll.coal.Sounding.Phases

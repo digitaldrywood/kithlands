@@ -525,7 +525,18 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 			s = f.sightStep()
 		}
 	case 16:
-		s.Line += " " + d.Lightship.Helm
+		if n == 0 {
+			s.Line = d.Lightship.Winch.Offer
+		} else if f.Marks[lightActive] == haulCrew {
+			if e := f.foe(lightCaptain); e != nil && e.HelmCut {
+				s.Line = d.Lightship.Winch.Broken
+			} else {
+				s.Line = d.Lightship.Winch.Lead
+				s.Task = d.Lightship.Winch.Task
+			}
+		} else {
+			s.Line += " " + d.Lightship.Helm
+		}
 	case 6:
 		if n == 0 {
 			if _, guard := f.liveFoe("shoal_crab"); guard == nil {
@@ -1061,11 +1072,11 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		f.Marks[lightLens] = k + 1
 	case i == 16:
 		if n == 0 {
-			f.questItem(lightActive, 1)
+			f.Marks[lightActive] = haulCrew
 			f.revivePatrol(lightCaptain)
 			f.questItem(q.Event, 1)
 		}
-		f.Progress.Message = d.Lightship.Helm
+		f.Progress.Message = f.shoalStep(16, 1).Line
 		return
 	case i == 19 && n == 0:
 		f.Marks["tidal:relief"] = k + 1

@@ -203,7 +203,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.43 shoal_tiller | Level 19 after .42 | Read the waterline, free the rudder and recover the wedge. | 650 XP, 29 gold and a rare main hand fitted to a chosen party member’s class |
 | Z03.44 shoal_optic | Level 19 after .43 | Install the wick. Set the twin lanterns for smaller rings or more time to evade Captain Haul’s attacks. | 680 XP, 29 gold |
 | Z03.45 shoal_light | Level 19 after .44 | Choose a stencil and [face the mastiff or slinger first](proofs/expedition-crosswalk-rDOrq85x/crosswalk.webp). Align the first glass to blind the remaining guard. Sight the opposite shutter and verify the signal from the steps. | 720 XP, 29 gold |
-| Z03.46 shoal_master | Level 20 after .45 with a party | Call Captain Haul at the shutter latch and fight at the helm for a storm belt and amber. | 750 XP, 30 gold |
+| Z03.46 shoal_master | Level 20 after .45 with a party | Bait Haul’s chain over the brass wheel and dodge to break it. Watch for Vesk’s wave if the chain misses the wheel. | 750 XP, 30 gold |
 
 ### Optional work at Dry Court
 
@@ -257,7 +257,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z04.22 coal_breath | Level 18 after .21, trial only | Ride the cage below the soot line. Read the draught from the lamp flame. Optionally compare both grilles and trim the stronger draught to free Tova for one valve shift. | 585 XP, 28 gold |
 | Z04.23 coal_draw | Level 19 after .22, trial only | Repair the lamp room or drenching trough according to who got the first water. On the west route, [fit a steam filter](proofs/expedition-grate-pheRLd3o/grate.webp) with a bandage or 8 gold to stop the first dose of poison. At the lamp, [interrupt or close to two metres](proofs/expedition-oil-torch-nHpxHokX/oil-torch.webp) before the thief throws his torch. Send Tova to the foot valve for a kitchen supply or save her help for the timed crossing. | 670 XP, 31 gold |
 | Z04.24 coal_interval | Level 19 after .23, trial only | Sound both foot valves before the first note fades, use Beryl’s reed from the low valve or signal Tova to cover one end. A missed note allows a retry. | 675 XP, 31 gold |
-| Z04.25 coal_orr | Optional level 20 after .24, trial only | Challenge Orr at the fire drum. Separate before the bell and deny him a hit to break his armor. | 720 XP, 47 gold and a choice of gear |
+| Z04.25 coal_orr | Optional level 20 after .24, trial only | Wrap the hammer to stop repairs or plug the high pipe to prevent mana loss and echoes. Dodge the last roar to break the drum. | 720 XP, 47 gold and a choice of gear |
 | Z04.26 coal_roof | Level 19 after .24, trial only | Choose a crew, test the slate trolley and stop on the white stripe. Matching brake lining or an iron facing widens the stripe. An overrun resets at the yellow mark. Check the repair before leaving. | 680 XP, 36 gold |
 | Z04.27 kiln_measure | Level 20 after .26, payroll, Orr and TR02.B, trial only | Use the original pay packet to calibrate public scales for Linn. Forge a matching weight for one hero. | 0 XP, 0 gold, fitted epic off-hand |
 | Z04.28 coal_cistern | Level 19 after .26, trial only | Read the note in the dinner hamper. Dodge the siphon’s blast, hold the grate during reverse flow and haul the wagon free. | 394 XP, 24 gold and a dinner wagon with a bonus parcel for venting |

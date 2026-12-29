@@ -1607,7 +1607,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 						e.WindupCue = phase.Release
 					}
 					e.CastWarning = phase.Levy.Warning
-					if phase.WoundOnHit && unguarded && !f.kiteSnare(&e) {
+					if e.ID == choirKeeper && (f.Marks[choirCall] == hammerDamped || f.Marks[choirCall] == pipeDamped) && phase.Rebound == "" {
+						e.PriorityWarning = true
+					} else if phase.WoundOnHit && unguarded && !f.kiteSnare(&e) {
 						r := f.rules.Resonance
 						e.CastWarning = fmt.Sprintf("Unguarded hit · Healing -%d%% for %gs", r.WoundPercent, r.WoundSeconds)
 					}
@@ -1631,6 +1633,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 					break
 				}
 			}
+		}
+		if e.ID == lightCaptain && liveBlast(&e) {
+			f.winchWarning(&e)
 		}
 		if liveBlast(&e) && f.canObject(&e, e.Cast) {
 			e.CastWarning = f.secondToll.pier.objection.Warning + " " + e.CastWarning

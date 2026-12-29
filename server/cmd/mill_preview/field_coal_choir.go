@@ -11,17 +11,19 @@ import (
 )
 
 const (
-	choirPrefix = "toll_pier_choir_"
-	choirHoist  = choirPrefix + "hoist"
-	choirReturn = choirPrefix + "return"
-	choirKeeper = "choir_keeper"
-	choirThief  = "choir_snuff"
-	choirLens   = "choir:lens"
-	lensSaved   = 1
-	lensMelted  = 2
-	choirCall   = "choir:call"
-	choirUntil  = "choir:until"
-	choirRoof   = "choir:roof"
+	choirPrefix  = "toll_pier_choir_"
+	choirHoist   = choirPrefix + "hoist"
+	choirReturn  = choirPrefix + "return"
+	choirKeeper  = "choir_keeper"
+	choirThief   = "choir_snuff"
+	choirLens    = "choir:lens"
+	lensSaved    = 1
+	lensMelted   = 2
+	choirCall    = "choir:call"
+	hammerDamped = 2
+	pipeDamped   = 3
+	choirUntil   = "choir:until"
+	choirRoof    = "choir:roof"
 )
 
 type coalChoir struct {
@@ -30,7 +32,12 @@ type coalChoir struct {
 	cistern  *ashCistern
 	Hood     choirHood
 	Filter   steamFilter
-	Trolley  slateTrolley
+	Striker  struct {
+		Drain, Repair              int
+		Hammer, Pitch, Muted, Live string
+		hammerOff, pipeOff         []fieldPhase
+	}
+	Trolley slateTrolley
 
 	Choir struct {
 		fieldRect
@@ -176,6 +183,17 @@ func (f *fieldSession) checkChoir() error {
 	if len(f.rules.Levels) < 20 {
 		return nil
 	}
+	r := &d.Striker
+	if len(d.Jobs[3].Steps) != 2 || len(d.Jobs[3].Steps[0].Choices) != 2 || r.Drain < 1 || r.Drain > fieldMaxMana || r.Repair <= d.Repair || r.Repair > 100 || r.Hammer == "" || r.Pitch == "" || r.Muted == "" || r.Live == "" || d.Phases[1].Levy.Aim != "mana" {
+		return fmt.Errorf("invalid glass striker")
+	}
+	r.hammerOff = slices.Clone(d.Phases)
+	r.pipeOff = slices.Clone(d.Phases)
+	r.hammerOff[0].Levy.Warning = r.Muted
+	r.hammerOff[1].Levy.Mana = r.Drain
+	r.hammerOff[1].Levy.Warning = fmt.Sprintf(r.Live, r.Drain)
+	r.pipeOff[1].ResonateOnHit = false
+	r.pipeOff[1].Levy.Warning = r.Pitch
 	q := d.Jobs[3].Quest
 	if d.Slot == "" || q.Keepsake == nil || q.Quality < 1 || q.Quality >= len(f.economy.Rarities) || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == choirKeeper && p.Level == 20 && f.inChoir(p.point) }) {
 		return fmt.Errorf("invalid Choir keeper")
@@ -291,7 +309,15 @@ func (f *fieldSession) choirStep(i, n int) riverStep {
 			s.Task += " " + fmt.Sprintf(d.Clock, f.choirTime())
 		}
 	case 3:
-		s.Line += " " + d.Danger
+		if n == 1 {
+			switch f.Marks[choirCall] {
+			case hammerDamped:
+				s.Line = fmt.Sprintf(d.Striker.Live, d.Striker.Drain)
+			case pipeDamped:
+				s.Line = d.Striker.Hammer
+			}
+			s.Line += " " + d.Danger
+		}
 	case 4:
 		if n == 1 {
 			return f.slateStep(s)
@@ -552,11 +578,14 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 		delete(f.Marks, choirUntil)
 	case i == 3:
 		if n == 0 {
-			f.questItem(choirCall, 1)
+			if verb != "0:0" && verb != "0:1" {
+				return
+			}
+			f.questItem(choirCall, hammerDamped+k)
 			f.revivePatrol(choirKeeper)
 			f.questItem(q.Event, 1)
 		}
-		f.Progress.Message = d.Danger
+		f.Progress.Message = f.choirStep(i, 1).Line
 		return
 	case i == 4 && n == 0:
 		f.questItem(choirRoof, k+1)
@@ -606,7 +635,15 @@ func (f *fieldSession) choirImpact(e *foeState, cast string, caught int) {
 	}
 	d := &f.secondToll.coal.Choir
 	if cast == d.Phases[0].Name && caught > 0 {
-		amount := min(e.MaxHP-e.HP, e.MaxHP*d.Repair*caught/100)
+		rate := d.Repair
+		switch f.Marks[choirCall] {
+		case hammerDamped:
+			f.Progress.Message = d.Striker.Muted
+			return
+		case pipeDamped:
+			rate = d.Striker.Repair
+		}
+		amount := min(e.MaxHP-e.HP, e.MaxHP*rate*caught/100)
 		e.HP += amount
 		f.Progress.Message = fmt.Sprintf(d.Heal, amount)
 	} else if cast == d.Phases[2].Name && caught == 0 {

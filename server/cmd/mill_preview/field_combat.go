@@ -918,6 +918,7 @@ func (f *fieldSession) healValue(source, target, amount int, balance *talentFrac
 func (e *foeState) disengage() {
 	e.TauntUntil = 0
 	e.BraceSpent = false
+	e.HelmCut = false
 	e.Muster = ""
 	e.Trial = nil
 	e.Drill = ""
@@ -1497,9 +1498,14 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 		} else if native != nil {
 			f.finishNative(e, native, cast, caught, damage)
+		} else if e.ID == lightCaptain && rebound && f.winchPull(e, cast, center, radius, exposed, false) {
+			return
 		} else if rebound && exposed > 0 {
 			f.aftershock(e, center)
 		} else if !echo && ((resonant && caught >= 2) || (resonateOnHit && exposed >= 2)) {
+			if e.ID == choirKeeper && f.Marks[choirCall] == pipeDamped && cast == f.secondToll.coal.Choir.Phases[1].Name {
+				return
+			}
 			f.aftershock(e, e.point)
 			if drained > 0 {
 				f.Progress.Message += fmt.Sprintf(" • %.0f mana lost", drained)
@@ -1656,6 +1662,9 @@ func (f *fieldSession) stopCast(e *foeState) string {
 	if e.Remaining > 0 {
 		stopped = e.Cast
 		f.tollInterrupt(e)
+		if e.ID == lightCaptain {
+			f.winchPull(e, stopped, point{e.AOEX, e.AOEZ}, e.Radius, 0, true)
+		}
 		if trap := f.bracedTraps[e.ID]; trap != nil && stopped == trap.Opener.Name && strings.HasPrefix(e.ID, "load_") {
 			e.BraceSpent = true
 		}

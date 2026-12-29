@@ -8,6 +8,13 @@ import (
 )
 
 func (f *fieldSession) markLevy(e *foeState, phase fieldPhase, victim int) {
+	if e.HelmCut && e.ID == lightCaptain && phase.Name == f.secondToll.shoals.Lightship.Phases[0].Name {
+		w := f.secondToll.shoals.Lightship.Winch
+		e.Stun = phase.Windup
+		f.Progress.Message = w.Broken
+		f.events = append(f.events, fieldEvent{Actor: e.ID, Target: e.ID, Kind: "technique", Label: w.Credit, StoppedCast: phase.Name})
+		return
+	}
 	center := e.point
 	warning := phase.Levy.Warning
 	if phase.Levy.Aim != "self" {

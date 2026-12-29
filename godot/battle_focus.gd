@@ -751,10 +751,11 @@ static func draw_notice(hud, warning: String = "") -> void:
 	var font: Font = hud.font
 	var prompt := impact_prompt(hud)
 	var text: String = warning if prompt or warning else hud.toast
+	var priority_warning: bool = not warning.is_empty() and hud.foe.get("priority_warning", false) and hud.foe.get("remaining", 0.) > hud.age
 	var other := incoming_cast(hud)
 	if other:
 		text = "%s  ·  %ss" % [other.cast, hud.BAR.countdown(other.remaining - hud.age)]
-	elif prompt and hud.foe.get("rebound_target", ""):
+	elif prompt and not priority_warning and hud.foe.get("rebound_target", ""):
 		text = "If hit, Aftershock targets %s" % hud.foe.rebound_target
 	var clear: bool = (
 		(hud.cleared_circle or hud.foe.get("opening_clear", false))
@@ -765,11 +766,12 @@ static func draw_notice(hud, warning: String = "") -> void:
 		text = ""
 	elif not other and not prompt and covered_strike(hud.foe, hud.age):
 		prompt = "Guarded  ·  Damage reduced"
-		for skill in hud.skills:
-			if skill.get("id") == "interrupt" and skill.get("learned", false):
-				prompt = "Guarded  ·  Save %s" % skill.name
-				break
-		text = "Move clear to avoid damage"
+		if not priority_warning:
+			for skill in hud.skills:
+				if skill.get("id") == "interrupt" and skill.get("learned", false):
+					prompt = "Guarded  ·  Save %s" % skill.name
+					break
+			text = "Move clear to avoid damage"
 	elif clear:
 		prompt = clear_instruction(hud.foe, warning, hud.info.get("enemies", []), hud.age)
 		text = "" if prompt == warning else warning
@@ -794,10 +796,10 @@ static func draw_notice(hud, warning: String = "") -> void:
 		widest = maxf(widest, font.get_string_size(parts[0], HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x)
 		prompt = parts[1]
 	var action_rows := 0 if caption else lines.size()
-	var limit := 5 if caption else 3
+	var limit := 5 if caption or priority_warning else 3
 	while text and lines.size() < limit:
 		var pair: PackedStringArray = hud._lines(text, width, pt)
-		if action_rows > 0 and lines.size() == 2 and pair[1]:
+		if action_rows > 0 and lines.size() == limit - 1 and pair[1]:
 			lines.resize(action_rows)
 			break
 		var line := pair[0] if lines.size() < limit - 1 else text

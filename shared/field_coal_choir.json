@@ -55,7 +55,7 @@
  ],
  "phases":[
   {"name":"Hammer stroke","release":"howl","levy":{"aim":"threat","warning":"Step clear. Each party member caught repairs Orr’s armour."},"threshold":100,"power":8,"impact":13,"frequency":3,"radius":3.21,"interval":1.96,"windup":2.4,"woundOnHit":true},
-  {"name":"Choir pitch","release":"vent","levy":{"aim":"mana","warning":"Move off the healer. Two hits cause a second blast."},"threshold":65,"power":8,"impact":14,"frequency":3,"radius":3.79,"interval":1.99,"windup":2.66,"resonateOnHit":true},
+  {"name":"Choir pitch","release":"vent","levy":{"aim":"mana","warning":"Spread out. Two hits cause a second blast."},"threshold":65,"power":8,"impact":14,"frequency":3,"radius":3.79,"interval":1.99,"windup":2.66,"resonateOnHit":true},
   {"name":"Kiln roar","release":"vent","levy":{"aim":"self","warning":"Clear the floor to split the fire drum. Stay out for the echo."},"threshold":32,"power":9,"impact":15,"frequency":2,"radius":4.25,"interval":2.07,"windup":2.58,"rebound":"Falling slate"}
  ],
  "slot":"neck","prize":"crystal","repair":2,"shatter":7,"seconds":38,
@@ -130,7 +130,14 @@
  "switch":["The pickers got the slate. They’ll have the roof on before it rains.","The cage crew got the slate. They can run the hoist in the rain now."],
  "homeLead":"The Soot cage is just northwest of me. Pick ‘Ride to the Tip Yard’ to go straight back.",
  "clock":"You have %d seconds to reach the opposite end.","expired":"The valve has sprung back. Start again at the first pipe.",
- "danger":"Keep your distance from the healer. A clean dodge on the last roar breaks the fire drum.","heal":"Orr repairs %d armour.","crack":"Orr loses %d health to a broken drum.",
+ "striker":{
+  "drain":30,"repair":4,
+  "hammer":"The pipe is plugged. Spread out for Hammer stroke. Each hit repairs Orr’s armour.",
+  "pitch":"Pipe plugged. No echo or mana loss. Dodge the blast.",
+  "muted":"Hammer wrapped. No repairs. Step clear to avoid a wound.",
+  "live":"Spread out. Dodge or block to save %d mana. Two hits cause an echo."
+ },
+ "danger":"The pitch follows whoever has the most mana. A clean dodge on the last roar breaks the fire drum.","heal":"Orr repairs %d armour.","crack":"Orr loses %d health to a broken drum.",
  "jobs":[
   {"quest":{"id":"coal_breath","level":18,"name":"Which way the flame leans","npc":"coal_beryl","xp":585,"gold":28,"icon":"gem",
     "description":"Beryl • My brother Pell went down to mend the Choir. He’s sent a lamp up twice, both times cold. Take the cage beside the threshold. If his lamp dies at the mouth we need to get the crew out.",
@@ -168,7 +175,7 @@
     "returnNote":"Return Orr’s hammers to Pell.","benefit":"Optional group fight. Recover a glassworker’s necklace and loot two crystals.",
     "keepsake":{"name":"The answering key","icon":"charm","affixes":["Oak","Heron"]}},
     "steps":[
-     {"site":"toll_pier_choir_bell","task":"Gather a party at the glass striker south of Pell.","line":"The striker wakes the last stoker. He waits at the fire drum further south.","choices":["Call Orr"]},
+     {"site":"toll_pier_choir_bell","task":"Gather a party at the glass striker south of Pell.","line":"Pell left one strip of felt. Wrap the hammer to stop Orr repairing his armour, or plug the high pipe to stop Choir pitch echoing and draining your mana.","choices":["Wrap the hammer · Call Orr","Plug the pipe · Call Orr"]},
      {"site":"toll_pier_choir_drum","task":"Defeat Orr at the fire drum south of the striker.","line":"Hammer blows repair his armour for each target caught. Spread out.","choices":["Study the drum"]}]},
   {"quest":{"id":"coal_roof","level":19,"name":"The last load of slate","npc":"choir_pell","xp":680,"gold":36,"icon":"bag",
     "description":"Pell • Every slate on that wagon is sound. There’s enough for one roof. Send it to the pickers’ dormitory or the main cage. Test the brakes with the iron weights first. I’ve only got the one wagon.",

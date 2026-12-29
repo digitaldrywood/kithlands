@@ -385,6 +385,8 @@ type fieldMember struct {
 }
 
 type fieldEnemy struct {
+	PriorityWarning bool `json:"priority_warning,omitempty"`
+
 	OpenerTravel  float64 `json:"opener_travel,omitempty"`
 	ImpactSlots   int     `json:"impact_slots,omitempty"`
 	ExposedSlots  int     `json:"exposed_slots,omitempty"`
@@ -645,6 +647,7 @@ type fieldFrame struct {
 
 type foeState struct {
 	TauntUntil  float64       `json:"taunt_until,omitempty"`
+	HelmCut     bool          `json:"helm_cut,omitempty"`
 	BraceSpent  bool          `json:"brace_spent,omitempty"`
 	Muster      string        `json:"muster,omitempty"`
 	Trial       *eliteAttempt `json:"trial,omitempty"`

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Break the chain or silence the pipe
+
+Haul’s wheel rewards a timed dodge. A miss exposes the farthest hero to Vesk. Orr lets the party suppress either repairs or the mana drain and echo. Existing fights keep their prior rules. TestCaptainWinch, TestEarnedCaptainWheel, TestEarnedTowWarning, TestOrrStriker, TestEarnedOrrStriker, TestTrialCopyLegacy and TestMacTrialExclusion passed. Browser inspection covered both wheel states, the follow-up target and both choir casts. See docs/proofs/expedition-helm-se3ufnsB/helm.webp and docs/proofs/expedition-striker-vXlA8u3y/striker.webp. The trial stays at 20 and the public cap stays at 15.
+
 ## December 29 · Fit party rewards before handing them over
 
 The reward panel suggests an eligible hero with fewer pieces worn when either reward improves the same stat. The player still chooses the wearer. TestBandQuestFits covered 38 combinations. TestPilotRingSuggestion and TestFitReceipt passed. Both earned suggested routes retained four fitted rewards after reload. See docs/proofs/expedition-fitting-IvOfSHFN/fitting.webp for the browser view of the belt offer.

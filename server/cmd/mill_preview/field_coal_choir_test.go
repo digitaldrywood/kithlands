@@ -105,6 +105,14 @@ func pilotChoirWithDraw(p *pilgrimage, dir string, valve int, boss bool, shift i
 				break
 			}
 			choice := s.Correct
+			if i == 3 && n == 0 {
+				choice = c.f.choirSupply()
+				if out := os.Getenv("KITHLANDS_ORR_PROOF"); out != "" {
+					c.visit(s.Site)
+					c.t.Setenv("KITHLANDS_YARD_PROOF", out)
+					yardProof(c.t, c.f, fmt.Sprintf("striker-%d-%d.json", choice, c.f.Progress.XP))
+				}
+			}
 			if i == 2 && c.f.Marks[leafBlank] == leafReed && shift != 2 {
 				if n == 1 {
 					c.visit(s.Site)
@@ -556,5 +564,125 @@ func checkWestCondense(t *testing.T, dir, path, name, mode string) {
 	}
 	if mode == "handoff" && c.patrolStops[opener] == 0 {
 		t.Fatal("missed interrupt")
+	}
+}
+
+func TestOrrStriker(t *testing.T) {
+	dir := trialBandDir(t)
+	for _, mode := range []int{1, hammerDamped, pipeDamped} {
+		t.Run(fmt.Sprint(mode), func(t *testing.T) {
+			p := choirPilot(t, dir, true)
+			f := p.f
+			d := &f.secondToll.coal.Choir
+			for _, j := range d.Jobs[:3] {
+				f.questItem("done:"+j.Quest.ID, 1)
+			}
+			q := d.Jobs[3].Quest
+			f.questItem("accepted:"+q.ID, 1)
+			site := d.Jobs[3].Steps[0].Site
+			f.warpInFormation(f.place(site).point)
+			if mode == 1 {
+				f.questItem(choirCall, 1)
+				f.questItem(q.Event, 1)
+				f.revivePatrol(choirKeeper)
+			} else {
+				f.kilnChoirReply(site, "0:2")
+				if f.Marks[choirCall] != 0 {
+					t.Fatal("unknown tone called Orr")
+				}
+				f.kilnChoirReply(site, fmt.Sprintf("0:%d", mode-hammerDamped))
+				f.kilnChoirReply(site, "0:0")
+			}
+			trialCheckpoint(p, dir)
+			f = p.f
+			d = &f.secondToll.coal.Choir
+			i, e := f.liveFoe(choirKeeper)
+			if e == nil || f.Marks[choirCall] != mode || f.progress(q) != 1 {
+				t.Fatal("lost striker choice", f.Marks[choirCall], f.progress(q))
+			}
+			e.HP = e.MaxHP / 2
+			initial := e.HP
+			f.choirImpact(e, d.Phases[0].Name, 2)
+			want := d.Repair
+			if mode == hammerDamped {
+				want = 0
+			} else if mode == pipeDamped {
+				want = d.Striker.Repair
+			}
+			if e.HP-initial != e.MaxHP*want*2/100 {
+				t.Fatal("wrong repair", e.HP-initial)
+			}
+			f.warpInFormation(e.point)
+			e.Chasing = true
+			for j := range f.Progress.Size {
+				f.Mana[j] = 40
+				f.Members[j] = e.point
+			}
+			f.Mana[striker] = 100
+			f.Members[striker].X += 1
+			phase := f.combatSpec(e.fieldEnemy).Phases[1]
+			f.markLevy(e, phase, tank)
+			if e.AOEX != f.Members[striker].X {
+				t.Fatal("missed richest mana target")
+			}
+			if cue := f.frame(false).Enemies[i]; cue.PriorityWarning != (mode != 1) || cue.CastWarning != phase.Levy.Warning {
+				t.Fatal("lost pitch warning", cue.CastWarning)
+			}
+			f.advanceFoe(i, phase.Windup)
+			drain := 0
+			if mode == hammerDamped {
+				drain = d.Striker.Drain
+			}
+			if f.Mana[striker] != 100-float64(drain) || e.Aftershock != (mode != pipeDamped) {
+				t.Fatalf("mana %.1f echo %t", f.Mana[striker], e.Aftershock)
+			}
+		})
+	}
+}
+
+func TestEarnedOrrStriker(t *testing.T) {
+	path := os.Getenv("KITHLANDS_GLASS_STRIKER")
+	if path == "" {
+		t.Skip("requires three earned heroes at the glass striker")
+	}
+	dir := trialBandDir(t)
+	for choice, label := range []string{"hammer", "pipe"} {
+		t.Run(label, func(t *testing.T) {
+			p, save := earnedDrillFrom(t, dir, path, "orr-"+label)
+			c := p.campaign
+			d := &c.f.secondToll.coal.Choir
+			q := d.Jobs[3].Quest
+			if c.f.Progress.Size != 3 || !c.f.done(q.After) || c.f.progress(q) != 0 || c.f.Marks[choirCall] != 0 {
+				t.Fatal("wrong striker save")
+			}
+			site := d.Jobs[3].Steps[0].Site
+			pierChoice(c, site, fmt.Sprintf(":0:%d", choice))
+			trialCheckpoint(p, dir)
+			c.input(fieldCommand{Formation: "spread"})
+			e := c.f.foe(choirKeeper)
+			if e == nil {
+				t.Fatal("no keeper")
+			}
+			c.input(fieldCommand{Go: true, point: c.f.place(d.Jobs[3].Steps[1].Site).point})
+			for k := 0; k < 60 && e.dist(c.f.anchor()) > 12 && !c.v.Combat; k++ {
+				c.turn("")
+			}
+			c.turn("engage:" + choirKeeper)
+			c.pressure = &partyPressure{}
+			seen := map[string]bool{}
+			for n := 0; n < 750 && c.wipes == 0 && c.f.Marks[choirCall] != 0; n++ {
+				for i, phase := range d.Phases[:2] {
+					if e.Cast == phase.Name && liveBlast(e) && !seen[phase.Name] {
+						seen[phase.Name] = true
+						save(fmt.Sprintf("note-%d", i))
+					}
+				}
+				c.fight()
+			}
+			if c.wipes != 0 || c.f.Marks[choirCall] != 0 || e.LootID == "" || c.f.progress(q) != q.Goal || len(seen) == 0 {
+				t.Fatal("lost encounter", c.wipes, e.HP, c.f.progress(q), seen)
+			}
+			t.Logf("Orr %s heard %v, low %d%% damage %d healing %d", label, seen, c.low, c.pressure.damage, c.pressure.heal)
+		})
 	}
 }
