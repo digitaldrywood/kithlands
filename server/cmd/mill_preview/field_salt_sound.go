@@ -214,6 +214,9 @@ func (f *fieldSession) soundCard(site fieldSite, c *councilCard, add func(string
 		s.Choices = s.Choices[:1]
 	}
 	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
+	if i == 1 && n == 0 && f.Progress.HP[f.Leader]*2 < f.member(f.Progress, f.Leader).MaxHP {
+		c.Clue = d.Flight.Hurt
+	}
 	if f.Marks["retry:"+s.Site] != 0 && s.Retry != "" {
 		c.Question = s.Retry
 	}

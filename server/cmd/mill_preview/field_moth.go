@@ -13,13 +13,13 @@ const (
 )
 
 type soundFlight struct {
-	Shades             []mothShade
-	Radius, Warning    float64
-	Fork               riverStep
-	Perches            []riverStep
-	Ends               []string
-	Lead, Change, Look string
-	warnings           [3][]fieldPhase
+	Shades                   []mothShade
+	Radius, Warning          float64
+	Fork                     riverStep
+	Perches                  []riverStep
+	Ends                     []string
+	Lead, Change, Look, Hurt string
+	warnings                 [3][]fieldPhase
 }
 
 type mothShade struct {
@@ -39,7 +39,7 @@ type soundMothView struct {
 func (f *fieldSession) checkMothFlight() error {
 	d := &f.secondToll.sound
 	l := &d.Flight
-	if len(l.Shades) != 3 || l.Radius <= 0 || l.Warning <= 0 || l.Fork.Site != d.Jobs[0].Steps[1].Site || len(l.Fork.Choices) != 2 || len(l.Perches) != 2 || len(l.Ends) != 2 || slices.Contains(l.Ends, "") || l.Lead == "" || l.Change == "" || l.Look == "" {
+	if len(l.Shades) != 3 || l.Radius <= 0 || l.Warning <= 0 || l.Fork.Site != d.Jobs[0].Steps[1].Site || len(l.Fork.Choices) != 2 || len(l.Perches) != 2 || len(l.Ends) != 2 || slices.Contains(l.Ends, "") || l.Lead == "" || l.Change == "" || l.Look == "" || l.Hurt == "" {
 		return fmt.Errorf("invalid lantern flight")
 	}
 	prev := f.place(d.Jobs[1].Safe.Site).point

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -100,6 +101,37 @@ func pilotMothFlight(p *pilgrimage, route int, save func(string)) {
 	}
 	if c.f.Marks[mothPerch] != route || c.f.Marks[mothFlight] != 0 || c.v.Moth == nil || c.v.Moth.Perch != route || c.f.count(d.Bait) != stock || c.f.Gold != gold || c.f.Progress.XP != xp || c.f.progress(q) != q.Goal {
 		c.fail("wrong perch or duplicate reward")
+	}
+}
+
+func TestMothAtMast(t *testing.T) {
+	f := mountCompany(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[12] - f.Progress.XP)
+	f.rest(&f.Progress)
+	d := &f.secondToll.sound
+	q := d.Jobs[1].Quest
+	s := d.Jobs[1].Steps[0]
+	f.questItem("done:salt_gate", 1)
+	f.questItem("accepted:"+q.ID, 1)
+	site := f.place(s.Site)
+	f.warpInFormation(site.point)
+	f.Progress.HP[healer] = 1
+	card := f.pierCard(site)
+	if card == nil || card.Clue != s.Line || len(card.Replies) != 2 {
+		t.Fatal("healthy leader lost the route choice")
+	}
+	f.Leader = healer
+	f = reloadOrders(t, f)
+	hp, stock := f.Progress.HP, f.count(d.Provisions[0])
+	warning := f.pierCard(site)
+	if warning == nil || warning.Clue != d.Flight.Hurt || !slices.Equal(warning.Replies, card.Replies) || hp != f.Progress.HP || stock != f.count(d.Provisions[0]) {
+		t.Fatal("mast warning changed the offer or supplies")
+	}
+	f.soundReply(site.ID, "0:1")
+	back := f.pierCard(site)
+	if f.progress(q) != 1 || back == nil || back.Clue != s.Line || len(back.Replies) != 1 {
+		t.Fatal("lost the option to return inland")
 	}
 }
 

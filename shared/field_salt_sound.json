@@ -120,6 +120,7 @@
  },
  "flight":{
   "radius":2.1,"warning":0.35,
+  "hurt":"You’re below half health. Eat a meal from your bags before the hunt, or send the jar inland to avoid the fight.",
   "shades":[
    {"x":-13,"z":813,"name":"Gate shadow","hint":"Walk east through the north ring, under the gate beam."},
    {"x":1,"z":819,"name":"Stair shadow","hint":"Cross to the south ring at the foot of the steps."},

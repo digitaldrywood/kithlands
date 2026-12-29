@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Warn injured leaders before the reef hunt
+
+At [the pilot’s mast](proofs/expedition-reef-4ewU0gQW/rations.webp), leaders below half health get a reminder to eat from their bags or use the inland route. At 32/102 health the earned solo replay died after 15.4 simulated seconds. Waiting 10 seconds first only restored 4 health and still lost. Eating a ration for those same 10 seconds brought health to 93 and the active replay won in 28.5 seconds. An idle replay still lost. TestMothAtMast and TestMothFlight passed. Verified the choice in Chromium. Combat and normal dialogue are unchanged.
+
 ## December 29 · Hold Vale materials through the Old Mill approach
 
 Reuse 35 already prepared programs instead of 15 for up to 30 seconds. Across four cold browser runs, the 4.6 second mounted crossing had 10 and 12 frames above 50 ms before the change and 7 and 6 afterward. P95 went from 49 and 56 ms to 38 and 40 ms. The worst frame was still 95 ms. The archive and startup program count did not grow. The GPU process used 8–16 MiB more after the crossing. All 20 shader tests passed. Verified saved Chromium arrival and reload.
