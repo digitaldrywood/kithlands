@@ -1465,7 +1465,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 				guarded := f.guarded(j) && f.shieldCoversImpact(&e)
 				member := &frame.Party[j]
 				nextHit := e.Remaining <= impactTick(member.Impact)+impactTolerance
-				if !guarded || (nextHit && (member.ImpactLethal || member.ChainLethal)) || member.lethalAt == impactTick(e.Remaining) {
+				if !guarded || f.kiteSnare(&e) || (nextHit && (member.ImpactLethal || member.ChainLethal)) || member.lethalAt == impactTick(e.Remaining) {
 					slots |= 1 << j
 					unguarded = unguarded || !guarded
 					name := f.impactName(j)
@@ -1533,7 +1533,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 						e.WindupCue = phase.Release
 					}
 					e.CastWarning = phase.Levy.Warning
-					if phase.WoundOnHit && unguarded {
+					if phase.WoundOnHit && unguarded && !f.kiteSnare(&e) {
 						r := f.rules.Resonance
 						e.CastWarning = fmt.Sprintf("Unguarded hit · Healing -%d%% for %gs", r.WoundPercent, r.WoundSeconds)
 					}

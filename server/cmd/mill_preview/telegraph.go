@@ -345,6 +345,7 @@ func (next impactNotice) precedes(current impactNotice, slot int, selected bool)
 func (f *fieldSession) forecast(frame *fieldFrame) {
 
 	var sequence impactParty
+	var snared bool
 	for _, e := range f.orderedBlasts() {
 		deadline := impactTick(e.Remaining)
 		for j, damage := range sequence.blast(f, e, f.Shield) {
@@ -359,6 +360,9 @@ func (f *fieldSession) forecast(frame *fieldFrame) {
 			if m.Impact == 0 {
 				m.Impact = e.Remaining
 				m.ImpactDuration = e.Duration
+				if j == f.Leader {
+					snared = f.kiteSnare(e)
+				}
 				m.ImpactGuarded = guarded
 			}
 			if deadline <= impactTick(m.Impact)+impactTolerance {
@@ -378,7 +382,7 @@ func (f *fieldSession) forecast(frame *fieldFrame) {
 			m.ImpactTotal = total
 			m.ChainLethal = !m.ImpactLethal && m.ImpactTotal >= f.Progress.HP[j]
 		}
-		if j == f.Leader && (!m.ImpactGuarded || m.ImpactLethal || m.ChainLethal) {
+		if j == f.Leader && (!m.ImpactGuarded || m.ImpactLethal || m.ChainLethal || snared) {
 			m.DodgeExit = f.dodgeExit(m.Impact)
 		}
 	}

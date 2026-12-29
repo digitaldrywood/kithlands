@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · W03 · The loose line
+
+[Folded wings warns the leader](proofs/expedition-salka-CMpI4rUl/snare.webp) to move even when protected. Guarding still absorbs damage, but the line costs 30 mana. All twelve equipped controls ran. The short-streamer damage leader fell to 36% health standing still and 78% while responding. The healer ended with 83.2 versus 100 mana. Both staged trios won, though the long-streamer party lost two allies and the short-streamer party dipped to 9%. Those tests are distinct from the equipped 19.8-second victory with no downs. This optional fight remains under review.
+
 ## December 28 · Z05.27–29 · A bed on the books
 
 Salka’s [bedpost and eventual storefront](proofs/expedition-salka-CMpI4rUl/outcomes.webp) change with the choices at Swallow Row and the Rag Market. The four trial runs took 90.6–96.3 simulated seconds with 824 XP, 49 gold and one fight. The first assignment took 30.3–33.0 seconds and required no kill. An older equipped trio saved before the new chain earned both outcomes in separate runs. Both counters kept their prices after reload and rejected stale purchases.

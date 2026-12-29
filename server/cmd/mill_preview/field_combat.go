@@ -1287,6 +1287,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if spec.RepeatWound && !echo {
 			previous, e.ExposedLast = e.ExposedLast, 0
 		}
+		snare := f.kiteSnare(e)
 		caught, exposed, damage := 0, 0, 0
 		var drained float64
 		dodged, blocked := e.Marked, uint8(0)
@@ -1319,7 +1320,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				if f.applyHit(e, j, spec.Power+e.Level+phase.Power+bonusPower, true, cast, depth) {
 					return
 				}
-				if levy.Mana > 0 && blocked&(1<<j) == 0 && hp > f.Progress.HP[j] {
+				if levy.Mana > 0 && (snare || blocked&(1<<j) == 0 && hp > f.Progress.HP[j]) {
 					if e.ID == pressScribe && f.Marks[inkWash] != 0 {
 						delete(f.Marks, inkWash)
 						f.dirty = true
@@ -1350,7 +1351,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				f.Progress.Message = cast + " • Party clear"
 			case drained > 0:
 				f.Progress.Message = fmt.Sprintf("%s • %.0f mana lost", cast, drained)
-			case levy.Mana > 0 && blocked != 0:
+			case levy.Mana > 0 && blocked != 0 && !snare:
 				f.Progress.Message = cast + " • Drain blocked"
 			default:
 				f.Progress.Message = fmt.Sprintf("%s • %d hit", cast, caught)

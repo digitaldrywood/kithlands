@@ -26,7 +26,7 @@ func (f *fieldSession) checkKite() error {
 	d := &f.secondToll.shelf
 	k := &d.Kite
 	q := d.Jobs[kiteHunt].Quest
-	if len(k.Phases) != 3 || len(d.Jobs[kiteMimic].Reverse) != 1 || k.Delay <= 0 || k.Narrow <= 0 || k.Narrow >= k.Phases[1].Radius || f.material(k.Gift).ID == "" || k.Slot == "" || q.Keepsake == nil || len(q.Keepsake.Affixes) != 2 || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) {
+	if len(k.Phases) != 3 || k.Phases[1].Levy.Aim != "leader" || k.Phases[1].Levy.Mana <= 0 || len(d.Jobs[kiteMimic].Reverse) != 1 || k.Delay <= 0 || k.Narrow <= 0 || k.Narrow >= k.Phases[1].Radius || f.material(k.Gift).ID == "" || k.Slot == "" || q.Keepsake == nil || len(q.Keepsake.Affixes) != 2 || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) {
 		return fmt.Errorf("missing kite lines")
 	}
 	if !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
@@ -66,6 +66,11 @@ func (f *fieldSession) prepareKite() {
 		}
 	}
 }
+func (f *fieldSession) kiteSnare(e *foeState) bool {
+	phases := f.secondToll.shelf.Kite.Phases
+	return e.ID == kiteBoss && len(phases) > 1 && e.Cast == phases[1].Name
+}
+
 func (f *fieldSession) kiteSpec(id string, s *foeSpec) {
 	if id != kiteBoss {
 		return
