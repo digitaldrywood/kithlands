@@ -24,6 +24,8 @@ type husbandryBook struct {
 	Rotation       int
 }
 type lineRun struct {
+	Survey                             bool `json:"survey,omitempty"`
+	GlassUsed                          bool `json:"glass_used,omitempty"`
 	Turn, Offset, Step, Tension, Marks int
 	Lesson                             string `json:",omitempty"`
 }
@@ -91,7 +93,7 @@ func (f *fieldSession) hook(site string) {
 	if lesson == "" {
 		lesson = f.currentLine(site)
 	}
-	f.Lines[site] = lineRun{Turn: n, Offset: offset, Tension: 4, Lesson: lesson}
+	f.Lines[site] = lineRun{Turn: n, Offset: offset, Tension: 4, Lesson: lesson, Survey: f.frySurvey(site)}
 	f.Progress.Message += " • Second bite · Garden / Fish"
 }
 
@@ -118,6 +120,13 @@ func (f *fieldSession) drawLine(id string, turn int, op string) {
 		}
 		r.Turn = f.nextFarmTurn()
 		r.Step++
+		if (r.Tension <= 0 || r.Tension >= 8) && !r.GlassUsed && f.fryBank() == id {
+			r.Tension = min(7, max(1, r.Tension))
+			r.GlassUsed = true
+			f.Lines[id] = r
+			f.Progress.Message = f.secondToll.pier.fry.Used
+			return
+		}
 		if r.Tension <= 0 || r.Tension >= 8 {
 			delete(f.Lines, id)
 			f.Progress.Message = "The fish slipped away. Your first catch is safe."
@@ -150,6 +159,9 @@ func (f *fieldSession) drawLine(id string, turn int, op string) {
 		}
 	default:
 		return
+	}
+	if r.Survey && f.frySurvey(id) {
+		f.recordFry(id, op)
 	}
 	delete(f.Lines, id)
 	f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: id, Kind: "gather"})
@@ -287,6 +299,7 @@ func (f *fieldSession) husbandryFrame(v *fieldFrame) {
 				c.First = fmt.Sprintf("Reel +2   (to %d)", r.Tension+c.Pull+2)
 				c.Second = fmt.Sprintf("Ease −2   (to %d)", r.Tension+c.Pull-2)
 				c.Detail = fmt.Sprintf("Keep tension between 1 and 7. Reach the middle (3–5) on %d pulls for an opal scale on release.", w.Marks)
+				f.fryGuide(id, r, &c)
 			} else {
 				c.First = fmt.Sprintf("Land ×%d", w.Land)
 				c.Second = "Release"

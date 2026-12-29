@@ -93,7 +93,18 @@ func (f *fieldSession) conchJobs() homelandJobs {
 
 func (f *fieldSession) conchPin(id string) bool            { return f.conchJobs().canPin(id) }
 func (f *fieldSession) conchHosts(hosts map[string]string) { f.conchJobs().hosts(hosts) }
-func (f *fieldSession) conchCard() *councilCard            { return f.conchJobs().card() }
+func (f *fieldSession) conchCard() *councilCard {
+	c := f.conchJobs().card()
+	if c != nil && f.detourHost == f.conch.Host && f.done("conch_crabs") {
+		d := &f.secondToll.pier.fry
+		c.Question = d.Lead
+		if f.done(d.Quest.ID) {
+			plan := d.Banks[f.fryPlan()]
+			c.Quest, c.Question, c.Clue = d.Quest.Name, plan.News, plan.Coda
+		}
+	}
+	return c
+}
 func (f *fieldSession) conchReply(c *councilCard, action string) {
 	f.conchJobs().reply(c, action, f.advanceConch)
 }
@@ -264,7 +275,11 @@ func (f *fieldSession) conchTask(q *homelandJob, requested string) jobStep {
 			return jobStep{jobPrompt: d.Grate, mode: "seal"}
 		}
 	}
-	return f.jobFinish(q, d.Host)
+	m := f.jobFinish(q, d.Host)
+	if q.ID == "conch_crabs" {
+		m.Line += " " + f.secondToll.pier.fry.Lead
+	}
+	return m
 }
 
 func (f *fieldSession) conchDetail(row *journalEntry, m jobStep) {

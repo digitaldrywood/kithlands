@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Fenn · A window under water
+
+Ansel sends a founder or a recruited Fenn to compare trout at two fishing spots. [Cinn’s choice and both nursery locations](proofs/expedition-nursery-VVrzVbm7/nursery.webp) were checked in the browser. Three glass tubes mark the protected water. Each cast there forgives one bad pull on the second bite, with no extra reward for using it.
+
+TestFryReturn covered three histories with no downs, a protected mistake, a save and reload, and an ordinary catch. TestFryGuard, both homeland paths, fishing lessons, line slips, regional hosts and the current order passed. Z01.31 brings the catalog to 364 briefs. Another 293 regional briefs are still unassigned.
+
 ## December 28 · First Aid · A Long Night for Rue
 
 After Ollie’s rescue, Tess offers two cases at the hayloft. [Trade, both patients and the manual](proofs/expedition-hayloft-W8ksTfSk/hayloft.webp) were checked in a private browser trial. The basket count and complete exchange button now fit together. The six exchanges share a company limit and leave Dovie’s harvest clock untouched. A wrong choice or interrupted treatment keeps the dressing. The reward teaches Expert at 125 or supplies two extra wraps if the hero already has the manual or training.

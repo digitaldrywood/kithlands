@@ -442,6 +442,33 @@ func passage(route: String) -> void:
 		_pipe_lamps[key].visible = key == route
 
 
+func fry_window(bank: String, wood: Material) -> MeshInstance3D:
+	var rack := MeshInstance3D.new()
+	var c := Carving.new(bank)
+	for x in [-.43, .43]:
+		var foot := Vector3(x, 0., 0.)
+		c.beam(foot - Vector3.UP * .38, foot + Vector3.UP * 1.17, .061, OAK)
+		c.beam(foot + Vector3.UP * .87, foot + Vector3.UP * 1.04, .074, ROPE)
+		for i in 5:
+			var knot := foot + Vector3.UP * (.08 + .12 * i)
+			c.rope(knot, knot + Vector3(.32 * signf(x), -.03, .5), .038, .013, ROPE)
+	c.beam(Vector3(-.58, .96, 0.), Vector3(.58, .96, 0.), .063, EDGE)
+	c.beam(Vector3(-.76, .06, .5), Vector3(.76, .06, .5), .046, OAK)
+	for i in 3:
+		var base := Vector3((i - 1) * .26, .07, 0.)
+		c.beam(base, base + Vector3.UP * .69, .108, "469faa", .093, 12)
+		c.beam(base + Vector3(0., .08, .105), base + Vector3(0., .63, .095), .016, "bbf1de")
+		for y in [.04, .64]:
+			var band: Vector3 = base + Vector3.UP * y
+			c.beam(band, band + Vector3.UP * .05, .123, "cc9149", .123, 12)
+		c.beam(base + Vector3.UP * .7, base + Vector3.UP * .89, .019, ROPE)
+	rack.mesh = c.finish()
+	rack.material_override = wood
+	rack.visibility_range_end = 32.
+	rack.hide()
+	return rack
+
+
 func _flowers(c, white: bool) -> void:
 	var tint := "fff8dd" if white else "709dff"
 	var lower := "f3cd7f" if white else "393784"

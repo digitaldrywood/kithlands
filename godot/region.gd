@@ -168,6 +168,7 @@ var story_bounds := {}
 var _trial_dials: MultiMeshInstance3D
 var _gear_board := ""
 var harvest: Dictionary = {}
+var _fry_windows := {}
 var _apiary: Node3D
 var _pasture: Node3D
 var quarry_cart: RefCounted
@@ -1364,6 +1365,8 @@ func refresh(data: Dictionary) -> void:
 	_river_watch.lease(data.get("willowbank", ""))
 	_river_watch.bloom(data.get("honeyhill", ""))
 	_river_watch.passage(data.get("knock_route", ""))
+	for bank in _fry_windows:
+		_fry_windows[bank].visible = bank == data.get("fry_bank", "")
 	_river_watch.warmth(data.get("culvert", ""), int(data.get("vent_mask", 0)))
 	nursery.refresh(data.get("nursery", {}), still_apparatus)
 	cliff_market.refresh(data.get("roost", {}), still_apparatus)
@@ -2355,6 +2358,11 @@ func add_fishing_pool(id: String, bank: Vector3) -> Vector3:
 	pool.visibility_range_end = 28
 	add_child(pool)
 	harvest[id] = pool
+	if id in ["millrace", "crossing"]:
+		var window := _river_watch.fry_window(id, materials.Wood)
+		window.position = Vector3(bank.x * .55, at.y, at.z - .91)
+		add_child(window)
+		_fry_windows[id] = window
 	return at
 
 

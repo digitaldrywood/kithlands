@@ -1,0 +1,45 @@
+{
+  "fry_glass":"vale","areas":[],"blocks":[],"patrols":[],
+  "sites":[{"id":"toll_pier_fry_keeper","name":"Cinn, net keeper","kind":"toll","prop":"npc","model":"Courier","x":-4.5,"z":-39.1}],
+  "quest":{
+    "id":"fry_glass","name":"A window under water","npc":"pier_medic","level":3,"xp":20,"icon":"fish",
+    "description":"Ansel • Pip’s sent a whole crate of glass for the ferry. I nearly wrote to tell him he’d forgotten the bottoms. Then I saw a little trout swim through one. Cinn’s losing fry to the wheel and the bridge nets. Find out how they get in.",
+    "benefit":"Choose one bank for Pip’s nursery. It saves one bad pull on each second bite there.",
+    "returnNote":"Report to Ansel, the ship’s medic on the second pier."
+  },
+  "lead":"At level 3, ask Ansel on the second pier south of the Old Mill what he made of my nursery windows.",
+  "wait":"The wheel turns and a hundred silver tails disappear. Ansel sent off for help.",
+  "banks":[
+    {
+      "site":"millrace",
+      "task":"Fish for brook trout by the Old Mill. Finish the second bite in Garden › Fish.",
+      "observation":["In the net a school of fry circles the white seam. They pass through the loose mesh.","The trout darts through the loose mesh. A silver trail of fry follows it."],
+      "sign":{"site":"toll_pier_fry_keeper","task":"Set the glass at the Old Mill for good?","line":"Most of the fry here have never felt the current. The tubes will take them past the wheel. At the brook trout pool they’ll catch your line once per second bite. The brown trout pool will keep its old nets.","choices":["Protect the millrace","Hear both sites again"]},
+      "ready":"Ansel • I showed the miller how to look through the glass. He’s been lying flat on the boards counting fish for an hour. Somebody fetch him a cushion.",
+      "coda":"Pip’s tubes protect the brook trout at the Old Mill. One bad pull per second bite stops at tension 1 or 7.",
+      "news":"Ansel sent word the miller’s given the first six fry names. How’s he going to tell them apart?"
+    },
+    {
+      "site":"crossing",
+      "task":"Fish for brown trout at Pilgrim’s Crossing. Finish the second bite in Garden › Fish.",
+      "observation":["A tight knot of fry presses against the red corks. The net bulges. None gets through.","The trout slides under the corks. The fry turn back. The mesh here is too tight."],
+      "sign":{"site":"toll_pier_fry_keeper","task":"Set the glass at Pilgrim’s Crossing for good?","line":"The bridge nets are tight enough to hold a pin. The glass will let the fry out. At the brown trout pool it’ll catch your line once per second bite. The brook trout pool will keep its old nets.","choices":["Protect the crossing","Hear both sites again"]},
+      "ready":"Ansel • Cinn sent me a bottle with a little fish drawn on the label. Said it was the only way she could catch one small enough to show me now.",
+      "coda":"Pip’s tubes protect the brown trout at Pilgrim’s Crossing. One bad pull per second bite stops at tension 1 or 7.",
+      "news":"Cinn’s sketched the glass run under the bridge. My niece has her finger on a little fish halfway through. She says he’s going to school."
+    }
+  ],
+  "inLine":"Garden › Fish · Stay by the pool. Reel or ease to keep tension at 1–7. Land or release to inspect the fry.",
+  "refill":"Fish again here in %d s. Keep tension between 1 and 7.",
+  "compare":{"site":"toll_pier_fry_keeper","task":"Compare both shoals with Cinn, north of the west end of Pilgrim’s Crossing.","choices":["Only the mill fry got through","Only the bridge fry got through","Both shoals got through"],"retry":"Look at the mesh. A full-grown trout can dive under it. The fry have to swim through."},
+  "tests":[
+    {"line":"A corked bottle and an open tube bear the same spiral. Which will give the fry a way past the nets?","choices":["Push the cork in tighter","Leave both rims open"],"correct":1,"retry":"A fish has to come out the far end."},
+    {"line":"You can read two ridges on one tube in the dark. The other is open at both ends. Which one stays on Ansel’s shelf?","choices":["The one with two ridges","The open one"],"retry":"Kes marked every dose with two strokes. The nursery glass needs no medicine."},
+    {"line":"One piece of glass stays violet in sea spray. The other is clear and open at both ends. Which one goes back to the dispensary?","choices":["The clear run","The violet bottle"],"correct":1,"retry":"Reef mint keeps its colour in salt and chalk. That was the ferry crew’s choice for medicine."}
+  ],
+  "choice":{"site":"toll_pier_fry_keeper","task":"Choose which shoal gets the glass run.","line":"The mill fry slip through and end up in the wheel. Up here they can’t get out of the net. Pip sent enough glass for one unbroken run. Which end do we start at?","choices":["See the mill plan","See the crossing plan"]},
+  "leave":"Goodbye",
+  "safe":"Glass run · One bad pull is protected.",
+  "used":"Glass run caught the line. No more protection this cast.",
+  "caught":"Glass catch · %d"
+}
