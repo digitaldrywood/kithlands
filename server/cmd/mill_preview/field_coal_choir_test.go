@@ -256,3 +256,47 @@ func TestKilnChoirWipe(t *testing.T) {
 		})
 	}
 }
+
+func TestOilThiefSolo(t *testing.T) {
+	dir := trialBandDir(t)
+	for _, hero := range []string{"rook:flame", "alden:cleave"} {
+		t.Run(hero, func(t *testing.T) {
+			g := testGame(t)
+			g.chooseFounder = true
+			f, err := g.newField(dir, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, dodgeWarnings: true, patrolCasts: map[string]int{}}
+			c.tick("create:" + hero + ":Dana")
+			if c.v.Creating || f.Progress.Size != 1 {
+				t.Fatal("expected solo founder")
+			}
+			f.openSchool()
+			i, e := f.liveFoe("choir_snuff")
+			if e == nil {
+				t.Fatal("missing Oil thief")
+			}
+			patrol := f.currentPatrol(i)
+			if patrol.Opener == nil || patrol.Opener.VolleyBeyond != 2 || patrol.FollowUp == nil || patrol.FollowUp.Windup < 2 {
+				t.Fatal("missing close counter or torch warning")
+			}
+			f.awardXP(f.rules.Levels[e.Level-1] - f.Progress.XP)
+			f.rest(&f.Progress)
+			f.warpInFormation(e.add(point{X: -9}))
+			c.v = f.frame(false)
+			start := f.Progress.HP[0]
+			c.turn("engage:" + e.ID)
+			for c.ticks < 500 && c.wipes == 0 && e.HP > 0 {
+				c.fight()
+			}
+			t.Logf("Oil thief %.1fs HP %d to %d, low %d%%, counters %d, casts %v", float64(c.combat)/10, start, f.Progress.HP[0], c.low, c.counters, c.patrolCasts)
+			if c.patrolCasts[patrol.Opener.Name] != 1 || (c.patrolCasts[patrol.FollowUp.Name] == 1) != (hero == "rook:flame") {
+				t.Fatal("unexpected torch sequence", c.patrolCasts)
+			}
+			if c.kills != 1 || c.wipes != 0 || e.HP > 0 {
+				t.Fatal("failed to defeat thief")
+			}
+		})
+	}
+}

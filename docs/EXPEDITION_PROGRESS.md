@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z04.23 · Cut off the oil thief
+
+After spilling oil, the thief can throw a torch at the farthest target within seven metres. Close within two metres or interrupt to stop the throw. The back line can also move or guard. In staged level 19 solo checks, Flame Rook saw both attacks and survived at 36% minimum. Alden stopped the follow-up and reached 30% minimum. TestOilThiefSolo, TestKilnChoir and both TestKilnChoirWipe cases passed. On the earned trio, automatic companions moved and had more time to heal, improving the idle finish from 60 to 98 of 143 HP. The encounter offers a counter but idle party difficulty remains open. See docs/proofs/expedition-oil-torch-nHpxHokX for both paused warnings.
+
 ## December 29 · Cod’s End · Break the brace
 
 The level 17 Hull Splitter now answers concentrated attacks with a splinter volley. Interrupt, dodge or spread before it lands. The pitch timer still starts after fighting. Earned trio minimum health was 19% standing still, 80% reacting or spreading and 100% interrupting. Solo was 43% standing still and 74% reacting. No downs in those six replays. The first combined run lost its temporary replay inputs during a sparse checkout change. Recreated both earned inputs outside the worktree. All six TestKeelReplay controls and TestKeelThreatCounter passed on rerun. TestKeelRoute, TestShoalPressure and TestShoalCrossings passed in the first run. Browser inspection of paused warnings is in docs/proofs/expedition-split-keel-bJ8VcYGS. No new level made public.
