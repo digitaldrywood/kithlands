@@ -1,0 +1,120 @@
+package main
+
+import (
+	"fmt"
+	"math"
+	"slices"
+)
+
+const (
+	basinWrap      = 6
+	basinBoat      = 7
+	basinRelief    = 8
+	basinFirst     = "basin:first"
+	basinFamily    = "basin:family"
+	basinPassenger = "basin:passenger"
+	basinRescued   = "basin:rescued"
+	basinLaunch    = basinPrefix + "launch"
+)
+
+type basinBoatRule struct {
+	Skill                      int
+	Skip, Ride, Launch         string
+	Current, Helpers, Shelters []string
+	Winding, Tow               float64
+}
+
+func (f *fieldSession) checkReedboat() error {
+	d := &f.secondToll.basin
+	b := &d.Boat
+	m := &d.Basin
+	if b.Skill <= 0 || b.Winding <= 0 || b.Winding >= 4 || b.Tow <= 0 || b.Tow > b.Winding || b.Skip == "" || b.Ride == "" || b.Launch == "" || len(b.Current) != 2 || len(b.Helpers) != 2 || len(b.Shelters) != 2 || slices.Contains(slices.Concat(b.Current, b.Helpers, b.Shelters), "") {
+		return fmt.Errorf("incomplete reedboat instructions")
+	}
+	if len(m.Ferry) != 2 || len(m.Snags) != 2 || f.onReedboat(f.place(basinLaunch).point) || !f.onReedboat(f.reedboatLanding()) {
+		return fmt.Errorf("invalid reedboat launch")
+	}
+	for _, r := range m.Ferry {
+		if !slices.Contains(f.world.Areas, r) || !m.inside(r.point) {
+			return fmt.Errorf("invalid reedboat arm")
+		}
+	}
+	for i, r := range m.Snags {
+		target := f.place(basinPrefix + []string{"westfloat", "eastfloat"}[i]).point
+		if !slices.Contains(f.world.Blocks, r) || !m.Ferry[1].inside(r.point) || !f.onReedboat(target) || len(f.mesh.route(f.reedboatLanding(), target)) == 0 {
+			return fmt.Errorf("unreachable reedboat family")
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) onReedboat(at point) bool {
+	for _, r := range f.secondToll.basin.Basin.Ferry {
+		if r.inside(at) {
+			return true
+		}
+	}
+	return false
+}
+
+func (f *fieldSession) reedboatLanding() point {
+	return f.place(basinLaunch).point.add(point{Z: 3})
+}
+
+func (f *fieldSession) reedboatSpeed(speed float64) float64 {
+	b := &f.secondToll.basin.Boat
+	d := f.direction
+	if d == (point{}) && len(f.path) > 0 {
+		d = f.path[0].sub(f.anchor())
+	}
+	if d.X == 0 {
+		return speed
+	}
+	drift := float64(f.basinFlow().Current) * b.Winding
+	if d.X < 0 {
+		drift = -drift
+	}
+	if drift < 0 && f.Marks[basinRescued] != 0 {
+		drift += b.Tow
+	}
+	return speed + drift*math.Abs(d.X)/d.dist(point{})
+}
+
+func (f *fieldSession) seatReedboat() {
+	f.rider = ""
+	f.posts = nil
+	ahead := f.Facing
+	if ahead == (point{}) {
+		ahead = point{Z: 1}
+	}
+	cross := point{-ahead.Z, ahead.X}
+	a := f.anchor()
+	for rank := 1; rank < f.Progress.Size; rank++ {
+		i := (f.Leader + rank) % f.Progress.Size
+		wing := cross.mul(.66 * float64(2*rank-3))
+		seat := a
+		for _, offset := range []point{wing.add(ahead.mul(-.85)), wing, ahead.mul(-.85), wing.add(ahead.mul(.85)), wing.mul(-1)} {
+			p := a.add(offset)
+			if f.onReedboat(p) && f.mesh.clear(a, p) && (rank == 1 || f.Members[(f.Leader+1)%f.Progress.Size].dist(p) > .4) {
+				seat = p
+				break
+			}
+		}
+		f.Members[i] = seat
+	}
+}
+
+func (f *fieldSession) basinLanding(i int) {
+	if i == basinRelief {
+		f.Marks[basinFamily] = 3 - f.Marks[basinRescued]
+	}
+	f.warp(f.reedboatLanding())
+	f.Facing = point{Z: 1}
+	f.seatReedboat()
+}
+
+func (f *fieldSession) basinFamilyBack() {
+	f.Marks[basinRescued] |= f.Marks[basinPassenger]
+	delete(f.Marks, basinPassenger)
+	f.warpInFormation(f.place(basinLaunch).point)
+}

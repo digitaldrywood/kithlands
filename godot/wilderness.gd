@@ -18,6 +18,8 @@ var _tern_lights := {}
 var coal_fire: Node3D
 var rescue_props := []
 var rig_scarf: MeshInstance3D
+var boat_lead: Node3D
+var _boat := preload("res://reedboat.gd").new()
 var _basin := preload("res://wild_basin.gd").new()
 var _shelf := preload("res://wild_shelf.gd").new()
 var _wood := preload("res://wild_wood.gd").new()
@@ -70,6 +72,9 @@ func _blend(z: float) -> float:
 
 func _elevation(p: Vector2, shore: float, bank: float) -> float:
 	if _world.has("basin") and _rectangle(_world.basin).has_point(p):
+		for lane in _world.basin.get("ferry", []):
+			if _rectangle(lane).has_point(p):
+				return -1.
 		for bridge in _world.basin.bridges:
 			if _rectangle(bridge).has_point(p):
 				return -1.
@@ -280,6 +285,8 @@ func _initialize_land() -> void:
 	for block in _world.blocks:
 		if not block.get("wild") or block.get("delta"):
 			continue
+		if block.get("house") == "RaftSnag":
+			continue
 		if block.has("hunt"):
 			evidence.workshop(self, block)
 			scatter.append(_rectangle(block).grow(.4))
@@ -334,6 +341,9 @@ func _station(site: Dictionary) -> void:
 		if site.prop != "Rune":
 			place("Rune", site.x, site.z - .57, .52, 0., .02)
 		lamp(site.x, site.z, Color("ffcb77"), 1.72, 1.48)
+		return
+	if site.id == "toll_pier_basin_launch":
+		_boat.mooring(self, site)
 		return
 	if site.id.begins_with("toll_pier_basin_") and site.prop == "Planks":
 		_basin.place(self, site)
@@ -409,6 +419,9 @@ func _station(site: Dictionary) -> void:
 			"model": site.get("model", "Trader" if site.kind == "merchant" else "Warden")
 		}
 		residents.populate(site.race, [actor], [])
+		if site.id in ["toll_pier_basin_westfloat", "toll_pier_basin_eastfloat"]:
+			_boat.mooring(self, site)
+			return
 		if site.id in ["wood_berna", "shelf_tomas"]:
 			_whale_bench(site, 1 if site.id == "wood_berna" else 2)
 		if site.kind == "merchant":
@@ -715,6 +728,10 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 	if _world.has("basin") and _rectangle(_world.basin).has_point(p):
 		if _basin.routes.is_empty():
 			_basin.prepare(self, _world.basin)
+			if _world.basin.has("ferry"):
+				_boat.build(self, _world.basin)
+		if is_instance_valid(boat_lead):
+			_boat.follow(_progress.get("basin", {}), boat_lead, get_process_delta_time())
 		_basin.update(_progress.get("basin", {}), get_process_delta_time())
 	if not _sunwash and _world.has("sunwash") and point.z >= WorldPacks.sunwash_entry(_world.sunwash):
 		_sunwash = preload("res://sunwash.gd").new()

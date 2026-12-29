@@ -111,6 +111,7 @@ var phase := 0.0
 var down := false
 var loot_id := ""
 var loot_lift := 0.
+var boating := false
 var motion := 0.0
 var badge := preload("res://field_sign.gd").Caption.new()
 var ring := MeshInstance3D.new()
@@ -1069,7 +1070,7 @@ func _process(dt: float) -> void:
 	var travel := position - origin
 	travel.y = 0.
 	var speed := travel.length() / maxf(dt, .001)
-	var weight := smoothstep(.045, .94 if hostile else 1.6, speed)
+	var weight := 0. if boating else smoothstep(.045, .94 if hostile else 1.6, speed)
 	motion = lerpf(motion, weight, 1. - exp(-dt * (17. if weight > motion else 11.)))
 	var working := false
 	var work_turn := false

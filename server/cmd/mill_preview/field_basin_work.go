@@ -53,6 +53,12 @@ func (f *fieldSession) basinCard(site fieldSite, c *councilCard, add func(string
 	}
 	c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
 	switch {
+	case i == basinWrap && n == 0 && f.secondarySkill("First Aid") >= d.Boat.Skill:
+		add("liner", d.Boat.Skip)
+	case i == basinBoat && n == 0:
+		c.Clue = s.Line + " " + d.Boat.Launch + " " + d.Boat.Current[f.basinFlow().Pulse]
+	case i == basinRelief && n == 0:
+		c.Clue = d.Boat.Helpers[f.shoalIndex(basinRescued)] + " " + d.Boat.Launch
 	case i == basinGrist && n == 0:
 		c.Clue = d.Mill.Flour[f.basinGrind()]
 	case i == basinTide && n == 2:
@@ -125,6 +131,11 @@ func (f *fieldSession) basinReply(site, verb string) {
 		f.Progress.Message = f.basinStep(i, n).Task
 		return
 	}
+	if i == basinWrap && n == 0 && verb == "liner" && f.secondarySkill("First Aid") >= d.Boat.Skill {
+		f.questItem(q.Event, 2)
+		f.Progress.Message = f.basinStep(i, 2).Task
+		return
+	}
 	if i == basinTide && n == 2 && verb == "switch" {
 		f.Marks[basinTrial] = 3 - f.Marks[basinDrive]
 		f.Marks[q.Event]--
@@ -169,12 +180,25 @@ func (f *fieldSession) basinReply(site, verb string) {
 			f.revivePatrol(basinWeirjaw)
 		case i == basinBounty && n == 1 && f.Marks[basinTrap] != 2:
 			return
+		case (i == basinBoat || i == basinRelief) && n == 0:
+			if i == basinBoat {
+				f.Marks[basinFamily] = k + 1
+				f.Marks[basinFirst] = k + 1
+			}
+			f.basinLanding(i)
 		case k != s.Correct:
 			f.Marks["retry:"+site] = 1
 			f.detourHost = site
 			f.dirty = true
 			f.Progress.Message = s.Retry
 			return
+		case (i == basinBoat || i == basinRelief) && n == 1:
+			f.Marks[basinPassenger] = f.Marks[basinFamily]
+		case (i == basinBoat || i == basinRelief) && n == 2:
+			if f.Marks[basinPassenger] != f.Marks[basinFamily] {
+				return
+			}
+			f.basinFamilyBack()
 		case i == 1 && n == 1 && f.Marks[basinChoice] == 1:
 			f.Marks[basinMercy] = 1
 			f.prepareSaltCeasefire()

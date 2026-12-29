@@ -131,13 +131,16 @@ func pilotBasin(p *pilgrimage, dir, label string, side, fight int, earned bool) 
 			if c.f.foe(basinWeirjaw) != nil || c.f.Marks[basinTrap] != 0 {
 				c.fail("uninvited Weirjaw")
 			}
-			break
+			continue
 		}
 		if i == basinGrist {
 			save("orven", q.NPC)
 		}
 		c.acceptQuest(q.ID)
 		for n := range j.Steps {
+			if i == basinWrap && n == 1 && c.f.progress(q) == 2 {
+				continue
+			}
 			s := c.f.basinStep(i, n)
 			mintGuide(p, q.ID, s.Site, true)
 			if i == 0 && n == 1 && side == 1 {
@@ -145,6 +148,27 @@ func pilotBasin(p *pilgrimage, dir, label string, side, fight int, earned bool) 
 			}
 			press := func(k int) { pierChoice(c, s.Site, fmt.Sprintf(":%d:%d:%d", i, n, k)) }
 			switch {
+			case i == basinWrap && n == 0:
+				save("vaska", q.NPC)
+				if !earned && side == 1 {
+					c.f.saveTraining("First Aid", tradeTraining{Skill: 25, Cap: 75})
+				}
+				if c.f.secondarySkill("First Aid") >= c.f.secondToll.basin.Boat.Skill {
+					pierChoice(c, s.Site, ":liner")
+					trialCheckpoint(p, dir)
+					if c.f.progress(q) != 2 {
+						c.fail("failed First Aid shortcut")
+					}
+					continue
+				}
+				c.visit(s.Site)
+				c.turn("reply:toll:" + s.Site + ":liner")
+				if c.f.progress(q) != 0 {
+					c.fail("untrained shortcut")
+				}
+				press(0)
+			case i == basinBoat || i == basinRelief:
+				pilotBoat(p, dir, label, i, n, side, s, press)
 			case i == basinGrist && n == 0:
 				save("weigh", s.Site)
 				press(0)

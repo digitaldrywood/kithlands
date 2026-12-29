@@ -21,7 +21,7 @@ func frontierBands(t *testing.T) []frontierBand {
 	bands := []frontierBand{
 		{name: "wood", file: "field_walking_wood.json", levels: []int{20, 20, 20, 21, 21, 22, 22, 23, 20, 21, 22, 23, 24, 20, 21, 24, 25, 24, 25, 26, 28, 24, 25, 26, 27, 29, 21, 22, 23, 23}},
 		{name: "shelf", file: "field_shelf.json", levels: []int{20, 20, 20, 21, 22, 23, 24, 25, 20, 21, 22, 23, 25, 21, 22, 24, 26, 26, 27, 28, 30, 26, 27, 28, 29, 30, 22, 22, 23, 23}},
-		{name: "basin", file: "field_basin.json", levels: []int{24, 24, 24, 25, 25, 26}},
+		{name: "basin", file: "field_basin.json", levels: []int{24, 24, 24, 25, 25, 26, 25, 25, 26}},
 	}
 	for i := range bands {
 		b := &bands[i]
@@ -42,8 +42,11 @@ func frontierBands(t *testing.T) []frontierBand {
 			if !strings.HasPrefix(q.ID, b.name+"_") || q.Level != 20 || q.XP < 1 || q.Gold < 1 {
 				t.Fatal("review trial baseline", q.ID)
 			}
-			branch := k == 8 || k == 13 || k == 17 || k == 21 || k == 26 || k == 29
-			if branch {
+			branch := b.name != "basin" && (k == 8 || k == 13 || k == 17 || k == 21 || k == 26 || k == 29)
+			if q.ID == "basin_wrap" {
+				branch = true
+				prev = "basin_tide"
+			} else if branch {
 				prior := 2
 				if b.name == "wood" {
 					prior = 1

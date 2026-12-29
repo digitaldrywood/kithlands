@@ -302,3 +302,6 @@ The house cart at Saltglass Reach opens in the private level 20 trial. Wenna’s
 | Z07.04 basin_grist | Level 20 after .03, trial only | Feel the mill shake with Orven, collect the last grind and choose the baking method that suits the flour. | 335 XP, 19 gold |
 | Z07.05 basin_tide | Level 20 after .04, trial only | Test canvas or sluice, float the trough in the marsh and choose a drive for the night shift. | 425 XP, 25 gold |
 | Z07.06 basin_jaw | Level 20 after .05, optional party hunt in trial | Pull the sunken winch, survive three attacks from the Weirjaw and return the handle. | 810 XP, 39 gold and Doss’s line gloves |
+| Z07.07 basin_wrap | Level 20 after .05, trial only | Help Vaska rig a sling. A trained medic can fold the oilskin liner. | 345 XP, 19 gold |
+| Z07.08 basin_boat | Level 20 after .07, trial only | Steer past the snags to either float and bring one passenger back to the slip. | 380 XP, 24 gold |
+| Z07.09 basin_relief | Level 20 after .08, trial only | Use help from the first household to rescue the other passenger against the current. | 425 XP, 26 gold |

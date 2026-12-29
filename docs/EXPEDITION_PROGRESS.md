@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Z07.07–09 · Split Slough
+
+Vaska sends the crew to bring both families back. Either passenger can go first. The first household helps pull against the current for the second crossing. [Raft, passenger and slip](proofs/expedition-slough-QCB21AIf/rescue.webp) show the west arm and the widened landing. TestReedboat checked entering on horseback, refusing remounts on water, reloading, clicking through the lanes and riding again ashore. TestEarnedBasin took 712.2 and 721.6 simulated seconds across the nine handoffs including Weirjaw. Staged solo routes skipping the hunt took 522.3 and 586.1 seconds. TestFrontierBandSupply now projects 15,768 XP from 52 available turn-ins, twelve short of 26. Total projected deficits before 30 are 9,990 solo and 8,135 trio. No cap increase. The planner checks 395 briefs.
+
 ## December 28 · Hartwood hive crossing
 
 The [direct route at Hind’s Rest](proofs/expedition-hive-MgkL3LXs/hive.webp) brings a bat into the Hive Raider fight. TestHindHiveCrossing reached the fawn and returned on the southern path with no pulls, then confirmed both enemies and Wax drop on the direct road. A single earned trio replay fell to 38% instead of 86% on the direct road. The unattended group wiped. Four TestPilotJourney classes and the separate first party crossing passed. The deployed Mac and browser builds include the linked patrol, Cora’s fireclasp, the blue flask and six private Basin jobs. The Alden browser load measured 49.1 FPS cold and 48.6 on reload. A 59.5 ms frame remains on reload. The native headless pilot covered creation, arrival, first quest and save reload.

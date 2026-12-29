@@ -36,6 +36,9 @@ func (f *fieldSession) walkLeader(dt float64) {
 	a := f.anchor()
 	next := a
 	speed := f.moveSpeed(f.Leader)
+	if f.onReedboat(a) {
+		speed = f.reedboatSpeed(speed)
+	}
 	if f.direction != (point{}) {
 		next = f.walkPastHost(a, f.travelMesh().slide(a, f.direction.mul(dt*speed)))
 	} else if len(f.path) > 0 {
@@ -57,6 +60,10 @@ func (f *fieldSession) move(dt float64) {
 	f.escort(dt)
 	f.lockTick(dt)
 	f.walkLeader(dt)
+	if f.onReedboat(f.anchor()) {
+		f.seatReedboat()
+		return
+	}
 	if f.ReturningGrace > 0 && f.direction == (point{}) && len(f.path) == 0 {
 		return
 	}

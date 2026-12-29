@@ -66,6 +66,9 @@ func (f *fieldSession) ridingGround() bool {
 		return false
 	}
 	p := f.anchor()
+	if f.onReedboat(p) {
+		return false
+	}
 	return f.wild.Wilderness.inside(p) || slices.ContainsFunc(f.vale, func(area fieldRect) bool { return area.inside(p) })
 }
 
@@ -84,6 +87,8 @@ func (f *fieldSession) mountCard(vendor string, combat bool) *mountCard {
 		blocked = "Leave combat first."
 	case f.gathering != "" || f.channeling(f.Leader):
 		blocked = "Finish your action first."
+	case f.onReedboat(f.anchor()):
+		blocked = f.secondToll.basin.Boat.Ride
 	case !f.ridingGround():
 		blocked = "Ride in the Vale or wilderness."
 	}

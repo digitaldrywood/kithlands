@@ -1787,6 +1787,7 @@ func receive(data: Dictionary) -> void:
 				entity, selected, dist, focus, selected and not hostile and link.sent_movement, rescue_focus
 			)
 			if not hostile:
+				actors[entity.id].boating = data.get("basin", {}).get("boating", false)
 				actors[entity.id].facade_stowed = not data.combat and Actor.facade_stow(
 					point(entity), region._hall, region._workshop
 				)
@@ -2980,6 +2981,8 @@ func _follow_party(dt: float) -> void:
 			council.speaker.listener = visitor_face
 			var eyes: MeshInstance3D = council.speaker.eyes
 			actor.bones.speaker = eyes.to_global(eyes.get_aabb().get_center())
+		if wilderness:
+			wilderness.boat_lead = actor
 		for land in _lands:
 			land.follow(center, visitors)
 	weather.motes.position = center + Vector3.UP
