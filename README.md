@@ -90,6 +90,8 @@ At the dry dock in the level 20 trial, Aster needs [a reading from each side of 
 
 In the private level 20 trial, return to Ysra after lighting the channel or hiding the families. [Recover the filter or build a bypass](docs/proofs/expedition-shelf-branch-Dsn5NCEz/shelf-branch.webp) with one spare iron and one spare flax. The shellback can follow its stamp with a brine wash when two party members attack. Interrupt it or get clear. [The pump you connect](docs/proofs/expedition-shelf-water-oJsSZYxP/shelf-water.webp) sells spring water for one gold a bottle.
 
+At level 15 in Coal Orchard, finish the water allocation and bring two iron to the engine tool rack. Smiths can [use a crystal for a cloak or buy silver for shoulder guards](docs/proofs/expedition-assay-PM5NYQcG/assay.webp). Check the Brass scales for the 18 gold silver lot. Press K at the tool rack and choose Here to see forge recipes.
+
 In the private level 20 trial, bring two iron to Kite Island. After **Eleven clicks**, a blacksmith can recover amber from a spare seal at the bond booth. Check which end of the pin has a rim before you strike it. Take the iron to the capstan forge for a blade, or spend the amber too for a fitted off-hand at Blacksmithing rank 2.
 
 In the private level 20 trial, either Saltglass customs decision opens two more routes. Take the house cart to Swallow Row to save the cottages or move them across the cut. At Lantern Shelf, take two bearings before you trust the light. Your decision at the quay changes which crossing you can use later. The public build still caps characters at 15.

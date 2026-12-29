@@ -240,7 +240,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z04.05 coal_prime | Level 15 after .04 | Use the beam engine to draw exactly five marks of water. | 182 XP, 16 gold |
 | Z04.06 coal_lining | Level 15 after .05 | Fit the last handle to a rake or shovel and clear the nursery grate or clay pit. | 213 XP, 19 gold |
 | Z04.07 coal_backburn | Level 15 after .06 | Soak the downwind hedge and burn toward the wet line. | 193 XP, 17 gold |
-| Z04.08 coal_water | Level 15 after .07 | Decide who gets the first water. Post an order for pike or compresses. Both crews sell rations and water after turn-in. | 215 XP, 22 gold |
+| Z04.08 coal_water | Level 15 after .07 | Decide who gets the first water. Post an order for pike or compresses. Both crews sell rations and water after turn-in. Smiths can [weigh silver or keep their gold](proofs/expedition-assay-PM5NYQcG/assay.webp) and forge at the engine tool rack. | 215 XP, 22 gold |
 | Z04.09 coal_foldcount | Level 14 after .02 | Look for the missing kid’s cord on three gates in Slate Meadow. | 185 XP, 13 gold |
 | Z04.10 coal_hoof | Level 14 after .09 | Use Gwen’s cast of Pip’s hoof to separate his tracks from the rest of the herd. | 186 XP, 15 gold |
 | Z04.11 coal_call | Level 14 after .10 | Borrow the whistle, follow the tune on the milk pail and coax Pip down. | 195 XP, 14 gold |

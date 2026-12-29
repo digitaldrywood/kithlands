@@ -181,6 +181,9 @@ func (f *fieldSession) checkCoalArrival() error {
 			return fmt.Errorf("missing orchard supply %s", id)
 		}
 	}
+	if err := f.checkCoalAssay(); err != nil {
+		return err
+	}
 	for _, w := range d.Spill.Wares {
 		if f.material(w.Item).ID == "" || w.Price <= f.material(w.Item).Value {
 			return fmt.Errorf("invalid Shift kitchen offer %s", w.Item)
@@ -399,6 +402,10 @@ func (f *fieldSession) coalCard(site fieldSite, c *councilCard, add func(string,
 			add("out", d.Out)
 		}
 		return c
+	case coalScales:
+		if f.done("coal_water") {
+			return f.coalAssayCard(c, add)
+		}
 	case coalHome:
 		c.Clue = d.Back
 		add("back", d.Back)
@@ -460,6 +467,10 @@ func (f *fieldSession) coalReply(site, verb string) {
 	}
 	if strings.HasPrefix(site, flockPrefix) {
 		f.flockReply(site, verb)
+		return
+	}
+	if site == coalScales && strings.HasPrefix(verb, "assay:") {
+		f.coalAssayReply(verb)
 		return
 	}
 	if site == coalStall && f.done("coal_water") && strings.HasPrefix(verb, "buy:") {

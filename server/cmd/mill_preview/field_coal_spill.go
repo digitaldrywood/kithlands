@@ -8,13 +8,22 @@ import (
 )
 
 const (
-	coalLevel = "coal:level"
-	coalTool  = "coal:tool"
-	coalWater = "coal:water"
-	coalStall = coalPrefix + "leat_stall"
+	coalLevel  = "coal:level"
+	coalTool   = "coal:tool"
+	coalWater  = "coal:water"
+	coalStall  = coalPrefix + "leat_stall"
+	coalScales = coalPrefix + "leat_scale"
+	coalForge  = coalPrefix + "leat_pick"
+	coalAssay  = "coal:assay"
 )
 
 type coalSpill struct {
+	Assay struct {
+		forgeStock
+		Trade, Learn, Retry, Sold, Weigh string
+		Orders, Pans                     []string
+	}
+
 	Skill, Short, Stash, Next                   string
 	Jobs                                        []coalJob
 	Wind, Posted                                []string
@@ -160,5 +169,71 @@ func (f *fieldSession) buyShiftSupply() {
 		f.Gold -= w.Price
 		f.give(w.Item, 1)
 		f.Progress.Message = f.material(w.Item).Name
+	}
+}
+
+func (f *fieldSession) checkCoalAssay() error {
+	d := f.secondToll.coal.Spill.Assay
+	forge := f.place(coalForge)
+	if f.place(coalScales).Kind != "toll" || forge.BenchAfter != "coal_water" || forge.BenchKind != "forge" || !f.knownTrade(d.Trade) || d.Learn == "" || d.Retry == "" || d.Sold == "" || d.Weigh == "" || len(d.Orders) != 2 || len(d.Pans) != 2 || d.Orders[0] == d.Orders[1] || d.Pans[0] == d.Pans[1] {
+		return fmt.Errorf("invalid Weigh House assay")
+	}
+	return f.checkForgeStock(d.forgeStock)
+}
+
+func (f *fieldSession) coalAssayCard(c *councilCard, add func(string, string)) *councilCard {
+	d := &f.secondToll.coal.Spill.Assay
+	clue := f.forgeChoices(d.forgeStock, d.Trade, "shoulders")
+	state := f.Marks[coalAssay]
+	switch {
+	case state == 3:
+		c.Clue = d.Sold
+	case clue == "" || f.Marks[coalWater] < 1 || f.Marks[coalWater] > len(d.Orders):
+		c.Clue = d.Learn
+	case state == 2:
+		c.Question, c.Clue = d.Ask, clue
+		if f.Gold < d.Price {
+			c.Clue += " " + f.secondToll.coal.Spill.Poor
+		} else {
+			add("assay:buy:"+f.Lineup[f.Leader], fmt.Sprintf(d.Buy, f.material(d.Item).Name, d.Price))
+		}
+	default:
+		c.Question, c.Clue = d.Weigh, d.Orders[f.Marks[coalWater]-1]
+		if state == 1 {
+			c.Question = d.Retry
+		}
+		for i, label := range d.Pans {
+			add(fmt.Sprintf("assay:%d", i), label)
+		}
+	}
+	add("leave", f.secondToll.coal.Leave)
+	return c
+}
+
+func (f *fieldSession) coalAssayReply(verb string) {
+	d := &f.secondToll.coal.Spill.Assay
+	if !f.done("coal_water") || !f.near(f.place(coalScales)) || f.forgeChoices(d.forgeStock, d.Trade, "shoulders") == "" {
+		return
+	}
+	switch f.Marks[coalAssay] {
+	case 0, 1:
+		if verb != "assay:0" && verb != "assay:1" {
+			return
+		}
+		f.Marks[coalAssay] = 1
+		if verb == fmt.Sprintf("assay:%d", f.Marks[coalWater]-1) {
+			f.Marks[coalAssay] = 2
+		}
+		f.dirty = true
+		f.detourHost = coalScales
+	case 2:
+		if verb != "assay:buy:"+f.Lineup[f.Leader] || f.Gold < d.Price {
+			return
+		}
+		f.Gold -= d.Price
+		f.questItem(coalAssay, 1)
+		f.give(d.Item, 1)
+		f.Progress.Message = fmt.Sprintf(d.Receipt, f.material(d.Item).Name, d.Price)
+		f.chestReceipt(f.place(coalScales), f.Progress.Message)
 	}
 }

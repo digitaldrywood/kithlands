@@ -13,11 +13,12 @@ const (
 	liningTaken = "shoal:lining"
 )
 
+type forgeStock struct {
+	Item, Ore, Alternative, Ask, Compare, Buy, Receipt string
+	Price                                              int
+}
 type shoalAnvil struct {
-	Lining struct {
-		Item, Ore, Alternative, Ask, Compare, Buy, Receipt string
-		Price                                              int
-	}
+	Lining forgeStock
 
 	Trade, Material, Lead, Learn, Task, Retry, Receipt, Source string
 	Practice                                                   int
@@ -29,15 +30,8 @@ func (d shoalAnvil) check(f *fieldSession) error {
 	if forge.BenchAfter != "shoal_chain" || forge.BenchKind != "forge" || f.place(shoalBooth).Kind != "toll" || d.Practice <= 0 || !f.knownTrade(d.Trade) || f.material(d.Material).ID == "" || slices.Contains([]string{d.Lead, d.Learn, d.Task, d.Retry, d.Receipt, d.Source}, "") {
 		return fmt.Errorf("incomplete Kite Island forge")
 	}
-	l := d.Lining
-	item := f.material(l.Item)
-	if item.ID == "" || f.material(l.Ore).ID == "" || f.material(l.Alternative).ID == "" || l.Price <= item.Value || slices.Contains([]string{l.Ask, l.Compare, l.Buy, l.Receipt}, "") {
-		return fmt.Errorf("invalid bond booth lining")
-	}
-	for merchant := range f.economy.Exchange.Markets {
-		if l.Price <= f.localBid(item, merchant) {
-			return fmt.Errorf("bond booth resale at %s", merchant)
-		}
+	if err := f.checkForgeStock(d.Lining); err != nil {
+		return err
 	}
 	for _, row := range [][]string{d.Lines, d.Choices} {
 		if len(row) != 2 || row[0] == row[1] || slices.Contains(row, "") {
@@ -47,30 +41,50 @@ func (d shoalAnvil) check(f *fieldSession) error {
 	return nil
 }
 
+func (f *fieldSession) checkForgeStock(l forgeStock) error {
+	item := f.material(l.Item)
+	if item.ID == "" || f.material(l.Ore).ID == "" || f.material(l.Alternative).ID == "" || l.Price <= item.Value || slices.Contains([]string{l.Ask, l.Compare, l.Buy, l.Receipt}, "") {
+		return fmt.Errorf("invalid forging stock %q", l.Item)
+	}
+	for merchant := range f.economy.Exchange.Markets {
+		if l.Price <= f.localBid(item, merchant) {
+			return fmt.Errorf("forging stock resale at %s", merchant)
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) forgeChoices(l forgeStock, trade, slot string) string {
+	h := f.hero(f.Lineup[f.Leader])
+	piece, cloak := f.classPiece(h, slot), f.classPiece(h, "cloak")
+	rank := f.tradeLevel(trade)
+	var first, second string
+	for _, r := range f.economy.Recipes {
+		if r.Profession != trade || r.Station != "forge" || r.Needs[l.Ore] != 2 || r.Level > rank || len(r.Needs) != 2 {
+			continue
+		}
+		switch {
+		case r.Output == piece.ID && r.Needs[l.Item] == 1:
+			first = piece.Name
+		case r.Output == cloak.ID && r.Needs[l.Alternative] == 1:
+			second = cloak.Name
+		}
+	}
+	if first == "" || second == "" {
+		return ""
+	}
+	return fmt.Sprintf(l.Compare, first, second, f.count(l.Ore), f.count(l.Alternative), f.count(l.Item))
+}
+
 func (f *fieldSession) liningChoices() (string, string) {
 	d := &f.secondToll.shoals.Anvil
 	if f.Marks[amberTaken] == 0 || f.Marks[liningTaken] != 0 {
 		return "", ""
 	}
-	h := f.hero(f.Lineup[f.Leader])
-	head, cloak := f.classPiece(h, "head"), f.classPiece(h, "cloak")
-	rank := f.tradeLevel(d.Trade)
-	var helm, wrap string
-	for _, r := range f.economy.Recipes {
-		if r.Profession != d.Trade || r.Station != "forge" || r.Needs[d.Lining.Ore] != 2 || r.Level > rank {
-			continue
-		}
-		switch {
-		case r.Output == head.ID && r.Needs[d.Lining.Item] == 1:
-			helm = head.Name
-		case r.Output == cloak.ID && r.Needs[d.Lining.Alternative] == 1:
-			wrap = cloak.Name
-		}
+	if clue := f.forgeChoices(d.Lining, d.Trade, "head"); clue != "" {
+		return "pin:lining:" + f.Lineup[f.Leader], clue
 	}
-	if helm == "" || wrap == "" {
-		return "", ""
-	}
-	return "pin:lining:" + h.ID, fmt.Sprintf(d.Lining.Compare, helm, wrap, f.count(d.Lining.Ore), f.count(d.Lining.Alternative), f.count(d.Lining.Item))
+	return "", ""
 }
 
 func (f *fieldSession) shoalSalvageCard(c *councilCard, add func(string, string)) *councilCard {

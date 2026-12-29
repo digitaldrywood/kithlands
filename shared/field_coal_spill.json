@@ -19,7 +19,7 @@
   {"id":"toll_pier_coal_leat_scale","name":"Brass scales","kind":"toll","prop":"Planks","x":2,"z":1088,"wild":true},
   {"id":"toll_pier_coal_leat_feed","name":"Engine head","kind":"toll","prop":"Planks","x":-5,"z":1107,"wild":true},
   {"id":"toll_pier_coal_leat_rod","name":"Piston lock","kind":"toll","prop":"Planks","x":3,"z":1117,"wild":true},
-  {"id":"toll_pier_coal_leat_pick","name":"The tool rack","kind":"toll","prop":"Planks","x":-2,"z":1114,"wild":true},
+  {"id":"toll_pier_coal_leat_pick","name":"Engine forge tool rack","workbench_after":"coal_water","workbench_kind":"forge","kind":"toll","prop":"Planks","x":-2,"z":1114,"wild":true},
   {"id":"toll_pier_coal_leat_liner","name":"The nursery grate","kind":"toll","prop":"Planks","x":-52,"z":1102,"wild":true},
   {"id":"toll_pier_coal_leat_sand","name":"The clay pit","kind":"toll","prop":"Planks","x":52,"z":1102,"wild":true},
   {"id":"toll_pier_coal_leat_hedge","name":"West thorn hedge","kind":"toll","prop":"Planks","x":-26,"z":1114,"wild":true},
@@ -34,6 +34,19 @@
    "opener":{"name":"Whistle dive","warning":"Clear the circle. A block scatters hot grit.","windup":2.3,"impact":11,"radius":3.2,"reach":7,"followOnBlock":true,"recovery":1.5},
    "followUp":{"name":"Hot grit","cue":"rigging_echo","warning":"Keep moving until the grit settles.","windup":2.2,"impact":9,"radius":3.2}}
  ],
+ "assay":{
+  "trade":"Blacksmithing","item":"silver","ore":"iron","alternative":"crystal","price":18,
+  "learn":"The sweepings are for smiths who wear mail or plate. Learn Blacksmithing at the Weigh House cot north of here.",
+  "orders":["The nursery sent back two sacks. Each empty sack weighs two marks. The one with silver holds five marks of ore.","Two jars came back from the kiln. Each empty jar weighs four marks. The one with silver holds five marks of ore."],
+  "pans":["Left pan · seven marks","Right pan · nine marks"],
+  "weigh":"Which pan holds the silver?",
+  "retry":"That’s clay dust. Add the weight of the container to the five marks of ore.",
+  "ask":"Buy this lot or keep your iron for a cloak?",
+  "compare":"Two iron and the silver make %s. Two iron and a crystal make %s. You have %d iron, %d crystal and %d silver.",
+  "buy":"Buy %s ×1 · %dg",
+  "receipt":"%s ×1 · Paid %dg. Forge at Nol’s tool rack south of the brass scales.",
+  "sold":"That was the last silver in the sweepings. The forge is by Nol’s tool rack to the south."
+ },
  "target":5,"raise":2,"bleed":3,"maximum":8,
  "meter":"Water %d / %d · target %d","high":"The safety plug flies out at nine. The drum drains to zero.",
  "low":"The bleed cup needs three marks of water. Fill the drum first.",
@@ -81,7 +94,7 @@
     {"site":"toll_pier_coal_leat_hedge","task":"Light the west hedge opposite the wet brush.","line":"The thorns are dry. Smoke blows east, toward the wet brush.","choices":["Light the thorns","Wet the thorns"],"retry":"Light the side opposite the wet brush."}]},
   {"quest":{"id":"coal_water","npc":"coal_neve","level":15,"xp":215,"gold":22,"name":"First water","icon":"bag",
     "description":"Neve • The growers have ten trees left to save. The kiln crew has a week’s wages tied up in one batch. You’ve worked both lines. Whichever you open gets the whole first run. The other crew waits until tomorrow.",
-    "readyLine":"I’ve taken the names of everyone who missed a shift. They get the first call tomorrow.",
+    "readyLine":"I’ve taken the names of everyone who missed a shift. They get the first call tomorrow. Smiths can weigh the sweepings for silver at the brass scales. Nol’s forge is open by the tool rack.",
     "returnNote":"Tell Neve whose line you opened.","benefit":"The first crew back at work supplies the Shift kitchen permanently."},
    "steps":[
     {"site":"toll_pier_coal_leat_gate","task":"Choose the first water line at the divider south of Neve.","line":"Choose the kitchen’s permanent stock. Irrigation brings pike for 6 gold. The kiln brings sage compresses for 3.","choices":["Restore irrigation","Reopen the kiln"]},

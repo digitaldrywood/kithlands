@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · A working forge in Coal Orchard
+
+After the first water allocation, the tool rack works as a forge at the normal cap. The Brass scales sell a single silver lot. TestCoalAssay, TestEarnedCoalAssay, TestLeatPumpAndStall and TestKiteForge passed. The level 15 cloak and the unpurchased lot survived reload. In the trial, the shoulder guards stayed on through thirteen kills and 1,031.6 simulated seconds to level 20 with no wipe. Inspected the trial offer and level 15 forge in expedition-assay-PM5NYQcG.
+
 ## December 29 · One leaf, two uses
 
 At Beryl’s basin, a whistle can lure the hound off the stile. Taking the reed instead lets Pell reach a valve from the opposite side while the clock runs. The gong shows both readings together. Inspected both interfaces in expedition-copper-leaf-p5uppLv1. TestEarnedCopperLeaf, TestCopperLeafChord and TestCopperLeafCall passed alongside the shelter and save checks. The solo whistle run took 1,415.2 simulated seconds and twelve kills from the Mint. The trio reed run included optional fights, took 1,358.8 seconds and seventeen kills. Both reached 20 with no downs.
