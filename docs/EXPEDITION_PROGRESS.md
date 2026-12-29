@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Z06.22–26 · Ena’s ferry
+
+After the customs bell, [Ena needs room for the families](proofs/expedition-ena-ei61AW9f/ena.webp). The earlier night and key decisions change the manifest and soundings. The last choice grants a permanent crossing to Grain Harbor or Moth Cove. The staged solo route took 267.4 simulated seconds and the trio took 263.8. Each earned 2,061 XP and 129 gold. Both passed the wrong-channel, ballast, save and return checks. An equipped trio from the Lightship reached the harbor in 788.4 seconds with four kills and no downs. A second turn-in paid nothing. Riding back took 1.8 seconds versus 22.6 on foot.
+
+The level 20–30 forecast now includes 52 assignments in the two regions. Both projected routes exhaust available turn-ins at 16 jobs, 4,323 XP, 217 short of level 22. Before 30 the solo route lacks 15,443 XP and the trio lacks 14,398. This projection excludes combat and professions. It changes no live levels or rewards.
+
 ## December 28 · Muster · Flour Pen and West Bell
 
 In the private trial, [the thief aims the first volley at the leader](proofs/expedition-flour-kSY0WViE/flour.webp). Interrupt the shot or move out. A block leaves splinters. An earned party fighting both enemies with manual dodges finished in 15.6 simulated seconds at 73% minimum health. Leaving the companions to handle the special attacks cost the tank and took 34.2 seconds. All eight Yard and Drydock variants passed. The browser check covered the challenge prompt and overlapping attack circles.

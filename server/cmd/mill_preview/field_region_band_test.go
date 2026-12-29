@@ -19,8 +19,8 @@ type frontierBand struct {
 func frontierBands(t *testing.T) []frontierBand {
 	t.Helper()
 	bands := []frontierBand{
-		{name: "wood", file: "field_walking_wood.json", levels: []int{20, 20, 20, 21, 21, 22, 22, 23, 20, 21, 22, 23, 24, 20, 21, 24, 25, 24, 25, 26, 28}},
-		{name: "shelf", file: "field_shelf.json", levels: []int{20, 20, 20, 21, 22, 23, 24, 25, 20, 21, 22, 23, 25, 21, 22, 24, 26, 26, 27, 28, 30}},
+		{name: "wood", file: "field_walking_wood.json", levels: []int{20, 20, 20, 21, 21, 22, 22, 23, 20, 21, 22, 23, 24, 20, 21, 24, 25, 24, 25, 26, 28, 24, 25, 26, 27, 29}},
+		{name: "shelf", file: "field_shelf.json", levels: []int{20, 20, 20, 21, 22, 23, 24, 25, 20, 21, 22, 23, 25, 21, 22, 24, 26, 26, 27, 28, 30, 26, 27, 28, 29, 30}},
 	}
 	for i := range bands {
 		b := &bands[i]
@@ -41,15 +41,19 @@ func frontierBands(t *testing.T) []frontierBand {
 			if !strings.HasPrefix(q.ID, b.name+"_") || q.Level != 20 || q.XP < 1 || q.Gold < 1 {
 				t.Fatal("review trial baseline", q.ID)
 			}
-			if k == 8 || k == 13 || k == 17 {
+			branch := k == 8 || k == 13 || k == 17 || k == 21
+			if branch {
 				prior := 2
 				if b.name == "wood" {
 					prior = 1
 				}
+				if k == 21 {
+					prior = 7
+				}
 				prev = data.Jobs[prior].Quest.ID
 			}
 			q.After = prev
-			if k > 0 && k != 8 && k != 13 && k != 17 && b.levels[k] < b.levels[k-1] {
+			if k > 0 && !branch && b.levels[k] < b.levels[k-1] {
 				t.Fatal("inverted chain", q.ID)
 			}
 			prev = q.ID
@@ -100,7 +104,7 @@ func frontierRewards(bands []frontierBand, staggered, group bool) []questDef {
 	var jobs []questDef
 	for _, b := range bands {
 		for k, q := range b.jobs {
-			if k == 20 && !group {
+			if !group && (k == 20 || q.ID == "wood_drawroot") {
 				continue
 			}
 			if staggered {

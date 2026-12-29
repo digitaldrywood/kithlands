@@ -28,6 +28,7 @@ type lanternShelf struct {
 	Yard      tallowYard
 	Mere      shelfMere
 	Kite      shelfKite
+	Haven     shelfHavenDef
 	Shelf     struct {
 		fieldRect
 		Name, Anchor string
@@ -51,7 +52,7 @@ func (f *fieldSession) initShelf(dir string) error {
 	if err = json.Unmarshal(b, d); err != nil {
 		return err
 	}
-	if len(d.Jobs) != 21 || len(d.Jobs[3].Reverse) != 2 || len(d.Jobs[1].Reverse) != 3 || len(d.Observations) != 2 || d.Shelf.Anchor != shelfBack || d.Shelf.South != d.Shelf.Z+d.Shelf.D/2 || slices.Contains([]string{d.Shelf.Name, d.Locked, d.Cross, d.Back, d.Freight, d.Hide, d.Leave, d.Plot, d.Fight, d.Reroute}, "") {
+	if len(d.Jobs) != 26 || len(d.Jobs[3].Reverse) != 2 || len(d.Jobs[1].Reverse) != 3 || len(d.Observations) != 2 || d.Shelf.Anchor != shelfBack || d.Shelf.South != d.Shelf.Z+d.Shelf.D/2 || slices.Contains([]string{d.Shelf.Name, d.Locked, d.Cross, d.Back, d.Freight, d.Hide, d.Leave, d.Plot, d.Fight, d.Reroute}, "") {
 		return fmt.Errorf("incomplete Lantern Shelf")
 	}
 	for _, a := range [][]string{d.Testimony, d.Victims, d.Rescue, d.Voices, d.Endings, d.Benefits, d.Observations[0], d.Observations[1]} {
@@ -60,14 +61,17 @@ func (f *fieldSession) initShelf(dir string) error {
 		}
 	}
 	prev := diveFinal
-	for i, id := range []string{"shelf_parallax", "shelf_sling", shelfWatch, "shelf_trace", "shelf_wing", "shelf_stays", "shelf_reply", shelfBell, "shelf_wick", "shelf_print", "shelf_screen", "shelf_tar", tallowFinished, "shelf_weir", "shelf_sort", "shelf_dam", mereFinish, "shelf_plume", "shelf_echoes", "shelf_whistle", kiteQuest} {
+	for i, id := range []string{"shelf_parallax", "shelf_sling", shelfWatch, "shelf_trace", "shelf_wing", "shelf_stays", "shelf_reply", shelfBell, "shelf_wick", "shelf_print", "shelf_screen", "shelf_tar", tallowFinished, "shelf_weir", "shelf_sort", "shelf_dam", mereFinish, "shelf_plume", "shelf_echoes", "shelf_whistle", kiteQuest, "shelf_manifest", "shelf_sound", "shelf_trim", "shelf_run", shelfHaven} {
 		j := &d.Jobs[i]
 		q := &j.Quest
-		if q.ID != id || q.Level != 20 || q.XP <= 0 || q.Gold < 1 || q.Name == "" || q.Description == "" || q.ReturnNote == "" || q.ReadyLine == "" || q.Benefit == "" || len(j.Steps) != [21]int{3, 3, 2, 2, 2, 3, 2, 2, 2, 4, 2, 2, 2, 2, 4, 2, 3, 2, 3, 2, 2}[i] {
+		if q.ID != id || q.Level != 20 || q.XP <= 0 || q.Gold < 1 || q.Name == "" || q.Description == "" || q.ReturnNote == "" || q.ReadyLine == "" || q.Benefit == "" || len(j.Steps) != [26]int{3, 3, 2, 2, 2, 3, 2, 2, 2, 4, 2, 2, 2, 2, 4, 2, 3, 2, 3, 2, 2, 2, 3, 2, 3, 2}[i] {
 			return fmt.Errorf("invalid shelf job %s", id)
 		}
 		if i == yardFirst || i == mereFirst || i == kiteFirst {
 			prev = shelfWatch
+		}
+		if i == havenList {
+			prev = shelfBell
 		}
 		q.After, q.Event, q.Goal = prev, "signal:"+id, len(j.Steps)
 		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
@@ -107,6 +111,9 @@ func (f *fieldSession) checkShelf() error {
 				}
 			}
 		}
+	}
+	if err := f.checkHaven(); err != nil {
+		return err
 	}
 	if err := f.checkKite(); err != nil {
 		return err
@@ -152,6 +159,9 @@ func (f *fieldSession) shelfDirection(row *journalEntry, pos point) bool {
 
 func (f *fieldSession) shelfLight() int { return int(f.Seed & 1) }
 func (f *fieldSession) shelfStep(i, n int) riverStep {
+	if i >= havenList {
+		return f.havenStep(i, n)
+	}
 	if i == kiteMimic && n == 1 && f.Marks[kiteTrail] == 2 {
 		return f.secondToll.shelf.Jobs[i].Reverse[0]
 	}
@@ -198,7 +208,9 @@ func (f *fieldSession) shelfBook(book []questDef) []questDef {
 		if !f.done(q.After) || f.activeLevel() < 20 && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
 			continue
 		}
-		if i >= mereFirst {
+		if i >= havenList {
+			f.havenDetails(i, &q)
+		} else if i >= mereFirst {
 			f.mereDetails(i, &q)
 		} else if i >= yardFirst {
 			f.yardDetails(i, &q)
@@ -249,6 +261,8 @@ func (f *fieldSession) shelfCurrent(site string) (int, int) {
 
 func (f *fieldSession) shelfPass(site, verb string) string {
 	switch {
+	case verb == "ferry":
+		return f.havenFerry(site)
 	case site == shelfSail && verb == "cross" && f.activeLevel() >= 20 && f.done(diveFinal):
 		return shelfBack
 	case site == shelfBack && verb == "cross":
@@ -278,6 +292,10 @@ func (f *fieldSession) shelfPass(site, verb string) string {
 func (f *fieldSession) shelfCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.shelf
 	c.Quest, c.Question = d.Shelf.Name, site.Name
+	if dest := f.havenFerry(site.ID); dest != "" {
+		add("ferry", fmt.Sprintf(d.Haven.Ferry, f.place(dest).Name))
+		return c
+	}
 	if f.shelfStore(site.ID, c, add) || f.bellOffer(site.ID, c, add) {
 		return c
 	}
@@ -389,7 +407,11 @@ func (f *fieldSession) shelfReply(site, verb string) {
 		return
 	}
 	s := f.shelfStep(i, n)
-	k, err := strconv.Atoi(strings.TrimPrefix(verb, f.shelfToken(i, n)))
+	suffix, ok := strings.CutPrefix(verb, f.shelfToken(i, n))
+	if !ok {
+		return
+	}
+	k, err := strconv.Atoi(suffix)
 	if err != nil || k < 0 || k >= len(s.Choices) {
 		return
 	}
@@ -421,6 +443,14 @@ func (f *fieldSession) shelfReply(site, verb string) {
 		f.raceCork(n, k)
 	case i == yardStall && n == 0:
 		f.Marks[tallowTrade] = k + 1
+	case i == havenList && n == 1:
+		f.Marks[havenLoad] = k + 1
+	case i == havenTrim && n == 0:
+		if !f.trimLaunch(k) {
+			return
+		}
+	case i == havenFinal && n == 0:
+		f.Marks[havenPort] = k + 1
 	case k != s.Correct:
 		f.questItem("retry:"+site, 1)
 		f.Progress.Message = s.Retry

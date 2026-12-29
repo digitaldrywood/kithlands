@@ -28,7 +28,9 @@
     {"id":"shelf_race","district":"shelf","kind":"road","wild":true,"name":"The Fry Run","x":-87,"z":2048,"w":12,"d":86},
     {"id":"shelf_fan","district":"shelf","kind":"road","wild":true,"name":"The Fan","x":0,"z":1932,"w":128,"d":11},
     {"id":"shelf_aerie","district":"shelf","kind":"clearing","wild":true,"name":"Needle Rock","x":-75,"z":1933,"w":38,"d":23},
-    {"id":"shelf_ring","district":"shelf","kind":"clearing","wild":true,"name":"The Updraft","x":78,"z":1935,"w":44,"d":26}
+    {"id":"shelf_ring","district":"shelf","kind":"clearing","wild":true,"name":"The Updraft","x":78,"z":1935,"w":44,"d":26},
+    {"id":"shelf_walkwest","district":"shelf","kind":"road","wild":true,"name":"Flour Steps","x":-36,"z":1975,"w":10,"d":49},
+    {"id":"shelf_walkeast","district":"shelf","kind":"road","wild":true,"name":"Moth Steps","x":36,"z":1975,"w":10,"d":49}
   ],
   "blocks":[],
   "sites":[
@@ -81,7 +83,18 @@
     {"id":"toll_pier_shelf_hush","kind":"toll","prop":"Planks","name":"Sheltered nest","wild":true,"x":34,"z":1932},
     {"id":"toll_pier_shelf_tail","kind":"toll","prop":"Planks","name":"Tail spool","wild":true,"x":48,"z":1932},
     {"id":"toll_pier_shelf_horn","kind":"toll","prop":"Planks","name":"Kite whistle","wild":true,"x":66,"z":1935},
-    {"id":"toll_pier_shelf_tether","kind":"toll","prop":"Planks","name":"The updraft","wild":true,"x":78,"z":1933}
+    {"id":"toll_pier_shelf_tether","kind":"toll","prop":"Planks","name":"The updraft","wild":true,"x":78,"z":1933},
+    {"id":"shelf_ena","kind":"npc","prop":"npc","race":"mira","name":"Ena, ferry pilot","wild":true,"x":0,"z":2074},
+    {"id":"toll_pier_shelf_berth","kind":"toll","prop":"Skiff","name":"Ena’s berth","wild":true,"x":0,"z":2062},
+    {"id":"toll_pier_shelf_harbor","kind":"toll","prop":"Skiff","name":"Grain Harbor","wild":true,"x":-36,"z":1976},
+    {"id":"toll_pier_shelf_cove","kind":"toll","prop":"Skiff","name":"Moth Cove","wild":true,"x":36,"z":1976},
+    {"id":"toll_pier_shelf_ledger","kind":"toll","prop":"Planks","name":"Port ledger","wild":true,"x":-30,"z":2078},
+    {"id":"toll_pier_shelf_parcel","kind":"toll","prop":"Planks","name":"Parcel shed","wild":true,"x":30,"z":2078},
+    {"id":"toll_pier_shelf_lead","kind":"toll","prop":"Planks","name":"West lead","wild":true,"x":-36,"z":2024},
+    {"id":"toll_pier_shelf_buoy","kind":"toll","prop":"Planks","name":"East buoy","wild":true,"x":36,"z":2024},
+    {"id":"toll_pier_shelf_vane","kind":"toll","prop":"Planks","name":"Tide vane","wild":true,"x":0,"z":2009},
+    {"id":"toll_pier_shelf_pennant","kind":"toll","prop":"Planks","name":"West pennant","wild":true,"x":-36,"z":1994},
+    {"id":"toll_pier_shelf_fan","kind":"toll","prop":"Planks","name":"East fan","wild":true,"x":36,"z":1994}
   ],
   "patrols":[
     {"id":"shelf_gust","kind":"bat","name":"Rope thief","livery":"b38a52","level":20,"bonusHP":280,"x":-70,"z":1994,"to_x":-74,"to_z":1995,
@@ -247,12 +260,50 @@
      "steps":[
        {"site":"toll_pier_shelf_horn","task":"Call the Kite east of the tail spool. Bring a party and spread out.","line":"Long streamers give early warning of the last dive. Short ones keep the wing gust tight. Move apart for the first pass and clear the wings when they fold.","choices":["Call with long streamers","Call with short streamers"]},
        {"site":"toll_pier_shelf_tether","task":"Defeat the Ragged Kite in the updraft east of the whistle.","line":"Its shadow is closing in. Spread out and keep moving.","choices":["Step away"]}
+     ]},
+    {"quest":{"id":"shelf_manifest","level":20,"npc":"shelf_ena","name":"The blank seat","xp":362,"gold":21,"icon":"charm","description":"Ena • That pressman sold a seat on my boat to every family up here. Now his bell’s quiet and they’ve all come to collect. I can fit them if we leave half the cargo.","returnNote":"Tell Ena what you kept.","readyLine":"See the little lad with the tin cup? He’s been counting heads since daybreak. Tell him to count once more.","benefit":"Choose what the families carry and how the boat rides."},
+     "steps":[
+       {"site":"toll_pier_shelf_ledger","task":"Check the grain crew’s list at the port ledger.","line":"Six paid fares. A seventh name was scraped off. A small, dirty thumbprint still fills the space.","choices":["Rub soot into the scratches"]},
+       {"site":"toll_pier_shelf_berth","task":"Leave room for the missing passenger at Ena’s berth.","line":"The boy’s name comes up black. His mother puts out a hand to help him aboard. Which load stays with them?","choices":["Keep the seed chest aft","Keep two flour sacks forward"]}
+     ],
+     "reverse":[
+       {"site":"toll_pier_shelf_parcel","task":"Search the parcel shed for an unclaimed ticket.","line":"The families hid their tickets in coat linings. One is pinned to a boy’s empty sleeve.","choices":["Unpick the ticket"]}
+     ]},
+    {"quest":{"id":"shelf_sound","level":20,"npc":"shelf_ena","name":"Below the lanterns","xp":401,"gold":26,"icon":"charm","description":"Ena • I used to steer by the red lamp. Last night I watched it move uphill. Someone’s hauling lights about to put us on the rocks. Sound both cuts for me.","returnNote":"Tell Ena where the shoal lies.","readyLine":"Three fathoms under the keel will do nicely. The lamp can go where it pleases.","benefit":"Find the deep cut and set the order of the shore signals."},
+     "steps":[
+       {"site":"toll_pier_shelf_lead","task":"Lower the west lead.","line":"You grease the lead and bring it back by the knots.","choices":["Read the west line"]},
+       {"site":"toll_pier_shelf_buoy","task":"Take the east sounding.","line":"The buoy bumps your knuckles. The rope comes up wet.","choices":["Read the east line"]},
+       {"site":"toll_pier_shelf_vane","task":"Set the vane toward water at least three fathoms deep.","line":"West — %s East — %s The skiff needs three fathoms.","choices":["West cut","East cut"],"retry":"The pole scrapes rock. Choose the deeper cut."}
+     ]},
+    {"quest":{"id":"shelf_trim","level":20,"npc":"shelf_ena","name":"A cup on the rail","xp":374,"gold":22,"icon":"charm","description":"Ena • My father used to set a cup on the rail. Spill a drop and you’d spend the morning shifting ballast. Have a go before I let the children board.","returnNote":"Bring Ena the cup.","readyLine":"Right to the brim. My father would have checked your sleeves for a second cup.","benefit":"Balance the boat, then test it with everyone aboard."},
+     "steps":[
+       {"site":"toll_pier_shelf_berth","task":"Balance the rail at mark 3.","line":"Pump water into the bow to raise the mark by two. Bleed one notch at a time.","choices":["Pump +2","Bleed −1"]},
+       {"site":"toll_pier_shelf_berth","task":"Let the children aboard.","line":"Seven pairs of feet cross the plank. The water trembles but holds.","choices":["Lift the cup"]}
+     ]},
+    {"quest":{"id":"shelf_run","level":20,"npc":"shelf_ena","name":"His mother’s scarf","xp":440,"gold":28,"icon":"charm","description":"Ena • The boy can’t hear my whistle. His mother says he’ll watch for her red scarf. Take it along the rail and show him when to duck under the chain.","returnNote":"Meet Ena on the parcel steps.","readyLine":"He ducked before any of us. His mother wants the scarf back. Mind the knot. She keeps a coin in there for the fare home.","benefit":"Guide the boat past the chain without drawing the patrol."},
+     "steps":[
+       {"site":"toll_pier_shelf_pennant","task":"Start at the west pennant over the deep cut.","line":"A red lamp rides up the cliff on a wire. Boots scrape on the ledge above.","choices":["Cut the wire"]},
+       {"site":"toll_pier_shelf_fan","task":"Turn the east fan out of the wind.","line":"The fan stops rattling. You hear the boy’s cup tapping against the bow.","choices":["Mark the boat’s position"]},
+       {"site":"toll_pier_shelf_vane","task":"Signal when the bow reaches the chain.","line":"From the vane you can see the skiff and both chain posts.","choices":["Wave at the first post","Wait for the second post"],"retry":"Ena backs water. Match the scarf to the bow."}
+     ],
+     "reverse":[
+       {"site":"toll_pier_shelf_fan","task":"Begin at the east fan over the deep cut.","line":"Someone tied a red lamp to the fan. There’s oil all over the blades.","choices":["Snuff the wick"]},
+       {"site":"toll_pier_shelf_pennant","task":"Haul down the west pennant.","line":"The boy’s watching you now, one hand on his cup.","choices":["Hold the scarf up"]}
+     ]},
+    {"quest":{"id":"shelf_haven","level":20,"npc":"shelf_ena","name":"The return fare","xp":484,"gold":32,"icon":"charm","description":"Ena • There’s a coin sewn into that scarf. She wants me to bring the rest across. I’ll do it, but I need a landing I can keep through winter.","returnNote":"Tell Ena where to collect the next boatload.","readyLine":"We can make another crossing before dark.","benefit":"Choose a permanent ferry from Ena’s berth to Grain Harbor or Moth Cove."},
+     "steps":[
+       {"site":"toll_pier_shelf_berth","task":"Decide where the families will land.","line":"At Grain Harbor the crews pay a wage and keep a list of names. Moth Cove has a spring and a dry cave. They’ll have to carry every sack up the cliff.","choices":["Take paid work at Grain Harbor","Keep names private at Moth Cove"]},
+       {"site":"toll_pier_shelf_harbor","task":"Secure the return line at Grain Harbor.","line":"The clerk dips his pen. The boy stands on a coil of rope to spell his own name.","choices":["Knot the line to the grain scale"]}
+     ],
+     "reverse":[
+       {"site":"toll_pier_shelf_cove","task":"Secure the return line at Moth Cove.","line":"No clerk. Just a sheltered pool and the sound of the boy filling his cup at the spring.","choices":["Run the rope behind the rocks"]}
      ]}
   ],
+  "haven":{"night":["The grain crew kept the ledger.","In the blackout we kept the tickets with the parcels."],"load":["The seed chest pulls the stern down.","The flour puts the bow low."],"leads":["Four fathoms. Soft mud.","Two fathoms. Broken shell."],"reach":["The bow will slip under the chain at the first post.","The bow is still clear. It’ll reach the chain at the second post."],"result":["Look at him. First day on the scales and he’s spotted a short weight. I’ll be running to Grain Harbor every tide.","There’s a little smoke coming up through the heather. They’ve got a fire going. I can still find Moth Cove with the lamps out."],"benefit":["Ferry between Ena’s berth and Grain Harbor.","Ferry between Ena’s berth and Moth Cove."],"ferry":"Sail to %s","gauge":"Rail %d of 6. Aim for 3."},
   "kite":{"slot":"cloak","gift":"sunfibre","delay":0.65,"narrow":3.15,"phases":[
-    {"name":"Cut the lines","release":"dive","levy":{"aim":"mana","mana":20,"warning":"Move from the shadow or guard to keep 20 mana. Two exposed draw a second pass."},"threshold":100,"power":8,"impact":13,"frequency":3,"radius":3.45,"interval":2,"windup":2.6,"resonateOnHit":true},
-    {"name":"Folded wings","release":"vent","levy":{"aim":"self","warning":"Clear the wings. A hit slows healing."},"threshold":66,"power":8,"impact":12,"frequency":3,"radius":4.7,"interval":2,"windup":2.58,"woundOnHit":true},
-    {"name":"Split tail","release":"dive","levy":{"aim":"threat","warning":"Sidestep the shadow. The tail strikes the same spot twice."},"threshold":34,"power":9,"impact":14,"frequency":2,"radius":3.22,"interval":1.98,"windup":2.1,"rebound":"Trailing line"}
+    {"name":"Cut the lines","release":"dive","levy":{"aim":"mana","mana":20,"warning":"Move or guard. Lose 20 mana on a clean hit. Two exposed draw another pass."},"threshold":100,"power":8,"impact":13,"frequency":3,"radius":3.45,"interval":2,"windup":2.6,"resonateOnHit":true},
+    {"name":"Folded wings","release":"vent","levy":{"aim":"self","warning":"Clear the wings or guard. An open wound slows healing."},"threshold":66,"power":8,"impact":12,"frequency":3,"radius":4.7,"interval":2,"windup":2.58,"woundOnHit":true},
+    {"name":"Split tail","release":"dive","levy":{"aim":"threat","warning":"Sidestep or guard. A clean hit brings the tail back."},"threshold":34,"power":9,"impact":14,"frequency":2,"radius":3.22,"interval":1.98,"windup":2.1,"rebound":"Trailing line"}
   ]},
   "mere":{"seconds":10,"prize":6,"win":"You had her by a length. Take your six gold and give her another go tomorrow.","source":"millrace","water":{"name":"Lantern Mere","pulls":[1,-1,2,1],"marks":2,"land":1,"releaseXP":2},"night":["The grain boat pushed the sea right back up the run.","With the lamps hooded the pilots missed the turn. A boat struck the gate."],"rank":2,"give":"Fishing 2 · give one spare brook trout","offers":[{"item":"brook","gift":"mint","line":"Her aunt planted mint along the bank. Bring a spare brook trout to the fish counter for river mint."},{"item":"brook","gift":"brook_skewer","line":"Kelda fitted the grill. Bring a spare brook trout to the fish counter for a cooked skewer."}]},
   "yard":{"night":["The grain crew brought us wick. Look at the press.","The neighbours left what they could under the hatch."],"hunt":"Pine Hunter · follow the tracks to the chimney","panes":["lit","shaded"],"dial":"Left %s · middle %s · right %s","loss":15,"nets":["The nets held. The crew sends your full fee.","The net menders took 15 gold from your fee."],"offers":[{"item":"bat_wing","gift":"sage","line":"The birds get the wings. Bring three spare bat wings to the dipping tray for wild sage."},{"item":"wolf_haunch","gift":"mint","line":"The pilot loads a string of smoked meat. Three spare wolf haunches at the tray will buy river mint."}],"rate":3,"pay":"Trade %d %s for %s","need":"%d of %d spare. Supplies promised to other jobs stay in your bag."},

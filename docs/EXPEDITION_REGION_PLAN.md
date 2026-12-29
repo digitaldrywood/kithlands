@@ -283,3 +283,8 @@ The house cart at Saltglass Reach opens in the private level 20 trial. Wenna’s
 | Z06.19 shelf_echoes | Level 20 after .18, trial only | Follow the cries in the rag heap. Draw out a mimic with the mirror or dodge its second dive and recover Whit’s whistle. | 366 XP, 23 gold |
 | Z06.20 shelf_whistle | Level 20 after .19, trial only | Read the whistle dents to call the chick. Learn what attracts the shadow and carry the chick to safety. | 330 XP, 21 gold |
 | Z06.21 shelf_kite | Level 20 after .20, trial only | Call W03 at the updraft with a crew. Choose a tighter wing gust or earlier warning of the double strike. Spread out for the mana dive. | 760 XP, 34 gold, fitted wind mantle and two looted sunfibre |
+| Z06.22 shelf_manifest | Level 20 after .08, trial only | Settle the claims on Ena’s last seat. Decide which belongings the families can bring aboard. | 362 XP, 21 gold |
+| Z06.23 shelf_sound | Level 20 after .22, trial only | Someone moved the red lamp uphill. Measure both channels before committing to a course. | 401 XP, 26 gold |
+| Z06.24 shelf_trim | Level 20 after .23, trial only | Shift the ballast to keep a cup full on the rail. Test the trim again when everyone boards. | 374 XP, 22 gold |
+| Z06.25 shelf_run | Level 20 after .24, trial only | Signal with his mother’s red scarf so the boy who can’t hear the whistle knows when to duck. | 440 XP, 28 gold |
+| Z06.26 shelf_haven | Level 20 after .25, trial only | Spend the coin sewn into the scarf on a permanent crossing to Grain Harbor or Moth Cove. | 484 XP, 32 gold and a return ferry |

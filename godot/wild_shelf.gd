@@ -118,6 +118,78 @@ func place(land, site: Dictionary) -> void:
 			Salt.add(land, c, at)
 		return
 	match key:
+		"berth", "harbor", "cove":
+			var cloth := "aa482c" if key == "harbor" else "35776e" if key == "cove" else LACQUER
+			for i in range(-5, 6):
+				c.slab(Vector3(.39 * i, .04, 0.), Vector3(.38, .13, 2.6), OAK if i % 3 else "885032")
+			for side in [-1., 1.]:
+				_star(c, Vector3(1.87 * side, -.14, -.96), 1.44)
+				c.rope(Vector3(1.87 * side, 1.02, -.96), Vector3(side, .65, .53), .34, .04, ROPE)
+				var post := Vector3(2.42 * side, 0., -.83)
+				c.beam(post + Vector3.DOWN * .28, post + Vector3.UP * 4.26, .147, OAK)
+				c.beam(post + Vector3.UP * 2.94, post + Vector3(-side, 4., 0.), .096, OAK)
+				c.beam(post + Vector3.UP * .51, post + Vector3.UP * .64, .17, BRASS)
+				c.beam(Vector3(side * 1.66, .19, -.35), Vector3(side * 1.66, .19, .35), .098, OAK)
+				var hook := Vector3(1.26 * side, 3.64, -.83)
+				c.beam(hook, hook + Vector3.UP * .42, .075, BRASS)
+				c.beam(hook, hook + Vector3.BACK * .44, .17, OAK, .17, 12)
+				for dx in [-.06, .06]:
+					c.rope(hook + Vector3(dx, .04, .29), Vector3(1.24 * side + dx, .62, -.36), .19, .026, ROPE)
+			c.slab(Vector3(0., 4.02, -.83), Vector3(5.69, .27, .29), OAK)
+			for i in range(-3, 4):
+				c.slab(Vector3(.66 * i, 3.99, -.64), Vector3(.61, .27, .094), cloth if i % 2 else IVORY)
+			for i in range(-4, 4):
+				var x := .4 * i
+				var w := .66 - .21 * x * x
+				var v := .66 - .21 * (x + .4) * (x + .4)
+				for side in [-1., 1.]:
+					var left := Vector3(x, .69 + .08 * x * x, side * w)
+					var right := Vector3(x + .4, .69 + .08 * (x + .4) * (x + .4), side * v)
+					c.beam(left, right, .052, BRASS)
+					for j in 4:
+						var down := Vector3(0., -.118 * j, -side * .044 * j)
+						c.beam(left + down, right + down, .076, cloth if j < 2 else OAK)
+				c.slab(Vector3(x, .48, 0.), Vector3(.23, .1, 1.8 * w), "935331")
+			c.beam(Vector3(-.46, .29, 0.), Vector3(-.46, 3.15, 0.), .079, OAK)
+			c.rope(Vector3(-.46, 3., 0.), Vector3(1.54, .91, 0.), .12, .025, ROPE)
+			for i in 8:
+				c.slab(Vector3(-.37, 1.12 + .19 * i, 0.), Vector3(1.31, .22, .16), IVORY if i % 3 else cloth, .7 - i * .13)
+		"ledger", "parcel":
+			for x in [-.87, .87]:
+				c.slab(Vector3(x, .41, 0.), Vector3(.19, 1.03, .93), OAK)
+			c.slab(Vector3.UP, Vector3(2.36, .14, 1.22), OAK)
+			if key == "ledger":
+				_star(c, Vector3(-.88, 1.03, -.32), .4)
+				for side in [-1., 1.]:
+					c.slab(Vector3(.32 * side, 1.12, .1), Vector3(.62, .12, .76), IVORY)
+					for i in 6:
+						c.slab(Vector3(.32 * side, 1.19, .09 * i - .14), Vector3(.45, .012, .023), LACQUER)
+			else:
+				for x in [-.48, .48]:
+					c.slab(Vector3(x, 1.39, 0.), Vector3(.89, .65, .76), "9f4932" if x < 0 else ROPE)
+					c.slab(Vector3(x, 1.4, 0.), Vector3(.08, .68, .8), IVORY)
+					c.slab(Vector3(x, 1.4, 0.), Vector3(.93, .68, .08), IVORY)
+		"lead", "buoy":
+			c.beam(Vector3.ZERO, Vector3.UP * .47, .33, OAK, .76, 12)
+			c.beam(Vector3.UP * .47, Vector3.UP * .64, .76, IVORY, .73, 12)
+			c.beam(Vector3.UP * .64, Vector3.UP * 1.26, .73, "af4935" if key == "buoy" else LACQUER, .16, 12)
+			_star(c, Vector3.UP * 1.26, .63)
+			c.rope(Vector3(0., 1.63, 0.), Vector3(1., .27, .37), .38, .042, ROPE)
+			c.beam(Vector3(1., .06, .37), Vector3(1., .35, .37), .17, BRASS, .057)
+		"vane", "fan", "pennant":
+			c.beam(Vector3.ZERO, Vector3.UP * 3.1, .146, OAK, .079)
+			c.beam(Vector3.UP * 2.92, Vector3.UP * 3.35, .17, BRASS, .016)
+			if key == "fan":
+				for i in 8:
+					var a := i * TAU / 8.
+					c.slab(Vector3(.56 * sin(a), 2.11, .56 * cos(a)), Vector3(.27, .09, .89), BRASS if i % 2 else LACQUER, a, .36)
+			elif key == "vane":
+				c.beam(Vector3(-1.31, 2.61, 0.), Vector3(.97, 2.61, 0.), .061, BRASS)
+				c.beam(Vector3(.93, 2.61, 0.), Vector3(1.46, 2.61, 0.), .24, BRASS, .015)
+				c.slab(Vector3(-1., 2.61, 0.), Vector3(.64, .48, .066), LACQUER)
+			else:
+				for i in 9:
+					c.slab(Vector3(.1 + .18 * i, 2.49 + .024 * i, sin(i * .67) * .12), Vector3(.2, .9 - .092 * i, .072), IVORY if i in [2, 3] else "a8432c", -.38 * cos(i * .67))
 		"west", "east":
 			for i in 3:
 				var a := i * TAU / 3.
