@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · First training across all nine homelands
+
+[Rook’s Ashfall Orchard preview and camp](proofs/expedition-training-story-LTSHgWcr/rook.webp) show the step count while training is locked and Quickdraw once training opens. TestFounderTraining took 2,629.3 simulated seconds including verification across 18 fresh starts, with 447.8 seconds in combat. All nine story routes and nine errand-first routes earned a point before training was available. The gap was 51.1 to 139.5 seconds. Replayed the four TestPilotJourney openings in 1,596.2 simulated seconds with zero downs. No human gameplay time credited.
+
 ## December 28 · First point and Slayer
 
 A [level 2 story lock, level 3 preview and trained Crosscut](proofs/expedition-training-gCrEU7Ia/first.webp) show where to train and what a rank costs. In the browser, clicking the HUD badge opened Talents. Switching to Reprisal and selecting Crosscut left both points intact. Train spent one. TestFirstPointRoles exercised all twelve classes. No XP or point schedule changed. Slayer now uses the party's boss and elite check. With the other ranks held constant, automated Bow Tax combat fell from 163.9 to 155.8 seconds and Vell from 21.5 to 19.7. TestTalentHealthAndBossEffects checked the damage forecast and hit against ordinary and named patrols.

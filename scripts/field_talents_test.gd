@@ -141,13 +141,14 @@ func _run() -> void:
 	assert(commands == PackedStringArray(["upgrade-token"]))
 	commands.clear()
 	var opening := starter.duplicate(true)
+	opening.id = "rook"
 	opening.talents.at_camp = false
 	opening.talents.training_hint = "Finish the opening story."
 	opening.talents.choices[0].erase("action")
 	opening.talents.choices[1].erase("action")
 	opening.talents.choices[1].reason = "Visit camp to train."
 	view.refresh(opening)
-	assert(view.learn.disabled and view.guide.text == opening.talents.training_hint)
+	assert(view.selected == 1 and view.learn.disabled and view.guide.text == opening.talents.training_hint)
 	view.refresh(hero)
 	assert(view.murals.get_size() == Vector2(1536, 1024))
 	assert(view.portraits.size() == 75)

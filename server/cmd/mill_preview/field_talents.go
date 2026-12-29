@@ -656,7 +656,9 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 	if !v.AtCamp {
 		switch {
 		case f.Home != nil:
-			v.TrainingHint = "Finish the hero’s opening story, then visit camp to train. Your points carry over."
+			origin := f.story(id)
+			progress := f.Chapters[id]
+			v.TrainingHint = fmt.Sprintf("%s · %d/%d steps. Finish the story to train at camp. Your points carry over.", origin.chapterTitle(progress), progress, len(origin.Steps))
 		case f.Visiting != "":
 			v.TrainingHint = "Leave the story visit and return to camp to train."
 		case f.Contract != nil:

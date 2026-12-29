@@ -146,7 +146,9 @@ Press **P** for the [spellbook](docs/proofs/expedition-grimoire-1JScPbhp/spells.
 
 Press **N** for [Talents](docs/proofs/expedition-branches-kbmMAsmu/open.webp). Talent points come from each hero’s training XP, so two heroes at the same combat level can have different builds and point totals. Combat and quests earn training XP. The first point comes at 24 XP, the [fourth at 224 XP](docs/proofs/expedition-interrupt-5HmxQKVJ/five.webp) and the last at 5,020 XP for a total of 51.
 
-Each class has three tabs with 18 talents apiece. At camp, hover to inspect and click a green icon to buy one rank. On touchscreens, tap to inspect, then tap **Train rank**. A gold border means the talent is complete.
+The gold **Talents** button beside your XP shows how many points you have left. If you earn a point during your opening story, you can preview all three trees. Finish the story and visit camp to train. Your points carry over.
+
+Each tree has 18 talents. [Try your first point](docs/proofs/expedition-training-gCrEU7Ia/first.webp) by selecting a green icon, comparing its effect with the other trees and pressing **Train rank**. After that, mouse clicks on green icons buy a rank immediately. Hover to inspect first. On touchscreens, tap to inspect, then tap **Train rank**. A gold border means the talent is complete.
 
 A [Vanguard rank](docs/proofs/expedition-scaling-oSSVpUcu/rank-4.webp) adds 2% to the primary strike. At five ranks a strike worth 100 damage deals 110, and one worth 500 deals 550. The brackets show your current rank. Qualifying damage bonuses add together and apply after weapon power. Healing scales after gear and racial bonuses. Damage reduction applies to the hit left after armor and active defenses. Fractional bonuses carry forward across eligible actions during play, so a small hit can still benefit over several swings. Durations use seconds.
 

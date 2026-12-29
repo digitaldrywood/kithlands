@@ -17,6 +17,7 @@ import (
 // client. No position changes, XP grants or inventory shortcuts. This is a
 // lower-bound pacing check, not a measurement of human reading or exploration.
 type campaign struct {
+	training                                  *founderTraining
 	travel, meals                             int
 	provisioned                               bool
 	pressure                                  *partyPressure
@@ -102,6 +103,9 @@ func (c *campaign) input(cmd fieldCommand) {
 	items := len(c.f.Equipment)
 	c.beginRewardInput()
 	v := pulse(c.f, cmd)
+	if c.training != nil {
+		c.training.observe(c, v)
+	}
 	if cmd.Action == "consume:ration" && c.f.supply.Cast != "" {
 		c.meals++
 	}

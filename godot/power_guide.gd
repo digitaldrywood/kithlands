@@ -167,11 +167,14 @@ static func training_gains(old: Dictionary, data: Dictionary, touch: bool) -> Ar
 			continue
 		var before: Dictionary = previous[hero.id]
 		var now: Dictionary = hero.talents
+		var key := "" if touch else " [N]"
+		var arrived: bool = before.get("training_hint", "") != "" and now.get("at_camp", false) and not now.spent and now.available > 0
+		if arrived:
+			lines.append("%s · Train your first talent%s" % [hero.name, key])
 		if now.xp <= before.xp:
 			continue
 		var points := int(now.available + now.spent - before.available - before.spent)
-		var key := "" if touch else " [N]"
-		if points > 0:
+		if points > 0 and not arrived:
 			lines.append("%s · +%d talent %s%s" % [hero.name, points, "point" if points == 1 else "points", key])
 		if now.technique_rank > before.technique_rank:
 			lines.append("%s · Technique rank %d%s" % [hero.name, now.technique_rank, key])

@@ -9,16 +9,26 @@ func _initialize() -> void:
 		{"id": "b", "talents": {"available": 6, "xp": 224}},
 		{"id": "a", "name": "Alden", "talents": {"available": 0, "xp": 23, "spent": 0, "technique_rank": 0}}
 	]}
-	assert(Hud.leader_points(party) == 0)
+	assert(Hud.leader_training(party).available == 0)
 	var previous := party.duplicate(true)
 	party.roster[1].talents.available = 1
 	party.roster[1].talents.xp = 24
-	assert(Hud.leader_points(party) == 1)
+	assert(Hud.leader_training(party).available == 1)
 	assert(Guide.training_gains(previous, party, false) == ["Alden · +1 talent point [N]"])
+	party.roster[1].talents.training_hint = "Finish the story."
+	assert(Hud.leader_training(party).training_hint == "Finish the story.")
+	previous = party.duplicate(true)
+	party.roster[1].talents.erase("training_hint")
+	party.roster[1].talents.at_camp = true
+	assert(Guide.training_gains(previous, party, false) == ["Alden · Train your first talent [N]"])
+	assert(Guide.training_gains(party, party, false).is_empty())
+	party.roster[1].talents.xp = 65
+	party.roster[1].talents.available = 2
+	assert(Guide.training_gains(previous, party, true) == ["Alden · Train your first talent"])
 	party.leader = 1
-	assert(Hud.leader_points(party) == 6)
+	assert(Hud.leader_training(party).available == 6)
 	party.roster[0].talents.available = 0
-	assert(Hud.leader_points(party) == 0)
+	assert(Hud.leader_training(party).available == 0)
 	var skill := {
 		"owner": 0,
 		"id": "test",

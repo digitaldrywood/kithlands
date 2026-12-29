@@ -161,6 +161,7 @@ var zoom := preload("res://field_hint_button.gd").new()
 var light := preload("res://field_hint_button.gd").new()
 var talent_button := preload("res://field_hint_button.gd").new()
 var training_points := 0
+var training_hint := ""
 var power_button := preload("res://field_hint_button.gd").new()
 var inspecting := false
 var hold_serial := 0
@@ -958,13 +959,13 @@ func _frontier_active() -> bool:
 	return info.get("frontier") != null and info.frontier.get("active", false)
 
 
-static func leader_points(data: Dictionary) -> int:
+static func leader_training(data: Dictionary) -> Dictionary:
 	var id: String = data.party[int(data.leader)].get("hero_id", "")
 	if id and data.get("roster"):
 		for hero in data.roster:
 			if hero.id == id and hero.get("talents"):
-				return int(hero.talents.available)
-	return 0
+				return hero.talents
+	return {}
 
 
 func refresh(data: Dictionary) -> void:
@@ -985,7 +986,9 @@ func refresh(data: Dictionary) -> void:
 	var previous_foe := foe
 	var same_leader: bool = info.get("leader", -1) == data.leader
 	info = data
-	training_points = leader_points(data)
+	var training := leader_training(data)
+	training_points = int(training.get("available", 0))
+	training_hint = training.get("training_hint", "")
 	cameos.leader = data.party[int(data.leader)].get("hero_id", "")
 	attackers = PARTY_FRAME.attackers(data, distant_attackers)
 	tracked = preload("res://field_journal.gd").tracked(info)
@@ -1233,7 +1236,7 @@ func _layout() -> void:
 	_place(power_button, 14, 58 + party_end, 143 if training_points else 251, 32, "Review abilities and unlocks")
 	if training_points:
 		var tip := "Choose a talent and train at camp" if info.get("can_swap") else "Preview talents and find a camp"
-		_place(talent_button, 157, 58 + party_end, 108, 32, tip + "  [N]")
+		_place(talent_button, 157, 58 + party_end, 108, 32, (training_hint if training_hint else tip) + "  [N]")
 	var shortcut := preload("res://formation_diagrams.gd").shortcut(info.get("formation", "wedge"))
 	var key := "Shift+F"
 	if info.party.size() == 1:

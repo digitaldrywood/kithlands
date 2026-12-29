@@ -659,7 +659,10 @@ func _initial(entries: Array) -> int:
 		ready = entries.find_custom(func(e: Dictionary): return e.has("action"))
 	if ready >= 0:
 		return ready
-	return maxi(0, entries.find_custom(func(e: Dictionary): return e.learned))
+	var learned := entries.find_custom(func(e: Dictionary): return e.learned)
+	if learned >= 0:
+		return learned
+	return maxi(0, entries.find_custom(func(e: Dictionary): return e.get("tier") == 0 and not e.get("requirement")))
 
 
 func _learn() -> void:
