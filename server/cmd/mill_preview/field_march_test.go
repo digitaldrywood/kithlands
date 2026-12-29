@@ -419,16 +419,18 @@ func TestTacticsCorridorEscape(t *testing.T) {
 }
 
 func TestTacticsStaggeredBlasts(t *testing.T) {
+	base := marchingTrio(t)
+	base.mesh = makeMesh([]fieldRect{{W: 22, D: 22}}, nil)
+	base.Foes = base.Foes[:2]
+	base.world.Patrols = append([]patrol(nil), base.world.Patrols[:2]...)
+	for i := range base.Foes {
+		base.world.Patrols[i].point = point{}
+		base.Foes[i].point = point{}
+	}
+	base.Doctrine = map[string]int{"mira": 3}
 	for n := range 48 {
-		f := marchingTrio(t)
-		f.mesh = makeMesh([]fieldRect{{W: 22, D: 22}}, nil)
-		f.Foes = f.Foes[:2]
-		f.world.Patrols = append([]patrol(nil), f.world.Patrols[:2]...)
-		for i := range f.Foes {
-			f.world.Patrols[i].point = point{}
-			f.Foes[i].point = point{}
-		}
-		f.Doctrine = map[string]int{"mira": 3}
+		f := copyCareer(t, base)
+		f.events = nil
 		before := f.Progress.HP
 		s, c := math.Sincos(float64(n) * math.Pi / 12)
 		axis := point{c, s}
