@@ -672,13 +672,14 @@ func _greet(celebrate: bool) -> void:
 
 func handle_key(event: InputEventKey) -> bool:
 	if (
-		trigger.visible
+		(trigger.visible or curtain.visible)
 		and event.shift_pressed
 		and not (event.ctrl_pressed or event.meta_pressed or event.alt_pressed)
 		and QUICK_ORDERS.has(event.keycode)
 		and game.state.party.size() > 1
 	):
-		_party_switch(QUICK_ORDERS[event.keycode])
+		if not curtain.visible or profiles.hero.is_empty():
+			_party_switch(QUICK_ORDERS[event.keycode])
 		return true
 	if event.keycode in [KEY_F6, KEY_F7] and trigger.visible:
 		_greet(event.keycode == KEY_F7)

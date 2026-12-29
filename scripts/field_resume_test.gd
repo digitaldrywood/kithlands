@@ -44,6 +44,45 @@ class HealthDisplay:
 		labels[text] = rect
 
 
+func _check_profile_shortcuts() -> void:
+	var host := SoloGame.new()
+	var orders := Orders.new()
+	orders.game = host
+	host.state = {"leader": 0, "party": [{"hero_id": "alden"}, {"hero_id": "mira"}]}
+	host.hud.touch = false
+	host.hud.incoming_hero = ""
+	host.link.intent = {}
+	var event := InputEventKey.new()
+	event.pressed = true
+	event.shift_pressed = true
+	var modes := {KEY_B: "boss", KEY_N: "normal", KEY_T: "auto"}
+	for panel in [false, true]:
+		orders.trigger.visible = not panel
+		orders.curtain.visible = panel
+		for key in modes:
+			event.keycode = key
+			assert(orders.handle_key(event))
+			assert(orders.curtain.visible == panel)
+			assert(host.link.intent.get("order") == {"hero": "alden", "mode": "party_profiles", "switch": modes[key]})
+			host.link.intent.clear()
+	orders.profiles.hero = "mira"
+	orders.profiles.draft = {"heal": 67}
+	for key in modes:
+		event.keycode = key
+		assert(orders.handle_key(event))
+		assert(orders.profiles.hero == "mira" and orders.curtain.visible and host.link.intent.is_empty())
+		assert(orders.profiles.draft == {"heal": 67})
+	orders.profiles.hero = ""
+	host.hud.incoming_hero = "mira"
+	event.keycode = KEY_B
+	assert(orders.handle_key(event) and host.link.intent.order.hero == "mira")
+	event.keycode = KEY_T
+	event.shift_pressed = false
+	assert(orders.handle_key(event) and not orders.curtain.visible)
+	for item in [orders.page, orders.trigger, orders.hint, orders.curtain, orders, host]:
+		item.free()
+
+
 func _check_solo_orders() -> void:
 	var host := SoloGame.new()
 	var orders := Orders.new()
@@ -121,6 +160,7 @@ func _check_solo_orders() -> void:
 
 
 func _initialize() -> void:
+	_check_profile_shortcuts()
 	_check_solo_orders()
 	var plan := {"switch": "auto", "active": "normal", "threat": 74, "label": "Guard"}
 	var member := {"name": "Tank", "role": "Tank", "tactic": plan, "hp": 6}

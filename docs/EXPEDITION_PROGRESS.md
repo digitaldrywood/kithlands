@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Party Orders · Change the whole party from the open panel
+
+Shift+B, Shift+N and Shift+T now [select Boss, Normal and Auto](proofs/expedition-orders-uc8fPdVl/orders.webp) when Party Orders is visible. The key handler used to check only the hidden launch button. In a browser replay with the earned trio each shortcut changed the whole team without closing the panel. Headless field_resume_test.gd and field_profile_summary_test.gd also covered the existing field shortcuts and protecting an unsaved profile draft.
+
 ## December 29 · Blank roster to level 20 · No imported progress
 
 KITHLANDS_FRESH_TWENTY=1 go test ./cmd/mill_preview -run '^TestFreshTwenty$' -count=1 -timeout=90m -v from server replays Rowan from creation to the lightship using the trial talent schedule. [All level crossings](proofs/expedition-fresh20-Ars83BN7/crossings.csv) include the two short recruit openings on the trio route. Solo reached 20 at 4,562.0 simulated seconds and finished at 4,566.5 with 77 kills. The recruiting route reached 20 at 4,462.2 and finished at 4,605.5 with 79 kills. Both kept the same session through the final objective and reloaded afterward, with zero downs or wipes. Command-driven runs omit reading and human decision time. Neither the planned 34 hours to level 20 nor natural coverage of all founders is established.
