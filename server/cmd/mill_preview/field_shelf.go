@@ -33,6 +33,7 @@ type lanternShelf struct {
 	Whale     whaleTale
 	Post      shelfPostDef
 	Rudder    shelfRudderDef
+	Pump      shelfPumpDef
 	Shelf     struct {
 		fieldRect
 		Name, Anchor string
@@ -81,6 +82,9 @@ func (f *fieldSession) initShelf(dir string) error {
 		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
 		prev = id
 	}
+	q := &d.Pump.Quest
+	q.After, q.Event, q.Goal = shelfWatch, "signal:"+q.ID, 5
+	q.To, q.Objective = d.Pump.Branches[0].Site, d.Pump.Branches[0].Task
 	return f.mergeRealms(realmLayer{"shelf", b})
 }
 
@@ -135,6 +139,9 @@ func (f *fieldSession) checkShelf() error {
 		return err
 	}
 	if err := f.checkTallow(); err != nil {
+		return err
+	}
+	if err := f.checkShelfPump(); err != nil {
 		return err
 	}
 	if err := f.checkRudder(); err != nil {
@@ -287,7 +294,7 @@ func (f *fieldSession) shelfBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return book
+	return f.pumpBook(book)
 }
 
 func (f *fieldSession) shelfCurrent(site string) (int, int) {
@@ -341,6 +348,9 @@ func (f *fieldSession) shelfPass(site, verb string) string {
 func (f *fieldSession) shelfCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.shelf
 	c.Quest, c.Question = d.Shelf.Name, site.Name
+	if f.pumpCard(site.ID, c, add) {
+		return c
+	}
 	if f.launchCard(site.ID, add) {
 		return c
 	}
@@ -433,6 +443,10 @@ func (f *fieldSession) shelfCard(site fieldSite, c *councilCard, add func(string
 
 func (f *fieldSession) shelfReply(site, verb string) {
 	f.detourHost = ""
+	if strings.HasPrefix(verb, "pump:") {
+		f.pumpReply(verb)
+		return
+	}
 	if strings.HasPrefix(verb, "barter:") {
 		f.shelfBarter(site)
 		return

@@ -1231,6 +1231,10 @@ func (f *fieldSession) questKill(e *foeState) {
 	f.conchKill(e)
 	f.combKill(e.ID)
 	f.launchDrop(e.ID)
+	if e.ID == pumpGuard && f.Marks[pumpAlarm] > 0 {
+		delete(f.Marks, pumpAlarm)
+		f.advancePump(2)
+	}
 	if e.ID == basinDog {
 		f.questItem(basinFelled, 1)
 		f.Marks[basinChoice] = 2

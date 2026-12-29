@@ -35,7 +35,32 @@
     {"id":"shelf_supper","district":"shelf","kind":"clearing","wild":true,"name":"Net Row","x":0,"z":1970,"w":48,"d":32}
   ],
   "blocks":[],
+  "pump":{
+    "quest":{"id":"shelf_pump","level":20,"npc":"shelf_keeper","name":"One length of pipe","icon":"water","description":"Ysra • My husband came home to find four children taking turns with his shaving mug. They’ve been catching rain in it all night. I promised them spring water by supper. There’s a pipe under the east stair and two old pumps. We’ve only got the leather for one seal.","benefit":"Open a permanent spring water counter at the quay or the inland hut. One gold per bottle.","returnNote":"Tell Ysra at the Blind Quay which pump drew clear water."},
+    "branches":[
+      {"site":"toll_pier_shelf_quaypump","task":"Check the quay pump northwest of the inn.","line":"A drop hangs from the spout. It leaves white crystals on the iron. The line behind it runs east into the bluff.","choices":["Trace the salt to the intake"]},
+      {"site":"toll_pier_shelf_hutpump","task":"Check the inland pump southeast of Neris.","line":"The hut’s tank is dry. In the base of the cup lie white crystals and a tiny mussel shell. The spring itself is a hundred feet above the sea.","choices":["Follow the brine back to the east stair"]}
+    ],
+    "families":["I took the children up to the hut when we lit the lane. Their father still makes the trip down here twice a day to fill a pail.","With the patrol gone, they’re sleeping at the quay. Their mother’s carrying water down from the hut."],
+    "valves":[
+      {"site":"toll_pier_shelf_valve","task":"Isolate the leak at the east stair, south of the eastern sight.","line":"The low rescue line caught on the lower joint. A strand of your own rope hangs from it, crusted white with salt. The upper pipe still hums with spring water.","choices":["Shut the upper feed","Close the lower joint"],"correct":1,"retry":"The spring falls silent but the saltwater keeps coming. Try the lower joint."},
+      {"site":"toll_pier_shelf_valve","task":"Read the saved chart at the east stair, south of the eastern sight.","line":"The pilot drew a cross on the upper joint where the high pulley struck. A trickle of brine runs from the dent. The lower pipe is the only feed from the spring.","choices":["Close the upper joint","Shut the lower feed"],"retry":"The lower feed runs clear. Follow the trickle down from the dent."}
+    ],
+    "intake":{"site":"toll_pier_shelf_valve","task":"Recover the filter at the east stair or make a bypass.","line":"A shellback has wedged itself round the old filter. The pilot’s chart case would make a sound bypass if you bound it with flax and a ring of iron.","choices":["Lure it out · Level 20 fight","Fit a bypass · Spend 1 iron and 1 flax"]},
+    "materials":["iron","flax"],"short":"Bring one spare iron and one spare flax from Saffron Quay for a bypass. The shellback still guards the old filter.",
+    "danger":"Defeat the shellback at the east stair. A hit or two attackers can trigger a wash. Recall to break off.",
+    "junction":{"site":"toll_pier_shelf_casement","task":"Choose which pipe to connect at the brass junction east of Fia’s table.","line":"An iron stem runs down to the quay. A clay branch climbs to the hut. Once the leather swells, the other line will stay dry.","choices":["Supply the quay beside the boats","Supply the inland hut near the bell"]},
+    "prime":["Prime the quay pump northwest of the inn.","Prime the inland pump southeast of Neris."],
+    "draw":"Work the handle until the water runs clear",
+    "paid":["The pilots can fill their flasks before they sail. My husband’s fixed two pails to a yoke for the walk to the hut.","Neris hung a tin cup by the handle for the children. The pilots will have to send someone up the stair for their share."],
+    "benefits":["Spring water at the quay pump northwest of the inn. One gold per bottle.","Spring water at the hut pump southeast of Neris. One gold per bottle."],
+    "water":{"id":"water","price":1},"fill":"Fill one bottle · %d gold"
+  },
   "sites":[
+    {"id":"toll_pier_shelf_quaypump","name":"Quay pump","kind":"toll","prop":"Planks","x":-10,"z":1935,"wild":true},
+    {"id":"toll_pier_shelf_hutpump","name":"Hut pump","kind":"toll","prop":"Planks","x":8,"z":2055,"wild":true},
+    {"id":"toll_pier_shelf_valve","name":"East stair intake","kind":"toll","prop":"Planks","x":56,"z":1974,"wild":true},
+    {"id":"toll_pier_shelf_casement","name":"Brass junction","kind":"toll","prop":"Planks","x":12,"z":1954,"wild":true},
     {"id":"toll_pier_shelf_tapw","name":"West sounding board","x":-16,"z":1994,"kind":"toll","prop":"Planks","wild":true},
     {"id":"toll_pier_shelf_tape","name":"East sounding board","x":16,"z":1994,"kind":"toll","prop":"Planks","wild":true},
     {"id":"toll_pier_shelf_yawl","name":"Yawl cleat","x":-36,"z":1967,"kind":"toll","prop":"Planks","wild":true},
@@ -139,7 +164,10 @@
     {"id":"shelf_pitch","name":"Pitch spitter","kind":"slime","level":20,"bonusHP":318,"x":87,"z":2086,"to_x":89,"to_z":2082,"livery":"8e6d43","opener":{"name":"Hot pitch","warning":"Move early. A blocked shot leaks pitch through the grate.","windup":2.35,"radius":2.75,"reach":7,"recovery":2,"impact":7,"followOnBlock":true},"followUp":{"name":"Burning grate","warning":"Leave the spreading fire or guard.","windup":2.48,"radius":4.5,"impact":6}},
     {"id":"shelf_brine","name":"Brine belly","kind":"slime","level":20,"bonusHP":307,"x":-87,"z":2085,"to_x":-84,"to_z":2082,"livery":"81b3b2","opener":{"name":"Salt crust","warning":"Step clear. Blocking the spray leaves a crust that cracks underfoot.","reach":7,"radius":3.2,"windup":2.35,"impact":6,"recovery":2,"followOnBlock":true},"followUp":{"name":"Cracking crust","warning":"Move beyond the cracks or guard the burst.","windup":2.35,"radius":4.1,"impact":6}},
     {"id":"shelf_echo","name":"Mimic in motley","kind":"bat","level":20,"bonusHP":355,"x":-88,"z":1932,"to_x":-86,"to_z":1934,"livery":"b49f97","opener":{"name":"False alarm","warning":"Circle behind the mimic. A block still draws a second dive.","reach":7,"radius":2.85,"windup":2.35,"impact":7,"recovery":2,"followOnBlock":true,"release":"dive"},"followUp":{"name":"Second dive","warning":"Leave the diving line or guard against a wound.","windup":2.12,"radius":2.85,"impact":5,"woundOnHit":true}},
-    {"id":"shelf_ragged","name":"The Ragged Kite","kind":"bat","level":20,"bonusHP":1890,"x":78,"z":1933,"to_x":82,"to_z":1936,"livery":"ec9832"}
+    {"id":"shelf_ragged","name":"The Ragged Kite","kind":"bat","level":20,"bonusHP":1890,"x":78,"z":1933,"to_x":82,"to_z":1936,"livery":"ec9832"},
+    {"id":"shelf_shellback","kind":"hookjaw","name":"Saltcrust shellback","level":20,"bonusHP":295,"livery":"526c71","x":56,"z":1975,"to_x":56,"to_z":1976,"trap":{"counterOnBrace":true,"counterThreats":2,"braceBelow":70,"bracePercent":65,
+      "opener":{"name":"Brine stamp","warning":"Dodge or guard. A hit or two attackers trigger a wash.","windup":2.5,"radius":3.3,"impact":18},
+      "followUp":{"name":"Brine wash","warning":"The shell turns aside blows. Interrupt the wash or split and leave the ring.","windup":2.35,"radius":3.75,"impact":13,"crowdPower":4}}}
   ],
   "locked":"Show a Saltglass ruling and reach level 20 for passage.",
   "cross":"Board for the Blind Quay",

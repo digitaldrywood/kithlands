@@ -51,6 +51,8 @@ static func _tower(land, at: Vector3) -> void:
 
 static func position_for(site: Dictionary) -> Vector3:
 	var key: String = site.id.trim_prefix("toll_pier_shelf_")
+	if key == "valve":
+		return Vector3(site.x - 1.85, 0., site.z - .65)
 	var distance := 0. if key in ["back", "sail"] else 2.18 if key in ["table", "fire"] else 1.47
 	return Vector3(site.x, 0., site.z - distance)
 
@@ -61,6 +63,7 @@ var _signs := {}
 var _stock := {}
 var _tags := {}
 var _launches := {}
+var _pumps := {}
 var _post: Courier
 
 
@@ -190,7 +193,9 @@ func _shed(land) -> void:
 		_signs[i] = Salt.add(land, signboard, base)
 
 
-func refresh(setting: int, trade: int, buyer: int, launch := 0) -> void:
+func refresh(setting: int, trade: int, buyer: int, launch := 0, pump := 0) -> void:
+	for side in _pumps:
+		_pumps[side].visible = side == pump
 	for bit in _launches:
 		_launches[bit].visible = (launch & bit) != 0
 	for i in _tags:
@@ -209,6 +214,9 @@ func place(land, site: Dictionary) -> void:
 	at.y = land.footing.height(at)
 	var key: String = site.id.trim_prefix("toll_pier_shelf_")
 	var c := Carving.new(site.id)
+	if key in ["quaypump", "hutpump", "valve", "casement"]:
+		_waterworks(land, c, key, at)
+		return
 	if key in ["pocket", "lintel", "rope"] or key.begins_with("wax_"):
 		c.beam(Vector3.ZERO, Vector3.UP * .98, .115, OAK, .095)
 		c.slab(Vector3.UP * .86, Vector3(.83, .42, .11), LACQUER)
@@ -629,3 +637,45 @@ func _net_row(c: Carving, key: String, land, at: Vector3) -> void:
 							stock.beam(v, v + Vector3.UP * .43, .178, IVORY, .178, 12)
 							stock.beam(v + Vector3.UP * .19, v + Vector3.UP * .28, .183, BRASS, .183, 12)
 					_stock[choice] = Salt.add(land, stock, at)
+
+
+func _waterworks(land, c: Carving, key: String, at: Vector3) -> void:
+	var green := "36665f"
+	c.slab(Vector3.ZERO, Vector3(1.85, .24, 1.18), STONE[1])
+	if key == "casement":
+		c.slab(Vector3.UP * .49, Vector3(1.54, .78, .89), OAK)
+		c.slab(Vector3.UP * .91, Vector3(1.38, .065, .74), IVORY)
+		for x in [-.56, .56]:
+			c.beam(Vector3(x, .99, -.4), Vector3(x, .99, .4), .079, ROPE)
+			c.beam(Vector3(x, .27, .46), Vector3(x, .78, .46), .057, BRASS)
+		c.beam(Vector3(0., .96, .43), Vector3(0., .96, -.24), .093, BRASS)
+		for side in [-1., 1.]:
+			c.beam(Vector3(0., .96, -.04), Vector3(side * .56, .96, -.31), .079, STONE[3] if side < 0. else "a95435")
+	elif key == "valve":
+		c.beam(Vector3(-1., .45, 0.), Vector3(1., .45, 0.), .31, green)
+		c.beam(Vector3.UP * .48, Vector3.UP * 1.25, .18, BRASS)
+		for i in 12:
+			var a := TAU * i / 12.
+			var b := TAU * (i + 1) / 12.
+			var hub := Vector3.UP * 1.22
+			var rim := hub + Vector3(cos(a), 0., sin(a)) * .62
+			c.beam(rim, hub + Vector3(cos(b), 0., sin(b)) * .62, .066, "ac4931")
+			if i % 3 == 0:
+				c.beam(hub, rim, .045, BRASS)
+	else:
+		var side := 1 if key == "quaypump" else 2
+		c.beam(Vector3(-.48, .09, 0.), Vector3(-.48, .35, 0.), .31, STONE[3])
+		c.beam(Vector3(.37, .1, 0.), Vector3(.37, .54, 0.), .31, OAK, .39, 12)
+		var pump := Carving.new(key)
+		c.beam(Vector3(-.48, .32, 0.), Vector3(-.48, 1.97, 0.), .21, green, .15, 10)
+		for y in [.39, 1.16, 1.84]:
+			c.beam(Vector3(-.48, y, 0.), Vector3(-.48, y + .1, 0.), .24, BRASS)
+		c.beam(Vector3(-.48, 1.34, 0.), Vector3(.37, 1.34, 0.), .105, green)
+		c.beam(Vector3(.37, 1.43, 0.), Vector3(.37, 1.14, 0.), .115, BRASS)
+		pump.beam(Vector3(-.48, 1.95, 0.), Vector3(-1.08, 1.68, 0.), .066, LACQUER)
+		pump.beam(Vector3(-1.08, 1.68, 0.), Vector3(-1.37, .85, 0.), .079, OAK)
+		pump.beam(Vector3(.37, 1.14, 0.), Vector3(.37, .56, 0.), .031, "8fdce4")
+		pump.beam(Vector3(.37, .54, 0.), Vector3(.37, .56, 0.), .34, "6cb9c7", .34, 12)
+		_pumps[side] = Salt.add(land, pump, at)
+		_pumps[side].hide()
+	Salt.add(land, c, at)

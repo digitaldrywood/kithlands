@@ -751,6 +751,9 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	if f.inShelf(f.anchor()) {
 		frame.ShelfLight = f.Marks[shelfNight]
 		frame.ShelfLaunch = f.launchMask()
+		if f.done(shelfPump) {
+			frame.ShelfPump = f.Marks[pumpSide]
+		}
 		frame.ShelfTrade = f.Marks[tallowTrade]
 		if f.done(shelfDividend) {
 			frame.ShelfShares = f.Marks[netTrade]

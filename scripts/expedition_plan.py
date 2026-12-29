@@ -18,7 +18,7 @@ EXTRA_HOMELAND_BRIEFS = {
     "H08.11": ("fen_shoal", "fish", "side_shoal"),
     "H09.11": ("cloister_lifeline", "watch", "side_lifeline"),
 }
-REGIONAL_BRIEFS = {"Z01": 35, "Z02": 32, "Z03": 53, "Z04": 30, "Z05": 32, "Z06": 33, "Z07": 14}
+REGIONAL_BRIEFS = {"Z01": 35, "Z02": 32, "Z03": 53, "Z04": 30, "Z05": 32, "Z06": 34, "Z07": 14}
 TRIAL_REGIONS = {"Z05": "walking_wood", "Z06": "shelf", "Z07": "basin"}
 
 
@@ -109,6 +109,9 @@ def briefs():
         for region, name in TRIAL_REGIONS.items()
         for index, job in enumerate(data(name)["jobs"], 1)
     }
+    pump = data("shelf")["pump"]["quest"]
+    require("Z06.34" not in trials, "Shelf pump overlaps another assignment")
+    trials["Z06.34"] = {"xp": 0, "gold": 0, **pump}
     for label, *cells in rows("REGION"):
         code = label.split(" ", 1)[0]
         if re.fullmatch(r"Z[0-9]{2}", code):

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z06.34 · One length of pipe
+
+Level 20 trial only. Ysra needs a spring line after the light decision. Use spare iron and flax or fight a shellback with a second cast for groups. A solo bypass took 98.2 simulated seconds and the trio needed 133.3 with a 6.3 second fight. Both bought water after reload. No quest XP or gold. Six pressure replays covered counters, movement and standing still. An idle solo wiped, an idle-led trio dipped to 79 front-line HP versus 149 with a counter. Checked the chosen pumps in docs/proofs/expedition-shelf-water-oJsSZYxP/shelf-water.webp and both decisions in docs/proofs/expedition-shelf-branch-Dsn5NCEz/shelf-branch.webp. Moved the valve mesh clear of the fight after inspecting the saved cast. Godot post checks, balance simulation, data validation, earned routes, Shelf recovery, browser arrival and reload passed. The 428 briefs include plans. The public cap remains 15.
+
 ## December 29 · Rime · Show the solo road at the hunt turn-in
 
 Brin had 1,184 of 1,190 XP for level 10 and only saw an elite lead. Three earned replays used Ive’s existing delivery to finish with 1,230, 1,250 and 1,271 XP. No reward or enemy changes. The hunt receipt now offers both options when eligible. Verified levels 8–10, previous acceptance and completion, reload, tracking off, freight and workshop regressions, data validation and balance simulation. Browser key 1 pinned the delivery without moving or accepting. See docs/proofs/expedition-rime-leads-EJlu8JPA/rime-leads.webp.

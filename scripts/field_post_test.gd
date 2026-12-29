@@ -54,6 +54,12 @@ func _run() -> void:
 		shelf.refresh(0, 0, 0, mask)
 		assert(shelf._launches[1].visible == (mask in [1, 3]))
 		assert(shelf._launches[2].visible == (mask in [2, 3]))
+	for key in ["quaypump", "hutpump", "valve", "casement"]:
+		shelf.place(rail, {"id":"toll_pier_shelf_" + key, "x":1., "z":2.})
+	for side in [0, 1, 2, 0]:
+		shelf.refresh(0, 0, 0, 0, side)
+		assert(shelf._pumps[1].visible == (side == 1))
+		assert(shelf._pumps[2].visible == (side == 2))
 	rail.free()
 	print("Shelf letter, relay, flight, reduced motion and both mailbox sites passed")
 	quit()

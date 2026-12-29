@@ -328,6 +328,7 @@ func (f *fieldSession) fall() bool {
 	f.holdLifeline()
 	f.clearPost()
 	f.holdLaunch()
+	f.holdPump()
 	if f.Marks[rimeSlack] > 0 {
 		f.dropLine()
 	}
