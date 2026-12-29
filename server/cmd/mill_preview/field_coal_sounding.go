@@ -377,6 +377,9 @@ func (f *fieldSession) emberSowReply(site, verb string) {
 }
 
 func (f *fieldSession) sowDormant(id string) bool {
+	if id == cartThief {
+		return f.Marks[cartSignal] != cartDefend
+	}
 	if mask := broodBit(id); mask != 0 {
 		return f.Marks[pressureRoute] != pressureBurst || f.Marks[pressureKills]&mask != 0
 	}

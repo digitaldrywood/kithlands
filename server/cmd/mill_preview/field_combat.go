@@ -2218,7 +2218,7 @@ func (f *fieldSession) distributeXP(n, base, level int, kill bool) (int, int) {
 // counterHint decorates a freshly built snapshot. Never change the order
 // queue or suggest spending mana after everyone has left the impact area.
 func (f *fieldSession) counterHint(skills []fieldSkill) {
-	e := f.foe(f.Target)
+	index, e := f.liveFoe(f.Target)
 	if e == nil || !f.threatensParty(e) {
 		return
 	}
@@ -2227,6 +2227,11 @@ func (f *fieldSession) counterHint(skills []fieldSkill) {
 	}
 	if f.guardLessonCounter(e, skills) {
 		return
+	}
+	avoidBlock := false
+	if index < len(f.world.Patrols) && f.world.Patrols[index].ID == e.ID {
+		opener := f.currentPatrol(index).Opener
+		avoidBlock = opener != nil && opener.FollowOnBlock && e.Cast == opener.Name
 	}
 	freeze, fallback := -1, -1
 	heritage := f.rules.Ancestry[f.Lineup[f.Leader]]
@@ -2243,12 +2248,15 @@ func (f *fieldSession) counterHint(skills []fieldSkill) {
 			skills[i].Counter = true
 			return
 		case "guard":
-			if f.guardNeeded(e, s) && f.forecastGuard(e, f.guardDuration(s.Owner), 0).casualties == 0 {
+			if !avoidBlock && f.guardNeeded(e, s) && f.forecastGuard(e, f.guardDuration(s.Owner), 0).casualties == 0 {
 				fallback = i
 			}
 		case heritage.ID:
 			if fallback < 0 && f.heritageCounter(heritage, e, true) {
 				if s.ID == "bedrock" || s.ID == "tide" {
+					if avoidBlock {
+						continue
+					}
 					heal := 0
 					if s.ID == "tide" {
 						heal = f.tideBurst(heritage, f.Leader)

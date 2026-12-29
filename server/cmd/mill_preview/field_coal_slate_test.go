@@ -21,6 +21,10 @@ func pilotSlate(p *pilgrimage, dir string, q questDef, retry bool) {
 			}
 		}
 	}
+	if c.f.Marks[cartSignal] != 0 {
+		save("decision")
+		pilotSignal(c)
+	}
 	mintGuide(p, q.ID, cartStart, true)
 	c.visit(cartStart)
 	save("launch")
@@ -144,6 +148,7 @@ func TestSlateResume(t *testing.T) {
 				f.give(d.Trolley.Shoe, 1)
 				p.tick("")
 				pierChoice(p.campaign, j.Steps[0].Site, ":0:0")
+				pilotSignal(p.campaign)
 				pierChoice(p.campaign, cartStart, ":1:1")
 				if f.count(d.Trolley.Shoe) != 0 || !f.wideShoe() {
 					t.Fatal("brake not applied")

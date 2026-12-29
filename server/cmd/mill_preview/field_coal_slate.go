@@ -23,6 +23,7 @@ const (
 )
 
 type slateTrolley struct {
+	Signal                                                                            cartDiversion
 	Stripe, Reset, Band, Wide, Dock, Lane, Coast                                      float64
 	Shoe, Start, Instructions, IronNote, Fit, Drift, Retry, Lost, Success, Mark, Back string
 	ShoeNote, Pull, Roll                                                              [2]string
@@ -50,7 +51,7 @@ func (d *slateTrolley) check(f *fieldSession) error {
 	if slices.Contains([]string{d.Start, d.Instructions, d.IronNote, d.Fit, d.Drift, d.Retry, d.Lost, d.Success, d.Mark, d.Back, d.ShoeNote[0], d.ShoeNote[1], d.Pull[0], d.Pull[1], d.Roll[0], d.Roll[1]}, "") {
 		return fmt.Errorf("missing slate instruction")
 	}
-	return nil
+	return d.Signal.check(f)
 }
 
 func (f *fieldSession) wideShoe() bool {
@@ -83,9 +84,14 @@ func (f *fieldSession) slateStep(s riverStep) riverStep {
 	k := f.shoalIndex(choirRoof)
 	switch f.Marks[cartPhase] {
 	case cartReady:
+		if f.Marks[cartSignal] != 0 {
+			return f.signalStep(s)
+		}
 		s.Site, s.Task, s.Line = cartStart, d.Start, d.Instructions
 		s.Choices = []string{d.Pull[k]}
-		if f.Marks[coalTool] == k+1 {
+		if f.Marks[cartShoe] == cartRecovered {
+			s.Line += " " + d.Signal.Recovered
+		} else if f.Marks[coalTool] == k+1 {
 			s.Line += " " + d.ShoeNote[k]
 		} else if !f.wideShoe() {
 			s.Line += " " + d.IronNote
@@ -110,6 +116,10 @@ func (f *fieldSession) slateStep(s riverStep) riverStep {
 
 func (f *fieldSession) pullSlate(before point, dt float64) {
 	phase := f.Marks[cartPhase]
+	if phase == cartReady && f.Marks[cartSignal] != 0 {
+		f.advanceSignal()
+		return
+	}
 	if phase < cartRolling || phase > cartMissed {
 		return
 	}

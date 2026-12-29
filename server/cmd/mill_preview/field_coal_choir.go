@@ -381,12 +381,27 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 		return nil
 	}
 	s := f.choirStep(i, n)
+	if i == 4 && n == 1 && f.Marks[cartSignal] == cartQuiet {
+		c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, d.Trolley.Start
+		add("leave", d.Leave)
+		return c
+	}
 	if len(s.Choices) == 0 {
 		return nil
 	}
 	c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
 	if f.Marks["retry:"+s.Site] > 0 && s.Retry != "" {
 		c.Question = s.Retry
+	}
+	if i == 4 && n == 1 && f.Marks[cartSignal] != 0 {
+		if f.Marks[cartSignal] == cartRing {
+			add("divert:ring", s.Choices[0])
+		} else {
+			for k, label := range s.Choices {
+				add(fmt.Sprintf("divert:%d", k), label)
+			}
+		}
+		return c
 	}
 	for k, label := range s.Choices {
 		add(fmt.Sprintf("%d:%d", n, k), label)
@@ -500,7 +515,15 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 	case i == 4 && n == 0:
 		f.questItem(choirRoof, k+1)
 		f.Marks[cartPhase] = cartReady
+		f.Marks[cartSignal] = cartChoose
 	case i == 4 && n == 1 && f.Marks[cartPhase] == cartReady:
+		if f.Marks[cartSignal] != 0 {
+			f.signalReply(verb)
+			return
+		}
+		if verb != "1:0" && verb != "1:1" {
+			return
+		}
 		if k == 1 {
 			if f.wideShoe() || !f.take(d.Trolley.Shoe, 1) {
 				return
@@ -512,7 +535,7 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 		f.Progress.Message = d.Trolley.Roll[f.shoalIndex(choirRoof)]
 		return
 	case i == 4 && n == 1:
-		if f.Marks[cartPhase] != 0 && f.Marks[cartPhase] != cartDocked {
+		if verb != "1:0" || f.Marks[cartPhase] != 0 && f.Marks[cartPhase] != cartDocked {
 			return
 		}
 		delete(f.Marks, cartPhase)

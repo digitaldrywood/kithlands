@@ -553,6 +553,12 @@ func (f *fieldSession) coalReply(site, verb string) {
 }
 
 func (f *fieldSession) coalDrop(e *foeState, p *lootPile) {
+	if e.ID == cartThief && f.Marks[cartSignal] == cartDefend {
+		delete(f.Marks, cartSignal)
+		f.Marks[cartShoe] = cartRecovered
+		f.dirty = true
+		return
+	}
 	if e.ID == choirThief {
 		f.resolveThiefLens(p)
 		return

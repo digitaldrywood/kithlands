@@ -264,3 +264,38 @@ func TestOverlappingGuard(t *testing.T) {
 		}
 	}
 }
+
+func TestGuardHintChain(t *testing.T) {
+	f := choirPilot(t, trialBandDir(t), false).f
+	f.awardXP(f.rules.Levels[18] - f.Progress.XP)
+	f.rest(&f.Progress)
+	f.Marks[cartSignal] = cartDefend
+	f.revivePatrol(cartThief)
+	f.warpInFormation(f.place(cartStart).point)
+	f.Target = cartThief
+	i, e := f.liveFoe(cartThief)
+	e.Chasing = true
+	p := f.currentPatrol(i)
+	check := func(cast string, interrupt bool, want string) {
+		t.Helper()
+		f.markCast(e, cast, 1.5, 3, f.anchor())
+		skills := []fieldSkill{f.readiness(f.ability(f.tacticSkill("guard")))}
+		if interrupt {
+			skills = append(skills, fieldSkill{ID: "interrupt", Learned: true})
+		}
+		f.counterHint(skills)
+		got := ""
+		for _, s := range skills {
+			if s.Counter {
+				got += s.ID
+			}
+		}
+		if got != want {
+			t.Fatalf("%s prompted %q, want %q", cast, got, want)
+		}
+	}
+	check(p.Opener.Name, false, "")
+	check(p.Opener.Name, true, "interrupt")
+	check(p.FollowUp.Name, false, "guard")
+	check(f.rules.Foes[e.Kind].Cast, false, "guard")
+}

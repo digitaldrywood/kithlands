@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Orchard finale · Ring the empty siding or fight
+
+At the test trolley [choose the diversion or confront the thief](proofs/expedition-brakethief-fWew6AF3/brakethief.webp). A missed 14-second diversion permits another attempt. The earned return took 6.4 simulated seconds. In the level 19 solo fight, dodging the hook after missing the sweep left 18% health. Missing both attacks killed the hero. The graveyard control revived with weakness and completed the diversion. Both approaches reached level 20, with 19 additional kill XP on the fight path. The first browser run recommended a block that triggered a follow-up attack. Corrected the advice for those attacks and visually confirmed the move-clear cue, diversion timer and choice at 19. TestSlateSignal, TestSlateEdges, TestSlateResume, TestGuardHintChain and TestOverlappingGuard passed. Existing saves in the middle of the old sequence keep their route.
+
 ## December 29 · West trough · Tell players why the steam matters
 
 The west route now warns that Condense poisons the hero. Kept its existing damage and counterplay. The earned solo basic-attack control wiped, while the active control bottomed at 77%. The basic trio reached 49% and the active trio kept full health. Both continuations reached 20 and reloaded. Inspected the journal at the trough in Chrome and repeated TestEarnedWestCondense with the new trolley finale.
