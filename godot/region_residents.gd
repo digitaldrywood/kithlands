@@ -63,6 +63,7 @@ var _vale_hosts: Array[Callable] = []
 var _vale_square := Vector2.INF
 var _unvisited_hosts: Array[Dictionary] = []
 var _last_host_scan := Vector3.INF
+var keep_host_portraits := true
 var _mesh_cache: Dictionary = {}
 var _work_hide := StandardMaterial3D.new()
 var _shadow := ShaderMaterial.new()
@@ -358,18 +359,22 @@ func configure(world: Dictionary) -> void:
 func vale_host(site: Dictionary, role: String) -> void:
 	var at := Vector3(site.x, 0., site.z)
 	if site.get("kind") in ["side", "toll", "work_order"] and site.id != POST_GUIDE:
-		_unvisited_hosts.append({"at": at, "role": role, "site": site.id})
-		_last_host_scan = Vector3.INF
+		_queue_host(at, townsfolk.bind(role, at, site.id))
 	elif defer_vale:
 		_vale_hosts.append(townsfolk.bind(role, at, site.id))
 	else:
 		townsfolk(role, at, site.id)
 
 
+func _queue_host(at: Vector3, spawn: Callable) -> void:
+	_unvisited_hosts.append({"at": at, "spawn": spawn})
+	_last_host_scan = Vector3.INF
+
+
 func _end_host_batch() -> void:
 	if not _portraits:
 		return
-	_host_portraits = null if _unvisited_hosts.is_empty() else _portraits
+	_host_portraits = null if _unvisited_hosts.is_empty() or not keep_host_portraits else _portraits
 	_host_portraits_until = Time.get_ticks_msec() + HOST_PORTRAIT_MS
 	_portraits = null
 
@@ -394,7 +399,7 @@ func _approach_hosts(point: Vector3) -> void:
 			continue
 		if not _portraits:
 			_portraits = _host_portraits if _host_portraits else Portraits.new()
-		townsfolk(host.role, host.at, host.site)
+		host.spawn.call()
 		built = true
 		_unvisited_hosts.remove_at(index)
 	_end_host_batch()
@@ -423,9 +428,14 @@ func roadside(book: Dictionary, site: Dictionary) -> void:
 	if not circles.has(id):
 		return
 	var center := Vector2(site.x, site.z)
+	var meeting := Vector3(center.x + circles[id].x, 0., center.y + circles[id].z)
+	_queue_host(meeting, _camp.bind(id, center, "" if id == "delta" else book.places[id].model))
+
+
+func _camp(id: String, center: Vector2, model: String) -> void:
 	_circle(id, center)
-	if id != "delta":
-		_critters.populate(id, center, book.places[id].model)
+	if model:
+		_critters.populate(id, center, model)
 
 
 func _circle(id: String, center: Vector2) -> void:
@@ -464,20 +474,31 @@ func speaker_clearance(batches: Dictionary, library: Dictionary) -> void:
 					host.obstacles.append(area)
 
 
+func road_host(id: String, site: Dictionary) -> void:
+	if site.kind == "aid" or site.id == fellow.NIGHT_WATCH:
+		_site(id, site)
+	else:
+		_queue_host(Vector3(site.x, 0., site.z), _site.bind(id, site))
+
+
+func _site(id: String, site: Dictionary) -> void:
+	var variant := 0 if site.id.ends_with("_-2") else 1
+	_person(id, Vector3(site.x, 0, site.z), variant, site.get("model", "Warden"))
+	if site.id == "assay_tav":
+		locals.back().tav = true
+	if site.get("kind") == "merchant" or (
+		site.get("kind") in ["npc", "detour", "shift", "wild", "story", "aid", "testimony", "apiary", "side", "flue", "swarm", "quorum", "lift", "choir", "wage", "toll"] and site.get("prop") == "npc"
+	):
+		locals.back().talk_site = site.id
+	if site.get("kind", "") == "aid" or site.id == fellow.NIGHT_WATCH:
+		locals.back().guide = site.id
+
+
 func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 	var lanes: Array[Vector2] = []
 	_portraits = Portraits.new()
 	for site in sites:
-		var variant := 0 if site.id.ends_with("_-2") else 1
-		_person(id, Vector3(site.x, 0, site.z), variant, site.get("model", "Warden"))
-		if site.id == "assay_tav":
-			locals.back().tav = true
-		if site.get("kind") == "merchant" or (
-			site.get("kind") in ["detour", "shift", "wild", "story", "aid", "testimony", "apiary", "side", "flue", "swarm", "quorum", "lift", "choir", "wage", "toll"] and site.get("prop") == "npc"
-		):
-			locals.back().talk_site = site.id
-		if site.get("kind", "") == "aid" or site.id == fellow.NIGHT_WATCH:
-			locals.back().guide = site.id
+		_site(id, site)
 	for room in rooms:
 		if room.key not in ["refuge", "summit"]:
 			continue

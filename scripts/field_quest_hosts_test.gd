@@ -97,6 +97,10 @@ func _run() -> void:
 			continue
 		roads._station(site)
 		hosts[site.id] = site
+	check(roads.residents.locals.is_empty(), "Unvisited speakers should wait for the player")
+	for site in hosts.values():
+		if site.kind != "npc":
+			roads.residents._approach_hosts(Vector3(site.x, 0., site.z))
 	check(town.locals.size() + roads.residents.locals.size() == hosts.size(), "Missing resident")
 	for people in [town, roads.residents]:
 		for person in people.locals:

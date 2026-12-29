@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Far Roads · Defer distant camp arrivals
+
+On the same earned trio ferry crossing, the longest Chromium frame dropped from 3,737 to 1,065 ms and headless CPU work from 2,182 to 459 ms. The pause remains noticeable. Escorts and boat riders stay immediate. Verified 43 arrivals, 14 lit hosts, projected clicks, quest hosts, streaming and tile release. Tavi gave an approach cue out of range and Edda opened Vell the Coiner on right-click. Browser cold start and reload passed.
+
 ## December 29 · H05.06 · Give the tariff a lasting market effect
 
 The signing screen shows both stall prices. The completed trial unlocks three flax for 17 gold by weight or two trout for 13 by basket. Single trout remain available for 10 under either rule. An earlier 16 gold lot let six flax become three bindings that resold for 33. Replaying the trade after correction took 71 gold to 70, with no net flax. Checked twenty recipes, both solo and trio choices, old saves, stacked goods, stale quotes and unprofitable resale. The game rejects missing materials and bundles that pay for themselves at existing bids. See docs/proofs/expedition-tariff-fBrq3drQ/tariff.webp.

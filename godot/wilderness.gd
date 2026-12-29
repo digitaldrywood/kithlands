@@ -41,6 +41,7 @@ var _growth := FastNoiseLite.new()
 
 func setup(world: Dictionary, weather: Node3D) -> void:
 	residents.elevation = footing.resident_height
+	residents.keep_host_portraits = false
 	add_child(residents)
 	_world = world
 	_weather = weather
@@ -427,10 +428,11 @@ func _station(site: Dictionary) -> void:
 			"z": site.z - 0.87,
 			"model": site.get("model", "Trader" if site.kind == "merchant" else "Warden")
 		}
-		residents.populate(site.race, [actor], [])
 		if site.id in ["toll_pier_basin_westfloat", "toll_pier_basin_eastfloat"]:
+			residents.populate(site.race, [actor], [])
 			_boat.mooring(self, site)
 			return
+		residents.road_host(site.race, actor)
 		if site.id in ["wood_berna", "shelf_tomas"]:
 			_whale_bench(site, 1 if site.id == "wood_berna" else 2)
 		if site.kind == "merchant":

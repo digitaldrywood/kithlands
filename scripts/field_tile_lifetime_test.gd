@@ -66,6 +66,7 @@ func _run() -> void:
 		push_error("Delta gateway missing on the meltwater road")
 		failed = true
 	_check_hearths(roads, frame.world.sites)
+	_check_road_arrivals(roads, frame.world.sites)
 	_check_host_lighting(roads, frame.world.sites)
 	await _check_galleries(roads, frame.world.areas)
 	_check_reflections(roads)
@@ -118,6 +119,49 @@ func _check_hearths(roads: TestRoads, sites: Array) -> void:
 	if hearths.is_empty() or designs.size() != hearths.size():
 		push_error("Expected %d distinct roadside hearths, found %d" % [hearths.size(), designs.size()])
 		failed = true
+
+
+func _check_road_arrivals(roads: TestRoads, sites: Array) -> void:
+	const Pick = preload("res://field_pick.gd")
+	var people := roads.residents
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	var pending := people._unvisited_hosts.size()
+	var visited := {}
+	for site in sites:
+		if site.get("wild") and site.kind == "rest":
+			var camp: String = "delta" if site.id == "sun_camp" else site.id.trim_suffix("_camp")
+			if people.circles.has(camp):
+				people.follow(Vector3(site.x, 0., site.z))
+				var pair := people.locals.filter(func(person): return person.get("square") == camp and person.rig.visible)
+				if pair.size() != 2 or pair[1].get("partner") != pair[0]:
+					push_error("Broken camp conversation at " + site.id)
+					failed = true
+		if not site.get("wild") or site.get("prop") != "npc" or site.kind not in ["merchant", "wild", "npc", "toll"]:
+			continue
+		var at := Vector3(site.x, 0., site.z - .87)
+		people.follow(at + Vector3.BACK * 20.)
+		camera.position = at + Vector3(0., 3., 6.)
+		camera.look_at(at + Vector3.UP)
+		var area := Pick.host_area(camera, people.locals, site.id, false)
+		if not area.has_area() or Pick.host(camera, people.locals, area.get_center(), false) != site.id:
+			push_error("Missing visible speaker on approach to " + site.id)
+			failed = true
+		people.follow(Vector3.ZERO)
+		people.follow(at)
+		var count := 0
+		for actor in people.locals:
+			if actor.get("talk_site") == site.id and actor.rig.visible:
+				count += 1
+		if count != 1 or people._host_portraits:
+			push_error("Duplicate or missing host or retained source geometry at " + site.id)
+			failed = true
+		visited[site.id] = true
+	if visited.is_empty() or not pending or pending <= people._unvisited_hosts.size():
+		push_error("Distant hosts must wait for the first approach")
+		failed = true
+	camera.free()
+	print("Checked %d road arrivals" % visited.size())
 
 
 func _check_host_lighting(roads: TestRoads, sites: Array) -> void:
