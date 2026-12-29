@@ -389,6 +389,14 @@ func _check_region_levels() -> void:
 	check(PANEL.district_range(chart, forest) == Vector2i(4, 4), "Remote chart used local levels")
 	check(PANEL.district_range(chart, coast) == Vector2i(2, 2), "District range lost northern patrol")
 	check(chart.expedition.is_empty(), "Comparing routes changed the open map")
+	chart.world.areas = [{"wild":true,"x":0,"z":160,"w":24,"d":12,"district":"reef"}]
+	var landing := chart.world_point(coast)
+	var departure := chart.origin()
+	check(chart.prepare_crossing(200.), "First arrival did not prepare its chart")
+	check(chart.terrain.size() == 1 and chart.terrain.has(landing), "Wrong side of the chart boundary")
+	check(chart.origin() == departure and chart.expedition.is_empty(), "Ferry changed the open map in transit")
+	check(not chart.fog.known(landing), "Preparing a chart uncovered unexplored land")
+	check(not chart.prepare_crossing(160.), "A return crossing repainted the same district")
 	chart.expedition = coast
 	check(PANEL._levels(chart) == "Lv 2", "Overlapping charts use district boundaries")
 	chart.expedition = forest

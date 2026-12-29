@@ -378,8 +378,8 @@ func _on_layer(site: Dictionary) -> bool:
 	return not site.get("story", "") and (site.x > 150) == (center.x > 150)
 
 
-func _span() -> float:
-	return maxf(expedition.w, expedition.d) * 1.4 if expedition else 192.0
+func _span(chart: Dictionary) -> float:
+	return maxf(chart.w, chart.d) * 1.4 if chart else 192.0
 
 
 func origin() -> Vector2:
@@ -629,32 +629,41 @@ func _gui_input(event: InputEvent) -> void:
 				_close_chart(event)
 
 
+func prepare_crossing(z: float) -> bool:
+	var chart := _district_at(z)
+	var anchor := world_point(chart)
+	if terrain.has(anchor):
+		return false
+	terrain[anchor] = _relief(chart, {}, anchor)
+	return true
+
+
 # A small painted relief generated once per layer. The exact floor mask is sampled
 # before shading, keeping branches and crossings aligned with the navmesh.
-func _relief() -> ImageTexture:
+func _relief(chart: Dictionary, homeland: Dictionary, anchor: Vector2) -> ImageTexture:
 	const N := 384
-	var below := center.x > 150 and expedition.is_empty()
-	var millriver := not below and story.is_empty() and expedition.is_empty()
+	var below := center.x > 150 and chart.is_empty()
+	var millriver := not below and homeland.is_empty() and chart.is_empty()
 	var mask := Image.create_empty(N, N, false, Image.FORMAT_L8)
 	var tint := Image.create_empty(N, N, false, Image.FORMAT_RGB8)
-	var density := N / _span()
+	var density := N / _span(chart)
 	for area in world.areas:
-		if story and area.get("story", "") != story.id:
+		if homeland and area.get("story", "") != homeland.id:
 			continue
 		if below and _dungeon(world_point(area)) != _dungeon(center):
 			continue
 		if (
-			area.get("wild" if expedition.get("id") == "wild" else "frontier", false)
-			== expedition.is_empty()
+			area.get("wild" if chart.get("id") == "wild" else "frontier", false)
+			== chart.is_empty()
 		):
 			continue
 		var extent := Vector2(area.w, area.d)
-		var corner := (world_point(area) - origin() - extent * 0.5) * density + Vector2.ONE * N / 2
+		var corner := (world_point(area) - anchor - extent * 0.5) * density + Vector2.ONE * N / 2
 		var r := Rect2i(corner.round(), (extent * density).round())
 		r = r.intersection(Rect2i(0, 0, N, N))
 		if r.has_area():
 			mask.fill_rect(r, Color.WHITE)
-			if expedition:
+			if chart:
 				tint.fill_rect(r, DISTRICTS.get(area.get("district", ""), Color("e3b978")))
 	# Blur a second shoreline, keeping narrow paths in the original mask.
 	var coast := mask.duplicate() as Image
@@ -668,13 +677,13 @@ func _relief() -> ImageTexture:
 	var bright := Color("4c6651") if not below else Color("163a4c")
 	var field := Color("a8905c") if not below else Color("556e78")
 	var clearing := Color("5b7d54") if not below else Color("31536c")
-	if story and PARCHMENTS.has(story.id):
-		var colors: Array = PARCHMENTS[story.id]
+	if homeland and PARCHMENTS.has(homeland.id):
+		var colors: Array = PARCHMENTS[homeland.id]
 		forest = Color(colors[0])
 		bright = Color(colors[1])
 		field = Color(colors[2])
 		clearing = Color(colors[3])
-	if expedition:
+	if chart:
 		forest = Color("0c2535")
 		bright = Color("205365")
 	var river := Color("327580")
@@ -693,7 +702,7 @@ func _relief() -> ImageTexture:
 				level = maxf(land * 0.50, smoothstep(0.30, 0.61, margin))
 			if level > 0.0:
 				var dirt := field.lerp(clearing, clampf(0.51 + n * 0.84, 0, 1))
-				if expedition and land > 0:
+				if chart and land > 0:
 					dirt = tint.get_pixel(i, j)
 				color = color.lerp(dirt, level)
 			elif millriver and delta.x - delta.y > 52:
@@ -718,7 +727,7 @@ func _relief() -> ImageTexture:
 
 func _backdrop() -> void:
 	if not terrain.has(origin()):
-		terrain[origin()] = _relief()
+		terrain[origin()] = _relief(expedition, story, origin())
 	var pts := PackedVector2Array(
 		[
 			map.position,
@@ -733,7 +742,7 @@ func _backdrop() -> void:
 			pts.append(map.get_center() + Vector2.from_angle(TAU * i / 72) * 83)
 	var uv := PackedVector2Array()
 	for pt in pts:
-		uv.append((unproject(pt) - origin()) / _span() + Vector2.ONE * 0.5)
+		uv.append((unproject(pt) - origin()) / _span(expedition) + Vector2.ONE * 0.5)
 	var opacity := 1.0 if expanded else options.opacity
 	draw_colored_polygon(pts, Color(Color.WHITE, opacity), uv, terrain[origin()])
 	if opacity == 0:

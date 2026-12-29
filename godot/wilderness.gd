@@ -15,6 +15,7 @@ const VOICES := {
 	"Anvil": ["ff7541", .49, .72],
 }
 var _tern_lights := {}
+var _stations: Script
 var _reeds := preload("res://wild_reed.gd").new()
 var coal_fire: Node3D
 var _sound_bearing: Node3D
@@ -379,53 +380,18 @@ func _station(site: Dictionary) -> void:
 	if site.id.begins_with("toll_pier_line_"):
 		_handline.place(self, site)
 		return
-	if site.id.begins_with("toll_pier_rescue_"):
-		preload("res://wild_rescue.gd").place(self, site)
-		return
 	if site.id == "salt_clerk":
 		preload("res://wild_salt.gd").customs(self, site)
-	if site.id.begins_with("toll_pier_shoal_"):
-		preload("res://wild_shoals.gd").place(self, site)
-		return
-	if site.id.begins_with("toll_pier_choir_"):
-		preload("res://wild_choir.gd").place(self, site)
-		return
-	if site.id.begins_with("toll_pier_sow_"):
-		preload("res://wild_soundings.gd").place(self, site)
-		return
-	if site.id.begins_with("toll_pier_coal_"):
-		preload("res://wild_coal.gd").place(self, site)
-		return
-	if site.id.begins_with("toll_pier_mint_"):
-		preload("res://wild_mint.gd").place(self, site)
-		return
-	if site.id.begins_with("toll_pier_sound_"):
-		preload("res://wild_sound.gd").place(self, site)
-		return
-	if site.id.begins_with("toll_pier_works_"):
-		preload("res://wild_works.gd").place(self, site)
-		return
-	if site.id.begins_with("toll_pier_house_"):
-		preload("res://wild_house.gd").place(self, site)
-		return
-	if site.id.begins_with("toll_pier_dive_"):
-		preload("res://wild_diving.gd").place(self, site)
-		return
-	if site.id.begins_with("toll_pier_salt_"):
-		preload("res://wild_salt.gd").place(self, site)
-		return
-	if site.id.begins_with("toll_pier_pass_"):
-		preload("res://wild_pass.gd").place(self, site)
-		return
 	if site.id.begins_with("toll_pier_rush_"):
 		_reeds.place(self, site)
 		return
-	if site.id.begins_with("toll_pier_load_"):
-		preload("res://wild_cargo.gd").place(self, site)
-		return
-	if site.id.begins_with("toll_pier_hind_") or site.id.begins_with("toll_pier_thrush_"):
-		preload("res://wild_hind.gd").place(self, site)
-		return
+	if site.id.begins_with("toll_pier_") and site.id.get_slice_count("_") >= 4:
+		if not _stations:
+			_stations = load("res://wild_stations.gd")
+		var station: Script = _stations.PIERS.get(site.id.get_slice("_", 2))
+		if station:
+			station.place(self, site)
+			return
 	if site.id == "toll_pier_relief" or (site.id.begins_with("toll_pier_ice_") and site.prop == "Planks"):
 		_tern_station(site)
 		return

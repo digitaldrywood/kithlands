@@ -1599,6 +1599,10 @@ func _prepare_outer_lands() -> void:
 
 
 func prepare_ferry(frame: Dictionary) -> void:
+	if atlas.prepare_crossing(frame.party[int(frame.leader)].z):
+		await RenderingServer.frame_post_draw
+		if not is_same(frame, landscapes.pending):
+			return
 	_prepare_outer_lands()
 	await RenderingServer.frame_post_draw
 	if not is_same(frame, landscapes.pending):

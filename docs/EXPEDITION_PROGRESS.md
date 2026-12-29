@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Ferry · Prepare the chart under the crossing curtain
+
+Moved relief generation out of the first playable frame and grouped pier script loading. All 20 chart layers matched byte for byte. In a paired headless browser crossing the peak gap fell from 415 to 351 ms and the last gap from 395 to 185 ms. Total crossing time changed little, from 1,879 to 1,865 ms. Archive reload peaked at 339 ms versus 453 ms. The second crossing measured 81 ms versus 78 ms. A visible hitch remains. Verified headless atlas, climate, pump and pack retry checks and inspected browser arrival, reload and the saved Islands fight on the merged build.
+
 ## December 29 · Tide eel · Protect the back line
 
 The level 18 volley now punishes backing away together. Interrupt or close within two metres to prevent the second mark. Otherwise the furthest exposed ally should move or guard. Verified five responses, pressure, reload and both browser tells in docs/proofs/expedition-brine-tells-aKs25ltS/brine-tells.webp. A matched idle-led trio’s minimum HP fell from 59% to 35%, with four heals instead of two. Active solo remained at 81% minimum. A complete trio crossing skipped one incidental patrol and still needed no rest. The change improves counterplay but leaves recovery economy open. The older long suite also found a repeat wipe after reclaim on the Nameless Pilot, reproduced separately on this branch.
