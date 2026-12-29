@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Keep the party in pursuit through Haul’s aftershock
+
+In TestCaptainChain the third broad-lens dodge walked the party out of pursuit and left a live boss with no duel. The dodge cue now favors a reachable safe exit within the boss’s pursuit distance for parties as well as solo heroes. It still allows escape if that is the only safe direction. Verified the [level 20 warning](proofs/expedition-pursuit-xcSPrto5/haul.webp) in an isolated Chromium trial. Both Lightship routes, CaptainChain, CaptainLens, dodge tests, field leash and Belfry comparisons passed. Answering the chains won in 46.1 and 56.1 simulated seconds, with one down on the broad lens. Ignoring them wiped both groups. The public cap remains 15.
+
 ## December 29 · Pay for the full bolt at the hospice
 
 At the [wick rack](proofs/expedition-wick-Ml16VTc3/rack.webp) the larger haul draws two attackers. Anet pays the premium after delivery and saves three metres of cloth for the handline. Solo combat time went from 8.1 to 37.4 seconds and minimum health from 66% to 25%. Trio combat went from 4.2 to 12.3 seconds and minimum health from 100% to 46%. Eight earned route combinations passed. The level 8 total is 59 XP with the bolt and 47 with the strip. At 15 the bolt pays 36. Legacy receipts stay unchanged. Verified the choice, offer and next quest in Chromium. WinterLoads, WickSling, RimeLine, withdrawals, SaltSound and the Belfry comparison passed. Browser and signed Mac releases through 9532967b3 include Otta, Vale fittings and Elin’s belt. The original full run has also flagged Captain Haul in the private trial.

@@ -569,16 +569,18 @@ bearings:
 		if preferExit {
 			score += 2 * max(0, end.dist(exit)-at.dist(exit))
 		}
-		if boundary.ID != "" && boundary.beyondLeash(end) {
-			score += 1
+		if boundary.ID != "" {
+			if boundary.beyondLeash(end) {
+				score += 1
+			}
+			if first.dist(end) > pursuitRange {
+				score += 2
+			}
 		}
 		if focus != nil {
 			score += min(1, .15*f.dodgeLaneCost(f.Leader, end, focus, attackRange))
 		} else if attackRange > 0 {
 			gap := first.dist(end)
-			if gap > pursuitRange {
-				score += 2
-			}
 			if attackRange > 3 {
 				score += min(.8, .2*max(0, gap-attackRange))
 			}

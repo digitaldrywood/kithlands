@@ -64,6 +64,18 @@ func TestDodgeExitPartyRange(t *testing.T) {
 	}
 }
 
+func TestDodgeExitPartyPursuit(t *testing.T) {
+	f := mixedParty(t)
+	e := positionParty(f, point{X: pursuitRange - 1})
+	e.ID = rushCrown
+	f.world.Patrols[0] = patrol{ID: e.ID, point: e.point}
+	f.markCast(e, "Sweep", 2, 4, f.anchor())
+	exit := f.dodgeExit(2)
+	if exit == nil || e.dist(*exit) > pursuitRange || exit.dist(f.anchor()) <= 4 {
+		t.Fatal("expected a safe exit within pursuit range", exit)
+	}
+}
+
 func TestDodgeExitEliteLeash(t *testing.T) {
 	f := mixedParty(t)
 	e := positionParty(f, point{X: 1})
