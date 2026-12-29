@@ -66,6 +66,10 @@ Finish Grain or Iron in Kingfisher Weir. Click a signal ring once or use F nearb
 
 After Fenn helps Pip, find Ansel on the second pier south of the Old Mill at level 3 or later. Compare the second bite at the millrace and Pilgrim’s Crossing. Cinn will help you pick one bank for a nursery. Look for three glass tubes beside the water. They catch one bad pull per cast there.
 
+## Cover a shift at Saffron Quay
+
+After Sol finishes the wage board, visit Tavra at level 9. Pick up the shift at the notice board by the two stools. Get three boats away on time and let both workers sit down. Tav’s purchase changes how you can manage the queue. Come back after your shift for soup or equipment repairs.
+
 ## Answer Moss’s thrush
 
 After Oren finds Moss a winter home, visit Leora at Hind’s Rest at level 9. The west and east perches let you replay each phrase or read it on screen. At Willow porch, swap high and low and keep the pauses. At Shingle Row, reverse the whole phrase. On Roof Run at level 12, try answering the Saltwing before you approach her nest.

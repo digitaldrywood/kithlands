@@ -273,7 +273,6 @@ func (f *fieldSession) visitWage(s fieldSite) {
 }
 
 func (f *fieldSession) wageCard() *councilCard {
-	d := &f.wage
 	b := f.wageService(f.detourHost)
 	if b == nil {
 		return f.wageJobs().card()
@@ -281,6 +280,11 @@ func (f *fieldSession) wageCard() *councilCard {
 	if !f.near(f.place(f.detourHost)) || f.inBattle() {
 		return nil
 	}
+	return f.wageCounter(b)
+}
+
+func (f *fieldSession) wageCounter(b *wageBranch) *councilCard {
+	d := &f.wage
 	c := &councilCard{Name: f.place(d.Steward).Name, HeroID: d.Home, Quest: b.Name, Clue: b.Service, Replies: []answer{}}
 	if b == &d.Branches[0] {
 		c.Question = fmt.Sprintf("%s · %d gold. You have %d.", f.material(d.Quests[0].Item).Name, d.Price, f.Gold)
@@ -315,7 +319,6 @@ func (f *fieldSession) wageCard() *councilCard {
 }
 
 func (f *fieldSession) wageReply(c *councilCard, action string) {
-	d := &f.wage
 	if f.wageService(f.detourHost) == nil {
 		f.wageJobs().reply(c, action, f.advanceWage)
 		return
@@ -325,6 +328,11 @@ func (f *fieldSession) wageReply(c *councilCard, action string) {
 		return
 	}
 	f.detourHost = ""
+	f.buyWageService(action)
+}
+
+func (f *fieldSession) buyWageService(action string) {
+	d := &f.wage
 	if gear, ok := strings.CutPrefix(action, "reply:wage:reinforce:"); ok {
 		f.improve("upgrade", gear, d.Station)
 		return

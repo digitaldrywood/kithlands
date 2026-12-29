@@ -24,6 +24,7 @@ type pierJob struct {
 }
 
 type pierSupply struct {
+	rota                                             quayRota
 	barge                                            bargeDef
 	culvert                                          emberCulvert
 	bloom                                            bloomWalk
@@ -67,6 +68,9 @@ func (f *fieldSession) initPierSupply(dir string) error {
 		return err
 	}
 	if err := f.initObjection(dir); err != nil {
+		return err
+	}
+	if err := f.initRota(dir); err != nil {
 		return err
 	}
 	return f.initBarge(dir)
@@ -191,6 +195,9 @@ func (f *fieldSession) checkPierSupply() error {
 	if err := f.checkObjection(); err != nil {
 		return err
 	}
+	if err := f.checkRota(); err != nil {
+		return err
+	}
 	if err := f.checkBarge(); err != nil {
 		return err
 	}
@@ -252,6 +259,7 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 	book = f.appendBloom(book)
 	book = f.appendKnock(book)
 	book = f.appendFry(book)
+	book = f.appendRota(book)
 	book = f.appendObjection(book)
 	for i := range p.Jobs {
 		j := &p.Jobs[i]
@@ -285,6 +293,14 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 
 func (f *fieldSession) payPierSupply(q questDef) {
 	f.payCargo(q)
+	if q.ID == f.secondToll.pier.rota.Quest.ID {
+		if b := f.rotaService(); b != nil {
+			for _, id := range b.Gift {
+				f.give(id, 1)
+			}
+		}
+		return
+	}
 	if r := f.Marks[rimeRoute]; q.ID == f.secondToll.line.Quest.ID && r > 0 && r <= len(f.secondToll.line.Routes) {
 		f.give(f.secondToll.line.Routes[r-1].Gift, 2)
 	}
@@ -306,6 +322,9 @@ func (f *fieldSession) pierCard(site fieldSite) *councilCard {
 	c := &councilCard{Name: site.Name, HeroID: f.Lineup[f.Leader]}
 	add := func(id, label string) {
 		c.Replies = append(c.Replies, answer{ID: "toll:" + site.ID + ":" + id, Label: label})
+	}
+	if site.ID == p.rota.Site {
+		return f.rotaCard(c, add)
 	}
 	if strings.HasPrefix(site.ID, thrushPrefix) {
 		return f.thrushCard(site.ID, c, add)
@@ -486,6 +505,10 @@ func (f *fieldSession) pierReply(action string) {
 		return
 	}
 	p := &f.secondToll.pier
+	if host == p.rota.Site {
+		f.rotaReply(verb)
+		return
+	}
 	if strings.HasPrefix(host, thrushPrefix) {
 		f.thrushReply(host, verb)
 		return

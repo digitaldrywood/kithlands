@@ -122,6 +122,7 @@ Nim, the flood pilot at Sailcloth Quay, offers and closes the first three jobs. 
 | Z02.28 winter_rig | Level 6 after H05.06 | Correct the fare under Sen’s tariff and bring down four workers on a single brake. Return to Sen with news of Joss. | 48 XP, 0 gold, split-load tactic for remaining .14–17 deliveries |
 | Z02.29 winter_objection | Level 9 after H07.09 | Uphold the public or sealed appeal in a pension dispute. Hear both witnesses, challenge Orr’s claim and give Kell or Hett the public record. | 84 XP, 0 gold, a once-per-fight counter to the Deputy of Seals in Z03.08 |
 | Z02.30 winter_thrush | Level 9 after H08.09 | Answer the missing thrush in Hartwood with the call Moss taught at Willow porch or Shingle Row. | 86 XP, 0 gold, an optional level 12 refuge on Roof Run with peaceful access to the catch cloth and rested XP |
+| Z02.31 winter_relief | Level 9 after H09.09 | Use Tav’s purchase to cover both workers’ breaks and serve three boats at Saffron Quay. | 88 XP, 0 gold, soup or reinforcement supplies and a permanent local service |
 
 TestWinterBoat covers both banks and expired attempts. With KITHLANDS_TERN=1 and KITHLANDS_SIDE=1, TestPilotWinterBoat follows Alden and TestPilotTernHealer follows Mira from creation. Voice recording, mid-task abandonment review and unassisted timing remain open.
 

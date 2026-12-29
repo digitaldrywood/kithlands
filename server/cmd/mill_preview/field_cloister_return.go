@@ -93,6 +93,12 @@ func (a *paydayDef) read(f *fieldSession, site fieldSite, use bool) string {
 	v := a.view(f)
 	if use && v.Premium >= 1 && v.Premium <= 3 {
 		f.Progress.Message = a.Lines[v.Project-1][v.Premium-1]
+		d := &f.secondToll.pier.rota
+		if f.done(d.Quest.ID) {
+			f.Progress.Message = d.Branches[v.Project-1].News
+		} else {
+			f.Progress.Message += " " + d.Lead
+		}
 	}
 	return a.Read
 }
@@ -122,7 +128,7 @@ func (a *paydayDef) task(f *fieldSession, _ string) jobStep {
 	default:
 		m = f.jobFinish(&a.homelandJob, a.Host)
 		if v.Premium >= 1 && v.Premium <= 3 {
-			m.Line += " " + a.Lines[v.Project-1][v.Premium-1]
+			m.Line += " " + a.Lines[v.Project-1][v.Premium-1] + " " + f.secondToll.pier.rota.Lead
 		}
 	}
 	if v.Step >= 2 && v.Step <= 4 {

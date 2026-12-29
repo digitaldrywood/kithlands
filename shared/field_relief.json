@@ -1,0 +1,40 @@
+{
+ "quayrelief":"wild","areas":[],"blocks":[],"patrols":[],
+ "sites":[{"id":"toll_pier_relief","name":"Quay shift board","kind":"toll","prop":"Planks","wild":true,"delta":true,"x":2,"z":486.5}],
+ "site":"toll_pier_relief",
+ "quest":{
+  "id":"winter_relief","level":9,"npc":"pass_factor","name":"Two empty stools","icon":"bag","xp":88,
+  "description":"Tavra • Three boats in and Hali and Den still haven’t sat down. Yesterday they ate their supper cold, standing up. Tav sent a cart from the cloister. He reckons a third pair of hands would do it. Take the slate east of me and see if you can get six orders out and both of them off their feet.",
+  "returnNote":"Report the finished shift to Tavra, west of the board.",
+  "readyLine":"Hali took the long way back from her break. I nearly went looking for her. Then I remembered what a break is for.",
+  "coda":"The quay keeps the same prices as Orva’s courtyard. Show Tav the rota on his wage board."
+ },
+ "lead":"Tavra at Saffron Quay wants a copy of our rota. Her night crew keep missing supper.",
+ "wait":"Tavra needs a hand on the quay. Bring her Tav’s public account from the Bell Chamber.",
+ "opening":"One job per bell. Finish 2 by bell 3, 4 by 6, all 6 by 8. Cover Hali by 4 and Den by 7.",
+ "task":"Cover the quay shift at the board east of Tavra.",
+ "board":"Bell %d of 8 · %d ready · %d of 6 done",
+ "breaks":["Give Hali a break","Give Den a break","Cover both with the apprentice"],
+ "missed":["A boat leaves short. Try preparing a batch, then finishing it before the first boat goes.","Hali’s tea goes cold. Give her a break in the first four bells.","Den stays at the bench. Cover both workers by the seventh bell."],
+ "retry":"Try another rota",
+ "leave":"Step away",
+ "done":"Two cups have left wet rings on the board. All three boats got their orders.",
+ "branches":[
+  {
+   "benefit":"One bowl of fish soup and a permanent soup counter on Saffron Quay.",
+   "gift":["mill_soup"],
+   "story":"Hali cooks barley. Den portions the soup. Cook the portions before you serve them.",
+   "prep":"Cook soup ×%d","finish":"Serve soup ×%d",
+   "perks":["Tav’s pearled barley cooks three portions at once.","The hanging pots let Den serve three at a time.","Tav’s apprentice can cover Den while you stand in for Hali."],
+   "news":"Hali sent Tav a stool. It wobbles, so he’s put a thick slice of bread under one leg."
+  },
+  {
+   "benefit":"One iron and a star filing. Reinforce equipped gear at the quay for the usual forge price.",
+   "gift":["iron","filings"],
+   "story":"Hali cuts straps. Den fits the buckles. Three boat crews are waiting to collect their harnesses.",
+   "prep":"Cut leather ×%d","finish":"Fit hardware ×%d",
+   "perks":["The whole hides give Hali three straps at a cut.","The fine punches let Den fit three buckles at once.","Tav’s apprentice can cover Den while you stand in for Hali."],
+   "news":"Den’s sent Tav a belt punched down to the very last hole. He’ll have to grow into it."
+  }
+ ]
+}

@@ -357,7 +357,7 @@ func _station(site: Dictionary) -> void:
 	if site.id.begins_with("toll_pier_hind_") or site.id.begins_with("toll_pier_thrush_"):
 		preload("res://wild_hind.gd").place(self, site)
 		return
-	if site.id.begins_with("toll_pier_ice_") and site.prop == "Planks":
+	if site.id == "toll_pier_relief" or (site.id.begins_with("toll_pier_ice_") and site.prop == "Planks"):
 		_tern_station(site)
 		return
 	if site.prop.begins_with("Road"):
@@ -514,6 +514,18 @@ func _tern_station(site: Dictionary) -> void:
 		for i in 3:
 			c.beam(Vector3(x, .71 + i * .061, -.45), Vector3(x, .76 + i * .061, -.45), .135, "debc81")
 	match site.id:
+		"toll_pier_relief":
+			c.slab(Vector3(0., 1.18, -1.15), Vector3(1.8, .84, .14), "55372b")
+			for x in [-.72, .72]:
+				c.beam(Vector3(x, .1, -1.15), Vector3(x, 1.72, -1.15), .081, "835233")
+				c.beam(Vector3(x, .1, -.51), Vector3(x, .59, -.51), .12, "785339")
+				c.beam(Vector3(x, .57, -.51), Vector3(x, .65, -.51), .28, "c99454")
+			for i in 3:
+				var x := (i - 1) * .48
+				c.slab(Vector3(x, 1.18, -1.06), Vector3(.392, .59, .045), "efdbaa")
+				c.slab(Vector3(x, 1.39, -1.026), Vector3(.106, .096, .05), "af4029")
+				for j in 3:
+					c.slab(Vector3(x, 1.25 - j * .094, -1.026), Vector3(.27, .027, .025), "634936")
 		"toll_pier_ice_spar":
 			c.beam(Vector3(-.8, .18, -.96), Vector3(.7, 2.25, -.96), .23, "824324", .16)
 			for y in [.9, 1.15]:

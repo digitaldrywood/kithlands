@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Z02.31 · Two empty stools
+
+Both earned Sol routes reached level 10 and earned 88 XP in the Saffron Quay shift. The shift and service took 33.9 simulated seconds per route. All three purchases passed the shift checks, including both workers’ breaks and the boat deadlines. Soup cost 6 gold and reinforcement cost 5 in those saves. [Shift and repair board](proofs/expedition-relief-YSZVl18M/relief.webp). The catalog includes 368 planning briefs.
+
 ## December 28 · Coal Orchard · Daze recovery
 
 The Ember Sow and Choir Keeper resume attacks at the advertised end of Daze. A trial change to Captain Haul caused an undergeared party to lose the opening. His recovery remains unchanged. Kiln Choir, Sounding, Lightship, Shoal Pressure and the direct recovery check passed together.
