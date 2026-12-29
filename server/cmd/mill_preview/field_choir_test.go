@@ -120,3 +120,64 @@ func TestChoirRecital(t *testing.T) {
 		}
 	}
 }
+
+func TestChoirValve(t *testing.T) {
+	for _, mode := range []string{"vent", "hold-first"} {
+		t.Run(mode, func(t *testing.T) {
+			f := reloadOrders(t, contractParty(t, "fenn"))
+			f.questItem("done:conch_crabs", 1)
+			f.questItem("done:choir_room", 1)
+			pulse(f, fieldCommand{Action: "story:visit:fenn"})
+			say := localResponder(t, &f, "choir_")
+			say("board", 0)
+			crystal := f.choir.Crystal
+			start := f.count(crystal)
+			vents := 0
+			for i := range 3 {
+				say("bellows", f.choirState().Empty-1)
+				s := f.place(f.choirState().Shelter)
+				f.warp(s.point)
+				f.visitChoir(s)
+				if _, ok := f.siteAction(s); ok || f.choirState().Ribs != i {
+					t.Fatal("valve opened before baffle seated")
+				}
+				f.Elapsed += f.choir.Slide
+				f = reloadOrders(t, f)
+				if o, ok := f.siteAction(s); !ok || o.Label != f.choir.Valve || f.choirState().Valve == "" {
+					t.Fatal("valve unavailable after reload", o, f.choirState())
+				}
+				for _, id := range f.choir.Shelters {
+					if id != s.ID {
+						f.visitChoir(f.place(id))
+					}
+				}
+				if f.choirState().Ribs != i {
+					t.Fatal("wrong shell vented")
+				}
+				if mode == "hold-first" && i == 0 {
+					f.Elapsed += f.choirState().Surge
+					f.visitChoir(s)
+					f.tickChoir()
+				} else {
+					f.useSite(s.ID)
+					f.interact()
+					vents++
+				}
+				f = reloadOrders(t, f)
+				f.useSite(s.ID)
+				f.interact()
+				f.Elapsed += f.choir.Surge
+				f.tickChoir()
+				if v := f.choirState(); v.Ribs != i+1 || v.Valve != "" || f.Marks["choir_vents"] != vents || f.count(crystal) != start {
+					t.Fatal("rib or crystal credit before turn-in", v, vents, f.Marks["choir_vents"])
+				}
+			}
+			old := say("board", 0)
+			f = reloadOrders(t, f)
+			f.reply(old)
+			if !f.done("choir_glass") || f.count(crystal) != start+vents/3 {
+				t.Fatal("unexpected spare crystal count", f.count(crystal)-start)
+			}
+		})
+	}
+}

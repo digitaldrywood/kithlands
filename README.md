@@ -130,6 +130,8 @@ Finish Grain or Iron in Kingfisher Weir. Click a signal ring once or use F nearb
 
 ## Protect the young trout
 
+In Glasshouse Hollow, take shelter in the marked shell after each press of the bellows. Click Vent glass or tap F before the surge ends to set the rib early. Vent all three ribs for a spare Starfall crystal. Waiting in shelter still completes each rib.
+
 After Fenn helps Pip, find Ansel on the second pier south of the Old Mill at level 3 or later. Compare the second bite at the millrace and Pilgrim’s Crossing. Cinn will help you pick one bank for a nursery. Look for three glass tubes beside the water. They catch one bad pull per cast there.
 
 ## Cover a shift at Saffron Quay

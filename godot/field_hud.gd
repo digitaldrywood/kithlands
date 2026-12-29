@@ -1412,7 +1412,9 @@ func _layout_actions(w: float, base: float) -> void:
 			continue
 		button.set_meta("site_id", options[i].id)
 		var label := preload("res://site_prompt.gd").describe(options[i], sites, info.get("frontier", {}))
-		if options[i].get("preview"):
+		if info.get("choir", {}).get("valve") and options[i].id == info.choir.shelter:
+			label = preload("res://choir.gd").cue(info.choir)
+		elif options[i].get("preview"):
 			label += "\n" + options[i].preview
 		var height := ceilf((45 + maxi(0, label.count("\n") - 1) * 20) * prompt_scale)
 		base -= height + 4 * prompt_scale

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · H06.05 · Vent the glass between surges
+
+The active shelter shows the time left to vent and the option to wait. Click the prompt or press F to finish a rib early. Three manual vents grant one Starfall crystal at turn-in. On fresh Fenn solo and trio runs the glass sequence took 32.5 instead of 44.2 simulated seconds for the same 91.7 metres and 37 XP. Both finished with no downs. Wrong shell, late vent, passive hold, stale command and reload tests passed. Browser proof in docs/proofs/expedition-glassvalve-GflBWTOw/glassvalve.webp shows the prompt and 1/3 receipt.
+
 ## December 29 · Z05.32 · A knock under the bed
 
 Glasswing or the hounds lead to the right alarm cord. Walk to the coil and back to test it. The second cradle remains open after turn-in. Both earned routes passed in 104.5 and 112.5 simulated seconds without a kill. All four bank and clue combinations passed alongside band supply and no-repeat forecasts. The journal now measures to the active beacon and offers the map instead of a nearby interaction. Moved the relocated cottage clear of the landing. Inspected the alarm, journal and open crossing in Chromium. Proof in docs/proofs/expedition-bedbell-RcMWYJc2/bedbell.webp. At this revision the solo forecast is 56 XP short of level 27. There are 424 briefs, including planned work.

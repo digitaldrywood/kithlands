@@ -13,6 +13,7 @@ type choirVenue struct {
 	Verse      []string
 }
 type choirDef struct {
+	Valve, Vented, Crystal                                   string
 	Home                                                     string `json:"choir_breath"`
 	Host, Previous, Brooch, Cloak, Pendant, Slot, Miss, Safe string
 	Surge, Slide, Shelter, Interval, Beat                    float64
@@ -33,6 +34,7 @@ type choirView struct {
 	Shelter string  `json:"shelter"`
 	Surge   float64 `json:"surge"`
 	Slide   float64 `json:"slide"`
+	Valve   string  `json:"valve,omitempty"`
 	Safe    bool    `json:"safe"`
 	Radius  float64 `json:"radius"`
 	Venue   int     `json:"venue"`
@@ -49,6 +51,9 @@ func (f *fieldSession) initChoir(dir string) error {
 	}
 	if len(f.conch.Quests) != 3 || d.Home != f.conch.Home || d.Previous != f.conch.Quests[2].ID || d.Cloak == "" || d.Slot == "" || d.Pendant == "" || d.Brooch == "" || d.Surge <= d.Slide || d.Slide <= 0 || d.Shelter <= 0 || d.Miss == "" || d.Safe == "" || d.Beat <= 0 || d.Interval <= 4*d.Beat || len(d.Shelters) != 2 || len(d.Singers) != 3 || len(d.Names) != 3 || len(d.Venues) != 2 || len(d.Gauge.Choices) != 3 || len(d.Pump.Choices) != 3 || len(d.Fork.Choices) != 2 || len(d.Conduct.Choices) != 3 || !d.Passage.valid(f.choirJobs()) {
 		return fmt.Errorf("invalid choir for %q", d.Home)
+	}
+	if d.Valve == "" || d.Vented == "" || d.Crystal == "" || d.Crystal != f.conch.Quests[1].Item {
+		return fmt.Errorf("invalid glass valve for %q", d.Home)
 	}
 	a, b := f.place(d.Shelters[0]), f.place(d.Shelters[1])
 	if a.Kind != "choir" || b.Kind != "choir" || a.dist(b.point) <= 2*d.Shelter {
@@ -79,9 +84,33 @@ func (f *fieldSession) choirTrip() localTrip {
 func (f *fieldSession) choirPin(id string) bool                { return f.choirJobs().canPin(id) }
 func (f *fieldSession) choirHosts(hosts map[string]string)     { f.choirJobs().hosts(hosts) }
 func (f *fieldSession) pendingChoir(home string) *journalEntry { return f.choirJobs().invitation(home) }
-func (f *fieldSession) choirOption(s fieldSite) (option, bool) { return f.choirTrip().option(s) }
-func (f *fieldSession) visitChoir(s fieldSite)                 { f.choirTrip().visit(s) }
-func (f *fieldSession) choirCard() *councilCard                { return f.choirTrip().card() }
+
+func (f *fieldSession) choirValve(s fieldSite) bool {
+	if s.Kind != "choir" || f.Refill[f.choir.Pump.Site] <= f.Elapsed {
+		return false
+	}
+	v := f.choirState()
+	return v.Valve != "" && v.Shelter == s.ID
+}
+
+func (f *fieldSession) choirOption(s fieldSite) (option, bool) {
+	if f.choirValve(s) {
+		return option{ID: s.ID, Label: f.choir.Valve}, true
+	}
+	return f.choirTrip().option(s)
+}
+
+func (f *fieldSession) visitChoir(s fieldSite) {
+	if f.choirValve(s) {
+		f.questItem("choir_vents", 1)
+		f.setChoirRib()
+		f.Progress.Message = fmt.Sprintf("%s · %d / 3", f.choir.Vented, f.Marks["choir_vents"])
+		return
+	}
+	f.choirTrip().visit(s)
+}
+
+func (f *fieldSession) choirCard() *councilCard { return f.choirTrip().card() }
 func (f *fieldSession) choirReply(c *councilCard, action string) {
 	f.choirTrip().reply(c, action, f.advanceChoir)
 }
@@ -113,7 +142,11 @@ func (f *fieldSession) choirState() choirView {
 			v.Surge = max(0, deadline-f.Elapsed)
 			v.Slide = min(1., max(0., (d.Surge-v.Surge)/d.Slide))
 			v.Radius = d.Shelter
-			v.Safe = v.Slide >= 1 && f.anchor().dist(f.place(v.Shelter).point) <= v.Radius
+			shell := f.place(v.Shelter)
+			v.Safe = v.Slide >= 1 && f.anchor().dist(shell.point) <= v.Radius
+			if v.Safe && v.Surge > 0 && f.near(shell) && f.errandID() == d.Home && f.done(d.Previous) && !f.done(d.Quests[1].ID) && !f.departed() && !f.inBattle() {
+				v.Valve = d.Valve
+			}
 		}
 	}
 	if hall := f.choirVenue(); hall != nil {
@@ -131,18 +164,25 @@ func (f *fieldSession) choirState() choirView {
 	return v
 }
 
+func (f *fieldSession) setChoirRib() {
+	delete(f.Refill, f.choir.Pump.Site)
+	f.questItem("choir_ribs", 1)
+}
+
 func (f *fieldSession) tickChoir() {
 	end := f.Refill[f.choir.Pump.Site]
 	if end <= 0 || end > f.Elapsed {
 		return
 	}
 	safe := f.errandID() == f.choir.Home && !f.inBattle() && !f.departed() && f.choirState().Safe
+	if safe {
+		f.setChoirRib()
+		f.Progress.Message = f.choir.Safe
+		return
+	}
 	delete(f.Refill, f.choir.Pump.Site)
 	f.dirty = true
-	if safe {
-		f.questItem("choir_ribs", 1)
-		f.Progress.Message = f.choir.Safe
-	} else if f.errandID() == f.choir.Home {
+	if f.errandID() == f.choir.Home {
 		f.Progress.Message = f.choir.Miss
 	}
 }
@@ -153,7 +193,12 @@ func (f *fieldSession) choirPayout(q *homelandJob) (string, string, bool) {
 	case &d.Quests[0]:
 		return f.localGear(q, d.Cloak, d.Brooch)
 	case &d.Quests[1]:
-		return f.localGear(q, d.Slot, d.Pendant)
+		loot, id, ok := f.localGear(q, d.Slot, d.Pendant)
+		if ok && f.Marks["choir_vents"] == 3 {
+			f.give(d.Crystal, 1)
+			loot += " · " + f.material(d.Crystal).Name + " ×1"
+		}
+		return loot, id, ok
 	default:
 		if hall := f.choirVenue(); hall != nil {
 			return hall.Name + " · " + d.Passage.Name, "", true
@@ -172,7 +217,10 @@ func (f *fieldSession) choirNotes(q *homelandJob) string {
 		}
 	case &d.Quests[1]:
 		if v.Shelter != "" {
-			return f.place(v.Shelter).Name + " · Stand behind the baffle until the wave passes."
+			return f.place(v.Shelter).Name + " · Vent the glass when the baffle seats or wait out the wave."
+		}
+		if v.Ribs > 0 && v.Ribs == f.Marks["choir_vents"] {
+			return fmt.Sprintf("%d / 3 vented · %s", v.Ribs, f.material(d.Crystal).Name)
 		}
 	case &d.Quests[2]:
 		if hall := f.choirVenue(); hall != nil {

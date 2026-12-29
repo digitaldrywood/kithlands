@@ -1,5 +1,6 @@
 {
  "choir_breath":"fenn","host":"choir_board","previous":"conch_crabs","brooch":"Shell brooch","cloak":"cloak","pendant":"Tideglass pendant","slot":"neck",
+ "valve":"Vent glass","vented":"You vented the rib before the wave","crystal":"crystal",
  "surge":7,"slide":3,"shelter":2.15,"interval":45,"beat":2.5,
  "areas":[
   {"id":"fenn_trail_choir_0","story":"fenn","name":"Shell stair","x":-837,"z":-18,"w":5,"d":10},
@@ -31,7 +32,7 @@
    "finish":"Senna played right through the last line. I caught myself holding my breath anyway. Here, the clasp on this cloak is from her first pipe."},
   {"id":"choir_glass","level":5,"xp":37,"name":"A Lung of Glass","reward":"A fitted tideglass pendant",
    "hook":"Spacing the singers out got us through rehearsal. What happens when the hall fills up? I’ve blown a spare lung. Take it up to the bellows, and for pity’s sake move when you see the wave coming.",
-   "goal":"At the bellows north of the court, match the short pulses to the gauge. After each inflation carry the glass into the marked shelter behind the moving baffle. Stay there until the surge passes. Complete three successful inflations.",
+   "goal":"Match the empty rings at the north bellows. Run to the marked shell and stay until the wave passes, or vent the rib when the baffle seats. Vent all three for a spare Starfall crystal.",
    "finish":"I can see your fingerprints in the glass. There’s a trick for polishing those out, but I think I’ll leave them. Here’s a little piece for you to keep."},
   {"id":"choir_verse","level":6,"xp":50,"name":"Whose Turn to Sing","reward":"A recurring concert and a coral stair to the shore",
    "hook":"One lung and two invitations. The shore stage can seat half the hollow. The apprentices have been practicing in a storeroom since winter. You carried the thing. Where shall I fit it?",
@@ -44,7 +45,7 @@
   {"site":"choir_bell","task":"Make room for Ara’s bell","line":"Eno goes on about his quiet note. It shakes the fillings in my teeth. Give me the gap between him and Senna and I’ll make a bell of it.","choices":["Open the verse","Come in second","Close the verse"],"correct":1,"hint":"Ara needs the middle entrance."},
   {"site":"choir_pipe","task":"Find a breath for Senna","line":"When I hear the bell I know I can breathe. Could you give me the last line? I’ve had it down cold for weeks and nobody’s heard it yet.","choices":["Open the verse","Come in second","Close the verse"],"correct":2,"hint":"Let the pipe follow the bell."}
  ],
- "pump":{"site":"choir_bellows","task":"Fill the next rib at the bellows","line":"Each short squeeze fills one empty ring. The wave follows as soon as the last ring fills. Run to the marked shell and stay behind the baffle until it passes.","choices":["One short pulse","Two short pulses","Three short pulses"],"hint":"Give the glass one pulse for each empty ring."},
+ "pump":{"site":"choir_bellows","task":"Fill the next rib at the bellows","line":"Give each empty ring one pulse. Run to the marked shell. When the baffle settles, vent the glass or wait out the wave. Vent all three ribs to save a Starfall crystal.","choices":["One short pulse","Two short pulses","Three short pulses"],"hint":"Give the glass one pulse for each empty ring."},
  "shelters":["choir_west","choir_east"],
  "miss":"The wave squeezed the last breath out. Earlier ribs held. Return to the bellows to try again.",
  "safe":"The baffle took the wave. A new rib of glass has set.",

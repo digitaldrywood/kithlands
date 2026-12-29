@@ -116,7 +116,7 @@ Blower Pip’s coral houses have started to whistle. Find what is taking the air
 | H06.02 | 2 | Bubbles Going Down | Identify gas from the leaking seam and trace the sinking bubbles to the old concert shell. | Two crystal and the shell’s tuning note |
 | H06.03 | 3 | An Audience of Crabs | Strike the tuning note to flush two snapclaws out of the intake. Defeat them and close the grate. | The houses stop whistling and the concert shell sounds again |
 | H06.04 | 4 | Room for a Choir | Measure the air left after a rehearsal. Convince three choir members to stagger their entrances. | A shell-shaped brooch appearance |
-| H06.05 | 5 | A Lung of Glass | Inflate a replacement air chamber in short pulses. Shelter it behind a moving baffle during the surge. | A fitted tideglass pendant |
+| H06.05 | 5 | A Lung of Glass | Inflate a replacement air chamber in short pulses. Shelter it behind a moving baffle during the surge. Optionally vent each rib before the wave passes. | A fitted tideglass pendant and a bonus crystal for three vents |
 | H06.06 | 6 | Whose Turn to Sing | Route the chamber to the public stage or the apprentice rehearsal hall. Conduct one complete verse. | A recurring concert at the chosen site and a coral stair to the shore |
 | H06.07 | 3 | The Silent Part | Copy a drummer’s pattern using light shutters. Let a deaf performer conduct the final beat. | A luminous wrist appearance |
 | H06.08 | 5 | Pearl in a Pipe | Use three reversible sluices to roll Pip’s missing pearl into a recovery cage. | One amber and two silver |

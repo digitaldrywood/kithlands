@@ -29,6 +29,8 @@ func _init() -> void:
 
 static func cue(v: Dictionary) -> String:
 	if v.get("surge",0.)>0.:
+		if v.get("valve", "") != "":
+			return "%s · %.1f s\nOr wait in shelter" % [v.valve, v.surge]
 		var shelter := "west shell" if v.shelter=="choir_west" else "east shell"
 		return "%s · %.1f s" % ["Hold here" if v.safe else "Run to the "+shelter,v.surge]
 	return ""
