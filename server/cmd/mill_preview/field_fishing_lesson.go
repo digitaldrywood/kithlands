@@ -6,9 +6,17 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 )
 
+type releaseLesson struct {
+	Quest                              questDef
+	Recipe, Play, Choice, Retry, Heard string
+	unlock                             fieldRecipe
+}
+
 type fishingLesson struct {
+	Release                                                    releaseLesson
 	Quest                                                      questDef
 	Recipe, Vendor, Shopping, Replace, Pack, Cast, Play, Retry string
 	Materials, Banks                                           []string
@@ -48,7 +56,79 @@ func (f *fieldSession) initFishingLesson(dir string) error {
 			return fmt.Errorf("missing edible catch at %q", id)
 		}
 	}
+	return f.bindReleaseLesson()
+}
+
+func (l *releaseLesson) forHero(hero string) questDef {
+	q := l.Quest
+	q.ID += "_" + hero
+	q.Event = "angling:" + q.ID
+	return q
+}
+
+func (l *releaseLesson) discoverySteps(f *fieldSession) []string {
+	q := l.Quest
+	return []string{f.place(q.NPC).Name + " · " + q.PartyGuide, "First, " + f.fishingLesson.Quest.Name, fmt.Sprintf("Level %d · %s", q.Level, q.Name)}
+}
+
+func (f *fieldSession) bindReleaseLesson() error {
+	l := &f.fishingLesson.Release
+	q := l.Quest
+	prior := &f.fishingLesson
+	if q.ID == "" || q.ID == prior.Quest.ID || q.Name == "" || q.Description == "" || q.ReadyLine == "" || q.Benefit == "" || q.Objective == "" || q.ReturnNote == "" || q.Goal != 1 || q.Level <= prior.Quest.Level || q.Level > len(f.rules.Levels) || q.XP <= 0 || q.Gold < 0 || q.NPC != prior.Quest.NPC || l.Play == "" || l.Choice == "" || l.Retry == "" || l.Heard == "" {
+		return fmt.Errorf("invalid release lesson %q", q.ID)
+	}
+	idx := slices.IndexFunc(f.economy.Recipes, func(r fieldRecipe) bool { return r.ID == l.Recipe })
+	if idx < 0 {
+		return fmt.Errorf("missing release pattern %q", l.Recipe)
+	}
+	r := &f.economy.Recipes[idx]
+	node := f.economy.Nodes[q.To]
+	scale := f.economy.Specialties[r.Profession].Find
+	m := f.material(r.Output)
+	if r.teacher != nil || r.pattern != nil || r.Level <= prior.fly.Level || r.Profession != prior.fly.Profession || r.Station != prior.fly.Station || node.Profession != r.Profession || f.economy.Husbandry.Waters[q.To].Marks < 1 || slices.Contains(prior.Banks, q.To) || len(r.Needs) != 2 || r.Needs[node.Item] != 1 || r.Needs[scale] != 1 {
+		return fmt.Errorf("invalid release pattern %q", r.ID)
+	}
+	if !slices.Contains(ailments[:], m.Dispel) || m.Use == "" || m.Value <= 0 || m.Value >= f.material(node.Item).Value+f.material(scale).Value || f.economy.Vendor[m.ID] != 0 {
+		return fmt.Errorf("invalid release reward %q", r.Output)
+	}
+	r.Source = strings.Join(l.discoverySteps(f), " · ")
+	r.teacher = l
+	l.unlock = *r
 	return nil
+}
+
+func (f *fieldSession) releaseQuest() (questDef, bool) {
+	prior, ok := f.fishingQuest()
+	if !ok || !f.done(prior.ID) {
+		return questDef{}, false
+	}
+	l := &f.fishingLesson.Release
+	q := l.forHero(f.Lineup[f.Leader])
+	return q, f.activeLevel() >= q.Level && f.tradeLevel(l.unlock.Profession) >= l.unlock.Level
+}
+
+func (f *fieldSession) releaseOwner(site string) string {
+	if site == f.fishingLesson.Release.Quest.To {
+		if q, ok := f.releaseQuest(); ok && f.Marks["accepted:"+q.ID] != 0 && !f.done(q.ID) && f.Marks[q.Event] == 0 {
+			return q.ID
+		}
+	}
+	return ""
+}
+
+func (f *fieldSession) releaseProof(site string, r lineRun, released bool) {
+	if r.ReleaseFor == "" || f.releaseOwner(site) != r.ReleaseFor {
+		return
+	}
+	l := &f.fishingLesson.Release
+	if released && r.Marks >= f.economy.Husbandry.Waters[site].Marks {
+		q, _ := f.releaseQuest()
+		f.questItem(q.Event, 1)
+		f.Progress.Message += " · " + l.Heard
+	} else {
+		f.Progress.Message += " · " + l.Retry
+	}
 }
 
 func (l *fishingLesson) forHero(hero string) questDef {
@@ -106,7 +186,16 @@ func (f *fieldSession) appendFishingLesson(book []questDef) []questDef {
 			q.Description = l.Replace + " " + q.Description
 		}
 	}
-	return append(book, q)
+	book = append(book, q)
+	if follow, ok := f.releaseQuest(); ok {
+		if f.done(follow.ID) || f.Marks[follow.Event] >= follow.Goal {
+			follow.To, follow.Objective = follow.NPC, follow.ReturnNote
+		} else if f.Lines[follow.To].ReleaseFor == follow.ID {
+			follow.Objective = l.Release.Play
+		}
+		book = append(book, follow)
+	}
+	return book
 }
 
 func (f *fieldSession) fishingClaims(add func(string, questDef, string, int)) {

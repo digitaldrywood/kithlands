@@ -28,6 +28,7 @@ type lineRun struct {
 	GlassUsed                          bool `json:"glass_used,omitempty"`
 	Turn, Offset, Step, Tension, Marks int
 	Lesson                             string `json:",omitempty"`
+	ReleaseFor                         string `json:"release_for,omitempty"`
 }
 type channels struct {
 	Turn, Start, Wet, Moves int
@@ -93,8 +94,13 @@ func (f *fieldSession) hook(site string) {
 	if lesson == "" {
 		lesson = f.currentLine(site)
 	}
-	f.Lines[site] = lineRun{Turn: n, Offset: offset, Tension: 4, Lesson: lesson, Survey: f.frySurvey(site)}
+	f.Lines[site] = lineRun{Turn: n, Offset: offset, Tension: 4, Lesson: lesson, Survey: f.frySurvey(site), ReleaseFor: f.releaseOwner(site)}
 	f.Progress.Message += " • Second bite · Garden / Fish"
+}
+
+func (f *fieldSession) fishingLineReady(id string) bool {
+	line, ok := f.Lines[id]
+	return ok && line.valid(f.economy.Husbandry.Waters[id]) && (f.Refill[id] > f.Elapsed || line.ReleaseFor != "" && line.ReleaseFor == f.releaseOwner(id))
 }
 
 func (r lineRun) valid(w shoalRule) bool {
@@ -149,14 +155,16 @@ func (f *fieldSession) drawLine(id string, turn int, op string) {
 		f.Progress.Message = fmt.Sprintf("Landed %d %s", w.Land, f.material(item).Name)
 		f.landLessonFish(r.Lesson, id)
 		f.landCurrent(r.Lesson, id)
+		f.releaseProof(id, r, false)
 	case "b":
 		xp := f.practice("Fishing", w.ReleaseXP)
 		f.Progress.Message = fmt.Sprintf("Released • Fishing +%d", xp)
 		if r.Marks >= w.Marks {
 			scale := f.economy.Specialties["Fishing"].Find
 			f.give(scale, 1)
-			f.Progress.Message += " • " + f.material(scale).Name + " for weir brocade"
+			f.Progress.Message += " • " + f.material(scale).Name
 		}
+		f.releaseProof(id, r, true)
 	default:
 		return
 	}
@@ -292,7 +300,7 @@ func (f *fieldSession) husbandryFrame(v *fieldFrame) {
 			if !r.valid(w) {
 				continue
 			}
-			c := farmPlay{ID: id, Name: w.Name, Icon: f.material(f.economy.Nodes[id].Item).Icon, Status: fmt.Sprintf("Pull %d / %d   ·   Steady %d / %d", min(r.Step+1, len(w.Pulls)), len(w.Pulls), r.Marks, w.Marks)}
+			c := farmPlay{ID: id, Name: w.Name, Icon: f.material(f.economy.Nodes[id].Item).Icon, Status: fmt.Sprintf("Pull %d / %d   ·   Steady %d / %d", min(r.Step+1, len(w.Pulls)), len(w.Pulls), min(r.Marks, w.Marks), w.Marks)}
 			if r.Step < len(w.Pulls) {
 				c.Tension = r.Tension
 				c.Pull = w.Pulls[(r.Step+r.Offset)%len(w.Pulls)]
@@ -306,6 +314,13 @@ func (f *fieldSession) husbandryFrame(v *fieldFrame) {
 				c.Detail = fmt.Sprintf("Land %d %s for food or sale. Release instead for %d base Fishing XP.", w.Land, site.Name, w.ReleaseXP)
 				if r.Marks >= w.Marks {
 					c.Detail += "\n\nSteady line · Release also earns an opal scale. Combine with root gold and flax at the workbench."
+				}
+			}
+			if r.ReleaseFor != "" && r.ReleaseFor == f.releaseOwner(id) {
+				if r.Step == len(w.Pulls) && r.Marks >= w.Marks {
+					c.Detail = f.fishingLesson.Release.Choice
+				} else if r.Step == len(w.Pulls) {
+					c.Detail = f.fishingLesson.Release.Retry
 				}
 			}
 			f.farmOffer(&c, site, r.Turn, v.Combat)

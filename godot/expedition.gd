@@ -2200,6 +2200,9 @@ func play_event(hit: Dictionary) -> void:
 	if hit.kind == "review_trade":
 		hud.review_gathering(hit.target, hit.label, state)
 		return
+	if hit.kind == "angle":
+		bag.show_page("garden",hit.target)
+		return
 	if hit.kind == "open":
 		for site in world.sites:
 			if site.id == hit.target:

@@ -1,8 +1,11 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
+	"testing"
 )
 
 func troutPull(v fieldFrame, site string) string {
@@ -115,4 +118,117 @@ func pilotFishing(c *campaign) {
 	paid := f.PaidQuests[q.ID]
 	c.t.Logf("Fishing %s · %.1fs, %d → %d practice, kept %d %s after cooking %s, %d primary slots, earned %d XP and %d gold, net %d gold", hero, f.Elapsed-start, skill, f.tradeXP("Fishing"), f.count(item)-fish, item, recipe, len(slots), paid.XP, paid.Gold, f.Gold-gold)
 	c.visit("camp")
+}
+
+func TestPilotChime(t *testing.T) {
+	src := os.Getenv("KITHLANDS_CHIME_REPLAY")
+	if src == "" {
+		t.Skip("requires an earned solo save at camp, L12 or higher")
+	}
+	path := restSaveCopy(t, src)
+	c := restReplay(t, path)
+	c.dodgeWarnings = true
+	p := &pilgrimage{campaign: c, path: path}
+	proof := func(label string) {
+		if dir := os.Getenv("KITHLANDS_CHIME_PROOF"); dir != "" {
+			if err := p.f.save(filepath.Join(dir, label+".json")); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	pilotFishing(c)
+	l := p.f.fishingLesson.Release
+	r := l.unlock
+	if p.f.tradeLevel(r.Profession) < r.Level {
+		p.route("market", "buy:flax", "buy:sage", "bench", "make:field_fly")
+	}
+	q, ok := p.f.releaseQuest()
+	if !ok || p.f.knowsPattern(r) {
+		t.Fatal("missing release challenge", p.f.tradeXP(r.Profession))
+	}
+	start, gold := p.f.Elapsed, p.f.Gold
+	c.acceptQuest(q.ID)
+	proof("accepted")
+	p.visit(q.To)
+	for range 60 {
+		if p.f.gathering == "" {
+			break
+		}
+		p.tick("")
+	}
+	if p.f.Lines[q.To].ReleaseFor != q.ID || p.f.count("pike") == 0 {
+		p.fail("no silver pike")
+	}
+	hook := p.f.Lines[q.To]
+	water := p.f.economy.Husbandry.Waters[q.To]
+	fish, scales := p.f.count("pike"), p.f.count("opalscale")
+	for i := range water.Pulls {
+		if i == 2 {
+			p.checkpoint("On the line")
+		}
+		cmd := troutPull(p.v, q.To)
+		if cmd == "" {
+			p.fail("lost pike")
+		}
+		p.turn(cmd)
+	}
+	release := p.f.Lines[q.To]
+	if release.Marks < water.Marks {
+		p.fail("lost steady line")
+	}
+	proof("release")
+	cmd := troutPull(p.v, q.To)
+	if !strings.HasSuffix(cmd, "a") {
+		p.fail("cannot land")
+	}
+	p.turn(strings.TrimSuffix(cmd, "a") + "b")
+	if p.f.progress(q) != 1 || p.f.count("pike") != fish || p.f.count("opalscale") != scales+1 || p.f.knowsPattern(r) {
+		p.fail("no release credit")
+	}
+	p.visit(q.NPC)
+	proof("ready")
+	c.claim(q.ID)
+	p.checkpoint("Pattern learned")
+	if !p.f.knowsPattern(r) {
+		p.fail("lost pattern")
+	}
+	p.visit("bench")
+	proof("bench")
+	before := p.f.count(r.Output)
+	p.turn("make:" + r.ID)
+	if p.f.count(r.Output) != before+1 || p.f.count("pike") != fish-1 || p.f.count("opalscale") != scales {
+		p.fail("no chime")
+	}
+	p.turn("consume:" + r.Output)
+	if p.f.count(r.Output) != before+1 {
+		p.fail("healthy use")
+	}
+	proof("packed")
+	t.Logf("Chime L%d %.1fs %d→%d gold %d/%d steady pulls (offset %d), relinquished %d pike", p.v.Level, p.f.Elapsed-start, gold, p.f.Gold, release.Marks, len(water.Pulls), hook.Offset, water.Land)
+	p.route("camp", "roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out", "salt_camp")
+	key := "disease:" + p.f.Lineup[0]
+	spent := false
+	restPullWith(c, "dive_snuffer", func() {
+		if spent || p.v.Target != "dive_snuffer" {
+			p.fight()
+			return
+		}
+		if left := p.f.Cooldowns[key]; left > 0 && !p.f.channeling(0) {
+			proof("fever")
+			healing := p.f.afterWound(0, 100)
+			p.tick("consume:" + r.Output)
+			if p.f.Cooldowns[key] > 0 || p.f.count(r.Output) != before || healing >= p.f.afterWound(0, 100) {
+				p.fail("disease persisted")
+			}
+			t.Logf("Ring against %s · %.1fs disease lifted, healing per 100 %d→%d", p.v.Target, left, healing, p.f.afterWound(0, 100))
+			spent = true
+		} else {
+			p.tick("")
+		}
+	})
+	if !spent || p.downs > 0 {
+		p.fail("no cure")
+	}
+	p.checkpoint("Recovered")
+	proof("recovered")
 }

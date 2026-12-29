@@ -132,3 +132,142 @@ func TestFishingLesson(t *testing.T) {
 		})
 	}
 }
+
+func TestSecondBiteInteraction(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	for id := range f.economy.Husbandry.Waters {
+		site := f.place(id)
+		f.warp(site.point)
+		f.hook(id)
+		line := f.Lines[id]
+		f.Refill[id] = f.Elapsed + 5
+		if _, ok := f.siteAction(site); !ok {
+			t.Fatal("second bite unavailable", id)
+		}
+		f.events = nil
+		f.pending = id
+		f.interact()
+		if len(f.events) != 1 || f.events[0].Kind != "angle" || f.events[0].Target != id || f.Lines[id] != line {
+			t.Fatal("second bite should reopen without recasting", id, f.events, f.Progress.Message)
+		}
+		f.Refill[id] = f.Elapsed
+		if f.fishingLineReady(id) {
+			t.Fatal("ordinary fishing should allow another cast", id)
+		}
+	}
+}
+
+func TestChimeLesson(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.Progress.XP = f.rules.Levels[10]
+	f.rest(&f.Progress)
+	first, _ := f.fishingQuest()
+	f.questItem("done:"+first.ID, 1)
+	if _, ok := f.releaseQuest(); ok {
+		t.Fatal("early offer")
+	}
+	f.Progress.XP = f.rules.Levels[11]
+	if _, ok := f.releaseQuest(); ok {
+		t.Fatal("no rank gate")
+	}
+	f.gainTrade("Fishing", 5)
+	q, ok := f.releaseQuest()
+	if !ok || f.knowsPattern(f.fishingLesson.Release.unlock) {
+		t.Fatal("missing challenge")
+	}
+	f.hook(q.To)
+	f.warp(f.place(q.NPC).point)
+	if !f.questAction("quest:accept:" + q.ID) {
+		t.Fatal("accept", f.Progress.Message)
+	}
+	w := f.economy.Husbandry.Waters[q.To]
+	finish := func(owner string, marks int, choice string) {
+		t.Helper()
+		r := f.Lines[q.To]
+		r.ReleaseFor, r.Step, r.Marks = owner, len(w.Pulls), marks
+		f.Lines[q.To] = r
+		f.drawLine(q.To, r.Turn, choice)
+		if f.progress(q) != 0 {
+			t.Fatal("unexpected credit", owner, marks, choice)
+		}
+	}
+	finish(f.Lines[q.To].ReleaseFor, w.Marks, "b")
+	f.hook(q.To)
+	finish("other", w.Marks, "b")
+	f.hook(q.To)
+	finish(q.ID, w.Marks-1, "b")
+	f.hook(q.To)
+	before := f.count("pike")
+	finish(q.ID, w.Marks, "a")
+	if f.count("pike") != before+w.Land {
+		t.Fatal("lost catch")
+	}
+	r := f.fishingLesson.Release.unlock
+	f.warp(f.place("bench").point)
+	pulse(f, fieldCommand{Action: "make:" + r.ID})
+	if f.count(r.Output) != 0 {
+		t.Fatal("crafted before learning")
+	}
+	f.warp(f.place(q.To).point)
+	for offset := range w.Pulls {
+		f.hook(q.To)
+		line := f.Lines[q.To]
+		line.Offset = offset
+		f.Lines[q.To] = line
+		for step := range w.Pulls {
+			cmd := troutPull(f.frame(false), q.To)
+			if cmd == "" {
+				t.Fatal("missing tension control", offset, step)
+			}
+			pulse(f, fieldCommand{Action: cmd})
+		}
+		line = f.Lines[q.To]
+		if line.Marks < w.Marks {
+			t.Fatal("unsteady sequence", offset, line)
+		}
+	}
+	f = reloadOrders(t, f)
+	line := f.Lines[q.To]
+	if line.ReleaseFor != q.ID {
+		t.Fatal("lost release")
+	}
+	f.drawLine(q.To, line.Turn, "b")
+	f.drawLine(q.To, line.Turn, "b")
+	if f.progress(q) != 1 || f.knowsPattern(r) {
+		t.Fatal("invalid release")
+	}
+	f.warp(f.place(q.NPC).point)
+	if !f.questAction("quest:"+q.ID) || !f.knowsPattern(r) {
+		t.Fatal("no pattern", f.Progress.Message)
+	}
+}
+
+func TestChimeParty(t *testing.T) {
+	f := marchingTrio(t)
+	l := &f.fishingLesson.Release
+	q := l.forHero(f.Lineup[0])
+	f.questItem("done:"+q.ID, 1)
+	if !f.knowsPattern(l.unlock) {
+		t.Fatal("missing lesson")
+	}
+	f.Leader = 1
+	if f.knowsPattern(l.unlock) {
+		t.Fatal("shared lesson")
+	}
+	chime := l.unlock.Output
+	f.give(chime, 2)
+	self, ally, other := "disease:"+f.Lineup[1], "disease:"+f.Lineup[0], "poison:"+f.Lineup[0]
+	f.Cooldowns[other] = 9
+	f.startSupply(chime)
+	if f.count(chime) != 2 {
+		t.Fatal("healthy use")
+	}
+	f.Cooldowns[self], f.Cooldowns[ally] = 5, afflictionDuration
+	f.Members[1] = f.Members[0]
+	f.startSupply(chime)
+	if f.count(chime) != 1 || f.Cooldowns[self] != 5 || f.Cooldowns[ally] != 0 || f.Cooldowns[other] != 9 {
+		t.Fatal("incorrect ally treatment", f.Progress.Message)
+	}
+}

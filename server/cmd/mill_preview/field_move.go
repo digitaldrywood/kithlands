@@ -387,6 +387,9 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 		return option{}, false
 	}
 	if _, ok := f.economy.Nodes[site.ID]; ok && site.ID != "mint" {
+		if f.fishingLineReady(site.ID) {
+			return option{ID: site.ID, Label: "Reel in the second bite"}, true
+		}
 		return option{ID: site.ID, Label: site.Name}, f.Refill[site.ID] <= f.Elapsed
 	}
 	if site.Kind == "wild" || site.Kind == "secret" {
@@ -595,6 +598,10 @@ func (f *fieldSession) interact() {
 			}
 			f.events = append(f.events, fieldEvent{Kind: "review_trade", Target: site.ID, Label: trade})
 			f.Progress.Message = "Learn " + trade + " in Crafting › Trades to gather here."
+			return
+		}
+		if f.fishingLineReady(site.ID) {
+			f.events = append(f.events, fieldEvent{Kind: "angle", Target: site.ID})
 			return
 		}
 		duration := f.chapterChannel(site)

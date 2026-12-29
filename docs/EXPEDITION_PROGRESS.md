@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · TR10 · A bell in the reeds
+
+Elin teaches Fishing 2 heroes a level 12 disease remedy. Using the jetty again opens the active line directly. The [browser release and hand-in](proofs/expedition-reedchime-2M63ykG3/release.webp) showed all three required steady pulls, the scale entering the bag, and the return objective. The earned solo pilot learned and made the chime in 45.2 simulated seconds. It lifted 11.9 seconds of disease during combat and restored healing from 70 to 100 per hundred. Checked an unneeded use, owner credit, saved line, ordinary recast, all banks and the older fry survey.
+
 ## December 28 · H06.11 · The Lights We Owed Them
 
 A witness from the inscription dispute sends Fenn to the Shutter Wall. Players compensate for the current on two crossings before choosing a [passenger ferry or rest lodge](proofs/expedition-reeflight-ny3EVz99/watch.webp). Two fresh scripted runs reached level 10 after 1,750.2 and 1,755.5 seconds with 31% minimum health and zero downs. Both integrated earned replays took 118.6 seconds for this assignment. Checked the grounded retry, map bounds, spacing, both earlier encounters, the skiff and the rest interaction. The planner checks 405 briefs.

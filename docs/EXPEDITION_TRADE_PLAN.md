@@ -51,6 +51,8 @@ Each row contains three separately resumable assignments. A → B → C gives th
 
 For TR12 and TR13 test 49/50, 124/125 and 224/225 before and after reload. Journeyman costs 3 gold at 50. Expert requires the matching manual at 125. Artisan requires two matching samples at 225. Verify caps 75/150/225/300 and gains 5/3/1/0 on orange/yellow/green/gray recipes. Try paying with exactly the fee, one gold short, a different hero’s training and the wrong manual. A town work order should cover the fee if the player is broke. Buying the finished product should satisfy an ordinary delivery but never award personal craft skill.
 
+TR10 has an extra level 12 lesson between the first cast and current reading. Elin teaches the Reed chime after a steady release at the Silver pike jetty. Verify that landing the second fish gives no credit, reloading keeps the line, the owner receives the pattern, and a healthy party keeps the chime.
+
 ## Optional epic conclusions
 
 **The Kiln That Remembers** continues TR02 through the [audit’s six milestones](EXPEDITION_CLASSIC_AUDIT.md#7-crafting-that-tells-a-story). At 22 recover a lining from a shed plate or a salvage order. At 46 reopen the furnace with one personal component and two commissions. At 55 take the guardian route or assemble the heartstone from five guaranteed contract fragments. At 60 demonstrate the level-34 quench and sign a fitted sidegrade. The protective quench guards an ally after a successful interrupt. The second quench refunds part of a resource cost. Compare both against a same-band boss item on the same encounter before setting percentages.

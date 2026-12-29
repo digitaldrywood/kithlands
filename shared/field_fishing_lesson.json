@@ -17,6 +17,21 @@
     "benefit": "Keep both catches and the fly’s opal scale",
     "coda": "Elin ties her nephew a silver fly for his next trip."
   },
+  "release": {
+    "quest": {
+      "id":"pike_chime","name":"A bell in the reeds","npc":"warden","to":"jetty","level":12,"partyGuide":"Solo · Fishing 2","icon":"fish","goal":1,"gold":8,"xp":44,
+      "description":"Elin • My nephew’s got a fever. He keeps asking me to ring the little bell over his bed, but the clapper’s cracked. Take a line down to the pike jetty. The big silver ones shed a scale when they turn. Let the second one go easy and listen as she swims off.",
+      "objective":"Fish at the Silver pike jetty. On the second bite, hold three pulls at tension 3–5, then release.",
+      "readyLine":"A high, thin note? Good. I’ve got a scale just like yours. Hold this bone while I tie mine on. There, hear it now? The boy ought to sleep tonight. Take your pike to the workbench and try it yourself.",
+      "returnNote":"Tell Elin what you heard in the reeds. Keep the first pike and the scale.",
+      "benefit":"Learn to make a Reed chime. Ring it once to clear disease on a nearby ally or yourself."
+    },
+    "recipe":"tie_reed_chime",
+    "play":"Use the jetty again. Keep tension at 3–5 for three pulls, then release the pike.",
+    "choice":"Release for an opal scale and Elin’s lesson. Land for two pike and cast again.",
+    "retry":"Elin needs a steady release. Fish here again and steady three pulls before releasing.",
+    "heard":"A single clear note rings out across the reeds."
+  },
   "recipe": "field_fly",
   "vendor": "market",
   "materials": ["flax", "sage"],

@@ -1305,6 +1305,8 @@ func show_page(id: String, destination := "") -> void:
 		_filter(2, party_key, spellbook)
 	elif page == "party" and not powers:
 		_filter(0, party_key)
+	elif page == "garden" and destination and _array("angling").any(func(line): return line.id == destination):
+		_filter(3, "garden/" + destination)
 	elif departure_review:
 		_filter(6)
 	elif compact_bag and not bag_selection.is_empty():
