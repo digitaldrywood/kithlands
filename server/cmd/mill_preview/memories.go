@@ -24,8 +24,8 @@ type memorySignal struct {
 }
 
 type memoryKeepsake struct {
-	Name, Icon string
-	Affixes    []string
+	Name, Icon, Haste string
+	Affixes           []string
 }
 
 func validBranchLines(lines []string, required bool) bool {

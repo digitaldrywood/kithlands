@@ -20,10 +20,10 @@ const (
 )
 
 type freightFitting struct {
-	Slot, Name, Terms string
-	Quality, Price    int
-	Finishes          []string
-	linings           []itemAffix
+	Slot, Name, Terms, Haste string
+	Quality, Price           int
+	Finishes                 []string
+	linings                  []itemAffix
 }
 
 type freightRoute struct {
@@ -72,6 +72,9 @@ func (f *fieldSession) checkFreight() error {
 	fit := &d.Fitting
 	if fit.Slot != "body" || fit.Name == "" || fit.Terms == "" || fit.Quality <= 0 || fit.Quality >= len(f.economy.Rarities) || fit.Price-1 <= gearPrice(fit.Quality, d.Jobs[2].Quest.Level) || len(fit.Finishes) != 2 || fit.Finishes[0] == fit.Finishes[1] {
 		return fmt.Errorf("invalid freight fitting")
+	}
+	if !slices.Contains(fit.Finishes, fit.Haste) || !f.wearTier(d.Jobs[2].Quest.Level).Secondary {
+		return fmt.Errorf("invalid quick lining %q", fit.Haste)
 	}
 	fit.linings = nil
 	for _, name := range fit.Finishes {
@@ -248,7 +251,7 @@ func (f *fieldSession) freightCoats() []fieldItem {
 	base.Name = fit.Name + " " + base.Name
 	var choices []fieldItem
 	for _, lining := range fit.linings {
-		g := f.buildGear(base, "gear-freight_"+h.ID, fit.Quality, d.Jobs[2].Quest.Level, lining, false)
+		g := f.buildGear(base, "gear-freight_"+h.ID, fit.Quality, d.Jobs[2].Quest.Level, lining, lining.Name == fit.Haste)
 		if f.proficiency(h, g) == "" {
 			choices = append(choices, g)
 		}

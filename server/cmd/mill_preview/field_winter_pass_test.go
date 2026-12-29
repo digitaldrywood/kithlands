@@ -422,7 +422,7 @@ func TestFreightCoats(t *testing.T) {
 			f.Masteries[origin.ID] = m
 			h := f.hero(origin.ID)
 			coats := f.freightCoats()
-			if len(coats) != 2 || coats[0].Power <= coats[1].Power || coats[0].Mana >= coats[1].Mana || coats[0].Armor >= coats[1].Armor {
+			if len(coats) != 2 || coats[0].Power <= coats[1].Power || coats[0].Mana >= coats[1].Mana || coats[0].Armor >= coats[1].Armor || coats[0].Haste <= coats[1].Haste || coats[0].Ward >= coats[1].Ward {
 				t.Fatal("missing choice", origin.ID, class)
 			}
 			for _, coat := range coats {

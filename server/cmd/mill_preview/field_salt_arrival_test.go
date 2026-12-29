@@ -23,6 +23,10 @@ func (p *pilgrimage) saltDirection(id, site string, local, ready bool) journalEn
 }
 
 func pilotSaltArrival(p *pilgrimage, route int) {
+	p.saltArrival(route, p.claimSaltFitting)
+}
+
+func (p *pilgrimage) saltArrival(route int, fit func(questDef)) {
 	c := p.campaign
 	d := c.f.secondToll.salt
 	start, xp, kills, gold := c.f.Elapsed, c.f.Progress.XP, c.kills, c.f.Gold
@@ -139,7 +143,7 @@ func pilotSaltArrival(p *pilgrimage, route int) {
 		p.saltDirection(q.ID, q.NPC, true, true)
 		c.visit(q.NPC)
 		if q.ID == saltBell {
-			p.claimSaltFitting(q)
+			fit(q)
 		} else {
 			c.claim(q.ID)
 		}
@@ -342,7 +346,10 @@ func checkSaltFitting(t *testing.T, f *fieldSession, q questDef, slot string) {
 					t.Fatal("wrong fitting", origin.ID, class, g.Name, g.ArmorType, f.requirement(g))
 				}
 				diff := f.comparison(g, &kit)
-				if diff.Power+diff.Armor+diff.Mana+diff.Ward <= 0 {
+				if slot == "hands" && ((g.Haste > 0) != (affix == "Kingfisher") || (g.Ward > 0) != (affix == "Heron")) {
+					t.Fatal("wrong glove specialty", origin.ID, class, affix)
+				}
+				if diff.Power+diff.Armor+diff.Mana+diff.Ward+diff.Haste <= 0 {
 					t.Fatal("no improvement", origin.ID, class, g.Name, diff)
 				}
 				f.commerce("equip:" + g.ID)

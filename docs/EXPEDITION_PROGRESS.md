@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Quayguard and bell gloves · compare two builds
+
+Fox and Kingfisher now grant haste. Heron keeps ward and mana recovery. [Browser comparisons](proofs/expedition-linings-IHlWGNw4/linings.webp) include the equipped gear and set bonuses. Ten matched scripted replays compared five loadouts on two characters across the same two fights. For Spring Keeper the original took 51.3 seconds, the quick pairing 29.7 and guarded 30.0. For Pine Hunter the respective times were 24.2, 22.5 and 22.6 seconds, with mana floors of 35.6, 53.5 and 80.3. The Hunter speed difference is small. Fitting, ownership, gear scaling and reward checks passed.
+
 ## December 28 · Sol · Who Relieves the Watch?
 
 H09.11 brings all nine homelands to eleven authored briefs each. Keld needs a replacement watch. Keep Nettan close, hold or regroup, close the correct vent and decide whether to save Edd before assigning the shift to soup or iron. Edd doubles the daily supply. Two fresh scripted routes took 78.2 and 66.9 simulated seconds on this quest. Earned saves, defeat and recall recovery, bounds, cooldown and journal checks passed. [Browser checks](proofs/expedition-watch-p57dHDpM/watch.webp) show the moving watch dialogue, both spillways, the open west route and the final choice. The journal now omits empty gold payouts. The 408 briefs remain a planning count.

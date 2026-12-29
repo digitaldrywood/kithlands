@@ -67,6 +67,9 @@ func (f *fieldSession) registerSaltFitting(q questDef, slot, expected string) er
 	if slot != expected || slots[q.ID] != "" && slots[q.ID] != slot || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || q.Keepsake == nil || q.Keepsake.Name == "" || len(q.Keepsake.Affixes) != 2 || q.Keepsake.Affixes[0] == q.Keepsake.Affixes[1] {
 		return fmt.Errorf("invalid equipment reward for %q", q.ID)
 	}
+	if fast := q.Keepsake.Haste; fast != "" && (!slices.Contains(q.Keepsake.Affixes, fast) || !f.wearTier(q.Level).Secondary) {
+		return fmt.Errorf("invalid haste finish %q for %q", fast, q.ID)
+	}
 	for _, affix := range q.Keepsake.Affixes {
 		if !slices.ContainsFunc(f.economy.Affixes, func(item itemAffix) bool { return item.Name == affix }) {
 			return fmt.Errorf("unknown finish %q for %q", affix, q.ID)

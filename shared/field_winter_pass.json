@@ -3,7 +3,7 @@
     {"id":"freight_guard_west","kind":"wolf","name":"Quay wolf","level":10,"x":-14,"z":467,"to_x":-12,"to_z":467,"bonusHP":10},
     {"id":"freight_guard_east","kind":"bat","name":"Icehouse bat","level":10,"x":14,"z":467,"to_x":12,"to_z":467,"bonusHP":40}
   ],
-  "fitting":{"slot":"body","name":"Quayguard","quality":1,"price":39,"finishes":["Fox","Heron"],"terms":"One coat per hero."},
+  "fitting":{"slot":"body","name":"Quayguard","quality":1,"price":39,"finishes":["Fox","Heron"],"haste":"Fox","terms":"One coat per hero."},
   "sites":[
     {"id":"pass_packer","kind":"npc","prop":"npc","wild":true,"race":"brin","name":"Ive, freight packer","x":-6,"z":410},
     {"id":"pass_factor","kind":"npc","prop":"npc","wild":true,"delta":true,"race":"oren","name":"Tavra, quay factor","x":-4,"z":485},

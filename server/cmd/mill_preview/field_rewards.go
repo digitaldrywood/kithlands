@@ -379,7 +379,7 @@ func (f *fieldSession) keepsakeGear(q questDef, choice string) fieldItem {
 			} else {
 				base.Name, base.Icon = q.Keepsake.Name, q.Keepsake.Icon
 			}
-			return f.buildGear(base, fmt.Sprintf("gear-%d", f.Serial+1), q.Quality, q.Level, affix, false)
+			return f.buildGear(base, fmt.Sprintf("gear-%d", f.Serial+1), q.Quality, q.Level, affix, choice == q.Keepsake.Haste)
 		}
 	}
 	return fieldItem{}
