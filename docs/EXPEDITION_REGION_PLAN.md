@@ -194,7 +194,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.34 shoal_salt | Level 16 after .33 | Time the approach to the cask around the loft hound’s patrol, weigh the salt and clear the sick bay. | 455 XP, 23 gold |
 | Z03.35 shoal_shelter | Level 16 after .34 | Use the supplies from Kite Island to shelter patients in the loft. | 490 XP, 23 gold |
 | Z03.36 shoal_call | Level 16 after .35 | Repeat the lantern call. Reserve two beds or defeat the guard at the other shelter to bring Roly a litter. Beck remembers his arrival. | 530 XP, 23 gold, fitted rescue harness |
-| Z03.37 shoal_pitch | Level 17 after .36 | Remove the hull splitter and patch the keel before the pitch cools. | 510 XP, 24 gold |
+| Z03.37 shoal_pitch | Level 17 after .36 | Dodge the rake. When the splitter braces against a group, [interrupt or spread out](proofs/expedition-split-keel-bJ8VcYGS/split-keel.webp). Heat the pitch after the fight and patch the keel. | 510 XP, 24 gold |
 | Z03.38 shoal_tow | Level 17 after .37 | Rig the chair and bring both deckhands ashore one at a time. | 550 XP, 24 gold, optional yew weapon craft for a companion |
 | Z03.39 shoal_reef | Level 17 after .38 | Trace the forged light with the earlier evidence. Optionally train a pilot whose home port opens after a rescue. Earn a mantle. | 585 XP, 24 gold |
 | Z03.40 shoal_post | Level 18 after .39 | Set a priority rule for the rescue boats and seal the licence. | 625 XP, 25 gold |

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Cod’s End · Break the brace
+
+The level 17 Hull Splitter now answers concentrated attacks with a splinter volley. Interrupt, dodge or spread before it lands. The pitch timer still starts after fighting. Earned trio minimum health was 19% standing still, 80% reacting or spreading and 100% interrupting. Solo was 43% standing still and 74% reacting. No downs in those six replays. The first combined run lost its temporary replay inputs during a sparse checkout change. Recreated both earned inputs outside the worktree. All six TestKeelReplay controls and TestKeelThreatCounter passed on rerun. TestKeelRoute, TestShoalPressure and TestShoalCrossings passed in the first run. Browser inspection of paused warnings is in docs/proofs/expedition-split-keel-bJ8VcYGS. No new level made public.
+
 ## December 29 · Village exits · Alden, Rook and Mira
 
 Prepared additional first-walk shader variants for three origins. The compressed archive grew by 372 bytes. With identical candidate code, the old and new archives gave peak frame times of 77.3 and 39.8 ms for Alden, 115.1 and 43.1 for Rook and 173.4 and 35.6 for Mira. In these samples p95 rose by 0.2–1.7 ms and GPU process memory at arrival rose by 3–24 MiB. Mira’s ready time rose by 552 ms. This improves the largest hitches, with a startup tradeoff that needs device checks. All 38 shader and region tests passed. Independently rebuilt the archive byte for byte and verified cold and warm browser loads for each hero with --graphics --verify-seed. See docs/proofs/expedition-first-walks-ooe5Yb31/villages.webp.
