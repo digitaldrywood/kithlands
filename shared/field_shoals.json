@@ -1,4 +1,11 @@
 {
+ "muster":{
+  "tip":"Bring two friends to the Wick spool in the western flour pen. I’ll pay in sage compresses if you clear the thief and his rat together.",
+  "site":"toll_pier_shoal_wick","after":"shoal_tiller","level":19,"foes":["shoal_rat","shoal_gang"],"prize":"sage_wrap",
+  "name":"The flour pen","question":"Aster has wedged an empty grain scoop under the spool. “Scrape the bucket and the rat comes running. So does the fellow who's been feeding it.”",
+  "clue":"Optional trio fight. The Mill rat bites from the north. The Lifting gang thief fires from the south. Stop the shot and dodge the bite. Stay within 10 m of the spool. Loot two sage compresses from the last body.",
+  "call":"Rattle the scoop · Fight both","start":"Grain hits the deck. Watch the gantry!"
+ },
  "shoals":{"name":"The Tidemarks","id":"wild","quest":"shoal_writ","anchor":"toll_pier_shoal_return","x":0,"z":1520,"w":206,"d":320,"south":1680},
  "areas":[
   {"id":"shoal_kite","name":"Kite Island","x":0,"z":1381,"w":30,"d":22,"kind":"clearing","wild":true,"district":"shoals"},

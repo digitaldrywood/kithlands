@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Two optional patrol fights
+
+Private copies offer paired enemies after the reflector and tiller jobs. [Browser play](proofs/expedition-muster-8UY1fPTD/paired.webp) used Bulwark, Daze and attacks, then clicked the bodies. The Yard receipt showed five gold and two Barley Lane suppers. The Drydock window showed two sage compresses. The final message now reads the item name from inventory data. In TestEarnedMuster manual dodging raised minimum HP from 71% to 83% at the Yard and 59% to 73% at the Dock. Each passive run lost the tank but the remaining two still won. The four ordinary circuits passed again. This leaves room to improve party difficulty.
+
 ## December 28 · Willowbank · The other load
 
 Ruth offers Z01.27 after Grain or Iron at level 3. Recover the lost seed or tools, work the sling and compare the tag with Jory’s bill. Ottie can put her refund into a supply exchange or a public stove. Bren remembers the choice. [Browser proof](proofs/expedition-willow-CoJpEYIZ/willow.webp) covers the relocated ford ring, both facilities and a reunion. The workshop image moves the signed save to the bench for inspection. The fixtures for the dialog use the earlier route before the ring move. Both fresh routes passed again after moving three escort stops out of patrol range, taking 99.8 and 124.3 simulated seconds from acceptance to reunion with zero downs. Checked both lease states after reload. 360 individual briefs, 297 reserved regional assignments without briefs.

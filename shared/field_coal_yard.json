@@ -1,4 +1,11 @@
 {
+ "muster":{
+  "tip":"Bring two friends to the Cooling cradle just north of the oven. I’ve got supper for anyone who can keep both birds off the bottles.",
+  "site":"toll_pier_coal_yard_brace","after":"coal_reflector","level":17,"foes":["yard_cowl","yard_light"],"prize":"barley_supper",
+  "name":"Knock twice for the night shift","question":"A note from Myra hangs on the iron cradle. “One knock brings the fitter. Two brings every hungry wing on the line.”",
+  "clue":"Optional trio fight. The Kiln kite dives from the south and the Wick thief drops oil from the north. Spread out, then step clear. Stay within 10 m of the cradle. Loot two Barley Lane suppers from the last body.",
+  "call":"Knock twice · Fight both","start":"Wings over the rails! Leave the lantern oil behind."
+ },
  "coal_yard":{"name":"The Spare Hands","x":77,"z":1080,"w":52,"d":124},
  "areas":[
   {"id":"yard_approach","name":"Iron Track","x":51,"z":1019,"w":83,"d":10,"kind":"road","district":"coal","wild":true},

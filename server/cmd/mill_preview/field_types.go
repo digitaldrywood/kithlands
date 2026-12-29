@@ -586,6 +586,7 @@ type fieldFrame struct {
 }
 
 type foeState struct {
+	Muster      string        `json:"muster,omitempty"`
 	Trial       *eliteAttempt `json:"trial,omitempty"`
 	Drill       string        `json:",omitempty"`
 	LessonDuel  string        `json:",omitempty"`

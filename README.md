@@ -10,6 +10,8 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 The normal game ends its current leveling band at 15. In a disposable simulation, a solo founder can follow [the Tidemarks](docs/proofs/expedition-tidemarks-nDYBxePI/tidemarks.webp) from Saltglass to the lightship without entering the Mint. From the repository root, run `cd server && KITHLANDS_ALTERNATE=shore go test -timeout=20m -count=1 -v ./cmd/mill_preview -run '^TestAlternateFounder$'`. The test creates its own save, opens the private level 20 rules on a copy and reports simulated time at each level. See [regional assignments](docs/EXPEDITION_REGION_PLAN.md) for the route and [measured results](docs/EXPEDITION_PROGRESS.md) for remaining balance work.
 
+In a [private copy](#play-a-private-level-20-copy), take three heroes to the Cooling cradle after the reflector job or to the Wick spool after the tiller job. Read the note and choose whether to call both patrols. Stay within ten meters and click the last body to collect two meals or two sage compresses. Each challenge pays supplies once.
+
 ## Two ways to help on the road
 
 At level 8, return to Anet after delivering wicks in Rime. Take [A hand on the way home](docs/proofs/expedition-handrail-oDBqky3l/handrail.webp) and choose a route at the hospice reel. The east route earns rations and the west earns bandages. Tie off at each flag. If the rope runs out, wind it back at the last post.
@@ -55,6 +57,10 @@ At level 10 each class has a field lesson. Springkeepers trace the source of a d
 At level 6 talk to Tobel in Sootscar to supply Starfall Hospice. A small load draws one defender. Take a full load for a harder fight against two and double the supplies.
 
 At level 7 visit Talla at the hill shrine. Survey the channel to reopen the lift, then bring back the marker at level 8. At level 9 you can challenge Vorra in the Sounding Chamber for a choice of compass settings.
+
+## Find the cargo Bren left behind
+
+Finish Grain or Iron in Kingfisher Weir. Click a signal ring once or use F nearby. Moving cancels a wait. At level 3 ask Ruth on Roundroot Lane for The other load. What you saved at the ford decides what Ottie needs on Willowbank. Check Jory’s bill and visit the proposed site before signing. A workshop lets Jory trade flax and iron both ways. A shelter gives your party a place to rest at the split bow.
 
 ## Repair Ruth’s barge
 

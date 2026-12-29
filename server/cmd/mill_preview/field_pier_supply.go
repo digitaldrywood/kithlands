@@ -268,7 +268,10 @@ func (f *fieldSession) pierCard(site fieldSite) *councilCard {
 		c.Replies = append(c.Replies, answer{ID: "toll:" + site.ID + ":" + id, Label: label})
 	}
 	if strings.HasPrefix(site.ID, coalPrefix) || strings.HasPrefix(site.ID, sowPrefix) || strings.HasPrefix(site.ID, choirPrefix) {
-		return f.coalCard(site, c, add)
+		if primary := f.coalCard(site, c, add); primary != nil {
+			return primary
+		}
+		return f.musterCard(site.ID, c, add)
 	}
 	if strings.HasPrefix(site.ID, shelfPrefix) {
 		return f.shelfCard(site, c, add)
@@ -277,7 +280,10 @@ func (f *fieldSession) pierCard(site fieldSite) *councilCard {
 		return f.woodCard(site, c, add)
 	}
 	if strings.HasPrefix(site.ID, shoalPrefix) {
-		return f.shoalCard(site, c, add)
+		if primary := f.shoalCard(site, c, add); primary != nil {
+			return primary
+		}
+		return f.musterCard(site.ID, c, add)
 	}
 	if strings.HasPrefix(site.ID, mintPrefix) {
 		return f.mintCard(site, c, add)
@@ -414,6 +420,13 @@ func (f *fieldSession) pierReply(action string) {
 		return
 	}
 	verb := strings.TrimPrefix(action, "reply:toll:"+host+":")
+	if verb == "muster" || verb == "muster-later" {
+		f.detourHost = ""
+		if verb == "muster" {
+			f.beginMuster(host)
+		}
+		return
+	}
 	p := &f.secondToll.pier
 	if strings.HasPrefix(host, coalPrefix) || strings.HasPrefix(host, sowPrefix) || strings.HasPrefix(host, choirPrefix) {
 		f.coalReply(host, verb)

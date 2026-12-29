@@ -25,6 +25,7 @@ const (
 )
 
 type tidalShoals struct {
+	Muster    patrolMuster
 	Lightship lightshipDef
 	Inquiry   shoalInquiry
 	Shore     struct{ Press, Ruling, Giving, Portions []string }
@@ -116,6 +117,9 @@ func (f *fieldSession) checkShoals() error {
 	d := &f.secondToll.shoals
 	if len(d.Jobs) == 0 {
 		return nil
+	}
+	if err := f.checkMuster(d.Muster); err != nil {
+		return err
 	}
 	if err := f.expandWildChart("shoals", d.Shoals.South); err != nil {
 		return err
@@ -373,6 +377,9 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 		} else {
 			s := f.shoalStep(i, n)
 			q.To, q.Objective = s.Site, s.Task
+		}
+		if q.After == d.Muster.After && f.musterAt(d.Muster.Site) != nil {
+			q.Description += " " + d.Muster.Tip
 		}
 		book = append(book, q)
 	}

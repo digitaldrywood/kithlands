@@ -11,6 +11,7 @@ import (
 const yardPrefix = coalPrefix + "yard_"
 
 type coalYard struct {
+	Muster                       patrolMuster
 	Jobs                         []worksJob
 	Signals, Invoice, Shift, Pay []string
 	Slot                         string
@@ -106,7 +107,7 @@ func (f *fieldSession) checkCoalYard() error {
 		return fmt.Errorf("invalid hoist gloves")
 	}
 	slots[q.ID] = d.Slot
-	return nil
+	return f.checkMuster(d.Muster)
 }
 
 func (f *fieldSession) hoistStep(j *worksJob, n int) riverStep {
@@ -152,6 +153,9 @@ func (f *fieldSession) hoistBook(book []questDef) []questDef {
 			if k := f.Marks[coalWater]; i == 0 && k >= 1 && k <= 2 {
 				q.Description += " " + d.Shift[k-1]
 			}
+		}
+		if q.After == d.Muster.After && f.musterAt(d.Muster.Site) != nil {
+			q.Description += " " + d.Muster.Tip
 		}
 		book = append(book, q)
 	}

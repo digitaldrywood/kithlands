@@ -789,6 +789,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	f.coalDrop(e, &p)
 	f.mintDrop(e, &p)
 	f.lightshipDrop(e, &p)
+	if e.Muster != "" {
+		f.musterDrop(e, &p)
+	}
 	f.kiteDrop(e, &p)
 	f.salvageQuest(e, &p)
 	f.evidenceDrop(e, &p)
@@ -881,6 +884,7 @@ func (f *fieldSession) healValue(source, target, amount int, balance *talentFrac
 }
 
 func (e *foeState) disengage() {
+	e.Muster = ""
 	e.Trial = nil
 	e.Drill = ""
 	e.LessonDuel = ""
@@ -1132,7 +1136,12 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		f.pending = ""
 		f.Progress.Message = e.Name + " spotted you!"
 	}
-	if !f.canPursueParty(e) || p.beyondLeash(e.point) {
+	if e.Muster != "" {
+		if f.anchor().dist(f.place(e.Muster).point) > 10 {
+			e.disengage()
+			return
+		}
+	} else if !f.canPursueParty(e) || p.beyondLeash(e.point) {
 		e.disengage()
 		return
 	}
