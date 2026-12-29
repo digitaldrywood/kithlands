@@ -1,6 +1,10 @@
 package main
 
-import "strconv"
+import (
+	"slices"
+	"strconv"
+	"strings"
+)
 
 type partyPressure struct {
 	id                                                                                            string
@@ -64,4 +68,33 @@ func (p *partyPressure) observe(c *campaign, v fieldFrame) {
 		p.out = 0
 		p.count = 0
 	}
+}
+
+type questIntervals struct {
+	paid                                          map[string]bool
+	at, walked                                    float64
+	combat, travel, downs, kills, xp, gold, meals int
+}
+
+func (q *questIntervals) record(c *campaign, v fieldFrame) {
+	f := c.f
+	if len(q.paid) == len(f.PaidQuests) {
+		return
+	}
+	var ids []string
+	var reward int
+	for id, bill := range f.PaidQuests {
+		if !q.paid[id] {
+			q.paid[id] = true
+			ids = append(ids, id)
+			reward += bill.XP
+		}
+	}
+	if len(ids) == 0 {
+		return
+	}
+	slices.Sort(ids)
+	c.t.Logf("HANDINS %s level=%d party=%d seconds=%.1f combat=%.1f travel=%.1f metres=%.1f kills=%d downs=%d meals=%d xp=%d payout=%d gold=%d", strings.Join(ids, ","), v.Level, len(v.Party), f.Elapsed-q.at, float64(c.combat-q.combat)*fieldPulse.Seconds(), float64(c.travel-q.travel)*fieldPulse.Seconds(), c.walked-q.walked, c.kills-q.kills, c.downs-q.downs, c.meals-q.meals, v.XP-q.xp, reward, v.Gold-q.gold)
+	q.at, q.walked, q.combat, q.travel = f.Elapsed, c.walked, c.combat, c.travel
+	q.downs, q.kills, q.xp, q.gold, q.meals = c.downs, c.kills, v.XP, v.Gold, c.meals
 }

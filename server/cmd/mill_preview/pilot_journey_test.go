@@ -48,6 +48,9 @@ func pilotFounderBudget(t *testing.T, job string, budget *journeyBudget) *campai
 	}
 	c.tick("create:alden:" + job + ":Rowan")
 	checkFounderInventory(t, c.v)
+	if c.pressure != nil {
+		c.pacing = &questIntervals{paid: make(map[string]bool), at: f.Elapsed, xp: c.v.XP, gold: c.v.Gold}
+	}
 	if f.hero("alden").ClassID != job {
 		t.Fatal("wrong class")
 	}
