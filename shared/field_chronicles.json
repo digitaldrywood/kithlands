@@ -66,6 +66,19 @@
   "steps":[["Check the torn coat with Yara","“The scouts camp west of here. Look for rusted fern beneath the north boughs.”"],["Trace the crushed fern","Fresh paw prints lead toward an overturned pack on the lower trail."],["Defeat the Thicket Runner","Inside the pack a scout’s whistle is wrapped in an old leather strap."],["Mend the whistle strap","Two short calls answer mine. A torn banner rises through the trees."],["Guide the scouts to the eyrie","The last scout carries a rescued fledgling home."]]
  },
  "fenn":{
+  "manifest":{
+    "shop":"market",
+    "line":"Nobody switched the labels. See how they float from one bottle to the next? The ferry leaves in a minute. We can send fresh water now or check the glass and save the galley’s stock.",
+    "trial":"The cook blew a large bubble between two small ones. My apprentice blew three small bubbles. Which crate belongs in the galley?",
+    "seals":["Small, small, small","Small, large, small","Large, small, small"],
+    "correct":1,
+    "hint":"Those belong in the dispensary or the waste basket. Look for the large bubble in the middle.",
+    "back":"Leave the crate sealed",
+    "routes":[
+      {"action":"Send water and return","item":"water","gift":"reef_cordial","benefit":"At Bram’s in Hearthvale, the first water each day comes with a reef cordial for mana.","result":"Kes locks the crate. A fresh cask goes aboard with a rack of blue cordial bottles."},
+      {"action":"Test the cook’s glass","item":"ration","gift":"tide_broth","benefit":"At Bram’s in Hearthvale, the first ration each day comes with tide broth for health.","result":"The cook holds a bottle up to the sun. “That’s my middle bubble. I can get the soup on before we sail.”"}
+    ]
+  },
   "homecomingStand":{"x":-2.45,"z":2.3,"w":2.3,"d":1.3},
   "title":"A bottle in the tide","speaker":"Diver Kes",
   "clue":"The apprentice remembers a flash of green glass. A crate of matching bottles just washed into the reef.",

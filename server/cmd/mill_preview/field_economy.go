@@ -579,7 +579,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		}
 	}
 	var claims ingredientClaims
+	var shipment *ferryShipment
 	if v.Vendor {
+		shipment = f.ferryDelivery(vendor)
 		claims = f.ingredientClaims()
 	}
 	for i := range f.economy.Materials {
@@ -642,6 +644,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			m.Quantity = 1
 			m.Value = price
 			m.PriceTip = f.priceTip(m, true)
+			if shipment != nil && shipment.Item == m.ID {
+				m.Description = f.ferryOffer(shipment) + " " + m.Description
+			}
 			if !v.Combat {
 				m.Lot = f.goodsLot(m, vendor, "buy", 0)
 			}
@@ -1339,6 +1344,7 @@ func (f *fieldSession) commerce(command string) {
 			f.Gold -= price
 			f.give(id, 1)
 			s.Message = "Bought " + f.material(id).Name
+			f.deliverFerry(vendor, id)
 			f.questItem("buy", 1)
 			f.tradeEvent("trade")
 		}

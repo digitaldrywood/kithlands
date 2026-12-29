@@ -21,6 +21,7 @@ const (
 )
 
 type chronicle struct {
+	Manifest                                                      *ferryManifest
 	Nine                                                          *nineKnocks
 	HomecomingStand                                               *fieldRect
 	FieldOffset                                                   *point
@@ -105,6 +106,11 @@ func (f *fieldSession) checkChronicles() error {
 		}
 		if d.ID == "alden" {
 			if err := c.Nine.check(f, d); err != nil {
+				return err
+			}
+		}
+		if d.ID == "fenn" {
+			if err := c.Manifest.check(f); err != nil {
 				return err
 			}
 		}
@@ -256,6 +262,9 @@ func (f *fieldSession) keepFinishedStory(d storyDef) {
 			marks[key] = 1
 		}
 	}
+	if d.Chronicle.Manifest != nil && f.Marks[ferryService] != 0 {
+		marks[ferryService] = f.Marks[ferryService]
+	}
 	f.PriorStories[d.ID] = marks
 }
 
@@ -300,6 +309,11 @@ func (f *fieldSession) storyNotes(d storyDef, step int) []storyNote {
 			note = storyNote{d.Chronicle.Accord.Offer, d.Chronicle.Accord.Result}
 		}
 		notes = append(notes, note)
+		if i == homecoming && d.Chronicle.Manifest != nil {
+			if route := d.Chronicle.Manifest.chosen(f); route != nil {
+				notes[len(notes)-1].Text = route.Result + " " + route.Benefit
+			}
+		}
 		if i == councilVisit {
 			notes[councilVisit].Text = d.Chronicle.Speaker + " · " + d.Chronicle.Clue + "\n" + d.Chronicle.Question + "\n\n" + note.Text
 			for branch, choice := range d.Chronicle.Choices {
@@ -546,6 +560,9 @@ func (f *fieldSession) homecomingCard(d storyDef) *councilCard {
 		Replies: []answer{{ID: "homecoming:" + d.ID, Label: "Finish & return to camp"}},
 	}
 	f.nineCard(d, card)
+	if manifest := d.Chronicle.Manifest; manifest != nil {
+		manifest.card(f, card)
+	}
 	return card
 }
 

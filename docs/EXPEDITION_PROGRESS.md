@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Which boat gets the water · #346
+
+Fenn can [inspect the labels](proofs/expedition-manifest-Ylaqmmo7/manifest.webp) at the quay or dispatch the water immediately. A daily purchase from Bram now brings reef cordial or tide broth according to that decision. Both fresh founders reached Bram, bought the provision and reloaded. The gifts restore mana or health over six seconds and cannot be sold for profit. The five integration tests passed including full equipment bags, which still have room for supplies.
+
 ## December 29 · A fresh founder reaches the two level 15 departures · #346
 
 [The solo route](proofs/expedition-landing-Czfgvdkz/solo.txt) followed the colonies, forge, beacons and writ from creation. Edda [pointed the player to Maud](proofs/expedition-landing-Czfgvdkz/landing.webp) after Back pay. Delivering both slings earned 167 XP and reached 5,113 XP without changing the threshold. The landing took 3,357.1 simulated seconds, 52 encounters, 48% minimum HP and zero downs. Each departure was accepted on a separate reload. An earlier assertion used Soaked mail after it was superseded by the level 15 writ. The rerun checked the correct quests. This verifies a route, not first-time player duration.

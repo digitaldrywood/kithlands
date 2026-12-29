@@ -503,9 +503,16 @@ func (f *fieldSession) reply(action string) {
 		f.nineReply(c, action)
 		return
 	}
+	if strings.HasPrefix(action, "reply:manifest:") {
+		f.manifestReply(c, action)
+		return
+	}
 	if len(c.Replies) > 0 && c.Replies[0].ID == "homecoming:"+c.HeroID {
 		if action == "reply:"+c.Replies[0].ID {
 			d := f.story(c.HeroID)
+			if d.Chronicle.Manifest != nil && f.Marks[ferryService] == 0 {
+				f.questItem(ferryService, 1)
+			}
 			if d.Chronicle.Nine != nil {
 				if v := f.nineRun(d); v != nil && v.Rescued == 9 {
 					f.Marks[nineKept] = v.Cargo

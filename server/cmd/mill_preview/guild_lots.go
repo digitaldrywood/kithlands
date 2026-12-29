@@ -259,4 +259,7 @@ func (f *fieldSession) tradeLot(id string, bench fieldSite, vendor string) {
 	f.questItem(verb, q.quantity)
 	f.tradeEvent("trade")
 	f.Progress.Message = fmt.Sprintf("%s · %s · %+d gold", g.Name, q.Label, delta)
+	if verb == "buy" {
+		f.deliverFerry(vendor, item)
+	}
 }
