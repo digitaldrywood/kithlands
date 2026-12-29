@@ -2,6 +2,7 @@ package main
 
 import (
 	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -26,6 +27,27 @@ func TestFreshTwenty(t *testing.T) {
 				p.fail("lost the fresh journey before leaving the Mint")
 			}
 			t.Logf("Mint %.1fs L%d XP %d downs %d wipes %d", f.Elapsed, p.v.Level, f.Progress.XP, p.downs, p.wipes)
+			if out := os.Getenv("KITHLANDS_MINT_SOURCES"); out != "" {
+				if p.v.Level != 15 || f.done("coal_wind") || f.done(shoalPass) {
+					t.Fatal("expected level 15 at the Mint before departure")
+				}
+				source := filepath.Join(out, name+"183.json")
+				if err := f.writeSave(source, os.Link); err != nil {
+					t.Fatal(err)
+				}
+				snapshot, err := trialGame20(t).newField(dir, source)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if snapshot.level() != 15 || !snapshot.done("salt_wages") || snapshot.Lineup != f.Lineup || snapshot.Progress.Size != f.Progress.Size || snapshot.Progress.XP != f.Progress.XP || snapshot.XPCredit != f.XPCredit {
+					t.Fatal("lost Mint progress when opening the trial snapshot")
+				}
+				for id, before := range f.Masteries {
+					if snapshot.Masteries[id] != before {
+						t.Fatal("changed hero at the Mint", id)
+					}
+				}
+			}
 			p.provisioned = true
 			pilotShoals(p, dir, side)
 			pilotLightship(p, dir, side)

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Capture level 15 without changing the journey
+
+TestFreshTwenty/solo can publish an exclusive Mint snapshot in KITHLANDS_MINT_SOURCES. Opening that snapshot with the public converter incorrectly rejected the expanded talents. The test now checks the trial save with the trial loader, compares the lineup, progress and every mastery, then continues the original session. The integrated rerun reached the Mint at 5086 XP and finished at 4614.2 simulated seconds, 81 encounters, 20% minimum HP and no knockdowns. Public save conversion is still checked separately.
+
 ## December 29 · Pack for the crossing at Dry Court
 
 Ferry and winter advice now count the same meals and drinks. Maud recommends the lowest-priced bundle of each missing supply and names the cot for missing trade lessons. TestFerryPacking, TestWinterPacking and TestCourtLarder passed. Inspected the [longest offer](proofs/expedition-maud-FnkKxkMA/maud.webp) with empty supplies and neither skill learned.
