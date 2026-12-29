@@ -11,7 +11,7 @@ import (
 
 func TestFounderStanceMatrix(t *testing.T) {
 	if os.Getenv("KITHLANDS_STANCE_MATRIX") != "1" {
-		t.Skip("KITHLANDS_STANCE_MATRIX=1 compares all three paths in the private level 20 band")
+		t.Skip("KITHLANDS_STANCE_MATRIX=1 compares three paths and a hybrid in the private level 20 band")
 	}
 	source := fresh(t)
 	proposeTwentyFromSave(t, source)
@@ -22,6 +22,7 @@ func TestFounderStanceMatrix(t *testing.T) {
 		"flame": pilotAsh, "chain": pilotScouts, "frost": pilotSkate, "song": pilotSong,
 		"spring": pilotDivers, "barrier": pilotAxle, "bloom": pilotSled, "oath": pilotWitness,
 	}
+	auto := os.Getenv("KITHLANDS_STANCE_AUTO") == "1"
 	pairs := 0
 	for _, h := range source.heroes {
 		for _, class := range h.Paths {
@@ -48,7 +49,7 @@ func TestFounderStanceMatrix(t *testing.T) {
 				if f.hero(id).ClassID != class || !f.canSwap() {
 					t.Fatal("wrong hero")
 				}
-				for path := range 3 {
+				for path := range 4 {
 					fork := copyCareer(t, f)
 					for level := 9; level <= 20; level++ {
 						fork.awardXP(f.rules.Levels[level-1] - fork.Progress.XP)
@@ -63,7 +64,15 @@ func TestFounderStanceMatrix(t *testing.T) {
 						}
 						spendCareer(t, fork, id, path, level-10)
 					}
-					t.Logf("PATH %s %s %d %s", id, class, path, fork.talentFrame(id).Trees[path])
+					talents := fork.talentFrame(id)
+					if path == 3 && talents.TreeSpent != [3]int{4, 4, 3} {
+						t.Fatal("wrong hybrid spread", talents.TreeSpent)
+					}
+					name := "hybrid"
+					if path < 3 {
+						name = talents.Trees[path]
+					}
+					t.Logf("PATH %s %s %d %s", id, class, path, name)
 				}
 				f.awardXP(f.rules.Levels[19] - f.Progress.XP)
 				for _, slot := range []string{"body", "main_hand", "off_hand", "feet"} {
@@ -97,6 +106,13 @@ func TestFounderStanceMatrix(t *testing.T) {
 				}
 				f.openSchool()
 				f.resetActions()
+				if auto {
+					f.command(fieldOrder{Mode: "party_profiles", Hero: id, Switch: "auto"})
+				}
+				if f.allAutomatic() != auto {
+					t.Fatal("unexpected companion policy")
+				}
+				t.Logf("ORDERS auto=%t leader=%s party=%v", auto, id, f.Lineup)
 				if f.Progress.Size != 3 || f.Lineup[f.Leader] != id {
 					t.Fatal("bad party", f.Lineup, f.Leader)
 				}
@@ -120,7 +136,7 @@ func TestFounderStanceMatrix(t *testing.T) {
 						}
 					}
 				}
-				for path := range 3 {
+				for path := range 4 {
 					for _, chosen := range []bool{false, true} {
 						t.Run(fmt.Sprintf("tree%d/stance%t", path, chosen), func(t *testing.T) {
 							battle := copyCareer(t, f)
@@ -149,7 +165,7 @@ func TestFounderStanceMatrix(t *testing.T) {
 							battle.rescue.Return.Tiers = append(battle.rescue.Return.Tiers[:0:0], battle.rescue.Return.Tiers...)
 							tier := &battle.rescue.Return.Tiers[2]
 							tier.Level, tier.Health, tier.Power = 20, 1.975, 3
-							runBandEncounter(t, *battle, bandFight{focusSkill: battle.drills[class].Skill, level: 20, gear: 20, pack: true, pursuit: true, surge: true})
+							runBandEncounter(t, *battle, bandFight{focusSkill: battle.drills[class].Skill, leaderOnly: auto, level: 20, gear: 20, pack: true, pursuit: true, surge: true})
 						})
 					}
 				}
@@ -182,9 +198,11 @@ func spendCareer(t *testing.T, f *fieldSession, id string, path, n int) {
 		t.Fatal("no point", id, n, v.Available, v.Spent)
 	}
 	choice := v.Choices[journeyTalentNode(path, n)]
+	spread := v.TreeSpent
+	spread[choice.Tree]++
 	f.chooseMastery(strings.TrimPrefix(choice.Action, "mastery:"))
 	v = f.masteryView(id).Talents
-	if v.Spent != n+1 || v.TreeSpent[path] != n+1 {
+	if v.Spent != n+1 || v.TreeSpent != spread {
 		t.Fatal("point rejected", id, n, choice.Name, choice.Reason, f.Progress.Message)
 	}
 	if n == 6 {

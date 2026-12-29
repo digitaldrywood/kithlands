@@ -36,6 +36,7 @@ func newBandArena(t *testing.T, class string) bandArena {
 
 type bandFight struct {
 	focusSkill string
+	leaderOnly bool
 	level      int
 	gear       int
 	pack       bool
@@ -143,6 +144,13 @@ func runBandEncounter(t *testing.T, f fieldSession, trial bandFight) int {
 		} else if trial.focusSkill != "" && c.orderFounderSkill(trial.focusSkill) {
 			ordered++
 		} else {
+			if trial.leaderOnly {
+				for i, skill := range c.v.Skills {
+					if skill.Owner != f.Leader {
+						c.v.Skills[i].Locked = true
+					}
+				}
+			}
 			c.fight()
 		}
 	}

@@ -127,6 +127,19 @@ rmdir "$(dirname "$KITHLANDS_CAMP_FIXTURE")"
 unset KITHLANDS_CAMP_FIXTURE
 ```
 
+## Hybrid and companion comparison
+
+Run the founder command below twice. Add `KITHLANDS_STANCE_AUTO=1` on the second run to enable party profiles and restrict the driver to the leader’s skills. Each of the 38 openings now tests 11 points in each tree separately and a 4/4/3 split, each with the earned stance on and off. The private level 20 fight uses staged gear and XP. The two modes differ in both companion control and driver access.
+
+| Orders | Fights | Mean combat seconds | Median party health floor | Lowest health | Downs | Wipes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Manual, all builds | 304 | 25.11 | 59.5% | 0% | 4 | 0 |
+| Manual, hybrid subset | 76 | 24.99 | 60.5% | 8% | 0 | 0 |
+| Auto, all builds | 304 | 22.06 | 72% | 51% | 0 | 0 |
+| Auto, hybrid subset | 76 | 22.23 | 72% | 51% | 0 | 0 |
+
+In the 16 Kest and Vara Frostblade encounters, all four manual downs involved the tank. Those Auto parties stayed at or above 68% HP. Check earned equipment and different enemy groups before tuning the class. These repeated simulations add no measured campaign time.
+
 ## Founder stance comparison
 
 Run from server with `KITHLANDS_STANCE_MATRIX=1 go test ./cmd/mill_preview -count=1 -p 1 -parallel 1 -v -timeout=75m -run '^TestFounderStanceMatrix$'`.
