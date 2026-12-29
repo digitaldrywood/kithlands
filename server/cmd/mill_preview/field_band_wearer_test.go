@@ -25,7 +25,7 @@ func TestBandCompanionRewards(t *testing.T) {
 		t.Fatal("offered a level 20 belt to an untrained companion")
 	}
 	f.Masteries["mira"] = mira
-	for _, j := range d.coal.Yard.Jobs[:3] {
+	for _, j := range d.coal.Yard.Jobs[:2] {
 		f.questItem("done:"+j.Quest.After, 1)
 	}
 	for _, run := range []struct {
@@ -36,6 +36,7 @@ func TestBandCompanionRewards(t *testing.T) {
 		{d.shoals.Jobs[2].Quest, "mira", 1},
 		{d.shoals.Jobs[5].Quest, "mira", 0},
 		{d.shoals.Jobs[8].Quest, "rook", 1},
+		{d.coal.Yard.Jobs[1].Quest, "mira", 0},
 		{d.shoals.Jobs[16].Quest, "mira", 0},
 		{d.coal.Yard.Jobs[3].Quest, "rook", 0},
 		{d.coal.Choir.Jobs[3].Quest, "mira", 0},

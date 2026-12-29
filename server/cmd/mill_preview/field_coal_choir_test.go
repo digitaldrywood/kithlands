@@ -122,14 +122,9 @@ func pilotKilnChoir(p *pilgrimage, dir string, valve int, boss bool) {
 		mintGuide(p, q.ID, q.NPC, true)
 		c.visit(q.NPC)
 		if i == 3 {
-			c.tick("talk:" + q.ID)
-			card := c.v.Council
-			if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 {
-				c.fail("missing answering key")
-			}
-			c.turn("reply:complete:" + q.ID + ":" + card.Errand.Choices[0].ID)
-			if !c.f.done(q.ID) || c.f.PaidQuests[q.ID].GearID == "" {
-				c.fail("no collar")
+			p.turnInFitting(q, 0)
+			if p.fittings != nil {
+				c.turn("equip:" + c.f.PaidQuests[q.ID].GearID)
 			}
 		} else {
 			c.claim(q.ID)

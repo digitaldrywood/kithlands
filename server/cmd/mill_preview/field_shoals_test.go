@@ -151,17 +151,8 @@ func pilotShoalCrew(p *pilgrimage, dir string, side int, leads map[string]int, y
 		if d.Slots[q.ID] == "" {
 			c.claim(q.ID)
 		} else {
-			c.tick("talk:" + q.ID)
-			card := c.v.Council
-			if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 {
-				c.fail("no gear")
-			}
-			c.turn("reply:complete:" + q.ID + ":" + card.Errand.Choices[side].ID)
-			gear := c.f.PaidQuests[q.ID].GearID
-			if gear == "" {
-				c.fail("missing gear")
-			}
-			c.turn("equip:" + gear)
+			p.turnInFitting(q, side)
+			c.turn("equip:" + c.f.PaidQuests[q.ID].GearID)
 		}
 		if switchLead {
 			c.input(fieldCommand{Leader: &prior})

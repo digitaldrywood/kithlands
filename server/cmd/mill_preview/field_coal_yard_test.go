@@ -107,27 +107,24 @@ func pilotYardReturns(p *pilgrimage, dir string, skilled bool, limit int, stopBe
 		}
 		coalGuide(p, q, q.NPC, true)
 		c.visit(q.NPC)
-		if i != 3 {
+		if q.Keepsake == nil {
 			c.claim(q.ID)
 		} else {
-			c.tick("talk:" + q.ID)
-			card := c.v.Council
-			if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 {
-				c.fail("missing gauntlet fittings")
-			}
 			pick := 0
 			if skilled {
 				pick = 1
 			}
-			c.turn("reply:complete:" + q.ID + ":" + card.Errand.Choices[pick].ID)
+			p.turnInFitting(q, pick)
 			uid := c.f.PaidQuests[q.ID].GearID
 			if !c.f.done(q.ID) || uid == "" {
-				c.fail("lost hoist gloves")
+				c.fail("lost yard fitting")
 			}
 			c.turn("equip:" + uid)
 			trialCheckpoint(p, dir)
-			if !slices.ContainsFunc(c.f.Equipment, func(g fieldItem) bool { return g.ID == uid && g.Slot == d.Slot && g.Equipped }) {
-				c.fail("cannot wear hoist gloves")
+			if !slices.ContainsFunc(c.f.Equipment, func(g fieldItem) bool {
+				return g.ID == uid && g.Slot == c.f.economy.Drops.QuestSlots[q.ID] && g.Equipped
+			}) {
+				c.fail("cannot wear yard fitting")
 			}
 		}
 		trialCheckpoint(p, dir)

@@ -45,6 +45,7 @@ func TestPilgrimage(t *testing.T) {
 }
 
 type pilgrimage struct {
+	fittings   *trialFittings
 	specialize int
 	*campaign
 	path        string

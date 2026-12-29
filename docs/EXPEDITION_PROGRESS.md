@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Private Coal Yard · Myra’s fittings
+
+Myra makes a fall belt sized to a chosen wearer. [Fitting Mira](proofs/expedition-fallbelt-sVCAdUjM/fit.webp) showed both options, the set benefit and the paid reward. Her Heron belt saw 838 simulated seconds of wear in the earned Coal run, where her final collar saw 5.5. Coal and island parties finished with zero downs both with the original lead and after switching. Minimum health was 65% and 78% respectively. These level 20 trials use separate rules.
+
 ## December 28 · H05.11 · Six Crates Before Breakfast
 
 After the parcel run Finch lets Kest pick a trading partner. Prior signal and freight decisions change the paperwork. The two earned routes took 131.7 and 108.4 simulated seconds on the integrated build. Both market paths, declined bids, recovery, site placement and [both daily trades](proofs/expedition-roostdeal-3jaSXKaO/booth.webp) passed. F gave honey or coppercap and cleared the display. The planner now checks 404 briefs.

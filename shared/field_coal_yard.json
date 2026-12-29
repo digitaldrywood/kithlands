@@ -62,7 +62,7 @@
    "followUp":{"name":"Quicklime cloud","cue":"rigging_echo","warning":"Stay apart. Get clear before the kite turns.","windup":2.2,"impact":9,"radius":3.75,"crowdPower":4}}
  ],
  "rest":["A chain chewer patrols the road back. Eat or rest at the toolroom bunk northeast of the ropes first.","A chain chewer patrols the road back. Eat or rest at the toolroom bunk northwest of the cradle first."],
- "slot":"hands",
+ "slots":{"coal_catch":"waist","coal_lift":"hands"},
  "pay":["barley_supper","iron","silver"],
  "practice":2,
  "signals":["One flash, then two. In the reflector the ropes are reversed.","Two flashes, then one. In the reflector the ropes are reversed."],
@@ -78,9 +78,10 @@
     {"site":"toll_pier_coal_yard_chest","task":"Take the closed sage tin from the chest west on Iron Track.","line":"One tin has rust on its rim. The other still has a wax seal.","choices":["Take the rusty tin","Take the sealed tin"],"correct":1,"retry":"Choose the sealed tin."},
     {"site":"toll_pier_coal_yard_glaze","task":"Wash the pane south of the herb bank. Watch the glare mite.","line":"The gritted face catches the light. A rinse loosens it. A hard rag will score the glass.","choices":["Rinse the pane","Scrub it"],"retry":"Let the water carry off the grit."},
     {"site":"toll_pier_coal_yard_fitter","task":"Fit the glass at the block south of Myra.","line":"The leather straps close around both panes.","choices":["Rivet the straps"]}]},
-  {"quest":{"id":"coal_catch","level":16,"npc":"coal_myra","name":"A hook with a thumb","xp":545,"gold":22,"icon":"ore",
+  {"quest":{"id":"coal_catch","level":16,"npc":"coal_myra","name":"A hook with a thumb","xp":545,"gold":22,"icon":"ore","quality":1,
     "description":"Myra • A hook alone can spill its load. We put a little iron thumb across the mouth. My brother used to set them with his teeth. Fortunately for you I’ve found his pliers.",
-    "returnNote":"Show Myra how the new thumb catches.","readyLine":"You got it to stick on the way down? Better than my brother ever managed.","benefit":"Keep an iron blank after the fitting. Miners can supply their own iron for practice."},
+    "returnNote":"Show Myra how the new thumb catches.","readyLine":"Hear that click? Same catch I put on my brother’s belt. He went through a rotten plank last winter. We hauled him out by it.","benefit":"Keep the iron blank. Choose who gets a safety belt and how Myra lines it.",
+    "keepsake":{"name":"Myra’s fall belt","icon":"armor","affixes":["Heron","Oak"]}},
    "resource":"yard_iron","source":"iron","hint":"Miners can bring black iron from north of the pin tray. Otherwise strip the bogie.","donate":"Use spare iron",
    "steps":[
     {"site":"toll_pier_coal_yard_pin","task":"Gauge the pin tray on Safety Rail south of Myra.","line":"There’s a pin this size on the broken bogie east of here.","choices":["Salvage a pin"]},

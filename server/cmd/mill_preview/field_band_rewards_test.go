@@ -64,7 +64,7 @@ func TestBandQuestFits(t *testing.T) {
 	f.awardXP(f.rules.Levels[19] - f.Progress.XP)
 	d := &f.secondToll
 	rewards := []questDef{
-		d.coal.Yard.Jobs[3].Quest, d.coal.Sounding.Jobs[2].Quest,
+		d.coal.Yard.Jobs[1].Quest, d.coal.Yard.Jobs[3].Quest, d.coal.Sounding.Jobs[2].Quest,
 		d.shoals.Jobs[2].Quest, d.shoals.Jobs[5].Quest, d.shoals.Jobs[8].Quest,
 		d.shoals.Jobs[13].Quest, d.shoals.Jobs[16].Quest,
 	}

@@ -15,7 +15,7 @@ type coalYard struct {
 	Rest                         []string
 	Jobs                         []worksJob
 	Signals, Invoice, Shift, Pay []string
-	Slot                         string
+	Slots                        map[string]string
 	Practice                     int
 }
 
@@ -28,7 +28,7 @@ func (f *fieldSession) initCoalYard(dir string) error {
 	if err = json.Unmarshal(b, d); err != nil {
 		return err
 	}
-	if len(d.Rest) != 2 || d.Rest[0] == "" || d.Rest[1] == "" || len(d.Jobs) != 4 || len(d.Signals) != 2 || len(d.Invoice) != 2 || len(d.Shift) != 2 || len(d.Pay) != 3 || d.Slot == "" || d.Practice < 1 {
+	if len(d.Rest) != 2 || d.Rest[0] == "" || d.Rest[1] == "" || len(d.Jobs) != 4 || len(d.Signals) != 2 || len(d.Invoice) != 2 || len(d.Shift) != 2 || len(d.Pay) != 3 || len(d.Slots) != 2 || d.Practice < 1 {
 		return fmt.Errorf("incomplete hoist contract")
 	}
 	if f.wild.Resources == nil {
@@ -102,12 +102,17 @@ func (f *fieldSession) checkCoalYard() error {
 			}
 		}
 	}
-	q := d.Jobs[3].Quest
 	slots := f.economy.Drops.QuestSlots
-	if q.Keepsake == nil || q.Keepsake.Name == "" || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || slots[q.ID] != "" && slots[q.ID] != d.Slot {
-		return fmt.Errorf("invalid hoist gloves")
+	for _, i := range []int{1, 3} {
+		q := d.Jobs[i].Quest
+		slot := d.Slots[q.ID]
+		if q.Keepsake == nil || q.Keepsake.Name == "" || len(q.Keepsake.Affixes) != 2 || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || slot == "" || slots[q.ID] != "" && slots[q.ID] != slot {
+			return fmt.Errorf("invalid hoist fitting %s", q.ID)
+		}
+		if q.Level <= len(f.rules.Levels) {
+			slots[q.ID] = slot
+		}
 	}
-	slots[q.ID] = d.Slot
 	return f.checkMuster(d.Muster)
 }
 
