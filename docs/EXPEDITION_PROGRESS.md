@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Saffron Quay · defend both shipments
+
+The [customs balance](proofs/expedition-cargo-bmPgzAQE/freight.webp) offers an optional fight against the wolf and bat together. Players can separate the loads before winning. Success grants a sample from the other supplier when signing. TestPilotFreightJoint replayed an earned level 10 trio. Total damage taken was 223 on idle, 50 targeting the wolf first, 11 targeting the bat first and 30 with healer control. TestFreightJoint verified cancellations, reload, full equipment bags, new and existing stacks and stale replies after signing. Six standard single-guard comparisons matched earlier results.
+
 ## December 29 · Winter deliveries · a weapon after the pump
 
 Finish A pump made of spoons and bring one spare iron ore and 65 gold to the [pump smith](proofs/expedition-cargo-bmPgzAQE/smith.webp) at the Coke sieve. The company can order one class weapon or keep the ore. Verified both finishes across 38 legal careers, reserved materials, purchase and reload. In TestPilotPumpOrder the same solo Oath character fought the level 9 dray for 5.5 seconds using Fox, then needed food, for 14.3 seconds total. Oak took 9.9 seconds fighting and 10.8 total without a meal. The pilot now records combat and recovery separately.

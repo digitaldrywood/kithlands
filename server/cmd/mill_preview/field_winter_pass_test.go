@@ -501,3 +501,195 @@ func TestFreightReceipt(t *testing.T) {
 		t.Fatal("no companion fitting")
 	}
 }
+
+func TestFreightJoint(t *testing.T) {
+	for _, mode := range []string{"split", "growers", "infirmary"} {
+		t.Run(mode, func(t *testing.T) {
+			f, path := fresh(t), filepath.Join(t.TempDir(), "freight.json")
+			f.openSchool()
+			f.awardXP(f.rules.Levels[9] - f.Progress.XP)
+			f.questItem("done:"+passCart, 1)
+			f.questItem("accepted:"+passBill, 1)
+			d := f.secondToll.freight
+			j := d.Jobs[2]
+			balance, desk := j.Steps[0].Site, j.Steps[1].Site
+			west, east := d.Stock[0], d.Stock[1]
+			reply := func(site, verb string) {
+				t.Helper()
+				f.warp(f.place(site).point)
+				f.detourHost = site
+				f.pierReply("reply:toll:" + site + ":" + verb)
+			}
+			reload := func() {
+				t.Helper()
+				if err := f.save(path); err != nil {
+					t.Fatal(err)
+				}
+				g := testGame(t)
+				var err error
+				f, err = g.newField(fieldShared, path)
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			clearGuard := func(enemy string) {
+				t.Helper()
+				e := f.foe(enemy)
+				if e == nil {
+					t.Fatalf("no guard %s", enemy)
+				}
+				e.HP = 0
+				f.freightKill(enemy)
+			}
+			reply(balance, "joint")
+			if !f.jointPending() {
+				t.Fatal("balance refused joint shipment")
+			}
+			reload()
+			i, bat := f.liveFoe(east.Enemy)
+			if bat == nil || bat.dist(d.Joint.Perch) > 1 || f.currentPatrol(i).Opener == nil || f.freightStep(j, 1).Task != d.Joint.Task {
+				t.Fatal("lost joint shipment on reload", i, bat, f.Marks[passJoint], f.freightStep(j, 1).Task)
+			}
+			if mode == "split" {
+				reply(balance, "split")
+				reload()
+				if f.foe(east.Enemy) != nil || f.foe(west.Enemy) == nil || f.currentPatrol(i).Opener != nil || f.freightStep(j, 1).Task != west.Cargo.Task {
+					t.Fatal("separating the loads lost the normal route")
+				}
+			}
+			clearGuard(west.Enemy)
+			if mode != "split" {
+				reply(west.Cargo.Site, fmt.Sprint(west.Cargo.Correct))
+				if f.Marks["proved:"+west.Cargo.Site] != 0 {
+					t.Fatal("one kill satisfied joint claim")
+				}
+				reload()
+				if f.foe(west.Enemy) != nil {
+					t.Fatal("first guard respawned")
+				}
+				clearGuard(east.Enemy)
+			}
+			reply(west.Cargo.Site, fmt.Sprint(west.Cargo.Correct))
+			choice := 0
+			if mode == "infirmary" {
+				choice = 1
+				reply(desk, "switch")
+				reply(east.Cargo.Site, fmt.Sprint(east.Cargo.Correct))
+			}
+			reload()
+			extra := d.Stock[1-choice].Goods[0].ID
+			f.setCount(extra, 0)
+			if mode == "infirmary" {
+				f.give(extra, 2)
+			}
+			f.RouteLoot = false
+			hero := f.Lineup[f.Leader]
+			for _, owner := range []string{hero, companyBag} {
+				for range f.freeSpaces(owner) {
+					f.rollGear("", 1)
+					if owner != companyBag {
+						f.Equipment[len(f.Equipment)-1].PackID = owner
+					}
+				}
+				if !f.bagFull(owner) {
+					t.Fatal("expected a full pack", owner)
+				}
+			}
+			other := d.Stock[choice].Goods[0].ID
+			held, want := f.count(other), f.count(extra)
+			reply(desk, "sign:"+d.Stock[1-choice].Cargo.Site)
+			if f.Marks[passCounter] != 0 || f.count(extra) != want || f.count(other) != held {
+				t.Fatal("stale signature paid out")
+			}
+			if mode != "split" {
+				want++
+			}
+			reply(desk, "sign:"+d.Stock[choice].Cargo.Site)
+			reload()
+			reply(desk, "switch")
+			reply(desk, "sign:"+d.Stock[choice].Cargo.Site)
+			if f.freeSpaces(hero) != 0 || f.freeSpaces(companyBag) != 0 || f.count(other) != held {
+				t.Fatal("sample affected equipment slots or supplied both crews")
+			}
+			if f.Marks[passCounter] != choice+1 || f.count(extra) != want || f.progress(j.Quest) != j.Quest.Goal {
+				t.Fatal("wrong supplier or duplicate sample")
+			}
+		})
+	}
+}
+
+func TestPilotFreightJoint(t *testing.T) {
+	src := os.Getenv("KITHLANDS_FREIGHT_BALANCE")
+	if src == "" {
+		t.Skip("requires an earned L10 save with the delivery due at the customs balance")
+	}
+	g := testGame(t)
+	g.chooseFounder = true
+	base, err := g.newField(fieldShared, restSaveCopy(t, src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, mode := range []string{"idle", "wolf", "bat", "healer"} {
+		if mode == "healer" && base.Progress.Size != 3 {
+			continue
+		}
+		t.Run(mode, func(t *testing.T) {
+			f := copyCareer(t, base)
+			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100, pressure: &partyPressure{}, patrolCasts: map[string]int{}, patrolStops: map[string]int{}, patrolImpacts: map[string]int{}}
+			d := f.secondToll.freight
+			j := d.Jobs[2]
+			pierChoice(c, j.Steps[0].Site, ":joint")
+			wolf, bat := d.Stock[0], d.Stock[1]
+			c.input(fieldCommand{Go: true, point: f.place(wolf.Cargo.Site).point})
+			engaged, linked := false, false
+			for k := 0; k < 700 && c.wipes == 0 && c.v.Afterlife == nil; k++ {
+				if !c.v.Combat {
+					if engaged {
+						break
+					}
+					c.tick("")
+					continue
+				}
+				if !engaged {
+					engaged = true
+					if mode == "healer" {
+						i := healer
+						c.input(fieldCommand{Leader: &i})
+					}
+					if mode == "bat" {
+						c.turn("engage:" + bat.Enemy)
+					} else if mode != "idle" {
+						c.turn("engage:" + wolf.Enemy)
+					}
+				}
+				if a, b := f.foe(wolf.Enemy), f.foe(bat.Enemy); a != nil && b != nil && a.Chasing && b.Chasing {
+					linked = true
+				}
+				if mode == "idle" {
+					c.tick("")
+				} else {
+					c.fight()
+				}
+			}
+			t.Logf("joint freight kills %d, low %d%%, damage %d, healing %d, casts %v, stops %v, impacts %v", c.kills, c.low, c.pressure.damage, c.pressure.heal, c.patrolCasts, c.patrolStops, c.patrolImpacts)
+			if !linked {
+				t.Fatal("the two guards never engaged together")
+			}
+			if mode == "idle" {
+				return
+			}
+			if f.jointPending() || c.wipes != 0 {
+				t.Fatal("failed to clear both guards")
+			}
+			pierChoice(c, wolf.Cargo.Site, fmt.Sprint(":", wolf.Cargo.Correct))
+			extra := bat.Goods[0].ID
+			before := f.count(extra)
+			pierChoice(c, j.Steps[1].Site, ":sign:"+wolf.Cargo.Site)
+			c.visit(j.Quest.NPC)
+			c.claim(passBill)
+			if !f.done(passBill) || f.count(extra) != before+1 {
+				t.Fatal("missing signed bill or sample")
+			}
+		})
+	}
+}

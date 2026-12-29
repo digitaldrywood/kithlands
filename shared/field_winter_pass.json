@@ -1,8 +1,9 @@
 {
   "winterpass":"wild","areas":[],"blocks":[],"patrols":[
-    {"id":"freight_guard_west","kind":"wolf","name":"Quay wolf","level":10,"x":-14,"z":467,"to_x":-12,"to_z":467,"bonusHP":10},
-    {"id":"freight_guard_east","kind":"bat","name":"Icehouse bat","level":10,"x":14,"z":467,"to_x":12,"to_z":467,"bonusHP":40}
+    {"id":"freight_guard_west","kind":"wolf","name":"Quay wolf","level":10,"x":-14,"z":467,"to_x":-12,"to_z":467,"bonusHP":10,"group":"pass_cargo","assistRange":11},
+    {"id":"freight_guard_east","kind":"bat","name":"Icehouse bat","level":10,"x":14,"z":467,"to_x":12,"to_z":467,"bonusHP":40,"group":"pass_cargo","assistRange":11,"opener":{"name":"Shattering ice","warning":"Spread out or interrupt the bat. The ice cuts deeper in a crowd.","windup":2.1,"radius":3.5,"reach":8,"impact":8,"crowdPower":4,"recovery":1.8}}
   ],
+  "joint":{"offer":"West · both guards + sample","task":"Clear the west sacks of both beasts. Spread or interrupt the bat.","line":"We strapped the cold box to the seed cart. Now the bat’s diving at the wolf. Drive them off and the crew without a stall will give you a sample. Return to the balance to split the loads.","split":"Separate the loads · growers only · lose sample","perch":{"x":-11,"z":465}},
   "fitting":{"slot":"body","name":"Quayguard","quality":1,"price":39,"finishes":["Fox","Heron"],"haste":"Fox","terms":"One coat per hero."},
   "sites":[
     {"id":"pass_packer","kind":"npc","prop":"npc","wild":true,"race":"brin","name":"Ive, freight packer","x":-6,"z":410},

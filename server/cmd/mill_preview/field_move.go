@@ -957,6 +957,14 @@ func (f *fieldSession) approachTarget() {
 
 func (f *fieldSession) currentPatrol(i int) patrol {
 	p := f.world.Patrols[i]
+	if p.ID == passBat {
+		if f.Marks[passJoint] == 0 {
+			p.Opener = nil
+		} else {
+			p.point = f.secondToll.freight.Joint.Perch
+			p.ToX, p.ToZ = p.X+1, p.Z
+		}
+	}
 	if p.ID == pressHound && f.Foes[i].Cast == f.secondToll.sound.Press.Charge.Name {
 		p.Opener = &f.secondToll.sound.Press.Charge
 	}

@@ -12,6 +12,8 @@ import (
 const (
 	passPrefix   = "toll_pier_pass_"
 	freightGuard = "freight_guard_"
+	passBat      = "freight_guard_east"
+	passJoint    = "winter:joint"
 	passCargo    = "winter:cargo"
 	passCounter  = "winter:supplier"
 	passKit      = "winter_roll"
@@ -27,6 +29,10 @@ type freightFitting struct {
 }
 
 type freightRoute struct {
+	Joint struct {
+		Offer, Task, Line, Split string
+		Perch                    point
+	}
 	Fitting                                  freightFitting
 	Guardian, Danger, Retreat, Saved, Rebate string
 	Jobs                                     []riverJob
@@ -108,6 +114,9 @@ func (f *fieldSession) checkFreight() error {
 			}
 		}
 	}
+	if d.Stock[1].Enemy != passBat || !f.mesh.clear(d.Joint.Perch, d.Joint.Perch.add(point{X: 1})) || d.Joint.Offer == "" || d.Joint.Task == "" || d.Joint.Line == "" || d.Joint.Split == "" || d.Joint.Perch.dist(f.place(d.Stock[0].Cargo.Site).point) > 5 {
+		return fmt.Errorf("invalid joint freight")
+	}
 	for i, stall := range d.Stock {
 		cargo := stall.Cargo
 		if !validStop(cargo) || cargo.Site == d.Stock[1-i].Cargo.Site || cargo.Site == d.Jobs[2].Steps[1].Site || cargo.Retry == "" || stall.Recover == "" {
@@ -117,7 +126,7 @@ func (f *fieldSession) checkFreight() error {
 			return fmt.Errorf("invalid freight claim %q", stall.Name)
 		}
 		if !strings.HasPrefix(stall.Enemy, freightGuard) || stall.Enemy == d.Stock[1-i].Enemy || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
-			return p.ID == stall.Enemy && p.Level == d.Jobs[2].Quest.Level && p.dist(f.place(cargo.Site).point) < 7
+			return p.ID == stall.Enemy && p.Group == "pass_cargo" && (i == 0 || p.Opener != nil) && p.Level == d.Jobs[2].Quest.Level && p.dist(f.place(cargo.Site).point) < 7
 		}) {
 			return fmt.Errorf("missing freight patrol %q", stall.Enemy)
 		}
@@ -142,6 +151,25 @@ func (f *fieldSession) freightClaim() *freightStock {
 	return &d.Stock[i]
 }
 
+func (f *fieldSession) jointPending() bool {
+	if f.Marks[passJoint] == 0 {
+		return false
+	}
+	for _, s := range f.secondToll.freight.Stock {
+		if f.Marks["cleared:"+s.Enemy] == 0 {
+			return true
+		}
+	}
+	return false
+}
+
+func (f *fieldSession) freightSample() string {
+	if f.Marks[passJoint] == 0 || f.jointPending() || f.freightClaim() == nil {
+		return ""
+	}
+	return f.secondToll.freight.Stock[2-f.Marks[passCargo]].Goods[0].ID
+}
+
 func (f *fieldSession) prepareFreight() {
 	claim := f.freightClaim()
 	for i := range f.Foes {
@@ -149,7 +177,7 @@ func (f *fieldSession) prepareFreight() {
 		if !strings.HasPrefix(e.ID, freightGuard) {
 			continue
 		}
-		if claim == nil || claim.Enemy != e.ID || f.Marks["accepted:"+passBill] == 0 || f.done(passBill) || f.Marks["proved:"+claim.Cargo.Site] != 0 || f.Marks["cleared:"+e.ID] != 0 {
+		if claim == nil || (claim.Enemy != e.ID && f.Marks[passJoint] == 0) || f.Marks["accepted:"+passBill] == 0 || f.done(passBill) || f.Marks["proved:"+claim.Cargo.Site] != 0 || f.Marks["cleared:"+e.ID] != 0 {
 			e.HP, e.Chasing, e.Returning = 0, false, false
 			if f.Target == e.ID {
 				f.Target = ""
@@ -158,7 +186,7 @@ func (f *fieldSession) prepareFreight() {
 		}
 		if e.HP == 0 {
 			e.disengage()
-			e.point = f.world.Patrols[i].point
+			e.point = f.currentPatrol(i).point
 			e.Returning, e.Status, e.Respawn = false, "", 0
 		}
 	}
@@ -168,9 +196,9 @@ func (f *fieldSession) freightKill(id string) {
 	if !strings.HasPrefix(id, freightGuard) {
 		return
 	}
-	if claim := f.freightClaim(); claim != nil && claim.Enemy == id {
+	if claim := f.freightClaim(); claim != nil && (claim.Enemy == id || f.Marks[passJoint] != 0) {
 		f.questItem("cleared:"+id, 1)
-		f.Progress.Message = claim.Recover
+		f.Progress.Message = f.freightStep(f.secondToll.freight.Jobs[2], 1).Task
 	}
 }
 
@@ -178,7 +206,9 @@ func (f *fieldSession) freightStep(j riverJob, n int) riverStep {
 	if j.Quest.ID == passBill && n == 1 {
 		if claim := f.freightClaim(); claim != nil && f.Marks["proved:"+claim.Cargo.Site] == 0 {
 			s := claim.Cargo
-			if f.Marks["cleared:"+claim.Enemy] != 0 {
+			if f.jointPending() {
+				s.Task = f.secondToll.freight.Joint.Task
+			} else if f.Marks["cleared:"+claim.Enemy] != 0 {
 				s.Task = claim.Recover
 			}
 			return s
@@ -215,6 +245,9 @@ func (f *fieldSession) freightJob(site string) (questDef, riverStep) {
 	for _, j := range f.secondToll.freight.Jobs {
 		q := j.Quest
 		if n := f.progress(q); f.Marks["accepted:"+q.ID] != 0 && !f.done(q.ID) && f.done(q.After) && n < q.Goal {
+			if q.ID == passBill && n == 1 && site == j.Steps[0].Site && f.jointPending() && !f.inBattle() {
+				return q, j.Steps[0]
+			}
 			if s := f.freightStep(j, n); s.Site == site {
 				return q, s
 			}
@@ -313,9 +346,17 @@ func (f *fieldSession) freightCard(site fieldSite, c *councilCard, add func(stri
 		return c
 	}
 	if claim := f.freightClaim(); q.ID == passBill && f.progress(q) == 1 && claim != nil {
+		if site.ID == d.Jobs[2].Steps[0].Site {
+			c.Question, c.Clue = d.Joint.Task, d.Joint.Line
+			add("split", d.Joint.Split)
+			return c
+		}
 		if site.ID == claim.Cargo.Site {
-			if f.Marks["cleared:"+claim.Enemy] == 0 {
+			if f.Marks["cleared:"+claim.Enemy] == 0 || f.jointPending() {
 				c.Clue = claim.Danger
+				if f.Marks[passJoint] != 0 {
+					c.Clue = d.Joint.Line
+				}
 				add("wait", claim.Leave)
 				return c
 			}
@@ -323,7 +364,11 @@ func (f *fieldSession) freightCard(site fieldSite, c *councilCard, add func(stri
 				c.Question = s.Retry
 			}
 		} else {
-			add("sign:"+claim.Cargo.Site, claim.Sign)
+			sign := claim.Sign
+			if sample := f.freightSample(); sample != "" {
+				sign += " · +1 " + f.material(sample).Name
+			}
+			add("sign:"+claim.Cargo.Site, sign)
 			add("switch", claim.Switch)
 			return c
 		}
@@ -332,6 +377,9 @@ func (f *fieldSession) freightCard(site fieldSite, c *councilCard, add func(stri
 	}
 	for i, label := range s.Choices {
 		add(fmt.Sprintf("%d", i), label)
+	}
+	if q.ID == passBill && f.progress(q) == 0 {
+		add("joint", d.Joint.Offer)
 	}
 	return c
 }
@@ -368,6 +416,9 @@ func (f *fieldSession) freightReply(site, verb string) {
 		f.Progress.Message = f.secondToll.freight.Danger
 		if claim := f.freightClaim(); claim != nil && claim.Cargo.Site == site {
 			f.Progress.Message = claim.Danger
+			if f.jointPending() {
+				f.Progress.Message = f.secondToll.freight.Joint.Task
+			}
 		}
 		return
 	}
@@ -383,10 +434,19 @@ func (f *fieldSession) freightReply(site, verb string) {
 		claim := f.freightClaim()
 		switch {
 		case f.progress(q) == 0:
+			if verb == "joint" {
+				f.questItem(passJoint, 1)
+			}
 			f.Marks[passCargo] = 1 + choice
 			f.questItem(q.Event, 1)
 			f.prepareFreight()
-			f.Progress.Message = f.freightClaim().Cargo.Task
+			f.Progress.Message = f.freightStep(f.secondToll.freight.Jobs[2], 1).Task
+			return
+		case verb == "split":
+			delete(f.Marks, passJoint)
+			f.dirty = true
+			f.prepareFreight()
+			f.Progress.Message = f.freightStep(f.secondToll.freight.Jobs[2], 1).Task
 			return
 		case claim == nil:
 			f.questItem(passCounter, 1+choice)
@@ -406,6 +466,9 @@ func (f *fieldSession) freightReply(site, verb string) {
 			f.Progress.Message = f.freightStep(f.secondToll.freight.Jobs[2], 1).Task
 			return
 		case verb == "sign:"+claim.Cargo.Site:
+			if sample := f.freightSample(); sample != "" {
+				f.give(sample, 1)
+			}
 			f.questItem(passCounter, f.Marks[passCargo])
 		default:
 			return
