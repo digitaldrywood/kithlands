@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Party movement · stop at the edge of a marked attack
+
+A companion who can already reach the caster with a clear shot now holds safe ground instead of walking into the warning to restore formation. TestBacklineFollowThroughWarning, both founder journeys, handoffs, moving telegraphs, targeting and protection passed alongside validation and the balance simulator. In 24 matched automated encounters across Press Yard and the Notary, entries into marked attacks fell from 11 to two. All 24 still ended in victory. The remaining entries involved an out-of-range healer and overlapping attacks.
+
 ## December 29 · Walking Wood · A name for every pot
 
 Z05.31 follows the graft decision in the private level 20 trial. Help Hettie at the school or Orren in the orchard, nurse a start or identify a wild cutting with Herbalism. Two earned trio saves reached the handoff in 114.2 seconds over 427 m and 107 seconds over 393 m with no fights. Each received 255 XP, 16 gold and a dewheart. TestWoodDew covered both choices at both sites. TestEarnedWoodDew, validation and balance checks passed. Inspected the [offer and both growing sites](proofs/expedition-nursery-aKE9ubq4/dew.webp) in the private browser build. The planning check counts 416 briefs. The public cap remains 15.

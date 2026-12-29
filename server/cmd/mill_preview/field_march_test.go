@@ -634,3 +634,42 @@ func TestMovingPatrolDuringBlast(t *testing.T) {
 		t.Fatal("stepped deeper into the opposite patrol", p)
 	}
 }
+
+func TestBacklineFollowThroughWarning(t *testing.T) {
+	f := marchingTrio(t)
+	e := positionParty(f, point{X: 3.5})
+	e.Kind = "goblin"
+	e.Threat[tank] = 30
+	f.direction = point{X: -1}
+	f.Facing = f.direction
+	f.Formation = "wedge"
+	if f.formationTarget() != nil {
+		t.Fatal("expected companions to follow moving leader")
+	}
+	for _, i := range []int{striker, healer} {
+		f.command(fieldOrder{Hero: f.Lineup[i], Mode: "caster"})
+		at := point{X: -2.5}
+		f.Members[i] = at
+		step := func() point { return f.mobileStep(i, i, point{Z: 1}, .4, nil, false) }
+		f.markCast(e, "Rockfall", 1, 2.35, point{})
+		if f.blastAt(at) != nil || step() != at {
+			t.Fatal("walked into the blast", i, at, step())
+		}
+		if f.targetPriority(i) != "caster" || f.priorityTarget(i, nil) != e || f.leadingThreat(e, false) != tank {
+			t.Fatal("lost target or threat while holding position")
+		}
+		f.Members[tank] = point{X: 5}
+		if step() != at {
+			t.Fatal("crossed the warning during a short dodge")
+		}
+		f.Members[tank] = point{X: 10}
+		if step().dist(f.anchor()) >= at.dist(f.anchor()) {
+			t.Fatal("left companion behind on retreat")
+		}
+		f.Members[tank] = point{}
+		e.endWindup()
+		if step().dist(f.anchor()) >= at.dist(f.anchor()) {
+			t.Fatal("did not resume following")
+		}
+	}
+}

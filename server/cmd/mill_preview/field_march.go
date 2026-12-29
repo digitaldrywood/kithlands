@@ -221,6 +221,11 @@ func (f *fieldSession) mobileStep(i, rank int, wing point, step float64, focus *
 		if focus != nil || detour != at || at.dist(f.anchor()) <= formationTether {
 			next = detour
 		}
+		if !dodge && (focus != nil || f.Target != "") && at.dist(f.anchor()) <= pursuitRange {
+			if danger := f.blastAt(next); danger != nil && danger.dist(at) < f.attackReach(i) && f.mesh.clear(at, danger.point) && f.blastAt(at) == nil {
+				return at
+			}
+		}
 	}
 	if dodge {
 		return f.evade(i, at, next, goal, step, focus)
