@@ -466,3 +466,63 @@ func TestRecipeFirstAidSkill(t *testing.T) {
 	check("recipe-pin:honey_wrap", "First Aid skill 1/25")
 	check("make:bandage", "First Aid skill 6/25")
 }
+
+func TestReplacementPreview(t *testing.T) {
+	for _, tc := range []struct {
+		recipe, hero string
+		stronger     bool
+	}{
+		{"oreblade", "alden", false},
+		{"oreblade", "alden", true},
+		{"bind_moondrop_neck", "mira", false},
+		{"bind_moondrop_neck", "mira", true},
+	} {
+		t.Run(tc.hero, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.Foes = nil
+			f.openSchool()
+			f.schoolAction("learn:Blacksmithing")
+			f.gainTrade("Blacksmithing", 10)
+			r := hollowRecipe(t, f, tc.recipe)
+			workProject(t, f, r, 1)
+			if v := hollowRecipe(t, f, r.ID); !v.CanMake || strings.Contains(v.Replacement, "Cost ·") {
+				t.Fatal("compared against an empty slot", v.Replacement)
+			}
+			floor, ceiling := f.craftRange(r)
+			want := f.gearAtSerial(r.Output, floor, ceiling, f.craftedLevel(r), f.Serial+1)
+			worn := want
+			worn.ID = "old"
+			if tc.stronger {
+				worn.Power += 8
+			}
+			f.storeGear(worn)
+			f.commerce("equip:" + worn.ID)
+			serial, rolls, seed, message := f.Serial, f.OpeningRolls, f.Seed, f.Progress.Message
+			if f.Equipment[0].OwnerID != tc.hero {
+				t.Fatal("wrong wearer", f.Equipment[0].OwnerID)
+			}
+			f.warp(f.place("camp").point)
+			if v := hollowRecipe(t, f, r.ID); v.CanMake || strings.Contains(v.Replacement, "Cost ·") {
+				t.Fatal("preview away from workshop", v.Replacement)
+			}
+			f.warp(f.place("smith").point)
+			for range 3 {
+				v := hollowRecipe(t, f, r.ID)
+				if !v.NoUpgrade || !strings.Contains(v.Replacement, "for "+f.hero(tc.hero).Name) || !strings.Contains(v.Replacement, "Cost · "+r.Ingredients) || strings.Contains(v.Replacement, "Downgrade") != tc.stronger || strings.Contains(v.Replacement, "No stat change") == tc.stronger {
+					t.Fatal("wrong preview", v.Replacement)
+				}
+			}
+			if f.Serial != serial || f.Seed != seed || f.OpeningRolls != rolls || f.Progress.Message != message || len(f.Equipment) != 1 {
+				t.Fatal("preview changed session state")
+			}
+			f.commerce("make:" + r.ID)
+			if len(f.Equipment) != 2 {
+				t.Fatal(f.Progress.Message)
+			}
+			got := f.Equipment[1]
+			if got.ID != want.ID || got.TemplateID != want.TemplateID || got.Rarity != want.Rarity || got.Affix != want.Affix || got.itemAttributes != want.itemAttributes || got.Power != want.Power || got.Armor != want.Armor || got.Mana != want.Mana || f.Serial != serial+1 {
+				t.Fatal("preview changed craft outcome", got, want)
+			}
+		})
+	}
+}

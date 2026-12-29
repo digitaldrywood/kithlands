@@ -372,7 +372,18 @@ func TestCourtForgeReplacement(t *testing.T) {
 	pilotMint(p, 1, true)
 	c.visit(courtFurnace)
 	prior := c.f.gearBonus("alden")
+	quote := hollowRecipe(t, c.f, "bind_weirguard_legs")
+	if out := os.Getenv("KITHLANDS_PRESS_PROOF"); out != "" {
+		if err := c.f.save(filepath.Join(out, "mint-return.json")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Logf("Return quote %s", quote.Replacement)
+	kit := c.f.rewardLoadout(c.f.hero("alden"))
 	after := fit()
+	if !strings.Contains(quote.Replacement, rewardComparison(c.f.comparison(after, &kit))) || !strings.Contains(quote.Replacement, quote.Ingredients) {
+		c.fail("wrong recraft quote")
+	}
 	next := c.f.gearBonus("alden")
 	t.Logf("Mint return %+d armor %+d power %+d mana", next.Armor-prior.Armor, next.Power-prior.Power, next.Mana-prior.Mana)
 	if first.ID == after.ID || first.Level >= after.Level || c.wear.items[first.ID].firstSwapWear <= 0 {

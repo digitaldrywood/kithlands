@@ -87,6 +87,8 @@ type fieldRecipe struct {
 	QualityRange  string         `json:"quality_range,omitempty"`
 	HigherRecipe  string         `json:"higher_recipe,omitempty"`
 	fittedOutput  *fieldItem
+	NoUpgrade     bool   `json:"no_upgrade,omitempty"`
+	Replacement   string `json:"replacement,omitempty"`
 	lesson        *hollowLesson
 	LessonSource  string         `json:"lesson_source,omitempty"`
 	Description   string         `json:"description,omitempty"`
@@ -769,6 +771,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 					v.CraftWearers[key] = f.hero(f.wearer(item)).Name
 				}
 				fitNotes[key] = note
+			}
+			if note == "" && r.CanMake {
+				f.previewReplacement(&r, kits[piece.Role])
 			}
 			if note != "" {
 				r.Description = strings.TrimSpace(note + "\n" + r.Description)

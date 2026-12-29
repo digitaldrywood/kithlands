@@ -137,9 +137,7 @@ func (f *fieldSession) finishPattern(r fieldRecipe, g *fieldItem) {
 	if p == nil {
 		return
 	}
-	g.Power += p.Bonus.Power
-	g.Mana += p.Bonus.Mana
-	g.Armor += p.Bonus.Armor
+	p.applyBonus(g)
 	g.Name = r.Name + " of the " + g.Affix
 	origin := f.story(p.Home).Name
 	if p.Location != "" {
@@ -147,4 +145,10 @@ func (f *fieldSession) finishPattern(r fieldRecipe, g *fieldItem) {
 	}
 	g.Description = origin + " · Pattern bonus " + p.Bonus.label()
 	f.Progress.Message = "Crafted " + g.Name + " • " + p.Bonus.label()
+}
+
+func (p *gearPattern) applyBonus(g *fieldItem) {
+	g.Power += p.Bonus.Power
+	g.Mana += p.Bonus.Mana
+	g.Armor += p.Bonus.Armor
 }

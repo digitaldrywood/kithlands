@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Crafting · compare before spending
+
+The [level 15 leggings preview](proofs/expedition-forgequote-04NsJqZn/replacement.webp) shows the wearer, next item quality, actual stat changes and the crystal and iron cost above the base recipe. The Mint return replay confirmed no stat change on crafting. TestReplacementPreview compared three previews against the actual roll with two wearers and verified no changes to the seed, serial or opening rolls. The browser also showed a mixed haste, mana recovery and ward tradeoff for the sword. Recipes with no improvement remain available without being suggested as an upgrade.
+
 ## December 29 · Copperbell Works entrance
 
 Bakers’ walk overlapped the entire workshop and let a party approach the counter through the wall. Its floor now ends outside the door. TestWorkshopServices and TestShopReloadLegacyPositions passed across all nine homelands and 27 starting positions. Both earned oven deliveries finished. [Browser checks inside Copperbell Works](proofs/expedition-brinshop-b80N5UVN/shop.webp) opened Flint’s shop and the Bellows forge. TestCouncilHallRoutes and TestLegacyPierEscort also passed on this revision.

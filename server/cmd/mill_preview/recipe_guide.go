@@ -90,6 +90,29 @@ func (f *fieldSession) projectAlternative(v *fieldFrame, r *fieldRecipe) {
 	}
 }
 
+func (f *fieldSession) previewReplacement(r *fieldRecipe, kit *gearLoadout) {
+	if kit == nil || kit.worn[r.fittedOutput.Slot].ID == "" {
+		return
+	}
+	lo, hi := f.craftRange(*r)
+	next := f.gearAtSerial(r.Output, lo, hi, f.craftedLevel(*r), f.Serial+1)
+	if r.pattern != nil {
+		r.pattern.applyBonus(&next)
+	}
+	change := f.comparison(next, kit)
+	wearer := f.hero(f.wearer(next)).Name
+	r.NoUpgrade = change.Gain == "" && max(change.Power, change.Armor, change.Mana, change.Haste, change.Ward) <= 0
+	label := "Next craft"
+	if r.NoUpgrade && (change.Loss != "" || min(change.Power, change.Armor, change.Mana, change.Haste, change.Ward) < 0) {
+		label = "Downgrade"
+	}
+	line := fmt.Sprintf("%s for %s · %s Lv %d\n%s\nCost · %s", label, wearer, next.Rarity, next.Level, rewardComparison(change), r.Ingredients)
+	r.Replacement = line
+	if r.BatchReview != nil {
+		r.BatchReview.Detail = line + "\n\n" + r.BatchReview.Detail
+	}
+}
+
 func (f *fieldSession) suggestEquipment(v *fieldFrame, kits map[string]*gearLoadout) {
 	for i := range v.Professions {
 		trade := &v.Professions[i]
@@ -134,7 +157,7 @@ func (f *fieldSession) suggestEquipment(v *fieldFrame, kits map[string]*gearLoad
 				project = r.ID
 				continue
 			}
-			if !open && kit.worn[piece.Slot].TemplateID == piece.ID {
+			if r.NoUpgrade || !open && kit.worn[piece.Slot].TemplateID == piece.ID {
 				continue
 			}
 			missing := 0

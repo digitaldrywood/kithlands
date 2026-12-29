@@ -187,6 +187,12 @@ func _gear_preview(bag, piece: Dictionary, lines: PackedStringArray, recipe: Dic
 		var worn: Dictionary = bag._equipment(piece.role, piece.slot)
 		var current: String = worn.get("name", "Empty slot")
 		lines.append("[color=#bbcada]%s now   ·   %s[/color]" % [wearer, current])
+	if recipe.get("replacement"):
+		var tint := "#ffb485" if recipe.get("no_upgrade", false) else "#9edebe"
+		var quote: String = recipe.replacement
+		lines.insert(0, "[color=%s]%s[/color]" % [tint, quote])
+		if not recipe.get("higher_recipe"):
+			return
 	if recipe.get("quality_range"):
 		var quality := "Quality   [color=#f3ce87]%s[/color]" % recipe.quality_range
 		if recipe.get("higher_recipe"):

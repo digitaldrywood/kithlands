@@ -48,7 +48,7 @@ After Three fires for a midwife, lead with your level 10 Ember Mage and read Tor
 
 At level 10 with Alchemy rank 2, finish the miller’s lesson and ask Warden Elin about the whistle near Silver Reed Shrine. Repair the still and gather a fresh sample to learn [Moonrush draught](docs/proofs/expedition-moonrush-mgTrDKtY/bottle.webp). Keep one for a long fight. Drinking it restores 32 mana and starts the health potion cooldown.
 
-At level 11, finish The backward letter and look south of Jessa for the [Dry Court die furnace](docs/proofs/expedition-dies-zbMhdZmf/forge.webp). Blacksmiths can buy three iron for 39 gold at the court larder once. Practice with a Stonecut edge if necessary. Keep two iron and a crystal for leggings or a cloak.
+At level 11, finish The backward letter and look south of Jessa for the [Dry Court die furnace](docs/proofs/expedition-dies-zbMhdZmf/forge.webp). Blacksmiths can buy three iron for 39 gold at the court larder once. Practice with a Stonecut edge if necessary. Keep two iron and a crystal for leggings or a cloak. If you have the materials and someone already wears that kind of gear, [check the next craft](docs/proofs/expedition-forgequote-04NsJqZn/replacement.webp) before spending. A higher level can leave your stats unchanged.
 
 At level 11 with Cooking 25, ask Elin about **Breakfast at midnight** after The long watch. Eat a [Watchman’s pie](docs/proofs/expedition-watchpie-mTxBhtGt/pie.webp) before a string of fights. It gives you extra health on five recovery pulses outside combat.
 
