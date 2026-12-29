@@ -581,6 +581,7 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 }
 
 func (f *fieldSession) recall() {
+	f.holdLaunch()
 	f.interrupted = ""
 	f.resetActions()
 	for _, l := range f.rules.Links {

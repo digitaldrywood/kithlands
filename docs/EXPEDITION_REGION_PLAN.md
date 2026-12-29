@@ -335,6 +335,8 @@ The house cart at Saltglass Reach opens in the private level 20 trial. Wenna’s
 | Z06.29 shelf_dividend | Level 20 after .28, trial only | Sign a share of every catch over to the net menders. Decide whether they trade flax for fish soup or honey dressings. | 405 XP, 26 gold and a barter stall |
 | Z06.30 shelf_whale | Level 20 after .03, trial only | Ask Tomas about the missing half of his whale. With both halves choose which shore keeps the carving. | 335 XP, 22 gold |
 | Z06.31 shelf_post | Level 20 after .08, trial only | Lure the gull away from three letters with wax tins. Follow the crab seals and change tins at the last crossing. The bell decision determines which outer walk keeps the mailbox. | 405 XP, 21 gold and a mailbox |
+| Z06.32 shelf_knock | Level 20 after .03, trial only | Listen for the pilot’s loose rudder on the two sounding boards. Use the light decision to tell which knock is the echo. | 350 XP, 22 gold |
+| Z06.33 shelf_decoy | Level 20 after .32, trial only | Hide the families, then draw the collector and hound to a false boat at Bell Cut. Give up a chart to separate them or fight them together. | 410 XP, 25 gold and passage to one or both landings |
 | Z07.01 basin_fry | Level 20 after Z05.02 or Z06.03, trial only | Follow the mill draw and release the stranded fry into either pool while it has water. | 285 XP, 16 gold |
 | Z07.02 basin_snag | Level 20 after .01, trial only | Treat Siv’s wound to learn how to call Tow away from the net, or fight the dog. | 330 XP, 21 gold |
 | Z07.03 basin_march | Level 20 after .02, trial only | Set a nursery channel past the wheel and follow the school to its new pool. | 380 XP, 24 gold |

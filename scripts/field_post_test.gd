@@ -5,6 +5,9 @@ class Rail extends Node3D:
 	var materials := {"Craft": StandardMaterial3D.new()}
 	var footing := self
 
+	func _scenery(mesh: MeshInstance3D) -> void:
+		add_child(mesh)
+
 	func height(_at: Vector3) -> float:
 		return .2
 
@@ -44,6 +47,13 @@ func _run() -> void:
 		assert(not courier.is_processing() and is_equal_approx(courier.props.office.position.x, side.x + 1.18))
 		assert(not courier.props.letter.visible and not courier.props.relay.visible and not courier.props.wax.visible)
 	assert(rail.get_child_count() == 1)
+	for key in ["tapw", "tape", "yawl", "dory", "baitboat"]:
+		shelf.place(rail, {"id":"toll_pier_shelf_" + key, "x":1., "z":2.})
+	assert(rail.get_child_count() == 8)
+	for mask in [0, 1, 2, 3, 0]:
+		shelf.refresh(0, 0, 0, mask)
+		assert(shelf._launches[1].visible == (mask in [1, 3]))
+		assert(shelf._launches[2].visible == (mask in [2, 3]))
 	rail.free()
 	print("Shelf letter, relay, flight, reduced motion and both mailbox sites passed")
 	quit()

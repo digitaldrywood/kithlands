@@ -60,6 +60,7 @@ var _glow: Light3D
 var _signs := {}
 var _stock := {}
 var _tags := {}
+var _launches := {}
 var _post: Courier
 
 
@@ -189,7 +190,9 @@ func _shed(land) -> void:
 		_signs[i] = Salt.add(land, signboard, base)
 
 
-func refresh(setting: int, trade: int, buyer: int) -> void:
+func refresh(setting: int, trade: int, buyer: int, launch := 0) -> void:
+	for bit in _launches:
+		_launches[bit].visible = (launch & bit) != 0
 	for i in _tags:
 		_tags[i].visible = setting == i
 	for i in _stock:
@@ -227,6 +230,17 @@ func place(land, site: Dictionary) -> void:
 			Salt.add(land, c, at)
 		return
 	match key:
+		"tapw", "tape":
+			for side in [-1., 1.]:
+				var foot := Vector3(side * .72, 0., 0.)
+				c.beam(foot, foot + Vector3.UP * 1.53, .084, OAK)
+				c.rope(foot + Vector3.UP * 1.4, foot * .72 + Vector3.UP * .98, .03, .031, ROPE)
+			for i in 3:
+				c.slab(Vector3(0., .54 + i * .215, 0.), Vector3(1.2 - i * .08, .185, .13), "ae7042")
+			c.beam(Vector3(-.21, 1.31, .22), Vector3(.17, .77, .22), .042, IVORY)
+			c.beam(Vector3(.14, .82, .22), Vector3(.22, .7, .22), .105, BRASS)
+		"yawl", "dory", "baitboat":
+			_slip(c, key, land, at)
 		"bowls", "locker", "shares", "bait", "stake", "creel", "reed", "sealpot", "stall":
 			_net_row(c, key, land, at)
 		"berth", "harbor", "cove":
@@ -490,6 +504,43 @@ func place(land, site: Dictionary) -> void:
 				for i in 8:
 					c.rope(Vector3(-.88, 2.47, -.68), Vector3(.88, 2.47, -.68), 1.16 + .094 * i, .037, ROPE)
 	Salt.add(land, c, at)
+
+
+func _slip(c: Carving, key: String, land, at: Vector3) -> void:
+	for i in range(-4, 5):
+		c.slab(Vector3(i * .32, .035, 0.), Vector3(.303, .12, 1.46), "975933" if i % 2 else OAK)
+	for side in [-1., 1.]:
+		var base := Vector3(side * 1.18, 0., -.48)
+		c.beam(base, base + Vector3.UP * .59, .112, OAK)
+		c.beam(base + Vector3(-.29, .53, 0.), base + Vector3(.29, .53, 0.), .082, BRASS)
+	c.rope(Vector3(-1.18, .45, -.48), Vector3(1.18, .45, -.48), .32, .04, ROPE)
+	if key == "baitboat":
+		for x in [-.62, .62]:
+			c.slab(Vector3(x, .19, 0.), Vector3(.17, .19, 1.85), OAK)
+			for side in [-1., 1.]:
+				c.beam(Vector3(x, .18, side * .86), Vector3(x, .56, side * .53), .073, ROPE)
+				c.beam(Vector3(x, .43, side * .65), Vector3(x, .55, side * .55), .086, BRASS)
+		for side in [-1., 1.]:
+			c.beam(Vector3(-1.4, .21, side * .46), Vector3(1.41, .21, side * .46), .092, "985232")
+		for i in range(-4, 5):
+			var width := .68 - .029 * i * i
+			var x := i * .26
+			c.slab(Vector3(x, .42, 0.), Vector3(.25, .23, width * 2.), OAK)
+			for side in [-1., 1.]:
+				c.slab(Vector3(x, .64 + .009 * i * i, side * width), Vector3(.29, .38, .086), LACQUER, side * .21 * i)
+		for x in [-.52, .52]:
+			c.slab(Vector3(x, .72, 0.), Vector3(.24, .08, 1.18), ROPE)
+		c.slab(Vector3(-1.23, .8, 0.), Vector3(.34, .92, .12), "ae4929")
+		c.beam(Vector3(-1.28, 1.25, 0.), Vector3(-.38, 1.3, 0.), .061, BRASS)
+		return
+	var bit := 1 if key == "yawl" else 2
+	var pole := Vector3(-.85 if bit == 1 else .85, 0., -.56)
+	c.beam(pole, pole + Vector3.UP * 2.31, .055, OAK)
+	var flag := Carving.new(key)
+	for i in 5:
+		flag.slab(pole + Vector3(.09 + i * .164, 1.94, sin(i * 1.4) * .061), Vector3(.17, .53 - i * .089, .045), BRASS if i == 1 else IVORY)
+	_launches[bit] = Salt.add(land, flag, at)
+	_launches[bit].hide()
 
 
 static func _bowl(c: Carving, at: Vector3, full: bool) -> void:

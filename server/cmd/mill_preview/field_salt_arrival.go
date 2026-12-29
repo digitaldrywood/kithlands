@@ -155,6 +155,9 @@ func (f *fieldSession) checkSaltCable() error {
 }
 
 func (f *fieldSession) saltCeasefire(id string) bool {
+	if bit := launchBit(id); bit != 0 {
+		return f.Marks[launchActive]&bit == 0
+	}
 	if id == sifterID {
 		return f.Marks[sieveMethod] != 2 || f.Marks[sieveCleared] != 0
 	}

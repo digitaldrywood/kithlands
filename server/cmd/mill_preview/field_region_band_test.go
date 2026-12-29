@@ -20,7 +20,7 @@ func frontierBands(t *testing.T) []frontierBand {
 	t.Helper()
 	bands := []frontierBand{
 		{name: "wood", file: "field_walking_wood.json", levels: []int{20, 20, 20, 21, 21, 22, 22, 23, 20, 21, 22, 23, 24, 20, 21, 24, 25, 24, 25, 26, 28, 24, 25, 26, 27, 29, 21, 22, 23, 23, 28, 26}},
-		{name: "shelf", file: "field_shelf.json", levels: []int{20, 20, 20, 21, 22, 23, 24, 25, 20, 21, 22, 23, 25, 21, 22, 24, 26, 26, 27, 28, 30, 26, 27, 28, 29, 30, 22, 22, 23, 23, 25}},
+		{name: "shelf", file: "field_shelf.json", levels: []int{20, 20, 20, 21, 22, 23, 24, 25, 20, 21, 22, 23, 25, 21, 22, 24, 26, 26, 27, 28, 30, 26, 27, 28, 29, 30, 22, 22, 23, 23, 25, 23, 24}},
 		{name: "basin", file: "field_basin.json", levels: []int{24, 24, 24, 25, 25, 26, 25, 25, 26, 27, 28, 29, 29, 26}},
 	}
 	for i := range bands {
@@ -46,6 +46,9 @@ func frontierBands(t *testing.T) []frontierBand {
 			if q.ID == woodPullQuest {
 				branch = true
 				prev = "wood_pip"
+			} else if q.ID == shelfKnock {
+				branch = true
+				prev = shelfWatch
 			} else if q.ID == shelfPost {
 				branch = true
 				prev = shelfBell
@@ -259,100 +262,122 @@ func TestFrontierPassageWithoutRepeats(t *testing.T) {
 	for _, party := range []bool{false, true} {
 		for _, iron := range []bool{false, true} {
 			for _, rescue := range []string{"", "shelf_gust", "shelf_squall"} {
-				f, err := testGame(t).newField(dir, "")
-				if err != nil {
-					t.Fatal(err)
+				paths := [][]string{{shelfKnock, shelfDecoy}}
+				if !iron && rescue == "" {
+					paths = append(paths, nil, []string{"wood_plumb", "wood_scions", "wood_head"}, []string{woodWhale, shelfWhale})
 				}
-				frontierDependencies(t, f, bands)
-				if party {
-					f.unlock("rook")
-					f.unlock("mira")
-				}
-				f.awardXP(f.rules.Levels[19] - f.Progress.XP)
-				f.rest(&f.Progress)
-				start := f.Progress.XP
-				claimed := map[string]bool{}
-				fought := map[string]bool{}
-				fight := func(id string) int {
-					e := f.foe(id)
-					if id == "" || fought[id] || e == nil {
-						t.Fatal("inaccessible or repeated fight", id)
+				for _, skip := range paths {
+					f, err := testGame(t).newField(dir, "")
+					if err != nil {
+						t.Fatal(err)
 					}
-					fought[id] = true
-					before := f.Progress.XP
-					f.hit(e, 0, 1<<18, "attack")
-					if e.HP != 0 || f.Progress.XP <= before {
-						t.Fatal("missing first kill credit", id)
+					frontierDependencies(t, f, bands)
+					if party {
+						f.unlock("rook")
+						f.unlock("mira")
 					}
-					return f.Progress.XP - before
-				}
-				required, optional, quests := 0, 0, 0
-				guards := map[string][]string{}
-				f.questItem(tallowNets, 2)
-				for i, j := range f.secondToll.shelf.Jobs {
-					if i >= mereRace {
-						break
+					f.awardXP(f.rules.Levels[19] - f.Progress.XP)
+					f.rest(&f.Progress)
+					start := f.Progress.XP
+					claimed := map[string]bool{}
+					fought := map[string]bool{}
+					fight := func(id string) int {
+						e := f.foe(id)
+						if id == "" || fought[id] || e == nil {
+							t.Fatal("inaccessible or repeated fight", id)
+						}
+						fought[id] = true
+						before := f.Progress.XP
+						f.hit(e, 0, 1<<18, "attack")
+						if e.HP != 0 || f.Progress.XP <= before {
+							t.Fatal("missing first kill credit", id)
+						}
+						return f.Progress.XP - before
 					}
-					for n := range j.Steps {
-						site := f.shelfStep(i, n).Site
-						if enemy := f.secondToll.shelf.Bell.Guards[site]; enemy != "" {
-							guards[j.Quest.ID] = append(guards[j.Quest.ID], enemy)
+					required, optional, quests := 0, 0, 0
+					guards := map[string][]string{}
+					f.questItem(tallowNets, 2)
+					for i, j := range f.secondToll.shelf.Jobs {
+						if i >= mereRace {
+							break
+						}
+						for n := range j.Steps {
+							site := f.shelfStep(i, n).Site
+							if enemy := f.secondToll.shelf.Bell.Guards[site]; enemy != "" {
+								guards[j.Quest.ID] = append(guards[j.Quest.ID], enemy)
+							}
 						}
 					}
-				}
-				guards["wood_thimble"] = []string{spoolThief}
-				check := func(level int) {
-					margin := f.Progress.XP - f.rules.Levels[level-1]
-					t.Logf("L%d party=%d iron=%t rescue=%q quests=%d XP=%d required=%d optional=%d margin=%d", level, f.Progress.Size, iron, rescue, len(claimed), quests, required, optional, margin)
-					if margin < 0 || f.Progress.XP-start != quests+required+optional {
-						t.Fatalf("level %d requires extra credit", level)
-					}
-				}
-				passed := false
-				for _, q := range frontierRewards(bands, true, party) {
-					if q.Level == 26 && !passed {
-						check(26)
-						passed = true
-					}
-					if q.Level > 26 {
-						break
-					}
-					if f.activeLevel() < q.Level || claimed[q.ID] || q.After != "" && !claimed[q.After] {
-						t.Fatal("unavailable or repeated quest", q.ID)
-					}
-					if q.ID == "basin_fry" && !claimed["wood_sills"] && !claimed[shelfWatch] {
-						t.Fatal("no route to White Reed Basin")
-					}
-					switch q.ID {
-					case "wood_hoop":
-						if iron {
-							optional += fight(yardWolf)
+					guards["wood_thimble"] = []string{spoolThief}
+					check := func(level int) {
+						margin := f.Progress.XP - f.rules.Levels[level-1]
+						t.Logf("skip=%v L%d party=%d iron=%t rescue=%q quests=%d XP=%d required=%d optional=%d margin=%d", skip, level, f.Progress.Size, iron, rescue, len(claimed), quests, required, optional, margin)
+						if margin < 0 || f.Progress.XP-start != quests+required+optional {
+							t.Fatalf("level %d requires extra credit", level)
 						}
-					case "shelf_sling":
-						if rescue != "" {
-							optional += fight(rescue)
+					}
+					passed := 20
+					for _, q := range frontierRewards(bands, true, party) {
+						if q.Level > passed && q.Level <= 26 {
+							check(q.Level)
+							passed = q.Level
 						}
-					case "basin_jaw":
-						f.questItem(basinTrap, 1)
-						f.revivePatrol(basinWeirjaw)
-						required += fight(basinWeirjaw)
+						if q.Level > 26 {
+							break
+						}
+						if slices.Contains(skip, q.ID) {
+							continue
+						}
+						if f.activeLevel() < q.Level || claimed[q.ID] || q.After != "" && !claimed[q.After] {
+							t.Fatal("unavailable or repeated quest", q.ID)
+						}
+						if q.ID == "basin_fry" && !claimed["wood_sills"] && !claimed[shelfWatch] {
+							t.Fatal("no route to White Reed Basin")
+						}
+						switch q.ID {
+						case "wood_hoop":
+							if iron {
+								optional += fight(yardWolf)
+							}
+						case "shelf_sling":
+							if rescue != "" {
+								optional += fight(rescue)
+							}
+						case shelfDecoy:
+							f.callLaunch(3)
+							for _, id := range launchFoes {
+								required += fight(id)
+							}
+						case "basin_jaw":
+							f.questItem(basinTrap, 1)
+							f.revivePatrol(basinWeirjaw)
+							required += fight(basinWeirjaw)
+						}
+						for _, enemy := range guards[q.ID] {
+							required += fight(enemy)
+						}
+						credit, _ := f.awardQuestXP(q.Level, q.XP)
+						quests += credit
+						claimed[q.ID] = true
 					}
-					for _, enemy := range guards[q.ID] {
-						required += fight(enemy)
+					for _, id := range []string{"shelf_beak", "shelf_warden", "shelf_hound", "shelf_press", "shelf_soot", "shelf_brine", spoolThief} {
+						if !fought[id] {
+							t.Fatal("missing gate", id)
+						}
 					}
-					credit, _ := f.awardQuestXP(q.Level, q.XP)
-					quests += credit
-					claimed[q.ID] = true
-				}
-				for _, id := range []string{"shelf_beak", "shelf_warden", "shelf_hound", "shelf_press", "shelf_soot", "shelf_brine", spoolThief} {
-					if !fought[id] {
-						t.Fatal("missing gate", id)
+					if passed != 26 || fought["shelf_pitch"] || fought[basinWeirjaw] != party {
+						t.Fatal("unexpected frontier route", fought)
 					}
+					for _, id := range skip {
+						if claimed[id] {
+							t.Fatal("skipped work credited", id)
+						}
+					}
+					if claimed[shelfDecoy] != (fought[launchFoes[0]] && fought[launchFoes[1]]) {
+						t.Fatal("missing slip guards")
+					}
+					check(27)
 				}
-				if !passed || fought["shelf_pitch"] || fought[basinWeirjaw] != party {
-					t.Fatal("unexpected frontier route", fought)
-				}
-				check(27)
 			}
 		}
 	}

@@ -327,6 +327,7 @@ func (f *fieldSession) restoreGraveyard() bool {
 func (f *fieldSession) fall() bool {
 	f.holdLifeline()
 	f.clearPost()
+	f.holdLaunch()
 	if f.Marks[rimeSlack] > 0 {
 		f.dropLine()
 	}

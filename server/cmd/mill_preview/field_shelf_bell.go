@@ -120,6 +120,9 @@ func (f *fieldSession) bellOffer(site string, c *councilCard, add func(string, s
 
 func (f *fieldSession) shelfToken(i, n int) string {
 	key := fmt.Sprintf("%d:%d:", i, n)
+	if i == decoyJob && n >= 2 {
+		key += fmt.Sprintf("%d:%d:%d:", f.Marks[launchMode], f.Marks[launchActive], f.Marks[launchDown])
+	}
 	if i == havenTrim && n == 0 {
 		key += fmt.Sprintf("%d:", f.launchTrim())
 	}

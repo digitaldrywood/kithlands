@@ -725,7 +725,7 @@ func _sync() -> void:
 	if is_instance_valid(rig_scarf):
 		rig_scarf.visible = _progress.get("rig_rescued", false)
 	_shelf.mail(self, _progress.get("post", {}))
-	_shelf.refresh(int(_progress.get("shelf_light", 0)), int(_progress.get("shelf_trade", 0)), int(_progress.get("shelf_shares", 0)))
+	_shelf.refresh(int(_progress.get("shelf_light", 0)), int(_progress.get("shelf_trade", 0)), int(_progress.get("shelf_shares", 0)), int(_progress.get("shelf_launch", 0)))
 	_wood.refresh(_progress.get("wood", {}))
 	preload("res://wild_choir.gd").refresh(self, _progress.get("cistern", {}))
 	_handline.refresh(_progress.get("handline", {}))
