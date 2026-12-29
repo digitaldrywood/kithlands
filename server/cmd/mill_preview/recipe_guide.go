@@ -167,6 +167,10 @@ type recipePlan struct {
 func (f *fieldSession) patternDirections(p *gearPattern, sky skyReport) []string {
 	d := f.story(p.Home)
 	region := f.almanac.Places[p.Home].Name
+	if p.Lesson == f.kiln.Quest.ID {
+		q := f.kiln.Quest
+		return []string{f.place(q.NPC).Name + " · " + p.Location, "First, " + f.smithLesson.Quest.Name, fmt.Sprintf("Level %d · %s", q.Level, q.Name)}
+	}
 	if p.Lesson == "cache" {
 		return []string{region, d.Detour.Hollow.Name, d.Detour.Hollow.Cache}
 	}

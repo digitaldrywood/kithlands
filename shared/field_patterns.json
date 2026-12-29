@@ -70,5 +70,9 @@
   {
     "home":"sol", "lesson":"cache", "bonus":{"armor":1,"power":1},
     "recipe":{"id":"pattern_tide","name":"Tide bell ring","profession":"Enchanting","station":"craft","level":3,"quality":2,"output":"moondrop_ring_1","needs":{"ironink":2,"riverpearl":1,"sunroot":1}}
+  },
+  {
+    "home":"alden", "lesson":"kiln_stitch", "location":"Starfall Quarry", "bonus":{"power":1,"armor":1},
+    "recipe":{"id":"pattern_cora","name":"Cora’s fireclasp","profession":"Blacksmithing","station":"forge","level":2,"quality":3,"output":"weirguard_waist","needs":{"blackglass":1,"starslate":1}}
   }
 ]

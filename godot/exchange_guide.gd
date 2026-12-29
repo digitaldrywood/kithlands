@@ -574,9 +574,8 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		_gear_preview(bag, gear[e.output], lines, e)
 	elif requirement:
 		lines.append(requirement)
-	if e.get("pattern"):
-		var learned := "Learned" if e.get("learned") else "Discover"
-		lines.append("[color=#f3ce87]%s[/color]   %s" % [learned, e.source])
+	if e.get("pattern") and not e.get("learned"):
+		lines.append("[color=#f3ce87]Discover[/color]   %s" % e.source)
 	if e.has("technique"):
 		bag.lore.add_theme_font_size_override("normal_font_size", 17)
 		var art: Dictionary = e.technique

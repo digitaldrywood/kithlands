@@ -11,9 +11,9 @@ import (
 // Patterns borrow a normal equipment template, including set membership and
 // armor restrictions. Keeping them out of Equipment preserves seeded drops.
 type gearPattern struct {
-	Home, Lesson string
-	Bonus        gearStats
-	watch        int
+	Home, Lesson, Location string
+	Bonus                  gearStats
+	watch                  int
 }
 
 func (f *fieldSession) readPatterns(dir string) error {
@@ -38,7 +38,7 @@ func (f *fieldSession) readPatterns(dir string) error {
 		d := f.story(p.Home)
 		b := p.Bonus
 		key := p.Home + "/" + p.Lesson
-		if d.ID == "" || seen[key] || (p.Lesson != "round" && p.Lesson != "cache") ||
+		if d.ID == "" || seen[key] || (p.Lesson != "round" && p.Lesson != "cache" && p.Lesson != f.kiln.Quest.ID) ||
 			!strings.HasPrefix(r.ID, "pattern_") || seen[r.ID] || r.Name == "" || r.Level < 1 || r.Quality < 1 || r.Quality >= len(e.Rarities) ||
 			b.Power < 0 || b.Armor < 0 || b.Mana < 0 || b.label() == "" {
 			return fmt.Errorf("invalid gear pattern %q for %s", r.ID, key)
@@ -66,7 +66,17 @@ func (f *fieldSession) bindPatterns() error {
 			return fmt.Errorf("invalid pattern output %s", r.ID)
 		}
 		d := f.story(p.Home)
-		if p.Lesson == "cache" {
+		if p.Lesson == f.kiln.Quest.ID {
+			metal := f.kiln.pattern
+			slate := e.Specialties[f.kiln.Mining].Rare
+			if p.Location == "" || r.Profession != metal.Profession || r.Level != metal.Level || r.Station != metal.Station || g.Slot != "waist" || len(r.Needs) != 2 || r.Needs[metal.Output] != 1 || r.Needs[slate] != 1 {
+				return fmt.Errorf("invalid kiln fitting %s", r.ID)
+			}
+			if err := f.checkSmithFits(*r); err != nil {
+				return err
+			}
+			r.Source = strings.Join(f.patternDirections(p, skyReport{}), " · ")
+		} else if p.Lesson == "cache" {
 			h := d.Detour.Hollow
 			r.Source = fmt.Sprintf("Open %s in %s · %s", h.Cache, h.Name, d.Name)
 		} else {
@@ -101,6 +111,9 @@ func (f *fieldSession) knowsPattern(r fieldRecipe) bool {
 	if p == nil {
 		return true
 	}
+	if p.Lesson == f.kiln.Quest.ID {
+		return f.Leader >= 0 && f.Leader < f.Progress.Size && f.done(f.kiln.forHero(f.Lineup[f.Leader]).ID)
+	}
 	if p.Lesson == "cache" {
 		return f.Refill[hollowChest(p.Home)] == 1
 	}
@@ -125,6 +138,10 @@ func (f *fieldSession) finishPattern(r fieldRecipe, g *fieldItem) {
 	g.Mana += p.Bonus.Mana
 	g.Armor += p.Bonus.Armor
 	g.Name = r.Name + " of the " + g.Affix
-	g.Description = f.story(p.Home).Name + " · Pattern bonus " + p.Bonus.label()
+	origin := f.story(p.Home).Name
+	if p.Location != "" {
+		origin = p.Location
+	}
+	g.Description = origin + " · Pattern bonus " + p.Bonus.label()
 	f.Progress.Message = "Crafted " + g.Name + " • " + p.Bonus.label()
 }

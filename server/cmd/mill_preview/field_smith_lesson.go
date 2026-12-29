@@ -40,12 +40,16 @@ func (f *fieldSession) initSmithLesson(dir string) error {
 	if _, ok := f.ask(f.economy.Exchange.Markets[l.Vendor], l.Ore); !ok {
 		return fmt.Errorf("no smith supplier %q", l.Vendor)
 	}
+	return f.checkSmithFits(r)
+}
+
+func (f *fieldSession) checkSmithFits(r fieldRecipe) error {
 	for _, h := range f.heroes {
 		for _, path := range h.Paths {
 			hero := f.specialize(h, path)
 			base := f.classPiece(hero, r.fittedOutput.Slot)
 			if base.ID == "" || f.proficiency(hero, base) != "" {
-				return fmt.Errorf("missing smith tool for %s/%s", h.ID, path)
+				return fmt.Errorf("missing smith fitting %s for %s/%s", r.ID, h.ID, path)
 			}
 		}
 	}
@@ -121,6 +125,13 @@ func (f *fieldSession) smithClaims(add func(string, questDef, string, int)) {
 }
 
 func (f *fieldSession) smithFit(r *fieldRecipe) string {
+	if r.pattern != nil && r.pattern.Lesson == f.kiln.Quest.ID && f.Leader >= 0 && f.Leader < f.Progress.Size {
+		h := f.hero(f.Lineup[f.Leader])
+		base := f.classPiece(h, r.fittedOutput.Slot)
+		r.Output, r.Icon, r.fittedOutput = base.ID, base.Icon, &base
+		r.Description = fmt.Sprintf("Waist · %s · %s · bonus %s", h.Title, base.ArmorType, r.pattern.Bonus.label())
+		return ""
+	}
 	l := &f.smithLesson
 	if r.ID != l.Recipe || !f.smithEligible() || !f.near(f.place(l.Quest.To)) {
 		return ""

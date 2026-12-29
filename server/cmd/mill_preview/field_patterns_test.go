@@ -13,6 +13,10 @@ func learnPatternForTest(f *fieldSession, r fieldRecipe) {
 	if p == nil {
 		return
 	}
+	if p.Lesson == f.kiln.Quest.ID {
+		f.questItem("done:"+f.kiln.forHero(f.Lineup[f.Leader]).ID, 1)
+		return
+	}
 	if p.Lesson == "cache" {
 		f.Refill[hollowChest(p.Home)] = 1
 		return
@@ -28,12 +32,16 @@ func learnPatternForTest(f *fieldSession, r fieldRecipe) {
 // Compare against the same seed, item and affix to isolate the added stats.
 func TestPatternCatalog(t *testing.T) {
 	all := fresh(t)
-	count := 0
+	count, kiln := 0, 0
 	for _, r := range all.economy.Recipes {
 		if !r.Pattern {
 			continue
 		}
-		count++
+		if r.pattern.Lesson == all.kiln.Quest.ID {
+			kiln++
+		} else {
+			count++
+		}
 		t.Run(r.ID, func(t *testing.T) {
 			f := fresh(t)
 			f.Foes = nil
@@ -42,10 +50,16 @@ func TestPatternCatalog(t *testing.T) {
 			plan := f.frame(false).RecipePlan
 			pattern := r.pattern
 			source := f.almanac.rounds.Towns[pattern.Home].Guide
-			if pattern.Lesson == "cache" {
+			location := f.almanac.Places[pattern.Home].Name
+			origin := f.story(pattern.Home).Name
+			if pattern.Lesson == f.kiln.Quest.ID {
+				location = f.place(f.kiln.Quest.NPC).Name + " · " + pattern.Location
+				origin = pattern.Location
+				source = f.kiln.Quest.Name
+			} else if pattern.Lesson == "cache" {
 				source = f.story(pattern.Home).Detour.Hollow.Cache
 			}
-			if plan == nil || len(plan.Lines) > 3 || !slices.Contains(plan.Lines, f.almanac.Places[pattern.Home].Name) || !strings.Contains(strings.Join(plan.Lines, " "), source) {
+			if plan == nil || len(plan.Lines) > 3 || !slices.Contains(plan.Lines, location) || !strings.Contains(strings.Join(plan.Lines, " "), source) {
 				t.Fatalf("missing discovery directions for %s: %+v", r.ID, plan)
 			}
 			hero := f.Lineup[f.Leader]
@@ -62,7 +76,7 @@ func TestPatternCatalog(t *testing.T) {
 				f.setCount(k, n)
 			}
 			card := hollowRecipe(t, f, r.ID)
-			if card.Learned || card.CanMake || !card.Stocked || !strings.Contains(card.Source, f.story(r.pattern.Home).Name) || !strings.Contains(card.Description, r.pattern.Bonus.label()) {
+			if card.Learned || card.CanMake || !card.Stocked || !strings.Contains(card.Source, origin) || !strings.Contains(card.Description, r.pattern.Bonus.label()) {
 				t.Fatal("missing acquisition hint or locked preview", card)
 			}
 			study.Primaries = []string{r.Profession}
@@ -124,8 +138,8 @@ func TestPatternCatalog(t *testing.T) {
 			}
 		})
 	}
-	if count != 2*len(all.storyDefs) {
-		t.Fatal("expected a cache and instructor per homeland", count)
+	if kiln != 1 || count != 2*len(all.storyDefs) {
+		t.Fatal("expected one kiln pattern plus a cache and instructor per homeland", count)
 	}
 }
 

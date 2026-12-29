@@ -1321,10 +1321,10 @@ func show_page(id: String, destination := "") -> void:
 		elif task.get("action") == "use:" + destination and items.has(supply):
 			_select(supply)
 			call_deferred("_reveal_selection")
-	if at_station and destination:
-		var recipe := planned_recipe if destination == bench_target else ""
+	if at_station and not returning:
+		var recipe := planned_recipe if destination and destination == bench_target else ""
 		var task := Journal.tracked(state)
-		if recipe.is_empty() and task.get("action") == "use:" + destination and task.get("recipe"):
+		if destination and recipe.is_empty() and task.get("action") == "use:" + destination and task.get("recipe"):
 			recipe = "craft/" + str(task.recipe)
 		if recipe.is_empty() and state.get("recipe_pin"):
 			recipe = "craft/" + state.recipe_pin

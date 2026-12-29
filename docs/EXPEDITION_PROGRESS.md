@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · TR02.B · Cora’s fireclasp
+
+Personal completion of the kiln repair teaches the Blacksmithing pattern on new and existing saves. Forge a class-fitted belt from one Nightsteel and one Star slate. Opening Crafting at the bench now selects a matching pin even with K. [Crafting and equipped belt](proofs/expedition-fireclasp-ooA71m7V/forge.webp) were inspected on a copied public level 14 save. TestPilotFireclasp spent 370.3 simulated seconds including mining and forging. The same Gilt sludge approach and fight took 31.6 seconds with the belt in Bags and left 61 of 113 HP. Wearing it took 28.9 seconds and left 91 HP on that seed. All 27 targeted tests passed, including class fittings. This expands TR02.B without adding a quest count.
+
 ## December 28 · Z07.01–03 · White Reed Basin
 
 In the private level 20 trial, finish Two houses on one axle or A clear night for grain to unlock the basket punt on that shore. Save a school of fry, confront Tow or treat Siv, then route the nursery past the mill. [Browser captures of the wheel and net walk](proofs/expedition-basin-gl23se15/basin.webp) use copies of earned saves. The initial shot hid the wheel offscreen and placed the caption over the basket. Moving the wheel toward Flour Bank and raising the label put both in view. TestEarnedBasin took 258.9 simulated seconds from Wood and 266.5 from Shelf through the third handoff, including one kill for 1,011 XP or no kills for 995 XP. Neither route pressed the trio below 97% HP. The punt returned to the original shore after reload. The private forecast assigns all three jobs to 24. TestFrontierBandSupply pays 14,283 XP across 48 turn-ins, reaching 25 and stopping 1,497 XP below 26. Counting all eligible pre-30 jobs leaves 11,900 XP missing solo and 10,855 with a trio. These are projections across 63 trial jobs. The public cap stays 15. No human play hours claimed.
