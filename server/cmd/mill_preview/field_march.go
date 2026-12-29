@@ -246,7 +246,8 @@ func (f *fieldSession) passResident(at, next, goal, center point, step float64) 
 	side := f.skirtCircle(at, goal, center, residentRoom, step, func(p point) bool {
 		return p.dist(at) > step+.001 || p.dist(f.anchor()) >= .7
 	})
-	if side != at {
+	leaderMoving := f.direction != (point{}) || len(f.path) > 0
+	if side != at || leaderMoving && next.dist(goal) >= at.dist(goal) {
 		return side
 	}
 	return next

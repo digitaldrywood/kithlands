@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Party movement · Clear the cart on turns
+
+The ongoing baseline suite found a companion crossing into Pella’s space when the leader turned at Toll Pier. The wedge reproduced at 0.805 m against the 0.82 m minimum. A companion can now hold when a moving leader’s passing lane would take it farther from its goal and neither detour is open. The targeted formation run passed 699 host cases and all 18 top-level tests, including stationary handoffs and mounted narrow passes. The baseline run still records its original failure.
+
 ## December 29 · Saltglass · Choose the campaign from the journal
 
 Post-Mint travelers can [switch between Tidemarks and Coal Orchard](proofs/expedition-mintfork-0aHyEDRm/mintfork.webp) without searching dozens of offers. The journal suggests Tamsin at the landing and preserves active quests and pinned destinations. TestEarnedMintDeparture passed on earned solo and trio saves with six crossings, a reload, manual pins and acceptance. In headless Chrome, opened the trio journal at Saltglass, selected the alternative, pinned Jori’s route and saw the ash wagon on the tracker. Checked the other opening on the solo save. Browser arrival and reload passed.
