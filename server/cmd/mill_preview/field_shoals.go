@@ -580,6 +580,8 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 	case 16:
 		if n == 0 {
 			s.Line = d.Lightship.Winch.Offer
+		} else if cue := f.watchHint(); cue != "" {
+			s.Line, s.Task = cue, cue
 		} else if f.Marks[lightActive] == haulCrew {
 			if e := f.foe(lightCaptain); e != nil && e.HelmCut {
 				s.Line = d.Lightship.Winch.Broken
@@ -705,6 +707,10 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 			case 11:
 				if h := f.deckhand(); h != nil {
 					q.Coda = h.End
+				}
+			case 16:
+				if f.Marks[watchWon] == 1 {
+					q.ReadyLine, q.Coda = d.Lightship.Watch.Paid, d.Lightship.Watch.Record
 				}
 			case 15:
 				q.Coda = f.secondToll.mint.News.Lead
@@ -1196,6 +1202,9 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		f.Marks[lightLens] = k + 1
 	case i == 16:
 		if n == 0 {
+			if k == 1 {
+				f.Marks[helmWatch] = watchCalled
+			}
 			f.Marks[lightActive] = haulCrew
 			f.revivePatrol(lightCaptain)
 			f.questItem(q.Event, 1)

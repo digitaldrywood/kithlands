@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Both watches on deck · #346
+
+[The cabin latch and the second guard](proofs/expedition-watch-kDC6ETNd/watch.webp) show the optional fight and the protected captain. In TestEarnedHelmWatch the same earned trio won in 37.4 simulated seconds with active control and again after reloading at each guard. They bottomed out at 29% health, took 286 damage and healed 246. With no inputs they wiped in 6.7 seconds, revived and could choose the ordinary duel. The guards gave no extra payouts. The uninterrupted TestReserveHelmWatch on 6d1a06a68 took 1,069 simulated seconds from the Mint through the return. The crew used no provisions. The Keelmark is recorded on victory. Redemption and both roads on a single save are still under test.
+
 ## December 29 · Take the signal or walk back · #346
 
 Independent pilot comparisons on the two release branches with 761b63f2b integrated. All [eight Orchard runs](proofs/expedition-dispatch-taJKpJs9/orchard.csv) and [six Lightship runs](proofs/expedition-dispatch-taJKpJs9/lightship.csv) reached level 20 without downs. Sending a report saved the Orchard trio 34 to 39 simulated seconds and the solo 88 seconds. On the southern approach to the rudder, the signal cost solo 6.8 seconds and dropped minimum health during the fight from 58% to 25%. Each comparison starts with an earned level 15 save. The complete routes still have too little resource pressure for prepared groups.

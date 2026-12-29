@@ -592,6 +592,7 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 
 func (f *fieldSession) recall() {
 	f.holdLaunch()
+	f.resetHelmWatch()
 	f.holdPump()
 	f.interrupted = ""
 	f.resetActions()
@@ -690,6 +691,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	if interrupt {
 		event.StoppedCast = f.stopCast(e)
 	}
+	if e.ID == lightCaptain {
+		amount = f.helmDamage(e, amount)
+	}
 	amount = min(e.HP, amount)
 	trailNotice := ""
 	if amount > 0 && f.TrailHunt != nil {
@@ -731,6 +735,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	e.endWindup()
 	if f.Target == e.ID {
 		f.Target = ""
+	}
+	if f.dropHelmGuard(e) {
+		return
 	}
 	if f.drills != nil && f.drillDefeat(e) {
 		return
@@ -2124,6 +2131,7 @@ func (f *fieldSession) fight(dt float64) {
 			advanceUntilImpact()
 		}
 	}
+	f.advanceHelmWatch()
 	f.checkTrail()
 	closest := f.closestPursuer()
 	target := f.foe(f.Target)

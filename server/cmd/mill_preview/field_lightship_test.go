@@ -38,6 +38,9 @@ func TestLightship(t *testing.T) {
 	}
 }
 func pilotLightship(p *pilgrimage, dir string, side int) {
+	pilotLightshipEnd(p, dir, side, nil)
+}
+func pilotLightshipEnd(p *pilgrimage, dir string, side int, challenge func()) {
 	c := p.campaign
 	d := c.f.secondToll.shoals
 	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
@@ -50,6 +53,10 @@ func pilotLightship(p *pilgrimage, dir string, side int) {
 		c.fail("missing grave")
 	}
 	for i := 11; i < 17; i++ {
+		if i == 16 && challenge != nil {
+			challenge()
+			continue
+		}
 		if i == 16 && side == 0 {
 			continue
 		}

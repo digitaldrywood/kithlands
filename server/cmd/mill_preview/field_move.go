@@ -999,8 +999,13 @@ func (f *fieldSession) currentPatrol(i int) patrol {
 		p.point = f.secondToll.shoals.Lightship.Belay.FryWatch
 		p.ToX, p.ToZ = p.X+1, p.Z
 	}
-	if bit := lightGuardBit(p.ID); bit != 0 && f.Marks[lightPending] == bit {
-		p.Opener, p.FollowUp = nil, nil
+	if bit := lightGuardBit(p.ID); bit != 0 {
+		if f.helmGuard() == p.ID {
+			p.point = f.secondToll.shoals.Lightship.Watch.Deck[bit-1]
+			p.ToX, p.ToZ = p.X, p.Z
+		} else if f.Marks[lightPending] == bit {
+			p.Opener, p.FollowUp = nil, nil
+		}
 	}
 	if p.ID == coveRaider && p.Trap != nil && (f.Foes[i].Hits == 0 || f.Foes[i].Cast == p.Trap.Opener.Name) {
 		p.Opener, p.Trap = &f.secondToll.sound.Cove.Signal.Hook, nil

@@ -16,6 +16,7 @@ const (
 )
 
 type lightshipDef struct {
+	Watch                                                                 helmChallenge
 	School                                                                shoalSchool
 	Winch                                                                 captainWinch
 	Belay                                                                 lightBelay
@@ -31,6 +32,9 @@ type lightshipDef struct {
 
 func (f *fieldSession) checkLightship() error {
 	d := &f.secondToll.shoals.Lightship
+	if err := d.Watch.check(f); err != nil {
+		return err
+	}
 	if err := d.Winch.check(d); err != nil {
 		return err
 	}
@@ -105,7 +109,7 @@ func (f *fieldSession) lightshipDormant(id string) bool {
 		return f.Marks[saltWatch]&bit == 0
 	}
 	if bit := lightGuardBit(id); bit != 0 {
-		return f.Marks[lightGuards]&f.Marks[lightPending]&bit == 0
+		return id != f.helmGuard() && f.Marks[lightGuards]&f.Marks[lightPending]&bit == 0
 	}
 	return id == lightCaptain && f.Marks[lightActive] == 0
 }
@@ -156,6 +160,10 @@ func (f *fieldSession) lightshipDrop(e *foeState, p *lootPile) {
 	if !f.done(q.ID) && f.progress(q) == 1 {
 		f.questItem(q.Event, 1)
 		p.Items = append(p.Items, f.lootMaterial(d.Lightship.Prize, 2))
+		if f.Marks[helmWatch] == watchFinal {
+			f.Marks[watchWon] = 1
+			delete(f.Marks, helmWatch)
+		}
 	}
 	delete(f.Marks, lightActive)
 }

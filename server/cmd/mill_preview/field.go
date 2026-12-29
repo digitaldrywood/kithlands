@@ -1660,8 +1660,13 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		if e.ID == shaleSlug && liveBlast(&e) {
 			f.pannierWarning(&e, i)
 		}
-		if e.ID == lightCaptain && liveBlast(&e) {
-			f.winchWarning(&e)
+		if e.ID == lightCaptain || lightGuardBit(e.ID) != 0 {
+			if e.ID == lightCaptain && liveBlast(&e) {
+				f.winchWarning(&e)
+			}
+			if cue := f.watchHint(); cue != "" && !liveBlast(&e) {
+				e.DrillHint = cue
+			}
 		}
 		if liveBlast(&e) && f.canObject(&e, e.Cast) {
 			e.CastWarning = f.secondToll.pier.objection.Warning + " " + e.CastWarning
