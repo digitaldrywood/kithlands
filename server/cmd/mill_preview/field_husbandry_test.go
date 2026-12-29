@@ -2,9 +2,11 @@ package main
 
 import (
 	"math/bits"
+	"os"
 	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -272,4 +274,190 @@ func testBrocadeAtLevel(t *testing.T, level int) {
 	if f.Gold-before != 34 || f.count("weircloth") != 0 {
 		t.Fatal("invalid coastal price", f.Progress.Message)
 	}
+}
+
+func TestIrrigationDraws(t *testing.T) {
+	f := marchingTrio(t)
+	f.Foes = nil
+	f.warpInFormation(f.place("farm").point)
+	solve := func(crop string) farmPlay {
+		t.Helper()
+		f.commerce("seed:" + crop)
+		for range 10 {
+			c := f.frame(false).Channels[0]
+			if c.Command == "" || c.ID != "farm" {
+				t.Fatal("missing channels", c)
+			}
+			if !c.Board {
+				return c
+			}
+			f.commerce(c.Command + strconv.Itoa(plotChoice(c.Wet)))
+		}
+		t.Fatal("unsolved bed")
+		return farmPlay{}
+	}
+	for i, id := range []string{"flax", "sage", "apple"} {
+		c := solve(id)
+		if c.First == "" {
+			t.Fatal("first rotations lost instant harvest", c)
+		}
+		f.commerce(c.Command + "a")
+		f.commerce(c.Command + "a")
+		f.tend("farm")
+		if n, _ := f.plotWater("farm"); n != 2-i || f.Beds["farm"].ID != "" {
+			t.Fatal("wrong draw count", n)
+		}
+	}
+	f = reloadOrders(t, f)
+	f.Foes = nil
+	next := 1
+	pulse(f, fieldCommand{Leader: &next})
+	if f.Leader != next {
+		t.Fatal("did not switch")
+	}
+	f.warpInFormation(f.place("farm").point)
+	c := solve("sage")
+	if c.First != "" || c.Second == "" || !strings.Contains(c.Detail, "second bite") {
+		t.Fatal("missing refill guidance", c)
+	}
+	original := f.Beds["farm"]
+	f.commerce(c.Command + "a")
+	if f.Beds["farm"] != original {
+		t.Fatal("ripened empty plot after swapping")
+	}
+	if n, _ := f.plotWater("orchard"); n != 3 {
+		t.Fatal("drained another plot")
+	}
+	f.commerce(c.Command + "b")
+	f.tend("farm")
+	b := f.Beds["farm"]
+	if !b.Flow.Prize || !b.Watered || b.Due >= original.Due {
+		t.Fatal("lost normal water or root gold")
+	}
+	ready := f.Refill["irrigation:farm"] - 2*float64(f.economy.Husbandry.Irrigation.Seconds)
+	f.Elapsed = ready - .01
+	if n, left := f.plotWater("farm"); n != 0 || left != 1 {
+		t.Fatal("early draw", n, left)
+	}
+	before := f.count("rootgold")
+	f.tend("farm")
+	if f.count("rootgold") != before+1 {
+		t.Fatal("missing root gold")
+	}
+	f.Elapsed = ready
+	if n, _ := f.plotWater("farm"); n != 1 {
+		t.Fatal("missing timed refill", n)
+	}
+	f.Elapsed = f.Refill["irrigation:farm"]
+	if n, left := f.plotWater("farm"); n != 3 || left != 0 {
+		t.Fatal("missed full recharge", n, left)
+	}
+}
+
+func TestIrrigationCatch(t *testing.T) {
+	for _, finish := range []string{"a", "b"} {
+		t.Run(finish, func(t *testing.T) {
+			f := fresh(t)
+			f.Foes = nil
+			for _, id := range []string{"plot", "farm", "farm"} {
+				f.warp(f.place(id).point)
+				f.commerce("seed:flax")
+				for range 9 {
+					a := f.frame(false).Channels[0]
+					if !a.Board {
+						f.commerce(a.Command + "a")
+						break
+					}
+					f.commerce(a.Command + strconv.Itoa(plotChoice(a.Wet)))
+				}
+				f.tend(id)
+			}
+			f.warp(f.place("millrace").point)
+			use(t, f, "millrace")
+			w := f.economy.Husbandry.Waters["millrace"]
+			for range w.Pulls {
+				a := f.frame(false).Angling[0]
+				f.commerce(a.Command + lineChoice(f.Lines["millrace"], w))
+			}
+			if n, _ := f.plotWater("farm"); n != 1 {
+				t.Fatal("early refill", n)
+			}
+			a := f.frame(false).Angling[0]
+			f.commerce(a.Command + finish)
+			if !strings.Contains(f.Progress.Message, "+1 draw") {
+				t.Fatal("missing refill feedback", f.Progress.Message)
+			}
+			f.commerce(a.Command + finish)
+			if n, _ := f.plotWater("farm"); n != 2 {
+				t.Fatal("wrong refill", n, f.Progress.Message)
+			}
+			if n, _ := f.plotWater("plot"); n != 2 {
+				t.Fatal("refilled wetter plot", n)
+			}
+		})
+	}
+}
+
+func TestIrrigationRoute(t *testing.T) {
+	save := os.Getenv("KITHLANDS_IRRIGATION")
+	if save == "" {
+		t.Skip("set KITHLANDS_IRRIGATION to a solo save by the camp market")
+	}
+	c := restReplay(t, restSaveCopy(t, save))
+	f := c.f
+	proof := func(stage string) {
+		if dir := os.Getenv("KITHLANDS_IRRIGATION_PROOF"); dir != "" {
+			if err := f.save(filepath.Join(dir, stage+".json")); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	start := f.Elapsed
+	c.approachQuest("use:plot")
+	for i, id := range []string{"flax", "apple", "flax", "apple"} {
+		c.tick("seed:" + id)
+		for range 10 {
+			a := c.v.Channels[0]
+			if a.ID != "plot" || a.Command == "" {
+				c.fail("missing channels")
+			}
+			if !a.Board {
+				break
+			}
+			c.tick(a.Command + strconv.Itoa(plotChoice(a.Wet)))
+		}
+		if i == 0 {
+			proof("full")
+		}
+		if i == 3 {
+			if c.v.Channels[0].First != "" {
+				c.fail("plot not empty")
+			}
+			proof("empty")
+			c.visit("millrace")
+			w := f.economy.Husbandry.Waters["millrace"]
+			for range w.Pulls {
+				a := c.v.Angling[0]
+				c.tick(a.Command + lineChoice(f.Lines["millrace"], w))
+			}
+			proof("catch")
+			c.tick(c.v.Angling[0].Command + "a")
+			if !strings.Contains(c.v.Message, "+1 draw") {
+				c.fail("catch failed to refill")
+			}
+			c.approachQuest("use:plot")
+			proof("refilled")
+		}
+		a := c.v.Channels[0]
+		if a.Board || a.First == "" || a.Command == "" {
+			c.fail("no draw")
+		}
+		before := f.count(id)
+		c.tick(a.Command + "a")
+		c.tick(f.tendCommand("plot"))
+		if f.count(id) <= before {
+			c.fail("missed harvest")
+		}
+	}
+	t.Logf("Four harvests and a catch in %.1fs at level %d", f.Elapsed-start, c.v.Level)
 }

@@ -285,7 +285,11 @@ func TestCiderRow(t *testing.T) {
 			for range 11 {
 				b := f.Beds[plot]
 				if b.Flow.Wet == allWatered {
-					f.irrigate(plot, b.Flow.Turn, mode)
+					if draws, _ := f.plotWater(plot); mode == "a" && draws == 0 {
+						f.Elapsed = b.Due
+					} else {
+						f.irrigate(plot, b.Flow.Turn, mode)
+					}
 					break
 				}
 				f.irrigate(plot, b.Flow.Turn, strconv.Itoa(plotChoice(b.Flow.Wet)))

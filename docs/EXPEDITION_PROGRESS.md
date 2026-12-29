@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Bags and irrigation · earned level 10 route
+
+The second row of the Bags menu was hidden under equipped items. Inspected [both menu rows and full and empty irrigation](proofs/expedition-irrigation-Pi2SUP6S/water.webp) by opening Bags, Menus, Garden and Water in Chromium. Each plot supports three instant harvests and regains one draw per 30 seconds or a second fishing bite at the driest plot. Natural growth, tending and reserving root gold remain available. TestIrrigationDraws, TestIrrigationCatch, TestIrrigationRoute and both TestPilotCiderRow choices passed with husbandry and sow tests, validation and simulation. The rapid 12-crop route went from 22.1 to 189.1 seconds for the same 86 gold. Bulk resale of premium crops still needs balancing.
+
 ## December 29 · Party movement · stop at the edge of a marked attack
 
 A companion who can already reach the caster with a clear shot now holds safe ground instead of walking into the warning to restore formation. TestBacklineFollowThroughWarning, both founder journeys, handoffs, moving telegraphs, targeting and protection passed alongside validation and the balance simulator. In 24 matched automated encounters across Press Yard and the Notary, entries into marked attacks fell from 11 to two. All 24 still ended in victory. The remaining entries involved an out-of-range healer and overlapping attacks.

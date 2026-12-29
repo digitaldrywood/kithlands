@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"math/bits"
 	"math/rand/v2"
 	"os"
@@ -17,6 +18,7 @@ type shoalRule struct {
 	Marks, Land, ReleaseXP int
 }
 type husbandryBook struct {
+	Irrigation     struct{ Draws, Seconds int }
 	Prospecting    seamBook
 	Waters         map[string]shoalRule
 	Channels       map[string]int
@@ -59,7 +61,7 @@ func (f *fieldSession) readHusbandry(dir string) error {
 	if err = json.Unmarshal(raw, b); err != nil {
 		return err
 	}
-	if b.Rotation < 1 || b.Guide == "" || b.Nursery == "" || len(b.Waters) == 0 {
+	if b.Irrigation.Draws < 1 || b.Irrigation.Seconds < 1 || b.Rotation < 1 || b.Guide == "" || b.Nursery == "" || len(b.Waters) == 0 {
 		return fmt.Errorf("missing husbandry rules")
 	}
 	for site, w := range b.Waters {
@@ -176,6 +178,7 @@ func (f *fieldSession) drawLine(id string, turn int, op string) {
 	if r.Survey && f.frySurvey(id) {
 		f.recordFry(id, op)
 	}
+	f.refillPlot()
 	delete(f.Lines, id)
 	f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: id, Kind: "gather"})
 }
@@ -210,6 +213,32 @@ func (f *fieldSession) startChannels(plot, id string) channels {
 	last := f.LastCrop[plot]
 	return channels{Turn: n, Start: wet, Wet: wet, Rotated: last != "" && last != id}
 }
+func (f *fieldSession) plotWater(id string) (int, int) {
+	w := f.economy.Husbandry.Irrigation
+	remaining := int(math.Ceil(f.Refill["irrigation:"+id] - f.Elapsed - 1e-6))
+	if remaining <= 0 {
+		return w.Draws, 0
+	}
+	missing := 1 + (remaining-1)/w.Seconds
+	return max(0, w.Draws-missing), 1 + (remaining-1)%w.Seconds
+}
+
+func (f *fieldSession) refillPlot() {
+	plot := ""
+	latest := f.Elapsed
+	for id := range f.economy.Plots {
+		end := f.Refill["irrigation:"+id]
+		if end > latest || plot != "" && end == latest && id < plot {
+			latest, plot = end, id
+		}
+	}
+	if plot == "" {
+		return
+	}
+	f.Refill["irrigation:"+plot] = max(f.Elapsed, latest-float64(f.economy.Husbandry.Irrigation.Seconds))
+	f.Progress.Message += " • " + f.place(plot).Name + " +1 draw"
+}
+
 func (f *fieldSession) irrigate(id string, turn int, op string) {
 	bed, ok := f.Beds[id]
 	if !ok || turn != bed.Flow.Turn || turn <= 0 {
@@ -232,9 +261,16 @@ func (f *fieldSession) irrigate(id string, turn int, op string) {
 		flow.Turn = f.nextFarmTurn()
 		f.Progress.Message = fmt.Sprintf("Water reaches %d / 9 tiles", bits.OnesCount(uint(flow.Wet)))
 	case op == "a" && bed.Due > f.Elapsed:
+		draws, wait := f.plotWater(id)
+		if draws == 0 {
+			f.Progress.Message = fmt.Sprintf("Next draw in %ds. Save root gold or finish a second bite to refill.", wait)
+			return
+		}
+		key := "irrigation:" + id
+		f.Refill[key] = max(f.Elapsed, f.Refill[key]) + float64(f.economy.Husbandry.Irrigation.Seconds)
 		bed.Due = f.Elapsed
 		flow.Turn = 0
-		f.Progress.Message = "Irrigation complete • Harvest now"
+		f.Progress.Message = fmt.Sprintf("Harvest now • %d/%d draws left", draws-1, f.economy.Husbandry.Irrigation.Draws)
 	case op == "b":
 		flow.Prize = true
 		flow.Turn = 0
@@ -285,10 +321,15 @@ func (f *fieldSession) husbandryFrame(v *fieldFrame) {
 			c := farmPlay{ID: id, Name: s.Name + " · " + site.Name, Icon: s.Icon, First: "Reset channels", Status: fmt.Sprintf("%d / 9 watered · %d taps", bits.OnesCount(uint(flow.Wet)), flow.Moves), Detail: "Turn all nine tiles blue. Tap a gate to switch its tile and its neighbours above, below and beside it.", Wet: flow.Wet, Board: flow.Wet != allWatered}
 			if flow.Wet == allWatered {
 				c.Wet = 0
-				c.Status = "All channels flowing"
+				draws, wait := f.plotWater(id)
+				c.Status = fmt.Sprintf("Water · %d/%d draws", draws, book.Irrigation.Draws)
 				c.First = "Ripen now"
 				c.Second = "Save root gold"
-				c.Detail = "Choose instant growth or gather one root gold at harvest. Combine it with flax and an opal scale at the workbench for weir brocade."
+				c.Detail = fmt.Sprintf("Spend a draw to ripen now, or save root gold for weir brocade. This plot recovers one draw every %ds.", book.Irrigation.Seconds)
+				if draws == 0 {
+					c.First = ""
+					c.Detail = fmt.Sprintf("Next draw in %ds. Finish a second bite in Garden / Fish to refill the driest plot. Or save root gold and let the crop grow.", wait)
+				}
 				if bed.Due <= f.Elapsed {
 					c.First = ""
 					c.Detail = "Your crop has ripened. Reserve the root gold before you harvest."

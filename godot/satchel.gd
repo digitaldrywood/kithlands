@@ -936,6 +936,8 @@ func _place_navigation() -> void:
 	var w := frame.size.x
 	if compact_bag:
 		_place(tabs, 14, 60, w - 28, 96)
+		var top := 166. if expanded_navigation else 119.
+		_place(scroll, 26, top, 494, details.position.y - top - 9.)
 		_place(shortcut, 210, 10, 148, 42)
 		_place(more, 364, 10, 98, 42)
 		return
@@ -1098,7 +1100,6 @@ func _compact_layout(viewport: Vector2) -> void:
 		button.add_theme_font_size_override("font_size", 15)
 		_place(button, left, 61, 116, 42)
 		left += 122
-	_place(scroll, 26, 119, 494, list_height)
 	_place(details, 14, 128 + list_height, w - 28, h - list_height - 192)
 	_place(illustration, 12, 10, 54, 54)
 	_place(heading, 78, 1, w - 120, 46)
