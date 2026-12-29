@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Coal Orchard · Z04.29–30 · private levels 16–17
+
+[First call tomorrow and A seat over the cut](proofs/expedition-cradle-isXW9yyM/shift.webp) follow Neve’s promise to the crew left without water. Choose one rope crossing, test it with ballast and return to Nol. Staged level 16 parties cleared both choices. The earned saves were already at level 20. Solo took 218.2 simulated seconds, three fights and 77% minimum HP. The trio took 188.1 seconds, one fight and 98% minimum HP. Both routes paid 905 quest XP and 42 gold. TestCoalRelief and TestEarnedCoalRelief covered reload, retries and return crossings. Verified both active cradles, the call board and the pilot reel in a headless browser. Production stays at 15.
+
 ## December 29 · Party spacing at regional stops
 
 TestFormationAtRegionalHosts exposed companions standing on Nettan’s starting spot and a blocked approach to Iva. The new workshop floor also squeezed a companion into Oma’s space. Followers now avoid Nettan’s current position through hold and reload. Iva and Oma stand further from the edge of their walkable areas. All three formations passed the regional host test, as did both deposition orders, both Cloister branches, both earned oven deliveries and all nine workshop and legacy checks. [Browser review at the three stops](proofs/expedition-hosts-de3s2Wpw/hosts.webp).

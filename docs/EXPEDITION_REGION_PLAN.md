@@ -248,6 +248,8 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z04.26 coal_roof | Level 19 after .24, trial only | Send the last wagon of roof slate to one crew. Check the repair before leaving. | 680 XP, 36 gold |
 | Z04.27 kiln_measure | Level 20 after .26, payroll, Orr and TR02.B, trial only | Use the original pay packet to calibrate public scales for Linn. Forge a matching weight for one hero. | 0 XP, 0 gold, fitted epic off-hand |
 | Z04.28 coal_cistern | Level 19 after .26, trial only | Read the note in the dinner hamper. Dodge the siphon’s blast, hold the grate during reverse flow and haul the wagon free. | 394 XP, 24 gold and a dinner wagon with a bonus parcel for venting |
+| Z04.29 coal_names | Level 16 after .15, trial only | Neve promised the next shift to the crew left without water. Follow their work marks to Dessa or Yor and make a board that both crews can read. | 410 XP, 18 gold and a place on the next shift |
+| Z04.30 coal_cradle | Level 17 after .17 and .29, trial only | Take Merith’s kite to the gap. Set the catch, test the brake with ballast and choose one permanent rope crossing for the two crews. | 495 XP, 24 gold and a two-way crossing |
 
 ### The Walking Wood · Swallow Row
 

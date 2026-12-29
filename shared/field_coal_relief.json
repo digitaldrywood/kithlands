@@ -1,0 +1,58 @@
+{
+ "relief":"wild",
+ "areas":[], "blocks":[], "patrols":[],
+ "sites":[
+  {"id":"toll_pier_coal_relief_roll","kind":"toll","name":"First call board","x":-13,"z":1085,"wild":true,"prop":"Planks"},
+  {"id":"toll_pier_coal_relief_pear","kind":"toll","name":"Picker’s stool","x":-51,"z":1087,"wild":true,"prop":"Planks"},
+  {"id":"toll_pier_coal_relief_pot","kind":"toll","name":"Clay bench","x":48,"z":1082,"wild":true,"prop":"Planks"},
+  {"id":"toll_pier_coal_relief_yor","kind":"toll","name":"Yor, grafter","x":-37,"z":1116,"wild":true,"prop":"npc","race":"oren"},
+  {"id":"toll_pier_coal_relief_dessa","kind":"toll","name":"Dessa, potter","x":37,"z":1116,"wild":true,"prop":"npc","race":"brin"},
+  {"id":"toll_pier_coal_relief_merith","kind":"toll","name":"Merith, coastal rigger","x":-9,"z":1104,"wild":true,"prop":"npc","race":"rook"},
+  {"id":"toll_pier_coal_relief_reel","kind":"toll","name":"Pilot reel","x":51,"z":1094,"wild":true,"prop":"Planks"},
+  {"id":"toll_pier_coal_relief_north","kind":"toll","name":"Weigh House landing","x":53,"z":1088,"wild":true,"prop":"Planks"},
+  {"id":"toll_pier_coal_relief_apron","kind":"toll","name":"Iron Apron landing","x":64,"z":1088,"wild":true,"prop":"Planks"},
+  {"id":"toll_pier_coal_relief_south","kind":"toll","name":"Scorch landing","x":53,"z":1115,"wild":true,"prop":"Planks"},
+  {"id":"toll_pier_coal_relief_drop","kind":"toll","name":"Counterweight landing","x":64,"z":1112,"wild":true,"prop":"Planks"}
+ ],
+ "names":{"id":"coal_names","level":16,"name":"First call tomorrow","npc":"coal_neve","xp":410,"gold":18,"icon":"charm",
+   "description":"Neve • I promised the people who lost a shift at the divider first call on the hoist. I put every name on the board myself. One of them never came. The foreman says to strike the name. I’d like to hear it from the missing hand first.",
+   "readyLine":"I wrote my own name on a slate once for my father. He kept it over the stove. It took me years to learn he couldn’t read it. I should have thought of him yesterday.",
+   "returnNote":"Take Merith’s new call board to Neve by the Weigh House.",
+   "benefit":"The crew keeps its first shift and the call board takes a hand’s own mark."},
+ "cradle":{"id":"coal_cradle","level":17,"name":"A seat over the cut","npc":"coal_nol","xp":495,"gold":24,"icon":"bag",
+   "description":"Nol • Merith’s brought a pilot kite home in a sock. I had a good laugh till she sent a line across the cut with it. The long way round takes half a shift. We’ve got rope enough for one basket. Ask her where the crew wants it.",
+   "readyLine":"She stood on a crate to work that pump as a girl. I went and got it for her yesterday. Turns out it’s me that needs the step now.",
+   "returnNote":"Return to Nol at the Beam Engine to open the crossing.",
+   "benefit":"Choose one permanent two-way crossing between the Leat and the Toolroom."},
+ "crews":[
+  {
+   "read":{"site":"toll_pier_coal_relief_roll","task":"Examine the first call board west of Neve","line":"The orchard got the first water. Under KILN, Dessa’s name has a clean space beside it. Her time slip has a thumbprint and two little crescent cuts.","choices":["Take the time slip"]},
+   "find":{"site":"toll_pier_coal_relief_pot","task":"Find Dessa’s work at the Clay Run bench","line":"The cups have a sun stamped on the belly for the kiln. Someone cut two crescents under each handle while the clay was wet. Which mark will the missing potter know?","choices":["Rub the sun","Rub the crescents"],"correct":1,"retry":"The sun belongs to the whole kiln. Match the cuts on the slip."},
+   "hear":{"site":"toll_pier_coal_relief_dessa","task":"Look for Dessa by the eastern end of the Scorch","line":"“I went there twice. All I saw was writing. My girl reads the board to me, but she was at the pump. See how those moons fit my thumbnail? Tell Neve I was there. I don’t want my girl to miss another shift.”","choices":["Offer to take her mark to the pump"]},
+   "stamp":{"site":"toll_pier_coal_relief_merith","task":"Show the rubbing to Merith northwest of the engine","line":"“I came up from the coast to see Dad. Dessa’s girl was up to her elbows in silt. We use punched brass on the docks. Cut a token she can feel under her thumb.”","choices":["Punch two crescents","Stamp the kiln sun"],"retry":"Dessa put her own mark under the handles."},
+   "after":"Dessa slides her thumb along the board. “There. Six o’clock. I can do that.”",
+   "voice":"Dessa wants the low line to the Counterweight. The clay pots can go over sitting flat."
+  },
+  {
+   "read":{"site":"toll_pier_coal_relief_roll","task":"Examine the first call board west of Neve","line":"The kiln got the first water. Under GROWERS, Yor’s name has a clean space beside it. The time slip bears a fork cut into a strip of green bark.","choices":["Take the time slip"]},
+   "find":{"site":"toll_pier_coal_relief_pear","task":"Check Yor’s stool on the Nursery Run","line":"A round brand marks each tree in this row. The grafter’s knife has left a fork on every strip used to bind a new shoot. Which mark will the missing grafter know?","choices":["Copy the fork","Copy the round brand"],"retry":"The slip came from a binding strip. Look for the knife cuts."},
+   "hear":{"site":"toll_pier_coal_relief_yor","task":"Look for Yor by the western end of the Scorch","line":"“I heard them call for a hand. Got to the board and the names were all in chalk. I know my trees by feel. Letters are another matter. Do you suppose Neve would take my fork?”","choices":["Take the forked binding to the pump"]},
+   "stamp":{"site":"toll_pier_coal_relief_merith","task":"Show the binding to Merith northwest of the engine","line":"“I came up from the coast to see Dad. Yor gave me a pear on my first day back. We use punched brass on the docks. Give him something he’ll know with his gloves on.”","choices":["Stamp the round brand","Cut a fork in the edge"],"correct":1,"retry":"Yor’s knife leaves a fork in the green bark."},
+   "after":"Yor feels the fork in the brass and takes his place in the line.",
+   "voice":"Yor wants the high line to the Iron Apron. He could get the first pears to the scales before the sun reaches the cut."
+  }
+ ],
+ "brief":{"site":"toll_pier_coal_relief_merith","task":"Speak to Merith at the Beam Engine","line":"“You’ll need two hands on the reel when she flies. I’ll take one. Aim into the wind so the kite drifts onto the far hook. When it catches, go round to the other bank and haul the heavy rope across. Remember which way the brake teeth face.”","choices":["Take the pilot kite"]},
+ "choose":{"site":"toll_pier_coal_relief_reel","task":"Choose a route at the Clay Run reel","line":"The upper line links the Weigh House road to the Iron Apron. The lower line joins the Scorch to the Counterweight. Before the kite catches, you can bring the reel back here to change banks.","choices":["High line · Pear carriers","Low line · Potters"]},
+ "wind":["The tail pulls north toward the Weigh House.","The tail pulls south toward the Scorch."],
+ "cast":{"task":"Launch Merith’s kite at %s","line":"The hook is directly across the cut. The kite will drift with the wind. Aim from the lip opposite the fluttering tail.","choices":["Cast from the south lip","Cast from the north lip"],"retry":"The kite slipped past the hook. Merith has wound it back. Check the tail and cast upwind."},
+ "haul":{"task":"Walk around via Hook Yard to %s","line":"The thin line comes up in your hand. The travelling rope follows it. The seat must slide toward you freely and lock if the rope slips back.","choices":["Fit the toothed shoe to catch the return","Fit the shoe to stop the seat coming in"],"retry":"It catches before the seat moves. Turn the brake around."},
+ "test":{"task":"Use a loaded basket to test the brake at %s","line":"A sack of wet clay sits where the rider will go. %s","choices":["Release the haul rope","Pin the axle before letting go"],"retry":"Merith catches your wrist. “If the teeth are seated, let the shoe do its job. If they’re riding high, we need the pin.”"},
+ "teeth":["The teeth have settled behind a spoke. The latch will catch it if it turns back.","The teeth rest on top of a spoke. The wheel can turn backwards until the latch finds a gap."],
+ "lock":"The pilot catches. The keeper splices the heavy rope to the kite string. The route is fixed.",
+ "cross":"Ride to %s","across":"The brake catches at %s.",
+ "ends":[
+  {"from":"toll_pier_coal_relief_north","to":"toll_pier_coal_relief_apron","after":"The first pears ride the high line to the Iron Apron. The potters keep the broad road and a free place on every return trip."},
+  {"from":"toll_pier_coal_relief_south","to":"toll_pier_coal_relief_drop","after":"Dessa waves as the first pots reach the Counterweight. The pear carriers keep the broad road and a free place on every return trip."}
+ ]
+}

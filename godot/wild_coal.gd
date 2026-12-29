@@ -156,6 +156,12 @@ static func place(land, site: Dictionary) -> void:
 		_storehouse(land, at + Vector3(8., 0., 2.), true)
 	elif key == "leat_stall":
 		_storehouse(land, at + Vector3(-2., 0., -18.), false)
+	if key in ["relief_roll", "relief_pot", "relief_reel", "relief_pear"]:
+		_call_board(land, c, at, key)
+		return
+	if key in ["relief_north", "relief_south", "relief_apron", "relief_drop"]:
+		_cradle(land, c, at, key)
+		return
 	if key.begins_with("yard_"):
 		_hoist(land, c, at, key.trim_prefix("yard_"))
 		return
@@ -226,6 +232,86 @@ static func place(land, site: Dictionary) -> void:
 		_:
 			return
 	Salt.add(land, c, at)
+
+
+static func _call_board(land, c, at: Vector3, key: String) -> void:
+	var width := .48 if key == "relief_pear" else .95
+	var height := 2.13 if key == "relief_roll" else .74
+	for side in [-1., 1.]:
+		var base := Vector3(width * side, 0., -.73)
+		c.beam(base, base + Vector3.UP * height, .11, BARK, .095, 6)
+		c.beam(base + Vector3.UP * .63, base + Vector3.BACK * .45, .07, Salt.TIMBER)
+	c.slab(Vector3(0., .74, -.68), Vector3(width * 2.4, .17, .91), Salt.TIMBER)
+	match key:
+		"relief_roll":
+			c.slab(Vector3(0., 1.5, -.73), Vector3(1.84, 1.23, .16), SOOT)
+			c.slab(Vector3(0., 2.14, -.73), Vector3(2.38, .16, .46), COPPER)
+			for i in 8:
+				var pin := Vector3(-.7 + .46 * (i % 4), 1.74 - .54 * floorf(i / 4.), -.62)
+				c.slab(pin, Vector3(.35, .46, .045), LIME, .08 * (i % 3 - 1))
+				c.slab(pin + Vector3(0., .17, .035), Vector3(.054, .054, .044), BRICK[1])
+				for j in 3:
+					c.slab(pin + Vector3(0., .05 - j * .086, .047), Vector3(.21 - .04 * (j % 2), .029, .015), BARK)
+		"relief_pot":
+			for i in 4:
+				var foot := Vector3((i - 1.5) * .49, .83, -.69)
+				var rim := foot + Vector3.UP * (.28 + .16 * (i % 2))
+				c.beam(foot, rim, .14, BRICK[i], .205, 10)
+				c.beam(rim, rim + Vector3.UP * .042, .215, COPPER, .215, 10)
+				c.beam(rim + Vector3.UP * .042, rim + Vector3.UP * .05, .17, SOOT, .17, 10)
+		"relief_reel":
+			for z in [-1.03, -.34]:
+				_wheel(c, Vector3(0., 1.39, z))
+			for i in 7:
+				var start := Vector3(0., 1.39, -.99 + i * .09)
+				c.beam(start, start + Vector3.BACK * .081, .33, LIME, .33, 10)
+		"relief_pear":
+			for i in 3:
+				var bud := Vector3((i - 1) * .28, .94, -.64)
+				c.crag(bud, Vector3(.15, .15, .15), FOLIAGE, 7, .49)
+				c.beam(bud, bud + Vector3(.058, .22, 0.), .024, BARK)
+	Salt.add(land, c, at)
+
+
+static func _cradle(land, c, at: Vector3, key: String) -> void:
+	var north := key in ["relief_north", "relief_apron"]
+	var paint := "438e8a" if north else "c16135"
+	for z in [-.94, .94]:
+		var foot := Vector3(0., 0., z)
+		c.slab(foot + Vector3.UP * 1.72, Vector3(.24, 3.62, .25), BARK)
+		c.slab(foot + Vector3.UP * .2, Vector3(.48, .53, .48), SOOT)
+		c.slab(foot + Vector3.UP * 2.1, Vector3(.27, .52, .28), paint)
+		for x in [-.72, .72]:
+			c.beam(foot + Vector3.RIGHT * x, foot + Vector3.UP * 1.47, .082, Salt.TIMBER)
+	c.slab(Vector3(0., 3.33, 0.), Vector3(.38, .24, 2.54), Salt.TIMBER)
+	_wheel(c, Vector3(0., 1.46, 1.18))
+	Salt.add(land, c, at)
+	if key in ["relief_apron", "relief_drop"]:
+		return
+	var end_id := "toll_pier_coal_relief_" + ("apron" if north else "drop")
+	for site in land._world.sites:
+		if site.id != end_id:
+			continue
+		var end := Vector3(site.x, 0., site.z)
+		end.y = land.footing.height(end)
+		var span := end - at
+		var line := Carving.new(key)
+		var center := span * .5 + Vector3.UP * 2.97
+		for z in [-.68, .68]:
+			var start := Vector3(0., 3.42, z)
+			line.rope(start, start + span, .45, .047, LIME)
+			var hook: Vector3 = center + Vector3.BACK * z
+			line.beam(hook - Vector3.RIGHT * .29, hook + Vector3.RIGHT * .29, .105, SOOT)
+			for x in [-.83, .83]:
+				var corner: Vector3 = hook + Vector3(x, -2.14, 0.)
+				line.beam(corner, hook, .04, COPPER)
+				line.beam(corner, corner + Vector3.UP * .8, .054, SOOT)
+			for y in [-1.47, -1.94]:
+				line.slab(hook + Vector3.UP * y, Vector3(1.76, .16, .09), paint)
+		for i in 7:
+			line.slab(center + Vector3((i - 3) * .26, -2.15, 0.), Vector3(.25, .15, 1.47), Salt.TIMBER)
+		_effect(land, line, at, "coal_cradle", 1 if north else 2)
+		return
 
 
 static func _effect(land, shape, at: Vector3, channel: String, choice: int) -> void:

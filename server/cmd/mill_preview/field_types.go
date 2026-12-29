@@ -502,6 +502,7 @@ type fieldFrame struct {
 	CoalKid        int              `json:"coal_kid,omitempty"`
 	CoalBurn       int              `json:"coal_burn,omitempty"`
 	CoalWater      int              `json:"coal_water,omitempty"`
+	CoalCradle     int              `json:"coal_cradle,omitempty"`
 	WinterBerth    string           `json:"winter_berth,omitempty"`
 	Manifest       *manifestView    `json:"manifest,omitempty"`
 	Tern           string           `json:"tern,omitempty"`

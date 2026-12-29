@@ -753,6 +753,9 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		frame.CoalBurn = f.Marks[coalFirst]
 		frame.CoalKid = f.Marks[flockKid]
 		frame.CoalWater = f.Marks[coalWater]
+		if f.secondToll.coal.relief != nil && f.done(coalCradleQuest) {
+			frame.CoalCradle = f.Marks[coalCradle]
+		}
 	}
 	inside := f.wild.Wilderness.inside(pos)
 	dungeon := !inside && pos.X > 150 && pos.X < 400 && !f.inLock() && !f.inBellRun()

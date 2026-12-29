@@ -22,6 +22,7 @@ const (
 )
 
 type coalArrival struct {
+	relief   *coalRelief
 	Choir    coalChoir
 	Sounding coalSounding
 	Yard     coalYard
@@ -100,6 +101,9 @@ func (f *fieldSession) initCoalArrival(dir string) error {
 	if err = f.initSounding(dir); err != nil {
 		return err
 	}
+	if err := f.initCoalRelief(dir); err != nil {
+		return err
+	}
 	return f.initKilnChoir(dir)
 }
 
@@ -147,6 +151,9 @@ func (f *fieldSession) checkCoalArrival() error {
 		return err
 	}
 	if err := f.checkSounding(); err != nil {
+		return err
+	}
+	if err := f.checkCoalRelief(); err != nil {
 		return err
 	}
 	return f.checkChoir()
@@ -255,7 +262,7 @@ func (f *fieldSession) coalBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return f.choirBook(f.sowBook(f.hoistBook(f.flockBook(book))))
+	return f.reliefBook(f.choirBook(f.sowBook(f.hoistBook(f.flockBook(book)))))
 }
 
 func (f *fieldSession) coalCurrent() (int, int) {
@@ -275,6 +282,9 @@ func (f *fieldSession) coalCurrent() (int, int) {
 func (f *fieldSession) coalCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.coal
 	c.Quest, c.Question = d.Coal.Name, site.Name
+	if strings.HasPrefix(site.ID, reliefPrefix) {
+		return f.coalReliefCard(site.ID, c, add)
+	}
 	if strings.HasPrefix(site.ID, choirPrefix) {
 		return f.kilnChoirCard(site, c, add)
 	}
@@ -336,6 +346,10 @@ func (f *fieldSession) coalCard(site fieldSite, c *councilCard, add func(string,
 func (f *fieldSession) coalReply(site, verb string) {
 	d := &f.secondToll.coal
 	f.detourHost = ""
+	if strings.HasPrefix(site, reliefPrefix) {
+		f.reliefReply(site, verb)
+		return
+	}
 	if strings.HasPrefix(site, choirPrefix) {
 		f.kilnChoirReply(site, verb)
 		return
