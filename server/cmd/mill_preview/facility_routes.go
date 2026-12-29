@@ -18,6 +18,9 @@ func (site fieldSite) workshopKind() string {
 
 func (f *fieldSession) workshopSite(site fieldSite) fieldSite {
 	if site.BenchAfter != "" && f.done(site.BenchAfter) {
+		if site.BenchAfter == roofQuest && !f.shelteredBench(site.ID) {
+			return site
+		}
 		site.Kind = site.workshopKind()
 	}
 	return site

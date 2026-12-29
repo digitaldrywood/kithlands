@@ -27,6 +27,7 @@ type reedDrive struct {
 }
 
 type reedCrown struct {
+	Roof                                           reedRoof
 	Drive                                          reedDrive
 	Bait                                           huntBait
 	Jobs                                           []riverJob
@@ -66,6 +67,9 @@ func (f *fieldSession) initReedCrown(dir string) error {
 		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
 		prev = id
 	}
+	q := &d.Roof.Quest
+	q.After, q.Event, q.Goal = d.Jobs[2].Quest.ID, "reed:"+q.ID, 6
+	q.To, q.Objective = d.Roof.Inspect.Site, d.Roof.Inspect.Task
 	return f.mergeRealms(realmLayer{"winterreed", b})
 }
 
@@ -120,7 +124,7 @@ func (f *fieldSession) checkReedCrown() error {
 		return fmt.Errorf("invalid crown reward")
 	}
 	f.economy.Drops.QuestSlots[q.ID] = d.Slot
-	return nil
+	return d.Roof.check(f)
 }
 
 func (f *fieldSession) reedBook(book []questDef) []questDef {
@@ -145,7 +149,7 @@ func (f *fieldSession) reedBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return book
+	return f.roofBook(book)
 }
 
 func (f *fieldSession) rushStep(site string) (int, int) {
@@ -167,6 +171,9 @@ func (f *fieldSession) reedCard(site fieldSite, c *councilCard, add func(string,
 	d := &f.secondToll.reeds
 	i, n := f.rushStep(site.ID)
 	if i < 0 {
+		if f.roofCard(site.ID, c, add) {
+			return c
+		}
 		final := d.Jobs[3]
 		if site.ID != final.Steps[0].Site || !f.done(final.Quest.ID) {
 			return nil
@@ -211,6 +218,10 @@ func (f *fieldSession) reedCard(site fieldSite, c *councilCard, add func(string,
 func (f *fieldSession) reedReply(site, verb string) {
 	d := &f.secondToll.reeds
 	f.detourHost = ""
+	if strings.HasPrefix(verb, "roof:") {
+		f.roofReply(site, verb)
+		return
+	}
 	if verb == baitBuy || verb == baitPack {
 		if d.Bait.arm(f, rushCrown, verb) {
 			q := d.Jobs[3].Quest

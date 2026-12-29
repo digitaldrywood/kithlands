@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z02.32 · A dry place to work
+
+After the level 9 net job, Nelda lets you shelter one workshop. The rigging determines how to trim the mat and which side to tie first. Weavers can splice a tie after a good cut. Old saves and fresh solo and trio pilots cover retries, return, reload, route lookup and crafting. The solo path added 66.9 simulated seconds through a bandage, the trio 65.0 through a ration, including deliberate mistakes. No additional gold or XP. Moved the cooking fire clear of the Glasshouse after the initial route failed. Inspected both earned browser states in docs/proofs/expedition-hospice-YRxkVKi0/hospice.webp and docs/proofs/expedition-sheltered-uL5jmGqc/sheltered.webp. Cold arrival and reload passed. The separate direct trio and continuous Orchard reruns also passed.
+
 ## December 29 · Mac · Prepare impact effects on combat resume
 
 A Mac resuming mid-fight now prepares three effect materials while the arrival screen is up. Headless Ropewalk first-contact script time fell from 8.2–11.1 ms to 3.6–4.3 ms and Sound from 8.1 to 3.5 ms, at about 9 ms extra on arrival. No steady cadence change measured. Flight, combat text and field audio checks passed. Rendered Metal timing remains unverified.

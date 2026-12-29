@@ -2267,6 +2267,11 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			}
 			f.give(f.memoryGift(q.Companion), 1)
 		}
+		if q.ID == roofQuest {
+			item := f.secondToll.reeds.Roof.Outcomes[f.shoalIndex(roofSide)].Item
+			f.give(item, 1)
+			loot = append(loot, f.material(item).Name)
+		}
 		if q.Coda != "" {
 			f.Progress.Message = q.Coda
 		}

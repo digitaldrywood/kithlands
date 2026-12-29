@@ -740,6 +740,9 @@ func (row *journalEntry) via(stop fieldSite) {
 // Keep the local tale above other unpinned contracts, and send navigation
 // through the ferry whenever target and party are on different landmasses.
 func (f *fieldSession) wildFrame(frame *fieldFrame) {
+	if f.done(roofQuest) {
+		frame.HospiceRoof = f.Marks[roofSide]
+	}
 	frame.Basin = f.basinState()
 	frame.Wood = f.woodState()
 	if frame.Wood != nil || f.inShelf(f.anchor()) {

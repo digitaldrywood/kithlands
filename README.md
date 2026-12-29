@@ -32,7 +32,7 @@ At level 3, take the Far Roads ferry and speak to Nim on Sailcloth Quay. Clear t
 
 After fitting the winter key, ask Nim about the missing packet boat. The unlit jetty is on the bank you passed over at level 4. Seat a pair and one other passenger, then cast off. Walk up to the canvas infirmary and check off all three names before going back for the others. At level 9, use the Tern’s winter route to recover the bell weight. Return to Nim to open the last crossing.
 
-At Starfall’s west gate, Nelda needs someone to investigate a bell under the ice. You can start at level 7. At level 9, bring flax if you know Weaving or mend the old net by hand. Bring a party before you sound the hunting horn.
+At Starfall’s west gate, Nelda needs someone to investigate a bell under the ice. You can start at level 7. At level 9, bring flax if you know Weaving or mend the old net by hand. Ask Nelda about the leaking hospice roof after the net is rigged. Read the wind before tying down the mat. You can shelter either the First Aid bench or the cooking fire. Bring a party before you sound the hunting horn.
 
 After Nim’s first job, look for Leora in Hartwood at level 4. The drovers have enough timber for a safer crossing or a pantry. On the Far Roads, if a story asks for a material you cannot gather, follow its patrol count and loot the final body.
 

@@ -4,7 +4,29 @@
     {"id":"rush_link","name":"Reedcutters’ causeway","x":-27,"z":393,"w":7,"d":17,"wild":true,"kind":"road","district":"archive"},
     {"id":"rush_pool","name":"Bellrush Basin","x":-42,"z":375,"w":46,"d":32,"wild":true,"kind":"clearing","district":"archive"}
   ],
+  "roof":{
+    "quest":{"id":"winter_rush_roof","npc":"rush_guide","name":"A dry place to work","level":9,"icon":"crop","description":"Nelda • Anet brought me a stack of bandages this morning. I thought she wanted me to learn how to wrap a cut. Then she wrung them out over my boots. The infirmary and the cook both need a roof. We’ve cut enough reeds for one. Will you help me hang it?","returnNote":"Tell Nelda at Starfall’s west gate which bench you covered.","benefit":"Shelter a permanent workbench or cooking fire. Nelda supplies your first craft."},
+    "inspect":{"site":"toll_pier_rush_lintel","task":"Read the water stains on the hospice lintel, northwest of camp.","line":"Rain blows in from the east. A loose mat lets wind through, so tie its east end first. A dense one will sail away unless you start in the shelter of the west wall.","choices":["Measure the span with Nelda’s cord"]},
+    "cuts":[
+      {"site":"toll_pier_rush_tower","task":"Cut a loose mat at the split bell tower. The wide net let fine stems slip through.","line":"All you have are hollow stalks as thick as your thumb. Hold two rows up to the light. If the gaps line up, rain will come straight through.","choices":["Stagger the second row","Line up the gaps"],"retry":"Light pours through both rows. Lay a stalk across each gap."},
+      {"site":"toll_pier_rush_tower","task":"Cut a dense mat at the split bell tower. The tight net caught the fine reeds.","line":"The thin reeds knit so closely that the smoke from a candle won’t pass through. Leave it like that and a gust will lift the whole frame.","choices":["Pack the seams with mud","Leave vents under the overlaps"],"correct":1,"retry":"The wind lifts the sealed mat like a sail. Let some air out under a flap."}
+    ],
+    "cord":{"site":"toll_pier_rush_mill","task":"Take a tie from the drowned mill wheel. Weavers can splice one at the tower.","line":"A coil of wool lies beside the tarred line. You need a tie that won’t stretch when wet.","choices":["Use the wool","Cut the tarred line"],"correct":1,"retry":"The wet wool stretches a hand’s breadth under the mat. Try the tarred line."},
+    "weave":"Weaving · Trim the mat correctly and splice your own tie here.",
+    "west":{"site":"toll_pier_rush_clinic","task":"Secure the west rail by the infirmary, north of Nelda.","line":"The rail has pulled away from the wall. The only sound timber left is the post below it.","choices":["Loop the tie under the post","Nail the tie to the rail"],"retry":"The nail pulls out of the soft wood. Anchor the tie to the post."},
+    "east":{"site":"toll_pier_rush_stove","task":"Secure the east rail at the cook’s fire, north of Anet, beyond the glasshouse.","line":"Rain streaks the wall behind the fire. Anet’s chalk marks show where the water should spill onto the stones outside.","choices":["Run the edge inside the wall","Carry the edge past the wall"],"correct":1,"retry":"The edge drips on the fire. Take it past the wall."},
+    "first":["Loose mat. Start on the side facing the east wind. Choose a rail at the hospice.","Dense mat. Start in the shelter of the west wall. Choose a rail at the hospice."],
+    "wrong":["The loose mat twists round the west post. Start at the east rail by the fire.","A gust nearly takes you off your feet. Start at the sheltered west post by the infirmary."],
+    "hang":{"site":"toll_pier_rush_lintel","task":"Slide the mat along the crossbeam at the hospice lintel.","line":"Anet needs a dry table to roll bandages. The cook wants a steady flame to dry apples for the road. Both rails hold, but you can only cover one bench.","choices":["West · Open the workbench and take flax","East · Open the cooking fire and take an apple"]},
+    "outcomes":[
+      {"item":"flax","ready":"Anet’s hauling her table outside already. I’ll let the cook use my hearth until we’ve cut another load. Take some flax. You can practise rolling it on the new bench.","benefit":"West infirmary workbench and one flax. Learn First Aid at camp to roll a bandage."},
+      {"item":"apple","ready":"I smelled the apples from here. Anet’s moved her dressings into my room for now. Here, slice this one thin and it’ll dry in no time.","benefit":"East cooking fire and one apple. Learn Cooking at camp to make a trail ration."}
+    ]
+  },
   "sites":[
+    {"id":"toll_pier_rush_lintel","kind":"toll","prop":"Planks","name":"Hospice lintel","wild":true,"x":-6,"z":390},
+    {"id":"toll_pier_rush_clinic","kind":"toll","prop":"Planks","name":"West infirmary bench","workbench_after":"winter_rush_roof","wild":true,"x":-14,"z":395},
+    {"id":"toll_pier_rush_stove","kind":"toll","prop":"Planks","name":"East cooking fire","workbench_after":"winter_rush_roof","workbench_kind":"cook","wild":true,"x":9,"z":387},
     {"id":"rush_guide","kind":"npc","prop":"npc","wild":true,"race":"vara","name":"Nelda, reed cutter","x":-14,"z":401},
     {"id":"toll_pier_rush_tower","kind":"toll","prop":"Planks","name":"Split bell tower","wild":true,"x":-27,"z":385},
     {"id":"toll_pier_rush_mill","kind":"toll","prop":"Planks","name":"Drowned mill wheel","wild":true,"x":-54,"z":384},

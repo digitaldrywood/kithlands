@@ -15,6 +15,7 @@ const VOICES := {
 	"Anvil": ["ff7541", .49, .72],
 }
 var _tern_lights := {}
+var _reeds := preload("res://wild_reed.gd").new()
 var coal_fire: Node3D
 var _sound_bearing: Node3D
 var _sound_cove: Node3D
@@ -417,7 +418,7 @@ func _station(site: Dictionary) -> void:
 		preload("res://wild_pass.gd").place(self, site)
 		return
 	if site.id.begins_with("toll_pier_rush_"):
-		preload("res://wild_reed.gd").place(self, site)
+		_reeds.place(self, site)
 		return
 	if site.id.begins_with("toll_pier_load_"):
 		preload("res://wild_cargo.gd").place(self, site)
@@ -735,6 +736,7 @@ func _sync() -> void:
 		utilities[kind].sync(_progress.get("utility", {}))
 	if is_instance_valid(coal_fire):
 		coal_fire.visible = _progress.get("lamp_lit", false)
+	_reeds.shelter(int(_progress.get("hospice_roof", 0)))
 	for id in _tern_lights:
 		_tern_lights[id].visible = id == _progress.get("tern", "") or id == _progress.get("winter_berth", "")
 	_outposts.still_flames(still_apparatus)

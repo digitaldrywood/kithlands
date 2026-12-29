@@ -146,6 +146,9 @@ func pilotWinterDeliveries(p *pilgrimage, first int, party bool) {
 }
 
 func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
+	return pilotWinterRoute(c, mode, false)
+}
+func pilotWinterRoute(c *campaign, mode string, stopAtReeds bool) *pilgrimage {
 	t := c.t
 	if c.f.hero(c.f.Lineup[c.f.Leader]).ClassID != "oath" {
 		pilotLesson(c)
@@ -190,6 +193,9 @@ func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
 	if reed {
 		p.visit("rime_camp")
 		pilotReedBait(p, mode != "solo", mode != "solo", os.Getenv("KITHLANDS_CROWN_BAIT"))
+	}
+	if stopAtReeds {
+		return p
 	}
 	if reed && os.Getenv("KITHLANDS_FREIGHT") == "1" {
 		p.visit("rime_camp")
