@@ -67,6 +67,10 @@ func pilotSaltArrival(p *pilgrimage, route int) {
 					pierChoice(c, s.Site, key(0))
 					break
 				}
+				note := p.saltDirection(q.ID, s.Site, true, false)
+				if !strings.Contains(note.Description, d.Depths[row].House) || !strings.Contains(note.Description, d.Depths[row].Reach) {
+					c.fail("journal missing evidence")
+				}
 				funds := c.f.Gold
 				switch route {
 				case 1:
@@ -74,14 +78,26 @@ func pilotSaltArrival(p *pilgrimage, route int) {
 					if c.f.Marks[saltSettlement] != 0 || c.f.foe(saltRunner) == nil {
 						c.fail("wrong surname admitted")
 					}
-					pierChoice(c, s.Site, key(row))
+					p.saltDirection(q.ID, d.Rubbing.Site, true, false)
+					p.checkpoint("Proof demanded")
+					c.visit(s.Site)
+					c.turn("reply:toll:" + s.Site + key(row))
+					if c.f.progress(q) != 0 {
+						c.fail("accepted a second guess")
+					}
+					pierChoice(c, d.Rubbing.Site, key(1-row))
+					if c.f.Marks[saltSettlement] != 0 || c.f.progress(q) != 0 {
+						c.fail("blank rubbing admitted")
+					}
+					pierChoice(c, d.Rubbing.Site, key(row))
 				case 2:
+					pierChoice(c, s.Site, key(1-row))
 					pierChoice(c, s.Site, ":pay")
 					c.turn("reply:toll:" + s.Site + ":pay")
 					funds -= d.Fee
 				case 3:
 					cache := j.Steps[1].Site
-					c.visit(s.Site)
+					pierChoice(c, s.Site, key(1-row))
 					wipes := c.wipes
 					c.turn("engage:" + saltRunner)
 					for tick := 0; tick < 220 && c.f.foe(saltRunner) != nil && c.wipes == wipes; tick++ {
@@ -179,6 +195,9 @@ func TestSaltArrivalPoorTraveller(t *testing.T) {
 	if card == nil || len(card.Replies) != 2 || !strings.Contains(card.Clue, fmt.Sprintf(d.Short, d.Fee)) {
 		t.Fatal("poor traveler not shown free alternatives")
 	}
+	if strings.Contains(card.Clue, d.Depths[f.saltDepth()].House) {
+		t.Fatal("runner revealed the answer")
+	}
 	f.reply("reply:toll:" + q.To + ":pay")
 	if f.progress(q) != 0 || f.Gold != d.Fee-1 || f.foe(saltRunner) == nil {
 		t.Fatal("paid without funds")
@@ -229,5 +248,40 @@ func TestSaltReachRecovery(t *testing.T) {
 	pulse(next, fieldCommand{Action: "recovery:reclaim"})
 	if next.departed() || next.ReturningGrace <= 0 {
 		t.Fatal("unprotected return to Saltglass")
+	}
+}
+
+func TestSaltRunnerGlass(t *testing.T) {
+	for _, mode := range []string{"dodge", "block", "hit"} {
+		t.Run(mode, func(t *testing.T) {
+			f, i := patrolWindup(t, saltRunner)
+			f.Progress.XP = f.rules.Levels[9]
+			f.rest(&f.Progress)
+			e := &f.Foes[i]
+			if mode == "dodge" {
+				f.Members[tank] = point{e.AOEX, e.AOEZ - 4}
+			} else if mode == "block" {
+				f.Shield = 4
+			}
+			hp := f.Progress.HP[tank]
+			f.advanceFoe(i, e.Remaining+.01)
+			if mode == "dodge" {
+				if liveBlast(e) || e.Stun <= 0 || f.Progress.HP[tank] != hp {
+					t.Fatal("clean dodge did not cancel the spray")
+				}
+				return
+			}
+			if e.Cast != "Glass spray" || e.Remaining < 2 || f.frame(false).Enemies[i].CastWarning == "" {
+				t.Fatal("missing spray warning", e.fieldCast)
+			}
+			if mode == "block" {
+				f.Members[tank] = point{e.AOEX, e.AOEZ - 4}
+			}
+			hp = f.Progress.HP[tank]
+			f.advanceFoe(i, e.Remaining+.01)
+			if (mode == "hit") != (f.Progress.HP[tank] < hp) {
+				t.Fatal("glass hit outside warning or missed stationary target")
+			}
+		})
 	}
 }

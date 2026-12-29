@@ -15,7 +15,8 @@
   ],
   "blocks":[],
   "patrols":[
-    {"id":"salt_runner","kind":"goblin","name":"The ink runner","livery":"7abdb8","x":-30,"z":685,"to_x":-39,"to_z":685,"level":10,"bonusHP":245,
-     "opener":{"name":"Broken glass","warning":"Move clear of flying glass, then close on the runner.","windup":1.95,"radius":2.1,"reach":8,"recovery":1.9}}
+    {"id":"salt_runner","kind":"goblin","name":"The ink runner","livery":"7abdb8","x":-30,"z":685,"to_x":-39,"to_z":685,"level":10,"bonusHP":245,"aimInside":2.8,
+     "opener":{"name":"Broken glass","cue":"bolt","warning":"Dodge the bottle. A hit or block scatters shards.","windup":2.1,"radius":3.3,"reach":8,"recovery":1.9,"followOnBlock":true},
+     "followUp":{"name":"Glass spray","cue":"scatter","warning":"Step clear of the shards. Spread out to avoid extra cuts.","windup":2.3,"radius":3.2,"impact":4,"crowdPower":3}}
   ]
 }

@@ -22,6 +22,8 @@ const (
 )
 
 type saltArrival struct {
+	Rubbing                                                                     riverStep
+	SeekProof                                                                   string
 	Jobs                                                                        []riverJob
 	Depths                                                                      []struct{ Reading, Reach, House string }
 	Fee                                                                         int
@@ -72,6 +74,9 @@ func (f *fieldSession) checkSaltArrival() error {
 			}
 		}
 	}
+	if r := d.Rubbing; r.Site != d.Jobs[0].Steps[1].Site || len(r.Choices) != len(d.Depths) || r.Line == "" || r.Task == "" || r.Retry == "" || d.SeekProof == "" {
+		return fmt.Errorf("invalid customs rubbing")
+	}
 	rail, cache := f.place(d.Jobs[1].Steps[0].Site), f.place(d.Jobs[1].Steps[1].Site)
 	for _, p := range f.world.Patrols {
 		if p.ID == saltRunner && p.Level == 10 && p.dist(cache.point) < 6 && p.dist(rail.point) > 9 && rail.dist(point{p.ToX, p.ToZ}) > 9 {
@@ -119,8 +124,10 @@ func (f *fieldSession) saltStep(j riverJob, n int) riverStep {
 			s = j.Steps[1]
 			s.Task = d.AfterFight
 		} else if n == 0 {
+			if f.Marks["retry:"+s.Site] > 0 {
+				s = d.Rubbing
+			}
 			s.Correct = f.saltDepth()
-			s.Line += " " + fmt.Sprintf(d.Account, row.House)
 		} else {
 			s.Task = d.Quiet
 		}
@@ -156,6 +163,10 @@ func (f *fieldSession) saltBook(book []questDef) []questDef {
 		} else {
 			s := f.saltStep(j, n)
 			q.To, q.Objective = s.Site, s.Task
+			if q.ID == saltWrit && n == 0 {
+				row := d.Depths[f.saltDepth()]
+				q.Description += " " + fmt.Sprintf(d.Account, row.House) + " " + row.Reach
+			}
 		}
 		book = append(book, q)
 	}
@@ -174,11 +185,23 @@ func (f *fieldSession) saltJob(site string) (*riverJob, int, riverStep) {
 		if site == s.Site {
 			return j, n, s
 		}
+		if q.ID == saltWrit && n == 0 && site == j.Steps[0].Site && s.Site == f.secondToll.salt.Rubbing.Site {
+			rail := j.Steps[0]
+			rail.Line, rail.Task, rail.Choices, rail.Retry = rail.Retry, s.Task, nil, ""
+			return j, n, rail
+		}
 		if q.ID == saltWrit && n == 0 && site == j.Steps[1].Site {
 			return j, n, j.Steps[1]
 		}
 	}
 	return nil, 0, riverStep{}
+}
+
+func (d *saltArrival) retryKey(quest, site string) string {
+	if quest == saltWrit && site == d.Rubbing.Site {
+		return "retry:seal:" + site
+	}
+	return "retry:" + site
 }
 
 func (f *fieldSession) saltCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
@@ -193,13 +216,16 @@ func (f *fieldSession) saltCard(site fieldSite, c *councilCard, add func(string,
 		add("leave", d.Leave)
 		return c
 	}
-	if f.Marks["retry:"+site.ID] != 0 && s.Retry != "" {
+	if f.Marks[d.retryKey(j.Quest.ID, site.ID)] != 0 && s.Retry != "" {
 		c.Question = s.Retry
 	}
 	for i, label := range s.Choices {
 		add(fmt.Sprintf("%d:%d", n, i), label)
 	}
 	if j.Quest.ID == saltWrit && site.ID == j.Steps[0].Site {
+		if len(s.Choices) == 0 {
+			add("proof", d.SeekProof)
+		}
 		if f.Gold >= d.Fee {
 			add("pay", fmt.Sprintf(d.Bribe, d.Fee))
 		} else {
@@ -219,6 +245,10 @@ func (f *fieldSession) saltReply(site, verb string) {
 	q := j.Quest
 	_, suffix, _ := strings.Cut(verb, ":")
 	k, err := strconv.Atoi(suffix)
+	if verb == "proof" {
+		f.Progress.Message = d.Rubbing.Task
+		return
+	}
 	if verb == "leave" {
 		f.Progress.Message = d.Force
 		return
@@ -242,11 +272,11 @@ func (f *fieldSession) saltReply(site, verb string) {
 	} else if q.ID == saltBell && n == 0 {
 		f.Marks[saltRig] = k + 1
 	} else if k != s.Correct {
-		f.questItem("retry:"+site, 1)
+		f.questItem(d.retryKey(q.ID, site), 1)
 		f.Progress.Message = s.Retry
 		return
 	} else if q.ID == saltWrit && n == 0 {
-		if site == j.Steps[0].Site {
+		if site == j.Steps[0].Site || site == d.Rubbing.Site {
 			f.questItem(saltSettlement, 1)
 		} else if f.saltRunnerDown() {
 			f.questItem(saltSettlement, 3)
