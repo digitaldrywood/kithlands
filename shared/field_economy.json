@@ -438,8 +438,8 @@
     {"site":"jetty","landmark":"sedge_boat"}
   ],
   "nodes":{
-    "mint":{"item":"mint","profession":"Herbalism","delay":25},
-    "apiary":{"item":"honey","profession":"Farming","delay":65},
+    "mint":{"item":"mint","profession":"Herbalism","delay":25,"landmark":"camp"},
+    "apiary":{"item":"honey","profession":"Farming","delay":65,"landmark":"honeyhill"},
     "apple":{"item":"apple","profession":"Farming","delay":28},
     "well":{"item":"sage","profession":"Herbalism","delay":26},
     "fern":{"item":"fern","profession":"Herbalism","delay":38},

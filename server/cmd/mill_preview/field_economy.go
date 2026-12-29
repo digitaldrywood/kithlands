@@ -270,9 +270,9 @@ type economyRules struct {
 	WeaveLevels          []int       `json:"weave_levels"`
 	FishingIncome        []struct{ Site, Landmark string }
 	Nodes                map[string]struct {
-		Item, Profession string
-		Seed             string `json:"-"`
-		Delay            float64
+		Item, Profession, Landmark string
+		Seed                       string `json:"-"`
+		Delay                      float64
 	}
 	Professions, Rarities []string
 	Stations              map[string]string
@@ -387,6 +387,12 @@ func (f *fieldSession) initEconomy(dir string) error {
 		}
 	}
 	for id, node := range e.Nodes {
+		if node.Landmark != "" {
+			site, landmark := f.place(id), f.place(node.Landmark)
+			if site.ID == "" || landmark.Name == "" || site.dist(landmark.point) > 15 {
+				return fmt.Errorf("invalid gathering directions at %s", id)
+			}
+		}
 		if !slices.Contains(e.Professions, node.Profession) || f.material(node.Item).ID == "" || node.Delay <= 0 {
 			return fmt.Errorf("invalid gathering node %s", id)
 		}

@@ -349,7 +349,7 @@ func (f *fieldSession) craftBlockReason(r fieldRecipe, station string) string {
 	return strings.Join(hints, " ")
 }
 
-func (f *fieldSession) dressingCrop(id string) string {
+func (f *fieldSession) recipeCrop(id string) string {
 	crop := f.seed(id)
 	if crop.ID == "" || crop.Stock != "" || f.tradeLevel("Farming") < crop.Level {
 		return ""
@@ -361,13 +361,39 @@ func (f *fieldSession) dressingCrop(id string) string {
 		}
 	}
 	if soonest == "" {
-		return "Grow " + crop.Name + " in an empty bed"
+		return "Grow " + crop.Name + " in a bed"
 	}
 	name := f.place(soonest).Name
 	if remaining := f.Beds[soonest].Due - f.Elapsed; remaining > 0 {
 		return fmt.Sprintf("%s · %.0fs", name, math.Ceil(remaining))
 	}
 	return "Harvest · " + name
+}
+
+func (f *fieldSession) recipeHarvest(id string, missing bool) (string, string) {
+	site := f.ingredientSite(id)
+	node, ok := f.economy.Nodes[site.ID]
+	if !ok || !f.hasProfession(node.Profession) {
+		return "", ""
+	}
+	if f.fishingLineReady(site.ID) && site.dist(f.anchor()) <= bedReach && f.mesh.clear(f.anchor(), site.point) {
+		return "", "Second bite · Garden / Fish"
+	}
+	if !missing {
+		return "", ""
+	}
+	if f.Refill[site.ID] > f.Elapsed && site.dist(f.anchor()) <= 12 {
+		return f.harvestHint(site, id, 1), ""
+	}
+	if node.Landmark != "" {
+		return "Gather near " + f.place(node.Landmark).Name, ""
+	}
+	for _, spot := range f.economy.FishingIncome {
+		if spot.Site == site.ID {
+			return "Fish by " + f.place(spot.Landmark).Name, ""
+		}
+	}
+	return "", ""
 }
 
 func (f *fieldSession) planRecipe(r fieldRecipe, sky skyReport) *recipePlan {
@@ -384,18 +410,30 @@ func (f *fieldSession) planRecipe(r fieldRecipe, sky skyReport) *recipePlan {
 		p.Lines = []string{r.Source}
 		return p
 	}
-	var local, sample, crop string
+	var local, sample, crop, harvest, bite string
 	d := f.heritageStory()
+	_, secondary := f.school.Secondary[r.Profession]
+	inVale := secondary && d.ID == "" && slices.ContainsFunc(f.vale, func(area fieldRect) bool { return area.inside(f.anchor()) })
 	for _, id := range slices.Sorted(maps.Keys(r.Needs)) {
-		if d.ID != "" && f.count(id) < r.Needs[id] {
-			node := f.economy.Nodes[hollowNode(d.ID)]
-			if node.Item == id && f.hasProfession(node.Profession) && f.Refill[hollowNode(d.ID)] <= f.Elapsed {
-				local = f.material(id).Name + " · " + d.Detour.Hollow.Name
+		have := f.count(id)
+		if inVale {
+			gather, fish := f.recipeHarvest(id, have < r.Needs[id])
+			if fish != "" {
+				bite = fish
+			}
+			if harvest == "" {
+				harvest = gather
+			}
+			if crop == "" && have < r.Needs[id] {
+				crop = f.recipeCrop(id)
 			}
 		}
-		if have := f.count(id); have < r.Needs[id] {
-			if crop == "" && d.ID == "" && r.Profession == "First Aid" {
-				crop = f.dressingCrop(id)
+		if have < r.Needs[id] {
+			if d.ID != "" {
+				node := f.economy.Nodes[hollowNode(d.ID)]
+				if node.Item == id && f.hasProfession(node.Profession) && f.Refill[hollowNode(d.ID)] <= f.Elapsed {
+					local = f.material(id).Name + " · " + d.Detour.Hollow.Name
+				}
 			}
 			line := fmt.Sprintf("%s   %d/%d", f.material(id).Name, have, r.Needs[id])
 			if progress, next := f.harvestProgress(r, id); progress != "" {
@@ -416,8 +454,10 @@ func (f *fieldSession) planRecipe(r fieldRecipe, sky skyReport) *recipePlan {
 			} else if sample != "" {
 				p.Lines = append(p.Lines, sample)
 			}
-			if crop != "" && len(p.Lines) < 3 {
-				p.Lines = append(p.Lines, crop)
+			for _, hint := range []string{bite, harvest, crop} {
+				if hint != "" && len(p.Lines) < 3 {
+					p.Lines = append(p.Lines, hint)
+				}
 			}
 		}
 		return p
@@ -441,6 +481,9 @@ func (f *fieldSession) planRecipe(r fieldRecipe, sky skyReport) *recipePlan {
 		p.Lines = []string{"Supplies ready", "Return to camp", r.StationName}
 	default:
 		p.Lines = []string{"Supplies ready", r.StationName}
+		if bite != "" {
+			p.Lines = append(p.Lines, bite)
+		}
 	}
 	return p
 }

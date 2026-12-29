@@ -526,3 +526,57 @@ func TestReplacementPreview(t *testing.T) {
 		})
 	}
 }
+
+func TestRecipePracticeSources(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.openSchool()
+	f.warp(f.place("market").point)
+	f.setCount("flax", 0)
+	f.setCount("honey", 0)
+	f.setCount("apple", 0)
+	f.setCount("mint", 0)
+	f.setCount("brook", 0)
+	f.saveTraining("Cooking", tradeTraining{Skill: 26, Cap: 75})
+	f.saveTraining("First Aid", tradeTraining{Skill: 26, Cap: 75})
+	check := func(action string, want ...string) string {
+		t.Helper()
+		v := pulse(f, fieldCommand{Action: action})
+		if v.RecipePlan == nil || len(v.RecipePlan.Lines) > 3 {
+			t.Fatal("invalid plan", v.RecipePlan)
+		}
+		line := strings.Join(v.RecipePlan.Lines, " / ")
+		for _, s := range want {
+			if !strings.Contains(line, s) {
+				t.Fatal("missing", s, line)
+			}
+		}
+		return line
+	}
+	check("recipe-pin:ration", "5g", "Grow Russet apple")
+	check("recipe-pin:honey_wrap", "Flax", "Suncomb honey", "Honeyhill")
+	f.warp(f.place("apiary").point)
+	f.Refill["apiary"] = f.Elapsed + 35
+	check("", "Honeycomb in ")
+	f.Elapsed += 36
+	check("", "Honeyhill")
+	f.give("honey", 1)
+	check("", "7g", "Grow Flax")
+	f.warp(f.place("camp").point)
+	check("recipe-pin:brook_skewer", "8g", "Fish by Kingfisher Camp")
+	use(t, f, "millrace")
+	waitFor(t, f, func() bool { return f.count("brook") > 0 })
+	check("", "Supplies ready", "Second bite")
+	f = reloadOrders(t, f)
+	f.Foes = nil
+	check("", "Second bite")
+	f.warp(f.place("camp").point)
+	if hint := check("recipe-pin:broth", "River mint"); strings.Contains(hint, "Gather near") {
+		t.Fatal("untrained Herbalism", hint)
+	}
+	check("trade:learn:Alchemy", "Gather near Kingfisher Camp")
+	f.warp(f.place("brine_trade").point)
+	if hint := check("", "River mint"); strings.Contains(hint, "Kingfisher Camp") {
+		t.Fatal("out-of-region lead", hint)
+	}
+}

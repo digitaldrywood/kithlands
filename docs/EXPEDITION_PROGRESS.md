@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Cooking and First Aid · show field alternatives
+
+Pinned recipes now distinguish what Bram sells from what the character can gather. Inspected [apples, honey, fishing and the second bite](proofs/expedition-practice-0kQKRUeA/recipes.webp) in the browser. Shortened the apple cue to fit the HUD. TestRecipePracticeSources and the recipe suite passed. A level 4 pilot reached skill 51 in both trades in 249.1 simulated seconds with six gold spent on training, no purchased ingredients and no waiting at depleted nodes. TestPilotWinterLoads returned at level 9 in 1,630.4 simulated seconds after 45 fights. TestPilotVendorRoad returned at level 14 in 3,123.6 seconds after 57 fights without training either profession. Neither recorded a down. Both are automation baselines.
+
 ## December 29 · Ironbound · find the runners before the gates
 
 The marker previously sent the player to a gate before the runner appeared. Track the runner first and switch to the gate during pursuit. The [follow and pin instructions](proofs/expedition-ironbound-ROiWyoEK/pursuit.webp) account for cooldowns and mana. Kest joined through recruitment, completed Shoals, Lightship, Shelf and Haven and reached personal level 20 on a private roster. TestEarnedIronbound passed solo in 161.3 simulated seconds at 12% minimum health and with Auto in 69.3 at 69%. Kest and Fenn route checks, Short Chain and all twelve trio drills passed. The public cap remains 15.
