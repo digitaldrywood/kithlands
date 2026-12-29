@@ -15,12 +15,17 @@ const (
 	choirHoist  = choirPrefix + "hoist"
 	choirReturn = choirPrefix + "return"
 	choirKeeper = "choir_keeper"
+	choirThief  = "choir_snuff"
+	choirLens   = "choir:lens"
+	lensSaved   = 1
+	lensMelted  = 2
 	choirCall   = "choir:call"
 	choirUntil  = "choir:until"
 	choirRoof   = "choir:roof"
 )
 
 type coalChoir struct {
+	Lens    struct{ Item, Lead, Saved, Lost string }
 	cistern *ashCistern
 	Hood    choirHood
 	Trolley slateTrolley
@@ -130,6 +135,9 @@ func (f *fieldSession) checkChoir() error {
 	if len(d.Jobs) == 0 {
 		return nil
 	}
+	if f.material(d.Lens.Item).ID == "" || d.Lens.Lead == "" || d.Lens.Saved == "" || d.Lens.Lost == "" {
+		return fmt.Errorf("missing oil thief lens")
+	}
 	if err := d.Trolley.check(f); err != nil {
 		return err
 	}
@@ -234,6 +242,15 @@ func (f *fieldSession) choirStep(i, n int) riverStep {
 	case 1:
 		if f.choirSupply() == 1 && n < 2 {
 			s = j.Reverse[n]
+		} else if n == 0 {
+			switch f.Marks[choirLens] {
+			case lensSaved:
+				s.Line += " " + d.Lens.Saved
+			case lensMelted:
+				s.Line += " " + d.Lens.Lost
+			default:
+				s.Task += " " + d.Lens.Lead
+			}
 		}
 		if n == 0 && f.Marks[hoodHelp] == 1 {
 			if f.Marks[hoodStandby] == 1 {
@@ -294,6 +311,9 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 				q.Description += " " + f.hoodOffer(d.Hood.Feed)
 			}
 			q.Description += " " + d.Clue[f.choirSupply()]
+			if f.choirSupply() == 0 && f.Marks["accepted:"+q.ID] == 0 && !f.done(q.ID) {
+				q.Description += " " + d.Lens.Lead
+			}
 			q.ReadyLine += " " + d.Report[f.choirSupply()]
 		}
 		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
@@ -538,4 +558,22 @@ func (f *fieldSession) choirDrop(p *lootPile) {
 		p.Items = append(p.Items, f.lootMaterial(d.Prize, 2))
 	}
 	delete(f.Marks, choirCall)
+}
+
+func (f *fieldSession) resolveThiefLens(p *lootPile) {
+	d := &f.secondToll.coal.Choir
+	if f.Marks[choirLens] != 0 || f.choirSupply() != 0 || len(d.Jobs) < 2 {
+		return
+	}
+	q := d.Jobs[1].Quest
+	if q.Level > len(f.rules.Levels) || !f.done(q.After) || f.done(q.ID) || f.Marks["accepted:"+q.ID] == 0 || f.progress(q) > 0 {
+		return
+	}
+	if p == nil {
+		f.questItem(choirLens, lensMelted)
+		f.Progress.Message = d.Lens.Lost
+		return
+	}
+	f.questItem(choirLens, lensSaved)
+	p.Items = append(p.Items, f.lootMaterial(d.Lens.Item, 1))
 }

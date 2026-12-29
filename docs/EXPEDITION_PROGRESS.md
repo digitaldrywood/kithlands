@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Orchard · A reason to close on the Oil Thief
+
+In the private trial, stop the torch before release to recover amber from the body. Releasing the torch destroys it even after retreat. The [lamp conversation](proofs/expedition-amberlens-piWvyDgG/amberlens.webp) reflects either outcome. TestOilThiefSolo, TestThiefLensEligibility and TestEarnedThiefLens passed, including the earned trio’s idle, close and Rook handoff routes. The earned comparison took 13.8 seconds with 211 incoming damage when idle, 6.1 seconds when closing and 3.6 seconds with a handoff. Both active attempts avoided damage. This measures one fight only.
+
 ## December 29 · Saltglass · Resupply on the 15–20 route
 
 The separate trial starts a copy of the earned level 15 trio at Old Mill. Confirmed the journal offer and Far Roads ferry in the browser. At 17, Olin’s [linen order](proofs/expedition-sailcut-AUFyJTJw/sailcut.webp) after the rescue opens one permanent counter. The earned solo run bought supplies for 12 gold and the trio for 34. TestShoalBolts covered untrained, beginning and capped First Aid. TestEarnedShoalBolts passed both routes. Data validation, balance simulation, the plan check and a browser reload passed. The normal cap remains 15. The earlier full run found a wedge spacing regression near Pella. Human route time and the 15–20 release decision remain open.

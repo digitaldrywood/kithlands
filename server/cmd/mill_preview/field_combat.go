@@ -1435,6 +1435,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				}
 			}
 		}
+		if followUp && e.ID == choirThief {
+			f.resolveThiefLens(nil)
+		}
 		f.mintImpact(e, cast, exposed)
 		f.sowImpact(e, cast, center, caught)
 		f.wellImpact(e, cast, caught)

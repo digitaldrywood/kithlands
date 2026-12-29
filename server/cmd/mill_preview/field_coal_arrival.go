@@ -505,6 +505,10 @@ func (f *fieldSession) coalReply(site, verb string) {
 }
 
 func (f *fieldSession) coalDrop(e *foeState, p *lootPile) {
+	if e.ID == choirThief {
+		f.resolveThiefLens(p)
+		return
+	}
 	if e.ID == cisternBoss {
 		f.stopCistern()
 		return

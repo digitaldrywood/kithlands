@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -273,7 +274,7 @@ func TestOilThiefSolo(t *testing.T) {
 				t.Fatal("expected solo founder")
 			}
 			f.openSchool()
-			i, e := f.liveFoe("choir_snuff")
+			i, e := f.liveFoe(choirThief)
 			if e == nil {
 				t.Fatal("missing Oil thief")
 			}
@@ -283,6 +284,10 @@ func TestOilThiefSolo(t *testing.T) {
 			}
 			f.awardXP(f.rules.Levels[e.Level-1] - f.Progress.XP)
 			f.rest(&f.Progress)
+			q := f.secondToll.coal.Choir.Jobs[1].Quest
+			f.questItem("done:"+q.After, 1)
+			f.questItem("accepted:"+q.ID, 1)
+			f.questItem(coalWater, 1)
 			f.warpInFormation(e.add(point{X: -9}))
 			c.v = f.frame(false)
 			start := f.Progress.HP[0]
@@ -294,8 +299,135 @@ func TestOilThiefSolo(t *testing.T) {
 			if c.patrolCasts[patrol.Opener.Name] != 1 || (c.patrolCasts[patrol.FollowUp.Name] == 1) != (hero == "rook:flame") {
 				t.Fatal("unexpected torch sequence", c.patrolCasts)
 			}
+			if f.Marks[choirLens] != lensSaved && hero == "alden:cleave" || f.Marks[choirLens] != lensMelted && hero == "rook:flame" {
+				t.Fatal("incorrect torch outcome", f.Marks[choirLens])
+			}
 			if c.kills != 1 || c.wipes != 0 || e.HP > 0 {
 				t.Fatal("failed to defeat thief")
+			}
+		})
+	}
+}
+
+func TestThiefLensEligibility(t *testing.T) {
+	f, err := testGame(t).newField(trialBandDir(t), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := &f.secondToll.coal.Choir
+	q := d.Jobs[1].Quest
+	e := f.foe(choirThief)
+	f.questItem("done:"+q.After, 1)
+	check := func() {
+		t.Helper()
+		pile := &lootPile{}
+		f.coalDrop(e, pile)
+		if len(pile.Items) != 0 || f.Marks[choirLens] != 0 {
+			t.Fatal("lens outside the east lamp job")
+		}
+	}
+	check()
+	f.questItem("accepted:"+q.ID, 1)
+	f.Marks[coalWater] = 2
+	check()
+	f.Marks[coalWater] = 1
+	f.questItem(q.Event, 1)
+	check()
+	delete(f.Marks, q.Event)
+	f.resolveThiefLens(nil)
+	e.disengage()
+	pile := &lootPile{}
+	f.coalDrop(e, pile)
+	if f.Marks[choirLens] != lensMelted || len(pile.Items) != 0 {
+		t.Fatal("retreat restored melted amber")
+	}
+}
+
+func TestEarnedThiefLens(t *testing.T) {
+	path := os.Getenv("KITHLANDS_LENS_REPLAY")
+	if path == "" {
+		t.Skip("requires a trial east hot lamp save at Pell")
+	}
+	dir := trialBandDir(t)
+	for _, mode := range []string{"idle", "close", "handoff"} {
+		t.Run(mode, func(t *testing.T) {
+			p, save := earnedDrillFrom(t, dir, path, mode)
+			c := p.campaign
+			f := c.f
+			c.pressure = &partyPressure{}
+			c.patrolCasts = map[string]int{}
+			c.patrolStops = map[string]int{}
+			d := f.secondToll.coal.Choir
+			q := d.Jobs[1].Quest
+			if f.Progress.Size != 3 || f.choirSupply() != 0 || f.Marks["accepted:"+q.ID] != 1 || f.progress(q) != 0 {
+				t.Fatal("expected an east lamp trio")
+			}
+			if mode == "handoff" {
+				j := 1
+				c.input(fieldCommand{Leader: &j})
+			}
+			stock := f.count(d.Lens.Item)
+			site := d.Jobs[1].Steps[0].Site
+			c.input(fieldCommand{Go: true, point: f.place(site).point})
+			for i := 0; i < 450 && !c.v.Combat; i++ {
+				c.tick("")
+			}
+			e := f.foe(choirThief)
+			if !c.v.Combat || e == nil || c.v.Target != choirThief {
+				t.Fatal("thief not engaged")
+			}
+			save("spill")
+			start := f.Elapsed
+			i, _ := f.liveFoe(choirThief)
+			opener := f.currentPatrol(i).Opener.Name
+			if mode == "close" {
+				c.input(fieldCommand{Go: true, point: e.point})
+			}
+			for i := 0; i < 480 && c.v.Combat; i++ {
+				if mode == "idle" || mode == "close" && e.Cast == opener {
+					c.tick("")
+				} else {
+					c.fight()
+				}
+			}
+			t.Logf("%s %.1fs, %d hits, %d damage, %d direct heals for %d plus %d passive, casts %v stops %v", mode, f.Elapsed-start, c.pressure.hits, c.pressure.damage, c.pressure.casts, c.pressure.heal, c.pressure.passive, c.patrolCasts, c.patrolStops)
+			if c.kills != 1 || c.downs != 0 || f.count(d.Lens.Item) != stock || mode == "handoff" && c.patrolStops[opener] == 0 {
+				t.Fatal("unexpected resolution")
+			}
+			loot := e.LootID
+			trialCheckpoint(p, dir)
+			save("body")
+			want := lensSaved
+			if mode == "idle" {
+				want = lensMelted
+			}
+			if c.f.Marks[choirLens] != want {
+				t.Fatal("lost lens decision")
+			}
+			duplicate := &lootPile{}
+			c.f.coalDrop(e, duplicate)
+			if len(duplicate.Items) > 0 {
+				t.Fatal("duplicate amber")
+			}
+			if want == lensSaved {
+				if loot == "" {
+					t.Fatal("no corpse")
+				}
+				c.turn("approach-loot:" + loot)
+				for k := 0; k < 80 && c.f.lootWalk != nil; k++ {
+					c.turn("")
+				}
+				c.turn("loot:" + loot + ":all")
+				c.turn("loot:" + loot + ":all")
+				if c.f.count(d.Lens.Item) != stock+1 {
+					c.fail("wrong lens count")
+				}
+			}
+			c.visit(site)
+			save("lamp")
+			pierChoice(c, site, ":0:1")
+			if c.f.progress(q) != 1 {
+				c.fail("lamp blocked")
 			}
 		})
 	}
