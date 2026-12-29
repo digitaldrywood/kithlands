@@ -1,13 +1,21 @@
 {
  "mint":{"name":"The Flooded Mint","x":0,"z":910,"w":153,"d":128},
- "temperGuide":{"name":"The last bar of steel","lead":"Edda left a bar of good steel under the pan. Take the hand who needs the weapon down in the cage. Put the iron in the pan and choose the finish before you pay.","task":"Use the Receiver’s pan southwest of Edda.","reward":"One fitted weapon per crew"},
+ "temperGuide":{"name":"The last bar of steel","lead":"Edda saved the last bar for your crew. Take the cage down and switch to the wearer before you order.","task":"Use the Receiver’s pan southwest of Edda.","reward":"One fitted weapon per crew","refit":"Bring the original weapon. Switch to its owner at the pan.","stamp":"The night shift heard what you did. Bring the twice-struck weapon to the pan for a free mark.","mark":"One reinforcement per rescue, or a name at full strength"},
  "order":{
   "site":"toll_pier_mint_weigh","item":"iron","level":15,
   "name":"The night shift’s last billet","slot":"main_hand","quality":1,"price":160,"finishes":["Fox","Oak"],"haste":"Fox",
   "lead":"The Receiver’s pan southwest of Edda takes one weapon order per crew · %dg + 1 %s.",
   "terms":"One weapon for the crew. Switch leaders to fit someone else.",
   "short":"Leave promised ore in the bag. The mill market sells iron.",
-  "keep":"Keep my gear and gold"
+  "keep":"Keep my gear and gold",
+  "recut":{
+   "name":"The second striking","level":20,"quality":3,"personal":80,"commission":225,"rank":2,
+   "trades":["Blacksmithing","Enchanting"],"stones":["amber","crystal"],
+   "terms":"Same weapon. Keep the finish, upgrades, socket and enchantment.",
+   "missing":"Bring an unpromised amber from Haul or a crystal from Orr.",
+   "watch":[{"mark":"tidal:watchwon","name":"Keelmarked"},{"mark":"choir:rescue-won","name":"Bellmarked"}],
+   "both":"Twinmarked","plain":"Twice-struck"
+  }
  },
  "areas":[
   {"id":"mint_sump","name":"The Receiving Cage","kind":"clearing","district":"mint","x":0,"z":864,"w":28,"d":20,"wild":true},

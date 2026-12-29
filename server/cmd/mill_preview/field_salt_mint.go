@@ -34,7 +34,7 @@ type saltMint struct {
 		ValeStable, YardStable, Cage, Sluices, Return string
 	}
 
-	TemperGuide struct{ Name, Lead, Task, Reward string }
+	TemperGuide struct{ Name, Lead, Task, Reward, Refit, Stamp, Mark string }
 	Order       mintOrder
 	Dispute     mintDispute
 	Mint        struct {
@@ -103,7 +103,7 @@ func (f *fieldSession) inMint(at point) bool { return f.secondToll.mint.Mint.ins
 func (f *fieldSession) checkSaltMint() error {
 	d := &f.secondToll.mint
 	g := d.TemperGuide
-	if slices.Contains([]string{g.Name, g.Lead, g.Task, g.Reward}, "") {
+	if slices.Contains([]string{g.Name, g.Lead, g.Task, g.Reward, g.Refit, g.Stamp, g.Mark}, "") {
 		return fmt.Errorf("missing directions to receiver")
 	}
 	if err := f.checkMintOrder(); err != nil {
@@ -491,6 +491,9 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 	if f.mintOrderOpen() && site.ID == d.Order.Site {
 		return f.mintOrderCard(c, add)
 	}
+	if site.ID == d.Order.Site && (f.mintRecutOpen() || f.mintStampOpen()) {
+		return f.mintRecutCard(c, add)
+	}
 	if f.disputeCard(site.ID, c, add) {
 		return c
 	}
@@ -556,6 +559,10 @@ func (f *fieldSession) mintReply(site, verb string) {
 	d := &f.secondToll.mint
 	if site == d.Order.Site && strings.HasPrefix(verb, "order:") {
 		f.mintOrderReply(verb)
+		return
+	}
+	if site == d.Order.Site && strings.HasPrefix(verb, "recut:") {
+		f.mintRecutReply(verb)
 		return
 	}
 	if strings.HasPrefix(verb, "dispute:") {

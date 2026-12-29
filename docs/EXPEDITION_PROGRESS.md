@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Keep the first weapon · #346
+
+[Compare the order and the free mark](proofs/expedition-recut-SNFsnDLA/recut.webp). The pan shows both immediate and level 20 comparisons. TestTemperDirections passed on two earned returns. TestEarnedMintRecut replayed a crew returning from Haul by boat. Rook saw a loss of one haste at first and a gain of one power after recutting against his level 19 branch. The crew paid 385 gold overall, plus iron and amber. In a separate rescue replay on d95b7e780, Mira looted two crystals from Orr, spent one and reloaded with one more power and two more armor at the cost of one mana per second. TestMintRecutTrades checked both discounts. A combined Twinmarked run is still pending.
+
 ## December 29 · Pell’s chain crew · #346
 
 [At the glass striker](proofs/expedition-rescue-y8jbvDoD/rescue.webp), leave both pipes live to lift the cage. Interrupt, clear the drum or heal the one person hit by Pitch before Roar. A miss lets you retry or switch to a duel. TestEarnedOrrRescue passed on three earned parties with active controls. The preset took 214 damage and healed 201. The configured and handoff saves each took 28 damage. TestOrrRescueNotes passed the shield and patient checks. Replaying the same pilot without changing tactics lost the rescue in an earlier build. This is an optional ending in the level 20 trial.

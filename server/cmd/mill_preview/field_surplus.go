@@ -22,6 +22,9 @@ func (g fieldItem) covers(other fieldItem) bool {
 }
 
 func (f *fieldSession) oneTimeReward(g fieldItem) string {
+	if g.ID == mintWeaponID {
+		return "The Mint takes only one weapon order. Selling it ends all refits."
+	}
 	if g.Heirloom != "" {
 		return "This is a one-time homecoming heirloom."
 	}
