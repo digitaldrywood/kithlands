@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Browser memory · repeat without the audio meter
+
+The same 45c486692 build passed [270 further visits](proofs/expedition-control-YqBjyBpB/travel.csv) using node client/e2e/expedition-travel.mjs 27047 30 --rss. Removing measurement leaves normal game audio enabled. Median renderer RSS moved from 1,402.58 to 1,407.05 MiB across the final two five-lap windows. The last window was 82.11 MiB lower than the metered run, still 354 MiB above the earlier baseline. Tracked GPU assets stayed at 301.04 MiB. Median first frame was 647 ms, maximum 2,698 ms. Neither run identifies the source of the gap.
+
 ## December 29 · Quarry saves · preserve defeated targets
 
 Rare targets lacked base health and a name. Defeating one could save a 0/0 creature and prevent reloading. New targets retain both fields. Loading repairs only a known defeated quarry of matching kind with no active hunt or saved name. TestLegacyQuarryHealth still rejects six invalid records. TestHomelandQuarries and TestResumeHomelandHuntFromCamp passed in all nine homelands. The seven failures reported so far by the older full run passed together in the focused rerun, including both council tests, trade mastery, secondary progression and gallery clearance.
