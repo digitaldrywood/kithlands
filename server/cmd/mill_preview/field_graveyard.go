@@ -386,11 +386,11 @@ func (f *fieldSession) fall() bool {
 
 func (f *fieldSession) canReclaim() bool {
 	r := f.Afterlife
-	return r.Stage == "spirit" && f.anchor().dist(r.point) <= reclaimReach && f.mesh.clear(f.anchor(), r.point)
+	return r != nil && r.Stage == "spirit" && f.anchor().dist(r.point) <= reclaimReach && f.mesh.clear(f.anchor(), r.point)
 }
 
 func (f *fieldSession) bodyApproach() []point {
-	if f.canReclaim() {
+	if f.Afterlife == nil || f.Afterlife.Stage != "spirit" || f.canReclaim() {
 		return nil
 	}
 	body := f.Afterlife.point

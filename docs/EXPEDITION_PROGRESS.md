@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Reject recovery outside spirit form
+
+A scripted wipe tried to query corpse recovery in a session with graveyards disabled and dereferenced an absent afterlife. A living hero now has no corpse route and cannot reclaim. All 21 graveyard checks passed, including release, party recovery, dungeon defeats, cooldowns and possessions. The new encounter pilot explicitly enables graveyards and checks for a fallen state before releasing.
+
 ## December 29 · Repair the Walking Wood progression forecast
 
 The forecast had 30 entries for 31 assignments. It now places wood_dew at projected level 28 after wood_graft. Both failing frontier tests and the Dewheart cases passed. From the private level 20 starting point, the projection spent 52 jobs for 15,768 XP, 12 short of 26 before combat. Required fights supplied 14 XP in the lowest case. Across the full modeled band, the solo quest budget before 30 is still 7,235 XP short and the trio budget 5,380 short. These are forecasts, not played levels. The public cap remains 15.

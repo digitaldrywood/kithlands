@@ -8,6 +8,13 @@ import (
 	"testing"
 )
 
+func TestGraveyardLiving(t *testing.T) {
+	f := fresh(t)
+	if f.canReclaim() || len(f.bodyApproach()) != 0 {
+		t.Fatal("living hero received a corpse route")
+	}
+}
+
 func fallenCompany(t *testing.T) *fieldSession {
 	t.Helper()
 	g := testGame(t)
