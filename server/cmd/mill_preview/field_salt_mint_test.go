@@ -84,11 +84,20 @@ func pilotMintCollar(p *pilgrimage, valve int, boss bool, beforeCollar func()) {
 			}
 			if i == 2 && n == 0 {
 				c.visit(s.Site)
-				if c.f.foe(mintSeizer) != nil && c.f.Marks["mint:roll"] == 0 {
+				if c.f.saltGuardAlive(mintSeizer) && c.f.Marks["mint:roll"] == 0 {
 					c.turn("reply:toll:" + s.Site + ":leave")
-					c.turn("engage:" + mintSeizer)
 					for k := 0; k < 240 && c.f.Marks["mint:roll"] == 0 && c.wipes == wipes; k++ {
-						c.fight()
+						switch {
+						case c.v.Combat:
+							c.fight()
+						case c.f.foe(mintSeizer) == nil || c.f.engaging != "":
+							c.tick("")
+						default:
+							c.turn("engage:" + mintSeizer)
+						}
+					}
+					if c.f.Marks["mint:roll"] == 0 {
+						c.fail("pay seizer still holds the roll")
 					}
 				}
 			}

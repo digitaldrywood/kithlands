@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · What the party survives · #354 and #346
+
+In six TestEarnedCaptainResponses runs with identical earned equipment at Haul, minimum party HP was 79% with active play, 77% at slower cadence, 10% without dodging, 39% without counters and 3% without either. Leaving the party unattended caused a wipe. Check the approach fights before raising boss damage. In the previous full solo matrix 37 of 38 reached the Lightship. Mira Chain tried to lift the wax while the Pay seizer was returning. The same failure reproduced on the updated route with seed 3781122894540328. After the pilot waited for a valid target and fought again, that seed reached 20 in 4534.8 simulated seconds with 79 kills. TestSaltMintReturningSeizer still blocks early access. No player combat rules changed. These are separate runs.
+
 ## December 29 · A berth for the living · #354
 
 At Cod’s End a loaded launch now crosses a navigable reef. Wella needs dry flour. Perren needs a level stretcher. A careful delivery shortens the next dock shift. The tenders can recover either load, and Recall after delivery leaves an empty boat to retrieve. No additional XP. Chrome showed the loaded boat, a soaked hold redirecting to the tender, and the empty return. [Crossing](proofs/expedition-proving-VD5dmgXB/proving.webp) and [charted reef](proofs/expedition-proving-VD5dmgXB/channel.webp). All 83 station positions, both earned loads, recovery, old-save rejoin, the atlas, desktop startup and browser reload passed. Fresh scripted solo and trio runs reached 20 before the final Recall and map patches. Human first-play hours added here remain zero. The regular cap stays at 15.

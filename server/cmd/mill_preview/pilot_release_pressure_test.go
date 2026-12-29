@@ -113,7 +113,51 @@ func releaseFight(t *testing.T, dir, path, id, site string) {
 	}
 }
 
+func TestEarnedCaptainResponses(t *testing.T) {
+	path := os.Getenv("KITHLANDS_CAPTAIN_REPLAY")
+	if path == "" {
+		t.Skip("set KITHLANDS_CAPTAIN_REPLAY to the trio haul save from TestReleasePressure")
+	}
+	dir := trialBandDir(t)
+	for _, mode := range []string{"active", "relaxed", "no-dodge", "no-counters", "ignore-warnings", "idle"} {
+		t.Run(mode, func(t *testing.T) {
+			p, _ := earnedDrillFrom(t, dir, path, mode)
+			c, f := p.campaign, p.f
+			if e := f.foe(lightCaptain); e == nil || e.HP <= 0 || f.Progress.Size != 3 || f.Lineup[2] != "mira" {
+				t.Fatal("expected living captain and a trio with Mira")
+			}
+			c.input(fieldCommand{Order: &fieldOrder{Mode: "party_profiles", Hero: f.Lineup[f.Leader], Switch: "auto"}})
+			c.input(fieldCommand{Formation: "spread"})
+			c.dodgeWarnings = mode != "no-dodge" && mode != "ignore-warnings"
+			c.ignoreCounters = mode == "no-counters" || mode == "ignore-warnings"
+			c.relaxedParty = mode == "relaxed"
+			act := c.haulTurn
+			if c.ignoreCounters {
+				act = c.fight
+			}
+			if mode == "idle" {
+				act = nil
+			}
+			playReleaseFight(c, lightCaptain, f.shoalStep(16, 1).Site, mode, act)
+			if c.pressure.id != lightCaptain || len(c.patrolCasts) == 0 || c.relaxedParty && c.slowTurns == 0 {
+				t.Fatal("missing captain response window")
+			}
+			if c.ignoreCounters && c.counters != 0 {
+				t.Fatal("pilot used a counter despite ignoring warnings")
+			}
+		})
+	}
+}
+
 func runReleaseFight(c *campaign, id, site, mode string) {
+	var act func()
+	if mode == "active" || mode == "active-no-moves" {
+		act = c.haulTurn
+	}
+	playReleaseFight(c, id, site, mode, act)
+}
+
+func playReleaseFight(c *campaign, id, site, mode string, act func()) {
 	t, f := c.t, c.f
 	e := f.foe(id)
 	c.pressure = &partyPressure{}
@@ -126,8 +170,8 @@ func runReleaseFight(c *campaign, id, site, mode string) {
 	}
 	c.turn("engage:" + id)
 	for k := 0; k < 1800 && c.wipes == 0 && (c.kills == 0 || c.v.Combat); k++ {
-		if c.v.Combat && (mode == "active" || mode == "active-no-moves") {
-			c.haulTurn()
+		if c.v.Combat && act != nil {
+			act()
 		} else {
 			c.tick("")
 		}
