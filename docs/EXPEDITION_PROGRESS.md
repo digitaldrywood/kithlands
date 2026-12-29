@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · TR05 · Ferryman’s seal
+
+Tor’s level 12 Enchanting follow-up uses the mark you chose for the ferry. The [recipe and bag action](proofs/expedition-ferryseal-ry9YYWEf/seal.webp) show iron ink, a crystal and the safe no-curse state. TestPilotSeal finished both branches from a level 14 save and lifted a 12-second curse at 66 HP against the Deputy of Seals. TestSealParty checked party targets. Moonrush, profile dispels and bag navigation passed alongside it. This is a follow-up inside an existing trade brief.
+
 ## December 28 · Lanternhook provisions
 
 The old solo Lanternhook pilot left the ferry cook with no provisions and wiped on a returning Tallow snatcher at 213.6 seconds. A faster response to combat warnings also passed, but missed the third fight. TestSaltNight now spends 6 of the 14 gold earned at the berth on four rations from the Court larder. The solo hero ate one before returning to Dory, reached 107 HP and finished without a down. That route also saw two fights, so the test checks restocking and recovery. It does not establish that the ration alone would save the third pull. Enemy stats are unchanged.

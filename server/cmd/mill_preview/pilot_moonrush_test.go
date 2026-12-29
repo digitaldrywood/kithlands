@@ -27,53 +27,7 @@ func TestPilotMoonrush(t *testing.T) {
 	p.visit("camp")
 	pilotAlchemy(c)
 	p.route("market", "buy:mint", "buy:sage", "distillery", "make:brew")
-	l := workshopAssignment(t, p.f, "guild_mireoil")
-	q, ok := p.f.workshopQuest(l)
-	if !ok {
-		p.fail("missing still order")
-	}
-	p.turn("recipe-pin:" + l.unlock.ID)
-	p.acceptQuest(q.ID)
-	proof("accepted")
-	l = workshopAssignment(t, p.f, "guild_mireoil")
-	pilotWorkshopBatch(c, l, q)
-	if p.f.progress(q) != 1 || !p.f.workshopReady(l) {
-		p.fail("no oil")
-	}
-	p.visit(l.Post)
-	card := p.v.Council
-	if card == nil || len(card.Replies) != 2 {
-		p.fail("missing still")
-	}
-	oil := p.f.count(l.pattern.Output)
-	p.turn("reply:" + card.Replies[1].ID)
-	if p.v.Council == nil || !strings.Contains(p.v.Council.Question, l.Discovery.Retry) || p.f.count(l.pattern.Output) != oil || p.f.progress(q) != 1 {
-		p.fail("lost oil on wrong coil")
-	}
-	proof("retry")
-	p.visit(l.Post)
-	card = p.v.Council
-	if card == nil || !strings.Contains(card.Question, l.Discovery.Retry) {
-		p.fail("lost clue")
-	}
-	p.turn("reply:" + card.Replies[0].ID)
-	if p.f.progress(q) != 2 || p.f.count(l.pattern.Output) != oil-1 {
-		p.fail("lid not sealed")
-	}
-	p.visit(l.Source)
-	if p.f.progress(q) != q.Goal {
-		p.fail("did not harvest a fresh sample")
-	}
-	p.visit(q.NPC)
-	if p.f.knowsPattern(l.unlock) {
-		p.fail("premature unlock")
-	}
-	p.claim(q.ID)
-	proof("learned")
-	l = workshopAssignment(t, p.f, "guild_mireoil")
-	if !p.f.knowsPattern(l.unlock) {
-		p.fail("lost recipe")
-	}
+	l, q := pilotDiscovery(t, p, "guild_mireoil", 0, proof)
 	for _, site := range []string{"well", "fern", "moss", "mint", "redcap"} {
 		if p.f.count("dewheart") > 0 {
 			break
@@ -263,4 +217,56 @@ func TestMoonrushDiscovery(t *testing.T) {
 	if f.count(r.Output) != 0 || f.count("blossom") != 1 {
 		t.Fatal("missing reagent consumed stock")
 	}
+}
+
+func pilotDiscovery(t *testing.T, p *pilgrimage, recipe string, answer int, proof func(string)) (*workshopLesson, questDef) {
+	t.Helper()
+	l := workshopAssignment(t, p.f, recipe)
+	q, ok := p.f.workshopQuest(l)
+	if !ok {
+		p.fail("missing discovery order")
+	}
+	p.turn("recipe-pin:" + l.unlock.ID)
+	p.acceptQuest(q.ID)
+	proof("accepted")
+	l = workshopAssignment(t, p.f, recipe)
+	pilotWorkshopBatch(p.campaign, l, q)
+	if p.f.progress(q) != 1 || !p.f.workshopReady(l) {
+		p.fail("missing batch")
+	}
+	p.visit(l.Post)
+	card := p.v.Council
+	if card == nil || len(card.Replies) != 2 {
+		p.fail("missing discovery")
+	}
+	held := p.f.count(l.pattern.Output)
+	p.turn("reply:" + card.Replies[1-answer].ID)
+	if p.v.Council == nil || !strings.Contains(p.v.Council.Question, l.Discovery.Retry) || p.f.count(l.pattern.Output) != held || p.f.progress(q) != 1 {
+		p.fail("lost material on retry")
+	}
+	proof("retry")
+	p.visit(l.Post)
+	card = p.v.Council
+	if card == nil || !strings.Contains(card.Question, l.Discovery.Retry) {
+		p.fail("lost clue")
+	}
+	p.turn("reply:" + card.Replies[answer].ID)
+	if p.f.progress(q) != 2 || p.f.count(l.pattern.Output) != held-1 {
+		p.fail("delivery failed")
+	}
+	p.visit(l.Source)
+	if p.f.progress(q) != q.Goal {
+		p.fail("did not harvest a fresh sample")
+	}
+	p.visit(q.NPC)
+	if p.f.knowsPattern(l.unlock) {
+		p.fail("premature unlock")
+	}
+	p.claim(q.ID)
+	proof("learned")
+	l = workshopAssignment(t, p.f, recipe)
+	if !p.f.knowsPattern(l.unlock) {
+		p.fail("lost recipe")
+	}
+	return l, q
 }

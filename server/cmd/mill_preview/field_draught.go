@@ -10,12 +10,23 @@ import (
 
 func (f *fieldSession) discoverySteps(l *workshopLesson) []string {
 	q := l.Quest
-	for _, prev := range f.workshopLessons.Orders {
-		if prev.Quest.ID == l.Discovery.Prior && prev.Quest.Level < q.Level && prev.pattern.Profession == l.pattern.Profession {
-			return []string{f.place(q.NPC).Name + " · " + q.PartyGuide, "First, " + prev.Quest.Name, fmt.Sprintf("Level %d · %s", q.Level, q.Name)}
+	var prior questDef
+	if l.Discovery.OtherWard != "" {
+		if l.Recipe == f.inkLesson.Recipe {
+			prior = f.inkLesson.Quest
+		}
+	} else {
+		for _, prev := range f.workshopLessons.Orders {
+			if prev.Quest.ID == l.Discovery.Prior && prev.pattern.Profession == l.pattern.Profession {
+				prior = prev.Quest
+				break
+			}
 		}
 	}
-	return nil
+	if prior.ID == "" || prior.ID != l.Discovery.Prior || prior.Level >= q.Level {
+		return nil
+	}
+	return []string{f.place(q.NPC).Name + " · " + q.PartyGuide, "First, " + prior.Name, fmt.Sprintf("Level %d · %s", q.Level, q.Name)}
 }
 
 func (f *fieldSession) bindWorkshopDiscovery(l *workshopLesson) error {
@@ -28,14 +39,19 @@ func (f *fieldSession) bindWorkshopDiscovery(l *workshopLesson) error {
 	r := &f.economy.Recipes[i]
 	m := f.material(r.Output)
 	source := f.economy.Nodes[l.Source]
-	rare := f.economy.Specialties[source.Profession].Rare
+	reagent := f.economy.Specialties[source.Profession].Rare
+	validEffect := m.RestoreMana > 0 && m.RestoreMana <= fieldMaxMana && m.Dispel == ""
+	if d.OtherWard != "" {
+		reagent = l.pattern.Output
+		validEffect = slices.Contains(ailments[:], m.Dispel) && m.RestoreMana == 0
+	}
 	if r.teacher != nil || r.pattern != nil || r.Level <= l.pattern.Level || r.Profession != l.pattern.Profession || r.Station != l.pattern.Station {
 		return fmt.Errorf("invalid discovery teacher for %s", r.ID)
 	}
-	if len(r.Needs) != 2 || r.Needs[source.Item] != 1 || r.Needs[rare] != 1 || !slices.Contains(f.school.Primary[r.Profession], source.Profession) {
+	if len(r.Needs) != 2 || r.Needs[source.Item] != 1 || r.Needs[reagent] != 1 || !slices.Contains(f.school.Primary[r.Profession], source.Profession) {
 		return fmt.Errorf("invalid discovery ingredients for %s", r.ID)
 	}
-	if m.Use == "" || m.RestoreMana <= 0 || m.RestoreMana > fieldMaxMana || m.Value <= 0 || m.Value >= f.material(rare).Value+f.material(source.Item).Value || f.economy.Vendor[m.ID] != 0 {
+	if m.Use == "" || !validEffect || m.Value <= 0 || m.Value >= f.material(reagent).Value+f.material(source.Item).Value || f.economy.Vendor[m.ID] != 0 {
 		return fmt.Errorf("invalid discovery %s", r.ID)
 	}
 	r.Icon = m.Icon
@@ -45,18 +61,29 @@ func (f *fieldSession) bindWorkshopDiscovery(l *workshopLesson) error {
 	return nil
 }
 
-func (f *fieldSession) draughtBlock(m fieldItem, potion fieldSkill) string {
+func (f *fieldSession) instantSupplyBlock(m fieldItem) string {
 	i := f.Leader
 	switch {
-	case i < 0 || i >= f.Progress.Size || f.departed() || f.Progress.HP[i] <= 0 || f.count(m.ID) < 1 || potion.Cooldown <= 0:
+	case i < 0 || i >= f.Progress.Size || f.departed() || f.Progress.HP[i] <= 0 || f.count(m.ID) < 1:
 		return "Unavailable"
 	case f.rider != "":
 		return "Dismount first"
 	case f.channeling(i) || f.gathering != "" || f.helping != "":
 		return "Finish action"
+	}
+	return ""
+}
+
+func (f *fieldSession) draughtBlock(m fieldItem, potion fieldSkill) string {
+	if blocked := f.instantSupplyBlock(m); blocked != "" {
+		return blocked
+	}
+	switch {
+	case potion.Cooldown <= 0:
+		return "Unavailable"
 	case f.Cooldowns[potion.ID] > 0:
 		return fmt.Sprintf("Potion %.0fs", math.Ceil(f.Cooldowns[potion.ID]))
-	case f.Mana[i] >= fieldMaxMana:
+	case f.Mana[f.Leader] >= fieldMaxMana:
 		return "Mana full"
 	}
 	return ""

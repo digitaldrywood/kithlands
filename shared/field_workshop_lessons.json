@@ -2,6 +2,7 @@
   "workshop_lessons":"vale",
   "areas":[], "blocks":[], "patrols":[],
   "sites":[
+    {"id":"order_post_tally","name":"Ferryman’s tally board","kind":"work_order","prop":"treasure","x":-1,"z":-37},
     {"id":"order_post_coil","name":"Loaned copper still","kind":"work_order","prop":"treasure","x":49,"z":58},
     {"id":"order_post_deck","name":"Split boarding ramp","kind":"work_order","prop":"treasure","x":4.5,"z":5.65},
     {"id":"order_post_mill","name":"Eda the miller","kind":"work_order","prop":"npc","model":"Weaver","x":-10,"z":0},
@@ -222,6 +223,46 @@
         "recipe":"brew_moonrush",
         "wrong":"Oil the lower coil",
         "retry":"The water would carry the oil straight into the bottle. Check where the steam escapes."
+      }
+    },
+    {
+      "quest":{
+        "id":"black_tally",
+        "name":"A fare for the dead",
+        "npc":"hermit",
+        "level":12,
+        "icon":"gem",
+        "partyGuide":"Solo · Enchanting 2",
+        "description":"Tor • Someone cut a tally for my brother on the ferry board last night. I buried him six winters ago. Now every time the boat goes by, I feel the rope bite into my hands. Take some iron ink to Pilgrim’s mooring. Follow the light you put there. It’ll show you which mark to strike out.",
+        "objective":"Grind fresh iron ink at the camp workbench. Keep one extra for a seal.",
+        "to":"bench",
+        "goal":3,
+        "gold":21,
+        "xp":55,
+        "readyLine":"I got my fingers straight again. Here, hold the crystal steady. Ink the tally on this face and cut a groove across the back. Next time someone lays a curse on you or a friend, snap it along that line.",
+        "returnNote":"Show Old Tor the fracture in the tally. Keep the Starfall crystal.",
+        "benefit":"Learn Ferryman’s seal · Remove a curse from yourself or a nearby ally in battle.",
+        "coda":"Tor rubs the rope burns on his palms and cuts a second groove to show you."
+      },
+      "recipe":"guild_ironink",
+      "vendor":"market",
+      "shop":"Bram sells iron and sage for ink.",
+      "materials":[{"item":"iron"},{"item":"sage"}],
+      "training":"Return with Enchanting 2. Grind iron ink at the camp workbench to practice.",
+      "replace":"Grind another batch of iron ink at the camp workbench.",
+      "post":"order_post_tally",
+      "direction":"Read the tally board east of Pilgrim’s mooring. The free skiff leaves from Kingfisher.",
+      "clue":"Two marks bear the same name. A red stroke burns beneath the carved oar. The mark under the channel is cold.",
+      "confirm":"Strike the oar tally · 1 iron ink",
+      "result":"The wood splits along the tally. A sliver of Starfall crystal falls out, cracked clean through.",
+      "source":"crystal",
+      "lead":"Mine a fresh Starfall crystal east of Miner Linn to match the broken one.",
+      "discovery":{
+        "prior":"faded_ferry",
+        "recipe":"cut_ferry_seal",
+        "wrong":"Strike the channel tally · 1 iron ink",
+        "otherWard":"Two marks bear the same name. A pale line of light runs along the channel and through the tally below it. The carved oar is dark.",
+        "retry":"The nib catches on bare wood. Follow the light from your rune."
       }
     }
   ]

@@ -2,7 +2,37 @@ package main
 
 import "strconv"
 
+func (f *fieldSession) sealTarget(m fieldItem) (int, string, string) {
+	if blocked := f.instantSupplyBlock(m); blocked != "" {
+		return -1, "", blocked
+	}
+	target, key := f.dispelWithin(f.Leader, []string{m.Dispel}, afflictionDuration)
+	if target < 0 {
+		return -1, "", "No nearby " + m.Dispel
+	}
+	return target, key, ""
+}
+
+func (f *fieldSession) breakSeal(m fieldItem) {
+	target, key, blocked := f.sealTarget(m)
+	if blocked != "" {
+		f.Progress.Message = blocked
+		return
+	}
+	if !f.take(m.ID, 1) {
+		return
+	}
+	delete(f.Cooldowns, key)
+	f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: strconv.Itoa(target), Kind: "ward"})
+	f.Progress.Message = f.hero(f.Lineup[target]).Name + " · " + m.Dispel + " lifted"
+	f.dirty = true
+}
+
 func (f *fieldSession) dispelTarget(i int, kinds []string) (int, string) {
+	return f.dispelWithin(i, kinds, afflictionDuration-1)
+}
+
+func (f *fieldSession) dispelWithin(i int, kinds []string, through float64) (int, string) {
 	best, key, longest := -1, "", 0.0
 	for j, id := range f.Lineup[:f.Progress.Size] {
 		if f.Progress.HP[j] <= 0 || f.Members[i].dist(f.Members[j]) > formationTether {
@@ -11,7 +41,7 @@ func (f *fieldSession) dispelTarget(i int, kinds []string) (int, string) {
 		for _, kind := range kinds {
 			effect := kind + ":" + id
 			left := f.Cooldowns[effect]
-			if left > longest && left <= 11 && f.aidVisible(i, j) {
+			if left > longest && left <= through && f.aidVisible(i, j) {
 				best, key, longest = j, effect, left
 			}
 		}

@@ -14,6 +14,7 @@ import (
 )
 
 type fieldItem struct {
+	Dispel      string `json:"dispel,omitempty"`
 	RestoreMana int    `json:"restore_mana,omitempty"`
 	UseBlock    string `json:"use_block,omitempty"`
 	itemAttributes
@@ -582,7 +583,13 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 					m.QuestSale = f.questSale(m, vendor, claims)
 				}
 			}
-			if m.RestoreMana > 0 {
+			if m.Dispel != "" {
+				target, _, blocked := f.sealTarget(m)
+				m.UseBlock = blocked
+				if target >= 0 {
+					m.Use += " · " + f.hero(f.Lineup[target]).Name
+				}
+			} else if m.RestoreMana > 0 {
 				m.UseBlock = f.draughtBlock(m, f.tacticSkill("potion"))
 			}
 			if m.Use == "Bandage" {

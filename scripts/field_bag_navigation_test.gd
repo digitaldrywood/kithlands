@@ -443,6 +443,16 @@ func _check_battle_supplies() -> void:
 	check(bag.action.disabled and bag.action.text == "Potion 9s", "Show shared potion cooldown")
 	bottle.erase("use_block")
 	bottle.erase("restore_mana")
+	bottle.dispel = "curse"
+	bottle.id = "ferry_seal"
+	bottle.use = "Break curse"
+	bag._detail(bottle)
+	check(not bag.action.disabled and bag.action_id == "consume:ferry_seal", "Break curse in combat")
+	bottle.use_block = "No nearby curse"
+	bag._detail(bottle)
+	check(bag.action.disabled and bag.action.text == "No nearby curse", "Keep seal when healthy")
+	bottle.erase("dispel")
+	bottle.erase("use_block")
 	bottle.use = "Drink"
 	bag._detail(bottle)
 	check(bag.action.disabled and bag.action.text == "In combat", "Keep water out of combat")

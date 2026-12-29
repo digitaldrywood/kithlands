@@ -12,7 +12,7 @@ import (
 type workshopLessons struct{ Orders []workshopLesson }
 
 type workshopLesson struct {
-	Discovery                                                                 *struct{ Prior, Recipe, Wrong, Retry string }
+	Discovery                                                                 *struct{ Prior, Recipe, Wrong, Retry, OtherWard string }
 	unlock                                                                    fieldRecipe
 	Farm                                                                      *farmOrder
 	Recovery                                                                  *struct{ Site, Lead, Clue, Confirm, Item, Wrong, Retry string }
@@ -319,6 +319,11 @@ func (f *fieldSession) workshopCard() *councilCard {
 	card := &councilCard{Quest: q.Name, Name: f.place(l.Post).Name, HeroID: f.Lineup[f.Leader], Clue: l.Clue, Question: warning, Replies: []answer{{ID: q.Event + token, Label: l.Confirm}}}
 	if d := l.Discovery; d != nil {
 		card.Replies = append(card.Replies, answer{ID: q.Event + ":inspect", Label: d.Wrong})
+		if d.OtherWard != "" && f.Marks["ward:"+d.Prior+"_"+card.HeroID] == 2 {
+			card.Clue = d.OtherWard
+			card.Replies[0].Label, card.Replies[1].Label = card.Replies[1].Label, card.Replies[0].Label
+			slices.Reverse(card.Replies)
+		}
 		if f.Marks["retry:"+q.ID] > 0 {
 			card.Question = strings.TrimSpace(d.Retry + " " + warning)
 		}
