@@ -22,6 +22,7 @@ type cisternLoad struct {
 }
 
 type ashCistern struct {
+	Ladder                                                       cisternLadder
 	Quest                                                        questDef
 	Steps                                                        []jobPrompt
 	Loads                                                        []cisternLoad
@@ -32,6 +33,7 @@ type ashCistern struct {
 }
 
 type cisternView struct {
+	Ladder    bool    `json:"ladder"`
 	Cue       string  `json:"cue"`
 	Progress  int     `json:"progress"`
 	Roof      int     `json:"roof"`
@@ -70,6 +72,9 @@ func (f *fieldSession) checkCistern() error {
 	if d == nil {
 		return nil
 	}
+	if err := d.Ladder.check(f, d); err != nil {
+		return err
+	}
 	for _, s := range d.Steps {
 		site := f.place(s.Site)
 		if !s.valid() || s.Task == "" || !strings.HasPrefix(s.Site, choirPrefix) || site.Kind != "toll" || !f.inChoir(site.point) {
@@ -102,11 +107,21 @@ func (f *fieldSession) cisternBook(book []questDef) []questDef {
 	if n := f.progress(q); n >= q.Goal || f.done(q.ID) {
 		q.To, q.Objective = q.NPC, q.ReturnNote
 		q.Coda = d.Loads[f.shoalIndex(choirRoof)].End + " " + d.Reopen
+		if f.Marks[choirLadder] > 0 {
+			q.Coda += " " + d.Ladder.Open
+			q.Description += " " + d.Ladder.Open
+		} else if f.canRigCistern(d) {
+			q.Coda += " " + d.Ladder.Lead
+			q.Description += " " + d.Ladder.Lead
+		}
 		q.ReadyLine += " " + q.Coda
 	} else {
 		q.To, q.Objective = d.Steps[n].Site, d.Steps[n].Task
 		if n >= 1 {
 			q.Description += " " + d.Danger
+			if n == 3 {
+				q.Description += " " + d.Ladder.Lead
+			}
 		}
 	}
 	return append(book, q)
@@ -121,6 +136,9 @@ func (f *fieldSession) cisternParcels() int {
 
 func (f *fieldSession) cisternCard(site string, c *councilCard, add func(string, string)) bool {
 	d := f.secondToll.coal.Choir.cistern
+	if d != nil && f.cisternLadderCard(d, site, c, add) {
+		return true
+	}
 	if d == nil || f.Marks["accepted:"+cisternQuest] == 0 {
 		return false
 	}
@@ -166,6 +184,10 @@ func (f *fieldSession) cisternReply(site, verb string) {
 	if d == nil || verb == "cistern:leave" {
 		return
 	}
+	if strings.HasPrefix(verb, "cistern:ladder:") {
+		f.cisternLadderReply(d, site, verb)
+		return
+	}
 	if f.done(cisternQuest) {
 		if site != d.Steps[0].Site {
 			return
@@ -203,6 +225,9 @@ func (f *fieldSession) cisternReply(site, verb string) {
 		f.Progress.Message = d.Danger
 	case 3:
 		f.Progress.Message = d.Quest.ReturnNote
+		if f.canRigCistern(d) {
+			f.Progress.Message += " " + d.Ladder.Rig
+		}
 	}
 }
 
@@ -264,7 +289,7 @@ func (f *fieldSession) cisternView() *cisternView {
 	if d == nil || !f.inChoir(f.anchor()) {
 		return nil
 	}
-	v := &cisternView{Cue: "idle", Progress: f.progress(d.Quest), Roof: f.Marks[choirRoof], Radius: d.Radius, Occupied: f.grateHeld(d), Vents: f.Marks[cisternVents], Paid: f.done(cisternQuest)}
+	v := &cisternView{Ladder: f.Marks[choirLadder] > 0, Cue: "idle", Progress: f.progress(d.Quest), Roof: f.Marks[choirRoof], Radius: d.Radius, Occupied: f.grateHeld(d), Vents: f.Marks[cisternVents], Paid: f.done(cisternQuest)}
 	if v.Progress >= 3 || v.Paid {
 		v.Cue = "open"
 		return v

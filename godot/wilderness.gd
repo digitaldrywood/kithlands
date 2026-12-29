@@ -16,6 +16,7 @@ const VOICES := {
 }
 var _tern_lights := {}
 var coal_fire: Node3D
+var cistern_ladders := []
 var drain_rim: MeshInstance3D
 var drain_timer: MeshInstance3D
 var rescue_props := []

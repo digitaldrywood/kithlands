@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Ash Cistern · Kest’s chain ladder
+
+In the private level 19 route, a trained Ironbound can rig a [two-way ladder](proofs/expedition-ladder-p48F0CzP/ladder.webp) after rescuing the pickers. The roof order supplies the answer. Pell still pays for the job. TestEarnedCisternLadder timed the return at 26.2 simulated seconds walking or 5.5 seconds rigging and climbing. Checked both roof choices, reload, combat lockout, the ordinary route and handoff. Browser inspection showed the slate wagon clipping the arriving leader. Moved the wagon clear of the landing and rechecked both ends.
+
 ## December 29 · Browser memory · repeat without the audio meter
 
 The same 45c486692 build passed [270 further visits](proofs/expedition-control-YqBjyBpB/travel.csv) using node client/e2e/expedition-travel.mjs 27047 30 --rss. Removing measurement leaves normal game audio enabled. Median renderer RSS moved from 1,402.58 to 1,407.05 MiB across the final two five-lap windows. The last window was 82.11 MiB lower than the metered run, still 354 MiB above the earlier baseline. Tracked GPU assets stayed at 301.04 MiB. Median first frame was 647 ms, maximum 2,698 ms. Neither run identifies the source of the gap.

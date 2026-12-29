@@ -28,6 +28,9 @@ static func _indicator(land, at: Vector3, thickness: float) -> MeshInstance3D:
 
 
 static func refresh(land, state: Dictionary) -> void:
+	for ladder in land.cistern_ladders:
+		if is_instance_valid(ladder):
+			ladder.visible = state.get("ladder", false)
 	if not is_instance_valid(land.drain_rim):
 		return
 	var cue: String = state.get("cue", "idle")
@@ -144,6 +147,7 @@ static func place(land, site: Dictionary) -> void:
 				var a := i * TAU / 16.
 				c.beam(Vector3(cos(a), .12, sin(a)) * 1.32, Vector3(cos(a + .18), 1.13, sin(a + .18)) * 1.32, .042, SOOT)
 		"cart":
+			at.z -= 1.5
 			c.slab(Vector3.UP * .522, Vector3(2.52, .17, 1.34), "824432")
 			for side in [-1., 1.]:
 				for x in [-.81, .81]:
@@ -154,3 +158,31 @@ static func place(land, site: Dictionary) -> void:
 		_:
 			return
 	Salt.add(land, c, at)
+	if key in ["cart", "sled"]:
+		_ladder(land, at + Vector3(1.86, 0., .28), site.id)
+
+
+static func _ladder(land, at: Vector3, id: String) -> void:
+	var c := Carving.new(id + "_ladder")
+	c.slab(Vector3(0., 3.19, -.61), Vector3(1.77, .23, .28), "74412a")
+	for side in [-1., 1.]:
+		var x: float = side * .69
+		c.slab(Vector3(x, 1.55, -.61), Vector3(.19, 3.22, .2), "613a29")
+		for y in [.27, 2.89]:
+			c.slab(Vector3(x, y, -.61), Vector3(.23, .17, .24), SOOT)
+		c.beam(Vector3(x, .04, -1.42), Vector3(x, 1.77, -.61), .09, "754934")
+		c.beam(Vector3(x, 3.23, -.61), Vector3(x, 3.68, -.61), .078, SOOT)
+		c.beam(Vector3(x, 3.51, -.61), Vector3(x, 3.75, -.61), .103, HOT)
+	for x in [-.4, .4]:
+		c.beam(Vector3(x, -.12, .45), Vector3(x, 3.34, -.42), .052, SOOT)
+		c.beam(Vector3(x, 3.34, -.42), Vector3(x, 3.34, -.82), .09, COPPER)
+		c.beam(Vector3(x, 3.34, -.82), Vector3(x, 3.06, -.82), .075, SOOT)
+	for i in 10:
+		var y := .23 + .32 * i
+		var z := .42 - .25 * y
+		c.slab(Vector3(0., y, z), Vector3(.96, .095, .16), BRASS if i % 3 == 0 else COPPER)
+		for x in [-.4, .4]:
+			c.beam(Vector3(x, y - .09, z), Vector3(x, y + .09, z), .083, SLATE[i % 4])
+	var ladder := Salt.add(land, c, at)
+	ladder.visible = false
+	land.cistern_ladders.append(ladder)

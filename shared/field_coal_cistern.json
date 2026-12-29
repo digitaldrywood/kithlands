@@ -15,6 +15,15 @@
   {"id":"choir_siphon","name":"Slag siphon","kind":"slime","level":19,"x":64,"z":1312,"to_x":64,"to_z":1312,"bonusHP":785,"livery":"ca954f"}
  ],
  "cistern":{
+  "ladder":{
+   "landing":"toll_pier_choir_cart","class":"anchor","lesson":"widow_drum",
+   "lead":"After the rescue, an Ironbound trained on the widow’s drum can rig the chain ladder at the stranded wagon. It leads back to Pell.",
+   "rig":"Rig the ladder at the stranded wagon. Set one iron tooth for each worker Pell’s sister carried.",
+   "retry":"The chain slips. Count the workers in the note. The driver has her own line.",
+   "stops":["Set three teeth","Set six teeth"],
+   "open":"The chain ladder links the stranded wagon in Ash Cistern to the roof slate wagon beside Pell. Anyone can climb either way.",
+   "climb":"Climb to %s"
+  },
   "quest":{"id":"coal_cistern","level":19,"npc":"choir_pell","name":"A wet boot in the hamper","icon":"food","xp":394,"gold":24,
    "description":"Pell • My sister always sends down two pies. Today I got a boot in a basket. I know that boot. She ties the lace round her ankle twice so it won’t catch in the spokes. Go see what she’s put inside it.",
    "readyLine":"I asked why she didn’t shout. She said she’d been shouting for an hour. We really must stop running that drum at mealtimes.",

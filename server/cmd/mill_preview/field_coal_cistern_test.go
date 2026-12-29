@@ -24,7 +24,7 @@ func TestAshCistern(t *testing.T) {
 				f.questItem("done:"+id, 1)
 			}
 			f.questItem(choirRoof, 2-i)
-			pilotAshCistern(t, dir, f, "")
+			pilotAshCistern(t, dir, f, "", false)
 		})
 	}
 }
@@ -54,12 +54,12 @@ func TestEarnedAshCistern(t *testing.T) {
 			if f.Marks[choirRoof] != i+1 || !f.done("coal_roof") || f.done(cisternQuest) || len(f.PaidQuests) < 16 {
 				t.Fatal("expected earned roof wagon")
 			}
-			pilotAshCistern(t, dir, f, key)
+			pilotAshCistern(t, dir, f, key, false)
 		})
 	}
 }
 
-func pilotAshCistern(t *testing.T, dir string, f *fieldSession, key string) {
+func pilotAshCistern(t *testing.T, dir string, f *fieldSession, key string, rig bool) {
 	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, dodgeWarnings: true, collectNearby: true}
 	p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "cistern.json"), trialDir: dir}
 	trialCheckpoint(p, dir)
@@ -185,6 +185,9 @@ func pilotAshCistern(t *testing.T, dir string, f *fieldSession, key string) {
 	}
 	act(3, side)
 	save("aftermath")
+	if rig {
+		pilotCisternLadder(p, dir, d, save)
+	}
 	c.visit(q.NPC)
 	c.claim(q.ID)
 	trialCheckpoint(p, dir)
@@ -201,6 +204,9 @@ func pilotAshCistern(t *testing.T, dir string, f *fieldSession, key string) {
 		c.fail("hamper purchase")
 	}
 	t.Logf("Cistern %s time %.1fs walked %.1fm XP %d to %d gold %d", key, c.f.Elapsed-start, c.walked, xp, c.f.Progress.XP, c.f.Gold)
+	if rig {
+		pilotLadderReturn(p, dir, d, save)
+	}
 	if c.v.Level >= 20 {
 		c.acceptQuest("coal_orr")
 	} else {
