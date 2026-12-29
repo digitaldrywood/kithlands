@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Dispel the most injured ally first
+
+All 12 legal origin and healer combinations previously cleansed the longer effect on a full-health caster while an injured ally waited. Each now cleanses the injured member first, then itself after the six-second cooldown. Seals use the same health percentage and duration rule. Reloaded profiles, reserves, response delay, visibility checks, urgent heals, curse protection and Fernwick controls passed in headless tests. These are controlled cases, separate from a field run.
+
 ## December 29 · Follow XP from one hand-in to the next
 
 KITHLANDS_PRESSURE=1 now records [intervals between payouts](proofs/expedition-handins-1mbnlHBz/vendor.csv). On f24511c87 with the timing change, a fresh solo Oathkeeper recorded 46 intervals through Saltglass Sound, 3,498 XP from journal rewards and 4,153 XP total. The scripted trip home ended at level 14 after 3,220.9 simulated seconds with 791.7 seconds of combat, 58 encounters and no downs. The four consecutive hand-ins from salt_names through salt_flask took 145.8 simulated seconds for 328 XP without combat. The last three paid 464 XP without a kill. These intervals include detours. No human hours were measured.

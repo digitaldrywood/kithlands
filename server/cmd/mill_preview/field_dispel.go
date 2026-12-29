@@ -34,16 +34,27 @@ func (f *fieldSession) dispelTarget(i int, kinds []string) (int, string) {
 
 func (f *fieldSession) dispelWithin(i int, kinds []string, through float64) (int, string) {
 	best, key, longest := -1, "", 0.0
+	health, capacity := 0, 0
 	for j, id := range f.Lineup[:f.Progress.Size] {
-		if f.Progress.HP[j] <= 0 || f.Members[i].dist(f.Members[j]) > formationTether {
+		hp := f.Progress.HP[j]
+		if hp <= 0 || f.Members[i].dist(f.Members[j]) > formationTether {
 			continue
 		}
+		var candidate string
+		var duration float64
 		for _, kind := range kinds {
 			effect := kind + ":" + id
-			left := f.Cooldowns[effect]
-			if left > longest && left <= through && f.aidVisible(i, j) {
-				best, key, longest = j, effect, left
+			if left := f.Cooldowns[effect]; left > duration && left <= through {
+				candidate, duration = effect, left
 			}
+		}
+		if candidate == "" || !f.aidVisible(i, j) {
+			continue
+		}
+		maxHP := f.member(f.Progress, j).MaxHP
+		if best < 0 || hp*capacity < health*maxHP || hp*capacity == health*maxHP && duration > longest {
+			best, key, longest = j, candidate, duration
+			health, capacity = hp, maxHP
 		}
 	}
 	return best, key

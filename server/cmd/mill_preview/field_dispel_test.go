@@ -148,3 +148,52 @@ func TestAfflictionHits(t *testing.T) {
 		})
 	}
 }
+
+func TestHealerDispelPairs(t *testing.T) {
+	roster := fresh(t)
+	for _, h := range roster.heroes {
+		for _, option := range h.Classes {
+			if roster.roleOrder(option.Role) != healer {
+				continue
+			}
+			t.Run(h.ID+"-"+option.ID, func(t *testing.T) {
+				f := fresh(t)
+				pulse(f, fieldCommand{Action: "class:" + h.ID + ":" + option.ID})
+				if h.ID == "alden" {
+					f.unlock("rook")
+				} else {
+					f.unlock(h.ID)
+				}
+				i := f.roleIndex(healer)
+				if f.Progress.Size != 2 || i < 0 || f.Lineup[i] != h.ID || f.hero(h.ID).ClassID != option.ID {
+					t.Fatal("missing healer", f.Lineup)
+				}
+				f.awardXP(f.rules.Levels[3])
+				f.rest(&f.Progress)
+				f.warp(f.rules.Spawn)
+				f.Mana[i] = 100
+				j := 1 - i
+				kinds := f.blessings[option.ID].Dispels
+				if len(kinds) != 2 {
+					t.Fatal("missing dispel pair", kinds)
+				}
+				p := f.profilePair(i).Normal
+				p.Dispel, p.Cooldowns, p.Mana = true, "ready", 20
+				setProfile(t, f, i, "normal", p)
+				f = reloadOrders(t, f)
+				f.Progress.HP[j]--
+				first, second := kinds[0]+":"+h.ID, kinds[1]+":"+f.Lineup[j]
+				f.Cooldowns[first], f.Cooldowns[second] = 11, 8
+				f.autoDispel()
+				if f.Cooldowns[second] != 0 || f.Cooldowns[first] != 11 || f.Mana[i] != 92 {
+					t.Fatal("did not help the more injured companion", f.Cooldowns, f.Mana)
+				}
+				f.tickCooldowns(6)
+				f.autoDispel()
+				if f.Cooldowns[first] != 0 || f.Mana[i] != 84 {
+					t.Fatal("missed self cleanse", f.Cooldowns, f.Mana)
+				}
+			})
+		}
+	}
+}
