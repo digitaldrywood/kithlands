@@ -98,6 +98,9 @@ func TestConchReturn(t *testing.T) {
 	if f.count("reed") != reeds+3 || !strings.Contains(f.PaidQuests["conch_whistle"].Loot, "gauge") {
 		t.Fatal("lost or repeated gauge reward")
 	}
+	if card := open("board"); !strings.Contains(card.Clue, "Pearl door (northwest)") || !strings.Contains(card.Clue, "Spiral door (southeast)") || strings.Contains(card.Clue, "Fan door") {
+		t.Fatal("Pip lost the marked doors", card.Clue)
+	}
 	answer("board", 0)
 	f.Studies = map[string]heroStudy{}
 	for i, id := range f.Lineup {
@@ -127,7 +130,21 @@ func TestConchReturn(t *testing.T) {
 		t.Fatal("followed rising bubbles")
 	}
 	answer("plume", 1)
-	answer("eddy", 0)
+	f.journalAction("tracking:off")
+	choice := conchCurrent(f.conchState().Shape, open("eddy"))
+	if choice < 0 {
+		t.Fatal("no matching current")
+	}
+	f.reply("reply:conch:conch_bubbles:conch_eddy:trace:1:0")
+	if f.conchState().Traced != 1 {
+		t.Fatal("an old westward reply advanced the fork")
+	}
+	answer("eddy", (choice+1)%3)
+	f = reloadOrders(t, f)
+	if f.conchState().Traced != 1 || !f.HideObjective || !strings.Contains(open("eddy").Question, "doubles back") {
+		t.Fatal("lost the current after reloading")
+	}
+	answer("eddy", choice)
 	answer("shell", (k+1)%3)
 	if f.conchState().Note != "" {
 		t.Fatal("wrong note unlocked the concert")

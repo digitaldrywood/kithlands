@@ -55,6 +55,15 @@ func pilotConchStart(c *campaign, early bool) (*homelandPilot, int) {
 	}
 	p.finish("conch_whistle")
 	p.offer("conch_bubbles", 2)
+	retry := early && job == "anchor" && !p.hidden
+	if retry {
+		c.turn("tracking:off")
+		p.hidden = true
+	}
+	directions := p.row("conch_bubbles").Description
+	if !strings.Contains(strings.ToLower(directions), sample+" door") || strings.Count(directions, " door (") != 2 {
+		c.fail("missing marked seams in Pip's journal")
+	}
 	p.say(sample, 0)
 	idx := slices.Index([]string{"ring", "triangle", "square"}, c.v.Conch.Shape)
 	if idx < 0 || c.v.Conch.Sample != "conch_"+sample {
@@ -66,14 +75,37 @@ func pilotConchStart(c *campaign, early bool) (*homelandPilot, int) {
 		p.say(sample, idx)
 	}
 	p.say("plume", 1)
-	p.say("eddy", 0)
+	card := p.open("eddy")
+	choice := conchCurrent(c.v.Conch.Shape, card)
+	if choice < 0 || !strings.Contains(card.Clue, c.v.Conch.Shape) || strings.Contains(p.row("conch_bubbles").Description, "Head west") {
+		c.fail("missing fork evidence or premature route")
+	}
+	if retry {
+		c.turn("reply:" + card.Replies[(choice+1)%3].ID)
+		if c.v.Conch.Traced != 1 || c.v.Council == nil || !strings.Contains(c.v.Council.Question, "doubles back") || !c.v.HideObjective {
+			c.fail("wrong current should return to the fork")
+		}
+	}
+	c.turn("reply:" + card.Replies[choice].ID)
+	if c.v.Conch.Traced != 2 || c.v.HideObjective != p.hidden || !strings.Contains(p.row("conch_bubbles").Description, "Head west") {
+		c.fail("missing direction to the concert court")
+	}
 	p.say("shell", idx)
 	if c.v.Conch.Note != []string{"low", "middle", "high"}[idx] {
 		c.fail("wrong tuning note")
 	}
 	p.finish("conch_bubbles")
+	if retry {
+		c.turn("tracking:on")
+		p.hidden = false
+	}
 	p.offer("conch_crabs", 3)
 	return p, idx
+}
+
+func conchCurrent(shape string, card *councilCard) int {
+	label := map[string]string{"ring": "Follow the scales", "triangle": "Follow the beads", "square": "Follow the kelp"}[shape]
+	return slices.IndexFunc(card.Replies, func(a answer) bool { return a.Label == label })
 }
 
 func pilotConchRoute(c *campaign, early bool) {

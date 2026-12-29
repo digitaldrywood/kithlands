@@ -30,9 +30,9 @@
     {"site":"conch_spiral","where":"southeast","line":"A child follows the spiral round and round with her finger. She stops at a hairline crack in the rim."}
   ],
   "bands":[
-    {"name":"Bell air","band":"amber","shape":"ring","note":"low","clue":"The sound settles in your ribs. The broadest curl of the shell is humming."},
-    {"name":"Reef mist","band":"blue","shape":"triangle","note":"middle","clue":"The two outer curls are still. The middle lip quivers under your fingers."},
-    {"name":"Pearl breath","band":"violet","shape":"square","note":"high","clue":"A thin whistle escapes from the smallest curl at the very tip."}
+    {"name":"Bell air","band":"amber","shape":"ring","current":"Follow the scales","note":"low","clue":"The sound settles in your ribs. The broadest curl of the shell is humming."},
+    {"name":"Reef mist","band":"blue","shape":"triangle","current":"Follow the beads","note":"middle","clue":"The two outer curls are still. The middle lip quivers under your fingers."},
+    {"name":"Pearl breath","band":"violet","shape":"square","current":"Follow the kelp","note":"high","clue":"A thin whistle escapes from the smallest curl at the very tip."}
   ],
   "quests":[
     {"id":"conch_whistle","level":1,"xp":12,"item":"reed","quantity":3,"reward":"Pressure gauge on loan",
@@ -43,21 +43,22 @@
     {"id":"conch_bubbles","level":2,"xp":17,"item":"crystal","quantity":2,"reward":"Concert shell’s tuning note",
      "name":"Bubbles Going Down",
      "hook":"I spent half my apprenticeship chasing bubbles to the roof. Today I watched one drop straight past my shoe. Catch one under the gauge at either marked door. I want to know which air line it came from.",
-     "goal":"Take a reading at either marked door. Tidal lore or Alchemy can identify the gas on the spot. The public tank in the Pearl Distillery south of the square has a key for everyone. Follow the sinking bubbles north, then west into the Old Concert Court.",
+     "goal":"Sample either marked door. Read the dial with Tidal lore or Alchemy, or use the public tank south of the vial square. At the plume north of the square, follow the sinking bubbles to the fork. Match the shape on the gauge.",
      "finish":"That shell used to call us in for rehearsal. We’d come up through the floor in a great rush of bubbles. There’s a grate under the north rim. If something’s lodged in it, the whole court will draw air."},
     {"id":"conch_crabs","level":3,"xp":22,"reward":"Quiet houses and a working concert shell",
      "name":"An Audience of Crabs",
      "hook":"I felt a claw close on my pipe when I tried to clear the grate. Two sets of eyes blinked back at me. Play the shell’s own note to draw the first one out. Give the other a chance to show its face before you reach in.",
-     "goal":"Return to the concert shell. Strike the tuning note and sidestep the snapclaw’s rush. Draw out the second with another strike. When both are clear, close the intake grate north of the shell and return to Pip.",
+     "goal":"Return to the concert shell west of the fork, in the Old Concert Court. Strike the tuning note and sidestep the snapclaw’s rush. Draw out the second with another strike. When both are clear, close the intake grate north of the shell and return to Pip.",
      "finish":"Hear that? Just the kettle. My niece stood in the doorway waiting for her house to join in, then finished the song herself. She’d love to hear you try it at the shell."}
   ],
+  "downstream":"Head west to the shell in the Old Concert Court.",
   "inward":"The tip bends inward and disappears through the seam.",
   "outward":"The tip brushes your sleeve. Air is pushing out of this house.",
   "interrupted":"The reed slipped away from the seam. Stay close until it settles.",
   "tank":{"site":"conch_tank","task":"Identify the gas at the Pearl Distillery’s test tank","line":"Pip’s key is pressed into the glass. Bell air carries an amber ring. Reef mist carries a blue triangle. Pearl breath carries a violet square.","hint":"Read the shape as well as the band. The key is stamped on the tank."},
   "trail":[
     {"site":"conch_plume","task":"Inspect the plume north of the vial square","line":"Tiny bubbles cling to the underside of a coral ledge. Larger bubbles drift up towards the surface. One small bubble slips beneath the ledge and drops into a narrow channel.","choices":["Follow the large bubbles up","Watch the small bubble sink"],"correct":1,"hint":"The missing air went down. Check under the ledge."},
-    {"site":"conch_eddy","task":"Follow the channel north to the fork","line":"A drift of scales settles on the eastern lip. To the west, a line of bubbles runs downhill so fast it pulls your reed along.","choices":["Follow the current west","Search beneath the scales"],"hint":"The scales are still. Follow the pull on the reed."}
+    {"site":"conch_eddy","task":"Match the dial at the fork northwest of the plume","line":"Kelp frames a square. Beads tug at three corners. Silver scales swirl in a ring.","choices":["Follow the beads","Follow the kelp","Follow the scales"],"hint":"That doubles back. Match the dial. Three corners make a triangle."}
   ],
   "shell":{"site":"conch_shell","task":"Feel for a tuning note at the shell","line":"Three curls rise from the floor. The broad curl sounds low, the middle one carries a speaking voice and the tip sounds high.","choices":["Low · broad curl","Middle · inner lip","High · narrow tip"],"hint":"Read the part of the shell that vibrates against your hand."},
   "grate":{"site":"conch_grate","task":"Close the grate on the north edge of the court","line":"The snapclaws left a chip of shell under the lower hinge. A silver safety pin hangs above the bolt. The lid won’t sit flat while that chip is there.","choices":["Drive the pin into the raised bolt","Slide the chip out, lower the lid and pin it"],"correct":1,"hint":"The lid must lie flat before the pin goes in."}

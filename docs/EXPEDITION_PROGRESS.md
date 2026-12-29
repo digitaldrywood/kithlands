@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · H06 · follow the gauge
+
+Pip and the journal remember both marked doors. At the [fork below the ledge](proofs/expedition-current-zxKsqLT1/fork.webp), compare the dial with drifting kelp, beads or scales. An incorrect choice stays open after reload. The first version clipped the third choice. Shortened the clue, restored the retry phrase after three text checks failed and checked all three options on Chrome 27095. TestConchEarly, TestConchReturn and TestConchPressure passed afterward, with five fresh origins and a tracking-off retry. The agent also replayed six earlier saves.
+
 ## December 29 · H03 · spend a heal before the hive opens
 
 An active healer can [treat Lyra’s hand](proofs/expedition-keeper-NaahVNFq/lyra.webp) with the learned spell or keep its mana and cooldown. With help Lyra nets the hunter for three seconds. In active controls Springkeeper finished with 33/40 HP instead of 26 and Fen Druid with 36/42 instead of 30. Both took 8.1 seconds. Six fresh TestApiaryEarly routes reached Herbalism. TestApiaryReturn checked invalid casts, party changes and repeated input. In Chrome 27091 checked both prices and used 3 to see the net ready. No changes to XP or ordinary completion.

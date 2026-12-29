@@ -14,17 +14,17 @@ type conchCrab struct {
 	ID string
 	nativeEncounter
 }
-type conchBand struct{ Name, Band, Shape, Note, Clue string }
+type conchBand struct{ Name, Band, Shape, Note, Clue, Current string }
 type conchDef struct {
-	Home                                           string `json:"concert_shell"`
-	Host, Profession, Inward, Outward, Interrupted string
-	Hold                                           float64
-	Doors                                          []struct{ Site, Where, Line string }
-	Crabs                                          []conchCrab
-	Bands                                          []conchBand
-	Quests                                         []homelandJob
-	Tank, Shell, Grate                             jobPrompt
-	Trail                                          []jobPrompt
+	Home                                                       string `json:"concert_shell"`
+	Host, Profession, Inward, Outward, Interrupted, Downstream string
+	Hold                                                       float64
+	Doors                                                      []struct{ Site, Where, Line string }
+	Crabs                                                      []conchCrab
+	Bands                                                      []conchBand
+	Quests                                                     []homelandJob
+	Tank, Shell, Grate                                         jobPrompt
+	Trail                                                      []jobPrompt
 }
 type conchView struct {
 	Tested  int     `json:"tested"`
@@ -57,15 +57,20 @@ func (f *fieldSession) initConch(dir string) error {
 	}
 	ok := func(id string) bool { return strings.HasPrefix(id, "conch_") && f.place(id).Kind == "conch" }
 	h := f.story(d.Home).Habitat
-	if h == nil || h.Motion != "surge" || f.natives == nil || !ok(d.Host) || len(d.Quests) != 3 || len(d.Bands) != 3 || len(d.Doors) != 3 || len(d.Trail) != 2 || len(d.Crabs) != 2 || d.Hold <= 0 || d.Profession == "" || len(d.Shell.Choices) != 3 || !ok(d.Tank.Site) || d.Tank.Line == "" || d.Tank.Hint == "" || d.Tank.Task == "" {
+	if h == nil || h.Motion != "surge" || f.natives == nil || !ok(d.Host) || len(d.Quests) != 3 || len(d.Bands) != 3 || len(d.Doors) != 3 || len(d.Trail) != 2 || len(d.Trail[1].Choices) != len(d.Bands) || d.Downstream == "" || len(d.Crabs) != 2 || d.Hold <= 0 || d.Profession == "" || len(d.Shell.Choices) != 3 || !ok(d.Tank.Site) || d.Tank.Line == "" || d.Tank.Hint == "" || d.Tank.Task == "" {
 		return fmt.Errorf("invalid concert court %q", d.Home)
 	}
+	currents := map[string]bool{}
 	seen := map[string]bool{d.Host: true, d.Tank.Site: true}
 	for i, s := range d.Doors {
 		b, q := d.Bands[i], d.Quests[i]
 		if !ok(s.Site) || s.Where == "" || s.Line == "" || seen[s.Site] || !q.valid("conch") || q.Level != i+1 || seen[q.ID] || b.Name == "" || b.Band == "" || b.Shape == "" || b.Note == "" || b.Clue == "" {
 			return fmt.Errorf("invalid pressure test %q", s.Site)
 		}
+		if b.Current == "" || currents[b.Current] || !slices.Contains(d.Trail[1].Choices, b.Current) {
+			return fmt.Errorf("invalid current %q", b.Current)
+		}
+		currents[b.Current] = true
 		seen[s.Site], seen[q.ID] = true, true
 	}
 	for _, m := range append([]jobPrompt{d.Shell, d.Grate}, d.Trail...) {
@@ -94,7 +99,11 @@ func (f *fieldSession) conchJobs() homelandJobs {
 func (f *fieldSession) conchPin(id string) bool            { return f.conchJobs().canPin(id) }
 func (f *fieldSession) conchHosts(hosts map[string]string) { f.conchJobs().hosts(hosts) }
 func (f *fieldSession) conchCard() *councilCard {
-	c := f.conchJobs().card()
+	j := f.conchJobs()
+	c := j.card()
+	if c != nil && f.detourHost == f.conch.Host && j.next() == &f.conch.Quests[1] && f.Marks["conch_sample"] == 0 {
+		c.Clue += "\n" + f.conchNotes(&f.conch.Quests[1])
+	}
 	if c != nil && f.detourHost == f.conch.Host && f.done("conch_crabs") {
 		d := &f.secondToll.pier.fry
 		c.Question = d.Lead
@@ -176,11 +185,26 @@ func (f *fieldSession) conchNotes(q *homelandJob) string {
 		}
 		return strings.Join(notes, "\n")
 	}
+	if q == &d.Quests[1] && v.Sample == "" {
+		var doors []string
+		for i, door := range d.Doors {
+			if v.Marked&(1<<i) != 0 {
+				doors = append(doors, f.place(door.Site).Name+" ("+door.Where+")")
+			}
+		}
+		if len(doors) > 0 {
+			return "Marked seams · " + strings.Join(doors, " or ")
+		}
+	}
 	if v.Note != "" {
 		return "Tuning note · " + v.Note
 	}
 	if v.Sample != "" {
-		return f.place(v.Sample).Name + " · " + v.Band + " " + v.Shape
+		report := f.place(v.Sample).Name + " · " + v.Band + " " + v.Shape
+		if q == &d.Quests[1] && v.Traced == len(d.Trail) {
+			report += "\n" + d.Downstream + " " + d.Bands[f.conchBandIndex()].Clue
+		}
+		return report
 	}
 	return ""
 }
@@ -251,10 +275,19 @@ func (f *fieldSession) conchTask(q *homelandJob, requested string) jobStep {
 			return m
 		}
 		if v.Traced < len(d.Trail) {
-			return jobStep{jobPrompt: d.Trail[v.Traced], mode: "trace", index: v.Traced}
+			m := jobStep{jobPrompt: d.Trail[v.Traced], mode: "trace", index: v.Traced}
+			if v.Traced == 1 {
+				m.mode = "fork"
+				m.Line += "\n" + f.conchNotes(q)
+				m.Correct = slices.Index(m.Choices, d.Bands[k].Current)
+			}
+			return m
 		}
 		if v.Note == "" {
 			m := jobStep{jobPrompt: d.Shell, mode: "listen"}
+			if requested != d.Shell.Site {
+				m.Task = d.Downstream
+			}
 			m.Line += "\n" + d.Bands[k].Clue
 			m.Correct = k
 			return m
@@ -291,7 +324,7 @@ func (f *fieldSession) conchDetail(row *journalEntry, m jobStep) {
 		row.Action = ""
 	case "mark":
 		row.Progress = fmt.Sprintf("%d / 2 marks", bits.OnesCount(uint(f.Marks["conch_marked"])))
-	case "trace":
+	case "trace", "fork":
 		row.Progress = fmt.Sprintf("%d / 2 currents", m.index)
 	case "hunt", "strike":
 		row.Progress = fmt.Sprintf("%d / 2 snapclaws", m.index)
@@ -318,7 +351,7 @@ func (f *fieldSession) advanceConch(m jobStep, _ int) string {
 		f.questItem("conch_sample", m.index+1)
 	case "identify":
 		f.questItem("conch_identified", 1)
-	case "trace":
+	case "trace", "fork":
 		f.questItem("conch_trace", 1)
 	case "listen":
 		f.questItem("conch_note", 1)
