@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Balance cage and Salt Works mirror
+
+[The live combat warnings in headless Chrome](proofs/expedition-warnings-ga0NwFIw/warnings.webp) identify who needs to move. At the cage the passive trio lost 154 HP before heals, up from 77. Baiting the throw and getting everyone clear broke the shell for 111 damage. Active solo stayed at 56 damage taken. An unguarded first flash at the shutter can now reflect toward a companion. A passive trio took 164 damage against 54 previously. An active trio took none. Solo outcomes stayed the same. TestBalanceCage, TestEarnedBalanceCage, TestHoistOrders, TestSaltWorks and TestShutterReflection passed on the integrated candidate. The full supper run across both regions is still under test.
+
 ## December 29 · Z03.55 · A bowl with two marks
 
 The two roads now meet at Tamsin’s counter. After the shelter and water decisions in either order, players can trace both marks and assign one spare berth. The service choice persists and preserves the kitchens that players opened earlier. TestSupperChoices covered eight combinations. The dedicated earned replay took 189.2 seconds solo and 189.8 with a trio, including a wrong answer and a reload. In Chrome I checked the offer at Tamsin, the sorting bench, the choice and the reopened supper table. The plan checker recognizes 431 briefs. The combined combat and story run remains open.

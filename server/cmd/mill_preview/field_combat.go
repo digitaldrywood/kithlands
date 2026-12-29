@@ -1473,11 +1473,22 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 			e.Status = "Stunned"
 			f.Progress.Message = cast + " dodged • Strike back!"
+			if e.ID == yardClinker {
+				f.dropBallast(e, p.FollowUp, center, radius, true)
+			}
+		} else if opening && e.ID == yardClinker {
+			if exposed > 0 {
+				f.dropBallast(e, p.FollowUp, center, radius, false)
+			}
 		} else if s := p.nextStrike(cast, exposed); s != nil && !ranged && (exposed > 0 || opening && p.Opener.FollowOnBlock && blocked != 0) {
 			if p.Trap != nil && p.Trap.CounterOnBrace {
 				e.BraceSpent = true
 			}
-			f.markCast(e, s.Name, s.Windup, s.Radius, center)
+			if e.ID == worksCrawler {
+				f.reflectShutter(e, center, radius, s)
+			} else {
+				f.markCast(e, s.Name, s.Windup, s.Radius, center)
+			}
 		} else if native != nil {
 			f.finishNative(e, native, cast, caught, damage)
 		} else if rebound && exposed > 0 {

@@ -24,7 +24,8 @@
   "patrols":[
     {"id":"works_pinch","name":"Ice thief","kind":"goblin","x":64,"z":718,"to_x":69,"to_z":718,"level":11,"livery":"7a9bb7","bonusHP":178,"opener":{"name":"Ice pick","warning":"Step clear of the pick before it strikes.","reach":6,"windup":2.2,"radius":2.9,"impact":8,"woundOnHit":true,"recovery":1.5}},
     {"id":"works_gull","name":"Saltwing","kind":"bat","x":71,"z":796,"to_x":75,"to_z":796,"level":12,"livery":"f4c577","bonusHP":205,"opener":{"name":"Salt spray","warning":"Fan out and leave the spray.","reach":6,"windup":2.5,"radius":3,"impact":7,"crowdPower":4,"recovery":1.5}},
-    {"id":"works_gleam","name":"Glass crawler","kind":"slime","x":94,"z":793,"to_x":94,"to_z":798,"level":12,"livery":"bcf8e7","bonusHP":255,"opener":{"name":"Shattered light","warning":"Leave the bright patch before the glass falls.","reach":7,"windup":2.4,"radius":3,"impact":10,"recovery":1.7}}
+    {"id":"works_gleam","name":"Glass crawler","kind":"slime","x":94,"z":793,"to_x":94,"to_z":798,"level":12,"livery":"bcf8e7","bonusHP":255,"opener":{"name":"Shattered light","warning":"Guard or dodge. An unblocked hit flashes back at an ally.","reach":7,"windup":2.4,"radius":3,"impact":10,"recovery":1.7},
+     "followUp":{"name":"Mirror flare","warning":"Move out of the reflected light or interrupt.","windup":2.2,"radius":3.5,"impact":12}}
   ],
   "withdraw":"Leave it for now",
   "payment":"Trade one %s for %s",
@@ -62,7 +63,7 @@
       "resource":"salt_glass","source":"crystal","donate":"Fit one starfall crystal","hint":"Mine crystal south of the lens or use the crew’s stock.",
       "steps":[
         {"site":"toll_pier_works_lens","task":"Examine the lens on the southeast Sun House walk.","line":"A single beam comes through the roof. Two spots dance on the boards below the lens.","choices":["Cover the roof","Remove the split lens"],"correct":1,"retry":"The beam only splits below the lens."},
-        {"site":"toll_pier_works_shutter","task":"Recover a mirror at the southern shutter.","line":"The back plate reflects your whole hand. In the front plate you have seven fingers.","choices":["Take the back plate","Take the front plate"],"retry":"Check your reflection."},
+        {"site":"toll_pier_works_shutter","task":"Recover a mirror at the southern shutter. Guard or dodge the flash to protect the back line.","line":"The back plate reflects your whole hand. In the front plate you have seven fingers.","choices":["Take the back plate","Take the front plate"],"retry":"Check your reflection."},
         {"site":"toll_pier_works_lens","task":"Set the beam to the long nail on the Sun House walk.","line":"The shadow of the new fitting falls just short of the nail. Three wedges lie beside the bracket.","choices":["Level the bracket"]}]},
     {"quest":{"id":"salt_shares","name":"Who eats on a day off","level":13,"npc":"salt_ren","icon":"bag","xp":158,"gold":18,
       "description":"Ren • The hoist keeper only sends down parcels for folk who worked a shift. My sister broke her wrist carrying his salt. Her name came off the roll this morning. Look at the old terms under his winch, then set a place for her.",

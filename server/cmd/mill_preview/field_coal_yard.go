@@ -9,8 +9,13 @@ import (
 )
 
 const yardPrefix = coalPrefix + "yard_"
+const yardClinker = "yard_clinker"
 
 type coalYard struct {
+	Cage struct {
+		Fracture int
+		Crack    string
+	}
 	Tread                        railTread
 	Splice                       benchSplice
 	Muster                       patrolMuster
@@ -87,6 +92,9 @@ func (f *fieldSession) mergeCoalBand(key string, b []byte) error {
 
 func (f *fieldSession) checkCoalYard() error {
 	d := &f.secondToll.coal.Yard
+	if d.Cage.Fracture < 1 || d.Cage.Fracture >= 100 || !strings.Contains(d.Cage.Crack, "%d") {
+		return fmt.Errorf("invalid balance cage")
+	}
 	for i, j := range d.Jobs {
 		if f.place(j.Quest.NPC).Kind != "npc" {
 			return fmt.Errorf("missing hoist crew")
@@ -251,4 +259,22 @@ func (f *fieldSession) hoistReply(site, verb string) {
 		f.give(d.Pay[i], 1)
 		f.Progress.Message += " · " + f.material(d.Pay[i]).Name
 	}
+}
+
+func (f *fieldSession) dropBallast(e *foeState, strike *patrolStrike, center point, radius float64, dodge bool) {
+	d := &f.secondToll.coal.Yard
+	cage := f.place(d.Jobs[3].Steps[1].Site)
+	if strike == nil || cage.dist(center) > radius {
+		return
+	}
+	if !dodge {
+		f.markCast(e, strike.Name, strike.Windup, strike.Radius, cage.point)
+		return
+	}
+	if e.HP < 2 || cage.dist(e.point) > strike.Radius {
+		return
+	}
+	damage := min(e.HP-1, max(1, e.MaxHP*d.Cage.Fracture/100))
+	e.HP -= damage
+	f.Progress.Message = fmt.Sprintf(d.Cage.Crack, damage)
 }

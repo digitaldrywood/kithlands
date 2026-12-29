@@ -1,0 +1,149 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestBalanceCage(t *testing.T) {
+	if fresh(t).foe(yardClinker) != nil {
+		t.Fatal("crab before level 17 band")
+	}
+	f, err := testGame(t).newField(trialBandDir(t), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	i, e := f.liveFoe(yardClinker)
+	if e == nil {
+		t.Fatal("missing clinker crab")
+	}
+	p := f.currentPatrol(i)
+	if p.Opener == nil || p.FollowUp == nil {
+		t.Fatal("missing cage strikes")
+	}
+	d := &f.secondToll.coal.Yard
+	site := f.place(d.Jobs[3].Steps[1].Site)
+	radius := p.Opener.Radius
+	away := point{site.X + radius + 1, site.Z}
+	hp := e.HP
+	f.dropBallast(e, p.FollowUp, away, radius, false)
+	f.dropBallast(e, p.FollowUp, away, radius, true)
+	if e.HP != hp || e.Cast != "" {
+		t.Fatal("throw outside cage triggered ballast")
+	}
+	e.point = point{site.X + p.FollowUp.Radius + 1, site.Z}
+	f.dropBallast(e, p.FollowUp, site.point, radius, true)
+	if e.HP != hp {
+		t.Fatal("distant crab damaged")
+	}
+	e.point = site.point
+	f.dropBallast(e, p.FollowUp, site.point, radius, true)
+	if e.HP != hp-e.MaxHP*d.Cage.Fracture/100 || e.Cast != "" {
+		t.Fatal("missed shell fracture")
+	}
+	e.HP = 2
+	f.dropBallast(e, p.FollowUp, site.point, radius, true)
+	if e.HP != 1 {
+		t.Fatal("ballast bypassed kill credit")
+	}
+	f.dropBallast(e, p.FollowUp, point{site.X + 1, site.Z}, radius, false)
+	if e.Cast != p.FollowUp.Name || e.Remaining != p.FollowUp.Windup || e.AOEX != site.X || e.AOEZ != site.Z {
+		t.Fatal("second warning must center on cage")
+	}
+}
+
+func TestEarnedBalanceCage(t *testing.T) {
+	root := os.Getenv("KITHLANDS_RESERVE_DIR")
+	if root == "" {
+		t.Skip("requires earned solo183.json and trio183.json at the post-Mint handoff")
+	}
+	dir := trialBandDir(t)
+	for side, name := range []string{"solo", "trio"} {
+		t.Run(name, func(t *testing.T) {
+			p, hold := reservePilot(t, filepath.Join(root, name+"183.json"), dir)
+			p.continuous = true
+			orchardApproach(p, side, side+1, false)
+			reserveGear(p, hold)
+			pilotYard(p, dir, false, 3)
+			pierChoice(p.campaign, coalTram, ":out")
+			p.bunk("coal_bay")
+			j := p.f.secondToll.coal.Yard.Jobs[3]
+			p.acceptQuest(j.Quest.ID)
+			pierChoice(p.campaign, j.Steps[0].Site, ":0:0")
+			p.bunk("coal_dorm")
+			if p.f.progress(j.Quest) != 1 || p.v.Level != 17 || p.downs != 0 {
+				t.Fatal("expected level 17 at balance cage")
+			}
+			path := filepath.Join(t.TempDir(), "plate.json")
+			if err := p.f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			modes := []string{"active", "basic"}
+			if side == 1 {
+				modes = append(modes, "handoff")
+			}
+			for _, mode := range modes {
+				t.Run(mode, func(t *testing.T) { checkBalanceCage(t, dir, path, name, mode) })
+			}
+		})
+	}
+}
+
+func checkBalanceCage(t *testing.T, dir, path, name, mode string) {
+	p, save := earnedDrillFrom(t, dir, path, "cage-"+name+"-"+mode)
+	c, f := p.campaign, p.f
+	c.pressure = &partyPressure{}
+	c.patrolStops = map[string]int{}
+	c.patrolCasts = map[string]int{}
+	if mode == "handoff" {
+		rook := 1
+		c.input(fieldCommand{Leader: &rook})
+		if f.Leader != rook || f.Lineup[rook] != "rook" {
+			t.Fatal("missing Rook")
+		}
+	}
+	site := f.place(f.secondToll.coal.Yard.Jobs[3].Steps[1].Site)
+	c.input(fieldCommand{Go: true, point: site.point})
+	for i := 0; i < 450 && !c.v.Combat; i++ {
+		c.tick("")
+	}
+	i, e := f.liveFoe(yardClinker)
+	if !c.v.Combat || e == nil || c.v.Target != e.ID {
+		t.Fatal("missing crab")
+	}
+	save("pull")
+	start := f.Elapsed
+	strike := f.currentPatrol(i)
+	if mode == "basic" {
+		c.tick("engage:" + e.ID)
+	}
+	for i := 0; i < 480 && c.v.Combat; i++ {
+		if mode == "basic" {
+			c.tick("")
+		} else {
+			c.fight()
+		}
+	}
+	t.Logf("%.1fs low %d%% damage %d heals %d minimum mana %.1f casts %v stops %v", f.Elapsed-start, c.low, c.pressure.damage, c.pressure.casts, c.pressure.mana, c.patrolCasts, c.patrolStops)
+	if c.v.Combat || c.patrolCasts[strike.Opener.Name] != 1 {
+		t.Fatal("unresolved opener or fight")
+	}
+	spill := c.patrolCasts[strike.FollowUp.Name]
+	if mode == "basic" {
+		if f.Progress.Size == 1 {
+			if spill != 0 || c.wipes != 1 {
+				t.Fatal("unexpected solo outcome on outer approach")
+			}
+		} else if spill != 1 || c.pressure.casts == 0 || c.kills != 1 || c.downs != 0 {
+			t.Fatal("expected recoverable ballast hit")
+		}
+		return
+	}
+	if spill != 0 || c.kills != 1 || c.downs != 0 {
+		t.Fatal("failed to clear cage")
+	}
+	if mode == "handoff" && c.patrolStops[strike.Opener.Name] != 1 {
+		t.Fatal("missed interrupt")
+	}
+}

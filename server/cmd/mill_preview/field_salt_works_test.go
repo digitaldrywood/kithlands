@@ -187,3 +187,61 @@ func TestSaltWorksAppeal(t *testing.T) {
 		})
 	}
 }
+
+func TestShutterReflection(t *testing.T) {
+	for _, move := range []string{"solo", "guard", "sidestep", "interrupt", "caught", "evade", "reload"} {
+		t.Run(move, func(t *testing.T) {
+			mk := marchingTrio
+			if move == "solo" {
+				mk = fresh
+			}
+			f := mk(t)
+			f.awardXP(f.rules.Levels[11] - f.Progress.XP)
+			f.rest(&f.Progress)
+			i, e := f.liveFoe(worksCrawler)
+			if e == nil {
+				t.Fatal("missing glass crawler")
+			}
+			p := f.currentPatrol(i)
+			f.warp(e.add(point{Z: -3}))
+			f.Members[striker] = e.add(point{X: 2, Z: -7})
+			f.Members[healer] = e.add(point{X: -2, Z: -9})
+			rear := f.Members[healer]
+			f.Target = e.ID
+			f.advanceFoe(i, .05)
+			if !liveBlast(e) || e.Cast != p.Opener.Name || f.frame(false).Enemies[i].CastWarning != p.Opener.Warning {
+				t.Fatal("missing flash warning", e.fieldCast)
+			}
+			switch move {
+			case "guard":
+				f.resolveCast("guard", e)
+			case "sidestep":
+				f.Members[tank].X += e.Radius + .5
+			case "interrupt":
+				f.stopCast(e)
+			}
+			f.advanceFoe(i, e.Remaining+.01)
+			if move != "caught" && move != "evade" && move != "reload" {
+				if liveBlast(e) {
+					t.Fatal("unexpected reflection", e.fieldCast)
+				}
+				return
+			}
+			if move == "reload" {
+				f = reloadOrders(t, f)
+				e = &f.Foes[i]
+			}
+			if !liveBlast(e) || e.Cast != p.FollowUp.Name || f.frame(false).Enemies[i].CastWarning != p.FollowUp.Warning || (point{e.AOEX, e.AOEZ}).dist(rear) > .01 {
+				t.Fatal("missing reflected mark on healer", e.fieldCast, e.AOEX, e.AOEZ, rear)
+			}
+			hp := f.Progress.HP[healer]
+			if move == "evade" {
+				f.Members[healer].Z -= e.Radius + .5
+			}
+			f.advanceFoe(i, e.Remaining+.01)
+			if liveBlast(e) || (f.Progress.HP[healer] < hp) != (move != "evade") {
+				t.Fatal("reflection should hit its mark once", e.fieldCast, f.Progress.HP, hp)
+			}
+		})
+	}
+}

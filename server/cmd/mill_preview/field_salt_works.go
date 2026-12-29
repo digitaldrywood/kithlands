@@ -10,11 +10,12 @@ import (
 )
 
 const (
-	worksPrefix = "toll_pier_works_"
-	worksTable  = worksPrefix + "table"
-	worksEnd    = "salt_shares"
-	worksAppeal = "works:appeal"
-	worksProven = "works:proven"
+	worksPrefix  = "toll_pier_works_"
+	worksTable   = worksPrefix + "table"
+	worksEnd     = "salt_shares"
+	worksCrawler = "works_gleam"
+	worksAppeal  = "works:appeal"
+	worksProven  = "works:proven"
 )
 
 type saltWorks struct {
@@ -292,5 +293,21 @@ func (f *fieldSession) worksReply(site, verb string) {
 	f.Progress.Message = q.ReturnNote
 	if next := n + advance; next < q.Goal {
 		f.Progress.Message = j.Steps[next].Task
+	}
+}
+
+func (f *fieldSession) reflectShutter(e *foeState, flash point, radius float64, flare *patrolStrike) {
+	target, farthest := -1, 0.
+	for i := range f.Progress.Size {
+		at := f.Members[i]
+		if at.dist(flash) <= radius || !f.insideImpact(i, e.point, pursuitRange) {
+			continue
+		}
+		if distance := e.dist(at); distance > farthest {
+			target, farthest = i, distance
+		}
+	}
+	if target >= 0 {
+		f.markCast(e, flare.Name, flare.Windup, flare.Radius, f.Members[target])
 	}
 }
