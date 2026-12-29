@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Z05.27–29 · A bed on the books
+
+Salka’s [bedpost and eventual storefront](proofs/expedition-salka-CMpI4rUl/outcomes.webp) change with the choices at Swallow Row and the Rag Market. The four trial runs took 90.6–96.3 simulated seconds with 824 XP, 49 gold and one fight. The first assignment took 30.3–33.0 seconds and required no kill. An older equipped trio saved before the new chain earned both outcomes in separate runs. Both counters kept their prices after reload and rejected stale purchases.
+
+The old projection left a 203 XP gap after mandatory combat at 21, or 177 with both optional fights. The 235 XP for proving Salka’s residency clears the threshold in all twelve combinations of party size, wolf route and rescue choice. This checks reward accounting only. Across 55 briefs, the two routes reach 22 on turn-ins and lack 328 XP for 23. Before level 30 the shortfall is 14,635 solo and 13,590 in a trio. No level gates changed in the game.
+
 ## December 28 · TR12 · Cooking on the crossing
 
 The private trial’s cooking route raised skill from 6 to 34 and cost 56 gold net. Vintner’s chain stayed equipped for 1,148.8 simulated seconds through the level 20 handoff. On the return, Cooking reached 60 for 23 more gold net. Well fed persisted through reload with 240 seconds remaining. Only the first of two crafts paid the daily spice. The restored Moth Cove save also passed the ferry comparison at 1.8 seconds versus 22.6 on foot, with 597 XP still reserved.

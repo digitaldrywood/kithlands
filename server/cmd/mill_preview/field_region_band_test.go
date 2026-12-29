@@ -19,7 +19,7 @@ type frontierBand struct {
 func frontierBands(t *testing.T) []frontierBand {
 	t.Helper()
 	bands := []frontierBand{
-		{name: "wood", file: "field_walking_wood.json", levels: []int{20, 20, 20, 21, 21, 22, 22, 23, 20, 21, 22, 23, 24, 20, 21, 24, 25, 24, 25, 26, 28, 24, 25, 26, 27, 29}},
+		{name: "wood", file: "field_walking_wood.json", levels: []int{20, 20, 20, 21, 21, 22, 22, 23, 20, 21, 22, 23, 24, 20, 21, 24, 25, 24, 25, 26, 28, 24, 25, 26, 27, 29, 21, 22, 23}},
 		{name: "shelf", file: "field_shelf.json", levels: []int{20, 20, 20, 21, 22, 23, 24, 25, 20, 21, 22, 23, 25, 21, 22, 24, 26, 26, 27, 28, 30, 26, 27, 28, 29, 30}},
 	}
 	for i := range bands {
@@ -32,16 +32,16 @@ func frontierBands(t *testing.T) []frontierBand {
 		if err = json.Unmarshal(raw, &data); err != nil {
 			t.Fatal(err)
 		}
-		if len(data.Jobs) < 17 {
-			t.Fatal("missing regional assignments", b.name)
+		if len(data.Jobs) != len(b.levels) {
+			t.Fatalf("%s has %d assignments and %d forecast levels", b.name, len(data.Jobs), len(b.levels))
 		}
 		prev := ""
-		for k, row := range data.Jobs[:min(len(data.Jobs), len(b.levels))] {
+		for k, row := range data.Jobs {
 			q := row.Quest
 			if !strings.HasPrefix(q.ID, b.name+"_") || q.Level != 20 || q.XP < 1 || q.Gold < 1 {
 				t.Fatal("review trial baseline", q.ID)
 			}
-			branch := k == 8 || k == 13 || k == 17 || k == 21
+			branch := k == 8 || k == 13 || k == 17 || k == 21 || k == 26
 			if branch {
 				prior := 2
 				if b.name == "wood" {
@@ -211,6 +211,72 @@ func TestFrontierBandSupply(t *testing.T) {
 	}
 	if f := fresh(t); len(f.rules.Levels) != 15 {
 		t.Fatal("unexpected live cap")
+	}
+}
+
+func TestFrontierPassageWithoutRepeats(t *testing.T) {
+	dir := frontierBandDir(t)
+	bands := frontierBands(t)
+	for _, party := range []bool{false, true} {
+		for _, iron := range []bool{false, true} {
+			for _, rescue := range []string{"", "shelf_gust", "shelf_squall"} {
+				f, err := testGame(t).newField(dir, "")
+				if err != nil {
+					t.Fatal(err)
+				}
+				if party {
+					f.unlock("rook")
+					f.unlock("mira")
+				}
+				f.awardXP(f.rules.Levels[19] - f.Progress.XP)
+				f.rest(&f.Progress)
+				start := f.Progress.XP
+				claimed := map[string]bool{}
+				fought := map[string]bool{}
+				fight := func(id string) int {
+					e := f.foe(id)
+					if id == "" || fought[id] || e == nil {
+						t.Fatal("inaccessible or repeated fight", id)
+					}
+					fought[id] = true
+					before := f.Progress.XP
+					f.hit(e, 0, 1<<18, "attack")
+					if e.HP != 0 || f.Progress.XP <= before {
+						t.Fatal("missing first kill credit", id)
+					}
+					return f.Progress.XP - before
+				}
+				required, optional, quests := 0, 0, 0
+				for _, q := range frontierRewards(bands, true, party) {
+					if q.Level > 21 {
+						break
+					}
+					if f.activeLevel() < q.Level || claimed[q.ID] || q.After != "" && !claimed[q.After] {
+						t.Fatal("unavailable or repeated quest", q.ID)
+					}
+					switch q.ID {
+					case "wood_hoop":
+						if iron {
+							optional += fight(yardWolf)
+						}
+					case "shelf_sling":
+						if rescue != "" {
+							optional += fight(rescue)
+						}
+					case "shelf_print":
+						required += fight(f.secondToll.shelf.Bell.Guards[f.shelfStep(yardPrint, 3).Site])
+					}
+					credit, _ := f.awardQuestXP(q.Level, q.XP)
+					quests += credit
+					claimed[q.ID] = true
+				}
+				margin := f.Progress.XP - f.rules.Levels[21]
+				t.Logf("L22 party=%d iron=%t rescue=%q quests=%d XP=%d required=%d optional=%d margin=%d", f.Progress.Size, iron, rescue, len(claimed), quests, required, optional, margin)
+				if margin < 0 || f.Progress.XP-start != quests+required+optional {
+					t.Fatal("level 22 requires extra credit")
+				}
+			}
+		}
 	}
 }
 

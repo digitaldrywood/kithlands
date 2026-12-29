@@ -257,6 +257,9 @@ The house cart at Saltglass Reach opens in the private level 20 trial. Wenna’s
 | Z05.24 wood_head | Level 20 after .23, trial only | Restore the rill by balancing the float at the height demanded by the repaired machine. | 265 XP, 18 gold |
 | Z05.25 wood_graft | Level 20 after .24, trial only | Clean a blade and decide whether the school or nursery gets the last living cutting. | 295 XP, 21 gold and two rations or two jars of honey |
 | Z05.26 wood_drawroot | Level 20 after .25, optional group hunt, trial only | Wake the Drawroot with the iron knocker. Use the press or sling during its three attacks. Return the knocker to Linnet. | 680 XP, 33 gold and a choice of Rootkeeper’s Knot variants |
+| Z05.27 wood_register | Level 20 after .02, trial only | Prove Salka lived in Swallow Row. The cottages’ fate changes where you find her bed and what the clerk needs to hear. | 235 XP, 14 gold |
+| Z05.28 wood_thimble | Level 20 after .27, trial only | Follow the loose thread to the spool thief. Interrupt the tightening loop and recover Salka’s thimble. | 278 XP, 17 gold |
+| Z05.29 wood_lodging | Level 20 after .28, trial only | Choose where Salka works for her rent. The linen ward sells bandages, and the crew pantry sells rations and water. Only one opens. | 295 XP, 18 gold and a supply counter |
 
 ### Lantern Shelf · The Blind Quay
 

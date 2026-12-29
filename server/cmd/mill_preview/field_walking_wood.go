@@ -20,6 +20,7 @@ const (
 )
 
 type walkingWood struct {
+	Mender     woodMender
 	Well       rootWell
 	WellCombat wellCombat
 	Roost      westBell
@@ -46,6 +47,7 @@ type woodView struct {
 	woodRidgeView
 	woodGarthView
 	woodRoostView
+	Lodging int  `json:"lodging"`
 	Side    int  `json:"side"`
 	Route   int  `json:"route"`
 	Stage   int  `json:"stage"`
@@ -80,7 +82,7 @@ func (f *fieldSession) initWood(dir string) error {
 		if q.ID != "wood_"+row.key || q.Level != 20 || q.Name == "" || q.XP < 1 || q.Gold < 1 || q.Description == "" || q.ReturnNote == "" || q.Benefit == "" || q.ReadyLine == "" || len(j.Steps) != row.steps || len(j.Reverse) != row.other {
 			return fmt.Errorf("invalid wood job %s", row.key)
 		}
-		if q.ID == "wood_stile" || q.ID == "wood_skep" || q.ID == "wood_shadow" {
+		if q.ID == "wood_stile" || q.ID == "wood_skep" || q.ID == "wood_shadow" || q.ID == "wood_register" {
 			prev = "wood_sills"
 		}
 		if q.ID == "wood_plumb" {
@@ -153,6 +155,9 @@ func (f *fieldSession) checkWood() error {
 	if err := f.checkWellCombat(); err != nil {
 		return err
 	}
+	if err := f.checkMender(); err != nil {
+		return err
+	}
 	return f.checkRoost()
 }
 
@@ -173,6 +178,7 @@ func (f *fieldSession) woodState() *woodView {
 	}
 	d := &f.secondToll.wood
 	v := &woodView{woodYardView: f.yardState(), woodRidgeView: f.ridgeState(), woodGarthView: f.garthState(), woodRoostView: f.westBellState(), Side: f.woodIndex()*2 - 1, Route: f.Marks[woodRoute], Seconds: f.woodSeconds(), Open: f.woodOpen()}
+	v.Lodging = f.woodLodging()
 	switch {
 	case v.Open:
 		v.Stage = 3
@@ -214,6 +220,9 @@ func (f *fieldSession) woodStep(i, n int) riverStep {
 	side, route := f.woodIndex(), f.Marks[woodRoute]
 	j := d.Jobs[i]
 	s := j.Steps[n]
+	if i >= woodRegister {
+		return f.menderStep(i, n)
+	}
 	if i >= 21 {
 		return f.rootStep(i, n, s)
 	}
@@ -282,7 +291,9 @@ func (f *fieldSession) woodBook(book []questDef) []questDef {
 			s := f.woodStep(i, n)
 			q.To, q.Objective = s.Site, s.Task
 		}
-		if i >= 21 {
+		if i >= woodRegister {
+			f.menderText(i, &q)
+		} else if i >= 21 {
 			if i == 24 && f.Marks["wood:graft"] > 0 {
 				q.Coda = d.Well.Ends[f.graftSide()]
 				q.ReadyLine += " " + q.Coda
@@ -414,8 +425,16 @@ func (f *fieldSession) woodDirection(q *journalEntry, pos point) bool {
 func (f *fieldSession) woodCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.wood
 	c.Quest, c.Question = d.Wood.Name, site.Name
+	if f.menderCard(site.ID, c, add) {
+		return c
+	}
 	if i, n, s := f.woodCurrent(site.ID); i >= 0 {
 		c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
+		if i == woodThimble && n == 1 && !f.briarDenClear() {
+			c.Clue = d.Mender.Wait
+			add("leave", d.Leave)
+			return c
+		}
 		if f.Marks["retry:"+site.ID] > 0 && s.Retry != "" {
 			c.Question = s.Retry
 		}
@@ -439,6 +458,10 @@ func (f *fieldSession) woodCard(site fieldSite, c *councilCard, add func(string,
 
 func (f *fieldSession) woodReply(site, verb string) {
 	f.detourHost = ""
+	if strings.HasPrefix(verb, "buy:") {
+		f.menderBuy(site, verb)
+		return
+	}
 	if verb == "cross" {
 		if dest, _ := f.woodCross(site); dest != "" {
 			f.warpInFormation(f.place(dest).point)
@@ -457,7 +480,11 @@ func (f *fieldSession) woodReply(site, verb string) {
 			continue
 		}
 		f.dirty = true
-		if i >= 21 {
+		if i >= woodRegister {
+			if !f.menderWork(i, n, k, s) {
+				return
+			}
+		} else if i >= 21 {
 			if !f.rootWork(i, n, k, s) {
 				return
 			}

@@ -25,6 +25,7 @@ var _canopy: MeshInstance3D
 var _goods := {}
 var _bell: MeshInstance3D
 var _baffles := {}
+var _stalls := {}
 
 
 func _house(land, side: int, ridge := false) -> void:
@@ -103,6 +104,8 @@ func refresh(state: Dictionary) -> void:
 	var access: int = -int(state.side) if moved else int(state.side)
 	if is_instance_valid(_bell):
 		_bell.rotation.z = .39 if state.get("alarm", false) else -.13 if state.get("hush", false) else 0.
+	for i in _stalls:
+		_stalls[i].visible = state.get("lodging", 0) == i
 	for i in _baffles:
 		_baffles[i].visible = state.get("baffle", 0) == i
 	if is_instance_valid(_smoke):
@@ -143,6 +146,10 @@ func place(land, site: Dictionary) -> void:
 	var c := Carving.new(site.id)
 	var at := position_for(site)
 	at.y = land.footing.height(at)
+	if key in ["floodmark", "seedbed", "docket", "spool", "den", "lease", "clinic", "pantry"]:
+		_lodging(c, key, land, at)
+		Salt.add(land, c, at)
+		return
 	if key in ["winchlift", "basketlift", "tally", "plug", "spill", "basketry", "label", "head", "inlet", "rill", "knife", "twig", "stool", "striker"]:
 		_well(c, key)
 		Salt.add(land, c, at)
@@ -492,3 +499,86 @@ func _well(c: Carving, key: String) -> void:
 					var top := Vector3(.16 * (i - 2), 1.47 + .13 * (i % 3), .08 * i)
 					c.beam(Vector3.UP * .85, top, .043, OAK)
 					c.crag(top, Vector3(.19, .13, .14), FOLIAGE)
+
+
+func _lodging(c: Carving, key: String, land, at: Vector3) -> void:
+	match key:
+		"clinic", "pantry":
+			var clinic := key == "clinic"
+			var dye := "2b7475" if clinic else "963e27"
+			for x in [-1.46, 1.46]:
+				c.slab(Vector3(x, 1.18, 0.), Vector3(.16, 2.68, .19), BARK)
+				c.beam(Vector3(x, 1.48, 0.), Vector3(.68 * x, 2.26, 0.), .071, OAK)
+			for i in 10:
+				var x := .34 * i - 1.53
+				c.slab(Vector3(x, 2.42, .15), Vector3(.338, .096, 2.18), dye if i % 2 else ROPE, 0., .23)
+				c.slab(Vector3(x, 2., 1.19), Vector3(.331, .32, .057), dye if i % 2 else ROPE)
+				c.slab(Vector3(x, .42, .39), Vector3(.335, .94, .13), OAK)
+			c.slab(Vector3.UP * .92, Vector3(3.54, .14, 1.24), PINE)
+			var stock := Carving.new(key + "_supplies")
+			for i in 5:
+				var x := .54 * i - 1.08
+				if clinic:
+					var tip := Vector3(x, 1.197, .37)
+					stock.beam(tip - Vector3.BACK * .68, tip, .201, "ebdab6", .201, 14)
+					stock.beam(tip, tip + Vector3.BACK * .017, .078, BARK)
+					stock.beam(tip - Vector3.BACK * .35, tip - Vector3.BACK * .23, .21, dye)
+				else:
+					stock.crag(Vector3(x, .99, .1), Vector3(.26, .37, .46), ["a95b23", "cd883a", "e5ab62"], 9)
+			for i in 3:
+				var neck := Vector3(-.99 + .36 * i, 1.38, -.49)
+				stock.beam(neck, neck + Vector3.UP * .17, .08, BRASS)
+				stock.beam(neck - Vector3.UP * .39, neck, .166, "446551", .067)
+			_stalls[1 if clinic else 2] = Salt.add(land, stock, at)
+		"floodmark", "seedbed":
+			var beans := key == "seedbed"
+			var post := Vector3(-.97, .14, .41)
+			c.slab(post + Vector3.UP * .38, Vector3(.38, 1.14, .19), PINE)
+			for i in 9:
+				c.slab(post + Vector3(.01, .055 * i, .1), Vector3(.26, .022, .02), BARK)
+			if beans:
+				for i in 5:
+					var stake := Vector3(.66 * i - 1.32, -.15, -.68)
+					c.beam(stake, stake + Vector3.UP * 2.35, .055, OAK, .031)
+					for j in 6:
+						c.crag(stake + Vector3(.13 * sin(j), .32 * j, .09), Vector3(.23, .35, .21), FOLIAGE)
+				for y in [.52, 1.16, 1.87]:
+					c.rope(Vector3(-1.51, y, -.69), Vector3(1.51, y, -.69), .097, .028, ROPE)
+				for i in 9:
+					c.beam(post + Vector3(.094 * sin(i * .77), .51 + .042 * i, .103), post + Vector3(.094 * sin((i + 1) * .77), .552 + .042 * i, .103), .019, BARK)
+			else:
+				for z in [-1.16, -.17]:
+					c.beam(Vector3(-1.73, 2.26, z), Vector3(1.58, -.14, z), .103, BARK)
+					c.beam(Vector3(-1.63, -.22, z), Vector3(-1.63, 2.21, z), .106, BARK)
+				for i in 10:
+					c.slab(Vector3(-1.68 + .34 * i, 2.33 - .24 * i, -.66), Vector3(.37, .104, 1.34), OAK if i < 7 else "372f27")
+				for z in [.08, .47]:
+					c.slab(Vector3(-.31, .39, z), Vector3(1.93, .12, .12), PINE)
+				for i in 6:
+					c.slab(Vector3(-.85 + i * .25, .39, .27), Vector3(.09, .074, .45), OAK)
+				c.beam(post + Vector3(0., .5, .11), post + Vector3(0., .68, .11), .023, BARK)
+				for side in [-1., 1.]:
+					c.beam(post + Vector3(0., .68, .11), post + Vector3(.126 * side, .82, .11), .024, BARK)
+		"den", "spool":
+			if key == "den":
+				for side in [-1., 1.]:
+					c.crag(Vector3(side * 1.35, -.17, 0.), Vector3(.49, .93, .58), ["514941", "706663"])
+				c.arch(Vector3.UP * .51, 1.12, .58, .49, ["4e4943", "5e564b", "79756a"], 9)
+				c.crag(Vector3(0., 0., -.59), Vector3(1.18, 1.47, .84), ["312624", "302423"])
+			for i in 3:
+				var foot := Vector3(i * .54 - .54, 0., .57 + sin(i) * .21)
+				var height := .47 if key == "den" else 1.24 - .27 * i
+				c.beam(foot, foot + Vector3.UP * height, .18, PINE)
+				for j in 7:
+					var a := foot + Vector3.UP * (.07 + j * (height - .15) / 7.)
+					c.beam(a, a + Vector3.UP * (height - .12) / 7., .236, "bc4134" if i == 1 else ROPE, .228, 12)
+				c.rope(foot + Vector3.UP * .22, foot + Vector3(.5, .02, .45), .051, .024, "bc4134")
+		_:
+			for x in [-.84, .84]:
+				c.slab(Vector3(x, .82, 0.), Vector3(.16, 2.2, .15), BARK)
+			c.slab(Vector3.UP * 1.43, Vector3(2.24, 1.38, .18), OAK)
+			for x in [-.62, 0., .62]:
+				c.slab(Vector3(x, 1.43, .11), Vector3(.54, .84, .046), ROPE)
+				for i in 4:
+					c.slab(Vector3(x, 1.63 - .12 * i, .14), Vector3(.31 + .088 * sin(i + x), .023, .021), BARK)
+				c.beam(Vector3(x, 1.17, .14), Vector3(x, 1.17, .19), .068, "a43524" if key == "lease" else BRASS)
