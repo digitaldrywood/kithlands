@@ -17,7 +17,7 @@
     "goal":2,
     "gold":16,
     "xp":74,
-    "readyLine":"Hob turned up here in odd socks and swore blind they were his. Anyway, let’s have your bag. I’ll put the same stitch in yours.",
+    "readyLine":"Hob turned up here in odd socks and swore blind they were his. Anyway, let’s have your bag. I’ll put the same stitch in yours. When you’re out of linen, ask Hob. He’ll still sell you a roll.",
     "returnNote":"Show Tess the stitch at Sunspool Farm to expand your bag.",
     "benefit":"Add one permanent gear slot to your own bag or the company bag. The company can take this upgrade once.",
     "coda":"Hob hangs a spare pair of socks on the rail for luck."
@@ -34,6 +34,8 @@
   "pearl":"River pearl · %d/%d different catches. %s",
   "linen":"flaxlinen",
   "price":10,
+  "restock":"“I keep a roll dry for the weaver who mended this bag. Add Sunfibre and a night reed at the camp bench and you can weave a Cinder sash for a damage dealer.”",
+  "woven":"Weave a Cinder sash with Sunfibre and night reed at the camp bench.",
   "quote":"Hob pulls a bolt of linen out from under the seat. “The guild sent me this with the mail. If you’ve got a tailor back at camp, a twist of flax and a handful of mint will do just as well.”",
   "buy":"Buy guild flax linen · %d gold",
   "poor":"Guild linen costs %d gold. A tailor can spin flax and mint at camp.",

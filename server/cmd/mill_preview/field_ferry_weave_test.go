@@ -101,6 +101,29 @@ func TestFerryWeave(t *testing.T) {
 			if f.freeSpaces(upgraded) != 1 || f.freeSpaces(unchanged) != 0 || !slices.Equal(before, f.Equipment) {
 				t.Fatal("wrong bag or changed contents", choice)
 			}
+			f.warp(post.point)
+			f.setCount(l.pattern.Output, 1)
+			f.Gold = l.Price - 1
+			f.visitWorkshop(post)
+			if c := f.workshopCard(); c == nil || c.Clue != l.Restock || len(c.Replies) != 0 {
+				t.Fatal("finished weaver should see a linen quote, never a second fitting")
+			}
+			f.Gold = l.Price
+			restock := trialReply(t, f, 0)
+			f.kilnReply(restock)
+			if f.Gold != 0 || f.count(l.Linen) != 1 || f.count(l.pattern.Output) != 1 || f.Progress.Message != l.Woven {
+				t.Fatal("wrong restock charge or damaged moon cord")
+			}
+			if _, ok := f.ferryWeaveOption(post); ok {
+				t.Fatal("restock available with cloth in hand")
+			}
+			f.setCount(l.Linen, 0)
+			f.Gold = l.Price
+			f.visitWorkshop(post)
+			f.kilnReply(restock)
+			if f.Gold != l.Price || f.count(l.Linen) != 0 || f.weaverSpace(upgraded) != 1 {
+				t.Fatal("stale linen quote or repeated upgrade")
+			}
 			f.Leader = striker
 			if f.freeSpaces(upgraded) != 1 || f.weaverSpace(other) != 0 || !slices.Equal(before, f.Equipment) {
 				t.Fatal("leadership transfer changed bags")

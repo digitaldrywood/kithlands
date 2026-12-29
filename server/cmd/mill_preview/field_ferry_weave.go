@@ -8,9 +8,9 @@ import (
 
 type ferryWeaveOrder struct {
 	tradeOrder
-	Farming, Fibre, Bed, Plant, Fishing, Pearl, Linen                          string
-	Price                                                                      int
-	Quote, Buy, Poor, Lead, Visit, Replace, Fit, Cord, Lining, Claimed, Result string
+	Farming, Fibre, Bed, Plant, Fishing, Pearl, Linen                                          string
+	Price                                                                                      int
+	Quote, Restock, Woven, Buy, Poor, Lead, Visit, Replace, Fit, Cord, Lining, Claimed, Result string
 }
 
 func (f *fieldSession) checkFerryWeave() error {
@@ -26,7 +26,7 @@ func (f *fieldSession) checkFerryWeave() error {
 	if f.place(l.Bed).Kind != "plant" || l.Plant == "" || l.pattern.Needs[l.Linen] != 1 || l.Price <= f.material(l.Linen).Value || !slices.ContainsFunc(f.economy.Recipes, func(r fieldRecipe) bool { return r.Output == l.Linen && r.Profession != l.pattern.Profession }) {
 		return fmt.Errorf("invalid guild supply for %q", l.Quest.ID)
 	}
-	if l.Quote == "" || !strings.Contains(l.Buy, "%d") || !strings.Contains(l.Poor, "%d") || !strings.Contains(l.Lead, "%d") || l.Visit == "" || l.Replace == "" || l.Fit == "" || l.Cord == "" || l.Lining == "" || l.Claimed == "" || l.Result == "" {
+	if l.Quote == "" || l.Restock == "" || l.Woven == "" || !strings.Contains(l.Buy, "%d") || !strings.Contains(l.Poor, "%d") || !strings.Contains(l.Lead, "%d") || l.Visit == "" || l.Replace == "" || l.Fit == "" || l.Cord == "" || l.Lining == "" || l.Claimed == "" || l.Result == "" {
 		return fmt.Errorf("missing fitting directions for %q", l.Quest.ID)
 	}
 	return nil
@@ -103,12 +103,17 @@ func (f *fieldSession) appendFerryWeave(book []questDef) []questDef {
 
 func (f *fieldSession) ferryWeaveOption(site fieldSite) (option, bool) {
 	l := &f.studiesB.weave
-	q, ok := f.tradeOrderAt(&l.tradeOrder)
-	if !ok {
+	q, ok := f.tradeOrderQuest(&l.tradeOrder)
+	if !ok || f.inBattle() {
 		return option{}, false
 	}
-	if f.Marks[q.Event] == 1 && f.count(l.pattern.Output) > 0 {
-		return option{ID: site.ID, Label: l.Visit}, true
+	if !f.done(q.ID) {
+		if f.Marks["accepted:"+q.ID] == 0 || f.Marks[q.Event] >= q.Goal {
+			return option{}, false
+		}
+		if f.Marks[q.Event] == 1 && f.count(l.pattern.Output) > 0 {
+			return option{ID: site.ID, Label: l.Visit}, true
+		}
 	}
 	if f.count(l.Linen) == 0 {
 		return option{ID: site.ID, Label: fmt.Sprintf(l.Buy, l.Price)}, true
@@ -125,13 +130,16 @@ func (f *fieldSession) ferryWeaveCard() *councilCard {
 	hero := f.Lineup[f.Leader]
 	q := l.forHero(hero)
 	c := &councilCard{Name: site.Name, HeroID: hero, Quest: q.Name}
-	if f.Marks[q.Event] == 0 || f.count(l.pattern.Output) == 0 {
+	if f.done(q.ID) || f.Marks[q.Event] == 0 || f.count(l.pattern.Output) == 0 {
 		c.Clue = l.Quote
+		if f.done(q.ID) {
+			c.Clue = l.Restock
+		}
 		if f.Gold < l.Price {
 			c.Question = fmt.Sprintf(l.Poor, l.Price)
 			return c
 		}
-		c.Replies = []answer{{ID: fmt.Sprintf("%s:linen:%d:%d", q.Event, l.Price, f.Gold), Label: fmt.Sprintf(l.Buy, l.Price)}}
+		c.Replies = []answer{{ID: fmt.Sprintf("%s:linen:%d:%d:%d:%d", q.Event, l.Price, f.Gold, f.Marks[q.Event], f.Marks["linen:"+q.ID]), Label: fmt.Sprintf(l.Buy, l.Price)}}
 		return c
 	}
 	c.Clue = l.Fit
@@ -153,10 +161,15 @@ func (f *fieldSession) ferryWeaveReply(action string) {
 	}
 	l := &f.studiesB.weave
 	q := l.forHero(c.HeroID)
-	if f.Marks[q.Event] == 0 || f.count(l.pattern.Output) == 0 {
+	if strings.HasPrefix(action, "reply:"+q.Event+":linen:") {
 		f.Gold -= l.Price
 		f.give(l.Linen, 1)
-		f.Progress.Message = q.Objective
+		f.questItem("linen:"+q.ID, 1)
+		if f.done(q.ID) {
+			f.Progress.Message = l.Woven
+		} else if book := f.appendFerryWeave(nil); len(book) > 0 {
+			f.Progress.Message = book[0].Objective
+		}
 		f.detourHost = ""
 		return
 	}

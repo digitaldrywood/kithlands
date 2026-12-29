@@ -21,6 +21,9 @@ func pilotWorkshop(c *campaign, l *workshopLesson) questDef {
 	if recovery := l.Recovery; recovery != nil {
 		c.approachQuest("use:" + recovery.Site)
 		c.turn("use:" + recovery.Site)
+		if c.v.Combat {
+			c.visit(recovery.Site)
+		}
 		card := c.v.Council
 		if card == nil || len(card.Replies) != 1 {
 			c.fail("missing pattern chest")

@@ -116,68 +116,77 @@ func TestGeodeExpedition(t *testing.T) {
 			if crew == "deep" {
 				return
 			}
-			p.route("roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out")
-			pierChoice(c, coalTram, ":out")
-			p.visit("coal_dorm")
-			d := c.f.secondToll.coal.Yard.Muster
-			for range 3 {
-				c.visit(d.Site)
-				if c.v.Council != nil && slices.ContainsFunc(c.v.Council.Replies, func(a answer) bool { return a.ID == "toll:"+d.Site+":muster" }) {
-					break
-				}
-				for range 250 {
-					if c.v.Combat {
-						c.fight()
-					} else {
-						c.tick("")
-					}
-				}
-			}
-			trialCheckpoint(p, dir)
-			proof("cradle")
-			damage := map[string]int{}
-			for _, mode := range []string{"pack", "guard"} {
-				t.Run(mode, func(t *testing.T) {
-					f, err := g.newField(dir, path)
-					if err != nil {
-						t.Fatal(err)
-					}
-					c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, low: 100, pressure: &partyPressure{}}
-					if mode == "guard" {
-						c.turn("equip:" + id)
-					} else {
-						c.turn("")
-					}
-					c.input(fieldCommand{Formation: "wedge"})
-					if !slices.ContainsFunc(f.Equipment, func(g fieldItem) bool { return g.ID == id }) {
-						c.fail("missing shield")
-					}
-					for _, g := range f.Equipment {
-						if g.ID == id {
-							t.Log("gear", mode, g.Name, g.Armor, g.Level, g.OwnerID, f.Progress.HP)
-							if g.Equipped != (mode == "guard") || mode == "guard" && g.OwnerID != f.Lineup[f.Leader] {
-								c.fail("wrong shield loadout")
-							}
-						}
-					}
-					start := f.Elapsed
-					pierChoice(c, d.Site, ":muster")
-					for range 1100 {
-						if !c.v.Combat || c.wipes > 0 {
-							break
-						}
-						c.fight()
-					}
-					damage[mode] = c.pressure.damage
-					t.Logf("Muster %s %.1fs HP %v low %d%% damage %d mana %.1f downs %d kills %d", mode, f.Elapsed-start, f.Progress.HP, c.low, c.pressure.damage, f.Mana[2], c.downs, c.kills)
-					if c.v.Combat || c.wipes > 0 || c.kills != 2 {
-						c.fail("lost pair")
-					}
-				})
-			}
+			damage, _ := trialMusterGear(p, dir, id, "guard", "alden", proof)
 			if !t.Failed() && len(damage) == 2 && damage["guard"] >= damage["pack"] {
 				t.Fatalf("no shield protection %v", damage)
 			}
 		})
 	}
+}
+
+func trialMusterGear(p *pilgrimage, dir, id, gear, wearer string, proof func(string)) (map[string]int, map[string]float64) {
+	c := p.campaign
+	t := c.t
+	g := testGame(t)
+	g.chooseFounder = true
+	elapsed := map[string]float64{}
+	p.route("roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out")
+	pierChoice(c, coalTram, ":out")
+	p.visit("coal_dorm")
+	d := c.f.secondToll.coal.Yard.Muster
+	for range 3 {
+		c.visit(d.Site)
+		if c.v.Council != nil && slices.ContainsFunc(c.v.Council.Replies, func(a answer) bool { return a.ID == "toll:"+d.Site+":muster" }) {
+			break
+		}
+		for range 250 {
+			if c.v.Combat {
+				c.fight()
+			} else {
+				c.tick("")
+			}
+		}
+	}
+	trialCheckpoint(p, dir)
+	proof("cradle")
+	damage := map[string]int{}
+	for _, mode := range []string{"pack", gear} {
+		t.Run(mode, func(t *testing.T) {
+			f, err := g.newField(dir, p.path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, low: 100, pressure: &partyPressure{}}
+			if mode == gear {
+				c.turn("equip:" + id)
+			} else {
+				c.turn("")
+			}
+			c.input(fieldCommand{Formation: "wedge"})
+			i := slices.IndexFunc(f.Equipment, func(g fieldItem) bool { return g.ID == id })
+			if i < 0 {
+				c.fail("missing project item")
+			}
+			item := f.Equipment[i]
+			t.Log("gear", mode, item.Name, item.Armor, item.Level, f.gearBonus(wearer), item.OwnerID, f.Progress.HP)
+			if item.Equipped != (mode == gear) || mode == gear && item.OwnerID != wearer {
+				c.fail("wrong project loadout")
+			}
+			start := f.Elapsed
+			pierChoice(c, d.Site, ":muster")
+			for range 1100 {
+				if !c.v.Combat || c.wipes > 0 {
+					break
+				}
+				c.fight()
+			}
+			damage[mode] = c.pressure.damage
+			elapsed[mode] = f.Elapsed - start
+			t.Logf("Muster %s %.1fs HP %v low %d%% damage %d mana %.1f downs %d kills %d", mode, f.Elapsed-start, f.Progress.HP, c.low, c.pressure.damage, f.Mana[2], c.downs, c.kills)
+			if c.v.Combat || c.wipes > 0 || c.kills != 2 {
+				c.fail("lost pair")
+			}
+		})
+	}
+	return damage, elapsed
 }

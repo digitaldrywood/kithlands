@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Hob’s linen and project names
+
+After repairing Hob’s bag, weavers can buy replacement flax linen for 10 gold. The project preview shows the recipe name and set separately. All twelve projects keep their recipe name on new items. Existing named equipment remains intact. The private TR03.B replay completed the merchant and tailor routes in 231.7 and 262.1 simulated seconds with net gains of 43 and 51 gold. Project fitting, prices, compatibility and both repairs passed. [Hob’s counter](proofs/expedition-restock-HzB3F3XK/restock.webp).
+
 ## December 28 · Party navigation cost
 
 The same equipped idle field simulation on M1 Max took 2.247 and 2.238 ms per update before limiting the search to nearby navigation columns, then 1.717 and 1.694 ms afterwards. The fresh-character test caught a missing site index on first login, now initialized before both creation and restore. Exhaustive projection comparisons include cell edges and ties. Formation, graveyard, site lookup, Reed Crown and Island Chart passed together with data validation and balance simulation. Saved Alden browser sampling during the change measured 52.3 FPS cold and 48.5 on reload, one frame above 50 ms each. This does not establish smoother sustained Mac play.

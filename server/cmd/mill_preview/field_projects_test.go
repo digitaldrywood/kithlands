@@ -74,7 +74,7 @@ func TestGuildProjects(t *testing.T) {
 			t.Fatal(name, "project failed", f.Progress.Message)
 		}
 		g := f.Equipment[len(f.Equipment)-1]
-		if g.TemplateID != r.Output || !slices.Contains(strings.Split(preview, " or "), g.Rarity) || !slices.Contains([]string{"uncommon", "rare"}, g.Rarity) || g.Design != "" {
+		if g.Affix == "" || g.Name != r.Name+" of the "+g.Affix || g.TemplateID != r.Output || !slices.Contains(strings.Split(preview, " or "), g.Rarity) || !slices.Contains([]string{"uncommon", "rare"}, g.Rarity) || g.Design != "" {
 			t.Fatal(name, "poor project")
 		}
 		if p.Trigger == "" {
@@ -139,7 +139,7 @@ func TestGuildProjects(t *testing.T) {
 			t.Fatal("wrong charges", name, f.Progress.Message)
 		}
 		item := f.Equipment[before]
-		if item.Design != name || item.Rarity != "rare" || !strings.Contains(f.modifiers(item), p.Boost.label()) {
+		if item.Name != r.Name+" of the "+item.Affix || item.Design != name || item.Rarity != "rare" || !strings.Contains(f.modifiers(item), p.Boost.label()) {
 			t.Fatal("wrong boost", item)
 		}
 	}
@@ -245,5 +245,62 @@ func TestProjectFitBeforeCraft(t *testing.T) {
 	f.commerce("make:" + p.Recipe.ID)
 	if !f.completedProject(p) {
 		t.Fatal("warning blocked craft")
+	}
+}
+
+func TestProjectNamesAcrossSaves(t *testing.T) {
+	f := fresh(t)
+	f.unlock("kest")
+	f.unlock("mira")
+	f.Foes = nil
+	f.Seed = 167
+	f.BagTiers = map[string]int{companyBag: len(f.economy.Storage.Tiers)}
+	for _, name := range f.economy.Professions {
+		project := f.economy.Projects[name]
+		r := project.Recipe
+		site := workProject(t, f, r, 2)
+		f.projectView(&r, site)
+		for _, legacy := range []bool{true, false} {
+			if legacy {
+				f.keepBatch(project.Recipe)
+			} else {
+				f.commerce("make:" + r.ID)
+			}
+			g := f.Equipment[len(f.Equipment)-1]
+			name := r.Name
+			if legacy {
+				name = project.piece.Name
+			}
+			if g.Name != name+" of the "+g.Affix || g.TemplateID != r.Output || g.Affix == "" {
+				t.Fatal("wrong project identity", r.Name, g.Name)
+			}
+			shown := reviewedGear(t, f, g.ID)
+			if !legacy && !strings.Contains(r.Description, strings.TrimSuffix(shown.Name, " of the "+shown.Affix)) {
+				t.Fatal("preview", r.Description, shown.Name)
+			}
+			f.commerce("equip:" + g.ID)
+			if !f.Equipment[len(f.Equipment)-1].Equipped {
+				t.Fatal("cannot wear", g.Name, f.Progress.Message)
+			}
+			f.commerce("equip:" + g.ID)
+			if f.Equipment[len(f.Equipment)-1] != g {
+				t.Fatal("changed item", g.Name)
+			}
+		}
+	}
+	loaded := reloadOrders(t, f)
+	if !slices.Equal(f.Equipment, loaded.Equipment) {
+		t.Fatal("renamed or rerolled gear on reload")
+	}
+	loaded.Foes = nil
+	loaded.warp(loaded.place("smith").point)
+	for _, g := range f.Equipment {
+		n, reason := loaded.salvage(g, false)
+		mat := loaded.economy.Artifice.Salvage
+		prior := loaded.count(mat)
+		loaded.commerce("salvage:" + g.ID)
+		if reason != "" || n <= 0 || loaded.count(mat) != prior+n {
+			t.Fatal("wrong salvage", g.Name, reason, loaded.Progress.Message)
+		}
 	}
 }

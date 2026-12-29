@@ -176,7 +176,7 @@ func (f *fieldSession) kilnClaims(add func(string, questDef, string, int)) {
 func (f *fieldSession) kilnCraft(r fieldRecipe) {
 	f.supperCraft(r)
 	f.stormCraft(r)
-	if r.ID == f.studiesB.boots.Recipe || r.ID == f.studiesB.geode.Recipe || r.ID == f.studiesB.dew.Recipe || r.ID == f.studiesB.crook.Recipe || r.ID == f.studiesB.current.Recipe || r.ID == f.studiesB.sow.Recipe {
+	if project, ok := f.economy.Projects[r.Profession]; ok && r.ID == project.Recipe.ID {
 		f.nameTradePiece(r)
 	}
 	f.finishTradePiece(&f.studiesB.geode.tradeOrder, r)
