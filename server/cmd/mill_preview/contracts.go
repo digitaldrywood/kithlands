@@ -13,6 +13,7 @@ import (
 )
 
 type contractStage struct {
+	carrier                                 bool
 	Room, Waves                             int
 	Objective, Kind, Partner, Elite, Livery string
 	Seconds                                 float64
@@ -28,7 +29,10 @@ type contractTask struct {
 	Seconds                  float64
 }
 
+const reliefTier = 4
+
 type contractVisit struct {
+	Provision           string
 	Tasks, Routes       []contractTask
 	Description, Thanks string
 	Reinforcements      [][]point
@@ -70,7 +74,7 @@ func (d contractDef) route(tier, choice int) contractTask {
 
 func (d contractDef) briefing(tier, choice int, objective string) string {
 	description := d.visit(tier).Description
-	if route := d.route(tier, choice); route.Objective != "" && route.Objective != objective {
+	if route := d.route(tier, choice); route.Objective != "" && !strings.HasPrefix(objective, route.Objective) {
 		description += "\nRelic path · " + route.Objective
 	}
 	return description
@@ -177,7 +181,7 @@ func (f *fieldSession) initContracts(dir string) error {
 	for idx := range f.contractBook {
 		d := &f.contractBook[idx]
 		hero := f.hero(d.ID)
-		if seen[d.ID] || hero.ID == "" || d.Description == "" || d.Thanks == "" || len(d.Followups) != 2 || len(d.Stages) == 0 {
+		if seen[d.ID] || hero.ID == "" || d.Description == "" || d.Thanks == "" || len(d.Followups) != reliefTier-1 || len(d.Stages) == 0 {
 			return fmt.Errorf("invalid contract %q", d.ID)
 		}
 		slot := ""
@@ -195,6 +199,9 @@ func (f *fieldSession) initContracts(dir string) error {
 			}
 		}
 		for i, visit := range d.Followups {
+			if i+2 == reliefTier && f.material(visit.Provision).Use != "Eat" {
+				return fmt.Errorf("missing relief food for %s", d.ID)
+			}
 			if patrols != 1 || len(visit.Routes) != 2 || visit.Routes[0].Objective == visit.Routes[1].Objective {
 				return fmt.Errorf("invalid relic paths for %s tier %d", d.ID, i+2)
 			}
@@ -340,8 +347,25 @@ func (f *fieldSession) contractPledge(id string, tier int) int {
 	return f.Marks["vow:"+id]
 }
 
+func (f *fieldSession) nextContractTier(clears int) int {
+	if clears >= reliefTier-1 && f.activeLevel() >= contractLevel(reliefTier) {
+		return reliefTier
+	}
+	return min(3, clears+1)
+}
+
+func (f *fieldSession) contractTier(id string) int {
+	if c := f.Contract; c != nil && c.ID == id {
+		return c.Tier
+	}
+	if f.Marks["booked:"+id] == 1 && f.Marks["contract:"+id] >= reliefTier-1 {
+		return reliefTier - 1
+	}
+	return f.nextContractTier(f.Marks["contract:"+id])
+}
+
 func (f *fieldSession) planContract(d contractDef) *contractRun {
-	c := &contractRun{ID: d.ID, VisitTasks: true, Tier: min(3, 1+f.Marks["contract:"+d.ID])}
+	c := &contractRun{ID: d.ID, VisitTasks: true, Tier: f.contractTier(d.ID)}
 	c.Pledge = f.contractPledge(d.ID, c.Tier)
 	if choice := f.Marks["relic:"+d.ID]; d.route(c.Tier, choice).Objective != "" {
 		c.Route = choice
@@ -365,6 +389,10 @@ func (f *fieldSession) resolveStage(d contractDef, c *contractRun) contractStage
 	if stage.pairedPatrol() && c.Route != 0 && tier > 1 {
 		task := d.route(tier, c.Route)
 		stage.Objective, stage.Kind, stage.Partner = task.Objective, task.Kind, task.Partner
+	}
+	if stage.pairedPatrol() && tier == reliefTier {
+		stage.carrier = true
+		stage.Objective += " · Kill the carrier first for " + f.material(d.visit(tier).Provision).Name
 	}
 	stage = f.accordStage(c.ID, stage)
 	if signal := d.signal(c.Pledge); signal != nil && c.Index == d.work {
@@ -399,7 +427,7 @@ func (f *fieldSession) validateContract(s *expedition) error {
 		return nil
 	}
 	d := f.contract(c.ID)
-	if s.Home != nil || s.Progress.Size != 3 || c.Index < 0 || c.Index >= len(d.Stages) || c.Tier < 1 || c.Tier > 3 {
+	if s.Home != nil || s.Progress.Size != 3 || c.Index < 0 || c.Index >= len(d.Stages) || c.Tier < 1 || c.Tier > reliefTier || c.Tier == reliefTier && (!c.VisitTasks || s.Marks["contract:"+c.ID] < reliefTier-1) {
 		return errors.New("invalid active contract")
 	}
 	if c.AnsweredUntil < 0 || c.AnsweredUntil > s.Elapsed+3.1 || c.AnsweredUntil > 0 && (c.Pledge == 0 || d.Stages[c.Index].Elite == "") {
@@ -535,7 +563,11 @@ func (f *fieldSession) contractCommand(command string) {
 		f.Progress.Message = "You already have a contract. Check your roster."
 		return
 	}
-	f.questItem("booked:"+id, 1)
+	booking := 1
+	if f.contractTier(id) == reliefTier {
+		booking = reliefTier
+	}
+	f.questItem("booked:"+id, booking)
 	f.Progress.Message = d.Name + " accepted. Depart from Contracts when ready."
 }
 
@@ -581,8 +613,31 @@ func (f *fieldSession) contractAction(id string) {
 	f.warp(f.story(id).Start)
 	f.Progress.Message = d.Name + " • " + f.contractStage().Objective
 }
+
+type contractRelic struct {
+	base         string
+	level, route int
+}
+
+func (f *fieldSession) contractRelics(d contractDef, tier int) [2]contractRelic {
+	level := contractLevel(tier)
+	pair := [2]contractRelic{{d.Relic, level, 1}, {d.Alternative, level, 2}}
+	if tier != reliefTier || f.Marks["relief:"+d.ID] != 0 {
+		return pair
+	}
+	personal := f.heroLevel(d.ID)
+	if personal >= f.wearTier(level).Minimum {
+		return pair
+	}
+	if f.Marks["relic:"+d.ID] == 1 {
+		pair[0], pair[1] = pair[1], pair[0]
+	}
+	pair[0].level = personal
+	return pair
+}
+
 func (f *fieldSession) contractReward(d contractDef, tier int) (int, int, int) {
-	gold, quality := f.contractPrize(tier, slices.Contains(f.Lineup[:], d.ID))
+	gold, quality := f.visitPrize(d.ID, tier, slices.Contains(f.Lineup[:], d.ID))
 	return f.questXP(contractLevel(tier), contractBaseXP(tier)), gold, quality
 }
 
@@ -600,9 +655,27 @@ func (f *fieldSession) contractPrize(tier int, companion bool) (int, int) {
 	return gold, min(quality, len(f.economy.Rarities)-1)
 }
 
+func (f *fieldSession) visitPrize(id string, tier int, companion bool) (int, int) {
+	if tier != reliefTier {
+		return f.contractPrize(tier, companion)
+	}
+	gold, quality := 12, 1
+	if f.Marks["relief:"+id] == 0 {
+		gold, quality = 30, 2
+	}
+	if companion {
+		gold += 8
+		quality++
+	}
+	if f.tempestActive() {
+		gold = f.tempestGold(gold)
+	}
+	return gold, quality
+}
+
 func (f *fieldSession) contractBonus(id string, tier int) string {
-	base, ordinary := f.contractPrize(tier, false)
-	total, boosted := f.contractPrize(tier, true)
+	base, ordinary := f.visitPrize(id, tier, false)
+	total, boosted := f.visitPrize(id, tier, true)
 	benefit := fmt.Sprintf("+%d gold", total-base)
 	if boosted > ordinary {
 		benefit += " and " + f.economy.Rarities[boosted] + " gear"
@@ -734,16 +807,19 @@ func (f *fieldSession) finishContract(won, alternative bool) {
 	}
 	d := f.contract(c.ID)
 	_, gold, quality := f.contractReward(d, c.Tier)
+	pair := f.contractRelics(d, c.Tier)
+	choice := pair[0]
+	if alternative {
+		choice = pair[1]
+	}
 	f.questItem("contract:"+d.ID, 1)
+	if c.Tier == reliefTier && f.Marks["relief:"+d.ID] == 0 {
+		f.questItem("relief:"+d.ID, 1)
+	}
 	xp, training := f.awardQuestXP(contractLevel(c.Tier), contractBaseXP(c.Tier))
 	f.Gold += gold
-	base := d.Relic
-	f.Marks["relic:"+d.ID] = 1
-	if alternative {
-		f.Marks["relic:"+d.ID] = 2
-		base = d.Alternative
-	}
-	relic := f.heroRewardAt(d.ID, base, quality, contractLevel(c.Tier))
+	f.Marks["relic:"+d.ID] = choice.route
+	relic := f.heroRewardAt(d.ID, choice.base, quality, choice.level)
 	reward := relic.Name
 	if supplies := f.contractSupplies(d.ID); len(supplies) > 0 {
 		for _, supply := range supplies {
@@ -782,11 +858,19 @@ func (f *fieldSession) contractCard() *councilCard {
 	count := len(d.Stages)
 	details := &errandDetails{Status: "ready", Level: contractLevel(c.Tier), Count: count, Goal: count, XP: xp, Gold: gold}
 	details.Training = f.questTraining(details.Level, contractBaseXP(c.Tier))
-	for _, base := range []string{d.Relic, d.Alternative} {
-		prize := f.heroPrize(c.ID, base)
-		piece := f.fittedFor(f.gearAtSerial(prize.ID, quality, quality, details.Level, f.Serial+1), hero)
+	pair := f.contractRelics(d, c.Tier)
+	for _, offer := range pair {
+		prize := f.heroPrize(c.ID, offer.base)
+		piece := f.fittedFor(f.gearAtSerial(prize.ID, quality, quality, offer.level, f.Serial+1), hero)
 		choice := f.gearChoice(piece.Slot, piece, hero, &kit)
-		route := d.route(min(3, c.Tier+1), len(details.Choices)+1)
+		if pair[0].level != details.Level {
+			fit := fmt.Sprintf("Needs Lv %d", piece.Minimum)
+			if offer.level == pair[0].level {
+				fit = "Fitted now"
+			}
+			choice.Summary = fmt.Sprintf("%s Lv %d · %s · %s · %s", hero.Name, pair[0].level, fit, piece.Rarity, f.slotLabel(piece.Slot))
+		}
+		route := d.route(f.nextContractTier(c.Tier), offer.route)
 		choice.NextHunt = route.Objective
 		details.Choices = append(details.Choices, choice)
 	}
@@ -797,7 +881,7 @@ func (f *fieldSession) contractCard() *councilCard {
 		thanks += "\n" + story.Fellow.Paths[f.Fellows[c.ID].Path].Dispatch
 	}
 	question := "Choose a relic to set your next hunt."
-	if c.Tier < 3 {
+	if c.Tier < f.nextContractTier(c.Tier) {
 		question += fmt.Sprintf(" Next contract · Lv %d", contractLevel(c.Tier+1))
 	}
 	notice := ""
@@ -861,7 +945,12 @@ func (f *fieldSession) contractSite(s fieldSite) bool {
 	f.dirty = true
 	return true
 }
-func contractLevel(tier int) int  { return 4 + 2*tier }
+func contractLevel(tier int) int {
+	if tier == reliefTier {
+		return 15
+	}
+	return 4 + 2*tier
+}
 func contractBaseXP(tier int) int { return 24 + 12*tier }
 
 func (f *fieldSession) wavePosition(wave, slot int) point {
@@ -888,6 +977,13 @@ func (f *fieldSession) waveEntries() []point {
 		entries = append(entries, f.wavePosition(wave, 1))
 	}
 	return entries
+}
+
+func (c *contractRun) carrierSlot() int {
+	if c.Route == 2 {
+		return 0
+	}
+	return 1
 }
 
 func (f *fieldSession) spawnWave() {
@@ -919,6 +1015,9 @@ func (f *fieldSession) spawnWave() {
 				}
 			}
 		}
+		if stage.carrier && i == c.carrierSlot() {
+			name = "Carrier · " + name
+		}
 		*e = foeState{fieldEnemy: fieldEnemy{ID: e.ID, point: pos, Kind: kind, Name: name, Livery: stage.Livery, Level: level, HP: hp, MaxHP: hp, Aggro: 7, Status: "Pursuing"}, Chasing: true, Timer: 1.2 + float64(i)*.6}
 		if i == 0 {
 			f.Target = e.ID
@@ -932,7 +1031,12 @@ func (f *fieldSession) spawnWave() {
 }
 func (f *fieldSession) contractKill(e *foeState) {
 	e.Respawn = 0
-	for _, foe := range f.contractEnemies() {
+	enemies := f.contractEnemies()
+	if run := f.Contract; f.contractStage().carrier && enemies[run.carrierSlot()] == e && enemies[1-run.carrierSlot()].HP > 0 && e.LootID == "" {
+		food := f.contract(run.ID).visit(run.Tier).Provision
+		e.LootID = f.enemyDrop(lootPile{point: e.point, Name: e.Name, Items: []fieldItem{f.lootMaterial(food, 1)}})
+	}
+	for _, foe := range enemies {
 		if foe.HP > 0 {
 			return
 		}
@@ -1056,7 +1160,7 @@ func (f *fieldSession) campContract(cards []contractCard) string {
 		if card.Booked {
 			return card.ID
 		}
-		if !card.Available || card.Clears >= 3 || card.Level > level || level-card.Level > 2 {
+		if !card.Available || card.Clears >= card.Tier || card.Level > level || level-card.Level > 2 {
 			continue
 		}
 		if card.Level > best.Level || card.Level == best.Level && best.Bring != "" && card.Bring == "" {
@@ -1134,9 +1238,13 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 	}
 	for _, d := range f.contractBook {
 		clears := f.Marks["contract:"+d.ID]
-		tier := min(3, clears+1)
+		tier := f.contractTier(d.ID)
 		xp, gold, quality := f.contractReward(d, tier)
-		name := f.economy.Rarities[quality] + " " + f.heroPrize(d.ID, d.Relic).Name + " or " + f.heroPrize(d.ID, d.Alternative).Name
+		pair := f.contractRelics(d, tier)
+		name := f.economy.Rarities[quality] + " " + f.heroPrize(d.ID, pair[0].base).Name + " or " + f.heroPrize(d.ID, pair[1].base).Name
+		if pair[0].level != contractLevel(tier) {
+			name += fmt.Sprintf(" · First fitted to %s Lv %d", f.hero(d.ID).Name, pair[0].level)
+		}
 		if names := f.supplyNames(f.contractSupplies(d.ID)); names != "" {
 			name += " • " + names
 			if v.ContractID == d.ID {

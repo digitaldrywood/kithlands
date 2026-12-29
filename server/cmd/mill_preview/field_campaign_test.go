@@ -668,7 +668,11 @@ func (c *campaign) attemptMission(kind, id string) bool {
 	if c.v.Story.ID != id {
 		c.fail("cannot enter " + id)
 	}
-	for range 360 {
+	turns := 360
+	if c.f.Contract != nil && c.f.Contract.Tier == reliefTier {
+		turns = 720
+	}
+	for range turns {
 		switch {
 		case c.v.Story.ID == "":
 			if kind == "story" {

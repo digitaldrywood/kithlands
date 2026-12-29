@@ -1,6 +1,8 @@
 package main
 
 import (
+	"fmt"
+	"os"
 	"path/filepath"
 	"testing"
 )
@@ -97,6 +99,44 @@ func TestFieldSecondContracts(t *testing.T) {
 func TestFieldVeteranContracts(t *testing.T) {
 	for _, d := range fresh(t).contractBook {
 		t.Run(d.ID, func(t *testing.T) { runContract(t, d, 3) })
+	}
+}
+func TestFieldReliefContracts(t *testing.T) {
+	for _, d := range fresh(t).contractBook {
+		for _, route := range []int{1, 2} {
+			t.Run(fmt.Sprintf("%s/%d", d.ID, route), func(t *testing.T) {
+				f := contractParty(t, d.ID)
+				f.questItem("relic:"+d.ID, route)
+				f.questItem("contract:"+d.ID, reliefTier-1)
+				f.Progress.XP = f.rules.Levels[contractLevel(reliefTier)-1]
+				f.Progress.Weave = 4
+				f.Equipment = nil
+				for _, member := range f.Lineup {
+					previous := f.contract(member)
+					base := previous.Relic
+					if member == d.ID && route == 2 {
+						base = previous.Alternative
+					}
+					f.heroRewardAt(member, base, 4, contractLevel(3))
+					g := &f.Equipment[len(f.Equipment)-1]
+					g.PackID, g.OwnerID, g.Equipped = "", member, true
+					if reason := f.wearLevel(f.hero(member), *g); reason != "" {
+						t.Fatal(reason)
+					}
+				}
+				f.rest(&f.Progress)
+				c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{}), low: 100, dodgeWarnings: true}
+				p := &pilgrimage{campaign: c}
+				c.roadAid = &roadRecovery{rally: true, name: fmt.Sprintf("relief-%s-%d", d.ID, route)}
+				p.roadOrders("auto")
+				c.input(fieldCommand{Formation: "spread"})
+				c.mission("contract", d.ID)
+				if f.Marks["relief:"+d.ID] != 1 || c.wipes != 0 {
+					t.Fatal("no relief hand-in", d.ID)
+				}
+				t.Logf("Relief %.1fs low %d%% downs %d", f.Elapsed, c.low, c.downs)
+			})
+		}
 	}
 }
 func runContract(t *testing.T, d contractDef, tier int) {
@@ -480,6 +520,100 @@ func TestContractKillExperience(t *testing.T) {
 				if after.Training != track.Training+personal+bonus || after.Rested != track.Rested-int64(bonus)*restUnit {
 					t.Errorf("tier %d champion %t %s earned %d training with %d rest left, want %d and %d", tier+1, champion, id, after.Training-track.Training, after.Rested/restUnit, personal+bonus, 3-bonus)
 				}
+			}
+		}
+	}
+}
+
+func TestEarnedReliefContracts(t *testing.T) {
+	src := os.Getenv("KITHLANDS_RELIEF_MINT")
+	if src == "" {
+		t.Skip("requires the unconverted level 15 Mint party")
+	}
+	for _, id := range []string{"alden", "rook", "mira"} {
+		t.Run(id, func(t *testing.T) {
+			p, save := earnedDrillFrom(t, fieldShared, src, id)
+			c := p.campaign
+			recallDrillPilot(c)
+			c.pressure = &partyPressure{}
+			start := c.f.Elapsed
+			for tier := 1; tier <= reliefTier; tier++ {
+				if c.f.contractTier(id) != tier {
+					t.Fatal("wrong tier", tier, c.f.contractTier(id))
+				}
+				if tier == reliefTier {
+					save("ready")
+				}
+				c.mission("contract", id)
+				t.Logf("Finished %s tier %d in %.1fs total, %d encounters, low %d%%, %d downs", id, tier, c.f.Elapsed-start, c.encounters, c.low, c.downs)
+			}
+			save("home")
+			if c.f.Marks["contract:"+id] != reliefTier || c.wipes != 0 {
+				t.Fatal("missed last turn-in")
+			}
+		})
+	}
+}
+
+func TestReliefBooking(t *testing.T) {
+	f := contractParty(t, "alden")
+	f.questItem("contract:alden", 3)
+	f.Progress.XP = f.rules.Levels[13]
+	f.contractCommand("alden")
+	if f.contractTier("alden") != 3 || f.bookedContract() != "alden" {
+		t.Fatal("early relief offer")
+	}
+	f.Progress.XP = f.rules.Levels[14]
+	f = reloadOrders(t, f)
+	if f.contractTier("alden") != 3 {
+		t.Fatal("existing booking changed")
+	}
+	f.contractCommand("cancel:alden")
+	f.contractCommand("alden")
+	f = reloadOrders(t, f)
+	f.contractCommand("depart:alden")
+	f = reloadOrders(t, f)
+	if f.Contract == nil || f.Contract.Tier != reliefTier {
+		t.Fatal("relief booking lost")
+	}
+	if gold, quality := f.visitPrize("alden", reliefTier, true); gold != 38 || quality != 3 {
+		t.Fatal("first relief", gold, quality)
+	}
+	f.questItem("relief:alden", 1)
+	if gold, quality := f.visitPrize("alden", reliefTier, true); gold != 20 || quality != 2 {
+		t.Fatal("repeat relief", gold, quality)
+	}
+}
+
+func TestReliefCarrier(t *testing.T) {
+	for _, route := range []int{1, 2} {
+		for _, first := range []int{0, 1} {
+			f := contractParty(t, "alden")
+			f.questItem("contract:alden", 3)
+			f.questItem("relic:alden", route)
+			f.Progress.XP = f.rules.Levels[14]
+			f.contractAction("alden")
+			for i, stage := range f.contract("alden").Stages {
+				if stage.pairedPatrol() {
+					f.Contract.Index = i
+					break
+				}
+			}
+			f.spawnWave()
+			foes := f.contractEnemies()
+			want := len(f.Drops)
+			if first == 2-route {
+				want++
+			}
+			f.hit(foes[first], 0, foes[first].HP, "link")
+			f = reloadOrders(t, f)
+			if len(f.Drops) != want {
+				t.Fatal("wrong carrier drop", route, first, len(f.Drops), want)
+			}
+			other := f.contractEnemies()[1-first]
+			f.hit(other, 0, other.HP, "link")
+			if len(f.Drops) != want {
+				t.Fatal("unexpected second drop", route, first)
 			}
 		}
 	}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Bring the company home at 15 · #346
+
+All nine homelands now have a [fourth contract](proofs/expedition-relief-C9GZjRfr/relief.webp) at company level 15. On the first clear a hero below the wear requirement can [fill the other slot now or keep a higher-level piece](proofs/expedition-relief-C9GZjRfr/relic.webp). Ten targeted tests passed, including 18 staged routes with named wearers, nine separate earned ladders from copies of the Mint party and 14 reward claims with reload. The original staged test equipped gear without assigning a wearer. Once equipped with their previous relics, the party finished the Mira route in 142.9 simulated seconds with 69% minimum health. These separate runs do not measure one founder’s journey. Mac headless and browser arrival and reload passed. TestShiftKitchenTraining still expected two menu choices on this build.
+
 ## December 29 · Make a crossing under pressure · #346
 
 At Twin Lanterns the slinger can call a mastiff or the crew can spend a ration to separate them. At the Orchard gauge, hold three waves, spend water for a final rinse or take the solo bellows route. [Browser choices](proofs/expedition-crossings-FJFYj0rN/crossings.webp) and [matched Mint runs](proofs/expedition-crossings-FJFYj0rN/sustained-pairs.csv) cover both roads. TestEarnedLightFlash passed nine solo and party cases. TestEarnedInletWaves passed ten cases including graveyard recovery, older saves and refusing the fight. TestInletWaves, TestColdLamps, TestLightFlashRetreat, data validation, the balance smoke run and browser save reload passed. The separate staged Mira contract failed with ownerless gear. Its corrected pilot passed once and the matrix is rerunning. These builds have no first-time human timing.

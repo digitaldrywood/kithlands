@@ -525,7 +525,7 @@ func (f *fieldSession) originRewardPreview(d storyDef) string {
 func (f *fieldSession) homecomingCard(d storyDef) *councilCard {
 	details := f.originDetails(d, "ready")
 	if bonus := f.guardianBonus(d, f.Marks["settled:"+d.ID]); bonus != "" {
-		contract := fmt.Sprintf("Lv %d · %s · 3 heroes\n%s", contractLevel(min(3, 1+f.Marks["contract:"+d.ID])), f.contract(d.ID).Name, bonus)
+		contract := fmt.Sprintf("Lv %d · %s · 3 heroes\n%s", contractLevel(f.contractTier(d.ID)), f.contract(d.ID).Name, bonus)
 		details.Bonus = strings.TrimSpace(details.Bonus + "\n" + contract)
 	}
 	clue := d.Steps[restoration][2]

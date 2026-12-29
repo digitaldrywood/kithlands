@@ -794,7 +794,9 @@ choose where collected gear goes. [See the fight and pickup](docs/proofs/expedit
 
 If defeating a champion immediately sends you back to camp, look beside
 the party for a [glowing pouch](docs/proofs/expedition-aidline-9rRsU4JI/camp.webp).
-Your contract pay arrives immediately. The champion’s loot waits for pickup.
+Return to the resident who sent you to claim your pay. The champion’s loot waits for pickup.
+
+At company level 15, press **R** and choose [Contracts](docs/proofs/expedition-relief-C9GZjRfr/relief.webp). Pick a homeland where you’ve cleared three contracts. Bring three heroes, accept the fourth job and depart. During the paired patrol, defeat the carrier first and loot the body for a cooked meal. On the first return, if the named hero is too low to wear level 15 gear, [choose a relic that fits now or save one for later](docs/proofs/expedition-relief-C9GZjRfr/relic.webp). Check the next hunt under each item before you decide.
 
 To see how this works, open `server/cmd/mill_preview/field_loot.go`.
 Go rolls the item once and tracks what remains. The enemy's `loot_id`
