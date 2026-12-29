@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Hold Vale materials through the Old Mill approach
+
+Reuse 35 already prepared programs instead of 15 for up to 30 seconds. Across four cold browser runs, the 4.6 second mounted crossing had 10 and 12 frames above 50 ms before the change and 7 and 6 afterward. P95 went from 49 and 56 ms to 38 and 40 ms. The worst frame was still 95 ms. The archive and startup program count did not grow. The GPU process used 8–16 MiB more after the crossing. All 20 shader tests passed. Verified saved Chromium arrival and reload.
+
 ## December 29 · Check both messages at the nursery
 
 The older full run failed TestCulvertReturn on all three routes. The nursery still gives the selected plan’s news, followed by the invitation to look for the brother. The test now requires both lines, the plan-specific closing dialogue and both hatchling flags. All three routes passed, as did TestCulvertHut and TestCulvertServices. On the same snapshot TestSoloFerryJourney, TestFieldBelfryBalance, TestCaptainChain and the earned ward and whistle runs passed. The older full run remains in progress. A separate fresh linen appeal replay reached 14 in 3,294.3 simulated seconds with 58 encounters, 797.6 seconds of combat and zero downs.

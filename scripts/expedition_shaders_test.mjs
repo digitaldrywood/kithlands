@@ -420,10 +420,16 @@ test("Alden retains at most twelve unused local terrain programs and releases th
   }
 });
 
-test("Vale reuses at most fifteen prepared wheel and mill cover programs after arrival", async () => {
-  const mill = Array.from({ length: 16 }, (_, i) =>
+test("Vale reuses at most 35 prepared mill, camp and emissive programs after arrival", async () => {
+  const mill = Array.from({ length: 18 }, (_, i) =>
     fragment + "\nfloat " + (i < 10 ? "m_mill_cut" : "m_millrace") + i + ";");
-  const stages = [fragment, ...mill];
+  const camp = Array.from({ length: 6 }, (_, i) => fragment + "\nfloat m_paint, m_dyed" + i + ";");
+  const lights = Array.from({ length: 12 }, (_, i) =>
+    fragment + "\nfloat m_texture_emission, m_roughness_texture_channel" + i + ";");
+  const stages = [
+    fragment, fragment + "\nfloat m_paint;", fragment + "\nfloat m_texture_emission;",
+    ...camp, ...lights, ...mill,
+  ];
   const packed = gzipSync(JSON.stringify({
     blocks: stages.flatMap(stage => [stage, stage + " "]),
     pairs: stages.map((_, i) => [[2 * i], [2 * i + 1]]),
@@ -438,15 +444,16 @@ test("Vale reuses at most fifteen prepared wheel and mill cover programs after a
       assert.equal(gl.programs.size, 0);
       continue;
     }
-    assert.equal(gl.programs.size, 15);
-    assert.equal(gl.live.size, 30);
-    assert.equal(link(mill[0], mill[0] + " "), gl.links[1]);
-    assert.equal(link(mill[14], mill[14] + " "), gl.links[15]);
-    assert.notEqual(link(mill[15], mill[15] + " "), gl.links[16]);
+    assert.equal(gl.programs.size, 35);
+    assert.equal(gl.live.size, 70);
+    for (const stage of [mill[0], mill[17], camp[5], lights[10]]) {
+      assert.equal(link(stage, stage + " "), gl.links[stages.indexOf(stage)]);
+    }
+    assert.notEqual(link(lights[11], lights[11] + " "), gl.links[stages.indexOf(lights[11])]);
     assert.equal(deadlines[0].ms, 30000);
     deadlines[0].run();
-    assert.equal(gl.programs.size, 3);
-    assert.equal(gl.live.size, 6);
+    assert.equal(gl.programs.size, 5);
+    assert.equal(gl.live.size, 10);
   }
 });
 
