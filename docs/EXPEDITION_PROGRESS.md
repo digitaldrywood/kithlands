@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Warden · Keep the hook away from the crew
+
+During One board wide, a hook that catches two unguarded party members now draws a wider net. Solo, spread and shield controls avoided the second strike. The staged crowded party triggered it. See docs/proofs/expedition-boarding-net-MmxzYWMN/boarding-net.webp. Four Warden origins passed. Earned solo and Auto trio replays still finished in 104.7 and 47.6 simulated seconds at 38% and 100% minimum health. The new penalty matters for poor positioning. Auto trio difficulty remains open.
+
 ## December 29 · Guardian choice · Recover before committing
 
 Below 60% health, the guardian choice now points to food in Bags, a bandage the hero can actually use, or rest. The healthy prompt stays unchanged. Visually compared the same Sol save at full health and with staged damage in docs/proofs/expedition-guardian-meal-PiGtRcme/guardian-meal.webp. Both guardian choices across nine homelands and recovery selection passed. The 38-starter audit covered 166 paired encounters. Active play had no downs while idle controls had 39 across 23 builds. No change to guardian damage or payout.

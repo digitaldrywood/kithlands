@@ -172,6 +172,56 @@ func pilotGangplank(c *campaign) {
 	c.t.Logf("CL01.3 %s elapsed=%.1f encounters=%d low=%d", home, f.Elapsed-start, c.encounters, c.low)
 }
 
+func TestMasterBoardingHook(t *testing.T) {
+	dir := trialBandDir(t)
+	for _, move := range []string{"alone", "spread", "guard", "crowd"} {
+		t.Run(move, func(t *testing.T) {
+			f, err := testGame(t).newField(dir, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if move != "alone" {
+				f.unlock("rook")
+				f.unlock("mira")
+			}
+			f.openSchool()
+			f.awardXP(f.rules.Levels[19])
+			f.rest(&f.Progress)
+			d, q := f.masterDrill("alden")
+			f.questItem("accepted:"+q.ID, 1)
+			f.questItem(q.Event, 1)
+			for i := range f.Foes {
+				f.holdDrill(&f.Foes[i])
+			}
+			i, e := f.liveFoe(d.Steps[1].ID)
+			if e == nil {
+				t.Fatal("missing slinger")
+			}
+			f.warp(e.add(point{X: -3}))
+			for j := range f.Progress.Size {
+				f.Members[j] = f.anchor()
+				if move == "spread" && j != 0 {
+					f.Members[j].X -= 4
+				}
+			}
+			f.Target = e.ID
+			f.advanceFoe(i, .05)
+			f.advanceFoe(i, .2)
+			p := f.currentPatrol(i)
+			if !liveBlast(e) || e.Cast != p.Opener.Name || p.FollowUp == nil {
+				t.Fatal("missing hook warning", e.fieldCast)
+			}
+			if move == "guard" {
+				f.Shield = 4
+			}
+			f.advanceFoe(i, e.Remaining+.01)
+			if (e.Cast == p.FollowUp.Name) != (move == "crowd") {
+				t.Fatal("wrong net response", e.fieldCast)
+			}
+		})
+	}
+}
+
 func TestMasterDrillParty(t *testing.T) {
 	f, err := testGame(t).newField(trialBandDir(t), "")
 	if err != nil {
