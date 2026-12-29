@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Solo return past the Chain chewer · #354
+
+TestHoistOrders reproduced a wipe after the reflector job. At 61 HP the solo pilot waited briefly, then passed the respawned chewer without following Myra’s rest directions. Injured solo pilots now use the nearby Toolroom bunk before both exposed returns. TestHoistOrders and TestYardChainChewer passed, followed by five more solo runs with no failures. The earlier full-suite run remains marked failed. Live combat and rest rules are unchanged.
+
 ## December 29 · A light for fog · #346
 
 The signal mirror stands beside a new open-sided crane house. The bench and mirror have [visible landmarks and shorter directions](proofs/expedition-crane-BL4v4cgV/crane.webp). The same earned trio walked the two legs in 8.1 seconds instead of 37.8, with both lens options, the same 13 fights and unchanged rewards. TestLightshipMirrorHandoff reloads a character at the former location and checks that the pin and remaining lens choice survive. TestLightship, TestShoalHandoff, TestChainHandoff and TestTrialCopyLegacy passed. The regular cap stays at 15.
