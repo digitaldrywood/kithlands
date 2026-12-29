@@ -341,11 +341,17 @@ func TestReedWatchCombat(t *testing.T) {
 				}
 			}
 			if active {
-				if bat.HP > 0 || thief.HP > 0 || c.wipes != 0 || c.counters == 0 || c.low <= passiveLow {
+				if bat.HP > 0 || thief.HP > 0 || c.downs != 0 || c.wipes != 0 || c.counters == 0 || c.low <= passiveLow {
 					t.Errorf("active play failed to improve the outcome at size %d", size)
+				}
+				if size == 3 && c.low <= 35 {
+					t.Error("a full party using counters should stay out of danger")
 				}
 			} else {
 				passiveLow = c.low
+				if c.v.Combat || c.counters != 0 || c.low > 35 {
+					t.Errorf("idle linked pull should put a hero in danger at size %d", size)
+				}
 				if size == 1 && c.wipes != 1 {
 					t.Error("idle solo survived the pair")
 				}
