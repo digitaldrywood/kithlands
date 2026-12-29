@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Ride from the Mint
+
+The two departure entries now tell eligible travelers where to buy their own mount, its price and the speed gained. TestEarnedMintStable bought and rode at both stables from the same earned save, checked the bill and restored ownership on reload. The offer disappeared on purchase. Browser journal before and after scrolling in expedition-departure-3P5GejpC.
+
 ## December 29 · Break the feeding cast
 
 The rig guards attempt one recovery at half health. On the earned weakened duo, standing through Grease Gnaw turned a 14.7s win into a wipe. A timely interrupt won in 8.9s. The bloom took 22.2s unattended and 10.9s interrupted. TestEarnedRigRecovery and the integrated guard and formation checks passed. Browser warnings inspected in expedition-feeding-o4E1QXMC. A full strength party can still avoid much of the pressure.

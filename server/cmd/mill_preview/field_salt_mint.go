@@ -31,6 +31,7 @@ type saltMint struct {
 	}
 	Departure struct {
 		Fork, Wagon, Orchard, Paper, Packet, Track string
+		ValeStable, YardStable                     string
 	}
 
 	Dispute mintDispute
@@ -66,7 +67,7 @@ func (f *fieldSession) initSaltMint(dir string) error {
 		return fmt.Errorf("missing Old Mill ferry news")
 	}
 	route := d.Departure
-	if slices.Contains([]string{route.Fork, route.Wagon, route.Orchard, route.Paper, route.Packet, route.Track}, "") {
+	if slices.Contains([]string{route.Fork, route.Wagon, route.Orchard, route.Paper, route.Packet, route.Track, route.ValeStable, route.YardStable}, "") {
 		return fmt.Errorf("missing Mint departure directions")
 	}
 	if len(d.Jobs) != 5 || d.Mint.Name == "" || d.Slot == "" || d.Below == "" || d.Above == "" || d.Need == "" || d.Leave == "" || d.Ride == "" || d.Quay == "" || d.Again == "" || d.Closed == "" || d.Warn == "" || d.Crack == "" || d.Recover == "" || d.Dry == "" || d.Refund < 1 || d.Debit < 1 || d.Respawn < 1 || len(d.Salvage) != 2 || len(d.Paths) != 2 || len(d.Stamps) != 3 || len(d.Payments) != 2 || len(d.Phases) != 3 || d.Narrow <= 0 || d.Phases[2].Radius <= d.Narrow {
@@ -231,6 +232,27 @@ func (f *fieldSession) chainHandoff(v *fieldFrame, previous, next questDef) bool
 	return true
 }
 
+func (f *fieldSession) mintStableNote(v *fieldFrame, action string) string {
+	if v.Mount == nil || v.Mount.Owned {
+		return ""
+	}
+	route := &f.secondToll.mint.Departure
+	var vendor, hint string
+	switch action {
+	case "use:roads":
+		vendor, hint = "market", route.ValeStable
+	case "use:clinker_down":
+		vendor, hint = f.secondToll.cargo.Stable, route.YardStable
+	default:
+		return ""
+	}
+	offer := f.mountCard(vendor, v.Combat)
+	if offer == nil || !offer.AtVendor || offer.BuyBlocked != "" {
+		return ""
+	}
+	return "\n" + fmt.Sprintf(hint, offer.VendorName, offer.Name, offer.Cost, int(math.Round((offer.Speed-1)*100)))
+}
+
 func (f *fieldSession) mintDeparture(v *fieldFrame) {
 	if !f.done("salt_wages") || !f.mintFork() || f.done("coal_wind") || f.Marks["accepted:coal_wind"] > 0 {
 		return
@@ -264,8 +286,9 @@ func (f *fieldSession) mintDeparture(v *fieldFrame) {
 	orchard.AlternateQuest = &fieldOption{ID: shore.ID, Label: label}
 	shore.AlternateQuest = &fieldOption{ID: orchard.ID, Label: route.Orchard}
 	orchard.PartyGuide, shore.PartyGuide = route.Track, route.Track
-	orchard.Description += " " + f.secondToll.mint.News.Orchard
-	shore.Description += " " + f.secondToll.mint.News.Islands
+	stable := f.mintStableNote(v, shore.Action)
+	orchard.Description += " " + f.secondToll.mint.News.Orchard + stable
+	shore.Description += " " + f.secondToll.mint.News.Islands + stable
 	if current == nil || !current.Offer || current.Ready || v.Pinned != "" || v.HideObjective {
 		return
 	}

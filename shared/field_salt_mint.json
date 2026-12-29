@@ -66,7 +66,9 @@
   "orchard":"Coal Orchard · Ash wagon to Jori",
   "paper":"Tidemarks · Tamsin’s missing mail",
   "packet":"Tidemarks · Tamsin’s island bill",
-  "track":"Track either road to follow each crossing."
+  "track":"Track either road to follow each crossing.",
+  "valeStable":"West of the ferry at %s, choose Stable for the %s · %dg · %d%% faster.",
+  "yardStable":"East of Brann at the %s, choose Stable for the %s · %dg · %d%% faster."
  },
  "leave":"Step away","quay":"Transfer to Saffron Quay","ride":"The cage runs between the Sound and the north landing. You can ride back at any time outside combat.","below":"Descend to the Mint","above":"Ride up to Linn","need":"Level 14 · Help Linn check the castaway box and accept The light coin.",
  "slot":"neck","crystal":"crystal","respawn":180,"salvage":["sage_wrap","midsummer_pike"],
