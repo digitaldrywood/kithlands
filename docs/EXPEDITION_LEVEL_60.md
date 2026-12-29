@@ -6,6 +6,15 @@
 
 **Evidence for the decision.** Compare uninterrupted solo, basic trio, configured trio and manual switches from comparable earned saves on both routes. Track missed objectives, supplies, deaths, upgrades still worn, and the quests left when 20 arrives. Compare against first-time play before tuning XP. Verify that an ordinary save survives conversion and reload, then exercise the campaign on Mac and browser. Report the playable build, outstanding blockers, and observed human minutes separately from simulation. Commits and brief counts do not measure playable depth.
 
+**Fresh level 1–20 on both roads, December 29.** All four uninterrupted runs on e8b4600f4 reached the ending and reloaded. Each began with a blank roster. The Orchard route includes the Meadow jobs and the party takes on Orr. Lightship crews can fight Haul. These are scripted solutions before the sailing chapter. No one fell. The gap between a practiced 75–84 minutes and the cumulative 34-hour design budget calls for more playable decisions and first-time observation before any XP change.
+
+| Road | Party | Simulated minutes | Combat minutes | Kills | Final XP |
+|---|---|---:|---:|---:|---:|
+| Lightship | Solo | 78.2 | 14.0 | 78 | 13,632 |
+| Lightship | Trio | 75.0 | 9.2 | 81 | 14,936 |
+| Orchard | Solo | 84.0 | 12.7 | 80 | 14,692 |
+| Orchard | Trio | 83.7 | 9.6 | 87 | 16,041 |
+
 [Eight scripted crossings](proofs/expedition-matched-CTmX07ew/journeys.csv) finished and reloaded at 20. The same earned trio tried preset orders, configured automation and manual handoffs on each road with the same fittings and optional encounters. No trio used supplies. On Orchard, configuring the party lifted the lowest health in required fights from 51% to 85% and reduced fights needing Mend from nine to one of thirteen. Solo used a separate earned save, skipped optional fights and ate three meals on the islands and two in Orchard. These known routes took 17–25 simulated minutes. Test pressure in group encounters before changing solo enemies or XP. First-time human pacing remains unknown.
 
 The [production ledger](EXPEDITION_PROGRESS.md) records the pilot, nine homeland openings and returns, earned level 10 class paths, trade lessons, the Far Roads, Saltglass Reach and the Coal Orchard crossing. Later trade orders and the 16–20 progression rehearsal stay above the production cap. The [existing goal](EXPEDITION_GOAL.md) remains the reference for input, rendering, platform and art requirements. The three-person party, active character switching, authored fixed-level encounters, automatic companion profiles and manual quest acceptance stay central.

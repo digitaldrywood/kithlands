@@ -7,8 +7,9 @@ import (
 )
 
 func TestFreshTwenty(t *testing.T) {
-	if os.Getenv("KITHLANDS_FRESH_TWENTY") != "1" {
-		t.Skip("set KITHLANDS_FRESH_TWENTY=1 for an uninterrupted expedition from a blank roster")
+	orchard := os.Getenv("KITHLANDS_FRESH_TWENTY") == "orchard"
+	if !orchard && os.Getenv("KITHLANDS_FRESH_TWENTY") != "1" {
+		t.Skip("set KITHLANDS_FRESH_TWENTY=1 or orchard for an uninterrupted expedition from a blank roster")
 	}
 	for _, key := range []string{"REED", "FREIGHT", "SALT", "DIVE", "NIGHT", "MINT"} {
 		t.Setenv("KITHLANDS_"+key, "1")
@@ -49,14 +50,25 @@ func TestFreshTwenty(t *testing.T) {
 				}
 			}
 			p.provisioned = true
-			pilotShoals(p, dir, side)
-			pilotLightship(p, dir, side)
-			if !f.done("shoal_light") || f != p.f || p.v.Level != 20 || f.Progress.XP < f.rules.Levels[19] {
+			end, road := "shoal_light", "Lightship"
+			if orchard {
+				end, road = "coal_roof", "Orchard"
+				if side == 1 {
+					p.roadOrders("auto")
+					p.roadAid = &roadRecovery{packed: true}
+					p.fittings = &trialFittings{compare: true, wearers: roadWearers(false)}
+				}
+				orchardPassage(p, dir, side, bandReserve{}, true)
+			} else {
+				pilotShoals(p, dir, side)
+				pilotLightship(p, dir, side)
+			}
+			if !f.done(end) || f != p.f || p.v.Level != 20 || f.Progress.XP < f.rules.Levels[19] {
 				p.fail("incomplete fresh journey")
 			}
-			t.Logf("Lightship %.1fs L%d XP %d combat %.1fs kills %d downs %d wipes %d", f.Elapsed, p.v.Level, f.Progress.XP, float64(p.combat)*fieldPulse.Seconds(), p.kills, p.downs, p.wipes)
+			t.Logf("%s %.1fs L%d XP %d combat %.1fs kills %d downs %d wipes %d", road, f.Elapsed, p.v.Level, f.Progress.XP, float64(p.combat)*fieldPulse.Seconds(), p.kills, p.downs, p.wipes)
 			p.continuous = false
-			p.checkpoint("Fresh lightship return")
+			p.checkpoint("Fresh " + road + " return")
 		})
 	}
 }

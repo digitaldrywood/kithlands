@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Complete four fresh journeys through level 20
+
+TestFreshTwenty now supports KITHLANDS_FRESH_TWENTY=orchard as well as KITHLANDS_FRESH_TWENTY=1 for the Lightship. Both solo and trio reached each conclusion from a blank roster in a continuous session and reloaded. [Route measurements](EXPEDITION_LEVEL_60.md) record simulated and combat minutes separately. These journeys used the runtime on e8b4600f4, before the Cod’s End chapter.
+
 ## December 29 · Give the rudder crew a reason to spread
 
 [The same cast](proofs/expedition-rudder-ofql0euI/rudder.webp) cost a clustered crew 20 mana each and triggered Tar wave. Calling Spread during the windup avoided the shared drain and second strike. Oil siphon remains interruptible. In the preset journey this encounter went from zero damage to 53 HP healed across three casts. Configured companions took 3 damage with Daze and two dodges. Both scripted journeys reached the end without a down. TestEarnedRudderBloom and TestRudderBloomSpread passed in the combined build.
