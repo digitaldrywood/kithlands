@@ -217,8 +217,19 @@ func (f *fieldSession) soundCard(site fieldSite, c *councilCard, add func(string
 	if f.Marks["retry:"+s.Site] != 0 && s.Retry != "" {
 		c.Question = s.Retry
 	}
+	signal := i == 2 && n == 0 && f.coveSignalAvailable()
+	if signal && f.Marks[coveSignal] == signalReview {
+		r := d.Cove.Signal
+		c.Question, c.Clue = r.Question, r.Cost
+		add("signal:confirm", r.Confirm)
+		add("signal:back", r.Back)
+		return c
+	}
 	for k, label := range s.Choices {
 		add(fmt.Sprintf("%d:%d", n, k), label)
+	}
+	if signal {
+		add("signal:review", d.Cove.Signal.Offer)
 	}
 	return c
 }
@@ -245,6 +256,10 @@ func (f *fieldSession) soundReply(site, verb string) {
 	}
 	if i == 2 && n == 1 && f.Marks[coveStage] > 0 {
 		f.coveReply(site, verb)
+		return
+	}
+	if i == 2 && n == 0 && strings.HasPrefix(verb, "signal:") {
+		f.coveSignalReply(site, verb)
 		return
 	}
 	q := j.Quest
@@ -279,6 +294,7 @@ func (f *fieldSession) soundReply(site, verb string) {
 		f.Progress.Message = d.Flight.Shades[0].Hint
 		return
 	case i == 2 && n == 0:
+		delete(f.Marks, coveSignal)
 		f.questItem(coveStage, 1)
 		for _, id := range d.Provisions {
 			f.give(id, 1)
@@ -326,6 +342,12 @@ func (f *fieldSession) soundDrop(e *foeState, p *lootPile) {
 	d := &f.secondToll.sound
 	i := 1
 	switch e.ID {
+	case coveRaider:
+		if f.Marks[coveSignal] == signalFighting {
+			f.Marks[coveSignal] = signalSafe
+			f.dirty = true
+		}
+		return
 	case pressScribe:
 		delete(f.Marks, inkWash)
 		return

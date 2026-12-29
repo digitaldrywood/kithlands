@@ -7,14 +7,30 @@ import (
 )
 
 const (
-	coveStage = "sound:tow"
-	coveSide  = "sound:shore"
-	covePull  = "sound:pull"
-	coveUsed  = "sound:fed"
-	coveBait  = "bait_cove"
+	coveRaider = "sound_raider"
+	coveSignal = "sound:signal"
+	coveStage  = "sound:tow"
+	coveSide   = "sound:shore"
+	covePull   = "sound:pull"
+	coveUsed   = "sound:fed"
+	coveBait   = "bait_cove"
 )
 
+const (
+	signalReview = iota + 1
+	signalFighting
+	signalSafe
+	signalOtherBank
+	signalBoth
+)
+
+type rescueSignal struct {
+	Watch, Weather, Offer, Question, Cost, Confirm, Back              string
+	Fight, Escape, Cut, Tow, Both, First, West, East, Line, Haul, End string
+}
+
 type coveTow struct {
+	Signal                                                rescueSignal
 	Hatch, Spar                                           point
 	Bank, Radius                                          float64
 	Lead, Task, Repeat, Haul, Loose, Reward, Bait, Legacy string
@@ -47,6 +63,12 @@ func (f *fieldSession) checkCove() error {
 	if len(a.Landings) != 2 || a.Radius <= 0 || a.Bank >= a.Spar.Z || a.Spar.Z >= a.Hatch.Z || a.Spar.X != a.Hatch.X || a.Portions <= 0 || f.material(a.Reward).Use != "Eat" || slices.Contains([]string{a.Lead, a.Task, a.Repeat, a.Haul, a.Loose, a.Bait, a.Legacy}, "") {
 		return fmt.Errorf("invalid castaway rescue")
 	}
+	r := a.Signal
+	if slices.Contains([]string{r.Watch, r.Weather, r.Offer, r.Question, r.Cost, r.Confirm, r.Back, r.Fight, r.Escape, r.Cut, r.Tow, r.Both, r.First, r.West, r.East, r.Line, r.Haul, r.End}, "") || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
+		return p.ID == coveRaider && p.Level == d.Jobs[2].Quest.Level && p.Opener != nil && guideClearance(p.point, point{p.ToX, p.ToZ}, f.place(d.Jobs[2].Steps[0].Site).point) > f.rules.Foes[p.Kind].Aggro+2
+	}) {
+		return fmt.Errorf("invalid spare line or unsafe castaway box")
+	}
 	for i, l := range a.Landings {
 		if l.Site != d.Jobs[2*i].Steps[1].Site || slices.Contains([]string{l.Task, l.Line, l.Secure, l.End}, "") || l.Turn.X != l.Pull.X || float64(2*i-1)*(l.Turn.X-a.Hatch.X) <= a.Radius || l.Pull.Z >= l.Turn.Z-a.Radius || l.Turn.Z >= a.Bank || !f.mesh.clear(f.place(d.Jobs[2].Steps[0].Site).point, l.Turn) || !f.mesh.clear(l.Turn, l.Pull) || !f.mesh.clear(l.Pull, f.place(l.Site).point) {
 			return fmt.Errorf("invalid castaway landing %d", i)
@@ -55,17 +77,61 @@ func (f *fieldSession) checkCove() error {
 	return nil
 }
 
+func (f *fieldSession) coveSignalAvailable() bool {
+	r := f.secondToll.sound.Cove.Signal
+	sky := f.skyReport()
+	return sky.Place == "reach" && (sky.Weather == r.Weather || f.almanac.Watches[sky.Watch].Name == r.Watch)
+}
+
+func (f *fieldSession) coveSignalReply(site, verb string) {
+	j := f.secondToll.sound.Jobs[2]
+	if site != j.Steps[0].Site || !f.near(f.place(site)) || f.inBattle() || f.departed() || !f.coveSignalAvailable() {
+		return
+	}
+	switch verb {
+	case "signal:review":
+		f.detourHost = site
+		f.Marks[coveSignal] = signalReview
+	case "signal:back":
+		f.detourHost = site
+		delete(f.Marks, coveSignal)
+	case "signal:confirm":
+		if f.Marks[coveSignal] != signalReview {
+			return
+		}
+		f.Marks[coveSignal] = signalFighting
+		f.questItem(coveStage, 1)
+		f.questItem(j.Quest.Event, 1)
+		f.revivePatrol(coveRaider)
+		f.Progress.Message = f.secondToll.sound.Cove.Signal.Fight
+	}
+	f.dirty = true
+}
+
 func (f *fieldSession) coveBaitReady() bool {
-	return f.Marks[coveSide] == 2 && f.Marks[coveUsed] == 0 && f.done("salt_cove") && f.Marks["bait:"+pressHound] == 0 && !f.inBattle()
+	return (f.Marks[coveSide] == 2 || f.Marks[coveSignal] == signalBoth) && f.Marks[coveUsed] == 0 && f.done("salt_cove") && f.Marks["bait:"+pressHound] == 0 && !f.inBattle()
 }
 
 func (f *fieldSession) coveStep() riverStep {
 	d := &f.secondToll.sound
 	a := &d.Cove
 	s := riverStep{Site: d.Jobs[2].Steps[0].Site, Task: a.Task, Line: a.Lead, Choices: []string{a.Repeat}}
+	r := a.Signal
+	switch f.Marks[coveSignal] {
+	case signalFighting:
+		s.Task, s.Line, s.Choices = r.Fight, r.Escape, []string{r.Cut}
+	case signalSafe:
+		s.Task, s.Line = r.Both, r.Tow
+	}
 	if k := f.Marks[coveSide]; k > 0 && k <= len(a.Landings) {
 		l := a.Landings[k-1]
 		if f.Marks[coveStage] == 3 {
+			if f.Marks[coveSignal] == signalOtherBank {
+				return riverStep{Site: a.Landings[2-k].Site, Task: []string{r.East, r.West}[k-1], Line: r.Line, Choices: []string{r.Haul}}
+			}
+			if f.Marks[coveSignal] == signalSafe {
+				l.Secure = r.First
+			}
 			return riverStep{Site: l.Site, Task: l.Task, Line: l.Line, Choices: []string{l.Secure}}
 		}
 		s.Task = a.Haul
@@ -83,6 +149,9 @@ func (f *fieldSession) describeCove(q *questDef) {
 		}
 	} else if k := f.Marks[coveSide]; k > 0 && k <= len(a.Landings) {
 		q.Coda = a.Landings[k-1].End
+		if f.Marks[coveSignal] == signalBoth {
+			q.Coda = a.Signal.End
+		}
 		q.ReadyLine += " " + q.Coda
 	} else if f.progress(*q) > 0 || f.done(q.ID) {
 		q.Benefit = a.Legacy
@@ -95,9 +164,14 @@ func (f *fieldSession) coveCard(site fieldSite, c *councilCard, add func(string,
 		return nil
 	}
 	c.Quest, c.Question, c.Clue = f.secondToll.sound.Jobs[2].Quest.Name, s.Task, s.Line
-	if f.Marks[coveStage] == 3 {
+	switch {
+	case f.Marks[coveSignal] == signalFighting:
+		add("cove:cut", s.Choices[0])
+	case f.Marks[coveSignal] == signalOtherBank:
+		add("cove:second", s.Choices[0])
+	case f.Marks[coveStage] == 3:
 		add("cove:tie", s.Choices[0])
-	} else {
+	default:
 		add("cove:read", s.Choices[0])
 	}
 	return c
@@ -112,7 +186,14 @@ func (f *fieldSession) coveReply(site, verb string) {
 		f.Progress.Message = s.Task
 		return
 	}
-	if verb != "cove:tie" || f.Marks[coveStage] != 3 {
+	if verb == "cove:cut" && f.Marks[coveSignal] == signalFighting {
+		delete(f.Marks, coveSignal)
+		f.prepareSaltCeasefire()
+		f.Progress.Message = f.coveStep().Task
+		f.dirty = true
+		return
+	}
+	if f.Marks[coveStage] != 3 {
 		return
 	}
 	d := &f.secondToll.sound
@@ -120,18 +201,33 @@ func (f *fieldSession) coveReply(site, verb string) {
 	if k < 1 || k > len(d.Cove.Landings) {
 		return
 	}
-	if k == 1 {
+	end := d.Cove.Landings[k-1].End
+	if f.Marks[coveSignal] == signalOtherBank {
+		if verb != "cove:second" {
+			return
+		}
+		f.Marks[coveSignal] = signalBoth
+		end = d.Cove.Signal.End
+	} else if verb != "cove:tie" {
+		return
+	} else if f.Marks[coveSignal] == signalSafe {
+		f.Marks[coveSignal] = signalOtherBank
+		f.Progress.Message = f.coveStep().Task
+		f.dirty = true
+		return
+	}
+	if k == 1 || f.Marks[coveSignal] == signalBoth {
 		f.give(d.Cove.Reward, d.Cove.Portions)
 	}
 	delete(f.Marks, coveStage)
 	delete(f.Marks, covePull)
 	f.dirty = true
-	f.Progress.Message = d.Cove.Landings[k-1].End + " " + d.Jobs[2].Steps[1].Task
+	f.Progress.Message = end + " " + d.Jobs[2].Steps[1].Task
 }
 
 func (f *fieldSession) walkCove(before point) {
 	pos := f.anchor()
-	if f.inBattle() || f.Progress.HP[f.Leader] <= 0 || f.departed() || pos.dist(before) > 1 {
+	if f.Marks[coveSignal] == signalFighting || f.inBattle() || f.Progress.HP[f.Leader] <= 0 || f.departed() || pos.dist(before) > 1 {
 		return
 	}
 	a := &f.secondToll.sound.Cove
@@ -188,6 +284,12 @@ func (f *fieldSession) coveState() *coveView {
 	a := &f.secondToll.sound.Cove
 	pos := f.anchor()
 	v := &coveView{point: a.Hatch, Player: pos, Spar: a.Spar, Stage: n, Shore: k, Radius: a.Radius}
+	if f.Marks[coveSignal] == signalFighting {
+		v.Goal = f.place(a.Landings[1].Site).point
+		v.Hint = a.Signal.Fight
+		v.Loose = true
+		return v
+	}
 	if n == 1 {
 		v.Goal = a.Landings[0].Turn
 		east := a.Landings[1].Turn
@@ -199,6 +301,9 @@ func (f *fieldSession) coveState() *coveView {
 		}
 		v.Progress = min(1, math.Abs((v.X-a.Hatch.X)/(target.X-a.Hatch.X)))
 		v.Hint = a.Task
+		if f.Marks[coveSignal] == signalSafe {
+			v.Hint = a.Signal.Both
+		}
 		if math.Abs(pos.X-v.X) > a.Radius || math.Abs(pos.Z-v.Goal.Z) > a.Radius {
 			v.Hint = a.Loose
 			v.Loose = true
@@ -229,12 +334,19 @@ func (f *fieldSession) coveState() *coveView {
 	v.Goal = f.place(l.Site).point
 	v.Progress = 1
 	v.Hint = l.Task
+	if f.Marks[coveSignal] == signalOtherBank {
+		s := f.coveStep()
+		v.Goal, v.Hint = f.place(s.Site).point, s.Task
+	}
 	if n == 0 {
 		if pos.dist(v.point) > 50 {
 			return nil
 		}
 		v.Stage = 4
 		v.Hint = l.End
+		if f.Marks[coveSignal] == signalBoth {
+			v.Hint = a.Signal.End
+		}
 		v.Radius = 0
 	}
 	return v

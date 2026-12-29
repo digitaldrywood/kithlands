@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Offer Otta a second rescue line
+
+At night or in a storm, the [castaway box](proofs/expedition-rescue-AR0Y714y/signal.webp) asks before spending its parcel on a second line. Defeat level 13 Hookhand Dall and haul from both banks for food and the Press Yard bait. Cutting the line forfeits the parcel and preserves a normal rescue. Earned solo and trio simulations from the box took 55.3 and 52.9 seconds including 15.1 and 3.9 in combat. Dall paid 19 XP once, the quest still pays 155 XP and 16 gold. Verified the offer, cost, fight and second bank objective in Chromium. TestSaltSound, TestCoveTow and TestCoveSignalCut passed on integration. Party pressure still needs work.
+
 ## December 29 · Give Elin a useful second reward
 
 In the solo route the Watch gloves went unworn for 2,845 simulated seconds. Elin now offers a [belt](proofs/expedition-waist-uDlD225q/belt.webp) to a hero who still has usable starter gloves but no wearable belt. Verified the offer and receipt in Chromium. TestWatchRewardAfterGloves covers handoff, reload and fallback. TestPilotJourney and TestPilotVendorRoad passed. The solo pilot equipped the belt within 1.7 seconds and wore it for 2,790.6 seconds. Reaching level 14 took 52m49s across 57 fights with no knockouts, down from 53m41s. That is simulated time and the pace is still too fast. The ferry and Belfry failures from the ongoing older regression run both passed on the integrated build.

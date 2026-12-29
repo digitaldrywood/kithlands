@@ -111,7 +111,21 @@ func pilotCoveTow(p *pilgrimage, route int, save func(string)) {
 	}
 	pierChoice(c, l.Site, ":cove:tie")
 	c.turn("reply:toll:" + l.Site + ":cove:tie")
-	if route == 1 {
+	if c.f.Marks[coveSignal] == signalOtherBank {
+		if c.f.count(a.Reward) != stock || c.f.coveBaitReady() {
+			c.fail("premature second sack")
+		}
+		other := a.Landings[2-route].Site
+		p.checkpoint("Both sacks tied")
+		save("second")
+		p.saltDirection(q.ID, other, true, false)
+		pierChoice(c, other, ":cove:second")
+		c.turn("reply:toll:" + other + ":cove:second")
+		if c.f.Marks[coveSignal] != signalBoth {
+			c.fail("lost second line")
+		}
+	}
+	if route == 1 || c.f.Marks[coveSignal] == signalBoth {
 		stock += a.Portions
 	}
 	if save != nil {
@@ -204,5 +218,168 @@ func TestCoveTow(t *testing.T) {
 	f.springBait(hound)
 	if hound.Stun != d.Press.Bait.Delay || d.Press.Bait.arm(f, pressHound, coveBait) {
 		t.Fatal("replayed tin")
+	}
+}
+
+func TestEarnedCoveSignal(t *testing.T) {
+	dir := os.Getenv("KITHLANDS_COVE_DIR")
+	if dir == "" {
+		t.Skip("requires solo and trio earned moth handoffs")
+	}
+	for i, key := range []string{"boot38150", "bootteam38150"} {
+		t.Run(key, func(t *testing.T) {
+			p, save := earnedDrillFrom(t, fieldShared, filepath.Join(dir, "moth-"+key+"-paid.json"), "signal-"+key)
+			c := p.campaign
+			d := &c.f.secondToll.sound
+			j := d.Jobs[2]
+			box := j.Steps[0].Site
+			if c.f.Progress.Size != 1+2*i || !c.f.done("salt_moth") || c.f.done("salt_cove") || len(c.f.PaidQuests) < 20 || c.v.Level < 13 {
+				c.fail("expected earned Saltglass save after moth")
+			}
+			c.acceptQuest(j.Quest.ID)
+			c.visit("salt_camp")
+			c.turn("sky:night")
+			c.visit(box)
+			save("offer")
+			start, kills, distance := c.f.Elapsed, c.kills, c.walked
+			parcel := func() [2]int { return [2]int{c.f.count(d.Provisions[0]), c.f.count(d.Provisions[1])} }
+			stock := parcel()
+			pierChoice(c, box, ":signal:review")
+			save("cost")
+			c.turn("reply:toll:" + box + ":signal:confirm")
+			if c.f.Marks[coveSignal] != signalFighting || c.f.foe(coveRaider) == nil || stock != parcel() || c.v.Cove == nil || c.v.Cove.Hint != d.Cove.Signal.Fight {
+				c.fail("wrong signal cost or missing danger")
+			}
+			save("lit")
+			c.turn("engage:" + coveRaider)
+			for range 40 {
+				if c.v.Combat {
+					break
+				}
+				c.turn("")
+			}
+			if !c.v.Combat {
+				c.fail("missed raider")
+			}
+			save("combat")
+			p.checkpoint("Dall fighting")
+			if c.f.Marks[coveSignal] != signalFighting || c.f.foe(coveRaider) == nil || c.f.Marks[coveStage] != 1 {
+				c.fail("lost raider after reload")
+			}
+			c.dodgeWarnings = true
+			for range 200 {
+				if c.f.Marks[coveSignal] == signalSafe {
+					break
+				}
+				if !c.v.Combat {
+					c.turn("engage:" + coveRaider)
+				} else {
+					c.fight()
+				}
+			}
+			if c.f.Marks[coveSignal] != signalSafe || c.kills != kills+1 {
+				c.fail("missed defeat")
+			}
+			p.checkpoint("Hook clear")
+			if c.f.foe(coveRaider) != nil {
+				c.fail("repeat raider")
+			}
+			save("clear")
+			pilotCoveTow(p, i+1, save)
+			pierChoice(c, j.Steps[1].Site, fmt.Sprintf(":1:%d", 1-i))
+			c.visit(j.Quest.NPC)
+			c.claim(j.Quest.ID)
+			p.checkpoint("Dual rescue paid")
+			save("paid")
+			paid := c.f.PaidQuests[j.Quest.ID]
+			if paid.XP != j.Quest.XP || paid.Gold != j.Quest.Gold || c.f.Marks[coveSignal] != signalBoth || !c.f.coveBaitReady() || c.f.Marks[soundRig] != 2-i {
+				c.fail("wrong dual payout")
+			}
+			t.Logf("Signal %s from box %.1fs path %.1fm kills %d gold %d", key, c.f.Elapsed-start, c.walked-distance, c.kills-kills, c.f.Gold)
+			if i == 1 {
+				c.acceptQuest(d.Press.Quest.ID)
+				pierChoice(c, d.Press.Fork.Site, ":press:"+coveBait)
+				p.checkpoint("Second line tin used")
+				if parcel() != stock || c.f.Marks[coveUsed] != 1 || c.f.Marks["bait:"+pressHound] != 1 || c.f.coveBaitReady() {
+					c.fail("replayed tin or charged supplies")
+				}
+			}
+		})
+	}
+}
+
+func TestCoveSignalCut(t *testing.T) {
+	f := mountCompany(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[13] - f.Progress.XP)
+	f.rest(&f.Progress)
+	d := &f.secondToll.sound
+	q := d.Jobs[2].Quest
+	box := d.Jobs[2].Steps[0].Site
+	for _, j := range d.Jobs[:2] {
+		f.questItem("done:"+j.Quest.ID, 1)
+	}
+	f.questItem("accepted:"+q.ID, 1)
+	f.warpInFormation(f.place(box).point)
+	f.Elapsed, f.RestMinutes = 0, 0
+	f = reloadOrders(t, f)
+	pick := func(action string) {
+		use(t, f, box)
+		f.reply("reply:toll:" + box + ":" + action)
+	}
+	if f.foe(coveRaider) != nil || f.coveSignalAvailable() {
+		t.Fatal("raider threatened a quiet morning", f.skyReport().Weather)
+	}
+	pick("signal:review")
+	if f.Marks[coveSignal] != 0 {
+		t.Fatal("daylight signal")
+	}
+	f.RestMinutes = 620
+	if !f.coveSignalAvailable() {
+		t.Fatal("missed storm", f.skyReport().Weather)
+	}
+	pick("signal:confirm")
+	if f.Marks[coveStage] != 0 {
+		t.Fatal("skipped confirmation")
+	}
+	pick("signal:review")
+	f.RestMinutes = 0
+	pick("signal:confirm")
+	if f.Marks[coveStage] != 0 {
+		t.Fatal("started after weather changed")
+	}
+	f.RestMinutes = 800
+	pick("signal:back")
+	if f.Marks[coveSignal] != 0 || f.progress(q) != 0 {
+		t.Fatal("backed out with charge")
+	}
+	food, water := f.count(d.Provisions[0]), f.count(d.Provisions[1])
+	pick("signal:review")
+	pick("signal:confirm")
+	if f.foe(coveRaider) == nil || f.inBattle() || f.Marks[coveSignal] != signalFighting {
+		t.Fatal("unsafe box or missing raider")
+	}
+	f.RestMinutes = 0
+	f = reloadOrders(t, f)
+	pick("signal:confirm")
+	pick("cove:cut")
+	f = reloadOrders(t, f)
+	f.RestMinutes = 800
+	pick("signal:review")
+	pick("signal:confirm")
+	if f.foe(coveRaider) != nil || f.Marks[coveSignal] != 0 || f.progress(q) != 1 || f.count(d.Provisions[0]) != food || f.count(d.Provisions[1]) != water || f.Marks[coveStage] != 1 || f.coveState().Second == nil {
+		t.Fatal("lost normal route or refunded supplies", f.Marks[coveSignal], f.progress(q))
+	}
+	landing := d.Cove.Landings[0]
+	meals, xp := f.count(d.Cove.Reward), f.Progress.XP
+	for _, dest := range []point{landing.Turn, landing.Pull} {
+		pulse(f, fieldCommand{Go: true, point: dest})
+		waitFor(t, f, func() bool { return f.anchor().dist(dest) < .2 })
+	}
+	use(t, f, landing.Site)
+	f.reply("reply:toll:" + landing.Site + ":cove:tie")
+	f = reloadOrders(t, f)
+	if f.Marks[coveStage] != 0 || f.Marks[coveSide] != 1 || f.count(d.Cove.Reward) != meals+d.Cove.Portions || f.Progress.XP != xp || f.foe(coveRaider) != nil || f.soundStep(2, 1).Site != d.Jobs[2].Steps[1].Site {
+		t.Fatal("could not rescue Otta after cutting the spare line")
 	}
 }

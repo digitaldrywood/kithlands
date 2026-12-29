@@ -155,7 +155,7 @@ The western households and the workers at the eastern pans both have a stake in 
 | Z03.17 salt_shares | Level 13 after .16 | Read the hoist terms and restore injured workers’ places at the table. | 158 XP, 18 gold and parcel exchange |
 | Z03.18 salt_gate | Level 12 | Compare the gate horns with the sighting eye to locate a drifting light. | 135 XP, 15 gold |
 | Z03.19 salt_moth | Level 13 after .18 | Hunt the beacon moth or [lead it through three patches of shade](proofs/expedition-beacon-F0VAcMGC/flight.webp). Pick a roost to keep the honey or gain earlier warning of the Bow Tax. | 151 XP, 16 gold |
-| Z03.20 salt_cove | Level 13 after .19 | [Tow Otta](proofs/expedition-cove-mIEPB7L9/rescue.webp) around the spar. Recover food to the west or bait to the east, then rig the capstan. | 155 XP, 16 gold |
+| Z03.20 salt_cove | Level 13 after .19 | [Tow Otta](proofs/expedition-cove-mIEPB7L9/rescue.webp) around the spar. Recover food to the west or bait to the east, then rig the capstan. At night or in a storm, trade the box parcel for a [second line](proofs/expedition-rescue-AR0Y714y/signal.webp) and face Hookhand Dall to save both. Cutting the line keeps the single rescue available. | 155 XP, 16 gold |
 | Z03.21 salt_tax | Optional group hunt at level 14 after .20 | Face the Bow Tax with the chain set by the crew. Recover the prize from his body. | 208 XP, 24 gold and Linn’s ring |
 | Z03.22 salt_tender | Level 14 after .20 | Take Linn’s light pay down the cage. Weigh it and match the blank. | 176 XP, 16 gold |
 | Z03.23 salt_sluices | Level 14 after .22 | Divert one supply to the press. Stop Vell healing or narrow his hammer strike. | 184 XP, 18 gold |

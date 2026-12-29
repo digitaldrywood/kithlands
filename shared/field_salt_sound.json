@@ -27,6 +27,8 @@
   {"id":"sound_moth","name":"Beacon moth","kind":"bat","x":-88,"z":815,"to_x":-73,"to_z":815,"livery":"ffd675","level":13,"bonusHP":290,
    "opener":{"name":"False dawn","warning":"Move out of the golden pool. Blocking scatters scales.","reach":7,"windup":2.15,"impact":8,"radius":3.2,"followOnBlock":true,"recovery":1.4},
    "followUp":{"name":"Golden scales","cue":"rigging_echo","warning":"Step past the scales.","windup":2.25,"impact":9,"radius":3.4}},
+  {"id":"sound_raider","name":"Hookhand Dall","kind":"goblin","x":47,"z":816,"to_x":49,"to_z":816,"level":13,"bonusHP":260,"livery":"c47c47",
+   "opener":{"name":"Salvage chain","warning":"Step clear or guard the hook to prevent bleeding.","reach":7,"radius":2.6,"windup":2.3,"impact":8,"woundOnHit":true,"recovery":1.5}},
   {"id":"sound_pirate","name":"The Bow Tax","kind":"goblin","x":73,"z":816,"to_x":88,"to_z":816,"livery":"77bac3","level":14,"bonusHP":1450}
  ],
  "phases":[
@@ -82,6 +84,25 @@
   "rule":"Which passage kept the same light over its post?"
  },
  "cove":{
+  "signal":{
+   "watch":"Night","weather":"Storm",
+   "offer":"Risk a second line · Lv 13 fight",
+   "question":"Light the wick and spend your parcel?",
+   "cost":"Weight the spare line with your ration and water. Otta can save both sacks, but Hookhand Dall hunts by lamplight. Defeat him at the east capstan or cut the spare line here. No refund.",
+   "confirm":"Spend 1 ration and 1 water from the box · fight Dall",
+   "back":"Keep the wick dark · go back",
+   "fight":"Defeat Dall at the east capstan or cut the spare line at the box.",
+   "escape":"Otta • He’s got a hook in the spare line. Cut it and he’ll go after the parcel. I can still bring one sack in.",
+   "cut":"Cut the spare line · lose the parcel",
+   "tow":"Otta • That parcel carried the line clean over the mast! Walk along the south edge either way, then pull me north. I’ll tie the other sack to the spare line.",
+   "both":"Tow along the south edge to either bank. Both sacks are tied on.",
+   "first":"Belay Otta’s line · leave both sacks tied",
+   "west":"Collect the galley sack at the sighting eye to the west.",
+   "east":"Collect Cairn’s tin at the spare capstan to the east.",
+   "line":"Otta • I’ll mind this one. Run across and haul the other in before the tide turns.",
+   "haul":"Pull in the spare line · keep both sacks",
+   "end":"Otta saved both sacks. You have two pike parcels and a tin for Cairn at the Moon Gate on The names under the tar."
+  },
   "hatch":{"x":35,"z":830},"spar":{"x":35,"z":825},"radius":1.5,"bank":822,
   "lead":"Otta • I’m sitting on the hatch! Pull me straight in and that broken mast will split it. Take the line along the south edge first. West for the galley sack, east for the hound’s feed. I can only save one.",
   "task":"Tow sideways along the south edge. West for food, east for bait.",
@@ -128,7 +149,7 @@
    "safe":{"site":"toll_pier_sound_gate","task":"Open the inland bait jar at the Moon Gate.","line":"A young moth settles on the jar. Shield her glow from the ships, then carry her through the shaded rings east to the sighting eye.","choices":["Shut the seaward side","Shut the inland side"],"retry":"Block the line of sight from the ships."}},
   {"quest":{"id":"salt_cove","name":"Half a biscuit","npc":"salt_linn","level":13,"icon":"bag","xp":155,"gold":16,
    "description":"Linn • I lived three days on half a biscuit under that sighting eye. I put a box there when I made pilot. We keep it full for the next poor soul who washes up on the steps. Count the parcels for me.",
-   "readyLine":"A hook through the lid? The Bow Tax used to stop boats and charge by the length of the bow. He’s come down to robbing biscuit tins.","returnNote":"Show Linn the hook mark at the Pilots’ Steps.","benefit":"Rescue Otta for food or Press Yard bait. Then rig the capstan for an optional hunt."},
+   "readyLine":"A hook through the lid? The Bow Tax used to stop boats and charge by the length of the bow. He’s come down to robbing biscuit tins.","returnNote":"Show Linn the hook mark at the Pilots’ Steps.","benefit":"Save food or Press Yard bait. At night or in a storm, risk your parcel in a fight for both. Rig the capstan for an optional hunt."},
    "steps":[
     {"site":"toll_pier_sound_box","task":"Check the castaway box just east of the sighting eye.","line":"The lid has a hook hole in it. Two parcels are soaked. Three sealed ones lie beside a coil of rope marked ‘Leave two for the next crew.’ A deckhand on a hatch is waving both arms.","choices":["Take three","Take one and throw the line"],"correct":1,"retry":"Keep two dry parcels for the next crew."},
     {"site":"toll_pier_sound_wheel","task":"Rig the spare capstan east of the box. Stop here to avoid the group hunt.","line":"A chain leads east across Anchor Court. Snub it for longer warnings or ground the hook so it targets the highest threat instead of the most mana. This choice lasts for future hunts.","choices":["Snub the chain","Ground the hook"]}]},
