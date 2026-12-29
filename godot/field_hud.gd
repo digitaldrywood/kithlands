@@ -2072,6 +2072,7 @@ func _guide() -> void:
 		_party_lesson()
 		return
 	var hint := PackedStringArray()
+	var opener := FOCUS.first_heal(info, skills, action_keys, touch)
 	if _frontier_active() and info.frontier.get("crew"):
 		var crew: Dictionary = info.frontier.crew
 		hint.append("%s   ·   %.1f m" % [info.frontier.escort, crew.range])
@@ -2084,6 +2085,8 @@ func _guide() -> void:
 			hint.append(sites[id].name)
 		var keys := "M   Map    ·    J   Expedition journal"
 		hint.append("Open the map to track the route." if touch else keys)
+	elif not opener.is_empty():
+		hint = opener
 	elif (touch or foe) and not info.get("first_steps", false):
 		# Keep the objective and escort orders. The journal retains the controls.
 		return

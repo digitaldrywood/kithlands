@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Fenn’s first fight · #354
+
+The [spellbook and opening attack](proofs/expedition-heal-T9Id428I/heal.webp) distinguish a basic heal from a class heal. Solo healers get separate directions for starting attacks and healing with the actual key or touch control. Checked fresh Fenn in headless Chrome and ran field_action_keys_test.gd, the HUD regression scripts and the saved homeland reload test.
+
 ## December 29 · The stain beneath the ink · #346
 
 At the [Court pump](proofs/expedition-rinse-9eKDyzY5/rinse.webp), trade three air for a smaller ink cloud. The crew has to return for air but keeps its mana. Stacking still increases damage. TestEarnedRinse took three earned class routes and the original route to the same 160 XP and 21 gold. The cloud radius dropped from 3.1 to 1.55 m. TestRinsePump, TestInkCloudSpread and TestSaltDiveAir passed alongside make validate-data and make balance-sim.

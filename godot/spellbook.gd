@@ -168,6 +168,15 @@ func _art(e: Dictionary) -> Texture2D:
 	return HUD.ICONS.get(key, HUD.ART.get(key, HUD.ART.gem))
 
 
+static func skill_label(e: Dictionary) -> String:
+	if e.get("id") == "mend":
+		if e.kind == "basic":
+			return "Basic heal"
+		if e.kind == "apprentice":
+			return "Class heal"
+	return LABELS.get(e.kind, e.kind.capitalize())
+
+
 func _status(e: Dictionary) -> String:
 	if not e.learned:
 		return "Available" if e.kind == "lesson" and not e.get("requirement") else "Locked"
@@ -385,7 +394,7 @@ func _inspect(index: int) -> void:
 	)
 	notes.add_child(crest)
 	_note(e.name, RED, 23 if compact else 27, true)
-	_note("%s    ·    %s" % [LABELS.get(e.kind, e.kind.capitalize()), _status(e)], GREEN if e.learned else RED, 16)
+	_note("%s    ·    %s" % [skill_label(e), _status(e)], GREEN if e.learned else RED, 16)
 	var stats := {"cost": 0, "cooldown": 0, "duration": 0}
 	stats.merge(e, true)
 	_note("    ·    ".join(GUIDE.costs(stats)), BROWN, 16)

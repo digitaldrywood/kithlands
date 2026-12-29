@@ -35,7 +35,27 @@ func check(ok: bool, msg: String) -> void:
 		push_error(msg)
 
 
+func _healer_controls() -> void:
+	const Focus := preload("res://battle_focus.gd")
+	const Book := preload("res://spellbook.gd")
+	var info := {"origin_step": 1, "story": {"id": "fenn"}, "party": [{}]}
+	var skills := [{"id": "strike"}, {"id": "mend", "name": "Salve", "learned": true, "basic": true}]
+	var desktop := Focus.first_heal(info, skills, "2Q", false)
+	check(desktop.size() == 2 and "Enter" in desktop[0] and "Q" in desktop[1] and "Salve" in desktop[1], "bound heal prompt")
+	var touch := Focus.first_heal(info, skills, "", true)
+	check(touch.size() == 2 and "Tap" in touch[0] and "Tap Salve" in touch[1], "touch heal prompt")
+	check(Book.skill_label({"kind": "basic", "id": "mend"}) == "Basic heal", "salve classified as attack")
+	check(Book.skill_label({"kind": "apprentice", "id": "mend"}) == "Class heal", "spark salve classified as attack")
+	check(Book.skill_label({"kind": "basic", "id": "strike"}) == "Basic attack", "strike classified as heal")
+	info.combat = true
+	check(Focus.first_heal(info, skills, "12", false).is_empty(), "heal lesson obscured combat")
+	info.combat = false
+	info.origin_step = 2
+	check(Focus.first_heal(info, skills, "12", false).is_empty(), "heal lesson persisted after battle")
+
+
 func _run() -> void:
+	_healer_controls()
 	var p := Prefs.new()
 	root.add_child(p)
 	var ui := p.bindings

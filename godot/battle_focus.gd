@@ -77,6 +77,22 @@ static func refresh_notice(hud, data: Dictionary, pickup := "") -> void:
 			return
 
 
+static func first_heal(info: Dictionary, skills: Array, keys: String, touch: bool) -> PackedStringArray:
+	if info.get("origin_step") != 1 or info.get("combat") or not info.get("story", {}).get("id"):
+		return []
+	if not info.get("party") or info.party.size() != 1:
+		return []
+	for i in skills.size():
+		var skill: Dictionary = skills[i]
+		if skill.id != "mend" or not skill.get("learned") or not skill.get("basic"):
+			continue
+		if touch:
+			return ["Tap a foe twice to auto-attack.", "Tap %s to heal yourself." % skill.name]
+		if i < keys.length():
+			return ["Tab then Enter to auto-attack.", "%s  ·  %s heals you." % [keys[i], skill.name]]
+	return []
+
+
 static func attack_style(aim: Dictionary) -> String:
 	var reach := float(aim.get("shot_reach", 0.))
 	return "Ranged %s m" % str(reach).trim_suffix(".0") if reach > 0. else "Melee"
