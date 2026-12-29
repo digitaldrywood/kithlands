@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Far Roads site coverage
+
+The e07773a4b full run recorded 2,831 passes, 207 skips and nine failures. Eight failures passed on a combined rerun. TestWildRoads now includes beacon and print sites and passed in 3.84 seconds. A clean full run is still required.
+
 ## December 29 · Browser · First conversation portraits
 
 An explicit conversation request can now prepare up to three matching portrait programs through the existing shader cache. The paired Tavi replay reduced the first window peak from 147.6 to 96.0 ms. F to completed frame took 175 versus 164 ms. Cached reload peaked at 97.5 ms. No shader work added during ordinary movement. All 25 Node shader tests passed, Godot checked 13 hosts and 14 merchants, and the integrated browser build opened Neri’s hand-in and completed cold arrival and reload.
