@@ -3,13 +3,18 @@ package main
 import (
 	"fmt"
 	"slices"
+	"testing"
 )
+
+func TestFreshMiraTwenty(t *testing.T) {
+	pilotSoloTwenty(t, "mira", "spring", pilotApiaryRoute, pilotLesson)
+}
 
 func pilotLesson(c *campaign) {
 	c.t.Helper()
 	f := c.f
 	l := f.currentClassLesson()
-	if l == nil || f.Progress.Size != 1 || f.Lineup[0] != "alden" || f.hostStatus(l.Quest) != "offer" {
+	if l == nil || f.Progress.Size != 1 || f.Lineup[0] != f.Founder || l.hero != f.Founder || f.hostStatus(l.Quest) != "offer" {
 		c.fail("no solo class assignment")
 	}
 	q := l.Quest
@@ -148,8 +153,8 @@ func pilotLesson(c *campaign) {
 	c.claim(q.ID)
 	paid := f.PaidQuests[q.ID]
 	c.turn("equip:" + paid.GearID)
-	if paid.GearHeroID != "alden" || !slices.ContainsFunc(f.Equipment, func(g fieldItem) bool {
-		return g.ID == paid.GearID && g.OwnerID == "alden" && g.Equipped && g.Slot == l.Slot
+	if paid.GearHeroID != l.hero || !slices.ContainsFunc(f.Equipment, func(g fieldItem) bool {
+		return g.ID == paid.GearID && g.OwnerID == l.hero && g.Equipped && g.Slot == l.Slot
 	}) {
 		c.fail("did not equip " + paid.GearID)
 	}

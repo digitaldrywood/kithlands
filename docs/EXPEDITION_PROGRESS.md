@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Mira keeps her own Springkeeper rewards
+
+TestFreshMiraTwenty and TestPilotJourney passed. Mira reached the Mint at 3,728.8 simulated seconds and completed the Lightship and reload at 4,926.3. The route included 1,117.3 seconds in combat, 75 kills and no downs. The lesson now checks the actual founder and reward owner. Mira kept the Moondrop Mender gloves for 4,460.1 seconds. This measures one prepared solo route.
+
 ## December 29 · Saltglass landing opens the quest giver first
 
 [Solo and party browser arrivals](proofs/expedition-landings-xBqVF7kW/landings.webp) show Tamsin after pressing F. The party can accept both offers or choose one. Moving back toward the skiff restores the free return. TestEarnedMintDeparture checks the first interaction, manual acceptance and a pinned Orchard journey after reload. The headless browser also passed saved homeland arrival and reload.
