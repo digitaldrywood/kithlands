@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Blank roster to level 20 · No imported progress
+
+KITHLANDS_FRESH_TWENTY=1 go test ./cmd/mill_preview -run '^TestFreshTwenty$' -count=1 -timeout=90m -v from server replays Rowan from creation to the lightship using the trial talent schedule. [All level crossings](proofs/expedition-fresh20-Ars83BN7/crossings.csv) include the two short recruit openings on the trio route. Solo reached 20 at 4,562.0 simulated seconds and finished at 4,566.5 with 77 kills. The recruiting route reached 20 at 4,462.2 and finished at 4,605.5 with 79 kills. Both kept the same session through the final objective and reloaded afterward, with zero downs or wipes. Command-driven runs omit reading and human decision time. Neither the planned 34 hours to level 20 nor natural coverage of all founders is established.
+
 ## December 29 · Private campaign · Activate the level 10–20 talent schedule
 
 The trial launcher now uses the same point schedule as TestTalentBandActivation. Previously the browser launcher only opened the XP and equipment tables. The [camp comparison](proofs/expedition-training-bgCqBRzp/training.webp) shows Rowan’s legacy 51 points and six trial points at 15. A headless browser confirmed the free rebuild and one purchase, leaving five points and 1,280 XP to the next. TestEarnedTrialTalents also exercised cancellation, stale input, a seven-rank legacy build, rollback, resume, held XP, fresh second character and three handler restarts. This applies to the separate level 20 launcher. Level 15 production saves keep their schedule.

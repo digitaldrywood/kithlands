@@ -30,10 +30,13 @@ func pilotFounder(t *testing.T, job string) *campaign {
 }
 
 func pilotFounderBudget(t *testing.T, job string, budget *journeyBudget) *campaign {
-	g := testGame(t)
+	return pilotFounderRules(t, job, budget, testGame(t), fieldShared)
+}
+
+func pilotFounderRules(t *testing.T, job string, budget *journeyBudget, g *game, rules string) *campaign {
 	g.chooseFounder = true
 	path := filepath.Join(t.TempDir(), "pilot.json")
-	f, err := g.newField(fieldShared, path)
+	f, err := g.newField(rules, path)
 	if err != nil {
 		t.Fatal(err)
 	}

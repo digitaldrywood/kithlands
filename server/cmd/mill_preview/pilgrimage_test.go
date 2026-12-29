@@ -404,6 +404,7 @@ func (p *pilgrimage) checkpoint(label string) {
 	begin = time.Now()
 	g := testGame(p.t)
 	g.chooseFounder = true
+	g.talentBand = a.talentBand
 	b, err := g.newField(cmp.Or(p.trialDir, fieldShared), p.path)
 	if err != nil {
 		p.t.Fatal(label, err)
