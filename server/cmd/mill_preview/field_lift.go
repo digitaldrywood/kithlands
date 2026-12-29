@@ -7,7 +7,17 @@ import (
 	"strings"
 )
 
+type roostLot struct {
+	Item         string
+	Count, Price int
+}
+
+func (lot roostLot) label(f *fieldSession) string {
+	return fmt.Sprintf("%s ×%d for %dg", f.material(lot.Item).Name, lot.Count, lot.Price)
+}
+
 type liftDef struct {
+	Deals                                                                    []roostLot
 	Home                                                                     string `json:"passenger_lift"`
 	Host, Previous, Slot, Boots, Unsafe                                      string
 	Quests                                                                   []homelandJob
@@ -37,6 +47,14 @@ func (f *fieldSession) initLift(dir string) error {
 	}
 	if len(f.roost.Quests) != 3 || f.roost.Home != d.Home || d.Previous != f.roost.Quests[2].ID || d.Slot == "" || d.Boots == "" || len(d.Rates) != 2 || len(d.Post.Choices) != 2 || len(d.Load.Choices) != 3 || len(d.Papers) != 2 || len(d.Sacks) != 2 || len(d.Kites) != 2 || d.Unsafe == "" || !d.Passage.valid(f.liftJobs()) {
 		return fmt.Errorf("invalid lift for %q", d.Home)
+	}
+	if len(d.Deals) != len(d.Rates) {
+		return fmt.Errorf("missing market deals for %q", d.Home)
+	}
+	for _, lot := range d.Deals {
+		if lot.Item == "" || lot.Count < 2 || lot.Price < 1 {
+			return fmt.Errorf("invalid fish stall deal for %q", d.Home)
+		}
 	}
 	prompts := []jobPrompt{d.Latch, d.Correction, d.Brake, d.Land, d.Crew, d.Post, d.Load, d.Send, d.Receive, d.Publish}
 	prompts = append(prompts, d.Papers...)
@@ -194,11 +212,16 @@ func (f *fieldSession) liftTask(q *homelandJob, requested string) jobStep {
 			if n := f.Marks["lift_plan"]; n > 0 {
 				m := jobStep{jobPrompt: d.Post, mode: "confirm", index: n, anyChoice: true}
 				m.Task = "Permanently adopt this rate?"
-				m.Line = d.Rates[n-1] + ". " + m.Line
+				m.Line = d.Rates[n-1] + ". Passengers ride free.\nFish stall after opening · " + d.Deals[n-1].label(f)
 				m.Choices = []string{"Sign the tariff", "Reconsider"}
 				return m
 			}
-			return jobStep{jobPrompt: d.Post, mode: "choose", anyChoice: true}
+			m := jobStep{jobPrompt: d.Post, mode: "choose", anyChoice: true}
+			m.Choices = slices.Clone(d.Post.Choices)
+			for i, lot := range d.Deals {
+				m.Choices[i] += " · " + lot.label(f)
+			}
+			return m
 		}
 		if !v.Sent {
 			if v.Carrying {

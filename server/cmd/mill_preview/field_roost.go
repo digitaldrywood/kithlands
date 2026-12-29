@@ -334,6 +334,19 @@ func (f *fieldSession) visitRoost(site fieldSite) {
 	f.roostJobs().visit(site)
 }
 
+func (f *fieldSession) roostStock() []roostLot {
+	id := f.roost.Stall.Item
+	stock := []roostLot{{Item: id, Count: 1, Price: f.economy.Vendor[id]}}
+	if rate := f.Marks["lift_tariff"]; rate > 0 && rate <= len(f.lift.Deals) && f.done(f.lift.Quests[2].ID) {
+		stock = append(stock, f.lift.Deals[rate-1])
+	}
+	return stock
+}
+
+func (lot roostLot) quote(f *fieldSession) string {
+	return fmt.Sprintf("roost:buy:%s:%d:%d:%d:%d", lot.Item, lot.Count, lot.Price, f.Gold, f.count(lot.Item))
+}
+
 func (f *fieldSession) roostCard() *councilCard {
 	if !f.roostShop(f.detourHost) {
 		return f.roostJobs().card()
@@ -342,12 +355,14 @@ func (f *fieldSession) roostCard() *councilCard {
 	if f.inBattle() || !f.near(site) {
 		return nil
 	}
-	stall := f.roost.Stall
-	price := f.economy.Vendor[stall.Item]
-	item := f.material(stall.Item).Name
-	c := &councilCard{Name: site.Name, HeroID: f.roost.Home, Quest: site.Name, Clue: stall.Line, Question: fmt.Sprintf("%s · %d gold each · You have %d gold", item, price, f.Gold), Replies: []answer{}}
-	if price > 0 && f.Gold >= price {
-		c.Replies = append(c.Replies, answer{ID: fmt.Sprintf("roost:buy:%d:%d", f.Gold, f.count(stall.Item)), Label: "Buy one " + item})
+	c := &councilCard{Name: site.Name, HeroID: f.roost.Home, Quest: site.Name, Clue: f.roost.Stall.Line, Question: fmt.Sprintf("You have %d gold", f.Gold), Replies: []answer{}}
+	for _, lot := range f.roostStock() {
+		label := lot.label(f)
+		if lot.Price > 0 && f.Gold >= lot.Price {
+			c.Replies = append(c.Replies, answer{ID: lot.quote(f), Label: "Buy " + label})
+		} else {
+			c.Clue += "\n" + label + " · Not enough gold"
+		}
 	}
 	return c
 }
@@ -357,14 +372,17 @@ func (f *fieldSession) roostReply(c *councilCard, action string) {
 		f.roostJobs().reply(c, action, f.advanceRoost)
 		return
 	}
-	current := f.roostCard()
-	if c == nil || current == nil || len(current.Replies) != 1 || action != "reply:"+current.Replies[0].ID {
+	if c == nil || f.inBattle() || !f.near(f.place(f.detourHost)) {
 		return
 	}
-	item := f.roost.Stall.Item
-	price := f.economy.Vendor[item]
-	f.Gold -= price
-	f.give(item, 1)
-	f.Progress.Message = fmt.Sprintf("%s ×1 · −%d gold", f.material(item).Name, price)
-	f.detourHost = ""
+	for _, lot := range f.roostStock() {
+		if lot.Price <= 0 || f.Gold < lot.Price || action != "reply:"+lot.quote(f) {
+			continue
+		}
+		f.Gold -= lot.Price
+		f.give(lot.Item, lot.Count)
+		f.Progress.Message = fmt.Sprintf("%s ×%d · −%d gold", f.material(lot.Item).Name, lot.Count, lot.Price)
+		f.detourHost = ""
+		return
+	}
 }

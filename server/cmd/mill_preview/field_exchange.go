@@ -98,6 +98,24 @@ func (f *fieldSession) checkExchange() error {
 			}
 		}
 	}
+	for _, lot := range f.lift.Deals {
+		item := f.material(lot.Item)
+		if item.ID == "" || lot.Count < 2 || lot.Price <= 0 {
+			return fmt.Errorf("invalid tariff bundle for %q", lot.Item)
+		}
+		bid := max(item.Value, f.economy.Husbandry.Demand.Wholesale[item.ID])
+		for _, market := range x.Markets {
+			bid = max(bid, market.bid(item))
+		}
+		for _, yard := range x.Works.Yards {
+			if yard.Demand == item.ID {
+				bid = max(bid, yard.Bid)
+			}
+		}
+		if bid*lot.Count >= lot.Price {
+			return fmt.Errorf("tariff bundle repays its cost for %s", lot.Item)
+		}
+	}
 	// Propagate the cheapest retail price through intermediate goods. This also
 	// caps gear crafted with a mixture of discounted cross-region purchases.
 	catalogue := slices.Clone(f.economy.Recipes)

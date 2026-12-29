@@ -142,6 +142,8 @@ After Vara settles Tor’s appeal, visit Anet at Starfall hospice at level 9. He
 
 ## Rescue the Cinder Yard crew
 
+Kest’s tariff sets the fish stall’s prices after the trial delivery. Choose weight for three flax at 17 gold or baskets for two brown trout at 13 gold. You can still buy a single trout under either rule.
+
 After Kest settles the tariff with Sen, talk to Tobel in Cinder Yard at level 6 or later. Work out which fares apply to the rescue, then lower the workers with seventeen turns of line. The crew can help divide later deliveries so you face one guard at a time and still bring both supplies.
 
 ## Who’s still underground?

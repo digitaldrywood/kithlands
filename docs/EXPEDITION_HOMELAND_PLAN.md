@@ -99,7 +99,7 @@ Roost mother Sen’s trading year opens with empty baskets. Discover who is inte
 | H05.03 | 3 | A Thief With No Pockets | Hang a decoy basket, then drive off the pine martens stealing fish through the split lid. | The fish stall reopens with a latched basket |
 | H05.04 | 4 | Payment in Feathers | Compare two freight tallies and expose the extra fee charged for a broken latch. | A trader’s quill appearance |
 | H05.05 | 5 | Dead Weight | Release two ballast sacks in the right order to land a jammed cargo platform. Defend its unloading crew. | Fitted rope-soled boots |
-| H05.06 | 6 | The Price of Passage | Set the first common tariff by weight or by basket. Run one trial delivery under the new rule. | A posted tariff and a working passenger lift |
+| H05.06 | 6 | The Price of Passage | Set the first common tariff by weight or by basket. Run one trial delivery under the new rule. | A working passenger lift and a lasting stall discount on flax by weight or trout by basket |
 | H05.07 | 3 | A Fledgling’s First Sale | Walk a novice through two trades until she has the blue spool promised to Sen. | A blue feather for the travel cap |
 | H05.08 | 5 | Too Many Teeth | Collect three gnawed latch pins and test a replacement against a spring-loaded jaw. | Two silver and a new pin at Pine and Feather |
 | H05.09 | 8 | Freight From Cloudbreak | Bring a sealed parcel from Cloudbreak. Use the tariff from .06 to select the correct lift and deliver it intact. | A Cloudbreak consignment stall |

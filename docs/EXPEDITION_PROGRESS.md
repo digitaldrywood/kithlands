@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · H05.06 · Give the tariff a lasting market effect
+
+The signing screen shows both stall prices. The completed trial unlocks three flax for 17 gold by weight or two trout for 13 by basket. Single trout remain available for 10 under either rule. An earlier 16 gold lot let six flax become three bindings that resold for 33. Replaying the trade after correction took 71 gold to 70, with no net flax. Checked twenty recipes, both solo and trio choices, old saves, stacked goods, stale quotes and unprofitable resale. The game rejects missing materials and bundles that pay for themselves at existing bids. See docs/proofs/expedition-tariff-fBrq3drQ/tariff.webp.
+
 ## December 29 · Z06.31 · The crab on the flap
 
 Neris’s daughter marks the letters with red crabs. Lure a gull away from three letters and switch tins on the last walk. Distance spent walking determines when the bird returns. The bell decision changes the order, motive and permanent mailbox. Two earned private level 20 pilots took 110.1 and 102.0 simulated seconds including turn-in and visiting the office. Each paid 405 XP and 21 gold once. The first mail test tried to send a level 20 helm to a level 1 reserve. Both branches passed with eligible equipment, including a reload. Browser proof in docs/proofs/expedition-crabpost-iY06KQpS/crabpost.webp shows the gull and mailbox. The projected level 25 slot leaves 931 solo or 121 trio XP to 27 and 6,830 or 4,975 short before 30. Public cap stays 15. The 422 briefs include unbuilt content.
