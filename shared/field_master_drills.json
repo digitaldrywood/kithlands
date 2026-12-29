@@ -69,8 +69,8 @@
         "coda":"Linn sent the cutters down the southern bank. Seam breaker is available in Talents at camp."
       },
       "steps":[
-        {"id":"twin_slate","site":"twin_west","hint":"South of Linn, Daze Slate mid-cast. Use {skill} while he’s stunned. Defeat Slate.","success":"Linn • Hear that crack? Finish him off!","retry":"Linn • Daze only once Slate starts a cast. Follow up with a strike before the stun ends."},
-        {"id":"twin_chalk","site":"twin_east","hint":"Go east to Chalk. In the last 0.7 s of his cast, use {skill} inside the ring. Defeat him.","success":"Linn • You caught that one square. Break the rest!","retry":"Linn • Step inside the ring. Strike just before the cast lands. Let your fist block the blow."}
+        {"id":"twin_slate","site":"twin_west","move":"Close to melee range for Daze","cue":"Daze now · Then {skill}","hint":"South of Linn, Daze Slate mid-cast. Use {skill} while he’s stunned. Defeat Slate.","success":"Linn • Hear that crack? Finish him off!","retry":"Linn • Daze only once Slate starts a cast. Follow up with a strike before the stun ends."},
+        {"id":"twin_chalk","site":"twin_east","window":0.7,"move":"Step into Chalk’s ring","prepare":"Hold {skill} until {window} s","cue":"Use {skill} now","hint":"Go east to Chalk. In the last 0.7 s of his cast, use {skill} inside the ring. Defeat him.","success":"Linn • You caught that one square. Break the rest!","retry":"Linn • Step inside the ring. Strike just before the cast lands. Let your fist block the blow."}
       ]
     },
     {

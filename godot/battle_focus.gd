@@ -753,7 +753,10 @@ static func draw_notice(hud, warning: String = "") -> void:
 		(hud.cleared_circle or hud.foe.get("opening_clear", false))
 		and not other and not prompt and hud.foe.get("remaining", 0.) > hud.age
 	)
-	if not other and not prompt and covered_strike(hud.foe, hud.age):
+	if not other and hud.foe.get("drill_hint") and hud.foe.get("remaining", 0.) > hud.age:
+		prompt = hud.foe.drill_hint
+		text = ""
+	elif not other and not prompt and covered_strike(hud.foe, hud.age):
 		prompt = "Guarded  ·  Damage reduced"
 		for skill in hud.skills:
 			if skill.get("id") == "interrupt" and skill.get("learned", false):

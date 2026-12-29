@@ -2283,7 +2283,7 @@ func _paint_overlay() -> void:
 		_text(gauge, "Live coal   ·   %d m left" % heat, 16, GOLD)
 	if info.cast:
 		_cast(_cast_rect(info.cast), info, Color("947035") if info.get("gathering") else Color("346ab3"))
-	var warning: String = foe.get("cast_warning", "") if foe.get("remaining", 0.) > age else ""
+	var warning: String = foe.get("drill_hint", foe.get("cast_warning", "")) if foe.get("remaining", 0.) > age else ""
 	var active_circle: bool = (foe.has("exposed") or cleared_circle) and foe.get("remaining", 0.) > age
 	if not bag_open and (active_circle or warning or FOCUS.selectable_cast(self) or (toast_left > 0 and toast and hovered < 0 and not FOCUS.spotting(self))):
 		FOCUS.draw_notice(self, warning)

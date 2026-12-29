@@ -388,6 +388,7 @@ type fieldEnemy struct {
 	Exposed       string  `json:"exposed,omitempty"`
 	WindupCue     string  `json:"windup_cue,omitempty"`
 	CastWarning   string  `json:"cast_warning,omitempty"`
+	DrillHint     string  `json:"drill_hint,omitempty"`
 	OpeningClear  bool    `json:"opening_clear,omitempty"`
 	PulseRisk     bool    `json:"pulse_risk,omitempty"`
 	SpillOrigin   float64 `json:"spill_origin_radius,omitempty"`

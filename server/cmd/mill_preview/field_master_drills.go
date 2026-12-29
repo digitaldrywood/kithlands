@@ -18,6 +18,7 @@ type masterDrill struct {
 
 type drillStep struct {
 	Actor                          *lessonActor
+	Move, Prepare, Cue             string
 	After, Seal                    float64
 	ID, Site, Hint, Success, Retry string
 	Verge, Speed, Window           float64
@@ -79,6 +80,12 @@ func (f *fieldSession) initMasterDrills(dir string) error {
 		}
 		if d.Class == "" || f.drills[d.Class] != nil || q.ID == "" || q.Level != 20 || q.Goal != len(d.Steps) || q.Goal != 2 || q.XP <= 0 || q.Benefit == "" || d.Skill == "" || d.Name == "" || d.Original == "" || d.Description == "" || d.Percent <= 0 && d.Class != "chain" || (d.Class == "ward" || d.Class == "frost" || d.Class == "leech" || d.Class == "anchor") && (d.Percent >= 100 || d.Seconds <= 0) || f.place(q.NPC).Kind != "npc" || !slices.ContainsFunc(f.heroes, func(h fieldHero) bool { return slices.Contains(h.Paths, d.Class) }) {
 			return fmt.Errorf("invalid master drill %q", q.ID)
+		}
+		if d.Class == "ward" {
+			first, second := d.Steps[0], d.Steps[1]
+			if slices.Contains([]string{first.Move, first.Cue, second.Move, second.Prepare, second.Cue}, "") || second.Window <= 0 {
+				return fmt.Errorf("invalid twin drill cues %q", q.ID)
+			}
 		}
 		f.drills[d.Class] = d
 		for _, step := range d.Steps {
@@ -239,7 +246,7 @@ func (f *fieldSession) practiceStrike(skill string, e *foeState) {
 		if n == 0 {
 			pass = e.Drill == "dazed:"+q.ID && e.Stun > 0
 		} else {
-			pass = liveBlast(e) && e.Remaining <= .7+impactTolerance && f.insideImpact(i, point{e.AOEX, e.AOEZ}, e.Radius)
+			pass = liveBlast(e) && e.Remaining <= step.Window+impactTolerance && f.insideImpact(i, point{e.AOEX, e.AOEZ}, e.Radius)
 		}
 	case "cleave":
 		if n == 0 {
@@ -255,6 +262,65 @@ func (f *fieldSession) practiceStrike(skill string, e *foeState) {
 	} else if e.Drill == "" {
 		f.Progress.Message = step.Retry
 	}
+}
+
+func (f *fieldSession) slateCounter(frame *fieldFrame) bool {
+	d := f.drillTargets[frame.Target]
+	if d == nil || d.Class != "ward" {
+		return false
+	}
+	q, i := f.drillQuest(d)
+	if i < 0 || i != f.Leader || f.Progress.HP[i] <= 0 {
+		return false
+	}
+	n := f.Marks[q.Event]
+	step := d.Steps[n]
+	if frame.Target != step.ID {
+		return false
+	}
+	e := f.foe(frame.Target)
+	if e == nil || !liveBlast(e) || e.Drill == q.ID {
+		return false
+	}
+	if e.Remaining <= combatStep+impactTolerance {
+		return true
+	}
+	var strike, daze *fieldSkill
+	for j := range frame.Skills {
+		skill := &frame.Skills[j]
+		switch skill.ID {
+		case d.Skill:
+			strike = skill
+		case "interrupt":
+			daze = skill
+		}
+	}
+	if strike == nil || daze == nil {
+		return false
+	}
+	counter := strike
+	if n == 0 {
+		counter = daze
+	}
+	var line string
+	switch {
+	case n == 1 && !f.insideImpact(i, point{e.AOEX, e.AOEZ}, e.Radius), n == 0 && strike.Approach != "":
+		line = step.Move
+	case counter.Reason != "":
+		line = counter.Reason
+	case n == 1 && e.Remaining > step.Window+impactTolerance:
+		line = step.Prepare
+	default:
+		line = step.Cue
+		counter.Counter = true
+	}
+	for j := range frame.Enemies {
+		if frame.Enemies[j].ID == step.ID {
+			frame.Enemies[j].DrillHint = strings.NewReplacer("{skill}", strike.Name, "{window}", fmt.Sprint(step.Window)).Replace(line)
+			return true
+		}
+	}
+	return false
 }
 
 func (f *fieldSession) drillDefeat(e *foeState) bool {

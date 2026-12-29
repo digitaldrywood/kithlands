@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Stone twins · counter the right cast
+
+In the private trial, the second opponent requires a strike inside the ring in the final 0.7 seconds. The ordinary Daze prompt told players to interrupt or leave it. Inspected [Slate, Chalk and the timing window](proofs/expedition-twins-0j31bbAx/stone.webp). The lesson cue applies only to its own active cast. TestEarnedStoneTwins passed with Rook leading from an earned roster in 106.7 simulated seconds solo at 38% minimum health and 69.9 seconds with Auto at 95%. TestEarnedGangplank, master drill routes and all twelve trio replays passed. These were class changes on an existing roster.
+
 ## December 29 · Secondary progression · choose a learned practice recipe
 
 The full run found another Watchman’s pie assumption. The Cooking practice path now picks the highest usable recipe the character knows. Cooking and First Aid reached every training cap without granting a teacher quest. TestSecondaryProgression, TestSecondaryCast, TestCouncilHallRoutes, TestFormationAtRegionalHosts and TestFieldTradeAtMastery passed together. This addresses the four failures observed so far in the earlier full run.

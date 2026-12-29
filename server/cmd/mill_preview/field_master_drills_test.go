@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -285,7 +286,8 @@ func TestMasterDrillParty(t *testing.T) {
 	}
 }
 
-func pilotTwins(c *campaign) {
+func pilotTwins(c *campaign) { runTwins(c, nil) }
+func runTwins(c *campaign, save func(string)) {
 	c.t.Helper()
 	f := c.f
 	home := f.Lineup[f.Leader]
@@ -294,6 +296,17 @@ func pilotTwins(c *campaign) {
 	c.visit("shaft")
 	c.acceptQuest(id)
 	for n, target := range []string{"twin_slate", "twin_chalk"} {
+		s := f.drills["ward"].Steps[n]
+		guided := false
+		for _, row := range c.v.Quests {
+			if row.ID == id && row.Action == "use:"+s.Site && !strings.Contains(row.Objective, "{skill}") {
+				guided = true
+			}
+		}
+		if !guided || f.place(s.Site).point.dist(f.foe(target).point) > 4 {
+			c.fail("twin marker " + target)
+		}
+		waited := false
 		c.catchBreath()
 		for range 150 {
 			if f.Cooldowns["interrupt"] <= 0 && f.Cooldowns["slash"] <= 0 && f.Mana[0] >= 60 {
@@ -315,11 +328,39 @@ func pilotTwins(c *campaign) {
 				c.fight()
 				continue
 			}
+			counter, hint := "", ""
+			if c.v.Target == target && liveBlast(e) {
+				for _, foe := range c.v.Enemies {
+					if foe.ID == target {
+						hint = foe.DrillHint
+					}
+				}
+				for _, skill := range c.v.Skills {
+					if skill.Counter {
+						counter = skill.ID
+					}
+				}
+				if n == 1 && counter == "interrupt" {
+					c.fail("Daze recommended on Chalk")
+				}
+				if n == 1 && e.Remaining > s.Window && !waited && strings.Contains(hint, "0.7") {
+					waited = true
+					if save != nil {
+						save("hold")
+					}
+				}
+			}
 			if e.dist(f.anchor()) > 2.5 && len(f.path) == 0 {
 				c.tick("engage:" + target)
-			} else if n == 0 && liveBlast(e) && e.dist(f.anchor()) <= 2.5 {
-				c.tick("interrupt")
-			} else if n == 0 && e.Stun > 0 || n == 1 && liveBlast(e) && e.Remaining <= .7 {
+			} else if counter != "" {
+				if hint == "" || n == 0 && counter != "interrupt" || n == 1 && (counter != "slash" || e.Remaining > s.Window+impactTolerance) {
+					c.fail("bad counter " + counter + " " + hint)
+				}
+				if save != nil {
+					save(target)
+				}
+				c.tick(counter)
+			} else if n == 0 && e.Stun > 0 {
 				c.tick("slash")
 			} else {
 				c.tick("")

@@ -15,25 +15,8 @@ func TestEarnedGangplank(t *testing.T) {
 	dir := trialBandDir(t)
 	for _, name := range []string{"solo", "trio"} {
 		t.Run(name, func(t *testing.T) {
-			g := testGame(t)
-			g.chooseFounder = true
-			f, err := g.newField(dir, restSaveCopy(t, filepath.Join(source, name, "roof.json")))
-			if err != nil {
-				t.Fatal(err)
-			}
-			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100}
-			p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "drill.json"), trialDir: dir}
-			save := func(stage string) {
-				if dir := os.Getenv("KITHLANDS_DRILL_SAVES"); dir != "" {
-					path := filepath.Join(dir, name+"-"+stage+".json")
-					if _, err := os.Lstat(path); !os.IsNotExist(err) {
-						t.Fatal(path)
-					}
-					if err := c.f.save(path); err != nil {
-						t.Fatal(err)
-					}
-				}
-			}
+			p, save := earnedDrillPilot(t, dir, source, name, name)
+			c, f := p.campaign, p.f
 			id := f.Lineup[f.Leader]
 			d, q := f.masterDrill(id)
 			if d == nil || d.Class != "cleave" || f.done(q.ID) || !f.done("coal_roof") || len(f.PaidQuests) < 20 {
@@ -61,14 +44,7 @@ func TestEarnedGangplank(t *testing.T) {
 				c.fail("no gangplank journal offer outside Hearthvale")
 			}
 			save("away")
-			c.turn("retreat")
-			for ticks := 0; ticks < 30 && !c.v.CanSwap; ticks++ {
-				c.tick("")
-			}
-			c.visit("camp")
-			if !c.v.CanSwap {
-				c.fail("no camp")
-			}
+			recallDrillPilot(c)
 			save("offer")
 			pilotGangplank(c)
 			trialCheckpoint(p, dir)
@@ -156,4 +132,110 @@ func TestMasterLesson(t *testing.T) {
 	check("active")
 	f.questItem(q.Event, q.Goal)
 	check("ready")
+}
+
+func earnedDrillPilot(t *testing.T, dir, source, party, name string) (*pilgrimage, func(string)) {
+	t.Helper()
+	g := testGame(t)
+	g.chooseFounder = true
+	f, err := g.newField(dir, restSaveCopy(t, filepath.Join(source, party, "roof.json")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100}
+	p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "drill.json"), trialDir: dir}
+	save := func(stage string) {
+		if dir := os.Getenv("KITHLANDS_DRILL_SAVES"); dir != "" {
+			path := filepath.Join(dir, name+"-"+stage+".json")
+			if _, err := os.Lstat(path); !os.IsNotExist(err) {
+				t.Fatal(path)
+			}
+			if err := c.f.save(path); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	return p, save
+}
+
+func recallDrillPilot(c *campaign) {
+	c.t.Helper()
+	c.turn("retreat")
+	for ticks := 0; ticks < 30 && !c.v.CanSwap; ticks++ {
+		c.tick("")
+	}
+	c.visit("camp")
+	if !c.v.CanSwap {
+		c.fail("no camp")
+	}
+}
+
+func TestEarnedStoneTwins(t *testing.T) {
+	source := os.Getenv("KITHLANDS_CISTERN_SAVES")
+	if source == "" {
+		t.Skip("requires earned trio Coal Orchard save")
+	}
+	dir := trialBandDir(t)
+	for _, variant := range []string{"solo", "trio"} {
+		t.Run(variant, func(t *testing.T) {
+			p, save := earnedDrillPilot(t, dir, source, "trio", "twins-"+variant)
+			c, f := p.campaign, p.f
+			if f.Lineup != [3]string{"alden", "rook", "mira"} || f.heroLevel("rook") != 20 || !f.done("coal_roof") || len(f.PaidQuests) < 20 {
+				t.Fatal("expected an earned trio")
+			}
+			recallDrillPilot(c)
+			if variant == "solo" {
+				c.turn("class:mira:cleave")
+				c.turn("class:rook:ward")
+			} else {
+				c.turn("class:rook:ward")
+				c.turn("class:alden:chain")
+				c.turn("swap:alden")
+				c.input(fieldCommand{Order: &fieldOrder{Mode: "party_profiles", Hero: "rook", Switch: "auto"}})
+			}
+			c.visit("camp")
+			d, q := f.masterDrill("rook")
+			if d == nil || d.Class != "ward" || f.done(q.ID) || f.Lineup[f.Leader] != "rook" || variant == "solo" && f.Progress.Size != 1 || variant == "trio" && (!f.signatures() || !f.allAutomatic()) {
+				t.Fatalf("formation %s %+v size %d class %s leader %d auto %t", variant, f.Lineup, f.Progress.Size, f.hero("rook").ClassID, f.Leader, f.allAutomatic())
+			}
+			trialCheckpoint(p, dir)
+			start, xp := c.f.Elapsed, c.f.Progress.XP
+			save("offer")
+			runTwins(c, save)
+			trialCheckpoint(p, dir)
+			save("seam")
+			var amounts [3]int
+			for i := range 3 {
+				v := c.f.masteryView("rook").Talents.Stance
+				active := i != 1 && variant == "trio"
+				if v == nil || v.Chosen != (i != 1) || v.Switch == "" || v.Active != active || v.Effect != d.Description {
+					c.fail("wrong seam selection")
+				}
+				skill := c.f.ability(c.f.tacticSkill(d.Skill))
+				amounts[i], _ = c.f.projectAttack(c.f.Leader, &c.f.Foes[0], 8+c.f.power(), d.Skill)
+				if (skill.Name == d.Name) != active || active && skill.AOE {
+					c.fail("incorrect seam effect")
+				}
+				if i < 2 {
+					c.tick(v.Switch)
+					c.tick(v.Switch)
+					trialCheckpoint(p, dir)
+					if i == 0 {
+						save("original")
+					}
+				}
+			}
+			if c.wipes > 0 || !c.f.done(q.ID) || c.f.PaidQuests[q.ID].XP != q.XP {
+				c.fail("unearned twin drill")
+			}
+			expected := amounts[1]
+			if variant == "trio" {
+				expected = (expected*75 + 50) / 100
+			}
+			if expected <= 0 || amounts[0] != expected || amounts[2] != expected {
+				c.fail("wrong damage after reload")
+			}
+			t.Logf("Earned twins %s %.1fs XP %d to %d low %d%%", variant, c.f.Elapsed-start, xp, c.f.Progress.XP, c.low)
+		})
+	}
 }
