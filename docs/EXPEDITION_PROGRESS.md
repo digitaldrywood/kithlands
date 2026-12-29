@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Dodge direction · preserve ranged attacks
+
+For a party leader already in range, prefer a reachable safe exit that still has a clear shot at the current target. The earned level 11 spill replay sent Rook 9.29 m from the shooter before and 7.53 m after, inside the 8 m reach. The healer case changed from 9.38 m to 5.85 m within 7 m reach. Compared both browser responses at the paused warning and confirmed Rook in the second party slot retained control. The tank interrupted the cast after resuming, so this comparison measures the suggested direction only. TestDodgeExitPartyRange and the existing staggered, overlapping, channeling, leash, handoff and combat geometry checks passed.
+
 ## December 29 · Crop markets · quote each lot before selling
 
 Markets share four full-price bids per premium crop. One bid returns per 90 seconds of active play. Inspected [four bids, two after a refill and surplus pricing](proofs/expedition-produce-hwrR87ap/bids.webp) in Chromium. Sunroot sold at Bram’s is quoted at 9 gold for the available full bids and 2 gold for surplus. A stale quote cannot silently cross the price boundary. TestCropMarket, TestCropMarketStaples, merchant, guild, mastery, irrigation and husbandry checks passed. Across 21 automated rounds covering 1,894.9 simulated seconds, level 10 purchased seeds returned 45.4 gold per minute and trained compost 103.8. Mount affordability remains under review.

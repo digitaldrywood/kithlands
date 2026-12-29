@@ -41,6 +41,29 @@ func TestDodgeExit(t *testing.T) {
 	}
 }
 
+func TestDodgeExitPartyRange(t *testing.T) {
+	f := marchingTrio(t)
+	for _, i := range []int{striker, healer} {
+		f.Leader = i
+		e := positionParty(f, point{X: 6.25})
+		f.Members[i] = point{}
+		f.Members[tank] = point{X: 5}
+		for _, channel := range []float64{0, 2} {
+			f.Support[i].Remaining = channel
+			f.markCast(e, "Sweep", 1.8, 3.15, f.anchor())
+			hint := f.dodgeExit(e.Remaining)
+			if hint == nil || hint.dist(f.anchor()) > f.moveSpeed(i)*(e.Remaining-combatStep) || f.blastAt(*hint) != nil || e.dist(*hint) > f.attackReach(i) || e.dist(*hint) < 4.5 || !f.mesh.clear(*hint, e.point) {
+				t.Fatalf("member %d reach %v channel %v: lost firing lane on dodge %v", i, f.attackReach(i), channel, hint)
+			}
+		}
+		e.Remaining = 1.2
+		if hint := f.dodgeExit(e.Remaining); hint != nil {
+			t.Fatalf("channeling member %d cannot reach exit %v", i, hint)
+		}
+		f.Support[i].Remaining = 0
+	}
+}
+
 func TestDodgeExitEliteLeash(t *testing.T) {
 	f := mixedParty(t)
 	e := positionParty(f, point{X: 1})

@@ -533,6 +533,14 @@ func (f *fieldSession) dodgeExit(deadline float64) *point {
 			attackRange = f.attackReach(f.Leader)
 		}
 	}
+	var focus *foeState
+	if f.Progress.Size > 1 {
+		if reach := f.attackReach(f.Leader); reach > 3 {
+			if target := f.foe(f.Target); target != nil && target.HP > 0 && !target.Returning && target.dist(at) <= reach && f.mesh.clear(at, target.point) {
+				focus, attackRange = target, reach
+			}
+		}
+	}
 	idle := f.detourPatrols(at, budget)
 	best, cost := at, math.Inf(1)
 bearings:
@@ -561,7 +569,9 @@ bearings:
 		if boundary.ID != "" && boundary.beyondLeash(end) {
 			score += 1
 		}
-		if attackRange > 0 {
+		if focus != nil {
+			score += min(1, .15*f.dodgeLaneCost(f.Leader, end, focus, attackRange))
+		} else if attackRange > 0 {
 			gap := first.dist(end)
 			if gap > pursuitRange {
 				score += 2
