@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · All 38 solo founders · #346 and #354
+
+[Each legal race and class pairing](proofs/expedition-journeys-CfjBxk4s/runs.csv) completed TestFreshFounderMatrix from a blank roster through the Lightship and final reload. This snapshot used the 55ee21bdd gameplay files before the mirror move, with a different Tova test file. The seeds allow individual replay. Each row represents one character. The sum is 48.55 simulated hours across overlapping adventures, with zero measured human hours. Median level 10, 15 and 20 crossings were 27.3, 56.1 and 75.6 minutes. Median combat through return was 12.4 minutes. All 38 finished without a down or wipe. Between 15 and 20 no pilot spent any gold and median savings rose by 409 gold. The route did not test the new elective Mint purchase or the Shale Bank changes. This is a pre-change baseline for pacing, not approval to raise the cap.
+
 ## December 29 · Solo return past the Chain chewer · #354
 
 TestHoistOrders reproduced a wipe after the reflector job. At 61 HP the solo pilot waited briefly, then passed the respawned chewer without following Myra’s rest directions. Injured solo pilots now use the nearby Toolroom bunk before both exposed returns. TestHoistOrders and TestYardChainChewer passed, followed by five more solo runs with no failures. The earlier full-suite run remains marked failed. Live combat and rest rules are unchanged.
