@@ -1263,7 +1263,10 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float, visitors: 
 	var target := clampf(offset, -.65, .65)
 	var look := lerpf(entry.get("look", 0.), target, 1. - exp(-dt * 10.))
 	entry.look = look
-	Pose.pose(rig, t, false, 0., false)
+	if grounded and (entry.has("stance") or entry.has("turn_angle")):
+		Pose.planted_greeting(body, t)
+	else:
+		Pose.pose(rig, t, false, 0., false)
 	_gesture(entry, t, listen, dt)
 	var focus := maxf(listen, 1. - smoothstep(17., 66., distance))
 	body.rotation.y += look * .36 * focus
@@ -2150,9 +2153,9 @@ func _shift(entry: Dictionary, t: float, watch: int, check: float, dt: float) ->
 
 func _gesture(entry: Dictionary, t: float, listen := 0., dt := 0.) -> void:
 	var body: Node3D = entry.body
-	var head: Node3D = body.get_node("Cowl")
-	var arm: Node3D = body.get_node("GloveR")
-	var wrist: MeshInstance3D = arm.get_node("WristR")
+	var head: Node3D = body.get_node(^"Cowl")
+	var arm: Node3D = body.get_node(^"GloveR")
+	var wrist: MeshInstance3D = arm.get_node(^"WristR")
 	var elapsed: float = t - entry.greeted
 	var wave := smoothstep(.12, .62, elapsed) * (1.0 - smoothstep(1.56, 2.25, elapsed))
 	wave *= 1. - listen
@@ -2171,8 +2174,8 @@ func _gesture(entry: Dictionary, t: float, listen := 0., dt := 0.) -> void:
 		var rest := smoothstep(0., 1., entry.rest)
 		work *= lerpf(1., .19, rest)
 		head.rotation.x += .24 * rest * (1. - wave) * (1. - listen)
-	var left: Node3D = body.get_node("GloveL")
-	var fore: Node3D = left.get_node("WristL")
+	var left: Node3D = body.get_node(^"GloveL")
+	var fore: Node3D = left.get_node(^"WristL")
 	var item: Node3D = entry.prop
 	var turn := sin(3.7 * task)
 	var settle := sin(1.67 * t + entry.phase) * (1. - wave)

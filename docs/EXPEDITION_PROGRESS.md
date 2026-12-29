@@ -1,8 +1,12 @@
 # Expedition production ledger
 
+## December 29 · Vale · Keep greetings planted
+
+Grounded speakers skip walking calculations during greetings. Matched Vale headless median script work fell from 2.37 to 2.10 ms and p95 from 3.25 to 2.91 ms. Across 172,800 sampled joint transforms no pose changed. The integrated civic run passed 54 fittings and 162 conversations. Chromium travel, interaction and reload passed. These are CPU and behavior checks. Native Metal frame pacing remains unmeasured.
+
 ## December 29 · Sootscar · Buy a mount after the pump repair
 
-The trader opens a stable when the troughs fill. Nine race checks passed. From an earned level 7 pump save, walking to purchase took 6.4 seconds locally versus 23.9 via the Vale. Both routes went from 102 gold to 2, then reached level 9 with 99. Browser proof in docs/proofs/expedition-pumpstable-LWvtme4K/pumpstable.webp shows Trade and Stable. A separate scripted level 14 route finished with 489 gold after a mount and supplies. That surplus still needs balancing.
+The trader opens a stable when the troughs fill. Nine race checks passed. From an earned level 7 pump save, purchase took 3.6 seconds locally versus 10.9 via the Vale. Round trips took 6.4 and 23.9 seconds respectively. Both routes went from 102 gold to 2, then reached level 9 with 99. Browser proof in docs/proofs/expedition-pumpstable-LWvtme4K/pumpstable.webp shows Trade and Stable. A separate scripted level 14 route finished with 489 gold after a mount and supplies. That surplus still needs balancing.
 
 ## December 29 · H03.03 · Lyra brews honey tea
 

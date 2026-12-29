@@ -40,10 +40,9 @@ static func pose(actor: Node3D, time: float, walking: bool, attack: float, bat: 
 static func traveler_pose(actor: Node3D, time: float, phase: float, weight: float, attack := 0.) -> void:
 	var traveler := actor.find_child("Traveler", true, false) as Node3D
 	var step := sin(phase) * weight
-	var breath := sin(time * 3.2)
+	var breath := _breathe(traveler, time, step, attack)
 	traveler.position.y = -0.072 * step * step
 	traveler.rotation.y = step * 0.08 - attack * 0.31
-	traveler.get_node("Cowl").rotation.x = breath * 0.036 + attack * 0.10
 	var tail := traveler.get_node_or_null("Tail") as Node3D
 	if tail:
 		traveler.position.y = 0.12 + breath * 0.055
@@ -64,6 +63,19 @@ static func traveler_pose(actor: Node3D, time: float, phase: float, weight: floa
 		arm.rotation.x = -stride * 0.43 - attack * (1.48 if side == "R" else 0.14)
 		var elbow := -0.13 - absf(stride) * 0.15
 		arm.get_node("Wrist" + side).rotation.x = elbow - (attack * 1.26 if side == "L" else 0.0)
-	var cloth := traveler.get_node("Mantle") as Node3D
+
+
+static func planted_greeting(body: Node3D, time: float) -> void:
+	body.position.y = 0.
+	body.get_node(^"GloveR").rotation.x = 0.
+	body.get_node(^"GloveR/WristR").rotation.x = -.13
+	_breathe(body, time, 0., 0.)
+
+
+static func _breathe(traveler: Node3D, time: float, step: float, attack: float) -> float:
+	var breath := sin(time * 3.2)
+	traveler.get_node(^"Cowl").rotation.x = breath * 0.036 + attack * 0.10
+	var cloth := traveler.get_node(^"Mantle") as Node3D
 	cloth.rotation.x = 0.042 * breath + absf(step) * 0.081 + attack * 0.19
 	cloth.rotation.z = 0.048 * sin(time * 3.2 + 0.85) + step * 0.053
+	return breath

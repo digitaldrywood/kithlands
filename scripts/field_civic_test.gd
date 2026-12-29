@@ -839,6 +839,24 @@ func _ride_past(id: String, hz: int) -> void:
 	host.rig.free()
 
 
+func _planted_gesture(role: String) -> void:
+	var host := residents.resident("alden", Vector3.ZERO, 0, role, true)
+	var reference := residents.resident("alden", Vector3.ZERO, 0, role, true)
+	for tick in 150:
+		var t := tick / 60.
+		var point := Vector3(0., 0., 2.) if tick < 75 else Vector3(2., 0., -1.)
+		POSE.pose(reference.rig, t, false, 0., false)
+		for entry in [host, reference]:
+			entry.speaking = tick >= 40 and tick < 60
+			residents._greet(entry, point, t, 1. / 60.)
+		for path in ["Cowl", "Mantle", "GloveL/WristL", "GloveR/WristR", "ThighL/BootL", "ThighR/BootR"]:
+			var actual: Transform3D = host.body.get_node(path).global_transform
+			var expected: Transform3D = reference.body.get_node(path).global_transform
+			check(actual.is_equal_approx(expected), "%s planted %s diverged at %d" % [role, path, tick])
+	host.rig.free()
+	reference.rig.free()
+
+
 func _greeting(id: String, hz: int, out: String) -> void:
 	residents._person(id, Vector3.ZERO, 0, "Trader")
 	var host: Dictionary = residents.locals.back()
@@ -3006,6 +3024,8 @@ func _run() -> void:
 		quit(int(failed))
 		return
 	if "--welcome" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		for role in WARDROBE.CUTS:
+			_planted_gesture(role)
 		var out := OS.get_environment("STUDIO_OUT") if "--welcome" in OS.get_cmdline_user_args() else ""
 		if out:
 			_courier_stage(out, Vector3(2.8, 1.85, -4.), Vector3(0., 1.09, 0.))
