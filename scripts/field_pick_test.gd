@@ -360,7 +360,22 @@ func _test_scout_view() -> void:
 	frame.queue_free()
 
 
+func _test_wing_surfaces() -> void:
+	var mesh := ArrayMesh.new()
+	var data := []
+	data.resize(Mesh.ARRAY_MAX)
+	data[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.UP, Vector3.RIGHT])
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+	data[Mesh.ARRAY_INDEX] = PackedInt32Array([1, 2, 0])
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+	data[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 2])
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, data)
+	var shape := Pick.WingSurface.new(mesh)
+	assert(shape.indices == PackedInt32Array([0, 1, 2, 4, 5, 3]))
+
+
 func _test_wings() -> void:
+	_test_wing_surfaces()
 	var stage := SubViewport.new()
 	stage.size = Vector2i(1280, 720)
 	root.add_child(stage)
@@ -390,6 +405,11 @@ func _test_wings() -> void:
 					assert(Pick.enemy(camera, [actor], mouse, 1., touch) == "")
 					wing.show()
 			if kind == "bat":
+				var shape: Pick.WingSurface = wing.get_meta("flexible_wing")
+				var faces := wing.mesh.get_faces()
+				assert(shape.indices.size() == faces.size())
+				for i in faces.size():
+					assert(shape.points[shape.indices[i]].distance_to(faces[i]) < .0001)
 				var sign_x := -1. if side == "WingL" else 1.
 				var tip := Vector3(.93 * sign_x, .18, -.17)
 				var wrist := Vector3(.39 * sign_x, .35, tip.z)

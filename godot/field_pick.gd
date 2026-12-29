@@ -10,12 +10,20 @@ class WingSurface:
 	var bounds: AABB
 
 	func _init(mesh: Mesh) -> void:
-		var seen := {}
-		for point in mesh.get_faces():
-			if not seen.has(point):
-				seen[point] = points.size()
-				points.append(point)
-			indices.append(seen[point])
+		for surface in mesh.get_surface_count():
+			if mesh.surface_get_primitive_type(surface) != Mesh.PRIMITIVE_TRIANGLES:
+				continue
+			var arrays := mesh.surface_get_arrays(surface)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var start := points.size()
+			points.append_array(vertices)
+			if arrays[Mesh.ARRAY_INDEX] == null:
+				for i in vertices.size():
+					indices.append(start + i)
+			else:
+				var local: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+				for index in local:
+					indices.append(start + index)
 		bounds = mesh.get_aabb()
 		for point in points:
 			var reach := absf(point.x) - .39

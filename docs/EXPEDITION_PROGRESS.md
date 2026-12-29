@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Pick posed wings without rebuilding the index
+
+Preserve mesh indices when preparing wing hit tests. First Mill Bat spawn fell from 12.45 to 6.72 ms on the native CPU and 15.8 to 8.4 ms in Chromium. The headless picker verified reconstructed triangles, desktop and touch projection from three angles and 720 dialogue camera positions. The loot pose check passed ten families and 960 ramp drops. Verified saved Chromium arrival and reload. Old Mill approach still has separate shader and sound stalls.
+
 ## December 29 · Dispute a charge at the workers’ table
 
 Before signing the roll the player can [appeal one bill](proofs/expedition-bills-duawZXAg/appeals.webp). Use the ice rack stamps to lower meals from 10 to 7 gold or the shutter’s laundry tags to lower compresses from 6 to 4. Signing immediately keeps the original prices and route. TestSaltWorksAppeal passed wrong answers, save and reload, journal directions, payment and the unchanged second price. From Ren the routes took 72.1 and 66.4 simulated seconds with one fight each. Minimum health was 36% and 43%. Chromium checks covered the decision, linen evidence and resulting fish price. No extra quest XP. The full fresh road replay is tracked separately.
