@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · All founder and class pairs have a finish
+
+The [38 results](proofs/expedition-founder-coverage-Any343xh/results.csv) span revisions, with one earlier Rook Ember Mage pilot and a later failed Vara Frostblade rerun flagged. Sol’s Dusk Knight passed the updated supply route and reached 20 after 4,455.2s, 75 kills and no deaths. The 38 selected finishes total 48.96 hours of simulation, median 76.1 minutes per character. No human timing is inferred. The new reef patrol wiped a solo character who rushed both enemies on the packet route. The trio finished. Testing the solo approach using visible scouting cues remains open.
+
 ## December 29 · The reef patrol can join the false pilot
 
 After the hull repair, the splitter patrols toward the rocks. Both rescue routes were exercised in sixteen TestReefWatch cases. A basic trio lost its tank on both double pulls but won both isolated fights without a down. The idle solo double pulls wiped in four seconds. An active solo survived both with at least 69% health. Inspected the isolated approach and overlapping warnings in expedition-reef-HE0MGA8W. The patrol stays out of the timed pitch run.
