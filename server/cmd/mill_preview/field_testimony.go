@@ -3,10 +3,14 @@ package main
 import (
 	"fmt"
 	"math/bits"
+	"slices"
 	"strings"
 )
 
+const testimonyWrap = "testimony_wrap"
+
 type testimonyDef struct {
+	Wrap                                        struct{ Line, Choice, Warning string }
 	Home                                        string `json:"speaking_mirror"`
 	Host, Profession, Trait, Enemy, Print       string
 	Delay                                       float64
@@ -34,6 +38,9 @@ func (f *fieldSession) initTestimony(dir string) error {
 	}
 	if len(d.Guards) != 2 || len(d.Masks) != 2 || len(d.Directions) != 4 || len(d.Turn.Choices) != 3 || d.Delay <= 0 || d.Trait == "" || d.Profession == "" || d.Print == "" {
 		return fmt.Errorf("incomplete speaking mirror for %q", d.Home)
+	}
+	if d.Wrap.Line == "" || d.Wrap.Choice == "" || d.Wrap.Warning == "" || len(d.Quests) != 3 || d.Quests[1].Item == "" || d.Quests[1].Quantity < 1 {
+		return fmt.Errorf("invalid speaking mirror wrap for %q", d.Home)
 	}
 	prompts := []jobPrompt{d.Tap, d.Compare, d.Lift, d.Clamp, d.Focus, d.Turn, d.Tor}
 	prompts = append(prompts, d.Guards...)
@@ -130,7 +137,14 @@ func (f *fieldSession) testimonyTask(q *homelandJob, requested string) jobStep {
 	case &d.Quests[2]:
 		if !v.Exposed {
 			m := jobStep{jobPrompt: d.Turn, mode: "turn", index: f.Marks["testimony_angle"], anyChoice: true}
-			m.Line += "\nThe mirror faces " + d.Directions[v.Angle] + "."
+			if v.Angle == 1 {
+				m.Line = d.Wrap.Line
+				if item := d.Quests[1].Item; f.count(item) > 0 {
+					m.Choices = append(slices.Clone(m.Choices), d.Wrap.Choice+" · 1 "+f.material(item).Name)
+				}
+			} else {
+				m.Line += "\nThe mirror faces " + d.Directions[v.Angle] + "."
+			}
 			m.Task += " · Facing " + d.Directions[v.Angle]
 			return m
 		}
@@ -179,9 +193,15 @@ func (f *fieldSession) advanceTestimony(m jobStep, chosen int) string {
 			f.questItem("testimony_angle", 1)
 		case 1:
 			f.questItem("testimony_angle", 3)
-		case 2:
+		case 2, 3:
 			if f.testimonyState().Angle != 1 {
 				return d.Turn.Hint + " · "
+			}
+			if chosen == 3 {
+				if !f.take(d.Quests[1].Item, 1) {
+					return ""
+				}
+				f.questItem(testimonyWrap, 1)
 			}
 			f.questItem("testimony_exposed", 1)
 			f.revivePatrol(d.Enemy)

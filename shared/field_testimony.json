@@ -1,5 +1,6 @@
 {
  "speaking_mirror":"vara","host":"testimony_board","profession":"Weaving","trait":"Cold focus","delay":2.5,"enemy":"testimony_echo",
+ "wrap":{"line":"Tor’s pipe rattles. Flax around the cracked rim will catch the shards if the bolt hits.","choice":"Bind rim and sound","warning":"Flax holds the shards. Dodge the bolt or guard."},
  "areas":[
   {"id":"vara_trail_testimony_0","story":"vara","name":"East stair","x":-912,"z":-19,"w":4,"d":10},
   {"id":"vara_trail_testimony_1","story":"vara","name":"Gallery of Masks","x":-912,"z":-12,"w":13,"d":12}
@@ -16,7 +17,7 @@
  ],
  "patrols":[
   {"id":"testimony_echo","name":"Borrowed Voice","kind":"goblin","level":3,"x":-908,"z":-12,"to_x":-909,"to_z":-14,
-   "opener":{"name":"Reflected bolt","nextAttack":1.45,"cue":"bolt","warning":"Step out of the reflection or guard to break the volley.","windup":2.35,"radius":1.8,"reach":8,"recovery":1.6},
+   "opener":{"name":"Reflected bolt","nextAttack":1.45,"cue":"bolt","warning":"Dodge or guard. A hit scatters shards.","windup":2.35,"radius":1.8,"reach":8,"recovery":1.6},
    "followUp":{"name":"Shattered reflection","cue":"scatter","warning":"Step clear of the flying shards.","impact":3,"windup":2.05,"radius":2.1}}
  ],
  "quests":[
@@ -51,6 +52,6 @@
   {"site":"testimony_cell","task":"Match the prisoner’s mask at the northeast cell","line":"The chin has been filed away to let a copper speaking tube through. Its end vanishes behind the eastern wall.","choices":["First outline","Second outline"],"correct":1,"hint":"Look for the gap below the mouth."}
  ],
  "directions":["north","east","south","west"],
- "turn":{"site":"testimony_mirror","task":"Turn the mirror toward Tor’s speaking tube","line":"The judge’s bell hangs to the north. The cell pipe rattles in the east wall. A window stands open to the south and the west wall holds a rack of coats.","choices":["Turn right a quarter turn","Turn left a quarter turn","Sound the pipe in the reflection"],"hint":"Turn the silver toward the pipe in the east wall, then sound it."},
+ "turn":{"site":"testimony_mirror","task":"Turn the mirror toward Tor’s speaking tube","line":"The judge’s bell hangs to the north. The cell pipe rattles in the east wall. A window stands open to the south and the west wall holds a rack of coats.","choices":["Turn right a quarter turn","Turn left a quarter turn","Sound the pipe"],"hint":"Turn the silver toward the pipe in the east wall, then sound it."},
  "tor":{"site":"testimony_cell","task":"Listen at the prisoner’s speaking mask","line":"You hear a man cough. “Did you hear that? Oh, thank goodness. Tell Vey I’m still here. And if she’s going past the west wall, please send my coat.”","choices":["Take down Tor’s first words"]}
 }

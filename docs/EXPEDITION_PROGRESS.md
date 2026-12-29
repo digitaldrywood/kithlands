@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · H07 · catch the shards
+
+At [the speaking mirror](proofs/expedition-vara-mY2BWhVz/choice.webp) use one Flax from the preceding assignment or sound the pipe for free. The binding catches the follow-up shards. Both routes still require an answer to the bolt. Across 48 matched controls the four classes cleared in 6.3–9.9 seconds with active play. All idle controls died after 3.7–5.1 seconds without flax or 9.6–18.5 with it. Verified all four options in Chrome 27095. TestTestimonyEarly, TestTestimonyReturn, TestTestimonyPaths and TestTestimonyWrap passed, including stale reply, duplicate payment, reload, death, spirit run and successful retry.
+
 ## December 29 · H08 · free the sapling
 
 The [wicker trap](proofs/expedition-shoot-8gnWz7IE/lift.webp) lifts and slides aside, the shoot springs up and the buds unfold toward the village. On reload and reduced motion the trail appears immediately. Checked the transition, cancellation, repeat snapshots, reduced motion and restored state in headless Godot. In Chrome 27098 pressed F and 2 after both mudfish fights on a fresh Oren healer route. Earlier TestReedwayEarly passed four founders. In 48 earned controls the active heroes finished the second fight with 59–90% HP and the idle controls with 0–26%. Kept the combat rules.

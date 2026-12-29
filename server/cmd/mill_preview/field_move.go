@@ -957,6 +957,11 @@ func (f *fieldSession) approachTarget() {
 
 func (f *fieldSession) currentPatrol(i int) patrol {
 	p := f.world.Patrols[i]
+	if p.ID == f.testimony.Enemy && f.Marks[testimonyWrap] > 0 && p.Opener != nil {
+		s := *p.Opener
+		s.Warning = f.testimony.Wrap.Warning
+		p.Opener, p.FollowUp = &s, nil
+	}
 	if p.ID == passWolf && f.Marks[passJoint] > 0 {
 		p.Opener, p.FollowUp = nil, nil
 	}
