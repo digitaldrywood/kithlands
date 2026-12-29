@@ -154,6 +154,37 @@ func TestSaltNight(t *testing.T) {
 	}
 }
 
+func TestLanternhookGuardReturning(t *testing.T) {
+	for _, index := range []int{1, 3} {
+		f := fresh(t)
+		j := f.secondToll.house.Jobs[index]
+		q, step := j.Quest, j.Steps[1]
+		t.Run(q.ID, func(t *testing.T) {
+			f.questItem("done:"+q.After, 1)
+			f.questItem("accepted:"+q.ID, 1)
+			f.questItem(q.Event, 1)
+			id := f.secondToll.house.Enemies[q.ID]
+			e := f.foe(id)
+			e.disengage()
+			reply := fmt.Sprintf("1:%d", step.Correct)
+			f.houseReply(step.Site, reply)
+			if f.progress(q) != 1 || f.houseGuard(q, 1) != id {
+				t.Fatal("returning guard counted as defeated")
+			}
+			e.Returning = false
+			f.hit(e, tank, e.MaxHP, "link")
+			if e.HP != 0 || f.Marks["cleared:"+id] == 0 {
+				t.Fatal("missing guard credit")
+			}
+			f.revivePatrol(id)
+			f.houseReply(step.Site, reply)
+			if f.progress(q) != q.Goal {
+				t.Fatal("respawn erased earned clearance")
+			}
+		})
+	}
+}
+
 func TestSaltCoal(t *testing.T) {
 	f := fresh(t)
 	j := f.secondToll.house.Jobs[2]

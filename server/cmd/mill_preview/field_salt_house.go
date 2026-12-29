@@ -244,8 +244,10 @@ func (f *fieldSession) houseGuard(q questDef, n int) string {
 	}
 	id := f.secondToll.house.Enemies[q.ID]
 	if id != "" && f.Marks["cleared:"+id] == 0 {
-		if e := f.foe(id); e != nil && e.HP > 0 {
-			return id
+		for i := range f.Foes {
+			if e := &f.Foes[i]; e.ID == id && e.HP > 0 {
+				return id
+			}
 		}
 	}
 	return ""
