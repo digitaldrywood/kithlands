@@ -9,6 +9,7 @@ import (
 )
 
 type footprintLesson struct {
+	Whistle                  watchWhistle
 	Class                    string
 	Quest                    questDef
 	Day, Trail               utilityStop
@@ -40,7 +41,10 @@ func loadPrints(f *fieldSession, dir string) (classUtility, error) {
 			return classUtility{}, fmt.Errorf("missing night cache %q", id)
 		}
 	}
-	return classUtility{Class: l.Class, Quest: l.Quest, stop: l.stop, resolve: l.resolve}, nil
+	if err := l.Whistle.check(f); err != nil {
+		return classUtility{}, err
+	}
+	return classUtility{whistle: &l.Whistle, Class: l.Class, Quest: l.Quest, stop: l.stop, resolve: l.resolve}, nil
 }
 
 func (l *footprintLesson) trail(f *fieldSession, site string) utilityStop {
@@ -74,7 +78,8 @@ func (l *footprintLesson) trail(f *fieldSession, site string) utilityStop {
 
 func (l *footprintLesson) stop(f *fieldSession, q questDef, site string) utilityStop {
 	if f.done(q.ID) {
-		return l.trail(f, site)
+		s := l.trail(f, site)
+		return l.Whistle.stop(f, q, site, s)
 	}
 	n := f.progress(q)
 	if n < 0 || n >= len(l.Steps) {
@@ -107,6 +112,10 @@ func (l *footprintLesson) stop(f *fieldSession, q questDef, site string) utility
 
 func (l *footprintLesson) resolve(f *fieldSession, q questDef, s utilityStop, choice int) {
 	if f.done(q.ID) {
+		if s.Site == l.Whistle.Quest.To || s.Site == l.Whistle.Steps[1].Site || s.Site == l.Whistle.Steps[2].Site || choice > 0 {
+			l.Whistle.resolve(f, q, s, choice)
+			return
+		}
 		f.Progress.Message = s.Clue
 		f.detourHost = ""
 		return

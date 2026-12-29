@@ -74,6 +74,37 @@ func _outcrop(c: Carving, prop: MeshInstance3D, mat: Material, id: String) -> vo
 
 func _watch(c: Carving, prop: MeshInstance3D, mat: Material, id: String) -> void:
 	match id:
+		"utility_print_stairs":
+			for side in [-1.,1.]:
+				c.slab(Vector3(.65*side,.55,0),Vector3(.09,1.1,.48),OAK)
+				c.slab(Vector3(.65*side,1.09,0),Vector3(.12,.06,.5),BRASS)
+			for height in [.18,.71]:
+				c.slab(Vector3(0,height,0),Vector3(1.32,.07,.54),OAK)
+				for x in [-.42,-.15,.15,.42]:
+					var sole := Vector3(x,height+.065,.032)
+					c.slab(sole,Vector3(.183,.061,.36),STEEL)
+					c.slab(sole+Vector3.UP*.076,Vector3(.18,.11,.35),STRAP)
+					c.beam(sole+Vector3(0,.1,-.05),sole+Vector3(0,.34,-.05),.107,STRAP,.123)
+					c.beam(sole+Vector3(0,.31,-.05),sole+Vector3(0,.34,-.05),.125,BRASS)
+		"utility_print_brush":
+			c.slab(Vector3(0,.1,0),Vector3(1.12,.2,.62),STONE[1])
+			c.slab(Vector3(0,.23,0),Vector3(1.03,.08,.55),OAK)
+			for i in 12:
+				c.slab(Vector3(-.44+.08*i,.33,0),Vector3(.058,.14,.44),"bd8c54")
+			for x in [-.49,.49]:
+				c.beam(Vector3(x,.2,-.23),Vector3(x,1.09,-.23),.042,STEEL)
+			c.beam(Vector3(-.49,1.09,-.23),Vector3(.49,1.09,-.23),.055,BRASS)
+			c.crag(Vector3(.19,.41,.14),Vector3(.085,.06,.075),[CHALK,BLUE])
+		"utility_print_fork":
+			c.crag(Vector3.ZERO,Vector3(.32,.44,.33),STONE)
+			c.beam(Vector3.ZERO,Vector3.UP*1.92,.115,OAK,.088)
+			c.beam(Vector3.UP*1.84,Vector3.UP*1.99,.128,BRASS,.01)
+			c.slab(Vector3(0,1.49,0),Vector3(1.78,.16,.14),OAK)
+			for side in [-1.,1.]:
+				var hook := Vector3(.66*side,1.47,0)
+				c.rope(hook,hook+Vector3(0,-.54,.1),.03,.023,STRAP)
+				c.arch(hook+Vector3(0,-.66,.1),.122,.046,.045,[BRASS],14,TAU)
+			c.slab(Vector3(0,1.48,.11),Vector3(.29,.29,.06),GLASS)
 		LAMP:
 			c.beam(Vector3.ZERO,Vector3.UP*1.91,.095,OAK,.078)
 			c.beam(Vector3(-.16,1.76,0),Vector3(.62,1.76,0),.068,OAK)

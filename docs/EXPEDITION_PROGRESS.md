@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Recover Nell’s whistle and read abandoned loot trails
+
+In [The borrowed watch](proofs/expedition-whistle-YEhAg16D/trail.webp), a Dusk Knight compares the heel and shell at three new landmarks. Catch the right runner to unlock bearings to nearby unclaimed gear, then other drops. The four earlier Vale caches still work. The first integrated solo retry exposed the wrong ferry. With the routing fix, TestEarnedWatchWhistle passed at 81.4 simulated seconds solo with timeout and decoy, 63.1 seconds in a trio. Both recovered equipment 115 m away and the reading changed after manual looting. TestWatchGlassRevival passed Rook, Vara and Sol. Inspected the rack, brush, fork, pursuit, corrected objectives and service in Chromium. No extra XP or coin. The plan exporter still counts 420 formal briefs. The two class follow-ups are recorded separately.
+
 ## December 29 · Bring Dall’s chain back across a second attacker
 
 At the east capstan Hookhand Dall braces and swings back below 70% health against two living threats. [The sweep](proofs/expedition-sweep-PQRM3WpC/dall.webp) allows 2.4 seconds to interrupt or leave the circle. Active trio combat increased from 3.6 to 6.3 simulated seconds and damage from 0 to 8. The idle trio took 103 damage in 7.9 seconds. Active solo remained 15.4 seconds and 38 damage. Earned rescue, reload, tow, cut and chain tests passed. Verified the sweep warning in Chromium. No change to the quest payout.

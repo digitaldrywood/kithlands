@@ -16,6 +16,7 @@ type utilityStop struct {
 }
 
 type classUtility struct {
+	whistle *watchWhistle
 	ward    *glassWard
 	trail   *stagLesson
 	Class   string
@@ -77,6 +78,9 @@ func (f *fieldSession) appendClassUtility(book []questDef) []questDef {
 	book = append(book, q)
 	if u.ward != nil {
 		book = u.ward.appendQuest(f, q, book)
+	}
+	if u.whistle != nil {
+		book = u.whistle.appendQuest(f, q, book)
 	}
 	return book
 }

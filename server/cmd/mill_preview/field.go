@@ -1192,6 +1192,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		if f.Marks[coveStage] > 0 && f.anchor() != beforeTow {
 			f.walkCove(beforeTow)
 		}
+		if f.Marks[watchRace] > 0 {
+			f.catchWatchRunner()
+		}
 		if f.Marks[mothFlight] > 0 {
 			f.walkMoth()
 		}

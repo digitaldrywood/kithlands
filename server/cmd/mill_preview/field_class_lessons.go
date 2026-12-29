@@ -207,6 +207,11 @@ func (f *fieldSession) practicingLesson(actor int) *classLesson {
 }
 
 func (f *fieldSession) lessonActor() *lessonActor {
+	if f.Marks[watchRace] > 0 {
+		if a := f.watchRunner(); a != nil {
+			return a
+		}
+	}
 	if a := f.wardPatient(); a != nil {
 		return a
 	}

@@ -56,6 +56,8 @@ Give solo healers a temporary, targetable patient or a self-treatment route. Sup
 | CL11 | Heal a reed cutter between thorn bursts → woven wrist wraps | Find a sleeping seedbed → reveal marked root paths | Guide uprooted saplings through blight → trade Briar bloom’s initial heal for gradual recovery | Replant a burned grove → living bridge shortcut | Save the oldest tree while clearing poison → flowering seed pod appearance |
 | CL12 | Shield a pilgrim with positioning and restore health → votive plate gloves | Trace the missing shrine bells → reveal pilgrim shelters | Protect a marked witness → trade Intercede duration for stronger protection | Secure sanctuary for both rival camps → neutral waystation | Escort the last witness through the tribunal without a casualty → stained glass shield appearance |
 
+CL03 follow-up at level 13. In [The borrowed watch](proofs/expedition-whistle-YEhAg16D/trail.webp), examine a forged heel and shell fragments before intercepting a runner. The night crew’s glass gains a bearing to unclaimed equipment, goods or coins on the current landmass. Vale treasure readings remain available.
+
 CL10 follow-up at level 12. In [A song in the splinters](proofs/expedition-ward-lJxXPn5k/ward.webp), Jessa needs both handlers treated before they collapse. The Field Alchemist must read the charts, reach each bedside and manually cast the current healing spell. This unlocks Nell’s dispel exchange without requiring a profession or awarding extra XP.
 
 ## Pairing and balance checks

@@ -1,6 +1,9 @@
 {
   "print":"vale","areas":[],"blocks":[],"patrols":[],
   "sites":[
+    {"id":"utility_print_stairs","name":"Tally House boot rack","kind":"utility","wild":true,"x":-6,"z":675},
+    {"id":"utility_print_brush","name":"Dry Court boot brush","kind":"utility","wild":true,"x":10,"z":739},
+    {"id":"utility_print_fork","name":"Cage Walk muster post","kind":"utility","wild":true,"x":0,"z":774},
     {"id":"utility_print_lamp","name":"Kingfisher watch lamp","kind":"utility","x":-8.15,"z":1.17},
     {"id":"utility_print_clay","name":"Kiln yard","kind":"utility","x":-32,"z":10.8},
     {"id":"utility_print_heath","name":"Split milestone","kind":"utility","x":-33,"z":25},
@@ -31,6 +34,39 @@
     {"site":"utility_print_ditch","action":"Check the ditch wall","objective":"Follow the Long Road east to the ditch crossing.","question":"A row of little crescents doubles back. There’s a clean square in the mud where a ladder used to stand.","clue":"Two fresh grooves lead west. Nell dragged the ladder all the way to the priory drain.","choices":["Follow Nell’s ladder marks"]},
     {"site":"utility_print_grate","action":"Answer the sentries","objective":"Reach the priory drain southwest of the chapel. Signal the sentries before lifting the grate.","question":"A whistle sounds from below the grate. A woman calls, “Who’s out there? We’re keeping this bolted till I hear the watch.”","clue":"The note by Cor’s supper gave the night signal. Two short whistles, one long.","choices":["Call back in Elin’s name","One short, two long","Two short, one long"]}
   ],
+  "whistle":{
+    "quest":{
+      "id":"glass_whistle","level":13,"goal":3,"name":"The borrowed watch","npc":"salt_clerk","to":"utility_print_stairs","icon":"leech","partyGuide":"Dusk Knight · Saltglass Reach",
+      "description":"Tamsin • We got Cor’s signal twice last night. Two short, one long. I sent the crew out both times. By dawn somebody had cleared our pay chest. Nell’s whistle is gone and two runners have left here in watch boots. You still have that blue glass?",
+      "objective":"Look through the glass at the boot rack southwest of Tamsin.",
+      "returnNote":"Take Nell’s whistle back to Tamsin at Customs Steps.",
+      "readyLine":"Here’s the nick Nell cut in the mouthpiece so she could feel which way to hold it in the dark. Keep the blue glass. The night crew wants you to help find what we leave behind.",
+      "benefit":"Read tracks near the Tally House, in Dry Court and at the three Vale trails to locate unclaimed loot. Equipment comes first."
+    },
+    "steps":[
+      {"site":"utility_print_stairs","action":"Examine the watch boots","question":"Two sets of crescent heels, just like Nell’s. The cobbler taps the blue glass. “A nail driven by hand bends a little. Whoever made that second pair stamped the whole heel at once.”","clue":"One crescent has a crooked nail. The other has a perfectly even row. Which pair is a copy?","choices":["The even row","The crooked nail"]},
+      {"site":"utility_print_brush","action":"Lift the brush at Dry Court","objective":"Follow Chain Walk south to the boot brush, northeast of Jessa at Dry Court.","question":"The brush holds a torn scrap of the false heel. A sliver of shell is stuck in the rubber.","clue":"{shell}","choices":["Keep the scrap for comparison"]},
+      {"site":"utility_print_fork","action":"Compare the two trails","objective":"Follow Chain Walk south to the muster post on Cage Walk. Check the shell before giving chase.","question":"Two runners are slipping through the crowd. One heads west, one east. You have time to catch one before the carts leave.","clue":"{shell} {trail} Pick a runner, then move close to stop them.","choices":["Chase west","Chase east"]}
+    ],
+    "shell":["The copy carries a three-ridged shell.","The copy carries a shell with a single groove."],
+    "trail":["Three ridges head west. One groove heads east.","One groove heads west. Three ridges head east."],
+    "wrong":"The cobbler lays Nell’s worn boot beside yours. Real nails bend. Look for the stamped heel.",
+    "retry":"The runner slipped aboard a cart. Return to the muster post and try the next crossing.",
+    "innocent":"A bent nail and a signed watch bill. This runner belongs here. Check the other trail at the muster post.",
+    "caught":"The runner drops a brass whistle. Nell’s nick is still in the mouthpiece.",
+    "chase":["Close on the runner going west along Cage Walk.","Close on the runner going east along Cage Walk."],
+    "hint":"Catch up",
+    "runner":{"role":"Courier","name":"Watch runner"},
+    "start":[{"x":-8,"z":774},{"x":8,"z":774}],
+    "end":[{"x":-33,"z":774},{"x":33,"z":774}],
+    "speed":2.3,"radius":2.3,
+    "read":"Read the night crew’s tracks",
+    "seek":"Locate unclaimed loot",
+    "search":"The blue glass picks out boot marks around unclaimed loot. Look for equipment first, then the nearest other find.",
+    "report":"%s · %s · %s, %d m away",
+    "gear":"Equipment","goods":"Supplies","coins":"Coins",
+    "empty":"No unclaimed loot on the roads you can reach from here."
+  },
   "trail":{"action":"Read the old boot prints","question":"Someone passed this way with a load heavy enough to leave a heel mark in dry ground.","clue":"The deepest prints turn {direction} toward {name}, about {distance} m away.","choices":["Remember the trail"]},
   "tracks":["utility_print_bridge","utility_print_road","utility_print_marsh"],
   "hoards":["crown","altar","cache","abbey"],
