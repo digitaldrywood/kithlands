@@ -14,6 +14,8 @@ import (
 )
 
 type fieldItem struct {
+	RestoreMana int    `json:"restore_mana,omitempty"`
+	UseBlock    string `json:"use_block,omitempty"`
 	itemAttributes
 	Use       string    `json:"use,omitempty"`
 	Source    string    `json:"source,omitempty"`
@@ -56,6 +58,7 @@ type fieldItem struct {
 	Level       int    `json:"level"`
 }
 type fieldRecipe struct {
+	teacher       *workshopLesson
 	rareInput     bool
 	pairedRelic   bool
 	SkillRequired int    `json:"skill_required,omitempty"`
@@ -579,6 +582,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 					m.QuestSale = f.questSale(m, vendor, claims)
 				}
 			}
+			if m.RestoreMana > 0 {
+				m.UseBlock = f.draughtBlock(m, f.tacticSkill("potion"))
+			}
 			if m.Use == "Bandage" {
 				if hint := f.bandageHint(m.ID); hint != "" {
 					m.Description = hint + ". " + m.Description
@@ -749,6 +755,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		if f.knowsLesson(r) {
 			r.LessonSource = r.lesson.source
 			r.Description = strings.TrimSpace(fmt.Sprintf("%s · +1 %s XP per craft. %s\n%s", r.lesson.source, r.Profession, r.lesson.Note, r.Description))
+		}
+		if r.teacher != nil {
+			r.Pattern = true
 		}
 		if r.Pattern {
 			r.Learned = f.knowsPattern(r)

@@ -1,0 +1,81 @@
+package main
+
+import (
+	"fmt"
+	"math"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+func (f *fieldSession) discoverySteps(l *workshopLesson) []string {
+	q := l.Quest
+	for _, prev := range f.workshopLessons.Orders {
+		if prev.Quest.ID == l.Discovery.Prior && prev.Quest.Level < q.Level && prev.pattern.Profession == l.pattern.Profession {
+			return []string{f.place(q.NPC).Name + " · " + q.PartyGuide, "First, " + prev.Quest.Name, fmt.Sprintf("Level %d · %s", q.Level, q.Name)}
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) bindWorkshopDiscovery(l *workshopLesson) error {
+	d := l.Discovery
+	steps := f.discoverySteps(l)
+	i := slices.IndexFunc(f.economy.Recipes, func(r fieldRecipe) bool { return r.ID == d.Recipe })
+	if len(steps) == 0 || i < 0 || d.Prior == l.Quest.ID || d.Wrong == "" || d.Retry == "" || l.Source == "" || l.Recovery != nil || l.Farm != nil || l.Quest.Benefit == "" {
+		return fmt.Errorf("missing field discovery for %s", l.Quest.ID)
+	}
+	r := &f.economy.Recipes[i]
+	m := f.material(r.Output)
+	source := f.economy.Nodes[l.Source]
+	rare := f.economy.Specialties[source.Profession].Rare
+	if r.teacher != nil || r.pattern != nil || r.Level <= l.pattern.Level || r.Profession != l.pattern.Profession || r.Station != l.pattern.Station {
+		return fmt.Errorf("invalid discovery teacher for %s", r.ID)
+	}
+	if len(r.Needs) != 2 || r.Needs[source.Item] != 1 || r.Needs[rare] != 1 || !slices.Contains(f.school.Primary[r.Profession], source.Profession) {
+		return fmt.Errorf("invalid discovery ingredients for %s", r.ID)
+	}
+	if m.Use == "" || m.RestoreMana <= 0 || m.RestoreMana > fieldMaxMana || m.Value <= 0 || m.Value >= f.material(rare).Value+f.material(source.Item).Value || f.economy.Vendor[m.ID] != 0 {
+		return fmt.Errorf("invalid discovery %s", r.ID)
+	}
+	r.Icon = m.Icon
+	r.Source = strings.Join(steps, " · ")
+	r.teacher = l
+	l.unlock = *r
+	return nil
+}
+
+func (f *fieldSession) draughtBlock(m fieldItem, potion fieldSkill) string {
+	i := f.Leader
+	switch {
+	case i < 0 || i >= f.Progress.Size || f.departed() || f.Progress.HP[i] <= 0 || f.count(m.ID) < 1 || potion.Cooldown <= 0:
+		return "Unavailable"
+	case f.rider != "":
+		return "Dismount first"
+	case f.channeling(i) || f.gathering != "" || f.helping != "":
+		return "Finish action"
+	case f.Cooldowns[potion.ID] > 0:
+		return fmt.Sprintf("Potion %.0fs", math.Ceil(f.Cooldowns[potion.ID]))
+	case f.Mana[i] >= fieldMaxMana:
+		return "Mana full"
+	}
+	return ""
+}
+
+func (f *fieldSession) drinkDraught(m fieldItem) {
+	i := f.Leader
+	potion := f.ability(f.tacticSkill("potion"))
+	if blocked := f.draughtBlock(m, potion); blocked != "" {
+		f.Progress.Message = blocked
+		return
+	}
+	if !f.take(m.ID, 1) {
+		return
+	}
+	before := f.Mana[i]
+	f.Mana[i] = min(fieldMaxMana, before+float64(m.RestoreMana))
+	f.startCooldown(potion)
+	f.Progress.Message = fmt.Sprintf("%s · +%.0f mana", m.Name, f.Mana[i]-before)
+	f.events = append(f.events, fieldEvent{Kind: "ward", Actor: strconv.Itoa(i), Target: strconv.Itoa(i)})
+	f.dirty = true
+}

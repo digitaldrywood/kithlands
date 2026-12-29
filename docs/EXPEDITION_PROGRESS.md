@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · TR01 · Moonrush draught and Saltglass customs
+
+A whistle in the reeds follows the miller’s lesson at level 10 and Alchemy rank 2. Investigate the leak before gathering a fresh Moonblossom. [The draught in Crafting and Bags](proofs/expedition-moonrush-mgTrDKtY/bottle.webp) uses a blue crescent bottle. TestPilotMoonrush spent 195.3 simulated seconds from the miller through brewing. Using it in combat restored 32 mana plus passive regeneration and locked the healing potion for the same cooldown. A separate browser check at the west rail showed the two house names and paid option. TestSaltArrival covered failed bluffs, the rubbing after reload, paying, and fighting for the key. These are changes within the existing Alchemy and Saltglass plans.
+
 ## December 28 · Z07.07–09 · Split Slough
 
 Vaska sends the crew to bring both families back. Either passenger can go first. The first household helps pull against the current for the second crossing. [Raft, passenger and slip](proofs/expedition-slough-QCB21AIf/rescue.webp) show the west arm and the widened landing. TestReedboat checked entering on horseback, refusing remounts on water, reloading, clicking through the lanes and riding again ashore. TestEarnedBasin took 712.2 and 721.6 simulated seconds across the nine handoffs including Weirjaw. Staged solo routes skipping the hunt took 522.3 and 586.1 seconds. TestFrontierBandSupply now projects 15,768 XP from 52 available turn-ins, twelve short of 26. Total projected deficits before 30 are 9,990 solo and 8,135 trio. No cap increase. The planner checks 395 briefs.

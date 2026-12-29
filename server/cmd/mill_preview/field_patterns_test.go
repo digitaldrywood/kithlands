@@ -9,6 +9,10 @@ import (
 )
 
 func learnPatternForTest(f *fieldSession, r fieldRecipe) {
+	if r.teacher != nil {
+		f.questItem("done:"+r.teacher.forHero(f.Lineup[f.Leader]).ID, 1)
+		return
+	}
 	p := r.pattern
 	if p == nil {
 		return

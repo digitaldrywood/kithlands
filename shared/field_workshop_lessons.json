@@ -2,6 +2,7 @@
   "workshop_lessons":"vale",
   "areas":[], "blocks":[], "patrols":[],
   "sites":[
+    {"id":"order_post_coil","name":"Loaned copper still","kind":"work_order","prop":"treasure","x":49,"z":58},
     {"id":"order_post_deck","name":"Split boarding ramp","kind":"work_order","prop":"treasure","x":4.5,"z":5.65},
     {"id":"order_post_mill","name":"Eda the miller","kind":"work_order","prop":"npc","model":"Weaver","x":-10,"z":0},
     {"id":"order_post_pattern","name":"Waterlogged rope chest","kind":"work_order","prop":"treasure","x":-6.6,"z":-33.8},
@@ -185,6 +186,43 @@
       "clue":"Sella holds out a wooden spool. “Mind winding it on this? I’m forever dropping the loose end.”",
       "confirm":"Supply one flax bandage",
       "result":"Sella ties off the roll with a clean thread."
+    },
+    {
+      "quest":{
+        "id":"reed_whistle",
+        "name":"A whistle in the reeds",
+        "npc":"warden",
+        "level":10,
+        "icon":"potion",
+        "partyGuide":"Solo · Alchemy 2",
+        "description":"Elin • Eda lent me her still for the night watch. I promised I’d bring it back clean. Now it whistles loud enough to wake the whole marsh. Distill some reed oil and take it to the still by Silver Reed Shrine. Mind where you put it. A drop in the cooling water spoils the batch.",
+        "objective":"Distill reed oil at Juniper Apothecary. Choose Craft for self and take it to the still.",
+        "to":"distillery",
+        "goal":3,
+        "gold":15,
+        "xp":45,
+        "readyLine":"I heard the frogs again last night. Eda’s written down what goes in the still. Steep the petals in Dewheart and keep a bottle handy. When you’ve barely got a spell left in you, a mouthful will do.",
+        "returnNote":"Bring word to Elin in Hearthvale. Keep the Moonblossom.",
+        "benefit":"Learn Moonrush draught · Restore 32 mana in battle. Shares the health potion cooldown.",
+        "coda":"Elin slips Eda’s recipe between the pages of your book."
+      },
+      "recipe":"guild_mireoil",
+      "materials":[{"item":"mint","sites":["mint"]},{"item":"reed","sites":["marsh"]}],
+      "training":"Return with Alchemy 2. Brew potions or reed oil at Juniper Apothecary to practice.",
+      "replace":"Used the oil? Distill another batch with river mint and night reed.",
+      "post":"order_post_coil",
+      "direction":"Inspect the copper still beside Silver Reed Shrine, south of Moonrush Marsh.",
+      "clue":"Cold water runs clear through the lower coil. At the top, a curl of steam escapes the lid each time the still whistles.",
+      "confirm":"Seal the lid with one reed oil",
+      "result":"The whistle dies. A bead of blue liquid gathers at the spout. Eda’s tag reads, “One fresh Moonblossom for every measure of Dewheart.”",
+      "source":"blossom",
+      "lead":"Pick a fresh Moonblossom in Briarwild north of the marsh.",
+      "discovery":{
+        "prior":"mill_dose",
+        "recipe":"brew_moonrush",
+        "wrong":"Oil the lower coil",
+        "retry":"The water would carry the oil straight into the bottle. Check where the steam escapes."
+      }
     }
   ]
 }

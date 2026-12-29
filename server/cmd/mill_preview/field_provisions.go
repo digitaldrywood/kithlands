@@ -137,6 +137,10 @@ func (f *fieldSession) startSupply(id string) {
 	}
 	rule, ok := f.rules.Supplies[id]
 	m := f.material(id)
+	if m.RestoreMana > 0 {
+		f.drinkDraught(m)
+		return
+	}
 	i := f.Leader
 	key := "bandage:" + f.Lineup[i]
 	required := 0

@@ -349,6 +349,10 @@ func (f *fieldSession) dressingCrop(id string) string {
 
 func (f *fieldSession) planRecipe(r fieldRecipe, sky skyReport) *recipePlan {
 	p := &recipePlan{ID: r.ID, Name: r.Name}
+	if r.teacher != nil && !r.Learned {
+		p.Lines = f.discoverySteps(r.teacher)
+		return p
+	}
 	if r.pattern != nil && !r.Learned {
 		p.Lines = f.patternDirections(r.pattern, sky)
 		return p

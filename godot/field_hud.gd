@@ -49,6 +49,7 @@ const ART := {
 	"robe": preload("res://items/robe.svg"),
 	"potion": preload("res://items/potion.svg"),
 	"water": preload("res://items/water.svg"),
+	"moonrush": preload("res://items/moonrush.svg"),
 	"charm": preload("res://items/charm.svg"),
 	"keepsake_alden": RELICS.KEEPSAKES.keepsake_alden,
 	"keepsake_rook": RELICS.KEEPSAKES.keepsake_rook,

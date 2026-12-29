@@ -12,6 +12,8 @@ import (
 type workshopLessons struct{ Orders []workshopLesson }
 
 type workshopLesson struct {
+	Discovery                                                                 *struct{ Prior, Recipe, Wrong, Retry string }
+	unlock                                                                    fieldRecipe
 	Farm                                                                      *farmOrder
 	Recovery                                                                  *struct{ Site, Lead, Clue, Confirm, Item, Wrong, Retry string }
 	Vendor, Shop, Source, Lead, Spare                                         string
@@ -68,6 +70,11 @@ func (f *fieldSession) checkWorkshopLessons() error {
 			return fmt.Errorf("missing workshop recipe %q", l.Recipe)
 		}
 		l.pattern = f.economy.Recipes[j]
+		if l.Discovery != nil {
+			if err := f.bindWorkshopDiscovery(l); err != nil {
+				return err
+			}
+		}
 		r := l.pattern
 		validOutput := f.material(r.Output).ID != ""
 		if recovery := l.Recovery; recovery != nil {
@@ -124,7 +131,11 @@ func (f *fieldSession) workshopQuest(l *workshopLesson) (questDef, bool) {
 	if !f.ExplicitOffers || f.Studies == nil || f.Initiate != "" || f.homelandID() != "" || f.Leader < 0 || f.Leader >= f.Progress.Size {
 		return questDef{}, false
 	}
-	q := l.forHero(f.Lineup[f.Leader])
+	hero := f.Lineup[f.Leader]
+	q := l.forHero(hero)
+	if d := l.Discovery; d != nil {
+		return q, f.done(d.Prior+"_"+hero) && f.heroLevel(hero) >= q.Level && f.tradeLevel(l.pattern.Profession) >= l.unlock.Level
+	}
 	return q, f.activeLevel() >= q.Level && f.tradeLevel(l.pattern.Profession) >= l.pattern.Level
 }
 
@@ -305,7 +316,14 @@ func (f *fieldSession) workshopCard() *councilCard {
 		return c
 	}
 	token, warning := f.supplyRisk(q.ID, map[string]int{l.delivery(): 1})
-	return &councilCard{Quest: q.Name, Name: f.place(l.Post).Name, HeroID: f.Lineup[f.Leader], Clue: l.Clue, Question: warning, Replies: []answer{{ID: q.Event + token, Label: l.Confirm}}}
+	card := &councilCard{Quest: q.Name, Name: f.place(l.Post).Name, HeroID: f.Lineup[f.Leader], Clue: l.Clue, Question: warning, Replies: []answer{{ID: q.Event + token, Label: l.Confirm}}}
+	if d := l.Discovery; d != nil {
+		card.Replies = append(card.Replies, answer{ID: q.Event + ":inspect", Label: d.Wrong})
+		if f.Marks["retry:"+q.ID] > 0 {
+			card.Question = strings.TrimSpace(d.Retry + " " + warning)
+		}
+	}
+	return card
 }
 
 func (f *fieldSession) workshopReply(c *councilCard, action string) {
@@ -335,6 +353,11 @@ func (f *fieldSession) workshopReply(c *councilCard, action string) {
 			f.Progress.Message = r.Retry
 			return
 		}
+	} else if d := l.Discovery; d != nil && action == "reply:"+q.Event+":inspect" {
+		f.Marks["retry:"+q.ID] = 1
+		f.dirty = true
+		f.Progress.Message = d.Retry
+		return
 	} else if !f.take(l.delivery(), 1) {
 		return
 	}

@@ -127,6 +127,7 @@ func _run() -> void:
 	await _check_craft_keys()
 	await _check_party_pages()
 	check(commands.is_empty(), "Browsing must not submit actions")
+	_check_battle_supplies()
 	bag.queue_free()
 	await process_frame
 	print("Bag navigation failures: ", failures)
@@ -426,3 +427,22 @@ func _check_party_pages() -> void:
 	check(bag.visible and not bag.company.menu.visible, "Dismiss Party navigation")
 	bag.show_page("bag")
 	check(bag.scroll.get_parent() == bag.frame and bag.shortcut.get_parent() == bag.frame, "Restore bag controls")
+
+func _check_battle_supplies() -> void:
+	var bottle := {
+		"id": "fen_draught", "name": "Moonrush draught", "icon": "potion", "use": "Restore mana",
+		"restore_mana": 32, "quantity": 1, "slot": "", "description": "", "value": 4, "equipped": false
+	}
+	bag.state.combat = true
+	bag.state.inventory = [bottle]
+	bag.refresh(bag.state)
+	bag._detail(bottle)
+	check(not bag.action.disabled and bag.action_id == "consume:fen_draught", "Use draught in combat")
+	bottle.use_block = "Potion 9s"
+	bag._detail(bottle)
+	check(bag.action.disabled and bag.action.text == "Potion 9s", "Show shared potion cooldown")
+	bottle.erase("use_block")
+	bottle.erase("restore_mana")
+	bottle.use = "Drink"
+	bag._detail(bottle)
+	check(bag.action.disabled and bag.action.text == "In combat", "Keep water out of combat")

@@ -107,6 +107,9 @@ func (f *fieldSession) bindPatterns() error {
 // Use permanent discoveries, including those from older saves. The client
 // only sees a preview. Always check the server flags again when crafting.
 func (f *fieldSession) knowsPattern(r fieldRecipe) bool {
+	if r.teacher != nil {
+		return f.Leader >= 0 && f.Leader < f.Progress.Size && f.done(r.teacher.forHero(f.Lineup[f.Leader]).ID)
+	}
 	p := r.pattern
 	if p == nil {
 		return true

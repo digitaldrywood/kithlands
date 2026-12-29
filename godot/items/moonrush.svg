@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 100 100">
+<defs>
+ <radialGradient id="halo"><stop stop-color="#7653c2"/><stop offset="1" stop-color="#211035" stop-opacity="0"/></radialGradient>
+ <linearGradient id="glass" x2=".71" y2="1"><stop stop-color="#6b42a3"/><stop offset=".38" stop-color="#211357"/><stop offset=".65" stop-color="#49bcff"/><stop offset="1" stop-color="#4818a1"/></linearGradient>
+</defs>
+<circle cx="50" cy="54" r="49" fill="url(#halo)"/>
+<path d="M40 5h20l-2 15H42Z" fill="#aa753b" stroke="#ffcf72" stroke-width="3"/>
+<path d="M39 18h22v17l25 40-6 13-30 6-30-6-6-13 25-40Z" stroke="#d0eaff" stroke-width="4" fill="url(#glass)"/>
+<path d="M34 44Q49 54 66 44l17 31-7 10-26 5-26-5-7-10Z" fill="#303fdb"/>
+<path d="M37 46Q50 54 65 46M26 70l8-14" fill="none" stroke="#61f3ff" stroke-width="4"/>
+<path d="M35 17h30v9H35Z" fill="#a76132" stroke="#ffd37d" stroke-width="3"/>
+<path d="M60 55A16 16 0 1 0 67 75Q43 76 60 55" fill="#fff6c3"/>
+<path d="M75 9l4 11 10 4-10 3-4 11-3-11-10-3 10-4ZM20 25l3 7 7 3-7 2-3 8-3-8-7-2 7-3Z" fill="#e2fcff"/>
+</svg>

@@ -2607,8 +2607,10 @@ func _detail(e: Dictionary) -> void:
 			elif page == "shop":
 				Exchange.trade(self, e, lines)
 			elif e.get("use") and page == "bag":
-				var blocked: bool = state.combat and e.use not in ["Bandage", "Cure poison"]
-				_action("consume:" + e.id, "In combat" if blocked else e.use, not blocked)
+				var unavailable: String = e.get("use_block", "")
+				if state.combat and e.use not in ["Bandage", "Cure poison"] and not e.get("restore_mana", 0):
+					unavailable = "In combat"
+				_action("consume:" + e.id, e.use if unavailable.is_empty() else unavailable, unavailable.is_empty())
 			elif e.slot:
 				_alternate("inspect", "Inspect gear")
 				if e.get("owner_id") and not e.equipped:
