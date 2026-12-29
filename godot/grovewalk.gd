@@ -28,7 +28,10 @@ var hood: MeshInstance3D
 
 static func cue(v: Dictionary) -> String:
 	if float(v.get("hold", 0.)) > 0:
-		return "Signal the other rope · %.1fs" % v.hold
+		var task := "Lock the middle pin" if int(v.ropes) == 3 else "Signal the other rope"
+		return "%s · %.1fs" % [task, v.hold]
+	if v.get("retry", false):
+		return "Roof down · Signal both ropes again"
 	if int(v.get("ropes", 0)) == 3 and not v.get("locked", false):
 		return "Lock the pin at Sail House"
 	if v.get("open", false):

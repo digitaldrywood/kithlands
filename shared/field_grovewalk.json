@@ -29,7 +29,7 @@
    "finish":"Sail House too? We put a second floor on it last summer. Here, a little hood for the walk back. I wove the leaves in myself. The big ones shake loose a fair bit of rain."},
   {"id":"grovewalk_shoulders","level":5,"xp":37,"name":"Borrowed Shoulders","reward":"Bark wristguards fitted to your class",
    "hook":"Iris lifted that house once to get a duck out from under it. Ask her about it. If she’ll take one side, Elm might take the other. Give them a say in how we do this. Some of those branches are older than the village.",
-   "goal":"Ask Iris and Elm at Sapling pool how they can help. At Sail House, signal both shoulder ropes within one shared lift, then lock the roof while the ropes are even. If the first elder sets it down, signal again.",
+   "goal":"Ask Iris and Elm at Sapling pool how they can help. At Sail House, signal both ropes and drive the center pin within twelve seconds. The clock stops while you read the rope and pin choices.",
    "finish":"You should have seen that walker duck out of habit. Didn’t lose a single leaf. Iris peeled these cuffs off a fallen bough for you. She insists they’ll outlast my boat."},
   {"id":"grovewalk_hinges","level":6,"xp":50,"name":"Houses on Hinges","reward":"A new path between Shingle Row and Willow porch",
    "hook":"I’d rather not ask two elders to hold up a roof every spring. We could swing the porches out over the water. Or we could fold the roofs back and let the branches through. Either way, the whole row has to agree.",
@@ -49,10 +49,10 @@
   {"site":"grovewalk_elm","task":"Ask Elm on the east bank of the pool","line":"“My right root slipped last winter. I’ll take the east rope if you give me a good footing.” The bank has a dry stone shelf and a broad patch of slick clay.","choices":["Set a footboard on the stone shelf","Drive a peg into the slick clay"],"hint":"Look for a firm, dry footing."}
  ],
  "ropes":[
-  {"site":"grovewalk_west","task":"Signal Iris at the western rope","line":"A green bark loop marks Iris’s end. Tug once to lift. The second elder has twelve seconds to take the weight before the first needs to rest.","choices":["Signal Iris"]},
-  {"site":"grovewalk_east","task":"Signal Elm at the eastern rope","line":"Elm leans forward, waiting for the rope to tighten. Tug once to lift. The second elder has twelve seconds to take the weight before the first needs to rest.","choices":["Signal Elm"]}
+  {"site":"grovewalk_west","task":"Signal Iris at the western rope","line":"A green bark loop marks Iris’s end. The first tug starts the twelve seconds. Both ropes and the middle pin have to be set before time runs out.","choices":["Signal Iris"]},
+  {"site":"grovewalk_east","task":"Signal Elm at the eastern rope","line":"Elm leans forward, waiting for the rope to tighten. The first tug starts the twelve seconds. Both ropes and the middle pin have to be set before time runs out.","choices":["Signal Elm"]}
  ],
- "retry":"The roof is down safely. Both elders are ready to try again. Cross to the other rope before the first elder tires.",
+ "retry":"Roof down safely. Signal both ropes again and drive the middle pin before releasing.",
  "pin":{"site":"grovewalk_pin","task":"Lock the raised roof behind Sail House","line":"Both ropes are level. The pin can pass through the two holes together. The walker waits with his branches folded tight.","choices":["Release the ropes before pinning","Drive the pin through both holes first"],"correct":1,"hint":"Lock the load in place before the elders let go."},
  "choose":{"site":"grovewalk_board","task":"Settle on one design with Nel","line":"Swinging porches keep the bedding dry, but the boats must move. Folding roofs leave the water clear, but the beds need covers. Nel has timber for one design.","hint":"Choose whether to move the boats or cover the beds.","choices":["Swing the porches over the water","Fold the roofs back"]},
  "routes":[

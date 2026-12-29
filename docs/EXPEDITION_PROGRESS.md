@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · H08 · Keep the lift timed through the middle pin
+
+The twelve seconds start at the first tug and end when the middle pin is set. Reading a rope or pin card holds the clock out of combat. Esc resumes it. Both rope orders, expired and stale signals, legacy raised roofs, both Grovewalk pilots and four Reedway careers passed. The solo pilot spent 57.7 simulated seconds on the lift quest and the trio spent 85.5 with deliberate retries. In Chrome, more than six seconds of reading left five seconds for the pin in docs/proofs/expedition-ropeclock-rfjCefhg/ropeclock.webp.
+
 ## December 29 · Targeting · Send Tab on the next free frame
 
 A target request now skips the idle poll wait. The client still honors pending requests, menus and retry delays. Across 20 presses per build, p95 key-to-reply fell from 117.4 to 37.1 ms on native headless and 105.6 to 38 ms in Chrome. The L14 Blank Cutter trial confirmed the faster dispatch in combat. The integrated save queue suite passed.

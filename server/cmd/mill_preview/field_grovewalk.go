@@ -27,6 +27,7 @@ type grovewalkView struct {
 	Hood     bool    `json:"hood"`
 	Elders   int     `json:"elders"`
 	Ropes    int     `json:"ropes"`
+	Retry    bool    `json:"retry,omitempty"`
 	Hold     float64 `json:"hold"`
 	Locked   bool    `json:"locked"`
 	Design   int     `json:"design"`
@@ -80,8 +81,24 @@ func (f *fieldSession) pendingGrovewalk(home string) *journalEntry {
 func (f *fieldSession) grovewalkOption(s fieldSite) (option, bool) {
 	return f.grovewalkTrip().option(s)
 }
-func (f *fieldSession) visitGrovewalk(s fieldSite)  { f.grovewalkTrip().visit(s) }
-func (f *fieldSession) grovewalkCard() *councilCard { return f.grovewalkTrip().card() }
+func (f *fieldSession) visitGrovewalk(s fieldSite) { f.grovewalkTrip().visit(s) }
+
+func (f *fieldSession) readingGrovewalkLift() bool {
+	d := &f.grovewalk
+	if f.detourHost == "" || f.Refill[d.Pin.Site] <= f.Elapsed {
+		return false
+	}
+	return (f.detourHost == d.Pin.Site || f.detourHost == d.Ropes[0].Site || f.detourHost == d.Ropes[1].Site) && !f.inBattle()
+}
+
+func (f *fieldSession) grovewalkCard() *councilCard {
+	c := f.grovewalkTrip().card()
+	if c != nil && f.readingGrovewalkLift() {
+		c.Dismiss = fmt.Sprintf("grovewalk:%s:%d:decline", f.detourHost, f.Marks["grovewalk_attempt"])
+	}
+	return c
+}
+
 func (f *fieldSession) grovewalkReply(c *councilCard, action string) {
 	f.grovewalkTrip().reply(c, action, f.advanceGrovewalk)
 }
@@ -96,10 +113,11 @@ func (f *fieldSession) grovewalkFrame(frame *fieldFrame) {
 func (f *fieldSession) grovewalkState() grovewalkView {
 	d := &f.grovewalk
 	v := grovewalkView{Measured: f.Marks["grovewalk_survey"], Low: f.Marks["grovewalk_low"], Hood: f.done(d.Quests[0].ID), Elders: f.Marks["grovewalk_elders"], Ropes: f.Marks["grovewalk_signals"], Locked: f.Marks["grovewalk_locked"] > 0, Design: f.Marks["grovewalk_design"], Guided: f.Marks["grovewalk_guided"], Open: f.done(d.Quests[2].ID)}
-	if v.Ropes != 3 {
-		v.Hold = max(0, f.Refill[d.Pin.Site]-f.Elapsed)
+	if end, timed := f.Refill[d.Pin.Site]; !v.Locked && (timed || v.Ropes != 3) {
+		v.Hold = max(0, end-f.Elapsed)
 		if v.Hold <= 0 {
 			v.Ropes = 0
+			v.Retry = f.Marks["grovewalk_attempt"] > 0
 		}
 	}
 	return v
@@ -130,7 +148,7 @@ func (f *fieldSession) grovewalkNotes(q *homelandJob) string {
 		}
 		return strings.Join(lines, "\n")
 	case &d.Quests[1]:
-		if v.Ropes == 0 && f.Marks["grovewalk_attempt"] > 0 {
+		if v.Retry {
 			return d.Retry
 		}
 	case &d.Quests[2]:
@@ -157,15 +175,24 @@ func (f *fieldSession) grovewalkTask(q *homelandJob, requested string) jobStep {
 		}
 		if v.Ropes != 3 {
 			m := localChoice(d.Ropes, v.Ropes, requested, "signal")
+			if m.Site == "" {
+				return m
+			}
+			m.index += len(d.Ropes) * f.Marks["grovewalk_attempt"]
 			if v.Hold > 0 {
+				m.mode = "second"
 				m.Task += fmt.Sprintf(" · %.0fs", math.Ceil(v.Hold))
-			} else if f.Marks["grovewalk_attempt"] > 0 {
+			} else if v.Retry {
 				m.Line = d.Retry + "\n" + m.Line
 			}
 			return m
 		}
 		if !v.Locked {
-			return jobStep{jobPrompt: d.Pin, mode: "lock"}
+			m := jobStep{jobPrompt: d.Pin, mode: "lock", index: f.Marks["grovewalk_attempt"], anyChoice: true}
+			if v.Hold > 0 {
+				m.Task += fmt.Sprintf(" · %.0fs", math.Ceil(v.Hold))
+			}
+			return m
 		}
 	case &d.Quests[2]:
 		if v.Design == 0 {
@@ -194,7 +221,7 @@ func (f *fieldSession) grovewalkDetail(row *journalEntry, m jobStep) {
 		row.Progress = fmt.Sprintf("%d / 5 surveyed · %d / 3 low", bits.OnesCount(uint(v.Measured)), bits.OnesCount(uint(v.Low)))
 	case "ask":
 		row.Progress = fmt.Sprintf("%d / 2 elders", bits.OnesCount(uint(v.Elders)))
-	case "signal":
+	case "signal", "second":
 		row.Progress = fmt.Sprintf("%d / 2 ropes", bits.OnesCount(uint(v.Ropes)))
 	case "guide":
 		row.Progress = fmt.Sprintf("%d / 3 houses", v.Guided)
@@ -212,16 +239,20 @@ func (f *fieldSession) advanceGrovewalk(m jobStep, chosen int) string {
 		}
 	case "ask":
 		f.questItem("grovewalk_elders", 1<<m.index)
-	case "signal":
-		if f.grovewalkState().Ropes == 0 {
+	case "signal", "second":
+		if m.mode == "signal" {
 			delete(f.Marks, "grovewalk_signals")
 			f.Refill[d.Pin.Site] = f.Elapsed + d.Hold
 			f.questItem("grovewalk_attempt", 1)
-		} else {
-			delete(f.Refill, d.Pin.Site)
 		}
-		f.questItem("grovewalk_signals", 1<<m.index)
+		f.questItem("grovewalk_signals", 1<<(m.index%len(d.Ropes)))
 	case "lock":
+		delete(f.Refill, d.Pin.Site)
+		if chosen != m.Correct {
+			delete(f.Marks, "grovewalk_signals")
+			f.dirty = true
+			return d.Retry + " · "
+		}
 		f.questItem("grovewalk_locked", 1)
 	case "choose":
 		f.questItem("grovewalk_plan", chosen+1)

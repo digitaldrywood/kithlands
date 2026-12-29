@@ -1898,6 +1898,9 @@ func (f *fieldSession) fight(dt float64) {
 			f.dirty = true
 		}
 	}
+	if f.detourHost != "" && f.readingGrovewalkLift() {
+		f.Refill[f.grovewalk.Pin.Site] += dt
+	}
 	f.Elapsed += dt
 	f.advanceMartens()
 	f.tickChoir()

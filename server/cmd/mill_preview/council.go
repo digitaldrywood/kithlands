@@ -387,6 +387,9 @@ func (f *fieldSession) reply(action string) {
 		return
 	}
 	if c.Dismiss != "" && action == "reply:"+c.Dismiss {
+		if strings.HasPrefix(c.Dismiss, "grovewalk:") {
+			f.detourHost = ""
+		}
 		f.meeting = questMeeting{}
 		return
 	}

@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
 
 func TestGrovewalkPaths(t *testing.T) {
 	f := fresh(t)
@@ -59,9 +62,11 @@ func TestGrovewalkSignals(t *testing.T) {
 	}
 	answer("west", 0)
 	answer("pin", 0)
-	if f.grovewalkState().Locked {
-		t.Fatal("load released early")
+	if v := f.grovewalkState(); v.Locked || v.Ropes != 0 || !v.Retry || v.Elders != 3 {
+		t.Fatal("the unpinned roof stayed up or lost the elders", v)
 	}
+	answer("west", 0)
+	answer("east", 0)
 	answer("pin", 1)
 	n := len(f.Equipment)
 	old := answer("board", 0)
@@ -127,5 +132,95 @@ func TestGrovewalkReturn(t *testing.T) {
 				t.Fatal("return failed")
 			}
 		})
+	}
+}
+
+func TestGrovewalkLift(t *testing.T) {
+	for _, first := range []string{"west", "east"} {
+		t.Run(first, func(t *testing.T) {
+			f := reloadOrders(t, contractParty(t, "oren"))
+			f.questItem("done:reedway_pool", 1)
+			f.questItem("done:grovewalk_roofs", 1)
+			pulse(f, fieldCommand{Action: "story:visit:oren"})
+			answer := localResponder(t, &f, "grovewalk_")
+			answer("board", 0)
+			answer("iris", 1)
+			answer("elm", 0)
+			second := "east"
+			if first == second {
+				second = "west"
+			}
+			read := func(id string) *councilCard {
+				t.Helper()
+				site := f.place("grovewalk_" + id)
+				f.warp(site.point)
+				f.useSite(site.ID)
+				f.interact()
+				c := f.conversation()
+				if c == nil || c.Dismiss == "" {
+					t.Fatalf("no %s lift dialogue", id)
+				}
+				before := f.grovewalkState().Hold
+				for range 130 {
+					f.fight(.1)
+				}
+				if now := f.grovewalkState().Hold; now <= 0 || math.Abs(now-before) > 1e-6 {
+					t.Fatalf("reading changed hold time at %s %.2f to %.2f", id, before, now)
+				}
+				return c
+			}
+			answer(first, 0)
+			c := read(second)
+			f.reply("reply:" + c.Dismiss)
+			if f.detourHost != "" {
+				t.Fatal("dismiss left the lift paused")
+			}
+			f.Elapsed += 5
+			answer(second, 0)
+			if v := f.grovewalkState(); v.Ropes != 3 || math.Abs(v.Hold-7) > 1e-6 {
+				t.Fatal("second rope reset the lift", v)
+			}
+			f = reloadOrders(t, f)
+			c = read("pin")
+			stale := "reply:" + c.Replies[1].ID
+			f.reply("reply:" + c.Dismiss)
+			for range 75 {
+				f.fight(.1)
+			}
+			if v := f.grovewalkState(); v.Ropes != 0 || v.Hold != 0 || !v.Retry || v.Locked {
+				t.Fatal("roof stayed up after timeout", v)
+			}
+			f = reloadOrders(t, f)
+			if v := f.grovewalkState(); v.Ropes != 0 || !v.Retry {
+				t.Fatal("expired lift revived on reload", v)
+			}
+			answer(second, 0)
+			answer(first, 0)
+			c = read("pin")
+			f.reply(stale)
+			if f.grovewalkState().Locked {
+				t.Fatal("stale reply locked another attempt")
+			}
+			f.reply("reply:" + c.Replies[1].ID)
+			if v := f.grovewalkState(); !v.Locked || v.Hold != 0 || v.Retry {
+				t.Fatal("locking failed", v)
+			}
+		})
+	}
+}
+
+func TestGrovewalkLegacyLift(t *testing.T) {
+	f := reloadOrders(t, contractParty(t, "oren"))
+	for _, id := range []string{"done:reedway_pool", "done:grovewalk_roofs", "accepted:grovewalk_shoulders", "grovewalk_attempt"} {
+		f.questItem(id, 1)
+	}
+	f.questItem("grovewalk_elders", 3)
+	f.questItem("grovewalk_signals", 3)
+	pulse(f, fieldCommand{Action: "story:visit:oren"})
+	f = reloadOrders(t, f)
+	f.Elapsed += 30
+	localResponder(t, &f, "grovewalk_")("pin", 1)
+	if !f.grovewalkState().Locked {
+		t.Fatal("old paired lift without a clock could not be pinned")
 	}
 }
