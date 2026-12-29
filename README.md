@@ -166,6 +166,8 @@ At level 8 in Bellrush Basin, [take a flare at Cutter’s blind](docs/proofs/exp
 
 At level 6 talk to Tobel in Sootscar to supply Starfall Hospice. A small load draws one defender. Take a full load for a harder fight against two and double the supplies. After you restore the pump, visit the Sootscar trader east of Tobel. Open Stable to buy your racial mount at the same price as back home.
 
+At level 7, ask Tobel for **The last eight gallons** after repairing the pump. Split the tank evenly to earn 30 gold and delay the hound on a full hospital dray run. Send five gallons to the ward instead for 15 gold, two waters and help with the wolf at the wick rack. Deliver the tank to Iva at the Coke sieve. She can forge one class weapon for the company for 65 gold and one spare iron ore. Switch to the intended wearer first. Tobel pays your wages back in Cinder Yard.
+
 At level 7 visit Talla at the hill shrine. Survey the channel to reopen the lift, then bring back the marker at level 8. At level 9 you can challenge Vorra in the Sounding Chamber for a choice of compass settings.
 
 ## Find the cargo Bren left behind

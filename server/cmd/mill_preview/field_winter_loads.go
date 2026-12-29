@@ -22,6 +22,7 @@ type winterCargo struct {
 	}
 	rig    winterRig
 	Forge  freightFitting
+	Quench winterQuench
 	Stable string
 	Jobs   []cargoJob
 	Reset  string
@@ -66,6 +67,9 @@ func (f *fieldSession) initCargo(dir string) error {
 		q.After, q.Goal, q.Event = prev, 2, "cargo:"+id
 		q.To, q.Objective = j.Step.Site, j.Step.Task
 		prev = id
+	}
+	if err = d.initQuench(); err != nil {
+		return err
 	}
 	if err = f.initRig(dir); err != nil {
 		return err
@@ -177,7 +181,7 @@ func (f *fieldSession) cargoBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return f.appendRig(book)
+	return f.appendRig(f.quenchBook(book))
 }
 
 func (f *fieldSession) cargoActivity(site string) (*cargoJob, int) {
@@ -196,6 +200,9 @@ func (f *fieldSession) cargoCard(site fieldSite, c *councilCard, add func(string
 	if site.ID == d.Fare.Site {
 		return f.rigCard(c, add)
 	}
+	if f.quenchCard(site.ID, c, add) {
+		return c
+	}
 	if f.cargoForgeOpen(site.ID) {
 		return f.cargoForgeCard(site, c, add)
 	}
@@ -212,6 +219,9 @@ func (f *fieldSession) cargoCard(site fieldSite, c *councilCard, add func(string
 		}
 	}
 	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
+	if _, help := f.quenchHelp(j); n == 0 && help != "" {
+		c.Clue += " " + help
+	}
 	for i, label := range s.Choices {
 		if n == 0 && i == 1 && j.ExtraXP > 0 {
 			q := j.Quest
@@ -229,6 +239,10 @@ func (f *fieldSession) cargoReply(site, verb string) {
 	d := &f.secondToll.cargo.rig
 	if site == d.Fare.Site {
 		f.rigReply(verb)
+		return
+	}
+	if strings.HasPrefix(verb, "quench:") {
+		f.quenchReply(verb)
 		return
 	}
 	if f.cargoForgeOpen(site) {
@@ -266,13 +280,17 @@ func (f *fieldSession) cargoReply(site, verb string) {
 	}
 	f.Marks[cargoDefense] = index
 	f.Marks["haul:"+q.ID] = size
+	delay, help := f.quenchHelp(j)
 	for n, id := range j.Foes[:size] {
 		f.revivePatrol(id)
 		if e := f.foe(id); e != nil {
-			e.Chasing, e.Timer = true, float64(n)*j.SecondDelay
+			e.Chasing, e.Timer = true, float64(n)*(j.SecondDelay+delay)
 		}
 	}
 	f.Progress.Message = j.Step.Line
+	if size == 2 && help != "" {
+		f.Progress.Message = help
+	}
 	f.dirty = true
 }
 
@@ -346,6 +364,10 @@ func (f *fieldSession) cargoDefeat() {
 }
 
 func (f *fieldSession) payCargo(q questDef) {
+	d := &f.secondToll.cargo
+	if q.ID == d.Quench.Quest.ID && f.Marks[quenchWard] != 0 {
+		f.give(d.Provisions.Drink, d.Quench.Waters)
+	}
 	for _, j := range f.secondToll.cargo.Jobs {
 		if j.Quest.ID == q.ID {
 			f.give(j.Item, min(2, max(1, f.Marks["haul:"+q.ID])))

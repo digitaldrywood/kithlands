@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · The last eight gallons · #346
+
+Tobel now offers a level 7 job after A pump made of spoons. [Measure the water and visit Iva](proofs/expedition-quench-1wDimbDc/quench.webp). The split affects wages and which full delivery gets four more seconds before the second attacker moves. TestEarnedQuench ran the job from an earned solo save in 106.7 and 101.4 simulated seconds with no downs. TestQuench and TestQuenchCover checked saved measurements, stale actions and both ambush delays after reload. Verified both stops in Chrome. A fresh run through the later fights with the new choice remains outstanding.
+
 ## December 29 · Two lights on Wick Run · #346
 
 A trained Oathkeeper, Ironbound or Skald can [light a second wick for Nell’s boy](proofs/expedition-wick-ZltJ8kMd/wick.webp) at the fork. This cuts the remaining burn to at most 18 seconds. Reach the south brazier and Nell keeps a meal there until the crew needs it. TestEarnedSecondWick finished the standard crossing and four split routes from earned saves. The solo meal restored 16 health and 14 mana after the cur encounter. TestSecondWick covered expiration and retry. Confirmed the offer and later supper in headless Chrome.
