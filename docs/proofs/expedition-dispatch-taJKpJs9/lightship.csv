@@ -1,0 +1,7 @@
+port_first,role,route_sim_s,route_downs,food,water,aid,task_sim_s,task_m,overlap,guard_kills,fight_sim_s,min_hp_pct,min_healer_mana,damage,healed,heals,dazes,dodges,guards
+quick,preset,1047.1,0,0,0,0,53.8,157.6,1,2,11.20,78,74.7,53,53,3,1,1,1
+quick,auto,1064.1,0,0,0,0,58.2,162.8,1,2,16.10,79,100.0,29,0,0,1,2,2
+quick,solo,1112.2,0,2,0,0,76.8,164.6,1,2,25.10,25,,76,0,0,3,2,1
+walk,preset,1049.3,0,0,0,0,56.0,185.4,0,1,6.10,78,74.8,53,53,3,0,1,1
+walk,auto,1065.4,0,0,0,0,58.6,192.0,0,1,7.30,97,100.0,3,0,0,1,2,1
+walk,solo,1105.4,0,2,0,0,70.0,186.5,0,1,11.40,58,,34,0,0,2,0,1

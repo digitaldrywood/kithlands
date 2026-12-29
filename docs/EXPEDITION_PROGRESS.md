@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Take the signal or walk back · #346
+
+Independent pilot comparisons on the two release branches with 761b63f2b integrated. All [eight Orchard runs](proofs/expedition-dispatch-taJKpJs9/orchard.csv) and [six Lightship runs](proofs/expedition-dispatch-taJKpJs9/lightship.csv) reached level 20 without downs. Sending a report saved the Orchard trio 34 to 39 simulated seconds and the solo 88 seconds. On the southern approach to the rudder, the signal cost solo 6.8 seconds and dropped minimum health during the fight from 58% to 25%. Each comparison starts with an earned level 15 save. The complete routes still have too little resource pressure for prepared groups.
+
 ## December 29 · Find the Receiver’s pan · #346
 
 After Back Pay the optional order appears in the journal. [Pin The last bar of steel](proofs/expedition-pan-FzJAZuNE/pan.webp) to find the launch, cage and pan. The next story remains selected until the player pins the order. TestTemperDirections passed on both earned Quay returns, including a reload, no new charge and reselecting automatic guidance. Browser inspection confirmed the launch and the pan on the journal page. The order price is visible at the pan but still needs to be visible before travel.
