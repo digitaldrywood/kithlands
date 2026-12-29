@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -9,7 +11,9 @@ func TestMasterBreakout(t *testing.T) {
 	masterRoutes(t, "anchor", []string{"kest", "fenn"}, pilotBreakout)
 }
 
-func pilotBreakout(c *campaign) {
+func pilotBreakout(c *campaign) { runBreakout(c, nil) }
+
+func runBreakout(c *campaign, save func(string)) {
 	c.t.Helper()
 	f := c.f
 	home := f.Lineup[f.Leader]
@@ -17,9 +21,37 @@ func pilotBreakout(c *campaign) {
 	start := f.Elapsed
 	c.visit("warden")
 	c.acceptQuest(id)
-	c.visit("toll_gap")
+	d := f.drills["anchor"]
 	for n, target := range []string{"iron_key", "iron_sapper"} {
+		step := d.Steps[n]
+		guided := false
+		for _, row := range c.v.Quests {
+			if row.ID == id && row.Action == "use:"+step.Entry && strings.Contains(row.Objective, f.ability(f.tacticSkill(d.Skill)).Name) {
+				guided = true
+			}
+		}
+		if !guided {
+			c.fail("missing direction " + target)
+		}
+		entry := f.place(step.Entry).point
+		c.input(fieldCommand{Go: true, point: entry})
+		for range 400 {
+			if e := f.foe(target); e != nil && e.dist(f.anchor()) < 8 && f.mesh.clear(f.anchor(), e.point) {
+				break
+			}
+			if c.v.Combat {
+				c.fight()
+			} else if len(f.path) == 0 {
+				if f.anchor().dist(entry) < 1 {
+					c.fail("reached start without finding " + target)
+				}
+				c.input(fieldCommand{Go: true, point: entry})
+			} else {
+				c.tick("")
+			}
+		}
 		c.t.Log("approach", target, f.anchor(), f.Progress.HP[0], f.Mana[0], c.v.Message)
+		waiting, pinned := false, false
 		c.turn("engage:" + target)
 		for range 200 {
 			e := f.foe(target)
@@ -33,7 +65,26 @@ func pilotBreakout(c *campaign) {
 				c.fight()
 				continue
 			}
-			if c.v.Focus != nil && strings.HasPrefix(c.v.Focus.CampCue, "Pin now") && f.Cooldowns["slash"] <= 0 {
+			if !waiting && c.v.Focus != nil && strings.HasPrefix(c.v.Focus.CampCue, "Follow") {
+				if save != nil {
+					save("follow")
+				}
+				waiting = true
+			}
+			if c.v.Focus != nil && strings.HasPrefix(c.v.Focus.CampCue, "Pin now") {
+				gateMarked := false
+				for _, row := range c.v.Quests {
+					if row.ID == id && row.Action == "use:"+step.Site {
+						gateMarked = true
+					}
+				}
+				if !gateMarked {
+					c.fail("gate missing during chase")
+				}
+				if !pinned && save != nil {
+					save(target)
+				}
+				pinned = true
 				c.tick("slash")
 			} else if len(f.path) == 0 && e.dist(f.anchor()) > 2.3 {
 				c.tick("engage:" + target)
@@ -41,7 +92,7 @@ func pilotBreakout(c *campaign) {
 				c.tick("")
 			}
 		}
-		if f.Marks["drill:"+id] != n+1 {
+		if !pinned || n == 1 && !waiting || f.Marks["drill:"+id] != n+1 {
 			c.fail("no earned arrest " + target)
 		}
 	}
@@ -88,10 +139,25 @@ func TestMasterShortChain(t *testing.T) {
 	if focus := f.focusReadout(); focus.KillXP != 0 || focus.Quest == nil {
 		t.Fatal("misleading XP", focus)
 	}
+	e.point = f.anchor()
+	f.Cooldowns[d.Skill] = 1
+	if cue := f.focusReadout().CampCue; strings.HasPrefix(cue, "Pin now") || !strings.Contains(cue, "1.0 s") {
+		t.Fatal("pin on cooldown", cue)
+	}
+	delete(f.Cooldowns, d.Skill)
+	mana := f.Mana[tank]
+	f.Mana[tank] = 0
+	if cue := f.focusReadout().CampCue; !strings.Contains(cue, "mana") {
+		t.Fatal("pin without mana", cue)
+	}
+	f.Mana[tank] = mana
 	e.point = f.place(d.Steps[0].Site).point
 	e.Chasing = true
 	if !f.breakout(e, .1) || f.Target != "" || e.HP != 0 || f.progress(q) != 0 || f.Progress.Message != d.Steps[0].Retry {
 		t.Fatal("escape did not reset")
+	}
+	if rows := f.drillBook(nil); len(rows) != 1 || rows[0].To != d.Steps[0].Entry {
+		t.Fatal("lost escape route")
 	}
 	f.questItem(q.Event, q.Goal)
 	if !f.questAction("quest:" + q.ID) {
@@ -114,5 +180,142 @@ func TestMasterShortChain(t *testing.T) {
 	f.castSlash(&f.Foes[0])
 	if f.Foes[0].Lockdown != 3.5 || f.Foes[1].Lockdown != 3.5 || f.Foes[2].Bind != 0 || !f.ability(f.tacticSkill("slash")).AOE {
 		t.Fatal("wrong radius or duration", f.classEffect(0), f.Foes[0].Lockdown, f.Foes[1].Lockdown, f.Foes[2].Bind)
+	}
+}
+
+func TestEarnedIronboundRecruit(t *testing.T) {
+	source := os.Getenv("KITHLANDS_CISTERN_SAVES")
+	if source == "" {
+		t.Skip("requires earned trio Coal Orchard save")
+	}
+	dir := trialBandDir(t)
+	p, save := earnedDrillPilot(t, dir, source, "trio", "iron")
+	c := p.campaign
+	c.budget = &journeyBudget{}
+	c.measureGearWear()
+	if !c.f.done("coal_roof") || c.f.unlocked("kest") || c.f.done("shoal_writ") {
+		c.fail("expected company before Kest and the islands")
+	}
+	recallDrillPilot(c)
+	offered := false
+	for _, hero := range c.v.Roster {
+		if hero.ID == "kest" && !hero.Available && hero.Homeland != "" && slices.Contains(hero.Paths, "anchor") {
+			offered = true
+			t.Logf("Recruit Kest %s · %s · %v", hero.Homeland, hero.ClassID, hero.Paths)
+		}
+	}
+	if !offered {
+		c.fail("missing Kest story")
+	}
+	save("roster")
+	p.recruit("kest")
+	c.visit("camp")
+	if c.f.Lineup[1] != "kest" {
+		c.turn("swap:kest")
+	}
+	t.Logf("Kest recruited %v %d training L%d · %s", c.f.Lineup, c.f.Masteries["kest"].Training, c.f.heroLevel("kest"), c.v.Message)
+	if c.f.Lineup[1] != "kest" || !c.f.completedOrigin("kest") {
+		c.fail("Kest did not join")
+	}
+	p.campFit()
+	trialCheckpoint(p, dir)
+	save("kest")
+	pilotShoals(p, dir, 1)
+	trialCheckpoint(p, dir)
+	save("shoals")
+	t.Logf("Shoals %d training L%d", c.f.Masteries["kest"].Training, c.f.heroLevel("kest"))
+	pilotLightship(p, dir, 1)
+	trialCheckpoint(p, dir)
+	save("ship")
+	t.Logf("Lightship %d training L%d", c.f.Masteries["kest"].Training, c.f.heroLevel("kest"))
+}
+
+func TestEarnedIronboundShelf(t *testing.T) {
+	src := os.Getenv("KITHLANDS_IRONBOUND_SHIP")
+	if src == "" {
+		t.Skip("requires iron-ship.json from TestEarnedIronboundRecruit")
+	}
+	dir := trialBandDir(t)
+	p, save := earnedDrillFrom(t, dir, src, "iron")
+	c := p.campaign
+	if !c.f.done(diveFinal) || c.f.done("shelf_watch") || !c.f.completedOrigin("kest") || c.f.Lineup[1] != "kest" {
+		c.fail("missing Lightship handoff")
+	}
+	c.budget = &journeyBudget{}
+	mintGuide(p, "shelf_parallax", "salt_out", false)
+	p.route("salt_out")
+	pilotShelf(p, dir, 1)
+	pierChoice(c, shelfSail, ":cross")
+	trialCheckpoint(p, dir)
+	save("watch")
+	pilotShelfBell(p, dir, 1)
+	save("bell")
+	pilotShelfHaven(p, dir, 1)
+	trialCheckpoint(p, dir)
+	t.Logf("Haven %d training L%d", c.f.Masteries["kest"].Training, c.f.heroLevel("kest"))
+	save("haven")
+	if c.f.heroLevel("kest") != 20 || c.wipes != 0 {
+		c.fail("not ready for Ironbound")
+	}
+}
+
+func TestEarnedIronbound(t *testing.T) {
+	src := os.Getenv("KITHLANDS_IRONBOUND_HAVEN")
+	if src == "" {
+		t.Skip("requires iron-haven.json from TestEarnedIronboundShelf")
+	}
+	dir := trialBandDir(t)
+	for _, variant := range []string{"solo", "trio"} {
+		t.Run(variant, func(t *testing.T) {
+			p, save := earnedDrillFrom(t, dir, src, "break-"+variant)
+			c := p.campaign
+			if !c.f.done(shelfHaven) || !c.f.completedOrigin("kest") || c.f.heroLevel("kest") != 20 {
+				c.fail("expected earned Kest")
+			}
+			recallDrillPilot(c)
+			if variant == "solo" {
+				c.turn("class:rook:ward")
+				c.turn("class:mira:cleave")
+			}
+			c.turn("class:kest:anchor")
+			if variant == "trio" {
+				c.turn("class:alden:chain")
+				c.turn("swap:alden")
+				c.input(fieldCommand{Order: &fieldOrder{Mode: "party_profiles", Hero: "kest", Switch: "auto"}})
+			}
+			c.visit("camp")
+			trialCheckpoint(p, dir)
+			d, q := c.f.masterDrill("kest")
+			if d == nil || d.Class != "anchor" || c.f.Lineup[c.f.Leader] != "kest" || variant == "solo" && c.f.Progress.Size != 1 || variant == "trio" && (!c.f.signatures() || !c.f.allAutomatic()) {
+				c.fail("formation")
+			}
+			start := c.f.Elapsed
+			save("offer")
+			runBreakout(c, save)
+			trialCheckpoint(p, dir)
+			save("short")
+			for n := range 3 {
+				v := c.f.masteryView("kest").Talents.Stance
+				active := variant == "trio" && n != 1
+				if v == nil || v.Chosen != (n != 1) || v.Active != active || v.Switch == "" || v.Effect != d.Description {
+					c.fail("invalid selection")
+				}
+				effect := c.f.classEffect(tank)
+				if active && (effect.Radius != 2.8 || effect.Seconds != 3.5) || !active && (effect.Radius != 4 || effect.Seconds != 2.5) {
+					t.Fatalf("invalid effect %+v", effect)
+				}
+				if n < 2 {
+					c.tick(v.Switch)
+					trialCheckpoint(p, dir)
+					if n == 0 {
+						save("original")
+					}
+				}
+			}
+			if c.wipes != 0 || !c.f.done(q.ID) || c.f.PaidQuests[q.ID].XP != q.XP {
+				c.fail("drill not earned")
+			}
+			t.Logf("Earned breakout %s %.1fs low %d%%", variant, c.f.Elapsed-start, c.low)
+		})
 	}
 }

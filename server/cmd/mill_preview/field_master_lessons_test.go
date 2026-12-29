@@ -136,9 +136,14 @@ func TestMasterLesson(t *testing.T) {
 
 func earnedDrillPilot(t *testing.T, dir, source, party, name string) (*pilgrimage, func(string)) {
 	t.Helper()
+	return earnedDrillFrom(t, dir, filepath.Join(source, party, "roof.json"), name)
+}
+
+func earnedDrillFrom(t *testing.T, dir, path, name string) (*pilgrimage, func(string)) {
+	t.Helper()
 	g := testGame(t)
 	g.chooseFounder = true
-	f, err := g.newField(dir, restSaveCopy(t, filepath.Join(source, party, "roof.json")))
+	f, err := g.newField(dir, restSaveCopy(t, path))
 	if err != nil {
 		t.Fatal(err)
 	}

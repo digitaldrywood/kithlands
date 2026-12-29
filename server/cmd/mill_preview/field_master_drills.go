@@ -17,11 +17,11 @@ type masterDrill struct {
 }
 
 type drillStep struct {
-	Actor                          *lessonActor
-	Move, Prepare, Cue, Hold       string
-	After, Seal                    float64
-	ID, Site, Hint, Success, Retry string
-	Verge, Speed, Window           float64
+	Actor                                 *lessonActor
+	Move, Prepare, Cue, Hold              string
+	After, Seal                           float64
+	ID, Site, Entry, Hint, Success, Retry string
+	Verge, Speed, Window                  float64
 }
 
 type drillLesson struct {
@@ -101,8 +101,11 @@ func (f *fieldSession) initMasterDrills(dir string) error {
 			if d.Class == "song" && (step.Verge <= 0 || step.Window <= 0) {
 				return fmt.Errorf("invalid wagon %q", step.ID)
 			}
-			if d.Class == "anchor" && (step.Speed <= 0 || step.Window < 0) {
-				return fmt.Errorf("invalid escape route %q", step.ID)
+			if d.Class == "anchor" {
+				entry := f.place(step.Entry)
+				if step.Speed <= 0 || step.Window < 0 || entry.ID == "" || entry.dist(f.place(step.Site).point) <= step.Window || !slices.ContainsFunc(data.Patrols, func(p patrol) bool { return p.ID == step.ID && p.point == entry.point }) {
+					return fmt.Errorf("invalid escape route %q", step.ID)
+				}
 			}
 			if f.drillTargets[step.ID] != nil || step.Retry == "" || step.Success == "" || step.Hint == "" || f.place(step.Site).ID == "" || !slices.ContainsFunc(data.Patrols, func(p patrol) bool { return p.ID == step.ID && p.Level == q.Level }) {
 				return fmt.Errorf("invalid drill step %q", step.ID)
@@ -141,6 +144,11 @@ func (f *fieldSession) drillBook(book []questDef) []questDef {
 	} else {
 		s := d.Steps[n]
 		q.To = s.Site
+		if d.Class == "anchor" {
+			if e := f.foe(s.ID); e == nil || !e.Chasing {
+				q.To = s.Entry
+			}
+		}
 		q.Objective = strings.ReplaceAll(s.Hint, "{skill}", f.ability(f.tacticSkill(d.Skill)).Name)
 		if f.Marks[q.Event+":retry"] > 0 {
 			q.Description += "\n" + s.Retry
@@ -539,7 +547,15 @@ func (f *fieldSession) describeDrill(d *masterDrill, e *foeState, v *focusReadou
 	case step.Window > 0 && gap > step.Window:
 		v.CampCue = fmt.Sprintf("Follow · %.1f m to gate · Pin at %g m", gap, step.Window)
 	case v.Distance <= f.tacticSkill(d.Skill).Range:
-		v.CampCue = "Pin now · " + f.ability(f.tacticSkill(d.Skill)).Name
+		skill := f.readinessAt(f.ability(f.tacticSkill(d.Skill)), e, false)
+		switch {
+		case skill.Remaining > 0:
+			v.CampCue = fmt.Sprintf("%s in %.1f s · %.1f m to gate", skill.Name, skill.Remaining, gap)
+		case skill.Reason != "":
+			v.CampCue = skill.Reason
+		default:
+			v.CampCue = "Pin now · " + skill.Name
+		}
 	default:
 		v.CampCue = fmt.Sprintf("Chase · %.1f m to gate", gap)
 	}

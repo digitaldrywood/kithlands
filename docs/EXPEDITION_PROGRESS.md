@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Ironbound · find the runners before the gates
+
+The marker previously sent the player to a gate before the runner appeared. Track the runner first and switch to the gate during pursuit. The [follow and pin instructions](proofs/expedition-ironbound-ROiWyoEK/pursuit.webp) account for cooldowns and mana. Kest joined through recruitment, completed Shoals, Lightship, Shelf and Haven and reached personal level 20 on a private roster. TestEarnedIronbound passed solo in 161.3 simulated seconds at 12% minimum health and with Auto in 69.3 at 69%. Kest and Fenn route checks, Short Chain and all twelve trio drills passed. The public cap remains 15.
+
 ## December 29 · Level 9 · defend the medicine chest
 
 The linked cargo fight gives four seconds between the thief’s flare and the hound starting Cornice crack. Interrupting it also cancels the later fall. Otherwise the hound can brace at 65% health and [trigger a second ring](proofs/expedition-slab-T2xyPG5q/dray.webp). From matched pre-choice saves, stacked companions took 251 damage versus 46 with Spread. Moving the healer cut incoming damage from 115 to 56. The active solo control was unchanged at 8.1 simulated seconds and 22 damage. TestWinterLoads covered all eight level 6–9 solo and group combinations. TestDrayCounter, TestCargoWithdrawal and the tactical checks passed. Running fresh route checks separately.
