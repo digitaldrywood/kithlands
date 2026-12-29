@@ -1651,7 +1651,7 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		count := f.nodeYield(n.Profession, n.Item)
 		f.give(n.Item, count)
 		xp := f.practice(n.Profession, 1)
-		f.Refill[site.ID] = f.Elapsed + n.Delay
+		f.Refill[site.ID] = f.Elapsed + f.cuttingDelay(site.ID, n.Delay)
 		s.Message = fmt.Sprintf("+%d %s • %s +%d", count, f.material(n.Item).Name, n.Profession, xp)
 		f.harvestSource(site.ID)
 		f.recordHerbSample(site.ID)

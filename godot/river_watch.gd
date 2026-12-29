@@ -11,6 +11,7 @@ var _leases := {}
 var _open_lease := ""
 var _hearth := {}
 var _honey := {}
+var _willows := {}
 var _pipe_lamps := {}
 var _lids: Array[MeshInstance3D] = []
 var _lease_bounds := {}
@@ -32,6 +33,8 @@ func marker(site: Dictionary, wood: Material) -> Node3D:
 	piece.visibility_range_end = 42.
 	var c := Carving.new(site.id)
 	match site.id:
+		"toll_pier_cutting_west", "toll_pier_cutting_east":
+			_willow(c, piece, site.id, wood)
 		"toll_pier_knock_heath", "toll_pier_knock_ruin":
 			piece.position += Vector3(1.48, 0., -.58)
 			piece.material_override = wood
@@ -467,6 +470,62 @@ func fry_window(bank: String, wood: Material) -> MeshInstance3D:
 	rack.visibility_range_end = 32.
 	rack.hide()
 	return rack
+
+
+func _willow(c, piece: MeshInstance3D, id: String, wood: Material) -> void:
+	if id.ends_with("_west"):
+		c.beam(Vector3.ZERO, Vector3.UP * .73, .42, OAK, .58, 14)
+		for i in 12:
+			var at := Vector3.UP * (.06 + .057 * i)
+			c.beam(at, at + Vector3.UP * .036, .46 + .013 * i, EDGE if i % 3 else ROPE, -1., 14)
+		for i in 12:
+			var side := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 12.)
+			c.beam(side * .44, side * .61 + Vector3.UP * .75, .024, OAK)
+		c.arch(Vector3.UP * .73, .54, .046, .07, [EDGE, ROPE])
+		c.slab(Vector3(.7, .09, .31), Vector3(.46, .18, .23), "b55a39", .3)
+	else:
+		for end in [-.61, .61]:
+			for side in [-.38, .38]:
+				var base := Vector3(end, 0., side)
+				c.beam(base, base + Vector3.UP * 1.01, .069, OAK)
+			c.beam(Vector3(end,.93,-.47), Vector3(end,.93,.47), .075, EDGE)
+		for i in 7:
+			c.slab(Vector3((i-3)*.19, .45, 0.), Vector3(.18, .084, .86), EDGE)
+		for side in [-.43, .43]:
+			for y in [.59, .79]:
+				c.slab(Vector3(0., y, side), Vector3(1.32,.155,.06), OAK)
+	var tree := Carving.new(id)
+	var trunk := Vector3(.06, 1.66, .03)
+	tree.beam(Vector3.ZERO, trunk, .13, OAK, .065)
+	for i in 7:
+		var axis := Vector3.RIGHT.rotated(Vector3.UP, 2.4 * i)
+		var top := trunk + axis * (.48 + .064 * i) + Vector3.UP * (.89 - .1 * i)
+		tree.beam(trunk, top, .047, OAK, .016)
+		for j in 4:
+			var start := top + axis.cross(Vector3.UP) * (.088 * j - .13)
+			tree.beam(top, start + Vector3.UP * .025, .018, "7e923d")
+			var tip := start + axis * .15 - Vector3.UP * (.4 + .19 * ((j + i) % 4))
+			tree.beam(start, tip, .028, "658638", .007, 4)
+			for k in 5:
+				var stem := start.lerp(tip, k * .19)
+				var leaf := stem + axis.rotated(Vector3.UP, 1.1 if k % 2 else -1.1) * .14 - Vector3.UP * .23
+				var mid := stem.lerp(leaf, .42)
+				var side := axis * .05
+				tree.quad(stem, mid + side, leaf, mid - side, "94ad4c")
+				tree.quad(stem, mid - side, leaf, mid + side, "779539")
+	var crown := MeshInstance3D.new()
+	crown.mesh = tree.finish()
+	crown.material_override = wood
+	crown.position.x = -.91 if id.ends_with("_west") else .98
+	crown.visibility_range_end = 42.
+	crown.hide()
+	piece.add_child(crown)
+	_willows[id] = crown
+
+
+func planted(site: String) -> void:
+	for id in _willows:
+		_willows[id].visible = id == site
 
 
 func _flowers(c, white: bool) -> void:

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Oren brings Nel’s willow to the Vale
+
+Z01.34 opens at level 3 after Oren’s opening and Nel’s pool. Read the roots, answer the knock and plant a willow to shorten the local wild apple or sage refill by 25% after turn-in. The two [willow routes](proofs/expedition-willow-Jz0jGcAb/willow.webp) took 61.1 and 65.6 simulated seconds from acceptance with retries, a changed decision and save reloads. Checks covered withheld benefits, one reward, tracking disabled, Reedway and watch regressions, data validation and balance simulation. Headless browser inspection covered the root, the decision and both planted trees. Human pacing remains unmeasured.
+
 ## December 29 · Hold paired terrain programs through the first turn
 
 The browser keeps at most twelve unused paired terrain programs for thirty seconds. In two matched reloads with eight camera sweeps, the longest frames fell from 257 and 290 ms to 55 and 80 ms. Median and tail behavior can still vary with hardware. One post-expiration comparison showed 26 MiB more renderer RSS and 8 MiB more GPU RSS. All 17 shader tests passed including disposal, cancellation and context loss. A separate headless Alden return and reload passed on 27102 with a 24.2 ms longest reload frame in the arrival sample. This measures the browser only.

@@ -326,6 +326,7 @@ func (f *fieldSession) tollFrame(frame *fieldFrame) {
 	frame.FryBank = f.fryBank()
 	rig := f.secondToll.cargo.rig.Quest
 	frame.RigRescued = rig.ID != "" && (f.done(rig.ID) || f.progress(rig) >= rig.Goal)
+	frame.WillowBed = f.cuttingSite()
 	frame.KnockRoute = f.knockDisplay()
 	frame.Handline = f.lineView()
 	frame.LampLit = f.done(houseCoal) || f.Marks["lanternhook:"+houseCoal] >= 3

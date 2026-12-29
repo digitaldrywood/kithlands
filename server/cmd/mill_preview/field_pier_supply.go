@@ -28,6 +28,7 @@ type pierSupply struct {
 	barge                                            bargeDef
 	culvert                                          emberCulvert
 	bloom                                            bloomWalk
+	cutting                                          walkingCutting
 	knock                                            knockWalk
 	fry                                              fryRun
 	objection                                        objectionCase
@@ -59,6 +60,9 @@ func (f *fieldSession) initPierSupply(dir string) error {
 		return err
 	}
 	if err := f.initBloom(dir); err != nil {
+		return err
+	}
+	if err := f.initCutting(dir); err != nil {
 		return err
 	}
 	if err := f.initKnock(dir); err != nil {
@@ -189,6 +193,9 @@ func (f *fieldSession) checkPierSupply() error {
 	if err := f.checkBloom(); err != nil {
 		return err
 	}
+	if err := f.checkCutting(); err != nil {
+		return err
+	}
 	if err := f.checkKnock(); err != nil {
 		return err
 	}
@@ -261,6 +268,7 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 	book = f.appendBarge(book)
 	book = f.appendCulvert(book)
 	book = f.appendBloom(book)
+	book = f.appendCutting(book)
 	book = f.appendKnock(book)
 	book = f.appendFry(book)
 	book = f.appendRota(book)
@@ -342,6 +350,9 @@ func (f *fieldSession) fillPierCard(site fieldSite, c *councilCard) *councilCard
 	}
 	if site.ID == p.fry.Choice.Site {
 		return f.fryCard(c, add)
+	}
+	if strings.HasPrefix(site.ID, cuttingPrefix) {
+		return f.cuttingCard(site.ID, c, add)
 	}
 	if strings.HasPrefix(site.ID, knockPrefix) {
 		return f.knockCard(site.ID, c, add)
@@ -545,6 +556,10 @@ func (f *fieldSession) pierReply(action string) {
 	}
 	if host == p.fry.Choice.Site {
 		f.fryReply(verb)
+		return
+	}
+	if strings.HasPrefix(host, cuttingPrefix) {
+		f.cuttingReply(verb)
 		return
 	}
 	if strings.HasPrefix(host, knockPrefix) {

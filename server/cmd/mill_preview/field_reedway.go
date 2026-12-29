@@ -50,7 +50,17 @@ func (f *fieldSession) reedwayOption(site fieldSite) (option, bool) {
 	return f.reedwayJobs().option(site)
 }
 func (f *fieldSession) visitReedway(site fieldSite) { f.reedwayJobs().visit(site) }
-func (f *fieldSession) reedwayCard() *councilCard   { return f.reedwayJobs().card() }
+func (f *fieldSession) reedwayCard() *councilCard {
+	c := f.reedwayJobs().card()
+	if c != nil && f.detourHost == f.reedway.Host && f.done("reedway_pool") {
+		d := &f.secondToll.pier.cutting
+		c.Question = d.Lead
+		if f.done(d.Quest.ID) {
+			c.Question = d.Beds[f.cuttingBed()].Coda
+		}
+	}
+	return c
+}
 func (f *fieldSession) reedwayReply(c *councilCard, action string) {
 	f.reedwayJobs().reply(c, action, f.advanceReedway)
 }
@@ -132,7 +142,11 @@ func (f *fieldSession) reedwayTask(q *homelandJob, requested string) jobStep {
 			return jobStep{jobPrompt: d.Lift, mode: "lift"}
 		}
 	}
-	return f.jobFinish(q, d.Host)
+	m := f.jobFinish(q, d.Host)
+	if q == &d.Quests[2] {
+		m.Line += " " + f.secondToll.pier.cutting.Lead
+	}
+	return m
 }
 func (f *fieldSession) reedwayDetail(row *journalEntry, m jobStep) {
 	switch m.mode {

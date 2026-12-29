@@ -1,0 +1,19 @@
+{
+ "walking_cutting":"vale","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"toll_pier_cutting_west","name":"Nel’s willow hamper","kind":"toll","prop":"treasure","x":-66,"z":-4},
+  {"id":"toll_pier_cutting_east","name":"The cider press cradle","kind":"toll","prop":"treasure","x":-47,"z":-3.5}
+ ],
+ "quest":{"id":"walking_cutting","name":"A tree at the window","npc":"farmer","icon":"apple","level":3,"xp":21,"description":"Tess • A willow tapped on my window last night. I put it back in Nel’s hamper and weighted the lid with a brick. Come morning the brick was on my pillow. Could you ask it where it wants to go?","benefit":"Choose a permanent growing spot. Pick wild apples or gather sage a quarter sooner in the Vale.","returnNote":"Tell Tess at Sunspool Farm where the willow settled."},
+ "lead":"I sent Tess a cutting in a hamper. If it’s anything like its mother, it’ll have walked out by now. Ask at Sunspool Farm in the Vale.",
+ "steps":[
+  {"site":"toll_pier_cutting_west","task":"Find Nel’s hamper at the northwest corner of Russet Orchard, south of Sunspool.","line":"A root curls around the handle. Its bark crumbles. Under the lid a pale fork has grown past the rim. One of these can still feel your touch.","choices":["Tap the curled root","Stroke the pale fork"],"correct":1,"retry":"Dry bark flakes off. Remember the growing tips by Nel’s porch."},
+  {"site":"toll_pier_cutting_west","task":"Learn the willow’s knock before following it east.","line":"The fork taps your wrist twice and slips free. When you tap twice on the lid, it comes back. Then it runs east to the empty cider cradle.","choices":["Follow the willow"]},
+  {"site":"toll_pier_cutting_east","task":"Call the willow at the cider cradle on the eastern edge of Russet Orchard.","line":"The cradle rocks. A twig pokes through a slat, then vanishes. No room to reach in.","choices":["Knock once","Knock twice","Knock three times"],"correct":1,"retry":"The twig stays hidden. It tapped your wrist twice."},
+  {"site":"toll_pier_cutting_east","task":"Choose a bed at the cider cradle.","line":"One root noses an old apple pip. Another winds around a sprig of sage. There’s only one shoot to plant. Its roots will bring water up to the bed you choose.","choices":["Russet Orchard · Farming","Barley Lane · Herbalism"]}
+ ],
+ "beds":[
+  {"node":"apple","sign":{"site":"toll_pier_cutting_west","task":"Plant at the hamper in northwest Russet Orchard, or reconsider.","line":"The willow lifts the corner of the hamper so you can dig. Wild apples here will return 25% sooner.","choices":["Plant among the apples","Go back to the cider cradle"]},"ready":"Tess • The apples are pink already. It’s watered the whole row.","coda":"A little willow shades the apples. Its lower branches have learned to hold a basket."},
+  {"node":"well","sign":{"site":"toll_pier_cutting_east","task":"Plant by the irrigation ditch at the cider cradle, or reconsider.","line":"A root slips into the ditch that feeds Barley Lane. Wild sage there will return 25% sooner.","choices":["Set the roots in the ditch","Choose again"]},"ready":"Tess • There’s water in the sage ditch all the way up to my gate.","coda":"The willow trails a toe in the ditch. The sage on Barley Lane has put on a second flush."}
+ ]
+}

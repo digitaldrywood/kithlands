@@ -1371,6 +1371,7 @@ func refresh(data: Dictionary) -> void:
 	_lesson_people_update(data.get("lesson_actor", {}))
 	_watch_update(data.get("watch_screen", {}))
 	_river_watch.lease(data.get("willowbank", ""))
+	_river_watch.planted(data.get("willow_bed", ""))
 	_river_watch.bloom(data.get("honeyhill", ""))
 	_river_watch.passage(data.get("knock_route", ""))
 	for bank in _fry_windows:
