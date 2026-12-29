@@ -67,7 +67,9 @@ func (f *fieldSession) resumeSupply() {
 		return
 	}
 	if a.Patient {
-		if _, patient, ok := f.hayloftPatient(); ok && a.ID == patient.Item {
+		if f.reefPatient(a.ID) {
+			item.Name = f.secondToll.shoals.Relief.Cast
+		} else if _, patient, ok := f.hayloftPatient(); ok && a.ID == patient.Item {
 			item.Name = patient.Cast
 		} else if a.ID == f.studiesB.aid.pattern.Output {
 			item.Name = f.studiesB.aid.Cast

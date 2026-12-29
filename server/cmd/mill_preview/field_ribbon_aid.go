@@ -201,6 +201,10 @@ func (f *fieldSession) startDressing(id, hero, cast, wait string) {
 func (f *fieldSession) finishDressing() {
 	id := f.supply.id
 	f.supply = supplyUse{}
+	if f.reefPatient(id) {
+		f.finishReefDressing(id)
+		return
+	}
 	if rounds, patient, active := f.hayloftPatient(); active && id == patient.Item {
 		f.finishHayloft(rounds, patient)
 		return

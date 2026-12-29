@@ -54,6 +54,7 @@ type tidalShoals struct {
 		Offer, Found, Result []string
 		Back, Inspect        string
 	}
+	Relief  reefRelief
 	Brake   rescueBrake
 	Unload  [2]unloadShift
 	Warrant [2]warrantPath
@@ -172,6 +173,9 @@ func (f *fieldSession) checkShoals() error {
 	d := &f.secondToll.shoals
 	if len(d.Jobs) == 0 {
 		return nil
+	}
+	if err := d.Relief.check(); err != nil {
+		return err
 	}
 	if err := d.Brake.check(d.Jobs[7]); err != nil {
 		return err
@@ -496,6 +500,13 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 	case 8:
 		if n == 2 {
 			return f.inquiryStep(s)
+		}
+		if n == 1 && f.Marks[reefSignal] > 0 {
+			if left := f.reefTime(); left > 0 {
+				s.Task = fmt.Sprintf(d.Relief.Window, left)
+			} else {
+				s.Line += " " + d.Relief.Passed
+			}
 		}
 	case 11:
 		if f.Marks[shoalFirst] == 2 {
@@ -830,6 +841,9 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		for k, v := range s.Choices {
 			add(f.shoalAnswer(i, n, k, s), v)
 		}
+		if reefStop(i, n) {
+			f.reefOptions(i, c, add)
+		}
 		return c
 	}
 	if f.bowlCard(site.ID, c, add) {
@@ -948,6 +962,10 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		if verb == "defend:"+lane.Guard && f.near(f.place(site)) && !f.inBattle() {
 			f.engage(lane.Guard)
 		}
+		return
+	}
+	if reefStop(i, n) && (verb == "bandage" || verb == "bell") {
+		f.reefReply(i, site, verb)
 		return
 	}
 	if i == 12 && n == 0 && verb == "splice" {

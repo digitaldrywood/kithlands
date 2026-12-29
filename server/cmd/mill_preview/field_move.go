@@ -880,6 +880,12 @@ func (f *fieldSession) restAtBench() {
 
 func (f *fieldSession) patrol(i int, dt float64) {
 	e, p := &f.Foes[i], f.currentPatrol(i)
+	if e.ID == "shoal_crab" && f.reefTime() > 0 {
+		r := f.secondToll.shoals.Relief
+		e.Status, e.Pause, e.Reverse = r.Away, 0, false
+		e.point = f.mesh.approach(e.point, p.point, dt*r.Speed)
+		return
+	}
 	if e.Pause > 0 {
 		e.Pause -= dt
 		return

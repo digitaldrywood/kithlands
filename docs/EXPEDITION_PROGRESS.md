@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · First Aid at the Keel Cradle
+
+The optional dressing costs one flax bandage on completion. A rescued deckhand can draw the Hull splitter away for 24 seconds. TestEarnedReefRelief passed with solo and party saves and a required linked control. Without the bell the patrol was 7.0–7.1 metres from the false pilot and assisted. With the bell it was 23.2 metres away and stayed out. TestReefDressing covered interrupted treatment. Active parties survived both ways. See the [two choices](proofs/expedition-deckhand-wPWoZvSK/deckhand.webp).
+
 ## December 29 · Read the Ember Sow’s final charge
 
 Broken tusk now identifies the farthest hero at risk. The charge tutorial explains why blocking at the brass post prevents a stagger. A missed Aftershock no longer stuns the Sow beside the post. TestSoundingBurst, TestSoundingPost and TestSoundingTuskWarnings passed. The browser showed the name while the tank was marked for lethal damage in docs/proofs/expedition-brokentusk-ZjJ6Z1tE/tusk.webp.

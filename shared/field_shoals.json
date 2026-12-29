@@ -1,4 +1,20 @@
 {
+ "relief":{
+  "seconds":24,"speed":4.5,
+  "offer":"“I’ve skinned both palms on that rope. Bind them and I can ring the Hull splitter back to the keel. You’ll have the false pilot to yourself.”",
+  "aid":"Bind hands · 1 %s of %d · %ds",
+  "learn":"Learn First Aid free at the bunk beside Beck, or switch to a trained companion.",
+  "short":"Need a flax bandage? After the rescue, help Olin open the sail loft. Wind one flax at his cutting table.",
+  "cast":"Binding the deckhand’s hands",
+  "stay":"Stay still to finish the dressing. Moving keeps your bandage.",
+  "saved":"“I can grip the rope again. Give me a nod at the flood bell.”",
+  "signal":"“One pull will send him back to the keel for %d seconds. Or you can wait for him to pass.”",
+  "ring":"Trace the star and signal the deckhand",
+  "clear":"The Hull splitter is already down. Keep your bandage.",
+  "away":"Answering the flood bell",
+  "window":"Bell · %ds left. Lower the west decoy. The Hull splitter is heading back to the keel.",
+  "passed":"The bell has fallen silent. Watch the Hull splitter’s patrol."
+ },
  "warrant":[
   {"steps":[
    {"site":"toll_pier_shoal_pot","task":"Match the date stamp on the fish pots west of the warrants.","line":"The bill says 14 May. The foot of the 4 is missing. A potter shows you two tags stamped from the same die. On the older one the 4 is whole. On the newer one it has lost its foot.","choices":["Take the older impression","Take the newer impression"],"correct":1,"retry":"A chip leaves the same gap each time the die strikes."},
