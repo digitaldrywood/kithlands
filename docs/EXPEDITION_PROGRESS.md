@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Hartwood hive crossing
+
+The [direct route at Hind’s Rest](proofs/expedition-hive-MgkL3LXs/hive.webp) brings a bat into the Hive Raider fight. TestHindHiveCrossing reached the fawn and returned on the southern path with no pulls, then confirmed both enemies and Wax drop on the direct road. A single earned trio replay fell to 38% instead of 86% on the direct road. The unattended group wiped. Four TestPilotJourney classes and the separate first party crossing passed. The deployed Mac and browser builds include the linked patrol, Cora’s fireclasp, the blue flask and six private Basin jobs. The Alden browser load measured 49.1 FPS cold and 48.6 on reload. A 59.5 ms frame remains on reload. The native headless pilot covered creation, arrival, first quest and save reload.
+
 ## December 28 · Z07.04–06 · The mill and Weirjaw
 
 Orven teaches the difference between grinds through the vibration under his boots. Try a canvas drive or a sluice before choosing the mill’s future. Both solo trials reached the fifth handoff without fighting. Doss offers an optional hunt for the sunken winch. [Wind drive and Weirjaw attack warning](proofs/expedition-weirjaw-QBXxMkWz/weirjaw.webp) show the new canvas rotor and the boss’s spined mudfish body. The earned Wood and Shelf trios took 574.1 and 582.8 simulated seconds through all six handoffs. Both unattended controls wiped. Both active groups saw Jaw lock, Flood the bank and Drag under, finishing in 29.7 and 29.0 seconds with minimum party health 70% and 65%. TestEarnedBasin checked click-to-loot, glove choices and repeat claims after reload. The projection pays 15,043 XP across 50 handoffs, leaving 737 to 26 and projected pre-30 deficits of 11,140 solo and 9,285 trio. The public and trial caps stay 15 and 20. The planner tracks 392 briefs.
