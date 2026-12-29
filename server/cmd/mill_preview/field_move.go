@@ -237,6 +237,9 @@ func (f *fieldSession) bossDoor(id, room, exit string) string {
 }
 
 func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
+	if site.BenchAfter != "" {
+		site = f.workshopSite(site)
+	}
 	if strings.HasPrefix(site.ID, "herb_sample_") {
 		return f.herbOption(site)
 	}
@@ -539,7 +542,7 @@ func (f *fieldSession) interact() {
 		if site.ID != f.pending {
 			continue
 		}
-		site = f.guideSite(site)
+		site = f.workshopSite(f.guideSite(site))
 		if len(f.path) > 0 && f.anchor().dist(site.point) > interactionReach {
 			return
 		}

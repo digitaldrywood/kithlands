@@ -194,7 +194,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.39 shoal_reef | Level 17 after .38 | Trace the forged light with the earlier evidence. Optionally train a pilot whose home port opens after a rescue. Earn a mantle. | 585 XP, 24 gold |
 | Z03.40 shoal_post | Level 18 after .39 | Set a priority rule for the rescue boats and seal the licence. | 625 XP, 25 gold |
 | Z03.41 shoal_hold | Level 18 after .40 | Salvage the first ship’s flour and stack only dry sacks. | 600 XP, 28 gold |
-| Z03.42 shoal_rig | Level 18 after .41 | Recover the blocks and balance the cradle ropes before lifting. | 630 XP, 28 gold |
+| Z03.42 shoal_rig | Level 18 after .41 | Recover the blocks and balance the cradle ropes before lifting. | 630 XP, 28 gold and access to the Cradle rope bench |
 | Z03.43 shoal_tiller | Level 19 after .42 | Read the waterline, free the rudder and recover the wedge. | 650 XP, 29 gold and a rare main hand fitted to a chosen party member’s class |
 | Z03.44 shoal_optic | Level 19 after .43 | Install a wick and align the mirror with the twin lanterns. | 680 XP, 29 gold |
 | Z03.45 shoal_light | Level 19 after .44 | Choose a stencil and check the signal from the steps. | 720 XP, 29 gold |
@@ -234,7 +234,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z04.12 coal_stray | Level 14 after .11 | Work out how the herd got through an inward-opening gate. | 193 XP, 16 gold |
 | Z04.13 coal_ragtooth | Level 15 after .12 | Divert the old sheepdog with a scent screen or challenge her at the blind. | 212 XP, 20 gold |
 | Z04.14 coal_smoke | Level 15 after .08 | Prepare a safe rinse and fit smoked glass for Myra’s crew. Keep supper for the crossing. | 420 XP, 21 gold |
-| Z04.15 coal_catch | Level 16 after .14, trial only | Fit the safety latch and test the hook. | 545 XP, 22 gold |
+| Z04.15 coal_catch | Level 16 after .14, trial only | Fit the safety latch and test the hook. | 545 XP, 22 gold and access to the Toolroom bench |
 | Z04.16 coal_reflector | Level 16 after .15, trial only | Repair the reflector and repeat the fireman’s two-part signal. | 565 XP, 23 gold |
 | Z04.17 coal_lift | Level 17 after .16, trial only | Balance a travelling oven including the trolley weight, then cross to the crew. | 590 XP, 28 gold and a choice of fitted gloves |
 | Z04.18 coal_pitch | Level 17 after .17, trial only | Fill Beryl’s bowl and compare two listening horns. Strike the matching side of the gong. | 470 XP, 22 gold |

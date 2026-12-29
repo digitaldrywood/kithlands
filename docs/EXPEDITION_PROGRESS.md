@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Working benches · private Orchard and Drydock
+
+The prior routes had no place to make gear. Restoring the hoist opens the Toolroom bench and rigging the ship opens the Cradle rope bench. Earned solo crafting actions within a party took 14.0 and 7.7 simulated seconds respectively. Three flax covered Mira’s +8 power tiara and a bandage. Two flax covered Rook’s +8 power, +1 armor gloves with none left for a bandage. TestEarnedReserveBench verified equipping and reloading both. Service routes, trial boundary and wild roads passed. [Both crafting panels](proofs/expedition-workbench-zj1QgGSy/workshops.webp).
+
 ## December 28 · Pearl Crucible doorway · collision regression
 
 The Pilots’ walk and Shutter Wall floors extended under the south wall of Fenn’s hall. Both now stop at z = 4. TestCouncilHallRoutes failed on Fenn in the full run, then passed for all nine halls after the correction. The two TestTideBeacon variants passed. [Browser view from the corrected approach](proofs/expedition-door-W2wyj6IT/hall.webp) uses a repositioned copy of a pilot save solely to inspect the geometry.

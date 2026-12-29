@@ -296,6 +296,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 	}
 	e.treasureLevels = make(map[string]int)
 	for _, site := range f.world.Sites {
+		if site.BenchAfter != "" && (site.Kind != "toll" || e.Stations["craft"] == "") {
+			return fmt.Errorf("invalid workshop site %q", site.ID)
+		}
 		if site.ChestFloor != 0 && (site.Kind != "chest" || site.ChestFloor < 0 || site.ChestFloor >= len(e.Rarities)) {
 			return fmt.Errorf("invalid chest reward for %s", site.ID)
 		}
@@ -508,6 +511,7 @@ func (f *fieldSession) facilities() (fieldSite, string) {
 		if s.Kind == "merchant" {
 			vendor = s.ID
 		}
+		s = f.workshopSite(s)
 		if f.economy.Stations[s.Kind] != "" && d <= closest {
 			station = s
 			closest = d

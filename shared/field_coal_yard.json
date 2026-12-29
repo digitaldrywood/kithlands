@@ -37,7 +37,7 @@
   {"id":"toll_pier_coal_yard_pin","kind":"toll","name":"Pin tray","prop":"Planks","x":66,"z":1063,"wild":true},
   {"id":"toll_pier_coal_yard_wreck","kind":"toll","name":"Broken bogie","prop":"Planks","x":83,"z":1063,"wild":true},
   {"id":"toll_pier_coal_yard_pawl","kind":"toll","name":"Chain catch","prop":"Planks","x":65,"z":1076,"wild":true},
-  {"id":"toll_pier_coal_yard_bench","kind":"toll","name":"Toolroom bench","prop":"Planks","x":75,"z":1081,"wild":true},
+  {"id":"toll_pier_coal_yard_bench","workbench_after":"coal_catch","kind":"toll","name":"Toolroom bench","prop":"Planks","x":75,"z":1081,"wild":true},
   {"id":"toll_pier_coal_yard_silver","kind":"toll","name":"Silver vat","prop":"Planks","x":93,"z":1071,"wild":true},
   {"id":"toll_pier_coal_yard_cup","kind":"toll","name":"Cracked cup","prop":"Planks","x":69,"z":1084,"wild":true},
   {"id":"toll_pier_coal_yard_lamp","kind":"toll","name":"Signal lamp","prop":"Planks","x":95,"z":1097,"wild":true},
@@ -81,7 +81,7 @@
     {"site":"toll_pier_coal_yard_fitter","task":"Fit the glass at the block south of Myra.","line":"The leather straps close around both panes.","choices":["Rivet the straps"]}]},
   {"quest":{"id":"coal_catch","level":16,"npc":"coal_myra","name":"A hook with a thumb","xp":545,"gold":22,"icon":"ore","quality":1,
     "description":"Myra • A hook alone can spill its load. We put a little iron thumb across the mouth. My brother used to set them with his teeth. Fortunately for you I’ve found his pliers.",
-    "returnNote":"Show Myra how the new thumb catches.","readyLine":"Hear that click? Same catch I put on my brother’s belt. He went through a rotten plank last winter. We hauled him out by it.","benefit":"Keep the iron blank. Choose who gets a safety belt and how Myra lines it.",
+    "returnNote":"Show Myra how the new thumb catches.","readyLine":"Hear that click? Same catch I put on my brother’s belt. He went through a rotten plank last winter. We hauled him out by it. Use the bench whenever you like.","benefit":"Keep the iron blank and fit a safety belt. Afterward, use Crafting at the toolroom bench to weave gear or roll bandages.",
     "keepsake":{"name":"Myra’s fall belt","icon":"armor","affixes":["Heron","Oak"]}},
    "resource":"yard_iron","source":"iron","hint":"Miners can bring black iron from north of the pin tray. Otherwise strip the bogie.","donate":"Use spare iron",
    "steps":[

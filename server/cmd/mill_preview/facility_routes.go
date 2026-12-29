@@ -9,6 +9,13 @@ type serviceDirectory struct {
 	plots map[int][]fieldSite
 }
 
+func (f *fieldSession) workshopSite(site fieldSite) fieldSite {
+	if site.BenchAfter != "" && f.done(site.BenchAfter) {
+		site.Kind = "craft"
+	}
+	return site
+}
+
 func (f *fieldSession) indexServices() {
 	m := f.mesh
 	d := serviceDirectory{cell: make([]int, len(m)), towns: [][]fieldSite{nil}, plots: make(map[int][]fieldSite)}
@@ -30,7 +37,7 @@ func (f *fieldSession) indexServices() {
 		}
 	}
 	for _, site := range f.world.Sites {
-		if site.Kind != "plant" && site.Kind != "merchant" && f.economy.Stations[site.Kind] == "" {
+		if site.Kind != "plant" && site.Kind != "merchant" && f.economy.Stations[site.Kind] == "" && site.BenchAfter == "" {
 			continue
 		}
 		near, i := m.project(site.point)
@@ -60,6 +67,12 @@ func (f *fieldSession) serviceRoutes() map[string]fieldSite {
 	}
 	out := make(map[string]fieldSite)
 	for _, s := range shops {
+		if s.BenchAfter != "" {
+			s = f.workshopSite(s)
+			if s.Kind != "craft" {
+				continue
+			}
+		}
 		if old, ok := out[s.Kind]; !ok || at.dist(s.point) < at.dist(old.point) {
 			out[s.Kind] = s
 		}
