@@ -332,7 +332,42 @@ func (f *fieldSession) mintApproach(v *fieldFrame) {
 	}
 }
 
+func (f *fieldSession) quayReturn(v *fieldFrame) {
+	if v.Pinned != "" || v.HideObjective {
+		return
+	}
+	pos := f.anchor()
+	quay := pos.dist(f.place("salt_out").point) <= 16
+	if !quay && pos.dist(f.place("salt_back").point) > 10 {
+		return
+	}
+	var next *journalEntry
+	free := false
+	for i := range v.Quests {
+		q := &v.Quests[i]
+		if q.ID == v.Guidance {
+			free = q.Offer && !q.Ready && q.Level > 0 && q.Level < v.Level-2
+		}
+		if q.Done || q.Level != v.Level {
+			continue
+		}
+		via := q.Action == "use:salt_out"
+		if !quay {
+			via = q.Action == "use:"+woodCart || q.Action == "use:"+shelfSail
+		}
+		if via && (next == nil || q.before(*next, v.Level)) {
+			next = q
+		}
+	}
+	if free && next != nil {
+		v.Guidance = next.ID
+	}
+}
+
 func (f *fieldSession) mintDeparture(v *fieldFrame) {
+	if f.done("shoal_light") || f.done("coal_roof") {
+		f.quayReturn(v)
+	}
 	if !f.done("salt_wages") {
 		f.mintApproach(v)
 		return

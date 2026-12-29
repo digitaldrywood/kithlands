@@ -106,3 +106,79 @@ func TestEarnedMillNews(t *testing.T) {
 		})
 	}
 }
+
+func TestQuayReturn(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("salt_out").point)
+	f.questItem("done:shoal_light", 1)
+	for _, mode := range []string{"pin", "hidden", "active", "ready", "unavailable", "done", "too high", "elsewhere", "open"} {
+		v := fieldFrame{Level: 20, Guidance: "sunwash"}
+		v.Quests = []journalEntry{
+			{ID: "sunwash", Level: 8, Offer: true},
+			{ID: "wood_rings", Level: 20, Offer: true, Action: "use:salt_out"},
+		}
+		want := v.Guidance
+		switch mode {
+		case "pin":
+			v.Pinned = v.Guidance
+		case "hidden":
+			v.HideObjective = true
+		case "active":
+			v.Quests[0].Offer = false
+		case "ready":
+			v.Quests[0].Ready = true
+		case "unavailable":
+			v.Quests = v.Quests[:1]
+		case "done":
+			v.Quests[1].Done = true
+		case "too high":
+			v.Level = 19
+		case "elsewhere":
+			v.Quests[1].Action = "use:roads"
+		case "open":
+			want = "wood_rings"
+		}
+		f.mintDeparture(&v)
+		if v.Guidance != want {
+			t.Fatal(mode, v.Guidance)
+		}
+	}
+}
+
+func TestEarnedQuayReturn(t *testing.T) {
+	source := os.Getenv("KITHLANDS_MILL_REPLAY")
+	if source == "" {
+		t.Skip("requires level 20 finale saves at the pilot boat")
+	}
+	dir := trialBandDir(t)
+	for _, name := range []string{"islands", "both"} {
+		t.Run(name, func(t *testing.T) {
+			p, _ := earnedDrillFrom(t, dir, filepath.Join(source, name+".json"), name)
+			if !p.f.near(p.f.place(lightFerry)) || !p.f.done("shoal_light") || p.f.deltaStatus() != "offer" {
+				t.Fatal("expected an Island return with Fen still offering work")
+			}
+			check := func(site string) {
+				t.Helper()
+				mintGuide(p, "wood_rings", site, false)
+				if p.v.Guidance != "wood_rings" || p.v.Pinned != "" || p.f.Marks["accepted:wood_rings"] != 0 {
+					t.Fatal("lost return route", p.v.Guidance, p.v.Pinned)
+				}
+			}
+			check("salt_out")
+			p.turn("pin:sunwash")
+			if p.v.Guidance != "sunwash" {
+				t.Fatal("lost Fen pin")
+			}
+			p.turn("pin:auto")
+			check("salt_out")
+			p.visit("salt_out")
+			check(woodCart)
+			trialCheckpoint(p, dir)
+			check(woodCart)
+			pierChoice(p.campaign, woodCart, ":cross")
+			if p.v.Wood == nil || p.v.Guidance != "wood_rings" {
+				t.Fatal("lost Wenna on arrival", p.v.Guidance)
+			}
+		})
+	}
+}

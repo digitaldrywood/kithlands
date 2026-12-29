@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · A way home from the Quay · #346
+
+On [returning to Saffron Quay](proofs/expedition-quay-jvBYF9XA/quay.webp), the tracker directs a level 20 party to the launch and then the house cart when it would otherwise suggest an old offer. The player can still pin Fen or keep working on an active job. TestEarnedQuayReturn passed both returns through the launch, reload and cart to Wenna. Headless browser checks showed the correct quest at the pilot boat on both saves. TestEarnedMillNews passed all three outcomes.
+
 ## December 29 · The singing cask · #346
 
 [Ring the bell or follow the chalk](proofs/expedition-chalk-pwUZynkm/chalk.webp) across Shale Bank. In TestReserveQuietBoards the quiet solo crossing took 55.7 simulated seconds. Ringing brought both guards, cost one meal and a corpse run and took 82.3 seconds. The trio finished the fight route in 61.9 seconds with 84% minimum health. Both roads pay the job once. TestQuietBoardRecovery and TestEarnedBoardRecovery covered returning to the boards after a retreat and keeping earlier progress. The first pilot kept walking after reclaiming its body and had to be taught to finish the surviving guard.
