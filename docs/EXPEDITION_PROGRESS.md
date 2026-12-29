@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Recovery pressure on the road to 15
+
+Scripted runs now separate time and recovery in camp, combat, transit and deliberate waits. A Warden skipping camps and supplies died at 13. Buying 16 rations and two waters for 27 gold plus six in freight got the Warden through 23 fights in 1,684.4 simulated seconds, consuming 17 meals and three waters including existing stock, with a 46% health floor. A trio without supplies or camps finished at 67% minimum health and beat the water run by 24.2 seconds. Deliberate waits accounted for 2.2%, 2.3% and 0% of Warden, Hunter and Keeper time respectively. Party pressure remains open. These measurements add no human hours.
+
 ## December 28 · Court larder · buying for the road
 
 The larder shows current supplies and the resulting stack for each purchase. Verified in the browser before and after spending six gold on four trail rations. Five became nine, the dozen option recalculated to 21, and both water counts stayed unchanged. See [the two shop visits](proofs/expedition-stores-IxcEP68J/stores.webp). Targeted server tests, validation and the balance smoke passed.

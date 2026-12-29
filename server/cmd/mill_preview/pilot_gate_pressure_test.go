@@ -5,9 +5,76 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
+type recoveryWindow struct {
+	pulses, hp, mana int
+}
+
+type journeyRecovery struct {
+	started                                                      time.Time
+	waiting                                                      bool
+	moving, stationary, wait, combat, supplies, camp, transition recoveryWindow
+}
+
+func (r *journeyRecovery) observe(prev, next fieldFrame, using, resting bool) {
+	if r.started.IsZero() {
+		r.started = time.Now()
+	}
+	w := &r.stationary
+	switch {
+	case resting:
+		w = &r.camp
+	case prev.Level != next.Level || prev.Afterlife != nil || next.Afterlife != nil || prev.Leader != next.Leader || len(prev.Party) != len(next.Party):
+		w = &r.transition
+	case using:
+		w = &r.supplies
+	case prev.Combat || next.Combat:
+		w = &r.combat
+	case r.waiting:
+		w = &r.wait
+	case next.Leader >= 0 && next.Leader < len(next.Party) && next.Party[next.Leader].point != prev.Party[prev.Leader].point:
+		w = &r.moving
+	}
+	w.pulses++
+	for i, m := range next.Party {
+		if i >= len(prev.Party) || m.HeroID != prev.Party[i].HeroID || m.ClassName != prev.Party[i].ClassName {
+			continue
+		}
+		w.hp += max(0, m.HP-prev.Party[i].HP)
+		w.mana += max(0, m.Mana-prev.Party[i].Mana)
+	}
+}
+
+func (r *journeyRecovery) log(t *testing.T) {
+	if r.started.IsZero() {
+		return
+	}
+	var total recoveryWindow
+	windows := []struct {
+		name   string
+		window recoveryWindow
+	}{
+		{"combat", r.combat}, {"travel", r.moving}, {"stationary", r.stationary}, {"idle recovery", r.wait}, {"supplies", r.supplies}, {"camp", r.camp}, {"transitions", r.transition},
+	}
+	for _, entry := range windows {
+		total.pulses += entry.window.pulses
+		total.hp += entry.window.hp
+		total.mana += entry.window.mana
+	}
+	t.Logf("Recovery by activity, %.1fs simulated over %.1fs wall time, observed gains %d HP and %d mana", float64(total.pulses)*fieldPulse.Seconds(), time.Since(r.started).Seconds(), total.hp, total.mana)
+	for _, entry := range windows {
+		w := entry.window
+		if w.pulses == 0 {
+			continue
+		}
+		t.Logf("%s %.1fs simulated (%.1f%%), +%d HP (%.1f%%), +%d mana (%.1f%%)", entry.name, float64(w.pulses)*fieldPulse.Seconds(), 100*float64(w.pulses)/float64(total.pulses), w.hp, 100*float64(w.hp)/float64(max(1, total.hp)), w.mana, 100*float64(w.mana)/float64(max(1, total.mana)))
+	}
+}
+
 type journeyBudget struct {
+	journeyRecovery
 	level, rests, hp, mana int
 	food, water, aid       int
 	cast                   string
@@ -21,6 +88,8 @@ func (b *journeyBudget) observe(c *campaign, v fieldFrame, action string) {
 			c.t.Logf("Gate %s L%d at %d XP margin=%+d", id, level, f.Progress.XP, f.Progress.XP+f.XPCredit-f.rules.Levels[level-1])
 		}
 	}
+	resting := v.Message == "Party restored." && c.v.Message != v.Message
+	b.journeyRecovery.observe(c.v, v, b.cast != "" || f.supply.id != "", resting)
 	if f.supply.id != b.cast {
 		b.cast = f.supply.id
 		switch f.supply.use {
@@ -33,14 +102,9 @@ func (b *journeyBudget) observe(c *campaign, v fieldFrame, action string) {
 		}
 	}
 
-	if v.Message == "Party restored." && c.v.Message != v.Message {
+	if resting {
 		b.rests++
-		for i, m := range v.Party {
-			if i < len(c.v.Party) && m.HeroID == c.v.Party[i].HeroID {
-				b.hp += max(0, m.HP-c.v.Party[i].HP)
-				b.mana += int(max(0, m.Mana-c.v.Party[i].Mana))
-			}
-		}
+		b.hp, b.mana = b.camp.hp, b.camp.mana
 	}
 	if f.Initiate == "" && v.Level > b.level {
 		b.level = v.Level
@@ -51,6 +115,7 @@ func (b *journeyBudget) observe(c *campaign, v fieldFrame, action string) {
 func (b *journeyBudget) log(c *campaign) {
 	f := c.f
 	c.t.Logf("Journey L%d %.1fs XP=%d gold=%d earned=%d spent=%d purchased=%d sold=%d rests=%d restored=%dHP/%dMana used(food/water/aid)=%d/%d/%d stock(food/water/aid/potions)=%d/%d/%d/%d downs=%d wipes=%d", b.level, f.Elapsed, f.Progress.XP, f.Gold, c.wear.earned, c.wear.spent, c.wear.bought, c.wear.sold, b.rests, b.hp, b.mana, b.food, b.water, b.aid, f.count("ration"), f.count("water"), f.count("bandage"), f.count("potion"), c.downs, c.wipes)
+	b.journeyRecovery.log(c.t)
 }
 
 func TestAlternateJourney(t *testing.T) {
@@ -75,5 +140,29 @@ func TestAlternateJourney(t *testing.T) {
 		if !c.f.done(id) || c.f.PaidQuests[id].XP <= 0 {
 			c.fail("missing journey reward " + id)
 		}
+	}
+}
+
+func TestJourneyRecovery(t *testing.T) {
+	var r journeyRecovery
+	frame := func(x float64, hp, mana int) fieldFrame {
+		return fieldFrame{Party: []fieldMember{{HeroID: "alden", point: point{X: x}, unit: unit{HP: hp}, Mana: mana}}}
+	}
+	a, b := frame(0, 20, 3), frame(1, 21, 4)
+	r.observe(a, b, false, false)
+	r.waiting = true
+	r.observe(b, frame(1, 24, 9), false, false)
+	r.waiting = false
+	r.observe(a, b, true, false)
+	r.observe(b, frame(1, 30, 20), false, true)
+	r.observe(b, frame(1, 20, 6), false, false)
+	a.Combat = true
+	r.observe(a, b, false, false)
+	a.Party[0].HeroID = "rook"
+	r.observe(a, b, false, false)
+	b.Level = 2
+	r.observe(a, b, false, false)
+	if r.moving != (recoveryWindow{1, 1, 1}) || r.wait != (recoveryWindow{1, 3, 5}) || r.stationary != (recoveryWindow{1, 0, 2}) || r.supplies != (recoveryWindow{1, 1, 1}) || r.combat != (recoveryWindow{2, 1, 1}) || r.camp != (recoveryWindow{1, 9, 16}) || r.transition != (recoveryWindow{1, 0, 0}) {
+		t.Fatalf("misattributed gains %+v", r)
 	}
 }

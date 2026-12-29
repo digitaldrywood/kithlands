@@ -441,6 +441,10 @@ func (c *campaign) catchBreath() {
 		return
 	}
 	c.t.Logf("Recovery after encounter %d at %d HP", c.encounters, c.v.Party[0].HP)
+	if c.budget != nil {
+		c.budget.waiting = true
+		defer func() { c.budget.waiting = false }()
+	}
 	for range 120 {
 		if c.v.Combat || c.v.Afterlife != nil || c.v.Party[0].HP*4 >= c.v.Party[0].MaxHP*3 {
 			return
