@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Four fresh campaigns on 3be50f215 · #346
+
+[TestFreshTwenty results](proofs/expedition-live-lBOpsuGQ/runs.csv) from blank rosters through level 20 and a final reload. Lightship took 77.8 minutes solo and 75.6 with a party. Orchard took 84.3 and 84.4. Each route used a different seed. All four avoided downs, walking 13.5 to 16.0 km apiece. Solo spent 39 or 47 gold and trios spent 16 or 22. These are scripted routes. The two private play clocks still had no manual samples at release.
+
 ## December 29 · Recover before leaving the cage · #346
 
 A provisioned solo pilot with no rations kept walking at 61 of 131 health while carrying a brook skewer. At level 15 and above the pilot can now choose an available ordinary cooked meal, leaving buff food for an explicit decision. TestPackedMealFallback and TestMatchedPartySupplies passed. Both solo TestMatchedMintRoads routes passed through reload. This changes test decisions only.
