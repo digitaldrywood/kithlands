@@ -7,6 +7,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import {
   copyFileSync,
+  existsSync,
   mkdtempSync,
   readFileSync,
   writeFileSync,
@@ -21,6 +22,9 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const buildPort = Number(process.argv[2]);
 assert(Number.isInteger(buildPort) && buildPort > 1023 && buildPort < 65536);
 const build = join(root, "client/tmp/expedition-" + buildPort);
+const content = existsSync(join(build, "shared"))
+  ? join(build, "shared")
+  : join(root, "shared");
 const company = process.argv.includes("--company");
 const vale = company || process.argv.includes("--vale");
 const visit = process.argv.includes("--visit");
@@ -61,7 +65,7 @@ const network = tablet
     }
   : null;
 const roster = JSON.parse(
-  readFileSync(join(root, "shared/field_roster.json"), "utf8"),
+  readFileSync(join(content, "field_roster.json"), "utf8"),
 );
 const career = roster.find((founder) => founder.id === hero)?.trait;
 assert(career, "Supply a playable founder from field_roster.json");
@@ -114,7 +118,7 @@ const server = spawn(
     "-web",
     join(build, "web"),
     "-shared",
-    join(root, "shared"),
+    content,
   ],
   { stdio: ["ignore", "pipe", "inherit"] },
 );
