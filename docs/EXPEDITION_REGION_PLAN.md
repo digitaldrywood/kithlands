@@ -303,6 +303,7 @@ The house cart at Saltglass Reach opens in the private level 20 trial. Wenna’s
 
 | Assignment | Requirement | Objective | Reward |
 | --- | --- | --- | --- |
+| Z05.32 wood_pull | Level 20 after .19, trial only | Follow Glasswing’s call or hound tracks, run a cord to Marit’s bed frame and test the alarm across Bee Bank. | 410 XP, 22 gold and a second permanent cradle crossing |
 | Z06.01 shelf_parallax | Level 20 with either Saltglass customs ruling, trial only | Take bearings from opposite ends of the shelf. Find the light that shifts against the stars. | 320 XP, 24 gold and the boat’s position |
 | Z06.02 shelf_sling | Level 20 after .01, trial only | Bring the families ashore on the sheltered line or fight for the high pulley to save the pilot’s charts too. | 380 XP, 26 gold |
 | Z06.03 shelf_watch | Level 20 after .02, trial only | Identify the true star. Light the shipping channel or keep the families hidden from the patrol. | 355 XP, 22 gold and a grain boat to Saffron or a hidden crossing between the cliffs |

@@ -1282,8 +1282,19 @@ func _check_journal_rows() -> void:
 	book.free()
 
 
+func _check_beacon() -> void:
+	var book := Page.new()
+	book.route_id = "bell"
+	book.state = {"party":[{"x":29, "z":1804}], "leader":0}
+	var entry := {"id":"bell", "action":"use:cradle", "beacon":{"x":14, "z":1804}}
+	assert(Journal._site_bearing(book, entry) == "W  ·  15 m")
+	Journal.objective_action(book, entry)
+	assert(book.action == "show_map")
+
+
 func _initialize() -> void:
 	await process_frame
+	_check_beacon()
 	_check_journal_rows()
 	_check_exit_actions()
 	_check_bell_actions()

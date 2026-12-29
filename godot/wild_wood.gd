@@ -13,6 +13,8 @@ const FOLIAGE := ["294427", "485d2e", "788735", "9c8431"]
 var _cottages := []
 var _roots := {}
 var _rides := {}
+var _pulls := {}
+var _coil: MeshInstance3D
 var _trucks := []
 var _wheel: MeshInstance3D
 
@@ -96,6 +98,31 @@ func _house(land, side: int, ridge := false) -> void:
 	for j in 9:
 		crossing.slab(Vector3(0., .31, .32 * j), Vector3(2.32, .146, .3), PINE)
 	_rides[side] = Salt.add(land, crossing, Vector3(side * 28., 0., 1776.))
+	var pull := Carving.new("alarm" + str(side))
+	for z in [0., 28.]:
+		var base := Vector3(-1.06 * side, 0., z)
+		pull.beam(base, base + Vector3.UP * 2.91, .125, OAK)
+		pull.beam(base + Vector3.UP * 2.81, base + Vector3(-side * .96, 2.81, 0.), .085, BRASS)
+		var crown := base + Vector3(-side * .68, 2.73, 0.)
+		pull.beam(crown, crown + Vector3.DOWN * .34, .12, BRASS, .22, 12)
+		pull.beam(crown + Vector3.DOWN * .34, crown + Vector3.DOWN * .42, .22, "e6b253", .31, 12)
+		pull.beam(crown + Vector3.DOWN * .42, crown + Vector3.DOWN * 1.66, .03, ROPE)
+		pull.beam(crown + Vector3.DOWN * 1.56, crown + Vector3.DOWN * 1.86, .07, "bd4424")
+	_pulls[side] = Salt.add(land, pull, Vector3(side * 28., 0., 1776.))
+	_pulls[side].hide()
+	if not is_instance_valid(_coil):
+		var cord := Carving.new("turn_mark")
+		var prev := Vector3(.26, .16, 0.)
+		for i in range(1, 61):
+			var angle := TAU * i / 20.
+			var end := Vector3(cos(angle), 0., sin(angle)) * (.26 + i * .006) + Vector3.UP * .16
+			cord.beam(prev, end, .058, ROPE, .058, 5)
+			prev = end
+		cord.beam(Vector3.ZERO, Vector3.UP * 1.21, .078, OAK)
+		cord.slab(Vector3(.24, .99, 0.), Vector3(.54, .28, .036), "c34826")
+		cord.slab(Vector3(.24, .98, 0.), Vector3(.09, .26, .052), "ffce77")
+		_coil = Salt.add(land, cord, Vector3.ZERO)
+		_coil.hide()
 
 
 func refresh(state: Dictionary) -> void:
@@ -129,11 +156,18 @@ func refresh(state: Dictionary) -> void:
 	if is_instance_valid(_wheel):
 		_wheel.rotation.z = -float(state.get("tension", 0)) * PI * .125
 	for house in _cottages:
-		house.position.z = 1802.2 if moved else 1762.2
+		house.position.x = signf(house.position.x) * (35. if moved else 28.)
+		house.position.z = 1803.2 if moved else 1762.2
+	if is_instance_valid(_coil):
+		_coil.visible = state.has("tug")
+		if _coil.visible:
+			_coil.position = Vector3(state.tug.x, 0., state.tug.z)
 	for side in _roots:
 		_roots[side].visible = moved or (state.stage in [1, 2] and side == state.side)
 		_roots[side].position.z = 1762.2 if moved else 1766.1
-		_rides[side].visible = state.open and side == access
+		var pull := int(state.get("pull", 0))
+		_pulls[side].visible = pull > 0 and side == -access
+		_rides[side].visible = state.open and (side == access or pull == 2)
 
 
 static func position_for(site: Dictionary) -> Vector3:

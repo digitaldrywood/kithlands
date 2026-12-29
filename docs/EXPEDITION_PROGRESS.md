@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z05.32 · A knock under the bed
+
+Glasswing or the hounds lead to the right alarm cord. Walk to the coil and back to test it. The second cradle remains open after turn-in. Both earned routes passed in 104.5 and 112.5 simulated seconds without a kill. All four bank and clue combinations passed alongside band supply and no-repeat forecasts. The journal now measures to the active beacon and offers the map instead of a nearby interaction. Moved the relocated cottage clear of the landing. Inspected the alarm, journal and open crossing in Chromium. Proof in docs/proofs/expedition-bedbell-RcMWYJc2/bedbell.webp. At this revision the solo forecast is 56 XP short of level 27. There are 424 briefs, including planned work.
+
 ## December 29 · Resident faces · Share matching contour transforms
 
 Matched 90 original and optimized head builds including expressions and blend shapes. Surface arrays matched while the combined run fell from 2,009 to 1,572 ms. The integrated run passed 38 fittings, host arrivals and 40,224 bridge interpolation checks. Checked creature and character visibility in Chromium. This is CPU time spent creating heads, not a frame rate claim.

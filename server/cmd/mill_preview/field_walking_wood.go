@@ -20,6 +20,7 @@ const (
 )
 
 type walkingWood struct {
+	Pull       woodPullRule
 	Dew        woodDew
 	Whale      whaleTale
 	Mender     woodMender
@@ -49,13 +50,15 @@ type woodView struct {
 	woodRidgeView
 	woodGarthView
 	woodRoostView
-	Nursery int  `json:"nursery"`
-	Lodging int  `json:"lodging"`
-	Side    int  `json:"side"`
-	Route   int  `json:"route"`
-	Stage   int  `json:"stage"`
-	Seconds int  `json:"seconds"`
-	Open    bool `json:"open"`
+	Pull    int    `json:"pull"`
+	Tug     *point `json:"tug,omitempty"`
+	Nursery int    `json:"nursery"`
+	Lodging int    `json:"lodging"`
+	Side    int    `json:"side"`
+	Route   int    `json:"route"`
+	Stage   int    `json:"stage"`
+	Seconds int    `json:"seconds"`
+	Open    bool   `json:"open"`
 }
 
 func (f *fieldSession) initWood(dir string) error {
@@ -90,6 +93,9 @@ func (f *fieldSession) initWood(dir string) error {
 		}
 		if q.ID == "wood_plumb" {
 			prev = "wood_line"
+		}
+		if q.ID == woodPullQuest {
+			prev = "wood_pip"
 		}
 		if q.ID == woodDewQuest {
 			prev = "wood_graft"
@@ -173,6 +179,9 @@ func (f *fieldSession) checkWood() error {
 	if err := f.checkWoodDew(); err != nil {
 		return err
 	}
+	if err := f.checkPull(); err != nil {
+		return err
+	}
 	return f.checkRoost()
 }
 
@@ -194,6 +203,7 @@ func (f *fieldSession) woodState() *woodView {
 	d := &f.secondToll.wood
 	v := &woodView{woodYardView: f.yardState(), woodRidgeView: f.ridgeState(), woodGarthView: f.garthState(), woodRoostView: f.westBellState(), Side: f.woodIndex()*2 - 1, Route: f.Marks[woodRoute], Seconds: f.woodSeconds(), Open: f.woodOpen()}
 	v.Lodging = f.woodLodging()
+	f.bellPullView(v)
 	if f.done(woodDewQuest) {
 		v.Nursery = f.graftSide() + 1
 	}
@@ -238,6 +248,9 @@ func (f *fieldSession) woodStep(i, n int) riverStep {
 	side, route := f.woodIndex(), f.Marks[woodRoute]
 	j := d.Jobs[i]
 	s := j.Steps[n]
+	if j.Quest.ID == woodPullQuest {
+		return f.pullStep(n)
+	}
 	if j.Quest.ID == woodDewQuest {
 		return f.dewStep(n)
 	}
@@ -303,6 +316,9 @@ func (f *fieldSession) woodBook(book []questDef) []questDef {
 		q := j.Quest
 		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
 			continue
+		}
+		if q.ID == woodPullQuest {
+			f.pullDetails(&q)
 		}
 		if q.ID == woodDewQuest {
 			f.dewDetails(&q)
@@ -392,6 +408,10 @@ func (f *fieldSession) woodCross(id string) (string, string) {
 	}
 	if strings.HasSuffix(id, "_north") || strings.HasSuffix(id, "_south") {
 		south := strings.HasSuffix(id, "_south")
+		if f.woodOpen() && f.done(woodPullQuest) && id == f.secondCradle(south) {
+			to := f.secondCradle(!south)
+			return to, fmt.Sprintf(d.Ride, f.place(to).Name)
+		}
 		if f.woodOpen() && id == f.woodCradle(south) {
 			to := f.woodCradle(!south)
 			return to, fmt.Sprintf(d.Ride, f.place(to).Name)
@@ -426,10 +446,25 @@ func (f *fieldSession) woodDirection(q *journalEntry, pos point) bool {
 	}
 	switch {
 	case here:
+		if q.ID == woodPullQuest && f.Marks[pullMark] == pullOut {
+			q.Beacon = &fieldSite{ID: woodPrefix + "coil", Name: f.secondToll.wood.Pull.Coil, Kind: "search", Prop: "quest", point: f.pullCoil()}
+			return true
+		}
 		if id, ok := strings.CutPrefix(q.Action, "use:"); ok && f.woodOpen() {
 			bank := f.place(f.woodCradle(true))
 			near := f.place(f.woodCradle(false))
 			to := f.place(id)
+			if f.done(woodPullQuest) {
+				far := f.place(f.secondCradle(true))
+				next := f.place(f.secondCradle(false))
+				a, b := pos, to.point
+				if pos.Z > near.Z+2 {
+					a, b = b, a
+				}
+				if a.dist(next.point)+b.dist(far.point) < a.dist(near.point)+b.dist(bank.point) {
+					bank, near = far, next
+				}
+			}
 			if f.belowWell(to.point) && !f.belowWell(pos) && pos.Z >= bank.Z-2 {
 				q.via(f.place(upperCage))
 			} else if to.Z >= bank.Z && pos.Z <= near.Z+2 {
@@ -460,6 +495,11 @@ func (f *fieldSession) woodCard(site fieldSite, c *councilCard, add func(string,
 	}
 	if i, n, s := f.woodCurrent(site.ID); i >= 0 {
 		c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
+		if d.Jobs[i].Quest.ID == woodPullQuest && n == 5 && f.Marks[pullMark] != pullReady {
+			c.Clue = d.Pull.Hold
+			add("leave", d.Leave)
+			return c
+		}
 		if i == woodThimble && n == 1 && !f.briarDenClear() {
 			c.Clue = d.Mender.Wait
 			add("leave", d.Leave)
@@ -514,7 +554,11 @@ func (f *fieldSession) woodReply(site, verb string) {
 			continue
 		}
 		f.dirty = true
-		if q.ID == woodDewQuest {
+		if q.ID == woodPullQuest {
+			if !f.pullWork(n, k, s) {
+				return
+			}
+		} else if q.ID == woodDewQuest {
 			if !f.dewWork(n, k, s) {
 				return
 			}

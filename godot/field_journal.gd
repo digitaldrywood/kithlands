@@ -599,6 +599,9 @@ static func objective_action(book, entry: Dictionary) -> void:
 				book._action(command, caption)
 				return
 			book._chapter(command, caption)
+	if entry.get("beacon") and entry.action.begins_with("use:") and _tracked_now(book, entry):
+		book._action("show_map", "Show on map")
+		return
 	if not entry.action:
 		if entry.get("next_site") and route_id(book.state) == entry.id:
 			book._action("show_map", "Show on map")
@@ -1248,6 +1251,9 @@ static func decorate(book, row: Button, entry: Dictionary) -> void:
 
 
 static func _site_bearing(book, entry: Dictionary) -> String:
+	if entry.get("beacon") and book.state.get("party"):
+		var at: Dictionary = book.state.party[int(book.state.leader)]
+		return preload("res://quest_route.gd").bearing(Vector2(entry.beacon.x - at.x, entry.beacon.z - at.z))
 	var action := str(entry.get("action", ""))
 	var site := action.trim_prefix("use:") if action.begins_with("use:") else str(entry.get("next_site", ""))
 	if not site or not book.journal_sites.has(site) or not book.state.get("party"):

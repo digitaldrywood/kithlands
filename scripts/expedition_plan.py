@@ -18,7 +18,7 @@ EXTRA_HOMELAND_BRIEFS = {
     "H08.11": ("fen_shoal", "fish", "side_shoal"),
     "H09.11": ("cloister_lifeline", "watch", "side_lifeline"),
 }
-REGIONAL_BRIEFS = {"Z01": 35, "Z02": 31, "Z03": 53, "Z04": 30, "Z05": 31, "Z06": 31, "Z07": 14}
+REGIONAL_BRIEFS = {"Z01": 35, "Z02": 31, "Z03": 53, "Z04": 30, "Z05": 32, "Z06": 31, "Z07": 14}
 TRIAL_REGIONS = {"Z05": "walking_wood", "Z06": "shelf", "Z07": "basin"}
 
 
