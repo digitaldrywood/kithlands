@@ -1,60 +1,19 @@
 package main
 
-import "testing"
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
 
 func TestMasterSeedlings(t *testing.T) {
 	masterRoutes(t, "bloom", []string{"mira", "kest", "oren"}, pilotSled)
 }
 
-func pilotSled(c *campaign) {
-	c.t.Helper()
-	f := c.f
-	home := f.Lineup[f.Leader]
-	id := "bare_root_" + home
-	start := f.Elapsed
-	c.visit("farmer")
-	c.acceptQuest(id)
-	if f.signatures() {
-		orders := f.profilePair(tank).Normal
-		orders.Moves = []string{"guard", "slash"}
-		c.input(fieldCommand{Order: &fieldOrder{Mode: "profile", Hero: f.Lineup[tank], Slot: "normal", Switch: "normal", Profile: &orders}})
-	}
-	c.visit("mill_span")
-	for n, target := range []string{"sedge_gall", "moss_gall"} {
-		c.tick("")
-		at := []point{{15, 36}, {29, 35}}[n]
-		for j := range 760 {
-			e := f.foe(target)
-			if e == nil {
-				break
-			}
-			if c.v.Afterlife != nil || f.Progress.HP[f.Leader] == 0 {
-				c.fail("wipe")
-			}
-			if e.Drill == id || c.v.Combat && !e.Chasing && f.Target != target {
-				c.fight()
-				continue
-			}
-			if j%24 == 0 {
-				c.t.Log(j, e.point, e.HP, e.Remaining, e.Drill, f.anchor(), f.Target, c.v.Message, c.v.LessonActor)
-			}
-			if liveBlast(e) {
-				at = []point{{21, 36}, {23, 35}}[n]
-			}
-			switch {
-			case c.v.LessonActor != nil && f.anchor().dist(at) < 1.75 && c.v.LessonActor.CanTend && f.Cooldowns["mend"] <= 0:
-				c.tick("mend")
-			case f.anchor().dist(at) > .3 && len(f.path) == 0:
-				c.input(fieldCommand{Go: true, point: at})
-			default:
-				c.tick("")
-			}
-		}
-		if f.Marks["drill:"+id] != n+1 {
-			c.fail("no earned crossing " + target)
-		}
-	}
-	finishDrill(c, home, id, "farmer", "CL11", start)
+func pilotSled(c *campaign) { runSled(c, nil) }
+
+func runSled(c *campaign, save func(string)) {
+	runPatient(c, save, "CL11", 760)
 }
 
 func TestMasterShoots(t *testing.T) {
@@ -89,4 +48,12 @@ func TestMasterShoots(t *testing.T) {
 	if f.Cooldowns[greenKey+f.Lineup[tank]] > 0 {
 		t.Fatal("stale growth")
 	}
+}
+
+func TestEarnedSeedlings(t *testing.T) {
+	source := os.Getenv("KITHLANDS_CISTERN_SAVES")
+	if source == "" {
+		t.Skip("requires earned trio Coal Orchard save")
+	}
+	earnedHealerDrill(t, filepath.Join(source, "trio", "roof.json"), "mira", "bloom", runSled)
 }

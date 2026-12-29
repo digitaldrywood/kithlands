@@ -336,9 +336,9 @@ func (f *fieldSession) rangedDrillCue(d *masterDrill, e *foeState, skills []fiel
 	return ""
 }
 
-func (f *fieldSession) practiceRush(e *foeState) bool {
+func (f *fieldSession) reservedDrillCast(e *foeState) bool {
 	d := f.drillTargets[e.ID]
-	if d == nil || d.Class != "frost" {
+	if d == nil || d.Class != "frost" && d.Skill != "mend" {
 		return false
 	}
 	q, i := f.drillQuest(d)
@@ -380,7 +380,7 @@ func (f *fieldSession) frostDrillCue(d *masterDrill, n int, e *foeState, skills 
 
 func (f *fieldSession) drillCounter(frame *fieldFrame) bool {
 	d := f.drillTargets[frame.Target]
-	if d == nil || d.Class != "ward" && d.Class != "leech" && d.Class != "flame" && d.Class != "chain" && d.Class != "frost" && d.Class != "song" {
+	if d == nil || d.Skill != "mend" && d.Skill != "spark" && d.Class != "ward" && d.Class != "leech" {
 		return false
 	}
 	q, i := f.drillQuest(d)
@@ -399,6 +399,9 @@ func (f *fieldSession) drillCounter(frame *fieldFrame) bool {
 	target := slices.IndexFunc(frame.Enemies, func(v fieldEnemy) bool { return v.ID == step.ID })
 	if target < 0 {
 		return false
+	}
+	if d.Skill == "mend" {
+		return f.patientCounter(&frame.Enemies[target], frame.Skills)
 	}
 	if d.Class == "song" {
 		frame.Enemies[target].DrillHint = f.songDrillCue(e, q, step, n, frame.Skills)

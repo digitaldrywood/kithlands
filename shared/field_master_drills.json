@@ -324,7 +324,7 @@
         "xp": 85,
         "gold": 32,
         "partyGuide": "Springkeeper · Willowbank",
-        "description": "Elin • Two tugs means bring me up. Bess has been tugging for a minute now and the line’s stuck. Her sister went in after her. Find the red float on Willowbank. You’ll get one good look at Bess while the water’s low. Enna’s farther down, where the spray hits. Wait for that to clear or she’ll gulp half the river. Take Daze off the tank’s orders so you can watch the tides.",
+        "description": "Elin • Two tugs means bring me up. Bess has been tugging for a minute now and the line’s stuck. Her sister went in after her. Find the red float on Willowbank. You’ll get one good look at Bess while the water’s low. Enna’s farther down, where the spray hits. Wait for that to clear or she’ll gulp half the river. Save Daze for an emergency. Stop the tide and you’ll miss your chance.",
         "objective": "Keep Bess and Enna breathing through the tides.",
         "returnNote": "Take the sisters’ diving lines to Elin.",
         "readyLine": "What a tangle. I had to cut the line off her boot. Here’s a trick the divers use under the quay. Put a hand in the water, feel the current and let it carry your spell around the piles. It’ll lose a little strength along the way.",
@@ -401,9 +401,9 @@
           },
           "window": 3,
           "seal": 3,
-          "hint": "Take Daze off tank orders. By Nell’s brake land {skill} during the final 3 s of Slow fuse, then defeat the runner.",
+          "hint": "Land {skill} within 3 m of Nell in the last 3 s of Slow fuse. Save Daze for emergencies. Defeat the runner.",
           "success": "The flame goes out against the glass. Clear the road.",
-          "retry": "Linn • Wait until the fuse is half gone. Keep Daze off the tank’s orders."
+          "retry": "Linn • Nell needs you by the brake. Wait till half the fuse is gone before you cast."
         },
         {
           "id": "trace_rat",
@@ -442,7 +442,7 @@
         "xp": 85,
         "gold": 32,
         "partyGuide": "Fen Druid · Sedgewater",
-        "description": "Tess • Lise has dug up the last of the little willow trees. If she gets them to Mossy Hollow with the roots still damp, we’ll have shade on that bank again. Follow her sled when the black rain starts. She’ll turn back at the far end for the second load. Take Daze off your tank’s orders. Lise needs that rain to wash the soil loose.",
+        "description": "Tess • Lise has dug up the last of the little willow trees. If she gets them to Mossy Hollow with the roots still damp, we’ll have shade on that bank again. Follow her sled when the black rain starts. She’ll turn back at the far end for the second load. Let it rain. Lise needs the downpour to wash the soil loose.",
         "objective": "Follow both sleds through the blight and keep the saplings alive.",
         "returnNote": "Bring Tess word of the willows.",
         "readyLine": "Look what Lise sent home. A new leaf, and she only put them in this morning. Here, put a dab of sap on the wound first. As long as it stays green it’ll keep on mending.",
@@ -507,7 +507,7 @@
         "xp": 85,
         "gold": 32,
         "partyGuide": "Oathkeeper · Ember Banks",
-        "description": "Elin • I need Ada alive. She saw who stepped off the ferry with that purse, and the first name she gave me belongs to a dead man. Walk her down Roundroot Lane. Keep yourself between her and anyone with a bow. Leave Daze off the tank’s orders. You’ll want to see where the shots are coming from.",
+        "description": "Elin • I need Ada alive. She saw who stepped off the ferry with that purse, and the first name she gave me belongs to a dead man. Walk her down Roundroot Lane. Keep yourself between her and anyone with a bow. Don’t stun the archers unless you have to. I need to know where those arrows came from.",
         "objective": "Stand between Ada and the archers until both bolts land.",
         "returnNote": "Give Ada’s ferry list to Elin.",
         "readyLine": "My brother’s name, plain as day. We buried him six winters ago. I owe you for getting Ada home. Here’s the vow I took when they gave me my badge. It only binds for a moment. Make it count.",

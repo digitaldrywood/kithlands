@@ -365,7 +365,7 @@ func (f *fieldSession) interruptTarget(i int, focus *foeState, skill fieldSkill,
 				priority = max(priority, covered)
 			}
 		}
-		if priority < lethal && f.practiceRush(e) {
+		if priority < lethal && f.reservedDrillCast(e) {
 			if focus == e {
 				focus = nil
 			}

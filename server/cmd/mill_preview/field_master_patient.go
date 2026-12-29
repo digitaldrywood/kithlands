@@ -142,3 +142,34 @@ func (f *fieldSession) coversWitness(e *foeState, s drillStep) bool {
 	gap := f.anchor().dist(at)
 	return gap >= .75 && gap <= s.Window && e.dist(f.anchor())+gap <= e.dist(at)+.38 && f.mesh.clear(at, f.anchor())
 }
+
+func (f *fieldSession) patientCounter(target *fieldEnemy, skills []fieldSkill) bool {
+	patient, near := f.rescuePatientView()
+	if patient == nil || patient.dist(f.anchor()) >= 18 {
+		return false
+	}
+	target.DrillHint = patient.Name + " · " + patient.Hint
+	if !near || !patient.CanTend {
+		return true
+	}
+	for j := range skills {
+		s := &skills[j]
+		if s.ID != "mend" || s.Owner != f.Leader {
+			continue
+		}
+		switch {
+		case f.Casting.Remaining > 0:
+			target.DrillHint = patient.Name + " · Hold"
+		case s.Remaining > 0:
+			target.DrillHint = fmt.Sprintf("%s · %s %.1fs", patient.Name, s.Name, s.Remaining)
+		case s.Reason != "":
+			target.DrillHint = s.Reason
+		case s.Duration+combatStep > patient.Seconds+impactTolerance:
+			target.DrillHint = patient.Name + " · Too late"
+		default:
+			s.Counter = s.Learned && !s.Locked
+		}
+		break
+	}
+	return true
+}

@@ -1,56 +1,19 @@
 package main
 
-import "testing"
+import (
+	"os"
+
+	"testing"
+)
 
 func TestMasterWagon(t *testing.T) {
 	masterRoutes(t, "barrier", []string{"fenn", "vara"}, pilotAxle)
 }
 
-func pilotAxle(c *campaign) {
-	c.t.Helper()
-	f := c.f
-	home := f.Lineup[f.Leader]
-	id := "glass_axle_" + home
-	start := f.Elapsed
-	c.visit("shaft")
-	c.acceptQuest(id)
-	if f.signatures() {
-		orders := f.profilePair(tank).Normal
-		orders.Moves = []string{"guard", "slash"}
-		c.input(fieldCommand{Order: &fieldOrder{Mode: "profile", Hero: f.Lineup[tank], Slot: "normal", Switch: "normal", Profile: &orders}})
-	}
-	for n, target := range []string{"brake_rat", "trace_rat"} {
-		c.tick("")
-		at := []point{{30, -35}, {15, -35}}[n]
-		for j := range 400 {
-			e := f.foe(target)
-			if e == nil {
-				break
-			}
-			if c.v.Afterlife != nil || f.Progress.HP[f.Leader] == 0 {
-				c.fail("wipe")
-			}
-			if e.Drill == id || c.v.Combat && !e.Chasing && f.Target != target {
-				c.fight()
-				continue
-			}
-			if j%24 == 0 {
-				c.t.Log(j, e.point, e.HP, e.Remaining, e.Drill, f.anchor(), f.Target, c.v.Message, c.v.LessonActor)
-			}
-			switch {
-			case c.v.LessonActor != nil && c.v.LessonActor.CanTend && f.Cooldowns["mend"] <= 0:
-				c.tick("mend")
-			case f.anchor().dist(at) > .3 && len(f.path) == 0:
-				c.input(fieldCommand{Go: true, point: at})
-			default:
-				c.tick("")
-			}
-		}
-		if f.Marks["drill:"+id] != n+1 {
-			c.fail("no earned shield " + target)
-		}
-	}
-	finishDrill(c, home, id, "shaft", "CL10", start)
+func pilotAxle(c *campaign) { runAxle(c, nil) }
+
+func runAxle(c *campaign, save func(string)) {
+	runPatient(c, save, "CL10", 400)
 }
 
 func TestMasterGlass(t *testing.T) {
@@ -89,4 +52,12 @@ func TestMasterGlass(t *testing.T) {
 	if amount := now.add(f, tank, e, 80, true); amount != bonus {
 		t.Fatal("forecast omitted barrier", amount)
 	}
+}
+
+func TestEarnedWagon(t *testing.T) {
+	source := os.Getenv("KITHLANDS_SKALD_HAVEN")
+	if source == "" {
+		t.Skip("requires skald-haven.json from TestEarnedSkaldRecruit")
+	}
+	earnedHealerDrill(t, source, "fenn", "barrier", runAxle)
 }

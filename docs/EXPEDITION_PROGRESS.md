@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · CL09.3–12.3 · protect the patient’s cast window
+
+Auto companions now leave the current practice cast for the healer unless it will kill someone. Manual Daze remains available. Verified the [patient names and skill prompts](proofs/expedition-triage-gGG03IHo/lessons.webp) for all four classes in Chromium. The first TestEarnedWagon trio failed a centisecond comparison after reload. After rounding the measurement, all eight earned solo and Auto runs across TestEarnedWagon, TestEarnedSeedlings, TestEarnedDivers and TestEarnedWitness passed. The largest imbalance remains solo Field Alchemist, which dipped to 2% health over 243.6 simulated seconds. The Springkeeper trio stayed at 100%. These private lessons still need player testing.
+
 ## December 29 · Sootscar · react to the Flue Thief
 
 The [Flue Thief](proofs/expedition-steam-ojZ96qjb/steam.webp) now fires a steam blast that can be interrupted or avoided. In a matched trio, ignoring counters left the lowest member at 54%, spreading while idle at 70% and handing off for an interrupt at 100%. Two solo replays initially wiped downstream with food untouched. Enabled recovery in the solo Winter and vendor pilots only. Both matched runs recovered using their own food. TestPilotWinterLoads finished level 9 solo in 1,676.6 simulated seconds with a 43% floor. TestPilotVendorRoad finished level 14 with a 48% floor and no downs. TestFreshPantry still supports the deliberate no-food control. Player controls are unchanged.
