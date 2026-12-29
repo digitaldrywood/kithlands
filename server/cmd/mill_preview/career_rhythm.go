@@ -256,7 +256,7 @@ func (f *fieldSession) clearRhythms() {
 	delete(f.Cooldowns, soloHealingPause)
 	delete(f.Cooldowns, "solo-mend")
 	for key := range f.Cooldowns {
-		if strings.HasPrefix(key, "follow:") {
+		if strings.HasPrefix(key, "follow:") || strings.HasPrefix(key, partyHealingKey) {
 			delete(f.Cooldowns, key)
 		}
 	}

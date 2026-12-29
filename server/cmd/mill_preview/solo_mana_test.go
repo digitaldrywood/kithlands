@@ -128,3 +128,108 @@ func TestSoloHealingPauseSave(t *testing.T) {
 		}
 	}
 }
+
+func TestPartyHealingRelay(t *testing.T) {
+	f, _ := profileParty(t)
+	f.Progress.HP[tank] /= 2
+	f.castMend(3, false)
+	seconds := f.rules.ManaRecovery.Seconds
+	if f.partyHealingPause(healer) != seconds || f.partyHealingPause(tank) != 0 || f.partyHealingPause(striker) != 0 {
+		t.Fatal("wrong mana timer owner", f.Cooldowns)
+	}
+	f.tickCooldowns(1.25)
+	profile := f.profilePair(healer).Normal
+	profile.Damage = !profile.Damage
+	setProfile(t, f, healer, "normal", profile)
+	f.transferLeadership(healer)
+	f = reloadOrders(t, f)
+	if f.Leader != healer || f.partyHealingPause(healer) != seconds-1.25 || f.profilePair(healer).Normal.Damage != profile.Damage {
+		t.Fatal("lost healer state on reload", f.Leader, f.Cooldowns)
+	}
+	f.transferLeadership(tank)
+	f.Foes = nil
+	f.Target = ""
+	f.Attack = [3]float64{30, 30, 30}
+	f.Mana = [3]float64{}
+	f.fight(.25)
+	if f.Mana[healer] != 0 || f.Mana[tank] == 0 || f.Mana[striker] == 0 || f.partyHealingPause(healer) != seconds-1.5 {
+		t.Fatal("recovery leaked across handoff", f.Mana)
+	}
+	f.recall()
+	if f.partyHealingPause(healer) != 0 {
+		t.Fatal("recall retained heal timer")
+	}
+}
+
+func TestPartyHealingForecast(t *testing.T) {
+	for _, inCombat := range []bool{false, true} {
+		f, _ := profileParty(t)
+		if !inCombat {
+			f.Foes = nil
+			f.Target = ""
+		}
+		f.Equipment = append(f.Equipment, fieldItem{ID: "moon", Slot: "neck", Mana: 2, OwnerID: f.Lineup[healer], Equipped: true})
+		_, _, bonus := f.bonus(healer)
+		if bonus != 2 {
+			t.Fatal("missing recovery gear", bonus)
+		}
+		f.Progress.HP[tank]--
+		f.directHeal(healer, tank, 2)
+		hold := f.rules.ManaRecovery.Seconds
+		f.tickCooldowns(hold - .025)
+		f.spendMana(healer, 1)
+		s := f.ability(f.tacticSkill("mend"))
+		f.Mana[healer] = float64(s.Cost) - .03
+		if eta := f.readiness(s).ManaIn; math.Abs(eta-.015) > 1e-7 {
+			t.Fatal("missed bonus during pause", eta)
+		}
+		base := f.rules.ManaRecovery.Full
+		if inCombat {
+			base = f.rules.ManaRecovery.Casting
+		}
+		rate := float64(bonus) + base
+		f.Mana[healer] = float64(s.Cost) - .05 - rate*.025
+		if eta := f.readiness(s).ManaIn; math.Abs(eta-.05) > 1e-7 {
+			t.Fatal("incorrect partial tick forecast", inCombat, eta)
+		}
+		f.fight(.05)
+		if math.Abs(f.Mana[healer]-float64(s.Cost)) > 1e-7 {
+			t.Fatal("forecast mismatched recovery", inCombat, f.Mana[healer], s.Cost)
+		}
+	}
+}
+
+func TestPartyHealingSources(t *testing.T) {
+	f := marchingTrio(t)
+	f.Foes = nil
+	f.rest(&f.Progress)
+	f.directHeal(healer, tank, 4)
+	f.Progress.HP[tank] = 1
+	f.directHeal(striker, tank, 2)
+	f.restoreHealth(healer, tank, 1, true, "")
+	f.heal(healer, tank, 1)
+	if f.partyHealingPause(healer) > 0 || f.partyHealingPause(striker) > 0 {
+		t.Fatal("full, indirect or non-healer recovery started a timer")
+	}
+	before := f.Progress.HP[tank]
+	f.Mana[healer] = 50
+	f.fight(combatStep)
+	if f.Progress.HP[tank] <= before || f.partyHealingPause(healer) != f.rules.ManaRecovery.Seconds {
+		t.Fatal("missing automatic recovery delay", f.Progress.HP, f.Cooldowns)
+	}
+	f.tickCooldowns(.75)
+	f.directHeal(healer, tank, 2)
+	if f.partyHealingPause(healer) != f.rules.ManaRecovery.Seconds {
+		t.Fatal("second heal did not renew timer")
+	}
+	path := filepath.Join(t.TempDir(), "party.json")
+	for _, bad := range []float64{-1, f.rules.ManaRecovery.Seconds + 1} {
+		f.Cooldowns[partyHealingKey+f.Lineup[healer]] = bad
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := testGame(t).newField(fieldShared, path); err == nil || err.Error() != "invalid party healing pause" {
+			t.Fatalf("malformed pause %v: %v", bad, err)
+		}
+	}
+}

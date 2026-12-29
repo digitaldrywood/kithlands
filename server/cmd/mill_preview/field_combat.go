@@ -11,6 +11,7 @@ import (
 
 const (
 	soloHealingPause  = "solo:healing-pause"
+	partyHealingKey   = "healing-pause:"
 	patrolAssistRange = 8
 	engageRange       = 26
 	scoutRange        = 14.0
@@ -214,10 +215,18 @@ func (f *fieldSession) manaDelay(i int, needed float64, bonus int) float64 {
 		return 0
 	}
 	full := rule.Full + float64(bonus)
-	if !f.inBattle() {
-		return needed / full
+	pause := f.partyHealingPause(i)
+	if pause > 0 {
+		earned := pause * float64(bonus)
+		if earned >= needed {
+			return needed / float64(bonus)
+		}
+		needed -= earned
 	}
-	pause := f.healingPause()
+	if !f.inBattle() {
+		return pause + needed/full
+	}
+	pause += f.healingPause()
 	restricted := max(0, f.Cooldowns["mana:"+f.Lineup[i]]-pause)
 	wait := min(needed/slow, restricted)
 	return pause + wait + max(0, needed-wait*slow)/full
@@ -826,11 +835,25 @@ func (f *fieldSession) healingPause() float64 {
 	return f.Cooldowns[soloHealingPause]
 }
 
+func (f *fieldSession) partyHealingPause(i int) float64 {
+	if f.Progress.Size < 2 {
+		return 0
+	}
+	return f.Cooldowns[partyHealingKey+f.Lineup[i]]
+}
+
 func (f *fieldSession) directHeal(source, target, amount int) {
 	before := f.Progress.HP[target]
 	f.heal(source, target, amount)
-	if f.Progress.Size == 1 && f.Progress.HP[target] > before && f.inBattle() {
-		f.Cooldowns[soloHealingPause] = f.rules.ManaRecovery.Seconds
+	if f.Progress.HP[target] <= before {
+		return
+	}
+	if f.Progress.Size == 1 {
+		if f.inBattle() {
+			f.Cooldowns[soloHealingPause] = f.rules.ManaRecovery.Seconds
+		}
+	} else if f.roleOrder(f.Company[source].Role) == healer {
+		f.Cooldowns[partyHealingKey+f.Lineup[source]] = f.rules.ManaRecovery.Seconds
 	}
 }
 
@@ -1828,8 +1851,9 @@ func (f *fieldSession) fight(dt float64) {
 	}
 	f.Shield = max(0, f.Shield-dt)
 	paused := min(dt, f.healingPause())
-	var restricted [enemyID]float64
+	var restricted, basePause [enemyID]float64
 	for i := range f.Progress.Size {
+		basePause[i] = min(dt, f.partyHealingPause(i))
 		restricted[i] = min(dt, f.Cooldowns["mana:"+f.Lineup[i]])
 	}
 	f.tickCooldowns(dt)
@@ -1930,9 +1954,9 @@ func (f *fieldSession) fight(dt float64) {
 	for i := range f.Progress.Size {
 		_, _, regen, haste, _ := f.memberBonuses(i)
 		rule := f.rules.ManaRecovery
-		gain := dt * (rule.Full + float64(regen))
+		gain := dt*(rule.Full+float64(regen)) - basePause[i]*rule.Full
 		if closest != nil {
-			gain -= paused*(rule.Full+float64(regen)) + max(0, restricted[i]-paused)*(rule.Full-rule.Casting)
+			gain -= paused*(rule.Full+float64(regen)) + max(0, restricted[i]-paused-basePause[i])*(rule.Full-rule.Casting)
 		}
 		f.Mana[i] = min(fieldMaxMana, f.Mana[i]+gain)
 		speed := f.speedAt(i, haste, 0)

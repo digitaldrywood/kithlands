@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Healer recovery under pressure
+
+Effective direct party heals pause base mana regeneration for that healer for five seconds, including after combat. Equipment keeps working. On a rushed pull after a dodge Mira had 96 mana versus 89 after a miss. Ten ordinary transitions in the island replay still let her reach full mana. On the three-pull Ink route a missed crowd hit now leaves her at 3 instead of 52. Two waters restored the margin to 94. The combined recovery suite passed 103 top-level checks including FirstPartyCrossing, MasterDrillTrio, CaptainChain and SaltDive. The optional directed Mend save generator passed separately. No solo change.
+
 ## December 28 · One more knock · Ashfall Orchard
 
 After The Hissing Wall, [call Ash’s brother through the cradle](proofs/expedition-isk-QzX6TDlq/cradle.webp). Isk brings cold spring water to give Hal’s mortar six extra seconds or chalks the basket lids to show which bench to use. The Tollman decision also changes which supplies he carries. TestCradleVisit reached the mortar on two fresh Rook routes in 304.3 and 306.7 simulated seconds and an Alden recruitment in 420.5. Calling Isk and buying supplies left all three at 116 XP. Cradle pricing and placement, both nursery checks and the flue return passed.

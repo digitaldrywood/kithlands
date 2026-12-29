@@ -531,6 +531,11 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		if left := saved.Cooldowns[soloHealingPause]; left < 0 || left > f.rules.ManaRecovery.Seconds {
 			return nil, errors.New("invalid solo healing pause")
 		}
+		for _, h := range f.heroes {
+			if left := saved.Cooldowns[partyHealingKey+h.ID]; left < 0 || left > f.rules.ManaRecovery.Seconds {
+				return nil, errors.New("invalid party healing pause")
+			}
+		}
 		if left := saved.Cooldowns["rally"]; left > f.rules.Ancestry["alden"].Cooldown && saved.Cooldowns[rescueCooldown] == 0 {
 			saved.Cooldowns[rescueCooldown] = left
 			delete(saved.Cooldowns, "rally")
