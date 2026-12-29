@@ -5,7 +5,7 @@ signal disconnected
 signal movement_sent
 signal action_reply(id: String, data: Dictionary)
 const POLL_INTERVAL := .095
-const SECTIONS := ["inventory", "recipes", "roster", "loot", "quests", "professions", "contracts"]
+const SECTIONS := ["inventory", "recipes", "roster", "loot", "quests", "professions", "contracts", "enemies"]
 var endpoint := ""
 var initialized := false
 var survey_revision := 0
@@ -36,6 +36,7 @@ var _warming := false
 var _resuming := false
 var orders: Array[String] = []
 var headers := PackedStringArray(["Content-Type: application/json"])
+var _section_version := "4"
 var _tags := PackedStringArray()
 var _tables := {}
 var _browser_step: JavaScriptObject
@@ -238,7 +239,7 @@ func _send(direction: Vector2) -> void:
 	delay = POLL_INTERVAL if orders.is_empty() else 0.0
 	if (OS.has_feature("macos") or OS.has_feature("web")) and not direction.is_zero_approx():
 		delay = minf(delay, .064)
-	var version := "3"
+	var version := _section_version
 	if initialized and not _tags.is_empty():
 		version += "/" + "/".join(_tags)
 	if _browser_step:
@@ -313,10 +314,18 @@ func _freeze(value: Variant) -> void:
 func _complete(data: Dictionary) -> bool:
 	var tags = data.get("section_tags")
 	if tags == null:
+		if data.has("enemy_positions"):
+			return false
+		if data.get("party"):
+			_section_version = "3"
 		_tags.clear()
 		_tables.clear()
 		return true
-	if not tags is Array or tags.size() not in [3, 4, SECTIONS.size()]:
+	if not tags is Array or tags.size() not in [3, 4, 7, SECTIONS.size()]:
+		return false
+	if tags.size() == SECTIONS.size() and data.get("combat", false):
+		return false
+	if data.has("enemy_positions") and (tags.size() != SECTIONS.size() or data.has("enemies")):
 		return false
 	for i in range(tags.size(), SECTIONS.size()):
 		_tables.erase(SECTIONS[i])
@@ -325,10 +334,16 @@ func _complete(data: Dictionary) -> bool:
 		var tag = tags[i]
 		if not tag is String or tag.length() != 32 or not tag.is_valid_hex_number():
 			return false
-		var immutable := key != "inventory"
+		var immutable := key != "inventory" and key != "enemies"
 		if data.has(key):
 			if data[key] != null and not data[key] is Array:
 				return false
+			if key == "enemies":
+				if not data.enemies is Array or data.enemies.is_empty():
+					return false
+				for enemy in data.enemies:
+					if not enemy is Dictionary or not enemy.has_all(["id", "x", "z"]):
+						return false
 			if immutable or data[key] == null:
 				_freeze(data[key])
 				_tables[key] = data[key]
@@ -337,10 +352,27 @@ func _complete(data: Dictionary) -> bool:
 		elif i < _tags.size() and _tags[i] == tag and _tables.has(key):
 			var cached = _tables[key]
 			data[key] = cached if immutable or cached == null else cached.duplicate(true)
+			if key == "enemies" and not _restore_patrol(data):
+				return false
 		else:
 			return false
 	_tags = PackedStringArray(tags)
 	data.erase("section_tags")
+	return true
+
+
+func _restore_patrol(data: Dictionary) -> bool:
+	var positions = data.get("enemy_positions")
+	if not positions is Array or not data.enemies is Array or positions.size() != 2 * data.enemies.size():
+		return false
+	for i in data.enemies.size():
+		var x = positions[2 * i]
+		var z = positions[2 * i + 1]
+		if not x is float or not z is float or not is_finite(x) or not is_finite(z):
+			return false
+		data.enemies[i].x = x
+		data.enemies[i].z = z
+	data.erase("enemy_positions")
 	return true
 
 

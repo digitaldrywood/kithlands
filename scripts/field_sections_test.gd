@@ -2,7 +2,47 @@ extends SceneTree
 ## Tests the in-memory client cache without a network or a save file.
 
 
+func _patrol() -> void:
+	var link := preload("res://field_link.gd").new()
+	var tags := []
+	var first := {"section_tags": tags}
+	for key in link.SECTIONS:
+		tags.append("a".repeat(32))
+		first[key] = []
+	first.enemies = [{"id":"watch", "x":1., "z":2., "hp":45}, {"id":"wolf", "x":3., "z":4., "hp":34}]
+	assert(link._complete(first))
+	first.enemies[0].hp = 0.
+	var delta := {"section_tags": tags, "enemy_positions":[-2.4, 6., 4., 0.]}
+	assert(link._complete(delta) and not delta.has("enemy_positions"))
+	assert(delta.enemies[0].id == "watch" and delta.enemies[0].x == -2.4 and delta.enemies[0].hp == 45)
+	assert(delta.enemies[1].id == "wolf" and delta.enemies[1].z == 0. and first.enemies[1].z == 4.)
+	var stale := tags.duplicate()
+	stale[-1] = "b".repeat(32)
+	assert(not link._complete({"section_tags":stale, "enemy_positions":[1., 2., 3., 4.]}))
+	assert(not link._complete({"section_tags":tags}))
+	assert(not link._complete({"section_tags":tags, "enemy_positions":[1., 2.]}))
+	assert(not link._complete({"section_tags":tags, "enemy_positions":[1., 2., null, 4.]}))
+	assert(not link._complete({"section_tags":tags, "enemies":[], "enemy_positions":[]}))
+	assert(not link._complete({"enemy_positions":[]}))
+	assert(not link._complete({"section_tags":tags, "enemies":[null]}))
+	assert(not link._complete({"section_tags":tags, "combat":true, "enemy_positions":[1., 2., 3., 4.]}))
+	var fight := {"section_tags": tags.slice(0, 7), "combat":true, "enemies":[{"id":"wolf", "hp":11}]}
+	assert(link._complete(fight) and not link._tables.has("enemies"))
+	assert(not link._complete({"section_tags":tags, "enemy_positions":[1., 2., 3., 4.]}))
+	link.retry()
+	assert(not link._complete({"section_tags":tags, "enemy_positions":[1., 2., 3., 4.]}))
+	var fresh := first.duplicate(true)
+	fresh.section_tags = stale
+	fresh.enemies.reverse()
+	assert(link._complete(fresh))
+	var moved := {"section_tags":stale, "enemy_positions":[2., 3., 4., 5.]}
+	assert(link._complete(moved) and moved.enemies[0].id == "wolf" and moved.enemies[0].x == 2.)
+	assert(link._complete({"party":[{}]}) and link._section_version == "3")
+	link.free()
+
+
 func _initialize() -> void:
+	_patrol()
 	var link := preload("res://field_link.gd").new()
 	var a := "1234567890abcdef".repeat(2)
 	var tags := [a, a, a]

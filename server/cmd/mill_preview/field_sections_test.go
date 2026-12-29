@@ -287,3 +287,67 @@ func TestCraftedGearEvent(t *testing.T) {
 	}
 	step("make:oreblade", false)
 }
+
+func TestPatrolSections(t *testing.T) {
+	t.Parallel()
+	frame := fieldFrame{Enemies: []fieldEnemy{
+		{ID: "watch", HP: 45, point: point{X: 8.5, Z: -21}},
+		{ID: "wolf", HP: 34, point: point{X: -5, Z: 23}},
+	}}
+	plain, _ := sectionsReply(t, frame, "", false)
+	first, tag := sectionsReply(t, frame, "4", true)
+	if !reflect.DeepEqual(first, plain) || len(strings.Split(tag, "/")) != 9 {
+		t.Fatal("initial frame must contain all enemies")
+	}
+	frame.Enemies[0].X = 8.23456789123456
+	frame.Enemies[1].Z = 0
+	before := slices.Clone(frame.Enemies)
+	step, unchanged := sectionsReply(t, frame, tag, true)
+	var positions []float64
+	if err := json.Unmarshal(step["enemy_positions"], &positions); err != nil {
+		t.Fatal(err)
+	}
+	if unchanged != tag || step["enemies"] != nil || !slices.Equal(positions, []float64{8.23456789123456, -21, -5, 0}) || !reflect.DeepEqual(frame.Enemies, before) {
+		t.Fatal("position update changed order, precision or source")
+	}
+	full := func(header string) string {
+		t.Helper()
+		want, _ := sectionsReply(t, frame, "", false)
+		got, next := sectionsReply(t, frame, header, true)
+		if !reflect.DeepEqual(got["enemies"], want["enemies"]) || got["enemy_positions"] != nil {
+			t.Fatal("expected all enemy fields", header)
+		}
+		return next
+	}
+	full(tag[:len(tag)-1])
+	full("3")
+	frame.World = json.RawMessage(`{}`)
+	full(tag)
+	frame.World = nil
+	frame.Enemies[1].HP--
+	full(tag)
+	next := full(tag)
+	if next == tag {
+		t.Fatal("HP failed to invalidate dropped response")
+	}
+	slices.Reverse(frame.Enemies)
+	next = full(next)
+	frame.Enemies[0].Cast = "rush"
+	next = full(next)
+	frame.Enemies[0].Phase++
+	next = full(next)
+	frame.Enemies[1].Variant = "road"
+	next = full(next)
+	frame.Combat = true
+	next = full(next)
+	if len(strings.Split(next, "/")) != 8 {
+		t.Fatal("combat must bypass position cache")
+	}
+	next = full(next)
+	frame.Combat = false
+	next = full(next)
+	frame.Enemies = frame.Enemies[1:]
+	next = full(next)
+	frame.Enemies = nil
+	full(next)
+}

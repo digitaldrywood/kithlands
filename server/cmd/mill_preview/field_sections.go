@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"slices"
 	"strings"
 )
 
@@ -35,14 +36,31 @@ type journalSections struct {
 	Contracts   json.RawMessage `json:"contracts,omitempty"`
 }
 
-func parseSectionTags(version, validators string) [7]string {
-	var tags [7]string
+type patrolSections struct {
+	journalSections
+	Enemies   []fieldEnemy `json:"enemies,omitempty"`
+	Positions []float64    `json:"enemy_positions"`
+}
+
+func parseSectionTags(version, validators string) [8]string {
+	var tags [8]string
 	if validators == "" || len(validators) > len(tags)*(1+2*tagLength)-1 {
 		return tags
 	}
 	parts := strings.Split(validators, "/")
-	if (version == "3" && len(parts) != len(tags)) || (version != "3" && len(parts) != 3 && (version != "2" || len(parts) != 4)) {
-		return tags
+	switch version {
+	case "4":
+		if len(parts) != 7 && len(parts) != 8 {
+			return tags
+		}
+	case "3":
+		if len(parts) != 7 {
+			return tags
+		}
+	default:
+		if len(parts) != 3 && (version != "2" || len(parts) != 4) {
+			return tags
+		}
 	}
 	for _, tag := range parts {
 		if len(tag) != 2*tagLength {
@@ -59,13 +77,13 @@ func parseSectionTags(version, validators string) [7]string {
 func encodeSections(f fieldFrame, version, validators string) (any, error) {
 	var packet journalSections
 	packet.fieldFrame = f
-	var previous [7]string
+	var previous [8]string
 	if len(f.World) == 0 {
 		previous = parseSectionTags(version, validators)
 	}
 	count := 3
-	if version == "3" {
-		count = len(previous)
+	if version == "3" || version == "4" {
+		count = 7
 	} else if version == "2" && len(f.Loot) >= lootCacheThreshold {
 		count++
 	}
@@ -89,5 +107,26 @@ func encodeSections(f fieldFrame, version, validators string) (any, error) {
 	if count == 4 {
 		return packet.fieldLootSections, nil
 	}
-	return packet, nil
+	if version != "4" || f.Combat || len(f.Enemies) == 0 {
+		return packet, nil
+	}
+	stationary := slices.Clone(f.Enemies)
+	for i := range stationary {
+		stationary[i].point = point{}
+	}
+	data, err := json.Marshal(stationary)
+	if err != nil {
+		return nil, err
+	}
+	sum := sha256.Sum256(data)
+	tag := hex.EncodeToString(sum[:tagLength])
+	packet.Tags = append(packet.Tags, tag)
+	if tag != previous[count] {
+		return packet, nil
+	}
+	moving := patrolSections{journalSections: packet, Positions: make([]float64, 0, 2*len(f.Enemies))}
+	for _, enemy := range f.Enemies {
+		moving.Positions = append(moving.Positions, enemy.X, enemy.Z)
+	}
+	return moving, nil
 }

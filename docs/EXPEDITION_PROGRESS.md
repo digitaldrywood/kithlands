@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Field snapshots · keep patrol movement precise
+
+Outside combat, send full positions and reuse the enemy list only when every other field and row order still match. Combat receives full rows. Compared 89 Alden snapshots per arm. Median decode and reconstruction fell from 2.134 to 1.188 ms. Over 320 loopback requests compressed bytes fell from 18,844 to 11,573 with similar latency. Tested all four old and new client/server combinations including retry, stale data and mutation. The integrated Go section tests, field_sections_test.gd, validation, simulation and Chrome 27086 save reload passed. Cold and reload were 50.5 and 49.8 FPS across 181 frames each. Movement still needs separate measurement.
+
 ## December 29 · Kingfisher Weir · keep clues after accepting
 
 With tracking off, J opened the town visit while the player was matching Ivo’s cords. Prefer an accepted local objective before the generic visit when there is no active route or explicit pin. Preserve the knot key, hand signs and chalk evidence in [the journal](proofs/expedition-weirnotes-Y56Vqwdv/journal.webp) and at the corresponding decisions. Inspected all three pages in Chrome 27085 with tracking off, including Rook leading the trio. TestFirstWeirNotes passed from creation with five reloads per route. Level 5 took 504.7 simulated seconds solo and 668.5 with recruitment. TestPilotJourney, WatchShift checks, field_journal_test.gd, validate-data and balance-sim passed. Earlier saves use the same story marks.
