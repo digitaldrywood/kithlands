@@ -973,6 +973,9 @@ func (f *fieldSession) currentPatrol(i int) patrol {
 			p.ToX, p.ToZ = p.X+1, p.Z
 		}
 	}
+	if p.ID == coveRaider && p.Trap != nil && (f.Foes[i].Hits == 0 || f.Foes[i].Cast == p.Trap.Opener.Name) {
+		p.Opener, p.Trap = &f.secondToll.sound.Cove.Signal.Hook, nil
+	}
 	if p.ID == pressHound && f.Foes[i].Cast == f.secondToll.sound.Press.Charge.Name {
 		p.Opener = &f.secondToll.sound.Press.Charge
 	}

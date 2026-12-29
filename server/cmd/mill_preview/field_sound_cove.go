@@ -25,6 +25,7 @@ const (
 )
 
 type rescueSignal struct {
+	Hook                                                              storyStrike
 	Watch, Weather, Offer, Question, Cost, Confirm, Back              string
 	Fight, Escape, Cut, Tow, Both, First, West, East, Line, Haul, End string
 }
@@ -63,12 +64,16 @@ func (f *fieldSession) checkCove() error {
 	if len(a.Landings) != 2 || a.Radius <= 0 || a.Bank >= a.Spar.Z || a.Spar.Z >= a.Hatch.Z || a.Spar.X != a.Hatch.X || a.Portions <= 0 || f.material(a.Reward).Use != "Eat" || slices.Contains([]string{a.Lead, a.Task, a.Repeat, a.Haul, a.Loose, a.Bait, a.Legacy}, "") {
 		return fmt.Errorf("invalid castaway rescue")
 	}
-	r := a.Signal
-	if slices.Contains([]string{r.Watch, r.Weather, r.Offer, r.Question, r.Cost, r.Confirm, r.Back, r.Fight, r.Escape, r.Cut, r.Tow, r.Both, r.First, r.West, r.East, r.Line, r.Haul, r.End}, "") || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
-		return p.ID == coveRaider && p.Level == d.Jobs[2].Quest.Level && p.Opener != nil && guideClearance(p.point, point{p.ToX, p.ToZ}, f.place(d.Jobs[2].Steps[0].Site).point) > f.rules.Foes[p.Kind].Aggro+2
-	}) {
-		return fmt.Errorf("invalid spare line or unsafe castaway box")
+	r := &a.Signal
+	raider := slices.IndexFunc(f.world.Patrols, func(p patrol) bool { return p.ID == coveRaider })
+	if raider < 0 || r.Hook.Reach <= 0 || r.Hook.Recovery <= 0 || slices.Contains([]string{r.Watch, r.Weather, r.Offer, r.Question, r.Cost, r.Confirm, r.Back, r.Fight, r.Escape, r.Cut, r.Tow, r.Both, r.First, r.West, r.East, r.Line, r.Haul, r.End}, "") {
+		return fmt.Errorf("invalid spare line")
 	}
+	p := f.world.Patrols[raider]
+	if p.Level != d.Jobs[2].Quest.Level || p.Trap == nil || !p.Trap.CounterOnBrace || p.Trap.CounterThreats != 2 || guideClearance(p.point, point{p.ToX, p.ToZ}, f.place(d.Jobs[2].Steps[0].Site).point) <= f.rules.Foes[p.Kind].Aggro+2 {
+		return fmt.Errorf("invalid raider or unsafe castaway box")
+	}
+	r.Hook.patrolStrike = p.Trap.Opener
 	for i, l := range a.Landings {
 		if l.Site != d.Jobs[2*i].Steps[1].Site || slices.Contains([]string{l.Task, l.Line, l.Secure, l.End}, "") || l.Turn.X != l.Pull.X || float64(2*i-1)*(l.Turn.X-a.Hatch.X) <= a.Radius || l.Pull.Z >= l.Turn.Z-a.Radius || l.Turn.Z >= a.Bank || !f.mesh.clear(f.place(d.Jobs[2].Steps[0].Site).point, l.Turn) || !f.mesh.clear(l.Turn, l.Pull) || !f.mesh.clear(l.Pull, f.place(l.Site).point) {
 			return fmt.Errorf("invalid castaway landing %d", i)

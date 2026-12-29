@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -267,7 +268,15 @@ func TestEarnedCoveSignal(t *testing.T) {
 				c.fail("lost raider after reload")
 			}
 			c.dodgeWarnings = true
+			swept := false
 			for range 200 {
+				if e := c.f.foe(coveRaider); !swept && e != nil && c.f.bracedTraps[e.ID].braced(e) {
+					if c.f.Progress.Size == 1 {
+						c.fail("solo triggered return sweep")
+					}
+					save("sweep")
+					swept = true
+				}
 				if c.f.Marks[coveSignal] == signalSafe {
 					break
 				}
@@ -381,5 +390,66 @@ func TestCoveSignalCut(t *testing.T) {
 	f = reloadOrders(t, f)
 	if f.Marks[coveStage] != 0 || f.Marks[coveSide] != 1 || f.count(d.Cove.Reward) != meals+d.Cove.Portions || f.Progress.XP != xp || f.foe(coveRaider) != nil || f.soundStep(2, 1).Site != d.Jobs[2].Steps[1].Site {
 		t.Fatal("could not rescue Otta after cutting the spare line")
+	}
+}
+
+func TestCoveChain(t *testing.T) {
+	f := mountCompany(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[13] - f.Progress.XP)
+	f.rest(&f.Progress)
+	d := &f.secondToll.sound
+	q := d.Jobs[2].Quest
+	box := d.Jobs[2].Steps[0].Site
+	for _, j := range d.Jobs[:2] {
+		f.questItem("done:"+j.Quest.ID, 1)
+	}
+	f.questItem("accepted:"+q.ID, 1)
+	f.warpInFormation(f.place(box).point)
+	f.RestMinutes = 800
+	for _, act := range []string{"review", "confirm"} {
+		use(t, f, box)
+		f.reply("reply:toll:" + box + ":signal:" + act)
+	}
+	i, e := f.liveFoe(coveRaider)
+	if e == nil {
+		t.Fatal("missing raider")
+	}
+	f.warp(e.add(point{X: -4}))
+	f.advanceFoe(i, .1)
+	trap := f.bracedTraps[coveRaider]
+	if e.Cast != trap.Opener.Name || f.currentPatrol(i).Opener == nil {
+		t.Fatal("missing chain", e.Cast)
+	}
+	f = reloadOrders(t, f)
+	e = &f.Foes[i]
+	f.advanceFoe(i, e.Remaining+.01)
+	if liveBlast(e) || e.BraceSpent {
+		t.Fatal("opening hit alone triggered sweep")
+	}
+	e.HP = e.MaxHP / 2
+	e.Threat = [3]float64{70, 0, 0}
+	f.advanceFoe(i, .05)
+	if liveBlast(e) || e.BraceSpent {
+		t.Fatal("unengaged party triggered sweep")
+	}
+	e.Threat[striker] = 40
+	f.advanceFoe(i, .05)
+	if !e.BraceSpent || !trap.braced(e) || e.Remaining < 2 {
+		t.Fatal("missing return", e.Cast, e.Remaining)
+	}
+	f = reloadOrders(t, f)
+	e = &f.Foes[i]
+	v := f.frame(false)
+	if !strings.Contains(v.Enemies[i].CastWarning, trap.FollowUp.Warning) || v.Party[tank].DodgeExit == nil || !trap.braced(e) {
+		t.Fatal("lost warning on reload", v.Enemies[i].CastWarning)
+	}
+	f.resolveCast("interrupt", e)
+	if liveBlast(e) || trap.braced(e) || trap.counterReady(e, f.Progress.HP) {
+		t.Fatal("guard survived interrupt")
+	}
+	e.disengage()
+	if e.BraceSpent || e.Threat != [3]float64{} {
+		t.Fatal("failed retreat reset")
 	}
 }

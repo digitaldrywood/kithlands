@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Bring Dall’s chain back across a second attacker
+
+At the east capstan Hookhand Dall braces and swings back below 70% health against two living threats. [The sweep](proofs/expedition-sweep-PQRM3WpC/dall.webp) allows 2.4 seconds to interrupt or leave the circle. Active trio combat increased from 3.6 to 6.3 simulated seconds and damage from 0 to 8. The idle trio took 103 damage in 7.9 seconds. Active solo remained 15.4 seconds and 38 damage. Earned rescue, reload, tow, cut and chain tests passed. Verified the sweep warning in Chromium. No change to the quest payout.
+
 ## December 29 · Keep class directions inside Saltglass
 
 The tracker replaced two local objectives with a ferry back to Saffron Quay. TestEarnedWatchWhistle exposed this on a solo retry and Chromium reproduced it with a trio. Route the ward and whistle to Saltglass. Verified the [ward chest and boot rack](proofs/expedition-directions-DSz5RVe4/local.webp) with local directions on existing saves in Chromium. TestEarnedGlassWard passed solo and trio with exact objective checks. The whistle replay is tracked separately.

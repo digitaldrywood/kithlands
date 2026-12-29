@@ -28,7 +28,9 @@
    "opener":{"name":"False dawn","warning":"Move out of the golden pool. Blocking scatters scales.","reach":7,"windup":2.15,"impact":8,"radius":3.2,"followOnBlock":true,"recovery":1.4},
    "followUp":{"name":"Golden scales","cue":"rigging_echo","warning":"Step past the scales.","windup":2.25,"impact":9,"radius":3.4}},
   {"id":"sound_raider","name":"Hookhand Dall","kind":"goblin","x":47,"z":816,"to_x":49,"to_z":816,"level":13,"bonusHP":260,"livery":"c47c47",
-   "opener":{"name":"Salvage chain","warning":"Step clear or guard the hook to prevent bleeding.","reach":7,"radius":2.6,"windup":2.3,"impact":8,"woundOnHit":true,"recovery":1.5}},
+   "aimInside":0.85,"trap":{"counterOnBrace":true,"counterThreats":2,"braceBelow":70,"bracePercent":65,
+    "opener":{"name":"Salvage chain","warning":"Sidestep or guard the hook. Two attackers draw a sweep.","radius":2.6,"windup":2.3,"impact":8,"woundOnHit":true},
+    "followUp":{"name":"Chain sweep","warning":"Step out or interrupt the sweep.","windup":2.4,"radius":3,"impact":5}}},
   {"id":"sound_pirate","name":"The Bow Tax","kind":"goblin","x":73,"z":816,"to_x":88,"to_z":816,"livery":"77bac3","level":14,"bonusHP":1450}
  ],
  "phases":[
@@ -85,13 +87,13 @@
  },
  "cove":{
   "signal":{
-   "watch":"Night","weather":"Storm",
+   "watch":"Night","weather":"Storm","hook":{"reach":7,"recovery":1.5},
    "offer":"Risk a second line · Lv 13 fight",
    "question":"Light the wick and spend your parcel?",
    "cost":"Weight the spare line with your ration and water. Otta can save both sacks, but Hookhand Dall hunts by lamplight. Defeat him at the east capstan or cut the spare line here. No refund.",
    "confirm":"Spend 1 ration and 1 water from the box · fight Dall",
    "back":"Keep the wick dark · go back",
-   "fight":"Defeat Dall at the east capstan or cut the spare line at the box.",
+   "fight":"Defeat Dall at the east capstan. He swings back against two attackers. Cut the spare line at the box to withdraw.",
    "escape":"Otta • He’s got a hook in the spare line. Cut it and he’ll go after the parcel. I can still bring one sack in.",
    "cut":"Cut the spare line · lose the parcel",
    "tow":"Otta • That parcel carried the line clean over the mast! Walk along the south edge either way, then pull me north. I’ll tie the other sack to the spare line.",
