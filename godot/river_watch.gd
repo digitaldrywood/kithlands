@@ -9,6 +9,8 @@ var bounds := {}
 var _landings := {}
 var _leases := {}
 var _open_lease := ""
+var _hearth := {}
+var _lids: Array[MeshInstance3D] = []
 var _lease_bounds := {}
 var _signs: Array[MeshInstance3D] = []
 var _pennants: Array[StandardMaterial3D] = []
@@ -386,6 +388,79 @@ func marker(site: Dictionary, wood: Material) -> Node3D:
 	if _leases.has(site.id):
 		_lease_bounds[site.id] = bounds[site.id]
 	return piece
+
+
+func works(site: Dictionary, wood: Material) -> Node3D:
+	var piece := MeshInstance3D.new()
+	piece.material_override = wood
+	piece.position = Vector3(site.x + .35, 0., site.z - 1.47)
+	piece.visibility_range_end = 38.
+	var c := Carving.new(site.id)
+	if site.id == "toll_pier_ember_flue":
+		c.slab(Vector3.UP * .27, Vector3(2.36, .63, .74), "615b55")
+		for i in 3:
+			var at := Vector3((i - 1) * .74, .55, 0.)
+			c.beam(at, at + Vector3.UP * .81, .277, METAL, .225, 10)
+			for h in [.01, .55, .79]:
+				c.beam(at + Vector3.UP * h, at + Vector3.UP * (h + .077), .284, "b07840", .284, 10)
+			c.beam(at + Vector3.UP * .87, at + Vector3.UP * .89, .198, "ffa22f", .198, 10)
+			var lid := Carving.new("damper")
+			lid.beam(Vector3.ZERO, Vector3.UP * .087, .294, METAL, .243, 10)
+			lid.slab(Vector3(0., .089, .178), Vector3(.103, .084, .457), EDGE)
+			_lids.append(_fitting(piece, lid, at + Vector3.UP * .9))
+	else:
+		for side in [-1., 1.]:
+			var post := Vector3(side * 1.18, -.13, -.48)
+			c.beam(post, post + Vector3.UP * 2.55, .107, OAK)
+			c.beam(post + Vector3.UP * 1.63, post + Vector3(0., 2.28, .96), .066, EDGE)
+			for row in 5:
+				c.slab(Vector3(.61 * side, 2.61, -.49 + .28 * row), Vector3(1.47, .121, .267), "57614c" if row % 2 else "455547", 0., -.37 * side)
+		for row in 12:
+			c.slab(Vector3(0., .096 + .187 * row, -.55), Vector3(2.47, .175, .143), OAK)
+		c.slab(Vector3.UP * .42, Vector3(2.18, .91, .89), "675449")
+		for col in 5:
+			c.slab(Vector3((col - 2) * .401, .18, .459), Vector3(.385, .26, .1), "90644f")
+		c.slab(Vector3(0., .56, .466), Vector3(.69, .363, .062), METAL)
+		for i in 4:
+			c.slab(Vector3((i - 1.5) * .127, .564, .503), Vector3(.073, .18, .019), "ff8b30")
+		var tray := Carving.new("seed bench")
+		var grate := Carving.new("kitchen")
+		for i in 8:
+			grate.slab(Vector3((i - 3.5) * .26, .05, 0.), Vector3(.08, .1, .94), METAL)
+			var pot := Vector3((i % 4 - 1.5) * .485, .01, -.22 if i < 4 else .21)
+			tray.beam(pot, pot + Vector3.UP * .246, .115, "b35939", .185)
+			tray.beam(pot + Vector3.UP * .24, pot + Vector3.UP * .257, .148, "472f1a")
+			for j in 3:
+				var leaf := Vector3(.183, .174, 0.).rotated(Vector3.UP, TAU * j / 3. + i)
+				tray.beam(pot + Vector3.UP * .25, pot + Vector3.UP * .25 + leaf, .059, "9bb44c" if j == 1 else "568847", .009, 4)
+		for x in [-.52, .47]:
+			var pan := Vector3(x, .107, .02)
+			grate.beam(pan, pan + Vector3.UP * .423, .227, "373d41", .345, 12)
+			grate.beam(pan + Vector3.UP * .41, pan + Vector3.UP * .465, .367, "b47745", .367, 12)
+			grate.beam(pan + Vector3.UP * .465, pan + Vector3.UP * .471, .316, "d09744", .316, 12)
+		_hearth.seeds = _fitting(piece, tray, Vector3.UP * .88)
+		_hearth.grate = _fitting(piece, grate, Vector3.UP * .88)
+	piece.mesh = c.finish()
+	bounds[site.id] = piece.transform * piece.get_aabb()
+	return piece
+
+
+func _fitting(parent: MeshInstance3D, kit, at: Vector3) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	part.position = at
+	part.mesh = kit.finish()
+	part.material_override = parent.material_override
+	part.visibility_range_end = parent.visibility_range_end
+	part.hide()
+	parent.add_child(part)
+	return part
+
+
+func warmth(plan: String, vents: int) -> void:
+	for key in _hearth:
+		_hearth[key].visible = key == plan
+	for i in _lids.size():
+		_lids[i].visible = (vents & (1 << i)) == 0
 
 
 func lease(site: String) -> void:

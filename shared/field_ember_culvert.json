@@ -1,0 +1,60 @@
+{
+  "ember_culvert":"vale","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"toll_pier_ember_runner","name":"Nett, coal runner","kind":"toll","prop":"npc","model":"Courier","x":-12,"z":-55},
+    {"id":"toll_pier_ember_flue","name":"Par, drain mason","kind":"toll","prop":"npc","model":"Warden","x":-10.8,"z":-39.4},
+    {"id":"toll_pier_ember_hut","name":"Hedd, Blackpine grower","kind":"toll","prop":"npc","model":"Weaver","x":-12,"z":-9.4}
+  ],
+  "quest":{
+    "id":"ember_culvert","npc":"hermit","name":"A pair of cold feet","level":3,"xp":18,"gold":3,"icon":"food",
+    "benefit":"Fit a cooking grate or a seed bench in Blackpine Weald.",
+    "returnNote":"Tell Old Tor in Whispering Hollow what Hedd did with the stove."
+  },
+  "lead":"At level 3, see Old Tor in Whispering Hollow in the Vale. His granddaughter’s been sleeping in her boots.",
+  "waiting":"The drain under Hedd’s hut froze solid. We sent to Ashfall for help.",
+  "leave":"Goodbye",
+  "source":[
+    {
+      "offer":"Old Tor • My Hedd slept in her boots again. She’s had the little stove going all night to keep the drain clear. Ash sent some hot kiln sweepings. Will you help Nett pack them for the walk down to Blackpine?",
+      "start":{"site":"toll_pier_ember_runner","task":"Ask Nett east of Tor how to carry Ash’s sweepings.","line":"They’re still red under the ash. Last time I blew on them they flared up and burnt out before I got to the culvert.","choices":["Bank them under dry ash","Fan them till they shine"],"retry":"We need a slow burn all the way to Blackpine."},
+      "target":1
+    },
+    {
+      "offer":"Old Tor • My Hedd sleeps in her boots so she can get up and feed the stove every hour. Your twelve from Ashfall sent a parcel for her. One of them’s drawn a picture of two bare feet. Can you help Nett make sense of it?",
+      "start":{"site":"toll_pier_ember_runner","task":"Read the children’s sketch with Nett east of Tor.","line":"Six mittens, three clay jars and a line down the middle of each jar. Ash sent three scoops of hot kiln sweepings. How many mittens go round each jar?","choices":["Three. Keep one jar in reserve.","Two. Nest each jar in a pair."],"retry":"Look at the line dividing each jar. One mitten on each side."},
+      "target":5
+    },
+    {
+      "offer":"Old Tor • My Hedd slept in her boots again. Her stove burns through a sack of sticks a night thawing that drain. Seta’s apprentice sent a bag of kiln sweepings for a slower fire. Nett’s afraid there’s a living seed in there.",
+      "start":{"site":"toll_pier_ember_runner","task":"Check the sweepings with Nett east of Tor.","line":"A black lump with an amber ring and a white heart. The rest are plain red cinders. Seta said if we find a seed she wants it straight back.","choices":["Send the ringed one home","Keep the ringed one for heat"],"retry":"The seed sleeps in the amber ring. We can spare it."},
+      "target":4
+    }
+  ],
+  "draught":{"site":"toll_pier_ember_flue","task":"Set the draught with Par at Reed Run, just south of the Mirrormere.","line":"Each lever reverses the vents it touches. Pull it again to undo. Leave only %s open for Nett’s load. Take your time.","choices":["Reverse west and middle","Reverse middle and east","Reverse all three"]},
+  "vents":["west","middle","east"],
+  "closed":"none",
+  "readout":"Open now • %s",
+  "links":[3,6,7],
+  "decision":{"site":"toll_pier_ember_hut","task":"Follow Blackpine south to Hedd’s hut, near camp.","line":"Feel the boards! Warm right through my socks. With the drain clear I can put the stove to work. The cutters want their supper hot. My sister’s offered us her seed trays. There’s only room for one.","choices":["Fit a cooking grate","Fit a seed bench"]},
+  "plans":[
+    {
+      "sign":{"site":"toll_pier_ember_hut","task":"Rivet the grate to Hedd’s stove?","line":"Bring an apple for a trail ration or trout and sage for herbed fish. You’ll need Cooking 1. Once I rivet it, there’s no room for the trays.","choices":["Keep the grate for good","See both plans again"]},
+      "ready":"Old Tor • She sent word to bring a bowl and a spoon. Used to be she’d ask for another sack of sticks.",
+      "coda":"The cutters take their supper at Hedd’s now. Bring ingredients to cook on her grate at the south end of Blackpine.",
+      "news":"Hedd sent us twelve tin spoons. Now the children are arguing over who gets to wash them.",
+      "service":"I saved you a spot by the stove. Cooking 1. Bring your own ingredients."
+    },
+    {
+      "sign":{"site":"toll_pier_ember_hut","task":"Bolt Hedd’s seed bench over the stove?","line":"My sister tends the Vale plots. Ring once here and she’ll water all your growing beds that haven’t had water or compost. You still sow and harvest. The bench takes the place of the grate.","choices":["Keep the bench for good","See both plans again"]},
+      "ready":"Old Tor • Two little green shoots in a boot full of soil. That’s what Hedd sent me this morning. She’s keeping the other boot for beans.",
+      "coda":"Hedd grows seedlings. Ring at her bench in southern Blackpine to water your untreated crops across the Vale.",
+      "news":"A boot came in on the cart with three bean plants in it. They’re up to the second buckle already.",
+      "service":"One pull on the bell and my sister will water every growing bed that hasn’t had water or compost. You’ll have to pick the crop yourself."
+    }
+  ],
+  "menu":[{"id":"ration","label":"Dry a trail ration · 1 apple"},{"id":"fish","label":"Cook herbed trout · 1 trout, 1 sage"}],
+  "missing":"Learn Cooking 1 and bring the ingredients on the menu.",
+  "ring":"Ring for water",
+  "dry":"No growing beds need water.",
+  "watered":"Beds watered • %d"
+}

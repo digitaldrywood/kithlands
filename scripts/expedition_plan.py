@@ -7,6 +7,7 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
+REGIONAL_BRIEFS = {"Z01": 28, "Z02": 27, "Z03": 48, "Z04": 27, "Z05": 21, "Z06": 21}
 
 
 def data(name):
@@ -66,6 +67,7 @@ def briefs():
     extras = {'winter_handrail': data('rime_line')['quest'], 'salt_cradle': data('salt_dive')['cradle']['quest']}
     shoals = {job["quest"]["id"]: job["quest"] for job in data("shoals")["jobs"]}
     extras.update(shoals)
+    extras["ember_culvert"] = data("ember_culvert")["quest"]
     extras["bren_share"] = data("barge")["bren"]["quest"]
     extras["kiln_measure"] = data("kiln_order")["measure"]["quest"]
     extras["salt_press"] = data("salt_sound")["press"]["quest"]
@@ -81,7 +83,7 @@ def briefs():
             regions[code] = label.removeprefix(code + " ")
         elif re.fullmatch(r"Z[0-9]{2}[.][0-9]{2}", code):
             region, seat = code.split(".")
-            require(region in regions and 1 <= int(seat) <= {"Z01": 27, "Z02": 27, "Z03": 48, "Z04": 27}.get(region, 26), f"Invalid regional seat {code}")
+            require(region in regions and 1 <= int(seat) <= REGIONAL_BRIEFS.get(region, 0), f"Invalid regional seat {code}")
             gate, objective, reward = cells
             if region in ("Z05", "Z06"):
                 quest = trials.pop(code, None)
@@ -106,13 +108,10 @@ def main():
         ("H", 9, [f"{i:02d}" for i in range(1, 11)]),
         ("CL", 12, "12345"),
         ("TR", 13, "ABC"),
-        ("Z", 1, [f"{i:02d}" for i in range(1, 28)]),
     ]:
         expected.update(f"{key}{i:02d}.{s}" for i in range(1, count + 1) for s in suffixes)
-    expected.update(f"Z02.{i:02d}" for i in range(1, 28))
-    expected.update(f"Z03.{i:02d}" for i in range(1, 49))
-    expected.update(f"Z04.{i:02d}" for i in range(1, 28))
-    expected.update(f"Z{z:02d}.{i:02d}" for z in (5, 6) for i in range(1, 22))
+    for region, count in REGIONAL_BRIEFS.items():
+        expected.update(f"{region}.{i:02d}" for i in range(1, count + 1))
     actual = {row[0] for row in items}
     require(expected == actual and len(items) == len(actual), f"Duplicate or missing IDs. Check {expected ^ actual}")
     require(all(all(row) for row in items), "Empty brief field")

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Blackpine · A pair of cold feet
+
+After repairing the Ashfall nursery wall, help Nett carry kiln sweepings. Par’s three flues show which vents are open. Use the stove for a grate or a seed bench and revisit Ash to hear the consequences. [Browser checks](proofs/expedition-culvert-SfPvURLu/culvert.webp) show both outcomes, the flues, dialogue and reunion. Three fresh routes covering an unpledged Rook and two recruits took 102.0, 94.7 and 102.6 simulated seconds with zero downs. TestCulvertReturn checked the signed stove and vent state on reload. TestCulvertServices checked cooking restrictions and watering exclusions. Z01.28 brings the plan to 361 briefs. The new quest is level 3 and awards 18 base XP and three gold once.
+
 ## December 28 · Retreat through a second pull
 
 A fresh level 3 solo and trio in TestValeEscape now cross the quarry on click orders just as they do on keys. Both broke contact and re-engaged after the Rigger had returned to full health with no threat. TestRangedReinforcementMove covered a heal under fire. In a separate [browser replay](proofs/expedition-retreat-nMCIBaIC/click.webp), a single click from x=13.76 reached x=23.54 after the Rigger joined at x=19.12. This was a crossing during combat, not a full escape. First contact can still interrupt ordinary travel. The local Mac build passed creation, first quest and reload. Saved Alden browser runs averaged 47.5 and 48.8 FPS and the first run had a 60.7 ms frame.

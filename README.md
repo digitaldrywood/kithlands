@@ -62,6 +62,10 @@ At level 7 visit Talla at the hill shrine. Survey the channel to reopen the lift
 
 Finish Grain or Iron in Kingfisher Weir. Click a signal ring once or use F nearby. Moving cancels a wait. At level 3 ask Ruth on Roundroot Lane for The other load. What you saved at the ford decides what Ottie needs on Willowbank. Check Jory’s bill and visit the proposed site before signing. A workshop lets Jory trade flax and iron both ways. A shelter gives your party a place to rest at the split bow.
 
+## Warm the Blackpine stove
+
+Once Rook has helped at the nursery wall, ask Old Tor in Whispering Hollow about his granddaughter. Find Nett and Par. Each lever reverses all the vents it touches. Leave only the ones Par names open. A grate lets you use learned cooking recipes at Hedd’s stove. A seed bench lets you call for water for untreated growing beds. Return to Ash to hear what became of your choice.
+
 ## Repair Ruth’s barge
 
 After the first fare dispute, talk to Ruth on Roundroot Lane. Compare the hull marks, check the timber and free the raft. Find the missing crew to open a supply stop across the water. Watch for jellies at the landing.

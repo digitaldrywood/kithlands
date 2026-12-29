@@ -274,11 +274,21 @@ func (f *fieldSession) nurseryCard() *councilCard {
 	if q == nil {
 		last := f.nursery.Quests[len(f.nursery.Quests)-1]
 		c.Quest, c.Clue = last.Name, last.Finish
+		if site.ID == f.nursery.Host {
+			d := &f.secondToll.pier.culvert
+			c.Question = d.Lead
+			if f.done(d.Quest.ID) {
+				c.Quest, c.Question, c.Clue = d.Quest.Name, d.Plans[f.emberPlan()].News, d.Plans[f.emberPlan()].Coda
+			}
+		}
 		return c
 	}
 	s, _ := f.nurseryMove(q, n, site.ID)
 	c.Quest, c.Clue, c.Question = q.Name, s.Line, s.Task
 	c.Reward = f.journalPrize(q.Level, q.XP, 0, f.nurseryReward(q))
+	if q.ID == "nursery_wall" && s.Mode == "finish" {
+		c.Clue += " " + f.secondToll.pier.culvert.Lead
+	}
 	if s.Mode == "offer" {
 		c.Question = q.Goal
 		if f.activeLevel() < q.Level {

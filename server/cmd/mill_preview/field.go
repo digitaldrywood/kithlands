@@ -1746,6 +1746,10 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	f.surveyFilters(&frame)
 	f.recoveryFrame(&frame)
 	frame.WatchScreen = f.watchScreen()
+	frame.VentMask = f.Marks[emberVents]
+	if q := f.secondToll.pier.culvert.Quest; q.ID != "" && f.Marks[emberPlanKey] != 0 && (f.done(q.ID) || f.progress(q) >= q.Goal) {
+		frame.Culvert = []string{"grate", "seeds"}[f.emberPlan()]
+	}
 	if d := &f.secondToll.pier.barge.Bren; len(d.Plans) == 2 && f.done(d.Quest.ID) {
 		frame.Willowbank = d.Plans[f.brenPlan()].Sign.Site
 	}

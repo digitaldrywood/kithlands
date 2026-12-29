@@ -25,6 +25,7 @@ type pierJob struct {
 
 type pierSupply struct {
 	barge                                            bargeDef
+	culvert                                          emberCulvert
 	Charter                                          pierCharter
 	Jobs                                             []pierJob
 	Run                                              questDef
@@ -47,6 +48,9 @@ func (f *fieldSession) initPierSupply(dir string) error {
 	p.Run.Goal, p.Run.Event, p.Run.To = 2, "pier:"+p.Run.ID, p.Desk
 	p.Charter.Quest.Goal, p.Charter.Quest.Event, p.Charter.Quest.To = 1, "pier:"+p.Charter.Quest.ID, p.Charter.Ferry
 	if err := f.mergeRealms(realmLayer{"pier_supply", b}); err != nil {
+		return err
+	}
+	if err := f.initCulvert(dir); err != nil {
 		return err
 	}
 	return f.initBarge(dir)
@@ -156,6 +160,9 @@ func (f *fieldSession) checkPierSupply() error {
 	if err := f.checkHind(); err != nil {
 		return err
 	}
+	if err := f.checkCulvert(); err != nil {
+		return err
+	}
 	if err := f.checkBarge(); err != nil {
 		return err
 	}
@@ -213,6 +220,7 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 	book = f.rescueBook(f.winterBook(f.ropeBook(book)))
 	supplied := false
 	book = f.appendBarge(book)
+	book = f.appendCulvert(book)
 	for i := range p.Jobs {
 		j := &p.Jobs[i]
 		q := j.Quest
@@ -266,6 +274,9 @@ func (f *fieldSession) pierCard(site fieldSite) *councilCard {
 	c := &councilCard{Name: site.Name, HeroID: f.Lineup[f.Leader]}
 	add := func(id, label string) {
 		c.Replies = append(c.Replies, answer{ID: "toll:" + site.ID + ":" + id, Label: label})
+	}
+	if strings.HasPrefix(site.ID, emberPrefix) {
+		return f.culvertCard(site.ID, c, add)
 	}
 	if strings.HasPrefix(site.ID, coalPrefix) || strings.HasPrefix(site.ID, sowPrefix) || strings.HasPrefix(site.ID, choirPrefix) {
 		if primary := f.coalCard(site, c, add); primary != nil {
@@ -428,6 +439,10 @@ func (f *fieldSession) pierReply(action string) {
 		return
 	}
 	p := &f.secondToll.pier
+	if strings.HasPrefix(host, emberPrefix) {
+		f.culvertReply(verb)
+		return
+	}
 	if strings.HasPrefix(host, coalPrefix) || strings.HasPrefix(host, sowPrefix) || strings.HasPrefix(host, choirPrefix) {
 		f.coalReply(host, verb)
 		return
