@@ -735,7 +735,7 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 			return
 		}
 		if clock != nil && (slot != clockSlot || query.Has("list") || cmd.DeleteSave != nil) {
-			clock.pause()
+			clock.resetJourney()
 			clockSlot = slot
 		}
 		if deletion := cmd.DeleteSave; deletion != nil {

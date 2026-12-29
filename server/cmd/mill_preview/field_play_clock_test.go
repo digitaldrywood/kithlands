@@ -131,3 +131,50 @@ func TestPlayClockRecovery(t *testing.T) {
 		t.Fatal(dst.String())
 	}
 }
+
+func TestPlayClockMilestones(t *testing.T) {
+	var dst strings.Builder
+	p := newPlayClock(&dst, "scripted")
+	frame := fieldFrame{Party: []fieldMember{{}}, Level: 3}
+	top := playTotals{wins: 12, paid: 7}
+	step := func(second int, action string) {
+		p.observe(time.Unix(int64(second), 0), fieldCommand{Action: action}, &frame, "ward", top)
+	}
+	step(0, "private-input")
+	frame.Combat = true
+	step(1, "")
+	top.wins++
+	frame.Combat = false
+	step(2, "")
+	step(12, "private-input")
+	top.recovering = true
+	top.items--
+	step(13, "consume:private-input")
+	top.recovering = false
+	top.paid++
+	frame.Level++
+	step(14, "")
+	frame.Afterlife = &fieldRecovery{Stage: "fallen"}
+	step(15, "")
+	frame.Afterlife = nil
+	frame.Combat = true
+	step(16, "private-input")
+	top.wins++
+	top.paid++
+	step(17, "")
+	for _, event := range []string{"combat elapsed_ms=1000", "kill elapsed_ms=2000", "supply elapsed_ms=3000", "handin elapsed_ms=4000", "wipe elapsed_ms=5000"} {
+		if !strings.Contains(dst.String(), "milestone mode=scripted event="+event) {
+			t.Fatal(dst.String())
+		}
+	}
+	if !strings.Contains(dst.String(), "source=consume") || strings.Count(dst.String(), "milestone ") != 5 || strings.Contains(dst.String(), "private-input") {
+		t.Fatal(dst.String())
+	}
+	p.resetJourney()
+	step(18, "private-input")
+	top.paid++
+	step(19, "")
+	if !strings.Contains(dst.String(), "event=handin elapsed_ms=1000") {
+		t.Fatal(dst.String())
+	}
+}

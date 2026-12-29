@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Play clock · Time first encounters and recovery locally
+
+An opt-in run records first combat, kill, quest hand-in, supply use and wipe once per adventure session. Events use the same active-time estimate as the existing intervals. They exclude long pauses and never record raw commands. The browser ration test recorded a supply event at zero because Eat was the first command seen by the server. It removed one ration and started recovery. Scripted timing tests passed, including cumulative time across a level change and a new session. No human playtime is claimed.
+
 ## December 29 · Web · Retain two terrain programs on reload
 
 Reloading a local cache missed the programs prepared for the first approach. Two extra indices now reuse existing blocks. In Chrome the first movement frame dropped from 105–106 ms to at most 46 ms. The full approach still peaked at 66–72 ms. A larger trial added almost 400 ms to startup and was discarded. All 24 shader checks passed.
