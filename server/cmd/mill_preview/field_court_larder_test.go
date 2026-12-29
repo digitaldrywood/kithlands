@@ -41,6 +41,20 @@ func TestCourtLarder(t *testing.T) {
 		t.Fatal("missing offers")
 	}
 	before, water := f.count("ration"), f.count("water")
+	check := func(card *councilCard, food, drinks int) {
+		t.Helper()
+		want := []string{
+			fmt.Sprintf("Trail ration ×4 · 6g · In bags %d → %d", food, food+4),
+			fmt.Sprintf("Trail ration ×12 · 18g · In bags %d → %d", food, food+12),
+			fmt.Sprintf("Spring water ×2 · 3g · In bags %d → %d", drinks, drinks+2),
+		}
+		for i, label := range want {
+			if got := card.Replies[i].Label; got != label {
+				t.Fatalf("bundle %d showed %q, want %q", i, got, label)
+			}
+		}
+	}
+	check(card, before, water)
 	f.pierReply("reply:" + card.Replies[1].ID)
 	if f.Gold != 17 || f.count("ration") != before {
 		t.Fatal("unpaid provisions")
@@ -61,7 +75,9 @@ func TestCourtLarder(t *testing.T) {
 	if wear.bought != 6 || f.Gold != 11 || f.count("ration") != before+4 {
 		t.Fatal("repeated or missing payment")
 	}
-	drink := "reply:" + f.tollCard().Replies[2].ID
+	card = f.tollCard()
+	check(card, before+4, water)
+	drink := "reply:" + card.Replies[2].ID
 	f.warp(f.place("salt_jessa").point)
 	f.pierReply(drink)
 	if f.Gold != 11 || f.count("water") != water {
@@ -74,6 +90,8 @@ func TestCourtLarder(t *testing.T) {
 	if f.Gold != 8 || f.count("ration") != before+4 || f.count("water") != water+2 {
 		t.Fatal("missing bag supplies on reload")
 	}
+	f.detourHost = site.ID
+	check(f.tollCard(), before+4, water+2)
 }
 
 func TestCourtLarderLinkedPull(t *testing.T) {

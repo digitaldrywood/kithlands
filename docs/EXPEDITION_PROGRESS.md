@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Court larder · buying for the road
+
+The larder shows current supplies and the resulting stack for each purchase. Verified in the browser before and after spending six gold on four trail rations. Five became nine, the dozen option recalculated to 21, and both water counts stayed unchanged. See [the two shop visits](proofs/expedition-stores-IxcEP68J/stores.webp). Targeted server tests, validation and the balance smoke passed.
+
 ## December 28 · TR07 · The last good file
 
 After the hinge lesson, a level 12 miner can earn [Star filings at Emberforge](proofs/expedition-filings-Thn2oRnC/forge.webp) without losing an item. Checked iron and rift glass, both survey orders, crafting, sockets and reinforcement. The earned level 14 solo took 100.5 simulated seconds for Starfall or Reinforce and 145.9 for Honeyglass. Against the Lamp Snuffer, Starfall cleared in 24.6 combat seconds at 55% minimum health and Honeyglass in 25.2 at 60%. All three survived. Seed and chime lessons passed alongside Mining.

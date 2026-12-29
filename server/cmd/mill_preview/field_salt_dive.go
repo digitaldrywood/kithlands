@@ -255,7 +255,8 @@ func (f *fieldSession) diveCard(site fieldSite, c *councilCard, add func(string,
 		}
 		c.Quest, c.Question, c.Clue = site.Name, fmt.Sprintf("%d gold", f.Gold), d.Larder.Offer
 		for _, b := range d.Larder.Bundles {
-			label := fmt.Sprintf("%s ×%d · %d gold", f.material(b.Item).Name, b.Count, b.Price)
+			held := f.count(b.Item)
+			label := fmt.Sprintf("%s ×%d · %dg · In bags %d → %d", f.material(b.Item).Name, b.Count, b.Price, held, held+b.Count)
 			add(b.action(f.Gold), label)
 		}
 		return c
