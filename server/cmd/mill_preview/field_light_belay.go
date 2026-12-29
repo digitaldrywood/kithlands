@@ -25,6 +25,7 @@ type spareLine struct {
 }
 
 type lightBelay struct {
+	FryWatch           point
 	Lead, Reset, Retie string
 	Set                [2]string
 	Lines              [2]spareLine
@@ -38,6 +39,17 @@ type belayView struct {
 func (d *lightBelay) check(f *fieldSession) error {
 	if d.Lead == "" || d.Reset == "" || d.Retie == "" || d.Lines[0].Guard == d.Lines[1].Guard {
 		return fmt.Errorf("invalid winch")
+	}
+	if len(f.rules.Levels) >= 19 {
+		bloom := slices.IndexFunc(f.world.Patrols, func(p patrol) bool { return p.ID == d.Lines[1].Guard })
+		fry := slices.IndexFunc(f.world.Patrols, func(p patrol) bool { return p.ID == "shoal_darter" })
+		if bloom < 0 || fry < 0 {
+			return fmt.Errorf("missing rudder patrol")
+		}
+		a, b := f.world.Patrols[bloom], f.world.Patrols[fry]
+		if a.Group == "" || a.Group != b.Group || !f.mesh.clear(b.point, d.FryWatch) || !f.mesh.clear(d.FryWatch, a.point) || d.FryWatch.Z >= a.Z || d.FryWatch.dist(a.point) > pursuitRange {
+			return fmt.Errorf("invalid rudder approach")
+		}
 	}
 	seen := map[string]bool{}
 	for i, l := range d.Lines {

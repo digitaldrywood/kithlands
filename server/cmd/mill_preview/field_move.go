@@ -986,6 +986,10 @@ func (f *fieldSession) currentPatrol(i int) patrol {
 		turn := f.secondToll.shoals.Inquiry.WatchEnd
 		p.ToX, p.ToZ = turn.X, turn.Z
 	}
+	if p.ID == "shoal_darter" && f.done("shoal_rig") && !f.done("shoal_tiller") && f.belayMark(belayFirst) == 1 {
+		p.point = f.secondToll.shoals.Lightship.Belay.FryWatch
+		p.ToX, p.ToZ = p.X+1, p.Z
+	}
 	if bit := lightGuardBit(p.ID); bit != 0 && f.Marks[lightPending] == bit {
 		p.Opener, p.FollowUp = nil, nil
 	}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Choose the rudder approach · #354
+
+With port rigged first, the [journal and combat warning](proofs/expedition-rudder-j1mBmpyM/rudder.webp) now let crews plan around the Stinging fry. On the integrated TestEarnedRudderApproach saves, the direct pull linked both enemies. Circling south isolated the Rudder bloom. The solo hero took 55 versus 23 damage, the trio 28 versus 13. All four survived and kept the kill on reload. The first solo trial used another save and took 65 versus 34. TestRudderWatch and TestRudderBloomSpread passed. Enemy stats and reward amounts are unchanged.
+
 ## December 29 · Two cold lamps and One live coal · #346
 
 Pell’s crew can evacuate while the party primes the bellows, or stay to help while the party fights a Cinder leech. The first choice gives twelve seconds at the low valve and the second widens the cart stop by 0.7 m. Each claim still pays 585 XP and 28 gold. [Pressure and combat](proofs/expedition-lamps-TeEf5z2E/lamps.webp). TestKilnChoir and TestKilnChoirWipe passed solo and with a party. The final plate layout cleared Tova’s floor marker in Chrome. The unmounted test allowed 0.8 s to react to each turn. Both orders crossed in 3.9 of 8 seconds and returned within 3 of 5. In One live coal the [rescue offer](proofs/expedition-lamps-TeEf5z2E/brake.webp) held at 17 seconds over 19 seconds of reading. Dismissing cost three seconds and reload kept 14. TestCoalBrakeReading, TestCoalEmber and TestCoalPicker passed.

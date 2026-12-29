@@ -136,3 +136,98 @@ func TestRudderBloomSpread(t *testing.T) {
 		})
 	}
 }
+
+func TestRudderWatch(t *testing.T) {
+	live := fresh(t)
+	live.awardXP(live.rules.Levels[14] - live.Progress.XP)
+	if live.level() != 15 || live.foe("shoal_darter") != nil || live.foe("shoal_bloom") != nil || len(live.secondToll.shoals.Jobs) != 0 {
+		t.Fatal("drydock encounter reached public rules")
+	}
+	f, err := testGame(t).newField(trialBandDir(t), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fi, fry := f.liveFoe("shoal_darter")
+	bi, bloom := f.liveFoe("shoal_bloom")
+	if fry == nil || bloom == nil {
+		t.Fatal("missing rudder patrol")
+	}
+	home := f.currentPatrol(fi).point
+	f.questItem("done:shoal_rig", 1)
+	f.Marks[belayFirst] = 2
+	if f.currentPatrol(fi).point != home {
+		t.Fatal("starboard disturbed the infirmary")
+	}
+	f.Marks[belayFirst] = 1
+	fry.point = f.currentPatrol(fi).point
+	if fry.point == home {
+		t.Fatal("port did not draw the fry")
+	}
+	f.warpInFormation(bloom.add(point{X: -3, Z: -2}))
+	if ids, _ := f.patrolAssistIDs(bi); len(ids) != 1 || ids[0] != fry.ID {
+		t.Fatal("missing fry warning from the road", ids)
+	}
+	f.warpInFormation(bloom.add(point{Z: 4}))
+	if ids, _ := f.patrolAssistIDs(bi); len(ids) != 0 {
+		t.Fatal("unexpected helper on the south side", ids)
+	}
+	f.questItem("done:shoal_tiller", 1)
+	if f.currentPatrol(fi).point != home {
+		t.Fatal("fry never returned to the infirmary")
+	}
+}
+
+func TestEarnedRudderApproach(t *testing.T) {
+	root := os.Getenv("KITHLANDS_RUDDER_REPLAY")
+	if root == "" {
+		t.Skip("requires 1-active-rudder and 3-active-rudder saves from TestEarnedRudderBloom")
+	}
+	dir := trialBandDir(t)
+	for _, size := range []int{1, 3} {
+		for _, mode := range []string{"direct", "south"} {
+			name := fmt.Sprintf("%d-%s", size, mode)
+			t.Run(name, func(t *testing.T) {
+				p, save := earnedDrillFrom(t, dir, filepath.Join(root, fmt.Sprintf("%d-active-rudder.json", size)), name)
+				c, f := p.campaign, p.f
+				site := f.place(f.shoalStep(13, 1).Site)
+				c.pressure = &partyPressure{}
+				c.patrolCasts, c.patrolImpacts = map[string]int{}, map[string]int{}
+				if f.Progress.Size != size || f.rigGuard(13, 1) == nil || f.belayMark(belayFirst) != 1 {
+					t.Fatal("expected a guarded rudder with the spare line to port")
+				}
+				if mode == "south" {
+					pointSouth := point{X: 58, Z: 1630}
+					c.input(fieldCommand{Go: true, point: pointSouth})
+					for k := 0; k < 300 && f.anchor().dist(pointSouth) > 0.5 && !c.v.Combat; k++ {
+						c.tick("")
+					}
+					if c.v.Combat || f.anchor().dist(pointSouth) > 0.5 {
+						c.fail("unexpected southern threat")
+					}
+				}
+				c.input(fieldCommand{Go: true, point: site.point})
+				linked := false
+				for k := 0; k < 500 && c.wipes == 0 && (c.kills == 0 || c.v.Combat); k++ {
+					a, b := f.foe("shoal_darter"), f.foe("shoal_bloom")
+					if a != nil && b != nil && a.Chasing && b.Chasing && !linked {
+						linked = true
+						save("pair")
+					}
+					if c.v.Combat {
+						c.haulTurn()
+					} else {
+						c.tick("")
+					}
+				}
+				t.Logf("Rudder %s linked=%t low=%d mana=%.1f damage=%d kills=%d downs=%d wipes=%d casts=%v hits=%v", name, linked, c.low, c.pressure.mana, c.pressure.damage, c.kills, c.downs, c.wipes, c.patrolCasts, c.patrolImpacts)
+				if c.wipes != 0 || c.downs != 0 || c.f.rigGuard(13, 1) != nil || c.v.Combat || linked != (mode == "direct") {
+					c.fail("wrong rudder pull")
+				}
+				trialCheckpoint(p, dir)
+				if c.f.rigGuard(13, 1) != nil {
+					c.fail("rudder guard returned")
+				}
+			})
+		}
+	}
+}
