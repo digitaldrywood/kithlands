@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Minimap · skip unrelated regions
+
+Indexed sites by homeland and wilderness while retaining live fog, tracking, availability and quest checks. Compared two control and two patched headless Godot 4.8 runs of a fresh Alden moving at a 60 FPS cap. Median combined inspection and drawing CPU time was 3.109 versus 0.519 ms over 191 redraws per group. The 42 layer comparisons preserved 2,233 ordered matches. Reran scripts/atlas_test.gd with the full shared directory and inspected [the mill and its map](proofs/expedition-atlas-dH49lqVD/maps.webp) in Chrome 27083. The browser save and reload check passed. This measures one subsystem. Whole-frame latency remains under review.
+
 ## December 29 · Z03.18 · A moon in the wrong place
 
 Line up [two range posts](proofs/expedition-bearing-jLHrsJZX/bearing.webp) at each pilot bench, compare which light moved and steer the packet. Readings remain available after a missed signal. Verified the offset hint, aligned lights and retry conversation in Chrome 27081. TestSoundBearing and TestEarnedBearing passed with the integrated server. Earned solo and trio controls took 41.1 and 40.9 seconds, picked opposite passages and earned 135 XP and 15 gold once. No human time added.

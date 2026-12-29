@@ -169,6 +169,38 @@ func _check_vault() -> void:
 	a.free()
 
 
+func _check_layer_sites() -> void:
+	var chart := ATLAS.new()
+	var sites := [
+		{"id":"field", "kind":"plant", "x":-303, "z":0, "story":"alden"},
+		{"id":"pier", "kind":"ferry", "x":2, "z":1},
+		{"id":"oven", "kind":"npc", "x":-307, "z":2, "story":"alden"},
+		{"id":"wild", "kind":"story", "x":5, "z":182, "wild":true},
+		{"id":"mill", "kind":"npc", "x":-15, "z":0},
+		{"id":"lock", "kind":"dungeon", "x":251, "z":-124},
+		{"id":"hall", "kind":"frontier", "x":540, "z":12}
+	]
+	chart.world = {"sites": sites}
+	for layer in ["alden", "wild", "vale", "vault", "frontier"]:
+		chart.story = {"id":layer} if layer == "alden" else {}
+		chart.expedition = {"id":layer} if layer in ["wild", "frontier"] else {}
+		chart.center = Vector2(251., -124.) if layer == "vault" else Vector2.ZERO
+		for available in [["field", "oven", "wild"], ["oven"]]:
+			chart.frame = {"available":available}
+			var expected := sites.filter(chart._on_layer)
+			var actual := chart.layer_sites().filter(chart._on_layer)
+			check(actual == expected, "Site selection or order changed in " + layer)
+	chart.expedition = {}
+	chart.story = {"id":"alden"}
+	chart.world = {"sites":sites.duplicate(true)}
+	chart.world.sites[0].story = "rook"
+	check(chart.layer_sites() == [sites[2]], "Stale sites after world replacement")
+	chart.world.sites.append(sites[0])
+	check(chart.layer_sites() == [sites[2], sites[0]], "Missing appended sites")
+	chart.options.free()
+	chart.free()
+
+
 func _check_supplies() -> void:
 	var a := ATLAS.new()
 	var wood := {"id":"aid_alden_2", "story":"alden", "kind":"aid", "prop":"trail", "x":0, "z":0}
@@ -801,6 +833,7 @@ func _run() -> void:
 	_check_court()
 	_check_fog()
 	_check_puzzle()
+	_check_layer_sites()
 	_check_supplies()
 	_check_trail()
 	_check_homeland_shortcuts()

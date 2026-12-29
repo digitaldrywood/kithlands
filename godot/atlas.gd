@@ -56,10 +56,15 @@ const PARCHMENTS := {
 var fog := preload("res://atlas_fog.gd").new()
 var coaches := preload("res://coach_board.gd").new()
 var patrol_ranges := {}
+var _site_count := -1
+var _story_sites := {}
+var _wild_sites := []
+var _chests := []
 var world: Dictionary = {}:
 	set(value):
 		world = value
 		patrol_ranges.clear()
+		_site_count = -1
 var frame: Dictionary = {}
 var center := Vector2.ZERO
 var wide_chart := false
@@ -290,6 +295,31 @@ func _tracked_station(site: Dictionary) -> bool:
 	)
 
 
+func _index_sites() -> void:
+	if _site_count == world.sites.size():
+		return
+	_site_count = world.sites.size()
+	_story_sites.clear()
+	_wild_sites.clear()
+	_chests.clear()
+	for site in world.sites:
+		if site.get("wild", false):
+			_wild_sites.append(site)
+		else:
+			_story_sites.get_or_add(site.get("story", ""), []).append(site)
+		if site.kind == "chest":
+			_chests.append(site)
+
+
+func layer_sites() -> Array:
+	_index_sites()
+	if expedition.get("id") == "wild":
+		return _wild_sites
+	if expedition or (not story and center.x > 150):
+		return world.sites
+	return _story_sites.get(story.get("id", ""), [])
+
+
 func _on_layer(site: Dictionary) -> bool:
 	if (
 		site.kind == "secret"
@@ -435,9 +465,8 @@ func update_state(data: Dictionary) -> void:
 	if district:
 		heading = district
 	if data.get("available") is Array:
-		for site in world.sites:
-			if site.kind != "chest":
-				continue
+		_index_sites()
+		for site in _chests:
 			if site.id not in data.available:
 				found.erase(site.id)
 			elif center.distance_to(world_point(site)) < 10:

@@ -77,7 +77,7 @@ func inspect(a) -> void:
 		next = ""
 		target_id = field_target.id
 		bearing = a.world_point(field_target) - a.center
-	for site in a.world.sites:
+	for site in a.layer_sites():
 		if not a._on_layer(site):
 			continue
 		if resource(site):
@@ -196,7 +196,7 @@ func gathering(a) -> void:
 	if not a.options.gathering or not a.frame.get("trackable"):
 		return
 	var visited := {}
-	for site in a.world.sites:
+	for site in a.layer_sites():
 		if not resource(site) or not a._on_layer(site) or not site.id in a.frame.trackable:
 			continue
 		var point: Vector2 = a.world_point(site)
@@ -255,7 +255,7 @@ func local(a) -> void:
 	var hosts: Array[Dictionary] = []
 	if field_target and _visible(a, a.project(a.world_point(field_target)), 8):
 		hosts.append(field_target)
-	for site in a.world.sites:
+	for site in a.layer_sites():
 		if site.kind in ["search", "ceremony"] and site.id != target_id:
 			continue
 		if not a._on_layer(site) or resource(site):
