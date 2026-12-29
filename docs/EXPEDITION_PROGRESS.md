@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Work the rescue chair from shore
+
+The second crossing can now be made on foot or by reading the waves and pulling the chair over the bar and up to the landing. TestChairRecovery and TestEarnedChair verified stale replies, a solo jam, returning to the walking route, a companion catch, payment and the yew craft. Solo took 73.1s with a jam, trio 66.0s with a catch. Inspected the two browser controls in expedition-chair-sWhDJanH.
+
 ## December 29 · Choose what to keep at the linen cart
 
 The Weaver can now trade the dressing for a usable span of thread and keep the provision. In Chromium, I chose the third length and saw two flax and spring water arrive in the receipt (expedition-linen-SCKX25zb). TestEarnedLoftWeaver, TestLoftSalvage and TestShoalBolts passed. In the extended Oren run, the new vambraces stayed equipped for the last 475.2 simulated seconds through level 20 and the remaining flax went to Aster’s splice.

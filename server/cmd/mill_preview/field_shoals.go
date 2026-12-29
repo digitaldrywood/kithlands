@@ -54,6 +54,7 @@ type tidalShoals struct {
 		Offer, Found, Result []string
 		Back, Inspect        string
 	}
+	Brake   rescueBrake
 	Warrant [2]warrantPath
 	Litter  shoalLitterRun
 	rent    *shaleRent
@@ -169,6 +170,9 @@ func (f *fieldSession) checkShoals() error {
 	d := &f.secondToll.shoals
 	if len(d.Jobs) == 0 {
 		return nil
+	}
+	if err := d.Brake.check(d.Jobs[7]); err != nil {
+		return err
 	}
 	if err := d.Anvil.check(f); err != nil {
 		return err
@@ -447,6 +451,15 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 			s.Line += " " + fmt.Sprintf(d.Signal, f.Marks[shoalSignal]+1, call)
 			if f.Marks["retry:"+s.Site] > 0 {
 				s.Retry = d.Miss
+			}
+		}
+	case 7:
+		if f.chairActive() {
+			if n == 3 {
+				return f.chairStep(s)
+			}
+			if n == 4 {
+				s.Line = d.Brake.Landed
 			}
 		}
 	case 8:
@@ -965,6 +978,20 @@ func (f *fieldSession) shoalReply(site, verb string) {
 			return
 		}
 		delete(f.Marks, shoalUntil)
+	case i == 7 && n == 2:
+		delete(f.Marks, chairStop)
+		delete(f.Marks, chairHaul)
+		delete(f.Marks, chairSpan)
+		if k == 1 {
+			f.Marks[chairSpan] = 1
+			f.detourHost = site
+		}
+	case i == 7 && n == 3 && f.chairActive():
+		if !f.pullChair(site, k) {
+			return
+		}
+	case i == 7 && n == 4:
+		delete(f.Marks, chairSpan)
 	case i == 8 && n == 2 && f.inquiryTurn(k):
 		return
 	case i == 9 && n == 1:

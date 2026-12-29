@@ -58,6 +58,9 @@ func (g *shoalGlass) step(f *fieldSession, s riverStep, n int) riverStep {
 }
 
 func (f *fieldSession) shoalAnswer(i, n, k int, s riverStep) string {
+	if i == 7 && n == 3 && f.chairActive() {
+		return fmt.Sprintf("chair:%d:%d:%d", f.Marks[chairSpan], f.chairDistance(), k)
+	}
 	if i == 3 && len(s.Choices) == 3 {
 		return fmt.Sprintf("seal:%d:%d", n, k)
 	}
