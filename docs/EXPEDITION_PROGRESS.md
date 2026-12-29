@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Pilot pressure · compare solo and party pulls
+
+KITHLANDS_PRESSURE=1 enables per-encounter measurements from character creation. Documented the fields and reproduction commands in the README. TestPilotWinterLoads and TestPilotVendorRoad passed. On the original patrol setup, the fresh vendor route reached level 10 after 1,707.6 simulated seconds, 498.8 in combat. It reached level 14 at 3,155.6 seconds after 58 encounters and 57 wins. No random gear dropped on this seed. The level 1–10 design budget is ten human hours. Automated routes omit most reading and decision time and cannot establish that budget.
+
 ## December 29 · Saffron Quay · defend both shipments
 
 The [customs balance](proofs/expedition-cargo-bmPgzAQE/freight.webp) offers an optional fight against the wolf and bat together. Players can separate the loads before winning. Success grants a sample from the other supplier when signing. TestPilotFreightJoint replayed an earned level 10 trio. Total damage taken was 223 on idle, 50 targeting the wolf first, 11 targeting the bat first and 30 with healer control. TestFreightJoint verified cancellations, reload, full equipment bags, new and existing stacks and stale replies after signing. Six standard single-guard comparisons matched earlier results.

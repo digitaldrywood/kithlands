@@ -779,7 +779,9 @@ save each working change in Git.
 
 ### Test a whole adventure without opening a window
 
-For a low-priority full Go suite on a shared computer, use `GOMAXPROCS=1 nice -n 19 make TEST_TIMEOUT=150m test`. The regular `make test` limit stays at 55 minutes. To test a single supply run, use `(cd server && KITHLANDS_LOAD=solo GOMAXPROCS=1 nice -n 19 go test ./cmd/mill_preview -run '^TestPilotWinterLoads$' -count=1 -v)`. Set `KITHLANDS_LOAD=1` for the three-person route. Both start fresh and use temporary saves.
+For a low-priority full Go suite on a shared computer, use `GOMAXPROCS=1 nice -n 19 make TEST_TIMEOUT=420m test`. The regular `make test` limit stays at 55 minutes. To test a single supply run, use `(cd server && KITHLANDS_LOAD=solo GOMAXPROCS=1 nice -n 19 go test ./cmd/mill_preview -run '^TestPilotWinterLoads$' -count=1 -v)`. Set `KITHLANDS_LOAD=1` for the three-person route. Both start fresh and use temporary saves.
+
+To see why a fight felt easy, add `KITHLANDS_PRESSURE=1` alongside `KITHLANDS_LOAD=1`. Each [PRESSURE line](server/cmd/mill_preview/party_pressure_test.go) starts with party size, player level, highest enemy level, enemy ID, combat seconds and the lowest health percentage any party member reached. If the same patrol regularly falls before it attacks, compare the solo route before changing its stats. To follow a solo adventurer who buys supplies through the Sound, run `(cd server && KITHLANDS_PRESSURE=1 KITHLANDS_VENDOR_ROAD=1 GOMAXPROCS=1 nice -n 19 go test ./cmd/mill_preview -run '^TestPilotVendorRoad$' -count=1 -v)`. The pilot can skip reading and decision time, so record its simulated minutes separately from time spent playing.
 
 Imagine two heroes are named Oren. One is a tank and the other is a healer. When a monster aims at the healer, which portrait should you click? [Go checks the party slots](server/cmd/mill_preview/field.go) to see who is inside the circle. [Godot reads those slots](godot/battle_focus.gd) and shows [which Oren needs help](docs/EXPEDITION_DELIVERY.md#reading-a-boss-warning). Try both sides of that test from the project folder after importing the Godot project.
 

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -41,8 +42,8 @@ func pilotFounderBudget(t *testing.T, job string, budget *journeyBudget) *campai
 		t.Fatal("expected blank roster")
 	}
 	c := &campaign{t: t, f: f, v: start, walkQuests: true, low: 100, dodgeWarnings: true}
-	if budget != nil {
-		c.budget = budget
+	c.budget = budget
+	if budget != nil || os.Getenv("KITHLANDS_PRESSURE") == "1" {
 		c.pressure = &partyPressure{}
 	}
 	c.tick("create:alden:" + job + ":Rowan")
