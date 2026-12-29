@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Restore a founder’s original heirloom · #354
+
+The [two workshop comparisons](proofs/expedition-heirloom-W7x3wCIS/heirloom.webp) show the gear actually worn and the effective armor threshold. The Customs balance and Mint preserve the item, socket, enchantment and bag placement. The Mint credits Customs work. Three earned Customs cuts cost 90 gold apiece and persisted on reload. In four matched road comparisons with the same mount and weapon, restoring Rook and Mira raised the trio’s minimum HP from 72 to 78 percent on the Islands and 44 to 65 percent in Orchard. Solo minimum HP fell from 55 to 51 and 54 to 44. Restoring an heirloom does not guarantee an upgrade. TestHeirloomRestoration and TestEarnedCustomsBalance passed in integration.
+
 ## December 29 · Teach First Aid and Cooking at full health · #346
 
 A hero at full health can now put a crafted supply to work at the quest giver. [Practice and confirmation](proofs/expedition-practice-u0z4kzS6/practice.webp) show Elin explaining a missed answer and Tess offering to use one bandage. Wrong answers leave supplies untouched, and personal use is still available. All nine fresh founders completed both lessons at level 3 and reloaded without a down. The quest panel passed desktop and touch size checks. Corrected the earlier level 15 threshold to 5,020 XP.

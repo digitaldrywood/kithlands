@@ -512,6 +512,9 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 	if site.ID == d.Order.Site && (f.mintRecutOpen() || f.mintStampOpen()) {
 		return f.mintRecutCard(c, add)
 	}
+	if site.ID == d.Jobs[0].Steps[1].Site && f.done("salt_wages") {
+		return f.heirloomCard(site.ID, c, add, true)
+	}
 	if f.disputeCard(site.ID, c, add) {
 		return c
 	}
@@ -586,6 +589,10 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 func (f *fieldSession) mintReply(site, verb string) {
 	f.detourHost = ""
 	d := &f.secondToll.mint
+	if strings.HasPrefix(verb, "restore:") && site == d.Jobs[0].Steps[1].Site && f.done("salt_wages") {
+		f.heirloomReply(verb, true)
+		return
+	}
 	if site == d.Order.Site && strings.HasPrefix(verb, "order:") {
 		f.mintOrderReply(verb)
 		return

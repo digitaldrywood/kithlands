@@ -72,7 +72,7 @@ func (log *gearWearLog) charge(f *fieldSession, action string, cost int) {
 		return
 	case installedTools(f) > log.installed:
 		log.tools += cost
-	case len(f.Equipment) > log.equipment || strings.HasPrefix(action, "reply:toll:"+f.secondToll.mint.Order.Site+":recut:"):
+	case strings.HasPrefix(action, "reply:toll:") && strings.Contains(action, ":restore:") || len(f.Equipment) > log.equipment || strings.HasPrefix(action, "reply:toll:"+f.secondToll.mint.Order.Site+":recut:"):
 		log.gear += cost
 	default:
 		for i, n := range log.stock {

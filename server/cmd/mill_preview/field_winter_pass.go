@@ -30,7 +30,8 @@ type freightFitting struct {
 }
 
 type freightRoute struct {
-	Joint struct {
+	Restoration heirloomWorkshop
+	Joint       struct {
 		Offer, Task, Line, Split string
 		Perch                    point
 	}
@@ -94,6 +95,9 @@ func (f *fieldSession) checkFitting(fit *freightFitting, slot string, level, reb
 }
 
 func (f *fieldSession) checkFreight() error {
+	if !f.validWorkshop() {
+		return fmt.Errorf("invalid heirloom workshops")
+	}
 	d := &f.secondToll.freight
 	if err := f.checkFitting(&d.Fitting, "body", d.Jobs[2].Quest.Level, 1); err != nil {
 		return err
@@ -328,6 +332,9 @@ func (f *fieldSession) coatOffer(g fieldItem) string {
 
 func (f *fieldSession) freightCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.freight
+	if f.done(passBill) && site.ID == d.Jobs[2].Steps[0].Site {
+		return f.heirloomCard(site.ID, c, add, false)
+	}
 	if f.done(passBill) && site.ID == d.Jobs[2].Steps[1].Site {
 		shop := f.freightShop()
 		if len(shop.Goods) == 0 {
@@ -402,6 +409,10 @@ func (f *fieldSession) freightCard(site fieldSite, c *councilCard, add func(stri
 }
 
 func (f *fieldSession) freightReply(site, verb string) {
+	if strings.HasPrefix(verb, "restore:") && f.done(passBill) && site == f.secondToll.freight.Jobs[2].Steps[0].Site {
+		f.heirloomReply(verb, false)
+		return
+	}
 	if strings.HasPrefix(verb, "buy:coat:") {
 		d := &f.secondToll.freight
 		if site != d.Jobs[2].Steps[1].Site || len(f.freightShop().Goods) == 0 {

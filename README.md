@@ -6,6 +6,14 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 [Start playing](docs/EXPEDITION_DELIVERY.md#your-first-quest) · [Build the game](#build-and-play-the-3d-game) · [Install on Android](docs/EXPEDITION_ANDROID.md)
 
+## Put your first crafts to use
+
+At full health, you can still [practice Cooking and First Aid](docs/proofs/expedition-practice-u0z4kzS6/practice.webp). Make the supply first. Return to Elin to feed Pip or Tess to dress her son’s arm. You can change your answer without spending anything. The last button shows what you will use.
+
+## Restore a homeland heirloom
+
+Lead with the hero who owns the heirloom. Visit the [Customs balance or the Mint’s blanking wheel](docs/proofs/expedition-heirloom-W7x3wCIS/heirloom.webp) and compare Haste and Ward to your equipped gear. Customs work counts toward the level 15 price. The Mint cut is permanent. An item in your bags stays there until you equip it.
+
 ## Take the freight road
 
 In Rowan, clear the hive trails before tipping a comb. Follow the [white petals](docs/proofs/expedition-colonies-4q6nHCFF/colonies.webp) on foot to bring both queens home. Sable’s wax can seal a leak later in Sunwash.

@@ -5,7 +5,12 @@
   ],
   "joint":{"offer":"West · both guards + sample","task":"Clear the west sacks of both beasts. Spread or interrupt the bat.","line":"We strapped the cold box to the seed cart. Now the bat’s diving at the wolf. Drive them off and the crew without a stall will give you a sample. Return to the balance to split the loads.","split":"Separate the loads · growers only · lose sample","perch":{"x":-11,"z":465}},
   "fitting":{"slot":"body","name":"Quayguard","quality":1,"price":39,"finishes":["Fox","Heron"],"haste":"Fox","terms":"One coat per hero."},
-  "fittingLead":"The Saltglass freight desk on the south pier sells supplies and one Quayguard coat per hero. Change leaders to fit a companion.",
+  "restoration":{
+    "name":"The maker’s mark","keep":"Keep it as it is","trades":["Blacksmithing","Enchanting"],
+    "quay":{"level":10,"price":90,"discount":15,"item":"iron","plural":"pieces of iron ore","line":"I’ll deepen the mark. At level 15 the Mint’s blanking wheel credits this work toward the final cut."},
+    "mint":{"level":15,"price":210,"discount":30,"item":"crystal","plural":"Starfall crystals","line":"I’ll trace the old mark in starfall. Once the crystal sets, I can’t cut it again."}
+  },
+  "fittingLead":"The Saltglass freight desk on the south pier sells supplies and one Quayguard coat per hero. Restore a homeland heirloom at the Customs balance. Switch leaders for a companion.",
   "sites":[
     {"id":"pass_packer","kind":"npc","prop":"npc","wild":true,"race":"brin","name":"Ive, freight packer","x":-6,"z":410},
     {"id":"pass_factor","kind":"npc","prop":"npc","wild":true,"delta":true,"race":"oren","name":"Tavra, quay factor","x":-4,"z":485},
