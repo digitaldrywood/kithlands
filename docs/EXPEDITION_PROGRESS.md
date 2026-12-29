@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Feed the crew between fights · #346
+
+Cerys now offers [three stops along the Orchard road](proofs/expedition-deliveries-UdMYNImG/deliveries.webp) in the trial. The same Mint trio spent 6 gold without deliveries and 51 gold and three rations with deliveries. Both reached level 20 and returned from Orr after 19 fights with no downs. This compares two simulated journeys. The earlier [four fresh runs through the new crossings](proofs/expedition-fresh-_2ovf85d/runs.csv) took 75.7–86.0 simulated minutes per founder before adding Cerys. No unassisted human time is available. TestKitchenRunner, TestLeatPumpAndStall, TestHoistOrders, TestTrialBandBoundary, TestShiftKitchenTraining and TestMacTrialExclusion passed on the integrated build. The two old full-suite failures now have passing targeted reruns. The full suite has not passed on this revision. Browser arrival and reload and Mac headless hero creation, quest and reload passed.
+
 ## December 29 · Bring the company home at 15 · #346
 
 All nine homelands now have a [fourth contract](proofs/expedition-relief-C9GZjRfr/relief.webp) at company level 15. On the first clear a hero below the wear requirement can [fill the other slot now or keep a higher-level piece](proofs/expedition-relief-C9GZjRfr/relic.webp). Ten targeted tests passed, including 18 staged routes with named wearers, nine separate earned ladders from copies of the Mint party and 14 reward claims with reload. The original staged test equipped gear without assigning a wearer. Once equipped with their previous relics, the party finished the Mira route in 142.9 simulated seconds with 69% minimum health. These separate runs do not measure one founder’s journey. Mac headless and browser arrival and reload passed. TestShiftKitchenTraining still expected two menu choices on this build.

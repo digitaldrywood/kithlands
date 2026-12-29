@@ -96,6 +96,9 @@ func pierChoice(c *campaign, site, suffix string) {
 
 func replyPier(c *campaign, site, suffix string) {
 	c.t.Helper()
+	if c.f.Marks[kitchenRoute] != 0 && c.roles != nil && c.roles.matched != nil && os.Getenv("KITHLANDS_KITCHEN") != "" {
+		pilotKitchenStop(c, site)
+	}
 	card := c.v.Council
 	if card == nil {
 		c.fail("missing dialogue at " + site)

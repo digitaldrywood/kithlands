@@ -51,6 +51,24 @@
  "meter":"Water %d / %d · target %d","high":"The safety plug flies out at nine. The drum drains to zero.",
  "low":"The bleed cup needs three marks of water. Fill the drum first.",
  "wind":["Smoke blows west. Wet the thorns on the west side before you light the eastern brush.","Smoke blows east. Wet the brush on the east side before you light the western thorns."],
+ "runner":{
+   "item":"ration","price":54,"packed":45,"seconds":65,"menu":["road_loaf","road_pike"],
+   "lead":"Before the oven run, ask Cerys at the Shift kitchen about hot meals.",
+   "terms":"Cerys • I’ll meet you at the pay drum, warden’s board and Choir hoist. Pick bread for armour or pike for power at each stop. Feeds everyone for %d s.",
+   "hire":"Hire Cerys · All three meals for %dg",
+   "donate":"Hire Cerys · %dg and %d × %s",
+   "poor":"Bring gold or three spare trail rations for a discount.",
+   "receipt":"Cerys shoulders the hamper. Look for her at the pay drum, warden’s board and Choir hoist.",
+   "wait":"Your %s lasts %d more seconds. Come back hungry.",
+   "meal":"%s · Party %s · %d s",
+   "served":"%s for everyone · %d s.",
+   "finished":"Cerys folds the empty cloth and heads home.",
+   "stops":[
+    {"site":"toll_pier_coal_yard_drum","line":"Cerys • Mind the crab. Eat before you cross."},
+    {"site":"toll_pier_sow_vote","line":"Cerys • Smell that? Best eat the fish before the sow gets wind of us."},
+    {"site":"toll_pier_choir_hoist","line":"Cerys • I won’t take a lit stove down there. One plate before you go?"}
+   ]
+ },
  "next":"Myra needs a hand with the glass at Hoist House, northeast of here.",
  "posted":["The irrigation wheel turns. The kiln will have to wait. The growers serve pike at the Shift kitchen for 6 gold.","The kiln is running again. The pears will ripen late. The kitchen stocks sage compresses for 3 gold (First Aid 75)."],
  "wares":[{"item":"midsummer_pike","price":6},{"item":"sage_wrap","price":3}],

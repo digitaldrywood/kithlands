@@ -18,7 +18,8 @@ const (
 )
 
 type coalSpill struct {
-	Assay struct {
+	Runner kitchenRunner
+	Assay  struct {
 		forgeStock
 		Trade, Learn, Retry, Sold, Weigh string
 		Orders, Pans                     []string
@@ -162,6 +163,7 @@ func (f *fieldSession) shiftCard(c *councilCard, add func(string, string)) *coun
 				add(f.secondOrder(), fmt.Sprintf(d.Stock, f.material(second.Item).Name, second.Price))
 			}
 		}
+		f.offerRunner(c, add)
 		f.addProvisionOffers(coalStall, c, add)
 	}
 	add("leave", r.Leave)

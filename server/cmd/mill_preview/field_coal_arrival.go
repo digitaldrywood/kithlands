@@ -189,6 +189,9 @@ func (f *fieldSession) checkCoalArrival() error {
 			return fmt.Errorf("missing orchard supply %s", id)
 		}
 	}
+	if err := d.Spill.Runner.check(f); err != nil {
+		return err
+	}
 	if err := f.checkCoalAssay(); err != nil {
 		return err
 	}
@@ -366,6 +369,9 @@ func (f *fieldSession) coalBook(book []questDef) []questDef {
 					q.Coda = d.Spill.Next + " " + q.Coda
 				}
 				q.Coda += f.supperLead(true)
+				if len(d.Choir.Jobs) > 0 && !f.done("coal_lift") && f.Marks[kitchenRoute] == 0 {
+					q.Coda += " " + d.Spill.Runner.Lead
+				}
 				q.ReadyLine += " " + q.Coda
 			}
 			if k := f.Marks[coalFirst]; i == 2 && (k == 1 || k == 2) {
@@ -403,7 +409,7 @@ func (f *fieldSession) coalCurrent() (int, int) {
 	return -1, 0
 }
 
-func (f *fieldSession) coalCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+func (f *fieldSession) coalWorkCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.coal
 	c.Quest, c.Question = d.Coal.Name, site.Name
 	if f.sluiceCard(site.ID, c, add) || f.bowlCard(site.ID, c, add) {
@@ -480,6 +486,10 @@ func (f *fieldSession) coalCard(site fieldSite, c *councilCard, add func(string,
 func (f *fieldSession) coalReply(site, verb string) {
 	d := &f.secondToll.coal
 	f.detourHost = ""
+	if order, ok := strings.CutPrefix(verb, "basket:"); ok {
+		f.kitchenReply(site, order)
+		return
+	}
 	if strings.HasPrefix(verb, "sluice:") {
 		f.sluiceReply(site, verb)
 		return

@@ -97,27 +97,65 @@ func TestShiftKitchenTraining(t *testing.T) {
 	for _, job := range d.Jobs {
 		f.questItem("done:"+job.Quest.ID, 1)
 	}
-	w := r.Wares[1]
-	f.Gold = w.Price
 	f.warp(f.place(coalStall).point)
-	for _, n := range []int{6, 74, 75} {
-		f.saveTraining("First Aid", tradeTraining{Skill: n, Cap: 150})
-		use(t, f, coalStall)
-		card := f.tollCard()
-		if card == nil || len(card.Replies) != 2 {
-			t.Fatal("unavailable kitchen", f.Progress.Message)
+	dir := trialBandDir(t)
+	for _, trial := range []bool{false, true} {
+		if trial {
+			p := newReliefPilot(t, f, dir)
+			trialCheckpoint(p, dir)
+			f = p.f
 		}
-		note := fmt.Sprintf("%d/75", n)
-		if !strings.Contains(f.spillStep(j, 0).Line, note) || !strings.Contains(f.spillStep(j, 1).Line, note) || !strings.Contains(card.Clue, note) || (card.Replies[0].Label == fmt.Sprintf(r.Stash, w.Price)) != (n < 75) {
-			t.Fatal("misleading compress offer", n, card)
+		for _, n := range []int{6, 74, 75} {
+			f.saveTraining("First Aid", tradeTraining{Skill: n, Cap: 150})
+			for i, w := range r.Wares {
+				f.Marks[coalWater] = i + 1
+				f.Gold = w.Price
+				if trial {
+					f.Gold += r.Runner.Price
+				}
+				use(t, f, coalStall)
+				card := f.tollCard()
+				if card == nil {
+					t.Fatal("unavailable kitchen", f.Progress.Message)
+				}
+				labels := map[string]string{}
+				for _, reply := range card.Replies {
+					id := strings.TrimPrefix(reply.ID, "toll:"+coalStall+":")
+					if _, ok := labels[id]; ok {
+						t.Fatal("duplicate kitchen option", id)
+					}
+					labels[id] = reply.Label
+				}
+				if labels["leave"] != r.Leave || (labels["basket:hire"] != "") != trial {
+					t.Fatal("wrong kitchen services", labels)
+				}
+				for _, bundle := range f.provisionBundles(coalStall) {
+					if labels[bundle.action(f.Gold)] == "" {
+						t.Fatal("missing supplies", bundle, labels)
+					}
+				}
+				want := fmt.Sprintf(r.Offer, f.material(w.Item).Name, w.Price)
+				if i == 1 {
+					note := fmt.Sprintf("%d/75", n)
+					if !strings.Contains(f.spillStep(j, 0).Line, note) || !strings.Contains(f.spillStep(j, 1).Line, note) || !strings.Contains(card.Clue, note) {
+						t.Fatal("missing First Aid guidance", n, card.Clue)
+					}
+					if n < 75 {
+						want = fmt.Sprintf(r.Stash, w.Price)
+					}
+				} else if strings.Contains(card.Clue, "First Aid") {
+					t.Fatal("aid required for pike")
+				}
+				if labels["buy"] != want {
+					t.Fatal("wrong kitchen sale", n, w, labels)
+				}
+				stock, gold := f.count(w.Item), f.Gold
+				f.reply("reply:toll:" + coalStall + ":buy")
+				if f.count(w.Item) != stock+1 || f.Gold != gold-w.Price || f.Marks[kitchenRoute] != 0 {
+					t.Fatal("incorrect sale", w, f.Progress.Message)
+				}
+			}
 		}
-		f.reply("reply:toll:" + coalStall + ":leave")
-	}
-	f.Marks[coalWater] = 1
-	use(t, f, coalStall)
-	card := f.tollCard()
-	if card == nil || strings.Contains(card.Clue, "First Aid") {
-		t.Fatal("aid required for pike")
 	}
 }
 

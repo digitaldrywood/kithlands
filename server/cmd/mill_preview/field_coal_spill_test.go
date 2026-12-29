@@ -63,6 +63,7 @@ func pilotSpill(p *pilgrimage, tool, water int) {
 	if c.f.Marks[coalWater] != water || c.f.Marks[coalTool] != tool {
 		c.fail("lost decision")
 	}
+	pilotKitchenHire(c)
 	w := d.Spill.Wares[water-1]
 	old, gold := c.f.count(w.Item), c.f.Gold
 	pierChoice(c, coalStall, ":buy")
