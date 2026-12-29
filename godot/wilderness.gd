@@ -369,7 +369,7 @@ func _station(site: Dictionary) -> void:
 			"prop": site.prop,
 			"x": site.x,
 			"z": site.z - 0.87,
-			"model": "Trader" if site.kind == "merchant" else "Warden"
+			"model": site.get("model", "Trader" if site.kind == "merchant" else "Warden")
 		}
 		residents.populate(site.race, [actor], [])
 		if site.kind == "merchant":

@@ -66,6 +66,10 @@ Finish Grain or Iron in Kingfisher Weir. Click a signal ring once or use F nearb
 
 After Fenn helps Pip, find Ansel on the second pier south of the Old Mill at level 3 or later. Compare the second bite at the millrace and Pilgrim’s Crossing. Cinn will help you pick one bank for a nursery. Look for three glass tubes beside the water. They catch one bad pull per cast there.
 
+## Hear Kell’s appeal
+
+After Vara settles Tor’s appeal, visit Anet at Starfall hospice at level 9. Hear Kell and Hett before you let Orr read the record. Watch for the moment he stops describing what he saw and starts speaking for someone else. In Saltglass, interrupt or fully dodge the Deputy’s Molten seal to use what you learned.
+
 ## Rescue the Cinder Yard crew
 
 After Kest settles the tariff with Sen, talk to Tobel in Cinder Yard at level 6 or later. Work out which fares apply to the rescue, then lower the workers with seventeen turns of line. The crew can help divide later deliveries so you face one guard at a time and still bring both supplies.

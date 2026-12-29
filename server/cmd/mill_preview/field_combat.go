@@ -1372,6 +1372,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				if dodged&(1<<j) != 0 && f.Progress.HP[j] > 0 {
 					f.carvingOpening(e, cast, "dodge")
 					f.answerGuardian(e, cast, "dodge")
+					f.courtObjection(e, cast)
 					break
 				}
 			}
@@ -1545,6 +1546,7 @@ func (f *fieldSession) stopCast(e *foeState) string {
 		}
 		f.carvingOpening(e, e.Cast, "interrupt")
 		f.answerGuardian(e, e.Cast, "interrupt")
+		f.courtObjection(e, e.Cast)
 	}
 	e.endWindup()
 	return stopped

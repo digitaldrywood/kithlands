@@ -1,0 +1,43 @@
+{
+  "objection":"wild","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"toll_pier_hearing_cot","name":"Hett, night nurse","kind":"toll","prop":"npc","model":"Hermit","race":"vara","x":9,"z":397,"wild":true},
+    {"id":"toll_pier_hearing_bench","name":"Kell, former copyist","kind":"toll","prop":"npc","model":"Weaver","race":"vara","x":-12,"z":410,"wild":true},
+    {"id":"toll_pier_hearing_clerk","name":"Reeve Orr, pension clerk","kind":"toll","prop":"npc","model":"Warden","race":"vara","x":-4,"z":405.5,"wild":true}
+  ],
+  "quest":{
+    "id":"winter_objection","npc":"load_steward","name":"A thumb on the glass","level":9,"icon":"charm","xp":84,
+    "description":"Anet • Kell hasn’t spoken since the fire at the copy house. He writes on a pane of glass. This morning a clerk brought me three pages of his testimony. It takes Kell all day to write a sentence. Will you sit in for Tor’s court while we read it back?",
+    "readyLine":"Kell asked for his glass back. He’s written a list of everybody who helped him after the fire. Look how small the letters get at the bottom. He wanted us all on one pane.",
+    "returnNote":"Tell Anet at Starfall hospice who spoke for Kell.",
+    "benefit":"Court objection · Interrupt or fully dodge Molten seal to stun the Saltglass deputy for an extra 2.5 seconds once per fight.",
+    "coda":"The hospice keeps a clean pane by every bed. The witness gets the last word."
+  },
+  "lead":"Anet needs an interpreter at Starfall hospice in Cloudbreak. She’s got a witness who writes on glass.",
+  "opening":[
+    {"task":"Show Reeve Orr the public ruling in Starfall.","line":"“I want a case I can cite. Did the deckhand give the court leave to use his name?”","choices":["Cite Jory’s published case","Break the seal to show his name"],"retry":"Tess put Jory’s ruling on every pilot buoy. There’s no seal to break."},
+    {"task":"Teach Reeve Orr the boat school drill in Starfall.","line":"“If I can’t use the deckhand’s name, how do I know what the captain meant by ‘let go’?”","choices":["Unseal the deckhand’s name","Demonstrate the school’s anchor drill"],"correct":1,"retry":"Those names are sealed. The boat school can teach the order without them."}
+  ],
+  "witnesses":[
+    {"site":"toll_pier_hearing_cot","task":"Hear Hett northeast of the hospice.","line":"“Orr brought me a pension form. I held it against the window so Kell could read the little print. He tapped once, here.” Hett points to the box marked NAME.","choices":["What did he write?","So he gave up the pension?"],"retry":"“He’s never asked me to answer for him. Ask what I saw.”"},
+    {"site":"toll_pier_hearing_bench","task":"Ask Kell at the southwest bench how he signs.","line":"Kell breathes on a pane and writes KELL. He pushes the glass across, one finger resting against the last letter. The rest of the pane is clear.","choices":["Copy the whole page as his statement","Read back the name and wait"],"correct":1,"retry":"He wipes your copy clean. Give him a chance to say where his words end."}
+  ],
+  "record":["Hett saw a single name. She heard the rest from Orr.","Kell underlines his name. He turns the pane over and writes STOP."],
+  "hear":[
+    {"task":"Return to Orr. Object only when he speaks for someone else.","line":"“I asked for a name. The nurse held my paper to the light. I saw Kell write his name on the glass.” Orr pauses. “May I go on?”","choices":["Object to the account","Let his own account stand"],"correct":1,"retry":"Orr can describe what he saw. Wait until he claims to know what Kell wanted."},
+    {"task":"Listen for a claim that goes beyond the glass.","line":"“Then he pressed his thumb below the last letter. By that, he agreed to pay for the fire out of his pension. I filled in the usual terms.”","choices":["Object before Orr enters the terms","Let him finish the pension order"],"retry":"Kell signs only his own name. Ask him for the pane again before you let Orr carry on."},
+    {"task":"Choose whose evidence will go in the public record.","line":"Orr crosses out the charge. “I’ll have to account for those three pages.” Hett offers to sign what she saw. Kell holds up his pane and nods. Either will stand up in court.","choices":["Call Hett and keep Kell’s pane private","Let Kell enter his own correction"]}
+  ],
+  "recess":"Orr adjourns. Return to Kell at the southwest bench.",
+  "recall":{"line":"Kell holds the glass up to the light. He writes a single word on the back and waits for you to turn it over.","task":"Read Kell’s correction aloud before resuming.","choices":["Read STOP back to him"]},
+  "result":["Hett signs as a witness. Kell keeps the glass. His pension is safe.","Kell files one word in his own hand. STOP. Orr puts the pension order aside."],
+  "news":["Hett sits in on every reading now. She makes them turn the paper over before they ask for a name.","There’s a little red STOP on each pane. Kell paints them himself."],
+  "leave":"Leave the hearing",
+  "wait":"Hear Anet’s case at Starfall hospice after filing the Vale appeal in Tor’s court.",
+  "before":"At the Bottom Stair, interrupt Molten seal or get everyone clear for an extra 2.5s stun.",
+  "bench":"toll_pier_hearing_clerk",
+  "first":"Hear Hett in the northeast and Kell in the southwest, in either order.",
+  "warning":"Court objection · Interrupt or dodge as a group for +2.5s stun.",
+  "openingLine":["Hett’s objection · +2.5s stun","Kell’s stop · +2.5s stun"],
+  "target":"dive_notary","stun":2.5
+}

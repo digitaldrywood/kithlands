@@ -160,6 +160,9 @@ func (f *fieldSession) diveStep(j diveJob, n int) diveStep {
 			s.Task = d.Decisions[k-1] + " · " + s.Task
 		}
 	}
+	if o := &f.secondToll.pier.objection; s.Enemy != "" && s.Enemy == o.Target && f.done(o.Quest.ID) {
+		s.Task += " " + o.Before
+	}
 	if s.Haul && f.Marks[saltWeight] == 1 {
 		s.Cost--
 	}

@@ -59,6 +59,12 @@ func (a *appealDef) ruling(f *fieldSession, s fieldSite, use bool) string {
 	v := a.view(f)
 	if use && v.Seal > 0 && v.Seal <= len(a.Lines) {
 		f.Progress.Message = a.Lines[v.Seal-1]
+		o := &f.secondToll.pier.objection
+		if f.done(o.Quest.ID) {
+			f.Progress.Message = o.News[f.objectionVoice()]
+		} else {
+			f.Progress.Message += " " + o.Lead
+		}
 	}
 	return a.Read
 }
@@ -88,7 +94,7 @@ func (a *appealDef) task(f *fieldSession, requested string) jobStep {
 	default:
 		m = f.jobFinish(&a.homelandJob, a.Host)
 		if v.Seal > 0 && v.Seal <= len(a.Lines) {
-			m.Line += " " + a.Lines[v.Seal-1]
+			m.Line += " " + a.Lines[v.Seal-1] + " " + f.secondToll.pier.objection.Lead
 		}
 	}
 	return m

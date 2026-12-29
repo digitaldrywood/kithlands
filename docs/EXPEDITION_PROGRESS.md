@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Z02.29 · A thumb on the glass
+
+After H07.09, Vara’s public or sealed appeal decides how to challenge a false record. A correct objection earns 84 XP and a once-per-fight extension to the Deputy’s stun on a clean dodge or interrupt. The two fresh runs through the hearing passed with KITHLANDS_SIDE=1. The hearing took 40.5 simulated seconds with Vara leading and 47.9 with Vara recruited, including a recess. Separate continuations reached level 12 at 2,366.1 and 2,482.4 simulated seconds. No wipes, two downs on the second route. [Orr, Kell and Anet](proofs/expedition-hearing-TNuE4opd/hearing.webp). Planning inventory is 366 of 657 briefs, not an estimate of campaign completion.
+
 ## December 28 · Hob’s linen and project names
 
 After repairing Hob’s bag, weavers can buy replacement flax linen for 10 gold. The project preview shows the recipe name and set separately. All twelve projects keep their recipe name on new items. Existing named equipment remains intact. The private TR03.B replay completed the merchant and tailor routes in 231.7 and 262.1 simulated seconds with net gains of 43 and 51 gold. Project fitting, prices, compatibility and both repairs passed. [Hob’s counter](proofs/expedition-restock-HzB3F3XK/restock.webp).

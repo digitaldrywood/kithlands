@@ -120,6 +120,7 @@ Nim, the flood pilot at Sailcloth Quay, offers and closes the first three jobs. 
 | Z02.26 winter_invoice | Level 10 after .25 | Catch the duplicate charge and give the stall to a seed merchant or an herb supplier. | 68 XP, 13 gold and a permanent supplier |
 | Z02.27 winter_handrail | Level 8 after .16 | Run a guide rope to the choir or drivers. Wind back to the last pin if you run out. | 78 XP, 9 gold and two rations or bandages |
 | Z02.28 winter_rig | Level 6 after H05.06 | Correct the fare under Sen’s tariff and bring down four workers on a single brake. Return to Sen with news of Joss. | 48 XP, 0 gold, split-load tactic for remaining .14–17 deliveries |
+| Z02.29 winter_objection | Level 9 after H07.09 | Uphold the public or sealed appeal in a pension dispute. Hear both witnesses, challenge Orr’s claim and give Kell or Hett the public record. | 84 XP, 0 gold, a once-per-fight counter to the Deputy of Seals in Z03.08 |
 
 TestWinterBoat covers both banks and expired attempts. With KITHLANDS_TERN=1 and KITHLANDS_SIDE=1, TestPilotWinterBoat follows Alden and TestPilotTernHealer follows Mira from creation. Voice recording, mid-task abandonment review and unassisted timing remain open.
 

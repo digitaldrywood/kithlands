@@ -426,7 +426,7 @@ func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 		if site.id == "assay_tav":
 			locals.back().tav = true
 		if site.get("kind") == "merchant" or (
-			site.get("kind") in ["detour", "shift", "wild", "story", "aid", "testimony", "apiary", "side", "flue", "swarm", "quorum", "lift", "choir", "wage"] and site.get("prop") == "npc"
+			site.get("kind") in ["detour", "shift", "wild", "story", "aid", "testimony", "apiary", "side", "flue", "swarm", "quorum", "lift", "choir", "wage", "toll"] and site.get("prop") == "npc"
 		):
 			locals.back().talk_site = site.id
 		if site.get("kind", "") == "aid":

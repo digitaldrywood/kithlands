@@ -385,7 +385,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		case site.storyHost():
 			f.storyHosts = append(f.storyHosts, site)
 			f.residents = append(f.residents, site.point)
-		case site.Prop == "npc" && (site.Kind == "wild" || site.Kind == "merchant"):
+		case site.Prop == "npc" && (site.Kind == "wild" || site.Kind == "merchant" || site.Kind == "toll"):
 			f.residents = append(f.residents, site.add(point{Z: wildernessResidentOffsetZ}))
 		case site.Kind == "npc" || site.Kind == "merchant":
 			f.residents = append(f.residents, site.point)
@@ -1557,6 +1557,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 					break
 				}
 			}
+		}
+		if liveBlast(&e) && f.canObject(&e, e.Cast) {
+			e.CastWarning = f.secondToll.pier.objection.Warning + " " + e.CastWarning
 		}
 		frame.Enemies = append(frame.Enemies, e.fieldEnemy)
 		frame.Combat = frame.Combat || e.Chasing
