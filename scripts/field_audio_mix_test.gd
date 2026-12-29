@@ -200,6 +200,43 @@ func _signatures(fx: Feedback) -> void:
 	camera.free()
 
 
+func _check_preparation() -> void:
+	var fx := Feedback.new()
+	root.add_child(fx)
+	var quarry := {"id": "mint_cutlet", "kind": "goblin", "hp": 20}
+	var patrol := {"id": "rowan_goblin", "kind": "goblin", "variant": "regional", "hp": 20}
+	var foes := {"quarry": quarry, "patrol": patrol}
+	for i in 3:
+		await fx._scout_combat(foes, "")
+	_check(fx._portraits.size() == 2 and fx._danger_ready, "Nearby portrait sheets and warning ring")
+	_check(fx.sounds.is_empty() and fx.voices == 0, "Preparation started audio")
+	var expected := {}
+	for cue in Feedback.WARNING_VOICES:
+		expected[cue] = fx._warning_voice(cue).data
+	await fx._scout_combat(foes, "")
+	_check(fx._partial_cues.size() == 1 and fx.sounds.is_empty(), "First preparation slice")
+	var first: String = Feedback.WARNING_VOICES[0]
+	var ready := fx._warning_voice(first)
+	fx.sounds["warning_" + first] = ready
+	for i in 1 + 10 * (Feedback.WARNING_VOICES.size() - 1):
+		await fx._scout_combat(foes, "")
+	_check(fx.sounds["warning_" + first] == ready, "Immediate cue was regenerated")
+	for cue in Feedback.WARNING_VOICES:
+		var wave: AudioStreamWAV = fx.sounds.get("warning_" + cue)
+		_check(wave and wave.data == expected[cue] and wave.mix_rate == 16000, "Changed warning " + cue)
+	_check(fx._partial_cues.is_empty() and fx.voices == 0, "Preparation left a partial or audible voice")
+	fx.free()
+	var closing := Feedback.new()
+	root.add_child(closing)
+	closing._scout_combat(foes, "")
+	closing.silence()
+	await process_frame
+	await process_frame
+	await process_frame
+	_check(not closing._danger_ready and not closing._preparing, "Shutdown continued preparing")
+	closing.free()
+
+
 func _warnings(fx: Feedback) -> void:
 	var camera := Camera3D.new()
 	root.add_child(camera)
@@ -281,6 +318,7 @@ func _warnings(fx: Feedback) -> void:
 
 
 func _run() -> void:
+	await _check_preparation()
 	for bus in ["Effects", "Ambience", "Music"]:
 		var capture := AudioEffectCapture.new()
 		capture.buffer_length = 2.

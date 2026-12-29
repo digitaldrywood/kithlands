@@ -183,6 +183,12 @@ var windups := {}
 var voices := 0
 var scenery_at := 0
 var variation := RandomNumberGenerator.new()
+const WARNING_VOICES := ["rockfall", "bolt", "scatter", "hoist", "briar_fire", "echo", "rigging_echo"]
+var _preparing := false
+var _cue_index := 0
+var _partial_cues := {}
+var _danger_ready := false
+var _portraits := {}
 var _closing := false
 var _songbird: AudioStreamPlayer
 var _whistles := {}
@@ -311,7 +317,7 @@ func observe(data: Dictionary, zone: String, weather: int) -> void:
 func _warn(cue: String, at: Vector2) -> void:
 	var before := voices
 	match cue:
-		"bolt", "scatter", "hoist", "rockfall", "briar_fire", "echo", "rigging_echo":
+		_ when cue in WARNING_VOICES:
 			var key := "warning_" + cue
 			if not sounds.has(key):
 				sounds[key] = _warning_voice(cue)
@@ -332,17 +338,19 @@ func _warn(cue: String, at: Vector2) -> void:
 		score.warning_time = .42
 
 
-func _warning_voice(cue: String) -> AudioStreamWAV:
-	var wave := AudioStreamWAV.new()
-	wave.mix_rate = 16000
-	wave.format = AudioStreamWAV.FORMAT_16_BITS
-	var data := PackedByteArray()
-	data.resize(19200)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 9173
-	var rumble := 0.
-	for i in 9600:
-		var t := float(i) / wave.mix_rate
+func _warning_voice(cue: String, count := 9600) -> AudioStreamWAV:
+	var partial: Dictionary = _partial_cues.get(cue, {})
+	var data: PackedByteArray = partial.get("data", PackedByteArray())
+	var rng: RandomNumberGenerator = partial.get("rng")
+	if not rng:
+		rng = RandomNumberGenerator.new()
+		rng.seed = 9173
+		data.resize(19200)
+	var rumble: float = partial.get("rumble", 0.)
+	var start: int = partial.get("start", 0)
+	var end := mini(9600, start + count)
+	for i in range(start, end):
+		var t := float(i) / 16000.
 		var noise := rng.randf_range(-1., 1.)
 		rumble = lerpf(rumble, noise, .13)
 		var tone := 0.
@@ -374,6 +382,13 @@ func _warning_voice(cue: String) -> AudioStreamWAV:
 				tone = (sin(phase) + .47 * sin(phase * 2.)) * exp(-8. * beat)
 		var envelope := smoothstep(0., .005, t) * (1. - smoothstep(.45, .6, t))
 		data.encode_s16(i * 2, roundi(tanh(tone) * envelope * 24800.))
+	if end < 9600:
+		_partial_cues[cue] = {"data": data, "start": end, "rng": rng, "rumble": rumble}
+		return null
+	_partial_cues.erase(cue)
+	var wave := AudioStreamWAV.new()
+	wave.mix_rate = 16000
+	wave.format = AudioStreamWAV.FORMAT_16_BITS
 	wave.data = data
 	return wave
 
@@ -919,6 +934,11 @@ func _prepare_trail() -> void:
 # same Shader resources used during play without creating actors or hits.
 func warm_combat(sky: Environment, actors: Dictionary, reef: bool, bosses: bool, snow: bool, nearby: Dictionary, snapshot: Dictionary) -> void:
 	if not OS.has_feature("web"):
+		if (
+			OS.has_feature("macos") and not _preparing and not _closing
+			and not snapshot.combat and nearby and not get_viewport().disable_3d
+		):
+			_scout_combat(nearby, snapshot.get("contract_id", ""))
 		if OS.has_feature("android"):
 			_warm_resume_sigil(sky, nearby, snapshot.get("combat", false))
 		return
@@ -928,6 +948,42 @@ func warm_combat(sky: Environment, actors: Dictionary, reef: bool, bosses: bool,
 		return
 	_prepare_trail()
 	_stage_combat(sky, actors, reef, needed)
+
+
+func _scout_combat(nearby: Dictionary, contract: String) -> void:
+	const Portrait := preload("res://quarry_portrait.gd")
+	var sheet := ""
+	if _danger_ready and _portraits.size() < 2:
+		for foe in nearby.values():
+			if foe.hp <= 0 or Portrait.homeland_slot(foe, contract) >= 0:
+				continue
+			var family := "patrol" if Portrait.patrol_slot(foe) >= 0 else "quarry"
+			if not _portraits.has(family):
+				sheet = family
+				break
+	if _danger_ready and not sheet and (_cue_index == WARNING_VOICES.size() or muted):
+		return
+	_preparing = true
+	var tree := get_tree()
+	await tree.process_frame
+	await tree.process_frame
+	_preparing = false
+	if _closing or not is_inside_tree() or get_viewport().disable_3d:
+		return
+	if not _danger_ready:
+		_danger_ready = true
+		preload("res://danger.gdshader").get_rid()
+	elif sheet:
+		_portraits[sheet] = Portrait.patrol_sheet if sheet == "patrol" else Portrait.quarry_sheet
+	elif not muted:
+		var cue: String = WARNING_VOICES[_cue_index]
+		var id := "warning_" + cue
+		if not sounds.has(id):
+			var voice := _warning_voice(cue, 960)
+			if not voice:
+				return
+			sounds[id] = voice
+		_cue_index += 1
 
 
 func _warm_resume_sigil(sky: Environment, nearby: Dictionary, combat: bool) -> void:

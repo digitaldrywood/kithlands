@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Mac · First combat warning
+
+The native Mac path prepares the warning ring, portrait and audio over separate approach frames. Two headless comparisons took 26.36 and 26.80 ms of CPU work at first contact, previously 44.58 and 33.76 ms. Later spikes reached 49.68 ms. The seven warning clips matched byte for byte. The headless mix and patrol portrait suites passed, as did browser arrival and reload. This does not establish live Mac frame rate.
+
 ## December 29 · Orchard · A reason to close on the Oil Thief
 
 In the private trial, stop the torch before release to recover amber from the body. Releasing the torch destroys it even after retreat. The [lamp conversation](proofs/expedition-amberlens-piWvyDgG/amberlens.webp) reflects either outcome. TestOilThiefSolo, TestThiefLensEligibility and TestEarnedThiefLens passed, including the earned trio’s idle, close and Rook handoff routes. The earned comparison took 13.8 seconds with 211 incoming damage when idle, 6.1 seconds when closing and 3.6 seconds with a handoff. Both active attempts avoided damage. This measures one fight only.
