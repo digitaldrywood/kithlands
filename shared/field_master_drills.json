@@ -228,7 +228,7 @@
         "xp": 85,
         "gold": 32,
         "partyGuide": "Frostblade · The Mirrormere",
-        "description": "Tor • See those two by the reed flags? That’s my sister’s boy and his sweetheart. He’s taken her out to teach her to skate, and now the wolves have come out to watch. Meet the first one head on. The grey’s a different matter. Give that one room to slide, then catch her while she’s scrabbling for a foothold. If you’ve got company, ask them to leave the stunning to you.",
+        "description": "Tor • See those two by the reed flags? That’s my sister’s boy and his sweetheart. He’s taken her out to teach her to skate, and now the wolves have come out to watch. Meet the first one head on. The grey’s a different matter. Give that one room to slide, then catch her while she’s scrabbling for a foothold. Tell your friends to give you room. You’ll need to land both blows yourself.",
         "objective": "Stop both wolves on the Mirrormere.",
         "returnNote": "Return to Tor in Whispering Hollow.",
         "readyLine": "She had to carry him up the bank. He’ll never hear the end of it. Here, try honing your edge with this blue stuff. Takes a little of the bite out of the blade, but the cold goes right down to the bone.",
@@ -239,16 +239,24 @@
         {
           "id": "reed_fang",
           "site": "drill_reeds",
-          "hint": "In a party, take Daze off the tank’s orders. Close on the reed runner. Use {skill} during Short rush and defeat it.",
+          "move": "Close to melee range",
+          "cue": "Strike now · {skill}",
+          "prepare": "Dodge · Wait for the next rush",
+          "hold": "Finishing {skill}",
+          "hint": "Close on the reed runner. Use {skill} during Short rush and defeat it. Save Daze for emergencies.",
           "success": "The runner’s paws freeze fast. Finish it.",
           "retry": "Tor • Go straight at him. Strike when the first ring appears."
         },
         {
           "id": "slip_fang",
           "site": "drill_slip",
+          "move": "Get everyone out of the ring",
+          "hold": "Stay clear · Wait for the stumble",
+          "cue": "Strike now · {skill}",
+          "prepare": "Wait for the next slide",
           "hint": "Dodge Long slide with the whole party. Land {skill} during the stumble, then defeat Grey skate.",
           "success": "The grey’s stuck fast. Finish the fight.",
-          "retry": "Tor • Keep Daze off your tank’s orders. Get everyone clear of the ring. Turn and strike while the grey is still on the ice."
+          "retry": "Tor • Give her room to slide. Get everyone clear of the ring, then turn and strike before she’s back on her feet."
         }
       ]
     },

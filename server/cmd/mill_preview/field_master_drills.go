@@ -81,6 +81,12 @@ func (f *fieldSession) initMasterDrills(dir string) error {
 		if d.Class == "" || f.drills[d.Class] != nil || q.ID == "" || q.Level != 20 || q.Goal != len(d.Steps) || q.Goal != 2 || q.XP <= 0 || q.Benefit == "" || d.Skill == "" || d.Name == "" || d.Original == "" || d.Description == "" || d.Percent <= 0 && d.Class != "chain" || (d.Class == "ward" || d.Class == "frost" || d.Class == "leech" || d.Class == "anchor") && (d.Percent >= 100 || d.Seconds <= 0) || f.place(q.NPC).Kind != "npc" || !slices.ContainsFunc(f.heroes, func(h fieldHero) bool { return slices.Contains(h.Paths, d.Class) }) {
 			return fmt.Errorf("invalid master drill %q", q.ID)
 		}
+		if d.Class == "frost" {
+			first, second := d.Steps[0], d.Steps[1]
+			if slices.Contains([]string{first.Move, first.Cue, first.Hold, first.Prepare, second.Move, second.Cue, second.Hold, second.Prepare}, "") {
+				return fmt.Errorf("invalid skate drill %q", q.ID)
+			}
+		}
 		if d.Class == "chain" || d.Class == "flame" {
 			first, second := d.Steps[0], d.Steps[1]
 			if first.Window <= 0 || second.Window <= 0 || slices.Contains([]string{first.Cue, second.Cue, second.Move, second.Hold, second.Prepare}, "") {
@@ -330,9 +336,51 @@ func (f *fieldSession) rangedDrillCue(d *masterDrill, e *foeState, skills []fiel
 	return ""
 }
 
+func (f *fieldSession) practiceRush(e *foeState) bool {
+	d := f.drillTargets[e.ID]
+	if d == nil || d.Class != "frost" {
+		return false
+	}
+	q, i := f.drillQuest(d)
+	return i >= 0 && i == f.Leader && f.Progress.HP[i] > 0 && e.Drill != q.ID && e.ID == d.Steps[f.Marks[q.Event]].ID
+}
+
+func (f *fieldSession) frostDrillCue(d *masterDrill, n int, e *foeState, skills []fieldSkill, remaining float64) string {
+	step := d.Steps[n]
+	if n == 1 && liveBlast(e) {
+		for i := range f.Progress.Size {
+			if f.insideImpact(i, point{e.AOEX, e.AOEZ}, e.Radius) {
+				return step.Move
+			}
+		}
+		return step.Hold
+	}
+	for j := range skills {
+		skill := &skills[j]
+		if skill.ID != d.Skill {
+			continue
+		}
+		line := step.Cue
+		switch {
+		case f.CastID == skill.ID && f.CastTarget == e.ID && f.Casting.Remaining > 0:
+			line = d.Steps[0].Hold
+		case skill.Duration+skill.Remaining+combatStep > remaining+impactTolerance:
+			line = step.Prepare
+		case skill.Approach != "":
+			line = d.Steps[0].Move
+		case skill.Reason != "":
+			return skill.Reason
+		default:
+			skill.Counter = true
+		}
+		return strings.ReplaceAll(line, "{skill}", skill.Name)
+	}
+	return ""
+}
+
 func (f *fieldSession) drillCounter(frame *fieldFrame) bool {
 	d := f.drillTargets[frame.Target]
-	if d == nil || d.Class != "ward" && d.Class != "leech" && d.Class != "flame" && d.Class != "chain" {
+	if d == nil || d.Class != "ward" && d.Class != "leech" && d.Class != "flame" && d.Class != "chain" && d.Class != "frost" {
 		return false
 	}
 	q, i := f.drillQuest(d)
@@ -345,10 +393,17 @@ func (f *fieldSession) drillCounter(frame *fieldFrame) bool {
 		return false
 	}
 	e := f.foe(frame.Target)
-	if e == nil || !liveBlast(e) || e.Drill == q.ID {
+	if e == nil || e.Drill == q.ID {
 		return false
 	}
-	if e.Remaining <= combatStep+impactTolerance {
+	remaining := e.Remaining
+	if !liveBlast(e) {
+		if d.Class != "frost" || n != 1 || e.Drill != "slip:"+q.ID || e.Stun <= 0 || f.Cooldowns[q.Event+":slip"] <= 0 {
+			return false
+		}
+		remaining = min(e.Stun, f.Cooldowns[q.Event+":slip"])
+	}
+	if remaining <= combatStep+impactTolerance {
 		return true
 	}
 	target := slices.IndexFunc(frame.Enemies, func(v fieldEnemy) bool { return v.ID == step.ID })
@@ -356,6 +411,9 @@ func (f *fieldSession) drillCounter(frame *fieldFrame) bool {
 		return false
 	}
 	switch d.Class {
+	case "frost":
+		frame.Enemies[target].DrillHint = f.frostDrillCue(d, n, e, frame.Skills, remaining)
+		return true
 	case "flame", "chain":
 		if n != 1 {
 			return false

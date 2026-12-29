@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · CL07.3 · let Frostblade take the opening
+
+A companion saves Daze during the practice rush unless someone would otherwise die. Manual interrupts remain available. During a stumble, the [target panel](proofs/expedition-skate-DI3wv6ve/windows.webp) shows when to close and strike alongside the remaining time. Verified the browser prompts and headless Godot script checks. TestEarnedSkate on an earned Kest career passed with default Auto settings in 46.8 simulated seconds with a 99% health floor and solo in 73.2 seconds at 54%. The party result leaves an open difficulty question. TestFrostDrillDaze, TestMasterSkate, TestMasterBlueIce, TestStunFrames and TestMasterDrillTrio passed. Private level 20 only.
+
 ## December 29 · CL05.3 and CL06.3 · calling the shot
 
 The Auto tank now gives the trainee room to draw the hound clear of grain. Ranged practice shows when to shoot, back away or hold a cast. Verified [four targeting prompts](proofs/expedition-ash-Q0JkU0ST/casts.webp) in the browser. TestEarnedAsh and TestEarnedScouts passed solo and with Auto companions on earned careers. Kest needed a ration solo and survived with a 45% health floor. The class trio replays, wound tests and recipe prompts passed alongside them. Both lessons are private level 20 content.

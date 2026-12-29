@@ -260,7 +260,7 @@ func TestEarnedAsh(t *testing.T) {
 	if src == "" {
 		t.Skip("requires earned trio Coal Orchard save")
 	}
-	earnedRangedDrill(t, filepath.Join(src, "trio", "roof.json"), "rook", "flame", runAsh)
+	earnedStrikerDrill(t, filepath.Join(src, "trio", "roof.json"), "rook", "flame", runAsh)
 }
 
 func TestEarnedScouts(t *testing.T) {
@@ -268,10 +268,18 @@ func TestEarnedScouts(t *testing.T) {
 	if src == "" {
 		t.Skip("requires iron-haven.json from TestEarnedIronboundShelf")
 	}
-	earnedRangedDrill(t, src, "kest", "chain", runScouts)
+	earnedStrikerDrill(t, src, "kest", "chain", runScouts)
 }
 
-func earnedRangedDrill(t *testing.T, src, hero, class string, pilot func(*campaign, func(string))) {
+func TestEarnedSkate(t *testing.T) {
+	src := os.Getenv("KITHLANDS_IRONBOUND_HAVEN")
+	if src == "" {
+		t.Skip("requires iron-haven.json from TestEarnedIronboundShelf")
+	}
+	earnedStrikerDrill(t, src, "kest", "frost", runSkate)
+}
+
+func earnedStrikerDrill(t *testing.T, src, hero, class string, pilot func(*campaign, func(string))) {
 	t.Helper()
 	dir := trialBandDir(t)
 	for _, variant := range []string{"solo", "trio"} {
@@ -282,6 +290,9 @@ func earnedRangedDrill(t *testing.T, src, hero, class string, pilot func(*campai
 				c.fail("expected earned " + hero)
 			}
 			recallDrillPilot(c)
+			if c.f.hero(hero).ClassID != class {
+				c.turn("class:" + hero + ":" + class)
+			}
 			if variant == "solo" {
 				c.turn("class:mira:chain")
 				c.turn("class:alden:chain")
@@ -314,9 +325,18 @@ func earnedRangedDrill(t *testing.T, src, hero, class string, pilot func(*campai
 				if v == nil || v.Chosen != (n != 1) || v.Active != active || v.Switch == "" || v.Effect != d.Description {
 					c.fail("invalid selection")
 				}
-				skill := f.ability(f.tacticSkill(d.Skill))
+				skill := f.trainedSkill(f.ability(f.tacticSkill(d.Skill)))
 				reach := f.tacticSkill(d.Skill).Range
-				if active {
+				if class == "frost" {
+					reach = f.attackReach(f.Leader)
+					duration := f.rules.Traits["frost"].Seconds + f.talent(f.Leader, "freeze")
+					if active {
+						duration += .8
+					}
+					if f.freezeDuration(f.Leader, false) != duration {
+						c.fail("lost freeze duration")
+					}
+				} else if active {
 					reach = d.Range
 				}
 				if skill.Range != reach || skill.Owner != f.Leader || (skill.Name == d.Name) != active || skill.AOE != (class == "chain" && variant == "trio" && !active) {
@@ -334,6 +354,8 @@ func earnedRangedDrill(t *testing.T, src, hero, class string, pilot func(*campai
 			want := amounts[1]
 			if variant == "trio" && class == "flame" {
 				want = (want*120 + 50) / 100
+			} else if variant == "trio" && class == "frost" {
+				want = (want*80 + 50) / 100
 			}
 			if want <= 0 || amounts[0] != want || amounts[2] != want {
 				t.Fatalf("wrong damage %v", amounts)

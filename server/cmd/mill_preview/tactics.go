@@ -365,6 +365,12 @@ func (f *fieldSession) interruptTarget(i int, focus *foeState, skill fieldSkill,
 				priority = max(priority, covered)
 			}
 		}
+		if priority < lethal && f.practiceRush(e) {
+			if focus == e {
+				focus = nil
+			}
+			continue
+		}
 		if priority > bestPriority || priority == bestPriority && best != nil && e.Remaining < best.Remaining {
 			best, bestPriority = e, priority
 		}
