@@ -63,7 +63,10 @@ func (f *fieldSession) initPinesReturn(dir string) error {
 	h.tick = h.wind
 	h.resolve = h.sweep
 	h.guide = h.marker
-	return f.addHomelandElite(d.Home, a.Previous, &h.homelandElite)
+	if err := f.addHomelandElite(d.Home, a.Previous, &h.homelandElite); err != nil {
+		return err
+	}
+	return f.initRoostExchange(dir, a.ID, a.Book.Site)
 }
 func (a *parcelDef) view(f *fieldSession) parcelView {
 	v := parcelView{Step: f.Marks[a.ID], Order: min(2, max(0, f.Marks[a.Book.Site])), Rule: min(2, max(1, f.Marks["lift_tariff"])), Open: f.done(a.ID)}

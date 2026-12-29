@@ -8,6 +8,8 @@ const CREAM := "fff3ca"
 const PINE := "855137"
 const CLEATS := ["side_ray_west","side_ray_north","side_ray_east","side_ray_south"]
 var props := {}
+var eggs: Array[MeshInstance3D] = []
+var daily := {}
 var stock := {}
 var hooks := {}
 var beacon := {}
@@ -48,12 +50,48 @@ func _wares(c: Carving,i: int) -> void:
 			c.beam(p+Vector3(0,.23,.154),p+Vector3(0,.23,.178),.132,SKY,.104,10)
 
 
+func _exchange(p: Node3D, c: Carving, mat: Material, booth: bool) -> void:
+	for x in [-1.13,1.13]:
+		for z in [-.43,.43]:
+			c.beam(Vector3(x,0,z),Vector3(x,2.32 if booth else .87,z),.082,PINE)
+	c.slab(Vector3.UP*.88,Vector3(2.57,.149,1.24),PINE)
+	if booth:
+		for i in 9:
+			var x := (i-4)*.32
+			var shade := CREAM if i%2 else BLUE
+			c.slab(Vector3(x,2.39,0),Vector3(.323,.116,1.65),shade)
+			c.slab(Vector3(x,2.24,.81),Vector3(.323,.25,.062),shade)
+		for i in [1,2]:
+			var wares := Carving.new("Siv’s wares")
+			for j in 5:
+				var foot := Vector3((j-2)*.414,.958,0)
+				wares.beam(foot,foot+Vector3.UP*.32,.137,CREAM if i==2 else GOLD,.156)
+				wares.beam(foot+Vector3.UP*.32,foot+Vector3.UP*.438,.19,RED if i==2 else BLUE,.083 if i==2 else .179)
+			daily[i] = _part(p,wares,mat)
+	else:
+		for i in 6:
+			var crate := Carving.new("eggs")
+			crate.slab(Vector3.ZERO,Vector3(.69,.184,.481),"c69158")
+			for j in 6:
+				var base := Vector3((j%3-1)*.193,.09,-.1 if j<3 else .1)
+				crate.beam(base,base+Vector3.UP*.087,.078,CREAM,.096)
+				crate.beam(base+Vector3.UP*.087,base+Vector3.UP*.219,.096,CREAM,.046)
+			var tray := _part(p,crate,mat)
+			tray.position = Vector3((i%3-1)*.785,1.051,-.29 if i<3 else .29)
+			eggs.append(tray)
+
+
 func place(site: Dictionary,mat: Material) -> void:
 	var id: String = site.id
-	var p := _site(site)
+	var target := site.duplicate()
+	if id.begins_with("side_exchange_"):
+		target.z -= 1.32
+	var p := _site(target)
 	var c := Carving.new(id)
 	props[id] = p
-	if id in CLEATS:
+	if id.begins_with("side_exchange_"):
+		_exchange(p,c,mat,id=="side_exchange_stall")
+	elif id in CLEATS:
 		var i := CLEATS.find(id)
 		c.beam(Vector3.ZERO,Vector3.UP*.09,1.111,PINE,1.086,14)
 		c.beam(Vector3.UP*.091,Vector3.UP*.117,.954,BLUE,.942,14)
@@ -118,6 +156,11 @@ func place(site: Dictionary,mat: Material) -> void:
 
 
 func refresh(v: Dictionary,still: bool) -> void:
+	var trade: Dictionary = v.get("side_exchange",{})
+	for i in daily:
+		daily[i].visible = trade.get("ready",false) and trade.get("plan",0)==i
+	for i in eggs.size():
+		eggs[i].visible = not trade.get("done",false) and i<trade.get("crates",0)
 	for id: String in props:
 		props[id].visible = v.has(id.rsplit("_",true,1)[0])
 	var a: Dictionary = v.get("side_parcel",{})

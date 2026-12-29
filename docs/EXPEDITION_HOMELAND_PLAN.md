@@ -104,6 +104,7 @@ Roost mother Sen’s trading year opens with empty baskets. Discover who is inte
 | H05.08 | 5 | Too Many Teeth | Collect three gnawed latch pins and test a replacement against a spring-loaded jaw. | Two silver and a new pin at Pine and Feather |
 | H05.09 | 8 | Freight From Cloudbreak | Bring a sealed parcel from Cloudbreak. Use the tariff from .06 to select the correct lift and deliver it intact. | A Cloudbreak consignment stall |
 | H05.10 | 10 | The Kite Eater | Face a cliff ray over the platform. Reel in its decoy kite to force a landing and dodge the tail sweep. | A forked-tail kite banner |
+| H05.11 | 9 | Six Crates Before Breakfast | Match the wagon signal and tariff, then spend six crates across three markets to fill two orders within the freight allowance. | Daily honey or coppercap barter at Siv’s booth |
 
 ## H06 · Fenn · Tideglass Merfolk · Glasshouse Hollow
 

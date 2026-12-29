@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · H05.11 · Six Crates Before Breakfast
+
+After the parcel run Finch lets Kest pick a trading partner. Prior signal and freight decisions change the paperwork. The two earned routes took 131.7 and 108.4 simulated seconds on the integrated build. Both market paths, declined bids, recovery, site placement and [both daily trades](proofs/expedition-roostdeal-3jaSXKaO/booth.webp) passed. F gave honey or coppercap and cleared the display. The planner now checks 404 briefs.
+
 ## December 28 · Z07.13 · Her father’s window
 
 Lute can now signal a night passage along the mill or marsh in the private trial. Three posts distinguish a dangerous reach from a safe one. The saved channel changes the [lights and return conversation](proofs/expedition-nightlights-B0fXWhAO/channel.webp). Earned solo and trio runs took 114.2 and 107.9 simulated seconds without combat. Wrong signals, replayed replies, travel, reload, hand-in and the revised frontier forecast passed. The planner checks 403 briefs. Public cap stays 15.

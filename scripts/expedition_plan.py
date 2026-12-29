@@ -12,6 +12,7 @@ EXTRA_HOMELAND_BRIEFS = {
     "H02.11": ("cinder", "errand", "side_cinder"),
     "H03.11": ("lantern_moth", "moth", "side_bloom"),
     "H04.11": ("oven", "project", "side_oven"),
+    "H05.11": ("roost_exchange", "project", "side_exchange"),
 }
 REGIONAL_BRIEFS = {"Z01": 31, "Z02": 31, "Z03": 48, "Z04": 27, "Z05": 30, "Z06": 30, "Z07": 13}
 TRIAL_REGIONS = {"Z05": "walking_wood", "Z06": "shelf", "Z07": "basin"}

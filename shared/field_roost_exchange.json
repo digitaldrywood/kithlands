@@ -1,0 +1,61 @@
+{
+ "roost_exchange":"kest",
+ "areas":[{"id":"kest_trail_exchange_0","name":"The egg walk","story":"kest","x":-731,"z":16,"w":17,"d":8},{"id":"kest_trail_exchange_1","name":"Siv’s booth","story":"kest","x":-737,"z":11,"w":9,"d":10}],
+ "blocks":[],
+ "patrols":[],
+ "sites":[
+  {"id":"side_exchange_finch","name":"Finch, Siv’s brother","kind":"side","prop":"npc","model":"Courier","story":"kest","x":-733,"z":15},
+  {"id":"side_exchange_rates","name":"Freight desk","kind":"side","prop":"treasure","story":"kest","x":-736,"z":18},
+  {"id":"side_exchange_stall","name":"Siv’s booth","kind":"side","prop":"treasure","story":"kest","x":-738,"z":10},
+  {"id":"side_exchange_malt","name":"Nall, maltster","kind":"side","prop":"npc","model":"Trader","x":-61,"z":160},
+  {"id":"side_exchange_felt","name":"Teal, felt maker","kind":"side","prop":"npc","model":"Weaver","x":49,"z":240},
+  {"id":"side_exchange_roof","name":"Old Gannet, roofer","kind":"side","prop":"npc","model":"Miner","x":-55,"z":321},
+  {"id":"side_exchange_wick","name":"Ro, wick maker","kind":"side","prop":"npc","model":"Weaver","x":-52,"z":240},
+  {"id":"side_exchange_oil","name":"Marn, lamp tender","kind":"side","prop":"npc","model":"Trader","x":62,"z":320},
+  {"id":"side_exchange_fog","name":"Idden, fog pilot","kind":"side","prop":"npc","model":"Courier","x":59,"z":400}
+ ],
+ "project":{
+  "id":"side_exchange","name":"Six Crates Before Breakfast","level":9,"xp":92,"host":"side_exchange_finch","previous":"side_parcel",
+  "hook":"My sister sold our first dozen eggs to the night crew. They came back for six dozen. Siv’s drawn up two lists of what we could get for them. She wants you to carry the basket. I asked her why. ‘You tipped it last time, Finch.’",
+  "goal":"Choose a buyer at the freight desk. Spend six egg crates across three markets on the Far Roads. Fill both orders and pay the lift from Siv’s voucher.",
+  "reward":"A daily barter at Siv’s booth",
+  "finish":"See that little egg painted over the shutters? That was my job. Siv won’t let me near a real one yet.",
+  "firstSale":"Siv has tied her blue thread round the travel papers.",
+  "permits":[
+   {"site":"side_exchange_rates","task":"Identify the Cloudbreak wagon at the freight desk","line":"The driver wants the mark of the wagon you helped bring through the fog. One ticket bears a bell, the other a lamp. You can still hear the axle from here.","choices":["Stamp the bell ticket","Stamp the lamp ticket"],"hint":"The axle carries the chimes you brought from Silent Choir."},
+   {"site":"side_exchange_rates","task":"Identify the Cloudbreak wagon at the freight desk","line":"The driver wants the mark of the wagon you helped bring through the fog. One ticket bears a bell, the other a lamp. Blue glass catches the sun at the bend.","choices":["Stamp the bell ticket","Stamp the lamp ticket"],"correct":1,"hint":"Match the lamp you brought from Blue Stair."}
+  ],
+  "choose":{"site":"side_exchange_rates","task":"Choose who will share Siv’s booth","line":"The hen keepers lost their nesting roof in the last gale. The night porters keep one lamp lit between six carts. You have one basket. Whoever takes the booth will trade with you each dawn.","choices":["Hen keepers · apples for honey","Night porters · sage for coppercap"],"hint":"Choose one permanent partner."},
+  "crates":6,
+  "ledger":"%d crates left. %s %d/%d · %s %d/%d.",
+  "bid":"%d × egg crate → %d %s, %d %s",
+  "reject":"That leaves the order short. Try another lot. You still have your eggs.",
+  "fare":{"site":"side_exchange_rates","task":"Check the voucher at the High Pines freight desk","line":"Present the voucher.","choices":["Four feathers","Five feathers","Six feathers"],"hint":"Follow your posted tariff. The two baskets travel together."},
+  "pounds":"Two baskets, %d pounds altogether.",
+  "rates":["You set a weight tariff. Tear off one feather for each pair of pounds, rounding up.","You set a basket tariff. Tear off three feathers for each basket, however heavy."],
+  "stall":{"site":"side_exchange_stall","task":"Help Siv open the shutters on the egg walk","line":"Siv is waiting with her paintbrush.","choices":["Hang the new sign"]},
+  "closed":"Next trade at dawn",
+  "plans":[
+   {
+    "first":"oats","second":"felt","needFirst":4,"needSecond":3,
+    "markets":[
+     {"site":"side_exchange_malt","task":"Far Roads ferry · meet Nall in west Candlefen","line":"One lot per market. Teal has plenty of felt. Old Gannet can spare just one roll. I’d take my oats now, but then I would say that.","hint":"Keep enough eggs for Hartwood and Sootscar.","offers":[{"cost":2,"first":3},{"cost":2,"first":1,"second":2},{"cost":3,"first":2,"second":1}]},
+     {"site":"side_exchange_felt","task":"Take the south crossing to Teal in east Hartwood","line":"Gannet has two sacks of oats or a sack and a roll for two crates. For one crate he’ll give you felt alone. What do you want from me?","hint":"Leave at least one crate for Gannet.","offers":[{"cost":2,"second":3},{"cost":2,"first":2,"second":1},{"cost":1,"first":1}]},
+     {"site":"side_exchange_roof","task":"Meet Gannet in west Sootscar via the south crossing","line":"Last stop. Keep whatever’s left for the smallest chicks. Siv never tells you what it costs to raise a bird till it’s big enough to fly.","hint":"Complete both lines on the order.","offers":[{"cost":2,"first":1,"second":1},{"cost":2,"first":2},{"cost":1,"second":1}]}
+    ],
+    "finish":"Rain’s drumming on the new felt. A little brown hen has settled on Siv’s price board. She’s laid an egg right over the word ‘honey’.",
+    "item":"apple","gift":"honey","price":2,"trade":"Trade 2 russet apples for 1 suncomb honey","short":"Siv needs two apples that aren’t promised elsewhere.","swapped":"Siv tucks a jar of suncomb honey into the empty basket."
+   },
+   {
+    "first":"wicks","second":"oil","needFirst":4,"needSecond":3,
+    "markets":[
+     {"site":"side_exchange_wick","task":"Take the ferry through Candlefen to Ro in west Hartwood","line":"One lot per market. Oil weighs twice what a wick does. Marn has oil enough to fill three tins. The pilot at Cloudbreak can spare one.","hint":"Leave eggs for both lamp crews.","offers":[{"cost":3,"first":2,"second":1},{"cost":2,"first":3},{"cost":2,"first":1,"second":2}]},
+     {"site":"side_exchange_oil","task":"Meet Marn in east Sootscar via the south crossing","line":"Idden will trade two wicks or a wick and oil for two crates. One crate buys a tin alone. He’ll pay for a cracked egg too, long as it lands in his pan.","hint":"Save at least one crate for Idden.","offers":[{"cost":2,"first":2,"second":1},{"cost":1,"first":1},{"cost":2,"second":3}]},
+     {"site":"side_exchange_fog","task":"Take the south crossing to Idden in east Cloudbreak","line":"I saw your lights coming over the pass. Count those wicks before you turn for home. Nobody wants to walk a loaded cart down the hook road in the dark.","hint":"Fill both orders for the night carts.","offers":[{"cost":2,"first":2},{"cost":2,"first":1,"second":1},{"cost":1,"second":1}]}
+    ],
+    "finish":"The night porters have hung a little lamp above the door. Its light reaches all the way to Finch’s desk. He’s holding a paintbrush in his teeth.",
+    "item":"sage","gift":"redcap","price":2,"trade":"Trade 2 wild sage for 1 coppercap","short":"The porters need two sprigs of sage you haven’t promised elsewhere.","swapped":"The night porter hands you a coppercap wrapped in a leaf."
+   }
+  ]
+ }
+}

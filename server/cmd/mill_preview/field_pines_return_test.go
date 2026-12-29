@@ -120,7 +120,7 @@ func rayFight(c *campaign, wipe bool) {
 		c.fail("kite missing after revisit")
 	}
 }
-func TestPilotPinesReturn(t *testing.T) {
+func pilotConsignment(t *testing.T, rule, order int) *pilgrimage {
 	p := sideFounder(t, "kest", "chain", pilotRoostRoute)
 	c := p.campaign
 	pilotSpool(c)
@@ -136,7 +136,7 @@ func TestPilotPinesReturn(t *testing.T) {
 	p.visit("camp")
 	pilotToll(c, tollCrew)
 	c.turn("story:visit:kest:lift_fee")
-	pilotLift(c, 1)
+	pilotLift(c, rule)
 	pilotPins(c)
 	c.turn("story:leave")
 	p.refit()
@@ -146,9 +146,15 @@ func TestPilotPinesReturn(t *testing.T) {
 	p.route("amber_return", "hermit", "quest:vesper", "quest:queen", "market", "buy:flax", "bench", "make:quest_cloth", "farmer", "quest:cloth")
 	p.visit("camp")
 	p.checkpoint("Cliff invitation")
-	parcelTrip(c, 1, 2, false)
+	parcelTrip(c, rule, order, false)
 	c.turn("story:leave")
 	p.checkpoint("Cloudbreak consignment")
+	return p
+}
+
+func TestPilotPinesReturn(t *testing.T) {
+	p := pilotConsignment(t, 1, 2)
+	c := p.campaign
 	if c.v.Level < 10 {
 		p.patrolQuests("")
 		p.visit("camp")
