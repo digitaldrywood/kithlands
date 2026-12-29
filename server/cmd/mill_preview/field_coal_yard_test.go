@@ -105,7 +105,8 @@ func pilotYardReturns(p *pilgrimage, dir string, skilled bool, limit int, stopBe
 		if i >= 2 && beforeReturn != nil {
 			beforeReturn(q)
 		}
-		if i >= 2 && c.v.Party[0].HP*2 < c.v.Party[0].MaxHP {
+		returningAlone := i == 3 && len(c.v.Party) == 1 && c.v.Party[0].HP < c.v.Party[0].MaxHP
+		if returningAlone || i >= 2 && c.v.Party[0].HP*2 < c.v.Party[0].MaxHP {
 			p.bunk("coal_dorm")
 		}
 		coalGuide(p, q, q.NPC, true)

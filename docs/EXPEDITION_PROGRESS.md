@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Use the Toolroom bunk before returning solo · #354
+
+The full suite on the earlier snapshot found a solo wipe on the way back to Myra. TestHoistOrders reproduced it at 490.3 seconds. The isolated hoist pilot now uses the existing Toolroom bunk before carrying the last load back alone if wounded. TestHoistOrders and TestYardChainChewer passed on replay. Minimum solo health reached 2%. The test still exercises the same encounters and recovery rules. No combat tuning or free healing. The older full suite remains a failed run.
+
 ## December 29 · Choose the rudder approach · #354
 
 With port rigged first, the [journal and combat warning](proofs/expedition-rudder-j1mBmpyM/rudder.webp) now let crews plan around the Stinging fry. On the integrated TestEarnedRudderApproach saves, the direct pull linked both enemies. Circling south isolated the Rudder bloom. The solo hero took 55 versus 23 damage, the trio 28 versus 13. All four survived and kept the kill on reload. The first solo trial used another save and took 65 versus 34. TestRudderWatch and TestRudderBloomSpread passed. Enemy stats and reward amounts are unchanged.
