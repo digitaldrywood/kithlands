@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · The grain under Josa’s knot
+
+In H01, Ivo asks when the loop was tied. A weak accusation now sends you back to the bakery for proof. The earned direct answer took 12.8 simulated seconds, the challenged route 48.2 with a Slime encounter and the double miss 44.5 without it. All paid 7 quest XP and three flax once. Both solo and party returns, reload, stale replies and all four pilot journeys passed. Inspected [the challenge and jars](proofs/expedition-alibi-KuzpLuXW/alibi.webp) in Chromium.
+
 ## December 29 · Keep inactive party orders under test
 
 The reload check treated an empty active profile map and an omitted map as different after a class change. It now compares actual entries, including the inactive career archive. The regression test drops the archived tank orders from a disposable reload and confirms the check detects the loss. Active, reserve and legacy career tests, Lanternhook, the earned kitchen replay and a fresh solo vendor run passed. This changed validation only.

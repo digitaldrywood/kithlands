@@ -112,8 +112,8 @@ func TestWatchShiftArc(t *testing.T) {
 	if c := talk(host.ID); !strings.Contains(c.Question, "River calendar") {
 		t.Fatalf("missing calendar shortcut: %+v", c)
 	}
-	choose(host.ID, 0)
-	choose("shift_apprentice", 0)
+	choose(host.ID, 1)
+	choose("shift_apprentice", 2)
 	check("shift_green", true)
 	choose(host.ID, 0)
 	if f.count("flax") != flax+3 {
@@ -194,4 +194,70 @@ func TestWatchShiftReload(t *testing.T) {
 		return
 	}
 	t.Fatal("missing rescue encounter")
+}
+
+func TestWatchShiftProof(t *testing.T) {
+	f, path := pilgrimWorld(t, 2048, "alden")
+	f.Progress.XP = f.rules.Levels[2]
+	f.questItem("done:shift_knots", 1)
+	f.questItem("accepted:shift_green", 1)
+	f.questItem("work:shift_green", 1)
+	f.journalAction("pin:shift_green")
+	xp, flax := f.Progress.XP, f.count("flax")
+	reply := func(site string, index int) string {
+		t.Helper()
+		f.warp(f.place(site).point)
+		f.visitWatch(f.place(site))
+		card := f.watchCard()
+		if card == nil || index >= len(card.Replies) {
+			t.Fatalf("missing evidence choices at %s", site)
+		}
+		action := "reply:" + card.Replies[index].ID
+		f.reply(action)
+		return action
+	}
+	check := func(site string, ready bool) {
+		t.Helper()
+		var frame fieldFrame
+		f.watchFrame(&frame)
+		row := frame.Quests[len(frame.Quests)-1]
+		if row.ID != "shift_green" || row.Ready != ready || row.Action != "use:"+site || f.Progress.XP != xp || f.count("flax") != flax || f.Pinned != "shift_green" {
+			t.Fatalf("unexpected progress at %s: %+v", site, row)
+		}
+		if ready && !strings.Contains(row.Description, "white lantern") {
+			t.Fatal("Josa never identified the buyer")
+		}
+	}
+	reload := func() {
+		t.Helper()
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		g := testGame(t)
+		g.chooseFounder = true
+		loaded, err := g.newField(fieldShared, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f = loaded
+	}
+	wrong := reply("shift_apprentice", 0)
+	reload()
+	check("shift_oven", false)
+	reply("shift_oven", 2)
+	f.reply(wrong)
+	check("shift_oven", false)
+	jar := reply("shift_oven", 0)
+	reload()
+	check("shift_apprentice", false)
+	reply("shift_apprentice", 1)
+	f.reply(jar)
+	check("shift_apprentice", false)
+	reply("shift_apprentice", 2)
+	check("shift_ivo", true)
+	receipt := reply("shift_ivo", 0)
+	f.reply(receipt)
+	if !f.done("shift_green") || f.count("flax") != flax+3 || f.Progress.XP != xp+7 {
+		t.Fatal("wrong payment after presenting the dated sample")
+	}
 }

@@ -80,6 +80,9 @@ func pilotWatchRoute(c *campaign, onRescue func()) {
 			choice := 0
 			if len(card.Replies) > 1 {
 				choice = slices.IndexFunc(card.Replies, func(a answer) bool {
+					if id == "shift_green" {
+						return a.Label == "Last loop tied today" || a.Label == "How did fresh grain get inside?" || a.Label == "Dawn · green barley"
+					}
 					switch card.Question {
 					case "Read the first cord at the Ropewalk":
 						return a.Label == "Reed"

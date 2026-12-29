@@ -41,11 +41,19 @@
       "id":"shift_green","level":2,"xp":7,"name":"The Knot Still Green",
       "hook":"Kit keeps a sample from every load of grain he bakes. The husks in those loops ought to tell us when they were tied. Mind you, if you know the crops, you can spare yourself the walk to Kit's.",
       "goal":"Date the two loops and question the apprentice at the shuttered tannery.",
-      "finish":"A silver penny to tie a knot? That's twice what I get for rowing all night. I'll write down what Josa said while I remember it.",
+      "account":"Josa · “All right, I tied it at dawn. A man in a watch coat paid me a silver penny. He had a white lantern.”",
+      "finish":"A silver penny for one knot? That’s twice what I get for rowing all night.",
       "item":"flax","quantity":3,
       "steps":[
-        {"site":"shift_oven","task":"Compare husks at the bakery","line":"Kit's ledger dates the dry gold husks to last autumn. Green barley came in this morning. The new cord smells of the oak bark they soak at the tannery.","shortcut":"The old loop holds last autumn's straw. You recognise fresh green barley in the new one. The stain on it is tan liquor.","choices":["Follow the bark stain to the tannery"]},
-        {"site":"shift_apprentice","task":"Ask Josa at the shuttered tannery who paid","line":"I tied it. A man in a watch coat paid me a silver penny for the work. He had a white lantern with him. I thought he was one of yours.","choices":["Take Josa’s account to Ivo"]}
+        {"site":"shift_oven","task":"Compare husks at the bakery","line":"Kit kept a jar from each delivery. Last autumn’s grain is gold. The first green barley came in at dawn.","shortcut":"You know the harvest by the colour of the husk. Gold is last autumn’s grain. The first green barley landed at dawn.","note":"First loop · gold husk. Last loop · green husk under the binding, stained with tan liquor.","choices":["Both loops are old","Last loop tied today","First loop tied today"],"correct":1,"hint":"Which loop holds grain from this morning’s boat?"},
+        {
+          "site":"shift_apprentice","task":"Test Josa’s story at the tannery",
+          "line":"“Both loops? I tied those last autumn. I’ve had my hands in the vats since dawn. Ask anyone.”",
+          "note":"Last loop · tan stain, green barley inside the binding. The first green barley came in today.",
+          "choices":["The cord smells of tan liquor.","Only Reeds tie loops.","How did fresh grain get inside?"],
+          "correct":2,"hint":"Kit dated the barley. Where was it caught?",
+          "proof":{"site":"shift_oven","task":"Bring Josa a dated sample from the bakery","line":"“You think you can date a knot? Bring me a match from Kit’s jars and I’ll tell you who paid.”","note":"Last loop · a green barley husk under the binding. Kit stamps each jar when the grain lands.","choices":["Dawn · green barley","Autumn · gold barley","Dawn · green rye"],"correct":0,"hint":"Match the grain as well as the colour."}
+        }
       ]
     },
     {

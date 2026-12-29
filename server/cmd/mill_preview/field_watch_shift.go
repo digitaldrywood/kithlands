@@ -40,7 +40,7 @@ type watchScreenDef struct {
 }
 
 type shiftQuest struct {
-	Invitation                                 string
+	Invitation, Account                        string
 	Payouts                                    []watchPayout
 	Shutter                                    bool
 	Screen                                     *watchScreenDef
@@ -50,6 +50,7 @@ type shiftQuest struct {
 }
 
 type shiftStep struct {
+	Proof                                       *shiftStep
 	Signal                                      string
 	Runner                                      *point
 	Screen                                      *watchPose
@@ -89,6 +90,9 @@ func (f *fieldSession) initWatchShift(dir string) error {
 		for n, s := range q.Steps {
 			if f.place(s.Site).Kind != "shift" || s.Task == "" {
 				return fmt.Errorf("invalid watch site %q", s.Site)
+			}
+			if p := s.Proof; p != nil && (f.place(p.Site).Kind != "shift" || p.Site == s.Site || p.Task == "" || p.Line == "" || p.Hint == "" || len(p.Choices) < 2 || p.Correct < 0 || p.Correct >= len(p.Choices) || p.Proof != nil || p.Bat != "" || s.Bat != "") {
+				return fmt.Errorf("invalid watch evidence %s step %d", q.ID, n)
 			}
 			if s.Bat != "" {
 				found := false
@@ -177,9 +181,12 @@ func (f *fieldSession) watchStep(q *shiftQuest, n int) shiftStep {
 				choices = append(choices, p.Label)
 			}
 		}
-		return shiftStep{Site: f.watchShift.Host, Task: "Return to " + f.place(f.watchShift.Host).Name, Line: q.Finish, Choices: choices}
+		return shiftStep{Site: f.watchShift.Host, Task: "Return to " + f.place(f.watchShift.Host).Name, Line: q.Finish, Note: q.Account, Choices: choices}
 	}
 	s := q.Steps[n]
+	if s.Proof != nil && f.Marks["proof:"+q.ID] > 0 {
+		return *s.Proof
+	}
 	if s.Shortcut != "" && (f.hero(f.Lineup[f.Leader]).Passive.Profession == f.watchShift.Profession || f.tradeXP(f.watchShift.Profession) > 0) {
 		s.Site = f.watchShift.Host
 		s.Task = "Date the cords with " + f.watchShift.Profession + " or River calendar"
@@ -262,8 +269,12 @@ func (f *fieldSession) watchCard() *councilCard {
 	} else if f.Marks["retry:"+q.ID] > 0 {
 		c.Question = step.Hint
 	}
+	stage := q.ID
+	if f.Marks["proof:"+q.ID] > 0 {
+		stage += ":proof"
+	}
 	for i, label := range step.Choices {
-		c.Replies = append(c.Replies, answer{ID: fmt.Sprintf("shift:%s:%t:%d:%d", q.ID, accepted, n, i), Label: label})
+		c.Replies = append(c.Replies, answer{ID: fmt.Sprintf("shift:%s:%t:%d:%d", stage, accepted, n, i), Label: label})
 	}
 	return c
 }
@@ -294,8 +305,22 @@ func (f *fieldSession) watchReply(c *councilCard, action string) {
 	}
 	step := f.watchStep(q, n)
 	if n < len(q.Steps) && selected != step.Correct {
+		if step.Proof != nil && f.Marks["retry:"+q.ID] == 0 {
+			f.questItem("proof:"+q.ID, 1)
+			f.detourHost = ""
+			f.Progress.Message = step.Proof.Task
+			return
+		}
 		f.questItem("retry:"+q.ID, 1)
 		f.Progress.Message = step.Hint
+		return
+	}
+	if n < len(q.Steps) && q.Steps[n].Proof != nil && f.Marks["proof:"+q.ID] > 0 {
+		delete(f.Marks, "proof:"+q.ID)
+		delete(f.Marks, "retry:"+q.ID)
+		f.questItem("retry:"+q.ID, 1)
+		f.detourHost = ""
+		f.Progress.Message = q.Steps[n].Task
 		return
 	}
 	delete(f.Marks, "retry:"+q.ID)
@@ -322,6 +347,9 @@ func (f *fieldSession) watchReply(c *councilCard, action string) {
 	}
 	next := f.watchStep(q, n)
 	f.Progress.Message = next.Task
+	if n == len(q.Steps) && q.Account != "" {
+		f.Progress.Message = q.Account + " · " + next.Task
+	}
 	if next.Bat != "" || next.Site != f.detourHost {
 		f.detourHost = ""
 	}
