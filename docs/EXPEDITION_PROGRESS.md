@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Twinmarked adds the other finish · #346
+
+[Before and after equipping](proofs/expedition-twinbonus-w7wDKbpg/twinbonus.webp) on the same save that previously showed no gain. Fox gains one percent Ward and Oak gains one percent Haste. Existing Twinmarked weapons receive the missing attribute on load. The first migration attempt failed because the template lacked the selected finish. The corrected TestTwinFinish restored both variants twice, rejected the bonus on other gear, and the old Rook save loaded in the browser with 2% Haste and 1% Ward. TestEarnedTwinmarked passed through reload in an isolated directory.
+
 ## December 29 · The second sluice · #346
 
 [Repair the second line and visit the kitchen](proofs/expedition-sluice-feQKzMI5/sluice.webp) after turning in Orr. Neve asks you to keep the original water order running while repairing the other crew’s line. The rescued riggers can isolate the spill. After a duel you operate the bypass yourself. TestEarnedSecondSluice passed all three earned routes through reload and buying pike and compresses for 9 gold. The work took 64.8 to 68.3 simulated seconds and paid no XP or gold. TestSecondSluice and TestLeatPumpAndStall passed too.

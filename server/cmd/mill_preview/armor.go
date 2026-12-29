@@ -192,6 +192,10 @@ func (f *fieldSession) restoreItems(items []fieldItem) error {
 			g.Icon = k.Icon
 			f.dirty = true
 		}
+		if f.twinWeapon(*g) && (g.Haste == 0 || g.Ward == 0) {
+			f.twinFinish(g)
+			f.dirty = true
+		}
 		if !f.validAttributes(*g, base) {
 			return fmt.Errorf("invalid ratings for %s", g.ID)
 		}

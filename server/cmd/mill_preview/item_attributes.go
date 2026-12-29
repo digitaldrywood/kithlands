@@ -87,6 +87,12 @@ func (f *fieldSession) validAttributes(g fieldItem, base fieldItem) bool {
 		return false
 	}
 	base.Level = g.Level
+	if f.twinWeapon(g) {
+		base.Affix = g.Affix
+		f.assignAttributes(&base, base.Power > 0, g.Affix == f.secondToll.mint.Order.Haste)
+		f.twinFinish(&base)
+		return g.itemAttributes == base.itemAttributes
+	}
 	f.assignAttributes(&base, base.Power > 0, g.Haste > 0)
 	if g.itemAttributes == base.itemAttributes {
 		return true

@@ -1,6 +1,6 @@
 {
  "mint":{"name":"The Flooded Mint","x":0,"z":910,"w":153,"d":128},
- "temperGuide":{"name":"The last bar of steel","lead":"Edda saved the last bar for your crew. Take the cage down and switch to the wearer before you order.","task":"Use the Receiver’s pan southwest of Edda.","reward":"One fitted weapon per crew","refit":"Bring the original weapon. Switch to its owner at the pan.","stamp":"The night shift heard what you did. Bring the twice-struck weapon to the pan for a free mark.","mark":"One reinforcement per rescue, or a name at full strength"},
+ "temperGuide":{"name":"The last bar of steel","lead":"Edda saved the last bar for your crew. Take the cage down and switch to the wearer before you order.","task":"Use the Receiver’s pan southwest of Edda.","reward":"One fitted weapon per crew","refit":"Bring the original weapon. Switch to its owner at the pan.","stamp":"The night shift heard what you did. Bring the twice-struck weapon to the pan for a free mark.","mark":"Two marks unlock both Haste and Ward"},
  "order":{
   "site":"toll_pier_mint_weigh","item":"iron","level":15,
   "name":"The night shift’s last billet","slot":"main_hand","quality":1,"price":160,"finishes":["Fox","Oak"],"haste":"Fox",
@@ -14,7 +14,8 @@
    "terms":"Same weapon. Keep the finish, upgrades, socket and enchantment.",
    "missing":"Bring an unpromised amber from Haul or a crystal from Orr.",
    "watch":[{"mark":"tidal:watchwon","name":"Keelmarked"},{"mark":"choir:rescue-won","name":"Bellmarked"}],
-   "both":"Twinmarked","plain":"Twice-struck"
+   "both":"Twinmarked","plain":"Twice-struck","twinBonus":1,
+   "twinClue":"Each mark pays for one upgrade if there’s room. With both marks, Fox also grants 1% Ward and Oak grants 1% Haste."
   }
  },
  "areas":[

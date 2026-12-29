@@ -102,8 +102,41 @@ func TestMintRecut(t *testing.T) {
 			t.Fatal("repeat stamp", original)
 		}
 	}
-	if !strings.HasPrefix(f.fitted(*original).Name, r.Both) {
+	if original.Haste != 2 || original.Ward != 1 || !strings.HasPrefix(f.fitted(*original).Name, r.Both) {
 		t.Fatal("joint stamp lost")
+	}
+}
+
+func TestTwinFinish(t *testing.T) {
+	f := mintPilot(t, true).f
+	proposeTwenty(t, f)
+	d := &f.secondToll.mint.Order
+	f.questItem(mintRecut, 1)
+	for _, w := range d.Recut.Watch {
+		f.questItem(w.Mark, 1)
+		f.questItem(w.receipt(), 1)
+	}
+	for _, a := range d.affixes {
+		g := f.mintWeapon(a)
+		base, ok := f.equipmentTemplate(g)
+		if !ok {
+			t.Fatal("no weapon")
+		}
+		legacy := f.recutWeapon(g, base)
+		gear := []fieldItem{legacy}
+		for range 2 {
+			if err := f.restoreItems(gear); err != nil {
+				t.Fatal(err)
+			}
+			if gear[0].Haste+gear[0].Ward != 3 || min(gear[0].Haste, gear[0].Ward) != 1 || (gear[0].Haste == 2) != (a.Name == d.Haste) {
+				t.Fatal("unexpected finish", gear[0])
+			}
+		}
+		forged := gear[0]
+		forged.ID = "gear-other"
+		if f.validAttributes(forged, base) {
+			t.Fatal("unearned bonus")
+		}
 	}
 }
 

@@ -17,6 +17,8 @@ func (w mintWatch) receipt() string { return "mint:stamp:" + w.Mark }
 type mintRecutDef struct {
 	Name, Terms, Missing, Both, Plain          string
 	Level, Quality, Personal, Commission, Rank int
+	TwinBonus                                  int
+	TwinClue                                   string
 	Trades, Stones                             []string
 	Watch                                      []mintWatch
 }
@@ -24,7 +26,7 @@ type mintRecutDef struct {
 func (f *fieldSession) checkRecut() error {
 	d := &f.secondToll.mint.Order
 	r := d.Recut
-	if r.Name == "" || r.Terms == "" || r.Missing == "" || r.Both == "" || r.Plain == "" || r.Level != 20 || r.Quality <= d.Quality || r.Quality >= len(f.economy.Rarities) || r.Rank < 1 || r.Personal <= gearPrice(r.Quality, r.Level) || r.Personal >= r.Commission || len(r.Trades) != 2 || len(r.Stones) != 2 || len(r.Watch) != 2 || r.Trades[0] == r.Trades[1] || r.Stones[0] == r.Stones[1] || r.Watch[0].Mark == r.Watch[1].Mark {
+	if r.TwinBonus != 1 || r.TwinClue == "" || r.Name == "" || r.Terms == "" || r.Missing == "" || r.Both == "" || r.Plain == "" || r.Level != 20 || r.Quality <= d.Quality || r.Quality >= len(f.economy.Rarities) || r.Rank < 1 || r.Personal <= gearPrice(r.Quality, r.Level) || r.Personal >= r.Commission || len(r.Trades) != 2 || len(r.Stones) != 2 || len(r.Watch) != 2 || r.Trades[0] == r.Trades[1] || r.Stones[0] == r.Stones[1] || r.Watch[0].Mark == r.Watch[1].Mark {
 		return fmt.Errorf("invalid Mint second striking")
 	}
 	for i, w := range r.Watch {
@@ -73,6 +75,20 @@ func (f *fieldSession) mintStampName() string {
 		}
 	}
 	return name
+}
+
+func (f *fieldSession) twinFinish(g *fieldItem) {
+	order := &f.secondToll.mint.Order
+	if g.Affix == order.Haste {
+		g.Ward = order.Recut.TwinBonus
+	} else {
+		g.Haste = order.Recut.TwinBonus
+	}
+}
+
+func (f *fieldSession) twinWeapon(g fieldItem) bool {
+	r := &f.secondToll.mint.Order.Recut
+	return g.ID == mintWeaponID && g.Level == r.Level && f.Marks[mintRecut] > 0 && f.mintStampName() == r.Both
 }
 
 type mintRefit struct {
@@ -141,11 +157,15 @@ func (f *fieldSession) mintRefits(g fieldItem) ([]mintRefit, string) {
 				q.item.Mana += t.Mana
 				q.label += " · " + t.Name
 			} else {
-				q.label += " · Name only"
+				q.label += " · Fully upgraded"
+			}
+			if f.mintStampName() != r.Plain {
+				f.twinFinish(&q.item)
+				q.label = r.Both + " · " + q.label
 			}
 			offers = append(offers, q)
 		}
-		return offers, "One free reinforcement per rescue. At full strength only the name changes."
+		return offers, r.TwinClue
 	}
 	if g.Level != d.Level || g.Rarity != f.economy.Rarities[d.Quality] {
 		return nil, "Bring the original billet."
