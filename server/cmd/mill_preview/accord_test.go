@@ -635,3 +635,38 @@ func TestMoonfenGuardianOpener(t *testing.T) {
 		}
 	}
 }
+
+func TestGuardianPreparation(t *testing.T) {
+	f, _ := pilgrimWorld(t, 2048, "sol")
+	d := f.story("sol")
+	f.Chapters[d.ID] = sentinel
+	f.warp(f.place(d.stepID(fieldwork)).point)
+	f.setCount("ration", 1)
+	f.setCount("bandage", 1)
+	full := f.member(f.Progress, f.Leader).MaxHP
+	f.Progress.HP[f.Leader] = full
+	before := f.approachCard(d)
+	check := func(want string) {
+		t.Helper()
+		c := f.approachCard(d)
+		if !strings.Contains(c.Question, want) || !strings.Contains(c.Question, "Winning the fight rules out the trial.") || c.Clue != before.Clue || !reflect.DeepEqual(c.Replies, before.Replies) {
+			t.Fatalf("expected %q without changing options, got %+v", want, c)
+		}
+	}
+	check("Close to decide later.")
+	f.Progress.HP[f.Leader] = full / 2
+	check(f.material("ration").Name + " in Bags (B)")
+	if f.count("ration") != 1 || f.supply.Cast != "" {
+		t.Fatal("advice consumed food")
+	}
+	f.setCount("ration", 0)
+	check("rest before combat")
+	f.saveTraining("First Aid", tradeTraining{Skill: 1, Cap: 75})
+	check(f.material("bandage").Name + " in Bags (B)")
+	f.Cooldowns["bandage:"+f.Lineup[f.Leader]] = 4
+	check("rest before combat")
+	f.Marks["settled:"+d.ID] = offerAid
+	if !strings.Contains(f.approachCard(d).Question, "Close to keep the trial") {
+		t.Fatal("displaced prior guardian choice")
+	}
+}

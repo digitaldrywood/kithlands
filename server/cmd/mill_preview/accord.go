@@ -111,6 +111,31 @@ func (f *fieldSession) guardianTactic(d storyDef) string {
 	return cast + "  ·  " + warning
 }
 
+func (f *fieldSession) guardianPreparation() string {
+	i := f.Leader
+	if hp := f.Progress.HP[i]; hp <= 0 || hp*5 >= f.member(f.Progress, i).MaxHP*3 || f.supply.Cast != "" || f.inBattle() {
+		return "Close to decide later."
+	}
+	item := ""
+	for j := range f.economy.Materials {
+		m := &f.economy.Materials[j]
+		if (m.Use != "Eat" && m.Use != "Bandage") || f.count(m.ID) < 1 || f.rules.Supplies[m.ID].Seconds <= 0 {
+			continue
+		}
+		if m.Use == "Eat" {
+			item = m.Name
+			break
+		}
+		if item == "" && f.bandageRequirement(m.ID) > 0 && f.bandageHint(m.ID) == "" {
+			item = m.Name
+		}
+	}
+	if item != "" {
+		return "Before combat, close and use " + item + " in Bags (B)."
+	}
+	return "Close and rest before combat."
+}
+
 func (f *fieldSession) approachCard(d storyDef) *councilCard {
 	if d.ID == "" || f.Chapters[d.ID] != sentinel || !f.near(f.place(d.stepID(fieldwork))) {
 		return nil
@@ -121,7 +146,6 @@ func (f *fieldSession) approachCard(d storyDef) *councilCard {
 	rewards := f.approachRewards(d)
 	trialPay, combatPay, _ := strings.Cut(rewards, "\n")
 	c := &councilCard{Approach: true, HeroID: d.ID, Place: d.Chronicle.Title, Name: a.Voice, Clue: a.Clue,
-		Question: "Confirm to lock your choice for this run. Close to decide later. Winning the fight rules out the trial.",
 		Response: rewards,
 		Replies: []answer{
 			{ID: "approach:" + d.ID + ":aid", Label: a.Offer + "  ·  Trial", Preview: trialBonus, Task: a.Trial.Task, Payout: trialPay},
@@ -132,6 +156,8 @@ func (f *fieldSession) approachCard(d storyDef) *councilCard {
 		c.Question = "Confirm to lock your choice for this run. Close to keep the trial. A combat victory replaces your contract bonus."
 	case standWatch:
 		c.Question = "Confirm to lock your choice for this run. Close to keep combat. Completing the trial replaces your contract bonus."
+	default:
+		c.Question = "Confirm to lock your choice for this run. " + f.guardianPreparation() + " Winning the fight rules out the trial."
 	}
 	if f.Marks["approach:"+d.ID] != 0 {
 		c.Solved = true
