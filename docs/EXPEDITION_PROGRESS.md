@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Control during both level 15–20 paths
+
+TestEarnedControlRoutes took over Rook and Mira during combat and returned control to Alden before each cast finished. Both casts resolved and the companions acted again on Auto. Both uninterrupted earned journeys and final reloads preserved the six normal and boss profiles including Mira’s custom 67% threshold. Islands took 1,169.5 simulated seconds with 11 combat episodes. Orchard took 1,594.9 seconds with 18. Neither party went down. These are scripted playthroughs of the trial. The separate clean-roster runs are still being measured.
+
 ## December 29 · Drydock · Separate the flour pen guards
 
 The level 19 mill rat waits until close enough for Grain bite to connect. It can draw the thief if approached near the spool. The southern pull preserves a solo route. The integrated TestReleasePressure replay compared 16 combinations of encounter, equipment, response and healer settings. The fitted trio took 16 damage when actively countering and 155 when idle. With the healer’s priority moves cleared the idle trio dropped to 2% minimum HP. Emergency basics remained available. The earned solo wick fight took 9.1 simulated seconds and never dropped below 77% HP. Inspected the new approach hint in the browser, verified campaign tracking at Aster, and passed data validation, balance simulation and browser reload. These are scripted observations. Full campaign handoffs and first-time human reactions remain unverified.

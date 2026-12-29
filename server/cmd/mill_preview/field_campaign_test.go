@@ -17,6 +17,7 @@ import (
 // client. No position changes, XP grants or inventory shortcuts. This is a
 // lower-bound pacing check, not a measurement of human reading or exploration.
 type campaign struct {
+	handoffs                                  *trialHandoffs
 	training                                  *founderTraining
 	travel, meals                             int
 	provisioned                               bool
@@ -112,6 +113,9 @@ func (c *campaign) input(cmd fieldCommand) {
 	}
 	if c.pressure != nil {
 		c.pressure.observe(c, v)
+	}
+	if c.handoffs != nil {
+		c.handoffs.observe(c, cmd, v)
 	}
 	if c.wear != nil {
 		c.wear.observe(c, cmd.Action, v.Events)
@@ -458,6 +462,9 @@ func (c *campaign) catchBreath() {
 }
 
 func (c *campaign) fight() {
+	if c.handoffs != nil && c.handoffs.act(c) {
+		return
+	}
 	v := c.v
 	// Keep input cadence and auto-attacks, but leave special abilities to
 	// companions once the full party is together.
