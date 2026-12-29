@@ -15,6 +15,7 @@ const (
 	diveBell     = saltPrefix + "bell"
 	courtLarder  = divePrefix + "larder"
 	diveDesk     = divePrefix + "desk"
+	diveRinse    = "salt:rinse"
 	diveAir      = "salt:air"
 	diveBranch   = "salt:branch"
 	divePetition = "salt:petition"
@@ -35,6 +36,11 @@ func (b courtBundle) action(gold int) string {
 
 type saltDive struct {
 	Appeal saltAppeal
+	Rinse  struct {
+		Radius                                                  float64
+		Lessons                                                 map[string]string
+		Directions, Switch, Offer, Active, Task, Clear, Warning string
+	}
 	Larder struct {
 		Offer, Receipt, Lesson, Trade string
 		Salvage                       courtBundle
@@ -96,6 +102,18 @@ func (f *fieldSession) initSaltDive(dir string) error {
 
 func (f *fieldSession) checkSaltDive() error {
 	d := &f.secondToll.dive
+	r := d.Rinse
+	wash := d.Jobs[3].Steps[0]
+	if wash.Cost < 1 || wash.Cost >= d.Air[0] || len(r.Lessons) != 3 || r.Directions == "" || r.Switch == "" || r.Offer == "" || r.Active == "" || r.Task == "" || r.Clear == "" || r.Warning == "" || r.Radius <= 0 || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
+		return p.ID == wash.Enemy && p.Opener != nil && p.Opener.CrowdDrain > 0 && p.Opener.Radius == 2*r.Radius
+	}) {
+		return fmt.Errorf("invalid court rinse")
+	}
+	for _, class := range []string{"cleave", "spring", "frost"} {
+		if r.Lessons[f.classUtilities[class].Quest.ID] == "" {
+			return fmt.Errorf("missing court rinse lesson for %q", class)
+		}
+	}
 	if err := f.checkAppeal(); err != nil {
 		return err
 	}
@@ -155,6 +173,12 @@ func (f *fieldSession) diveStep(j diveJob, n int) diveStep {
 	d := &f.secondToll.dive
 	s := j.Steps[n]
 	switch {
+	case j.Quest.ID == "salt_wash" && n == 0:
+		if f.Marks["cleared:"+s.Enemy] > 0 {
+			s.Task = d.Rinse.Clear
+		} else if f.Marks[diveRinse] > 0 {
+			s.Task = d.Rinse.Task
+		}
 	case len(j.Testimony) > 0 && f.Marks[diveBranch] == 2:
 		s = j.Testimony[n]
 	case j.Quest.ID == diveFinal && n == 2:
@@ -217,6 +241,11 @@ func (f *fieldSession) diveBook(book []questDef) []questDef {
 		} else {
 			s := f.diveStep(j, n)
 			q.To, q.Objective = f.diveDestination(s)
+			if q.ID == "salt_wash" && n == 0 && f.Marks["cleared:"+s.Enemy] == 0 && f.Marks[diveRinse] == 0 {
+				if _, hint := f.rinseLesson(); hint != "" {
+					q.Description += " " + hint
+				}
+			}
 			if k := f.Marks[diveBranch]; (len(j.Testimony) > 0 || s.Verdict) && (k == 1 || k == 2) {
 				q.Description += " " + d.Claims[k-1]
 			}
@@ -252,6 +281,9 @@ func (f *fieldSession) diveKill(id string) {
 		return
 	}
 	if j, _, s := f.currentDive(); j != nil && s.Enemy == id {
+		if j.Quest.ID == "salt_wash" {
+			delete(f.Marks, diveRinse)
+		}
 		f.questItem("cleared:"+id, 1)
 	}
 }
@@ -300,6 +332,28 @@ func (f *fieldSession) provisionBundles(site string) []courtBundle {
 		return append(slices.Clip(d.Larder.Bundles), d.Larder.Salvage)
 	}
 	return d.Larder.Bundles
+}
+
+func (f *fieldSession) canRinse(site string, j *diveJob, n int, s diveStep) bool {
+	return j != nil && j.Quest.ID == "salt_wash" && n == 0 && site == f.secondToll.dive.Stops[1] && f.Marks[diveRinse] == 0 && f.Marks["cleared:"+s.Enemy] == 0 && f.foe(s.Enemy) != nil
+}
+
+func (f *fieldSession) rinseLesson() (answer, string) {
+	r := f.secondToll.dive.Rinse
+	if u, q, ok := f.currentUtility(); ok && r.Lessons[u.Quest.ID] != "" && f.done(q.ID) {
+		return answer{ID: "rinse:" + q.ID, Label: r.Lessons[u.Quest.ID]}, r.Directions
+	}
+	for i, id := range f.Lineup[:f.Progress.Size] {
+		if i == f.Leader {
+			continue
+		}
+		h := f.hero(id)
+		q := f.classUtilities[h.ClassID].Quest
+		if r.Lessons[q.ID] != "" && f.heroLevel(id) >= q.Level && f.done(q.ID+"_"+id) {
+			return answer{}, fmt.Sprintf(r.Switch, h.Name)
+		}
+	}
+	return answer{}, ""
 }
 
 func (f *fieldSession) diveCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
@@ -353,6 +407,17 @@ func (f *fieldSession) diveCard(site fieldSite, c *councilCard, add func(string,
 		}
 		c.Question, c.Clue = f.diveAirText(), d.Pump
 		add("air", d.Fill)
+		if f.Marks[diveRinse] > 0 {
+			c.Clue = d.Rinse.Active
+			add("leave", d.Leave)
+		} else if f.canRinse(site.ID, j, n, s) {
+			if action, hint := f.rinseLesson(); action.ID != "" {
+				c.Clue = fmt.Sprintf(d.Rinse.Offer, f.diveCapacity(), s.Cost)
+				add(action.ID, action.Label)
+			} else if hint != "" {
+				c.Clue = hint
+			}
+		}
 		return c
 	}
 	c.Question, c.Clue = s.Task, s.Line
@@ -402,6 +467,7 @@ func (f *fieldSession) diveReply(site, verb string) {
 	case "leave":
 		return
 	case "air":
+		delete(f.Marks, diveRinse)
 		f.Marks[diveAir] = f.diveCapacity()
 		f.Progress.Message = f.diveAirText()
 		f.dirty = true
@@ -421,6 +487,14 @@ func (f *fieldSession) diveReply(site, verb string) {
 		return
 	}
 	j, n, s := f.currentDive()
+	if strings.HasPrefix(verb, "rinse:") {
+		if action, _ := f.rinseLesson(); verb == action.ID && f.canRinse(site, j, n, s) {
+			f.Marks[diveAir], f.Marks[diveRinse] = s.Cost, 1
+			f.Progress.Message = d.Rinse.Task + " · " + f.diveAirText()
+			f.dirty = true
+		}
+		return
+	}
 	if j == nil || site != s.Site || f.Marks[diveAir] < s.Cost {
 		return
 	}

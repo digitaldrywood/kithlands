@@ -966,6 +966,12 @@ func (f *fieldSession) approachTarget() {
 
 func (f *fieldSession) currentPatrol(i int) patrol {
 	p := f.world.Patrols[i]
+	if p.ID == "dive_spill" && f.Marks[diveRinse] > 0 && p.Opener != nil {
+		s := *p.Opener
+		r := f.secondToll.dive.Rinse
+		s.Warning, s.Radius, s.CrowdDrain = r.Warning, r.Radius, 0
+		p.Opener = &s
+	}
 	if p.ID == f.testimony.Enemy && f.Marks[testimonyWrap] > 0 && p.Opener != nil {
 		s := *p.Opener
 		s.Warning = f.testimony.Wrap.Warning

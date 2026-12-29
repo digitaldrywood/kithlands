@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · The stain beneath the ink · #346
+
+At the [Court pump](proofs/expedition-rinse-9eKDyzY5/rinse.webp), trade three air for a smaller ink cloud. The crew has to return for air but keeps its mana. Stacking still increases damage. TestEarnedRinse took three earned class routes and the original route to the same 160 XP and 21 gold. The cloud radius dropped from 3.1 to 1.55 m. TestRinsePump, TestInkCloudSpread and TestSaltDiveAir passed alongside make validate-data and make balance-sim.
+
 ## December 29 · H01 · Nine knocks · #346
 
 Alden can [work the winch or return to camp](proofs/expedition-winch-smiZ66OZ/winch.webp). Each household’s help changes the catch sequence. Three pairs of stops rescue the nine millers. [The salvaged net or sieve](proofs/expedition-winch-smiZ66OZ/tools.webp) changes fishing or cooking after reload. No extra XP. The first client check hid the second reply. The corrected Chrome run clicked the winch option, selected a net and displayed the brake task. Four scripted starts including the ordinary unaided route and three bread choices verified both services after reload. TestNineKnocksRecovery covers movement, failed catches and party changes. The Mac client passed startup and reload. No first-time human minutes added.
