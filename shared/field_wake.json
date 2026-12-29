@@ -1,0 +1,53 @@
+{
+ "wake":"alden",
+ "areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"side_wake_sid","story":"alden","kind":"side","prop":"npc","model":"Courier","name":"Sid, town crier","x":-323,"z":-3},
+  {"id":"side_wake_baker","story":"alden","kind":"side","prop":"npc","model":"Weaver","name":"Rilla, night baker","x":-321,"z":47},
+  {"id":"side_wake_rigger","story":"alden","kind":"side","prop":"npc","model":"Miner","name":"Varro, bell rigger","x":-303,"z":-25},
+  {"id":"side_wake_eye","story":"alden","kind":"side","prop":"treasure","name":"The bell eye","x":-302,"z":24},
+  {"id":"side_wake_code","story":"alden","kind":"side","prop":"treasure","name":"The watch board","x":-298,"z":-2},
+  {"id":"side_wake_pilot","story":"alden","kind":"side","prop":"npc","model":"Trader","name":"Quill, night pilot","x":-273,"z":3}
+ ],
+ "inquiry":{
+  "id":"side_wake","name":"The night the river stood still","host":"side_wake_sid","previous":"side_alarm","level":9,"xp":86,"item":"ration","quantity":2,"extra":"honey",
+  "reward":"Post a new watch rule. Quill’s testimony earns a jar of honey.",
+  "hook":"I was halfway through shouting “Flood!” when I saw my boots. Dry as flour. By then half the street was on the roof. Now they want me to read a name out in the square. I’d rather get it right this time.",
+  "goal":"Hear Rilla at Gull oven and Varro at the north bridge in either order. Inspect the bell eye, question the witness whose account doesn’t fit and post a new rule. You can check the evidence again.",
+  "finish":"I’ve taken the fine off the board. They can pay me to shout the new rule instead.",
+  "review":"Read the record again","close":"Keep the notes","listen":"Test the new signal",
+  "compare":{"site":"side_wake_code","task":"Compare both accounts at the watch board.","line":"Whose account conflicts with the bell eye? You can go back to either witness or inspect the eye again.","choices":["Rilla, the baker","Varro, the rigger"],"hint":"Compare what each witness said with the working parts of the bell."},
+  "summon":{"site":"side_wake_code","task":"Decide whether to call Quill at the watch board.","line":"Sid has enough to cancel the fine. Only Quill saw where the accused was. His signed account would clear their name in public. He moors at the east landing.","choices":["Call Quill as a witness","Close the inquiry without a name"],"hint":"Quill can testify or you can settle now."},
+  "rule":{"site":"side_wake_code","task":"Set the new rule on the watch board.","line":"Marn offers a second bell for crossings. Hessa wants a lookout on the opposite bank to answer each alarm. The bell costs money. The lookout takes time. Which rule do you want the Weir to keep?","choices":["Give the ferry its own little bell","Wait for a matching flag across the river"],"hint":"Choose a permanent watch rule."},
+  "rules":["Ferry calls use the little bell.","The far bank must answer a flood warning."],
+  "generic":"Fine cancelled. No name posted.",
+  "cases":[
+   {
+    "witnesses":[
+     {"site":"side_wake_baker","task":"Hear Rilla at Gull oven. Either witness first.","line":"Two short rings. I know what Marn’s two knots mean, so I hauled the flour upstairs. Just before the first ring I saw the red ferry cord jump. I’d swear to that.","choices":["Note the jumping ferry cord"]},
+     {"site":"side_wake_rigger","task":"Hear Varro at the north bridge. Either witness first.","line":"I cut that red cord free the morning the families took the watch. Only Yaro could have moved the alarm rope. His was the house on duty.","choices":["Note when Varro cut the line"]}
+    ],
+    "eye":{"site":"side_wake_eye","task":"Inspect the bell eye by the drying nets.","line":"A single red strand runs from the crossing cord through the eye to the alarm line. There’s a neat pair of knots, but no cut ends.","choices":["Trace the strand to both ropes"]},
+    "press":{"site":"side_wake_rigger","task":"Question Varro about the cord.","line":"I cut it myself. I even brought a knife from home. What have you seen that makes you think otherwise?","choices":["The alarm sounded twice","One red strand still runs through both ropes"],"correct":1,"hint":"Two rings tell you how the families heard it. What would cutting the cord have left?"},
+    "admission":"Varro turns out his pockets. “Here’s the piece I cut. Blue. Oh, you fool, Varro. That’s the old clothesline.”",
+    "cause":{"site":"side_wake_code","task":"Explain the two short rings at the watch board.","line":"The ferrymen ask to cross with two short pulls. Marn’s families use two short rings for a flood. What happened?","choices":["A crossing call reached the alarm through the splice","Yaro reversed the knots on the flag"],"hint":"The red crossing cord moved just before the flood signal."},
+    "pilot":{"site":"side_wake_pilot","task":"Ask Quill at the east landing, or settle at the board.","line":"I gave two tugs for the ferry. Yaro was next to me holding a lantern over the mud. I’ll put my mark to what I saw. Which part do you want in the notice?","choices":["Yaro was at your side when you pulled","Yaro had cut the wrong line"],"hint":"Quill saw Yaro holding a lantern. He never saw him cut anything."},
+    "notice":"Quill saw Yaro on the mud bank. Yaro cleared.",
+    "tests":["Two quick tugs ring only the little ferry bell.","Two quick rings. Marn waits until two knots rise across the river."]
+   },
+   {
+    "witnesses":[
+     {"site":"side_wake_baker","task":"Hear Rilla at Gull oven. Either witness first.","line":"Sanna held the handle down the whole time. Had to. The catch snaps back as soon as you let go. I’ve worked that bell since I could reach it.","choices":["Note the spring return"]},
+     {"site":"side_wake_rigger","task":"Hear Varro at the north bridge. Either witness first.","line":"The pilot gave two quick pulls. I saw his hands come off the cord. The alarm kept ringing till the catch dropped with a great clunk.","choices":["Note when the catch dropped"]}
+    ],
+    "eye":{"site":"side_wake_eye","task":"Inspect the bell eye by the drying nets.","line":"The handle falls back at once. The little catch beside it stays up, stuck in a smear of burnt sugar. It takes a sharp knock to free it.","choices":["Test the handle and catch separately"]},
+    "press":{"site":"side_wake_baker","task":"Ask Rilla what she saw from the oven.","line":"One long ring. Hessa taught us that means a flood. And there was Sanna’s red shawl on the post. What else could I have thought?","choices":["Did you see a hand or just the shawl? The catch sticks.","Did you count two knots on the watch flag?"],"hint":"Her certainty depends on the handle and catch falling together."},
+    "admission":"Rilla rubs her thumb over a burn on her wrist. “Just the shawl. I hung my sugar pan there to cool. I thought I’d wiped it clean.”",
+    "cause":{"site":"side_wake_code","task":"Explain the long ring at the watch board.","line":"Two quick pulls ask for a crossing. One long ring warns Hessa’s crew of a flood. Why did the bell carry on after the pilot let go?","choices":["Sanna held the handle down","Sugar held the catch up through both pulls"],"correct":1,"hint":"The handle dropped on its own. The catch needed a knock."},
+    "pilot":{"site":"side_wake_pilot","task":"Ask Quill at the east landing, or settle at the board.","line":"Sanna was in my boat, tying up her hair with a bootlace. She’d left her good shawl ashore. I can sign for that much. What do you want me to swear to?","choices":["You saw Rilla spill the sugar","Sanna was aboard when the bell rang"],"correct":1,"hint":"Quill can speak for the passenger in his boat."},
+    "notice":"Quill saw Sanna aboard his boat. Sanna cleared.",
+    "tests":["Two quick pulls sound two notes on the little ferry bell.","One long ring. Hessa waits for the far bank’s striped flag."]
+   }
+  ]
+ }
+}

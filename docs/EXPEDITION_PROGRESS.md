@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · H01.11 · The night the river stood still
+
+At level 9, the earlier watch vote changes what jammed the alarm and whose account holds up. Hear both witnesses in either order. Calling Quill can clear his name, independently of which signal you adopt. [Signed record and far bank flag](proofs/expedition-wake-SKkQ16U9/record.webp). TestWake passed four variants including rechecking evidence, travel and reload. TestWakeFromAlarm started at 868 XP, earned level 9 and handed in the inquiry on both routes. The planner checks 400 briefs, including two homeland additions above the initial budget.
+
 ## December 28 · Vale terrain on reload
 
 An incremental pack loaded the starter island successfully but repeatedly requested an excluded terrain model in the Vale. The renderer now picks the packed tiles when present, including when a script is refreshed after staging. [Old Mill at level 15](proofs/expedition-vale-ybavjO2w/tiles.webp) loaded from the Logging pilot without resource errors. Both export scripts passed bash syntax checks. Android device verification remains open.

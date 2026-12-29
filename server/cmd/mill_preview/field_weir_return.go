@@ -32,7 +32,10 @@ func (f *fieldSession) initWeirReturn(dir string) error {
 		return err
 	}
 	h.resolve = h.snag
-	return f.addHomelandElite(d.Home, a.Previous, h)
+	if err := f.addHomelandElite(d.Home, a.Previous, h); err != nil {
+		return err
+	}
+	return f.initWake(dir, a.ID)
 }
 func (a *alarmDef) mast(f *fieldSession, site fieldSite, use bool) string {
 	if site.ID != a.Test.Site {

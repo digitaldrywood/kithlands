@@ -32,6 +32,7 @@ Ferryman Ivo finds the same watch knot on two ropes. The first arc finds the mis
 | H01.08 | 5 | Waterwheel Supper | Catch a loose flour sieve before it enters the wheel. Sift the spoiled meal from the usable batch. | Mill soup recipe and one serving |
 | H01.09 | 8 | The Alarm Downstream | Bring back a broken signal vane from the Vale. Test it with the crew chosen in .06. | A visible downstream warning mast and its map pin |
 | H01.10 | 10 | The Toll Collector | Face Hookmaster Venn on the toll raft. Snag his chain on a piling, then board while his shield is down. | Brass hook trophy for the Ropewalk |
+| H01.11 | 9 | The night the river stood still | Compare two accounts with the bell mechanism, decide whether to call Quill and change the ferry signal. | 86 XP and two rations. Signed testimony earns honey and clears the record. |
 
 ## H02 · Rook · Lava Cinderkin · Ashfall Orchard
 

@@ -10,6 +10,9 @@ var posts := {}
 var banner: MeshInstance3D
 var hook: MeshInstance3D
 var vane: MeshInstance3D
+var evidence := {}
+var rulings := {}
+var seal: MeshInstance3D
 
 
 func _hook() -> Carving:
@@ -33,12 +36,64 @@ func _vane() -> Carving:
 	return c
 
 
+func _bell(c: Carving, x: float, scale: float) -> void:
+	var top := Vector3(x,2.43,0)
+	c.beam(top,top+Vector3.DOWN*.24,.049,IRON)
+	var rim := top+Vector3.DOWN*(.24+.58*scale)
+	c.beam(top+Vector3.DOWN*.24,rim,.19*scale,BRASS,.36*scale,12)
+	c.beam(rim,rim+Vector3.DOWN*.08,.36*scale,RAIL,.43*scale,12)
+	c.beam(rim,rim+Vector3.DOWN*.23,.069,IRON)
+
+
+func _watch(p: Node3D, c: Carving, mat: Material, board: bool) -> void:
+	for x in [-.94,.94]:
+		c.beam(Vector3(x,0,0),Vector3(x,2.6,0),.112,OAK)
+	c.slab(Vector3.UP*2.5,Vector3(2.36,.19,.24),RAIL)
+	if board:
+		for j in 5:
+			c.slab(Vector3.UP*(.98+.29*j),Vector3(2.12,.28,.13),OAK)
+		for z in [-1.,1.]:
+			c.slab(Vector3(0,1.55,z*.081),Vector3(1.32,1.14,.042),ROPE)
+			for j in 4:
+				c.slab(Vector3(0,1.92-j*.17,z*.11),Vector3(1.-j*.098,.038,.022),IRON)
+		var wax := Carving.new("signed testimony")
+		wax.beam(Vector3(.37,1.23,-.14),Vector3(.37,1.23,.14),.146,"a42720")
+		seal = _part(p,wax,mat)
+		return
+	_bell(c,-.38,1.)
+	for x in [-.38,.46]:
+		c.beam(Vector3(x,1.49,0),Vector3(x,.55,0),.033,ROPE)
+	var strand := Carving.new("crossing cord")
+	strand.beam(Vector3(-.38,1.18,0),Vector3(.46,1.18,0),.041,"e03323")
+	for x in [-.38,.46]:
+		strand.beam(Vector3(x,1.1,0),Vector3(x,1.26,0),.089,"e03323")
+	evidence[1] = _part(p,strand,mat)
+	var latch := Carving.new("stuck catch")
+	latch.beam(Vector3(.93,1.25,0),Vector3(.39,1.48,0),.078,IRON)
+	latch.beam(Vector3(.78,.98,0),Vector3(.18,.98,0),.078,RAIL)
+	evidence[2] = _part(p,latch,mat)
+	var ferry := Carving.new("ferry bell")
+	_bell(ferry,.46,.62)
+	rulings[1] = _part(p,ferry,mat)
+	var flag := Carving.new("far bank signal")
+	flag.slab(Vector3(.46,1.98,0),Vector3(.55,.84,.054),"b22724")
+	for y in [1.81,2.1]:
+		flag.slab(Vector3(.46,y,0),Vector3(.56,.12,.064),ROPE)
+	rulings[2] = _part(p,flag,mat)
+
+
 func place(site: Dictionary, mat: Material) -> void:
 	var id: String = site.id
-	var p := _site(site)
+	var anchor := site
+	if id=="side_wake_eye":
+		anchor = site.duplicate()
+		anchor.z -= 1.4
+	var p := _site(anchor)
 	props[id] = p
 	var c := Carving.new(id)
-	if id=="side_alarm_mast" or id=="side_alarm_crew":
+	if id.begins_with("side_wake_"):
+		_watch(p,c,mat,id=="side_wake_code")
+	elif id=="side_alarm_mast" or id=="side_alarm_crew":
 		c.beam(Vector3.ZERO,Vector3.UP*3.7,.14,OAK,.072)
 		c.beam(Vector3(-.9,3.1,0),Vector3(.9,3.1,0),.061,RAIL)
 		for x in [-.68,.68]:
@@ -98,6 +153,12 @@ func refresh(v: Dictionary) -> void:
 		props[id].visible = v.has(id.rsplit("_",true,1)[0])
 	var a: Dictionary = v.get("side_alarm",{})
 	var h: Dictionary = v.get("side_hook",{})
+	var w: Dictionary = v.get("side_wake",{})
+	for i in evidence:
+		evidence[i].visible = w.get("crew",0)==i and not w.get("done",false)
+		rulings[i].visible = w.get("rule",0)==i and w.get("done",false)
+	if seal:
+		seal.visible = w.get("cleared",false) and w.get("done",false)
 	for i in posts:
 		posts[i].visible = h.get("last",0)!=i or h.get("defeated",false)
 	if banner:
