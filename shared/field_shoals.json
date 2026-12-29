@@ -206,6 +206,16 @@
  "target":11,
  "pull":[3,4],
  "prices":["Cairn sends the spare tar south with the next packet.","Cairn sends the spare line south with the next packet."],
+ "glass":{
+  "class":"barrier","lesson":"singing_glass","prize":"potion",
+  "lead":"My medicine’s in that shed too. Put a Field Alchemist with Nell’s glass tester in the lead and we might save some. Ask Elin in Hearthvale about the singing glass.",
+  "test":"Bag salt and test the three seals",
+  "seals":["Gull","Pike","Crab"],"notes":["sings","rattles","stays silent"],
+  "tasks":["At the fish scales, flag the dangerous case for Nell’s pressure crew.","At the sick bay, save the sealed case for Den and take the pot off the fire."],
+  "lines":["Two ounces. That’s tanning salt. Which case made the glass bird sing?","Den needs one case that can travel without repacking. Loose glass rattles. Intact glass makes no sound."],
+  "retry":["Read the tester again. A rattle means loose packing. Only a song means pressure.","Check the notes before you load. Only the silent case can travel."],
+  "saved":"There’s enough for the whole crew. That last potion’s yours. I’ll write to Nell myself."
+ },
  "health":["Den moves her cookfire to the sick bay. The roof keeps the pots hot.","Den shares the rain well with the fish sheds. Everyone drinks fresh water."],
  "chimes":["Low. High. Low.","High. Low. High."],
  "signal":"Follow the call from Shale Bank. Note %d of three. %s",

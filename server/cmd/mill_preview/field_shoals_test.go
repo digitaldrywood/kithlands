@@ -44,6 +44,10 @@ func pilotShoalLeads(p *pilgrimage, dir string, side int, leads map[string]int) 
 	pilotShoalCrew(p, dir, side, leads, "")
 }
 func pilotShoalCrew(p *pilgrimage, dir string, side int, leads map[string]int, yew string) {
+	pilotShoalRoute(p, dir, side, leads, yew, "")
+}
+
+func pilotShoalRoute(p *pilgrimage, dir string, side int, leads map[string]int, yew, until string) {
 	c := p.campaign
 	d := c.f.secondToll.shoals
 	if len(d.Jobs) == 0 {
@@ -77,6 +81,9 @@ func pilotShoalCrew(p *pilgrimage, dir string, side int, leads map[string]int, y
 			p.visit(c.f.shoalGrave(c.f.anchor()).ID)
 		}
 		c.acceptQuest(q.ID)
+		if q.ID == until {
+			return
+		}
 		if i == 0 {
 			mintGuide(p, q.ID, shoalFerry, false)
 			pierChoice(c, shoalFerry, ":cross")

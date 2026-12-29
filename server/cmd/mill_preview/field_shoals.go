@@ -27,6 +27,7 @@ const (
 type tidalShoals struct {
 	rent *shaleRent
 
+	Glass     shoalGlass
 	Yew       rescueYew
 	Muster    patrolMuster
 	Lightship lightshipDef
@@ -128,6 +129,9 @@ func (f *fieldSession) checkShoals() error {
 	d := &f.secondToll.shoals
 	if len(d.Jobs) == 0 {
 		return nil
+	}
+	if err := d.Glass.check(f); err != nil {
+		return err
 	}
 	if err := f.checkMuster(d.Muster); err != nil {
 		return err
@@ -289,6 +293,8 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 		if n == 1 {
 			s.Line += " " + fmt.Sprintf(d.Haul, f.Marks[shoalClicks], d.Target)
 		}
+	case 3:
+		s = d.Glass.step(f, s, n)
 	case 4:
 		if f.Marks[shoalFreight] == 2 {
 			s = j.Reverse[n]
@@ -366,6 +372,9 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 		if i == 11 {
 			q.Description += " " + d.Lightship.Pay[f.shoalIndex(shoalFirst)]
 		}
+		if i == 3 && !f.done(q.ID) && f.progress(q) == 0 {
+			q.Description += " " + d.Glass.Lead
+		}
 		if i == 4 {
 			q.Description += " " + d.Prices[f.shoalIndex(shoalFreight)]
 		}
@@ -374,6 +383,10 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 			switch i {
 			case 2:
 				q.Coda = d.Cord[f.shoalIndex(shoalEvidence)] + " " + d.Prices[f.shoalIndex(shoalFreight)]
+			case 3:
+				if f.Marks[caskSaved] > 0 {
+					q.Coda = d.Glass.Saved
+				}
 			case 4:
 				q.Coda = d.Health[f.shoalIndex(shoalFreight)]
 				if !f.done(rentCase) {
@@ -503,7 +516,7 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 			add("splice", d.Lightship.Rig)
 		}
 		for k, v := range s.Choices {
-			add(fmt.Sprintf("%d:%d:%d", n, k, f.inquiryToken(i)), v)
+			add(f.shoalAnswer(i, n, k, s), v)
 		}
 		return c
 	}
@@ -586,13 +599,27 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		}
 		return
 	}
-	k := slices.IndexFunc([]int{0, 1}, func(k int) bool {
-		return verb == fmt.Sprintf("%d:%d:%d", n, k, f.inquiryToken(i))
-	})
-	if k < 0 || k >= len(s.Choices) {
+	k := -1
+	for idx := range s.Choices {
+		if verb == f.shoalAnswer(i, n, idx, s) {
+			k = idx
+			break
+		}
+	}
+	if k < 0 {
 		return
 	}
 	switch {
+	case i == 3 && n == 0 && k == 1:
+		f.questItem(caskTest, 1)
+	case i == 3 && n == 1 && len(s.Choices) == 3 && k == s.Correct:
+		f.questItem(caskIsolated, 1)
+	case i == 3 && n == 2 && len(s.Choices) == 3 && k == s.Correct:
+		if f.Marks[caskSaved] == 0 {
+			f.questItem(caskSaved, 1)
+			f.give(d.Glass.Prize, 1)
+			f.chestReceipt(f.place(site), f.material(d.Glass.Prize).Name+" ×1")
+		}
 	case i == 2 && n == 0:
 		f.Marks[shoalEvidence] = k + 1
 	case i == 2 && n == 1:
