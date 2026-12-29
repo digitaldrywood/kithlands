@@ -10,6 +10,7 @@ import (
 )
 
 type tollHearing struct {
+	Noon                                                          noonBoat
 	Petitions                                                     []riverJob
 	Residents                                                     []string
 	Appeal                                                        string
@@ -85,7 +86,7 @@ func (f *fieldSession) initTollHearing(dir string) error {
 		q.To, q.Objective = job.Steps[0].Site, job.Steps[0].Task
 		h.routes[i] = append(slices.Clip(h.Jobs), *job)
 	}
-	return nil
+	return f.initNoon(dir)
 }
 
 func (f *fieldSession) checkHearing() error {
@@ -106,7 +107,7 @@ func (f *fieldSession) checkHearing() error {
 	if !f.mesh.clear(f.place("toll_case_rope").point, f.place("toll_case_oath").point) || !f.mesh.clear(h.Home, f.place("toll_case_hearing").point) || !f.mesh.clear(h.Away, f.place("toll_case_landing").point) {
 		return fmt.Errorf("blocked court crossing")
 	}
-	return nil
+	return f.checkNoon()
 }
 
 func (f *fieldSession) paidRuling() int {
@@ -160,6 +161,8 @@ func (f *fieldSession) appendHearing(book []questDef) []questDef {
 					q.To = j.Steps[0].Site
 				}
 			}
+		case "toll_accounts":
+			q.Coda += " " + h.Noon.Lead
 		case "toll_verdict":
 			if r := f.Marks["toll:ruling"]; r >= 1 && r <= 2 {
 				q.Benefit = h.Posted[r-1]
@@ -168,7 +171,7 @@ func (f *fieldSession) appendHearing(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return book
+	return f.appendNoon(book)
 }
 
 func (f *fieldSession) hearingStepAt(id string) (questDef, riverStep) {
@@ -202,12 +205,15 @@ func (f *fieldSession) tollHearingCard(site fieldSite) *councilCard {
 		}
 		return c
 	}
+	q, s := f.hearingStepAt(site.ID)
+	if (q.ID == "" || strings.HasPrefix(f.Pinned, "noon_")) && f.noonCard(site.ID, c, add) {
+		return c
+	}
 	if r := f.paidRuling(); r > 0 && site.ID == "toll_case_elka" && f.done("river_vote") {
 		c.Quest = h.Petitions[r-1].Quest.Name
 		c.Clue, c.Question = h.Residents[r-1], h.Petitions[r-1].Quest.Coda
 		return c
 	}
-	q, s := f.hearingStepAt(site.ID)
 	if q.ID == "" {
 		return nil
 	}
@@ -239,7 +245,7 @@ func (f *fieldSession) tollHearingReply(action string) {
 		return
 	}
 	idx := slices.IndexFunc(c.Replies, func(a answer) bool { return "reply:"+a.ID == action })
-	if idx < 0 {
+	if idx < 0 || f.noonReply(action, idx) {
 		return
 	}
 	h := &f.secondToll.hearing

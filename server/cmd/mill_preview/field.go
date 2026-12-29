@@ -1240,6 +1240,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		if f.Marks["ribbon:active"] > 0 {
 			f.walkPatient(h)
 		}
+		if f.Marks["case:noon_burden"] == 1 && f.anchor() != beforeTow {
+			f.walkNoon()
+		}
 		if f.Marks["toll:walking"] > 0 {
 			f.walkWitness(h)
 		}

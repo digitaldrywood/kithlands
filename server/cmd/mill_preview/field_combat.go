@@ -823,6 +823,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		delete(f.Cooldowns, bellWound)
 		f.questItem(bellEvent, 1)
 	}
+	if strings.HasPrefix(e.ID, "noon_") {
+		f.noonDefeat(e.ID)
+	}
 	f.soundDrop(e, &p)
 	f.coalDrop(e, &p)
 	if e.ID == lampLeech && f.Marks[lampPhase] == lampDefend {

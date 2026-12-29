@@ -28,6 +28,7 @@ var region
 var _lands: Array = []
 var frontier
 var wilderness
+var noon_boards: MeshInstance3D
 var hud
 const MINT_BED := Vector3(-3.4, 0, 1.55)
 var mill: Node3D
@@ -1675,6 +1676,31 @@ func prepare_ferry(frame: Dictionary) -> void:
 		wilderness.prepare_landing(point(frame.party[int(frame.leader)]))
 
 
+func _show_noon_crossing() -> void:
+	var beacon: Dictionary = hud.tracked.get("beacon", {})
+	if beacon.get("id") != "noon_boards":
+		if noon_boards:
+			noon_boards.hide()
+		return
+	if not noon_boards:
+		var wood := preload("res://wild_carving.gd").new("noon_boards")
+		for i in range(-2, 3):
+			wood.slab(Vector3(.035 * (i % 2), .07, i * .29), Vector3(1.65, .14, .27), "ad713e" if i % 2 else "d49352")
+		for side in [-1., 1.]:
+			wood.slab(Vector3(side * .62, .14, 0.), Vector3(.085, .035, 1.44), "ffcf64")
+			for end in [-1., 1.]:
+				wood.beam(Vector3(side * .62, .155, end * .57), Vector3(side * .62, .18, end * .57), .03, "513525")
+		noon_boards = MeshInstance3D.new()
+		noon_boards.mesh = wood.finish()
+		noon_boards.material_override = region.materials.Craft
+		noon_boards.visibility_range_end = 38.
+		add_child(noon_boards)
+	var spot := point(beacon)
+	spot.y = region.footing.height(spot)
+	noon_boards.position = spot
+	noon_boards.show()
+
+
 func make_marker(site: Dictionary) -> Label3D:
 	var marker := Sign.new()
 	marker.layers = Sign.HUD_MASK
@@ -2042,6 +2068,7 @@ func receive(data: Dictionary) -> void:
 	spirits.refresh(data)
 
 	atlas.tracked = hud.tracked
+	_show_noon_crossing()
 	atlas.update_state(data)
 	if not enemy_names.is_empty() or not enemy_warnings.is_empty():
 		_place_battle_captions(0.)

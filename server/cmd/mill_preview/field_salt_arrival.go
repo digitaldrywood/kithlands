@@ -167,6 +167,9 @@ func (f *fieldSession) saltCeasefire(id string) bool {
 	if id == appealFactor || id == appealDog {
 		return !f.appealActive() || f.Marks["cleared:"+id] > 0
 	}
+	if strings.HasPrefix(id, "noon_") {
+		return f.noonDormant(id)
+	}
 	if bellThief(id) {
 		return f.Marks[bellEvent] != 2 || id != f.bellPatrol()
 	}

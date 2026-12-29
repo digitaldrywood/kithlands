@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · The noon boat · Z01.36–39 · #346
+
+Elka’s four jobs carry the hearing verdict to the river. Follow the [planks and choose the confrontation](proofs/expedition-noon-fhHJrxbk/noon.webp). Both uninterrupted TestPilotNoon routes passed with earned saves, as did recovery, the Winch, the hearing and legacy trial copy tests. Chromium showed the free crossing after the final claim. Work now concentrates on the two roads from the Mint to 20.
+
 ## December 29 · A hole in the lunch bag · TR06 · #346
 
 Send one crew water or food, walk the other route, and learn how to fit a buckle from Eda. The resulting belt shortens ordinary recovery while worn. TestLunchBelt, TestEarnedLunchBelt and the meal interruption and reload checks passed. [Browser views](proofs/expedition-lunch-JLGxfWxx/lunch.webp) show both dispatch choices and Ned’s lunch belt at the crafting bench.

@@ -1,0 +1,79 @@
+{
+  "noon":"vale","areas":[],"blocks":[],
+  "mill":{"x":-13.3,"z":1.1},"landings":[{"x":-23.1,"z":30.6},{"x":20.3,"z":29}],
+  "sites":[
+    {"id":"toll_case_punt","name":"Impounded punt","kind":"toll","prop":"treasure","x":-23.8,"z":31.7},
+    {"id":"toll_case_net","name":"Sedgewater net loft","kind":"toll","prop":"treasure","x":21,"z":30.2}
+  ],
+  "patrols":[
+    {"id":"noon_chain","name":"Punt bailiff","kind":"goblin","x":-25.2,"z":33.5,"to_x":-24.5,"to_z":33.9,"level":7,"bonusHP":91,"group":"noon_west","livery":"be7835",
+      "opener":{"name":"Hook and haul","warning":"Leave the hook circle or interrupt the bailiff.","reach":7,"radius":3,"windup":2.4,"impact":7,"recovery":1.7}},
+    {"id":"noon_hound","name":"Loft watchdog","kind":"wolf","x":20,"z":32.8,"to_x":19.7,"to_z":32.8,"level":7,"bonusHP":86,"group":"noon_east","livery":"936141",
+      "opener":{"name":"Nip the heel","warning":"Sidestep the leap. A clean bite leaves a wound.","reach":6,"radius":2.7,"windup":2.2,"impact":6,"woundOnHit":true,"recovery":1.6}},
+    {"id":"noon_foreman_west","name":"Harl, impound master","kind":"goblin","x":-22,"z":33,"to_x":-22.5,"to_z":32.8,"level":9,"bonusHP":225,"group":"noon_west","livery":"803a2c",
+      "opener":{"name":"Iron sweep","warning":"Move out or interrupt Harl. Spread out before he swings.","reach":7,"radius":3.6,"windup":2.6,"impact":10,"crowdPower":4,"recovery":1.5}},
+    {"id":"noon_foreman_east","name":"Harl, impound master","kind":"goblin","x":19.1,"z":29.1,"to_x":19,"to_z":29.6,"level":9,"bonusHP":225,"group":"noon_east","livery":"803a2c",
+      "opener":{"name":"Iron sweep","warning":"Move out or interrupt Harl. Spread out before he swings.","reach":7,"radius":3.6,"windup":2.6,"impact":10,"crowdPower":4,"recovery":1.5}}
+  ],
+  "jobs":[
+    {"id":"noon_pitch","npc":"vale_reeve","name":"Salt in the seams","level":5,"after":"toll_accounts","xp":33,"gold":6,"icon":"bag",
+     "description":"Mae • Corbin admitted the Bee was out of the water at noon. But the salt was real. Pell’s been picking it out of his boots for a week. Try lifting the pitch on that page of his log.",
+     "readyLine":"A punt small enough to fit beneath the Bee’s sail. They could take the school boat at noon and have it back before the children saw a thing.",
+     "benefit":"Find out whose boat carried the salt.","returnNote":"Take the punt’s hire slip to Mae by the mill.","coda":"After the court’s ruling, ask Mae about the noon boat at level 6."},
+    {"id":"noon_burden","npc":"vale_reeve","name":"The weight of a name","level":6,"after":"noon_pitch","xp":46,"gold":7,"icon":"bag",
+     "description":"Mae • Harl impounded the punt as soon as we asked for the crew’s wages. Pell hid his rubbing of the order and the last keg of salt by his cabin. He can keep Harl talking while you carry one of them out.",
+     "readyLine":"Elka knows the workers by the stitches in their sleeves. Even if Harl burns his book she can name them. She’ll need something to show the court.",
+     "benefit":"The rubbing can dismiss the bailiff. The keg can draw off the watchdog.","returnNote":"Report to Mae at the mill.","coda":"At level 7 help Elka find the names Harl struck from the books."},
+    {"id":"noon_roll","npc":"vale_reeve","name":"Six sleeves","level":7,"after":"noon_burden","xp":59,"gold":9,"icon":"bag",
+     "description":"Mae • Six workers came back with salt burns round their cuffs. Harl claims he hired no one. Elka’s got them out of sight, but the list’s in two pieces. Ask her at the west door which half you should go after.",
+     "readyLine":"The names are here. And beside each name, the mark for paid. Six men between them haven’t a penny for supper.",
+     "benefit":"Fight one guard now. Harl takes the other to his last stronghold.","returnNote":"Give Mae the crew list at the mill.","coda":"At level 9 challenge Harl for the punt and the crew’s pay. Meanwhile Della needs help west of the dry dock."},
+    {"id":"noon_pay","npc":"vale_reeve","name":"The noon boat","level":9,"after":"noon_roll","xp":91,"gold":0,"icon":"bag",
+     "description":"Mae • Harl’s packing the wages into his saddlebags. He’s got the last guard with him. Separate them if you can. Bring the pay to Elka and she’ll sign the boat over to a crew we can trust.",
+     "readyLine":"I’d forgotten the sound of six oars working together. You’ll hear them every noon now, and every last one of them’s paid.",
+     "benefit":"Choose a permanent return boat to the Long Road or Sedgewater.","returnNote":"Return Elka’s signed charter to Mae at the mill."}
+  ],
+  "lead":"Ask Mae where the missing salt went.",
+  "log":{"site":"toll_case_log","task":"Lift the pitch on Pell’s cabin log at Ember Banks.","line":"The pitch peels away in one piece. Below the repair entry it says, “One punt hired, six hands, payment at noon.” The name’s torn away.","choices":["Trace the missing corner"]},
+  "caches":[
+    {"site":"toll_case_reeds","task":"Pike tucked the corner in the reed basket on Willowbank, east of the millrace.","line":"A child has scratched letters into the back of the scrap. The front bears a little bell and a hire stamp.","choices":["Keep the school bell stamp"]},
+    {"site":"toll_case_yard","task":"Nell hid the scrap with the purse cord in the Hearthvale stone drain.","line":"A twist of thread holds the paper tight. You make out a school bell on one side, a child’s sums on the other.","choices":["Untie the school bell stamp"]}
+  ],
+  "wrong":"Nothing here but a damp purse cord. Follow your witness’s directions.",
+  "admit":{"site":"toll_case_answer","task":"Show the hire stamp to Corbin by the Hearthvale apothecary.","line":"“I borrowed a boat. The charity lent it to me. You can’t prove which one.” Corbin knows the nick in each die. Which boat did he take?","choices":["The Bee from the dry dock","The school punt with the bell stamp","The collector’s launch"],"correct":1,"retry":"The Bee was ashore. Think about the marks a pupil left on that scrap."},
+  "pick":{"site":"toll_case_log","task":"At Pell’s cabin log on Ember Banks choose one piece of proof.","line":"Pell whispers, “The chalk stays dry up Roundroot Lane. Roll the keg east over Ravenglass instead. Harl’s coming. I can only cover you once.”","choices":["Chalk · dismiss the bailiff later","Salt · draw off the hound later"]},
+  "paths":[
+    {"name":"Dry chalk","marks":[{"x":-10,"z":33},{"x":-10,"z":25},{"x":-10,"z":16},{"x":-10,"z":9}],
+     "titles":["Roundroot Lane","Lower spring","Millrace bend","South pier"],
+     "tasks":["On foot, take the chalk east to the planks on Roundroot Lane.","Follow the planks north on foot to Lower spring.","Follow the planks north on foot to Millrace bend.","Follow the planks on foot to the mill’s south pier."],
+     "finish":{"site":"toll_case_book","task":"Seal the rubbing in the Hearthvale dock ledger.","line":"Pell pressed hard. Beneath Harl’s scrawl you can read “Bailiff released on delivery of the hire slip.”","choices":["File the slip and keep the release"]}},
+    {"name":"Salt keg","marks":[{"x":-9,"z":36},{"x":-2,"z":35.4},{"x":2,"z":36.6},{"x":9,"z":36}],
+     "titles":["Ember Banks","West abutment","East abutment","Sedgewater"],
+     "tasks":["On foot, roll the keg east to the planks on Ember Banks.","Follow the planks on foot to the north edge of Ravenglass Bridge.","On foot, cross to the planks on the southeast edge of the bridge.","Follow the planks east on foot onto Sedgewater."],
+     "finish":{"site":"toll_case_net","task":"Open the keg at the Sedgewater net loft, east of Ravenglass.","line":"Under the salt are six oilskin lunches. One still smells of smoked liver. Harl’s dog knows that smell.","choices":["Keep a piece for the watchdog"]}}
+  ],
+  "distance":1.35,
+  "offCourse":"Return to the last plank on foot. Stay close to the line.",
+  "plans":[
+    {"site":"toll_case_punt","task":"At the impounded punt west of the dry dock challenge the level 7 bailiff.","line":"The bailiff is nailing Harl’s order to the hull. Catch your breath before you move against him.","choices":["Seize the list · fight the bailiff"]},
+    {"site":"toll_case_net","task":"At the Sedgewater net loft east of Ravenglass draw out the level 7 watchdog.","line":"Harl’s dog is asleep on a bundle of sailcloth. Clear nearby beasts and eat before you wake him.","choices":["Pull the cloth · fight the watchdog"]}
+  ],
+  "roll":{"site":"toll_case_elka","task":"Ask Elka at the mill’s west door which landing to secure.","line":"“My hands can manage one landing if you take the guard at the other. Harl will run to whoever’s left. Where are you going?”","choices":["Long Road now · dog with Harl","Net loft now · bailiff with Harl"]},
+  "votes":["Lise left the school bench open. She can slip a message through to the bailiff.","I’ve got a second receipt for the liver I sent up to the kennel. The keeper owes me a favour."],
+  "guard":["Defeat the punt bailiff on the Long Road.","Defeat the watchdog at Sedgewater net loft."],
+  "strip":["The punt bench lifts clear. There’s an extra column on the list, hidden under the seat.","A fold in the sail hides the last column of the list."],
+  "finishRoll":"Recover the list at %s.",
+  "copy":"Match both halves against Elka’s stitches",
+  "proof":["Your rubbing releases the bailiff.","Your smoked liver will draw the dog away."],
+  "boss":["Confront Harl at the impounded punt west of the dry dock.","Confront Harl at the net loft east of Ravenglass."],
+  "alone":["Read the release · Harl alone","Bait the dog · Harl alone"],
+  "extra":["Send Lise’s message · Harl alone","Call the keeper · Harl alone"],
+  "paired":["Fight Harl and the bailiff","Fight Harl and the watchdog"],
+  "danger":"Harl is level 9. Two foes can overwhelm a lone fighter. Check your plan before pulling the pay chest free.",
+  "battle":"Stop Harl and any remaining guard at %s.",
+  "charter":{"site":"toll_case_elka","task":"Bring the pay to Elka at the mill’s west door. Choose a permanent route.","line":"“Six pay packets, six rowers. I can take pupils out to the net loft at Sedgewater, or give the workers a direct run to the Long Road. Which run shall I post?”","choices":["School punt · Sedgewater","Crew punt · Long Road"]},
+  "sailed":["Lise’s slate is under the bench by the bow. Elka keeps a dry seat for every pupil.","Elka counts six wages out at noon. Nobody waits for Harl to put his name to a bill."],
+  "service":["Sail to Sedgewater","Sail to the Long Road"],
+  "home":"Return to Elka at the mill",
+  "done":"The noon boat is free both ways. At the mill ask Elka at the west door."
+}

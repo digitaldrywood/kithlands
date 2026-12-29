@@ -15,9 +15,8 @@ func TestWinchDefense(t *testing.T) {
 	pilotWinch(c)
 }
 
-func pilotWinch(c *campaign) {
+func pilotWinchCaller(c *campaign) {
 	c.t.Helper()
-	start := c.f.Elapsed
 	c.acceptQuest("sunken_mile")
 	pierChoice(c, ropeBell, ":sound")
 	pierChoice(c, ropePost, ":trace")
@@ -40,6 +39,12 @@ func pilotWinch(c *campaign) {
 	}
 	c.visit("bell_roper")
 	c.claim("stolen_lay")
+}
+
+func pilotWinch(c *campaign) {
+	c.t.Helper()
+	start := c.f.Elapsed
+	pilotWinchCaller(c)
 	c.acceptQuest("two_hooks")
 	pierChoice(c, ropeDrum, ":defend")
 	c.input(fieldCommand{Go: true, point: point{X: -23, Z: 25}})
