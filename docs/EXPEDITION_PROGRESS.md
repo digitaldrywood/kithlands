@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · A fresh campaign in a separate roster
+
+[Choose a hero and return to the garden](proofs/expedition-fresh-5xuPyDGc/fresh.webp). In an isolated Chromium profile I created Mira at level 1, closed the browser, reopened it and saw the same quest and character. TestFreshTrialBrowser and TestFreshTrialIsolation passed along with trial conversion and band boundary tests. The normal cap stays at 15. A direct headless renderer run forced to exit after 240 frames reported 20 resources still in use. This is separate from the packaged application smoke test. No human playtime was recorded in these checks.
+
 ## December 29 · Level 1 to 20 across nine origins
 
 [Ten additional solo finishes](proofs/expedition-founders-qtx3o7ye/runs.csv) alongside Alden, Brin, Rook and Mira give 14 distinct founder and class pairs with a complete trial run across several revisions. These are successful routes only. Fenn and Vara Frostblades wiped on the initial hunt. With more food they reached the lightship. Kest Frostblade wiped at White Howl before the route included trader stops. Kest Ironbound initially missed the alarm by using basic attack range instead of the pin skill range. Oren Mill Warden still has a failed Saltglass run. The full 38-pair sweep is underway. TestEarnedSupperRun passed in both orders on the combined build. Browser and Mac builds were updated to 64cfe15fd, with both ports verified. The private campaign remains separate.

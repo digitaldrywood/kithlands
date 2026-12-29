@@ -340,6 +340,27 @@ On Shale Bank, ask Mirel about the rent. The evidence you bring determines wheth
 
 The [Toolroom and Cradle rope benches](docs/proofs/expedition-workbench-zj1QgGSy/workshops.webp) open after you repair the hook or rig the ship. When Beryl or Aster offers a weapon, [choose who will wear it](docs/proofs/expedition-weapon-LGBhAmFF/fit.webp) before accepting. In the Ash Cistern, step out of the red blast, then keep one hero [on the grate](docs/proofs/expedition-siphon-yZKliu3A/grate.webp) until the pale ring closes.
 
+### Start at level 1
+
+To [choose a new hero](docs/proofs/expedition-fresh-5xuPyDGc/fresh.webp) and play through level 20, run these commands from the repository root on Mac. Open the address printed by the launcher. Keep the terminal open while you play. Stop it with Ctrl+C.
+
+```sh
+FIELD_PORT=19730 ./scripts/expedition.command build
+export KITHLANDS_TRIAL_WEB="$PWD/client/tmp/expedition-19730/web"
+export KITHLANDS_TRIAL_PORT=19730
+unset KITHLANDS_TRIAL_RUN
+export KITHLANDS_TRIAL_FRESH=new
+(cd server && GOMAXPROCS=1 nice -n 19 go test -p 1 ./cmd/mill_preview -v -count=1 -timeout=0 -run '^TestPlayTrial20$')
+```
+
+Save the folder path printed after “Resume with”. To resume, replace `new` with that quoted path and run the launcher again. Each use of `new` creates a separate roster under `client/tmp/level20`. Keep the folder when cleaning up builds.
+
+### Bring a returning party
+
+```sh
+unset KITHLANDS_TRIAL_FRESH
+```
+
 From the repository root on Mac, close the source game and supply the absolute path to a save from the ordinary level 15 rules. The converter checks the original bytes and creates a separate folder under this checkout. Keep both files together. The normal game stays capped at 15.
 
 ```sh

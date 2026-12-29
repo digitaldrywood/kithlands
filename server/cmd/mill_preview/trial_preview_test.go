@@ -2,6 +2,9 @@ package main
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
 	"net"
 	"net/http"
 	"os"
@@ -22,26 +25,80 @@ func trialGame20(t *testing.T) *game {
 	return g
 }
 
-func TestPlayTrial20(t *testing.T) {
-	folder, assets := os.Getenv("KITHLANDS_TRIAL_RUN"), os.Getenv("KITHLANDS_TRIAL_WEB")
-	if folder == "" && assets == "" {
-		t.Skip("set KITHLANDS_TRIAL_RUN and KITHLANDS_TRIAL_WEB for a private browser session")
+func trialPreviewPath(root, converted, freshRun string) (string, error) {
+	if (converted == "") == (freshRun == "") {
+		return "", errors.New("select exactly one of KITHLANDS_TRIAL_RUN or KITHLANDS_TRIAL_FRESH")
 	}
-	const root = "../../../client/tmp"
-	dir, err := trialOutputParent(root, folder)
-	if err != nil || !strings.HasPrefix(filepath.Base(dir), "trial20-") {
-		t.Fatal("select the converted trial20 folder", err)
+	if converted != "" {
+		dir, err := trialOutputParent(root, converted)
+		if err != nil || !strings.HasPrefix(filepath.Base(dir), "trial20-") {
+			return "", errors.New("select the converted trial20 folder")
+		}
+		return filepath.Join(dir, "trial.json"), nil
 	}
-	web, err := trialOutputParent(root, assets)
-	if err != nil || filepath.Base(web) != "web" {
-		t.Fatal("select a browser build's web directory", err)
-	}
-	for _, name := range []string{"index.html", "index.pck", "index.wasm", "index.js"} {
-		if info, err := os.Lstat(filepath.Join(web, name)); err != nil || !info.Mode().IsRegular() {
-			t.Fatal("missing browser resource", name, err)
+	parent := filepath.Join(root, "level20")
+	if freshRun == "new" {
+		if err := os.Mkdir(parent, 0700); err != nil && !os.IsExist(err) {
+			return "", err
 		}
 	}
-	path := filepath.Join(dir, "trial.json")
+	parent, err := trialOutputParent(root, parent)
+	if err != nil {
+		return "", err
+	}
+	const marker = "fresh20-v1"
+	if freshRun == "new" {
+		dir, err := os.MkdirTemp(parent, "fresh20-")
+		if err != nil {
+			return "", err
+		}
+		if err = os.WriteFile(filepath.Join(dir, marker), nil, 0600); err != nil {
+			os.Remove(dir)
+			return "", err
+		}
+		return filepath.Join(dir, "fresh.json"), nil
+	}
+	dir, err := trialOutputParent(parent, freshRun)
+	if err != nil || filepath.Dir(dir) != parent || !strings.HasPrefix(filepath.Base(dir), "fresh20-") {
+		return "", errors.New("select the fresh20 folder under client/tmp/level20")
+	}
+	if info, err := os.Lstat(filepath.Join(dir, marker)); err != nil || !info.Mode().IsRegular() {
+		return "", errors.New("missing fresh trial marker")
+	}
+	for _, name := range []string{"trial.json", "reserve.json"} {
+		if _, err := os.Lstat(filepath.Join(dir, name)); !os.IsNotExist(err) {
+			return "", errors.New("keep converted and fresh saves separate")
+		}
+	}
+	slots := shelf{base: filepath.Join(dir, "fresh.json")}
+	for i := range maxCompanies {
+		path := slots.path(i)
+		info, err := os.Lstat(path)
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil || !info.Mode().IsRegular() {
+			return "", fmt.Errorf("invalid fresh trial slot %d", i+1)
+		}
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			return "", err
+		}
+		var header struct {
+			Version        int
+			TrialReserveID string      `json:"trial_reserve_id"`
+			Talents        *talentPlan `json:"talent_plan"`
+		}
+		if json.Unmarshal(raw, &header) != nil || header.Version != 2 || header.TrialReserveID != "" || header.Talents == nil || header.Talents.OpenThrough != 20 {
+			return "", fmt.Errorf("slot %d requires a fresh level 20 save", i+1)
+		}
+	}
+	return slots.base, nil
+}
+
+func convertedTrialReport(t *testing.T, g *game, rules, path string) {
+	t.Helper()
+	dir := filepath.Dir(path)
 	for _, name := range []string{path, filepath.Join(dir, "reserve.json")} {
 		if info, err := os.Lstat(name); err != nil || !info.Mode().IsRegular() {
 			t.Fatal("invalid trial file", name, err)
@@ -51,8 +108,6 @@ func TestPlayTrial20(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	g := trialGame20(t)
-	rules := trialBandDir(t)
 	f, err := g.newField(rules, path)
 	if err != nil {
 		t.Fatal(err)
@@ -66,6 +121,38 @@ func TestPlayTrial20(t *testing.T) {
 			return nil
 		}
 		return &report
+	}
+}
+
+func TestPlayTrial20(t *testing.T) {
+	folder, assets := os.Getenv("KITHLANDS_TRIAL_RUN"), os.Getenv("KITHLANDS_TRIAL_WEB")
+	freshRun := os.Getenv("KITHLANDS_TRIAL_FRESH")
+	if folder == "" && assets == "" && freshRun == "" {
+		t.Skip("set KITHLANDS_TRIAL_WEB with KITHLANDS_TRIAL_RUN or KITHLANDS_TRIAL_FRESH")
+	}
+	if mode := os.Getenv("KITHLANDS_PLAY_CLOCK"); mode != "" && mode != "manual" && mode != "scripted" {
+		t.Fatal("use manual or scripted for KITHLANDS_PLAY_CLOCK")
+	}
+	const root = "../../../client/tmp"
+	web, err := trialOutputParent(root, assets)
+	if err != nil || filepath.Base(web) != "web" {
+		t.Fatal("select a browser build's web directory", err)
+	}
+	for _, name := range []string{"index.html", "index.pck", "index.wasm", "index.js"} {
+		if info, err := os.Lstat(filepath.Join(web, name)); err != nil || !info.Mode().IsRegular() {
+			t.Fatal("missing browser resource", name, err)
+		}
+	}
+	path, err := trialPreviewPath(root, folder, freshRun)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := trialGame20(t)
+	rules := trialBandDir(t)
+	if freshRun == "" {
+		convertedTrialReport(t, g, rules, path)
+	} else {
+		t.Logf("Resume with KITHLANDS_TRIAL_FRESH=%q", filepath.Dir(path))
 	}
 	h, err := g.fieldHandler(rules, path)
 	if err != nil {
