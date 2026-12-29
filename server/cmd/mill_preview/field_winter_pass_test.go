@@ -125,7 +125,7 @@ func (p *pilgrimage) runFreight(elite bool, choice int, dir string) {
 	desk := j.Steps[1].Site
 	p.visit(desk)
 	card := p.v.Council
-	if card == nil || len(card.Replies) != 2 || card.Question != d.Stock[choice].Name {
+	if card == nil || len(card.Replies) != len(d.Stock[choice].Goods)+len(p.f.freightCoats()) || card.Question != d.Stock[choice].Name {
 		p.fail("missing freight counter")
 	}
 	g := d.Stock[choice].Goods[0]
@@ -323,4 +323,181 @@ func verifyQuayArrival(c *campaign) {
 		c.fail("unsafe return to town")
 	}
 	c.t.Logf("L7 %.1fs start %d%% minimum %d%% encounters %d", f.Elapsed-start, floor, c.low, c.encounters)
+}
+
+func TestPilotQuayguard(t *testing.T) {
+	src := os.Getenv("KITHLANDS_COAT_REPLAY")
+	if src == "" {
+		t.Skip("requires an earned L10 solo save at the freight counter")
+	}
+	t.Setenv("KITHLANDS_HOUSE", "1")
+	t.Setenv("KITHLANDS_LARDER", "1")
+	for choice, mode := range []string{"keep", "Fox", "Heron"} {
+		t.Run(mode, func(t *testing.T) {
+			path := restSaveCopy(t, src)
+			c := restReplay(t, path)
+			c.walkQuests, c.dodgeWarnings, c.provisioned = true, true, true
+			c.measureGearWear()
+			p := &pilgrimage{campaign: c, path: path, prepared: true}
+			proof := func(label string) {
+				if dir := os.Getenv("KITHLANDS_COAT_PROOF"); dir != "" {
+					if err := c.f.save(filepath.Join(dir, mode+"-"+label+".json")); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			d := &c.f.secondToll.freight
+			desk := d.Jobs[2].Steps[1].Site
+			coats := c.f.freightCoats()
+			c.visit(desk)
+			if len(coats) != 2 || c.v.Council == nil || len(c.v.Council.Replies) != 4 {
+				c.fail("no fittings")
+			}
+			proof("offer")
+			start, gold := c.f.Elapsed, c.f.Gold
+			id := ""
+			if choice != 0 {
+				g := coats[choice-1]
+				id = g.ID
+				action := "reply:" + c.v.Council.Replies[choice+1].ID
+				t.Log(c.v.Council.Clue, c.v.Council.Replies[choice+1].Label)
+				c.turn(action)
+				c.turn(action)
+				if c.f.Gold != gold-c.f.coatPrice() || len(c.f.freightCoats()) != 0 {
+					c.fail("invalid cost")
+				}
+				c.turn("equip:" + id)
+				p.checkpoint("Fitted")
+				if c.f.rewardLoadout(c.f.hero("alden")).worn["body"].ID != id || len(c.f.freightCoats()) != 0 {
+					c.fail("lost fitting")
+				}
+				proof("fitted")
+			}
+			pilotSaltArrival(p, 1)
+			pilotSaltDive(p, 2, 2)
+			p.visit("salt_camp")
+			p.campFit()
+			pilotNight(p, 4, 2)
+			p.visit("salt_camp")
+			pilotSaltWorks(p, false, 3)
+			p.visit("salt_camp")
+			pilotSaltSound(p, false, 2, 1)
+			pilotNight(p, 5, 2)
+			pilotSaltWorks(p, false, 4)
+			p.visit("salt_camp")
+			pilotSaltSound(p, false, 2, 3)
+			pilotMint(p, 2, false)
+			if p.v.Level < 15 {
+				pilotCoal(p, false, 1, 1)
+			}
+			p.checkpoint("Orchard")
+			proof("orchard")
+			kit := c.f.rewardLoadout(c.f.hero("alden"))
+			if c.downs != 0 || c.v.Level != 15 || kit.worn["feet"].ID == "" || kit.worn["hands"].ID == "" || id != "" && kit.worn["body"].ID != id {
+				c.fail("failed passage")
+			}
+			t.Logf("Quayguard %s %.1fs combat %.1fs min %d%% HP %d XP gold %d→%d kills %d, rations %d water %d, %d worn", mode, c.f.Elapsed-start, float64(c.combat)/10, c.low, c.f.Progress.XP, gold, c.f.Gold, c.kills, c.f.count("ration"), c.f.count("water"), len(kit.worn))
+		})
+	}
+}
+
+func TestFreightCoats(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[9] - f.Progress.XP)
+	f.rest(&f.Progress)
+	d := f.secondToll.freight
+	if len(f.freightCoats()) != 0 {
+		t.Fatal("premature fitting")
+	}
+	f.questItem("done:"+passBill, 1)
+	n := 0
+	for _, origin := range f.heroes {
+		for _, class := range origin.Paths {
+			f.ClassChoices = map[string]string{origin.ID: class}
+			f.Lineup = [3]string{origin.ID}
+			f.Leader, f.Progress.Size = 0, 1
+			m := f.Masteries[origin.ID]
+			m.Training = f.Progress.XP
+			f.Masteries[origin.ID] = m
+			h := f.hero(origin.ID)
+			coats := f.freightCoats()
+			if len(coats) != 2 || coats[0].Power <= coats[1].Power || coats[0].Mana >= coats[1].Mana || coats[0].Armor >= coats[1].Armor {
+				t.Fatal("missing choice", origin.ID, class)
+			}
+			for _, coat := range coats {
+				if coat.ArmorType != h.StarterArmor || coat.Role != h.Role || coat.Level != d.Jobs[2].Quest.Level || coat.Slot != "body" || f.requirement(coat) != "" || coat.Value >= f.coatPrice() {
+					t.Fatal("wrong fit", origin.ID, class, h.StarterArmor, coat.Name, f.requirement(coat))
+				}
+				f.Equipment = []fieldItem{coat}
+				f.commerce("equip:" + coat.ID)
+				if f.rewardLoadout(h).worn["body"].ID != coat.ID {
+					t.Fatal("not wearable", origin.ID, class)
+				}
+				f.Equipment = nil
+			}
+			n++
+		}
+	}
+	t.Logf("%d paths × 2 linings", n)
+}
+
+func TestFreightReceipt(t *testing.T) {
+	f := marchingTrio(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[9] - f.Progress.XP)
+	for _, id := range f.Lineup {
+		m := f.Masteries[id]
+		m.Training = f.Progress.XP
+		f.Masteries[id] = m
+	}
+	f.rest(&f.Progress)
+	f.questItem("done:"+passBill, 1)
+	f.questItem(passCounter, 2)
+	d := f.secondToll.freight
+	desk := d.Jobs[2].Steps[1].Site
+	f.warp(f.place(desk).point)
+	f.detourHost = desk
+	offer := func() string {
+		t.Helper()
+		card := f.tollCard()
+		if card == nil || len(card.Replies) != 4 {
+			t.Fatal("no fitting", f.Lineup[f.Leader], card)
+		}
+		return "reply:" + card.Replies[2].ID
+	}
+	gold := d.Fitting.Price
+	f.Gold = gold - 1
+	before := len(f.Equipment)
+	f.pierReply(offer())
+	if f.Gold != gold-1 || len(f.Equipment) != before {
+		t.Fatal("purchased without funds")
+	}
+	f.Gold = gold
+	old := offer()
+	f.Leader = 1
+	f.pierReply(old)
+	f.Leader = 0
+	f.questItem("done:"+passKit, 1)
+	f.pierReply(old)
+	if len(f.Equipment) != before || f.coatPrice() != gold-1 {
+		t.Fatal("wrong wearer or stale price")
+	}
+	action := offer()
+	f.pierReply(action)
+	f.pierReply(action)
+	if f.Gold != 1 || len(f.Equipment) != before+1 || len(f.freightCoats()) != 0 {
+		t.Fatal("lost rebate or duplicate")
+	}
+	f = reloadOrders(t, f)
+	if len(f.freightCoats()) != 0 {
+		t.Fatal("lost receipt")
+	}
+	f.Gold = gold
+	f.detourHost = desk
+	f.Leader = 1
+	f.pierReply(offer())
+	if f.Gold != 1 || len(f.Equipment) != before+2 || f.Equipment[before].ID == f.Equipment[before+1].ID {
+		t.Fatal("no companion fitting")
+	}
 }

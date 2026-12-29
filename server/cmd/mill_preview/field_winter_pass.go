@@ -19,7 +19,15 @@ const (
 	passBill     = "winter_invoice"
 )
 
+type freightFitting struct {
+	Slot, Name, Terms string
+	Quality, Price    int
+	Finishes          []string
+	linings           []itemAffix
+}
+
 type freightRoute struct {
+	Fitting                                  freightFitting
 	Guardian, Danger, Retreat, Saved, Rebate string
 	Jobs                                     []riverJob
 	Stock                                    []freightStock
@@ -61,6 +69,18 @@ func (f *fieldSession) initFreight(dir string) error {
 
 func (f *fieldSession) checkFreight() error {
 	d := &f.secondToll.freight
+	fit := &d.Fitting
+	if fit.Slot != "body" || fit.Name == "" || fit.Terms == "" || fit.Quality <= 0 || fit.Quality >= len(f.economy.Rarities) || fit.Price-1 <= gearPrice(fit.Quality, d.Jobs[2].Quest.Level) || len(fit.Finishes) != 2 || fit.Finishes[0] == fit.Finishes[1] {
+		return fmt.Errorf("invalid freight fitting")
+	}
+	fit.linings = nil
+	for _, name := range fit.Finishes {
+		idx := slices.IndexFunc(f.economy.Affixes, func(a itemAffix) bool { return a.Name == name })
+		if idx < 0 {
+			return fmt.Errorf("invalid freight lining %q", name)
+		}
+		fit.linings = append(fit.linings, f.economy.Affixes[idx])
+	}
 	if !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
 		return p.ID == d.Guardian && p.Level == d.Jobs[0].Quest.Level && p.dist(f.place(d.Jobs[0].Quest.To).point) < 7
 	}) {
@@ -211,6 +231,43 @@ func (f *fieldSession) freightShop() freightStock {
 	return shop
 }
 
+func (f *fieldSession) freightCoats() []fieldItem {
+	d := &f.secondToll.freight
+	fit := &d.Fitting
+	if !f.done(passBill) || f.Leader < 0 || f.Leader >= f.Progress.Size {
+		return nil
+	}
+	h := f.hero(f.Lineup[f.Leader])
+	if f.Marks["coat:"+h.ID] != 0 {
+		return nil
+	}
+	base := f.classPiece(h, fit.Slot)
+	if base.ID == "" {
+		return nil
+	}
+	base.Name = fit.Name + " " + base.Name
+	var choices []fieldItem
+	for _, lining := range fit.linings {
+		g := f.buildGear(base, "gear-freight_"+h.ID, fit.Quality, d.Jobs[2].Quest.Level, lining, false)
+		if f.proficiency(h, g) == "" {
+			choices = append(choices, g)
+		}
+	}
+	return choices
+}
+
+func (f *fieldSession) coatPrice() int {
+	price := f.secondToll.freight.Fitting.Price
+	if f.done(passKit) {
+		price--
+	}
+	return price
+}
+
+func (f *fieldSession) coatOffer(g fieldItem) string {
+	return fmt.Sprintf("buy:coat:%s:%s:%s:%d:%d", g.ID, g.TemplateID, g.Affix, f.coatPrice(), f.Gold)
+}
+
 func (f *fieldSession) freightCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.freight
 	if f.done(passBill) && site.ID == d.Jobs[2].Steps[1].Site {
@@ -221,6 +278,18 @@ func (f *fieldSession) freightCard(site fieldSite, c *councilCard, add func(stri
 		c.Quest, c.Question, c.Clue = d.Jobs[2].Quest.Name, shop.Name, shop.Clue
 		for _, g := range shop.Goods {
 			add(fmt.Sprintf("buy:%s:%d:%d", g.ID, g.Price, f.Gold), fmt.Sprintf("%s · %d gold", f.material(g.ID).Name, g.Price))
+		}
+		if f.detourHost != site.ID {
+			return c
+		}
+		if coats := f.freightCoats(); len(coats) > 0 {
+			hero := f.hero(f.Lineup[f.Leader])
+			kit := f.rewardLoadout(hero)
+			c.Quest = strings.TrimSuffix(coats[0].Name, " of the "+coats[0].Affix)
+			c.Clue = fmt.Sprintf("%s · %s · %dg. %s", hero.Name, coats[0].ArmorType, f.Gold, d.Fitting.Terms)
+			for _, g := range coats {
+				add(f.coatOffer(g), fmt.Sprintf("%s · %dg · %s", g.Affix, f.coatPrice(), rewardComparison(f.comparison(g, &kit))))
+			}
 		}
 		return c
 	}
@@ -259,6 +328,28 @@ func (f *fieldSession) freightCard(site fieldSite, c *councilCard, add func(stri
 }
 
 func (f *fieldSession) freightReply(site, verb string) {
+	if strings.HasPrefix(verb, "buy:coat:") {
+		d := &f.secondToll.freight
+		if site != d.Jobs[2].Steps[1].Site || len(f.freightShop().Goods) == 0 {
+			return
+		}
+		for _, g := range f.freightCoats() {
+			if f.coatOffer(g) != verb {
+				continue
+			}
+			price := f.coatPrice()
+			if f.Gold < price {
+				f.Progress.Message = f.secondToll.pier.Empty
+				return
+			}
+			f.Gold -= price
+			f.storeGear(g)
+			f.questItem("coat:"+f.Lineup[f.Leader], 1)
+			f.Progress.Message = fmt.Sprintf("%s · −%d gold", g.Name, price)
+			return
+		}
+		return
+	}
 	if strings.HasPrefix(verb, "buy:") {
 		f.buyPierGood(f.freightShop().Goods, verb)
 		return

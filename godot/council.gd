@@ -402,7 +402,9 @@ func _layout(view := get_viewport().get_visible_rect().size) -> void:
 		y += _fit(follow_up, 0, y + 4, width) + 12
 	panel.custom_minimum_size = Vector2(width, y)
 	var minimum_scale := minf(fit.x, .92) if compact else fit.x
-	if not compact and card.replies.size() in [2, 3]:
+	if not compact and card.replies.size() >= 4:
+		minimum_scale = minf(minimum_scale, 1.)
+	elif not compact and card.replies.size() in [2, 3]:
 		minimum_scale = minf(minimum_scale, 1.08)
 	if singing or card.get("brush") or str(card.get("dismiss", "")).get_slice(":", 0) in ["resident", "project"]:
 		minimum_scale = minf(fit.x, 1.)

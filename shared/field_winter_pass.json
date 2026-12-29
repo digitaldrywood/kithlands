@@ -3,6 +3,7 @@
     {"id":"freight_guard_west","kind":"wolf","name":"Quay wolf","level":10,"x":-14,"z":467,"to_x":-12,"to_z":467,"bonusHP":10},
     {"id":"freight_guard_east","kind":"bat","name":"Icehouse bat","level":10,"x":14,"z":467,"to_x":12,"to_z":467,"bonusHP":40}
   ],
+  "fitting":{"slot":"body","name":"Quayguard","quality":1,"price":39,"finishes":["Fox","Heron"],"terms":"One coat per hero."},
   "sites":[
     {"id":"pass_packer","kind":"npc","prop":"npc","wild":true,"race":"brin","name":"Ive, freight packer","x":-6,"z":410},
     {"id":"pass_factor","kind":"npc","prop":"npc","wild":true,"delta":true,"race":"oren","name":"Tavra, quay factor","x":-4,"z":485},
@@ -43,8 +44,8 @@
      "steps":[{"site":"toll_pier_pass_cart","task":"Take the half tally from the cart beside Starfall’s south arch.","line":"A brass disc hangs from the yoke. It’s snapped along a narrow crack. The driver offers you a whole one from the toolbox instead.","choices":["Keep the broken half","Take a spare disc"],"retry":"Only one piece fits Tavra’s half. Look for the crack."}]},
     {"quest":{"id":"winter_invoice","npc":"pass_factor","name":"A cart charged twice","level":10,"icon":"bag","xp":68,"gold":13,
      "description":"Tavra • I owe the growers a stall, and the infirmary needs a cold box. One refund won’t pay for both. The carters dropped both loads when the beasts came down. Check the weights east of the landing, then bring proof of one shipment to the desk. I can get that crew back to work.",
-     "readyLine":"The clerk sent a copy of the bill to Saltglass. Look at the address. That customs office has been under water since spring. Who down there is still collecting?",
-     "returnNote":"Tell Tavra who gets the stall on Saffron Quay.","benefit":"Choose a permanent supplier on the quay. Buy seeds or medicinal herbs at freight rates."},
+     "readyLine":"The guard left some coats at the freight desk. They’ll sell you one cut to fit. Now look at the address on that bill. The customs office has been under water since spring. Who’s still collecting?",
+     "returnNote":"Tell Tavra who gets the stall on Saffron Quay.","benefit":"Choose a permanent supplier on the quay. Buy freight supplies or order a chest fitting."},
      "steps":[{"site":"toll_pier_pass_brass","task":"Weigh the consignment at the balance east of the landing.","line":"Seeds, four stone. Herbs on ice, six. Both crews paid for ten. Whose claim will you recover? Seeds need Farming 2 or 3. Anyone can buy herbs. You can switch before signing.","choices":["West · growers’ sacks · wolf","East · infirmary box · bat"]},
        {"site":"toll_pier_pass_desk","task":"Choose a supplier at the freight desk on the south pier.","line":"There’s room for one supplier. The seeds need Farming 2 or 3. Anyone can buy the herbs. This contract is permanent.","choices":["Growers · moonblossom and sunroot seeds","Infirmary · wild sage and river mint"]}]}
   ]

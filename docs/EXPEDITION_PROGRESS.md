@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Z02.26 · Quayguard fittings
+
+After signing for a freight supplier, each hero may buy one [class-fitted coat](proofs/expedition-quayguard-dk3nM0mb/fitting.webp) or save the gold. The first browser pass hid both linings below the fold. The revised desk shows all four offers and the selected coat appeared in the bag for 39 gold. Both linings fit all 38 founders. Three earned 10–15 solo replays all earned 5,131 XP in 15 kills without downs. Keeping the gold, buying Fox and buying Heron produced minimum health of 57%, 63% and 57% respectively. Tested the discount, freight, glove and boot checks and repeated the two earlier failed regressions.
+
 ## December 28 · West Stair · Rime Bat
 
 The bat now closes to 3.5 m, telegraphs its dive, and follows an unguarded hit with [falling ice](proofs/expedition-rimebat-lrYGE33f/burst.webp). Dodging the dive stuns it for 2.7 seconds. Level 8 solo minimum health was 61% on an active response and 14% on a missed one. Idle solo wiped. An idle trio now took 6.1 seconds with 64% minimum health instead of clearing untouched in 1.7. Earned solo and party routes from the receipt reached 10 without downs. Tested the counter, trophy, handline recovery and freight jobs.
