@@ -446,6 +446,7 @@ func (f *fieldSession) coalWorkCard(site fieldSite, c *councilCard, add func(str
 		}
 	case coalHome:
 		c.Clue = d.Back
+		f.bottleCard(c, add)
 		add("back", d.Back)
 		return c
 	}
@@ -533,6 +534,11 @@ func (f *fieldSession) coalReply(site, verb string) {
 		}
 		return
 	case "leave":
+		return
+	case "parcel":
+		if site == coalHome {
+			f.packBottles()
+		}
 		return
 	case "out", "back":
 		dest := coalTram

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · One crate and two crews · #346
+
+The [bottle delivery and roof vote](proofs/expedition-bottles-6AWMjrvC/bottles.webp) determine who works before the rain and [what the wagon brings home](proofs/expedition-bottles-6AWMjrvC/parcel.webp). TestOrchardBottles checked both crews and roofs, including saves from before the decision. TestEarnedOrchardParcel checked earlier and current returns. A direct solo run from the Mint without Meadow jobs or Orr reached 20 on the roof at 13,713 XP after 1,335.9 simulated seconds and 13 fights. Minimum health was 16% with no downs. The browser showed all three decisions. This change adds consequences without extending that journey.
+
 ## December 29 · Track interruptions on both roads · #346
 
 [Eight matched journeys](proofs/expedition-rides-m_8kjj_g/journeys.csv) passed TestMatchedMintRoads with the default walking controls and with KITHLANDS_MATCHED_RIDE=1. The riding pilot bought the founder’s mount at market and called it on clear paths of at least 12 metres. All four mounted trips finished about 17–19% faster including the purchase. They took 57–58 calls on the Islands and 89–90 on Orchard. The pilot issued commands only on unoccupied ticks. This measures how often a player might have to remount. It does not change player controls.

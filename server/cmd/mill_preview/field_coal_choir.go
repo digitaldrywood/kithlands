@@ -343,6 +343,9 @@ func (f *fieldSession) choirStep(i, n int) riverStep {
 			s.Line += " " + d.Danger
 		}
 	case 4:
+		if n == 0 {
+			return f.bottleShipping(s)
+		}
 		if n == 1 {
 			return f.slateStep(s)
 		}
@@ -412,6 +415,13 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 			}
 			if k := f.Marks[choirRoof]; i == 4 && k >= 1 && k <= 2 {
 				q.Coda = d.Switch[k-1] + " " + d.HomeLead + " " + f.secondToll.mint.News.Lead
+				if end, items := f.bottleReceipt(); end != "" {
+					q.Coda = end + " " + d.HomeLead
+					if f.Marks[bottlePaid] == 0 {
+						q.Coda += " " + fmt.Sprintf(f.secondToll.coal.Yard.Bottles.Ticket, items)
+					}
+					q.Coda += " " + f.secondToll.mint.News.Lead
+				}
 				q.ReadyLine += " " + q.Coda
 			}
 		} else {

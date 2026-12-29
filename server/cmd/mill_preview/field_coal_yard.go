@@ -15,6 +15,7 @@ const yardKiteID = "yard_cowl"
 const yardSealed = "yard:lime-sealed"
 
 type coalYard struct {
+	Bottles    bottleRun
 	LooseChain string
 	Signal     workSignal
 	Cage       struct {
@@ -103,6 +104,9 @@ func (f *fieldSession) checkCoalYard() error {
 	if len(d.Jobs) != 4 {
 		return fmt.Errorf("missing hoist jobs")
 	}
+	if err := d.Bottles.check(f); err != nil {
+		return err
+	}
 	if d.LooseChain == "" {
 		return fmt.Errorf("missing chain chewer warning")
 	}
@@ -163,6 +167,7 @@ func (f *fieldSession) hoistStep(j *worksJob, n int) riverStep {
 			}
 		}
 	case "coal_lift":
+		s = f.bottleStep(s, n)
 		if n == 1 && d.Signal.armed(f) {
 			s.Task = d.Signal.Warning
 		}
@@ -194,6 +199,10 @@ func (f *fieldSession) hoistBook(book []questDef) []questDef {
 		}
 		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
+			if q.ID == "coal_lift" && f.bottlesSent() {
+				q.Coda = d.Bottles.Crews[f.Marks[bottleCrew]-1].Receipt
+				q.ReadyLine += " " + q.Coda
+			}
 		} else {
 			s := f.hoistStep(j, n)
 			q.To, q.Objective = s.Site, s.Task
@@ -258,6 +267,12 @@ func (f *fieldSession) hoistCard(site string, c *councilCard, add func(string, s
 	if f.Marks["retry:"+site] > 0 {
 		c.Question = s.Retry
 	}
+	if j.Quest.ID == "coal_lift" && n == 2 {
+		for k, crew := range f.secondToll.coal.Yard.Bottles.Crews {
+			add(fmt.Sprintf("2:%d", k), crew.Lower)
+		}
+		return c
+	}
 	for k, label := range s.Choices {
 		add(fmt.Sprintf("%d:%d", n, k), label)
 	}
@@ -313,6 +328,15 @@ func (f *fieldSession) hoistReply(site, verb string) {
 		}
 		f.gainTrade(node.Profession, d.Practice)
 		count = 2
+	} else if j.Quest.ID == "coal_lift" && n == 2 {
+		switch verb {
+		case "2:0":
+			f.Marks[bottleCrew] = 1
+		case "2:1":
+			f.Marks[bottleCrew] = 2
+		default:
+			return
+		}
 	} else if verb != fmt.Sprintf("%d:%d", n, s.Correct) {
 		f.Marks["retry:"+site] = 1
 		f.Progress.Message = s.Retry

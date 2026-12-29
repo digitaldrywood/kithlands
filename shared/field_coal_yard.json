@@ -1,4 +1,28 @@
 {
+ "bottles":{
+  "water":["The trees got water. The kiln crew are working by touch.","The kiln has water. The pickers are drinking from the ditch."],
+  "send":"One crate. Yor needs water flasks. Dessa needs oil for the cage lamps. Whoever gets it can work until the rain.",
+  "tags":["Tie on the pear tag","Tie on the lamp tag"],
+  "sign":"The pear goes to the pickers. The lamp goes to the cage. Leave the glass open to cool.",
+  "crews":[
+   {"item":"barley_supper","units":2,"lower":"Yor · water flasks · 2 suppers",
+    "secure":"Tag Yor’s crate at the cradle north of the oven.",
+    "retry":"Yor picks pears. Which tag will get the crate to him?",
+    "receipt":"Yor saw the pear tag and sent water up the ridge. Two suppers for you on the last wagon.",
+    "roof":"Yor’s pickers have flasks. Roof their dorm for four suppers, or roof the cage so Dessa can work too. She’ll send silver with your two suppers.",
+    "end":"Yor’s crew bottled the water and got the dorm roof on before rain. Dessa sent the cage crew home early."},
+   {"item":"silver","units":1,"lower":"Dessa · lamp oil · 1 silver ore",
+    "secure":"Tag Dessa’s crate at the cradle north of the oven.",
+    "retry":"Dessa needs to see the cage. Send her the lamp tag.",
+    "receipt":"Dessa’s lamps are burning all the way down the shaft. She put silver ore aside for you on the last wagon.",
+    "roof":"Dessa’s lamps are lit. Roof her cage for two silver ore, or roof the dorm so Yor can work too. He’ll send two suppers with your ore.",
+    "end":"Dessa kept the lamps lit and the cage running under its new roof. Yor called the pickers in early."}
+  ],
+  "split":"Both crews got a shift in before the rain. Yor packed supper. Dessa tucked a lump of silver ore under the cloth.",
+  "offer":"Collect %s",
+  "ticket":"Tip Yard wagon · %s",
+  "packed":"You’ve collected their parcel."
+ },
  "signal":{"foes":["yard_clinker","yard_cowl"],"offer":"Myra has the other end of the rope. Send your report from here?","risk":"Eat before the cage. The kite joins the crab there. Run ten paces north to shake the kite, or return to Myra for a quiet start.","warning":"Set ballast south of the ropes. Both guards are coming. Run 10 m north of the cage to lose the kite.","alarm":"Kite inbound! Pull north to lose it."},
  "cage":{"water":"water","low":"%s has %d mana. Rest at the toolroom or interrupt the kite’s dive.","prepare":"%s has %d mana. Finish drinking before setting the weights.","switch":"Switch to %s · Drink 1 %s","sip":"Drink 1 %s","clear":"Head east to the hanging oven. Lower the bottles before the kite returns.","limeTask":"Head east. Interrupt the dive or spread out and dodge the lime aimed at your farthest ally. Release the oven.","limeReach":12,"limeWarning":"Loose lime! The kite aims for the farthest ally after its dive. Interrupt or move.","sealed":"The lime chute slammed shut. The kite has one less trick.","fracture":20,"crack":"The counterweight cracked the crab’s shell for %d damage!"},
  "splice":{
