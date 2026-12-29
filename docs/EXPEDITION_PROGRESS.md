@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Level 1–20 trial on Mac
+
+The private campaign now launches with ./scripts/trial20-mac.command new. The signed renderer and browser launcher lock each fresh roster so a second process cannot write it. TestPlayTrial20Mac passed headless creation, arrival and reload. All 28 integrated checks passed, including TestMacTrialExclusion, TestEarnedCaskRecovery, all 22 graveyard tests and TestFormationAtRegionalHosts. The standard signed app was installed after its own headless smoke. All three browser ports matched the candidate, with the same fresh and converted folders. The visible Metal experience and human pacing still need measurement. The combined provision and scouting run passed both Shoal crossings and both prior blockers, with Alden at 4,452.7s and Oren at 4,641.6s. Mira’s Pine Hunter also reached 20 at 4,526.7s, bringing the distinct total to 24 of 38 across revisions.
+
 ## December 29 · Step clear of the returning hound
 
 After a deliberate wipe on Shale Bank, [the graveyard and reclaim marker](proofs/expedition-reclaim-jqZMK0MM/reclaim.webp) guide the player back to the barrel and away again. Previously the marker stopped where the moving hound pulled again at 5.6 seconds. The new hint checks the nearest four metres of patrol movement. In TestEarnedCaskRecovery, a one-second reaction and following the arrow kept the player clear through eight seconds. Standing still repulled at 5.1 seconds. The retry reached Olin at level 17. The isolated graveyard and recovery checks passed. Combined checks are underway.

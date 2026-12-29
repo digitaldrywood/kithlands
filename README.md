@@ -355,6 +355,14 @@ export KITHLANDS_TRIAL_FRESH=new
 
 Save the folder path printed after “Resume with”. To resume, replace `new` with that quoted path and run the launcher again. Each use of `new` creates a separate roster under `client/tmp/level20`. Keep the folder when cleaning up builds.
 
+### Play the private campaign on Mac
+
+From this checkout, run `./scripts/trial20-mac.command new` to open the signed Mac renderer on a new level 1 roster. The launcher needs Go and a signed Kithlands.app. If the app is missing, build it once with `./scripts/expedition.command app`. To use a different build, pass its path as the second argument.
+
+Keep the printed resume command. It includes the absolute path to this roster. Quit the game before switching between Mac and browser. To resume a fresh browser roster on Mac, stop its server first, then run `./scripts/trial20-mac.command "/absolute/path/to/fresh20-folder"`. A running server keeps the roster locked even if you close its browser tab. The standard app, a converted party and a fresh trial each keep their own saves.
+
+To check the native launcher without opening a window or loading a personal save, run `./scripts/trial20-mac.command --headless`. It creates a disposable hero and verifies the first quest after reload.
+
 ### Bring a returning party
 
 ```sh

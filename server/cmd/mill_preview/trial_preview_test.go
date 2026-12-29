@@ -124,6 +124,8 @@ func convertedTrialReport(t *testing.T, g *game, rules, path string) {
 	}
 }
 
+var lockTrialRoster func(*testing.T, string)
+
 func TestPlayTrial20(t *testing.T) {
 	folder, assets := os.Getenv("KITHLANDS_TRIAL_RUN"), os.Getenv("KITHLANDS_TRIAL_WEB")
 	freshRun := os.Getenv("KITHLANDS_TRIAL_FRESH")
@@ -152,6 +154,9 @@ func TestPlayTrial20(t *testing.T) {
 	if freshRun == "" {
 		convertedTrialReport(t, g, rules, path)
 	} else {
+		if lockTrialRoster != nil {
+			lockTrialRoster(t, path)
+		}
 		t.Logf("Resume with KITHLANDS_TRIAL_FRESH=%q", filepath.Dir(path))
 	}
 	h, err := g.fieldHandler(rules, path)
