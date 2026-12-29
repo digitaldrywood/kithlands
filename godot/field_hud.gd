@@ -648,6 +648,26 @@ func interaction_marker() -> String:
 	return ""
 
 
+func _offer_help(data: Dictionary) -> void:
+	if options or data.get("combat") or data.get("gathering") or data.get("remaining", 0.) > 0.:
+		return
+	var closest := 8.0
+	var action := {}
+	for member in data.party:
+		var state: String = member.get("aid", {}).get("state", "")
+		if state == "help":
+			options.append({"id": "help-up:" + member.hero_id, "label": "Help " + member.name + " up", "preview": member.aid.detail})
+			return
+		if state == "walk":
+			var leader: Dictionary = data.party[int(data.leader)]
+			var distance := Vector2(leader.x, leader.z).distance_to(Vector2(member.x, member.z))
+			if distance <= closest:
+				closest = distance
+				action = {"id": "help-up:" + member.hero_id, "label": "Help " + member.name + " up", "preview": "Walk %.0f m to ally" % distance}
+	if action:
+		options.append(action)
+
+
 func interact_first() -> void:
 	var action := primary_action()
 	if action:
@@ -671,7 +691,7 @@ func interact_option(option: Dictionary) -> void:
 		review_gathering(option.id, option.missing_trade, info)
 	elif id in ["@mail", "@vault"]:
 		storage_requested.emit(2 if id == "@mail" else 3)
-	elif id.begins_with("examine:") or id.begins_with("story:project:"):
+	elif id.begins_with("examine:") or id.begins_with("story:project:") or id.begins_with("help-up:"):
 		ordered.emit(id)
 	elif id.begins_with("@contract:"):
 		review_contract.emit(id.trim_prefix("@contract:"))
@@ -1067,6 +1087,7 @@ func refresh(data: Dictionary) -> void:
 				var title := "Accepted contract" if job.get("booked") else "Party contract"
 				options.append({"id": "@contract:" + job.id, "label": "%s · Lv %d" % [title, job.level], "preview": job.name})
 				break
+	_offer_help(data)
 	while nearby.size() < options.size():
 		var b := Button.new()
 		_button(b, _interact.bind(nearby.size()))

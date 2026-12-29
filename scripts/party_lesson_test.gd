@@ -239,3 +239,30 @@ func _check_handoff(hud: HUD) -> void:
 	frame.begin_mend(hud, 1)
 	frame.request_mend(hud, 1)
 	assert(sent.size() == 6 and sent.back() == "mend:mira")
+	ally.hp = 0
+	ally.aid = {"state": "help", "detail": "Hold still · 4s"}
+	hud.options = [{"id": "inn"}]
+	hud._offer_help(hud.info)
+	assert(hud.options.size() == 1 and hud.options[0].id == "inn")
+	hud.options.clear()
+	hud.info.combat = true
+	hud._offer_help(hud.info)
+	assert(hud.options.is_empty())
+	hud.info.combat = false
+	hud.info.leader = 0
+	hud.info.party[0].merge({"x": 0., "z": 0.}, true)
+	ally.merge({"x": 0., "z": 20.}, true)
+	for state in ["rally", "casting", "walk", "approach", "busy"]:
+		ally.aid.state = state
+		hud._offer_help(hud.info)
+		assert(hud.options.is_empty())
+	ally.z = 5.
+	ally.aid.state = "walk"
+	hud._offer_help(hud.info)
+	assert(hud.primary_action().preview == "Walk 5 m to ally")
+	hud.options.clear()
+	ally.aid.state = "help"
+	hud._offer_help(hud.info)
+	assert(hud.primary_action().label == "Help Mira up")
+	hud.interact_first()
+	assert(sent.size() == 7 and sent.back() == "help-up:mira")

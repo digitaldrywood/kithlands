@@ -51,10 +51,10 @@ func (f *fieldSession) aidOptions(i int) fieldAid {
 		case f.Cooldowns[rescueCooldown] > 0:
 			left := f.Cooldowns[rescueCooldown]
 			return fieldAid{State: "cooldown", Remaining: left, Duration: r.Cooldown, reason: fmt.Sprintf("Rally ready in %.0fs.", math.Ceil(left))}
-		case h != f.Leader:
-			return fieldAid{State: "switch", Detail: f.Company[h].Name, Healer: h + 1, reason: "Control " + f.Company[h].Name + " to Rally."}
 		case f.Mana[h] < r.Mana:
 			return fieldAid{State: "mana", Detail: fmt.Sprintf("%d / %g mana", int(f.Mana[h]), r.Mana), reason: fmt.Sprintf("Rally needs %g mana.", r.Mana)}
+		case h != f.Leader:
+			return fieldAid{State: "switch", Detail: f.Company[h].Name, Healer: h + 1, reason: "Control " + f.Company[h].Name + " to Rally."}
 		case f.anchor().dist(f.Members[i]) > r.Reach:
 			return fieldAid{State: "range", Detail: fmt.Sprintf("Within %g m", r.Reach), reason: fmt.Sprintf("Move within %g m of %s.", r.Reach, name)}
 		case !f.aidVisible(h, i):

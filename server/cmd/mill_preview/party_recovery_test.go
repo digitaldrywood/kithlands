@@ -219,7 +219,7 @@ func checkRecoveryPreview(t *testing.T, m fieldMember) {
 }
 
 func TestBattleRally(t *testing.T) {
-	for _, mode := range []string{"success", "battle ends", "heavy", "move", "switch", "blocked", "mana", "level", "range", "role", "reload"} {
+	for _, mode := range []string{"success", "battle ends", "heavy", "move", "switch", "blocked", "mana", "level", "range", "role", "ally mana", "reload"} {
 		t.Run(mode, func(t *testing.T) {
 			f := marchingTrio(t)
 			f.Progress.XP = 65
@@ -242,10 +242,17 @@ func TestBattleRally(t *testing.T) {
 				f.Members[tank].X = 9
 			case "role":
 				f.Leader = striker
+			case "ally mana":
+				f.Leader = striker
+				f.Mana[healer] = 4
+				a := f.frame(false).Party[tank].Aid
+				if a == nil || a.Healer != 0 || a.Detail != "4 / 60 mana" {
+					t.Fatal("unexpected healer switch", a)
+				}
 			}
 			switch mode {
-			case "level", "mana", "range", "role":
-				want := map[string]string{"level": "locked", "mana": "mana", "range": "range", "role": "switch"}[mode]
+			case "level", "mana", "range", "role", "ally mana":
+				want := map[string]string{"level": "locked", "mana": "mana", "range": "range", "role": "switch", "ally mana": "mana"}[mode]
 				a := f.frame(false).Party[tank].Aid
 				if a == nil || a.State != want || a.Detail == "" {
 					t.Fatal("incorrect recovery prompt", a)
@@ -256,7 +263,7 @@ func TestBattleRally(t *testing.T) {
 			}
 			f.startHelp(f.Lineup[tank])
 			switch mode {
-			case "level", "mana", "range", "role":
+			case "level", "mana", "range", "role", "ally mana":
 				if f.helping != "" || f.rallying || len(f.path) > 0 {
 					t.Fatal("invalid rally started")
 				}
@@ -380,6 +387,7 @@ func TestPartyHelpApproach(t *testing.T) {
 				obstacles = []fieldRect{{W: 1, D: height}}
 			}
 			f.mesh = makeMesh([]fieldRect{{W: 16, D: 20}}, obstacles)
+			f.storyHosts = nil
 			f.Members[f.Leader] = point{X: -3}
 			body := point{X: 3}
 			f.Members[healer] = body

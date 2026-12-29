@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Reach a fallen companion and check Rally mana
+
+F and the touch prompt offer help within eight metres when no other nearby action is present. The surviving hero walks into range and channels help. An earned Shale Bank save showed the approach, recovery and unclaimed loot in docs/proofs/expedition-rescue-B7ZVLvRt/rescue.webp. The [two Rally states](proofs/expedition-rally-cost-IPAdTyuJ/rally-cost.webp) distinguish a valid switch from a healer with 4 of 60 required mana. Godot party_lesson_test.gd and TestBattleRally, TestPartyHelpUp and TestPartyHelpApproach passed. The redirect fixture now excludes real settlement hosts from its synthetic empty mesh. TestFormationAtRegionalHosts separately passed with those hosts in place.
+
 ## December 29 · Find the launch from the Mint
 
 The two post-Mint offers identify the cage transfer at Saffron Quay. TestEarnedMintDeparture, TestMintDeparture, TestSaltMintAtBowTax and TestAutomaticMintCrossing passed, including solo via Linn and the trio via the quay. Inspected both the tracked destination and journal from the earned cage save in docs/proofs/expedition-transfer-IeRfILA4/transfer.webp.

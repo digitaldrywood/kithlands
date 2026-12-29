@@ -660,7 +660,9 @@ If loading fails, choose **Retry load** to recover your controls or **Back** to
 play with temporary defaults. [Settings recovery](docs/proofs/expedition-options-XThaI05i/README.md)
 shows how a minimap edit survives the retry.
 
-If a party member falls, finish the fight and stand within 2.5 m of them with a clear path between you. Tap their **Aid** portrait or press their **F1–F3** key. Stay still for four seconds to bring them back with a quarter of their health. Moving, switching heroes or entering combat interrupts the attempt. Tap again to retry. If the entire party falls, use the graveyard recovery options instead.
+After combat, move within eight metres of a fallen ally. When [Help up](docs/proofs/expedition-rescue-B7ZVLvRt/rescue.webp) appears, press **F** or tap it to approach them. If another interaction is available, use the ally’s portrait or **F1–F3** instead. Stand still for four seconds to restore a quarter of their health. Movement, a leader change or a new fight interrupts the attempt.
+
+During combat, a level 3 healer can use Rally. Check the fallen hero’s portrait for mana and cooldowns. When it offers a switch, select it once to take control of the healer and again to start Rally. You need 60 mana, a clear path and a target within eight metres. Heavy hits interrupt the four-second cast.
 
 Try a team spell when Rook knows Wildfire. Lead with Alden, select an
 enemy, press **3** with the default controls, then switch to Mira with
