@@ -1,0 +1,69 @@
+{
+ "cloister_lifeline":"sol",
+ "areas":[
+  {"id":"sol_trail_lifeline_0","story":"sol","name":"Bell drain","x":-1130,"z":0,"w":8,"d":4},
+  {"id":"sol_trail_lifeline_1","story":"sol","name":"West gallery","x":-1141,"z":-0.5,"w":4,"d":47},
+  {"id":"sol_trail_lifeline_2","story":"sol","name":"East gallery","x":-1134,"z":-0.5,"w":4,"d":47},
+  {"id":"sol_trail_lifeline_3","story":"sol","name":"Night watch","trail_label":true,"x":-1137.5,"z":23,"w":11,"d":5},
+  {"id":"sol_trail_lifeline_4","story":"sol","name":"Rope landing","x":-1137.5,"z":0,"w":11,"d":5},
+  {"id":"sol_trail_lifeline_5","story":"sol","name":"Dry arch","x":-1137.5,"z":-24,"w":11,"d":5}
+ ],
+ "blocks":[],
+ "patrols":[],
+ "sites":[
+  {"id":"side_lifeline_keld","kind":"side","story":"sol","name":"Keld, rope keeper","prop":"npc","model":"Miner","x":-1130,"z":0},
+  {"id":"side_lifeline_nettan","kind":"side","story":"sol","name":"Nettan, night watch","prop":"npc","model":"Warden","x":-1141,"z":23},
+  {"id":"side_lifeline_anchor","kind":"side","story":"sol","name":"Rope landing","prop":"treasure","x":-1141,"z":0},
+  {"id":"side_lifeline_west","kind":"side","story":"sol","name":"West windlass","prop":"treasure","x":-1141,"z":-16},
+  {"id":"side_lifeline_east","kind":"side","story":"sol","name":"East windlass","prop":"treasure","x":-1134,"z":-16},
+  {"id":"side_lifeline_loft","kind":"side","story":"sol","name":"Signal loft","prop":"treasure","x":-1134,"z":23},
+  {"id":"side_lifeline_refuge","kind":"side","story":"sol","name":"Dry arch","prop":"treasure","x":-1137.5,"z":-24}
+ ],
+ "watch":{
+  "id":"side_lifeline","host":"side_lifeline_keld","previous":"side_payday","level":9,"xp":96,"name":"Who Relieves the Watch?",
+  "hook":"Nettan took the low watch when Oth fell ill. Did you know that? Nobody wrote her name down, so nobody came to take her place. Now the drain’s up to her belt and she’s still down there.",
+  "goal":"Bring Nettan north to Rope landing and secure her line. Cross alone to shut the spray. Return for her, then take the dry gallery to Dry arch. Speak to her to hold or regroup.",
+  "reward":"A paid relief shift with daily provisions",
+  "finish":"Nettan came in and put her boots up on my desk. I left them there. We’ll write the next watch on the soles if that’s what it takes.",
+  "speed":4.9,"leash":5.5,"gap":1.15,
+  "vents":[{"x":-1141,"z":-9,"w":5,"d":2},{"x":-1134,"z":-9,"w":5,"d":2}],
+  "find":{"site":"side_lifeline_nettan","task":"Find Nettan at the south end of the west gallery","line":"The water took my lamp. Give me a little room and I can follow the sound of your steps. If you need to scout ahead, tell me to hold.","choices":["Take the line · lead north"]},
+  "pause":{"site":"side_lifeline_nettan","task":"Ask Nettan to hold here","line":"I can brace myself against the wall. Come back for me before you go on.","choices":["Hold here"]},
+  "resume":{"site":"side_lifeline_nettan","task":"Regroup with Nettan where she stopped","line":"There you are. I’ll keep a hand on the line. Stay close enough for me to hear you.","choices":["Walk with me"]},
+  "anchor":{"site":"side_lifeline_anchor","task":"Lead north to Rope landing · talk to Nettan to hold","line":"Tie my end here. The water ahead will turn me over if I’m tied to you. You can cross the spray alone and shut it off at the windlass.","choices":["Hold the landing while I scout"]},
+  "orders":[
+   "Ila’s pot chain reaches the west windlass. Shut the west vent first.",
+   "Orva’s spare tackle fits the east windlass. Shut the east vent first."
+  ],
+  "lots":[
+   "That first lot bought us some goodwill. The carter can work the loft if you close both vents.",
+   "The fine fittings on the second lot mean I can latch the far winch from the near one.",
+   "Our apprentice has the signal loft key. Give the word at the landing and she’ll haul Edd up."
+  ],
+  "wind":[
+   {"site":"side_lifeline_west","task":"Watch holds · shut west vent alone","line":"The wheel is turning backwards. A drenched signal flag hangs from the axle. Someone in the south loft is still calling for a lift.","choices":["Wind the west chain tight"]},
+   {"site":"side_lifeline_east","task":"Watch holds · shut east vent alone","line":"Someone in the south loft is ringing for the hoist. The bell rope twitches under your hand.","choices":["Catch the east ratchet"]}
+  ],
+  "route":[
+   {"site":"side_lifeline_refuge","task":"Lead north by west vent · Nettan can hold","line":"Nettan takes the line off her wrist and hangs it on the west hook."},
+   {"site":"side_lifeline_refuge","task":"Lead north by east vent · Nettan can hold","line":"Nettan sets the ratchet on the eastern hook before she sits down."}
+  ],
+  "extra":{"site":"side_lifeline_loft","task":"Optional · raise the south signal loft","line":"One glove waves through the bars. A narrow ladder folds down beside the hoist. The signaler can get out on the high walk if you lift the cage.","choices":["Haul the signaler onto the high walk"]},
+  "choice":{"site":"side_lifeline_nettan","task":"Regroup at landing · optional rescue at south loft","line":"That’s Edd in the south loft. He can wait for the tide to turn, or we can work the hoist now. If you’ve heard enough bells for one night, take me through. One vent opens again when you unhook the rope.","choices":["Take me to Dry arch","Keep holding · I’ll go to the south loft"],"hint":"The hoist is at the south end of the east gallery."},
+  "post":{"site":"side_lifeline_refuge","task":"Set terms for the relief watch","line":"Who’s taking the next shift? I’d like a name and a wage. We can put a cook on the night roll or pay a smith to stand watch here.","choices":["Fund a cook · daily mill soup","Fund a smith · daily iron"],"hint":"The courtyard keeps its original service."},
+  "provisions":[
+   {"item":"mill_soup","offer":"Collect the night watch’s soup","taken":"Ila kept a bowl for the late shift."},
+   {"item":"iron","offer":"Take iron from the night smith","taken":"A spare length of iron, straight from the night forge."}
+  ],
+  "regroup":"The watch is holding. Speak with Nettan to regroup.",
+  "blocked":"The spray tugs the rope taut. Regroup with Nettan and take the cleared gallery.",
+  "other":"Optional rescue · shut the other windlass",
+  "helper":"Send the apprentice to lift Edd out",
+  "lead":"Walk with me to Dry arch",
+  "secure":"Stay beside Nettan to secure the line.",
+  "scout":"Hold the landing. I’ll bring Edd out.",
+  "bonus":"Edd joins the relief roll. His spare shift doubles the supplies at Dry arch.",
+  "alone":"Edd has dry boards and enough oil until the tide turns.",
+  "spent":"Next relief shift at dawn"
+ }
+}

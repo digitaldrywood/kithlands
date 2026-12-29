@@ -6,6 +6,17 @@ import (
 	"time"
 )
 
+func TestPayoutWithoutGold(t *testing.T) {
+	paid := questPayout{XP: 96, Loot: "Daily provisions"}
+	if text := paid.summary(); text != "96 XP · Daily provisions" {
+		t.Fatal(text)
+	}
+	paid.Gold = 10
+	if text := paid.summary(); text != "96 XP · 10 gold · Daily provisions" {
+		t.Fatal(text)
+	}
+}
+
 func TestTurnInAcrossVault(t *testing.T) {
 	f := fresh(t)
 	host := f.place("warden")

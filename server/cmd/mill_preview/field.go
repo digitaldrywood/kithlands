@@ -383,7 +383,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		switch {
 		case site.Handle != nil:
 			f.consoles = append(f.consoles, site)
-		case site.storyHost():
+		case site.storyHost() && (f.wage.watch == nil || site.ID != f.wage.watch.Find.Site):
 			f.storyHosts = append(f.storyHosts, site)
 			f.residents = append(f.residents, site.point)
 		case site.Prop == "npc" && (site.Kind == "wild" || site.Kind == "merchant" || site.Kind == "toll"):
@@ -1173,6 +1173,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		h := min(dt, combatStep)
 		f.approachTarget()
 		f.move(h)
+		if f.Marks[watchWalking] > 0 {
+			f.walkLifeline(h)
+		}
 		if f.Marks[rimeSlack] > 0 {
 			f.walkLine()
 		}

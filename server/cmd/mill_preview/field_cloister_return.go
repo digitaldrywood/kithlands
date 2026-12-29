@@ -68,7 +68,10 @@ func (f *fieldSession) initCloisterReturn(dir string) error {
 	h.guide = h.marker
 	h.tick = h.count
 	h.resolve = h.drop
-	return f.addHomelandElite(d.Home, a.Previous, &h.homelandElite)
+	if err := f.addHomelandElite(d.Home, a.Previous, &h.homelandElite); err != nil {
+		return err
+	}
+	return f.initLifeline(dir, a.ID)
 }
 func (a *paydayDef) view(f *fieldSession) paydayView {
 	v := paydayView{Step: f.Marks[a.ID], Project: min(2, max(1, f.Marks["wage_service"])), Premium: f.Marks[a.ID+":premium"], Seated: f.done(a.ID)}

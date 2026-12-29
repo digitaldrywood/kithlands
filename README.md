@@ -361,6 +361,8 @@ An Oathkeeper can help Lise at Lower spring. Stand between her and the surge, th
 
 Sol’s first three jobs start at Vos’s offering table. Test the offerings in water, keep the wax warm long enough to take an impression and ring the mint bell. Search the sweepings box after the fight, then return to see what happens to Tav. At level 4, learn Alchemy and take Elin’s order for Eda. Craft for yourself to keep two doses from the batch.
 
+At level 9 in Sol, finish payday and speak to Keld in the bell drain. Stay within earshot of Nettan. Speak to her to hold or regroup, tie the rope at the landing and shut off the spray before leading her through. The signal loft offers a second rescue. At the dry arch, choose daily soup or iron.
+
 Start Oren’s survey at Nel’s table in the House of Reeds. Check the porch marks and follow the living roots to the trap. Flush one mudfish at a time. At level 4, learn Logging and ask Tess at Sunspool Farm about the broken landing. Keep the saw strip and prepare it before your next timber cut.
 
 In Vara’s court, compare the guards’ accounts at Vey’s desk. Wait for the mirror’s reply. When you expose the Borrowed Voice, move clear of the bolt and its follow-up or interrupt them. At level 7, enchanters can ask Old Tor in Whispering Hollow about the missing stroke. Restoring both ferry wards gives free crossings and a choice of temporary party benefits.

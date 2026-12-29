@@ -429,7 +429,7 @@ func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 			site.get("kind") in ["detour", "shift", "wild", "story", "aid", "testimony", "apiary", "side", "flue", "swarm", "quorum", "lift", "choir", "wage", "toll"] and site.get("prop") == "npc"
 		):
 			locals.back().talk_site = site.id
-		if site.get("kind", "") == "aid":
+		if site.get("kind", "") == "aid" or site.id == fellow.NIGHT_WATCH:
 			locals.back().guide = site.id
 	for room in rooms:
 		if room.key not in ["refuge", "summit"]:

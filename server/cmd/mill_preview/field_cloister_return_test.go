@@ -91,15 +91,21 @@ func treasurerFight(c *campaign, wipe bool) {
 		c.fail("missing bell")
 	}
 }
-func TestPilotCloisterReturn(t *testing.T) {
+func pilotFirstWage(t *testing.T, project, premium int) *pilgrimage {
 	p := sideFounder(t, "sol", "oath", pilotAssayRoute)
 	c := p.campaign
 	pilotSalt(c)
 	returnFromVale(p, "alden", "rook", "sol:wage_hours")
-	pilotWage(c, 2)
+	pilotWage(c, project)
 	pilotLadle(c)
-	returnFromCourt(p, "Steward's repair stall")
-	paydayTrip(c, 2, 3, false)
+	returnFromCourt(p, "Tav’s first order")
+	paydayTrip(c, project, premium, false)
+	return p
+}
+
+func TestPilotCloisterReturn(t *testing.T) {
+	p := pilotFirstWage(t, 2, 3)
+	c := p.campaign
 	earnEliteInvitation(p, "Tav's first wage")
 	treasurerFight(c, false)
 	c.turn("story:leave")

@@ -15,6 +15,59 @@ var stock := {}
 var receipts := {}
 var place_name: MeshInstance3D
 var prize: MeshInstance3D
+var sprays := {}
+var signals := {}
+var hoist: MeshInstance3D
+
+
+func _lifeline(id: String, p: Node3D, c: Carving, mat: Material) -> void:
+	if id.ends_with("refuge"):
+		for x in [-1.31,1.31]:
+			c.slab(Vector3(x,1,0),Vector3(.28,2,.38),WOOD)
+			c.beam(Vector3(x,1.95,0),Vector3(0,2.69,0),.18,WOOD)
+			c.beam(Vector3(x,1.22,0),Vector3(x,1.56,0),.23,JADE)
+		c.slab(Vector3.UP*2.1,Vector3(2.83,.15,.35),GOLD)
+	elif id.ends_with("anchor"):
+		c.beam(Vector3.ZERO,Vector3.UP*.91,.21,WOOD)
+		for i in 5:
+			c.beam(Vector3.UP*(.29+.08*i),Vector3.UP*(.36+.08*i),.28,PAPER,-1.,12)
+		c.beam(Vector3.UP*.85,Vector3.UP*.98,.33,GOLD)
+	elif id.ends_with("loft"):
+		for x in [-.71,.71]:
+			c.beam(Vector3.RIGHT*x,Vector3(x,2.33,0),.11,WOOD)
+		c.slab(Vector3.UP*2.3,Vector3(1.82,.22,.38),WOOD)
+		c.beam(Vector3.UP*1.2,Vector3.UP*2.2,.04,PAPER)
+		hoist = _part(p,_basket(),mat)
+	else:
+		var i := 0 if id.ends_with("west") else 1
+		for x in [-.58,.58]:
+			c.slab(Vector3(x,.57,0),Vector3(.15,1.14,.33),WOOD)
+		c.beam(Vector3(-.85,.91,0),Vector3(.85,.91,0),.23,INK)
+		for j in 7:
+			var x := (j-3)*.12
+			c.beam(Vector3(x-.05,.91,0),Vector3(x+.05,.91,0),.31,PAPER,-1.,12)
+		c.beam(Vector3(.8,.91,0),Vector3(.8,1.42,0),.07,GOLD)
+		c.beam(Vector3(.8,1.42,0),Vector3(1.11,1.42,0),.06,WOOD)
+		var latch := Carving.new("Latched")
+		latch.beam(Vector3(-.91,.91,0),Vector3(.91,.91,0),.24,JADE)
+		signals[i] = _part(p,latch,mat)
+		var jet := Carving.new("Spillway")
+		for j in 13:
+			var base := Vector3((j-6)*.073,0,.24 if j%2 else -.24)
+			jet.beam(base,base+Vector3(.018,.73+.25*sin(j*2.),.08),.036,JADE,.006)
+			jet.beam(base,base+Vector3(-.018,.4,.06),.022,PAPER,.009)
+		sprays[i] = _part(self,jet,mat)
+
+
+func _basket() -> Carving:
+	var c := Carving.new("Watch basket")
+	c.slab(Vector3.UP*.14,Vector3(1.08,.18,.86),WOOD)
+	for x in [-.48,.48]:
+		for z in [-.38,.38]:
+			c.beam(Vector3(x,.22,z),Vector3.UP*1.2,.03,PAPER)
+	for j in 3:
+		c.slab(Vector3.UP*(.26+j*.12),Vector3(1.04,.095,.82),GOLD if j==2 else WOOD)
+	return c
 
 
 func place(site: Dictionary, mat: Material) -> void:
@@ -22,7 +75,9 @@ func place(site: Dictionary, mat: Material) -> void:
 	var p := _site(site)
 	props[id] = p
 	var c := Carving.new(id)
-	if id in CHUTES:
+	if id.begins_with("side_lifeline_"):
+		_lifeline(id,p,c,mat)
+	elif id in CHUTES:
 		c.beam(Vector3.ZERO,Vector3.UP*.078,.681,INK,.663,12)
 		for x in [-.413,.413]:
 			c.beam(Vector3.RIGHT*x,Vector3(x,1.629,0),.071,WOOD)
@@ -115,6 +170,22 @@ func refresh(v: Dictionary,still: bool) -> void:
 	var a: Dictionary = v.get("side_payday",{})
 	var h: Dictionary = v.get("side_treasurer",{})
 	var sway := 0. if still else sin(.003*Time.get_ticks_msec())
+	var watch: Dictionary = v.get("side_lifeline",{})
+	if hoist:
+		hoist.position.y = .94 if watch.get("rescued",false) else 0.
+	var vents: Array = watch.get("vents",[])
+	for i in sprays:
+		var cleared: bool = (int(watch.get("cleared",0)) & (1<<i)) != 0
+		signals[i].visible = cleared
+		var spray: MeshInstance3D = sprays[i]
+		spray.visible = i < vents.size() and not cleared
+		if spray.visible:
+			var vent: Dictionary = vents[i]
+			if spray.position.x != vent.x or spray.position.z != vent.z:
+				spray.position = Vector3(vent.x,0,vent.z)
+				if ground:
+					spray.position.y = ground.height(spray.position)
+			spray.scale = Vector3(vent.w,1.+.23*sway,vent.d)
 	for k in stock:
 		stock[k].visible = a.get("step",0)>=6 and a.get("project",0)==k
 	for k in receipts:

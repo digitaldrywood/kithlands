@@ -24,7 +24,10 @@ func (paid questPayout) summary() string {
 	if paid.Training != "" {
 		unit = "company XP"
 	}
-	text := fmt.Sprintf("%d %s · %d gold", paid.XP, unit, paid.Gold)
+	text := fmt.Sprintf("%d %s", paid.XP, unit)
+	if paid.Gold != 0 {
+		text += fmt.Sprintf(" · %d gold", paid.Gold)
+	}
 	if paid.Loot != "" {
 		text += " · " + paid.Loot
 	}

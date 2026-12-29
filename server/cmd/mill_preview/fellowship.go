@@ -456,6 +456,9 @@ func (f *fieldSession) trackSupply(id string) {
 }
 
 func (f *fieldSession) guideSite(site fieldSite) fieldSite {
+	if a := f.wage.watch; a != nil && site.ID == a.Find.Site && f.Marks[lifelineQuest] != 0 {
+		site.point = f.lifelinePosition()
+	}
 	if site.ID == f.studiesB.aid.Post && f.Marks["ribbon:active"] > 0 {
 		if q, ok := f.patientEscort(); ok {
 			site.point = f.patientAt(q)

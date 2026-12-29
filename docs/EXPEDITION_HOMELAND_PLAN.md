@@ -176,6 +176,7 @@ Bell keeper Vos keeps receiving gold offerings that float. Find what the gold co
 | H09.08 | 5 | A Spoon for the Tallest | Adjust a serving frame so both the smallest novice and tallest knight can reach the ladle. | Barley supper instructions and one serving |
 | H09.09 | 8 | The First Wage | Take the labor token to Cinder Yard and return with the tools or provisions requested by the project in .06. | A public wage board and a named place at the table |
 | H09.10 | 10 | The Hollow Treasurer | Confront the mint’s gold-plated sentinel. Tip its scales with dropped weights and attack during the recount. | A hollow gold bell trophy in the Bell Chamber |
+| H09.11 | 9 | Who Relieves the Watch? | Escort Nettan, secure the line and wind down the flooded gallery. Decide whether to risk a second rescue with the help earned on payday. | Assign the relief shift to supply soup or iron at the dry arch |
 
 ## Release and reload checks
 

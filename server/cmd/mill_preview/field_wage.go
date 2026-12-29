@@ -13,6 +13,7 @@ type wageBranch struct {
 }
 
 type wageDef struct {
+	watch                                               *lifelineDef
 	Home                                                string `json:"service_hours"`
 	Host, Steward, Previous, Slot, Ring, Enemy, Station string
 	Price                                               int

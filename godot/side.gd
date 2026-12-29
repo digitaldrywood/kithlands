@@ -27,7 +27,7 @@ const GROUPS := {
 	"winter": preload("res://side_fen_return.gd"),
 	"payday": preload("res://side_cloister_return.gd")
 }
-const OTHER := {"newts":"glass", "wasps":"bowls", "ramp":"tin", "pins":"spool", "pearl":"beat", "masks":"whisper", "chair":"snails", "ladle":"salt", "hook":"alarm", "wake":"alarm", "shell":"cup", "cinder":"cup", "queen":"pear", "dissent":"freight", "ray":"parcel", "exchange":"parcel", "beacon":"refrain", "siphon":"refrain", "stubs":"appeal", "counsel":"appeal", "shoal":"winter", "grazer":"winter", "treasurer":"payday"}
+const OTHER := {"newts":"glass", "wasps":"bowls", "ramp":"tin", "pins":"spool", "pearl":"beat", "masks":"whisper", "chair":"snails", "ladle":"salt", "hook":"alarm", "wake":"alarm", "shell":"cup", "cinder":"cup", "queen":"pear", "dissent":"freight", "ray":"parcel", "exchange":"parcel", "beacon":"refrain", "siphon":"refrain", "stubs":"appeal", "counsel":"appeal", "shoal":"winter", "grazer":"winter", "lifeline":"payday", "treasurer":"payday"}
 var groups := {}
 var props := {}
 var shirts := {}

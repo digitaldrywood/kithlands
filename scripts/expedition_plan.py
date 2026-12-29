@@ -16,6 +16,7 @@ EXTRA_HOMELAND_BRIEFS = {
     "H06.11": ("tide_beacon", "guide", "side_beacon"),
     "H07.11": ("gallery_stubs", "inquiry", "side_stubs"),
     "H08.11": ("fen_shoal", "fish", "side_shoal"),
+    "H09.11": ("cloister_lifeline", "watch", "side_lifeline"),
 }
 REGIONAL_BRIEFS = {"Z01": 31, "Z02": 31, "Z03": 48, "Z04": 27, "Z05": 30, "Z06": 30, "Z07": 13}
 TRIAL_REGIONS = {"Z05": "walking_wood", "Z06": "shelf", "Z07": "basin"}

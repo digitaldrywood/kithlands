@@ -11,6 +11,8 @@ var _spot: Dictionary = {}
 var _ring_id := ""
 var _paused := false
 var _guide: Dictionary = {}
+const NIGHT_WATCH := "side_lifeline_nettan"
+var _watch: Dictionary = {}
 var _patient: Dictionary = {}
 var _supplies: Array[MeshInstance3D] = []
 var _models := {}
@@ -67,6 +69,7 @@ func record(site: Dictionary) -> void:
 func refresh(data: Dictionary, indoors: bool) -> void:
 	_guide = data.get("fellow", {})
 	_patient = data.get("patient", {})
+	_watch = data.get("side", {}).get("side_lifeline", {})
 	_paused = not _guide.get("active", false)
 	_station(indoors)
 	_show_supplies([] if _paused or indoors else _guide.get("sources", []))
@@ -112,10 +115,14 @@ func refresh(data: Dictionary, indoors: bool) -> void:
 
 
 func waiting(id: String) -> bool:
+	if id == NIGHT_WATCH:
+		return _watch.get("stage", 0) > 0
 	return _guide.get("visit") == id and _guide.get("paused", false) and _guide.has("guide")
 
 
 func escort(id: String) -> Dictionary:
+	if id == NIGHT_WATCH:
+		return _watch if waiting(id) else {}
 	if id == "order_post_patient":
 		return _patient
 	if _guide.get("visit") != id or (_paused and not waiting(id) and not _guide.get("returning", false)):
