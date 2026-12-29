@@ -77,6 +77,11 @@ func (f *fieldSession) boonCards() []boonCard {
 		if !ok {
 			continue
 		}
+		if effect.RecoveryPercent > 0 && f.MealPulses > 0 {
+			desc := fmt.Sprintf("The next %d recovery ticks outside combat restore an extra %d%% max health to injured allies.", f.MealPulses, effect.RecoveryPercent)
+			cards = append(cards, boonCard{key, key, "food", "Cooking · Bags", desc, int(math.Ceil(due - f.Elapsed))})
+			continue
+		}
 		for _, r := range f.economy.Recipes {
 			if r.Output != key {
 				continue

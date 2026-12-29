@@ -118,3 +118,122 @@ func TestSupplyLessons(t *testing.T) {
 		})
 	}
 }
+
+func TestWatchMealDiscovery(t *testing.T) {
+	f := marchingTrio(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[10] - f.Progress.XP)
+	f.rest(&f.Progress)
+	hero := f.Lineup[0]
+	skill := func(n int) {
+		f.Studies[hero] = heroStudy{Training: map[string]tradeTraining{"Cooking": {Skill: n, Cap: 75}}}
+	}
+	skill(25)
+	idx := slices.IndexFunc(f.economy.Recipes, func(r fieldRecipe) bool { return r.ID == "watch_pie" })
+	if idx < 0 || f.economy.Recipes[idx].teacher == nil {
+		t.Fatal("missing kitchen teacher")
+	}
+	r := f.economy.Recipes[idx]
+	q := r.teacher.forHero(hero)
+	offered := func() bool {
+		return slices.ContainsFunc(f.appendSupplyLessons(nil), func(row questDef) bool { return row.ID == q.ID })
+	}
+	if offered() {
+		t.Fatal("skipped the first watch")
+	}
+	f.questItem("done:apple_watch_"+hero, 1)
+	f.Progress.XP = f.rules.Levels[9] - f.XPCredit
+	if offered() {
+		t.Fatal("early offer")
+	}
+	f.Progress.XP = f.rules.Levels[10] - f.XPCredit
+	skill(24)
+	if offered() {
+		t.Fatal("training bypass")
+	}
+	skill(25)
+	if !offered() || f.knowsPattern(r) {
+		t.Fatal("missing offer or early unlock")
+	}
+	for id, n := range r.Needs {
+		f.setCount(id, n)
+	}
+	f.warp(f.place(q.To).point)
+	f.commerce("make:" + r.ID)
+	if f.count(r.Output) != 0 || !f.stocked(r) {
+		t.Fatal("unlearned craft")
+	}
+	f.questItem("done:"+q.ID, 1)
+	if !f.canMake(r, r.Station) {
+		t.Fatal("still locked")
+	}
+	f.Leader = 1
+	if f.knowsPattern(r) {
+		t.Fatal("shared knowledge")
+	}
+}
+
+func TestWatchMealLimits(t *testing.T) {
+	f := marchingTrio(t)
+	const id = "watch_pie"
+	key := f.rules.Supplies[id].Buff
+	f.give(id, 4)
+	f.Foes[0].Chasing = true
+	f.startSupply(id)
+	if f.supply.id != "" || f.count(id) != 4 {
+		t.Fatal("combat eating")
+	}
+	f.Foes[0].Chasing = false
+	f.startSupply(id)
+	f.advanceSupply(7)
+	f.Foes[0].Chasing = true
+	f.advanceSupply(1)
+	if f.MealPulses > 0 || f.Buffs[key] > 0 || f.supply.id != "" {
+		t.Fatal("interrupted buff")
+	}
+	f.Foes[0].Chasing = false
+	f.startSupply(id)
+	f.advanceSupply(8)
+	f.recoverBetweenFights()
+	if f.MealPulses != 5 {
+		t.Fatal("wasted at full HP")
+	}
+	for _, m := range f.frame(false).Party {
+		if !slices.ContainsFunc(m.Effects, func(a memberEffect) bool { return a.Name == key && a.Seconds >= 100 && a.Icon == "food" }) {
+			t.Fatal("party icon missing")
+		}
+	}
+	f.Progress.HP[0], f.Progress.HP[1] = 1, 1
+	f.recoverBetweenFights()
+	if f.MealPulses != 4 || f.Progress.HP[0] < 4 || f.Progress.HP[1] < 4 {
+		t.Fatal("shared pulse", f.MealPulses, f.Progress.HP)
+	}
+	f = reloadOrders(t, f)
+	if f.MealPulses != 4 {
+		t.Fatal("save granted fresh meal")
+	}
+	for range 4 {
+		f.recoverBetweenFights()
+	}
+	hp := f.Progress.HP[0]
+	f.recoverBetweenFights()
+	if f.Buffs[key] != 0 || f.MealPulses != 0 || f.Progress.HP[0] != hp+2 {
+		t.Fatal("uncapped sustain")
+	}
+	f.startSupply(id)
+	f.advanceSupply(8)
+	f.Elapsed = f.Buffs[key]
+	f.Progress.HP[0] = 1
+	f.recoverBetweenFights()
+	if f.Progress.HP[0] != 3 || f.MealPulses != 0 {
+		t.Fatal("expired meal")
+	}
+	f.startSupply(id)
+	f.advanceSupply(8)
+	f.give("midsummer_pike", 1)
+	f.startSupply("midsummer_pike")
+	f.advanceSupply(6)
+	if f.Buffs[key] > 0 || f.MealPulses != 0 || f.Buffs["Festival"] <= f.Elapsed {
+		t.Fatal("meal stacking")
+	}
+}

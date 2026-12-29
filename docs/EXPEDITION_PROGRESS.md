@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Watchman’s pie
+
+After The long watch, Elin offers Breakfast at midnight at level 11 and Cooking 25. [Cook the pie, eat and check the buff](proofs/expedition-watchpie-mTxBhtGt/pie.webp). Second watch adds up to 2% of maximum health on five recovery pulses outside combat. In TestPilotWatchMeal both Mint replays finished the first fight at 61 HP. After sixteen seconds of rest the control had 67 and the fed hero had 73. Browser verification showed the eight-second eating action, removal from Bags and a timed buff.
+
 ## December 28 · Z03.03 · Bell rigger’s gloves
 
 Tamsin awards [level 10 gloves](proofs/expedition-riggers-9tENXKAb/hands.webp) fitted to the recipient after the bell test. Both earned pilots replaced level 1 gloves. On a paired solo replay of Dive Watch, combat fell from 28.5 to 20.4 seconds and healing from 66 to 25. Idle solo still failed. The trio absorbed one extra point on ordinary hits. TestSaltBellGloves, TestSaltArrival and TestPilotRingFit passed. Completed quests do not pay again.

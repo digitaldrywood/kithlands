@@ -46,5 +46,32 @@
       "returnNote": "Show Tess how the dressing held.",
       "coda": "Tess sets a roll of clean linen beside her boy’s boots."
     }
+  },
+  {
+    "recipe": "brook_skewer",
+    "vendor": "market",
+    "prior": "apple_watch",
+    "unlock": "watch_pie",
+    "training": "Reach Cooking 25 by drying apples at Hearthvale Kitchen.",
+    "missing": "Catch brook trout by Kingfisher Camp or buy one from Bram.",
+    "use": "After a fight, eat the brook trout skewer from Bags while hurt. Stay still until you finish.",
+    "quest": {
+      "id": "split_watch",
+      "name": "Breakfast at midnight",
+      "npc": "warden",
+      "level": 11,
+      "icon": "food",
+      "partyGuide": "Solo · Cooking 25",
+      "description": "Elin • One of my lads came off the bridge with a trout skewer tucked in his belt. Said the relief never showed, so he’d been out there all night on half a fish. Cook a skewer at the kitchen. Try it after your next scrap and tell me how far you’d get on one of those.",
+      "objective": "Cook a brook trout skewer at Hearthvale Kitchen. Keep it for the road.",
+      "to": "hearth",
+      "goal": 2,
+      "gold": 12,
+      "xp": 46,
+      "readyLine": "You were ready for another round, then? Good. I need him fit for the walk home, too. Here’s what my mother packed me. Flake the trout into a crust with sage and a pinch of hearth spice. Eat it before you go on watch.",
+      "returnNote": "Tell Elin how the skewer held up on the road.",
+      "benefit": "Learn Watchman’s pie · Five chances to recover extra health between fights.",
+      "coda": "Elin wraps a slice of pie in the duty roster and takes it out to the bridge."
+    }
   }
 ]

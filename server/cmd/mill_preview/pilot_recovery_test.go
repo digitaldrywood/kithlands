@@ -211,3 +211,93 @@ func TestPilotMintRecovery(t *testing.T) {
 		t.Run(choice, func(t *testing.T) { restOption(t, path, choice) })
 	}
 }
+
+func TestPilotWatchMeal(t *testing.T) {
+	source := os.Getenv("KITHLANDS_WATCH_REPLAY")
+	if source == "" {
+		t.Skip("set KITHLANDS_WATCH_REPLAY to an earned solo post-Mint save after The long watch")
+	}
+	path := restSaveCopy(t, source)
+	c := restReplay(t, path)
+	p := &pilgrimage{campaign: c, path: path}
+	proof := func(label string) {
+		t.Helper()
+		p.checkpoint(label)
+		if root := os.Getenv("KITHLANDS_WATCH_PROOF"); root != "" {
+			if err := p.f.save(filepath.Join(root, label+".json")); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	const item = "watch_pie"
+	hero := p.f.Lineup[0]
+	id := "split_watch_" + hero
+	start, gold := p.f.Elapsed, p.f.Gold
+	p.visit("camp")
+	p.turn("recipe-pin:" + item)
+	if p.v.RecipePlan == nil || len(p.v.RecipePlan.Lines) != 3 {
+		p.fail("missing kitchen lead")
+	}
+	p.visit("market")
+	for range 4 {
+		p.turn("buy:apple")
+	}
+	p.visit("hearth")
+	for range 4 {
+		p.turn("make:ration")
+	}
+	p.acceptQuest(id)
+	proof("order")
+	p.route("market", "buy:brook", "hearth", "make:brook_skewer")
+	if p.f.Marks["supply_lesson:"+id] != 1 {
+		p.fail("no skewer credit")
+	}
+	pilotSkirmish(c, "scoria")
+	pilotConsume(c, "brook_skewer")
+	p.visit("warden")
+	p.claim(id)
+	proof("learned")
+	p.route("market", "buy:brook", "buy:market_spice", "hearth")
+	proof("kitchen")
+	p.turn("make:" + item)
+	if p.f.count(item) != 1 || len(p.f.Studies[hero].Primaries) != 0 {
+		p.fail("no pie")
+	}
+	t.Logf("WATCH earned %.1fs skill %d gold %d→%d", p.f.Elapsed-start, p.f.secondarySkill("Cooking"), gold, p.f.Gold)
+	p.route("camp", "roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out", "salt_camp")
+	pierChoice(c, mintLift, ":descend")
+	p.visit("mint_camp")
+	proof("ready")
+	trip := func(use bool) [3]int {
+		t.Helper()
+		c := restReplay(t, restSaveCopy(t, path))
+		f := c.f
+		start := f.Elapsed
+		if use {
+			c.tick("consume:" + item)
+		} else {
+			c.tick("")
+		}
+		for f.Elapsed-start < 8.1 {
+			c.tick("")
+		}
+		if f.supply.id != "" || (f.MealPulses > 0) != use || f.Progress.HP[0] != f.member(f.Progress, 0).MaxHP {
+			c.fail("preparation at full HP")
+		}
+		restPull(c, "mint_gilt")
+		first := f.Progress.HP[0]
+		t0 := f.Elapsed
+		for f.Elapsed-t0 < 16 {
+			c.tick("")
+		}
+		recovered := f.Progress.HP[0]
+		t.Logf("WATCH fed=%t first=%d idle=%.1fs recovered=%d left=%d", use, first, f.Elapsed-t0, recovered, f.MealPulses)
+		restPull(c, mintSeizer)
+		t.Logf("WATCH fed=%t second=%d low=%d%% %d kills %.1fs", use, f.Progress.HP[0], c.low, c.kills, f.Elapsed-start)
+		return [3]int{first, recovered, f.Progress.HP[0]}
+	}
+	base, fed := trip(false), trip(true)
+	if base[0] != fed[0] || base[1] >= fed[1] || base[2] >= fed[2] {
+		t.Fatal("expected between-fight recovery", base, fed)
+	}
+}

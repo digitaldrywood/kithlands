@@ -59,7 +59,10 @@ type fieldItem struct {
 	Level       int    `json:"level"`
 }
 type fieldRecipe struct {
-	teacher       *workshopLesson
+	teacher interface {
+		forHero(string) questDef
+		discoverySteps(*fieldSession) []string
+	}
 	rareInput     bool
 	pairedRelic   bool
 	SkillRequired int    `json:"skill_required,omitempty"`
@@ -139,6 +142,7 @@ type fieldBank struct {
 	Trades       map[string]int
 	Refill       map[string]float64
 	Buffs        map[string]float64
+	MealPulses   int `json:"meal_pulses,omitempty"`
 	Serial       int
 	OpeningRolls int `json:"opening_rolls"`
 }

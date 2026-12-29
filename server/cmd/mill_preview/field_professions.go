@@ -22,8 +22,9 @@ type tradeSpecialty struct {
 	Duration          float64
 }
 type recipeEffect struct {
-	Power, Armor, Mana int
-	Duration           float64
+	RecoveryPercent, Pulses int
+	Power, Armor, Mana      int
+	Duration                float64
 }
 type professionBook struct {
 	School      tradeSchool

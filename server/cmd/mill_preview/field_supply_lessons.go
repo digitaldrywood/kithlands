@@ -6,9 +6,11 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 )
 
 type supplyLesson struct {
+	Prior, Unlock                          string
 	Quest                                  questDef
 	Recipe, Vendor, Training, Missing, Use string
 	recipe                                 *fieldRecipe
@@ -44,12 +46,39 @@ func (f *fieldSession) initSupplyLessons(dir string) error {
 			}
 		}
 		l.recipe = r
+		if l.Unlock != "" || l.Prior != "" {
+			steps := l.discoverySteps(f)
+			j := slices.IndexFunc(f.economy.Recipes, func(recipe fieldRecipe) bool { return recipe.ID == l.Unlock })
+			if j < 0 || len(steps) == 0 || q.Benefit == "" {
+				return fmt.Errorf("missing supply discovery %q", q.ID)
+			}
+			u := &f.economy.Recipes[j]
+			food := f.material(u.Output)
+			rule := f.rules.Supplies[u.Output]
+			effect := f.economy.Effects[rule.Buff]
+			if u.teacher != nil || u.pattern != nil || u.Profession != r.Profession || u.Station != r.Station || u.Level != r.Level || food.Use != "Eat" || rule.Seconds <= 0 || effect.Duration <= 0 || effect.Pulses < 1 || effect.RecoveryPercent < 1 || effect.Pulses*effect.RecoveryPercent > 10 {
+				return fmt.Errorf("invalid recovery meal %q", u.ID)
+			}
+			u.teacher = l
+			u.Icon = food.Icon
+			u.Source = strings.Join(steps, " · ")
+		}
 	}
 	for _, order := range []*tradeOrder{&f.studiesB.supper.tradeOrder, &f.studiesB.aid.tradeOrder} {
 		if !slices.ContainsFunc(f.supplyLessons, func(l supplyLesson) bool {
 			return l.Quest.ID == order.Prior && l.recipe.Profession == order.pattern.Profession
 		}) {
 			return fmt.Errorf("invalid supply predecessor for %s", order.Quest.ID)
+		}
+	}
+	return nil
+}
+
+func (l *supplyLesson) discoverySteps(f *fieldSession) []string {
+	q := l.Quest
+	for _, prior := range f.supplyLessons {
+		if prior.Quest.ID == l.Prior && prior.Quest.Level < q.Level && prior.recipe != nil && prior.recipe.Profession == l.recipe.Profession {
+			return []string{f.place(q.NPC).Name + " · " + q.PartyGuide, "First, " + prior.Quest.Name, fmt.Sprintf("Level %d · %s", q.Level, q.Name)}
 		}
 	}
 	return nil
@@ -74,16 +103,21 @@ func (f *fieldSession) appendSupplyLessons(book []questDef) []questDef {
 		l := &f.supplyLessons[i]
 		hero := f.Lineup[f.Leader]
 		q := l.forHero(hero)
-		if f.activeLevel() < q.Level && f.Marks["accepted:"+q.ID] == 0 {
-			continue
-		}
 		r := l.recipe
+		if f.Marks["accepted:"+q.ID] == 0 {
+			if f.activeLevel() < q.Level {
+				continue
+			}
+			if l.Prior != "" && (!f.done(l.Prior+"_"+hero) || f.heroLevel(hero) < q.Level || f.tradeLevel(r.Profession) < r.Level) {
+				continue
+			}
+		}
 		switch {
 		case f.done(q.ID) || f.Marks[q.Event] >= q.Goal:
 			q.To, q.Objective = q.NPC, q.ReturnNote
 		case f.Marks[q.Event] == 1 && (f.count(r.Output) > 0 || f.supply.id == r.Output && f.supply.hero == hero):
 			q.To, q.Objective = "", l.Use
-		case f.secondarySkill(r.Profession) == 0:
+		case f.secondarySkill(r.Profession) < secondaryRequirement(r.Level):
 			q.To, q.Objective = l.Vendor, l.Training
 		case !f.stocked(*r):
 			q.To, q.Objective = l.Vendor, l.Missing

@@ -24,6 +24,9 @@ func pilotSupply(c *campaign) {
 		}
 	} else {
 		for _, lesson := range f.supplyLessons {
+			if lesson.Prior != "" {
+				continue
+			}
 			q := lesson.forHero(hero)
 			c.acceptQuest(q.ID)
 			c.visit(lesson.Vendor)

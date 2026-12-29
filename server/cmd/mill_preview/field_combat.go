@@ -1981,11 +1981,7 @@ func (f *fieldSession) fight(dt float64) {
 		}
 	}
 	if f.Recovery > 4 {
-		for i := range f.Progress.Size {
-			if (f.supply.Cast == "" || i != f.Leader) && f.Progress.HP[i] < f.member(f.Progress, i).MaxHP {
-				f.restoreHealth(i, i, 2, true, "")
-			}
-		}
+		f.recoverBetweenFights()
 		f.Recovery = 3
 	}
 }

@@ -92,6 +92,7 @@ func (f *fieldSession) stopSupply() {
 }
 
 func (f *fieldSession) clearFoodBuffs() {
+	f.MealPulses = 0
 	for _, recipe := range f.economy.Recipes {
 		if recipe.Profession == "Cooking" && !recipe.Provision {
 			delete(f.Buffs, recipe.Output)
@@ -101,6 +102,41 @@ func (f *fieldSession) clearFoodBuffs() {
 		if rule.Buff != "" {
 			delete(f.Buffs, rule.Buff)
 		}
+	}
+}
+
+func (f *fieldSession) recoverBetweenFights() {
+	meal, percent := "", 0
+	if f.MealPulses > 0 && !f.inBattle() {
+		for key, due := range f.Buffs {
+			if e := f.economy.Effects[key]; due > f.Elapsed && e.RecoveryPercent > 0 {
+				meal, percent = key, e.RecoveryPercent
+				break
+			}
+		}
+		if meal == "" {
+			f.MealPulses = 0
+		}
+	}
+	used := false
+	for i := range f.Progress.Size {
+		if f.supply.Cast != "" && i == f.Leader || f.Progress.HP[i] <= 0 {
+			continue
+		}
+		hp := f.member(f.Progress, i).MaxHP
+		if f.Progress.HP[i] >= hp {
+			continue
+		}
+		bonus := (hp*percent + 50) / 100
+		used = used || bonus > 0 && hp-f.Progress.HP[i] > 2
+		f.restoreHealth(i, i, 2+bonus, true, "")
+	}
+	if used {
+		f.MealPulses--
+		if f.MealPulses == 0 {
+			delete(f.Buffs, meal)
+		}
+		f.dirty = true
 	}
 }
 
@@ -217,6 +253,7 @@ func (f *fieldSession) advanceSupply(dt float64) {
 	if ticks == seconds || finishedDrink || finishedMeal {
 		if effect, ok := f.economy.Effects[rule.Buff]; ok && a.use == "Eat" {
 			f.clearFoodBuffs()
+			f.MealPulses = effect.Pulses
 			f.Buffs[rule.Buff] = f.Elapsed + f.boonDuration("Cooking", effect)
 		}
 		f.Progress.Message = a.Cast + " finished."

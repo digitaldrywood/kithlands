@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-func (f *fieldSession) discoverySteps(l *workshopLesson) []string {
+func (l *workshopLesson) discoverySteps(f *fieldSession) []string {
 	q := l.Quest
 	var prior questDef
 	if l.Discovery.OtherWard != "" {
@@ -31,7 +31,7 @@ func (f *fieldSession) discoverySteps(l *workshopLesson) []string {
 
 func (f *fieldSession) bindWorkshopDiscovery(l *workshopLesson) error {
 	d := l.Discovery
-	steps := f.discoverySteps(l)
+	steps := l.discoverySteps(f)
 	i := slices.IndexFunc(f.economy.Recipes, func(r fieldRecipe) bool { return r.ID == d.Recipe })
 	if len(steps) == 0 || i < 0 || d.Prior == l.Quest.ID || d.Wrong == "" || d.Retry == "" || l.Source == "" || l.Recovery != nil || l.Farm != nil || l.Quest.Benefit == "" {
 		return fmt.Errorf("missing field discovery for %s", l.Quest.ID)
