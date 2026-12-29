@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Ranged spacing · avoid hostile shooters
+
+In 24 automated encounters, ranged companions took six steps deeper into the 1.8 m collision buffer around hostile shooters. Applying the same spacing rule to bow and melee enemies eliminated all six. Both founder journeys and TestBackline, TestTactics, TestCombatPosition, TestProtect and TestProfileTarget families passed with charge and ink cloud coverage. The 48-angle staggered blast test now copies a clean arena per angle and passed in under a second in three focused runs.
+
 ## December 29 · Bags and irrigation · earned level 10 route
 
 The second row of the Bags menu was hidden under equipped items. Inspected [both menu rows and full and empty irrigation](proofs/expedition-irrigation-Pi2SUP6S/water.webp) by opening Bags, Menus, Garden and Water in Chromium. Each plot supports three instant harvests and regains one draw per 30 seconds or a second fishing bite at the driest plot. Natural growth, tending and reserving root gold remain available. TestIrrigationDraws, TestIrrigationCatch, TestIrrigationRoute and both TestPilotCiderRow choices passed with husbandry and sow tests, validation and simulation. The rapid 12-crop route went from 22.1 to 189.1 seconds for the same 86 gold. Bulk resale of premium crops still needs balancing.

@@ -1071,11 +1071,14 @@ func TestBacklineBlockedRetreat(t *testing.T) {
 
 func TestBacklineCrossing(t *testing.T) {
 	for _, member := range []int{healer, striker} {
-		for _, obstacle := range []string{"target", "add"} {
+		for _, obstacle := range []string{"target", "add", "shooter"} {
 			t.Run(fmt.Sprint(member, "/", obstacle), func(t *testing.T) {
 				f := marchingTrio(t)
 				e := positionParty(f, point{X: 1.5})
 				e.Kind = "wolf"
+				if obstacle == "shooter" {
+					e.Kind = "goblin"
+				}
 				settleParty(t, f)
 				post := f.Members[member]
 				center := e.point

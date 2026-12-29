@@ -515,7 +515,7 @@ func (f *fieldSession) meleeAt(at, p point, exclude *foeState) *foeState {
 	for j := range f.Foes {
 		e := &f.Foes[j]
 		if e != exclude && e.Chasing && !e.Returning && e.HP > 0 && e.dist(p) < meleeBuffer && e.dist(p) < e.dist(at) &&
-			f.basicSpec(e.fieldEnemy).Reach == 0 && f.mesh.clear(e.point, p) {
+			f.mesh.clear(e.point, p) {
 			return e
 		}
 	}
