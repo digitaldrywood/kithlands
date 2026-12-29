@@ -29,6 +29,9 @@ func (t lessonHazard) phase(elapsed float64) (cycle int, burst bool, seconds flo
 
 func (f *fieldSession) lessonPatientInReach(actor int) bool {
 	if actor == f.Leader {
+		if a := f.wardPatient(); a != nil && a.CanTend {
+			return true
+		}
 		if a, near := f.rescuePatientView(); a != nil && near {
 			return true
 		}
@@ -65,7 +68,7 @@ func (f *fieldSession) treatmentView(l *classLesson, a *lessonActor) {
 }
 
 func (f *fieldSession) mendLessonPatient(actor int) {
-	if f.masterMend(actor) {
+	if f.tendWard(actor) || f.masterMend(actor) {
 		return
 	}
 	if !f.lessonPatientInReach(actor) {

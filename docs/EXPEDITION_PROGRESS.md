@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Give the Field Alchemist two patients in Dry Court
+
+After When the glass sings, level 12 Fenn or Vara can help Jessa with [A song in the splinters](proofs/expedition-ward-lJxXPn5k/ward.webp). Two manual casts use ordinary mana and cooldowns. The first dispel supply costs two gold per company and later exchanges need a spare. No XP or gold payout. Earned Fenn preparation took 1,238.4 simulated seconds including 24 encounters. The ward through opening supplies took 23.5 seconds solo and 28.9 in a trio. TestEarnedGlassWard, both origins, retries, full bags, glass lessons, CaptainChain and dodge tests passed together. Verified the chart, active patient, timeout and supply offer in Chromium. Signed Mac and browser through caf805f02 passed creation or reload. The three failures identified so far on the older full run have passed targeted replays.
+
 ## December 29 · Prepare mount shaders on the first ride request
 
 The browser now prepares twelve shared mount programs on the first ride command. The nine homelands and Vale add 1,471 compressed bytes to the shader archive. On the earned level 4 and 10 crossings first summon peaks fell from 93.1 to 33.2 and 89 to 39.2 ms. Remount and jump stayed under 24 ms. No extra requests on foot. Walking results were mixed and eleven frames on the level 10 approach still exceeded 50 ms. Verified the production seed, mounted character and saved Chromium arrival and reload. All 20 shader checks, 880 Vitest cases and Vite build passed.

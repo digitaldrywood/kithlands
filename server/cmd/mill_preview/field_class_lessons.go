@@ -38,6 +38,13 @@ type classLesson struct {
 }
 
 func (f *fieldSession) initClassLessons(dir string) error {
+	for _, u := range f.classUtilities {
+		if u.ward != nil {
+			if err := u.ward.checkStock(f); err != nil {
+				return err
+			}
+		}
+	}
 	data, err := os.ReadFile(filepath.Join(dir, "field_class_lessons.json"))
 	if err != nil {
 		return err
@@ -200,6 +207,9 @@ func (f *fieldSession) practicingLesson(actor int) *classLesson {
 }
 
 func (f *fieldSession) lessonActor() *lessonActor {
+	if a := f.wardPatient(); a != nil {
+		return a
+	}
 	if a, near := f.rescuePatientView(); a != nil && a.dist(f.anchor()) < 18 && (near || !f.initialPatientInReach(f.Leader)) {
 		return a
 	}

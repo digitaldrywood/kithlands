@@ -7,6 +7,7 @@ import (
 
 type glasscaseLesson struct {
 	fieldRoute
+	Ward                   glassWard
 	Freight                freightKit
 	Readings, Tests, Loads []string
 	Handle, Recover        utilityStop
@@ -25,6 +26,9 @@ func loadGlasscase(f *fieldSession, dir string) (classUtility, error) {
 	if len(l.Readings) != 3 || len(l.Tests) != 3 || len(l.Loads) != 3 || len(l.Handle.Choices) != 3 || len(l.Recover.Choices) != 3 || len(l.Stores) != 3 || len(l.Steps[4].Choices) != 3 {
 		return classUtility{}, fmt.Errorf("invalid glasscase lesson")
 	}
+	if err := l.Ward.check(f); err != nil {
+		return classUtility{}, err
+	}
 	if err := l.Freight.prepare(f); err != nil {
 		return classUtility{}, err
 	}
@@ -33,13 +37,16 @@ func loadGlasscase(f *fieldSession, dir string) (classUtility, error) {
 			return classUtility{}, fmt.Errorf("invalid freight %q", s.Site)
 		}
 	}
-	return classUtility{Class: l.Class, Quest: l.Quest, stop: l.stop, resolve: l.resolve}, nil
+	return classUtility{ward: &l.Ward, Class: l.Class, Quest: l.Quest, stop: l.stop, resolve: l.resolve}, nil
 }
 
 func (l *glasscaseLesson) reading(f *fieldSession, i int) int { return (int(uint64(f.Seed)%3) + i) % 3 }
 
 func (l *glasscaseLesson) stop(f *fieldSession, q questDef, site string) utilityStop {
 	if f.done(q.ID) {
+		if site == l.Ward.Quest.To {
+			return l.Ward.stop(f, q)
+		}
 		if l.Freight.includes(site) {
 			return l.freightStop(f, q, site)
 		}
@@ -90,6 +97,10 @@ func (l *glasscaseLesson) resolve(f *fieldSession, q questDef, s utilityStop, ch
 	f.questItem(q.Event+":turn", 1)
 	delete(f.Marks, q.Event+":miss")
 	if f.done(q.ID) {
+		if s.Site == l.Ward.Quest.To {
+			l.Ward.resolve(f, q, choice)
+			return
+		}
 		if l.Freight.includes(s.Site) {
 			l.freightReply(f, q, s, choice)
 			return

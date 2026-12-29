@@ -102,6 +102,8 @@ After the Weir vote, return to Sella at level 8 to raise a downstream alarm. At 
 
 At level 10 each class has a field lesson. Springkeepers trace the source of a dye spill, Field Alchemists listen for glass under pressure, Fen Druids follow hidden roots and Oathkeepers restore shelters where you can earn rested XP.
 
+At level 12, take your Field Alchemist to Jessa in Dry Court after **When the glass sings**. Read the [ward charts](docs/proofs/expedition-ward-lJxXPn5k/ward.webp) before choosing. Divide each patient’s health by the amount they lose per second. Run to the one with less time left, cast the healing spell named on the chart, then reach the other bed. If you miss, return to the chest and try again. The key lets your company buy one dispel supply for 2 gold. After that, bring a spare and 2 gold for each exchange.
+
 At level 6 talk to Tobel in Sootscar to supply Starfall Hospice. A small load draws one defender. Take a full load for a harder fight against two and double the supplies.
 
 At level 7 visit Talla at the hill shrine. Survey the channel to reopen the lift, then bring back the marker at level 8. At level 9 you can challenge Vorra in the Sounding Chamber for a choice of compass settings.

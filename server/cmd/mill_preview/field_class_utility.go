@@ -16,6 +16,7 @@ type utilityStop struct {
 }
 
 type classUtility struct {
+	ward    *glassWard
 	trail   *stagLesson
 	Class   string
 	Quest   questDef
@@ -73,7 +74,11 @@ func (f *fieldSession) appendClassUtility(book []questDef) []questDef {
 			q.Description += "\n" + step.Clue
 		}
 	}
-	return append(book, q)
+	book = append(book, q)
+	if u.ward != nil {
+		book = u.ward.appendQuest(f, q, book)
+	}
+	return book
 }
 
 func (f *fieldSession) utilityAt(site fieldSite) (classUtility, questDef, utilityStop, bool) {
