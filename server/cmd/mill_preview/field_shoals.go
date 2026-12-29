@@ -391,12 +391,12 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 }
 
 func (f *fieldSession) shoalCurrent(site string) (int, int) {
-	for i, j := range f.secondToll.shoals.Jobs {
-		q := j.Quest
-		if q.Level > len(f.rules.Levels) || !f.done(q.After) || f.done(q.ID) || f.Marks["accepted:"+q.ID] == 0 {
+	for i := range f.secondToll.shoals.Jobs {
+		q := &f.secondToll.shoals.Jobs[i].Quest
+		if q.Level > len(f.rules.Levels) || f.Marks["accepted:"+q.ID] == 0 || !f.done(q.After) || f.done(q.ID) {
 			continue
 		}
-		if n := f.progress(q); n < q.Goal && f.shoalStep(i, n).Site == site {
+		if n := f.progress(*q); n < q.Goal && f.shoalStep(i, n).Site == site {
 			return i, n
 		}
 	}

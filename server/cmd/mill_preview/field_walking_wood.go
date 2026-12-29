@@ -325,12 +325,13 @@ func (f *fieldSession) woodBook(book []questDef) []questDef {
 }
 
 func (f *fieldSession) woodCurrent(site string) (int, int, riverStep) {
-	for i, j := range f.secondToll.wood.Jobs {
-		q := j.Quest
-		if !f.done(q.After) || f.done(q.ID) || f.Marks["accepted:"+q.ID] == 0 {
+	for i := range f.secondToll.wood.Jobs {
+		j := &f.secondToll.wood.Jobs[i]
+		q := &j.Quest
+		if f.Marks["accepted:"+q.ID] == 0 || !f.done(q.After) || f.done(q.ID) {
 			continue
 		}
-		if n := f.progress(q); n < q.Goal {
+		if n := f.progress(*q); n < q.Goal {
 			if i == 4 && n == 1 && site == j.Reverse[0].Site {
 				return i, n, j.Reverse[0]
 			}

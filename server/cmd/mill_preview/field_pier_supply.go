@@ -318,8 +318,12 @@ func (f *fieldSession) payPierSupply(q questDef) {
 }
 
 func (f *fieldSession) pierCard(site fieldSite) *councilCard {
+	return f.fillPierCard(site, &councilCard{})
+}
+
+func (f *fieldSession) fillPierCard(site fieldSite, c *councilCard) *councilCard {
 	p := &f.secondToll.pier
-	c := &councilCard{Name: site.Name, HeroID: f.Lineup[f.Leader]}
+	*c = councilCard{Name: site.Name, HeroID: f.Lineup[f.Leader]}
 	add := func(id, label string) {
 		c.Replies = append(c.Replies, answer{ID: "toll:" + site.ID + ":" + id, Label: label})
 	}

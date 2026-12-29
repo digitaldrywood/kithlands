@@ -268,12 +268,12 @@ func (f *fieldSession) shelfBook(book []questDef) []questDef {
 }
 
 func (f *fieldSession) shelfCurrent(site string) (int, int) {
-	for i, j := range f.secondToll.shelf.Jobs {
-		q := j.Quest
-		if f.done(q.ID) {
+	for i := range f.secondToll.shelf.Jobs {
+		q := &f.secondToll.shelf.Jobs[i].Quest
+		if f.Marks["accepted:"+q.ID] <= 0 || f.done(q.ID) || !f.done(q.After) {
 			continue
 		}
-		if n := f.progress(q); f.done(q.After) && f.Marks["accepted:"+q.ID] > 0 && n < q.Goal && (site == f.shelfStep(i, n).Site || i == 1 && n == 1 && site == shelfFire) {
+		if n := f.progress(*q); n < q.Goal && (site == f.shelfStep(i, n).Site || i == 1 && n == 1 && site == shelfFire) {
 			return i, n
 		}
 	}

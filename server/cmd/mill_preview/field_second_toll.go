@@ -287,7 +287,8 @@ func (f *fieldSession) tollOption(site fieldSite) (option, bool) {
 		return option{ID: site.ID, Label: site.Name}, f.tollHearingCard(site) != nil
 	}
 	if strings.HasPrefix(site.ID, "toll_pier_") {
-		return option{ID: site.ID, Label: site.Name}, f.pierCard(site) != nil
+		var card councilCard
+		return option{ID: site.ID, Label: site.Name}, f.fillPierCard(site, &card) != nil
 	}
 	if site.Prop == "npc" {
 		return option{ID: site.ID, Label: "Talk to " + site.Name}, true

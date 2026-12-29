@@ -66,9 +66,9 @@ func (s *localSide) jobs(f *fieldSession) homelandJobs {
 }
 
 func (f *fieldSession) sideAt(id string) *localSide {
-	home := f.errandID()
 	for _, s := range f.sides {
-		if strings.HasPrefix(id, s.quest.ID+"_") && f.done(s.previous) && s.allows(f, home, id) {
+		suffix, ok := strings.CutPrefix(id, s.quest.ID)
+		if ok && strings.HasPrefix(suffix, "_") && f.done(s.previous) && s.allows(f, f.errandID(), id) {
 			return s
 		}
 	}
