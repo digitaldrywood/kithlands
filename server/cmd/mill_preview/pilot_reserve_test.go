@@ -128,7 +128,6 @@ func TestReserveIslands(t *testing.T) {
 			p, hold := reservePilot(t, filepath.Join(root, source), dir)
 			p.skipBunks = name == "rations" || name == "trio-packed"
 			p.provisioned = p.skipBunks
-			stock := p.f.count("ration")
 			if p.f.Progress.Size != 1+2*side || !p.f.done("salt_wages") || p.f.done("shoal_writ") {
 				t.Fatal("expected post-Mint founder")
 			}
@@ -143,8 +142,8 @@ func TestReserveIslands(t *testing.T) {
 				p.fail("missed level 20")
 			}
 			b := p.budget
-			if p.skipBunks && (b.rests != 0 || (side == 0 && b.food == 0) || stock-p.f.count("ration") != b.food) {
-				p.fail("did not recover from the packed rations")
+			if p.skipBunks && (b.rests != 0 || (side == 0 && b.food == 0) || b.mealsSpent != b.food) {
+				p.fail("did not recover from packed meals")
 			}
 			if name == "solo" && (b.rests == 0 || b.food != 0) {
 				p.fail("expected bunk recovery")
@@ -346,10 +345,6 @@ func reserveOrchard(t *testing.T, continuous, meadow bool) {
 func orchardPassage(p *pilgrimage, dir string, side int, hold bandReserve, meadow bool) {
 	party := side == 1
 	orchardApproach(p, side, 2-side, meadow)
-	stock := p.f.count("ration")
-	if p.skipBunks && p.provisioned {
-		stock += p.budget.food
-	}
 	reserveGear(p, hold)
 	pilotYard(p, dir, false, 4)
 	pilotSounding(p, dir, party)
@@ -357,9 +352,9 @@ func orchardPassage(p *pilgrimage, dir string, side int, hold bandReserve, meado
 	pilotKilnChoir(p, dir, side+1, party)
 	if p.skipBunks && p.provisioned {
 		b := p.budget
-		p.t.Logf("Packed Orchard meals=%d water=%d aid=%d stock=%d left=%d stops=%d", b.food, b.water, b.aid, stock, p.f.count("ration"), b.rests)
-		if b.rests != 0 || b.food == 0 || stock-p.f.count("ration") != b.food {
-			p.fail("expected recovery from carried rations")
+		p.t.Logf("Packed Orchard meals=%d water=%d aid=%d charged=%d left=%d stops=%d", b.food, b.water, b.aid, b.mealsSpent, mealStock(p.f), b.rests)
+		if b.rests != 0 || b.food == 0 || b.mealsSpent != b.food {
+			p.fail("expected recovery from carried meals")
 		}
 	}
 	pierChoice(p.campaign, coalHome, ":back")

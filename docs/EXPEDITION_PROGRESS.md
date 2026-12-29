@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Food carried through both roads · #346
+
+Seven matched journeys passed before the Orchard solo pilot flagged two meals and only one missing ration. Its second meal was cooked. Check the quantity of the item actually eaten on each use and compare the total with the supply casts. The uninterrupted Orchard solo rerun reached 20, returned and reloaded after 1,520.7 simulated seconds, 14 fights and two confirmed meal deductions. A single-revision run of all eight cases is separate.
+
 ## December 29 · Stored weapons across the handoff · #346
 
 TestWeaponStorageHandoff takes a regular save through a trial copy, reload and an internal forecast. Weapons from older level 21–23 forecasts could be rejected in mail, storage or on an inactive hero. Preserve the older main-hand rating through 23. New rolls and both playable caps stay unchanged. All eleven focused checks passed, including the Hoist Orders rerun, legacy conversion and talent credit. The long suite started on the earlier revision still records the original Hoist Orders failure.

@@ -106,12 +106,20 @@ func (c *campaign) input(cmd fieldCommand) {
 	wins, serial := c.f.Progress.Wins, c.f.LootSerial
 	items := len(c.f.Equipment)
 	c.beginRewardInput(cmd.Action)
+	meal, consume := strings.CutPrefix(cmd.Action, "consume:")
+	stock := 0
+	if consume {
+		stock = c.f.count(meal)
+	}
 	v := pulse(c.f, cmd)
 	if c.training != nil {
 		c.training.observe(c, v)
 	}
-	if cmd.Action == "consume:ration" && c.f.supply.Cast != "" {
+	if consume && c.f.supply.use == "Eat" && c.f.supply.id == meal && c.f.count(meal) == stock-1 {
 		c.meals++
+		if c.budget != nil {
+			c.budget.mealsSpent++
+		}
 	}
 	if c.pressure != nil {
 		c.pressure.observe(c, v)

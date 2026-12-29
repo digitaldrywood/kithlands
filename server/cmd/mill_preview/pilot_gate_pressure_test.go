@@ -78,6 +78,7 @@ type journeyBudget struct {
 	journeyRecovery
 	level, rests, hp, mana int
 	food, water, aid       int
+	mealsSpent             int
 	cast                   string
 }
 
@@ -116,9 +117,19 @@ func (b *journeyBudget) observe(c *campaign, v fieldFrame, action string) {
 	}
 }
 
+func mealStock(f *fieldSession) int {
+	total := 0
+	for _, item := range f.economy.Materials {
+		if item.Use == "Eat" {
+			total += f.count(item.ID)
+		}
+	}
+	return total
+}
+
 func (b *journeyBudget) log(c *campaign) {
 	f := c.f
-	c.t.Logf("Journey L%d %.1fs XP=%d gold=%d earned=%d spent=%d purchased=%d sold=%d rests=%d restored=%dHP/%dMana used(food/water/aid)=%d/%d/%d stock(food/water/aid/potions)=%d/%d/%d/%d downs=%d wipes=%d spending %s", b.level, f.Elapsed, f.Progress.XP, f.Gold, c.wear.earned, c.wear.spent, c.wear.bought, c.wear.sold, b.rests, b.hp, b.mana, b.food, b.water, b.aid, f.count("ration"), f.count("water"), f.count("bandage"), f.count("potion"), c.downs, c.wipes, c.wear.spendDetail())
+	c.t.Logf("Journey L%d %.1fs XP=%d gold=%d earned=%d spent=%d purchased=%d sold=%d rests=%d restored=%dHP/%dMana used(food/water/aid)=%d/%d/%d stock(food/water/aid/potions)=%d/%d/%d/%d downs=%d wipes=%d spending %s", b.level, f.Elapsed, f.Progress.XP, f.Gold, c.wear.earned, c.wear.spent, c.wear.bought, c.wear.sold, b.rests, b.hp, b.mana, b.food, b.water, b.aid, mealStock(f), f.count("water"), f.count("bandage"), f.count("potion"), c.downs, c.wipes, c.wear.spendDetail())
 	b.journeyRecovery.log(c.t)
 }
 
