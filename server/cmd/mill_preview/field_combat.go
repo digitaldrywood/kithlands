@@ -537,10 +537,17 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 	case "mend":
 		if i := f.roleIndex(healer); i >= 0 {
 			f.castMendFor(f.heroLevel(f.Lineup[i]), automatic, patient)
+			if !automatic && i == f.Leader && f.Marks[bellWound] != 0 {
+				f.bellMend(f.events[first:])
+			}
 		}
 	case "spark":
 		if i := f.roleIndex(striker); i >= 0 {
+			snap := !automatic && i == f.Leader && target != nil && bellThief(target.ID) && target.Cast == f.secondToll.tern.Bell.Mark
 			f.castSpark(target, f.heroLevel(f.Lineup[i]), automatic)
+			if snap && target.HP < before {
+				f.bellStrike(target)
+			}
 		}
 	case "slash":
 		if !automatic && f.drills != nil {
@@ -807,6 +814,11 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	f.reedDrop(e.ID, &p)
 	f.roostDrop(e.ID, &p)
 	f.wellDrop(e.ID)
+	if bellThief(e.ID) && f.Marks[bellEvent] == 2 {
+		delete(f.Marks, bellWound)
+		delete(f.Cooldowns, bellWound)
+		f.questItem(bellEvent, 1)
+	}
 	f.soundDrop(e, &p)
 	f.coalDrop(e, &p)
 	if e.ID == lampLeech && f.Marks[lampPhase] == lampDefend {
@@ -1401,6 +1413,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				depth := radius - f.Members[j].dist(center)
 				if f.applyHit(e, j, spec.Power+e.Level+phase.Power+bonusPower, true, cast, depth) {
 					return
+				}
+				if opening && bellThief(e.ID) {
+					f.bellCatch(j, blocked&(1<<j) != 0, hp > f.Progress.HP[j])
 				}
 				if levy.Mana > 0 && (snare || blocked&(1<<j) == 0 && hp > f.Progress.HP[j]) {
 					if e.ID == pressScribe && f.Marks[inkWash] != 0 {

@@ -181,6 +181,9 @@ func (f *fieldSession) checkPierSupply() error {
 	if err := f.checkSaltDive(); err != nil {
 		return err
 	}
+	if err := f.checkBellCoat(); err != nil {
+		return err
+	}
 	if err := f.checkSaltArrival(); err != nil {
 		return err
 	}

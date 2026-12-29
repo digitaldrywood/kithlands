@@ -45,51 +45,7 @@ func TestEarnedQuench(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			c := restReplay(t, restSaveCopy(t, src))
 			c.walkQuests, c.dodgeWarnings, c.provisioned, c.collectNearby = true, true, true, true
-			d := &c.f.secondToll.cargo
-			w := &d.Quench
-			q := w.Quest
-			pump, smith := d.Jobs[1].Step.Site, d.Jobs[0].Step.Site
-			start := c.f.Elapsed
-			save := func(stage string) {
-				if dir := os.Getenv("KITHLANDS_QUENCH_OUT"); dir != "" {
-					if err := c.f.save(filepath.Join(dir, mode+"-"+stage+".json")); err != nil {
-						t.Fatal(err)
-					}
-				}
-			}
-			c.acceptQuest(q.ID)
-			c.visit(pump)
-			save("pump")
-			moves := [][2]int{{0, 1}}
-			reward := w.Wages
-			if mode == "equal" {
-				moves = append(moves, [2]int{1, 2}, [2]int{2, 0}, [2]int{1, 2}, [2]int{0, 1}, [2]int{1, 2}, [2]int{2, 0})
-				reward = q.Gold
-			}
-			for _, m := range moves {
-				v := c.f.quenchLevels()
-				replyPier(c, pump, fmt.Sprintf(":quench:%d:%d:%d:%d", v[1], v[2], m[0], m[1]))
-			}
-			save("split")
-			replyPier(c, pump, ":quench:"+mode)
-			c.visit(smith)
-			save("smith")
-			replyPier(c, smith, ":quench:deliver")
-			if c.f.progress(q) != 2 || c.v.Council == nil || c.v.Council.Quest != d.Forge.Name {
-				c.fail("no smith after delivery")
-			}
-			save("order")
-			replyPier(c, smith, ":leave")
-			c.visit(q.NPC)
-			gold, water := c.f.Gold, c.f.count(d.Provisions.Drink)
-			c.claim(q.ID)
-			if mode == "ward" {
-				water += w.Waters
-			}
-			if c.f.Gold != gold+reward || c.f.count(d.Provisions.Drink) != water {
-				t.Fatal(c.f.Gold-gold, c.f.count(d.Provisions.Drink)-water)
-			}
-			t.Logf("%.1fs %d downs, %d gold", c.f.Elapsed-start, c.downs, reward)
+			pilotQuench(c, mode, false)
 		})
 	}
 }
@@ -122,4 +78,66 @@ func TestQuenchCover(t *testing.T) {
 			}
 		}
 	}
+}
+
+func pilotQuench(c *campaign, mode string, fit bool) {
+	t := c.t
+	t.Helper()
+	d := &c.f.secondToll.cargo
+	w := &d.Quench
+	q := w.Quest
+	pump, smith := d.Jobs[1].Step.Site, d.Jobs[0].Step.Site
+	start := c.f.Elapsed
+	save := func(stage string) {
+		if dir := os.Getenv("KITHLANDS_QUENCH_OUT"); dir != "" {
+			if err := c.f.save(filepath.Join(dir, mode+"-"+stage+".json")); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	c.acceptQuest(q.ID)
+	c.visit(pump)
+	save("pump")
+	moves := [][2]int{{0, 1}}
+	reward := w.Wages
+	if mode == "equal" {
+		moves = append(moves, [2]int{1, 2}, [2]int{2, 0}, [2]int{1, 2}, [2]int{0, 1}, [2]int{1, 2}, [2]int{2, 0})
+		reward = q.Gold
+	}
+	for _, m := range moves {
+		v := c.f.quenchLevels()
+		replyPier(c, pump, fmt.Sprintf(":quench:%d:%d:%d:%d", v[1], v[2], m[0], m[1]))
+	}
+	save("split")
+	replyPier(c, pump, ":quench:"+mode)
+	c.visit(smith)
+	save("smith")
+	replyPier(c, smith, ":quench:deliver")
+	if c.f.progress(q) != 2 || c.v.Council == nil || c.v.Council.Quest != d.Forge.Name {
+		c.fail("no smith after delivery")
+	}
+	save("order")
+	if fit {
+		if len(c.v.Council.Replies) < 3 {
+			c.fail("cannot afford order: " + c.v.Council.Clue)
+		}
+		c.turn("reply:" + c.v.Council.Replies[0].ID)
+		g := c.f.cargoWeapon(d.Forge.affixes[0])
+		c.turn("equip:" + g.ID)
+		if c.f.rewardLoadout(c.f.hero(c.f.Lineup[c.f.Leader])).worn[d.Forge.Slot].ID != g.ID {
+			c.fail("missed smith upgrade")
+		}
+	} else {
+		replyPier(c, smith, ":leave")
+	}
+	c.visit(q.NPC)
+	gold, water := c.f.Gold, c.f.count(d.Provisions.Drink)
+	c.claim(q.ID)
+	if mode == "ward" {
+		water += w.Waters
+	}
+	if c.f.Gold != gold+reward || c.f.count(d.Provisions.Drink) != water {
+		t.Fatal(c.f.Gold-gold, c.f.count(d.Provisions.Drink)-water)
+	}
+	t.Logf("%.1fs %d downs, %d gold", c.f.Elapsed-start, c.downs, reward)
 }

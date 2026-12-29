@@ -1,5 +1,36 @@
 {
-  "winterboat":"wild","areas":[],"blocks":[],"patrols":[],
+  "winterboat":"wild","areas":[],"blocks":[],"patrols":[
+    {"id":"bell_west","name":"Clapper thief","kind":"wolf","level":5,"x":-78,"z":161,"to_x":-78,"to_z":159,"bonusHP":58,"livery":"a77d4a",
+     "opener":{"name":"Catch the bell","warning":"Guard, strike or dodge. Heal anyone hit.","reach":6,"radius":3.1,"windup":2.6,"impact":4,"recovery":1.6}},
+    {"id":"bell_east","name":"Clapper thief","kind":"wolf","level":5,"x":60,"z":150.5,"to_x":62,"to_z":150.5,"bonusHP":58,"livery":"a77d4a",
+     "opener":{"name":"Catch the bell","warning":"Guard, strike or dodge. Heal anyone hit.","reach":6,"radius":3.1,"windup":2.6,"impact":4,"recovery":1.6}}
+  ],
+  "bell":{
+    "quest":{"id":"winter_clasp","name":"Brida’s bell coat","level":5,"after":"winter_light","npc":"winter_pilot","icon":"armor","xp":0,"gold":0,"quality":1,
+      "description":"Brida sews little brass bells along her oilskin. Hear one in the fog, you know there’s a punt coming. Last night I heard one run up the bank on four feet. Take the Tern to the lit landing and look under the boards before her next crossing.",
+      "objective":"At %s, inspect the bell. Ride the Tern from Sailcloth Quay.",
+      "benefit":"A fitted cloak. Save the old clasp during the fight or fetch a spare from Venn.",
+      "returnNote":"Bring the mended coat back to Nim at Sailcloth Quay.",
+      "readyLine":"She’s put a new coat on my tiller. She says the one who got her out of that punt ought to have one too. Which lining do you want?",
+      "keepsake":{"name":"Brida’s bell coat","icon":"armor","affixes":["Oak","Kingfisher"]}},
+    "slot":"cloak","spareSite":"toll_pier_ice_boat","mark":"Catch the bell","window":5,
+    "scrape":"Something’s been gnawing the rope under your feet.",
+    "inspect":"Lift the boards and inspect the bell",
+    "tracks":"A wolf has the coat in its teeth. Ring the bell to draw it out.",
+    "bait":"Ring the bell · fight a level 5 wolf",
+    "danger":"Ring the bell at %s when ready. Defeat the wolf. Venn has a spare clasp if this one breaks.",
+    "fight":"Defeat the Clapper thief at %s.",
+    "roles":["Use %s to block Catch the bell inside the circle.","Land %s during Catch the bell to stop the wolf.","Use %s on a hero hurt by Catch the bell within %d seconds."],
+    "rescued":["The wolf hit your guard. The clasp held.","Your strike knocked the coat free.","You took the sting out of that bite. Brida freed the clasp."],
+    "replace":"The clasp broke. Ask Venn north of the west oar shed for his spare.",
+    "venn":"She’ll scold me for this. It’s the buckle off my best boots. See if she can guess where I got it.",
+    "borrow":"Take Venn’s brass buckle",
+    "fit":"Mend the bell coat on the boards at %s.",
+    "original":"Brida pulls a reed needle from her sleeve. “Keep the bell clear of my pocket. I need to hear it from the other bank.”",
+    "patched":"“My brother’s old buckle! I know that dent. He used to kick the latch on our shed when his hands were full.”",
+    "stitch":"Stitch the clasp in place and ring the bell",
+    "result":"Brida’s bell carries across the water. A second punt answers."
+  },
   "sites":[
     {"id":"winter_pilot","kind":"npc","name":"Nim, flood pilot","race":"fenn","prop":"npc","wild":true,"x":-8.8,"z":156.2},
     {"id":"toll_pier_ice_bow","kind":"toll","name":"The Tern’s bow","prop":"Skiff","wild":true,"x":-9,"z":160},
@@ -33,7 +64,7 @@
       "description":"Nim • Brida brought back one dry wick. The reed cutters west of here will use it to reach the night market. The chandlers in the east need it to ferry oil past the wolves. Hang the lantern where you want me to run the Tern. I can tend one route this season.",
       "returnNote":"Report to Nim to begin regular crossings.",
       "readyLine":"You can ride with me either way along that line. If you’re late, whistle. My father waited for the last straggler and so will I.",
-      "benefit":"A permanent return crossing between Sailcloth Quay and the chosen bank."},
+      "benefit":"A permanent return crossing between Sailcloth Quay and the chosen bank. At level 5 ask Nim about Brida’s bell coat."},
      "steps":[
        {"site":"toll_pier_ice_lamp","task":"Collect the last dry wick from the lantern north of Nim.","line":"Two shutter plates lie next to the wick. The west landing is near Venn. The east landing is across the wolf trail. The boat can serve only one.","choices":["Fit the reed plate · west","Fit the oil plate · east"],"correct":0},
        {"site":"toll_pier_ice_west","task":"Hang the lantern at the chosen landing.","line":"The wick catches at once. A second light answers from the quay.","choices":["Raise the lamp and signal the Tern"],"correct":0}]}

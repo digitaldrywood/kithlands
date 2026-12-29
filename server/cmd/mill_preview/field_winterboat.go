@@ -20,6 +20,7 @@ const (
 )
 
 type winterBoat struct {
+	Bell         bellCoat
 	Jobs         []riverJob
 	Seconds, Fee int
 }
@@ -49,6 +50,7 @@ func (f *fieldSession) initWinterBoat(dir string) error {
 	}
 	d.Jobs = append(d.Jobs, claims.Jobs...)
 	d.Fee = claims.Fee
+	d.Bell.Quest.Goal, d.Bell.Quest.Event = 4, bellEvent
 	prev := ""
 	for i, id := range []string{"winter_oar", "winter_brake", "winter_light", "winter_spar", "winter_purse", "winter_chain", "winter_shelter", "winter_verdict"} {
 		j := &d.Jobs[i]
@@ -120,7 +122,7 @@ func (f *fieldSession) winterBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return book
+	return f.appendBellCoat(book)
 }
 
 func (f *fieldSession) winterAction(site string) (questDef, int, riverStep) {
@@ -154,6 +156,7 @@ func (f *fieldSession) ternCard(site fieldSite, c *councilCard, add func(string,
 			dest = f.ternLanding()
 		}
 		c.Quest, c.Question = "The Tern", "Nim holds the painter. “Everyone aboard?”"
+		f.bridaCard(site.ID, c, add)
 		add("sail", "Cross to "+f.place(dest).Name)
 		if site.ID == ternBow && f.done("winter_verdict") {
 			add("winter", "Sail to "+f.place(f.winterBerth()).Name)
@@ -161,6 +164,9 @@ func (f *fieldSession) ternCard(site fieldSite, c *councilCard, add func(string,
 				add("rescue", "Cross to "+f.place(f.rescueBank()).Name)
 			}
 		}
+		return c
+	}
+	if f.bridaCard(site.ID, c, add) {
 		return c
 	}
 	q, n, s := f.winterAction(site.ID)
@@ -185,6 +191,9 @@ func (f *fieldSession) ternCard(site fieldSite, c *councilCard, add func(string,
 
 func (f *fieldSession) ternReply(site, verb string) {
 	f.detourHost = ""
+	if f.bridaReply(site, verb) {
+		return
+	}
 	if verb == "sail" || verb == "winter" || verb == "rescue" {
 		dest := ternBow
 		if site == ternBow {

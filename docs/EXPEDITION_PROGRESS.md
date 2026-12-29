@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Brida’s bell coat and the hospice road · #346
+
+At level 5 after winter_light, help Nim recover [Brida’s coat](proofs/expedition-brida-9d9Qw97D/brida.webp). Guard, strike, heal or replace the clasp with Venn’s spare. The revised prompt keeps the fight above the sailing option. Both banks and all 38 cloak fittings passed. TestPilotWinterLoads with KITHLANDS_LOAD=solo KITHLANDS_COAT=1 KITHLANDS_WATER_SHARE=equal took a fresh Alden through both upgrades and the level 9 dray fight in about 25 simulated minutes with no downs. The weapon stayed equipped for 341 seconds. Separate solo and trio tests without the cloak acquired the pump weapon and completed the dray. The trio sent five gallons to the ward. No human pacing claim.
+
 ## December 29 · The last eight gallons · #346
 
 Tobel now offers a level 7 job after A pump made of spoons. [Measure the water and visit Iva](proofs/expedition-quench-1wDimbDc/quench.webp). The split affects wages and which full delivery gets four more seconds before the second attacker moves. TestEarnedQuench ran the job from an earned solo save in 106.7 and 101.4 simulated seconds with no downs. TestQuench and TestQuenchCover checked saved measurements, stale actions and both ambush delays after reload. Verified both stops in Chrome. A fresh run through the later fights with the new choice remains outstanding.

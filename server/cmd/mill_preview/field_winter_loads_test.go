@@ -158,6 +158,10 @@ func pilotWinterDeliveries(p *pilgrimage, first int, party bool) {
 		p.campFit()
 		p.checkpoint("Supply departure")
 		pilotLoad(p, i, party)
+		if mode := os.Getenv("KITHLANDS_WATER_SHARE"); i == 1 && (mode == "equal" || mode == "ward") {
+			pilotQuench(c, mode, true)
+			p.checkpoint("First quench")
+		}
 		if i == 2 && os.Getenv("KITHLANDS_HANDLINE") == "1" {
 			pilotHandline(p, 2)
 		}
@@ -205,6 +209,9 @@ func pilotWinterDeparture(c *campaign, mode string, stopAtReeds bool, rules stri
 	}
 	p.visit("roads")
 	pilotTern(c, ternWest, false)
+	if os.Getenv("KITHLANDS_COAT") == "1" {
+		playBellCoat(c, tank, func(string) {})
+	}
 	p.visit("brine_down")
 	pilotHind(p, false)
 	if mode == "solo" {
