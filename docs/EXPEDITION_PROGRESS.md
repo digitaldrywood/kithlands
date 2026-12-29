@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Fishing for a larger bag
+
+Aster sells the permanent Tidal winch with a separate confirmation and a free way back to the handline. TestHandlineQuote, TestDrydockFishing and TestEarnedHandline passed through pike and pearl casts, reload and the return to Olin for a 20-slot bag. Browser review covered the price, remaining balance and both bonus catches in docs/proofs/expedition-handline-HiNYY5fv/handline.webp.
+
 ## December 29 · Fresh route without forced bunk detours
 
 The continuous pilot now stops for serious injuries or when recovery is needed at a nearby bunk. TestIslandBunkStops and TestFreshTwenty passed on b6d9a78ae with the new pilot. Fresh solo and recruited runs finished the return in 4,525.4 and 4,492.9 simulated seconds. Solo saw 80 encounters and reached 28% health. The party saw 85 and reached 15%. Both survived. This changes route measurement only. The existing all-bunk and no-bunk controls remain available.

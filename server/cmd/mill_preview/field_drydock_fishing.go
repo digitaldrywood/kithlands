@@ -18,10 +18,17 @@ const (
 
 type drydockBankDef struct {
 	riverStep
-	Pick, Land, Drop, Delivery, Item, Share, Ending string
+	Pick, Land, Drop, Delivery, Item, Share, Ending, Net string
+}
+
+type drydockWinch struct {
+	Merchant, Review, Cost, Confirm, Back, Installed, Bonus, Short string
+	yard                                                           int
+	quote                                                          string
 }
 
 type drydockFishery struct {
+	Winch                                                                            drydockWinch
 	Smokehouse, Provisions                                                           string
 	Quest                                                                            questDef
 	Trade, Line, Choose, Offer, Training, Read, Meter, Miss, Reset, Retry, Delivered string
@@ -59,9 +66,17 @@ func (f *fieldSession) checkDrydockFishing() error {
 	if !slices.ContainsFunc(d.Banks, func(b drydockBankDef) bool { return b.Drop == d.Smokehouse }) {
 		return fmt.Errorf("missing drydock smokehouse")
 	}
+	w := &d.Winch
+	yards := f.economy.Exchange.Works.Yards
+	w.yard = slices.IndexFunc(yards, func(y guildYard) bool {
+		return y.Merchant == w.Merchant && y.Process.Profession == d.Trade && y.Tool.Level <= d.Rank
+	})
+	if w.yard < 0 || slices.Contains([]string{w.Review, w.Cost, w.Confirm, w.Back, w.Installed, w.Bonus, w.Short}, "") || d.Banks[0].Net == d.Banks[1].Net {
+		return fmt.Errorf("invalid drydock winch")
+	}
 	sites := []string{d.Line}
 	for _, b := range d.Banks {
-		if len(b.Choices) != 2 || b.Correct < 0 || b.Correct >= len(b.Choices) || slices.Contains(b.Choices, "") || slices.Contains([]string{b.Task, b.Line, b.Retry, b.Pick, b.Land, b.Delivery, b.Share, b.Ending}, "") || f.material(b.Item).ID == "" {
+		if !slices.Contains(yards[w.yard].Tool.Resources, b.Net) || len(b.Choices) != 2 || b.Correct < 0 || b.Correct >= len(b.Choices) || slices.Contains(b.Choices, "") || slices.Contains([]string{b.Task, b.Line, b.Retry, b.Pick, b.Land, b.Delivery, b.Share, b.Ending}, "") || f.material(b.Item).ID == "" {
 			return fmt.Errorf("invalid drydock bank %q", b.Site)
 		}
 		sites = append(sites, b.Site, b.Drop)
@@ -143,10 +158,7 @@ func (f *fieldSession) drydockCard(site string, c *councilCard, add func(string,
 			add(fmt.Sprintf("read:%d", i), label)
 		}
 	case 2:
-		c.Clue = d.Offer
-		for i, b := range d.Banks {
-			add(fmt.Sprintf("cast:%d", i), b.Pick)
-		}
+		f.handlineOptions(d, c, add)
 	case 3:
 		if f.Marks[drydockSnag] > 0 {
 			c.Clue = d.Reset
@@ -193,8 +205,10 @@ func (f *fieldSession) drydockReply(site, verb string) {
 		f.gainTrade(d.Trade, d.Practice)
 	case 2:
 		if verb != "cast:0" && verb != "cast:1" {
+			f.handlineOrder(d, verb)
 			return
 		}
+		d.Winch.quote = ""
 		f.Marks[drydockBank] = 1
 		if verb == "cast:1" {
 			f.Marks[drydockBank] = 2
@@ -230,6 +244,10 @@ func (f *fieldSession) drydockReply(site, verb string) {
 		b := d.Banks[f.shoalIndex(drydockBank)]
 		f.give(b.Item, 1)
 		f.Progress.Message = fmt.Sprintf(d.Delivered, f.material(b.Item).Name)
+		if n := f.toolYield(b.Net); n > 0 {
+			f.give(b.Net, n)
+			f.Progress.Message += " " + fmt.Sprintf(d.Winch.Bonus, f.material(b.Net).Name, n)
+		}
 		f.questItem(q.Event, 1)
 		return
 	default:
@@ -240,4 +258,58 @@ func (f *fieldSession) drydockReply(site, verb string) {
 	if n < 2 {
 		f.Progress.Message = fmt.Sprintf(d.Read, f.tradeLevel(d.Trade), d.Practice, f.Progress.Message)
 	}
+}
+
+func (f *fieldSession) handlineOptions(d *drydockFishery, c *councilCard, add func(string, string)) {
+	w := &d.Winch
+	y := f.economy.Exchange.Works.Yards[w.yard]
+	t := y.Tool
+	owned := f.Marks[y.toolMark()] > 0
+	c.Clue = d.Offer
+	if owned {
+		c.Clue = fmt.Sprintf(w.Installed, t.Name)
+	} else if w.quote != "" {
+		offer := f.toolFrame(y, d.Line, f.inBattle())
+		if offer.Lot != nil && offer.Lot.Command == w.quote {
+			c.Question = t.Name
+			c.Clue = fmt.Sprintf(w.Cost, t.Quantity, f.Gold-t.Price)
+			add("confirm:"+w.quote, fmt.Sprintf(w.Confirm, t.Price))
+			add("cast:back", w.Back)
+			return
+		}
+	}
+	for i, b := range d.Banks {
+		label := b.Pick
+		if owned {
+			label += fmt.Sprintf(" · +%d %s", t.Quantity, f.material(b.Net).Name)
+		}
+		add(fmt.Sprintf("cast:%d", i), label)
+	}
+	if !owned {
+		if f.Gold < t.Price {
+			c.Clue += " " + fmt.Sprintf(w.Short, t.Name, t.Price, t.Price-f.Gold)
+		} else {
+			add("winch", fmt.Sprintf(w.Review, t.Name, t.Price))
+		}
+	}
+}
+
+func (f *fieldSession) handlineOrder(d *drydockFishery, verb string) {
+	w := &d.Winch
+	y := f.economy.Exchange.Works.Yards[w.yard]
+	offer := f.toolFrame(y, d.Line, f.inBattle())
+	switch {
+	case verb == "cast:back":
+		w.quote = ""
+	case offer.Lot == nil:
+		return
+	case verb == "winch":
+		w.quote = offer.Lot.Command
+	case w.quote == offer.Lot.Command && verb == "confirm:"+w.quote:
+		f.toolCommand(d.Line, w.quote)
+		w.quote = ""
+	default:
+		return
+	}
+	f.detourHost = d.Line
 }

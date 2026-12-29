@@ -18,7 +18,17 @@
   "trade":"Fishing","practice":5,"rank":3,
   "line":"toll_pier_shoal_flow_line",
   "choose":"Choose one catch at Aster’s handline in the middle of the dock.",
-  "offer":"The west race carries minnows. The eastern shallows are thick with mussels. One line, two hooks. Deliver one catch and keep the other.",
+  "offer":"Cast for free. The crew takes half. A winch adds a second net below the line.",
+  "winch":{
+    "merchant":"brine_trade",
+    "review":"Inspect %s · %dg",
+    "cost":"Permanent for your company. Gain %d extra silver pike or reeds per harvest. Here the net brings up pike in the west, reeds in the east. You’ll have %d gold left.",
+    "confirm":"Install for %d gold",
+    "back":"Back to free casts",
+    "installed":"%s installed · Cast for free.",
+    "bonus":"Net hauled in %s ×%d.",
+    "short":"%s costs %dg. You’re %dg short."
+  },
   "training":"Fishing %d of %d. Switch to the angler who read the west float or practice at a fishing bank.",
   "read":"Fishing %d · +%d practice. %s",
   "pull":["Take up slack","Let line out"],
@@ -35,7 +45,7 @@
      "retry":"A pike strikes from cover. Look for a break in the current.",
      "pick":"West · Silver pike for cooking","land":"Land two pike at the west float. Watch the line.",
      "drop":"toll_pier_shoal_flow_smoker","delivery":"Take both pike to the dock smokehouse by the crane.",
-     "item":"pike","share":"Smoke one for the crew. Keep the other fresh.",
+     "net":"pike","item":"pike","share":"Smoke one for the crew. Keep the other fresh.",
      "ending":"I smelled it from the slip. The night crew’ll be here an hour early if you leave that door open."},
     {"site":"toll_pier_shoal_flow_east","task":"Read the east float beyond the infirmary.",
      "line":"The cork barely moves here. There are broken shells on the stones. Where would you lower a mussel rake?",
@@ -43,7 +53,7 @@
      "retry":"A mussel needs a bed the wash won’t tear up.",
      "pick":"East · River pearl for inlays","land":"Lift the mussel rake at the east float. Watch the line.",
      "drop":"toll_pier_shoal_flow_bench","delivery":"Take the two pearls to the button maker by the crane.",
-     "item":"riverpearl","share":"Leave one pearl for a coat button. Keep the other.",
+     "net":"reed","item":"riverpearl","share":"Leave one pearl for a coat button. Keep the other.",
      "ending":"Gran’s old sea coat had one brass button where a pearl was missing. I’ve worn it that way for twenty years."}
   ]
 }

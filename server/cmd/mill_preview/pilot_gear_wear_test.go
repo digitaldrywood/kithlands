@@ -15,16 +15,17 @@ type gearWear struct {
 }
 
 type gearWearLog struct {
-	onEquip                         func(*campaign, string)
-	upgrades                        []bandUpgrade
-	at, elapsed                     float64
-	startGold, gold, earned, spent  int
-	bought, sold                    int
-	supplies, gear, tuition, mounts int
-	stock                           []int
-	equipment                       int
-	items                           map[string]*gearWear
-	order                           []string
+	onEquip                                func(*campaign, string)
+	upgrades                               []bandUpgrade
+	at, elapsed                            float64
+	startGold, gold, earned, spent         int
+	bought, sold                           int
+	supplies, gear, tuition, mounts, tools int
+	installed                              int
+	stock                                  []int
+	equipment                              int
+	items                                  map[string]*gearWear
+	order                                  []string
 }
 
 func (c *campaign) beginRewardInput(action string) {
@@ -38,16 +39,27 @@ func (c *campaign) beginRewardInput(action string) {
 	}
 }
 
+func installedTools(f *fieldSession) int {
+	n := 0
+	for i := range f.economy.Exchange.Works.Yards {
+		if f.Marks[f.economy.Exchange.Works.Yards[i].toolMark()] > 0 {
+			n++
+		}
+	}
+	return n
+}
+
 func (log *gearWearLog) captureStock(f *fieldSession) {
+	log.installed = installedTools(f)
 	log.equipment = len(f.Equipment)
 	log.stock = log.stock[:0]
-	for _, m := range f.economy.Materials {
-		log.stock = append(log.stock, f.count(m.ID))
+	for i := range f.economy.Materials {
+		log.stock = append(log.stock, f.count(f.economy.Materials[i].ID))
 	}
 }
 
 func (log *gearWearLog) spendDetail() string {
-	return fmt.Sprintf("recovery=%d materials=%d gear=%d mounts=%d training=%d other=%d", log.supplies, log.bought-log.supplies, log.gear, log.mounts, log.tuition, log.spent-log.bought-log.gear-log.mounts-log.tuition)
+	return fmt.Sprintf("recovery=%d materials=%d gear=%d mounts=%d training=%d tools=%d other=%d", log.supplies, log.bought-log.supplies, log.gear, log.mounts, log.tuition, log.tools, log.spent-log.bought-log.gear-log.mounts-log.tuition-log.tools)
 }
 
 func (log *gearWearLog) charge(f *fieldSession, action string, cost int) {
@@ -58,6 +70,8 @@ func (log *gearWearLog) charge(f *fieldSession, action string, cost int) {
 		log.tuition += cost
 	case len(log.stock) == 0:
 		return
+	case installedTools(f) > log.installed:
+		log.tools += cost
 	case len(f.Equipment) > log.equipment:
 		log.gear += cost
 	default:
@@ -258,7 +272,7 @@ func TestJourneySpending(t *testing.T) {
 	f.Equipment = append(f.Equipment, fieldItem{ID: "test-cloak"})
 	f.Gold -= 20
 	log.balance(f, "reply:toll:gear:buy:cloak")
-	if log.spent != 177 || log.bought != 50 || log.spendDetail() != "recovery=5 materials=45 gear=20 mounts=100 training=3 other=4" {
+	if log.spent != 177 || log.bought != 50 || log.spendDetail() != "recovery=5 materials=45 gear=20 mounts=100 training=3 tools=0 other=4" {
 		t.Fatal(log.spendDetail(), log.spent, log.bought)
 	}
 }
