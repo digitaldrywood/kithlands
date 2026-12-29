@@ -1,0 +1,9 @@
+road,order,journey_sim_s,downs,auto_handbacks,rests,food,water,aid,potions,route_fights,route_combat_sim_s,route_min_hp_pct,route_min_healer_mana,route_hit_damage,route_healer_mend_hp,route_healed_fights,optional_fights,optional_combat_sim_s,optional_min_hp_pct,optional_min_healer_mana,optional_hit_damage,optional_healer_mend_hp,optional_healed_fights
+islands,preset,1025.6,0,0,0,0,0,0,0,12,65.4,41,76.5,297,252,5,1,21.2,78,77.3,101,82,1
+islands,auto,1067.1,0,0,0,0,0,0,0,12,105.2,72,71.2,189,68,2,1,21.2,78,77.4,32,32,1
+islands,handoffs,1061.9,0,2,0,0,0,0,0,12,101.1,72,66.7,202,39,2,1,21.1,78,77.4,32,32,1
+islands,solo,1117.3,0,0,0,3,0,0,0,13,149.9,25,,461,,,0,0.0,,,0,,
+orchard,solo,1464.3,0,0,1,2,0,0,0,14,161.0,35,,413,,,0,0.0,,,0,,
+orchard,preset,1458.0,0,0,1,0,0,0,0,13,74.1,51,77.7,272,258,9,5,54.0,81,88.0,110,111,4
+orchard,auto,1468.8,0,0,1,0,0,0,0,13,90.1,85,93.2,119,14,1,5,58.0,67,77.4,197,140,3
+orchard,handoffs,1473.1,0,2,1,0,0,0,0,13,91.5,85,93.2,133,14,1,5,57.2,69,77.3,194,108,3

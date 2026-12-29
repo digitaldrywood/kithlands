@@ -98,6 +98,13 @@ func (c *campaign) equipFitting(q questDef) {
 	c.t.Logf("Receipt equipped %s for %s", q.ID, paid.GearHeroID)
 }
 
+func roadWearers(islands bool) map[string]string {
+	if islands {
+		return map[string]string{"shoal_chain": "mira", "shoal_reef": "rook", "shoal_tiller": "rook"}
+	}
+	return map[string]string{"coal_catch": "mira", "coal_lift": "rook", "coal_orr": "mira", "coal_draft": "mira"}
+}
+
 func TestBandFittingRoutes(t *testing.T) {
 	root := os.Getenv("KITHLANDS_FITTING_DIR")
 	if root == "" {
@@ -110,11 +117,7 @@ func TestBandFittingRoutes(t *testing.T) {
 				p, _ := reservePilot(t, filepath.Join(root, "trio183.json"), dir)
 				start := p.f.Elapsed
 				plan := &trialFittings{switchLead: mode == "switch", compare: mode == "default" || mode == "receipt"}
-				if route == "coal" {
-					plan.wearers = map[string]string{"coal_catch": "mira", "coal_lift": "rook", "coal_orr": "mira", "coal_draft": "mira"}
-				} else {
-					plan.wearers = map[string]string{"shoal_chain": "mira", "shoal_reef": "rook", "shoal_tiller": "rook"}
-				}
+				plan.wearers = roadWearers(route == "islands")
 				if mode == "suggested" {
 					plan.compare, plan.suggest = true, true
 					plan.wearers = map[string]string{}

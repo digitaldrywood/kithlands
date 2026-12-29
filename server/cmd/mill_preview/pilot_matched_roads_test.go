@@ -1,0 +1,235 @@
+package main
+
+import (
+	"bytes"
+	"encoding/csv"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"reflect"
+	"slices"
+	"strconv"
+	"testing"
+	"time"
+)
+
+type roadJourney struct {
+	route, optional roadFights
+}
+
+type roadFights struct {
+	count, low, damage, mending, helped int
+	seconds, mana                       float64
+}
+
+func (j *roadJourney) record(c *campaign, r *roadRoles) {
+	e := c.pressure
+	b := &j.route
+	switch e.id {
+	case lightCaptain, coalClock, flockWolf, cinderback, pitchLarva, sowBoss, choirKeeper:
+		b = &j.optional
+	}
+	if b.count == 0 {
+		b.low, b.mana = 100, 100
+	}
+	b.count++
+	b.low = min(b.low, e.low)
+	b.mana = min(b.mana, e.mana)
+	b.seconds += c.f.Elapsed - e.start
+	b.damage += e.damage
+	b.mending += r.heal
+	if r.heal > 0 {
+		b.helped++
+	}
+}
+
+func (b roadFights) fields(solo bool) []string {
+	if b.count == 0 {
+		return []string{"0", "0.0", "", "", "0", "", ""}
+	}
+	if solo {
+		return []string{strconv.Itoa(b.count), fmt.Sprintf("%.1f", b.seconds), strconv.Itoa(b.low), "", strconv.Itoa(b.damage), "", ""}
+	}
+	return []string{strconv.Itoa(b.count), fmt.Sprintf("%.1f", b.seconds), strconv.Itoa(b.low), fmt.Sprintf("%.1f", b.mana), strconv.Itoa(b.damage), strconv.Itoa(b.mending), strconv.Itoa(b.helped)}
+}
+
+func TestMatchedMintRoads(t *testing.T) {
+	out := os.Getenv("KITHLANDS_MATCHED_CSV")
+	if out == "" {
+		t.Skip("set KITHLANDS_MATCHED_CSV and KITHLANDS_RESERVE_DIR for the earned Mint trio")
+	}
+	root := os.Getenv("KITHLANDS_RESERVE_DIR")
+	solo := os.Getenv("KITHLANDS_MATCHED_SOLO")
+	var modes []string
+	if root != "" {
+		modes = append(modes, "preset", "auto", "handoffs")
+	}
+	if solo != "" {
+		modes = append(modes, "solo")
+	}
+	if len(modes) == 0 {
+		t.Fatal("missing KITHLANDS_RESERVE_DIR or KITHLANDS_MATCHED_SOLO")
+	}
+	file, err := os.OpenFile(out, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := file.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
+	w := csv.NewWriter(file)
+	header := []string{"road", "order", "journey_sim_s", "downs", "auto_handbacks", "rests", "food", "water", "aid", "potions"}
+	for _, scope := range []string{"route", "optional"} {
+		for _, metric := range []string{"fights", "combat_sim_s", "min_hp_pct", "min_healer_mana", "hit_damage", "healer_mend_hp", "healed_fights"} {
+			header = append(header, scope+"_"+metric)
+		}
+	}
+	if err := w.Write(header); err != nil {
+		t.Fatal(err)
+	}
+	dir := trialBandDir(t)
+	for _, road := range []string{"islands", "orchard"} {
+		for _, mode := range modes {
+			t.Run(road+"/"+mode, func(t *testing.T) {
+				record := matchedMintRoad(t, root, solo, dir, road, mode)
+				if err := w.Write(record); err != nil {
+					t.Fatal(err)
+				}
+				w.Flush()
+				if err := w.Error(); err != nil {
+					t.Fatal(err)
+				}
+			})
+		}
+	}
+}
+
+func soloMintRoad(t *testing.T, source, dir string) *pilgrimage {
+	raw, err := os.ReadFile(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if after, err := os.ReadFile(source); err != nil || !bytes.Equal(after, raw) {
+			t.Error("changed Mint source", err)
+		}
+	})
+	path := filepath.Join(t.TempDir(), "trial-solo.json")
+	if err := os.WriteFile(path, raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	f, err := trialGame20(t).newField(dir, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f.TrialReserveID != "" || f.Progress.Size != 1 || f.Lineup[tank] != "alden" {
+		t.Fatal("expected a fresh trial solo Alden")
+	}
+	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100, budget: &journeyBudget{}, provisioned: true, collectNearby: true}
+	c.measureGearWear()
+	return &pilgrimage{campaign: c, path: path, trialDir: dir}
+}
+
+func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []string {
+	var p *pilgrimage
+	var hold bandReserve
+	solo := mode == "solo"
+	side := 1
+	if solo {
+		side = 0
+		p = soloMintRoad(t, source, dir)
+	} else {
+		p, hold = reservePilot(t, filepath.Join(root, "trio183.json"), dir)
+		if p.f.Progress.Size != 3 || p.f.Lineup != [3]string{"alden", "rook", "mira"} {
+			t.Fatal("expected Alden, Rook and Mira")
+		}
+	}
+
+	f := p.f
+	if p.v.Level != 15 || f.Leader != tank || !f.done("salt_wages") || f.done("coal_wind") || f.done(shoalPass) {
+		t.Fatal("expected an earned level 15 Mint departure")
+	}
+	p.continuous, p.skipBunks = true, true
+	var j roadJourney
+	p.pressure = &partyPressure{}
+	p.roles = &roadRoles{matched: &j}
+	profile := mode
+	if mode == "handoffs" {
+		profile = "auto"
+		hand := &trialHandoffs{}
+		hand.swaps[striker].skill = "spark"
+		hand.swaps[healer].skill = "mend"
+		p.handoffs = hand
+	}
+	if !solo {
+		p.roadOrders(profile)
+		p.fittings = &trialFittings{compare: true, wearers: roadWearers(road == "islands")}
+	}
+	var plans [3]profilePair
+	for i := range f.Progress.Size {
+		plans[i] = f.profilePair(i)
+		plans[i].Normal.Moves = slices.Clone(plans[i].Normal.Moves)
+		plans[i].Boss.Moves = slices.Clone(plans[i].Boss.Moves)
+	}
+	if !solo {
+		p.logRoadKit("before")
+	}
+	start := f.Elapsed
+	end := "shoal_light"
+	if road == "islands" {
+		pilotShoals(p, dir, side)
+		pilotLightship(p, dir, side)
+	} else {
+		end = "coal_roof"
+		orchardPassage(p, dir, side, hold, true)
+	}
+	if p.f != f || p.v.Level != 20 || !f.done(end) || p.wipes != 0 || p.v.Combat || f.Leader != tank {
+		p.fail("incomplete matched journey")
+	}
+	lowest := j.route.low
+	if j.optional.count > 0 {
+		lowest = min(lowest, j.optional.low)
+	}
+	if j.route.count == 0 || (!solo && j.optional.count == 0) || j.route.count+j.optional.count != p.encounters || lowest != p.low || math.Abs(j.route.seconds+j.optional.seconds-float64(p.combat)*fieldPulse.Seconds()) > 0.001 {
+		t.Fatalf("incomplete pressure data %+v encounters %d low %d ticks %d", j, p.encounters, p.low, p.combat)
+	}
+	if !solo {
+		for q, id := range p.fittings.wearers {
+			paid := f.PaidQuests[q]
+			if worn := p.wear.items[paid.GearID]; paid.GearHeroID != id || worn == nil || worn.worn <= 0 {
+				t.Fatalf("%s did not wear %s", id, q)
+			}
+		}
+	}
+	handbacks := 0
+	if hand := p.handoffs; hand != nil {
+		for _, slot := range []int{striker, healer} {
+			if !hand.swaps[slot].resumed {
+				t.Fatalf("missing handback for %s", f.Lineup[slot])
+			}
+			handbacks++
+		}
+	}
+	if !solo {
+		p.logRoadKit("after")
+	}
+	p.continuous = false
+	if solo {
+		p.checkpoint("solo return")
+	} else {
+		trialCheckpoint(p, dir)
+	}
+	for i, id := range f.Lineup[:f.Progress.Size] {
+		if p.f.Lineup[i] != id || p.f.Leader != tank || !reflect.DeepEqual(plans[i], p.f.profilePair(i)) {
+			t.Fatalf("lost %s profile after reload", id)
+		}
+	}
+	b := p.budget
+	record := []string{road, mode, fmt.Sprintf("%.1f", f.Elapsed-start), strconv.Itoa(p.downs), strconv.Itoa(handbacks), strconv.Itoa(b.rests), strconv.Itoa(b.food), strconv.Itoa(b.water), strconv.Itoa(b.aid), strconv.Itoa(p.potionsTaken)}
+	record = append(record, j.route.fields(solo)...)
+	record = append(record, j.optional.fields(solo)...)
+	return record
+}

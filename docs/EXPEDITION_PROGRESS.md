@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Compare eight earned crossings
+
+[All eight runs](proofs/expedition-matched-CTmX07ew/journeys.csv) finished, reloaded and recorded 120 encounters without a down. TestMatchedMintRoads takes KITHLANDS_RESERVE_DIR for the trio, KITHLANDS_MATCHED_SOLO for a native trial save and KITHLANDS_MATCHED_CSV for a new results path. The six trio runs had no routine meal policy. Zero supplies used cannot establish that supplies are unnecessary. Mend counts cover combat only. Separate recovery during travel before tuning damage. Human time remains unmeasured.
+
 ## December 29 · Reach the Mint without losing the main lead
 
 An old level 11 offer could displace the lead to Linn. The tracker now follows the earned chain toward Edda and prefers wages to the optional fight. In TestEarnedMintApproach the level 13 solo save could return to Dory, earn boots and reach level 14. The trio could go directly to Linn. TestMintWagesBeforeVell, TestMintSharesLead and TestMintDeparture passed. Inspected the [level handoff](proofs/expedition-dory-GJPOwDRL/dory.webp) and [journal](proofs/expedition-mintlead-hFoCIMZH/mintlead.webp) in the browser.

@@ -9,6 +9,7 @@ import (
 )
 
 type roadRoles struct {
+	matched                            *roadJourney
 	damage                             [3]int
 	guards, dazes, dodges, shieldTicks int
 	heal, sparks, wards                int
@@ -19,7 +20,7 @@ func (r *roadRoles) observe(c *campaign, cmd fieldCommand, v fieldFrame) {
 	if !v.Combat && !c.v.Combat {
 		return
 	}
-	if cmd.Action == "spark" || cmd.Action == "mend" {
+	if (cmd.Action == "spark" || cmd.Action == "mend") && (c.handoffs == nil || c.f.Leader == tank) {
 		c.fail("manual companion spell in profile comparison")
 	}
 	if c.f.Shield > 0 {
@@ -64,7 +65,10 @@ func (r *roadRoles) observe(c *campaign, cmd fieldCommand, v fieldFrame) {
 	}
 	if !v.Combat {
 		c.t.Logf("ROLES fight=%d foe=%s elite=%t tank=%d dps=%d spark=%d assisted=%d heal=%d ward=%d guard=%d daze=%d dodges=%d shield=%.1fs", c.pressure.episodes, c.pressure.id, r.boss, r.damage[tank], r.damage[striker], r.sparks, r.damage[healer], r.heal, r.wards, r.guards, r.dazes, r.dodges, float64(r.shieldTicks)*fieldPulse.Seconds())
-		*r = roadRoles{}
+		if r.matched != nil {
+			r.matched.record(c, r)
+		}
+		*r = roadRoles{matched: r.matched}
 	}
 }
 
