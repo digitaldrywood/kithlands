@@ -133,7 +133,34 @@ func _first_approach() -> void:
 	world.free()
 
 
+func _host_lifetime() -> void:
+	var town := preload("res://region_residents.gd").new()
+	root.add_child(town)
+	for i in 5:
+		town.vale_host({"id": str(i), "kind": "toll", "x": 45. * i, "z": 0.}, "Clerk")
+	town.follow(Vector3.ZERO)
+	var batch: WeakRef = weakref(town._host_portraits)
+	town.follow(Vector3(45., 0., 0.))
+	check(town.locals.size() == 2 and batch.get_ref() == town._host_portraits, "Did not reuse nearby faces")
+	town._host_portraits_until = 0
+	town.follow(Vector3(45., 0., 0.))
+	check(batch.get_ref() == null, "Idle speaker work retained source arrays")
+	town.follow(Vector3(90., 0., 0.))
+	batch = weakref(town._host_portraits)
+	for visit in 8:
+		town.follow(Vector3(-330., 0., 0.))
+		check(batch.get_ref() == null, "Homeland kept Vale source arrays")
+		town.follow(Vector3(90., 0., 0.))
+		check(town._host_portraits == null and town.locals.size() == 3, "Return rebuilt a speaker")
+	town.follow(Vector3(135., 0., 0.))
+	batch = weakref(town._host_portraits)
+	town.follow(Vector3(180., 0., 0.))
+	check(batch.get_ref() == null and town.locals.size() == 5, "Final host kept source arrays")
+	town.free()
+
+
 func _run() -> void:
+	_host_lifetime()
 	_first_approach()
 	var world := World.new()
 	root.add_child(world)

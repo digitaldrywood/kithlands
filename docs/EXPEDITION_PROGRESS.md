@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Reuse Vale portraits between nearby arrivals
+
+Loading two residents in one frame took 146 ms near the Old Mill. Hold their shared fitting resources until the last arrival, departure from the Vale or 30 seconds of inactivity. The level 10 browser crossing improved from 84/158 to 57/94 ms at p95/peak. Twelve return loops held at 503 nodes. Headless field stream checks passed including 40,224 bridge samples. The integrated browser build passed saved arrival and reload after restoring the web export’s civic scene substitution. I checked the residents in the square. Hitches remain above a 60 fps frame budget.
+
 ## December 29 · Belfry · follow the warning underfoot
 
 The full run found the active pilot wiping at levels 8 and 10. It stood still through danger circles. The pilot now clicks the visible escape point on its existing 0.8-second decision cadence. On replay the level 8 team used nine moves and won in 74.8 simulated seconds. At 10 it used eight moves and won in 64.1 seconds. Idle teams still wiped at all three levels. TestFieldBelfryTeams passed 27 of 27 attentive and relaxed parties on the prior snapshot. Boss values and victory checks are unchanged.

@@ -24,6 +24,8 @@ const CIVIC := preload("res://assets/civic.glb")
 const POST_GUIDE := "order_post_patient"
 const HOST_APPROACH := 32.
 const HOST_SCAN_STEP := 4.
+const HOST_PORTRAIT_MS := 30000
+const VALE_APPROACH := preload("res://world_packs.gd").VALE_APPROACH
 const CUTS := {
 	"Trader": "021012",
 	"Courier": "110210",
@@ -53,6 +55,8 @@ var _wildlife := preload("res://plaza_fauna.gd").new()
 var _paint := StandardMaterial3D.new()
 const Portraits := preload("res://lineage_style.gd")
 var _portraits: Portraits
+var _host_portraits: Portraits
+var _host_portraits_until := 0
 var defer_vale := false
 var _vale_hosts: Array[Callable] = []
 var _vale_square := Vector2.INF
@@ -361,7 +365,17 @@ func vale_host(site: Dictionary, role: String) -> void:
 		townsfolk(role, at, site.id)
 
 
+func _end_host_batch() -> void:
+	if not _portraits:
+		return
+	_host_portraits = null if _unvisited_hosts.is_empty() else _portraits
+	_host_portraits_until = Time.get_ticks_msec() + HOST_PORTRAIT_MS
+	_portraits = null
+
+
 func _approach_hosts(point: Vector3) -> void:
+	if _host_portraits and (absf(point.x) > VALE_APPROACH or Time.get_ticks_msec() >= _host_portraits_until):
+		_host_portraits = null
 	if _unvisited_hosts.is_empty() or _last_host_scan.distance_squared_to(point) < HOST_SCAN_STEP * HOST_SCAN_STEP:
 		return
 	_last_host_scan = point
@@ -372,10 +386,10 @@ func _approach_hosts(point: Vector3) -> void:
 			index += 1
 			continue
 		if not _portraits:
-			_portraits = Portraits.new()
+			_portraits = _host_portraits if _host_portraits else Portraits.new()
 		townsfolk(host.role, host.at, host.site)
 		_unvisited_hosts.remove_at(index)
-	_portraits = null
+	_end_host_batch()
 
 
 func populate_vale() -> void:
@@ -389,7 +403,7 @@ func populate_vale() -> void:
 		_circle("vale", _vale_square)
 		_instructor("vale", Vector3(_vale_square.x - 2., .022, _vale_square.y + 1.08))
 		_vale_square = Vector2.INF
-	_portraits = null
+	_end_host_batch()
 
 
 func roadside(book: Dictionary, site: Dictionary) -> void:
