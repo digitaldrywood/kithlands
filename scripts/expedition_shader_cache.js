@@ -4,7 +4,7 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
   const maxStage = 256 * 1024;
   const maxTotal = 48 * 1024 * 1024;
   const key = "/kithlands-arrival-shaders";
-  let session;
+  let session, turning;
 
   function spatial(code) {
     return code.startsWith("#version 300 es\n#define DISABLE_REFLECTION_PROBE\n") ||
@@ -20,6 +20,24 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     }
     s.programs.length = 0;
     s.pending.clear();
+  }
+
+  function firstTurn(sources, total) {
+    if (sources.length >= maxPairs) return;
+    const base = "#version 300 es\n#define DISABLE_REFLECTION_PROBE\n#define USE_RADIANCE_MAP\n#define BASE_PASS\n#define APPLY_TONEMAPPING\n";
+    const additive = "#version 300 es\n#define DISABLE_LIGHTMAP\n#define DISABLE_LIGHT_DIRECTIONAL\n" +
+      "#define DISABLE_LIGHT_OMNI\n#define DISABLE_LIGHT_SPOT\n#define DISABLE_LIGHT_AREA\n" +
+      "#define DISABLE_REFLECTION_PROBE\n#define USE_RADIANCE_MAP\n#define SHADOW_MODE_PCF_5\n" +
+      "#define BASE_PASS\n#define USE_ADDITIVE_LIGHTING\n";
+    const terrain = sources.find(([code]) => code.startsWith(base) &&
+      code.includes("m_natural_rock") && code.includes("#define DO_SIDE_CHECK\n#define COLOR_USED") &&
+      !code.includes("#define USE_INSTANCING") && !code.includes("#define MODE_RENDER_DEPTH"));
+    if (!terrain || !terrain[1].startsWith(base)) return;
+    const pair = terrain.map(code => additive + code.slice(base.length));
+    if (pair[0] === pair[1] || pair.some(code => code.length + 2 > maxStage) ||
+        total + pair[0].length + pair[1].length + 4 > maxTotal ||
+        sources.some(stages => stages.some(code => pair.includes(code)))) return;
+    return pair;
   }
 
   function restore(s, data) {
@@ -51,6 +69,10 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     const gl = s.canvas.getContext("webgl2", { alpha: false, antialias: false, preserveDrawingBuffer: true });
     if (!gl || gl.isContextLost() || !gl.getExtension("KHR_parallel_shader_compile")) return;
     s.gl = gl;
+    if (s.origin === "alden") {
+      s.turn = firstTurn(sources, total);
+      if (s.turn) sources.push(s.turn);
+    }
     for (const [left, right] of sources) {
       const entry = { program: gl.createProgram(), used: false };
       if (!entry.program) throw Error();
@@ -93,8 +115,9 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
 
   async function start(canvas, engine, pack, seed, origin) {
     if (session || !/^kith-[a-f0-9]{64}$/.test(engine) || !/^kith-[a-f0-9]{64}\.pck$/.test(pack)) return;
+    turning = null;
     const s = session = {
-      canvas, version: "1/" + engine + "/" + pack + "/" + (origin || ""),
+      canvas, origin, version: "1/" + engine + "/" + pack + "/" + (origin || ""),
       pending: new Map(), programs: [], sources: new WeakMap(),
       blocks: new Map(), pairs: [], total: 0,
     };
@@ -118,7 +141,7 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
   }
 
   function take(gl, type, code) {
-    const s = session;
+    const s = session || turning;
     if (!s || gl.canvas !== s.canvas) return;
     s.drawing = true;
     if (gl !== s.gl || gl.isContextLost()) return;
@@ -171,6 +194,15 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     const s = session;
     session = null;
     if (!s) return;
+    if (save && s.turn && !s.gl.isContextLost() && s.turn.every(code => s.pending.has(code))) {
+      const pending = new Map(s.turn.map(code => [code, s.pending.get(code)]));
+      for (const code of s.turn) s.pending.delete(code);
+      const held = turning = { pending, gl: s.gl, canvas: s.canvas, programs: [s.programs.pop()] };
+      setTimeout(() => {
+        if (turning === held) turning = null;
+        release(held);
+      }, 30000);
+    }
     const matched = s.programs.filter((entry) => entry.used).length;
     release(s);
     if (!save || !s.store || !s.pairs.length || (s.local && matched >= s.pairs.length * .95)) return;

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Alden · prepare the first turn
+
+The browser was spending about 95 ms waiting for terrain shader compilation during the first turn. Prepare the exact lighting variant at arrival, release unused handles after 30 seconds and preserve older cached samples. Across three pairs of cold and reload trials on Chromium Metal, median worst frames fell from 125.4 to 77.5 ms and from 112.6 to 76.2 ms. Reload p95 rose from 28 to 30 ms. All 16 tests in node --test scripts/expedition_shaders_test.mjs passed. Chrome 27098 loaded and resumed Alden. A different starting position can still stall. No native renderer claim.
+
 ## December 29 · Integration · eight failures replayed
 
 The long 403 snapshot finished the mill package after 14,390.7 seconds. Across Go packages in that run, 2,443 top-level tests passed, 166 skipped and eight failed. Missing build-cache files also prevented later packages from compiling. Rebuilt every package outside mill_preview using go test -count=1 -timeout=30m on the same source with an isolated cache. All 21 packages with tests passed. Replayed TestCouncilHallRoutes, TestFormationAtRegionalHosts, TestFieldTradeAtMastery, TestSecondaryProgression, TestHeritageClearance, TestHomelandQuarries, TestResumeHomelandHuntFromCamp and TestWorkshopServices together on the 522 integration copy. Eight passed in 125.46 seconds. The last failure was from the old Copperbell footprint. The integrated full suite still needs a clean run.

@@ -198,7 +198,9 @@ const fragment = "#version 300 es\n#define DISABLE_LIGHTMAP\n\nvoid main() {}";
 const vertex = fragment + "\n";
 
 function startup(store, fetch) {
-  const env = { queueMicrotask, caches: { open: async () => store }, Blob, Response, btoa, DecompressionStream, fetch };
+  const deadlines = [];
+  const setTimeout = (run, ms) => deadlines.push({ run, ms });
+  const env = { queueMicrotask, setTimeout, caches: { open: async () => store }, Blob, Response, btoa, DecompressionStream, fetch };
   env.window = env;
   const api = runInNewContext(cacheScript + "\n" + script + "\nfieldShaders", env);
   const cache = env.kithlandsShaderCache;
@@ -219,7 +221,7 @@ function startup(store, fetch) {
     }
     return api.link(gl, handle);
   }
-  return { gl, cache, link };
+  return { gl, cache, link, deadlines };
 }
 
 async function savedShaders() {
@@ -329,6 +331,55 @@ test("cold arrivals prepare only the current homeland or shared fallback", async
     assert.equal(link(fragment + suffix, vertex + suffix), gl.links[0]);
     cache.finish(false);
     assert.equal(gl.programs.size, 1);
+  }
+});
+
+test("Alden keeps one exact terrain lighting pair for the first turn across cold and local arrivals", async () => {
+  const terrain = "\n#define DO_SIDE_CHECK\n#define COLOR_USED\nfloat m_natural_rock;\n";
+  const ground = header + terrain;
+  const lit = "#version 300 es\n#define DISABLE_LIGHTMAP\n#define DISABLE_LIGHT_DIRECTIONAL\n" +
+    "#define DISABLE_LIGHT_OMNI\n#define DISABLE_LIGHT_SPOT\n#define DISABLE_LIGHT_AREA\n" +
+    "#define DISABLE_REFLECTION_PROBE\n#define USE_RADIANCE_MAP\n#define SHADOW_MODE_PCF_5\n" +
+    "#define BASE_PASS\n#define USE_ADDITIVE_LIGHTING\n#define MAX_ROUGHNESS_LOD 7.0\n" + terrain;
+  const packed = gzipSync(JSON.stringify({ blocks: [ground, ground + " "], pairs: [[[0], [1]]] }));
+  const store = {
+    match: async () => store.response?.clone(),
+    put: async (_, response) => { store.response = response; },
+  };
+  let requests = 0;
+  for (const mode of ["cold", "local", "expired", "changed", "lost", "cancel", "other"]) {
+    const { gl, cache, link, deadlines } = startup(store, async () => {
+      requests++;
+      return new Response(packed);
+    });
+    await cache.start(gl.canvas, engine, pack, "1f".repeat(32), mode === "other" ? "rook" : "alden");
+    assert.equal(gl.links.length, mode === "other" ? 1 : 2);
+    assert.equal(link(ground, ground + " "), gl.links[0]);
+    await cache.finish(mode !== "cancel");
+    if (mode === "cancel" || mode === "other") {
+      assert.equal(deadlines.length, 0);
+      assert.equal(gl.programs.size, 1);
+      assert.equal(gl.live.size, 2);
+      continue;
+    }
+    assert.equal(requests, 1);
+    assert.equal((await store.response.clone().json()).pairs.length, 1);
+    assert.equal(deadlines.length, 1);
+    assert.equal(deadlines[0].ms, 30000);
+    if (mode === "expired") {
+      deadlines[0].run();
+      assert.equal(gl.programs.size, 1);
+      assert.equal(gl.live.size, 2);
+      assert.notEqual(link(lit, lit + " "), gl.links[1]);
+      continue;
+    }
+    if (mode === "lost") gl.isContextLost = () => true;
+    const turned = link(lit, lit + (mode === "changed" ? "  " : " "));
+    assert.equal(turned === gl.links[1], mode === "cold" || mode === "local");
+    deadlines[0].run();
+    assert.equal(gl.programs.size, 2);
+    assert.equal(gl.live.size, 4);
+    assert.notEqual(link(lit, lit + " "), turned);
   }
 });
 
