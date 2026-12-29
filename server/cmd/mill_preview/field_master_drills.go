@@ -18,7 +18,7 @@ type masterDrill struct {
 
 type drillStep struct {
 	Actor                          *lessonActor
-	Move, Prepare, Cue             string
+	Move, Prepare, Cue, Hold       string
 	After, Seal                    float64
 	ID, Site, Hint, Success, Retry string
 	Verge, Speed, Window           float64
@@ -80,6 +80,12 @@ func (f *fieldSession) initMasterDrills(dir string) error {
 		}
 		if d.Class == "" || f.drills[d.Class] != nil || q.ID == "" || q.Level != 20 || q.Goal != len(d.Steps) || q.Goal != 2 || q.XP <= 0 || q.Benefit == "" || d.Skill == "" || d.Name == "" || d.Original == "" || d.Description == "" || d.Percent <= 0 && d.Class != "chain" || (d.Class == "ward" || d.Class == "frost" || d.Class == "leech" || d.Class == "anchor") && (d.Percent >= 100 || d.Seconds <= 0) || f.place(q.NPC).Kind != "npc" || !slices.ContainsFunc(f.heroes, func(h fieldHero) bool { return slices.Contains(h.Paths, d.Class) }) {
 			return fmt.Errorf("invalid master drill %q", q.ID)
+		}
+		if d.Class == "leech" {
+			first, second := d.Steps[0], d.Steps[1]
+			if slices.Contains([]string{first.Move, first.Prepare, first.Cue, second.Move, second.Cue, second.Prepare, second.Hold}, "") {
+				return fmt.Errorf("invalid bridge drill cues %q", q.ID)
+			}
 		}
 		if d.Class == "ward" {
 			first, second := d.Steps[0], d.Steps[1]
@@ -264,9 +270,9 @@ func (f *fieldSession) practiceStrike(skill string, e *foeState) {
 	}
 }
 
-func (f *fieldSession) slateCounter(frame *fieldFrame) bool {
+func (f *fieldSession) drillCounter(frame *fieldFrame) bool {
 	d := f.drillTargets[frame.Target]
-	if d == nil || d.Class != "ward" {
+	if d == nil || d.Class != "ward" && d.Class != "leech" {
 		return false
 	}
 	q, i := f.drillQuest(d)
@@ -284,6 +290,15 @@ func (f *fieldSession) slateCounter(frame *fieldFrame) bool {
 	}
 	if e.Remaining <= combatStep+impactTolerance {
 		return true
+	}
+	if d.Class == "leech" {
+		for j := range frame.Enemies {
+			if frame.Enemies[j].ID == step.ID {
+				frame.Enemies[j].DrillHint = f.duskCue(d, n, q.ID, e, frame.Skills)
+				return true
+			}
+		}
+		return false
 	}
 	var strike, daze *fieldSkill
 	for j := range frame.Skills {

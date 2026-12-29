@@ -1640,7 +1640,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		}
 	}
 	frame.Skills = append(frame.Skills, f.ancestralAbility().fieldSkill)
-	if !f.slateCounter(&frame) {
+	if !f.drillCounter(&frame) {
 		f.counterHint(frame.Skills)
 	}
 	for _, site := range f.world.Sites {

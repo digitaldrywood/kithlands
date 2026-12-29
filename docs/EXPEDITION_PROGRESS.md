@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Dusk Knight · read the two curses at Ravenglass
+
+The first voice needs a dodge along the bridge. The answering voice needs a shield inside its ring. The old generic Daze instruction contradicted both. Inspected [the dodge, shield and hold cues](proofs/expedition-ravenglass-9SOITy5k/bridge.webp) on private level 20 saves. TestMasterDuskRoute passed with all three legal founders. TestEarnedDusk took 62.2 simulated seconds at 55% minimum health solo and 48.2 seconds at 91% with Auto, using a trained Rook from an existing roster. Both gained 85 XP. TestMasterDuskBanks and TestMasterDuskHeal passed. The browser saved-start and reload checks passed with the public cap still 15.
+
 ## December 29 · Dodge direction · preserve ranged attacks
 
 For a party leader already in range, prefer a reachable safe exit that still has a clear shot at the current target. The earned level 11 spill replay sent Rook 9.29 m from the shooter before and 7.53 m after, inside the 8 m reach. The healer case changed from 9.38 m to 5.85 m within 7 m reach. Compared both browser responses at the paused warning and confirmed Rook in the second party slot retained control. The tank interrupted the cast after resuming, so this comparison measures the suggested direction only. TestDodgeExitPartyRange and the existing staggered, overlapping, channeling, leash, handoff and combat geometry checks passed.

@@ -6,6 +6,43 @@ type duskHeal struct {
 	Amount int
 }
 
+func (f *fieldSession) duskCue(d *masterDrill, n int, id string, e *foeState, skills []fieldSkill) string {
+	step := d.Steps[n]
+	bridge := d.Ground.inside(f.Members[f.Leader])
+	inside := f.insideImpact(f.Leader, point{e.AOEX, e.AOEZ}, e.Radius)
+	if n == 0 {
+		if bridge && !inside {
+			return step.Cue
+		}
+		if e.AOEX > d.Ground.X {
+			return step.Prepare
+		}
+		return step.Move
+	}
+	if !bridge || !inside {
+		ground := d.Ground
+		closest := point{
+			X: max(ground.X-ground.W/2, min(ground.X+ground.W/2, e.AOEX)),
+			Z: max(ground.Z-ground.D/2, min(ground.Z+ground.D/2, e.AOEZ)),
+		}
+		if closest.dist(point{e.AOEX, e.AOEZ}) > e.Radius {
+			return step.Prepare
+		}
+		return step.Move
+	}
+	if e.Drill == "braced:"+id && f.shieldCoversImpact(e) {
+		return step.Hold
+	}
+	for j := range skills {
+		s := &skills[j]
+		if s.ID == "guard" && s.Learned && !s.Locked && s.Reason == "" && s.Remaining <= 0 && f.guardCoversCast(*s, e) {
+			s.Counter = true
+			return step.Cue
+		}
+	}
+	return step.Prepare
+}
+
 func (f *fieldSession) markDuskGuard() {
 	d := f.drills["leech"]
 	if d == nil {

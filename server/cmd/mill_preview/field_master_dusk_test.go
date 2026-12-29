@@ -9,7 +9,13 @@ func TestMasterDuskRoute(t *testing.T) {
 	masterRoutes(t, "leech", []string{"rook", "vara", "sol"}, pilotDusk)
 }
 
-func pilotDusk(c *campaign) {
+func TestEarnedDusk(t *testing.T) {
+	earnedRookDrill(t, "dusk", "leech", "long", runDusk)
+}
+
+func pilotDusk(c *campaign) { runDusk(c, nil) }
+
+func runDusk(c *campaign, save func(string)) {
 	c.t.Helper()
 	f := c.f
 	home := f.Lineup[f.Leader]
@@ -17,10 +23,11 @@ func pilotDusk(c *campaign) {
 	start := f.Elapsed
 	c.visit("warden")
 	c.acceptQuest(id)
-	approach := point{-8, 36}
+	d := f.drills["leech"]
+	approach := f.place(d.Steps[0].Site).point
 	c.input(fieldCommand{Go: true, point: approach})
 	for range 700 {
-		if f.anchor().dist(approach) < .5 {
+		if e := f.foe(d.Steps[0].ID); f.anchor().dist(approach) < .5 || e != nil && liveBlast(e) {
 			break
 		}
 		if c.v.Combat {
@@ -34,6 +41,17 @@ func pilotDusk(c *campaign) {
 	}
 	for n, target := range []string{"glass_whistle", "glass_echo"} {
 		c.t.Log("approach", target, f.anchor(), f.Progress.HP[0], f.Mana[0], c.v.Message)
+		step := d.Steps[n]
+		guided := false
+		for _, row := range c.v.Quests {
+			if row.ID == id && row.Action == "use:"+step.Site && row.Objective == step.Hint {
+				guided = true
+			}
+		}
+		if !guided {
+			c.fail("missing bridge objective " + target)
+		}
+		captured, held := false, false
 		c.turn("engage:" + target)
 		for range 140 {
 			e := f.foe(target)
@@ -47,21 +65,57 @@ func pilotDusk(c *campaign) {
 				c.fight()
 				continue
 			}
-			if liveBlast(e) && n == 0 {
-				if f.anchor().dist(point{X: .4, Z: 36}) > .4 && len(f.path) == 0 {
-					c.input(fieldCommand{Go: true, point: point{X: .4, Z: 36}})
-				} else {
+			if liveBlast(e) {
+				hint, counter := "", ""
+				for _, foe := range c.v.Enemies {
+					if foe.ID == target {
+						hint = foe.DrillHint
+					}
+				}
+				for _, skill := range c.v.Skills {
+					if skill.Counter {
+						counter = skill.ID
+					}
+				}
+				if counter != "" && (n == 0 || counter != "guard" || hint != step.Cue) {
+					c.fail("wrong response " + target + " " + counter)
+				}
+				if !captured && hint != "" {
+					c.t.Log("cast", target, f.anchor(), e.AOEX, e.AOEZ, e.Radius, e.Remaining, hint)
+					if save != nil {
+						save(target)
+					}
+					captured = true
+				}
+				switch {
+				case n == 0 && (hint == step.Move || hint == step.Prepare):
+					to := approach
+					if hint == step.Move {
+						to.X += 2
+					} else {
+						to.X -= 2
+					}
+					c.input(fieldCommand{Go: true, point: to})
+				case n == 1 && counter == "guard":
+					c.tick(counter)
+				case n == 1 && hint == step.Move:
+					c.input(fieldCommand{Go: true, point: approach})
+				default:
+					if !held && (n == 0 && hint == step.Cue || n == 1 && hint == step.Hold) {
+						if save != nil {
+							save(target + "-hold")
+						}
+						held = true
+					}
 					c.tick("")
 				}
-			} else if n == 1 && liveBlast(e) && f.Shield == 0 {
-				c.turn("guard")
 			} else if len(f.path) == 0 && e.dist(f.anchor()) > 2.3 {
 				c.tick("engage:" + target)
 			} else {
 				c.tick("")
 			}
 		}
-		if f.Marks["drill:"+id] != n+1 {
+		if !captured || !held || f.Marks["drill:"+id] != n+1 {
 			c.fail("no earned voice " + target)
 		}
 	}
@@ -74,6 +128,35 @@ func pilotDusk(c *campaign) {
 	}
 	c.tick(v.Switch)
 	c.t.Logf("CL03.3 %s elapsed=%.1f encounters=%d low=%d", home, f.Elapsed-start, c.encounters, c.low)
+}
+
+func TestMasterDuskBanks(t *testing.T) {
+	g := testGame(t)
+	f, err := g.newField(trialBandDir(t), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := f.drills["leech"]
+	f.Members[f.Leader] = d.Ground.point
+	e := foeState{}
+	e.AOEX, e.AOEZ, e.Radius = d.Ground.X+1, d.Ground.Z, 2.4
+	if f.duskCue(d, 0, d.Quest.ID, &e, nil) != d.Steps[0].Prepare {
+		t.Fatal("expected dodge west")
+	}
+	e.AOEX, e.Radius = d.Ground.X+d.Ground.W/2+4, 3.4
+	guard := []fieldSkill{{ID: "guard", Learned: true}}
+	if f.duskCue(d, 1, d.Quest.ID, &e, guard) != d.Steps[1].Prepare || guard[0].Counter {
+		t.Fatal("ring missed bridge")
+	}
+	e.AOEX -= 1
+	if f.duskCue(d, 1, d.Quest.ID, &e, guard) != d.Steps[1].Move || guard[0].Counter {
+		t.Fatal("ring reaches east end")
+	}
+	e.AOEX = d.Ground.X
+	guard[0].Remaining = 2
+	if f.duskCue(d, 1, d.Quest.ID, &e, guard) != d.Steps[1].Prepare || guard[0].Counter {
+		t.Fatal("guard on cooldown")
+	}
 }
 
 func TestMasterDuskHeal(t *testing.T) {

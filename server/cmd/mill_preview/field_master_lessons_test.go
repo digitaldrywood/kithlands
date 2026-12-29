@@ -171,6 +171,11 @@ func recallDrillPilot(c *campaign) {
 }
 
 func TestEarnedStoneTwins(t *testing.T) {
+	earnedRookDrill(t, "twins", "ward", "seam", runTwins)
+}
+
+func earnedRookDrill(t *testing.T, name, class, style string, pilot func(*campaign, func(string))) {
+	t.Helper()
 	source := os.Getenv("KITHLANDS_CISTERN_SAVES")
 	if source == "" {
 		t.Skip("requires earned trio Coal Orchard save")
@@ -178,7 +183,7 @@ func TestEarnedStoneTwins(t *testing.T) {
 	dir := trialBandDir(t)
 	for _, variant := range []string{"solo", "trio"} {
 		t.Run(variant, func(t *testing.T) {
-			p, save := earnedDrillPilot(t, dir, source, "trio", "twins-"+variant)
+			p, save := earnedDrillPilot(t, dir, source, "trio", name+"-"+variant)
 			c, f := p.campaign, p.f
 			if f.Lineup != [3]string{"alden", "rook", "mira"} || f.heroLevel("rook") != 20 || !f.done("coal_roof") || len(f.PaidQuests) < 20 {
 				t.Fatal("expected an earned trio")
@@ -186,35 +191,39 @@ func TestEarnedStoneTwins(t *testing.T) {
 			recallDrillPilot(c)
 			if variant == "solo" {
 				c.turn("class:mira:cleave")
-				c.turn("class:rook:ward")
+				c.turn("class:rook:" + class)
 			} else {
-				c.turn("class:rook:ward")
+				c.turn("class:rook:" + class)
 				c.turn("class:alden:chain")
 				c.turn("swap:alden")
 				c.input(fieldCommand{Order: &fieldOrder{Mode: "party_profiles", Hero: "rook", Switch: "auto"}})
 			}
 			c.visit("camp")
 			d, q := f.masterDrill("rook")
-			if d == nil || d.Class != "ward" || f.done(q.ID) || f.Lineup[f.Leader] != "rook" || variant == "solo" && f.Progress.Size != 1 || variant == "trio" && (!f.signatures() || !f.allAutomatic()) {
+			if d == nil || d.Class != class || f.done(q.ID) || f.Lineup[f.Leader] != "rook" || variant == "solo" && f.Progress.Size != 1 || variant == "trio" && (!f.signatures() || !f.allAutomatic()) {
 				t.Fatalf("formation %s %+v size %d class %s leader %d auto %t", variant, f.Lineup, f.Progress.Size, f.hero("rook").ClassID, f.Leader, f.allAutomatic())
 			}
 			trialCheckpoint(p, dir)
 			start, xp := c.f.Elapsed, c.f.Progress.XP
 			save("offer")
-			runTwins(c, save)
+			pilot(c, save)
 			trialCheckpoint(p, dir)
-			save("seam")
+			save(style)
 			var amounts [3]int
 			for i := range 3 {
 				v := c.f.masteryView("rook").Talents.Stance
 				active := i != 1 && variant == "trio"
 				if v == nil || v.Chosen != (i != 1) || v.Switch == "" || v.Active != active || v.Effect != d.Description {
-					c.fail("wrong seam selection")
+					c.fail("wrong stance selection")
 				}
 				skill := c.f.ability(c.f.tacticSkill(d.Skill))
-				amounts[i], _ = c.f.projectAttack(c.f.Leader, &c.f.Foes[0], 8+c.f.power(), d.Skill)
+				power := 8 + c.f.power()
+				if class == "leech" && c.f.signatures() {
+					power = c.f.eclipsePower()
+				}
+				amounts[i], _ = c.f.projectAttack(c.f.Leader, &c.f.Foes[0], power, d.Skill)
 				if (skill.Name == d.Name) != active || active && skill.AOE {
-					c.fail("incorrect seam effect")
+					c.fail("incorrect stance effect")
 				}
 				if i < 2 {
 					c.tick(v.Switch)
@@ -226,7 +235,7 @@ func TestEarnedStoneTwins(t *testing.T) {
 				}
 			}
 			if c.wipes > 0 || !c.f.done(q.ID) || c.f.PaidQuests[q.ID].XP != q.XP {
-				c.fail("unearned twin drill")
+				c.fail("unearned drill")
 			}
 			expected := amounts[1]
 			if variant == "trio" {
@@ -235,7 +244,7 @@ func TestEarnedStoneTwins(t *testing.T) {
 			if expected <= 0 || amounts[0] != expected || amounts[2] != expected {
 				c.fail("wrong damage after reload")
 			}
-			t.Logf("Earned twins %s %.1fs XP %d to %d low %d%%", variant, c.f.Elapsed-start, xp, c.f.Progress.XP, c.low)
+			t.Logf("Earned %s %s %.1fs XP %d to %d low %d%%", name, variant, c.f.Elapsed-start, xp, c.f.Progress.XP, c.low)
 		})
 	}
 }

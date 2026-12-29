@@ -87,8 +87,8 @@
         "coda":"Nell keeps both boots dry on the watch now. Long dusk is available in Talents at camp."
       },
       "steps":[
-        {"id":"glass_whistle","site":"drill_ravenglass","hint":"At Ravenglass, draw the first voice’s curse. Dodge onto the bridge before it lands. Defeat the voice.","success":"Nell • Keep the bridge! Another voice is answering.","retry":"Nell • Wait for the ring. When the curse lands, be on the bridge and outside the circle."},
-        {"id":"glass_echo","site":"drill_ravenglass","hint":"Stay on the bridge. Raise Bulwark inside the second curse and hold until it lands. Defeat the voice.","success":"Nell • That’s both voices. Take that whistle to Elin!","retry":"Nell • Stand on the bridge inside the ring. Raise Bulwark during the cast and let it hit your shield."}
+        {"id":"glass_whistle","site":"drill_ravenglass","move":"Dodge east on the bridge","prepare":"Dodge west on the bridge","cue":"Stay here · Let the curse miss","hint":"Draw the first voice’s curse at Ravenglass. Stay on the bridge, outside the ring, until it lands. Then defeat the voice.","success":"Nell • Keep the bridge! Another voice is answering.","retry":"Nell • Wait for the ring. When the curse lands, be on the bridge and outside the circle."},
+        {"id":"glass_echo","site":"drill_ravenglass","move":"Enter the ring on the bridge","prepare":"Save Bulwark for the next curse","cue":"Raise Bulwark now","hold":"Stay in the ring · Shield raised","hint":"Stay on the bridge. Raise Bulwark inside the second curse and hold until it lands. Defeat the voice.","success":"Nell • That’s both voices. Take that whistle to Elin!","retry":"Nell • Stand on the bridge inside the ring. Raise Bulwark during the cast and let it hit your shield."}
       ]
     },
     {
