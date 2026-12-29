@@ -10,7 +10,14 @@ import (
 	"strings"
 )
 
+type supplyService struct {
+	Route, Line, Hint, Confirm, Action, Thanks, Coda string
+	Choices                                          []string
+	Correct                                          int
+}
+
 type supplyLesson struct {
+	Service                                *supplyService
 	Gather, Harvest                        string
 	Prior, Unlock, Alternate               string
 	Quest                                  questDef
@@ -32,6 +39,9 @@ func (f *fieldSession) initSupplyLessons(dir string) error {
 		q := l.Quest
 		if q.ID == "" || seen[q.ID] || q.Name == "" || q.Goal != 2 || q.Level < 1 || q.Level > len(f.rules.Levels) || q.Campaign || q.XP < 0 || q.XP == 0 && l.Unlock == "" || q.Gold < 0 || q.ReturnNote == "" || q.Description == "" || q.Objective == "" || f.place(q.NPC).Kind != "npc" || f.place(l.Vendor).Kind != "merchant" || l.Training == "" || l.Missing == "" || l.Use == "" {
 			return fmt.Errorf("invalid supply lesson %q", q.ID)
+		}
+		if s := l.Service; s != nil && (s.Route == "" || s.Line == "" || s.Hint == "" || s.Confirm == "" || s.Action == "" || s.Thanks == "" || s.Coda == "" || len(s.Choices) != 2 || slices.Contains(s.Choices, "") || s.Correct < 0 || s.Correct >= len(s.Choices)) {
+			return fmt.Errorf("invalid service for %q", q.ID)
 		}
 		seen[q.ID] = true
 		index := slices.IndexFunc(f.economy.Recipes, func(r fieldRecipe) bool { return r.ID == l.Recipe })
@@ -139,8 +149,15 @@ func (f *fieldSession) appendSupplyLessons(book []questDef) []questDef {
 		switch {
 		case f.done(q.ID) || f.Marks[q.Event] >= q.Goal:
 			q.To, q.Objective = q.NPC, q.ReturnNote
+			if l.Service != nil && f.Marks["served:"+q.ID] > 0 {
+				q.ReadyLine, q.Coda = l.Service.Thanks, l.Service.Coda
+				q.Objective = "Talk to " + f.place(q.NPC).Name
+			}
 		case f.Marks[q.Event] == 1 && (f.count(r.Output) > 0 || f.supply.id == r.Output && f.supply.hero == hero):
 			q.To, q.Objective = "", l.Use
+			if l.Service != nil && f.supply.Cast == "" {
+				q.To, q.Objective = q.NPC, l.Service.Route+" "+l.Use
+			}
 		case f.secondarySkill(r.Profession) < secondaryRequirement(r.Level):
 			q.To, q.Objective = l.Vendor, l.Training
 		case l.Gather != "" && f.count(source) < r.Needs[source]:
@@ -157,7 +174,7 @@ func (f *fieldSession) appendSupplyLessons(book []questDef) []questDef {
 				}
 			}
 		}
-		if f.Marks[q.Event] == 1 && q.To != "" {
+		if f.Marks[q.Event] == 1 && q.To != "" && q.To != q.NPC {
 			q.Objective = "Make another " + r.Name + ". " + q.Objective
 		}
 		book = append(book, q)
@@ -187,5 +204,72 @@ func (f *fieldSession) advanceSupplyLesson(l *supplyLesson, stage int) {
 	q := l.forHero(f.Lineup[f.Leader])
 	if f.Marks["accepted:"+q.ID] > 0 && !f.done(q.ID) && f.Marks[q.Event] == stage {
 		f.questItem(q.Event, 1)
+	}
+}
+
+func (f *fieldSession) serviceLesson(q questDef) *supplyLesson {
+	if q.To != q.NPC || !strings.HasPrefix(q.Event, "supply_lesson:") || f.Marks[q.Event] != 1 || f.Marks["accepted:"+q.ID] == 0 || f.supply.Cast != "" || f.done(q.ID) {
+		return nil
+	}
+	for i := range f.supplyLessons {
+		l := &f.supplyLessons[i]
+		if l.Service != nil && l.id(f.Lineup[f.Leader]) == q.ID && f.count(l.recipe.Output) > 0 {
+			return l
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) serviceCard(c *councilCard, m questMeeting, l *supplyLesson) {
+	s := l.Service
+	c.Clue, c.Question = s.Line, s.Hint
+	c.Errand.Work = ""
+	if m.serviceReady == c.Selected {
+		c.Clue, c.Question = s.Confirm, s.Hint
+		if _, warning := f.supplyRisk(c.Selected, map[string]int{l.recipe.Output: 1}); warning != "" {
+			c.Question = warning
+			return
+		}
+		c.Replies = append(c.Replies, answer{ID: "serve:" + c.Selected, Label: s.Action})
+		return
+	}
+	if m.serviceMiss != c.Selected {
+		c.Question = "Keep your supply or help here."
+	}
+	for i, label := range s.Choices {
+		c.Replies = append(c.Replies, answer{ID: fmt.Sprintf("practice:%s:%d", c.Selected, i), Label: label})
+	}
+}
+
+func (f *fieldSession) serviceReply(c *councilCard, verb, id string) {
+	key, pick, _ := strings.Cut(id, ":")
+	m := &f.meeting
+	if key != c.Selected || !f.near(f.place(m.host)) || f.inBattle() {
+		return
+	}
+	for _, q := range f.openBook() {
+		if q.ID != key || q.NPC != m.host {
+			continue
+		}
+		l := f.serviceLesson(q)
+		if l == nil {
+			return
+		}
+		if verb == "practice" {
+			if pick == fmt.Sprint(l.Service.Correct) {
+				m.serviceReady = key
+			} else {
+				m.serviceMiss = key
+			}
+			return
+		}
+		item := l.recipe.Output
+		if _, warning := f.supplyRisk(key, map[string]int{item: 1}); warning != "" || m.serviceReady != key || !f.take(item, 1) {
+			return
+		}
+		f.questItem("served:"+key, 1)
+		f.advanceSupplyLesson(l, 1)
+		m.serviceReady, m.serviceMiss = "", ""
+		return
 	}
 }

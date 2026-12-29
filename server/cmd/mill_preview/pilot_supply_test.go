@@ -1,6 +1,13 @@
 package main
 
-func pilotSupply(c *campaign) {
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func pilotSupply(c *campaign) { pilotSupplyRoute(c, false) }
+func pilotSupplyRoute(c *campaign, serve bool) {
 	c.t.Helper()
 	f := c.f
 	hero := f.Lineup[f.Leader]
@@ -15,7 +22,7 @@ func pilotSupply(c *campaign) {
 		}
 		c.t.Logf("Purchased %s at %.1fs gold %d → %d count %d → %d", id, f.Elapsed, gold, f.Gold, count, f.count(id))
 	}
-	if class == "oath" || class == "leech" {
+	if !serve && (class == "oath" || class == "leech") {
 		c.visit("market")
 		buy("water")
 		buy("ration")
@@ -53,6 +60,43 @@ func pilotSupply(c *campaign) {
 				c.fail("no craft credit for " + r.ID)
 			}
 			c.t.Logf("Crafted %s at %.1fs count %d → %d, %s skill %d → %d", r.Output, f.Elapsed, before, f.count(r.Output), r.Profession, skill, f.secondarySkill(r.Profession))
+			if serve {
+				c.visit(q.NPC)
+				for range 120 {
+					if m := c.v.Party[f.Leader]; m.HP == m.MaxHP {
+						break
+					}
+					c.tick("")
+				}
+				if m := c.v.Party[f.Leader]; m.HP != m.MaxHP {
+					c.fail("not at full health")
+				}
+				if dir := os.Getenv("KITHLANDS_DRILL_SAVES"); dir != "" {
+					name := filepath.Join(dir, q.ID+".json")
+					if _, err := os.Lstat(name); !os.IsNotExist(err) {
+						c.t.Fatal(name)
+					}
+					if err := f.save(name); err != nil {
+						c.t.Fatal(err)
+					}
+				}
+				c.tick("talk:" + q.ID)
+				card := c.v.Council
+				if card == nil || card.Selected != q.ID || len(card.Replies) != 2 {
+					c.fail("missing service for " + q.ID)
+				}
+				c.tick("reply:" + card.Replies[lesson.Service.Correct].ID)
+				if c.v.Council == nil || len(c.v.Council.Replies) != 1 || c.v.Council.Replies[0].Label != lesson.Service.Action {
+					c.fail("missing quantity confirmation")
+				}
+				stock := f.count(r.Output)
+				c.tick("reply:" + c.v.Council.Replies[0].ID)
+				if f.count(r.Output) != stock-1 || f.hostStatus(q) != "ready" {
+					c.fail("missing shared meal or wrap")
+				}
+				c.claim(q.ID)
+				continue
+			}
 			if r.Output == "ration" {
 				pilotSkirmish(c, "hedge")
 			} else {
@@ -116,5 +160,21 @@ func pilotConsume(c *campaign, item string) {
 	c.t.Logf("Consumed %s at %.1fs count %d → %d HP %d → %d mana %.1f → %.1f", item, f.Elapsed, count, f.count(item), hp, f.Progress.HP[i], mana, f.Mana[i])
 	if f.supply.id != "" || f.count(item) != count-1 || f.Progress.HP[i] <= hp {
 		c.fail("ineffective recovery from " + item)
+	}
+}
+
+func TestFreshSupplyService(t *testing.T) {
+	if os.Getenv("KITHLANDS_SIDE") != "1" {
+		t.Skip("set KITHLANDS_SIDE=1 to exercise fresh service lessons")
+	}
+	for _, h := range fresh(t).heroes {
+		t.Run(h.ID, func(t *testing.T) {
+			p := sideFounder(t, h.ID, h.Paths[0], func(*campaign, bool) {})
+			pilotSupplyRoute(p.campaign, true)
+			p.checkpoint("Watch and loom")
+			if p.downs != 0 {
+				p.fail("unexpected defeat")
+			}
+		})
 	}
 }

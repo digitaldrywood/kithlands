@@ -83,6 +83,8 @@ type questMeeting struct {
 	host, selected    string
 	fitHero           string
 	reviewClue        string
+	serviceReady      string
+	serviceMiss       string
 	paid              *councilCard
 }
 
@@ -322,7 +324,7 @@ func (f *fieldSession) activeSpeaker(q questDef) string {
 	if w, ok := f.nextWitness(q); ok {
 		return w.NPC
 	}
-	if _, ok := f.commissionRecipe(q); ok {
+	if _, ok := f.commissionRecipe(q); ok || f.serviceLesson(q) != nil {
 		return q.NPC
 	}
 	return ""
@@ -673,6 +675,10 @@ func (f *fieldSession) questPage(m questMeeting) *councilCard {
 			c.Replies = append(c.Replies, answer{ID: "complete:" + q.ID + token, Label: label})
 		}
 	case "active":
+		if l := f.serviceLesson(q); l != nil {
+			f.serviceCard(c, m, l)
+			return c
+		}
 		if w, ok := f.nextWitness(q); ok && w.NPC == m.host {
 			c.Clue = w.Line
 			c.Replies = append(c.Replies, answer{ID: "witness:" + q.ID, Label: w.Reply})
@@ -735,6 +741,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 			m.selected = id
 			m.fitHero = ""
 			m.reviewClue = ""
+			m.serviceReady, m.serviceMiss = "", ""
 			m.paid = nil
 		}
 		return
@@ -744,6 +751,10 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		return
 	}
 	verb, id, _ := strings.Cut(c.Replies[index].ID, ":")
+	if verb == "practice" || verb == "serve" {
+		f.serviceReply(c, verb, id)
+		return
+	}
 	if verb == "signal" {
 		quest, stage, _ := strings.Cut(id, ":")
 		for _, q := range f.openBook() {

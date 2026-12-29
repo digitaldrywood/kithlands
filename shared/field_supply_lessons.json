@@ -5,6 +5,17 @@
     "training": "Learn Cooking at Bram’s Provisions and get an apple.",
     "missing": "Get an apple from Bram or the orchard.",
     "use": "After a fight, eat a trail ration from Bags while hurt. Stay still for up to 10 seconds. Eating ends early at full health.",
+    "service": {
+      "route": "Feed Elin’s watch or eat from Bags when hurt.",
+      "line": "Pip’s back from the bridge with a split lip. His relief is still fighting. When can he eat?",
+      "choices": ["On the run to the bridge", "Rest here, out of combat"],
+      "correct": 1,
+      "hint": "Walking cuts a meal short. Get out of combat first and stay put until you’re full.",
+      "confirm": "Pip takes a seat by the stove. Pass him your ration?",
+      "action": "Feed Pip · 1 ration",
+      "thanks": "Pip’s stopped shaking. Give him a minute and he’ll be after a second helping.",
+      "coda": "Pip dries another apple for the next watch."
+    },
     "quest": {
       "id": "apple_watch",
       "name": "The long watch",
@@ -29,6 +40,17 @@
     "training": "Learn First Aid at Bram’s Provisions. Buy one flax or grow it at camp.",
     "missing": "Buy one flax from Bram or plant and harvest flax in an empty garden bed.",
     "use": "When hurt, use a flax bandage from Bags. Avoid hits and stand still for 6 seconds. Each hero can bandage once a minute.",
+    "service": {
+      "route": "Help Tess’s boy or bandage yourself from Bags when hurt.",
+      "line": "My boy’s back from the ford. He keeps moving his arm to wind the loom. How do we get that dressing to hold?",
+      "choices": ["Stop the loom. Keep still.", "Wind it as he works."],
+      "correct": 0,
+      "hint": "Moving or taking a hit interrupts a bandage. A fresh roll won’t clear the cooldown.",
+      "confirm": "The shuttle falls quiet. Use your bandage on his arm?",
+      "action": "Bind arm · 1 bandage",
+      "thanks": "Look at that. Both cuffs still on his shirt. Next time I’ll have him wind the strip himself.",
+      "coda": "Tess pins a roll of linen beside the loom."
+    },
     "quest": {
       "id": "weavers_wrap",
       "name": "A strip of good linen",

@@ -63,7 +63,7 @@ func TestSupplyLessons(t *testing.T) {
 			f.warp(f.place(tc.station).point)
 			before := f.count(tc.ingredient)
 			f.commerce("make:" + tc.item)
-			if f.count(tc.ingredient) != before-1 || f.progress(q) != 1 || findLesson().To != "" || f.secondarySkill(tc.skill) <= 1 {
+			if f.count(tc.ingredient) != before-1 || f.progress(q) != 1 || findLesson().To != tc.npc || f.secondarySkill(tc.skill) <= 1 {
 				t.Fatal("missing craft credit", f.Progress.Message)
 			}
 			f = reloadOrders(t, f)
@@ -394,5 +394,85 @@ func TestWatchMealChoice(t *testing.T) {
 	f.Leader = 1
 	if f.knowsPattern(lookup(alt)) {
 		t.Fatal("shared recipe")
+	}
+}
+
+func TestSupplyService(t *testing.T) {
+	for _, recipe := range []string{"ration", "bandage"} {
+		t.Run(recipe, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.openSchool()
+			f.Progress.XP = f.rules.Levels[1]
+			f.rest(&f.Progress)
+			var l supplyLesson
+			for _, lesson := range f.supplyLessons {
+				if lesson.Recipe == recipe {
+					l = lesson
+				}
+			}
+			q := l.forHero(f.Lineup[f.Leader])
+			f.warp(f.place(q.NPC).point)
+			if !f.openQuestTopic(q.ID) {
+				t.Fatal("no offer")
+			}
+			f.reply("reply:accept:" + q.ID)
+			f.setCount(recipe, 1)
+			f.supplyLessonCraft(*l.recipe)
+			f = reloadOrders(t, f)
+			if !f.openQuestTopic(q.ID) {
+				t.Fatal("no active service")
+			}
+			use := "reply:serve:" + q.ID
+			f.reply(use)
+			if f.count(recipe) != 1 || f.progress(q) != 1 {
+				t.Fatal("skipped practice")
+			}
+			c := f.conversation()
+			if c == nil || len(c.Replies) != 2 {
+				t.Fatal("missing practice choices")
+			}
+			f.reply("reply:" + c.Replies[1-l.Service.Correct].ID)
+			if f.conversation().Question != l.Service.Hint || f.count(recipe) != 1 {
+				t.Fatal("missing hint or lost stock")
+			}
+			f.reply("reply:" + c.Replies[l.Service.Correct].ID)
+			reserve := l.forHero(f.Lineup[striker])
+			f.questItem("accepted:"+reserve.ID, 1)
+			f.questItem(reserve.Event, 1)
+			f.reply(use)
+			if f.count(recipe) != 1 || f.progress(q) != 1 || len(f.conversation().Replies) > 0 {
+				t.Fatal("spent another hero’s supply")
+			}
+			f.setCount(recipe, 0)
+			f.reply(use)
+			if f.progress(q) != 1 {
+				t.Fatal("spent absent stock")
+			}
+			f.give(recipe, 2)
+			f = reloadOrders(t, f)
+			if !f.openQuestTopic(q.ID) {
+				t.Fatal("no service after reload")
+			}
+			f.reply(use)
+			if f.count(recipe) != 2 {
+				t.Fatal("stale confirmation")
+			}
+			f.reply("reply:" + c.Replies[l.Service.Correct].ID)
+			f.reply(use)
+			f.reply(use)
+			if f.progress(q) != 2 || f.count(recipe) != 1 || f.progress(reserve) != 1 || f.bandageSeconds(f.Lineup[f.Leader]) != 0 {
+				t.Fatal("incorrect service cost")
+			}
+			f = reloadOrders(t, f)
+			if !f.openQuestTopic(q.ID) || f.conversation().Clue != l.Service.Thanks {
+				t.Fatal("lost service outcome")
+			}
+			xp, gold := f.Progress.XP, f.Gold
+			f.reply("reply:complete:" + q.ID)
+			f.reply("reply:complete:" + q.ID)
+			if !f.done(q.ID) || f.Progress.XP != xp+q.XP || f.Gold != gold+q.Gold || f.count(recipe) != 1 {
+				t.Fatal("wrong payout")
+			}
+		})
 	}
 }

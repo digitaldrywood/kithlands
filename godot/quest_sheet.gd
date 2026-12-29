@@ -526,6 +526,7 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	var y := _write(card.quest, start, 26, INK, MARGIN, BODY, true) + 8
 	y = _write(card.clue, y, 18) + 15
 	var homecoming: bool = card.get("replies") is Array and card.replies.size() > 1 and card.replies[0].id.begins_with("homecoming:")
+	var practice: bool = data.status == "active" and card.get("replies") is Array and card.replies.size() > 1 and card.replies[0].id.begins_with("practice:")
 	var branching: bool = data.status == "done" and card.get("replies") is Array and card.replies.size() > 1 and card.replies.all(func(a): return a.id.begins_with("track:"))
 	var lead: bool = data.status == "done" and data.get("work", "") != "" and card.get("replies") is Array and card.replies.size() == 1 and (card.replies[0].id.begins_with("track:") or card.replies[0].id.begins_with("topic:"))
 	var story: String = data.get("next_story", "")
@@ -552,6 +553,8 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 			if review:
 				y = _write("Also needed for another quest", y, 18, RUST) + 4
 			y = _write(card.question, y, 17) + 6
+		if practice:
+			y = _leads(card.replies, y, pending, "")
 		for i in data.get("steps", []).size():
 			var done: bool = (int(data.lit) & (1 << i)) != 0
 			checks.append(Vector2(y + 12, float(done)))
@@ -606,7 +609,7 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	if branching or crafting:
 		y = _leads(card.replies, y, pending, "Fill the order" if crafting else "Track a lead")
 	y += 12 if branching or crafting else 26
-	accept.visible = not homecoming and not branching and not crafting and card.get("replies") is Array and not card.replies.is_empty() and not card.replies[0].id.ends_with(":decline")
+	accept.visible = not practice and not homecoming and not branching and not crafting and card.get("replies") is Array and not card.replies.is_empty() and not card.replies[0].id.ends_with(":decline")
 	follow_up = ""
 	if story:
 		accept.visible = true

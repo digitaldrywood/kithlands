@@ -145,6 +145,7 @@ func _run() -> void:
 	council.handle_escape()
 	await _rewards(council, orders, card.duplicate(true))
 	await _topics(council, orders)
+	await _service(council, orders)
 	card.erase("errand")
 	card.erase("quest")
 	card.replies = []
@@ -475,3 +476,45 @@ func _proof(tag: String) -> void:
 	await create_timer(.35).timeout
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(folder.path_join(tag + ".png"))
+
+
+func _service(council, orders: Array) -> void:
+	var lessons: Array = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_supply_lessons.json"))
+	var sheet = council.sheet
+	for lesson in lessons:
+		if not lesson.has("service"):
+			continue
+		var service: Dictionary = lesson.service
+		var quest: Dictionary = lesson.quest
+		var id: String = quest.id + "_alden"
+		var card := {
+			"hero_id": "", "name": quest.npc, "selected": id,
+			"quest": quest.name, "clue": service.line, "question": service.hint,
+			"errand": {"status": "active", "level": quest.level, "count": 1, "goal": 2, "xp": quest.xp, "gold": quest.gold},
+			"replies": []
+		}
+		for i in service.choices.size():
+			card.replies.append({"id": "practice:%s:%d" % [id, i], "label": service.choices[i]})
+		council.refresh({"council": card.duplicate(true), "level": 2})
+		council.show_dialogue()
+		council._process(1.)
+		assert(sheet.lead_buttons.size() == 2 and not sheet.accept.visible)
+		assert(sheet.writing.get_children().any(func(label): return label is Label and label.text == service.hint))
+		for view in [Vector2(1280, 720), Vector2(390, 844), Vector2(844, 390)]:
+			sheet.layout(view, view.x < 1000)
+			assert(Rect2(Vector2.ZERO, view).encloses(Rect2(sheet.position, sheet.size * sheet.scale)))
+			assert(not sheet.lead_buttons[0].get_rect().intersects(sheet.lead_buttons[1].get_rect()))
+		await _proof(id + "-hint")
+		var index := int(service.correct)
+		sheet.lead_buttons[index].pressed.emit()
+		assert(orders.back() == "reply:" + card.replies[index].id)
+		card.clue = service.confirm
+		card.replies = [{"id": "serve:" + id, "label": service.action}]
+		council.refresh({"council": card, "level": 2})
+		council._process(1.)
+		assert(sheet.lead_buttons.is_empty() and sheet.accept.visible and sheet.accept.text == service.action)
+		assert(sheet.accept.get_combined_minimum_size().x <= 246)
+		await _proof(id + "-confirm")
+		sheet.accept.pressed.emit()
+		assert(orders.back() == "reply:serve:" + id)
+		council.handle_escape()

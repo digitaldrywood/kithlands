@@ -1,8 +1,12 @@
 # Expedition production ledger
 
+## December 29 · Teach First Aid and Cooking at full health · #346
+
+A hero at full health can now put a crafted supply to work at the quest giver. [Practice and confirmation](proofs/expedition-practice-u0z4kzS6/practice.webp) show Elin explaining a missed answer and Tess offering to use one bandage. Wrong answers leave supplies untouched, and personal use is still available. All nine fresh founders completed both lessons at level 3 and reloaded without a down. The quest panel passed desktop and touch size checks. Corrected the earlier level 15 threshold to 5,020 XP.
+
 ## December 29 · A continuous alternative to three hunts · #346
 
-A fresh solo TestPilotWinterLoads with the bee line, forge and lamp choices reached level 7 with 544 XP, level 8 at the charcoal hand-in and level 9 after the lamp defenses. The [two colonies](proofs/expedition-colonies-4q6nHCFF/colonies.webp) took 55.4 simulated seconds, the [wagon seals](proofs/expedition-tallies-RWe34ty1/tallies.webp) 126.1 and [both lamps](proofs/expedition-ridge-V6SRWrHS/ridge.webp) 176.5. The route uses the original hunts as alternatives. Saving both [ridge crews](proofs/expedition-bellcrew-LALqK4b5/bellcrew.webp) delayed the next dray flare. Checked the reward choices, both outcomes, lantern visibility and white petal placement with headless Chrome. A separate trio reached Enna with 689/700 XP. The optional water job led both fuel choices to 741. One longer solo route reached the Mint at 4,946/5,000 XP and still needs a follow-up to 15. No human completion time has been recorded.
+A fresh solo TestPilotWinterLoads with the bee line, forge and lamp choices reached level 7 with 544 XP, level 8 at the charcoal hand-in and level 9 after the lamp defenses. The [two colonies](proofs/expedition-colonies-4q6nHCFF/colonies.webp) took 55.4 simulated seconds, the [wagon seals](proofs/expedition-tallies-RWe34ty1/tallies.webp) 126.1 and [both lamps](proofs/expedition-ridge-V6SRWrHS/ridge.webp) 176.5. The route uses the original hunts as alternatives. Saving both [ridge crews](proofs/expedition-bellcrew-LALqK4b5/bellcrew.webp) delayed the next dray flare. Checked the reward choices, both outcomes, lantern visibility and white petal placement with headless Chrome. A separate trio reached Enna with 689/700 XP. The optional water job led both fuel choices to 741. One longer solo route reached the Mint at 4,946/5,020 XP and still needs a follow-up to 15. No human completion time has been recorded.
 
 ## December 29 · Contest the family’s second sale order · #346
 
