@@ -62,6 +62,23 @@
   "hound":[{"name":"Haul down","threshold":100,"power":6,"frequency":3,"windup":1.9,"impact":8,"radius":3.5,"interval":1.85,"release":"levy_debt","levy":{"aim":"self","warning":"Leave the hound’s circle to avoid bleeding."},"woundOnHit":true}],
   "scribe":[{"name":"Blue ink","threshold":100,"power":3,"frequency":2,"pursuit":8,"windup":2.35,"impact":6,"radius":3.8,"interval":1.5,"release":"levy_interest","levy":{"aim":"mana","mana":32,"warning":"Interrupt or dodge the ink. A hit drains 32 mana."}}]
  },
+ "flight":{
+  "radius":2.1,"warning":0.35,
+  "shades":[
+   {"x":-13,"z":813,"name":"Gate shadow","hint":"Walk east through the north ring, under the gate beam."},
+   {"x":1,"z":819,"name":"Stair shadow","hint":"Cross to the south ring at the foot of the steps."},
+   {"x":13,"z":813,"name":"Lens shadow","hint":"Duck north through the ring before the sighting eye."}
+  ],
+  "lead":"Carry the open jar through three pools of shade to the east. In full light the moth waits at the last shadow. Step into the next ring to call her on.",
+  "fork":{"site":"toll_pier_sound_eye","task":"Use the sighting eye. Where should the moth roost?","line":"Her wings close round the jar. She’ll follow you a little farther. The castaway box has a wick for her, so you can keep the honey. On the capstan she’ll flash at the first tug on the chain.","choices":["Light the box · keep one honey","Watch the capstan · earlier anchor warning"]},
+  "perches":[
+   {"site":"toll_pier_sound_box","task":"Hang the wick at the castaway box, east of the eye.","line":"There’s a little hook over the latch. The wick will hang clear of the paper parcels.","choices":["Hang the wick and take the honey"]},
+   {"site":"toll_pier_sound_wheel","task":"Set the jar on the spare capstan east of the box.","line":"The capstan quivers as the Bow Tax lifts his chain. Her wings open at the first tremor.","choices":["Tie the jar beside the chain"]}
+  ],
+  "ends":["Her light shines through the keyhole. The castaways can find their biscuits now. Keep the jar of honey.","Watch for the flash on that chain. She gives you an extra 0.35 seconds to evade Weigh anchor in every Bow Tax fight."],
+  "change":"You can change your mind at the sighting eye.",
+  "look":"Check the pools of shade"
+ },
  "jobs":[
   {"quest":{"id":"salt_gate","name":"A moon in the wrong place","npc":"salt_linn","level":12,"icon":"charm","xp":135,"gold":15,
    "description":"Linn • The packet boat nearly ran up the reef. Her skipper swears he kept the moon between the horns of the gate. He’s done that run since I was in short trousers. Try it from the pilots’ walk. Take the steps south from the Last Landing.",
@@ -71,11 +88,11 @@
     {"site":"toll_pier_sound_eye","task":"Look back from the sighting eye east of Linn.","line":"A white light hangs over the black post. A yellow spark north of it slides back and forth across the reef.","choices":["Report the yellow spark","Report the white light"],"retry":"Which light changed position?"}]},
   {"quest":{"id":"salt_moth","name":"Honey in the lantern","npc":"salt_linn","level":13,"icon":"herb","xp":151,"gold":16,
    "description":"Linn • I found a wing scale in my tea. The beacon moths used to feed on the lamp wicks before we switched to tallow. Lure this one inland with honey, or hunt it on the reef. The last safe spot is the mast west of the gate.",
-   "readyLine":"The skipper’s taking the packet boat out again tonight. He’s promised me a seat up front.","returnNote":"Tell Linn at the steps how you dealt with the moth.","benefit":"Use the mast’s bait jar for a safe crossing or loot honey from the moth."},
+   "readyLine":"The skipper’s taking the packet boat out again tonight. He’s promised me a seat up front.","returnNote":"Tell Linn at the steps how you dealt with the moth.","benefit":"Guide a young moth to a roost for honey or an earlier anchor warning. Hunt the reef moth instead for honey on its body."},
    "steps":[
     {"site":"toll_pier_sound_mast","task":"Go west to the pilot’s mast. Stay here to avoid the reef fight.","line":"A sealed honey jar hangs from the mast. One pulley runs inland, the other leads out over the reef.","choices":["Send the jar inland","Hunt the moth on the reef"]},
     {"site":"toll_pier_sound_shelf","task":"Defeat the beacon moth west of the mast or go back to bait it.","line":"You can still send the jar inland at the mast.","choices":["Watch the reef"]}],
-   "safe":{"site":"toll_pier_sound_gate","task":"Open the inland bait jar at the Moon Gate.","line":"The moth follows the smell. Closing the seaward shutter will hide its glow from the ships.","choices":["Shut the seaward side","Shut the inland side"],"retry":"Block the line of sight from the ships."}},
+   "safe":{"site":"toll_pier_sound_gate","task":"Open the inland bait jar at the Moon Gate.","line":"A young moth settles on the jar. Shield her glow from the ships, then carry her through the shaded rings east to the sighting eye.","choices":["Shut the seaward side","Shut the inland side"],"retry":"Block the line of sight from the ships."}},
   {"quest":{"id":"salt_cove","name":"Half a biscuit","npc":"salt_linn","level":13,"icon":"bag","xp":155,"gold":16,
    "description":"Linn • I lived three days on half a biscuit under that sighting eye. I put a box there when I made pilot. We keep it full for the next poor soul who washes up on the steps. Count the parcels for me.",
    "readyLine":"A hook through the lid? The Bow Tax used to stop boats and charge by the length of the bow. He’s come down to robbing biscuit tins.","returnNote":"Show Linn the hook mark at the Pilots’ Steps.","benefit":"Recover a ration and water. Choose a rig for an optional group hunt."},

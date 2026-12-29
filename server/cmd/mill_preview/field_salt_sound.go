@@ -18,6 +18,7 @@ const (
 )
 
 type saltSound struct {
+	Flight                                  soundFlight
 	Press                                   pressWatch
 	Jobs                                    []soundJob
 	Slot, Bait, Prize, Watch, Hunt, Deflect string
@@ -100,6 +101,9 @@ func (f *fieldSession) checkSaltSound() error {
 		return fmt.Errorf("invalid pilot ring")
 	}
 	f.economy.Drops.QuestSlots[q.ID] = d.Slot
+	if err := f.checkMothFlight(); err != nil {
+		return err
+	}
 	return f.checkPress()
 }
 
@@ -107,6 +111,9 @@ func (f *fieldSession) soundStep(i, n int) riverStep {
 	d := &f.secondToll.sound
 	j := d.Jobs[i]
 	if i == 1 && n == 1 && f.Marks[soundBait] > 0 {
+		if f.Marks[mothFlight] > 0 {
+			return f.mothStep()
+		}
 		return j.Safe
 	}
 	s := j.Steps[n]
@@ -132,6 +139,9 @@ func (f *fieldSession) soundBook(book []questDef) []questDef {
 		} else {
 			s := f.soundStep(i, n)
 			q.To, q.Objective = s.Site, s.Task
+		}
+		if i == 1 {
+			f.describeMoth(&q)
 		}
 		book = append(book, q)
 	}
@@ -167,6 +177,9 @@ func (f *fieldSession) soundCard(site fieldSite, c *councilCard, add func(string
 		}
 		return nil
 	}
+	if i == 1 && n == 1 && f.Marks[mothFlight] > 0 {
+		return f.mothCard(site, c, add)
+	}
 	j := d.Jobs[i]
 	s := f.soundStep(i, n)
 	if s.Site != site.ID {
@@ -198,6 +211,10 @@ func (f *fieldSession) soundReply(site, verb string) {
 	}
 	d := &f.secondToll.sound
 	j := d.Jobs[i]
+	if i == 1 && n == 1 && f.Marks[mothFlight] > 0 {
+		f.mothReply(site, verb)
+		return
+	}
 	q := j.Quest
 	s := f.soundStep(i, n)
 	k := 0
@@ -221,6 +238,10 @@ func (f *fieldSession) soundReply(site, verb string) {
 	case s.Correct != k:
 		f.questItem("retry:"+s.Site, 1)
 		f.Progress.Message = s.Retry
+		return
+	case i == 1 && n == 1:
+		f.questItem(mothFlight, 1)
+		f.Progress.Message = d.Flight.Shades[0].Hint
 		return
 	case i == 2 && n == 0:
 		for _, id := range d.Provisions {
@@ -250,7 +271,12 @@ func (f *fieldSession) soundSpec(e fieldEnemy, s *foeSpec) {
 		return
 	}
 	d := &f.secondToll.sound
-	switch f.Marks[soundRig] {
+	rig := f.Marks[soundRig]
+	if f.Marks[mothPerch] == 2 && rig >= 0 && rig < len(d.Flight.warnings) {
+		s.Phases = d.Flight.warnings[rig]
+		return
+	}
+	switch rig {
 	case 1:
 		s.Phases = d.slowed
 	case 2:

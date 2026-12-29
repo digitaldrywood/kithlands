@@ -16,6 +16,7 @@ const VOICES := {
 }
 var _tern_lights := {}
 var coal_fire: Node3D
+var _sound_moth: Node3D
 var cistern_ladders := []
 var drain_rim: MeshInstance3D
 var drain_timer: MeshInstance3D
@@ -729,6 +730,11 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 		return
 	if not _initialized:
 		_initialize_land()
+	if not _sound_moth and _progress.has("moth"):
+		_sound_moth = preload("res://sound_moth.gd").new()
+		add_child(_sound_moth)
+	if _sound_moth:
+		_sound_moth.follow(_progress.get("moth", {}), footing, get_process_delta_time())
 	if _world.has("basin") and _rectangle(_world.basin).has_point(p):
 		if _basin.routes.is_empty():
 			_basin.prepare(self, _world.basin)

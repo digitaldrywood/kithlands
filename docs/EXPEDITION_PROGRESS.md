@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z03.19 · Honey in the lantern
+
+After opening the jar, walk through three patches of shade. At [the sighting eye](proofs/expedition-beacon-F0VAcMGC/flight.webp), choose whether to keep the honey at the castaway box or use the moth as an early warning at the capstan. The second route adds 0.35 seconds of warning before the Bow Tax attacks. Both earned saves passed TestEarnedMoth with a missed ring and a change of mind. Solo took 68.8 simulated seconds and trio 74.1 from acceptance to handoff. The reef hunt and previous turn-ins stay available. Verified the ring, animated moth, roost choice and box in Chromium. TestMothFlight, TestSaltSound and the guard regressions passed.
+
 ## December 29 · Lanternhook · returning guards still watch their posts
 
 Riding back during the Blackwater cur’s retreat could advance the oar objective with the guard alive at 468/468 HP. Repeating the same 14.2 seconds of inputs now leaves the objective at 1/2. TestLanternhookGuardReturning checks both posts and preserves credit after a genuine defeat. TestSaltNight, TestSaltCoal and TestPilotVendorRoad passed. The integrated solo replay returned at level 14 with 4,153 XP after 3,199.8 simulated seconds, 790.6 seconds in combat, 58 encounters, 48% minimum HP and no downs. A separate instrumented replay saw 46 distinct quest payouts worth 3,498 XP and no duplicate receipts. Quest rewards supplied 2,729 of the 2,921 XP gained from level 10 onward. This bypass did not explain the fast route.
