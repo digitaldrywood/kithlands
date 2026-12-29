@@ -19,6 +19,7 @@ type fellowshipDef struct {
 	Name, Model, Title, Clue, Question string
 	Level, XP, Gold, Quantity          int
 	Paths                              []fellowPath
+	Rings                              map[int]point
 }
 type fellowPath struct {
 	Label, Gift, Outcome, Dispatch, Reunion string
@@ -128,12 +129,21 @@ func (d storyDef) fellowSites(center point) ([]json.RawMessage, error) {
 			return nil, fmt.Errorf("invalid supply bonus for %s", d.ID)
 		}
 	}
+	for i, offset := range v.Rings {
+		if i == 0 || !used[i] || math.Abs(offset.X) > 6 || math.Abs(offset.Z) > 6 {
+			return nil, fmt.Errorf("invalid guide ring %d in %s", i, d.ID)
+		}
+	}
 	var sites []json.RawMessage
 	for i, p := range d.Points {
 		if !used[i] {
 			continue
 		}
-		at := center.add(p).add(point{3.85, .34})
+		offset, ok := v.Rings[i]
+		if !ok {
+			offset = point{3.85, .34}
+		}
+		at := center.add(p).add(offset)
 		name, prop := v.Title, "trail"
 		if i == 0 {
 			at = center.add(p).add(point{-2.75, -2.8})
@@ -185,6 +195,14 @@ func (f *fieldSession) visitingGuide(d storyDef) *councilCard {
 	path := v.Paths[f.Fellows[id].Path]
 	card := &councilCard{HeroID: id, Name: v.Name, Quest: v.Title, Dismiss: "aid:" + id + ":decline", Replies: []answer{},
 		Clue: path.Label, Question: path.Reunion, Response: "Local contract bonus · " + f.material(gift).Name + " ×1", Solved: true}
+	if id == "alden" {
+		b := &f.secondToll.pier.barge.Bren
+		if f.done(b.Quest.ID) {
+			card.Question = b.Plans[f.brenPlan()].Reunion
+		} else {
+			card.FollowUp = b.Invite
+		}
+	}
 	return card
 }
 
@@ -200,6 +218,9 @@ func (f *fieldSession) fellowCard(d storyDef) *councilCard {
 			item := f.material(path.Gift)
 			c.Quest = v.Title
 			c.Clue = path.conclusion()
+			if d.ID == "alden" {
+				c.Clue += " " + f.secondToll.pier.barge.Bren.Invite
+			}
 			c.Question = "Collect your reward. Your guide will also send supplies on local contracts."
 			c.Errand = &errandDetails{Level: v.Level, Status: "ready", XP: f.questXP(v.Level, v.XP), Gold: v.Gold, Item: item.Name, Icon: item.Icon, Description: item.Description, Quantity: run.quantity(v), Count: len(path.Stops), Goal: len(path.Stops)}
 			c.Errand.Training = f.questTraining(v.Level, v.XP)

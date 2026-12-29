@@ -3,9 +3,10 @@
     "name": "Lockhand Bren",
     "model": "Courier",
     "title": "Grain or Iron",
+    "rings": {"1":{"x":-5,"z":4.9},"3":{"x":-4.6,"z":5.2},"6":{"x":-5,"z":5}},
     "previous_title": "The Last Dry Boat",
     "level": 1, "xp": 8, "gold": 12, "quantity": 3,
-    "clue": "See the wet line on that post? We’ve lost a handspan of water since breakfast. We can take the ferry out once more, for Mother’s seed grain or the boatwright’s tools my brothers lost at the ford. You lead and I’ll follow.",
+    "clue": "See the wet line on that post? We’ve lost a handspan of water since breakfast. We can take the ferry out once more, for Mother’s seed grain or the boatwright’s tools my brothers lost at the ford. You lead. If the bat or that slime comes after us, I’ll hold the rope while you fight.",
     "question": "Which load do we bring home?",
     "paths": [
       {
@@ -19,7 +20,7 @@
             "at": 1,
             "mode": "lead",
             "action": "Haul the punt to the weir",
-            "note": "Mother even sewed seed into the lining of her coat. Help me stitch these sacks before we lose another handful."
+            "note": "That’s Mother’s red thread. She stitched the sacks herself. There’s a sewing table up at the north landing. We can mend the seams there."
           },
           {
             "at": 5,
@@ -34,7 +35,7 @@
             "station": "grain",
             "retry": "Collect dry sacks at the sewing table",
             "miss": "The wet sacks split. Bren saved enough grain for another load.",
-            "note": "There’s the sound I wanted to hear. Let’s drop the sluice when the water goes slack."
+            "note": "The loft’s dry, but the granary cellar’s full of river water. Head south to the ford. Pull the chain when I give the signal."
           },
           {
             "at": 3,
@@ -46,7 +47,7 @@
             "at": 0,
             "mode": "lead",
             "action": "Bring the empty sacks home",
-            "note": "The families vote to share the loft."
+            "note": "Mother’s kept seed for our field. She says the rest can go to anybody with a patch of soil."
           }
         ]
       },
@@ -78,7 +79,7 @@
               {"at": 2, "kind": "wood", "name": "Ash haft", "action": "Cut a straight ash haft"},
               {"at": 5, "kind": "ore", "name": "Iron wedge", "action": "Salvage an iron wedge"}
             ],
-            "note": "See those initials? She built the first boat that crossed here. Hurry now, we need these rivets at the keel while they’re hot."
+            "note": "That’s the old boatwright’s mark! She taught Ruth to cut a keel with this very adze. Grab those hot rivets. The apprentices have the next hull ready at the weir."
           },
           {
             "at": 1,

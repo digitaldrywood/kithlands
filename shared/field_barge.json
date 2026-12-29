@@ -12,6 +12,75 @@
     {"id":"toll_pier_hull_pilot","name":"Sal, stranded pilot","kind":"toll","prop":"treasure","x":5.8,"z":42.2},
     {"id":"toll_pier_hull_mate","name":"Venn, stranded mate","kind":"toll","prop":"treasure","x":17.9,"z":51.3}
   ],
+  "bren":{
+   "quest": {
+     "id": "bren_share",
+     "name": "The other load",
+     "level": 3,
+     "xp": 18,
+     "gold": 3,
+     "icon": "timber",
+     "benefit": "Choose a workshop exchange or a place to rest on Willowbank.",
+     "returnNote": "Tell Ruth where Ottie hung the key."
+   },
+   "open": "Read Ottie’s salvage claim",
+   "routes": [
+     {
+       "offer": "Ruth • Remember the tool chest Bren left at the ford? My apprentice Ottie fished it out. Jory says it’s his now. She’s put her wages down to buy it back and she’s still short. Take a look before she sells her boots.",
+       "steps": [
+         {"site":"toll_pier_hull_wreck","task":"Find the chest under the split bow on Willowbank, east of the mill.","line":"The adze head still bears the boatwright’s initials. A wire tag on the chest reads ‘Jory, buyer’. Someone has looped it round the new rope.","choices":["Keep the tag and rig a sling","Scrub the initials off"],"retry":"Save both marks. The initials go back further than that wire."},
+         {"site":"toll_pier_hull_rack","task":"Set the adze on Ruth’s cradle at Roundroot Lane.","line":"Ottie • There’s grit under the blade. If I drive the wedge now, the handle will split as soon as I swing it. How do we get it out?","choices":["Drive the wedge","Lift the head and clean the eye"],"correct":1,"retry":"The eye is the hole for the handle. Clean it before fitting the wedge."},
+         {"site":"toll_pier_hull_north","task":"Check the peg marks at the fore post by the mill.","line":"Ottie • My father kept a tally here. Three pegs for three chests brought upriver. Look under that leather flap. The third peg’s got the same initials as the adze.","choices":["Rub the third peg","Trace Jory’s wire tag"],"retry":"The third peg shows who owned the tools before the wreck."},
+         {"site":"toll_pier_hull_buyer","task":"Take the rubbing and tag to Jory between the inn and market.","line":"Jory • I bought the rope, aye. Here’s my bill. ‘One length of hemp, with iron hook.’ That fellow swore the lot was mine.","choices":["Hand over the chest","Match the hook to the bill"],"correct":1,"retry":"The bill lists one hook. The marked adze belongs to the boatwright."}
+       ],
+       "load": 7
+     },
+     {
+       "offer": "Ruth • You saved Bren’s tools. Some of his mother’s seed washed up here, still snug in its sacks. My apprentice Ottie paid Jory for the lot. Now he says the seed costs extra. Have a look at her bill, will you?",
+       "steps": [
+         {"site":"toll_pier_hull_scar","task":"Search the sacks at Willowbank’s scored willow. Watch for the Moss Jelly.","line":"A mouse has opened two sacks. One smells sour. Pale roots push through the seams of the other.","choices":["Take the sour sack","Rig a sling under the live sack"],"correct":1,"retry":"Roots mean the grain is still alive."},
+         {"site":"toll_pier_hull_north","task":"Spread the sprouting grain by the fore post near the mill.","line":"Ottie • Bren’s mother wraps her seed in a red sleeve. Careful now. Those little roots have grown right through the cloth.","choices":["Cut the cloth between roots","Pull out each root"],"retry":"Keep the roots whole. They’ll go into the ground with the cloth."},
+         {"site":"toll_pier_hull_rack","task":"Lay the red sleeve on Ruth’s cradle at Roundroot Lane.","line":"Ottie • Here’s my bill. Jory wrote ‘two sacks, full’ on the cloth. Funny how he forgot that last word.","choices":["Cut away the faded word","Keep the whole sleeve"],"correct":1,"retry":"Keep the word ‘full’ on the bill."},
+         {"site":"toll_pier_hull_buyer","task":"Find Jory between the inn and market and show him the sleeve.","line":"Jory • Two sacks is what I sold her. What she shakes out of them belongs to me. Let me see what I wrote.","choices":["Point to ‘full’","Give him the seed"],"retry":"Jory sold the contents with the sacks."}
+       ],
+       "load": 5
+     }
+   ],
+   "offer": {"site":"toll_pier_hull_buyer","task":"Choose where to spend Ottie’s refund.","line":"Jory • She can have her money back. It’ll rent a shed for a year. Ruth could take on another apprentice at the weir. Or we could get those families on Willowbank out from under their boats.","choices":["Weir workshop · Trade supplies","Willowbank shelter · Rest"]},
+   "plans": [
+     {
+       "sign": {"site":"toll_pier_hull_rack","task":"Meet Ottie at Ruth’s cradle to sign for the workshop or reconsider.","line":"Ottie • My first bench was an upturned bucket. This time there’ll be room for two. Jory will swap two flax for one iron, or two iron for one flax. Shall I sign?","choices":["Sign for the workshop","See the shelter instead"]},
+       "ready": "Ottie’s taking on a girl from the weir. I’ve sent my short apron over. Jory’s trading iron for flax both ways in Hearthvale.",
+       "coda": "Jory swaps two flax for one iron ore or two iron ore for one flax between the inn and market.",
+       "reunion": "Ottie’s new apprentice ran all the way down the towpath to show Mother her first peg. Mother’s put it on the mantel.",
+       "news": "Jory • Ottie’s sent me two bills for that workshop. I read both of them right to the end.",
+       "service": "toll_pier_hull_buyer"
+     },
+     {
+       "sign": {"site":"toll_pier_hull_wreck","task":"Meet Ottie by the split bow to sign for the shelter or reconsider.","line":"Ottie • Four families under one roof. We can fit you by the stove when you come through. I’ll stay at Ruth’s another year if you’re sure.","choices":["Sign for the shelter","See the workshop instead"]},
+       "ready": "They’ve got dry bunks now. Ottie says to stop by the split bow whenever you need a rest.",
+       "coda": "Rest the party by the split bow on northern Willowbank.",
+       "reunion": "A little boy from the shelter brought back the blanket I lent him. Wanted me to know he’s got a bed of his own.",
+       "news": "Jory • Four families. I used to pass that shed every morning. I thought they were fishermen.",
+       "service": "toll_pier_hull_wreck"
+     }
+   ],
+   "exchange": ["flax","iron"],
+   "cost": 2,
+   "missing": "Jory needs two of the same material.",
+   "rest": "Rest by the stove",
+   "hearth": "Ottie leaves a pair of dry socks by the stove for each traveller.",
+   "barge": "Work on the Lintel",
+   "leave": "Say goodbye",
+   "weights": [2,3,4],
+   "lift": "Balance the sling at %d stone.",
+   "balance": "Ottie • %d stone on the other end. Hang or lift a weight until both sides match. If we jerk the sling we’ll lose the lot.",
+   "hang": "Hang %d stone",
+   "remove": "Lift off %d stone",
+   "label": "Trade %d %s for 1 %s",
+   "exchangeNote": "Jory trades you one %s.",
+   "invite": "Ruth at Roundroot Lane in the Vale has news of the cargo we left behind. See her at level 3."
+ },
   "after":"toll_receipts","owner":"pier_builder",
   "trade":"Logging","cache":{"id":"plank","quantity":2},
   "bypass":"Logging · Read the grain instead",

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Willowbank · The other load
+
+Ruth offers Z01.27 after Grain or Iron at level 3. Recover the lost seed or tools, work the sling and compare the tag with Jory’s bill. Ottie can put her refund into a supply exchange or a public stove. Bren remembers the choice. [Browser proof](proofs/expedition-willow-CoJpEYIZ/willow.webp) covers the relocated ford ring, both facilities and a reunion. The workshop image moves the signed save to the bench for inspection. The fixtures for the dialog use the earlier route before the ring move. Both fresh routes passed again after moving three escort stops out of patrol range, taking 99.8 and 124.3 simulated seconds from acceptance to reunion with zero downs. Checked both lease states after reload. 360 individual briefs, 297 reserved regional assignments without briefs.
+
 ## December 28 · Den's rescue harness
 
 Three knocks on tin now offers one class-fitted chest piece. [Browser check](proofs/expedition-den-UMmekPD1/den.webp) shows the solo reward choices and the trio's equipped Heron harness. The longest gap between upgrades shrank from 519.7 to 304.6 simulated seconds solo and 450.6 to 249.6 for the trio. The harness lasted 729.7 and 619.1 seconds respectively. No changes to XP or currency. The solo hero still had eight empty slots, both companions thirteen each, so the equipment review remains open.

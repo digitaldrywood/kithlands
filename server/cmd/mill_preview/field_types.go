@@ -488,6 +488,7 @@ type fieldFrame struct {
 	Plumb          *plumbView       `json:"plumb,omitempty"`
 	Apiary         *apiaryView      `json:"apiary,omitempty"`
 	Nursery        *nurseryView     `json:"nursery,omitempty"`
+	Willowbank     string           `json:"willowbank,omitempty"`
 	WatchScreen    *watchScreen     `json:"watch_screen,omitempty"`
 	Utility        map[string]int   `json:"utility,omitempty"`
 	LessonActor    *lessonActor     `json:"lesson_actor,omitempty"`

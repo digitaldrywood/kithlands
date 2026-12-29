@@ -1746,6 +1746,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	f.surveyFilters(&frame)
 	f.recoveryFrame(&frame)
 	frame.WatchScreen = f.watchScreen()
+	if d := &f.secondToll.pier.barge.Bren; len(d.Plans) == 2 && f.done(d.Quest.ID) {
+		frame.Willowbank = d.Plans[f.brenPlan()].Sign.Site
+	}
 	frame.LessonActor = f.lessonActor()
 	frame.Guidance = frame.guidance()
 	f.preferTrackedSpeaker(&frame)

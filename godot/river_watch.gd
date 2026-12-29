@@ -7,6 +7,9 @@ const METAL := "3b4547"
 const ROPE := "d1ac77"
 var bounds := {}
 var _landings := {}
+var _leases := {}
+var _open_lease := ""
+var _lease_bounds := {}
 var _signs: Array[MeshInstance3D] = []
 var _pennants: Array[StandardMaterial3D] = []
 var _glass: StandardMaterial3D
@@ -369,10 +372,71 @@ func marker(site: Dictionary, wood: Material) -> Node3D:
 				var leaf := Vector3((i - 1) * .37, 1. + .019 * i, 0.)
 				c.slab(leaf, Vector3(.4, .02, .56), "f5ddac", .24 * (i - 1))
 				c.slab(leaf + Vector3(.06, .021, .14), Vector3(.096, .022, .092), "972e27", .24)
+	if site.id in ["toll_pier_hull_wreck", "toll_pier_hull_rack"]:
+		var shelter := MeshInstance3D.new()
+		shelter.mesh = _booth(site.id == "toll_pier_hull_wreck")
+		shelter.material_override = wood
+		shelter.visibility_range_end = 42.
+		shelter.hide()
+		piece.add_child(shelter)
+		_leases[site.id] = shelter
 	piece.mesh = c.finish()
 	piece.material_override = wood
 	bounds[site.id] = piece.transform * piece.get_aabb()
+	if _leases.has(site.id):
+		_lease_bounds[site.id] = bounds[site.id]
 	return piece
+
+
+func lease(site: String) -> void:
+	if site == _open_lease:
+		return
+	_open_lease = site
+	for key in _leases:
+		var booth: MeshInstance3D = _leases[key]
+		booth.visible = key == site
+		var extent: AABB = _lease_bounds[key]
+		if booth.visible:
+			extent = extent.merge(booth.get_parent().transform * booth.transform * booth.get_aabb())
+		bounds[key] = extent
+
+
+func _booth(rest: bool) -> ArrayMesh:
+	var c := Carving.new("willowbank")
+	var canvas := "377b79" if rest else "ad4e32"
+	for side in [-1., 1.]:
+		var post := Vector3(1.12 * side, 0., -.67)
+		c.beam(post, post + Vector3.UP * 2.29, .073, OAK)
+		c.beam(post + Vector3.UP * 1.8, post + Vector3(0., 2.07, .86), .052, EDGE)
+		c.beam(post + Vector3(0., 2.26, -.19), post + Vector3(0., 2.02, 1.38), .057, EDGE)
+		for y in [.15, 1.82, 2.19]:
+			c.beam(post + Vector3.UP * y, post + Vector3.UP * (y + .09), .086, ROPE)
+	for i in 9:
+		var x := (i - 4) * .289
+		var dye := canvas if i % 3 else "e6ca94"
+		c.slab(Vector3(x, 2.19, -.09), Vector3(1.62, .055, .29), dye, -PI / 2., -.155)
+		c.slab(Vector3(x, 2., .704), Vector3(.29, .171 + .046 * (i % 2), .042), dye)
+	if rest:
+		var stove := Vector3(-.78, 0., .12)
+		c.beam(stove, stove + Vector3.UP * .78, .31, METAL, .245, 10)
+		for y in [.09, .64, .79]:
+			c.beam(stove + Vector3.UP * y, stove + Vector3.UP * (y + .056), .329, "995535", .329, 10)
+		c.beam(stove + Vector3.UP * .8, stove + Vector3.UP * 2.83, .105, METAL)
+		c.beam(stove + Vector3.UP * 2.79, stove + Vector3.UP * 2.91, .211, METAL, .075)
+		c.slab(stove + Vector3(0., .41, .269), Vector3(.346, .27, .077), "f57729")
+		for bar in 4:
+			c.slab(stove + Vector3((bar - 1.5) * .088, .41, .314), Vector3(.034, .28, .035), METAL)
+		for row in 3:
+			c.slab(Vector3(.74, .18 + row * .32, -.29), Vector3(.64, .264, .54), [OAK, "945136", canvas][row])
+			c.slab(Vector3(.74, .18 + row * .32, -.29), Vector3(.13, .278, .561), ROPE)
+	else:
+		for row in 5:
+			c.slab(Vector3(0., 1.11 + .154 * row, -.632), Vector3(2.19, .145, .081), OAK)
+		for i in 4:
+			var grip := Vector3((i - 1.5) * .45, 1.24, -.538)
+			c.beam(grip, grip + Vector3.UP * .417, .036, EDGE)
+			c.slab(grip + Vector3.UP * .391, Vector3(.27, .132, .106), METAL, 0., -.14)
+	return c.finish()
 
 
 func _launch(wood: Material) -> MeshInstance3D:

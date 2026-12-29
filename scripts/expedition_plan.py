@@ -66,6 +66,7 @@ def briefs():
     extras = {'winter_handrail': data('rime_line')['quest'], 'salt_cradle': data('salt_dive')['cradle']['quest']}
     shoals = {job["quest"]["id"]: job["quest"] for job in data("shoals")["jobs"]}
     extras.update(shoals)
+    extras["bren_share"] = data("barge")["bren"]["quest"]
     extras["kiln_measure"] = data("kiln_order")["measure"]["quest"]
     extras["salt_press"] = data("salt_sound")["press"]["quest"]
     trials = {
@@ -80,7 +81,7 @@ def briefs():
             regions[code] = label.removeprefix(code + " ")
         elif re.fullmatch(r"Z[0-9]{2}[.][0-9]{2}", code):
             region, seat = code.split(".")
-            require(region in regions and 1 <= int(seat) <= {"Z02": 27, "Z03": 48, "Z04": 27}.get(region, 26), f"Invalid regional seat {code}")
+            require(region in regions and 1 <= int(seat) <= {"Z01": 27, "Z02": 27, "Z03": 48, "Z04": 27}.get(region, 26), f"Invalid regional seat {code}")
             gate, objective, reward = cells
             if region in ("Z05", "Z06"):
                 quest = trials.pop(code, None)
@@ -105,7 +106,7 @@ def main():
         ("H", 9, [f"{i:02d}" for i in range(1, 11)]),
         ("CL", 12, "12345"),
         ("TR", 13, "ABC"),
-        ("Z", 1, [f"{i:02d}" for i in range(1, 27)]),
+        ("Z", 1, [f"{i:02d}" for i in range(1, 28)]),
     ]:
         expected.update(f"{key}{i:02d}.{s}" for i in range(1, count + 1) for s in suffixes)
     expected.update(f"Z02.{i:02d}" for i in range(1, 28))

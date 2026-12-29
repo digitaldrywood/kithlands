@@ -14,6 +14,7 @@ const (
 )
 
 type bargeDef struct {
+	Bren                                                brenDef
 	Jobs                                                []riverJob
 	After, Owner, Trade, Invite, Bypass, Look, Identify string
 	West, East                                          point
@@ -71,7 +72,7 @@ func (f *fieldSession) checkBarge() error {
 			}
 		}
 	}
-	return nil
+	return f.checkBren()
 }
 
 func (f *fieldSession) bargeStage() int {
@@ -89,6 +90,7 @@ func (f *fieldSession) bargeStage() int {
 
 func (f *fieldSession) appendBarge(book []questDef) []questDef {
 	d := &f.secondToll.pier.barge
+	book = f.appendBren(book)
 	if !f.done(d.After) {
 		return book
 	}
@@ -124,7 +126,11 @@ func (f *fieldSession) bargeActivity(id string) (*riverJob, int) {
 
 func (f *fieldSession) bargeCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.pier.barge
-	if j, n := f.bargeActivity(site.ID); j != nil {
+	j, n := f.bargeActivity(site.ID)
+	if f.brenCard(site.ID, c, add, j != nil) {
+		return c
+	}
+	if j != nil {
 		s := j.Steps[n]
 		c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
 		key := fmt.Sprintf("%s:%d", j.Quest.ID, n)
@@ -169,6 +175,10 @@ func (f *fieldSession) bargeCard(site fieldSite, c *councilCard, add func(string
 
 func (f *fieldSession) bargeReply(site, verb string) {
 	d := &f.secondToll.pier.barge
+	if strings.HasPrefix(verb, "bren:") {
+		f.brenReply(site, verb)
+		return
+	}
 	switch verb {
 	case "out", "back":
 		f.detourHost = ""
