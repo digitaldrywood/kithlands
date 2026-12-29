@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Beck's rescue chair
+
+Return to the Keel cradle after the rescue and use unreserved iron and sunfibre to turn the chair's yew into one companion weapon. In the [browser](proofs/expedition-yew-zRvNfEop/yew.webp) the choice offered Rook a Starfall branch or Mira a Linden crook. I chose Mira, opened Bags and equipped it, then verified her two-piece bonus. A separate earned route equipped Rook for 433.2 seconds and took 1,084.9 simulated seconds in total. No extra XP or coin for this detour.
+
 ## December 28 · Two optional patrol fights
 
 Private copies offer paired enemies after the reflector and tiller jobs. [Browser play](proofs/expedition-muster-8UY1fPTD/paired.webp) used Bulwark, Daze and attacks, then clicked the bodies. The Yard receipt showed five gold and two Barley Lane suppers. The Drydock window showed two sage compresses. The final message now reads the item name from inventory data. In TestEarnedMuster manual dodging raised minimum HP from 71% to 83% at the Yard and 59% to 73% at the Dock. Each passive run lost the tank but the remaining two still won. The four ordinary circuits passed again. This leaves room to improve party difficulty.

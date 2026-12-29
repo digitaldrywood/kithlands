@@ -41,6 +41,9 @@ func pilotShoals(p *pilgrimage, dir string, side int) {
 }
 
 func pilotShoalLeads(p *pilgrimage, dir string, side int, leads map[string]int) {
+	pilotShoalCrew(p, dir, side, leads, "")
+}
+func pilotShoalCrew(p *pilgrimage, dir string, side int, leads map[string]int, yew string) {
 	c := p.campaign
 	d := c.f.secondToll.shoals
 	if len(d.Jobs) == 0 {
@@ -166,6 +169,9 @@ func pilotShoalLeads(p *pilgrimage, dir string, side int, leads map[string]int) 
 			c.fail("not paid")
 		}
 		trialCheckpoint(p, dir)
+		if q.ID == "shoal_tow" && yew != "" {
+			pilotYew(p, dir, yew)
+		}
 		c.t.Logf("Tidal %s XP %d L%d at %.1fs", q.ID, c.f.Progress.XP, c.v.Level, c.f.Elapsed)
 	}
 	pierChoice(c, shoalCoast, ":cross")

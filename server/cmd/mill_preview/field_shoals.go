@@ -25,6 +25,7 @@ const (
 )
 
 type tidalShoals struct {
+	Yew       rescueYew
 	Muster    patrolMuster
 	Lightship lightshipDef
 	Inquiry   shoalInquiry
@@ -154,6 +155,9 @@ func (f *fieldSession) checkShoals() error {
 		if f.material(item).ID == "" {
 			return fmt.Errorf("missing shore stores %s", item)
 		}
+	}
+	if err := f.checkRescueYew(); err != nil {
+		return err
 	}
 	if err := f.checkInquiry(); err != nil {
 		return err
@@ -455,6 +459,12 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		}
 		return c
 	}
+	if f.yewAvailable(site.ID) {
+		if f.detourHost != site.ID {
+			return c
+		}
+		return f.yewCard(c, add)
+	}
 	dest, label := f.shoalCrossing(site.ID)
 	switch {
 	case label == "":
@@ -483,6 +493,10 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 
 func (f *fieldSession) shoalReply(site, verb string) {
 	f.detourHost = ""
+	if strings.HasPrefix(verb, "bind:") {
+		f.bindYew(site, verb)
+		return
+	}
 	if site == lightFerry && strings.HasPrefix(verb, "watch:") {
 		f.quayReply(verb)
 		return
