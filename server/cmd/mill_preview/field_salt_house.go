@@ -11,6 +11,8 @@ import (
 const housePrefix = "toll_pier_house_"
 
 type saltHouse struct {
+	stores saltStores
+
 	Jobs                                    []riverJob
 	Marks, Trails, Signs, Lanes, Passages   []string
 	Fuel                                    int
@@ -41,10 +43,16 @@ func (f *fieldSession) initSaltHouse(dir string) error {
 		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
 		prev = q.ID
 	}
-	return f.mergeRealms(realmLayer{"salthouse", b})
+	if err := f.mergeRealms(realmLayer{"salthouse", b}); err != nil {
+		return err
+	}
+	return f.initSaltStores(dir)
 }
 
 func (f *fieldSession) checkSaltHouse() error {
+	if err := f.checkSaltStores(); err != nil {
+		return err
+	}
 	d := &f.secondToll.house
 	for i, loc := range d.Lanes {
 		if f.place(housePrefix+loc).Kind != "toll" || d.Passages[i] == "" || d.Signs[i] == "" || d.Marks[i] == "" || d.Trails[i] == "" {
@@ -104,7 +112,7 @@ func (f *fieldSession) houseBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return book
+	return f.storeBook(book)
 }
 
 func (f *fieldSession) houseJob(site string) (*riverJob, int, riverStep) {
@@ -121,6 +129,9 @@ func (f *fieldSession) houseJob(site string) (*riverJob, int, riverStep) {
 
 func (f *fieldSession) houseCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.house
+	if f.storeCard(site, c, add) {
+		return c
+	}
 	if dest, label := f.housePassage(site.ID); dest != "" {
 		c.Quest, c.Question, c.Clue = d.Jobs[4].Quest.Name, site.Name, d.Signs[f.Marks[houseShift]-1]
 		add("ride", label)
@@ -146,6 +157,10 @@ func (f *fieldSession) houseCard(site fieldSite, c *councilCard, add func(string
 }
 
 func (f *fieldSession) houseReply(site, verb string) {
+	if strings.HasPrefix(verb, "stores:") {
+		f.storeReply(site, verb)
+		return
+	}
 	if verb == "ride" {
 		if dest, _ := f.housePassage(site); dest != "" {
 			f.detourHost = ""
@@ -241,6 +256,9 @@ func (f *fieldSession) houseKill(id string) {
 		return
 	}
 	d := &f.secondToll.house
+	if id == d.stores.Guard && f.Marks["accepted:"+storeQuest] > 0 && !f.done(storeQuest) && f.Marks["cleared:"+id] == 0 {
+		f.questItem("cleared:"+id, 1)
+	}
 	for _, j := range d.Jobs {
 		q := j.Quest
 		if d.Enemies[q.ID] == id && f.Marks["accepted:"+q.ID] > 0 && !f.done(q.ID) && f.Marks["cleared:"+id] == 0 {

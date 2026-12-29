@@ -1,0 +1,66 @@
+{
+ "saltstores":"wild",
+ "areas":[
+  {"id":"salt_stores_0","name":"Washed strand","x":-93,"z":694,"w":21,"d":21,"kind":"clearing","district":"reach","wild":true},
+  {"id":"salt_stores_1","name":"Breakwater","x":-94,"z":674,"w":5,"d":23,"kind":"road","district":"reach","wild":true},
+  {"id":"salt_stores_2","name":"Cooper’s wreck","x":-94,"z":658,"w":18,"d":15,"kind":"clearing","district":"reach","wild":true}
+ ],
+ "blocks":[],
+ "sites":[
+  {"id":"toll_pier_house_bag2","kind":"toll","name":"Flour · 2 measures","prop":"Planks","x":-100,"z":698,"wild":true},
+  {"id":"toll_pier_house_bag3","kind":"toll","name":"Flour · 3 measures","prop":"Planks","x":-94,"z":698,"wild":true},
+  {"id":"toll_pier_house_bag4","kind":"toll","name":"Flour · 4 measures","prop":"Planks","x":-86,"z":698,"wild":true},
+  {"id":"toll_pier_house_jug2","kind":"toll","name":"Water · 2 measures","prop":"Planks","x":-100,"z":685,"wild":true},
+  {"id":"toll_pier_house_jug3","kind":"toll","name":"Water · 3 measures","prop":"Planks","x":-94,"z":685,"wild":true},
+  {"id":"toll_pier_house_jug4","kind":"toll","name":"Water · 4 measures","prop":"Planks","x":-86,"z":685,"wild":true},
+  {"id":"toll_pier_house_cart","kind":"toll","name":"The cooper’s handcart","prop":"Planks","x":-94,"z":658,"wild":true},
+  {"id":"toll_pier_house_bin","kind":"toll","name":"Dory’s night locker","prop":"Planks","x":-92,"z":722,"wild":true}
+ ],
+ "patrols":[
+  {"id":"hook_raker","kind":"wolf","name":"Breakwater scavenger","livery":"ac6943","x":-95,"z":658,"to_x":-91,"to_z":659,"level":13,"bonusHP":283,
+   "opener":{"name":"Sailcloth snare","warning":"Leave the torn sail. If caught, sidestep the snap.","windup":2.2,"radius":2.6,"reach":7,"travel":0.45,"recovery":1.7,"followOnBlock":true},
+   "followUp":{"name":"Snap at the heels","warning":"Dodge the second bite.","windup":1.9,"radius":2,"impact":4}}
+ ],
+ "stores":{
+  "quest":{"id":"salt_stores","npc":"salt_netkeeper","level":13,"name":"The Other Landing","icon":"bag","xp":167,"gold":16,
+   "description":"Maud • Dory sent a boy down here for supper. Same lad I used to leave a bowl for. He handed it straight to his little sister. The night boat feeds its own landing. Who’s feeding the other one?",
+   "returnNote":"Take the tally to Maud on Chain Walk.","benefit":"One daily share at Dory’s night locker."},
+  "guard":"hook_raker",
+  "cart":"toll_pier_house_cart",
+  "locker":"toll_pier_house_bin",
+  "runs":[
+   {"site":"toll_pier_house_pyre","flour":5,"water":7,"task":"Ask the south lighters what they need","need":"Dory’s sister hands you the last of her tea. “That’s rain off the lamp glass. The boat went north with the families. We’ve plenty to bake with, but nothing clean to drink.”","return":"The lighters fill their cups before the bread goes into the oven.","deliver":"Carry the slings to the south brazier"},
+   {"site":"toll_pier_house_loft","flour":7,"water":5,"task":"Ask the loft families what they need","need":"There’s water dripping off a line of shirts. “You can drink from the pump,” says the boy, “but we’ve scraped the flour tin clean. The ferry’s down keeping the lamp lit.”","return":"The boy brings you the first loaf and carries the next one upstairs himself.","deliver":"Carry the slings to the north loft"}
+  ],
+  "lots":[
+   {"site":"toll_pier_house_bag2","weight":2},{"site":"toll_pier_house_bag3","weight":3},{"site":"toll_pier_house_bag4","weight":4},
+   {"site":"toll_pier_house_jug2","weight":2,"water":true},{"site":"toll_pier_house_jug3","weight":3,"water":true},{"site":"toll_pier_house_jug4","weight":4,"water":true}
+  ],
+  "inspect":"Take the landing’s order",
+  "instructions":"North of the loft, sacks lie on the near row and jugs on the far row. Pack one of each per sling. Each side must weigh six. Or defeat the scavenger farther north for a loaded cart.",
+  "request":"Order · %d flour and %d water",
+  "status":"Left %d/6 · Right %d/6 · Flour %d/%d · Water %d/%d",
+  "track":"Slings %d + %d · Flour %d/%d · Water %d/%d",
+  "loading":"Six per sling or fight north for the cart",
+  "rule":"One sack and one jug per side. Lift up a packed lot to remove it. Each row weighs 2, 3 and 4 from west to east.",
+  "hands":["Load on left","Load on right"],
+  "unload":["Lift off left","Lift off right"],
+  "undo":"Undo last load",
+  "wrong":"Each sling needs one sack and one jug weighing exactly six together. Move a lot or undo the last load.",
+  "mismatch":"The slings balance, but the amounts don’t match the order. Lift off a lot to try again.",
+  "danger":"Clear the scavenger from the wreck before taking the cart.",
+  "safe":"Back to the strand",
+  "loaded":"The cart has room for both lots. The cooper’s dry stores will keep.",
+  "fetch":"Fill the order from the cart",
+  "give":"Leave the order with the night watch",
+  "choose":"Choose a daily share at Dory’s locker",
+  "line":"Dory taps the chalk marks on the lid. “There’s room left on the return trip for one extra share a day. Shall I save you a parcel of bread or a flask of water?”",
+  "shares":[
+   {"item":"ration","choose":"Reserve one trail ration each dawn","take":"Take today’s trail ration","finish":"Dory sent word. Your bread’s in the locker behind her. She’s marked the bag with a star, same as your boots."},
+   {"item":"water","choose":"Reserve one spring water each dawn","take":"Take today’s spring water","finish":"Dory sent word. Your flask’s in the locker behind her. Tie a bit of wool round it or it’ll knock against the glass."}
+  ],
+  "bulk":"For bundles, visit the Court larder at Dry Court.",
+  "empty":"Today’s share is gone. Return at dawn.",
+  "leave":"Leave the locker shut"
+ }
+}

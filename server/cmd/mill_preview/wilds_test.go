@@ -83,7 +83,7 @@ func wildRoadSites(t *testing.T, f *fieldSession) map[string]string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"wilderness", "crossing", "sunwash", "pier_supply", "hind", "reed_crown", "orchard_return", "garden_return", "lodge_return", "pines_return", "salt_reach", "salt_arrival", "salt_dive", "salt_house", "tide_return", "gallery_return", "stag", "floe", "salt_works", "fen_return", "cloister_return", "ballad", "salt_sound", "salt_mint", "springhead", "glasscase", "seedbed", "shelter", "coal_arrival", "coal_spill", "coal_meadow", "coal_yard", "objection", "relief", "thrush", "rime_line"} {
+	for _, name := range []string{"wilderness", "crossing", "sunwash", "pier_supply", "hind", "reed_crown", "orchard_return", "garden_return", "lodge_return", "pines_return", "salt_reach", "salt_arrival", "salt_dive", "salt_house", "salt_stores", "tide_return", "gallery_return", "stag", "floe", "salt_works", "fen_return", "cloister_return", "ballad", "salt_sound", "salt_mint", "springhead", "glasscase", "seedbed", "shelter", "coal_arrival", "coal_spill", "coal_meadow", "coal_yard", "objection", "relief", "thrush", "rime_line", "oven", "roost_exchange", "gallery_stubs", "tide_beacon"} {
 		files = append(files, filepath.Join(fieldShared, "field_"+name+".json"))
 	}
 	expected := map[string]string{}

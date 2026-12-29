@@ -11,7 +11,41 @@ static func place(land, site: Dictionary) -> void:
 	var at := Vector3(site.x, 0., site.z)
 	at.y = land.footing.height(at)
 	var c := Carving.new(site.id)
-	match site.id.trim_prefix("toll_pier_house_"):
+	var key: String = site.id.trim_prefix("toll_pier_house_")
+	match key:
+		"bag2", "bag3", "bag4", "jug2", "jug3", "jug4":
+			var count := int(key.right(1))
+			var width := count * .64
+			for j in 4:
+				c.slab(Vector3(0., .16, -.91 + .21 * j), Vector3(width + .21, .14, .2), WOOD)
+			for x in [-.35, .35]:
+				c.slab(Vector3(width * x, .06, -.59), Vector3(.13, .16, 1.), Salt.TIMBER)
+			for i in count:
+				_store(c, Vector3((i - .5 * (count - 1)) * .64, .23, -.6), key.begins_with("jug"))
+		"cart", "bin":
+			var cart := key == "cart"
+			var shelf := .68 if cart else .37
+			for i in 7:
+				c.slab(Vector3(0., shelf - .08, -1.34 + .24 * i), Vector3(1.56, .16, .23), WOOD)
+			for x in [-.76, .76]:
+				for z in [-1.38, .14]:
+					c.slab(Vector3(x, shelf + .12, z), Vector3(.1, .78, .1), Salt.TIMBER)
+				for i in 2:
+					c.slab(Vector3(x, shelf + .07 + i * .19, -.62), Vector3(.09, .15, 1.61), WOOD)
+				if cart:
+					c.beam(Vector3(x, shelf - .13, -.91), Vector3(x, .79, 1.76), .063, WOOD)
+					var hub := Vector3(x * 1.22, .52, -.62)
+					c.beam(hub - Vector3.RIGHT * .12, hub + Vector3.RIGHT * .12, .114, Salt.BRASS)
+					for i in 14:
+						var rim := Vector3.UP.rotated(Vector3.RIGHT, TAU * i / 14.) * .48
+						c.beam(hub + rim, hub + rim.rotated(Vector3.RIGHT, TAU / 14.), .052, IRON)
+						if i % 2 == 0:
+							c.beam(hub, hub + rim, .035, WOOD)
+				else:
+					c.beam(Vector3(x, 0., -1.26), Vector3(x, 1.89, -1.26), .088, Salt.TIMBER)
+					c.slab(Vector3(x * .69, 1.87, -.66), Vector3(1.16, .12, 2.1), CLOTH[1], 0., -x * .43)
+				for z in [-.97, -.28]:
+					_store(c, Vector3(x * .44, shelf, z), x > 0.)
 		"wash":
 			for i in 3:
 				var p := Vector3(-.82 + i * .64, .03, -.72 if i != 1 else -.18)
@@ -105,3 +139,21 @@ static func place(land, site: Dictionary) -> void:
 		_:
 			return
 	Salt.add(land, c, at)
+
+
+static func _store(c: Carving, p: Vector3, jug: bool) -> void:
+	var shade := "418794" if jug else "cda46a"
+	c.beam(p, p + Vector3.UP * .24, .208, shade, .282, 11)
+	c.beam(p + Vector3.UP * .24, p + Vector3.UP * .49, .282, shade, .256, 11)
+	c.beam(p + Vector3.UP * .49, p + Vector3.UP * .64, .256, shade, .09, 11)
+	c.beam(p + Vector3.UP * .64, p + Vector3.UP * .69, .11, Salt.BRASS, -1., 10)
+	if jug:
+		c.beam(p + Vector3.UP * .69, p + Vector3.UP * .81, .087, shade, .13)
+		c.beam(p + Vector3.UP * .81, p + Vector3.UP * .86, .079, WOOD)
+		for side in [-1., 1.]:
+			var grip := p + Vector3(side * .31, .61, 0.)
+			c.beam(p + Vector3.UP * .73, grip, .034, shade)
+			c.beam(grip, p + Vector3(side * .22, .4, 0.), .034, shade)
+	else:
+		c.beam(p + Vector3.UP * .69, p + Vector3.UP * .8, .093, shade, .185)
+		c.beam(p + Vector3.UP * .31, p + Vector3.UP * .4, .286, CLOTH[0], .274, 11)

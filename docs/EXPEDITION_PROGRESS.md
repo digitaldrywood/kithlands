@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Saltglass Reach · The Other Landing
+
+After the Lanternhook crossing, Maud asks about the landing the boat passed over. [Pack flour and water or fight for the handcart](proofs/expedition-sling-ZyPYnRiz/stores.webp). The solo scripted route took 94.7 seconds with the slings or 118.2 with the cart, one fight and a 59% health floor. The trio took 173.5 or 176.6 seconds with two or three fights. Each order allows undo, rejects a balanced load with the wrong contents and leaves a daily share at Dory’s locker. There are 409 briefs, including 211 shared assignments. The earlier full run ended with three failures. Focused replays now pass HeritageCounter, SaltNight and WildRoads, including the four omitted homeland site files and the new beach. The replacement full run is pending.
+
 ## December 28 · Herbalism · A penny gone cold
 
 At level 12 with Herbalism 2, solve Tess’s sample test and learn Coldpenny salve. It blocks the next curse for five minutes, with the blow still landing. In two 17.9-second scripted Seal cutter fights the first impact left 68 HP both times. Curse duration went from 11.9 seconds to zero, minimum health rose from 12% to 17%, and a healer kept eight mana for the next curse. [Browser checks](proofs/expedition-coldpenny-vPDnOaNl/salve.webp) show the test, crafting at the bench, consumption of both materials and the timed coating. Verified a wrong sample, reload, matching forecasts, party handoff and expiry.
