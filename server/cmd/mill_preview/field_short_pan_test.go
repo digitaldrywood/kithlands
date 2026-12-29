@@ -100,17 +100,43 @@ func pilotShortPan(p *pilgrimage, plan int) {
 	}
 	c.t.Logf("pan route %d earned in %.1fs", plan, c.f.Elapsed-start)
 	p.checkpoint("Cubb’s wages")
-	c.visit("smith")
-	t, _ := c.f.gearPlan(fieldItem{}, d.Plans[plan].Action, "forge")
-	if t.Gold != []int{4, 6}[plan] {
-		c.fail(fmt.Sprintf("wrong price after reload %v", t))
-	}
+	pilotPanPurchase(p, plan)
 	c.visit("camp")
 	c.turn("story:visit:sol")
 	c.visit(c.f.assay.Host)
 	if c.v.Council == nil || !strings.Contains(c.v.Council.Clue, d.Plans[plan].News) {
 		c.fail("no word from Cubb")
 	}
+}
+
+func pilotPanPurchase(p *pilgrimage, plan int) {
+	p.t.Helper()
+	p.route("camp", "trade:learn:Mining")
+	node, site, action := "mill_iron", "smith", "upgrade"
+	if plan == 1 {
+		p.turn("trade:learn:Enchanting")
+		node, site, action = "barrow", "bench", "socket"
+	}
+	p.visit(node)
+	for range 24 {
+		if p.f.gathering == "" {
+			break
+		}
+		p.turn("")
+	}
+	p.visit(site)
+	gear := p.f.Equipment[0]
+	bill, blocked := p.f.quote(gear, action, p.v.Station, false)
+	cost := []int{4, 6}[plan]
+	if blocked != "" || !strings.Contains(bill, fmt.Sprintf("%dg", cost)) {
+		p.t.Fatalf("wrong price after reload %s %s", bill, blocked)
+	}
+	gold := p.f.Gold
+	p.turn(action + ":" + gear.ID)
+	if gold-p.f.Gold != cost {
+		p.t.Fatalf("charged %d for %s: %s", gold-p.f.Gold, bill, p.f.Progress.Message)
+	}
+	p.t.Logf("paid %d for %s using earned materials at %.1fs", cost, bill, p.f.Elapsed)
 }
 
 func TestShortPanPrice(t *testing.T) {
