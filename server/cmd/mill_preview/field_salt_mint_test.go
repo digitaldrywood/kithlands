@@ -417,6 +417,37 @@ func TestSaltMintAtBowTax(t *testing.T) {
 	}
 }
 
+func TestSaltMintReturningSeizer(t *testing.T) {
+	f := mintPilot(t, false).f
+	jobs := f.secondToll.mint.Jobs
+	for _, j := range jobs[:2] {
+		f.questItem("done:"+j.Quest.ID, 1)
+	}
+	q, site := jobs[2].Quest, jobs[2].Steps[0].Site
+	f.questItem("accepted:"+q.ID, 1)
+	f.warp(f.place(site).point)
+	guard := f.foe(mintSeizer)
+	guard.disengage()
+	guard.X += 10
+	use(t, f, site)
+	reply := "reply:toll:" + site + ":0:0"
+	f.reply(reply)
+	if !guard.Returning || f.progress(q) != 0 || f.Marks["mint:roll"] != 0 {
+		t.Fatal("lifted the wax before defeating the returning seizer")
+	}
+	guard.Returning = false
+	f.hit(guard, tank, guard.MaxHP, "link")
+	if f.Marks["mint:roll"] == 0 {
+		t.Fatal("defeating the seizer did not award the roll")
+	}
+	f.revivePatrol(mintSeizer)
+	f.foe(mintSeizer).disengage()
+	f.reply(reply)
+	if f.progress(q) != 1 {
+		t.Fatal("returning seizer blocked a previously earned roll")
+	}
+}
+
 func TestSaltMintRake(t *testing.T) {
 	f := mintPilot(t, true).f
 	i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == mintSeizer })

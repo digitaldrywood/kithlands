@@ -277,7 +277,7 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 	j := d.Jobs[i]
 	s := f.mintStep(i, n)
 	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
-	if i == 2 && n == 0 && f.Marks["mint:roll"] == 0 && f.foe(mintSeizer) != nil {
+	if i == 2 && n == 0 && f.Marks["mint:roll"] == 0 && f.saltGuardAlive(mintSeizer) {
 		c.Clue = s.Task
 		add("leave", d.Leave)
 		return c

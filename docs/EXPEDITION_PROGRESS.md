@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Flooded Mint · keep the pay seizer on duty
+
+The mounted retreat problem also allowed a level 14 solo hero to lift the wax with the seizer at 588/588 HP. The repeat with identical movement now leaves the wax in place. TestSaltMintReturningSeizer covered the returning guard and previous credit. The combined Mint, Lanternhook, Sound and beacon moth checks passed. The browser candidate passed arrival and reload in Chromium, with 181 frames sampled per pass and p95 frame times of 28.5 and 27.9 ms. These were arrival samples, outside combat.
+
 ## December 29 · TR06 · A shoulder to the rope
 
 Ned’s level 10 follow-up teaches a [fitted shoulder harness](proofs/expedition-haul-jyQP1mde/harness.webp). Spend pitch on permanent shoulders or temporary armor for the party. TestPilotTowpath took 220.8 simulated seconds on a fresh earned Chain save. The level 10 Seal cutter fight took 22.6 seconds in each branch. Remaining HP was 52 with neither craft, 54 with Resin coat and 58 with the harness. The ingredient route spent six gold and used the same timber and pitch. TestTowpathFits checked 38 legal starts. TestTowpathCoating checked three recipients and expiry after reload. The first integrated replay lost its temporary fixture during a sparse checkout change. Regenerated the save from play and reran both the tailoring and leatherworking paths successfully.

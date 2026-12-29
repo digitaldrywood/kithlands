@@ -243,14 +243,19 @@ func (f *fieldSession) houseGuard(q questDef, n int) string {
 		return ""
 	}
 	id := f.secondToll.house.Enemies[q.ID]
-	if id != "" && f.Marks["cleared:"+id] == 0 {
-		for i := range f.Foes {
-			if e := &f.Foes[i]; e.ID == id && e.HP > 0 {
-				return id
-			}
-		}
+	if id != "" && f.Marks["cleared:"+id] == 0 && f.saltGuardAlive(id) {
+		return id
 	}
 	return ""
+}
+
+func (f *fieldSession) saltGuardAlive(id string) bool {
+	for i := range f.Foes {
+		if e := &f.Foes[i]; e.ID == id {
+			return e.HP > 0
+		}
+	}
+	return false
 }
 
 func (f *fieldSession) houseKill(id string) {
