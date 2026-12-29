@@ -50,6 +50,8 @@ Take the launch at Saffron Quay to [Saltglass Reach](docs/proofs/expedition-salt
 
 In **Honey in the lantern**, hunt on the reef or guide [the beacon moth](docs/proofs/expedition-beacon-F0VAcMGC/flight.webp) east from Moon Gate. Step into each gold ring, then use the sighting eye. The castaway box lets you keep the honey. The capstan gives you an earlier warning when the Bow Tax attacks.
 
+In **Who eats on a day off**, restore both injured workers to the roll. Before signing, you can [challenge one bill](docs/proofs/expedition-bills-duawZXAg/appeals.webp). Check the fish barrels to bring a meal down from 10 to 7 gold or the laundry tags to bring a compress down from 6 to 4. The workers’ table keeps the new price. Signing immediately leaves both prices unchanged.
+
 In **Half a biscuit**, take the [towline at the castaway box](docs/proofs/expedition-cove-mIEPB7L9/rescue.webp). Stay on the road and walk sideways until Otta’s hatch clears the broken spar. West saves the galley food. East saves bait you can use in the Press Yard. Walk north to haul her in. If the rope goes slack, walk back into the gold ring to pick it up.
 
 At night or in a storm, the box offers a [second line](docs/proofs/expedition-rescue-AR0Y714y/signal.webp). Leave your ration and water in the box to use as a weight. The light draws Hookhand Dall to the east capstan. Beat him to bring both sacks ashore, or cut the line at the box to save one. You lose the parcel either way.

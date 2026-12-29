@@ -145,3 +145,45 @@ func TestSaltWorksTerms(t *testing.T) {
 		t.Fatal("wrong reed exchange")
 	}
 }
+
+func TestSaltWorksAppeal(t *testing.T) {
+	for i := range 2 {
+		t.Run(fmt.Sprint(i), func(t *testing.T) {
+			f := fresh(t)
+			f.openSchool()
+			f.awardXP(f.rules.Levels[12] - f.Progress.XP)
+			f.rest(&f.Progress)
+			d := f.secondToll.works
+			for _, j := range d.Jobs[:3] {
+				f.questItem("done:"+j.Quest.ID, 1)
+			}
+			f.warp(f.place("salt_ren").point)
+			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100}
+			p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "appeal.json")}
+			j, a := d.Jobs[3], d.Accounts[i]
+			c.acceptQuest(worksEnd)
+			pierChoice(c, j.Steps[0].Site, ":0:0")
+			pierChoice(c, worksTable, fmt.Sprintf(":appeal%d", i))
+			p.checkpoint("One bill under appeal")
+			p.saltDirection(worksEnd, a.Step.Site, true, false)
+			pierChoice(c, a.Step.Site, fmt.Sprintf(":1:%d", 1-a.Step.Correct))
+			if c.f.Marks[worksProven] != 0 || c.f.progress(j.Quest) != 1 {
+				c.fail("unproven price change")
+			}
+			pierChoice(c, a.Step.Site, fmt.Sprintf(":1:%d", a.Step.Correct))
+			p.checkpoint("Evidence for the crew")
+			p.saltDirection(worksEnd, worksTable, true, false)
+			pierChoice(c, worksTable, ":1:0")
+			c.visit(j.Quest.NPC)
+			c.claim(worksEnd)
+			p.checkpoint("Price agreed")
+			gold := c.f.Gold
+			item := d.Shares[i].Reward
+			before := c.f.count(item)
+			pierChoice(c, worksTable, fmt.Sprintf(":pay%d", i))
+			if c.f.Gold != gold-a.Price || c.f.count(item) != before+1 || c.f.tablePrice(1-i) != d.Shares[1-i].Price {
+				c.fail("incorrect crew price")
+			}
+		})
+	}
+}

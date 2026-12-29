@@ -28,7 +28,15 @@
   ],
   "withdraw":"Leave it for now",
   "payment":"Trade one %s for %s",
-  "market":"A silver pike buys a hot meal. One night reed buys a compress. A meal costs 10 gold and a compress costs 6. Keep anything you’ve promised for another job.",
+  "accounts":[
+    {"offer":"Check the fish bill · meals 7 gold","price":7,
+     "step":{"site":"toll_pier_works_rack","task":"Check the fish bill at the ice rack northwest of Ren.","line":"Six barrels came in today. Two more still carry yesterday’s paid stamp. Today’s bill lists eight barrels.","choices":["Dispute two barrels","Dispute all eight"],"retry":"The six empty barrels fed the crew. Which fish did they pay for twice?"},
+     "receipt":"Ren • He charged for those two again this morning. That’ll cover the difference on every plate we serve."},
+    {"offer":"Check the linen bill · wraps 4 gold","price":4,
+     "step":{"site":"toll_pier_works_shutter","task":"Read the laundry tags at the mirror shutter south of the Sun House.","line":"A laundry tag hangs from each bundle. Red means a fresh roll. Blue means the crew washed its own linen. The bill charges full price for both.","choices":["Strike the red rolls","Strike the blue rolls"],"correct":1,"retry":"Which rolls did the crew already own?"},
+     "receipt":"Ren • I stitched the blue tags on myself. We’ll put that money back in the dressing tin."}
+  ],
+  "market":"A silver pike buys a hot meal. One night reed buys a compress. Meals cost %d gold and compresses cost %d. Keep anything you’ve promised for another job.",
   "purchase":"Pay %d gold for %s",
   "shares":[{"item":"pike","reward":"midsummer_pike","price":10},{"item":"reed","reward":"sage_wrap","price":6}],
   "jobs":[
@@ -61,6 +69,6 @@
       "readyLine":"She’ll insist on stirring with her good hand. The crew kept a place for you, too. Bring a pike or a reed to the table and they’ll trade.","returnNote":"Bring the corrected roll to Ren.","benefit":"Open the workers’ table. Buy a hot meal or a compress with goods or coin."},
       "steps":[
         {"site":"toll_pier_works_hoist","task":"Read the hoist terms east of Ren, just north of the junction.","line":"The old rule reads ‘One parcel for each hand hurt at the pans, until fit for work.’ Six hands worked today. Two are on the injury roll.","choices":["Send down eight","Send down six"],"retry":"Count the injured with the workers."},
-        {"site":"toll_pier_works_table","task":"Set an extra place at the workers’ table.","line":"Two empty places face the stair. The injured crew can reach them without climbing over the bench.","choices":["Put both names back on the roll"]}]}
+        {"site":"toll_pier_works_table","task":"Set an extra place at the workers’ table.","line":"Both names fit on the roll. The crew can also appeal one charge before the keeper closes his books. Check a bill to lower that price for good, or sign now.","choices":["Put both names back on the roll"]}]}
   ]
 }

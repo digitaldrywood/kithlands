@@ -13,18 +13,27 @@ const (
 	worksPrefix = "toll_pier_works_"
 	worksTable  = worksPrefix + "table"
 	worksEnd    = "salt_shares"
+	worksAppeal = "works:appeal"
+	worksProven = "works:proven"
 )
 
 type saltWorks struct {
 	thrush                              thrushFlight
 	Jobs                                []worksJob
 	Shares                              []worksShare
+	Accounts                            []worksAccount
 	Withdraw, Payment, Market, Purchase string
 }
 
 type worksJob struct {
 	riverJob
 	Resource, Source, Donate, Hint string
+}
+
+type worksAccount struct {
+	Offer, Receipt string
+	Step           riverStep
+	Price          int
 }
 
 type worksShare struct {
@@ -41,7 +50,7 @@ func (f *fieldSession) initSaltWorks(dir string) error {
 	if err = json.Unmarshal(b, d); err != nil {
 		return err
 	}
-	if len(d.Jobs) != 4 || len(d.Shares) != 2 || d.Withdraw == "" || d.Payment == "" || d.Market == "" || d.Purchase == "" {
+	if len(d.Jobs) != 4 || len(d.Shares) != 2 || len(d.Accounts) != len(d.Shares) || d.Withdraw == "" || d.Payment == "" || d.Market == "" || d.Purchase == "" {
 		return fmt.Errorf("incomplete Shares")
 	}
 	if f.wild.Resources == nil {
@@ -92,12 +101,35 @@ func (f *fieldSession) checkSaltWorks() error {
 			return fmt.Errorf("invalid Shares harvest %s", j.Resource)
 		}
 	}
-	for _, s := range d.Shares {
+	for i, s := range d.Shares {
+		a := d.Accounts[i]
+		step := a.Step
+		if a.Offer == "" || a.Receipt == "" || a.Price >= s.Price || a.Price <= f.material(s.Reward).Value || !strings.HasPrefix(step.Site, worksPrefix) || f.place(step.Site).Kind != "toll" || step.Site == worksTable || step.Task == "" || step.Line == "" || step.Retry == "" || len(step.Choices) != 2 || step.Correct < 0 || step.Correct >= 2 {
+			return fmt.Errorf("invalid crew account %s", s.Item)
+		}
 		if f.material(s.Item).ID == "" || f.material(s.Reward).ID == "" || s.Price <= f.material(s.Reward).Value {
 			return fmt.Errorf("invalid crew exchange %s", s.Item)
 		}
 	}
 	return nil
+}
+
+func (f *fieldSession) worksStation(j *worksJob, n int) riverStep {
+	if j.Quest.ID == worksEnd && n == 1 {
+		d := &f.secondToll.works
+		if k := f.Marks[worksAppeal]; k > 0 && k <= len(d.Accounts) && f.Marks[worksProven] == 0 {
+			return d.Accounts[k-1].Step
+		}
+	}
+	return j.Steps[n]
+}
+
+func (f *fieldSession) tablePrice(i int) int {
+	d := &f.secondToll.works
+	if f.Marks[worksProven] == i+1 {
+		return d.Accounts[i].Price
+	}
+	return d.Shares[i].Price
 }
 
 func (f *fieldSession) worksBook(book []questDef) []questDef {
@@ -110,7 +142,7 @@ func (f *fieldSession) worksBook(book []questDef) []questDef {
 		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 		} else {
-			s := j.Steps[n]
+			s := f.worksStation(&j, n)
 			q.To, q.Objective = s.Site, s.Task
 			if q.ID == "salt_roof" && n < 2 && f.done(d.thrush.Quest.ID) {
 				if f.Marks[thrushQuiet] > 0 {
@@ -135,7 +167,7 @@ func (f *fieldSession) worksStep(site string) (*worksJob, int) {
 		if f.done(q.ID) {
 			continue
 		}
-		if n := f.progress(q); f.done(q.After) && f.Marks["accepted:"+q.ID] > 0 && n < q.Goal && j.Steps[n].Site == site {
+		if n := f.progress(q); f.done(q.After) && f.Marks["accepted:"+q.ID] > 0 && n < q.Goal && f.worksStation(j, n).Site == site {
 			return j, n
 		}
 		break
@@ -146,7 +178,7 @@ func (f *fieldSession) worksStep(site string) (*worksJob, int) {
 func (f *fieldSession) worksCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.works
 	if site.ID == worksTable && f.done(worksEnd) {
-		c.Quest, c.Question, c.Clue = d.Jobs[3].Quest.Name, site.Name, d.Market
+		c.Quest, c.Question, c.Clue = d.Jobs[3].Quest.Name, site.Name, fmt.Sprintf(d.Market, f.tablePrice(0), f.tablePrice(1))
 		if !f.near(site) {
 			return c
 		}
@@ -158,8 +190,8 @@ func (f *fieldSession) worksCard(site fieldSite, c *councilCard, add func(string
 				add("swap"+strconv.Itoa(k), fmt.Sprintf(d.Payment, f.material(s.Item).Name, reward))
 				offers++
 			}
-			if f.Gold >= s.Price {
-				add("pay"+strconv.Itoa(k), fmt.Sprintf(d.Purchase, s.Price, reward))
+			if price := f.tablePrice(k); f.Gold >= price {
+				add("pay"+strconv.Itoa(k), fmt.Sprintf(d.Purchase, price, reward))
 				offers++
 			}
 		}
@@ -172,13 +204,22 @@ func (f *fieldSession) worksCard(site fieldSite, c *councilCard, add func(string
 	if j == nil {
 		return nil
 	}
-	s := j.Steps[n]
+	s := f.worksStation(j, n)
 	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
 	if f.Marks["mistake:"+s.Site+":"+strconv.Itoa(n)] > 0 {
 		c.Question = s.Retry
 	}
 	for k, label := range s.Choices {
 		add(fmt.Sprintf("%d:%d", n, k), label)
+	}
+	if j.Quest.ID == worksEnd && site.ID == worksTable {
+		if k := f.Marks[worksProven]; k > 0 && k <= len(d.Accounts) {
+			c.Clue = d.Accounts[k-1].Receipt
+		} else {
+			for i, a := range d.Accounts {
+				add("appeal"+strconv.Itoa(i), a.Offer)
+			}
+		}
 	}
 	if n == 0 && j.Resource != "" {
 		c.Clue += " " + j.Hint
@@ -201,10 +242,11 @@ func (f *fieldSession) worksReply(site, verb string) {
 					return
 				}
 			case "pay" + strconv.Itoa(k):
-				if f.Gold < s.Price {
+				price := f.tablePrice(k)
+				if f.Gold < price {
 					return
 				}
-				f.Gold -= s.Price
+				f.Gold -= price
 			default:
 				continue
 			}
@@ -218,7 +260,16 @@ func (f *fieldSession) worksReply(site, verb string) {
 	if j == nil {
 		return
 	}
-	s := j.Steps[n]
+	s := f.worksStation(j, n)
+	if j.Quest.ID == worksEnd && n == 1 && site == worksTable && f.Marks[worksAppeal] == 0 {
+		for i, a := range d.Accounts {
+			if verb == "appeal"+strconv.Itoa(i) {
+				f.questItem(worksAppeal, i+1)
+				f.Progress.Message = a.Step.Task
+				return
+			}
+		}
+	}
 	advance := 1
 	if verb == "supply" {
 		node := f.economy.Nodes[j.Resource]
@@ -232,6 +283,11 @@ func (f *fieldSession) worksReply(site, verb string) {
 		return
 	}
 	q := j.Quest
+	if q.ID == worksEnd && n == 1 && site != worksTable {
+		f.questItem(worksProven, f.Marks[worksAppeal])
+		f.Progress.Message = j.Steps[n].Task
+		return
+	}
 	f.questItem(q.Event, advance)
 	f.Progress.Message = q.ReturnNote
 	if next := n + advance; next < q.Goal {

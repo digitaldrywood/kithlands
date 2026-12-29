@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Dispute a charge at the workers’ table
+
+Before signing the roll the player can [appeal one bill](proofs/expedition-bills-duawZXAg/appeals.webp). Use the ice rack stamps to lower meals from 10 to 7 gold or the shutter’s laundry tags to lower compresses from 6 to 4. Signing immediately keeps the original prices and route. TestSaltWorksAppeal passed wrong answers, save and reload, journal directions, payment and the unchanged second price. From Ren the routes took 72.1 and 66.4 simulated seconds with one fight each. Minimum health was 36% and 43%. Chromium checks covered the decision, linen evidence and resulting fish price. No extra quest XP. The full fresh road replay is tracked separately.
+
 ## December 29 · Make the Seal cutter read an approaching tank
 
 Clicking the Seal cutter and leaving the party alone carried the tank beyond the throw before impact. The [warning](proofs/expedition-cutter-5McGavk6/throw.webp) now leads the approach by 0.65 m and stays fixed once cast. In the earned trio replay a straight approach cost 70 health, guarding cost 31 and active handling avoided damage. Active solo still finished at 48% health. TestSealCutterApproach reproduced the old miss, then passed with the approach, sidestep and interrupt controls. Verified the cue in Chromium. All four SaltDive paths, air, public work, reconsideration, InkCloudSpread, SaltDeputyCounter, SaltWorks and ward regressions passed together.
