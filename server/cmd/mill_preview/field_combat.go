@@ -1110,6 +1110,8 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			return
 		}
 		f.rider = ""
+		joining := f.inBattle()
+		crossing := joining && len(f.path) > 0 && f.pending == "" && f.engaging == "" && f.lootWalk == nil && f.helping == ""
 		e.Chasing = true
 		if e.ID == "toll_lookout" {
 			f.tollAlarm()
@@ -1129,12 +1131,15 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		soloRoute := f.Progress.Size == 1 && reach <= 3 && f.pending != "" && len(f.path) > 0 && f.direction == (point{})
 		if (f.pending == e.ID || soloRoute) && spec.Projectile != "" && e.dist(f.anchor()) > reach {
 			f.engage(e.ID)
-		} else if f.engaging != e.ID {
+		} else if f.engaging != e.ID && !crossing {
 			f.path = nil
 			f.engaging = ""
 		}
 		f.pending = ""
 		f.Progress.Message = e.Name + " spotted you!"
+		if joining && f.sharedPatrolXP(e.ID) && !f.elite(e) {
+			f.Progress.Message = e.Name + " joined • Run or click open ground to break away."
+		}
 	}
 	if e.Muster != "" {
 		if f.anchor().dist(f.place(e.Muster).point) > 10 {

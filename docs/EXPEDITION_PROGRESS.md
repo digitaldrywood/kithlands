@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Retreat through a second pull
+
+A fresh level 3 solo and trio in TestValeEscape now cross the quarry on click orders just as they do on keys. Both broke contact and re-engaged after the Rigger had returned to full health with no threat. TestRangedReinforcementMove covered a heal under fire. In a separate [browser replay](proofs/expedition-retreat-nMCIBaIC/click.webp), a single click from x=13.76 reached x=23.54 after the Rigger joined at x=19.12. This was a crossing during combat, not a full escape. First contact can still interrupt ordinary travel. The local Mac build passed creation, first quest and reload. Saved Alden browser runs averaged 47.5 and 48.8 FPS and the first run had a 60.7 ms frame.
+
 ## December 28 · Beck's rescue chair
 
 Return to the Keel cradle after the rescue and use unreserved iron and sunfibre to turn the chair's yew into one companion weapon. In the [browser](proofs/expedition-yew-zRvNfEop/yew.webp) the choice offered Rook a Starfall branch or Mira a Linden crook. I chose Mira, opened Bags and equipped it, then verified her two-piece bonus. A separate earned route equipped Rook for 433.2 seconds and took 1,084.9 simulated seconds in total. No extra XP or coin for this detour.
