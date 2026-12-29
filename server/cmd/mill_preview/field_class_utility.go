@@ -108,6 +108,9 @@ func (f *fieldSession) utilityCard() *councilCard {
 		return nil
 	}
 	c := &councilCard{Name: site.Name, Quest: q.Name, HeroID: f.Lineup[f.Leader], Question: s.Question, Clue: s.Clue}
+	if f.done(q.ID) && s.Action != "" {
+		c.Quest = s.Action
+	}
 	for i, label := range s.Choices {
 		id := fmt.Sprintf("%s:%s:%d:%d:%d", q.Event, site.ID, f.progress(q), s.Revision, i)
 		c.Replies = append(c.Replies, answer{ID: id, Label: label})

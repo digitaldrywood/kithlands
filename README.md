@@ -44,6 +44,8 @@ Take the launch at Saffron Quay to [Saltglass Reach](docs/proofs/expedition-salt
 
 At level 14, ask Linn about the coin after investigating the hidden cove. Ride the cage to the [Saltglass Mint](docs/proofs/expedition-mint-w9vuwE8S/mint.webp). Edda can shut down one half of the press. Pick the west valve to stop Vell healing or the east to give yourself more room to dodge. You can pay the crew and go home without challenging him. In Back Pay, check the short count at the receiving pan. If you follow Imrie’s half tally to the blanking wheel, you can restore her name to the roll or protect her identity with a numbered slip. Return to the pay window after settlement to see who offers you a ride.
 
+After Three fires for a midwife, lead with your level 10 Ember Mage and read Tor’s note at Lantern Descent. Carry a coal from [Cinder Yard](docs/proofs/expedition-nightcrew-XiaERhFC/relay.webp) to the crew you want to help. The west crew keeps a rest fire burning. The east crew sends a cart back to the yard when the track is safe. You can change your mind at the yard until you assign the keeper.
+
 At level 10 with Alchemy rank 2, finish the miller’s lesson and ask Warden Elin about the whistle near Silver Reed Shrine. Repair the still and gather a fresh sample to learn [Moonrush draught](docs/proofs/expedition-moonrush-mgTrDKtY/bottle.webp). Keep one for a long fight. Drinking it restores 32 mana and starts the health potion cooldown.
 
 At level 11, finish The backward letter and look south of Jessa for the [Dry Court die furnace](docs/proofs/expedition-dies-zbMhdZmf/forge.webp). Blacksmiths can buy three iron for 39 gold at the court larder once. Practice with a Stonecut edge if necessary. Keep two iron and a crystal for leggings or a cloak.

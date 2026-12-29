@@ -1,6 +1,11 @@
 {
   "beacon":"vale","areas":[],"blocks":[],"patrols":[],
   "sites":[
+    {"id":"utility_beacon_yard","name":"Cinder Yard night basket","kind":"utility","wild":true,"x":6,"z":317},
+    {"id":"utility_beacon_west","name":"West cut guard","kind":"utility","wild":true,"x":-11,"z":319},
+    {"id":"utility_beacon_east","name":"East cut guard","kind":"utility","wild":true,"x":39,"z":319},
+    {"id":"utility_beacon_flue","name":"Six’s rest fire","kind":"utility","wild":true,"x":-52,"z":327},
+    {"id":"utility_beacon_bellows","name":"Bellows Deep haul signal","kind":"utility","wild":true,"x":79,"z":333},
     {"id":"utility_beacon_walk","name":"The first iron basket","kind":"utility","x":20,"z":-54},
     {"id":"utility_beacon_moor","name":"The moor basket","kind":"utility","x":35,"z":-53},
     {"id":"utility_beacon_descent","name":"Lantern basket","kind":"utility","x":61,"z":-43},
@@ -17,7 +22,7 @@
     "returnNote":"Tell Tor at Whispering Hollow that the midwife made it through.",
     "readyLine":"A little girl! She’s got my nose, poor mite. The midwife asked me to give you this tinderbox. Belongs to the road wardens. They keep a stack of good dry pine under every basket with a copper band.",
     "benefit":"Light roadside fires to restore health and mana between fights.",
-    "coda":"Tor takes a turn minding the baby. Warm your party at the copper-banded fires at Honeyhill, Brokenwatch and the south end of Briarwild."
+    "coda":"Tor takes a turn minding the baby. Warm your party at the copper-banded fires at Honeyhill, Brokenwatch and the south end of Briarwild. Tor’s left a note at the last signal basket on Lantern Descent."
   },
   "signals":[
     {"site":"utility_beacon_walk","objective":"Set the first fire on the Cairnwalk north of Coldwater Reach.","question":"An axe has split the plank bridge. A cart couldn’t get across. A pale shape moves on the far bank.","answer":1},
@@ -32,6 +37,33 @@
   "guide":"The mare turns toward the next beacon.",
   "arrival":"Warm light spills from the quarry gate. The cart rolls in and the midwife jumps down with her bag.",
   "fires":["utility_beacon_hill","utility_beacon_fort","utility_beacon_marsh"],
+  "relay":{
+    "yard":"utility_beacon_yard","cost":20,"clear":12,
+    "lead":"Tor’s note is tied to the last basket at Lantern Descent.",
+    "letter":{"action":"Read Tor’s note","question":"“The midwife’s back at work. She says the Sootscar crews walk home in the dark because the yard can only spare one fire keeper. Would you take her a light? I’ve left my copper coal box under the basket. Give the catch a good thump. Tor”","clue":"Optional · Take the Far Roads or the Sootscar coach from camp. Find the night basket just northwest of Cinder Yard camp.","choices":["Take Tor’s coal box"]},
+    "start":{"action":"Bank a live coal","question":"“You brought his old box! I used to carry my lunch in it. Six wants a warm stop by the flue. Bellows wants the empty coal carts to bring the night shift home. I can keep one fire lit. Which way are we going?”","clue":"Choose a route. Clear the patrol at its guard basket and read the wind. Return here to change routes before you assign the keeper.","choices":["West · Recovery fire at Flue No. 6","East · Return cart from Bellows Deep"]},
+    "blocked":{"action":"Check the cutting","question":"The keeper ducks behind the slag wall. A cinder ooze is still moving on the road.","clue":"Clear the patrol beside the guard basket. The coal will keep while you fight.","choices":["Keep the box shut"]},
+    "cold":{"action":"Check the coal box","question":"The copper is cold. The catch gives a little rattle.","clue":"Spend %d mana to rekindle the coal here, or fetch a fresh one at Cinder Yard.","choices":["Kindle the coal · %d mana","Leave the box closed"]},
+    "dry":"Recover mana first or get fresh coal from Cinder Yard.",
+    "lost":"The coal goes black. Rekindle it at this guard or fetch another from Cinder Yard.",
+    "wait":"Leave the cart parked until combat ends and the landing and platform are clear of enemies.",
+    "ride":{"action":"Signal an empty cart","question":"Two taps on the rail. An empty coal cart rolls out of the dark.","clue":"Board together for a one-way ride to the night basket in Cinder Yard.","choices":["Ride back to Cinder Yard"]},
+    "arrival":"The brakeman eases the cart into Cinder Yard.",
+    "routes":[
+      {"guard":"utility_beacon_west","end":"utility_beacon_flue","foe":"clinker_pack0","signal":2,
+       "carry":"Follow the west road to the west cut guard. Clear the ooze before you open the box.",
+       "smoke":"Sparks run across the low rail. Above it the stone stair is clear. Show the crew how to get to high ground.",
+       "onward":"The keeper heads up the steps. Carry the coal west to the rest fire southeast of Flue No. 6.",
+       "finish":{"action":"Seat the keeper at Six","question":"A miner has spread his coat on the cold bricks for two apprentices. “You got room for a few more?”","clue":"Permanently staff this recovery fire for this mage. Bellows Deep will keep walking. Return to the yard to reconsider before lighting.","choices":["Light Six’s rest fire"]},
+       "result":"The apprentices make room. Use Six’s rest fire between fights to recover health and mana."},
+      {"guard":"utility_beacon_east","end":"utility_beacon_bellows","foe":"clinker_pack2","signal":1,
+       "carry":"Follow the east road to the east cut guard. Clear the ooze before you open the box.",
+       "smoke":"A loaded cart has jumped the rail. Two more are coming downhill behind it. Warn the brakeman before he lets the crew onto the track.",
+       "onward":"The brakes catch. Carry the coal east to the haul signal south of Bellows Deep.",
+       "finish":{"action":"Seat the keeper at Bellows","question":"The brakeman has chalked twelve names on the empty cart. “My wife’s on the list. She hasn’t been home before the children were asleep in a month.”","clue":"Permanently staff this return cart for this mage. Six will go without a rest fire. Return to the yard to reconsider before lighting.","choices":["Light the haul signal"]},
+       "result":"The brakeman wipes the first name off the board. Signal here for a return cart to Cinder Yard."}
+    ]
+  },
   "percent":25,"seconds":300,
   "hearth":{"action":"Light a warden’s fire","question":"A copper band circles the basket. There’s enough split pine for one good blaze.","clue":"Recover {percent}% of maximum health and mana for each standing companion. New fuel arrives in {seconds} seconds.","choices":["Strike a spark"]},
   "cooling":{"action":"Check the embers","question":"The last of the pine is still burning.","clue":"Fresh pine arrives in {seconds} seconds.","choices":["Leave the embers"]},

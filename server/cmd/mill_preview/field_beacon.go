@@ -14,6 +14,7 @@ type ridgeSignal struct {
 }
 
 type beaconLesson struct {
+	Relay                                       emberRelay
 	Class                                       string
 	Quest                                       questDef
 	Signals                                     []ridgeSignal
@@ -44,13 +45,16 @@ func loadBeacon(f *fieldSession, dir string) (classUtility, error) {
 		}
 		seen[site] = true
 	}
+	if err := l.checkRelay(f, seen); err != nil {
+		return classUtility{}, err
+	}
 	return classUtility{Class: l.Class, Quest: l.Quest, stop: l.stop, resolve: l.resolve}, nil
 }
 
 func (l *beaconLesson) stop(f *fieldSession, q questDef, site string) utilityStop {
 	if f.done(q.ID) {
-		if !slices.Contains(l.Fires, site) {
-			return utilityStop{}
+		if !slices.Contains(l.Fires, site) && !l.relayHearth(f, q, site) {
+			return l.relayStop(f, q, site)
 		}
 		s := l.Hearth
 		s.Value = 10
@@ -63,6 +67,20 @@ func (l *beaconLesson) stop(f *fieldSession, q questDef, site string) utilitySto
 		s.Site = site
 		s.Revision = f.Marks[q.Event+":turn"]
 		s.Clue = strings.NewReplacer("{percent}", strconv.Itoa(l.Percent), "{seconds}", strconv.Itoa(left)).Replace(s.Clue)
+		if stage := f.Marks[q.Event+relayStage]; stage < staffed {
+			hint := l.Relay.Lead
+			if stage > 0 {
+				hint = l.Relay.Letter.Clue
+			}
+			if route := f.Marks[q.Event+relayRoute]; route > 0 && route <= len(l.Relay.Routes) {
+				r := l.Relay.Routes[route-1]
+				hint += " " + r.Carry
+				if stage == keeper {
+					hint = l.Relay.Letter.Clue + " " + r.Onward
+				}
+			}
+			s.Clue += " " + hint
+		}
 		return s
 	}
 	n := f.progress(q)
@@ -97,6 +115,10 @@ func (l *beaconLesson) stop(f *fieldSession, q questDef, site string) utilitySto
 func (l *beaconLesson) resolve(f *fieldSession, q questDef, s utilityStop, choice int) {
 	if f.done(q.ID) {
 		f.detourHost = ""
+		if !slices.Contains(l.Fires, s.Site) && !l.relayHearth(f, q, s.Site) {
+			l.resolveRelay(f, q, s, choice)
+			return
+		}
 		if s.Value == 11 {
 			f.Progress.Message = s.Clue
 			return

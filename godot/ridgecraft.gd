@@ -103,7 +103,7 @@ func _basket(id: String, c: Carving, prop: MeshInstance3D, mat: Material) -> voi
 	c.beam(Vector3.UP * 1.34, Vector3.UP * 1.35, .45, COAL, .45, 9)
 	for offset in [-.18, 0., .18]:
 		c.beam(Vector3(-.241, 1.39, offset), Vector3(.253, 1.42, offset), .078, BARK)
-	if id in ["utility_beacon_walk", "utility_beacon_moor", "utility_beacon_descent"]:
+	if id in ["utility_beacon_walk", "utility_beacon_moor", "utility_beacon_descent", "utility_beacon_west", "utility_beacon_east"]:
 		c.beam(Vector3(-.62, 0, -.38), Vector3(-.62, 2.36, -.38), .052, OAK)
 		var cloth := Carving.new(id)
 		cloth.slab(Vector3(.33, 0, 0), Vector3(.66, .21, .037), "cd592b")

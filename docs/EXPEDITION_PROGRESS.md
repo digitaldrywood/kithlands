@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Night shift in Sootscar
+
+A level 10 Ember Mage can [choose a night crew](proofs/expedition-nightcrew-XiaERhFC/relay.webp) after Tor’s lesson. In the first replay a patrol blocked the return cart at the platform. Moving the platform four meters preserved the safety check. TestEarnedEmberRelay completed both routes from the same earned Rook save in 98.4 and 98.9 simulated seconds, 93% minimum health, no downs and seven XP from combat. The rested party saved its fuel. Recovery passed separately. TestRelayGuards covered Sol, Brin and Rook. Completed class lessons now show the current action in the conversation heading.
+
 ## December 29 · Movement after the last hit
 
 TestEarnedInkSteering replayed 75 directional inputs on a saved trio. The first 64 ms step after the kill traveled 0.294 m, up from 0.141 m. The game clears hostile casts that lose the target or owner and retains paid costs, valid casts and healing. TestChannelLostTarget, TestChannelMovementOwnership, TestEarnedInkOrder and the directed Mend handoff passed. This measures input response on the server. Mac frame pacing still needs its own test.
