@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -21,6 +23,49 @@ func pilotRootboundWell(p *pilgrimage, dir string, homes, shaft int) {
 	}
 	c.f.questItem(woodShaft, shaft+1)
 	c.tick("")
+	runRootboundWell(p, dir, homes, shaft)
+}
+
+func TestReserveWell(t *testing.T) {
+	root := os.Getenv("KITHLANDS_RESERVE_DIR")
+	if root == "" {
+		t.Skip("set KITHLANDS_RESERVE_DIR to the trio183.json directory")
+	}
+	dir := trialBandDir(t)
+	p, hold := reservePilot(t, filepath.Join(root, "trio183.json"), dir)
+	c := p.campaign
+	start := c.f.Elapsed
+	if c.f.Progress.Size != 3 || !c.f.done("salt_wages") || c.f.done("shoal_writ") {
+		c.fail("expected post-Mint trio")
+	}
+	pilotShoals(p, dir, 1)
+	pilotLightship(p, dir, 1)
+	trialCheckpoint(p, dir)
+	if c.v.Level != 20 || c.wipes > 0 {
+		c.fail("missed level 20")
+	}
+	reserveGear(p, hold)
+	mintGuide(p, "wood_rings", "salt_out", false)
+	p.route("salt_out")
+	pilotWood(p, dir, 1, c.f.woodIndex())
+	trialCheckpoint(p, dir)
+	pilotWoodYard(p, dir, 1, 1)
+	trialCheckpoint(p, dir)
+	reserveGear(p, hold)
+	if !c.f.done("wood_line") || c.f.Marks[woodShaft] != 2 || c.f.Marks[woodRoute] != 2 {
+		c.fail("missing earned tram")
+	}
+	pierChoice(c, woodCart, ":cross")
+	pierChoice(c, c.f.woodCradle(false), ":cross")
+	runRootboundWell(p, dir, 1, 1)
+	trialCheckpoint(p, dir)
+	reserveGear(p, hold)
+	t.Logf("Earned well %.1fs XP %d lifetime %d kills %d wipes %d", c.f.Elapsed-start, c.f.Progress.XP, c.f.Progress.XP+hold.Company, c.kills, c.wipes)
+}
+
+func runRootboundWell(p *pilgrimage, dir string, homes, shaft int) {
+	c := p.campaign
+	c.t.Helper()
 	if c.f.Progress.Size == 3 {
 		c.input(fieldCommand{Order: &fieldOrder{Mode: "party_profiles", Hero: c.f.Lineup[c.f.Leader], Switch: "auto"}})
 		if !c.f.allAutomatic() {
