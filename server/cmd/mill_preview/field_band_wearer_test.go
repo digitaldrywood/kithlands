@@ -34,6 +34,7 @@ func TestBandCompanionRewards(t *testing.T) {
 		pick int
 	}{
 		{d.shoals.Jobs[2].Quest, "mira", 1},
+		{d.shoals.Jobs[5].Quest, "mira", 0},
 		{d.shoals.Jobs[8].Quest, "rook", 1},
 		{d.shoals.Jobs[16].Quest, "mira", 0},
 		{d.coal.Yard.Jobs[3].Quest, "rook", 0},

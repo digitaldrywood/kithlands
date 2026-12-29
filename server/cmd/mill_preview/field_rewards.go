@@ -88,6 +88,7 @@ func (f *fieldSession) checkQuestRewards() error {
 	expected[f.secondToll.mint.Jobs[3].Quest.ID] = true
 	if len(f.rules.Levels) >= 16 {
 		expected["shoal_chain"] = true
+		expected["shoal_call"] = true
 	}
 	if len(f.rules.Levels) >= 17 {
 		expected["shoal_reef"] = true

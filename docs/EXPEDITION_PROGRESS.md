@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Den's rescue harness
+
+Three knocks on tin now offers one class-fitted chest piece. [Browser check](proofs/expedition-den-UMmekPD1/den.webp) shows the solo reward choices and the trio's equipped Heron harness. The longest gap between upgrades shrank from 519.7 to 304.6 simulated seconds solo and 450.6 to 249.6 for the trio. The harness lasted 729.7 and 619.1 seconds respectively. No changes to XP or currency. The solo hero still had eight empty slots, both companions thirteen each, so the equipment review remains open.
+
 ## December 28 · Walking Wood atlas correction
 
 The original full suite caught TestIslandChart failing because the broader Lantern Shelf cutoff preceded the Walking Wood. Each extension now inserts its sheet by southern boundary and rejects a duplicate. The test checks each center against the first matching sheet. TestIslandChart, the solo wood relocation and the solo Lantern Shelf route passed in the corrected build. [Browser maps](proofs/expedition-chart-YfoVvADy/atlas.webp) opened on Sill Yard and the Blind Quay respectively with the undiscovered terrain still covered.

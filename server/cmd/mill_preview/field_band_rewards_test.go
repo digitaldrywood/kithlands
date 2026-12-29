@@ -62,6 +62,12 @@ func TestBandQuestFits(t *testing.T) {
 		t.Fatal(err)
 	}
 	f.awardXP(f.rules.Levels[19] - f.Progress.XP)
+	d := &f.secondToll
+	rewards := []questDef{
+		d.coal.Yard.Jobs[3].Quest, d.coal.Sounding.Jobs[2].Quest,
+		d.shoals.Jobs[2].Quest, d.shoals.Jobs[5].Quest, d.shoals.Jobs[8].Quest,
+		d.shoals.Jobs[13].Quest, d.shoals.Jobs[16].Quest,
+	}
 	classes := map[string]bool{}
 	paths := 0
 	for _, origin := range f.heroes {
@@ -79,7 +85,7 @@ func TestBandQuestFits(t *testing.T) {
 			if hero.ClassID != class {
 				t.Fatal("wrong class", origin.ID, class)
 			}
-			for _, q := range []questDef{f.secondToll.coal.Yard.Jobs[3].Quest, f.secondToll.coal.Sounding.Jobs[2].Quest, f.secondToll.shoals.Jobs[2].Quest, f.secondToll.shoals.Jobs[8].Quest, f.secondToll.shoals.Jobs[13].Quest, f.secondToll.shoals.Jobs[16].Quest} {
+			for _, q := range rewards {
 				slot := f.economy.Drops.QuestSlots[q.ID]
 				base := f.classPiece(hero, slot)
 				starter := f.buildGear(base, "prior", 0, 15, itemAffix{}, false)
@@ -91,6 +97,9 @@ func TestBandQuestFits(t *testing.T) {
 						t.Fatal("unusable reward", class, q.ID, item.Name, f.requirement(item))
 					}
 					delta := f.comparison(item, &kit)
+					if slot == "body" && (item.ArmorType != hero.StarterArmor || item.Rarity != "uncommon") {
+						t.Fatal("wrong rescue harness", class, item.ArmorType, item.Rarity)
+					}
 					if slot == "main_hand" {
 						if item.Regalia != f.regalia(hero).ClassID || item.Name != f.regalia(hero).Main+" of the "+item.Affix || item.Form != hero.StarterProp || delta.Power <= 0 {
 							t.Fatal("wrong weapon", class, q.ID, item.Name, delta)

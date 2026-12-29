@@ -165,7 +165,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.33 shoal_chain | Level 15 after .32 | Decide which evidence to keep and wind exactly eleven teeth. Earn boots. | 480 XP, 22 gold |
 | Z03.34 shoal_salt | Level 16 after .33 | Weigh a sample of misdirected cargo and clear the sick bay. | 455 XP, 23 gold |
 | Z03.35 shoal_shelter | Level 16 after .34 | Use the supplies from Kite Island to shelter patients in the loft. | 490 XP, 23 gold |
-| Z03.36 shoal_call | Level 16 after .35 | Repeat the lantern call on the bell and count the empty beds. | 530 XP, 23 gold |
+| Z03.36 shoal_call | Level 16 after .35 | Repeat the lantern call on the bell and count the empty beds. | 530 XP, 23 gold, fitted rescue harness |
 | Z03.37 shoal_pitch | Level 17 after .36 | Remove the hull splitter and patch the keel before the pitch cools. | 510 XP, 24 gold |
 | Z03.38 shoal_tow | Level 17 after .37 | Rig the chair and bring both deckhands ashore one at a time. | 550 XP, 24 gold |
 | Z03.39 shoal_reef | Level 17 after .38 | Trace the forged light with the earlier evidence. Optionally train a pilot whose home port opens after a rescue. Earn a mantle. | 585 XP, 24 gold |

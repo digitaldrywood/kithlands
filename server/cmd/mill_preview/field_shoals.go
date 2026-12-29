@@ -79,7 +79,7 @@ func (f *fieldSession) initShoals(dir string) error {
 	if err = json.Unmarshal(b, d); err != nil {
 		return err
 	}
-	if len(d.Jobs) != len(shoalOrders) || len(d.Crew) != 3 || d.Shoals.Anchor != shoalReturn || d.Shoals.Name == "" || len(d.Pull) != 2 || d.Pull[0] <= 0 || d.Pull[1] <= 0 || d.Target != d.Pull[0]+2*d.Pull[1] || d.Seconds <= 0 || len(d.Slots) != 3 {
+	if len(d.Jobs) != len(shoalOrders) || len(d.Crew) != 3 || d.Shoals.Anchor != shoalReturn || d.Shoals.Name == "" || len(d.Pull) != 2 || d.Pull[0] <= 0 || d.Pull[1] <= 0 || d.Target != d.Pull[0]+2*d.Pull[1] || d.Seconds <= 0 || len(d.Slots) != 4 {
 		return fmt.Errorf("invalid Tidemarks")
 	}
 	for _, lines := range [][]string{d.Paper, d.Cord, d.Prices, d.Health, d.Chimes, d.Office, d.Shore.Press, d.Shore.Ruling, d.Shore.Giving, d.Shore.Portions} {
@@ -125,6 +125,7 @@ func (f *fieldSession) checkShoals() error {
 			return fmt.Errorf("missing ferry %s", s)
 		}
 	}
+	slots := map[int]string{2: "feet", 5: "body", 8: "shoulders", 13: "main_hand"}
 	for i, j := range d.Jobs {
 		q := j.Quest
 		if host := f.place(q.NPC); host.Kind != "npc" || f.shoalIsland(host.point) != shoalOrders[i].host {
@@ -136,8 +137,8 @@ func (f *fieldSession) checkShoals() error {
 				return fmt.Errorf("bad tidal station %s", s.Site)
 			}
 		}
-		if i == 2 || i == 8 || i == 13 {
-			if (i != 13 && q.Keepsake == nil) || (i == 13 && d.Slots[q.ID] != "main_hand") || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || d.Slots[q.ID] == "" {
+		if slot := slots[i]; slot != "" {
+			if (slot != "main_hand" && q.Keepsake == nil) || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || d.Slots[q.ID] != slot {
 				return fmt.Errorf("missing tidal issue")
 			}
 			if q.Level <= len(f.rules.Levels) {

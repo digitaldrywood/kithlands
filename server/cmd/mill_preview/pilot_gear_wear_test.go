@@ -15,6 +15,7 @@ type gearWear struct {
 }
 
 type gearWearLog struct {
+	onEquip                        func(*campaign, string)
 	upgrades                       []bandUpgrade
 	at, elapsed                    float64
 	startGold, gold, earned, spent int
@@ -79,6 +80,9 @@ func (c *campaign) measureGearWear() {
 
 func (log *gearWearLog) observe(c *campaign, action string, events []fieldEvent) {
 	log.balance(c.f, action)
+	if log.onEquip != nil && strings.HasPrefix(action, "equip:") {
+		log.onEquip(c, strings.TrimPrefix(action, "equip:"))
+	}
 	dt := max(0, c.f.Elapsed-log.at)
 	log.elapsed += dt
 	log.at = c.f.Elapsed
