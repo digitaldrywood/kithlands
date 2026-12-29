@@ -1727,6 +1727,8 @@ func receive(data: Dictionary) -> void:
 	_mark_reinforcements(data)
 	var enemy_focus: Variant = null
 	var nearby := {}
+	var scout_coats := OS.has_feature("macos")
+	var approaching := false
 	for e in data.enemies:
 		if e.id == data.target and e.hp > 0:
 			enemy_focus = point(e)
@@ -1735,6 +1737,8 @@ func receive(data: Dictionary) -> void:
 			distance <= RELEASE_RADIUS * RELEASE_RADIUS and actors.has(e.id)
 		):
 			nearby[e.id] = e
+		elif scout_coats and not approaching and distance <= RELEASE_RADIUS * RELEASE_RADIUS:
+			approaching = Actor.HIDE_KIT.needs_coats(e)
 	for id in actors.keys():
 		if actors[id].hostile:
 			# This also handles a rare enemy disappearing from the snapshot.
@@ -1821,6 +1825,8 @@ func receive(data: Dictionary) -> void:
 				else:
 					actors[entity.id].badge.offset = Vector2.ZERO
 					enemy_warnings.append(actors[entity.id])
+	if scout_coats:
+		Actor.HIDE_KIT.scout_coats(approaching)
 	_refresh_loot(data)
 	var errand: Dictionary = data.get("detour") if data.get("detour") else {}
 	for i in data.party.size():

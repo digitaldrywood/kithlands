@@ -24,6 +24,7 @@ const PIGMENT := {
 	"cf_pat11": "8f2447",
 	"cf_pat14": "735136"
 }
+const COATS := "res://assets/menagerie.glb"
 const WING := preload("res://field_wing.gdshader")
 const DETAIL := preload("res://field_hide.gdshader")
 const GRAIN := preload("res://surfaces/hide.png")
@@ -33,7 +34,32 @@ static var focused := {}
 static var spoils := {}
 static var variants := {}
 static var _coats_loaded := false
+static var _coats_pending := false
 static var _ember: ArrayMesh
+
+
+static func needs_coats(enemy: Dictionary) -> bool:
+	if _coats_loaded or enemy.get("model", enemy.kind) in NATIVE_FAUNA:
+		return false
+	if homeland(enemy.id):
+		return true
+	var livery: String = enemy.get("livery", "")
+	return not livery.is_empty() and regalia(coat_identity(enemy.id, enemy.kind, false), livery).is_empty()
+
+
+static func scout_coats(approaching: bool) -> void:
+	if not _coats_pending:
+		if approaching and not _coats_loaded:
+			_coats_pending = ResourceLoader.load_threaded_request(COATS, "PackedScene") == OK
+		return
+	if approaching and not _coats_loaded:
+		return
+	var status := ResourceLoader.load_threaded_get_status(COATS)
+	if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		return
+	if status != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		ResourceLoader.load_threaded_get(COATS)
+	_coats_pending = false
 
 
 static func homeland(identity: String) -> bool:
@@ -160,7 +186,7 @@ static func _dress(rig: Node3D, kind: String, livery: String, identity: String) 
 	elif not library.is_empty() and not variants.has("boss" if library == "sovereigns" else identity):
 		_index(load("res://assets/%s.glb" % library), "__")
 	if not _coats_loaded and (local_foe or (not variants.has(identity) and not livery.is_empty())):
-		_index(load("res://assets/menagerie.glb"), "_")
+		_index(load(COATS), "_")
 		_coats_loaded = true
 	var appendages := {}
 	# Vesper and the Pale Runner share a coat, but only one wears the thorn collar.

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Mac · Load the next creature’s coat on approach
+
+A native Mac headless trace of the Blank Cutter encounter measured 4.19 ms for the first spawn versus 13.65 ms before loading the coat library on approach. This measures script work, not rendered Mac frame time. Teleporting into the encounter can still require a synchronous load. All five motion checks passed with the full roster, including a reversal, immediate arrival and unrelated enemies.
+
 ## December 29 · Tor · Keep the family pendant
 
 Across 38 matched fresh starts through A light in the ruins, automatic refitting used 21 of Tor’s 38 original necklaces. With the new offers it used all 38 rewards. Seventeen heroes kept an heirloom and equipped an off-hand. The other 21 received the original necklace. The pilots spent 10,589.4 simulated seconds reaching turn-in across the 38 founders with zero downs. Four existing promises retained their necklace. Bulk acceptance, reload and class switching passed. The browser comparison in docs/proofs/expedition-torreward-AXzAlctZ/torreward.webp shows Brin’s previous necklace and the new shield.

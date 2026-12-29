@@ -152,7 +152,13 @@ func run() -> void:
 		_crownwater()
 		check(not HideKit.variants.has("boss"), "rescue loaded sovereigns")
 		check(not HideKit.variants.has("Ed6e7f4"), "rescue loaded coats")
+	if "--approach" in OS.get_cmdline_user_args():
+		await _approach()
+	elif "--approach-now" in OS.get_cmdline_user_args():
+		HideKit.scout_coats(true)
 	_check_coats()
+	HideKit.scout_coats(false)
+	check(not HideKit._coats_pending, "kept a completed request")
 	_check_quarries()
 	_check_regalia_clearance()
 	_check_guardians()
@@ -529,6 +535,30 @@ func _check_guardians() -> void:
 			if foe.kind == "wolf":
 				check(rest.z < 0. and is_equal_approx(foe.body.position.z, rest.z), "wolf stance " + stage.elite)
 			foe.free()
+
+
+func _approach() -> void:
+	var wolf := {"id": "wolf", "kind": "wolf", "livery": "d6e7f4"}
+	check(HideKit.needs_coats(wolf), "missed painted wolf")
+	check(not HideKit.needs_coats({"id": "bat", "kind": "bat"}), "unpainted bat")
+	check(not HideKit.needs_coats({"id": "vault_choir", "kind": "bat", "livery": "d6e7f4"}), "vault uses its own kit")
+	check(not HideKit.needs_coats({"id": "origin_1", "kind": "reef_mantis"}), "native fauna")
+	HideKit.scout_coats(true)
+	HideKit.scout_coats(true)
+	check(HideKit._coats_pending, "approach did not start")
+	for i in 240:
+		HideKit.scout_coats(false)
+		if not HideKit._coats_pending:
+			break
+		await process_frame
+	check(not HideKit._coats_pending and not HideKit._coats_loaded, "retained abandoned approach")
+	check(not ResourceLoader.has_cached(HideKit.COATS), "kept abandoned library")
+	HideKit.scout_coats(true)
+	for i in 240:
+		if ResourceLoader.load_threaded_get_status(HideKit.COATS) == ResourceLoader.THREAD_LOAD_LOADED:
+			break
+		await process_frame
+	check(ResourceLoader.has_cached(HideKit.COATS) and not HideKit._coats_loaded, "library not ready on approach")
 
 
 func _check_coats() -> void:
