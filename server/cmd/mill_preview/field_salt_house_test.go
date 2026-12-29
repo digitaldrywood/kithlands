@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -298,5 +299,78 @@ func TestSaltCoal(t *testing.T) {
 	f.houseReply(j.Steps[0].Site, "2:1")
 	if f.progress(q) != 1 || f.houseRemaining() <= 0 {
 		t.Fatal("failed to replace coal")
+	}
+}
+
+func TestFerryPacking(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[10] - f.Progress.XP)
+	f.rest(&f.Progress)
+	f.questItem("done:salt_flask", 1)
+	f.questItem("done:salt_type", 1)
+	f.Gold = 40
+	f.setCount("ration", 2)
+	f.setCount("water", 0)
+	host := f.place("salt_netkeeper")
+	f.warp(host.point)
+	tip := func() string {
+		t.Helper()
+		page := f.questPage(questMeeting{host: host.ID, selected: "salt_berth"})
+		if page == nil || page.Errand == nil || page.Selected != "salt_berth" {
+			t.Fatal("missing ferry errand")
+		}
+		return page.Errand.Work
+	}
+	advice := tip()
+	for _, want := range []string{"Court larder · 25 m south", "Trail ration ×4 · 6g", "Spring water ×2 · 3g", "Cooking and First Aid", "Dry Court cot"} {
+		if !strings.Contains(advice, want) {
+			t.Fatalf("%q missing %q", advice, want)
+		}
+	}
+	yardProof(t, f, "maud.json")
+	f.questItem("accepted:salt_berth", 1)
+	for _, site := range []string{"salt_camp", courtLarder} {
+		if len(f.mesh.route(host.point, f.place(site).point)) == 0 {
+			t.Fatal("unreachable", site)
+		}
+	}
+	f.warp(f.place("salt_camp").point)
+	for _, skill := range []string{"Cooking", "First Aid"} {
+		f.trainSecondary(skill + ":75:" + f.Lineup[f.Leader])
+		if f.secondarySkill(skill) != 1 || f.Gold != 40 {
+			t.Fatal("missing free lesson", skill, f.Progress.Message)
+		}
+	}
+	f.warp(host.point)
+	f.setCount("brook_skewer", 2)
+	advice = tip()
+	if strings.Contains(advice, "ration") || strings.Contains(advice, "Learn") || !strings.Contains(advice, "Spring water") {
+		t.Fatal("stale advice", advice)
+	}
+	f.setCount("honey_tea", 1)
+	if tip() != "" {
+		t.Fatal("overlooked tea")
+	}
+	f.setCount("honey_tea", 0)
+	f.Gold = 2
+	if !strings.Contains(tip(), "Rest free at Dry Court cot") {
+		t.Fatal("no free alternative", tip())
+	}
+	f.Gold = 40
+	f.setCount("brook_skewer", 0)
+	f.warp(f.place(courtLarder).point)
+	for _, item := range []string{"ration", "water"} {
+		f.detourHost = courtLarder
+		for _, reply := range f.tollCard().Replies {
+			if strings.Contains(reply.ID, ":buy:"+item+":") {
+				f.pierReply("reply:" + reply.ID)
+				break
+			}
+		}
+	}
+	f.warp(host.point)
+	if tip() != "" || f.Gold != 31 || f.count("ration") != 6 || f.count("water") != 2 {
+		t.Fatal("failed resupply", tip(), f.Gold)
 	}
 }

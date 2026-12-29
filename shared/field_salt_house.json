@@ -1,6 +1,13 @@
 {
   "salthouse": "wild",
   "slot": "feet",
+  "packing": {
+    "meals": 4,
+    "cot": "salt_camp",
+    "skills": ["Cooking", "First Aid"],
+    "learn": "Learn %s free in Trades at %s.",
+    "rest": "Rest free at %s."
+  },
   "areas": [
     {
       "id": "salt_hook_0",

@@ -13,6 +13,11 @@ const housePrefix = "toll_pier_house_"
 type saltHouse struct {
 	stores  saltStores
 	Hideout riverStep
+	Packing struct {
+		Meals            int
+		Skills           []string
+		Cot, Learn, Rest string
+	}
 
 	Jobs                                    []riverJob
 	Marks, Trails, Signs, Lanes, Passages   []string
@@ -59,6 +64,15 @@ func (f *fieldSession) checkSaltHouse() error {
 		return err
 	}
 	d := &f.secondToll.house
+	a := d.Packing
+	if a.Meals <= 0 || f.place(a.Cot).Kind != "rest" || a.Learn == "" || a.Rest == "" || len(a.Skills) == 0 {
+		return fmt.Errorf("incomplete ferry provisions")
+	}
+	for _, skill := range a.Skills {
+		if _, ok := f.school.Secondary[skill]; !ok {
+			return fmt.Errorf("unknown ferry lesson %q", skill)
+		}
+	}
 	for i, loc := range d.Lanes {
 		if f.place(housePrefix+loc).Kind != "toll" || d.Passages[i] == "" || d.Signs[i] == "" || d.Marks[i] == "" || d.Trails[i] == "" {
 			return fmt.Errorf("invalid Lanternhook crossing %d", i)
@@ -89,6 +103,39 @@ func (f *fieldSession) checkSaltHouse() error {
 		return fmt.Errorf("missing ferry cradle")
 	}
 	return f.registerSaltFitting(d.Jobs[4].Quest, d.Slot, "feet")
+}
+
+func (f *fieldSession) ferryPackingAdvice(host fieldSite) string {
+	a := f.secondToll.house.Packing
+	meals, drinks := f.recoveryStock()
+	if meals >= a.Meals && drinks > 0 {
+		return ""
+	}
+	deals := f.courtPrices()
+	var offers, lessons []string
+	cost := 0
+	for _, use := range []string{"Eat", "Drink"} {
+		b := deals[use]
+		if b.Price == 0 || use == "Eat" && meals >= a.Meals || use == "Drink" && drinks > 0 {
+			continue
+		}
+		cost += b.Price
+		offers = append(offers, fmt.Sprintf("%s ×%d · %dg", f.material(b.Item).Name, b.Count, b.Price))
+	}
+	for _, skill := range a.Skills {
+		if f.secondarySkill(skill) == 0 {
+			lessons = append(lessons, skill)
+		}
+	}
+	site := f.place(courtLarder)
+	cot := f.place(a.Cot)
+	tip := fmt.Sprintf("%s · %.0f m %s · %s", site.Name, site.dist(host.point), compassDirection(host.point, site.point), strings.Join(offers, ", "))
+	if len(lessons) > 0 {
+		tip += "\n" + fmt.Sprintf(a.Learn, strings.Join(lessons, " and "), cot.Name)
+	} else if f.Gold < cost {
+		tip += "\n" + fmt.Sprintf(a.Rest, cot.Name)
+	}
+	return tip
 }
 
 func (f *fieldSession) houseStep(j riverJob, n int) riverStep {

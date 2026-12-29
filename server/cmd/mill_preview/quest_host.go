@@ -542,6 +542,9 @@ func (f *fieldSession) questPage(m questMeeting) *councilCard {
 	details.Training = f.questTraining(q.Level, q.XP)
 	if status == "offer" || status == "active" {
 		details.Work = f.questAdvice(q)
+		if q.ID == "salt_berth" && details.Work == "" {
+			details.Work = f.ferryPackingAdvice(site)
+		}
 		if details.Work == "" {
 			details.Work = f.winterPackingAdvice(site)
 		}

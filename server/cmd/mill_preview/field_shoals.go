@@ -764,6 +764,17 @@ func (f *fieldSession) shoalCrossing(id string) (string, string) {
 	return "", d.Closed
 }
 
+func (f *fieldSession) courtPrices() map[string]courtBundle {
+	deals := map[string]courtBundle{}
+	for _, b := range f.secondToll.dive.Larder.Bundles {
+		use := f.material(b.Item).Use
+		if deal := deals[use]; deal.Price == 0 || b.Price < deal.Price {
+			deals[use] = b
+		}
+	}
+	return deals
+}
+
 func (f *fieldSession) packetProvisions(dock fieldSite, fallback string) string {
 	court := &f.secondToll.dive
 	if !f.done(court.Jobs[0].Quest.ID) {
@@ -771,13 +782,7 @@ func (f *fieldSession) packetProvisions(dock fieldSite, fallback string) string 
 	}
 	larder := f.place(courtLarder)
 	heading := fmt.Sprintf("%s · %.0f m %s", larder.Name, dock.dist(larder.point), compassDirection(dock.point, larder.point))
-	deals := map[string]courtBundle{}
-	for _, b := range court.Larder.Bundles {
-		use := f.material(b.Item).Use
-		if deal := deals[use]; deal.Price == 0 || b.Price < deal.Price {
-			deals[use] = b
-		}
-	}
+	deals := f.courtPrices()
 	for _, use := range []string{"Eat", "Drink"} {
 		deal := deals[use]
 		if deal.Price == 0 {

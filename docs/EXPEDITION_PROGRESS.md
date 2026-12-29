@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Pack for the crossing at Dry Court
+
+Ferry and winter advice now count the same meals and drinks. Maud recommends the lowest-priced bundle of each missing supply and names the cot for missing trade lessons. TestFerryPacking, TestWinterPacking and TestCourtLarder passed. Inspected the [longest offer](proofs/expedition-maud-FnkKxkMA/maud.webp) with empty supplies and neither skill learned.
+
 ## December 29 · Verify the Sootscar hunt receipt
 
 The broad make test run on the earlier snapshot ended with two failures. TestFormationAtRegionalHosts subsequently passed with the corrected cart placement. TestWildDistrictHunts expected the generic farewell despite outstanding work for Brann. The immediate receipt now expects the authored iron handoff while the permanent journal still requires the completed story. TestWildDistrictHunts, TestWildHuntIronSource, TestWildLegacyHuntGear, TestWildHuntSupplyValidation and TestFormationAtRegionalHosts passed in a combined rerun. A full green suite is still unverified.

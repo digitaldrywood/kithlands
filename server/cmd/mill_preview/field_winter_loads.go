@@ -119,12 +119,7 @@ func (f *fieldSession) checkCargo() error {
 	return nil
 }
 
-func (f *fieldSession) winterPackingAdvice(host fieldSite) string {
-	stock := f.secondToll.cargo.Provisions
-	town := stock.Stops[host.ID]
-	if town == "" || f.Progress.Size != 1 {
-		return ""
-	}
+func (f *fieldSession) recoveryStock() (int, int) {
 	meals, drinks := 0, 0
 	for _, m := range f.economy.Materials {
 		if f.rules.Supplies[m.ID].Seconds <= 0 {
@@ -137,6 +132,16 @@ func (f *fieldSession) winterPackingAdvice(host fieldSite) string {
 			drinks += f.count(m.ID)
 		}
 	}
+	return meals, drinks
+}
+
+func (f *fieldSession) winterPackingAdvice(host fieldSite) string {
+	stock := f.secondToll.cargo.Provisions
+	town := stock.Stops[host.ID]
+	if town == "" || f.Progress.Size != 1 {
+		return ""
+	}
+	meals, drinks := f.recoveryStock()
 	item, tip := stock.Food, stock.Eat
 	if meals < stock.Meals {
 		tip = fmt.Sprintf("Solo tip · Pack %d meals (%d on hand). %s", stock.Meals, meals, tip)
