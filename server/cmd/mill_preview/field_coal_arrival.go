@@ -328,7 +328,11 @@ func (f *fieldSession) coalBook(book []questDef) []questDef {
 		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 			if k := f.Marks[coalWater]; q.ID == "coal_water" && k >= 1 && k <= 2 {
-				q.Coda = d.Spill.Posted[k-1] + f.supperLead(true)
+				q.Coda = d.Spill.Posted[k-1]
+				if !f.done("coal_smoke") {
+					q.Coda = d.Spill.Next + " " + q.Coda
+				}
+				q.Coda += f.supperLead(true)
 				q.ReadyLine += " " + q.Coda
 			}
 			if k := f.Marks[coalFirst]; i == 2 && (k == 1 || k == 2) {

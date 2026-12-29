@@ -14,9 +14,9 @@
    "partyGuide":"Optional · Look under the old bowls in both districts.",
    "readyLine":"I’ve put both names on the same line. I’d like to see the next clerk try to cross one out.",
    "returnNote":"Take the signed order north to Tamsin at Customs Steps."},
-  "coalLead":"We found half a supper bowl by the dry trough. Help Den shelter her crew on Shale Bank, then ask Tamsin in Saltglass about the other half.",
-  "bankLead":"The crew found half a supper bowl. Help Neve divide the first water in Coal Orchard, then ask Tamsin in Saltglass about the other half.",
-  "ready":"Both crews have seen a piece of that bowl. Ask Tamsin at Customs Steps in Saltglass about the old supper run.",
+  "coalLead":"Optional · We found half a supper bowl. If you visit Shale Bank, help Den shelter her crew, then ask Tamsin in Saltglass about the other half.",
+  "bankLead":"Optional · The crew found half a supper bowl. If you visit Coal Orchard, help Neve divide the first water, then ask Tamsin in Saltglass about it.",
+  "ready":"Optional · Both crews found a piece of the bowl. Ask Tamsin at Customs Steps in Saltglass about the old supper run.",
   "board":"toll_pier_shoal_bowl",
   "orchard":[
    {"site":"toll_pier_coal_leat_glass","task":"Coal Orchard · Check the dry kiln trough east of Neve.","scene":"The potters stacked their bowls upside down in the cracked trough. One has two crescent cuts beneath the glaze. Dessa still signs her pots that way.","mark":"two crescents","holder":"Dessa"},

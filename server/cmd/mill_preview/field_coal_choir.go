@@ -25,10 +25,11 @@ const (
 )
 
 type coalChoir struct {
-	Lens    struct{ Item, Lead, Saved, Lost string }
-	cistern *ashCistern
-	Hood    choirHood
-	Trolley slateTrolley
+	HomeLead string
+	Lens     struct{ Item, Lead, Saved, Lost string }
+	cistern  *ashCistern
+	Hood     choirHood
+	Trolley  slateTrolley
 
 	Choir struct {
 		fieldRect
@@ -54,7 +55,7 @@ func (f *fieldSession) initKilnChoir(dir string) error {
 	if err = json.Unmarshal(b, d); err != nil {
 		return err
 	}
-	if len(d.Jobs) != 5 || len(d.Clue) != 2 || len(d.Report) != 2 || len(d.Tune) != 2 || len(d.Switch) != 2 || len(d.Phases) != 3 || d.Choir.Name == "" || d.Choir.Anchor != choirReturn || d.Choir.South != d.Choir.Z+d.Choir.D/2 || d.Seconds <= 0 || d.Repair <= 0 || d.Shatter <= 0 || d.Ride == "" || d.Leave == "" || d.Clock == "" || d.Expired == "" || d.Heal == "" || d.Crack == "" || d.Danger == "" || d.Sink == "" || d.Rise == "" || d.Home == "" || d.Need == "" {
+	if len(d.Jobs) != 5 || len(d.Clue) != 2 || len(d.Report) != 2 || len(d.Tune) != 2 || len(d.Switch) != 2 || len(d.Phases) != 3 || d.Choir.Name == "" || d.Choir.Anchor != choirReturn || d.Choir.South != d.Choir.Z+d.Choir.D/2 || d.Seconds <= 0 || d.Repair <= 0 || d.Shatter <= 0 || d.Ride == "" || d.Leave == "" || d.Clock == "" || d.Expired == "" || d.Heal == "" || d.Crack == "" || d.Danger == "" || d.Sink == "" || d.Rise == "" || d.Home == "" || d.HomeLead == "" || d.Need == "" {
 		return fmt.Errorf("incomplete Choir")
 	}
 	prev := sowFinish
@@ -322,7 +323,7 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 				q.ReadyLine += " " + f.kiln.Measure.Lead
 			}
 			if k := f.Marks[choirRoof]; i == 4 && k >= 1 && k <= 2 {
-				q.Coda = d.Switch[k-1] + " " + f.secondToll.mint.News.Lead
+				q.Coda = d.Switch[k-1] + " " + d.HomeLead + " " + f.secondToll.mint.News.Lead
 				q.ReadyLine += " " + q.Coda
 			}
 		} else {

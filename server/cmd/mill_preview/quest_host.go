@@ -851,6 +851,9 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	var threads []questThread
 	for _, q := range f.openBook() {
 		if q.ID == id {
+			if q.ReturnNote != "" && c.Question == q.ReturnNote {
+				c.Question = ""
+			}
 			if q.Evidence != nil {
 				details.Work = ""
 			}

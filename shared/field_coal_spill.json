@@ -38,6 +38,7 @@
  "meter":"Water %d / %d · target %d","high":"The safety plug flies out at nine. The drum drains to zero.",
  "low":"The bleed cup needs three marks of water. Fill the drum first.",
  "wind":["Smoke blows west. Wet the thorns on the west side before you light the eastern brush.","Smoke blows east. Wet the brush on the east side before you light the western thorns."],
+ "next":"Myra needs a hand with the glass at Hoist House, northeast of here.",
  "posted":["The irrigation wheel turns. The kiln will have to wait. The growers serve pike at the Shift kitchen for 6 gold.","The kiln is running again. The pears will ripen late. The kitchen stocks sage compresses for 3 gold (First Aid 75)."],
  "wares":[{"item":"midsummer_pike","price":6},{"item":"sage_wrap","price":3}],
  "skill":"First Aid %d/%d · You can use the compress.",

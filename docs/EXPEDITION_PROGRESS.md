@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Which way after First Water?
+
+[Neve and Pell after hand-in](proofs/expedition-orchard-return-v62Hi2J3/orchard-return.webp). Neve names Myra first and explains the bowl is optional. Pell points back to the cage for the Tip Yard ride after either slate outcome. A settled receipt no longer repeats the instruction to deliver what the speaker just received. The first headless browser pass exposed this in both receipts. I inspected the corrected screens on a second pass. TestEarnedOrchardGuides covered four earned branches and the return ride. TestFitReceipt, TestPumpReceipt, TestSupperChoices and TestLeatPumpAndStall passed. Eight earned routes across TestContinuousIslands, TestBandFittingRoutes and TestMainOrchard also finished on the prior snapshot.
+
 ## December 29 · Level 1–20 trial on Mac
 
 The private campaign now launches with ./scripts/trial20-mac.command new. The signed renderer and browser launcher lock each fresh roster so a second process cannot write it. TestPlayTrial20Mac passed headless creation, arrival and reload. All 28 integrated checks passed, including TestMacTrialExclusion, TestEarnedCaskRecovery, all 22 graveyard tests and TestFormationAtRegionalHosts. The standard signed app was installed after its own headless smoke. All three browser ports matched the candidate, with the same fresh and converted folders. The visible Metal experience and human pacing still need measurement. The combined provision and scouting run passed both Shoal crossings and both prior blockers, with Alden at 4,452.7s and Oren at 4,641.6s. Mira’s Pine Hunter also reached 20 at 4,526.7s, bringing the distinct total to 24 of 38 across revisions.

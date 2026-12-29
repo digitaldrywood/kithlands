@@ -116,7 +116,8 @@
  "clue":["The irrigation crews used the west supply. The lamps east of the nave have gone dry.","The glassworkers drew on the east supply. The trough to the west has run dry."],
  "report":["The pickers send jars of oil for Pell’s lamps.","Pell’s men carry water in the old cullet bins."],
  "tune":["West rings low. East rings high.","West rings high. East rings low."],
- "switch":["The wagon reaches the pickers. Their broken roof can go back on before the rain.","The wagon reaches the kiln. The new roof lets Pell run a cage straight to the Tip Yard."],
+ "switch":["The pickers got the slate. They’ll have the roof on before it rains.","The cage crew got the slate. They can run the hoist in the rain now."],
+ "homeLead":"The Soot cage is just northwest of me. Pick ‘Ride to the Tip Yard’ to go straight back.",
  "clock":"You have %d seconds to reach the opposite end.","expired":"The valve has sprung back. Start again at the first pipe.",
  "danger":"Keep your distance from the healer. A clean dodge on the last roar breaks the fire drum.","heal":"Orr repairs %d armour.","crack":"Orr loses %d health to a broken drum.",
  "jobs":[
