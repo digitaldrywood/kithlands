@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · H08.11 · When the Meadow Drains
+
+Wade behind two broods of mudfish and return an adult to the spring. Prior work on the grove alters the barriers. Recall resets the current group without losing a safe brood. Initial testing caught a path blocked by the keeper, overlapping meadow bounds, and another settlement prompt on top of the weir. Moved the keeper and weir and narrowed the meadow. Both earned routes passed in 106.9 and 107.8 simulated seconds, each awarding 96 XP. Checked the [flooded meadow, trout and night reed harvests](proofs/expedition-mudfish-kO6SBCcZ/weir.webp) in the browser. Verified bounds, short and long steps, recall, spacing and fishing interaction. The planner checks 407 briefs.
+
 ## December 28 · Z02.26 · Quayguard fittings
 
 After signing for a freight supplier, each hero may buy one [class-fitted coat](proofs/expedition-quayguard-dk3nM0mb/fitting.webp) or save the gold. The first browser pass hid both linings below the fold. The revised desk shows all four offers and the selected coat appeared in the bag for 39 gold. Both linings fit all 38 founders. Three earned 10–15 solo replays all earned 5,131 XP in 15 kills without downs. Keeping the gold, buying Fox and buying Heron produced minimum health of 57%, 63% and 57% respectively. Tested the discount, freight, glove and boot checks and repeated the two earlier failed regressions.

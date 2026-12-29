@@ -47,7 +47,10 @@ func (f *fieldSession) initFenReturn(dir string) error {
 	}
 	h.guide = h.flag
 	h.resolve = h.rush
-	return f.addHomelandElite(d.Home, a.Previous, &h.homelandElite)
+	if err := f.addHomelandElite(d.Home, a.Previous, &h.homelandElite); err != nil {
+		return err
+	}
+	return f.initFenShoal(dir, a.ID)
 }
 func (a *winterDef) view(f *fieldSession) winterView {
 	return winterView{Step: f.Marks[a.ID], Prints: f.Marks[a.ID+":prints"], Design: min(2, max(1, f.Marks["grovewalk_design"])), Nest: f.Marks[a.ID+":nest"], Returned: f.done(a.ID)}

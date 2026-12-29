@@ -8,6 +8,7 @@ import (
 )
 
 type grovewalkDef struct {
+	fish                               *fenShoal
 	Home                               string `json:"walking_grove"`
 	Host, Previous, Slot, Cuffs, Retry string
 	Hold                               float64

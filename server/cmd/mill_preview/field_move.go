@@ -52,6 +52,9 @@ func (f *fieldSession) walkLeader(dt float64) {
 		if f.Marks[cinderHeat] > 0 {
 			f.carryCinder(next.dist(a))
 		}
+		if f.Marks[shoalActive] > 0 && f.grovewalk.fish != nil {
+			f.grovewalk.fish.wade(f, a, next)
+		}
 		if aboard && f.Marks[towLoad] > 0 {
 			f.takeTowWater(a, next)
 		}

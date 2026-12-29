@@ -158,6 +158,7 @@ Boatwright Nel has found a village moving a handspan each night. Follow the root
 | H08.08 | 5 | The Chair That Took Root | Free a chair without cutting its new shoots. Replant it beside the House of Reeds. | A flowering rest seat |
 | H08.09 | 8 | Wintering Ground | Follow the migration marks to Hartwood. Bring back a rubbing of the oldest walker’s trail and display it by the new path. | A mapped winter refuge and a returning elder |
 | H08.10 | 10 | The Iron Grazer | Lure a root-eating beetle into mud. Turn its charge against an empty trap and strike its exposed underside. | A polished carapace for Nel’s prow |
+| H08.11 | 9 | When the Meadow Drains | Wade behind two broods to guide them around submerged barriers. Bring the adults back to the spring mouth. | Open the spring for trout or flood the nursery for reeds |
 
 ## H09 · Sol · Nightforged Ogre · The Drowned Cloister
 

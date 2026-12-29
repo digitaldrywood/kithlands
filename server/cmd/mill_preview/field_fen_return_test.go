@@ -90,15 +90,21 @@ func grazerFight(c *campaign, wipe bool) {
 		c.fail("missing carapace")
 	}
 }
-func TestPilotFenReturn(t *testing.T) {
+func pilotWinterRefuge(t *testing.T, design, nest int) *pilgrimage {
 	p := sideFounder(t, "oren", "cleave", pilotReedwayRoute)
 	c := p.campaign
 	pilotSnails(c)
 	returnFromVale(p, "rook", "mira", "oren:grovewalk_roofs")
-	pilotGrovewalk(c, 2)
+	pilotGrovewalk(c, design)
 	chairTrip(c, false)
 	returnFromCourt(p, "Shingle Row")
-	winterTrip(c, 2, 1, false)
+	winterTrip(c, design, nest, false)
+	return p
+}
+
+func TestPilotFenReturn(t *testing.T) {
+	p := pilotWinterRefuge(t, 2, 1)
+	c := p.campaign
 	earnEliteInvitation(p, "Wintering ground")
 	grazerFight(c, false)
 	c.turn("story:leave")

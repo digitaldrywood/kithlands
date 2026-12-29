@@ -9,6 +9,15 @@ const BLUE := "63e2fc"
 const POTS := ["side_grazer_mud","side_grazer_willow","side_grazer_ash"]
 const BEDS := ["side_winter_nest","side_winter_willow","side_winter_shingle"]
 var props := {}
+var school: Node3D
+var shallows: MeshInstance3D
+var surface: ShaderMaterial
+var pools := {}
+var boom_mesh: ArrayMesh
+var boom_material: Material
+var logs: Array[MeshInstance3D] = []
+var nursery: MeshInstance3D
+var spring: MeshInstance3D
 var elders := {}
 var flags := {}
 var maps := {}
@@ -36,12 +45,162 @@ func _walker() -> Carving:
 	return c
 
 
+func _shoal(id: String,p: Node3D,c: Carving,mat: Material) -> void:
+	if id.ends_with("sluice"):
+		for x in [-.79,.79]:
+			c.beam(Vector3.RIGHT*x,Vector3(x,1.57,0),.097,BARK)
+		for j in 5:
+			c.slab(Vector3.UP*(.23+.213*j),Vector3(1.52,.196,.123),BARK if j%2 else MUD)
+		c.beam(Vector3(-1,1.36,0),Vector3(1,1.36,0),.105,RUSH)
+		var fry := Carving.new("Mudfish")
+		fry.beam(Vector3(0,0,.43),Vector3(0,0,.11),.047,"489799",.153,9)
+		fry.beam(Vector3(0,0,.11),Vector3(0,0,-.36),.153,"315563",.048,9)
+		for sign_x in [-1.,1.]:
+			fry.beam(Vector3(0,0,-.34),Vector3(.146*sign_x,0,-.56),.044,RUSH,.021)
+			fry.beam(Vector3(.08*sign_x,0,.143),Vector3(.24*sign_x,0,-.096),.048,RUSH,.016)
+			fry.beam(Vector3(.088*sign_x,.08,.2),Vector3(.102*sign_x,.11,.2),.024,BONE)
+		fry.beam(Vector3(0,.125,.105),Vector3(0,.116,-.204),.045,BLUE,.017)
+		school = Node3D.new()
+		var mesh := fry.finish()
+		for i in 7:
+			var member := MeshInstance3D.new()
+			member.mesh = mesh
+			member.material_override = mat
+			member.visibility_range_end = 36.
+			school.add_child(member)
+		add_child(school)
+		school.visible = false
+		var log_shape := Carving.new("Floating timber")
+		log_shape.slab(Vector3.UP*.086,Vector3(1,.18,1),BARK)
+		for x in [-.414,.414]:
+			log_shape.slab(Vector3(x,.182,0),Vector3(.047,.041,1),RUSH)
+		boom_mesh = log_shape.finish()
+		boom_material = mat
+		return
+	if id.ends_with("weir"):
+		var rushes := Carving.new("Reed nursery")
+		var stream := Carving.new("Spring channel")
+		for j in 22:
+			var root := Vector3.RIGHT.rotated(Vector3.UP,.2856*j)*(.72+.27*(j%3))
+			var stalk := root+Vector3(.126,.54+.171*(j%4),0)
+			rushes.beam(root,stalk,.036,LEAF,.019)
+			rushes.beam(stalk,stalk+Vector3(.036,.192,0),.063,RUSH,.035)
+			var start := Vector3(-.69+.166*(j%9),.111,-1.18+.111*j)
+			stream.beam(start,start+Vector3(0,0,-.41),.05,BLUE,.019)
+		nursery = _part(p,rushes,mat)
+		spring = _part(p,stream,mat)
+	var bank := LEAF if id.ends_with("willow") else "808681"
+	for j in 15:
+		var pos := Vector3.RIGHT.rotated(Vector3.UP,.416*j)
+		var edge := pos*1.73
+		c.crag(edge,Vector3(.342,.253,.363),[bank,MUD,BARK])
+		if j%3==0:
+			for k in [-1.,0.,1.]:
+				c.beam(edge,edge+Vector3(k*.219,.55+j*.026,.137),.061,LEAF,.01)
+	var marker := Carving.new("Spawning bed")
+	for i in 28:
+		var pos := Vector3.RIGHT.rotated(Vector3.UP,TAU*i/28.)
+		marker.beam(pos*1.32+Vector3.UP*.157,pos.rotated(Vector3.UP,.187)*1.32+Vector3.UP*.157,.039,BLUE)
+	pools[id] = _part(p,marker,mat)
+
+
+func _flood() -> void:
+	var north: Vector3 = props.side_shoal_mouth.position
+	var west: Vector3 = props.side_shoal_willow.position
+	var east: Vector3 = props.side_shoal_shingle.position
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(east.x-west.x+10.,west.z-north.z+7.)
+	shallows = MeshInstance3D.new()
+	shallows.mesh = plane
+	shallows.position = (north+(west+east)*.5)*.5+Vector3.UP*.081
+	shallows.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shallows.visibility_range_end = 51.
+	surface = ShaderMaterial.new()
+	surface.shader = Shader.new()
+	surface.shader.code = """
+shader_type spatial;
+render_mode blend_mix, depth_draw_never;
+uniform bool calm;
+void fragment() {
+	vec2 p = UV*2.0-1.0;
+	float t = calm ? 0.0 : TIME;
+	float bank = max(abs(p.x), abs(p.y)) + .016*sin(p.x*24.0+p.y*22.0) + .009*sin(p.y*57.0-p.x*27.0);
+	float ripple = sin(p.y*86.0+t*1.6+sin(p.x*18.0+t*.8))*.5+.5;
+	float lace = smoothstep(.92,1.0,ripple)*smoothstep(.27,.97,sin(p.x*39.0+p.y*34.0+t));
+	float lip = smoothstep(.87,.99,bank);
+	ALBEDO = mix(vec3(.046,.27,.32),vec3(.29,.64,.61),lip)+lace*.22;
+	ROUGHNESS = .28;
+	NORMAL = normalize(NORMAL + vec3(.017*sin(18.0*p.x+t),0.0,ripple*.052));
+	ALPHA = (1.0-smoothstep(.84,1.0,bank))*(.68+lace*.17);
+}
+"""
+	shallows.material_override = surface
+	add_child(shallows)
+
+
+func _wade(s: Dictionary,still: bool) -> void:
+	if not school:
+		return
+	if not shallows and props.has("side_shoal_mouth") and props.has("side_shoal_willow") and props.has("side_shoal_shingle"):
+		_flood()
+	if shallows:
+		shallows.visible = not s.is_empty()
+		if surface.get_shader_parameter("calm") != still:
+			surface.set_shader_parameter("calm",still)
+	var active: bool = s.get("active",false)
+	var habitat := int(s.get("habitat",0))
+	if nursery:
+		nursery.visible = habitat==2
+		spring.visible = habitat==1
+		spring.position.z = .0 if still else .14*sin(Time.get_ticks_msec()*.003)
+	school.visible = active or habitat!=0
+	for id in pools:
+		pools[id].visible = active and id==s.get("target","")
+	var barriers: Array = s.get("booms",[]) if active else []
+	while logs.size()<barriers.size():
+		var log_prop := MeshInstance3D.new()
+		log_prop.mesh = boom_mesh
+		log_prop.material_override = boom_material
+		add_child(log_prop)
+		logs.append(log_prop)
+	for i in logs.size():
+		var node := logs[i]
+		node.visible = i<barriers.size()
+		if node.visible:
+			var r: Dictionary = barriers[i]
+			node.position = Vector3(r.x,0,r.z)
+			if ground:
+				node.position.y = ground.height(node.position)
+			node.scale = Vector3(r.w,1,r.d)
+	if not school.visible:
+		return
+	var center: Vector3 = Vector3(s.x,0,s.z) if active else props.side_shoal_weir.position
+	center.y = 0.
+	var change := center-school.position
+	if change.length_squared()>.0001 and change.length_squared()<16.:
+		school.rotation.y = atan2(change.x,change.z)
+	school.position = center
+	var height: float = ground.height(center) if ground else 0.
+	var adult: bool = s.get("school",0)==3 or habitat==1
+	var time := 0. if still else Time.get_ticks_msec()*.005
+	for i in 7:
+		var fish := school.get_child(i) as MeshInstance3D
+		fish.visible = not adult or i==0
+		var angle := i*2.4
+		var radius := .29*sqrt(float(i))
+		fish.position = Vector3(cos(angle)*radius,height+.21+.04*sin(time+angle),sin(angle)*radius)
+		fish.scale = Vector3.ONE*(1.55 if adult else .62)
+		fish.rotation.y = .19*sin(time*1.44+angle)
+
+
 func place(site: Dictionary,mat: Material) -> void:
 	var id: String = site.id
 	var p := _site(site)
 	props[id] = p
 	var c := Carving.new(id)
-	if id in BEDS:
+	if id.begins_with("side_shoal_"):
+		_shoal(id,p,c,mat)
+	elif id in BEDS:
 		var i := BEDS.find(id)
 		c.beam(Vector3.UP*.043,Vector3.UP*.132,.678,LEAF,.589,12)
 		elders[i] = _part(p,_walker(),mat)
@@ -102,6 +261,7 @@ func place(site: Dictionary,mat: Material) -> void:
 func refresh(v: Dictionary,still: bool) -> void:
 	for id: String in props:
 		props[id].visible = v.has(id.rsplit("_",true,1)[0])
+	_wade(v.get("side_shoal",{}),still)
 	var a: Dictionary = v.get("side_winter",{})
 	var h: Dictionary = v.get("side_grazer",{})
 	var wave := 0. if still else sin(Time.get_ticks_msec()*.0034)
