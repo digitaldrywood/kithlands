@@ -11,6 +11,8 @@ const (
 	boltChoice   = "bolts:order"
 	boltRevision = "bolts:revision"
 	boltRetry    = "bolts:short"
+	boltTie      = "bolts:tie"
+	boltPicking  = "bolts:picking"
 )
 
 type sailOrder struct {
@@ -27,6 +29,10 @@ type shoalBolts struct {
 	Runs                         []int
 	Orders                       []sailOrder
 	wrap                         fieldRecipe
+	Salvage                      struct {
+		Trade, Item, Offer, Ask, Hint, Retry, Pull, Back, Receipt string
+		Count                                                     int
+	}
 }
 
 func (f *fieldSession) initShoalBolts(dir string) error {
@@ -43,15 +49,22 @@ func (f *fieldSession) initShoalBolts(dir string) error {
 	return nil
 }
 
-func (d *shoalBolts) yield(b sailOrder, tie int) int {
-	strips := 0
+func (d *shoalBolts) cut(b sailOrder, tie int) (strips, spare int) {
+	spans := 0
 	for i, run := range d.Runs {
 		if tie == i {
 			run -= b.Tie
 		}
 		strips += run / b.Width
+		if left := run % b.Width; left != 0 {
+			spans += left
+			spare = i
+		}
 	}
-	return strips
+	if spans != 1 {
+		spare = -1
+	}
+	return strips, spare
 }
 
 func (f *fieldSession) checkShoalBolts() error {
@@ -63,7 +76,12 @@ func (f *fieldSession) checkShoalBolts() error {
 	if q.ID != "shoal_bolts" || f.place(d.Board).BenchAfter != q.ID || q.After != "shoal_tow" || q.Level != 17 || q.XP != 0 || q.Gold != 0 || f.place(q.NPC).Kind != "npc" || f.shoalIsland(f.place(q.NPC).point) != 3 || len(d.Runs) != 3 || slices.Min(d.Runs) < 1 || len(d.Orders) != 2 {
 		return fmt.Errorf("invalid linen order")
 	}
+	off := d.Salvage
+	if !f.knownTrade(off.Trade) || off.Item == "" || off.Count <= 0 || f.material(off.Item).ID == "" {
+		return fmt.Errorf("invalid loft salvage")
+	}
 	text := []string{
+		off.Offer, off.Ask, off.Hint, off.Retry, off.Pull, off.Back, off.Receipt,
 		q.Name, q.Description, q.Objective, q.ReadyLine, q.ReturnNote, q.Benefit,
 		d.Lead, d.Terms, d.Choose, d.Clue, d.Plan, d.Layout, d.Cut, d.Retry, d.Undo,
 		d.Bind, d.Help, d.Pack, d.Received, d.Sale, d.Sold,
@@ -98,7 +116,10 @@ func (f *fieldSession) checkShoalBolts() error {
 		}
 		solutions := 0
 		for i := range d.Runs {
-			if d.yield(b, i) >= b.Strips {
+			if strips, spare := d.cut(b, i); strips >= b.Strips {
+				if spare < 0 {
+					return fmt.Errorf("expected one spare span at %s", b.Site)
+				}
 				solutions++
 			}
 		}
@@ -114,6 +135,11 @@ func (f *fieldSession) checkShoalBolts() error {
 		}
 	}
 	return nil
+}
+
+func (f *fieldSession) canUnpick(d *shoalBolts) bool {
+	tie := f.Marks[boltTie]
+	return f.Studies != nil && tie > 0 && tie <= len(d.Runs) && f.hasProfession(d.Salvage.Trade)
 }
 
 func (f *fieldSession) atSailOutfitter() bool {
@@ -183,6 +209,19 @@ func (f *fieldSession) boltCard(site fieldSite, c *councilCard, add func(string,
 		}
 		offer("undo", d.Undo)
 	case n == 2 && site.ID == b.Site:
+		off := d.Salvage
+		if f.canUnpick(d) && f.Marks[boltPicking] > 0 {
+			c.Question = fmt.Sprintf(off.Ask, b.Tie, f.Marks[boltTie], b.Width)
+			c.Clue = off.Hint
+			if f.Marks[boltPicking] > 1 {
+				c.Clue = off.Retry
+			}
+			for i, run := range d.Runs {
+				offer(fmt.Sprintf("pull:%s:%d", f.Lineup[f.Leader], i), fmt.Sprintf(off.Pull, i+1, run))
+			}
+			offer("keep", off.Back)
+			break
+		}
 		c.Question = fmt.Sprintf(d.Pack, site.Name, f.material(b.Item).Name, f.material(b.Provision).Name)
 		c.Clue = b.Scene + " " + terms
 		if f.Studies != nil && f.secondarySkill(d.wrap.Profession) > 0 {
@@ -191,6 +230,9 @@ func (f *fieldSession) boltCard(site fieldSite, c *councilCard, add func(string,
 			offer("bind:"+f.Lineup[f.Leader], fmt.Sprintf(d.Bind, r.SkillHint))
 		}
 		offer("help", d.Help)
+		if f.canUnpick(d) {
+			offer("unpick:"+f.Lineup[f.Leader], fmt.Sprintf(off.Offer, off.Trade, off.Count, f.material(off.Item).Name))
+		}
 	default:
 		return nil
 	}
@@ -251,14 +293,37 @@ func (f *fieldSession) boltReply(site, verb string) {
 		if index < 0 {
 			return
 		}
-		if count := d.yield(b, index); count < b.Strips {
+		if count, _ := d.cut(b, index); count < b.Strips {
 			f.Marks[boltRetry] = count + 1
 			f.detourHost = site
 			f.Progress.Message = fmt.Sprintf(d.Retry, count)
 			return
 		}
+		f.Marks[boltTie] = index + 1
 		f.Progress.Message = b.Task
 	case n == 2 && site == b.Site:
+		if f.canUnpick(d) && (f.Marks[boltPicking] > 0 || action == "unpick:"+f.Lineup[f.Leader]) {
+			_, spare := d.cut(b, f.Marks[boltTie]-1)
+			switch {
+			case action == "keep":
+				delete(f.Marks, boltPicking)
+				f.detourHost = site
+				return
+			case f.Marks[boltPicking] == 0:
+				f.Marks[boltPicking] = 1
+				f.detourHost = site
+				return
+			case action != fmt.Sprintf("pull:%s:%d", f.Lineup[f.Leader], spare):
+				f.Marks[boltPicking] = 2
+				f.detourHost = site
+				return
+			}
+			off := d.Salvage
+			f.give(off.Item, off.Count)
+			f.give(b.Provision, 1)
+			f.Progress.Message = fmt.Sprintf(off.Receipt, f.material(off.Item).Name, off.Count, f.material(b.Provision).Name)
+			break
+		}
 		self := action == "bind:"+f.Lineup[f.Leader] && f.Studies != nil && f.secondarySkill(d.wrap.Profession) > 0
 		if !self && action != "help" {
 			return
@@ -271,6 +336,10 @@ func (f *fieldSession) boltReply(site, verb string) {
 		}
 	default:
 		return
+	}
+	if f.progress(q) == 2 {
+		delete(f.Marks, boltTie)
+		delete(f.Marks, boltPicking)
 	}
 	f.questItem(q.Event, 1)
 }

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Choose what to keep at the linen cart
+
+The Weaver can now trade the dressing for a usable span of thread and keep the provision. In Chromium, I chose the third length and saw two flax and spring water arrive in the receipt (expedition-linen-SCKX25zb). TestEarnedLoftWeaver, TestLoftSalvage and TestShoalBolts passed. In the extended Oren run, the new vambraces stayed equipped for the last 475.2 simulated seconds through level 20 and the remaining flax went to Aster’s splice.
+
 ## December 29 · Prove the forgery
 
 A bill for the dead lets you follow a potter’s chipped stamp or risk the bond hound for an ink sample. Tamsin remembers both your finding and the Saltglass ruling. TestWritEvidence completed both old partial quest orders. TestEarnedWritEvidence covered both new paths solo and with a trio, retries across reloads and a duplicate payment attempt. The stamp path took 62.1s in each run. Ink took 88.6s solo and 67.3s with companions, with one fight each. Inspected both browser cards in expedition-warrants-6eUF7vsS. Full voyages with the evidence and packet choices remain a separate check.
