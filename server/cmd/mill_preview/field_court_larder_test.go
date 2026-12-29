@@ -1,6 +1,12 @@
 package main
 
-import "testing"
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
 
 func pilotCourtLarder(p *pilgrimage) {
 	c := p.campaign
@@ -87,5 +93,61 @@ func TestCourtLarderLinkedPull(t *testing.T) {
 	pilotPress(p, "solo")
 	if p.wipes != 1 || f.count("ration") != stock+12 {
 		t.Fatal("rations bypassed linked patrol")
+	}
+}
+
+func TestEarnedPacketProvisions(t *testing.T) {
+	root := os.Getenv("KITHLANDS_RESERVE_DIR")
+	if root == "" || os.Getenv("KITHLANDS_ISLAND_RECOVERY") != "1" {
+		t.Skip("set KITHLANDS_ISLAND_RECOVERY=1 and KITHLANDS_RESERVE_DIR to the solo183.json directory")
+	}
+	dir := trialBandDir(t)
+	p, _ := reservePilot(t, filepath.Join(root, "solo183.json"), dir)
+	c := p.campaign
+	p.route("roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out")
+	c.visit(shoalFerry)
+	if c.v.Council == nil || c.v.Council.Clue != c.f.secondToll.shoals.Need {
+		c.fail("missing ferry prerequisites")
+	}
+	if c.v.Level < 15 {
+		j := c.f.secondToll.shoals.Jobs[10]
+		c.acceptQuest(j.Quest.ID)
+		for n := range j.Steps {
+			s := c.f.shoalStep(10, n)
+			pierChoice(c, s.Site, fmt.Sprintf(":%d:%d:0", n, s.Correct))
+		}
+		p.claim(j.Quest.ID)
+	}
+	c.acceptQuest(shoalPass)
+	check := func() {
+		c.visit(shoalFerry)
+		card := c.v.Council
+		if card == nil || !strings.Contains(card.Clue, "Court larder · 68 m south") || !strings.Contains(card.Clue, fmt.Sprintf("Trail ration ×4 · 6g · %d in bags", c.f.count("ration"))) || !strings.Contains(card.Clue, fmt.Sprintf("Spring water ×2 · 3g · %d in bags", c.f.count("water"))) {
+			c.fail("missing packet directions or stale prices")
+		}
+	}
+	check()
+	yardProof(t, c.f, "packet.json")
+	gold, food, water := c.f.Gold, c.f.count("ration"), c.f.count("water")
+	for _, item := range []string{"ration", "water"} {
+		c.visit(courtLarder)
+		if c.v.Council == nil {
+			c.fail("no larder")
+		}
+		for _, reply := range c.v.Council.Replies {
+			if strings.Contains(reply.ID, ":buy:"+item+":") {
+				c.turn("reply:" + reply.ID)
+				break
+			}
+		}
+	}
+	trialCheckpoint(p, dir)
+	if c.f.Gold != gold-9 || c.f.count("ration") != food+4 || c.f.count("water") != water+2 {
+		c.fail("purchase or save mismatch")
+	}
+	check()
+	pierChoice(c, shoalFerry, ":cross")
+	if !c.f.near(c.f.place(shoalReturn)) || c.wipes != 0 {
+		c.fail("stranded before crossing")
 	}
 }

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Saltglass · Stock up before sailing
+
+The [packet clerk lists the nearest Court larder](proofs/expedition-aid-kfBl0nma/packet.webp), direction, price, bundle size and bag counts once it opens. The purchase test bought four rations and two waters for 9 gold, reloaded and sailed. With the same solo founder, the automated level 15–20 route took 1,200.3 simulated seconds with 16 free bunk visits, 1,113.0 with three packed rations and 1,129.0 with neither. Lowest health was 46%, 56% and 27%. The last route had an extra rat fight and three recovery pauses. No enemy statistics or bunk prices changed.
+
 ## December 28 · TR13 · First Aid in the field
 
 [The pin offers flax at Bram’s and a garden alternative](proofs/expedition-aid-kfBl0nma/firstaid.webp). Recently bandaged follows the patient through save and reload. On a solo handoff the founder spent 7 gold on flax and 3 on training, earned 11 gold and raised First Aid from 6 to 51. Two pulls left 61 of 119 HP. One honey wrap restored 54 HP, and a second bandage was refused without consuming it. The private route from level 15 to 20 took 1,380.2 simulated seconds including preparation and travel. Fifteen fights ended without a wipe.

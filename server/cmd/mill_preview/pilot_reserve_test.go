@@ -112,9 +112,20 @@ func TestReserveIslands(t *testing.T) {
 		t.Skip("set KITHLANDS_RESERVE_DIR to the solo183.json and trio183.json directory")
 	}
 	dir := trialBandDir(t)
-	for side, name := range []string{"solo", "trio"} {
+	routes := []string{"solo", "trio"}
+	if os.Getenv("KITHLANDS_ISLAND_RECOVERY") == "1" {
+		routes = append(routes, "rations")
+	}
+	for _, name := range routes {
 		t.Run(name, func(t *testing.T) {
-			p, hold := reservePilot(t, filepath.Join(root, name+"183.json"), dir)
+			source, side := "solo183.json", 0
+			if name == "trio" {
+				source, side = "trio183.json", 1
+			}
+			p, hold := reservePilot(t, filepath.Join(root, source), dir)
+			p.skipBunks = name == "rations"
+			p.provisioned = p.skipBunks
+			stock := p.f.count("ration")
 			if p.f.Progress.Size != 1+2*side || !p.f.done("salt_wages") || p.f.done("shoal_writ") {
 				t.Fatal("expected post-Mint founder")
 			}
@@ -128,6 +139,14 @@ func TestReserveIslands(t *testing.T) {
 			if p.v.Level != 20 || p.wipes != 0 || p.f.Progress.XP+p.f.XPCredit < p.f.rules.Levels[19] {
 				p.fail("missed level 20")
 			}
+			b := p.budget
+			if p.skipBunks && (b.rests != 0 || b.food == 0 || stock-p.f.count("ration") != b.food) {
+				p.fail("did not recover from the packed rations")
+			}
+			if name == "solo" && (b.rests == 0 || b.food != 0) {
+				p.fail("expected bunk recovery")
+			}
+			p.t.Logf("Recovery %s fights %d combat %.1fs low %d%% bunk stops %d restored %d HP meals %d water %d bandages %d", name, p.encounters, float64(p.combat)*fieldPulse.Seconds(), p.low, b.rests, b.hp, b.food, b.water, b.aid)
 			p.t.Logf("Return %.1fs earned %d lifetime %d credit %d downs %d", p.f.Elapsed-start, p.f.Progress.XP-xp, p.f.Progress.XP+hold.Company, p.f.XPCredit+hold.Credit, p.downs)
 		})
 	}

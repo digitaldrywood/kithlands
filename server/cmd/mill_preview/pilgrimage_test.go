@@ -61,6 +61,7 @@ type pilgrimage struct {
 	profiles    bool
 	holdBoss    bool
 	vesperRetry bool
+	skipBunks   bool
 	bonds       int
 }
 

@@ -440,6 +440,30 @@ func (f *fieldSession) shoalCrossing(id string) (string, string) {
 	return "", d.Closed
 }
 
+func (f *fieldSession) packetProvisions(dock fieldSite, fallback string) string {
+	court := &f.secondToll.dive
+	if !f.done(court.Jobs[0].Quest.ID) {
+		return fallback
+	}
+	larder := f.place(courtLarder)
+	heading := fmt.Sprintf("%s · %.0f m %s", larder.Name, dock.dist(larder.point), compassDirection(dock.point, larder.point))
+	deals := map[string]courtBundle{}
+	for _, b := range court.Larder.Bundles {
+		use := f.material(b.Item).Use
+		if deal := deals[use]; deal.Price == 0 || b.Price < deal.Price {
+			deals[use] = b
+		}
+	}
+	for _, use := range []string{"Eat", "Drink"} {
+		deal := deals[use]
+		if deal.Price == 0 {
+			continue
+		}
+		heading += fmt.Sprintf("\n%s ×%d · %dg · %d in bags", f.material(deal.Item).Name, deal.Count, deal.Price, f.count(deal.Item))
+	}
+	return heading
+}
+
 func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.shoals
 	c.Quest, c.Question = d.Shoals.Name, site.Name
@@ -480,6 +504,9 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		add("leave", d.Leave)
 	default:
 		c.Clue = label
+		if site.ID == shoalFerry {
+			c.Clue = f.packetProvisions(site, label)
+		}
 		if site.ID == shoalCoast {
 			c.Clue = d.Office[f.shoalIndex(shoalFirst)]
 		}

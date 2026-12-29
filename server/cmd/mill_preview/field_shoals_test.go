@@ -73,7 +73,9 @@ func pilotShoalCrew(p *pilgrimage, dir string, side int, leads map[string]int, y
 		case 6:
 			pierChoice(c, shoalPrefix+"cod", ":cross")
 		}
-		p.visit(c.f.shoalGrave(c.f.anchor()).ID)
+		if !p.skipBunks {
+			p.visit(c.f.shoalGrave(c.f.anchor()).ID)
+		}
 		c.acceptQuest(q.ID)
 		if i == 0 {
 			mintGuide(p, q.ID, shoalFerry, false)
@@ -127,7 +129,9 @@ func pilotShoalCrew(p *pilgrimage, dir string, side int, leads map[string]int, y
 				c.fail("lost island step " + s.Site)
 			}
 			if c.v.Party[0].HP*2 < c.v.Party[0].MaxHP && c.f.shoalTime() == 0 {
-				p.visit(c.f.shoalGrave(c.f.anchor()).ID)
+				if !p.skipBunks {
+					p.visit(c.f.shoalGrave(c.f.anchor()).ID)
+				}
 			}
 		}
 		if i == 0 {
