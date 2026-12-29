@@ -72,7 +72,10 @@ func (f *fieldSession) initTideReturn(dir string) error {
 	h.guide = h.marker
 	h.tick = h.current
 	h.resolve = h.wave
-	return f.addHomelandElite(d.Home, a.Previous, &h.homelandElite)
+	if err := f.addHomelandElite(d.Home, a.Previous, &h.homelandElite); err != nil {
+		return err
+	}
+	return f.initTideBeacon(dir, a.ID)
 }
 func (a *refrainDef) view(f *fieldSession) portSong {
 	v := portSong{Step: f.Marks[a.ID], Clues: f.Marks[a.ID+":clues"], Credit: f.Marks[a.ID+":credit"], Venue: min(2, max(1, f.Marks["choir_venue"])), Note: f.Marks[a.ID+":note"], Open: f.done(a.ID)}

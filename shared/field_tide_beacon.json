@@ -1,0 +1,74 @@
+{
+ "tide_beacon":"fenn",
+ "areas":[
+  {"id":"fenn_trail_beacon_0","story":"fenn","name":"Pilots’ walk","x":-836,"z":5,"w":14,"d":7},
+  {"id":"fenn_trail_beacon_1","story":"fenn","name":"The Shutter Wall","x":-840,"z":38,"w":6,"d":70,"trail_label":true},
+  {"id":"fenn_trail_beacon_2","story":"fenn","name":"West landing","x":-840,"z":14,"w":10,"d":13},
+  {"id":"fenn_trail_beacon_3","story":"fenn","name":"East landing","x":-775,"z":15,"w":8,"d":9},
+  {"id":"fenn_trail_beacon_4","story":"fenn","name":"Refuge pier","x":-840,"z":69,"w":9,"d":9},
+  {"id":"fenn_trail_beacon_5","story":"fenn","name":"First bell","x":-840,"z":26,"w":11,"d":4},
+  {"id":"fenn_trail_beacon_6","story":"fenn","name":"Bent mast","x":-840,"z":38,"w":11,"d":4},
+  {"id":"fenn_trail_beacon_7","story":"fenn","name":"Salt window","x":-840,"z":50,"w":11,"d":4},
+  {"id":"fenn_trail_beacon_8","story":"fenn","name":"Long tooth","x":-840,"z":62,"w":11,"d":4}],
+ "blocks":[],
+ "patrols":[],
+ "sites":[
+  {"id":"side_beacon_lio","name":"Lio, pilot teacher","kind":"side","prop":"npc","x":-840,"z":10,"story":"fenn","model":"Courier"},
+  {"id":"side_beacon_dock","name":"Shutter Lodge","kind":"side","prop":"treasure","x":-840,"z":17,"story":"fenn"},
+  {"id":"side_beacon_east","name":"East landing","kind":"side","prop":"treasure","x":-775,"z":15,"story":"fenn"},
+  {"id":"side_beacon_far","name":"Gwenn, reef pilot","kind":"side","prop":"npc","x":-840,"z":70,"story":"fenn","model":"Trader"},
+  {"id":"side_beacon_widow","name":"Wes, keeper of soundings","kind":"side","prop":"npc","x":65,"z":187,"model":"Miner"},
+  {"id":"side_beacon_cut","name":"Della, last aboard the Cricket","kind":"side","prop":"npc","x":-72,"z":130,"model":"Weaver"},
+  {"id":"side_beacon_1_west","name":"First bell · West","kind":"side","prop":"treasure","x":-844,"z":26,"story":"fenn"},
+  {"id":"side_beacon_1_hold","name":"First bell · Hold","kind":"side","prop":"treasure","x":-840,"z":26,"story":"fenn"},
+  {"id":"side_beacon_1_east","name":"First bell · East","kind":"side","prop":"treasure","x":-836,"z":26,"story":"fenn"},
+  {"id":"side_beacon_2_west","name":"Bent mast · West","kind":"side","prop":"treasure","x":-844,"z":38,"story":"fenn"},
+  {"id":"side_beacon_2_hold","name":"Bent mast · Hold","kind":"side","prop":"treasure","x":-840,"z":38,"story":"fenn"},
+  {"id":"side_beacon_2_east","name":"Bent mast · East","kind":"side","prop":"treasure","x":-836,"z":38,"story":"fenn"},
+  {"id":"side_beacon_3_west","name":"Salt window · West","kind":"side","prop":"treasure","x":-844,"z":50,"story":"fenn"},
+  {"id":"side_beacon_3_hold","name":"Salt window · Hold","kind":"side","prop":"treasure","x":-840,"z":50,"story":"fenn"},
+  {"id":"side_beacon_3_east","name":"Salt window · East","kind":"side","prop":"treasure","x":-836,"z":50,"story":"fenn"},
+  {"id":"side_beacon_4_west","name":"Long tooth · West","kind":"side","prop":"treasure","x":-844,"z":62,"story":"fenn"},
+  {"id":"side_beacon_4_hold","name":"Long tooth · Hold","kind":"side","prop":"treasure","x":-840,"z":62,"story":"fenn"},
+  {"id":"side_beacon_4_east","name":"Long tooth · East","kind":"side","prop":"treasure","x":-836,"z":62,"story":"fenn"}],
+ "guide":{
+  "stations":[["side_beacon_1_west","side_beacon_1_hold","side_beacon_1_east"],["side_beacon_2_west","side_beacon_2_hold","side_beacon_2_east"],["side_beacon_3_west","side_beacon_3_hold","side_beacon_3_east"],["side_beacon_4_west","side_beacon_4_hold","side_beacon_4_east"]],
+  "names":["First bell","Bent mast","Salt window","Long tooth"],
+  "id":"side_beacon","host":"side_beacon_lio","previous":"side_refrain","name":"The Lights We Owed Them","level":9,"xp":92,
+  "hook":"Yen found me a page from the Cricket’s log. The last entry reads ‘Can’t hear a thing.’ We put the horn back up. What do we do the next time a gale blows the sound inland? Nell says she can teach us to steer by light.",
+  "goal":"Hear the other side of the inscription in Candlefen. Return to the Shutter Wall and guide a boat out and another back. Walk to the shutter you want at each crossbar. Allow for the current.",
+  "reward":"A passenger ferry or a rest lodge",
+  "finish":"I’m making two plates. One gets the name of every hand on that ship. The other gets the soundings. They can go side by side here.",
+  "witnesses":[
+   {"site":"side_beacon_widow","task":"Take the Far Roads ferry to Wes at Widow’s Teeth in east Candlefen","line":"I’m glad you kept her name on the tower. I lost a friend that night. Now take these soundings back to Lio. The tide still runs east at Bent Mast, but it’s ripped a hole in Long Tooth since the slide.","choices":["Trace the deep cuts for Nell"]},
+   {"site":"side_beacon_cut","task":"Take the Far Roads ferry to Della at Pearl Cut in west Candlefen","line":"You put the date of the slide up on that tower. Folks need to know. I’d like them to know we got everyone off before she sank, too. My father held a lamp over his head all night so they could see where to row.","choices":["Borrow her father’s lamp for Nell"]}
+  ],
+  "launch":[
+   {"site":"side_beacon_dock","task":"Meet the public choir on the west landing at Glasshouse Hollow","line":"Nell puts three ribbons across the rail. ‘Walk to a shutter. West moves the boat one lane west. Hold leaves the tiller alone. East moves it one lane east. Then the current pushes too. Get the bow through the gap.’","choices":["Launch the choir’s pilot boat"]},
+   {"site":"side_beacon_dock","task":"Meet the apprentices on the west landing at Glasshouse Hollow","line":"The apprentices lift Nell’s practice shutters. ‘Walk to West or East to steer one lane that way. Hold keeps straight. Then add the current. Aim for the gap. The lamps work the same on the way home.’","choices":["Launch the apprentice pilot boat"]}
+  ],
+  "turns":[
+   {"site":"side_beacon_far","task":"Find Gwenn on the refuge pier","line":"Wes got those soundings right. I saw your lights swing clear of the teeth. My passengers want to try them. We start in the middle again. Keep your west hand to the sunset on the way home.","choices":["Signal the passenger boat home"]},
+   {"site":"side_beacon_far","task":"Find Gwenn on the refuge pier","line":"That lamp belonged to Della’s father. When I was small, he’d let me trim the wick. See those children waiting to come home? Put the lamp where they can see it. We start in the middle. West is still west.","choices":["Signal the school boat home"]}
+  ],
+  "far":"side_beacon_far","landing":"side_beacon_east",
+  "trips":[
+   [{"goal":1},{"goal":2,"drift":1},{"goal":3},{"goal":2,"drift":-1},{"goal":3,"drift":1},{"goal":1,"drift":-1},{"goal":2},{"goal":2,"drift":1}],
+   [{"goal":2,"drift":-1},{"goal":1},{"goal":3,"drift":1},{"goal":2},{"goal":1,"drift":-1},{"goal":2,"drift":1},{"goal":3},{"goal":2}]
+  ],
+  "channel":[-852,-850,-848],"speed":2.8,
+  "lanes":["west","middle","east"],
+  "currents":["west push","still","east push"],
+  "commands":["Steer west","Hold steady","Steer east"],
+  "heading":"%s · from %s · %s · gap %s",
+  "flash":"This shutter signals ‘%s’. Walk across the boards to change your signal. Steer one lane or hold, then add one lane in the current’s direction.",
+  "lost":"The keel grazes sand. Try this crossing again.",
+  "retry":"Back at the last mooring. Your crew is safe.",
+  "clear":"Clear water.",
+  "choose":{"site":"side_beacon_dock","task":"Set the watch at Shutter Lodge","line":"We can light the ferry between the two landings, or we can put bunks in here and keep the lamps lit all night for the fishing fleet. Nell’s volunteers can cover one shift. Who gets it?","choices":["Day crew · open the east ferry","Night crew · open the rest lodge"],"hint":"Choose the permanent use of Shutter Lodge."},
+  "results":["The ferry now takes your whole party between Shutter Lodge and the east landing.","The night crew have made you a bed in Shutter Lodge. Rest there before you leave."],
+  "wait":"Finish the escort or spell before boarding.",
+  "sail":"Take the ferry to",
+  "arrival":"Moored at"
+ }
+}

@@ -122,6 +122,7 @@ Blower Pip’s coral houses have started to whistle. Find what is taking the air
 | H06.08 | 5 | Pearl in a Pipe | Use three reversible sluices to roll Pip’s missing pearl into a recovery cage. | One amber and two silver |
 | H06.09 | 8 | A Song for Sailcloth Quay | Collect a harbor horn in Candlefen and teach the chosen choir from .06 its call. | A horn signal at the quay and a new concert refrain |
 | H06.10 | 10 | The Breath Broker | Fight a siphon eel. Break its suction by venting the marked chamber and counterattack its exposed gills. | A spiral horn trophy for the stage |
+| H06.11 | 9 | The Lights We Owed Them | Hear the missing witness in Candlefen. Allow for the current as you steer two crews through eight gaps in the reef. | Establish a ferry or open a rest lodge |
 
 ## H07 · Vara · Rime Elf · The Veiled Court
 

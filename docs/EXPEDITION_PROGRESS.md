@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · H06.11 · The Lights We Owed Them
+
+A witness from the inscription dispute sends Fenn to the Shutter Wall. Players compensate for the current on two crossings before choosing a [passenger ferry or rest lodge](proofs/expedition-reeflight-ny3EVz99/watch.webp). Two fresh scripted runs reached level 10 after 1,750.2 and 1,755.5 seconds with 31% minimum health and zero downs. Both integrated earned replays took 118.6 seconds for this assignment. Checked the grounded retry, map bounds, spacing, both earlier encounters, the skiff and the rest interaction. The planner checks 405 briefs.
+
 ## December 28 · Private Listening Ground · Boiler louse
 
 The louse starts with a steam leak. Miss it and the [outer burst](proofs/expedition-boiler-u3Klmns3/burst.webp) comes sooner. An interrupt or a clean dodge gives a window to attack. Both route tests, interrupts, late responses, dodges and the post check passed. The headless browser showed the larger ring and the counter prompt on an earned solo save.

@@ -113,15 +113,21 @@ func brokerFight(c *campaign, wipe bool) {
 		c.fail("horn missing")
 	}
 }
-func TestPilotTideReturn(t *testing.T) {
+func pilotQuay(t *testing.T, venue int) *pilgrimage {
 	p := sideFounder(t, "fenn", "barrier", pilotConchRoute)
 	c := p.campaign
 	pilotShutters(c)
 	returnFromVale(p, "alden", "rook", "fenn:choir_room")
-	pilotChoir(c, 2)
+	pilotChoir(c, venue)
 	pilotPearl(c)
 	returnFromCourt(p, "Apprentices sing")
-	songTrip(c, 2, false)
+	songTrip(c, venue, false)
+	return p
+}
+
+func TestPilotTideReturn(t *testing.T) {
+	p := pilotQuay(t, 2)
+	c := p.campaign
 	earnEliteInvitation(p, "The Cricket horn")
 	brokerFight(c, false)
 	c.turn("story:leave")
