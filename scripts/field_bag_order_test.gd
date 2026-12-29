@@ -26,5 +26,21 @@ func _run() -> void:
 		if names != orders[mode] or items[0].id != "a":
 			push_error("Unexpected %s order %s or mutated inventory" % [mode, names])
 			failed = true
+	var recipes := [
+		{"id":"locked", "stocked":true, "can_make":false},
+		{"id":"salve", "can_make":true},
+		{"id":"lesson", "lesson_source":"Tess"},
+		{"id":"soup", "can_make":true}
+	]
+	bag.page = "craft"
+	bag.state = {"recipes":recipes, "level":14}
+	bag.category = 1
+	if bag._source() != [recipes[2], recipes[1], recipes[3], recipes[0]]:
+		push_error("Station must preserve lessons and prioritize usable recipes")
+		failed = true
+	bag.category = 0
+	if bag._source() != [recipes[2], recipes[0], recipes[1], recipes[3]] or recipes[0].id != "locked":
+		push_error("Station changed general recipe order")
+		failed = true
 	bag.free()
 	quit(int(failed))

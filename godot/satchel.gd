@@ -1704,7 +1704,7 @@ func _source() -> Array:
 		"craft":
 			if category in [0, 1]:
 				var recipes := _array("recipes")
-				return finds.lessons_first(notebook.starters(recipes, state) if category == 0 else recipes)
+				return finds.lessons_first(notebook.starters(recipes, state) if category == 0 else recipes, category == 1)
 			if category == 7:
 				var patterns := _array("recipes").filter(func(r): return r.get("pattern", false))
 				patterns.sort_custom(_pattern_before)

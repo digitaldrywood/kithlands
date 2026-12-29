@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Workshop · ready recipes first
+
+The Here tab led with a weaving recipe an herbalist could not make. [The revised station list](proofs/expedition-craft-2zJJVHbO/station.webp) keeps lesson steps first and puts usable recipes ahead of those with ingredients but unmet requirements. Ready and Stocked now have distinct labels. Headless Godot list checks and two browser workshop visits passed.
+
 ## December 28 · Saltglass Reach · The Other Landing
 
 After the Lanternhook crossing, Maud asks about the landing the boat passed over. [Pack flour and water or fight for the handcart](proofs/expedition-sling-ZyPYnRiz/stores.webp). The solo scripted route took 94.7 seconds with the slings or 118.2 with the cart, one fight and a 59% health floor. The trio took 173.5 or 176.6 seconds with two or three fights. Each order allows undo, rejects a balanced load with the wrong contents and leaves a daily share at Dory’s locker. There are 409 briefs, including 211 shared assignments. The earlier full run ended with three failures. Focused replays now pass HeritageCounter, SaltNight and WildRoads, including the four omitted homeland site files and the new beach. The replacement full run is pending.

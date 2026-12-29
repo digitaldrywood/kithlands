@@ -72,17 +72,21 @@ func _lessons(before: Dictionary, after: Dictionary) -> void:
 			return
 
 
-func lessons_first(recipes: Array) -> Array:
+func lessons_first(recipes: Array, at_station := false) -> Array:
 	var lessons := []
+	var ready := []
 	var rest := []
 	for recipe in recipes:
 		if not recipe.has("lesson_source"):
-			rest.append(recipe)
+			if at_station and recipe.get("can_make", false):
+				ready.append(recipe)
+			else:
+				rest.append(recipe)
 		elif recipe.id == latest_lesson:
 			lessons.push_front(recipe)
 		else:
 			lessons.append(recipe)
-	return recipes if lessons.is_empty() else lessons + rest
+	return recipes if lessons.is_empty() and ready.is_empty() else lessons + ready + rest
 
 
 func collect(before: Dictionary, after: Dictionary) -> Array[Dictionary]:

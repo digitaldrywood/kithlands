@@ -274,7 +274,7 @@ func supply_hint(row: Button, recipe: Dictionary, stock: Dictionary) -> String:
 		badge.offset_top = title.offset_top
 		badge.offset_bottom = title.offset_bottom
 	badge.show()
-	badge.text = "Stocked"
+	badge.text = "Ready" if recipe.get("can_make", false) else "Stocked"
 	if shortages == 1:
 		badge.text = "Need %d %s" % [missing, item]
 	if shortages > 1 or badge.get_minimum_size().x > 138.:
