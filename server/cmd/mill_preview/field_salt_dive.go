@@ -258,7 +258,12 @@ func (f *fieldSession) diveKill(id string) {
 
 func (f *fieldSession) provisionCard(site fieldSite, offer string, c *councilCard, add func(string, string)) *councilCard {
 	c.Quest, c.Question, c.Clue = site.Name, fmt.Sprintf("%d gold", f.Gold), offer
-	for _, b := range f.provisionBundles(site.ID) {
+	f.addProvisionOffers(site.ID, c, add)
+	return c
+}
+
+func (f *fieldSession) addProvisionOffers(site string, c *councilCard, add func(string, string)) {
+	for _, b := range f.provisionBundles(site) {
 		if b == f.secondToll.dive.Larder.Salvage {
 			c.Clue = f.secondToll.dive.Larder.Lesson
 		}
@@ -266,7 +271,6 @@ func (f *fieldSession) provisionCard(site fieldSite, offer string, c *councilCar
 		label := fmt.Sprintf("%s ×%d · %dg · In bags %d → %d", f.material(b.Item).Name, b.Count, b.Price, held, held+b.Count)
 		add(b.action(f.Gold), label)
 	}
-	return c
 }
 
 func (f *fieldSession) buyProvisions(site, verb string) {

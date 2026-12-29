@@ -403,6 +403,10 @@ func (f *fieldSession) coalReply(site, verb string) {
 		f.flockReply(site, verb)
 		return
 	}
+	if site == coalStall && f.done("coal_water") && strings.HasPrefix(verb, "buy:") {
+		f.buyProvisions(site, verb)
+		return
+	}
 	switch verb {
 	case "buy":
 		f.buyShiftSupply()

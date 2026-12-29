@@ -296,9 +296,20 @@ func reserveOrchard(t *testing.T, continuous, meadow bool) {
 		t.Skip("set KITHLANDS_RESERVE_DIR to the solo183.json and trio183.json directory")
 	}
 	dir := trialBandDir(t)
-	for side, name := range []string{"solo", "trio"} {
+	routes := []string{"solo", "trio"}
+	if continuous && os.Getenv("KITHLANDS_ORCHARD_RECOVERY") == "1" {
+		routes = append(routes, "packed", "restock")
+	}
+	for _, name := range routes {
 		t.Run(name, func(t *testing.T) {
-			p, hold := reservePilot(t, filepath.Join(root, name+"183.json"), dir)
+			side, source := 0, "solo"
+			if name == "trio" {
+				side, source = 1, "trio"
+			}
+			p, hold := reservePilot(t, filepath.Join(root, source+"183.json"), dir)
+			p.shopAtShift = name == "restock"
+			p.provisioned = name == "packed" || p.shopAtShift
+			p.skipBunks = p.provisioned
 			p.continuous = continuous
 			if continuous {
 				auditCap(p, "coal_roof")
@@ -335,11 +346,22 @@ func reserveOrchard(t *testing.T, continuous, meadow bool) {
 func orchardPassage(p *pilgrimage, dir string, side int, hold bandReserve, meadow bool) {
 	party := side == 1
 	orchardApproach(p, side, meadow)
+	stock := p.f.count("ration")
+	if p.skipBunks && p.provisioned {
+		stock += p.budget.food
+	}
 	reserveGear(p, hold)
 	pilotYard(p, dir, false, 4)
 	pilotSounding(p, dir, party)
 	reserveGear(p, hold)
 	pilotKilnChoir(p, dir, side+1, party)
+	if p.skipBunks && p.provisioned {
+		b := p.budget
+		p.t.Logf("Packed Orchard meals=%d water=%d aid=%d stock=%d left=%d stops=%d", b.food, b.water, b.aid, stock, p.f.count("ration"), b.rests)
+		if b.rests != 0 || b.food == 0 || stock-p.f.count("ration") != b.food {
+			p.fail("expected recovery from carried rations")
+		}
+	}
 	pierChoice(p.campaign, coalHome, ":back")
 	p.route("salt_back", "sun_back", "camp")
 	p.campFit()

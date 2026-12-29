@@ -13,7 +13,7 @@ func pilotSpill(p *pilgrimage, tool, water int) {
 	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
 	coalGuide(p, d.Jobs[3].Quest, coalTram, false)
 	pierChoice(c, coalTram, ":out")
-	c.visit("coal_camp")
+	p.bunk("coal_camp")
 	for i := 3; i < 8; i++ {
 		q := d.Jobs[i].Quest
 		c.acceptQuest(q.ID)
@@ -69,6 +69,22 @@ func pilotSpill(p *pilgrimage, tool, water int) {
 	c.turn("reply:toll:" + coalStall + ":buy")
 	if c.f.count(w.Item) != old+1 || c.f.Gold != gold-w.Price {
 		c.fail("wrong shift price")
+	}
+	if p.shopAtShift {
+		bought := map[string]bool{}
+		for _, b := range c.f.provisionBundles(coalStall) {
+			if bought[b.Item] {
+				continue
+			}
+			bought[b.Item] = true
+			held, purse := c.f.count(b.Item), c.f.Gold
+			action := ":" + b.action(purse)
+			pierChoice(c, coalStall, action)
+			c.turn("reply:toll:" + coalStall + action)
+			if c.f.count(b.Item) != held+b.Count || c.f.Gold != purse-b.Price {
+				c.fail("shift provision receipt mismatch")
+			}
+		}
 	}
 	pierChoice(c, coalHome, ":back")
 	if !c.f.near(c.f.place(coalTram)) {
@@ -126,6 +142,14 @@ func TestLeatPumpAndStall(t *testing.T) {
 	w := f.secondToll.coal.Spill.Wares[0]
 	f.Gold = w.Price
 	before := f.count(w.Item)
+	b := f.provisionBundles(coalStall)[0]
+	bundle := "reply:toll:" + coalStall + ":" + b.action(f.Gold)
+	base := f.count(b.Item)
+	use(t, f, coalStall)
+	f.reply(bundle)
+	if f.count(b.Item) != base || f.Gold != w.Price {
+		t.Fatal("provisions before kitchen opened")
+	}
 	use(t, f, coalStall)
 	f.reply(buy)
 	if f.count(w.Item) != before || f.Gold != w.Price {
@@ -137,5 +161,14 @@ func TestLeatPumpAndStall(t *testing.T) {
 	f.reply(buy)
 	if f.count(w.Item) != before || f.Gold != w.Price-1 {
 		t.Fatal("kitchen overdraft")
+	}
+	f.Gold = b.Price * 2
+	bundle = "reply:toll:" + coalStall + ":" + b.action(f.Gold)
+	use(t, f, coalStall)
+	f.reply(bundle)
+	use(t, f, coalStall)
+	f.reply(bundle)
+	if f.count(b.Item) != base+b.Count || f.Gold != b.Price {
+		t.Fatal("missing purchase or stale kitchen order")
 	}
 }

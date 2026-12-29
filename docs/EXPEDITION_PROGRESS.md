@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Shift kitchen · Food for either water choice
+
+After the level 15 water order both crews sell Court-sized ration and water bundles. The specialty still depends on the crew. TestLeatOrders, TestLeatPumpAndStall, TestCourtLarder and TestCourtLarderLinkedPull passed, including an old purchase command after reopening. In headless Chrome I inspected both menus and bought four rations for six gold. The receipt and reopened bag count matched. See docs/proofs/expedition-shift-orders-jYTOsxSl and docs/proofs/expedition-shift-paid-0lSSr60Y. The two uninterrupted solo controls used all six carried rations without taking bunks. Main-only used one water. The provisioned comparison is running.
+
 ## December 29 · Companion rewards · Four matched replays
 
 With KITHLANDS_FITTING_DIR pointing to an earned trio, TestBandFittingRoutes ran default and receipt choices on both roads. Four integrated runs took 5,487.4 simulated seconds including the final returns. Seven explicit fittings remained equipped after reload. Companion gear at the crossing increased from two to five pieces on each route. Islands combat took 101.7 and 97.6 seconds, Orchard 164.6 and 164.8. No downs. Healer mana stayed above 77% in all four, a remaining pressure issue. See docs/proofs/expedition-recipients-zvQGD40T/recipients.csv. No human time credited.

@@ -144,6 +144,7 @@ func (f *fieldSession) shiftCard(c *councilCard, add func(string, string)) *coun
 		} else {
 			c.Clue += " " + r.Poor
 		}
+		f.addProvisionOffers(coalStall, c, add)
 	}
 	add("leave", r.Leave)
 	return c
