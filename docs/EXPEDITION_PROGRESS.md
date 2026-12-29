@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Sol’s last boat · #346
+
+[Sol can stay with Rua](proofs/expedition-lastwatch-f2smhpIE/lastwatch.webp) to read the water and signal the red sail home. The rescued family offers silver toward Tor’s mirror or honey and an apple toward Tess’s pie. Accepting the relevant job collects the contribution once. Both fresh scripted runs passed. The headless Mac app and the browser reload passed with this set of homeland choices.
+
 ## December 29 · Rook’s lost coals · #346
 
 [The nursery trail](proofs/expedition-embers-fMJCkmkX/embers.webp) lets Rook investigate the footprints before departure. The chosen stone grants its base bonus when worn. Enchanting activates a further effect on dodge or block. Two fresh scripted runs earned the materials and paid 12 gold each to activate the effect at 342 and 420 simulated seconds. The legacy preview test exposed an incorrect promise of duplicate rewards when the receipt was missing. It now checks bags, vault and genuinely absent gear. The corrected test passed for all nine founders.

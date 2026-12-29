@@ -494,6 +494,12 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 				return opt, true
 			}
 		}
+		if f.Chapters[id] == homecoming && f.Marks[lastWatch] != 0 {
+			if label := f.watchAction(f.story(id), site.ID); label != "" {
+				opt.Label = label
+				return opt, true
+			}
+		}
 		if f.Chapters[id] == restoration {
 			if goal, active := f.vowTarget(f.story(id)); active {
 				opt.Label = goal.Action

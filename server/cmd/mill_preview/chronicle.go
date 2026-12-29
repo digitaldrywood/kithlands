@@ -21,6 +21,7 @@ const (
 )
 
 type chronicle struct {
+	Watch                                                         *lampWatch
 	Manifest                                                      *ferryManifest
 	Nine                                                          *nineKnocks
 	HomecomingStand                                               *fieldRect
@@ -114,6 +115,11 @@ func (f *fieldSession) checkChronicles() error {
 		}
 		if d.ID == "fenn" {
 			if err := c.Manifest.check(f); err != nil {
+				return err
+			}
+		}
+		if d.ID == "sol" {
+			if err := c.Watch.check(f); err != nil {
 				return err
 			}
 		}
@@ -268,6 +274,9 @@ func (f *fieldSession) keepFinishedStory(d storyDef) {
 	if d.Chronicle.Manifest != nil && f.Marks[ferryService] != 0 {
 		marks[ferryService] = f.Marks[ferryService]
 	}
+	if d.Chronicle.Watch != nil && f.Marks[lampPledge] != 0 {
+		marks[lampPledge] = f.Marks[lampPledge]
+	}
 	f.PriorStories[d.ID] = marks
 }
 
@@ -312,6 +321,11 @@ func (f *fieldSession) storyNotes(d storyDef, step int) []storyNote {
 			note = storyNote{d.Chronicle.Accord.Offer, d.Chronicle.Accord.Result}
 		}
 		notes = append(notes, note)
+		if i == homecoming && d.Chronicle.Watch != nil {
+			if n := f.Marks[lampPledge]; n >= 1 && n <= 2 {
+				notes[len(notes)-1].Text += " " + d.Chronicle.Watch.Aid[n-1].Receipt
+			}
+		}
 		if i == homecoming && d.Chronicle.Manifest != nil {
 			if route := d.Chronicle.Manifest.chosen(f); route != nil {
 				notes[len(notes)-1].Text = route.Result + " " + route.Benefit
@@ -565,6 +579,9 @@ func (f *fieldSession) homecomingCard(d storyDef) *councilCard {
 		Replies: []answer{{ID: "homecoming:" + d.ID, Label: "Finish & return to camp"}},
 	}
 	f.lostCoalHome(d, card)
+	if w := d.Chronicle.Watch; w != nil {
+		w.home(f, card)
+	}
 	f.nineCard(d, card)
 	if manifest := d.Chronicle.Manifest; manifest != nil {
 		manifest.card(f, card)

@@ -172,6 +172,12 @@ func (f *fieldSession) memoryChapter(q questDef) questDef {
 		q.After = memoryID(q.Companion, branch)
 		q.Description = q.Leads[branch] + " " + q.Description
 	}
+	if w, i := f.lampAid(q); w != nil && !f.done(q.ID) {
+		q.Description = w.Aid[i].Receipt + " " + q.Description
+		if i == 0 {
+			q.Objective = w.Aid[i].Objective
+		}
+	}
 	if len(q.Endings) > 0 {
 		ending := " " + q.Endings[f.memoryBranch(q.Companion)]
 		q.Coda += ending

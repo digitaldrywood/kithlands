@@ -108,6 +108,26 @@
   "steps":[["Meet Nim at the moon reed","“Take the boardwalk west, then turn north for flax. We need baskets small enough for a frog.”"],["Cut flax beside the pools","The reeds fall silent under a wide shadow. Hushwing has found the brood."],["Defeat Hushwing","A hundred silver tails stir the mud. We have minutes to carry them."],["Weave floating nursery baskets","The first basket follows a ribbon of moonlight."],["Release the brood at the crossing","The smallest voices start the evening song."]]
  },
  "sol":{
+  "watch":{
+   "call":"A child on the quay keeps counting the boats. “My dad’s in the one with the red sail. Why’s he stopped?”",
+   "stay":"Stay and guide the last boat",
+   "handover":"Leave the lamp with Rua and return to camp",
+   "sight":"Sight the red sail from the upper quay",
+   "turn":"Aim the reflector on the signal shelf",
+   "answer":"The boat will follow your light. Which passage is clear?",
+   "return":"Meet the red sail at Rua’s landing",
+   "landed":"The child leaps into the boat before her father can tie up. He holds out a silver mirror and a basket. “Take one for your watch. We can spare it.”",
+   "question":"Who should Rua send it to when Sol joins the watch in the Vale?",
+   "cuts":[
+    {"signal":"By the door lamps you see white foam breaking over the harbour steps. In the alley the reflections lie still.","reply":"Light the alley between the houses","hint":"The glare on the steps is surf. Follow the still water."},
+    {"signal":"The beacon picks out a fallen roof across the alley. A gull drifts past the harbour steps on a smooth tide.","reply":"Light the harbour steps","hint":"The alley is blocked. The gull has found deep water."}
+   ],
+   "basket":["honey","apple"],
+   "aid":[
+    {"offer":"Tor · 1 silver toward The mirror code","receipt":"The red sail’s mirror covers one of Tor’s three silver ore for The mirror code.","objective":"Bring Tor two silver ore. Rua supplies the third."},
+    {"offer":"Tess · honey and apple for one watch pie","receipt":"The red sail sends one honey and one apple when you take Food for the watch from Tess."}
+   ]
+  },
   "title":"The last lamp","speaker":"Keeper Rua",
   "clue":"The vow burns again. Across the water, someone answers with a lantern from the tower we abandoned.",
   "question":"What light should the survivors see when they reach our shore?",

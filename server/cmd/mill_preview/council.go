@@ -271,6 +271,9 @@ func (f *fieldSession) conversation() *councilCard {
 	if c := f.openingCard(d); c != nil {
 		return c
 	}
+	if w := d.Chronicle.Watch; w != nil && f.meeting.storySite == d.stepID(restoration) && f.watchAction(d, f.meeting.storySite) != "" && f.near(f.place(f.meeting.storySite)) {
+		return w.signalCard(f, d)
+	}
 	if d.ID != "" && f.Chapters[d.ID] == homecoming && f.near(f.place(d.stepID(homecoming))) {
 		return f.storyChoice(d.stepID(homecoming), f.homecomingCard(d))
 	}
@@ -507,6 +510,10 @@ func (f *fieldSession) reply(action string) {
 		f.nineReply(c, action)
 		return
 	}
+	if strings.HasPrefix(action, "reply:lastwatch:") {
+		f.lastWatchReply(c, action)
+		return
+	}
 	if strings.HasPrefix(action, "reply:manifest:") {
 		f.manifestReply(c, action)
 		return
@@ -514,6 +521,9 @@ func (f *fieldSession) reply(action string) {
 	if len(c.Replies) > 0 && c.Replies[0].ID == "homecoming:"+c.HeroID {
 		if action == "reply:"+c.Replies[0].ID {
 			d := f.story(c.HeroID)
+			if d.Chronicle.Watch != nil {
+				delete(f.Marks, lastWatch)
+			}
 			if d.Chronicle.Manifest != nil && f.Marks[ferryService] == 0 {
 				f.questItem(ferryService, 1)
 			}

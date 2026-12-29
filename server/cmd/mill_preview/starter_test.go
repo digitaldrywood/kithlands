@@ -16,6 +16,9 @@ func chapterReply(id string, card *councilCard) string {
 	if card != nil && len(card.Replies) == 2 && card.Replies[1].ID == "unpledged:"+id {
 		return "reply:" + card.Replies[1].ID
 	}
+	if card != nil && len(card.Replies) == 2 && card.Replies[0].ID == "homecoming:sol" && card.Replies[1].ID == "lastwatch:stay" {
+		return "reply:" + card.Replies[0].ID
+	}
 	if card != nil && len(card.Replies) == 2 && card.Replies[0].ID == "homecoming:fenn" && card.Replies[1].ID == "manifest:test" {
 		return "reply:" + card.Replies[0].ID
 	}

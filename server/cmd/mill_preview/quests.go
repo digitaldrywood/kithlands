@@ -2209,6 +2209,7 @@ func (f *fieldSession) questChoiceAt(action, choice string, signal *workSignal) 
 				f.questItem("heirloom_fit:"+q.ID, 1)
 			}
 			f.questItem("accepted:"+q.ID, 1)
+			f.deliverLampAid(q)
 			if q.ID == f.secondToll.pier.Charter.Quest.ID {
 				if j := f.charterSupplier(); j != nil {
 					f.questItem("manifest:"+j.Quest.ID, 1)

@@ -492,6 +492,9 @@ func (f *fieldSession) chapterFrame(d storyDef, step int, frame *fieldFrame) {
 	if step == homecoming && d.Chronicle.Nine != nil {
 		f.nineStory(d, frame)
 	}
+	if step == homecoming && d.Chronicle.Watch != nil {
+		d.Chronicle.Watch.story(f, d, &frame.Story)
+	}
 	frame.Story.Notes = f.journalNotes(d, step)
 }
 func (f *fieldSession) currentStoryCard() storyCard {
@@ -631,6 +634,10 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 	}
 	if !kill && id == d.stepID(0) && f.canRecap(d) {
 		f.openStoryChoice(id)
+		return
+	}
+	if !kill && f.watchAction(d, id) != "" {
+		d.Chronicle.Watch.visit(f, d, id)
 		return
 	}
 	if !kill && f.vowVisit(d, id) {

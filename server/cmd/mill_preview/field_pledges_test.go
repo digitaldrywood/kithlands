@@ -486,18 +486,25 @@ func TestPledgeHomecoming(t *testing.T) {
 	}
 	for _, d := range f.storyDefs {
 		restored := d.Steps[restoration][2]
-		if got := f.homecomingCard(d).Clue; got != restored {
-			t.Fatal("unpledged homecoming", d.ID, got)
+		unpledged := f.homecomingCard(d).Clue
+		intro, ok := strings.CutSuffix(unpledged, restored)
+		if !ok || restored == "" {
+			t.Fatal("unpledged homecoming", d.ID, unpledged)
+		}
+		for _, route := range d.Chronicle.Vows {
+			if strings.Contains(unpledged, route.Outcome) {
+				t.Fatal("unearned pledge outcome", d.ID, unpledged)
+			}
 		}
 		for branch, route := range d.Chronicle.Vows {
 			f.Marks["vow:"+d.ID] = branch + 1
 			f.Marks["kept:"+d.ID] = 0
-			if got := f.homecomingCard(d).Clue; got != restored {
+			if got := f.homecomingCard(d).Clue; got != unpledged {
 				t.Fatal("unfulfilled pledge", d.ID, got)
 			}
 			for _, kept := range []int{1, 2} {
 				f.Marks["kept:"+d.ID] = kept
-				if got := f.homecomingCard(d).Clue; got != route.Outcome+"\n\n"+restored {
+				if got := f.homecomingCard(d).Clue; got != intro+route.Outcome+"\n\n"+restored {
 					t.Fatal("missing pledge outcome", d.ID, branch, kept, got)
 				}
 			}
