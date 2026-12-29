@@ -10,6 +10,7 @@ import (
 )
 
 type nurseryDef struct {
+	Brother          nurseryBrother
 	Home             string `json:"ash_nursery"`
 	Host, Profession string
 	Tones            []string
@@ -63,6 +64,10 @@ func (f *fieldSession) initNursery(dir string) error {
 	}
 	valid := func(s nurseryStep) bool {
 		return siteOK(s.Site) && s.Task != "" && s.Line != "" && s.Correct >= 0 && s.Correct < len(s.Choices) && (len(s.Choices) == 1 || s.Hint != "")
+	}
+	b := d.Brother
+	if b.Site != "nursery_cradle" || !siteOK(b.Site) || !b.valid() {
+		return fmt.Errorf("missing cradle visit")
 	}
 	seen := map[string]bool{d.Host: true}
 	for i, s := range d.Shells {
@@ -240,7 +245,18 @@ func (f *fieldSession) nurseryOption(site fieldSite) (option, bool) {
 		return option{ID: site.ID, Label: "Talk to " + f.story(f.nursery.Home).Resident}, true
 	}
 	if q == nil {
-		return option{}, false
+		b := f.nursery.Brother
+		if site.ID != b.Site {
+			return option{}, false
+		}
+		if v := f.flueState(); v.Pulse > 0 || v.Carrying {
+			return option{}, false
+		}
+		label := b.Call
+		if f.Marks[nurseryCalled] > 0 {
+			label = b.Visit
+		}
+		return option{ID: site.ID, Label: label}, true
 	}
 	s, _ := f.nurseryMove(q, n, site.ID)
 	return option{ID: site.ID, Label: s.Task}, s.Site == site.ID
@@ -272,6 +288,9 @@ func (f *fieldSession) nurseryCard() *councilCard {
 	}
 	q, n := f.nurseryNext()
 	if q == nil {
+		if site.ID == f.nursery.Brother.Site {
+			return f.nurseryBrotherCard(c)
+		}
 		last := f.nursery.Quests[len(f.nursery.Quests)-1]
 		c.Quest, c.Clue = last.Name, last.Finish
 		if site.ID == f.nursery.Host {
@@ -281,6 +300,9 @@ func (f *fieldSession) nurseryCard() *councilCard {
 				c.Quest, c.Question, c.Clue = d.Quest.Name, d.Plans[f.emberPlan()].News, d.Plans[f.emberPlan()].Coda
 			}
 		}
+		if f.Marks[nurseryCalled] == 0 {
+			c.Question += " " + f.nursery.Brother.Lead
+		}
 		return c
 	}
 	s, _ := f.nurseryMove(q, n, site.ID)
@@ -288,6 +310,7 @@ func (f *fieldSession) nurseryCard() *councilCard {
 	c.Reward = f.journalPrize(q.Level, q.XP, 0, f.nurseryReward(q))
 	if q.ID == "nursery_wall" && s.Mode == "finish" {
 		c.Clue += " " + f.secondToll.pier.culvert.Lead
+		c.Question = f.nursery.Brother.Lead
 	}
 	if s.Mode == "offer" {
 		c.Question = q.Goal
@@ -327,6 +350,10 @@ func (f *fieldSession) nurseryReply(c *councilCard, action string) {
 		return
 	}
 	q, n := f.nurseryNext()
+	if q == nil {
+		f.nurseryBrotherReply(action)
+		return
+	}
 	s, i := f.nurseryMove(q, n, f.detourHost)
 	if chosen != s.Correct || s.Mode == "sample" && f.nurseryTone(i) != 0 {
 		f.questItem("retry:"+s.Site, 1)

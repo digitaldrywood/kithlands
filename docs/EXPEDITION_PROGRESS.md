@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · One more knock · Ashfall Orchard
+
+After The Hissing Wall, [call Ash’s brother through the cradle](proofs/expedition-isk-QzX6TDlq/cradle.webp). Isk brings cold spring water to give Hal’s mortar six extra seconds or chalks the basket lids to show which bench to use. The Tollman decision also changes which supplies he carries. TestCradleVisit reached the mortar on two fresh Rook routes in 304.3 and 306.7 simulated seconds and an Alden recruitment in 420.5. Calling Isk and buying supplies left all three at 116 XP. Cradle pricing and placement, both nursery checks and the flue return passed.
+
 ## December 28 · Living ink · public level 11
 
 At the east sluice the [warning](proofs/expedition-ink-f5tOWQXY/cloud.webp) shows the cost of standing together. If at least two heroes stay inside the opening stain, each unguarded victim loses 34 mana. Spreading, guarding and interrupting remain alternatives. TestInkCloudSpread, both rigging variants, TestSaltDive, TestSaltDeputyCounter, TestTrialBandBoundary and TestWildRoads passed. Before the separate healer recovery change, three earned pulls with a missed ink attack left the trio at 14, 23 and 52 mana instead of 43, 57 and 86. Two waters brought those totals to 58, 55 and 97. Solo damage stayed unchanged. Combined recovery checks remain open.

@@ -359,7 +359,7 @@ Start as Alden in Kingfisher Weir. Click Ferryman Ivo in the plaza near the cart
 
 Return to Ivo at levels 4, 5 and 6. Learn the silent warnings, trace a spare key and choose who keeps watch. Look for a sail sign beside the new crew at the dry pier and below Gull oven. Both crossings are free.
 
-As Rook, look for **Ash’s shell tray** under the little red flag at Coal Shrine. Compare the three shell sounds, trace the crack in the cradle and help a trapped kiln newt. Return at levels 2 and 3 for the next jobs. The brazier works even if you never train as a smith.
+As Rook, look for **Ash’s shell tray** under the little red flag at Coal Shrine. Compare the three shell sounds, trace the crack in the cradle and help a trapped kiln newt. Return at levels 2 and 3 for the next jobs. The brazier works even if you never train as a smith. After the nursery goes quiet, [call Isk through the cracked cradle](docs/proofs/expedition-isk-QzX6TDlq/cradle.webp). Your decision about the Tollman determines whether he helps Hal keep the mortar cool or marks the basket lids with chalk.
 
 Loading a hero who was already fighting holds the battle at the saved instant. Click **Resume battle** or move when ready. Enemy attacks keep their remaining time. A fresh encounter during play still starts immediately.
 

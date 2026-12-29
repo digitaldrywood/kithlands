@@ -42,7 +42,7 @@ Coalkin Ash needs to know why young basalt shells split before they hatch. The f
 |---|---:|---|---|---|
 | H02.01 | 1 | Before the First Knock | Tap three discarded shell halves. Carry the half with a hollow rattle to Ash. | Two waters and a shell tuning fork |
 | H02.02 | 2 | A Seam of White | Soften a copper strip and press it over the fracture. Match its trace to the cooling pipe at Emberworks. | Two iron and a rubbing of the pipe stamp |
-| H02.03 | 3 | The Hissing Wall | Block two steam jets with loose tiles and drive the kiln newt out through the drain. | The nursery stops hissing and the first shell knocks back |
+| H02.03 | 3 | The Hissing Wall | Block two steam jets with loose tiles and drive the kiln newt out through the drain. | The first shell knocks back. Call Isk for help with the mortar or basket lids, depending on the Tollman decision. |
 | H02.04 | 4 | Ash in the Mortar | Question the mason, then pry three salt bricks from the old wall before the next heat pulse. | Kiln gloves fitted to class |
 | H02.05 | 5 | A Bed for Six | Move six shell baskets between three benches as the floor cools. Keep their heat gauges in the marked band. | An etched basalt cradle for the hall |
 | H02.06 | 6 | Where the Warmth Goes | Choose the public bath or night market to receive the diverted heat. Open its branch and check the nursery. | The chosen gathering place opens, with a rest bench beside it |

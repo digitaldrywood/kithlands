@@ -1,6 +1,21 @@
 {
   "ash_nursery":"rook","areas":[],"blocks":[],"patrols":[],
   "host":"nursery_tray","profession":"Blacksmithing",
+  "brother":{
+    "name":"Isk, Ash’s brother","site":"nursery_cradle","title":"One more knock",
+    "lead":"Call Isk through the pipe at the cracked cradle, east of Ash.",
+    "call":"Call Isk at the cradle","answer":"A tin funnel hangs beside the shell. Somewhere down the pipe a man calls, “Ash? I’ve still got soap in my eyes. Was that you knocking?”",
+    "tell":"It came from inside. Come and listen.","visit":"Ask Isk about the little one",
+    "first":"Isk comes running with a towel round his neck. He puts his cheek to the shell. Two taps. A pause. A third tap. “Oh, I know that tune. I’ve been tapping it on the rim every night.”",
+    "later":"“We took turns keeping watch. I fell asleep just before dawn. Woke up with a little warm hand wrapped round my thumb.”",
+    "waiting":"“Seta’s still out there with the Tollman. Will you see how she’s getting on? I’ll be here.”",
+    "leave":"Let them sleep","buy":"Buy %s · %d gold","poor":"%s · %d gold needed.",
+    "extra":6,"pulse":"Isk’s cold jar · %d extra seconds","chalk":"Isk’s chalk mark · %s",
+    "shifts":[
+      {"item":"ration","offer":"“The Tollman keeps our plots warm now. I’ve got a jar of cold spring water for Hal. It’ll give you six more seconds on the mortar.”","stock":"“The orchard families bring lunch up here. We can spare a packet if you’re heading out.”"},
+      {"item":"bandage","offer":"“You brought the seeds back. I’ve had my hands in every one of those baskets. When it’s time to move them I’ll chalk the right bench on each lid.”","stock":"“We wind bandages on the night watch. There’s a clean one in that drawer.”"}
+    ]
+  },
   "sites":[
     {"id":"nursery_tray","name":"Ash’s shell tray","kind":"nursery","story":"rook","prop":"tray","x":-423.2,"z":-34},
     {"id":"nursery_ochre","name":"Ochre shell","kind":"nursery","story":"rook","prop":"treasure","x":-421,"z":-26},

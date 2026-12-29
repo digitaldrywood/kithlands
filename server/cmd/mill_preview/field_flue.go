@@ -199,6 +199,9 @@ func (f *fieldSession) flueTask(q *homelandJob, requested string) jobStep {
 					m.Line = d.Again
 				}
 				m.Task = "Ask Hal to cool the mortar"
+				if f.cradleShift() == offerAid {
+					m.Task += " · " + fmt.Sprintf(f.nursery.Brother.Pulse, f.nursery.Brother.Extra)
+				}
 				m.Choices = m.Choices[1:]
 				return m
 			}
@@ -215,8 +218,19 @@ func (f *fieldSession) flueTask(q *homelandJob, requested string) jobStep {
 		}
 	case &d.Quests[1]:
 		if v.Placed < len(d.Baskets) {
+			safeBench := func(i int) bool {
+				return v.Gauges[i] >= d.Low && v.Gauges[i] <= d.High && v.Counts[i] < 2
+			}
 			if !v.Carrying {
 				m := jobStep{jobPrompt: d.Rack, mode: "carry", index: v.Placed}
+				if f.cradleShift() == standWatch {
+					for i, b := range d.Benches {
+						if safeBench(i) {
+							m.Line += "\n" + fmt.Sprintf(f.nursery.Brother.Chalk, f.place(b.Site).Name)
+							break
+						}
+					}
+				}
 				m.Line += "\n" + f.flueNotes(q)
 				return m
 			}
@@ -224,7 +238,7 @@ func (f *fieldSession) flueTask(q *homelandJob, requested string) jobStep {
 				if requested != "" && requested != b.Site {
 					continue
 				}
-				safe := v.Gauges[i] >= d.Low && v.Gauges[i] <= d.High && v.Counts[i] < 2
+				safe := safeBench(i)
 				if requested == "" && !safe {
 					continue
 				}
@@ -282,6 +296,9 @@ func (f *fieldSession) advanceFlue(m jobStep, chosen int) string {
 	case "cool":
 		delete(f.Marks, "flue_pried")
 		f.Refill[d.Mason.Site] = f.Elapsed + d.Pulse
+		if f.cradleShift() == offerAid {
+			f.Refill[d.Mason.Site] += float64(f.nursery.Brother.Extra)
+		}
 		f.questItem("flue_pulses", 1)
 	case "pry":
 		for i, p := range d.Bricks {
