@@ -330,6 +330,8 @@ In the private level 20 trial, learn Journeyman First Aid, bring Ollie back to R
 
 ## Play a private level 20 copy
 
+In this trial, new heroes earn one talent point per personal level from 10 through 20. A returning hero keeps the original build. Visit Kingfisher Camp or another rest or recruitment site, press N and select **Try a free rebuild** to [compare the two point totals](docs/proofs/expedition-training-bgCqBRzp/training.webp). At level 15 the new schedule gives six points. **Start trial** saves the current build and lets you spend those six. You can restore the original at camp. If you later resume the trial build, the confirmation explains that this last switch discards the saved original within this copy. Keep using the trial launcher for this save.
+
 On Shale Bank, ask Mirel about the rent. The evidence you bring determines whether the tenants can hire a skiff or take over the [stamp bench](docs/proofs/expedition-shale-Fv6QsXGS/shale.webp). The collector’s counterbook supports either ruling. At the drydock, use the same angler to [read both floats](docs/proofs/expedition-angler-ni3xwXKR/line.webp). Smoke one pike or give the button maker a pearl and keep the other.
 
 The [Toolroom and Cradle rope benches](docs/proofs/expedition-workbench-zj1QgGSy/workshops.webp) open after you repair the hook or rig the ship. When Beryl or Aster offers a weapon, [choose who will wear it](docs/proofs/expedition-weapon-LGBhAmFF/fit.webp) before accepting. In the Ash Cistern, step out of the red blast, then keep one hero [on the grate](docs/proofs/expedition-siphon-yZKliu3A/grate.webp) until the pale ring closes.

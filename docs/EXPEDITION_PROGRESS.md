@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Private campaign · Activate the level 10–20 talent schedule
+
+The trial launcher now uses the same point schedule as TestTalentBandActivation. Previously the browser launcher only opened the XP and equipment tables. The [camp comparison](proofs/expedition-training-bgCqBRzp/training.webp) shows Rowan’s legacy 51 points and six trial points at 15. A headless browser confirmed the free rebuild and one purchase, leaving five points and 1,280 XP to the next. TestEarnedTrialTalents also exercised cancellation, stale input, a seven-rank legacy build, rollback, resume, held XP, fresh second character and three handler restarts. This applies to the separate level 20 launcher. Level 15 production saves keep their schedule.
+
 ## December 29 · Control during both level 15–20 paths
 
 TestEarnedControlRoutes took over Rook and Mira during combat and returned control to Alden before each cast finished. Both casts resolved and the companions acted again on Auto. Both uninterrupted earned journeys and final reloads preserved the six normal and boss profiles including Mira’s custom 67% threshold. Islands took 1,169.5 simulated seconds with 11 combat episodes. Orchard took 1,594.9 seconds with 18. Neither party went down. These are scripted playthroughs of the trial. The separate clean-roster runs are still being measured.

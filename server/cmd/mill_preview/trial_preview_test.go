@@ -12,6 +12,16 @@ import (
 	"testing"
 )
 
+func trialGame20(t *testing.T) *game {
+	t.Helper()
+	source := fresh(t)
+	proposeTwentyFromSave(t, source)
+	g := testGame(t)
+	g.chooseFounder = true
+	g.talentBand = &source.rules.Mastery.Trees
+	return g
+}
+
 func TestPlayTrial20(t *testing.T) {
 	folder, assets := os.Getenv("KITHLANDS_TRIAL_RUN"), os.Getenv("KITHLANDS_TRIAL_WEB")
 	if folder == "" && assets == "" {
@@ -41,8 +51,7 @@ func TestPlayTrial20(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	g := testGame(t)
-	g.chooseFounder = true
+	g := trialGame20(t)
 	rules := trialBandDir(t)
 	f, err := g.newField(rules, path)
 	if err != nil {
