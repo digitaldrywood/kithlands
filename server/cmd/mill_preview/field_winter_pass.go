@@ -23,7 +23,7 @@ type freightFitting struct {
 	Slot, Name, Terms, Haste string
 	Quality, Price           int
 	Finishes                 []string
-	linings                  []itemAffix
+	affixes                  []itemAffix
 }
 
 type freightRoute struct {
@@ -67,22 +67,28 @@ func (f *fieldSession) initFreight(dir string) error {
 	return f.mergeRealms(realmLayer{"winterpass", b})
 }
 
-func (f *fieldSession) checkFreight() error {
-	d := &f.secondToll.freight
-	fit := &d.Fitting
-	if fit.Slot != "body" || fit.Name == "" || fit.Terms == "" || fit.Quality <= 0 || fit.Quality >= len(f.economy.Rarities) || fit.Price-1 <= gearPrice(fit.Quality, d.Jobs[2].Quest.Level) || len(fit.Finishes) != 2 || fit.Finishes[0] == fit.Finishes[1] {
+func (f *fieldSession) checkFitting(fit *freightFitting, slot string, level, rebate int) error {
+	if fit.Slot != slot || fit.Name == "" || fit.Terms == "" || fit.Quality <= 0 || fit.Quality >= len(f.economy.Rarities) || fit.Price-rebate <= gearPrice(fit.Quality, level) || len(fit.Finishes) != 2 || fit.Finishes[0] == fit.Finishes[1] {
 		return fmt.Errorf("invalid freight fitting")
 	}
-	if !slices.Contains(fit.Finishes, fit.Haste) || !f.wearTier(d.Jobs[2].Quest.Level).Secondary {
-		return fmt.Errorf("invalid quick lining %q", fit.Haste)
+	if !slices.Contains(fit.Finishes, fit.Haste) || !f.wearTier(level).Secondary {
+		return fmt.Errorf("invalid quick finish %q", fit.Haste)
 	}
-	fit.linings = nil
+	fit.affixes = nil
 	for _, name := range fit.Finishes {
 		idx := slices.IndexFunc(f.economy.Affixes, func(a itemAffix) bool { return a.Name == name })
 		if idx < 0 {
-			return fmt.Errorf("invalid freight lining %q", name)
+			return fmt.Errorf("invalid freight finish %q", name)
 		}
-		fit.linings = append(fit.linings, f.economy.Affixes[idx])
+		fit.affixes = append(fit.affixes, f.economy.Affixes[idx])
+	}
+	return nil
+}
+
+func (f *fieldSession) checkFreight() error {
+	d := &f.secondToll.freight
+	if err := f.checkFitting(&d.Fitting, "body", d.Jobs[2].Quest.Level, 1); err != nil {
+		return err
 	}
 	if !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
 		return p.ID == d.Guardian && p.Level == d.Jobs[0].Quest.Level && p.dist(f.place(d.Jobs[0].Quest.To).point) < 7
@@ -250,7 +256,7 @@ func (f *fieldSession) freightCoats() []fieldItem {
 	}
 	base.Name = fit.Name + " " + base.Name
 	var choices []fieldItem
-	for _, lining := range fit.linings {
+	for _, lining := range fit.affixes {
 		g := f.buildGear(base, "gear-freight_"+h.ID, fit.Quality, d.Jobs[2].Quest.Level, lining, lining.Name == fit.Haste)
 		if f.proficiency(h, g) == "" {
 			choices = append(choices, g)

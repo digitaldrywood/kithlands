@@ -11,10 +11,12 @@ import (
 const (
 	cargoPrefix  = "toll_pier_load_"
 	cargoDefense = "cargo:defend"
+	cargoOrder   = "cargo:order"
 )
 
 type winterCargo struct {
 	rig   winterRig
+	Forge freightFitting
 	Jobs  []cargoJob
 	Reset string
 }
@@ -62,7 +64,11 @@ func (f *fieldSession) initCargo(dir string) error {
 }
 
 func (f *fieldSession) checkCargo() error {
-	d := &f.secondToll.cargo.rig
+	cargo := &f.secondToll.cargo
+	if err := f.checkFitting(&cargo.Forge, "main_hand", cargo.Jobs[1].Quest.Level, 0); err != nil {
+		return err
+	}
+	d := &cargo.rig
 	if f.place(d.Fare.Site).Kind != "toll" || f.place(d.Quest.NPC).Kind != "npc" {
 		return fmt.Errorf("missing rescue sling")
 	}
@@ -122,6 +128,9 @@ func (f *fieldSession) cargoCard(site fieldSite, c *councilCard, add func(string
 	if site.ID == d.Fare.Site {
 		return f.rigCard(c, add)
 	}
+	if f.cargoForgeOpen(site.ID) {
+		return f.cargoForgeCard(site, c, add)
+	}
 	j, _ := f.cargoActivity(site.ID)
 	if j == nil || f.Marks[cargoDefense] != 0 {
 		return nil
@@ -148,6 +157,10 @@ func (f *fieldSession) cargoReply(site, verb string) {
 	d := &f.secondToll.cargo.rig
 	if site == d.Fare.Site {
 		f.rigReply(verb)
+		return
+	}
+	if f.cargoForgeOpen(site) {
+		f.cargoForgeReply(verb)
 		return
 	}
 	j, index := f.cargoActivity(site)
@@ -281,4 +294,78 @@ func (f *fieldSession) cargoEngaged() bool {
 		}
 	}
 	return active
+}
+
+func (f *fieldSession) cargoForgeOpen(site string) bool {
+	jobs := f.secondToll.cargo.Jobs
+	return site == jobs[0].Step.Site && f.done(jobs[1].Quest.ID) && f.Marks[cargoOrder] == 0
+}
+
+func (f *fieldSession) cargoWeapon(a itemAffix) fieldItem {
+	d := &f.secondToll.cargo
+	h := f.hero(f.Lineup[f.Leader])
+	base := f.classPiece(h, d.Forge.Slot)
+	if base.ID == "" || f.wearer(base) != h.ID {
+		return fieldItem{}
+	}
+	return f.buildGear(base, "gear-winter_order", d.Forge.Quality, d.Jobs[1].Quest.Level, a, a.Name == d.Forge.Haste)
+}
+
+func (f *fieldSession) cargoOrderToken(a itemAffix) string {
+	h := f.hero(f.Lineup[f.Leader])
+	return fmt.Sprintf("buy:weapon:%s:%s:%s:%d", h.ID, h.ClassID, a.Name, f.Gold)
+}
+
+func (f *fieldSession) cargoForgeCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+	d := &f.secondToll.cargo
+	c.Quest = d.Forge.Name
+	if f.detourHost != site.ID {
+		return c
+	}
+	h := f.hero(f.Lineup[f.Leader])
+	item := d.Jobs[0].Item
+	price := d.Forge.Price
+	c.Question = fmt.Sprintf("%s · %s · Lv %d", h.Name, f.regalia(h).Main, d.Jobs[1].Quest.Level)
+	c.Clue = fmt.Sprintf("%s  %d/%dg · %s %d/1", d.Forge.Terms, f.Gold, price, f.material(item).Name, f.count(item))
+	g := f.cargoWeapon(d.Forge.affixes[0])
+	switch {
+	case g.ID == "":
+		c.Clue += " Switch to the wearer first."
+	case f.requirement(g) != "":
+		c.Clue += " " + f.requirement(g)
+	case f.bagFull(companyBag) && f.sparePack(g) == "":
+		c.Clue += " Make room for the weapon."
+	case f.count(item) <= f.ingredientClaims().needed(item):
+		c.Clue += " Bring spare ore from the market."
+	case f.Gold < price:
+		c.Clue += fmt.Sprintf(" Short %dg.", price-f.Gold)
+	default:
+		kit := f.rewardLoadout(h)
+		for _, a := range d.Forge.affixes {
+			piece := f.cargoWeapon(a)
+			add(f.cargoOrderToken(a), fmt.Sprintf("%s · %dg + 1 ore", a.Name, price))
+			c.Replies[len(c.Replies)-1].Preview = rewardComparison(f.comparison(piece, &kit))
+		}
+	}
+	add("leave", "Keep the ore")
+	return c
+}
+
+func (f *fieldSession) cargoForgeReply(verb string) {
+	d := &f.secondToll.cargo
+	f.detourHost = ""
+	for _, a := range d.Forge.affixes {
+		if verb != f.cargoOrderToken(a) {
+			continue
+		}
+		g := f.cargoWeapon(a)
+		if g.ID == "" || !f.take(d.Jobs[0].Item, 1) {
+			return
+		}
+		f.Gold -= d.Forge.Price
+		f.storeGear(g)
+		f.questItem(cargoOrder, 1)
+		f.Progress.Message = fmt.Sprintf("%s · −%dg · −1 ore", f.fitted(g).Name, d.Forge.Price)
+		return
+	}
 }

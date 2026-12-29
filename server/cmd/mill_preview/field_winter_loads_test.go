@@ -57,18 +57,22 @@ func pilotLoad(p *pilgrimage, i int, team bool) {
 			c.fail("premature cargo ambush")
 		}
 	}
-	pierChoice(c, j.Step.Site, fmt.Sprintf(":0:%d", choice))
+	c.visit(j.Step.Site)
+	if c.v.Council == nil || len(c.v.Council.Replies) <= choice || c.v.Council.Replies[choice].ID != fmt.Sprintf("toll:%s:0:%d", j.Step.Site, choice) {
+		c.fail("missing winter load choice")
+	}
+	clock, combat, meals := c.f.Elapsed, c.combat, c.meals
+	c.turn("reply:" + c.v.Council.Replies[choice].ID)
 	for n, id := range j.Foes {
 		e := c.f.foe(id)
 		if n <= choice && (e == nil || e.Level != q.Level || !e.Chasing) || n > choice && e != nil {
 			c.fail("bad defender " + id)
 		}
 	}
-	clock := c.f.Elapsed
 	for tick := 0; tick < 420 && c.f.Marks[cargoDefense] != 0 && c.wipes == 0; tick++ {
 		c.fight()
 	}
-	c.t.Logf("Load %s L%d party %d combat %.1fs HP %v minHP %d%% downs %d", q.ID, c.v.Level, c.f.Progress.Size, c.f.Elapsed-clock, c.f.Progress.HP, c.low, c.downs)
+	c.t.Logf("Load %s L%d party %d combat %.1fs total with recovery %.1fs meals %d HP %v route minHP %d%% downs %d", q.ID, c.v.Level, c.f.Progress.Size, float64(c.combat-combat)*fieldPulse.Seconds(), c.f.Elapsed-clock, c.meals-meals, c.f.Progress.HP, c.low, c.downs)
 	if c.f.progress(q) != 1 || c.f.Marks[cargoDefense] != 0 {
 		c.fail("load lost " + q.ID)
 	}
@@ -94,6 +98,35 @@ func TestPilotWinterLoads(t *testing.T) {
 		t.Skip("set KITHLANDS_LOAD=1 or solo for the fresh winter supply route")
 	}
 	pilotWinterLoads(pilotFounder(t, "cleave"), mode)
+}
+
+func pilotWinterDeliveries(p *pilgrimage, first int, party bool) {
+	c := p.campaign
+	for i := first; i < 4; i++ {
+		if i == 2 {
+			if local := c.f.wild.Regions[2]; c.v.Level < 8 && !c.f.done(local.Hunt.Host) {
+				p.visit(local.Hunt.Host)
+				p.turn("reply:accept:" + local.Hunt.Host)
+				p.completeDistrictHunt(local)
+				p.visit(local.ID + "_camp")
+			}
+			p.visit("clinker_down")
+		}
+		r := c.f.wild.Regions[2+i/2]
+		p.visit(r.ID + "_camp")
+		if c.v.Level < 6+i && !c.f.done(r.Hunt.Host) {
+			p.visit(r.Hunt.Host)
+			p.turn("reply:accept:" + r.Hunt.Host)
+			p.completeDistrictHunt(r)
+			p.visit(r.ID + "_camp")
+		}
+		p.campFit()
+		p.checkpoint("Supply departure")
+		pilotLoad(p, i, party)
+		if i == 2 && os.Getenv("KITHLANDS_HANDLINE") == "1" {
+			pilotHandline(p, 2)
+		}
+	}
 }
 
 func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
@@ -137,31 +170,7 @@ func pilotWinterLoads(c *campaign, mode string) *pilgrimage {
 	}
 	p.checkpoint("Ready for Sootscar")
 	p.visit("rowan_down")
-	for i := range 4 {
-		if i == 2 {
-			if local := c.f.wild.Regions[2]; c.v.Level < 8 && !c.f.done(local.Hunt.Host) {
-				p.visit(local.Hunt.Host)
-				p.turn("reply:accept:" + local.Hunt.Host)
-				p.completeDistrictHunt(local)
-				p.visit(local.ID + "_camp")
-			}
-			p.visit("clinker_down")
-		}
-		r := c.f.wild.Regions[2+i/2]
-		p.visit(r.ID + "_camp")
-		if c.v.Level < 6+i && !c.f.done(r.Hunt.Host) {
-			p.visit(r.Hunt.Host)
-			p.turn("reply:accept:" + r.Hunt.Host)
-			p.completeDistrictHunt(r)
-			p.visit(r.ID + "_camp")
-		}
-		p.campFit()
-		p.checkpoint("Supply departure")
-		pilotLoad(p, i, mode != "solo")
-		if i == 2 && os.Getenv("KITHLANDS_HANDLINE") == "1" {
-			pilotHandline(p, 2)
-		}
-	}
+	pilotWinterDeliveries(p, 0, mode != "solo")
 	if reed {
 		p.visit("rime_camp")
 		pilotReedBait(p, mode != "solo", mode != "solo", os.Getenv("KITHLANDS_CROWN_BAIT"))
@@ -419,5 +428,161 @@ func TestDrayCounter(t *testing.T) {
 	f.advanceFoe(i, .05)
 	if !hound.BraceSpent || hound.Cast == trap.FollowUp.Name || trap.braced(hound) {
 		t.Fatal("fall repeated after interrupt and reload")
+	}
+}
+
+func TestPilotPumpOrder(t *testing.T) {
+	src := os.Getenv("KITHLANDS_PUMP_REPLAY")
+	if src == "" {
+		t.Skip("requires an earned L7 solo save after the pump delivery")
+	}
+	for index, mode := range []string{"Fox", "Oak", "keep"} {
+		t.Run(mode, func(t *testing.T) {
+			path := restSaveCopy(t, src)
+			c := restReplay(t, path)
+			c.walkQuests, c.dodgeWarnings, c.provisioned, c.collectNearby = true, true, true, true
+			c.measureGearWear()
+			p := &pilgrimage{campaign: c, path: path, prepared: true}
+			d := &c.f.secondToll.cargo
+			site := d.Jobs[0].Step.Site
+			ore := d.Jobs[0].Item
+			start, gold, held := c.f.Elapsed, c.f.Gold, c.f.count(ore)
+			c.visit(site)
+			card := c.v.Council
+			if card == nil || len(card.Replies) != 3 || card.Replies[0].Preview == "" || card.Replies[0].Preview == card.Replies[1].Preview {
+				c.fail("no pump smith comparison")
+			}
+			t.Logf("Offer %.1fs after delivery · %s · %s · %v", c.f.Elapsed-start, card.Question, card.Clue, card.Replies)
+			if out := os.Getenv("KITHLANDS_PUMP_PROOF"); out != "" {
+				if err := c.f.save(filepath.Join(out, mode+"-pump.json")); err != nil {
+					t.Fatal(err)
+				}
+			}
+			action := "reply:" + card.Replies[index].ID
+			c.turn(action)
+			if mode != "keep" {
+				c.turn(action)
+				g := c.f.cargoWeapon(d.Forge.affixes[index])
+				c.turn("equip:" + g.ID)
+				gold -= d.Forge.Price
+				held--
+			}
+			p.checkpoint("Pump fitting")
+			if c.f.Gold != gold || c.f.count(ore) != held || c.f.cargoForgeOpen(site) != (mode == "keep") {
+				c.fail("pump receipt")
+			}
+			if mode != "keep" && c.f.rewardLoadout(c.f.hero("alden")).worn[d.Forge.Slot].Affix != mode {
+				c.fail("lost weapon")
+			}
+			pilotWinterDeliveries(p, 2, false)
+			p.checkpoint("Wick and dose")
+			if c.downs != 0 || c.v.Level < 9 {
+				c.fail("winter deliveries")
+			}
+		})
+	}
+}
+
+func TestPumpSmith(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	d := &f.secondToll.cargo
+	q := d.Jobs[1].Quest
+	site := f.place(d.Jobs[0].Step.Site)
+	f.warp(site.point)
+	f.detourHost = site.ID
+	if f.cargoForgeOpen(site.ID) {
+		t.Fatal("opened before repair")
+	}
+	f.questItem("done:"+q.ID, 1)
+	f.Gold = d.Forge.Price
+	f.give(d.Jobs[0].Item, 1)
+	if card := f.tollCard(); card == nil || len(card.Replies) != 1 {
+		t.Fatal("offered to novice", card)
+	}
+	f.awardXP(f.rules.Levels[q.Level-1] - f.Progress.XP)
+	f.rest(&f.Progress)
+	n := 0
+	for _, origin := range f.heroes {
+		for _, class := range origin.Paths {
+			f.ClassChoices = map[string]string{origin.ID: class}
+			f.Lineup = [3]string{origin.ID}
+			f.Leader, f.Progress.Size = 0, 1
+			m := f.Masteries[origin.ID]
+			m.Training = f.Progress.XP
+			f.Masteries[origin.ID] = m
+			h := f.hero(origin.ID)
+			card := f.tollCard()
+			if card == nil || len(card.Replies) != 3 || card.Replies[0].Preview == card.Replies[1].Preview {
+				t.Fatal("missing weapon offers", origin.ID, class, card)
+			}
+			for _, a := range d.Forge.affixes {
+				g := f.cargoWeapon(a)
+				if g.Slot != "main_hand" || g.Level != q.Level || g.Value >= d.Forge.Price || f.requirement(g) != "" || g.Role != h.Role || f.fitted(g).Name != f.regalia(h).Main+" of the "+a.Name {
+					t.Fatal("wrong weapon", origin.ID, class, g)
+				}
+				f.Equipment = []fieldItem{g}
+				f.commerce("equip:" + g.ID)
+				if f.rewardLoadout(h).worn[g.Slot].ID != g.ID {
+					t.Fatal("cannot equip", class, g)
+				}
+				f.Equipment = nil
+			}
+			n++
+		}
+	}
+	t.Logf("%d careers × 2 finishes", n)
+}
+
+func TestPumpReceipt(t *testing.T) {
+	f := marchingTrio(t)
+	f.openSchool()
+	d := &f.secondToll.cargo
+	q := d.Jobs[1].Quest
+	f.awardXP(f.rules.Levels[q.Level-1] - f.Progress.XP)
+	f.rest(&f.Progress)
+	for _, id := range f.Lineup {
+		m := f.Masteries[id]
+		m.Training = f.Progress.XP
+		f.Masteries[id] = m
+	}
+	f.questItem("done:"+q.ID, 1)
+	site := f.place(d.Jobs[0].Step.Site)
+	ore := d.Jobs[0].Item
+	f.warp(site.point)
+	f.detourHost = site.ID
+	f.Gold = d.Forge.Price
+	f.setCount(ore, 1)
+	card := f.tollCard()
+	if card == nil || len(card.Replies) != 3 {
+		t.Fatal("missing offer", card)
+	}
+	buy := "reply:" + card.Replies[0].ID
+	before, serial := len(f.Equipment), f.Serial
+	f.memories = append(f.memories, questDef{ID: "reserved_ore", Item: ore, Goal: 1})
+	f.Marks["accepted:reserved_ore"] = 1
+	f.pierReply(buy)
+	delete(f.Marks, "accepted:reserved_ore")
+	f.memories = f.memories[:len(f.memories)-1]
+	f.Gold--
+	f.pierReply(buy)
+	f.Gold++
+	f.setCount(ore, 0)
+	f.pierReply(buy)
+	f.setCount(ore, 1)
+	f.Leader = 1
+	f.pierReply(buy)
+	f.Leader = 0
+	if !f.cargoForgeOpen(site.ID) || len(f.Equipment) != before || f.count(ore) != 1 || f.Gold != d.Forge.Price {
+		t.Fatal("invalid order accepted")
+	}
+	f.pierReply(buy)
+	f.pierReply(buy)
+	if f.cargoForgeOpen(site.ID) || len(f.Equipment) != before+1 || f.Gold != 0 || f.count(ore) != 0 || f.Serial != serial {
+		t.Fatal("wrong price, quantity or serial")
+	}
+	f = reloadOrders(t, f)
+	if f.cargoForgeOpen(site.ID) || len(f.Equipment) != before+1 {
+		t.Fatal("lost receipt")
 	}
 }

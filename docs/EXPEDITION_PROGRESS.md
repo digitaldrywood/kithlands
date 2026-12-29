@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Winter deliveries · a weapon after the pump
+
+Finish A pump made of spoons and bring one spare iron ore and 65 gold to the [pump smith](proofs/expedition-cargo-bmPgzAQE/smith.webp) at the Coke sieve. The company can order one class weapon or keep the ore. Verified both finishes across 38 legal careers, reserved materials, purchase and reload. In TestPilotPumpOrder the same solo Oath character fought the level 9 dray for 5.5 seconds using Fox, then needed food, for 14.3 seconds total. Oak took 9.9 seconds fighting and 10.8 total without a meal. The pilot now records combat and recovery separately.
+
 ## December 29 · CL07.3 · let Frostblade take the opening
 
 A companion saves Daze during the practice rush unless someone would otherwise die. Manual interrupts remain available. During a stumble, the [target panel](proofs/expedition-skate-DI3wv6ve/windows.webp) shows when to close and strike alongside the remaining time. Verified the browser prompts and headless Godot script checks. TestEarnedSkate on an earned Kest career passed with default Auto settings in 46.8 simulated seconds with a 99% health floor and solo in 73.2 seconds at 54%. The party result leaves an open difficulty question. TestFrostDrillDaze, TestMasterSkate, TestMasterBlueIce, TestStunFrames and TestMasterDrillTrio passed. Private level 20 only.
