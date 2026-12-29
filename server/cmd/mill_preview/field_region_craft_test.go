@@ -1,7 +1,6 @@
 package main
 
 import (
-	"maps"
 	"slices"
 	"testing"
 )
@@ -27,7 +26,7 @@ func compareBandBlows(f *fieldSession, e foeState) bandBlows {
 	}
 }
 
-func fitBandPattern(t *testing.T, f *fieldSession, p bandPattern, rank int) (int, int) {
+func fitBandPattern(t *testing.T, f *fieldSession, p bandPattern) (int, int) {
 	t.Helper()
 	i := slices.IndexFunc(f.economy.Recipes, func(r fieldRecipe) bool { return r.ID == p.id })
 	if i < 0 {
@@ -42,8 +41,6 @@ func fitBandPattern(t *testing.T, f *fieldSession, p bandPattern, rank int) (int
 	for _, amount := range r.Needs {
 		need += amount
 	}
-	r.Needs = maps.Clone(r.Needs)
-	r.Needs[p.input] += (need*rank + 2) / 4
 	for id, n := range r.Needs {
 		f.setCount(id, n)
 	}
@@ -76,7 +73,7 @@ func fitBandPattern(t *testing.T, f *fieldSession, p bandPattern, rank int) (int
 	if f.Equipment[before].OwnerID != "alden" {
 		t.Fatal("equip", r.ID, f.Progress.Message)
 	}
-	return need + (need*rank+2)/4, item.Value
+	return need, item.Value
 }
 
 func TestFrontierCraft(t *testing.T) {
@@ -108,14 +105,6 @@ func TestFrontierCraft(t *testing.T) {
 			if err = f.checkSchool(&f.expedition); err != nil {
 				t.Fatal(err)
 			}
-			var enhanced []string
-			for rank, level := range []int{22, 24, 27, 30} {
-				enhanced = append(enhanced, [][]string{{"body"}, {"main_hand"}, {"hands", "neck", "ring_2"}, {"feet", "off_hand"}}[rank]...)
-				f.economy.WearTiers = append(f.economy.WearTiers, wearTier{Level: level, Minimum: level, Primary: 8 + rank, Secondary: true, Enhanced: slices.Clone(enhanced)})
-			}
-			if err = f.checkWearTiers(); err != nil {
-				t.Fatal(err)
-			}
 			wolf := f.foe(yardWolf)
 			if wolf == nil || wolf.Level != 20 {
 				t.Fatal("missing Old Caskjaw")
@@ -126,24 +115,20 @@ func TestFrontierCraft(t *testing.T) {
 				f.rest(&f.Progress)
 				costs, sale := 0, 0
 				for _, pattern := range kit.patterns {
-					amount, value := fitBandPattern(t, f, pattern, rank)
+					amount, value := fitBandPattern(t, f, pattern)
 					costs += amount
 					sale += value
 				}
-				if costs <= prior {
-					t.Fatal("non-increasing cost", costs, prior)
+				if rank > 0 && costs != prior {
+					t.Fatal("changed crafting cost", costs, prior)
 				}
 				prior = costs
 				fitted := f.Equipment
 				if len(f.rewardLoadout(f.hero("alden")).worn) != len(kit.patterns) {
 					t.Fatal("unexpected equipped slots")
 				}
-				matched := *wolf
-				matched.MaxHP += 12 * (level - matched.Level)
-				matched.HP, matched.Level = matched.MaxHP, level
-				upgraded := compareBandBlows(f, matched)
+				upgraded := compareBandBlows(f, *wolf)
 				_, _, _, haste, ward := f.memberBonuses(0)
-				fixed := compareBandBlows(f, *wolf)
 				f.Equipment = slices.Clone(fitted)
 				for i, item := range fitted {
 					if item.OwnerID != "alden" {
@@ -158,16 +143,16 @@ func TestFrontierCraft(t *testing.T) {
 					}
 					f.Equipment[i] = item
 				}
-				old := compareBandBlows(f, matched)
+				old := compareBandBlows(f, *wolf)
 				_, _, _, oldHaste, oldWard := f.memberBonuses(0)
 				if rank > 0 && haste+ward <= oldHaste+oldWard {
 					t.Fatal("missing secondary increase", level)
 				}
 				f.Equipment = fitted
-				if upgraded.basic < old.basic || upgraded.normal > old.normal || upgraded.heavy > old.heavy || upgraded.guarded > upgraded.heavy || fixed.normal < 2 || fixed.heavy >= fixed.hp {
-					t.Fatal("damage budget", old, upgraded, fixed)
+				if upgraded.basic < old.basic || upgraded.normal > old.normal || upgraded.heavy > old.heavy || upgraded.guarded > upgraded.heavy || upgraded.normal < 2 || upgraded.heavy >= upgraded.hp {
+					t.Fatal("damage budget", old, upgraded)
 				}
-				t.Logf("%s L%d inputs %d sale %d HP %d vs Caskjaw L20 HP %d incoming %d/%d, paired L%d HP %d basic %d→%d incoming %d/%d→%d/%d guarded %d haste/ward %d/%d→%d/%d", kit.class, level, costs, sale, fixed.hp, fixed.enemyHP, fixed.normal, fixed.heavy, level, matched.MaxHP, old.basic, upgraded.basic, old.normal, old.heavy, upgraded.normal, upgraded.heavy, upgraded.guarded, oldHaste, oldWard, haste, ward)
+				t.Logf("%s L%d inputs %d sale %d HP %d vs Caskjaw L20 HP %d basic %d→%d incoming %d/%d→%d/%d guarded %d haste/ward %d/%d→%d/%d", kit.class, level, costs, sale, upgraded.hp, upgraded.enemyHP, old.basic, upgraded.basic, old.normal, old.heavy, upgraded.normal, upgraded.heavy, upgraded.guarded, oldHaste, oldWard, haste, ward)
 			}
 		})
 	}

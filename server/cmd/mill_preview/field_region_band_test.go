@@ -97,6 +97,7 @@ func frontierBandDir(t *testing.T) string {
 	if err = os.WriteFile(path, raw, 0600); err != nil {
 		t.Fatal(err)
 	}
+	projectFrontierGear(t, dir)
 	return dir
 }
 
@@ -324,6 +325,9 @@ func TestFrontierBandKit(t *testing.T) {
 					start := f.gearAtSerial(base.ID, 0, 0, 20, 112)
 					if !f.validAttributes(item, base) || item.Minimum > lv || item.Minimum < start.Minimum || item.armorRating()+item.powerRating() < start.armorRating()+start.powerRating() {
 						t.Fatalf("invalid L%d %s %s %s", lv, h.ID, id, s.ID)
+					}
+					if item.Minimum != f.wearTier(lv).Level || (item.Might+item.Fortitude == start.Might+start.Fortitude) != (lv == 21) {
+						t.Fatal("unexpected tier", lv, item)
 					}
 					if item.itemAttributes == start.itemAttributes {
 						flat++
