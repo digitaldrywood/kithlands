@@ -860,9 +860,16 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		}
 		if f.previousQuest(q) == id && !f.done(q.ID) {
 			leads = append(leads, q)
+		} else if q.ID == passCart && f.freightHuntLead(id, q) {
+			q.Name = "Solo · " + q.Name
+			leads = append(leads, q)
 		}
 	}
 	if q, ok := f.wildLead(id); ok {
+		if len(leads) == 1 && leads[0].ID == passCart {
+			q.Name = "Elite · " + q.Name
+			details.Work = ""
+		}
 		leads = append(leads, q)
 	}
 	if id == f.court.Dock.After && f.Lock == nil && !f.done(lockQuest) {

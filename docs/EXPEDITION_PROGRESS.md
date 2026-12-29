@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Rime · Show the solo road at the hunt turn-in
+
+Brin had 1,184 of 1,190 XP for level 10 and only saw an elite lead. Three earned replays used Ive’s existing delivery to finish with 1,230, 1,250 and 1,271 XP. No reward or enemy changes. The hunt receipt now offers both options when eligible. Verified levels 8–10, previous acceptance and completion, reload, tracking off, freight and workshop regressions, data validation and balance simulation. Browser key 1 pinned the delivery without moving or accepting. See docs/proofs/expedition-rime-leads-EJlu8JPA/rime-leads.webp.
+
 ## December 29 · Z02.32 · A dry place to work
 
 After the level 9 net job, Nelda lets you shelter one workshop. The rigging determines how to trim the mat and which side to tie first. Weavers can splice a tie after a good cut. Old saves and fresh solo and trio pilots cover retries, return, reload, route lookup and crafting. The solo path added 66.9 simulated seconds through a bandage, the trio 65.0 through a ration, including deliberate mistakes. No additional gold or XP. Moved the cooking fire clear of the Glasshouse after the initial route failed. Inspected both earned browser states in docs/proofs/expedition-hospice-YRxkVKi0/hospice.webp and docs/proofs/expedition-sheltered-uL5jmGqc/sheltered.webp. Cold arrival and reload passed. The separate direct trio and continuous Orchard reruns also passed.

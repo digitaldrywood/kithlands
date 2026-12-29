@@ -219,6 +219,11 @@ func (f *fieldSession) freightStep(j riverJob, n int) riverStep {
 	return j.Steps[n]
 }
 
+func (f *fieldSession) freightHuntLead(id string, cart questDef) bool {
+	r, ok := f.nearbyHunt(id)
+	return ok && f.inHuntDistrict(r, f.place(cart.NPC).point) && f.hostStatus(cart) == "offer"
+}
+
 func (f *fieldSession) freightBook(book []questDef) []questDef {
 	d := &f.secondToll.freight
 	for _, j := range d.Jobs {

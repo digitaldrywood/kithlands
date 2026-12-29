@@ -616,7 +616,7 @@ func (f *fieldSession) wildLead(completedID string) (questDef, bool) {
 			}
 		case h.Host:
 			if f.huntStatus(h) == "done" && f.routeStatus(r) == "offer" {
-				return questDef{ID: r.ID, NPC: r.Steps[0].Site, Level: r.Level, Name: r.Title}, true
+				return questDef{ID: r.ID, NPC: r.Steps[0].Site, Level: r.Level, Name: r.Title, Goal: len(r.Steps) - 2}, true
 			}
 		}
 	}

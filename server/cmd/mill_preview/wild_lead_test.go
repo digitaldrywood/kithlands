@@ -72,3 +72,57 @@ func TestWildLead(t *testing.T) {
 		}
 	}
 }
+
+func TestRimeHuntLeads(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		level    int
+		cart     string
+		wantCart bool
+	}{
+		{"under level", 8, "", false},
+		{"first trip", 9, "", true},
+		{"past threshold", 10, "", true},
+		{"carrying tally", 9, "accepted:", false},
+		{"already paid", 10, "done:", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := fresh(t)
+			f.openSchool()
+			f.awardXP(f.rules.Levels[tc.level-1] - f.Progress.XP)
+			r := f.wild.Regions[3]
+			h := r.Hunt
+			f.warp(f.place(h.Host).point)
+			f.questItem(h.Host, 1)
+			f.questItem("hunt:"+h.Host, h.Goal)
+			if tc.cart != "" {
+				f.questItem(tc.cart+passCart, 1)
+			}
+			f.journalAction("tracking:off")
+			f.wildSite(f.place(h.Host))
+			f.reply("reply:complete:" + h.Host)
+			card := f.conversation()
+			if card == nil || !card.Solved || !f.HideObjective || f.Pinned != "" {
+				t.Fatal("hunt receipt changed tracking or missing", card)
+			}
+			if !tc.wantCart {
+				if len(card.Replies) != 1 || card.Replies[0].ID != "track:"+r.ID {
+					t.Fatal("ineligible cart lead", card.Replies)
+				}
+				return
+			}
+			if len(card.Replies) != 2 || card.Replies[0].ID != "track:"+passCart || !strings.HasPrefix(card.Replies[0].Label, "Solo") || card.Replies[1].ID != "track:"+r.ID || !strings.HasPrefix(card.Replies[1].Label, "Elite") || strings.Contains(card.Replies[1].Preview, "Return to") {
+				t.Fatal("missing solo and elite options", card.Replies)
+			}
+			at := f.anchor()
+			f.reply("reply:track:" + passCart)
+			if f.Pinned != passCart || f.HideObjective || f.anchor() != at || len(f.path) > 0 || f.pending != "" || f.Marks["accepted:"+passCart] != 0 {
+				t.Fatal("pin moved or committed the party", f.Pinned)
+			}
+			f = reloadOrders(t, f)
+			if f.frame(false).Guidance != passCart {
+				t.Fatal("lost cart guidance")
+			}
+		})
+	}
+}
