@@ -15,7 +15,7 @@ func TestEarnedMuster(t *testing.T) {
 	}
 	dir := trialBandDir(t)
 	for _, area := range []string{"yard", "ship"} {
-		for _, mode := range []string{"default", "ordered", "manual", "passive"} {
+		for _, mode := range []string{"default", "ordered", "manual", "passive", "healer", "ranged"} {
 			t.Run(area+"-"+mode, func(t *testing.T) {
 				g := testGame(t)
 				g.chooseFounder = true
@@ -45,22 +45,23 @@ func TestEarnedMuster(t *testing.T) {
 						}
 					}
 				}
+				handoff := mode == "healer" || mode == "ranged"
 				formation := "wedge"
-				if mode == "ordered" || mode == "manual" {
+				if mode == "ordered" || mode == "manual" || handoff {
 					formation = "spread"
 				}
 				c.input(fieldCommand{Formation: formation})
 				c.input(fieldCommand{Order: &fieldOrder{Mode: "party_profiles", Hero: f.Lineup[0], Switch: "auto"}})
 				for _, i := range []int{1, 2} {
 					c.input(fieldCommand{Order: &fieldOrder{Mode: "use_profile", Hero: f.Lineup[i]}})
-					if mode == "ordered" || mode == "manual" {
+					if mode == "ordered" || mode == "manual" || handoff {
 						prof := f.profilePair(i).Normal
 						prof.Evade = true
 						c.input(fieldCommand{Order: &fieldOrder{Mode: "profile", Hero: f.Lineup[i], Slot: "normal", Profile: &prof}})
 					}
 				}
 				c.companionsOnly = mode == "passive"
-				c.dodgeWarnings = mode == "manual"
+				c.dodgeWarnings = mode == "manual" || handoff
 				c.low = 100
 				c.patrolCasts, c.patrolStops, c.patrolImpacts = map[string]int{}, map[string]int{}, map[string]int{}
 				if mode == "manual" {
@@ -71,9 +72,19 @@ func TestEarnedMuster(t *testing.T) {
 				if !c.v.Combat {
 					c.fail("did not draw patrol")
 				}
-				for range 1100 {
+				for tick := range 1100 {
 					if !c.v.Combat || c.wipes > 0 {
 						break
+					}
+					if handoff && tick == 14 {
+						leader := healer
+						if mode == "ranged" {
+							leader = 1
+						}
+						c.input(fieldCommand{Leader: &leader})
+						if f.Leader != leader {
+							c.fail("handoff refused")
+						}
 					}
 					c.fight()
 				}
@@ -175,6 +186,26 @@ func TestMusterBoundaries(t *testing.T) {
 		for _, id := range d.Foes {
 			if e := f.foe(id); e == nil || e.Muster != d.Site || !e.Chasing {
 				t.Fatal("missing enemy after reload", id)
+			}
+		}
+		if yard {
+			i, e := f.liveFoe(d.Foes[1])
+			if d.SecondDelay < 2 || e.Timer < 1 || !f.delayedMusterPatrol(e) {
+				t.Fatal("lost second approach on reload")
+			}
+			initial := e.point
+			f.advanceFoe(i, .5)
+			if e.point != initial || e.Cast != "" {
+				t.Fatal("second bird joined the first dive")
+			}
+			for range 110 {
+				f.advanceFoe(i, .1)
+				if liveBlast(e) {
+					break
+				}
+			}
+			if !liveBlast(e) || e.Cast != f.currentPatrol(i).Opener.Name {
+				t.Fatal("missing delayed dive")
 			}
 		}
 		f.hit(f.foe(d.Foes[0]), 0, 9999, "link")

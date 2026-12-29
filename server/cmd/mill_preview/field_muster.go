@@ -6,13 +6,14 @@ import (
 )
 
 type patrolMuster struct {
+	SecondDelay                                                float64
 	Site, After, Prize, Tip, Name, Question, Clue, Call, Start string
 	Level                                                      int
 	Foes                                                       []string
 }
 
 func (f *fieldSession) checkMuster(d patrolMuster) error {
-	if d.Level < 16 || len(d.Foes) != 2 || d.Foes[0] == d.Foes[1] || f.place(d.Site).Kind != "toll" || f.material(d.Prize).ID == "" || slices.Contains([]string{d.After, d.Tip, d.Name, d.Question, d.Clue, d.Call, d.Start}, "") {
+	if d.SecondDelay < 0 || d.SecondDelay > 6 || d.Level < 16 || len(d.Foes) != 2 || d.Foes[0] == d.Foes[1] || f.place(d.Site).Kind != "toll" || f.material(d.Prize).ID == "" || slices.Contains([]string{d.After, d.Tip, d.Name, d.Question, d.Clue, d.Call, d.Start}, "") {
 		return fmt.Errorf("invalid patrol muster %q", d.Site)
 	}
 	if d.Level > len(f.rules.Levels) {
@@ -77,9 +78,17 @@ func (f *fieldSession) beginMuster(site string) {
 	for _, id := range d.Foes {
 		e := f.foe(id)
 		e.Chasing, e.Muster, e.Timer = true, site, 1.25
+		if id == d.Foes[1] && d.SecondDelay > 0 {
+			e.Timer = d.SecondDelay
+		}
 	}
 	f.Progress.Message = d.Start
 	f.dirty = true
+}
+
+func (f *fieldSession) delayedMusterPatrol(e *foeState) bool {
+	d := f.musterAt(e.Muster)
+	return d != nil && d.SecondDelay > 0 && e.ID == d.Foes[1]
 }
 
 func (f *fieldSession) musterDrop(e *foeState, p *lootPile) {

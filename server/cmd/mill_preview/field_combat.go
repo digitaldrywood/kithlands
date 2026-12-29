@@ -1422,7 +1422,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		return
 	} else {
 		e.Timer -= dt
-		if e.Hits == 0 && e.Timer > 0 && strings.HasPrefix(e.ID, "load_") {
+		if e.Hits == 0 && e.Timer > 0 && (strings.HasPrefix(e.ID, "load_") || f.delayedMusterPatrol(e)) {
 			e.Status = "Aiming"
 			return
 		}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Private Yard patrol timing
+
+The Wick thief used to dive on top of the Kiln kite. The [two warnings](proofs/expedition-yarddive-FycHv9vr/second.webp) now require separate responses. In the earned trial, default companions went from 71% to 59% minimum health. Manual play went from 83% to 68%. All active groups survived and the idle group lost its tank. TestEarnedMuster, TestMusterBoundaries, TestFlourPenVolley, TestTrialBandBoundary and both TestPilotCircuit routes passed. Drydock timing is unchanged.
+
 ## December 28 · Z02.26 · Quay patrols
 
 A one-time level 10 guard now protects the [selected shipment](proofs/expedition-quay-pCGJH15V/cargo.webp) behind the houses. The objective switches from combat to inspection when the guard falls. Four solo routes reached level 11 in 184–188 simulated seconds. A level 7 visitor crossed both empty sites without a fight. TestFreightEvidence checked reload and respawn. The extra encounter improved the handoff, but reaching 11 still takes too little play on this route.
