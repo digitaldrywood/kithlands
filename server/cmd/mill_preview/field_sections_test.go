@@ -351,3 +351,80 @@ func TestPatrolSections(t *testing.T) {
 	frame.Enemies = nil
 	full(next)
 }
+
+func TestCombatSections(t *testing.T) {
+	t.Parallel()
+	f := fieldFrame{Combat: true, Enemies: []fieldEnemy{
+		{ID: "guard", Status: "Patrol", HP: 24},
+		{ID: "wolf", Status: "Attack", HP: 11, point: point{X: 2, Z: 3}},
+		{ID: "watch", Status: "Returning", HP: 5},
+	}}
+	full := func(header string) string {
+		t.Helper()
+		plain, _ := sectionsReply(t, f, "", false)
+		reply, tag := sectionsReply(t, f, header, true)
+		if !reflect.DeepEqual(reply["enemies"], plain["enemies"]) || reply["enemy_updates"] != nil || reply["enemy_positions"] != nil {
+			t.Fatal("expected complete enemy roster")
+		}
+		return tag
+	}
+	for _, old := range []string{"1", "2", "3", "4"} {
+		tag := full(old)
+		full(tag)
+	}
+	first, tag := sectionsReply(t, f, "5", false)
+	if string(first["enemy_slots"]) != "[1,2]" || first["enemies"] == nil {
+		t.Fatal("combat slot order", string(first["enemy_slots"]))
+	}
+	slow := tag
+	delta := func(header string, compressed bool) {
+		t.Helper()
+		before := slices.Clone(f.Enemies)
+		reply, next := sectionsReply(t, f, header, compressed)
+		var rows []fieldEnemy
+		var positions []float64
+		if next != header || reply["enemies"] != nil || reply["enemy_slots"] != nil || !reflect.DeepEqual(f.Enemies, before) {
+			t.Fatal("combat changed roster or mutated source")
+		}
+		if err := json.Unmarshal(reply["enemy_updates"], &rows); err != nil || !reflect.DeepEqual(rows, before[1:]) {
+			t.Fatal("incomplete enemy updates", err)
+		}
+		if err := json.Unmarshal(reply["enemy_positions"], &positions); err != nil || len(positions) != 2*len(before) {
+			t.Fatal("incomplete enemy positions", err)
+		}
+		for i, e := range before {
+			if positions[2*i] != e.X || positions[2*i+1] != e.Z {
+				t.Fatal("positions diverged")
+			}
+		}
+	}
+	f.Enemies[0].X = 1.75
+	f.Enemies[1].HP = 4
+	f.Enemies[1].Cast = "howl"
+	f.Enemies[2].Z = -7.5
+	delta(tag, true)
+	f.Enemies[1].HP = 0
+	f.Enemies[1].Status = "Defeated"
+	f.Enemies[1].Cast = ""
+	f.Enemies[1].LootID = "corpse"
+	delta(tag, false)
+	f.Enemies[1].LootID = ""
+	f.Enemies[1].Respawn = 5
+	delta(slow, true)
+	f.World = json.RawMessage(`{}`)
+	full(tag)
+	f.World = nil
+	full(tag[:len(tag)-1])
+	f.Enemies[0].HP--
+	tag = full(tag)
+	f.Enemies[1].Status = "Patrol"
+	f.Enemies[1].HP = 11
+	tag = full(tag)
+	full(slow)
+	slices.Reverse(f.Enemies)
+	tag = full(tag)
+	f.Combat = false
+	tag = full(tag)
+	f.Combat = true
+	full(tag)
+}

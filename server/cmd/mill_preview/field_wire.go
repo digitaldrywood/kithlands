@@ -38,7 +38,7 @@ func writeField(w http.ResponseWriter, r *http.Request, frame fieldFrame) error 
 	w.Header().Add("Vary", "Accept-Encoding, X-Field-Compression, "+sectionHeader)
 	var message any = frame
 	version, validators, _ := strings.Cut(r.Header.Get(sectionHeader), "/")
-	if !frame.Creating && (version == "1" || version == "2" || version == "3" || version == "4") {
+	if !frame.Creating && (version == "1" || version == "2" || version == "3" || version == "4" || version == "5") {
 		packet, err := encodeSections(frame, version, validators)
 		if err != nil {
 			return err

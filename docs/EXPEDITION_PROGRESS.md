@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Trim combat traffic while preserving resync
+
+Version 5 reuses unchanged patrol rows and refreshes active enemies every packet. Older clients retain their earlier replies. A matched Mint fight fell from 88,684 to 33,506 bytes, or 20,017 to 12,959 compressed. Median decode and restore fell from 1.7 to 1.2 ms. Key to reply stayed around 19 ms. Both Chromium runs delivered all 31 actions. With 220 ms holds and a stale enemy ID the client requested one reset and resumed. Section cache, corpse loot, respawn, initial combat, Godot loot order and Chromium cold and warm arrival passed.
+
 ## December 29 · Z03.53 · A cobbler’s right of appeal
 
 After salt_oath, Jessa offers an optional fight for Ada’s writ. Lusk and Brassjaw wait for a deliberate bell pull. Retreat east and call off the fight without losing a kill. The fitted boots offer haste or ward. There is no separate quest XP or gold bonus. An earned level 11 trio finished in 51.8 scripted seconds with active commands and 78.3 with companion support. An earned solo won in 131.1 at 27% low health. A separate, unprepared trio wiped, released and returned. Tested legacy saves, partial credit, withdrawal, both rewards across 38 legal class paths and [the bell and linked fight](proofs/expedition-appeal-jKxvJVnG/appeal.webp) in Chromium. There are now 421 briefs, one new integrated assignment in this packet and zero independent human completions recorded for it.

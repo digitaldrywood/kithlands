@@ -42,6 +42,16 @@ type patrolSections struct {
 	Positions []float64    `json:"enemy_positions"`
 }
 
+type combatRoster struct {
+	journalSections
+	Slots []int `json:"enemy_slots"`
+}
+
+type combatSections struct {
+	patrolSections
+	Updates []fieldEnemy `json:"enemy_updates"`
+}
+
 func parseSectionTags(version, validators string) [8]string {
 	var tags [8]string
 	if validators == "" || len(validators) > len(tags)*(1+2*tagLength)-1 {
@@ -49,7 +59,7 @@ func parseSectionTags(version, validators string) [8]string {
 	}
 	parts := strings.Split(validators, "/")
 	switch version {
-	case "4":
+	case "4", "5":
 		if len(parts) != 7 && len(parts) != 8 {
 			return tags
 		}
@@ -82,7 +92,7 @@ func encodeSections(f fieldFrame, version, validators string) (any, error) {
 		previous = parseSectionTags(version, validators)
 	}
 	count := 3
-	if version == "3" || version == "4" {
+	if version == "3" || version == "4" || version == "5" {
 		count = 7
 	} else if version == "2" && len(f.Loot) >= lootCacheThreshold {
 		count++
@@ -107,14 +117,29 @@ func encodeSections(f fieldFrame, version, validators string) (any, error) {
 	if count == 4 {
 		return packet.fieldLootSections, nil
 	}
-	if version != "4" || f.Combat || len(f.Enemies) == 0 {
+	positions := version == "5" || version == "4" && !f.Combat
+	if !positions || len(f.Enemies) == 0 {
 		return packet, nil
 	}
 	stationary := slices.Clone(f.Enemies)
+	slots := make([]int, 0)
 	for i := range stationary {
-		stationary[i].point = point{}
+		enemy := &stationary[i]
+		if f.Combat && enemy.Status != "" && enemy.Status != "Patrol" {
+			slots = append(slots, i)
+			*enemy = fieldEnemy{ID: enemy.ID}
+		} else {
+			enemy.point = point{}
+		}
 	}
-	data, err := json.Marshal(stationary)
+	var signature any = stationary
+	if f.Combat {
+		signature = struct {
+			Enemies []fieldEnemy
+			Slots   []int
+		}{stationary, slots}
+	}
+	data, err := json.Marshal(signature)
 	if err != nil {
 		return nil, err
 	}
@@ -122,11 +147,21 @@ func encodeSections(f fieldFrame, version, validators string) (any, error) {
 	tag := hex.EncodeToString(sum[:tagLength])
 	packet.Tags = append(packet.Tags, tag)
 	if tag != previous[count] {
+		if f.Combat {
+			return combatRoster{packet, slots}, nil
+		}
 		return packet, nil
 	}
 	moving := patrolSections{journalSections: packet, Positions: make([]float64, 0, 2*len(f.Enemies))}
 	for _, enemy := range f.Enemies {
 		moving.Positions = append(moving.Positions, enemy.X, enemy.Z)
+	}
+	if f.Combat {
+		updates := make([]fieldEnemy, len(slots))
+		for i, slot := range slots {
+			updates[i] = f.Enemies[slot]
+		}
+		return combatSections{moving, updates}, nil
 	}
 	return moving, nil
 }

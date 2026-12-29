@@ -36,7 +36,7 @@ var _warming := false
 var _resuming := false
 var orders: Array[String] = []
 var headers := PackedStringArray(["Content-Type: application/json"])
-var _section_version := "4"
+var _section_version := "5"
 var _tags := PackedStringArray()
 var _tables := {}
 var _browser_step: JavaScriptObject
@@ -313,6 +313,11 @@ func _freeze(value: Variant) -> void:
 
 func _complete(data: Dictionary) -> bool:
 	var tags = data.get("section_tags")
+	var combat_roster: bool = tags is Array and tags.size() == SECTIONS.size() and data.get("combat", false)
+	if data.has("enemy_slots") != (combat_roster and data.has("enemies")):
+		return false
+	if data.has("enemy_updates") != (combat_roster and not data.has("enemies")):
+		return false
 	if tags == null:
 		if data.has("enemy_positions"):
 			return false
@@ -323,10 +328,14 @@ func _complete(data: Dictionary) -> bool:
 		return true
 	if not tags is Array or tags.size() not in [3, 4, 7, SECTIONS.size()]:
 		return false
-	if tags.size() == SECTIONS.size() and data.get("combat", false):
+	if combat_roster and _section_version != "5":
 		return false
 	if data.has("enemy_positions") and (tags.size() != SECTIONS.size() or data.has("enemies")):
 		return false
+	if data.has("enemy_positions") and combat_roster != _tables.has("enemy_slots"):
+		return false
+	if not combat_roster:
+		_tables.erase("enemy_slots")
 	for i in range(tags.size(), SECTIONS.size()):
 		_tables.erase(SECTIONS[i])
 	for i in tags.size():
@@ -338,26 +347,46 @@ func _complete(data: Dictionary) -> bool:
 		if data.has(key):
 			if data[key] != null and not data[key] is Array:
 				return false
-			if key == "enemies":
-				if not data.enemies is Array or data.enemies.is_empty():
-					return false
-				for enemy in data.enemies:
-					if not enemy is Dictionary or not enemy.has_all(["id", "x", "z"]):
-						return false
+			if key == "enemies" and not _valid_roster(data):
+				return false
 			if immutable or data[key] == null:
 				_freeze(data[key])
 				_tables[key] = data[key]
 			else:
 				_tables[key] = data[key].duplicate(true)
+				if key == "enemies":
+					for enemy in _tables[key]:
+						enemy.make_read_only()
 		elif i < _tags.size() and _tags[i] == tag and _tables.has(key):
 			var cached = _tables[key]
-			data[key] = cached if immutable or cached == null else cached.duplicate(true)
+			data[key] = cached if immutable or cached == null else cached.duplicate(key != "enemies")
 			if key == "enemies" and not _restore_patrol(data):
 				return false
 		else:
 			return false
 	_tags = PackedStringArray(tags)
 	data.erase("section_tags")
+	return true
+
+
+func _valid_roster(data: Dictionary) -> bool:
+	if not data.enemies is Array or data.enemies.is_empty():
+		return false
+	for enemy in data.enemies:
+		if not enemy is Dictionary or not enemy.has_all(["id", "x", "z"]):
+			return false
+	if not data.has("enemy_slots"):
+		return true
+	var slots = data.enemy_slots
+	if not slots is Array:
+		return false
+	var previous := -1
+	for slot in slots:
+		if not slot is float or not is_finite(slot) or slot <= previous or slot >= data.enemies.size() or slot != int(slot):
+			return false
+		previous = int(slot)
+	_tables.enemy_slots = PackedInt32Array(slots)
+	data.erase("enemy_slots")
 	return true
 
 
@@ -370,8 +399,26 @@ func _restore_patrol(data: Dictionary) -> bool:
 		var z = positions[2 * i + 1]
 		if not x is float or not z is float or not is_finite(x) or not is_finite(z):
 			return false
-		data.enemies[i].x = x
-		data.enemies[i].z = z
+		var original: Dictionary = data.enemies[i]
+		if original.x != x or original.z != z:
+			var moved := original.duplicate()
+			moved.x = x
+			moved.z = z
+			data.enemies[i] = moved
+	if data.has("enemy_updates"):
+		var rows = data.enemy_updates
+		if not rows is Array or not _tables.has("enemy_slots") or rows.size() != _tables.enemy_slots.size():
+			return false
+		for i in rows.size():
+			var slot: int = _tables.enemy_slots[i]
+			var enemy = data.enemies[slot]
+			var row = rows[i]
+			if not row is Dictionary or not row.has_all(["hp", "status", "respawn"]):
+				return false
+			if row.get("id") != enemy.id or row.get("x") != enemy.x or row.get("z") != enemy.z:
+				return false
+			data.enemies[slot] = row
+		data.erase("enemy_updates")
 	data.erase("enemy_positions")
 	return true
 

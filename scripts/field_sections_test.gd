@@ -41,7 +41,54 @@ func _patrol() -> void:
 	link.free()
 
 
+func _combat() -> void:
+	var link := preload("res://field_link.gd").new()
+	var tags := []
+	var full := {"section_tags": tags, "combat": true, "enemy_slots": [1.]}
+	for key in link.SECTIONS:
+		tags.append("a".repeat(32))
+		full[key] = []
+	var wolf := {"id":"wolf", "x":3., "z":4., "hp":34., "status":"Attack", "cast":"howl", "respawn":0.}
+	full.enemies = [{"id":"watch", "x":1., "z":2., "hp":45.}, wolf]
+	for slots in [[-1.], [1., 1.], [2.], [.2], [1., 0.], null]:
+		var bad := full.duplicate(true)
+		bad.enemy_slots = slots
+		assert(not link._complete(bad))
+	assert(link._complete(full.duplicate(true)))
+	var dead := {"id":"wolf", "x":5., "z":6., "hp":0., "status":"Defeated", "loot_id":"drop", "respawn":20.}
+	var delta := {"combat":true, "section_tags":tags, "enemy_positions":[1., 2., 5., 6.], "enemy_updates":[dead]}
+	for rows in [[], [wolf], [dead, dead], [null], [{"id":"wolf", "x":5., "z":6.}]]:
+		var bad := delta.duplicate(true)
+		bad.enemy_updates = rows
+		assert(not link._complete(bad))
+	var renamed := delta.duplicate(true)
+	renamed.enemy_updates[0].id = "watch"
+	assert(not link._complete(renamed))
+	var missing := delta.duplicate(true)
+	missing.erase("enemy_updates")
+	assert(not link._complete(missing))
+	missing.erase("combat")
+	assert(not link._complete(missing))
+	var down := delta.duplicate(true)
+	assert(link._complete(down) and not down.has("enemy_updates"))
+	assert(down.enemies[0].is_read_only() and down.enemies[1] == dead and not down.enemies[1].has("cast"))
+	var empty := delta.duplicate(true)
+	empty.enemy_updates[0].erase("loot_id")
+	empty.enemy_updates[0].respawn = 2.
+	assert(link._complete(empty) and not empty.enemies[1].has("loot_id") and down.enemies[1].loot_id == "drop")
+	link.retry()
+	assert(not link._complete(delta.duplicate(true)))
+	var fresh := full.duplicate(true)
+	fresh.section_tags[-1] = "f".repeat(32)
+	fresh.enemy_slots = []
+	fresh.enemies[1].status = "Patrol"
+	assert(link._complete(fresh) and fresh.enemies[1].hp == 34.)
+	assert(not link._complete(delta.duplicate(true)))
+	link.free()
+
+
 func _initialize() -> void:
+	_combat()
 	_patrol()
 	var link := preload("res://field_link.gd").new()
 	var a := "1234567890abcdef".repeat(2)
