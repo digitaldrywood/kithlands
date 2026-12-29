@@ -29,8 +29,20 @@ func pilotSaltDive(p *pilgrimage, branch, ruling int) {
 			p.visit("salt_camp")
 		}
 		c.acceptQuest(q.ID)
-		if q.ID == "salt_type" && os.Getenv("KITHLANDS_LARDER") == "1" {
-			pilotCourtLarder(p)
+		if q.ID == "salt_type" {
+			if os.Getenv("KITHLANDS_LARDER") == "1" {
+				pilotCourtLarder(p)
+			} else if p.continuous && c.provisioned && len(c.v.Party) == 1 {
+				b := d.Larder.Bundles[0]
+				if start := c.f.count(b.Item); start < b.Count {
+					gold := c.f.Gold
+					pierChoice(c, courtLarder, ":"+b.action(gold))
+					if c.f.Gold != gold-b.Price || c.f.count(b.Item) != start+b.Count {
+						c.fail("failed to provision for Lanternhook")
+					}
+					c.t.Logf("Larder %s %d → %d for %d gold", b.Item, start, c.f.count(b.Item), b.Price)
+				}
+			}
 		}
 		for trial := 0; c.f.progress(q) < q.Goal; trial++ {
 			if trial > 10 {

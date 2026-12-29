@@ -45,6 +45,18 @@ func pilotLoad(p *pilgrimage, i int, team bool) {
 	j := c.f.secondToll.cargo.Jobs[i]
 	q := j.Quest
 	start, xp, kills := c.f.Elapsed, c.f.Progress.XP, c.kills
+	stock := c.f.secondToll.cargo.Provisions
+	if p.continuous && !team && (i == 0 || i == 2) && c.f.count(stock.Food) < stock.Meals {
+		shop := stock.Stops[q.NPC] + "_trade"
+		c.visit(shop)
+		for range stock.Meals - c.f.count(stock.Food) {
+			c.turn("buy:" + stock.Food)
+		}
+		if c.f.count(stock.Food) < stock.Meals {
+			p.fail("could not stock up at " + shop)
+		}
+		c.t.Logf("Restocked at %s, %d meals and %d gold", shop, c.f.count(stock.Food), c.f.Gold)
+	}
 	c.acceptQuest(q.ID)
 	if row := c.utilityRow(q.ID); !row.Local || row.Action != "use:"+j.Step.Site {
 		c.fail("misdirected cargo " + row.Action)

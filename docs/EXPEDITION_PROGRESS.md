@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Twenty-one founders across revisions
+
+[Seven more successful journeys](proofs/expedition-routes-lMejksf9/runs.csv) add 9.05 simulated hours over different heroes. These runs cover overlapping content. Oren bought four meals at the Dry Court instead of reaching the Dory at 31 HP without food. Alden’s Pine Hunter resumed pursuit after dodging at the Mint. TestShoalCrossings/0 passed on retry after the solo player watched the hound move away before pulling. Rook’s Ember run on the older sweep ran out of food and wiped despite an earlier finish. The full integrated sweep remains open. Web builds on 19728, 19729 and 19730 were verified against 27b1fa800. The signed standard Mac application passed a headless first quest and reload and was installed. No measured first-time session yet.
+
 ## December 29 · From the Mint to the ferry home
 
 [The journal and Nessa’s news](proofs/expedition-homecoming-xZ2uJ2jo/homecoming.webp) show the two crossings and who got home. TestEarnedMillNews covered Orchard, Islands and both from earned saves. Reload preserved the original ferry action, pin, gold and XP. TestEarnedMintDeparture passed solo and with a trio. [Enna and the main winch](proofs/expedition-roadfood-d4fOsopk/roadfood.webp) show nearby supply prices on a solo offer and the risk of the two rigging orders. Enna’s screenshot uses an earned fixture positioned beside her. All 18 integrated checks passed, including TestGuardLoadouts and TestWinterPacking. Separate TestShoalCrossings passed with a trio but the staged solo run pulled two enemies and died. Retry work remains open.

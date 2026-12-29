@@ -442,8 +442,10 @@ func (c *campaign) turn(action string) {
 	}
 }
 func (c *campaign) catchBreath() {
-	if c.provisioned && !c.v.Combat && c.v.Afterlife == nil && len(c.v.Party) == 1 && c.v.Party[0].HP*5 < c.v.Party[0].MaxHP*3 {
-		(&homelandPilot{c: c}).recover()
+	if c.provisioned && !c.v.Combat && c.v.Afterlife == nil && len(c.v.Party) == 1 {
+		if c.v.Party[0].HP*5 < c.v.Party[0].MaxHP*3 || c.f.Marks["accepted:"+passKit] > 0 && !c.f.done(passKit) {
+			(&homelandPilot{c: c}).recover()
+		}
 	}
 	if c.v.Combat || len(c.v.Party) != 1 || c.v.Party[0].HP*2 >= c.v.Party[0].MaxHP {
 		return
@@ -503,7 +505,7 @@ func (c *campaign) fight() {
 	}
 	// A stationary shooter will not walk into melee. Use the same explicit
 	// pursuit command as a player after a ground-click route is interrupted.
-	if aim := v.Focus; (len(v.Party) == 1 || basicsOnly) && aim != nil && aim.ShotReach > 0 && !aim.Closing && aim.Distance >= aim.Reach && aim.Clear {
+	if aim := v.Focus; (len(v.Party) == 1 || basicsOnly) && aim != nil && (aim.ShotReach > 0 || c.provisioned) && !aim.Closing && aim.Distance >= aim.Reach && aim.Clear {
 		c.turn("engage:" + v.Target)
 		return
 	}

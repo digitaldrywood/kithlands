@@ -94,12 +94,24 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 		for n := range j.Steps {
 			s := c.f.shoalStep(i, n)
 			if s.Site == "toll_pier_shoal_cask" && len(c.v.Party) == 1 {
-				walkShore(c, []point{c.f.place(s.Site).add(point{X: 12, Z: -2})})
+				cask := c.f.place(s.Site).point
+				walkShore(c, []point{cask.add(point{X: 12, Z: -2})})
 				c.input(fieldCommand{Target: "scout:shoal_slug"})
-				for k := 0; k < 200 && c.v.Focus != nil && c.v.Focus.ApproachRisk && !c.v.Combat; k++ {
+				previous, clear := 0.0, false
+				for k := 0; k < 350 && !c.v.Combat && !clear; k++ {
 					c.tick("")
+					for _, e := range c.v.Enemies {
+						if e.ID != "shoal_hound" {
+							continue
+						}
+						gap := e.dist(cask)
+						retreating := previous > 0 && gap > previous && gap >= 16
+						aim := c.v.Focus
+						clear = (e.HP <= 0 || retreating) && aim != nil && !aim.ApproachRisk && len(aim.AssistIDs) == 0
+						previous = gap
+					}
 				}
-				if c.v.Focus != nil && c.v.Focus.ApproachRisk {
+				if !clear {
 					c.fail("no safe opening at the cask")
 				}
 			}
