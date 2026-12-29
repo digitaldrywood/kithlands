@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Frontier · Count mandatory encounter XP separately
+
+The forecast checks runtime prerequisites and counts first kills at seven required gates on the low-combat solo route. It reaches 27 by 13 XP with 61 assignments, 18,984 assignment XP, 69 required encounter XP and no optional kills. A trio taking Weirjaw reaches 27 with 827 XP to spare. Twelve permutations passed. This is a synthetic forecast, not a continuous route or approval to raise the cap.
+
 ## December 29 · H06.05 · Vent the glass between surges
 
 The active shelter shows the time left to vent and the option to wait. Click the prompt or press F to finish a rib early. Three manual vents grant one Starfall crystal at turn-in. On fresh Fenn solo and trio runs the glass sequence took 32.5 instead of 44.2 simulated seconds for the same 91.7 metres and 37 XP. Both finished with no downs. Wrong shell, late vent, passive hold, stale command and reload tests passed. Browser proof in docs/proofs/expedition-glassvalve-GflBWTOw/glassvalve.webp shows the prompt and 1/3 receipt.

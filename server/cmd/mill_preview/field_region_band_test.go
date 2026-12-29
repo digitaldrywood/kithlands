@@ -231,6 +231,28 @@ func TestFrontierBandSupply(t *testing.T) {
 	}
 }
 
+func frontierDependencies(t *testing.T, f *fieldSession, bands []frontierBand) {
+	t.Helper()
+	runtime := map[string]string{}
+	for _, jobs := range [][]coalJob{f.secondToll.wood.Jobs, f.secondToll.shelf.Jobs, f.secondToll.basin.Jobs} {
+		for _, j := range jobs {
+			runtime[j.Quest.ID] = j.Quest.After
+		}
+	}
+	for _, b := range bands {
+		for _, q := range b.jobs {
+			after, exists := runtime[q.ID]
+			expected := q.After
+			if q.ID == "shelf_parallax" {
+				expected = diveFinal
+			}
+			if !exists || after != expected {
+				t.Fatalf("%s forecast requires %q, live trial requires %q", q.ID, expected, after)
+			}
+		}
+	}
+}
+
 func TestFrontierPassageWithoutRepeats(t *testing.T) {
 	dir := frontierBandDir(t)
 	bands := frontierBands(t)
@@ -241,6 +263,7 @@ func TestFrontierPassageWithoutRepeats(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
+				frontierDependencies(t, f, bands)
 				if party {
 					f.unlock("rook")
 					f.unlock("mira")
@@ -264,8 +287,34 @@ func TestFrontierPassageWithoutRepeats(t *testing.T) {
 					return f.Progress.XP - before
 				}
 				required, optional, quests := 0, 0, 0
+				guards := map[string][]string{}
+				f.questItem(tallowNets, 2)
+				for i, j := range f.secondToll.shelf.Jobs {
+					if i >= mereRace {
+						break
+					}
+					for n := range j.Steps {
+						site := f.shelfStep(i, n).Site
+						if enemy := f.secondToll.shelf.Bell.Guards[site]; enemy != "" {
+							guards[j.Quest.ID] = append(guards[j.Quest.ID], enemy)
+						}
+					}
+				}
+				guards["wood_thimble"] = []string{spoolThief}
+				check := func(level int) {
+					margin := f.Progress.XP - f.rules.Levels[level-1]
+					t.Logf("L%d party=%d iron=%t rescue=%q quests=%d XP=%d required=%d optional=%d margin=%d", level, f.Progress.Size, iron, rescue, len(claimed), quests, required, optional, margin)
+					if margin < 0 || f.Progress.XP-start != quests+required+optional {
+						t.Fatalf("level %d requires extra credit", level)
+					}
+				}
+				passed := false
 				for _, q := range frontierRewards(bands, true, party) {
-					if q.Level > 25 {
+					if q.Level == 26 && !passed {
+						check(26)
+						passed = true
+					}
+					if q.Level > 26 {
 						break
 					}
 					if f.activeLevel() < q.Level || claimed[q.ID] || q.After != "" && !claimed[q.After] {
@@ -283,18 +332,27 @@ func TestFrontierPassageWithoutRepeats(t *testing.T) {
 						if rescue != "" {
 							optional += fight(rescue)
 						}
-					case "shelf_print":
-						required += fight(f.secondToll.shelf.Bell.Guards[f.shelfStep(yardPrint, 3).Site])
+					case "basin_jaw":
+						f.questItem(basinTrap, 1)
+						f.revivePatrol(basinWeirjaw)
+						required += fight(basinWeirjaw)
+					}
+					for _, enemy := range guards[q.ID] {
+						required += fight(enemy)
 					}
 					credit, _ := f.awardQuestXP(q.Level, q.XP)
 					quests += credit
 					claimed[q.ID] = true
 				}
-				margin := f.Progress.XP - f.rules.Levels[25]
-				t.Logf("L26 party=%d iron=%t rescue=%q quests=%d XP=%d required=%d optional=%d margin=%d", f.Progress.Size, iron, rescue, len(claimed), quests, required, optional, margin)
-				if margin < 0 || f.Progress.XP-start != quests+required+optional {
-					t.Fatal("level 26 requires extra credit")
+				for _, id := range []string{"shelf_beak", "shelf_warden", "shelf_hound", "shelf_press", "shelf_soot", "shelf_brine", spoolThief} {
+					if !fought[id] {
+						t.Fatal("missing gate", id)
+					}
 				}
+				if !passed || fought["shelf_pitch"] || fought[basinWeirjaw] != party {
+					t.Fatal("unexpected frontier route", fought)
+				}
+				check(27)
 			}
 		}
 	}
