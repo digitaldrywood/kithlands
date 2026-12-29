@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Rook’s lost coals · #346
+
+[The nursery trail](proofs/expedition-embers-fMJCkmkX/embers.webp) lets Rook investigate the footprints before departure. The chosen stone grants its base bonus when worn. Enchanting activates a further effect on dodge or block. Two fresh scripted runs earned the materials and paid 12 gold each to activate the effect at 342 and 420 simulated seconds. The legacy preview test exposed an incorrect promise of duplicate rewards when the receipt was missing. It now checks bags, vault and genuinely absent gear. The corrected test passed for all nine founders.
+
 ## December 29 · Keep the second line inside quest buttons · #346
 
 [Before and after](proofs/expedition-replies-qMKWBxHM/replies.webp) use the same long reply from the nursery draft. The new quest sheet test failed against the prior renderer, then passed desktop, portrait and landscape on the replacement. The browser also passed the saved homeland reload and the Mac app passed headless creation through first quest and reload.

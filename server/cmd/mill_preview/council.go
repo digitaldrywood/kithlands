@@ -499,6 +499,10 @@ func (f *fieldSession) reply(action string) {
 		f.fellowReply(action)
 		return
 	}
+	if strings.HasPrefix(action, "reply:lostcoals:") {
+		f.lostCoalReply(c, action)
+		return
+	}
 	if strings.HasPrefix(action, "reply:nine:") {
 		f.nineReply(c, action)
 		return

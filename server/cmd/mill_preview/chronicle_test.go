@@ -1368,6 +1368,14 @@ func TestOriginRewardPreview(t *testing.T) {
 				t.Fatal("repeat reward offered")
 			}
 			delete(f.Marks, "heirloom:"+d.ID)
+			if got := f.currentStoryCard().CompletionReward; !strings.Contains(got, "Already collected") {
+				t.Fatal("offered another heirloom from bags", got)
+			}
+			f.Vault, f.Equipment = f.Equipment, nil
+			if got := f.currentStoryCard().CompletionReward; !strings.Contains(got, "Already collected") {
+				t.Fatal("offered another heirloom from vault", got)
+			}
+			f.Vault = nil
 			if got := f.currentStoryCard().CompletionReward; !strings.Contains(got, offer.Item) || strings.Contains(got, "gold") {
 				t.Fatal("legacy journey still owes only the heirloom", got)
 			}

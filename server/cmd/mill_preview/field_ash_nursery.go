@@ -15,6 +15,7 @@ type nurseryCollars struct {
 	Clamps                                     nurseryStep
 }
 type nurseryDef struct {
+	LostCoals        lostCoals
 	Collars          nurseryCollars
 	Brother          nurseryBrother
 	Home             string `json:"ash_nursery"`
@@ -311,6 +312,9 @@ func (f *fieldSession) nurseryOption(site fieldSite) (option, bool) {
 	if f.errandID() != f.nursery.Home {
 		return option{}, false
 	}
+	if s := f.lostCoalStep(); s != nil && s.Site == site.ID {
+		return option{ID: site.ID, Label: s.Task}, true
+	}
 	q, n := f.nurseryNext()
 	if site.ID == f.nursery.Host {
 		return option{ID: site.ID, Label: "Talk to " + f.story(f.nursery.Home).Resident}, true
@@ -364,6 +368,9 @@ func (f *fieldSession) nurseryCard() *councilCard {
 		return nil
 	}
 	c := &councilCard{Name: site.Name, HeroID: f.nursery.Home, Replies: []answer{}}
+	if s := f.lostCoalStep(); s != nil && s.Site == site.ID {
+		return f.lostCoalCard(c, s)
+	}
 	if site.ID == f.nursery.Host {
 		c.Name = f.story(f.nursery.Home).Resident
 	}
@@ -428,6 +435,10 @@ func (f *fieldSession) nurseryReply(c *councilCard, action string) {
 		}
 	}
 	if chosen < 0 {
+		return
+	}
+	if s := f.lostCoalStep(); s != nil && s.Site == f.detourHost {
+		f.lostCoalAnswer(s, chosen)
 		return
 	}
 	q, n := f.nurseryNext()

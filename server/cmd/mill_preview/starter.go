@@ -487,6 +487,7 @@ func (f *fieldSession) chapterFrame(d storyDef, step int, frame *fieldFrame) {
 			frame.Story.Description += "\n" + reminder
 		}
 	}
+	f.lostCoalStory(d, &frame.Story)
 	f.vowStory(d, &frame.Story)
 	if step == homecoming && d.Chronicle.Nine != nil {
 		f.nineStory(d, frame)

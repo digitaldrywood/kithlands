@@ -1,6 +1,24 @@
 {
   "ash_nursery":"rook","areas":[],"blocks":[],"patrols":[],
   "host":"nursery_tray","profession":"Blacksmithing",
+  "lostCoals":{
+    "title":"Three little thieves",
+    "intro":"Seta holds out a copper lid. “See the tiny feet? The newts came to the nursery first. And look here. Someone with a hole in one shoe walked beside them.”",
+    "offer":"Follow prints · pick gem",
+    "resume":"Go back to the prints",
+    "cancel":"Set the trail aside",
+    "report":"Tell Seta where the three coals went.",
+    "steps":[
+      {"site":"nursery_drain","task":"Follow small footprints to the nursery drain east of the square.","line":"Three four-toed tracks lead out of the drain. A child’s bare toe shows through one boot print. On the grate, someone scratched a drawing of two short taps and one long scrape.","choices":["Tap twice, then scrape","Scrape twice, then tap"],"correct":0,"hint":"A sleepy snout pokes out, then vanishes. Two little dots come first."},
+      {"site":"nursery_brazier","task":"Follow the answering taps to the public brazier in the west.","line":"A girl in a worn boot is feeding warm apple peel to three newts. “I showed them how to carry coals. The pipe went cold and my little brother stopped knocking inside his shell. I thought if I could get him warm again…”","choices":["“You took all three?”","“Did he get the coals?”"],"correct":1,"hint":"“There are six shells on that bench. I thought one coal between two would do. Ask me what got through.”"},
+      {"site":"nursery_cradle","task":"Meet the girl at the cracked cradle north of the square.","line":"“One in the jar, one under a chin, one in a flower. None got through.” She rests your hand on the shell. Two taps. A long scrape. “He heard them trying! The tree’s got its coals back. Will you help me put the last warm cinder somewhere safe?”"}
+    ],
+    "decision":"Wear your charm for the first bonus. Learn Enchanting later. Enchant at a workbench to trigger the second effect on a dodge or at a forge on a block.",
+    "ends":[
+      {"station":"craft","choice":"Warm his cradle","finish":"“He likes the warm side best.” The girl presses a drop of amber from the shell into your charm. Beneath your thumb, the stone keeps his little rhythm.","echo":"“His sister’s asleep beside him. Both of them have their feet on the warm spot you made.”"},
+      {"station":"forge","choice":"Warm the whole row","finish":"The girl pumps the handle. One by one, six iron pipes begin to tick. She slips a blue spark from the bellows into your charm. “Now they can all hear him.”","echo":"“Every time his sister works the bellows, the whole row knocks back. You should hear them at breakfast.”"}
+    ]
+  },
   "collars":{
     "item":"iron","radius":1.8,
     "lead":"Optional · Save both iron collars for one extra ore. Borrow clamps at the public brazier after sealing the jets, or use Party orders (T) → Set position to station a companion on each jet.",

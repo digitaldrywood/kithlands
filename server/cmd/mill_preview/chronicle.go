@@ -97,6 +97,9 @@ func (f *fieldSession) extendStory(d *storyDef, c chronicle) error {
 }
 
 func (f *fieldSession) checkChronicles() error {
+	if err := f.checkLostCoals(); err != nil {
+		return err
+	}
 	for _, d := range f.storyDefs {
 		c := d.Chronicle
 		for _, route := range d.Fellow.Paths {
@@ -496,7 +499,7 @@ func (f *fieldSession) describeOriginReward(d storyDef, status string, details *
 		details.XP, details.Gold = f.originRewardXP(), 10
 		details.Training = f.questTrainingFor(details.XP, details.Level, originBaseXP)
 	}
-	if f.Marks["heirloom:"+d.ID] == 0 {
+	if !f.hasOriginHeirloom(d.ID) {
 		if piece := f.classPiece(hero, d.Chronicle.Reward); piece.ID != "" {
 			if status == "offer" {
 				piece = f.fittedFor(piece, hero)
@@ -505,7 +508,9 @@ func (f *fieldSession) describeOriginReward(d storyDef, status string, details *
 				details.Bonus = f.economy.StarterRewards.Heirloom + " · " + f.questGearFit(piece, d.ID, details.Level)
 			} else {
 				quality := slices.Index(f.economy.Rarities, f.economy.StarterRewards.Heirloom)
-				f.previewTurnIn(details, piece, d.ID, quality)
+				item := f.gearAtSerial(piece.ID, quality, quality, details.Level, f.Serial+1)
+				f.setCoalStone(d.ID, &item)
+				f.previewItemTurnIn(details, item, hero)
 			}
 		}
 	}
@@ -559,6 +564,7 @@ func (f *fieldSession) homecomingCard(d storyDef) *councilCard {
 		Errand:  details,
 		Replies: []answer{{ID: "homecoming:" + d.ID, Label: "Finish & return to camp"}},
 	}
+	f.lostCoalHome(d, card)
 	f.nineCard(d, card)
 	if manifest := d.Chronicle.Manifest; manifest != nil {
 		manifest.card(f, card)
@@ -566,19 +572,28 @@ func (f *fieldSession) homecomingCard(d storyDef) *councilCard {
 	return card
 }
 
-func (f *fieldSession) chronicleReward(d storyDef) fieldItem {
-	key := "heirloom:" + d.ID
-	if f.Marks[key] > 0 {
-		return fieldItem{}
+func (f *fieldSession) hasOriginHeirloom(id string) bool {
+	if f.Marks["heirloom:"+id] > 0 {
+		return true
 	}
 	for _, items := range [][]fieldItem{f.Equipment, f.Vault} {
 		for _, item := range items {
-			if item.Heirloom == d.ID {
-				f.questItem(key, 1)
-				f.dirty = true
-				return fieldItem{}
+			if item.Heirloom == id {
+				return true
 			}
 		}
+	}
+	return false
+}
+
+func (f *fieldSession) chronicleReward(d storyDef) fieldItem {
+	key := "heirloom:" + d.ID
+	if f.hasOriginHeirloom(d.ID) {
+		if f.Marks[key] == 0 {
+			f.questItem(key, 1)
+			f.dirty = true
+		}
+		return fieldItem{}
 	}
 	hero := f.hero(d.ID)
 	piece := f.classPiece(hero, d.Chronicle.Reward)
@@ -588,6 +603,7 @@ func (f *fieldSession) chronicleReward(d storyDef) fieldItem {
 	quality := slices.Index(f.economy.Rarities, f.economy.StarterRewards.Heirloom)
 	item := f.rollLimitedItem(piece.ID, quality, quality, 1)
 	item.Heirloom = d.ID
+	f.setCoalStone(d.ID, &item)
 	f.questItem(key, 1)
 	f.storeGear(item)
 	return f.fittedFor(item, hero)

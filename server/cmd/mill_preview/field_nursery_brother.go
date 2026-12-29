@@ -49,6 +49,9 @@ func (f *fieldSession) nurseryBrotherCard(c *councilCard) *councilCard {
 	if f.Marks[nurseryCalled] > 1 {
 		c.Clue = b.Later
 	}
+	if e := f.coalEnding(); e != nil {
+		c.Clue += " " + e.Echo
+	}
 	shift := f.cradleShift()
 	if shift == 0 {
 		c.Question = b.Waiting
