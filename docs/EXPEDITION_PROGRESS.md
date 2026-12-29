@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · TR08 · A pendant worth keeping
+
+The Trades tab can suggest an affordable, stocked project when there is no ready ordinary recipe for the party. For occupied slots, the comparison requires the same template and a higher guaranteed rarity and equipment tier. Modified gear is excluded. [Mira’s Herbalism link, level comparison and later Mint offers](proofs/expedition-mothwing-B8anEawy/mothwing.webp). In two earned level 14 continuations Mira wore the ordinary pendant for 414.5 simulated seconds before swapping for the Oak reward, while the commissioned one cost 45 gold and survived both offers after 430.9 seconds. Tested the earned routes, equipment priority, protective exclusions and party recovery. Both Warden fights also included different supporting equipment.
+
 ## December 28 · Z02.30 · One bird short
 
 At level 9 Leora asks Oren to find Moss’s missing thrush. Your H08.09 decision determines how to answer. One choice reverses the phrase and the other swaps pitches. Three new perches play short whistles with a written alternative. At level 12 you can protect the Saltwing clutch, creating a permanent refuge with rested credit. Both earned journeys reached level 10 with 86 XP from the song in 37.5 simulated seconds each, then crossed Roof Run at 12. Both shelter choices and rest checks passed. [Mouse interaction, wrong note, longer phrase and refuge decision](proofs/expedition-thrush-xgqxuL4P/thrush.webp). The Godot audio test checks separate notes, a silent rest, mute, replay and cleanup. Audibility on real speakers is unverified. The planning inventory now lists 367 briefs.

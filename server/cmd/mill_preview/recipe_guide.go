@@ -73,9 +73,10 @@ func (f *fieldSession) suggestEquipment(v *fieldFrame, kits map[string]*gearLoad
 			continue
 		}
 		best, empty, recovery := -1, false, 0
+		var project string
 		for j := range v.Recipes {
 			r := &v.Recipes[j]
-			if r.Profession != trade.Name || r.Level > trade.Level || r.Reserved || r.Project != nil || r.Pattern && !r.Learned {
+			if r.Profession != trade.Name || r.Level > trade.Level || r.Reserved || r.Pattern && !r.Learned {
 				continue
 			}
 			piece := r.fittedOutput
@@ -84,6 +85,25 @@ func (f *fieldSession) suggestEquipment(v *fieldFrame, kits map[string]*gearLoad
 			}
 			kit := kits[piece.Role]
 			open := kit == nil || kit.worn[piece.Slot].ID == ""
+			if r.Project != nil {
+				if !r.Stocked || r.Project.Complete || r.BatchReview != nil {
+					continue
+				}
+				if !open {
+					old := kit.worn[piece.Slot]
+					if old.TemplateID != piece.ID || old.Upgrade != 0 || old.Gem != "" || old.Enchant != "" {
+						continue
+					}
+					floor, _ := f.craftRange(*r)
+					level := f.craftedLevel(*r)
+					if floor <= slices.Index(f.economy.Rarities, old.Rarity) || f.wearTier(level).Primary <= f.wearTier(old.Level).Primary {
+						continue
+					}
+					r.Description += fmt.Sprintf("\nEquipped Lv %d → Crafted Lv %d. Affixes vary.", old.Level, level)
+				}
+				project = r.ID
+				continue
+			}
 			if !open && kit.worn[piece.Slot].TemplateID == piece.ID {
 				continue
 			}
@@ -101,6 +121,9 @@ func (f *fieldSession) suggestEquipment(v *fieldFrame, kits map[string]*gearLoad
 			if best < 0 || missing < best || missing == best && open && (!empty || priority > recovery) {
 				best, empty, recovery, trade.Suggested = missing, open, priority, r.ID
 			}
+		}
+		if best != 0 && project != "" {
+			trade.Suggested = project
 		}
 	}
 }

@@ -303,3 +303,71 @@ func TestRecipeSampleAccess(t *testing.T) {
 		t.Fatal("unearned discovery after rank change", progress, next)
 	}
 }
+
+func TestReadyProjectSuggestion(t *testing.T) {
+	f := marchingTrio(t)
+	f.Foes = nil
+	equipTrialGear(t, f, 1, "moondrop_neck")
+	old := f.Equipment[len(f.Equipment)-1]
+	f.awardXP(f.rules.Levels[13] - f.Progress.XP)
+	f.openSchool()
+	f.warp(f.place("camp").point)
+	f.commerce("trade:learn:Alchemy")
+	f.gainTrade("Herbalism", 5)
+	r := f.economy.Projects["Herbalism"].Recipe
+	workProject(t, f, r, 1)
+	check := func(want bool) {
+		t.Helper()
+		v := f.frame(false)
+		ready, compared := false, false
+		for _, p := range v.Professions {
+			if p.Name == r.Profession {
+				ready = p.Suggested == r.ID
+			}
+		}
+		for _, recipe := range v.Recipes {
+			if recipe.ID == r.ID {
+				compared = strings.Contains(recipe.Description, "Equipped Lv 1 → Crafted Lv 14") && !strings.Contains(recipe.Description, old.Name)
+			}
+		}
+		if ready != want || compared != want {
+			t.Fatal(want, ready, compared)
+		}
+	}
+	check(true)
+	f.take("fern", 1)
+	check(false)
+	f.give("fern", 1)
+	f.Equipment[len(f.Equipment)-1].Upgrade = 1
+	check(false)
+	f.Equipment[len(f.Equipment)-1] = old
+	f.commerce("make:" + r.ID)
+	if !f.completedProject(f.economy.Projects["Herbalism"]) {
+		t.Fatal("project refused", f.Progress.Message)
+	}
+	workProject(t, f, r, 1)
+	check(false)
+}
+
+func TestProjectSuggestionKeepsReadyGear(t *testing.T) {
+	f := marchingTrio(t)
+	f.Foes = nil
+	f.openSchool()
+	f.warp(f.place("camp").point)
+	f.commerce("trade:learn:Blacksmithing")
+	f.gainTrade("Blacksmithing", 10)
+	r := f.economy.Projects["Blacksmithing"].Recipe
+	workProject(t, f, r, 1)
+	check := func(want string) {
+		t.Helper()
+		for _, p := range f.frame(false).Professions {
+			if p.Name == r.Profession && p.Suggested == want {
+				return
+			}
+		}
+		t.Fatal("expected", want)
+	}
+	check(r.ID)
+	f.give("iron", 2)
+	check("oreblade")
+}

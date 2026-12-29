@@ -41,6 +41,10 @@ func mintGuide(p *pilgrimage, id, site string, local bool) {
 }
 
 func pilotMint(p *pilgrimage, valve int, boss bool) {
+	pilotMintCollar(p, valve, boss, nil)
+}
+
+func pilotMintCollar(p *pilgrimage, valve int, boss bool, beforeCollar func()) {
 	c := p.campaign
 	d := c.f.secondToll.mint
 	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
@@ -111,6 +115,9 @@ func pilotMint(p *pilgrimage, valve int, boss bool) {
 		mintGuide(p, q.ID, q.NPC, true)
 		c.visit(q.NPC)
 		if i == 3 {
+			if beforeCollar != nil {
+				beforeCollar()
+			}
 			c.tick("talk:" + q.ID)
 			card := c.v.Council
 			if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 {
