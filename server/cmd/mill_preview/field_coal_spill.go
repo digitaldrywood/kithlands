@@ -153,16 +153,31 @@ func (f *fieldSession) shiftCard(c *councilCard, add func(string, string)) *coun
 		} else {
 			c.Clue += " " + r.Poor
 		}
+		if d := f.secondSluice(); d != nil && f.done(sluiceQuest) {
+			c.Clue = d.Kitchen
+			note, _ := f.shiftTraining()
+			c.Clue += " " + note
+			second := r.Wares[2-k]
+			if f.Gold >= second.Price {
+				add(f.secondOrder(), fmt.Sprintf(d.Stock, f.material(second.Item).Name, second.Price))
+			}
+		}
 		f.addProvisionOffers(coalStall, c, add)
 	}
 	add("leave", r.Leave)
 	return c
 }
 
-func (f *fieldSession) buyShiftSupply() {
+func (f *fieldSession) buyShiftSupply(second bool) {
 	k := f.Marks[coalWater]
 	if k < 1 || k > 2 || !f.done("coal_water") {
 		return
+	}
+	if second {
+		if f.secondSluice() == nil || !f.done(sluiceQuest) {
+			return
+		}
+		k = 3 - k
 	}
 	w := f.secondToll.coal.Spill.Wares[k-1]
 	if f.Gold >= w.Price {

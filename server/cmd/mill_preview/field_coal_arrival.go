@@ -33,6 +33,7 @@ type coalArrival struct {
 	follow   map[string][]orchardLink
 	Picker   coalPickerRun
 	relief   *coalRelief
+	sluice   *secondSluice
 	Choir    coalChoir
 	Sounding coalSounding
 	Yard     coalYard
@@ -121,6 +122,9 @@ func (f *fieldSession) initCoalArrival(dir string) error {
 	if err := f.initKilnChoir(dir); err != nil {
 		return err
 	}
+	if err := f.initSluice(dir); err != nil {
+		return err
+	}
 	d.linkOffers()
 	return nil
 }
@@ -148,6 +152,9 @@ func (d *coalArrival) linkOffers() {
 		for i := range jobs {
 			link(&jobs[i].Quest)
 		}
+	}
+	if d.sluice != nil {
+		link(&d.sluice.Quest)
 	}
 	for _, links := range d.follow {
 		slices.SortStableFunc(links, func(a, b orchardLink) int { return a.to.Level - b.to.Level })
@@ -221,6 +228,9 @@ func (f *fieldSession) checkCoalArrival() error {
 		return err
 	}
 	if err := f.checkCoalRelief(); err != nil {
+		return err
+	}
+	if err := f.checkSluice(); err != nil {
 		return err
 	}
 	return f.checkChoir()
@@ -349,6 +359,9 @@ func (f *fieldSession) coalBook(book []questDef) []questDef {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 			if k := f.Marks[coalWater]; q.ID == "coal_water" && k >= 1 && k <= 2 {
 				q.Coda = d.Spill.Posted[k-1]
+				if d.sluice != nil && f.done(sluiceQuest) {
+					q.Coda = d.sluice.Kitchen
+				}
 				if !f.done("coal_smoke") {
 					q.Coda = d.Spill.Next + " " + q.Coda
 				}
@@ -371,7 +384,9 @@ func (f *fieldSession) coalBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return f.reliefBook(f.choirBook(f.sowBook(f.hoistBook(f.flockBook(book)))))
+	book = f.hoistBook(f.flockBook(book))
+	book = f.choirBook(f.sowBook(book))
+	return f.sluiceBook(f.reliefBook(book))
 }
 
 func (f *fieldSession) coalCurrent() (int, int) {
@@ -391,7 +406,7 @@ func (f *fieldSession) coalCurrent() (int, int) {
 func (f *fieldSession) coalCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.coal
 	c.Quest, c.Question = d.Coal.Name, site.Name
-	if f.bowlCard(site.ID, c, add) {
+	if f.sluiceCard(site.ID, c, add) || f.bowlCard(site.ID, c, add) {
 		return c
 	}
 	if strings.HasPrefix(site.ID, reliefPrefix) {
@@ -465,6 +480,10 @@ func (f *fieldSession) coalCard(site fieldSite, c *councilCard, add func(string,
 func (f *fieldSession) coalReply(site, verb string) {
 	d := &f.secondToll.coal
 	f.detourHost = ""
+	if strings.HasPrefix(verb, "sluice:") {
+		f.sluiceReply(site, verb)
+		return
+	}
 	if strings.HasPrefix(verb, "bowl:") {
 		f.bowlReply(site, verb)
 		return
@@ -499,7 +518,9 @@ func (f *fieldSession) coalReply(site, verb string) {
 	}
 	switch verb {
 	case "buy":
-		f.buyShiftSupply()
+		if site == coalStall {
+			f.buyShiftSupply(false)
+		}
 		return
 	case "leave":
 		return

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · The second sluice · #346
+
+[Repair the second line and visit the kitchen](proofs/expedition-sluice-feQKzMI5/sluice.webp) after turning in Orr. Neve asks you to keep the original water order running while repairing the other crew’s line. The rescued riggers can isolate the spill. After a duel you operate the bypass yourself. TestEarnedSecondSluice passed all three earned routes through reload and buying pike and compresses for 9 gold. The work took 64.8 to 68.3 simulated seconds and paid no XP or gold. TestSecondSluice and TestLeatPumpAndStall passed too.
+
 ## December 29 · Four fresh returns on d8b64f141 · #346
 
 [TestFreshTwenty on both roads](proofs/expedition-fresh-hzf13pug/runs.csv) passed from blank rosters through the level 20 reload. All four avoided downs. The Orchard trio reached 19% minimum health but spent only 22 of 1,390 earned gold. The Lightship trio spent 16 of 1,200. The journeys took 75.4 to 84.3 simulated minutes apiece and included 9.3 to 13.4 minutes in combat. The balance and pace questions remain open.

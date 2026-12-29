@@ -403,6 +403,9 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 			if (i == 3 || i == 4) && len(f.rules.Levels) >= f.kiln.Measure.Quest.Level && !f.done(q.ID) {
 				q.ReadyLine += " " + f.kiln.Measure.Lead
 			}
+			if i == 3 && f.secondToll.coal.sluice != nil && !f.done(sluiceQuest) && f.done("coal_water") {
+				q.ReadyLine += " " + f.secondToll.coal.sluice.Lead
+			}
 			if i == 3 && f.Marks[choirRescueWon] == 1 {
 				q.Coda = d.Rescue.Won
 				q.ReadyLine += " " + q.Coda
