@@ -250,3 +250,42 @@ func TestCoalPicker(t *testing.T) {
 		})
 	}
 }
+
+func TestOrchardHandoff(t *testing.T) {
+	f, err := testGame(t).newField(trialBandDir(t), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := &f.secondToll.coal
+	f.warpInFormation(f.place(coalHome).point)
+	for _, pair := range [][2]questDef{
+		{d.Jobs[7].Quest, d.Yard.Jobs[0].Quest},
+		{d.Yard.Jobs[3].Quest, d.Sounding.Jobs[0].Quest},
+		{d.Sounding.Jobs[3].Quest, d.Choir.Jobs[0].Quest},
+		{d.Choir.Jobs[2].Quest, d.Choir.Jobs[4].Quest},
+	} {
+		prev, next := pair[0], pair[1]
+		f.questItem("done:"+prev.ID, 1)
+		f.Recent = []questPayout{{Name: prev.Name}}
+		other := d.Meadow.Jobs[0].Quest.ID
+		v := fieldFrame{Guidance: other}
+		v.Level = 20
+		v.Quests = []journalEntry{{ID: other, Offer: true}, {ID: next.ID, Offer: true}, {ID: d.Choir.Jobs[3].Quest.ID, Offer: true}}
+		v.Pinned = other
+		f.orchardHandoff(&v)
+		if v.Guidance != other {
+			t.Fatal("replaced pinned quest", prev.ID)
+		}
+		v.Pinned = ""
+		v.Quests[0].Offer = false
+		f.orchardHandoff(&v)
+		if v.Guidance != other {
+			t.Fatal("replaced active quest", prev.ID)
+		}
+		v.Quests[0].Offer = true
+		f.orchardHandoff(&v)
+		if v.Guidance != next.ID || f.Marks["accepted:"+next.ID] != 0 {
+			t.Fatal("expected an offer after", prev.ID, next.ID, v.Guidance)
+		}
+	}
+}

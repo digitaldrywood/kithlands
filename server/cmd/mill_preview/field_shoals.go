@@ -238,6 +238,47 @@ func (f *fieldSession) shoalGrave(p point) fieldSite {
 	return f.place([5]string{"reach_camp", "shoal_kite_cot", "shoal_shale_cot", "shoal_cod_cot", "shoal_bunk"}[f.shoalIsland(p)])
 }
 
+func (f *fieldSession) shoalHandoff(v *fieldFrame) {
+	jobs := f.secondToll.shoals.Jobs
+	if len(jobs) == 0 || len(f.Recent) == 0 || v.Pinned != "" || v.HideObjective || f.done("shoal_light") {
+		return
+	}
+	for i := range jobs {
+		prev := &jobs[i].Quest
+		if prev.Name != f.Recent[0].Name {
+			continue
+		}
+		k := -1
+		if prev.Level < jobs[0].Quest.Level && v.Level >= jobs[0].Quest.Level {
+			k = 0
+		} else {
+			for j := range jobs {
+				if jobs[j].Quest.After == prev.ID {
+					k = j
+					break
+				}
+			}
+		}
+		if k < 0 {
+			return
+		}
+		pos := f.anchor()
+		if on := f.shoalIsland(pos); on != 0 {
+			if on != shoalOrders[i].host && on != shoalOrders[k].host {
+				return
+			}
+		} else if prev.ID == "shoal_post" {
+			if pos.dist(f.place(lightFerry).point) > 18 {
+				return
+			}
+		} else if shoalOrders[i].host != 0 || pos.dist(f.place(prev.NPC).point) > 15 {
+			return
+		}
+		f.chainHandoff(v, *prev, jobs[k].Quest)
+		return
+	}
+}
+
 func (f *fieldSession) shoalDirection(q *journalEntry, pos point) bool {
 	on := f.shoalIsland(pos)
 	if !strings.HasPrefix(q.ID, "shoal_") && on == 0 {

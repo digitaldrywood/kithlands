@@ -29,6 +29,7 @@ type coalPickerRun struct {
 }
 
 type coalArrival struct {
+	follow   map[string][]orchardLink
 	Picker   coalPickerRun
 	relief   *coalRelief
 	Choir    coalChoir
@@ -116,7 +117,54 @@ func (f *fieldSession) initCoalArrival(dir string) error {
 	if err := f.initCoalRelief(dir); err != nil {
 		return err
 	}
-	return f.initKilnChoir(dir)
+	if err := f.initKilnChoir(dir); err != nil {
+		return err
+	}
+	d.linkOffers()
+	return nil
+}
+
+type orchardLink struct {
+	from, to *questDef
+}
+
+func (d *coalArrival) linkOffers() {
+	d.follow = make(map[string][]orchardLink)
+	seen := make(map[string]*questDef)
+	link := func(q *questDef) {
+		seen[q.ID] = q
+		if before := seen[q.After]; before != nil {
+			d.follow[before.Name] = append(d.follow[before.Name], orchardLink{before, q})
+		}
+	}
+	for i := range d.Jobs {
+		link(&d.Jobs[i].Quest)
+	}
+	for i := range d.Yard.Jobs {
+		link(&d.Yard.Jobs[i].Quest)
+	}
+	for _, jobs := range [][]coalJob{d.Sounding.Jobs, d.Choir.Jobs} {
+		for i := range jobs {
+			link(&jobs[i].Quest)
+		}
+	}
+	for _, links := range d.follow {
+		slices.SortStableFunc(links, func(a, b orchardLink) int { return a.to.Level - b.to.Level })
+	}
+	for i := range d.Meadow.Jobs {
+		link(&d.Meadow.Jobs[i].Quest)
+	}
+}
+
+func (f *fieldSession) orchardHandoff(v *fieldFrame) {
+	if len(f.Recent) == 0 || v.Pinned != "" || v.HideObjective || !f.inCoal(f.anchor()) {
+		return
+	}
+	for _, link := range f.secondToll.coal.follow[f.Recent[0].Name] {
+		if f.chainHandoff(v, *link.from, *link.to) {
+			return
+		}
+	}
 }
 
 func (f *fieldSession) inCoal(at point) bool {

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Carry the campaign through both routes
+
+The tracker now follows the last paid campaign quest when the next offer is available. Existing pins, active jobs and hidden tracking take precedence. On the earned trio Orchard run seven hand-ins previously suggested the meadow. The replay kept the main route through the roof, reached 20 and reloaded. Compared the [same saved turn-in in both browser builds](proofs/expedition-handoffs-y5ISjYTf/handoffs.webp). On the islands, the solo and trio diagnostics found nine and eight diversions respectively. Tamsin now describes the warrants box instead of asking players to speak with an NPC who has no work. Tested the journal text in Chrome, both handoff helpers and the level 15 departure. No quest accepts itself.
+
 ## December 29 · Party movement · Clear the cart on turns
 
 The ongoing baseline suite found a companion crossing into Pella’s space when the leader turned at Toll Pier. The wedge reproduced at 0.805 m against the 0.82 m minimum. A companion can now hold when a moving leader’s passing lane would take it farther from its goal and neither detour is open. The targeted formation run passed 699 host cases and all 18 top-level tests, including stationary handoffs and mounted narrow passes. The baseline run still records its original failure.

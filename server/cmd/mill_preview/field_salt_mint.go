@@ -198,6 +198,30 @@ func (f *fieldSession) mintFork() bool {
 	return len(f.secondToll.shoals.Jobs) > 0 && f.done(diveFinal) && !f.done(shoalPass) && f.Marks["accepted:"+shoalPass] == 0
 }
 
+func (f *fieldSession) chainHandoff(v *fieldFrame, previous, next questDef) bool {
+	if v.Pinned != "" || v.HideObjective || len(f.Recent) == 0 || previous.ID == "" || f.Recent[0].Name != previous.Name || !f.done(previous.ID) {
+		return false
+	}
+	if next.ID == "" || f.done(next.ID) || v.Level < next.Level || f.Marks["accepted:"+next.ID] > 0 {
+		return false
+	}
+	available, free := false, v.Guidance == ""
+	for i := range v.Quests {
+		q := &v.Quests[i]
+		if q.ID == next.ID {
+			available = q.Offer && !q.Done
+		}
+		if q.ID == v.Guidance {
+			free = q.Offer && !q.Ready
+		}
+	}
+	if !available || !free {
+		return false
+	}
+	v.Guidance = next.ID
+	return true
+}
+
 func (f *fieldSession) mintDeparture(v *fieldFrame) {
 	if !f.done("salt_wages") || !f.mintFork() || f.done("coal_wind") || f.Marks["accepted:coal_wind"] > 0 {
 		return

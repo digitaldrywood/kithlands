@@ -1832,6 +1832,8 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	frame.LessonActor = f.lessonActor()
 	frame.Guidance = frame.guidance()
 	f.mintDeparture(&frame)
+	f.shoalHandoff(&frame)
+	f.orchardHandoff(&frame)
 	f.preferTrackedSpeaker(&frame)
 	return frame
 }
