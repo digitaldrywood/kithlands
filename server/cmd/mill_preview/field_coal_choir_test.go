@@ -141,7 +141,7 @@ func pilotChoirShift(p *pilgrimage, dir string, valve int, boss bool, shift int)
 		if i == 3 {
 			p.turnInFitting(q, 0)
 			if p.fittings != nil {
-				c.turn("equip:" + c.f.PaidQuests[q.ID].GearID)
+				c.equipFitting(q)
 			}
 		} else {
 			c.claim(q.ID)

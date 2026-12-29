@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Companion rewards · Four matched replays
+
+With KITHLANDS_FITTING_DIR pointing to an earned trio, TestBandFittingRoutes ran default and receipt choices on both roads. Four integrated runs took 5,487.4 simulated seconds including the final returns. Seven explicit fittings remained equipped after reload. Companion gear at the crossing increased from two to five pieces on each route. Islands combat took 101.7 and 97.6 seconds, Orchard 164.6 and 164.8. No downs. Healer mana stayed above 77% in all four, a remaining pressure issue. See docs/proofs/expedition-recipients-zvQGD40T/recipients.csv. No human time credited.
+
 ## December 29 · Alden · First walk under the street lamps
 
 Reused seven clothing, armour and footprint shader pairs from the existing archive. On a paired headless Chrome march, the worst frame at the returning street lamps fell from 690.7 to 24.0 ms and the peak across the whole candidate walk was 74.1 ms. Reload lamp peak was 24.4 ms with no further archive download. Arrival GPU process memory rose by 9 MiB in this sample. There is still an outbound hitch after waiting in the village. All 37 region and shader tests passed. Cold and warm views are in docs/proofs/expedition-lamps-rpZ2zbJh/street.webp.

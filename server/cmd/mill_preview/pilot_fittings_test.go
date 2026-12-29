@@ -4,12 +4,14 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
 
 type trialFittings struct {
 	wearers    map[string]string
 	switchLead bool
+	compare    bool
 	proofs     string
 }
 
@@ -37,6 +39,9 @@ func (p *pilgrimage) turnInFitting(q questDef, pick int) {
 		}
 	}
 	c.tick("talk:" + q.ID)
+	if p.fittings != nil && p.fittings.compare && hero == "" {
+		c.tick("")
+	}
 	if hero != "" && !p.fittings.switchLead {
 		c.tick("reply:fit:" + q.ID + ":" + hero)
 	}
@@ -49,12 +54,34 @@ func (p *pilgrimage) turnInFitting(q questDef, pick int) {
 	if !c.f.done(q.ID) || paid.GearID == "" || hero != "" && paid.GearHeroID != hero {
 		c.fail("wrong recipient for " + q.ID + " wanted " + hero + " got " + paid.GearHeroID)
 	}
+	if hero != "" && p.fittings.compare {
+		command := "wear_reward:" + q.ID + ":" + hero + ":" + paid.GearID
+		if c.v.Council == nil || !slices.ContainsFunc(c.v.Council.Batch, func(a answer) bool { return a.ID == command && strings.Contains(a.Label, c.f.hero(hero).Name) }) {
+			c.fail("missing recipient control for " + q.ID)
+		}
+	}
 	if c.f.Leader != prior {
 		c.input(fieldCommand{Leader: &prior})
 		if c.f.Leader != prior {
 			c.fail("leader changed after " + q.ID)
 		}
 	}
+}
+
+func (c *campaign) equipFitting(q questDef) {
+	paid := c.f.PaidQuests[q.ID]
+	command := "wear_reward:" + q.ID + ":" + paid.GearHeroID + ":" + paid.GearID
+	if c.v.Council == nil || !slices.ContainsFunc(c.v.Council.Batch, func(a answer) bool { return a.ID == command }) {
+		c.turn("equip:" + paid.GearID)
+		return
+	}
+	prior := c.f.Leader
+	c.turn("reply:" + command)
+	card := c.v.Council
+	if c.f.Leader != prior || c.f.PaidQuests[q.ID] != paid || card == nil || card.Errand == nil || card.Errand.GearBag != "Worn by "+c.f.hero(paid.GearHeroID).Name || slices.ContainsFunc(card.Batch, func(a answer) bool { return a.ID == command }) {
+		c.fail("stale fitted receipt for " + q.ID)
+	}
+	c.t.Logf("Receipt equipped %s for %s", q.ID, paid.GearHeroID)
 }
 
 func TestBandFittingRoutes(t *testing.T) {
@@ -64,11 +91,11 @@ func TestBandFittingRoutes(t *testing.T) {
 	}
 	dir := trialBandDir(t)
 	for _, route := range []string{"coal", "islands"} {
-		for _, mode := range []string{"counter", "switch"} {
+		for _, mode := range []string{"counter", "switch", "default", "receipt"} {
 			t.Run(route+"/"+mode, func(t *testing.T) {
 				p, _ := reservePilot(t, filepath.Join(root, "trio183.json"), dir)
 				start := p.f.Elapsed
-				plan := &trialFittings{switchLead: mode == "switch"}
+				plan := &trialFittings{switchLead: mode == "switch", compare: mode == "default" || mode == "receipt"}
 				if route == "coal" {
 					plan.wearers = map[string]string{"coal_catch": "mira", "coal_lift": "rook", "coal_orr": "mira", "coal_draft": "mira"}
 				} else {
@@ -77,7 +104,20 @@ func TestBandFittingRoutes(t *testing.T) {
 				if root := os.Getenv("KITHLANDS_FITTING_PROOF"); root != "" {
 					plan.proofs = filepath.Join(root, route, mode)
 				}
+				if plan.compare {
+					if mode == "default" {
+						plan.wearers = nil
+					}
+					p.continuous = true
+					p.pressure = &partyPressure{}
+					finale := "coal_roof"
+					if route == "islands" {
+						finale = "shoal_light"
+					}
+					auditCap(p, finale)
+				}
 				p.fittings = plan
+				initial := p.f
 				if route == "coal" {
 					approachYard(p, 1)
 					pilotYard(p, dir, false, 4)
@@ -87,6 +127,10 @@ func TestBandFittingRoutes(t *testing.T) {
 					pilotShoals(p, dir, 1)
 					pilotLightship(p, dir, 1)
 				}
+				if plan.compare && p.f != initial {
+					p.fail("interrupted fitting route")
+				}
+				p.continuous = false
 				trialCheckpoint(p, dir)
 				if p.f.Leader != 0 || p.wipes != 0 || p.v.Level != 20 {
 					p.fail("unexpected end of trial")
@@ -101,10 +145,11 @@ func TestBandFittingRoutes(t *testing.T) {
 				}
 				for _, u := range p.wear.upgrades {
 					if w := p.wear.items[u.id]; w.worn > 0 {
-						t.Logf("FIT %s %s +%.1fs %s %s %s worn %.1fs", route, mode, u.at, u.hero, u.slot, rewardComparison(&u.change), w.worn)
+						retained := p.f.rewardLoadout(p.f.hero(u.hero)).worn[u.slot].ID == u.id
+						t.Logf("FIT %s %s +%.1fs %s %s %s worn %.1fs retained=%t", route, mode, u.at, u.hero, u.slot, rewardComparison(&u.change), w.worn, retained)
 					}
 				}
-				t.Logf("FINISH %s %s %.1fs downs %d min %d%%", route, mode, p.f.Elapsed-start, p.downs, p.low)
+				t.Logf("FINISH %s %s %.1fs downs %d min %d%% combat %.1fs kills %d rests %d", route, mode, p.f.Elapsed-start, p.downs, p.low, float64(p.combat)*fieldPulse.Seconds(), p.kills, p.budget.rests)
 			})
 		}
 	}

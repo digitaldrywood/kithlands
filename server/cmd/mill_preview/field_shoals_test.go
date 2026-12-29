@@ -166,7 +166,7 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 			c.claim(q.ID)
 		} else {
 			p.turnInFitting(q, side)
-			c.turn("equip:" + c.f.PaidQuests[q.ID].GearID)
+			c.equipFitting(q)
 		}
 		if switchLead {
 			c.input(fieldCommand{Leader: &prior})

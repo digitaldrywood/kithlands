@@ -1,0 +1,5 @@
+road,method,seconds,downs,minHP,combat,kills,rests,encounters,incomingHits,damage,activeMending,passiveMending,minHealerMana,activeHealEvents,wornAt20,companionGearAt20,receiptUses
+coal,default,1580.1,0,65,164.6,19,22,18,23,253,91,11,77.2,2,9,2,0
+coal,receipt,1579.1,0,23,164.8,19,22,18,23,325,141,8,77.4,5,10,5,4
+islands,default,1165.4,0,70,101.7,12,16,11,14,159,31,0,77.2,1,11,2,0
+islands,receipt,1162.8,0,68,97.6,12,16,11,14,167,32,0,77.3,1,11,5,3
