@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Ferry · Separate settlement and resident preparation
+
+Prepare nearby residents and terrain on the next loading frame. Fresh Chrome peak stalls fell from 507–518 to 388–418 ms at a cost of 23–65 ms total. A repeat crossing took 78–80 ms. The audio layers continued through the Tavi conversation. Integrated pack retry, tile lifetime, streaming and 40,224 bridge interpolation checks passed. The first crossing still misses the frame target.
+
 ## December 29 · H08 · Keep the lift timed through the middle pin
 
 The twelve seconds start at the first tug and end when the middle pin is set. Reading a rope or pin card holds the clock out of combat. Esc resumes it. Both rope orders, expired and stale signals, legacy raised roofs, both Grovewalk pilots and four Reedway careers passed. The solo pilot spent 57.7 simulated seconds on the lift quest and the trio spent 85.5 with deliberate retries. In Chrome, more than six seconds of reading left five seconds for the pin in docs/proofs/expedition-ropeclock-rfjCefhg/ropeclock.webp.

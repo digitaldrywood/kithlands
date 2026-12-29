@@ -286,10 +286,15 @@ func _bind_piers() -> void:
 	materials.Pool.set_shader_parameter("pier_field", true)
 
 
-func prepare_arrival(frame: Dictionary, at: Vector3) -> void:
+func prepare_arrival(frame: Dictionary) -> void:
 	refresh(frame)
 	_initialize_land()
+
+
+func prepare_landing(at: Vector3) -> void:
 	residents._approach_hosts(at)
+	if not _world.has("sunwash") or at.z < WorldPacks.sunwash_entry(_world.sunwash):
+		_stream(Vector2(at.x, at.z))
 
 
 func _initialize_land() -> void:

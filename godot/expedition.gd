@@ -1604,7 +1604,10 @@ func prepare_ferry(frame: Dictionary) -> void:
 	if not is_same(frame, landscapes.pending):
 		return
 	wilderness.still_apparatus = region.still_apparatus
-	wilderness.prepare_arrival(frame, point(frame.party[int(frame.leader)]))
+	wilderness.prepare_arrival(frame)
+	await RenderingServer.frame_post_draw
+	if is_same(frame, landscapes.pending):
+		wilderness.prepare_landing(point(frame.party[int(frame.leader)]))
 
 
 func make_marker(site: Dictionary) -> Label3D:

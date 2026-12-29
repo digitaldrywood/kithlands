@@ -54,6 +54,7 @@ func _run() -> void:
 	_check_ferry_view(frontier)
 	await _check_archive(frontier)
 	_check_salvage(frontier)
+	_check_landing(frame, sky)
 	await _visit(roads, Vector3(0, 0, 271))
 	await _check_seam(roads, Vector3(27.5, 0., 320.))
 	_check_thresholds(roads, 1)
@@ -84,6 +85,21 @@ func _run() -> void:
 	roads.free()
 	sky.free()
 	quit(int(failed))
+
+
+func _check_landing(frame: Dictionary, sky: TestSky) -> void:
+	var roads := TestRoads.new()
+	root.add_child(roads)
+	roads.setup(frame.world, sky)
+	roads.prepare_arrival(frame)
+	assert(not roads.visible and roads._initialized and roads._tiles.is_empty())
+	var pier := Vector3(0, 0, 162)
+	roads.prepare_landing(pier)
+	var approach := roads._tiles.duplicate()
+	assert(not roads.visible and approach.size() == 9)
+	roads.follow(pier)
+	assert(roads.visible and roads._tiles == approach)
+	roads.free()
 
 
 func _check_hearths(roads: TestRoads, sites: Array) -> void:

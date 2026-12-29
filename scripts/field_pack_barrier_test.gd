@@ -19,6 +19,7 @@ class MockGame extends Node:
 		frontier = true
 		prepared.append(frame)
 		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
 
 	func prepare_world(map: Dictionary) -> void:
 		prepared.append(map)
@@ -294,7 +295,7 @@ func _run() -> void:
 	game.booted = true
 	packs.index = {"unrelated": {}}
 	packs.heroes.missing.clear()
-	for cancel in ["before", "during", "complete"]:
+	for cancel in ["before", "during", "landing", "complete"]:
 		game.frontier = false
 		game.prepared.clear()
 		game.received.clear()
@@ -306,6 +307,10 @@ func _run() -> void:
 		assert(game.received.is_empty() and not game.link.is_processing())
 		assert(game.frontier == (cancel != "before"))
 		if cancel == "during":
+			packs.pending = road.duplicate(true)
+		await _draw_ready_frame()
+		assert(game.received.is_empty() and not game.link.is_processing() and packs.visible)
+		if cancel == "landing":
 			packs.pending = road.duplicate(true)
 		await _draw_ready_frame()
 		if cancel != "complete":
