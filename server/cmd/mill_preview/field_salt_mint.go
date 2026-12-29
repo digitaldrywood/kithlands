@@ -31,7 +31,7 @@ type saltMint struct {
 	}
 	Departure struct {
 		Fork, Wagon, Orchard, Paper, Packet, Track string
-		ValeStable, YardStable                     string
+		ValeStable, YardStable, Cage               string
 	}
 
 	Dispute mintDispute
@@ -67,7 +67,7 @@ func (f *fieldSession) initSaltMint(dir string) error {
 		return fmt.Errorf("missing Old Mill ferry news")
 	}
 	route := d.Departure
-	if slices.Contains([]string{route.Fork, route.Wagon, route.Orchard, route.Paper, route.Packet, route.Track, route.ValeStable, route.YardStable}, "") {
+	if slices.Contains([]string{route.Fork, route.Wagon, route.Orchard, route.Paper, route.Packet, route.Track, route.ValeStable, route.YardStable, route.Cage}, "") {
 		return fmt.Errorf("missing Mint departure directions")
 	}
 	if len(d.Jobs) != 5 || d.Mint.Name == "" || d.Slot == "" || d.Below == "" || d.Above == "" || d.Need == "" || d.Leave == "" || d.Ride == "" || d.Quay == "" || d.Again == "" || d.Closed == "" || d.Warn == "" || d.Crack == "" || d.Recover == "" || d.Dry == "" || d.Refund < 1 || d.Debit < 1 || d.Respawn < 1 || len(d.Salvage) != 2 || len(d.Paths) != 2 || len(d.Stamps) != 3 || len(d.Payments) != 2 || len(d.Phases) != 3 || d.Narrow <= 0 || d.Phases[2].Radius <= d.Narrow {
@@ -285,14 +285,26 @@ func (f *fieldSession) mintDeparture(v *fieldFrame) {
 	}
 	orchard.AlternateQuest = &fieldOption{ID: shore.ID, Label: label}
 	shore.AlternateQuest = &fieldOption{ID: orchard.ID, Label: route.Orchard}
-	orchard.PartyGuide, shore.PartyGuide = route.Track, route.Track
+	stop, via := strings.CutPrefix(shore.Action, "use:")
+	guide := route.Track
+	if stop == mintReturn {
+		guide = route.Cage
+	}
+	orchard.PartyGuide, shore.PartyGuide = guide, guide
 	stable := f.mintStableNote(v, shore.Action)
 	orchard.Description += " " + f.secondToll.mint.News.Orchard + stable
 	shore.Description += " " + f.secondToll.mint.News.Islands + stable
 	if current == nil || !current.Offer || current.Ready || v.Pinned != "" || v.HideObjective {
 		return
 	}
-	stop, via := strings.CutPrefix(shore.Action, "use:")
+	if (stop == mintReturn || shore.Local) && len(f.Recent) > 0 {
+		last := f.Recent[0].Name
+		jobs := f.secondToll.mint.Jobs
+		if last == jobs[4].Quest.Name || last == jobs[3].Quest.Name {
+			v.Guidance = shore.ID
+			return
+		}
+	}
 	onRoad := via && (stop == "roads" || f.wild.Routes[stop] != "")
 	if onRoad && (stop != "roads" || !current.Local) || shore.Local && f.anchor().dist(f.place("salt_back").point) < 10 {
 		v.Guidance = shore.ID

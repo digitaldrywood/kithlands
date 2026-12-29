@@ -61,11 +61,12 @@
   ]
  },
  "departure":{
-  "fork":"At Saffron Quay take the launch to Saltglass Reach. Tamsin needs a hand at the landing. For Coal Orchard, catch the ash wagon just northeast of her.",
-  "wagon":"Take the launch from Saffron Quay to Saltglass Reach. The ash wagon northeast of the landing takes you to Jori in Coal Orchard.",
+  "fork":"At the cage, transfer to Saffron Quay. Take the launch to Saltglass Reach. See Tamsin for the Tidemarks or take the ash wagon northeast of her to Coal Orchard.",
+  "wagon":"At the cage, transfer to Saffron Quay. Take the launch to Saltglass Reach, then the ash wagon northeast of the landing to Jori in Coal Orchard.",
   "orchard":"Coal Orchard · Ash wagon to Jori",
   "paper":"Tidemarks · Tamsin’s missing mail",
   "packet":"Tidemarks · Tamsin’s island bill",
+  "cage":"Saffron Quay → launch",
   "track":"Track either road to follow each crossing.",
   "valeStable":"West of the ferry at %s, choose Stable for the %s · %dg · %d%% faster.",
   "yardStable":"East of Brann at the %s, choose Stable for the %s · %dg · %d%% faster."

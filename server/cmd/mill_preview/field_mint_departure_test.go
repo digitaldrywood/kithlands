@@ -7,6 +7,19 @@ import (
 	"testing"
 )
 
+func (p *pilgrimage) saveMintGuide(tag string) {
+	p.t.Helper()
+	if out := os.Getenv("KITHLANDS_MINT_GUIDE_SAVES"); out != "" {
+		path := filepath.Join(out, tag+".json")
+		if _, err := os.Lstat(path); !os.IsNotExist(err) {
+			p.t.Fatal("existing proof", path)
+		}
+		if err := p.f.save(path); err != nil {
+			p.t.Fatal(err)
+		}
+	}
+}
+
 func TestEarnedMintDeparture(t *testing.T) {
 	root := os.Getenv("KITHLANDS_RESERVE_DIR")
 	if root == "" {
@@ -40,19 +53,8 @@ func TestEarnedMintDeparture(t *testing.T) {
 					}
 				}
 			}
-			save := func(tag string) {
-				if out := os.Getenv("KITHLANDS_MINT_GUIDE_SAVES"); out != "" {
-					path := filepath.Join(out, name+"-"+tag+".json")
-					if _, err := os.Lstat(path); !os.IsNotExist(err) {
-						t.Fatal("existing proof", path)
-					}
-					if err := p.f.save(path); err != nil {
-						t.Fatal(err)
-					}
-				}
-			}
 			check(shore)
-			save("camp")
+			p.saveMintGuide(name + "-camp")
 			p.turn("pin:coal_wind")
 			check("coal_wind")
 			trialCheckpoint(p, dir)
@@ -69,18 +71,18 @@ func TestEarnedMintDeparture(t *testing.T) {
 			if !offer.Local || !offer.Offer || offer.Speaker != "salt_clerk" || offer.Action != "quest:accept:"+shore || p.f.Marks["accepted:"+shore] != 0 {
 				t.Fatal("landing should allow manual acceptance from Tamsin", offer)
 			}
-			save("wagon")
+			p.saveMintGuide(name + "-wagon")
 			trialCheckpoint(p, dir)
 			check("coal_wind")
 			checkSaltLanding(t, p.v)
 			p.turn("pin:auto")
 			check(shore)
-			save("landing")
+			p.saveMintGuide(name + "-landing")
 			p.turn("pin:salt_cradle")
 			check("salt_cradle")
 			p.turn("pin:" + shore)
 			check(shore)
-			save("tamsin")
+			p.saveMintGuide(name + "-tamsin")
 			if name == "solo" {
 				p.turn("pin:coal_wind")
 				pierChoice(p.campaign, coalTram, ":out")
@@ -122,6 +124,30 @@ func TestAutomaticMintCrossing(t *testing.T) {
 				}
 			}
 			checkSaltLanding(t, p.v)
+			pierChoice(p.campaign, mintLift, ":descend")
+			trialCheckpoint(p, dir)
+			for _, id := range []string{shore, "coal_wind"} {
+				mintGuide(p, id, mintReturn, false)
+				if p.v.Guidance != shore || mintGuideEntry(t, p.v, id).PartyGuide != p.f.secondToll.mint.Departure.Cage {
+					t.Fatal("missing transfer at the cage", id, p.v.Guidance)
+				}
+			}
+			p.saveMintGuide(name + "-cage")
+			if name == "solo" {
+				pierChoice(p.campaign, mintReturn, ":ascend")
+				if !p.f.near(p.f.place(mintLift)) || !mintGuideEntry(t, p.v, shore).Local {
+					t.Fatal("lost Tamsin on the walk from Linn")
+				}
+			} else {
+				pierChoice(p.campaign, mintReturn, ":quay")
+				mintGuide(p, shore, "salt_out", false)
+				p.visit("salt_out")
+				checkSaltLanding(t, p.v)
+			}
+			if p.v.Guidance != shore || p.v.Pinned != "" || p.f.Marks["accepted:"+shore] != 0 {
+				t.Fatal("lost automatic handoff after the cage", p.v.Guidance)
+			}
+			mintGuide(p, "coal_wind", coalTram, false)
 		})
 	}
 }
@@ -193,6 +219,22 @@ func TestMintDeparture(t *testing.T) {
 		f.mintDeparture(&v)
 		if v.Guidance != "shoal_paper" {
 			t.Fatal("overlooked the soaked mail")
+		}
+		f.warpInFormation(f.place(mintReturn).point)
+		v.Quests[1].Action, v.Quests[1].Local = "use:"+mintReturn, false
+		for _, i := range []int{3, 4} {
+			f.Recent = []questPayout{{Name: d.Jobs[i].Quest.Name}}
+			v.Guidance = "salt_cradle"
+			f.mintDeparture(&v)
+			if v.Guidance != "shoal_paper" || v.Quests[1].PartyGuide != d.Departure.Cage || v.Quests[2].PartyGuide != d.Departure.Cage {
+				t.Fatal("missing departure after", f.Recent[0].Name)
+			}
+			v.Guidance, v.Pinned = "coal_wind", "coal_wind"
+			f.mintDeparture(&v)
+			if v.Guidance != "coal_wind" {
+				t.Fatal("displaced the pinned wagon")
+			}
+			v.Pinned = ""
 		}
 		f.questItem("accepted:coal_wind", 1)
 		if coda() != "" {

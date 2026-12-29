@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Find the launch from the Mint
+
+The two post-Mint offers identify the cage transfer at Saffron Quay. TestEarnedMintDeparture, TestMintDeparture, TestSaltMintAtBowTax and TestAutomaticMintCrossing passed, including solo via Linn and the trio via the quay. Inspected both the tracked destination and journal from the earned cage save in docs/proofs/expedition-transfer-IeRfILA4/transfer.webp.
+
 ## December 29 · Cook the catch before boarding
 
 At the dock a novice cook can exchange a pike for a party meal once. TestSmokehouseGuards and TestEarnedSmokehouse passed for power, armour and packed but unserved controls through level 20 and reload. The new cook uses a party member’s catch without learning the two advanced recipes. Browser inspection covered choosing a meal and confirming the exchange next to the regular vendor stock in docs/proofs/expedition-smokehouse-iRpPBLFt/smokehouse.webp.
