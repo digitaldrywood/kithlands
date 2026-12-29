@@ -70,6 +70,8 @@ Ask Salka at the Rag Market about her missing bed. Look for the carving, then ch
 
 After Iron for a Hinge, return to Elin at level 12 with Mining 2 for The last good file. Take a double cut at Starfall Quarry and follow the vein clues. Search for “File rift glass” at Emberforge. You can reinforce an item with the filings or use Enchanting to set a permanent socket.
 
+Press **B**, then choose [Menus → Garden → Water](docs/proofs/expedition-irrigation-Pi2SUP6S/water.webp). Turn all nine tiles blue. Each plot holds three draws. Spend one to ripen your crop immediately, or let it grow and save root gold for weir brocade. A draw returns every 30 seconds of play. Finish a second bite under Garden → Fish to refill the driest plot.
+
 At level 11 with Farming 2, ask Tess about What follows the apple. Plant a Russet apple at Cider Row and save the root gold. Sow sage in that same bed and irrigate it. After turning in the harvest, search for “Wake a sunroot seed” at the workbench. You can plant it at Farming 3.
 
 At level 12 with Fishing 2, finish The one that got away and ask Elin for A bell in the reeds. Catch a silver pike and use the jetty again to open the fishing controls. Keep tension between 3 and 5 on three pulls, then release the second fish. Bring the news to Elin and craft a Reed chime with the first pike and the opal scale. A chime clears one disease from you or a nearby ally.
