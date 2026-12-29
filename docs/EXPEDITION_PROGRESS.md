@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Belfry · compare the same encounter across teams
+
+Isolated the party roster for each test. Reusing the arena reduced TestFieldBelfryTeams from 144.84 to 90.25 seconds with all 108 recorded results identical, including time, damage and knockouts. TestTacticsStaggeredBlasts and all 304 stance comparisons across 38 legal origin and class pairs passed. This measures automated coverage only.
+
 ## December 29 · Ragtooth and Old Caskjaw · make the first bite avoidable
 
 Adjusted both creatures’ aim so an approaching player must react to the [opening attacks](proofs/expedition-openers-iJsjR1e4/wounds.webp). In automated comparisons, standing still cost 141 damage against Ragtooth and 159 against Old Caskjaw. Sidestepping reduced those totals to 59 and 71, interrupting to 13 and 16. The multi-zone replay and opening wound checks passed. Old Caskjaw remains in the private trial.

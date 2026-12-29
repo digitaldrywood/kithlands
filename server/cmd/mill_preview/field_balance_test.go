@@ -116,7 +116,8 @@ func TestFieldBelfryTeams(t *testing.T) {
 	if testing.Short() {
 		t.Skip("party matrix")
 	}
-	heroes := fresh(t).heroes
+	base, boss := belfryTrial(t, 6)
+	heroes := base.heroes
 	var roles [3][]string
 	for i, h := range heroes {
 		for j, role := range heroes[:3] {
@@ -134,11 +135,21 @@ func TestFieldBelfryTeams(t *testing.T) {
 		for _, a := range roles[0] {
 			for _, b := range roles[1] {
 				for _, d := range roles[2] {
-					f, e := belfryTrial(t, 6)
+					f := copyCareer(t, base)
+					f.events = nil
+					e := f.foe(boss.ID)
+					if e == nil {
+						t.Fatal("missing Belfry boss", boss.ID)
+					}
 					f.warp(f.rules.Spawn)
 					for _, id := range []string{a, b, d} {
 						f.unlock(id)
 						f.swap(id)
+					}
+					for i, member := range base.Company {
+						if member.Class != base.hero(base.Lineup[i]).Class {
+							t.Fatalf("trial changed starting class in slot %d", i)
+						}
 					}
 					if f.Lineup != [3]string{a, b, d} || f.Progress.Size != 3 {
 						t.Fatalf("expected %s %s %s, got %v: %s", a, b, d, f.Lineup, f.Progress.Message)

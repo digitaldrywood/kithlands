@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -180,6 +181,9 @@ func TestFounderStanceMatrix(t *testing.T) {
 func copyCareer(t *testing.T, f *fieldSession) *fieldSession {
 	t.Helper()
 	clone := *f
+	local := *f.game
+	local.Company = slices.Clone(f.Company)
+	clone.game = &local
 	raw, err := json.Marshal(f.expedition)
 	if err != nil {
 		t.Fatal(err)
