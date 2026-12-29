@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Resident faces · Share matching contour transforms
+
+Matched 90 original and optimized head builds including expressions and blend shapes. Surface arrays matched while the combined run fell from 2,009 to 1,572 ms. The integrated run passed 38 fittings, host arrivals and 40,224 bridge interpolation checks. Checked creature and character visibility in Chromium. This is CPU time spent creating heads, not a frame rate claim.
+
 ## December 29 · Far Roads · Load the derived wilderness script first
 
 The crossing loads Wilderness before instantiating Frontier while retaining scene order. In isolated Chromium comparisons the script stall fell from 642, 643 and 622 ms to 436 and 429. The latest integrated crossing showed gaps of 441 and 1,004 ms. Travel, subsequent input and NPC rendering passed without browser errors. The second stall still needs work.

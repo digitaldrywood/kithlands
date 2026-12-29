@@ -172,7 +172,7 @@ func _check_neighbors(kind: String) -> void:
 	var scene := load("res://assets/%s.glb" % kind) as PackedScene
 	var first: MeshInstance3D
 	var residents: Array[Node3D] = []
-	for code in ["111121", "013132", "211243", "111121"]:
+	for code in ["111121", "013132", "211243", "021142", "131311", "111121"]:
 		var resident := scene.instantiate()
 		var reference := scene.instantiate()
 		residents.append(resident)
@@ -194,12 +194,15 @@ func _check_neighbors(kind: String) -> void:
 				if first == null:
 					first = a
 				else:
-					_check((first.mesh == a.mesh) == (code[2] == "1"), label + " expression reuse")
+					_check((first.mesh == a.mesh) == (code.substr(1, 2) == "11"), label + " expression reuse")
 					first.set_blend_shape_value(0, .76)
 					_check(a.get_blend_shape_value(0) == b.get_blend_shape_value(0), label + " shared blink")
 		reference.free()
+	var expression: WeakRef = weakref(first.mesh)
 	for resident in residents:
 		resident.free()
+	builder = null
+	_check(expression.get_ref() == null, kind + " retained expressions after unloading")
 
 
 func _neighbors_gallery(out: String) -> void:

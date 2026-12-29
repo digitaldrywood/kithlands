@@ -64,6 +64,7 @@ func sculpt(rig: Node3D, kind: String, code: String) -> void:
 	var result := ArrayMesh.new()
 	var dye := int(code[4])
 	var face := int(code[1])
+	var dye_color := Color(HAIR[dye]).srgb_to_linear() if dye else Color.WHITE
 	var style := int(code[3])
 	var sculpted := kind in ["rook", "fenn"] and style != 0
 	var tone := int(code[2])
@@ -88,13 +89,18 @@ func sculpt(rig: Node3D, kind: String, code: String) -> void:
 			continue
 		var verts: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
 		var colors: PackedColorArray = surface[Mesh.ARRAY_COLOR]
+		var sweep := not sculpted and style in [1, 2]
 		for j in verts.size():
+			if skin:
+				if j < colors.size():
+					colors[j] *= SKIN[tone]
+				continue
 			var p := verts[j]
 			var height := p.y - fit.x
 			var locks := crest and (height > .004 or p.z < 0 or absf(p.x) > fit.y * .75)
 			# Hold the hairline against the brow. Moving the entire cap
 			# backwards exposes the skull at the forehead and temples.
-			if locks and not sculpted and style in [1, 2]:
+			if locks and sweep:
 				var crown := smoothstep(.023, .168, height)
 				var rear := 1. - smoothstep(-fit.z, .63 * fit.z, p.z)
 				var lift := crown * (.43 + .57 * rear)
@@ -110,11 +116,9 @@ func sculpt(rig: Node3D, kind: String, code: String) -> void:
 			verts[j] = p
 			if j >= colors.size():
 				continue
-			if skin:
-				colors[j] *= SKIN[tone]
-			elif dye > 0 and (locks or fibers or (crest and kind == "brin" and height > -.026)):
+			if dye > 0 and (locks or fibers or (crest and kind == "brin" and height > -.026)):
 				var value := clampf(.5 + colors[j].get_luminance(), .4, 1.35)
-				colors[j] = Color(HAIR[dye]).srgb_to_linear() * value
+				colors[j] = dye_color * value
 				colors[j].a = 1
 		surface[Mesh.ARRAY_VERTEX] = verts
 		surface[Mesh.ARRAY_COLOR] = colors
@@ -196,8 +200,9 @@ func _scale_eyes(eyes: MeshInstance3D, height: float, face: int, tone: int) -> v
 		if not _blinks.has(key):
 			var states := origin.surface_get_blend_shape_arrays(i)
 			if face:
+				var frames: Dictionary[Vector3, Transform3D] = {}
 				for shape in states:
-					_contour_surface(shape, height, face)
+					_contour_surface(shape, height, face, "", 0, frames)
 			_blinks[key] = states
 		if tone:
 			# Moving skin uses the fourth repeat of the grain tile. Keep the
@@ -280,7 +285,7 @@ func _crest_frame(p: Vector3, h: float, kind: String, style: int) -> Transform3D
 	)
 
 
-func _contour_surface(surface: Array, height: float, face: int, kind := "", style := 0) -> void:
+func _contour_surface(surface: Array, height: float, face: int, kind := "", style := 0, frames: Dictionary[Vector3, Transform3D] = {}) -> void:
 	var points: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = surface[Mesh.ARRAY_NORMAL] if surface[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
 	var tangents: PackedFloat32Array = surface[Mesh.ARRAY_TANGENT] if surface[Mesh.ARRAY_TANGENT] != null else PackedFloat32Array()
@@ -291,7 +296,11 @@ func _contour_surface(surface: Array, height: float, face: int, kind := "", styl
 		if style and h > .02:
 			pose = _crest_frame(p, h, kind, style)
 		elif face and h > -.23 and h < .02 and (h > -.10 if face == 1 else h < -.01):
-			pose = _contour_frame(p, h, face)
+			if frames.has(p):
+				pose = frames[p]
+			else:
+				pose = _contour_frame(p, h, face)
+				frames[p] = pose
 		else:
 			continue
 		points[i] = pose.origin
