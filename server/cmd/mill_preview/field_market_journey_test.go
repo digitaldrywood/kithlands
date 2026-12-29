@@ -60,6 +60,13 @@ func TestFieldTradeAtMastery(t *testing.T) {
 		if f.recipeCost(r) == 0 {
 			continue
 		}
+		if r.teacher != nil {
+			lesson := r.teacher.forHero(f.Lineup[f.Leader])
+			if f.knowsPattern(r) {
+				t.Fatalf("learned %s before %s", r.ID, lesson.ID)
+			}
+			f.questItem("done:"+lesson.ID, 1)
+		}
 		before := f.Gold
 		for id, n := range r.Needs {
 			if sellers[id] == "" {

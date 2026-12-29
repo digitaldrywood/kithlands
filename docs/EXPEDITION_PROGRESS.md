@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Mastery market check · 28 vendor recipes
+
+The full run stopped this transaction check at Watchman’s pie because the simulated master had never learned the recipe. TestFieldTradeAtMastery now checks the initial lock before recording the required lesson on its temporary character. All 28 buy, craft and sell cycles lost gold, including 12 gold for the pie. Supply lessons and discovery tests passed with the live unlock rules intact. The same focused run passed TestCouncilHallRoutes, TestFormationAtRegionalHosts and TestWorkshopServices.
+
 ## December 29 · Starsplice · two trial benches
 
 The Toolroom and island nets teach [Starsplice](proofs/expedition-splice-5FklquaH/wraps.webp). Two flax and one crystal made Rook’s wraps without mint and left one flax in the level 17 browser save. TestEarnedBenchSplice compared twelve replays. On the island trio the same two fights took 31 seconds keeping supplies, 28.4 making Mira’s bindings and 30.5 making Rook’s wraps. The solo island choices drew different patrols and cannot be compared directly. The level 15 boundary, gear ceilings and replacement checks passed. TestReserveOrchard starts directly from the Mint when the save is already in Saltglass Reach.
