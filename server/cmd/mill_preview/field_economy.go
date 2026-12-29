@@ -463,9 +463,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 }
 
 func (f *fieldSession) material(id string) fieldItem {
-	for _, m := range f.economy.Materials {
-		if m.ID == id {
-			return m
+	for i := range f.economy.Materials {
+		if f.economy.Materials[i].ID == id {
+			return f.economy.Materials[i]
 		}
 	}
 	return fieldItem{}
@@ -567,13 +567,18 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	if v.Vendor {
 		claims = f.ingredientClaims()
 	}
-	for _, m := range f.economy.Materials {
+	for i := range f.economy.Materials {
+		count := f.count(f.economy.Materials[i].ID)
+		if count <= 0 && !v.Vendor {
+			continue
+		}
+		m := f.economy.Materials[i]
 		if m.Rarity == "" {
 			m.Rarity = "common"
 		}
-		m.Value = f.localBid(m, vendor)
-		m.Quantity = f.count(m.ID)
+		m.Quantity = count
 		if m.Quantity > 0 {
+			m.Value = f.localBid(m, vendor)
 			if m.ID == f.studiesB.aid.Honey && f.rueOpen() {
 				m.Description += " " + f.studiesB.aid.Stores.Hint
 			}

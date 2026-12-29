@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Market frame cost · comparison on M1 Max
+
+The frame builder skips merchant pricing for materials the player neither holds nor sees for sale, and looks up an item without copying each preceding record. Three alternating BenchmarkFieldFrame/simulate measurements per version moved from a median of 1.630 to 1.543 ms per server step. The serialized market view matched byte for byte on eight merchant, rest, forge and craft frames across earned solo and trio saves. Trade, supply, bag, vendor and shop reload tests passed. A separate site lookup experiment failed to improve step time and was discarded. No client FPS gain is claimed.
+
 ## December 29 · Healer recovery under pressure
 
 Effective direct party heals pause base mana regeneration for that healer for five seconds, including after combat. Equipment keeps working. On a rushed pull after a dodge Mira had 96 mana versus 89 after a miss. Ten ordinary transitions in the island replay still let her reach full mana. On the three-pull Ink route a missed crowd hit now leaves her at 3 instead of 52. Two waters restored the margin to 94. The combined recovery suite passed 103 top-level checks including FirstPartyCrossing, MasterDrillTrio, CaptainChain and SaltDive. The optional directed Mend save generator passed separately. No solo change.
