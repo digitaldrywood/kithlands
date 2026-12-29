@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z04.19 · A Nest of Glass
+
+At the vitrified nest, follow the hoofprints to the fruit cart or trace the cut copper wire. Match what you found to a whistle call. The pickers bring chowder, the wire crew silver ore. Each uses the same delivery cart and ten-minute cooldown after the gate opens. The evidence has no timer. Two earned scripted trios reached their deliveries in 79.0 and 78.1 simulated seconds. Both received 505 quest XP and 23 gold. TestSounding, TestNestWhistle, TestCoilRetreat and pressure controls passed on the integrated branch, including a save already at the old nest box. Inspected the choice, wire evidence, piglet signal and silver collection in Chrome. See docs/proofs/expedition-nest-call-Bax4C8Qz and docs/proofs/expedition-nest-wire-7VpbdM7t. Level 17 remains private.
+
 ## December 29 · Shift kitchen · Food for either water choice
 
 After the level 15 water order both crews sell Court-sized ration and water bundles. The specialty still depends on the crew. TestLeatOrders, TestLeatPumpAndStall, TestCourtLarder and TestCourtLarderLinkedPull passed, including an old purchase command after reopening. In headless Chrome I inspected both menus and bought four rations for six gold. The receipt and reopened bag count matched. See docs/proofs/expedition-shift-orders-jYTOsxSl and docs/proofs/expedition-shift-paid-0lSSr60Y. The two uninterrupted solo controls used all six carried rations without taking bunks. Main-only used one water. The provisioned comparison is running.

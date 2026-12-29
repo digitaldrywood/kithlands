@@ -1,5 +1,21 @@
 {
  "slot":"main_hand",
+ "whistle":{
+  "trails":[
+   {"site":"toll_pier_sow_apple","task":"Compare the paired hoofprints at the windfall cart south of the glass.","line":"Your cast shows a tiny print between two deep crescents. By the axle, little tracks follow a larger pair. A single heavy track runs under the wheel.","choices":["Search under the wheel","Look behind the axle"],"correct":1,"retry":"The single track belongs to an adult. Look where the little ones went."},
+   {"site":"toll_pier_sow_fork","task":"Match three nicks in the copper to a wire at the west ear, north of the glass.","line":"A single groove runs round the thick wire. The thin wire has three cuts, each the width of your thumbnail.","choices":["Trace the thin wire","Trace the thick wire"],"retry":"The stolen coil bears three cuts, just like the thin wire."}
+  ],
+  "settings":[
+   {"site":"toll_pier_sow_box","task":"At the nest box east of the glass, play the falling call on the pear sack.","line":"A piglet has dragged the sack behind the axle. Call the pickers before anyone moves the cart. The short pipe sings high. The long one hums low.","choices":["Long, then short","Short, then long"],"correct":1,"retry":"Start high and drop a note. The pickers will clear the wheels."},
+   {"site":"toll_pier_sow_box","task":"At the nest box east of the glass, sound the wire crew’s rising call.","line":"The thin wire leads to a cracked insulator. Call the crew before the next rain. The short pipe sings high. The long one hums low.","choices":["Long, then short","Short, then long"],"retry":"Start low and climb a note. The crew will cut the current."}
+  ],
+  "outcomes":["The pickers have braced the cart. Once the little ones are clear, they’ll leave chowder at the nest box.","The crew cut the current and patched the insulator. They’ll leave silver ore at the nest box."],
+  "deliveryOffer":"Call the pickers for chowder or the wire crew for silver ore.",
+  "deliveryPrize":"Whistle delivery · %s",
+  "delivery":"After the gate opens, collect at the Choir threshold instead. One delivery every ten minutes.",
+  "shared":"Both crews use one cart. Take one delivery this shift.",
+  "leave":"Leave the box"
+ },
  "slingBelow":68,
  "sling":{"name":"Parting shot","warning":"Leave the ring or interrupt. Root or taunt to pin him.","reach":5.75,"windup":2.1,"impact":9,"radius":3.3,"recovery":1.5,"crowdPower":4},
  "coal_sounding":{"name":"The Listening Ground","x":0,"z":1160,"w":202,"d":70},
@@ -97,7 +113,7 @@
    "steps":[
     {"site":"toll_pier_sow_pan","task":"Collect a pair of tongs at the shelter on the west ridge.","line":"A leather grip hangs beside a pair of bare iron tongs.","choices":["Take insulated tongs","Take bare iron"],"retry":"Choose a grip that stays cool."},
     {"site":"toll_pier_sow_coil","task":"Recover the coil south of the shelter. If you rush the robber, save an interrupt for his parting shot.","line":"A few strands lead to a square of warm glass. The rest hangs loose.","choices":["Pull the whole cable","Cut the loose end"],"correct":1,"retry":"Leave the warm strands in place."},
-    {"site":"toll_pier_sow_stone","task":"Take an impression of the glass east of the coil.","line":"Two crescent dents and a pair of smaller marks fit in the clay.","choices":["Take the cast"]},
+    {"site":"toll_pier_sow_stone","task":"Take a cast east of the coil. Choose one crew to alert with the whistle.","line":"A tiny hoofprint sits between two deep crescents. Three nicks mark the copper. The pickers send chowder. The wire crew sends silver ore. Your choice of delivery lasts after the gate opens.","choices":["Track hooves · Chowder","Trace copper · Silver"]},
     {"site":"toll_pier_sow_box","task":"Seat the spare coil in the nest box west of the arch.","line":"The new wire fits around the outside of the clay box.","choices":["Test the whistle"]}]},
   {"quest":{"id":"coal_draft","quality":2,"keepsake":{"name":"Flue-forged weapon","icon":"blade","affixes":["Fox","Heron"],"haste":"Fox"},"npc":"coal_beryl","level":18,"name":"Room to breathe","icon":"ore","xp":585,"gold":26,
    "description":"Beryl • The nest stays warm as long as we keep the small flue open. The pipe at the elbow is full of larvae. You can bleed it one cap at a time, or take on the brood. If it runs hot, open the upper vent first.",

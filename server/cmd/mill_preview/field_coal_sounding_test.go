@@ -39,7 +39,19 @@ func pilotSounding(p *pilgrimage, dir string, boss bool) {
 				pilotSowFight(p)
 				continue
 			}
+			if q.ID == coilQuest && n == 3 && c.f.Marks[coilTrail] > 0 && c.f.Marks[coilClue] == 0 {
+				pierChoice(c, s.Site, fmt.Sprintf(":3:%d", s.Correct))
+				if c.f.progress(q) != 3 || c.f.Marks[coilClue] != 1 {
+					c.fail("missing track evidence")
+				}
+				trialCheckpoint(p, dir)
+				s = c.f.sowStep(j, n)
+				coalGuide(p, q, s.Site, true)
+			}
 			k := s.Correct
+			if q.ID == coilQuest && n == 2 && !boss {
+				k = 1
+			}
 			if i == 3 && n == 0 && (boss || !p.continuous) {
 				k = 1
 			}
@@ -344,6 +356,112 @@ func TestCoilRetreat(t *testing.T) {
 			}
 			if f.currentPatrol(i).Opener.Name != p.Opener.Name {
 				t.Fatal("stale shot")
+			}
+		})
+	}
+}
+
+func TestNestWhistle(t *testing.T) {
+	dir := trialBandDir(t)
+	for route := range 3 {
+		t.Run(fmt.Sprint(route), func(t *testing.T) {
+			f, err := testGame(t).newField(dir, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.openSchool()
+			f.awardXP(f.rules.Levels[16] - f.Progress.XP)
+			f.rest(&f.Progress)
+			d := &f.secondToll.coal.Sounding
+			j := &d.Jobs[1]
+			q := j.Quest
+			f.questItem("done:"+d.Jobs[0].Quest.After, 1)
+			f.questItem("done:"+q.After, 1)
+			f.warp(f.place(q.NPC).point)
+			if !f.questAction("quest:accept:" + q.ID) {
+				t.Fatal("quest locked")
+			}
+			f.questItem(q.Event, 2)
+			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, dodgeWarnings: true}
+			p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "coil.json"), trialDir: dir}
+			choose := func(site, verb string) {
+				t.Helper()
+				c.f.warp(c.f.place(site).point)
+				c.tick("use:" + site)
+				if c.v.Council == nil {
+					c.fail("missing " + site)
+				}
+				c.tick("reply:toll:" + site + ":" + verb)
+			}
+			box := j.Steps[3].Site
+			if route == 0 {
+				f.questItem(q.Event, 1)
+				trialCheckpoint(p, dir)
+				coalGuide(p, q, box, true)
+				choose(box, "3:0")
+				if c.f.progress(q) != q.Goal || c.f.Marks[coilClue] != 0 {
+					t.Fatal("legacy progress changed")
+				}
+				c.f.questItem("done:"+q.ID, 1)
+				if c.f.pierCard(c.f.place(box)) != nil {
+					t.Fatal("legacy reward changed")
+				}
+				return
+			}
+			choose(j.Steps[2].Site, fmt.Sprintf("2:%d", route-1))
+			trialCheckpoint(p, dir)
+			trail := d.Whistle.Trails[route-1]
+			if c.f.Marks[coilTrail] != route || c.f.pierCard(c.f.place(box)) != nil {
+				t.Fatal("bypassed trail")
+			}
+			for _, s := range []riverStep{trail, d.Whistle.Settings[route-1]} {
+				coalGuide(p, q, s.Site, true)
+				choose(s.Site, fmt.Sprintf("3:%d", 1-s.Correct))
+				if c.f.progress(q) != 3 || c.f.pierCard(c.f.place(s.Site)).Question != s.Retry {
+					t.Fatal("failed to explain mismatch", s.Site)
+				}
+				choose(s.Site, fmt.Sprintf("3:%d", s.Correct))
+				trialCheckpoint(p, dir)
+			}
+			if c.f.progress(q) != q.Goal || c.f.pierCard(c.f.place(box)) != nil {
+				t.Fatal("premature delivery")
+			}
+			c.f.warp(c.f.place(q.NPC).point)
+			c.claim(q.ID)
+			trialCheckpoint(p, dir)
+			item := d.Stock[route-1]
+			n := c.f.count(item)
+			choose(box, "collect")
+			expiry := c.f.Marks[sowShift]
+			if c.f.count(item) != n+1 || expiry <= int(c.f.Elapsed) {
+				t.Fatal("no whistle delivery")
+			}
+			trialCheckpoint(p, dir)
+			choose(box, "collect")
+			if c.f.count(item) != n+1 || c.f.Marks[sowShift] != expiry {
+				t.Fatal("second delivery after reload")
+			}
+			c.f.questItem("done:"+sowFinish, 1)
+			c.f.Marks[sowRoute] = 3 - route
+			if c.f.pierCard(c.f.place(box)) != nil {
+				t.Fatal("nest box stayed open")
+			}
+			other := d.Stock[2-route]
+			before := c.f.count(other)
+			choose(sowDoor, "collect")
+			if c.f.count(other) != before || c.f.Marks[sowShift] != expiry {
+				t.Fatal("separate timer at door")
+			}
+			c.f.Elapsed = float64(expiry)
+			choose(sowDoor, "whistle")
+			choose(sowDoor, "collect")
+			if c.f.count(item) != n+2 || c.f.count(other) != before {
+				t.Fatal("shared delivery not enforced")
+			}
+			c.f.Elapsed = float64(c.f.Marks[sowShift])
+			c.f.Marks[sowRoute] = route
+			if len(c.f.pierCard(c.f.place(sowDoor)).Replies) != 2 {
+				t.Fatal("duplicate route on board")
 			}
 		})
 	}

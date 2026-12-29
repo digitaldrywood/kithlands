@@ -249,7 +249,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z04.16 coal_reflector | Level 16 after .15, trial only | Repair the reflector and repeat the fireman’s two-part signal. | 565 XP, 23 gold |
 | Z04.17 coal_lift | Level 17 after .16, trial only | Balance a travelling oven including the trolley weight, then cross to the crew. | 590 XP, 28 gold and a choice of fitted gloves |
 | Z04.18 coal_pitch | Level 17 after .17, trial only | Fill Beryl’s bowl and compare two listening horns. Strike the matching side of the gong. | 470 XP, 22 gold |
-| Z04.19 coal_coil | Level 17 after .18, trial only | Retrieve the glass coil with tongs and get it past the robber. | 505 XP, 23 gold |
+| Z04.19 coal_coil | Level 17 after .18, trial only | Protect the coil. Follow [hoofprints](proofs/expedition-nest-call-Bax4C8Qz/nest-call.webp) or [nicked wire](proofs/expedition-nest-wire-7VpbdM7t/nest-wire.webp) and sound the right call for chowder or silver ore. | 505 XP, 23 gold |
 | Z04.20 coal_draft | Level 18 after .19, trial only | Bleed the line by crossing three cool caps without stepping into steam, or burst the seal and kill the linked brood for chowder. The gauge lets you change course outside combat. | 585 XP, 26 gold and a rare main hand fitted to a chosen party member’s class |
 | Z04.21 coal_choir | Level 18 after .20, trial only | Take the hound route or lure the Ember Sow into the brass post. A withdrawal reopens the other path. | 630 XP, 28 gold and cellar supplies |
 | Z04.22 coal_breath | Level 18 after .21, trial only | Ride the cage below the soot line. Read the draught from the lamp flame. Optionally compare both grilles and trim the stronger draught to free Tova for one valve shift. | 585 XP, 28 gold |

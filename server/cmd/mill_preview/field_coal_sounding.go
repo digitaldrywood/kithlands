@@ -21,9 +21,20 @@ const (
 	sowWire   = "sow_wire"
 	sowBoss   = "ember_sow"
 	sowFinish = "coal_choir"
+	coilQuest = "coal_coil"
+	coilTrail = "sow:trail"
+	coilClue  = "sow:clue"
 )
 
+type coilWhistle struct {
+	Trails, Settings             [2]riverStep
+	Outcomes                     [2]string
+	Delivery, Shared, Leave      string
+	DeliveryOffer, DeliveryPrize string
+}
+
 type coalSounding struct {
+	Whistle                                                                   coilWhistle
 	Pressure                                                                  pressureDef
 	Sling                                                                     storyStrike
 	SlingBelow                                                                int
@@ -52,7 +63,7 @@ func (f *fieldSession) initSounding(dir string) error {
 		return fmt.Errorf("incomplete listening ground")
 	}
 	prev := "coal_lift"
-	for i, id := range []string{"coal_pitch", "coal_coil", "coal_draft", sowFinish} {
+	for i, id := range []string{"coal_pitch", coilQuest, "coal_draft", sowFinish} {
 		j := &d.Jobs[i]
 		q := &j.Quest
 		if q.ID != id || q.Level != [4]int{17, 17, 18, 18}[i] || q.Name == "" || q.Description == "" || q.ReadyLine == "" || q.ReturnNote == "" || q.Benefit == "" || q.XP <= 0 || q.Gold < 1 || len(j.Steps) != 4 || i == 3 && (len(j.Reverse) != 2 || j.Reverse[1].Site != sowPost || j.Steps[3].Site != sowDoor) {
@@ -72,6 +83,21 @@ func (f *fieldSession) checkSounding() error {
 	}
 	if err := d.Pressure.check(f); err != nil {
 		return err
+	}
+	w := &d.Whistle
+	if w.DeliveryOffer == "" || strings.Count(w.DeliveryPrize, "%s") != 1 || w.Delivery == "" || w.Shared == "" || w.Leave == "" || w.Trails[0].Site == w.Trails[1].Site || len(d.Jobs[1].Steps[2].Choices) != len(w.Trails) {
+		return fmt.Errorf("invalid nest whistle")
+	}
+	for i, trail := range w.Trails {
+		if w.Outcomes[i] == "" || w.Settings[i].Site != d.Jobs[1].Steps[3].Site || trail.Site == w.Settings[i].Site {
+			return fmt.Errorf("invalid nest trail %d", i)
+		}
+		for _, step := range []riverStep{trail, w.Settings[i]} {
+			site := f.place(step.Site)
+			if !strings.HasPrefix(step.Site, sowPrefix) || site.Kind != "toll" || !f.inCoal(site.point) || step.Task == "" || step.Line == "" || step.Retry == "" || len(step.Choices) != 2 || step.Choices[0] == "" || step.Choices[1] == "" || step.Correct < 0 || step.Correct >= len(step.Choices) {
+				return fmt.Errorf("invalid nest evidence %s", step.Site)
+			}
+		}
 	}
 	s := d.Sling
 	if d.SlingBelow <= 0 || d.SlingBelow >= 100 || s.Reach <= foeMeleeReach || s.Reach >= pursuitRange || s.Name == "" || s.Warning == "" || s.Impact < 0 || s.Windup <= 0 || s.Travel != 0 || s.Recovery <= 0 || s.Radius <= 0 || s.CrowdPower < 0 || s.CrowdPower > f.rules.Tempest.Overlap {
@@ -116,6 +142,13 @@ func (f *fieldSession) sowStep(j *coalJob, n int) riverStep {
 	d := &f.secondToll.coal.Sounding
 	s := j.Steps[n]
 	switch j.Quest.ID {
+	case coilQuest:
+		if k := f.Marks[coilTrail]; n == 3 && k >= 1 && k <= len(d.Whistle.Trails) {
+			if f.Marks[coilClue] == 0 {
+				return d.Whistle.Trails[k-1]
+			}
+			return d.Whistle.Settings[k-1]
+		}
 	case draftQuest:
 		if n == 1 {
 			return f.pressureStep(s)
@@ -155,10 +188,22 @@ func (f *fieldSession) sowBook(book []questDef) []questDef {
 		if q.Level > len(f.rules.Levels) || !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
 			break
 		}
-		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
+		n := f.progress(q)
+		if q.ID == coilQuest {
+			if k := f.Marks[coilTrail]; k >= 1 && k <= len(d.Stock) {
+				q.Benefit = fmt.Sprintf(d.Whistle.DeliveryPrize, f.material(d.Stock[k-1]).Name)
+			} else if n < 3 && !f.done(q.ID) {
+				q.Benefit = d.Whistle.DeliveryOffer
+			}
+		}
+		if f.done(q.ID) || n >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 			if v := f.Marks[pressureRoute]; q.ID == draftQuest && (v == pressureBled || v == pressureClear) {
 				q.Coda = d.Pressure.End[v-pressureBled]
+				q.ReadyLine += " " + q.Coda
+			}
+			if k := f.Marks[coilTrail]; q.ID == coilQuest && k >= 1 && k <= len(d.Stock) && f.Marks[coilClue] == 1 {
+				q.Coda = d.Whistle.Outcomes[k-1] + " " + d.Whistle.Delivery
 				q.ReadyLine += " " + q.Coda
 			}
 			if q.ID == sowFinish {
@@ -190,16 +235,50 @@ func (f *fieldSession) sowCurrent() (*coalJob, int) {
 	return nil, 0
 }
 
+func (f *fieldSession) whistleDelivery(site string) (int, int) {
+	d := &f.secondToll.coal.Sounding
+	k := f.Marks[coilTrail]
+	if k < 1 || k > len(d.Stock) || f.Marks[coilClue] != 1 || !f.done(coilQuest) {
+		k = 0
+	}
+	if !f.done(sowFinish) {
+		if k != 0 && site == d.Whistle.Settings[k-1].Site {
+			return k, 0
+		}
+		return 0, 0
+	}
+	route := f.Marks[sowRoute]
+	if site != sowDoor || route < 1 || route > len(d.Stock) {
+		return 0, 0
+	}
+	if k == route {
+		k = 0
+	}
+	return route, k
+}
+
 func (f *fieldSession) emberSowCard(site string, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.coal.Sounding
-	if site == sowDoor && f.done(sowFinish) {
-		c.Clue = d.Ready + " " + f.sowOutcome()
+	if k, alternate := f.whistleDelivery(site); k != 0 {
+		leave := d.Away
+		if site == sowDoor {
+			c.Clue = d.Ready + " " + f.sowOutcome()
+			if alternate != 0 {
+				c.Question = d.Whistle.Shared
+			}
+		} else {
+			c.Clue = d.Whistle.Outcomes[k-1] + " " + d.Whistle.Delivery
+			leave = d.Whistle.Leave
+		}
 		if left := f.Marks[sowShift] - int(f.Elapsed); left > 0 {
 			c.Question = fmt.Sprintf(d.WaitLine, left)
-		} else if k := f.Marks[sowRoute]; k >= 1 && k <= 2 {
+		} else {
 			add("collect", fmt.Sprintf(d.Collect, f.material(d.Stock[k-1]).Name))
+			if alternate != 0 {
+				add("whistle", fmt.Sprintf(d.Collect, f.material(d.Stock[alternate-1]).Name))
+			}
 		}
-		add("leave", d.Away)
+		add("leave", leave)
 		return c
 	}
 	j, n := f.sowCurrent()
@@ -230,9 +309,13 @@ func (f *fieldSession) emberSowCard(site string, c *councilCard, add func(string
 
 func (f *fieldSession) emberSowReply(site, verb string) {
 	d := &f.secondToll.coal.Sounding
-	if site == sowDoor && f.done(sowFinish) {
-		k := f.Marks[sowRoute]
-		if verb == "collect" && k >= 1 && k <= 2 && f.Marks[sowShift] <= int(f.Elapsed) {
+	if k, alternate := f.whistleDelivery(site); k != 0 {
+		if verb == "whistle" {
+			k = alternate
+		} else if verb != "collect" {
+			return
+		}
+		if k != 0 && f.Marks[sowShift] <= int(f.Elapsed) {
 			item := d.Stock[k-1]
 			f.Marks[sowShift] = int(math.Ceil(f.Elapsed)) + d.Wait
 			f.give(item, 1)
@@ -251,6 +334,8 @@ func (f *fieldSession) emberSowReply(site, verb string) {
 		k = 1
 	}
 	switch {
+	case q.ID == coilQuest && n == 2:
+		f.Marks[coilTrail] = k + 1
 	case q.ID == draftQuest && n == 1:
 		f.openPressure(k + 1)
 		return
@@ -277,6 +362,11 @@ func (f *fieldSession) emberSowReply(site, verb string) {
 		f.Marks["retry:"+site] = 1
 		f.Progress.Message = s.Retry
 		f.dirty = true
+		return
+	}
+	if q.ID == coilQuest && n == 3 && f.Marks[coilTrail] != 0 && f.Marks[coilClue] == 0 {
+		f.questItem(coilClue, 1)
+		f.Progress.Message = f.sowStep(j, n).Task
 		return
 	}
 	f.questItem(q.Event, 1)
