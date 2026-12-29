@@ -12,6 +12,7 @@ const (
 )
 
 type shoalInquiry struct {
+	WatchEnd   point
 	Open, Lead string
 	Evidence   []riverStep
 	Hire       riverStep
@@ -26,6 +27,21 @@ func (f *fieldSession) checkInquiry() error {
 	d := &f.secondToll.shoals.Inquiry
 	if len(d.Evidence) != 2 || len(d.Watches) != 2 || len(d.Rescue) != 2 || d.Open == "" || d.Lead == "" || d.Hire.Site != shoalCoast {
 		return fmt.Errorf("incomplete coast watch")
+	}
+	found := 0
+	var group string
+	for _, p := range f.world.Patrols {
+		if p.ID != "shoal_crab" && p.ID != "shoal_raider" {
+			continue
+		}
+		if p.Level != 17 || p.Group == "" || group != "" && p.Group != group || !f.mesh.clear(p.point, d.WatchEnd) || p.ID == "shoal_raider" && d.WatchEnd.dist(p.point) > p.AssistRange {
+			return fmt.Errorf("invalid reef patrol %s", p.ID)
+		}
+		found++
+		group = p.Group
+	}
+	if len(f.rules.Levels) >= 17 && found != 2 {
+		return fmt.Errorf("missing reef patrol")
 	}
 	steps := append([]riverStep{d.Hire}, d.Evidence...)
 	for _, w := range d.Watches {

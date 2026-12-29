@@ -973,6 +973,10 @@ func (f *fieldSession) currentPatrol(i int) patrol {
 			p.ToX, p.ToZ = p.X+1, p.Z
 		}
 	}
+	if p.ID == "shoal_crab" && f.done("shoal_pitch") && !f.done("shoal_reef") && f.Marks["tidal:shoal_reef"] < 2 {
+		turn := f.secondToll.shoals.Inquiry.WatchEnd
+		p.ToX, p.ToZ = turn.X, turn.Z
+	}
 	if p.ID == coveRaider && p.Trap != nil && (f.Foes[i].Hits == 0 || f.Foes[i].Cast == p.Trap.Opener.Name) {
 		p.Opener, p.Trap = &f.secondToll.sound.Cove.Signal.Hook, nil
 	}
