@@ -122,7 +122,7 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     if (s === session) {
       s.portraits = sources.filter(([left, right]) => {
         const flags = left.slice(0, 768);
-        return Math.max(left.length, right.length) + portraitLight.length - sceneBase.length + 2 <= maxStage &&
+        return Math.max(left.length, right.length) + directionalPortrait.length - sceneBase.length + 2 <= maxStage &&
           left.startsWith(sceneBase) && right.startsWith(sceneBase) &&
           flags.includes("#define COLOR_USED") && !flags.includes("#define MODE_") &&
           !flags.includes("#define USE_INSTANCING") && left.includes("m_metallic_texture_channel");
@@ -202,15 +202,20 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     }
   }
 
-  const portraitLight = "#version 300 es\n#define DISABLE_LIGHTMAP\n#define DISABLE_LIGHT_SPOT\n#define DISABLE_LIGHT_AREA\n#define DISABLE_REFLECTION_PROBE\n#define DISABLE_FOG\n#define USE_RADIANCE_MAP\n#define SHADOW_MODE_PCF_5\n#define BASE_PASS\n#define USE_ADDITIVE_LIGHTING\n";
+  const portraitLight = "#version 300 es\n#define DISABLE_LIGHTMAP\n#define DISABLE_LIGHT_SPOT\n#define DISABLE_LIGHT_AREA\n" +
+    "#define DISABLE_REFLECTION_PROBE\n#define DISABLE_FOG\n#define USE_RADIANCE_MAP\n#define SHADOW_MODE_PCF_5\n" +
+    "#define BASE_PASS\n#define USE_ADDITIVE_LIGHTING\n";
+  const directionalPortrait = portraitLight.replace("#define DISABLE_LIGHT_SPOT",
+    "#define DISABLE_LIGHT_OMNI\n#define DISABLE_LIGHT_SPOT");
 
-  function greet() {
+  function greet(lantern = true) {
     const s = portrait;
     if (!s?.sources || s.gl.isContextLost()) return;
     const sources = s.sources;
     s.sources = null;
     try {
-      compile(s, sources.map(pair => pair.map(code => code.replace(sceneBase, portraitLight))));
+      const lighting = lantern ? portraitLight : directionalPortrait;
+      compile(s, sources.map(pair => pair.map(code => code.replace(sceneBase, lighting))));
       s.gl.flush();
       setTimeout(() => {
         if (s === portrait) portrait = null;

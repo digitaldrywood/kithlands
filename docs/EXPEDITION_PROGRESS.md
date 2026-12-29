@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Skipper Nessa · First greeting
+
+The browser now checks the speaker’s lantern before preparing portrait lighting. In Old Mill the worst frame on Nessa’s first greeting fell from 115.9 to 94.8 ms. Tavi remained at 96 ms. Both portraits were visually inspected. All 35 shader and region checks passed.
+
 ## December 29 · Coal Orchard · Tova’s valve shift
 
 In the private trial, compare two moving wicks and trim the stronger draught to free Tova. Have her recover a kitchen supply at the foot valve or hold one end of the timed crossing. TestEarnedTova ran from post-Mint saves through the final reload at 20 in 1,656.2 simulated seconds solo and 1,567.4 for the trio, with 15 and 17 kills and no downs. The kitchen tests covered full bags, duplicate input and reload. Kiln Choir, wipe recovery and road coverage passed. Browser proof is in docs/proofs/expedition-choir-hood-mby12OQ2/choir-hood.webp. No new human playtime.

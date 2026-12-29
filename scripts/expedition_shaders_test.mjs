@@ -709,7 +709,7 @@ test("first NPC interaction prepares up to three matching portrait lights withou
   const lit = "#version 300 es\n#define DISABLE_LIGHTMAP\n#define DISABLE_LIGHT_SPOT\n#define DISABLE_LIGHT_AREA\n" +
     "#define DISABLE_REFLECTION_PROBE\n#define DISABLE_FOG\n#define USE_RADIANCE_MAP\n#define SHADOW_MODE_PCF_5\n" +
     "#define BASE_PASS\n#define USE_ADDITIVE_LIGHTING\n#define MAX_ROUGHNESS_LOD 7.0\n" + material + "2";
-  for (const mode of ["exact", "expired", "lost", "cancel", "failed"]) {
+  for (const mode of ["exact", "directional", "expired", "lost", "cancel", "failed"]) {
     let requests = 0;
     const { gl, cache, link, deadlines } = startup({ match: async () => null }, async () => {
       requests++;
@@ -721,7 +721,7 @@ test("first NPC interaction prepares up to three matching portrait lights withou
     assert.equal(gl.programs.size, 0);
     if (mode === "lost") gl.isContextLost = () => true;
     if (mode === "failed") gl.createShader = () => null;
-    cache.greet();
+    cache.greet(mode !== "directional");
     cache.greet();
     assert.equal(requests, 1);
     if (["cancel", "lost", "failed"].includes(mode)) {
@@ -730,10 +730,14 @@ test("first NPC interaction prepares up to three matching portrait lights withou
       continue;
     }
     assert.equal(gl.programs.size, 3);
-    if (mode === "exact") assert.equal(link(lit, lit + " "), gl.links[6]);
+    const match = mode === "exact" || mode === "directional";
+    const source = mode === "directional"
+      ? lit.replace("DISABLE_LIGHTMAP\n", "DISABLE_LIGHTMAP\n#define DISABLE_LIGHT_OMNI\n")
+      : lit;
+    if (match) assert.equal(link(source, source + " "), gl.links[6]);
     deadlines.forEach(({ run }) => run());
-    assert.equal(gl.programs.size, mode === "exact" ? 1 : 0);
+    assert.equal(gl.programs.size, match ? 1 : 0);
     assert.equal(gl.live.size, gl.programs.size * 2);
-    assert.notEqual(link(lit, lit + " "), gl.links[6]);
+    assert.notEqual(link(source, source + " "), gl.links[6]);
   }
 });

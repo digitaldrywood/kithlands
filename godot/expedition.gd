@@ -48,6 +48,7 @@ var ground_warnings: Array[Node3D] = []
 var wave_marks: Array[MeshInstance3D] = []
 var sign_index := Sign.Index.new()
 var sites: Dictionary = {}
+var _portrait_prepared := false
 var world: Dictionary = {}
 var state: Dictionary = {}
 var center := Vector3(-5, 0, 0)
@@ -555,6 +556,20 @@ func _field_labels() -> void:
 	atlas.visible = not council.visible
 
 
+func _prepare_portrait(site: Dictionary) -> void:
+	_portrait_prepared = true
+	var cache = JavaScriptBridge.get_interface("kithlandsShaderCache")
+	if not cache or not cache.greet:
+		return
+	var residents: Array = wilderness.residents.locals if wilderness and site.get("wild", false) else region.residents.locals
+	for resident in residents:
+		if resident.get("talk_site", resident.get("guide")) == site.id or resident.get("portrait_site") == site.id:
+			var prop: Node = resident.get("prop")
+			cache.greet(is_instance_valid(prop) and prop.get_children().any(func(child): return child is OmniLight3D and child.visible))
+			return
+	cache.greet()
+
+
 func order(id: String) -> void:
 	if shelf.drill:
 		shelf.drill.record_input(id, hud)
@@ -570,10 +585,8 @@ func order(id: String) -> void:
 				hud.approach_site(site)
 				return
 		hud.cancel_approach()
-		if site.get("prop") == "npc" and OS.has_feature("web"):
-			var cache = JavaScriptBridge.get_interface("kithlandsShaderCache")
-			if cache and cache.greet:
-				cache.greet()
+		if not _portrait_prepared and site.get("prop") == "npc" and OS.has_feature("web"):
+			_prepare_portrait(site)
 		if site.kind != "ferry":
 			atlas.waypoint = atlas.world_point(site)
 	link.enqueue(id)
