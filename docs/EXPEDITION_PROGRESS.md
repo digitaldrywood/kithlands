@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Lanternhook provisions
+
+The old solo Lanternhook pilot left the ferry cook with no provisions and wiped on a returning Tallow snatcher at 213.6 seconds. A faster response to combat warnings also passed, but missed the third fight. TestSaltNight now spends 6 of the 14 gold earned at the berth on four rations from the Court larder. The solo hero ate one before returning to Dory, reached 107 HP and finished without a down. That route also saw two fights, so the test checks restocking and recovery. It does not establish that the ration alone would save the third pull. Enemy stats are unchanged.
+
 ## December 28 · Z07.12 · A light under the cuff
 
 [Pella’s linen and the two outcomes for Ewa](proofs/expedition-linen-HqBCofy7/rounds.webp) show how the flooded bed changes the diagnosis. Use supplied linen to train First Aid, or advise Pella without learning it. TestEarnedBasinRounds covered four returns, 91.0 to 127.0 simulated seconds each. The solo saves rose from 0 to 11 and the earned trios from 6 to 16. Two controls stayed at zero and 300. TestBasinApprenticeSwitch verified switching leaders without affecting primary trades. The planner checks 398 briefs. Projected quest reward deficits before 30 are 7,980 solo and 6,125 trio. This route is in the private trial.

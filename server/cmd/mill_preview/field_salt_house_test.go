@@ -94,6 +94,11 @@ func pilotNight(p *pilgrimage, limit, route int) {
 				p.checkpoint("Chosen signal")
 			}
 		}
+		if q.ID == "salt_oar" && len(c.v.Party) == 1 {
+			before := c.f.count("ration")
+			(&homelandPilot{c: c}).recover()
+			c.t.Logf("Return to Dory at %d HP, %d of %d rations left", c.v.Party[0].HP, c.f.count("ration"), before)
+		}
 		p.saltDirection(q.ID, q.NPC, true, true)
 		c.visit(q.NPC)
 		c.claim(q.ID)
@@ -127,7 +132,20 @@ func TestSaltNight(t *testing.T) {
 			f.questItem("done:salt_type", 1)
 			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100}
 			p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "night.json")}
+			if route == 1 {
+				f.questItem("done:salt_flask", 1)
+				pilotHouse(p)
+				c.visit(courtLarder)
+				if c.v.Council == nil || len(c.v.Council.Replies) == 0 {
+					c.fail("no supplies for Lanternhook")
+				}
+				c.turn("reply:" + c.v.Council.Replies[0].ID)
+				if c.f.count("ration") != 4 || c.f.Gold != 8 {
+					c.fail("failed to provision from berth wages")
+				}
+			}
 			pilotNight(p, 5, route)
+			t.Logf("Lanternhook route %d used %d rations, low %d%%, %d downs", route, c.meals, c.low, c.downs)
 		})
 	}
 }
