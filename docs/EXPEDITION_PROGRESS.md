@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Coal Track · Cinder Ooze
+
+An earned level 6 party used to kill the ooze in 1.6 seconds before it attacked. [Kiln shell](proofs/expedition-cinder-nPe8HYjv/shell.webp) now gives players a second decision after Cinder shower. In matched scripted replays the active, missed and idle trio took 5.0, 5.0 and 8.6 seconds with minimum health of 91%, 73% and 56%. Active solo took 12.6 seconds at 84%, missed counters took 14.6 seconds at 55%, and idle solo wiped. Fresh solo and party freight routes reached the receipt without a down. Fixing the trophy handoff also restored the original patrol’s bonus health after a trophy kill. Hunt timing, restoration, farming and fishing replays passed together.
+
 ## December 28 · TR11 · What follows the apple
 
 Cider Row now rewards rotating irrigated sage after an apple yields root gold. The compost and neighboring crop routes both produced four Sunroot, taking 148.4 and 165.7 simulated seconds with prerequisites. The faster route cost ten additional gold. Verified [Tess’s reward and the workbench](proofs/expedition-cider-nRVaaJDH/seed.webp) in the browser, including the ingredient limit. Garden regressions and both earned seed runs passed.

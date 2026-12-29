@@ -14,7 +14,7 @@ import (
 // identity and quest credit. It ends only when that quarry is slain.
 type huntTarget struct {
 	baseName                        string
-	baseLevel                       int
+	baseLevel, baseHealth           int
 	ID, Name, Livery, Trail, Ground string
 	Health, Power, Gold             int
 	Trophy                          fieldItem
@@ -101,7 +101,7 @@ func (f *fieldSession) readHunts(dir string) error {
 		if ground := f.place(t.Ground); ground.Kind != "search" || ground.dist(enemy.point) > 8 {
 			return fmt.Errorf("invalid search ground for %s", t.ID)
 		}
-		t.baseLevel, t.baseName = enemy.Level, enemy.Name
+		t.baseLevel, t.baseName, t.baseHealth = enemy.Level, enemy.Name, enemy.MaxHP
 		b.bySite[t.ID] = t
 		known[r.ID] = true
 		e.Recipes = append(e.Recipes, r)
@@ -258,8 +258,7 @@ func (f *fieldSession) huntLoot(e *foeState, elite bool, p *lootPile) {
 		p.Items = append(p.Items, f.lootMaterial(t.Trophy.ID, 1))
 		f.Progress.Message += " • " + t.Trophy.Name + " • Craft a hunt charm"
 		e.Level = t.baseLevel
-		base := f.rules.Foes[e.Kind]
-		e.Name, e.Livery, e.MaxHP = t.baseName, "", base.HP+12*(e.Level-1)
+		e.Name, e.Livery, e.MaxHP = t.baseName, "", t.baseHealth
 		if coat, ok := f.wild.coats[e.ID]; ok {
 			e.Name = coat.Creature
 		}

@@ -1946,6 +1946,13 @@
     },
     {
       "id": "clinker_pack2",
+      "bonusHP": 145,
+      "aimInside": 0.75,
+      "trap": {
+        "counterOnBrace": true, "braceBelow": 60, "bracePercent": 55,
+        "opener": {"name":"Cinder shower","warning":"Step out or guard. A hit starts the second burst early.","windup":2.1,"radius":1.4,"impact":1},
+        "followUp": {"name":"Kiln shell","warning":"Interrupt the shell or step beyond the outer ring.","windup":2.55,"radius":2.2,"impact":1,"crowdPower":1}
+      },
       "kind": "slime",
       "level": 6,
       "x": 49.0,

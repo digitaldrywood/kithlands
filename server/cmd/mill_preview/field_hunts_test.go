@@ -166,6 +166,7 @@ func TestHuntCatalogue(t *testing.T) {
 		if ground == "" || !strings.Contains(f.quarryHint(h.ID), ground) || !strings.Contains(f.material(h.Trophy.ID).Description, ground) {
 			t.Fatalf("%s recipe and trophy must name %q", h.ID, ground)
 		}
+		originalHealth := f.foe(h.ID).MaxHP
 		f.commerce("make:call_" + h.ID)
 		if !strings.Contains(f.Progress.Message, ground) {
 			t.Fatalf("%s call should name %q, got %q", h.ID, ground, f.Progress.Message)
@@ -177,6 +178,9 @@ func TestHuntCatalogue(t *testing.T) {
 		f.warp(e.point)
 		gold := f.Gold
 		f.hit(e, tank, e.HP, "link")
+		if e.MaxHP != originalHealth {
+			t.Fatal(h.ID, "patrol health changed after the hunt", originalHealth, e.MaxHP)
+		}
 		pile := f.trophyPile(&h)
 		if pile == nil || pile.Gold != h.Gold || f.Gold != gold {
 			t.Fatal(h.ID, "expected the hunt purse on the corpse")
@@ -272,6 +276,10 @@ func TestReedBendOpening(t *testing.T) {
 			t.Fatal("expected a survivable hit or a clean dodge and stun")
 		}
 	}
+}
+
+func TestCoalTrackCinders(t *testing.T) {
+	checkBracedBurst(t, fieldShared, "clinker_pack2", 6)
 }
 
 func TestQuarryApproach(t *testing.T) {

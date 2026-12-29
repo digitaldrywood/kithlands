@@ -147,7 +147,11 @@ func pilotSowFight(p *pilgrimage) {
 }
 
 func TestSoundingBurst(t *testing.T) {
-	dir := trialBandDir(t)
+	checkBracedBurst(t, trialBandDir(t), "sow_vent", 18)
+}
+
+func checkBracedBurst(t *testing.T, dir, id string, level int) {
+	t.Helper()
 	for _, response := range []string{"interrupt", "dodge", "late"} {
 		t.Run(response, func(t *testing.T) {
 			f, err := testGame(t).newField(dir, "")
@@ -155,17 +159,17 @@ func TestSoundingBurst(t *testing.T) {
 				t.Fatal(err)
 			}
 			f.openSchool()
-			f.awardXP(f.rules.Levels[17] - f.Progress.XP)
+			f.awardXP(f.rules.Levels[level-1] - f.Progress.XP)
 			f.rest(&f.Progress)
-			i, e := f.liveFoe("sow_vent")
+			i, e := f.liveFoe(id)
 			if e == nil {
-				t.Fatal("missing boiler louse")
+				t.Fatal("missing patrol", id)
 			}
 			f.warp(e.add(point{Z: -4}))
 			f.advanceFoe(i, .1)
 			trap := f.currentPatrol(i).Trap
 			if trap == nil || e.Cast != trap.Opener.Name {
-				t.Fatal("missing steam warning")
+				t.Fatal("missing opening warning", id)
 			}
 			if response != "late" {
 				f.resolveCast("guard", e)
