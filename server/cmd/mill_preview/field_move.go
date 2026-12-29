@@ -66,6 +66,27 @@ func (f *fieldSession) walkLeader(dt float64) {
 	}
 }
 
+func (f *fieldSession) orderFormation(shape string) {
+	if shape == "spread" && f.Progress.Size > 1 {
+		for i := range f.Foes {
+			e := &f.Foes[i]
+			if !liveBlast(e) || f.blastPatrol(e).crowdPower(e.Cast) <= 0 {
+				continue
+			}
+			if f.impactCount(point{e.AOEX, e.AOEZ}, e.Radius) > 1 {
+				f.Cooldowns["spread"] = max(f.Cooldowns["spread"], e.Remaining)
+			}
+		}
+	} else {
+		delete(f.Cooldowns, "spread")
+	}
+	if f.Formation != shape || f.Cooldowns["spread"] > 0 {
+		f.Formation = shape
+		f.lastPatrolInput = f.Elapsed
+		f.dirty = true
+	}
+}
+
 func (f *fieldSession) move(dt float64) {
 	f.escort(dt)
 	f.lockTick(dt)
@@ -109,6 +130,7 @@ func (f *fieldSession) move(dt float64) {
 		forward = entries[0].sub(next).mul(1 / next.dist(entries[0]))
 	}
 	side := f.wings(forward)
+	spread := f.Formation == "spread" && f.Cooldowns["spread"] > 0
 	for j := 1; j < f.Progress.Size; j++ {
 		i := (f.Leader + j) % f.Progress.Size
 		step := dt * f.moveSpeed(i)
@@ -129,7 +151,7 @@ func (f *fieldSession) move(dt float64) {
 			continue
 		}
 		_, plan := f.plan(i)
-		f.Members[i] = f.mobileStep(i, j, wing, step, focus, plan.Evade)
+		f.Members[i] = f.mobileStep(i, j, wing, step, focus, plan.Evade || spread)
 	}
 }
 

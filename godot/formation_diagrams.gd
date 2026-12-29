@@ -9,7 +9,7 @@ const NEXT := {"wedge": "column", "column": "spread", "spread": "wedge"}
 const ADVICE := {
 	"wedge": "Stay close for support.",
 	"column": "Follow single file through narrow paths.",
-	"spread": "Fan out. Orders control dodging."
+	"spread": "Use during a spread warning."
 }
 static var cache := {}
 

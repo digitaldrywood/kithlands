@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Spread during an incoming blast
+
+Both the [Party orders button](proofs/expedition-spread-o6St0MvQ/spread.webp) and Shift+F moved Rook and Mira out of the east sluice stain in a headless browser replay. The tank stayed under player control. TestEarnedInkOrder issued Spread with 0.8 seconds left. One hero was hit instead of three. TestInkCloudSpread also checks held posts, reissuing an order and cancellation. These runs used 871146ef2’s personal recovery delay. Firing Spread before the cast selects a formation without granting permanent evasion.
+
 ## December 29 · Tav’s float · Bell Chamber
 
 After The Sound of Tin, [take a hollow offering to Tav](proofs/expedition-tav-ZIYPZxxQ/float.webp). Trim it, try the basin and correct a bad cut. The Wick Thief decision gives a forecast or wax drag on Vale second bites. It costs no coins and pays no XP. Two fresh Sol routes reached a second bite in 167.4 and 174.6 simulated seconds. Brin recruiting Sol took 289.2 seconds. TestTavFloat, TestTavLegacy, TestTavDrag, Assay returns, Fishing lesson and Fry safety passed.

@@ -1021,10 +1021,8 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	if c.Order != nil {
 		f.command(*c.Order)
 	}
-	if f.Formation != c.Formation && (c.Formation == "wedge" || c.Formation == "column" || c.Formation == "spread") {
-		f.lastPatrolInput = f.Elapsed
-		f.Formation = c.Formation
-		f.dirty = true
+	if c.Formation == "wedge" || c.Formation == "column" || c.Formation == "spread" {
+		f.orderFormation(c.Formation)
 	}
 	if request, ok := strings.CutPrefix(c.Action, "mount:"); ok {
 		f.mountAction(request)

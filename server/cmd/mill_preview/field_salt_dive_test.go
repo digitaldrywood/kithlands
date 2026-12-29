@@ -337,6 +337,43 @@ func TestInkCloudSpread(t *testing.T) {
 	mark := point{e.AOEX, e.AOEZ}
 	f.Members = [3]point{mark, mark, mark}
 	f.Mana = [3]float64{100, 100, 10}
+	for _, mode := range []string{"order", "repeat", "hold", "cancel", "late order"} {
+		t.Run(mode, func(t *testing.T) {
+			b := reloadOrders(t, f)
+			if mode == "repeat" {
+				b.Formation = "spread"
+			}
+			if mode == "hold" {
+				b.command(fieldOrder{Hero: b.Lineup[striker], Mode: "hold"})
+			}
+			if mode == "late order" {
+				b.Foes[i].Remaining = combatStep
+			}
+			pulse(b, fieldCommand{Formation: "spread"})
+			if mode == "cancel" {
+				pulse(b, fieldCommand{Formation: "wedge"})
+			}
+			if mode == "order" {
+				b = reloadOrders(t, b)
+			}
+			a := &b.Foes[i]
+			for liveBlast(a) {
+				b.move(combatStep)
+				b.tickCooldowns(combatStep)
+				b.advanceFoe(i, combatStep)
+			}
+			want := 1
+			switch mode {
+			case "cancel", "late order":
+				want = 3
+			case "hold":
+				want = 2
+			}
+			if count := b.impactCount(mark, e.Radius); count != want || b.anchor() != mark || b.Cooldowns["spread"] > 1e-6 {
+				t.Fatal(mode, count, want, b.Members, b.Cooldowns["spread"])
+			}
+		})
+	}
 	outside := mark.add(point{X: e.Radius + 1})
 	for _, mode := range []string{"stack", "spread", "guard", "interrupt", "late"} {
 		t.Run(mode, func(t *testing.T) {
@@ -371,6 +408,40 @@ func TestInkCloudSpread(t *testing.T) {
 			b.advanceFoe(i, a.Remaining+combatStep)
 			if b.Mana != want {
 				t.Fatalf("%s applied %v want %v", mode, b.Mana, want)
+			}
+		})
+	}
+}
+
+func TestEarnedInkOrder(t *testing.T) {
+	path := os.Getenv("KITHLANDS_INK_CAST")
+	if path == "" {
+		t.Skip("set KITHLANDS_INK_CAST to an earned trio save mid-warning with passive companions")
+	}
+	for _, shape := range []string{"column", "spread"} {
+		t.Run(shape, func(t *testing.T) {
+			g := testGame(t)
+			g.chooseFounder = true
+			f, err := g.newField(fieldShared, restSaveCopy(t, path))
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.step(fieldCommand{Init: true}, time.Unix(1, 0))
+			e := f.foe("dive_spill")
+			if e == nil || !liveBlast(e) || f.Progress.Size != 3 {
+				t.Fatal("expected a live Ink cloud on a trio")
+			}
+			mark, radius := point{e.AOEX, e.AOEZ}, e.Radius
+			if f.impactCount(mark, radius) != 3 {
+				t.Fatal("expected all three heroes inside the cloud")
+			}
+			waitFor(t, f, func() bool { return e.Remaining <= .8 })
+			pulse(f, fieldCommand{Formation: shape})
+			waitFor(t, f, func() bool { return !liveBlast(e) })
+			caught := f.impactCount(mark, radius)
+			t.Logf("%s hit %d HP %v mana %.1f", shape, caught, f.Progress.HP, f.Mana)
+			if (shape == "spread" && caught != 1) || (shape == "column" && caught != 3) {
+				t.Fatal("unexpected exposure", f.Members)
 			}
 		})
 	}
