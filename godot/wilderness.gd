@@ -23,6 +23,7 @@ var _stations: Script:
 var station_meshes := {}
 var canvas_litters := {}
 var sight_flags := {}
+var bellows: Array[Dictionary] = []
 var pressure_plates: Array[Dictionary] = []
 var picker_tree := Vector3.ZERO
 var picker_brake := Vector3.ZERO
@@ -732,6 +733,8 @@ func _sync() -> void:
 	_shelf.mail(self, _progress.get("post", {}))
 	_shelf.refresh(int(_progress.get("shelf_light", 0)), int(_progress.get("shelf_trade", 0)), int(_progress.get("shelf_shares", 0)), int(_progress.get("shelf_launch", 0)), int(_progress.get("shelf_pump", 0)))
 	_wood.refresh(_progress.get("wood", {}))
+	if _progress.has("lamps") or bellows:
+		_stations.PIERS.choir.bellows(self, _progress.get("lamps", {}))
 	_stations.PIERS.choir.refresh(self, _progress.get("cistern", {}))
 	_handline.refresh(_progress.get("handline", {}))
 	if _progress.has("sow_pressure") or pressure_plates:

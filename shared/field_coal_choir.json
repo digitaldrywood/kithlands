@@ -51,7 +51,10 @@
    "opener":{"name":"Chain sweep","warning":"Step clear or interrupt. Blocking lets him throw the hook.","windup":2.4,"radius":3.45,"reach":8,"impact":14,"followOnBlock":true,"recovery":2,"cue":"bolt","nextAttack":1.85},
    "followUp":{"name":"Barbed hook","warning":"Dodge or guard the hook to avoid a wound.","windup":2.2,"radius":3.8,"impact":8,"woundOnHit":true}},
   {"id":"choir_keeper","kind":"goblin","name":"Orr, the last stoker","level":20,"x":0,"z":1317,"to_x":0,"to_z":1316,"bonusHP":2020,"livery":"ff8226",
-   "opener":{"name":"Quenching bell","warning":"Split before the bell shakes the floor.","windup":2.64,"radius":3.2,"reach":7,"impact":15,"recovery":2.15}}
+   "opener":{"name":"Quenching bell","warning":"Split before the bell shakes the floor.","windup":2.64,"radius":3.2,"reach":7,"impact":15,"recovery":2.15}},
+  {"id":"choir_leech","kind":"slime","name":"Cinder leech","level":18,"x":4,"z":1257,"to_x":4,"to_z":1257,"bonusHP":300,"livery":"d76134",
+   "opener":{"name":"Bellows bite","warning":"Step clear or interrupt. A block still shakes soot loose.","windup":2.2,"radius":3.5,"reach":8,"impact":13,"followOnBlock":true,"recovery":1.1,"nextAttack":1.8},
+   "followUp":{"name":"Hot soot","warning":"Leave the soot or guard against a wound.","windup":2.2,"radius":4.8,"impact":10,"woundOnHit":true}}
  ],
  "phases":[
   {"name":"Hammer stroke","release":"howl","levy":{"aim":"threat","warning":"Step clear. Each party member caught repairs Orr’s armour."},"threshold":100,"power":8,"impact":13,"frequency":3,"radius":3.21,"interval":1.96,"windup":2.4,"woundOnHit":true},
@@ -96,6 +99,26 @@
   "ready":"West trough · Cloth fitted. Step clear of Condense to avoid the blast.",
   "spent":"Cloth spent · Poison stopped"
  },
+ "lamps":{
+  "blue":{"x":-9,"z":1248},"red":{"x":9,"z":1248},"radius":2.1,"cross":8,"back":5,"extra":12,"brake":0.7,
+  "prompt":"Ask Pell’s crew about the cold lamps at the draught gauge south of the bench.",
+  "risk":"Pell • A leech has clogged the grille. Send my crew up and race across both footplates and back to blow it clear. I’ll rig the cage weight to hold the low valve %d seconds longer. Or whistle us down. Fight the level 18 leech while we clear the grille and we’ll fit better brakes to the wagon.",
+  "evacuate":"Send them up and work the bellows",
+  "whistle":"Whistle and fight the leech",
+  "stop":"Release the bellows and choose again",
+  "run":"The first plate starts the clock. You have %d seconds to cross to the other plate and then %d seconds to get back here.",
+  "plates":["Blue footplate","Red footplate"],
+  "first":["Step on blue to the northwest. Then cross to red within %d s.","Step on red to the northeast. Then cross to blue within %d s."],
+  "second":["Cross west to the blue footplate.","Cross east to the red footplate."],
+  "return":"Get back to the draught gauge before pressure drops.",
+  "retry":"The bellows lost pressure. Try again at the draught gauge or whistle for the crew.",
+  "hold":"Defend the crew at the gauge. Kill the cinder leech.",
+  "lost":"The crew got clear. Regroup at the draught gauge to try again or send them up.",
+  "clear":"The grille rattles open. Test the lamp at the draught gauge.",
+  "retest":"Check the flame again at the draught gauge.",
+  "receipt":["I counted them myself when the cage came up. Every last one. Pell’s rigged the cage weight on the low valve for you.","My brother’s crew heard the whistle. They stayed on to fit fresh brake blocks to the roof wagon."],
+  "valve":"The cage weight buys you the extra time.","fitted":"Pell’s crew fitted fresh blocks. The cart can stop farther from the stripe on either track."
+ },
  "hood":{
   "lead":"Tova’s holding the air hood open just west of the gauge. Free her hands and she’ll work one valve for you.",
   "offer":"Check Tova’s hood first",
@@ -118,7 +141,7 @@
   "standby":"Tova’s waiting by the foot valve. Restore the feed to give her the signal.",
   "cancel":"Call Tova back for the bridge",
   "opened":"Tova opened the valve and brought you %s. Bleed the pipe on Bellows Landing.",
-  "relay":"Name the low end for Tova to pin. You’ll have 38 seconds to reach the high valve. Or compare the notes and run both yourself.",
+  "relay":"Name the low end for Tova to pin. You’ll have %d seconds to reach the high valve. Or compare the notes and run both yourself.",
   "signal":["Send Tova west","Send Tova east"],
   "wrong":"That’s the high end. Call out the low one first.",
   "waiting":"Tova has the low valve pinned.",
@@ -139,7 +162,7 @@
  },
  "danger":"The pitch follows whoever has the most mana. A clean dodge on the last roar breaks the fire drum.","heal":"Orr repairs %d armour.","crack":"Orr loses %d health to a broken drum.",
  "jobs":[
-  {"quest":{"id":"coal_breath","level":18,"name":"Which way the flame leans","npc":"coal_beryl","xp":585,"gold":28,"icon":"gem",
+  {"quest":{"id":"coal_breath","level":18,"name":"Two cold lamps","npc":"coal_beryl","xp":585,"gold":28,"icon":"gem",
     "description":"Beryl • My brother Pell went down to mend the Choir. He’s sent a lamp up twice, both times cold. Take the cage beside the threshold. If his lamp dies at the mouth we need to get the crew out.",
     "readyLine":"You saw a steady flame? Good. If that draught holds we can spare some hands to fix the roof.",
     "returnNote":"Ride up and report to Beryl by Tuning House.","benefit":"Open the Choir’s lower platform and trace the lost supply."},
@@ -158,7 +181,7 @@
      {"site":"toll_pier_choir_sump","task":"Restore the drenching trough west of the Kiln Mouth. Interrupt Condense or step clear of the poisonous steam.","line":"The clay trough is white hot. A second basin lies underneath it.","choices":["Fill the lower basin","Flood the trough"],"retry":"Give the clay time to cool."},
      {"site":"toll_pier_choir_west","task":"Open the west foot valve south of the trough.","line":"Water catches each drop of falling glass.","choices":["Pin the lever"]}]},
   {"quest":{"id":"coal_interval","level":19,"name":"A walking chord","npc":"choir_pell","xp":675,"gold":31,"icon":"gem",
-    "description":"Pell • The valve on the low pipe springs back in thirty-eight seconds. Walk the bridge first if you like. When you’re ready, take the low note, then the high one before the low one fades.",
+    "description":"Pell • The valve on the low pipe springs back in %d seconds. Walk the bridge first if you like. When you’re ready, take the low note, then the high one before the low one fades.",
     "readyLine":"That chord caught the ratchet. The old roof wagon can roll again.",
     "returnNote":"Bring the ringing brass key to Pell.","benefit":"Bring the bridge back into tune. You can retry the chord for free."},
     "steps":[

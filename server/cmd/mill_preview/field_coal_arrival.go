@@ -20,6 +20,7 @@ const (
 	coalHunt   = "coal:hunt"
 	coalSide   = "coal:side"
 	coalEmber  = "coal:ember"
+	coalClose  = "brake:"
 	coalFirst  = "coal:first"
 )
 
@@ -41,10 +42,10 @@ type coalArrival struct {
 		fieldRect
 		Name string
 	}
-	Jobs                                                 []coalJob
-	Writ, Winds, First, Gifts                            []string
-	Passage, Leave, Out, Back, Starter, Countdown, Prize string
-	Seconds                                              int
+	Jobs                                                        []coalJob
+	Writ, Winds, First, Gifts                                   []string
+	Passage, Leave, Out, Back, Starter, Countdown, Carry, Prize string
+	Seconds                                                     int
 }
 
 type coalJob struct {
@@ -62,7 +63,7 @@ func (f *fieldSession) initCoalArrival(dir string) error {
 	if err = json.Unmarshal(b, d); err != nil {
 		return err
 	}
-	if d.Coal.Name == "" || len(d.Jobs) != 3 || len(d.Writ) != 3 || len(d.Winds) != 2 || len(d.First) != 2 || len(d.Gifts) != 2 || d.Passage == "" || d.Leave == "" || d.Out == "" || d.Back == "" || d.Starter == "" || d.Countdown == "" || d.Seconds <= 0 {
+	if d.Coal.Name == "" || len(d.Jobs) != 3 || len(d.Writ) != 3 || len(d.Winds) != 2 || len(d.First) != 2 || len(d.Gifts) != 2 || d.Passage == "" || d.Leave == "" || d.Out == "" || d.Back == "" || d.Starter == "" || !strings.HasPrefix(d.Countdown, "%d") || strings.Count(d.Countdown, "%s") != 1 || d.Carry == "" || d.Seconds <= 0 {
 		return fmt.Errorf("missing orchard terms")
 	}
 	r := d.Picker
@@ -271,6 +272,22 @@ func (f *fieldSession) coalRemaining() int {
 	return max(0, (f.Marks[coalEmber]-int(math.Round(f.Elapsed*1000))+999)/1000)
 }
 
+func (f *fieldSession) readingCoalBrake() bool {
+	if f.coalRemaining() == 0 || f.Marks[coalPicker] == 1 {
+		return false
+	}
+	i, n := f.coalCurrent()
+	if i != 2 || n != 1 {
+		return false
+	}
+	j := &f.secondToll.coal.Jobs[i]
+	site := j.Steps[n].Site
+	if f.Marks[coalSide] == 2 {
+		site = j.Alternate.Site
+	}
+	return f.detourHost == site && f.near(f.place(site)) && !f.inBattle()
+}
+
 func (f *fieldSession) coalStep(i, n int) riverStep {
 	d := &f.secondToll.coal
 	j := d.Jobs[i]
@@ -296,10 +313,10 @@ func (f *fieldSession) coalStep(i, n int) riverStep {
 				s.Task, s.Line = r.Late, r.Late
 				s.Choices = j.Steps[1].Choices
 			case f.Marks[coalPicker] == 2:
-				s.Task, s.Line = fmt.Sprintf(d.Countdown, r.Back, f.coalRemaining()), r.Thanks
+				s.Task, s.Line = fmt.Sprintf(d.Countdown, f.coalRemaining(), r.Back), r.Thanks
 				s.Choices = []string{r.Claim}
 			default:
-				s.Task, s.Line = fmt.Sprintf(d.Countdown, r.Hunt, f.coalRemaining()), r.Hunt
+				s.Task, s.Line = fmt.Sprintf(d.Countdown, f.coalRemaining(), r.Hunt), r.Hunt
 			}
 		} else if n == 1 {
 			if f.coalRemaining() == 0 {
@@ -312,7 +329,7 @@ func (f *fieldSession) coalStep(i, n int) riverStep {
 					s.Line = fmt.Sprintf(d.Picker.Offer, d.Picker.Seconds)
 					s.Choices = append(slices.Clip(s.Choices), d.Picker.Accept)
 				}
-				s.Task = fmt.Sprintf(d.Countdown, s.Task, f.coalRemaining())
+				s.Task = fmt.Sprintf(d.Countdown, f.coalRemaining(), s.Task)
 			}
 		}
 	default:
@@ -433,6 +450,9 @@ func (f *fieldSession) coalCard(site fieldSite, c *councilCard, add func(string,
 		}
 	}
 	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
+	if i == 2 && f.readingCoalBrake() {
+		c.Dismiss = coalClose + site.ID
+	}
 	if f.Marks["retry:"+s.Site] > 0 && s.Retry != "" {
 		c.Question = s.Retry
 	}
@@ -523,11 +543,13 @@ func (f *fieldSession) coalReply(site, verb string) {
 		}
 		f.Marks[coalSide] = k + 1
 		f.Marks[coalEmber] = int(math.Round(f.Elapsed*1000)) + d.Seconds*1000
-		if n == 1 {
+		if n == 0 {
+			f.questItem(q.Event, 1)
+		} else {
 			f.dirty = true
-			f.Progress.Message = f.coalStep(i, 1).Task
-			return
 		}
+		f.Progress.Message = d.Carry
+		return
 	case i == 2 && n == 1:
 		if site != s.Site || f.coalRemaining() == 0 && f.Marks[coalPicker] == 0 {
 			return
@@ -542,7 +564,7 @@ func (f *fieldSession) coalReply(site, verb string) {
 			}
 			f.questItem(coalPicker, 1)
 			f.Marks[coalEmber] = int(math.Round(f.Elapsed*1000)) + d.Picker.Seconds*1000
-			f.Progress.Message = f.coalStep(i, n).Task
+			f.Progress.Message = d.Picker.Hunt
 			return
 		}
 		count := 1

@@ -58,6 +58,18 @@ func (f *fieldSession) wideShoe() bool {
 	return f.Marks[cartShoe] > 0 || f.Marks[coalTool] == f.Marks[choirRoof] && f.Marks[coalTool] > 0
 }
 
+func (f *fieldSession) brakeBand() float64 {
+	d := &f.secondToll.coal.Choir
+	band := d.Trolley.Band
+	if f.wideShoe() {
+		band = d.Trolley.Wide
+	}
+	if f.Marks[lampCrew] == crewBelow {
+		band += d.Lamps.Brake
+	}
+	return band
+}
+
 func (f *fieldSession) slateView() *cartView {
 	phase := f.Marks[cartPhase]
 	if phase < cartReady || phase > cartDocked || !f.inChoir(f.anchor()) {
@@ -65,10 +77,7 @@ func (f *fieldSession) slateView() *cartView {
 	}
 	d := &f.secondToll.coal.Choir.Trolley
 	sign := float64(2*f.shoalIndex(choirRoof) - 1)
-	band := d.Band
-	if f.wideShoe() {
-		band = d.Wide
-	}
+	band := f.brakeBand()
 	x := float64(f.Marks[cartTravel]) / 1000
 	if phase == cartCoasting {
 		t := min(1.0, float64(f.Marks[cartTime])/(1000*d.Coast))
@@ -89,6 +98,9 @@ func (f *fieldSession) slateStep(s riverStep) riverStep {
 		}
 		s.Site, s.Task, s.Line = cartStart, d.Start, d.Instructions
 		s.Choices = []string{d.Pull[k]}
+		if f.Marks[lampCrew] == crewBelow {
+			s.Line += " " + f.secondToll.coal.Choir.Lamps.Fitted
+		}
 		if f.Marks[cartShoe] == cartRecovered {
 			s.Line += " " + d.Signal.Recovered
 		} else if f.Marks[coalTool] == k+1 {
@@ -126,10 +138,7 @@ func (f *fieldSession) pullSlate(before point, dt float64) {
 	d := &f.secondToll.coal.Choir.Trolley
 	pos := f.anchor()
 	along := pos.X * float64(2*f.shoalIndex(choirRoof)-1)
-	band := d.Band
-	if f.wideShoe() {
-		band = d.Wide
-	}
+	band := f.brakeBand()
 	switch {
 	case f.departed() || pos.dist(before) > 1 || math.Abs(pos.Z-f.place(cartStart).Z) > d.Lane || along < -d.Lane:
 		f.Marks[cartPhase] = cartReady

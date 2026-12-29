@@ -28,7 +28,7 @@ func (j *roadJourney) record(c *campaign, r *roadRoles) {
 	e := c.pressure
 	b := &j.route
 	switch e.id {
-	case lightCaptain, coalClock, flockWolf, cinderback, pitchLarva, sowBoss, choirKeeper:
+	case lightCaptain, coalClock, flockWolf, cinderback, pitchLarva, sowBoss, choirKeeper, lampLeech:
 		b = &j.optional
 	}
 	if b.count == 0 {

@@ -27,6 +27,31 @@ static func _indicator(land, at: Vector3, thickness: float) -> MeshInstance3D:
 	return rim
 
 
+static func bellows(land, state: Dictionary) -> void:
+	if state.is_empty() or int(state.phase) > 4:
+		for part in land.bellows:
+			part.base.queue_free()
+		land.bellows.clear()
+		return
+	if land.bellows.is_empty():
+		for side in ["blue", "red"]:
+			var at: Dictionary = state[side]
+			var point := Vector3(at.x, 0., at.z)
+			point.y = land.footing.height(point)
+			var part := preload("res://wild_soundings.gd").plate(land, side == "red", false)
+			part.base.position = point
+			part.height = point.y
+			part.base.scale = Vector3(state.radius, 1., state.radius)
+			land.bellows.append(part)
+	for i in 2:
+		var item: Dictionary = land.bellows[i]
+		var active := int(state.plate) == i + 1
+		var down := int(state.phase) == 4 or (int(state.phase) == 3 and not active)
+		item.base.position.y = item.height - (.09 if down else 0.)
+		var color := Color("58ceff") if i == 0 else Color("ff543b")
+		item.rim.albedo_color = Color("89e3a0") if down else (color if active else color.darkened(.54))
+
+
 static func refresh(land, state: Dictionary) -> void:
 	for ladder in land.cistern_ladders:
 		if is_instance_valid(ladder):

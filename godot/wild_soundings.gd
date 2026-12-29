@@ -81,7 +81,7 @@ static func place(land, site: Dictionary) -> void:
 	Salt.add(land, c, at)
 
 
-static func _plate(land, hot: bool) -> Dictionary:
+static func plate(land, hot: bool, steam := true) -> Dictionary:
 	var c := Carving.new("blowoff" if hot else "cold_cap")
 	c.beam(Vector3.ZERO, Vector3.UP * .085, 1., IRON, 1., 32)
 	c.beam(Vector3.UP * .084, Vector3.UP * .106, .94, BRASS, .93, 32)
@@ -107,7 +107,7 @@ static func _plate(land, hot: bool) -> Dictionary:
 	rim.material_override = metal
 	plate.add_child(rim)
 	var jet: CPUParticles3D
-	if hot:
+	if hot and steam:
 		jet = preload("res://ash_nursery.gd").steam(plate)
 		jet.position.y = .25
 	return {"base": plate, "rim": metal, "jet": jet}
@@ -124,7 +124,7 @@ static func pressure(land, state: Dictionary) -> void:
 		for side in 2:
 			var hot := side == 1
 			if fresh:
-				var part := _plate(land, hot)
+				var part := plate(land, hot)
 				var at: Dictionary = state.hot[i] if hot else state.safe[i]
 				var point := Vector3(at.x, 0., at.z)
 				point.y = land.footing.height(point)

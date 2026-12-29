@@ -96,6 +96,10 @@ func pilotChoirWithDraw(p *pilgrimage, dir string, valve int, boss bool, shift i
 			if shift != 0 && i == 0 && n == 1 {
 				pilotHood(p, dir, q, s.Site)
 			}
+			if i == 0 && n == 1 && c.f.Marks[lampPhase] == lampChoice {
+				pilotLamps(p, dir, boss, nil)
+				s = c.f.choirStep(i, n)
+			}
 			if shift == i && i > 0 && n == 0 {
 				pilotTovaCall(p, dir, i, q, s)
 				continue

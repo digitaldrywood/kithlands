@@ -145,6 +145,13 @@ func TestCoalArrival(t *testing.T) {
 	}
 }
 
+func checkCoalClock(t *testing.T, f *fieldSession, task string, seconds int) {
+	t.Helper()
+	if got, want := f.coalStep(2, 1).Task, fmt.Sprintf("%d s left · %s", seconds, task); got != want {
+		t.Fatalf("tracked objective %q, want %q", got, want)
+	}
+}
+
 func TestCoalEmber(t *testing.T) {
 	f := fresh(t)
 	f.openSchool()
@@ -166,21 +173,98 @@ func TestCoalEmber(t *testing.T) {
 		f.reply("reply:toll:" + site + ":" + key)
 	}
 	act(j.Steps[0].Site, "0:0")
-	if f.coalRemaining() != d.Seconds {
-		t.Fatalf("bad initial clock %d", f.coalRemaining())
+	if f.Progress.Message != d.Carry {
+		t.Fatal("missing road guidance", f.Progress.Message)
 	}
-	f.Elapsed += float64(d.Seconds)
+	checkCoalClock(t, f, j.Steps[1].Task, d.Seconds)
+	f.Elapsed += 7
+	checkCoalClock(t, f, j.Steps[1].Task, d.Seconds-7)
+	f.Elapsed += float64(d.Seconds - 7)
 	f = reloadOrders(t, f)
 	act(j.Steps[1].Site, "1:0")
 	if f.progress(j.Quest) != 1 || f.Marks[coalFirst] != 0 || f.coalStep(2, 1).Site != j.Steps[0].Site {
 		t.Fatal("cold ember credited")
 	}
 	act(j.Steps[0].Site, "1:1")
+	if f.Progress.Message != d.Carry {
+		t.Fatal("missing retry guidance", f.Progress.Message)
+	}
+	checkCoalClock(t, f, j.Alternate.Task, d.Seconds)
 	old := f.count(d.Gifts[1])
 	act(j.Alternate.Site, "1:0")
 	f.reply("reply:toll:" + j.Alternate.Site + ":1:0")
 	if f.progress(j.Quest) != 2 || f.Marks[coalFirst] != 2 || f.count(d.Gifts[1]) != old+1 {
 		t.Fatal("wrong replacement ember")
+	}
+}
+
+func TestCoalBrakeReading(t *testing.T) {
+	for _, side := range []int{0, 1} {
+		t.Run([]string{"roots", "kiln"}[side], func(t *testing.T) {
+			f := fresh(t)
+			f.openSchool()
+			f.awardXP(f.rules.Levels[14] - f.Progress.XP)
+			f.rest(&f.Progress)
+			d := f.secondToll.coal
+			j := d.Jobs[2]
+			for _, id := range []string{diveFinal, "coal_wind", "coal_flue"} {
+				f.questItem("done:"+id, 1)
+			}
+			f.questItem("accepted:"+j.Quest.ID, 1)
+			cradle := j.Steps[0].Site
+			f.warp(f.place(cradle).point)
+			use(t, f, cradle)
+			f.reply(fmt.Sprintf("reply:toll:%s:0:%d", cradle, side))
+			tick := func(seconds int) {
+				for range seconds * 60 {
+					f.fight(1. / 60)
+				}
+			}
+			tick(5)
+			brake := f.coalStep(2, 1).Site
+			f.warp(f.place(brake).point)
+			read := func(want int) *councilCard {
+				t.Helper()
+				use(t, f, brake)
+				c := f.conversation()
+				if c == nil || c.Dismiss == "" {
+					t.Fatal("missing brake dialogue")
+				}
+				tick(d.Seconds + 2)
+				if f.coalRemaining() != want {
+					t.Fatalf("reading changed remaining time to %d, want %d", f.coalRemaining(), want)
+				}
+				return c
+			}
+			card := read(d.Seconds - 5)
+			f.reply("reply:" + card.Dismiss)
+			tick(3)
+			read(d.Seconds - 8)
+			f = reloadOrders(t, f)
+			tick(1)
+			card = read(d.Seconds - 9)
+			if side == 1 {
+				f.reply("reply:" + card.Replies[0].ID)
+				if f.progress(j.Quest) != 2 || f.coalRemaining() != 0 {
+					t.Fatal("kiln stayed open")
+				}
+				return
+			}
+			f.reply("reply:" + card.Replies[1].ID)
+			use(t, f, brake)
+			tick(3)
+			if f.coalRemaining() != d.Picker.Seconds-3 {
+				t.Fatal("reopening the brake banked time during the hunt")
+			}
+			f.coalDrop(f.foe(coalHound), &lootPile{})
+			card = read(d.Picker.Seconds - 3)
+			f.reply("reply:" + card.Dismiss)
+			tick(d.Picker.Seconds)
+			f.reply("reply:" + card.Replies[0].ID)
+			if f.progress(j.Quest) != 1 || f.coalRemaining() != 0 {
+				t.Fatal("stale rescue claim after expiry")
+			}
+		})
 	}
 }
 
@@ -215,8 +299,12 @@ func TestCoalPicker(t *testing.T) {
 				if f.Marks[coalPicker] != 1 || f.coalRemaining() != d.Picker.Seconds || f.progress(j.Quest) != 1 {
 					t.Fatal("missing rescue choice", f.Marks[coalPicker], f.coalRemaining(), f.progress(j.Quest), f.Progress.Message)
 				}
+				if f.Progress.Message != d.Picker.Hunt {
+					t.Fatal("missing rescue guidance", f.Progress.Message)
+				}
 				f = reloadOrders(t, f)
 				f.Elapsed += 3
+				checkCoalClock(t, f, d.Picker.Hunt, d.Picker.Seconds-3)
 				deadline := f.Marks[coalEmber]
 				act(root, "1:1")
 				if f.Marks[coalEmber] != deadline || f.progress(j.Quest) != 1 {
@@ -231,6 +319,9 @@ func TestCoalPicker(t *testing.T) {
 						t.Fatal("wrong kill")
 					}
 					f.coalDrop(f.foe(coalHound), &lootPile{})
+					if mode != "late" {
+						checkCoalClock(t, f, d.Picker.Back, d.Picker.Seconds-3)
+					}
 					if mode == "late return" {
 						f.Elapsed += float64(d.Picker.Seconds)
 					}

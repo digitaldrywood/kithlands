@@ -39,15 +39,15 @@
  "writ":["The assayer has paid your fare out of the night crew’s purse.","The weight of Jessa’s printed pages buys a seat on the empty wagon.","The sealed ledger bears the divers’ mark. Their wagon stops at the Tip Yard."],
  "winds":["The tail streams west toward the pear rows. Follow the tail to catch the ash.","The tail streams east toward the glass bins. Follow the tail to catch the ash."],
  "seconds":28,"starter":"The ember went cold. Return to the cradle for another. No charge.",
- "countdown":"%s · %d s left","prize":"iron",
+ "countdown":"%d s left · %s","carry":"Go 7 m south to the lower road, then turn.","prize":"iron",
  "first":["The first line holds around the pear roots. The growers lend you a meal for the next shift.","The first line holds around the kiln. The glassmakers send a sage compress for a medic with First Aid 75."],
  "gifts":["brook_skewer","sage_wrap"],
  "picker":{
   "seconds":50,
   "offer":"A picker’s up a tree at the cinder comb, with the pit hound snapping at his boots. I can bank the coal for %d seconds. Kill the hound and get back for an extra trout skewer. Too late? You can still light the ditch.",
   "accept":"Rescue the picker · +1 skewer",
-  "hunt":"Kill the pit hound north of the root brake. Dodge its rush.",
-  "back":"Bring the picker back to the root brake.",
+  "hunt":"Kill the pit hound NW. Dodge its rush.",
+  "back":"Return to the root brake.",
   "late":"The rescue window closed. Light the root brake.",
   "leave":"Finish without the bonus",
   "claim":"Collect both skewers",
@@ -77,7 +77,7 @@
     "returnNote":"Report the burn line to Jori at the Tip Yard.","benefit":"Protect the western roots or the eastern kiln first. Cold embers are free to replace."},
    "steps":[
     {"site":"toll_pier_coal_brazier","task":"Choose a side at Burner’s Cross south of the swallow.","line":"The western ditch guards the pear roots. The eastern ditch guards the kiln. Take a live ember when ready, then carry it along the lower road within 28 seconds.","choices":["West · save roots","East · save kiln"]},
-    {"site":"toll_pier_coal_roots","task":"Carry the ember west along the lower road to the root brake.","line":"A channel runs across the line of lime. The clay cup fits the iron socket.","choices":["Wake the root brake"]}],
-   "alternate":{"site":"toll_pier_coal_kiln","task":"Carry the ember east along the lower road to the kiln brake.","line":"The lime is damp. The iron socket is still warm.","choices":["Wake the kiln brake"]}}
+    {"site":"toll_pier_coal_roots","task":"Lower road west to the root brake.","line":"A channel runs across the line of lime. The clay cup fits the iron socket.","choices":["Wake the root brake"]}],
+   "alternate":{"site":"toll_pier_coal_kiln","task":"Lower road east to the kiln brake.","line":"The lime is damp. The iron socket is still warm.","choices":["Wake the kiln brake"]}}
  ]
 }

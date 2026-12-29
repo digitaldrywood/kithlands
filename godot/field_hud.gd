@@ -2419,6 +2419,25 @@ func _paint_overlay() -> void:
 	canvas = overlay
 	if separate_tutorial and steps.visible:
 		overlay_areas.append(steps.get_rect())
+	var lamps: Dictionary = info.get("lamps", {})
+	if not bag_open and not info.cast and not info.combat and not lamps.is_empty():
+		var cue: String = lamps.cue
+		var duration := float(lamps.get("duration", 0.))
+		var remaining := float(lamps.get("seconds", 0.))
+		if duration > 0.:
+			cue += "   %.1f s" % remaining
+		var rect := _cast_rect(cue)
+		var lines := _lines(cue, rect.size.x - 12., 15)
+		if lines[1]:
+			rect.size.y += 18.
+			rect.position.y -= 18.
+		_box(rect)
+		overlay_areas.append(rect)
+		if duration > 0.:
+			_bar(rect.grow(-3.), remaining, duration, Color("ab4925") if remaining <= 2. else Color("216578"))
+		for i in lines.size():
+			if lines[i]:
+				_text(Rect2(rect.position + Vector2(6, 2 + 18 * i), Vector2(rect.size.x - 12., 20.)), lines[i], 15, GOLD)
 	var launch: Dictionary = info.get("launch", {})
 	if not bag_open and not info.cast and not info.combat and launch.get("boating"):
 		_launch_gauge(launch)

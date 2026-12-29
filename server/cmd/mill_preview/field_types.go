@@ -496,6 +496,7 @@ type fieldFrame struct {
 	ThrushSerial   int              `json:"thrush_serial,omitempty"`
 	TrialXP        *trialXPReport   `json:"trial_xp,omitempty"`
 	HospiceRoof    int              `json:"hospice_roof,omitempty"`
+	Lamps          *lampView        `json:"lamps,omitempty"`
 	ChoirCart      *cartView        `json:"choir_cart,omitempty"`
 	ChoirWicks     *[2]int          `json:"choir_wicks,omitempty"`
 	ShoalLitter    string           `json:"shoal_litter,omitempty"`

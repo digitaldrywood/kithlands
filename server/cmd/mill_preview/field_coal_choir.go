@@ -31,6 +31,7 @@ type coalChoir struct {
 	Lens     struct{ Item, Lead, Saved, Lost string }
 	cistern  *ashCistern
 	Hood     choirHood
+	Lamps    lampRule
 	Filter   steamFilter
 	Striker  struct {
 		Drain, Repair              int
@@ -153,6 +154,9 @@ func (f *fieldSession) checkChoir() error {
 	if err := d.Filter.check(f); err != nil {
 		return err
 	}
+	if err := d.Lamps.check(f); err != nil {
+		return err
+	}
 	if err := d.Hood.check(f); err != nil {
 		return err
 	}
@@ -220,6 +224,11 @@ func (f *fieldSession) choirDirection(q *journalEntry, pos point) bool {
 	q.Local = inside
 	switch {
 	case inside:
+		if q.ID == "coal_breath" {
+			if v := f.lampView(); v != nil && v.Plate != 0 {
+				q.Beacon = &fieldSite{ID: choirPrefix + "plate", Name: f.secondToll.coal.Choir.Lamps.Plates[v.Plate-1], Kind: "search", Prop: "quest", point: [2]point{v.Blue, v.Red}[v.Plate-1]}
+			}
+		}
 		if q.ID == "coal_roof" {
 			if cart := f.slateView(); cart != nil && (cart.Phase == cartRolling || cart.Phase == cartMissed) {
 				d := &f.secondToll.coal.Choir.Trolley
@@ -259,6 +268,9 @@ func (f *fieldSession) choirStep(i, n int) riverStep {
 	s := j.Steps[n]
 	switch i {
 	case 0:
+		if n == 1 && f.Marks[lampPhase] > 0 {
+			s.Task = f.lampCue()
+		}
 		if n == 1 && f.Marks[hoodHelp] == 0 {
 			s.Line += " " + d.Hood.Lead
 		}
@@ -300,7 +312,7 @@ func (f *fieldSession) choirStep(i, n int) riverStep {
 			s.Line += " " + d.Tune[tone]
 		}
 		if n == 0 && f.Marks[hoodHelp] == 1 {
-			s.Line += " " + d.Hood.Relay
+			s.Line += " " + fmt.Sprintf(d.Hood.Relay, f.chordSeconds())
 		}
 		if n == 2 && f.choirTime() > 0 {
 			if f.Marks[hoodHelp] == 3 {
@@ -334,10 +346,20 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 			continue
 		}
 		if i == 0 {
+			if crew := f.Marks[lampCrew]; crew == crewAbove || crew == crewBelow {
+				q.Coda = d.Lamps.Receipt[crew-1]
+				q.ReadyLine += " " + q.Coda
+			}
 			if f.Marks[hoodHelp] > 0 {
 				q.Benefit += " " + d.Hood.Balanced
 			} else if !f.done(q.ID) {
 				q.Description += " " + d.Hood.Lead
+			}
+		}
+		if i == 2 {
+			q.Description = fmt.Sprintf(q.Description, f.chordSeconds())
+			if f.Marks[lampCrew] == crewAbove {
+				q.Description += " " + d.Lamps.Valve
 			}
 		}
 		if i == 2 && f.Marks[leafBlank] == leafReed {
@@ -376,7 +398,7 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 		} else {
 			s := f.choirStep(i, n)
 			q.To, q.Objective = s.Site, s.Task
-			if i == 0 && n == 1 {
+			if i == 0 && n == 1 && !f.workingBellows() {
 				f.hoodGuide(&q)
 			}
 		}
@@ -421,7 +443,7 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 		}
 		return c
 	}
-	if f.cisternCard(site.ID, c, add) || f.hoodCard(site.ID, c, add) || f.filterCard(site.ID, c, add) {
+	if f.cisternCard(site.ID, c, add) || !f.workingBellows() && f.hoodCard(site.ID, c, add) || f.filterCard(site.ID, c, add) {
 		return c
 	}
 	i, n := f.choirCurrent(site.ID)
@@ -451,8 +473,15 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 		}
 		return c
 	}
-	for k, label := range s.Choices {
-		add(fmt.Sprintf("%d:%d", n, k), label)
+	if i == 0 && n == 1 && (f.Marks[lampPhase] == lampChoice || f.workingBellows()) {
+		f.lampCard(c, add)
+		if f.workingBellows() {
+			return c
+		}
+	} else {
+		for k, label := range s.Choices {
+			add(fmt.Sprintf("%d:%d", n, k), label)
+		}
 	}
 	switch {
 	case i == 0 && n == 1 && f.Marks[hoodHelp] == 0:
@@ -491,7 +520,9 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 		return
 	}
 	if strings.HasPrefix(verb, "hood:") {
-		f.hoodReply(site, verb)
+		if !f.workingBellows() {
+			f.hoodReply(site, verb)
+		}
 		return
 	}
 	if strings.HasPrefix(verb, "cistern:") {
@@ -510,7 +541,18 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 		k = 1
 	}
 	switch {
+	case i == 0 && n == 0:
+		if verb != "0:0" {
+			return
+		}
+		f.Marks[lampPhase] = lampChoice
+	case i == 0 && n == 1 && (f.Marks[lampPhase] == lampChoice || f.workingBellows()):
+		f.lampReply(verb)
+		return
+	case i == 0 && n == 1 && verb != "1:0" && verb != "1:1":
+		return
 	case i == 0 && n == 1 && k == s.Correct:
+		delete(f.Marks, lampPhase)
 		delete(f.Marks, hoodTest)
 	case i == 1 && n == 0 && verb == "assist:feed" && f.Marks[hoodHelp] == 1:
 		f.Marks[hoodStandby] = 1
@@ -535,7 +577,7 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 			return
 		}
 		f.Marks[hoodHelp] = 3
-		f.Marks[choirUntil] = int(math.Ceil(f.Elapsed*1000)) + 1000*d.Seconds
+		f.Marks[choirUntil] = int(math.Ceil(f.Elapsed*1000)) + 1000*f.chordSeconds()
 		f.questItem(q.Event, 2)
 		f.Progress.Message = d.Hood.Waiting + " " + f.choirStep(i, 2).Task
 		return
@@ -546,7 +588,7 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 			}
 			f.Marks[leafMounted] = 1
 		}
-		f.Marks[choirUntil] = int(math.Ceil(f.Elapsed*1000)) + 1000*d.Seconds
+		f.Marks[choirUntil] = int(math.Ceil(f.Elapsed*1000)) + 1000*f.chordSeconds()
 	case i == 2 && n == 2:
 		if f.choirTime() == 0 {
 			if site == j.Steps[0].Site {

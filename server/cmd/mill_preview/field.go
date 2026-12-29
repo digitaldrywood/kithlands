@@ -1200,6 +1200,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.approachTarget()
 		beforeTow := f.anchor()
 		f.move(h)
+		if f.workingBellows() {
+			f.advanceLamps()
+		}
 		if f.Marks[cartPhase] > 0 {
 			f.pullSlate(beforeTow, h)
 		}

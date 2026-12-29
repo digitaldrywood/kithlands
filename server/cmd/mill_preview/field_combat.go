@@ -806,6 +806,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	f.wellDrop(e.ID)
 	f.soundDrop(e, &p)
 	f.coalDrop(e, &p)
+	if e.ID == lampLeech && f.Marks[lampPhase] == lampDefend {
+		f.finishLamps(crewBelow)
+	}
 	f.broodDrop(e.ID, &p)
 	f.mintDrop(e, &p)
 	f.lightshipDrop(e, &p)
@@ -1965,6 +1968,9 @@ func (f *fieldSession) fight(dt float64) {
 	}
 	if f.detourHost != "" && f.readingGrovewalkLift() {
 		f.Refill[f.grovewalk.Pin.Site] += dt
+	}
+	if f.detourHost != "" && f.readingCoalBrake() {
+		f.Marks[coalEmber] += int(math.Round((f.Elapsed+dt)*1000)) - int(math.Round(f.Elapsed*1000))
 	}
 	f.Elapsed += dt
 	f.advanceMartens()

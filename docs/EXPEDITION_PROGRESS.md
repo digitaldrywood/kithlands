@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Two cold lamps and One live coal · #346
+
+Pell’s crew can evacuate while the party primes the bellows, or stay to help while the party fights a Cinder leech. The first choice gives twelve seconds at the low valve and the second widens the cart stop by 0.7 m. Each claim still pays 585 XP and 28 gold. [Pressure and combat](proofs/expedition-lamps-TeEf5z2E/lamps.webp). TestKilnChoir and TestKilnChoirWipe passed solo and with a party. The final plate layout cleared Tova’s floor marker in Chrome. The unmounted test allowed 0.8 s to react to each turn. Both orders crossed in 3.9 of 8 seconds and returned within 3 of 5. In One live coal the [rescue offer](proofs/expedition-lamps-TeEf5z2E/brake.webp) held at 17 seconds over 19 seconds of reading. Dismissing cost three seconds and reload kept 14. TestCoalBrakeReading, TestCoalEmber and TestCoalPicker passed.
+
 ## December 29 · What the party survives · #354 and #346
 
 In six TestEarnedCaptainResponses runs with identical earned equipment at Haul, minimum party HP was 79% with active play, 77% at slower cadence, 10% without dodging, 39% without counters and 3% without either. Leaving the party unattended caused a wipe. Check the approach fights before raising boss damage. In the previous full solo matrix 37 of 38 reached the Lightship. Mira Chain tried to lift the wax while the Pay seizer was returning. The same failure reproduced on the updated route with seed 3781122894540328. After the pilot waited for a valid target and fought again, that seed reached 20 in 4534.8 simulated seconds with 79 kills. TestSaltMintReturningSeizer still blocks early access. No player combat rules changed. These are separate runs.
