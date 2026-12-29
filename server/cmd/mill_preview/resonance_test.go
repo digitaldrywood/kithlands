@@ -388,3 +388,55 @@ func TestGuardianNoticeLifetime(t *testing.T) {
 		t.Fatal("lost unrelated notice")
 	}
 }
+
+func TestPatrolOpeningWound(t *testing.T) {
+	base := fresh(t)
+	for _, id := range []string{"load_pump_2", flockWolf, "load_sieve_1"} {
+		t.Run(id, func(t *testing.T) {
+			seed := copyCareer(t, base)
+			seed.revivePatrol(id)
+			i, enemy := seed.liveFoe(id)
+			if enemy == nil {
+				t.Fatal("missing patrol", id)
+			}
+			seed.Progress.XP = seed.rules.Levels[enemy.Level-1]
+			seed.rest(&seed.Progress)
+			seed.warp(enemy.add(point{X: 2}))
+			seed.Target = id
+			enemy.Chasing = true
+			seed.advanceFoe(i, .05)
+			opener := seed.currentPatrol(i).Opener
+			if !liveBlast(enemy) || enemy.Cast != opener.Name {
+				t.Fatal("opener missing", enemy.fieldCast)
+			}
+			for _, mode := range []string{"hit", "guard", "dodge", "interrupt"} {
+				t.Run(mode, func(t *testing.T) {
+					f := copyCareer(t, seed)
+					e := &f.Foes[i]
+					duration := e.Remaining
+					switch mode {
+					case "guard", "interrupt":
+						f.resolveCast(mode, e)
+					case "dodge":
+						f.Members[0] = point{e.AOEX + e.Radius + 1, e.AOEZ}
+					}
+					var preview impactParty
+					if liveBlast(e) {
+						preview.blast(f, e, f.Shield)
+					}
+					projected := preview[0].afterWound(f, 0, 100, impactTick(duration))
+					expected := mode == "hit" && opener.WoundOnHit
+					hp := f.Progress.HP[0]
+					f.advanceFoe(i, duration)
+					wounded := f.Cooldowns["wound:"+f.Lineup[0]] > 0
+					if expected != wounded || expected != (preview[0].woundUntil > 0) || projected != f.afterWound(0, 100) {
+						t.Fatalf("wanted wound %t, projected until %.2f, actual %t", expected, preview[0].woundUntil, wounded)
+					}
+					if f.Progress.HP[0] != hp && (mode == "dodge" || mode == "interrupt") {
+						t.Fatal("avoided opener dealt damage")
+					}
+				})
+			}
+		})
+	}
+}

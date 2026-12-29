@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Patrol wounds · forecast and impact
+
+Ordinary opening attacks were missing wound effects in both the incoming damage forecast and actual impact. TestPatrolOpeningWound covered Vapour lock, Latch on and the Sieve attack. The twelve cases verified that a direct hit reduces healing for four seconds while guarding, dodging or interrupting prevents the wound. The four earlier full-suite failures passed again alongside these controls. Further multi-zone replays are running.
+
 ## December 29 · Cooking and First Aid · show field alternatives
 
 Pinned recipes now distinguish what Bram sells from what the character can gather. Inspected [apples, honey, fishing and the second bite](proofs/expedition-practice-0kQKRUeA/recipes.webp) in the browser. Shortened the apple cue to fit the HUD. TestRecipePracticeSources and the recipe suite passed. A level 4 pilot reached skill 51 in both trades in 249.1 simulated seconds with six gold spent on training, no purchased ingredients and no waiting at depleted nodes. TestPilotWinterLoads returned at level 9 in 1,630.4 simulated seconds after 45 fights. TestPilotVendorRoad returned at level 14 in 3,123.6 seconds after 57 fights without training either profession. Neither recorded a down. Both are automation baselines.
