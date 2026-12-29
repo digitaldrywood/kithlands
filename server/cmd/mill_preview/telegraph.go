@@ -234,6 +234,9 @@ func (party *impactParty) blast(f *fieldSession, e *foeState, shield float64) (d
 	count := 0
 	for j := range f.Progress.Size {
 		if party[j].netLoss() < f.Progress.HP[j]+party[j].healing && f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
+			if e.ID == stingingFry && coversImpact(shield, e.Remaining) && (j == tank || f.signatures()) && f.schoolCover(e, j) {
+				return damage
+			}
 			exposed[j] = true
 			dodged &^= 1 << j
 			count++

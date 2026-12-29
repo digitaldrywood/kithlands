@@ -1312,6 +1312,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			return
 		}
 		e.Timer = phase.Interval
+		if e.ID == stingingFry && f.stopSchoolRush(e) {
+			return
+		}
 		if e.ID == cisternBoss && f.resolveReverse(e) {
 			return
 		}
@@ -1511,6 +1514,15 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			f.finishRigFeed(e, p, feed, center, exposed)
 			return
 		}
+		if e.ID == stingingFry && p.Trap != nil && cast == p.Trap.Opener.Name {
+			if caught > 0 || p.Trap.counterReady(e, f.Progress.HP) {
+				f.schoolRush(e, p.Trap, center)
+			} else if dodged != 0 {
+				e.Stun = f.secondToll.shoals.Lightship.School.Recovery
+				e.Status = "Stunned"
+			}
+			return
+		}
 		if opening && e.ID == yardKiteID && p.FollowUp != nil {
 			if j := f.kilnLimeTarget(e); j >= 0 {
 				s := p.FollowUp
@@ -1638,6 +1650,10 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			return
 		}
 		if trap := p.Trap; trap.counterReady(e, f.Progress.HP) && f.Hunting[e.ID] == 0 && f.mesh.clear(e.point, pos) {
+			if e.ID == stingingFry {
+				f.schoolRush(e, trap, pos)
+				return
+			}
 			e.BraceSpent = true
 			s := trap.FollowUp
 			f.markCast(e, s.Name, s.Windup, s.Radius, pos)
