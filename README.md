@@ -560,6 +560,8 @@ On a normal first victory over Vesper or the Belfry Queen, loot the body for one
 
 ## Keep mana in reserve
 
+For a long party fight, press **T** and choose Mira. Try Auto with **Heal at 50%** and **Keep mana 60** in both Normal and Boss. Leave Dodge blasts and Avoid aggro on, and let Mira use Mend when ready. This limits attacks. Healing can still spend the reserve, so check her mana before relying on Rally. If the fallen hero’s portrait says [Mira · blocked](docs/proofs/expedition-sight-Hmpn5dVc/sight.webp), switch to her and move until you have a clear line to the fallen hero.
+
 In combat, spending mana reduces your base recovery from four mana per second to one for five seconds. Each paid shot, heal or skill restarts that hero’s timer. Gear bonuses still apply. Free attacks and enemy mana drains leave the timer alone. Outside combat you recover at the full rate.
 
 For a long fight, Blacksmithing 3 lets you forge a necklace from one Silver ore and one Moonblossom. The Moondrop Pearl strand gives your healer one extra mana per second even while casting. The Weirguard Anchor chain does the same for your tank and the Ashwing Starfall pendant for your damage dealer. Check “For your party” in Blacksmithing for a recipe that fits your group.

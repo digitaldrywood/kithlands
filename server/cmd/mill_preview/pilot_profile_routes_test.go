@@ -68,7 +68,8 @@ func (r *roadRoles) observe(c *campaign, cmd fieldCommand, v fieldFrame) {
 	}
 }
 
-func (p *pilgrimage) roadOrders(mode string) {
+func (p *pilgrimage) roadOrders(mode string) [enemyID]profilePair {
+	var expected [enemyID]profilePair
 	f := p.f
 	for i, id := range f.Lineup {
 		pair := f.profilePair(i)
@@ -84,17 +85,34 @@ func (p *pilgrimage) roadOrders(mode string) {
 			}
 		}
 		pair.Switch = mode
+		if mode == "mira" {
+			pair.Switch = "preset"
+			if i == healer {
+				if id != "mira" {
+					p.fail("expected Mira on the Mint road")
+				}
+				pair.Switch = "auto"
+				for _, plan := range []*tacticProfile{&pair.Normal, &pair.Boss} {
+					plan.Mana, plan.Heal = 60, 50
+					plan.Evade, plan.Avoid = true, true
+					plan.Cooldowns, plan.Moves = "ready", []string{"mend"}
+				}
+				p.t.Logf("MIRA %+v", pair)
+			}
+		}
+		expected[i] = pair
 		for j, slot := range []string{"normal", "boss"} {
 			profile := []tacticProfile{pair.Normal, pair.Boss}[j]
-			p.input(fieldCommand{Order: &fieldOrder{Mode: "profile", Hero: id, Switch: mode, Slot: slot, Profile: &profile}})
+			p.input(fieldCommand{Order: &fieldOrder{Mode: "profile", Hero: id, Switch: pair.Switch, Slot: slot, Profile: &profile}})
 		}
 		if !reflect.DeepEqual(pair, f.profilePair(i)) {
 			p.fail("profile not applied for " + id)
 		}
-		if _, active := f.activeProfile(i); active != (mode == "auto") {
+		if plan, active := f.activeProfile(i); active != (pair.Switch == "auto") || active && !reflect.DeepEqual(plan, pair.Normal) {
 			p.fail("wrong profile mode for " + id)
 		}
 	}
+	return expected
 }
 
 func (p *pilgrimage) logRoadKit(at string) {
@@ -117,8 +135,13 @@ func TestEarnedProfileRoads(t *testing.T) {
 		t.Skip("requires the earned post-Mint trio183.json")
 	}
 	dir := trialBandDir(t)
+	assist := os.Getenv("KITHLANDS_COMPANION_ROADS")
+	modes := []string{"preset", "auto"}
+	if assist == "mira" {
+		modes = []string{"mira"}
+	}
 	for _, road := range []string{"islands", "orchard"} {
-		for _, mode := range []string{"preset", "auto"} {
+		for _, mode := range modes {
 			t.Run(road+"/"+mode, func(t *testing.T) {
 				p, hold := reservePilot(t, filepath.Join(root, "trio183.json"), dir)
 				f := p.f
@@ -128,11 +151,14 @@ func TestEarnedProfileRoads(t *testing.T) {
 				p.continuous, p.skipBunks = true, true
 				p.pressure = &partyPressure{}
 				p.roles = &roadRoles{}
-				p.roadOrders(mode)
+				expected := p.roadOrders(mode)
 				p.logRoadKit("before")
-				if assist := os.Getenv("KITHLANDS_COMPANION_ROADS"); assist == "1" || assist == "rally" {
+				if assist == "1" || assist == "rally" || assist == "mira" {
 					p.companionsOnly = true
-					p.roadAid = &roadRecovery{name: road + "-" + mode, rally: assist == "rally"}
+					defer func() {
+						t.Logf("COMPANIONS %s %s downs=%d wipes=%d healerMana=%.1f", road, mode, p.downs, p.wipes, f.Mana[healer])
+					}()
+					p.roadAid = &roadRecovery{name: road + "-" + mode, rally: assist != "1"}
 				}
 				start := f.Elapsed
 				end := "shoal_light"
@@ -152,7 +178,7 @@ func TestEarnedProfileRoads(t *testing.T) {
 				p.continuous = false
 				trialCheckpoint(p, dir)
 				for i, id := range f.Lineup {
-					if p.f.Lineup[i] != id || p.f.profilePair(i).Switch != mode || !reflect.DeepEqual(f.profilePair(i), p.f.profilePair(i)) {
+					if p.f.Lineup[i] != id || !reflect.DeepEqual(expected[i], p.f.profilePair(i)) {
 						p.fail("profile lost for " + id)
 					}
 				}

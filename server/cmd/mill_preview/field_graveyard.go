@@ -54,7 +54,16 @@ func (f *fieldSession) aidOptions(i int) fieldAid {
 		case f.Mana[h] < r.Mana:
 			return fieldAid{State: "mana", Detail: fmt.Sprintf("%d / %g mana", int(f.Mana[h]), r.Mana), reason: fmt.Sprintf("Rally needs %g mana.", r.Mana)}
 		case h != f.Leader:
-			return fieldAid{State: "switch", Detail: f.Company[h].Name, Healer: h + 1, reason: "Control " + f.Company[h].Name + " to Rally."}
+			medic := f.Company[h].Name
+			cue := fieldAid{State: "switch", Detail: medic, Healer: h + 1, reason: "Control " + medic + " to Rally."}
+			if f.Members[h].dist(f.Members[i]) > r.Reach {
+				cue.Detail += " · too far"
+				cue.reason = fmt.Sprintf("Move %s within %g m of %s to Rally.", medic, r.Reach, name)
+			} else if !f.aidVisible(h, i) {
+				cue.Detail += " · blocked"
+				cue.reason = "Move " + medic + " into sight of " + name + " to Rally."
+			}
+			return cue
 		case f.anchor().dist(f.Members[i]) > r.Reach:
 			return fieldAid{State: "range", Detail: fmt.Sprintf("Within %g m", r.Reach), reason: fmt.Sprintf("Move within %g m of %s.", r.Reach, name)}
 		case !f.aidVisible(h, i):

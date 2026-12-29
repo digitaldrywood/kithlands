@@ -218,6 +218,31 @@ func checkRecoveryPreview(t *testing.T, m fieldMember) {
 	}
 }
 
+func TestRallyPositionBeforeSwitch(t *testing.T) {
+	f := marchingTrio(t)
+	f.Progress.XP = 65
+	f.Progress.HP[tank] = 0
+	f.Leader = striker
+	f.Mana[healer] = 100
+	f.mesh = makeMesh([]fieldRect{{W: 32, D: 20}}, []fieldRect{{W: 1, D: 4}})
+	f.Members = [3]point{{X: 3}, {X: 3, Z: 1}, {X: -3}}
+	f.Foes = f.Foes[:1]
+	e := &f.Foes[0]
+	e.point, e.Chasing, e.Returning, e.HP = f.anchor(), true, false, 100
+	check := func(label string) {
+		t.Helper()
+		a := f.aidOptions(tank)
+		if a.State != "switch" || a.Healer != healer+1 || a.Detail != f.Company[healer].Name+label {
+			t.Fatal("incorrect approach cue", a)
+		}
+	}
+	check(" · blocked")
+	f.Members[healer] = point{X: 12}
+	check(" · too far")
+	f.Members[healer] = point{X: 4}
+	check("")
+}
+
 func TestBattleRally(t *testing.T) {
 	for _, mode := range []string{"success", "battle ends", "heavy", "move", "switch", "blocked", "mana", "level", "range", "role", "ally mana", "reload"} {
 		t.Run(mode, func(t *testing.T) {

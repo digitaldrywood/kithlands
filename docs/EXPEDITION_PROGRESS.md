@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Healer orders on the Orchard road
+
+TestEarnedProfileRoads with KITHLANDS_COMPANION_ROADS=mira ran the earned trio through 18 Orchard encounters in 1533.9 simulated seconds. Five knockdowns, no wipe. With 60 mana reserved for support and a 50% healing threshold, Mira had 57 mana at the Sow and 78 at Orr. She could only Rally in the latter fight. The battle UI now checks the healer’s position before suggesting a switch. TestRallyPositionBeforeSwitch and TestBattleRally passed, and the browser reproduced the obstructed sightline in docs/proofs/expedition-sight-Hmpn5dVc/sight.webp. On the previous live build TestFreshTwenty completed solo and recruited journeys in 4701.1 and 4503.6 simulated seconds with 80 and 85 encounters and no knockdowns. No first-time player duration is inferred.
+
 ## December 29 · First Aid at the Keel Cradle
 
 The optional dressing costs one flax bandage on completion. A rescued deckhand can draw the Hull splitter away for 24 seconds. TestEarnedReefRelief passed with solo and party saves and a required linked control. Without the bell the patrol was 7.0–7.1 metres from the false pilot and assisted. With the bell it was 23.2 metres away and stayed out. TestReefDressing covered interrupted treatment. Active parties survived both ways. See the [two choices](proofs/expedition-deckhand-wPWoZvSK/deckhand.webp).
