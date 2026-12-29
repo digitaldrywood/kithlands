@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Coal Orchard · Daze recovery
+
+The Ember Sow and Choir Keeper resume attacks at the advertised end of Daze. A trial change to Captain Haul caused an undergeared party to lose the opening. His recovery remains unchanged. Kiln Choir, Sounding, Lightship, Shoal Pressure and the direct recovery check passed together.
+
 ## December 28 · TR08 · A pendant worth keeping
 
 The Trades tab can suggest an affordable, stocked project when there is no ready ordinary recipe for the party. For occupied slots, the comparison requires the same template and a higher guaranteed rarity and equipment tier. Modified gear is excluded. [Mira’s Herbalism link, level comparison and later Mint offers](proofs/expedition-mothwing-B8anEawy/mothwing.webp). In two earned level 14 continuations Mira wore the ordinary pendant for 414.5 simulated seconds before swapping for the Oak reward, while the commissioned one cost 45 gold and survived both offers after 430.9 seconds. Tested the earned routes, equipment priority, protective exclusions and party recovery. Both Warden fights also included different supporting equipment.

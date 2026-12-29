@@ -76,6 +76,35 @@ func TestGuardianDazeRecovery(t *testing.T) {
 	}
 }
 
+func TestOrchardBossDazeRecovery(t *testing.T) {
+	dir := trialBandDir(t)
+	p := choirPilot(t, dir, true)
+	f := p.f
+	for _, fight := range []struct{ id, active string }{
+		{choirKeeper, choirCall}, {sowBoss, sowActive},
+	} {
+		t.Run(fight.id, func(t *testing.T) {
+			f.questItem(fight.active, 1)
+			f.revivePatrol(fight.id)
+			e := f.foe(fight.id)
+			if e == nil {
+				t.Fatal("missing boss")
+			}
+			f.warpInFormation(e.add(point{X: 1}))
+			e.Chasing = true
+			for i, phase := range f.combatSpec(e.fieldEnemy).Phases {
+				e.Stun, e.Timer, e.Phase = 0, 1.5, i+1
+				f.markCast(e, phase.Name, phase.Windup, phase.Radius, f.anchor())
+				f.resolveCast("interrupt", e)
+				if liveBlast(e) || e.Timer != 0 || e.Stun != f.dazeDuration(tank, i > 0) {
+					t.Fatal("unexpected recovery", phase.Name, e.Timer, e.Stun)
+				}
+			}
+			e.disengage()
+		})
+	}
+}
+
 func TestDazeKeepsPatrolRecovery(t *testing.T) {
 	for _, tc := range []struct {
 		kind  string

@@ -465,7 +465,7 @@ func (f *fieldSession) dazeRecovery(e *foeState, stun float64) float64 {
 	if e.Level < 3 {
 		return ordinary
 	}
-	if f.elite(e) {
+	if f.elite(e) || e.ID == choirKeeper || e.ID == sowBoss {
 		return 0
 	}
 	if !liveBlast(e) {
