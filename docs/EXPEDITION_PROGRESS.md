@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Converted saves on both level 20 routes
+
+TestReserveIslands and TestReserveOrchard now start with the same converter as the private trial. A level 14 solo entered on 4,919 XP. A level 15 trio entered on 5,020 XP with 597 held separately. The island runs finished on 13,615 and 14,879 lifetime XP. Orchard finished on 14,536 and 15,990. The reserve file stayed byte-identical and the live balance reconciled on all four returns. No downs, but the solo reached 3% health at the hoist. These are automated continuations from earned saves. The public cap stays at 15.
+
 ## December 28 · Brook trout on Resonance Ridge
 
 Fishing and Cooking now buy a shorter stop. [A level 9 hero opens Bags and eats on the ridge](proofs/expedition-supper-5rVNwriC/ridge.webp). Brook trout skewers restore 63% over eight seconds. In-progress meals retain their old duration, including after a second save. TestSkewerRecoveryAcrossSaves checked a new meal and two older saves.

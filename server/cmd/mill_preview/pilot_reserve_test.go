@@ -32,17 +32,30 @@ func reservePilot(t *testing.T, source, dir string) (*pilgrimage, bandReserve) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	projected, hold := separateReserve(t, f)
-	ledger := filepath.Join(work, "reserve.json")
-	raw, err := json.Marshal(hold)
+	folder, report, err := convertTrial20(t, source, work, dir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = os.WriteFile(ledger, raw, 0600); err != nil {
+	ledger := filepath.Join(folder, "reserve.json")
+	raw, err := os.ReadFile(ledger)
+	if err != nil {
 		t.Fatal(err)
 	}
+	var entry trialXPRecord
+	if err := json.Unmarshal(raw, &entry); err != nil {
+		t.Fatal(err)
+	}
+	hold := entry.Reserve
+	trial := filepath.Join(folder, "trial.json")
+	projected, err := g.newField(dir, trial)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if report.Company.Earned != f.Progress.XP {
+		t.Fatal("conversion lost earned XP")
+	}
 	c := &campaign{t: t, f: projected, low: 100, walkQuests: true, dodgeWarnings: true, budget: &journeyBudget{}}
-	p := &pilgrimage{campaign: c, path: filepath.Join(work, "trial.json"), trialDir: dir}
+	p := &pilgrimage{campaign: c, path: trial, trialDir: dir}
 	trialCheckpoint(p, dir)
 	a := p.f
 	if a.level() != f.level() || a.Progress.XP+hold.Company != f.Progress.XP || a.XPCredit+hold.Credit != f.XPCredit || a.nextLevelXP() <= a.Progress.XP {
@@ -56,10 +69,14 @@ func reservePilot(t *testing.T, source, dir string) (*pilgrimage, bandReserve) {
 		}
 	}
 	t.Cleanup(func() {
-		var seen bandReserve
 		b, err := os.ReadFile(ledger)
-		if err != nil || json.Unmarshal(b, &seen) != nil || seen.Version != hold.Version || seen.Ceiling != hold.Ceiling || seen.Company != hold.Company || seen.Credit != hold.Credit || !maps.Equal(seen.Heroes, hold.Heroes) {
-			t.Error("reserve lost", err)
+		if err != nil || !bytes.Equal(b, raw) {
+			t.Error("reserve changed during play", err)
+			return
+		}
+		balance, err := p.f.trialXPBalance(b)
+		if err != nil || balance.Company.Held != hold.Company || balance.Company.Earned != p.f.Progress.XP+hold.Company {
+			t.Error("could not reconcile trial progress", err)
 		}
 	})
 	c.measureGearWear()
