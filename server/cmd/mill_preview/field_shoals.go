@@ -35,6 +35,7 @@ type shoalLitterRun struct {
 type tidalShoals struct {
 	Litter shoalLitterRun
 	rent   *shaleRent
+	bolts  *shoalBolts
 
 	Anvil     shoalAnvil
 	Glass     shoalGlass
@@ -132,7 +133,10 @@ func (f *fieldSession) initShoals(dir string) error {
 	if err := f.mergeCoalBand("shoals", b); err != nil {
 		return err
 	}
-	return f.initShaleRent(dir)
+	if err := f.initShaleRent(dir); err != nil {
+		return err
+	}
+	return f.initShoalBolts(dir)
 }
 
 func (f *fieldSession) checkShoals() error {
@@ -201,6 +205,9 @@ func (f *fieldSession) checkShoals() error {
 		return err
 	}
 	if err := f.checkShaleRent(); err != nil {
+		return err
+	}
+	if err := f.checkShoalBolts(); err != nil {
 		return err
 	}
 	return f.checkLightship()
@@ -455,6 +462,10 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 					q.ReturnNote = d.Litter.Back
 					q.Objective = q.ReturnNote
 				}
+			case 7:
+				if d.bolts != nil && !f.done(d.bolts.Quest.ID) {
+					q.Coda = d.bolts.Lead
+				}
 			case 19:
 				q.Coda = d.Shore.Giving[f.shoalIndex("tidal:relief")]
 			case 14:
@@ -485,7 +496,7 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return f.rentBook(book)
+	return f.boltBook(f.rentBook(book))
 }
 
 func (f *fieldSession) litterPending(site string) bool {
@@ -579,6 +590,9 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 	}
 	if f.sightCard(site.ID, c, add) {
 		return c
+	}
+	if strings.HasPrefix(site.ID, boltPrefix) {
+		return f.boltCard(site, c, add)
 	}
 	if f.rentCard(site.ID, c, add) {
 		return c
@@ -686,6 +700,10 @@ func (f *fieldSession) shoalReply(site, verb string) {
 	}
 	if strings.HasPrefix(verb, "sight:") {
 		f.sightReply(site, verb)
+		return
+	}
+	if strings.HasPrefix(site, boltPrefix) {
+		f.boltReply(site, verb)
 		return
 	}
 	if strings.HasPrefix(verb, "rent:") {

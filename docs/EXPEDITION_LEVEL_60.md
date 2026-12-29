@@ -2,7 +2,9 @@
 
 [Audit and measurements](EXPEDITION_CLASSIC_AUDIT.md) · [Nine homelands](EXPEDITION_HOMELAND_PLAN.md) · [Twelve classes](EXPEDITION_CLASS_PLAN.md) · [Thirteen trades](EXPEDITION_TRADE_PLAN.md) · [Shared regions and bosses](EXPEDITION_REGION_PLAN.md)
 
-**Decision for the next build.** Keep the production cap at 15. Improve one playable path through existing levels, measure it, and use the results to improve the next path. Start with Alden at Kingfisher Weir. A player should see what happened to the watch, learn one useful class decision, make or buy supplies, and reach the Vale without guessing where to go. A second character should give that player a different problem to solve.
+**Next release decision — levels 15–20.** Keep 15 in the regular game while players test the [separate campaign](../README.md#play-a-private-level-20-copy). Start with an earned party at the Mint handoff. Can a new player discover the crossing, survive by adapting tactics and use the rewards through the lightship or Orchard roof? Focus parallel work on route guidance, required fights and party pressure, input and performance, and integrated playthroughs. Defer unrelated side quests and expansion above 20.
+
+**Evidence for the decision.** Compare uninterrupted solo, basic trio, configured trio and manual switches from comparable earned saves on both routes. Track missed objectives, supplies, deaths, upgrades still worn, and the quests left when 20 arrives. Compare against first-time play before tuning XP. Verify that an ordinary save survives conversion and reload, then exercise the campaign on Mac and browser. Report the playable build, outstanding blockers, and observed human minutes separately from simulation. Commits and brief counts do not measure playable depth.
 
 The [production ledger](EXPEDITION_PROGRESS.md) records the pilot, nine homeland openings and returns, earned level 10 class paths, trade lessons, the Far Roads, Saltglass Reach and the Coal Orchard crossing. Later trade orders and the 16–20 progression rehearsal stay above the production cap. The [existing goal](EXPEDITION_GOAL.md) remains the reference for input, rendering, platform and art requirements. The three-person party, active character switching, authored fixed-level encounters, automatic companion profiles and manual quest acceptance stay central.
 
@@ -49,10 +51,10 @@ Count one minute in one place. A battle on the way to a quest is quest time. A c
 | H01–H09 | 6 core + 4 optional per origin, plus the kiln, bell inquiry, lantern moth, night kitchen, egg exchange, reef rescue, ticket inquiry, mudfish run and watch rescue | 99 | 90 |
 | CL01–CL12 | Lessons at 3, 10, 20, 40 and an optional mastery at 60 | 60 | 60 |
 | TR01–TR13 | First useful result, field decision, optional mastery | 39 | 39 |
-| Z01–Z18 | 26 assignments per shared region on average | 231 | 468 |
-| Total | Named or described work versus reserved capacity | 429 | 657 |
+| Z01–Z18 | 26 assignments per shared region on average | 232 | 468 |
+| Total | Named or described work versus reserved capacity | 430 | 657 |
 
-**237 regional assignments have no individual brief yet.** The regional count includes 35 briefs in Kingfisher Vale, 32 in the Far Roads, 31 in Coal Orchard, 53 in Saltglass Reach, 32 in the Walking Wood, 34 in Lantern Shelf and 14 in White Reed Basin. Each remaining region has a conflict, side activity, boss or challenge and a packet structure. Author its first three only when the preceding route is understood. These totals include redesigns of existing content. Never add the current journal count on top. Give an overlapping activity like the infirmary and First Aid lesson a single primary ID or genuinely different objectives. Count a choice, its alternate solution and its reload as one assignment.
+**236 regional assignments have no individual brief yet.** The regional count includes 35 briefs in Kingfisher Vale, 32 in the Far Roads, 31 in Coal Orchard, 54 in Saltglass Reach, 32 in the Walking Wood, 34 in Lantern Shelf and 14 in White Reed Basin. Each remaining region has a conflict, side activity, boss or challenge and a packet structure. Author its first three only when the preceding route is understood. These totals include redesigns of existing content. Never add the current journal count on top. Give an overlapping activity like the infirmary and First Aid lesson a single primary ID or genuinely different objectives. Count a choice, its alternate solution and its reload as one assignment.
 
 ## First parallel dispatch
 

@@ -1,0 +1,43 @@
+{
+ "shoalbolts":"wild",
+ "areas":[], "blocks":[], "patrols":[],
+ "sites":[
+  {"id":"shoal_olin","kind":"npc","prop":"npc","race":"fenn","name":"Olin, sailmaker’s mate","wild":true,"x":15,"z":1523},
+  {"id":"toll_pier_shoal_bolt_board","kind":"toll","prop":"Planks","name":"Sail loft cutting table","wild":true,"x":-52,"z":1522},
+  {"id":"toll_pier_shoal_bolt_ward","kind":"toll","prop":"Kettle","name":"Bunkhouse water cart","wild":true,"x":-18,"z":1520},
+  {"id":"toll_pier_shoal_bolt_bar","kind":"toll","prop":"Kettle","name":"Wreckers’ galley","wild":true,"x":49,"z":1548}
+ ],
+ "bolts":{
+  "quest":{"id":"shoal_bolts","name":"A thumb’s breadth to spare","level":17,"npc":"shoal_olin","icon":"robe","after":"shoal_tow",
+   "description":"Olin • I was the one in the chair who wouldn’t open his eyes. Thank you for coming back. My linen washed up by the broken keel. Three lengths are still sealed. If we cut carefully, I can fill one order and get my crew back on wages.",
+   "objective":"Lay out Olin’s linen at the cutting table west of Beck.",
+   "benefit":"Keep one dressing and one provision. Your chosen crew sells both after you report back.",
+   "partyGuide":"Optional · No trade required","readyLine":"I paid the two of them this morning. First thing they did was ask for tomorrow’s shift.","returnNote":"Tell Olin, east of Beck, which crew has the contract."},
+  "board":"toll_pier_shoal_bolt_board","practice":"bandage","runs":[3,4,5],
+  "lead":"Olin’s awake. He’s just east of me, looking for somebody who can lay out a bolt of linen.",
+  "terms":"%s needs First Aid %d. Anyone can use %s.",
+  "choose":"Which counter should Olin open?",
+  "clue":"Water ruined the seams between three dry lengths. No joins. Mark a pattern in chalk before cutting. Your First Aid skill is %d.",
+  "plan":"%s · First Aid %d · %s",
+  "layout":"Place the %d-span tie first. You still need %d strips of %d spans each. No joins. Cutting seals the order.",
+  "cut":"Cut the tie from length %d (%d spans)",
+  "retry":"That leaves room for only %d strips. Wipe the chalk and use a different length.",
+  "undo":"Erase and choose another order",
+  "bind":"Bind the parcels yourself · %s",
+  "help":"Let Olin bind the parcels",
+  "pack":"A bundle for %s. Your share is one %s and one %s.",
+  "received":"Packed · %s and %s. Report to Olin to open the counter.",
+  "sale":"%s · %dg · Carrying %d",
+  "sold":"Bought %s for %d gold.",
+  "orders":[
+   {"site":"toll_pier_shoal_bolt_ward","tie":3,"strips":4,"width":2,"item":"quickstrip","price":10,"provision":"water","cost":2,
+    "task":"Carry the short strips east to the water cart just west of the bunk.",
+    "scene":"The night ferries stop here between shifts. A boy has laid four little tins beside the pump.",
+    "ending":"The bunkhouse now sells quickstrips and spring water."},
+   {"site":"toll_pier_shoal_bolt_bar","tie":2,"strips":3,"width":3,"item":"moon_bandage","price":22,"provision":"mill_soup","cost":12,
+    "task":"Take the broad rolls to the galley on the southeast walk, short of the wreck line.",
+    "scene":"Three empty cases hang by the galley stove. The cook has kept a bowl warm for the last boat.",
+    "ending":"The wreckers’ galley now sells Moonblossom bandages and fish soup."}
+  ]
+ }
+}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Saltglass · Resupply on the 15–20 route
+
+The separate trial starts a copy of the earned level 15 trio at Old Mill. Confirmed the journal offer and Far Roads ferry in the browser. At 17, Olin’s [linen order](proofs/expedition-sailcut-AUFyJTJw/sailcut.webp) after the rescue opens one permanent counter. The earned solo run bought supplies for 12 gold and the trio for 34. TestShoalBolts covered untrained, beginning and capped First Aid. TestEarnedShoalBolts passed both routes. Data validation, balance simulation, the plan check and a browser reload passed. The normal cap remains 15. The earlier full run found a wedge spacing regression near Pella. Human route time and the 15–20 release decision remain open.
+
 ## December 29 · Two shores on one earned save
 
 TestEarnedTwoShores ran from post-Mint through the lightship and six opening assignments on both shores without reloading. Solo took 1,738.0 simulated seconds and finished 124 XP short of the projected 15,400 threshold. The trio took 1,659.6 seconds and finished 556 XP above it. Reuniting the carved whale in opposite orders added 131.3 and 115.0 seconds respectively and brought the margins to +501 and +1,181. Neither party went down through the opening assignments. The fast clears warrant encounter review. These are private level 20 simulations with no human time or cap change.

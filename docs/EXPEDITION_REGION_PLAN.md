@@ -226,6 +226,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Assignment | Requirement | Objective | Reward |
 | --- | --- | --- | --- |
 | Z03.53 salt_appeal | Level 11 after .06 | Ring the appeal bell, interrupt Lusk and evade Brassjaw. Take Ada’s writ from the bench. Return to the bell to stand down if needed. | 0 XP, 0 gold and fitted boots |
+| Z03.54 shoal_bolts | Level 17 after .38, optional trial only | Cut Olin’s salvaged linen for one crew and deliver the strips to secure a permanent supply counter. | 0 XP, 0 gold, a dressing and a provision |
 
 ### Coal Orchard · Tip Yard and the leat
 

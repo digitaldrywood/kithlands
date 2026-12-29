@@ -8,6 +8,8 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 ## Test the island crossing
 
+In the [level 20 trial](#play-a-private-level-20-copy), an earned level 15 crew can start at the Old Mill. Open the journal with J, choose **A bill for the dead**, then take the Far Roads ferry and speak to Tamsin. After the chair rescue at 17, look for Olin east of Beck. [Cut the linen for one crew](docs/proofs/expedition-sailcut-AUFyJTJw/sailcut.webp) to open a permanent counter. Anyone can use the food or water. Check your First Aid skill before buying dressings.
+
 The normal game ends its current leveling band at 15. In a disposable simulation, a solo founder can follow [the Tidemarks](docs/proofs/expedition-tidemarks-nDYBxePI/tidemarks.webp) from Saltglass to the lightship without entering the Mint. From the repository root, run `cd server && KITHLANDS_ALTERNATE=shore go test -timeout=20m -count=1 -v ./cmd/mill_preview -run '^TestAlternateFounder$'`. The test creates its own save, opens the private level 20 rules on a copy and reports simulated time at each level. See [regional assignments](docs/EXPEDITION_REGION_PLAN.md) for the route and [measured results](docs/EXPEDITION_PROGRESS.md) for remaining balance work.
 
 In a [private copy](#play-a-private-level-20-copy), take three heroes to the Cooling cradle after the reflector job or to the Wick spool after the tiller job. Read the note and choose whether to call both patrols. Stay within ten meters and click the last body to collect two meals or two sage compresses. Each challenge pays supplies once.
