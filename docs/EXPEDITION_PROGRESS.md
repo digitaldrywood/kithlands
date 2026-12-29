@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Two full roads, four ways to play · #346
+
+All eight [TestMatchedMintRoads journeys](proofs/expedition-routes-8BX7CCJi/journeys.csv) on 64c611064 passed from earned level 15 saves through level 20 and reload, 2.86 simulated hours combined. No downs. Party switches handed back control four times. The solo journeys used three meals and one drink combined. All six trios finished without consumables. First-time human duration remains unknown. This is the baseline for the new combat and station choices.
+
 ## December 29 · Defend the rear at Infirmary · #346
 
 When multiple heroes attack Stinging fry, [Rising brine](proofs/expedition-brine-aASZcwaA/brine.webp) targets a distant attacker. Interrupt, dodge or step into the ring with an unmarked, guarded ally. In the preset replay an active response prevented 32 incoming damage. TestSchoolRush and TestSoloSchoolPassage passed and I verified the warning on the browser canvas. A separate draft station test failed its receipt setup, so the combined build is still held.

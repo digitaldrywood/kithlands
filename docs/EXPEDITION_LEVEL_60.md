@@ -4,6 +4,13 @@
 
 The [38 Lightship runs](proofs/expedition-journeys-CfjBxk4s/runs.csv) put median time to level 20 at 75.6 simulated minutes. From 15 to 20, median travel was 804 seconds and fighting took 149 seconds. Nobody spent gold during that stretch. The budget through 20 is 34 hours. The immediate work is to give crews linked objectives with fewer return trips, reasons to prepare, and enemies that can pressure a second party member. Compare supplies and travel on the same two routes before changing XP.
 
+**[Eight uninterrupted journeys on 64c611064](proofs/expedition-routes-8BX7CCJi/journeys.csv)** covered the same four controls on both roads. Each crew reached 20 and reloaded. A solo founder used a meal and water on Lightship and two meals on Orchard. No trio needed supplies. The two handoff runs each returned control to automation twice. Next compare the cost of sounding the signal against the walk back to town. This baseline predates the Chain chewer and Stinging fry changes.
+
+| Road | Solo minutes | Preset minutes | Configured minutes | Handoff minutes | Minimum HP in required fights, preset → configured |
+|---|---:|---:|---:|---:|---:|
+| Lightship | 18.6 | 17.5 | 17.8 | 17.7 | 41% → 74% |
+| Orchard | 25.3 | 24.6 | 24.9 | 24.9 | 51% → 85% |
+
 The level 18 Cod’s End crossing now tests handling a loaded launch. In two fresh scripted Tidemarks runs the crossing took 42.6 and 49.3 seconds. The solo run reached 20 in 4,713.6 simulated seconds with 81 kills and the trio in 4,525.5 with 82. Neither had a down. Test whether players recognize the spray and the stretcher warning, recover a damaged load and notice the change on the next shift. Combat took only 533.4 seconds in the trio against 843.1 solo. Party pressure and first-play pacing remain open.
 
 [Audit and measurements](EXPEDITION_CLASSIC_AUDIT.md) · [Nine homelands](EXPEDITION_HOMELAND_PLAN.md) · [Twelve classes](EXPEDITION_CLASS_PLAN.md) · [Thirteen trades](EXPEDITION_TRADE_PLAN.md) · [Shared regions and bosses](EXPEDITION_REGION_PLAN.md)
