@@ -62,7 +62,15 @@ func pilotLightship(p *pilgrimage, dir string, side int) {
 			c.fail(fmt.Sprintf("gap %s at %d", q.ID, c.f.Progress.XP))
 		}
 		p.islandBunk("shoal_bunk")
-		c.acceptQuest(q.ID)
+		if c.f.Marks["accepted:"+q.ID] == 0 {
+			c.acceptQuest(q.ID)
+		} else {
+			line, job := c.f.activeBelay()
+			if i != 14 || c.f.progress(q) != 0 || c.f.Marks[lightLens] != 0 || line == nil || job.ID != q.ID || c.f.Marks[belayPhase] != 1 {
+				c.fail("expected the second belay post before the lens inspection")
+			}
+			mintGuide(p, q.ID, line.Stages[1].Site, true)
+		}
 		for n := range j.Steps {
 			if c.f.progress(q) > n {
 				continue

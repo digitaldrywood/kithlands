@@ -28,6 +28,7 @@ type drydockWinch struct {
 }
 
 type drydockFishery struct {
+	Smoking                                                                          smokeLesson
 	Winch                                                                            drydockWinch
 	Smokehouse, Provisions                                                           string
 	Quest                                                                            questDef
@@ -63,7 +64,10 @@ func (f *fieldSession) checkDrydockFishing() error {
 	if len(d.Banks) != 2 || len(d.Pull) != 2 || len(d.Cue) != 2 || slices.Contains(d.Pull, "") || slices.Contains(d.Cue, "") || slices.Contains([]string{d.Provisions, q.Name, q.Description, q.ReturnNote, q.Benefit, d.Choose, d.Offer, d.Training, d.Read, d.Meter, d.Miss, d.Reset, d.Retry, d.Delivered}, "") {
 		return fmt.Errorf("invalid drydock fishing lesson")
 	}
-	if !slices.ContainsFunc(d.Banks, func(b drydockBankDef) bool { return b.Drop == d.Smokehouse }) {
+	if err := d.Smoking.check(f, d); err != nil {
+		return err
+	}
+	if !slices.ContainsFunc(d.Banks, func(b drydockBankDef) bool { return b.Drop == d.Smokehouse && b.Item == d.Smoking.Item }) {
 		return fmt.Errorf("missing drydock smokehouse")
 	}
 	w := &d.Winch
@@ -134,10 +138,7 @@ func (f *fieldSession) drydockCard(site string, c *councilCard, add func(string,
 	}
 	q := f.drydockQuest()
 	if site != q.To || f.Marks["accepted:"+q.ID] == 0 || f.done(q.ID) {
-		if site == d.Smokehouse && f.done(q.After) {
-			return f.provisionCard(f.place(site), d.Provisions, c, add)
-		}
-		return nil
+		return f.smokeCard(d, site, c, add)
 	}
 	c.Quest, c.Question = q.Name, q.Objective
 	n := f.progress(q)
@@ -183,9 +184,7 @@ func (f *fieldSession) drydockReply(site, verb string) {
 	}
 	q := f.drydockQuest()
 	if site != q.To || f.Marks["accepted:"+q.ID] == 0 || f.done(q.ID) {
-		if site == d.Smokehouse && f.done(q.After) {
-			f.buyProvisions(site, verb)
-		}
+		f.smokeReply(d, site, verb)
 		return
 	}
 	n := f.progress(q)

@@ -49,7 +49,8 @@ func pilotBelay(p *pilgrimage, dir string, q questDef, l *spareLine) {
 	before := c.f.progress(q)
 	start, kills := c.f.Elapsed, c.kills
 	side := c.f.Marks[belayFirst]
-	for i, s := range l.Stages {
+	for i := c.f.belayMark(belayPhase); i < len(l.Stages); i++ {
+		s := l.Stages[i]
 		mintGuide(p, q.ID, s.Site, true)
 		if c.v.ShoalBelay == nil || c.v.ShoalBelay.Side != side || c.v.ShoalBelay.Phase != i {
 			c.fail("wrong belay marker")

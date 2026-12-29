@@ -12,9 +12,24 @@
     "description":"Aster • Gran used to pay her berth with pearl buttons. Me, I’d sooner have a smoked pike. Try my floats on both sides of the dock. They’ll teach you the water. I’ve one good line left, so pick the catch you want.",
     "partyGuide":"Optional · Fishing 1 → 3",
     "returnNote":"Tell Aster who took her share.",
-    "benefit":"Each float teaches 5 Fishing practice. Use the same angler for both. Keep a silver pike for cooking or a river pearl for inlays."},
+    "benefit":"Each float teaches 5 Fishing practice. Use the same angler for both. Keep a pearl for inlays or smoke your pike for a party meal."},
   "smokehouse":"toll_pier_shoal_flow_smoker",
   "provisions":"The first boat’s in. We’ve got hard bread for the crossing and fresh water from the spring.",
+  "smoking":{
+    "name":"A sling for supper",
+    "trade":"Cooking","item":"pike","meals":["road_pike","road_loaf"],
+    "start":"Hang a silver pike at Aster’s handline west of here. The cook trades one party meal for your catch.",
+    "learn":"Learn Cooking 1 free at the Riggers’ bunk beside Aster. Open Crafting, then Trades. Or switch to your cook.",
+    "short":"Bring one silver pike from the jetty at Sedgewater to Aster’s handline for a party meal.",
+    "full":"You have %s packed. Serve it from Bags first. Your fish is still yours.",
+    "racks":["Hang it on the lower hooks","Hang it on the upper hooks"],
+    "tide":["The tide’s out. Smoke curls around the lower hooks. The wind carries it off before it reaches the top.","The tide’s in. Waves break over the lower hooks. Only the top row sits clear in the smoke."],
+    "retry":["The wind’s stripped the smoke off that rack. Try the lower hooks.","A wave’s put the embers out. I’ll rake some fresh ones up to the higher rack."],
+    "offer":"I’ll finish your fish for the night crew. Which meal should I pack for your party in return? One trade per crew.",
+    "order":"Take %s to the dock smokehouse east of here for %s. Change your order here.",
+    "pack":"Trade one %s for %s",
+    "ready":"%s for the party. Serve from Bags between fights. This is our only spare meal."
+  },
   "trade":"Fishing","practice":5,"rank":3,
   "line":"toll_pier_shoal_flow_line",
   "choose":"Choose one catch at Aster’s handline in the middle of the dock.",
@@ -46,7 +61,7 @@
      "pick":"West · Silver pike for cooking","land":"Land two pike at the west float. Watch the line.",
      "drop":"toll_pier_shoal_flow_smoker","delivery":"Take both pike to the dock smokehouse by the crane.",
      "net":"pike","item":"pike","share":"Smoke one for the crew. Keep the other fresh.",
-     "ending":"I smelled it from the slip. The night crew’ll be here an hour early if you leave that door open."},
+     "ending":"I smelled it from the slip. Got your pike? Hang it on my handline and the cook will pack you a meal."},
     {"site":"toll_pier_shoal_flow_east","task":"Read the east float beyond the infirmary.",
      "line":"The cork barely moves here. There are broken shells on the stones. Where would you lower a mussel rake?",
      "choices":["Along the sheltered gravel","Into the wash of the sluice"],"correct":0,
@@ -54,6 +69,6 @@
      "pick":"East · River pearl for inlays","land":"Lift the mussel rake at the east float. Watch the line.",
      "drop":"toll_pier_shoal_flow_bench","delivery":"Take the two pearls to the button maker by the crane.",
      "net":"reed","item":"riverpearl","share":"Leave one pearl for a coat button. Keep the other.",
-     "ending":"Gran’s old sea coat had one brass button where a pearl was missing. I’ve worn it that way for twenty years."}
+     "ending":"First time in twenty years the buttons on Gran’s coat match. Bring a silver pike from Sedgewater to my handline and I’ll show you how we smoke it."}
   ]
 }

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Cook the catch before boarding
+
+At the dock a novice cook can exchange a pike for a party meal once. TestSmokehouseGuards and TestEarnedSmokehouse passed for power, armour and packed but unserved controls through level 20 and reload. The new cook uses a party member’s catch without learning the two advanced recipes. Browser inspection covered choosing a meal and confirming the exchange next to the regular vendor stock in docs/proofs/expedition-smokehouse-iRpPBLFt/smokehouse.webp.
+
 ## December 29 · A deliberate double pull at Shale Bank
 
 TestPannier, TestShaleCaskPatrol and ten TestEarnedShaleApproach replays passed. Splitting the patrol cost 0–2 HP. Both active linked runs survived with 0–26 damage. Idle took 282–306 and one hero fell on Auto. The two-stew reward requires a real overlap, a second kill and looting. The browser warning names the target in docs/proofs/expedition-pannier-dIRVzCvM/pannier.webp.

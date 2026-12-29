@@ -88,6 +88,8 @@ After settling customs or paying the crew, take the ash wagon to [Coal Orchard](
 
 Two optional level 20 fights reward preparation. On the lightship, [draw Haul’s chain over the brass wheel](docs/proofs/expedition-helm-se3ufnsB/helm.webp) and dodge. If Vesk takes aim, look for the name on the warning. In Coal Orchard, [choose where to use Pell’s strip of felt](docs/proofs/expedition-striker-vXlA8u3y/striker.webp). Wrap the hammer to stop Orr repairing his armour or plug the pipe to protect your mana and prevent a second blast.
 
+After **Half the catch**, a cook can [choose a meal for the crew](docs/proofs/expedition-smokehouse-iRpPBLFt/smokehouse.webp). Check the tide at the handline, pick the dry rack and trade a silver pike at the smokehouse. If you took the pearl, fish at the Silver pike jetty in Sedgewater. Serve the meal from Bags before combat. Salt pike adds 8 power and Hearth loaf adds 8 armour for 210 seconds. You get one trade.
+
 At Aster’s handline, you can fish for free or [inspect the Tidal winch](docs/proofs/expedition-handline-HiNYY5fv/handline.webp). The 680 gold purchase covers the whole company. Cast west for two extra silver pike or east for two extra night reeds.
 
 At the level 18 dry dock in the trial, your first winch turn decides [which load you can bring in by rope](docs/proofs/expedition-belay-owI5nY9w/belay.webp). Choose port for the wick or starboard for the rudder. You can slack the ropes and choose again before committing. Follow the load from the hook to the brake and the landing cleat. A bad move slips the load back one stage. The other pickup still has a guard.

@@ -154,7 +154,11 @@ func TestDrydockFishing(t *testing.T) {
 			gold, food, water := c.f.Gold, c.f.count("ration"), c.f.count("water")
 			c.visit(d.Smokehouse)
 			card := c.v.Council
-			if card == nil || len(card.Replies) != 3 || card.Clue != d.Provisions {
+			want := d.Smoking.Start
+			if side == 1 {
+				want = d.Smoking.Short
+			}
+			if card == nil || len(card.Replies) != 3 || card.Clue != want {
 				c.fail("no drydock provisions after delivery")
 			}
 			buy := "reply:" + card.Replies[0].ID
