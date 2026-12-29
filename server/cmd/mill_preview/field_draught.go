@@ -48,6 +48,20 @@ func (f *fieldSession) bindWorkshopDiscovery(l *workshopLesson) error {
 	if r.teacher != nil || r.pattern != nil || r.Level <= l.pattern.Level || r.Profession != l.pattern.Profession || r.Station != l.pattern.Station {
 		return fmt.Errorf("invalid discovery teacher for %s", r.ID)
 	}
+	if r.fittedOutput != nil {
+		w := f.economy.Woodlot
+		trade := f.economy.Specialties[w.Trade]
+		if r.Profession != w.Trade || !f.woodSource(source.Item) || r.fittedOutput.Slot != "neck" || len(r.Needs) != 3 || r.Needs[trade.Rare] != 1 || r.Needs[trade.Find] != 1 || r.Needs[w.Yield] != 1 {
+			return fmt.Errorf("invalid carved fitting %s", r.ID)
+		}
+		if err := f.checkSmithFits(*r); err != nil {
+			return err
+		}
+		r.Source = strings.Join(steps, " · ")
+		r.teacher = l
+		l.unlock = *r
+		return nil
+	}
 	if len(r.Needs) != 2 || r.Needs[source.Item] != 1 || r.Needs[reagent] != 1 || !slices.Contains(f.school.Primary[r.Profession], source.Profession) {
 		return fmt.Errorf("invalid discovery ingredients for %s", r.ID)
 	}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · TR09 · A bird under the bow
+
+Loggers can free a carved kingfisher from a wreck and learn the [Keelbird pendant](proofs/expedition-keel-pqPEE0ZZ/carve.webp). TestPilotKeelbird started with earned level 14 progress and reached 15. Both Logging jobs and the first carving took 219.2 simulated seconds. After the same two Mint kills the control had 26 HP, the pendant run had 51 and the pendant with Watchman’s pie had 61. After a missed counter the pie and pendant left 5 HP, or 11 after breaking the curse with a seal. TestKeelbird verified 38 fits. These are controlled replays of one encounter, not estimates of play length.
+
 ## December 28 · H01.11 · The night the river stood still
 
 At level 9, the earlier watch vote changes what jammed the alarm and whose account holds up. Hear both witnesses in either order. Calling Quill can clear his name, independently of which signal you adopt. [Signed record and far bank flag](proofs/expedition-wake-SKkQ16U9/record.webp). TestWake passed four variants including rechecking evidence, travel and reload. TestWakeFromAlarm started at 868 XP, earned level 9 and handed in the inquiry on both routes. The planner checks 400 briefs, including two homeland additions above the initial budget.

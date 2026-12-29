@@ -62,6 +62,11 @@ func restReplay(t *testing.T, path string) *campaign {
 
 func restPull(c *campaign, id string) {
 	c.t.Helper()
+	restPullWith(c, id, c.fight)
+}
+
+func restPullWith(c *campaign, id string, fight func()) {
+	c.t.Helper()
 	f := c.f
 	target := f.foe(id)
 	if target == nil {
@@ -72,7 +77,7 @@ func restPull(c *campaign, id string) {
 		case c.downs > 0:
 			c.fail("unsafe encounter")
 		case c.v.Combat:
-			c.fight()
+			fight()
 		case target.HP <= 0:
 			return
 		case len(f.path) > 0 || f.engaging != "":

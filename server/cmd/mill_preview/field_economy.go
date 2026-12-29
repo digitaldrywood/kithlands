@@ -1461,6 +1461,11 @@ func (f *fieldSession) keepBatch(r fieldRecipe) {
 			piece := &f.Equipment[len(f.Equipment)-1]
 			f.craftPrice(r, piece)
 			f.finishPattern(r, piece)
+			if r.teacher != nil && r.fittedOutput != nil {
+				piece.Name = r.Name + " of the " + piece.Affix
+				piece.Description = r.Source
+				s.Message = "Crafted " + piece.Name
+			}
 			if d := f.economy.Hunts.byRecipe[r.ID]; d != nil {
 				piece.Relic = r.ID
 				piece.Description = d.perk()
@@ -1594,6 +1599,7 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 			if f.canLog(n.Item) {
 				s.Message = ""
 				f.gatherTimber(n.Item)
+				f.workshopFind(site.ID)
 				f.Refill[site.ID] = f.Elapsed + n.Delay
 				f.dirty = true
 			}

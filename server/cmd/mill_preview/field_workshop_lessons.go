@@ -89,7 +89,7 @@ func (f *fieldSession) checkWorkshopLessons() error {
 				return fmt.Errorf("invalid workshop material %q", m.Item)
 			}
 			used[m.Item] = true
-			if l.Vendor != "" && (l.Recovery == nil || l.Recovery.Item != m.Item) {
+			if l.Vendor != "" && m.Item != f.economy.Woodlot.Yield && (l.Recovery == nil || l.Recovery.Item != m.Item) {
 				if _, ok := f.ask(f.economy.Exchange.Markets[l.Vendor], m.Item); !ok || f.place(l.Vendor).Kind != "merchant" || l.Shop == "" {
 					return fmt.Errorf("missing workshop supplier %q", l.Vendor)
 				}
@@ -161,7 +161,11 @@ func (f *fieldSession) appendWorkshopLessons(book []questDef) []questDef {
 		case l.Source != "" && f.Marks[q.Event] == 2:
 			q.To, q.Objective, q.Description = l.Source, l.Lead, l.Result
 			if f.Refill[l.Source] > f.Elapsed {
-				q.Objective += " · " + f.harvestHint(f.place(l.Source), f.economy.Nodes[l.Source].Item, 1)
+				item := f.economy.Nodes[l.Source].Item
+				if l.pattern.Profession == f.economy.Woodlot.Trade {
+					item = f.economy.Woodlot.Yield
+				}
+				q.Objective += " · " + f.harvestHint(f.place(l.Source), item, 1)
 			}
 		case f.Marks[q.Event] == l.handoffStage() && f.workshopReady(l):
 			q.To, q.Objective = l.Post, l.Direction
@@ -186,7 +190,7 @@ func (f *fieldSession) appendWorkshopLessons(book []questDef) []questDef {
 					}
 				}
 				q.To, q.Objective, q.lessonRecipe = site.ID, f.harvestHint(site, m.Item, missing)+" · "+site.Name, ""
-				if l.Vendor != "" && (l.Recovery == nil || l.Recovery.Item != m.Item) && (!f.hasProfession(f.economy.Nodes[site.ID].Profession) || f.Refill[site.ID] > f.Elapsed || site.ID == "mint" && f.Progress.Picked) {
+				if l.Vendor != "" && m.Item != f.economy.Woodlot.Yield && (l.Recovery == nil || l.Recovery.Item != m.Item) && (!f.hasProfession(f.economy.Nodes[site.ID].Profession) || f.Refill[site.ID] > f.Elapsed || site.ID == "mint" && f.Progress.Picked) {
 					q.To, q.Objective, q.lessonIngredient = l.Vendor, l.Shop, m.Item
 				}
 				break

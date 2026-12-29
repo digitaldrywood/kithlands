@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -198,4 +199,190 @@ func TestLoggingRecipeTracking(t *testing.T) {
 	if f.count("plank") != 1 || f.count("deadfall") != 0 {
 		t.Fatal("tracked timber did not produce a plank", f.Goods)
 	}
+}
+
+func TestPilotKeelbird(t *testing.T) {
+	source := os.Getenv("KITHLANDS_KEEL_REPLAY")
+	if source == "" {
+		t.Skip("set KITHLANDS_KEEL_REPLAY to the kitchen checkpoint from TestPilotWatchMeal")
+	}
+	path := restSaveCopy(t, source)
+	c := restReplay(t, path)
+	p := &pilgrimage{campaign: c, path: path}
+	proof := func(label string) {
+		t.Helper()
+		p.checkpoint(label)
+		if root := os.Getenv("KITHLANDS_KEEL_PROOF"); root != "" {
+			if err := p.f.save(filepath.Join(root, label+".json")); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	hero := p.f.Lineup[0]
+	p.turn("make:watch_pie")
+	p.visit("camp")
+	start, gold := p.f.Elapsed, p.f.Gold
+	pilotLogging(c)
+	t.Logf("KEEL skill %d timber %d heartwood %d", p.f.tradeXP("Logging"), p.f.count("deadfall"), p.f.count("heartwood"))
+	l, q := pilotDiscovery(t, p, "sawstrip", 0, proof)
+	if p.f.hasProfession("Herbalism") || p.f.count("moss") != 0 {
+		p.fail("logging gave herb")
+	}
+	r := l.unlock
+	for _, id := range []string{"apple", "redcap", "moss_east"} {
+		if p.f.stocked(r) {
+			break
+		}
+		if p.f.Refill[id] <= p.f.Elapsed {
+			p.visit(id)
+		}
+	}
+	p.visit(q.To)
+	proof("bench")
+	before := p.f.gearBonus(hero)
+	old := len(p.f.Equipment)
+	p.turn("make:" + r.ID)
+	if len(p.f.Equipment) != old+1 {
+		p.fail("no pendant")
+	}
+	pendant := p.f.Equipment[old]
+	if pendant.Slot != "neck" || !strings.HasPrefix(pendant.Name, r.Name) || p.f.proficiency(p.f.hero(hero), pendant) != "" {
+		p.fail("wrong fit")
+	}
+	t.Logf("KEEL %.1fs %d→%d gold %s %s L%d", p.f.Elapsed-start, gold, p.f.Gold, pendant.Name, pendant.Rarity, pendant.Level)
+	proof("carved")
+	p.visit("camp")
+	pilotEnchant(c, 1)
+	p.route("market", "buy:iron", "buy:sage", "bench", "make:guild_ironink")
+	seal, order := pilotDiscovery(t, p, "guild_ironink", 0, func(label string) { proof("seal-" + label) })
+	p.visit(order.To)
+	p.turn("make:" + seal.unlock.ID)
+	if p.f.count("watch_pie") != 1 || p.f.count(seal.unlock.Output) != 1 || len(p.f.Studies[hero].Primaries) != 2 {
+		p.fail("cross-trade preparation")
+	}
+	p.route("camp", "roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out", "salt_camp")
+	pierChoice(c, mintLift, ":descend")
+	p.visit("mint_camp")
+	proof("ready")
+	survival := map[string]int{}
+	for _, plan := range []string{"plain", "pendant", "meal", "miss", "seal"} {
+		run := restReplay(t, restSaveCopy(t, path))
+		f := run.f
+		start := f.Elapsed
+		if plan != "plain" {
+			run.tick("equip:" + pendant.ID)
+			if f.Equipment[old].OwnerID != hero || f.gearBonus(hero) == before {
+				run.fail("missing gear benefit")
+			}
+		} else {
+			run.tick("")
+		}
+		if plan != "plain" && plan != "pendant" {
+			run.tick("consume:watch_pie")
+		} else {
+			run.tick("")
+		}
+		for f.Elapsed-start < 8.3 {
+			run.tick("")
+		}
+		restPull(run, "mint_gilt")
+		hp := f.Progress.HP[0]
+		for range 160 {
+			run.tick("")
+		}
+		recovered := f.Progress.HP[0]
+		delayed := plan == "miss" || plan == "seal"
+		afflicted := false
+		restPullWith(run, mintSeizer, func() {
+			key := "curse:" + hero
+			if delayed && !afflicted {
+				if f.Cooldowns[key] <= 0 || f.channeling(0) {
+					run.tick("")
+					return
+				}
+				afflicted = true
+				if plan == "seal" {
+					run.tick("consume:" + seal.unlock.Output)
+					if f.Cooldowns[key] > 0 || f.count(seal.unlock.Output) != 0 {
+						run.fail("seal failed after missed guard")
+					}
+				} else {
+					run.tick("")
+				}
+				return
+			}
+			run.fight()
+		})
+		if delayed && !afflicted {
+			run.fail("never cursed")
+		}
+		survival[plan] = f.Progress.HP[0]
+		t.Logf("KEEL %s gear %v HP %d→%d→%d, %d kills at L%d %.1fs", plan, f.gearBonus(hero), hp, recovered, f.Progress.HP[0], run.kills, run.v.Level, f.Elapsed-start)
+	}
+	if survival["plain"] >= survival["pendant"] || survival["pendant"] >= survival["meal"] || survival["miss"] >= survival["seal"] {
+		t.Fatal("no benefit", survival)
+	}
+}
+
+func TestKeelbirdFits(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[12] - f.Progress.XP)
+	f.rest(&f.Progress)
+	hero := f.Lineup[0]
+	l := workshopAssignment(t, f, "sawstrip")
+	r := l.unlock
+	f.Studies[hero] = heroStudy{Primaries: []string{"Logging"}, Practice: map[string]int{"Logging": 5}}
+	if _, ok := f.workshopQuest(l); ok {
+		t.Fatal("skipped ramp")
+	}
+	f.questItem("done:"+l.Discovery.Prior+"_"+hero, 1)
+	f.Progress.XP = f.rules.Levels[11] - f.XPCredit
+	if _, ok := f.workshopQuest(l); ok {
+		t.Fatal("early offer")
+	}
+	f.Progress.XP = f.rules.Levels[12] - f.XPCredit
+	f.Studies[hero].Practice["Logging"] = 4
+	if _, ok := f.workshopQuest(l); ok {
+		t.Fatal("untrained offer")
+	}
+	f.Studies[hero].Practice["Logging"] = 5
+	q, ok := f.workshopQuest(l)
+	if !ok {
+		t.Fatal("missing cutting order")
+	}
+	for id, n := range r.Needs {
+		f.setCount(id, n)
+	}
+	f.warp(f.place(q.To).point)
+	f.commerce("make:" + r.ID)
+	if len(f.Equipment) > 0 || !f.stocked(r) || f.Progress.Message != r.Source {
+		t.Fatal("early fitting")
+	}
+	f.questItem("done:"+q.ID, 1)
+	f.setCount("pitch", 0)
+	f.commerce("make:" + r.ID)
+	if len(f.Equipment) > 0 || f.count("heartwood") != 1 {
+		t.Fatal("wasted heartwood")
+	}
+	f.setCount("pitch", 1)
+	f.commerce("make:" + r.ID)
+	if len(f.Equipment) != 1 || f.count("heartwood") != 0 || f.count("pitch") != 0 || f.count("deadfall") != 0 {
+		t.Fatal("wrong carving cost")
+	}
+	count := 0
+	for _, origin := range f.heroes {
+		for _, job := range origin.Paths {
+			f.Lineup[0] = origin.ID
+			f.ClassChoices = map[string]string{origin.ID: job}
+			fitted := r
+			f.smithFit(&fitted)
+			h := f.hero(origin.ID)
+			if fitted.fittedOutput == nil || fitted.fittedOutput.Slot != "neck" || f.proficiency(h, *fitted.fittedOutput) != "" || !strings.Contains(fitted.Description, h.Title) || f.knowsPattern(r) != (origin.ID == hero) {
+				t.Fatal("wrong role or owner", origin.ID, job)
+			}
+			count++
+		}
+	}
+	t.Logf("KEEL %d class fittings", count)
 }

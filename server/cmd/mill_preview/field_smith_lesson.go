@@ -125,6 +125,13 @@ func (f *fieldSession) smithClaims(add func(string, questDef, string, int)) {
 }
 
 func (f *fieldSession) smithFit(r *fieldRecipe) string {
+	if r.teacher != nil && r.fittedOutput != nil && f.Leader >= 0 && f.Leader < f.Progress.Size {
+		h := f.hero(f.Lineup[f.Leader])
+		base := f.classPiece(h, r.fittedOutput.Slot)
+		r.Output, r.Icon, r.fittedOutput = base.ID, base.Icon, &base
+		r.Description = fmt.Sprintf("%s · %s · %s", f.slotLabel(base.Slot), h.Title, r.Description)
+		return ""
+	}
 	if r.pattern != nil && r.pattern.Lesson == f.kiln.Quest.ID && f.Leader >= 0 && f.Leader < f.Progress.Size {
 		h := f.hero(f.Lineup[f.Leader])
 		base := f.classPiece(h, r.fittedOutput.Slot)

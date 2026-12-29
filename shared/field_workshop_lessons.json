@@ -2,6 +2,7 @@
   "workshop_lessons":"vale",
   "areas":[], "blocks":[], "patrols":[],
   "sites":[
+    {"id":"order_post_keel","name":"Stranded punt","kind":"work_order","prop":"treasure","x":17.5,"z":48.5},
     {"id":"order_post_tally","name":"Ferryman’s tally board","kind":"work_order","prop":"treasure","x":-1,"z":-37},
     {"id":"order_post_coil","name":"Loaned copper still","kind":"work_order","prop":"treasure","x":49,"z":58},
     {"id":"order_post_deck","name":"Split boarding ramp","kind":"work_order","prop":"treasure","x":4.5,"z":5.65},
@@ -263,6 +264,45 @@
         "wrong":"Strike the channel tally · 1 iron ink",
         "otherWard":"Two marks bear the same name. A pale line of light runs along the channel and through the tally below it. The carved oar is dark.",
         "retry":"The nib catches on bare wood. Follow the light from your rune."
+      }
+    },
+    {
+      "quest":{
+        "id":"keelbird",
+        "name":"A bird under the bow",
+        "npc":"farmer",
+        "level":13,
+        "icon":"timber",
+        "partyGuide":"Solo · Logging 2",
+        "description":"Tess • My brother’s punt ran up on a snag at Ferry Landing. He’s gone to fetch the axe. If he takes it to the bow, he’ll lose the little kingfisher our father cut into the keel. Make a pruning saw strip at camp. You can get a thin blade in under the bird.",
+        "objective":"Make a pruning saw strip from fallen timber and iron at the camp workbench. Keep it in Bags.",
+        "to":"bench",
+        "goal":3,
+        "gold":16,
+        "xp":57,
+        "readyLine":"There’s the bird. See how the grain runs right down the beak? Take your knife along that line. Rub a little pitch into the feathers and wear it close. My brother swears his can smell a storm.",
+        "returnNote":"Show Tess at Sunspool Farm how the bird fits the grain. Keep your timber.",
+        "benefit":"Learn Keelbird pendant · A neck piece fitted to the carver’s class.",
+        "coda":"Tess slips the old bird into her apron and sets the kettle on."
+      },
+      "recipe":"sawstrip",
+      "vendor":"market",
+      "shop":"Bram sells iron for the saw teeth.",
+      "materials":[{"item":"deadfall","sites":["apple","redcap","moss"]},{"item":"iron"}],
+      "training":"Reach Logging 2 by cutting fallen timber or splitting planks at camp.",
+      "replace":"Packed the strip for gathering? Make another with fallen timber and iron.",
+      "post":"order_post_keel",
+      "direction":"Free the carving on the stranded punt at Ferry Landing south of Hawthorn Glen.",
+      "clue":"The bird’s head is still part of the keel. Beneath its feet the wood has split along the grain, leaving a gap just wide enough for the saw.",
+      "confirm":"Slide the saw beneath the feet · 1 saw strip",
+      "result":"The kingfisher comes out whole. One wing has a pale streak of wood like the windfalls under the Lantern nettles.",
+      "source":"moss",
+      "lead":"Cut fallen timber by the western Lantern nettle at the Lantern Ruins.",
+      "discovery":{
+        "prior":"loose_board",
+        "recipe":"cut_keelbird",
+        "wrong":"Cut across the beak · 1 saw strip",
+        "retry":"The keel shudders as the teeth bite. Find the split beneath the feet."
       }
     }
   ]
