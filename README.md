@@ -431,7 +431,7 @@ In Tideglass, start at Pip’s pressure board. Stay beside each seam until the r
 
 In High Pines, find Sen’s freight ledger. Follow the market steps, weigh the shipments and check your journal against the manifests. During the decoy job, stand between the bells facing the striped stalls. Run left for west or right for east and press F to ring. Once the latch is fixed, report to Sen to reopen the fish stall.
 
-At Splitstone Pass, start at Tarn’s seating board. Set out the three cups, trip the ore press and look for a white ring on the water. Follow the cracks with chalk. At the lever, wait for “Pull now”, press Enter and stand still until it catches. Clear each mite before pulling again.
+At Splitstone Pass, start at Tarn’s seating board. Set out the three cups, trip the ore press and look for a white ring on the water. Follow the cracks with chalk. At the lever, wait for “Pull now”, press Enter and stand still until it catches. Clear each mite before pulling again. When the second brace locks, step out of the yellow circle or guard against the Ironback’s shale burst. Dodge it and you have a moment to hit back.
 
 In Briarwell Garden, find Lyra’s honey tray. Ask the three cooks to compare jars. The silk hunter comes after the second hive opens. You have 22 seconds to stop it. If the doors reseal, smoke them again. The pot stays warm. Once the bees return, take one Suncomb honey and one Spring water to Lyra. She’ll brew a flask of honey tea. Drink it between fights and stay still for six seconds to recover 80% of your mana. Lyra sells water for one gold.
 

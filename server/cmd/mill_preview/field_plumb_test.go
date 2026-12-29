@@ -194,3 +194,42 @@ func TestPlumbReturn(t *testing.T) {
 		t.Fatal("Nim forgot the borrowed hammer after a return", card.Clue)
 	}
 }
+
+func TestPlumbShaleBurst(t *testing.T) {
+	f, _ := pilgrimWorld(t, 2048, "brin")
+	f.Progress.XP = f.rules.Levels[2]
+	f.rest(&f.Progress)
+	lever := f.place(f.plumb.Lever.Site)
+	f.warp(lever.add(point{X: -1.06, Z: .25}))
+	f.Marks["plumb_braces"] = 2
+	f.Marks["plumb_defeated"] = 1
+	id := f.plumb.Mites[1]
+	f.prepareStoneMites()
+	waitFor(t, f, func() bool { return f.foe(id) != nil && liveBlast(f.foe(id)) })
+	for _, answer := range []string{"wait", "dodge", "guard"} {
+		run := reloadOrders(t, f)
+		i, e := run.liveFoe(id)
+		v := run.frame(false)
+		m := v.Party[0]
+		if e == nil || e.Remaining < 2 || v.Enemies[i].CastWarning == "" || m.DodgeExit == nil || m.ImpactDamage <= 0 || m.ImpactLethal {
+			t.Fatal("lost Ironback warning on reload", m.Impact, m.ImpactDamage, m.DodgeExit)
+		}
+		for range 8 {
+			pulse(run, fieldCommand{})
+		}
+		cmd := fieldCommand{}
+		switch answer {
+		case "dodge":
+			cmd = fieldCommand{Go: true, point: *m.DodgeExit}
+		case "guard":
+			cmd.Action = "guard"
+		}
+		hp := run.Progress.HP[0]
+		pulse(run, cmd)
+		waitFor(t, run, func() bool { return !liveBlast(e) })
+		lost := hp - run.Progress.HP[0]
+		if answer == "wait" && lost != m.ImpactDamage || answer == "dodge" && lost != 0 || answer == "guard" && (lost <= 0 || lost >= m.ImpactDamage) {
+			t.Fatalf("%s at lever: lost %d HP, unguarded forecast %d", answer, lost, m.ImpactDamage)
+		}
+	}
+}

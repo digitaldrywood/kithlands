@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · H04.03 · Step clear when the second brace locks
+
+The Ironback winds up a shale burst. Ground dodge suggestions now avoid the interaction radius of the lever and other story hosts. At 0.8 seconds reaction time, five Brin openers took 0 on keyboard and click dodges, 2–3 guarding and 8–12 idle. Solo and trio reached the vote without a down. The browser showed 44 HP before and after strafing, with one second to counter. See docs/proofs/expedition-shaleburst-euBmCb4p/shaleburst.webp. Captain, Belfry and Shoal pressure checks passed, including a 56.1 second reacting trio win against the Shoal liege in a separate replay.
+
 ## December 29 · Pella · Keep one exit in the cart conversation
 
 A toll conversation with an explicit leave reply now hides the duplicate footer. Godot dialogue tests covered leave alone and a purchase plus leave. A copied Rowan save at Bram’s opened Pella with F and returned to the Vale without browser errors. The inspected panel showed a single Leave action.

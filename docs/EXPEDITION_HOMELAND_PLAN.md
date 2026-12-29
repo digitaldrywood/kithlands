@@ -78,7 +78,7 @@ Carver Tarn’s council table rings when nobody touches it. Find the source, get
 |---|---:|---|---|---|
 | H04.01 | 1 | A Table That Answers | Set cups at three seats and locate the one that ripples when the ore press strikes. | Two rations and a seat diagram |
 | H04.02 | 2 | A Hollow Foot | Sound the legs, trace the vibration through the floor and chalk the unsupported footing. | Three iron and a mason’s chalk pouch |
-| H04.03 | 3 | Out of Plumb | Hold the brace lever between tremors while clearing two stone mites from the foundation. | The table settles and a hidden petition falls out |
+| H04.03 | 3 | Out of Plumb | Hold the brace lever between tremors while clearing two stone mites from the foundation. After the second brace catches, dodge or guard against flying shale. | The table settles and a hidden petition falls out |
 | H04.04 | 4 | Too Short to Speak | Find the youngest signatory. Carry a measuring stool to the dais and demonstrate the blocked sightline. | A carved stool beside Tarn |
 | H04.05 | 5 | A Vote in Copper | Cast and weigh a test ballot at Copperbell Works. Catch a clerk swapping the light tokens. | Class-fitted copper wristguards |
 | H04.06 | 6 | Count Every Seat | Present the petition and choose open voting or a screened ballot box. Count the first fair vote. | The lodge adopts that procedure and commissions a new footbridge |

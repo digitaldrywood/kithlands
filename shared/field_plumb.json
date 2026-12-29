@@ -16,7 +16,7 @@
   ],
   "patrols":[
     {"id":"plumb_mite_1","name":"Shale mite","kind":"slime","livery":"ae8769","level":2,"x":-621.8,"z":-2,"to_x":-621.2,"to_z":-2.5},
-    {"id":"plumb_mite_2","name":"Ironback mite","kind":"slime","livery":"72808f","level":2,"x":-622,"z":0,"to_x":-622.2,"to_z":-0.8}
+    {"id":"plumb_mite_2","opener":{"name":"Shale burst","warning":"Brace locked! Step out of the ring.","windup":2.3,"radius":1.55,"reach":6,"recovery":2},"name":"Ironback mite","kind":"slime","livery":"72808f","level":2,"x":-622,"z":0,"to_x":-622.2,"to_z":-0.8}
   ],
   "seats":[
     {"site":"plumb_lamp","label":"Lamplighter","where":"west","line":"There’s a clean circle in the lampblack where the last cup stood."},
@@ -49,7 +49,7 @@
     {"site":"plumb_joint","task":"Read the copper joint along the north edge","line":"Under a thin copper strap two courses of stone meet. The western course sits flush. A draft lifts your sleeve over a gap on the east.","choices":["Probe the east gap","Probe the flush stones to the west"],"hint":"Feel for air rising from a void."},
     {"site":"plumb_foot","task":"Chalk the unsupported footing at the northeast corner","line":"The inner block is warm and still. The outer block trembles above a pocket of fresh grit. A narrow air gap opens beneath it on every stroke.","choices":["Chalk the inner block","Chalk the outer block"],"correct":1,"hint":"Mark the stone that lifts clear of its bed."}
   ],
-  "lever":{"site":"plumb_lever","task":"Pull once between tremors and stay close","line":"Press once when the lever says “Pull now”. Stay until the tooth catches. Missed it? Wait for the next stroke.","choices":["Pull the lever"]},
+  "lever":{"site":"plumb_lever","task":"Pull once between tremors and stay close","line":"Pull once at “Pull now”. Hold still until the tooth catches. Once the second tooth locks, step out of the ring or guard against flying shale.","choices":["Pull the lever"]},
   "witness":["Nim’s left the lodge hammer hanging low enough for the smallest apprentice to reach. She says the next time this table rings, she’ll sound it herself.","Nim’s chalked a pair of boot prints on the stone where you felt that second knock. The other apprentices are taking turns standing in them."],
   "shaken":"Wait for the next “Pull now” cue.",
   "moved":"You let go of the brace. The last tooth is still safe.",

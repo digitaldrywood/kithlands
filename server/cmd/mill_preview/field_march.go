@@ -585,7 +585,7 @@ bearings:
 				score += min(.8, .2*max(0, gap-attackRange))
 			}
 		}
-		if score >= cost {
+		if score >= cost || f.hostAt(end).ID != "" {
 			continue
 		}
 		if !f.travelMesh().clear(at, end) || f.patrolRisk(at, end, idle) > 0 {
