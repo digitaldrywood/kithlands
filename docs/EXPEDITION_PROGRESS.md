@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Leave safe meals to the eater
+
+The same 1 HP tank previously consumed both a ration and 21 points of healer mana. The integrated TestMatchedPartySupplies overlap case reached 72/119 on food alone in ten seconds with Mira at full mana. Targeted controls covered other injured allies, interruptions, emergencies, water, manual casts and NPC treatment.
+
 ## December 29 · Keep running through party shortcuts
 
 On a moving level 14 trio, holding each Shift shortcut for 80 ms produced 39 walk transitions in 40 commands. The same run on the revised build delivered all 40 replies with no speed changes or stops. Holding Shift before moving still walks immediately. A runner pressing Shift alone now has an 80 ms window to complete a shortcut. Browser frame time still exceeded 50 ms twice. Four headless Godot input checks passed.

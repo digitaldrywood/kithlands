@@ -657,6 +657,14 @@ func basicHealAmount(level int) int {
 }
 
 func (f *fieldSession) basicHealPatient(i, level, threshold int) int {
+	a := &f.supply
+	recovering := a.Remaining > 0 && !a.patient && (a.use == "Eat" || a.use == "Bandage") && f.rules.Supplies[a.id].Percent > 0
+	if recovering && i != f.Leader && a.hero == f.Lineup[f.Leader] && !f.inBattle() {
+		health := f.Progress.HP
+		health[f.Leader] = 0
+		_, plan := f.plan(i)
+		return f.patientAtHP(i, plan.Critical, threshold, health)
+	}
 	patient := f.triageBelow(i, threshold)
 	if patient < 0 || f.Progress.Size == 1 {
 		return patient
