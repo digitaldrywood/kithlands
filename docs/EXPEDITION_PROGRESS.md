@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Browser memory · 30 circuits with audio
+
+On 45c486692, node client/e2e/expedition-travel.mjs 27047 30 --rss --audio completed [270 visits](proofs/expedition-travel-RIj18stG/travel.csv) with zero orphan nodes. Median first frame was 654.5 ms, maximum 2,682 ms. Median renderer RSS at the five circuit ends for laps 21–25 and 26–30 rose from 1,488.92 to 1,489.16 MiB. GPU process RSS rose from 988.52 to 989.16 MiB. The renderer settled about 436 MiB above the earlier 1,053.05 MiB Chrome result. Browser, audio and asset differences need isolation before attributing the increase. These are automated visits and do not establish frame pacing in combat.
+
 ## December 29 · Z03.34 · Nell’s tester at Shale Bank
 
 A trained tester can check the cask before it goes to the sick bay. Inspected [the shed, scales and sick bay](proofs/expedition-cask-mzzQCC2z/cask.webp). TestReserveCask and TestShaleSeals passed. In the private level 16 party replay, Fenn was level 10. Tester, ordinary and handoff routes took 78.3, 78.4 and 73.7 simulated seconds. All earned 455 XP and 23 gold. Only the trained route yielded the extra potion, once.
