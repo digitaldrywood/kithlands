@@ -17,6 +17,9 @@ type roadRoles struct {
 }
 
 func (r *roadRoles) observe(c *campaign, cmd fieldCommand, v fieldFrame) {
+	if r.matched != nil {
+		r.matched.gap.observe(c, v)
+	}
 	if !v.Combat && !c.v.Combat {
 		return
 	}
@@ -321,15 +324,19 @@ func watchShalePair(c *campaign, site string) {
 }
 
 type roadRecovery struct {
-	name               string
-	saved, busy, rally bool
-	tried              int
+	name                       string
+	saved, busy, rally, packed bool
+	tried                      int
 }
 
 func (r *roadRecovery) regroup(c *campaign) {
 	c.t.Helper()
 	r.busy = true
 	defer func() { r.busy = false }()
+	if r.packed {
+		c.partyMealBreak()
+		return
+	}
 	for i, m := range c.v.Party {
 		if m.HP > 0 {
 			continue

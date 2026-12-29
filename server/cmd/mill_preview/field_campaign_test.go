@@ -424,6 +424,7 @@ func (c *campaign) turn(action string) {
 				switch {
 				case strings.HasPrefix(item.ID, "gear-"):
 					*gear++
+					c.reviewTrialPickup(item.ID)
 				case item.ID == "potion" && item.Delivery == "":
 					c.potionsTaken += item.Quantity
 				}

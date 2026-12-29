@@ -16,6 +16,7 @@ import (
 
 type roadJourney struct {
 	route, optional roadFights
+	gap             roadGap
 }
 
 type roadFights struct {
@@ -81,7 +82,7 @@ func TestMatchedMintRoads(t *testing.T) {
 		}
 	}()
 	w := csv.NewWriter(file)
-	header := []string{"road", "order", "journey_sim_s", "downs", "auto_handbacks", "rests", "food", "water", "aid", "potions"}
+	header := []string{"road", "order", "journey_sim_s", "downs", "auto_handbacks", "rests", "food", "water", "aid", "potions_looted"}
 	for _, scope := range []string{"route", "optional"} {
 		for _, metric := range []string{"fights", "combat_sim_s", "min_hp_pct", "min_healer_mana", "hit_damage", "healer_mend_hp", "healed_fights"} {
 			header = append(header, scope+"_"+metric)
@@ -166,6 +167,9 @@ func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []strin
 	}
 	if !solo {
 		p.roadOrders(profile)
+		if os.Getenv("KITHLANDS_MATCHED_RECOVERY") == "1" {
+			p.roadAid = &roadRecovery{packed: true}
+		}
 		p.fittings = &trialFittings{compare: true, wearers: roadWearers(road == "islands")}
 	}
 	var plans [3]profilePair
@@ -227,6 +231,7 @@ func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []strin
 			t.Fatalf("lost %s profile after reload", id)
 		}
 	}
+	j.gap.log(p.campaign, "finish")
 	b := p.budget
 	record := []string{road, mode, fmt.Sprintf("%.1f", f.Elapsed-start), strconv.Itoa(p.downs), strconv.Itoa(handbacks), strconv.Itoa(b.rests), strconv.Itoa(b.food), strconv.Itoa(b.water), strconv.Itoa(b.aid), strconv.Itoa(p.potionsTaken)}
 	record = append(record, j.route.fields(solo)...)

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Separate recovery from combat and check found equipment
+
+Mira restored 143 HP in 14 heals between Orchard encounters, with no passive HP gain. She entered all 17 subsequent fights at full mana. Enabling meals below 60% health and drinks below Rally cost via KITHLANDS_MATCHED_RECOVERY=1 produced the same result. TestMatchedPartySupplies compares the same time window with and without supplies. The CSV column potions_looted counts pickups. In TestEarnedIslandPickup the Fenn Spring pilot inspected the Springtide seal, equipped it for 487.6 simulated seconds and kept it through reload. The hero declined a vestment that would lose Armor and Ward. These changes affect the scripted pilots only.
+
 ## December 29 · Keep rapid party commands in order
 
 [At Pilots’ Steps](proofs/expedition-orders-BmMfEGv7/orders.webp) the level 14 trio took 20 formation commands and 20 profile commands on each build. In headless Chrome at 1088×842, stationary p95 reply times fell from 112 to 59 ms for formation and 119 to 48 ms for profiles. A six-command burst on Godot retained its order. The four headless save queue, resume, combat return and loot order checks passed. This measures input response while stationary, not frame pacing.
