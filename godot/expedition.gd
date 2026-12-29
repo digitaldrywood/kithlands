@@ -233,6 +233,7 @@ func _ready() -> void:
 	hud.manual.connect(show_bag.bind("guide"))
 	hud.recruit.connect(bag.show_recruits)
 	hud.roster.connect(show_bag.bind("roster"))
+	hud.talents.connect(show_bag.bind("talents"))
 	hud.review_recruit.connect(bag.show_recruits)
 	hud.review_contract.connect(bag.show_contract)
 	hud.steps.review_join.connect(func(id: String):

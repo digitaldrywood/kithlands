@@ -124,6 +124,30 @@ func _run() -> void:
 			"learned": false, "reason": "Still training."
 		})
 	var hero := {"id": "qa", "trait": "test", "talents": book}
+	var starter := hero.duplicate(true)
+	starter.talents.spent = 0
+	starter.talents.choices[0].rank = 0
+	starter.talents.choices[0].learned = false
+	starter.talents.choices[0].action = "group-only"
+	starter.talents.choices[0].requirement = "Useful in a party."
+	host.size = Vector2(948, 490)
+	view.refresh(starter)
+	assert(view.selected == 1)
+	await process_frame
+	view.options[1].pressed.emit()
+	assert(commands.is_empty() and view.selected == 1 and view.guide.text.contains("first point"))
+	assert(view.tabs[1].tooltip_text.contains("Effect 2") and view.tabs[2].tooltip_text.contains("Effect 4"))
+	view.learn.pressed.emit()
+	assert(commands == PackedStringArray(["upgrade-token"]))
+	commands.clear()
+	var opening := starter.duplicate(true)
+	opening.talents.at_camp = false
+	opening.talents.training_hint = "Finish the opening story."
+	opening.talents.choices[0].erase("action")
+	opening.talents.choices[1].erase("action")
+	opening.talents.choices[1].reason = "Visit camp to train."
+	view.refresh(opening)
+	assert(view.learn.disabled and view.guide.text == opening.talents.training_hint)
 	view.refresh(hero)
 	assert(view.murals.get_size() == Vector2(1536, 1024))
 	assert(view.portraits.size() == 75)

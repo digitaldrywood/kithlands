@@ -2,14 +2,12 @@ package main
 
 import (
 	"os"
+	"path/filepath"
 	"testing"
 	"time"
 )
 
-func TestPilotSoloTalents(t *testing.T) {
-	if os.Getenv("KITHLANDS_SOLO_TALENTS") != "1" {
-		t.Skip("set KITHLANDS_SOLO_TALENTS=1 for the earned solo talent comparison")
-	}
+func firstTalentCamp(t *testing.T) *pilgrimage {
 	start, _ := pilgrimWorld(t, 101, "alden")
 	c := &campaign{t: t, f: start, v: start.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, low: 100, dodgeWarnings: true, provisioned: true}
 	pilotFirstWatch(c)
@@ -44,6 +42,54 @@ func TestPilotSoloTalents(t *testing.T) {
 		p.fail("expected solo level ten with unspent points")
 	}
 
+	return p
+}
+
+func TestPilotFirstPoint(t *testing.T) {
+	dir := os.Getenv("KITHLANDS_FIRST_POINT")
+	if dir == "" {
+		t.Skip("set KITHLANDS_FIRST_POINT to a fresh proof directory")
+	}
+	p := firstTalentCamp(t)
+	save := func(f *fieldSession, label string) {
+		if err := f.save(filepath.Join(dir, label+".json")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	save(p.f, "unspent")
+	for _, schedule := range []string{"live", "prototype"} {
+		for path, name := range p.f.talentFrame("alden").Trees {
+			t.Run(schedule+"/"+name, func(t *testing.T) {
+				c := earnedTalentCamp(t, p.path, schedule)
+				c.dodgeWarnings, c.provisioned = true, true
+				before := c.f.talentFrame("alden")
+				index := talentIndex(path, 0)
+				open := before.Choices[index]
+				c.turn(open.Action)
+				after := c.f.talentFrame("alden")
+				if before.Available < 1 || after.Spent != 1 || after.Available != before.Available-1 || after.Choices[index].Rank != 1 {
+					c.fail("first purchase rejected")
+				}
+				t.Logf("first pick %s · %d → %d points · %s", open.Name, before.Available, after.Available, open.Detail)
+				if schedule == "live" {
+					save(c.f, name)
+					c = earnedTalentCamp(t, filepath.Join(dir, name+".json"), schedule)
+					c.dodgeWarnings, c.provisioned = true, true
+					if c.f.talentFrame("alden").Choices[index].Rank != 1 {
+						c.fail("lost first point")
+					}
+				}
+				soloTalentHook(c, true)
+			})
+		}
+	}
+}
+
+func TestPilotSoloTalents(t *testing.T) {
+	if os.Getenv("KITHLANDS_SOLO_TALENTS") != "1" {
+		t.Skip("set KITHLANDS_SOLO_TALENTS=1 for the earned solo talent comparison")
+	}
+	p := firstTalentCamp(t)
 	for path, name := range append(p.f.talentFrame("alden").Trees, "hybrid") {
 		for _, schedule := range []string{"live", "prototype", "early"} {
 			for _, reaction := range []string{"dodge", "miss"} {
@@ -186,4 +232,138 @@ func soloTalentHook(c *campaign, miss bool) {
 	}
 	s.say("chain", 0)
 	s.finish("side_hook")
+}
+
+func TestFirstPointRoles(t *testing.T) {
+	for _, hero := range trainingCareers(fresh(t)) {
+		t.Run(hero.ClassID, func(t *testing.T) {
+			f := marchingTrio(t)
+			for _, h := range f.heroes {
+				f.unlock(h.ID)
+			}
+			f.changeClass(hero.ID + ":" + hero.ClassID)
+			f.swap(hero.ID)
+			member := f.roleIndex(f.roleOrder(hero.Role))
+			if member < 0 || f.Lineup[member] != hero.ID || f.hero(hero.ID).ClassID != hero.ClassID {
+				t.Fatal("wrong class")
+			}
+			f.awardXP(f.rules.Levels[9] - f.Progress.XP)
+			live := f.talentFrame(hero.ID)
+			if live.Available != 21 || live.Spent != 0 {
+				t.Fatal("public schedule", live.Available)
+			}
+			prototypeTalentLevels(t, f)
+			before := f.Masteries[hero.ID]
+			type outcome struct {
+				damage, healing         int
+				guard, threat, recovery float64
+			}
+			resolve := func() outcome {
+				e := f.Foes[0]
+				e.HP, e.MaxHP = 9000, 9000
+				e.point = f.Members[member].add(point{X: 1})
+				e.Threat[member] = 0
+				v := outcome{guard: f.guardDuration(member), recovery: f.trainedValues(f.tacticSkill("mend")).Cooldown}
+				for range 32 {
+					if member == healer {
+						v.healing += f.healingImpact(member, 0, 13, nil)
+					} else {
+						v.damage += f.attackImpact(&e, member, 13, [2]string{"slash", "spark"}[member])
+					}
+				}
+				v.threat = e.Threat[member]
+				return v
+			}
+			base := resolve()
+			for path := range 2 {
+				f.Masteries[hero.ID] = before
+				index := talentIndex(path, 0)
+				if member == healer && path == 1 {
+					index = talentIndex(path, 1)
+				}
+				if f.talentFrame(hero.ID).Available != 1 {
+					t.Fatal("first point missing")
+				}
+				trainNode(t, f, hero.ID, index)
+				view := f.talentFrame(hero.ID)
+				if view.Spent != 1 || view.Available != 0 {
+					t.Fatal("incorrect spend")
+				}
+				got := resolve()
+				changed := got.damage > base.damage
+				if path == 0 {
+					switch member {
+					case tank:
+						changed = got.guard > base.guard
+					case striker:
+						changed = got.threat < base.threat && got.damage == base.damage
+					case healer:
+						changed = got.healing > base.healing
+					}
+				} else if member == healer {
+					changed = got.recovery < base.recovery
+				}
+				if !changed {
+					t.Fatalf("%s had no effect: %+v → %+v", view.Choices[index].Name, base, got)
+				}
+				t.Logf("%s: %+v → %+v", view.Choices[index].Name, base, got)
+			}
+		})
+	}
+}
+
+func TestFirstPointSolo(t *testing.T) {
+	f := fresh(t)
+	f.changeClass("alden:chain")
+	f.awardXP(23)
+	if f.talentFrame("alden").Available != 0 {
+		t.Fatal("point before level two")
+	}
+	f.awardXP(1)
+	first := f.talentFrame("alden")
+	if f.heroLevel("alden") != 2 || first.Available != 1 || !first.AtCamp {
+		t.Fatal("missing public first point")
+	}
+	group, solo := first.Choices[0], first.Choices[1]
+	if group.Kind != "threat" || group.Requirement == "" || solo.Requirement != "" || group.Action == "" || solo.Action == "" {
+		t.Fatal("missing solo context")
+	}
+	before := f.trainedSkill(f.ability(f.tacticSkill("spark")))
+	trainNode(t, f, "alden", 1)
+	after := f.trainedSkill(f.ability(f.tacticSkill("spark")))
+	if after.Cooldown >= before.Cooldown || f.talentFrame("alden").Available != 0 {
+		t.Fatal("first rank had no effect", before.Cooldown, after.Cooldown)
+	}
+}
+
+func TestFirstPointOrigin(t *testing.T) {
+	f, path := pilgrimWorld(t, 101, "alden")
+	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, low: 100, dodgeWarnings: true, provisioned: true}
+	p := &pilgrimage{campaign: c, path: path}
+	pilotBakery(c)
+	check := func(label string, camp bool) {
+		t.Helper()
+		for _, h := range p.v.Roster {
+			if h.ID != "alden" {
+				continue
+			}
+			v := h.Talents
+			if v == nil || v.AtCamp != camp || (v.TrainingHint == "") != camp || v.Available != p.v.Level-1 || (v.Choices[0].Action != "") != camp {
+				t.Fatal("missing point or wrong camp instructions", label, p.v.Level, f.talentFrame(h.ID).Available)
+			}
+			t.Logf("%s %.1fs level %d, %d points, training enabled %t · %s", label, f.Elapsed, p.v.Level, v.Available, v.AtCamp, v.TrainingHint)
+			if dir := os.Getenv("KITHLANDS_FIRST_POINT"); dir != "" {
+				if err := f.save(filepath.Join(dir, label+".json")); err != nil {
+					t.Fatal(err)
+				}
+			}
+			return
+		}
+		t.Fatal("founder missing from roster")
+	}
+	check("bakery", false)
+	p.recruit("alden")
+	p.visit("camp")
+	check("home", true)
+	trainNode(t, f, "alden", 0)
 }

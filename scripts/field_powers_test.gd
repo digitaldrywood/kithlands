@@ -4,6 +4,21 @@ const Guide := preload("res://power_guide.gd")
 
 
 func _initialize() -> void:
+	const Hud := preload("res://field_hud.gd")
+	var party := {"leader": 0, "party": [{"hero_id": "a"}, {"hero_id": "b"}], "roster": [
+		{"id": "b", "talents": {"available": 6, "xp": 224}},
+		{"id": "a", "name": "Alden", "talents": {"available": 0, "xp": 23, "spent": 0, "technique_rank": 0}}
+	]}
+	assert(Hud.leader_points(party) == 0)
+	var previous := party.duplicate(true)
+	party.roster[1].talents.available = 1
+	party.roster[1].talents.xp = 24
+	assert(Hud.leader_points(party) == 1)
+	assert(Guide.training_gains(previous, party, false) == ["Alden · +1 talent point [N]"])
+	party.leader = 1
+	assert(Hud.leader_points(party) == 6)
+	party.roster[0].talents.available = 0
+	assert(Hud.leader_points(party) == 0)
 	var skill := {
 		"owner": 0,
 		"id": "test",

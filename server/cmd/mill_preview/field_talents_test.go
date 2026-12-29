@@ -454,6 +454,9 @@ func TestTalentSignatureRequirements(t *testing.T) {
 					if !active && strings.HasPrefix(c.Detail, hero.Signature+" ") {
 						want = "Takes effect at party level 4 with 3 heroes."
 					}
+					if f.Progress.Size == 1 && c.Kind == "threat" {
+						want = "Useful in a party. When you fight alone, enemies have no other target."
+					}
 					if c.Requirement != want {
 						t.Errorf("%s: %q got %q, want %q", c.Name, c.Detail, c.Requirement, want)
 					}

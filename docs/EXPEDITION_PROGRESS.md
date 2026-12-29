@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · First point and Slayer
+
+A [level 2 story lock, level 3 preview and trained Crosscut](proofs/expedition-training-gCrEU7Ia/first.webp) show where to train and what a rank costs. In the browser, clicking the HUD badge opened Talents. Switching to Reprisal and selecting Crosscut left both points intact. Train spent one. TestFirstPointRoles exercised all twelve classes. No XP or point schedule changed. Slayer now uses the party's boss and elite check. With the other ranks held constant, automated Bow Tax combat fell from 163.9 to 155.8 seconds and Vell from 21.5 to 19.7. TestTalentHealthAndBossEffects checked the damage forecast and hit against ordinary and named patrols.
+
 ## December 28 · Z07.10 · Pole Reach
 
 The family you rescued first changes what you haul and how the raft handles. [Two baskets in tow](proofs/expedition-tow-gTJP8IE0/tow.webp) shows water rising between the store and the first scoop. A spill can cost one basket. TestEarnedPoleReach ran the two prior landings through delivery in 227.2 and 295.5 simulated seconds. TestPoleReach exercised a solo spill, reload, idle and duplicate delivery. The optional handoff is worth 775 XP and 42 gold. TestFrontierBandSupply still stops twelve XP short of 26, since Pole Reach projects at 27. Deficits before 30 are 9,215 solo and 7,360 trio. The planner checks 396 briefs. The public cap remains 15.

@@ -379,6 +379,7 @@ type talentBook struct {
 	Classes    map[string]talentClass
 }
 type talentView struct {
+	TrainingHint    string             `json:"training_hint,omitempty"`
 	Stance          *drillChoice       `json:"stance,omitempty"`
 	Conversion      *talentCampView    `json:"conversion,omitempty"`
 	ResetCost       int                `json:"reset_cost"`
@@ -652,6 +653,16 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 		v.Spent += rank
 	}
 	v.Available = points - v.Spent
+	if !v.AtCamp {
+		switch {
+		case f.Home != nil:
+			v.TrainingHint = "Finish the hero’s opening story, then visit camp to train. Your points carry over."
+		case f.Visiting != "":
+			v.TrainingHint = "Leave the story visit and return to camp to train."
+		case f.Contract != nil:
+			v.TrainingHint = "Return from the contract to train at camp."
+		}
+	}
 	if points < len(b.Steps) {
 		v.Next = b.Steps[points]
 	}
@@ -671,6 +682,9 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 			Name: n.Name, RankValues: class.rankValues[i], Detail: class.details[i][max(1, rank)], Kind: n.Kind, Requires: pos.requires,
 			Column: pos.column, RequiredRank: pos.requiredRank, Excludes: pos.excludes,
 			Learned: rank > 0, Rank: rank, MaxRank: limit, Tree: pos.tree, Tier: pos.tier, RequiredPoints: pos.tier * 5,
+		}
+		if f.Progress.Size == 1 && n.Kind == "threat" {
+			c.Requirement = "Useful in a party. When you fight alone, enemies have no other target."
 		}
 		if !signatures {
 			if pos.local == finisherLocal {

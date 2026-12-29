@@ -23,6 +23,7 @@ signal show_map
 signal locate_choice(id: String)
 signal manual
 signal powers
+signal talents
 signal cycle_target
 signal target_attacker(id: String)
 signal select_caster(id: String)
@@ -158,6 +159,8 @@ var pursue := preload("res://field_hint_button.gd").new()
 var zoom_started := 0
 var zoom := preload("res://field_hint_button.gd").new()
 var light := preload("res://field_hint_button.gd").new()
+var talent_button := preload("res://field_hint_button.gd").new()
+var training_points := 0
 var power_button := preload("res://field_hint_button.gd").new()
 var inspecting := false
 var hold_serial := 0
@@ -334,6 +337,7 @@ func _ready() -> void:
 	)
 	zoom.visible = touch
 	_button(power_button, powers.emit)
+	_button(talent_button, talents.emit)
 	_button(march, _party_shortcut)
 	_button(pack, _activate.bind(hotkeys.size()))
 	pack.gui_input.connect(_hover_skill.bind(hotkeys.size()))
@@ -954,6 +958,15 @@ func _frontier_active() -> bool:
 	return info.get("frontier") != null and info.frontier.get("active", false)
 
 
+static func leader_points(data: Dictionary) -> int:
+	var id: String = data.party[int(data.leader)].get("hero_id", "")
+	if id and data.get("roster"):
+		for hero in data.roster:
+			if hero.id == id and hero.get("talents"):
+				return int(hero.talents.available)
+	return 0
+
+
 func refresh(data: Dictionary) -> void:
 	var pickup := _gain(data)
 	if data.get("world") and data.world.get("sites"):
@@ -972,6 +985,7 @@ func refresh(data: Dictionary) -> void:
 	var previous_foe := foe
 	var same_leader: bool = info.get("leader", -1) == data.leader
 	info = data
+	training_points = leader_points(data)
 	cameos.leader = data.party[int(data.leader)].get("hero_id", "")
 	attackers = PARTY_FRAME.attackers(data, distant_attackers)
 	tracked = preload("res://field_journal.gd").tracked(info)
@@ -1216,7 +1230,10 @@ func _layout() -> void:
 						hint += " (group)"
 					break
 		_place(members[i], 16, 15 + row_y, 248, row - 6 + extra, hint)
-	_place(power_button, 14, 58 + party_end, 251, 32, "Review abilities and unlocks")
+	_place(power_button, 14, 58 + party_end, 143 if training_points else 251, 32, "Review abilities and unlocks")
+	if training_points:
+		var tip := "Choose a talent and train at camp" if info.get("can_swap") else "Preview talents and find a camp"
+		_place(talent_button, 157, 58 + party_end, 108, 32, tip + "  [N]")
 	var shortcut := preload("res://formation_diagrams.gd").shortcut(info.get("formation", "wedge"))
 	var key := "Shift+F"
 	if info.party.size() == 1:
@@ -1231,6 +1248,7 @@ func _layout() -> void:
 	march.refresh_hint()
 	var compact: bool = portrait and info.combat
 	power_button.visible = not compact
+	talent_button.visible = not compact and training_points > 0
 	joystick.visible = touch
 	joystick.size = Vector2.ONE * 144
 	joystick.position = Vector2(34, h - bar_offset - (322 if portrait else 201))
@@ -2193,7 +2211,7 @@ func _paint() -> void:
 
 
 func _draw_experience() -> void:
-	var area := Rect2(14, march.position.y + 48, 170, 25)
+	var area := Rect2(14, march.position.y + 48, 141 if training_points else 170, 25)
 	# A veteran catching up to the company trains on an individual XP track.
 	var leader: Dictionary = info.party[int(info.leader)]
 	var level := int(leader.get("level", info.level))
@@ -2205,11 +2223,17 @@ func _draw_experience() -> void:
 	var xp := "%d/%d" % [earned, needed] if needed > 0 else str(earned)
 	var bank := int(leader.get("rested_xp", 0))
 	var tint := Color("94e6ff") if bank else GOLD
-	_text(area, "Lv %d  ·  %s XP" % [level, xp], 15, tint, HORIZONTAL_ALIGNMENT_LEFT)
+	_text(area, "Lv %d  ·  %s XP" % [level, xp], 13 if training_points else 15, tint, HORIZONTAL_ALIGNMENT_LEFT)
 	if bank:
 		var width := area.size.x * clampf(float(bank) / maxf(1, leader.rested_cap), 0, 1)
 		sheet.draw_rect(Rect2(area.position.x, area.end.y, width, 2), tint)
-	_text(Rect2(184, march.position.y + 45, 83, 29), "Powers  ›", 15, LIGHT)
+	if talent_button.visible:
+		var badge := talent_button.get_rect().grow(-2.)
+		_box(badge, GOLD, Color("462615"))
+		var label := "Talents  +%d" if touch else "N  Talents  +%d"
+		_text(badge, label % training_points, 13, GOLD)
+	else:
+		_text(Rect2(184, march.position.y + 45, 83, 29), "Powers  ›", 15, LIGHT)
 
 
 func _paint_bar(layer: Node2D, paint: Callable) -> void:

@@ -592,7 +592,7 @@ func _activate(i: int) -> void:
 	if confirming:
 		return
 	_select(i)
-	pinned_choice = data.choices[i].has("action") and not data.choices[i].get("warning", "").is_empty()
+	pinned_choice = data.choices[i].has("action") and (data.spent == 0 or not data.choices[i].get("warning", "").is_empty())
 	if not narrow and not touch_selection and not pinned_choice:
 		_learn()
 
@@ -654,7 +654,9 @@ func _switch() -> void:
 
 
 func _initial(entries: Array) -> int:
-	var ready := entries.find_custom(func(e: Dictionary): return e.has("action"))
+	var ready := entries.find_custom(func(e: Dictionary): return e.has("action") and not e.get("requirement"))
+	if ready < 0:
+		ready = entries.find_custom(func(e: Dictionary): return e.has("action"))
 	if ready >= 0:
 		return ready
 	return maxi(0, entries.find_custom(func(e: Dictionary): return e.learned))
@@ -688,7 +690,7 @@ func refresh(hero: Dictionary) -> void:
 	var path: String = hero.get("class_id", hero.get("trait", "cleave"))
 	var key: String = hero.get("id", "") + "/" + path
 	var update: Dictionary = hero.get("talents", {})
-	var nearby: Dictionary = find_camp.call() if find_camp.is_valid() and not update.get("at_camp", false) else {}
+	var nearby: Dictionary = find_camp.call() if find_camp.is_valid() and not update.get("at_camp", false) and not update.get("training_hint") else {}
 	if key == current and update == data and camp == nearby:
 		return
 	camp = nearby
@@ -738,6 +740,7 @@ func _paint() -> void:
 			var tab := tabs[i]
 			var active := i == active_tree
 			tab.text = "%s  (%d)" % [data.trees[i], totals[i]]
+			tab.tooltip_text = "%s\n%s\n%s" % [data.trees[i], data.choices[_index(i, 0)].detail, data.choices[_index(i, 1)].detail]
 			tab.add_theme_color_override("font_color", GOLD if active else PAPER)
 			tab.add_theme_stylebox_override("normal", _panel(Color("50371e") if active else Color("191511"), GOLD if active else BRONZE))
 			tab.add_theme_font_size_override("font_size", 16 if size.x > 485. else 13)
@@ -808,7 +811,10 @@ func _explain(entry: Dictionary) -> void:
 		elif not data.at_camp:
 			if reason.contains("camp"):
 				guide.text = ""
-			guide.text = (guide.text + " Train at a rest or recruitment site outside combat.").strip_edges()
+			guide.text = (guide.text + " " + data.get("training_hint", "Train at a rest or recruitment site outside combat.")).strip_edges()
+		return
+	if not data.spent and data.available and entry.has("action"):
+		guide.text = "Compare the three trees. Select a top icon, then Train to spend your first point. Resets cost gold."
 		return
 	guide.text = "Fully trained." if entry.rank == entry.max_rank else "Use Train to spend a point." if narrow or touch_selection else "Click the icon to spend a point."
 	if totals[branch] < 30:
@@ -844,7 +850,7 @@ func _commands(entry: Dictionary) -> void:
 		elif not data.available:
 			learn.text = "No points left"
 		elif not data.at_camp:
-			learn.text = "Return to camp"
+			learn.text = "Preview only" if data.get("training_hint") else "Return to camp"
 	if advanced:
 		learn.text = "Choose " + entry.name if not entry.learned else "Chosen"
 	var primary := refund if confirming else learn

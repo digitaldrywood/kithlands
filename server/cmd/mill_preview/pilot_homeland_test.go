@@ -20,8 +20,13 @@ func (p *homelandPilot) open(site string) *councilCard {
 	c.t.Helper()
 	id := p.prefix + site
 	target := "use:" + id
-	c.approachQuest(target)
-	c.turn(target)
+	for range 3 {
+		c.approachQuest(target)
+		c.turn(target)
+		if !c.v.Combat || c.v.Council != nil {
+			break
+		}
+	}
 	if c.f.detourHost != id || c.v.Council == nil {
 		c.fail("missing conversation at " + id + " · " + c.v.Message)
 	}
