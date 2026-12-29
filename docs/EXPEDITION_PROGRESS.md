@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Scout from inside targeting range
+
+The solo packet run approached the reef without waiting and wiped. The first scouting attempt could stand exactly 14 m away, outside the selection radius. The pilot now steps closer and checks the visible approach risk while the patrol moves away. TestContinuousIslands reached 20 on the solo hot pitch and packet routes in 1,225.9s and 1,167.9s, both with eleven kills and no wipes. At the shelter the pilot now answers the open card once, avoiding a second visit during which the target could die. TestEarnedLoftFinish completed both recipes with that change.
+
 ## December 29 · All founder and class pairs have a finish
 
 The [38 results](proofs/expedition-founder-coverage-Any343xh/results.csv) span revisions, with one earlier Rook Ember Mage pilot and a later failed Vara Frostblade rerun flagged. Sol’s Dusk Knight passed the updated supply route and reached 20 after 4,455.2s, 75 kills and no deaths. The 38 selected finishes total 48.96 hours of simulation, median 76.1 minutes per character. No human timing is inferred. The new reef patrol wiped a solo character who rushed both enemies on the packet route. The trio finished. Testing the solo approach using visible scouting cues remains open.

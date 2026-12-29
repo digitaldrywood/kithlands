@@ -91,6 +91,11 @@ func pilotPier(c *campaign) {
 func pierChoice(c *campaign, site, suffix string) {
 	c.t.Helper()
 	c.visit(site)
+	replyPier(c, site, suffix)
+}
+
+func replyPier(c *campaign, site, suffix string) {
+	c.t.Helper()
 	card := c.v.Council
 	if card == nil {
 		c.fail("missing dialogue at " + site)

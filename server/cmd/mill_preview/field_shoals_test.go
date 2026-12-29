@@ -93,33 +93,19 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 		}
 		for n := range j.Steps {
 			s := c.f.shoalStep(i, n)
-			if s.Site == "toll_pier_shoal_cask" && len(c.v.Party) == 1 {
-				cask := c.f.place(s.Site).point
-				walkShore(c, []point{cask.add(point{X: 12, Z: -2})})
-				c.input(fieldCommand{Target: "scout:shoal_slug"})
-				previous, clear := 0.0, false
-				for k := 0; k < 350 && !c.v.Combat && !clear; k++ {
-					c.tick("")
-					for _, e := range c.v.Enemies {
-						if e.ID != "shoal_hound" {
-							continue
-						}
-						gap := e.dist(cask)
-						retreating := previous > 0 && gap > previous && gap >= 16
-						aim := c.v.Focus
-						clear = (e.HP <= 0 || retreating) && aim != nil && !aim.ApproachRisk && len(aim.AssistIDs) == 0
-						previous = gap
-					}
-				}
-				if !clear {
-					c.fail("no safe opening at the cask")
+			if len(c.v.Party) == 1 {
+				switch s.Site {
+				case "toll_pier_shoal_cask":
+					scoutShoal(c, s.Site, "shoal_slug", "shoal_hound", point{X: 12, Z: -2})
+				case "toll_pier_shoal_rock":
+					scoutShoal(c, s.Site, "shoal_raider", "shoal_crab", point{X: 11})
 				}
 			}
 			mintGuide(p, q.ID, s.Site, true)
 			if lane := c.f.shelterGuard(i, n); lane != nil {
 				c.visit(s.Site)
 				if c.f.shelterGuard(i, n) != nil {
-					pierChoice(c, s.Site, ":defend:"+lane.Guard)
+					replyPier(c, s.Site, ":defend:"+lane.Guard)
 					for k := 0; k < 350 && c.f.shelterGuard(i, n) != nil && c.wipes == wipes; k++ {
 						if c.v.Combat {
 							c.fight()
@@ -366,4 +352,31 @@ func TestShelterDefense(t *testing.T) {
 			t.Fatal("could not repair cleared shelter")
 		}
 	}
+}
+
+func scoutShoal(c *campaign, site, target, patrol string, offset point) {
+	c.t.Helper()
+	dest := c.f.place(site).point
+	walkShore(c, []point{dest.add(offset)})
+	previous := 0.0
+	for k := 0; k < 390 && !c.v.Combat; k++ {
+		if c.v.Focus == nil {
+			c.input(fieldCommand{Target: "scout:" + target})
+		} else {
+			c.tick("")
+		}
+		for _, e := range c.v.Enemies {
+			if e.ID != patrol {
+				continue
+			}
+			gap := e.dist(dest)
+			retreating := previous > 0 && gap > previous && gap >= 16
+			aim := c.v.Focus
+			if (e.HP <= 0 || retreating) && aim != nil && !aim.ApproachRisk && len(aim.AssistIDs) == 0 {
+				return
+			}
+			previous = gap
+		}
+	}
+	c.fail("no safe opening at " + site)
 }
