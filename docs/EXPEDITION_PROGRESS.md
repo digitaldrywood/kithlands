@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Web loot pouch shader reuse
+
+The first Siltbell gold drop reused a two-sided shader in Chrome. Its frame took 28.3 and 38.4 ms versus 83.9 and 91 ms before. The [material comparison and mounted pickup](proofs/expedition-pouch-JNj6hJeL/pouch.webp) show the formerly open neck now filled. All 128 rapid pickups released their visual instances. Pose, selection and Chromium homeland reload checks passed. Native rendering is unchanged.
+
 ## December 29 · A guard who actually wakes up
 
 Z03.09 now sends the ferryhand into hiding when the wrong bunk wakes his guard. Both cloth clues, both escapes, stale bunk replies, calling out, save reload and payment passed. Checked [loft and cradle](proofs/expedition-ferryhand-BKGE2jNa/ferryhand.webp) in Chromium. A separate fresh vendor-only Oathkeeper run returned home at level 14 with 4,130 XP in 3,153.9 scripted seconds, 686.5 in combat, 56 encounters, 48% low health and no downs. It spent 34 of 628 gold. Progression is still fast and ordinary spending light.

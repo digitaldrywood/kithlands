@@ -22,6 +22,7 @@ func _run() -> void:
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = 6.
 	camera.rotation.x = -PI / 2.
+	await _rapid_pickups()
 	if "--edges" in OS.get_cmdline_user_args():
 		_ramp_drops()
 	for kind in Actor.HEIGHTS:
@@ -29,6 +30,33 @@ func _run() -> void:
 		_trial(kind)
 	print("Loot rests, release, respawn and fallback • ", Actor.HEIGHTS.size(), " families • ", failures, " failures")
 	quit(1 if failures else 0)
+
+
+func _rapid_pickups() -> void:
+	var lights := Lights.new()
+	root.add_child(lights)
+	var ground := func(_p): return 0.
+	var markers: Array[WeakRef] = []
+	var mesh: WeakRef
+	var body: WeakRef
+	for i in 128:
+		var pile := {"id": str(i), "x": 0., "z": 0., "gold": 1, "quest_items": {"oil": 1}}
+		lights.refresh({"loot": [pile], "enemies": []}, ground, {})
+		var marker := lights._drops[pile.id]
+		markers.append(weakref(marker))
+		if not mesh:
+			mesh = weakref(marker.mesh)
+			body = weakref(marker.mesh.surface_get_material(0))
+		_check(mesh.get_ref() == marker.mesh, "Rebuilt the loot mesh")
+		_check(body.get_ref() == marker.mesh.surface_get_material(0), "Rebuilt the pouch material")
+		lights.refresh({"loot": []}, ground, {})
+		_check(not marker.visible and lights._drops.is_empty(), "Collected bag still available")
+	await process_frame
+	_check(lights.get_child_count() == 0, "Collected bags remained in the scene")
+	for marker in markers:
+		_check(marker.get_ref() == null, "Collected bag retained a marker")
+	lights.free()
+	_check(mesh.get_ref() == null and body.get_ref() == null, "Pouch mesh or material leaked")
 
 
 func _ramp_drops() -> void:

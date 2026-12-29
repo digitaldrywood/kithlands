@@ -209,7 +209,9 @@ static func pouch_mesh() -> ArrayMesh:
 	body.generate_normals()
 	var material := StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo = true
-	material.vertex_color_is_srgb = true
+	material.vertex_color_is_srgb = not OS.has_feature("web")
+	if OS.has_feature("web"):
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	body.set_material(material)
 	return body.commit()
 
