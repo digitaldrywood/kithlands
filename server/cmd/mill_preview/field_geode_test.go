@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -42,12 +43,14 @@ func TestGeode(t *testing.T) {
 		if f.Marks[q.Event] != 1 || f.count(l.Stone) != 1 || !deep && f.count("iron") != 0 {
 			t.Fatal("wrong crystal delivery")
 		}
+		if f.Progress.Message != fmt.Sprintf(l.Ink, l.Price) || f.detourHost != site.ID {
+			t.Fatal("missing ink directions", f.Progress.Message)
+		}
 		f.Gold = l.Price
-		f.visitWorkshop(site)
 		act = trialReply(t, f, 0)
 		f.kilnReply(act)
 		f.kilnReply(act)
-		if f.count("ironink") != 1 || f.Gold != 0 {
+		if f.count("ironink") != 1 || f.Gold != 0 || f.Progress.Message != l.Find || f.detourHost != "" {
 			t.Fatal("bad ink quote")
 		}
 		f.warp(f.place(q.To).point)

@@ -134,8 +134,13 @@ func (f *fieldSession) geodeReply(action string) {
 		f.give(l.Stone, 1)
 		f.questItem(q.Event, 1)
 	}
+	if book := f.appendGeode(nil); len(book) != 0 {
+		f.Progress.Message = book[0].Objective
+		if book[0].To == f.detourHost {
+			return
+		}
+	}
 	f.detourHost = ""
-	f.Progress.Message = l.Forge
 }
 func (f *fieldSession) geodeBonus(id string) {
 	l := &f.studiesB.geode

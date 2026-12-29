@@ -5,7 +5,7 @@
   {"id":"order_post_glass","name":"Ess, face worker","kind":"work_order","prop":"npc","model":"Miner","x":54,"z":-35}
  ],
  "quest":{
-  "id":"glass_knuckle","name":"A Thumb of Glass","npc":"warden","level":19,"icon":"ore","partyGuide":"Solo · Mining 3",
+  "id":"glass_knuckle","name":"A Thumb of Glass","npc":"warden","level":19,"icon":"ore","partyGuide":"Solo · Mining 3 · Tank shield",
   "description":"Elin • When the gate chain broke, the shield stopped it. The thumb loop didn’t. Reeve will be eating with his left hand for a while. He wants the next shield built around a single piece of crystal. Bring me a rubbing of the finished guard and I’ll put it in the order book.",
   "objective":"Choose Hoy’s shallow seam on Cobbler’s Row for two iron or Ess’s guarded cut at Starfall Quarry for free.",
   "to":"smith","goal":2,"gold":24,"xp":78,
@@ -18,15 +18,15 @@
  "training":"Relearn Mining or a trade that grants it and train Mining to rank 3.",
  "guard":"quarry","stone":"crystal","amber":"amber","price":21,
  "shallow":"“Look at that blue seam under the iron. Lend us two bars to shore up the bank and we can cut you a piece for the guard. The mill boys will leave a split wedge beside your first roadside cut each day.”",
- "deep":"“We sorted the best of the loose pieces while the bat was away. Take one. We’ll save a chip of rift glass for your first crystal cut each day if we get the contract.”",
+ "deep":"“There’s a crystal the size of my fist under that ledge. I can get it for you once the bat’s gone. We’ll save a chip of rift glass for your first crystal cut each day if we get the contract.”",
  "blocked":"Drive off the Scree Bat before Ess can reach the crystal.",
  "cost":"Bring two iron. Mine on the mill road or buy from Bram.",
  "brace":"Brace the shallow cut · Spend 2 iron for a crystal","dig":"Choose the guarded crystal cut",
  "shop":"“The armoury needs the thumb loop marked in iron ink. I keep a pot for miners without an enchanter.”",
- "buy":"Buy iron ink · %d gold","ink":"Grind iron ink at camp or buy one from your crew for %d gold.",
+ "buy":"Buy iron ink · %d gold","ink":"Buy iron ink from your crew for %d gold or grind iron and sage at the camp bench with Enchanting.",
  "find":"Mine amber at the western barrow. Watch for guards.",
  "replace":"Recover a spare crystal or mine one at Starfall Quarry.",
- "forge":"Make a Geode guard at Emberforge and take a rubbing of the loop.",
+ "forge":"Forge a Geode guard for a tank at Emberforge and take a rubbing of the loop.",
  "shallowReward":"Your first roadside iron each day yields a split wedge.",
  "deepReward":"Your first Starfall crystal each day yields extra rift glass."
 }

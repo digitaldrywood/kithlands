@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Mining · A Thumb of Glass
+
+[Ess names the guard and Hoy offers the missing ink](proofs/expedition-geode-C7k5rGo1/geode.webp). Both crews let a miner buy iron ink for 21 gold after cutting crystal. A stale purchase cannot charge twice. The Geode guard requires a tank. Both contract choices were checked through reload and the daily supply.
+
+TestGeodeExpedition used an earned level 20 trial party. Against the same pair of Yard birds the guard lowered damage taken from 42 to 39 in 15.3 simulated seconds. The deeper route carried additional risk and earned more gold. This is a small defensive upgrade, with no extra level requirement.
+
 ## December 28 · Vesper · Thorn collar
 
 A hero caught in Snap of winter feeds Vesper’s collar. Move off the frozen patch or interrupt before the short channel ends. A block reduces incoming damage, but standing on the patch sustains Vesper’s protection. [Rook left the ring, the collar split and a direct corpse click opened loot](proofs/expedition-collar-gZ6tu6vG/den.webp). Loot all showed 68 gold, a charm upgrade for Mira and Bell ash.
