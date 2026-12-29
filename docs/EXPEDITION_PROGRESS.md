@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · H05 · Give the Rope cutter time to dive
+
+The second kite now has 118 HP at fixed level 5. It winds up a dive and sweeps the rigging after a hit. The earned trio lost 37 HP stacked and idle, 16 spreading only, 17 stepping only and zero combining the two. A solo hero ignoring both lost 34 of 60. Both fresh routes finished at level 6 without a down. The warning reload test deliberately delays basic attacks. The twenty response comparisons used ordinary combat. Browser proof in docs/proofs/expedition-rigging-wk1WEBVt/rigging.webp shows both warnings.
+
 ## December 29 · Z07.14 · The sieve with teeth
 
 Orven’s missing flour leads to an opt-in shell attack, a release route or a Cooking 25 shortcut. The earlier drive choice changes the trail. Finishing opens soup or roast barter. Scripted solo runs took 121.6 seconds for release, 83.6 with Cooking and 91.6 fighting at 22% low health. An earned trio took 68.5 seconds fighting at full health, and 121.6 releasing. The party fight remains easier. Private level 20 only. Projected level 26 placement leaves 466 XP to 27 solo, and the trio reaches 27. Pre-30 shortfalls remain 6,365 and 4,510. Corrected a duplicate channel record caught by integration and the baking stone’s exit label. Both earned paths, independent solo checks, band forecasts, Ada’s collectors and town mail passed. See docs/proofs/expedition-sieve-fba6X3rc/sieve.webp.

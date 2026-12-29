@@ -249,3 +249,47 @@ func TestLiftInvalidBundle(t *testing.T) {
 		t.Fatal("accepted a missing tariff item", err)
 	}
 }
+
+func TestLiftDive(t *testing.T) {
+	f := contractParty(t, "kest")
+	pulse(f, fieldCommand{Action: "story:visit:kest"})
+	f.questItem("lift_unloading", 2)
+	f.questItem("lift_cleared", 1)
+	f.prepareKites()
+	id := f.lift.Kites[1]
+	f.Leader = striker
+	f.warp(f.place(f.lift.Crew.Site).point)
+	f.Formation = "spread"
+	f.Cooldowns = map[string]float64{"guard": 5, "interrupt": 4}
+	pulse(f, fieldCommand{Action: "engage:" + id})
+	waitFor(t, f, func() bool { e := f.foe(id); return e != nil && liveBlast(e) })
+	for _, dodge := range []bool{false, true} {
+		s := reloadOrders(t, f)
+		s.Attack = [3]float64{5, 5, 5}
+		i, e := s.liveFoe(id)
+		v := s.frame(false)
+		if e == nil || v.Enemies[i].CastWarning == "" || e.Remaining < 2 || v.Party[s.Leader].ImpactDamage <= 0 {
+			t.Fatal("dive warning lost on reload", i, s.Leader, s.Members, v.Party[s.Leader].ImpactDamage, e)
+		}
+		dive := e.Cast
+		hp := s.Progress.HP
+		for range 8 {
+			v = pulse(s, fieldCommand{})
+		}
+		if dodge {
+			exit := v.Party[s.Leader].DodgeExit
+			if exit == nil {
+				t.Fatal("no escape from dive")
+			}
+			pulse(s, fieldCommand{Formation: "spread", Go: true, point: *exit})
+		}
+		waitFor(t, s, func() bool { return !liveBlast(e) || e.Cast != dive })
+		if dodge {
+			if liveBlast(e) || s.Progress.HP != hp || e.Stun <= 0 {
+				t.Fatal("clearing the dive should ground the kite", e.fieldCast, hp, s.Progress.HP, e.HP, e.Stun, s.Members, s.Leader)
+			}
+		} else if !liveBlast(e) || s.Progress.HP == hp || s.frame(false).Enemies[i].CastWarning == "" {
+			t.Fatal("missing rigging sweep after a hit", e.fieldCast, hp, s.Progress.HP, e.HP, e.Stun, s.Members, s.Leader)
+		}
+	}
+}

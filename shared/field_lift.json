@@ -17,9 +17,9 @@
  "patrols":[
   {"id":"lift_kite_1","kind":"bat","name":"Saltwing kite","level":4,"x":-716,"z":40,"to_x":-714,"to_z":38,
    "opener":{"name":"Saltwing dive","warning":"Step clear to leave the kite grounded.","windup":2.2,"radius":1.8,"reach":6,"travel":0.5,"recovery":1.6}},
-  {"id":"lift_kite_2","kind":"bat","name":"Rope cutter","level":5,"x":-707,"z":37,"to_x":-710,"to_z":38,
-   "opener":{"name":"Raking dive","warning":"Dodge the talons to prevent another pass.","windup":2.35,"radius":2,"reach":6.5,"travel":0.6,"recovery":1.6,"followOnBlock":true},
-   "followUp":{"name":"Rigging sweep","cue":"rigging_echo","warning":"Move clear of the rope as it snaps back.","windup":2.05,"radius":2.5,"impact":3}}
+  {"id":"lift_kite_2","bonusHP":25,"kind":"bat","name":"Rope cutter","level":5,"x":-707,"z":37,"to_x":-710,"to_z":38,
+   "opener":{"name":"Raking dive","warning":"Leave the ring. Even a block can snag the rope.","windup":2.35,"radius":2,"reach":6.5,"travel":0.6,"recovery":1.6,"followOnBlock":true,"crowdPower":1},
+   "followUp":{"name":"Rigging sweep","cue":"rigging_echo","warning":"Move clear of the rope as it snaps back.","windup":2.25,"radius":2.5,"impact":1}}
  ],
  "kites":["lift_kite_1","lift_kite_2"],
  "passage":{"ends":["lift_upper","lift_lower"],"name":"Cliff Market passenger lift","verb":"Ride the lift","lines":["Cargo pays by the pound. The brass plate below the scale says passengers ride free.","Cargo pays by the basket. The crew have hung an empty basket over the free passenger gate."]},
@@ -50,7 +50,7 @@
  ],
  "unsafe":"The brake catches as the light end starts to climb. Leave that pin in and free the heavy sack first.",
  "land":{"site":"lift_winch","task":"Lower the level platform at the brake","line":"The hanging deck is level. A pair of kites circles the cargo. The crew is waiting under cover for you to lower it.","choices":["Drop the brake completely","Ease the rope out a turn at a time"],"correct":1,"hint":"The deck will fall if the rope runs free."},
- "crew":{"site":"lift_pack","task":"Help the crew unload the last crate","line":"One kite is down. The other keeps diving at the rope. The crew can get the last crate under cover if you take the outside line.","choices":["Take the line and call the crew forward"]},
+ "crew":{"site":"lift_pack","task":"Help the crew unload the last crate","line":"The last kite hooks the rope with its talons. Spread out and step clear of the dive. If it catches anyone, dodge the rope as it swings back.","choices":["Take the line and call the crew forward"]},
  "post":{"site":"lift_post","task":"Choose a permanent rate and a fish stall deal","line":"One feather per two pounds, rounded up, favours light flax. Three per basket lets the fishwife pack two trout in ice. She’ll pass the savings on once the lift opens. Passengers ride free.","hint":"Choose the deal to review before signing.","choices":["By weight","By basket"]},
  "deals":[{"item":"flax","count":3,"price":17},{"item":"trout","count":2,"price":13}],
  "rates":["One feather per two pounds, rounded up","Three feathers per basket"],
