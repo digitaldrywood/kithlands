@@ -32,6 +32,7 @@ type coalChoir struct {
 	cistern  *ashCistern
 	Hood     choirHood
 	Lamps    lampRule
+	Grate    grateRescue
 	Filter   steamFilter
 	Rescue   choirRescueDef
 	Striker  struct {
@@ -156,6 +157,9 @@ func (f *fieldSession) checkChoir() error {
 		return err
 	}
 	if err := d.Lamps.check(f); err != nil {
+		return err
+	}
+	if err := d.Grate.check(f); err != nil {
 		return err
 	}
 	if err := d.Hood.check(f); err != nil {
@@ -295,6 +299,9 @@ func (f *fieldSession) choirStep(i, n int) riverStep {
 				s.Task += " " + d.Lens.Lead
 			}
 		}
+		if n == 1 {
+			f.grateStep(&s)
+		}
 		if n == 0 && f.Marks[hoodHelp] == 1 {
 			if f.Marks[hoodStandby] == 1 {
 				s.Line += " " + d.Hood.Standby
@@ -309,6 +316,10 @@ func (f *fieldSession) choirStep(i, n int) riverStep {
 			s.Task = d.Expired
 		} else if (n == 1 || n == 2) && tone == 1 {
 			s = j.Reverse[n-1]
+		}
+		if n == 1 && f.Marks[grateResult] == grateWon {
+			s.Site, s.Task, s.Line = j.Steps[0].Site, d.Grate.Relay, d.Grate.Signal
+			s.Choices = []string{d.Grate.Low}
 		}
 		if f.Marks[leafBlank] == leafReed {
 			s = f.leafValve(s, n)
@@ -373,6 +384,9 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 		}
 		if i == 2 {
 			q.Description = fmt.Sprintf(q.Description, f.chordSeconds())
+			if f.Marks[grateResult] == grateWon {
+				q.Description += " " + d.Grate.Relay
+			}
 			if f.Marks[lampCrew] == crewAbove {
 				q.Description += " " + d.Lamps.Valve
 			}
@@ -400,6 +414,10 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 				q.Description += " " + fmt.Sprintf(d.Filter.Lead, d.Filter.Price)
 			}
 			q.ReadyLine += " " + d.Report[f.choirSupply()]
+			if k := f.Marks[grateResult]; k == grateWon || k == grateCrawl {
+				q.Coda = d.Grate.Outcome[k-1]
+				q.ReadyLine += " " + q.Coda
+			}
 		}
 		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
@@ -522,6 +540,9 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 		}
 	}
 	switch {
+	case i == 1 && n == 1 && f.Marks[grateWave] == 0:
+		add("grate:lift", d.Grate.Lift)
+		add("grate:wedge", d.Grate.Wedge)
 	case i == 3 && n == 0:
 		add("rescue", d.Rescue.Offer)
 	case i == 0 && n == 1 && f.Marks[hoodHelp] == 0:
@@ -594,6 +615,15 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 	case i == 0 && n == 1 && k == s.Correct:
 		delete(f.Marks, lampPhase)
 		delete(f.Marks, hoodTest)
+	case i == 1 && n == 1:
+		if f.Marks[grateWave] != 0 || f.inBattle() {
+			return
+		}
+		if verb != "1:0" {
+			f.openGrate(verb)
+			return
+		}
+		f.Marks[grateResult] = grateCrawl
 	case i == 1 && n == 0 && verb == "assist:feed" && f.Marks[hoodHelp] == 1:
 		f.Marks[hoodStandby] = 1
 		f.dirty = true

@@ -6,6 +6,12 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 [Start playing](docs/EXPEDITION_DELIVERY.md#your-first-quest) · [Build the game](#build-and-play-the-3d-game) · [Install on Android](docs/EXPEDITION_ANDROID.md)
 
+## Try the two crew rescues
+
+In the [level 20 trial](#play-a-private-level-20-copy), take a spare trail ration to the [Drydock crane house](docs/proofs/expedition-crane-QhHcLYHc/crane.webp). You can lift Delva or Sebb, take on both guards together, or spend the ration to fight them one at a time. Stay within ten metres. Visit the smokehouse afterward for the crew’s share.
+
+In Orchard, listen for knocking under the [foot valve](docs/proofs/expedition-fitters-oJoIDVmA/fitters.webp) during **Oil for water**. The crawlway is safe. Raising the grate brings two attackers, and a piece of iron ore lets you wedge it halfway to split them up. If you hold the grate, the fitters can take the low valve when you tune the bridge.
+
 ## Test the island crossing
 
 After **Half a biscuit**, check for a [turn-in with Dory](docs/proofs/expedition-dory-GJPOwDRL/dory.webp) if you’re still level 13. At level 14, [ask Linn about the light coin](docs/proofs/expedition-mintlead-hFoCIMZH/mintlead.webp), then take the diving cage to Edda. The tracker suggests the next lead unless you’ve pinned another quest.

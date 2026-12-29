@@ -100,6 +100,23 @@ func pilotLightshipEnd(p *pilgrimage, dir string, side int, challenge func()) {
 			mintGuide(p, q.ID, s.Site, true)
 			press := func(k int) { pierChoice(c, s.Site, fmt.Sprintf(":%d:%d:%d", n, k, c.f.shoalToken())) }
 			switch {
+			case i == 11 && n == 2 && (os.Getenv("KITHLANDS_CRANE_SAVES") != "" || os.Getenv("KITHLANDS_CRANE") != "") && c.roles != nil && c.roles.matched != nil:
+				c.visit(s.Site)
+				saveCrane(c, filepath.Base(c.t.Name())+"-offer")
+				k := s.Correct
+				switch os.Getenv("KITHLANDS_CRANE") {
+				case "":
+				case "lift":
+					k = 2
+				case "feed":
+					k = 3
+				default:
+					c.fail("expected crane lift or feed")
+				}
+				replyPier(c, s.Site, ":"+c.f.shoalAnswer(i, n, k, s))
+				if c.f.Marks[craneOutcome] != min(k+1, 3) {
+					c.fail("did not start the requested rescue")
+				}
 			case i == 12 && n == 0 && c.f.lightSpliceReady():
 				before, skill := c.f.count(d.Lightship.Fiber), c.f.tradeXP(d.Lightship.Trade)
 				pierChoice(c, s.Site, ":splice")

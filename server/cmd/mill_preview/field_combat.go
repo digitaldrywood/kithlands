@@ -736,8 +736,16 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	if f.Target == e.ID {
 		f.Target = ""
 	}
+	if bit := grateBit(e.ID); bit != 0 {
+		f.grateDefeat(bit)
+		return
+	}
 	if inletBit(e.ID) != 0 {
 		f.clearInlet(e.ID)
+		return
+	}
+	if bit := craneBit(e.ID); bit != 0 {
+		f.finishCraneGuard(bit)
 		return
 	}
 	if bit := canvasBit(e.ID); bit != 0 {
@@ -2174,6 +2182,9 @@ func (f *fieldSession) fight(dt float64) {
 	}
 	if f.Marks[canvasBait] != 0 || f.Marks[canvasWatch] != 0 {
 		f.chaseFlag()
+	}
+	if f.Marks[craneAttack] != 0 {
+		f.checkCraneLine()
 	}
 	f.advanceHelmWatch()
 	if f.Marks[flashStage] > 0 {

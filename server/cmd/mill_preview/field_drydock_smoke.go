@@ -56,6 +56,7 @@ func (f *fieldSession) smokeMeal(id string) string {
 func (f *fieldSession) smokeCard(d *drydockFishery, site string, c *councilCard, add func(string, string)) *councilCard {
 	if site == d.Smokehouse && f.done(d.Quest.After) {
 		f.provisionCard(f.place(site), d.Provisions, c, add)
+		defer f.craneMenu(d, c, add)
 	} else if site != d.Line || !f.done(d.Quest.ID) || f.Marks[smokeServed] > 0 {
 		return nil
 	}
@@ -104,6 +105,10 @@ func (f *fieldSession) smokeCard(d *drydockFishery, site string, c *councilCard,
 
 func (f *fieldSession) smokeReply(d *drydockFishery, site, verb string) {
 	if site == d.Smokehouse && f.done(d.Quest.After) && !strings.HasPrefix(verb, "smoke:") {
+		if verb == "crane" {
+			f.serveCrane(d)
+			return
+		}
 		f.buyProvisions(site, verb)
 		return
 	}

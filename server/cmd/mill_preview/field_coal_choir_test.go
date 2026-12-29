@@ -166,7 +166,12 @@ func pilotChoirRoute(p *pilgrimage, dir string, valve int, boss bool, shift int,
 					s = c.f.choirStep(i, n)
 				}
 			}
-			pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, choice))
+			if i == 1 && n == 1 && c.roles != nil && c.roles.matched != nil && os.Getenv("KITHLANDS_GRATE") != "" {
+				c.visit(s.Site)
+				pilotGrate(c, s.Site, os.Getenv("KITHLANDS_GRATE"), nil)
+			} else {
+				pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, choice))
+			}
 			if c.wipes != wipes || c.f.progress(q) != n+1 {
 				c.fail("Choir step " + s.Site)
 			}

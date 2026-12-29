@@ -105,6 +105,9 @@ func (f *fieldSession) lightTurn(k int) bool {
 	return true
 }
 func (f *fieldSession) lightshipDormant(id string) bool {
+	if bit := craneBit(id); bit != 0 {
+		return f.Marks[craneAttack]&bit == 0
+	}
 	if bit := canvasBit(id); bit != 0 {
 		return f.Marks[canvasWatch]&bit == 0
 	}

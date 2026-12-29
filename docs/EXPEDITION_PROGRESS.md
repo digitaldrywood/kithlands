@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Two rescues whose outcomes follow the crew · #354
+
+At the [Drydock crane](proofs/expedition-crane-QhHcLYHc/crane.webp), defend one worker or lift both. The solo double lift wiped without preparation and finished at 35% health when a ration staggered the defenders. The Auto trio took 44 versus 25 damage and the healer finished with 77.4 versus 100 mana. One smokehouse share depends on who survived. In [Oil for water](proofs/expedition-fitters-oJoIDVmA/fitters.webp), guide fitters through the crawlway or raise the grate. An iron wedge splits the wave. Rescued fitters can operate the low valve for A walking chord. TestKilnChoir, TestKilnChoirWipe, TestValveGrate, TestEarnedValveGrate, TestEarnedCrane and TestCraneRescue passed together. Headless browser checks covered both decisions and their follow-ups. The complete matched journeys are a separate check.
+
 ## December 29 · Remove the veteran artifact loop · #354
 
 [Nine paired repeat contracts](proofs/expedition-replay-hvg31690/repeat.csv) tested twice with each named companion. For the lower tier only, a scratch copy of the earned roster was set to level 14 after the first three clears. The median 119.1-second replay previously paid 110 gold and an artifact. A new booking pays 10 gold and uncommon gear with the companion, or 6 and common gear without. Level 15 relief replays with the companion still pay 20 gold and rare gear in a median 144.7 seconds. Durations, first clears and experience rules are unchanged. Existing bookings and active contracts retain their original prices across reload. Data validation, the balance simulator and six targeted contract tests passed. These figures exclude selling drops and equipment.

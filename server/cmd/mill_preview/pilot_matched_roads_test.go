@@ -27,6 +27,9 @@ type roadFights struct {
 func (j *roadJourney) record(c *campaign, r *roadRoles) {
 	e := c.pressure
 	b := &j.route
+	if grateBit(e.id) != 0 {
+		b = &j.optional
+	}
 	switch e.id {
 	case canvasTorch, canvasDog, lightCaptain, coalClock, flockWolf, cinderback, pitchLarva, pitchStoker, sowBoss, choirKeeper, lampLeech, inletCaller, inletRunner, inletHound:
 		b = &j.optional

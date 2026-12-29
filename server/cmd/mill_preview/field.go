@@ -1247,6 +1247,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 			f.walkWitness(h)
 		}
 		f.fight(h)
+		if f.Marks[grateWave] != 0 {
+			f.checkGrate()
+		}
 		if f.supply.Cast != "" {
 			f.advanceSupply(h)
 		}

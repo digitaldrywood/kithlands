@@ -56,6 +56,7 @@ type tidalShoals struct {
 		Offer, Found, Result []string
 		Back, Inspect        string
 	}
+	Crane   craneRescue
 	Canvas  canvasPursuit
 	Launch  provingCourse
 	Relief  reefRelief
@@ -289,6 +290,9 @@ func (f *fieldSession) checkShoals() error {
 		return err
 	}
 	if err := f.checkSupperRun(); err != nil {
+		return err
+	}
+	if err := f.checkCrane(); err != nil {
 		return err
 	}
 	if err := f.checkCanvas(); err != nil {
@@ -553,6 +557,9 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 			s = j.Reverse[n]
 		}
 		s = f.unloadStep(n, s)
+		if n == 2 && f.Marks[provingReceipt] > 0 && f.belayMark(unloadStage) == 0 {
+			s = f.craneStep(s)
+		}
 	case 12:
 		if n == 2 {
 			s.Line += " " + f.lightReadout()
@@ -652,6 +659,9 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 			}
 		}
 		if i == 11 {
+			if f.Marks[provingReceipt] > 0 {
+				q.Description += " " + d.Crane.Lead
+			}
 			q.Description += " " + d.Lightship.Pay[f.shoalIndex(shoalFirst)]
 			if f.progress(q) == 0 {
 				if f.Marks[canvasWon] > 0 {
@@ -718,6 +728,13 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 			case 11:
 				if h := f.deckhand(); h != nil {
 					q.Coda = h.End
+				}
+				if report := f.craneReport(); report != "" {
+					q.ReadyLine = report
+					if f.Marks[craneAttack] != 0 {
+						q.To = f.craneHouse().ID
+						q.Objective = report
+					}
 				}
 			case 16:
 				if f.Marks[watchWon] == 1 {
@@ -1234,6 +1251,9 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		}
 	case i == 11 && n == 2 && f.belayMark(unloadStage) > 0 && (k == s.Correct || k == 2):
 		f.unloadTurn(s, k)
+		return
+	case i == 11 && n == 2 && f.Marks[provingReceipt] > 0 && f.belayMark(unloadStage) == 0:
+		f.startCrane(k)
 		return
 	case i == 12 && n == 2:
 		if !f.lightTurn(k) {
