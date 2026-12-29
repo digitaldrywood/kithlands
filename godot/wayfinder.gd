@@ -1,5 +1,6 @@
 extends RefCounted
 
+const MAP_RADIUS := 82.0
 const ASSETS := preload("res://compass_options.gd").TEXTURES
 const RESOURCE_KINDS := ["mine", "fish", "gather", "herbs", "plant"]
 const MOSS := Color("bbef76")
@@ -77,12 +78,13 @@ func inspect(a) -> void:
 		next = ""
 		target_id = field_target.id
 		bearing = a.world_point(field_target) - a.center
+	if not locating and (not a.options.objective or a.frame.get("hide_objective")):
+		next = ""
 	for site in a.layer_sites():
-		if not a._on_layer(site):
-			continue
 		if resource(site):
-			resource_points.append(a.world_point(site))
-		elif next and next == site.id and (locating or a.options.objective and not a.frame.get("hide_objective")):
+			if a._on_layer(site):
+				resource_points.append(a.world_point(site))
+		elif next and next == site.id and a._on_layer(site):
 			target_id = next
 			bearing = a.world_point(site) - a.center
 
@@ -140,7 +142,7 @@ func icon(a, kind: String, p: Vector2, d: float, tint := Color.WHITE) -> void:
 func _visible(a, p: Vector2, r: float) -> bool:
 	if a.expanded:
 		return a.map.grow(-r).has_point(p)
-	return a.map.get_center().distance_to(p) < 82 - r
+	return a.map.get_center().distance_to(p) < MAP_RADIUS - r
 
 
 func _avoid(pos: Vector2, occupied: Array[Vector2], gap: float, a) -> Vector2:
@@ -249,8 +251,8 @@ func gathering(a) -> void:
 			icon(a, symbols[i], marker, 19)
 
 
-func local(a) -> void:
-	var houses: Array[Vector2] = []
+func local_sites(a) -> Array:
+	var radius: float = MAP_RADIUS / a.factor
 	var ordinary: Array[Dictionary] = []
 	var hosts: Array[Dictionary] = []
 	if field_target and _visible(a, a.project(a.world_point(field_target)), 8):
@@ -258,12 +260,13 @@ func local(a) -> void:
 	for site in a.layer_sites():
 		if site.kind in ["search", "ceremony"] and site.id != target_id:
 			continue
-		if not a._on_layer(site) or resource(site):
+		var point: Vector2 = a.world_point(site)
+		if point.distance_squared_to(a.center) > radius * radius:
 			continue
-		var pos: Vector2 = a.project(a.world_point(site))
-		if not _visible(a, pos, 8):
+		var pos: Vector2 = a.project(point)
+		if not _visible(a, pos, 8) or resource(site) or not a._on_layer(site):
 			continue
-		if site.kind == "ferry" and not a.fog.known(a.world_point(site)):
+		if site.kind == "ferry" and not a.fog.known(point):
 			continue
 		var status: String = a._host_status(site)
 		if site.id == target_id or status == "ready":
@@ -272,7 +275,12 @@ func local(a) -> void:
 			hosts.append(site)
 		else:
 			ordinary.append(site)
-	for site in hosts + ordinary:
+	return hosts + ordinary
+
+
+func local(a) -> void:
+	var houses: Array[Vector2] = []
+	for site in local_sites(a):
 		var pos: Vector2 = a.project(a.world_point(site))
 		var badge: String = a._site_badge(site)
 		# The round map indicates a cluster of stores with one house. The

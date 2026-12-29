@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Minimap · Skip distant markers before projection
+
+Cull distant sites before checking layers and projecting nearby icons. Tested 60 bearings and three zoom settings per zone across six zones with matching pin order and target bearings. In the headless Mint run, median atlas drawing work fell from 1.85 to 0.78 ms and p95 from 2.13 to 0.89 ms. The count of process gaps above 25 ms fell from 66 to 59 in 1,126 updates. The dummy renderer cannot measure Metal frame delivery. Godot atlas_test and browser start and reload passed. Inspected the Alden minimap and opened the Orchard chart in Chrome, recorded in docs/proofs/expedition-wayfinder-JGKwer4x/wayfinder.webp.
+
 ## December 29 · Play clock · Check purchases against receipts
 
 The first browser purchase increased inventory by four but appeared as other and left the six-gold charge pending in the last interval. Vendor replies now flush a confirmed purchase immediately. Repeated the same click and compared the on-screen receipt, count and output from scripts/expedition_play_clock.py. It reported source buy, four items and six gold spent. Five Python tests and all six Go clock tests passed. The offline report keeps manual and scripted totals and cumulative milestones separate. Four uninterrupted Orchard solo controls with and without a shop stop passed on the whistle branch. Packed routes exhausted six meals. Buying four meals and two waters for nine gold left four meals on the Meadow route and two on the main route. No bunk stops before returning home. This is scripted behavior, not player demand.

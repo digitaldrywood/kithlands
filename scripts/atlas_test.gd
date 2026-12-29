@@ -201,6 +201,37 @@ func _check_layer_sites() -> void:
 	chart.free()
 
 
+func _check_local_sites() -> void:
+	var chart := ATLAS.new()
+	var guide := {"id":"guide", "kind":"npc", "wild":true, "x":300, "z":600}
+	var herb := {"id":"herb", "kind":"herbs", "wild":true, "x":303, "z":610}
+	var dock := {"id":"dock", "kind":"toll", "wild":true, "x":10, "z":5}
+	var closed := {"id":"closed", "kind":"npc", "wild":true, "x":9, "z":6}
+	var chest := {"id":"chest", "kind":"chest", "wild":true, "x":2, "z":4}
+	chart.world = {"sites":[dock, herb, guide, closed, chest]}
+	chart.expedition = {"id":"wild"}
+	chart.map = Rect2(0, 0, 166, 166)
+	chart.tracked = {"action":"use:guide"}
+	chart.frame = {"available":["dock","guide","herb","chest"], "fellow":{"visit":"guide", "paused":true, "guide":{"x":7,"z":8}}}
+	chart.options.objective = true
+	for zoom in [2.1, 3.2, 5.2]:
+		chart.factor = zoom
+		chart.bearing += .8
+		chart.compass.inspect(chart)
+		check(chart.compass.local_sites(chart) == [guide, dock], "Paused guide takes priority over nearby sites")
+		check(chart.compass.is_resource_point(Vector2(303, 610)), "Distant resource paths remain hidden")
+	chart.frame.fellow.paused = false
+	chart.compass.inspect(chart)
+	check(chart.compass.local_sites(chart) == [dock], "Moving guide leaves the minimap")
+	check(chart.compass.bearing == Vector2(300, 600), "Distant quest keeps its compass arrow")
+	chart.frame.available = ["closed"]
+	chart.compass.inspect(chart)
+	check(chart.compass.local_sites(chart) == [closed] and not chart.compass.target_id, "Site access refreshes in place")
+	check(not chart.compass.resource_points, "Unavailable resources stop hiding route lines")
+	chart.options.free()
+	chart.free()
+
+
 func _check_supplies() -> void:
 	var a := ATLAS.new()
 	var wood := {"id":"aid_alden_2", "story":"alden", "kind":"aid", "prop":"trail", "x":0, "z":0}
@@ -842,6 +873,7 @@ func _run() -> void:
 	_check_fog()
 	_check_puzzle()
 	_check_layer_sites()
+	_check_local_sites()
 	_check_supplies()
 	_check_trail()
 	_check_homeland_shortcuts()
