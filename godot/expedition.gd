@@ -1598,6 +1598,15 @@ func _prepare_outer_lands() -> void:
 	_lands.append(frontier)
 
 
+func prepare_ferry(frame: Dictionary) -> void:
+	_prepare_outer_lands()
+	await RenderingServer.frame_post_draw
+	if not is_same(frame, landscapes.pending):
+		return
+	wilderness.still_apparatus = region.still_apparatus
+	wilderness.prepare_arrival(frame, point(frame.party[int(frame.leader)]))
+
+
 func make_marker(site: Dictionary) -> Label3D:
 	var marker := Sign.new()
 	marker.layers = Sign.HUD_MASK

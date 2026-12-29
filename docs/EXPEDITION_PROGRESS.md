@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Ferry · Spread region loading across frames
+
+The browser now stages camp and region work separately. On two fresh crossings the longest stall fell from 963–968 ms to 507–518 ms. On reload it fell from 1,392–1,436 ms to 498–519 ms. An independent crossing still stalled for 536.5 ms, so the hitch remains visible. Pack completion order, camp staging, failures and retry passed headless. The browser reached the far shore without script errors.
+
 ## December 29 · Frontier · Count mandatory encounter XP separately
 
 The forecast checks runtime prerequisites and counts first kills at seven required gates on the low-combat solo route. It reaches 27 by 13 XP with 61 assignments, 18,984 assignment XP, 69 required encounter XP and no optional kills. A trio taking Weirjaw reaches 27 with 827 XP to spare. Twelve permutations passed. This is a synthetic forecast, not a continuous route or approval to raise the cap.

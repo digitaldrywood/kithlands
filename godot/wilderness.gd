@@ -286,6 +286,12 @@ func _bind_piers() -> void:
 	materials.Pool.set_shader_parameter("pier_field", true)
 
 
+func prepare_arrival(frame: Dictionary, at: Vector3) -> void:
+	refresh(frame)
+	_initialize_land()
+	residents._approach_hosts(at)
+
+
 func _initialize_land() -> void:
 	_terrain_kit()
 	_bind_piers()

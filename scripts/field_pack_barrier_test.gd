@@ -12,6 +12,13 @@ class MockGame extends Node:
 	var founding := false
 	var received := []
 	var prepared := []
+	var frontier := false
+	var world := {"wilderness": {"x": 0., "z": 381., "w": 218., "d": 530.}}
+
+	func prepare_ferry(frame: Dictionary) -> void:
+		frontier = true
+		prepared.append(frame)
+		await RenderingServer.frame_post_draw
 
 	func prepare_world(map: Dictionary) -> void:
 		prepared.append(map)
@@ -284,6 +291,29 @@ func _run() -> void:
 			await _draw_ready_frame()
 		assert(not packs.calling and not packs.visible and packs.shade.visible)
 		assert(game.link.is_processing() and game.received == [frame])
+	game.booted = true
+	packs.index = {"unrelated": {}}
+	packs.heroes.missing.clear()
+	for cancel in ["before", "during", "complete"]:
+		game.frontier = false
+		game.prepared.clear()
+		game.received.clear()
+		var road := {"leader": 0, "party": [{"hero_id": "brin", "x": 0., "z": 162.}]}
+		assert(packs.waiting(road, game.world) and not game.link.is_processing())
+		if cancel == "before":
+			packs.pending = road.duplicate(true)
+		await _draw_ready_frame()
+		assert(game.received.is_empty() and not game.link.is_processing())
+		assert(game.frontier == (cancel != "before"))
+		if cancel == "during":
+			packs.pending = road.duplicate(true)
+		await _draw_ready_frame()
+		if cancel != "complete":
+			assert(game.received.is_empty() and not game.link.is_processing())
+			continue
+		assert(game.link.is_processing() and not packs.visible)
+		assert(game.received.size() == 1 and is_same(game.received[0], road))
+		assert(game.prepared.size() == 1 and not packs.waiting(road, game.world))
 	game.free()
 	print("Pack completion order, camp staging, failures and retry passed")
 	quit()

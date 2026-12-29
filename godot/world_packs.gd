@@ -206,9 +206,21 @@ func _check_ready() -> void:
 	else:
 		message.text = "Preparing the landscape…"
 		bar.value = bar.max_value
+		var frame := pending
 		await RenderingServer.frame_post_draw
-		if not pending.is_empty():
-			_resume(pending)
+		if frame.is_empty() or not is_same(frame, pending):
+			return
+		if _first_ferry(frame):
+			await game.prepare_ferry(frame)
+		if is_same(frame, pending):
+			_resume(frame)
+
+
+func _first_ferry(frame: Dictionary) -> bool:
+	return (
+		key == "frontier" and game.booted and not game.frontier
+		and game.world.has("wilderness") and inside(frame.party[int(frame.leader)], game.world.wilderness)
+	)
 
 
 func _resume(frame: Dictionary) -> void:
@@ -349,7 +361,7 @@ func waiting(data: Dictionary, world: Dictionary) -> bool:
 			needs_land = false
 			if key == "frontier" and assembling.is_empty():
 				return waiting(data, world)
-	if not needs_land and assembling.is_empty():
+	if not needs_land and assembling.is_empty() and not _first_ferry(data):
 		return false
 	pending = data
 	game.link.set_process(false)
