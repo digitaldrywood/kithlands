@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · TR06 and TR04 · Party crafting
+
+An Ember Mage reading the leather boot project now has a [link to wearable cloth boots](proofs/expedition-footwear-DyuTrwai/footwear.webp) when trained. A [pinned mantle](proofs/expedition-footwear-DyuTrwai/handoff.webp) can name a trained party member and a missing sample after switching leaders. The clue appears after dismissing the recruitment prompt on the small HUD. All four runners routes, both mantle continuations, recipe and handoff checks passed. Crafted gear comparisons use disposable forks. The original save keeps its gear.
+
 ## December 28 · Z02.31 · Two empty stools
 
 Both earned Sol routes reached level 10 and earned 88 XP in the Saffron Quay shift. The shift and service took 33.9 simulated seconds per route. All three purchases passed the shift checks, including both workers’ breaks and the boat deadlines. Soup cost 6 gold and reinforcement cost 5 in those saves. [Shift and repair board](proofs/expedition-relief-YSZVl18M/relief.webp). The catalog includes 368 planning briefs.

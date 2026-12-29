@@ -625,6 +625,8 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 			return
 	if e.has("project"):
 		var p: Dictionary = e.project
+		if p.get("alternative"):
+			lines.append("[color=#8dd9ec][url=%s][u]%s[/u][/url][/color]" % [p.alternative, p.alternative_label])
 		var status := "Perk active" if p.complete else "First craft unlocks"
 		var benefit: String = p.benefit
 		if p.get("trigger"):

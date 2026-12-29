@@ -467,7 +467,11 @@ func (f *fieldSession) tradeLevel(name string) int {
 	if _, ok := f.school.Secondary[name]; ok && f.Studies != nil {
 		return 1 + f.secondarySkill(name)/25
 	}
-	return 1 + f.tradeXP(name)/5
+	return practiceRank(f.tradeXP(name))
+}
+
+func practiceRank(xp int) int {
+	return 1 + xp/5
 }
 func (f *fieldSession) canMake(r fieldRecipe, station string) bool {
 	return f.hasProfession(r.Profession) && f.knowsPattern(r) && (!r.Provision || f.PackedMeal == "" || len(f.craftOrders("craft:"+r.ID)) > 0) && (r.Quarry == "" || f.Hunting[r.Quarry] == 0 && !f.unclaimedTrophy(r.Quarry)) && station == r.Station && f.tradeLevel(r.Profession) >= r.Level && f.stocked(r)

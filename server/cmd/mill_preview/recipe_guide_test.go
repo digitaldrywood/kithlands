@@ -304,6 +304,27 @@ func TestRecipeSampleAccess(t *testing.T) {
 	}
 }
 
+func TestRecipeSampleHandoff(t *testing.T) {
+	f := marchingTrio(t)
+	f.Foes = nil
+	f.openSchool()
+	f.warp(f.place("camp").point)
+	f.Leader = healer
+	f.commerce("trade:learn:Alchemy")
+	f.gainTrade("Herbalism", 10)
+	f.discover("Herbalism", "mint")
+	f.Leader = tank
+	r := f.economy.Projects["Tailoring"].Recipe
+	progress, hint := f.harvestProgress(r, "dewheart")
+	if progress != "1/2 types" || !strings.HasPrefix(hint, "Lead with "+f.Company[healer].Name) || !strings.Contains(hint, f.material("blossom").Name) || f.Leader != tank || f.hasProfession("Herbalism") {
+		t.Fatal("party specialty guidance", progress, hint)
+	}
+	f.Progress.HP[healer] = 0
+	if _, hint := f.harvestProgress(r, "dewheart"); hint != "" {
+		t.Fatal("suggested a fallen companion", hint)
+	}
+}
+
 func TestReadyProjectSuggestion(t *testing.T) {
 	f := marchingTrio(t)
 	f.Foes = nil

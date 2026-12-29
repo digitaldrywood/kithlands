@@ -135,10 +135,14 @@ func (f *fieldSession) expertise(name string) tradeSpecialty {
 	return s
 }
 func (f *fieldSession) discoveryGoal(name string) int {
-	if s := f.expertise(name); s.Expert > 0 {
+	return f.economy.Specialties[name].sampleTarget(f.tradeLevel(name))
+}
+
+func (s tradeSpecialty) sampleTarget(rank int) int {
+	if rank >= s.Level && s.Expert > 0 {
 		return s.Expert
 	}
-	return f.economy.Specialties[name].Require
+	return s.Require
 }
 
 // Progress is earned only by harvesting in the world. Buying, receiving or

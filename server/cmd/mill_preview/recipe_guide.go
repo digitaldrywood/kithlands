@@ -66,6 +66,29 @@ func (f *fieldSession) suggestHigherRecipes(recipes []fieldRecipe) {
 	}
 }
 
+func (f *fieldSession) projectAlternative(v *fieldFrame, r *fieldRecipe) {
+	var best *fieldRecipe
+	for i := range v.Recipes {
+		alt := &v.Recipes[i]
+		piece := alt.fittedOutput
+		if piece == nil || piece.Slot != r.fittedOutput.Slot || piece.Role != r.fittedOutput.Role || alt.Project != nil || alt.Reserved || alt.Pattern && !alt.Learned {
+			continue
+		}
+		if v.CraftWearers[piece.craftFitKey()] == "" || !f.hasProfession(alt.Profession) || alt.Level > f.tradeLevel(alt.Profession) {
+			continue
+		}
+		if best == nil || alt.Stocked && !best.Stocked || alt.Stocked == best.Stocked && alt.Level < best.Level {
+			best = alt
+		}
+	}
+	if best != nil {
+		wearer := v.CraftWearers[best.fittedOutput.craftFitKey()]
+		name, _, _ := strings.Cut(best.Name, " · ")
+		r.Project.Alternative = best.ID
+		r.Project.AlternativeLabel = fmt.Sprintf("%s · %s %d · Fits %s", name, best.Profession, best.Level, wearer)
+	}
+}
+
 func (f *fieldSession) suggestEquipment(v *fieldFrame, kits map[string]*gearLoadout) {
 	for i := range v.Professions {
 		trade := &v.Professions[i]
@@ -80,7 +103,13 @@ func (f *fieldSession) suggestEquipment(v *fieldFrame, kits map[string]*gearLoad
 				continue
 			}
 			piece := r.fittedOutput
-			if piece == nil || v.CraftWearers[piece.craftFitKey()] == "" {
+			if piece == nil {
+				continue
+			}
+			if v.CraftWearers[piece.craftFitKey()] == "" {
+				if r.Project != nil {
+					f.projectAlternative(v, r)
+				}
 				continue
 			}
 			kit := kits[piece.Role]
@@ -192,8 +221,17 @@ func (f *fieldSession) recipeQuote(r fieldRecipe) string {
 
 func (f *fieldSession) harvestProgress(r fieldRecipe, id string) (string, string) {
 	for trade, spec := range f.economy.Specialties {
-		if spec.Rare != id || !f.hasProfession(trade) {
+		if spec.Rare != id {
 			continue
+		}
+		label, rank := trade, f.tradeLevel(trade)
+		if rank == 0 {
+			helper := f.tradeHelper(trade, nil)
+			if helper == nil {
+				continue
+			}
+			label = "Lead with " + helper.Name
+			rank = practiceRank(f.Studies[helper.Hero].Practice[trade])
 		}
 		collected := f.Samples[trade]
 		next := ""
@@ -210,12 +248,12 @@ func (f *fieldSession) harvestProgress(r fieldRecipe, id string) (string, string
 			}
 		}
 		if next != "" {
-			goal := f.discoveryGoal(trade)
+			goal := spec.sampleTarget(rank)
 			progress := fmt.Sprintf("%d/%d types", len(collected), goal)
 			if len(collected) >= goal {
 				progress = "1 new type"
 			}
-			return progress, trade + " · Try " + f.material(next).Name
+			return progress, label + " · Try " + f.material(next).Name
 		}
 	}
 	return "", ""

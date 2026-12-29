@@ -22,14 +22,16 @@ type craftProject struct {
 }
 
 type projectCard struct {
-	Partner   string `json:"partner"`
-	PartnerID string `json:"partner_id"`
-	Benefit   string `json:"benefit"`
-	Trigger   string `json:"trigger,omitempty"`
-	Catalyst  string `json:"catalyst"`
-	Finish    string `json:"finish"`
-	Complete  bool   `json:"complete"`
-	Linked    bool   `json:"linked"`
+	Alternative      string `json:"alternative,omitempty"`
+	AlternativeLabel string `json:"alternative_label,omitempty"`
+	Partner          string `json:"partner"`
+	PartnerID        string `json:"partner_id"`
+	Benefit          string `json:"benefit"`
+	Trigger          string `json:"trigger,omitempty"`
+	Catalyst         string `json:"catalyst"`
+	Finish           string `json:"finish"`
+	Complete         bool   `json:"complete"`
+	Linked           bool   `json:"linked"`
 }
 
 func (f *fieldSession) readProjects(dir string, b *professionBook) error {
