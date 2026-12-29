@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Hear the answer across the fog
+
+In the private level 20 Skald rehearsal Kessa’s destination pipes require the second signal. A Skald who crossed on one note can echo the first call at the far bank instead of walking back. The earned Fenn solo and trio scripts recovered a wrong pitch and brought Kessa home. The ballad suite passed, including both shores, four origins and the live cap boundary. Checked [retry and answer](proofs/expedition-fogcall-HUTshJpa/fogcall.webp) in Chromium using copied trial rules. Public progression still stops at 15.
+
 ## December 29 · A shorter dressing for a short stop
 
 Tess teaches a three-second dressing after a field demonstration at level 11 and First Aid 25. In the earned solo replay after consecutive pulls, the quickstrip healed 79 to 111 of 113 HP in three seconds. Ordinary flax reached 101 at three seconds and 113 at six. Both consume the same cooldown. Checked [the order and recipe](proofs/expedition-quickstrip-INSZZ3uS/quickstrip.webp) in Chromium. The comparison used a scripted save.

@@ -10,21 +10,25 @@ const (
 	fogListen = 7 + iota
 	fogBearing
 	fogAnswer
+	fogRecall
 	fogRescue = 11
 	fogChoose = 12
 	fogSail   = 13
 )
 
 type fogPilot struct {
-	Piers, Cargo                                  []string
-	Listen, Bearing, Answer, Rescue, Choose, Sail utilityStop
-	Wrong, Home, Heard, Arrive                    string
-	trips                                         [2][2]utilityStop
+	Piers, Cargo                                          []string
+	Listen, Bearing, Recall, Answer, Rescue, Choose, Sail utilityStop
+	Silence, Wrong, Home, Heard, Arrive                   string
+	trips                                                 [2][2]utilityStop
 }
 
 func (d *fogPilot) prepare(f *fieldSession) error {
 	if len(d.Piers) != 3 || len(d.Cargo) != 2 || d.Wrong == "" || d.Home == "" || d.Heard == "" || d.Arrive == "" || len(d.Listen.Choices) != 1 || len(d.Bearing.Choices) != 1 || len(d.Answer.Choices) != 3 || len(d.Rescue.Choices) != 2 || len(d.Choose.Choices) != 3 || len(d.Sail.Choices) != 2 {
 		return fmt.Errorf("invalid pilot signals")
+	}
+	if d.Recall.Question == "" || d.Recall.Action == "" || d.Recall.Clue == "" || len(d.Recall.Choices) != 3 || d.Silence == "" {
+		return fmt.Errorf("invalid pilot recall")
 	}
 	for i, site := range d.Piers {
 		if f.place(site).Kind != "utility" || slices.Contains(d.Piers[:i], site) {
@@ -80,6 +84,14 @@ func (l *balladLesson) fogStop(f *fieldSession, q questDef, pier int) utilitySto
 		s.Question = strings.ReplaceAll(s.Question, "{first}", l.Notes[tune[2]])
 	case pier == 1+tune[2]/2:
 		n := f.Marks[q.Event+":echo"]
+		if n == 0 && f.Marks[q.Event+":listen"] == 1 && f.Marks[q.Event+":miss"] == 0 {
+			s = d.Recall
+			s.Value = fogRecall
+			if f.Marks[q.Event+":callMiss"] != 0 {
+				s.Question = d.Silence + "\n" + s.Question
+			}
+			break
+		}
 		if n == 3 {
 			s = d.Rescue
 			s.Value = fogRescue
@@ -114,11 +126,21 @@ func (l *balladLesson) fogReply(f *fieldSession, q questDef, s utilityStop, pier
 		l.sound(f, s, tune[2])
 		f.Progress.Message = l.fogStop(f, q, 0).Question
 		return
-	case fogBearing:
+	case fogBearing, fogRecall:
+		if s.Value == fogRecall && choice != tune[2] {
+			l.sound(f, s, choice)
+			f.Marks[q.Event+":callMiss"] = 1
+			f.Progress.Message = d.Silence
+			return
+		}
+		f.Marks[q.Event+":listen"] = 2
+		delete(f.Marks, q.Event+":callMiss")
 		l.sound(f, s, tune[1])
 		bank := f.place(d.Piers[1+tune[2]/2])
 		f.Progress.Message = strings.NewReplacer("{first}", l.Notes[tune[2]], "{second}", l.Notes[tune[1]], "{bank}", bank.Name).Replace(d.Heard)
-		f.detourHost = ""
+		if s.Value == fogBearing {
+			f.detourHost = ""
+		}
 		return
 	case fogAnswer:
 		n := f.Marks[q.Event+":echo"]

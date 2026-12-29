@@ -31,6 +31,8 @@
     "piers":["utility_ballad_delta_quay","utility_ballad_delta_nursery","utility_ballad_delta_dhow"],
     "listen":{"action":"Listen over the water","question":"Somebody’s rubbing a wet thumb round the lip of a bottle. Then you hear it again. Two notes from a pilot’s pipe.","clue":"Kessa should have been back at dawn. A low first note means she’s west at the Floating Nursery. A high one means east at Dhow Anchorage.","choices":["Listen for the first note"]},
     "bearing":{"action":"Check Kessa’s signal","question":"A {first} note drifts across the water. Fog hides the boat.","clue":"Low means west to the Floating Nursery. High means east to Dhow Anchorage. Answer from the pipes on her bank.","choices":["Hear the second note"]},
+    "recall":{"action":"Call through the fog","question":"The fog swallowed Kessa’s second note. Which note did she play first?","clue":"Echo her first call and listen for the reply. The nursery calls low. The divers call high.","choices":["Low","Middle","High"]},
+    "silence":"A gull startles. No reply from Kessa.",
     "answer":{"action":"Answer Kessa","question":"Kessa plays {first}, then {second}. A third pipe hangs broken at her belt.\nPlayed • {played}","clue":"Play the missing pitch first. Then echo her two notes in reverse to bring the boat in.","choices":["Low","Middle","High"]},
     "wrong":"Kessa backs away from the rocks. Try again.",
     "rescue":{"action":"Bring Kessa home","question":"“I’ve rowed past this post four times. How did you get that third note? Here, mind your feet. There’s glass all over the boards.”","clue":"Bring the boat to Saffron Quay to choose a new ferry route.","choices":["Sail together to Saffron Quay","Wait here"]},

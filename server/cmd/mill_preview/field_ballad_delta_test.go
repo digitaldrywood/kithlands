@@ -134,3 +134,47 @@ func pilotFogBoat(p *pilgrimage) {
 	p.t.Logf("CL08.2 fog boat %s %.1fs %d kills %d downs", bank, p.f.Elapsed-start, p.kills-kills, p.downs-downs)
 	p.visit("sun_back")
 }
+
+func TestBalladRecall(t *testing.T) {
+	for seed, bank := range []string{"nursery", "dhow"} {
+		t.Run(bank, func(t *testing.T) {
+			f := utilityPilot(t, "fenn", "song", -1).f
+			_, q, _ := f.currentUtility()
+			f.Seed = int64(4 + seed)
+			f.questItem("done:"+q.ID, 1)
+			send := localResponder(t, &f, fogPost)
+			send("quay", 0)
+			f = reloadOrders(t, f)
+			tune := fogTune(f.Seed)
+			stale := send(bank, tune[1])
+			card := f.conversation()
+			if card == nil || !strings.Contains(card.Question, "No reply") || f.Marks[q.Event+":echo"] != 0 || f.Marks[q.Event+":listen"] != 1 || f.Marks[q.Event+":home"] != 0 {
+				t.Fatal("wrong call revealed the answer", card)
+			}
+			send(bank, tune[2])
+			f.reply(stale)
+			card = f.conversation()
+			if card == nil || !strings.Contains(card.Question, ", then ") || f.Marks[q.Event+":echo"] != 0 || f.events[len(f.events)-1].Label != []string{"low", "middle", "high"}[tune[1]] {
+				t.Fatal("lost second pitch or replayed call", card)
+			}
+			f = reloadOrders(t, f)
+			send(bank, tune[0])
+			if f.Marks[q.Event+":echo"] != 1 {
+				t.Fatal("lost bearing")
+			}
+			f.Marks[q.Event+":listen"] = 1
+			f = reloadOrders(t, f)
+			send(bank, tune[2])
+			if f.Marks[q.Event+":miss"] != 1 {
+				t.Fatal("lost earlier progress")
+			}
+			for _, note := range tune {
+				send(bank, note)
+			}
+			send(bank, 0)
+			if f.Marks[q.Event+":home"] != 1 || !f.near(f.place(fogPost+"quay")) {
+				t.Fatal("rescue unavailable")
+			}
+		})
+	}
+}
