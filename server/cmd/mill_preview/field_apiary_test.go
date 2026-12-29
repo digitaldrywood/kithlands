@@ -212,3 +212,77 @@ func checkKeeperHandoff(t *testing.T, f *fieldSession) {
 		t.Fatal("keeper did not charge the healer")
 	}
 }
+
+func TestApiaryTea(t *testing.T) {
+	f := reloadOrders(t, contractParty(t, "mira"))
+	pulse(f, fieldCommand{Action: "story:visit:mira"})
+	f.warp(f.place(f.apiary.Host).point)
+	f.visitApiary(f.place(f.apiary.Host))
+	if c := f.apiaryCard(); c == nil || len(c.Replies) != 1 || strings.Contains(c.Replies[0].ID, ":tea:") {
+		t.Fatal("tea before hive rescue", c)
+	}
+	for _, q := range f.apiary.Quests {
+		f.questItem("done:"+q.ID, 1)
+	}
+	f.questItem("apiary_bees", 1)
+	f = reloadOrders(t, f)
+	f.visitApiary(f.place(f.apiary.Host))
+	f.setCount("honey", 2)
+	f.setCount("water", 0)
+	price := f.economy.Vendor["water"]
+	f.Gold = price
+	card := f.apiaryCard()
+	if card == nil || len(card.Replies) != 1 || !strings.Contains(card.Clue, f.apiary.Tea.Missing) || !strings.Contains(card.Replies[0].Label, "gold") {
+		t.Fatal("missing water source", card)
+	}
+	xp := f.Progress.XP
+	buy := "reply:" + card.Replies[0].ID
+	f.reply(buy)
+	f.reply(buy)
+	card = f.apiaryCard()
+	if f.count("water") != 1 || f.Gold != 0 || card == nil || len(card.Replies) != 2 || !strings.Contains(card.Replies[0].Label, "honey") {
+		t.Fatal("bad refill", card)
+	}
+	brew := "reply:" + card.Replies[0].ID
+	f.setCount("honey", 0)
+	f.reply(brew)
+	tea := f.apiary.Tea.Item
+	if f.count("water") != 1 || f.count(tea) != 0 {
+		t.Fatal("missing honey accepted")
+	}
+	f.setCount("honey", 2)
+	f.reply("reply:" + card.Replies[1].ID)
+	if f.count("water") != 1 || f.Gold != 0 {
+		t.Fatal("free water")
+	}
+	f.reply(brew)
+	f.reply(brew)
+	if f.count("honey") != 1 || f.count("water") != 0 || f.count(tea) != 1 || f.Progress.XP != xp {
+		t.Fatal("wrong tea exchange")
+	}
+	f = reloadOrders(t, f)
+	use := "consume:" + tea
+	f.Mana[f.Leader] = fieldMaxMana
+	pulse(f, fieldCommand{Action: use})
+	if f.count(tea) != 1 {
+		t.Fatal("consumed tea at full mana")
+	}
+	f.Mana[f.Leader] = 0
+	pulse(f, fieldCommand{Action: use})
+	if f.supply.id != tea || f.supply.Duration != 6 || f.count(tea) != 0 {
+		t.Fatal("wrong tea cast")
+	}
+	for range 59 {
+		pulse(f, fieldCommand{})
+	}
+	if f.supply.Cast != "" || f.Mana[f.Leader] < 79.9 {
+		t.Fatalf("incomplete drink: %.2f mana", f.Mana[f.Leader])
+	}
+	f.give(tea, 1)
+	f.Mana[f.Leader] = 0
+	pulse(f, fieldCommand{Action: use})
+	pulse(f, fieldCommand{DX: 1})
+	if f.supply.Cast != "" || f.count(tea) != 0 {
+		t.Fatal("movement did not interrupt tea")
+	}
+}

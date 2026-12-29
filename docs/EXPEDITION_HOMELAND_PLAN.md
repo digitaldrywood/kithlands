@@ -60,7 +60,7 @@ Well singer Lyra’s patients have lost their sense of taste. Trace a missing po
 |---|---:|---|---|---|
 | H03.01 | 1 | Honey With No Taste | Offer three labeled samples to the garden cooks. Mark the two bland jars on Lyra’s tray. | Two honey and a beekeeper’s veil on loan |
 | H03.02 | 2 | Pollen on a Sleeve | Revive a sample from each affected hive and match both to the same white flower near the wall. | Two sage and a pressed flower |
-| H03.03 | 3 | The Wrong Kind of Quiet | Use a smoke pot to clear webbing from two hive doors. Defeat the silk hunter before it reseals them. | Bees return to one garden bed and Lyra serves a sweetened drink |
+| H03.03 | 3 | The Wrong Kind of Quiet | Use a smoke pot to clear webbing from two hive doors. Defeat the silk hunter before it reseals them. | The bees return and Lyra can brew mana tea from honey and water at the tray |
 | H03.04 | 4 | Under the Eaves | Mark a flight path between the hives and the white flowers. Find the tarred shutters blocking it. | A fitted garden hood |
 | H03.05 | 5 | The Mason’s Allergy | Obtain the mason’s consent by testing a screened window against three bursts of pollen. | A reusable screen design for the conservatory |
 | H03.06 | 6 | A Garden in Common | Open an arch in the wall or plant a rooftop corridor. Guide the first swarm through the chosen route. | A permanent flowering walkway and a new honey stall |

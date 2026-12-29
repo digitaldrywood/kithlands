@@ -433,7 +433,7 @@ In High Pines, find Sen’s freight ledger. Follow the market steps, weigh the s
 
 At Splitstone Pass, start at Tarn’s seating board. Set out the three cups, trip the ore press and look for a white ring on the water. Follow the cracks with chalk. At the lever, wait for “Pull now”, press Enter and stand still until it catches. Clear each mite before pulling again.
 
-In Briarwell Garden, find Lyra’s honey tray. Ask the three cooks to compare jars. The silk hunter comes after the second hive opens. You have 22 seconds to stop it. If the doors reseal, smoke them again. The pot stays warm.
+In Briarwell Garden, find Lyra’s honey tray. Ask the three cooks to compare jars. The silk hunter comes after the second hive opens. You have 22 seconds to stop it. If the doors reseal, smoke them again. The pot stays warm. Once the bees return, take one Suncomb honey and one Spring water to Lyra. She’ll brew a flask of honey tea. Drink it between fights and stay still for six seconds to recover 80% of your mana. Lyra sells water for one gold.
 
 At level 3, a Fen Druid can ask Elin about Tavi at Reed bend. Watch the timer above Tavi and heal one hand each time the thorns fold back. Herbalists can ask Tess for **A White Ribbon**. Press mint and reed at the workbench and mark the clean patch. At level 12 with Herbalism 2, return to Tess for **A penny gone cold**. Test the two leaves at the workbench. Once you learn the recipe, grind the salve and apply it from Bags before a fight to block one curse within five minutes.
 

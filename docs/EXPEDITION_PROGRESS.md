@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · H03.03 · Lyra brews honey tea
+
+Clearing the hives opens a repeatable trade at the tray. One honey and one water yield a portable flask. From empty mana in a controlled Mira test, passive recovery took 20 seconds, water took 8.8 and tea took 6. At the earned 76.5 mana, both drinks took 2 seconds. Browser proof in docs/proofs/expedition-honeytea-ii7TGxDz/honeytea.webp shows the offer and result. Six fresh pilots and the old reward path passed. The recovery comparison measures mechanics, not player demand.
+
 ## December 29 · Trim combat traffic while preserving resync
 
 Version 5 reuses unchanged patrol rows and refreshes active enemies every packet. Older clients retain their earlier replies. A matched Mint fight fell from 88,684 to 33,506 bytes, or 20,017 to 12,959 compressed. Median decode and restore fell from 1.7 to 1.2 ms. Key to reply stayed around 19 ms. Both Chromium runs delivered all 31 actions. With 220 ms holds and a stale enemy ID the client requested one reset and resumed. Section cache, corpse loot, respawn, initial combat, Godot loot order and Chromium cold and warm arrival passed.

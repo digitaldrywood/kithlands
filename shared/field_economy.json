@@ -340,6 +340,7 @@
     {"id":"mint","name":"River mint","icon":"herb","value":2,"description":"Useful in medicine, weaving and cooking."},
     {"id":"flax","name":"Flax","icon":"crop","value":3,"description":"Harvested from planted beds. Strong cloth for trade or armor."},
     {"id":"ration","name":"Trail ration","icon":"food","value":0,"use":"Eat","description":"Eat between fights to restore 60% health over 10 seconds. Stay still until finished or at full health."},
+    {"id":"honey_tea","name":"Lyra’s honey tea","icon":"water","value":0,"use":"Drink","description":"Drink between fights to restore 80% mana over 6 seconds. Stay still. Bring Suncomb honey and Spring water to Lyra in Briarwell."},
     {"id":"water","name":"Spring water","icon":"water","value":0,"use":"Drink","description":"Drink between fights to restore 70% mana over 10 seconds. Stay still until finished or at full mana."},
     {"id":"bandage","name":"Flax bandage","icon":"robe","value":1,"use":"Bandage","description":"Restore 40% health over 6 seconds. Taking damage interrupts bandaging. Cooldown 60 seconds."},
     {"id":"market_spice","name":"Hearth spice","icon":"herb","value":1,"description":"Buy this blend of salt and toasted seeds from a merchant for the finest dishes."},

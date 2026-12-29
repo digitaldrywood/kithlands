@@ -3,6 +3,7 @@
   "supplies":{
     "ration":{"seconds":10,"percent":60,"starter":3},
     "water":{"seconds":10,"percent":70,"starter":2},
+    "honey_tea":{"seconds":6,"percent":80},
     "bandage":{"seconds":6,"percent":40,"cooldown":60},
     "watch_pie":{"seconds":8,"percent":45,"buff":"Second watch"},
     "brook_skewer":{"seconds":8,"legacySeconds":10,"percent":63},

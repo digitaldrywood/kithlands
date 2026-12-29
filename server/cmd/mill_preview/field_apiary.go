@@ -18,7 +18,12 @@ type apiaryKeeper struct {
 	Seconds            int
 }
 
+type apiaryTea struct {
+	Item, Brew, Refill, Missing, Served string
+}
+
 type apiaryDef struct {
+	Tea                              apiaryTea
 	Keeper                           apiaryKeeper
 	Home                             string `json:"garden_apiary"`
 	Host, Profession, Hunter, Reseal string
@@ -70,6 +75,9 @@ func (f *fieldSession) initApiary(dir string) error {
 	}
 	if k := a.Keeper; strings.Count(k.Offer, "%d") != 1 || k.Ready == "" || k.Cast == "" || k.Seconds <= 0 || k.Seconds >= a.Window {
 		return fmt.Errorf("invalid keeper at %q", a.Host)
+	}
+	if tea := a.Tea; tea.Item == "" || tea.Brew == "" || strings.Count(tea.Refill, "%d") != 1 || tea.Missing == "" || tea.Served == "" {
+		return fmt.Errorf("invalid tea service at %q", a.Host)
 	}
 	used := map[string]bool{a.Host: true}
 	for _, p := range []jobPrompt{a.Pot, a.Bed, a.Basin, a.Wall} {
@@ -291,6 +299,19 @@ func (f *fieldSession) apiaryKeeperOffer(c *councilCard) {
 	})
 }
 
+func (f *fieldSession) apiaryTeaOffer(c *councilCard) {
+	a := &f.apiary
+	honey, water := a.Quests[0].Item, a.Quests[2].Item
+	if f.count(honey) > 0 && f.count(water) > 0 {
+		c.Replies = append(c.Replies, answer{ID: fmt.Sprintf("apiary:tea:brew:%d:%d:%d", f.count(honey), f.count(water), f.Marks[a.Tea.Item]), Label: a.Tea.Brew})
+	} else {
+		c.Clue += "\n" + a.Tea.Missing
+	}
+	if price := f.economy.Vendor[water]; price > 0 {
+		c.Replies = append(c.Replies, answer{ID: fmt.Sprintf("apiary:tea:buy:%s:%d:%d", water, price, f.Gold), Label: fmt.Sprintf(a.Tea.Refill, price)})
+	}
+}
+
 func (f *fieldSession) apiaryCard() *councilCard {
 	c := f.apiaryJobs().card()
 	f.apiaryKeeperOffer(c)
@@ -301,10 +322,29 @@ func (f *fieldSession) apiaryCard() *councilCard {
 			plan := d.Plans[f.bloomPlan()]
 			c.Quest, c.Question, c.Clue = d.Quest.Name, plan.News, plan.Coda
 		}
+		f.apiaryTeaOffer(c)
 	}
 	return c
 }
 func (f *fieldSession) apiaryReply(c *councilCard, action string) {
+	if verb, ok := strings.CutPrefix(action, "reply:apiary:tea:"); ok {
+		live := f.apiaryCard()
+		if live == nil || !slices.ContainsFunc(live.Replies, func(r answer) bool { return action == "reply:"+r.ID }) {
+			return
+		}
+		a := &f.apiary
+		honey, water := a.Quests[0].Item, a.Quests[2].Item
+		if strings.HasPrefix(verb, "buy:") {
+			f.buyPierGood([]pierGood{{ID: water, Price: f.economy.Vendor[water]}}, verb)
+			return
+		}
+		f.take(honey, 1)
+		f.take(water, 1)
+		f.give(a.Tea.Item, 1)
+		f.detourHost = ""
+		f.Progress.Message = a.Tea.Served
+		return
+	}
 	if strings.HasPrefix(action, "reply:apiary:tend:") {
 		live := f.apiaryCard()
 		if live == nil || !slices.ContainsFunc(live.Replies, func(r answer) bool { return action == "reply:"+r.ID }) {

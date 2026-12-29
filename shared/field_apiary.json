@@ -1,5 +1,6 @@
 {
   "garden_apiary":"mira","areas":[],"blocks":[],
+  "tea":{"item":"honey_tea","brew":"Brew tea · 1 honey + 1 water","refill":"Buy spring water · %d gold","missing":"Bring a jar of Suncomb honey and a flask of Spring water.","served":"Lyra hands you a flask of honey tea."},
   "keeper":{"offer":"Heal Lyra’s hand. She’ll net it for %d s.","cast":"on Lyra","ready":"Lyra grips the net. “Go on. I’m ready.”","seconds":3},
   "host":"apiary_tray","profession":"Herbalism","hunter":"apiary_hunter","window":22,
   "sites":[
@@ -35,10 +36,10 @@
      "hook":"See this dust on my cuff? I brushed past the hive doors yesterday. A Brightleaf apprentice learns to name a flower by its pollen. I’d swear this came from the far side of the wall.",
      "goal":"Follow Bluebell Hollow northwest to the hives. Collect a wilted flower at each affected door. Use Dew touch or Herbalism there, or soak the flowers in the Rain Conservatory east of the speckled petals. Match each flower at the garden wall north of the hives.",
      "finish":"Mooncups, both of them. We used to hear bees in those flowers all through supper. Come to think of it, I haven’t heard so much as a buzz this week. Keep one bloom in your book."},
-    {"id":"apiary_quiet","name":"The Wrong Kind of Quiet","level":3,"xp":22,"item":"water","quantity":1,"reward":"Bees at the pear bed and Lyra’s honey tea",
+    {"id":"apiary_quiet","name":"The Wrong Kind of Quiet","level":3,"xp":22,"item":"water","quantity":1,"reward":"Honey tea at Lyra’s tray",
      "hook":"Orri’s found the trouble. He blew a dandelion at the hive door and every seed stuck in midair. There’s a silk hunter in the branches. It’ll be down to mend the webs as soon as you open both doors.",
-     "goal":"Prepare the smoke pot northeast of the hives. Smoke the two affected doors in either order. Be ready to fight the silk hunter when the second clears. If it reseals them, use the pot again. Check the pear bed on the east path.",
-     "finish":"Listen to that. I’d forgotten how loud a pear tree could be. Orri brought me a cup of tea this morning and made me guess what he’d put in it. Here, I’ve saved you some."}
+     "goal":"Prepare the smoke pot northeast of the hives. Smoke the two affected doors in either order. Be ready to fight the silk hunter when the second clears. If it reseals them, smoke both doors again. The pot stays warm. Check the pear bed on the east path.",
+     "finish":"Hear that? I’d forgotten how loud a pear tree could be. Here’s water for the road. Bring it back with a spoonful of honey and I’ll brew you Orri’s tea."}
   ],
   "mark":{"line":"Each jar has a hive name cut in the lid. Lyra sets down two chalk rings.","task":"Mark the two bland jars","hint":"One cook still tasted sweetness. Leave that jar unmarked and check the tasting notes."},
   "wall":{"site":"apiary_wall","line":"Three flowers grow in the mortar. A white star has six tips. A white mooncup has five narrow petals and a violet crescent at the stem. A white bell has five petals and a gold throat.","choices":["Star","Mooncup","Bellflower"],"correct":1,"hint":"Count the petals. Then look at the stain just above the stem."},
