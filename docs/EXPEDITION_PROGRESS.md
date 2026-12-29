@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · H03.11 · A light in the pear leaves
+
+Mira can lead a [lantern moth through the garden](proofs/expedition-moth-SPbzEEgI/lantern.webp) after grafting the pear. The old glasshouse route determines the two stops. The spare graft gives a recall whistle or a hardier moth. Choose daily honey or apples. TestEarnedLanternMoth ran both fresh founders through the first harvest in 1,765.0 and 1,764.7 simulated seconds with a 47% low and zero downs. The new assignment accounts for about a minute of each route. TestLanternMoth covered separation, rescue, reload and the next harvest. The planner checks 401 briefs.
+
 ## December 28 · TR09 · A bird under the bow
 
 Loggers can free a carved kingfisher from a wreck and learn the [Keelbird pendant](proofs/expedition-keel-pqPEE0ZZ/carve.webp). TestPilotKeelbird started with earned level 14 progress and reached 15. Both Logging jobs and the first carving took 219.2 simulated seconds. After the same two Mint kills the control had 26 HP, the pendant run had 51 and the pendant with Watchman’s pie had 61. After a missed counter the pie and pendant left 5 HP, or 11 after breaking the curse with a seal. TestKeelbird verified 38 fits. These are controlled replays of one encounter, not estimates of play length.

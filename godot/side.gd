@@ -17,6 +17,7 @@ const GROUPS := {
 	"salt": preload("res://side_cloister.gd"),
 	"alarm": preload("res://side_weir_return.gd"),
 	"cup": preload("res://side_orchard_return.gd"),
+	"bloom": preload("res://side_moth.gd"),
 	"pear": preload("res://side_garden_return.gd"),
 	"freight": preload("res://side_lodge_return.gd"),
 	"parcel": preload("res://side_pines_return.gd"),
@@ -141,7 +142,7 @@ func refresh(v: Dictionary, still: bool) -> void:
 	if not visible:
 		return
 	for key in groups:
-		if key in ["bowls","beat","freight","parcel","refrain","winter","payday"]:
+		if key in ["bloom","bowls","beat","freight","parcel","refrain","winter","payday"]:
 			groups[key].refresh(v,still)
 		else:
 			groups[key].refresh(v)

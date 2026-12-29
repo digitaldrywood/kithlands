@@ -68,6 +68,7 @@ Well singer Lyra’s patients have lost their sense of taste. Trace a missing po
 | H03.08 | 5 | A Sting for a Sting | Distract two thorn wasps with decoy fruit and recover the trapped beekeeper’s satchel. | Three apples and a veil appearance |
 | H03.09 | 8 | The Last Red Pear | Carry a Hartwood cutting home and graft it along the route chosen in .06. | A fruiting tree with a harvestable seasonal crop |
 | H03.10 | 10 | The Velvet Queen | Face the giant moth in the glasshouse. Open roof vents to shed sleep dust and interrupt her cocoon by cutting its anchors. | Velvet wing cloak appearance |
+| H03.11 | 9 | A light in the pear leaves | Lead a lantern moth from the graft to the meadow. Shelter at two flowers along the route chosen in the glasshouse. | 91 XP and two sage. Choose a school hive for daily honey or an orchard for daily apples. |
 
 ## H04 · Brin · Cragborn Dwarf · Splitstone Pass
 

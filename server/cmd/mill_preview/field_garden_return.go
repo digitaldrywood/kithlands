@@ -47,7 +47,10 @@ func (f *fieldSession) initGardenReturn(dir string) error {
 	h.tick = h.silk
 	h.guide = h.marker
 	h.resolve = h.sleep
-	return f.addHomelandElite(d.Home, a.Previous, &h.homelandElite)
+	if err := f.addHomelandElite(d.Home, a.Previous, &h.homelandElite); err != nil {
+		return err
+	}
+	return f.initLanternMoth(dir, a.ID, a.Bud.Site)
 }
 func (f *fieldSession) provisionDay() int {
 	return 1 + (3*60+int(min(f.Elapsed, 1<<29))+f.RestMinutes)/1440

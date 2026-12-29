@@ -1,0 +1,52 @@
+{
+ "lantern_moth":"mira",
+ "areas":[
+  {"id":"mira_trail_moth_0","story":"mira","name":"Bellflower walk","x":-541,"z":-32,"w":16,"d":6},
+  {"id":"mira_trail_moth_1","story":"mira","name":"Pear hedge","x":-546,"z":-42,"w":6,"d":24},
+  {"id":"mira_trail_moth_2","story":"mira","name":"Evening beds","x":-537,"z":-51,"w":24,"d":6},
+  {"id":"mira_trail_moth_3","story":"mira","name":"Star stair","x":-515,"z":-50,"w":6,"d":34},
+  {"id":"mira_trail_moth_4","story":"mira","name":"School garden","x":-529,"z":-51,"w":10,"d":10,"trail_label":true},
+  {"id":"mira_trail_moth_5","story":"mira","name":"Silk bridge","x":-522,"z":-64,"w":20,"d":6},
+  {"id":"mira_trail_moth_6","story":"mira","name":"Night garden","x":-529,"z":-57,"w":6,"d":17}
+ ],
+ "blocks":[],"patrols":[],
+ "sites":[
+  {"id":"side_bloom_nivi","story":"mira","kind":"side","prop":"npc","model":"Weaver","name":"Nivi, orchard pupil","x":-506,"z":25},
+  {"id":"side_bloom_arch","story":"mira","kind":"side","prop":"treasure","name":"Cocoon under the arch","x":-536,"z":-32},
+  {"id":"side_bloom_roof","story":"mira","kind":"side","prop":"treasure","name":"Cocoon on the parapet","x":-515,"z":-36},
+  {"id":"side_bloom_bell","story":"mira","kind":"side","prop":"treasure","name":"White bellflowers","x":-546,"z":-32},
+  {"id":"side_bloom_cup","story":"mira","kind":"side","prop":"treasure","name":"Blue cups","x":-546,"z":-51},
+  {"id":"side_bloom_star","story":"mira","kind":"side","prop":"treasure","name":"Star daisies","x":-515,"z":-51},
+  {"id":"side_bloom_shade","story":"mira","kind":"side","prop":"treasure","name":"Shaded arbour","x":-515,"z":-64},
+  {"id":"side_bloom_meadow","story":"mira","kind":"side","prop":"treasure","name":"Lantern meadow","x":-529,"z":-51}
+ ],
+ "moth":{
+  "id":"side_bloom","name":"A light in the pear leaves","host":"side_bloom_nivi","previous":"side_pear","level":9,"xp":91,"item":"sage","quantity":2,
+  "hook":"Linn nearly pruned the branch before I saw the light inside that cocoon. A lantern moth! There’s another one in the school meadow. I tried carrying this one over and she hid in my collar all the way back.",
+  "goal":"Wake the moth by the red pear. Let her follow you to two flower beds and the meadow. Pause if she falls behind. If you lose her she goes back to her last flower.",
+  "reward":"Choose a daily harvest of honey or apples at Lantern meadow.",
+  "finish":"She laid every egg under the same leaf. I spent the whole morning looking on the wrong side.",
+  "speed":3.2,"sight":8,"hardy":11,"land":3.8,
+  "tips":["The shoot you left in Hartwood is flowering. A strong flyer came in on the pollen. Stay within 11 m.","The pupils raised her on your spare shoot. Stay within 8 m. Their reed whistle can call her to the next bed once."],
+  "guide":"%s · Moth %.1f/%d m","wait":"Slow down and let the moth reach the flowers.","stay":"Wait here","lost":"The moth flew back to %s.","return":"Find the moth at %s.","resume":"Coax her out again","whistle":"Call her to %s or walk back to %s.","call":"Use the school whistle · once","back":"Walk back to her last flower",
+  "routes":[
+   [
+    {"site":"side_bloom_arch","task":"Look under the pear leaves by the shaded arch.","line":"A wing like a curl of paper lifts from the bark. The moth turns when you move your hand.","choices":["Hold out a finger"]},
+    {"site":"side_bloom_bell","task":"Walk west to the bellflowers","line":"She dips her head deep into a white bell. When she backs out there’s a ring of pollen round her neck.","choices":["Offer the next flower"]},
+    {"site":"side_bloom_cup","task":"Follow the hedge north to the blue cups","line":"A second light blinks through the hedge to the east. Your moth answers in two quick flashes.","choices":["Open the hedge gate"]}
+   ],
+   [
+    {"site":"side_bloom_roof","task":"Find the silk case by the flowering parapet.","line":"A single bright wing slips through a seam in the silk. The moth follows the shadow of your hand.","choices":["Shade her from the wind"]},
+    {"site":"side_bloom_star","task":"Take the star stair north to the daisies","line":"The moth settles among the white petals. She folds her wings, then opens them again to follow your hand.","choices":["Lead her farther north"]},
+    {"site":"side_bloom_shade","task":"Walk north to the shaded arbour","line":"From the bridge you can see a second light blinking across the meadow. The moth lifts both wings to answer.","choices":["Turn west onto the silk bridge"]}
+   ]
+  ],
+  "meadow":{"site":"side_bloom_meadow","task":"Meet the second moth at Lantern meadow","line":"One moth blinks, then the other. They settle side by side under a single broad leaf.","choices":["Show Nivi the pair"]},
+  "choose":{"site":"side_bloom_meadow","task":"Choose a home for the brood at the meadow.","line":"Nivi points to a hive and a row of apple trees. “I could teach the pupils to raise them here. Or we could let them fly out to the orchard every evening. We’d have fruit again before winter.”","choices":["Keep the school hive · daily honey","Let them fly to the orchard · daily apples"],"hint":"This sets the daily harvest."},
+  "broods":[
+   {"line":"Every pupil has a turn at the hive. I’ve saved the first jar for you.","item":"honey","quantity":1,"pick":"Take the school’s honey","picked":"Nivi’s class left a jar of Suncomb honey."},
+   {"line":"Linn’s put a ladder under the old apple tree. She hasn’t needed it in years.","item":"apple","quantity":2,"pick":"Pick two russet apples","picked":"Two russets from the evening orchard."}
+  ],
+  "spent":"Check the meadow harvest","empty":"The basket is empty. Come back after dawn."
+ }
+}

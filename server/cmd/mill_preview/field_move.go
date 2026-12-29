@@ -67,6 +67,9 @@ func (f *fieldSession) move(dt float64) {
 	f.escort(dt)
 	f.lockTick(dt)
 	f.walkLeader(dt)
+	if stage := f.Marks[mothStage]; stage > 0 && stage < 4 && f.swarm.moth != nil {
+		f.swarm.moth.fly(f, dt)
+	}
 	if f.onReedboat(f.anchor()) {
 		f.seatReedboat()
 		return

@@ -10,6 +10,7 @@ type swarmPath struct {
 	Path       []jobPrompt
 }
 type swarmDef struct {
+	moth                                                  *lanternMoth
 	Home                                                  string `json:"garden_flight"`
 	Host, Previous, Slot, Hood, Honey                     string
 	Price                                                 int

@@ -20,10 +20,18 @@ func TestGardenReturn(t *testing.T) {
 		if !c.v.Side["side_pear"].(pearView).Ripe {
 			c.fail("missing next crop")
 		}
-		c.f.Progress.HP[c.f.Leader] -= 10
+		leader := c.f.Leader
+		before := c.f.member(c.f.Progress, leader).MaxHP / 2
+		c.f.Progress.HP[leader] = before
+		fruit := c.f.count("red_pear")
+
 		c.tick("consume:red_pear")
-		if c.f.supply.Cast == "" {
-			c.fail("pear is not edible")
+		if c.f.count("red_pear") != fruit-1 || c.f.supply.Cast == "" {
+			c.fail("pear did not start a meal")
+		}
+		waitFor(t, c.f, func() bool { return c.f.supply.Cast == "" })
+		if c.f.Progress.HP[leader] <= before || c.f.count("red_pear") != fruit-1 {
+			c.fail("expected recovery from one pear")
 		}
 	}
 }
@@ -82,7 +90,7 @@ func gardenQueenFight(c *campaign, wipe bool) {
 	s.finish("side_queen")
 	checkEliteAttire(c, "side_queen", "velvet_wing")
 }
-func TestPilotGardenReturn(t *testing.T) {
+func pilotGardenHarvest(t *testing.T, route int) *pilgrimage {
 	p := sideFounder(t, "mira", "spring", pilotApiaryRoute)
 	c := p.campaign
 	pilotBowls(c)
@@ -98,7 +106,7 @@ func TestPilotGardenReturn(t *testing.T) {
 	p.visit("camp")
 	pilotToll(c, tollCrew)
 	c.turn("story:visit:mira:swarm_eaves_job")
-	pilotSwarm(c, 2)
+	pilotSwarm(c, route)
 	pilotWasps(c)
 	c.turn("story:leave")
 	p.refit()
@@ -108,9 +116,15 @@ func TestPilotGardenReturn(t *testing.T) {
 	p.route("amber_return", "hermit", "quest:vesper", "quest:queen", "market", "buy:flax", "bench", "make:quest_cloth", "farmer", "quest:cloth")
 	p.visit("camp")
 	p.checkpoint("Garden invitation")
-	gardenTrip(c, 1)
+	gardenTrip(c, route-1)
 	c.turn("story:leave")
 	p.checkpoint("First crop")
+	return p
+}
+
+func TestPilotGardenReturn(t *testing.T) {
+	p := pilotGardenHarvest(t, 2)
+	c := p.campaign
 	if c.v.Level < 10 {
 		p.patrolQuests("")
 		p.visit("camp")
