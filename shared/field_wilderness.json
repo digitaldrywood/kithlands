@@ -2482,6 +2482,7 @@
       "phases": [
         {
           "name": "Rime choir",
+          "levy": {"aim": "threat", "warning": "Step out of the ring or interrupt the choir."},
           "release": "choir",
           "pursuit": 10,
           "threshold": 100,
@@ -2493,6 +2494,7 @@
         },
         {
           "name": "Whiteout",
+          "levy": {"aim": "mana", "warning": "Most mana draws the storm. Spread out and leave the ring."},
           "release": "briar_frost",
           "pursuit": 11,
           "threshold": 40,

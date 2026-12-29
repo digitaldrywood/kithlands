@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · The White Howl · Hold the line or move
+
+Whiteout marks the hero with the most mana. [In a browser replay](proofs/expedition-whiteout-i0Pu51Qn/howl.webp) the Warden had control and Mira was marked. On resuming the saved cast she moved clear before impact. The party finished at full health. A sparkling body still required a loot interaction.
+
+TestValeRelay compared seven policies each at the Slag King, Vesper and White Howl. A passive Warden lost at Vesper and scraped through the Howl at 9% minimum health. Manual switches finished the Howl at 83% minimum. The idle ranged leader with automated tank survived all three fights, a remaining issue. TestWhiteoutMark checked the target across a control change. These comparisons use the same encounters repeatedly and add no campaign playtime.
+
 ## December 28 · Fenn · A window under water
 
 Ansel sends a founder or a recruited Fenn to compare trout at two fishing spots. [Cinn’s choice and both nursery locations](proofs/expedition-nursery-VVrzVbm7/nursery.webp) were checked in the browser. Three glass tubes mark the protected water. Each cast there forgives one bad pull on the second bite, with no extra reward for using it.
