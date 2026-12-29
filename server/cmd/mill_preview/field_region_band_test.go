@@ -21,7 +21,7 @@ func frontierBands(t *testing.T) []frontierBand {
 	bands := []frontierBand{
 		{name: "wood", file: "field_walking_wood.json", levels: []int{20, 20, 20, 21, 21, 22, 22, 23, 20, 21, 22, 23, 24, 20, 21, 24, 25, 24, 25, 26, 28, 24, 25, 26, 27, 29, 21, 22, 23, 23}},
 		{name: "shelf", file: "field_shelf.json", levels: []int{20, 20, 20, 21, 22, 23, 24, 25, 20, 21, 22, 23, 25, 21, 22, 24, 26, 26, 27, 28, 30, 26, 27, 28, 29, 30, 22, 22, 23, 23}},
-		{name: "basin", file: "field_basin.json", levels: []int{24, 24, 24, 25, 25, 26, 25, 25, 26, 27}},
+		{name: "basin", file: "field_basin.json", levels: []int{24, 24, 24, 25, 25, 26, 25, 25, 26, 27, 28}},
 	}
 	for i := range bands {
 		b := &bands[i]
@@ -256,11 +256,14 @@ func TestFrontierPassageWithoutRepeats(t *testing.T) {
 				}
 				required, optional, quests := 0, 0, 0
 				for _, q := range frontierRewards(bands, true, party) {
-					if q.Level > 21 {
+					if q.Level > 25 {
 						break
 					}
 					if f.activeLevel() < q.Level || claimed[q.ID] || q.After != "" && !claimed[q.After] {
 						t.Fatal("unavailable or repeated quest", q.ID)
+					}
+					if q.ID == "basin_fry" && !claimed["wood_sills"] && !claimed[shelfWatch] {
+						t.Fatal("no route to White Reed Basin")
 					}
 					switch q.ID {
 					case "wood_hoop":
@@ -278,10 +281,10 @@ func TestFrontierPassageWithoutRepeats(t *testing.T) {
 					quests += credit
 					claimed[q.ID] = true
 				}
-				margin := f.Progress.XP - f.rules.Levels[21]
-				t.Logf("L22 party=%d iron=%t rescue=%q quests=%d XP=%d required=%d optional=%d margin=%d", f.Progress.Size, iron, rescue, len(claimed), quests, required, optional, margin)
+				margin := f.Progress.XP - f.rules.Levels[25]
+				t.Logf("L26 party=%d iron=%t rescue=%q quests=%d XP=%d required=%d optional=%d margin=%d", f.Progress.Size, iron, rescue, len(claimed), quests, required, optional, margin)
 				if margin < 0 || f.Progress.XP-start != quests+required+optional {
-					t.Fatal("level 22 requires extra credit")
+					t.Fatal("level 26 requires extra credit")
 				}
 			}
 		}

@@ -13,6 +13,8 @@ var sluice: MeshInstance3D
 var float_log: MeshInstance3D
 var fry: MeshInstance3D
 var vanes := {}
+var diverter: MeshInstance3D
+var repairs: MeshInstance3D
 var prior_school := ""
 var distance := 0.
 
@@ -68,6 +70,19 @@ func place(land, site: Dictionary) -> void:
 	var c := Carving.new(key)
 	var at := Vector3(site.x, 0., site.z - 1.1)
 	match key:
+		"comb":
+			for side in [-1., 1.]:
+				for z in [-.38, .38]:
+					c.beam(Vector3(side, -.2, z), Vector3(side, .88, z), .12, OAK)
+			for i in 4:
+				c.slab(Vector3(0., .91, (i - 1.5) * .29), Vector3(2.72, .15, .28), "967055")
+			for i in 5:
+				var x := (i - 2.) * .28
+				c.beam(Vector3(x, 1.05, -.33), Vector3(x, 1.05, .33), .082, "bf7640", .02, 6)
+			c.slab(Vector3(.96, 1.08, .1), Vector3(.35, .2, .21), "495765")
+			c.beam(Vector3(.96, 1.08, .1), Vector3(.82, 1.07, -.52), .064, OAK)
+		"fork", "wicker", "mesh", "rake":
+			_screen(land, c, key, at)
 		"sail":
 			var pivot := Vector3(0., 3.55, -2.)
 			for side in [-1., 1.]:
@@ -188,6 +203,45 @@ func place(land, site: Dictionary) -> void:
 	Salt.add(land, c, at)
 
 
+func _screen(land, c, key: String, at: Vector3) -> void:
+	for side in [-1.5, 1.5]:
+		c.beam(Vector3(side, -.52, 0.), Vector3(side, 2.05, 0.), .16, OAK)
+		c.beam(Vector3(side, 1.61, 0.), Vector3(side, 1.84, 0.), .18, RUSH)
+		c.beam(Vector3(side, -.27, -.95), Vector3(side, 1.22, 0.), .11, OAK)
+	c.slab(Vector3.UP * 1.58, Vector3(3.4, .19, .27), "915237")
+	if key == "fork":
+		for i in 8:
+			var z := (i - 4.) * .49
+			c.slab(Vector3(0., .015, z), Vector3(2.76, .06, .5), "376870" if i % 2 else "426f71")
+			for side in [-1.5, 1.5]:
+				c.slab(Vector3(side, .05, z), Vector3(.35, .25, .47), "6a675a" if i % 2 else "777060")
+		var comb := Carving.new("bronze_comb")
+		var teeth := Carving.new("polished_teeth")
+		comb.slab(Vector3.ZERO, Vector3(2.5, .19, .18), "467467")
+		for i in 11:
+			var x := (i - 5.) * .218
+			var missing := i in [2, 5, 8]
+			var row := teeth if missing else comb
+			row.beam(Vector3.RIGHT * x, Vector3(x, -1.29, .19), .09, "ffdb89" if missing else "c08642", .021)
+		diverter = Salt.add(land, comb, at + Vector3(0., 1.36, 0.))
+		repairs = Salt.add(land, teeth, diverter.position)
+		repairs.hide()
+		return
+	for i in 13:
+		var x := (i - 6.) * .224
+		if key == "mesh":
+			c.rope(Vector3(x, 1.5, 0.), Vector3(x, -.18, .37), .17, .026, RUSH)
+		elif key == "wicker":
+			c.beam(Vector3(x, -.18, .08), Vector3(x, 1.53, 0.), .043, "ae7945")
+		elif i % 4 != 1:
+			c.beam(Vector3(x, 1.53, 0.), Vector3(x, .05 + .17 * sin(i), .32), .089, "c68242", .025)
+	if key != "rake":
+		for j in 7:
+			var y := .12 + j * .206
+			var z := .37 * (1.5 - y) / 1.68 if key == "mesh" else .09
+			c.rope(Vector3(-1.5, y, z), Vector3(1.5, y, z), .09, .03, RUSH)
+
+
 func update(state: Dictionary, delta: float) -> void:
 	if not fry:
 		return
@@ -195,6 +249,12 @@ func update(state: Dictionary, delta: float) -> void:
 	fry.visible = route != null
 	if state.is_empty():
 		return
+	if diverter:
+		var refuge := int(state.get("refuge", 0))
+		var angle := .86 if refuge == 1 else -.86 if refuge == 2 else 0.
+		diverter.rotation.y = move_toward(diverter.rotation.y, angle, delta)
+		repairs.visible = refuge > 0
+		repairs.rotation.y = diverter.rotation.y
 	var drive := int(state.get("drive", 0))
 	wheel.rotate_z(delta * (.68 if drive == 1 else float(state.mill) * .12))
 	if sail and drive == 1:

@@ -1221,6 +1221,7 @@ func (f *fieldSession) questKill(e *foeState) {
 	f.reedwayKill(e)
 	f.testimonyKill(e)
 	f.conchKill(e)
+	f.combKill(e.ID)
 	if e.ID == basinDog {
 		f.questItem(basinFelled, 1)
 		f.Marks[basinChoice] = 2

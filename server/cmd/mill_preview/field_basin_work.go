@@ -15,6 +15,12 @@ func (f *fieldSession) basinCurrent(site string) (int, int, riverStep) {
 		if n >= q.Goal {
 			continue
 		}
+		if i == basinComb && n > 0 && n < 4 {
+			if k := f.combGate(site); k >= 1 && k <= 3 && f.Marks[combTeeth]&(1<<k) == 0 {
+				return i, n, j.Steps[k]
+			}
+			continue
+		}
 		if i == basinTow {
 			if k := f.towScoop(site); k >= 0 {
 				return i, n, j.Steps[k]
@@ -53,12 +59,19 @@ func (f *fieldSession) basinCard(site fieldSite, c *councilCard, add func(string
 		add("return", fmt.Sprintf(d.Back, f.place(dest).Name))
 		return c
 	}
+	if site.ID == combBench && f.done(combQuest) {
+		f.combStore(c, add)
+		return c
+	}
 	i, n, s := f.basinCurrent(site.ID)
 	if i < 0 {
 		return nil
 	}
 	c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
 	switch {
+	case i == basinComb:
+		f.combCard(n, s, c, add)
+		return c
 	case i == basinTow:
 		return f.towCard(c, site.ID, add)
 	case i == basinWrap && n == 0 && f.secondarySkill("First Aid") >= d.Boat.Skill:
@@ -127,12 +140,20 @@ func (f *fieldSession) basinReply(site, verb string) {
 		f.dirty = true
 		return
 	}
+	if site == combBench && f.done(combQuest) {
+		f.combPurchase(verb)
+		return
+	}
 	i, n, s := f.basinCurrent(site)
 	if i < 0 || verb == "leave" {
 		return
 	}
 	d := &f.secondToll.basin
 	q := d.Jobs[i].Quest
+	if i == basinComb {
+		f.combReply(site, verb, n)
+		return
+	}
 	if i == basinTow {
 		f.towReply(site, verb)
 		return

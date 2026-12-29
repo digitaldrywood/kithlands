@@ -7,7 +7,7 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
-REGIONAL_BRIEFS = {"Z01": 31, "Z02": 31, "Z03": 48, "Z04": 27, "Z05": 30, "Z06": 30, "Z07": 10}
+REGIONAL_BRIEFS = {"Z01": 31, "Z02": 31, "Z03": 48, "Z04": 27, "Z05": 30, "Z06": 30, "Z07": 11}
 TRIAL_REGIONS = {"Z05": "walking_wood", "Z06": "shelf", "Z07": "basin"}
 
 

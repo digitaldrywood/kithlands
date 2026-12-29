@@ -115,6 +115,10 @@ func (f *fieldSession) tallowPull(k int, s riverStep) bool {
 func (f *fieldSession) shelfOffer(site string) (tallowOffer, int, string) {
 	d := &f.secondToll.shelf
 	switch {
+	case site == combBench && f.done(combQuest):
+		b := &f.secondToll.basin
+		k := f.shoalIndex(combCut)
+		return b.Comb.Offers[k], b.Comb.Rates[k], b.Jobs[basinComb].Quest.Name
 	case site == shelfPrefix+"stall" && f.done(shelfDividend):
 		return d.Nets.Offers[f.shoalIndex(netTrade)], 1, d.Jobs[netShares].Quest.Name
 	case site == shelfPrefix+"tray" && f.done(tallowFinished):

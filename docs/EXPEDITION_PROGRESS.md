@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Z07.11 · Three teeth short
+
+Repair [the broken fish ladder](proofs/expedition-fishgate-YaaVwT5v/comb.webp) and choose a fish refuge for glazed trout or a reed nursery for heavy mint wraps. Both decisions allow a free sample and repeat trades. The first family rescued can draw off one predator. TestCombFullBags checked both rewards with full gear bags, stale requests, duplicate samples, ingredient reserves and the last item in a stack. The two earned trios took 133.4 and 127.0 simulated seconds and kept at least 97% HP. Review their difficulty. The staged solos took 140.8 and 102.1 seconds with lows of 30% and 28%.
+
+The 397 briefs include 208 regional assignments. TestFrontierPassageWithoutRepeats now checks twelve level 20–26 projections. All reached 26 with 52 turn-ins and one required guard worth 14 XP, leaving two XP on the least profitable route. Quest rewards alone still fall twelve short. Before 30 the quest-only shortfall is 8,520 solo or 6,665 trio. The projection credits rewards directly and cannot establish playtime or justify a cap increase.
+
 ## December 28 · The second stamp
 
 At level 12 the Deputy of Seals can now brace and use [Red impression](proofs/expedition-impression-91Wa0Evj/seals.webp) after the opener misses. Interrupt it or leave the circle. TestSaltDeputyCounter checked dodging, interrupting, older saves, retreat, death and respawn. TestSaltDive covered all four routes. Fresh automated founders reached the verdict after 2,262.7 simulated seconds with companions and 2,231.3 solo. In a separate fight test the active solo finished at 48% minimum HP and the idle solo died after 7.1 seconds. No global damage or health changes.

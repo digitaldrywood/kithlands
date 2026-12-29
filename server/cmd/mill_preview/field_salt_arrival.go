@@ -87,7 +87,7 @@ func (f *fieldSession) checkSaltArrival() error {
 }
 
 func (f *fieldSession) saltCeasefire(id string) bool {
-	return id == basinWeirjaw && f.Marks[basinTrap] != 1 || id == basinDog && !f.basinGuarded() || id == saltRunner && f.Marks[saltSettlement] != 0 || id == f.secondToll.works.thrush.Wing && f.Marks[thrushQuiet] > 0
+	return f.combDormant(id) || id == basinWeirjaw && f.Marks[basinTrap] != 1 || id == basinDog && !f.basinGuarded() || id == saltRunner && f.Marks[saltSettlement] != 0 || id == f.secondToll.works.thrush.Wing && f.Marks[thrushQuiet] > 0
 }
 
 func (f *fieldSession) prepareSaltCeasefire() {
