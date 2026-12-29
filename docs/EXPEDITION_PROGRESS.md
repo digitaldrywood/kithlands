@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Four fresh returns on d8b64f141 · #346
+
+[TestFreshTwenty on both roads](proofs/expedition-fresh-hzf13pug/runs.csv) passed from blank rosters through the level 20 reload. All four avoided downs. The Orchard trio reached 19% minimum health but spent only 22 of 1,390 earned gold. The Lightship trio spent 16 of 1,200. The journeys took 75.4 to 84.3 simulated minutes apiece and included 9.3 to 13.4 minutes in combat. The balance and pace questions remain open.
+
 ## December 29 · Both bosses on one save · #346
 
 [Rook’s second stamp and equipped weapon](proofs/expedition-twin-Bzz0oZBL/twin.webp) in the browser after reload. TestEarnedTwinmarked passed twice from a saved Haul payout through the boat return, commission, Orchard, crew rescue and second mark. The leg lasted 1,567.1 simulated seconds with 19 encounters, no downs and no duplicate stamp. The final raw point of power did not cross the next rating threshold for Rook. The 18 focused tests passed in a clean output directory after two proof filenames collided on a previous run. Mac and ports 19728–19730 are on d8b64f141. The regular cap is 15. Both fresh Orchard runs finished in 83.9 and 84.3 simulated minutes with no downs. Unassisted player time remains unknown.
