@@ -34,6 +34,7 @@ type saltMint struct {
 		ValeStable, YardStable, Cage, Sluices, Return string
 	}
 
+	Order   mintOrder
 	Dispute mintDispute
 	Mint    struct {
 		fieldRect
@@ -100,6 +101,9 @@ func (f *fieldSession) inMint(at point) bool { return f.secondToll.mint.Mint.ins
 
 func (f *fieldSession) checkSaltMint() error {
 	d := &f.secondToll.mint
+	if err := f.checkMintOrder(); err != nil {
+		return err
+	}
 	if err := f.checkDispute(); err != nil {
 		return err
 	}
@@ -444,6 +448,9 @@ func (f *fieldSession) mintAccess() bool {
 func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.mint
 	c.Quest, c.Question = d.Mint.Name, site.Name
+	if f.mintOrderOpen() && site.ID == d.Order.Site {
+		return f.mintOrderCard(c, add)
+	}
 	if f.disputeCard(site.ID, c, add) {
 		return c
 	}
@@ -464,6 +471,9 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 			add("quay", d.Quay)
 			if route := f.disputeOutcome(); route != nil {
 				c.Clue = route.Receipt
+			}
+			if f.mintOrderOpen() {
+				c.Clue += " " + fmt.Sprintf(d.Order.Lead, d.Order.Price, f.material(d.Order.Item).Name)
 			}
 		}
 		return c
@@ -504,6 +514,10 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 func (f *fieldSession) mintReply(site, verb string) {
 	f.detourHost = ""
 	d := &f.secondToll.mint
+	if site == d.Order.Site && strings.HasPrefix(verb, "order:") {
+		f.mintOrderReply(verb)
+		return
+	}
 	if strings.HasPrefix(verb, "dispute:") {
 		f.disputeReply(site, verb)
 		return

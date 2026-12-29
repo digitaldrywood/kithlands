@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · The night shift’s last billet · #346
+
+After Back Pay, the [Receiver’s pan](proofs/expedition-mint-order-Q2aJMEgB/mint-order.webp) offers one crew weapon for 160 gold and one iron ore. Choose the intended wearer first. TestEarnedMintOrder passed both purchase and decline routes for solo and trio on the Mint branch. The solo buyer wore Fox for 975.7 simulated seconds before the drydock upgrade. In the trio Fit run Alden kept Oak and Mira wore the later Heron for 463 seconds, earning a second Moondrop piece. Newly rolled trial main hands at 18–20 can carry an extra point of haste or ward. Old equipment keeps its existing values. The combined route rerun is separate.
+
 ## December 29 · All 38 solo founders · #346 and #354
 
 [Each legal race and class pairing](proofs/expedition-journeys-CfjBxk4s/runs.csv) completed TestFreshFounderMatrix from a blank roster through the Lightship and final reload. This snapshot used the 55ee21bdd gameplay files before the mirror move, with a different Tova test file. The seeds allow individual replay. Each row represents one character. The sum is 48.55 simulated hours across overlapping adventures, with zero measured human hours. Median level 10, 15 and 20 crossings were 27.3, 56.1 and 75.6 minutes. Median combat through return was 12.4 minutes. All 38 finished without a down or wipe. Between 15 and 20 no pilot spent any gold and median savings rose by 409 gold. The route did not test the new elective Mint purchase or the Shale Bank changes. This is a pre-change baseline for pacing, not approval to raise the cap.

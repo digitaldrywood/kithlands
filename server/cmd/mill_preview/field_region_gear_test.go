@@ -28,13 +28,13 @@ func projectFrontierGear(t *testing.T, dir string) {
 	if err = json.Unmarshal(economy["wear_tiers"], &tiers); err != nil || len(tiers) == 0 || tiers[len(tiers)-1].Level != 20 {
 		t.Fatal("expected level 20 wear tiers", err)
 	}
-	var enhanced []string
+	enhanced := slices.Clone(tiers[len(tiers)-1].Enhanced)
 	for rank, step := range []struct {
 		level int
 		slots []string
 	}{
 		{22, []string{"body"}},
-		{24, []string{"main_hand"}},
+		{24, nil},
 		{27, []string{"hands", "neck", "ring_2"}},
 		{30, []string{"feet", "off_hand"}},
 	} {

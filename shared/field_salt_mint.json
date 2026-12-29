@@ -1,5 +1,13 @@
 {
  "mint":{"name":"The Flooded Mint","x":0,"z":910,"w":153,"d":128},
+ "order":{
+  "site":"toll_pier_mint_weigh","item":"iron","level":15,
+  "name":"The night shift’s last billet","slot":"main_hand","quality":1,"price":160,"finishes":["Fox","Oak"],"haste":"Fox",
+  "lead":"The Receiver’s pan southwest of Edda takes one weapon order per crew · %dg + 1 %s.",
+  "terms":"One weapon for the crew. Switch leaders to fit someone else.",
+  "short":"Leave promised ore in the bag. The mill market sells iron.",
+  "keep":"Keep my gear and gold"
+ },
  "areas":[
   {"id":"mint_sump","name":"The Receiving Cage","kind":"clearing","district":"mint","x":0,"z":864,"w":28,"d":20,"wild":true},
   {"id":"mint_fall","name":"The Silver Run","kind":"road","district":"mint","x":0,"z":887,"w":9,"d":36,"wild":true},

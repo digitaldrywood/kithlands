@@ -25,8 +25,8 @@ func proposeTwentyFromSave(t *testing.T, f *fieldSession) talentBook {
 	f.rules.Levels = f.rules.Levels[:20:20]
 	f.rules.Mastery.Trees.Steps = slices.Clone(f.rules.Levels[9:])
 	f.economy.WearTiers = append(slices.Clone(f.economy.WearTiers),
-		wearTier{Level: 18, Minimum: 17, Primary: 6, Secondary: true},
-		wearTier{Level: 20, Minimum: 20, Primary: 7, Secondary: true})
+		wearTier{Level: 18, Minimum: 17, Primary: 6, Secondary: true, Enhanced: []string{"main_hand"}},
+		wearTier{Level: 20, Minimum: 20, Primary: 7, Secondary: true, Enhanced: []string{"main_hand"}})
 	raw, err := os.ReadFile(filepath.Join(fieldShared, "field_combat.json"))
 	if err != nil {
 		t.Fatal(err)

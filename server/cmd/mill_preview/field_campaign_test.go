@@ -353,7 +353,7 @@ func (c *campaign) gearSource(item fieldItem, action string, events []fieldEvent
 			}
 		}
 	}
-	if strings.HasPrefix(action, "order:") {
+	if strings.HasPrefix(action, "order:") || strings.HasPrefix(action, "reply:toll:"+c.f.secondToll.mint.Order.Site+":order:") {
 		return "commission"
 	}
 	return "other"

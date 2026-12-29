@@ -1,0 +1,98 @@
+package main
+
+import (
+	"fmt"
+	"strings"
+)
+
+const mintOrdered = "mint:ordered"
+
+type mintOrder struct {
+	freightFitting
+	Site, Item, Lead, Short, Keep string
+	Level                         int
+}
+
+func (f *fieldSession) checkMintOrder() error {
+	d := &f.secondToll.mint.Order
+	if d.Site != f.secondToll.mint.Jobs[4].Steps[1].Site || d.Level != 15 || f.material(d.Item).ID == "" || d.Short == "" || d.Keep == "" || strings.Count(d.Lead, "%d") != 1 || strings.Count(d.Lead, "%s") != 1 {
+		return fmt.Errorf("invalid Mint weapon order")
+	}
+	return f.checkFitting(&d.freightFitting, "main_hand", d.Level, 0)
+}
+
+func (f *fieldSession) mintOrderOpen() bool {
+	return f.done("salt_wages") && f.Marks[mintOrdered] == 0
+}
+
+func (f *fieldSession) mintWeapon(a itemAffix) fieldItem {
+	d := &f.secondToll.mint.Order
+	h := f.hero(f.Lineup[f.Leader])
+	return f.buildGear(f.classPiece(h, d.Slot), "gear-mint_order", d.Quality, d.Level, a, a.Name == d.Haste)
+}
+
+func (f *fieldSession) mintTicket(a itemAffix) string {
+	h := f.hero(f.Lineup[f.Leader])
+	return fmt.Sprintf("order:%s:%s:%s:%d", h.ID, h.ClassID, a.Name, f.Gold)
+}
+
+func (f *fieldSession) mintOrderCard(c *councilCard, add func(string, string)) *councilCard {
+	d := &f.secondToll.mint.Order
+	c.Quest = d.Name
+	if f.detourHost != d.Site {
+		return c
+	}
+	h := f.hero(f.Lineup[f.Leader])
+	kit := f.rewardLoadout(h)
+	item := f.material(d.Item).Name
+	c.Question = fmt.Sprintf("%s · %s · Lv %d", h.Name, f.regalia(h).Main, d.Level)
+	if old := kit.worn[d.Slot]; old.ID != "" {
+		c.Question += fmt.Sprintf(" · Wearing %s (Lv %d)", f.fitted(old).Name, old.Level)
+	}
+	c.Clue = fmt.Sprintf("%s  %d/%dg · %s %d/1", d.Terms, f.Gold, d.Price, item, f.count(d.Item))
+	g := f.mintWeapon(d.affixes[0])
+	switch {
+	case f.wearer(g) != h.ID:
+		c.Clue += " Switch to the wearer first."
+	case f.heroLevel(h.ID) < d.Level:
+		c.Clue += fmt.Sprintf(" Requires level %d.", d.Level)
+	case f.requirement(g) != "":
+		c.Clue += " " + f.requirement(g)
+	case f.bagFull(companyBag) && f.sparePack(g) == "":
+		c.Clue += " Make room in Bags."
+	case f.count(d.Item) <= f.ingredientClaims().needed(d.Item):
+		c.Clue += " " + d.Short
+	case f.Gold < d.Price:
+		c.Clue += fmt.Sprintf(" Short %dg.", d.Price-f.Gold)
+	default:
+		for _, a := range d.affixes {
+			change := f.comparison(f.mintWeapon(a), &kit)
+			label := a.Name
+			if change.Gain == "" && max(change.Power, change.Armor, change.Mana, change.Haste, change.Ward) <= 0 {
+				label += " · No upgrade"
+			}
+			add(f.mintTicket(a), fmt.Sprintf("%s · %dg + 1 %s", label, d.Price, item))
+			c.Replies[len(c.Replies)-1].Preview = rewardComparison(change)
+		}
+	}
+	add("leave", d.Keep)
+	return c
+}
+
+func (f *fieldSession) mintOrderReply(verb string) {
+	d := &f.secondToll.mint.Order
+	for _, a := range d.affixes {
+		if verb != f.mintTicket(a) {
+			continue
+		}
+		g := f.mintWeapon(a)
+		if !f.take(d.Item, 1) {
+			return
+		}
+		f.Gold -= d.Price
+		f.storeGear(g)
+		f.questItem(mintOrdered, 1)
+		f.Progress.Message = fmt.Sprintf("%s · −%dg · −1 %s · Equip in Bags", f.fitted(g).Name, d.Price, f.material(d.Item).Name)
+		return
+	}
+}
