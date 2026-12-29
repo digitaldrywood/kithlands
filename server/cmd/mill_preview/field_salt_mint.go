@@ -414,9 +414,13 @@ func (f *fieldSession) mintDeparture(v *fieldFrame) {
 		guide = route.Cage
 	}
 	orchard.PartyGuide, shore.PartyGuide = guide, guide
-	stable := f.mintStableNote(v, shore.Action)
-	orchard.Description += " " + f.secondToll.mint.News.Orchard + stable
-	shore.Description += " " + f.secondToll.mint.News.Islands + stable
+	supplies := f.mintStableNote(v, shore.Action)
+	if stop == "roads" && f.mintOrderOpen() && f.canTrackPan() {
+		d := &f.secondToll.mint
+		supplies += fmt.Sprintf("\nOptional weapon · Track %s · %dg + 1 %s.", d.TemperGuide.Name, d.Order.Price, f.material(d.Order.Item).Name)
+	}
+	orchard.Description += " " + f.secondToll.mint.News.Orchard + supplies
+	shore.Description += " " + f.secondToll.mint.News.Islands + supplies
 	if current == nil || !current.Offer || current.Ready || v.Pinned != "" || v.HideObjective {
 		return
 	}
@@ -505,6 +509,7 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 		} else {
 			c.Clue = d.Ride
 			add("descend", d.Below)
+			f.trackMintOrder(c, add)
 		}
 		return c
 	case mintReturn:
@@ -517,6 +522,7 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 			}
 			if f.mintOrderOpen() {
 				c.Clue += " " + fmt.Sprintf(d.Order.Lead, d.Order.Price, f.material(d.Order.Item).Name)
+				f.trackMintOrder(c, add)
 			}
 		}
 		return c
@@ -571,6 +577,16 @@ func (f *fieldSession) mintReply(site, verb string) {
 	}
 	switch verb {
 	case "leave":
+		return
+	case "track-order":
+		if (site == mintReturn || site == mintLift) && f.mintOrderOpen() && f.canTrackPan() {
+			f.journalAction("pin:" + temperRoute)
+			direction := d.TemperGuide.Task
+			if site == mintLift {
+				direction = d.Below
+			}
+			f.Progress.Message = d.TemperGuide.Name + " · " + direction
+		}
 		return
 	case "ascend", "descend", "quay":
 		dest := mintLift

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Choose a weapon before taking the lift · #346
+
+[Track the Mint order at the lift](proofs/expedition-weaponroad-pePcd8Go/weaponroad.webp) to compare the purchase against the current wearer. The later reward shows the level change even if the names match. TestEarnedMintWeapons ran an earned solo founder and trio down both roads through the ending, 5,485.1 simulated seconds combined, with no downs. Each bought and equipped one weapon. The solo Lightship founder swapped to the higher-level weapon. The solo Orchard founder kept the commissioned weapon for its haste. TestMintOrder, TestMintOrderCareers, TestMintDeparture and TestMintUpgradeDirections passed on the agent build. Verified the lift and pan in isolated headless Chromium. Deployment is pending.
+
 ## December 29 · Feed the crew between fights · #346
 
 Cerys now offers [three stops along the Orchard road](proofs/expedition-deliveries-UdMYNImG/deliveries.webp) in the trial. The same Mint trio spent 6 gold without deliveries and 51 gold and three rations with deliveries. Both reached level 20 and returned from Orr after 19 fights with no downs. This compares two simulated journeys. The earlier [four fresh runs through the new crossings](proofs/expedition-fresh-_2ovf85d/runs.csv) took 75.7–86.0 simulated minutes per founder before adding Cerys. No unassisted human time is available. TestKitchenRunner, TestLeatPumpAndStall, TestHoistOrders, TestTrialBandBoundary, TestShiftKitchenTraining and TestMacTrialExclusion passed on the integrated build. The two old full-suite failures now have passing targeted reruns. The full suite has not passed on this revision. Browser arrival and reload and Mac headless hero creation, quest and reload passed.

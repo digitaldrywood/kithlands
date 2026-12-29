@@ -436,7 +436,11 @@ func (f *fieldSession) keepsakeChoices(q questDef) []errandChoice {
 	var choices []errandChoice
 	for _, affix := range q.Keepsake.Affixes {
 		g := f.keepsakeGear(q, affix)
-		choices = append(choices, f.gearChoice(affix, g, hero, &kit))
+		choice := f.gearChoice(affix, g, hero, &kit)
+		if previous := kit.worn[g.Slot]; previous.ID == mintWeaponID && f.proficiency(hero, g) == "" {
+			choice.Summary = fmt.Sprintf("%s · %s · %s Lv %d → %d", hero.Name, g.Rarity, f.slotLabel(g.Slot), previous.Level, g.Level)
+		}
+		choices = append(choices, choice)
 	}
 	return choices
 }

@@ -29,6 +29,33 @@ func (f *fieldSession) mintOrderOpen() bool {
 	return f.done("salt_wages") && f.Marks[mintOrdered] == 0
 }
 
+func (f *fieldSession) trackMintOrder(c *councilCard, add func(string, string)) {
+	if !f.mintOrderOpen() || !f.canTrackPan() {
+		return
+	}
+	d := &f.secondToll.mint.Order
+	h := f.hero(f.Lineup[f.Leader])
+	add("track-order", fmt.Sprintf("Track Lv %d weapon · %dg + 1 %s", d.Level, d.Price, f.material(d.Item).Name))
+	option := &c.Replies[len(c.Replies)-1]
+	if f.heroLevel(h.ID) < d.Level {
+		option.Preview = fmt.Sprintf("%s · Lv %d · Switch to a Lv %d hero", h.Name, f.heroLevel(h.ID), d.Level)
+		return
+	}
+	kit := f.rewardLoadout(h)
+	for _, a := range d.affixes {
+		g := f.mintWeapon(a)
+		if f.wearer(g) != h.ID || f.requirement(g) != "" {
+			continue
+		}
+		delta := f.comparison(g, &kit)
+		if delta.Loss == "" && min(delta.Power, delta.Armor, delta.Mana, delta.Haste, delta.Ward) >= 0 && (delta.Gain != "" || max(delta.Power, delta.Armor, delta.Mana, delta.Haste, delta.Ward) > 0) {
+			option.Preview = h.Name + " · " + a.Name + " · " + rewardComparison(delta)
+			return
+		}
+	}
+	option.Preview = "Compare both finishes before spending."
+}
+
 func (f *fieldSession) mintWeapon(a itemAffix) fieldItem {
 	d := &f.secondToll.mint.Order
 	h := f.hero(f.Lineup[f.Leader])
