@@ -94,6 +94,7 @@
  "slots":{"coal_catch":"waist","coal_lift":"hands"},
  "pay":["barley_supper","iron","silver"],
  "practice":2,
+ "looseChain":"Spread or dodge. Blocking in a group brings the chain back.",
  "signals":["One flash, then two. In the reflector the ropes are reversed.","Two flashes, then one. In the reflector the ropes are reversed."],
  "invoice":["The brass plate reads six. The trolley itself weighs two. Match the full weight.","The brass plate reads eight. The trolley itself weighs two. Match the full weight."],
  "shift":["Neve’s got the trees drinking again. I can spare one run to bring the kiln crew their baskets.","The oven’s hot again, and we’ve got a week’s worth of bottles hanging on one hook."],
@@ -115,7 +116,7 @@
    "steps":[
     {"site":"toll_pier_coal_yard_pin","task":"Gauge the pin tray on Safety Rail south of Myra.","line":"There’s a pin this size on the broken bogie east of here.","choices":["Salvage a pin"]},
     {"site":"toll_pier_coal_yard_wreck","task":"Strip the bogie east of the tray.","line":"The long pivot has a split end. Two short pins hold the wheels.","choices":["Take the split pivot","Take a wheel pin"],"correct":1,"retry":"The thumb hangs on a short pin."},
-    {"site":"toll_pier_coal_yard_pawl","task":"Set the catch south of the tray. If the chewer catches you, get clear of its swinging chain.","line":"The gate must open to let the hook take a load but the load must never press it open.","choices":["Swing inward","Swing outward"],"retry":"If the hook opens outward the load will escape."},
+    {"site":"toll_pier_coal_yard_pawl","task":"Set the catch south of the tray. Spread out. A lone guard stops the chain. Close ranks and it swings back.","line":"The gate must open to let the hook take a load but the load must never press it open.","choices":["Swing inward","Swing outward"],"retry":"If the hook opens outward the load will escape."},
     {"site":"toll_pier_coal_yard_bench","task":"Test the hook on the toolroom bench to the east.","line":"The thumb holds the chain inside the hook.","choices":["Apply full load"]}]},
   {"quest":{"id":"coal_reflector","level":16,"npc":"coal_myra","name":"The fireman’s answer","xp":565,"gold":23,"icon":"gem",
     "description":"Myra • From the winding drum you can’t see the oven. Put a silver reflector on the signal lamp for me. The fireman sends his signal in two parts. First is left, second is right. Give him the longer one back on the opposite rope.",

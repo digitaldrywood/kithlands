@@ -191,6 +191,9 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 		e.WindupCue = p.strikeCue(e.Cast, e.WindupCue)
 		if e.Cast == p.Opener.Name {
 			travel = p.Opener.Travel
+			if e.ID == yardChewer && p.Opener.FollowOnBlock && inside > 0 {
+				e.PriorityWarning = true
+			}
 			if e.ID == yardKiteID && f.kilnLimeTarget(e) >= 0 {
 				return f.secondToll.coal.Yard.Cage.LimeWarning, travel, false, false
 			}

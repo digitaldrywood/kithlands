@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Loose chain · #346
+
+The [Chain chewer’s second swing](proofs/expedition-loose-chain-M8pBESoR/loose-chain.webp) now punishes guarding while bunched up. A lone guard still works. On three earned crossings the active preset trio used Daze three times and took 60 damage, down from 77. Solo and configured parties stayed at 139 and 37 damage respectively. TestHoistOrders, TestYardLooseChain, TestYardChainChewer, TestHoistKeepsSage, TestShoalPressure and TestTrialBandBoundary passed on the paired prototype. Browser inspection showed the spread warning and follow-up ring. This is a positioning check, and all three parties still returned at 20.
+
 ## December 29 · Food carried through both roads · #346
 
 Seven matched journeys passed before the Orchard solo pilot flagged two meals and only one missing ration. Its second meal was cooked. Check the quantity of the item actually eaten on each use and compare the total with the supply casts. The uninterrupted Orchard solo rerun reached 20, returned and reloaded after 1,520.7 simulated seconds, 14 fights and two confirmed meal deductions. A single-revision run of all eight cases is separate.

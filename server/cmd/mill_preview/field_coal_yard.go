@@ -9,12 +9,14 @@ import (
 )
 
 const yardPrefix = coalPrefix + "yard_"
+const yardChewer = "yard_jaw"
 const yardClinker = "yard_clinker"
 const yardKiteID = "yard_cowl"
 const yardSealed = "yard:lime-sealed"
 
 type coalYard struct {
-	Cage struct {
+	LooseChain string
+	Cage       struct {
 		Water, Low, Prepare, Switch, Sip string
 		LimeReach                        float64
 		LimeWarning, LimeTask, Sealed    string
@@ -97,6 +99,9 @@ func (f *fieldSession) mergeCoalBand(key string, b []byte) error {
 
 func (f *fieldSession) checkCoalYard() error {
 	d := &f.secondToll.coal.Yard
+	if d.LooseChain == "" {
+		return fmt.Errorf("missing chain chewer warning")
+	}
 	bowl := d.Cage
 	if f.material(bowl.Water).Use != "Drink" || f.rules.Supplies[bowl.Water].Seconds <= 0 || bowl.Low == "" || bowl.Prepare == "" || bowl.Switch == "" || bowl.Sip == "" {
 		return fmt.Errorf("invalid balance cage drink")

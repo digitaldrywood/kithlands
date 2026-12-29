@@ -175,6 +175,74 @@ func TestHoistOrders(t *testing.T) {
 	}
 }
 
+func TestYardLooseChain(t *testing.T) {
+	dir := trialBandDir(t)
+	for _, response := range []string{"bunched", "spread", "fallen", "dodge", "interrupt"} {
+		t.Run(response, func(t *testing.T) {
+			f, err := testGame(t).newField(dir, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.unlock("rook")
+			f.unlock("mira")
+			f.openSchool()
+			f.awardXP(f.rules.Levels[15] - f.Progress.XP)
+			f.rest(&f.Progress)
+			i, e := f.liveFoe(yardChewer)
+			if e == nil || f.Progress.Size != 3 {
+				t.Fatal("missing chain chewer or crew")
+			}
+			mark := e.add(point{Z: -4})
+			f.warp(mark)
+			f.Members[striker] = mark.add(point{Z: -3.5})
+			f.Members[healer] = mark.add(point{Z: -5})
+			f.advanceFoe(i, .1)
+			chain := f.currentPatrol(i)
+			if !liveBlast(e) || e.Cast != chain.Opener.Name || !chain.Opener.FollowOnBlock || f.world.Patrols[i].Opener.FollowOnBlock {
+				t.Fatal("missing conditional chain lash")
+			}
+			preview := *e
+			hint, _, _, _ := f.openingWarning(i, &preview, 1)
+			if hint != f.secondToll.coal.Yard.LooseChain || !preview.PriorityWarning {
+				t.Fatal("missing spread cue", hint)
+			}
+			switch response {
+			case "spread":
+				f.Members[striker] = f.Members[healer]
+			case "fallen":
+				f.Progress.HP[striker] = 0
+			case "dodge":
+				f.Members[tank] = f.Members[healer]
+			case "interrupt":
+				f.resolveCast("interrupt", e)
+				if liveBlast(e) {
+					t.Fatal("interrupt left the lunge armed")
+				}
+				return
+			}
+			if response != "dodge" {
+				f.resolveCast("guard", e)
+			}
+			f.advanceFoe(i, e.Remaining+.01)
+			if response != "bunched" {
+				if liveBlast(e) || response == "dodge" && e.Stun <= 0 {
+					t.Fatal("counter failed", e.Cast)
+				}
+				return
+			}
+			if e.Cast != chain.FollowUp.Name || e.Remaining < 2 || f.impactCount(mark, e.Radius) != 2 {
+				t.Fatal("expected a wider second swing", e.Cast, e.Remaining)
+			}
+			hp := f.Progress.HP
+			f.Members[tank], f.Members[striker] = f.Members[healer], f.Members[healer]
+			f.advanceFoe(i, e.Remaining+.01)
+			if hp != f.Progress.HP || liveBlast(e) {
+				t.Fatal("late escape failed", hp, f.Progress.HP)
+			}
+		})
+	}
+}
+
 func TestYardChainChewer(t *testing.T) {
 	dir := trialBandDir(t)
 	for _, response := range []string{"dodge", "guard", "escape", "stand"} {
