@@ -1753,9 +1753,13 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			frame.Court = f.court.Throne.Name
 		}
 	}
-	for _, q := range f.openBook() {
+	book := f.openBook()
+	for _, q := range book {
 		if !f.questUnlocked(q) {
 			continue
+		}
+		if frame.Quests == nil {
+			frame.Quests = make([]journalEntry, 0, len(book)+len(f.secondToll.Quests)+len(f.wild.Regions))
 		}
 		premise, task := f.questPremise(q), q.Objective
 		q = f.questDirections(q)
