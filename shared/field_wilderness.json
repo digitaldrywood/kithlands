@@ -2003,6 +2003,8 @@
     },
     {
       "id": "rime_pack1",
+      "bonusHP": 84,
+      "opener": {"name":"Floe split","warning":"Move off the crack. Nearby allies take extra damage.","windup":1.8,"radius":2.6,"reach":6,"recovery":1.6,"impact":4,"crowdPower":5},
       "kind": "slime",
       "level": 8,
       "x": 70,
@@ -2035,6 +2037,8 @@
     },
     {
       "id": "rime_pack4",
+      "bonusHP": 96,
+      "opener": {"name":"Raking dive","warning":"Step aside. The bat needs a moment to recover after it lands.","windup":1.65,"radius":2.35,"reach":7,"recovery":1.5,"impact":5,"travel":0.55,"landing":1.35},
       "kind": "bat",
       "level": 8,
       "x": -3,

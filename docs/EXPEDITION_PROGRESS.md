@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Rime · two ordinary level 8 patrols
+
+Added [Raking dive and Floe split](proofs/expedition-rime-7ZOb7Whm/rime.webp) to a bat and an ooze that previously died without touching the party. Verified their warning circles, exposure markers and responses in the browser. The same fresh trio now faced 3.5–3.6 seconds of combat per pull versus 1.1–1.2. A solo Oath took 11.2–17.6 seconds on the first three such pulls. TestPilotVendorRoad finished with the same level, XP, 48% health floor and zero downs. Total time rose from 3,155.6 to 3,222.7 simulated seconds. TestPilotWinterLoads, TestWinterLoads, TestPatrolOpeningWound, data validation and the balance simulation passed.
+
 ## December 29 · Pilot pressure · compare solo and party pulls
 
 KITHLANDS_PRESSURE=1 enables per-encounter measurements from character creation. Documented the fields and reproduction commands in the README. TestPilotWinterLoads and TestPilotVendorRoad passed. On the original patrol setup, the fresh vendor route reached level 10 after 1,707.6 simulated seconds, 498.8 in combat. It reached level 14 at 3,155.6 seconds after 58 encounters and 57 wins. No random gear dropped on this seed. The level 1–10 design budget is ten human hours. Automated routes omit most reading and decision time and cannot establish that budget.
