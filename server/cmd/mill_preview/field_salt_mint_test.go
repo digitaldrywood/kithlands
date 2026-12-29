@@ -416,3 +416,38 @@ func TestSaltMintAtBowTax(t *testing.T) {
 		})
 	}
 }
+
+func TestSaltMintRake(t *testing.T) {
+	f := mintPilot(t, true).f
+	i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == mintSeizer })
+	if i < 0 {
+		t.Fatal("missing pay seizer")
+	}
+	e := &f.Foes[i]
+	f.warp(e.point)
+	e.HP, e.Hits, e.Timer, e.Chasing = e.MaxHP/2, 2, 0, true
+	trap := f.bracedTraps[e.ID]
+	e.Threat[tank] = 100
+	if trap.counterReady(e, f.Progress.HP) {
+		t.Fatal("unengaged companions triggered a return")
+	}
+	e.Threat[healer] = 8
+	down := f.Progress.HP
+	down[healer] = 0
+	if trap.counterReady(e, down) {
+		t.Fatal("fallen healer triggered a return")
+	}
+	f.advanceFoe(i, .01)
+	want := fmt.Sprintf("Braced · Blocks %d%% · %s", trap.BracePercent, trap.FollowUp.Warning)
+	if warning := f.frame(false).Enemies[i].CastWarning; !e.BraceSpent || !trap.braced(e) || e.Remaining < 2 || warning != want {
+		t.Fatalf("missing return warning %q, cast %q", warning, e.Cast)
+	}
+	f.resolveCast("interrupt", e)
+	if liveBlast(e) || trap.counterReady(e, f.Progress.HP) {
+		t.Fatal("interrupted return remained armed")
+	}
+	e.disengage()
+	if e.BraceSpent || e.Threat != [3]float64{} {
+		t.Fatal("retreat failed to reset the rake")
+	}
+}

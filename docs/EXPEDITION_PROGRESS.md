@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Mint · the Pay seizer answers a group
+
+When at least two living heroes generate threat and the Pay seizer braces, it can swing back once. [The browser replay](proofs/expedition-rake-GyWvI5mO/interrupt.webp) shows the threatened heroes, the warning and Daze stopping the return. In matched scripted trio pulls, an unanswered return dropped minimum health from 86% to 56%. Timely interruption kept 86%, idle play reached 35%. Nine solo results were unchanged, including two failed pulls. Four continuous Soundings to Mint scripts passed. The targeted Mint, threat, reset and injury tests passed. The older full suite is still separate.
+
 ## December 28 · Quayguard and bell gloves · compare two builds
 
 Fox and Kingfisher now grant haste. Heron keeps ward and mana recovery. [Browser comparisons](proofs/expedition-linings-IHlWGNw4/linings.webp) include the equipped gear and set bonuses. Ten matched scripted replays compared five loadouts on two characters across the same two fights. For Spring Keeper the original took 51.3 seconds, the quick pairing 29.7 and guarded 30.0. For Pine Hunter the respective times were 24.2, 22.5 and 22.6 seconds, with mana floors of 35.6, 53.5 and 80.3. The Hunter speed difference is small. Fitting, ownership, gear scaling and reward checks passed.

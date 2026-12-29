@@ -57,6 +57,7 @@ type patrolStrike struct {
 
 type patrolTrap struct {
 	CounterOnBrace   bool   `json:"counterOnBrace,omitempty"`
+	CounterThreats   int    `json:"counterThreats,omitempty"`
 	BraceBelow       int    `json:"braceBelow,omitempty"`
 	BracePercent     int    `json:"bracePercent,omitempty"`
 	Cue              string `json:"cue,omitempty"`
@@ -67,8 +68,20 @@ func (t *patrolTrap) belowBrace(e *foeState) bool {
 	return t != nil && t.BracePercent > 0 && e.HP*100 < e.MaxHP*t.BraceBelow
 }
 
-func (t *patrolTrap) counterReady(e *foeState) bool {
-	return t != nil && t.CounterOnBrace && !e.BraceSpent && e.Hits > 0 && t.belowBrace(e)
+func (t *patrolTrap) counterReady(e *foeState, hp [3]int) bool {
+	if t == nil || !t.CounterOnBrace || e.BraceSpent || e.Hits == 0 || !t.belowBrace(e) {
+		return false
+	}
+	if t.CounterThreats == 0 {
+		return true
+	}
+	threats := 0
+	for i, threat := range e.Threat {
+		if threat > 0 && hp[i] > 0 {
+			threats++
+		}
+	}
+	return threats >= t.CounterThreats
 }
 
 func (t *patrolTrap) braced(e *foeState) bool {

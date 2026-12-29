@@ -39,7 +39,7 @@
   {"id":"mint_steam","name":"Steam kite","kind":"bat","level":14,"x":46,"z":900,"to_x":52,"to_z":896,"livery":"93dddb","bonusHP":264,
    "opener":{"name":"Hot vapor","warning":"Spread out. Each extra hit intensifies the burn.","windup":2.4,"radius":3.1,"reach":6,"recovery":1.55,"impact":7,"crowdPower":4}},
   {"id":"mint_seizer","name":"Pay seizer","kind":"goblin","level":14,"x":-41,"z":931,"to_x":-34,"to_z":931,"livery":"d3846e","bonusHP":346,
-   "trap":{"braceBelow":56,"bracePercent":40,"opener":{"name":"Iron rake","warning":"Dodge the rake and wait for the return.","windup":2.2,"radius":3.1,"impact":8,"recovery":1.75},"followUp":{"name":"Raking return","warning":"Step clear of the teeth to avoid a wound.","windup":2.4,"radius":3.3,"impact":8,"woundOnHit":true}}},
+   "trap":{"counterOnBrace":true,"counterThreats":2,"braceBelow":56,"bracePercent":40,"opener":{"name":"Iron rake","warning":"Dodge! He swings back on a hit or against a group.","windup":2.2,"radius":3.1,"impact":8,"recovery":1.75},"followUp":{"name":"Raking return","warning":"Interrupt the return or dodge its teeth.","windup":2.4,"radius":3.3,"impact":8,"woundOnHit":true}}},
   {"id":"mint_warden","name":"Vell the Coiner","kind":"goblin","level":15,"x":0,"z":950,"to_x":1,"to_z":950,"livery":"ffc655","bonusHP":2050}
  ],
  "leave":"Step away","quay":"Transfer to Saffron Quay","ride":"The cage runs between the Sound and the north landing. You can ride back at any time outside combat.","below":"Descend to the Mint","above":"Ride up to Linn","need":"Level 14 · Help Linn check the castaway box and accept The light coin.",

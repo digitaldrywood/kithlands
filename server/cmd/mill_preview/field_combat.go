@@ -1458,7 +1458,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			f.markCast(e, s.Name, s.Windup, s.Radius, p.openingTarget(e.point, pos))
 			return
 		}
-		if trap := p.Trap; trap.counterReady(e) && f.Hunting[e.ID] == 0 && f.mesh.clear(e.point, pos) {
+		if trap := p.Trap; trap.counterReady(e, f.Progress.HP) && f.Hunting[e.ID] == 0 && f.mesh.clear(e.point, pos) {
 			e.BraceSpent = true
 			s := trap.FollowUp
 			f.markCast(e, s.Name, s.Windup, s.Radius, pos)
