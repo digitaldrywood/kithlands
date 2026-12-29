@@ -924,6 +924,9 @@ func (f *fieldSession) combatSpec(e fieldEnemy) foeSpec {
 	f.lightshipSpec(e.ID, &spec)
 	f.kiteSpec(e.ID, &spec)
 	f.roostSpec(e.ID, &spec)
+	if e.Kind == f.court.Throne.Enemy && e.Cast == f.court.Collar.Name {
+		spec.Phases = f.court.thornPhases
+	}
 	if e.ID == rushCrown {
 		spec.Phases = f.secondToll.reeds.wide
 		if f.Marks[rushNet] == 2 {
@@ -1200,6 +1203,13 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	}
 	heavy := e.Remaining > 0
 	if heavy {
+		if f.thorns(e) && f.impactCount(point{e.AOEX, e.AOEZ}, e.Radius) == 0 {
+			e.endWindup()
+			e.Status = "Attacking"
+			e.Timer = phase.Interval
+			f.Progress.Message = f.court.Collar.Clear
+			return
+		}
 		if native != nil && native.habitat.Motion == "surge" && e.Cast == native.Cast {
 			f.approachMark(e, native.habitat.Travel, dt, landingClearance)
 		} else if s := p.Opener; s != nil && s.Travel > 0 && e.Cast == s.Name {
@@ -1391,6 +1401,10 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			if drained > 0 {
 				f.Progress.Message += fmt.Sprintf(" • %.0f mana lost", drained)
 			}
+		} else if !echo && caught > 0 && e.Kind == f.court.Throne.Enemy && cast == f.court.Collar.Trigger {
+			c := f.court.Collar
+			f.markCast(e, c.Name, c.Windup, radius, center)
+			f.Progress.Message = c.Warning
 		}
 		return
 	} else {

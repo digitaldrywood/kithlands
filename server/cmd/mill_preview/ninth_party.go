@@ -11,7 +11,9 @@ func (f *fieldSession) markLevy(e *foeState, phase fieldPhase, victim int) {
 	center := e.point
 	warning := phase.Levy.Warning
 	if phase.Levy.Aim != "self" {
-		if phase.Levy.Aim == "mana" {
+		if phase.Levy.Aim == "leader" && f.Progress.HP[f.Leader] > 0 && f.mesh.clear(e.point, f.anchor()) {
+			victim = f.Leader
+		} else if phase.Levy.Aim == "mana" {
 			for i := range f.Progress.Size {
 				if f.Progress.HP[i] > 0 && f.Mana[i] > f.Mana[victim] && f.mesh.clear(e.point, f.Members[i]) {
 					victim = i

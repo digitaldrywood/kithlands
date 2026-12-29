@@ -11,8 +11,9 @@
   "carvings":{
     "elm_key":{"cast":"Briar circle","counter":"dodge","opening":1.2,"line":"I tied my ribbon over the thorns. He still tries to scratch them out. Step clear when the briars circle you."},
     "ash_key":{"cast":"Wildfire","counter":"interrupt","opening":1.5,"line":"He carried me out of the kiln. His flames leave wounds that resist healing. Break the cast or spread out. Two burns wake the roots."},
-    "yew_key":{"cast":"Snap of winter","counter":"dodge","opening":2.0,"line":"He waits for me under the yew. When his breath turns white, move at once. The frost comes fast."}
+    "yew_key":{"cast":"Snap of winter","counter":"dodge","opening":2.0,"line":"I led them past the yew. He sniffed me out first, right through the smoke. When his breath turns white, step out of the frost or the roots strike again."}
   },
+  "collar":{"name":"Thorn collar","trigger":"Snap of winter","windup":3.2,"block":90,"warning":"Clear the ring or interrupt.","clear":"The frost melts. Vesper’s collar splits."},
   "links":[3,7,6],
   "inscription":"Light all three. Each turn flips its neighbors too."
 }

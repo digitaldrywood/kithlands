@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Vesper · Thorn collar
+
+A hero caught in Snap of winter feeds Vesper’s collar. Move off the frozen patch or interrupt before the short channel ends. A block reduces incoming damage, but standing on the patch sustains Vesper’s protection. [Rook left the ring, the collar split and a direct corpse click opened loot](proofs/expedition-collar-gZ6tu6vG/den.webp). Loot all showed 68 gold, a charm upgrade for Mira and Bell ash.
+
+TestValeRelay compared 24 scenarios on earned level 6–8 parties. An idle backline hero won at 21% minimum health in 34.4 simulated seconds. Moving out once gave 71% in 31.2 seconds. Two handoffs gave 77% in 23.5 seconds. TestVesperCollar checked movement, interrupt, guard, target retention and mid-channel reload. The solo route and the unassisted tank remain distinct cases.
+
 ## December 28 · Frostblade · Cold Snap as a counter
 
 If Daze is unavailable, the action bar can recommend the upgraded Frostblade attack in time to interrupt an incoming cast. It checks range, mana, recovery and time remaining. The apprentice root is not an interrupt. In a [staged browser fight](proofs/expedition-snap-FSYm4QdN/strike.webp) Kest stopped Sweep while Daze was recharging. The group took no damage. TestColdSnapCounter, existing guard and channel hints and the three legal Frostblade starts passed. This changes guidance only.

@@ -400,3 +400,78 @@ func TestCourtFight(t *testing.T) {
 		c.fail("could not return")
 	}
 }
+
+func TestVesperCollar(t *testing.T) {
+	for _, counter := range []string{"step", "interrupt", "wait", "dodge", "solo"} {
+		t.Run(counter, func(t *testing.T) {
+			f := fresh(t)
+			if counter != "solo" {
+				f.unlock("rook")
+				f.unlock("mira")
+			}
+			i, e := f.liveFoe("vault_hound")
+			f.awardXP(f.rules.Levels[e.Level-1])
+			f.rest(&f.Progress)
+			f.warp(e.point)
+			f.Members[tank] = e.add(point{Z: 1})
+			if counter != "solo" {
+				f.Members[striker] = e.add(point{Z: 5})
+				f.Members[healer] = e.add(point{X: 4})
+				f.handoff(striker)
+			}
+			f.Target = e.ID
+			e.Chasing, e.Hits, e.Timer, e.HP = true, 1, 0, e.MaxHP/5
+			e.Threat[tank] = 100
+			f.advanceFoe(i, .05)
+			marked := f.Leader
+			center := f.anchor()
+			c := f.court.Collar
+			if e.Cast != c.Trigger || (point{e.AOEX, e.AOEZ}) != center || f.frame(false).Enemies[i].CastWarning == "" {
+				t.Fatal("missing lead frost mark", e.fieldCast, center)
+			}
+			if counter == "dodge" {
+				f.Members[marked].X += 3
+			}
+			if counter != "solo" {
+				f.handoff(tank)
+			}
+			before := f.strikeAmount(e, 0, 100, "attack", false)
+			f.Shield = 5
+			f.advanceFoe(i, e.Remaining)
+			if counter == "dodge" {
+				if liveBlast(e) {
+					t.Fatal("collar after dodge")
+				}
+				return
+			}
+			if !f.thorns(e) || (point{e.AOEX, e.AOEZ}) != center || f.frame(false).Enemies[i].CastWarning != c.Warning || f.strikeAmount(e, 0, 100, "attack", false) >= before {
+				t.Fatal("missing shield or shifted ring", e.fieldCast, center)
+			}
+			if counter == "solo" {
+				f = reloadOrders(t, f)
+				e = &f.Foes[i]
+				if !f.thorns(e) || f.frame(false).Enemies[i].CastWarning != c.Warning {
+					t.Fatal("lost collar across save")
+				}
+			}
+			switch counter {
+			case "interrupt":
+				f.resolveCast("interrupt", e)
+			case "wait":
+				f.Shield = 0
+				hp := f.Progress.HP[marked]
+				hits := f.impactWindow(marked, 0, 4, nil, 0)
+				f.advanceFoe(i, e.Remaining)
+				if got := hp - f.Progress.HP[marked]; got <= 0 || got != hits.total {
+					t.Fatal("wrong collar forecast", got, hits.total)
+				}
+			default:
+				f.Members[marked].X += 3
+				f.advanceFoe(i, .05)
+			}
+			if liveBlast(e) || f.strikeAmount(e, 0, 100, "attack", false) < before || strings.Contains(f.Progress.Message, c.Warning) {
+				t.Fatal("lingering collar", e.fieldCast, f.Progress.Message)
+			}
+		})
+	}
+}

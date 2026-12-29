@@ -99,7 +99,11 @@ func TestValeRelay(t *testing.T) {
 			if site == "roads" && os.Getenv("KITHLANDS_RELAY_PROOF") != "" {
 				relaySave(c, "howl")
 			}
-			for _, mode := range []string{"default", "ranged", "relay", "evade", "safe", "normal", "backline"} {
+			modes := []string{"default", "ranged", "relay", "evade", "safe", "normal", "backline"}
+			if site == "court" {
+				modes = append(modes, "healer", "mend", "step")
+			}
+			for _, mode := range modes {
 				t.Run(mode, func(t *testing.T) { measureRelay(t, path, site, enemy, mode) })
 			}
 		})
@@ -114,7 +118,10 @@ func measureRelay(t *testing.T, path, site, enemy, mode string) {
 	c.patrolCasts = map[string]int{}
 	c.patrolImpacts = map[string]int{}
 	c.patrolStops = map[string]int{}
-	c.dodgeWarnings = mode == "evade" || mode == "relay"
+	c.dodgeWarnings = mode == "evade" || mode == "relay" || mode == "healer" || mode == "mend"
+	if mode == "mend" {
+		c.onlySkill = "mend"
+	}
 	c.watchDodgeCue = c.dodgeWarnings
 	if mode == "safe" {
 		plan := f.profilePair(healer).Boss
@@ -126,8 +133,11 @@ func measureRelay(t *testing.T, path, site, enemy, mode string) {
 	} else {
 		c.tick("")
 	}
-	if mode == "ranged" || mode == "relay" || mode == "backline" {
+	if mode == "ranged" || mode == "relay" || mode == "backline" || mode == "step" || mode == "healer" || mode == "mend" {
 		next := int(striker)
+		if mode == "healer" || mode == "mend" {
+			next = healer
+		}
 		c.input(fieldCommand{Leader: &next})
 	} else {
 		c.tick("")
@@ -161,6 +171,16 @@ func measureRelay(t *testing.T, path, site, enemy, mode string) {
 				relaySave(c, "howl-"+mode)
 			}
 		}
+		if mode == "backline" && !witnessed && f.thorns(e) && os.Getenv("KITHLANDS_COLLAR") != "" {
+			relaySave(c, "collar")
+			witnessed = true
+		}
+		if mode == "step" && f.thorns(e) && len(f.path) == 0 {
+			if exit := c.v.Party[f.Leader].DodgeExit; exit != nil {
+				c.input(fieldCommand{Go: true, point: *exit})
+				continue
+			}
+		}
 		if v := f.pursuitVictim(e); v >= 0 {
 			victims[v]++
 		}
@@ -178,7 +198,7 @@ func measureRelay(t *testing.T, path, site, enemy, mode string) {
 			continue
 		}
 		start := c.ticks
-		if mode == "default" || mode == "normal" || mode == "safe" || mode == "backline" {
+		if mode == "default" || mode == "normal" || mode == "safe" || mode == "backline" || mode == "step" {
 			c.tick("")
 		} else {
 			c.fight()
@@ -190,7 +210,7 @@ func measureRelay(t *testing.T, path, site, enemy, mode string) {
 	}
 	t.Logf("RESULT %s %s seconds=%.1f low=%d downs=%d win=%t hp=%v target=%v melee=%d switches=%d stops=%v impacts=%v casts=%v", site, mode, float64(c.combat)/10, c.low, c.downs, e.HP <= 0, f.Progress.HP, victims, close, switched, c.patrolStops, c.patrolImpacts, c.patrolCasts)
 
-	if mode == "ranged" || mode == "relay" || mode == "evade" {
+	if mode == "ranged" || mode == "relay" || mode == "evade" || mode == "healer" || mode == "mend" || mode == "step" {
 		if c.downs > 0 || e.HP > 0 || victims[tank] == 0 {
 			c.fail("lost active fight or tank control")
 		}
@@ -200,6 +220,9 @@ func measureRelay(t *testing.T, path, site, enemy, mode string) {
 	}
 	if site == "roads" && mode == "evade" && (!witnessed || c.patrolImpacts["Whiteout"] != 0) {
 		c.fail("auto companion failed Whiteout")
+	}
+	if site == "court" && mode == "step" && (c.patrolCasts[f.court.Collar.Name] == 0 || c.patrolImpacts[f.court.Collar.Name] != 0) {
+		c.fail("moving clear did not break the collar")
 	}
 	if site == "court" && mode == "default" && c.downs == 0 {
 		c.fail("no cost for missing Wildfire")

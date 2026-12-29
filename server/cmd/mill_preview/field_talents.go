@@ -898,6 +898,9 @@ func (f *fieldSession) strikeWithBalance(e *foeState, i, amount int, kind string
 			amount = max(1, (amount*(100-d.Percent)+50)/100)
 		}
 	}
+	if amount > 0 && f.thorns(e) && !expiresBeforeImpact(e.Remaining, delay) {
+		return max(1, (amount*(100-f.court.Collar.Block)+50)/100)
+	}
 	if trap := f.bracedTraps[e.ID]; amount > 0 && trap.braced(e) && !expiresBeforeImpact(e.Remaining, delay) {
 		return max(1, (amount*(100-trap.BracePercent)+50)/100)
 	}

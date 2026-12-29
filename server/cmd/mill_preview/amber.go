@@ -6,6 +6,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
@@ -14,7 +15,14 @@ type treeCarving struct {
 	Opening             float64
 }
 
+type thornCollar struct {
+	Name, Trigger, Warning, Clear string
+	Block                         int
+	Windup                        float64
+}
+
 type amberPlan struct {
+	Collar               thornCollar
 	Carvings             map[string]treeCarving
 	Dock                 lockPlan `json:"-"`
 	Gate                 fieldSite
@@ -23,6 +31,7 @@ type amberPlan struct {
 	Links                []int
 	Inscription          string
 	nextTree             [8]int
+	thornPhases          []fieldPhase
 }
 
 func (f *fieldSession) buildCourt(dir string, floor func(vaultRoom, point, int, int), room func(vaultRoom, point)) error {
@@ -41,6 +50,14 @@ func (f *fieldSession) buildCourt(dir string, floor func(vaultRoom, point, int, 
 	if len(a.Carvings) != len(a.Wings) || len(phases) != len(a.Wings) {
 		return fmt.Errorf("missing Amber Court carvings")
 	}
+	if c := a.Collar; c.Trigger != phases[2].Name || c.Name == "" || c.Name == c.Trigger || c.Warning == "" || c.Clear == "" || c.Windup <= 0 || c.Block <= 0 || c.Block >= 100 {
+		return fmt.Errorf("invalid thorn collar")
+	}
+	a.thornPhases = slices.Clone(phases)
+	thorn := &a.thornPhases[2]
+	thorn.Name, thorn.Windup, thorn.Release = a.Collar.Name, a.Collar.Windup, ""
+	a.Collar.Warning = fmt.Sprintf("Blocks %d%% · %s", a.Collar.Block, a.Collar.Warning)
+	thorn.Levy = levyRule{Warning: a.Collar.Warning}
 	for i, wing := range a.Wings {
 		note := a.Carvings[wing.Site.ID]
 		if strings.TrimSpace(note.Line) == "" || note.Cast != phases[i].Name || (note.Counter != "dodge" && note.Counter != "interrupt") || note.Opening <= 0 || note.Opening > 2 {
@@ -281,4 +298,8 @@ func (f *fieldSession) courtSite(s fieldSite) bool {
 		}
 	}
 	return true
+}
+
+func (f *fieldSession) thorns(e *foeState) bool {
+	return e.Kind == f.court.Throne.Enemy && e.Cast == f.court.Collar.Name && liveBlast(e)
 }
