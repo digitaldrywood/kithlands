@@ -334,7 +334,7 @@ func _layout() -> void:
 			b.size.y = end - top
 	var right := w if narrow else w - tree
 	var start := end + 6. if narrow else 0.
-	var detail_top := 86. if narrow else 185.
+	var detail_top := 86. if narrow or stance_note.visible else 185.
 	_box(description, 24., detail_top, right - 48., 0.)
 	var baseline := detail_top + _text_height(description) + 8.
 	_box(guide, 24., baseline, right - 48., 0.)
@@ -342,9 +342,9 @@ func _layout() -> void:
 	var min_height := baseline + (_text_height(guide) if guide.visible else 0.) + (78. if paired else 132.)
 	var extra := 54. if review_button.visible else 0.
 	var stance_height := 0.
-	if stance_button.visible:
+	if stance_note.visible:
 		_box(stance_note, 24., 0., right - 48., 0.)
-		stance_height = _text_height(stance_note) + 66.
+		stance_height = _text_height(stance_note) + (66. if stance_button.visible else 12.)
 	var height := maxf(min_height + extra + stance_height, size.y - start)
 	if not narrow:
 		height = maxf(height, end)
@@ -354,6 +354,7 @@ func _layout() -> void:
 	var bottom := height - extra
 	if stance_button.visible:
 		_box(stance_button, 22., bottom - 70., right - 44., 46.)
+	if stance_note.visible:
 		bottom -= stance_height
 		stance_note.position.y = bottom - 14.
 	if paired:
@@ -608,10 +609,11 @@ func _details() -> void:
 		_jewel(inspect, corner, 5., GOLD)
 	var entry: Dictionary = data.techniques[selected] if advanced else data.choices[selected]
 	var x := inspect.size.x * .5
-	var icon := Vector2(56., 49.) if narrow else Vector2(x, 69.)
-	_tile(inspect, icon, 48. if narrow else 78., _art(selected, advanced), GOLD, false, false)
-	var title := Vector2(x + 36., 36.) if narrow else Vector2(x, 137.)
-	var width := inspect.size.x - (126. if narrow else 40.)
+	var compact := narrow or stance_note.visible
+	var icon := Vector2(56., 49.) if compact else Vector2(x, 69.)
+	_tile(inspect, icon, 48. if compact else 78., _art(selected, advanced), GOLD, false, false)
+	var title := Vector2(x + 36., 36.) if compact else Vector2(x, 137.)
+	var width := inspect.size.x - (126. if compact else 40.)
 	_caption(inspect, "Reset talents?" if confirming else entry.name, title, width, 22, GOLD, true)
 	var state := "Learned" if entry.learned else "Ready" if entry.has("action") else "Locked"
 	var rank := "Rank %d" % int(data.get("technique_rank", 0)) if advanced else "Passive   ·   Rank %d/%d" % [entry.rank, entry.max_rank]
@@ -625,7 +627,7 @@ func _details() -> void:
 		_caption(inspect, "%d gold available" % data.gold, title + Vector2(0., 24.), width, 15, GREEN)
 	else:
 		_caption(inspect, rank + "   ·   " + state, title + Vector2(0., 24.), width, 15, GREEN if entry.learned or entry.has("action") else FADED)
-	var y := 80. if narrow else 178.
+	var y := 80. if compact else 178.
 	_line(inspect, Vector2(24., y), Vector2(inspect.size.x - 24., y), BRONZE)
 	_jewel(inspect, Vector2(x, y), 5., GOLD)
 
@@ -832,13 +834,18 @@ func _change_stance() -> void:
 func _commands(entry: Dictionary) -> void:
 	var stance: Dictionary = data.get("stance", {})
 	stance_button.visible = not confirming and not stance.is_empty()
-	stance_note.visible = stance_button.visible
+	var lesson: Dictionary = data.get("drill", {})
+	stance_note.visible = stance_button.visible or (not confirming and not lesson.is_empty())
 	if stance_button.visible:
 		var active: String = stance.name if stance.chosen else stance.original
 		var alternate: String = stance.original if stance.chosen else stance.name
-		stance_note.text = "Full party only   ·   %s selected\n%s   ·   %s" % [active, stance.name, stance.effect]
+		var state := "Selected" if not stance.chosen else ("Active" if stance.get("active") else "Waiting for a full party")
+		var effect: String = stance.effect if stance.chosen else stance.name + "   ·   " + stance.effect
+		stance_note.text = "%s   ·   %s\n%s" % [active, state, effect]
 		stance_button.disabled = not stance.has("switch")
 		stance_button.text = "Change at camp" if stance_button.disabled else "Use " + alternate
+	elif stance_note.visible:
+		stance_note.text = "%s   ·   Level %d\n%s\n%s" % [lesson.name, lesson.level, lesson.effect, lesson.guide]
 	var offer: Dictionary = data.get("conversion", {})
 	review_button.visible = not confirming and DECISIONS.has(offer.get("mode")) and offer.has("open")
 	if review_button.visible:

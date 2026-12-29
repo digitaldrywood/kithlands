@@ -64,15 +64,32 @@ func pilotGangplank(c *campaign) {
 	start := f.Elapsed
 	c.visit("warden")
 	c.acceptQuest(id)
-	c.input(fieldCommand{Go: true, point: point{-4, -36}})
+	if v := f.masteryView(home).Talents.Drill; v == nil || v.Status != "active" || f.Pinned != id {
+		c.fail("missing active drill")
+	}
+	bank := f.place("drill_plank")
+	if bank.Kind != "search" || bank.X >= 0 {
+		c.fail("no west bank marker")
+	}
+	checkGuide := func(site string) {
+		c.t.Helper()
+		for _, row := range c.v.Quests {
+			if row.ID == id && row.Action == "use:"+site {
+				return
+			}
+		}
+		c.fail("missing drill guide " + site)
+	}
+	checkGuide(bank.ID)
+	c.input(fieldCommand{Go: true, point: bank.point})
 	for range 600 {
-		if f.anchor().dist(point{-4, -36}) < .3 || f.Target == "plank_hound" {
+		if f.anchor().dist(bank.point) < .3 || f.Target == "plank_hound" {
 			break
 		}
 		if c.v.Combat {
 			c.fight()
 			if !c.v.Combat {
-				c.input(fieldCommand{Go: true, point: point{-4, -36}})
+				c.input(fieldCommand{Go: true, point: bank.point})
 			}
 		} else {
 			c.tick("")
@@ -80,6 +97,7 @@ func pilotGangplank(c *campaign) {
 	}
 	for n, target := range []string{"plank_hound", "plank_slinger"} {
 		if n == 1 {
+			checkGuide("drill_hook")
 			c.catchBreath()
 			for range 150 {
 				if f.Cooldowns["guard"] <= 0 && f.Cooldowns["slash"] <= 0 && f.Mana[0] >= 60 {
@@ -89,6 +107,15 @@ func pilotGangplank(c *campaign) {
 			}
 		}
 		c.t.Log("approach", target, f.anchor(), f.Progress.HP[0], f.Mana[0], c.v.Message)
+		if n == 0 && f.signatures() {
+			for range 35 {
+				e := f.foe(target)
+				if e == nil || e.X <= 0 {
+					break
+				}
+				c.tick("")
+			}
+		}
 		c.turn("engage:" + target)
 		for range 240 {
 			e := f.foe(target)
@@ -115,6 +142,9 @@ func pilotGangplank(c *campaign) {
 		if f.Marks["drill:"+id] != n+1 {
 			c.fail("no earned drill step " + target)
 		}
+	}
+	if v := f.masteryView(home).Talents.Drill; v == nil || v.Status != "ready" {
+		c.fail("missing trainer direction")
 	}
 	c.visit("warden")
 	c.claim(id)

@@ -1,5 +1,8 @@
 {
-  "masterDrills":"vale", "areas":[], "sites":[{"id":"drill_lane","kind":"search","name":"Roundroot stile","x":-10,"z":24},{"id":"drill_bank","kind":"search","name":"Hearth ferry","x":-16,"z":36},{"id":"drill_sedge","kind":"search","name":"First wicker sled","x":15,"z":36},{"id":"drill_moss","kind":"search","name":"Mossy Hollow sled","x":29,"z":35},{"id":"drill_brake","kind":"search","name":"Brake lever","x":30,"z":-35},{"id":"drill_trace","kind":"search","name":"Splintered traces","x":15,"z":-35},{"id":"drill_bobbin","kind":"search","name":"Red float","x":9,"z":17},{"id":"drill_dive","kind":"search","name":"White float","x":8,"z":29},{"id":"drill_lead","kind":"search","name":"Chestnut mare","x":23,"z":2},{"id":"drill_tail","kind":"search","name":"Grey gelding","x":34,"z":2},{"id":"drill_reeds","kind":"search","name":"Reed flags","x":-18,"z":-49},{"id":"drill_slip","kind":"search","name":"Skaters’ slip","x":-18,"z":-40},{"id":"drill_pear","kind":"search","name":"Split pear","x":-57,"z":3},{"id":"drill_den","kind":"search","name":"Old wolf den","x":-65,"z":4},{"id":"drill_north_gate","kind":"search","name":"North sally port","x":59,"z":-10},{"id":"drill_south_gate","kind":"search","name":"South sally port","x":68,"z":10},{"id":"drill_ravenglass","kind":"search","name":"Ravenglass toll arch","x":0,"z":36},{"id":"twin_west","kind":"search","name":"Slate tip","x":40,"z":-28},{"id":"twin_east","kind":"search","name":"Chalk tip","x":50,"z":-28}], "blocks":[],
+  "masterDrills":"vale", "areas":[], "sites":[
+    {"id":"drill_plank","kind":"search","name":"West end of Pilgrim’s Crossing","x":-4,"z":-36},
+    {"id":"drill_hook","kind":"search","name":"Slinger’s bank","x":9,"z":-36},
+    {"id":"drill_lane","kind":"search","name":"Roundroot stile","x":-10,"z":24},{"id":"drill_bank","kind":"search","name":"Hearth ferry","x":-16,"z":36},{"id":"drill_sedge","kind":"search","name":"First wicker sled","x":15,"z":36},{"id":"drill_moss","kind":"search","name":"Mossy Hollow sled","x":29,"z":35},{"id":"drill_brake","kind":"search","name":"Brake lever","x":30,"z":-35},{"id":"drill_trace","kind":"search","name":"Splintered traces","x":15,"z":-35},{"id":"drill_bobbin","kind":"search","name":"Red float","x":9,"z":17},{"id":"drill_dive","kind":"search","name":"White float","x":8,"z":29},{"id":"drill_lead","kind":"search","name":"Chestnut mare","x":23,"z":2},{"id":"drill_tail","kind":"search","name":"Grey gelding","x":34,"z":2},{"id":"drill_reeds","kind":"search","name":"Reed flags","x":-18,"z":-49},{"id":"drill_slip","kind":"search","name":"Skaters’ slip","x":-18,"z":-40},{"id":"drill_pear","kind":"search","name":"Split pear","x":-57,"z":3},{"id":"drill_den","kind":"search","name":"Old wolf den","x":-65,"z":4},{"id":"drill_north_gate","kind":"search","name":"North sally port","x":59,"z":-10},{"id":"drill_south_gate","kind":"search","name":"South sally port","x":68,"z":10},{"id":"drill_ravenglass","kind":"search","name":"Ravenglass toll arch","x":0,"z":36},{"id":"twin_west","kind":"search","name":"Slate tip","x":40,"z":-28},{"id":"twin_east","kind":"search","name":"Chalk tip","x":50,"z":-28}], "blocks":[],
   "patrols":[
     {"id":"plank_hound","kind":"wolf","name":"Boarding hound","x":1,"z":-36,"to_x":1,"to_z":-36,"level":20,"livery":"a05736","bonusHP":105,
      "opener":{"name":"Rake the planks","warning":"Step out of the hound’s path.","windup":2.4,"radius":2,"reach":3.6,"recovery":1.7}},
@@ -38,7 +41,7 @@
       "description":"Hit one foe for Crescent’s damage and generate twice its threat. No sweep.",
       "original":"Crescent",
       "quest":{
-        "id":"single_file","name":"One board wide","npc":"warden","level":20,"icon":"armor","to":"crossing","goal":2,"xp":85,"gold":32,
+        "id":"single_file","name":"One board wide","npc":"warden","level":20,"icon":"armor","to":"drill_plank","goal":2,"xp":85,"gold":32,
         "partyGuide":"Mill Warden · Elin’s shield drill",
         "description":"Elin • The ferryman’s got his gangplank across Pilgrim’s Crossing. Our lot tried to rush it yesterday. Three came back with hooks through their coats. The slinger’s hound will follow you anywhere. Bring it to the west bank first. Then get your shield up and walk that hook right back to its owner.",
         "objective":"Draw the hound west of the bridge midpoint. Use {skill} before the slinger joins, then defeat it.",
@@ -48,8 +51,8 @@
         "coda":"The gangplank is clear. Open Talents at camp to change how Crescent works in a full party."
       },
       "steps":[
-        {"id":"plank_hound","site":"crossing","hint":"Bring the hound west of the midpoint. Hit it with {skill} while the slinger stays out.","success":"Elin • That’s far enough. Finish the hound here.","retry":"Elin • Wait for the hound on the west bank. Cross early and they’ll have you between them."},
-        {"id":"plank_slinger","site":"slate_pass","hint":"Close on the hook slinger east of the bridge. Hit with {skill} while Bulwark holds, then defeat him.","success":"Elin • You’re inside his reach. Keep him there!","retry":"Elin • Raise Bulwark as you close, then strike while your shield is up."}
+        {"id":"plank_hound","site":"drill_plank","hint":"Stand at the west end. Wait for the hound to cross halfway, then use {skill} before the slinger joins.","success":"Elin • That’s far enough. Finish the hound here.","retry":"Elin • Stay on the west bank. Let the hound come past the middle of the plank before you strike."},
+        {"id":"plank_slinger","site":"drill_hook","hint":"Close on the hook slinger east of the bridge. Hit with {skill} while Bulwark holds, then defeat him.","success":"Elin • You’re inside his reach. Keep him there!","retry":"Elin • Raise Bulwark as you close, then strike while your shield is up."}
       ]
     },
     {

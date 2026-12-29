@@ -23,7 +23,20 @@ type drillStep struct {
 	Verge, Speed, Window           float64
 }
 
+type drillLesson struct {
+	Name     string `json:"name"`
+	Original string `json:"original"`
+	Effect   string `json:"effect"`
+	Level    int    `json:"level"`
+	Trainer  string `json:"trainer"`
+	Quest    string `json:"quest"`
+	ID       string `json:"id"`
+	Status   string `json:"status"`
+	Guide    string `json:"guide"`
+}
+
 type drillChoice struct {
+	Active   bool   `json:"active"`
 	Name     string `json:"name"`
 	Effect   string `json:"effect"`
 	Chosen   bool   `json:"chosen"`
@@ -272,12 +285,45 @@ func (f *fieldSession) drillDefeat(e *foeState) bool {
 	return true
 }
 
+func (f *fieldSession) masterLesson(id string) *drillLesson {
+	if f.drills == nil || !f.ExplicitOffers || f.heroLevel(id) < 15 || !f.unlocked(id) {
+		return nil
+	}
+	hero := f.hero(id)
+	d := f.drills[hero.ClassID]
+	if d == nil {
+		return nil
+	}
+	q := d.Quest
+	key := q.ID + "_" + id
+	if f.done(key) {
+		return nil
+	}
+	v := &drillLesson{Name: d.Name, Original: d.Original, Effect: d.Description, Level: q.Level, Trainer: f.place(q.NPC).Name, Quest: q.Name, ID: key}
+	switch {
+	case f.heroLevel(id) < q.Level:
+		v.Status, v.Guide = "locked", "Train with "+v.Trainer+" in Hearthvale."
+	case f.homelandID() != "" || f.Initiate != "":
+		v.Status, v.Guide = "locked", "Return to Hearthvale after the homeland story."
+	case id != f.Lineup[f.Leader]:
+		v.Status, v.Guide = "lead", "Take control of "+hero.Name+" for this lesson."
+	case f.Marks["accepted:"+key] == 0:
+		v.Status, v.Guide = "offered", "Speak to "+v.Trainer+" in Hearthvale."
+	case f.Marks["drill:"+key] >= q.Goal:
+		v.Status, v.Guide = "ready", "Return to "+v.Trainer+" in Hearthvale."
+	default:
+		v.Status, v.Guide = "active", fmt.Sprintf("Journal · %s · %d/%d", q.Name, f.Marks["drill:"+key], q.Goal)
+	}
+	return v
+}
+
 func (f *fieldSession) learnedDrill(id string) *drillChoice {
 	d, q := f.masterDrill(id)
 	if d == nil || !f.done(q.ID) {
 		return nil
 	}
 	v := &drillChoice{Name: d.Name, Effect: d.Description, Original: d.Original, Chosen: f.Marks[q.Event+":stance"] == 1}
+	v.Active = v.Chosen && f.signatures() && slices.Contains(f.Lineup[:f.Progress.Size], id)
 	if f.canSwap() && slices.Contains(f.Lineup[:f.Progress.Size], id) && !slices.Contains(f.Progress.HP[:f.Progress.Size], 0) {
 		v.Switch = fmt.Sprintf("mastery:%s:stance:%s:%d", id, d.Class, f.Marks[q.Event+":revision"])
 	}

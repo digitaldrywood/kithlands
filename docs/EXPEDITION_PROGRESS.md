@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Warden mastery · One board wide
+
+The private level 20 route now marks the west bank of Pilgrim’s Crossing instead of a fishing spot. Talents shows the trainer and progress for class drills, then whether the chosen stance is active or needs a full party. Inspected [offer, objective and both Keel strike states](proofs/expedition-plank-h3z1FBEa/lesson.webp). TestEarnedGangplank reached handoff and verified the switch after reload in 104.7 seconds solo over 144 m with 38% minimum health and 47.6 seconds over 152 m with Auto companions at 100%. Both earned 85 XP and 32 gold. The four Warden origins, twelve trio drills, lesson states and public cap boundary passed. The trio result leaves difficulty open.
+
 ## December 29 · Ranged spacing · avoid hostile shooters
 
 In 24 automated encounters, ranged companions took six steps deeper into the 1.8 m collision buffer around hostile shooters. Applying the same spacing rule to bow and melee enemies eliminated all six. Both founder journeys and TestBackline, TestTactics, TestCombatPosition, TestProtect and TestProfileTarget families passed with charge and ink cloud coverage. The 48-angle staggered blast test now copies a clean arena per angle and passed in under a second in three focused runs.

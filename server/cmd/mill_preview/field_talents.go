@@ -380,6 +380,7 @@ type talentBook struct {
 }
 type talentView struct {
 	TrainingHint    string             `json:"training_hint,omitempty"`
+	Drill           *drillLesson       `json:"drill,omitempty"`
 	Stance          *drillChoice       `json:"stance,omitempty"`
 	Conversion      *talentCampView    `json:"conversion,omitempty"`
 	ResetCost       int                `json:"reset_cost"`

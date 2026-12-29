@@ -121,6 +121,9 @@ func (f *fieldSession) masteryView(id string) masteryView {
 	if slices.Contains(f.Lineup[:f.Progress.Size], id) {
 		v.Talents = f.talentFrame(id)
 		v.Talents.Stance = f.learnedDrill(id)
+		if v.Talents.Stance == nil {
+			v.Talents.Drill = f.masterLesson(id)
+		}
 		if f.TalentPlan != nil {
 			f.TalentPlan.decorate(f, id, v.Talents)
 		}
