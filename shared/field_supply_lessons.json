@@ -26,9 +26,9 @@
   {
     "recipe": "bandage",
     "vendor": "market",
-    "training": "Learn First Aid at Bram’s Provisions and get a length of flax.",
-    "missing": "Buy flax from Bram or gather it if you know how.",
-    "use": "When hurt, use a flax bandage from Bags. Stay still and avoid damage for 6 seconds.",
+    "training": "Learn First Aid at Bram’s Provisions. Buy one flax or grow it at camp.",
+    "missing": "Buy one flax from Bram or plant and harvest flax in an empty garden bed.",
+    "use": "When hurt, use a flax bandage from Bags. Avoid hits and stand still for 6 seconds. Each hero can bandage once a minute.",
     "quest": {
       "id": "weavers_wrap",
       "name": "A strip of good linen",

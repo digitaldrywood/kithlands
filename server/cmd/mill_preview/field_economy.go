@@ -579,6 +579,11 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 					m.QuestSale = f.questSale(m, vendor, claims)
 				}
 			}
+			if m.Use == "Bandage" {
+				if hint := f.bandageHint(m.ID); hint != "" {
+					m.Description = hint + ". " + m.Description
+				}
+			}
 			v.Inventory = append(v.Inventory, m)
 		}
 		if price, ok := f.ask(market, m.ID); ok && v.Vendor {

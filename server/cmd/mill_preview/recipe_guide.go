@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
+	"math"
 	"slices"
 	"strings"
 )
@@ -321,13 +322,34 @@ func (f *fieldSession) craftBlockReason(r fieldRecipe, station string) string {
 	return strings.Join(hints, " ")
 }
 
+func (f *fieldSession) dressingCrop(id string) string {
+	crop := f.seed(id)
+	if crop.ID == "" || crop.Stock != "" || f.tradeLevel("Farming") < crop.Level {
+		return ""
+	}
+	soonest := ""
+	for plot, bed := range f.Beds {
+		if bed.ID == id && (soonest == "" || bed.Due < f.Beds[soonest].Due || bed.Due == f.Beds[soonest].Due && plot < soonest) {
+			soonest = plot
+		}
+	}
+	if soonest == "" {
+		return "Grow " + crop.Name + " in an empty bed"
+	}
+	name := f.place(soonest).Name
+	if remaining := f.Beds[soonest].Due - f.Elapsed; remaining > 0 {
+		return fmt.Sprintf("%s · %.0fs", name, math.Ceil(remaining))
+	}
+	return "Harvest · " + name
+}
+
 func (f *fieldSession) planRecipe(r fieldRecipe, sky skyReport) *recipePlan {
 	p := &recipePlan{ID: r.ID, Name: r.Name}
 	if r.pattern != nil && !r.Learned {
 		p.Lines = f.patternDirections(r.pattern, sky)
 		return p
 	}
-	var local, sample string
+	var local, sample, crop string
 	d := f.heritageStory()
 	for _, id := range slices.Sorted(maps.Keys(r.Needs)) {
 		if d.ID != "" && f.count(id) < r.Needs[id] {
@@ -337,6 +359,9 @@ func (f *fieldSession) planRecipe(r fieldRecipe, sky skyReport) *recipePlan {
 			}
 		}
 		if have := f.count(id); have < r.Needs[id] {
+			if crop == "" && d.ID == "" && r.Profession == "First Aid" {
+				crop = f.dressingCrop(id)
+			}
 			line := fmt.Sprintf("%s   %d/%d", f.material(id).Name, have, r.Needs[id])
 			if progress, next := f.harvestProgress(r, id); progress != "" {
 				line = fmt.Sprintf("%s %d/%d · %s", f.material(id).Name, have, r.Needs[id], progress)
@@ -355,6 +380,9 @@ func (f *fieldSession) planRecipe(r fieldRecipe, sky skyReport) *recipePlan {
 				p.Lines = append(p.Lines, quote)
 			} else if sample != "" {
 				p.Lines = append(p.Lines, sample)
+			}
+			if crop != "" && len(p.Lines) < 3 {
+				p.Lines = append(p.Lines, crop)
 			}
 		}
 		return p

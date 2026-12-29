@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · TR13 · First Aid in the field
+
+[The pin offers flax at Bram’s and a garden alternative](proofs/expedition-aid-kfBl0nma/firstaid.webp). Recently bandaged follows the patient through save and reload. On a solo handoff the founder spent 7 gold on flax and 3 on training, earned 11 gold and raised First Aid from 6 to 51. Two pulls left 61 of 119 HP. One honey wrap restored 54 HP, and a second bandage was refused without consuming it. The private route from level 15 to 20 took 1,380.2 simulated seconds including preparation and travel. Fifteen fights ended without a wipe.
+
 ## December 28 · W03 · The loose line
 
 [Folded wings warns the leader](proofs/expedition-salka-CMpI4rUl/snare.webp) to move even when protected. Guarding still absorbs damage, but the line costs 30 mana. All twelve equipped controls ran. The short-streamer damage leader fell to 36% health standing still and 78% while responding. The healer ended with 83.2 versus 100 mana. Both staged trios won, though the long-streamer party lost two allies and the short-streamer party dipped to 9%. Those tests are distinct from the equipped 19.8-second victory with no downs. This optional fight remains under review.

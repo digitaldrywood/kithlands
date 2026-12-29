@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+)
 
 // Packed food is a single company slot. Its satchel row is a projection, so
 // it cannot be counted twice, sold as a commodity or consumed by a recipe.
@@ -110,6 +113,24 @@ func (f *fieldSession) bandageRequirement(id string) int {
 	return 0
 }
 
+func (f *fieldSession) bandageSeconds(hero string) int {
+	return int(math.Ceil(f.Cooldowns["bandage:"+hero] - 1e-7))
+}
+
+func (f *fieldSession) bandageHint(id string) string {
+	required := f.bandageRequirement(id)
+	if required == 0 {
+		return ""
+	}
+	if skill := f.secondarySkill("First Aid"); skill < required {
+		return fmt.Sprintf("First Aid skill %d/%d", skill, required)
+	}
+	if left := f.bandageSeconds(f.Lineup[f.Leader]); left > 0 {
+		return fmt.Sprintf("Recently bandaged · %ds left", left)
+	}
+	return ""
+}
+
 func (f *fieldSession) startSupply(id string) {
 	if f.useAntitoxin(id) {
 		return
@@ -131,8 +152,8 @@ func (f *fieldSession) startSupply(id string) {
 		f.Progress.Message = fmt.Sprintf("%s requires First Aid %d.", m.Name, required)
 	case m.Use != "Bandage" && f.inBattle():
 		f.Progress.Message = "Finish the fight first."
-	case m.Use == "Bandage" && f.Cooldowns[key] > 0:
-		f.Progress.Message = fmt.Sprintf("Recently bandaged · %.0fs left", f.Cooldowns[key]+.49)
+	case m.Use == "Bandage" && f.bandageSeconds(f.Lineup[i]) > 0:
+		f.Progress.Message = f.bandageHint(id)
 	case m.Use == "Drink" && f.Mana[i] >= fieldMaxMana:
 		f.Progress.Message = "Mana is full."
 	case m.Use != "Drink" && f.Progress.HP[i] >= f.member(f.Progress, i).MaxHP && rule.Buff == "" && (rule.ManaPercent == 0 || f.Mana[i] >= fieldMaxMana):

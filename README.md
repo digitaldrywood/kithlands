@@ -232,6 +232,8 @@ Compare the horn with the model in [field_ornaments.gd](godot/field_ornaments.gd
 
 ## First Aid at the Sunspool hayloft
 
+Pin Flax bandage in Crafting to see who sells flax and where you can grow it. If you planted a crop, the pin shows when it’s ready. After you use a bandage, look for the Recently bandaged timer beside the treated hero’s portrait. You can still treat another party member while it counts down.
+
 In the private level 20 trial, learn Journeyman First Aid, bring Ollie back to Rue and ask Tess for A Long Night for Rue. Pack a padded honey wrap and a honey dressing. Finish both rounds to earn the Field Surgeon’s Manual. At skill 125, use K → Trades at a workbench to learn Expert. Outside the rescue and rounds, Rue will swap eight Cider Row apples for three jars of honey up to six times per company.
 
 ## Play a private level 20 copy

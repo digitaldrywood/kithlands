@@ -426,6 +426,27 @@ func TestProjectSuggestionKeepsReadyGear(t *testing.T) {
 	check("oreblade")
 }
 
+func TestRecipeBandageGarden(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.openSchool()
+	f.warp(f.place("plot").point)
+	f.setCount("flax", 0)
+	check := func(action, want string) {
+		t.Helper()
+		v := pulse(f, fieldCommand{Action: action})
+		if v.RecipePlan == nil || len(v.RecipePlan.Lines) != 3 || !strings.Contains(v.RecipePlan.Lines[1], f.place("market").Name) || !strings.Contains(v.RecipePlan.Lines[2], want) {
+			t.Fatal("missing garden route", v.RecipePlan)
+		}
+	}
+	check("recipe-pin:bandage", "Grow Flax")
+	check("seed:flax", f.place("plot").Name)
+	bed := f.Beds["plot"]
+	bed.Due = f.Elapsed
+	f.Beds["plot"] = bed
+	check("", "Harvest · "+f.place("plot").Name)
+}
+
 func TestRecipeFirstAidSkill(t *testing.T) {
 	f := fresh(t)
 	f.Foes = nil

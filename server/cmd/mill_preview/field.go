@@ -1258,6 +1258,9 @@ func (f *fieldSession) partyEffects(frame *fieldFrame) {
 			}
 			m.Effects = append(m.Effects, effect)
 		}
+		if remaining := f.bandageSeconds(id); remaining > 0 {
+			m.Effects = append(m.Effects, memberEffect{Name: "Recently bandaged", Icon: f.economy.Icons["First Aid"], Seconds: remaining, Harmful: true})
+		}
 		if m.Wound > 0 {
 			m.Effects = append(m.Effects, memberEffect{Name: fmt.Sprintf("Wound · Healing reduced by %d%%", m.HealLoss), Icon: "slash", Harmful: true, Seconds: int(math.Ceil(m.Wound))})
 		}

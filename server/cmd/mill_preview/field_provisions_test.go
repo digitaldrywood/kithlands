@@ -3,6 +3,7 @@ package main
 import (
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -183,6 +184,44 @@ func TestBandageTrainingAndSharedCooldown(t *testing.T) {
 	f.startSupply("bandage")
 	if f.count("bandage") != 1 || f.supply.Cast != "" {
 		t.Fatal("untrained hero used a bandage")
+	}
+}
+
+func TestBandageStatus(t *testing.T) {
+	f := marchingTrio(t)
+	f.Foes = nil
+	f.openSchool()
+	f.saveTraining("First Aid", tradeTraining{Skill: 1, Cap: 75})
+	f.give("bandage", 2)
+	f.give("honey_wrap", 1)
+	f.Progress.HP[0] = 1
+	f.startSupply("bandage")
+	f.advanceSupply(6)
+	f.Cooldowns["bandage:"+f.Lineup[0]] = 7.01
+	v := f.frame(false)
+	for slot, member := range v.Party {
+		shown := slices.ContainsFunc(member.Effects, func(effect memberEffect) bool {
+			return effect.Name == "Recently bandaged" && effect.Icon != "" && effect.Harmful && effect.Seconds == 8
+		})
+		if shown != (slot == 0) {
+			t.Fatal("wrong bandage timer", member.Effects)
+		}
+	}
+	for id, want := range map[string]string{"bandage": "Recently bandaged · 8s left", "honey_wrap": "First Aid skill 1/25"} {
+		if !slices.ContainsFunc(v.Inventory, func(item fieldItem) bool {
+			return item.ID == id && strings.Contains(item.Description, want)
+		}) {
+			t.Fatal("missing bag requirement", id, want)
+		}
+	}
+	f.startSupply("bandage")
+	if f.Progress.Message != "Recently bandaged · 8s left" {
+		t.Fatal("cooldown disagrees with bags", f.Progress.Message)
+	}
+	delete(f.Cooldowns, "bandage:"+f.Lineup[0])
+	v = f.frame(false)
+	if slices.ContainsFunc(v.Party[0].Effects, func(e memberEffect) bool { return e.Name == "Recently bandaged" }) || f.bandageHint("bandage") != "" {
+		t.Fatal("stale bandage timer")
 	}
 }
 
