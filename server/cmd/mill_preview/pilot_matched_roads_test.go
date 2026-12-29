@@ -28,7 +28,7 @@ func (j *roadJourney) record(c *campaign, r *roadRoles) {
 	e := c.pressure
 	b := &j.route
 	switch e.id {
-	case lightCaptain, coalClock, flockWolf, cinderback, pitchLarva, pitchStoker, sowBoss, choirKeeper, lampLeech, inletCaller, inletRunner, inletHound:
+	case canvasTorch, canvasDog, lightCaptain, coalClock, flockWolf, cinderback, pitchLarva, pitchStoker, sowBoss, choirKeeper, lampLeech, inletCaller, inletRunner, inletHound:
 		b = &j.optional
 	}
 	if b.count == 0 {
@@ -199,6 +199,9 @@ func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []strin
 	if road == "islands" {
 		pilotShoals(p, dir, side)
 		pilotLightship(p, dir, side)
+		if os.Getenv("KITHLANDS_MATCHED_CANVAS") == "1" && (f.Marks[canvasWon] != 1 || f.Marks[unloadAid] != f.Marks[shoalFirst]) {
+			p.fail("lost earned deckhand")
+		}
 	} else {
 		end = "coal_roof"
 		orchardPassage(p, dir, side, hold, true)

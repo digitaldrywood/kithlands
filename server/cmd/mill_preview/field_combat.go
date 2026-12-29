@@ -740,6 +740,10 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		f.clearInlet(e.ID)
 		return
 	}
+	if bit := canvasBit(e.ID); bit != 0 {
+		f.takeCanvas(bit)
+		return
+	}
 	if f.dropHelmGuard(e) {
 		return
 	}
@@ -1132,6 +1136,8 @@ func (f *fieldSession) encounterDormant(id string) bool {
 	return f.mintDormant(id) || f.lightshipDormant(id) || f.kiteDormant(id) || f.sowDormant(id) || f.collarDormant(id) || f.reedDormant(id) || f.roostDormant(id) || f.wellDormant(id)
 }
 
+const musterRadius = 10
+
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
 	if f.drills != nil && f.holdDrill(e) {
@@ -1261,7 +1267,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		f.signalAlarm(e)
 	}
 	if e.Muster != "" {
-		if f.anchor().dist(f.place(e.Muster).point) > 10 {
+		if f.anchor().dist(f.place(e.Muster).point) > musterRadius {
 			e.disengage()
 			return
 		}
@@ -2165,6 +2171,9 @@ func (f *fieldSession) fight(dt float64) {
 		if impact {
 			advanceUntilImpact()
 		}
+	}
+	if f.Marks[canvasBait] != 0 || f.Marks[canvasWatch] != 0 {
+		f.chaseFlag()
 	}
 	f.advanceHelmWatch()
 	if f.Marks[flashStage] > 0 {

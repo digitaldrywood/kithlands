@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -180,6 +181,9 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 				pierChoice(c, s.Site, fmt.Sprintf(":%d:%d:%d", n, k, c.f.Marks[shoalClicks]+c.f.Marks[shoalSignal]))
 			}
 			switch {
+			case i == 9 && n == 0 && os.Getenv("KITHLANDS_MATCHED_CANVAS") == "1" && c.roles != nil && c.roles.matched != nil:
+				c.visit(s.Site)
+				pilotCanvas(p, s.Site)
 			case i == 9 && n == 2 && c.f.Marks[provingRun] != 0:
 				pilotLaunch(p, nil)
 			case packet && i == 7 && n == 2:

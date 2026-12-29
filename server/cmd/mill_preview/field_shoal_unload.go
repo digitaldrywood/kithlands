@@ -46,6 +46,10 @@ func (f *fieldSession) unloadStep(n int, s riverStep) riverStep {
 	h := f.dockShift()
 	switch n {
 	case 0:
+		if f.Marks[canvasWon] > 0 {
+			s.Line += " " + f.secondToll.shoals.Canvas.Shift[f.shoalIndex(shoalFirst)]
+			return s
+		}
 		s.Line += " " + h.Offer
 		s.Choices = append(slices.Clip(s.Choices), h.Help)
 	case 2:

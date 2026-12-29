@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Draw the thieves out · #354
+
+The [signal mast](proofs/expedition-pursuit-9Ic93FP2/pursuit.webp) offers a safe crossing or a pursuit for sailcloth. The cloth protects one gauge overflow, then frees a deckhand. In TestEarnedPursuit the same mid-fight save survived active play at 50% minimum health in 12.5 simulated seconds. Companions alone wiped at 22.5 seconds. TestPursuitCover exercised retreat, defeat, prior saves, promised food, both cargoes and the edge of the defence area. Dodge guidance stays within the ten-metre limit. TestTacticsDodgeNearPatrol and TestTacticsHoldAndDodge passed. The voluntary fight tests control. Required route pressure remains under review.
+
 ## December 29 · One crate and two crews · #346
 
 The [bottle delivery and roof vote](proofs/expedition-bottles-6AWMjrvC/bottles.webp) determine who works before the rain and [what the wagon brings home](proofs/expedition-bottles-6AWMjrvC/parcel.webp). TestOrchardBottles checked both crews and roofs, including saves from before the decision. TestEarnedOrchardParcel checked earlier and current returns. A direct solo run from the Mint without Meadow jobs or Orr reached 20 on the roof at 13,713 XP after 1,335.9 simulated seconds and 13 fights. Minimum health was 16% with no downs. The browser showed all three decisions. This change adds consequences without extending that journey.

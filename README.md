@@ -24,6 +24,10 @@ At level 17, you can [work the rescue chair from shore](docs/proofs/expedition-c
 
 After choosing who gets the first water in Coal Orchard, visit the [Shift kitchen](docs/proofs/expedition-deliveries-UdMYNImG/deliveries.webp). Cerys will feed the crew at the pay drum, the warden’s board and the Choir hoist for 54 gold, or 45 gold and three spare trail rations. Pick Hearth loaf for armor or Salt pike for power at each stop. Each meal lasts 65 seconds. Finish an active meal before taking another.
 
+At the [east signal mast](docs/proofs/expedition-pursuit-9Ic93FP2/pursuit.webp), right the flag for a safe crossing or hang one spare ration to draw the thieves to the coast ferry. Stay within ten metres, interrupt the firebrand and dodge the dog. The recovered canvas protects the first load when the gauge fills and frees a deckhand later. Retreating costs the bait but leaves the ordinary crossing open.
+
+At the [Hanging Oven](docs/proofs/expedition-bottles-6AWMjrvC/bottles.webp), choose who gets the last crate. Yor needs drinking water for the pickers. Dessa needs lamp oil for the cage crew. Your roof choice later determines who can finish a shift before it rains. Collect the [crew’s parcel](docs/proofs/expedition-bottles-6AWMjrvC/parcel.webp) at the return wagon.
+
 At the [Twin Lanterns or the draught gauge](docs/proofs/expedition-crossings-FJFYj0rN/crossings.webp), decide how much trouble your crew can handle. At the lanterns, walk the crosswalk to separate the guards, flash the signal to fight both, or spend a trail ration to keep the mastiff away until the slinger falls. At the Orchard gauge, work the bellows alone or whistle for three waves. Stay within ten metres. If you spend a water before the first wave, the crew gets a rinse on the last one.
 
 At the Keel Cradle, a trained first aider can [bind the deckhand’s hands](docs/proofs/expedition-deckhand-wPWoZvSK/deckhand.webp) with one flax bandage. At the flood bell, signal him to draw the Hull splitter away for 24 seconds. You still have to deal with the false pilot. To save the bandage, watch for the patrol to turn back.

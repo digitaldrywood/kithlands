@@ -85,7 +85,11 @@ func (f *fieldSession) launchStep() riverStep {
 		if f.Marks[provingRun] == provingBack {
 			return f.secondToll.shoals.Launch.Recover
 		}
-		return cargo.Board
+		s := cargo.Board
+		if f.Marks[canvasWon] > 0 && f.Marks[canvasSpent] == 0 {
+			s.Line += " " + f.secondToll.shoals.Canvas.Board
+		}
+		return s
 	case f.Marks[provingRun] == provingBack:
 		return f.secondToll.shoals.Launch.Return
 	case f.Marks[provingCover] != 0:
@@ -142,6 +146,13 @@ func (f *fieldSession) launchMotion(a, b point) {
 			}
 		}
 		f.Marks[provingHeading] = h
+	}
+	if risk >= 10000 && f.Marks[canvasWon] > 0 && f.Marks[canvasSpent] == 0 {
+		f.Marks[canvasSpent] = 1
+		delete(f.Marks, provingRisk)
+		f.Progress.Message = f.secondToll.shoals.Canvas.Frayed
+		f.dirty = true
+		return
 	}
 	if risk != f.Marks[provingRisk] {
 		f.Marks[provingRisk] = min(10000, risk)

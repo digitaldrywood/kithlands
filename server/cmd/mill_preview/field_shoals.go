@@ -56,6 +56,7 @@ type tidalShoals struct {
 		Offer, Found, Result []string
 		Back, Inspect        string
 	}
+	Canvas  canvasPursuit
 	Launch  provingCourse
 	Relief  reefRelief
 	Brake   rescueBrake
@@ -288,6 +289,9 @@ func (f *fieldSession) checkShoals() error {
 		return err
 	}
 	if err := f.checkSupperRun(); err != nil {
+		return err
+	}
+	if err := f.checkCanvas(); err != nil {
 		return err
 	}
 	if err := f.checkLaunch(); err != nil {
@@ -543,6 +547,7 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 		if n == 2 && f.Marks[provingRun] > 0 {
 			return f.launchStep()
 		}
+		s = f.canvasStep(n, s)
 	case 11:
 		if f.Marks[shoalFirst] == 2 {
 			s = j.Reverse[n]
@@ -649,7 +654,9 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 		if i == 11 {
 			q.Description += " " + d.Lightship.Pay[f.shoalIndex(shoalFirst)]
 			if f.progress(q) == 0 {
-				if f.Marks[provingReceipt] > 0 {
+				if f.Marks[canvasWon] > 0 {
+					q.Description += " " + d.Canvas.Shift[f.shoalIndex(shoalFirst)]
+				} else if f.Marks[provingReceipt] > 0 {
 					q.Description += " " + f.provingCargo().Dock[f.shoalIndex(provingReceipt)]
 				} else {
 					q.Description += " " + f.dockShift().Lead
@@ -887,6 +894,10 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 	if i >= 0 {
 		s := f.shoalStep(i, n)
 		c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
+		if i == 9 && n == 0 && !f.spareBait() {
+			s.Choices = s.Choices[:1]
+			c.Clue += " " + d.Canvas.Need
+		}
 		if i == 3 && n == 0 {
 			c.Question = d.Crossing.Choice
 		}
@@ -1198,7 +1209,15 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		delete(f.Marks, chairSpan)
 	case i == 8 && n == 2 && f.inquiryTurn(k):
 		return
+	case i == 9 && n == 0 && k == 1:
+		if !f.near(f.place(site)) || f.inBattle() || !f.spareBait() || !f.take(d.Canvas.Item, 1) {
+			return
+		}
+		f.Marks[canvasBait] = 1
 	case i == 9 && n == 1:
+		if f.Marks[canvasBait] != 0 || f.Marks[canvasWatch] != 0 {
+			return
+		}
 		f.Marks[shoalFirst] = k + 1
 		f.Marks[provingRun] = provingOut
 	case i == 9 && n == 2 && f.Marks[provingRun] != 0:
@@ -1206,6 +1225,8 @@ func (f *fieldSession) shoalReply(site, verb string) {
 			f.launchTurn(site)
 		}
 		return
+	case i == 11 && n == 0 && f.Marks[canvasWon] > 0:
+		f.Marks[unloadAid] = 1 + f.shoalIndex(shoalFirst)
 	case i == 11 && n == 0 && k == 1:
 		f.Marks[unloadStage] = 1
 		if f.Marks[provingReceipt] == 1 {

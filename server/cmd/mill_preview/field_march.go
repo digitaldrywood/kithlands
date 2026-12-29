@@ -545,6 +545,10 @@ func (f *fieldSession) dodgeExit(deadline float64) *point {
 			}
 		}
 	}
+	var muster point
+	if first.Muster != "" {
+		muster = f.place(first.Muster).point
+	}
 	idle := f.detourPatrols(at, budget)
 	best, cost := at, math.Inf(1)
 bearings:
@@ -566,6 +570,9 @@ bearings:
 			}
 		}
 		end := at.add(direction.mul(distance))
+		if first.Muster != "" && end.dist(muster) > musterRadius {
+			continue
+		}
 		score := distance + .02*float64(min(k, 24-k))
 		if preferExit {
 			score += 2 * max(0, end.dist(exit)-at.dist(exit))
