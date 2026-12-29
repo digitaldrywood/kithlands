@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · H05 · name the overweight basket
+
+The marker used to answer Sen’s question after the third weighing. Compare all three [scale readings](proofs/expedition-scales-K3xXwB4G/scales.webp) at any basket. The marker stays in the middle until you name the overloaded freight. An incorrect guess keeps the evidence on screen and leaves every seal intact. Verified saved deductions, stale replies and one payout in TestRoostReturn. Four fresh founders finished the weighing in 28.4–32.9 simulated seconds. TestRoostEarly, TestRoostExchange, TestLiftPilot, TestPilotJourney, data validation and balance checks passed. Inspected the comparison on Chrome 27089.
+
 ## December 29 · H02 · hear the shell again
 
 An ochre, red or blue shell keeps its sound label after the first tap. Recheck it without duplicating progress and use the landmark for the next shell. [Inspected rechecking and wrapping](proofs/expedition-recheck-ZxtVLjpr/shells.webp) on Chrome 27088. TestAshNurseryEarly passed all four fresh classes through the first three quests. Paths, party, puzzle, cradle, data and balance checks passed. Simulated times to the wall ranged from 214.6 to 235.2 seconds with zero downs.

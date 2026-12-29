@@ -17,7 +17,7 @@ type roostBasket struct {
 }
 type roostDef struct {
 	Home                                                 string `json:"cliff_market"`
-	Host, Profession, Light, Late, Wrong                 string
+	Host, Profession, Light, Late, Wrong, Compare, Hint  string
 	Window                                               int
 	Baskets                                              []roostBasket
 	Quests                                               []homelandJob
@@ -52,7 +52,7 @@ func (f *fieldSession) initRoost(dir string) error {
 		return err
 	}
 	ok := func(id string) bool { return strings.HasPrefix(id, "roost_") && f.place(id).Kind == "roost" }
-	if f.story(d.Home).ID == "" || !ok(d.Host) || d.Profession == "" || len(d.Quests) != 3 || len(d.Baskets) != 3 || len(d.Clappers) != 2 || d.Window < 6 || d.Light == "" || d.Late == "" || d.Wrong == "" || !d.Ballast.valid() || d.Stall.Site != d.Bait.Site || d.Stall.Item == "" || d.Stall.Line == "" {
+	if f.story(d.Home).ID == "" || !ok(d.Host) || d.Profession == "" || len(d.Quests) != 3 || len(d.Baskets) != 3 || len(d.Clappers) != 2 || d.Window < 6 || d.Compare == "" || d.Hint == "" || d.Light == "" || d.Late == "" || d.Wrong == "" || !d.Ballast.valid() || d.Stall.Site != d.Bait.Site || d.Stall.Item == "" || d.Stall.Line == "" {
 		return fmt.Errorf("invalid cliff market %q", d.Home)
 	}
 	seen := map[string]bool{d.Host: true}
@@ -149,6 +149,18 @@ func (f *fieldSession) roostScale(v roostView, requested string) jobStep {
 				return jobStep{}
 			}
 		}
+		if f.Marks["roost_identified"] == 0 {
+			if requested == "" {
+				i = len(d.Baskets) / 2
+			}
+			m := jobStep{mode: "compare", index: i}
+			m.Site, m.Task, m.Hint = d.Baskets[i].Site, d.Compare, d.Hint
+			m.Line, m.Correct = f.roostNotes(&d.Quests[0]), f.roostIndex()
+			for _, b := range d.Baskets {
+				m.Choices = append(m.Choices, b.Label)
+			}
+			return m
+		}
 		m := jobStep{jobPrompt: d.Ballast, mode: "open", index: i}
 		m.Site = d.Baskets[i].Site
 		if i != f.roostIndex() {
@@ -230,7 +242,7 @@ func (f *fieldSession) roostDetail(row *journalEntry, m jobStep) {
 	switch m.mode {
 	case "weigh":
 		row.Progress = fmt.Sprintf("%d / 3 baskets", bits.OnesCount(uint(f.Marks["roost_weighed"])))
-	case "open":
+	case "compare", "open":
 		row.Progress = "Weighed"
 	case "ring", "hang":
 		row.Progress = fmt.Sprintf("%d / 2 martens", m.index)
@@ -242,6 +254,8 @@ func (f *fieldSession) advanceRoost(m jobStep, _ int) string {
 	case "weigh":
 		f.questItem("roost_weighed", 1<<m.index)
 		return f.roostReading(m.index) + " · "
+	case "compare":
+		f.questItem("roost_identified", 1)
 	case "open":
 		f.questItem("roost_ballast", 1)
 	case "sight":

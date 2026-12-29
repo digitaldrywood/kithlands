@@ -75,6 +75,21 @@ func TestRoostReturn(t *testing.T) {
 	}
 	answer("fish", (heavy+2)%3)
 	answer("wool", (heavy+1)%3)
+	check := f.roostJobs().row(&f.roost.Quests[0])
+	if check.Action != "use:roost_wool" || check.Objective != f.roost.Compare {
+		t.Fatal("expected a neutral comparison point", check)
+	}
+	oldGuess := answer("oats", (heavy+1)%3)
+	if card := f.conversation(); card == nil || card.Question != f.roost.Hint || !strings.Contains(card.Clue, f.roostReading(heavy)) || f.Marks["roost_identified"] != 0 {
+		t.Fatal("a wrong accusation lost the readings or opened a seal", card)
+	}
+	answer("fish", heavy)
+	f = reloadOrders(t, f)
+	useSite(labels[heavy])
+	f.reply(oldGuess)
+	if f.roostState().Opened != "" || f.Marks["roost_identified"] != 1 {
+		t.Fatal("lost the deduction or accepted an old answer")
+	}
 	useSite(labels[(heavy+1)%3])
 	if card := f.conversation(); card == nil || len(card.Replies) != 0 || f.roostState().Opened != "" {
 		t.Fatal("broke a light basket seal")

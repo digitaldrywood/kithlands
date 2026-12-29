@@ -40,6 +40,8 @@
      "goal":"Prepare a decoy at the fish stall on the east end of the market. Hang it between the two clappers. Ring the clapper on the side each marten approaches from. Return to the stall to fit the latch and show Sen what you found.",
      "finish":"Fresh teeth marks on an old split. The martens found an easy supper after someone pried the lid apart. I’ll open the stall. Tomorrow I want a look at the clerk’s freight book."}
   ],
+  "compare":"Compare the readings at any basket. Which load weighs more than its manifest?",
+  "hint":"Leave the matching seals alone. Look for the scale that reads three pounds high.",
   "ballast":{"line":"You slide a finger under the cord and lift the lid. Three grooved stones lie under a scrap of sailcloth. One has a strand of black rope caught in it.","task":"Open the overweight basket","choices":["Carry the grooved stones to Sen"]},
   "light":"The beam stood level at the declared weight. Leave that seal intact and check your recorded weights.",
   "glass":{"site":"roost_glass","task":"Focus the fixed spyglass southwest of the stalls","line":"The glass is sharp enough to show every strand. A brass hook moves with the basket. Beneath it a black hook stays put as the rope passes through.","choices":["Follow the brass hook","Watch the fixed black hook"],"correct":1,"hint":"The brass hook belongs to the moving basket. Look for a snag that stays still."},

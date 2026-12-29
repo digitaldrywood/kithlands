@@ -54,6 +54,12 @@ func pilotRoostRoute(c *campaign, early bool) {
 			heavy = strings.ToLower(site)
 		}
 	}
+	comparison := p.open(baskets[len(baskets)-1])
+	pick := slices.IndexFunc(comparison.Replies, func(r answer) bool { return strings.EqualFold(r.Label, heavy) })
+	if pick < 0 || !strings.Contains(comparison.Clue, "manifest") {
+		c.fail("missing scale comparison")
+	}
+	c.turn("reply:" + comparison.Replies[pick].ID)
 	if heavy == "" || p.row("roost_stones").Action != "use:roost_"+heavy {
 		c.fail("ledger and recorded weights disagree")
 	}
