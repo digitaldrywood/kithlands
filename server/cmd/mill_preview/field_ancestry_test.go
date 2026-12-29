@@ -22,6 +22,7 @@ func TestHeritageCounter(t *testing.T) {
 	for _, hero := range []string{"brin", "fenn", "kest", "sol", "vara", "alden", "mira", "rook", "oren"} {
 		t.Run(hero, func(t *testing.T) {
 			f, e := heritageWarning(t, hero)
+			f.Cooldowns["spark"] = 8
 			s := f.ancestralAbility()
 			check := func(want string) {
 				t.Helper()
@@ -92,6 +93,30 @@ func TestHeritageCounter(t *testing.T) {
 				t.Fatal("suggested response failed", s.ID, e.Remaining, f.Shield)
 			}
 		})
+	}
+}
+
+func TestVaraCounterBesideBystander(t *testing.T) {
+	f, e := heritageWarning(t, "vara")
+	idle := *e
+	idle.ID, idle.Chasing = "bystander", false
+	idle.endWindup()
+	f.Foes = append(f.Foes, idle)
+	counter := ""
+	for _, skill := range f.frame(false).Skills {
+		if skill.Counter {
+			counter += skill.ID
+		}
+	}
+	if counter != "spark" {
+		t.Fatal("expected only Cold Snap", counter)
+	}
+	f.cast(counter)
+	if f.CastID == counter {
+		f.finishCast()
+	}
+	if liveBlast(&f.Foes[0]) || f.Foes[0].Stun <= 0 || f.Foes[1].HP != idle.HP || f.Foes[1].Chasing {
+		t.Fatal("Cold Snap failed to isolate the caster")
 	}
 }
 
