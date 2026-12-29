@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Give the rudder crew a reason to spread
+
+[The same cast](proofs/expedition-rudder-ofql0euI/rudder.webp) cost a clustered crew 20 mana each and triggered Tar wave. Calling Spread during the windup avoided the shared drain and second strike. Oil siphon remains interruptible. In the preset journey this encounter went from zero damage to 53 HP healed across three casts. Configured companions took 3 damage with Daze and two dodges. Both scripted journeys reached the end without a down. TestEarnedRudderBloom and TestRudderBloomSpread passed in the combined build.
+
 ## December 29 · Put gear gains on the loot receipt
 
 The [Springtide seal pickup](proofs/expedition-seal-kWvb7qt6/seal.webp) showed +1 Power and +1% Haste. View selected the seal in Bags and Equip Dara saved it on the founder. The receipt shares the Bags formatter and only uses the spare line when gains fit and there are no losses. Six Godot checks passed. The cargo crate visible at the pickup still needs a placement fix.
