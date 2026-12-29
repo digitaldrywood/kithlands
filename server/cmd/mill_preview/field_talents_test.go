@@ -688,6 +688,22 @@ func TestTalentHealthAndBossEffects(t *testing.T) {
 	if f.attackImpact(foe, 0, 100, "attack") != 105 {
 		t.Fatal("named boss did not trigger slayer")
 	}
+	f.Progress.HP[0] = hp
+	for _, test := range []struct {
+		id   string
+		want int
+	}{{mintWarden, 103}, {soundTax, 103}, {surveyGuardian, 103}, {saltRunner, 100}, {mintSeizer, 100}, {"mint_cutlet", 100}} {
+		f.revivePatrol(test.id)
+		target := f.foe(test.id)
+		if target == nil {
+			t.Fatal("missing patrol", test.id)
+		}
+		forecast := f.strikeAmount(target, 0, 100, "attack", false)
+		actual := f.attackImpact(target, 0, 100, "attack")
+		if forecast != test.want || actual != test.want {
+			t.Fatalf("%s slayer forecast %d, dealt %d, want %d", test.id, forecast, actual, test.want)
+		}
+	}
 }
 
 func TestTalentSignatureBonuses(t *testing.T) {
