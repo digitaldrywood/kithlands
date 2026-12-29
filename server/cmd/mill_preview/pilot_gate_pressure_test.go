@@ -117,19 +117,10 @@ func (b *journeyBudget) observe(c *campaign, v fieldFrame, action string) {
 	}
 }
 
-func mealStock(f *fieldSession) int {
-	total := 0
-	for _, item := range f.economy.Materials {
-		if item.Use == "Eat" {
-			total += f.count(item.ID)
-		}
-	}
-	return total
-}
-
 func (b *journeyBudget) log(c *campaign) {
 	f := c.f
-	c.t.Logf("Journey L%d %.1fs XP=%d gold=%d earned=%d spent=%d purchased=%d sold=%d rests=%d restored=%dHP/%dMana used(food/water/aid)=%d/%d/%d stock(food/water/aid/potions)=%d/%d/%d/%d downs=%d wipes=%d spending %s", b.level, f.Elapsed, f.Progress.XP, f.Gold, c.wear.earned, c.wear.spent, c.wear.bought, c.wear.sold, b.rests, b.hp, b.mana, b.food, b.water, b.aid, mealStock(f), f.count("water"), f.count("bandage"), f.count("potion"), c.downs, c.wipes, c.wear.spendDetail())
+	food, water := f.recoveryStock()
+	c.t.Logf("Journey L%d %.1fs XP=%d gold=%d earned=%d spent=%d purchased=%d sold=%d rests=%d restored=%dHP/%dMana used(food/water/aid)=%d/%d/%d stock(food/water/aid/potions)=%d/%d/%d/%d downs=%d wipes=%d spending %s", b.level, f.Elapsed, f.Progress.XP, f.Gold, c.wear.earned, c.wear.spent, c.wear.bought, c.wear.sold, b.rests, b.hp, b.mana, b.food, b.water, b.aid, food, water, f.count("bandage"), f.count("potion"), c.downs, c.wipes, c.wear.spendDetail())
 	b.journeyRecovery.log(c.t)
 }
 
@@ -179,5 +170,20 @@ func TestJourneyRecovery(t *testing.T) {
 	r.observe(a, b, false, false)
 	if r.moving != (recoveryWindow{1, 1, 1}) || r.wait != (recoveryWindow{1, 3, 5}) || r.stationary != (recoveryWindow{1, 0, 2}) || r.supplies != (recoveryWindow{1, 1, 1}) || r.combat != (recoveryWindow{2, 1, 1}) || r.camp != (recoveryWindow{1, 9, 16}) || r.transition != (recoveryWindow{1, 0, 0}) {
 		t.Fatalf("misattributed gains %+v", r)
+	}
+}
+
+func TestPackedMealFallback(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[14] - f.Progress.XP)
+	f.setCount("ration", 0)
+	f.give("brook_skewer", 1)
+	f.give("midsummer_pike", 1)
+	f.Progress.HP[0] = 20
+	c := &campaign{t: t, f: f, v: f.frame(false), budget: &journeyBudget{level: 15}, provisioned: true, low: 100}
+	c.catchBreath()
+	if f.count("brook_skewer") != 0 || f.count("midsummer_pike") != 1 || c.budget.food != 1 || c.budget.mealsSpent != 1 || f.Progress.HP[0] <= 20 {
+		t.Fatal("expected one ordinary meal and the festival fish saved", f.Goods, f.Progress.HP, c.v.Message)
 	}
 }

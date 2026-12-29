@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Recover before leaving the cage · #346
+
+A provisioned solo pilot with no rations kept walking at 61 of 131 health while carrying a brook skewer. At level 15 and above the pilot can now choose an available ordinary cooked meal, leaving buff food for an explicit decision. TestPackedMealFallback and TestMatchedPartySupplies passed. Both solo TestMatchedMintRoads routes passed through reload. This changes test decisions only.
+
 ## December 29 · Orders from the field · #346
 
 The [ropes and winch](proofs/expedition-signals-mflVWczu/signals.webp) allow a local turn-in and separate choice to call the next job. TestSignalBoundaries and all eight TestEarnedWorkSignal comparisons passed with no downs. In the Orchard, the trio walked 184 m instead of 332 m and dropped to 40% instead of 85%. The injured solo recovered with a meal and pulled north. At the winch the southern approach took solo 69.4 seconds without the alarm and 87.2 with it. The signal saves walking, but the second enemy can cost more time. The starboard branch skips this offer. Verified both warnings in browser, plus data validation, balance simulation and native headless creation and reload.

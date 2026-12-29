@@ -100,8 +100,17 @@ func (p *homelandPilot) recover() {
 	if len(c.v.Party) != 1 {
 		return
 	}
-	for _, item := range []string{"ration", "water"} {
-		if item == "ration" && c.v.Party[0].HP*5 >= c.v.Party[0].MaxHP*4 || item == "water" && c.f.Mana[0] >= 70 || c.f.count(item) == 0 {
+	meal := "ration"
+	if c.provisioned && c.v.Level >= 15 && c.f.count(meal) == 0 {
+		for _, item := range c.v.Inventory {
+			if item.Use == "Eat" && item.UseBlock == "" && item.Quantity > 0 && c.f.rules.Supplies[item.ID].Buff == "" {
+				meal = item.ID
+				break
+			}
+		}
+	}
+	for _, item := range []string{meal, "water"} {
+		if item == meal && c.v.Party[0].HP*5 >= c.v.Party[0].MaxHP*4 || item == "water" && c.f.Mana[0] >= 70 || c.f.count(item) == 0 {
 			continue
 		}
 		c.tick("consume:" + item)
