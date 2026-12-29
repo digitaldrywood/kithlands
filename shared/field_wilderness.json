@@ -659,6 +659,8 @@
       "wild": true,
       "district": "grove"
     },
+    {"id":"rowan_fawn","name":"Fawn trail","x":-47,"z":255,"w":28,"d":4,"kind":"road","wild":true,"district":"grove"},
+    {"id":"rowan_alders","name":"Two alders","x":-59,"z":248,"w":4,"d":16,"kind":"road","wild":true,"district":"grove"},
     {
       "id": "rowan_climb",
       "name": "Waxpress Hill steps",
@@ -1884,6 +1886,7 @@
     },
     {
       "id": "rowan_pack2",
+      "group": "west_hive",
       "kind": "goblin",
       "level": 4,
       "x": -48.5,
@@ -2037,6 +2040,19 @@
       "z": 400,
       "to_x": -78,
       "to_z": 400
+    },
+    {
+      "id": "western_lookout",
+      "name": "Honey thief",
+      "group": "west_hive",
+      "assistRange": 11,
+      "kind": "bat",
+      "level": 4,
+      "x": -46.5,
+      "z": 239,
+      "to_x": -47,
+      "to_z": 239,
+      "opener": {"name":"Wax drop","warning":"Spread out and step clear before the wax bursts.","reach":7,"windup":2.3,"radius":3,"impact":3,"crowdPower":4,"recovery":1.5}
     }
   ],
   "regions": [

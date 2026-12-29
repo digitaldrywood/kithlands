@@ -162,3 +162,28 @@ func TestHindHunter(t *testing.T) {
 		t.Fatal("hunter shortcut failed")
 	}
 }
+
+func TestHindHiveCrossing(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[3] - f.Progress.XP)
+	f.rest(&f.Progress)
+	f.warp(f.place("hind_counter").point)
+	wire, horn := f.place(hindPrefix+"wire"), f.place(hindPrefix+"horn")
+	south := point{X: wire.X, Z: 255}
+	for _, target := range []point{south, wire.point, south, {X: horn.X, Z: south.Z}, horn.point} {
+		pulse(f, fieldCommand{Go: true, point: target})
+		waitFor(t, f, func() bool { return f.inBattle() || f.anchor().dist(target) < .5 })
+		if f.inBattle() {
+			t.Fatal("south path pulled a patrol", f.anchor(), f.Target)
+		}
+	}
+	pulse(f, fieldCommand{Go: true, point: wire.point})
+	waitFor(t, f, func() bool {
+		return f.foe("rowan_pack2").Chasing && f.foe("western_lookout").Cast == "Wax drop"
+	})
+	lookout := f.foe("western_lookout")
+	if lookout.Level != 4 || lookout.Remaining < 2 || lookout.Radius != 3 {
+		t.Fatal("missing warning window", lookout.fieldEnemy)
+	}
+}

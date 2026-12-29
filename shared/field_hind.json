@@ -40,12 +40,12 @@
     },
     {
       "quest":{"id":"hind_net","name":"Red wool on the knot","icon":"quest","level":4,"xp":27,"gold":5,
-        "description":"Leora • That cry is coming from the west road. Look beyond the raiders for a net caught between two alders. The ferrymen tie red wool to the quick release on their bow nets. Pull a black cord and you’ll cinch the whole thing shut.",
+        "description":"Leora • Hear that cry? There’s a net strung between two alders on the west road. One of the raiders has a bat that drops hot wax. Cut south of the hives both ways if you want to slip past. The ferrymen tie red wool to the quick release on their bow nets. Pull a black cord and you’ll cinch the whole thing shut.",
         "returnNote":"Tell Leora in southwest Hind’s Rest who set the net.",
         "readyLine":"My own initials. I stitched those nets. We took twelve deer off a flooded field last winter. They’d have drowned without the Tern. What’s left of my net nearly cost us one today.",
         "benefit":"Free the twelfth deer and get the herd moving."},
       "steps":[
-        {"site":"toll_pier_hind_wire","task":"Free the fawn west of the hive raiders.","line":"The fawn kicks as the net tightens. A red thread hangs off the upper knot. Black cords run under the fawn’s belly.","choices":["Pull a black cord","Release the upper knot"],"correct":1,"retry":"The black cords draw tight. Let go. Reach for the red wool."},
+        {"site":"toll_pier_hind_wire","task":"Free the fawn west of the hives. Safer path south.","line":"The fawn kicks as the net tightens. A red thread hangs off the upper knot. Black cords run under the fawn’s belly.","choices":["Pull a black cord","Release the upper knot"],"correct":1,"retry":"The black cords draw tight. Let go. Reach for the red wool."},
         {"site":"toll_pier_hind_horn","task":"Compare the tag with the low horn to the east.","line":"The brass tag on the net bears the same letters as the horn. L. H., Hind’s Rest. Leora’s mark.","choices":["Take the tag to Leora"]}
       ]
     },
