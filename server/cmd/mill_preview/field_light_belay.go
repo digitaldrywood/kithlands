@@ -1,0 +1,189 @@
+package main
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
+
+const (
+	belayFirst = "tidal:spare"
+	belayPhase = "tidal:belay"
+	belayRetry = "tidal:slipped"
+)
+
+type spareLine struct {
+	Guard, Warning, Manual, Result string
+	Stages                         [3]riverStep
+}
+
+type lightBelay struct {
+	Lead, Reset, Retie string
+	Set                [2]string
+	Lines              [2]spareLine
+}
+
+type belayView struct {
+	Side  int `json:"side"`
+	Phase int `json:"phase"`
+}
+
+func (d *lightBelay) check(f *fieldSession) error {
+	if d.Lead == "" || d.Reset == "" || d.Retie == "" || d.Lines[0].Guard == d.Lines[1].Guard {
+		return fmt.Errorf("invalid winch")
+	}
+	seen := map[string]bool{}
+	for i, l := range d.Lines {
+		if slices.Contains([]string{d.Set[i], l.Warning, l.Manual, l.Result}, "") || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == l.Guard && f.shoalIsland(p.point) == 4 }) {
+			return fmt.Errorf("missing rig guard %s", l.Guard)
+		}
+		for _, s := range l.Stages {
+			a := f.place(s.Site)
+			if seen[s.Site] || a.Kind != "toll" || !strings.HasPrefix(s.Site, shoalPrefix) || f.shoalIsland(a.point) != 4 || s.Line == "" || s.Task == "" || s.Retry == "" || len(s.Choices) != 2 || s.Correct < 0 || s.Correct > 1 || slices.Contains(s.Choices, "") {
+				return fmt.Errorf("invalid belay post %s", s.Site)
+			}
+			seen[s.Site] = true
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) belayMark(key string) int {
+	limit := 2
+	if key == belayRetry {
+		limit = 3
+	}
+	if n := f.Marks[key]; n >= 0 && n <= limit {
+		return n
+	}
+	return 0
+}
+
+func (f *fieldSession) slackRig() {
+	delete(f.Marks, lightPort)
+	delete(f.Marks, lightStarboard)
+	delete(f.Marks, belayFirst)
+	f.Progress.Message = f.secondToll.shoals.Lightship.Belay.Retie
+	f.dirty = true
+}
+
+func rigIndex(i, n int) int {
+	if i == 13 && n == 1 {
+		return 1
+	}
+	if i == 14 && n == 0 {
+		return 0
+	}
+	return -1
+}
+
+func (f *fieldSession) clearRigGuard(id string) {
+	for _, l := range f.secondToll.shoals.Lightship.Belay.Lines {
+		if l.Guard == id {
+			f.Marks["rig:clear:"+id] = 1
+		}
+	}
+}
+
+func (f *fieldSession) rigGuard(i, n int) *spareLine {
+	k := rigIndex(i, n)
+	if k < 0 || f.belayMark(belayFirst) == 0 {
+		return nil
+	}
+	l := &f.secondToll.shoals.Lightship.Belay.Lines[k]
+	if f.Marks["rig:clear:"+l.Guard] != 0 {
+		return nil
+	}
+	for j := range f.Foes {
+		if f.Foes[j].ID == l.Guard && f.Foes[j].HP <= 0 {
+			return nil
+		}
+	}
+	return l
+}
+
+func (f *fieldSession) rigObjective(i, n int, q *questDef) {
+	k := rigIndex(i, n)
+	if k < 0 || f.belayMark(belayFirst) == 0 {
+		return
+	}
+	if f.belayMark(belayFirst) == k+1 {
+		l := &f.secondToll.shoals.Lightship.Belay.Lines[k]
+		s := l.Stages[f.belayMark(belayPhase)]
+		q.To, q.Objective = s.Site, s.Task+" "+l.Manual
+	} else if l := f.rigGuard(i, n); l != nil {
+		q.Objective = l.Warning
+	}
+}
+
+func (f *fieldSession) activeBelay() (*spareLine, *questDef) {
+	side := f.belayMark(belayFirst)
+	if side < 1 || side > 2 || !f.done("shoal_rig") || len(f.secondToll.shoals.Jobs) < 15 {
+		return nil, nil
+	}
+	d := &f.secondToll.shoals
+	i := 15 - side
+	q := &d.Jobs[i].Quest
+	if f.Marks["accepted:"+q.ID] == 0 || f.done(q.ID) || rigIndex(i, f.progress(*q)) != side-1 {
+		return nil, nil
+	}
+	return &d.Lightship.Belay.Lines[side-1], q
+}
+
+func (f *fieldSession) belayView() *belayView {
+	if f.belayMark(belayFirst) == 0 || f.shoalIsland(f.anchor()) != 4 {
+		return nil
+	}
+	if l, _ := f.activeBelay(); l == nil {
+		return nil
+	}
+	return &belayView{Side: f.belayMark(belayFirst), Phase: f.belayMark(belayPhase)}
+}
+
+func (f *fieldSession) belayCard(id string, c *councilCard, add func(string, string)) bool {
+	l, q := f.activeBelay()
+	if l == nil {
+		return false
+	}
+	n := f.belayMark(belayPhase)
+	s := l.Stages[n]
+	if s.Site != id {
+		return false
+	}
+	c.Quest, c.Question, c.Clue = q.Name, s.Task, s.Line
+	if retry := f.belayMark(belayRetry); retry != 0 {
+		c.Question = l.Stages[retry-1].Retry
+	}
+	for k, v := range s.Choices {
+		add(fmt.Sprintf("belay:%d:%d", n, k), v)
+	}
+	return true
+}
+
+func (f *fieldSession) belayReply(id, verb string) {
+	l, q := f.activeBelay()
+	if l == nil {
+		return
+	}
+	n := f.belayMark(belayPhase)
+	s := l.Stages[n]
+	if s.Site != id {
+		return
+	}
+	f.dirty = true
+	if verb != fmt.Sprintf("belay:%d:%d", n, s.Correct) {
+		f.Marks[belayRetry] = n + 1
+		f.Marks[belayPhase] = max(0, n-1)
+		f.Progress.Message = s.Retry
+		return
+	}
+	delete(f.Marks, belayRetry)
+	if n+1 < len(l.Stages) {
+		f.Marks[belayPhase] = n + 1
+		f.Progress.Message = l.Stages[n+1].Task
+		return
+	}
+	delete(f.Marks, belayPhase)
+	f.questItem(q.Event, 1)
+	f.Progress.Message = f.shoalStep(15-f.belayMark(belayFirst), f.progress(*q)).Task
+}

@@ -357,6 +357,42 @@ static func _glass(c: Carving, land, at: Vector3, key: String) -> void:
 	land.sight_flags[key] = marker
 
 
+static func _belay(c: Carving, land, at: Vector3, key: String) -> void:
+	var west := key.begins_with("port")
+	var phase := ["head", "turn", "foot"].find(key.substr(4))
+	var height := [1.62, 1.03, .68][phase] as float
+	c.slab(Vector3.ZERO, Vector3(1.14, .13, .8), OAK)
+	c.beam(Vector3.ZERO, Vector3.UP * height, .145, PINE)
+	var top := Vector3.UP * height
+	c.beam(top - Vector3.RIGHT * .48, top + Vector3.RIGHT * .48, .094, METAL)
+	for j in 3:
+		var start := top - Vector3.UP * (.13 + j * .068)
+		c.beam(start, start + Vector3.UP * .064, .184, ROPE, -1., 10)
+	if phase == 0:
+		var end := top + Vector3.RIGHT * .38
+		c.beam(end, end + Vector3.DOWN * .61, .036, ROPE)
+		c.rope(end + Vector3.DOWN * .61, end + Vector3(.22, -.48, 0.), .17, .047, BRASS)
+	elif phase == 1:
+		c.beam(top - Vector3.UP * .26, top + Vector3(-.62, .31, 0.), .057, METAL)
+		c.beam(top + Vector3(-.62, .31, 0.), top + Vector3(-.78, .48, 0.), .071, RUST)
+	var cargo := Carving.new("cargo_" + key)
+	if west:
+		cargo.beam(Vector3.ZERO, Vector3.UP * .69, .323, "292629", -1., 12)
+		for i in 5:
+			var y := .14 + i * .106
+			cargo.beam(Vector3.UP * y, Vector3.UP * (y + .035), .334, "b16a3b", -1., 12)
+		for y in [.04, .68]:
+			cargo.beam(Vector3.UP * y, Vector3.UP * (y + .068), .395, OAK, -1., 12)
+	else:
+		for x in [-.17, .17]:
+			cargo.slab(Vector3(x, .28, 0.), Vector3(.29, .53, .66), PINE)
+			cargo.slab(Vector3(x, .49, 0.), Vector3(.31, .14, .69), "9f5737")
+		cargo.slab(Vector3(0., .27, 0.), Vector3(.73, .12, .7), ROPE)
+	var bundle := Salt.add(land, cargo, at + Vector3(-.69 if west else .69, .03, 0.))
+	bundle.hide()
+	land.belay_loads[Vector2i(1 if west else 2, phase)] = bundle
+
+
 static func place(land, site: Dictionary) -> void:
 	var key: String = site.id.trim_prefix("toll_pier_shoal_")
 	var at := Vector3(site.x, 0., site.z)
@@ -371,6 +407,9 @@ static func place(land, site: Dictionary) -> void:
 	elif key == "raft":
 		_landing(c)
 	match key:
+		"porthead", "portturn", "portfoot", "starhead", "starturn", "starfoot":
+			at.z += 1.05
+			_belay(c, land, at, key)
 		"westglass", "eastglass", "westouter", "eastouter":
 			at.z -= 1.17
 			_glass(c, land, at, key)

@@ -199,7 +199,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.39 shoal_reef | Level 17 after .38 | Trace the forged light with the earlier evidence. Optionally train a pilot whose home port opens after a rescue. Earn a mantle. | 585 XP, 24 gold |
 | Z03.40 shoal_post | Level 18 after .39 | Set a priority rule for the rescue boats and seal the licence. | 625 XP, 25 gold |
 | Z03.41 shoal_hold | Level 18 after .40 | Salvage the first ship’s flour and stack only dry sacks. | 600 XP, 28 gold and food and water for sale at the smokehouse |
-| Z03.42 shoal_rig | Level 18 after .41 | Recover the blocks and balance the cradle ropes before lifting. | 630 XP, 28 gold and access to the Cradle rope bench |
+| Z03.42 shoal_rig | Level 18 after .41 | Recover the blocks and decide where the spare line goes. Either haul the wick and face the bloom, or lift the rudder and face the rat. | 630 XP, 28 gold and access to the Cradle rope bench |
 | Z03.43 shoal_tiller | Level 19 after .42 | Read the waterline, free the rudder and recover the wedge. | 650 XP, 29 gold and a rare main hand fitted to a chosen party member’s class |
 | Z03.44 shoal_optic | Level 19 after .43 | Install the wick. Set the twin lanterns for smaller rings or more time to evade Captain Haul’s attacks. | 680 XP, 29 gold |
 | Z03.45 shoal_light | Level 19 after .44 | Choose a stencil, sight both sides of the crosswalk with the fitted lens, adjust the shutters and verify the signal from the steps. | 720 XP, 29 gold |

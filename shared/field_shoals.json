@@ -97,6 +97,12 @@
   {"id":"toll_pier_shoal_yard","name":"Crane house","x":7,"z":1614,"kind":"toll","wild":true,"prop":"Planks"},
   {"id":"toll_pier_shoal_blocks","name":"Gantry blocks","x":-62,"z":1625,"kind":"toll","wild":true,"prop":"Planks"},
   {"id":"toll_pier_shoal_nets","workbench_after":"shoal_rig","name":"Cradle rope bench","x":-9,"z":1616,"kind":"toll","wild":true,"prop":"Planks"},
+  {"id":"toll_pier_shoal_porthead","name":"West lifting hook","x":-42,"z":1616,"kind":"toll","wild":true,"prop":"Planks"},
+  {"id":"toll_pier_shoal_portturn","name":"West brake","x":-31,"z":1616,"kind":"toll","wild":true,"prop":"Planks"},
+  {"id":"toll_pier_shoal_portfoot","name":"West landing cleat","x":-21,"z":1616,"kind":"toll","wild":true,"prop":"Planks"},
+  {"id":"toll_pier_shoal_starhead","name":"East lifting hook","x":42,"z":1616,"kind":"toll","wild":true,"prop":"Planks"},
+  {"id":"toll_pier_shoal_starturn","name":"East brake","x":31,"z":1616,"kind":"toll","wild":true,"prop":"Planks"},
+  {"id":"toll_pier_shoal_starfoot","name":"East landing cleat","x":21,"z":1616,"kind":"toll","wild":true,"prop":"Planks"},
   {"id":"toll_pier_shoal_gear","name":"Main winch","x":6,"z":1623,"kind":"toll","wild":true,"prop":"Planks"},
   {"id":"toll_pier_shoal_rudder","name":"Stuck rudder","x":64,"z":1624,"kind":"toll","wild":true,"prop":"Planks"},
   {"id":"toll_pier_shoal_mark","name":"Fathom marks","x":-3,"z":1603,"kind":"toll","wild":true,"prop":"Planks"},
@@ -240,6 +246,26 @@
  },
  "slots":{"shoal_chain":"feet","shoal_call":"body","shoal_reef":"shoulders","shoal_tiller":"main_hand"},
  "lightship":{
+  "belay":{
+   "lead":"I can spare one line. The first turn sends it west for the wick or east for the rudder. You’ll have to fight your way to the other one.",
+   "set":["Port first · Sling the wick, fight the bloom","Starboard first · Lift the rudder, fight the rat"],
+   "reset":"Slack both ropes and choose again",
+   "retie":"Both drums are loose. Your first turn sets the spare line.",
+   "lines":[
+    {"guard":"shoal_rat","warning":"Clear the mill rat by the topmost sack before taking the wick from the flour pen.","manual":"Or defeat the mill rat and collect the wick by hand.","result":"The spare line reaches the wick spool. The rudder bloom still guards the wedge.",
+     "stages":[
+      {"site":"toll_pier_shoal_porthead","task":"Hook the wick from the west crosswalk, beyond the outer glass.","line":"Only the copper axle will take the weight. A loop around the black cord will pull it off the spool.","choices":["Hook the wick","Hook the axle"],"correct":1,"retry":"The cord starts to unwind. Catch the copper axle."},
+      {"site":"toll_pier_shoal_portturn","task":"Walk the spool east to the brake between the west glasses.","line":"The drum spins faster as the spool runs downhill. Its copper axle is nearly out of its cradle.","choices":["Set the brake","Pay out more rope"],"retry":"The drum races away. Hook the axle again, then brake the spool."},
+      {"site":"toll_pier_shoal_portfoot","task":"Bring the spool to the west landing cleat beside the crane.","line":"The axle rests on a fork. The line still bears the weight. Ease it down until the fork takes the strain.","choices":["Cast off at once","Ease the rope onto the cleat"],"correct":1,"retry":"The spool rolls back to the brake. Set it again before easing off."}
+     ]},
+    {"guard":"shoal_bloom","warning":"Clear the rudder bloom beside the stuck blade southeast of the infirmary.","manual":"Or defeat the rudder bloom and secure the blade by hand.","result":"The spare line can hold the rudder clear. You’ll still have to drive the mill rat off the wick.",
+     "stages":[
+      {"site":"toll_pier_shoal_starhead","task":"Lift the blade from the east crosswalk, beyond the outer glass.","line":"The wedge will fall when the blade floats. A sling hangs under the blade. A second hook hangs over the wedge.","choices":["Take the blade’s weight first","Pull the wedge free"],"retry":"The rudder starts to float loose. Secure the blade first."},
+      {"site":"toll_pier_shoal_starturn","task":"Walk the wedge west to the brake between the east glasses.","line":"The blade is secure. The second hook is pulling the wedge up against a beam. It needs a little slack to pass beneath.","choices":["Haul harder","Ease the second line"],"correct":1,"retry":"The wedge catches and slips free. Lift the blade again, then slacken the hook."},
+      {"site":"toll_pier_shoal_starfoot","task":"Land the wedge at the east cleat beside the crane.","line":"The wedge rests on the planks. Both ropes are tied to the same pin. The loaded sling must stay fast until the blade is refitted.","choices":["Unhook only the wedge","Pull the pin"],"retry":"The wedge slides back to the brake. Ease it through again and leave the sling tied."}
+     ]}
+   ]
+  },
   "sights":{
    "pegs":["toll_pier_shoal_westglass","toll_pier_shoal_westouter","toll_pier_shoal_eastglass","toll_pier_shoal_eastouter"],
    "lens":["Narrow beam · Use the outer glasses, farther from the crane.","Broad beam · Use the inner glasses, closer to the crane."],

@@ -16,6 +16,7 @@ const (
 )
 
 type lightshipDef struct {
+	Belay                                                                 lightBelay
 	Sights                                                                lightSights
 	fishing                                                               *drydockFishery
 	Ride, Back, Locked, Rig, Fiber, Trade, Rope, Count, Helm, Prize, Slot string
@@ -28,6 +29,9 @@ type lightshipDef struct {
 
 func (f *fieldSession) checkLightship() error {
 	d := &f.secondToll.shoals.Lightship
+	if err := d.Belay.check(f); err != nil {
+		return err
+	}
 	if err := d.Sights.check(f); err != nil {
 		return err
 	}
@@ -72,12 +76,14 @@ func (f *fieldSession) lightReadout() string {
 }
 func (f *fieldSession) lightTurn(k int) bool {
 	d := &f.secondToll.shoals.Lightship
+	if f.Marks[lightPort]+f.Marks[lightStarboard] == 0 {
+		f.Marks[belayFirst] = k + 1
+	}
 	f.Marks[[2]string{lightPort, lightStarboard}[k]]++
 	f.dirty = true
 	a, b := f.Marks[lightPort], f.Marks[lightStarboard]
 	if max(a, b) > d.Tension || max(a, b)-min(a, b) > 1 {
-		delete(f.Marks, lightPort)
-		delete(f.Marks, lightStarboard)
+		f.slackRig()
 		f.Progress.Message = d.Rope
 		return false
 	}
@@ -114,6 +120,9 @@ func (f *fieldSession) lightshipSpec(id string, s *foeSpec) {
 	}
 }
 func (f *fieldSession) lightshipDrop(e *foeState, p *lootPile) {
+	if f.belayMark(belayFirst) != 0 {
+		f.clearRigGuard(e.ID)
+	}
 	if e.ID != lightCaptain || f.Marks[lightActive] == 0 {
 		return
 	}

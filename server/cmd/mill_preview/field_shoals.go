@@ -325,6 +325,11 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 	case 12:
 		if n == 2 {
 			s.Line += " " + f.lightReadout()
+			if f.Marks[lightPort]+f.Marks[lightStarboard] == 0 {
+				s.Choices = d.Lightship.Belay.Set[:]
+			} else if f.belayMark(belayFirst) != 0 {
+				s.Line += " " + d.Lightship.Belay.Lines[f.belayMark(belayFirst)-1].Result
+			}
 		}
 	case 17:
 		mark := int(f.Seed >> 3 & 1)
@@ -380,6 +385,12 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 		if i == 0 {
 			q.Description += " " + d.Paper[f.shoalIndex(diveRuling)]
 		}
+		if i == 12 {
+			q.Description += " " + d.Lightship.Belay.Lead
+			if f.belayMark(belayFirst) != 0 {
+				q.Benefit += " " + d.Lightship.Belay.Lines[f.belayMark(belayFirst)-1].Result
+			}
+		}
 		if i == 11 {
 			q.Description += " " + d.Lightship.Pay[f.shoalIndex(shoalFirst)]
 		}
@@ -424,6 +435,7 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 		} else {
 			s := f.shoalStep(i, n)
 			q.To, q.Objective = s.Site, s.Task
+			f.rigObjective(i, n, &q)
 		}
 		if fish := d.Lightship.fishing; fish != nil && q.ID == fish.Quest.After && f.done(q.ID) {
 			book = append(book, f.drydockQuest())
@@ -513,6 +525,9 @@ func (f *fieldSession) packetProvisions(dock fieldSite, fallback string) string 
 func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.shoals
 	c.Quest, c.Question = d.Shoals.Name, site.Name
+	if f.belayCard(site.ID, c, add) {
+		return c
+	}
 	if f.sightCard(site.ID, c, add) {
 		return c
 	}
@@ -523,6 +538,14 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 	if i >= 0 {
 		s := f.shoalStep(i, n)
 		c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
+		if line := f.rigGuard(i, n); line != nil {
+			c.Clue = line.Warning
+			add("leave", d.Leave)
+			return c
+		}
+		if i == 12 && n == 2 && f.Marks[lightPort]+f.Marks[lightStarboard] != 0 {
+			add(fmt.Sprintf("rerig:%d", f.shoalToken()), d.Lightship.Belay.Reset)
+		}
 		c.Pilots = i == 8 && n == 2 && f.Marks[shoalInquiryStage] == 2
 		if s.Retry != "" && f.Marks["retry:"+site.ID] > 0 {
 			c.Question = s.Retry
@@ -580,6 +603,14 @@ func (f *fieldSession) shoalReply(site, verb string) {
 	f.detourHost = ""
 	if site == shoalBooth && strings.HasPrefix(verb, "pin:") {
 		f.liftAmber(verb)
+		return
+	}
+	if strings.HasPrefix(verb, "belay:") {
+		f.belayReply(site, verb)
+		return
+	}
+	if strings.HasPrefix(verb, "rerig:") {
+		f.slackRig()
 		return
 	}
 	if strings.HasPrefix(verb, "sight:") {
@@ -725,6 +756,10 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		return
 	}
 	delete(f.Marks, "retry:"+site)
+	if rigIndex(i, n) >= 0 {
+		delete(f.Marks, belayPhase)
+		delete(f.Marks, belayRetry)
+	}
 	f.questItem(q.Event, 1)
 	f.Progress.Message = q.ReturnNote
 	if n+1 < q.Goal {

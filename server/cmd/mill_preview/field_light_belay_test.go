@@ -1,0 +1,203 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func saveRig(p *pilgrimage, stage string) {
+	if dest := os.Getenv("KITHLANDS_RIG_PROOF"); dest != "" && p.continuous {
+		file := filepath.Join(dest, fmt.Sprintf("%d-%s.json", p.f.Progress.Size, stage))
+		if _, err := os.Lstat(file); !os.IsNotExist(err) {
+			p.t.Fatal(file)
+		}
+		if err := p.f.save(file); err != nil {
+			p.t.Fatal(err)
+		}
+	}
+}
+
+func pilotRigGuard(p *pilgrimage, i, n int, site string, l *spareLine) {
+	c := p.campaign
+	start, kills, wipes := c.f.Elapsed, c.kills, c.wipes
+	card := c.f.pierCard(c.f.place(site))
+	if card == nil || card.Clue != l.Warning || len(card.Replies) != 1 {
+		c.fail("unguarded manual pickup")
+	}
+	c.visit(site)
+	if c.f.rigGuard(i, n) != nil {
+		c.turn("engage:" + l.Guard)
+		for k := 0; k < 220 && c.f.rigGuard(i, n) != nil && c.wipes == wipes; k++ {
+			if c.v.Combat {
+				c.haulTurn()
+			} else {
+				c.tick("")
+			}
+		}
+	}
+	if c.f.rigGuard(i, n) != nil || c.wipes != wipes || c.kills <= kills {
+		c.fail("failed to clear " + l.Guard)
+	}
+	c.t.Logf("Dry guard %s approach and fight %.1fs, kills=%d", l.Guard, c.f.Elapsed-start, c.kills-kills)
+}
+
+func pilotBelay(p *pilgrimage, dir string, q questDef, l *spareLine) {
+	c := p.campaign
+	before := c.f.progress(q)
+	start, kills := c.f.Elapsed, c.kills
+	side := c.f.Marks[belayFirst]
+	for i, s := range l.Stages {
+		mintGuide(p, q.ID, s.Site, true)
+		if c.v.ShoalBelay == nil || c.v.ShoalBelay.Side != side || c.v.ShoalBelay.Phase != i {
+			c.fail("wrong belay marker")
+		}
+		press := func(n int, k int) { pierChoice(c, l.Stages[n].Site, fmt.Sprintf(":belay:%d:%d", n, k)) }
+		if !p.continuous {
+			press(i, 1-s.Correct)
+			if c.f.progress(q) != before || c.f.Marks[belayPhase] != max(0, i-1) {
+				c.fail("incorrect slip")
+			}
+			if i == 1 {
+				trialCheckpoint(p, dir)
+			}
+			if i > 0 {
+				press(i-1, l.Stages[i-1].Correct)
+			}
+		}
+		c.visit(s.Site)
+		saveRig(p, fmt.Sprintf("post%d", i))
+		press(i, s.Correct)
+		if i < 2 && c.f.progress(q) != before {
+			c.fail("early completion")
+		}
+	}
+	if c.f.progress(q) != before+1 || c.v.ShoalBelay != nil || c.f.Marks[belayPhase] != 0 {
+		c.fail("missing load")
+	}
+	c.t.Logf("Belay %s side=%d %.1fs kills=%d", q.ID, side, c.f.Elapsed-start, c.kills-kills)
+}
+
+func TestLightBelay(t *testing.T) {
+	dir := trialBandDir(t)
+	f := fresh(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[14] - f.Progress.XP)
+	c := &campaign{t: t, f: f, walkQuests: true, dodgeWarnings: true, low: 100}
+	p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "winch.json")}
+	trialCheckpoint(p, dir)
+	f = c.f
+	f.awardXP(f.rules.Levels[17] - f.Progress.XP)
+	f.rest(&f.Progress)
+	d := f.secondToll.shoals
+	j := d.Jobs[12]
+	post := j.Steps[2].Site
+	f.questItem("done:"+j.Quest.After, 1)
+	f.questItem("accepted:"+j.Quest.ID, 1)
+	f.questItem(j.Quest.Event, 2)
+	f.questItem(lightPort, 1)
+	f.warpInFormation(f.place(post).point)
+	trialCheckpoint(p, dir)
+	press := func(k int) { pierChoice(c, post, fmt.Sprintf(":2:%d:%d", k, c.f.shoalToken())) }
+	press(1)
+	if c.f.Marks[belayFirst] != 0 || c.f.shoalToken() != 9 {
+		c.fail("legacy rope changed")
+	}
+	pierChoice(c, post, ":rerig:9")
+	if c.f.shoalToken() != 0 {
+		c.fail("did not slack the ropes")
+	}
+	press(1)
+	press(0)
+	pierChoice(c, post, ":rerig:9")
+	if c.f.Marks[belayFirst] != 0 || c.f.shoalToken() != 0 {
+		c.fail("old rig retained")
+	}
+	for range d.Lightship.Tension {
+		press(0)
+		press(1)
+	}
+	c.visit(j.Quest.NPC)
+	c.claim(j.Quest.ID)
+	trialCheckpoint(p, dir)
+	if c.f.Marks[belayFirst] != 1 || c.f.rigGuard(13, 1) == nil || c.f.rigGuard(14, 0) == nil {
+		c.fail("wrong side or missing guards")
+	}
+}
+
+func TestEarnedManualRig(t *testing.T) {
+	root := os.Getenv("KITHLANDS_RIG_REPLAY")
+	if root == "" {
+		t.Skip("set KITHLANDS_RIG_REPLAY to earned winch and post saves")
+	}
+	dir := trialBandDir(t)
+	for _, size := range []string{"1", "3"} {
+		t.Run(size, func(t *testing.T) {
+			start, save := earnedDrillFrom(t, dir, filepath.Join(root, size+"-winch.json"), size)
+			d := start.f.secondToll.shoals
+			winch := d.Jobs[12].Steps[2].Site
+			start.visit(winch)
+			if c := start.v.Council; c == nil || len(c.Replies) != 2 || c.Replies[0].Label != d.Lightship.Belay.Set[0] || c.Replies[1].Label != d.Lightship.Belay.Set[1] {
+				start.fail("missing load choice")
+			}
+			save("turn")
+			pierChoice(start.campaign, winch, ":2:1:0")
+			save("set")
+			p, _ := earnedDrillFrom(t, dir, filepath.Join(root, size+"-post1.json"), size)
+			l, q := p.f.activeBelay()
+			if l == nil || p.f.Marks[belayPhase] != 1 {
+				p.fail("lost partial load")
+			}
+			i, n := 15-p.f.Marks[belayFirst], p.f.progress(*q)
+			s := p.f.shoalStep(i, n)
+			if g := p.f.rigGuard(i, n); g != nil {
+				pilotRigGuard(p, i, n, s.Site, g)
+			}
+			pierChoice(p.campaign, s.Site, ":"+p.f.shoalAnswer(i, n, s.Correct, s))
+			trialCheckpoint(p, dir)
+			if p.f.progress(*q) != n+1 || p.f.Marks[belayPhase] != 0 || p.v.ShoalBelay != nil || p.f.pierCard(p.f.place(l.Stages[1].Site)) != nil {
+				p.fail("duplicate manual pickup")
+			}
+		})
+	}
+}
+
+func TestLightBelayBounds(t *testing.T) {
+	dir := trialBandDir(t)
+	f := fresh(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[14] - f.Progress.XP)
+	c := &campaign{t: t, f: f, walkQuests: true, dodgeWarnings: true, low: 100}
+	p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "rig.json")}
+	trialCheckpoint(p, dir)
+	f = c.f
+	f.awardXP(f.rules.Levels[18] - f.Progress.XP)
+	f.rest(&f.Progress)
+	d := f.secondToll.shoals
+	q := d.Jobs[13].Quest
+	post := d.Lightship.Belay.Lines[1].Stages[0]
+	f.questItem("done:"+q.After, 1)
+	f.questItem("accepted:"+q.ID, 1)
+	f.questItem(q.Event, 1)
+	f.warpInFormation(f.place(post.Site).point)
+	for _, bad := range []int{-1, 99} {
+		c.f.Marks[belayFirst] = bad
+		if c.f.belayView() != nil || c.f.rigGuard(13, 1) != nil {
+			c.fail("invalid side retained")
+		}
+		c.f.Marks[belayFirst] = 2
+		c.f.Marks[belayPhase] = bad
+		c.f.Marks[belayRetry] = bad
+		trialCheckpoint(p, dir)
+		mintGuide(p, q.ID, post.Site, true)
+		c.visit(post.Site)
+		if c.v.ShoalBelay == nil || c.v.ShoalBelay.Phase != 0 || c.v.Council == nil || c.v.Council.Question != post.Task {
+			c.fail("invalid progress did not recover at hook")
+		}
+		pierChoice(c, post.Site, fmt.Sprintf(":belay:0:%d", post.Correct))
+		if c.f.Marks[belayPhase] != 1 || c.f.Marks[belayRetry] != 0 || c.f.progress(q) != 1 {
+			c.fail("load did not resume")
+		}
+	}
+}

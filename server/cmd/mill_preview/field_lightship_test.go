@@ -72,7 +72,17 @@ func pilotLightship(p *pilgrimage, dir string, side int) {
 			if i == 15 && n == 3 && c.f.Marks[lightPending] != 0 {
 				pilotSight(p, dir, side)
 			}
+			if l, _ := c.f.activeBelay(); l != nil {
+				pilotBelay(p, dir, q, l)
+				if c.f.progress(q) != n+1 || c.wipes != wipes {
+					c.fail("belay failed")
+				}
+				continue
+			}
 			s := c.f.shoalStep(i, n)
+			if l := c.f.rigGuard(i, n); l != nil {
+				pilotRigGuard(p, i, n, s.Site, l)
+			}
 			mintGuide(p, q.ID, s.Site, true)
 			press := func(k int) { pierChoice(c, s.Site, fmt.Sprintf(":%d:%d:%d", n, k, c.f.shoalToken())) }
 			switch {
@@ -87,6 +97,7 @@ func pilotLightship(p *pilgrimage, dir string, side int) {
 				}
 				continue
 			case i == 12 && n == 2:
+				saveRig(p, "winch")
 				if !p.continuous {
 					press(0)
 					press(0)
@@ -95,11 +106,14 @@ func pilotLightship(p *pilgrimage, dir string, side int) {
 					}
 				}
 				for k := 0; k < d.Lightship.Tension; k++ {
-					press(0)
+					press(1 - side)
 					if k == 0 {
 						trialCheckpoint(p, dir)
 					}
-					press(1)
+					press(side)
+				}
+				if c.f.Marks[belayFirst] != 2-side {
+					c.fail("wrong spare line")
 				}
 			case i == 14 && n == 2:
 				c.visit(s.Site)

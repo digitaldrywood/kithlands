@@ -21,6 +21,7 @@ var _stations: Script:
 			_stations = load("res://wild_stations.gd")
 		return _stations
 var sight_flags := {}
+var belay_loads := {}
 var _reeds := preload("res://wild_reed.gd").new()
 var coal_fire: Node3D
 var _sound_bearing: Node3D
@@ -691,6 +692,10 @@ func _whale_bench(site: Dictionary, side: int) -> void:
 
 
 func _sync() -> void:
+	var belay: Dictionary = _progress.get("shoal_belay", {})
+	var load_at := Vector2i(belay.get("side", 0), belay.get("phase", 0))
+	for slot in belay_loads:
+		belay_loads[slot].visible = slot == load_at
 	var sights: Dictionary = _progress.get("shoal_sights", {})
 	for key: String in sight_flags:
 		var side := 1 if key.begins_with("west") else 2

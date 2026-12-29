@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z03.42–44 · Where the spare rope goes
+
+The first winch turn now decides which guarded pickup can be brought in by line. The other stays guarded. A player can change the rig before finishing or ignore the line and take the original path. Tested both direct pickups, three belay stages, slipping a stage, reloading, rerigging, legacy progress and invalid saved marks. The solo lifted the rudder in 22.8 seconds and the trio brought in the wick in 25.5. Each still fought for the other pickup. Inspected the winch and both loads in the browser, with the two brake and hook choices in docs/proofs/expedition-belay-owI5nY9w/belay.webp. Public cap unchanged.
+
 ## December 29 · Return voyage · Take over Mira in Black Flood
 
 The older full run exposed a spread wipe on the second voyage and a second wipe after reclaiming a body on the third. The ordinary spread pilot now interrupts when available and dodges marked attacks. The live recovery pilot also uses visible dodge cues after recovery. Enemy stats, healing and death rules are unchanged. All five variants passed together with the other seven previous failures, the sighting migration and the cask patrol. A separate opt-in healer pilot cleared 57 encounters without a down. Mira restored 369 HP across six Springwells, spent one Moonwell and let companions counter 20 times in the 85.5 simulated second finish. See the README for the replay command. This is automated combat evidence.
