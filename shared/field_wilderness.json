@@ -1877,6 +1877,7 @@
     },
     {
       "id": "rowan_pack1",
+      "opener": {"name":"Burr snap","warning":"Spread out. Daze mid-lunge or sidestep to stun the wolf.","windup":2.15,"radius":1.55,"reach":4.9,"recovery":1.65,"travel":1.25,"landing":1.2},
       "kind": "wolf",
       "level": 4,
       "x": 64,

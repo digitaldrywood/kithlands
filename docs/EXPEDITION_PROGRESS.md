@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Hartwood · face the eastern wolf
+
+[Burr snap](proofs/expedition-coil-BIPQuIeq/burr.webp) warns the party to spread out or interrupt. A level 6 trio took 37 damage across two members when idle, down to 17 with the others standing clear and zero with a timed Daze. The idle baseline took zero damage. Solo active damage remained 5. The direct lunge controls, patrol checks and browser view passed. No health increase.
+
 ## December 29 · Saltglass · recover the bell lifeline
 
 At the [sluice](proofs/expedition-coil-BIPQuIeq/coil.webp) the crew can trace crossed lines and release a pin, or face a level 10 rope poacher and take the dry coil. A spared runner helps identify the pin. The solo safe arrival took 109.4 versus 90.2 simulated seconds. Crossing level 10 to 11 still involved only one fight on that path. The contested coil alone took 61.9 seconds with 37.3 in combat, 51% minimum HP and 19 enemy XP. Checked solo and trio branches, legacy rig saves, retraction and guard placement. Inspected the weights, marked pin and recovered coil in the browser.

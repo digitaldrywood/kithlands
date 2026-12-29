@@ -668,6 +668,46 @@ func TestWildPatrolFixture(t *testing.T) {
 	}
 }
 
+func TestBurrWolfLunge(t *testing.T) {
+	const id = "rowan_pack1"
+	checkPatrolDive(t, id, "Burr snap", 1.2)
+	t.Run("interrupt", func(t *testing.T) {
+		f, i := patrolWindup(t, id)
+		e := &f.Foes[i]
+		start, hp := e.point, f.Progress.HP[tank]
+		f.advanceFoe(i, e.Remaining-.8)
+		if !liveBlast(e) || e.point == start || e.Stun > 0 {
+			t.Fatal("missing moving counter window", e.Cast, e.Remaining)
+		}
+		pulse(f, fieldCommand{Action: "interrupt"})
+		if liveBlast(e) || e.Stun <= 0 || f.Progress.HP[tank] != hp || f.Cooldowns["interrupt"] <= 0 {
+			t.Fatal("Daze did not stop the lunge", e.Cast, e.Stun)
+		}
+	})
+	t.Run("spacing", func(t *testing.T) {
+		f := marchingTrio(t)
+		i, e := f.liveFoe(id)
+		if e == nil {
+			t.Fatal("missing wolf")
+		}
+		f.awardXP(f.rules.Levels[e.Level-1])
+		f.rest(&f.Progress)
+		f.warp(e.add(point{Z: -4}))
+		f.Target = id
+		f.advanceFoe(i, .05)
+		if !liveBlast(e) || !strings.Contains(f.frame(false).Enemies[i].CastWarning, "Spread") {
+			t.Fatal("no spacing cue")
+		}
+		hp := f.Progress.HP
+		f.Members[healer].Z -= e.Radius + .5
+		f.advanceFoe(i, e.Remaining+.01)
+		after := f.Progress.HP
+		if after[tank] >= hp[tank] || after[striker] >= hp[striker] || after[healer] != hp[healer] {
+			t.Fatal("only the stacked heroes should be bitten", hp, after)
+		}
+	})
+}
+
 func TestCloudbreakBackstep(t *testing.T) {
 	f := fresh(t)
 	i, e := f.liveFoe("clinker_pack4")
