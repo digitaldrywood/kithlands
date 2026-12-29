@@ -269,7 +269,7 @@ func _turn(step: int) -> void:
 func set_pending(value: bool) -> void:
 	awaiting_reply = value
 	for button in batch_buttons:
-		button.disabled = value
+		button.disabled = value or button.get_meta("current_fit", false)
 	if inspect_button:
 		inspect_button.disabled = value
 	accept.disabled = value or (picking and reward_index < 0)
@@ -458,6 +458,41 @@ func conversation(speaker: String, place: String, portrait: Texture2D, title: St
 	size = Vector2(WIDTH, height)
 
 
+func _batch_group(id: String) -> String:
+	var verb := id.get_slice(":", 0)
+	return verb if verb in ["fit", "wear_reward"] else "bulk"
+
+
+func _batch_row(actions: Array, top: int, pending: bool) -> int:
+	var width := (BODY + 12 - (actions.size() - 1) * 8) / actions.size()
+	var pitch := topic_pitch
+	for i in actions.size():
+		var action: Dictionary = actions[i]
+		var button := Button.new()
+		_button(button, batch_selected.emit.bind(action.id), RUST, writing)
+		var selected_fit: bool = action.get("active", false)
+		button.text = action.label
+		var fitting := _batch_group(action.id) == "fit"
+		if fitting:
+			pitch = maxi(60, topic_pitch)
+			button.text += "\n" + str(action.preview)
+			button.add_theme_color_override("font_disabled_color", GOLD if selected_fit else CREAM.darkened(.35))
+			button.set_meta("current_fit", selected_fit)
+			button.tooltip_text = button.text
+			button.clip_text = true
+		button.disabled = pending or selected_fit
+		button.position = Vector2(MARGIN - 6 + i * (width + 8), top)
+		var font_size := 16 if fitting else 17
+		if fitting:
+			var font := button.get_theme_font("font")
+			while font_size > 12 and font.get_string_size(action.preview, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width - 10:
+				font_size -= 1
+		button.add_theme_font_size_override("font_size", font_size)
+		button.size = Vector2(width, pitch - 4)
+		batch_buttons.append(button)
+	return top + pitch + 4
+
+
 func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	var small := get_viewport_rect().size.y > get_viewport_rect().size.x and HUD.screen_width(get_window()) <= 540
 	topic_pitch = 68 if small else 48
@@ -473,18 +508,10 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	back.show()
 	var start := 116 if topics.size() <= 1 else 116 + mini(topics.size(), PAGE_SIZE) * topic_pitch
 	var batch: Array = card.get("batch", [])
-	if not batch.is_empty():
-		var width := (BODY + 12 - (batch.size() - 1) * 8) / batch.size()
-		for action in batch:
-			var button := Button.new()
-			_button(button, batch_selected.emit.bind(action.id), RUST, writing)
-			button.text = action.label
-			button.disabled = pending
-			button.position = Vector2(MARGIN - 6 + batch_buttons.size() * (width + 8), start)
-			button.size = Vector2(width, topic_pitch - 4)
-			button.add_theme_font_size_override("font_size", 17)
-			batch_buttons.append(button)
-		start += topic_pitch + 4
+	for group in ["fit", "wear_reward", "bulk"]:
+		var actions := batch.filter(func(a): return _batch_group(a.id) == group)
+		if not actions.is_empty():
+			start = _batch_row(actions, start, pending)
 	var y := _write(card.quest, start, 26, INK, MARGIN, BODY, true) + 8
 	y = _write(card.clue, y, 18) + 15
 	var branching: bool = data.status == "done" and card.get("replies") is Array and card.replies.size() > 1 and card.replies.all(func(a): return a.id.begins_with("track:"))

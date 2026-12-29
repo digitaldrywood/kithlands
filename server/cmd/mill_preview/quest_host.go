@@ -523,6 +523,7 @@ func (f *fieldSession) questPage(m questMeeting) *councilCard {
 	slices.SortStableFunc(topics, compare)
 	if m.paid != nil {
 		receipt := *m.paid
+		f.fittedReceipt(&receipt, m.fitHero)
 		receipt.Topics = append(slices.Clip(receipt.Topics), topics...)
 		return &receipt
 	}
@@ -696,7 +697,11 @@ func (f *fieldSession) questPage(m questMeeting) *councilCard {
 func (f *fieldSession) hostReply(c *councilCard, action string) {
 	m := &f.meeting
 	for _, batch := range c.Batch {
-		if action == "reply:"+batch.ID {
+		if action == "reply:"+batch.ID && !batch.Active {
+			if strings.HasPrefix(batch.ID, "wear_reward:") {
+				f.commerce("equip:" + c.Errand.GearID)
+				return
+			}
 			if hero, ok := strings.CutPrefix(batch.ID, "fit:"+c.Selected+":"); ok {
 				m.selected, m.fitHero = c.Selected, hero
 				return

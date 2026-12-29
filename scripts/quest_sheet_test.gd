@@ -219,6 +219,27 @@ func _rewards(council, orders: Array, card: Dictionary) -> void:
 		{"id":"detour:alden:complete:feet","label":"Boots"},
 		{"id":"detour:alden:complete:hands","label":"Gloves"}
 	]
+	var fittings := card.duplicate(true)
+	fittings.batch = [
+		{"id":"fit:lift:alden", "label":"Fit Alden", "active":true, "preview":"Main hand · Lv 10"},
+		{"id":"fit:lift:rook", "label":"Fit Rook", "preview":"Main hand · empty"},
+		{"id":"fit:lift:mira", "label":"Fit Mira", "preview":"Main hand · Lv 1"},
+		{"id":"accept_all:myra", "label":"Accept all (2)"}
+	]
+	council.refresh({"council":fittings})
+	sheet.set_pending(true)
+	assert(sheet.batch_buttons.all(func(b): return b.disabled))
+	sheet.set_pending(false)
+	assert(sheet.batch_buttons[0].disabled and not sheet.batch_buttons[1].disabled)
+	for view in [Vector2(390, 844), Vector2(844, 390), Vector2(1280, 720)]:
+		sheet.layout(view, view.x < 1000)
+		assert(Rect2(Vector2.ZERO, view).encloses(Rect2(sheet.position, sheet.size * sheet.scale)))
+		for i in 3:
+			var fit: Button = sheet.batch_buttons[i]
+			assert(fit.get_rect().end.x <= sheet.WIDTH and fit.get_rect().end.y < sheet.batch_buttons[3].position.y)
+			assert(fit.get_theme_font("font").get_string_size(fit.text.get_slice("\n", 1), HORIZONTAL_ALIGNMENT_LEFT, -1, fit.get_theme_font_size("font_size")).x < fit.size.x - 4)
+		assert(sheet.reward_buttons[1].get_rect().end.y < sheet.accept.position.y)
+	await _proof("fittings")
 	council.refresh({"council":card})
 	assert(sheet.picking and sheet.accept.disabled and sheet.reward_index == -1)
 	for view in [Vector2(1087, 843), Vector2(390, 844), Vector2(844, 390)]:

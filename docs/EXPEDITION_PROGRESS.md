@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Choose who wears the reward
+
+Eligible turn-ins now show each recipient’s slot and current item level. Choose a recipient, compare the offered items, then equip the selected reward from the receipt. In Chrome on a private earned Orchard save, choosing Mira updated both belt comparisons. Hand-in granted one belt, 545 XP and 22 gold. Equip changed the receipt to Worn by Mira. Also inspected gloves, main hand and necklace offers. See docs/proofs/expedition-fit-choice-I97ObrtO and docs/proofs/expedition-fitted-bTQjXZSv. Quest sheet sizing, TestFitReceipt, TestPilotRingFit, TestPilotRingUnconfirmed, TestBandCompanionRewards, validation and balance-sim passed. A matched scripted trio equipped four rewards and kept them after reload. Both runs had 19 kills and no downs. The fitted route took an extra Ember Sow hit, so this pair does not establish a survival advantage.
+
 ## December 29 · Bellringer’s Cut first fight
 
 On arrival in the Ropewalk, retain the Vale archive and prepare the first fight’s shaders. Cold Chrome control and candidate peaks during the two hooks went from 148 and 279 ms to 72 and 86 ms. Arrival took 9.02 and 9.11 seconds respectively, with 26 MiB additional GPU process memory during combat. One warm reload peaked at 87.4 ms without another archive download. These are local samples with a remaining hitch. The 26 shader tests, TestWinchDefense, TestWinchRetreat and three TestWebBuild cases passed alongside data validation and balance-sim. Cold and warm captures are in docs/proofs/expedition-ropewalk-7kOb4ce4/arrival.webp.

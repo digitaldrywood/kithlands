@@ -94,3 +94,36 @@ func TestPilotRingUnconfirmed(t *testing.T) {
 		t.Fatal("personal item redirected")
 	}
 }
+
+func TestFitReceipt(t *testing.T) {
+	f, q := readyPilotRing(t)
+	card := pulse(f, fieldCommand{Action: "talk:" + q.ID}).Council
+	for _, id := range f.Lineup {
+		i := slices.IndexFunc(card.Batch, func(a answer) bool { return a.ID == "fit:"+q.ID+":"+id })
+		if i < 0 || card.Batch[i].Active != (id == f.Lineup[f.Leader]) || !strings.Contains(card.Batch[i].Preview, "empty") {
+			t.Fatal(id, card.Batch)
+		}
+	}
+	card = pulse(f, fieldCommand{Action: "reply:fit:" + q.ID + ":mira"}).Council
+	card = pulse(f, fieldCommand{Action: "reply:" + card.Replies[0].ID}).Council
+	paid := f.PaidQuests[q.ID]
+	command := "wear_reward:" + q.ID + ":mira:" + paid.GearID
+	if !slices.ContainsFunc(card.Batch, func(a answer) bool { return a.ID == command && strings.Contains(a.Label, f.hero("mira").Name) }) {
+		t.Fatal("missing equip action", card.Batch)
+	}
+	count, gold, lead := len(f.Equipment), f.Gold, f.Leader
+	pulse(f, fieldCommand{Action: "reply:" + strings.Replace(command, ":mira:", ":rook:", 1)})
+	if f.Equipment[count-1].OwnerID != "" {
+		t.Fatal("redirected fitted item")
+	}
+	card = pulse(f, fieldCommand{Action: "reply:" + command}).Council
+	if card == nil || card.Errand.GearBag != "Worn by "+f.hero("mira").Name || slices.ContainsFunc(card.Batch, func(a answer) bool { return a.ID == command }) {
+		t.Fatal("stale receipt after equipping", card)
+	}
+	pulse(f, fieldCommand{Action: "reply:" + command})
+	f = reloadOrders(t, f)
+	pulse(f, fieldCommand{Action: "reply:" + command})
+	if len(f.Equipment) != count || f.Equipment[count-1].OwnerID != "mira" || f.Leader != lead || f.Gold != gold || f.PaidQuests[q.ID] != paid {
+		t.Fatal("lost or toggled gear, reward or leader")
+	}
+}

@@ -1,6 +1,9 @@
 package main
 
-import "strings"
+import (
+	"fmt"
+	"strings"
+)
 
 func (f *fieldSession) canFitKeepsake(q questDef, hero string) bool {
 	if hero == "" || q.Companion != "" || q.Level < 10 || q.Keepsake == nil || len(q.Keepsake.Affixes) < 2 || f.questQuality(q) <= 0 {
@@ -34,10 +37,51 @@ func (f *fieldSession) previewFits(q questDef, m questMeeting, c *councilCard) {
 			c.Errand.Choices[i].ID = prefix + c.Errand.Choices[i].ID
 		}
 	}
+	if f.Progress.Size < 2 || len(c.Errand.Choices) == 0 {
+		return
+	}
+	var fits []answer
+	slot := c.Errand.Choices[0].Slot
 	for _, id := range f.Lineup[:f.Progress.Size] {
-		if id != current && f.canFitKeepsake(q, id) {
-			c.Batch = append(c.Batch, answer{ID: "fit:" + q.ID + ":" + id, Label: "Fit " + f.hero(id).Name})
+		if !f.canFitKeepsake(q, id) {
+			continue
 		}
+		worn := "empty"
+		for i := range f.Equipment {
+			g := &f.Equipment[i]
+			if g.OwnerID == id && g.Slot == slot {
+				worn = fmt.Sprintf("Lv %d", g.Level)
+				break
+			}
+		}
+		fits = append(fits, answer{ID: "fit:" + q.ID + ":" + id, Label: "Fit " + f.hero(id).Name, Active: id == current, Preview: f.slotLabel(slot) + " · " + worn})
+	}
+	if len(fits) > 1 || len(fits) == 1 && !fits[0].Active {
+		c.Batch = append(c.Batch, fits...)
+	}
+}
+
+func (f *fieldSession) fittedReceipt(c *councilCard, hero string) {
+	if hero == "" || c.Errand == nil || c.Errand.GearID == "" {
+		return
+	}
+	paid := f.PaidQuests[c.Selected]
+	if paid.GearHeroID != hero || paid.GearID != c.Errand.GearID {
+		return
+	}
+	for i := range f.Equipment {
+		g := &f.Equipment[i]
+		if g.ID != paid.GearID {
+			continue
+		}
+		details := *c.Errand
+		f.showGearReceipt(&details, *g)
+		c.Errand = &details
+		if g.OwnerID == "" && !g.Equipped && f.wearer(*g) == hero && f.requirement(*g) == "" {
+			label := fmt.Sprintf("Equip %s · Lv %d %s", f.hero(hero).Name, g.Level, f.slotLabel(g.Slot))
+			c.Batch = append(c.Batch, answer{ID: "wear_reward:" + c.Selected + ":" + hero + ":" + g.ID, Label: label})
+		}
+		return
 	}
 }
 
