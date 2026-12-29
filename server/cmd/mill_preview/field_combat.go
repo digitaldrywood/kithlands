@@ -1748,6 +1748,16 @@ func (f *fieldSession) inflictedBy(e *foeState, guarded bool) string {
 	return f.afflictions[e.Kind]
 }
 
+func (f *fieldSession) stopAffliction(kind string, e *foeState, cast string, victim int) bool {
+	switch kind {
+	case "curse":
+		return f.stopCurse(victim)
+	case "poison":
+		return f.stopCondense(e.ID, cast, victim)
+	}
+	return false
+}
+
 func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast string, depth float64) bool {
 	incoming := f.hitValue(e, victim, f.Progress.HP[victim], power, heavy, f.guarded(victim), f.Cooldowns["curse:"+f.Lineup[victim]] > 0, nil)
 	amount := f.absorbIntercede(victim, incoming)
@@ -1763,7 +1773,7 @@ func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast
 	if heavy && amount > 0 && f.Progress.HP[victim] > 0 && f.Cooldowns["wound:"+f.Lineup[victim]] <= 0 {
 		if kind := f.inflictedBy(e, f.guarded(victim)); kind != "" {
 			key := kind + ":" + f.Lineup[victim]
-			if f.Cooldowns[key] <= 0 && !(kind == "curse" && f.stopCurse(victim)) {
+			if f.Cooldowns[key] <= 0 && !f.stopAffliction(kind, e, cast, victim) {
 				f.Cooldowns[key] = afflictionDuration
 			}
 		}

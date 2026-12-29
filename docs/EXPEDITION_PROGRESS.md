@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Line the west trough
+
+Pell’s oil lamp offers a cloth for 8 gold or accepts a flax bandage. The first exposed hero avoids poison once. With the original Condense delay restored, TestEarnedWestCondense showed the same 91 solo and 69 trio direct damage across all choices, while the minimum health after a late reaction rose from 27% to 36% solo and 49% to 51% with a trio. These are automated results from earned saves. In the browser the lamp offered both payments and the paid choice updated the tracker and wallet. See docs/proofs/expedition-grate-pheRLd3o. A single cloth is too cheap to resolve the wider gold surplus.
+
 ## December 29 · First seats on Beck’s ferry
 
 A priority decision at Cod’s End brings Wella or Perren to the loading steps. Helping either finish the unloading work can cut off one enemy’s food supply later. No extra XP for choosing a longer path. Inspected the two offers in docs/proofs/expedition-deckhands-GiC1PXUK. TestEarnedUnload passed both routes on earned saves, including the lightship guards and optional captain on the trio route. TestUnloadAid and TestRigFeed also passed.

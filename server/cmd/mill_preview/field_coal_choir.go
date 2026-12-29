@@ -29,6 +29,7 @@ type coalChoir struct {
 	Lens     struct{ Item, Lead, Saved, Lost string }
 	cistern  *ashCistern
 	Hood     choirHood
+	Filter   steamFilter
 	Trolley  slateTrolley
 
 	Choir struct {
@@ -142,6 +143,9 @@ func (f *fieldSession) checkChoir() error {
 	if err := d.Trolley.check(f); err != nil {
 		return err
 	}
+	if err := d.Filter.check(f); err != nil {
+		return err
+	}
 	if err := d.Hood.check(f); err != nil {
 		return err
 	}
@@ -243,6 +247,9 @@ func (f *fieldSession) choirStep(i, n int) riverStep {
 	case 1:
 		if f.choirSupply() == 1 && n < 2 {
 			s = j.Reverse[n]
+			if n == 0 && f.Marks[steamCloth] == filterReady {
+				s.Task = d.Filter.Ready
+			}
 		} else if n == 0 {
 			switch f.Marks[choirLens] {
 			case lensSaved:
@@ -326,6 +333,9 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 			if f.choirSupply() == 0 && f.Marks["accepted:"+q.ID] == 0 && !f.done(q.ID) {
 				q.Description += " " + d.Lens.Lead
 			}
+			if f.choirSupply() == 1 && !f.done(q.ID) && f.progress(q) == 0 && f.Marks[steamCloth] == 0 {
+				q.Description += " " + fmt.Sprintf(d.Filter.Lead, d.Filter.Price)
+			}
 			q.ReadyLine += " " + d.Report[f.choirSupply()]
 		}
 		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
@@ -385,7 +395,7 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 		}
 		return c
 	}
-	if f.cisternCard(site.ID, c, add) || f.hoodCard(site.ID, c, add) {
+	if f.cisternCard(site.ID, c, add) || f.hoodCard(site.ID, c, add) || f.filterCard(site.ID, c, add) {
 		return c
 	}
 	i, n := f.choirCurrent(site.ID)
@@ -448,6 +458,10 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 	if dest != "" {
 		f.warpInFormation(f.place(dest).point)
 		f.Progress.Message = f.place(dest).Name
+		return
+	}
+	if strings.HasPrefix(verb, "filter:") {
+		f.fitSteamCloth(site, verb)
 		return
 	}
 	if strings.HasPrefix(verb, "hood:") {

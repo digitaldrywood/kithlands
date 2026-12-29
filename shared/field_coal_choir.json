@@ -85,6 +85,17 @@
   "success":"The siding caught the test load. Release the slate wagon beside Pell.",
   "mark":"Brake stripe","back":"Yellow mark"
  },
+ "filter":{
+  "item":"bandage","price":8,"enemy":"choir_midge",
+  "lead":"See the Oil lamp west of me? The grate below it spits poison. Cover it with a flax bandage or buy my cloth for %d gold.",
+  "ask":"Line the west grate?",
+  "clue":"A cloth over the vent catches one dose of poison from Condense for the first person hit. The blast still hurts. You can always step clear.",
+  "buy":"Use the fitter’s cloth · %d gold",
+  "wrap":"Use your %s · keep the gold",
+  "need":"Bring a %s or %d gold.",
+  "ready":"West trough · Cloth fitted. Step clear of Condense to avoid the blast.",
+  "spent":"Cloth spent · Poison stopped"
+ },
  "hood":{
   "lead":"Tova’s holding the air hood open just west of the gauge. Free her hands and she’ll work one valve for you.",
   "offer":"Check Tova’s hood first",

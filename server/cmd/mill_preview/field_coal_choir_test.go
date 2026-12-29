@@ -481,6 +481,7 @@ func TestEarnedWestCondense(t *testing.T) {
 				if err := p.f.save(path); err != nil {
 					t.Fatal(err)
 				}
+				t.Run("filter", func(t *testing.T) { checkEarnedFilter(t, dir, path, name) })
 				modes := []string{"basic", "active"}
 				if side == 1 {
 					modes = append(modes, "handoff")
