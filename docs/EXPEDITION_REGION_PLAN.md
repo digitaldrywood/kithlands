@@ -159,6 +159,16 @@ The western households and the workers at the eastern pans both have a stake in 
 | Z03.25 salt_coiner | Optional group fight at level 15 after .24 | Evade the press and recover Vell’s stamp. | 245 XP, 29 gold and a collar choice |
 | Z03.26 salt_wages | Level 14 after .24 | Pay the sickroom or the kitchen first. Neither requires killing Vell. | 175 XP, 26 gold and a passage to Saffron |
 
+### Level 10–15 equipment controls before the Lanternhook boots
+
+Seven headless continuations started at the Rime camp from two earned level 10 saves, TestPilotVendorRoad at 1,207 XP and TestPilotWinterLoads at 1,278 XP. The solo controls used the camp class picker. The trios changed only the controlled hero. Each followed Freight, the Saltglass dive, Lanternhook, the Sound and the Mint. Only the trios fought the optional elites. All seven retained the fitted bell gloves across saves for 1,396–1,642 simulated seconds through the Mint. No one went down. These runs share their opening and do not measure seven independent campaigns.
+
+| Controlled hero | Lowest health | XP at level 15 checkpoint | Equipment gap |
+| --- | --- | --- | --- |
+| Alden solo, spring / oath | 47% / 48% | 5,056 after Coal Orchard's first job | Only the level 1 ring and level 10 gloves equipped |
+| Alden solo, chain / cleave | 25% / 36% | 5,075 after Coal Orchard's first job | Only gloves equipped after changing class. The Warden exhausted food and water. |
+| Trio, Alden / Rook / Mira | 78% / 76% / 81% | 5,617 / 5,617 / 5,636 after Vell | The elite fights added a ring and collar. All seven controls still had empty feet slots. |
+
 ### The Tidemarks · Shore bills, three islands and the lightship
 
 This alternative to Coal Orchard starts after Saltglass. The shore claims help founders short of level 15. Crossing to Kite Island does not require a Mint clear or a shore settlement. The entire route is restricted to trial builds, including the optional level 20 crew fight.
