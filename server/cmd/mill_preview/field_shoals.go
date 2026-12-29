@@ -21,6 +21,7 @@ const (
 	shoalClicks   = "shoal:clicks"
 	shoalSignal   = "shoal:signal"
 	shoalLitter   = "shoal:litter"
+	shoalPatch    = "shoal:patch"
 	shoalUntil    = "shoal:until"
 	shoalFirst    = "shoal:first"
 )
@@ -33,6 +34,10 @@ type shoalLitterRun struct {
 }
 
 type tidalShoals struct {
+	Patch struct {
+		Offer, Found, Result []string
+		Back, Inspect        string
+	}
 	Litter shoalLitterRun
 	rent   *shaleRent
 	bolts  *shoalBolts
@@ -68,7 +73,7 @@ var shoalOrders = [...]struct {
 	{"salt", 16, 3, 0, 2, 2},
 	{"shelter", 16, 3, 3, 2, 2},
 	{"call", 16, 3, 0, 2, 2},
-	{"pitch", 17, 3, 0, 3, 3},
+	{"pitch", 17, 3, 4, 3, 3},
 	{"tow", 17, 5, 0, 3, 3},
 	{"reef", 17, 3, 0, 3, 3},
 	{"post", 18, 3, 0, 3, 3},
@@ -104,12 +109,12 @@ func (f *fieldSession) initShoals(dir string) error {
 	if len(d.Jobs) != len(shoalOrders) || len(d.Crew) != 3 || d.Shoals.Anchor != shoalReturn || d.Shoals.Name == "" || len(d.Pull) != 2 || d.Pull[0] <= 0 || d.Pull[1] <= 0 || d.Target != d.Pull[0]+2*d.Pull[1] || d.Seconds <= 0 || len(d.Slots) != 4 {
 		return fmt.Errorf("invalid Tidemarks")
 	}
-	for _, lines := range [][]string{d.Paper, d.Cord, d.Prices, d.Health, d.Chimes, d.Office, d.Shore.Press, d.Shore.Ruling, d.Shore.Giving, d.Shore.Portions} {
+	for _, lines := range [][]string{d.Patch.Offer, d.Patch.Found, d.Patch.Result, d.Paper, d.Cord, d.Prices, d.Health, d.Chimes, d.Office, d.Shore.Press, d.Shore.Ruling, d.Shore.Giving, d.Shore.Portions} {
 		if len(lines) != 2 || slices.Contains(lines, "") {
 			return fmt.Errorf("missing island terms")
 		}
 	}
-	if slices.Contains([]string{d.Leave, d.Closed, d.Need, d.East, d.Back, d.Next, d.Fare, d.Haul, d.Signal, d.Miss, d.Dry, d.Expired}, "") {
+	if slices.Contains([]string{d.Patch.Back, d.Patch.Inspect, d.Leave, d.Closed, d.Need, d.East, d.Back, d.Next, d.Fare, d.Haul, d.Signal, d.Miss, d.Dry, d.Expired}, "") {
 		return fmt.Errorf("missing island signs")
 	}
 	prev := diveFinal
@@ -158,6 +163,11 @@ func (f *fieldSession) checkShoals() error {
 	for i, path := range r.Routes {
 		if path.Task == "" || path.Risk == "" || path.Site != []string{d.Jobs[4].Reverse[1].Site, d.Jobs[4].Steps[1].Site}[i] || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == path.Guard && p.dist(f.place(path.Site).point) < 4 }) {
 			return fmt.Errorf("invalid litter route %s", path.Site)
+		}
+	}
+	for _, step := range d.Jobs[6].Reverse {
+		if step.Site != d.Jobs[6].Steps[0].Site || len(step.Choices) != 2 || step.Retry == "" {
+			return fmt.Errorf("invalid field repair at %s", step.Site)
 		}
 	}
 	if err := d.Glass.check(f); err != nil {
@@ -443,7 +453,18 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 	case 16:
 		s.Line += " " + d.Lightship.Helm
 	case 6:
-		if n == 2 {
+		if n == 0 {
+			if _, guard := f.liveFoe("shoal_crab"); guard == nil {
+				s.Task = d.Patch.Inspect
+			}
+		}
+		if n == 0 && f.Marks[shoalFreight] != 0 {
+			cargo := f.shoalIndex(shoalFreight)
+			s.Line += " " + d.Patch.Found[cargo]
+			s.Choices = append(slices.Clip(s.Choices), d.Patch.Offer[cargo])
+		} else if n > 0 && f.Marks[shoalPatch] != 0 {
+			return j.Reverse[2*f.shoalIndex(shoalPatch)+n-1]
+		} else if n == 2 {
 			if left := f.shoalTime(); left == 0 {
 				s = j.Steps[1]
 				s.Task = d.Expired
@@ -513,6 +534,12 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 					q.Coda = d.Litter.Aboard
 					q.ReturnNote = d.Litter.Back
 					q.Objective = q.ReturnNote
+				}
+			case 6:
+				if f.Marks[shoalPatch] != 0 {
+					q.ReturnNote = d.Patch.Back
+					q.Objective = q.ReturnNote
+					q.Coda = d.Patch.Result[f.shoalIndex(shoalPatch)]
 				}
 			case 7:
 				if d.bolts != nil && !f.done(d.bolts.Quest.ID) {
@@ -875,9 +902,17 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		f.give(d.Litter.Prize, 1)
 		f.chestReceipt(f.place(site), f.material(d.Litter.Prize).Name+" ×1")
 		q.ReturnNote = d.Litter.Back
-	case i == 6 && n == 1:
+	case i == 6 && n == 0:
+		delete(f.Marks, shoalPatch)
+		delete(f.Marks, shoalUntil)
+		if k == 1 {
+			f.Marks[shoalPatch] = f.shoalIndex(shoalFreight) + 1
+		}
+	case i == 6 && n == 1 && f.Marks[shoalPatch] == 0:
 		f.Marks[shoalUntil] = int(f.Elapsed*1000) + d.Seconds*1000
-	case i == 6 && n == 2:
+	case i == 6 && n == 2 && f.Marks[shoalPatch] != 0 && k == s.Correct:
+		q.ReturnNote = d.Patch.Back
+	case i == 6 && n == 2 && f.Marks[shoalPatch] == 0:
 		if f.shoalTime() == 0 {
 			if site == d.Jobs[i].Steps[1].Site {
 				f.Marks[shoalUntil] = int(f.Elapsed*1000) + d.Seconds*1000

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Cairn’s cargo reaches the wreck
+
+At level 17, spare tar and spare line now open distinct repairs alongside the original timed pitch run. TestEarnedKeelPatch reached Beck from earned solo and trio saves in 55.3s and 57.9s with retries and reloads, one hull splitter kill and the same payout. TestKeelRoute retained the hot pitch option. Browser inspection caught a stale guard instruction and confirmed the corrected choices in expedition-keel-packet-H11ZmpTM. TestContinuousIslands on the original path with the revised guards ended at 20 in 1,221.4s solo and 1,166.9s trio from the Mint, with 46% and 79% minimum health. These are simulated times.
+
 ## December 29 · Ride from the Mint
 
 The two departure entries now tell eligible travelers where to buy their own mount, its price and the speed gained. TestEarnedMintStable bought and rode at both stables from the same earned save, checked the bill and restored ownership on reload. The offer disappeared on purchase. Browser journal before and after scrolling in expedition-departure-3P5GejpC.

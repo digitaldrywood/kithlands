@@ -176,3 +176,54 @@ func TestKeelThreatCounter(t *testing.T) {
 		t.Fatal("volley persisted or repeated after interrupt")
 	}
 }
+
+func TestEarnedKeelPatch(t *testing.T) {
+	root := os.Getenv("KITHLANDS_KEEL_REPLAY")
+	if root == "" {
+		t.Skip("requires solo and trio saves from TestKeelRoute")
+	}
+	dir := trialBandDir(t)
+	for side, name := range []string{"solo", "trio"} {
+		t.Run(name, func(t *testing.T) {
+			p, save := earnedDrillFrom(t, dir, filepath.Join(root, name+".json"), name)
+			q := p.f.secondToll.shoals.Jobs[6].Quest
+			start := p.f.Elapsed
+			site := p.f.shoalStep(6, 0).Site
+			if p.f.Marks[shoalFreight] != side+1 {
+				t.Fatal("missing cargo")
+			}
+			p.visit(site)
+			if p.f.shoalStep(6, 0).Task != p.f.secondToll.shoals.Patch.Inspect {
+				p.fail("stale combat instruction")
+			}
+			save("keel")
+			for n := range q.Goal {
+				s := p.f.shoalStep(6, n)
+				if s.Site != site {
+					t.Fatal("sent to pitch pot")
+				}
+				answer := func(k int) { pierChoice(p.campaign, site, fmt.Sprintf(":%d:%d:%d", n, k, p.f.shoalToken())) }
+				if n == 0 {
+					answer(1)
+				} else {
+					answer(1 - s.Correct)
+					if p.f.progress(q) != n || p.f.Marks["retry:"+site] != 1 {
+						p.fail("incorrect repair accepted")
+					}
+					answer(s.Correct)
+				}
+				trialCheckpoint(p, dir)
+				if p.f.progress(q) != n+1 || p.f.Marks[shoalPatch] != side+1 || p.f.shoalTime() != 0 {
+					p.fail("lost local repair")
+				}
+			}
+			p.visit(q.NPC)
+			p.claim(q.ID)
+			trialCheckpoint(p, dir)
+			if !p.f.done(q.ID) || p.f.PaidQuests[q.ID].XP != q.XP || p.kills != 1 || p.wipes != 0 {
+				p.fail("keel handoff")
+			}
+			t.Logf("repair %s %.1fs", name, p.f.Elapsed-start)
+		})
+	}
+}
