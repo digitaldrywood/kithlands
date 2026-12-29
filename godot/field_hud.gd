@@ -1,4 +1,5 @@
 extends CanvasLayer
+const FIT_LIMIT := 192
 const Frames := preload("res://field_panels.gd")
 
 signal ordered(id: String)
@@ -265,7 +266,17 @@ var arrival_id := ""
 var objective_pointer := Rect2()
 var toast_left := 0.0
 var bag_open := false
-var font: Font
+var _labels := {}
+var font: Font:
+	set(value):
+		if font == value:
+			return
+		if font:
+			font.changed.disconnect(_clear_labels)
+		font = value
+		_clear_labels()
+		if font:
+			font.changed.connect(_clear_labels)
 var cameos := CAMEO.new()
 
 
@@ -1604,6 +1615,28 @@ func _box(r: Rect2, edge: Color = BRASS, bg: Color = INK, cut := 6.0) -> void:
 	panels.draw(canvas, r, edge, bg, int(cut))
 
 
+func _clear_labels() -> void:
+	_labels.clear()
+
+
+func _fit_label(message: String, pt: int, width: float) -> String:
+	var label: Variant = _labels.get(message)
+	if label and label[0] == pt and label[1] == width:
+		return label[2]
+	var line := message
+	if font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > width:
+		while (
+			line.length() > 1
+			and font.get_string_size(line + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > width
+		):
+			line = line.left(-1)
+		line += "…"
+	if _labels.size() >= FIT_LIMIT:
+		_labels.clear()
+	_labels[message] = [pt, width, line]
+	return line
+
+
 func _text(
 	r: Rect2, message: String, pt: int, ink := LIGHT, align := HORIZONTAL_ALIGNMENT_CENTER
 ) -> void:
@@ -1611,14 +1644,7 @@ func _text(
 		Vector2(r.position.x, r.get_center().y + font.get_ascent(pt) - font.get_height(pt) * 0.5)
 		. round()
 	)
-	var line := message
-	if font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > r.size.x:
-		while (
-			line.length() > 1
-			and font.get_string_size(line + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > r.size.x
-		):
-			line = line.left(-1)
-		line += "…"
+	var line := _fit_label(message, pt, r.size.x)
 	canvas.draw_string_outline(
 		font,
 		pos,

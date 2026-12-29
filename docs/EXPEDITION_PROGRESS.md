@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Reuse fitted HUD labels
+
+In a headless Mint fight, median text fitting fell from 421–425 to 121 microseconds. The two control runs spent 1,061 and 1,072 microseconds drawing the median combat HUD frame. With the cache the median was 935. Travel time was essentially unchanged and the worst frame still took 41.1 milliseconds. This measures CPU text layout only. The fitted labels matched across 34,066 samples and 480 width and size cases. The integrated export passed field_action_tip_test.gd, field_notice_test.gd, field_target_test.gd and the Chromium Mira saved return check.
+
 ## December 29 · Which way after First Water?
 
 [Neve and Pell after hand-in](proofs/expedition-orchard-return-v62Hi2J3/orchard-return.webp). Neve names Myra first and explains the bowl is optional. Pell points back to the cage for the Tip Yard ride after either slate outcome. A settled receipt no longer repeats the instruction to deliver what the speaker just received. The first headless browser pass exposed this in both receipts. I inspected the corrected screens on a second pass. TestEarnedOrchardGuides covered four earned branches and the return ride. TestFitReceipt, TestPumpReceipt, TestSupperChoices and TestLeatPumpAndStall passed. Eight earned routes across TestContinuousIslands, TestBandFittingRoutes and TestMainOrchard also finished on the prior snapshot.

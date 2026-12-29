@@ -184,7 +184,31 @@ func _healing_redraw() -> bool:
 	return passed
 
 
+func _label_fit() -> void:
+	var hud := HUD.new()
+	root.add_child(hud)
+	var text := "Bell keeper · 12 m"
+	var narrow := hud.font.get_string_size("Bell…", HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	assert(hud._fit_label(text, 16, narrow) == "Bell…")
+	assert(hud._fit_label(text, 16, narrow) == "Bell…")
+	assert(hud._fit_label(text, 16, 500.) == text)
+	assert(hud._fit_label(text, 16, narrow) == "Bell…")
+	assert(hud._fit_label(text, 32, narrow).length() < 5)
+	var face := FontVariation.new()
+	face.base_font = hud.font
+	hud.font = face
+	assert(hud._labels.is_empty())
+	for i in HUD.FIT_LIMIT + 5:
+		var timer := "Ready in %ds" % i
+		assert(hud._fit_label(timer, 16, 500.) == timer)
+		assert(hud._labels.size() <= HUD.FIT_LIMIT)
+	face.emit_changed()
+	assert(hud._labels.is_empty())
+	hud.free()
+
+
 func run() -> void:
+	_label_fit()
 	if not await _healing_redraw():
 		quit(1)
 		return
