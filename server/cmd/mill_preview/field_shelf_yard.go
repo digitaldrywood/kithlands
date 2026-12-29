@@ -115,6 +115,9 @@ func (f *fieldSession) tallowPull(k int, s riverStep) bool {
 func (f *fieldSession) shelfOffer(site string) (tallowOffer, int, string) {
 	d := &f.secondToll.shelf
 	switch {
+	case site == sieveKiln && f.done(sieveQuest):
+		b := &f.secondToll.basin
+		return b.Sieve.Offers[f.shoalIndex(sieveMethod)], 1, b.Jobs[basinSieve].Quest.Name
 	case site == combBench && f.done(combQuest):
 		b := &f.secondToll.basin
 		k := f.shoalIndex(combCut)
@@ -140,7 +143,11 @@ func (f *fieldSession) shelfStore(site string, c *councilCard, add func(string, 
 	c.Quest, c.Clue = title, offer.Line
 	if spare < rate {
 		c.Clue += " " + fmt.Sprintf(a.Need, spare, rate)
-		add("leave", d.Leave)
+		leave := d.Leave
+		if site == sieveKiln {
+			leave = f.secondToll.basin.Leave
+		}
+		add("leave", leave)
 	} else {
 		add(fmt.Sprintf("barter:%s:%d", offer.Item, spare), fmt.Sprintf(a.Pay, rate, f.material(offer.Item).Name, f.material(offer.Gift).Name))
 	}

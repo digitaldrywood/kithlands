@@ -65,6 +65,10 @@ func (f *fieldSession) basinCard(site fieldSite, c *councilCard, add func(string
 		add("return", fmt.Sprintf(d.Back, f.place(dest).Name))
 		return c
 	}
+	if site.ID == sieveKiln && f.done(sieveQuest) {
+		f.shelfStore(site.ID, c, add)
+		return c
+	}
 	if site.ID == combBench && f.done(combQuest) {
 		f.combStore(c, add)
 		return c
@@ -75,6 +79,12 @@ func (f *fieldSession) basinCard(site fieldSite, c *councilCard, add func(string
 	}
 	c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
 	switch {
+	case i == basinSieve && n == 1 && f.secondarySkill("Cooking") >= d.Sieve.Skill:
+		add("knead", d.Sieve.Shortcut)
+	case i == basinSieve && n == 2 && f.Marks[sieveMethod] == 2 && f.Marks[sieveCleared] == 0:
+		c.Clue = d.Sieve.Guard
+		add("leave", d.Leave)
+		return c
 	case i == basinRounds && f.roundsChoice(c, s, n, add):
 		return c
 	case i == basinComb:
@@ -148,6 +158,10 @@ func (f *fieldSession) basinReply(site, verb string) {
 		f.dirty = true
 		return
 	}
+	if site == sieveKiln && f.done(sieveQuest) {
+		f.sieveTrade(verb)
+		return
+	}
 	if site == combBench && f.done(combQuest) {
 		f.combPurchase(verb)
 		return
@@ -158,6 +172,12 @@ func (f *fieldSession) basinReply(site, verb string) {
 	}
 	d := &f.secondToll.basin
 	q := d.Jobs[i].Quest
+	if i == basinSieve && n == 1 && verb == "knead" && f.secondarySkill("Cooking") >= d.Sieve.Skill {
+		f.Marks[sieveMethod] = 1
+		f.questItem(q.Event, 2)
+		f.Progress.Message = f.sieveStep(3).Task
+		return
+	}
 	if i == basinRounds && n == 0 {
 		f.roundsBegin(verb)
 		return
@@ -213,6 +233,13 @@ func (f *fieldSession) basinReply(site, verb string) {
 		case i == 2 && n == 1:
 			f.Marks[basinRun] = 1 + int(f.Elapsed*1000)
 		case i == 2 && n == 2 && f.basinFlow().Fraction < 1:
+			return
+		case i == basinSieve && n == 1:
+			f.Marks[sieveMethod] = 1 + k
+			if k == 1 {
+				f.revivePatrol(sifterID)
+			}
+		case i == basinSieve && n == 2 && f.Marks[sieveMethod] == 2 && f.Marks[sieveCleared] == 0:
 			return
 		case i == basinLights && n == 0:
 			f.Marks[basinNight] = k + 1

@@ -16,8 +16,9 @@ static var variants := {}
 
 static func fit(rig: Node3D, id: String) -> void:
 	var weirjaw := id == "basin_weirjaw"
-	var adult := weirjaw or id in ["reedway_fish_2", "basin_reaver"]
-	var form := 2 if weirjaw else int(adult)
+	var sifter := id == "basin_sifter"
+	var adult := weirjaw or sifter or id in ["reedway_fish_2", "basin_reaver"]
+	var form := 3 if sifter else 2 if weirjaw else int(adult)
 	if not variants.has(form):
 		var pieces := {}
 		var material := StandardMaterial3D.new()
@@ -31,6 +32,8 @@ static func fit(rig: Node3D, id: String) -> void:
 					_body(c,adult)
 					if weirjaw:
 						_weirjaw(c)
+					elif sifter:
+						_sieve(c)
 				"Fronds":
 					_tail(c,adult)
 				_:
@@ -104,6 +107,29 @@ static func _body(c: Carving, adult: bool) -> void:
 		var end := Vector3(0,.924-.069*i,z-.165)
 		c.beam(base,end,.047,trim,.006)
 		c.quad(base,end,end-Vector3(.0,.069,.135),base-Vector3(.0,.06,.135),flank)
+
+
+static func _sieve(c: Carving) -> void:
+	var center := Vector3(0., .745, .084)
+	var across := Vector3(.993, .118, 0.)
+	var along := Vector3(0., .18, .984)
+	for i in 20:
+		var start := TAU * i / 20.
+		var end := TAU * (i + 1) / 20.
+		var a := center + .408 * (cos(start) * across + sin(start) * along)
+		var b := center + .408 * (cos(end) * across + sin(end) * along)
+		c.beam(a, b, .046, "97602f")
+		if i % 4 == 0:
+			c.beam(a, a + .072 * Vector3.UP, .046, IVORY, .026)
+	for i in range(-4, 5):
+		var offset := i * .089
+		var radius := sqrt(.408 * .408 - offset * offset)
+		for axis in [across, along]:
+			var base: Vector3 = center + axis * offset
+			var arm: Vector3 = (along if axis == across else across) * radius
+			c.beam(base - arm, base + arm, .011, "e8c081", .011, 4)
+	for side in [-1., 1.]:
+		c.rope(center + across * .388 * side, Vector3(.31 * side, .32, .42), .063, .023, "783724")
 
 
 static func _weirjaw(c: Carving) -> void:

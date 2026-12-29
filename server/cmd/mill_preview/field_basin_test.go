@@ -117,6 +117,9 @@ func testBasin(t *testing.T, earned bool) {
 }
 
 func pilotBasin(p *pilgrimage, dir, label string, side, fight int, earned bool) {
+	pilotBasinUntil(p, dir, label, side, fight, earned, basinTow)
+}
+func pilotBasinUntil(p *pilgrimage, dir, label string, side, fight int, earned bool, stop int) {
 	c := p.campaign
 	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
 	save := func(tag, site string) {
@@ -127,7 +130,7 @@ func pilotBasin(p *pilgrimage, dir, label string, side, fight int, earned bool) 
 	save("arrival", "basin_lute")
 	for i, j := range c.f.secondToll.basin.Jobs {
 		q := j.Quest
-		if i == basinTow {
+		if i == stop {
 			break
 		}
 		if i == basinBounty && !earned {

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z07.14 · The sieve with teeth
+
+Orven’s missing flour leads to an opt-in shell attack, a release route or a Cooking 25 shortcut. The earlier drive choice changes the trail. Finishing opens soup or roast barter. Scripted solo runs took 121.6 seconds for release, 83.6 with Cooking and 91.6 fighting at 22% low health. An earned trio took 68.5 seconds fighting at full health, and 121.6 releasing. The party fight remains easier. Private level 20 only. Projected level 26 placement leaves 466 XP to 27 solo, and the trio reaches 27. Pre-30 shortfalls remain 6,365 and 4,510. Corrected a duplicate channel record caught by integration and the baking stone’s exit label. Both earned paths, independent solo checks, band forecasts, Ada’s collectors and town mail passed. See docs/proofs/expedition-sieve-fba6X3rc/sieve.webp.
+
 ## December 29 · Far Roads · Defer distant camp arrivals
 
 On the same earned trio ferry crossing, the longest Chromium frame dropped from 3,737 to 1,065 ms and headless CPU work from 2,182 to 459 ms. The pause remains noticeable. Escorts and boat riders stay immediate. Verified 43 arrivals, 14 lit hosts, projected clicks, quest hosts, streaming and tile release. Tavi gave an approach cue out of range and Edda opened Vell the Coiner on right-click. Browser cold start and reload passed.
