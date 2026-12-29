@@ -1,13 +1,16 @@
 {
-  "winterpass":"wild","areas":[],"blocks":[],"patrols":[],
+  "winterpass":"wild","areas":[],"blocks":[],"patrols":[
+    {"id":"freight_guard_west","kind":"wolf","name":"Quay wolf","level":10,"x":-14,"z":467,"to_x":-12,"to_z":467,"bonusHP":10},
+    {"id":"freight_guard_east","kind":"bat","name":"Icehouse bat","level":10,"x":14,"z":467,"to_x":12,"to_z":467,"bonusHP":40}
+  ],
   "sites":[
     {"id":"pass_packer","kind":"npc","prop":"npc","wild":true,"race":"brin","name":"Ive, freight packer","x":-6,"z":410},
     {"id":"pass_factor","kind":"npc","prop":"npc","wild":true,"delta":true,"race":"oren","name":"Tavra, quay factor","x":-4,"z":485},
     {"id":"toll_pier_pass_roll","kind":"toll","prop":"Planks","wild":true,"name":"Oilcloth bundle","x":-85,"z":397},
     {"id":"toll_pier_pass_cart","kind":"toll","prop":"Planks","wild":true,"name":"Downhill freight cart","x":1,"z":411},
     {"id":"toll_pier_pass_brass","kind":"toll","prop":"Planks","wild":true,"delta":true,"name":"Customs balance","x":6,"z":478},
-    {"id":"toll_pier_pass_seed","kind":"toll","prop":"Planks","wild":true,"delta":true,"name":"Spilled seed sacks","x":-30,"z":484},
-    {"id":"toll_pier_pass_herb","kind":"toll","prop":"Planks","wild":true,"delta":true,"name":"Infirmary cold box","x":33,"z":483},
+    {"id":"toll_pier_pass_seed","kind":"toll","prop":"Planks","wild":true,"delta":true,"name":"Spilled seed sacks","x":-10,"z":466.5},
+    {"id":"toll_pier_pass_herb","kind":"toll","prop":"Planks","wild":true,"delta":true,"name":"Infirmary cold box","x":10,"z":466.5},
     {"id":"toll_pier_pass_desk","kind":"toll","prop":"Planks","wild":true,"delta":true,"name":"Saltglass freight desk","x":0,"z":492}
   ],
   "guardian":"rime_boss",
@@ -17,13 +20,13 @@
   "rebate":"Ett sends her thanks. Each purchase here costs one gold less.",
   "stock":[
     {"name":"The growers’ counter",
-     "enemy":"sun_patrol2","danger":"The Briar Wolf has its teeth in the seed sacks. Kill it before you reach for a tag.","leave":"Back away from the sacks",
-     "cargo":{"site":"toll_pier_pass_seed","task":"Kill the Briar Wolf west of the quay. Salvage the growers’ freight tag.","line":"The wolf tore through both sacks. One tag says four stone in barley. The other says four stone in moonblossom. The seeds on the road are tiny silver crescents.","choices":["Save the moonblossom tag","Save the barley tag"],"retry":"A barley grain is long and gold. Check the spill again."},
+     "enemy":"freight_guard_west","recover":"Inspect the spilled sacks for the growers’ freight tag.","danger":"The Quay wolf has its teeth in the seed sacks. Kill it before you reach for a tag.","leave":"Back away from the sacks",
+     "cargo":{"site":"toll_pier_pass_seed","task":"Kill the Quay wolf behind the northwest house.","line":"The wolf tore through both sacks. One tag says four stone in barley. The other says four stone in moonblossom. The seeds on the road are tiny silver crescents.","choices":["Save the moonblossom tag","Save the barley tag"],"retry":"A barley grain is long and gold. Check the spill again."},
      "sign":"Sign for moonblossom and sunroot seeds","switch":"Review the infirmary’s claim instead",
      "clue":"The growers have room for a seed chest. Buy seeds here to plant on your own plots.","goods":[{"id":"blossom_seed","price":6},{"id":"sunroot_seed","price":8}]},
     {"name":"The infirmary counter",
-     "enemy":"sun_patrol1","danger":"The Mill Bat dives at every flash of the brass latch. Kill it before you open the box.","leave":"Step away from the latch",
-     "cargo":{"site":"toll_pier_pass_herb","task":"Kill the Mill Bat east of the quay. Check the infirmary cold box.","line":"The ice has melted. Four stone of herbs lie in two stone of water. The infirmary paid for the whole load, ice included. Which bill can you prove is theirs?","choices":["Four stone of dry herbs","Six stone packed in ice"],"correct":1,"retry":"Count the water. That was ice on the scales."},
+     "enemy":"freight_guard_east","recover":"Open the infirmary cold box. Check what’s left inside.","danger":"The Icehouse bat dives at every flash of the brass latch. Kill it before you open the box.","leave":"Step away from the latch",
+     "cargo":{"site":"toll_pier_pass_herb","task":"Kill the Icehouse bat behind the northeast house.","line":"The ice has melted. Four stone of herbs lie in two stone of water. The infirmary paid for the whole load, ice included. Which bill can you prove is theirs?","choices":["Four stone of dry herbs","Six stone packed in ice"],"correct":1,"retry":"Count the water. That was ice on the scales."},
      "sign":"Sign for wild sage and river mint","switch":"Review the growers’ claim instead",
      "clue":"The dispensary has room for a cold box. Buy herbs to brew potions and make dressings.","goods":[{"id":"sage","price":5},{"id":"mint","price":4}]}
   ],

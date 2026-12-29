@@ -354,6 +354,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 			f.holdDrill(&f.Foes[i])
 		}
 	}
+	f.prepareFreight()
 	f.prepareWatchBats()
 	f.prepareSnapclaws()
 	f.prepareEcho()
@@ -563,6 +564,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		saved.Foes = f.Foes
 		f.expedition = saved
 		f.checkTrail()
+		f.prepareFreight()
 		f.prepareWatchBats()
 		f.prepareSnapclaws()
 		f.prepareEcho()

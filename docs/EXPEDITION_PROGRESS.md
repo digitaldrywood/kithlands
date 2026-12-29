@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Z02.26 · Quay patrols
+
+A one-time level 10 guard now protects the [selected shipment](proofs/expedition-quay-pCGJH15V/cargo.webp) behind the houses. The objective switches from combat to inspection when the guard falls. Four solo routes reached level 11 in 184–188 simulated seconds. A level 7 visitor crossed both empty sites without a fight. TestFreightEvidence checked reload and respawn. The extra encounter improved the handoff, but reaching 11 still takes too little play on this route.
+
 ## December 28 · H04.11 · The Cook Eats First
 
 Brin can commission a travelling oven from Hartwood or a night kitchen from Sootscar. Each uses a different six-pan puzzle. [Baking and daily meals](proofs/expedition-pressoven-J5e2aiqb/pans.webp). In the first browser run the kitchen shared a prompt with camp, so pressing F rested the party. Moving it south put the oven first. Both earned saves now select the correct meal and F delivered apple rings or a squash cake in the browser. TestEarnedOven passed the original fresh journeys and the corrected earned replays. There are 402 checked briefs.

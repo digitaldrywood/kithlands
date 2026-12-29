@@ -18,6 +18,17 @@ func (p *pilgrimage) freightDirection(id, target string, delta, local, ready boo
 		if row.ID != id {
 			continue
 		}
+		if id == passBill && !ready {
+			if claim := p.f.freightClaim(); claim != nil && target == claim.Cargo.Site {
+				want := claim.Cargo.Task
+				if p.f.Marks["cleared:"+claim.Enemy] != 0 {
+					want = claim.Recover
+				}
+				if row.Objective != want {
+					p.t.Fatalf("cargo tracker %q, want %q", row.Objective, want)
+				}
+			}
+		}
 		if row.Action != "use:"+target || row.Ready != ready || row.Local != local || row.Region != region {
 			p.t.Fatalf("%s expected %s region %q local %t ready %t, got %s region %q local %t ready %t", id, target, region, local, ready, row.Action, row.Region, row.Local, row.Ready)
 		}
@@ -72,6 +83,13 @@ func (p *pilgrimage) runFreight(elite bool, choice int, dir string) {
 						c.fight()
 					}
 				}
+				if c.f.Marks["cleared:"+stall.Enemy] != 1 || c.f.freightStep(j, 1).Task != stall.Recover {
+					c.fail("missing recovery instruction")
+				}
+				p.freightDirection(q.ID, cargo.Site, true, true, false)
+				p.checkpoint("Guard cleared")
+				p.freightDirection(q.ID, cargo.Site, true, true, false)
+				proof("cleared")
 				pierChoice(c, cargo.Site, fmt.Sprintf(":%d", 1-cargo.Correct))
 				p.freightDirection(q.ID, cargo.Site, true, true, false)
 				if c.f.Marks[passCounter] != 0 {
@@ -193,6 +211,11 @@ func TestPilotFreightClaims(t *testing.T) {
 			}
 			pilotSaltArrival(p, 1)
 			pilotSaltDive(p, 2, 2)
+			for _, stock := range p.f.secondToll.freight.Stock {
+				if p.f.foe(stock.Enemy) != nil {
+					p.fail("guard returned after Saltglass")
+				}
+			}
 		})
 	}
 }
@@ -224,6 +247,7 @@ func TestFreightEvidence(t *testing.T) {
 	delete(f.Marks, passCounter)
 	f.Marks[q.Event] = 1
 	f.Marks[passCargo] = 1
+	f.prepareFreight()
 	for i, stock := range d.Stock {
 		site := stock.Cargo.Site
 		if card(desk) != nil || card(d.Stock[1-i].Cargo.Site) != nil {
@@ -238,6 +262,15 @@ func TestFreightEvidence(t *testing.T) {
 			t.Fatal("claimed while guarded")
 		}
 		f.foe(stock.Enemy).HP = 0
+		f.freightKill(stock.Enemy)
+		for n, e := range f.Foes {
+			if e.ID == stock.Enemy {
+				f.advanceFoe(n, 2*f.rules.Foes[e.Kind].Respawn)
+				if f.foe(e.ID) != nil {
+					t.Fatal("patrol respawned before evidence collection")
+				}
+			}
+		}
 		reply(site, verb)
 		if c := card(desk); c == nil || c.Replies[0].Label != stock.Sign {
 			t.Fatal("no signature after claiming", site, c)
@@ -258,4 +291,36 @@ func TestFreightEvidence(t *testing.T) {
 	if f.Marks[passCounter] != 1 || f.progress(q) != q.Goal {
 		t.Fatal("could not return to the first supplier")
 	}
+}
+
+func TestFreightFirstArrival(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[6] - f.Progress.XP)
+	f.rest(&f.Progress)
+	f.warp(f.place("sun_road").point)
+	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100}
+	c.visit("sun_road")
+	verifyQuayArrival(c)
+	if src := os.Getenv("KITHLANDS_FREIGHT_VISITOR"); src != "" {
+		visitor := restReplay(t, restSaveCopy(t, src))
+		visitor.walkQuests = true
+		verifyQuayArrival(visitor)
+	}
+}
+func verifyQuayArrival(c *campaign) {
+	f := c.f
+	start, hp := f.Elapsed, c.v.Party[0]
+	floor := 100 * hp.HP / hp.MaxHP
+	for _, stock := range f.secondToll.freight.Stock {
+		c.visit(stock.Cargo.Site)
+		if c.v.Level != 7 || f.foe(stock.Enemy) != nil || c.encounters != 0 || c.v.Combat || c.low < floor || c.v.Council != nil {
+			c.fail("unsafe first visit")
+		}
+	}
+	c.visit("sun_camp")
+	if c.encounters != 0 || c.low < floor {
+		c.fail("unsafe return to town")
+	}
+	c.t.Logf("L7 %.1fs start %d%% minimum %d%% encounters %d", f.Elapsed-start, floor, c.low, c.encounters)
 }

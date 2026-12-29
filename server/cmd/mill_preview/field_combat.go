@@ -1044,7 +1044,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	if e.HP == 0 && strings.HasPrefix(e.ID, "load_") {
 		return
 	}
-	if e.HP == 0 && strings.HasPrefix(e.ID, "ropewalk_") {
+	if e.HP == 0 && (strings.HasPrefix(e.ID, "ropewalk_") || strings.HasPrefix(e.ID, freightGuard)) {
 		return
 	}
 	if d := f.homelandElites[e.ID]; d != nil && d.hold(f, e) {

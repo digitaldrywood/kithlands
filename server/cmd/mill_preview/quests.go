@@ -1212,6 +1212,7 @@ func (f *fieldSession) questKill(e *foeState) {
 		f.questItem("survey:keeper", 1)
 		f.Progress.Message = f.secondToll.survey.Salvage
 	}
+	f.freightKill(e.ID)
 	f.watchKill(e)
 	f.apiaryKill(e)
 	f.plumbKill(e)
