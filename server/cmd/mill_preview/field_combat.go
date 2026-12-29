@@ -736,6 +736,10 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	if f.Target == e.ID {
 		f.Target = ""
 	}
+	if inletBit(e.ID) != 0 {
+		f.clearInlet(e.ID)
+		return
+	}
 	if f.dropHelmGuard(e) {
 		return
 	}
@@ -840,6 +844,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	f.broodDrop(e.ID, &p)
 	f.mintDrop(e, &p)
 	f.lightshipDrop(e, &p)
+	if e.ID == eastSlinger && f.Marks[flashStage] > 0 {
+		f.releaseFlashHound()
+	}
 	if e.PairedQuest == lostPannier {
 		f.pannierDrop(e, &p)
 	}
@@ -1976,6 +1983,9 @@ func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast
 			return false
 		}
 	}
+	if f.Marks[flashStage] > 0 {
+		f.breakFlash()
+	}
 	if f.fall() {
 		return true
 	}
@@ -2157,6 +2167,9 @@ func (f *fieldSession) fight(dt float64) {
 		}
 	}
 	f.advanceHelmWatch()
+	if f.Marks[flashStage] > 0 {
+		f.advanceFlash()
+	}
 	f.checkTrail()
 	closest := f.closestPursuer()
 	target := f.foe(f.Target)

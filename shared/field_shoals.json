@@ -431,6 +431,20 @@
    ]
   },
   "sights":{
+   "flash":{
+    "site":"toll_pier_shoal_beams","item":"ration","callAt":70,
+    "watch":[{"x":-4,"z":1628},{"x":1,"z":1632}],
+    "choice":"Walk the crosswalk to blind the second guard, or signal here and skip both walks. Close on the slinger. The mastiff joins at 70% health. Dodge its chain. A ration keeps it away until he falls.",
+    "walk":"Walk the glasses · One guard at a time",
+    "call":"Flash the lanterns · Fight both here",
+    "bait":"Lure the hound · Fight in turn here",
+    "start":"Close to 2 m or interrupt. Watch the west rail for the chain.",
+    "fed":"The mastiff took the bait. It’ll charge when the slinger falls.",
+    "rush":"Mastiff incoming from the west rail. Sidestep the chain.",
+    "lost":"The lanterns went dark. The surviving watch has gone back to the crosswalk.",
+    "adjust":"Read both shutters at the twin lanterns.",
+    "pair":["Set the west reflector","Set the east reflector"]
+   },
    "pegs":["toll_pier_shoal_westglass","toll_pier_shoal_westouter","toll_pier_shoal_eastglass","toll_pier_shoal_eastouter"],
    "lens":["Narrow beam · Use the outer glasses, farther from the crane.","Broad beam · Use the inner glasses, closer to the crane."],
    "miss":["A crane chain cuts the star in half. Go eight paces farther out from the crane.","The spray catches the broad light and turns the whole glass white. Move eight paces toward the crane."],

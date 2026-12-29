@@ -1000,6 +1000,10 @@ func (f *fieldSession) currentPatrol(i int) patrol {
 		p.ToX, p.ToZ = p.X+1, p.Z
 	}
 	if bit := lightGuardBit(p.ID); bit != 0 {
+		if f.Marks[flashStage] > 0 {
+			p.point = f.secondToll.shoals.Lightship.Sights.Flash.Watch[bit-1]
+			p.ToX, p.ToZ = p.X, p.Z
+		}
 		if f.helmGuard() == p.ID {
 			p.point = f.secondToll.shoals.Lightship.Watch.Deck[bit-1]
 			p.ToX, p.ToZ = p.X, p.Z

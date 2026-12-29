@@ -24,6 +24,7 @@ func lightGuardBit(id string) int {
 }
 
 type lightSights struct {
+	Flash                        lanternFlash
 	Pegs                         [4]string
 	Watch, Glare                 [2]string
 	First                        string
@@ -55,6 +56,9 @@ func (d *lightSights) check(f *fieldSession) error {
 		}
 	}
 	if len(f.rules.Levels) >= 19 {
+		if err := d.Flash.check(f); err != nil {
+			return err
+		}
 		found := 0
 		for _, p := range f.world.Patrols {
 			bit := lightGuardBit(p.ID)
@@ -77,7 +81,7 @@ func (d *lightSights) check(f *fieldSession) error {
 
 func (f *fieldSession) sightView() *sightView {
 	pending := f.Marks[lightPending]
-	if pending <= 0 || pending > 3 || f.shoalIsland(f.anchor()) != 4 {
+	if pending <= 0 || pending > 3 || f.Marks[flashStage] > 0 || f.shoalIsland(f.anchor()) != 4 {
 		return nil
 	}
 	v := &sightView{Lens: 1 + f.shoalIndex(lightLens), Checked: 3 &^ pending}
@@ -89,6 +93,9 @@ func (f *fieldSession) sightView() *sightView {
 
 func (f *fieldSession) sightStep() riverStep {
 	d := &f.secondToll.shoals.Lightship.Sights
+	if stage := f.Marks[flashStage]; stage > 0 {
+		return f.flashStep(stage)
+	}
 	pending := f.Marks[lightPending] & 3
 	side := 0
 	if pending == 2 {
@@ -109,6 +116,9 @@ func (f *fieldSession) sightCard(site string, c *councilCard, add func(string, s
 	pending := f.Marks[lightPending]
 	if pending <= 0 || pending > 3 {
 		return false
+	}
+	if f.Marks[flashStage] > 0 || site == f.secondToll.shoals.Lightship.Sights.Flash.Site {
+		return f.flashCard(site, c, add)
 	}
 	h := &f.secondToll.shoals
 	d := &h.Lightship.Sights
@@ -150,7 +160,7 @@ func (f *fieldSession) sightReply(site, verb string) {
 	d := &f.secondToll.shoals.Lightship.Sights
 	i := slices.Index(d.Pegs[:], site)
 	pending := f.Marks[lightPending]
-	if i < 0 || pending > 3 || pending <= 0 || i%2 == f.shoalIndex(lightLens) {
+	if f.Marks[flashStage] > 0 || i < 0 || pending > 3 || pending <= 0 || i%2 == f.shoalIndex(lightLens) {
 		return
 	}
 	side := i / 2

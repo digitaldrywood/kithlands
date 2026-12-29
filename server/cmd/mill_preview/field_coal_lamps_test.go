@@ -27,11 +27,15 @@ func pilotLamps(p *pilgrimage, dir string, defend bool, save func(string)) {
 	save("choice")
 	start, kills := c.f.Elapsed, c.kills
 	if defend {
-		replyPier(c, gauge, ":air:1")
-		if c.f.Marks[lampPhase] != lampDefend {
-			c.fail("missing cinder leech")
+		verb := ":air:1"
+		if p.continuous && os.Getenv("KITHLANDS_MATCHED_SURGE") == "prime" {
+			verb = ":air:prime"
 		}
-		save("leech")
+		replyPier(c, gauge, verb)
+		if c.f.Marks[lampPhase] != lampDefend {
+			c.fail("missing inlet defense")
+		}
+		save("raker")
 		for k := 0; k < 600 && c.f.Marks[lampPhase] == lampDefend; k++ {
 			c.haulTurn()
 		}
@@ -99,9 +103,9 @@ func TestEarnedColdLamps(t *testing.T) {
 
 func TestColdLamps(t *testing.T) {
 	dir := trialBandDir(t)
-	for _, mode := range []string{"legacy", "timeout", "retreat", "blue-first", "red-first"} {
+	for _, mode := range []string{"legacy", "timeout", "timeout-party", "retreat", "blue-first", "red-first"} {
 		t.Run(mode, func(t *testing.T) {
-			p := choirPilot(t, dir, false)
+			p := choirPilot(t, dir, mode == "timeout-party")
 			c := p.campaign
 			d := c.f.secondToll.coal.Choir
 			j := d.Jobs[0]
@@ -109,6 +113,9 @@ func TestColdLamps(t *testing.T) {
 			gauge := j.Steps[1].Site
 			c.f.questItem("accepted:"+q.ID, 1)
 			c.f.warpInFormation(c.f.place(j.Steps[0].Site).point)
+			if mode == "timeout-party" {
+				c.f.Marks[coalWater] = 1
+			}
 			if mode == "red-first" {
 				c.f.Marks[coalWater] = 2
 			}
@@ -123,7 +130,7 @@ func TestColdLamps(t *testing.T) {
 				crew = 0
 				delete(c.f.Marks, lampPhase)
 				trialCheckpoint(p, dir)
-			case "timeout":
+			case "timeout", "timeout-party":
 				pierChoice(c, gauge, ":air:0")
 				pierChoice(c, gauge, ":air:stop")
 				pierChoice(c, gauge, ":air:0")
@@ -148,18 +155,20 @@ func TestColdLamps(t *testing.T) {
 				if c.f.Marks[lampPhase] != lampChoice || c.f.Marks[lampUntil] != 0 || c.f.Marks[lampCrew] != 0 || c.f.progress(q) != 1 || c.v.Lamps == nil || c.v.Lamps.Cue != d.Lamps.Retry {
 					c.fail("pressure failed to expire")
 				}
-				crew = crewBelow
-				pilotLamps(p, dir, true, nil)
+				if mode == "timeout-party" {
+					crew = crewBelow
+				}
+				pilotLamps(p, dir, crew == crewBelow, nil)
 			case "retreat":
 				pierChoice(c, gauge, ":air:1")
-				if c.f.foe(lampLeech) == nil {
+				if c.f.foe(inletCaller) == nil {
 					c.fail("missing inlet attack")
 				}
 				c.input(fieldCommand{Go: true, point: c.f.place(choirReturn).point})
 				for k := 0; k < 170 && c.f.Marks[lampPhase] == lampDefend; k++ {
 					c.tick("")
 				}
-				if c.f.Marks[lampPhase] != lampChoice || c.f.foe(lampLeech) != nil || c.kills != 0 || c.f.Marks[lampCrew] != 0 || c.v.Lamps == nil || c.v.Lamps.Cue != d.Lamps.Lost {
+				if c.f.Marks[lampPhase] != lampChoice || c.f.foe(lampLeech) != nil || c.f.foe(inletCaller) != nil || c.kills != 0 || c.f.Marks[lampCrew] != 0 || c.v.Lamps == nil || c.v.Lamps.Cue != d.Lamps.Lost {
 					c.fail("leech did not retreat")
 				}
 				trialCheckpoint(p, dir)

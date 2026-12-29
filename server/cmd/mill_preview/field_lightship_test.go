@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -135,6 +136,8 @@ func pilotLightshipEnd(p *pilgrimage, dir string, side int, challenge func()) {
 					c.fail("missing lens tradeoff before choice")
 				}
 				c.turn("reply:" + card.Replies[side].ID)
+			case i == 15 && n == 2 && c.roles != nil && c.roles.matched != nil && c.f.Progress.Size == 3 && os.Getenv("KITHLANDS_MATCHED_FLASH") != "":
+				pilotFlash(p, s.Site, os.Getenv("KITHLANDS_MATCHED_FLASH"))
 			case i == 16 && n == 1:
 				pilotCaptain(p, s.Site)
 			default:
@@ -177,6 +180,52 @@ func pilotLightshipEnd(p *pilgrimage, dir string, side int, challenge func()) {
 	}
 	c.t.Logf("Drydock route %.1fs XP %d to %d, kills %d, min HP %d%% downs %d", c.f.Elapsed-start, xp, c.f.Progress.XP, c.kills-kills, c.low, c.downs)
 }
+func pilotFlash(p *pilgrimage, site, option string) {
+	c := p.campaign
+	c.visit(site)
+	save := func(stage string) {
+		if dest := os.Getenv("KITHLANDS_FLASH_SAVES"); dest != "" {
+			file := filepath.Join(dest, filepath.Base(c.t.Name())+"-"+stage+".json")
+			if _, err := os.Lstat(file); !os.IsNotExist(err) {
+				c.t.Fatal(file)
+			}
+			if err := c.f.save(file); err != nil {
+				c.t.Fatal(err)
+			}
+		}
+	}
+	save("pins")
+	start, kills, wipes := c.f.Elapsed, c.kills, c.wipes
+	item := c.f.secondToll.shoals.Lightship.Sights.Flash.Item
+	rations := c.f.count(item)
+	if option == "bait" {
+		rations--
+	} else if option != "call" {
+		c.fail("unknown flash choice " + option)
+	}
+	replyPier(c, site, ":flash:"+option)
+	if c.f.Marks[lightPending] != 3 || !c.v.Combat || c.f.count(item) != rations {
+		c.fail("alarm did not fire")
+	}
+	save("attack")
+	for n := 0; n < 600 && c.v.Combat && c.wipes == wipes; n++ {
+		c.fight()
+	}
+	if c.v.Combat || c.kills != kills+2 || c.wipes != wipes || c.f.foe(westMastiff) != nil || c.f.foe(eastSlinger) != nil {
+		c.fail("twin lantern guards still present")
+	}
+	pierChoice(c, site, ":flash:3:1")
+	if c.f.Marks[lightPending] != 2 {
+		c.fail("first glass not set")
+	}
+	pierChoice(c, site, ":flash:2:0")
+	if c.f.Marks[lightPending] != 0 || c.f.Marks[flashStage] != 0 || c.f.Marks[lightGuards] != 0 {
+		c.fail("second glass not set")
+	}
+	c.t.Logf("Flash %s %.1fs HP %v mana %.1f rations %d", option, c.f.Elapsed-start, c.f.Progress.HP, c.f.Mana[healer], rations)
+	save("clear")
+}
+
 func pilotCaptain(p *pilgrimage, site string) {
 	c := p.campaign
 	d := c.f.secondToll.shoals.Lightship

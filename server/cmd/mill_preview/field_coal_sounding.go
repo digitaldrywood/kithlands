@@ -414,8 +414,11 @@ func (f *fieldSession) sowDormant(id string) bool {
 	if id == graftHound {
 		return f.Marks[leafCalled] == 1
 	}
+	if bit := inletBit(id); bit != 0 {
+		return f.Marks[lampPhase] != lampDefend || f.Marks[inletWatch]&bit == 0
+	}
 	if id == lampLeech {
-		return f.Marks[lampPhase] != lampDefend
+		return f.Marks[lampPhase] != lampDefend || f.Marks[inletWatch] != 0
 	}
 	if id == cartThief {
 		return f.Marks[cartSignal] != cartDefend

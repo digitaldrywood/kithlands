@@ -906,6 +906,10 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 			add("leave", d.Leave)
 			return c
 		}
+		if i == 15 && n == 2 {
+			f.flashChoices(c, add)
+			return c
+		}
 		if i == 12 && n == 2 && f.Marks[lightPort]+f.Marks[lightStarboard] != 0 {
 			add(fmt.Sprintf("rerig:%d", f.shoalToken()), d.Lightship.Belay.Reset)
 		}
@@ -1019,6 +1023,10 @@ func (f *fieldSession) shoalReply(site, verb string) {
 	}
 	if strings.HasPrefix(verb, "rerig:") {
 		f.slackRig()
+		return
+	}
+	if strings.HasPrefix(verb, "flash:") {
+		f.flashReply(site, verb)
 		return
 	}
 	if strings.HasPrefix(verb, "sight:") {

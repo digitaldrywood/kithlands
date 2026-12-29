@@ -29,6 +29,7 @@ const (
 )
 
 type lampRule struct {
+	Inlet                                                                                               inletRule
 	Blue, Red                                                                                           point
 	Radius, Brake                                                                                       float64
 	Cross, Back, Extra                                                                                  int
@@ -48,6 +49,9 @@ type lampView struct {
 }
 
 func (d *lampRule) check(f *fieldSession) error {
+	if err := d.Inlet.check(f); err != nil {
+		return err
+	}
 	choir := &f.secondToll.coal.Choir
 	a := f.place(choir.Jobs[0].Steps[1].Site)
 	cart := &choir.Trolley
@@ -109,6 +113,9 @@ func (f *fieldSession) lampCue() string {
 	case lampReturn:
 		return d.Return
 	case lampDefend:
+		if cue := f.inletCue(); cue != "" {
+			return cue
+		}
 		return d.Hold
 	case lampRetest:
 		return d.Retest
@@ -124,15 +131,21 @@ func (f *fieldSession) workingBellows() bool {
 func (f *fieldSession) lampCard(c *councilCard, add func(string, string)) {
 	d := &f.secondToll.coal.Choir.Lamps
 	c.Question, c.Clue = f.lampCue(), fmt.Sprintf(d.Risk, d.Extra)
+	if f.Marks[lampPhase] == lampDefend {
+		return
+	}
 	if f.workingBellows() {
 		c.Clue = fmt.Sprintf(d.Run, d.Cross, d.Back)
-		if f.Marks[lampPhase] != lampDefend {
-			add("air:stop", d.Stop)
-		}
+		add("air:stop", d.Stop)
 		return
 	}
 	add("air:0", d.Evacuate)
 	add("air:1", d.Whistle)
+	if f.count(d.Inlet.Item) > 0 {
+		add("air:prime", fmt.Sprintf(d.Inlet.Offer, d.Inlet.Percent))
+	} else {
+		c.Clue += " " + d.Inlet.Need
+	}
 }
 
 func (f *fieldSession) lampReply(verb string) {
@@ -143,13 +156,8 @@ func (f *fieldSession) lampReply(verb string) {
 		return
 	case verb == "air:0":
 		f.changeLamps(lampFirst, 0)
-	case verb == "air:1":
-		f.changeLamps(lampDefend, 0)
-		f.revivePatrol(lampLeech)
-		if e := f.foe(lampLeech); e != nil {
-			e.Chasing = true
-			f.Target = lampLeech
-		}
+	case verb == "air:1" || verb == "air:prime":
+		f.startInlet(verb == "air:prime")
 	}
 }
 
@@ -178,13 +186,14 @@ func (f *fieldSession) advanceLamps() {
 	d := &choir.Lamps
 	lost := f.departed() || !f.inChoir(f.anchor())
 	if phase == lampDefend {
-		e := f.foe(lampLeech)
-		lost = lost || e == nil || !e.Chasing
+		lost = lost || !f.holdingInlet()
 	}
 	if lost || (phase == lampSecond || phase == lampReturn) && f.Elapsed*1000 >= float64(f.Marks[lampUntil]) {
 		f.Marks[lampMiss] = phase
 		f.changeLamps(lampChoice, 0)
 		if phase == lampDefend {
+			delete(f.Marks, inletWatch)
+			delete(f.Marks, inletPrimed)
 			f.prepareSow()
 		}
 		return

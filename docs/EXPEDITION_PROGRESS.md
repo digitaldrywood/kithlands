@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Make a crossing under pressure · #346
+
+At Twin Lanterns the slinger can call a mastiff or the crew can spend a ration to separate them. At the Orchard gauge, hold three waves, spend water for a final rinse or take the solo bellows route. [Browser choices](proofs/expedition-crossings-FJFYj0rN/crossings.webp) and [matched Mint runs](proofs/expedition-crossings-FJFYj0rN/sustained-pairs.csv) cover both roads. TestEarnedLightFlash passed nine solo and party cases. TestEarnedInletWaves passed ten cases including graveyard recovery, older saves and refusing the fight. TestInletWaves, TestColdLamps, TestLightFlashRetreat, data validation, the balance smoke run and browser save reload passed. The separate staged Mira contract failed with ownerless gear. Its corrected pilot passed once and the matrix is rerunning. These builds have no first-time human timing.
+
 ## December 29 · Take Orr first · #346
 
 Trial build 740141a5e passed TestReserveTwinmarked uninterrupted from the earned level 15 Mint trio through both hard finales and a final reload. It took 2,641.8 simulated seconds across 32 encounters, with no downs or wipes and 1% minimum health against Haul. TestEarnedTwinmarked in the other order resumed at Haul’s payout, finished 19 encounters in 1,567.1 seconds and reloaded. Both weapons retained two upgrades and both traits. Seventeen release checks and both cases of TestHoistOrders passed. The older full suite still has its previous failure. Mac headless creation, first quest and reload passed. Browser ports 19728, 19729 and 19730 served the checked assets. The level 20 content remains private.
