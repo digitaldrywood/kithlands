@@ -91,7 +91,7 @@ func (f *fieldSession) validAttributes(g fieldItem, base fieldItem) bool {
 	if g.itemAttributes == base.itemAttributes {
 		return true
 	}
-	if base.Slot != "main_hand" || g.Level < 18 || g.Level > 20 || base.Haste+base.Ward != 2 {
+	if base.Slot != "main_hand" || g.Level < 18 || g.Level >= 24 || base.Haste+base.Ward != 2 {
 		return false
 	}
 	base.Haste, base.Ward = base.Haste/2, base.Ward/2

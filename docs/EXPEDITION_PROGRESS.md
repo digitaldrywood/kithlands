@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Stored weapons across the handoff · #346
+
+TestWeaponStorageHandoff takes a regular save through a trial copy, reload and an internal forecast. Weapons from older level 21–23 forecasts could be rejected in mail, storage or on an inactive hero. Preserve the older main-hand rating through 23. New rolls and both playable caps stay unchanged. All eleven focused checks passed, including the Hoist Orders rerun, legacy conversion and talent credit. The long suite started on the earlier revision still records the original Hoist Orders failure.
+
 ## December 29 · A way home from the Quay · #346
 
 On [returning to Saffron Quay](proofs/expedition-quay-jvBYF9XA/quay.webp), the tracker directs a level 20 party to the launch and then the house cart when it would otherwise suggest an old offer. The player can still pin Fen or keep working on an active job. TestEarnedQuayReturn passed both returns through the launch, reload and cart to Wenna. Headless browser checks showed the correct quest at the pilot boat on both saves. TestEarnedMillNews passed all three outcomes.
