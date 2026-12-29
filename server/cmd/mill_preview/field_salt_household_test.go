@@ -185,3 +185,23 @@ func TestHouseholdContinuity(t *testing.T) {
 		})
 	}
 }
+
+func pilotTraceSale(p *pilgrimage, q questDef) {
+	p.t.Helper()
+	f := p.f
+	if f.Marks[householdPaper] == 0 {
+		p.fail("no household at the mint")
+	}
+	start := f.Elapsed
+	pierChoice(p.campaign, f.mintStep(2, 0).Site, ":0:1")
+	if !f.householdPending() {
+		p.fail("no trace on the writ")
+	}
+	s := f.mintStep(2, 1)
+	mintGuide(p, q.ID, s.Site, true)
+	pierChoice(p.campaign, s.Site, fmt.Sprintf(":foil:%d", s.Correct))
+	if f.Marks[householdCase] != saleStopped || f.progress(q) != 1 {
+		p.fail("sale not stopped before payroll")
+	}
+	p.t.Logf("Writ traced %.1fs bearer=%d clerk=%s", f.Elapsed-start, f.Marks[householdPaper], s.Site)
+}

@@ -79,6 +79,7 @@
   ]
  },
  "departure":{
+  "stores":"Still short of level 15? Ride the cage up to the Sound. Head north to Maud on Chain Walk for %s · %d XP.",
   "fork":"At the cage, transfer to Saffron Quay. Take the launch to Saltglass Reach. See Tamsin for the Tidemarks or take the ash wagon northeast of her to Coal Orchard.",
   "wagon":"At the cage, transfer to Saffron Quay. Take the launch to Saltglass Reach, then the ash wagon northeast of the landing to Jori in Coal Orchard.",
   "orchard":"Coal Orchard · Ash wagon to Jori",

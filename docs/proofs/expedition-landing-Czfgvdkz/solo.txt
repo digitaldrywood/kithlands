@@ -1,0 +1,77 @@
+field_campaign_test.go:317: Level crossing 1 to 2 at 99.5s, combat 0.0s, 0 encounters, 0 wins, 24 XP, 22 gold, 38 actions, 308m walked, party 1
+party_pressure_test.go:97: HANDINS detour_alden level=2 party=1 seconds=99.5 combat=0.0 travel=67.8 metres=307.9 kills=0 downs=0 meals=0 xp=24 payout=24 gold=22
+field_campaign_test.go:317: Level crossing 2 to 3 at 214.3s, combat 19.6s, 3 encounters, 3 wins, 72 XP, 32 gold, 74 actions, 643m walked, party 1
+party_pressure_test.go:97: HANDINS shift_knots level=3 party=1 seconds=133.9 combat=19.6 travel=82.2 metres=376.3 kills=3 downs=0 meals=0 xp=53 payout=5 gold=10
+party_pressure_test.go:97: HANDINS shift_green level=3 party=1 seconds=13.7 combat=0.0 travel=7.1 metres=32.6 kills=0 downs=0 meals=0 xp=7 payout=7 gold=0
+party_pressure_test.go:97: HANDINS shift_signal level=3 party=1 seconds=42.3 combat=8.3 travel=22.1 metres=103.1 kills=2 downs=0 meals=0 xp=24 payout=10 gold=0
+field_campaign_test.go:317: Level crossing 3 to 4 at 341.4s, combat 36.7s, 7 encounters, 7 wins, 134 XP, 43 gold, 135 actions, 969m walked, party 1
+party_pressure_test.go:97: HANDINS letter level=4 party=1 seconds=52.0 combat=8.8 travel=32.4 metres=148.6 kills=2 downs=0 meals=0 xp=26 payout=12 gold=11
+party_pressure_test.go:97: HANDINS watch level=4 party=1 seconds=36.3 combat=9.7 travel=20.0 metres=94.0 kills=2 downs=0 meals=0 xp=27 payout=16 gold=12
+party_pressure_test.go:97: HANDINS winter_oar level=4 party=1 seconds=58.5 combat=4.2 travel=36.0 metres=165.4 kills=1 downs=0 meals=0 xp=26 payout=17 gold=-23
+party_pressure_test.go:97: HANDINS winter_brake level=4 party=1 seconds=44.7 combat=4.2 travel=33.0 metres=151.5 kills=1 downs=0 meals=0 xp=33 payout=24 gold=4
+field_campaign_test.go:317: Level crossing 4 to 5 at 519.2s, combat 54.8s, 11 encounters, 11 wins, 247 XP, 41 gold, 204 actions, 1524m walked, party 1
+party_pressure_test.go:97: HANDINS winter_light level=5 party=1 seconds=38.3 combat=0.0 travel=31.7 metres=144.9 kills=0 downs=0 meals=0 xp=27 payout=27 gold=5
+party_pressure_test.go:97: HANDINS hind_tracks level=5 party=1 seconds=62.1 combat=11.2 travel=38.0 metres=174.4 kills=1 downs=0 meals=0 xp=37 payout=22 gold=4
+party_pressure_test.go:97: HANDINS hind_count level=5 party=1 seconds=33.8 combat=0.0 travel=25.4 metres=116.4 kills=0 downs=0 meals=0 xp=23 payout=23 gold=4
+field_campaign_test.go:317: Level crossing 5 to 6 at 649.7s, combat 78.5s, 13 encounters, 14 wins, 358 XP, 54 gold, 259 actions, 1889m walked, party 1
+party_pressure_test.go:97: HANDINS hind_net level=6 party=1 seconds=34.6 combat=12.5 travel=14.7 metres=74.3 kills=2 downs=0 meals=0 xp=51 payout=27 gold=5
+party_pressure_test.go:97: HANDINS hind_fog level=6 party=1 seconds=51.9 combat=9.8 travel=35.0 metres=161.2 kills=1 downs=0 meals=0 xp=41 payout=30 gold=5
+party_pressure_test.go:97: HANDINS hind_pact level=6 party=1 seconds=10.3 combat=0.0 travel=5.6 metres=25.8 kills=0 downs=0 meals=0 xp=31 payout=31 gold=6
+party_pressure_test.go:97: HANDINS rowan_watch level=6 party=1 seconds=78.0 combat=24.2 travel=43.3 metres=205.1 kills=3 downs=0 meals=0 xp=65 payout=36 gold=25
+field_winter_loads_test.go:226: Bee line 61.6s XP 430 to 495 level=6 patrol credit=2
+field_campaign_test.go:317: Level crossing 6 to 7 at 850.3s, combat 138.1s, 18 encounters, 19 wins, 546 XP, 97 gold, 341 actions, 2395m walked, party 1
+party_pressure_test.go:97: HANDINS load_coke level=7 party=1 seconds=60.4 combat=25.6 travel=23.6 metres=113.4 kills=1 downs=0 meals=0 xp=51 payout=38 gold=7
+party_pressure_test.go:97: HANDINS load_valve level=7 party=1 seconds=69.0 combat=22.8 travel=36.8 metres=169.3 kills=1 downs=0 meals=0 xp=52 payout=42 gold=8
+field_campaign_test.go:317: Level crossing 7 to 8 at 1077.9s, combat 224.7s, 25 encounters, 25 wins, 723 XP, 139 gold, 393 actions, 2907m walked, party 1
+party_pressure_test.go:97: HANDINS clinker_watch level=8 party=1 seconds=158.6 combat=63.8 travel=73.5 metres=342.8 kills=5 downs=0 meals=1 xp=125 payout=65 gold=34
+field_charcoal_tallies_test.go:186: Charcoal forge party1 158.6s 5 kills +125 XP level 8 downs 0
+party_pressure_test.go:97: HANDINS load_wick level=8 party=1 seconds=62.8 combat=27.9 travel=24.2 metres=111.5 kills=1 downs=0 meals=0 xp=59 payout=47 gold=9
+field_campaign_test.go:317: Level crossing 8 to 9 at 1335.6s, combat 358.4s, 34 encounters, 33 wins, 935 XP, 196 gold, 454 actions, 3387m walked, party 1
+party_pressure_test.go:97: HANDINS rime_watch level=9 party=1 seconds=194.9 combat=105.8 travel=78.9 metres=368.5 kills=7 downs=0 meals=0 xp=153 payout=66 gold=48
+field_rime_bells_test.go:169: Ridge lamps party 1 192.2s 7 kills +153 XP level 9 downs 0
+party_pressure_test.go:97: HANDINS load_dose level=9 party=1 seconds=66.3 combat=24.2 travel=31.7 metres=146.1 kills=1 downs=0 meals=0 xp=62 payout=52 gold=10
+party_pressure_test.go:97: HANDINS winter_rush_bell level=9 party=1 seconds=33.0 combat=0.0 travel=24.8 metres=113.4 kills=0 downs=0 meals=0 xp=48 payout=48 gold=7
+party_pressure_test.go:97: HANDINS winter_rush_thief level=9 party=1 seconds=34.7 combat=0.0 travel=29.0 metres=120.4 kills=0 downs=0 meals=0 xp=54 payout=54 gold=9
+party_pressure_test.go:97: HANDINS winter_rush_net level=9 party=1 seconds=26.7 combat=0.0 travel=18.1 metres=82.8 kills=0 downs=0 meals=0 xp=61 payout=61 gold=11
+field_campaign_test.go:317: Level crossing 9 to 10 at 1514.0s, combat 382.6s, 36 encounters, 34 wins, 1206 XP, 241 gold, 629 actions, 3889m walked, party 1
+party_pressure_test.go:97: HANDINS winter_cart level=10 party=1 seconds=17.7 combat=0.0 travel=8.8 metres=39.6 kills=0 downs=0 meals=0 xp=46 payout=46 gold=8
+party_pressure_test.go:97: HANDINS winter_invoice level=10 party=1 seconds=35.7 combat=8.9 travel=14.5 metres=69.2 kills=1 downs=0 meals=0 xp=84 payout=68 gold=13
+party_pressure_test.go:97: HANDINS salt_names level=10 party=1 seconds=24.1 combat=0.0 travel=10.4 metres=47.8 kills=0 downs=0 meals=0 xp=66 payout=66 gold=5
+party_pressure_test.go:97: HANDINS salt_runner_note level=10 party=1 seconds=26.7 combat=0.0 travel=14.8 metres=67.8 kills=0 downs=0 meals=0 xp=74 payout=74 gold=12
+party_pressure_test.go:97: HANDINS salt_bell level=10 party=1 seconds=58.6 combat=0.0 travel=32.0 metres=146.0 kills=0 downs=0 meals=0 xp=83 payout=83 gold=14
+party_pressure_test.go:97: HANDINS salt_flask level=10 party=1 seconds=52.8 combat=0.0 travel=43.1 metres=196.6 kills=0 downs=0 meals=0 xp=105 payout=105 gold=16
+field_campaign_test.go:317: Level crossing 10 to 11 at 1795.5s, combat 408.2s, 38 encounters, 36 wins, 1757 XP, 318 gold, 768 actions, 4672m walked, party 1
+party_pressure_test.go:97: HANDINS salt_type level=11 party=1 seconds=83.6 combat=16.7 travel=55.6 metres=254.6 kills=1 downs=0 meals=0 xp=139 payout=120 gold=17
+party_pressure_test.go:97: HANDINS salt_oath level=11 party=1 seconds=91.7 combat=37.2 travel=45.1 metres=207.7 kills=2 downs=0 meals=0 xp=167 payout=142 gold=19
+party_pressure_test.go:97: HANDINS salt_wash level=11 party=1 seconds=74.6 combat=18.5 travel=43.3 metres=199.6 kills=1 downs=0 meals=0 xp=173 payout=160 gold=21
+party_pressure_test.go:97: HANDINS salt_berth level=11 party=1 seconds=52.9 combat=0.0 travel=43.7 metres=200.8 kills=0 downs=0 meals=0 xp=115 payout=115 gold=14
+field_campaign_test.go:317: Level crossing 11 to 12 at 2061.2s, combat 463.9s, 41 encounters, 39 wins, 2287 XP, 388 gold, 850 actions, 5442m walked, party 1
+party_pressure_test.go:97: HANDINS salt_cradle level=12 party=1 seconds=46.5 combat=0.0 travel=35.4 metres=161.9 kills=0 downs=0 meals=0 xp=75 payout=75 gold=16
+party_pressure_test.go:97: HANDINS salt_verdict level=12 party=1 seconds=76.1 combat=19.9 travel=43.5 metres=202.7 kills=1 downs=0 meals=0 xp=214 payout=195 gold=25
+party_pressure_test.go:97: HANDINS salt_oil level=12 party=1 seconds=87.2 combat=16.7 travel=57.5 metres=263.2 kills=1 downs=0 meals=0 xp=153 payout=134 gold=15
+party_pressure_test.go:97: HANDINS salt_burn level=12 party=1 seconds=40.2 combat=0.0 travel=31.2 metres=142.6 kills=0 downs=0 meals=0 xp=152 payout=152 gold=17
+party_pressure_test.go:97: HANDINS salt_oar level=12 party=1 seconds=91.9 combat=40.2 travel=34.5 metres=162.6 kills=2 downs=0 meals=1 xp=179 payout=144 gold=16
+field_campaign_test.go:317: Level crossing 12 to 13 at 2425.0s, combat 553.2s, 46 encounters, 44 wins, 3001 XP, 461 gold, 953 actions, 6440m walked, party 1
+party_pressure_test.go:97: HANDINS salt_pans level=13 party=1 seconds=86.2 combat=12.5 travel=61.8 metres=283.6 kills=1 downs=0 meals=0 xp=118 payout=102 gold=12
+party_pressure_test.go:97: HANDINS salt_roof level=13 party=1 seconds=81.8 combat=12.5 travel=56.5 metres=259.5 kills=1 downs=0 meals=0 xp=138 payout=128 gold=14
+party_pressure_test.go:97: HANDINS salt_glare level=13 party=1 seconds=92.6 combat=18.1 travel=61.5 metres=282.7 kills=1 downs=0 meals=0 xp=143 payout=132 gold=14
+party_pressure_test.go:97: HANDINS salt_gate level=13 party=1 seconds=66.5 combat=0.0 travel=53.9 metres=247.1 kills=0 downs=0 meals=0 xp=135 payout=135 gold=15
+party_pressure_test.go:97: HANDINS salt_night level=13 party=1 seconds=77.3 combat=18.4 travel=50.6 metres=238.1 kills=1 downs=0 meals=0 xp=176 payout=164 gold=18
+party_pressure_test.go:97: HANDINS salt_shares level=13 party=1 seconds=65.5 combat=0.0 travel=51.0 metres=233.6 kills=0 downs=0 meals=0 xp=158 payout=158 gold=18
+field_campaign_test.go:317: Level crossing 13 to 14 at 2917.8s, combat 602.2s, 49 encounters, 47 wins, 4004 XP, 568 gold, 1102 actions, 8110m walked, party 1
+party_pressure_test.go:97: HANDINS salt_moth level=14 party=1 seconds=91.3 combat=0.0 travel=76.9 metres=353.0 kills=0 downs=0 meals=0 xp=151 payout=151 gold=16
+party_pressure_test.go:97: HANDINS salt_cove level=14 party=1 seconds=33.6 combat=0.0 travel=24.0 metres=110.2 kills=0 downs=0 meals=0 xp=155 payout=155 gold=16
+party_pressure_test.go:97: HANDINS salt_tender level=14 party=1 seconds=53.0 combat=18.5 travel=22.2 metres=101.6 kills=1 downs=0 meals=0 xp=195 payout=176 gold=16
+party_pressure_test.go:97: HANDINS salt_sluices level=14 party=1 seconds=86.3 combat=15.2 travel=50.1 metres=230.0 kills=1 downs=0 meals=1 xp=196 payout=184 gold=18
+party_pressure_test.go:97: HANDINS salt_payroll level=14 party=1 seconds=111.0 combat=22.6 travel=75.9 metres=350.4 kills=1 downs=0 meals=0 xp=221 payout=202 gold=21
+party_pressure_test.go:97: HANDINS salt_wages level=14 party=1 seconds=21.3 combat=0.0 travel=13.1 metres=59.6 kills=0 downs=0 meals=0 xp=175 payout=175 gold=26
+field_campaign_test.go:317: Level crossing 14 to 15 at 3325.0s, combat 658.5s, 52 encounters, 50 wins, 5113 XP, 681 gold, 1243 actions, 9335m walked, party 1
+party_pressure_test.go:97: HANDINS salt_stores level=15 party=1 seconds=102.0 combat=0.0 travel=81.3 metres=372.8 kills=0 downs=0 meals=0 xp=167 payout=167 gold=16
+field_winter_loads_test.go:395: Both roads open (+17.6s) 3357.1s gold 0 → 681, received 715, spent 34, goods bought 34, goods sold 0, net goods cost 34, spending recovery=28 materials=6 gear=0 mounts=0 training=0 tools=0 other=0
+field_winter_loads_test.go:395: Both roads open (+17.6s) 3357.1s / 658.5s combat, 52 encounters, 1260 actions, 9434m walked, level 15 (5113 XP), minimum HP 48%, 0 downs, 681 gold, 0 aftershocks (0 hits)
+field_winter_loads_test.go:395: Both roads open (+17.6s) cumulative totals: 50 combat wins, 27 piles across all sources, 25 coins only, 1 gear dropped
+field_winter_loads_test.go:395: Both roads open (+17.6s) cumulative nearby pickups: 2 piles, 6 gold, gear (ordinary 0, elite 0, boss 0, other 0), potions (picked up 0, carried 3)
+field_winter_loads_test.go:395: Both roads open (+17.6s) cumulative gear: 5 acquired, 5 upgrades equipped, 0 chests opened. Acquired/equipped by source: detour 1/1, heirloom 1/1, quest 3/3
+--- PASS: TestPilotVendorRoad (91.39s)
+--- PASS: TestPilotVendorRoad/shoal_writ (2.34s)
+--- PASS: TestPilotVendorRoad/coal_wind (2.49s)

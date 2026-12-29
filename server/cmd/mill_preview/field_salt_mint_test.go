@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -132,6 +133,9 @@ func pilotMintShift(p *pilgrimage, valve int, boss bool, beforeCollar func(), tr
 		}
 		mintGuide(p, q.ID, q.NPC, true)
 		c.visit(q.NPC)
+		if i == 4 && os.Getenv("KITHLANDS_VENDOR_FORK") == "1" {
+			p.saveMintGuide("before-pay")
+		}
 		if i == 3 {
 			if beforeCollar != nil {
 				beforeCollar()
@@ -149,6 +153,9 @@ func pilotMintShift(p *pilgrimage, valve int, boss bool, beforeCollar func(), tr
 			p.campFit()
 		} else {
 			c.claim(q.ID)
+		}
+		if i == 4 && os.Getenv("KITHLANDS_VENDOR_FORK") == "1" && p.v.Level < 15 {
+			p.followMaud()
 		}
 		p.checkpoint(q.Name)
 	}

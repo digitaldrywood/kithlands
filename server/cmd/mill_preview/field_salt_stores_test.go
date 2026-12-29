@@ -61,6 +61,13 @@ func pilotSaltStores(t *testing.T, f *fieldSession, route int, earned, cart bool
 			}
 		}
 	}
+	pilotLandingOrder(p, route, earned, cart, save)
+	pilotLandingShare(p, route, earned, save)
+}
+
+func pilotLandingOrder(p *pilgrimage, route int, earned, cart bool, save func(string)) {
+	c := p.campaign
+	f, t := c.f, c.t
 	d := &f.secondToll.house.stores
 	q := d.Quest
 	order := d.order(f)
@@ -166,6 +173,11 @@ func pilotSaltStores(t *testing.T, f *fieldSession, route int, earned, cart bool
 	c.claim(q.ID)
 	t.Logf("Z03.49 route %d cart=%t time %.1fs distance %.1fm wins %d downs %d low %d%% XP %d to %d", route, cart, c.f.Elapsed-start, c.walked, c.kills, c.downs, c.low, xp, c.f.Progress.XP)
 	p.checkpoint("Other landing served")
+}
+
+func pilotLandingShare(p *pilgrimage, route int, earned bool, save func(string)) {
+	c := p.campaign
+	d := &c.f.secondToll.house.stores
 	item := d.Shares[route-1].Item
 	c.visit(d.Locker)
 	save("Share")

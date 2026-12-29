@@ -291,8 +291,21 @@ func pilotWinterDeparture(c *campaign, mode string, stopAtReeds bool, rules stri
 						}
 					}
 					if os.Getenv("KITHLANDS_MINT") == "1" {
-						pilotMint(p, path, mode != "solo")
+						if os.Getenv("KITHLANDS_WRIT") == "trace" {
+							pilotMintShift(p, path, mode != "solo", nil, pilotTraceSale)
+							if p.f.Marks[householdCase] != saleStopped || !p.f.done("salt_payroll") {
+								p.fail("lost household stay")
+							}
+						} else {
+							pilotMint(p, path, mode != "solo")
+						}
 						p.checkpoint("Paid shift")
+						if os.Getenv("KITHLANDS_VENDOR_FORK") == "1" && p.v.Level < 15 {
+							if p.v.Pinned != storeQuest {
+								p.fail("lost Maud at cage")
+							}
+							pilotLandingOrder(p, p.f.Marks[houseShift], true, false, func(label string) { p.saveMintGuide("order-" + label) })
+						}
 						if os.Getenv("KITHLANDS_COAL") == "1" {
 							if os.Getenv("KITHLANDS_MEADOW") == "1" {
 								pilotCoal(p, mode != "solo", 3-path, 2)
@@ -377,6 +390,10 @@ func TestPilotVendorRoad(t *testing.T) {
 	}
 	for _, flag := range []string{"REED", "FREIGHT", "SALT", "DIVE", "HOUSE", "NIGHT"} {
 		t.Setenv("KITHLANDS_"+flag, "1")
+	}
+	if os.Getenv("KITHLANDS_VENDOR_FORK") == "1" {
+		testVendorFork(t)
+		return
 	}
 	c := pilotFounder(t, "oath")
 	c.provisioned = true

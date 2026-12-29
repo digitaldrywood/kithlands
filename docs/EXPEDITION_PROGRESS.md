@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · A fresh founder reaches the two level 15 departures · #346
+
+[The solo route](proofs/expedition-landing-Czfgvdkz/solo.txt) followed the colonies, forge, beacons and writ from creation. Edda [pointed the player to Maud](proofs/expedition-landing-Czfgvdkz/landing.webp) after Back pay. Delivering both slings earned 167 XP and reached 5,113 XP without changing the threshold. The landing took 3,357.1 simulated seconds, 52 encounters, 48% minimum HP and zero downs. Each departure was accepted on a separate reload. An earlier assertion used Soaked mail after it was superseded by the level 15 writ. The rerun checked the correct quests. This verifies a route, not first-time player duration.
+
 ## December 29 · Restore a founder’s original heirloom · #354
 
 The [two workshop comparisons](proofs/expedition-heirloom-W7x3wCIS/heirloom.webp) show the gear actually worn and the effective armor threshold. The Customs balance and Mint preserve the item, socket, enchantment and bag placement. The Mint credits Customs work. Three earned Customs cuts cost 90 gold apiece and persisted on reload. In four matched road comparisons with the same mount and weapon, restoring Rook and Mira raised the trio’s minimum HP from 72 to 78 percent on the Islands and 44 to 65 percent in Orchard. Solo minimum HP fell from 55 to 51 and 54 to 44. Restoring an heirloom does not guarantee an upgrade. TestHeirloomRestoration and TestEarnedCustomsBalance passed in integration.

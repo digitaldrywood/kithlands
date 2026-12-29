@@ -30,8 +30,8 @@ type saltMint struct {
 		open                                     bool
 	}
 	Departure struct {
-		Fork, Wagon, Orchard, Paper, Packet, Track    string
-		ValeStable, YardStable, Cage, Sluices, Return string
+		Fork, Wagon, Orchard, Paper, Packet, Track            string
+		ValeStable, YardStable, Cage, Sluices, Return, Stores string
 	}
 
 	TemperGuide struct{ Name, Lead, Task, Reward, Refit, Stamp, Mark string }
@@ -70,7 +70,7 @@ func (f *fieldSession) initSaltMint(dir string) error {
 		return fmt.Errorf("missing Old Mill ferry news")
 	}
 	route := d.Departure
-	if strings.Count(route.Return, "%d") != 1 || slices.Contains([]string{route.Fork, route.Wagon, route.Orchard, route.Paper, route.Packet, route.Track, route.ValeStable, route.YardStable, route.Cage, route.Sluices}, "") {
+	if strings.Count(route.Stores, "%s") != 1 || strings.Count(route.Stores, "%d") != 1 || strings.Count(route.Return, "%d") != 1 || slices.Contains([]string{route.Fork, route.Wagon, route.Orchard, route.Paper, route.Packet, route.Track, route.ValeStable, route.YardStable, route.Cage, route.Sluices}, "") {
 		return fmt.Errorf("missing Mint departure directions")
 	}
 	if len(d.Jobs) != 5 || d.Mint.Name == "" || d.Slot == "" || d.Below == "" || d.Above == "" || d.Need == "" || d.Leave == "" || d.Ride == "" || d.Quay == "" || d.Again == "" || d.Closed == "" || d.Warn == "" || d.Crack == "" || d.Recover == "" || d.Dry == "" || d.Refund < 1 || d.Debit < 1 || d.Respawn < 1 || len(d.Salvage) != 2 || len(d.Paths) != 2 || len(d.Stamps) != 3 || len(d.Payments) != 2 || len(d.Phases) != 3 || d.Narrow <= 0 || d.Phases[2].Radius <= d.Narrow {

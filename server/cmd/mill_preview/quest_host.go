@@ -905,6 +905,8 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		}
 		if f.previousQuest(q) == id && !f.done(q.ID) {
 			leads = append(leads, q)
+		} else if id == "salt_wages" && q.ID == storeQuest && f.activeLevel() < 15 && f.hostStatus(q) == "offer" {
+			leads = append(leads, q)
 		} else if id == fuelHunt && q.ID == f.secondToll.cargo.Quench.Quest.ID && f.activeLevel() < f.secondToll.cargo.Jobs[2].Quest.Level && f.hostStatus(q) == "offer" {
 			q.Name = fmt.Sprintf("%s · %d XP", q.Name, f.questXP(q.Level, q.XP))
 			leads = append(leads, q)
@@ -951,6 +953,9 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 			status := f.hostStatus(next)
 			if len(leads) == 1 {
 				details.Work = f.leadDirections(next, "offer")
+				if id == "salt_wages" && next.ID == storeQuest {
+					details.Work = fmt.Sprintf(f.secondToll.mint.Departure.Stores, next.Name, f.questXP(next.Level, next.XP))
+				}
 				a.Label = "Track lead"
 			} else if destination := f.place(next.To).Name; host.ID == m.host && status == "offer" && next.PartyGuide != "" && destination != "" {
 				a.Preview = fmt.Sprintf("Lv %d · %s · %s", next.Level, next.PartyGuide, destination)

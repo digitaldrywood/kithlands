@@ -352,3 +352,127 @@ func TestMintSharesLead(t *testing.T) {
 		t.Fatal("added automatic handoff to a pinned job")
 	}
 }
+
+func (p *pilgrimage) followMaud() {
+	p.t.Helper()
+	card := p.v.Council
+	if card == nil || card.Errand == nil || len(card.Replies) == 0 || card.Replies[0].ID != "track:"+storeQuest || !strings.Contains(card.Errand.Work, p.f.secondToll.house.stores.Quest.Name) {
+		p.fail("missing lead to Maud at Back pay")
+	}
+	p.t.Logf("Mint lead %s at %d XP", card.Errand.Work, p.f.Progress.XP)
+	p.turn("reply:track:" + storeQuest)
+	if p.f.Pinned != storeQuest || p.f.Marks["accepted:"+storeQuest] != 0 {
+		p.fail("tracking Maud accepted the order or lost the lead")
+	}
+	mintGuide(p, storeQuest, mintReturn, false)
+}
+
+func testVendorFork(t *testing.T) {
+	t.Helper()
+	t.Setenv("KITHLANDS_MINT", "1")
+	dir := trialBandDir(t)
+	c := pilotFounderRules(t, "oath", &journeyBudget{}, trialGame20(t), dir)
+	c.provisioned = true
+	p := pilotWinterRules(c, "solo", false, dir)
+	if !p.continuous || p.f.Progress.Size != 1 || !p.f.done("salt_wages") || p.f.secondarySkill("Cooking") != 0 || p.f.secondarySkill("First Aid") != 0 || len(p.f.Studies["alden"].Primaries) > 0 {
+		p.fail("vendor route changed before leaving the Mint")
+	}
+	if p.v.Level != 15 || p.wipes != 0 {
+		p.fail("short of 15 at fork")
+	}
+	p.saveMintGuide("roads")
+	verifyVendorFork(t, p, dir)
+}
+
+func verifyVendorFork(t *testing.T, p *pilgrimage, dir string) {
+	t.Helper()
+	for _, site := range []string{"roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out"} {
+		mintGuide(p, "coal_wind", site, false)
+		mintGuide(p, shoalPass, site, false)
+		p.visit(site)
+	}
+	p.saveMintGuide("tamsin")
+	roads := [2]string{"coal_wind", shoalPass}
+	for i, id := range roads {
+		p.turn("pin:" + id)
+		row := mintGuideEntry(t, p.v, id)
+		if !row.Offer || p.v.Guidance != id || row.AlternateQuest == nil || row.AlternateQuest.ID != roads[1-i] || p.f.Marks["accepted:"+id] != 0 {
+			p.fail("missing departure choice " + id)
+		}
+	}
+	mintGuide(p, "coal_wind", coalTram, false)
+	shore := mintGuideEntry(t, p.v, shoalPass)
+	if !shore.Local || shore.Speaker != "salt_clerk" {
+		p.fail("missing Tamsin")
+	}
+	p.checkpoint("Both roads open")
+	verifyForkAcceptance(t, p.path, dir)
+}
+
+func verifyForkAcceptance(t *testing.T, path, dir string) {
+	t.Helper()
+	for _, id := range []string{shoalPass, "coal_wind"} {
+		t.Run(id, func(t *testing.T) {
+			branch := soloMintRoad(t, path, dir)
+			if branch.v.Level != 15 || branch.v.Pinned != shoalPass || !branch.f.done("salt_wages") {
+				t.Fatal("level, marker or wages lost on reload")
+			}
+			if id == "coal_wind" {
+				branch.turn("pin:" + id)
+				pierChoice(branch.campaign, coalTram, ":out")
+				mintGuide(branch, id, "coal_jori", true)
+			}
+			branch.acceptQuest(id)
+			for _, other := range []string{shoalPass, "coal_wind"} {
+				if other != id && branch.f.Marks["accepted:"+other] != 0 {
+					branch.fail("both routes accepted")
+				}
+			}
+		})
+	}
+}
+
+func TestMintLandingLead(t *testing.T) {
+	for _, state := range []string{"short", "active", "cleared", "leveled"} {
+		t.Run(state, func(t *testing.T) {
+			p := mintPilot(t, false)
+			f := p.f
+			jobs := f.secondToll.mint.Jobs
+			q := jobs[4].Quest
+			for _, id := range []string{"salt_wash", houseRoute, jobs[0].Quest.ID, jobs[1].Quest.ID, jobs[2].Quest.ID} {
+				f.questItem("done:"+id, 1)
+			}
+			f.questItem(houseShift, 2)
+			f.questItem(mintWages, 2)
+			f.questItem("accepted:"+q.ID, 1)
+			f.questItem(q.Event, q.Goal)
+			switch state {
+			case "leveled":
+				f.awardXP(f.nextLevelXP() - f.Progress.XP - q.XP)
+			case "active":
+				f.questItem("accepted:"+storeQuest, 1)
+			case "cleared":
+				f.questItem("done:"+storeQuest, 1)
+			}
+			f.warpInFormation(f.place(q.NPC).point)
+			p.turn("pin:" + cradleQuest)
+			p.campaign.claim(q.ID)
+			if f.Pinned != cradleQuest || p.v.Guidance != cradleQuest {
+				t.Fatal("Maud displaced an existing lead", f.Pinned, p.v.Guidance)
+			}
+			card := p.v.Council
+			found := false
+			for _, r := range card.Replies {
+				if r.ID == "track:"+storeQuest {
+					found = true
+				}
+			}
+			if found != (state == "short") {
+				t.Fatal("incorrect offer for Maud", p.v.Level, card.Replies)
+			}
+			if found {
+				p.followMaud()
+			}
+		})
+	}
+}

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
@@ -115,9 +116,12 @@ func pilotBeeLine(c *campaign, save func(string), reload func()) {
 		}
 		save(run.Foe + "-tip")
 		for i := range run.Path {
-			if i == 1 && reload != nil {
+			if i <= 1 && reload != nil {
 				reload()
-				save(run.Foe + "-walk")
+				verifyBeeBeacon(t, c.v, run.Path[i])
+				if i == 1 {
+					save(run.Foe + "-walk")
+				}
 			}
 			beacon := c.utilityRow(beeHunt).Beacon
 			if beacon == nil || beacon.ID != beeMarker {
@@ -133,4 +137,24 @@ func pilotBeeLine(c *campaign, save func(string), reload func()) {
 		t.Fatal("did not settle both hives")
 	}
 	t.Logf("Bee line %.1fs XP %d to %d level=%d patrol credit=%d", c.f.Elapsed-start, xp, c.f.Progress.XP, c.v.Level, c.f.Marks["hunt:"+beeHunt])
+}
+
+func verifyBeeBeacon(t *testing.T, v fieldFrame, want point) {
+	t.Helper()
+	raw, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var frame struct {
+		Quests []journalEntry `json:"quests"`
+	}
+	if err = json.Unmarshal(raw, &frame); err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range frame.Quests {
+		if q.ID == beeHunt && q.Beacon != nil && q.Beacon.ID == beeMarker && q.Beacon.point == want {
+			return
+		}
+	}
+	t.Fatal("missing petal marker after reload", want)
 }
