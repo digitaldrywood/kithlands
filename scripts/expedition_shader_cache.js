@@ -70,8 +70,13 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     if (!gl || gl.isContextLost() || !gl.getExtension("KHR_parallel_shader_compile")) return;
     s.gl = gl;
     if (s.origin === "alden") {
-      s.turn = firstTurn(sources, total);
-      if (s.turn) sources.push(s.turn);
+      const terrain = firstTurn(sources, total);
+      s.turns = sources.filter(([code]) =>
+        code.slice(0, 512).includes("#define USE_ADDITIVE_LIGHTING") && code.includes("m_natural_rock"));
+      if (terrain) {
+        sources.push(terrain);
+        s.turns.unshift(terrain);
+      }
     }
     for (const [left, right] of sources) {
       const entry = { program: gl.createProgram(), used: false };
@@ -190,19 +195,34 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     s.sources.delete(b);
   }
 
+  function retainCamera(s) {
+    if (!s.turns?.length || s.gl.isContextLost()) return;
+    const pending = new Map();
+    const programs = [];
+    for (const [left, right] of s.turns) {
+      const a = s.pending.get(left), b = s.pending.get(right);
+      if (a?.length !== 1 || b?.length !== 1 || a[0].entry !== b[0].entry || a === b) continue;
+      programs.push(a[0].entry);
+      pending.set(left, a);
+      pending.set(right, b);
+      s.pending.delete(left);
+      s.pending.delete(right);
+      if (programs.length === 12) break;
+    }
+    if (!programs.length) return;
+    s.programs = s.programs.filter(entry => !programs.includes(entry));
+    const held = turning = { pending, gl: s.gl, canvas: s.canvas, programs };
+    setTimeout(() => {
+      if (turning === held) turning = null;
+      release(held);
+    }, 30000);
+  }
+
   function finish(save) {
     const s = session;
     session = null;
     if (!s) return;
-    if (save && s.turn && !s.gl.isContextLost() && s.turn.every(code => s.pending.has(code))) {
-      const pending = new Map(s.turn.map(code => [code, s.pending.get(code)]));
-      for (const code of s.turn) s.pending.delete(code);
-      const held = turning = { pending, gl: s.gl, canvas: s.canvas, programs: [s.programs.pop()] };
-      setTimeout(() => {
-        if (turning === held) turning = null;
-        release(held);
-      }, 30000);
-    }
+    if (save) retainCamera(s);
     const matched = s.programs.filter((entry) => entry.used).length;
     release(s);
     if (!save || !s.store || !s.pairs.length || (s.local && matched >= s.pairs.length * .95)) return;

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Hold paired terrain programs through the first turn
+
+The browser keeps at most twelve unused paired terrain programs for thirty seconds. In two matched reloads with eight camera sweeps, the longest frames fell from 257 and 290 ms to 55 and 80 ms. Median and tail behavior can still vary with hardware. One post-expiration comparison showed 26 MiB more renderer RSS and 8 MiB more GPU RSS. All 17 shader tests passed including disposal, cancellation and context loss. A separate headless Alden return and reload passed on 27102 with a 24.2 ms longest reload frame in the arrival sample. This measures the browser only.
+
 ## December 29 · First encounters · all 38 founders
 
 Compared [166 pairs of combat entries](proofs/expedition-opening-p7bl1t26/fights.csv) across all 38 fresh legal founders, seed 2048. The isolated snapshot combined c3fd39107 with the Vara and Sol quest changes before the basin move. Stop issuing commands on a copy when combat starts, follow it to exit or 25 simulated seconds, and resume the original route with active inputs. The active pilots finished with zero knockdowns. The idle copies recorded 39, including 11 across 48 level 3 encounters. An exit or the cutoff does not establish a win. Sol’s Ember Mage fell to 35% in an active level 2 fight. The 38 routes totaled 8,276.7 simulated seconds, including Alden’s first watch. This is neither a single player’s leveling time nor evidence of human difficulty.

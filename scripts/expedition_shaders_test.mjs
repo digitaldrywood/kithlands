@@ -383,6 +383,42 @@ test("Alden keeps one exact terrain lighting pair for the first turn across cold
   }
 });
 
+test("Alden retains at most twelve unused local terrain programs and releases them on expiry", async () => {
+  const terrain = Array.from({ length: 14 }, (_, i) => fragment + "\n#define USE_ADDITIVE_LIGHTING\nfloat m_natural_rock_" + i + ";");
+  const store = {
+    match: async () => store.response?.clone(),
+    put: async (_, response) => { store.response = response; },
+  };
+  const first = startup(store);
+  await first.cache.start(first.gl.canvas, engine, pack, undefined, "alden");
+  for (const stage of [base, ...terrain]) first.link(stage, stage + " ");
+  await first.cache.finish(true);
+  for (const mode of ["lost", "cancel", "expired", "turn"]) {
+    const { gl, cache, link, deadlines } = startup(store);
+    await cache.start(gl.canvas, engine, pack, undefined, "alden");
+    assert.equal(gl.links.length, 15);
+    assert.equal(link(base, base + " "), gl.links[0]);
+    gl.isContextLost = () => mode === "lost";
+    await cache.finish(mode !== "cancel");
+    if (mode === "lost" || mode === "cancel") {
+      assert.equal(deadlines.length, 0);
+      assert.equal(gl.programs.size, 1);
+      assert.equal(gl.live.size, 2);
+      continue;
+    }
+    assert.equal(gl.programs.size, 13);
+    assert.equal(gl.live.size, 26);
+    assert.equal(deadlines.length, 1);
+    if (mode === "turn") {
+      assert.equal(link(terrain[11], terrain[11] + " "), gl.links[12]);
+      assert.notEqual(link(terrain[12], terrain[12] + " "), gl.links[13]);
+    }
+    deadlines[0].run();
+    assert.equal(gl.programs.size, mode === "turn" ? 3 : 1);
+    assert.equal(gl.live.size, mode === "turn" ? 6 : 2);
+  }
+});
+
 test("a fully matched cold seed still saves a local copy for the next visit", async () => {
   const sample = await savedShaders();
   const packed = gzipSync(await sample.response.clone().text());
