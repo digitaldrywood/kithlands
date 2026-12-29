@@ -3,9 +3,12 @@ package main
 import (
 	"fmt"
 	"slices"
+	"strings"
 )
 
 type ribbonOrder struct {
+	Stores hayloftStores
+	Clinic hayloftRounds
 	Sites  []fieldSite
 	Vendor string
 	reliefOrder
@@ -24,7 +27,7 @@ func (f *fieldSession) checkRibbonAid() error {
 	if slices.Contains([]string{l.Job, l.Cast, l.Missing, l.Offer, l.Start, l.Cover, l.Fetch, l.Pack, l.Quick, l.Safe, l.Wait, l.Walk, l.Left, l.Shelter, l.Finish}, "") {
 		return fmt.Errorf("missing field dressing instructions")
 	}
-	return nil
+	return f.checkHayloft()
 }
 func (f *fieldSession) ribbonClaims(add func(string, questDef, string, int)) {
 	l := &f.studiesB.aid
@@ -72,6 +75,14 @@ func (f *fieldSession) ribbonCard() *councilCard {
 	l := &f.studiesB.aid
 	q, ok := f.tradeOrderAt(&l.tradeOrder)
 	s := f.place(f.detourHost)
+	if s.ID == l.Extra[1] {
+		if rounds, patient, active := f.hayloftPatient(); active {
+			return f.hayloftCard(rounds, patient)
+		}
+		if !ok && f.near(s) && f.rueOpen() {
+			return f.rueCard()
+		}
+	}
 	if !ok || !l.owns(s.ID) || !f.near(s) {
 		return nil
 	}
@@ -126,6 +137,28 @@ func (f *fieldSession) ribbonReply(action string) {
 		return
 	}
 	l := &f.studiesB.aid
+	if f.detourHost == l.Extra[1] {
+		if rounds, patient, active := f.hayloftPatient(); active {
+			if action != "reply:"+c.Replies[patient.Right].ID {
+				f.Marks["retry:"+rounds.ID] = f.Marks[rounds.Event] + 1
+				f.Progress.Message = patient.Retry
+				f.dirty = true
+				return
+			}
+			f.startDressing(patient.Item, c.HeroID, patient.Cast, l.Clinic.Wait)
+			return
+		}
+		if strings.HasPrefix(action, "reply:work_order:rue:") && f.rueOpen() {
+			if f.take(l.Fruit, l.Stores.Apples) {
+				f.give(l.Honey, l.Stores.Jars)
+				f.questItem(rueBaskets, 1)
+				f.Progress.Message = l.Stores.Thanks
+				f.detourHost = ""
+				f.dirty = true
+			}
+			return
+		}
+	}
 	q := l.forHero(c.HeroID)
 	if f.needsRank(&l.reliefOrder) {
 		f.reliefShift(&l.reliefOrder, q)
@@ -147,20 +180,31 @@ func (f *fieldSession) ribbonReply(action string) {
 		f.Marks["sling:"+q.ID] = 2
 		f.Progress.Message = l.Start
 	default:
-		if f.rider != "" || f.channeling(f.Leader) || f.direction != (point{}) || len(f.path) > 0 || f.gathering != "" || f.helping != "" {
-			f.Progress.Message = "Stand still and dismount first."
-			return
-		}
-		id := l.pattern.Output
-		duration := float64(f.rules.Supplies[id].Seconds)
-		f.supply = supplyUse{patient: true, id: id, hero: c.HeroID, use: "Bandage", origin: f.anchor(), fieldCast: fieldCast{Cast: l.Cast, Duration: duration, Remaining: duration}}
-		f.Progress.Message = l.Wait
+		f.startDressing(l.pattern.Output, c.HeroID, l.Cast, l.Wait)
+		return
 	}
 	f.detourHost = ""
 	f.dirty = true
 }
+
+func (f *fieldSession) startDressing(id, hero, cast, wait string) {
+	if f.rider != "" || f.channeling(f.Leader) || f.direction != (point{}) || len(f.path) > 0 || f.gathering != "" || f.helping != "" {
+		f.Progress.Message = "Stand still and dismount first."
+		return
+	}
+	duration := float64(f.rules.Supplies[id].Seconds)
+	f.supply = supplyUse{patient: true, id: id, hero: hero, use: "Bandage", origin: f.anchor(), fieldCast: fieldCast{Cast: cast, Duration: duration, Remaining: duration}}
+	f.Progress.Message = wait
+	f.detourHost = ""
+	f.dirty = true
+}
 func (f *fieldSession) finishDressing() {
+	id := f.supply.id
 	f.supply = supplyUse{}
+	if rounds, patient, active := f.hayloftPatient(); active && id == patient.Item {
+		f.finishHayloft(rounds, patient)
+		return
+	}
 	l := &f.studiesB.aid
 	q, ok := f.tradeOrderAt(&l.tradeOrder)
 	if !ok || f.needsRank(&l.reliefOrder) || f.Marks[q.Event] != 0 || !f.near(f.place(l.Post)) || !f.take(l.pattern.Output, 1) {

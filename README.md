@@ -206,6 +206,10 @@ printf '%s\n' "$out/regalia.webp"
 
 Compare the horn with the model in [field_ornaments.gd](godot/field_ornaments.gd). Change the brass color in `_revel_horn` and repeat the command. Which cell changed?
 
+## First Aid at the Sunspool hayloft
+
+In the private level 20 trial, learn Journeyman First Aid, bring Ollie back to Rue and ask Tess for A Long Night for Rue. Pack a padded honey wrap and a honey dressing. Finish both rounds to earn the Field Surgeon’s Manual. At skill 125, use K → Trades at a workbench to learn Expert. Outside the rescue and rounds, Rue will swap eight Cider Row apples for three jars of honey up to six times per company.
+
 ## Play a private level 20 copy
 
 From the repository root on Mac, close the source game and supply the absolute path to a save from the ordinary level 15 rules. The converter checks the original bytes and creates a separate folder under this checkout. Keep both files together. The normal game stays capped at 15.

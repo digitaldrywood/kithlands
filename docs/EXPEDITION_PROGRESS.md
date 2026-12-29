@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · First Aid · A Long Night for Rue
+
+After Ollie’s rescue, Tess offers two cases at the hayloft. [Trade, both patients and the manual](proofs/expedition-hayloft-W8ksTfSk/hayloft.webp) were checked in a private browser trial. The basket count and complete exchange button now fit together. The six exchanges share a company limit and leave Dovie’s harvest clock untouched. A wrong choice or interrupted treatment keeps the dressing. The reward teaches Expert at 125 or supplies two extra wraps if the hero already has the manual or training.
+
+TestPilotHayloft used the same earned level 20 starting party. Reaching Expert from skill 6 took 298.1 simulated seconds with apple exchanges versus 936 seconds relying on the comb. First Aid, cooldowns, shared harvests and the earlier rescue passed. This optional TR13.B follow-up does not raise the public cap.
+
 ## December 28 · Brin · The knock after the bell
 
 After Tarn’s petition, ask Elin about Kilda’s missing night shift. Call down two speaking pipes and use the reply to account for the workers. Your report opens one two-way party passage. The [pipe, choice and lit route](proofs/expedition-pipes-weAzFLbo/pipes.webp) were checked in the browser. I moved the horn clear of the interaction point and hung the lamp out to one side so the bell no longer hides it.

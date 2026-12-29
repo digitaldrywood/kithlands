@@ -109,6 +109,7 @@ func (f *fieldSession) appendKilnOrder(book []questDef) []questDef {
 	book = f.appendLoanBrocade(book)
 	book = f.appendRunners(book)
 	book = f.appendRibbonAid(book)
+	book = f.appendHayloft(book)
 	book = f.appendSupper(book)
 	book = f.appendSow(book)
 	book = f.appendCurrent(book)
@@ -160,6 +161,7 @@ func (f *fieldSession) appendKilnOrder(book []questDef) []questDef {
 func (f *fieldSession) kilnClaims(add func(string, questDef, string, int)) {
 	f.measureClaims(add)
 	f.ribbonClaims(add)
+	f.hayloftClaims(add)
 	f.supperClaims(add)
 	f.sowClaims(add)
 	f.tradeOrderClaims(&f.studiesB.geode.tradeOrder, add)
@@ -201,7 +203,16 @@ func (f *fieldSession) kilnOption(site fieldSite) (option, bool) {
 		return f.currentOption(site)
 	}
 	if f.studiesB.aid.owns(site.ID) {
+		if site.ID == f.studiesB.aid.Extra[1] {
+			order := f.studiesB.aid.rounds()
+			if q, ok := f.tradeOrderAt(&order); ok {
+				return option{ID: site.ID, Label: q.Name}, true
+			}
+		}
 		q, ok := f.tradeOrderAt(&f.studiesB.aid.tradeOrder)
+		if !ok && site.ID == f.studiesB.aid.Extra[1] && f.rueOpen() {
+			return option{ID: site.ID, Label: f.studiesB.aid.Stores.Title}, true
+		}
 		return option{ID: site.ID, Label: q.Name}, ok
 	}
 	if site.ID == f.studiesB.supper.Post {

@@ -31,5 +31,42 @@
  "walk":"Walk beside Ollie to Rue at the Sunspool hayloft. If he stops, go back to him.",
  "left":"Ollie fell behind. Return to him on Westwind Road, then walk north together.",
  "shelter":"Rue • Let him lean on me from here. I’ve made up a bed where he can see the road.",
- "finish":"Help Ollie into the hayloft and take a spare dressing"
+ "finish":"Help Ollie into the hayloft and take a spare dressing",
+ "stores":{
+   "title":"Rue’s winter stores",
+   "hint":"Trade eight apples for three jars at Rue’s hayloft beside Tess in Sunspool.",
+   "offer":"A basket of Cider Row russets is worth three jars of honey to me.",
+   "status":"Carrying %d apples · %d per basket · %d trades left",
+   "trade":"Trade 8 apples for 3 jars of honey",
+   "thanks":"Rue puts three jars in your bag. The hill comb is yours to gather as usual.",
+   "apples":8,"jars":3,"baskets":6
+ },
+ "clinic":{
+   "quest":{
+     "id":"hayloft_rounds","name":"A Long Night for Rue","npc":"farmer","level":20,"icon":"robe","partyGuide":"Solo · Journeyman First Aid 50",
+     "description":"Tess • Rue was up all night. Every time Ollie moved his arm she heard the splint knock against the bed. Now a carter’s come in with a sore shoulder and a wagon due out at dawn. Bring a padded wrap and a honey dressing. Give Rue a chance to sleep.",
+     "objective":"Make a padded honey wrap and a honey dressing at the workbench.",
+     "to":"bench","goal":2,"gold":8,"xp":58,
+     "readyLine":"Ollie’s asleep. The carter’s promised to leave the heavy harness here for me to mend. And Rue? I could hear her snoring from the lane.",
+     "returnNote":"Check in with Tess beside the hayloft.",
+     "benefit":"Rue gives you the Field Surgeon’s Manual for Expert First Aid at skill 125. If you have a copy or know the training, she packs two padded wraps instead.",
+     "coda":"Rue leaves a clean bed ready for the next cart crew."
+   },
+   "padded":"padded_wrap",
+   "manual":"At First Aid 125, take the manual to a workbench, an inn or a merchant to train Expert.",
+   "spares":"Rue puts two fresh padded wraps in your bag.",
+   "wait":"Stay still for six seconds. If you move or take a hit you can start again with the same wrap.",
+   "cases":[
+     {"item":"padded_wrap","call":"Take a padded honey wrap to Rue at the Sunspool hayloft for Ollie.",
+      "clue":"Rue • Listen when he rolls over. Hear that knock? There’s a gap under the splint. Which wrap would you use?",
+      "choices":["Fill the gap with a padded wrap","Slip in a thin honey dressing"],"right":0,
+      "retry":"That thin strip still leaves room for the splint to move. Try the thicker wrap.",
+      "cast":"Padding Ollie’s splint"},
+     {"item":"honey_wrap","call":"Talk to Rue again with a honey dressing for the carter.",
+      "clue":"Rue • The carter’s shoulder is rubbed raw. The seam of her shirt catches it when she reaches up. She can barely get the sleeve over it as it is.",
+      "choices":["Tuck a padded wrap under the seam","Lay a thin honey dressing flat"],"right":1,
+      "retry":"That much padding bunches up inside her sleeve. Pick a dressing that lies flat.",
+      "cast":"Dressing the carter’s shoulder"}
+   ]
+ }
 }

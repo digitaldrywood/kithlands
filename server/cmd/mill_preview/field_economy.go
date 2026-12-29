@@ -555,6 +555,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		m.Value = f.localBid(m, vendor)
 		m.Quantity = f.count(m.ID)
 		if m.Quantity > 0 {
+			if m.ID == f.studiesB.aid.Honey && f.rueOpen() {
+				m.Description += " " + f.studiesB.aid.Stores.Hint
+			}
 			if v.Vendor {
 				m.PriceTip = f.priceTip(m, false)
 				need := claims.needed(m.ID)

@@ -64,10 +64,13 @@ func (f *fieldSession) resumeSupply() {
 		return
 	}
 	if a.Patient {
-		if a.ID != f.studiesB.aid.pattern.Output {
+		if _, patient, ok := f.hayloftPatient(); ok && a.ID == patient.Item {
+			item.Name = patient.Cast
+		} else if a.ID == f.studiesB.aid.pattern.Output {
+			item.Name = f.studiesB.aid.Cast
+		} else {
 			return
 		}
-		item.Name = f.studiesB.aid.Cast
 	}
 	f.supply = supplyUse{patient: a.Patient, fieldCast: fieldCast{Cast: item.Name, Remaining: a.Remaining, Duration: duration}, id: a.ID, hero: a.Hero, use: item.Use, origin: a.Origin, ticks: int(duration - a.Remaining + 1e-7)}
 }
