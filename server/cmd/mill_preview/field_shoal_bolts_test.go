@@ -38,6 +38,21 @@ func TestShoalBolts(t *testing.T) {
 			if want := []int{6, 300, 0}[i]; p.f.secondarySkill(d.wrap.Profession) != want {
 				t.Fatalf("unexpected training %v", p.f.training(d.wrap.Profession))
 			}
+			tier := p.f.economy.Storage.Tiers[0]
+			p.f.warpInFormation(p.f.place(d.Orders[1-i%2].Site).point)
+			p.f.commerce("bag:buy:company:" + tier.ID)
+			if p.f.BagTiers[companyBag] != 0 {
+				t.Fatal("inactive contract sold bags")
+			}
+			p.f.warpInFormation(p.f.place(d.Board).point)
+			p.f.Studies[p.f.Lineup[p.f.Leader]] = heroStudy{Primaries: []string{tier.Profession}}
+			for id, n := range tier.Needs {
+				p.f.setCount(id, n)
+			}
+			p.f.commerce("bag:craft:company:" + tier.ID)
+			if p.f.BagTiers[companyBag] != 1 {
+				t.Fatal("sail loft weave", p.f.Progress.Message)
+			}
 			p.f.Gold = 0
 			old := p.f.count(d.Orders[i%2].Item)
 			pierChoice(p.campaign, d.Orders[i%2].Site, ":buy:"+d.Orders[i%2].Item)
@@ -63,6 +78,25 @@ func TestEarnedShoalBolts(t *testing.T) {
 				p.fail("expected rescued deckhands")
 			}
 			pilotBolts(p, i, name)
+			f := p.f
+			tier := f.economy.Storage.Tiers[0]
+			p.input(fieldCommand{Fitting: f.Lineup[f.Leader]})
+			bag := p.v.Storage.Packs[companyBag]
+			if p.v.Vendor || p.v.Storage.Mailbox || bag.Next == nil || !bag.Next.CanBuy || bag.Next.ID != tier.ID || bag.Next.StationName != f.place(f.secondToll.shoals.bolts.Board).Name {
+				p.fail("wrong bag service")
+			}
+			before := f.Gold
+			p.tick("bag:buy:company:" + tier.ID)
+			p.tick("bag:buy:company:" + tier.ID)
+			p.continuous = false
+			trialCheckpoint(p, dir)
+			if p.f.Gold != before-tier.Price || p.f.BagTiers[companyBag] != 1 || p.v.Storage.Packs[companyBag].Capacity != bag.Capacity+tier.Extra {
+				p.fail("lost sail loft bag purchase")
+			}
+			p.approachQuest("use:" + f.secondToll.shoals.bolts.Board)
+			if p.v.Station != tier.Station {
+				p.fail("loft not open")
+			}
 		})
 	}
 }

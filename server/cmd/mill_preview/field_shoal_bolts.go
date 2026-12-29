@@ -60,7 +60,7 @@ func (f *fieldSession) checkShoalBolts() error {
 		return nil
 	}
 	q := d.Quest
-	if q.ID != "shoal_bolts" || q.After != "shoal_tow" || q.Level != 17 || q.XP != 0 || q.Gold != 0 || f.place(q.NPC).Kind != "npc" || f.shoalIsland(f.place(q.NPC).point) != 3 || len(d.Runs) != 3 || slices.Min(d.Runs) < 1 || len(d.Orders) != 2 {
+	if q.ID != "shoal_bolts" || f.place(d.Board).BenchAfter != q.ID || q.After != "shoal_tow" || q.Level != 17 || q.XP != 0 || q.Gold != 0 || f.place(q.NPC).Kind != "npc" || f.shoalIsland(f.place(q.NPC).point) != 3 || len(d.Runs) != 3 || slices.Min(d.Runs) < 1 || len(d.Orders) != 2 {
 		return fmt.Errorf("invalid linen order")
 	}
 	text := []string{
@@ -114,6 +114,11 @@ func (f *fieldSession) checkShoalBolts() error {
 		}
 	}
 	return nil
+}
+
+func (f *fieldSession) atSailOutfitter() bool {
+	d := f.secondToll.shoals.bolts
+	return d != nil && f.done(d.Quest.ID) && f.near(f.place(d.Orders[f.shoalIndex(boltChoice)].Site))
 }
 
 func (f *fieldSession) boltBook(book []questDef) []questDef {

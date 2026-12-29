@@ -352,6 +352,9 @@ func (f *fieldSession) nextBag(id, station string, vendor, combat bool) *bagOffe
 	}
 	t := f.economy.Storage.Tiers[tier]
 	offer := &bagOffer{bagTier: t, Capacity: f.bagLimit(id, tier+1), StationName: f.economy.Stations[t.Station]}
+	if bench := f.serviceRoutes()[t.Station]; bench.Name != "" {
+		offer.StationName = bench.Name
+	}
 	var ingredients []string
 	for key, n := range t.Needs {
 		ingredients = append(ingredients, fmt.Sprintf("%s %d/%d", f.material(key).Name, f.count(key), n))
@@ -361,7 +364,7 @@ func (f *fieldSession) nextBag(id, station string, vendor, combat bool) *bagOffe
 	switch {
 	case combat || f.Casting.Remaining > 0:
 		offer.BuyHint = "Finish the action first."
-	case !vendor:
+	case !vendor && !f.atSailOutfitter():
 		offer.BuyHint = "Visit a merchant."
 	case f.Gold < t.Price:
 		offer.BuyHint = fmt.Sprintf("Need %d more gold.", t.Price-f.Gold)

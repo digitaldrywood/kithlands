@@ -3,7 +3,7 @@
  "areas":[], "blocks":[], "patrols":[],
  "sites":[
   {"id":"shoal_olin","kind":"npc","prop":"npc","race":"fenn","name":"Olin, sailmaker’s mate","wild":true,"x":15,"z":1523},
-  {"id":"toll_pier_shoal_bolt_board","kind":"toll","prop":"Planks","name":"Sail loft cutting table","wild":true,"x":-52,"z":1522},
+  {"id":"toll_pier_shoal_bolt_board","kind":"toll","prop":"Planks","workbench_after":"shoal_bolts","name":"Sail loft cutting table","wild":true,"x":-52,"z":1522},
   {"id":"toll_pier_shoal_bolt_ward","kind":"toll","prop":"Kettle","name":"Bunkhouse water cart","wild":true,"x":-18,"z":1520},
   {"id":"toll_pier_shoal_bolt_bar","kind":"toll","prop":"Kettle","name":"Wreckers’ galley","wild":true,"x":49,"z":1548}
  ],
@@ -11,11 +11,11 @@
   "quest":{"id":"shoal_bolts","name":"A thumb’s breadth to spare","level":17,"npc":"shoal_olin","icon":"robe","after":"shoal_tow",
    "description":"Olin • I was the one in the chair who wouldn’t open his eyes. Thank you for coming back. My linen washed up by the broken keel. Three lengths are still sealed. If we cut carefully, I can fill one order and get my crew back on wages.",
    "objective":"Lay out Olin’s linen at the cutting table west of Beck.",
-   "benefit":"Keep one dressing and one provision. Your chosen crew sells both after you report back.",
-   "partyGuide":"Optional · No trade required","readyLine":"I paid the two of them this morning. First thing they did was ask for tomorrow’s shift.","returnNote":"Tell Olin, east of Beck, which crew has the contract."},
+   "benefit":"Keep one dressing and one provision. Your crew sells both and fits bigger bags. The loft becomes a workbench.",
+   "partyGuide":"Optional · No trade required","readyLine":"I paid the two of them this morning. They’ll fit your bags at the counter. If you’d rather weave your own, the cutting table’s yours.","returnNote":"Tell Olin, east of Beck, which crew has the contract."},
   "board":"toll_pier_shoal_bolt_board","practice":"bandage","runs":[3,4,5],
   "lead":"Olin’s awake. He’s just east of me, looking for somebody who can lay out a bolt of linen.",
-  "terms":"%s needs First Aid %d. Anyone can use %s.",
+  "terms":"%s needs First Aid %d. Anyone can use %s. Open Bags here to buy more space, or weave it at the sail loft.",
   "choose":"Which counter should Olin open?",
   "clue":"Water ruined the seams between three dry lengths. No joins. Mark a pattern in chalk before cutting. Your First Aid skill is %d.",
   "plan":"%s · First Aid %d · %s",

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Olin opens the sail loft for the company
+
+After A thumb’s breadth to spare, the chosen counter fits personal and company bags. The loft opens for crafting. The browser showed the nearby workbench, a confirmation, 934 to 902 gold and 12 to 16 slots. The play clock recorded one 32 gold purchase. TestEarnedShoalBolts verified both counters on separate earned journeys, including stale command rejection, persistence and walking to the loft. TestShoalBolts checked the inactive counter and crafting. At the earlier cask the solo pilot waited for the patrol warning to clear after a double pull proved fatal.
+
 ## December 29 · Mira keeps her own Springkeeper rewards
 
 TestFreshMiraTwenty and TestPilotJourney passed. Mira reached the Mint at 3,728.8 simulated seconds and completed the Lightship and reload at 4,926.3. The route included 1,117.3 seconds in combat, 75 kills and no downs. The lesson now checks the actual founder and reward owner. Mira kept the Moondrop Mender gloves for 4,460.1 seconds. This measures one prepared solo route.

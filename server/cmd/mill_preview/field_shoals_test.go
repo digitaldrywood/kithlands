@@ -93,6 +93,16 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 		}
 		for n := range j.Steps {
 			s := c.f.shoalStep(i, n)
+			if s.Site == "toll_pier_shoal_cask" && len(c.v.Party) == 1 {
+				walkShore(c, []point{c.f.place(s.Site).add(point{X: 12, Z: -2})})
+				c.input(fieldCommand{Target: "scout:shoal_slug"})
+				for k := 0; k < 200 && c.v.Focus != nil && c.v.Focus.ApproachRisk && !c.v.Combat; k++ {
+					c.tick("")
+				}
+				if c.v.Focus != nil && c.v.Focus.ApproachRisk {
+					c.fail("no safe opening at the cask")
+				}
+			}
 			mintGuide(p, q.ID, s.Site, true)
 			press := func(k int) {
 				pierChoice(c, s.Site, fmt.Sprintf(":%d:%d:%d", n, k, c.f.Marks[shoalClicks]+c.f.Marks[shoalSignal]))
