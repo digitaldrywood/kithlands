@@ -623,6 +623,8 @@ func _input(event: InputEvent) -> void:
 		elif event.keycode in [KEY_ENTER, KEY_KP_ENTER] or (event.keycode == KEY_1 and card.errand.status != "offer"):
 			if sheet.accept.visible:
 				_submit_sheet()
+			elif not sheet.lead_buttons.is_empty() and card.replies[0].id.begins_with("homecoming:"):
+				_choose(0)
 			elif event.keycode != KEY_1:
 				handle_escape()
 		return

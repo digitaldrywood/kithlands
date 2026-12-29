@@ -90,6 +90,7 @@ type storyNote struct {
 }
 
 type storyCard struct {
+	Beacon           *fieldSite    `json:"beacon,omitempty"`
 	CompletionReward string        `json:"completion_reward,omitempty"`
 	Wave             *contractWave `json:"wave,omitempty"`
 
@@ -487,6 +488,9 @@ func (f *fieldSession) chapterFrame(d storyDef, step int, frame *fieldFrame) {
 		}
 	}
 	f.vowStory(d, &frame.Story)
+	if step == homecoming && d.Chronicle.Nine != nil {
+		f.nineStory(d, frame)
+	}
 	frame.Story.Notes = f.journalNotes(d, step)
 }
 func (f *fieldSession) currentStoryCard() storyCard {

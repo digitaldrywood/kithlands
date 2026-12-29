@@ -1823,7 +1823,12 @@ func _cast_rect(title: String) -> Rect2:
 	var wanted := ceilf(font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x) + 76.
 	var width := clampf(wanted, 306., clampf(available, 306., 424.))
 	var x := size.x - width - 16. if narrow else floorf((size.x - width) * .5)
-	return Rect2(x, size.y - bar_offset - 155., width, 25.)
+	var rect := Rect2(x, size.y - bar_offset - 155., width, 25.)
+	if loot_button and loot_button.visible and sheet.scale.x > 0. and sheet.scale.y > 0.:
+		var loot := Rect2(loot_button.position / sheet.scale, loot_button.size)
+		if rect.end.x > loot.position.x and rect.position.x < loot.end.x:
+			rect.position.y = minf(rect.position.y, loot.position.y - rect.size.y - 8.)
+	return rect
 
 
 func _cast(r: Rect2, from: Dictionary, fill: Color) -> void:
@@ -2419,21 +2424,29 @@ func _paint_overlay() -> void:
 	canvas = overlay
 	if separate_tutorial and steps.visible:
 		overlay_areas.append(steps.get_rect())
-	var lamps: Dictionary = info.get("lamps", {})
-	if not bag_open and not info.cast and not info.combat and not lamps.is_empty():
-		var cue: String = lamps.cue
-		var duration := float(lamps.get("duration", 0.))
-		var remaining := float(lamps.get("seconds", 0.))
+	var apparatus: Dictionary = info.get("nine", info.get("lamps", {}))
+	if not bag_open and not info.cast and not info.combat and not apparatus.is_empty():
+		var cue: String = apparatus.cue
+		if apparatus.has("rescued"):
+			cue = "%d/9  ·  %s" % [int(apparatus.rescued), cue]
+		var duration := float(apparatus.get("duration", 0.))
+		var remaining := float(apparatus.get("seconds", 0.))
 		if duration > 0.:
 			cue += "   %.1f s" % remaining
 		var rect := _cast_rect(cue)
-		var lines := _lines(cue, rect.size.x - 12., 15)
-		if lines[1]:
-			rect.size.y += 18.
-			rect.position.y -= 18.
+		var lines := PackedStringArray()
+		while not cue.is_empty():
+			var split := _lines(cue, rect.size.x - 12., 15)
+			lines.append(split[0])
+			cue = split[1]
+		var extra := 18. * maxi(0, lines.size() - 1)
+		rect.size.y += extra
+		rect.position.y -= extra
 		_box(rect)
 		overlay_areas.append(rect)
-		if duration > 0.:
+		if float(apparatus.get("held", 0.)) > 0.:
+			_bar(rect.grow(-3.), float(apparatus.held), 1., Color("176342"))
+		elif duration > 0.:
 			_bar(rect.grow(-3.), remaining, duration, Color("ab4925") if remaining <= 2. else Color("216578"))
 		for i in lines.size():
 			if lines[i]:

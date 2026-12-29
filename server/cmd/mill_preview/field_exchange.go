@@ -291,6 +291,11 @@ func (f *fieldSession) tradePathLabel(name string) string {
 	return []string{"Unchosen", "Maker", "Broker"}[min(2, max(0, f.artisanPath(name)))]
 }
 func (f *fieldSession) cargoYield(r fieldRecipe) int {
+	if f.nineBake(r) {
+		if station, _ := f.facilities(); station.ID == f.story("alden").Chronicle.Nine.Oven {
+			return 2
+		}
+	}
 	x := &f.economy.Exchange
 	if r.Level != x.SchoolLevel || f.artisanPath(r.Profession) != 1 || !slices.ContainsFunc(x.Materials, func(m fieldItem) bool { return m.ID == r.Output }) {
 		return 1

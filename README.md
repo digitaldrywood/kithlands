@@ -554,6 +554,14 @@ At a trader, open Trade → Orders and select a charter. [Review gear or freight
 
 To build another lesson, compare the quest definitions in shared/field_class_lessons.json and shared/field_supply_lessons.json with the matching tests under server/cmd/mill_preview. The watch story uses shared/field_watch_shift.json. See the [road to 60](docs/EXPEDITION_LEVEL_60.md) for the remaining playtests.
 
+## Rescue the millers in Kingfisher Weir
+
+At the end of Alden’s First Watch, speak to Ada. Choose **Finish & return to camp** for the ordinary rescue or [**Work the winch myself**](docs/proofs/expedition-winch-smiZ66OZ/winch.webp) to bring a tool back with the nine millers. Pick [the net or flour sieve](docs/proofs/expedition-winch-smiZ66OZ/tools.webp). On foot, stop inside the gold ring until the brake catches, then run to the next ring and stop again. Each pair of stops brings up three people. Return to Ada after all nine are safe.
+
+The first bread delivery changes the rescue. Gull lights the next stop in blue, Driftwood adds three seconds and Little Lock gives the brake a second chance if the line slips. You can also work the line without help. The net earns another trout on a steady catch at Kingfisher Crossing. The sieve makes two rations from an apple at Lin’s oven.
+
+On the shared road to Hartwood, [the Hive Raider](docs/proofs/expedition-hive-p18cPzV1/hive.webp) can follow its first throw with one aimed at the back line. Close within 2.5 m or interrupt the first throw to prevent the second.
+
 ## Your first upgrades
 
 On eligible gear quests from level 10, check the slot and item level under each hero’s **Fit** button. Pick a hero to compare the offers against their gear, then select a reward and complete the quest. Choose [**Equip** on the receipt](docs/proofs/expedition-fitted-bTQjXZSv/fitted.webp) to put it on that hero without switching leaders. **Inspect gear** opens their character sheet. Closing the offer before confirmation spends nothing.

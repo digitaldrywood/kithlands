@@ -21,6 +21,7 @@ const (
 )
 
 type chronicle struct {
+	Nine                                                          *nineKnocks
 	HomecomingStand                                               *fieldRect
 	FieldOffset                                                   *point
 	Accord                                                        *accordPlan
@@ -100,6 +101,11 @@ func (f *fieldSession) checkChronicles() error {
 		for _, route := range d.Fellow.Paths {
 			if f.material(route.Gift).ID == "" {
 				return fmt.Errorf("invalid fellowship supply in %s", d.ID)
+			}
+		}
+		if d.ID == "alden" {
+			if err := c.Nine.check(f, d); err != nil {
+				return err
 			}
 		}
 		if err := f.checkVows(d); err != nil {
@@ -533,12 +539,14 @@ func (f *fieldSession) homecomingCard(d storyDef) *councilCard {
 	if vow := f.vow(d); vow != nil && f.Marks["kept:"+d.ID] > 0 {
 		clue = vow.Outcome + "\n\n" + clue
 	}
-	return &councilCard{
+	card := &councilCard{
 		HeroID: d.ID, Name: d.Chronicle.Speaker, Place: d.Chronicle.Title, Quest: d.Name,
 		Clue: clue, Question: d.Steps[homecoming][1],
 		Errand:  details,
 		Replies: []answer{{ID: "homecoming:" + d.ID, Label: "Finish & return to camp"}},
 	}
+	f.nineCard(d, card)
+	return card
 }
 
 func (f *fieldSession) chronicleReward(d storyDef) fieldItem {

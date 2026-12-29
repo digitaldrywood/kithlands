@@ -495,9 +495,20 @@ func (f *fieldSession) reply(action string) {
 		f.fellowReply(action)
 		return
 	}
-	if len(c.Replies) == 1 && c.Replies[0].ID == "homecoming:"+c.HeroID {
+	if strings.HasPrefix(action, "reply:nine:") {
+		f.nineReply(c, action)
+		return
+	}
+	if len(c.Replies) > 0 && c.Replies[0].ID == "homecoming:"+c.HeroID {
 		if action == "reply:"+c.Replies[0].ID {
-			f.finishChapter(f.story(c.HeroID), homecoming, false)
+			d := f.story(c.HeroID)
+			if d.Chronicle.Nine != nil {
+				if v := f.nineRun(d); v != nil && v.Rescued == 9 {
+					f.Marks[nineKept] = v.Cargo
+				}
+				f.clearCable()
+			}
+			f.finishChapter(d, homecoming, false)
 		}
 		return
 	}

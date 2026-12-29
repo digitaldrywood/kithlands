@@ -726,7 +726,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			}
 		}
 		f.cargoTip(&r)
-		if n := f.cargoYield(r); n > 1 {
+		if f.nineBake(r) && station.ID == f.story("alden").Chronicle.Nine.Oven {
+			r.Description = f.story("alden").Chronicle.Nine.Bake + " " + r.Description
+		} else if n := f.cargoYield(r); n > 1 {
 			r.Description = fmt.Sprintf("Makes %d. %s", n, r.Description)
 		}
 		if r.Quarry != "" {

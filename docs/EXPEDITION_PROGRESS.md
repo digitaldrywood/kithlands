@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · H01 · Nine knocks · #346
+
+Alden can [work the winch or return to camp](proofs/expedition-winch-smiZ66OZ/winch.webp). Each household’s help changes the catch sequence. Three pairs of stops rescue the nine millers. [The salvaged net or sieve](proofs/expedition-winch-smiZ66OZ/tools.webp) changes fishing or cooking after reload. No extra XP. The first client check hid the second reply. The corrected Chrome run clicked the winch option, selected a net and displayed the brake task. Four scripted starts including the ordinary unaided route and three bread choices verified both services after reload. TestNineKnocksRecovery covers movement, failed catches and party changes. The Mac client passed startup and reload. No first-time human minutes added.
+
 ## December 29 · Five on the glass · #346
 
 The [pump now shows each confirmed water level](proofs/expedition-leat-gCjVPX72/leat.webp). In headless Chrome four quick pulls reached eight, overflow cleared the glass, a reload preserved four and the next two fills and a bleed solved at five. TestLeatPumpAndStall, TestGrovewalkLift and the projected picking checks passed.

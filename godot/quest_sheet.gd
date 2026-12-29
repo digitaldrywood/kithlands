@@ -308,18 +308,24 @@ func _reward_text(button: Button, text: String, x: float, y: float, width: float
 
 
 func _leads(replies: Array, y: float, pending: bool, heading := "Track a lead") -> float:
-	y = _section(heading, y + 6)
+	if heading:
+		y = _section(heading, y + 6)
 	for i in replies.size():
 		var reply: Dictionary = replies[i]
 		var button := Button.new()
 		_button(button, lead_selected.emit.bind(i), INK, writing)
 		button.disabled = pending
 		button.position = Vector2(MARGIN - 5, y)
-		button.accessibility_name = reply.label + " " + reply.preview
+		var preview: String = reply.get("preview", "")
+		button.accessibility_name = (reply.label + " " + preview).strip_edges()
 		lead_buttons.append(button)
 		_reward_text(button, str(i + 1), 12, 12, 26, 18, GOLD)
 		var bottom := _reward_text(button, reply.label, 42, 4, BODY - 46, 17, CREAM)
-		bottom = _reward_text(button, reply.preview, 42, bottom, BODY - 46, 15, GOLD)
+		if preview:
+			bottom = _reward_text(button, preview, 42, bottom, BODY - 46, 15, GOLD)
+		else:
+			button.get_child(-1).position.y = 12.
+			bottom = 43.
 		button.size = Vector2(BODY + 10, bottom + 5)
 		y += button.size.y + 4
 	return y
@@ -519,6 +525,7 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 						break
 	var y := _write(card.quest, start, 26, INK, MARGIN, BODY, true) + 8
 	y = _write(card.clue, y, 18) + 15
+	var homecoming: bool = card.get("replies") is Array and card.replies.size() > 1 and card.replies[0].id.begins_with("homecoming:")
 	var branching: bool = data.status == "done" and card.get("replies") is Array and card.replies.size() > 1 and card.replies.all(func(a): return a.id.begins_with("track:"))
 	var lead: bool = data.status == "done" and data.get("work", "") != "" and card.get("replies") is Array and card.replies.size() == 1 and (card.replies[0].id.begins_with("track:") or card.replies[0].id.begins_with("topic:"))
 	var story: String = data.get("next_story", "")
@@ -529,7 +536,7 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 		if not branching:
 			if lead and card.question and card.question != card.clue:
 				y = _write(card.question, y, 17, RUST) + 10
-			y = _section("Next lead" if lead else "Objectives", y)
+			y = _section("Choose how to finish" if homecoming else ("Next lead" if lead else "Objectives"), y)
 			if not data.get("choices"):
 				column_heading = writing.get_child(-1)
 				column_top = rules.back()
@@ -538,7 +545,9 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 			_write("%d / %d" % [data.count, data.goal], y - 33, 18, RUST, WIDTH - 122, 96)
 			if column_heading:
 				progress_label = writing.get_child(-1)
-		if not branching and not lead and card.question:
+		if homecoming:
+			y = _leads(card.replies, y, pending, "")
+		elif not branching and not lead and card.question:
 			var review: bool = card.get("replies") is Array and not card.replies.is_empty() and card.replies[0].id.contains(":review:")
 			if review:
 				y = _write("Also needed for another quest", y, 18, RUST) + 4
@@ -597,7 +606,7 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	if branching or crafting:
 		y = _leads(card.replies, y, pending, "Fill the order" if crafting else "Track a lead")
 	y += 12 if branching or crafting else 26
-	accept.visible = not branching and not crafting and card.get("replies") is Array and not card.replies.is_empty() and not card.replies[0].id.ends_with(":decline")
+	accept.visible = not homecoming and not branching and not crafting and card.get("replies") is Array and not card.replies.is_empty() and not card.replies[0].id.ends_with(":decline")
 	follow_up = ""
 	if story:
 		accept.visible = true

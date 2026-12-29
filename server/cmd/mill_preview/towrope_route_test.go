@@ -144,6 +144,14 @@ func TestTowropeRoute(t *testing.T) {
 }
 
 func pilotBakery(c *campaign) func(string) {
+	flax := c.f.count("flax")
+	work := pilotBreadOrder(c, [3]int{2, 1, 3})
+	if c.f.count("flax") != flax+1 {
+		c.fail("missing Driftwood flax")
+	}
+	return work
+}
+func pilotBreadOrder(c *campaign, order [3]int) func(string) {
 	const id = "alden"
 	t, f, act := c.t, c.f, c.tick
 	host := stopID(id, 0)
@@ -163,8 +171,8 @@ func pilotBakery(c *campaign) func(string) {
 			t.Fatalf("harvest timed out at %s", site)
 		}
 	}
-	flax, trout := f.count("flax"), f.count("trout")
-	for _, island := range []int{2, 1, 3} {
+	trout := f.count("trout")
+	for _, island := range order {
 		for range 3 {
 			bed, _ := f.bakeryProgress(f.story(id))
 			work(workID(id, bed))
@@ -179,8 +187,8 @@ func pilotBakery(c *campaign) func(string) {
 		t.Fatal("missing turn-in", f.Progress.Message)
 	}
 	act("reply:detour:alden:complete:" + card.Errand.Choices[0].ID)
-	if f.count("flax") != flax+1 || f.count("trout") != trout+2 {
-		t.Fatal("missing Driftwood supplies", f.Goods)
+	if f.count("trout") != trout+2 || f.Marks["first_basket:"+detourID(id)] != order[0] {
+		t.Fatal("missing basket supplies", f.Goods)
 	}
 	return work
 }

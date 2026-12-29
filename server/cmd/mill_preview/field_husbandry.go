@@ -170,8 +170,12 @@ func (f *fieldSession) drawLine(id string, turn int, op string) {
 	item := f.economy.Nodes[id].Item
 	switch op {
 	case "a":
-		f.give(item, w.Land)
-		f.Progress.Message = fmt.Sprintf("Landed %d %s", w.Land, f.material(item).Name)
+		land := f.nineLand(id, r, w)
+		f.give(item, land)
+		f.Progress.Message = fmt.Sprintf("Landed %d %s", land, f.material(item).Name)
+		if land > w.Land {
+			f.Progress.Message += " • " + f.story("alden").Chronicle.Nine.Fish
+		}
 		f.landLessonFish(r.Lesson, id)
 		f.landCurrent(r.Lesson, id)
 		f.releaseProof(id, r, false)
@@ -372,9 +376,13 @@ func (f *fieldSession) husbandryFrame(v *fieldFrame) {
 				f.tavGuide(r, w, &c)
 				f.fryGuide(id, r, &c)
 			} else {
-				c.First = fmt.Sprintf("Land ×%d", w.Land)
+				land := f.nineLand(id, r, w)
+				c.First = fmt.Sprintf("Land ×%d", land)
 				c.Second = "Release"
-				c.Detail = fmt.Sprintf("Land %d %s for food or sale. Release instead for %d base Fishing XP.", w.Land, site.Name, w.ReleaseXP)
+				c.Detail = fmt.Sprintf("Land %d %s for food or sale. Release instead for %d base Fishing XP.", land, site.Name, w.ReleaseXP)
+				if land > w.Land {
+					c.Detail += " " + f.story("alden").Chronicle.Nine.Fish
+				}
 				if r.Marks >= w.Marks {
 					c.Detail += "\n\nSteady line · Release also earns an opal scale. Combine with root gold and flax at the workbench."
 				}

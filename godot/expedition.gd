@@ -1966,6 +1966,12 @@ func receive(data: Dictionary) -> void:
 		var marker = markers[id]
 		var site: Dictionary = sites[id]
 		var cue := errand if id == errand.get("host") else QuestHosts.cue(site, data.get("quest_hosts"))
+		if data.get("nine") and cue.has("review") and data.story.get("action") == "use:" + id:
+			cue.review = data.story.objective if int(data.nine.rescued) == 9 else ""
+			for option in data.nearby if data.get("nearby") else []:
+				if option.id == id:
+					cue.review = option.label
+					break
 		if cue and id != destination.trim_prefix("use:") and destination.begins_with("use:") and destination.substr(4) in data.available:
 			cue = cue.merged({"quiet": true})
 		marker.visible = not data.combat and marker.position.distance_to(hero) < (16. if cue else 7.4)

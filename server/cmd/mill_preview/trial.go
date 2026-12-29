@@ -125,6 +125,17 @@ func (f *fieldSession) storyPrompt(prompt *fieldOption) {
 	if d.ID == "" || prompt.ID != d.stepID(f.Chapters[d.ID]) {
 		return
 	}
+	if f.Chapters[d.ID] == homecoming && d.Chronicle.Nine != nil {
+		if v := f.nineRun(d); v != nil {
+			prompt.Label = d.Chronicle.Nine.Review
+			if v.Rescued == 9 {
+				prompt.Label = d.Chronicle.Nine.Report
+			}
+			if v.Rescued < 9 {
+				return
+			}
+		}
+	}
 	if _, _, kind := f.openDecision(d); kind == "pledge" {
 		prompt.Preview = "Finishing skips the pledge"
 		return

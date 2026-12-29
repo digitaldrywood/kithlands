@@ -176,6 +176,7 @@ var quarry_cart: RefCounted
 var _hoist := preload("res://quarry_hoist.gd").new("shaft")
 var _lift_waiting := false
 var _lift_motion: Tween
+var _mill_cable: Node3D
 var _rescue_line: MeshInstance3D
 var _foreman_lamp: MeshInstance3D
 var _inspection_until := {}
@@ -1335,6 +1336,17 @@ func show_bells(rung: Array) -> void:
 func refresh(data: Dictionary) -> void:
 	if not _pending_vault.is_empty() and data.has("party") and not data.party.is_empty():
 		_approach_vault(data.party[int(data.leader)].x)
+	var nine: Dictionary = data.get("nine", {})
+	if nine.is_empty() or _active_land != "alden":
+		if _mill_cable:
+			_mill_cable.queue_free()
+			_mill_cable = null
+	else:
+		if not _mill_cable:
+			_mill_cable = preload("res://mill_cable.gd").new()
+			add_child(_mill_cable)
+			_mill_cable.configure(self, nine)
+		_mill_cable.sync(nine)
 	orchard.refresh(data)
 	show_bells(data.get("rung_bells", []))
 	if _rescue_line and (data.get("quests") != null or _lift_waiting or (still_apparatus and _lift_motion and _lift_motion.is_valid())):
