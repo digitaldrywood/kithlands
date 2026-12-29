@@ -83,6 +83,11 @@ func (f *fieldSession) initShoals(dir string) error {
 	if err = json.Unmarshal(b, d); err != nil {
 		return err
 	}
+	if len(f.rules.Levels) >= 18 {
+		if err := f.initDrydockFishing(dir); err != nil {
+			return err
+		}
+	}
 	if len(d.Jobs) != len(shoalOrders) || len(d.Crew) != 3 || d.Shoals.Anchor != shoalReturn || d.Shoals.Name == "" || len(d.Pull) != 2 || d.Pull[0] <= 0 || d.Pull[1] <= 0 || d.Target != d.Pull[0]+2*d.Pull[1] || d.Seconds <= 0 || len(d.Slots) != 4 {
 		return fmt.Errorf("invalid Tidemarks")
 	}
@@ -395,6 +400,9 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 			s := f.shoalStep(i, n)
 			q.To, q.Objective = s.Site, s.Task
 		}
+		if fish := d.Lightship.fishing; fish != nil && q.ID == fish.Quest.After && f.done(q.ID) {
+			book = append(book, f.drydockQuest())
+		}
 		if q.After == d.Muster.After && f.musterAt(d.Muster.Site) != nil {
 			q.Description += " " + d.Muster.Tip
 		}
@@ -499,6 +507,9 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		}
 		return c
 	}
+	if strings.HasPrefix(site.ID, drydockPrefix) {
+		return f.drydockCard(site.ID, c, add)
+	}
 	if f.yewAvailable(site.ID) {
 		if f.detourHost != site.ID {
 			return c
@@ -553,6 +564,10 @@ func (f *fieldSession) shoalReply(site, verb string) {
 			f.warpInFormation(f.place(dest).point)
 			f.Progress.Message = f.place(dest).Name
 		}
+		return
+	}
+	if strings.HasPrefix(site, drydockPrefix) {
+		f.drydockReply(site, verb)
 		return
 	}
 	i, n := f.shoalCurrent(site)

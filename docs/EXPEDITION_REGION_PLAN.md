@@ -214,6 +214,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | --- | --- | --- | --- |
 | Z03.50 shoal_rent | Level 16 after .35, trial only | Compare Vessa and Odt’s accounts with the bed roll. Trace the barrel hoop to a forged stamp or a double charge. | 212 XP, 13 gold |
 | Z03.51 shoal_redress | Level 16 after .50, trial only | Pursue the case your evidence supports or defeat the collector for both proofs. Fund the tenants’ night skiff or give the stamp bench to the crew. | 269 XP, 18 gold |
+| Z03.52 shoal_basket | Level 18 after .41, trial only | Read both floats with one angler. Manage line tension, then deliver the pair to the smoker or button maker. | 280 XP, 12 gold, 10 Fishing practice and a pike or river pearl |
 
 ### Coal Orchard · Tip Yard and the leat
 

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Half the catch · private level 18 Fishing
+
+Aster lends one line to the angler who read both floats. Silver pike go to the smokehouse and river pearls go to the button maker. The angler keeps one. Earned TestDrydockFishing journeys took 123.7 and 165.3 simulated seconds including the failed pearl cast and retry. Both raised Fishing from 2 to 12 practice and rank 1 to 3, with zero kills. Lightship, Shale Bank, route and cap checks passed. [Browser floats, tension and delivery](proofs/expedition-angler-ni3xwXKR/line.webp).
+
 ## December 28 · Shale Bank · two private level 16 assignments
 
 In Six dry beds and A bed between shifts the evidence changes whose case Mirel can hear. Taking the collector’s counterbook opens both rulings. The tenants can operate a night skiff or a bench that turns spare iron into filings. Earned solo runs took 139.1 seconds with testimony and 172.9 seconds with combat, reaching minimum health of 82% and 36%. Trios took 122.9 and 153.2 seconds, with minimum health of 100% and 88%. All four scripted routes passed. [Dinner tin and working stamp bench](proofs/expedition-shale-Fv6QsXGS/shale.webp). Moved the tables clear of arriving players. The plan checks 411 briefs.

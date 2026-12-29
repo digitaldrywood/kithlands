@@ -275,10 +275,45 @@ static func _rent(c, key: String) -> void:
 			c.slab(Vector3(0., 1.46, .49), Vector3(.23, .32, .093), BRASS)
 
 
+static func _fishing(c, key: String) -> void:
+	match key:
+		"flow_west", "flow_east":
+			var tint := RUST if key == "flow_west" else SEA
+			c.beam(Vector3.DOWN * .35, Vector3.UP * 2.4, .075, OAK)
+			c.beam(Vector3.UP * .32, Vector3.UP * .79, .42, tint, .28, 12)
+			c.beam(Vector3.UP * .79, Vector3.UP * .97, .28, SAIL, .18, 12)
+			for i in (1 if key == "flow_west" else 2):
+				c.slab(Vector3(.33, 2.17 - .36 * i, 0.), Vector3(.63, .28, .04), tint)
+		"flow_line":
+			c.beam(Vector3.DOWN * .3, Vector3.UP * 1.12, .16, OAK)
+			for i in 6:
+				c.beam(Vector3.UP * (.47 + .071 * i), Vector3.UP * (.53 + .071 * i), .26, ROPE, .26, 12)
+			c.beam(Vector3(0., .8, 0.), Vector3(.86, 2.4, 0.), .062, PINE, .021)
+			c.rope(Vector3(.86, 2.4, 0.), Vector3(.92, .77, .13), .08, .015, SAIL)
+			c.beam(Vector3(.92, .78, .13), Vector3(.92, .59, .13), .081, RUST, .021)
+		"flow_bench":
+			_timber(c, "case")
+			for i in 9:
+				var p := Vector3(.26 * (i % 3 - 1), .82, .21 * (floori(i / 3.) - 1))
+				c.beam(p, p + Vector3.UP * .05, .084, SAIL, .073, 10)
+			c.slab(Vector3(.84, .88, 0.), Vector3(.12, .12, .79), METAL, .29)
+		"flow_smoker":
+			for x in [-.81, .81]:
+				c.slab(Vector3(x, .68, 0.), Vector3(.17, 1.96, 1.13), OAK)
+			c.slab(Vector3.UP * 1.7, Vector3(1.98, .18, 1.44), RUST)
+			c.beam(Vector3(-.81, 1.43, 0.), Vector3(.81, 1.43, 0.), .052, METAL)
+			for i in 5:
+				var p := Vector3((i - 2) * .28, 1.43, 0.)
+				c.beam(p, p + Vector3.DOWN * .56, .031, BRINE, .119)
+				c.beam(p + Vector3.DOWN * .56, p + Vector3.DOWN * .78, .119, ROPE, .033)
+			c.slab(Vector3.UP * .17, Vector3(1.61, .32, .94), METAL)
+			c.slab(Vector3.UP * .35, Vector3(1.33, .06, .76), RUST)
+
+
 static func place(land, site: Dictionary) -> void:
 	var key: String = site.id.trim_prefix("toll_pier_shoal_")
 	var at := Vector3(site.x, 0., site.z)
-	if key in ["tin", "pail", "brand", "docket", "anvil", "punt"]:
+	if key.begins_with("flow_") or key in ["tin", "pail", "brand", "docket", "anvil", "punt"]:
 		at.z -= 1.35
 	at.y = land.footing.height(at)
 	var c := Carving.new(site.id)
@@ -287,6 +322,8 @@ static func place(land, site: Dictionary) -> void:
 	elif key == "raft":
 		_landing(c)
 	match key:
+		"flow_west", "flow_east", "flow_line", "flow_bench", "flow_smoker":
+			_fishing(c, key)
 		"tin", "pail", "brand", "docket", "anvil", "punt":
 			_rent(c, key)
 		"yard", "mirror", "wheel", "steps", "mark":

@@ -18,7 +18,7 @@ EXTRA_HOMELAND_BRIEFS = {
     "H08.11": ("fen_shoal", "fish", "side_shoal"),
     "H09.11": ("cloister_lifeline", "watch", "side_lifeline"),
 }
-REGIONAL_BRIEFS = {"Z01": 31, "Z02": 31, "Z03": 51, "Z04": 27, "Z05": 30, "Z06": 30, "Z07": 13}
+REGIONAL_BRIEFS = {"Z01": 31, "Z02": 31, "Z03": 52, "Z04": 27, "Z05": 30, "Z06": 30, "Z07": 13}
 TRIAL_REGIONS = {"Z05": "walking_wood", "Z06": "shelf", "Z07": "basin"}
 
 
@@ -90,6 +90,7 @@ def briefs():
     extras["bren_share"] = data("barge")["bren"]["quest"]
     extras["kiln_measure"] = data("kiln_order")["measure"]["quest"]
     extras["salt_stores"] = data("salt_stores")["stores"]["quest"]
+    extras["shoal_basket"] = data("drydock_fishing")["quest"]
     for quest in data("shoal_rent")["rent"]["cases"]:
         extras[quest["id"]] = quest
     extras["salt_press"] = data("salt_sound")["press"]["quest"]

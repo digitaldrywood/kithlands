@@ -16,6 +16,7 @@ const (
 )
 
 type lightshipDef struct {
+	fishing                                                               *drydockFishery
 	Ride, Back, Locked, Rig, Fiber, Trade, Rope, Count, Helm, Prize, Slot string
 	Pay, Glass                                                            []string
 	Tension, Practice                                                     int
@@ -26,6 +27,9 @@ type lightshipDef struct {
 
 func (f *fieldSession) checkLightship() error {
 	d := &f.secondToll.shoals.Lightship
+	if err := f.checkDrydockFishing(); err != nil {
+		return err
+	}
 	if d.Tension < 1 || d.Tension > 6 || d.Practice < 1 || d.Delay <= 0 || d.Radius <= 0 || len(d.Glass) != 2 || len(d.Pay) != 2 || len(d.Phases) != 3 || f.material(d.Fiber).ID == "" || f.material(d.Prize).ID == "" || slices.Contains([]string{d.Ride, d.Back, d.Locked, d.Rig, d.Trade, d.Rope, d.Count, d.Helm, d.Slot}, "") || f.place(lightFerry).Kind != "toll" || f.place(lightReturn).Kind != "toll" {
 		return fmt.Errorf("invalid lightship charts")
 	}
