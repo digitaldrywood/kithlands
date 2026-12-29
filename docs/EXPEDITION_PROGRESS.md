@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Keep running through party shortcuts
+
+On a moving level 14 trio, holding each Shift shortcut for 80 ms produced 39 walk transitions in 40 commands. The same run on the revised build delivered all 40 replies with no speed changes or stops. Holding Shift before moving still walks immediately. A runner pressing Shift alone now has an 80 ms window to complete a shortcut. Browser frame time still exceeded 50 ms twice. Four headless Godot input checks passed.
+
 ## December 29 · Separate recovery from combat and check found equipment
 
 Mira restored 143 HP in 14 heals between Orchard encounters, with no passive HP gain. She entered all 17 subsequent fights at full mana. Enabling meals below 60% health and drinks below Rally cost via KITHLANDS_MATCHED_RECOVERY=1 produced the same result. TestMatchedPartySupplies compares the same time window with and without supplies. The CSV column potions_looted counts pickups. In TestEarnedIslandPickup the Fenn Spring pilot inspected the Springtide seal, equipped it for 487.6 simulated seconds and kept it through reload. The hero declined a vestment that would lose Armor and Ward. These changes affect the scripted pilots only.

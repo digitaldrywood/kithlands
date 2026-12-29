@@ -159,7 +159,31 @@ func _check_solo_orders() -> void:
 		item.free()
 
 
+func _check_shift_walk() -> void:
+	var walk := preload("res://expedition.gd").ShiftWalk.new()
+	walk.press(false, 100)
+	assert(walk.active(true, 100))
+	assert(not walk.active(false, 101))
+	walk.press(true, 200)
+	assert(not walk.active(true, 210))
+	walk.shortcut()
+	assert(not walk.active(true, 500))
+	assert(not walk.active(false, 510))
+	walk.press(true, 600)
+	assert(walk.active(true, 600 + walk.CHORD_MS))
+	walk.shortcut()
+	assert(walk.active(true, 800))
+	assert(not walk.active(false, 810))
+	walk.press(true, 900)
+	walk.shortcut()
+	walk.reset()
+	assert(not walk.active(false, 990))
+	walk.press(false, 1000)
+	assert(walk.active(true, 1000))
+
+
 func _initialize() -> void:
+	_check_shift_walk()
 	_check_profile_shortcuts()
 	_check_solo_orders()
 	var plan := {"switch": "auto", "active": "normal", "threat": 74, "label": "Guard"}

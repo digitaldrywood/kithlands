@@ -40,6 +40,7 @@ const RELEASE_RADIUS := preload("res://world_packs.gd").RELEASE_RADIUS
 var actors: Dictionary = {}
 var gestures := preload("res://emote_picker.gd").new()
 var gesture_keys: Dictionary = {}
+var _shift_walk := ShiftWalk.new()
 var envoy := preload("res://field_envoy.gd").new()
 var markers: Dictionary = {}
 var enemy_names: Array[Label3D] = []
@@ -696,8 +697,10 @@ func _end_look() -> void:
 
 
 func _notification(what: int) -> void:
-	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED] and hud:
-		hud._release_stick()
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
+		_shift_walk.reset()
+		if hud:
+			hud._release_stick()
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		gesture_keys.clear()
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and OS.has_feature("android"):
@@ -768,8 +771,41 @@ func _view_span() -> float:
 	return points[0].distance_to(points[1])
 
 
+class ShiftWalk:
+	const CHORD_MS := 80
+	var _walk_at := 0
+	var _consumed := false
+
+	func reset() -> void:
+		_walk_at = 0
+		_consumed = false
+
+	func press(running: bool, now: int) -> void:
+		reset()
+		if running:
+			_walk_at = now + CHORD_MS
+
+	func shortcut() -> void:
+		if _walk_at:
+			_consumed = true
+
+	func active(held: bool, now: int) -> bool:
+		if not held:
+			reset()
+			return false
+		if _consumed or now < _walk_at:
+			return false
+		_walk_at = 0
+		return true
+
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey:
+		if event.keycode == KEY_SHIFT and not event.echo:
+			if event.pressed:
+				_shift_walk.press(not link.axis.is_zero_approx(), Time.get_ticks_msec())
+			else:
+				_shift_walk.reset()
 		if not event.pressed:
 			gesture_keys.erase(event.keycode)
 		elif gestures.visible and event.keycode in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_Q, KEY_E, KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]:
@@ -1016,6 +1052,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_choose_loot(spoils.prompt.get_meta("pile"), event.shift_pressed)
 			return
 		if tactics.handle_key(event):
+			if event.shift_pressed:
+				_shift_walk.shortcut()
 			return
 		var index := -1
 		if event.keycode >= KEY_0 and event.keycode <= KEY_Z:
@@ -1039,6 +1077,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					else:
 						order("help-up:" + state.party[slot].hero_id)
 				elif event.shift_pressed:
+					_shift_walk.shortcut()
 					if slot < state.party.size():
 						order("mend:" + state.party[slot].hero_id)
 				else:
@@ -1052,6 +1091,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				change_light()
 			KEY_F:
 				if event.shift_pressed:
+					_shift_walk.shortcut()
 					formation()
 				else:
 					hud.interact_first()
@@ -2522,7 +2562,7 @@ func _process(dt: float) -> void:
 		link.axis.y = -1.
 	# A short stick throw for precision movement on the keyboard. Clamp
 	# diagonals before scaling. The server still sets each hero's speed.
-	if Input.is_key_pressed(KEY_SHIFT):
+	if _shift_walk.active(Input.is_key_pressed(KEY_SHIFT), Time.get_ticks_msec()):
 		link.axis = link.axis.limit_length() * .22
 	link.axis += stick
 	if not field_open or spirits.stage == "fallen":
