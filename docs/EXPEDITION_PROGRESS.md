@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Quest list reuse during a field update
+
+The server builds one quest list per frame and discards it before the next update. Replaying 1,080 earned solo and trio frames produced matching output, 38% fewer allocated bytes and 11% faster steps. Peak stalls remained. These measurements exclude rendering and networking. Class lessons appeared on the frame after leveling. The combined class, journal, memory, Cold Snap and whale tests passed with make validate-data and make balance-sim.
+
 ## December 28 · Z05.30 and Z06.30 · Carved whale
 
 Salka and Fia each open a different conversation about a divided carving. Berna and Tomas keep the pieces on their benches. Earned trial saves completed both orders and put the whale back together on either shore at 16,579 XP. [Inspected browser views](proofs/expedition-whale-9BXfG7a1/whale.webp) show the head in the Wood and the joined carving at Blind Quay. TestFrontierBandSupply now reaches 24 with 40 turn-ins and 11,826 XP, still 874 XP short of 25. The deficit to 30 is 12,895 solo or 11,850 with a trio. These are projections across 60 trial jobs. TestFrontierFullKit and TestFrontierEarnedKit exercise future gear without changing public drops. The planner counts 386 briefs. Public cap stays 15 and private stays 20.

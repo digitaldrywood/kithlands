@@ -16,7 +16,8 @@ func TestClassLessons(t *testing.T) {
 			f.openSchool()
 			f.changeClass("alden:" + tc.class)
 			f.Progress.XP = f.rules.Levels[1]
-			if f.currentClassLesson() != nil {
+			lesson := func(row journalEntry) bool { return row.ID == tc.id }
+			if f.currentClassLesson() != nil || slices.ContainsFunc(f.frame(false).Quests, lesson) {
 				t.Fatal("early offer")
 			}
 			f.Progress.XP = f.rules.Levels[2]
@@ -26,6 +27,9 @@ func TestClassLessons(t *testing.T) {
 				t.Fatal("wrong lesson", l, f.Lineup, f.Progress.Message)
 			}
 			q := l.Quest
+			if !slices.ContainsFunc(f.frame(false).Quests, lesson) {
+				t.Fatal("new lesson missing from journal after leveling")
+			}
 			if f.hostStatus(q) != "offer" || q.Campaign || slices.ContainsFunc(f.regionalBook(), func(r questDef) bool { return r.ID == q.ID }) {
 				t.Fatal("expected optional offer")
 			}

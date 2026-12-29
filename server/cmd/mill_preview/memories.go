@@ -300,7 +300,14 @@ func (f *fieldSession) regionalBook() []questDef {
 }
 
 func (f *fieldSession) openBook() []questDef {
-	book := f.appendHearing(f.appendPierSupply(f.regionalBook()))
+	if f.frameBook != nil {
+		return f.frameBook
+	}
+	book := f.regionalBook()
+	if len(book) < f.frameBookSize {
+		book = slices.Grow(book, f.frameBookSize-len(book))
+	}
+	book = f.appendHearing(f.appendPierSupply(book))
 	book = f.appendSurveyLift(book)
 	for _, q := range f.memories {
 		if f.memoryAvailable(q) {

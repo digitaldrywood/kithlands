@@ -717,6 +717,8 @@ type fieldSession struct {
 	economy           economyRules
 	wild              wildRoads
 	questBook         []questDef
+	frameBook         []questDef
+	frameBookSize     int
 	classUtilities    map[string]classUtility
 	classLessons      []classLesson
 	drills            map[string]*masterDrill
