@@ -117,7 +117,7 @@ Nim, the flood pilot at Sailcloth Quay, offers and closes the first three jobs. 
 | Z02.23 winter_bell | Level 9 after .22 | Recover a counterweight from the berth chosen in .08. Resolve the discrepancy between the list of fares and the number of people carried. | 82 XP, 15 gold and a third crossing |
 | Z02.24 winter_roll | Level 8 | Recover Ett’s needles in White Howl territory. This optional errand lowers prices at the new counter. | 58 XP, 12 gold |
 | Z02.25 winter_cart | Level 9 | Match the brass halves and take the freight claim from the hospice to Tavra at Saffron Quay. | 46 XP, 8 gold |
-| Z02.26 winter_invoice | Level 10 after .25 | Catch the duplicate charge and give the stall to a seed merchant or an herb supplier. | 68 XP, 13 gold and a permanent supplier |
+| Z02.26 winter_invoice | Level 10 after .25 | Clear the patrol and identify spilled seeds west of the quay or weigh thawed freight to the east. Bring the right proof for the supplier you sign with. | 68 XP, 13 gold and a permanent supplier |
 | Z02.27 winter_handrail | Level 8 after .16 | Run a guide rope to the choir or drivers. Wind back to the last pin if you run out. | 78 XP, 9 gold and two rations or bandages |
 | Z02.28 winter_rig | Level 6 after H05.06 | Correct the fare under Sen’s tariff and bring down four workers on a single brake. Return to Sen with news of Joss. | 48 XP, 0 gold, split-load tactic for remaining .14–17 deliveries |
 | Z02.29 winter_objection | Level 9 after H07.09 | Uphold the public or sealed appeal in a pension dispute. Hear both witnesses, challenge Orr’s claim and give Kell or Hett the public record. | 84 XP, 0 gold, a once-per-fight counter to the Deputy of Seals in Z03.08 |

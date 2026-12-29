@@ -11,6 +11,7 @@ import (
 
 const (
 	passPrefix  = "toll_pier_pass_"
+	passCargo   = "winter:cargo"
 	passCounter = "winter:supplier"
 	passKit     = "winter_roll"
 	passCart    = "winter_cart"
@@ -24,8 +25,10 @@ type freightRoute struct {
 }
 
 type freightStock struct {
-	Name, Clue string
-	Goods      []pierGood
+	Name, Clue                         string
+	Goods                              []pierGood
+	Cargo                              riverStep
+	Enemy, Danger, Leave, Sign, Switch string
 }
 
 func (f *fieldSession) initFreight(dir string) error {
@@ -62,17 +65,27 @@ func (f *fieldSession) checkFreight() error {
 	}) {
 		return fmt.Errorf("missing freight guardian")
 	}
+	validStop := func(s riverStep) bool {
+		return strings.HasPrefix(s.Site, passPrefix) && f.place(s.Site).Kind == "toll" && s.Task != "" && s.Line != "" && len(s.Choices) == 2 && s.Correct >= 0 && s.Correct < 2
+	}
 	for _, j := range d.Jobs {
 		if f.place(j.Quest.NPC).Kind != "npc" {
 			return fmt.Errorf("missing clerk %q", j.Quest.NPC)
 		}
 		for n, s := range j.Steps {
-			if !strings.HasPrefix(s.Site, passPrefix) || f.place(s.Site).Kind != "toll" || s.Task == "" || s.Line == "" || len(s.Choices) != 2 || s.Correct < 0 || s.Correct > 1 || n == 0 && s.Retry == "" {
+			if !validStop(s) || n == 0 && j.Quest.ID != passBill && s.Retry == "" {
 				return fmt.Errorf("invalid freight stop %s", s.Site)
 			}
 		}
 	}
-	for _, stall := range d.Stock {
+	for i, stall := range d.Stock {
+		cargo := stall.Cargo
+		if !validStop(cargo) || cargo.Site == d.Stock[1-i].Cargo.Site || cargo.Site == d.Jobs[2].Steps[1].Site || cargo.Retry == "" || stall.Danger == "" || stall.Leave == "" || stall.Sign == "" || stall.Switch == "" {
+			return fmt.Errorf("invalid freight claim %q", stall.Name)
+		}
+		if !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == stall.Enemy && p.dist(f.place(cargo.Site).point) < 7 }) {
+			return fmt.Errorf("missing freight patrol %q", stall.Enemy)
+		}
 		if stall.Name == "" || stall.Clue == "" || len(stall.Goods) != 2 {
 			return fmt.Errorf("missing freight stock")
 		}
@@ -83,6 +96,24 @@ func (f *fieldSession) checkFreight() error {
 		}
 	}
 	return nil
+}
+
+func (f *fieldSession) freightClaim() *freightStock {
+	d := &f.secondToll.freight
+	i := f.Marks[passCargo] - 1
+	if i < 0 || i >= len(d.Stock) {
+		return nil
+	}
+	return &d.Stock[i]
+}
+
+func (f *fieldSession) freightStep(j riverJob, n int) riverStep {
+	if j.Quest.ID == passBill && n == 1 {
+		if claim := f.freightClaim(); claim != nil && f.Marks["proved:"+claim.Cargo.Site] == 0 {
+			return claim.Cargo
+		}
+	}
+	return j.Steps[n]
 }
 
 func (f *fieldSession) freightBook(book []questDef) []questDef {
@@ -98,7 +129,8 @@ func (f *fieldSession) freightBook(book []questDef) []questDef {
 			}
 			q.To, q.Objective = q.NPC, q.ReturnNote
 		} else {
-			q.To, q.Objective = j.Steps[n].Site, j.Steps[n].Task
+			step := f.freightStep(j, n)
+			q.To, q.Objective = step.Site, step.Task
 			if q.ID == passKit && f.done("winter_bell") {
 				q.Description += " " + d.Saved
 			}
@@ -111,8 +143,10 @@ func (f *fieldSession) freightBook(book []questDef) []questDef {
 func (f *fieldSession) freightJob(site string) (questDef, riverStep) {
 	for _, j := range f.secondToll.freight.Jobs {
 		q := j.Quest
-		if n := f.progress(q); f.Marks["accepted:"+q.ID] != 0 && !f.done(q.ID) && f.done(q.After) && n < q.Goal && site == j.Steps[n].Site {
-			return q, j.Steps[n]
+		if n := f.progress(q); f.Marks["accepted:"+q.ID] != 0 && !f.done(q.ID) && f.done(q.After) && n < q.Goal {
+			if s := f.freightStep(j, n); s.Site == site {
+				return q, s
+			}
 		}
 	}
 	return questDef{}, riverStep{}
@@ -158,7 +192,22 @@ func (f *fieldSession) freightCard(site fieldSite, c *councilCard, add func(stri
 		add("wait", d.Retreat)
 		return c
 	}
-	if f.Marks["retry:"+q.ID] != 0 && s.Retry != "" {
+	if claim := f.freightClaim(); q.ID == passBill && f.progress(q) == 1 && claim != nil {
+		if site.ID == claim.Cargo.Site {
+			if slices.ContainsFunc(f.Foes, func(e foeState) bool { return e.ID == claim.Enemy && e.HP > 0 }) {
+				c.Clue = claim.Danger
+				add("wait", claim.Leave)
+				return c
+			}
+			if f.Marks["retry:"+site.ID] != 0 {
+				c.Question = s.Retry
+			}
+		} else {
+			add("sign:"+claim.Cargo.Site, claim.Sign)
+			add("switch", claim.Switch)
+			return c
+		}
+	} else if f.Marks["retry:"+q.ID] != 0 && s.Retry != "" {
 		c.Question = s.Retry
 	}
 	for i, label := range s.Choices {
@@ -175,6 +224,9 @@ func (f *fieldSession) freightReply(site, verb string) {
 	f.detourHost = ""
 	if verb == "wait" {
 		f.Progress.Message = f.secondToll.freight.Danger
+		if claim := f.freightClaim(); claim != nil && claim.Cargo.Site == site {
+			f.Progress.Message = claim.Danger
+		}
 		return
 	}
 	q, s := f.freightJob(site)
@@ -185,8 +237,35 @@ func (f *fieldSession) freightReply(site, verb string) {
 	if verb == "1" {
 		choice = 1
 	}
-	if q.ID == passBill && f.progress(q) == 1 {
-		f.questItem(passCounter, 1+choice)
+	if q.ID == passBill {
+		claim := f.freightClaim()
+		switch {
+		case f.progress(q) == 0:
+			f.Marks[passCargo] = 1 + choice
+			f.questItem(q.Event, 1)
+			f.Progress.Message = f.freightClaim().Cargo.Task
+			return
+		case claim == nil:
+			f.questItem(passCounter, 1+choice)
+		case site == claim.Cargo.Site:
+			if choice != s.Correct {
+				f.questItem("retry:"+site, 1)
+				f.Progress.Message = s.Retry
+				return
+			}
+			f.questItem("proved:"+site, 1)
+			f.Progress.Message = f.secondToll.freight.Jobs[2].Steps[1].Task
+			return
+		case verb == "switch":
+			f.Marks[passCargo] = 3 - f.Marks[passCargo]
+			f.dirty = true
+			f.Progress.Message = f.freightStep(f.secondToll.freight.Jobs[2], 1).Task
+			return
+		case verb == "sign:"+claim.Cargo.Site:
+			f.questItem(passCounter, f.Marks[passCargo])
+		default:
+			return
+		}
 	} else if choice != s.Correct {
 		f.questItem("retry:"+q.ID, 1)
 		f.Progress.Message = s.Retry
@@ -194,7 +273,5 @@ func (f *fieldSession) freightReply(site, verb string) {
 	}
 	f.questItem(q.Event, 1)
 	f.Progress.Message = q.ReturnNote
-	if f.progress(q) < q.Goal {
-		f.Progress.Message = f.secondToll.freight.Jobs[2].Steps[1].Task
-	}
+
 }
