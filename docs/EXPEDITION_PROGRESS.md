@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Private Listening Ground · Boiler louse
+
+The louse starts with a steam leak. Miss it and the [outer burst](proofs/expedition-boiler-u3Klmns3/burst.webp) comes sooner. An interrupt or a clean dodge gives a window to attack. Both route tests, interrupts, late responses, dodges and the post check passed. The headless browser showed the larger ring and the counter prompt on an earned solo save.
+
 ## December 28 · Private Coal Yard · Chain chewer
 
 [Drag under](proofs/expedition-chewer-qrEExqEy/dodge.webp) rewards a dodge with a stun. A guard stops the lash. A missed dodge leaves a second chance to avoid the wound. The integrated belt build passed all four response cases, Yard arrival, pressure and hoist orders. The earned solo browser run showed the danger circle and the opening to strike back.

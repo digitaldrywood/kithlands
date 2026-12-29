@@ -146,6 +146,65 @@ func pilotSowFight(p *pilgrimage) {
 	c.collectNearby = pickup
 }
 
+func TestSoundingBurst(t *testing.T) {
+	dir := trialBandDir(t)
+	for _, response := range []string{"interrupt", "dodge", "late"} {
+		t.Run(response, func(t *testing.T) {
+			f, err := testGame(t).newField(dir, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.openSchool()
+			f.awardXP(f.rules.Levels[17] - f.Progress.XP)
+			f.rest(&f.Progress)
+			i, e := f.liveFoe("sow_vent")
+			if e == nil {
+				t.Fatal("missing boiler louse")
+			}
+			f.warp(e.add(point{Z: -4}))
+			f.advanceFoe(i, .1)
+			trap := f.currentPatrol(i).Trap
+			if trap == nil || e.Cast != trap.Opener.Name {
+				t.Fatal("missing steam warning")
+			}
+			if response != "late" {
+				f.resolveCast("guard", e)
+			}
+			f.advanceFoe(i, e.Remaining+.01)
+			if response != "late" {
+				if e.BraceSpent || liveBlast(e) {
+					t.Fatal("guard triggered an early burst")
+				}
+				e.HP = e.MaxHP / 2
+				f.advanceFoe(i, .1)
+			}
+			if !e.BraceSpent || e.Cast != trap.FollowUp.Name || e.Remaining < 2 || trap.braced(e) != (response != "late") {
+				t.Fatal("wrong burst timing", e.fieldCast, e.HP)
+			}
+			frame := f.frame(false).Enemies[i]
+			if frame.SpillOrigin != trap.Opener.Radius || frame.Radius <= frame.SpillOrigin || frame.CastWarning == "" {
+				t.Fatal("missing outer ring warning", frame.CastWarning, frame.SpillOrigin, frame.Radius)
+			}
+			hp := f.Progress.HP[tank]
+			if response == "interrupt" {
+				covered := f.strikeAmount(e, tank, 100, "attack", false)
+				f.resolveCast("interrupt", e)
+				if liveBlast(e) || covered >= f.strikeAmount(e, tank, 100, "attack", false) {
+					t.Fatal("interrupt did not break the shell")
+				}
+			} else {
+				f.Members[tank] = point{e.AOEX, e.AOEZ - e.Radius - 1}
+				f.advanceFoe(i, e.Remaining+.01)
+			}
+			e.HP = e.MaxHP / 2
+			f.advanceFoe(i, .1)
+			if f.Progress.HP[tank] != hp || e.Cast == trap.FollowUp.Name || trap.braced(e) {
+				t.Fatal("repeat burst or damage after counter")
+			}
+		})
+	}
+}
+
 func TestSoundingPost(t *testing.T) {
 	g := testGame(t)
 	g.chooseFounder = true
