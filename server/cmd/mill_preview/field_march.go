@@ -136,7 +136,7 @@ func (f *fieldSession) siteRoute(site fieldSite) []point {
 
 func (f *fieldSession) canIntercept(e *foeState) bool {
 	return e != nil && e.Chasing && !e.Returning && e.HP > 0 &&
-		e.dist(f.anchor()) <= max(interceptionRange, f.attackReach(f.Leader)) && f.mesh.clear(f.anchor(), e.point)
+		e.dist(f.anchor()) <= max(interceptionRange, f.attackReach(f.Leader)) && f.mesh.clear(f.anchor(), e.point) && !f.drawingHound(e)
 }
 
 // A move order brings the company along, even when retreating from a fight.
@@ -256,7 +256,7 @@ func (f *fieldSession) holdingFront(e *foeState) bool {
 	if e == nil || !e.Chasing || e.Returning || e.HP <= 0 || f.direction != (point{}) || len(f.path) != 0 || f.engaging != "" {
 		return false
 	}
-	return f.frontInContact(e)
+	return f.frontInContact(e) && !f.drawingHound(e)
 }
 
 func (f *fieldSession) frontInContact(e *foeState) bool {

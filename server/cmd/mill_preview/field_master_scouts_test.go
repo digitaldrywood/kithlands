@@ -1,12 +1,16 @@
 package main
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestMasterScouts(t *testing.T) {
 	masterRoutes(t, "chain", []string{"alden", "mira", "kest"}, pilotScouts)
 }
 
-func pilotScouts(c *campaign) {
+func pilotScouts(c *campaign) { runScouts(c, nil) }
+func runScouts(c *campaign, save func(string)) {
 	c.t.Helper()
 	f := c.f
 	home := f.Lineup[f.Leader]
@@ -14,7 +18,8 @@ func pilotScouts(c *campaign) {
 	start := f.Elapsed
 	c.visit("farmer")
 	c.acceptQuest(id)
-	approach := point{-54, -5}
+	d := f.drills["chain"]
+	approach := f.place(d.Steps[0].Site).toward(f.anchor(), 8.5)
 	c.input(fieldCommand{Go: true, point: approach})
 	for range 240 {
 		if f.anchor().dist(approach) < .05 {
@@ -23,8 +28,27 @@ func pilotScouts(c *campaign) {
 		c.tick("")
 	}
 	for n, target := range []string{"pear_keeper", "den_horn"} {
+		step := d.Steps[n]
+		guided := false
+		for _, row := range c.v.Quests {
+			if row.ID == id && row.Action == "use:"+step.Site && strings.Contains(row.Objective, f.ability(f.tacticSkill(d.Skill)).Name) {
+				guided = true
+			}
+		}
+		if !guided {
+			c.fail("missing guide " + target)
+		}
+		captured := false
 		c.t.Log("approach", target, f.anchor(), f.Leader, c.v.Message)
 		if n == 0 {
+			c.input(fieldCommand{Target: "scout:" + target})
+			if c.v.Focus == nil || !strings.HasPrefix(c.v.Focus.CampCue, "Open now") {
+				c.fail("no opener cue")
+			}
+			if save != nil {
+				save(target)
+			}
+			captured = true
 			c.input(fieldCommand{Target: target, Action: "spark"})
 		} else {
 			c.tick("engage:" + target)
@@ -47,10 +71,16 @@ func pilotScouts(c *campaign) {
 			if n == 0 {
 				c.tick("spark")
 			} else if liveBlast(e) {
-				if f.anchor().dist(point{-56.5, 4}) > .15 {
-					c.input(fieldCommand{Go: true, point: point{-56.5, 4}})
-				} else {
+				if drillSpellCue(c, target) {
+					if !captured && save != nil {
+						save(target)
+					}
+					captured = true
 					c.tick("spark")
+				} else if !captured && len(f.path) == 0 {
+					c.input(fieldCommand{Go: true, point: e.toward(f.place(d.Steps[0].Site).point, 8.5)})
+				} else {
+					c.tick("")
 				}
 			} else if e.dist(f.anchor()) > 4.2 && len(f.path) == 0 {
 				c.input(fieldCommand{Go: true, point: e.point})
@@ -58,7 +88,7 @@ func pilotScouts(c *campaign) {
 				c.tick("")
 			}
 		}
-		if f.Marks["drill:"+id] != n+1 {
+		if !captured || f.Marks["drill:"+id] != n+1 {
 			c.fail("no earned rescue " + target)
 		}
 	}
@@ -73,6 +103,16 @@ func TestMasterThread(t *testing.T) {
 		t.Fatal("already alerted")
 	}
 	e.Chasing = false
+	hp := f.Progress.HP[f.Leader]
+	f.Progress.HP[f.Leader] = 1
+	rest := d.Steps[1].Rest
+	if rest == "" || !strings.HasPrefix(f.drillInstruction(d, 1), rest) {
+		t.Fatal("missing rest advice")
+	}
+	f.Progress.HP[f.Leader] = hp
+	if strings.HasPrefix(f.drillInstruction(d, 1), rest) {
+		t.Fatal("unnecessary rest advice")
+	}
 	armMaster(t, f, q)
 	a, b := &f.Foes[0], &f.Foes[1]
 	a.point, b.point = point{X: 11.5}, point{X: 11}

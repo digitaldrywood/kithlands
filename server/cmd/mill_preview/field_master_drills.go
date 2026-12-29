@@ -18,7 +18,7 @@ type masterDrill struct {
 
 type drillStep struct {
 	Actor                                 *lessonActor
-	Move, Prepare, Cue, Hold              string
+	Move, Prepare, Cue, Hold, Rest        string
 	After, Seal                           float64
 	ID, Site, Entry, Hint, Success, Retry string
 	Verge, Speed, Window                  float64
@@ -81,6 +81,12 @@ func (f *fieldSession) initMasterDrills(dir string) error {
 		if d.Class == "" || f.drills[d.Class] != nil || q.ID == "" || q.Level != 20 || q.Goal != len(d.Steps) || q.Goal != 2 || q.XP <= 0 || q.Benefit == "" || d.Skill == "" || d.Name == "" || d.Original == "" || d.Description == "" || d.Percent <= 0 && d.Class != "chain" || (d.Class == "ward" || d.Class == "frost" || d.Class == "leech" || d.Class == "anchor") && (d.Percent >= 100 || d.Seconds <= 0) || f.place(q.NPC).Kind != "npc" || !slices.ContainsFunc(f.heroes, func(h fieldHero) bool { return slices.Contains(h.Paths, d.Class) }) {
 			return fmt.Errorf("invalid master drill %q", q.ID)
 		}
+		if d.Class == "chain" || d.Class == "flame" {
+			first, second := d.Steps[0], d.Steps[1]
+			if first.Window <= 0 || second.Window <= 0 || slices.Contains([]string{first.Cue, second.Cue, second.Move, second.Hold, second.Prepare}, "") {
+				return fmt.Errorf("invalid ranged drill %q", q.ID)
+			}
+		}
 		if d.Class == "leech" {
 			first, second := d.Steps[0], d.Steps[1]
 			if slices.Contains([]string{first.Move, first.Prepare, first.Cue, second.Move, second.Cue, second.Prepare, second.Hold}, "") {
@@ -130,6 +136,15 @@ func (f *fieldSession) masterDrill(id string) (*masterDrill, questDef) {
 	return d, q
 }
 
+func (f *fieldSession) drillInstruction(d *masterDrill, n int) string {
+	step := d.Steps[n]
+	hint := strings.ReplaceAll(step.Hint, "{skill}", f.ability(f.tacticSkill(d.Skill)).Name)
+	if step.Rest != "" && f.Progress.HP[f.Leader]*5 < f.member(f.Progress, f.Leader).MaxHP*3 && !f.inBattle() {
+		return step.Rest + " " + hint
+	}
+	return hint
+}
+
 func (f *fieldSession) drillBook(book []questDef) []questDef {
 	if f.drills == nil || !f.ExplicitOffers || f.homelandID() != "" || f.Leader < 0 || f.Leader >= f.Progress.Size {
 		return book
@@ -149,7 +164,7 @@ func (f *fieldSession) drillBook(book []questDef) []questDef {
 				q.To = s.Entry
 			}
 		}
-		q.Objective = strings.ReplaceAll(s.Hint, "{skill}", f.ability(f.tacticSkill(d.Skill)).Name)
+		q.Objective = f.drillInstruction(d, n)
 		if f.Marks[q.Event+":retry"] > 0 {
 			q.Description += "\n" + s.Retry
 		}
@@ -278,9 +293,46 @@ func (f *fieldSession) practiceStrike(skill string, e *foeState) {
 	}
 }
 
+func (f *fieldSession) drawingHound(e *foeState) bool {
+	d := f.drillTargets[e.ID]
+	if d == nil || d.Class != "flame" || d.Steps[0].ID != e.ID {
+		return false
+	}
+	q, i := f.drillQuest(d)
+	step := d.Steps[0]
+	return i == f.Leader && i >= 0 && e.Drill != q.ID && e.dist(f.place(step.Site).point) < step.Window
+}
+
+func (f *fieldSession) rangedDrillCue(d *masterDrill, e *foeState, skills []fieldSkill) string {
+	step := d.Steps[1]
+	distance := e.dist(f.anchor())
+	for j := range skills {
+		skill := &skills[j]
+		if skill.ID != d.Skill {
+			continue
+		}
+		line := step.Cue
+		switch {
+		case f.CastID == skill.ID && f.CastTarget == e.ID && f.Casting.Remaining > 0:
+			line = step.Hold
+		case skill.Duration+skill.Remaining+combatStep > e.Remaining+impactTolerance:
+			line = step.Prepare
+		case d.Class == "flame" && distance > step.Window,
+			d.Class == "chain" && (distance < step.Window || distance > skill.Range || f.insideImpact(f.Leader, point{e.AOEX, e.AOEZ}, e.Radius)):
+			line = step.Move
+		case skill.Reason != "":
+			return skill.Reason
+		default:
+			skill.Counter = true
+		}
+		return strings.NewReplacer("{skill}", skill.Name, "{distance}", fmt.Sprintf("%.1f", distance)).Replace(line)
+	}
+	return ""
+}
+
 func (f *fieldSession) drillCounter(frame *fieldFrame) bool {
 	d := f.drillTargets[frame.Target]
-	if d == nil || d.Class != "ward" && d.Class != "leech" {
+	if d == nil || d.Class != "ward" && d.Class != "leech" && d.Class != "flame" && d.Class != "chain" {
 		return false
 	}
 	q, i := f.drillQuest(d)
@@ -299,14 +351,20 @@ func (f *fieldSession) drillCounter(frame *fieldFrame) bool {
 	if e.Remaining <= combatStep+impactTolerance {
 		return true
 	}
-	if d.Class == "leech" {
-		for j := range frame.Enemies {
-			if frame.Enemies[j].ID == step.ID {
-				frame.Enemies[j].DrillHint = f.duskCue(d, n, q.ID, e, frame.Skills)
-				return true
-			}
-		}
+	target := slices.IndexFunc(frame.Enemies, func(v fieldEnemy) bool { return v.ID == step.ID })
+	if target < 0 {
 		return false
+	}
+	switch d.Class {
+	case "flame", "chain":
+		if n != 1 {
+			return false
+		}
+		frame.Enemies[target].DrillHint = f.rangedDrillCue(d, e, frame.Skills)
+		return true
+	case "leech":
+		frame.Enemies[target].DrillHint = f.duskCue(d, n, q.ID, e, frame.Skills)
+		return true
 	}
 	var strike, daze *fieldSkill
 	for j := range frame.Skills {
@@ -337,13 +395,8 @@ func (f *fieldSession) drillCounter(frame *fieldFrame) bool {
 		line = step.Cue
 		counter.Counter = true
 	}
-	for j := range frame.Enemies {
-		if frame.Enemies[j].ID == step.ID {
-			frame.Enemies[j].DrillHint = strings.NewReplacer("{skill}", strike.Name, "{window}", fmt.Sprint(step.Window)).Replace(line)
-			return true
-		}
-	}
-	return false
+	frame.Enemies[target].DrillHint = strings.NewReplacer("{skill}", strike.Name, "{window}", fmt.Sprint(step.Window)).Replace(line)
+	return true
 }
 
 func (f *fieldSession) drillDefeat(e *foeState) bool {
@@ -367,7 +420,7 @@ func (f *fieldSession) drillDefeat(e *foeState) bool {
 		if n+1 == q.Goal {
 			f.Progress.Message = q.ReturnNote
 		} else {
-			f.Progress.Message = strings.ReplaceAll(d.Steps[n+1].Hint, "{skill}", f.ability(f.tacticSkill(d.Skill)).Name)
+			f.Progress.Message = f.drillInstruction(d, n+1)
 		}
 	}
 	f.dirty = true
@@ -520,6 +573,8 @@ func (f *fieldSession) describeDrill(d *masterDrill, e *foeState, v *focusReadou
 	if d.Class == "chain" {
 		if n == 0 && e.Chasing {
 			v.CampCue = step.Retry
+		} else if n == 0 && v.Distance >= step.Window && v.Distance <= f.tacticSkill(d.Skill).Range {
+			v.CampCue = strings.ReplaceAll(step.Cue, "{skill}", f.ability(f.tacticSkill(d.Skill)).Name)
 		} else if n == 0 {
 			v.CampCue = fmt.Sprintf("Open at %g–9 m · %.1f m", step.Window, v.Distance)
 		} else if liveBlast(e) {
@@ -530,7 +585,9 @@ func (f *fieldSession) describeDrill(d *masterDrill, e *foeState, v *focusReadou
 		return
 	}
 	if d.Class == "flame" {
-		if n == 0 {
+		if n == 0 && e.dist(f.place(step.Site).point) >= step.Window {
+			v.CampCue = strings.ReplaceAll(step.Cue, "{skill}", f.ability(f.tacticSkill(d.Skill)).Name)
+		} else if n == 0 {
 			v.CampCue = fmt.Sprintf("Draw west · %.1f / %g m from grain", e.dist(f.place(step.Site).point), step.Window)
 		} else if liveBlast(e) {
 			v.CampCue = fmt.Sprintf("Cast inside %g m · %.1f m away", step.Window, v.Distance)

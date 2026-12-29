@@ -1,12 +1,16 @@
 package main
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestMasterAsh(t *testing.T) {
 	masterRoutes(t, "flame", []string{"rook", "brin", "sol"}, pilotAsh)
 }
 
-func pilotAsh(c *campaign) {
+func pilotAsh(c *campaign) { runAsh(c, nil) }
+func runAsh(c *campaign, save func(string)) {
 	c.t.Helper()
 	f := c.f
 	home := f.Lineup[f.Leader]
@@ -14,7 +18,19 @@ func pilotAsh(c *campaign) {
 	start := f.Elapsed
 	c.visit("farmer")
 	c.acceptQuest(id)
+	d := f.drills["flame"]
 	for n, target := range []string{"ash_hound", "ash_thrower"} {
+		step := d.Steps[n]
+		guided := false
+		for _, row := range c.v.Quests {
+			if row.ID == id && row.Action == "use:"+step.Site && strings.Contains(row.Objective, f.ability(f.tacticSkill(d.Skill)).Name) {
+				guided = true
+			}
+		}
+		if !guided {
+			c.fail("missing guide " + target)
+		}
+		captured := false
 		c.t.Log("start", target, f.anchor(), f.Target, f.Leader, c.v.Message)
 		c.tick("engage:" + target)
 		for range 300 {
@@ -29,9 +45,13 @@ func pilotAsh(c *campaign) {
 				c.fight()
 				continue
 			}
-			if e.Chasing && n == 0 && f.anchor().X > -52 {
-				c.input(fieldCommand{Go: true, point: point{-54, -35}})
-			} else if n == 0 && e.dist(f.place("farm").point) >= 5 || n == 1 && liveBlast(e) && e.dist(f.anchor()) < 3 {
+			if e.Chasing && n == 0 && f.anchor().dist(f.place("farmer").point) > 2 {
+				c.input(fieldCommand{Go: true, point: f.place("farmer").point})
+			} else if n == 0 && c.v.Focus != nil && strings.HasPrefix(c.v.Focus.CampCue, "Clear of grain") || n == 1 && liveBlast(e) && drillSpellCue(c, target) {
+				if !captured && save != nil {
+					save(target)
+				}
+				captured = true
 				c.tick("spark")
 			} else if n == 1 && len(f.path) == 0 && e.dist(f.anchor()) > 2.5 {
 				c.input(fieldCommand{Go: true, point: e.point})
@@ -39,7 +59,7 @@ func pilotAsh(c *campaign) {
 				c.tick("")
 			}
 		}
-		if f.Marks["drill:"+id] != n+1 {
+		if !captured || f.Marks["drill:"+id] != n+1 {
 			c.fail("no earned fire " + target)
 		}
 	}
@@ -118,6 +138,13 @@ func TestMasterKiln(t *testing.T) {
 	f.practiceStrike("spark", hound)
 	if hound.Drill != "" {
 		t.Fatal("grain burnt")
+	}
+	if !f.drawingHound(hound) {
+		t.Fatal("guard intercepted at the grain")
+	}
+	hound.point = f.place(q.NPC).point
+	if f.drawingHound(hound) {
+		t.Fatal("guard did not return to combat")
 	}
 	armMaster(t, f, q)
 	e := &f.Foes[0]

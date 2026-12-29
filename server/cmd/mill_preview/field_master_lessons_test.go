@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -252,4 +253,114 @@ func earnedRookDrill(t *testing.T, name, class, style string, pilot func(*campai
 			t.Logf("Earned %s %s %.1fs XP %d to %d low %d%%", name, variant, c.f.Elapsed-start, xp, c.f.Progress.XP, c.low)
 		})
 	}
+}
+
+func TestEarnedAsh(t *testing.T) {
+	src := os.Getenv("KITHLANDS_CISTERN_SAVES")
+	if src == "" {
+		t.Skip("requires earned trio Coal Orchard save")
+	}
+	earnedRangedDrill(t, filepath.Join(src, "trio", "roof.json"), "rook", "flame", runAsh)
+}
+
+func TestEarnedScouts(t *testing.T) {
+	src := os.Getenv("KITHLANDS_IRONBOUND_HAVEN")
+	if src == "" {
+		t.Skip("requires iron-haven.json from TestEarnedIronboundShelf")
+	}
+	earnedRangedDrill(t, src, "kest", "chain", runScouts)
+}
+
+func earnedRangedDrill(t *testing.T, src, hero, class string, pilot func(*campaign, func(string))) {
+	t.Helper()
+	dir := trialBandDir(t)
+	for _, variant := range []string{"solo", "trio"} {
+		t.Run(variant, func(t *testing.T) {
+			p, save := earnedDrillFrom(t, dir, src, class+"-"+variant)
+			c := p.campaign
+			if !c.f.done("coal_roof") || !c.f.completedOrigin(hero) || c.f.heroLevel(hero) != 20 {
+				c.fail("expected earned " + hero)
+			}
+			recallDrillPilot(c)
+			if variant == "solo" {
+				c.turn("class:mira:chain")
+				c.turn("class:alden:chain")
+				c.turn("swap:" + hero)
+			} else {
+				i := c.f.roleIndex(striker)
+				c.input(fieldCommand{Leader: &i})
+				c.input(fieldCommand{Order: &fieldOrder{Mode: "party_profiles", Hero: hero, Switch: "auto"}})
+			}
+			c.visit("camp")
+			trialCheckpoint(p, dir)
+			d, q := c.f.masterDrill(hero)
+			if d == nil || d.Class != class || c.f.Lineup[c.f.Leader] != hero || variant == "solo" && c.f.Progress.Size != 1 || variant == "trio" && (!c.f.signatures() || !c.f.allAutomatic()) {
+				c.fail("formation")
+			}
+			if v := c.f.masterLesson(hero); v == nil || v.Status != "offered" || v.ID != q.ID {
+				c.fail("no lesson offer")
+			}
+			c.provisioned = true
+			start := c.f.Elapsed
+			save("offer")
+			pilot(c, save)
+			trialCheckpoint(p, dir)
+			save("stance")
+			var amounts [3]int
+			for n := range 3 {
+				f := c.f
+				v := f.masteryView(hero).Talents.Stance
+				active := variant == "trio" && n != 1
+				if v == nil || v.Chosen != (n != 1) || v.Active != active || v.Switch == "" || v.Effect != d.Description {
+					c.fail("invalid selection")
+				}
+				skill := f.ability(f.tacticSkill(d.Skill))
+				reach := f.tacticSkill(d.Skill).Range
+				if active {
+					reach = d.Range
+				}
+				if skill.Range != reach || skill.Owner != f.Leader || (skill.Name == d.Name) != active || skill.AOE != (class == "chain" && variant == "trio" && !active) {
+					t.Fatalf("wrong attack %s reach %g aoe %t", skill.Name, skill.Range, skill.AOE)
+				}
+				amounts[n], _ = f.projectAttack(f.Leader, &f.Foes[0], f.sparkPower(f.Leader, 20), d.Skill)
+				if n < 2 {
+					c.tick(v.Switch)
+					trialCheckpoint(p, dir)
+					if n == 0 {
+						save("original")
+					}
+				}
+			}
+			want := amounts[1]
+			if variant == "trio" && class == "flame" {
+				want = (want*120 + 50) / 100
+			}
+			if want <= 0 || amounts[0] != want || amounts[2] != want {
+				t.Fatalf("wrong damage %v", amounts)
+			}
+			if c.wipes != 0 || !c.f.done(q.ID) || c.f.PaidQuests[q.ID].XP != q.XP {
+				c.fail("drill not earned")
+			}
+			t.Logf("Earned %s %s %.1fs low %d%%", class, variant, c.f.Elapsed-start, c.low)
+		})
+	}
+}
+
+func drillSpellCue(c *campaign, target string) bool {
+	c.t.Helper()
+	for _, skill := range c.v.Skills {
+		if !skill.Counter {
+			continue
+		}
+		if skill.ID != "spark" {
+			c.fail("wrong ranged counter " + skill.ID)
+		}
+		for _, foe := range c.v.Enemies {
+			if foe.ID == target && strings.Contains(foe.DrillHint, skill.Name) {
+				return true
+			}
+		}
+		c.fail("missing cast cue")
+	}
+	return false
 }

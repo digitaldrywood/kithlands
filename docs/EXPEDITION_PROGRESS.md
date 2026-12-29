@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · CL05.3 and CL06.3 · calling the shot
+
+The Auto tank now gives the trainee room to draw the hound clear of grain. Ranged practice shows when to shoot, back away or hold a cast. Verified [four targeting prompts](proofs/expedition-ash-Q0JkU0ST/casts.webp) in the browser. TestEarnedAsh and TestEarnedScouts passed solo and with Auto companions on earned careers. Kest needed a ration solo and survived with a 45% health floor. The class trio replays, wound tests and recipe prompts passed alongside them. Both lessons are private level 20 content.
+
 ## December 29 · Belfry · compare the same encounter across teams
 
 Isolated the party roster for each test. Reusing the arena reduced TestFieldBelfryTeams from 144.84 to 90.25 seconds with all 108 recorded results identical, including time, damage and knockouts. TestTacticsStaggeredBlasts and all 304 stance comparisons across 38 legal origin and class pairs passed. This measures automated coverage only.

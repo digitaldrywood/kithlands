@@ -138,14 +138,19 @@
       "steps": [
         {
           "id": "ash_hound",
+          "cue": "Clear of grain · Use {skill}",
           "site": "farm",
           "window": 5,
-          "hint": "Lure the hound 5 m from Sunspool Fields toward Tess. Use {skill} there and defeat it.",
+          "hint": "Draw the hound west toward Tess. Wait until it’s 5 m from the grain, then use {skill} and defeat it.",
           "success": "Tess • You can burn it here. Keep it off the straw!",
           "retry": "Tess • Draw it west, to the wet sage by my feet. Let it come to you before you cast."
         },
         {
           "id": "ash_thrower",
+          "cue": "Cast {skill} now",
+          "move": "Close to 3 m · Now {distance} m",
+          "hold": "Hold still · Casting {skill}",
+          "prepare": "Dodge · Wait for the next pot",
           "site": "orchard",
           "window": 3,
           "hint": "At Cider Row land {skill} within 3 m of the thrower during Pitch pot. Finish the fight.",
@@ -182,6 +187,7 @@
       "steps": [
         {
           "id": "pear_keeper",
+          "cue": "Open now · Use {skill}",
           "site": "drill_pear",
           "window": 8,
           "hint": "Select the snare keeper by the split pear. Open with {skill} from 8–9 m before combat, then defeat him.",
@@ -190,9 +196,14 @@
         },
         {
           "id": "den_horn",
+          "cue": "Fire {skill} now",
+          "rest": "Eat or rest before taking on the caller.",
+          "move": "Outside ring · 7–9 m · Now {distance} m",
+          "hold": "Hold still · Drawing {skill}",
+          "prepare": "Dodge · Wait for the next call",
           "site": "drill_den",
           "window": 7,
-          "hint": "Draw out Pack call, retreat outside its ring and land {skill} at least 7 m away before the horn sounds. Defeat the caller.",
+          "hint": "At the old den, draw out Pack call. Leave the ring and land {skill} from 7–9 m before the horn sounds. Defeat the caller.",
           "success": "The horn splits. The wolves sleep on.",
           "retry": "Tess • Let him raise the horn, back away until you’re seven metres out, then shoot."
         }
