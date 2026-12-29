@@ -384,6 +384,53 @@ test("Alden keeps one exact terrain lighting pair for the first turn across cold
   }
 });
 
+test("Alden reserves only seven street-lit outfit and footprint pairs across a reload", async () => {
+  const start = "#version 300 es\n#define DISABLE_LIGHTMAP\n#define DISABLE_LIGHT_DIRECTIONAL\n";
+  const flags = "#define DISABLE_LIGHT_AREA\n#define DISABLE_REFLECTION_PROBE\n#define USE_RADIANCE_MAP\n";
+  const names = ["m_pattern; float m_canopy_or_bed", "m_field_lead", "m_footprint_grade", "m_flex",
+    "m_hide_tile", "m_pattern", "m_finish", "m_fibers", "m_footprint_grade", "m_pattern"];
+  const source = names.map((name, i) => start + flags + "float " + name + "; float u" + i + ";");
+  const lit = source.map(code => start + "#define DISABLE_LIGHT_OMNI\n" + code.slice(start.length));
+  const packed = gzipSync(JSON.stringify({
+    blocks: source.flatMap(code => [code, code + " "]),
+    pairs: source.map((_, i) => [[2 * i], [2 * i + 1]]),
+  }));
+  const store = {
+    match: async () => store.response?.clone(),
+    put: async (_, response) => { store.response = response; },
+  };
+  let requests = 0;
+  for (const mode of ["cold", "local", "cancel", "lost", "expired", "other"]) {
+    const { gl, cache, link, deadlines } = startup(store, async () => {
+      requests++;
+      return new Response(packed);
+    });
+    await cache.start(gl.canvas, engine, pack, "1f".repeat(32), mode === "other" ? "rook" : "alden");
+    assert.equal(gl.links.length, source.length + (mode === "other" ? 0 : 7));
+    for (const [i, code] of source.entries()) assert.equal(link(code, code + " "), gl.links[i]);
+    if (mode === "lost") gl.isContextLost = () => true;
+    await cache.finish(mode !== "cancel");
+    if (["cancel", "lost", "other"].includes(mode)) {
+      assert.equal(deadlines.length, 0);
+      assert.equal(gl.programs.size, source.length);
+      continue;
+    }
+    assert.equal(requests, 1);
+    assert.equal((await store.response.clone().json()).pairs.length, source.length + 7);
+    assert.equal(deadlines.length, 1);
+    if (mode === "expired") {
+      deadlines[0].run();
+      assert.equal(gl.programs.size, source.length);
+      continue;
+    }
+    for (const [i, code] of lit.slice(2, 9).entries()) {
+      assert.equal(link(code, code + " "), gl.links[source.length + i]);
+    }
+    deadlines[0].run();
+    assert.equal(gl.programs.size, source.length + 7);
+  }
+});
+
 test("Alden retains at most twelve unused local terrain programs and releases them on expiry", async () => {
   const terrain = Array.from({ length: 14 }, (_, i) => fragment + "\n#define USE_ADDITIVE_LIGHTING\nfloat m_natural_rock_" + i + ";");
   const store = {

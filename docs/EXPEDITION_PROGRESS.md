@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Alden · First walk under the street lamps
+
+Reused seven clothing, armour and footprint shader pairs from the existing archive. On a paired headless Chrome march, the worst frame at the returning street lamps fell from 690.7 to 24.0 ms and the peak across the whole candidate walk was 74.1 ms. Reload lamp peak was 24.4 ms with no further archive download. Arrival GPU process memory rose by 9 MiB in this sample. There is still an outbound hitch after waiting in the village. All 37 region and shader tests passed. Cold and warm views are in docs/proofs/expedition-lamps-rpZ2zbJh/street.webp.
+
 ## December 29 · Level 20 · Where the last level lands
 
 TestContinuousIslands, TestContinuousOrchard and TestMainOrchard passed on the integrated branch using earned copies, with final reloads. Eight comparable rows in docs/proofs/expedition-crossing-PhkVCUrd/crossing.csv total 10,830.1 simulated seconds. Across repeated solo and trio routes 67,120 XP came from main jobs, 5,266 from optional work and 1,576 from kills. These runs earned no company XP from crafting. Both main Orchard routes hit 20 at the roof, both Meadow routes crossed earlier and all four Islands controls reached 20 at the light. Two additional oreblade variants also passed and are excluded from those totals. The uncrafted solo Islands minimum rounds to 0% with no down. The forged off-hand route bottomed at 46%, with one fewer kill. No causal claim or cap change. Restock spending remained zero in these routes. Next check how often a player needs to decide between an inn and provisions.

@@ -38,6 +38,25 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     return uniquePair(sources, pair, total);
   }
 
+  function streetLights(sources, total) {
+    const start = "#version 300 es\n#define DISABLE_LIGHTMAP\n#define DISABLE_LIGHT_DIRECTIONAL\n";
+    const area = "#define DISABLE_LIGHT_AREA\n#define DISABLE_REFLECTION_PROBE\n#define USE_RADIANCE_MAP\n";
+    const spot = start + "#define DISABLE_LIGHT_OMNI\n";
+    const materials = sources.filter(([code]) => code.startsWith(start) && !code.includes("m_canopy_or_bed") &&
+      /m_(hide_tile|flex|fibers|finish|pattern|footprint_grade)\b/.test(code));
+    const lights = materials.filter(pair => pair.every(code => code.startsWith(spot + area))).slice(0, 7);
+    for (const pair of materials) {
+      if (lights.length === 7 || sources.length === maxPairs) break;
+      if (!pair.every(code => code.startsWith(start + area))) continue;
+      const lit = uniquePair(sources, pair.map(code => spot + code.slice(start.length)), total);
+      if (!lit) continue;
+      sources.push(lit);
+      lights.push(lit);
+      total += lit[0].length + lit[1].length + 4;
+    }
+    return lights;
+  }
+
   function firstWarning(sources, total) {
     if (sources.length >= maxPairs) return;
     const start = "#version 300 es\n#define DISABLE_LIGHTMAP\n#define DISABLE_LIGHT_DIRECTIONAL\n";
@@ -107,7 +126,10 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
       if (terrain) {
         sources.push(terrain);
         s.turns.unshift(terrain);
+        total += terrain[0].length + terrain[1].length + 4;
       }
+      s.street = streetLights(sources, total);
+      s.turns.unshift(...s.street);
     } else if (s.origin === "") {
       const warning = firstWarning(sources, total);
       s.turns = sources.filter(([code]) => {
@@ -332,7 +354,7 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
       const a = s.pending.get(left), b = s.pending.get(right);
       if (a?.length !== 1 || b?.length !== 1 || a[0].entry !== b[0].entry || a === b) continue;
       programs.push(a[0].entry);
-      if (s.origin === "ropewalk") reserve.push([left, right]);
+      if (s.origin === "ropewalk" || s.street?.some(pair => pair[0] === left)) reserve.push([left, right]);
       if (s.origin === "" && reserve.length < 2 && left.slice(0, 512).includes("#define DISABLE_LIGHT_SPOT") &&
           left.includes("m_natural_rock")) reserve.push([left, right]);
       pending.set(left, a);
