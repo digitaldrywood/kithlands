@@ -178,3 +178,21 @@ func TestPlayClockMilestones(t *testing.T) {
 		t.Fatal(dst.String())
 	}
 }
+
+func TestPlayClockPurchase(t *testing.T) {
+	for _, action := range []string{"buy:ration", "reply:roost:buy:ration", "reply:toll:" + coalStall + ":buy", "reply:toll:" + coalStall + ":buy:ration:4:6:51"} {
+		t.Run(action, func(t *testing.T) {
+			var dst strings.Builder
+			p := newPlayClock(&dst, "scripted")
+			f := fieldFrame{Party: []fieldMember{{HeroID: "alden"}}, Level: 15, Gold: 51}
+			p.observe(time.Unix(0, 0), fieldCommand{Action: "target"}, &f, "oath", playTotals{})
+			f.Gold -= 6
+			p.observe(time.Unix(1, 0), fieldCommand{Action: action}, &f, "oath", playTotals{items: 4})
+			p.pause()
+			got := dst.String()
+			if !strings.Contains(got, "source=buy items_delta=4") || !strings.Contains(got, "gold_delta=-6") || strings.Count(got, "spent=6") != 1 || strings.Contains(got, action) {
+				t.Fatal(got)
+			}
+		})
+	}
+}

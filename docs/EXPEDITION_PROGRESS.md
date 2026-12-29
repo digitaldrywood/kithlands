@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Play clock · Check purchases against receipts
+
+The first browser purchase increased inventory by four but appeared as other and left the six-gold charge pending in the last interval. Vendor replies now flush a confirmed purchase immediately. Repeated the same click and compared the on-screen receipt, count and output from scripts/expedition_play_clock.py. It reported source buy, four items and six gold spent. Five Python tests and all six Go clock tests passed. The offline report keeps manual and scripted totals and cumulative milestones separate. Four uninterrupted Orchard solo controls with and without a shop stop passed on the whistle branch. Packed routes exhausted six meals. Buying four meals and two waters for nine gold left four meals on the Meadow route and two on the main route. No bunk stops before returning home. This is scripted behavior, not player demand.
+
 ## December 29 · Z04.23 · Cut off the oil thief
 
 After spilling oil, the thief can throw a torch at the farthest target within seven metres. Close within two metres or interrupt to stop the throw. The back line can also move or guard. In staged level 19 solo checks, Flame Rook saw both attacks and survived at 36% minimum. Alden stopped the follow-up and reached 30% minimum. TestOilThiefSolo, TestKilnChoir and both TestKilnChoirWipe cases passed. On the earned trio, automatic companions moved and had more time to heal, improving the idle finish from 60 to 98 of 143 HP. The encounter offers a counter but idle party difficulty remains open. See docs/proofs/expedition-oil-torch-nHpxHokX for both paused warnings.

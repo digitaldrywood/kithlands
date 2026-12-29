@@ -139,6 +139,7 @@ func (p *playClock) observe(now time.Time, cmd fieldCommand, frame *fieldFrame, 
 			p.travel += duration
 		}
 	}
+	purchased := false
 	fallen := frame.Afterlife != nil && frame.Afterlife.Stage == "fallen"
 	if !p.previous.IsZero() && (end.After(p.previous) || input) {
 		if totals.paid > p.last.paid {
@@ -177,12 +178,17 @@ func (p *playClock) observe(now time.Time, cmd fieldCommand, frame *fieldFrame, 
 			}
 			if totals.paid > p.last.paid {
 				source = "quest"
+			} else if frame.Gold < p.gold && (totals.items > p.last.items || totals.gear > p.last.gear) {
+				action := cmd.Action
+				if source == "buy" || strings.HasPrefix(action, "reply:roost:buy:") || strings.HasPrefix(action, "reply:toll:toll_pier_") && (strings.Contains(action, ":buy:") || strings.HasSuffix(action, ":buy")) {
+					source, purchased = "buy", true
+				}
 			}
 			fmt.Fprintf(p.out, "inventory mode=%s level=%d source=%s items_delta=%d gear_delta=%d\n", p.mode, frame.Level, source, totals.items-p.last.items, totals.gear-p.last.gear)
 		}
 	}
 	p.last, p.alive, p.fallen = totals, alive, fallen
-	if p.band != band || p.active >= 30*time.Second || !end.After(now) {
+	if purchased || p.band != band || p.active >= 30*time.Second || !end.After(now) {
 		p.flush()
 	}
 	if input {
