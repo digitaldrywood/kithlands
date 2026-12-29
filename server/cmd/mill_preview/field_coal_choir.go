@@ -81,12 +81,27 @@ func (f *fieldSession) expandWildChart(key string, south float64) error {
 	if len(world[key]) == 0 {
 		return fmt.Errorf("missing wilderness sheet %s", key)
 	}
+	index := len(charts)
+	for i, raw := range charts {
+		var sheet struct{ South float64 }
+		if err := json.Unmarshal(raw, &sheet); err != nil {
+			return err
+		}
+		if south == sheet.South {
+			return fmt.Errorf("duplicate wilderness boundary for %s", key)
+		}
+		if south < sheet.South {
+			index = i
+			break
+		}
+	}
+	charts = slices.Insert(charts, index, world[key])
 	more := south - (w.Z + w.D/2)
 	if more > 0 {
 		w.Z += more / 2
 		w.D += more
 	}
-	for k, v := range map[string]any{"z": w.Z, "d": w.D, "charts": append(charts, world[key])} {
+	for k, v := range map[string]any{"z": w.Z, "d": w.D, "charts": charts} {
 		if wild[k], err = json.Marshal(v); err != nil {
 			return err
 		}

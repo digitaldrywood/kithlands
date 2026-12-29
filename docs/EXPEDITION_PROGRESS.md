@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Walking Wood atlas correction
+
+The original full suite caught TestIslandChart failing because the broader Lantern Shelf cutoff preceded the Walking Wood. Each extension now inserts its sheet by southern boundary and rejects a duplicate. The test checks each center against the first matching sheet. TestIslandChart, the solo wood relocation and the solo Lantern Shelf route passed in the corrected build. [Browser maps](proofs/expedition-chart-YfoVvADy/atlas.webp) opened on Sill Yard and the Blind Quay respectively with the undiscovered terrain still covered.
+
 ## December 28 · Timing idle menus
 
 The optional local clock was counting repeated requests for the same character outfit, ability roadmap or story as new inputs. It now treats a selection change as activity and lets a stationary view time out. TestPlayClockMenuPolling held each view for 90 seconds, closing and reopening it once, and recorded only two three-second windows. This does not recover human playtime from past logs.

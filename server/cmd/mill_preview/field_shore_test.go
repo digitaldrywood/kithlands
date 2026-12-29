@@ -93,8 +93,8 @@ func TestIslandChart(t *testing.T) {
 	var data struct {
 		Wilderness struct {
 			Charts []struct {
-				South  float64
-				Anchor string
+				South, Z float64
+				Anchor   string
 			}
 		}
 	}
@@ -105,6 +105,9 @@ func TestIslandChart(t *testing.T) {
 	for i, s := range data.Wilderness.Charts {
 		if i > 0 && data.Wilderness.Charts[i-1].South >= s.South {
 			t.Fatal("out-of-order map sheet", s.Anchor)
+		}
+		if i > 0 && s.Z <= data.Wilderness.Charts[i-1].South || s.Z > s.South {
+			t.Fatal("district center opens a different sheet", s.Anchor)
 		}
 		if s.Anchor == shoalReturn {
 			seen++
