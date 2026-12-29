@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Keep the crossing in sight
+
+An unpinned Mint lead used to jump to Night of the Lanterns after Far Roads. TestAutomaticMintCrossing now follows the solo and trio leads through the crossing and reload. Browser evidence in expedition-mint-crossing-tizWn0xS shows the route and the journal.
+
 ## December 29 · Reuse fitted HUD labels
 
 In a headless Mint fight, median text fitting fell from 421–425 to 121 microseconds. The two control runs spent 1,061 and 1,072 microseconds drawing the median combat HUD frame. With the cache the median was 935. Travel time was essentially unchanged and the worst frame still took 41.1 milliseconds. This measures CPU text layout only. The fitted labels matched across 34,066 samples and 480 width and size cases. The integrated export passed field_action_tip_test.gd, field_notice_test.gd, field_target_test.gd and the Chromium Mira saved return check.

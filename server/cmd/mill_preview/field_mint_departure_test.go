@@ -98,6 +98,34 @@ func TestEarnedMintDeparture(t *testing.T) {
 	}
 }
 
+func TestAutomaticMintCrossing(t *testing.T) {
+	root := os.Getenv("KITHLANDS_RESERVE_DIR")
+	if root == "" {
+		t.Skip("requires earned Mint departures")
+	}
+	dir := trialBandDir(t)
+	for _, name := range []string{"solo", "trio"} {
+		t.Run(name, func(t *testing.T) {
+			p, _ := reservePilot(t, filepath.Join(root, name+"183.json"), dir)
+			shore := "shoal_paper"
+			if name == "trio" {
+				shore = shoalPass
+			}
+			for _, site := range []string{"roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out"} {
+				mintGuide(p, shore, site, false)
+				p.visit(site)
+				if site == "roads" {
+					trialCheckpoint(p, dir)
+				}
+				if p.v.Guidance != shore || p.v.Pinned != "" || p.f.Marks["accepted:"+shore] != 0 {
+					t.Fatalf("after %s expected automatic %s, got %s, pin %q", site, shore, p.v.Guidance, p.v.Pinned)
+				}
+			}
+			checkSaltLanding(t, p.v)
+		})
+	}
+}
+
 func mintGuideEntry(t *testing.T, v fieldFrame, id string) journalEntry {
 	t.Helper()
 	for _, q := range v.Quests {

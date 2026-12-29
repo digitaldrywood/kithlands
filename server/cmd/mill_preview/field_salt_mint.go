@@ -269,7 +269,9 @@ func (f *fieldSession) mintDeparture(v *fieldFrame) {
 	if current == nil || !current.Offer || current.Ready || v.Pinned != "" || v.HideObjective {
 		return
 	}
-	if shore.Action == "use:roads" && !current.Local || shore.Local && f.anchor().dist(f.place("salt_back").point) < 10 {
+	stop, via := strings.CutPrefix(shore.Action, "use:")
+	onRoad := via && (stop == "roads" || f.wild.Routes[stop] != "")
+	if onRoad && (stop != "roads" || !current.Local) || shore.Local && f.anchor().dist(f.place("salt_back").point) < 10 {
 		v.Guidance = shore.ID
 	}
 }
