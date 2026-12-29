@@ -41,9 +41,11 @@ func pilotLightship(p *pilgrimage, dir string, side int) {
 	c := p.campaign
 	d := c.f.secondToll.shoals
 	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
-	mintGuide(p, "shoal_hold", lightFerry, false)
-	pierChoice(c, lightFerry, ":cross")
-	trialCheckpoint(p, dir)
+	if !c.f.inShoals(c.f.anchor()) {
+		mintGuide(p, "shoal_hold", lightFerry, false)
+		pierChoice(c, lightFerry, ":cross")
+		trialCheckpoint(p, dir)
+	}
 	if grave, ok := c.f.graveyard(c.f.anchor()); !ok || grave != c.f.place("shoal_bunk").point {
 		c.fail("missing grave")
 	}
@@ -53,6 +55,9 @@ func pilotLightship(p *pilgrimage, dir string, side int) {
 		}
 		j := d.Jobs[i]
 		q := j.Quest
+		if c.f.done(q.ID) {
+			continue
+		}
 		if c.v.Level < q.Level {
 			c.fail(fmt.Sprintf("gap %s at %d", q.ID, c.f.Progress.XP))
 		}
@@ -119,11 +124,11 @@ func pilotLightship(p *pilgrimage, dir string, side int) {
 				c.fail("missing storm belt")
 			}
 			c.turn("equip:" + uid)
+		} else if q.ID == "shoal_tiller" {
+			p.turnInFitting(q, 0)
+			c.fitBandWeapon(q)
 		} else {
 			c.claim(q.ID)
-			if q.ID == "shoal_tiller" {
-				c.fitBandWeapon(q)
-			}
 		}
 		trialCheckpoint(p, dir)
 		c.t.Logf("Drydock %s XP %d L%d at %.1fs", q.ID, c.f.Progress.XP, c.v.Level, c.f.Elapsed)

@@ -70,9 +70,9 @@ func TestBandFittingRoutes(t *testing.T) {
 				start := p.f.Elapsed
 				plan := &trialFittings{switchLead: mode == "switch"}
 				if route == "coal" {
-					plan.wearers = map[string]string{"coal_catch": "mira", "coal_lift": "rook", "coal_orr": "mira"}
+					plan.wearers = map[string]string{"coal_catch": "mira", "coal_lift": "rook", "coal_orr": "mira", "coal_draft": "mira"}
 				} else {
-					plan.wearers = map[string]string{"shoal_chain": "mira", "shoal_reef": "rook"}
+					plan.wearers = map[string]string{"shoal_chain": "mira", "shoal_reef": "rook", "shoal_tiller": "rook"}
 				}
 				if root := os.Getenv("KITHLANDS_FITTING_PROOF"); root != "" {
 					plan.proofs = filepath.Join(root, route, mode)
@@ -107,5 +107,73 @@ func TestBandFittingRoutes(t *testing.T) {
 				t.Logf("FINISH %s %s %.1fs downs %d min %d%%", route, mode, p.f.Elapsed-start, p.downs, p.low)
 			})
 		}
+	}
+}
+
+func TestBandWeaponPulls(t *testing.T) {
+	root := os.Getenv("KITHLANDS_WEAPON_REPLAY")
+	if root == "" {
+		t.Skip("requires TestBandFittingRoutes counter saves")
+	}
+	dir := trialBandDir(t)
+	for _, run := range []struct {
+		route, quest, recipient string
+		pick                    int
+	}{
+		{"coal", "coal_draft", "mira", 1},
+		{"islands", "shoal_tiller", "rook", 0},
+	} {
+		t.Run(run.route, func(t *testing.T) {
+			src := filepath.Join(root, run.route, "counter", run.quest+".json")
+			var start float64
+			for _, hero := range []string{"alden", run.recipient} {
+				t.Run(hero, func(t *testing.T) {
+					path := restSaveCopy(t, src)
+					g := testGame(t)
+					g.chooseFounder = true
+					f, err := g.newField(dir, path)
+					if err != nil {
+						t.Fatal(err)
+					}
+					c := &campaign{t: t, f: f, low: 100, walkQuests: true, dodgeWarnings: true}
+					p := &pilgrimage{campaign: c, path: path, trialDir: dir, prepared: true}
+					trialCheckpoint(p, dir)
+					c.measureGearWear()
+					q := p.f.secondToll.shoals.Jobs[13].Quest
+					if run.route == "coal" {
+						q = p.f.secondToll.coal.Sounding.Jobs[2].Quest
+					}
+					if q.ID != run.quest || p.f.Leader != 0 || p.f.Progress.Size != 3 || p.f.done(q.ID) || p.f.progress(q) != q.Goal {
+						p.fail("wrong weapon handoff")
+					}
+					if hero == "alden" {
+						c.tick("")
+					} else {
+						p.fittings = &trialFittings{wearers: map[string]string{q.ID: hero}}
+					}
+					p.turnInFitting(q, run.pick)
+					c.fitBandWeapon(q)
+					trialCheckpoint(p, dir)
+					gear := p.f.PaidQuests[q.ID].GearID
+					if p.f.rewardLoadout(p.f.hero(hero)).worn["main_hand"].ID != gear || p.f.Leader != 0 {
+						p.fail("lost weapon after reload")
+					}
+					if start != 0 && p.f.Elapsed != start {
+						p.fail("mismatched departure")
+					}
+					start = p.f.Elapsed
+					if run.route == "coal" {
+						pilotSounding(p, dir, true)
+					} else {
+						pilotLightship(p, dir, 1)
+					}
+					trialCheckpoint(p, dir)
+					if p.downs > 0 || p.wear.items[gear].worn <= 0 || p.f.Leader != 0 || p.f.PaidQuests[q.ID].GearHeroID != hero {
+						p.fail("lost weapon route")
+					}
+					t.Logf("Weapon %s %s from %.1fs, %.1fs worn, %.1fs combat, %d kills, %d%% min HP, %d front damage taken, %d restored", run.quest, hero, start, p.wear.items[gear].worn, float64(c.combat)/10, c.kills, c.low, c.tankHits, c.tankHeals)
+				})
+			}
+		})
 	}
 }

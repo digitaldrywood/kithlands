@@ -21,13 +21,16 @@ func TestBandCompanionRewards(t *testing.T) {
 	d := &f.secondToll
 	mira := f.Masteries["mira"]
 	f.Masteries["mira"] = masteryTrack{}
-	if f.canFitKeepsake(d.shoals.Jobs[16].Quest, "mira") {
-		t.Fatal("offered a level 20 belt to an untrained companion")
+	for _, q := range []questDef{d.shoals.Jobs[16].Quest, d.shoals.Jobs[13].Quest, d.coal.Sounding.Jobs[2].Quest} {
+		if f.canFitKeepsake(q, "mira") {
+			t.Fatal("untrained companion offered", q.ID)
+		}
 	}
 	f.Masteries["mira"] = mira
 	for _, j := range d.coal.Yard.Jobs[:2] {
 		f.questItem("done:"+j.Quest.After, 1)
 	}
+	f.questItem("done:"+d.coal.Sounding.Jobs[0].Quest.ID, 1)
 	for _, run := range []struct {
 		q    questDef
 		hero string
@@ -37,8 +40,10 @@ func TestBandCompanionRewards(t *testing.T) {
 		{d.shoals.Jobs[5].Quest, "mira", 0},
 		{d.shoals.Jobs[8].Quest, "rook", 1},
 		{d.coal.Yard.Jobs[1].Quest, "mira", 0},
+		{d.shoals.Jobs[13].Quest, "rook", 0},
 		{d.shoals.Jobs[16].Quest, "mira", 0},
 		{d.coal.Yard.Jobs[3].Quest, "rook", 0},
+		{d.coal.Sounding.Jobs[2].Quest, "mira", 1},
 		{d.coal.Choir.Jobs[3].Quest, "mira", 0},
 	} {
 		q, id := run.q, run.hero
@@ -48,7 +53,13 @@ func TestBandCompanionRewards(t *testing.T) {
 			t.Fatal("missing offer", q.ID)
 		}
 		f.questItem(q.Event, q.Goal)
-		pulse(f, fieldCommand{Action: "talk:" + q.ID})
+		offer := pulse(f, fieldCommand{Action: "talk:" + q.ID})
+		if f.economy.Drops.QuestSlots[q.ID] == "main_hand" {
+			i := slices.IndexFunc(offer.Quests, func(row journalEntry) bool { return row.ID == q.ID })
+			if i < 0 || offer.Quests[i].Prize == nil || offer.Quests[i].Prize.Name != f.regalia(f.hero(f.Lineup[f.Leader])).Main {
+				t.Fatal("journal lost class weapon", q.ID)
+			}
+		}
 		fit := "reply:fit:" + q.ID + ":" + id
 		card := pulse(f, fieldCommand{Action: fit}).Council
 		if card == nil || card.Selected != q.ID || card.Errand == nil || len(card.Errand.Choices) != 2 || len(card.Replies) != 2 {
@@ -66,6 +77,9 @@ func TestBandCompanionRewards(t *testing.T) {
 		i := slices.IndexFunc(frame.Inventory, func(g fieldItem) bool { return g.ID == paid.GearID })
 		if paid.GearHeroID != id || i < 0 || frame.Inventory[i].GearDetails == nil || frame.Inventory[i].Requirement != "" {
 			t.Fatal("unusable gear", q.ID, id)
+		}
+		if item := frame.Inventory[i]; item.Slot == "main_hand" && (item.Name != choice.Name || item.Form != f.hero(id).StarterProp || item.Regalia != f.regalia(f.hero(id)).ClassID || item.Haste > 0 != (run.pick == 0) || item.Ward > 0 != (run.pick == 1)) {
+			t.Fatal("weapon changed after fitting", q.ID, item.Name, choice.Name)
 		}
 		delta := frame.Inventory[i].Change
 		if delta == nil || rewardComparison(delta) != choice.Comparison {

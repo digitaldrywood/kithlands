@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Choose a weapon bearer · private levels 18–19
+
+Aster and Beryl can fit their one weapon to the chosen member of the party. Four automated TestBandFittingRoutes journeys reached 20 with zero downs. Rook wore the new weapon for 204–209 seconds and Mira for 430–435 seconds. A matched Coal Orchard pair of fights fell to 23% minimum health with Mira fitted versus 72% with Alden. Fitting a healer does not make an unattended trio safe. One island journey logged 15 rests with no HP or mana restored. Recovery balance remains open. [Browser fittings](proofs/expedition-weapon-LGBhAmFF/fit.webp).
+
 ## December 28 · Seven hands and a receipt · Z03.48
 
 The relief signal rescues all seven hands without a fight. Their galley gives out three portions of sage-wrapped pike at the Moon Gate. Recovering the wage list under fire earns a choice of two sashes. Both routes pay 220 XP and 19 gold. Inktooth now warns at range. The active trio finished the linked fight in 16.8 seconds with 74% minimum health. A basic trio wiped in 13.9 seconds and could reclaim and switch to relief. These are automated measurements. TestSoundWatch, TestPressGate, TestPressSash, TestPressPaidBeforeSash, TestPressWatchRange and TestPressReplacesWatchBelt passed. [Browser encounter and reward selection](proofs/expedition-sash-8uBCQ4By/press.webp).

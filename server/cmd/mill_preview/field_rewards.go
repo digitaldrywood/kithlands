@@ -377,7 +377,7 @@ func (f *fieldSession) keepsakeGear(q questDef, choice string) fieldItem {
 			if q.ID == f.kiln.Measure.Quest.ID {
 				base.Source = q.ID
 				base.Name = f.kiln.Measure.Mark + " " + base.Name
-			} else {
+			} else if base.Slot != "main_hand" {
 				base.Name, base.Icon = q.Keepsake.Name, q.Keepsake.Icon
 			}
 			return f.buildGear(base, fmt.Sprintf("gear-%d", f.Serial+1), q.Quality, q.Level, affix, choice == q.Keepsake.Haste)

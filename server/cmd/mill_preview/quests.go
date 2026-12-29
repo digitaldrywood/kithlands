@@ -1727,7 +1727,9 @@ func (f *fieldSession) previewJournalReward(row *journalEntry, q questDef, compa
 		loot = append(loot, f.questGearLabel(q.ID, quality))
 		f.previewQuestGear(row, quality)
 		if q.Keepsake != nil && row.Prize != nil {
-			row.Prize.Name, row.Prize.Icon = q.Keepsake.Name, q.Keepsake.Icon
+			if row.Prize.Slot != "main_hand" {
+				row.Prize.Name, row.Prize.Icon = q.Keepsake.Name, q.Keepsake.Icon
+			}
 			row.Prize.Affixes = q.Keepsake.Affixes
 			row.Prize.Comparisons = make(map[string]string, len(q.Keepsake.Affixes))
 			for _, choice := range f.keepsakeChoices(q) {

@@ -143,11 +143,13 @@ func (f *fieldSession) checkShoals() error {
 			}
 		}
 		if slot := slots[i]; slot != "" {
-			if (slot != "main_hand" && q.Keepsake == nil) || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || d.Slots[q.ID] != slot {
+			if q.Keepsake == nil || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || d.Slots[q.ID] != slot {
 				return fmt.Errorf("missing tidal issue")
 			}
 			if q.Level <= len(f.rules.Levels) {
-				f.economy.Drops.QuestSlots[q.ID] = d.Slots[q.ID]
+				if err := f.registerSaltFitting(q, d.Slots[q.ID], slot); err != nil {
+					return err
+				}
 			}
 		}
 	}

@@ -84,10 +84,9 @@ func (f *fieldSession) checkSounding() error {
 	}
 	if len(f.rules.Levels) >= 18 {
 		q := d.Jobs[2].Quest
-		if d.Slot != "main_hand" || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) {
-			return fmt.Errorf("invalid listening ground weapon")
+		if err := f.registerSaltFitting(q, d.Slot, "main_hand"); err != nil {
+			return err
 		}
-		f.economy.Drops.QuestSlots[q.ID] = d.Slot
 	}
 	if len(f.rules.Levels) >= 18 && !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
 		return p.ID == sowBoss && p.Level == 18 && p.Opener != nil && p.Opener.Travel > 0 && f.inCoal(p.point)
