@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · From the Mint to the ferry home
+
+[The journal and Nessa’s news](proofs/expedition-homecoming-xZ2uJ2jo/homecoming.webp) show the two crossings and who got home. TestEarnedMillNews covered Orchard, Islands and both from earned saves. Reload preserved the original ferry action, pin, gold and XP. TestEarnedMintDeparture passed solo and with a trio. [Enna and the main winch](proofs/expedition-roadfood-d4fOsopk/roadfood.webp) show nearby supply prices on a solo offer and the risk of the two rigging orders. Enna’s screenshot uses an earned fixture positioned beside her. All 18 integrated checks passed, including TestGuardLoadouts and TestWinterPacking. Separate TestShoalCrossings passed with a trio but the staged solo run pulled two enemies and died. Retry work remains open.
+
 ## December 29 · A fresh campaign in a separate roster
 
 [Choose a hero and return to the garden](proofs/expedition-fresh-5xuPyDGc/fresh.webp). In an isolated Chromium profile I created Mira at level 1, closed the browser, reopened it and saw the same quest and character. TestFreshTrialBrowser and TestFreshTrialIsolation passed along with trial conversion and band boundary tests. The normal cap stays at 15. A direct headless renderer run forced to exit after 240 frames reported 20 resources still in use. This is separate from the packaged application smoke test. No human playtime was recorded in these checks.

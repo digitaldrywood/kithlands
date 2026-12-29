@@ -1,5 +1,11 @@
 {
   "winterloads":"wild","stable":"clinker_trade","areas":[],"blocks":[],
+  "provisions":{
+    "stops":{"rowan_watch":"rowan","clinker_watch":"clinker","load_carter":"clinker","rime_watch":"rime","load_steward":"rime"},
+    "meals":5,"food":"ration","drink":"water",
+    "eat":"Eat between fights from Bags (B). Stand still until you finish.",
+    "sip":"To recover mana, drink between fights from Bags (B)."
+  },
   "forge":{"slot":"main_hand","name":"The pump smith","quality":1,"price":65,"finishes":["Fox","Oak"],"haste":"Fox","terms":"The pump’s running. I can quench one weapon for your company."},
   "sites":[
     {"id":"load_carter","kind":"npc","prop":"npc","wild":true,"race":"brin","name":"Tobel, hospice carter","x":16,"z":315},

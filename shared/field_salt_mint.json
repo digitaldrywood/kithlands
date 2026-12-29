@@ -42,6 +42,24 @@
    "trap":{"counterOnBrace":true,"counterThreats":2,"braceBelow":56,"bracePercent":40,"opener":{"name":"Iron rake","warning":"Dodge! He swings back on a hit or against a group.","windup":2.2,"radius":3.1,"impact":8,"recovery":1.75},"followUp":{"name":"Raking return","warning":"Interrupt the return or dodge its teeth.","windup":2.4,"radius":3.3,"impact":8,"woundOnHit":true}}},
   {"id":"mint_warden","name":"Vell the Coiner","kind":"goblin","level":15,"x":0,"z":950,"to_x":1,"to_z":950,"livery":"ffc655","bonusHP":2050}
  ],
+ "news":{
+  "orchard":"The pickers sleep under a broken roof. The kiln needs that same load of slate to run its cage in the rain.",
+  "islands":"Even the free boats can’t sail in fog with the lightship dark. The islanders need meal and a way to get their sick ashore.",
+  "lead":"Skipper Nessa at the Old Mill ferry will hear how it went before I do.",
+  "title":"News from the quay",
+  "ask":"What came in on the tide?",
+  "back":"Back to the ferry",
+  "light":[
+   "I saw your lightship from the mouth of the river. First time in years I’ve brought a boat in through fog.",
+   "We got the meal off before the rain. My youngest carried a sack all the way to the bakehouse. Still thinks I didn’t see him stop twice. We’ll fetch the sick on the next tide.",
+   "That second stretcher you made room for? My brother was on it. Walked down here yesterday to ask when I’d have room for the meal we left behind."
+  ],
+  "slate":[
+   "Pell sent word that your wagon got through. I’ve had men turn back on that hill with half the weight.",
+   "A picker sent her boy a letter on my boat. ‘You can have your bucket back. The roof holds.’ Pell’s still waiting for slate for the cage.",
+   "Pell sent the first cage straight to the Tip Yard. My deckhand came home a day early with his pay. Spent half of it on oiled cloth for the pickers’ roof."
+  ]
+ },
  "departure":{
   "fork":"At Saffron Quay take the launch to Saltglass Reach. Tamsin needs a hand at the landing. For Coal Orchard, catch the ash wagon just northeast of her.",
   "wagon":"Take the launch from Saffron Quay to Saltglass Reach. The ash wagon northeast of the landing takes you to Jori in Coal Orchard.",

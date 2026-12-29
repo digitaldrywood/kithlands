@@ -104,27 +104,90 @@ func releaseFight(t *testing.T, dir, path, id, site string) {
 					t.Fatal("healer profile refused")
 				}
 			}
-			c.pressure = &partyPressure{}
-			c.patrolStops = map[string]int{}
-			c.patrolCasts = map[string]int{}
-			c.patrolImpacts = map[string]int{}
-			c.input(fieldCommand{Go: true, point: f.place(site).point})
-			for k := 0; k < 180 && e.dist(f.anchor()) > 12 && !c.v.Combat; k++ {
-				c.tick("")
-			}
-			c.turn("engage:" + id)
-			for k := 0; k < 1800 && c.wipes == 0 && (c.kills == 0 || c.v.Combat); k++ {
-				if c.v.Combat && (mode == "active" || mode == "active-no-moves") {
-					c.haulTurn()
-				} else {
-					c.tick("")
-				}
-			}
-			a := c.pressure
-			t.Logf("RELEASE %s %s fight=%.1fs damage=%d heals=%d passive=%d minHP=%d%% healerMana=%.0f kills=%d downs=%d wipes=%d casts=%v interrupts=%v hits=%v", id, mode, f.Elapsed-a.start, a.damage, a.heal, a.passive, a.low, a.mana, c.kills, c.downs, c.wipes, c.patrolCasts, c.patrolStops, c.patrolImpacts)
-			if a.episodes == 0 || c.wipes+c.kills == 0 || mode == "active" && (c.wipes > 0 || e.HP > 0 || c.v.Combat) {
-				t.Errorf("unexpected result against %s in %s", a.id, mode)
-			}
+			runReleaseFight(c, id, site, mode)
 		})
+	}
+}
+
+func runReleaseFight(c *campaign, id, site, mode string) {
+	t, f := c.t, c.f
+	e := f.foe(id)
+	c.pressure = &partyPressure{}
+	c.patrolStops = map[string]int{}
+	c.patrolCasts = map[string]int{}
+	c.patrolImpacts = map[string]int{}
+	c.input(fieldCommand{Go: true, point: f.place(site).point})
+	for k := 0; k < 180 && e.dist(f.anchor()) > 12 && !c.v.Combat; k++ {
+		c.tick("")
+	}
+	c.turn("engage:" + id)
+	for k := 0; k < 1800 && c.wipes == 0 && (c.kills == 0 || c.v.Combat); k++ {
+		if c.v.Combat && (mode == "active" || mode == "active-no-moves") {
+			c.haulTurn()
+		} else {
+			c.tick("")
+		}
+	}
+	a := c.pressure
+	t.Logf("RELEASE %s %s fight=%.1fs damage=%d heals=%d passive=%d minHP=%d%% healerMana=%.0f kills=%d downs=%d wipes=%d casts=%v interrupts=%v hits=%v", id, mode, f.Elapsed-a.start, a.damage, a.heal, a.passive, a.low, a.mana, c.kills, c.downs, c.wipes, c.patrolCasts, c.patrolStops, c.patrolImpacts)
+	if a.episodes == 0 || c.wipes+c.kills == 0 || mode == "active" && (c.wipes > 0 || e.HP > 0 || c.v.Combat) {
+		t.Errorf("unexpected result against %s in %s", a.id, mode)
+	}
+}
+
+func TestGuardLoadouts(t *testing.T) {
+	root := os.Getenv("KITHLANDS_GUARD_REPLAY")
+	if root == "" {
+		t.Skip("set KITHLANDS_GUARD_REPLAY to both trio guard saves from KITHLANDS_RIG_PROOF")
+	}
+	dir := trialBandDir(t)
+	for _, guard := range []struct {
+		id   string
+		i, n int
+	}{{"shoal_rat", 14, 0}, {"shoal_bloom", 13, 1}} {
+		for _, kit := range []string{"fitted", "starter"} {
+			for _, mode := range []string{"preset", "auto", "active"} {
+				t.Run(guard.id+"/"+kit+"/"+mode, func(t *testing.T) {
+					p, _ := earnedDrillFrom(t, dir, filepath.Join(root, "3-"+guard.id+".json"), mode)
+					f := p.f
+					if l := f.rigGuard(guard.i, guard.n); l == nil || l.Guard != guard.id || f.Progress.Size != 3 || f.foe(guard.id) == nil {
+						t.Fatal("expected a living guard and three heroes")
+					}
+					upgrades := 0
+					for _, g := range f.Equipment {
+						if !g.Equipped || g.Level < 9 {
+							continue
+						}
+						action := ""
+						if kit == "starter" {
+							action = "outfit:" + g.OwnerID + ":stow:" + g.ID
+						}
+						p.tick(action)
+						upgrades++
+					}
+					if upgrades == 0 {
+						t.Fatal("missing earned equipment")
+					}
+					if kit == "starter" {
+						for _, g := range f.Equipment {
+							if g.Equipped && g.Level >= 9 {
+								t.Fatal("could not stow", g.Name)
+							}
+						}
+					}
+					profile := "auto"
+					if mode == "preset" {
+						profile = "preset"
+					}
+					for i, hero := range f.Lineup {
+						p.input(fieldCommand{Order: &fieldOrder{Mode: "switch", Hero: hero, Switch: profile}})
+						if f.profilePair(i).Switch != profile {
+							t.Fatal("profile refused", hero)
+						}
+					}
+					runReleaseFight(p.campaign, guard.id, f.shoalStep(guard.i, guard.n).Site, mode)
+				})
+			}
+		}
 	}
 }

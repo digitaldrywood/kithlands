@@ -322,7 +322,7 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 				q.ReadyLine += " " + f.kiln.Measure.Lead
 			}
 			if k := f.Marks[choirRoof]; i == 4 && k >= 1 && k <= 2 {
-				q.Coda = d.Switch[k-1]
+				q.Coda = d.Switch[k-1] + " " + f.secondToll.mint.News.Lead
 				q.ReadyLine += " " + q.Coda
 			}
 		} else {

@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -27,6 +28,13 @@ func TestEarnedMintDeparture(t *testing.T) {
 				}
 				for id, alt := range map[string]fieldOption{shore: {ID: "coal_wind", Label: d.Orchard}, "coal_wind": {ID: shore, Label: label}} {
 					q := mintGuideEntry(t, p.v, id)
+					stake := p.f.secondToll.mint.News.Islands
+					if id == "coal_wind" {
+						stake = p.f.secondToll.mint.News.Orchard
+					}
+					if strings.Count(q.Description, stake) != 1 {
+						t.Fatal("missing or repeated stakes", id)
+					}
 					if !q.Offer || q.AlternateQuest == nil || *q.AlternateQuest != alt || q.PartyGuide != d.Track {
 						t.Fatalf("incomplete route %s %v", id, q.AlternateQuest)
 					}

@@ -415,6 +415,7 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 		if n == 2 {
 			s.Line += " " + f.lightReadout()
 			if f.Marks[lightPort]+f.Marks[lightStarboard] == 0 {
+				s.Line = d.Lightship.Belay.Lead + " " + f.lightReadout()
 				s.Choices = d.Lightship.Belay.Set[:]
 			} else if f.belayMark(belayFirst) != 0 {
 				s.Line += " " + d.Lightship.Belay.Lines[f.belayMark(belayFirst)-1].Result
@@ -517,6 +518,8 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 				if d.bolts != nil && !f.done(d.bolts.Quest.ID) {
 					q.Coda = d.bolts.Lead
 				}
+			case 15:
+				q.Coda = f.secondToll.mint.News.Lead
 			case 19:
 				q.Coda = d.Shore.Giving[f.shoalIndex("tidal:relief")]
 			case 14:

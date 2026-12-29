@@ -308,6 +308,7 @@ func (f *fieldSession) visitToll(site fieldSite) {
 	if _, ok := f.tollOption(site); !ok || !f.near(site) || f.inBattle() {
 		return
 	}
+	f.secondToll.mint.News.open = false
 	f.detourHost = site.ID
 	if strings.HasPrefix(site.ID, thrushPrefix) {
 		d := &f.secondToll.works.thrush
@@ -393,6 +394,36 @@ func (f *fieldSession) tollFrame(frame *fieldFrame) {
 }
 
 func (f *fieldSession) tollCard() *councilCard {
+	c := f.tollBusiness()
+	if c == nil || f.detourHost != "toll_crew" || len(f.rules.Levels) < 19 {
+		return c
+	}
+	d := &f.secondToll.mint.News
+	var lines []string
+	if f.done("shoal_light") {
+		lines = append(lines, d.Light[ferryChoice(f.Marks[shoalFirst])])
+	}
+	if f.done("coal_roof") {
+		lines = append(lines, d.Slate[ferryChoice(f.Marks[choirRoof])])
+	}
+	if len(lines) == 0 {
+		return c
+	}
+	if !d.open {
+		c.Replies = append(c.Replies, answer{ID: "toll:toll_crew:news", Label: d.Title})
+		return c
+	}
+	return &councilCard{Name: c.Name, HeroID: c.HeroID, Quest: d.Ask, Clue: strings.Join(lines, "\n\n"), Replies: []answer{{ID: "toll:toll_crew:back", Label: d.Back}}}
+}
+
+func ferryChoice(k int) int {
+	if k < 1 || k > 2 {
+		return 0
+	}
+	return k
+}
+
+func (f *fieldSession) tollBusiness() *councilCard {
 	site := f.place(f.detourHost)
 	if _, ok := f.tollOption(site); !ok || !f.near(site) || f.inBattle() {
 		return nil
@@ -538,6 +569,10 @@ func (f *fieldSession) tollReply(c *councilCard, action string) {
 		return
 	}
 	verb := strings.TrimPrefix(action, "reply:toll:"+host+":")
+	if host == "toll_crew" && (verb == "news" || verb == "back") {
+		f.secondToll.mint.News.open = verb == "news"
+		return
+	}
 	q, i := f.tollCurrent()
 	f.detourHost = ""
 	if q == nil {

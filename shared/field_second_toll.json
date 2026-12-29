@@ -3,7 +3,7 @@
   "areas": [],
   "blocks": [],
   "sites": [
-    {"id":"toll_crew","name":"Skipper Nessa","kind":"toll","prop":"npc","model":"Trader","x":-4.4,"z":4.75},
+    {"id":"toll_crew","name":"Skipper Nessa","kind":"toll","prop":"npc","model":"Trader","x":-3.8,"z":4.75},
     {"id":"toll_papers","name":"Pier receipts","kind":"toll","prop":"treasure","x":-8.8,"z":4.7},
     {"id":"toll_clerk","name":"Clerk Oswin","kind":"toll","prop":"npc","model":"Clerk","x":-30.7,"z":2.5},
     {"id":"toll_records","name":"Records room","kind":"toll","prop":"treasure","x":-36.8,"z":2.2},

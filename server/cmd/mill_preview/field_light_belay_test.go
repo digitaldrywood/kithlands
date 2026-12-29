@@ -21,6 +21,7 @@ func saveRig(p *pilgrimage, stage string) {
 
 func pilotRigGuard(p *pilgrimage, i, n int, site string, l *spareLine) {
 	c := p.campaign
+	saveRig(p, l.Guard)
 	start, kills, wipes := c.f.Elapsed, c.kills, c.wipes
 	card := c.f.pierCard(c.f.place(site))
 	if card == nil || card.Clue != l.Warning || len(card.Replies) != 1 {
@@ -114,6 +115,10 @@ func TestLightBelay(t *testing.T) {
 	if c.f.Marks[belayFirst] != 0 || c.f.shoalToken() != 0 {
 		c.fail("old rig retained")
 	}
+	preview := d.Lightship.Belay.Lead + " " + c.f.lightReadout()
+	if s := c.f.shoalStep(12, 2); s.Line != preview || s.Choices[0] != d.Lightship.Belay.Set[0] || s.Choices[1] != d.Lightship.Belay.Set[1] {
+		t.Fatal("missing first-turn tradeoff", s)
+	}
 	for range d.Lightship.Tension {
 		press(0)
 		press(1)
@@ -138,7 +143,7 @@ func TestEarnedManualRig(t *testing.T) {
 			d := start.f.secondToll.shoals
 			winch := d.Jobs[12].Steps[2].Site
 			start.visit(winch)
-			if c := start.v.Council; c == nil || len(c.Replies) != 2 || c.Replies[0].Label != d.Lightship.Belay.Set[0] || c.Replies[1].Label != d.Lightship.Belay.Set[1] {
+			if c := start.v.Council; c == nil || c.Clue != d.Lightship.Belay.Lead+" "+start.f.lightReadout() || len(c.Replies) != 2 || c.Replies[0].Label != d.Lightship.Belay.Set[0] || c.Replies[1].Label != d.Lightship.Belay.Set[1] {
 				start.fail("missing load choice")
 			}
 			save("turn")

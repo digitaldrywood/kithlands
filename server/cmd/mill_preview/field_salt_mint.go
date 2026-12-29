@@ -24,6 +24,11 @@ const (
 )
 
 type saltMint struct {
+	News struct {
+		Orchard, Islands, Lead, Title, Ask, Back string
+		Light, Slate                             []string
+		open                                     bool
+	}
 	Departure struct {
 		Fork, Wagon, Orchard, Paper, Packet, Track string
 	}
@@ -55,6 +60,10 @@ func (f *fieldSession) initSaltMint(dir string) error {
 	d := &f.secondToll.mint
 	if err = json.Unmarshal(b, d); err != nil {
 		return err
+	}
+	news := &d.News
+	if len(news.Light) != 3 || len(news.Slate) != 3 || slices.Contains(news.Light, "") || slices.Contains(news.Slate, "") || slices.Contains([]string{news.Orchard, news.Islands, news.Lead, news.Title, news.Ask, news.Back}, "") {
+		return fmt.Errorf("missing Old Mill ferry news")
 	}
 	route := d.Departure
 	if slices.Contains([]string{route.Fork, route.Wagon, route.Orchard, route.Paper, route.Packet, route.Track}, "") {
@@ -255,6 +264,8 @@ func (f *fieldSession) mintDeparture(v *fieldFrame) {
 	orchard.AlternateQuest = &fieldOption{ID: shore.ID, Label: label}
 	shore.AlternateQuest = &fieldOption{ID: orchard.ID, Label: route.Orchard}
 	orchard.PartyGuide, shore.PartyGuide = route.Track, route.Track
+	orchard.Description += " " + f.secondToll.mint.News.Orchard
+	shore.Description += " " + f.secondToll.mint.News.Islands
 	if current == nil || !current.Offer || current.Ready || v.Pinned != "" || v.HideObjective {
 		return
 	}

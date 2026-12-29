@@ -15,6 +15,11 @@ const (
 )
 
 type winterCargo struct {
+	Provisions struct {
+		Stops                 map[string]string
+		Meals                 int
+		Food, Drink, Eat, Sip string
+	}
 	rig    winterRig
 	Forge  freightFitting
 	Stable string
@@ -70,6 +75,16 @@ func (f *fieldSession) initCargo(dir string) error {
 
 func (f *fieldSession) checkCargo() error {
 	cargo := &f.secondToll.cargo
+	stock := cargo.Provisions
+	if len(stock.Stops) == 0 || stock.Meals < 1 || stock.Eat == "" || stock.Sip == "" || f.material(stock.Food).Use != "Eat" || f.material(stock.Drink).Use != "Drink" || f.economy.Vendor[stock.Food] <= 0 || f.economy.Vendor[stock.Drink] <= 0 {
+		return fmt.Errorf("invalid winter provisions")
+	}
+	for host, town := range stock.Stops {
+		shop := town + "_trade"
+		if f.place(host).ID == "" || f.place(shop).Kind != "merchant" || f.place(town+"_camp").Kind != "rest" {
+			return fmt.Errorf("invalid winter stop %s", host)
+		}
+	}
 	if f.place(cargo.Stable).Kind != "merchant" {
 		return fmt.Errorf("missing pump stable")
 	}
@@ -102,6 +117,41 @@ func (f *fieldSession) checkCargo() error {
 		}
 	}
 	return nil
+}
+
+func (f *fieldSession) winterPackingAdvice(host fieldSite) string {
+	stock := f.secondToll.cargo.Provisions
+	town := stock.Stops[host.ID]
+	if town == "" || f.Progress.Size != 1 {
+		return ""
+	}
+	meals, drinks := 0, 0
+	for _, m := range f.economy.Materials {
+		if f.rules.Supplies[m.ID].Seconds <= 0 {
+			continue
+		}
+		switch m.Use {
+		case "Eat":
+			meals += f.count(m.ID)
+		case "Drink":
+			drinks += f.count(m.ID)
+		}
+	}
+	item, tip := stock.Food, stock.Eat
+	if meals < stock.Meals {
+		tip = fmt.Sprintf("Solo tip · Pack %d meals (%d on hand). %s", stock.Meals, meals, tip)
+	} else if drinks == 0 {
+		item, tip = stock.Drink, stock.Sip
+	} else {
+		return ""
+	}
+	shop := f.place(town + "_trade")
+	price, _ := f.ask(f.economy.Exchange.Markets[shop.ID], item)
+	if f.Gold < price {
+		camp := f.place(town + "_camp")
+		return fmt.Sprintf("Rest for free between fights at %s, %.0f m %s.", camp.Name, camp.dist(host.point), compassDirection(host.point, camp.point))
+	}
+	return fmt.Sprintf("%s\n%s · %.0f m %s · %s %dg", tip, shop.Name, shop.dist(host.point), compassDirection(host.point, shop.point), f.material(item).Name, price)
 }
 
 func (f *fieldSession) cargoBook(book []questDef) []questDef {

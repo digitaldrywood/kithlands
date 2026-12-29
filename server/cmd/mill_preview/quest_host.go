@@ -542,6 +542,9 @@ func (f *fieldSession) questPage(m questMeeting) *councilCard {
 	details.Training = f.questTraining(q.Level, q.XP)
 	if status == "offer" || status == "active" {
 		details.Work = f.questAdvice(q)
+		if details.Work == "" {
+			details.Work = f.winterPackingAdvice(site)
+		}
 	}
 	if status == "ready" && q.Evidence != nil && f.Marks["picked:"+q.ID+":"+evidenceSource] == 0 {
 		details.Work = f.evidenceHint(q)

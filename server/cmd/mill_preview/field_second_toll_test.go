@@ -204,3 +204,53 @@ func TestSecondTollBoarding(t *testing.T) {
 	pulse(f, fieldCommand{Go: true, point: ferry.point})
 	waitFor(t, f, func() bool { return f.near(ferry) })
 }
+
+func TestFerryAccessFromCamp(t *testing.T) {
+	f := marchingTrio(t)
+	f.openSchool()
+	f.questItem(passage, 1)
+	f.questItem(deltaDone, 1)
+	for _, q := range f.secondToll.Quests {
+		f.questItem("done:"+q.ID, 1)
+	}
+	f.questItem("toll:claimant", tollCrew)
+	for _, id := range []string{"roads", "camp", "millrace", "frog_mooring", "mint"} {
+		if host := f.hostAt(f.place(id).point); host.ID == "toll_crew" {
+			t.Fatal("Nessa intercepts", id)
+		}
+	}
+	for _, shape := range []string{"wedge", "spread", "column"} {
+		f.Formation = shape
+		for leader := range 3 {
+			f.Leader = leader
+			f.warpInFormation(f.place("camp").point)
+			if !f.near(f.place("camp")) {
+				t.Fatal("camp blocked")
+			}
+			approach := func(id string) {
+				t.Helper()
+				pulse(f, fieldCommand{Go: true, point: f.place(id).point})
+				waitFor(t, f, func() bool { return len(f.path) == 0 })
+				v := pulse(f, fieldCommand{})
+				if len(v.Nearby) == 0 || v.Nearby[0].ID != id {
+					t.Fatalf("%s leader %d at %v wanted %s, got %v", shape, leader, f.anchor(), id, v.Nearby)
+				}
+				pulse(f, fieldCommand{Action: "use:" + v.Nearby[0].ID})
+			}
+			approach("toll_crew")
+			f.reply("reply:toll:toll_crew:sail")
+			checkLanding(t, f, f.place("toll_skiff").point)
+			f.visitToll(f.place("toll_skiff"))
+			f.reply("reply:toll:toll_skiff:sail")
+			checkLanding(t, f, f.place("toll_crew").point)
+			approach("roads")
+			checkLanding(t, f, f.wild.Regions[0].Arrival)
+			approach("brine_back")
+			checkLanding(t, f, f.place("roads").point)
+			approach("camp")
+			if !f.near(f.place("camp")) {
+				t.Fatal("could not return to camp")
+			}
+		}
+	}
+}
