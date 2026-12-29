@@ -179,3 +179,93 @@ func TestAshNurseryPuzzles(t *testing.T) {
 		t.Fatal("newt still trapped")
 	}
 }
+
+func TestAshNurseryCollars(t *testing.T) {
+	for _, method := range []string{"clamps", "posts", "leave"} {
+		t.Run(method, func(t *testing.T) {
+			f := reloadOrders(t, contractParty(t, "rook"))
+			pulse(f, fieldCommand{Action: "story:visit:rook"})
+			f.journalAction("tracking:off")
+			for _, key := range []string{"done:nursery_knock", "done:nursery_seam", "accepted:nursery_wall", "nursery_tiles"} {
+				f.questItem(key, 1)
+			}
+			f.questItem("work:nursery_wall", 2)
+			f.questItem("nursery_sealed", 3)
+			f.warp(f.place("nursery_drain").point)
+			answer := localResponder(t, &f, "nursery_")
+			f.visitNursery(f.place("nursery_drain"))
+			card := f.nurseryCard()
+			if card == nil || len(card.Replies) != 3 || f.nurseryBraces() != 0 || !strings.Contains(card.Clue, "0/2") {
+				t.Fatal("missing collar route", card)
+			}
+			switch method {
+			case "clamps":
+				f.reply("reply:" + card.Replies[2].ID)
+				q, n := f.nurseryNext()
+				row := f.nurseryRow(q, n)
+				if row.Action != "use:nursery_brazier" || !strings.Contains(row.Description, "Set position") || !f.HideObjective {
+					t.Fatal("missing clamp directions", row)
+				}
+				answer("brazier", 0)
+				if f.nurseryBraces() != 0 || f.nurseryState().Quiet {
+					t.Fatal("flat clamps held both jets")
+				}
+				answer("brazier", 1)
+				f = reloadOrders(t, f)
+				if f.nurseryBraces() != 2 || !f.HideObjective {
+					t.Fatal("lost clamps on reload")
+				}
+				answer("drain", 1)
+			case "posts":
+				assign := func() {
+					f.detourHost = ""
+					for i, jet := range f.nursery.Jets {
+						hero := f.Lineup[(f.Leader+i+1)%3]
+						pulse(f, fieldCommand{Order: &fieldOrder{Hero: hero, Mode: "guard", point: f.place(jet.Site).point}})
+						waitFor(t, f, func() bool { return f.nurseryBraces() == i+1 })
+					}
+					f.visitNursery(f.place("nursery_drain"))
+				}
+				assign()
+				ready := f.nurseryCard()
+				if ready == nil || len(ready.Replies) != 2 || !strings.Contains(ready.Clue, "Pressure steady") {
+					t.Fatal("unrecognised posts", ready)
+				}
+				f.reply("reply:" + card.Replies[1].ID)
+				if f.nurseryState().Quiet {
+					t.Fatal("stale unbraced release")
+				}
+				f.command(fieldOrder{Mode: "rally"})
+				f.reply("reply:" + ready.Replies[1].ID)
+				if f.nurseryBraces() != 0 || f.nurseryState().Quiet {
+					t.Fatal("saved collars without a guard")
+				}
+				assign()
+				f.reply("reply:" + ready.Replies[1].ID)
+			case "leave":
+				answer("drain", 1)
+			}
+			if !f.nurseryState().Quiet {
+				t.Fatal("newt stranded")
+			}
+			answer("cradle", 2)
+			f.RouteLoot = false
+			for range f.freeSpaces(companyBag) {
+				f.rollGear("", 1)
+			}
+			f.setCount("iron", 0)
+			xp := f.Progress.XP
+			receipt := answer("tray", 0)
+			f.reply(receipt)
+			f = reloadOrders(t, f)
+			want := 0
+			if method != "leave" {
+				want = 1
+			}
+			pay := f.PaidQuests["nursery_wall"]
+			if f.count("iron") != want || f.Progress.XP != xp+pay.XP || pay.XP <= 0 || strings.Contains(pay.Loot, "Iron ore") != (want > 0) || f.freeSpaces(companyBag) != 0 || !f.nurseryState().Knocks {
+				t.Fatalf("unexpected reward: %+v iron=%d", pay, f.count("iron"))
+			}
+		})
+	}
+}

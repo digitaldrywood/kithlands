@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Put the party to work in the Ash Nursery
+
+H02.03 lets Rook recover the iron collars without changing the 22 XP reward. The unbraced release took 18.3 simulated seconds. Clamps took 45.5, two ordered companions 19.2. The latter two paid one ore. The party route also worked with Mira leading. Reload clears positions, so issue those orders again. Checked [the two routes](proofs/expedition-collars-uKt8JZNM/collars.webp) in Chromium and exercised the full bag, reload and four solo class paths.
+
 ## December 29 · Reject recovery outside spirit form
 
 A scripted wipe tried to query corpse recovery in a session with graveyards disabled and dereferenced an absent afterlife. A living hero now has no corpse route and cannot reclaim. All 21 graveyard checks passed, including release, party recovery, dungeon defeats, cooldowns and possessions. The new encounter pilot explicitly enables graveyards and checks for a fallen state before releasing.

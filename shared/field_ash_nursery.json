@@ -1,6 +1,16 @@
 {
   "ash_nursery":"rook","areas":[],"blocks":[],"patrols":[],
   "host":"nursery_tray","profession":"Blacksmithing",
+  "collars":{
+    "item":"iron","radius":1.8,
+    "lead":"Optional · Save both iron collars for one extra ore. Borrow clamps at the public brazier after sealing the jets, or use Party orders (T) → Set position to station a companion on each jet.",
+    "status":"Jets held %d/2 · Use T → Set position or fetch clamps west.",
+    "ask":"Fetch clamps · earn +1 ore",
+    "held":"Pressure steady. You can lift both iron collars clear.",
+    "lift":"Prop grate and save both collars",
+    "saved":"Ash trades you one iron ore for the pair of collars.",
+    "clamps":{"mode":"clamps","site":"nursery_brazier","task":"Borrow clamps at the public brazier in Emberworks","line":"Two pairs of clamps hang by the coals. The jets need a jaw over each iron lip. One pair has flat ends, the other has hooks.","choices":["Take the flat pair","Take the hooked pair"],"correct":1,"hint":"The hooks grip the same lips as your tiles."}
+  },
   "brother":{
     "name":"Isk, Ash’s brother","site":"nursery_cradle","title":"One more knock",
     "lead":"Call Isk through the pipe at the cracked cradle, east of Ash.",
@@ -79,7 +89,7 @@
       "steps":[
         {"mode":"tiles","site":"nursery_tiles","task":"Choose two loose tiles north of the cradle","line":"The stamp rubbing shows two arrows pointing apart. Two roof tiles have grooves that face away from each other. The others have smooth edges.","choices":["Take two smooth tiles","Take the pair with opposite grooves"],"correct":1,"hint":"The lips on the pipes need something to catch. Look at the arrows on the rubbing."},
         {"mode":"jets","task":"Seal both nursery jets in either order"},
-        {"mode":"escape","site":"nursery_drain","task":"Guide the newt through the east drain","line":"The grate lifts a handspan. The newt presses flat against the cool stone. A sliver of daylight runs under the grate. Every time your shadow crosses it, she backs away.","choices":["Stand in the light and reach for her","Prop the grate and step aside"],"correct":1,"hint":"She needs a clear run at the light. Move out of the way."},
+        {"mode":"escape","site":"nursery_drain","task":"Guide the newt through the east drain","line":"The newt shies from your shadow. Lifting the grate will wash two iron collars away unless someone holds the tiles down.","choices":["Reach through the light","Prop grate · let collars go"],"correct":1,"hint":"She needs a clear run at the light. Move out of the way."},
         {"mode":"knock","site":"nursery_cradle","task":"Listen at the cracked cradle outside","line":"There’s a wet track in the dust leading into the orchard. The cradle has gone still. From inside one shell you hear two taps, a pause, then a third.","choices":["Answer with three quick taps","Strike the shell with the fork","Tap twice on the cradle, wait, then tap once"],"correct":2,"hint":"Listen for the pause after the second tap. Keep the fork off the shell."}
       ]
     }

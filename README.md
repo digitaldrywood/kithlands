@@ -397,6 +397,8 @@ For The Knot Still Green, compare the husks trapped under the two bindings. If [
 
 Return to Ivo at levels 4, 5 and 6. Learn the silent warnings, trace a spare key and choose who keeps watch. Look for a sail sign beside the new crew at the dry pier and below Gull oven. Both crossings are free.
 
+In Rook’s level 3 quest The Hissing Wall, [save both iron collars](docs/proofs/expedition-collars-uKt8JZNM/collars.webp) for one extra iron ore. Borrow clamps at the public brazier or open Party orders with T, choose Set position and leave a companion on each sealed jet. Wait until both are holding before you lift the grate. Reissue the orders after a reload.
+
 As Rook, look for **Ash’s shell tray** under the little red flag at Coal Shrine. Compare the three shell sounds, trace the crack in the cradle and help a trapped kiln newt. Use **Tap again** to [check a sound](docs/proofs/expedition-recheck-ZxtVLjpr/shells.webp) before you wrap a shell. Return at levels 2 and 3 for the next jobs. The brazier works even if you never train as a smith. After the nursery goes quiet, [call Isk through the cracked cradle](docs/proofs/expedition-isk-QzX6TDlq/cradle.webp). Your decision about the Tollman determines whether he helps Hal keep the mortar cool or marks the basket lids with chalk.
 
 | Hero | Where to look | What to try |

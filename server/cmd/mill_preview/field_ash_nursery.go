@@ -9,7 +9,13 @@ import (
 	"strings"
 )
 
+type nurseryCollars struct {
+	Item, Lead, Status, Ask, Held, Lift, Saved string
+	Radius                                     float64
+	Clamps                                     nurseryStep
+}
 type nurseryDef struct {
+	Collars          nurseryCollars
 	Brother          nurseryBrother
 	Home             string `json:"ash_nursery"`
 	Host, Profession string
@@ -68,6 +74,10 @@ func (f *fieldSession) initNursery(dir string) error {
 	valid := func(s nurseryStep) bool {
 		return siteOK(s.Site) && s.Task != "" && s.Line != "" && s.Correct >= 0 && s.Correct < len(s.Choices) && (len(s.Choices) == 1 || s.Hint != "")
 	}
+	collars := d.Collars
+	if !valid(collars.Clamps) || collars.Clamps.Mode != "clamps" || collars.Radius <= 0 || collars.Lead == "" || collars.Status == "" || collars.Ask == "" || collars.Held == "" || collars.Lift == "" || collars.Saved == "" || collars.Item == "" {
+		return fmt.Errorf("invalid nursery collar salvage")
+	}
 	b := d.Brother
 	if b.Site != "nursery_cradle" || !siteOK(b.Site) || !b.valid() {
 		return fmt.Errorf("missing cradle visit")
@@ -104,7 +114,11 @@ func (f *fieldSession) initNursery(dir string) error {
 				if valid(s) && valid(q.Shortcut) && q.Shortcut.Site == d.Host {
 					continue
 				}
-			case "", "tiles", "escape", "knock":
+			case "escape":
+				if i == 2 && valid(s) && len(s.Choices) == 2 {
+					continue
+				}
+			case "", "tiles", "knock":
 				if valid(s) {
 					continue
 				}
@@ -194,16 +208,64 @@ func (f *fieldSession) nurseryHeat() bool {
 	return f.Lineup[f.Leader] == f.nursery.Home || f.Studies != nil && f.hasProfession(f.nursery.Profession) || f.tradeXP(f.nursery.Profession) > 0
 }
 
+func (f *fieldSession) nurseryBraces() int {
+	d := &f.nursery
+	if f.Marks["nursery_clamps"] > 0 {
+		return len(d.Jets)
+	}
+	held := 0
+	for _, jet := range d.Jets {
+		site := f.place(jet.Site)
+		for i := range f.Progress.Size {
+			if i == f.Leader || f.Progress.HP[i] <= 0 {
+				continue
+			}
+			post, ok := f.posts[f.Lineup[i]]
+			if ok && post.dist(site.point) <= d.Collars.Radius && f.Members[i].dist(post) <= .1 {
+				held++
+				break
+			}
+		}
+	}
+	return held
+}
+
+func (f *fieldSession) nurseryDrain(s nurseryStep, requested string) nurseryStep {
+	d := &f.nursery
+	collars := d.Collars
+	held := f.nurseryBraces()
+	ready := held == len(d.Jets)
+	if f.Marks["nursery_clamps"] == 0 && (requested == collars.Clamps.Site || requested == "" && !ready && f.Marks["nursery_fetch"] > 0) {
+		return collars.Clamps
+	}
+	s.Choices = append([]string(nil), s.Choices...)
+	if ready {
+		s.Mode = "salvage"
+		s.Line += "\n" + collars.Held
+		s.Choices[s.Correct] = collars.Lift
+	} else {
+		s.Line += "\n" + fmt.Sprintf(collars.Status, held)
+		s.Choices = append(s.Choices, collars.Ask)
+	}
+	return s
+}
+
 func (f *fieldSession) nurseryMove(q *nurseryQuest, n int, requested string) (nurseryStep, int) {
 	if f.Marks["accepted:"+q.ID] == 0 {
 		home := f.story(f.nursery.Home)
 		return nurseryStep{Mode: "offer", Site: f.nursery.Host, Task: "Speak with " + home.Resident + " at the " + home.Hall.Name, Line: q.Hook, Choices: []string{"Accept quest"}}, 0
 	}
 	if n == len(q.Steps) {
-		return nurseryStep{Mode: "finish", Site: f.nursery.Host, Task: "Return to " + f.place(f.nursery.Host).Name, Line: q.Finish, Choices: []string{"Complete quest"}}, 0
+		line := q.Finish
+		if f.nurserySalvaged(q) {
+			line += " " + f.nursery.Collars.Saved
+		}
+		return nurseryStep{Mode: "finish", Site: f.nursery.Host, Task: "Return to " + f.place(f.nursery.Host).Name, Line: line, Choices: []string{"Complete quest"}}, 0
 	}
 	s := q.Steps[n]
 	switch s.Mode {
+	case "escape":
+		return f.nurseryDrain(s, requested), 0
 	case "tap", "sample":
 		for i, shell := range f.nursery.Shells {
 			if requested != "" && requested != shell.Site {
@@ -282,7 +344,14 @@ func (f *fieldSession) visitNursery(site fieldSite) {
 	f.events = append(f.events, fieldEvent{Kind: "council", Target: site.ID})
 }
 
+func (f *fieldSession) nurserySalvaged(q *nurseryQuest) bool {
+	return q.ID == f.nursery.Quests[2].ID && f.Marks["nursery_collars"] > 0
+}
+
 func (f *fieldSession) nurseryReward(q *nurseryQuest) string {
+	if f.nurserySalvaged(q) {
+		return f.material(f.nursery.Collars.Item).Name + " ×1 · " + q.Reward
+	}
 	if q.Item == "" {
 		return q.Reward
 	}
@@ -367,6 +436,14 @@ func (f *fieldSession) nurseryReply(c *councilCard, action string) {
 		return
 	}
 	s, i := f.nurseryMove(q, n, f.detourHost)
+	if s.Mode == "escape" && chosen == len(s.Choices)-1 {
+		f.detourHost = ""
+		if f.Marks["nursery_fetch"] == 0 {
+			f.questItem("nursery_fetch", 1)
+		}
+		f.Progress.Message = f.nursery.Collars.Clamps.Task
+		return
+	}
 	if chosen != s.Correct || s.Mode == "sample" && f.nurseryTone(i) != 0 {
 		f.questItem("retry:"+s.Site, 1)
 		f.Progress.Message = s.Hint
@@ -381,7 +458,15 @@ func (f *fieldSession) nurseryReply(c *councilCard, action string) {
 		return
 	case "offer":
 		f.questItem("accepted:"+q.ID, 1)
+	case "clamps":
+		f.questItem("nursery_clamps", 1)
+		next, _ := f.nurseryMove(q, n, "")
+		f.Progress.Message = next.Task
+		return
 	case "finish":
+		if f.nurserySalvaged(q) {
+			f.give(f.nursery.Collars.Item, 1)
+		}
 		if q.Item != "" {
 			f.give(q.Item, q.Quantity)
 		}
@@ -413,7 +498,10 @@ func (f *fieldSession) nurseryReply(c *councilCard, action string) {
 				f.Progress.Message = next.Task
 				return
 			}
-		case "escape":
+		case "escape", "salvage":
+			if s.Mode == "salvage" {
+				f.questItem("nursery_collars", 1)
+			}
 			f.questItem("nursery_escape", 1)
 		case "knock":
 			f.questItem("nursery_knock_back", 1)
@@ -451,6 +539,9 @@ func (f *fieldSession) nurseryRow(q *nurseryQuest, n int) journalEntry {
 	row.Description = q.Goal
 	if row.Offer {
 		row.Description = q.Hook + "\n" + q.Goal
+	}
+	if q.ID == f.nursery.Quests[2].ID && !row.Ready && f.Marks["nursery_escape"] == 0 {
+		row.Description += "\n" + f.nursery.Collars.Lead
 	}
 	if s.Mode == "tap" || s.Mode == "sample" {
 		row.Description += f.nurseryNotes()
