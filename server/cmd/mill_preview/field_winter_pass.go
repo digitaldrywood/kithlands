@@ -35,6 +35,7 @@ type freightRoute struct {
 	}
 	Fitting                                  freightFitting
 	Guardian, Danger, Retreat, Saved, Rebate string
+	FittingLead                              string
 	Jobs                                     []riverJob
 	Stock                                    []freightStock
 }
@@ -55,7 +56,7 @@ func (f *fieldSession) initFreight(dir string) error {
 	if err = json.Unmarshal(b, d); err != nil {
 		return err
 	}
-	if len(d.Jobs) != 3 || len(d.Stock) != 2 || d.Danger == "" || d.Retreat == "" || d.Saved == "" || d.Rebate == "" {
+	if len(d.Jobs) != 3 || len(d.Stock) != 2 || d.Danger == "" || d.Retreat == "" || d.Saved == "" || d.Rebate == "" || d.FittingLead == "" {
 		return fmt.Errorf("missing winter freight")
 	}
 	for i, id := range []string{passKit, passCart, passBill} {
@@ -228,6 +229,15 @@ func (f *fieldSession) freightBook(book []questDef) []questDef {
 			if q.ID == passCart {
 				q.NPC = d.Jobs[2].Quest.NPC
 			}
+			if q.ID == passBill {
+				if f.done(q.ID) {
+					q.Coda = d.FittingLead
+				} else {
+					hero := f.hero(f.Lineup[f.Leader])
+					piece := f.classPiece(hero, d.Fitting.Slot)
+					q.Benefit = fmt.Sprintf("Buy %s %s for %dg at the %s.", d.Fitting.Name, piece.Name, f.coatPrice(), f.place(j.Steps[1].Site).Name)
+				}
+			}
 			q.To, q.Objective = q.NPC, q.ReturnNote
 		} else {
 			step := f.freightStep(j, n)
@@ -330,7 +340,8 @@ func (f *fieldSession) freightCard(site fieldSite, c *councilCard, add func(stri
 			c.Quest = strings.TrimSuffix(coats[0].Name, " of the "+coats[0].Affix)
 			c.Clue = fmt.Sprintf("%s · %s · %dg. %s", hero.Name, coats[0].ArmorType, f.Gold, d.Fitting.Terms)
 			for _, g := range coats {
-				add(f.coatOffer(g), fmt.Sprintf("%s · %dg · %s", g.Affix, f.coatPrice(), rewardComparison(f.comparison(g, &kit))))
+				add(f.coatOffer(g), fmt.Sprintf("Buy %s coat · %dg", g.Affix, f.coatPrice()))
+				c.Replies[len(c.Replies)-1].Preview = rewardComparison(f.comparison(g, &kit))
 			}
 		}
 		return c

@@ -693,3 +693,61 @@ func TestPilotFreightJoint(t *testing.T) {
 		})
 	}
 }
+
+func TestFreightFittingLead(t *testing.T) {
+	for _, elite := range []bool{false, true} {
+		f := fresh(t)
+		f.openSchool()
+		d := &f.secondToll.freight
+		j := d.Jobs[2]
+		q := j.Quest
+		desk := f.place(j.Steps[1].Site)
+		f.awardXP(f.rules.Levels[q.Level-1] - f.Progress.XP)
+		f.rest(&f.Progress)
+		f.questItem("done:"+passCart, 1)
+		f.questItem("accepted:"+passBill, 1)
+		f.questItem(q.Event, q.Goal)
+		choice, price := 1, d.Fitting.Price
+		if elite {
+			f.questItem("done:"+passKit, 1)
+			choice, price = 2, price-1
+		}
+		f.questItem(passCounter, choice)
+		f.warp(f.place(q.NPC).point)
+		use(t, f, q.NPC)
+		card := f.conversation()
+		hero := f.hero("alden")
+		base := f.classPiece(hero, d.Fitting.Slot)
+		expect := fmt.Sprintf("Buy %s %s for %dg at the %s.", d.Fitting.Name, base.Name, price, desk.Name)
+		if card == nil || card.Errand == nil || card.Errand.Item != expect {
+			t.Fatalf("missing %q on ready card %+v", expect, card)
+		}
+		pulse(f, fieldCommand{Action: "reply:complete:" + q.ID})
+		if f.PaidQuests[q.ID].Loot != expect {
+			t.Fatal("missing quote on receipt", f.PaidQuests[q.ID])
+		}
+		f = reloadOrders(t, f)
+		complete := false
+		for _, job := range f.freightBook(nil) {
+			if job.ID == q.ID && job.Coda == d.FittingLead {
+				complete = true
+			}
+		}
+		if !complete {
+			t.Fatal("lost desk directions")
+		}
+		f.warp(desk.point)
+		use(t, f, desk.ID)
+		card = f.tollCard()
+		if card == nil || len(card.Replies) != 4 {
+			t.Fatal("missing counter", card)
+		}
+		kit := f.rewardLoadout(hero)
+		for i, g := range f.freightCoats() {
+			offer := card.Replies[2+i]
+			if offer.Label != fmt.Sprintf("Buy %s coat · %dg", g.Affix, price) || offer.Preview != rewardComparison(f.comparison(g, &kit)) {
+				t.Fatal("missing comparison", offer)
+			}
+		}
+	}
+}

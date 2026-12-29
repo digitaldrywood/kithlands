@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Saltglass · find the coat after customs
+
+Tavra quotes the fitted coat and the current price at turn-in. The journal preserves the lead. Inspected the [quest reward and freight desk](proofs/expedition-fitting-weEp0mvK/coat.webp) in the browser with an earned hunter. Both coats displayed the Pinewatch two-piece bonus, differences in armor, haste, ward and mana, and the 39 gold price. TestFreightFittingLead passed on both supplier routes with standard and discounted prices. Joint freight, pump orders and receipt tests passed.
+
 ## December 29 · CL08.3 · keep the Skald’s second beat playable
 
 The first earned trio run failed when basic attacks killed the target during Quickstep’s cooldown. The company now pauses basic attacks against that target while awaiting the answering beat. TestSkaldHold covers manual actions, expiry, death, advancing and answering. Earned Fenn completed TestEarnedSong solo in 84.3 simulated seconds at a 53% health floor and with Auto in 57.5 at 85%. Inspected [opening, crossing and answering cues](proofs/expedition-song-dJ6UdmWO/beat.webp), including separate labels for beat and stun timers. Godot script checks, TestMasterDrillTrio and the staged Skald tests passed. Private level 20 only.

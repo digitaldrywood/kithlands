@@ -5,6 +5,7 @@
   ],
   "joint":{"offer":"West · both guards + sample","task":"Clear the west sacks of both beasts. Spread or interrupt the bat.","line":"We strapped the cold box to the seed cart. Now the bat’s diving at the wolf. Drive them off and the crew without a stall will give you a sample. Return to the balance to split the loads.","split":"Separate the loads · growers only · lose sample","perch":{"x":-11,"z":465}},
   "fitting":{"slot":"body","name":"Quayguard","quality":1,"price":39,"finishes":["Fox","Heron"],"haste":"Fox","terms":"One coat per hero."},
+  "fittingLead":"The Saltglass freight desk on the south pier sells supplies and one Quayguard coat per hero. Change leaders to fit a companion.",
   "sites":[
     {"id":"pass_packer","kind":"npc","prop":"npc","wild":true,"race":"brin","name":"Ive, freight packer","x":-6,"z":410},
     {"id":"pass_factor","kind":"npc","prop":"npc","wild":true,"delta":true,"race":"oren","name":"Tavra, quay factor","x":-4,"z":485},
