@@ -130,3 +130,89 @@ func pilotShelfHaven(p *pilgrimage, dir string, side int) {
 	}
 	c.t.Logf("Haven %d %.1fs XP %d", side, c.f.Elapsed-start, c.f.Progress.XP-xp)
 }
+
+func TestReserveHaven(t *testing.T) {
+	root := os.Getenv("KITHLANDS_RESERVE_DIR")
+	if root == "" {
+		t.Skip("set KITHLANDS_RESERVE_DIR to the trio183.json directory")
+	}
+	dir := trialBandDir(t)
+	base, hold := reservePilot(t, filepath.Join(root, "trio183.json"), dir)
+	if base.f.Progress.Size != 3 || !base.f.done("salt_wages") || base.f.done("shoal_writ") {
+		t.Fatal("expected post-Mint trio")
+	}
+	pilotShoals(base, dir, 1)
+	pilotLightship(base, dir, 1)
+	trialCheckpoint(base, dir)
+	reserveGear(base, hold)
+	if base.v.Level != 20 || base.wipes != 0 {
+		base.fail("lost pilot before the Shelf")
+	}
+	ledger, err := os.ReadFile(filepath.Join(filepath.Dir(base.path), "reserve.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for side, name := range []string{"harbor", "cove"} {
+		t.Run(name, func(t *testing.T) {
+			g := testGame(t)
+			g.chooseFounder = true
+			f, err := g.newField(dir, base.path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100, budget: &journeyBudget{}}
+			p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "ferry.json"), trialDir: dir}
+			start, xp := f.Elapsed, f.Progress.XP
+			mintGuide(p, "shelf_parallax", "salt_out", false)
+			p.route("salt_out")
+			pilotShelf(p, dir, side)
+			pierChoice(c, shelfSail, ":cross")
+			trialCheckpoint(p, dir)
+			pilotShelfBell(p, dir, side)
+			pilotShelfHaven(p, dir, side)
+			trialCheckpoint(p, dir)
+			reserveGear(p, hold)
+			if c.wipes != 0 || c.f.done(kiteQuest) || !c.f.done(shelfHaven) || c.f.Marks[shelfKey] != side+1 || c.f.Marks[shelfNight] != side+1 {
+				c.fail("lost earned ferry")
+			}
+			balance, err := c.f.trialXPBalance(ledger)
+			if err != nil || balance.Company.Held != hold.Company || balance.Company.Earned != c.f.Progress.XP+hold.Company {
+				c.fail("lost earned reserve")
+			}
+			t.Logf("Earned %s %.1fs XP %d to %d lifetime %d kills %d downs %d", name, c.f.Elapsed-start, xp, c.f.Progress.XP, balance.Company.Earned, c.kills, c.downs)
+			measureHaven(p, dir, shelfPrefix+name)
+		})
+	}
+}
+
+func measureHaven(p *pilgrimage, dir, end string) {
+	c := p.campaign
+	c.t.Helper()
+	if !c.f.near(c.f.place(havenBerth)) {
+		c.fail("not at berth")
+	}
+	xp, gold, paid := c.f.Progress.XP, c.f.Gold, c.f.PaidQuests[shelfHaven]
+	start := c.f.Elapsed
+	c.visit(end)
+	walk := c.f.Elapsed - start
+	if !c.f.near(c.f.place(end)) {
+		c.fail("missed foot crossing")
+	}
+	pierChoice(c, end, ":ferry")
+	trialCheckpoint(p, dir)
+	start = c.f.Elapsed
+	pierChoice(c, havenBerth, ":ferry")
+	sail := c.f.Elapsed - start
+	trialCheckpoint(p, dir)
+	if !c.f.near(c.f.place(end)) || walk <= sail {
+		c.fail("missed ferry shortcut")
+	}
+	pierChoice(c, end, ":ferry")
+	c.visit("shelf_ena")
+	c.turn("reply:complete:" + shelfHaven)
+	trialCheckpoint(p, dir)
+	if c.f.Progress.XP != xp || c.f.Gold != gold || c.f.PaidQuests[shelfHaven] != paid || c.f.Marks["done:"+shelfHaven] != 1 {
+		c.fail("repeat fare")
+	}
+	c.t.Logf("%s walk %.1fs sail %.1fs saved %.1fs", end, walk, sail, walk-sail)
+}
