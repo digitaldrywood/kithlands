@@ -502,7 +502,7 @@ func TestSecondaryProgression(t *testing.T) {
 					skill := f.secondarySkill(name)
 					var best fieldRecipe
 					for _, r := range f.economy.Recipes {
-						if r.Profession != name || f.material(r.Output).Use == "" || r.Level <= best.Level || secondaryRequirement(r.Level) > skill {
+						if r.Profession != name || f.material(r.Output).Use == "" || r.Level <= best.Level || secondaryRequirement(r.Level) > skill || !f.knowsPattern(r) {
 							continue
 						}
 						best = r

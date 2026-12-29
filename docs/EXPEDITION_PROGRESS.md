@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Secondary progression · choose a learned practice recipe
+
+The full run found another Watchman’s pie assumption. The Cooking practice path now picks the highest usable recipe the character knows. Cooking and First Aid reached every training cap without granting a teacher quest. TestSecondaryProgression, TestSecondaryCast, TestCouncilHallRoutes, TestFormationAtRegionalHosts and TestFieldTradeAtMastery passed together. This addresses the four failures observed so far in the earlier full run.
+
 ## December 29 · Regional residents · restore thirteen missing quest NPCs
 
 A native profile stopped thirteen times in region.gd because the renderer treated shared region residents as homeland residents. Route those characters through the same placement code as trade hosts. The same browser save showed [Iva missing, restored and in conversation](proofs/expedition-sawyer-qz4LIgXB/iva.webp). FIELD_PROFILE=1 FIELD_BENCHMARK=1 scripts/expedition.command mac --minimized --quit-after 2400 completed without script errors on Metal at 1280×720. Fenn averaged 120 FPS over 386 frames and Rook 109.9 over 353. The first frame took 8.8 seconds and both transitions exceeded one second. These were short offscreen samples.
