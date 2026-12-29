@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Press Yard · Cairn’s charge
+
+After two heroes threaten Inktooth, a free Cairn can charge the position of the highest threat when Inktooth falls. The player can taunt before the kill, interrupt or [order Spread and click the escape arrow](proofs/expedition-cairn-MrFUIOPK/evade.webp). In the headless browser the party cleared the charge and Cairn was stunned. The level 14 earned replay hit 25% minimum HP with unmanaged companions, 74% with the dodge, 76% with the taunt and 82% with Daze. The solo challenge still wiped and the relief route remains open. TestPressCharge, TestEarnedPressCharge, TestSoundWatch, the Spread checks and the headless reticle suite passed. The routine single-hit test still suppresses the arrow.
+
 ## December 29 · Crafting · compare before spending
 
 The [level 15 leggings preview](proofs/expedition-forgequote-04NsJqZn/replacement.webp) shows the wearer, next item quality, actual stat changes and the crystal and iron cost above the base recipe. The Mint return replay confirmed no stat change on crafting. TestReplacementPreview compared three previews against the actual roll with two wearers and verified no changes to the seed, serial or opening rolls. The browser also showed a mixed haste, mana recovery and ward tradeoff for the sword. Recipes with no improvement remain available without being suggested as an upgrade.

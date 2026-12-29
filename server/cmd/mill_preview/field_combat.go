@@ -706,6 +706,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	if wasChasing {
 		f.markPatrolPartner(e)
 	}
+	if e.ID == pressScribe {
+		f.pressCharge(e)
+	}
 	e.Status = "Defeated"
 	e.Respawn = spec.Respawn
 	e.Chasing = false
@@ -946,7 +949,7 @@ func (f *fieldSession) basicSpec(e fieldEnemy) foeSpec {
 // Resolve its current phases for both the combat clock and warnings.
 func (f *fieldSession) combatSpec(e fieldEnemy) foeSpec {
 	spec := f.basicSpec(e)
-	f.soundSpec(e.ID, &spec)
+	f.soundSpec(e, &spec)
 	f.sowSpec(e.ID, &spec)
 	f.mintSpec(e.ID, &spec)
 	f.lightshipSpec(e.ID, &spec)

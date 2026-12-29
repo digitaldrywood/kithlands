@@ -690,6 +690,18 @@ func _draw_exit(foot: Vector2, end: Vector2, r: float) -> void:
 		draw_polyline(arrow, Color("85ffed"), stroke, true)
 
 
+static func _needs_escape(info: Dictionary, age: float) -> bool:
+	var slot := 1 << int(info.leader)
+	var exposed := false
+	for enemy in info.get("enemies", []):
+		if enemy.get("remaining", 0.) <= age or not (int(enemy.get("impact_slots", 0)) & slot):
+			continue
+		if exposed or enemy.get("opener_travel", 0.) > 0.:
+			return true
+		exposed = true
+	return false
+
+
 static func exposure_marks(scene, area: Rect2, reserved: Array[Rect2]) -> Array[Dictionary]:
 	var marks: Array[Dictionary] = []
 	var overlay = scene.hud
@@ -721,7 +733,7 @@ static func exposure_marks(scene, area: Rect2, reserved: Array[Rect2]) -> Array[
 			var staggered := int(member.get("impact_total", 0)) > int(member.get("impact_damage", 0))
 			if (
 				starter or prominent or staggered or member.get("impact_lethal") or member.get("chain_lethal")
-				or preload("res://battle_focus.gd").leader_circles(overlay.info, overlay.age) > 1
+				or _needs_escape(overlay.info, overlay.age)
 			):
 				tip = _exit_tip(scene, foot, member.dodge_exit, reach)
 				if tip.is_finite():

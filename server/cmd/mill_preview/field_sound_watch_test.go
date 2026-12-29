@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -263,4 +264,131 @@ func TestPressReplacesWatchBelt(t *testing.T) {
 		return
 	}
 	t.Fatal("missing watch shift")
+}
+
+func TestPressCharge(t *testing.T) {
+	for _, mode := range []string{"stacked", "evade", "spread", "daze", "taunt", "single", "busy", "rooted", "solo"} {
+		t.Run(mode, func(t *testing.T) {
+			f := pressFixture(t, mode != "solo").f
+			i, hound := f.liveFoe(pressHound)
+			ink := f.foe(pressScribe)
+			if hound == nil || ink == nil {
+				t.Fatal("missing press watch")
+			}
+			start := hound.point
+			mark := start.add(point{X: 4})
+			f.warp(mark)
+			f.Members = [3]point{mark, mark, mark}
+			f.Target = hound.ID
+			hound.Chasing, ink.Chasing, ink.HP = true, true, 1
+			if mode != "single" && mode != "solo" {
+				ink.Threat[striker] = 10
+			}
+			d := &f.secondToll.sound.Press
+			s := d.Charge
+			switch mode {
+			case "daze":
+				ink.Threat[striker] = 500
+				mark = mark.add(point{Z: 1})
+				f.Members[striker] = mark
+			case "taunt":
+				f.cast("guard")
+				if f.tauntLeft(hound) <= 0 {
+					t.Fatal("guard missed")
+				}
+			case "busy":
+				f.markLevy(hound, d.Hound[0], tank)
+			case "rooted":
+				hound.Bind = 1
+			}
+			f.hit(ink, tank, 75, "attack")
+			if ink.HP > 0 {
+				t.Fatal("Inktooth survived")
+			}
+			switch mode {
+			case "taunt", "single", "solo", "busy", "rooted":
+				if hound.Cast == s.Name || mode == "busy" && hound.Cast != d.Hound[0].Name {
+					t.Fatal("unexpected retaliation", hound.Cast)
+				}
+				return
+			}
+			if hound.Cast != s.Name || hound.Remaining != s.Windup || (point{hound.AOEX, hound.AOEZ}) != mark {
+				t.Fatal("missing charge", hound.Cast, hound.Remaining)
+			}
+			if mode == "daze" {
+				f.cast("interrupt")
+				if liveBlast(hound) || hound.Stun <= 0 {
+					t.Fatal("Daze did not stop the charge")
+				}
+				return
+			}
+			f = reloadOrders(t, f)
+			hound = &f.Foes[i]
+			if mode == "spread" {
+				f.orderFormation("spread")
+			} else if mode == "evade" {
+				for j := range f.Progress.Size {
+					f.Members[j] = mark.add(point{Z: s.Radius + 1})
+				}
+			}
+			v := f.frame(false)
+			if !liveBlast(hound) || v.Enemies[i].CastWarning == "" || v.Enemies[i].OpenerTravel != s.Travel {
+				t.Fatal("lost warning on reload", hound.Cast, v.Enemies[i].CastWarning)
+			}
+			before := f.Progress.HP
+			for liveBlast(hound) {
+				if mode == "spread" {
+					f.move(combatStep)
+				}
+				f.advanceFoe(i, combatStep)
+			}
+			if hound.dist(mark) >= start.dist(mark) || f.currentPatrol(i).Opener != nil {
+				t.Fatal("charge did not settle", hound.point)
+			}
+			for j := range f.Progress.Size {
+				damage := before[j] - f.Progress.HP[j]
+				switch mode {
+				case "stacked":
+					if damage <= 0 || damage != v.Party[j].ImpactDamage {
+						t.Fatal("wrong forecast", j, damage, v.Party[j].ImpactDamage)
+					}
+				case "evade":
+					if damage != 0 || hound.Stun <= 0 {
+						t.Fatal("missed lunge should stun Cairn", damage, hound.Stun)
+					}
+				case "spread":
+					if (damage > 0) != (j == tank) {
+						t.Fatal("only the stationary leader should take damage", j, damage)
+					}
+				}
+			}
+		})
+	}
+}
+
+func TestEarnedPressCharge(t *testing.T) {
+	path := os.Getenv("KITHLANDS_PRESS_CHARGE")
+	if path == "" {
+		t.Skip("set KITHLANDS_PRESS_CHARGE to a trio save as Cairn starts his charge")
+	}
+	g := testGame(t)
+	g.chooseFounder = true
+	f, err := g.newField(fieldShared, restSaveCopy(t, path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := f.step(fieldCommand{Init: true}, time.Unix(1, 0))
+	h := f.foe(pressHound)
+	if h == nil || h.Cast != f.secondToll.sound.Press.Charge.Name || f.impactCount(point{h.AOEX, h.AOEZ}, h.Radius) != 1 {
+		t.Fatal("expected the charge to mark one hero")
+	}
+	exit := v.Party[f.Leader].DodgeExit
+	if exit == nil {
+		t.Fatal("missing safe exit")
+	}
+	pulse(f, fieldCommand{Formation: "spread", Go: true, point: *exit})
+	waitFor(t, f, func() bool { return !liveBlast(h) })
+	if h.Stun <= 0 {
+		t.Fatal("failed to lure Cairn off the party", f.Members, h.Cast, h.Stun)
+	}
 }

@@ -15,6 +15,7 @@ const (
 
 type pressWatch struct {
 	Bait   huntBait
+	Charge storyStrike
 	Slot   string
 	Relief struct {
 		Food, Take, Thanks string
@@ -64,13 +65,17 @@ func (f *fieldSession) checkPress() error {
 			}
 		}
 	}
+	s := &d.Charge
+	if s.Name == "" || s.Warning == "" || s.Reach < foeMeleeReach || s.Reach > pursuitRange || s.Travel <= 0 || s.Windup <= s.Travel || s.Radius <= 0 || s.Recovery <= 0 || s.CrowdPower <= 0 || s.CrowdPower > f.rules.Tempest.Overlap || s.Impact < 0 {
+		return fmt.Errorf("invalid press charge")
+	}
 	group := ""
 	for i, id := range []string{pressScribe, pressHound} {
 		phases := d.Scribe
 		if i == 1 {
 			phases = d.Hound
 		}
-		if len(phases) != 1 || phases[0].Threshold != 100 || phases[0].Frequency <= 0 || phases[0].Windup <= 0 || phases[0].Interval <= 0 || phases[0].Radius <= 0 || phases[0].Levy.Warning == "" || phases[0].Name == "" {
+		if len(phases) != 1 || phases[0].Threshold != 100 || phases[0].Frequency <= 0 || phases[0].Windup <= 0 || phases[0].Interval <= 0 || phases[0].Radius <= 0 || phases[0].Levy.Warning == "" || phases[0].Name == "" || phases[0].Name == s.Name {
 			return fmt.Errorf("missing press attack %s", id)
 		}
 		n := slices.IndexFunc(f.world.Patrols, func(p patrol) bool { return p.ID == id })
@@ -84,6 +89,31 @@ func (f *fieldSession) checkPress() error {
 		group = p.Group
 	}
 	return nil
+}
+
+func (f *fieldSession) pressCharge(scribe *foeState) {
+	hound := f.foe(pressHound)
+	if hound == nil || !hound.Chasing || hound.Remaining > 0 || hound.Stun > 0 || hound.Bind > 0 || f.tauntLeft(hound) > 0 {
+		return
+	}
+	target, threats := -1, 0
+	for i := range f.Progress.Size {
+		if f.Progress.HP[i] <= 0 || scribe.Threat[i] <= 0 {
+			continue
+		}
+		threats++
+		if target < 0 || scribe.Threat[i] > scribe.Threat[target] {
+			target = i
+		}
+	}
+	if threats < 2 {
+		return
+	}
+	mark := f.Members[target]
+	s := &f.secondToll.sound.Press.Charge
+	if hound.dist(mark) <= s.Reach && f.mesh.clear(hound.point, mark) {
+		f.markCast(hound, s.Name, s.Windup, s.Radius, mark)
+	}
 }
 
 func (f *fieldSession) pressStep(n int) riverStep {

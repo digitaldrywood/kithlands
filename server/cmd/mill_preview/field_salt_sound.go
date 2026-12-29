@@ -234,9 +234,12 @@ func (f *fieldSession) soundReply(site, verb string) {
 	}
 }
 
-func (f *fieldSession) soundSpec(id string, s *foeSpec) {
-	switch id {
+func (f *fieldSession) soundSpec(e fieldEnemy, s *foeSpec) {
+	switch e.ID {
 	case pressHound:
+		if e.Cast == f.secondToll.sound.Press.Charge.Name {
+			return
+		}
 		s.Phases = f.secondToll.sound.Press.Hound
 		return
 	case pressScribe:

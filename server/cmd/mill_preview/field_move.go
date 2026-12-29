@@ -73,7 +73,7 @@ func (f *fieldSession) orderFormation(shape string) {
 			if !liveBlast(e) || f.blastPatrol(e).crowdPower(e.Cast) <= 0 {
 				continue
 			}
-			if f.impactCount(point{e.AOEX, e.AOEZ}, e.Radius) > 1 {
+			if e.ID == pressHound || f.impactCount(point{e.AOEX, e.AOEZ}, e.Radius) > 1 {
 				f.Cooldowns["spread"] = max(f.Cooldowns["spread"], e.Remaining)
 			}
 		}
@@ -957,6 +957,9 @@ func (f *fieldSession) approachTarget() {
 
 func (f *fieldSession) currentPatrol(i int) patrol {
 	p := f.world.Patrols[i]
+	if p.ID == pressHound && f.Foes[i].Cast == f.secondToll.sound.Press.Charge.Name {
+		p.Opener = &f.secondToll.sound.Press.Charge
+	}
 	if p.Opener != nil && p.Opener.MusterVolley != "" && f.Foes[i].Muster != "" {
 		open := *p.Opener
 		open.Warning, open.FollowOnBlock = open.MusterVolley, true
