@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Give Elin a useful second reward
+
+In the solo route the Watch gloves went unworn for 2,845 simulated seconds. Elin now offers a [belt](proofs/expedition-waist-uDlD225q/belt.webp) to a hero who still has usable starter gloves but no wearable belt. Verified the offer and receipt in Chromium. TestWatchRewardAfterGloves covers handoff, reload and fallback. TestPilotJourney and TestPilotVendorRoad passed. The solo pilot equipped the belt within 1.7 seconds and wore it for 2,790.6 seconds. Reaching level 14 took 52m49s across 57 fights with no knockouts, down from 53m41s. That is simulated time and the pace is still too fast. The ferry and Belfry failures from the ongoing older regression run both passed on the integrated build.
+
 ## December 29 · Reuse Vale portraits between nearby arrivals
 
 Loading two residents in one frame took 146 ms near the Old Mill. Hold their shared fitting resources until the last arrival, departure from the Vale or 30 seconds of inactivity. The level 10 browser crossing improved from 84/158 to 57/94 ms at p95/peak. Twelve return loops held at 503 nodes. Headless field stream checks passed including 40,224 bridge samples. The integrated browser build passed saved arrival and reload after restoring the web export’s civic scene substitution. I checked the residents in the square. Hitches remain above a 60 fps frame budget.

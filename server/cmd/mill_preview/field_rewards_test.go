@@ -175,6 +175,40 @@ func TestErrandGearAcrossCareers(t *testing.T) {
 	}
 }
 
+func TestWatchRewardAfterGloves(t *testing.T) {
+	f := fresh(t)
+	h := f.hero("alden")
+	d := f.story(h.ID)
+	if f.questPiece("watch", "").Slot != "hands" {
+		t.Fatal("lost ordinary gloves")
+	}
+	for _, prize := range d.Detour.Rewards {
+		if prize.Slot == "hands" {
+			f.storeGear(f.errandGear(d, h, prize))
+		}
+	}
+	expect := func(slot string) {
+		t.Helper()
+		piece := f.questPiece("watch", "")
+		if piece.Slot != slot || !strings.HasPrefix(f.questGearLabel("watch", 1), f.slotLabel(slot)+" (") {
+			t.Fatal("watch preview", slot, piece.Name, piece.Slot)
+		}
+	}
+	expect("waist")
+	f.commerce("equip:" + errandGearID(h.ID))
+	f = reloadOrders(t, f)
+	expect("waist")
+	f.unlock("rook")
+	f.Leader = striker
+	expect("hands")
+	f.Leader = tank
+	item := f.questGear("watch", "", 1, 1)
+	if item.Slot != "waist" || f.proficiency(h, item) != "" {
+		t.Fatal("missing usable second slot", item.Name)
+	}
+	expect("hands")
+}
+
 func TestQuestRewardSlots(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

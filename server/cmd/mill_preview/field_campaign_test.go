@@ -691,6 +691,7 @@ func (c *campaign) questReply(id, verb string) {
 			continue
 		}
 		gold, xp, items := c.f.Gold, c.f.Progress.XP, len(c.f.Equipment)
+		slot := c.f.rewardSlot(id, c.f.hero(c.f.Lineup[c.f.Leader]))
 		c.turn("reply:" + reply.ID)
 		if verb == "complete" && c.f.done(id) {
 			paid := c.v.Council
@@ -701,7 +702,6 @@ func (c *campaign) questReply(id, verb string) {
 			if !ok || receipt.Gold != card.Errand.Gold || receipt.XP != card.Errand.XP || c.f.Gold-gold != receipt.Gold || c.f.Progress.XP-xp != receipt.XP {
 				c.fail(fmt.Sprintf("%s promised %d gold and %d XP, recorded %d and %d, received %d and %d", id, card.Errand.Gold, card.Errand.XP, receipt.Gold, receipt.XP, c.f.Gold-gold, c.f.Progress.XP-xp))
 			}
-			slot := c.f.economy.Drops.QuestSlots[id]
 			if slices.ContainsFunc(c.f.openBook(), func(q questDef) bool {
 				return q.ID == id && q.LegacyQuality > 0 && c.f.questQuality(q) == 0
 			}) {

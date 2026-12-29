@@ -144,6 +144,11 @@ func (f *fieldSession) checkQuestRewards() error {
 	for _, slot := range f.economy.GearSlots {
 		valid[slot.ID] = true
 	}
+	for id, alternate := range f.economy.Drops.StarterRewardAlternatives {
+		if !expected[id] || !valid[alternate] || alternate == slots[id] {
+			return fmt.Errorf("invalid starter reward alternative for %s", id)
+		}
+	}
 	for _, d := range f.storyDefs {
 		if f.material(d.Council.Supply).ID == "" || f.residentCookingTip(d.Council) == "" {
 			return fmt.Errorf("invalid resident cooking reward for %s", d.ID)
@@ -415,9 +420,27 @@ func (f *fieldSession) questQuality(q questDef) int {
 	return q.Quality
 }
 
+func (f *fieldSession) rewardSlot(id string, h fieldHero) string {
+	base := f.economy.Drops.QuestSlots[id]
+	alt := f.economy.Drops.StarterRewardAlternatives[id]
+	if alt == "" {
+		return base
+	}
+	for i, g := range f.Equipment {
+		if g.ID == errandGearID(h.ID) && f.wearablePiece(h, base, f.Equipment[i:i+1]) && !f.wearablePiece(h, alt, f.Equipment) {
+			return alt
+		}
+	}
+	return base
+}
+
 func (f *fieldSession) questGearLabel(id string, quality int) string {
+	target := f.economy.Drops.QuestSlots[id]
+	if f.economy.Drops.StarterRewardAlternatives[id] != "" {
+		target = f.rewardSlot(id, f.hero(f.Lineup[f.Leader]))
+	}
 	for _, slot := range f.economy.GearSlots {
-		if slot.ID == f.economy.Drops.QuestSlots[id] {
+		if slot.ID == target {
 			return slot.Name + " (" + f.economy.Rarities[quality] + ")"
 		}
 	}
@@ -432,7 +455,7 @@ func (f *fieldSession) questPiece(id, companion string) fieldItem {
 	if piece := f.classLessonPrize(id, h); piece.ID != "" {
 		return piece
 	}
-	return f.fittedFor(f.classPiece(h, f.economy.Drops.QuestSlots[id]), h)
+	return f.fittedFor(f.classPiece(h, f.rewardSlot(id, h)), h)
 }
 
 func (f *fieldSession) questGear(id, companion string, quality, level int) fieldItem {
@@ -466,17 +489,18 @@ type cookingCut struct {
 }
 
 type dropRules struct {
-	CookingCuts              map[string]cookingCut `json:"cooking_cuts"`
-	WatchSupplies            []watchSupply         `json:"watch_supplies"`
-	RepeatBoss               repeatBossDrops       `json:"repeat_boss"`
-	CacheRarePercent         int                   `json:"cache_rare_percent"`
-	LessonGearPercent        int                   `json:"lesson_gear_percent"`
-	VaultEpicPercent         int                   `json:"vault_epic_percent"`
-	Starter, Ordinary, Elite corpseOdds
-	QuestSlots               map[string]string `json:"quest_slots"`
-	Opening                  []string
-	OpeningAlternatives      map[string]string `json:"opening_alternatives"`
-	PartyChance              int               `json:"party_chance"`
+	CookingCuts               map[string]cookingCut `json:"cooking_cuts"`
+	WatchSupplies             []watchSupply         `json:"watch_supplies"`
+	RepeatBoss                repeatBossDrops       `json:"repeat_boss"`
+	CacheRarePercent          int                   `json:"cache_rare_percent"`
+	LessonGearPercent         int                   `json:"lesson_gear_percent"`
+	VaultEpicPercent          int                   `json:"vault_epic_percent"`
+	Starter, Ordinary, Elite  corpseOdds
+	QuestSlots                map[string]string `json:"quest_slots"`
+	StarterRewardAlternatives map[string]string `json:"starter_reward_alternatives"`
+	Opening                   []string
+	OpeningAlternatives       map[string]string `json:"opening_alternatives"`
+	PartyChance               int               `json:"party_chance"`
 }
 
 func (f *fieldSession) openingPiece(slot string) fieldItem {

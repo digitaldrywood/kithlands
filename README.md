@@ -178,6 +178,8 @@ For automatic dodging, check **Dodge on** under each companion’s name in **Par
 
 At Starfall Quarry, save an interrupt for the Hoist Rigger’s **Drop ore cart**. An unguarded hit starts a wider rockslide. Move clear of the second warning. After the rescue, close Linn’s window to [watch the cage rise](docs/proofs/expedition-pithead-vbDtfkHN/moving.webp).
 
+Keep your starter gloves if you’ve earned them. If you still have them and lack a belt you can wear, Elin offers a [fitted belt](docs/proofs/expedition-waist-uDlD225q/belt.webp) for the Watch instead of another pair of gloves.
+
 Playing solo at level 4? Ask Tess for **A roof for the crossing** after repairing the awning. Open the map and inspect the Wheelhouse Landing ferry. [Gold dots](docs/proofs/expedition-shore-vbDtfkHN/shore.webp) mark the part you’ve explored. Cross Ravenglass Bridge, turn south along the water and follow the shore past the pier. Wait at the far end for the bat to fly to you. Chasing it inland can bring the wolf into the fight.
 
 Press **P** for the [spellbook](docs/proofs/expedition-grimoire-1JScPbhp/spells.webp). Pick a hero portrait and select a spell to see its effect, cost, cooldown and unlock requirements. **Class tree** follows the signature ability through upgrades and two possible techniques. **Training** shows XP milestones and **Lessons** shows council choices. [Compare all twelve classes](docs/proofs/expedition-spellbook-k9k7nnmK/README.md).
