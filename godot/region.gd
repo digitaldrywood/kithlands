@@ -1363,6 +1363,7 @@ func refresh(data: Dictionary) -> void:
 	_watch_update(data.get("watch_screen", {}))
 	_river_watch.lease(data.get("willowbank", ""))
 	_river_watch.bloom(data.get("honeyhill", ""))
+	_river_watch.passage(data.get("knock_route", ""))
 	_river_watch.warmth(data.get("culvert", ""), int(data.get("vent_mask", 0)))
 	nursery.refresh(data.get("nursery", {}), still_apparatus)
 	cliff_market.refresh(data.get("roost", {}), still_apparatus)

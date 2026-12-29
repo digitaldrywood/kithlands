@@ -79,6 +79,7 @@ This is an example of the resolution required before production. Titles are work
 | Z01.27 bren_share | Level 3 after Grain or Iron | Salvage the abandoned load and challenge the buyer’s bill. Decide where Ottie spends her refund. | 18 XP, 3 gold, workshop exchange or shelter |
 | Z01.28 ember_culvert | Level 3 after the Ashfall nursery wall | Carry kiln sweepings for Nett, open Par’s flue and help Hedd refit the stove. | 18 XP, 3 gold, cooking grate or seed bench |
 | Z01.29 bloom_walk | Level 3 after Lyra’s bees | Teach Dovie to read pollen on her sleeve and decide where the bees will live. | 19 XP, 0 gold, sheltered honey collection or quicker apple harvests |
+| Z01.30 causeway_signal | Level 3 after Tarn’s petition | Answer the night shift on two speaking pipes and help Kilda account for the missing workers. | 22 XP, 0 gold, open a two-way passage to Stagmoor or Lantern Ruins |
 
 **Pilot gate.** First implement only .01–.03. Accept either choice from a clean Alden save and a nonhuman healer, including a solo noncrafter. Log outbound time, time lost, optional fights and reward. Save after finding the die, after choosing a claimant and after first use of the new service. On each reload, exactly one outcome is active, the gate stays open, the other claimant has appropriate dialogue and repeated turn-in gives no second payment. Verify prior Vale saves have a deliberate entry rule. Capture browser and Mac proof before expanding to .04–.08.
 

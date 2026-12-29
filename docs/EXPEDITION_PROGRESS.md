@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Brin · The knock after the bell
+
+After Tarn’s petition, ask Elin about Kilda’s missing night shift. Call down two speaking pipes and use the reply to account for the workers. Your report opens one two-way party passage. The [pipe, choice and lit route](proofs/expedition-pipes-weAzFLbo/pipes.webp) were checked in the browser. I moved the horn clear of the interaction point and hung the lamp out to one side so the bell no longer hides it.
+
+TestKnockReturn followed an unpledged founder and two recruited histories through recovery, payout, reload and both routes. Each took one fight and no downs. TestKnockPassage checked 96 formation, facing and direction combinations plus locked exits and combat. The 363 briefs include this as Z01.30.
+
 ## December 28 · Saltglass · Bow Tax and Chain sweep
 
 A pirate pursuing the party now uses the same target rules as a pirate already in reach. The anchor can mark the high-mana hero or the threat leader according to the rig. For Chain sweep the pirate must close and center the strike on himself. TestSaltSoundPursuit checked both targets and the moving caster. Both hunt outcomes, repeat loot, Steward Levy, regional boss profiles and wild pursuit passed. No damage or level changes.

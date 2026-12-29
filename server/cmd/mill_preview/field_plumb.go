@@ -91,7 +91,18 @@ func (f *fieldSession) plumbPin(id string) bool                   { return f.plu
 func (f *fieldSession) plumbHosts(hosts map[string]string)        { f.plumbJobs().hosts(hosts) }
 func (f *fieldSession) plumbOption(site fieldSite) (option, bool) { return f.plumbJobs().option(site) }
 func (f *fieldSession) visitPlumb(site fieldSite)                 { f.plumbJobs().visit(site) }
-func (f *fieldSession) plumbCard() *councilCard                   { return f.plumbJobs().card() }
+func (f *fieldSession) plumbCard() *councilCard {
+	c := f.plumbJobs().card()
+	if c != nil && f.detourHost == f.plumb.Host && f.done("plumb_brace") {
+		d := &f.secondToll.pier.knock
+		c.Question = d.Lead
+		if f.done(d.Quest.ID) {
+			plan := d.Plans[f.knockPlan()]
+			c.Quest, c.Question, c.Clue = d.Quest.Name, plan.News, plan.Coda
+		}
+	}
+	return c
+}
 func (f *fieldSession) plumbReply(c *councilCard, action string) {
 	f.plumbJobs().reply(c, action, f.advancePlumb)
 }
@@ -227,7 +238,11 @@ func (f *fieldSession) plumbTask(q *homelandJob, requested string) jobStep {
 			return jobStep{jobPrompt: d.Petition, mode: "petition"}
 		}
 	}
-	return f.jobFinish(q, d.Host)
+	m := f.jobFinish(q, d.Host)
+	if q.ID == "plumb_brace" {
+		m.Line += " " + f.secondToll.pier.knock.Lead
+	}
+	return m
 }
 
 func (f *fieldSession) plumbDetail(row *journalEntry, m jobStep) {

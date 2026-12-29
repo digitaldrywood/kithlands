@@ -62,6 +62,10 @@ At level 7 visit Talla at the hill shrine. Survey the channel to reopen the lift
 
 Finish Grain or Iron in Kingfisher Weir. Click a signal ring once or use F nearby. Moving cancels a wait. At level 3 ask Ruth on Roundroot Lane for The other load. What you saved at the ford decides what Ottie needs on Willowbank. Check Jory’s bill and visit the proposed site before signing. A workshop lets Jory trade flax and iron both ways. A shelter gives your party a place to rest at the split bow.
 
+## Who’s still underground?
+
+Once Brin has helped Tarn, visit Warden Elin at level 3 or later. Read the call on each speaking pipe and tap out the pattern. Listen for an answer before reporting to Kilda. After you turn in the quest, the pipe with the brass lamp connects to Kilda’s end of the Forgotten Causeway. The whole party can travel in either direction.
+
 ## Where should Dovie hang the sleeve?
 
 After Mira helps Lyra, ask Tess about her niece at level 3 or later. Compare the flowers on Honeyhill with the dust on Dovie’s sleeve. A sheltered hive lets you collect the hill’s honey from Dovie. Choose Cider Row instead and newly planted apples ripen 15% sooner. You can check both options before committing.

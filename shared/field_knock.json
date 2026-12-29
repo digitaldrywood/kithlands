@@ -1,0 +1,66 @@
+{
+  "causeway_signal":"vale","areas":[],"blocks":[],"patrols":[],
+  "sites":[
+    {"id":"toll_pier_knock_heath","name":"Stagmoor speaking pipe","kind":"toll","prop":"treasure","x":-34.5,"z":14.7},
+    {"id":"toll_pier_knock_ruin","name":"Lantern speaking pipe","kind":"toll","prop":"treasure","x":-58,"z":32},
+    {"id":"toll_pier_knock_road","name":"Forewoman Kilda","kind":"toll","prop":"npc","model":"Miner","x":-49,"z":47.5}
+  ],
+  "quest":{
+    "id":"causeway_signal","name":"The knock after the bell","npc":"warden","level":3,"xp":22,"icon":"iron",
+    "description":"Elin • A stone came down at the mouth of the Forgotten Causeway. Kilda heard three taps below it. The day crew’s safe, but nobody’s kept a night roll since winter. Get an answer through the speaking pipes.",
+    "benefit":"Open a permanent foot passage from the Forgotten Causeway to Stagmoor or the Lantern Ruins.",
+    "returnNote":"Tell Warden Elin in Hearthvale who answered the pipes."
+  },
+  "levelGate":"Reach level 3 before walking the gallery.",
+  "lead":"Elin at Hearthvale needs someone who can tell a hammer blow from an echo. Ask her at level 3.",
+  "wait":"There’s a noise under the road. The warden at Hearthvale is looking into it.",
+  "taps":["Tap the rim","Strike the bell"],
+  "notes":["tap","bell"],
+  "send":"Listen for an answer",
+  "clear":"Start the call again",
+  "score":"Your call • %s",
+  "silence":"No answer. The old call died away. Try the whole phrase again.",
+  "empty":"Ready to signal. No time limit.",
+  "calls":[
+    {
+      "site":"toll_pier_knock_heath","task":"Call down the Stagmoor pipe just south of Hearthvale.",
+      "line":"A plate reads ‘For anyone still below, tap the copper rim twice, then sound the bell once. Wait for a reply.’",
+      "code":[0,0,1]
+    },
+    {
+      "site":"toll_pier_knock_ruin","task":"Send the reply back through the western pipe in the Lantern Ruins.",
+      "line":"The pipe is warm against your cheek. Send the signal you heard at Stagmoor, then listen.",
+      "code":[]
+    }
+  ],
+  "replies":[
+    {"memory":"The old night roll is scratched into the copper. Someone’s added a little wheel below the last name.","answer":"A bell, a tap, another bell. The last note rings on.","code":[1,0,1]},
+    {"memory":"A wheel with a chipped spoke, just like the mark Ulla showed you. A cartwright’s been below.","answer":"A tap. A bell. Two more taps, close together.","code":[0,1,0,0]},
+    {"memory":"You know that double echo from Splitstone. This pipe opens onto a dry gallery.","answer":"Two bells, then one solid tap. The thin second tap is only the echo.","code":[1,1,0]}
+  ],
+  "roll":{"site":"toll_pier_knock_road","task":"Count the voices with Kilda on the Forgotten Causeway, south of the ruins.","line":"The west pipe opens. ‘Len, cobbler. I’ve got my daughter Willa. Fennick’s on the pump.’ A small voice adds, ‘You forgot Jonn. He’s holding the lantern for his brother.’ How many lamps shall I lower?","choices":["Three lamps","Four lamps","Five lamps"],"correct":1,"retry":"One for each person. Count Willa as well as the three adults."},
+  "freed":"Four lamps come up. Willa’s first words are ‘I told you he was there.’ Kilda takes the book off her belt and hands her the pencil.",
+  "choice":{"site":"toll_pier_knock_road","task":"Choose the public exit with Kilda.","line":"We’ve only got one pump left. I can send the families straight home through Stagmoor, or open the west cut for the night crew at the ruins. Willa says we ought to ask both.","choices":["Hear the families","Hear the night crew"]},
+  "plans":[
+    {
+      "sign":{"site":"toll_pier_knock_road","task":"Open the Stagmoor passage permanently?","line":"Len • My girl walks the long road in the dark with me. From Stagmoor she can see home. This joins the causeway to the pipe just south of Hearthvale. The west cut will stay shut.","choices":["Open the family road","Hear both sides again"]},
+      "ready":"Elin • Willa’s drawn four lamps beside her name. I used to strike a line after the last worker. I’ll leave a space from now on.",
+      "coda":"The family road is open between Kilda and the Stagmoor pipe. Travel either way with your party.",
+      "news":"Len sent me a new pair of soles. Willa’s traced the way home on the left one, in case I ever come down for a visit.",
+      "out":"Walk to Stagmoor","back":"Walk to the Forgotten Causeway",
+      "landing":{"x":-34.5,"z":16}
+    },
+    {
+      "sign":{"site":"toll_pier_knock_road","task":"Open the Lantern passage permanently?","line":"Fennick • A broken pump floods the lower houses. With a way in from the ruins we can be there before the water reaches the stairs. The Stagmoor cut will stay shut.","choices":["Open the night crew’s road","Hear both sides again"]},
+      "ready":"Elin • Jonn came by for his pay. He’s spent a year lighting that pump room and this is the first time anybody’s put his name on a slip.",
+      "coda":"The night crew’s road is open between Kilda and the western Lantern pipe. Travel either way with your party.",
+      "news":"The night crew sent a lamp with four names scratched in the brass. I’m going to read them out before the next shift.",
+      "out":"Walk to the Lantern Ruins","back":"Walk to the Forgotten Causeway",
+      "landing":{"x":-58,"z":33.35}
+    }
+  ],
+  "road":{"x":-49,"z":46.3},
+  "blocked":"Finish the escort or guard duty before using the tunnel.",
+  "sealed":"This entrance stays sealed. The other tunnel is open.",
+  "leave":"Goodbye"
+}

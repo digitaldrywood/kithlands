@@ -11,6 +11,7 @@ var _leases := {}
 var _open_lease := ""
 var _hearth := {}
 var _honey := {}
+var _pipe_lamps := {}
 var _lids: Array[MeshInstance3D] = []
 var _lease_bounds := {}
 var _signs: Array[MeshInstance3D] = []
@@ -31,6 +32,10 @@ func marker(site: Dictionary, wood: Material) -> Node3D:
 	piece.visibility_range_end = 42.
 	var c := Carving.new(site.id)
 	match site.id:
+		"toll_pier_knock_heath", "toll_pier_knock_ruin":
+			piece.position += Vector3(1.48, 0., -.58)
+			piece.material_override = wood
+			_speaking_pipe(c, piece, site.id.get_slice("_", 3))
 		"toll_pier_bloom_dawn", "toll_pier_bloom_dusk":
 			_flowers(c, site.id == "toll_pier_bloom_dawn")
 		"toll_pier_hull_north", "toll_pier_hull_south":
@@ -391,6 +396,50 @@ func marker(site: Dictionary, wood: Material) -> Node3D:
 	if _leases.has(site.id):
 		_lease_bounds[site.id] = bounds[site.id]
 	return piece
+
+
+func _speaking_pipe(c, piece: MeshInstance3D, route: String) -> void:
+	var brass := "d39347"
+	var verdigris := "36736a"
+	var stone := "72685e"
+	c.slab(Vector3.UP * .12, Vector3(1.22, .33, .89), stone)
+	c.slab(Vector3.UP * .34, Vector3(1.04, .16, .76), "ab9579")
+	c.beam(Vector3.UP * .4, Vector3.UP * 1.45, .158, verdigris, .14, 12)
+	for y in [.47, .62, 1.21]:
+		c.beam(Vector3.UP * y, Vector3.UP * (y + .062), .18, brass, .18, 12)
+	var neck := Vector3(0., 1.45, .18)
+	var mouth := Vector3(0., 1.61, .49)
+	var axis := (mouth - neck).normalized()
+	c.beam(Vector3.UP * 1.32, neck, .148, verdigris, .14, 12)
+	c.beam(neck, mouth, .13, brass, .306, 16)
+	c.beam(mouth, mouth + axis * .04, .335, "ffc574", .335, 16)
+	c.beam(mouth + axis * .042, mouth + axis * .048, .276, "352627", .276, 16)
+	c.beam(Vector3(-.41, .44, .1), Vector3(-.23, 1.02, .1), .04, OAK)
+	c.beam(Vector3(-.34, 1.04, .1), Vector3(-.13, .98, .1), .082, METAL)
+	var post := Vector3(.87, .43, .1)
+	c.beam(Vector3(.14, .49, .1), post, .071, verdigris)
+	c.beam(Vector3(.35, .42, .1), post + Vector3.UP * .32, .042, brass)
+	c.beam(post, post + Vector3.UP * .36, .062, METAL)
+	c.slab(post + Vector3.UP * .38, Vector3(.27, .06, .27), brass)
+	var light := Carving.new(route)
+	light.beam(Vector3.ZERO, Vector3.UP * .34, .15, "ffcf68", .15, 8)
+	c.beam(post + Vector3.UP * .75, post + Vector3.UP * .91, .205, verdigris, .04, 8)
+	for side in [-1., 1.]:
+		var rail: Vector3 = post + Vector3.RIGHT * .15 * side
+		c.beam(rail + Vector3.UP * .39, rail + Vector3.UP * .75, .021, brass)
+	var lamp := _fitting(piece, light, post + Vector3.UP * .41)
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color("fff0af")
+	glass.emission_enabled = true
+	glass.emission = Color("ffac42")
+	glass.emission_energy_multiplier = 1.75
+	lamp.material_override = glass
+	_pipe_lamps[route] = lamp
+
+
+func passage(route: String) -> void:
+	for key in _pipe_lamps:
+		_pipe_lamps[key].visible = key == route
 
 
 func _flowers(c, white: bool) -> void:

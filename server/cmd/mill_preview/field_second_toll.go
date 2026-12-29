@@ -307,6 +307,7 @@ func (f *fieldSession) visitToll(site fieldSite) {
 }
 
 func (f *fieldSession) tollFrame(frame *fieldFrame) {
+	frame.KnockRoute = f.knockDisplay()
 	frame.Handline = f.lineView()
 	frame.LampLit = f.done(houseCoal) || f.Marks["lanternhook:"+houseCoal] >= 3
 	if f.done("winter_light") {
