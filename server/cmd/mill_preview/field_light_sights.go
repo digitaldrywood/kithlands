@@ -6,10 +6,27 @@ import (
 	"strings"
 )
 
-const lightPending = "tidal:sights"
+const (
+	lightPending = "tidal:sights"
+	lightGuards  = "tidal:sentries"
+	westMastiff  = "shoal_mastiff"
+	eastSlinger  = "shoal_slinger"
+)
+
+func lightGuardBit(id string) int {
+	switch id {
+	case westMastiff:
+		return 1
+	case eastSlinger:
+		return 2
+	}
+	return 0
+}
 
 type lightSights struct {
 	Pegs                         [4]string
+	Watch, Glare                 [2]string
+	First                        string
 	Lens, Miss, Readings, Adjust [2]string
 	Remaining                    [3]string
 	Pin, Retry, Clear, Finish    string
@@ -22,7 +39,7 @@ type sightView struct {
 }
 
 func (d *lightSights) check(f *fieldSession) error {
-	if slices.Contains(slices.Concat(d.Lens[:], d.Miss[:], d.Readings[:], d.Adjust[:], d.Remaining[:], []string{d.Pin, d.Retry, d.Clear, d.Finish}), "") {
+	if slices.Contains(slices.Concat(d.Watch[:], d.Glare[:], d.Lens[:], d.Miss[:], d.Readings[:], d.Adjust[:], d.Remaining[:], []string{d.First, d.Pin, d.Retry, d.Clear, d.Finish}), "") {
 		return fmt.Errorf("missing drydock sight instructions")
 	}
 	for i, id := range d.Pegs {
@@ -35,6 +52,24 @@ func (d *lightSights) check(f *fieldSession) error {
 			if inner.dist(site.point) < 5 || !f.mesh.clear(site.point, inner.point) {
 				return fmt.Errorf("obstructed sights at %s", id)
 			}
+		}
+	}
+	if len(f.rules.Levels) >= 19 {
+		found := 0
+		for _, p := range f.world.Patrols {
+			bit := lightGuardBit(p.ID)
+			if bit == 0 {
+				continue
+			}
+			side := (bit - 1) * 2
+			inner, outer := f.place(d.Pegs[side]).point, f.place(d.Pegs[side+1]).point
+			if p.Level != 19 || p.Opener == nil || p.FollowUp == nil || !f.mesh.clear(p.point, inner) || !f.mesh.clear(p.point, outer) || p.dist(inner) > f.rules.Foes[p.Kind].Aggro || p.ID == westMastiff && !p.Opener.FollowOnBlock || p.ID == eastSlinger && p.Opener.VolleyBeyond != 2 {
+				return fmt.Errorf("bad glass guard %s", p.ID)
+			}
+			found |= bit
+		}
+		if found != 3 {
+			return fmt.Errorf("missing glass guards")
 		}
 	}
 	return nil
@@ -60,7 +95,14 @@ func (f *fieldSession) sightStep() riverStep {
 		side = 1
 	}
 	lens := f.shoalIndex(lightLens)
-	return riverStep{Site: d.Pegs[2*side+1-lens], Task: d.Remaining[pending-1] + " " + d.Lens[lens]}
+	task := d.Remaining[pending-1]
+	guards := f.Marks[lightGuards]
+	if guards == 3 {
+		task = d.First
+	} else if guards == pending {
+		task = d.Glare[side]
+	}
+	return riverStep{Site: d.Pegs[2*side+1-lens], Task: task + " " + d.Lens[lens]}
 }
 
 func (f *fieldSession) sightCard(site string, c *councilCard, add func(string, string)) bool {
@@ -81,6 +123,11 @@ func (f *fieldSession) sightCard(site string, c *councilCard, add func(string, s
 	side, lens := i/2, f.shoalIndex(lightLens)
 	c.Quest, c.Question = q.Name, d.Remaining[pending-1]
 	switch {
+	case f.Marks[lightGuards]&(1<<side) != 0:
+		c.Clue = d.Watch[side]
+		if pending != 3 {
+			c.Clue = d.Glare[side]
+		}
 	case pending&(1<<side) == 0:
 		c.Clue = d.Clear
 	case i%2 == lens:
@@ -101,8 +148,15 @@ func (f *fieldSession) sightCard(site string, c *councilCard, add func(string, s
 
 func (f *fieldSession) sightReply(site, verb string) {
 	d := &f.secondToll.shoals.Lightship.Sights
-	side := slices.Index(d.Pegs[:], site) / 2
+	i := slices.Index(d.Pegs[:], site)
 	pending := f.Marks[lightPending]
+	if i < 0 || pending > 3 || pending <= 0 || i%2 == f.shoalIndex(lightLens) {
+		return
+	}
+	side := i / 2
+	if pending&(1<<side) == 0 || f.Marks[lightGuards]&(1<<side) != 0 {
+		return
+	}
 	f.dirty = true
 	if verb != fmt.Sprintf("sight:%d:%d", pending, 1-side) {
 		f.Marks["retry:"+site] = 1
@@ -115,6 +169,12 @@ func (f *fieldSession) sightReply(site, verb string) {
 		delete(f.Marks, lightPending)
 		f.Progress.Message = d.Finish
 		return
+	}
+	other := []string{eastSlinger, westMastiff}[side]
+	if f.Marks[lightGuards]&pending != 0 {
+		if j, e := f.liveFoe(other); e != nil {
+			e.Stun = max(e.Stun, f.world.Patrols[j].Opener.Windup)
+		}
 	}
 	f.Marks[lightPending] = pending
 	f.Progress.Message = f.sightStep().Task

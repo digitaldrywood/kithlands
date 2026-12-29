@@ -160,7 +160,9 @@
   {"id":"shoal_liege","name":"Captain Haul","pacePhase":1.2,"x":0,"z":1661,"to_x":1,"to_z":1663,"kind":"goblin","level":20,"bonusHP":2320,"livery":"db7649","opener":{"name":"Anchor falls","warning":"Dodge the anchor or guard. A direct hit snaps the chain.","windup":2.56,"radius":3.24,"reach":7,"impact":14,"recovery":1.7},"followUp":{"name":"Chain snap","warning":"Move away from the anchor before the links tear loose.","windup":2.15,"radius":4.1,"impact":12,"woundOnHit":true}},
   {"id":"shore_mite","name":"Pulp mite","kind":"slime","level":14,"x":-66,"z":658,"to_x":-64,"to_z":659,"wild":true,"bonusHP":169,"livery":"709157","opener":{"name":"Sour wash","warning":"Step out of the wash.","windup":2.46,"radius":3.16,"reach":6.8,"impact":11,"recovery":1.87,"woundOnHit":false}},
   {"id":"shore_hound","name":"Smoke hound","kind":"wolf","level":14,"x":66,"z":684,"to_x":68,"to_z":685,"wild":true,"bonusHP":204,"livery":"b4705e","opener":{"name":"Scalding bite","warning":"Guard or move aside to avoid the bite.","windup":2.46,"radius":3.16,"reach":6.8,"impact":11,"recovery":1.87,"woundOnHit":true}},
-  {"id":"shore_clerk","name":"The tally thief","kind":"goblin","level":14,"x":-66,"z":682,"to_x":-64,"to_z":683,"wild":true,"bonusHP":193,"livery":"a68232","opener":{"name":"Flying rivets","warning":"Leave the spray of rivets.","windup":2.46,"radius":3.16,"reach":6.8,"impact":11,"recovery":1.87,"woundOnHit":false}}
+  {"id":"shore_clerk","name":"The tally thief","kind":"goblin","level":14,"x":-66,"z":682,"to_x":-64,"to_z":683,"wild":true,"bonusHP":193,"livery":"a68232","opener":{"name":"Flying rivets","warning":"Leave the spray of rivets.","windup":2.46,"radius":3.16,"reach":6.8,"impact":11,"recovery":1.87,"woundOnHit":false}},
+  {"id":"shoal_mastiff","name":"Keel mastiff","x":-29,"z":1615,"to_x":-29,"to_z":1617,"kind":"wolf","level":19,"bonusHP":286,"livery":"b85e32","opener":{"name":"Chain lunge","warning":"Sidestep or interrupt. Blocking still swings the chain.","windup":2.4,"radius":3.5,"reach":4.6,"impact":14,"crowdPower":6,"recovery":2.1,"travel":0.45,"landing":1.12,"nextAttack":1.6,"followOnBlock":true},"followUp":{"name":"Trailing chain","warning":"Clear the chain or guard. A hit weakens healing.","windup":2.2,"radius":4.1,"woundOnHit":true,"impact":9}},
+  {"id":"shoal_slinger","name":"Haul’s slinger","x":29,"z":1615,"to_x":29,"to_z":1617,"kind":"goblin","level":19,"bonusHP":292,"livery":"6d95a8","opener":{"name":"Rivet sling","cue":"bolt","warning":"Close to 2 m or interrupt to spare the farthest ally.","windup":2.6,"radius":2.7,"reach":9,"impact":11,"recovery":1.8,"volleyBeyond":2},"followUp":{"name":"Iron hail","cue":"scatter","warning":"Move clear or guard the rear. Spread out.","windup":2.4,"radius":3.8,"impact":9,"crowdPower":6}}
  ],
  "inquiry":{
   "watchEnd":{"x":-65,"z":1543},
@@ -307,7 +309,10 @@
    "pegs":["toll_pier_shoal_westglass","toll_pier_shoal_westouter","toll_pier_shoal_eastglass","toll_pier_shoal_eastouter"],
    "lens":["Narrow beam · Use the outer glasses, farther from the crane.","Broad beam · Use the inner glasses, closer to the crane."],
    "miss":["A crane chain cuts the star in half. Go eight paces farther out from the crane.","The spray catches the broad light and turns the whole glass white. Move eight paces toward the crane."],
-   "pin":"The pins will hold. Aster taps the little brass screws on each shutter. “My father set these from the deck. He sailed straight into the mud. Try the glasses on both arms of the crosswalk.”",
+   "pin":"Haul’s men are on the crosswalk. West, dodge the mastiff’s chain. East, close to 2 m or the slinger fires at the rear. Set one glass to blind the other guard’s opening attack.",
+   "watch":["West · Dodge the mastiff’s chain. Blocking won’t stop it.","East · Close to 2 m or interrupt to protect the rear."],
+   "glare":["West mastiff blinded. No chain lunge.","East slinger blinded. No rivet sling."],
+   "first":"Set either glass to blind the other guard.",
    "remaining":["Set the west shutter from the crosswalk.","Set the east shutter from the crosswalk.","Sight both shutters on the crosswalk north of the keel gate. Either side first."],
    "readings":["West glass · The top point disappears behind the upper rim. The bottom point hangs clear.","East glass · The bottom point disappears under the lower rim. The top point hangs clear."],
    "adjust":["Raise the star one notch","Lower the star one notch"],

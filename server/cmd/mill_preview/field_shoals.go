@@ -1033,6 +1033,9 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		}
 	case i == 15 && n == 2:
 		f.Marks[lightPending] = 3
+		f.Marks[lightGuards] = 3
+		f.revivePatrol(westMastiff)
+		f.revivePatrol(eastSlinger)
 	case i == 14 && n == 2:
 		f.Marks[lightLens] = k + 1
 	case i == 16:

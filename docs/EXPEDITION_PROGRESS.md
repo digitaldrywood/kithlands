@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 29 · What the two crossings cost
+
+The solo courier started at 14 with 4,919 XP and crossed 15 after the first delivery. The trio started at 15 with 5,020 XP. Both completed the continuous route to 20. The automated solo route took 1,183.9 simulated seconds through the level change with 150.7 in combat and the trio took 1,057.8 with 115.4 in combat. Both fought 13 encounters. They earned 389 and 375 gold and spent none. Prepared routes are still short and carry little supply pressure. No measured first-time player duration yet.
+
+## December 29 · Choose which lightship guard to blind
+
+Aster’s crosswalk now pits the west mastiff against the east slinger. Setting the first glass stops the opposite guard’s opening attack. Earned solo and trio tests exercised both orders with active and passive responses. Old saves with shutters already pinned remained peaceful. Inspected both warnings and the blinded guard objective in the browser, then shortened the tracker so the consequence fits. See docs/proofs/expedition-crosswalk-rDOrq85x. The cap remains 15 outside the trial. The next decision depends on both full routes, party controls, recovery costs and first-time play.
+
 ## December 29 · Pack for the pass and choose a cloak
 
 Ive points a solo traveler short of meals to the nearest trader and quotes the price. Olin offers one nettle after delivery and compares a cloak against saving flax for bindings. Inspected both browser conversations in docs/proofs/expedition-packing-PY6PBUtr. All eight focused checks passed, including earned gear, shopping and legacy saves. Two scouted solo crossings survived after a rushed approach pulled a second patrol and wiped. These were automated trials.

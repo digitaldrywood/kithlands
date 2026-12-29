@@ -96,6 +96,9 @@ func (f *fieldSession) lightTurn(k int) bool {
 	return true
 }
 func (f *fieldSession) lightshipDormant(id string) bool {
+	if bit := lightGuardBit(id); bit != 0 {
+		return f.Marks[lightGuards]&f.Marks[lightPending]&bit == 0
+	}
 	return id == lightCaptain && f.Marks[lightActive] == 0
 }
 func (f *fieldSession) prepareLightship() {
@@ -120,6 +123,13 @@ func (f *fieldSession) lightshipSpec(id string, s *foeSpec) {
 	}
 }
 func (f *fieldSession) lightshipDrop(e *foeState, p *lootPile) {
+	if bit := lightGuardBit(e.ID); bit != 0 {
+		f.Marks[lightGuards] &^= bit
+		if f.Marks[lightGuards] == 0 {
+			delete(f.Marks, lightGuards)
+		}
+		return
+	}
 	if f.belayMark(belayFirst) != 0 {
 		f.clearRigGuard(e.ID)
 	}
