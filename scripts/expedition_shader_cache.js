@@ -3,8 +3,9 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
   const maxBytes = 2 * 1024 * 1024;
   const maxStage = 256 * 1024;
   const maxTotal = 48 * 1024 * 1024;
+  const sceneBase = "#version 300 es\n#define DISABLE_REFLECTION_PROBE\n#define USE_RADIANCE_MAP\n#define BASE_PASS\n#define APPLY_TONEMAPPING\n";
   const key = "/kithlands-arrival-shaders";
-  let session, turning, saddle;
+  let session, turning, saddle, portrait;
 
   function spatial(code) {
     return code.startsWith("#version 300 es\n#define DISABLE_REFLECTION_PROBE\n") ||
@@ -24,7 +25,7 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
 
   function firstTurn(sources, total) {
     if (sources.length >= maxPairs) return;
-    const base = "#version 300 es\n#define DISABLE_REFLECTION_PROBE\n#define USE_RADIANCE_MAP\n#define BASE_PASS\n#define APPLY_TONEMAPPING\n";
+    const base = sceneBase;
     const additive = "#version 300 es\n#define DISABLE_LIGHTMAP\n#define DISABLE_LIGHT_DIRECTIONAL\n" +
       "#define DISABLE_LIGHT_OMNI\n#define DISABLE_LIGHT_SPOT\n#define DISABLE_LIGHT_AREA\n" +
       "#define DISABLE_REFLECTION_PROBE\n#define USE_RADIANCE_MAP\n#define SHADOW_MODE_PCF_5\n" +
@@ -118,6 +119,20 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
         code.includes("m_view_coverage(model_matrix") ||
         (code.startsWith("#version 300 es\n#define DISABLE_LIGHTMAP") && code.includes("m_kiln_horn") && !code.includes("m_wing_lag"))));
     }
+    if (s === session) {
+      s.portraits = sources.filter(([left, right]) => {
+        const flags = left.slice(0, 768);
+        return Math.max(left.length, right.length) + portraitLight.length - sceneBase.length + 2 <= maxStage &&
+          left.startsWith(sceneBase) && right.startsWith(sceneBase) &&
+          flags.includes("#define COLOR_USED") && !flags.includes("#define MODE_") &&
+          !flags.includes("#define USE_INSTANCING") && left.includes("m_metallic_texture_channel");
+      }).slice(0, 3);
+    }
+    compile(s, sources);
+  }
+
+  function compile(s, sources) {
+    const gl = s.gl;
     for (const [left, right] of sources) {
       const entry = { program: gl.createProgram(), used: false };
       if (!entry.program) throw Error();
@@ -160,6 +175,7 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
 
   async function start(canvas, engine, pack, seed, origin) {
     if (session || !/^kith-[a-f0-9]{64}$/.test(engine) || !/^kith-[a-f0-9]{64}\.pck$/.test(pack)) return;
+    portrait = null;
     turning = null;
     saddle = null;
     const s = session = {
@@ -182,6 +198,26 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
       if (data.origins && origin && Object.hasOwn(data.origins, origin)) data.pairs = data.origins[origin];
       if (session === s && !s.drawing) restore(s, data);
     } catch {
+      release(s);
+    }
+  }
+
+  const portraitLight = "#version 300 es\n#define DISABLE_LIGHTMAP\n#define DISABLE_LIGHT_SPOT\n#define DISABLE_LIGHT_AREA\n#define DISABLE_REFLECTION_PROBE\n#define DISABLE_FOG\n#define USE_RADIANCE_MAP\n#define SHADOW_MODE_PCF_5\n#define BASE_PASS\n#define USE_ADDITIVE_LIGHTING\n";
+
+  function greet() {
+    const s = portrait;
+    if (!s?.sources || s.gl.isContextLost()) return;
+    const sources = s.sources;
+    s.sources = null;
+    try {
+      compile(s, sources.map(pair => pair.map(code => code.replace(sceneBase, portraitLight))));
+      s.gl.flush();
+      setTimeout(() => {
+        if (s === portrait) portrait = null;
+        release(s);
+      }, 900);
+    } catch {
+      portrait = null;
       release(s);
     }
   }
@@ -211,7 +247,7 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
   }
 
   function take(gl, type, code) {
-    const s = session || (saddle?.pending?.has(code) ? saddle : turning);
+    const s = session || (saddle?.pending?.has(code) ? saddle : portrait?.pending.has(code) ? portrait : turning);
     if (!s || gl.canvas !== s.canvas) return;
     s.drawing = true;
     if (gl !== s.gl || gl.isContextLost()) return;
@@ -294,9 +330,12 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
   function finish(save) {
     const s = session;
     session = null;
-    if (!save) saddle = null;
+    if (!save) saddle = portrait = null;
     if (!s) return;
     if (save && s.gl && s.seed) saddle = { canvas: s.canvas, gl: s.gl, seed: s.seed };
+    if (save && s.portraits?.length) {
+      portrait = { canvas: s.canvas, gl: s.gl, sources: s.portraits, programs: [], pending: new Map() };
+    }
     const reserve = save && retainCamera(s);
     const matched = s.programs.filter((entry) => entry.used).length;
     release(s);
@@ -322,5 +361,5 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     }
   }
 
-  return { start, take, record, capture, finish, ride };
+  return { start, take, record, capture, finish, ride, greet };
 })();

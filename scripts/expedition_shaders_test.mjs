@@ -698,3 +698,42 @@ test("failed preparation and interrupted startup release all unclaimed resources
     assert.equal(gl.live.size, 0);
   }
 });
+
+test("first NPC interaction prepares up to three matching portrait lights without a second download", async () => {
+  const material = "#define COLOR_USED\nvec4 m_metallic_texture_channel;\n";
+  const variants = [instanced, depth, header, header, header, header].map((flag, i) => flag + material + i);
+  const packed = gzipSync(JSON.stringify({
+    blocks: variants.flatMap(code => [code, code + " "]),
+    pairs: variants.map((_, i) => [[i * 2], [i * 2 + 1]]),
+  }));
+  const lit = "#version 300 es\n#define DISABLE_LIGHTMAP\n#define DISABLE_LIGHT_SPOT\n#define DISABLE_LIGHT_AREA\n" +
+    "#define DISABLE_REFLECTION_PROBE\n#define DISABLE_FOG\n#define USE_RADIANCE_MAP\n#define SHADOW_MODE_PCF_5\n" +
+    "#define BASE_PASS\n#define USE_ADDITIVE_LIGHTING\n#define MAX_ROUGHNESS_LOD 7.0\n" + material + "2";
+  for (const mode of ["exact", "expired", "lost", "cancel", "failed"]) {
+    let requests = 0;
+    const { gl, cache, link, deadlines } = startup({ match: async () => null }, async () => {
+      requests++;
+      return new Response(packed);
+    });
+    await cache.start(gl.canvas, engine, pack, "1f".repeat(32), "vale");
+    await cache.finish(mode !== "cancel");
+    assert.equal(gl.links.length, 6);
+    assert.equal(gl.programs.size, 0);
+    if (mode === "lost") gl.isContextLost = () => true;
+    if (mode === "failed") gl.createShader = () => null;
+    cache.greet();
+    cache.greet();
+    assert.equal(requests, 1);
+    if (["cancel", "lost", "failed"].includes(mode)) {
+      assert.equal(gl.programs.size, 0);
+      assert.equal(gl.live.size, 0);
+      continue;
+    }
+    assert.equal(gl.programs.size, 3);
+    if (mode === "exact") assert.equal(link(lit, lit + " "), gl.links[6]);
+    deadlines.forEach(({ run }) => run());
+    assert.equal(gl.programs.size, mode === "exact" ? 1 : 0);
+    assert.equal(gl.live.size, gl.programs.size * 2);
+    assert.notEqual(link(lit, lit + " "), gl.links[6]);
+  }
+});

@@ -570,6 +570,10 @@ func order(id: String) -> void:
 				hud.approach_site(site)
 				return
 		hud.cancel_approach()
+		if site.get("prop") == "npc" and OS.has_feature("web"):
+			var cache = JavaScriptBridge.get_interface("kithlandsShaderCache")
+			if cache and cache.greet:
+				cache.greet()
 		if site.kind != "ferry":
 			atlas.waypoint = atlas.world_point(site)
 	link.enqueue(id)

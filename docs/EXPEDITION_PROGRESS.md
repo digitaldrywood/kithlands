@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Browser · First conversation portraits
+
+An explicit conversation request can now prepare up to three matching portrait programs through the existing shader cache. The paired Tavi replay reduced the first window peak from 147.6 to 96.0 ms. F to completed frame took 175 versus 164 ms. Cached reload peaked at 97.5 ms. No shader work added during ordinary movement. All 25 Node shader tests passed, Godot checked 13 hosts and 14 merchants, and the integrated browser build opened Neri’s hand-in and completed cold arrival and reload.
+
 ## December 29 · Z03.42–44 · Where the spare rope goes
 
 The first winch turn now decides which guarded pickup can be brought in by line. The other stays guarded. A player can change the rig before finishing or ignore the line and take the original path. Tested both direct pickups, three belay stages, slipping a stage, reloading, rerigging, legacy progress and invalid saved marks. The solo lifted the rudder in 22.8 seconds and the trio brought in the wick in 25.5. Each still fought for the other pickup. Inspected the winch and both loads in the browser, with the two brake and hook choices in docs/proofs/expedition-belay-owI5nY9w/belay.webp. Public cap unchanged.
