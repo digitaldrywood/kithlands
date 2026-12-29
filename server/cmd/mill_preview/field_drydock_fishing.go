@@ -120,7 +120,7 @@ func (f *fieldSession) drydockCard(site string, c *councilCard, add func(string,
 	q := f.drydockQuest()
 	if site != q.To || f.Marks["accepted:"+q.ID] == 0 || f.done(q.ID) {
 		if site == d.Smokehouse && f.done(q.After) {
-			return f.provisionCard(f.place(site).Name, d.Provisions, c, add)
+			return f.provisionCard(f.place(site), d.Provisions, c, add)
 		}
 		return nil
 	}
@@ -172,7 +172,7 @@ func (f *fieldSession) drydockReply(site, verb string) {
 	q := f.drydockQuest()
 	if site != q.To || f.Marks["accepted:"+q.ID] == 0 || f.done(q.ID) {
 		if site == d.Smokehouse && f.done(q.After) {
-			f.buyProvisions(verb)
+			f.buyProvisions(site, verb)
 		}
 		return
 	}

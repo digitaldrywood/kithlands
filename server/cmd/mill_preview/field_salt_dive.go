@@ -35,8 +35,9 @@ func (b courtBundle) action(gold int) string {
 
 type saltDive struct {
 	Larder struct {
-		Offer, Receipt string
-		Bundles        []courtBundle
+		Offer, Receipt, Lesson, Trade string
+		Salvage                       courtBundle
+		Bundles                       []courtBundle
 	}
 	Cradle                                                         saltCradle
 	Jobs                                                           []diveJob
@@ -99,6 +100,10 @@ func (f *fieldSession) checkSaltDive() error {
 	}
 	if f.place(courtLarder).Kind != "toll" || d.Larder.Offer == "" || d.Larder.Receipt == "" || len(d.Larder.Bundles) != 3 {
 		return fmt.Errorf("incomplete court larder")
+	}
+	s := d.Larder.Salvage
+	if !f.knownTrade(d.Larder.Trade) || d.Larder.Lesson == "" || s.Count < 1 || f.economy.Vendor[s.Item] <= 0 || s.Price < s.Count*f.economy.Vendor[s.Item] {
+		return fmt.Errorf("invalid die salvage %q", s.Item)
 	}
 	for _, b := range d.Larder.Bundles {
 		m, price := f.material(b.Item), f.economy.Vendor[b.Item]
@@ -247,9 +252,12 @@ func (f *fieldSession) diveKill(id string) {
 	}
 }
 
-func (f *fieldSession) provisionCard(name, offer string, c *councilCard, add func(string, string)) *councilCard {
-	c.Quest, c.Question, c.Clue = name, fmt.Sprintf("%d gold", f.Gold), offer
-	for _, b := range f.secondToll.dive.Larder.Bundles {
+func (f *fieldSession) provisionCard(site fieldSite, offer string, c *councilCard, add func(string, string)) *councilCard {
+	c.Quest, c.Question, c.Clue = site.Name, fmt.Sprintf("%d gold", f.Gold), offer
+	for _, b := range f.provisionBundles(site.ID) {
+		if b == f.secondToll.dive.Larder.Salvage {
+			c.Clue = f.secondToll.dive.Larder.Lesson
+		}
 		held := f.count(b.Item)
 		label := fmt.Sprintf("%s ×%d · %dg · In bags %d → %d", f.material(b.Item).Name, b.Count, b.Price, held, held+b.Count)
 		add(b.action(f.Gold), label)
@@ -257,15 +265,18 @@ func (f *fieldSession) provisionCard(name, offer string, c *councilCard, add fun
 	return c
 }
 
-func (f *fieldSession) buyProvisions(verb string) {
+func (f *fieldSession) buyProvisions(site, verb string) {
 	d := &f.secondToll.dive
-	for _, b := range d.Larder.Bundles {
+	for _, b := range f.provisionBundles(site) {
 		if verb != b.action(f.Gold) {
 			continue
 		}
 		if f.Gold < b.Price {
 			f.Progress.Message = f.secondToll.pier.Empty
 			return
+		}
+		if b == d.Larder.Salvage {
+			f.Marks["salt:dies"] = 1
 		}
 		f.Gold -= b.Price
 		f.give(b.Item, b.Count)
@@ -275,13 +286,21 @@ func (f *fieldSession) buyProvisions(verb string) {
 	}
 }
 
+func (f *fieldSession) provisionBundles(site string) []courtBundle {
+	d := &f.secondToll.dive
+	if site == courtLarder && f.done(d.Jobs[1].Quest.ID) && f.Marks["salt:dies"] == 0 && f.hasProfession(d.Larder.Trade) {
+		return append(slices.Clip(d.Larder.Bundles), d.Larder.Salvage)
+	}
+	return d.Larder.Bundles
+}
+
 func (f *fieldSession) diveCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.dive
 	if site.ID == courtLarder {
 		if !f.done(d.Jobs[0].Quest.ID) {
 			return nil
 		}
-		return f.provisionCard(site.Name, d.Larder.Offer, c, add)
+		return f.provisionCard(site, d.Larder.Offer, c, add)
 	}
 	if f.cradleCard(site.ID, c, add) {
 		return c
@@ -360,7 +379,7 @@ func (f *fieldSession) diveReply(site, verb string) {
 	d := &f.secondToll.dive
 	f.detourHost = ""
 	if site == courtLarder {
-		f.buyProvisions(verb)
+		f.buyProvisions(site, verb)
 		return
 	}
 	if strings.HasPrefix(verb, "cradle:") {

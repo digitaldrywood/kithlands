@@ -176,3 +176,207 @@ func TestEarnedReserveBench(t *testing.T) {
 		})
 	}
 }
+
+const courtFurnace = divePrefix + "furnace"
+
+func TestCourtForgeAccess(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	site := f.place(courtFurnace)
+	f.warp(site.point)
+	f.questItem("done:salt_flask", 1)
+	if _, ok := f.siteAction(site); ok || f.serviceRoutes()["forge"].ID == site.ID {
+		t.Fatal("early forge")
+	}
+	b := f.secondToll.dive.Larder.Salvage
+	if slices.Contains(f.provisionBundles(courtLarder), b) {
+		t.Fatal("early salvage")
+	}
+	f.questItem("done:salt_type", 1)
+	if s, _ := f.facilities(); s.ID != site.ID || s.Kind != "forge" {
+		t.Fatal("missing forge")
+	}
+	if slices.Contains(f.provisionBundles(courtLarder), b) {
+		t.Fatal("untrained salvage")
+	}
+	f.schoolAction("learn:Blacksmithing")
+	if !slices.Contains(f.provisionBundles(courtLarder), b) || slices.Contains(f.provisionBundles("smokehouse"), b) {
+		t.Fatal("wrong stock")
+	}
+	held := f.count(b.Item)
+	f.Gold = b.Price - 1
+	f.buyProvisions(courtLarder, b.action(f.Gold))
+	if f.count(b.Item) != held || f.Gold != b.Price-1 {
+		t.Fatal("unpaid salvage")
+	}
+	f.Gold = 2 * b.Price
+	f.buyProvisions(courtLarder, b.action(f.Gold))
+	f.buyProvisions(courtLarder, b.action(f.Gold))
+	if f.count(b.Item) != held+b.Count || f.Gold != b.Price || slices.Contains(f.provisionBundles(courtLarder), b) {
+		t.Fatal("duplicate salvage")
+	}
+}
+
+func courtPilot(t *testing.T, team, stage string) *pilgrimage {
+	root := os.Getenv("KITHLANDS_PRESS_ROUTE")
+	if root == "" {
+		t.Skip("requires Ink approach saves")
+	}
+	path := restSaveCopy(t, filepath.Join(root, team, stage+".json"))
+	g := testGame(t)
+	g.chooseFounder = true
+	f, err := g.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := &campaign{t: t, f: f, low: 100, walkQuests: true, dodgeWarnings: true}
+	p := &pilgrimage{campaign: c, path: path, prepared: true}
+	trialCheckpoint(p, fieldShared)
+	return p
+}
+
+func TestCourtForgeSafety(t *testing.T) {
+	for _, test := range []struct{ team, stage string }{{"cleave", "spill"}, {"trio", "spill"}, {"trio", "sound"}} {
+		t.Run(test.team+"/"+test.stage, func(t *testing.T) {
+			p := courtPilot(t, test.team, test.stage)
+			p.visit(courtFurnace)
+			start := p.f.Elapsed
+			for range 900 {
+				p.tick("")
+				if p.v.Combat || p.v.Station != "forge" || p.downs != 0 {
+					p.fail("unsafe forge")
+				}
+			}
+			t.Logf("Forging safely for %.1fs", p.f.Elapsed-start)
+		})
+	}
+}
+
+func TestEarnedCourtForge(t *testing.T) {
+	for _, team := range []string{"cleave", "trio"} {
+		for _, choice := range []string{"keep", "legs", "cloak"} {
+			t.Run(team+"/"+choice, func(t *testing.T) {
+				p := courtPilot(t, team, "spill")
+				c := p.campaign
+				start := c.f.Elapsed
+				iron, crystal := c.f.count("iron"), c.f.count("crystal")
+				if c.v.Services["forge"].ID != courtFurnace || crystal != 1 || iron < 2 {
+					t.Fatal("missing forge or supplies", c.v.Services["forge"], iron, crystal)
+				}
+				c.tick("trade:learn:Blacksmithing")
+				b := c.f.secondToll.dive.Larder.Salvage
+				pierChoice(c, courtLarder, ":"+b.action(c.f.Gold))
+				if c.f.count("iron") != iron+b.Count {
+					c.fail("failed salvage")
+				}
+				c.tick("make:oreblade")
+				if c.f.count("iron") != iron+b.Count {
+					c.fail("remote smithing")
+				}
+				c.visit(courtFurnace)
+				if c.v.Station != "forge" {
+					c.fail("closed forge")
+				}
+				c.tick("make:oreblade")
+				if c.f.tradeLevel("Blacksmithing") < 2 {
+					c.fail("needs rank two")
+				}
+				for _, id := range []string{"bind_weirguard_legs", "bind_weirguard_cloak"} {
+					if !slices.ContainsFunc(c.v.Recipes, func(r fieldRecipe) bool { return r.ID == id && r.CanMake }) {
+						t.Fatal("missing recipe", id, c.v.Station)
+					}
+				}
+				save := func(stage string) {
+					if dest := os.Getenv("KITHLANDS_PRESS_PROOF"); dest != "" {
+						if err := c.f.save(filepath.Join(dest, team+"-"+choice+"-"+stage+".json")); err != nil {
+							t.Fatal(err)
+						}
+					}
+				}
+				save("press")
+				before := c.f.gearBonus("alden")
+				if choice != "keep" {
+					prior := len(c.f.Equipment)
+					c.tick("make:bind_weirguard_" + choice)
+					if len(c.f.Equipment) != prior+1 || c.f.count("iron") != iron+b.Count-4 || c.f.count("crystal") != 0 {
+						c.fail("craft cost")
+					}
+					item := c.f.Equipment[prior]
+					c.tick("equip:" + item.ID)
+					c.tick("make:bind_weirguard_legs")
+					if len(c.f.Equipment) != prior+1 {
+						c.fail("reused crystal")
+					}
+					trialCheckpoint(p, fieldShared)
+					if c.f.rewardLoadout(c.f.hero("alden")).worn[choice].ID != item.ID {
+						c.fail("missing fitted item")
+					}
+					t.Logf("Fitted %s L%d %s", choice, item.Level, item.Name)
+					save("worn")
+				}
+				after := c.f.gearBonus("alden")
+				took := c.f.Elapsed
+				c.low = 100
+				ink := c.f.foe("dive_spill")
+				if ink == nil {
+					c.fail("no ink")
+				}
+				c.input(fieldCommand{Go: true, point: c.f.place(divePrefix + "gate").point})
+				for i := 0; i < 160 && !c.v.Combat && ink.HP > 0; i++ {
+					c.tick("")
+				}
+				if !c.v.Combat {
+					c.fail("missed engagement")
+				}
+				pull := c.f.Elapsed
+				c.turn("engage:dive_spill")
+				for i := 0; i < 500 && ink.HP > 0 && c.wipes == 0; i++ {
+					c.fight()
+				}
+				if ink.HP > 0 || c.downs != 0 {
+					c.fail("lost ink")
+				}
+				t.Logf("Smith %s %s %.1fs press, %+d power %+d armor, %.1fs to kill, low %d%% hp %v", team, choice, took-start, after.Power-before.Power, after.Armor-before.Armor, c.f.Elapsed-pull, c.low, c.f.Progress.HP)
+			})
+		}
+	}
+}
+
+func TestCourtForgeReplacement(t *testing.T) {
+	p := courtPilot(t, "trio", "sound")
+	c := p.campaign
+	c.provisioned = true
+	c.tick("trade:learn:Blacksmithing")
+	b := c.f.secondToll.dive.Larder.Salvage
+	pierChoice(c, courtLarder, ":"+b.action(c.f.Gold))
+
+	c.visit(courtFurnace)
+	c.tick("make:oreblade")
+	fit := func() fieldItem {
+		prior := len(c.f.Equipment)
+		c.tick("make:bind_weirguard_legs")
+		if len(c.f.Equipment) != prior+1 {
+			c.fail("missing leggings")
+		}
+		item := c.f.Equipment[prior]
+		c.tick("equip:" + item.ID)
+		trialCheckpoint(p, fieldShared)
+		if c.f.rewardLoadout(c.f.hero("alden")).worn["legs"].ID != item.ID {
+			c.fail("lost fit")
+		}
+		return item
+	}
+	first := fit()
+	start := c.f.Elapsed
+
+	pilotMint(p, 1, true)
+	c.visit(courtFurnace)
+	prior := c.f.gearBonus("alden")
+	after := fit()
+	next := c.f.gearBonus("alden")
+	t.Logf("Mint return %+d armor %+d power %+d mana", next.Armor-prior.Armor, next.Power-prior.Power, next.Mana-prior.Mana)
+	if first.ID == after.ID || first.Level >= after.Level || c.wear.items[first.ID].firstSwapWear <= 0 {
+		c.fail("missing replacement")
+	}
+	t.Logf("Replaced %s L%d after %.1fs worn of %.1fs with %s L%d", first.Name, first.Level, c.wear.items[first.ID].firstSwapWear, c.f.Elapsed-start, after.Name, after.Level)
+}

@@ -296,7 +296,7 @@ func (f *fieldSession) initEconomy(dir string) error {
 	}
 	e.treasureLevels = make(map[string]int)
 	for _, site := range f.world.Sites {
-		if site.BenchAfter != "" && (site.Kind != "toll" || e.Stations["craft"] == "") {
+		if (site.BenchKind != "" || site.BenchAfter != "") && (site.BenchAfter == "" || site.Kind != "toll" || e.Stations[site.workshopKind()] == "") {
 			return fmt.Errorf("invalid workshop site %q", site.ID)
 		}
 		if site.ChestFloor != 0 && (site.Kind != "chest" || site.ChestFloor < 0 || site.ChestFloor >= len(e.Rarities)) {

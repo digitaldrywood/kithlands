@@ -18,6 +18,7 @@
     {"id":"toll_pier_dive_grate","kind":"toll","prop":"Planks","name":"Pearl grate","x":-25,"z":718,"wild":true,"delta":false},
     {"id":"toll_pier_dive_chest","kind":"toll","prop":"Planks","name":"Flooded dispatch coffer","x":-50,"z":733,"wild":true,"delta":false},
     {"id":"toll_pier_dive_gauge","kind":"toll","prop":"Planks","name":"Court air pump","x":-6,"z":745,"wild":true,"delta":false},
+    {"id":"toll_pier_dive_furnace","workbench_after":"salt_type","workbench_kind":"forge","kind":"toll","prop":"Anvil","name":"Die furnace","x":7,"z":751,"wild":true,"delta":false},
     {"id":"toll_pier_dive_die","kind":"toll","prop":"Planks","name":"Counterfeit press","x":43,"z":718,"wild":true,"delta":false},
     {"id":"toll_pier_dive_slate","kind":"toll","prop":"Planks","name":"Names of the paid","x":-25,"z":744,"wild":true,"delta":false},
     {"id":"toll_pier_dive_cable","kind":"toll","prop":"Planks","name":"West cage winch","x":-50,"z":772,"wild":true,"delta":false},
@@ -58,6 +59,8 @@
     "cross":"Ride the basket to %s"
   },
   "larder":{
+    "trade":"Blacksmithing","salvage":{"item":"iron","count":3,"price":39},
+    "lesson":"Three cracked dies left. Take the lot? At the furnace south of Jessa, hammer a Stonecut edge for practice. Save two iron and a crystal for mail leggings or a cloak.",
     "offer":"One packet for a shift, three for the long walk to the mint. Eat between fights. Open your bags and stand still until you finish.",
     "receipt":"%s ×%d · −%d gold",
     "bundles":[{"item":"ration","count":4,"price":6},{"item":"ration","count":12,"price":18},{"item":"water","count":2,"price":3}]
@@ -83,7 +86,7 @@
     {"quest":{"id":"salt_type","name":"The backward letter","level":10,"npc":"salt_jessa","icon":"ore","xp":120,"gold":17,
      "description":"Jessa • The new bills all spell my name with the J facing backward. You can check the type at the press east of the first crossing. Beware the cutter. He throws hot lead when he’s cornered. Compare the stamp with my signature on the west slate.",
      "readyLine":"I cut that J myself when I was twelve. Look at the nick on the hook. Whoever made the stamp had my work in front of them.",
-     "returnNote":"Give Jessa your plan in the Dry Court.","benefit":"Choose to copy the plates or take testimony. You can change course before filing."},
+     "returnNote":"Give Jessa your plan in the Dry Court.","benefit":"Choose to copy the plates or take testimony. You can change course before filing. Use the die furnace south of Jessa. Blacksmiths can buy the old dies at the court larder."},
      "steps":[
        {"site":"toll_pier_dive_die","task":"Defeat the seal cutter at the northeast press and find the loose letter.","line":"The fresh bills show a backward J. A printing plate reverses every letter.","choices":["Take the backward J","Take the upright J"],"correct":1,"retry":"Compare the lead to its reflection. What will an upright letter print?","enemy":"dive_bailiff","cost":2},
        {"site":"toll_pier_dive_slate","task":"Compare the letter with Jessa’s name west of the Dry Court.","line":"The letters on the slate read correctly. The upright J was cut to make a false stamp. A witness’s mark and a plate number survive beneath it.","choices":["Copy the plate number","Trace the witness’s mark"],"branch":true}]},

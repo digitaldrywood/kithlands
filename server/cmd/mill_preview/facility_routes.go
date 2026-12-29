@@ -9,9 +9,16 @@ type serviceDirectory struct {
 	plots map[int][]fieldSite
 }
 
+func (site fieldSite) workshopKind() string {
+	if site.BenchKind != "" {
+		return site.BenchKind
+	}
+	return "craft"
+}
+
 func (f *fieldSession) workshopSite(site fieldSite) fieldSite {
 	if site.BenchAfter != "" && f.done(site.BenchAfter) {
-		site.Kind = "craft"
+		site.Kind = site.workshopKind()
 	}
 	return site
 }
@@ -69,7 +76,7 @@ func (f *fieldSession) serviceRoutes() map[string]fieldSite {
 	for _, s := range shops {
 		if s.BenchAfter != "" {
 			s = f.workshopSite(s)
-			if s.Kind != "craft" {
+			if s.Kind != s.workshopKind() {
 				continue
 			}
 		}

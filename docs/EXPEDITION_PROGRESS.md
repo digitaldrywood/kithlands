@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Dry Court smithing
+
+After The backward letter, the [die furnace](proofs/expedition-dies-zbMhdZmf/forge.webp) works for the solo and party saves. Blacksmiths can buy one lot of cracked dies at the larder. TestCourtForgeSafety waited 90 simulated seconds on three earned saves. TestEarnedCourtForge compared six Ink fights. The solo character took 16.2 seconds without a new piece, 13.5 with leggings and 11.7 with the cloak. The trio already had enough protection. TestCourtForgeReplacement recorded 320.2 seconds wearing the level 14 leggings through the Mint. The level 15 replacement cost another crystal and two iron and gave no effective armor, power or mana increase.
+
 ## December 29 · Spread during an incoming blast
 
 Both the [Party orders button](proofs/expedition-spread-o6St0MvQ/spread.webp) and Shift+F moved Rook and Mira out of the east sluice stain in a headless browser replay. The tank stayed under player control. TestEarnedInkOrder issued Spread with 0.8 seconds left. One hero was hit instead of three. TestInkCloudSpread also checks held posts, reissuing an order and cancellation. These runs used 871146ef2’s personal recovery delay. Firing Spread before the cast selects a formation without granting permanent evasion.

@@ -33,6 +33,7 @@ type fieldCommand struct {
 
 type fieldSite struct {
 	BenchAfter  string     `json:"workbench_after,omitempty"`
+	BenchKind   string     `json:"workbench_kind,omitempty"`
 	ChestFloor  int        `json:"chest_floor,omitempty"`
 	Handle      *point     `json:"handle,omitempty"`
 	Solid       *fieldRect `json:"solid,omitempty"`
