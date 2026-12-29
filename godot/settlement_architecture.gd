@@ -117,10 +117,66 @@ func _cookfire(place: String) -> void:
 	beam(Vector3(.08, .765, .03), spoon, .025, "654632", .035)
 	beam(spoon, spoon + Vector3(.033, .04, 0.), .044, trim)
 	match place:
+		"reach", "coal_bunks":
+			var board := bar - Y * .54
+			slab(board, Vector3(.83, .046, .28), "654632")
+			for side: float in [-1., 1.]:
+				var hook := bar + X * side * .36
+				for edge: float in [-1., 1.]:
+					beam(hook, hook - Y * .56 + Z * edge * .12, .011, "d4a065", -1., 4)
+				if place == "coal_bunks" and side > 0.:
+					_hanging_pear(bar + X * .17, .21)
+				else:
+					var loaf := board + X * side * .176 + Y * .022
+					crag(loaf, Vector3(.159, .139, .12), ["bf6535", "e5bf82", "d4a065"], 10)
+					for score in 3:
+						var cut := loaf + X * (score - 1) * .059 + Y * .139
+						beam(cut - Z * .051, cut + Z * .051 + X * .027, .013, "986530", -1., 4)
+		"salt":
+			for side: float in [-1., 1.]:
+				var hook := bar + X * side * .228
+				beam(hook, hook - Y * .194, .014, BAND)
+				_smoked_fish(hook - Y * .112, side)
+			for i in 4:
+				var scale := bar - Y * (.17 + .115 * i)
+				beam(scale, scale + Y * .17, .009, "986530")
+				beam(scale, scale - Y * .072, .098, "d99a77", .076, 8)
+				beam(scale, scale - Y * .019, .103, IVORY, .099, 8)
+		"mint", "coal_dorm":
+			var balance := bar - Y * .205
+			beam(bar, balance, .018, BAND)
+			beam(balance - X * .33, balance + X * .33, .029, BRASS)
+			for side: float in [-1., 1.]:
+				var hook := balance + X * side * .23
+				var pan := hook - Y * (.36 if place == "mint" else .45 + side * .07)
+				for i in 3:
+					beam(hook, pan + Z.rotated(Y, TAU * i / 3.) * .147, .01, BAND, -1., 4)
+				beam(pan, pan - Y * (.049 if place == "mint" else .145), .159, "986530" if place == "mint" else BAND, .097, 12)
+				beam(pan, pan + Y * .024, .165, BRASS, .16, 12)
+				beam(pan, pan + Y * .026, .142, "bf6535", .144, 10)
+		"coal":
+			for i in 3:
+				_hanging_pear(bar + X * (i - 1) * .252, .19 + .19 * (i % 2))
+		"coal_fold":
+			for side: float in [-1., 1.]:
+				var tie := bar + X * side * .183
+				var curds := tie - Y * (.34 + .067 * side)
+				beam(tie, curds, .018, "d4a065")
+				beam(curds, curds - Y * .204, .031, IVORY, .148, 9)
+				beam(curds - Y * .204, curds - Y * .289, .148, IVORY, .075, 9)
+				beam(curds, curds + Y * .042, .047, "8f3f30")
+		"coal_bay":
+			for side: float in [-1., 1.]:
+				var stem := bar + X * side * .182
+				beam(stem, stem - Y * .6, .014, "536244")
+				for i in 10:
+					var leaf := stem - Y * (.114 + i * .051)
+					var ray := Z.rotated(Y, i * 2.4)
+					_folded_leaf(leaf, leaf + ray * .163 - Y * .134, .063, "92a462" if i % 2 else "48643d")
 		"brine":
 			for i in 3:
 				var tail := bar + X * (i - 1) * .23 - Y * (.21 + .10 * (i % 2))
-				beam(tail, bar + X * (i - 1) * .23, .012, "986530")
+				beam(tail - Y * .082, bar + X * (i - 1) * .23, .012, "986530")
 				_smoked_fish(tail, 1. if i != 1 else -1.)
 		"clinker":
 			var skins := [["dd8235", "b75528", "f1a14c"], ["954423", "4c241b", "753523"], ["6f792e", "3b522b", "95a345"]]
@@ -165,6 +221,16 @@ func _cookfire(place: String) -> void:
 					beam(fruit, fruit - Y * .056, .092, "a52e24" if j % 2 else "a2ae48", .087, 9)
 					beam(fruit - Y * .056, fruit - Y * .06, .078, "ecd38a", -1., 9)
 					_folded_leaf(fruit, fruit + Vector3(.09 * (-1 if j % 2 else 1), .064, .082), .039, "718345")
+
+
+func _hanging_pear(hook: Vector3, length: float) -> void:
+	var stem := hook - Y * length
+	var belly := stem - Y * .156
+	beam(hook, stem, .011, BEAM)
+	_folded_leaf(stem, stem + Vector3(.135, .024, .086), .061, "5a7538")
+	beam(stem, belly, .038, "a2ae48", .115, 9)
+	beam(belly, belly - Y * .077, .115, "bd9c38", .094, 9)
+	beam(belly - Y * .077, belly - Y * .123, .094, "d4a065", .039, 9)
 
 
 func _smoked_fish(tail: Vector3, side: float) -> void:

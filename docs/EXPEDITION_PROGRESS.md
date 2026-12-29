@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Far Roads · mainland lighting and camp racks
+
+A fifth terrain district was indexing four-entry lamp and paving palettes. Coal Orchard and the Mint now use the foundry motif. The other outer coast stations use the tide motif. The existing delta treatment stays in place. The tile lifetime check now verifies the geometry, contents, clear approach and distinct designs at all thirteen wild kettles. It passed without index errors on the complete world frame. Inspected [the assay camp, Dry Court and customs stop](proofs/expedition-campfires-KZgKHLGn/camps.webp) in Chromium.
+
 ## December 29 · Z03.20 · Tow Otta to shore
 
 Take a line from the castaway box. [Walk Otta’s hatch around the spar](proofs/expedition-cove-mIEPB7L9/rescue.webp), then pull north. West saves the galley supplies. East yields bait for the Press Yard. A loose line stays at the last pull, with a ring to resume. Inspected the initial tow, mid-pull, landing and slack line in the browser. The first integration test still clicked the old box reply. After updating the pilot to walk the rescue, TestEarnedCove, TestCoveTow, TestSaltSound, TestEarnedMoth and TestSoundWatch passed. Normal handoff times were 40.0 simulated seconds solo and 33.6 in a trio, up from 28.4. The more involved recovery runs took 43.1 and 36.7. Payout stayed at 155 XP and 16 gold.

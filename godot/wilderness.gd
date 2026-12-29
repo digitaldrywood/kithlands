@@ -338,6 +338,9 @@ func _station(site: Dictionary) -> void:
 		return
 	var p := Vector2(site.x, site.z)
 	var band := 1 if site.get("delta") else _district(site.z)
+	if band == 4:
+		var foundry: bool = (_world.has("coal") and _rectangle(_world.coal).has_point(p)) or (_world.has("mint") and _rectangle(_world.mint).has_point(p))
+		band = 2 if foundry else 0
 	scatter.append(Rect2(p - Vector2(2, 2), Vector2(4, 4)))
 	if site.kind == "rest" and _world.has("almanac"):
 		residents.roadside(_world.almanac, site)

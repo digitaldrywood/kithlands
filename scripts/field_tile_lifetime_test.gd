@@ -87,9 +87,12 @@ func _run() -> void:
 
 func _check_hearths(roads: TestRoads, sites: Array) -> void:
 	var designs := {}
-	for site in sites:
-		if site.kind != "rest" or not site.id.ends_with("_camp"):
-			continue
+	var hearths := sites.filter(func(site):
+		return site.kind == "rest" and (site.get("wild", false) or site.id.ends_with("_camp"))
+	)
+	var frame := preload("res://settlement_architecture.gd").new("empty")
+	frame._cookfire("")
+	for site in hearths:
 		var rack := roads.find_child(site.id + "_rack", true, false) as MeshInstance3D
 		if not rack or not rack.mesh or rack.mesh.get_surface_count() != 1 or rack.material_override != roads.materials.Market:
 			push_error("Missing camp rack at " + site.id)
@@ -103,10 +106,17 @@ func _check_hearths(roads: TestRoads, sites: Array) -> void:
 			push_error("Rack obstructs camp approach at " + site.id)
 			failed = true
 		var vertices: PackedVector3Array = rack.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-		designs[hash(vertices)] = site.id
+		var signature := hash(vertices)
+		if vertices.size() <= frame._points.size():
+			push_error("Empty rack at " + site.id)
+			failed = true
+		if designs.has(signature):
+			push_error("Duplicate hearths at %s and %s" % [site.id, designs[signature]])
+			failed = true
+		designs[signature] = site.id
 		print("Hearth ", site.id, " vertices ", vertices.size(), " bounds ", bounds)
-	if designs.size() != 5:
-		push_error("Expected five distinct roadside hearths")
+	if hearths.is_empty() or designs.size() != hearths.size():
+		push_error("Expected %d distinct roadside hearths, found %d" % [hearths.size(), designs.size()])
 		failed = true
 
 
