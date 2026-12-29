@@ -292,7 +292,9 @@ func approachYard(p *pilgrimage, side int) {
 	p.previous = p.f.Elapsed
 	p.prepared = true
 	p.refit()
-	p.route("roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out")
+	if !p.f.wild.Reach.inside(p.f.anchor()) {
+		p.route("roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out")
+	}
 	pilotCoal(p, party, side+1, 2)
 	pilotMeadow(p, party)
 	pilotCoal(p, party, side+1, 3)
