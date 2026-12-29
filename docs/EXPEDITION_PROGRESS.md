@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Crop markets · quote each lot before selling
+
+Markets share four full-price bids per premium crop. One bid returns per 90 seconds of active play. Inspected [four bids, two after a refill and surplus pricing](proofs/expedition-produce-hwrR87ap/bids.webp) in Chromium. Sunroot sold at Bram’s is quoted at 9 gold for the available full bids and 2 gold for surplus. A stale quote cannot silently cross the price boundary. TestCropMarket, TestCropMarketStaples, merchant, guild, mastery, irrigation and husbandry checks passed. Across 21 automated rounds covering 1,894.9 simulated seconds, level 10 purchased seeds returned 45.4 gold per minute and trained compost 103.8. Mount affordability remains under review.
+
 ## December 29 · Stone twins · counter the right cast
 
 In the private trial, the second opponent requires a strike inside the ring in the final 0.7 seconds. The ordinary Daze prompt told players to interrupt or leave it. Inspected [Slate, Chalk and the timing window](proofs/expedition-twins-0j31bbAx/stone.webp). The lesson cue applies only to its own active cast. TestEarnedStoneTwins passed with Rook leading from an earned roster in 106.7 simulated seconds solo at 38% minimum health and 69.9 seconds with Auto at 95%. TestEarnedGangplank, master drill routes and all twelve trio replays passed. These were class changes on an existing roster.

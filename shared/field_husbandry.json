@@ -5,6 +5,7 @@
     "jetty": {"name":"Pike deep","pulls":[-2,2,1,1,-2,-1],"marks":3,"land":2,"releaseXP":3}
   },
   "guide":"Fish a shoal in the Vale. Return here beside the water for a second catch. Each visit gives one chance. The first catch stays in your bag.",
+  "demand":{"units":4,"seconds":90,"wholesale":{"pumpkin":2,"blossom":2,"sunroot":2}},
   "irrigation":{"draws":3,"seconds":30},
   "channels":{"flax":2,"apple":2,"sage":2,"pumpkin":3,"blossom":3,"sunroot":4},
   "nursery":"Sow a crop and solve the channels. Spend one draw to ripen it now or save root gold at harvest. Change crops for an extra harvest. Finish a second bite to refill the driest plot.",

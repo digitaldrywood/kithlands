@@ -809,7 +809,7 @@ static func trade(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	var held := _held(bag, e.id)
 	var affordable: bool = not buy or state.gold >= e.value
 	var enabled: bool = merchant and not state.combat and affordable
-	var command := "sell:" + str(e.id)
+	var command := str(e.get("sale_command", "sell:" + str(e.id)))
 	var caption := "Sell one    ·    %d gold" % e.value
 	if buy:
 		var quote := _purchase_quote(bag, e, held)

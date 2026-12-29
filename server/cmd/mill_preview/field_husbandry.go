@@ -18,6 +18,10 @@ type shoalRule struct {
 	Marks, Land, ReleaseXP int
 }
 type husbandryBook struct {
+	Demand struct {
+		Units, Seconds int
+		Wholesale      map[string]int
+	}
 	Irrigation     struct{ Draws, Seconds int }
 	Prospecting    seamBook
 	Waters         map[string]shoalRule
@@ -63,6 +67,14 @@ func (f *fieldSession) readHusbandry(dir string) error {
 	}
 	if b.Irrigation.Draws < 1 || b.Irrigation.Seconds < 1 || b.Rotation < 1 || b.Guide == "" || b.Nursery == "" || len(b.Waters) == 0 {
 		return fmt.Errorf("missing husbandry rules")
+	}
+	if b.Demand.Units < 1 || b.Demand.Seconds < 1 || len(b.Demand.Wholesale) == 0 {
+		return fmt.Errorf("missing crop demand")
+	}
+	for id, price := range b.Demand.Wholesale {
+		if f.seed(id).Stock == "" || price <= 0 || price >= f.material(id).Value {
+			return fmt.Errorf("bad surplus price for %s", id)
+		}
 	}
 	for site, w := range b.Waters {
 		if f.economy.Nodes[site].Profession != "Fishing" || w.Name == "" || len(w.Pulls) < 3 || w.Marks < 1 || w.Marks > len(w.Pulls) || w.Land < 1 || w.ReleaseXP < 1 {
@@ -215,12 +227,16 @@ func (f *fieldSession) startChannels(plot, id string) channels {
 }
 func (f *fieldSession) plotWater(id string) (int, int) {
 	w := f.economy.Husbandry.Irrigation
-	remaining := int(math.Ceil(f.Refill["irrigation:"+id] - f.Elapsed - 1e-6))
+	return f.refillStock("irrigation:"+id, w.Draws, w.Seconds)
+}
+
+func (f *fieldSession) refillStock(key string, capacity, seconds int) (int, int) {
+	remaining := int(math.Ceil(f.Refill[key] - f.Elapsed - 1e-6))
 	if remaining <= 0 {
-		return w.Draws, 0
+		return capacity, 0
 	}
-	missing := 1 + (remaining-1)/w.Seconds
-	return max(0, w.Draws-missing), 1 + (remaining-1)%w.Seconds
+	missing := 1 + (remaining-1)/seconds
+	return max(0, capacity-missing), 1 + (remaining-1)%seconds
 }
 
 func (f *fieldSession) refillPlot() {

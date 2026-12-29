@@ -51,6 +51,9 @@ func (f *fieldSession) goodsLot(g fieldItem, vendor, verb string, keep int) *gui
 		n = min(n, f.Gold/g.Value)
 	} else {
 		n = min(n, count-keep)
+		if left, _ := f.cropDemand(g.ID); left > 0 {
+			n = min(n, left)
+		}
 		label = "Sell"
 		delta = g.Value
 	}
@@ -246,8 +249,11 @@ func (f *fieldSession) tradeLot(id string, bench fieldSite, vendor string) {
 	if verb == "buy" {
 		delta = -delta
 		f.give(item, q.quantity)
-	} else if !f.take(item, q.quantity) {
-		return
+	} else {
+		if !f.take(item, q.quantity) {
+			return
+		}
+		f.recordSale(item, q.quantity)
 	}
 	f.Gold += delta
 	f.questItem(verb, q.quantity)

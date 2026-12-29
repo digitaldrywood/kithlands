@@ -131,7 +131,34 @@ func (f *fieldSession) checkWorks() error {
 	}
 	return f.checkPatron()
 }
+func (f *fieldSession) cropDemand(id string) (int, int) {
+	d := &f.economy.Husbandry.Demand
+	if d.Wholesale[id] == 0 {
+		return -1, 0
+	}
+	return f.refillStock("demand:"+id, d.Units, d.Seconds)
+}
+
+func (f *fieldSession) recordSale(id string, n int) {
+	if left, _ := f.cropDemand(id); left > 0 {
+		key := "demand:" + id
+		f.Refill[key] = max(f.Elapsed, f.Refill[key]) + float64(n*f.economy.Husbandry.Demand.Seconds)
+	}
+}
+
+func (f *fieldSession) cropSaleCommand(g fieldItem, merchant string) string {
+	if f.economy.Husbandry.Demand.Wholesale[g.ID] == 0 {
+		return ""
+	}
+	return fmt.Sprintf("sell:%s:%s:%d:%d", g.ID, merchant, f.count(g.ID), f.localBid(g, merchant))
+}
+
 func (f *fieldSession) localBid(g fieldItem, merchant string) int {
+	if merchant != "" {
+		if left, _ := f.cropDemand(g.ID); left == 0 {
+			return f.economy.Husbandry.Demand.Wholesale[g.ID]
+		}
+	}
 	x := &f.economy.Exchange
 	for _, y := range x.Works.Yards {
 		if y.Merchant == merchant && y.Demand == g.ID && f.yardPairs(y) >= x.Works.LicensePairs {
@@ -140,14 +167,38 @@ func (f *fieldSession) localBid(g fieldItem, merchant string) int {
 	}
 	return x.Markets[merchant].bid(g)
 }
+func (f *fieldSession) cropTip(id string) string {
+	left, wait := f.cropDemand(id)
+	d := &f.economy.Husbandry.Demand
+	if left == 0 {
+		return fmt.Sprintf("All markets pay %dg for surplus. One full bid in %ds.", d.Wholesale[id], wait)
+	}
+	return fmt.Sprintf("All markets · %d left at full price, then %dg each. +1 every %ds.", left, d.Wholesale[id], d.Seconds)
+}
+
 func (f *fieldSession) priceTip(g fieldItem, buy bool) string {
 	x := &f.economy.Exchange
 	r := x.Works.rates[g.ID]
+	var tip string
 	if buy {
 		if r.Ask > 0 && r.Ask < g.Value {
-			return fmt.Sprintf("Save %d gold each at %s · %d gold", g.Value-r.Ask, r.Seller, r.Ask)
+			tip = fmt.Sprintf("Save %d gold each at %s · %d gold", g.Value-r.Ask, r.Seller, r.Ask)
 		}
-		return ""
+		for _, s := range f.economy.Seeds {
+			if s.Stock == g.ID && f.economy.Husbandry.Demand.Wholesale[s.ID] > 0 {
+				if tip != "" {
+					tip += "\n"
+				}
+				return tip + s.Name + " · " + f.cropTip(s.ID)
+			}
+		}
+		return tip
+	}
+	if left, _ := f.cropDemand(g.ID); left >= 0 {
+		tip = f.cropTip(g.ID)
+		if left == 0 {
+			return tip
+		}
 	}
 	for _, y := range x.Works.Yards {
 		if y.Demand == g.ID && y.Bid > r.Bid && f.yardPairs(y) >= x.Works.LicensePairs {
@@ -155,9 +206,12 @@ func (f *fieldSession) priceTip(g fieldItem, buy bool) string {
 		}
 	}
 	if r.Bid > g.Value {
-		return fmt.Sprintf("%s pays %d gold · +%d per item", r.Buyer, r.Bid, r.Bid-g.Value)
+		if tip != "" {
+			tip += "\n"
+		}
+		tip += fmt.Sprintf("%s pays %d gold · +%d per item", r.Buyer, r.Bid, r.Bid-g.Value)
 	}
-	return ""
+	return tip
 }
 func (y guildYard) key() string { return "works:" + y.Merchant }
 func (f *fieldSession) yardPairs(y guildYard) int {

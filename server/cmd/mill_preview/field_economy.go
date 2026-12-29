@@ -18,18 +18,19 @@ type fieldItem struct {
 	RestoreMana int    `json:"restore_mana,omitempty"`
 	UseBlock    string `json:"use_block,omitempty"`
 	itemAttributes
-	Use       string    `json:"use,omitempty"`
-	Source    string    `json:"source,omitempty"`
-	Delivery  string    `json:"delivery,omitempty"`
-	Serve     string    `json:"serve,omitempty"`
-	Heirloom  string    `json:"heirloom,omitempty"`
-	Relic     string    `json:"relic,omitempty"`
-	Design    string    `json:"design,omitempty"`
-	Lot       *guildLot `json:"lot,omitempty"`
-	QuestSale *guildLot `json:"quest_sale,omitempty"`
-	PriceTip  string    `json:"price_tip,omitempty"`
-	Form      string    `json:"form,omitempty"`
-	Regalia   string    `json:"regalia,omitempty"`
+	Use         string    `json:"use,omitempty"`
+	Source      string    `json:"source,omitempty"`
+	Delivery    string    `json:"delivery,omitempty"`
+	Serve       string    `json:"serve,omitempty"`
+	Heirloom    string    `json:"heirloom,omitempty"`
+	Relic       string    `json:"relic,omitempty"`
+	Design      string    `json:"design,omitempty"`
+	Lot         *guildLot `json:"lot,omitempty"`
+	QuestSale   *guildLot `json:"quest_sale,omitempty"`
+	SaleCommand string    `json:"sale_command,omitempty"`
+	PriceTip    string    `json:"price_tip,omitempty"`
+	Form        string    `json:"form,omitempty"`
+	Regalia     string    `json:"regalia,omitempty"`
 	*GearDetails
 	TemplateID  string `json:"template_id,omitempty"`
 	Locked      bool   `json:"locked,omitempty"`
@@ -587,12 +588,14 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			}
 			if v.Vendor {
 				m.PriceTip = f.priceTip(m, false)
+				m.SaleCommand = f.cropSaleCommand(m, vendor)
 				need := claims.needed(m.ID)
 				if need > 0 {
 					tip := fmt.Sprintf("Keep %d for quests · %d spare", need, max(0, m.Quantity-need))
 					if m.Quantity <= need {
 						tip += "\nSelling one will leave you short."
-					} else if m.PriceTip != "" {
+					}
+					if m.PriceTip != "" {
 						tip += "\n" + m.PriceTip
 					}
 					m.PriceTip = tip
@@ -1323,8 +1326,14 @@ func (f *fieldSession) commerce(command string) {
 			f.tradeEvent("trade")
 		}
 	case "sell":
-		m := f.material(id)
+		item, _, quoted := strings.Cut(id, ":")
+		m := f.material(item)
 		if m.ID != "" {
+			left, _ := f.cropDemand(item)
+			if quoted && command != f.cropSaleCommand(m, vendor) || !quoted && left == 0 {
+				s.Message = "Sale price or stock changed. Review the current offer."
+				return
+			}
 			if f.localBid(m, vendor) <= 0 {
 				s.Message = m.Name + " has no resale value."
 				return
@@ -1333,12 +1342,11 @@ func (f *fieldSession) commerce(command string) {
 				s.Message = "Needed for a quest. Review the sale first."
 				return
 			}
-			if f.take(id, 1) {
+			if f.take(item, 1) {
 				f.sold(m, vendor)
 			}
 			return
 		}
-		item, _, quoted := strings.Cut(id, ":")
 		for i, g := range f.Equipment {
 			if g.ID == item {
 				offer := f.gearOffer(g, vendor)
@@ -1416,6 +1424,7 @@ func (f *fieldSession) sold(m fieldItem, vendor string) {
 	m.Value = f.localBid(m, vendor)
 	f.tradeEvent("trade")
 	f.Gold += m.Value
+	f.recordSale(m.ID, 1)
 	f.Progress.Message = fmt.Sprintf("Sold %s • +%d gold", f.fitted(m).Name, m.Value)
 	f.questItem("sell", 1)
 	f.dirty = true

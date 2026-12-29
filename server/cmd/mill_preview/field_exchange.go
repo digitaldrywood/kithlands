@@ -313,7 +313,11 @@ func (f *fieldSession) orderQuote(q commission) orderCard {
 	missing := false
 	direct := 0
 	for id, n := range q.Needs {
-		direct += n * f.localBid(f.material(id), q.Merchant)
+		price := f.localBid(f.material(id), q.Merchant)
+		direct += n * price
+		if left, _ := f.cropDemand(id); left > 0 && n > left {
+			direct -= (n - left) * (price - f.economy.Husbandry.Demand.Wholesale[id])
+		}
 		have := f.count(id)
 		missing = missing || have < n
 		needs = append(needs, fmt.Sprintf("%d / %d %s", have, n, f.material(id).Name))
