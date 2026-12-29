@@ -66,6 +66,11 @@ func TestAshNurseryPuzzles(t *testing.T) {
 		return action
 	}
 	respond("tray", 0)
+	blue := f.place("nursery_blue")
+	tone := f.nursery.Tones[f.nurseryTone(1)]
+	if o, ok := f.nurseryOption(blue); !ok || strings.Contains(o.Label, tone.Name) {
+		t.Fatal("an untested shell must not announce the sound", o)
+	}
 	action := respond("blue", 0)
 	f.reply(action)
 	if f.nurseryState().Tapped != 2 || f.Marks["work:nursery_knock"] != 0 {
@@ -80,6 +85,13 @@ func TestAshNurseryPuzzles(t *testing.T) {
 	if v := pulse(f, fieldCommand{Action: row.Action}); v.Visiting != "rook" || v.Guidance != "nursery_knock" || v.QuestHosts["nursery_tray"] != "active" {
 		t.Fatal("failed to resume at the nursery", v.Message)
 	}
+	if o, ok := f.nurseryOption(blue); !ok || !strings.Contains(o.Label, tone.Name) {
+		t.Fatal("lost the blue shell sound on return", o)
+	}
+	replay := respond("blue", 0)
+	if replay == action || f.nurseryState().Tapped != 2 || !strings.Contains(f.Progress.Message, tone.Line) {
+		t.Fatal("listening again should repeat the same sound without changing progress")
+	}
 	respond("red", 0)
 	respond("ochre", 0)
 	sample, wrong := "", ""
@@ -88,6 +100,12 @@ func TestAshNurseryPuzzles(t *testing.T) {
 			sample = color
 		} else {
 			wrong = color
+		}
+	}
+	f.reply(replay)
+	for i, shell := range f.nursery.Shells {
+		if o, ok := f.nurseryOption(f.place(shell.Site)); !ok || !strings.Contains(o.Label, f.nursery.Tones[f.nurseryTone(i)].Name) {
+			t.Fatal("missing sound before wrapping", shell.Site, o)
 		}
 	}
 	respond(wrong, 0)

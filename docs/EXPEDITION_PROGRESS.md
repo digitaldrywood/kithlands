@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · H02 · hear the shell again
+
+An ochre, red or blue shell keeps its sound label after the first tap. Recheck it without duplicating progress and use the landmark for the next shell. [Inspected rechecking and wrapping](proofs/expedition-recheck-ZxtVLjpr/shells.webp) on Chrome 27088. TestAshNurseryEarly passed all four fresh classes through the first three quests. Paths, party, puzzle, cradle, data and balance checks passed. Simulated times to the wall ranged from 214.6 to 235.2 seconds with zero downs.
+
 ## December 29 · Field snapshots · keep patrol movement precise
 
 Outside combat, send full positions and reuse the enemy list only when every other field and row order still match. Combat receives full rows. Compared 89 Alden snapshots per arm. Median decode and reconstruction fell from 2.134 to 1.188 ms. Over 320 loopback requests compressed bytes fell from 18,844 to 11,573 with similar latency. Tested all four old and new client/server combinations including retry, stale data and mutation. The integrated Go section tests, field_sections_test.gd, validation, simulation and Chrome 27086 save reload passed. Cold and reload were 50.5 and 49.8 FPS across 181 frames each. Movement still needs separate measurement.

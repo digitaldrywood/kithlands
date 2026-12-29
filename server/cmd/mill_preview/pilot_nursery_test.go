@@ -89,6 +89,18 @@ func pilotNurseryRoute(c *campaign, early bool) {
 		say(color, 0)
 		if early && color == "ochre" {
 			nurseryPause(c)
+			c.turn("tracking:off")
+			c.approachQuest("use:nursery_ochre")
+			c.turn("use:nursery_ochre")
+			card := c.v.Council
+			if card == nil || len(card.Replies) != 1 || card.Replies[0].Label != "Tap again" || !strings.Contains(card.Question, "blue half") {
+				c.fail("expected the next landmark on listening again")
+			}
+			nurseryInput(c, "nursery_ochre", 0)
+			if !c.v.HideObjective || c.v.Nursery.Tapped != 1 || !strings.Contains(c.v.Message, card.Clue) {
+				c.fail("tapping twice changed the sound, count or tracking")
+			}
+			c.turn("tracking:on")
 		}
 	}
 	sample := ""

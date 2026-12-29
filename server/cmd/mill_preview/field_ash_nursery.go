@@ -13,10 +13,13 @@ type nurseryDef struct {
 	Brother          nurseryBrother
 	Home             string `json:"ash_nursery"`
 	Host, Profession string
-	Tones            []string
+	Tones            []shellTone
+	Listen           string
 	Shells, Jets     []nurseryStep
 	Quests           []nurseryQuest
 }
+
+type shellTone struct{ Name, Line string }
 
 type nurseryQuest struct {
 	ID, Name, Hook, Goal, Finish, Item, Reward string
@@ -26,9 +29,9 @@ type nurseryQuest struct {
 }
 
 type nurseryStep struct {
-	Mode, Site, Task, Line, Hint string
-	Choices                      []string
-	Correct                      int
+	Mode, Site, Task, Line, Hint, Landmark string
+	Choices                                []string
+	Correct                                int
 }
 
 type nurseryView struct {
@@ -59,7 +62,7 @@ func (f *fieldSession) initNursery(dir string) error {
 		s := f.place(id)
 		return s.Kind == "nursery" && strings.HasPrefix(id, "nursery_")
 	}
-	if f.story(d.Home).ID == "" || !siteOK(d.Host) || len(d.Quests) != 3 || len(d.Tones) != 3 || len(d.Shells) != 3 || len(d.Jets) != 2 || d.Profession == "" {
+	if f.story(d.Home).ID == "" || !siteOK(d.Host) || len(d.Quests) != 3 || d.Listen == "" || len(d.Tones) != 3 || len(d.Shells) != 3 || len(d.Jets) != 2 || d.Profession == "" {
 		return fmt.Errorf("invalid ash nursery in %q", d.Home)
 	}
 	valid := func(s nurseryStep) bool {
@@ -71,7 +74,7 @@ func (f *fieldSession) initNursery(dir string) error {
 	}
 	seen := map[string]bool{d.Host: true}
 	for i, s := range d.Shells {
-		if seen[s.Site] || !siteOK(s.Site) || s.Task == "" || d.Tones[i] == "" {
+		if seen[s.Site] || !siteOK(s.Site) || s.Task == "" || s.Landmark == "" || d.Tones[i].Line == "" || d.Tones[i].Name == "" {
 			return fmt.Errorf("invalid shell %q", s.Site)
 		}
 		seen[s.Site] = true
@@ -181,7 +184,7 @@ func (f *fieldSession) nurseryNotes() string {
 	var notes strings.Builder
 	for i, s := range f.nursery.Shells {
 		if f.Marks["nursery_tapped"]&(1<<i) != 0 {
-			fmt.Fprintf(&notes, "\n%s · %s", f.place(s.Site).Name, f.nursery.Tones[f.nurseryTone(i)])
+			fmt.Fprintf(&notes, "\n%s %s · %s", f.place(s.Site).Name, s.Landmark, f.nursery.Tones[f.nurseryTone(i)].Line)
 		}
 	}
 	return notes.String()
@@ -209,14 +212,20 @@ func (f *fieldSession) nurseryMove(q *nurseryQuest, n int, requested string) (nu
 			if s.Mode == "sample" && requested == "" && f.nurseryTone(i) != 0 {
 				continue
 			}
-			if s.Mode == "tap" && f.Marks["nursery_tapped"]&(1<<i) != 0 {
+			heard := f.Marks["nursery_tapped"]&(1<<i) != 0
+			if s.Mode == "tap" && heard && requested == "" {
 				continue
 			}
 			s.Site = shell.Site
-			if s.Mode == "sample" {
-				s.Line = f.nursery.Tones[f.nurseryTone(i)]
-			} else {
-				s.Task = shell.Task
+			if s.Mode == "tap" && !heard {
+				s.Task = shell.Task + " " + shell.Landmark
+				return s, i
+			}
+			tone := f.nursery.Tones[f.nurseryTone(i)]
+			s.Line = tone.Line
+			if s.Mode == "tap" {
+				next, _ := f.nurseryMove(q, n, "")
+				s.Mode, s.Task, s.Choices = "listen", next.Task, []string{f.nursery.Listen}
 			}
 			return s, i
 		}
@@ -258,7 +267,10 @@ func (f *fieldSession) nurseryOption(site fieldSite) (option, bool) {
 		}
 		return option{ID: site.ID, Label: label}, true
 	}
-	s, _ := f.nurseryMove(q, n, site.ID)
+	s, i := f.nurseryMove(q, n, site.ID)
+	if s.Site == site.ID && (s.Mode == "listen" || s.Mode == "sample") {
+		return option{ID: site.ID, Label: site.Name + " · " + f.nursery.Tones[f.nurseryTone(i)].Name}, true
+	}
 	return option{ID: site.ID, Label: s.Task}, s.Site == site.ID
 }
 
@@ -364,6 +376,9 @@ func (f *fieldSession) nurseryReply(c *councilCard, action string) {
 	f.detourHost = ""
 	summary := ""
 	switch s.Mode {
+	case "listen":
+		f.Progress.Message = s.Line + " · " + s.Task
+		return
 	case "offer":
 		f.questItem("accepted:"+q.ID, 1)
 	case "finish":
@@ -382,7 +397,7 @@ func (f *fieldSession) nurseryReply(c *councilCard, action string) {
 		switch s.Mode {
 		case "tap":
 			f.questItem("nursery_tapped", 1<<i)
-			summary = f.nursery.Tones[f.nurseryTone(i)] + " · "
+			summary = f.nursery.Tones[f.nurseryTone(i)].Line + " · "
 			if f.Marks["nursery_tapped"] != 7 {
 				f.Progress.Message = summary + f.nurseryProgress(q, n)
 				return

@@ -29,11 +29,16 @@
     {"id":"nursery_south","name":"South steam jet","kind":"nursery","story":"rook","prop":"treasure","x":-388,"z":-20.4},
     {"id":"nursery_drain","name":"Drain grate","kind":"nursery","story":"rook","prop":"treasure","x":-384.9,"z":-24.6}
   ],
-  "tones":["Something rattles in the hollow rim. Two dry clicks, then a third when you turn it over.","One high, clear note. It rings until you put a thumb on the rim.","A dull thud. There’s still a little orchard clay packed inside."],
+  "tones":[
+    {"name":"Hollow rattle","line":"Something rattles in the hollow rim. Two dry clicks, then a third when you turn it over."},
+    {"name":"Clear ring","line":"One high, clear note. It rings until you put a thumb on the rim."},
+    {"name":"Dull thud","line":"A dull thud. There’s still a little orchard clay packed inside."}
+  ],
+  "listen":"Tap again",
   "shells":[
-    {"site":"nursery_ochre","task":"Tap the ochre half outside the Coal Shrine"},
-    {"site":"nursery_blue","task":"Tap the blue half northwest of the nursery square"},
-    {"site":"nursery_red","task":"Tap the red half south of the nursery steps"}
+    {"site":"nursery_ochre","task":"Tap the ochre half","landmark":"outside the Coal Shrine"},
+    {"site":"nursery_blue","task":"Tap the blue half","landmark":"northwest of the nursery square"},
+    {"site":"nursery_red","task":"Tap the red half","landmark":"south of the nursery steps"}
   ],
   "jets":[
     {"site":"nursery_north","task":"Fit a tile to the north jet","line":"A short lip of iron sticks up on the left. Steam pushes against the right side. There’s a deep groove in one end of your tile.","choices":["Set the groove on the right","Hook the groove over the left lip"],"correct":1,"hint":"The tile skids back into your hands. Catch the raised lip with the groove."},
@@ -43,12 +48,12 @@
     {
       "id":"nursery_knock","name":"Before the First Knock","level":1,"xp":12,
       "hook":"When my little brother hatched, we heard him knocking from the far end of the orchard. This year we keep finding split shells in the morning. Nobody’s heard a thing. I’ve set three empty halves aside. Would you listen to them for me?",
-      "goal":"Tap all three empty halves. One has a hollow rattle. Bring that half to Ash’s tray inside the Coal Shrine, north of the ember jar. Follow the Obsidian Scar east, then head north at the bloom for the nursery.",
+      "goal":"Tap all three halves. To reach the nursery, follow the Obsidian Scar east and turn north at the bloom. Tap again or compare sounds in your journal. Bring the rattling half to Ash’s tray in the Coal Shrine, north of the ember jar.",
       "finish":"Hear that? Something’s got between the layers. Here, take my tuning fork. My brother made it from the first spoon he ever bent. Hold the foot against a crack and you’ll hear how far it runs.",
       "item":"water","quantity":2,"reward":"Shell tuning fork",
       "steps":[
         {"mode":"tap","task":"Tap all three halves in any order","line":"Hold the half by the rim. The children have worn a little hollow in the tapping stick.","choices":["Tap the rim and turn it over"]},
-        {"mode":"sample","task":"Lift the half with the hollow rattle","choices":["Wrap this half in felt"],"hint":"The half you want rattles when you turn it over. Check your notes in the journal."}
+        {"mode":"sample","task":"Lift the half with the hollow rattle","choices":["Wrap this half in felt"],"hint":"Leave this one here. Check your journal for the half that rattled."}
       ]
     },
     {
