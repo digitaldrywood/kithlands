@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · District labels · Preserve area priority in the map index
+
+The atlas and gathering labels share a 32 m grid that preserves the source ordering for overlapping names. Across 14,926 sampled locations all labels matched. Mint median lookup fell from 370 to 6 microseconds and whole atlas refresh from 606 to 236. Vale lookup changed from 5 to 6. Startup lookup of 71 labels including index work fell from 13.826 to 2.407 ms. Retested both Godot scripts with shared data present after an initial staging error. Atlas, journal and browser reload passed.
+
 ## December 29 · H04.03 · Step clear when the second brace locks
 
 The Ironback winds up a shale burst. Ground dodge suggestions now avoid the interaction radius of the lever and other story hosts. At 0.8 seconds reaction time, five Brin openers took 0 on keyboard and click dodges, 2–3 guarding and 8–12 idle. Solo and trio reached the vote without a down. The browser showed 44 HP before and after strafing, with one second to counter. See docs/proofs/expedition-shaleburst-euBmCb4p/shaleburst.webp. Captain, Belfry and Shoal pressure checks passed, including a 56.1 second reacting trio win against the Shoal liege in a separate replay.

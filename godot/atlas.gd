@@ -20,6 +20,7 @@ const INK := Color("101c21")
 const IVORY := Color("ffedc8")
 const AQUA := Color("82e5e0")
 const COMPASS := -0.361
+const DISTRICT_CELL := 32.
 var bearing := COMPASS
 var leader_yaw := PI
 var _next_heading_draw := 0
@@ -60,11 +61,15 @@ var _site_count := -1
 var _story_sites := {}
 var _wild_sites := []
 var _chests := []
+var _districts := {}
+var _area_count := -1
 var world: Dictionary = {}:
 	set(value):
 		world = value
 		patrol_ranges.clear()
 		_site_count = -1
+		_area_count = -1
+		_districts.clear()
 var frame: Dictionary = {}
 var center := Vector2.ZERO
 var wide_chart := false
@@ -295,6 +300,28 @@ func _tracked_station(site: Dictionary) -> bool:
 	)
 
 
+func _district_cell(at: Vector2) -> Vector2i:
+	return Vector2i((at / DISTRICT_CELL).floor())
+
+
+func district_name(at: Vector2) -> String:
+	if _area_count != world.areas.size():
+		_districts.clear()
+		_area_count = world.areas.size()
+		for area in world.areas:
+			if not area.name:
+				continue
+			var midpoint := Vector2(area.x, area.z)
+			var half := Vector2(area.w, area.d) * .5 + Vector2.ONE * .001
+			var start := _district_cell(midpoint - half)
+			var end := _district_cell(midpoint + half)
+			for x in range(start.x, end.x + 1):
+				for z in range(start.y, end.y + 1):
+					_districts.get_or_add(Vector2i(x, z), []).append(area)
+	var cell := _district_cell(at)
+	return preload("res://wayfinder.gd").area_name(_districts.get(cell, []), at)
+
+
 func _index_sites() -> void:
 	if _site_count == world.sites.size():
 		return
@@ -461,7 +488,7 @@ func update_state(data: Dictionary) -> void:
 	heading = expedition.get("name", "")
 	if not heading:
 		heading = story.get("name", _dungeon(center) if center.x > 150 else "Kingfisher Vale")
-	var district := preload("res://wayfinder.gd").area_name(world.areas, center)
+	var district := district_name(center)
 	if district:
 		heading = district
 	if data.get("available") is Array:

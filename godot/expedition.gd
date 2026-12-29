@@ -1532,12 +1532,12 @@ func prepare_world(data: Dictionary) -> void:
 	if region:
 		return
 	world = data
+	atlas.world = data
 	hud.steps.plans = data.get("plans", {})
 	for site in data.sites:
 		site.resource = site.kind in ["plant", "gather", "fish", "mine", "herbs"]
 		if site.resource:
-			site.search_area = preload("res://wayfinder.gd").area_name(data.areas, Vector2(site.x, site.z))
-	atlas.world = data
+			site.search_area = atlas.district_name(Vector2(site.x, site.z))
 	region = load("res://region.gd").new()
 	add_child(region)
 	region.landing_chime.connect(feedback.chapel_bell)

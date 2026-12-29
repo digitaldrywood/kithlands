@@ -926,6 +926,18 @@ func _check_search_area() -> void:
 	var wayfinder := preload("res://wayfinder.gd")
 	assert(wayfinder.area_name(areas, Vector2(-27, -17)) == "Barley Lane")
 	assert(wayfinder.area_name(areas, Vector2(-26, -17)) == "")
+	var chart := preload("res://atlas.gd").new()
+	chart.world = {"areas": areas}
+	assert(chart.district_name(Vector2(-26, -17)) == "")
+	areas.append({"name": "Second", "x": 0, "z": -32, "w": 64, "d": 64})
+	for x in [-33., -32., -27., -26., 0., 32., 32.01]:
+		for z in [-64.01, -64., -17., 0., .01]:
+			var point := Vector2(x, z)
+			assert(chart.district_name(point) == wayfinder.area_name(areas, point))
+	chart.world = {"areas": [areas[1], areas[0]]}
+	assert(chart.district_name(Vector2(-32, -17)) == "Second")
+	chart.options.free()
+	chart.free()
 	var hud := Tracker.new()
 	var events := []
 	hud.journal.connect(func(): events.append("journal"))
