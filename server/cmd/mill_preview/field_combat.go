@@ -1388,6 +1388,13 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			previous, e.ExposedLast = e.ExposedLast, 0
 		}
 		snare := f.kiteSnare(e)
+		parcel := 0
+		if e.ID == soundTax && !echo {
+			if k := f.parcelReady(); k > 0 && k <= 2 && cast == f.secondToll.sound.Phases[k-1].Name {
+				parcel = k
+			}
+		}
+		usedParcel := false
 		caught, exposed, damage := 0, 0, 0
 		var drained float64
 		dodged, blocked := e.Marked, uint8(0)
@@ -1411,6 +1418,8 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 					if previous&(1<<j) != 0 {
 						f.Cooldowns["deep:"+id] = f.rules.Resonance.RepeatSeconds
 						f.Cooldowns["wound:"+id] = f.rules.Resonance.RepeatSeconds
+					} else if wounding && parcel == 2 {
+						usedParcel = true
 					} else if wounding {
 						f.Cooldowns["wound:"+id] = max(f.Cooldowns["deep:"+id], f.rules.Resonance.WoundSeconds)
 					}
@@ -1418,6 +1427,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				hp := f.Progress.HP[j]
 				depth := radius - f.Members[j].dist(center)
 				if f.applyHit(e, j, spec.Power+e.Level+phase.Power+bonusPower, true, cast, depth) {
+					if usedParcel {
+						f.questItem(parcelSpent, 1)
+					}
 					return
 				}
 				if opening && bellThief(e.ID) {
@@ -1430,6 +1442,10 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 						levy.Mana = 0
 						f.Progress.Message = f.secondToll.sound.Press.Bait.Washed
 					}
+					if parcel == 1 && f.Mana[j] > 0 {
+						usedParcel = true
+						levy.Mana = 0
+					}
 					loss := min(float64(levy.Mana), f.Mana[j])
 					f.Mana[j] -= loss
 					drained += loss
@@ -1438,6 +1454,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				damage += loss
 				f.tideImpact(e, cast, j, loss)
 			}
+		}
+		if usedParcel {
+			f.triggerParcel(parcel)
 		}
 		f.lessonImpact(e, cast, lessonGuard, blocked, dodged)
 		if f.drills != nil {
@@ -1557,6 +1576,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				return
 			}
 			f.aftershock(e, e.point)
+			if usedParcel {
+				f.Progress.Message += " · " + f.secondToll.works.Parcel.Spent[parcel-1]
+			}
 			if drained > 0 {
 				f.Progress.Message += fmt.Sprintf(" • %.0f mana lost", drained)
 			}

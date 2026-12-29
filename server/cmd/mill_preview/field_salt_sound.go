@@ -135,6 +135,9 @@ func (f *fieldSession) soundStep(i, n int) riverStep {
 		if n == 1 {
 			s.Task = d.Hunt
 		}
+		if k := f.parcelReady(); k > 0 && k <= len(f.secondToll.works.Parcel.Armed) {
+			s.Line += " " + f.secondToll.works.Parcel.Armed[k-1]
+		}
 		if k := f.Marks[soundRig]; k > 0 && k <= len(d.Gear) {
 			s.Line = d.Gear[k-1] + " · " + s.Line
 		}

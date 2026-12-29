@@ -19,6 +19,7 @@ const (
 )
 
 type saltWorks struct {
+	Parcel                              pilotParcel
 	thrush                              thrushFlight
 	Jobs                                []worksJob
 	Shares                              []worksShare
@@ -81,6 +82,9 @@ func (f *fieldSession) initSaltWorks(dir string) error {
 }
 
 func (f *fieldSession) checkSaltWorks() error {
+	if err := f.checkParcel(); err != nil {
+		return err
+	}
 	if err := f.checkThrush(); err != nil {
 		return err
 	}
@@ -158,7 +162,7 @@ func (f *fieldSession) worksBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return f.appendThrush(book)
+	return f.parcelBook(f.appendThrush(book))
 }
 
 func (f *fieldSession) worksStep(site string) (*worksJob, int) {
@@ -202,6 +206,9 @@ func (f *fieldSession) worksCard(site fieldSite, c *councilCard, add func(string
 		return c
 	}
 	j, n := f.worksStep(site.ID)
+	if i := f.parcelStep(site.ID); i >= 0 && (j == nil || f.Pinned == parcelQuest) {
+		return f.parcelCard(i, c, add)
+	}
 	if j == nil {
 		return nil
 	}
@@ -235,6 +242,10 @@ func (f *fieldSession) worksCard(site fieldSite, c *councilCard, add func(string
 func (f *fieldSession) worksReply(site, verb string) {
 	d := &f.secondToll.works
 	f.detourHost = ""
+	if strings.HasPrefix(verb, "parcel:") {
+		f.parcelReply(site, verb)
+		return
+	}
 	if site == worksTable && f.done(worksEnd) {
 		for k, s := range d.Shares {
 			switch verb {

@@ -27,6 +27,25 @@
     {"id":"works_gleam","name":"Glass crawler","kind":"slime","x":94,"z":793,"to_x":94,"to_z":798,"level":12,"livery":"bcf8e7","bonusHP":255,"opener":{"name":"Shattered light","warning":"Guard or dodge. An unblocked hit flashes back at an ally.","reach":7,"windup":2.4,"radius":3,"impact":10,"recovery":1.7},
      "followUp":{"name":"Mirror flare","warning":"Move out of the reflected light or interrupt.","windup":2.2,"radius":3.5,"impact":12}}
   ],
+  "parcel":{
+    "quest":{"id":"salt_parcel","npc":"salt_ren","name":"One dry pocket","icon":"fish","level":12,"xp":107,"gold":9,
+      "description":"Ren • My boy ran into the Bow Tax. He ducked the anchor and took a length of chain across the ribs. The whole boat was ankle deep in water. All he could find to bind the cut was his shirt. I’ve sewn a dry pocket inside every pilot’s coat since. Bring a pike and I’ll show you what goes in yours.",
+      "objective":"Catch a silver pike north of the fish scales at the Sun House.",
+      "readyLine":"That’s a good knot. Leave the end long enough to get a finger through. You’ll be glad of it when your hands are cold.",
+      "returnNote":"Take the pocket to Ren. He’ll sew it into the lining.",
+      "partyGuide":"Cooking and First Aid · Optional",
+      "benefit":"One party defense against the Bow Tax. Choose mana protection or wound protection. Dodges and blocks save the pocket."},
+    "training":"Learn %s free at the Dry Court cot in Crafting › Trades.",
+    "cot":"salt_camp","fish":"pike","source":"salt_pike","trades":["Cooking","First Aid"],
+    "short":"Keep one pike for Ren after other orders. Fish north of the scales.",
+    "steps":[
+      {"site":"toll_pier_works_weir","task":"Cooking · Split a pike at the fish scales by the Sun House.","line":"Ren’s knife lies beside two pans. One holds a clear broth. The other has a spoon standing straight up in it. A note says, ‘This has to fit in a pocket.’","choices":["Fill it with the thin broth","Set the thick stock in a mould"],"correct":1,"retry":"The lining’s dry. It won’t hold liquid."},
+      {"site":"toll_pier_works_net","task":"First Aid · Find clean linen at the catch cloth, south of Roof Run. Watch for Saltwing.","line":"Fresh linen hangs under the top rail. The lower fold is soft with old rain. There’s one dry strip above the watermark.","choices":["Cut the dry strip and boil it","Wring out the lower fold"],"retry":"The tide leaves grit behind. Take the strip above the mark."},
+      {"site":"toll_pier_works_weir","task":"Return to the fish scales to pack one defense for the Bow Tax.","line":"One dry pocket. Tuck the stock inside for a mouthful of broth, or bind the cloth to the lining. Either will cover everyone caught in one strike. You still take the hit.","choices":["Broth · Stop the first anchor mana drain","Dressing · Stop the first chain sweep wound"]}
+    ],
+    "armed":["Pocket broth · Saves the party’s mana on one anchor hit.","Pocket dressing · Prevents one sweep from wounding the party."],
+    "spent":["Pocket broth used · No anchor mana loss","Pocket dressing used · Sweep wounds prevented"]
+  },
   "withdraw":"Leave it for now",
   "payment":"Trade one %s for %s",
   "accounts":[

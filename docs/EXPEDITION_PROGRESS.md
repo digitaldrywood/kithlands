@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · One dry pocket · #346
+
+Ren can teach a cook and first aider to [pack one defense](proofs/expedition-parcel-Pw20fTTY/parcel.webp) for the Bow Tax. TestEarnedSaltParcel, TestParcelStrike and TestParcelLessons passed on the combined noon boat and pack hunt build. The broth protects against mana loss from one anchor. The dressing prevents a sweep wound. Neither negates the impact. The first 35 saved Mint departures reviewed had 30 starter weapons and five equipped main-hand upgrades. Both routes need a reason to use earned money before the level 19 drops.
+
 ## December 29 · Skiv and Rattlejaw · #354
 
 Hesta can open both gates for an optional group hunt. [The warning and two attacks](proofs/expedition-chain-f6KNNZvA/chain.webp) show how to stop Skiv’s second shot. The staged trio reached 42% minimum health and returned without a down. TestCollarHunt, TestCollarCounterplay and TestEarnedCollar passed. On ea29332dc TestEarnedControlRoutes passed both private level 20 roads with manual takeovers. Lightship took 1,219.5 simulated seconds with 68% minimum health and Orchard 1,625.3 with 65%. See [the first 28 solo timing results](https://github.com/digitaldrywood/kithlands/issues/354#issuecomment-8199041844) for the travel and spending concerns.
