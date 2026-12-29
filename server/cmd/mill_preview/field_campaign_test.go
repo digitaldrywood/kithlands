@@ -17,6 +17,7 @@ import (
 // client. No position changes, XP grants or inventory shortcuts. This is a
 // lower-bound pacing check, not a measurement of human reading or exploration.
 type campaign struct {
+	roles                                     *roadRoles
 	handoffs                                  *trialHandoffs
 	training                                  *founderTraining
 	travel, meals                             int
@@ -113,6 +114,9 @@ func (c *campaign) input(cmd fieldCommand) {
 	}
 	if c.pressure != nil {
 		c.pressure.observe(c, v)
+	}
+	if c.roles != nil {
+		c.roles.observe(c, cmd, v)
 	}
 	if c.handoffs != nil {
 		c.handoffs.observe(c, cmd, v)
@@ -547,6 +551,9 @@ func (c *campaign) fight() {
 			continue
 		}
 		s := v.Skills[slot]
+		if c.roles != nil && s.Owner != c.f.Leader {
+			continue
+		}
 		if s.Locked || s.Reason != "" || (c.onlySkill != "" && s.ID != c.onlySkill) {
 			continue
 		}

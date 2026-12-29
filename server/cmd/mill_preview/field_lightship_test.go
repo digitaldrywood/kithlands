@@ -169,8 +169,10 @@ func pilotCaptain(p *pilgrimage, site string) {
 	if e == nil {
 		c.fail("no captain")
 	}
-	leader := c.f.Lineup[c.f.Leader]
-	c.input(fieldCommand{Order: &fieldOrder{Mode: "party_profiles", Hero: leader, Switch: "auto"}})
+	if c.roles == nil {
+		leader := c.f.Lineup[c.f.Leader]
+		c.input(fieldCommand{Order: &fieldOrder{Mode: "party_profiles", Hero: leader, Switch: "auto"}})
+	}
 	c.input(fieldCommand{Formation: "spread"})
 	start, stock, wipes := c.f.Elapsed, c.f.count(d.Prize), c.wipes
 	pickup := c.collectNearby

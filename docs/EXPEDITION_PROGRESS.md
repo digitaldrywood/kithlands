@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Party orders across both level 20 roads
+
+TestEarnedProfileRoads completed four uninterrupted journeys on cf12c98da from the same earned level 15 trio. See [62 encounters](proofs/expedition-orders-_vjfozbe/encounters.csv). Islands took 1028.5 and 1043.5 simulated seconds. Orchard took 1462.6 and 1471.2. No hero fell. Auto improved the low against Orr from 30% to 82% but reduced the low against Ember Sow from 84% to 45%. These rehearsed routes include active player counters. They do not establish unaided difficulty or first-time play duration. Public and both trial browser packs matched the export. The installed Mac app passed signature checks and headless creation, arrival, first quest and reload.
+
 ## December 29 · Break the chain or silence the pipe
 
 Haul’s wheel rewards a timed dodge. A miss exposes the farthest hero to Vesk. Orr lets the party suppress either repairs or the mana drain and echo. Existing fights keep their prior rules. TestCaptainWinch, TestEarnedCaptainWheel, TestEarnedTowWarning, TestOrrStriker, TestEarnedOrrStriker, TestTrialCopyLegacy and TestMacTrialExclusion passed. Browser inspection covered both wheel states, the follow-up target and both choir casts. See docs/proofs/expedition-helm-se3ufnsB/helm.webp and docs/proofs/expedition-striker-vXlA8u3y/striker.webp. The trial stays at 20 and the public cap stays at 15.
