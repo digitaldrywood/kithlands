@@ -75,7 +75,7 @@
  "phases":[
   {"name":"Debt stamp","release":"levy_seal","levy":{"aim":"threat","warning":"Leave the stamp or guard. Exposed hits pay Vell."},"threshold":100,"power":5,"impact":9,"frequency":3,"radius":3.1,"interval":1.9,"windup":2.5},
   {"name":"Split tender","release":"levy_interest","levy":{"aim":"mana","warning":"Highest mana stamped. Evade or guard to crack the die.","mana":9},"threshold":70,"power":6,"impact":11,"frequency":2,"radius":3.5,"interval":1.85,"windup":2.25},
-  {"name":"Closing strike","release":"levy_debt","levy":{"aim":"self","warning":"Back away from Vell. The press catches everyone nearby."},"threshold":35,"power":7,"impact":12,"frequency":2,"radius":4.55,"interval":1.85,"windup":2.6,"woundOnHit":true}
+  {"name":"Closing strike","release":"levy_debt","levy":{"aim":"self","warning":"Move out or guard! The press crushes and slows healing."},"threshold":35,"power":7,"impact":23,"frequency":2,"radius":4.55,"interval":1.85,"windup":2.6,"woundOnHit":true}
  ],
  "jobs":[
   {"quest":{"id":"salt_tender","name":"The light coin","level":14,"npc":"salt_linn","icon":"ore","xp":176,"gold":16,
@@ -103,7 +103,7 @@
     "readyLine":"I kept the first coin we struck here. It’s heavy enough to wear on a chain, if you can stand the weight.","returnNote":"Return to Edda on the receiving platform.","benefit":"Optional L15 group boss. Earn Edda’s silver collar and loot two crystals each shift.",
     "keepsake":{"name":"The honest weight","icon":"charm","affixes":["Oak","Heron"]}},
     "steps":[
-      {"site":"toll_pier_mint_horn","task":"Optional group challenge · pull the master’s chain at the south crossing.","line":"Pulling the chain calls Vell to the Last Press. Move or guard on the first two stamps. Back away when the whole press falls.","choices":["Call Vell · L15 group"]},
+      {"site":"toll_pier_mint_horn","task":"Optional group challenge · pull the master’s chain at the south crossing.","line":"Pulling the chain calls Vell to the Last Press. Move or guard on the first two stamps. Back away before the whole press falls. A crushed limb is slow to heal.","choices":["Call Vell · L15 group"]},
       {"site":"toll_pier_mint_dais","task":"Defeat Vell at the Last Press south of the chain. Loot the body.","line":"The stamp follows threat, then mana. The last blow lands around Vell.","choices":["Inspect the press"]}]},
   {"quest":{"id":"salt_wages","name":"Back pay","level":14,"npc":"mint_edda","icon":"bag","xp":175,"gold":26,
     "description":"Edda • I can get the night crew paid before the next boat leaves. The kitchen and the sickroom both have outstanding bills. Which gets the first purse? Leave it at the window and take the other bag to the receiving pan.",

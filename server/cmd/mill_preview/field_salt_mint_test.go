@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 )
@@ -330,6 +331,59 @@ func TestSaltMintStamp(t *testing.T) {
 	f.mintImpact(e, d.Phases[1].Name, 0)
 	if e.HP != 1 || f.Marks[mintCalled] != 1 {
 		t.Fatal("refund bypassed final hit")
+	}
+}
+
+func TestSaltMintClosingStrike(t *testing.T) {
+	for _, valve := range []int{1, 2} {
+		for _, response := range []string{"stand", "leave", "guard", "interrupt"} {
+			t.Run(fmt.Sprintf("%d/%s", valve, response), func(t *testing.T) {
+				f := mintPilot(t, true).f
+				f.Marks[mintValve] = valve
+				f.mintCall()
+				i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == mintWarden })
+				if i < 0 {
+					t.Fatal("Vell did not answer the chain")
+				}
+				e := &f.Foes[i]
+				f.warp(e.point)
+				e.HP, e.Phase, e.Hits, e.Timer, e.Chasing = e.MaxHP/4, 3, 1, 0, true
+				full := f.Progress.HP
+				start := full[tank]
+				f.advanceFoe(i, .01)
+				press := f.combatSpec(e.fieldEnemy).Phases[2]
+				if !liveBlast(e) || e.Cast != press.Name || e.Remaining < 2 || f.Progress.Message != press.Levy.Warning {
+					t.Fatalf("missing warning %q for %q in %.1fs", f.Progress.Message, e.Cast, e.Remaining)
+				}
+				duration := e.Remaining
+				switch response {
+				case "leave":
+					f.Members[tank] = e.add(point{press.Radius + 1, 0})
+				case "guard", "interrupt":
+					f.resolveCast(response, e)
+				}
+				f.advanceFoe(i, duration)
+				loss := start - f.Progress.HP[tank]
+				wound := f.frame(false).Party[tank].HealLoss
+				switch response {
+				case "stand":
+					if slices.Contains(f.Progress.HP[:], 0) {
+						t.Fatalf("one strike dropped a healthy party member, %v to %v", full, f.Progress.HP)
+					}
+					if loss*4 < start*3 || loss >= start || wound == 0 {
+						t.Fatalf("expected a survivable blow that wounds and costs at least three quarters of health, lost %d/%d healing penalty %d", loss, start, wound)
+					}
+				case "guard":
+					if loss*2 >= start || wound != 0 {
+						t.Fatalf("guard failed, lost %d/%d healing penalty %d", loss, start, wound)
+					}
+				default:
+					if loss != 0 || wound != 0 {
+						t.Fatalf("avoidance failed, lost %d/%d healing penalty %d", loss, start, wound)
+					}
+				}
+			})
+		}
 	}
 }
 

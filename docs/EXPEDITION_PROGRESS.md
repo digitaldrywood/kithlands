@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Vell’s closing strike
+
+Vell now warns about the wound before the press comes down. In the [browser fight](proofs/expedition-lastpress-820j8gjj/counter.webp) the portrait click took Rowan into range and key 2 guarded the party before impact. Standing still and attacking through the warning dropped the earned trio to 10% health, down from 28%. Dodging without counters held at 63% and active play at 78%. TestSaltMintClosingStrike checked movement, guarding, interruption and standing still on both valve routes. The solo route passed with a low of 29%.
+
 ## December 28 · Z02.26 · A cart charged twice
 
 The Saffron Quay supplier now depends on [recovering and checking the freight](proofs/expedition-tags-YY0jOuql/claims.webp). Before signing, investigate another claim to switch suppliers. TestFreightRoad, TestFreightGuards, TestFreightEvidence and both earned TestPilotFreightClaims paths passed. On two earned saves the level 10–11 transition grew from 170–171 seconds without combat to 188–190 seconds with a single short fight. The existing level 7 patrol is too easy and the objective can still ask for a kill after the guard falls.
