@@ -1,7 +1,7 @@
 {
   "winterloads":"wild","stable":"clinker_trade","areas":[],"blocks":[],
   "provisions":{
-    "stops":{"rowan_watch":"rowan","clinker_watch":"clinker","load_carter":"clinker","rime_watch":"rime","load_steward":"rime"},
+    "stops":{"rowan_watch":"rowan","clinker_watch":"clinker","load_carter":"clinker","rime_watch":"rime","load_steward":"rime","pass_packer":"rime"},
     "meals":5,"food":"ration","drink":"water",
     "eat":"Eat between fights from Bags (B). Stand still until you finish.",
     "sip":"To recover mana, drink between fights from Bags (B)."

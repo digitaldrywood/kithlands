@@ -13,6 +13,7 @@ const (
 	boltRetry    = "bolts:short"
 	boltTie      = "bolts:tie"
 	boltPicking  = "bolts:picking"
+	boltFinish   = "bolts:finish"
 )
 
 type sailOrder struct {
@@ -21,6 +22,11 @@ type sailOrder struct {
 }
 
 type shoalBolts struct {
+	Finish struct {
+		Item, Alternative, Offer, Save, Receipt string
+		Price                                   int
+	}
+
 	Quest                        questDef
 	Board, Practice, Lead, Terms string
 	Choose, Clue, Plan, Layout   string
@@ -80,7 +86,20 @@ func (f *fieldSession) checkShoalBolts() error {
 	if !f.knownTrade(off.Trade) || off.Item == "" || off.Count <= 0 || f.material(off.Item).ID == "" {
 		return fmt.Errorf("invalid loft salvage")
 	}
+	lot := d.Finish
+	nettle := f.material(lot.Item)
+	if nettle.ID == "" || lot.Price <= nettle.Value || !slices.ContainsFunc(f.economy.Recipes, func(r fieldRecipe) bool {
+		return r.ID == lot.Alternative && r.Needs[off.Item] == 2 && r.Profession == off.Trade
+	}) {
+		return fmt.Errorf("invalid sail loft finishing lot")
+	}
+	for merchant := range f.economy.Exchange.Markets {
+		if lot.Price <= f.localBid(nettle, merchant) {
+			return fmt.Errorf("loft resale at %s", merchant)
+		}
+	}
 	text := []string{
+		lot.Offer, lot.Save, lot.Receipt,
 		off.Offer, off.Ask, off.Hint, off.Retry, off.Pull, off.Back, off.Receipt,
 		q.Name, q.Description, q.Objective, q.ReadyLine, q.ReturnNote, q.Benefit,
 		d.Lead, d.Terms, d.Choose, d.Clue, d.Plan, d.Layout, d.Cut, d.Retry, d.Undo,
@@ -173,6 +192,37 @@ func (f *fieldSession) boltBook(book []questDef) []questDef {
 	return append(book, q)
 }
 
+func (f *fieldSession) loftPatterns(d *shoalBolts) string {
+	lot, off := d.Finish, d.Salvage
+	if f.Marks[boltFinish] != 0 || f.Studies == nil || f.count(off.Item) < 1 || !f.hasProfession(off.Trade) {
+		return ""
+	}
+	rank := f.tradeLevel(off.Trade)
+	var cloaks []string
+	var keep string
+	for _, r := range f.economy.Recipes {
+		g := r.fittedOutput
+		if g == nil || r.Profession != off.Trade || r.Station != "craft" || r.Level > rank || !f.knowsPattern(r) {
+			continue
+		}
+		id := f.wearer(*g)
+		if id == "" {
+			continue
+		}
+		h := f.hero(id)
+		if r.ID == lot.Alternative && f.proficiency(h, *g) == "" && f.stocked(r) {
+			keep = fmt.Sprintf(lot.Save, g.Name)
+		}
+		if g.Slot == "cloak" && r.Needs[lot.Item] == 1 && r.Needs[off.Item] == 1 && len(r.Needs) == 2 && f.classPiece(h, g.Slot).ID == g.ID {
+			cloaks = append(cloaks, g.Name+" ("+h.Name+")")
+		}
+	}
+	if len(cloaks) == 0 {
+		return ""
+	}
+	return strings.TrimSpace(fmt.Sprintf(lot.Offer, strings.Join(cloaks, " / "), f.count(off.Item)) + " " + keep)
+}
+
 func (f *fieldSession) boltCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := f.secondToll.shoals.bolts
 	if d == nil {
@@ -192,6 +242,10 @@ func (f *fieldSession) boltCard(site fieldSite, c *councilCard, add func(string,
 		}
 		sell(b.Item, b.Price)
 		sell(b.Provision, b.Cost)
+		if note := f.loftPatterns(d); note != "" {
+			c.Question = note
+			offer("finish:"+f.Lineup[f.Leader], fmt.Sprintf(d.Sale, f.material(d.Finish.Item).Name, d.Finish.Price, f.count(d.Finish.Item)))
+		}
 	case f.done(q.ID) || f.Marks["accepted:"+q.ID] == 0:
 		return nil
 	case n == 0 && site.ID == d.Board:
@@ -250,6 +304,19 @@ func (f *fieldSession) boltReply(site, verb string) {
 	f.questItem(boltRevision, 1)
 	if f.done(q.ID) {
 		if site != b.Site {
+			return
+		}
+		if action == "finish:"+f.Lineup[f.Leader] && f.loftPatterns(d) != "" {
+			lot := d.Finish
+			if f.Gold < lot.Price {
+				f.Progress.Message = f.secondToll.pier.Empty
+				return
+			}
+			f.Gold -= lot.Price
+			f.questItem(boltFinish, 1)
+			f.give(lot.Item, 1)
+			f.Progress.Message = fmt.Sprintf(lot.Receipt, f.material(lot.Item).Name, lot.Price)
+			f.chestReceipt(f.place(site), f.Progress.Message)
 			return
 		}
 		id, price := b.Item, b.Price

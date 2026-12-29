@@ -20,6 +20,7 @@ func TestWinterPacking(t *testing.T) {
 		{"load_carter", "load_coke", "clinker"},
 		{"rime_watch", "rime_watch", "rime"},
 		{"load_steward", "load_wick", "rime"},
+		{"pass_packer", passKit, "rime"},
 	} {
 		if stop.host == "load_steward" {
 			f.questItem("done:load_coke", 1)
@@ -40,6 +41,7 @@ func TestWinterPacking(t *testing.T) {
 		}
 	}
 	steward := f.place("load_steward")
+	f.warp(steward.point)
 	f.economy.Exchange.Markets["rime_trade"].Ask["ration"] = 3
 	f.questItem("accepted:load_wick", 1)
 	page := f.questPage(questMeeting{host: steward.ID, selected: "load_wick"})
@@ -74,5 +76,41 @@ func TestWinterPacking(t *testing.T) {
 	party := marchingTrio(t)
 	if tip := party.winterPackingAdvice(steward); tip != "" {
 		t.Fatal("party advice", tip)
+	}
+}
+
+func TestPassMealStop(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[9] - f.Progress.XP)
+	f.rest(&f.Progress)
+	f.Gold = 20
+	stock := f.secondToll.cargo.Provisions
+	f.setCount(stock.Food, 0)
+	host := f.secondToll.freight.Jobs[0].Quest.NPC
+	f.warpInFormation(f.place(host).point)
+	c := &campaign{t: t, f: f, v: f.frame(false), walkQuests: true, dodgeWarnings: true, provisioned: true, low: 100}
+	p := &pilgrimage{campaign: c, continuous: true}
+	c.acceptQuest(passKit)
+	page := f.questPage(questMeeting{host: host, selected: passKit})
+	if page == nil || page.Errand == nil || page.Errand.Status != "active" || !strings.Contains(page.Errand.Work, f.place("rime_trade").Name) {
+		t.Fatal("no resupply directions at the pass")
+	}
+	before := f.Gold
+	p.packWinterMeals(host)
+	price, ok := f.ask(f.economy.Exchange.Markets["rime_trade"], stock.Food)
+	if !ok || f.count(stock.Food) != stock.Meals || before-f.Gold != price*stock.Meals || f.Pinned != passKit {
+		t.Fatal("lost shopping cost or objective")
+	}
+	p.packWinterMeals(host)
+	if f.count(stock.Food) != stock.Meals || before-f.Gold != price*stock.Meals {
+		t.Fatal("bought duplicate supplies")
+	}
+	full := f.member(f.Progress, f.Leader).MaxHP
+	f.Progress.HP[f.Leader] = full * 3 / 4
+	c.tick("")
+	c.catchBreath()
+	if f.Progress.HP[f.Leader] != full || f.count(stock.Food) != stock.Meals-1 || c.v.Combat {
+		t.Fatal("walked into the next fight without eating")
 	}
 }

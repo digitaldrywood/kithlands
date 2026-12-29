@@ -40,14 +40,11 @@ func TestWinterLoads(t *testing.T) {
 	}
 }
 
-func pilotLoad(p *pilgrimage, i int, team bool) {
+func (p *pilgrimage) packWinterMeals(host string) {
 	c := p.campaign
-	j := c.f.secondToll.cargo.Jobs[i]
-	q := j.Quest
-	start, xp, kills := c.f.Elapsed, c.f.Progress.XP, c.kills
 	stock := c.f.secondToll.cargo.Provisions
-	if p.continuous && !team && (i == 0 || i == 2) && c.f.count(stock.Food) < stock.Meals {
-		shop := stock.Stops[q.NPC] + "_trade"
+	if p.continuous && c.f.Progress.Size == 1 && c.f.count(stock.Food) < stock.Meals {
+		shop := stock.Stops[host] + "_trade"
 		c.visit(shop)
 		for range stock.Meals - c.f.count(stock.Food) {
 			c.turn("buy:" + stock.Food)
@@ -56,6 +53,16 @@ func pilotLoad(p *pilgrimage, i int, team bool) {
 			p.fail("could not stock up at " + shop)
 		}
 		c.t.Logf("Restocked at %s, %d meals and %d gold", shop, c.f.count(stock.Food), c.f.Gold)
+	}
+}
+
+func pilotLoad(p *pilgrimage, i int, team bool) {
+	c := p.campaign
+	j := c.f.secondToll.cargo.Jobs[i]
+	q := j.Quest
+	start, xp, kills := c.f.Elapsed, c.f.Progress.XP, c.kills
+	if !team && (i == 0 || i == 2) {
+		p.packWinterMeals(q.NPC)
 	}
 	c.acceptQuest(q.ID)
 	if row := c.utilityRow(q.ID); !row.Local || row.Action != "use:"+j.Step.Site {

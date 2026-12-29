@@ -65,6 +65,9 @@ func (p *pilgrimage) runFreight(elite bool, choice int, dir string) {
 			continue
 		}
 		c.acceptQuest(q.ID)
+		if q.ID == passKit {
+			p.packWinterMeals(q.NPC)
+		}
 		for n, s := range j.Steps {
 			p.freightDirection(q.ID, s.Site, q.ID == passBill, true, false)
 			if q.ID == passBill && n == 0 {

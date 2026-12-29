@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Pack for the pass and choose a cloak
+
+Ive points a solo traveler short of meals to the nearest trader and quotes the price. Olin offers one nettle after delivery and compares a cloak against saving flax for bindings. Inspected both browser conversations in docs/proofs/expedition-packing-PY6PBUtr. All eight focused checks passed, including earned gear, shopping and legacy saves. Two scouted solo crossings survived after a rushed approach pulled a second patrol and wiped. These were automated trials.
+
 ## December 29 · Scout from inside targeting range
 
 The solo packet run approached the reef without waiting and wiped. The first scouting attempt could stand exactly 14 m away, outside the selection radius. The pilot now steps closer and checks the visible approach risk while the patrol moves away. TestContinuousIslands reached 20 on the solo hot pitch and packet routes in 1,225.9s and 1,167.9s, both with eleven kills and no wipes. At the shelter the pilot now answers the open card once, avoiding a second visit during which the target could die. TestEarnedLoftFinish completed both recipes with that change.

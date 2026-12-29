@@ -26,17 +26,19 @@ func TestEarnedLoftWeaver(t *testing.T) {
 	pilotLoftWeaver(p)
 }
 
-func pilotLoftWeaver(p *pilgrimage) string {
+func (p *pilgrimage) saveLoftProof(stage string) {
+	if dir := os.Getenv("KITHLANDS_LOFT_PROOF"); dir != "" {
+		if err := p.f.writeSave(filepath.Join(dir, stage+".json"), os.Link); err != nil {
+			p.t.Fatal(err)
+		}
+	}
+}
+
+func pilotLoftDelivery(p *pilgrimage, prefix string) {
 	c, f := p.campaign, p.f
 	d := f.secondToll.shoals.bolts
 	b, hero := d.Orders[0], f.Lineup[f.Leader]
-	save := func(stage string) {
-		if dir := os.Getenv("KITHLANDS_LOFT_PROOF"); dir != "" {
-			if err := f.writeSave(filepath.Join(dir, stage+".json"), os.Link); err != nil {
-				c.t.Fatal(err)
-			}
-		}
-	}
+	save := func(stage string) { p.saveLoftProof(prefix + stage) }
 	choose := func(suffix string) string {
 		if c.v.Council != nil {
 			for _, a := range c.v.Council.Replies {
@@ -64,7 +66,6 @@ func pilotLoftWeaver(p *pilgrimage) string {
 				c.fail("untrained weaver")
 			}
 		}
-		c.turn("reply:toll:" + b.Site + ":leave")
 		c.turn("trade:learn:" + d.Salvage.Trade)
 		c.visit(b.Site)
 	}
@@ -100,8 +101,15 @@ func pilotLoftWeaver(p *pilgrimage) string {
 	}
 	c.visit(d.Quest.NPC)
 	c.claim(d.Quest.ID)
+}
+
+func pilotLoftWeaver(p *pilgrimage) string {
+	pilotLoftDelivery(p, "")
+	c, f := p.campaign, p.f
+	d := f.secondToll.shoals.bolts
+	hero := f.Lineup[f.Leader]
 	c.approachQuest("use:" + d.Board)
-	save("bench")
+	p.saveLoftProof("bench")
 	r := hollowRecipe(c.t, f, "makeweircuff")
 	if !r.CanMake || r.NoUpgrade {
 		c.fail(fmt.Sprintf("blocked %s %s", r.Description, r.Replacement))
@@ -122,7 +130,7 @@ func pilotLoftWeaver(p *pilgrimage) string {
 	if !bandImprovement(change) || f.rewardLoadout(f.hero(hero)).worn[item.Slot].ID != item.ID {
 		c.fail("ineffective craft " + rewardComparison(change))
 	}
-	save("worn")
+	p.saveLoftProof("worn")
 	c.t.Logf("Loft L%d %s %s %s flax %d", item.Level, item.ID, item.Name, rewardComparison(change), f.count("flax"))
 	return item.ID
 }
