@@ -31,6 +31,7 @@
   {"id":"toll_pier_choir_pipe","kind":"toll","name":"First pipe","prop":"Planks","x":-5,"z":1281,"wild":true},
   {"id":"toll_pier_choir_bell","kind":"toll","name":"Glass striker","prop":"Planks","x":4,"z":1287,"wild":true},
   {"id":"toll_pier_choir_drum","kind":"toll","name":"The fire drum","prop":"Planks","x":0,"z":1313,"wild":true},
+  {"id":"toll_pier_choir_test","kind":"toll","name":"Slate test trolley","prop":"Planks","x":0,"z":1258,"wild":true},
   {"id":"toll_pier_choir_rail","kind":"toll","name":"Track selector","prop":"Planks","x":7,"z":1260,"wild":true},
   {"id":"toll_pier_choir_cart","kind":"toll","name":"Roof slate wagon","prop":"Planks","x":7,"z":1235,"wild":true}
  ],
@@ -49,6 +50,21 @@
  ],
  "slot":"neck","prize":"crystal","repair":2,"shatter":7,"seconds":38,
  "rise":"Return to the Listening Ground","sink":"Ride down to Pell","home":"Ride to the Tip Yard","ride":"The cage runs on a chain. Pull the red loop to return here from the floor below.","leave":"Step back","need":"Reach level 18 and clear Beryl’s threshold. Ask her for a lamp test.",
+ "trolley":{
+  "stripe":27,"reset":18,"band":1.8,"wide":3,"dock":32,"lane":5,"coast":2,"shoe":"iron",
+  "start":"Test the brakes at the trolley just west of the track selector.",
+  "instructions":"Walk down the track and stop on the white stripe. On touch, tap the stripe. The trolley will roll the last five metres on its own.",
+  "shoeNote":["Nol sent the roots you raked up. They’ll make a good brake on the pickers’ line.","Nol fired the clay you dug. It fits the brake on the cage line."],
+  "ironNote":"The old brake still works. An iron facing would give you a wider stop.",
+  "pull":["Pull west","Pull east"],
+  "fit":"Spend 1 iron ore for a wider stop",
+  "roll":["Walk west. Stop on the white stripe or tap it.","Walk east. Stop on the white stripe or tap it."],
+  "drift":"Let the test load roll to the siding.",
+  "retry":"Too far. Walk back past the stripe to the yellow mark and try again.",
+  "lost":"The trolley is back at the start. Your brake is still fitted.",
+  "success":"The siding caught the test load. Release the slate wagon beside Pell.",
+  "mark":"Brake stripe","back":"Yellow mark"
+ },
  "hood":{
   "lead":"Tova’s holding the air hood open just west of the gauge. Free her hands and she’ll work one valve for you.",
   "offer":"Check Tova’s hood first",
@@ -123,7 +139,7 @@
      {"site":"toll_pier_choir_bell","task":"Gather a party at the glass striker south of Pell.","line":"The striker wakes the last stoker. He waits at the fire drum further south.","choices":["Call Orr"]},
      {"site":"toll_pier_choir_drum","task":"Defeat Orr at the fire drum south of the striker.","line":"Hammer blows repair his armour for each target caught. Spread out.","choices":["Study the drum"]}]},
   {"quest":{"id":"coal_roof","level":19,"name":"The last load of slate","npc":"choir_pell","xp":680,"gold":36,"icon":"bag",
-    "description":"Pell • Every slate on that wagon is sound. There’s enough for one roof. Send it to the pickers’ dormitory or the main cage. Either way we’ll run you up to the Tip Yard.",
+    "description":"Pell • Every slate on that wagon is sound. There’s enough for one roof. Send it to the pickers’ dormitory or the main cage. Test the brakes with the iron weights first. I’ve only got the one wagon.",
     "readyLine":"My sister promised to send food down on the return trip. You should ride up before the wagon comes back.",
     "returnNote":"Give Pell the shipping stub.","benefit":"Open a direct return to the Tip Yard without having to fight Orr."},
     "steps":[

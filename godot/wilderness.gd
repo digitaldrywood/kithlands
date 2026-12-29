@@ -24,6 +24,9 @@ var sight_flags := {}
 var picker_tree := Vector3.ZERO
 var picker_brake := Vector3.ZERO
 var picker: Dictionary
+var test_wagon: MeshInstance3D
+var braking_strip: MeshInstance3D
+var retry_strip: MeshInstance3D
 var duct_wicks: Array[MeshInstance3D] = []
 var belay_loads := {}
 var _reeds := preload("res://wild_reed.gd").new()
@@ -739,6 +742,8 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 		_initialize_land()
 	if picker or _progress.has("coal_picker"):
 		_stations.PIERS.coal.signal_picker(self, point, int(_progress.get("coal_picker", 0)))
+	if test_wagon and (test_wagon.visible or _progress.has("choir_cart")):
+		_stations.PIERS.choir.roll(self, _progress.get("choir_cart", {}), get_process_delta_time())
 	for strip in duct_wicks:
 		if strip.position.distance_squared_to(point) < 40. * 40.:
 			var phase := Time.get_ticks_msec() * .012 + strip.position.x * 5.
@@ -887,7 +892,7 @@ func _kiln_bays(tile: Rect2) -> void:
 		c.slab(Vector3.ZERO, Vector3(6., 3., 1.2), "4b3c38")
 		preload("res://wild_salt.gd").add(self, c, Vector3(row.x, 0., row.y))
 	for side in [-1., 1.]:
-		for cell in [Vector2(16, 1228), Vector2(14, 1245), Vector2(14, 1266), Vector2(32, 1248), Vector2(32, 1262), Vector2(48, 1241), Vector2(63, 1255), Vector2(55, 1274), Vector2(30, 1289), Vector2(16, 1293), Vector2(26, 1314), Vector2(14, 1336)]:
+		for cell in [Vector2(16, 1228), Vector2(14, 1245), Vector2(14, 1266), Vector2(32, 1248), Vector2(39, 1267), Vector2(48, 1241), Vector2(63, 1255), Vector2(55, 1274), Vector2(30, 1289), Vector2(16, 1293), Vector2(26, 1314), Vector2(14, 1336)]:
 			var at := Vector2(cell.x * side, cell.y)
 			if not tile.has_point(at):
 				continue

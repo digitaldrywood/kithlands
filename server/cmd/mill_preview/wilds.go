@@ -749,6 +749,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	}
 	frame.ShoalSights = f.sightView()
 	frame.ShoalBelay = f.belayView()
+	frame.ChoirCart = f.slateView()
 	frame.Basin = f.basinState()
 	frame.Wood = f.woodState()
 	if frame.Wood != nil || f.inShelf(f.anchor()) {

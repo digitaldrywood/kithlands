@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Coal Orchard · Brake the slate trolley
+
+In the private trial, test a trolley on the track the roof crew will use. Match the brake shoe to the lining or spend one iron to widen the stop. An overrun lets you try again from the yellow marker. Both directions, keyboard and tap movement, old saves, reload during coasting, Tova and the road checks passed. Moving the rails alongside the player and shifting two towers cleared the view of the wagon. See docs/proofs/expedition-slate-QCKCi6HK/slate.webp. The reward remains 680 XP.
+
 ## December 29 · Coal Orchard · Rescue at the root brake
 
 At level 15 you can light the root brake as before or bank the ember for 50 seconds and save a picker from a pit hound. A successful return earns a second skewer. The active solo pilot survived at 62% health while a solo replay ignoring attacks died after 18.9 combat seconds. Rescue, skip, late kill, late return, decline, save reload, no duplicate award, arrival and road tests passed. See docs/proofs/expedition-picker-qaHaw2NY/picker.webp.

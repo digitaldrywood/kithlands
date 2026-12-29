@@ -55,6 +55,10 @@ static func place(land, site: Dictionary) -> void:
 	at.y = land.footing.height(at)
 	var c := Carving.new(site.id)
 	match key:
+		"test":
+			at.z -= 1.64
+			at.y = land.footing.height(at)
+			_test_line(land, at, c)
 		"grille_west", "grille_east":
 			at.z -= 1.08
 			for i in 5:
@@ -201,3 +205,56 @@ static func _ladder(land, at: Vector3, id: String) -> void:
 	var ladder := Salt.add(land, c, at)
 	ladder.visible = false
 	land.cistern_ladders.append(ladder)
+
+
+static func _test_line(land, at: Vector3, rails) -> void:
+	for i in range(-34, 35):
+		rails.slab(Vector3(i, .045, 0.), Vector3(.26, .09, 1.97), "633e30" if i % 2 else "503730")
+	for side in [-1., 1.]:
+		rails.slab(Vector3(0., .114, .73 * side), Vector3(68., .105, .115), "918a80")
+		rails.slab(Vector3(33.7 * side, .38, 0.), Vector3(.28, .68, 2.12), "713e24")
+		rails.slab(Vector3(33.7 * side, .735, 0.), Vector3(.31, .075, 2.15), BRASS)
+	var bed := Carving.new("test_wagon")
+	bed.slab(Vector3.UP * .67, Vector3(2.54, .18, 1.44), "8a4e2f")
+	for side in [-1., 1.]:
+		for x in [-.8, .8]:
+			bed.beam(Vector3(x, .49, .64 * side), Vector3(x, .49, .83 * side), .326, SOOT, .326, 16)
+			bed.beam(Vector3(x, .49, .83 * side), Vector3(x, .49, .9 * side), .14, COPPER)
+			bed.slab(Vector3(x, 1.09, .68 * side), Vector3(.091, .86, .09), BRASS)
+		bed.slab(Vector3(0., 1.52, side * .68), Vector3(2.39, .092, .09), COPPER)
+	for i in 5:
+		bed.slab(Vector3(0., .82 + .13 * i, 0.), Vector3(2.18, .112, 1.2), SLATE[i % 4])
+	land.test_wagon = Salt.add(land, bed, at)
+	land.test_wagon.visible = false
+	land.braking_strip = _paint(land, at, "faf3dd")
+	land.retry_strip = _paint(land, at, "ffc438")
+
+
+static func _paint(land, at: Vector3, color: String) -> MeshInstance3D:
+	var paint := Carving.new(color)
+	for side in [-1., 1.]:
+		paint.slab(Vector3(.47 * side, .183, .82), Vector3(.06, .027, 4.47), color)
+		paint.slab(Vector3(0., .18, .82 + 2.09 * side), Vector3(.89, .022, .29), color)
+	var mark := Salt.add(land, paint, at)
+	mark.visible = false
+	return mark
+
+
+static func roll(land, state: Dictionary, delta: float) -> void:
+	var wagon: MeshInstance3D = land.test_wagon
+	var phase := int(state.get("phase", 0))
+	land.braking_strip.visible = phase in [1, 2, 3]
+	land.retry_strip.visible = phase == 4
+	if phase == 0:
+		wagon.visible = false
+		return
+	var x := float(state.x)
+	if not wagon.visible or land.still_apparatus or phase == 1:
+		wagon.position.x = x
+	else:
+		wagon.position.x = lerpf(wagon.position.x, x, 1. - exp(-18. * delta))
+	wagon.visible = true
+	land.braking_strip.position.x = float(state.stop)
+	land.braking_strip.scale.x = float(state.band) * 2.
+	if phase == 4:
+		land.retry_strip.position.x = float(state.reset)

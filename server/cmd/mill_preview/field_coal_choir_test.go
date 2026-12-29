@@ -77,6 +77,9 @@ func pilotChoirShift(p *pilgrimage, dir string, valve int, boss bool, shift int)
 			trialCheckpoint(p, dir)
 		}
 		for n := range j.Steps {
+			if i == 4 && n == 1 && c.f.Marks[cartPhase] == cartReady {
+				pilotSlate(p, dir, q, !p.continuous && shift == 0)
+			}
 			if shift == i && n == 1 && i > 0 {
 				continue
 			}

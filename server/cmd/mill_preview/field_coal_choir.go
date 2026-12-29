@@ -23,6 +23,7 @@ const (
 type coalChoir struct {
 	cistern *ashCistern
 	Hood    choirHood
+	Trolley slateTrolley
 
 	Choir struct {
 		fieldRect
@@ -129,6 +130,9 @@ func (f *fieldSession) checkChoir() error {
 	if len(d.Jobs) == 0 {
 		return nil
 	}
+	if err := d.Trolley.check(f); err != nil {
+		return err
+	}
 	if err := d.Hood.check(f); err != nil {
 		return err
 	}
@@ -185,6 +189,16 @@ func (f *fieldSession) choirDirection(q *journalEntry, pos point) bool {
 	q.Local = inside
 	switch {
 	case inside:
+		if q.ID == "coal_roof" {
+			if cart := f.slateView(); cart != nil && (cart.Phase == cartRolling || cart.Phase == cartMissed) {
+				d := &f.secondToll.coal.Choir.Trolley
+				x, name := cart.Stop, d.Mark
+				if cart.Phase == cartMissed {
+					x, name = cart.Reset, d.Back
+				}
+				q.Beacon = &fieldSite{ID: choirPrefix + "stripe", Name: name, Kind: "search", Prop: "quest", point: point{X: x, Z: cart.Z}}
+			}
+		}
 	case f.inCoal(pos):
 		q.via(f.place(choirHoist))
 	case f.inMint(pos):
@@ -250,6 +264,10 @@ func (f *fieldSession) choirStep(i, n int) riverStep {
 		}
 	case 3:
 		s.Line += " " + d.Danger
+	case 4:
+		if n == 1 {
+			return f.slateStep(s)
+		}
 	}
 	return s
 }
@@ -343,6 +361,9 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 		return nil
 	}
 	s := f.choirStep(i, n)
+	if len(s.Choices) == 0 {
+		return nil
+	}
 	c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
 	if f.Marks["retry:"+s.Site] > 0 && s.Retry != "" {
 		c.Question = s.Retry
@@ -458,6 +479,25 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 		return
 	case i == 4 && n == 0:
 		f.questItem(choirRoof, k+1)
+		f.Marks[cartPhase] = cartReady
+	case i == 4 && n == 1 && f.Marks[cartPhase] == cartReady:
+		if k == 1 {
+			if f.wideShoe() || !f.take(d.Trolley.Shoe, 1) {
+				return
+			}
+			f.Marks[cartShoe] = 1
+		}
+		f.Marks[cartPhase] = cartRolling
+		f.dirty = true
+		f.Progress.Message = d.Trolley.Roll[f.shoalIndex(choirRoof)]
+		return
+	case i == 4 && n == 1:
+		if f.Marks[cartPhase] != 0 && f.Marks[cartPhase] != cartDocked {
+			return
+		}
+		delete(f.Marks, cartPhase)
+		delete(f.Marks, cartTravel)
+		delete(f.Marks, cartShoe)
 	case k != s.Correct:
 		f.Marks["retry:"+site] = 1
 		f.dirty = true
