@@ -525,6 +525,9 @@ func (g *game) newFieldWithSeed(dir, path string, seed int64) (*fieldSession, er
 		if err = f.checkRest(&saved); err != nil {
 			return nil, err
 		}
+		if err = f.secondToll.collar.validateMarks(saved.Marks); err != nil {
+			return nil, err
+		}
 		if err = f.secondToll.line.validateMarks(saved.Marks); err != nil {
 			return nil, err
 		}
@@ -1588,6 +1591,10 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 				e.PulseRadius = f.pendingPulse(&e)
 			}
 			e.CastWarning, e.OpenerTravel, e.OpeningClear, e.PulseRisk = f.openingWarning(i, &e, inside)
+			if f.chainBraced(&e) && !e.OpeningClear {
+				e.PriorityWarning = true
+				e.CastWarning = fmt.Sprintf("Collar · −%d%% damage · %s", f.secondToll.collar.Brace, e.CastWarning)
+			}
 			if b := f.rigFeed(e.ID); b != nil && e.Cast == b.Name {
 				e.CastWarning = b.Warning
 			}

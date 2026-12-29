@@ -85,6 +85,7 @@ func (f *fieldSession) checkQuestRewards() error {
 	expected[final.ID] = true
 	expected[f.secondToll.reeds.Jobs[3].Quest.ID] = true
 	expected[f.secondToll.tern.Bell.Quest.ID] = true
+	expected[f.secondToll.collar.Quest.ID] = true
 	expected[saltBell] = true
 	expected[appealQuest] = true
 	expected[houseRoute] = true

@@ -1,0 +1,46 @@
+{
+  "chainyard":"wild",
+  "areas":[
+    {"id":"chainyard","name":"The ash pound","kind":"clearing","district":"ember","wild":true,"x":-37,"z":302,"w":18,"d":18},
+    {"id":"chainyard_track","name":"Collier’s track","kind":"road","district":"ember","wild":true,"x":-37,"z":314,"w":9,"d":15}
+  ],
+  "blocks":[],
+  "sites":[
+    {"id":"toll_pier_chain_links","name":"Bent links","kind":"toll","prop":"Planks","wild":true,"x":-21,"z":242},
+    {"id":"toll_pier_chain_gate","name":"Hesta, hound keeper","kind":"toll","prop":"npc","race":"mira","model":"Weaver","wild":true,"x":-37,"z":316},
+    {"id":"toll_pier_chain_post","name":"Charcoal post","kind":"toll","prop":"Planks","wild":true,"x":-37,"z":304}
+  ],
+  "patrols":[
+    {"id":"chain_hound","kind":"wolf","level":8,"name":"Rattlejaw","livery":"db813d","x":-37,"z":300,"to_x":-37,"to_z":300,"bonusHP":66,
+      "opener":{"name":"Dragging chain","reach":8,"windup":2.7,"travel":0.45,"radius":2.7,"impact":8,"recovery":0.7,"warning":"Block or dodge by the post to stun."},
+      "followUp":{"name":"Chain recoil","windup":2,"radius":3.1,"impact":10,"warning":"Get clear! The chain is whipping back."}}
+  ],
+  "quest":{"id":"hind_collar","name":"The collar in the ash","level":8,"after":"hind_pact","npc":"hind_counter","xp":84,"gold":8,"icon":"armor","quality":2,
+    "description":"Leora • The doe we freed came back with a length of chain in her antlers. Hear those two notes? I made that bell for my sister Hesta. She went south with the charcoal wagons. Look for the broken end by the ford. If her hound got loose, come back with his collar or warn the drovers off the trail.",
+    "objective":"Read the bent links by the ford","returnNote":"Carry the collar to Leora","readyLine":"I know that buckle. Hesta’s going to ask me what happened. Tell me where you found him.",
+    "coda":"Leora slips the bell from the collar. “I’ll sew this into her coat. I’d like to hear her coming up the steps again.”",
+    "benefit":"Belt for the hunt only","keepsake":{"name":"Snarekeeper’s belt","icon":"armor","affixes":["Oak","Fox"]}},
+  "slot":"waist",
+  "links":"A red streak of kiln dust runs along the chain. Fresh drag marks head south to the ash pound in Sootscar. A scrap of Hesta’s apron is tied round the last link.",
+  "trail":"Find Hesta at the ash pound",
+  "follow":"Follow the chain south",
+  "gate":"Rattlejaw bit through my wrist strap. His collar shields him while he winds up. Block to pin the chain or dodge by the north post to snag it. Flee south to try again.",
+  "open":"Challenge Rattlejaw · Lv 8 belt",
+  "heal":"%s · %d mana · help Hesta fight",
+  "assist":"Heal my wrist and I can catch his first chain after it lands.",
+  "saved":"Hesta can catch his chain. Meet Rattlejaw by the post.",
+  "armed":"Run south past Hesta if you need to pull back. Try again or hang the warning bell here.",
+  "hunt":"Face Rattlejaw at the charcoal post",
+  "retreat":"Hang the warning bell · no belt",
+  "alarm":"The wagons take the long road. Rattlejaw keeps the pound. The belt stays with Hesta.",
+  "back":"Report the warning to Leora",
+  "safe":"The bell rang twice at dusk. Hesta’s wagon went round by the ridge with the others.",
+  "relief":"Leora puts down her sewing. “That was Hesta whistling outside. She’s home.”",
+  "safer":"Road closed · no belt",
+  "safeXP":28,"safeGold":3,
+  "brace":75,"postRadius":3.5,"stun":4.5,
+  "guarded":"You pin the chain underfoot. Strike now!",
+  "snared":"The chain coils round the post. Strike now!",
+  "caught":"Hesta grabs the chain. Strike now!",
+  "won":"Hesta takes the loose chain. Bring the collar to Leora."
+}

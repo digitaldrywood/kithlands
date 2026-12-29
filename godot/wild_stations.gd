@@ -1,6 +1,7 @@
 extends RefCounted
 
 const PIERS := {
+	"chain": preload("res://wild_hind.gd"),
 	"choir": preload("res://wild_choir.gd"),
 	"coal": preload("res://wild_coal.gd"),
 	"dive": preload("res://wild_diving.gd"),

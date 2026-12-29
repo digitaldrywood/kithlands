@@ -199,6 +199,9 @@ func (f *fieldSession) checkPierSupply() error {
 	if err := f.checkCargo(); err != nil {
 		return err
 	}
+	if err := f.checkCollar(); err != nil {
+		return err
+	}
 	if err := f.checkHind(); err != nil {
 		return err
 	}
@@ -286,6 +289,7 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 	book = f.coalBook(book)
 	book = f.reedBook(book)
 	book = f.lineBook(f.cargoBook(book))
+	book = f.collarBook(book)
 	book = f.hindBook(book)
 	book = f.rescueBook(f.winterBook(f.ropeBook(book)))
 	supplied := false
@@ -463,6 +467,9 @@ func (f *fieldSession) fillPierCard(site fieldSite, c *councilCard) *councilCard
 	}
 	if strings.HasPrefix(site.ID, rescuePrefix) {
 		return f.rescueCard(site, c, add)
+	}
+	if strings.HasPrefix(site.ID, chainPrefix) {
+		return f.collarCard(site.ID, c, add)
 	}
 	if strings.HasPrefix(site.ID, hindPrefix) {
 		return f.hindCard(site, c, add)
@@ -680,6 +687,10 @@ func (f *fieldSession) pierReply(action string) {
 	}
 	if strings.HasPrefix(host, rescuePrefix) {
 		f.rescueReply(verb)
+		return
+	}
+	if strings.HasPrefix(host, chainPrefix) {
+		f.collarReply(verb)
 		return
 	}
 	if strings.HasPrefix(host, hindPrefix) {

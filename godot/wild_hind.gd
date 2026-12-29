@@ -2,6 +2,11 @@ extends RefCounted
 
 
 static func place(land, site: Dictionary) -> void:
+	if site.id == "toll_pier_chain_gate":
+		var host := site.duplicate()
+		host.z -= .87
+		land.residents.road_host(site.race, host)
+		return
 	var at := Vector3(site.x, 0., site.z)
 	at.y = land.footing.height(at)
 	var shape := MeshInstance3D.new()
@@ -9,11 +14,15 @@ static func place(land, site: Dictionary) -> void:
 	shape.position = at
 	shape.material_override = land.materials.Craft
 	shape.visibility_range_end = 38.
+	if site.id.begins_with("toll_pier_chain_"):
+		land.station_meshes[site.id] = shape
 	land._scenery(shape)
 
 
 static func carve(id: String) -> ArrayMesh:
 	var c := preload("res://wild_carving.gd").new(id)
+	if id.begins_with("toll_pier_chain_"):
+		return _chain(c, id)
 	if id.begins_with("toll_pier_thrush_"):
 		return _perch(c, id.ends_with("south"))
 	var key := id.trim_prefix("toll_pier_hind_")
@@ -87,4 +96,29 @@ static func _perch(c, salt: bool) -> ArrayMesh:
 		c.beam(breast, breast + Vector3(-.34, -.07, .02), .08, "49352a", .026)
 		c.crag(breast + Vector3(.09, .07, 0.), Vector3(.09, .13, .089), ["765138", "684631"])
 		c.beam(breast + Vector3(.15, .12, 0.), breast + Vector3(.26, .1, 0.), .027, "fdb344", .003)
+	return c.finish()
+
+
+static func _chain(c, id: String) -> ArrayMesh:
+	match id:
+		"toll_pier_chain_links":
+			for x in [-.63, .63]:
+				c.beam(Vector3(x, 0., 0.), Vector3(x, 1.15, 0.), .089, "795036")
+			c.slab(Vector3(0., .91, 0.), Vector3(1.52, .21, .145), "be8753")
+			for i in 6:
+				var link_center := Vector3(-.49 + .155 * i, .89 - .18 * sin(.55 * i), .12)
+				c.arch(link_center, .073, .025, .051, ["676762", "918975"], 10, TAU)
+			c.slab(Vector3(.4, .649, .127), Vector3(.16, .68, .032), "a24232", .16, -.18)
+			c.slab(Vector3(.4, .386, .178), Vector3(.164, .062, .035), "d1ac77", .16, -.18)
+		"toll_pier_chain_post":
+			c.beam(Vector3.ZERO, Vector3.UP * 1.98, .22, "473728", .164, 9)
+			for y in [.22, 1.28, 1.73]:
+				c.beam(Vector3.UP * y, Vector3.UP * (y + .11), .228, "3b4547", .228, 9)
+			c.slab(Vector3(0., 1.55, .15), Vector3(1.13, .15, .12), "be8753")
+			for side in [-1., 1.]:
+				c.rope(Vector3(.48 * side, 1.53, .19), Vector3(.2 * side, .68, .12), .1, .029, "d1ac77")
+			for i in 4:
+				c.beam(Vector3.UP * (.54 + .08 * i), Vector3.UP * (.62 + .08 * i), .23, "d1ac77", .23, 10)
+			c.arch(Vector3(0., 1.03, .216), .112, .034, .049, ["d6a858", "ba8948"], 13, TAU)
+			c.slab(Vector3(-.407, 1.23, .242), Vector3(.228, .762, .025), "b23c21", -.08, -.1)
 	return c.finish()

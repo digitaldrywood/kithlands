@@ -811,6 +811,10 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	}
 	stage := f.frontierStage()
 	showSupply := f.recoverSupply(e, &p)
+	if e.ID == chainHound && !f.collarDormant(e.ID) {
+		f.questItem(f.secondToll.collar.Quest.Event, 1)
+		trailNotice = f.secondToll.collar.Won
+	}
 	f.reedDrop(e.ID, &p)
 	f.roostDrop(e.ID, &p)
 	f.wellDrop(e.ID)
@@ -1111,7 +1115,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		e.HP, e.Chasing = 0, false
 		return
 	}
-	if f.mintDormant(e.ID) || f.lightshipDormant(e.ID) || f.kiteDormant(e.ID) || f.sowDormant(e.ID) || f.reedDormant(e.ID) || f.roostDormant(e.ID) || f.wellDormant(e.ID) {
+	if f.mintDormant(e.ID) || f.lightshipDormant(e.ID) || f.kiteDormant(e.ID) || f.sowDormant(e.ID) || f.collarDormant(e.ID) || f.reedDormant(e.ID) || f.roostDormant(e.ID) || f.wellDormant(e.ID) {
 		return
 	}
 	if e.HP == 0 && strings.HasPrefix(e.ID, "load_") {
@@ -1507,6 +1511,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				f.markCast(e, s.Name, s.Windup, s.Radius, f.Members[j])
 				return
 			}
+		}
+		if opening && e.ID == chainHound && f.catchChain(e, center, caught, blocked, dodged) {
+			return
 		}
 		if opening && caught == 0 && dodged != 0 {
 			e.Stun = p.Opener.Recovery

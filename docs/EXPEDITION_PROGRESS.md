@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · The collar in the ash · #346
+
+After the hind pact, Leora sends the player to Hesta. Hunt Rattlejaw for a choice of belts or warn the camp for a smaller reward. TestEarnedCollar passed with Brin and Mira. [Browser views](proofs/expedition-collar-tUtlrEZX/collar.webp) show the healing choice and chain windup. The separate level 20 Orchard pilot with the ward delivery returned at 5,095.5 simulated seconds, 92 encounters, minimum HP 37% and zero downs.
+
 ## December 29 · Four hospice fights · #354
 
 Kiln scum, Scrap collector, Wick snuffer and Snow thief now have fixed health bonuses. TestWinterLoads on same-level solo characters logged 9.9, 11.7, 10.8 and 11.7 seconds. The uninterrupted solo TestFreshTwenty run with the bell coat and pump weapon took 6.3, 8.3, 7.9 and 6.3 seconds in those fights. It returned from the Lightship at level 20 after 4,423.3 simulated seconds with 77 encounters, 47% minimum HP and zero downs. Both TestPilotWinterLoads routes and the three TestPilotPumpOrder choices passed. No level scaling or XP changes.
