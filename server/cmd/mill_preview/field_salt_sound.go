@@ -18,6 +18,7 @@ const (
 )
 
 type saltSound struct {
+	Bearing                                 pilotBearing
 	Cove                                    coveTow
 	Flight                                  soundFlight
 	Press                                   pressWatch
@@ -102,6 +103,9 @@ func (f *fieldSession) checkSaltSound() error {
 		return fmt.Errorf("invalid pilot ring")
 	}
 	f.economy.Drops.QuestSlots[q.ID] = d.Slot
+	if err := f.checkBearing(); err != nil {
+		return err
+	}
 	if err := f.checkMothFlight(); err != nil {
 		return err
 	}
@@ -114,6 +118,9 @@ func (f *fieldSession) checkSaltSound() error {
 func (f *fieldSession) soundStep(i, n int) riverStep {
 	d := &f.secondToll.sound
 	j := d.Jobs[i]
+	if i == 0 && n == 1 && f.Marks[bearingStage] > 0 {
+		return f.bearingStep()
+	}
 	if i == 1 && n == 1 && f.Marks[soundBait] > 0 {
 		if f.Marks[mothFlight] > 0 {
 			return f.mothStep()
@@ -147,7 +154,9 @@ func (f *fieldSession) soundBook(book []questDef) []questDef {
 			s := f.soundStep(i, n)
 			q.To, q.Objective = s.Site, s.Task
 		}
-		if i == 1 {
+		if i == 0 {
+			f.describeBearing(&q)
+		} else if i == 1 {
 			f.describeMoth(&q)
 		} else if i == 2 {
 			f.describeCove(&q)
@@ -186,6 +195,9 @@ func (f *fieldSession) soundCard(site fieldSite, c *councilCard, add func(string
 		}
 		return nil
 	}
+	if i == 0 && n == 1 && f.Marks[bearingStage] > 0 {
+		return f.bearingCard(site, c, add)
+	}
 	if i == 1 && n == 1 && f.Marks[mothFlight] > 0 {
 		return f.mothCard(site, c, add)
 	}
@@ -223,6 +235,10 @@ func (f *fieldSession) soundReply(site, verb string) {
 	}
 	d := &f.secondToll.sound
 	j := d.Jobs[i]
+	if i == 0 && n == 1 && f.Marks[bearingStage] > 0 {
+		f.bearingReply(site, verb)
+		return
+	}
 	if i == 1 && n == 1 && f.Marks[mothFlight] > 0 {
 		f.mothReply(site, verb)
 		return
@@ -255,6 +271,9 @@ func (f *fieldSession) soundReply(site, verb string) {
 		f.questItem("retry:"+s.Site, 1)
 		f.Progress.Message = s.Retry
 		return
+	case i == 0 && n == 0:
+		f.questItem(bearingStage, 1)
+		f.questItem(bearingLane, f.shoalIndex(diveBranch)+1)
 	case i == 1 && n == 1:
 		f.questItem(mothFlight, 1)
 		f.Progress.Message = d.Flight.Shades[0].Hint

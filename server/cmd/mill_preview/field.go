@@ -1354,6 +1354,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	frame.Cistern = f.cisternView()
 	frame.Moth = f.mothState()
 	frame.Cove = f.coveState()
+	frame.Bearing = f.bearingState()
 	if f.Marks["ribbon:active"] > 0 {
 		frame.Patient = f.patientPosition()
 	}

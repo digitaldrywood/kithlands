@@ -12,6 +12,8 @@
   {"id":"toll_pier_sound_press","name":"The list of hands","kind":"toll","prop":"Planks","x":-38,"z":844,"wild":true},
   {"id":"salt_linn","name":"Linn, night pilot","kind":"npc","prop":"npc","race":"mira","x":-4,"z":810,"wild":true},
   {"id":"toll_pier_sound_gate","name":"Moon Gate","kind":"toll","prop":"Planks","x":-26,"z":817,"wild":true},
+  {"id":"toll_pier_sound_west","name":"West pilot bench","kind":"toll","prop":"Planks","x":-15,"z":819,"wild":true},
+  {"id":"toll_pier_sound_east","name":"East pilot bench","kind":"toll","prop":"Planks","x":15,"z":819,"wild":true},
   {"id":"toll_pier_sound_eye","name":"The sighting eye","kind":"toll","prop":"Planks","x":21,"z":814,"wild":true},
   {"id":"toll_pier_sound_mast","name":"Pilot’s mast","kind":"toll","prop":"Planks","x":-54,"z":815,"wild":true},
   {"id":"toll_pier_sound_shelf","name":"False light ledge","kind":"toll","prop":"Planks","x":-82,"z":814,"wild":true},
@@ -62,6 +64,23 @@
   "hound":[{"name":"Haul down","threshold":100,"power":6,"frequency":3,"windup":1.9,"impact":8,"radius":3.5,"interval":1.85,"release":"levy_debt","levy":{"aim":"self","warning":"Leave the hound’s circle to avoid bleeding."},"woundOnHit":true}],
   "scribe":[{"name":"Blue ink","threshold":100,"power":3,"frequency":2,"pursuit":8,"windup":2.35,"impact":6,"radius":3.8,"interval":1.5,"release":"levy_interest","levy":{"aim":"mana","mana":32,"warning":"Interrupt or dodge the ink. A hit drains 32 mana."}}]
  },
+ "bearing":{
+  "legacy":"Identify the safe bearing into the Sound.",
+  "tolerance":0.5,"drift":{"x":0,"z":826},
+  "ranges":[
+   {"site":"toll_pier_sound_west","near":{"x":-14,"z":824},"far":{"x":-14,"z":829},"task":"West bench · face south. Line up the posts, then use the bench."},
+   {"site":"toll_pier_sound_east","near":{"x":14,"z":824},"far":{"x":14,"z":829},"task":"East bench · face south. Line up the posts, then use the bench."}
+  ],
+  "courses":[
+   {"west":"West reading · round light over the west post, double spark over the east.","east":"East reading · round light over the west post, double spark north of the gap.","choice":"Steer through the west passage","end":"The packet made the west passage. Her skipper kept the round light over the west post."},
+   {"west":"West reading · double spark over the west post, round light over the east.","east":"East reading · double spark north of the gap, round light over the east post.","choice":"Steer through the east passage","end":"The packet made the east passage. Her skipper kept the round light over the east post."}
+  ],
+  "lead":"Linn • A pilot lines up the short post with the tall one from each bench. Look south or read the bench marks. Compare the two readings. Only a light that stays over the same post can guide a boat.",
+  "left":"Step %.1f m west to line up the posts.","right":"Step %.1f m east to line up the posts.","aligned":"Posts lined up. Use the bench to take a reading.",
+  "adjust":"Step away to adjust","record":"Record this bearing","report":"At the sighting eye, choose the safe passage for the packet.",
+  "retry":"That light left its post. Compare both readings again before you signal.",
+  "rule":"Which passage kept the same light over its post?"
+ },
  "cove":{
   "hatch":{"x":35,"z":830},"spar":{"x":35,"z":825},"radius":1.5,"bank":822,
   "lead":"Otta • I’m sitting on the hatch! Pull me straight in and that broken mast will split it. Take the line along the south edge first. West for the galley sack, east for the hound’s feed. I can only save one.",
@@ -96,7 +115,7 @@
  "jobs":[
   {"quest":{"id":"salt_gate","name":"A moon in the wrong place","npc":"salt_linn","level":12,"icon":"charm","xp":135,"gold":15,
    "description":"Linn • The packet boat nearly ran up the reef. Her skipper swears he kept the moon between the horns of the gate. He’s done that run since I was in short trousers. Try it from the pilots’ walk. Take the steps south from the Last Landing.",
-   "returnNote":"Tell Linn at the Pilots’ Steps which light moved.","readyLine":"The light wandered north? That rules out the moon. One of the ferry lads swore he saw it fold itself up at dawn.","benefit":"Identify the safe bearing into the Sound."},
+   "returnNote":"Tell Linn at the Pilots’ Steps which light moved.","readyLine":"The light wandered north? That rules out the moon. One of the ferry lads swore he saw it fold itself up at dawn.","benefit":"Read both pilot benches to find the safe passage."},
    "steps":[
     {"site":"toll_pier_sound_gate","task":"Inspect the Moon Gate west of the Pilots’ Steps.","line":"One bronze horn is bent. Both have a line cut into the metal close to the base. Through the two cuts you see a black post.","choices":["Trust the horn tips","Sight along the cuts"],"correct":1,"retry":"Look below the bend."},
     {"site":"toll_pier_sound_eye","task":"Look back from the sighting eye east of Linn.","line":"A white light hangs over the black post. A yellow spark north of it slides back and forth across the reef.","choices":["Report the yellow spark","Report the white light"],"retry":"Which light changed position?"}]},

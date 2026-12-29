@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z03.18 · A moon in the wrong place
+
+Line up [two range posts](proofs/expedition-bearing-jLHrsJZX/bearing.webp) at each pilot bench, compare which light moved and steer the packet. Readings remain available after a missed signal. Verified the offset hint, aligned lights and retry conversation in Chrome 27081. TestSoundBearing and TestEarnedBearing passed with the integrated server. Earned solo and trio controls took 41.1 and 40.9 seconds, picked opposite passages and earned 135 XP and 15 gold once. No human time added.
+
 ## December 29 · Vale arrivals · keep nearby people and props
 
 Recreate the starter shift caches with their chapter and load stationary residents on approach. Checked [Kit and the mill](proofs/expedition-residents-GZNR6Jbd/residents.webp) in Chrome 27081, field_stream_test, field_vault_stream_test and field_quest_hosts_test with 13 speakers and 14 merchants. In [two Chrome runs](proofs/expedition-hosttravel-xzqp9u9h/travel.csv) of 270 visits each, median nodes in laps 26–30 fell from 8,735 to 8,060 and reported GPU allocations fell from 301.04 to 263.28 MiB. Renderer RSS changed little at 1,405.25 versus 1,403.62 MiB. Median first frame 650.5 versus 645 ms. Zero orphan nodes. No sustained FPS claim.

@@ -517,6 +517,7 @@ type fieldFrame struct {
 	Swarm          *swarmView       `json:"swarm,omitempty"`
 	Quorum         *quorumView      `json:"quorum,omitempty"`
 	Lift           *liftView        `json:"lift,omitempty"`
+	Bearing        *bearingView     `json:"bearing,omitempty"`
 	Cove           *coveView        `json:"cove,omitempty"`
 	Moth           *soundMothView   `json:"moth,omitempty"`
 	Cistern        *cisternView     `json:"cistern,omitempty"`

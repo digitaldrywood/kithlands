@@ -26,6 +26,10 @@ func pilotSaltSound(p *pilgrimage, hunt bool, rig, limit int) {
 		for n := 0; n < 2; n++ {
 			s := c.f.soundStep(i, n)
 			p.saltDirection(q.ID, s.Site, true, false)
+			if i == 0 && n == 1 && c.f.Marks[bearingStage] > 0 {
+				pilotBearings(p, nil)
+				continue
+			}
 			if n == 1 && (i == 3 || i == 1 && hunt) {
 				enemy, material := soundMoth, d.Bait
 				if i == 3 {

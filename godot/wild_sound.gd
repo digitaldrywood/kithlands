@@ -19,6 +19,15 @@ static func place(land, site: Dictionary) -> void:
 	for i in 6:
 		c.slab(Vector3(-.94 + .377 * i, .08, -.62), Vector3(.36, .14, 1.38), "795638" if i % 2 else Salt.TIMBER)
 	match key:
+		"west", "east":
+			for x in [-.68, .68]:
+				c.slab(Vector3(x, .52, -.87), Vector3(.16, .86, .54), Salt.TIMBER)
+			c.slab(Vector3(0., .95, -.87), Vector3(1.73, .16, .64), Salt.TIMBER)
+			c.slab(Vector3(0., 1.05, -.87), Vector3(1.32, .025, .51), WAX)
+			for i in 7:
+				c.slab(Vector3(.16 * (i - 3), 1.071, -.9), Vector3(.014, .019, .19 if i % 2 else .32), IRON)
+			c.beam(Vector3(.56, 1.03, -.86), Vector3(.56, 1.35, -.86), .082, Salt.BRASS)
+			c.beam(Vector3(.56, 1.35, -1.19), Vector3(.56, 1.35, -.51), .094, IRON, .167, 12)
 		"gate":
 			for side in [-1., 1.]:
 				var foot := Vector3(1.04 * side, .15, -.91)
