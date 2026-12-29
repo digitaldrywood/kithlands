@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Bags · Offer usable recovery after a fight
+
+At 19/37 HP with five rations and two drinks, Sol’s first B press highlighted crafting filings. It now offers Eat. A first opening below 60% HP or mana selects a usable supply, preserving deliberate selections and filters. Nothing is consumed automatically. The Godot bag navigation test and the browser comparison in docs/proofs/expedition-firstmeal-zWYhiGOV/firstmeal.webp cover the change.
+
 ## December 29 · Z06.32–33 · The double knock and An empty boat
 
 The level 20 trial lets Ysra send you to distinguish a loose rudder from its echo. Sacrifice a chart to separate the attackers at Bell Cut, or defeat both together to open both landings. On earned Lightship saves the solo split took 194.3 simulated seconds and the linked trio took 142.0. Both killed two and finished without wipes. The recovery test failed in an unequipped setup. A separate control in level 18 equipment passed retreat, graveyard, recall and replan. Browser proof in docs/proofs/expedition-bellcut-M9Zy3OV0/bellcut.webp shows the false boat and passage. Eighteen progression forecasts tested the new alternatives. Solo can skip the well chain or both whale jobs and still reach 27 by 60 or 165 XP respectively. This is a projection only. The public cap stays at 15 and the private trial at 20.

@@ -1310,9 +1310,15 @@ func show_page(id: String, destination := "") -> void:
 		_filter(3, "garden/" + destination)
 	elif departure_review:
 		_filter(6)
-	elif compact_bag and not bag_selection.is_empty():
+	elif compact_bag and (bag_filter != 0 or not bag_selection.is_empty()):
 		_filter(bag_filter, bag_selection)
-		_focus_gear(bag_selection)
+		if items.has(bag_selection):
+			_focus_gear(bag_selection)
+	elif compact_bag and destination.is_empty():
+		var recovery := Journal.supply_key(self, true)
+		_filter(0, recovery)
+		if recovery:
+			call_deferred("_reveal_selection")
 	else:
 		_filter(3 if visit else Journal.Tab.GUIDE if help else 1 if at_station or mission or powers else 0)
 	if page == "shop" and destination:

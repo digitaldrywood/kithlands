@@ -128,6 +128,8 @@ func _run() -> void:
 	await _check_party_pages()
 	check(commands.is_empty(), "Browsing must not submit actions")
 	_check_battle_supplies()
+	await _check_recovery_focus()
+	check(commands.is_empty(), "Focusing recovery must not consume supplies")
 	bag.queue_free()
 	await process_frame
 	print("Bag navigation failures: ", failures)
@@ -456,3 +458,52 @@ func _check_battle_supplies() -> void:
 	bottle.use = "Drink"
 	bag._detail(bottle)
 	check(bag.action.disabled and bag.action.text == "In combat", "Keep water out of combat")
+
+
+func _check_recovery_focus() -> void:
+	var stock := []
+	for use in ["", "Drink", "Bandage", "Eat"]:
+		var id: String = "filings" if use.is_empty() else use.to_lower()
+		stock.append({
+			"id": id, "name": id.capitalize(), "icon": "gem", "use": use, "quantity": 2,
+			"slot": "", "description": "", "value": 1, "equipped": false
+		})
+	bag.show_page("party")
+	bag.bag_selection = ""
+	bag.bag_filter = 0
+	bag.state.inventory = stock
+	bag.state.combat = false
+	bag.state.leader = 0
+	bag.state.party[0].merge({"hp": 19, "max_hp": 37, "mana": 56}, true)
+	bag.state.party[1].mana = 20
+	bag.show_page("bag")
+	await process_frame
+	check(bag.selection == "bag/eat", "Prefer food over water for a wounded leader")
+	bag._filter(2, "bag/drink")
+	bag.close_all()
+	bag.show_page("bag")
+	check(bag.category == 2 and bag.selection == "bag/drink", "Keep an explicit choice while wounded")
+	bag.state.leader = 1
+	check(bag.Journal.supply_key(bag, true) == "bag/drink", "Use the current leader's mana")
+	bag.state.combat = true
+	check(bag.Journal.supply_key(bag, true).is_empty(), "No water during combat")
+	bag.state.leader = 0
+	check(bag.Journal.supply_key(bag, true) == "bag/bandage", "Bandage a wounded leader in combat")
+	stock[2].use_block = "Requires First Aid"
+	check(bag.Journal.supply_key(bag, true).is_empty(), "Respect bandage requirements")
+	bag.state.combat = false
+	stock.pop_back()
+	check(bag.Journal.supply_key(bag, true) == "bag/drink", "Still offer water without food")
+	bag.state.party[0].mana = 100
+	check(bag.Journal.supply_key(bag, true).is_empty(), "Never focus a blocked bandage")
+	stock[2].erase("use_block")
+	check(bag.Journal.supply_key(bag, true) == "bag/bandage", "Fall back to a ready bandage")
+	bag.state.party[0].hp = 35
+	check(bag.Journal.supply_key(bag, true).is_empty(), "Leave normal Bags alone above the threshold")
+	check(bag.Journal.supply_key(bag) == "bag/bandage", "Guide can focus supplies for light wounds")
+	bag.state.party[0].hp = 0
+	check(bag.Journal.supply_key(bag, true).is_empty(), "No supplies for a fallen leader")
+	bag.state.party[0] = {}
+	check(bag.Journal.supply_key(bag, true).is_empty(), "Ignore preview characters without vitals")
+	bag.state.leader = -1
+	check(bag.Journal.supply_key(bag, true).is_empty(), "Ignore missing leaders")

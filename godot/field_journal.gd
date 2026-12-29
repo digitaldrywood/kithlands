@@ -690,22 +690,30 @@ static func _recovery_note(book, entry: Dictionary, lines: PackedStringArray) ->
 	lines.append("\n".join(note))
 
 
-static func _supply_key(book) -> String:
-	var hero: Dictionary = book.state.party[int(book.state.leader)]
-	var focus := ""
+static func supply_key(book, urgent_only := false) -> String:
+	var party: Array = book.state.get("party", [])
+	var leader := int(book.state.get("leader", 0))
+	if leader < 0 or leader >= party.size() or party[leader].get("hp", 0) <= 0:
+		return ""
+	var hero: Dictionary = party[leader]
+	var threshold := 0.6 if urgent_only else 1.0
+	var wounded: bool = hero.hp < hero.get("max_hp", 0) * threshold
+	var thirsty: bool = hero.get("mana", 0) < hero.get("max_mana", 0) * threshold
+	if urgent_only and not wounded and not thirsty:
+		return ""
+	var available := {}
 	for item in book._array("inventory"):
 		var use: String = item.get("use", "")
-		if use not in ["Eat", "Drink", "Bandage"] or item.get("use_block"):
+		if use not in ["Eat", "Drink", "Bandage"] or item.get("use_block") or available.has(use):
 			continue
-		var key: String = "bag/" + item.id
-		if book.state.get("combat"):
-			if use == "Bandage":
-				return key
-		elif (use == "Eat" and hero.hp < hero.max_hp) or (use == "Drink" and hero.mana < hero.max_mana):
-			return key
-		if not focus:
-			focus = key
-	return focus
+		if book.state.get("combat") and use != "Bandage":
+			continue
+		available[use] = "bag/" + item.id
+	if wounded and (available.has("Eat") or available.has("Bandage")):
+		return available.get("Eat", available.get("Bandage"))
+	if thirsty and available.has("Drink"):
+		return available.Drink
+	return "" if urgent_only or available.is_empty() else available.values()[0]
 
 
 
@@ -988,7 +996,7 @@ static func open_chapter(book, command: String) -> bool:
 	if book.selection == "quests/guide_food":
 		if command == "guide_supplies":
 			book.show_page("bag")
-			book._filter(2, _supply_key(book))
+			book._filter(2, supply_key(book))
 			book.call_deferred("_reveal_selection")
 			return true
 		if command == "guide_aid":
