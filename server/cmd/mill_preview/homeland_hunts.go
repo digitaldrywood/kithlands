@@ -27,7 +27,7 @@ func (f *fieldSession) installHomelandHunts() error {
 			return fmt.Errorf("missing rare hunt for %s", d.ID)
 		}
 		h.ID = rarePrefix + d.ID
-		h.baseLevel = h.Level
+		h.baseLevel, h.baseName, h.baseHealth = h.Level, h.Name, h.Health
 		spec := f.rules.Foes[h.Kind]
 		e := h.Effect
 		if _, err := strconv.ParseUint(h.Livery, 16, 24); err != nil || len(h.Livery) != 6 || h.Level < 1 || h.Name == "" || h.Trail == "" || h.Health <= spec.HP || h.Power <= 0 || spec.HP == 0 || spec.Boss || f.foe(h.ID) != nil || len(h.Phases) < 2 || e.Mana < 0 || e.Delay < 0 || e.Leech < 0 || e == (tideEffect{}) {

@@ -1282,7 +1282,14 @@ func (f *fieldSession) checkExpedition(s *expedition) error {
 		}
 		seen[g.ID] = true
 	}
-	for _, e := range s.Foes {
+	for i := range s.Foes {
+		e := &s.Foes[i]
+		if e.MaxHP == 0 && e.HP == 0 && e.Name == "" && s.Hunting[e.ID] == 0 {
+			h := f.economy.Hunts.Homelands[strings.TrimPrefix(e.ID, rarePrefix)]
+			if h != nil && h.ID == e.ID && h.Kind == e.Kind {
+				e.MaxHP, e.Name = h.Health, h.Name
+			}
+		}
 		if e.HP < 0 || e.MaxHP <= 0 || e.HP > e.MaxHP {
 			return errors.New("invalid patrol health")
 		}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Quarry saves · preserve defeated targets
+
+Rare targets lacked base health and a name. Defeating one could save a 0/0 creature and prevent reloading. New targets retain both fields. Loading repairs only a known defeated quarry of matching kind with no active hunt or saved name. TestLegacyQuarryHealth still rejects six invalid records. TestHomelandQuarries and TestResumeHomelandHuntFromCamp passed in all nine homelands. The seven failures reported so far by the older full run passed together in the focused rerun, including both council tests, trade mastery, secondary progression and gallery clearance.
+
 ## December 29 · TR04 · Silver up the sleeve
 
 After Jory’s cuffs, a level 10 tailor can inspect the sleeve and learn a Fernwick pad that removes one poison from the wearer or a nearby ally. Inspected [the failed patch, pinned recipe and crafted pads](proofs/expedition-fern-J8LcuUD4/fern.webp). TestPilotFernwick took 66 simulated seconds from the cuffs through the first pad, with 42 XP, 12 gold and no new purchases. After matched recovery, using a pad improved remaining HP from 45 to 47 against a Rime ooze and 43 to 51 against a level 11 Blot of living ink. Verified reserve warnings, replacement supplies, targeting and companion cleanses.

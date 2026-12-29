@@ -51,6 +51,35 @@ func TestHomelandHuntGuide(t *testing.T) {
 	}
 }
 
+func TestLegacyQuarryHealth(t *testing.T) {
+	f := fresh(t)
+	h := f.economy.Hunts.Homelands["alden"]
+	for _, mode := range []string{"wrong kind", "ordinary", "living", "active hunt", "named", "negative"} {
+		t.Run(mode, func(t *testing.T) {
+			s := f.expedition
+			s.Foes = []foeState{{fieldEnemy: fieldEnemy{ID: h.ID, Kind: h.Kind}}}
+			e := &s.Foes[0]
+			switch mode {
+			case "wrong kind":
+				e.Kind = "unknown"
+			case "ordinary":
+				e.ID = "vault_hound"
+			case "living":
+				e.HP = 1
+			case "active hunt":
+				s.Hunting = map[string]int{h.ID: h.Level}
+			case "named":
+				e.Name = h.Name
+			case "negative":
+				e.MaxHP = -1
+			}
+			if err := f.checkExpedition(&s); err == nil || err.Error() != "invalid patrol health" {
+				t.Fatalf("invalid patrol unexpectedly migrated: %+v, error %v", e, err)
+			}
+		})
+	}
+}
+
 func TestHomelandQuarries(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {
@@ -224,7 +253,16 @@ func TestHomelandQuarries(t *testing.T) {
 			if !f.returnFromVisit() || !f.huntPreview(d.ID).Unclaimed {
 				t.Fatal("no reminder at camp")
 			}
+			if e.HP != 0 || e.MaxHP != h.Health || e.Name != h.Name {
+				t.Fatalf("defeated quarry %s lost its profile: %q %d/%d", h.ID, e.Name, e.HP, e.MaxHP)
+			}
+			if d.ID == "alden" {
+				e.MaxHP, e.Name = 0, ""
+			}
 			reload()
+			if dead := f.Foes[i]; dead.HP != 0 || dead.MaxHP != h.Health || dead.Name != h.Name || f.Hunting[h.ID] != 0 {
+				t.Fatalf("incorrect quarry after reload: %q %d/%d", dead.Name, dead.HP, dead.MaxHP)
+			}
 			if !f.travelHome(d.ID) {
 				t.Fatal(f.Progress.Message)
 			}
