@@ -60,38 +60,65 @@ func (f *fieldSession) dispelWithin(i int, kinds []string, through float64) (int
 	return best, key
 }
 
+const dispelCost = 8
+
+func (f *fieldSession) plannedDispel(i int) (int, string, string) {
+	caster := f.Lineup[i]
+	pair := f.Profiles[caster]
+	if !pair.Normal.Dispel && !pair.Boss.Dispel || f.Progress.HP[i] <= 0 || f.departed() || f.ReturningGrace > 0 || f.rider != "" || f.drillSeed != nil {
+		return -1, "", ""
+	}
+	b := f.blessings[f.hero(caster).ClassID]
+	if len(b.Dispels) == 0 || f.channeling(i) || i == f.Leader && (f.gathering != "" || f.helping != "") {
+		return -1, "", ""
+	}
+	j, key := f.dispelTarget(i, b.Dispels)
+	if j < 0 || f.heroLevel(caster) < b.level {
+		return -1, "", ""
+	}
+	p, active := f.activeProfile(i)
+	if !active || !p.Dispel {
+		return -1, "", ""
+	}
+	if f.holdingCooldowns(p, false) {
+		if p.Cooldowns == "hold" {
+			return -1, "", "Dispel on hold"
+		}
+		return -1, "", "Boss dispels only"
+	}
+	if f.Cooldowns["recovery:"+caster] > 0 || f.Cooldowns["dispel:"+caster] > 0 {
+		return -1, "", "Dispel cooling down"
+	}
+	need := p.Mana + dispelCost
+	if need > fieldMaxMana {
+		return -1, "", "Lower MP reserve"
+	}
+	if f.Mana[i] < float64(need) {
+		return -1, "", "Dispel needs " + strconv.Itoa(need) + " MP"
+	}
+	if f.decisions[i] == "Healing" || f.triageBelow(i, p.Heal) >= 0 {
+		return -1, "", "Heal before dispel"
+	}
+	for k := range f.Foes {
+		if f.threatensParty(&f.Foes[k]) {
+			return -1, "", "Dispel after hit"
+		}
+	}
+	return j, key, ""
+}
+
 func (f *fieldSession) autoDispel() {
-	const cost = 8
-	if len(f.Profiles) == 0 || f.departed() || f.ReturningGrace > 0 || f.rider != "" || f.drillSeed != nil {
+	if len(f.Profiles) == 0 {
 		return
 	}
 	for i, caster := range f.Lineup[:f.Progress.Size] {
-		pair := f.Profiles[caster]
-		if !pair.Normal.Dispel && !pair.Boss.Dispel || f.Progress.HP[i] <= 0 || f.Cooldowns["recovery:"+caster] > 0 || f.Cooldowns["dispel:"+caster] > 0 {
+		j, key, _ := f.plannedDispel(i)
+		if j < 0 {
 			continue
 		}
 		b := f.blessings[f.hero(caster).ClassID]
-		if len(b.Dispels) == 0 || f.channeling(i) || i == f.Leader && (f.gathering != "" || f.helping != "") {
-			continue
-		}
-		j, key := f.dispelTarget(i, b.Dispels)
-		if j < 0 || f.heroLevel(caster) < b.level {
-			continue
-		}
-		p, active := f.activeProfile(i)
-		if !active || !p.Dispel || f.Mana[i] < float64(p.Mana+cost) || f.holdingCooldowns(p, false) {
-			continue
-		}
-		if f.decisions[i] == "Healing" || f.triageBelow(i, p.Heal) >= 0 {
-			continue
-		}
-		for k := range f.Foes {
-			if f.threatensParty(&f.Foes[k]) {
-				return
-			}
-		}
 		delete(f.Cooldowns, key)
-		f.spendMana(i, cost)
+		f.spendMana(i, dispelCost)
 		f.Cooldowns["recovery:"+caster] = b.recovery
 		f.Cooldowns["dispel:"+caster] = 6
 		f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(i), Target: strconv.Itoa(j), Kind: "ward"})

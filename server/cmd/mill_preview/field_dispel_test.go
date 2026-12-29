@@ -197,3 +197,77 @@ func TestHealerDispelPairs(t *testing.T) {
 		}
 	}
 }
+
+func TestDispelStatus(t *testing.T) {
+	for _, solo := range []bool{false, true} {
+		var f *fieldSession
+		if solo {
+			f = soloManaFight(t)
+		} else {
+			f, _ = profileParty(t)
+		}
+		f.awardXP(f.rules.Levels[3])
+		f.rest(&f.Progress)
+		i := f.roleIndex(healer)
+		p := f.profilePair(i).Normal
+		p.Dispel, p.Mana, p.Cooldowns = true, 20, "ready"
+		setProfile(t, f, i, "normal", p)
+		f.Mana[i] = 27
+		key := "disease:alden"
+		f.Cooldowns[key] = 10
+		check := func(want string) {
+			t.Helper()
+			before, events, message := f.Mana[i], len(f.events), f.Progress.Message
+			if got := f.tacticCard(i).Reason; got != want {
+				t.Errorf("solo %t got %q, want %q", solo, got, want)
+			}
+			f.autoDispel()
+			if f.Mana[i] != before || len(f.events) != events || f.Cooldowns[key] != 10 || f.Progress.Message != message {
+				t.Fatal("blocked remedy changed play")
+			}
+		}
+		check("Dispel needs 28 MP")
+		p.Mana = 95
+		setProfile(t, f, i, "normal", p)
+		check("Lower MP reserve")
+		p.Mana = 20
+		setProfile(t, f, i, "normal", p)
+		f.Cooldowns["dispel:"+f.Lineup[i]] = 2
+		check("Dispel cooling down")
+		delete(f.Cooldowns, "dispel:"+f.Lineup[i])
+		p.Cooldowns = "hold"
+		setProfile(t, f, i, "normal", p)
+		check("Dispel on hold")
+		p.Cooldowns = "boss"
+		setProfile(t, f, i, "normal", p)
+		check("Boss dispels only")
+		p.Cooldowns = "ready"
+		setProfile(t, f, i, "normal", p)
+		f.Mana[i] = 28
+		f.Progress.HP[0] = 1
+		check("Heal before dispel")
+		f.Progress.HP[0] = f.member(f.Progress, 0).MaxHP
+		e := &f.Foes[0]
+		e.Remaining = 1
+		check("Dispel after hit")
+		e.Remaining = 0
+		f.Mana[i] = 27
+		f.CastID = "mend"
+		f.Casting.Remaining = 1
+		if solo {
+			check("Direct control")
+		} else {
+			check("Ready")
+		}
+		f.Casting = fieldCast{}
+		f.CastID = ""
+		f.Mana[i] = 28
+		f.autoDispel()
+		if f.Cooldowns[key] != 0 || f.Mana[i] != 20 {
+			t.Fatal("did not resume dispelling")
+		}
+		if got := f.tacticCard(i).Reason; got != "Direct control" && got != "Ready" {
+			t.Fatal("stale dispel status", got)
+		}
+	}
+}

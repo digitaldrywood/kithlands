@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Why Mira holds a dispel
+
+Party Orders now explains when the active profile holds a cleanse or reserves too much mana. Browser captures of Mira show both conditions in docs/proofs/expedition-dispel-status-AN2yXLho/dispel-status.webp. The twelve healer combinations, profile guards, status tests and saved browser reload passed. In the level 14 Pilot replay, Auto won in 60.6 simulated combat seconds and the care profile won in 78.5. The manual control wiped at 99.9 seconds. A fresh starter trio recruited on Auto cleared the ferry in 28.6 seconds with 70% minimum health. These are automated results.
+
 ## December 29 · Far Roads site coverage
 
 The e07773a4b full run recorded 2,831 passes, 207 skips and nine failures. Eight failures passed on a combined rerun. TestWildRoads now includes beacon and print sites and passed in 3.84 seconds. A clean full run is still required.

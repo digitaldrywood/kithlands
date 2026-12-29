@@ -146,6 +146,14 @@ func (f *fieldSession) tacticCard(i int) tacticCard {
 	mode, plan := f.plan(i)
 	pair := f.profilePair(i)
 	c := tacticCard{Options: f.moveOptions(f.Company[i].Role), Mode: mode, Label: plan.Label, Detail: plan.Detail, profilePair: pair, Active: f.selected(pair.Switch), Reason: f.decision(i)}
+	if pair.Normal.Dispel || pair.Boss.Dispel {
+		switch f.decisions[i] {
+		case "", "Support only", "Saving cooldowns", "Saving mana":
+			if _, _, reason := f.plannedDispel(i); reason != "" {
+				c.Reason = reason
+			}
+		}
+	}
 	c.TargetOverride = f.Priorities[f.Lineup[i]]
 	focus := f.foe(f.Target)
 	aim := f.priorityTarget(i, focus)
