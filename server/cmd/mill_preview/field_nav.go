@@ -136,20 +136,32 @@ func (m navMesh) project(p point) (point, int) {
 			return p, i
 		}
 	}
-	return m.nearest(p)
-}
-
-func (m navMesh) nearest(p point) (point, int) {
 	best := math.Inf(1)
 	var q point
 	index := -1
-	for i, c := range m {
+	left, right := first-1, first
+	for left >= 0 || right < len(m) {
+		dl, dr := math.Inf(1), math.Inf(1)
+		if left >= 0 {
+			dl = p.X - m[left].hi.X
+		}
+		if right < len(m) {
+			dr = max(0., m[right].lo.X-p.X)
+		}
+		if min(dl, dr) > best {
+			break
+		}
+		i := right
+		if right == len(m) || left >= 0 && dl <= dr {
+			i = left
+			left--
+		} else {
+			right++
+		}
+		c := &m[i]
 		h := point{max(c.lo.X, min(p.X, c.hi.X)), max(c.lo.Z, min(p.Z, c.hi.Z))}
-		if d := p.dist(h); d < best {
+		if d := p.dist(h); d < best || d == best && i < index {
 			best, q, index = d, h, i
-			if best == 0 {
-				break
-			}
 		}
 	}
 	return q, index

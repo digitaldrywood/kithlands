@@ -447,6 +447,10 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initSupplyLessons(dir); err != nil {
 		return nil, err
 	}
+	f.siteIndex = make(map[string]int, len(f.world.Sites))
+	for i := len(f.world.Sites) - 1; i >= 0; i-- {
+		f.siteIndex[f.world.Sites[i].ID] = i
+	}
 	f.indexServices()
 	if b == nil {
 		f.ExplicitOffers = true

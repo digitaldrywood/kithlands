@@ -752,6 +752,7 @@ type fieldSession struct {
 	*game
 	rules     fieldRules
 	world     fieldWorld
+	siteIndex map[string]int
 	services  serviceDirectory
 	raw       json.RawMessage
 	mesh      navMesh

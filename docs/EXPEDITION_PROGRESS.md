@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Party navigation cost
+
+The same equipped idle field simulation on M1 Max took 2.247 and 2.238 ms per update before limiting the search to nearby navigation columns, then 1.717 and 1.694 ms afterwards. The fresh-character test caught a missing site index on first login, now initialized before both creation and restore. Exhaustive projection comparisons include cell edges and ties. Formation, graveyard, site lookup, Reed Crown and Island Chart passed together with data validation and balance simulation. Saved Alden browser sampling during the change measured 52.3 FPS cold and 48.5 on reload, one frame above 50 ms each. This does not establish smoother sustained Mac play.
+
 ## December 28 · Kest · The fifth fare
 
 Sen’s tariff travels to Cinder Yard. Tobel needs help bringing four workers down on seventeen turns of line. [The rescue, a failed plan, Joss’s scarf and the new delivery option](proofs/expedition-cinder-lzF3jLjc/cinder.webp) were checked in the browser. The scarf stays on the brake after reload. Split the load to face one guard at a time and earn both supplies. Withdrawing midway pays nothing.

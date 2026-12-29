@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"math"
 	"os"
 	"slices"
 	"testing"
@@ -38,6 +39,22 @@ func TestSpiritDetour(t *testing.T) {
 	}
 }
 
+func (m navMesh) nearest(p point) (point, int) {
+	best := math.Inf(1)
+	var q point
+	index := -1
+	for i, c := range m {
+		h := point{max(c.lo.X, min(p.X, c.hi.X)), max(c.lo.Z, min(p.Z, c.hi.Z))}
+		if d := p.dist(h); d < best {
+			best, q, index = d, h, i
+			if best == 0 {
+				break
+			}
+		}
+	}
+	return q, index
+}
+
 func TestProjectionMatchesNearest(t *testing.T) {
 	mesh := makeMesh([]fieldRect{{W: 24, D: 24}, {point: point{18, 0}, W: 8, D: 6}}, []fieldRect{{W: 4, D: 12}, {point: point{-7, -3}, W: 2, D: 4}})
 	for x := -14.0; x <= 24; x += .5 {
@@ -48,6 +65,48 @@ func TestProjectionMatchesNearest(t *testing.T) {
 				t.Fatalf("%v projected to %v cell %d, want %v cell %d", p, got, i, want, cell)
 			}
 		}
+	}
+}
+
+func TestExpeditionProjection(t *testing.T) {
+	f := fresh(t)
+	for _, mesh := range []navMesh{nil, f.mesh, f.rideMesh} {
+		check := func(p point) {
+			t.Helper()
+			want, cell := mesh.nearest(p)
+			if got, i := mesh.project(p); got != want || i != cell {
+				t.Fatalf("projected %v to %v/%d, want %v/%d", p, got, i, want, cell)
+			}
+		}
+		for _, p := range []point{{-2000, -2000}, {2000, 2000}, {0, 0}, {-1.25, 2.3}} {
+			check(p)
+		}
+		for i := 0; i < len(mesh); i += 43 {
+			for _, p := range []point{mesh[i].lo, mesh[i].hi, mesh[i].lo.add(point{-.04, .08})} {
+				check(p)
+			}
+		}
+	}
+}
+
+func TestSiteIndex(t *testing.T) {
+	f := fresh(t)
+	f.world.Sites = slices.Clone(f.world.Sites)
+	s := f.world.Sites[0]
+	if i, ok := f.siteIndex[s.ID]; !ok || i != 0 {
+		t.Fatal("missing first site")
+	}
+	f.world.Sites[0].Name = "Renamed"
+	if f.place(s.ID).Name != "Renamed" {
+		t.Fatal("stale site")
+	}
+	f.world.Sites[0], f.world.Sites[1] = f.world.Sites[1], f.world.Sites[0]
+	if f.place(s.ID).ID != s.ID {
+		t.Fatal("lost moved site")
+	}
+	f.world.Sites = append(f.world.Sites, fieldSite{ID: "appended"})
+	if f.place("appended").ID != "appended" {
+		t.Fatal("lost new site")
 	}
 }
 
