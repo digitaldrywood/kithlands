@@ -24,6 +24,7 @@ type storyStrike struct {
 	Landing                 float64 `json:"landing,omitempty"`
 	NextAttack              float64 `json:"nextAttack,omitempty"`
 	CrowdPower              int     `json:"crowdPower,omitempty"`
+	MusterVolley            string  `json:"musterVolley,omitempty"`
 	FollowOnBlock           bool    `json:"followOnBlock,omitempty"`
 }
 

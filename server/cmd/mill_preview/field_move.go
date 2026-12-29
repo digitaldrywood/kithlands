@@ -901,6 +901,11 @@ func (f *fieldSession) approachTarget() {
 
 func (f *fieldSession) currentPatrol(i int) patrol {
 	p := f.world.Patrols[i]
+	if p.Opener != nil && p.Opener.MusterVolley != "" && f.Foes[i].Muster != "" {
+		open := *p.Opener
+		open.Warning, open.FollowOnBlock = open.MusterVolley, true
+		p.Opener = &open
+	}
 	if f.Hunting[p.ID] > 0 {
 		p.Opener = nil
 	}

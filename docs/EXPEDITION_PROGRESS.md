@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Muster · Flour Pen and West Bell
+
+In the private trial, [the thief aims the first volley at the leader](proofs/expedition-flour-kSY0WViE/flour.webp). Interrupt the shot or move out. A block leaves splinters. An earned party fighting both enemies with manual dodges finished in 15.6 simulated seconds at 73% minimum health. Leaving the companions to handle the special attacks cost the tank and took 34.2 seconds. All eight Yard and Drydock variants passed. The browser check covered the challenge prompt and overlapping attack circles.
+
+West Bell’s second hound was still alive when the test party switched to Brassmouth. This reproduced before the Well changes. Focusing both hounds alone still lost the party. With Auto enabled as well, the same trio won at 65% minimum health. All four routes and the rejoin check passed. The encounter itself is unchanged.
+
 ## December 28 · D05 · Rootbound Well
 
 Itta’s tram opens [Rootbound Well](proofs/expedition-rootwell-YCXjKFoD/rootwell.webp) in the private trial. Four assignments lead to a choice between the school and the orchard. Linnet offers an optional group hunt. From staged saves after the tram, two solo routes took 156.8 and 158.6 simulated seconds with no kills, each earning 1,025 XP and 72 gold. Both trios left the active hunt, saved, returned and defeated Drawroot. Press and sling routes took 303.0 and 281.5 seconds including 101.3 and 64.9 seconds in the fight. Lowest health was 59% and 48% with no downs. Both unarmored manual attempts wiped.

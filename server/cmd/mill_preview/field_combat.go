@@ -1435,6 +1435,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if e.Hits == 0 && f.lessonSparks(e, pos) {
 			return
 		}
+		if e.Hits == 0 && e.Muster != "" && p.Opener != nil && p.Opener.MusterVolley != "" {
+			pos = f.anchor()
+		}
 		if s := p.Opener; s != nil && e.Hits == 0 && e.dist(pos) <= s.Reach && f.mesh.clear(e.point, pos) {
 			e.Hits = 2
 			f.markCast(e, s.Name, s.Windup, s.Radius, p.openingTarget(e.point, pos))

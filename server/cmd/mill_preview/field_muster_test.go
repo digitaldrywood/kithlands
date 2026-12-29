@@ -191,3 +191,58 @@ func TestMusterBoundaries(t *testing.T) {
 		}
 	}
 }
+
+func TestFlourPenVolley(t *testing.T) {
+	dir := trialBandDir(t)
+	for _, dodge := range []bool{false, true} {
+		g := testGame(t)
+		f, err := g.newField(dir, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.openSchool()
+		d := f.secondToll.shoals.Muster
+		f.awardXP(f.rules.Levels[d.Level-1])
+		f.questItem("done:"+d.After, 1)
+		f.unlock("rook")
+		f.unlock("mira")
+		f.Leader = healer
+		site := f.place(d.Site).point
+		f.warpInFormation(site)
+		f.rest(&f.Progress)
+		f.step(fieldCommand{Init: true}, time.Unix(1, 0))
+		i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == "shoal_gang" })
+		if i < 0 {
+			t.Fatal("missing shooter")
+		}
+		base := f.currentPatrol(i)
+		if base.Opener.MusterVolley == "" || base.Opener.FollowOnBlock {
+			t.Fatal("ordinary shot must be blockable")
+		}
+		f.beginMuster(d.Site)
+		e := &f.Foes[i]
+		f.Members[tank] = site.add(point{X: 4})
+		f.Shield = 10
+		for range 80 {
+			f.advanceFoe(i, .1)
+			if e.Remaining > 0 {
+				break
+			}
+		}
+		warning, _, _, _ := f.openingWarning(i, e, 1)
+		if e.Cast != base.Opener.Name || warning != base.Opener.MusterVolley || e.AOEX != f.anchor().X || e.AOEZ != f.anchor().Z {
+			t.Fatalf("expected leader warning, got %q at %v,%v for %v", warning, e.AOEX, e.AOEZ, f.anchor())
+		}
+		if dodge {
+			f.warpInFormation(site.add(point{X: -7}))
+		}
+		f.advanceFoe(i, e.Remaining)
+		if dodge && e.Stun <= 0 || !dodge && e.Cast != base.FollowUp.Name {
+			t.Fatalf("dodge=%v cast=%q stun=%v", dodge, e.Cast, e.Stun)
+		}
+		e.disengage()
+		if f.currentPatrol(i).Opener != base.Opener || base.Opener.FollowOnBlock {
+			t.Fatal("muster changed ordinary patrol")
+		}
+	}
+}
