@@ -13,8 +13,9 @@ const yardClinker = "yard_clinker"
 
 type coalYard struct {
 	Cage struct {
-		Fracture int
-		Crack    string
+		Water, Low, Prepare, Switch, Sip string
+		Fracture                         int
+		Crack                            string
 	}
 	Tread                        railTread
 	Splice                       benchSplice
@@ -92,6 +93,10 @@ func (f *fieldSession) mergeCoalBand(key string, b []byte) error {
 
 func (f *fieldSession) checkCoalYard() error {
 	d := &f.secondToll.coal.Yard
+	bowl := d.Cage
+	if f.material(bowl.Water).Use != "Drink" || f.rules.Supplies[bowl.Water].Seconds <= 0 || bowl.Low == "" || bowl.Prepare == "" || bowl.Switch == "" || bowl.Sip == "" {
+		return fmt.Errorf("invalid balance cage drink")
+	}
 	if d.Cage.Fracture < 1 || d.Cage.Fracture >= 100 || !strings.Contains(d.Cage.Crack, "%d") {
 		return fmt.Errorf("invalid balance cage")
 	}
@@ -200,6 +205,19 @@ func (f *fieldSession) canSupplyYard(j *worksJob) bool {
 	return j.Resource != "" && f.hasProfession(node.Profession) && f.count(node.Item) > f.ingredientClaims().needed(node.Item)
 }
 
+func (f *fieldSession) cageHealer(i, n int) (int, bool) {
+	if i != 3 || n != 1 || f.Progress.Size < 2 {
+		return -1, false
+	}
+	h := f.roleIndex(healer)
+	if h < 0 || f.Progress.HP[h] <= 0 || f.Mana[h] >= fieldMaxMana/2 {
+		return -1, false
+	}
+	d := &f.secondToll.coal.Yard
+	ready := f.count(d.Cage.Water) > 0 && f.near(f.place(d.Jobs[i].Steps[n].Site)) && !f.inBattle() && f.rider == "" && !f.channeling(h) && f.supply.Cast == "" && f.direction == (point{}) && len(f.path) == 0 && f.gathering == "" && f.helping == ""
+	return h, ready
+}
+
 func (f *fieldSession) hoistCard(site string, c *councilCard, add func(string, string)) *councilCard {
 	i, n := f.hoistJob(site)
 	if i < 0 {
@@ -216,6 +234,21 @@ func (f *fieldSession) hoistCard(site string, c *councilCard, add func(string, s
 	}
 	for k, label := range s.Choices {
 		add(fmt.Sprintf("%d:%d", n, k), label)
+	}
+	if h, ready := f.cageHealer(i, n); h >= 0 {
+		d := &f.secondToll.coal.Yard.Cage
+		name := f.Company[h].Name
+		hint := d.Low
+		if ready {
+			hint = d.Prepare
+			drink := f.material(d.Water).Name
+			label := fmt.Sprintf(d.Sip, drink)
+			if h != f.Leader {
+				label = fmt.Sprintf(d.Switch, name, drink)
+			}
+			add("drink:"+f.Lineup[h], label)
+		}
+		c.Clue += " " + fmt.Sprintf(hint, name, int(f.Mana[h]))
 	}
 	if n == 0 && j.Resource != "" {
 		c.Clue += " " + j.Hint
@@ -235,6 +268,17 @@ func (f *fieldSession) hoistReply(site, verb string) {
 	d := &f.secondToll.coal.Yard
 	j := &d.Jobs[i]
 	s := f.hoistStep(j, n)
+	if strings.HasPrefix(verb, "drink:") {
+		h, ready := f.cageHealer(i, n)
+		if !ready || verb != "drink:"+f.Lineup[h] {
+			return
+		}
+		if h != f.Leader {
+			f.handoff(h)
+		}
+		f.startSupply(d.Cage.Water)
+		return
+	}
 	count := 1
 	if verb == "supply" {
 		node := f.economy.Nodes[j.Resource]

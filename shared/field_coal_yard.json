@@ -1,5 +1,5 @@
 {
- "cage":{"fracture":20,"crack":"The counterweight cracked the crab’s shell for %d damage!"},
+ "cage":{"water":"water","low":"%s has %d mana. Rest at the toolroom or interrupt the kite’s dive.","prepare":"%s has %d mana. Finish drinking before setting the weights.","switch":"Switch to %s · Drink 1 %s","sip":"Drink 1 %s","fracture":20,"crack":"The counterweight cracked the crab’s shell for %d damage!"},
  "splice":{
   "sites":["toll_pier_coal_yard_bench","toll_pier_shoal_nets"],
   "fiber":"flax",
@@ -133,7 +133,7 @@
    "steps":[
     {"site":"toll_pier_coal_yard_drum","task":"Read the brass plate on the pay drum between lamp and ropes.","line":"Bait the throw at the cage with the crab underneath. All dodge and it takes the weight. Miss and bricks rain down.","choices":["Record the plate"]},
     {"site":"toll_pier_coal_yard_ballast","task":"Set ballast south of the signal ropes. Dodge the throw at the cage to crack the crab’s shell.","line":"Balance the trolley and its load.","choices":["Eight weights","Ten weights"],"retry":"Add the trolley’s two to the number stamped on the plate."},
-    {"site":"toll_pier_coal_yard_kiln","task":"Eat or rest before heading east. Spread out or interrupt the kite’s dive, then release the oven.","line":"The hook has caught. The lamp gives the all-clear. The oven hangs level.","choices":["Lower the bottles"]},
+    {"site":"toll_pier_coal_yard_kiln","task":"Head east. Call Spread during the dive or interrupt the kite. Release the oven.","line":"The hook has caught. The lamp gives the all-clear. The oven hangs level.","choices":["Lower the bottles"]},
     {"site":"toll_pier_coal_yard_brace","task":"Secure the bottles at the cradle north of the oven.","line":"A cloth lies beside the cradle. The warm glass still needs air.","choices":["Leave the rack open","Cover it tightly"],"retry":"Leave room for the glass to cool."}]}
  ]
 }

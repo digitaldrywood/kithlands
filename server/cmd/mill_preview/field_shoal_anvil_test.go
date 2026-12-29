@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -89,6 +90,25 @@ func pilotKiteForge(p *pilgrimage, dir, recipe string) string {
 	if f.Marks[amberTaken] != 1 || f.count("amber") != amber+1 || f.tradeXP("Blacksmithing") < practice+2 {
 		c.fail("no salvage")
 	}
+	if recipe == "bind_weirguard_head" || recipe == "bind_weirguard_cloak" {
+		card := c.v.Council
+		l := f.secondToll.shoals.Anvil.Lining
+		if card == nil || !strings.Contains(card.Clue, "Weirguard Watch helm") || !strings.Contains(card.Clue, "Weirguard Tide cloak") || len(card.Replies) != 2 || !strings.Contains(card.Replies[0].Label, fmt.Sprintf("%dg", l.Price)) {
+			c.fail("missing forge comparison")
+		}
+		save("lining")
+		gold, fern := f.Gold, f.count(l.Item)
+		if recipe == "bind_weirguard_head" {
+			c.turn("reply:" + card.Replies[0].ID)
+			gold -= l.Price
+			fern++
+		} else {
+			c.turn("reply:" + card.Replies[1].ID)
+		}
+		if f.Gold != gold || f.count(l.Item) != fern || f.count("iron") != iron {
+			c.fail("incorrect salvage price")
+		}
+	}
 	trialCheckpoint(p, dir)
 	c.visit(shoalForge)
 	if c.v.Station != "forge" || f.serviceRoutes()["forge"].ID != shoalForge {
@@ -106,7 +126,7 @@ func pilotKiteForge(p *pilgrimage, dir, recipe string) string {
 		command = r.BatchReview.Command
 	}
 	c.tick(command)
-	if len(f.Equipment) != n+1 || f.count("iron") != iron-2 || recipe != "oreblade" && f.count("amber") != amber {
+	if len(f.Equipment) != n+1 || f.count("iron") != iron-2 || f.count("amber") != amber+1-r.Needs["amber"] {
 		c.fail("craft did not consume materials correctly")
 	}
 	piece := f.Equipment[n]
@@ -119,6 +139,38 @@ func pilotKiteForge(p *pilgrimage, dir, recipe string) string {
 	save("worn")
 	c.t.Logf("Kite %s %.1fs level=%d %s practice=%d→%d", recipe, f.Elapsed-start, piece.Level, rewardComparison(change), practice, f.tradeXP("Blacksmithing"))
 	return piece.ID
+}
+
+func TestEarnedKiteLining(t *testing.T) {
+	root := os.Getenv("KITHLANDS_RESERVE_DIR")
+	if root == "" {
+		t.Skip("requires an earned solo183 save")
+	}
+	dir := trialBandDir(t)
+	for _, recipe := range []string{"bind_weirguard_head", "bind_weirguard_cloak"} {
+		t.Run(recipe, func(t *testing.T) {
+			p, _ := reservePilot(t, filepath.Join(root, "solo183.json"), dir)
+			p.continuous = true
+			var uid string
+			pilotShoalPassage(p, dir, 0, nil, "", "shoal_salt", false, func() {
+				f := p.f
+				if f.count("iron") != 2 || f.count("crystal") < 1 || f.count("fern") != 0 {
+					p.fail("expected only one pair of ore and no fern")
+				}
+				uid = pilotKiteForge(p, dir, recipe)
+			})
+			p.continuous = false
+			trialCheckpoint(p, dir)
+			f := p.f
+			slot, taken := "cloak", 0
+			if recipe == "bind_weirguard_head" {
+				slot, taken = "head", 1
+			}
+			if uid == "" || f.rewardLoadout(f.hero("alden")).worn[slot].ID != uid || f.Marks[liningTaken] != taken || f.count("iron") != 0 || f.count("fern") != 0 || f.count("crystal") != taken {
+				p.fail("lost fitted item or wrong materials after reload")
+			}
+		})
+	}
 }
 
 func TestKiteForge(t *testing.T) {
@@ -167,6 +219,27 @@ func TestKiteForge(t *testing.T) {
 	c.tick("reply:toll:" + shoalBooth + ":pin:1")
 	if f.Marks[amberTaken] != 1 || f.count("amber") != item+1 || f.tradeXP("Blacksmithing") != learned {
 		c.fail("duplicate amber or practice")
+	}
+	l := f.secondToll.shoals.Anvil.Lining
+	action, _ := f.liningChoices()
+	if action == "" {
+		t.Fatal("missing salvage on old save")
+	}
+	fern := f.count(l.Item)
+	f.Gold = l.Price - 1
+	f.liftAmber(action)
+	if f.count(l.Item) != fern || f.Gold != l.Price-1 || f.Marks[liningTaken] != 0 {
+		t.Fatal("unfunded salvage")
+	}
+	f.Gold = 2 * l.Price
+	f.liftAmber(action + ":stale")
+	f.liftAmber(action)
+	f.liftAmber(action)
+	trialCheckpoint(p, dir)
+	f = c.f
+	f.liftAmber(action)
+	if f.count(l.Item) != fern+1 || f.Gold != l.Price || f.Marks[liningTaken] != 1 || f.tradeXP("Blacksmithing") != learned {
+		t.Fatal("duplicate or lost lining")
 	}
 	c.visit(shoalForge)
 	if c.v.Station != "forge" || f.serviceRoutes()["forge"].ID != shoalForge {
