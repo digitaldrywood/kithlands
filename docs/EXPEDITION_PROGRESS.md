@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Copperbell Works entrance
+
+Bakers’ walk overlapped the entire workshop and let a party approach the counter through the wall. Its floor now ends outside the door. TestWorkshopServices and TestShopReloadLegacyPositions passed across all nine homelands and 27 starting positions. Both earned oven deliveries finished. [Browser checks inside Copperbell Works](proofs/expedition-brinshop-b80N5UVN/shop.webp) opened Flint’s shop and the Bellows forge. TestCouncilHallRoutes and TestLegacyPierEscort also passed on this revision.
+
 ## December 29 · Night shift in Sootscar
 
 A level 10 Ember Mage can [choose a night crew](proofs/expedition-nightcrew-XiaERhFC/relay.webp) after Tor’s lesson. In the first replay a patrol blocked the return cart at the platform. Moving the platform four meters preserved the safety check. TestEarnedEmberRelay completed both routes from the same earned Rook save in 98.4 and 98.9 simulated seconds, 93% minimum health, no downs and seven XP from combat. The rested party saved its fuel. Recovery passed separately. TestRelayGuards covered Sol, Brin and Rook. Completed class lessons now show the current action in the conversation heading.

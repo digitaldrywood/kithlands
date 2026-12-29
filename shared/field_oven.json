@@ -1,6 +1,6 @@
 {
  "oven":"brin",
- "areas":[{"id":"brin_trail_oven_0","name":"Council bake stand","story":"brin","x":-633,"z":4,"w":11,"d":9},{"id":"brin_trail_oven_1","name":"Bakers’ walk","story":"brin","x":-633,"z":24,"w":11,"d":14},{"id":"brin_trail_oven_2","name":"Night kitchen","story":"brin","x":-634,"z":35,"w":10,"d":12}],
+ "areas":[{"id":"brin_trail_oven_0","name":"Council bake stand","story":"brin","x":-633,"z":4,"w":11,"d":9},{"id":"brin_trail_oven_1","name":"Bakers’ walk","story":"brin","x":-633,"z":18.5,"w":11,"d":3},{"id":"brin_trail_oven_2","name":"Night kitchen","story":"brin","x":-634,"z":35,"w":10,"d":12}],
  "blocks":[],
  "patrols":[],
  "sites":[
