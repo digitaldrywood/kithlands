@@ -82,6 +82,9 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
       s.turns.push(...sources.filter(([code]) =>
         (code.includes("m_texture_emission") && code.includes("m_roughness_texture_channel")) ||
         (code.includes("m_paint") && code.includes("m_dyed"))));
+      s.turns.push(...sources.filter(([code]) =>
+        code.includes("m_view_coverage(model_matrix") ||
+        (code.startsWith("#version 300 es\n#define DISABLE_LIGHTMAP") && code.includes("m_kiln_horn") && !code.includes("m_wing_lag"))));
     }
     for (const [left, right] of sources) {
       const entry = { program: gl.createProgram(), used: false };
@@ -229,7 +232,7 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     if (!s.turns?.length || s.gl.isContextLost()) return;
     const pending = new Map();
     const programs = [];
-    const limit = s.origin === "vale" ? 35 : 12;
+    const limit = s.origin === "vale" ? 42 : 12;
     for (const [left, right] of s.turns) {
       const a = s.pending.get(left), b = s.pending.get(right);
       if (a?.length !== 1 || b?.length !== 1 || a[0].entry !== b[0].entry || a === b) continue;

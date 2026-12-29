@@ -420,15 +420,19 @@ test("Alden retains at most twelve unused local terrain programs and releases th
   }
 });
 
-test("Vale reuses at most 35 prepared mill, camp and emissive programs after arrival", async () => {
+test("Vale reuses at most 42 prepared mill, camp, light and wing programs after arrival", async () => {
   const mill = Array.from({ length: 18 }, (_, i) =>
     fragment + "\nfloat " + (i < 10 ? "m_mill_cut" : "m_millrace") + i + ";");
   const camp = Array.from({ length: 6 }, (_, i) => fragment + "\nfloat m_paint, m_dyed" + i + ";");
-  const lights = Array.from({ length: 12 }, (_, i) =>
+  const lights = Array.from({ length: 11 }, (_, i) =>
     fragment + "\nfloat m_texture_emission, m_roughness_texture_channel" + i + ";");
+  const halos = Array.from({ length: 5 }, (_, i) =>
+    fragment + "\nfloat m_cover" + i + "=m_view_coverage(model_matrix[3].xyz);");
+  const wings = Array.from({ length: 3 }, (_, i) => fragment + "\nfloat m_kiln_horn" + i + ";");
   const stages = [
     fragment, fragment + "\nfloat m_paint;", fragment + "\nfloat m_texture_emission;",
-    ...camp, ...lights, ...mill,
+    fragment + "\nfloat m_kiln_horn, m_wing_lag;", base + "\nfloat m_kiln_horn;",
+    ...camp, ...lights, ...mill, ...halos, ...wings,
   ];
   const packed = gzipSync(JSON.stringify({
     blocks: stages.flatMap(stage => [stage, stage + " "]),
@@ -444,16 +448,16 @@ test("Vale reuses at most 35 prepared mill, camp and emissive programs after arr
       assert.equal(gl.programs.size, 0);
       continue;
     }
-    assert.equal(gl.programs.size, 35);
-    assert.equal(gl.live.size, 70);
-    for (const stage of [mill[0], mill[17], camp[5], lights[10]]) {
+    assert.equal(gl.programs.size, 42);
+    assert.equal(gl.live.size, 84);
+    for (const stage of [mill[0], mill[17], camp[5], lights[10], halos[4], wings[1]]) {
       assert.equal(link(stage, stage + " "), gl.links[stages.indexOf(stage)]);
     }
-    assert.notEqual(link(lights[11], lights[11] + " "), gl.links[stages.indexOf(lights[11])]);
+    assert.notEqual(link(wings[2], wings[2] + " "), gl.links[stages.indexOf(wings[2])]);
     assert.equal(deadlines[0].ms, 30000);
     deadlines[0].run();
-    assert.equal(gl.programs.size, 5);
-    assert.equal(gl.live.size, 10);
+    assert.equal(gl.programs.size, 7);
+    assert.equal(gl.live.size, 14);
   }
 });
 

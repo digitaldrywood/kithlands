@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Keep seven more Vale programs ready
+
+The web build keeps up to 42 shared Vale shader programs for the first 30 seconds. The lantern frame fell from 71.5 and 75.5 ms to 33.0, 37.1 and 40.9 ms. Startup GPU memory stayed between 778 and 783 MiB. All 20 shader tests and the earned three-person Vale cold start and reload passed in Chromium. Four frames still exceeded 50 ms in the last crossing. The combined mist shader was discarded after a much longer stall.
+
 ## December 29 · The grain under Josa’s knot
 
 In H01, Ivo asks when the loop was tied. A weak accusation now sends you back to the bakery for proof. The earned direct answer took 12.8 simulated seconds, the challenged route 48.2 with a Slime encounter and the double miss 44.5 without it. All paid 7 quest XP and three flax once. Both solo and party returns, reload, stale replies and all four pilot journeys passed. Inspected [the challenge and jars](proofs/expedition-alibi-KuzpLuXW/alibi.webp) in Chromium.
