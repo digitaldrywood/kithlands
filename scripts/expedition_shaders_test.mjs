@@ -420,6 +420,43 @@ test("Alden retains at most twelve unused local terrain programs and releases th
   }
 });
 
+test("Returning on the road keeps twelve exact light, equipment and contact programs for the first fight", async () => {
+  const rock = fragment + "\n#define USE_ADDITIVE_LIGHTING\n#define USE_INSTANCING\nfloat m_natural_rock;";
+  const flat = header + "#define MODE_UNSHADED\n";
+  const gear = flat + "#define COLOR_USED\nfloat m_roughness_texture_channel;";
+  const contact = flat + "smoothstep(0.04, 0.96, m_r)";
+  const ignored = [rock + "\n#define DISABLE_LIGHT_OMNI", flat, fragment + "\nfloat m_natural_rock;"];
+  const extras = Array.from({ length: 10 }, (_, i) => gear + "float tint" + i + ";");
+  const stages = [...ignored, rock, gear, contact, ...extras];
+  const packed = gzipSync(JSON.stringify({
+    blocks: stages.flatMap(stage => [stage, stage + " "]),
+    pairs: stages.map((_, i) => [[2 * i], [2 * i + 1]]),
+  }));
+  for (const mode of ["road", "origin", "cancel", "lost", "expired"]) {
+    const { gl, cache, link, deadlines } = startup({ match: async () => null }, async () => new Response(packed));
+    const origin = mode === "origin" ? "fenn" : "";
+    await cache.start(gl.canvas, engine, pack, "1f".repeat(32), origin);
+    assert.equal(gl.links.length, stages.length);
+    gl.isContextLost = () => mode === "lost";
+    await cache.finish(mode !== "cancel");
+    if (mode !== "road" && mode !== "expired") {
+      assert.equal(deadlines.length, 0);
+      assert.equal(gl.programs.size, 0);
+      continue;
+    }
+    assert.equal(gl.programs.size, 12);
+    assert.equal(deadlines[0].ms, 30000);
+    if (mode === "road") {
+      for (const stage of [rock, gear, contact]) {
+        assert.equal(link(stage, stage + " "), gl.links[stages.indexOf(stage)]);
+      }
+    }
+    deadlines[0].run();
+    assert.equal(gl.programs.size, mode === "road" ? 3 : 0);
+    assert.equal(gl.live.size, mode === "road" ? 6 : 0);
+  }
+});
+
 test("Vale reuses at most 42 prepared mill, camp, light and wing programs after arrival", async () => {
   const mill = Array.from({ length: 18 }, (_, i) =>
     fragment + "\nfloat " + (i < 10 ? "m_mill_cut" : "m_millrace") + i + ";");

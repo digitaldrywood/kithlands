@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Web · Reuse terrain shaders on returning journeys
+
+Reuse already prepared terrain and equipment programs for a returning founder outside the homeland packs. In two Chrome runs on the Blank Cutter approach the worst frame fell from 112.7 to 41.5 and 48.9 ms. The first attack still cost 65–67 ms. All 21 shader cache tests passed. No additional download or increase to the 12-program limit.
+
 ## December 29 · Bags · Offer usable recovery after a fight
 
 At 19/37 HP with five rations and two drinks, Sol’s first B press highlighted crafting filings. It now offers Eat. A first opening below 60% HP or mana selects a usable supply, preserving deliberate selections and filters. Nothing is consumed automatically. The Godot bag navigation test and the browser comparison in docs/proofs/expedition-firstmeal-zWYhiGOV/firstmeal.webp cover the change.

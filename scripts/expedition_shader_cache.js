@@ -77,6 +77,16 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
         sources.push(terrain);
         s.turns.unshift(terrain);
       }
+    } else if (s.origin === "") {
+      s.turns = sources.filter(([code]) => {
+        const flags = code.slice(0, 1024);
+        if (flags.includes("#define MODE_UNSHADED") && flags.includes("#define APPLY_TONEMAPPING")) {
+          return code.includes("smoothstep(0.04, 0.96, m_r)") ||
+            (flags.includes("#define COLOR_USED") && code.includes("m_roughness_texture_channel"));
+        }
+        return flags.includes("#define USE_ADDITIVE_LIGHTING") && flags.includes("#define USE_INSTANCING") &&
+          !flags.includes("#define DISABLE_LIGHT_OMNI") && code.includes("m_natural_rock");
+      });
     } else if (s.origin === "vale") {
       s.turns = sources.filter(([code]) => code.includes("m_mill_cut") || code.includes("m_millrace"));
       s.turns.push(...sources.filter(([code]) =>
