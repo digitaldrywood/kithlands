@@ -112,7 +112,19 @@ func pilotPress(p *pilgrimage, trial string) {
 	}
 	p.saltDirection(q.ID, q.NPC, true, true)
 	c.visit(q.NPC)
-	c.claim(q.ID)
+	c.tick("talk:" + q.ID)
+	card := c.v.Council
+	if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2*path {
+		c.fail("wrong press reward preview")
+	}
+	choice := ""
+	if path == 1 {
+		choice = ":" + p.campPrize(q, card.Errand.Choices)
+	}
+	c.turn("reply:complete:" + q.ID + choice)
+	if !c.f.done(q.ID) || (c.f.PaidQuests[q.ID].GearID != "") != (path == 1) {
+		c.fail("invalid press payment")
+	}
 	p.checkpoint("Seven free")
 	c.t.Logf("Press %s %.1fs XP %d to %d", trial, c.f.Elapsed-start, xp, c.f.Progress.XP)
 	if c.f.PaidQuests[q.ID].XP != q.XP || c.f.pressIndex() != path || c.f.done("salt_tax") || c.wipes != wipes {
@@ -132,6 +144,20 @@ func TestSoundWatch(t *testing.T) {
 					p.fail("lost press notice")
 				}
 				xp, gold := p.f.Progress.XP, p.f.Gold
+				portions := p.f.count(d.Relief.Food)
+				if trial == "signal" {
+					portions += d.Relief.Portions
+				}
+				p.turn("reply:toll:" + d.Fork.Site + ":press:meal")
+				if p.f.count(d.Relief.Food) != portions {
+					p.fail("wrong galley order")
+				}
+				p.checkpoint("Galley")
+				p.visit(d.Fork.Site)
+				p.turn("reply:toll:" + d.Fork.Site + ":press:meal")
+				if p.f.count(d.Relief.Food) != portions {
+					p.fail("repeated galley order")
+				}
 				p.turn("reply:toll:" + d.Fork.Site + ":press:0:0")
 				p.turn("reply:complete:salt_press")
 				if p.f.Progress.XP != xp || p.f.Gold != gold {
@@ -163,4 +189,78 @@ func TestPressGate(t *testing.T) {
 	if len(f.pressBook(nil)) != 0 {
 		t.Fatal("skipped the capstan")
 	}
+}
+
+func TestPressSash(t *testing.T) {
+	f := fresh(t)
+	checkSaltFitting(t, f, f.secondToll.sound.Press.Quest, "waist")
+}
+
+func TestPressPaidBeforeSash(t *testing.T) {
+	p := pressFixture(t, true)
+	f := p.f
+	q := f.secondToll.sound.Press.Quest
+	f.questItem(q.Event, q.Goal)
+	f.questItem("done:"+q.ID, 1)
+	f.questItem(pressRoute, 2)
+	receipt := questPayout{Name: q.Name, Gold: q.Gold, XP: q.XP}
+	f.PaidQuests = map[string]questPayout{q.ID: receipt}
+	g := reloadOrders(t, f)
+	book := g.pressBook(nil)
+	if len(book) != 1 || book[0].Quality != 0 || book[0].Keepsake != nil || g.PaidQuests[q.ID] != receipt {
+		t.Fatal("old claim gained an unpaid belt")
+	}
+	before := len(g.Equipment)
+	pulse(g, fieldCommand{Action: "reply:complete:" + q.ID + ":" + q.Keepsake.Affixes[0]})
+	if len(g.Equipment) != before || g.PaidQuests[q.ID] != receipt {
+		t.Fatal("old claim paid again")
+	}
+}
+
+func TestPressWatchRange(t *testing.T) {
+	f := pressFixture(t, true).f
+	i, e := f.liveFoe(pressScribe)
+	if e == nil {
+		t.Fatal("missing Inktooth")
+	}
+	at := e.point
+	f.warp(at.add(point{Z: -7}))
+	f.Members[healer].X += 2
+	f.Mana = [3]float64{40, 60, 95}
+	e.Chasing, e.Timer = true, 0
+	f.advanceFoe(i, .01)
+	ink := f.secondToll.sound.Press.Scribe[0]
+	if !liveBlast(e) || e.Cast != ink.Name || e.point != at || e.Remaining < 2 || (point{e.AOEX, e.AOEZ}) != f.Members[healer] {
+		t.Fatal("Inktooth should mark the high mana healer from the rear", e.Cast, e.Remaining, e.point)
+	}
+}
+
+func TestPressReplacesWatchBelt(t *testing.T) {
+	f := pressFixture(t, true).f
+	q := f.secondToll.sound.Press.Quest
+	for _, shift := range f.watchShift.Quests {
+		if shift.ID != "shift_key" {
+			continue
+		}
+		_, id, ok := f.watchPayout(&shift, 0)
+		if !ok || id == "" {
+			t.Fatal("missing prior belt")
+		}
+		f.commerce("equip:" + id)
+		old := f.Equipment[len(f.Equipment)-1]
+		if !old.Equipped || old.Slot != "waist" {
+			t.Fatal("prior belt not worn", old.Name)
+		}
+		kit := f.rewardLoadout(f.hero(f.Lineup[f.Leader]))
+		for _, affix := range q.Keepsake.Affixes {
+			belt := f.keepsakeGear(q, affix)
+			diff := f.comparison(belt, &kit)
+			if diff.Power+diff.Armor+diff.Mana+diff.Ward <= 0 || belt.Minimum > q.Level {
+				t.Fatal("sash does not improve the watch belt", belt.Name, diff)
+			}
+			t.Logf("%s vs %s power %+d armor %+d mana %+d ward %+d", belt.Name, old.Name, diff.Power, diff.Armor, diff.Mana, diff.Ward)
+		}
+		return
+	}
+	t.Fatal("missing watch shift")
 }

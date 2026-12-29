@@ -36,26 +36,30 @@
  "gear":["Snubbed chain · longer warnings","Grounded hook · anchor follows threat"],
  "hunt":"Defeat the Bow Tax at Anchor Court in the far east. Loot the body for crystal.",
  "press":{
+  "slot":"waist",
+  "relief":{"food":"pike_parcels","portions":3,"take":"Collect sage-wrapped pike ×3","thanks":"The cook has wrapped three portions for the road."},
   "bait":{"food":"ration","water":"water","price":18,"delay":3,"use":"Distract 3s and rinse ink · 1 ration + 1 water","buy":"Distract 3s and rinse ink · %dg","ready":"Press Yard · bait holds Cairn for three seconds. Water cancels the first Blue Ink drain.","snared":"Cairn takes the bait · 3s to stop Inktooth.","washed":"Washed the ink off · no mana lost."},
-  "quest":{"id":"salt_press","name":"The names under the tar","npc":"salt_linn","level":14,"icon":"charm","xp":220,"gold":19,
+  "quest":{"id":"salt_press","name":"The names under the tar","npc":"salt_linn","level":14,"icon":"charm","xp":220,"gold":19,"quality":2,"keepsake":{"name":"Seven-knot sash","icon":"armor","affixes":["Fox","Heron"]},
    "description":"Linn • My sister signed on for one tide. Yesterday she slipped me a tally stick through the galley hatch. Twelve notches, and the press still has her name. There are six others aboard. I can get them ashore if you'll meet me at the Moon Gate.",
-   "returnNote":"Return to Linn at the Pilots’ Steps.","benefit":"Free seven pressed hands. Choose a quiet crossing or take on the linked watch west of the steps."},
-  "fork":{"site":"toll_pier_sound_gate","task":"Read Linn’s note at the Moon Gate, west of the steps.","line":"They can slip away tonight as the relief crew, but they’ll lose their pay. Want the list? Spread out, silence Inktooth and dodge the blue ink. You can change plans here.","choices":["Signal the relief crew · safe","Seize the list · linked pair"]},
+   "returnNote":"Return to Linn at the Pilots’ Steps.","benefit":"Signal relief for a packed meal or recover the list for a fitted Seven-knot sash."},
+  "fork":{"site":"toll_pier_sound_gate","task":"Read Linn’s note at the Moon Gate, west of the steps.","line":"We can sneak them off as relief hands, but they’ll forfeit their wages. Want the list? Keep Cairn up front. Inktooth aims for whoever has the most mana. Spread out and interrupt him.","choices":["Signal relief · safe · three meals","Seize the list · linked pair · sash"]},
   "routes":[
    {"steps":[
      {"site":"toll_pier_sound_mast","task":"Read the pilot’s pennants west of the Moon Gate. Remember the relief signal.","line":"The full crew leaves at ebb. One blue pennant hangs beneath a white one for relief. Two blue pennants mean a search of the bunks.","choices":["Hoist white over blue","Hoist two blues"],"retry":"A search would trap the crew. Read the relief signal again."},
      {"site":"toll_pier_sound_eye","task":"Cross to the sighting eye east of Linn and repeat the relief signal.","line":"The watchman on the bridge wants the countersign. You see six heads above the rail. A seventh hand reaches up from the galley hatch.","choices":["Blue above white","White above blue"],"correct":1,"retry":"The white pennant flew highest on the mast."}],
-    "ending":"They came ashore in borrowed coats. My sister won’t let go of mine. She says it’s the first dry thing she’s worn since midsummer.",
-    "posted":"Seven relief coats have been hung on the gate to dry. The names remain on the press list."},
+    "benefit":"The crew opened a galley at the Moon Gate. Collect three portions of sage-wrapped pike there.",
+    "ending":"They came ashore in borrowed coats. My sister’s already got the galley going at the Moon Gate. She says to fetch your supper before the gulls do.",
+    "posted":"Seven coats hang by the new galley. The crew have taken their first shore job together. Their wages at sea are still unpaid."},
    {"steps":[
-     {"site":"toll_pier_sound_press","task":"Go west, then south down Chain Walk. Defeat both guards and take the list. Return to the Moon Gate to change plans.","line":"Seven names show through the tar. Below the last name someone scratched a sum into the wood. It’s twelve days’ pay for each hand.","choices":["Lift the tarred sheet"]},
+     {"site":"toll_pier_sound_press","task":"West, then south down Chain Walk. Interrupt Inktooth and dodge Cairn. Take the list or change plans at the Moon Gate.","line":"Seven names show through the tar. Below the last name someone scratched a sum into the wood. It’s twelve days’ pay for each hand.","choices":["Lift the tarred sheet"]},
      {"site":"toll_pier_sound_mast","task":"Carry the list to the pilot’s mast west of the Moon Gate.","line":"A brass plate reads, ‘All claims must fly above the high water mark until witnessed by two skippers.’ Two packet boats are coming in.","choices":["Nail the claim to the mast"]}],
-    "ending":"Two skippers signed it. The clerk counted out eighty-four days’ pay on my kitchen table and asked for a receipt. I gave him the stick.",
+    "benefit":"All seven hands receive twelve days’ wages apiece.",
+    "ending":"Two skippers signed it. The clerk counted out eighty-four days’ pay on my kitchen table and asked for a receipt. I gave him the stick. The crew tied you a sash, one knot apiece.",
     "posted":"Seven paid receipts hang from the gate, each pinned with a tally stick."}],
   "blocked":"Inktooth and the press hound guard the list. Defeat both, or switch to the relief signal at the Moon Gate.",
   "read":"Read the notice",
   "hound":[{"name":"Haul down","threshold":100,"power":6,"frequency":3,"windup":1.9,"impact":8,"radius":3.5,"interval":1.85,"release":"levy_debt","levy":{"aim":"self","warning":"Leave the hound’s circle to avoid bleeding."},"woundOnHit":true}],
-  "scribe":[{"name":"Blue ink","threshold":100,"power":3,"frequency":2,"windup":1.95,"impact":6,"radius":3.8,"interval":1.5,"release":"levy_interest","levy":{"aim":"mana","mana":32,"warning":"Blue ink drains 32 mana. Interrupt or leave the circle."}}]
+  "scribe":[{"name":"Blue ink","threshold":100,"power":3,"frequency":2,"pursuit":8,"windup":2.35,"impact":6,"radius":3.8,"interval":1.5,"release":"levy_interest","levy":{"aim":"mana","mana":32,"warning":"Interrupt or dodge the ink. A hit drains 32 mana."}}]
  },
  "jobs":[
   {"quest":{"id":"salt_gate","name":"A moon in the wrong place","npc":"salt_linn","level":12,"icon":"charm","xp":135,"gold":15,

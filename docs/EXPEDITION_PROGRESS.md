@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Seven hands and a receipt · Z03.48
+
+The relief signal rescues all seven hands without a fight. Their galley gives out three portions of sage-wrapped pike at the Moon Gate. Recovering the wage list under fire earns a choice of two sashes. Both routes pay 220 XP and 19 gold. Inktooth now warns at range. The active trio finished the linked fight in 16.8 seconds with 74% minimum health. A basic trio wiped in 13.9 seconds and could reclaim and switch to relief. These are automated measurements. TestSoundWatch, TestPressGate, TestPressSash, TestPressPaidBeforeSash, TestPressWatchRange and TestPressReplacesWatchBelt passed. [Browser encounter and reward selection](proofs/expedition-sash-8uBCQ4By/press.webp).
+
 ## December 28 · Bulwark · only challenge enemies in range
 
 Bulwark catches attackers fighting the group within eight metres at the moment of the cast. Shield protection alone cannot redirect a distant enemy or a late arrival. The HUD and automated tank use the same rule. In the scripted 28-pull replay, forced targeting fell from 23.2 to 11.5 seconds. Rook drew attention for 19.4 seconds instead of 7.8. Minimum health remained 67% without food, water or camp. Reload checks cover an active challenge, partial expiry and an older shield-only save. [Browser verification](proofs/expedition-guard-JhKRom5S/challenge.webp) shows the range and protection during Iron rake. The first local build lost shared compiler cache files. A clean isolated cache passed the combat and navigation checks.

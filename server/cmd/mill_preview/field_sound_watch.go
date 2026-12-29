@@ -10,10 +10,16 @@ const (
 	pressHound  = "sound_bailiff"
 	pressScribe = "sound_scribe"
 	pressRoute  = "sound:press_route"
+	pressMeal   = "sound:press_meal"
 )
 
 type pressWatch struct {
-	Bait          huntBait
+	Bait   huntBait
+	Slot   string
+	Relief struct {
+		Food, Take, Thanks string
+		Portions           int
+	}
 	Quest         questDef
 	Fork          riverStep
 	Routes        []pressPassage
@@ -22,8 +28,8 @@ type pressWatch struct {
 }
 
 type pressPassage struct {
-	Steps          []riverStep
-	Ending, Posted string
+	Steps                   []riverStep
+	Ending, Posted, Benefit string
 }
 
 func (f *fieldSession) checkPress() error {
@@ -35,8 +41,21 @@ func (f *fieldSession) checkPress() error {
 	if q.ID != "salt_press" || q.Level != 14 || q.XP <= 0 || q.Gold < 0 || q.Name == "" || q.Description == "" || q.ReturnNote == "" || q.Benefit == "" || f.place(q.NPC).Kind != "npc" || len(d.Routes) != 2 || len(d.Fork.Choices) != 2 || d.Read == "" || d.Blocked == "" {
 		return fmt.Errorf("missing press watch")
 	}
+	if r := d.Relief; r.Portions <= 0 || r.Take == "" || r.Thanks == "" || f.material(r.Food).Use != "Eat" {
+		return fmt.Errorf("invalid relief kitchen")
+	}
+	slots := f.economy.Drops.QuestSlots
+	if d.Slot == "" || slots[q.ID] != "" && slots[q.ID] != d.Slot || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || q.Keepsake == nil || q.Keepsake.Name == "" || q.Keepsake.Icon == "" || len(q.Keepsake.Affixes) != 2 || q.Keepsake.Affixes[0] == q.Keepsake.Affixes[1] {
+		return fmt.Errorf("invalid press sash")
+	}
+	for _, name := range q.Keepsake.Affixes {
+		if !slices.ContainsFunc(f.economy.Affixes, func(a itemAffix) bool { return a.Name == name }) {
+			return fmt.Errorf("invalid press sash affix %q", name)
+		}
+	}
+	slots[q.ID] = d.Slot
 	for i, route := range d.Routes {
-		if len(route.Steps) != 2 || route.Ending == "" || route.Posted == "" {
+		if len(route.Steps) != 2 || route.Ending == "" || route.Posted == "" || route.Benefit == "" {
 			return fmt.Errorf("missing press outcome %d", i)
 		}
 		for _, s := range append(slices.Clip(route.Steps), d.Fork) {
@@ -88,7 +107,14 @@ func (f *fieldSession) pressBook(book []questDef) []questDef {
 	if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
 		return book
 	}
-	q.ReadyLine = d.Routes[f.pressIndex()].Ending
+	if f.pressIndex() == 0 || f.done(q.ID) && f.PaidQuests[q.ID].GearID == "" {
+		q.Keepsake, q.Quality = nil, 0
+	}
+	route := d.Routes[f.pressIndex()]
+	if f.progress(q) > 0 {
+		q.Benefit = route.Benefit
+	}
+	q.ReadyLine = route.Ending
 	if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
 		q.To, q.Objective = q.NPC, q.ReturnNote
 	} else {
@@ -103,6 +129,9 @@ func (f *fieldSession) pressCard(site fieldSite, c *councilCard, add func(string
 	q := d.Quest
 	if f.done(q.ID) && site.ID == d.Fork.Site {
 		c.Quest, c.Question, c.Clue = q.Name, site.Name, d.Routes[f.pressIndex()].Posted
+		if f.pressIndex() == 0 && f.Marks[pressMeal] == 0 {
+			add("press:meal", d.Relief.Take)
+		}
 		add("press:read", d.Read)
 		return true
 	}
@@ -152,6 +181,17 @@ func (f *fieldSession) pressReply(site, verb string) {
 	}
 	d := &f.secondToll.sound.Press
 	q := d.Quest
+	if f.done(q.ID) {
+		if verb == "press:meal" && site == d.Fork.Site && f.pressIndex() == 0 && f.Marks[pressMeal] == 0 {
+			f.questItem(pressMeal, 1)
+			f.give(d.Relief.Food, d.Relief.Portions)
+			f.Progress.Message = d.Relief.Thanks
+		}
+		return
+	}
+	if verb == "press:meal" {
+		return
+	}
 	n := f.progress(q)
 	if mode := strings.TrimPrefix(verb, "press:"); mode == baitPack || mode == baitBuy {
 		if d.Bait.arm(f, pressHound, mode) {
