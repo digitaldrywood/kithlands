@@ -1,8 +1,12 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
+	"testing"
+	"time"
 )
 
 func pilotWatch(c *campaign) {
@@ -15,7 +19,7 @@ func pilotWatchRoute(c *campaign, onRescue func()) {
 	if c.f.errandID() != "alden" {
 		c.fail("watch requires Kingfisher Weir")
 	}
-	off := c.f.hero("alden").ClassID == "oath"
+	off := c.v.HideObjective || c.f.hero("alden").ClassID == "oath"
 	if off && !c.v.HideObjective {
 		c.turn("tracking:off")
 		defer c.turn("tracking:on")
@@ -100,5 +104,99 @@ func pilotWatchRoute(c *campaign, onRescue func()) {
 			c.fail("incomplete watch assignment " + id)
 		}
 		c.t.Logf("Watch %s at %.1fs, duration %.1fs, tracking=%t, kills=%d, XP %d→%d, HP %d, mana %.1f, rations %d, flax %d, gold %d", id, c.f.Elapsed, c.f.Elapsed-start, !c.v.HideObjective, c.kills-wins, xp, c.f.Progress.XP, c.f.Progress.HP[c.f.Leader], c.f.Mana[c.f.Leader], c.f.count("ration"), c.f.count("flax"), c.f.Gold)
+	}
+}
+
+func TestFirstWeirNotes(t *testing.T) {
+	dir := os.Getenv("KITHLANDS_WEIR_SAVES")
+	if dir == "" {
+		t.Skip("set KITHLANDS_WEIR_SAVES to an empty proof directory")
+	}
+	for _, team := range []string{"solo", "trio"} {
+		t.Run(team, func(t *testing.T) {
+			f, _ := pilgrimWorld(t, 101, "alden")
+			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, low: 100, soloBasics: true}
+			p := &pilgrimage{campaign: c, prepared: true}
+			check := func(label, note string) {
+				t.Helper()
+				p.path = filepath.Join(dir, team+"-"+label+".json")
+				if _, err := os.Lstat(p.path); !os.IsNotExist(err) {
+					t.Fatalf("expected unused save path %q", p.path)
+				}
+				p.checkpoint(label)
+				q, _ := p.f.watchCurrent()
+				if q == nil || !p.v.HideObjective {
+					p.fail("lost watch assignment or hidden tracker")
+				}
+				for _, row := range p.v.Quests {
+					if row.ID == q.ID {
+						t.Logf("notes %s L%d at %.1fs: %s", label, p.v.Level, p.f.Elapsed, row.Description)
+						if !strings.Contains(row.Description, note) {
+							t.Errorf("missing %q in untracked %s", note, row.Description)
+						}
+						return
+					}
+				}
+				p.fail("missing watch journal")
+			}
+			pilotBakery(c)
+			p.recruit("alden")
+			if team == "trio" {
+				p.soloBasics = false
+				for _, id := range []string{"rook", "mira"} {
+					p.visit("camp")
+					p.recruit(id)
+				}
+				p.soloBasics = true
+			}
+			p.visit("camp")
+			p.turn("story:visit:alden")
+			p.turn("tracking:off")
+			watchReturnReply(c, "shift_ivo", 0)
+			check("cord", "Reed")
+			pilotWatch(c)
+			p.turn("story:leave")
+			p.refit()
+			p.patrolQuests("letter")
+			p.patrolQuests("watch")
+			if p.v.Level < 5 {
+				pilotToll(c, tollClerk)
+			}
+			p.visit("camp")
+			p.turn("story:visit:alden:shift_signs")
+			p.turn("tracking:off")
+			watchReturnReply(c, "shift_ivo", 0)
+			watchReturnReply(c, "shift_lantern", 0)
+			if team == "trio" {
+				lead := 1
+				p.input(fieldCommand{Leader: &lead})
+				if p.f.Leader != lead {
+					p.fail("handoff")
+				}
+			}
+			check("palm", "palm")
+			watchReturnReply(c, "shift_neta", 0)
+			watchReturnReply(c, "shift_netb", 1)
+			watchReturnReply(c, "shift_netb", 0)
+			check("shutters", "fists")
+			watchReturnReply(c, "shift_signpost", 1)
+			watchReturnReply(c, "shift_ivo", 0)
+			if !p.f.done("shift_signs") || p.v.Level < 5 || !p.v.HideObjective {
+				p.fail("watch signs")
+			}
+			watchReturnReply(c, "shift_ivo", 0)
+			watchReturnReply(c, "shift_apprentice", 0)
+			watchReturnReply(c, "shift_locker", 0)
+			check("lime", "lime")
+			watchReturnReply(c, "shift_locker", 1)
+			watchReturnReply(c, "shift_chalk", 0)
+			check("track", "green cap")
+			watchReturnReply(c, "shift_trail", 1)
+			watchReturnReply(c, "shift_buyer", 0)
+			watchReturnReply(c, "shift_ivo", 1)
+			if !p.f.done("shift_key") || !p.v.HideObjective {
+				p.fail("forged roll")
+			}
+		})
 	}
 }

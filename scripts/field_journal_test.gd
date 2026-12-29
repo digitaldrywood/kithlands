@@ -1422,6 +1422,17 @@ func _initialize() -> void:
 	state.frontier = {"active": true}
 	assert(Journal.route_id(state) == "confluence")
 	assert(Journal.preferred(entries, "", "") == "quests/three")
+	var cord_visit := {"prologue": true, "done": false, "ready": false}
+	var cord_entry := {"local": true, "done": false, "objective": "Match the cord", "ready": false}
+	var cord_rows := {"quests/home": cord_visit, "quests/cord": cord_entry}
+	assert(Journal.preferred(cord_rows, "", "") == "quests/cord")
+	assert(Journal.preferred(cord_rows, "", "home") == "quests/home")
+	assert(Journal.preferred(cord_rows, "home", "") == "quests/home")
+	cord_entry.offer = true
+	assert(Journal.preferred(cord_rows, "", "") == "quests/home")
+	cord_entry.offer = false
+	cord_entry.done = true
+	assert(Journal.preferred(cord_rows, "", "") == "quests/home")
 	var book := {
 		"state": {"party": [{"x": 0, "z": 0}], "leader": 0, "pinned": "one"},
 		"route_id": "one",

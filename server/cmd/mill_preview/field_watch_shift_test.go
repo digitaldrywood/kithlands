@@ -71,6 +71,11 @@ func TestWatchShiftArc(t *testing.T) {
 	rations, flax := f.count("ration"), f.count("flax")
 	check("shift_knots", false)
 	choose(host.ID, 0)
+	for _, site := range []string{host.ID, "shift_ropewalk"} {
+		if c := talk(site); !strings.Contains(c.Clue, "Reed loop") || strings.Contains(c.Clue, "Second cord") {
+			t.Fatalf("unexpected dock board at %s: %s", site, c.Clue)
+		}
+	}
 	choose("shift_ropewalk", 0)
 	if f.Marks["work:shift_knots"] != 0 || !strings.Contains(talk("shift_ropewalk").Question, "loop") {
 		t.Fatal("wrong match must offer a hint")
@@ -81,6 +86,9 @@ func TestWatchShiftArc(t *testing.T) {
 		t.Fatal("stale answer advanced quest")
 	}
 	choose("shift_ropewalk", 0)
+	if c := talk("shift_ropewalk"); !strings.Contains(c.Clue, "Second cord · Bell cross") || strings.Contains(c.Clue, "Two Reed loops") {
+		t.Fatalf("unexpected cord evidence: %s", c.Clue)
+	}
 	choose("shift_ropewalk", 2)
 	check("shift_knots", true)
 	f.journalAction("pin:shift_knots")

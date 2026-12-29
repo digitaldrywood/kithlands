@@ -50,12 +50,12 @@ type shiftQuest struct {
 }
 
 type shiftStep struct {
-	Signal                                string
-	Runner                                *point
-	Screen                                *watchPose
-	Site, Task, Line, Shortcut, Hint, Bat string
-	Choices                               []string
-	Correct                               int
+	Signal                                      string
+	Runner                                      *point
+	Screen                                      *watchPose
+	Site, Task, Line, Shortcut, Hint, Bat, Note string
+	Choices                                     []string
+	Correct                                     int
 }
 
 func (f *fieldSession) initWatchShift(dir string) error {
@@ -221,6 +221,13 @@ func (f *fieldSession) watchLoot(q *shiftQuest) string {
 	return fmt.Sprintf("%s ×%d", f.material(q.Item).Name, q.Quantity)
 }
 
+func (s shiftStep) withNote(text string) string {
+	if s.Note == "" {
+		return text
+	}
+	return text + "\n" + s.Note
+}
+
 func (f *fieldSession) watchCard() *councilCard {
 	site := f.place(f.detourHost)
 	if _, ok := f.watchOption(site); !ok || f.inBattle() || !f.near(site) {
@@ -235,7 +242,7 @@ func (f *fieldSession) watchCard() *councilCard {
 		return &councilCard{Name: site.Name, HeroID: f.watchShift.Home, Quest: crew.Name, Clue: crew.Line, Question: f.watchShift.Crossing.Directions, Replies: []answer{}}
 	}
 	step := f.watchStep(q, n)
-	c := &councilCard{Name: site.Name, HeroID: f.watchShift.Home, Quest: q.Name, Clue: step.Line, Question: step.Task, Reward: f.journalPrize(q.Level, q.XP, 0, f.watchLoot(q)), Replies: []answer{}}
+	c := &councilCard{Name: site.Name, HeroID: f.watchShift.Home, Quest: q.Name, Clue: step.withNote(step.Line), Question: step.Task, Reward: f.journalPrize(q.Level, q.XP, 0, f.watchLoot(q)), Replies: []answer{}}
 	accepted := f.Marks["accepted:"+q.ID] > 0
 	if !accepted {
 		c.Question = q.Goal
@@ -244,7 +251,7 @@ func (f *fieldSession) watchCard() *councilCard {
 			return c
 		}
 	} else if step.Site != site.ID {
-		c.Clue = q.Goal
+		c.Clue = step.withNote(q.Goal)
 		return c
 	} else if n == len(q.Steps) && f.bagFull(companyBag) {
 		for _, p := range q.Payouts {
@@ -364,7 +371,7 @@ func (f *fieldSession) watchFrame(frame *fieldFrame) {
 	}
 	for i := range f.watchShift.Quests {
 		q := &f.watchShift.Quests[i]
-		row := journalEntry{Local: true, Region: f.almanac.Places[f.watchShift.Home].Name, Level: q.Level, ID: q.ID, Name: q.Name, Description: q.Goal, Reward: f.journalPrize(q.Level, q.XP, 0, f.watchLoot(q)), Done: f.done(q.ID)}
+		row := journalEntry{Local: true, Region: f.almanac.Places[f.watchShift.Home].Name, Level: q.Level, ID: q.ID, Name: q.Name, Reward: f.journalPrize(q.Level, q.XP, 0, f.watchLoot(q)), Done: f.done(q.ID)}
 		if i > 0 {
 			row.Previous = f.watchShift.Quests[i-1].ID
 		}
@@ -382,6 +389,7 @@ func (f *fieldSession) watchFrame(frame *fieldFrame) {
 		row.Offer = f.Marks["accepted:"+q.ID] == 0
 		row.Ready = !row.Offer && n == len(q.Steps)
 		row.Progress = fmt.Sprintf("%d / %d", n, len(q.Steps))
+		row.Description = s.withNote(q.Goal)
 		row.Label = s.Task
 		row.Objective = s.Task
 		if name := f.place(s.Site).Name; !strings.Contains(s.Task, name) {

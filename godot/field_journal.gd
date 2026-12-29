@@ -1027,6 +1027,10 @@ static func preferred(items: Dictionary, route: String, pin: String) -> String:
 		var key := "quests/" + str(id)
 		if id and items.has(key) and not items[key].done:
 			return key
+	for key in items:
+		var entry: Dictionary = items[key]
+		if entry.get("local") and not entry.get("offer") and not entry.done and entry.get("objective"):
+			return key
 	var first := ""
 	for key in items:
 		var q: Dictionary = items[key]

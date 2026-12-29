@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Kingfisher Weir · keep clues after accepting
+
+With tracking off, J opened the town visit while the player was matching Ivo’s cords. Prefer an accepted local objective before the generic visit when there is no active route or explicit pin. Preserve the knot key, hand signs and chalk evidence in [the journal](proofs/expedition-weirnotes-Y56Vqwdv/journal.webp) and at the corresponding decisions. Inspected all three pages in Chrome 27085 with tracking off, including Rook leading the trio. TestFirstWeirNotes passed from creation with five reloads per route. Level 5 took 504.7 simulated seconds solo and 668.5 with recruitment. TestPilotJourney, WatchShift checks, field_journal_test.gd, validate-data and balance-sim passed. Earlier saves use the same story marks.
+
 ## December 29 · Cloudbreak · a short step saves a hit
 
 The road ooze opens [Cinder spit](proofs/expedition-cinders-B74Tns6v/spit.webp) with a 1.7 second warning. The same trio still wins in 1.8 seconds but standing still costs 15 HP. Guard costs 2 and a backstep avoids the hit. Warden controls took 20 when standing still and 5 stepping back. Health, rewards and aggro unchanged. TestCloudbreakBackstep passed after saving during the warning. TestWildPatrolStrikes and the four TestPilotJourney routes passed in the integrated copy. Inspected the circle in Chrome 27084. The fresh vendor run took 3,201.8 simulated seconds and reached level 14 with zero downs. This encounter alone leaves the wider pacing problem open.
