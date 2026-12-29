@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · First encounters · all 38 founders
+
+Compared [166 pairs of combat entries](proofs/expedition-opening-p7bl1t26/fights.csv) across all 38 fresh legal founders, seed 2048. The isolated snapshot combined c3fd39107 with the Vara and Sol quest changes before the basin move. Stop issuing commands on a copy when combat starts, follow it to exit or 25 simulated seconds, and resume the original route with active inputs. The active pilots finished with zero knockdowns. The idle copies recorded 39, including 11 across 48 level 3 encounters. An exit or the cutoff does not establish a win. Sol’s Ember Mage fell to 35% in an active level 2 fight. The 38 routes totaled 8,276.7 simulated seconds, including Alden’s first watch. This is neither a single player’s leveling time nor evidence of human difficulty.
+
 ## December 29 · H09 · weigh the offering rack
 
 Lower five pieces together, use the tags to pick out the two that rise and keep the first answer after a miss. Individual dips remain available. The first Chrome check raised Broken Oath on F. Moved the basin clear of the oath and wage stations on Saltwind Stair. Walked an earlier save over and verified [F, the rack and a retry](proofs/expedition-rack-0EOwIFOp/basin.webp) with tracking off in Chrome 27099. TestAssayEarly passed all four founders. TestAssayRail, TestAssayReturn, TestTavFloat, TestTavDrag and TestTavLegacy passed with the new position. Browser arrival and reload passed. The next full Go suite is running against this snapshot with its own cache.
