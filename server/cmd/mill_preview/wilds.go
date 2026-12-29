@@ -23,8 +23,9 @@ type wildHuntTarget struct {
 }
 
 type huntSupply struct {
-	Item   string
-	Amount int
+	Item    string
+	Amount  int
+	Handoff string
 }
 
 func (f *fieldSession) huntGift(supply *huntSupply) string {
@@ -144,6 +145,9 @@ func (f *fieldSession) checkWild() error {
 		if h.Supply != nil {
 			if h.Quality != 0 || h.Supply.Amount < 1 || f.material(h.Supply.Item).ID == "" {
 				return fmt.Errorf("invalid hunt supplies for %s", h.Host)
+			}
+			if h.Supply.Handoff != "" && !slices.ContainsFunc(r.Steps, func(step wildStep) bool { return step.Item == h.Supply.Item }) {
+				return fmt.Errorf("invalid hunt handoff for %s", h.Host)
 			}
 		} else if h.Quality < 1 || h.Quality >= len(f.economy.Rarities) {
 			return fmt.Errorf("invalid hunt rarity for %s", h.Host)
@@ -436,7 +440,7 @@ func (f *fieldSession) routeDrop(s wildStep, item fieldItem) bool {
 func (f *fieldSession) recordRouteSupply(item, source string) {
 	for _, r := range f.wild.Regions {
 		i := f.wildStep(r)
-		if i == 0 || i == len(r.Steps) {
+		if i == 0 && source != "" {
 			continue
 		}
 		for _, step := range r.Steps[i:] {
@@ -588,7 +592,7 @@ func (f *fieldSession) routeReply(r wildRegion, verb string) bool {
 	case verb == "accept" && status == "offer":
 		f.questItem("route:"+r.ID, 1)
 		for _, step := range r.Steps {
-			if step.Item != "" {
+			if step.Item != "" && f.Marks[step.supplyKey()] != supplyCollected {
 				f.Marks[step.supplyKey()] = supplyRequested
 			}
 		}
@@ -1112,6 +1116,18 @@ func (f *fieldSession) nearbyHunt(id string) (wildRegion, bool) {
 	return wildRegion{}, false
 }
 
+func (f *fieldSession) huntHandoff(r wildRegion) (wildStep, bool) {
+	supply := r.Hunt.Supply
+	if supply != nil && supply.Handoff != "" {
+		for _, step := range r.Steps[f.wildStep(r):] {
+			if step.Item == supply.Item {
+				return step, true
+			}
+		}
+	}
+	return wildStep{}, false
+}
+
 func (f *fieldSession) wildHostReply(host, action string) bool {
 	r, ok := f.nearbyHunt(host)
 	if !ok {
@@ -1125,6 +1141,9 @@ func (f *fieldSession) wildHostReply(host, action string) bool {
 	case action == "complete" && f.huntStatus(h) == "ready":
 		f.questItem("done:"+h.Host, 1)
 		f.finishWildQuest(h.Host, h.Title, r.Level, h.XP, h.Gold, h.Quality, h.Supply)
+		if step, ok := f.huntHandoff(r); ok {
+			f.Marks[step.supplyKey()] = supplyCollected
+		}
 	default:
 		return false
 	}

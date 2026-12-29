@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · A weapon on the Sootscar route
+
+Brann recognizes the ore from Enna’s Charcoal Run. Unrelated ore in a bag cannot stand in for that delivery. Earlier paid hunts have no recorded source and still need the usual collection. The matched scripted run across five encounters took 52.6 seconds with the weapon packed and 32 seconds equipped. Damage taken fell from 86 to 38. Both reached level 9 with 982 XP. Hunt supply, legacy inventory, validation and save tests passed. Checked [both turn-ins](proofs/expedition-furnace-iLMlnUDg/furnace.webp) in Chromium. Weapon rolls vary.
+
 ## December 29 · Spread distant residents across frames
 
 In the first 32 m approach, residents within 27 m still appear immediately. Staggering the outer ring cut measured headless CPU peaks from 21.2 to 12.9 ms mounted and 20.6 to 12.4 ms walking. Desktop and touch marker checks, direction reversal, teleport, 40,224 bridge samples and a Chromium saved-field reload passed. The two residents appeared on separate browser frames of 24.8 and 26.1 ms. The whole sample still peaked at 94 ms. Native Metal timing is unverified.

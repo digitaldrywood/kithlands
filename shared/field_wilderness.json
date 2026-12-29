@@ -2245,7 +2245,7 @@
         "goal": 6,
         "xp": 50,
         "gold": 34,
-        "supply": {"item":"iron","amount":1},
+        "supply": {"item":"iron","amount":1,"handoff":"Keep this iron for Brann’s regulator pin. He’s by the glass pipes. Break the Slag King’s hold on the furnace and Brann will fit you with a weapon."},
         "patrols": [
           "clinker_pack0",
           "clinker_pack1",

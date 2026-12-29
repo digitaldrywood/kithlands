@@ -625,30 +625,72 @@ func checkPickupMarker(t *testing.T, f *fieldSession, id string, pile *lootPile,
 }
 
 func TestWildHuntIronSource(t *testing.T) {
-	f := fresh(t)
-	for _, r := range f.wild.Regions {
-		for _, step := range r.Steps {
-			if step.Item != "iron" {
-				continue
-			}
+	for _, order := range []string{"accepted", "later", "spent", "forged"} {
+		t.Run(order, func(t *testing.T) {
+			f := fresh(t)
+			r := f.wild.Regions[2]
 			h := r.Hunt
+			step := r.Steps[3]
+			if step.Item != "iron" || h.Supply == nil || h.Supply.Handoff == "" {
+				t.Fatal("missing iron handoff")
+			}
+			f.awardXP(f.rules.Levels[r.Level-1])
 			f.warp(f.place(h.Host).point)
-			if !f.routeReply(r, "accept") || !f.wildHostReply(h.Host, "accept") {
-				t.Fatal("could not accept both Sootscar errands")
+			f.give(step.Item, 2)
+			if order == "accepted" || order == "forged" {
+				if !f.routeReply(r, "accept") || f.hasRouteSupply(step) {
+					t.Fatal("stockpile counted")
+				}
+			}
+			if order == "forged" {
+				f.recordRouteSupply(step.Item, step.Source)
+				for range r.Steps[1:4] {
+					f.advanceRoute(r, f.wildStep(r))
+				}
+			}
+			if !f.wildHostReply(h.Host, "accept") {
+				t.Fatal("could not take the hunt")
 			}
 			f.questItem("hunt:"+h.Host, h.Goal)
-			before := f.count("iron")
-			if !f.wildHostReply(h.Host, "complete") || f.count("iron") != before+1 {
-				t.Fatal("the crew did not share their iron")
+			before := f.count(step.Item)
+			use(t, f, h.Host)
+			f.reply("reply:complete:" + h.Host)
+			card := f.hostCard()
+			if card == nil || !card.Solved || (card.Clue == h.Supply.Handoff) != (order != "forged") || f.count(step.Item) != before+1 || f.wildHostReply(h.Host, "complete") {
+				t.Fatal("incorrect hunt handoff", card)
 			}
 			f = reloadOrders(t, f)
-			if f.hasRouteSupply(step) {
-				t.Fatal("hunt reward replaced the regulator iron")
+			if order == "forged" {
+				if f.Marks[step.supplyKey()] != 0 {
+					t.Fatal("reopened a forged pin")
+				}
+				return
 			}
-			return
-		}
+			if order == "spent" {
+				f.take(step.Item, f.count(step.Item))
+				f.give(step.Item, 1)
+			}
+			if order != "accepted" && !f.routeReply(r, "accept") {
+				t.Fatal("missing furnace offer")
+			}
+			if order == "spent" {
+				if f.hasRouteSupply(step) {
+					t.Fatal("replacement iron counted")
+				}
+				return
+			}
+			if !f.hasRouteSupply(step) || f.questIngredients()[step.Item] != 1 || f.wildStep(r) != 1 {
+				t.Fatal("lost iron or skipped clues")
+			}
+			for _, s := range r.Steps[1:4] {
+				f.warp(f.place(s.Site).point)
+				f.wildSite(f.place(s.Site))
+			}
+			if f.wildStep(r) != 4 || f.count(step.Item) != before || f.Marks[step.supplyKey()] != 0 {
+				t.Fatal("unexpected pin cost or repeated credit")
+			}
+		})
 	}
-	t.Fatal("no iron route")
 }
 
 func TestWildPatrolFixture(t *testing.T) {
@@ -1760,7 +1802,7 @@ func TestWildLegacyHuntGear(t *testing.T) {
 func TestWildHuntSupplyValidation(t *testing.T) {
 	f := fresh(t)
 	h := &f.wild.Regions[0].Hunt
-	for _, supply := range []*huntSupply{nil, {Item: "missing", Amount: 1}, {Item: "trout"}} {
+	for _, supply := range []*huntSupply{nil, {Item: "missing", Amount: 1}, {Item: "trout"}, {Item: "trout", Amount: 1, Handoff: "Wrong delivery"}} {
 		h.Supply = supply
 		if f.checkWild() == nil {
 			t.Fatal("accepted invalid supplies", supply)

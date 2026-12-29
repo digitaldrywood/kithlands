@@ -801,6 +801,9 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		}
 		if verb == "complete" {
 			c.Clue = district.Hunt.Finish
+			if _, ok := f.huntHandoff(district); ok {
+				c.Clue = district.Hunt.Supply.Handoff
+			}
 		}
 	} else {
 		cmd := "quest:" + id
