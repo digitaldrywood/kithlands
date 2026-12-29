@@ -51,6 +51,14 @@ const NOTES := [
 		)
 	],
 	[
+		"food",
+		"Between fights",
+		"Food, water and First Aid",
+		"After combat, press B. Stand still on foot. Eat for health or drink for mana.",
+		"After combat, tap Bags. Stand still on foot. Eat for health or drink for mana.",
+		"Bandage even in combat. Moving or taking a hit breaks the wrap."
+	],
+	[
 		"armor",
 		"Build a company",
 		"Recruit, equip and lead",
@@ -444,6 +452,9 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 				lines.append("[color=#9edebc]Training   %s[/color]" % row.training)
 		book._action("open_log", "Return to journal")
 		return
+	if e.get("id") == "guide_food":
+		_recovery_note(book, e, lines)
+		return
 	if e.get("help"):
 		lines.append("[color=#f3ce87]Controls[/color]")
 		lines.append(e.description)
@@ -642,6 +653,57 @@ static func _append_history(notes: Array, lines: PackedStringArray) -> void:
 	for index in range(notes.size() - 1, -1, -1):
 		var note: Dictionary = notes[index]
 		lines.append("\n[color=#f3ce87]%s[/color]\n%s" % [note.title, note.text])
+
+
+static func _recovery_note(book, entry: Dictionary, lines: PackedStringArray) -> void:
+	var stock := {"Eat": 0, "Drink": 0, "Bandage": 0}
+	for item in book._array("inventory"):
+		var use: String = item.get("use", "")
+		if stock.has(use):
+			stock[use] += int(item.quantity)
+	var note := PackedStringArray()
+	note.append("[color=#f3ce87]Food %d   ·   Water %d   ·   Bandages %d[/color]" % [stock.Eat, stock.Drink, stock.Bandage])
+	book._action("guide_supplies", "Open Bags")
+	for trade in book._array("professions"):
+		if trade.name != "First Aid":
+			continue
+		var hero: Dictionary = book.state.party[int(book.state.leader)]
+		var skill := int(trade.get("skill", 0))
+		var progress := "%d/%d" % [skill, trade.cap] if skill else "Untrained"
+		note.append("[color=#9edebc]%s   ·   %s   ·   %s[/color]" % [hero.name, trade.name, progress])
+		if not skill:
+			note.append("Learn at a merchant or inn. No slot needed.")
+		book._alternate("guide_aid", trade.name)
+		break
+	if not stock.Eat or not stock.Drink:
+		var missing := "food and water" if not stock.Eat and not stock.Drink else "water" if stock.Eat else "food"
+		note.append("[color=#f3ce87]Out of %s.[/color] Visit a merchant." % missing)
+	else:
+		note.append("Restock food and water at a merchant.")
+	if book.state.party.size() > 1:
+		note.append("Lead the hero who needs shared supplies.")
+	note.append(entry.description)
+	note.append(entry.tip)
+	lines.append("\n".join(note))
+
+
+static func _supply_key(book) -> String:
+	var hero: Dictionary = book.state.party[int(book.state.leader)]
+	var focus := ""
+	for item in book._array("inventory"):
+		var use: String = item.get("use", "")
+		if use not in ["Eat", "Drink", "Bandage"] or item.get("use_block"):
+			continue
+		var key: String = "bag/" + item.id
+		if book.state.get("combat"):
+			if use == "Bandage":
+				return key
+		elif (use == "Eat" and hero.hp < hero.max_hp) or (use == "Drink" and hero.mana < hero.max_mana):
+			return key
+		if not focus:
+			focus = key
+	return focus
+
 
 
 static func practice_link(book, trade: String, student: String, lines: PackedStringArray) -> void:
@@ -920,6 +982,15 @@ static func open_chapter(book, command: String) -> bool:
 			book.handle_escape()
 			book.gestures_requested.emit()
 		return true
+	if book.selection == "quests/guide_food":
+		if command == "guide_supplies":
+			book.show_page("bag")
+			book._filter(2, _supply_key(book))
+			book.call_deferred("_reveal_selection")
+			return true
+		if command == "guide_aid":
+			book.show_trade("First Aid")
+			return true
 	if command == "open_log":
 		book._filter(0)
 		return true

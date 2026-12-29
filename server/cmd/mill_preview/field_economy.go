@@ -624,6 +624,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			}
 			if m.Use == "Bandage" {
 				if hint := f.bandageHint(m.ID); hint != "" {
+					m.UseBlock = hint
 					m.Description = hint + ". " + m.Description
 				}
 			}

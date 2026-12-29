@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Between fights · choose supplies for the current leader
+
+Press ? and choose Between fights. Inspected [the guide and both actions](proofs/expedition-recovery-MoOEaO70/recovery.webp) in Chromium. The party kept five food, two water and four bandages when switching from Rowan at First Aid 6/75 to untrained Rook. Open Bags focused the trail ration without consuming it. First Aid opened the right profession and training instructions. Bandages now expose skill and cooldown blocks in the same format as other supplies. Headless Godot guide checks and the supply and bandage tests passed.
+
 ## December 29 · Play clock · count meals and bandages
 
 The optional clock previously applied its three-second idle cutoff even while eating. It now includes active supply use in active_ms and outputs the subset as recovery_ms. TestPlayClockRecovery verifies that an eight-second meal followed by ten seconds idle records exactly eight seconds. TestPlayClock, menu polling, outcome attribution, supply and secondary progression checks passed. No historical logs were relabeled. Both local builds passed startup and reload checks through 2e602d744 before this measurement change.

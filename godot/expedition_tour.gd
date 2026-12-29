@@ -1127,7 +1127,7 @@ func adventure() -> void:
 		if id == "orders-guide":
 			await key(KEY_QUESTION)
 			await pause(.35)
-			for topic in ["rally", "mend"]:
+			for topic in ["rally", "mend", "food"]:
 				game.bag._select("quests/guide_" + topic)
 				if game.bag.selection != "quests/guide_" + topic:
 					push_error("Could not open guide " + topic)

@@ -209,7 +209,7 @@ func TestBandageStatus(t *testing.T) {
 	}
 	for id, want := range map[string]string{"bandage": "Recently bandaged · 8s left", "honey_wrap": "First Aid skill 1/25"} {
 		if !slices.ContainsFunc(v.Inventory, func(item fieldItem) bool {
-			return item.ID == id && strings.Contains(item.Description, want)
+			return item.ID == id && item.UseBlock == want && strings.Contains(item.Description, want)
 		}) {
 			t.Fatal("missing bag requirement", id, want)
 		}
@@ -222,6 +222,9 @@ func TestBandageStatus(t *testing.T) {
 	v = f.frame(false)
 	if slices.ContainsFunc(v.Party[0].Effects, func(e memberEffect) bool { return e.Name == "Recently bandaged" }) || f.bandageHint("bandage") != "" {
 		t.Fatal("stale bandage timer")
+	}
+	if !slices.ContainsFunc(v.Inventory, func(item fieldItem) bool { return item.ID == "bandage" && item.UseBlock == "" }) {
+		t.Fatal("bandage still blocked in bags after timer expired")
 	}
 }
 
