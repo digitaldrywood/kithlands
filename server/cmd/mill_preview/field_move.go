@@ -586,7 +586,7 @@ func (f *fieldSession) interact() {
 		if f.storyFight(site) || f.guardedSite(site) != "" {
 			return
 		}
-		if f.rider != "" && site.Kind != "npc" && (site.Kind != "wild" || f.questHosts()[site.ID] == "") {
+		if f.rider != "" && !f.mountedVisit(site) {
 			f.rider = ""
 		}
 		if site.Kind == "search" && f.investigationAt(site.ID) == nil {

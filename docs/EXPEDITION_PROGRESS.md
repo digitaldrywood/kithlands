@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Read the road without dismounting · #346
+
+Verified mounted reading in [two headless browser scenes](proofs/expedition-mounted-10ItYJfo/mounted.webp). TestMountRoadReading checked that reading preserved the rider and doing work dismounted them. Compared with the prior four mounted journeys, calls fell from 57 to 53 and 58 to 55 on the Islands and from 90 to 85 and 89 to 84 in Orchard. Each journey reached the ending and reloaded. This removes 17 interruptions across four routes. Work, boarding and combat still require getting off the mount.
+
 ## December 29 · Keep the journal allocation when entering a district · #346
 
 BenchmarkRoadFrame uses 27,904 fewer bytes per sampled frame. Across two solo journeys of 11,136 and 15,090 server updates, allocations fell from 11,772 to 10,485 MiB on the Islands and from 15,790 to 13,997 MiB in the Orchard. These are cumulative allocations, not resident memory. The matched gameplay CSVs were identical. The number of updates above 16 ms fell from 18 to 2 in this pair. The worst Orchard update rose to 30.5 ms. Server timings exclude Godot rendering and do not establish native frame rate. TestRoadJournalCapacity, TestJournalDistrict, TestTrackedCrossing and TestQuarryJournal passed in the profiling checkout.

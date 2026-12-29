@@ -29,9 +29,18 @@ type riverJob struct {
 }
 
 type riverStep struct {
+	ReadOnly                bool `json:"readOnly,omitempty"`
 	Site, Task, Line, Retry string
 	Choices                 []string
 	Correct                 int
+}
+
+func (s riverStep) offer(c *councilCard, add func(string, string), id, label string) {
+	before := len(c.Replies)
+	add(id, label)
+	if s.ReadOnly && len(c.Replies) > before {
+		c.Replies[before].readOnly = true
+	}
 }
 
 func (f *fieldSession) initTollHearing(dir string) error {

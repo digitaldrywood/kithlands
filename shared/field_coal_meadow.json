@@ -67,8 +67,8 @@
     "readyLine":"Behind a slab of slate, of course. Last time he hid there I had to get the dairyman to pull me out by the ankles.",
     "returnNote":"Tell Gwen where you found Pip.","benefit":"Hunters can follow the chipped print without visiting the salt block."},
    "steps":[
-    {"site":"toll_pier_coal_flock_boot","task":"Study the hoof mould south of Gwen.","line":"The left forehoof has a notch that leaves a little peak of mud.","choices":["Trace the notch"]},
-    {"site":"toll_pier_coal_flock_brine","task":"Compare the prints at the salt block south of the lower wicket.","line":"Round prints turn east. A little ridge stands in every fourth print going west.","choices":["Follow round prints","Follow the ridge"],"correct":1,"retry":"Look for the mud left by a missing chip."},
+    {"site":"toll_pier_coal_flock_boot","task":"Study the hoof mould south of Gwen.","line":"The left forehoof has a notch that leaves a little peak of mud.","readOnly":true,"choices":["Trace the notch"]},
+    {"site":"toll_pier_coal_flock_brine","task":"Compare the prints at the salt block south of the lower wicket.","line":"Round prints turn east. A little ridge stands in every fourth print going west.","readOnly":true,"choices":["Follow round prints","Follow the ridge"],"correct":1,"retry":"Look for the mud left by a missing chip."},
     {"site":"toll_pier_coal_flock_rock","task":"Check the slate chimney south of the dairy wicket. Watch for an ash tick.","line":"A red cord pokes out from under a slab. Something nibbles your sleeve.","choices":["Mark the shelter"]}]},
   {"quest":{"id":"coal_call","level":14,"name":"He knows the tune","icon":"food","xp":195,"gold":14,
     "description":"Gwen • You could wrestle him all morning. Or you could borrow my whistle. Pick up the warm pail, then call him out. I’ve cut the notes into the handle.",

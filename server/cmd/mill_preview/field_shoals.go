@@ -937,7 +937,7 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 			return c
 		}
 		for k, v := range s.Choices {
-			add(f.shoalAnswer(i, n, k, s), v)
+			s.offer(c, add, f.shoalAnswer(i, n, k, s), v)
 		}
 		if i == 3 && n == 0 {
 			add("alarm", d.Crossing.Alarm)

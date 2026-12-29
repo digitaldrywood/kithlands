@@ -148,6 +148,24 @@ func (f *fieldSession) mountCard(vendor string, combat bool) *mountCard {
 	return card
 }
 
+func (f *fieldSession) mountedVisit(site fieldSite) bool {
+	switch site.Kind {
+	case "npc":
+		return true
+	case "wild":
+		return f.questHosts()[site.ID] != ""
+	case "toll":
+		if strings.HasPrefix(site.ID, yardPrefix) {
+			i, n := f.hoistJob(site.ID)
+			if h, _ := f.cageHealer(i, n); h >= 0 {
+				return false
+			}
+		}
+		return strings.HasPrefix(site.ID, shoalPrefix) || strings.HasPrefix(site.ID, coalPrefix)
+	}
+	return false
+}
+
 func (f *fieldSession) mountedAction(action string) bool {
 	verb, _, hasArgument := strings.Cut(action, ":")
 	if !hasArgument {
@@ -157,7 +175,15 @@ func (f *fieldSession) mountedAction(action string) bool {
 	case "use", "approach-loot", "loot", "talk", "quest":
 		return true
 	case "reply":
-		return f.meeting.host != ""
+		if f.meeting.host != "" {
+			return true
+		}
+		if f.detourHost != "" && strings.HasPrefix(action, "reply:toll:"+f.detourHost+":") {
+			card := f.tollCard()
+			return card != nil && slices.ContainsFunc(card.Replies, func(a answer) bool {
+				return action == "reply:"+a.ID && (a.readOnly || a.ID == "toll:"+f.detourHost+":leave")
+			})
+		}
 	}
 	return false
 }

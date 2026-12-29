@@ -479,7 +479,7 @@ func (f *fieldSession) coalWorkCard(site fieldSite, c *councilCard, add func(str
 		c.Question = s.Retry
 	}
 	for k, label := range s.Choices {
-		add(fmt.Sprintf("%d:%d", n, k), label)
+		s.offer(c, add, fmt.Sprintf("%d:%d", n, k), label)
 	}
 	return c
 }

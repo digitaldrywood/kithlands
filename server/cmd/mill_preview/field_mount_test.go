@@ -342,6 +342,52 @@ func TestMountConversation(t *testing.T) {
 	}
 }
 
+func TestMountRoadReading(t *testing.T) {
+	for _, road := range []string{"islands", "orchard"} {
+		t.Run(road, func(t *testing.T) {
+			f, err := testGame(t).newField(trialBandDir(t), "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.step(fieldCommand{}, time.Unix(1, 0))
+			f.openSchool()
+			f.awardXP(f.rules.Levels[14] - f.Progress.XP)
+			f.questItem("done:"+diveFinal, 1)
+			f.questItem(diveRuling, 1)
+			f.questItem("mount:"+f.Lineup[f.Leader], 1)
+			f.Foes = nil
+			q := f.secondToll.coal.Jobs[0].Quest
+			step := func(n int) riverStep { return f.coalStep(0, n) }
+			if road == "islands" {
+				q = f.secondToll.shoals.Jobs[0].Quest
+				step = func(n int) riverStep { return f.shoalStep(0, n) }
+			}
+			f.questItem("done:"+q.After, 1)
+			f.questItem("accepted:"+q.ID, 1)
+			for n := range 2 {
+				s := step(n)
+				f.warp(f.place(s.Site).point)
+				v := pulse(f, fieldCommand{Action: "mount:ride:" + f.Lineup[f.Leader]})
+				if !v.Mount.Riding {
+					t.Fatal("could not mount at", s.Site, v.Message)
+				}
+				v = pulse(f, fieldCommand{Action: "use:" + s.Site})
+				if !v.Mount.Riding || v.Council == nil || len(v.Council.Replies) == 0 || f.progress(q) != n {
+					t.Fatal("reading a station changed rider or progress", s.Site, v.Message)
+				}
+				action := "reply:" + v.Council.Replies[s.Correct].ID
+				v = pulse(f, fieldCommand{Action: action})
+				if f.progress(q) != n+1 || v.Mount.Riding != (n == 0) {
+					t.Fatal("reading should stay mounted, work should dismount", action, f.progress(q), v.Mount.Riding)
+				}
+			}
+			if pulse(f, fieldCommand{}).Mount.Riding {
+				t.Fatal("mounted after working without a request")
+			}
+		})
+	}
+}
+
 func TestMountHuntHosts(t *testing.T) {
 	f := mountedVisitor(t)
 	for _, district := range f.wild.Regions {

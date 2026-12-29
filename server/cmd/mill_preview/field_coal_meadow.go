@@ -171,10 +171,10 @@ func (f *fieldSession) flockCard(site string, c *councilCard, add func(string, s
 		c.Question = s.Retry
 	}
 	for k, label := range s.Choices {
-		add(fmt.Sprintf("%d:%d", n, k), label)
+		s.offer(c, add, fmt.Sprintf("%d:%d", n, k), label)
 	}
 	if j.Quest.ID == "coal_hoof" && n == 0 && f.rules.Tracking.Hunter != "" && f.hero(f.Lineup[f.Leader]).ClassID == f.rules.Tracking.Hunter {
-		add("track", f.secondToll.coal.Meadow.Tracker)
+		s.offer(c, add, "track", f.secondToll.coal.Meadow.Tracker)
 	}
 	return c
 }

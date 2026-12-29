@@ -274,7 +274,7 @@ func (f *fieldSession) hoistCard(site string, c *councilCard, add func(string, s
 		return c
 	}
 	for k, label := range s.Choices {
-		add(fmt.Sprintf("%d:%d", n, k), label)
+		s.offer(c, add, fmt.Sprintf("%d:%d", n, k), label)
 	}
 	if h, ready := f.cageHealer(i, n); h >= 0 {
 		d := &f.secondToll.coal.Yard.Cage

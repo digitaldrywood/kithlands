@@ -13,12 +13,13 @@ type councilDef struct {
 	Correct                          int
 }
 type answer struct {
-	Active  bool   `json:"active,omitempty"`
-	ID      string `json:"id"`
-	Label   string `json:"label"`
-	Preview string `json:"preview,omitempty"`
-	Task    string `json:"task,omitempty"`
-	Payout  string `json:"payout,omitempty"`
+	readOnly bool
+	Active   bool   `json:"active,omitempty"`
+	ID       string `json:"id"`
+	Label    string `json:"label"`
+	Preview  string `json:"preview,omitempty"`
+	Task     string `json:"task,omitempty"`
+	Payout   string `json:"payout,omitempty"`
 }
 type councilCard struct {
 	Hunt     bool           `json:"preparation,omitempty"`

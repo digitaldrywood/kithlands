@@ -157,7 +157,7 @@
     "returnNote":"The chain chewer patrols the way back. Stop at the toolroom bunk northwest of the cradle before reporting to Myra.","readyLine":"Not a single chip. Here, I lined these myself. Don’t touch anything red with them.","benefit":"Choose a fitting for Myra’s insulated gloves.",
     "keepsake":{"name":"The sling maker’s gloves","icon":"armor","affixes":["Kingfisher","Heron"]}},
    "steps":[
-    {"site":"toll_pier_coal_yard_drum","task":"Read the brass plate on the pay drum between lamp and ropes.","line":"Lure the crab under the cage. If everyone dodges its throw, the weight cracks its shell and shuts the lime chute.","choices":["Record the plate"]},
+    {"site":"toll_pier_coal_yard_drum","task":"Read the brass plate on the pay drum between lamp and ropes.","line":"Lure the crab under the cage. If everyone dodges its throw, the weight cracks its shell and shuts the lime chute.","readOnly":true,"choices":["Record the plate"]},
     {"site":"toll_pier_coal_yard_ballast","task":"Set ballast south of the signal ropes. Dodge the throw at the cage to crack the crab’s shell.","line":"Balance the trolley and its load.","choices":["Eight weights","Ten weights"],"retry":"Add the trolley’s two to the number stamped on the plate."},
     {"site":"toll_pier_coal_yard_kiln","task":"Head east. Call Spread during the dive or interrupt the kite. Release the oven.","line":"The hook has caught. The lamp gives the all-clear. The oven hangs level.","choices":["Lower the bottles"]},
     {"site":"toll_pier_coal_yard_brace","task":"Secure the bottles at the cradle north of the oven.","line":"A cloth lies beside the cradle. The warm glass still needs air.","choices":["Leave the rack open","Cover it tightly"],"retry":"Leave room for the glass to cool."}]}

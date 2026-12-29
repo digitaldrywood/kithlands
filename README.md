@@ -471,6 +471,8 @@ Hold an ability on the action bar to read it on a touchscreen. Lift your finger 
 
 Tap **Space** to jump, even while running. [Compare all nine jumps](docs/proofs/expedition-first-Xlwdq7iT/poses.webp). Scroll to zoom, drag with the left mouse button to look around and press **Home** to reset the view.
 
+Once you own your mount, press **F4** to ride or dismount. You can [read a warrant or check the wind](docs/proofs/expedition-mounted-10ItYJfo/mounted.webp) from the saddle. Handling equipment, gathering, boarding a ferry or entering combat puts you back on foot.
+
 Alden rides the Riverfolk Bay, Brin the Cragborn Ram, Rook the Ashfall Boar and Mira the Brightleaf Stag. Fenn rides the Tideglass Nightfin, a reef panther with six glowing tendrils. Sol rides the Moonclaw Behemoth, a horned beast with a segmented scorpion tail. Kest’s Cloudbreak Drake spreads its wings during jumps, Vara’s Aurora Lynx trails three luminous tails and Oren’s Elder Groveback carries a tree and mushrooms on its shell. Put the rider in the lead and press **F4** to preview their mount. Finish that rider’s origin and reach company level 4. At Bram’s Provisions, choose **Trade → Stable**. Each mount costs 100 gold. Use **F4** or **Ride** to travel 45% faster with your party in the Vale and wilderness.
 
 To see how it works, open [the Blender models](art/mounts.py), [drake wings](art/mount_drake.py), [lynx tails](art/mount_lynx.py), [Groveback shell](art/mount_groveback.py), [Nightfin tendrils](art/mount_nightfin.py), [Moonclaw tail](art/mount_moonclaw.py), [the Godot gait animation](godot/field_mount.gd) and [the Go purchase rules](server/cmd/mill_preview/field_mount.go). Try changing a mount’s price in [the economy data](shared/field_economy.json) and restarting a test game.
