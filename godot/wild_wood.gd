@@ -143,6 +143,10 @@ func place(land, site: Dictionary) -> void:
 	var c := Carving.new(site.id)
 	var at := position_for(site)
 	at.y = land.footing.height(at)
+	if key in ["winchlift", "basketlift", "tally", "plug", "spill", "basketry", "label", "head", "inlet", "rill", "knife", "twig", "stool", "striker"]:
+		_well(c, key)
+		Salt.add(land, c, at)
+		return
 	if key == "home":
 		for side in [-1, 1]:
 			_house(land, side)
@@ -415,3 +419,76 @@ func place(land, site: Dictionary) -> void:
 			c.slab(Vector3(.17, .61 + i * .141, .129), Vector3(.34 if i % 3 else .52, .059, .067), ROPE)
 		c.beam(Vector3.UP * 2.14, Vector3.UP * 2.38, .213, BRASS)
 	Salt.add(land, c, at)
+
+
+func _well(c: Carving, key: String) -> void:
+	const STONE := ["505055", "686059", "4b4e47", "796f5d"]
+	const COPPER := "bd744a"
+	const PATINA := "418f82"
+	match key:
+		"winchlift", "basketlift":
+			for i in 18:
+				var a := TAU * i / 18.
+				var edge := Vector3(cos(a), .23, sin(a)) * 1.33
+				c.slab(edge, Vector3(.47, .62, .43), STONE[i % 4], -a)
+				c.beam(Vector3.ZERO, edge, .18, "302926", .29)
+			for x in [-1.1, 1.1]:
+				c.beam(Vector3(x, .25, 0.), Vector3(x, 3.65, 0.), .16, OAK)
+				c.beam(Vector3(x, 2.64, 0.), Vector3(x * .38, 3.35, 0.), .089, PINE)
+				c.beam(Vector3(x, 1.05, 0.), Vector3(x, 1.24, 0.), .18, BRASS)
+			c.slab(Vector3.UP * 3.45, Vector3(3.1, .24, .29), BARK)
+			for i in 12:
+				var a := TAU * i / 12.
+				var base := Vector3(cos(a), .92, sin(a)) * .84
+				c.beam(base, base + Vector3.UP * .67, .08, PINE if i % 2 else OAK)
+				if i % 3 == 0:
+					c.beam(base + Vector3.UP * .67, Vector3.UP * 3.5, .043, ROPE)
+			for y in [.79, 1.29]:
+				c.beam(Vector3.UP * y, Vector3.UP * (y + .1), .94, TAR, .94, 12)
+		"tally", "label", "head":
+			c.slab(Vector3.UP * .93, Vector3(1.53, 1.91, .33), BARK)
+			c.slab(Vector3(0., 1.15, .19), Vector3(1.29, 1.1, .09), TAR)
+			for i in 7:
+				c.slab(Vector3(-.27, .76 + .13 * i, .25), Vector3(.52 if i % 2 else .32, .04, .036), ROPE)
+			c.beam(Vector3(.32, 1.88, .28), Vector3(.32, .94, .28), .024, ROPE)
+			c.beam(Vector3(.32, 1., .28), Vector3(.32, .65, .28), .15, COPPER, .012)
+		"twig", "striker":
+			for i in 10:
+				var a := TAU * i / 10.
+				var root := Vector3(cos(a), 0., sin(a))
+				c.beam(root * 2.2, root * .48 + Vector3.UP * .73, .04, BARK, .31)
+				var limb := root * 1.62 + Vector3.UP * (2.65 + .27 * (i % 4))
+				c.beam(root * .48 + Vector3.UP * .73, limb, .3, OAK, .065)
+				if key == "twig":
+					c.crag(limb, Vector3(.74, .72, .69), FOLIAGE)
+					c.beam(limb, limb - Vector3.UP * .22, .11, "c95235")
+			if key == "striker":
+				c.beam(Vector3.UP * 1.34, Vector3.UP * 1.56, 1.3, TAR)
+				c.beam(Vector3.UP * 1.55, Vector3.UP * 1.62, 1.32, COPPER)
+				c.beam(Vector3(0., 1.61, 0.), Vector3(.55, 2.31, .42), .074, PINE)
+				c.slab(Vector3(.55, 2.31, .42), Vector3(.84, .34, .34), TAR)
+		"plug", "spill", "inlet", "rill":
+			c.arch(Vector3.UP * .36, .89, .41, .81, STONE)
+			for i in 7:
+				c.slab(Vector3((i - 3) * .19, .56, 0.), Vector3(.13, 1.2, .17), OAK)
+			c.slab(Vector3(0., .11, .48), Vector3(1.5, .1, 1.38), PATINA)
+			for i in 8:
+				var a := TAU * i / 8.
+				var b := a + TAU / 8.
+				var hub := Vector3(0., 1.04, .58)
+				var rim := hub + Vector3(cos(a), sin(a), 0.) * .47
+				c.beam(hub, rim, .029, BRASS)
+				c.beam(rim, hub + Vector3(cos(b), sin(b), 0.) * .47, .064, COPPER)
+		_:
+			c.beam(Vector3.ZERO, Vector3.UP * .92, .43, OAK, .64, 12)
+			for i in 6:
+				c.beam(Vector3.UP * (.11 + i * .15), Vector3.UP * (.16 + i * .15), .49 + .034 * i, ROPE, -1., 12)
+			if key == "knife":
+				c.slab(Vector3.UP, Vector3(1.44, .12, .86), PINE)
+				c.slab(Vector3(.18, 1.11, 0.), Vector3(.63, .04, .19), "c0d4cd")
+				c.slab(Vector3(-.36, 1.11, 0.), Vector3(.45, .09, .13), BARK)
+			else:
+				for i in 5:
+					var top := Vector3(.16 * (i - 2), 1.47 + .13 * (i % 3), .08 * i)
+					c.beam(Vector3.UP * .85, top, .043, OAK)
+					c.crag(top, Vector3(.19, .13, .14), FOLIAGE)

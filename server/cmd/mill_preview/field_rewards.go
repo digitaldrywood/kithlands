@@ -105,6 +105,7 @@ func (f *fieldSession) checkQuestRewards() error {
 		expected[f.kiln.Measure.Quest.ID] = true
 		expected["shoal_master"] = true
 		expected["wood_peal"] = true
+		expected["wood_drawroot"] = true
 		expected["shelf_bell"] = true
 		expected["shelf_kite"] = true
 	}

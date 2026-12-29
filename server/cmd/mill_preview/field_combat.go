@@ -465,7 +465,7 @@ func (f *fieldSession) dazeRecovery(e *foeState, stun float64) float64 {
 	if e.Level < 3 {
 		return ordinary
 	}
-	if f.elite(e) || e.ID == choirKeeper || e.ID == sowBoss {
+	if f.elite(e) || e.ID == choirKeeper || e.ID == sowBoss || e.ID == drawroot {
 		return 0
 	}
 	if !liveBlast(e) {
@@ -785,6 +785,7 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	showSupply := f.recoverSupply(e, &p)
 	f.reedDrop(e.ID, &p)
 	f.roostDrop(e.ID, &p)
+	f.wellDrop(e.ID)
 	f.soundDrop(e, &p)
 	f.coalDrop(e, &p)
 	f.mintDrop(e, &p)
@@ -924,6 +925,7 @@ func (f *fieldSession) combatSpec(e fieldEnemy) foeSpec {
 	f.lightshipSpec(e.ID, &spec)
 	f.kiteSpec(e.ID, &spec)
 	f.roostSpec(e.ID, &spec)
+	f.wellSpec(e.ID, &spec)
 	if e.Kind == f.court.Throne.Enemy && e.Cast == f.court.Collar.Name {
 		spec.Phases = f.court.thornPhases
 	}
@@ -1031,7 +1033,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		e.HP, e.Chasing = 0, false
 		return
 	}
-	if f.mintDormant(e.ID) || f.lightshipDormant(e.ID) || f.kiteDormant(e.ID) || f.sowDormant(e.ID) || f.reedDormant(e.ID) || f.roostDormant(e.ID) {
+	if f.mintDormant(e.ID) || f.lightshipDormant(e.ID) || f.kiteDormant(e.ID) || f.sowDormant(e.ID) || f.reedDormant(e.ID) || f.roostDormant(e.ID) || f.wellDormant(e.ID) {
 		return
 	}
 	if e.HP == 0 && strings.HasPrefix(e.ID, "load_") {
@@ -1367,6 +1369,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		f.mintImpact(e, cast, exposed)
 		f.sowImpact(e, cast, center, caught)
+		f.wellImpact(e, cast, caught)
 		if caught == 0 && dodged != 0 {
 			for j := range f.Progress.Size {
 				if dodged&(1<<j) != 0 && f.Progress.HP[j] > 0 {

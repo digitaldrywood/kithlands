@@ -24,6 +24,7 @@ var woodOrders = [...]struct {
 	{"stile", 3, 3}, {"bud", 4, 0}, {"spout", 3, 1}, {"round", 3, 3}, {"span", 3, 2},
 	{"skep", 4, 1}, {"windfall", 3, 3}, {"batch", 3, 2}, {"basket", 3, 3},
 	{"shadow", 3, 0}, {"pip", 2, 1}, {"baffle", 3, 1}, {"peal", 2, 0},
+	{"plumb", 3, 0}, {"scions", 3, 0}, {"head", 3, 0}, {"graft", 3, 0}, {"drawroot", 2, 0},
 }
 
 type southernYard struct {
@@ -129,6 +130,9 @@ func (f *fieldSession) yardStep(i, n int) riverStep {
 }
 func (f *fieldSession) woodToken(i, n, k int) string {
 	v := fmt.Sprintf("%d:%d:%d", i, n, k)
+	if i == 23 && n == 1 {
+		v += fmt.Sprintf(":%d", f.Marks["wood:strokes"])
+	}
 	if i == 6 && n == 1 {
 		v += fmt.Sprintf(":%d", f.Marks[woodRatchet])
 	}

@@ -99,7 +99,15 @@ static func _gallery_margin(q: Vector3) -> float:
 	return maxf(hall, path)
 
 
+func _well_bounds() -> Rect2:
+	if _world.has("wood") and _world.wood.has("bounds"):
+		return _rectangle(_world.wood.bounds)
+	return Rect2()
+
+
 func sheltered(at: Vector3) -> bool:
+	if _well_bounds().has_point(Vector2(at.x, at.z)):
+		return true
 	if not _boundary.has_point(Vector2(at.x, at.z)):
 		return false
 	for room: Dictionary in _passages._galleries.values():
@@ -124,12 +132,19 @@ func _floor_zones(corner: Vector2, points: PackedVector3Array, districts: Packed
 				colors[i] = Color(color.r, color.g, color.b, colors[i].a)
 	if _world.has("wood") and _rectangle(_world.wood).intersects(Rect2(corner, Vector2.ONE * TILE)):
 		var grove := _rectangle(_world.wood)
+		var vault := _well_bounds().grow(.6)
+		var shale := Color("29333c").srgb_to_linear()
+		var silt := Color("546461").srgb_to_linear()
 		var fern := Color("52612e").srgb_to_linear()
 		var duff := Color("62432f").srgb_to_linear()
 		var rut := Color("a27a4e").srgb_to_linear()
 		for i in points.size():
 			var pos := Vector2(points[i].x, points[i].z)
-			if grove.has_point(pos):
+			if vault.has_point(pos):
+				var rock := shale.lerp(silt, smoothstep(-.43, .41, _growth.get_noise_2dv(pos * .9)))
+				districts[i] = Vector2(1.5, -2.)
+				colors[i] = Color(rock.r, rock.g, rock.b, colors[i].a)
+			elif grove.has_point(pos):
 				var field := fern.lerp(duff, smoothstep(-.31, .26, _growth.get_noise_2dv(pos)))
 				var lane := minf(absf(pos.x), absf(absf(pos.y - 1790.) - 20.))
 				var clay := field.lerp(rut, 1. - smoothstep(1., 4.9, lane + _growth.get_noise_2dv(pos * 4.)))
@@ -701,6 +716,28 @@ func _island_houses(tile: Rect2) -> void:
 			preload("res://wild_salt.gd").add(self, c, Vector3(anchor.x, 0., anchor.y))
 
 
+func _well_wall(tile: Rect2, vault: Rect2) -> void:
+	const STONES := ["474346", "394042", "676155", "586063"]
+	for i in 10:
+		var x := vault.position.x + 3.5 + i * 7.
+		var at := Vector2(x, vault.position.y - .6)
+		if not tile.has_point(at):
+			continue
+		var c := preload("res://wild_carving.gd").new(str(at))
+		c.slab(Vector3(0., 1.4, -.54), Vector3(7.1, 6.6, 1.), "26272b")
+		for side in [-1., 1.]:
+			c.slab(Vector3(side * 3.1, 1.1, 0.), Vector3(.8, 4.2, 1.2), STONES[i % 4])
+			c.slab(Vector3(side * 3.1, 2.82, 0.), Vector3(1.1, .23, 1.47), "827358")
+		c.arch(Vector3.UP * 2.9, 2.65, .65, 1.25, STONES)
+		for j in 6:
+			var foot := Vector3(-2.4 + .93 * j, -.6, .67)
+			var bend := foot + Vector3(.9 * sin(i + j), 2.8, -.18)
+			c.beam(foot, bend, .036, "554133", .16)
+			c.beam(bend, Vector3(.34 * j, 5.45, .79), .18, "49362c", .32)
+		preload("res://wild_salt.gd").add(self, c, Vector3(x, 0., at.y))
+		lamp(x - 2.96, at.y + .95, Color("ffb764"))
+
+
 func _kiln_bays(tile: Rect2) -> void:
 	var brick := ["64352b", "874831", "552e29", "9a5033"]
 	for row in [Vector2(0, 1216), Vector2(-48, 1242), Vector2(48, 1242), Vector2(-9, 1271), Vector2(9, 1271), Vector2(-11, 1293), Vector2(11, 1293)]:
@@ -753,6 +790,9 @@ func _wilds(corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
 	_passages.mount(self, corner)
 	if _world.has("shoals") and corner.y + TILE >= 1360.:
 		_island_houses(Rect2(corner, Vector2.ONE * TILE))
+	var vault := _well_bounds()
+	if vault.has_area() and vault.grow(2.).intersects(Rect2(corner, Vector2.ONE * TILE)):
+		_well_wall(Rect2(corner, Vector2.ONE * TILE), vault)
 	if _world.has("choir"):
 		var tile := Rect2(corner, Vector2.ONE * TILE)
 		if _rectangle(_world.choir).intersects(tile):
@@ -760,6 +800,8 @@ func _wilds(corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
 	for i in 15:
 		for j in 15:
 			var p := corner + Vector2(i + rng.randf(), j + rng.randf()) * (TILE / 15.0)
+			if vault.has_point(p):
+				continue
 			if _world.has("choir") and _rectangle(_world.choir).has_point(p):
 				continue
 			if _world.has("mint") and _rectangle(_world.mint).has_point(p):

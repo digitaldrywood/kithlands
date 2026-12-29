@@ -252,6 +252,11 @@ The house cart at Saltglass Reach opens in the private level 20 trial. Wenna’s
 | Z05.19 wood_pip | Level 20 after .18, trial only | Release Glasswing to lead a hound away or fight the bat and loot the amber in its nest. Fighting leaves a second hound for the later hunt. | 210 XP, 14 gold and optional amber |
 | Z05.20 wood_baffle | Level 20 after .19, trial only | Reach the loft and fit felt to blunt wounds or a brass wedge for an extra second to dodge both phases. | 225 XP, 15 gold and persistent preparation |
 | Z05.21 wood_peal | Level 20 after .20, optional group hunt, trial only | Ring West Bell when ready. Defeat Brassmouth and one or two linked hounds. The wider second cry punishes a late response. | 365 XP, 24 gold and a choice of two Ringer’s Thimble variants |
+| Z05.22 wood_plumb | Level 20 after .08, trial only | Lower the cage, trace the swing of a plumb and wedge the split sluice on the correct side. | 225 XP, 16 gold |
+| Z05.23 wood_scions | Level 20 after .22, trial only | Lure the guards away or fight both. Recover a slate in the basket and identify the lost variety. | 240 XP, 17 gold |
+| Z05.24 wood_head | Level 20 after .23, trial only | Restore the rill by balancing the float at the height demanded by the repaired machine. | 265 XP, 18 gold |
+| Z05.25 wood_graft | Level 20 after .24, trial only | Clean a blade and decide whether the school or nursery gets the last living cutting. | 295 XP, 21 gold and two rations or two jars of honey |
+| Z05.26 wood_drawroot | Level 20 after .25, optional group hunt, trial only | Wake the Drawroot with the iron knocker. Use the press or sling during its three attacks. Return the knocker to Linnet. | 680 XP, 33 gold and a choice of Rootkeeper’s Knot variants |
 
 ### Lantern Shelf · The Blind Quay
 

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · D05 · Rootbound Well
+
+Itta’s tram opens [Rootbound Well](proofs/expedition-rootwell-YCXjKFoD/rootwell.webp) in the private trial. Four assignments lead to a choice between the school and the orchard. Linnet offers an optional group hunt. From staged saves after the tram, two solo routes took 156.8 and 158.6 simulated seconds with no kills, each earning 1,025 XP and 72 gold. Both trios left the active hunt, saved, returned and defeated Drawroot. Press and sling routes took 303.0 and 281.5 seconds including 101.3 and 64.9 seconds in the fight. Lowest health was 59% and 48% with no downs. Both unarmored manual attempts wiped.
+
+An equipped trio converted from the public band reached Lightship in 1,153.9 simulated seconds. After reloading at Saffron Quay they returned through Saltglass and finished the yard and well in 844.4 seconds. Drawroot took 38.2 seconds, lowest health 69%. The save retained 597 reserve XP alongside 18,164 earned XP. These are automated route timings. The public cap stays at 15.
+
 ## December 28 · TR06 and TR04 · Party crafting
 
 An Ember Mage reading the leather boot project now has a [link to wearable cloth boots](proofs/expedition-footwear-DyuTrwai/footwear.webp) when trained. A [pinned mantle](proofs/expedition-footwear-DyuTrwai/handoff.webp) can name a trained party member and a missing sample after switching leaders. The clue appears after dismissing the recruitment prompt on the small HUD. All four runners routes, both mantle continuations, recipe and handoff checks passed. Crafted gear comparisons use disposable forks. The original save keeps its gear.

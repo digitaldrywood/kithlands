@@ -20,15 +20,18 @@ const (
 )
 
 type walkingWood struct {
-	Roost     westBell
-	Garth     orchardGarth
-	Ridge     wrenhook
-	Yard      southernYard
-	Habitat   habitat
-	Circle    streetCircle
-	Tradition tradition
-	Wood      struct {
+	Well       rootWell
+	WellCombat wellCombat
+	Roost      westBell
+	Garth      orchardGarth
+	Ridge      wrenhook
+	Yard       southernYard
+	Habitat    habitat
+	Circle     streetCircle
+	Tradition  tradition
+	Wood       struct {
 		fieldRect
+		Bounds       fieldRect
 		Name, Anchor string
 		South        float64
 	}
@@ -80,6 +83,9 @@ func (f *fieldSession) initWood(dir string) error {
 		if q.ID == "wood_stile" || q.ID == "wood_skep" || q.ID == "wood_shadow" {
 			prev = "wood_sills"
 		}
+		if q.ID == "wood_plumb" {
+			prev = "wood_line"
+		}
 		q.After, q.Event, q.Goal = prev, "walk:"+row.key, len(j.Steps)
 		prev = q.ID
 	}
@@ -122,6 +128,16 @@ func (f *fieldSession) checkWood() error {
 			}
 		}
 	}
+	seen := make(map[string]bool)
+	for _, site := range f.world.Sites {
+		if !strings.HasPrefix(site.ID, woodPrefix) {
+			continue
+		}
+		if seen[site.ID] {
+			return fmt.Errorf("duplicate Walking Wood site %s", site.ID)
+		}
+		seen[site.ID] = true
+	}
 	if err := f.checkYard(); err != nil {
 		return err
 	}
@@ -129,6 +145,12 @@ func (f *fieldSession) checkWood() error {
 		return err
 	}
 	if err := f.checkGarth(); err != nil {
+		return err
+	}
+	if err := f.checkRootWell(); err != nil {
+		return err
+	}
+	if err := f.checkWellCombat(); err != nil {
 		return err
 	}
 	return f.checkRoost()
@@ -192,6 +214,9 @@ func (f *fieldSession) woodStep(i, n int) riverStep {
 	side, route := f.woodIndex(), f.Marks[woodRoute]
 	j := d.Jobs[i]
 	s := j.Steps[n]
+	if i >= 21 {
+		return f.rootStep(i, n, s)
+	}
 	if i >= 17 {
 		return f.roostStep(i, n)
 	}
@@ -257,7 +282,12 @@ func (f *fieldSession) woodBook(book []questDef) []questDef {
 			s := f.woodStep(i, n)
 			q.To, q.Objective = s.Site, s.Task
 		}
-		if i >= 17 {
+		if i >= 21 {
+			if i == 24 && f.Marks["wood:graft"] > 0 {
+				q.Coda = d.Well.Ends[f.graftSide()]
+				q.ReadyLine += " " + q.Coda
+			}
+		} else if i >= 17 {
 			f.roostText(i, &q)
 		} else if i >= 13 {
 			f.garthText(i, &q)
@@ -300,6 +330,13 @@ func (f *fieldSession) woodCradle(south bool) string {
 func (f *fieldSession) woodCross(id string) (string, string) {
 	d := &f.secondToll.wood
 	switch id {
+	case upperCage:
+		if f.done("wood_line") {
+			return lowerCage, d.Well.Descend
+		}
+		return "", d.Well.Sealed
+	case lowerCage:
+		return upperCage, d.Well.Ascend
 	case westSpan, eastSpan:
 		return f.ridgeSpan(id)
 	case westTruck, eastTruck:
@@ -325,7 +362,20 @@ func (f *fieldSession) woodCross(id string) (string, string) {
 
 func (f *fieldSession) woodDirection(q *journalEntry, pos point) bool {
 	here := f.inWood(pos)
-	if !strings.HasPrefix(q.ID, "wood_") {
+	localQuest := strings.HasPrefix(q.ID, "wood_")
+	if localQuest {
+		q.Region = f.secondToll.wood.Wood.Name
+		q.Local = here
+	}
+	if here && f.belowWell(pos) {
+		id := strings.TrimPrefix(q.Action, "use:")
+		if !f.belowWell(f.place(id).point) {
+			q.Local = localQuest
+			q.via(f.place(lowerCage))
+			return true
+		}
+	}
+	if !localQuest {
 		if !here {
 			return false
 		}
@@ -333,15 +383,15 @@ func (f *fieldSession) woodDirection(q *journalEntry, pos point) bool {
 		q.via(f.place(woodHome))
 		return true
 	}
-	q.Region = f.secondToll.wood.Wood.Name
-	q.Local = here
 	switch {
 	case here:
 		if id, ok := strings.CutPrefix(q.Action, "use:"); ok && f.woodOpen() {
 			bank := f.place(f.woodCradle(true))
 			near := f.place(f.woodCradle(false))
 			to := f.place(id)
-			if to.Z >= bank.Z && pos.Z <= near.Z+2 {
+			if f.belowWell(to.point) && !f.belowWell(pos) && pos.Z >= bank.Z-2 {
+				q.via(f.place(upperCage))
+			} else if to.Z >= bank.Z && pos.Z <= near.Z+2 {
 				q.via(near)
 			} else if to.Z <= near.Z && pos.Z >= bank.Z-2 {
 				q.via(bank)
@@ -407,7 +457,11 @@ func (f *fieldSession) woodReply(site, verb string) {
 			continue
 		}
 		f.dirty = true
-		if i >= 17 {
+		if i >= 21 {
+			if !f.rootWork(i, n, k, s) {
+				return
+			}
+		} else if i >= 17 {
 			if !f.roostWork(i, n, k, s) {
 				return
 			}

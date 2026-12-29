@@ -208,6 +208,7 @@ func (f *fieldSession) prepareTollLookout() {
 	f.prepareSaltCeasefire()
 	f.prepareReedCrown()
 	f.prepareRoost()
+	f.prepareWellCombat()
 	f.prepareMint()
 	f.prepareLightship()
 	f.prepareKite()
