@@ -114,7 +114,7 @@ Nim, the flood pilot at Sailcloth Quay, offers and closes the first three jobs. 
 | Z02.16 load_wick | Level 8 after .15 | Cut a strip or guard the [whole bolt](proofs/expedition-wick-Ml16VTc3/rack.webp) against a second attacker. Roll wicks for Anet. The bolt extends the handline by 3 m. | 47 or 59 XP, 9 gold and sage |
 | Z02.17 load_dose | Level 9 after .16 | Secure a case or chest of medicine for the night ward. | 52 XP, 10 gold and potions |
 | Z02.18 winter_rush_bell | Level 7 | Find the source of the bell beneath the ice and reopen the cutters’ trail. | 48 XP, 7 gold |
-| Z02.19 winter_rush_thief | Level 8 after .18 | Drive the thief away for good or fight it for its cache. | 54 XP, 9 gold |
+| Z02.19 winter_rush_thief | Level 8 after .18 | Take a flare and follow the wolf north and east from behind, or fight for its cache. The blind lets you abandon the drive. | 54 XP, 9 gold |
 | Z02.20 winter_rush_net | Level 9 after .19 | Weave fresh flax or repair the old net. The rigging changes the Crown’s attack. | 61 XP, 11 gold |
 | Z02.21 winter_rush_crown | Level 9 after .20 | Sound the horn for an optional level 10 group hunt. Stay close enough to keep the Crown in the fight. | 95 XP, 17 gold and a choice of gear |
 | Z02.22 winter_rescue | Level 8 after .08 | Return to the bank left dark in .03. Rescue six survivors in two boatloads and register them at the infirmary. Keep each family together. | 66 XP, 12 gold |

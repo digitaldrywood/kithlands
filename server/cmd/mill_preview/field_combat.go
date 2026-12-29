@@ -1147,6 +1147,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		return
 	}
+	if e.ID == rushThief && f.guideBellThief(e, dt) {
+		return
+	}
 	if !e.Chasing {
 		if e.Status == patrolWatch {
 			if f.holdRepeatPatrol(e, spec) {

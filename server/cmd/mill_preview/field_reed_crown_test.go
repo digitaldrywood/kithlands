@@ -81,6 +81,31 @@ func pilotReedBait(p *pilgrimage, team, weave bool, bait string) {
 			} else {
 				pierChoice(c, s.Site, fmt.Sprintf(":%d:%d:%d", i, n, k))
 			}
+			if i == 1 {
+				before := c.f.Elapsed
+				for range 10 {
+					c.tick("")
+				}
+				if c.f.progress(q) != 0 || c.f.Marks[rushDrive] == 0 {
+					c.fail("stationary flare cleared the wolf")
+				}
+				turned := false
+				for tick := 0; tick < 450 && c.f.progress(q) == 0; tick++ {
+					r := c.utilityRow(q.ID)
+					if r.Beacon == nil || r.Beacon.ID != "rush_drive" || c.v.Combat {
+						c.fail(fmt.Sprintf("lost bell thief beacon %v %s", r.Beacon, r.Objective))
+					}
+					if !turned && r.Objective == d.Drive.East {
+						p.checkpoint("Turn the wolf east")
+						turned = true
+					}
+					eliteWalk(c, r.Beacon.point)
+				}
+				if !turned || c.f.Marks[rushFlare] == 0 || c.f.foe(rushThief) != nil || c.f.Marks[rushDrive] != 0 {
+					c.fail("wolf never escaped")
+				}
+				c.t.Logf("Guided bell thief %.1fs", c.f.Elapsed-before)
+			}
 			if i == 2 && n == 0 {
 				if weave && (c.f.count(d.Thread) != thread-1 || c.f.tradeXP("Weaving") <= skill) || !weave && (c.f.count(d.Thread) != thread || c.f.tradeXP("Weaving") != skill) {
 					c.fail("incorrect weaving cost or skill")
@@ -302,5 +327,48 @@ func TestReedCrownRewards(t *testing.T) {
 	}
 	if chimes != 1 {
 		t.Fatal("duplicate chime")
+	}
+}
+
+func TestReedCrownFlare(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[8] - f.Progress.XP)
+	f.rest(&f.Progress)
+	d := f.secondToll.reeds
+	j := d.Jobs[1]
+	site := j.Steps[0].Site
+	f.questItem("done:"+j.Quest.After, 1)
+	f.warp(f.place(j.Quest.NPC).point)
+	if !f.questAction("quest:accept:" + j.Quest.ID) {
+		t.Fatal("missing thief quest")
+	}
+	f.warp(f.place(site).point)
+	choose := func(verb string) {
+		t.Helper()
+		use(t, f, site)
+		f.reply("reply:toll:" + site + ":" + verb)
+	}
+	choose("1:0:0")
+	choose("stop")
+	if f.Marks[rushDrive] != 0 || f.progress(j.Quest) != 0 {
+		t.Fatal("stopping the drive gave credit or left the wolf passive")
+	}
+	choose("1:0:0")
+	e := f.foe(rushThief)
+	at := e.point
+	f.warp(at.add(point{Z: -2}))
+	pulse(f, fieldCommand{})
+	if e.point != at || e.Chasing || f.progress(j.Quest) != 0 {
+		t.Fatal("wolf moved with player blocking its path")
+	}
+	f.warp(at.add(point{Z: 3}))
+	pulse(f, fieldCommand{})
+	if e.Z >= at.Z || e.Chasing {
+		t.Fatal("wolf did not move away from flare")
+	}
+	f.hitFrom(e, 0, e.MaxHP*2, "attack", "")
+	if f.Marks[rushDrive] != 0 || f.Marks[rushFlare] != 0 || f.progress(j.Quest) != 1 || e.LootID == "" {
+		t.Fatal("switching to the hunt lost the cache or paid twice")
 	}
 }

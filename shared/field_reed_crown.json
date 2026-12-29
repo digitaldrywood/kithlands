@@ -17,6 +17,13 @@
       "opener":{"name":"Splintering cry","warning":"Step clear of the flying reeds or interrupt the cry.","reach":6,"windup":2.25,"radius":2.9,"impact":6,"recovery":1.5}},
     {"id":"rush_crown","kind":"wolf","name":"The Reed Crown","livery":"86bbac","x":-41,"z":368,"to_x":-53,"to_z":368,"level":10,"bonusHP":985}
   ],
+  "drive":{
+    "exit":{"x":-22,"z":362},"speed":3.1,"reach":5,
+    "north":"Stay just south of the bell thief. Walk north behind it.",
+    "east":"Move to the wolf’s west side and follow it east to the trees.",
+    "mark":"Flare position","status":"Fleeing","lost":"The wolf is waiting by the reeds. Follow the flare marker.",
+    "stop":"Put out the flare · resume the hunt"
+  },
   "bait":{"food":"ration","price":9,"delay":5,"use":"Call with 1 ration · distract 5s","buy":"Call with bait · %dg · distract 5s","ready":"Bait on the bank. The Crown stops to eat for five seconds below half health.","snared":"The Crown takes the bait · 5s to strike."},
   "slot":"charm","item":"reed","thread":"flax","cooldown":180,"slow":0.7,
   "phases":[
@@ -39,7 +46,7 @@
       "description":"Nelda • Those tooth marks are a thumb apart. There’s a blind just east of the wheel. You could watch from there, or hunt the thief on the north bank for its cache. If you spare it, drive it away before you bring anyone else up.",
       "readyLine":"A wolf draped in bells, leading a bigger one with a crown of reeds. That’s how they find each other in the fog.",
       "returnNote":"Tell Nelda at Starfall’s west gate what rang the bell.","benefit":"Scare the thief away for good or loot its cache of reeds."},
-     "steps":[{"site":"toll_pier_rush_blind","task":"Watch from the blind or hunt the L8 bell thief to the north.","line":"The little wolf shakes its brass collar. A second call answers from the north. A flare in the blind would drive the little one out of the valley.","choices":["Fire the flare · spare it"]}]},
+     "steps":[{"site":"toll_pier_rush_blind","task":"Take a flare or hunt the L8 wolf north.","line":"The wolf shakes its brass collar. Follow 3 m behind it, first north, then east. Get ahead and it stops.","choices":["Take the flare · guide it out"]}]},
     {"quest":{"id":"winter_rush_net","npc":"rush_guide","name":"A net for the cutting beds","level":9,"icon":"crop","xp":61,"gold":11,
       "description":"Nelda • The cutters can work the south bank if we stretch a net across the channel. Bring a handful of flax if you know how to weave. Otherwise there’s plenty of cord wound round the mill wheel.",
       "readyLine":"The first bundle’s already in. Feel how soft those tips are. They’ll make a fine roof for the hospice.",

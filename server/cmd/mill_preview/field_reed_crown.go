@@ -15,11 +15,19 @@ const (
 	rushCrown  = "rush_crown"
 	rushCalled = "rush:called"
 	rushNet    = "rush:net"
+	rushDrive  = "rush:drive"
 	rushFlare  = "rush:flare"
 	rushUntil  = "rush:until"
 )
 
+type reedDrive struct {
+	Exit                                  point
+	Speed, Reach                          float64
+	North, East, Mark, Status, Lost, Stop string
+}
+
 type reedCrown struct {
+	Drive                                          reedDrive
 	Bait                                           huntBait
 	Jobs                                           []riverJob
 	Slot, Item, Thread, Rest, Watch, Return, Spare string
@@ -63,6 +71,10 @@ func (f *fieldSession) initReedCrown(dir string) error {
 
 func (f *fieldSession) checkReedCrown() error {
 	d := &f.secondToll.reeds
+	a := d.Drive
+	if a.Speed <= 0 || a.Reach <= 3 || a.North == "" || a.East == "" || a.Mark == "" || a.Status == "" || a.Stop == "" || a.Lost == "" {
+		return fmt.Errorf("invalid bell thief drive")
+	}
 	if err := d.Bait.check(f, false); err != nil {
 		return err
 	}
@@ -87,6 +99,14 @@ func (f *fieldSession) checkReedCrown() error {
 		found := false
 		for _, p := range f.world.Patrols {
 			if p.ID == id && p.Level == level {
+				if id == rushThief {
+					for _, at := range []point{p.point, {X: p.ToX, Z: p.ToZ}} {
+						bend := point{X: at.X, Z: a.Exit.Z}
+						if at.X >= a.Exit.X || at.Z <= a.Exit.Z || !f.mesh.clear(at, bend) || !f.mesh.clear(bend, a.Exit) {
+							return fmt.Errorf("blocked bell thief drive")
+						}
+					}
+				}
 				found = true
 				break
 			}
@@ -104,7 +124,7 @@ func (f *fieldSession) checkReedCrown() error {
 }
 
 func (f *fieldSession) reedBook(book []questDef) []questDef {
-	for _, j := range f.secondToll.reeds.Jobs {
+	for i, j := range f.secondToll.reeds.Jobs {
 		q := j.Quest
 		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
 			break
@@ -114,6 +134,14 @@ func (f *fieldSession) reedBook(book []questDef) []questDef {
 		} else {
 			s := j.Steps[n]
 			q.To, q.Objective = s.Site, s.Task
+			if i == 1 && f.Marks[rushDrive] > 0 {
+				if e := f.foe(rushThief); e != nil && !e.Chasing {
+					a := f.secondToll.reeds.Drive
+					_, at, line := a.route(e.point)
+					q.Objective = line
+					q.huntingGround = &fieldSite{ID: "rush_drive", Name: a.Mark, Kind: "search", Prop: "quest", point: at}
+				}
+			}
 		}
 		book = append(book, q)
 	}
@@ -158,6 +186,11 @@ func (f *fieldSession) reedCard(site fieldSite, c *councilCard, add func(string,
 	j := d.Jobs[i]
 	s := j.Steps[n]
 	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
+	if i == 1 && f.Marks[rushDrive] > 0 {
+		c.Question = d.Drive.Lost
+		add("stop", d.Drive.Stop)
+		return c
+	}
 	if f.Marks["retry:"+j.Quest.ID] != 0 && s.Retry != "" {
 		c.Question = s.Retry
 	}
@@ -211,8 +244,15 @@ func (f *fieldSession) reedReply(site, verb string) {
 	amount := 1
 	switch {
 	case i == 1:
-		f.questItem(rushFlare, 1)
-		f.prepareReedCrown()
+		if verb == "stop" {
+			delete(f.Marks, rushDrive)
+			f.dirty = true
+			f.Progress.Message = s.Task
+			return
+		}
+		f.questItem(rushDrive, 1)
+		f.Progress.Message = d.Drive.North
+		return
 	case i == 2 && n == 0:
 		if k == 1 {
 			if !f.canWeaveNet() || !f.take(d.Thread, 1) {
@@ -244,6 +284,40 @@ func (f *fieldSession) reedReply(site, verb string) {
 	}
 }
 
+func (a reedDrive) route(at point) (point, point, string) {
+	if at.Z > a.Exit.Z+.02 {
+		return point{X: at.X, Z: a.Exit.Z}, at.add(point{Z: 3}), a.North
+	}
+	return a.Exit, at.add(point{X: -3}), a.East
+}
+
+func (f *fieldSession) guideBellThief(e *foeState, dt float64) bool {
+	if f.Marks[rushDrive] == 0 || e.Chasing || f.engaging == e.ID || f.Target == e.ID && e.ID != f.Scouting {
+		return false
+	}
+	d := &f.secondToll.reeds
+	q := d.Jobs[1].Quest
+	if f.Marks["accepted:"+q.ID] == 0 || f.done(q.ID) || f.progress(q) != 0 {
+		delete(f.Marks, rushDrive)
+		return false
+	}
+	a := d.Drive
+	goal, behind, _ := a.route(e.point)
+	e.Status = a.Status
+	if f.Progress.HP[f.Leader] <= 0 || f.departed() || f.inBattle() || behind.dist(f.anchor()) > a.Reach-3 || !f.mesh.clear(e.point, f.anchor()) {
+		return true
+	}
+	e.point = f.mesh.approach(e.point, goal, dt*a.Speed)
+	if e.dist(a.Exit) < .05 {
+		f.questItem(q.Event, 1)
+		f.questItem(rushFlare, 1)
+		delete(f.Marks, rushDrive)
+		f.prepareReedCrown()
+		f.Progress.Message = q.ReturnNote
+	}
+	return true
+}
+
 func (f *fieldSession) callCrown() {
 	f.questItem(rushCalled, 1)
 	f.revivePatrol(rushCrown)
@@ -270,6 +344,7 @@ func (f *fieldSession) reedDrop(id string, p *lootPile) {
 	d := &f.secondToll.reeds
 	switch id {
 	case rushThief:
+		delete(f.Marks, rushDrive)
 		q := d.Jobs[1].Quest
 		if f.Marks["accepted:"+q.ID] > 0 && !f.done(q.ID) && f.progress(q) == 0 {
 			f.questItem(q.Event, 1)

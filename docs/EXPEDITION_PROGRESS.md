@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Follow the bell thief through Bellrush Basin
+
+Z02.19 now asks the player to guide the wolf from behind on two legs of the route. A player who stops or cuts in front earns no progress. Return the flare at the blind to hunt for the cache instead. Both solo and trio scripts followed the moving marker in 12.6 seconds, with a save and reload at the turn. The separate hunt remains available. Checked [the choice and the east turn](proofs/expedition-flare-2cRlIjkP/flare.webp) in Chromium and shortened the prompt so the choice fits.
+
 ## December 29 · A weapon on the Sootscar route
 
 Brann recognizes the ore from Enna’s Charcoal Run. Unrelated ore in a bag cannot stand in for that delivery. Earlier paid hunts have no recorded source and still need the usual collection. The matched scripted run across five encounters took 52.6 seconds with the weapon packed and 32 seconds equipped. Damage taken fell from 86 to 38. Both reached level 9 with 982 XP. Hunt supply, legacy inventory, validation and save tests passed. Checked [both turn-ins](proofs/expedition-furnace-iLMlnUDg/furnace.webp) in Chromium. Weapon rolls vary.
