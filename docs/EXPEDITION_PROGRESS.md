@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z03.34 · Watch the loft hound
+
+Den warns about the linked cask patrol. Waiting for the hound to leave let a solo pilot take the slug alone at 77% minimum health. Rushing both left 13%. An idle solo wiped. Inspected the shared pull in docs/proofs/expedition-shale-7XMn6fBp/cask.webp. With the new sighting step in both control and treatment, the direct trio changed from 11 kills in 94.7 seconds of combat to 12 in 103.3. Neither needed a rest. Solo and trio completed the uninterrupted routes and the approach warning matched the actual assist radius. Retained the tested text that explicitly asks for the slug to be cleared.
+
 ## December 29 · Z03.45 · A star at both ends
 
 The lens chosen at the dry dock now affects two field observations. Set the east and west shutters in either order. A white pennant records the first correct setting. Browser inspection of both lenses and the saved pennant is in docs/proofs/expedition-drydock-siSwrTDP/drydock.webp. Earlier saves at the loading steps retain their progress. Three legacy stages, both Lightship routes, five eel reactions, browser cold launch and reload and two uninterrupted level 20 routes passed. The narrow solo route took 72.2 seconds between receipts and the broad trio took 68.6, up from 44.0 in matched runs. Same 720 XP. The added time comes from making the two readings and adjusting the lantern, with no forced wait.

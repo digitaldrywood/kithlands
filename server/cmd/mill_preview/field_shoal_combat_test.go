@@ -148,3 +148,42 @@ func TestTideEelRearStrike(t *testing.T) {
 		})
 	}
 }
+
+func TestShaleCaskPatrol(t *testing.T) {
+	dir := trialBandDir(t)
+	for _, near := range []bool{true, false} {
+		f, err := testGame(t).newField(dir, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.openSchool()
+		si, slug := f.liveFoe("shoal_slug")
+		hi, hound := f.liveFoe("shoal_hound")
+		if slug == nil || hound == nil {
+			t.Fatal("missing cask patrol")
+		}
+		f.awardXP(f.rules.Levels[slug.Level-1])
+		f.rest(&f.Progress)
+		p := f.currentPatrol(hi)
+		hound.point = p.point
+		if near {
+			hound.point = point{p.ToX, p.ToZ}
+		}
+		f.warp(slug.add(point{X: 10}))
+		f.selectTarget("scout:" + slug.ID)
+		aim := f.frame(false).Focus
+		if aim == nil || aim.ApproachRisk != near || len(aim.AssistIDs) > 0 != near || near && aim.AssistIDs[0] != hound.ID {
+			t.Fatal("wrong cask warning", near, aim)
+		}
+		f.warp(slug.add(point{X: 3}))
+		f.advanceFoe(hi, .05)
+		if hound.Chasing {
+			t.Fatal("hound attacked before the pull")
+		}
+		f.advanceFoe(si, .05)
+		f.advanceFoe(hi, .05)
+		if !slug.Chasing || hound.Chasing != near {
+			t.Fatal("misleading approach warning", near, slug.Chasing, hound.Chasing)
+		}
+	}
+}

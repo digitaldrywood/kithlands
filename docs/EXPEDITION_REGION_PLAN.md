@@ -191,7 +191,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.31 shoal_writ | Level 15 after Saltglass | Check the dead man’s warrants against fishing tags and test the ink. | 390 XP, 22 gold |
 | Z03.32 shoal_snag | Level 15 after .31 | Recover the hook, match the chain number and clear the spillway. | 430 XP, 22 gold |
 | Z03.33 shoal_chain | Level 15 after .32 | Decide which evidence to keep and wind exactly eleven teeth. Earn boots. At the booth, blacksmiths can salvage one spare amber setting and forge gear beside the freed capstan. | 480 XP, 22 gold |
-| Z03.34 shoal_salt | Level 16 after .33 | Weigh a sample of misdirected cargo and clear the sick bay. | 455 XP, 23 gold |
+| Z03.34 shoal_salt | Level 16 after .33 | Time the approach to the cask around the loft hound’s patrol, weigh the salt and clear the sick bay. | 455 XP, 23 gold |
 | Z03.35 shoal_shelter | Level 16 after .34 | Use the supplies from Kite Island to shelter patients in the loft. | 490 XP, 23 gold |
 | Z03.36 shoal_call | Level 16 after .35 | Repeat the lantern call on the bell and count the empty beds. | 530 XP, 23 gold, fitted rescue harness |
 | Z03.37 shoal_pitch | Level 17 after .36 | Remove the hull splitter and patch the keel before the pitch cools. | 510 XP, 24 gold |
