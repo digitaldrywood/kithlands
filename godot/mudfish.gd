@@ -16,7 +16,7 @@ static var variants := {}
 
 static func fit(rig: Node3D, id: String) -> void:
 	var weirjaw := id == "basin_weirjaw"
-	var adult := weirjaw or id == "reedway_fish_2"
+	var adult := weirjaw or id in ["reedway_fish_2", "basin_reaver"]
 	var form := 2 if weirjaw else int(adult)
 	if not variants.has(form):
 		var pieces := {}

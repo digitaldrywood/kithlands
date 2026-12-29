@@ -68,10 +68,13 @@ func pilotComb(t *testing.T, f *fieldSession, dir string, mode int) {
 	save("bell", combBench)
 	verb, want := ":lure", 2
 	if mode == 1 {
-		verb, want = ":ring", 3
+		verb, want = ":ring", 4
 	}
 	pierChoice(c, combBench, verb)
 	trialCheckpoint(p, dir)
+	if (c.f.foe(d.Comb.Partner) != nil) != (mode == 1) {
+		c.fail("mesh pair lost on reload")
+	}
 	order := [][]int{{2, 3, 1}, {3, 2, 1}, {3, 1, 2}, {1, 2, 3}}[mode]
 	for n, index := range order {
 		s := j.Steps[index]
@@ -82,6 +85,9 @@ func pilotComb(t *testing.T, f *fieldSession, dir string, mode int) {
 		}
 		if n == 0 {
 			save("guard", s.Site)
+		}
+		if mode == 1 && index == 2 {
+			save("pair", s.Site)
 		}
 		c.visit(s.Site)
 		if c.wipes > 0 || c.f.foe(id) != nil || !c.f.combCleared(index) {
@@ -208,5 +214,34 @@ func TestCombFullBags(t *testing.T) {
 			f.shelfBarter(combBench)
 			check(rate, 1)
 		})
+	}
+}
+
+func TestCombPairOrder(t *testing.T) {
+	dir := trialBandDir(t)
+	for _, partnerFirst := range []bool{false, true} {
+		f, err := testGame(t).newField(dir, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.questItem(combBell, 4)
+		r := f.secondToll.basin.Comb
+		a, b := r.Guards[1], r.Partner
+		if !f.combDormant(b) || f.combDormant(a) {
+			t.Fatal("existing single-guard save changed")
+		}
+		if partnerFirst {
+			a, b = b, a
+		}
+		f.Marks[combPair] = 1
+		f.combKill(a)
+		f.combReply(f.secondToll.basin.Jobs[basinComb].Steps[2].Site, "lift:2", 1)
+		if f.Marks[combTeeth] != 0 || f.combCleared(2) || !f.combDormant(a) || f.combDormant(b) {
+			t.Fatal("first kill must leave the survivor guarding the mesh")
+		}
+		f.combKill(b)
+		if !f.combCleared(2) || !f.combDormant(a) || !f.combDormant(b) {
+			t.Fatal("both predators defeated but mesh still guarded")
+		}
 	}
 }

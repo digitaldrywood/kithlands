@@ -14,6 +14,7 @@ const (
 	combDead   = "basin:cleared"
 	combTeeth  = "basin:teeth"
 	combCut    = "basin:refuge"
+	combPair   = "basin:pair"
 	combSample = "basin:sample"
 )
 
@@ -22,11 +23,11 @@ type combFamily struct {
 	Skip              int
 }
 type basinCombRule struct {
-	Families             []combFamily
-	Guards, Results      []string
-	Guard, Spare, Sample string
-	Offers               []tallowOffer
-	Rates                []int
+	Families                      []combFamily
+	Guards, Results               []string
+	Guard, Spare, Sample, Partner string
+	Offers                        []tallowOffer
+	Rates                         []int
 }
 
 func (f *fieldSession) checkBasinComb() error {
@@ -46,9 +47,16 @@ func (f *fieldSession) checkBasinComb() error {
 	if a.Families[0].Skip == a.Families[1].Skip || a.Offers[0].Gift == a.Offers[1].Gift {
 		return fmt.Errorf("duplicate head comb outcome")
 	}
+	mesh := f.place(j.Steps[2].Site).point
+	pair := slices.IndexFunc(f.world.Patrols, func(p patrol) bool {
+		return p.ID == a.Partner && p.Level == j.Quest.Level && p.dist(mesh) < 5 && p.Group != ""
+	})
+	if pair < 0 || !strings.HasPrefix(a.Partner, "basin_") || slices.Contains(a.Guards, a.Partner) {
+		return fmt.Errorf("invalid mesh partner")
+	}
 	for i, id := range a.Guards {
 		if !strings.HasPrefix(id, "basin_") || slices.Index(a.Guards, id) != i || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
-			return p.ID == id && p.Level == j.Quest.Level && p.dist(f.place(j.Steps[i+1].Site).point) < 3 && p.dist(f.place(combBench).point) > 12
+			return p.ID == id && (i != 1 || p.Group == f.world.Patrols[pair].Group) && p.Level == j.Quest.Level && p.dist(f.place(j.Steps[i+1].Site).point) < 3 && p.dist(f.place(combBench).point) > 12
 		}) {
 			return fmt.Errorf("invalid fish ladder patrol %s", id)
 		}
@@ -59,17 +67,33 @@ func (f *fieldSession) combHouse() combFamily {
 	return f.secondToll.basin.Comb.Families[f.shoalIndex(basinFirst)]
 }
 func (f *fieldSession) combCleared(index int) bool {
+	if index == 2 && f.Marks[combPair] == 1 {
+		return false
+	}
+	return f.combGuardGone(index)
+}
+
+func (f *fieldSession) combGuardGone(index int) bool {
 	return f.Marks[combBell] == index || f.Marks[combDead]&(1<<index) != 0
 }
+
 func (f *fieldSession) combDormant(id string) bool {
 	if !strings.HasPrefix(id, "basin_") {
 		return false
 	}
+	if id == f.secondToll.basin.Comb.Partner {
+		return f.Marks[combPair] != 1
+	}
 	i := slices.Index(f.secondToll.basin.Comb.Guards, id)
-	return i >= 0 && (f.Marks[combBell] == 0 || f.combCleared(i+1))
+	return i >= 0 && (f.Marks[combBell] == 0 || f.combGuardGone(i+1))
 }
 func (f *fieldSession) combKill(id string) {
 	if !strings.HasPrefix(id, "basin_") {
+		return
+	}
+	if id == f.secondToll.basin.Comb.Partner && f.Marks[combPair] == 1 {
+		delete(f.Marks, combPair)
+		f.dirty = true
 		return
 	}
 	if i := slices.Index(f.secondToll.basin.Comb.Guards, id); i >= 0 && f.Marks[combBell] > 0 {
@@ -131,6 +155,9 @@ func (f *fieldSession) combReply(site, verb string, n int) {
 		f.Marks[combBell] = 4
 		if verb == "lure" {
 			f.Marks[combBell] = f.combHouse().Skip
+		} else {
+			f.Marks[combPair] = 1
+			f.revivePatrol(d.Comb.Partner)
 		}
 		for i, id := range d.Comb.Guards {
 			if !f.combCleared(i + 1) {

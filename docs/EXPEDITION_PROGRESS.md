@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · A linked fight at the mesh
+
+The second bell now draws a [Copperfin reaver beside the brine bladder](proofs/expedition-copperfin-Q6JyBtzr/pair.webp). On the same earned trio the full route took 149.0 simulated seconds, up from 133.4, and minimum health fell from 97% to 66%. The household diversion keeps the solo route intact. Existing single-guard saves retain the original encounter. TestCombPairOrder checked both kill orders and the tooth stays locked until both enemies fall.
+
 ## December 28 · First training on all 38 legal paths
 
 TestCareerOrigins played through the opener, trained and reloaded across all 38 race and class choices with active dodging on seed 2048. A Sol Ember Mage died on the earlier passive run, then survived with 11 HP after responding to two prior warnings. The recap now says when to leave the marked circle. No stats changed. The Godot talent panel passed all 76 [desktop and compact checks](EXPEDITION_CLASS_PLAN.md) with the earned preview, camp and trained frames.
