@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · What the island bunks actually restore · private recovery control
+
+KITHLANDS_ISLAND_RECOVERY=1 adds a party with supplies and no bunk visits to TestReserveIslands. The solo founder recovered 187 HP in 17 stops or finished with two rations and no stops. A trio reached a minimum of 79% health in both variants. Their 16 stops restored zero HP. Skipping every stop cost them no consumables in 11 fights. The healer supplied all 95 HP in the no-stop control, 64 after combat. These are accelerated continuations from earned saves. The result leaves party pressure open.
+
 ## December 28 · Working benches · private Orchard and Drydock
 
 The prior routes had no place to make gear. Restoring the hoist opens the Toolroom bench and rigging the ship opens the Cradle rope bench. Earned solo crafting actions within a party took 14.0 and 7.7 simulated seconds respectively. Three flax covered Mira’s +8 power tiara and a bandage. Two flax covered Rook’s +8 power, +1 armor gloves with none left for a bandage. TestEarnedReserveBench verified equipping and reloading both. Service routes, trial boundary and wild roads passed. [Both crafting panels](proofs/expedition-workbench-zj1QgGSy/workshops.webp).

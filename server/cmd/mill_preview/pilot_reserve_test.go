@@ -114,16 +114,16 @@ func TestReserveIslands(t *testing.T) {
 	dir := trialBandDir(t)
 	routes := []string{"solo", "trio"}
 	if os.Getenv("KITHLANDS_ISLAND_RECOVERY") == "1" {
-		routes = append(routes, "rations")
+		routes = append(routes, "rations", "trio-packed")
 	}
 	for _, name := range routes {
 		t.Run(name, func(t *testing.T) {
 			source, side := "solo183.json", 0
-			if name == "trio" {
+			if name == "trio" || name == "trio-packed" {
 				source, side = "trio183.json", 1
 			}
 			p, hold := reservePilot(t, filepath.Join(root, source), dir)
-			p.skipBunks = name == "rations"
+			p.skipBunks = name == "rations" || name == "trio-packed"
 			p.provisioned = p.skipBunks
 			stock := p.f.count("ration")
 			if p.f.Progress.Size != 1+2*side || !p.f.done("salt_wages") || p.f.done("shoal_writ") {
@@ -140,7 +140,7 @@ func TestReserveIslands(t *testing.T) {
 				p.fail("missed level 20")
 			}
 			b := p.budget
-			if p.skipBunks && (b.rests != 0 || b.food == 0 || stock-p.f.count("ration") != b.food) {
+			if p.skipBunks && (b.rests != 0 || (side == 0 && b.food == 0) || stock-p.f.count("ration") != b.food) {
 				p.fail("did not recover from the packed rations")
 			}
 			if name == "solo" && (b.rests == 0 || b.food != 0) {
