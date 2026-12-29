@@ -565,7 +565,7 @@ func (f *fieldSession) interact() {
 			continue
 		}
 		site = f.workshopSite(f.guideSite(site))
-		if len(f.path) > 0 && f.anchor().dist(site.point) > interactionReach {
+		if len(f.path) > 0 && (f.anchor().dist(site.point) > interactionReach || f.blockedAtStable(site, f.anchor())) {
 			return
 		}
 		if !f.near(site) {

@@ -207,6 +207,42 @@ func TestMountHouseClearance(t *testing.T) {
 	}
 }
 
+func TestMountStableApproach(t *testing.T) {
+	f := mountCompany(t)
+	f.Foes = nil
+	stable := f.place("market")
+	for _, from := range []string{"herbbed", "camp", "orchard", "abbey"} {
+		for _, mounted := range []bool{false, true} {
+			f.warpInFormation(f.place(from).point)
+			if mounted {
+				if m := pulse(f, fieldCommand{Action: "mount:ride:alden"}).Mount; !m.Riding {
+					t.Fatalf("ride from %s: %s", from, m.RideBlocked)
+				}
+			}
+			use(t, f, stable.ID)
+			if !f.near(stable) || f.rider != "" {
+				t.Fatal("missed market", from, mounted, f.anchor())
+			}
+			if f.Marks["mount:alden"] == 0 {
+				pulse(f, fieldCommand{Action: "mount:buy:alden"})
+			}
+			if m := pulse(f, fieldCommand{Action: "mount:ride:alden"}).Mount; !m.Riding || !m.AtVendor {
+				t.Fatalf("cannot depart after %s (mounted %t) at %v: %s", from, mounted, f.anchor(), m.RideBlocked)
+			}
+			pulse(f, fieldCommand{Action: "mount:off"})
+		}
+	}
+	f.warpInFormation(stable.add(point{-1.3, -1}))
+	ride := fieldCommand{Action: "mount:ride:alden"}
+	if !f.near(stable) || pulse(f, ride).Mount.Riding {
+		t.Fatal("old arrival should still be inside the shop clearance")
+	}
+	use(t, f, stable.ID)
+	if m := pulse(f, ride).Mount; !m.AtVendor || !m.Riding {
+		t.Fatal("could not leave from saved approach", f.anchor(), m.RideBlocked)
+	}
+}
+
 func TestMountVillageRoutes(t *testing.T) {
 	f := mountCompany(t)
 	pulse(f, fieldCommand{Action: "mount:buy:alden"})

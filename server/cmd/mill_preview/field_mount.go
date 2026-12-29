@@ -72,6 +72,28 @@ func (f *fieldSession) ridingGround() bool {
 	return f.wild.Wilderness.inside(p) || slices.ContainsFunc(f.vale, func(area fieldRect) bool { return area.inside(p) })
 }
 
+func (f *fieldSession) mountObstructed(p point) bool {
+	return slices.ContainsFunc(f.rideWalls, func(wall fieldRect) bool {
+		return math.Abs(p.X-wall.X) < wall.W/2-1e-7 && math.Abs(p.Z-wall.Z) < wall.D/2-1e-7
+	})
+}
+
+func (f *fieldSession) blockedAtStable(site fieldSite, p point) bool {
+	return site.Kind == "merchant" && site.ID == f.economy.Mounts[f.Lineup[f.Leader]].Vendor && f.mountObstructed(p)
+}
+
+func (f *fieldSession) stableArrival(site fieldSite, stop point) point {
+	nearest, distance := site.point, math.Inf(1)
+	for i := range 8 {
+		sin, cos := math.Sincos(float64(i) * math.Pi / 4)
+		at := site.add(point{cos, sin}.mul(conversationDistance))
+		if gap := at.dist(stop); gap < distance && !f.mountObstructed(at) && f.mesh.clear(site.point, at) {
+			nearest, distance = at, gap
+		}
+	}
+	return nearest
+}
+
 func (f *fieldSession) mountCard(vendor string, combat bool) *mountCard {
 	id := f.Lineup[f.Leader]
 	m, ok := f.economy.Mounts[id]
@@ -94,10 +116,7 @@ func (f *fieldSession) mountCard(vendor string, combat bool) *mountCard {
 	}
 	card.BuyBlocked, card.RideBlocked = blocked, blocked
 	if card.Owned {
-		if blocked == "" && !card.Riding && slices.ContainsFunc(f.rideWalls, func(wall fieldRect) bool {
-			p := f.anchor()
-			return math.Abs(p.X-wall.X) < wall.W/2-1e-7 && math.Abs(p.Z-wall.Z) < wall.D/2-1e-7
-		}) {
+		if blocked == "" && !card.Riding && f.mountObstructed(f.anchor()) {
 			card.RideBlocked = "Move away from the building to mount."
 		}
 		card.BuyBlocked = "Already owned."

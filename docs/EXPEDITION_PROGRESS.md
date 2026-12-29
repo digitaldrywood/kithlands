@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Bram’s stable · ride from the counter
+
+Clicking the merchant previously stopped some buyers under the awning. Approach from a clear angle when the usual arrival would prevent mounting. The building restriction remains. Verified [purchase and first ride](proofs/expedition-first-ride-PuQwLRkP/stable.webp) in Chromium using a level 4 save with 114 gold. Paid 100 gold and rode away with 14 remaining. The five-stop trip after Drovers took 44.9 simulated travel seconds on foot and 35.7 mounted. TestMountStableApproach, TestMountSavings, the mount catalog, movement and formation checks passed. The price stays at 100 gold.
+
 ## December 29 · Dusk Knight · read the two curses at Ravenglass
 
 The first voice needs a dodge along the bridge. The answering voice needs a shield inside its ring. The old generic Daze instruction contradicted both. Inspected [the dodge, shield and hold cues](proofs/expedition-ravenglass-9SOITy5k/bridge.webp) on private level 20 saves. TestMasterDuskRoute passed with all three legal founders. TestEarnedDusk took 62.2 simulated seconds at 55% minimum health solo and 48.2 seconds at 91% with Auto, using a trained Rook from an existing roster. Both gained 85 XP. TestMasterDuskBanks and TestMasterDuskHeal passed. The browser saved-start and reload checks passed with the public cap still 15.

@@ -111,7 +111,7 @@ func (f *fieldSession) groundRoute(destination point) []point {
 }
 
 func (f *fieldSession) siteRoute(site fieldSite) []point {
-	if (site.questSite() || site.Kind == "merchant" || site.Kind == "chest" || f.investigationAt(site.ID) != nil) && f.near(site) {
+	if (site.questSite() || site.Kind == "merchant" || site.Kind == "chest" || f.investigationAt(site.ID) != nil) && f.near(site) && !f.blockedAtStable(site, f.anchor()) {
 		return nil
 	}
 	start := f.anchor()
@@ -128,6 +128,9 @@ func (f *fieldSession) siteRoute(site fieldSite) []point {
 		start = path[last-1]
 	}
 	path[last] = site.toward(start, conversationDistance)
+	if f.blockedAtStable(site, path[last]) {
+		return f.travelMesh().route(f.anchor(), f.stableArrival(site, path[last]))
+	}
 	return path
 }
 
