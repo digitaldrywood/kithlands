@@ -261,3 +261,55 @@ func TestHindHiveCrossing(t *testing.T) {
 		t.Fatal("missing warning window", lookout.fieldEnemy)
 	}
 }
+
+func TestEastHiveVolley(t *testing.T) {
+	for _, response := range []string{"close", "interrupt", "spread", "stay", "solo"} {
+		t.Run(response, func(t *testing.T) {
+			f := fresh(t)
+			if response != "solo" {
+				f.unlock("rook")
+				f.unlock("mira")
+			}
+			f.awardXP(f.rules.Levels[3] - f.Progress.XP)
+			f.rest(&f.Progress)
+			i, e := f.liveFoe("rowan_pack0")
+			if e == nil || e.Level != 4 {
+				t.Fatal("expected eastern raider")
+			}
+			p := f.currentPatrol(i)
+			f.warp(e.add(point{X: -4}))
+			f.Members[1] = e.add(point{X: -5})
+			f.Members[2] = e.add(point{X: -6.25})
+			f.Target = e.ID
+			f.advanceFoe(i, .05)
+			if !liveBlast(e) || e.Cast != p.Opener.Name || e.Remaining < 2 || p.FollowUp == nil {
+				t.Fatal("missing advance warning")
+			}
+			before := f.Progress.HP
+			switch response {
+			case "close", "solo":
+				f.Members[0] = e.add(point{X: -f.approachReach()})
+			case "interrupt":
+				f.stopCast(e)
+			}
+			f.advanceFoe(i, e.Remaining+.01)
+			if response != "stay" && response != "spread" {
+				if liveBlast(e) || before[0] != f.Progress.HP[0] {
+					t.Fatal("raider failed to lose the shot", e.fieldCast)
+				}
+				return
+			}
+			if e.Cast != p.FollowUp.Name || f.Members[2].dist(point{e.AOEX, e.AOEZ}) > .01 {
+				t.Fatal("no warning at farthest ally", e.fieldCast)
+			}
+			if response == "spread" {
+				f.Members[2] = f.Members[2].add(point{Z: e.Radius + 0.5})
+			}
+			hp := f.Progress.HP[2]
+			f.advanceFoe(i, e.Remaining+.01)
+			if (f.Progress.HP[2] < hp) != (response == "stay") {
+				t.Fatal("swarm ignored movement", hp, f.Progress.HP[2])
+			}
+		})
+	}
+}

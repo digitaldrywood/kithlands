@@ -18,13 +18,13 @@
   "jobs":[
     {
       "quest":{"id":"hind_tracks","name":"The boatman’s deer","icon":"quest","level":4,"xp":22,"gold":4,
-        "description":"Leora • A man came up from the quay asking what a boat costs. Said he’d seen half a herd lashed to the seats of the Tern. I counted twelve deer last month. Before I accuse anybody, look for their tracks on the broken rail east of town. You may need to follow them past the hive raiders.",
+        "description":"Leora • A man came up from the quay asking what a boat costs. Said he’d seen half a herd lashed to the seats of the Tern. I counted twelve deer last month. Before I accuse anybody, look for their tracks on the broken rail east of town. Mind the raider by the salt lick. Give him room and he throws a hive at whoever’s last in line.",
         "returnNote":"Report your tracks to Leora in southwest Hind’s Rest.",
         "readyLine":"A family, then. My brother took a doe across in a flood once. The little ones followed her straight into the water.",
         "benefit":"Help Leora count the survivors."},
       "steps":[
         {"site":"toll_pier_hind_rail","task":"Examine the split rail east of Hind’s Rest.","line":"One broad print and several shallow ones. The tracks lead east towards a block of salt.","choices":["Follow the trail east"]},
-        {"site":"toll_pier_hind_salt","task":"Check the salt lick beyond the eastern hive raiders.","line":"The small prints end where the big ones do. A little milk lies on the salt.","choices":["A lone stag","A nursing doe with fawns"],"correct":1,"retry":"The little hooves barely dent the mud. Look again at the milk."}
+        {"site":"toll_pier_hind_salt","task":"Check the salt lick east of the rail. Get close to the raider to stop his second throw.","line":"The small prints end where the big ones do. A little milk lies on the salt.","choices":["A lone stag","A nursing doe with fawns"],"correct":1,"retry":"The little hooves barely dent the mud. Look again at the milk."}
       ]
     },
     {
@@ -56,7 +56,7 @@
         "readyLine":"She went right up to the one-eared doe. I could’ve told you how this would end. I still held my breath.",
         "benefit":"The drovers offer you the use of their hut."},
       "steps":[
-        {"site":"toll_pier_hind_horn","task":"Prepare the east road, then sound the low horn west of town.","line":"The drovers will hold their carts for {seconds} seconds. The salt gate lies east, beyond the hive raiders.","choices":["Sound the low horn"]},
+        {"site":"toll_pier_hind_horn","task":"Prepare the east road, then sound the low horn west of town.","line":"The drovers will hold their carts for {seconds} seconds. The gate’s due east. Get in close before the raider throws a second hive.","choices":["Sound the low horn"]},
         {"site":"toll_pier_hind_salt","task":"Open the salt gate beyond the east raiders.","line":"The fawn waits behind a hurdle. A cart rattles in the distance.","choices":["Lift the hurdle"]}
       ]
     },

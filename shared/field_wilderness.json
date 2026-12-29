@@ -1867,7 +1867,8 @@
     {
       "id": "rowan_pack0",
       "bonusHP": 100,
-      "opener": {"name":"Hive shot","warning":"Step out of the swarm or guard against the sting.","windup":1.55,"radius":2.25,"reach":7,"recovery":1.4,"impact":4,"cue":"bolt"},
+      "opener": {"name":"Hive shot","warning":"Close to 2.5 m or interrupt to stop a second throw.","windup":2.1,"radius":1.85,"reach":7,"recovery":1.4,"impact":4,"cue":"bolt","volleyBeyond":2.5,"nextAttack":1.9},
+      "followUp": {"name":"Broken comb","warning":"Bees at the rear. Leave the ring or guard.","windup":2.2,"radius":1.5,"impact":0,"cue":"scatter"},
       "kind": "goblin",
       "level": 4,
       "x": 20.0,

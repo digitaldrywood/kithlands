@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Hartwood’s eastern hive · #354
+
+Stay within 2.5 m of the raider or interrupt the first throw to protect the back line. The [warning in Chrome](proofs/expedition-hive-p18cPzV1/hive.webp) names both options. The paired level 5 trio reached 23% minimum health if both throws landed. Earned solo Brin and Mira finished at 88% and 81%, matching their baselines. TestEastHiveVolley, TestHind, TestHindHunter, TestHindHiveCrossing and TestFogReattempt passed.
+
 ## December 29 · Use the Toolroom bunk before returning solo · #354
 
 The full suite on the earlier snapshot found a solo wipe on the way back to Myra. TestHoistOrders reproduced it at 490.3 seconds. The isolated hoist pilot now uses the existing Toolroom bunk before carrying the last load back alone if wounded. TestHoistOrders and TestYardChainChewer passed on replay. Minimum solo health reached 2%. The test still exercises the same encounters and recovery rules. No combat tuning or free healing. The older full suite remains a failed run.
