@@ -8,7 +8,7 @@ const PARCHMENT := "e8daa8"
 
 static func place(land, site: Dictionary) -> void:
 	var at := Vector3(site.x, 0., site.z)
-	if site.id == "toll_pier_dive_larder":
+	if site.id in ["toll_pier_dive_larder", "toll_pier_dive_clapper", "toll_pier_dive_bench"]:
 		at.z -= 1.23
 	at.y = land.footing.height(at)
 	var key: String = site.id.trim_prefix("toll_pier_dive_")
@@ -16,6 +16,36 @@ static func place(land, site: Dictionary) -> void:
 	for i in 6:
 		c.slab(Vector3(-.88 + .35 * i, .09, -.65), Vector3(.33, .15, 1.55), "7a553b" if i % 2 else "684429")
 	match key:
+		"clapper":
+			for x in [-.63, .63]:
+				c.beam(Vector3(x, 0, 0), Vector3(x, 2.42, 0), .094, Salt.TIMBER)
+				c.beam(Vector3(x, .1, .45), Vector3(x, .8, 0), .07, "be8753")
+			c.slab(Vector3.UP * 2.38, Vector3(1.68, .17, .19), "be8753")
+			c.beam(Vector3.UP * 1.33, Vector3.UP * 2.36, .056, IRON)
+			c.beam(Vector3.UP * 1.51, Vector3.UP * 2.19, .38, "bf8135", .19, 14)
+			c.beam(Vector3.UP * 1.44, Vector3.UP * 1.6, .49, "ffd075", .34, 14)
+			c.beam(Vector3.UP * .47, Vector3.UP * 1.38, .035, "d1ac77")
+			c.beam(Vector3.UP * 1.29, Vector3.UP * 1.44, .095, "613823", .075)
+			for side in [-1., 1.]:
+				c.beam(Vector3(side * .63, .04, -.5), Vector3(side * .63, .8, 0), .07, "be8753")
+				c.slab(Vector3(side * .63, 1.88, 0), Vector3(.22, .66, .22), "973930")
+				c.slab(Vector3(side * .63, 1.57, 0), Vector3(.24, .07, .24), "ffd075")
+		"bench":
+			for x in [-.72, .72]:
+				for z in [-.36, .36]:
+					c.slab(Vector3(x, .46, z), Vector3(.14, .92, .14), Salt.TIMBER)
+				c.slab(Vector3(x, .28, 0.), Vector3(.12, .13, 1.), "be8753")
+			for row in 4:
+				c.slab(Vector3(0., .95, (row - 1.5) * .26), Vector3(1.83, .14, .25), "be8753")
+			c.slab(Vector3(.46, 1.03, .08), Vector3(.66, .04, 1.19), "8d3223")
+			c.slab(Vector3(.46, .82, .65), Vector3(.66, .46, .04), "8d3223")
+			for x in [-.57, -.19]:
+				c.beam(Vector3(x, 1.02, -.13), Vector3(x, 1.59, -.13), .132, "4a2720", .16, 10)
+				c.beam(Vector3(x, 1.51, -.13), Vector3(x, 1.59, -.13), .17, "dda458", .18, 10)
+				c.beam(Vector3(x, 1.15, -.12), Vector3(x, 1.13, .26), .137, "663b28", .115, 10)
+				c.slab(Vector3(x, 1.05, .01), Vector3(.29, .062, .57), "30211c")
+			c.beam(Vector3(.29, 1.1, .32), Vector3(.54, 1.1, -.22), .039, Salt.TIMBER)
+			c.beam(Vector3(.39, 1.11, -.28), Vector3(.69, 1.11, -.16), .07, IRON)
 		"larder":
 			for side in [-1., 1.]:
 				var post := Vector3(1.34 * side, -.18, -1.24)

@@ -155,6 +155,9 @@ func (f *fieldSession) checkSaltCable() error {
 }
 
 func (f *fieldSession) saltCeasefire(id string) bool {
+	if id == appealFactor || id == appealDog {
+		return !f.appealActive() || f.Marks["cleared:"+id] > 0
+	}
 	if id == coveRaider {
 		return f.Marks[coveSignal] != signalFighting || f.Marks[coveStage] != 1
 	}

@@ -220,6 +220,12 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.51 shoal_redress | Level 16 after .50, trial only | Pursue the case your evidence supports or defeat the collector for both proofs. Fund the tenants’ night skiff or give the stamp bench to the crew. | 269 XP, 18 gold |
 | Z03.52 shoal_basket | Level 18 after .41, trial only | Read both floats with one angler. Manage line tension, then deliver the pair to the smoker or button maker. | 280 XP, 12 gold, 10 Fishing practice and a pike or river pearl |
 
+### Dry Court · Optional group challenge
+
+| Assignment | Requirement | Objective | Reward |
+| --- | --- | --- | --- |
+| Z03.53 salt_appeal | Level 11 after .06 | Ring the appeal bell, interrupt Lusk and evade Brassjaw. Take Ada’s writ from the bench. Return to the bell to stand down if needed. | 0 XP, 0 gold and fitted boots |
+
 ### Coal Orchard · Tip Yard and the leat
 
 | Assignment | Requirement | Objective | Reward |

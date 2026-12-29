@@ -21,6 +21,8 @@
     {"id":"toll_pier_dive_furnace","workbench_after":"salt_type","workbench_kind":"forge","kind":"toll","prop":"Anvil","name":"Die furnace","x":7,"z":751,"wild":true,"delta":false},
     {"id":"toll_pier_dive_die","kind":"toll","prop":"Planks","name":"Counterfeit press","x":43,"z":718,"wild":true,"delta":false},
     {"id":"toll_pier_dive_slate","kind":"toll","prop":"Planks","name":"Names of the paid","x":-25,"z":744,"wild":true,"delta":false},
+    {"id":"toll_pier_dive_clapper","kind":"toll","prop":"Planks","name":"Appeal bell","x":-34,"z":744,"wild":true,"delta":false},
+    {"id":"toll_pier_dive_bench","kind":"toll","prop":"Planks","name":"Cobbler’s bench","x":-50,"z":744,"wild":true,"delta":false},
     {"id":"toll_pier_dive_cable","kind":"toll","prop":"Planks","name":"West cage winch","x":-50,"z":772,"wild":true,"delta":false},
     {"id":"toll_pier_dive_lamp","kind":"toll","prop":"Planks","name":"Witness lamp","x":50,"z":775,"wild":true,"delta":false},
     {"id":"toll_pier_dive_desk","kind":"toll","prop":"Planks","name":"Public copying desk","x":-7,"z":797,"wild":true,"delta":false},
@@ -29,6 +31,10 @@
     {"id":"toll_pier_dive_deep","kind":"toll","prop":"Planks","name":"Lower air pump","x":7,"z":792,"wild":true,"delta":false}
   ],
   "patrols":[
+    {"id":"dive_factor","kind":"goblin","name":"Writ keeper Lusk","x":-50,"z":742,"to_x":-49,"to_z":743,"level":11,"group":"dive_collectors","assistRange":11,"livery":"aa5533","bonusHP":286,
+     "opener":{"name":"Red ink","warning":"Interrupt Lusk or spread out. Stacked targets lose mana.","cue":"bolt","reach":7,"windup":2.6,"radius":3.1,"impact":8,"crowdPower":4,"crowdDrain":32,"recovery":1.5}},
+    {"id":"dive_lurcher","kind":"wolf","name":"Brassjaw","x":-50,"z":746,"to_x":-51,"to_z":745,"level":11,"group":"dive_collectors","assistRange":11,"livery":"bf813d","bonusHP":422,
+     "opener":{"name":"Ankle bite","warning":"Dodge or guard the bite to prevent bleeding.","reach":6,"windup":1.8,"radius":2.8,"impact":7,"woundOnHit":true,"recovery":1.4}},
     {"id":"dive_bailiff","kind":"goblin","name":"Seal cutter","x":40,"z":718,"to_x":46,"to_z":718,"level":10,"livery":"daa972","bonusHP":245,"aimInside":0.65,
      "opener":{"name":"Flying type","warning":"The cutter aims ahead. Step sideways or interrupt the throw.","cue":"bolt","reach":7,"windup":2.4,"radius":2.5,"impact":8,"recovery":1.8}},
     {"id":"dive_watch","kind":"wolf","name":"Cage hound","x":-51,"z":774,"to_x":-50,"to_z":768,"level":11,"livery":"6f9f95","bonusHP":230,
@@ -41,6 +47,24 @@
     {"id":"dive_notary","kind":"goblin","name":"Deputy of seals","x":34,"z":796,"to_x":38,"to_z":796,"level":12,"livery":"bb664a","bonusHP":304,
      "trap":{"counterOnBrace":true,"braceBelow":55,"bracePercent":40,"opener":{"name":"Molten seal","warning":"Leave the wax. A hit brings the second stamp early.","windup":2.35,"radius":3,"impact":7,"recovery":1.8},"followUp":{"name":"Red impression","warning":"Interrupt the stamp or dodge to avoid a wound.","windup":2.3,"radius":3.15,"impact":8,"woundOnHit":true}}}
   ],
+  "appeal":{
+    "slot":"feet",
+    "quest":{"id":"salt_appeal","level":11,"npc":"salt_jessa","icon":"armor","name":"A cobbler’s right of appeal","xp":0,"gold":0,"quality":2,
+     "keepsake":{"name":"Brassheel boots","icon":"armor","affixes":["Fox","Heron"],"haste":"Fox"},
+     "description":"Jessa • Ada turned up this morning with one boot. The other’s still on her bench. Lusk seized the lot for a debt she paid last winter. Ring the appeal bell and he has to bring the writ. Take friends. He’ll bring his dog.",
+     "returnNote":"Bring Ada’s writ east to Jessa at the Dry Court.",
+     "readyLine":"There’s the payment, right under his thumbprint. I’ll strike the debt. Ada’s offered to make a pair for one of you. Who wants a fitting?",
+     "benefit":"Optional group fight · two linked foes. Ada fits one pair of boots for a party member."},
+    "offer":"Walk west from Jessa past the slate. Ring the appeal bell only if ready for two foes.",
+    "warning":"Lusk and Brassjaw answer together at the bench west of here. Spread out, interrupt Lusk and dodge the dog’s bite. Retreat east to the Dry Court to break pursuit.",
+    "ring":"Ring for Lusk · group fight",
+    "wait":"Leave the bell still",
+    "dismiss":"Call off the appeal",
+    "attack":"West to the bench. Interrupt Lusk, dodge Brassjaw. Return to the bell to stand down.",
+    "retrieve":"Take Ada’s writ from the cobbler’s bench at the west end of Ink Crossing.",
+    "clue":"Lusk’s writ lies under a half-soled boot. The ink’s still wet.",
+    "take":"Pull the writ free"
+  },
   "cradle":{
     "quest":{"id":"salt_cradle","name":"One good length of wire","level":11,"npc":"salt_jessa","icon":"bag","xp":75,"gold":8,
       "description":"Jessa • My brother used to ride a basket from the court pump to the dispatch coffer. When the cable broke, he took his crew home without a copper. We found a good length of wire under the pearl grate. Sell it for their back pay or put the basket back to work. I promised him I’d let the crew decide. They’re split right down the middle.",

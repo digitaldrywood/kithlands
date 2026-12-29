@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z03.53 · A cobbler’s right of appeal
+
+After salt_oath, Jessa offers an optional fight for Ada’s writ. Lusk and Brassjaw wait for a deliberate bell pull. Retreat east and call off the fight without losing a kill. The fitted boots offer haste or ward. There is no separate quest XP or gold bonus. An earned level 11 trio finished in 51.8 scripted seconds with active commands and 78.3 with companion support. An earned solo won in 131.1 at 27% low health. A separate, unprepared trio wiped, released and returned. Tested legacy saves, partial credit, withdrawal, both rewards across 38 legal class paths and [the bell and linked fight](proofs/expedition-appeal-jKxvJVnG/appeal.webp) in Chromium. There are now 421 briefs, one new integrated assignment in this packet and zero independent human completions recorded for it.
+
 ## December 29 · Put the party to work in the Ash Nursery
 
 H02.03 lets Rook recover the iron collars without changing the 22 XP reward. The unbraced release took 18.3 simulated seconds. Clamps took 45.5, two ordered companions 19.2. The latter two paid one ore. The party route also worked with Mira leading. Reload clears positions, so issue those orders again. Checked [the two routes](proofs/expedition-collars-uKt8JZNM/collars.webp) in Chromium and exercised the full bag, reload and four solo class paths.

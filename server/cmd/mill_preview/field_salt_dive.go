@@ -34,6 +34,7 @@ func (b courtBundle) action(gold int) string {
 }
 
 type saltDive struct {
+	Appeal saltAppeal
 	Larder struct {
 		Offer, Receipt, Lesson, Trade string
 		Salvage                       courtBundle
@@ -95,6 +96,9 @@ func (f *fieldSession) initSaltDive(dir string) error {
 
 func (f *fieldSession) checkSaltDive() error {
 	d := &f.secondToll.dive
+	if err := f.checkAppeal(); err != nil {
+		return err
+	}
 	if err := f.checkCradle(); err != nil {
 		return err
 	}
@@ -219,7 +223,7 @@ func (f *fieldSession) diveBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return f.cradleBook(book)
+	return f.appealBook(f.cradleBook(book))
 }
 
 func (f *fieldSession) currentDive() (*diveJob, int, diveStep) {
@@ -238,7 +242,7 @@ func (f *fieldSession) currentDive() (*diveJob, int, diveStep) {
 }
 
 func (f *fieldSession) diveKill(id string) {
-	if !strings.HasPrefix(id, "dive_") {
+	if !strings.HasPrefix(id, "dive_") || f.appealKill(id) {
 		return
 	}
 	if f.done(diveFinal) && f.Marks[diveRuling] == 1 {
@@ -302,7 +306,7 @@ func (f *fieldSession) diveCard(site fieldSite, c *councilCard, add func(string,
 		}
 		return f.provisionCard(site, d.Larder.Offer, c, add)
 	}
-	if f.cradleCard(site.ID, c, add) {
+	if f.appealCard(site.ID, c, add) || f.cradleCard(site.ID, c, add) {
 		return c
 	}
 	if f.done(diveFinal) {
@@ -380,6 +384,10 @@ func (f *fieldSession) diveReply(site, verb string) {
 	f.detourHost = ""
 	if site == courtLarder {
 		f.buyProvisions(site, verb)
+		return
+	}
+	if strings.HasPrefix(verb, "appeal:") {
+		f.appealReply(site, verb)
 		return
 	}
 	if strings.HasPrefix(verb, "cradle:") {
