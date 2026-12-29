@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · From a disputed bill to the lightship
+
+TestContinuousIslands now carries the stamp or ink evidence, the matching cargo repair and the shore brake through the final signal. From the earned Mint saves, solo reached 20 in 1,143.2 simulated seconds with ten kills and a 46% health low. The trio fought through the eastern route and Captain Haul in 1,104 seconds, thirteen kills and a 70% low. Neither wiped. The earlier timed pitch and walking routes passed separately in 1,196.0s and 1,141.6s. The trio used no healing from rests. Human pacing remains unmeasured.
+
 ## December 29 · Work the rescue chair from shore
 
 The second crossing can now be made on foot or by reading the waves and pulling the chair over the bar and up to the landing. TestChairRecovery and TestEarnedChair verified stale replies, a solo jam, returning to the walking route, a companion catch, payment and the yew craft. Solo took 73.1s with a jam, trio 66.0s with a catch. Inspected the two browser controls in expedition-chair-sWhDJanH.

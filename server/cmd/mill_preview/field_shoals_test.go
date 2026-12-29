@@ -48,9 +48,9 @@ func pilotShoalCrew(p *pilgrimage, dir string, side int, leads map[string]int, y
 }
 
 func pilotShoalRoute(p *pilgrimage, dir string, side int, leads map[string]int, yew, until string) {
-	pilotShoalPassage(p, dir, side, leads, yew, until, nil)
+	pilotShoalPassage(p, dir, side, leads, yew, until, false, nil)
 }
-func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int, yew, until string, afterChain func()) {
+func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int, yew, until string, packet bool, afterChain func()) {
 	c := p.campaign
 	d := c.f.secondToll.shoals
 	if len(d.Jobs) == 0 {
@@ -120,6 +120,18 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 				pierChoice(c, s.Site, fmt.Sprintf(":%d:%d:%d", n, k, c.f.Marks[shoalClicks]+c.f.Marks[shoalSignal]))
 			}
 			switch {
+			case packet && i == 7 && n == 2:
+				press(1)
+			case packet && i == 7 && n == 3:
+				for _, pull := range []string{":chair:1:6:0", ":chair:1:3:1", ":chair:2:6:1", ":chair:2:4:0", ":chair:2:2:0"} {
+					pierChoice(c, s.Site, pull)
+				}
+			case packet && i == 0 && n == 0:
+				press(side)
+			case packet && i == 6 && n == 0:
+				press(1)
+			case packet && i == 6:
+				press(s.Correct)
 			case i == 2 && n == 1:
 				if !p.continuous {
 					for _, k := range []int{1, 1, 1} {

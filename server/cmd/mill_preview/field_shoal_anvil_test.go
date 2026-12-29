@@ -14,8 +14,13 @@ func TestContinuousIslands(t *testing.T) {
 	}
 	dir := trialBandDir(t)
 	for side, name := range []string{"solo", "trio"} {
-		for _, recipe := range []string{"bind_weirguard_off_hand", "none", "oreblade"} {
-			t.Run(name+"-"+recipe, func(t *testing.T) {
+		for _, route := range []string{"bind_weirguard_off_hand", "none", "oreblade", "packet"} {
+			packet := route == "packet"
+			recipe := route
+			if packet {
+				recipe = "none"
+			}
+			t.Run(name+"-"+route, func(t *testing.T) {
 				p, hold := reservePilot(t, filepath.Join(root, name+"183.json"), dir)
 				p.continuous = true
 				auditCap(p, "shoal_light")
@@ -25,11 +30,14 @@ func TestContinuousIslands(t *testing.T) {
 				}
 				start, xp := f.Elapsed, f.Progress.XP
 				var uid string
-				pilotShoalPassage(p, dir, side, nil, "", "", func() {
+				pilotShoalPassage(p, dir, side, nil, "", "", packet, func() {
 					if recipe != "none" {
 						uid = pilotKiteForge(p, dir, recipe)
 					}
 				})
+				if packet && (f.Marks[shoalPatch] != side+1 || f.Marks[warrantRoute] != side+1) {
+					p.fail("lost packet or warrant choice")
+				}
 				pilotLightship(p, dir, side)
 				if f != p.f || p.v.Level != 20 || p.wipes != 0 || !f.done(diveFinal) || !f.done("shoal_tiller") {
 					p.fail("incomplete continuous voyage")
@@ -42,7 +50,7 @@ func TestContinuousIslands(t *testing.T) {
 					t.Logf("On the road %s worn %.1fs", recipe, w.worn)
 				}
 				reserveGear(p, hold)
-				t.Logf("Continuous %s %s %.1fs earned=%d combat=%.1fs encounters=%d kills=%d low=%d%% downs=%d wipes=%d rests=%d HP restored=%d", name, recipe, f.Elapsed-start, f.Progress.XP-xp, float64(p.combat)*fieldPulse.Seconds(), p.encounters, p.kills, p.low, p.downs, p.wipes, p.budget.rests, p.budget.hp)
+				t.Logf("Continuous %s %s %.1fs earned=%d combat=%.1fs encounters=%d kills=%d low=%d%% downs=%d wipes=%d rests=%d HP restored=%d", name, route, f.Elapsed-start, f.Progress.XP-xp, float64(p.combat)*fieldPulse.Seconds(), p.encounters, p.kills, p.low, p.downs, p.wipes, p.budget.rests, p.budget.hp)
 				p.continuous = false
 				trialCheckpoint(p, dir)
 			})
