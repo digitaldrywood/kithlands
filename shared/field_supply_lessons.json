@@ -73,5 +73,34 @@
       "benefit": "Learn Watchman’s pie · Five chances to recover extra health between fights.",
       "coda": "Elin wraps a slice of pie in the duty roster and takes it out to the bridge."
     }
+  },
+  {
+    "recipe": "honey_wrap",
+    "vendor": "market",
+    "prior": "weavers_wrap",
+    "unlock": "quickstrip",
+    "training": "Reach First Aid 25 by winding flax bandages at the Camp workbench. Bram sells flax.",
+    "gather": "apiary",
+    "harvest": "Collect Suncomb honey from the Honeycomb at Honeyhill, north of Tess.",
+    "missing": "Buy one flax from Bram’s Provisions or grow flax in a garden bed.",
+    "use": "When hurt, use the Honey dressing from Bags. Stay still and avoid damage for 6 seconds.",
+    "quest": {
+      "id": "short_stop",
+      "name": "Before the next horn",
+      "npc": "farmer",
+      "level": 11,
+      "icon": "robe",
+      "partyGuide": "Solo · First Aid 25",
+      "description": "Tess • My boy runs letters out to the ford now. The cart stops for him at the bridge, but the driver gives him three seconds between horns. He says that’s long enough to wind a honey dressing. I think he’s been counting awful slow. Make one and try it next time you get knocked about.",
+      "objective": "Make a Honey dressing with one flax and one Suncomb honey at the Camp workbench.",
+      "to": "bench",
+      "goal": 2,
+      "gold": 0,
+      "xp": 0,
+      "readyLine": "Six seconds! I knew it. I’ll send him with a shorter strip. See how I fold the end over a sage leaf? He can grab that little tab even with his gloves on. Get the flax and sage from Bram and you can make your own.",
+      "returnNote": "Tell Tess how long the Honey dressing took.",
+      "benefit": "Learn Courier’s quickstrip. Recover 28% health in 3 seconds. All bandages share a minute’s cooldown.",
+      "coda": "Tess tucks a roll into the side pocket of her boy’s mailbag."
+    }
   }
 ]

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · A shorter dressing for a short stop
+
+Tess teaches a three-second dressing after a field demonstration at level 11 and First Aid 25. In the earned solo replay after consecutive pulls, the quickstrip healed 79 to 111 of 113 HP in three seconds. Ordinary flax reached 101 at three seconds and 113 at six. Both consume the same cooldown. Checked [the order and recipe](proofs/expedition-quickstrip-INSZZ3uS/quickstrip.webp) in Chromium. The comparison used a scripted save.
+
 ## December 29 · Follow the bell thief through Bellrush Basin
 
 Z02.19 now asks the player to guide the wolf from behind on two legs of the route. A player who stops or cuts in front earns no progress. Return the flare at the blind to hunt for the cache instead. Both solo and trio scripts followed the moving marker in 12.6 seconds, with a save and reload at the turn. The separate hunt remains available. Checked [the choice and the east turn](proofs/expedition-flare-2cRlIjkP/flare.webp) in Chromium and shortened the prompt so the choice fits.

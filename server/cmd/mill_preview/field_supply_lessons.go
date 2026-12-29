@@ -10,6 +10,7 @@ import (
 )
 
 type supplyLesson struct {
+	Gather, Harvest                        string
 	Prior, Unlock                          string
 	Quest                                  questDef
 	Recipe, Vendor, Training, Missing, Use string
@@ -28,7 +29,7 @@ func (f *fieldSession) initSupplyLessons(dir string) error {
 	for i := range f.supplyLessons {
 		l := &f.supplyLessons[i]
 		q := l.Quest
-		if q.ID == "" || seen[q.ID] || q.Name == "" || q.Goal != 2 || q.Level < 1 || q.Level > len(f.rules.Levels) || q.Campaign || q.XP <= 0 || q.Gold < 0 || q.ReturnNote == "" || q.Description == "" || q.Objective == "" || f.place(q.NPC).Kind != "npc" || f.place(l.Vendor).Kind != "merchant" || l.Training == "" || l.Missing == "" || l.Use == "" {
+		if q.ID == "" || seen[q.ID] || q.Name == "" || q.Goal != 2 || q.Level < 1 || q.Level > len(f.rules.Levels) || q.Campaign || q.XP < 0 || q.XP == 0 && l.Unlock == "" || q.Gold < 0 || q.ReturnNote == "" || q.Description == "" || q.Objective == "" || f.place(q.NPC).Kind != "npc" || f.place(l.Vendor).Kind != "merchant" || l.Training == "" || l.Missing == "" || l.Use == "" {
 			return fmt.Errorf("invalid supply lesson %q", q.ID)
 		}
 		seen[q.ID] = true
@@ -40,7 +41,14 @@ func (f *fieldSession) initSupplyLessons(dir string) error {
 		if _, ok := f.school.Secondary[r.Profession]; !ok || f.place(q.To).Kind != r.Station || f.rules.Supplies[r.Output].Seconds <= 0 {
 			return fmt.Errorf("invalid supply lesson recipe %q", l.Recipe)
 		}
+		source := f.economy.Nodes[l.Gather].Item
+		if l.Gather != "" && (l.Harvest == "" || f.place(l.Gather).Kind != "gather" || r.Needs[source] <= 0) {
+			return fmt.Errorf("invalid supply lesson source for %q", q.ID)
+		}
 		for key := range r.Needs {
+			if key == source {
+				continue
+			}
 			if _, sold := f.ask(f.economy.Exchange.Markets[l.Vendor], key); !sold {
 				return fmt.Errorf("missing %q at supply lesson vendor %q", key, l.Vendor)
 			}
@@ -53,14 +61,17 @@ func (f *fieldSession) initSupplyLessons(dir string) error {
 				return fmt.Errorf("missing supply discovery %q", q.ID)
 			}
 			u := &f.economy.Recipes[j]
-			food := f.material(u.Output)
+			supply := f.material(u.Output)
+			prior := f.rules.Supplies[r.Output]
 			rule := f.rules.Supplies[u.Output]
 			effect := f.economy.Effects[rule.Buff]
-			if u.teacher != nil || u.pattern != nil || u.Profession != r.Profession || u.Station != r.Station || u.Level != r.Level || food.Use != "Eat" || rule.Seconds <= 0 || effect.Duration <= 0 || effect.Pulses < 1 || effect.RecoveryPercent < 1 || effect.Pulses*effect.RecoveryPercent > 10 {
-				return fmt.Errorf("invalid recovery meal %q", u.ID)
+			aid := supply.Use == "Bandage" && f.material(r.Output).Use == supply.Use && rule.Cooldown == prior.Cooldown && rule.Seconds < prior.Seconds && rule.Percent > 0 && rule.Percent < prior.Percent
+			meal := supply.Use == "Eat" && effect.Duration > 0 && effect.Pulses > 0 && effect.RecoveryPercent > 0 && effect.Pulses*effect.RecoveryPercent <= 10
+			if u.teacher != nil || u.pattern != nil || u.Profession != r.Profession || u.Station != r.Station || u.Level != r.Level || rule.Seconds <= 0 || !meal && !aid {
+				return fmt.Errorf("invalid recovery supply %q", u.ID)
 			}
 			u.teacher = l
-			u.Icon = food.Icon
+			u.Icon = supply.Icon
 			u.Source = strings.Join(steps, " · ")
 		}
 	}
@@ -112,6 +123,7 @@ func (f *fieldSession) appendSupplyLessons(book []questDef) []questDef {
 				continue
 			}
 		}
+		source := f.economy.Nodes[l.Gather].Item
 		switch {
 		case f.done(q.ID) || f.Marks[q.Event] >= q.Goal:
 			q.To, q.Objective = q.NPC, q.ReturnNote
@@ -119,6 +131,8 @@ func (f *fieldSession) appendSupplyLessons(book []questDef) []questDef {
 			q.To, q.Objective = "", l.Use
 		case f.secondarySkill(r.Profession) < secondaryRequirement(r.Level):
 			q.To, q.Objective = l.Vendor, l.Training
+		case l.Gather != "" && f.count(source) < r.Needs[source]:
+			q.To, q.Objective = l.Gather, l.Harvest
 		case !f.stocked(*r):
 			q.To, q.Objective = l.Vendor, l.Missing
 		default:

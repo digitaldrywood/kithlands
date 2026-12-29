@@ -237,3 +237,94 @@ func TestWatchMealLimits(t *testing.T) {
 		t.Fatal("meal stacking")
 	}
 }
+
+func TestQuickstrip(t *testing.T) {
+	f := marchingTrio(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[10] - f.Progress.XP)
+	f.rest(&f.Progress)
+	hero := f.Lineup[0]
+	const id = "quickstrip"
+	index := slices.IndexFunc(f.economy.Recipes, func(r fieldRecipe) bool { return r.ID == id })
+	if index < 0 || f.economy.Recipes[index].teacher == nil {
+		t.Fatal("missing teacher")
+	}
+	r := f.economy.Recipes[index]
+	q := r.teacher.forHero(hero)
+	lookup := func() questDef {
+		for _, row := range f.appendSupplyLessons(nil) {
+			if row.ID == q.ID {
+				return row
+			}
+		}
+		return questDef{}
+	}
+	skill := func(n int) {
+		f.Studies[hero] = heroStudy{Training: map[string]tradeTraining{"First Aid": {Skill: n, Cap: 75}}}
+	}
+	skill(25)
+	if lookup().ID != "" {
+		t.Fatal("missing prerequisite")
+	}
+	f.questItem("done:weavers_wrap_"+hero, 1)
+	skill(24)
+	if lookup().ID != "" {
+		t.Fatal("untrained offer")
+	}
+	skill(25)
+	f.setCount("honey", 0)
+	f.setCount("flax", 0)
+	if lookup().To != "apiary" {
+		t.Fatal("honey source", lookup().To)
+	}
+	f.give("honey", 1)
+	if lookup().To != "market" || lookup().lessonIngredient != "flax" {
+		t.Fatal("flax source")
+	}
+	f.give("flax", 1)
+	f.give("sage", 1)
+	if lookup().To != "bench" || f.knowsPattern(r) {
+		t.Fatal("missing bench or skipped lesson")
+	}
+	f.questItem("accepted:"+q.ID, 1)
+	f.warp(f.place("bench").point)
+	f.commerce("make:honey_wrap")
+	if f.progress(q) != 1 {
+		t.Fatal("dressing credit")
+	}
+	f.Progress.HP[0] = f.member(f.Progress, 0).MaxHP / 2
+	f.startSupply("honey_wrap")
+	f.applyHit(&f.Foes[0], 0, 4, false, "", 0)
+	if f.supply.Cast != "" || f.progress(q) != 1 || lookup().To != "apiary" || f.knowsPattern(r) {
+		t.Fatal("interrupted dressing")
+	}
+	f.questItem("done:"+q.ID, 1)
+	f.give(id, 1)
+	f.give("bandage", 1)
+	f.startSupply(id)
+	if f.count(id) != 1 || f.supply.Cast != "" {
+		t.Fatal("cooldown bypass")
+	}
+	f.Cooldowns["bandage:"+hero] = 0
+	f.startSupply(id)
+	if f.supply.Duration != 3 {
+		t.Fatal("duration", f.supply)
+	}
+	f.advanceSupply(1)
+	f = reloadOrders(t, f)
+	if f.supply.id != id || f.supply.Remaining != 2 {
+		t.Fatal("lost cast")
+	}
+	f.applyHit(&f.Foes[0], 0, 4, false, "", 0)
+	if f.supply.Cast != "" || f.count(id) != 0 || f.bandageSeconds(hero) <= 0 {
+		t.Fatal("damaged through hit")
+	}
+	f.startSupply("bandage")
+	if f.supply.Cast != "" {
+		t.Fatal("flax bypass")
+	}
+	f.Leader = 1
+	if f.knowsPattern(r) {
+		t.Fatal("shared pattern")
+	}
+}
