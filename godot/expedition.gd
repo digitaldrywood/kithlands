@@ -1852,6 +1852,10 @@ func receive(data: Dictionary) -> void:
 			helping or (casting and data.cast != "" and gather == "")
 		)
 	var homeland: bool = region.prologues.has(data.get("sky", {}).get("place", ""))
+	if arriving and data.combat and OS.has_feature("macos"):
+		preload("res://cast_impact.gd").PAINT.get_rid()
+		preload("res://support_bloom.gd").PAINT.get_rid()
+		Feedback.SHOT.get_rid()
 	feedback.warm_combat(
 		weather.sky, actors, climate.active == "fenn",
 		not homeland or not contract.is_empty(), not _snow_zone().is_empty(), nearby, data

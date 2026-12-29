@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Mac · Prepare impact effects on combat resume
+
+A Mac resuming mid-fight now prepares three effect materials while the arrival screen is up. Headless Ropewalk first-contact script time fell from 8.2–11.1 ms to 3.6–4.3 ms and Sound from 8.1 to 3.5 ms, at about 9 ms extra on arrival. No steady cadence change measured. Flight, combat text and field audio checks passed. Rendered Metal timing remains unverified.
+
 ## December 29 · Linn · Choose an off-hand suited to your build
 
 Tor’s off-hand stayed equipped for 15–19 encounters. Linn now offers a choice of armor, power or mana regeneration when upgrading that reward. Existing terms are preserved, and bulk turn-in leaves the choice for the player. The level 5 items require wearer level 3. Three automated solo continuations reached 10 without deaths. Brin needed a Sootscar hunt after Rime. All three reward choices, invalid and duplicate replies, and career checks passed. See docs/proofs/expedition-linn-cfkiVhqw/linn.webp for the offer and selected mana option.
