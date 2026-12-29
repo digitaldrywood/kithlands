@@ -439,6 +439,8 @@ As Rook, look for **Ash’s shell tray** under the little red flag at Coal Shrin
 | Oren | Sapling pool | Lure the mudfish out one at a time. [Free the shoot](docs/proofs/expedition-shoot-8gnWz7IE/lift.webp) and follow the trail back to Nel. |
 | Sol | Saltwind Stair | Take the offerings to [the basin](docs/proofs/expedition-rack-0EOwIFOp/basin.webp). Lower them separately or use the rack and compare the ribbons. |
 
+In Kingfisher Weir, [the Ferry Winch](docs/proofs/expedition-winch-focus-8Mq5TdVR/winch-focus.webp) is optional. If you’re looking for the millstone during The First Watch, step outside to get your quest arrow back. Finish the winch to learn Breadboat curing.
+
 Loading a hero who was already fighting holds the battle at the saved instant. Click **Resume battle** or move when ready. Enemy attacks keep their remaining time. A fresh encounter during play still starts immediately.
 
 Return to your homeland from camp after the first three local jobs. Follow the invitation in the journal for assignments at levels 4, 5 and 6. Rook directs a branch flue to the baths or night market. Mira guides bees by arch or rooftop. Brin settles how apprentices vote. Kest tests a freight tariff. At level 9 after the parcel run, ask Finch about Siv’s egg trade. Check the freight desk before you leave for the markets. The hen keepers trade honey for apples and the night porters trade coppercap for sage. You can keep one partner for daily trades. Fenn conducts a performance. At level 9, meet Lio and hear the other side of the inscription. Stand at a shutter to signal the boat. A westward current moves it one lane left after the signal. If you run aground, try the same crossing again. Vara decides how to present a witness’s account. At level 9, ask Sela why someone sold tickets for the free bench. Check the torn edges against both samples at the frost frame. Reopen the file at Vey’s desk before naming a suspect. Oren moves a grove through occupied houses. At level 9, meet Wrenroot by the sluice. Step behind the mudfish to steer them away from you. If a school gets stuck, return to the sluice to recall it. The other broods stay safe. Sol negotiates a seat at the veterans’ table. Come back after the decision to see what changed.
@@ -479,7 +481,7 @@ To build another lesson, compare the quest definitions in shared/field_class_les
 
 ## Your first upgrades
 
-For eligible level 10 and higher quests with a choice of gear, select **Fit** beside a party member’s name before picking the reward. Compare the stats, choose a version, then complete the quest. **Inspect gear** opens that hero’s character sheet so you can equip the item without switching leaders. Closing the offer before confirmation spends nothing.
+On eligible gear quests from level 10, check the slot and item level under each hero’s **Fit** button. Pick a hero to compare the offers against their gear, then select a reward and complete the quest. Choose [**Equip** on the receipt](docs/proofs/expedition-fitted-bTQjXZSv/fitted.webp) to put it on that hero without switching leaders. **Inspect gear** opens their character sheet. Closing the offer before confirmation spends nothing.
 
 Finish a homeland story to earn an uncommon heirloom suited to that hero. Older saves keep their original heirlooms. Ordinary enemies roll once for the whole party. At enemy levels 1–3, common gear drops 1.35% of the time and uncommon gear drops 0.15% of the time. A separate roll gives a 1% chance of a potion. A sparkling body can hold just coins.
 
