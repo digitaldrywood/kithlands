@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Cold Coil · a retreating shot in the private trial
+
+A rushed robber can back away while aiming Parting shot. [Pressing 5 to Daze](proofs/expedition-parting-4MdmUVEt/coil.webp) stopped the shot on the earned trio in a headless browser. The level 18 encounter comparison reached 47% minimum health standing still, 89% dodging and 100% saving the interrupt. The solo route still had a timed way past the patrol. Listening Ground continuations took 352.1 simulated seconds solo and 310.7 with the trio. TestCoilRetreat, TestSounding, TestSoundingBurst, TestSoundingPost, TestAshCistern, TestKilnChoir and TestHoistOrders passed together.
+
 ## December 29 · Coal Orchard · Z04.29–30 · private levels 16–17
 
 [First call tomorrow and A seat over the cut](proofs/expedition-cradle-isXW9yyM/shift.webp) follow Neve’s promise to the crew left without water. Choose one rope crossing, test it with ballast and return to Nol. Staged level 16 parties cleared both choices. The earned saves were already at level 20. Solo took 218.2 simulated seconds, three fights and 77% minimum HP. The trio took 188.1 seconds, one fight and 98% minimum HP. Both routes paid 905 quest XP and 42 gold. TestCoalRelief and TestEarnedCoalRelief covered reload, retries and return crossings. Verified both active cradles, the call board and the pilot reel in a headless browser. Production stays at 15.

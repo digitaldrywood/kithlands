@@ -960,6 +960,9 @@ func (f *fieldSession) currentPatrol(i int) patrol {
 	if p.ID == pressHound && f.Foes[i].Cast == f.secondToll.sound.Press.Charge.Name {
 		p.Opener = &f.secondToll.sound.Press.Charge
 	}
+	if p.ID == sowWire && f.Foes[i].Cast == f.secondToll.coal.Sounding.Sling.Name {
+		p.Opener = &f.secondToll.coal.Sounding.Sling
+	}
 	if p.Opener != nil && p.Opener.MusterVolley != "" && f.Foes[i].Muster != "" {
 		open := *p.Opener
 		open.Warning, open.FollowOnBlock = open.MusterVolley, true

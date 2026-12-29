@@ -1238,6 +1238,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	}
 	heavy := e.Remaining > 0
 	if heavy {
+		if e.ID == sowWire && p.Opener != nil && e.Cast == f.secondToll.coal.Sounding.Sling.Name {
+			f.retreatFromCoil(e, p, spec.Speed*dt)
+		}
 		if f.thorns(e) && f.impactCount(point{e.AOEX, e.AOEZ}, e.Radius) == 0 {
 			e.endWindup()
 			e.Status = "Attacking"
@@ -1457,6 +1460,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		return
 	} else {
+		if e.ID == sowWire && f.slingShot(e, pos) {
+			return
+		}
 		e.Timer -= dt
 		if e.Hits == 0 && e.Timer > 0 && (strings.HasPrefix(e.ID, "load_") || f.delayedMusterPatrol(e)) {
 			e.Status = "Aiming"

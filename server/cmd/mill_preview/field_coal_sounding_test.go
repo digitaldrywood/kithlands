@@ -239,3 +239,106 @@ func TestSoundingPost(t *testing.T) {
 		t.Fatal("strike failed")
 	}
 }
+
+func TestCoilRetreat(t *testing.T) {
+	dir := trialBandDir(t)
+	g := testGame(t)
+	f, err := g.newField(dir, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.openSchool()
+	f.awardXP(f.rules.Levels[17] - f.Progress.XP)
+	f.rest(&f.Progress)
+	i, e := f.liveFoe(sowWire)
+	if e == nil {
+		t.Fatal("missing coil robber")
+	}
+	p := f.currentPatrol(i)
+	s := f.secondToll.coal.Sounding.Sling
+	at := e.add(point{Z: -2})
+	f.warp(at)
+	f.advanceFoe(i, .1)
+	if e.Cast != p.Opener.Name {
+		t.Fatal("missing copper snare")
+	}
+	f.resolveCast("interrupt", e)
+	e.Stun = 0
+	path := filepath.Join(t.TempDir(), "coil.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	for _, response := range []string{"slow", "bind", "taunt", "daze", "dodge", "hit", "retreat", "handoff"} {
+		t.Run(response, func(t *testing.T) {
+			f, err := g.newField(dir, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			e := &f.Foes[i]
+			if response != "slow" {
+				e.HP = e.MaxHP / 2
+			}
+			if response == "bind" {
+				e.Bind = 1
+			}
+			if response == "taunt" {
+				f.resolveCast("guard", e)
+			}
+			f.advanceFoe(i, .1)
+			switch response {
+			case "slow", "bind", "taunt":
+				if liveBlast(e) {
+					t.Fatal("unexpected retreat", e.Cast)
+				}
+				return
+			}
+			start := e.point
+			if e.Cast != s.Name || f.frame(false).Enemies[i].CastWarning == "" {
+				t.Fatal("missing shot", e.Cast)
+			}
+			f.advanceFoe(i, .2)
+			if e.dist(at) <= start.dist(at) || !f.mesh.clear(start, e.point) {
+				t.Fatal("no retreat", start, e.point)
+			}
+			if response == "daze" {
+				f.resolveCast("interrupt", e)
+				f.advanceFoe(i, .1)
+				if liveBlast(e) {
+					t.Fatal("shot repeated")
+				}
+				return
+			}
+			if response == "retreat" {
+				f.warp(at.add(point{Z: -pursuitRange}))
+				f.advanceFoe(i, .1)
+				if e.Hits != 0 || e.Chasing || liveBlast(e) || e.HP != e.MaxHP {
+					t.Fatal("failed reset")
+				}
+				return
+			}
+			if response == "handoff" {
+				f.warp(e.add(point{Z: -pursuitRange + .05}))
+				here := e.point
+				f.advanceFoe(i, .1)
+				f.advanceFoe(i, .1)
+				if !e.Chasing || e.point != here {
+					t.Fatal("retreat exceeded pursuit range")
+				}
+				return
+			}
+			if response == "dodge" {
+				f.warp(at.add(point{Z: -s.Radius - .2}))
+			}
+			before := f.Progress.HP[0]
+			for liveBlast(e) {
+				f.advanceFoe(i, combatStep)
+			}
+			if response == "dodge" && (before != f.Progress.HP[0] || e.Stun <= 0) || response == "hit" && before <= f.Progress.HP[0] {
+				t.Fatal("wrong shot outcome", before, f.Progress.HP[0], e.Stun)
+			}
+			if f.currentPatrol(i).Opener.Name != p.Opener.Name {
+				t.Fatal("stale shot")
+			}
+		})
+	}
+}

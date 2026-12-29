@@ -18,11 +18,14 @@ const (
 	sowActive = "sow:active"
 	sowShift  = "sow:shift"
 	sowCrack  = "sow:post"
+	sowWire   = "sow_wire"
 	sowBoss   = "ember_sow"
 	sowFinish = "coal_choir"
 )
 
 type coalSounding struct {
+	Sling                                                                     storyStrike
+	SlingBelow                                                                int
 	Slot                                                                      string
 	Jobs                                                                      []coalJob
 	Tone, Stock                                                               []string
@@ -65,6 +68,10 @@ func (f *fieldSession) checkSounding() error {
 	d := &f.secondToll.coal.Sounding
 	if len(d.Jobs) == 0 {
 		return nil
+	}
+	s := d.Sling
+	if d.SlingBelow <= 0 || d.SlingBelow >= 100 || s.Reach <= foeMeleeReach || s.Reach >= pursuitRange || s.Name == "" || s.Warning == "" || s.Impact < 0 || s.Windup <= 0 || s.Travel != 0 || s.Recovery <= 0 || s.Radius <= 0 || s.CrowdPower < 0 || s.CrowdPower > f.rules.Tempest.Overlap {
+		return fmt.Errorf("invalid coil sling")
 	}
 	for _, j := range d.Jobs {
 		if f.place(j.Quest.NPC).Kind != "npc" {
@@ -287,6 +294,32 @@ func (f *fieldSession) sowSpec(id string, s *foeSpec) {
 	}
 	if id == sowBoss {
 		s.Phases = f.secondToll.coal.Sounding.Phases
+	}
+}
+
+func (f *fieldSession) slingShot(e *foeState, pos point) bool {
+	d := &f.secondToll.coal.Sounding
+	s := d.Sling
+	if e.Hits != 2 || e.HP*100 > e.MaxHP*d.SlingBelow || e.Bind > 0 || f.tauntLeft(e) > 0 || e.dist(pos) > s.Reach || !f.mesh.clear(e.point, pos) {
+		return false
+	}
+	e.Hits++
+	f.markCast(e, s.Name, s.Windup, s.Radius, pos)
+	return true
+}
+
+func (f *fieldSession) retreatFromCoil(e *foeState, p patrol, step float64) {
+	if e.Bind > 0 || f.tauntLeft(e) > 0 {
+		return
+	}
+	mark := point{e.AOEX, e.AOEZ}
+	dist := e.dist(mark)
+	if dist <= 0 || dist >= p.Opener.Reach {
+		return
+	}
+	next := e.add(e.sub(mark).mul(min(step, p.Opener.Reach-dist) / dist))
+	if next.dist(f.anchor()) <= pursuitRange && !p.beyondLeash(next) && f.mesh.clear(e.point, next) && f.mesh.clear(next, mark) {
+		e.point = next
 	}
 }
 
