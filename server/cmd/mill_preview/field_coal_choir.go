@@ -33,6 +33,7 @@ type coalChoir struct {
 	Hood     choirHood
 	Lamps    lampRule
 	Filter   steamFilter
+	Rescue   choirRescueDef
 	Striker  struct {
 		Drain, Repair              int
 		Hammer, Pitch, Muted, Live string
@@ -187,6 +188,10 @@ func (f *fieldSession) checkChoir() error {
 	if len(f.rules.Levels) < 20 {
 		return nil
 	}
+	a := &d.Rescue
+	if len(a.Warning) != len(d.Phases) || slices.Contains(a.Warning, "") || slices.Contains([]string{a.Offer, a.Question, a.Plan, a.Launch, a.Cancel, a.Task, a.Retry, a.Failed, a.Help, a.Clear, a.Won}, "") || strings.Count(a.Help, "%s") != 1 {
+		return fmt.Errorf("invalid choir rescue")
+	}
 	r := &d.Striker
 	if len(d.Jobs[3].Steps) != 2 || len(d.Jobs[3].Steps[0].Choices) != 2 || r.Drain < 1 || r.Drain > fieldMaxMana || r.Repair <= d.Repair || r.Repair > 100 || r.Hammer == "" || r.Pitch == "" || r.Muted == "" || r.Live == "" || d.Phases[1].Levy.Aim != "mana" {
 		return fmt.Errorf("invalid glass striker")
@@ -321,7 +326,14 @@ func (f *fieldSession) choirStep(i, n int) riverStep {
 			s.Task += " " + fmt.Sprintf(d.Clock, f.choirTime())
 		}
 	case 3:
+		if n == 0 && f.Marks[choirRetry] > 0 {
+			s.Task = d.Rescue.Retry
+		}
 		if n == 1 {
+			if f.Marks[choirCall] == choirRescue {
+				s.Task, s.Line = d.Rescue.Task, d.Rescue.Plan
+				return s
+			}
 			switch f.Marks[choirCall] {
 			case hammerDamped:
 				s.Line = fmt.Sprintf(d.Striker.Live, d.Striker.Drain)
@@ -391,6 +403,10 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 			if (i == 3 || i == 4) && len(f.rules.Levels) >= f.kiln.Measure.Quest.Level && !f.done(q.ID) {
 				q.ReadyLine += " " + f.kiln.Measure.Lead
 			}
+			if i == 3 && f.Marks[choirRescueWon] == 1 {
+				q.Coda = d.Rescue.Won
+				q.ReadyLine += " " + q.Coda
+			}
 			if k := f.Marks[choirRoof]; i == 4 && k >= 1 && k <= 2 {
 				q.Coda = d.Switch[k-1] + " " + d.HomeLead + " " + f.secondToll.mint.News.Lead
 				q.ReadyLine += " " + q.Coda
@@ -412,6 +428,9 @@ func (f *fieldSession) choirCurrent(site string) (int, int) {
 		q := j.Quest
 		if q.Level > len(f.rules.Levels) || !f.done(q.After) || f.done(q.ID) || f.Marks["accepted:"+q.ID] == 0 {
 			continue
+		}
+		if i == 3 && site == j.Steps[0].Site && f.Marks[choirCall] == choirRescue && f.progress(q) == 1 && !f.inBattle() {
+			return i, 0
 		}
 		if n := f.progress(q); n < q.Goal && f.choirStep(i, n).Site == site {
 			return i, n
@@ -456,6 +475,12 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 		add("leave", d.Leave)
 		return c
 	}
+	if i == 3 && n == 0 && f.Marks[choirBrief] > 0 {
+		c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, d.Rescue.Question, d.Rescue.Plan
+		add("launch", d.Rescue.Launch)
+		add("decline", d.Rescue.Cancel)
+		return c
+	}
 	if len(s.Choices) == 0 {
 		return nil
 	}
@@ -484,6 +509,8 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 		}
 	}
 	switch {
+	case i == 3 && n == 0:
+		add("rescue", d.Rescue.Offer)
 	case i == 0 && n == 1 && f.Marks[hoodHelp] == 0:
 		add("hood:begin", d.Hood.Offer)
 	case i == 1 && n == 0 && f.Marks[hoodHelp] == 1:
@@ -620,12 +647,8 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 		delete(f.Marks, choirUntil)
 	case i == 3:
 		if n == 0 {
-			if verb != "0:0" && verb != "0:1" {
-				return
-			}
-			f.questItem(choirCall, hammerDamped+k)
-			f.revivePatrol(choirKeeper)
-			f.questItem(q.Event, 1)
+			f.ringOrr(site, verb, q)
+			return
 		}
 		f.Progress.Message = f.choirStep(i, 1).Line
 		return
@@ -703,6 +726,10 @@ func (f *fieldSession) choirDrop(p *lootPile) {
 	q := d.Jobs[3].Quest
 	if !f.done(q.ID) && f.progress(q) == 1 {
 		f.questItem(q.Event, 1)
+		if f.Marks[choirCall] == choirRescue {
+			f.questItem(choirRescueWon, 1)
+			f.Progress.Message = d.Rescue.Won
+		}
 		p.Items = append(p.Items, f.lootMaterial(d.Prize, 2))
 	}
 	delete(f.Marks, choirCall)

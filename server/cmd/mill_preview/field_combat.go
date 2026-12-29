@@ -921,6 +921,11 @@ func (f *fieldSession) restoreHealth(source, target, amount int, passive bool, d
 	event := f.applyHealing(&f.Progress, source, target, amount)
 	if !passive {
 		f.healingThreat(source, -event.Amount)
+		if event.Amount < 0 && f.Marks[choirCall] == choirRescue {
+			if crew := f.foe(choirKeeper); crew != nil && crew.CrewPatient == target+1 {
+				crew.CrewPatient = 0
+			}
+		}
 	}
 	if event.Amount != 0 {
 		f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(source), Target: strconv.Itoa(target), Amount: event.Amount, Kind: "mend", Passive: passive, DrainedFrom: drainedFrom})
@@ -956,6 +961,7 @@ func (e *foeState) disengage() {
 	e.TauntUntil = 0
 	e.BraceSpent = false
 	e.HelmCut = false
+	e.CrewBeat, e.CrewPatient = 0, 0
 	e.Muster = ""
 	e.Trial = nil
 	e.Drill = ""
@@ -1284,6 +1290,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 		}
 	}
+	if f.rescuing(e) {
+		phase = f.secondToll.coal.Choir.Phases[e.CrewBeat]
+	}
 	if e.ID == pressHound || e.ID == rushCrown && e.Phase == 2 && e.Remaining <= 0 {
 		f.springBait(e)
 	}
@@ -1512,6 +1521,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		f.mintImpact(e, cast, exposed)
 		f.sowImpact(e, cast, center, caught)
+		if e.ID == choirKeeper && f.rescueNote(e, cast, center, radius, caught) {
+			return
+		}
 		f.wellImpact(e, cast, caught)
 		if caught == 0 && dodged != 0 {
 			for j := range f.Progress.Size {
@@ -1631,6 +1643,12 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			pos = f.anchor()
 		}
 		if f.bellAttack(e) {
+			return
+		}
+		if f.rescuing(e) && e.Timer <= 0 && f.mesh.clear(e.point, pos) {
+			e.Hits = 2
+			phase.Levy.Warning = f.rescueWarning(e)
+			f.markLevy(e, phase, victim)
 			return
 		}
 		if e.ID == lightCaptain && e.Phase > 1 && e.Hits == 1 && e.Timer <= 0 && f.mesh.clear(e.point, pos) {
@@ -1764,6 +1782,13 @@ func (f *fieldSession) stopCast(e *foeState) string {
 	if e.Remaining > 0 {
 		stopped = e.Cast
 		f.tollInterrupt(e)
+		if f.rescuing(e) && stopped == f.secondToll.coal.Choir.Phases[e.CrewBeat].Name {
+			e.CrewPatient = 0
+			e.CrewBeat++
+			if e.CrewBeat == 3 {
+				f.Progress.Message = f.secondToll.coal.Choir.Rescue.Clear
+			}
+		}
 		if e.ID == lightCaptain {
 			f.winchPull(e, stopped, point{e.AOEX, e.AOEZ}, e.Radius, 0, true)
 		}
@@ -2384,6 +2409,7 @@ func (f *fieldSession) counterHint(skills []fieldSkill) {
 		opener := f.currentPatrol(index).Opener
 		avoidBlock = opener != nil && opener.FollowOnBlock && e.Cast == opener.Name
 	}
+	avoidBlock = avoidBlock || f.rescuing(e)
 	freeze, fallback := -1, -1
 	heritage := f.rules.Ancestry[f.Lineup[f.Leader]]
 	for i, s := range skills {

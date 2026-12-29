@@ -658,6 +658,8 @@ type foeState struct {
 	Trial       *eliteAttempt `json:"trial,omitempty"`
 	Drill       string        `json:",omitempty"`
 	LessonDuel  string        `json:",omitempty"`
+	CrewBeat    int           `json:"crew_beat,omitempty"`
+	CrewPatient int           `json:"crew_patient,omitempty"`
 	LessonGuard string        `json:",omitempty"`
 	Moved       bool          `json:",omitempty"`
 	PairedQuest string        `json:",omitempty"`

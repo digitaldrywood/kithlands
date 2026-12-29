@@ -1552,7 +1552,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 				guarded := f.guarded(j) && f.shieldCoversImpact(&e)
 				member := &frame.Party[j]
 				nextHit := e.Remaining <= impactTick(member.Impact)+impactTolerance
-				if !guarded || f.kiteSnare(&e) || (nextHit && (member.ImpactLethal || member.ChainLethal)) || member.lethalAt == impactTick(e.Remaining) {
+				if !guarded || f.kiteSnare(&e) || f.rescuing(&e) || (nextHit && (member.ImpactLethal || member.ChainLethal)) || member.lethalAt == impactTick(e.Remaining) {
 					slots |= 1 << j
 					unguarded = unguarded || !guarded
 					name := f.impactName(j)
@@ -1627,7 +1627,10 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 						e.WindupCue = phase.Release
 					}
 					e.CastWarning = phase.Levy.Warning
-					if e.ID == choirKeeper && (f.Marks[choirCall] == hammerDamped || f.Marks[choirCall] == pipeDamped) && phase.Rebound == "" {
+					if f.rescuing(&e) {
+						e.PriorityWarning = true
+						e.CastWarning = f.rescueWarning(&e)
+					} else if e.ID == choirKeeper && (f.Marks[choirCall] == hammerDamped || f.Marks[choirCall] == pipeDamped) && phase.Rebound == "" {
 						e.PriorityWarning = true
 					} else if phase.WoundOnHit && unguarded && !f.kiteSnare(&e) {
 						r := f.rules.Resonance

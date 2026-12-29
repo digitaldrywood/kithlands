@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Pell’s chain crew · #346
+
+[At the glass striker](proofs/expedition-rescue-y8jbvDoD/rescue.webp), leave both pipes live to lift the cage. Interrupt, clear the drum or heal the one person hit by Pitch before Roar. A miss lets you retry or switch to a duel. TestEarnedOrrRescue passed on three earned parties with active controls. The preset took 214 damage and healed 201. The configured and handoff saves each took 28 damage. TestOrrRescueNotes passed the shield and patient checks. Replaying the same pilot without changing tactics lost the rescue in an earlier build. This is an optional ending in the level 20 trial.
+
 ## December 29 · Both watches on deck · #346
 
 [The cabin latch and the second guard](proofs/expedition-watch-kDC6ETNd/watch.webp) show the optional fight and the protected captain. In TestEarnedHelmWatch the same earned trio won in 37.4 simulated seconds with active control and again after reloading at each guard. They bottomed out at 29% health, took 286 damage and healed 246. With no inputs they wiped in 6.7 seconds, revived and could choose the ordinary duel. The guards gave no extra payouts. The uninterrupted TestReserveHelmWatch on 6d1a06a68 took 1,069 simulated seconds from the Mint through the return. The crew used no provisions. The Keelmark is recorded on victory. Redemption and both roads on a single save are still under test.
