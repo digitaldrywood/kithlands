@@ -1476,6 +1476,24 @@ func (c *campaign) answerWildStory(r wildRegion, stage int) {
 	}
 }
 
+func TestRoadJournalCapacity(t *testing.T) {
+	f := fresh(t)
+	f.warpInFormation(f.place(coalHome).point)
+	var frame fieldFrame
+	frame.Quests = make([]journalEntry, 2, 2+2*len(f.wild.Regions)+2)
+	frame.Quests[0] = journalEntry{ID: "earlier", Done: true}
+	frame.Quests[1] = journalEntry{ID: "later", Done: true}
+	base := &frame.Quests[0]
+	f.wildFrame(&frame)
+	first := slices.IndexFunc(frame.Quests, func(q journalEntry) bool { return q.ID == "earlier" })
+	if first != len(f.wild.Regions) || first+1 >= len(frame.Quests) || frame.Quests[first+1].ID != "later" {
+		t.Fatal("regional entries must precede prior quests without reordering them", first)
+	}
+	if &frame.Quests[0] != base {
+		t.Fatal("discarded spare journal capacity")
+	}
+}
+
 func TestJournalDistrict(t *testing.T) {
 	f := fresh(t)
 	check := func(want string, steps int) {

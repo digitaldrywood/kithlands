@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Keep the journal allocation when entering a district · #346
+
+BenchmarkRoadFrame uses 27,904 fewer bytes per sampled frame. Across two solo journeys of 11,136 and 15,090 server updates, allocations fell from 11,772 to 10,485 MiB on the Islands and from 15,790 to 13,997 MiB in the Orchard. These are cumulative allocations, not resident memory. The matched gameplay CSVs were identical. The number of updates above 16 ms fell from 18 to 2 in this pair. The worst Orchard update rose to 30.5 ms. Server timings exclude Godot rendering and do not establish native frame rate. TestRoadJournalCapacity, TestJournalDistrict, TestTrackedCrossing and TestQuarryJournal passed in the profiling checkout.
+
 ## December 29 · Draw the thieves out · #354
 
 The [signal mast](proofs/expedition-pursuit-9Ic93FP2/pursuit.webp) offers a safe crossing or a pursuit for sailcloth. The cloth protects one gauge overflow, then frees a deckhand. In TestEarnedPursuit the same mid-fight save survived active play at 50% minimum health in 12.5 simulated seconds. Companions alone wiped at 22.5 seconds. TestPursuitCover exercised retreat, defeat, prior saves, promised food, both cargoes and the edge of the defence area. Dodge guidance stays within the ten-metre limit. TestTacticsDodgeNearPatrol and TestTacticsHoldAndDodge passed. The voluntary fight tests control. Required route pressure remains under review.

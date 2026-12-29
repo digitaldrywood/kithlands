@@ -56,3 +56,32 @@ func BenchmarkFieldFrame(b *testing.B) {
 		measure(b)
 	})
 }
+
+func BenchmarkRoadFrame(b *testing.B) {
+	g, err := loadGame(fieldShared)
+	if err != nil {
+		b.Fatal(err)
+	}
+	f, err := g.newField(fieldShared, "")
+	if err != nil {
+		b.Fatal(err)
+	}
+	f.unlock("rook")
+	f.unlock("mira")
+	f.awardXP(f.rules.Levels[14] - f.Progress.XP)
+	for _, site := range []string{coalHome, "salt_back"} {
+		b.Run(site, func(b *testing.B) {
+			f.warpInFormation(f.place(site).point)
+			if !f.wild.Wilderness.inside(f.anchor()) {
+				b.Fatal("missing road site", site)
+			}
+			v := f.frame(false)
+			b.ReportAllocs()
+			b.ResetTimer()
+			for range b.N {
+				v = f.frame(false)
+			}
+			b.ReportMetric(float64(len(v.Quests)), "rows/frame")
+		})
+	}
+}

@@ -930,7 +930,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		rows = append(rows, row)
 	}
 	if inside {
-		frame.Quests = append(rows, frame.Quests...)
+		frame.Quests = slices.Insert(frame.Quests, 0, rows...)
 	} else {
 		frame.Quests = append(frame.Quests, rows...)
 	}
