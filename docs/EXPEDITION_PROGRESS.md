@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Take a trained crew from Mint to the ending · #346
+
+The Mac app and ports 19728, 19729 and 19730 now run cf57edb7c. Thirty-three targeted tests passed, one optional fixture generator skipped, and Mac headless creation, first quest and reload passed. The full earlier suite has two failures whose targeted reruns passed. TestEarnedMintWeapons with KITHLANDS_MINT_BUILD=first spent six points per hero at level 15 using the commands shown in their talent views. Solo and trio bought a mount and commissioned a weapon, finished both roads and reloaded at 20 without a down. The four journeys from earned Mint saves totaled 4,522.6 simulated seconds before the latest mount change. The second, third and hybrid paths remain separate checks. No first-time human duration has been measured.
+
 ## December 29 · Read the road without dismounting · #346
 
 Verified mounted reading in [two headless browser scenes](proofs/expedition-mounted-10ItYJfo/mounted.webp). TestMountRoadReading checked that reading preserved the rider and doing work dismounted them. Compared with the prior four mounted journeys, calls fell from 57 to 53 and 58 to 55 on the Islands and from 90 to 85 and 89 to 84 in Orchard. Each journey reached the ending and reloaded. This removes 17 interruptions across four routes. Work, boarding and combat still require getting off the mount.

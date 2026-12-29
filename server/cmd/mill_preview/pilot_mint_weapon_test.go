@@ -44,6 +44,40 @@ func TestEarnedMintWeapons(t *testing.T) {
 					t.Fatalf("road notice %q action %s", guide.Description, guide.Action)
 				}
 				start, startGold := f.Elapsed, f.Gold
+				build := os.Getenv("KITHLANDS_MINT_BUILD")
+				if build != "" {
+					path, ok := map[string]int{"first": 0, "second": 1, "third": 2, "hybrid": 3}[build]
+					if !ok {
+						t.Fatal("unknown Mint build", build)
+					}
+					if !f.canSwap() {
+						c.input(fieldCommand{Go: true, point: f.place("camp").point})
+						for range 80 {
+							if len(f.path) == 0 {
+								break
+							}
+							c.tick("")
+						}
+					}
+					for _, id := range f.Lineup[:f.Progress.Size] {
+						view := f.talentFrame(id)
+						if view.Available != f.heroLevel(id)-9 {
+							t.Fatal("wrong training allowance", id, view.Available)
+						}
+						earnedTalentBuild(c, id, path)
+					}
+					p.visit("market")
+					m := p.v.Mount
+					if m == nil || m.BuyBlocked != "" {
+						t.Fatal("missing stable", m)
+					}
+					atStable := f.Gold
+					p.turn("mount:buy:" + m.Hero)
+					if !p.v.Mount.Owned || f.Gold != atStable-m.Cost {
+						t.Fatal("wrong stable charge")
+					}
+					p.rideRoad = true
+				}
 				p.route("roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out")
 				pierChoice(c, mintLift, ":descend")
 				p.visit(mintReturn)
@@ -93,6 +127,20 @@ func TestEarnedMintWeapons(t *testing.T) {
 				}
 				t.Logf("%s total %.1fs mint %.1fs %s to %s worn %.1fs combat %.1fs low %d%% downs %d gold %d to %d", name, f.Elapsed-start, first.worn, reward, paid.GearHeroID, last.worn, float64(c.combat)/10, c.low, c.downs, startGold, f.Gold)
 				p.saveMintGuide(name + "-home")
+				if build != "" {
+					if p.mountedMetres == 0 || p.v.Level != 20 {
+						t.Fatal("incomplete mounted build")
+					}
+					for _, id := range f.Lineup[:f.Progress.Size] {
+						v := f.talentFrame(id)
+						if v.Spent != 6 || v.Spent+v.Available != f.heroLevel(id)-9 {
+							t.Fatal("lost trained points", id, v.Spent, v.Available)
+						}
+					}
+					t.Logf("Trained %s %s riding %.1fm calls %d", name, build, p.mountedMetres, p.mountCalls)
+					p.continuous = false
+					p.checkpoint("Trained " + name)
+				}
 			})
 		}
 	}

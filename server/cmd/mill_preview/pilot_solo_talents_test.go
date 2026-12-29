@@ -132,7 +132,7 @@ func earnedTalentCamp(t *testing.T, path, schedule string) *campaign {
 }
 
 func earnedTalentBuild(c *campaign, id string, path int) {
-	view := c.f.talentFrame(id)
+	view := c.f.masteryView(id).Talents
 	budget := view.Available
 	if !view.AtCamp || budget < 1 || view.Spent != 0 {
 		c.fail("cannot allocate earned talents")
@@ -143,13 +143,13 @@ func earnedTalentBuild(c *campaign, id string, path int) {
 			c.fail("locked " + choice.Name + " " + choice.Reason)
 		}
 		c.turn(choice.Action)
-		view = c.f.talentFrame(id)
+		view = c.f.masteryView(id).Talents
 		if view.Spent != spent+1 {
 			c.fail("failed to purchase " + choice.Name)
 		}
 		if view.Spent == techniquePoints && view.TechniqueRank > 0 {
 			c.turn(view.Techniques[path%2].Action)
-			view = c.f.talentFrame(id)
+			view = c.f.masteryView(id).Talents
 			if !view.Techniques[path%2].Learned {
 				c.fail("failed to learn technique")
 			}
