@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Saltglass · recover the bell lifeline
+
+At the [sluice](proofs/expedition-coil-BIPQuIeq/coil.webp) the crew can trace crossed lines and release a pin, or face a level 10 rope poacher and take the dry coil. A spared runner helps identify the pin. The solo safe arrival took 109.4 versus 90.2 simulated seconds. Crossing level 10 to 11 still involved only one fight on that path. The contested coil alone took 61.9 seconds with 37.3 in combat, 51% minimum HP and 19 enemy XP. Checked solo and trio branches, legacy rig saves, retraction and guard placement. Inspected the weights, marked pin and recovered coil in the browser.
+
 ## December 29 · Reuse hoof shadows and Old Mill foliage shaders
 
 A [Riverfolk Bay](proofs/expedition-remount-KYgAVeh7/bay.webp) browser replay reduced the level 4 remount peak from 59 to 20 ms and Old Mill approach p95 from 72 to 43 ms. A level 10 crossing still peaked near 157 ms and the initial summon can take over 90 ms. The Vale reuses up to 15 previously prepared shader pairs for 30 seconds. Other arrivals retain the 12-pair limit. All nine mount checks, 18 shader tests, Alden hover, saved arrival and reload passed.

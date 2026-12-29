@@ -1,13 +1,31 @@
 {
-  "saltarrival":"wild","areas":[],"blocks":[],"patrols":[],
+  "saltarrival":"wild","areas":[],"blocks":[],"patrols":[
+    {"id":"salt_cutter","name":"Rope poacher","kind":"goblin","level":10,"livery":"bc8c52","x":42,"z":694,"to_x":44,"to_z":694,"bonusHP":236,
+     "opener":{"name":"Grappling hook","cue":"bolt","warning":"Step past the hook or guard. An open cut bleeds.","reach":6,"radius":2.8,"windup":2.3,"recovery":1.6,"impact":7,"woundOnHit":true}}
+  ],
   "sites":[
     {"id":"toll_pier_salt_staff","kind":"toll","prop":"Planks","name":"Notched sounding staff","x":-12,"z":671,"wild":true,"delta":false},
     {"id":"toll_pier_salt_slab","kind":"toll","prop":"Planks","name":"Drowned register","x":-13,"z":680,"wild":true,"delta":false},
     {"id":"toll_pier_salt_rail","kind":"toll","prop":"Planks","name":"Signal rail","x":-18,"z":680,"wild":true,"delta":false},
     {"id":"toll_pier_salt_cache","kind":"toll","prop":"Planks","name":"Runner’s dispatch case","x":-27,"z":684,"wild":true,"delta":false},
+    {"id":"toll_pier_salt_spool","kind":"toll","prop":"Planks","name":"Dry coil","x":43,"z":694,"wild":true,"delta":false},
+    {"id":"toll_pier_salt_winch","kind":"toll","prop":"Planks","name":"Sluice capstan","x":26,"z":673,"wild":true,"delta":false},
+    {"id":"toll_pier_salt_pin","kind":"toll","prop":"Planks","name":"Crossed lines","x":25,"z":693,"wild":true,"delta":false},
     {"id":"toll_pier_salt_weights","kind":"toll","prop":"Planks","name":"Sluice weights","x":32,"z":686,"wild":true,"delta":false},
     {"id":"toll_pier_salt_bell","kind":"toll","prop":"Planks","name":"Customs diving bell","x":12,"z":676,"wild":true,"delta":false}
   ],
+  "cable":{
+    "pick":{"site":"toll_pier_salt_weights","task":"Choose a safety line at the sluice weights east of the bell.","line":"The bell’s lifeline has parted. You can haul up the snagged line from the west bank of the sluice. Or take the dry coil from the rope poacher to the southeast. You can change plans here.","choices":["Haul it up · safe","Dry coil · level 10 fight"]},
+    "winch":{"site":"toll_pier_salt_winch","task":"Take up slack at the capstan northwest of the weights.","line":"One turn of the drum takes up one notch of water. Leave the gate chain where it is.","choices":["Wind two turns","Wind three turns"],"retry":"The brake catches. Use one turn per wet notch on the sounding staff."},
+    "pin":{"site":"toll_pier_salt_pin","task":"Follow the west bank south from the capstan. Untie the crossed lines.","line":"The lines cross once. Free the bell line where it ends. The other line holds the sluice gate shut.","choices":["Pull the east pin","Pull the west pin"],"retry":"That chain rattles the gate. Follow the bell line across to the opposite pin."},
+    "crossed":["The bell line starts on the west.","The bell line starts on the east."],
+    "mark":["The runner drew a bell on the east pin.","The runner drew a bell on the west pin."],
+    "spool":{"site":"toll_pier_salt_spool","task":"Recover the dry coil from the poacher’s camp southeast of the weights.","line":"The outer turns have gone green. Beneath them the line is sound and long enough to bring the bell up twice.","choices":["Recover the coil"]},
+    "guard":"The rope poacher still guards the coil. Return to the weights to pick the safe route.",
+    "switch":"Return to the weight plan",
+    "recovered":"You hoist the old line clear of the gate and knot it round the lifting eye.",
+    "stock":"The dry coil takes the strain."
+  },
   "fee":8,
   "slot":"hands",
   "depths":[
@@ -46,7 +64,7 @@
        {"site":"toll_pier_salt_cache","task":"Collect the writ from the case west of the rail.","line":"A loose copy has a blank margin. The original has a wet seal and a diver’s thumbprint.","choices":["Take the original","Take the loose copy"],"retry":"A copy won’t prove when the seal was struck."}]},
     {"quest":{"id":"salt_bell","npc":"salt_clerk","level":10,"name":"Enough iron to sink","icon":"ore","xp":83,"gold":14,"quality":1,
       "keepsake":{"name":"Bell rigger’s gloves","icon":"armor","affixes":["Kingfisher","Heron"],"haste":"Kingfisher"},
-      "description":"Tamsin • I rode the customs bell down once. I remember every inch of that chain. Bring a weight from the east sluice and try the bell empty first. Iron gets you down fast. Fit slate and you’ll have room for another flask of air.",
+      "description":"Tamsin • I rode the customs bell down once. I remember every inch of that chain. Get a lifeline and a weight from the east sluice. Try the bell empty first. Iron gets you down fast. Fit slate and you’ll have room for another flask of air.",
       "readyLine":"Hear that scrape? That’s the office sill. Take my spare gloves. I lost half a fingernail to that chain. The clerk downstairs can strike out the debt if you bring back a ledger the families trust.",
       "benefit":"Reopen the diving bell. Choose quicker descent or extra air.","returnNote":"Report the dry test to Tamsin at the Customs Steps."},
      "steps":[

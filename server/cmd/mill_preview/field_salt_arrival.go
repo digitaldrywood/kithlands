@@ -19,9 +19,28 @@ const (
 	saltSettlement = "salt:runner"
 	saltWeight     = "salt:weight"
 	saltRig        = "salt:rig"
+	saltCable      = "salt:cable"
+	saltSnag       = "salt:snag"
+	saltCutter     = "salt_cutter"
 )
 
+const (
+	cableChoose = iota
+	cableWinch
+	cablePin
+	cableFight
+	cableSalvaged
+	cableDry
+)
+
+type saltCableRun struct {
+	Pick, Winch, Pin, Spool         riverStep
+	Crossed, Mark                   []string
+	Guard, Switch, Recovered, Stock string
+}
+
 type saltArrival struct {
+	Cable                                                                       saltCableRun
 	Rubbing                                                                     riverStep
 	SeekProof, Slot                                                             string
 	Jobs                                                                        []riverJob
@@ -97,6 +116,9 @@ func (f *fieldSession) checkSaltArrival() error {
 	if err := f.registerSaltFitting(d.Jobs[2].Quest, d.Slot, "hands"); err != nil {
 		return err
 	}
+	if err := f.checkSaltCable(); err != nil {
+		return err
+	}
 	rail, cache := f.place(d.Jobs[1].Steps[0].Site), f.place(d.Jobs[1].Steps[1].Site)
 	for _, p := range f.world.Patrols {
 		if p.ID == saltRunner && p.Level == 10 && p.dist(cache.point) < 6 && p.dist(rail.point) > 9 && rail.dist(point{p.ToX, p.ToZ}) > 9 {
@@ -104,6 +126,32 @@ func (f *fieldSession) checkSaltArrival() error {
 		}
 	}
 	return fmt.Errorf("missing runner or unsafe parley")
+}
+
+func (f *fieldSession) checkSaltCable() error {
+	d := &f.secondToll.salt
+	r := d.Cable
+	if r.Pick.Site != d.Jobs[2].Steps[0].Site || len(r.Crossed) != 2 || len(r.Mark) != 2 || slices.Contains(r.Mark, "") || slices.Contains(r.Crossed, "") || slices.Contains([]string{r.Guard, r.Switch, r.Recovered, r.Stock, r.Winch.Retry, r.Pin.Retry}, "") {
+		return fmt.Errorf("incomplete bell safety cable")
+	}
+	seen := map[string]bool{}
+	for i, s := range []riverStep{r.Pick, r.Winch, r.Pin, r.Spool} {
+		if seen[s.Site] || !strings.HasPrefix(s.Site, saltPrefix) || f.place(s.Site).Kind != "toll" || s.Task == "" || s.Line == "" || len(s.Choices) != []int{2, 2, 2, 1}[i] || slices.Contains(s.Choices, "") {
+			return fmt.Errorf("invalid safety cable stop %s", s.Site)
+		}
+		seen[s.Site] = true
+	}
+	for _, p := range f.world.Patrols {
+		if p.ID == saltCutter && p.Level == 10 && p.dist(f.place(r.Spool.Site).point) < 5 {
+			for _, s := range []riverStep{r.Pick, r.Winch, r.Pin} {
+				if guideClearance(p.point, point{p.ToX, p.ToZ}, f.place(s.Site).point) <= f.rules.Foes[p.Kind].Aggro+2 {
+					return fmt.Errorf("unsafe cable salvage near %s", s.Site)
+				}
+			}
+			return nil
+		}
+	}
+	return fmt.Errorf("missing guard at the dry coil")
 }
 
 func (f *fieldSession) saltCeasefire(id string) bool {
@@ -152,6 +200,30 @@ func (f *fieldSession) saltStep(j riverJob, n int) riverStep {
 			s.Task = d.Quiet
 		}
 	case saltBell:
+		if n == 0 {
+			r := d.Cable
+			switch f.Marks[saltCable] {
+			case cableChoose:
+				return r.Pick
+			case cableWinch:
+				s = r.Winch
+				s.Line = row.Reach + " " + s.Line
+				s.Correct = f.saltDepth()
+			case cablePin:
+				s = r.Pin
+				s.Correct = f.saltDepth()
+				s.Line = r.Crossed[s.Correct] + " " + s.Line
+				if f.Marks[saltSettlement] == 1 || f.Marks[saltSettlement] == 2 {
+					s.Line += " " + r.Mark[s.Correct]
+				}
+			case cableFight:
+				return r.Spool
+			case cableSalvaged:
+				s.Line = r.Recovered + " " + s.Line
+			case cableDry:
+				s.Line = r.Stock + " " + s.Line
+			}
+		}
 		if rig := f.Marks[saltRig]; rig >= 1 && rig <= 2 {
 			if n == 1 {
 				s.Line = d.Prepared[rig-1] + " " + s.Line
@@ -205,6 +277,9 @@ func (f *fieldSession) saltJob(site string) (*riverJob, int, riverStep) {
 		if site == s.Site {
 			return j, n, s
 		}
+		if q.ID == saltBell && n == 0 && site == j.Steps[0].Site && f.Marks[saltCable] < cableSalvaged {
+			return j, n, f.secondToll.salt.Cable.Pick
+		}
 		if q.ID == saltWrit && n == 0 && site == j.Steps[0].Site && s.Site == f.secondToll.salt.Rubbing.Site {
 			rail := j.Steps[0]
 			rail.Line, rail.Task, rail.Choices, rail.Retry = rail.Retry, s.Task, nil, ""
@@ -231,6 +306,23 @@ func (f *fieldSession) saltCard(site fieldSite, c *councilCard, add func(string,
 	}
 	d := &f.secondToll.salt
 	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
+	if j.Quest.ID == saltBell && n == 0 && f.Marks[saltCable] < cableSalvaged {
+		phase := f.Marks[saltCable]
+		if site.ID == d.Cable.Spool.Site && f.saltGuardAlive(saltCutter) {
+			c.Clue = d.Cable.Guard
+		} else {
+			if f.Marks[saltSnag] != 0 && s.Retry != "" {
+				c.Question = s.Retry
+			}
+			for i, label := range s.Choices {
+				add(fmt.Sprintf("cable:%d:%d", phase, i), label)
+			}
+		}
+		if site.ID != d.Cable.Pick.Site {
+			add("rerig", d.Cable.Switch)
+		}
+		return c
+	}
 	if j.Quest.ID == saltWrit && n == 0 && site.ID == j.Steps[1].Site && !f.saltRunnerDown() {
 		c.Clue = d.Force
 		add("leave", d.Leave)
@@ -255,6 +347,55 @@ func (f *fieldSession) saltCard(site fieldSite, c *councilCard, add func(string,
 	return c
 }
 
+func (f *fieldSession) saltCableReply(j riverJob, s riverStep, verb string) {
+	if !f.near(f.place(s.Site)) || f.inBattle() || f.departed() {
+		return
+	}
+	phase := f.Marks[saltCable]
+	next := phase
+	r := f.secondToll.salt.Cable
+	if verb == "rerig" {
+		next = cableChoose
+	} else {
+		i := -1
+		for k := range s.Choices {
+			if verb == fmt.Sprintf("cable:%d:%d", phase, k) {
+				i = k
+				break
+			}
+		}
+		if i < 0 {
+			return
+		}
+		switch s.Site {
+		case r.Pick.Site:
+			next = cableWinch
+			if i == 1 {
+				next = cableFight
+			}
+		case r.Winch.Site, r.Pin.Site:
+			if i != s.Correct {
+				f.questItem(saltSnag, 1)
+				f.Progress.Message = s.Retry
+				return
+			}
+			next = cablePin
+			if phase == cablePin {
+				next = cableSalvaged
+			}
+		case r.Spool.Site:
+			if f.saltGuardAlive(saltCutter) {
+				return
+			}
+			next = cableDry
+		}
+	}
+	f.dirty = true
+	delete(f.Marks, saltSnag)
+	f.Marks[saltCable] = next
+	f.Progress.Message = f.saltStep(j, 0).Task
+}
+
 func (f *fieldSession) saltReply(site, verb string) {
 	j, n, s := f.saltJob(site)
 	if j == nil {
@@ -263,6 +404,10 @@ func (f *fieldSession) saltReply(site, verb string) {
 	f.detourHost = ""
 	d := &f.secondToll.salt
 	q := j.Quest
+	if q.ID == saltBell && n == 0 && f.Marks[saltCable] < cableSalvaged {
+		f.saltCableReply(*j, s, verb)
+		return
+	}
 	_, suffix, _ := strings.Cut(verb, ":")
 	k, err := strconv.Atoi(suffix)
 	if verb == "proof" {
@@ -278,6 +423,9 @@ func (f *fieldSession) saltReply(site, verb string) {
 	}
 	if q.ID == saltBell && n == 2 && k == 1 {
 		delete(f.Marks, q.Event)
+		if f.Marks[saltCable] == cableChoose {
+			f.Marks[saltCable] = cableSalvaged
+		}
 		delete(f.Marks, saltRig)
 		f.dirty = true
 		f.Progress.Message = j.Steps[0].Task

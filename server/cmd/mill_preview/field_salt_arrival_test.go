@@ -37,6 +37,9 @@ func (p *pilgrimage) saltArrival(route int, fit func(questDef)) {
 	for _, j := range d.Jobs {
 		q := j.Quest
 		c.acceptQuest(q.ID)
+		if q.ID == saltBell {
+			p.saltSafetyLine(route == 3)
+		}
 		for n, s := range j.Steps {
 			if route == 3 && q.ID == saltWrit && n == 1 {
 				continue
@@ -153,6 +156,116 @@ func (p *pilgrimage) saltArrival(route int, fit func(questDef)) {
 		c.fail("lost arrival consequence")
 	}
 	c.t.Logf("Saltglass route %d %.1fs XP %d to %d gold %d to %d kills %d HP %d%%", route, c.f.Elapsed-start, xp, c.f.Progress.XP, gold, c.f.Gold, c.kills-kills, c.low)
+}
+
+func (p *pilgrimage) saltSafetyLine(fight bool) {
+	p.t.Helper()
+	c := p.campaign
+	d := c.f.secondToll.salt
+	q := d.Jobs[2].Quest
+	r := d.Cable
+	start, kills, wipes := c.f.Elapsed, c.kills, c.wipes
+	choose := func(s riverStep, i int) {
+		p.saltDirection(q.ID, s.Site, true, false)
+		pierChoice(c, s.Site, fmt.Sprintf(":cable:%d:%d", c.f.Marks[saltCable], i))
+	}
+	if fight {
+		choose(r.Pick, 1)
+		p.checkpoint("Dry line")
+		p.saltDirection(q.ID, r.Spool.Site, true, false)
+		c.turn("engage:" + saltCutter)
+		for tick := 0; tick < 240 && c.f.saltGuardAlive(saltCutter) && c.wipes == wipes; tick++ {
+			c.fight()
+		}
+		if c.f.saltGuardAlive(saltCutter) || c.wipes != wipes {
+			c.fail("dry coil still guarded")
+		}
+		choose(r.Spool, 0)
+		if c.f.Marks[saltCable] != cableDry || c.kills <= kills {
+			c.fail("failed to recover dry line")
+		}
+	} else {
+		choose(r.Pick, 0)
+		row := c.f.saltDepth()
+		choose(r.Winch, 1-row)
+		if c.f.Marks[saltCable] != cableWinch || c.f.Marks[saltSnag] == 0 {
+			c.fail("unsafe turn accepted")
+		}
+		choose(r.Winch, row)
+		p.checkpoint("Line under tension")
+		p.saltDirection(q.ID, r.Pin.Site, true, false)
+		c.visit(r.Pin.Site)
+		if c.v.Council == nil || strings.Contains(c.v.Council.Clue, r.Mark[row]) != (c.f.Marks[saltSettlement] != 3) {
+			c.fail("missing runner’s mark or gave it after a fight")
+		}
+		choose(r.Pin, 1-row)
+		if c.f.Marks[saltCable] != cablePin || c.f.Marks[saltSnag] == 0 {
+			c.fail("gate line released")
+		}
+		choose(r.Pin, row)
+		if c.f.Marks[saltCable] != cableSalvaged || c.kills != kills || c.wipes != wipes {
+			c.fail("unsafe sluice crossing")
+		}
+	}
+	if c.f.progress(q) != 0 || c.f.Marks[saltWeight] != 0 {
+		c.fail("cable counted as a fitting")
+	}
+	p.saltDirection(q.ID, r.Pick.Site, true, false)
+	p.checkpoint("Lifeline secured")
+	c.t.Logf("cable fight=%t in %.1fs, kills %d", fight, c.f.Elapsed-start, c.kills-kills)
+}
+
+func TestSaltCableGuard(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[9] - f.Progress.XP)
+	f.rest(&f.Progress)
+	f.warp(f.place("salt_clerk").point)
+	f.questItem("done:"+saltNames, 1)
+	f.questItem("done:"+saltWrit, 1)
+	if !f.questAction("quest:accept:" + saltBell) {
+		t.Fatal("bell not available")
+	}
+	d := &f.secondToll.salt
+	q := d.Jobs[2].Quest
+	r := d.Cable
+	respond := func(s riverStep, v string) {
+		f.warp(f.place(s.Site).point)
+		f.detourHost = s.Site
+		f.pierReply("reply:toll:" + s.Site + ":" + v)
+	}
+	respond(r.Pick, "0:0")
+	if f.progress(q) != 0 || f.Marks[saltRig] != 0 {
+		t.Fatal("old reply skipped the cable")
+	}
+	respond(r.Pick, "cable:0:1")
+	respond(r.Spool, "cable:3:0")
+	if f.Marks[saltCable] != cableFight {
+		t.Fatal("stolen guarded coil")
+	}
+	respond(r.Pick, "cable:3:0")
+	if f.Marks[saltCable] != cableWinch {
+		t.Fatal("no peaceful exit")
+	}
+	respond(r.Winch, "rerig")
+	if f.Marks[saltCable] != cableChoose {
+		t.Fatal("could not reconsider")
+	}
+	for i := 1; i <= 2; i++ {
+		f.Marks[saltRig] = i
+		f.Marks[q.Event] = 1
+		delete(f.Marks, saltCable)
+		f = reloadOrders(t, f)
+		chain := d.Jobs[2].Steps[1]
+		respond(chain, fmt.Sprintf("1:%d", i-1))
+		if f.progress(q) != 2 || f.Marks[saltRig] != i {
+			t.Fatal("old rig lost")
+		}
+		respond(chain, "2:1")
+		if f.progress(q) != 0 || f.Marks[saltCable] != cableSalvaged {
+			t.Fatal("old refit required another line")
+		}
+	}
 }
 
 func TestSaltArrival(t *testing.T) {
