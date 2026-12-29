@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { addFirstWalks } from "../client/e2e/expedition-paths.mjs";
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { test } from "node:test";
@@ -381,6 +382,61 @@ test("Alden keeps one exact terrain lighting pair for the first turn across cold
     assert.equal(gl.programs.size, 2);
     assert.equal(gl.live.size, 4);
     assert.notEqual(link(lit, lit + " "), turned);
+  }
+});
+
+test("starter walks share exact compiled passes across reload and leave other homelands alone", async () => {
+  const flags = "#version 300 es\n#define DISABLE_LIGHTMAP\n#define DISABLE_LIGHT_DIRECTIONAL\n";
+  const combined = flags + "#define DISABLE_LIGHT_AREA\n#define USE_DEPTH_FOG\n";
+  const spot = combined.replace("#define DISABLE_LIGHT_AREA", "#define DISABLE_LIGHT_OMNI\n#define DISABLE_LIGHT_AREA");
+  const trail = header + "float m_shelf; float m_footprint;";
+  const lava = combined + "float m_grain; float m_vent;";
+  const lit = lava.replace(combined, spot);
+  const grove = spot + "#define COLOR_USED\n#define USE_ADDITIVE_LIGHTING\nfloat m_natural_rock;";
+  const stages = [base, trail, lava, grove];
+  const data = {
+    blocks: stages.flatMap(code => [code, code + " "]),
+    programs: stages.map((_, i) => [[2 * i], [2 * i + 1]]),
+    pairs: [0],
+    origins: { alden: [0], rook: [0, 2], mira: [0], sol: [0] },
+  };
+  const legacy = structuredClone(data);
+  const packed = gzipSync(JSON.stringify(addFirstWalks(data)));
+  assert.deepEqual(data.origins, { alden: [0, 1], rook: [0, 2, 4], mira: [0, 3], sol: [0] });
+  assert.deepEqual(data.walks, { alden: 1, rook: 1, mira: 1 });
+  assert.deepEqual(addFirstWalks(structuredClone(data)), data);
+  for (const [hero, exit] of Object.entries({ alden: trail, rook: lit, mira: grove, sol: null })) {
+    const store = {
+      match: async () => store.response?.clone(),
+      put: async (_, response) => { store.response = response; },
+    };
+    let requests = 0;
+    for (const mode of ["legacy", "upgrade", "local", "expired"]) {
+      const { gl, cache, link, deadlines } = startup(store, async () => {
+        requests++;
+        return new Response(mode === "legacy" ? gzipSync(JSON.stringify(legacy)) : packed);
+      });
+      const old = mode === "legacy";
+      await cache.start(gl.canvas, engine, pack, (old ? "aa" : "bb").repeat(32), hero);
+      assert.equal(gl.links.length, (old ? legacy : data).origins[hero].length);
+      for (const id of legacy.origins[hero]) link(stages[id], stages[id] + " ");
+      await cache.finish(true);
+      if (!exit || old) {
+        assert.equal(deadlines.length, 0);
+        continue;
+      }
+      assert.equal(requests, 2);
+      assert.equal(deadlines.length, 1);
+      const program = gl.links.at(-1);
+      if (mode === "expired") {
+        deadlines[0].run();
+        assert(!gl.programs.has(program));
+      } else {
+        assert.equal(link(exit, exit + " "), program);
+        deadlines[0].run();
+        assert(gl.programs.has(program));
+      }
+    }
   }
 });
 

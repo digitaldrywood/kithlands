@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Village exits · Alden, Rook and Mira
+
+Prepared additional first-walk shader variants for three origins. The compressed archive grew by 372 bytes. With identical candidate code, the old and new archives gave peak frame times of 77.3 and 39.8 ms for Alden, 115.1 and 43.1 for Rook and 173.4 and 35.6 for Mira. In these samples p95 rose by 0.2–1.7 ms and GPU process memory at arrival rose by 3–24 MiB. Mira’s ready time rose by 552 ms. This improves the largest hitches, with a startup tradeoff that needs device checks. All 38 shader and region tests passed. Independently rebuilt the archive byte for byte and verified cold and warm browser loads for each hero with --graphics --verify-seed. See docs/proofs/expedition-first-walks-ooe5Yb31/villages.webp.
+
 ## December 29 · Z04.19 · A Nest of Glass
 
 At the vitrified nest, follow the hoofprints to the fruit cart or trace the cut copper wire. Match what you found to a whistle call. The pickers bring chowder, the wire crew silver ore. Each uses the same delivery cart and ten-minute cooldown after the gate opens. The evidence has no timer. Two earned scripted trios reached their deliveries in 79.0 and 78.1 simulated seconds. Both received 505 quest XP and 23 gold. TestSounding, TestNestWhistle, TestCoilRetreat and pressure controls passed on the integrated branch, including a save already at the old nest box. Inspected the choice, wire evidence, piglet signal and silver collection in Chrome. See docs/proofs/expedition-nest-call-Bax4C8Qz and docs/proofs/expedition-nest-wire-7VpbdM7t. Level 17 remains private.

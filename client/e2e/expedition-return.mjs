@@ -496,7 +496,11 @@ try {
             assert.equal(origin, vale ? "vale" : hero);
             const expected = data.origins[origin] ?? data.pairs;
             assert.equal(seeds[0].decoded, archive.length);
-            assert.equal(graphicsAtReveal.earlyLinks, expected.length);
+            const generated = origin === "alden" ? 8 : 0;
+            assert.equal(
+              graphicsAtReveal.earlyLinks,
+              expected.length + generated,
+            );
           }
         }
         console.log(run, "graphics", JSON.stringify(graphicsAtReveal));

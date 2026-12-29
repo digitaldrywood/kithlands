@@ -10,7 +10,9 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
+
+import { addFirstWalks } from "./expedition-paths.mjs";
 
 const port = Number(process.argv[2]);
 assert(
@@ -164,7 +166,15 @@ function arrivalSeed(scratch) {
 
 const scratch = mkdtempSync(join(tmp, "shader-samples-"));
 try {
-  const seed = arrivalSeed(scratch);
+  const seed = addFirstWalks(
+    process.argv[3] === "--reuse-archive"
+      ? JSON.parse(
+          gunzipSync(readFileSync(process.argv[4]), {
+            maxOutputLength: 2 * 1024 * 1024,
+          }),
+        )
+      : arrivalSeed(scratch),
+  );
   const raw = Buffer.from(JSON.stringify(seed));
   assert(raw.length <= 2 * 1024 * 1024, "Seed exceeds cache budget");
   const compressed = gzipSync(raw, { level: 9 });

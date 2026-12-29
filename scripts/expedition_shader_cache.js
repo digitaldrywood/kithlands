@@ -119,6 +119,9 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     const gl = s.canvas.getContext("webgl2", { alpha: false, antialias: false, preserveDrawingBuffer: true });
     if (!gl || gl.isContextLost() || !gl.getExtension("KHR_parallel_shader_compile")) return;
     s.gl = gl;
+    const count = data.walks?.[s.origin];
+    const walk = Number.isInteger(count) && count > 0 && count <= 10 && count < sources.length &&
+      ["alden", "rook", "mira"].includes(s.origin) ? sources.slice(-count) : [];
     if (s.origin === "alden") {
       const terrain = firstTurn(sources, total);
       s.turns = sources.filter(([code]) =>
@@ -156,6 +159,10 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
       s.turns.push(...sources.filter(([code]) =>
         code.includes("m_view_coverage(model_matrix") ||
         (code.startsWith("#version 300 es\n#define DISABLE_LIGHTMAP") && code.includes("m_kiln_horn") && !code.includes("m_wing_lag"))));
+    }
+    if (walk.length) {
+      s.walk = new Set(walk.map(([code]) => code));
+      s.turns = [...walk, ...(s.turns || [])];
     }
     if (s === session) {
       s.portraits = sources.filter(([left, right]) => {
@@ -221,6 +228,7 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
       pending: new Map(), programs: [], sources: new WeakMap(),
       blocks: new Map(), pairs: [], total: 0,
     };
+    if (["alden", "rook", "mira"].includes(origin) && seed) s.version += "/" + seed;
     try {
       const store = await caches.open("kithlands-shaders");
       if (session !== s || s.drawing) return;
@@ -348,13 +356,14 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
   function retainCamera(s) {
     if (!s.turns?.length || s.gl.isContextLost()) return;
     const pending = new Map();
-    const programs = [], reserve = [];
-    const limit = s.origin === "vale" || s.origin === "ropewalk" ? 42 : 12;
+    const programs = [], reserve = [], walk = [];
+    const limit = s.origin === "vale" || s.origin === "ropewalk" ? 42 : Math.max(12, 8 + (s.walk?.size || 0));
     for (const [left, right] of s.turns) {
       const a = s.pending.get(left), b = s.pending.get(right);
       if (a?.length !== 1 || b?.length !== 1 || a[0].entry !== b[0].entry || a === b) continue;
       programs.push(a[0].entry);
-      if (s.origin === "ropewalk" || s.street?.some(pair => pair[0] === left)) reserve.push([left, right]);
+      if (s.walk?.has(left)) walk.push([left, right]);
+      else if (s.origin === "ropewalk" || s.street?.some(pair => pair[0] === left)) reserve.push([left, right]);
       if (s.origin === "" && reserve.length < 2 && left.slice(0, 512).includes("#define DISABLE_LIGHT_SPOT") &&
           left.includes("m_natural_rock")) reserve.push([left, right]);
       pending.set(left, a);
@@ -370,7 +379,8 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
       if (turning === held) turning = null;
       release(held);
     }, 30000);
-    return reserve;
+    s.walkCount = walk.length;
+    return reserve.concat(walk);
   }
 
   function finish(save) {
@@ -394,8 +404,10 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
         encodePair(s, left, right);
       }
       const data = { blocks: [...s.blocks.keys()], pairs: s.pairs };
+      if (s.walkCount && data.pairs.length === initial + reserve.length) data.walks = { [s.origin]: s.walkCount };
       let body = new Blob([JSON.stringify(data)]);
       if (body.size > maxBytes && data.pairs.length > initial) {
+        delete data.walks;
         data.pairs.length = initial;
         data.blocks.length = blocks;
         body = new Blob([JSON.stringify(data)]);
