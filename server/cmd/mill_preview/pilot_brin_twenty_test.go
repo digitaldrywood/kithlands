@@ -3,6 +3,8 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"reflect"
+	"strconv"
 	"testing"
 	"time"
 )
@@ -23,19 +25,8 @@ func pilotSoloTwenty(t *testing.T, origin, class string, early func(*campaign, b
 		t.Setenv("KITHLANDS_"+key, "")
 	}
 	dir := trialBandDir(t)
-	f, err := trialGame20(t).newField(dir, "")
-	if err != nil {
-		t.Fatal(err)
-	}
-	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100, budget: &journeyBudget{}, pressure: &partyPressure{}, provisioned: true, collectNearby: true}
-	if !c.v.Creating || len(c.v.Party) != 0 {
-		t.Fatal("expected blank roster")
-	}
-	c.tick("create:" + origin + ":" + class + ":Dara")
-	checkFounderInventory(t, c.v)
-	if c.v.Level != 1 || f.soloID() != origin || f.hero(origin).ClassID != class {
-		c.fail("wrong founder")
-	}
+	c := freshFounderPilot(t, dir, origin, class)
+	f := c.f
 	early(c, true)
 	if c.v.Visiting == origin {
 		c.turn("story:leave")
@@ -69,6 +60,52 @@ func pilotSoloTwenty(t *testing.T, origin, class string, early func(*campaign, b
 	t.Logf("Lightship %.1fs L%d XP %d combat %.1fs kills %d downs %d wipes %d", f.Elapsed, p.v.Level, f.Progress.XP, float64(p.combat)*fieldPulse.Seconds(), p.kills, p.downs, p.wipes)
 	p.continuous = false
 	p.checkpoint(origin + " lightship return")
+}
+
+func freshFounderPilot(t *testing.T, dir, origin, class string) *campaign {
+	t.Helper()
+	var seed int64
+	if raw := os.Getenv("KITHLANDS_FOUNDER_SEED"); raw != "" {
+		n, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil || n < 1 || n > 1<<52 {
+			t.Fatalf("KITHLANDS_FOUNDER_SEED must be an integer from 1 to %d, got %q", 1<<52, raw)
+		}
+		seed = n
+	}
+	f, err := trialGame20(t).newFieldWithSeed(dir, "", seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("Replay %s/%s: KITHLANDS_FOUNDER_MATRIX=1 KITHLANDS_FOUNDER_SEED=%d go test -count=1 -v -run '^TestFreshFounderMatrix$/^%s$/^%s$' .", origin, class, f.Seed, origin, class)
+	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100, budget: &journeyBudget{}, pressure: &partyPressure{}, provisioned: true, collectNearby: true}
+	if !c.v.Creating || len(c.v.Party) != 0 {
+		t.Fatal("expected blank roster")
+	}
+	c.tick("create:" + origin + ":" + class + ":Dara")
+	checkFounderInventory(t, c.v)
+	if c.v.Level != 1 || f.soloID() != origin || f.hero(origin).ClassID != class {
+		c.fail("wrong founder")
+	}
+	return c
+}
+
+func TestFreshFounderReplay(t *testing.T) {
+	if os.Getenv("KITHLANDS_FOUNDER_MATRIX") != "1" {
+		t.Skip("set KITHLANDS_FOUNDER_MATRIX=1 to verify a fresh founder replay")
+	}
+	dir := trialBandDir(t)
+	t.Setenv("KITHLANDS_FOUNDER_SEED", "")
+	first := freshFounderPilot(t, dir, "vara", "frost")
+	pilotTestimonyRoute(first, true)
+	t.Setenv("KITHLANDS_FOUNDER_SEED", strconv.FormatInt(first.f.Seed, 10))
+	replay := freshFounderPilot(t, dir, "vara", "frost")
+	if replay.f.Seed != first.f.Seed || !reflect.DeepEqual(replay.f.world, first.f.world) {
+		t.Fatal("founder replay changed the world")
+	}
+	pilotTestimonyRoute(replay, true)
+	if !reflect.DeepEqual(replay.f.expedition, first.f.expedition) {
+		t.Fatal("founder replay changed the opening rewards or progress")
+	}
 }
 
 func TestFreshFounderMatrix(t *testing.T) {

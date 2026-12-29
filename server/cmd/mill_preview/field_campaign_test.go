@@ -103,7 +103,7 @@ func (c *campaign) input(cmd fieldCommand) {
 	before := c.f.anchor()
 	wins, serial := c.f.Progress.Wins, c.f.LootSerial
 	items := len(c.f.Equipment)
-	c.beginRewardInput()
+	c.beginRewardInput(cmd.Action)
 	v := pulse(c.f, cmd)
 	if c.training != nil {
 		c.training.observe(c, v)

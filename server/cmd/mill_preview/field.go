@@ -20,6 +20,10 @@ import (
 const fieldMaxMana = 100
 
 func (g *game) newField(dir, path string) (*fieldSession, error) {
+	return g.newFieldWithSeed(dir, path, 0)
+}
+
+func (g *game) newFieldWithSeed(dir, path string, seed int64) (*fieldSession, error) {
 	// Each expedition can have a different lineup. Never edit the legacy game.
 	local := *g
 	local.Company = slices.Clone(g.Company)
@@ -91,6 +95,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 			return nil, err
 		}
 	}
+	f.Seed = seed
 	if err = f.buildVault(dir, b); err != nil {
 		return nil, err
 	}

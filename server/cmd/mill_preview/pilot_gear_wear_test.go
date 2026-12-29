@@ -15,25 +15,69 @@ type gearWear struct {
 }
 
 type gearWearLog struct {
-	onEquip                        func(*campaign, string)
-	upgrades                       []bandUpgrade
-	at, elapsed                    float64
-	startGold, gold, earned, spent int
-	bought, sold                   int
-	items                          map[string]*gearWear
-	order                          []string
+	onEquip                         func(*campaign, string)
+	upgrades                        []bandUpgrade
+	at, elapsed                     float64
+	startGold, gold, earned, spent  int
+	bought, sold                    int
+	supplies, gear, tuition, mounts int
+	stock                           []int
+	equipment                       int
+	items                           map[string]*gearWear
+	order                           []string
 }
 
-func (c *campaign) beginRewardInput() {
+func (c *campaign) beginRewardInput(action string) {
 	if c.wear == nil {
 		c.measureGearWear()
 	}
 	c.wear.at, c.wear.gold = c.f.Elapsed, c.f.Gold
+	c.wear.stock = c.wear.stock[:0]
+	if action != "" {
+		c.wear.captureStock(c.f)
+	}
+}
+
+func (log *gearWearLog) captureStock(f *fieldSession) {
+	log.equipment = len(f.Equipment)
+	log.stock = log.stock[:0]
+	for _, m := range f.economy.Materials {
+		log.stock = append(log.stock, f.count(m.ID))
+	}
+}
+
+func (log *gearWearLog) spendDetail() string {
+	return fmt.Sprintf("recovery=%d materials=%d gear=%d mounts=%d training=%d other=%d", log.supplies, log.bought-log.supplies, log.gear, log.mounts, log.tuition, log.spent-log.bought-log.gear-log.mounts-log.tuition)
+}
+
+func (log *gearWearLog) charge(f *fieldSession, action string, cost int) {
+	switch {
+	case strings.HasPrefix(action, "mount:buy:"):
+		log.mounts += cost
+	case strings.HasPrefix(action, "trade:train:"):
+		log.tuition += cost
+	case len(log.stock) == 0:
+		return
+	case len(f.Equipment) > log.equipment:
+		log.gear += cost
+	default:
+		for i, n := range log.stock {
+			m := &f.economy.Materials[i]
+			if f.count(m.ID) <= n {
+				continue
+			}
+			log.bought += cost
+			if m.Use == "Eat" || m.Use == "Drink" || m.Use == "Bandage" || m.RestoreMana > 0 || m.ID == "potion" {
+				log.supplies += cost
+			}
+			return
+		}
+	}
 }
 
 func (log *gearWearLog) reportGold(t *testing.T, label string) {
 	t.Helper()
-	t.Logf("%s %.1fs gold %d → %d, received %d, spent %d, goods bought %d, goods sold %d, net restock cost %d", label, log.elapsed, log.startGold, log.gold, log.earned, log.spent, log.bought, log.sold, log.bought-log.sold)
+	t.Logf("%s %.1fs gold %d → %d, received %d, spent %d, goods bought %d, goods sold %d, net goods cost %d, spending %s", label, log.elapsed, log.startGold, log.gold, log.earned, log.spent, log.bought, log.sold, log.bought-log.sold, log.spendDetail())
 }
 
 func (log *gearWearLog) balance(f *fieldSession, action string) {
@@ -47,8 +91,8 @@ func (log *gearWearLog) balance(f *fieldSession, action string) {
 	trade := strings.TrimPrefix(action, "lot:")
 	verb, item, _ := strings.Cut(trade, ":")
 	switch {
-	case delta < 0 && (verb == "buy" || strings.HasPrefix(action, "reply:roost:buy:") || strings.HasPrefix(action, "reply:toll:toll_pier_") && strings.Contains(action, ":buy:")):
-		log.bought -= delta
+	case delta < 0:
+		log.charge(f, action, -delta)
 	case delta > 0 && (verb == "sell" || verb == "reserved"):
 		id, _, _ := strings.Cut(item, ":")
 		if f.material(id).ID != "" {
@@ -187,5 +231,34 @@ func TestPilotRestock(t *testing.T) {
 	log := c.wear
 	if bid <= 0 || log == nil || log.startGold != 60 || log.gold != 60-paid+bid || log.bought != paid || log.sold != bid || log.earned != bid || log.spent != paid {
 		t.Fatalf("incorrect net restock spend %+v, %s", log, f.Progress.Message)
+	}
+}
+
+func TestJourneySpending(t *testing.T) {
+	f := fresh(t)
+	f.Gold = 200
+	log := gearWearLog{gold: f.Gold}
+	debit := func(action, item string, n int) {
+		log.captureStock(f)
+		f.Gold -= n
+		if item != "" {
+			f.give(item, 1)
+		}
+		log.balance(f, action)
+	}
+	debit("reply:toll:"+coalStall+":buy", "sage_wrap", 3)
+	debit("reply:toll:"+coalScales+":assay:buy:alden", "silver", 18)
+	debit("reply:toll:"+shoalBooth+":pin:lining:alden", "fern", 12)
+	debit("reply:toll:"+boltPrefix+"ward:bolt:8:finish:mira", "moss", 15)
+	debit("reply:toll:"+boltPrefix+"ward:bolt:9:buy:water", "water", 2)
+	debit("trade:train:Cooking:0:alden", "", 3)
+	debit("mount:buy:alden", "", 100)
+	debit("service", "", 4)
+	log.captureStock(f)
+	f.Equipment = append(f.Equipment, fieldItem{ID: "test-cloak"})
+	f.Gold -= 20
+	log.balance(f, "reply:toll:gear:buy:cloak")
+	if log.spent != 177 || log.bought != 50 || log.spendDetail() != "recovery=5 materials=45 gear=20 mounts=100 training=3 other=4" {
+		t.Fatal(log.spendDetail(), log.spent, log.bought)
 	}
 }

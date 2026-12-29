@@ -68,11 +68,12 @@ func TestCourtLarder(t *testing.T) {
 	}
 	f.Foes[0].Chasing = false
 	wear := gearWearLog{gold: f.Gold}
+	wear.captureStock(f)
 	f.pierReply(buy)
 	wear.balance(f, buy)
 	f.detourHost = site.ID
 	f.pierReply(buy)
-	if wear.bought != 6 || f.Gold != 11 || f.count("ration") != before+4 {
+	if wear.bought != 6 || wear.supplies != 6 || f.Gold != 11 || f.count("ration") != before+4 {
 		t.Fatal("repeated or missing payment")
 	}
 	card = f.tollCard()
