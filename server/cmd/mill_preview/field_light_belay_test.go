@@ -201,3 +201,77 @@ func TestLightBelayBounds(t *testing.T) {
 		}
 	}
 }
+
+func TestLightWickApproach(t *testing.T) {
+	dir := trialBandDir(t)
+	for _, place := range []string{"sack", "wick"} {
+		t.Run(place, func(t *testing.T) {
+			f, err := testGame(t).newField(dir, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.openSchool()
+			f.awardXP(f.rules.Levels[18])
+			f.rest(&f.Progress)
+			d := f.secondToll.shoals
+			f.warpInFormation(f.place(shoalPrefix + place).point)
+			rat, thief := f.foe(d.Muster.Foes[0]), f.foe(d.Muster.Foes[1])
+			if rat == nil || thief == nil || rat.Level != d.Jobs[14].Quest.Level {
+				t.Fatal("missing on-level guard")
+			}
+			pulse(f, fieldCommand{Init: true})
+			pulse(f, fieldCommand{})
+			if thief.Chasing || rat.Chasing != (place == "sack") {
+				t.Fatal("unsafe deck outside combat")
+			}
+			if place == "wick" {
+				rat.Chasing = true
+				rat.point = f.anchor()
+			}
+			pulse(f, fieldCommand{})
+			if thief.Chasing != (place == "wick") || thief.Muster != "" {
+				t.Fatal("only a live chase near the wick should draw the thief without starting a muster")
+			}
+		})
+	}
+}
+
+func TestEarnedWickSolo(t *testing.T) {
+	root := os.Getenv("KITHLANDS_RIG_REPLAY")
+	if root == "" {
+		t.Skip("set KITHLANDS_RIG_REPLAY to the earned starboard post saves")
+	}
+	dir := trialBandDir(t)
+	p, save := earnedDrillFrom(t, dir, filepath.Join(root, "1-post2.json"), "wick")
+	c := p.campaign
+	l, q := c.f.activeBelay()
+	if c.f.Progress.Size != 1 || l == nil || q.ID != "shoal_tiller" || c.f.Marks[belayPhase] != 2 {
+		c.fail("expected solo load at last starboard post")
+	}
+	last := l.Stages[2]
+	pierChoice(c, last.Site, fmt.Sprintf(":belay:2:%d", last.Correct))
+	s := c.f.shoalStep(13, 2)
+	pierChoice(c, s.Site, ":"+c.f.shoalAnswer(13, 2, s.Correct, s))
+	c.visit(q.NPC)
+	p.turnInFitting(*q, 0)
+	c.fitBandWeapon(*q)
+	optic := c.f.secondToll.shoals.Jobs[14].Quest
+	c.acceptQuest(optic.ID)
+	trialCheckpoint(p, dir)
+	save("solo")
+	l = c.f.rigGuard(14, 0)
+	if l == nil {
+		c.fail("missing rat")
+	}
+	s = c.f.shoalStep(14, 0)
+	c.pressure = &partyPressure{}
+	pilotRigGuard(p, 14, 0, s.Site, l)
+	if c.kills != 1 || c.downs != 0 || c.v.Combat {
+		c.fail("unsafe solo pull")
+	}
+	pierChoice(c, s.Site, ":"+c.f.shoalAnswer(14, 0, s.Correct, s))
+	trialCheckpoint(p, dir)
+	if c.f.progress(optic) != 1 || c.f.rigGuard(14, 0) != nil {
+		c.fail("lost the wick on reload")
+	}
+}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Drydock · Separate the flour pen guards
+
+The level 19 mill rat waits until close enough for Grain bite to connect. It can draw the thief if approached near the spool. The southern pull preserves a solo route. The integrated TestReleasePressure replay compared 16 combinations of encounter, equipment, response and healer settings. The fitted trio took 16 damage when actively countering and 155 when idle. With the healer’s priority moves cleared the idle trio dropped to 2% minimum HP. Emergency basics remained available. The earned solo wick fight took 9.1 simulated seconds and never dropped below 77% HP. Inspected the new approach hint in the browser, verified campaign tracking at Aster, and passed data validation, balance simulation and browser reload. These are scripted observations. Full campaign handoffs and first-time human reactions remain unverified.
+
 ## December 29 · Carry the campaign through both routes
 
 The tracker now follows the last paid campaign quest when the next offer is available. Existing pins, active jobs and hidden tracking take precedence. On the earned trio Orchard run seven hand-ins previously suggested the meadow. The replay kept the main route through the roof, reached 20 and reloaded. Compared the [same saved turn-in in both browser builds](proofs/expedition-handoffs-y5ISjYTf/handoffs.webp). On the islands, the solo and trio diagnostics found nine and eight diversions respectively. Tamsin now describes the warrants box instead of asking players to speak with an NPC who has no work. Tested the journal text in Chrome, both handoff helpers and the level 15 departure. No quest accepts itself.
