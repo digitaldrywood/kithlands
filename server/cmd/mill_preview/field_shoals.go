@@ -36,6 +36,7 @@ type tidalShoals struct {
 	Litter shoalLitterRun
 	rent   *shaleRent
 	bolts  *shoalBolts
+	bowl   *supperRun
 
 	Anvil     shoalAnvil
 	Glass     shoalGlass
@@ -136,6 +137,9 @@ func (f *fieldSession) initShoals(dir string) error {
 	if err := f.initShaleRent(dir); err != nil {
 		return err
 	}
+	if err := f.initSupperRun(dir); err != nil {
+		return err
+	}
 	return f.initShoalBolts(dir)
 }
 
@@ -208,6 +212,9 @@ func (f *fieldSession) checkShoals() error {
 		return err
 	}
 	if err := f.checkShoalBolts(); err != nil {
+		return err
+	}
+	if err := f.checkSupperRun(); err != nil {
 		return err
 	}
 	return f.checkLightship()
@@ -287,6 +294,9 @@ func (f *fieldSession) shoalDirection(q *journalEntry, pos point) bool {
 	id, ok := strings.CutPrefix(q.Action, "use:")
 	if !ok {
 		id = q.Speaker
+	}
+	if on == 0 && q.ID == bowlQuest && strings.HasPrefix(id, coalPrefix) {
+		return f.coalDirection(q, pos)
 	}
 	to := f.shoalIsland(f.place(id).point)
 	if to != 0 {
@@ -493,7 +503,7 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 					q.Coda = d.Glass.Saved
 				}
 			case 4:
-				q.Coda = d.Health[f.shoalIndex(shoalFreight)]
+				q.Coda = d.Health[f.shoalIndex(shoalFreight)] + f.supperLead(false)
 				if !f.done(rentCase) {
 					q.Coda += " " + d.rent.Lead
 				}
@@ -537,7 +547,7 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return f.boltBook(f.rentBook(book))
+	return f.bowlBook(f.boltBook(f.rentBook(book)))
 }
 
 func (f *fieldSession) litterPending(site string) bool {
@@ -672,6 +682,9 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		}
 		return c
 	}
+	if f.bowlCard(site.ID, c, add) {
+		return c
+	}
 	if site.ID == shoalBooth && f.done("shoal_chain") {
 		return f.shoalSalvageCard(c, add)
 	}
@@ -720,6 +733,10 @@ func (f *fieldSession) litterClear() bool {
 
 func (f *fieldSession) shoalReply(site, verb string) {
 	f.detourHost = ""
+	if strings.HasPrefix(verb, "bowl:") {
+		f.bowlReply(site, verb)
+		return
+	}
 	if verb == "release" && f.litterPending(site) {
 		delete(f.Marks, shoalLitter)
 		q := f.secondToll.shoals.Jobs[5].Quest

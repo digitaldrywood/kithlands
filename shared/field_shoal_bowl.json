@@ -1,0 +1,44 @@
+{
+ "shoalbowl":"wild",
+ "areas":[], "blocks":[], "patrols":[],
+ "sites":[
+  {"id":"toll_pier_shoal_bowl","kind":"toll","prop":"Planks","name":"Customs sorting bench","wild":true,"x":4,"z":677},
+  {"id":"toll_pier_shoal_kitchen","kind":"toll","prop":"Planks","name":"Den’s supper table","wild":true,"x":0,"z":1455},
+  {"id":"toll_pier_coal_spring","kind":"toll","prop":"Planks","name":"Orchard water stand","wild":true,"x":-3,"z":1088}
+ ],
+ "bowl":{
+  "quest":{"id":"shoal_bowl","name":"A bowl with two marks","level":16,"npc":"salt_clerk","icon":"fish","after":"shoal_shelter",
+   "description":"Tamsin • I used to carry supper across to Shale Bank. The bowl came back full of spring water. Then a clerk decided a pot with two owners belonged to neither. I’ve found his old book. Bring me the marks from both ends of the run and I can put a crew back on it.",
+   "objective":"Trace both halves of the supper run, in either order.",
+   "benefit":"Reopen one service. Choose hot pike on Shale Bank or water and apple rings in Coal Orchard.",
+   "partyGuide":"Optional · Look under the old bowls in both districts.",
+   "readyLine":"I’ve put both names on the same line. I’d like to see the next clerk try to cross one out.",
+   "returnNote":"Take the signed order north to Tamsin at Customs Steps."},
+  "coalLead":"We found half a supper bowl by the dry trough. Help Den shelter her crew on Shale Bank, then ask Tamsin in Saltglass about the other half.",
+  "bankLead":"The crew found half a supper bowl. Help Neve divide the first water in Coal Orchard, then ask Tamsin in Saltglass about the other half.",
+  "ready":"Both crews have seen a piece of that bowl. Ask Tamsin at Customs Steps in Saltglass about the old supper run.",
+  "board":"toll_pier_shoal_bowl",
+  "orchard":[
+   {"site":"toll_pier_coal_leat_glass","task":"Coal Orchard · Check the dry kiln trough east of Neve.","scene":"The potters stacked their bowls upside down in the cracked trough. One has two crescent cuts beneath the glaze. Dessa still signs her pots that way.","mark":"two crescents","holder":"Dessa"},
+   {"site":"toll_pier_coal_leat_grow","task":"Coal Orchard · Check the growers’ dry trough west of Neve.","scene":"Somebody wedged a broken bowl into the scalded trough to catch the last drips. Yor’s forked pear branch is scratched into the clay.","mark":"forked branch","holder":"Yor"}
+  ],
+  "bank":[
+   {"site":"toll_pier_shoal_ward","task":"Shale Bank · Search the repaired net loft west of Den.","scene":"Tar from the patched roof has fixed a curved shard to the sill. Beneath the tar you can feel a fish with a split tail.","mark":"split tail","holder":"net loft"},
+   {"site":"toll_pier_shoal_well","task":"Shale Bank · Search the rain well east of Den.","scene":"A sliver of white glaze shines through the new well rope. The shard has a little heron on it, balanced on one leg.","mark":"one-legged heron","holder":"rain well"}
+  ],
+  "trace":"Take a rubbing of the mark",
+  "remember":"Rubbing in hand · %s",
+  "compare":"At Customs Steps, compare both rubbings with the old routes at the sorting bench south of Tamsin.",
+  "match":"Who made the bowl, and where did the crew use it?",
+  "wrong":"Dessa cuts moons, Yor draws branches. The loft uses a fish, the well a bird.",
+  "choose":"Customs sorting bench · One berth left. What goes aboard?",
+  "terms":"The other crossing stays empty for now. Your choice is final. Existing kitchen stock stays on sale.",
+  "leave":"Decide later",
+  "orders":[
+   {"site":"toll_pier_shoal_kitchen","choice":"Supper for Shale Bank · Pike for 6g","ending":"Den sets out hot pike at the supper table west of her on Shale Bank. The orchard crew still hauls its own water.","offer":"Buy Midsummer pike · 6g","receipt":"Packed Midsummer pike · −6g","price":6,"goods":{"midsummer_pike":1}},
+   {"site":"toll_pier_coal_spring","choice":"Water for the Orchard · 3 waters and apple rings for 5g","ending":"Neve stocks spring water and apple rings at the stand east of the Shift kitchen in Coal Orchard. Den keeps the soup pot on for her crew.","offer":"Buy 3 spring waters and honeyed apple rings · 5g","receipt":"Packed 3 spring waters and honeyed apple rings · −5g","price":5,"goods":{"water":3,"cider_rings":1}}
+  ],
+  "close":"Farewell",
+  "poor":"Come back with %d gold."
+ }
+}

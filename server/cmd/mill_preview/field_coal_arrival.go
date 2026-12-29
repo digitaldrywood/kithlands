@@ -242,7 +242,7 @@ func (f *fieldSession) coalDirection(q *journalEntry, pos point) bool {
 	if f.choirDirection(q, pos) {
 		return true
 	}
-	if !strings.HasPrefix(q.ID, "coal_") {
+	if !strings.HasPrefix(q.ID, "coal_") && !(q.ID == bowlQuest && strings.HasPrefix(q.Action, "use:"+coalPrefix)) {
 		if !f.inCoal(pos) {
 			return false
 		}
@@ -328,7 +328,7 @@ func (f *fieldSession) coalBook(book []questDef) []questDef {
 		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 			if k := f.Marks[coalWater]; q.ID == "coal_water" && k >= 1 && k <= 2 {
-				q.Coda = d.Spill.Posted[k-1]
+				q.Coda = d.Spill.Posted[k-1] + f.supperLead(true)
 				q.ReadyLine += " " + q.Coda
 			}
 			if k := f.Marks[coalFirst]; i == 2 && (k == 1 || k == 2) {
@@ -367,6 +367,9 @@ func (f *fieldSession) coalCurrent() (int, int) {
 func (f *fieldSession) coalCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.coal
 	c.Quest, c.Question = d.Coal.Name, site.Name
+	if f.bowlCard(site.ID, c, add) {
+		return c
+	}
 	if strings.HasPrefix(site.ID, reliefPrefix) {
 		return f.coalReliefCard(site.ID, c, add)
 	}
@@ -431,6 +434,10 @@ func (f *fieldSession) coalCard(site fieldSite, c *councilCard, add func(string,
 func (f *fieldSession) coalReply(site, verb string) {
 	d := &f.secondToll.coal
 	f.detourHost = ""
+	if strings.HasPrefix(verb, "bowl:") {
+		f.bowlReply(site, verb)
+		return
+	}
 	if strings.HasPrefix(site, reliefPrefix) {
 		f.reliefReply(site, verb)
 		return
