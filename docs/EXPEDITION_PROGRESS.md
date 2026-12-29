@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · First seats on Beck’s ferry
+
+A priority decision at Cod’s End brings Wella or Perren to the loading steps. Helping either finish the unloading work can cut off one enemy’s food supply later. No extra XP for choosing a longer path. Inspected the two offers in docs/proofs/expedition-deckhands-GiC1PXUK. TestEarnedUnload passed both routes on earned saves, including the lightship guards and optional captain on the trio route. TestUnloadAid and TestRigFeed also passed.
+
 ## December 29 · Keep pressure after the opening dodge
 
 Twenty-two level 15–19 patrols now recover their basic attack during the stun after a missed opener. The full dodge window, stun duration, base attack strength and enemy levels are unchanged. TestEarnedControlRoutes used the same post-Mint party and automated switches on both routes. In docs/proofs/expedition-patrols-n4js0Yj1/patrols.csv, direct damage taken across 31 encounters rose from 403 to 569. Encounters dealing at most four damage fell from 19 to 11. No one fell on either crossing. A separate west-route test showed that a shorter recovery after Condense erased the measured benefit of filtering poison for a trio, so that enemy keeps its original timing. Neither control route in the CSV fights it.

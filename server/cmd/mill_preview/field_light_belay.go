@@ -112,6 +112,11 @@ func (f *fieldSession) rigGuard(i, n int) *spareLine {
 			return nil
 		}
 	}
+	if h := f.guardHelper(l.Guard); h != nil {
+		advised := *l
+		advised.Warning = h.Warning
+		return &advised
+	}
 	return l
 }
 
@@ -217,6 +222,12 @@ func (f *fieldSession) startRigFeed(e *foeState, p patrol, pos point) bool {
 		return false
 	}
 	e.BraceSpent = true
+	if h := f.guardHelper(e.ID); h != nil {
+		e.Stun = b.Windup
+		f.events = append(f.events, fieldEvent{Kind: "technique", Actor: e.ID, Target: e.ID, Label: h.Credit, StoppedCast: b.Name})
+		f.Progress.Message = h.Stopped
+		return true
+	}
 	f.markCast(e, b.Name, b.Windup, b.Radius, pos)
 	return true
 }

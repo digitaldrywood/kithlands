@@ -55,6 +55,7 @@ type tidalShoals struct {
 		Back, Inspect        string
 	}
 	Brake   rescueBrake
+	Unload  [2]unloadShift
 	Warrant [2]warrantPath
 	Litter  shoalLitterRun
 	rent    *shaleRent
@@ -251,6 +252,9 @@ func (f *fieldSession) checkShoals() error {
 		}
 	}
 	if err := f.checkRescueYew(); err != nil {
+		return err
+	}
+	if err := f.checkUnload(); err != nil {
 		return err
 	}
 	if err := f.checkInquiry(); err != nil {
@@ -486,11 +490,16 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 		if f.Marks[shoalFirst] == 2 {
 			s = j.Reverse[n]
 		}
+		s = f.unloadStep(n, s)
 	case 12:
 		if n == 2 {
 			s.Line += " " + f.lightReadout()
 			if f.Marks[lightPort]+f.Marks[lightStarboard] == 0 {
-				s.Line = d.Lightship.Belay.Lead + " " + f.lightReadout()
+				lead := d.Lightship.Belay.Lead
+				if h := f.deckhand(); h != nil {
+					lead = h.Winch
+				}
+				s.Line = lead + " " + f.lightReadout()
 				s.Choices = d.Lightship.Belay.Set[:]
 			} else if f.belayMark(belayFirst) != 0 {
 				s.Line += " " + d.Lightship.Belay.Lines[f.belayMark(belayFirst)-1].Result
@@ -569,6 +578,9 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 		}
 		if i == 11 {
 			q.Description += " " + d.Lightship.Pay[f.shoalIndex(shoalFirst)]
+			if f.progress(q) == 0 {
+				q.Description += " " + f.dockShift().Lead
+			}
 		}
 		if i == 3 && !f.done(q.ID) && f.progress(q) == 0 {
 			q.Description += " " + d.Glass.Lead
@@ -614,6 +626,10 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 			case 7:
 				if d.bolts != nil && !f.done(d.bolts.Quest.ID) {
 					q.Coda = d.bolts.Lead
+				}
+			case 11:
+				if h := f.deckhand(); h != nil {
+					q.Coda = h.End
 				}
 			case 15:
 				q.Coda = f.secondToll.mint.News.Lead
@@ -1027,6 +1043,11 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		return
 	case i == 9 && n == 1:
 		f.Marks[shoalFirst] = k + 1
+	case i == 11 && n == 0 && k == 1:
+		f.Marks[unloadStage] = 1
+	case i == 11 && n == 2 && f.belayMark(unloadStage) > 0 && (k == s.Correct || k == 2):
+		f.unloadTurn(s, k)
+		return
 	case i == 12 && n == 2:
 		if !f.lightTurn(k) {
 			return
