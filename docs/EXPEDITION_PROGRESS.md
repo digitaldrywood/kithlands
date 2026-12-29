@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Cinder Road · A readable first pull
+
+The Briar Wolf turns before it crosses the thief’s route. Coming from the south you can [pick the wolf, dodge its pounce and win for 16 XP](proofs/expedition-bend-PwcxC3Md/wolf.webp). Crossing into the bend can still bring both enemies. TestCinderSouthernPull checked the approach indicator and the actual pursuit.
+
+TestValePressure replayed 18 encounter variations from level 4 saves. The inactive solo fell on the second single pull. The active trio kept at least 84% health across four. The separate linked fight by the ferry still killed an unattended tank. These are repeat comparisons of the same saves. They don’t add leveling time.
+
 ## December 28 · Honeyhill · The empty sleeve
 
 Mira can bring Lyra’s pollen lesson to Dovie. [White mooncups and blue bells, both outcomes and the retry prompt](proofs/expedition-honey-KA9hmYnQ/hill.webp) were checked in the browser. The hive shares Honeyhill’s harvest timer. The orchard ripens newly planted Cider Row apples 15% sooner. Confirming either outcome pays 19 XP at Tess, with no gold. The level 10 trellis visit remembers a late return.

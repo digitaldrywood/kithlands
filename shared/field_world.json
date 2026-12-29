@@ -172,7 +172,7 @@
     {"id":"archer","kind":"goblin","name":"Toll Archer","livery":"399bc1","x":47,"z":4.5,"to_x":45,"to_z":4.5,"level":4,"group":"brokenwatch","assistRange":11,"aimInside":1.6,
       "opener":{"name":"Toll shot","nextAttack":1.35,"cue":"bolt","warning":"Sidestep or guard to prevent a second volley.","windup":1.85,"radius":2.25,"reach":8,"recovery":1.5},
       "followUp":{"name":"Scattershot","cue":"scatter","warning":"Move out. The second volley hits harder.","impact":4,"windup":1.65,"radius":3.1}},
-    {"id":"scoria","kind":"wolf","x":36,"z":-9,"to_x":36,"to_z":-19,"level":4,"group":"cinder_watch","assistRange":11,
+    {"id":"scoria","kind":"wolf","x":36,"z":-9,"to_x":36,"to_z":-15,"level":4,"group":"cinder_watch","assistRange":11,
       "opener":{"name":"Cinder pounce","warning":"Dodge to stun the wolf or guard to stop its howl.","windup":1.85,"radius":1.7,"reach":5.5,"travel":0.55,"landing":1.45,"recovery":1.4},
       "followUp":{"name":"Cinder howl","warning":"Leave the wider circle before the howl.","windup":2.1,"radius":2.25}},
     {"id":"saddle_thief","kind":"goblin","x":38,"z":-21,"to_x":48,"to_z":-21,"level":4,"group":"cinder_watch",
