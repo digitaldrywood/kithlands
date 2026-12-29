@@ -129,6 +129,31 @@ func TestCopperLoomDive(t *testing.T) {
 	checkPatrolDive(t, "vault_loom_lookout", "Rafter dive", .85)
 }
 
+func TestWestStairDive(t *testing.T) {
+	const id = "rime_pack2"
+	checkPatrolDive(t, id, "Cornice dive", 1.45)
+	t.Run("guard", func(t *testing.T) {
+		f, i := patrolWindup(t, id)
+		e := &f.Foes[i]
+		f.resolveCast("guard", e)
+		f.advanceFoe(i, e.Remaining+.01)
+		if liveBlast(e) || e.Stun > 0 {
+			t.Fatal("guard should prevent falling ice without stunning the bat", e.fieldCast, e.Stun)
+		}
+	})
+	t.Run("trophy", func(t *testing.T) {
+		f := fresh(t)
+		i, e := f.liveFoe(id)
+		f.callQuarry(id)
+		f.warp(e.add(point{Z: -3}))
+		f.advanceFoe(i, .1)
+		hunt := f.economy.Hunts.bySite[id]
+		if f.currentPatrol(i).Opener != nil || e.MaxHP != hunt.Health || e.Cast == "Cornice dive" {
+			t.Fatal("patrol attack replaced the called quarry", e.Name, e.MaxHP, e.Cast)
+		}
+	})
+}
+
 func checkPatrolDive(t *testing.T, id, name string, expected float64) {
 	t.Helper()
 	for _, response := range []string{"dodge", "stay"} {

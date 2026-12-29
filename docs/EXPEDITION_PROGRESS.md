@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · West Stair · Rime Bat
+
+The bat now closes to 3.5 m, telegraphs its dive, and follows an unguarded hit with [falling ice](proofs/expedition-rimebat-lrYGE33f/burst.webp). Dodging the dive stuns it for 2.7 seconds. Level 8 solo minimum health was 61% on an active response and 14% on a missed one. Idle solo wiped. An idle trio now took 6.1 seconds with 64% minimum health instead of clearing untouched in 1.7. Earned solo and party routes from the receipt reached 10 without downs. Tested the counter, trophy, handline recovery and freight jobs.
+
 ## December 28 · H07.11 · The Price of the Back Row
 
 Vara’s earlier decisions now change the source of a disputed ticket and how the player tests the [ink across its torn halves](proofs/expedition-stubs-5DAlk4Ul/ink.webp). Players must support a finding before deciding how to protect the free seats. Four evidence combinations, incorrect findings, reload, spacing and the previous court assignments passed. Two fresh level 10 runs completed in 1,945.3 and 1,949.4 simulated seconds with 44% minimum health and no downs. The camera initially hid the samples, so the frame now sits beside the inspection mat. Both ink patterns were visible on retest. The planner checks 406 briefs.

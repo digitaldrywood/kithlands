@@ -2012,6 +2012,9 @@
     },
     {
       "id": "rime_pack2",
+      "bonusHP": 150,
+      "opener": {"name":"Cornice dive","warning":"Dodge to stun the bat. Any unguarded hit brings down ice.","windup":2,"radius":2.15,"reach":3.5,"recovery":2.7,"impact":0,"travel":0.65,"landing":1.45},
+      "followUp": {"name":"Broken ice","warning":"Leave the outer ring before the ice lands.","windup":2.4,"radius":2.85,"impact":0},
       "kind": "bat",
       "level": 8,
       "x": -42.0,
