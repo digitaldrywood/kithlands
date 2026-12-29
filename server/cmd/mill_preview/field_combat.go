@@ -1229,6 +1229,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			return
 		}
 		e.Timer = phase.Interval
+		if e.ID == cisternBoss && f.resolveReverse(e) {
+			return
+		}
 		center := point{e.AOEX, e.AOEZ}
 		radius := e.Radius
 		cast := e.Cast
@@ -1441,6 +1444,11 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if e.ID == lightCaptain && e.Phase > 1 && e.Hits == 1 && e.Timer <= 0 && f.mesh.clear(e.point, pos) {
 			e.Hits = phase.Frequency + 1
 			f.markLevy(e, spec.Phases[0], victim)
+			return
+		}
+		if e.ID == cisternBoss && e.Hits == 0 && e.Timer <= 0 && e.dist(pos) <= phase.Pursuit && f.mesh.clear(e.point, pos) {
+			e.Hits = 2
+			f.markLevy(e, phase, victim)
 			return
 		}
 		if e.Hits == 0 && f.lessonSparks(e, pos) {

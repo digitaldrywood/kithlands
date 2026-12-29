@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · A wet boot in the hamper · private level 19
+
+Pell’s sister is trapped beyond the Ash Cistern. Move off the red blast and hold the brass grate during reverse flow. A ring closes as the pull runs down and changes color when a living hero is in range. A geared trio originally finished before any vent. The first blast now follows the opening ready interval. Staged level 19 and earned level 20 solo and trio replays all vented without downs. Earned journeys took 103.2 and 90.6 seconds including travel. The equipped trio lost no health, so difficulty still needs review. [Browser inspection of the four states](proofs/expedition-siphon-yZKliu3A/grate.webp) used paused encounter copies. The plan checks 413 briefs.
+
 ## December 28 · What the island bunks actually restore · private recovery control
 
 KITHLANDS_ISLAND_RECOVERY=1 adds a party with supplies and no bunk visits to TestReserveIslands. The solo founder recovered 187 HP in 17 stops or finished with two rations and no stops. A trio reached a minimum of 79% health in both variants. Their 16 stops restored zero HP. Skipping every stop cost them no consumables in 11 fights. The healer supplied all 95 HP in the no-stop control, 64 after combat. These are accelerated continuations from earned saves. The result leaves party pressure open.

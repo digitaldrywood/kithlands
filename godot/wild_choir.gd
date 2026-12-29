@@ -10,12 +10,82 @@ const WATER := "3dada7"
 const SLATE := ["4c4750", "584f5f", "756e72", "61595f"]
 
 
+static func _indicator(land, at: Vector3, thickness: float) -> MeshInstance3D:
+	var rim := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 1. - thickness
+	torus.outer_radius = 1.
+	torus.rings = 64
+	torus.ring_segments = 6
+	rim.mesh = torus
+	var surface := StandardMaterial3D.new()
+	surface.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rim.material_override = surface
+	rim.visible = false
+	rim.position = at + Vector3.UP * .14
+	land._scenery(rim)
+	return rim
+
+
+static func refresh(land, state: Dictionary) -> void:
+	if not is_instance_valid(land.drain_rim):
+		return
+	var cue: String = state.get("cue", "idle")
+	var active := cue in ["drain", "vented"]
+	land.drain_rim.visible = active
+	land.drain_timer.visible = cue == "drain"
+	if not active:
+		return
+	var radius := float(state.radius)
+	var caught := cue == "vented" or bool(state.occupied)
+	land.drain_rim.scale = Vector3(radius, 1., radius)
+	land.drain_rim.material_override.albedo_color = Color("7effb9") if caught else Color("ffd465")
+	if cue == "drain":
+		var size := maxf(.05, radius * float(state.remaining) / maxf(.01, state.duration))
+		land.drain_timer.scale = Vector3(size, 1., size)
+		land.drain_timer.material_override.albedo_color = Color("bffff3") if caught else Color("fff2d2")
+
+
 static func place(land, site: Dictionary) -> void:
 	var key: String = site.id.trim_prefix("toll_pier_choir_")
 	var at := Vector3(site.x, 0., site.z)
 	at.y = land.footing.height(at)
 	var c := Carving.new(site.id)
 	match key:
+		"drain":
+			c.beam(Vector3.DOWN * .32, Vector3.UP * .045, 1.8, SOOT, 1.8, 36)
+			for i in 17:
+				var x := (i - 8) * .19
+				c.slab(Vector3(x, .071, 0.), Vector3(.086, .05, sqrt(2.85 - x * x) * 2.), COPPER)
+			for i in 24:
+				var a := TAU * i / 24.
+				c.slab(Vector3(sin(a) * 1.74, .094, cos(a) * 1.74), Vector3(.41, .063, .129), BRASS, a)
+			land.drain_rim = _indicator(land, at, .046)
+			land.drain_timer = _indicator(land, at, .026)
+		"cistern":
+			at.z -= 1.3
+			for x in [-.73, .73]:
+				c.slab(Vector3(x, .58, 0.), Vector3(.24, 1.95, .45), SOOT)
+			c.beam(Vector3(-1., 1.21, 0.), Vector3(1., 1.21, 0.), .29, COPPER, .29, 14)
+			for i in 10:
+				var x := (i - 5) * .118
+				c.beam(Vector3(x, 1.21, 0.), Vector3(x + .098, 1.21, 0.), .34, BRASS, .34, 14)
+			c.beam(Vector3(1., 1.21, 0.), Vector3(1., 1.87, 0.), .075, SOOT)
+			c.beam(Vector3(1., 1.87, 0.), Vector3(1.41, 1.87, 0.), .11, BRASS)
+		"hamper", "sled":
+			at.z -= 1.3
+			if key == "sled":
+				for z in [-.59, .59]:
+					c.slab(Vector3(0., .11, z), Vector3(3., .31, .15), SOOT)
+					c.beam(Vector3(1.48, .12, z), Vector3(1.81, .51, z), .098, COPPER)
+				c.slab(Vector3.UP * .29, Vector3(2.93, .16, 1.41), "85442b")
+			for i in (3 if key == "sled" else 1):
+				var pos := Vector3((i - 1) * .91, .37, 0.) if key == "sled" else Vector3.ZERO
+				for j in 6:
+					c.slab(pos + Vector3.UP * (.06 + j * .115), Vector3(.83, .104, .73), "ba8648" if j % 2 else "865332")
+				c.slab(pos + Vector3.UP * .72, Vector3(.86, .087, .76), "ebd29e")
+				for x in [-.25, .25]:
+					c.slab(pos + Vector3(x, .4, 0.), Vector3(.058, .78, .78), SOOT)
 		"hoist", "return":
 			for x in [-1.42, 1.42]:
 				for z in [-1., 1.]:

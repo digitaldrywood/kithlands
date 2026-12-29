@@ -262,7 +262,7 @@ func (f *fieldSession) emberSowReply(site, verb string) {
 }
 
 func (f *fieldSession) sowDormant(id string) bool {
-	return id == sowBoss && f.Marks[sowActive] == 0 || id == choirKeeper && f.Marks[choirCall] == 0
+	return id == cisternBoss && f.Marks[cisternAwake] == 0 || id == sowBoss && f.Marks[sowActive] == 0 || id == choirKeeper && f.Marks[choirCall] == 0
 }
 
 func (f *fieldSession) prepareSow() {
@@ -279,6 +279,9 @@ func (f *fieldSession) prepareSow() {
 }
 
 func (f *fieldSession) sowSpec(id string, s *foeSpec) {
+	if id == cisternBoss {
+		s.Phases = f.secondToll.coal.Choir.cistern.Phases
+	}
 	if id == choirKeeper {
 		s.Phases = f.secondToll.coal.Choir.Phases
 	}
@@ -288,6 +291,10 @@ func (f *fieldSession) sowSpec(id string, s *foeSpec) {
 }
 
 func (f *fieldSession) sowImpact(e *foeState, cast string, center point, caught int) {
+	if e.ID == cisternBoss {
+		f.startReverse(e, cast)
+		return
+	}
 	if e.ID == choirKeeper {
 		f.choirImpact(e, cast, caught)
 		return

@@ -21,6 +21,8 @@ const (
 )
 
 type coalChoir struct {
+	cistern *ashCistern
+
 	Choir struct {
 		fieldRect
 		Name, Anchor, Quest string
@@ -61,7 +63,10 @@ func (f *fieldSession) initKilnChoir(dir string) error {
 			prev = id
 		}
 	}
-	return f.mergeCoalBand("choir", b)
+	if err := f.mergeCoalBand("choir", b); err != nil {
+		return err
+	}
+	return f.initCistern(dir)
 }
 
 func (f *fieldSession) expandWildChart(key string, south float64) error {
@@ -143,6 +148,9 @@ func (f *fieldSession) checkChoir() error {
 		if p.Name == "" || p.Levy.Warning == "" || p.Radius <= 0 || p.Frequency < 1 || p.Interval <= 0 || p.Windup <= 0 || p.Threshold <= 0 || i > 0 && d.Phases[i-1].Threshold <= p.Threshold {
 			return fmt.Errorf("invalid Choir strike")
 		}
+	}
+	if err := f.checkCistern(); err != nil {
+		return err
 	}
 	if len(f.rules.Levels) < 20 {
 		return nil
@@ -251,7 +259,7 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return book
+	return f.cisternBook(book)
 }
 
 func (f *fieldSession) choirCurrent(site string) (int, int) {
@@ -290,6 +298,9 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 		}
 		return c
 	}
+	if f.cisternCard(site.ID, c, add) {
+		return c
+	}
 	i, n := f.choirCurrent(site.ID)
 	if i < 0 {
 		return nil
@@ -319,6 +330,10 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 	if dest != "" {
 		f.warpInFormation(f.place(dest).point)
 		f.Progress.Message = f.place(dest).Name
+		return
+	}
+	if strings.HasPrefix(verb, "cistern:") {
+		f.cisternReply(site, verb)
 		return
 	}
 	i, n := f.choirCurrent(site)

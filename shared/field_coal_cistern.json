@@ -1,0 +1,43 @@
+{
+ "ashcistern":"wild",
+ "areas":[
+  {"id":"choir_overflow","name":"Overflow channel","kind":"road","district":"choir","x":48,"z":1292,"w":9,"d":23,"wild":true},
+  {"id":"choir_cistern","name":"Ash Cistern","kind":"clearing","district":"choir","x":61,"z":1310,"w":36,"d":37,"wild":true}
+ ],
+ "blocks":[],
+ "sites":[
+  {"id":"toll_pier_choir_hamper","kind":"toll","name":"Dinner hamper","x":-11,"z":1234,"wild":true,"prop":"Planks"},
+  {"id":"toll_pier_choir_cistern","kind":"toll","name":"Cistern winch","x":64,"z":1297,"wild":true,"prop":"Planks"},
+  {"id":"toll_pier_choir_drain","kind":"toll","name":"Counterweight grate","x":64,"z":1312,"wild":true,"prop":"Planks"},
+  {"id":"toll_pier_choir_sled","kind":"toll","name":"Stranded wagon","x":51,"z":1321,"wild":true,"prop":"Planks"}
+ ],
+ "patrols":[
+  {"id":"choir_siphon","name":"Slag siphon","kind":"slime","level":19,"x":64,"z":1312,"to_x":64,"to_z":1312,"bonusHP":785,"livery":"ca954f"}
+ ],
+ "cistern":{
+  "quest":{"id":"coal_cistern","level":19,"npc":"choir_pell","name":"A wet boot in the hamper","icon":"food","xp":394,"gold":24,
+   "description":"Pell • My sister always sends down two pies. Today I got a boot in a basket. I know that boot. She ties the lace round her ankle twice so it won’t catch in the spokes. Go see what she’s put inside it.",
+   "readyLine":"I asked why she didn’t shout. She said she’d been shouting for an hour. We really must stop running that drum at mealtimes.",
+   "returnNote":"Tell Pell his sister got through. He’s by the soot cage.",
+   "benefit":"Reopen the dinner wagon. Vent the pump to save an extra parcel."},
+  "steps":[
+   {"site":"toll_pier_choir_hamper","task":"Open the dinner hamper beside the fitters’ bench","line":"An old spoon is wedged in the toe. Pell’s sister has scratched a message in the soft tin. “I’ve got them up on the wagon. The sump’s full. Send somebody who can work a foot valve.”","choices":["Follow the east pipe south to the cistern"]},
+   {"site":"toll_pier_choir_cistern","task":"Wind the winch south of the east foot valve","line":"A slab of living slag has swallowed the valve. Turning the handle will wake it. Dodge its red blast. When the flow reverses, keep one hero on the round grate until the pull ends. That breaks its shell and saves a parcel. An empty grate lets it mend.","choices":["Wake the slag siphon · Level 19"]},
+   {"site":"toll_pier_choir_drain","task":"Break the siphon · dodge red, then hold the grate","line":"The counterweight needs one pair of boots on it when the pull ends. A second pair makes no difference.","choices":["Step back"]},
+   {"site":"toll_pier_choir_sled","task":"Release the wagon south of the grate","line":"Pell’s sister cups her hands. “If you open the wrong way we’ll go straight back down! Which end did they put the new roof on? I can get the riders off there.”","choices":["Roll to the pickers’ dormitory","Roll to the main cage"],"hint":"Read the chalk mark on the roof order."}
+  ],
+  "loads":[
+   {"order":"The pickers got the roof. The main cage flooded. I’ve got three fitters with me.","end":"The fitters come down the pickers’ stairs with fresh pies for the night shift.","item":"midsummer_pike","price":5},
+   {"order":"The main cage got the roof. The dormitory flooded. I’ve got six pickers with me.","end":"The pickers crowd into the dry cage. They’ve saved two bales of clean dressings.","item":"heavy_sage_wrap","price":3}
+  ],
+  "phases":[{"name":"Ash spout","release":"vent","levy":{"aim":"leader","warning":"Step clear of the spout. Next, hold the round grate."},"threshold":100,"power":7,"impact":15,"frequency":2,"radius":3.35,"interval":1.85,"windup":2.5,"pursuit":9}],
+  "radius":3.2,"pull":4.4,"stun":2.8,"repair":7,"crack":26,
+  "reverse":"Reverse flow","signal":"Stand on the round grate until the pull ends. One hero is enough.",
+  "hit":"The grate drops. The siphon loses %d health and stalls.",
+  "miss":"Empty grate. The siphon repairs %d health. Step onto the grate on the next pull.",
+  "danger":"Dodge the spout, then stand on the round grate until the pull ends.",
+  "reopen":"Pell’s sister is serving the next shift at the dinner hamper by the bench.",
+  "gift":"Take %s ×%d from the wagon",
+  "sale":"Buy %s · %d gold","need":"A parcel of %s costs %d gold."
+ }
+}

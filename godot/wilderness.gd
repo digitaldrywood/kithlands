@@ -16,6 +16,8 @@ const VOICES := {
 }
 var _tern_lights := {}
 var coal_fire: Node3D
+var drain_rim: MeshInstance3D
+var drain_timer: MeshInstance3D
 var rescue_props := []
 var rig_scarf: MeshInstance3D
 var boat_lead: Node3D
@@ -704,6 +706,7 @@ func _sync() -> void:
 		rig_scarf.visible = _progress.get("rig_rescued", false)
 	_shelf.refresh(int(_progress.get("shelf_light", 0)), int(_progress.get("shelf_trade", 0)), int(_progress.get("shelf_shares", 0)))
 	_wood.refresh(_progress.get("wood", {}))
+	preload("res://wild_choir.gd").refresh(self, _progress.get("cistern", {}))
 	_handline.refresh(_progress.get("handline", {}))
 	preload("res://wild_coal.gd").refresh(self, _progress)
 	preload("res://wild_rescue.gd").refresh(rescue_props, _progress.get("manifest", {}))
