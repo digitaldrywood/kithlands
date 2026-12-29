@@ -4,6 +4,15 @@ import "fmt"
 
 const roadSong = "road_song"
 
+func (f *fieldSession) awaitSongAnswer(e *foeState) bool {
+	d := f.drillTargets[e.ID]
+	if d == nil || d.Class != "song" || f.Progress.Size <= 1 {
+		return false
+	}
+	q, i := f.drillQuest(d)
+	return i >= 0 && i == f.Leader && f.Progress.HP[i] > 0 && d.Steps[f.Marks[q.Event]].ID == e.ID && e.Drill == "verse:"+q.ID && f.Cooldowns[q.Event+":beat"] > 0
+}
+
 func (f *fieldSession) songSide(e *foeState, q questDef, step drillStep, n int) (bool, bool, string) {
 	left := f.Cooldowns[q.Event+":beat"]
 	second := e.Drill == "verse:"+q.ID && left > 0
@@ -16,11 +25,42 @@ func (f *fieldSession) songSide(e *foeState, q questDef, step drillStep, n int) 
 	if north {
 		gap = -gap
 	}
-	cue := fmt.Sprintf("Sing %s · %g m from the road centre", side, step.Verge)
-	if second {
-		cue = fmt.Sprintf("Answer %s · %.1f s", side, left)
+	ready := gap >= step.Verge
+	cue := fmt.Sprintf("Move %s %.1f m", side, step.Verge-gap)
+	if ready {
+		cue = side
 	}
-	return gap >= step.Verge, second, cue
+	if second {
+		cue = fmt.Sprintf("%s · Beat %.1fs", cue, left)
+	}
+	return ready, second, cue
+}
+
+func (f *fieldSession) songDrillCue(e *foeState, q questDef, step drillStep, n int, skills []fieldSkill) string {
+	ready, _, cue := f.songSide(e, q, step, n)
+	if !ready {
+		return cue
+	}
+	for i := range skills {
+		s := &skills[i]
+		if s.ID != "spark" {
+			continue
+		}
+		switch {
+		case f.CastID == s.ID && f.Casting.Remaining > 0:
+			return "Hold · " + cue
+		case s.Approach != "":
+			return "Move closer · " + cue
+		case s.Remaining > 0:
+			return fmt.Sprintf("%s %.1fs · %s", s.Name, s.Remaining, cue)
+		case s.Reason != "":
+			return s.Reason
+		default:
+			s.Counter = true
+			return s.Name + " · " + cue
+		}
+	}
+	return cue
 }
 
 func (f *fieldSession) beat(e *foeState, q questDef, step drillStep, n int) bool {

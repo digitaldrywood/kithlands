@@ -1,6 +1,7 @@
 package main
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -271,6 +272,14 @@ func TestEarnedScouts(t *testing.T) {
 	earnedStrikerDrill(t, src, "kest", "chain", runScouts)
 }
 
+func TestEarnedSong(t *testing.T) {
+	src := os.Getenv("KITHLANDS_SKALD_HAVEN")
+	if src == "" {
+		t.Skip("requires skald-haven.json from TestEarnedSkaldRecruit")
+	}
+	earnedStrikerDrill(t, src, "fenn", "song", runSong)
+}
+
 func TestEarnedSkate(t *testing.T) {
 	src := os.Getenv("KITHLANDS_IRONBOUND_HAVEN")
 	if src == "" {
@@ -336,10 +345,19 @@ func earnedStrikerDrill(t *testing.T, src, hero, class string, pilot func(*campa
 					if f.freezeDuration(f.Leader, false) != duration {
 						c.fail("lost freeze duration")
 					}
+				} else if class == "song" && variant == "trio" {
+					probe := *f
+					probe.Cooldowns = maps.Clone(f.Cooldowns)
+					probe.quicken(f.Leader, 0)
+					left, bonus := probe.roadBeat()
+					if active && (left != 7 || bonus != .3 || probe.Haste != 0) || !active && (left != 0 || probe.Haste != 3) {
+						c.fail("wrong party haste")
+					}
+
 				} else if active {
 					reach = d.Range
 				}
-				if skill.Range != reach || skill.Owner != f.Leader || (skill.Name == d.Name) != active || skill.AOE != (class == "chain" && variant == "trio" && !active) {
+				if skill.Range != reach || skill.Owner != f.Leader || (skill.Name == d.Name) != active || skill.AOE != (variant == "trio" && (class == "chain" && !active || class == "song")) {
 					t.Fatalf("wrong attack %s reach %g aoe %t", skill.Name, skill.Range, skill.AOE)
 				}
 				amounts[n], _ = f.projectAttack(f.Leader, &f.Foes[0], f.sparkPower(f.Leader, 20), d.Skill)

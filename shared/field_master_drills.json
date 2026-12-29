@@ -291,7 +291,7 @@
           "id": "cart_axe",
           "site": "drill_lead",
           "verge": 2, "window": 9,
-          "hint": "Hit the axle cutter with {skill} from north of the chestnut, then again from south of her within 9 s. Defeat him.",
+          "hint": "Hit the axle cutter with {skill} 2 m north of the chestnut, then 2 m south within 9 s. Groups pause basic attacks between beats. Finish him.",
           "success": "The chestnut’s moving! Finish the cutter.",
           "retry": "Elin • Strike from the north verge first. Cross to the south and strike again in nine seconds."
         },
@@ -299,7 +299,7 @@
           "id": "cart_rope",
           "site": "drill_tail",
           "verge": 2, "window": 9,
-          "hint": "Hit the rope thief with {skill} south of the grey, then north within 9 s. Defeat him.",
+          "hint": "Hit the rope thief with {skill} 2 m south of the grey, then 2 m north within 9 s. Groups pause basic attacks between beats. Finish him.",
           "success": "The grey trots on. Finish the thief.",
           "retry": "Elin • This one starts south. Sing the second bar on the north verge before nine seconds pass."
         }

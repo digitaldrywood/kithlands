@@ -380,7 +380,7 @@ func (f *fieldSession) frostDrillCue(d *masterDrill, n int, e *foeState, skills 
 
 func (f *fieldSession) drillCounter(frame *fieldFrame) bool {
 	d := f.drillTargets[frame.Target]
-	if d == nil || d.Class != "ward" && d.Class != "leech" && d.Class != "flame" && d.Class != "chain" && d.Class != "frost" {
+	if d == nil || d.Class != "ward" && d.Class != "leech" && d.Class != "flame" && d.Class != "chain" && d.Class != "frost" && d.Class != "song" {
 		return false
 	}
 	q, i := f.drillQuest(d)
@@ -396,6 +396,14 @@ func (f *fieldSession) drillCounter(frame *fieldFrame) bool {
 	if e == nil || e.Drill == q.ID {
 		return false
 	}
+	target := slices.IndexFunc(frame.Enemies, func(v fieldEnemy) bool { return v.ID == step.ID })
+	if target < 0 {
+		return false
+	}
+	if d.Class == "song" {
+		frame.Enemies[target].DrillHint = f.songDrillCue(e, q, step, n, frame.Skills)
+		return true
+	}
 	remaining := e.Remaining
 	if !liveBlast(e) {
 		if d.Class != "frost" || n != 1 || e.Drill != "slip:"+q.ID || e.Stun <= 0 || f.Cooldowns[q.Event+":slip"] <= 0 {
@@ -405,10 +413,6 @@ func (f *fieldSession) drillCounter(frame *fieldFrame) bool {
 	}
 	if remaining <= combatStep+impactTolerance {
 		return true
-	}
-	target := slices.IndexFunc(frame.Enemies, func(v fieldEnemy) bool { return v.ID == step.ID })
-	if target < 0 {
-		return false
 	}
 	switch d.Class {
 	case "frost":

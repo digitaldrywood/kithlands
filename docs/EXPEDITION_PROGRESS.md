@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · CL08.3 · keep the Skald’s second beat playable
+
+The first earned trio run failed when basic attacks killed the target during Quickstep’s cooldown. The company now pauses basic attacks against that target while awaiting the answering beat. TestSkaldHold covers manual actions, expiry, death, advancing and answering. Earned Fenn completed TestEarnedSong solo in 84.3 simulated seconds at a 53% health floor and with Auto in 57.5 at 85%. Inspected [opening, crossing and answering cues](proofs/expedition-song-dJ6UdmWO/beat.webp), including separate labels for beat and stun timers. Godot script checks, TestMasterDrillTrio and the staged Skald tests passed. Private level 20 only.
+
 ## December 29 · Rime · two ordinary level 8 patrols
 
 Added [Raking dive and Floe split](proofs/expedition-rime-7ZOb7Whm/rime.webp) to a bat and an ooze that previously died without touching the party. Verified their warning circles, exposure markers and responses in the browser. The same fresh trio now faced 3.5–3.6 seconds of combat per pull versus 1.1–1.2. A solo Oath took 11.2–17.6 seconds on the first three such pulls. TestPilotVendorRoad finished with the same level, XP, 48% health floor and zero downs. Total time rose from 3,155.6 to 3,222.7 simulated seconds. TestPilotWinterLoads, TestWinterLoads, TestPatrolOpeningWound, data validation and the balance simulation passed.

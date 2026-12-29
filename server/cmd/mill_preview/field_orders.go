@@ -115,7 +115,7 @@ func (f *fieldSession) basicTarget(i int, focus *foeState, p tacticProfile, cust
 	reach := f.attackReach(i)
 	here := f.Members[i]
 	allowed := func(e *foeState) bool {
-		return here.dist(e.point) < reach && (!custom || f.allowBasic(i, e, p))
+		return here.dist(e.point) < reach && (!custom || f.allowBasic(i, e, p)) && (e.Drill == "" || !f.awaitSongAnswer(e))
 	}
 	best := f.rankTarget(i, nil, false, allowed)
 	if best != nil {

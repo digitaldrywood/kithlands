@@ -184,50 +184,64 @@ func TestMasterShortChain(t *testing.T) {
 }
 
 func TestEarnedIronboundRecruit(t *testing.T) {
+	recruitForIslands(t, "kest", "iron", "anchor")
+}
+
+func TestEarnedSkaldRecruit(t *testing.T) {
+	p, save, dir := recruitForIslands(t, "fenn", "skald", "song")
+	trainAtShelf(p, save, dir, "fenn")
+}
+
+func recruitForIslands(t *testing.T, id, tag, career string) (*pilgrimage, func(string), string) {
+	t.Helper()
 	source := os.Getenv("KITHLANDS_CISTERN_SAVES")
 	if source == "" {
 		t.Skip("requires earned trio Coal Orchard save")
 	}
 	dir := trialBandDir(t)
-	p, save := earnedDrillPilot(t, dir, source, "trio", "iron")
+	p, save := earnedDrillPilot(t, dir, source, "trio", tag)
 	c := p.campaign
 	c.budget = &journeyBudget{}
 	c.measureGearWear()
-	if !c.f.done("coal_roof") || c.f.unlocked("kest") || c.f.done("shoal_writ") {
-		c.fail("expected company before Kest and the islands")
+	if !c.f.done("coal_roof") || c.f.unlocked(id) || c.f.done("shoal_writ") {
+		c.fail("expected company before recruitment and the islands")
 	}
 	recallDrillPilot(c)
 	offered := false
 	for _, hero := range c.v.Roster {
-		if hero.ID == "kest" && !hero.Available && hero.Homeland != "" && slices.Contains(hero.Paths, "anchor") {
+		if hero.ID == id && !hero.Available && hero.Homeland != "" && slices.Contains(hero.Paths, career) {
 			offered = true
-			t.Logf("Recruit Kest %s · %s · %v", hero.Homeland, hero.ClassID, hero.Paths)
+			t.Logf("Recruit %s %s · %s · %v", id, hero.Homeland, hero.ClassID, hero.Paths)
 		}
 	}
 	if !offered {
-		c.fail("missing Kest story")
+		c.fail("missing story for " + id)
 	}
 	save("roster")
-	p.recruit("kest")
-	c.visit("camp")
-	if c.f.Lineup[1] != "kest" {
-		c.turn("swap:kest")
+	if id == "fenn" {
+		c.turn("class:" + id + ":" + career)
 	}
-	t.Logf("Kest recruited %v %d training L%d · %s", c.f.Lineup, c.f.Masteries["kest"].Training, c.f.heroLevel("kest"), c.v.Message)
-	if c.f.Lineup[1] != "kest" || !c.f.completedOrigin("kest") {
-		c.fail("Kest did not join")
+	p.recruit(id)
+	c.visit("camp")
+	if c.f.Lineup[1] != id {
+		c.turn("swap:" + id)
+	}
+	t.Logf("%s recruited %v %d training L%d · %s", id, c.f.Lineup, c.f.Masteries[id].Training, c.f.heroLevel(id), c.v.Message)
+	if c.f.Lineup[1] != id || !c.f.completedOrigin(id) {
+		c.fail(id + " did not join")
 	}
 	p.campFit()
 	trialCheckpoint(p, dir)
-	save("kest")
+	save(id)
 	pilotShoals(p, dir, 1)
 	trialCheckpoint(p, dir)
 	save("shoals")
-	t.Logf("Shoals %d training L%d", c.f.Masteries["kest"].Training, c.f.heroLevel("kest"))
+	t.Logf("Shoals %d training L%d", c.f.Masteries[id].Training, c.f.heroLevel(id))
 	pilotLightship(p, dir, 1)
 	trialCheckpoint(p, dir)
 	save("ship")
-	t.Logf("Lightship %d training L%d", c.f.Masteries["kest"].Training, c.f.heroLevel("kest"))
+	t.Logf("Lightship %d training L%d", c.f.Masteries[id].Training, c.f.heroLevel(id))
+	return p, save, dir
 }
 
 func TestEarnedIronboundShelf(t *testing.T) {
@@ -237,8 +251,13 @@ func TestEarnedIronboundShelf(t *testing.T) {
 	}
 	dir := trialBandDir(t)
 	p, save := earnedDrillFrom(t, dir, src, "iron")
+	trainAtShelf(p, save, dir, "kest")
+}
+
+func trainAtShelf(p *pilgrimage, save func(string), dir, id string) {
+	p.t.Helper()
 	c := p.campaign
-	if !c.f.done(diveFinal) || c.f.done("shelf_watch") || !c.f.completedOrigin("kest") || c.f.Lineup[1] != "kest" {
+	if !c.f.done(diveFinal) || c.f.done("shelf_watch") || !c.f.completedOrigin(id) || c.f.Lineup[1] != id {
 		c.fail("missing Lightship handoff")
 	}
 	c.budget = &journeyBudget{}
@@ -252,10 +271,10 @@ func TestEarnedIronboundShelf(t *testing.T) {
 	save("bell")
 	pilotShelfHaven(p, dir, 1)
 	trialCheckpoint(p, dir)
-	t.Logf("Haven %d training L%d", c.f.Masteries["kest"].Training, c.f.heroLevel("kest"))
+	p.t.Logf("Haven %d training L%d", c.f.Masteries[id].Training, c.f.heroLevel(id))
 	save("haven")
-	if c.f.heroLevel("kest") != 20 || c.wipes != 0 {
-		c.fail("not ready for Ironbound")
+	if c.f.heroLevel(id) != 20 || c.wipes != 0 {
+		c.fail("not ready for class practice")
 	}
 }
 
