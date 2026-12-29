@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Put gear gains on the loot receipt
+
+The [Springtide seal pickup](proofs/expedition-seal-kWvb7qt6/seal.webp) showed +1 Power and +1% Haste. View selected the seal in Bags and Equip Dara saved it on the founder. The receipt shares the Bags formatter and only uses the spare line when gains fit and there are no losses. Six Godot checks passed. The cargo crate visible at the pickup still needs a placement fix.
+
 ## December 29 · Pursue the enemy selected by Tab
 
 With two nearby enemies, Tab and Enter in quick succession used to send an attack on the previous target in the same request. Pursuit now waits for the selected living enemy. [Starfall Quarry comparison](proofs/expedition-tab-knK9rpDS/tab.webp) shows the same rapid interaction with the level 5 founder. Native and headless browser checks selected Copper Thief after the change. The command queue also covers an empty response, the same target, movement, Escape and retry.

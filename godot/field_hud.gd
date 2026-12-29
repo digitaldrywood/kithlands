@@ -2203,6 +2203,16 @@ func _receipt_heading(width: float) -> String:
 	return label
 
 
+func _receipt_gain(width: float) -> String:
+	if receipt_lines.size() != 1 or not find_id or find_id != finds.last_gear:
+		return ""
+	var item := finds.last_piece(info)
+	if item.get("equipped") or item.get("requirement") or Finds.compare_ratings(item) != Finds.Comparison.GAIN:
+		return ""
+	var gain := " · ".join(Finds.rating_changes(item.change, 1))
+	return gain if font.get_string_size(gain, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x <= width else ""
+
+
 func _receipt_caption(width: float) -> String:
 	var heading := _receipt_heading(width)
 	if not find_id or find_id != finds.last_gear or reward_title == "Recent gains" or receipt_lines.size() > RECEIPT_ROWS:
@@ -2245,6 +2255,10 @@ func _reward() -> void:
 		for i in range(first, mini(first + RECEIPT_ROWS, receipt_lines.size())):
 			body.position.y += 19
 			_text(body, receipt_lines[i], 14, reward_color, HORIZONTAL_ALIGNMENT_LEFT)
+		var gain := _receipt_gain(body.size.x)
+		if gain:
+			body.position.y += 19
+			_text(body, gain, 14, Color("8de0b2"), HORIZONTAL_ALIGNMENT_LEFT)
 		return
 	var lines := _lines(reward_title, body.size.x, 15)
 	if lines[1].is_empty():

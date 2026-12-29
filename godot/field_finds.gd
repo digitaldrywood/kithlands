@@ -35,6 +35,19 @@ static func compare_ratings(item: Dictionary) -> Comparison:
 	return Comparison.LOSS if loss else Comparison.SAME
 
 
+static func rating_changes(d: Dictionary, direction: int) -> PackedStringArray:
+	var changes := PackedStringArray()
+	for key in RATINGS:
+		var amount := int(d.get(key, 0))
+		if amount * direction > 0:
+			var unit := "%" if key in ["haste", "ward"] else ""
+			changes.append("%+d%s %s" % [amount, unit, RATINGS[key]])
+	var bonus: String = d.get("gain" if direction > 0 else "loss", "")
+	if bonus:
+		changes.append(bonus)
+	return changes
+
+
 func last_piece(data: Dictionary) -> Dictionary:
 	if last_gear and data.get("inventory"):
 		for item in data.inventory:

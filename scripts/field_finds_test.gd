@@ -410,9 +410,18 @@ func _run() -> void:
 	helm.rarity = "rare"
 	check(hud._receipt_caption(245.) == "Rare · Upgrade for Brin", "missing gear rarity")
 	check(hud._receipt_caption(84.) == "Upgrade", "rarity displaced comparison")
+	helm.change = {"power": 1, "haste": 1}
+	check(hud._receipt_gain(208.) == "+1 Power · +1% Haste", "missing seal benefit on compact pickup")
+	check(hud._receipt_gain(42.).is_empty(), "partial stat list shown on narrow receipt")
+	hud.receipt_lines.append("+1 gold")
+	check(hud._receipt_gain(208.).is_empty(), "gain displaced another pickup")
+	hud.receipt_lines.resize(1)
 	helm.change.loss = "Crag 2pc"
+	check(hud._receipt_gain(208.).is_empty(), "set loss shown as a pure gain")
 	check(hud._receipt_heading(208.) == "Trade-off for Brin", "set loss hidden")
 	helm.requirement = "Requires level 3"
+	helm.change.erase("loss")
+	check(hud._receipt_gain(208.).is_empty(), "blocked gear offered gains")
 	check(hud._receipt_heading(208.) == "Last loot", "blocked gear marked upgrade")
 	saved.inventory = [duplicate]
 	hud.finds.collect({"inventory": [helm, duplicate]}, {"inventory": [duplicate]})

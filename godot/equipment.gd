@@ -1319,16 +1319,8 @@ static func change_summary(item: Dictionary, rich := true) -> String:
 	var d: Dictionary = item.change
 	var lines := PackedStringArray()
 	for direction in [1, -1]:
-		var changes := PackedStringArray()
-		for key in RATINGS:
-			var amount := int(d.get(key, 0))
-			if amount * direction > 0:
-				var unit := "%" if key in ["haste", "ward"] else ""
-				changes.append("%+d%s %s" % [amount, unit, RATINGS[key]])
+		var changes := Finds.rating_changes(d, direction)
 		var gain: bool = direction > 0
-		var bonus: String = d.get("gain" if gain else "loss", "")
-		if bonus:
-			changes.append(bonus)
 		if not changes.is_empty():
 			var line := ("Gain   " if gain else "Lose   ") + "   ·   ".join(changes)
 			if rich:
