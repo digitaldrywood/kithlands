@@ -768,6 +768,9 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	pos := f.anchor()
 	if f.inCoal(pos) {
 		frame.CoalBurn = f.Marks[coalFirst]
+		if stage := f.Marks[coalPicker]; stage != 0 && f.coalRemaining() > 0 {
+			frame.CoalPicker = stage
+		}
 		frame.CoalKid = f.Marks[flockKid]
 		frame.CoalWater = f.Marks[coalWater]
 		if f.secondToll.coal.relief != nil && f.done(coalCradleQuest) {

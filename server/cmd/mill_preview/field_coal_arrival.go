@@ -15,13 +15,21 @@ const (
 	coalTram   = coalPrefix + "tram"
 	coalHome   = coalPrefix + "home"
 	coalClock  = "coal_clock"
+	coalHound  = "coal_hound"
+	coalPicker = "coal:picker"
 	coalHunt   = "coal:hunt"
 	coalSide   = "coal:side"
 	coalEmber  = "coal:ember"
 	coalFirst  = "coal:first"
 )
 
+type coalPickerRun struct {
+	Seconds                                                       int
+	Offer, Accept, Hunt, Back, Late, Leave, Claim, Thanks, Report string
+}
+
 type coalArrival struct {
+	Picker   coalPickerRun
 	relief   *coalRelief
 	Choir    coalChoir
 	Sounding coalSounding
@@ -55,6 +63,10 @@ func (f *fieldSession) initCoalArrival(dir string) error {
 	}
 	if d.Coal.Name == "" || len(d.Jobs) != 3 || len(d.Writ) != 3 || len(d.Winds) != 2 || len(d.First) != 2 || len(d.Gifts) != 2 || d.Passage == "" || d.Leave == "" || d.Out == "" || d.Back == "" || d.Starter == "" || d.Countdown == "" || d.Seconds <= 0 {
 		return fmt.Errorf("missing orchard terms")
+	}
+	r := d.Picker
+	if r.Seconds <= 0 || strings.Count(r.Offer, "%d") != 1 || r.Accept == "" || r.Hunt == "" || r.Back == "" || r.Late == "" || r.Leave == "" || r.Claim == "" || r.Thanks == "" || r.Report == "" {
+		return fmt.Errorf("invalid picker rescue")
 	}
 	prev := ""
 	for i, id := range []string{"coal_wind", "coal_flue", "coal_brake"} {
@@ -144,6 +156,9 @@ func (f *fieldSession) checkCoalArrival() error {
 	if !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == coalClock && p.Level == d.Jobs[1].Quest.Level && f.inCoal(p.point) }) {
 		return fmt.Errorf("missing clock")
 	}
+	if !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == coalHound && f.inCoal(p.point) }) {
+		return fmt.Errorf("missing pit hound")
+	}
 	if err := f.checkCoalMeadow(); err != nil {
 		return err
 	}
@@ -222,13 +237,29 @@ func (f *fieldSession) coalStep(i, n int) riverStep {
 			s = j.Alternate
 		}
 	case 2:
-		if n == 1 {
+		if n == 1 && f.Marks[coalPicker] > 0 {
+			r := d.Picker
+			s.Choices = []string{r.Leave}
+			switch {
+			case f.coalRemaining() == 0:
+				s.Task, s.Line = r.Late, r.Late
+				s.Choices = j.Steps[1].Choices
+			case f.Marks[coalPicker] == 2:
+				s.Task, s.Line = fmt.Sprintf(d.Countdown, r.Back, f.coalRemaining()), r.Thanks
+				s.Choices = []string{r.Claim}
+			default:
+				s.Task, s.Line = fmt.Sprintf(d.Countdown, r.Hunt, f.coalRemaining()), r.Hunt
+			}
+		} else if n == 1 {
 			if f.coalRemaining() == 0 {
 				s = j.Steps[0]
 				s.Task = d.Starter
 			} else {
 				if f.Marks[coalSide] == 2 {
 					s = j.Alternate
+				} else if f.foe(coalHound) != nil {
+					s.Line = fmt.Sprintf(d.Picker.Offer, d.Picker.Seconds)
+					s.Choices = append(slices.Clip(s.Choices), d.Picker.Accept)
 				}
 				s.Task = fmt.Sprintf(d.Countdown, s.Task, f.coalRemaining())
 			}
@@ -254,11 +285,17 @@ func (f *fieldSession) coalBook(book []questDef) []questDef {
 			}
 			if k := f.Marks[coalFirst]; i == 2 && (k == 1 || k == 2) {
 				q.Coda = d.First[k-1]
+				if k == 1 && f.Marks[coalPicker] == 2 {
+					q.Coda += " " + d.Picker.Report
+				}
 				q.ReadyLine += " " + q.Coda
 			}
 		} else {
 			s := f.coalStep(i, n)
 			q.To, q.Objective = s.Site, s.Task
+			if i == 2 && n == 1 && f.Marks[coalPicker] == 1 && f.coalRemaining() > 0 {
+				q.To = d.Jobs[1].Steps[1].Site
+			}
 		}
 		book = append(book, q)
 	}
@@ -407,6 +444,9 @@ func (f *fieldSession) coalReply(site, verb string) {
 		f.Progress.Message = s.Task
 		return
 	case i == 2 && site == j.Steps[0].Site:
+		if f.Marks[coalPicker] != 0 {
+			return
+		}
 		f.Marks[coalSide] = k + 1
 		f.Marks[coalEmber] = int(math.Round(f.Elapsed*1000)) + d.Seconds*1000
 		if n == 1 {
@@ -415,15 +455,30 @@ func (f *fieldSession) coalReply(site, verb string) {
 			return
 		}
 	case i == 2 && n == 1:
-		if site != s.Site || f.coalRemaining() == 0 {
+		if site != s.Site || f.coalRemaining() == 0 && f.Marks[coalPicker] == 0 {
 			return
 		}
 		side := f.Marks[coalSide]
 		if side != 1 && side != 2 {
 			return
 		}
+		if k == 1 {
+			if side != 1 || f.Marks[coalPicker] != 0 || f.foe(coalHound) == nil {
+				return
+			}
+			f.questItem(coalPicker, 1)
+			f.Marks[coalEmber] = int(math.Round(f.Elapsed*1000)) + d.Picker.Seconds*1000
+			f.Progress.Message = f.coalStep(i, n).Task
+			return
+		}
+		count := 1
+		if f.Marks[coalPicker] == 2 && f.coalRemaining() > 0 && side == 1 {
+			count++
+		} else {
+			delete(f.Marks, coalPicker)
+		}
 		f.questItem(coalFirst, side)
-		f.give(d.Gifts[side-1], 1)
+		f.give(d.Gifts[side-1], count)
 		delete(f.Marks, coalEmber)
 	case n == 0 && q.ID == "coal_prime":
 		if !f.adjustPump(k == 1) {
@@ -461,6 +516,11 @@ func (f *fieldSession) coalDrop(e *foeState, p *lootPile) {
 	if e.ID == flockWolf {
 		f.flockDrop(p)
 		return
+	}
+	if e.ID == coalHound && f.Marks[coalPicker] == 1 && f.coalRemaining() > 0 {
+		if i, n := f.coalCurrent(); i == 2 && n == 1 {
+			f.questItem(coalPicker, 1)
+		}
 	}
 	if e.ID != coalClock {
 		return

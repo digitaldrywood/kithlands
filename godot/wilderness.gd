@@ -21,6 +21,9 @@ var _stations: Script:
 			_stations = load("res://wild_stations.gd")
 		return _stations
 var sight_flags := {}
+var picker_tree := Vector3.ZERO
+var picker_brake := Vector3.ZERO
+var picker: Dictionary
 var duct_wicks: Array[MeshInstance3D] = []
 var belay_loads := {}
 var _reeds := preload("res://wild_reed.gd").new()
@@ -734,6 +737,8 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 		return
 	if not _initialized:
 		_initialize_land()
+	if picker or _progress.has("coal_picker"):
+		_stations.PIERS.coal.signal_picker(self, point, int(_progress.get("coal_picker", 0)))
 	for strip in duct_wicks:
 		if strip.position.distance_squared_to(point) < 40. * 40.:
 			var phase := Time.get_ticks_msec() * .012 + strip.position.x * 5.

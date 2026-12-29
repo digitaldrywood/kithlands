@@ -509,6 +509,7 @@ type fieldFrame struct {
 	Handline       *lineView        `json:"handline,omitempty"`
 	Patient        *point           `json:"patient,omitempty"`
 	LampLit        bool             `json:"lamp_lit,omitempty"`
+	CoalPicker     int              `json:"coal_picker,omitempty"`
 	CoalKid        int              `json:"coal_kid,omitempty"`
 	CoalBurn       int              `json:"coal_burn,omitempty"`
 	CoalWater      int              `json:"coal_water,omitempty"`

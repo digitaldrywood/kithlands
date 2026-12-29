@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Coal Orchard · Rescue at the root brake
+
+At level 15 you can light the root brake as before or bank the ember for 50 seconds and save a picker from a pit hound. A successful return earns a second skewer. The active solo pilot survived at 62% health while a solo replay ignoring attacks died after 18.9 combat seconds. Rescue, skip, late kill, late return, decline, save reload, no duplicate award, arrival and road tests passed. See docs/proofs/expedition-picker-qaHaw2NY/picker.webp.
+
 ## December 29 · Skipper Nessa · First greeting
 
 The browser now checks the speaker’s lantern before preparing portrait lighting. In Old Mill the worst frame on Nessa’s first greeting fell from 115.9 to 94.8 ms. Tavi remained at 96 ms. Both portraits were visually inspected. All 35 shader and region checks passed.

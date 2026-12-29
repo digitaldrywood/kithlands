@@ -183,3 +183,70 @@ func TestCoalEmber(t *testing.T) {
 		t.Fatal("wrong replacement ember")
 	}
 }
+
+func TestCoalPicker(t *testing.T) {
+	for _, mode := range []string{"rescue", "skip", "late", "late return", "decline"} {
+		t.Run(mode, func(t *testing.T) {
+			f := fresh(t)
+			f.openSchool()
+			f.awardXP(f.rules.Levels[14] - f.Progress.XP)
+			f.rest(&f.Progress)
+			d := f.secondToll.coal
+			j := d.Jobs[2]
+			root := j.Steps[1].Site
+			for _, id := range []string{"salt_wages", "coal_wind", "coal_flue"} {
+				f.questItem("done:"+id, 1)
+			}
+			f.questItem("accepted:"+j.Quest.ID, 1)
+			act := func(site, key string) {
+				f.warp(f.place(site).point)
+				use(t, f, site)
+				f.reply("reply:toll:" + site + ":" + key)
+			}
+			act(j.Steps[0].Site, "0:0")
+			f = reloadOrders(t, f)
+			before := f.count(d.Gifts[0])
+			f.coalDrop(f.foe(coalHound), &lootPile{})
+			if f.Marks[coalPicker] != 0 || f.coalRemaining() != d.Seconds || len(f.coalStep(2, 1).Choices) != 2 {
+				t.Fatalf("west offer picker=%d remaining=%d progress=%d choices=%v message=%s", f.Marks[coalPicker], f.coalRemaining(), f.progress(j.Quest), f.coalStep(2, 1).Choices, f.Progress.Message)
+			}
+			if mode != "skip" {
+				act(root, "1:1")
+				if f.Marks[coalPicker] != 1 || f.coalRemaining() != d.Picker.Seconds || f.progress(j.Quest) != 1 {
+					t.Fatal("missing rescue choice", f.Marks[coalPicker], f.coalRemaining(), f.progress(j.Quest), f.Progress.Message)
+				}
+				f = reloadOrders(t, f)
+				f.Elapsed += 3
+				deadline := f.Marks[coalEmber]
+				act(root, "1:1")
+				if f.Marks[coalEmber] != deadline || f.progress(j.Quest) != 1 {
+					t.Fatal("replayed rescue choice")
+				}
+				if mode == "late" {
+					f.Elapsed += float64(d.Picker.Seconds)
+				}
+				if mode != "decline" {
+					f.coalDrop(f.foe(coalClock), &lootPile{})
+					if f.Marks[coalPicker] != 1 {
+						t.Fatal("wrong kill")
+					}
+					f.coalDrop(f.foe(coalHound), &lootPile{})
+					if mode == "late return" {
+						f.Elapsed += float64(d.Picker.Seconds)
+					}
+					f = reloadOrders(t, f)
+				}
+			}
+			act(root, "1:0")
+			f = reloadOrders(t, f)
+			act(root, "1:0")
+			want := 1
+			if mode == "rescue" {
+				want = 2
+			}
+			if f.progress(j.Quest) != 2 || f.Marks[coalFirst] != 1 || f.coalRemaining() != 0 || f.count(d.Gifts[0]) != before+want || (f.Marks[coalPicker] == 2) != (want == 2) {
+				t.Fatal("wrong rescue outcome", f.progress(j.Quest), f.Marks[coalPicker], f.count(d.Gifts[0])-before)
+			}
+		})
+	}
+}

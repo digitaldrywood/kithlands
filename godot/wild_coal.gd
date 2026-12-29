@@ -152,6 +152,12 @@ static func place(land, site: Dictionary) -> void:
 	var at := Vector3(site.x, 0., site.z)
 	at.y = land.footing.height(at)
 	var c := Carving.new(site.id)
+	if key == "leaf":
+		land.picker_tree = at + Vector3(-1.95, 0., -1.67)
+		_picker_tree(land, land.picker_tree)
+	elif key == "roots":
+		land.picker_brake = at + Vector3(1.46, 0., -.78)
+		land.picker_brake.y = land.footing.height(land.picker_brake)
 	if key == "flock_pail":
 		_storehouse(land, at + Vector3(8., 0., 2.), true)
 	elif key == "leat_stall":
@@ -232,6 +238,41 @@ static func place(land, site: Dictionary) -> void:
 		_:
 			return
 	Salt.add(land, c, at)
+
+
+static func _picker_tree(land, root: Vector3) -> void:
+	var tree := Carving.new("comb_pear")
+	var fork := Vector3(-.76, 1.73, -.26)
+	tree.beam(Vector3(-.52, -.38, -.36), fork, .41, SOOT, .29)
+	tree.beam(fork, Vector3(.83, 1.82, .21), .27, BARK, .12)
+	for i in 5:
+		var angle := i * 1.22
+		var tip := Vector3(-1.89 + cos(angle) * .82, 3.38 + .29 * (i % 3), -1.47 + sin(angle) * .71)
+		tree.beam(fork, tip, .19, BARK, .071)
+		tree.crag(tip, Vector3(.99, .87, .96), FOLIAGE, 7, .45)
+		tree.beam(tip - Vector3.UP * .91, tip - Vector3.UP * .59, .11, "e6bc52", .04)
+	Salt.add(land, tree, root)
+
+
+static func signal_picker(land, point: Vector3, stage: int) -> void:
+	var at: Vector3 = land.picker_tree + Vector3.UP * 2. if stage == 1 else land.picker_brake
+	if not stage or at.distance_squared_to(point) > 38. * 38.:
+		if land.picker:
+			land.picker.rig.hide()
+		return
+	if not land.picker:
+		land.picker = land.residents.resident("alden", at, 1, "Weaver", false)
+		land.picker.prop.hide()
+	var rig: Node3D = land.picker.rig
+	rig.show()
+	rig.position = at
+	rig.rotation.y = 2.56 if stage == 1 else -2.4
+	var clock := 0. if land.still_apparatus else Time.get_ticks_msec() * .001
+	preload("res://pose.gd").pose(rig, clock, false, 0., false)
+	if stage == 1:
+		var arm: Node3D = land.picker.body.get_node("GloveR")
+		arm.rotation.x = -2.45
+		arm.rotation.z = .42 * sin(clock * 5.)
 
 
 static func _call_board(land, c, at: Vector3, key: String) -> void:

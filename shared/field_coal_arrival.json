@@ -42,6 +42,18 @@
  "countdown":"%s · %d s left","prize":"iron",
  "first":["The first line holds around the pear roots. The growers lend you a meal for the next shift.","The first line holds around the kiln. The glassmakers send a sage compress for a medic with First Aid 75."],
  "gifts":["brook_skewer","sage_wrap"],
+ "picker":{
+  "seconds":50,
+  "offer":"A picker’s up a tree at the cinder comb, with the pit hound snapping at his boots. I can bank the coal for %d seconds. Kill the hound and get back for an extra trout skewer. Too late? You can still light the ditch.",
+  "accept":"Rescue the picker · +1 skewer",
+  "hunt":"Kill the pit hound north of the root brake. Dodge its rush.",
+  "back":"Bring the picker back to the root brake.",
+  "late":"The rescue window closed. Light the root brake.",
+  "leave":"Finish without the bonus",
+  "claim":"Collect both skewers",
+  "thanks":"The picker slips down the last few feet and lands in the lime. “Take my skewer as well. I couldn’t eat a thing.”",
+  "report":"The picker made it down. He says he’ll wait for a ladder next time."
+ },
  "jobs":[
   {"quest":{"id":"coal_wind","level":14,"npc":"coal_jori","name":"The swallow’s tail","xp":176,"gold":17,"icon":"herb",
     "description":"Jori • At dawn I could see the ridge through the pear trees. Now I can’t see the end of my sleeve. The glassmakers swear their chimneys are cold. Look at the copper bird on the lime road south of here and check the cloth downwind.",
