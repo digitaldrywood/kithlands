@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Timing idle menus
+
+The optional local clock was counting repeated requests for the same character outfit, ability roadmap or story as new inputs. It now treats a selection change as activity and lets a stationary view time out. TestPlayClockMenuPolling held each view for 90 seconds, closing and reopening it once, and recorded only two three-second windows. This does not recover human playtime from past logs.
+
 ## December 28 · Vale patrols and unattended parties
 
 On seeds 2048 and 2049, founder trios that stayed at Shadeleaf for three minutes went from 38 XP to zero. Ruin went from 28 to seven for the initial encounter only. Three active wins at Night Ferry still paid 45 XP. [Browser proof](proofs/expedition-watch-2EWnigmd/patrol.webp) shows the returning Moss Jelly on watch, Tab inspection without combat and a W step triggering Caustic bloom. Tested fresh contact, group assists, hidden quest credit, explicit pulls, formation orders and reload. This guard only affects ordinary Vale patrols that respawn next to an idle party. The combined checks also passed TestReedCrownRewards, which failed on the earlier snapshot before the repeat-drop assertion was corrected.

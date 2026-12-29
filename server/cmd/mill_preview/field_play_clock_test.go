@@ -61,6 +61,25 @@ func TestPlayClock(t *testing.T) {
 	}
 }
 
+func TestPlayClockMenuPolling(t *testing.T) {
+	for _, menu := range []fieldCommand{{ReadStory: "alden"}, {Fitting: "alden"}, {Roadmap: "alden"}} {
+		var dst strings.Builder
+		clock := newPlayClock(&dst, "scripted")
+		frame := fieldFrame{Party: []fieldMember{{}}, Level: 3}
+		for second := 0; second <= 90; second++ {
+			cmd := menu
+			if second == 50 {
+				cmd = fieldCommand{}
+			}
+			clock.observe(time.Unix(int64(second), 0), cmd, &frame, "cleave", playTotals{})
+		}
+		clock.pause()
+		if strings.Count(dst.String(), "active_ms=3000 ") != 2 || strings.Count(dst.String(), "play mode=") != 2 {
+			t.Fatal("menu refresh counted as activity", dst.String())
+		}
+	}
+}
+
 func TestPlayClockOutcomes(t *testing.T) {
 	var dst strings.Builder
 	p := newPlayClock(&dst, "manual")

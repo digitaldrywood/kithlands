@@ -31,6 +31,7 @@ type playClock struct {
 	out                                         io.Writer
 	mode                                        string
 	band                                        playBand
+	selection                                   [3]string
 	last                                        playTotals
 	alive                                       [3]string
 	downs, kills, fights, quests, spent, income int
@@ -64,10 +65,11 @@ func (p *playClock) pause() {
 	}
 	p.flush()
 	p.previous, p.until = time.Time{}, time.Time{}
+	p.selection = [3]string{}
 }
 
 func (c fieldCommand) intentional() bool {
-	return c.DX != 0 || c.DZ != 0 || c.Go || c.Action != "" || c.Target != "" || c.Leader != nil || c.Order != nil || c.Formation != "" || c.TalkPlace != "" || c.InspectLoot != "" || c.ReadStory != "" || c.Fitting != "" || c.Roadmap != ""
+	return c.DX != 0 || c.DZ != 0 || c.Go || c.Action != "" || c.Target != "" || c.Leader != nil || c.Order != nil || c.Formation != "" || c.TalkPlace != "" || c.InspectLoot != ""
 }
 
 func (p *playClock) observe(now time.Time, cmd fieldCommand, frame *fieldFrame, class string, totals playTotals) {
@@ -93,13 +95,16 @@ func (p *playClock) observe(now time.Time, cmd fieldCommand, frame *fieldFrame, 
 	if dt <= 0 || dt > 2*time.Second {
 		p.pause()
 	}
+	selection := [3]string{cmd.ReadStory, cmd.Fitting, cmd.Roadmap}
+	input := cmd.intentional() || selection != p.selection && selection != [3]string{}
+	p.selection = selection
 	moved := at.dist(p.position)
 	travel := moved > .001 && moved <= dt.Seconds()*20
 	end := p.until
 	if !p.fighting && !travel {
 		end = end.Add(-27 * time.Second)
 	}
-	if !p.previous.IsZero() && (end.After(p.previous) || cmd.intentional()) {
+	if !p.previous.IsZero() && (end.After(p.previous) || input) {
 		if !p.fighting && frame.Combat {
 			p.fights++
 		}
@@ -140,7 +145,7 @@ func (p *playClock) observe(now time.Time, cmd fieldCommand, frame *fieldFrame, 
 	if p.band != band || p.active >= 30*time.Second || !end.After(now) {
 		p.flush()
 	}
-	if cmd.intentional() {
+	if input {
 		p.until = now.Add(30 * time.Second)
 	}
 	p.previous, p.position, p.fighting, p.band = now, at, frame.Combat, band
