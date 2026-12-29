@@ -128,18 +128,24 @@ func TestPlumbReturn(t *testing.T) {
 		return !v.Tremor && v.Window >= 4
 	}
 	waitFor(t, f, func() bool { return f.plumbState().Tremor })
-	answer("lever", 0)
+	pull := answer("lever", 0)
+	if card := f.plumbCard(); card == nil || len(card.Replies) != 1 || "reply:"+card.Replies[0].ID != pull {
+		t.Fatal("tremor closed the lever")
+	}
 	if v := f.plumbState(); v.Hold != 0 || v.Braces != 0 {
 		t.Fatal("lever moved during a tremor", v)
 	}
 	waitFor(t, f, func() bool { v := f.plumbState(); return !v.Tremor && v.Window > 0 && v.Window <= 1 })
-	answer("lever", 0)
+	f.reply(pull)
+	if f.plumbCard() == nil || f.plumbState().Hold > 0 {
+		t.Fatal("late pull should leave the handle ready for another try")
+	}
 	waitFor(t, f, func() bool { return f.plumbState().Tremor })
 	if v := f.plumbState(); v.Hold != 0 || v.Braces != 0 || f.foe("plumb_mite_1") != nil {
 		t.Fatal("late hold survived a tremor", v)
 	}
 	waitFor(t, f, quiet)
-	answer("lever", 0)
+	f.reply(pull)
 	if f.plumbState().Hold <= 0 {
 		t.Fatal("missing active brace")
 	}
@@ -183,5 +189,8 @@ func TestPlumbReturn(t *testing.T) {
 	v := pulse(f, fieldCommand{Action: "story:visit:brin"})
 	if v.Plumb == nil || !v.Plumb.Petition || !v.Plumb.Settled || v.Plumb.Window != 0 || v.QuestHosts["plumb_board"] != "" || !v.HideObjective {
 		t.Fatal("council state lost on return", v.Message, v.Plumb)
+	}
+	if card := open("board"); !strings.Contains(card.Clue, "lodge hammer") {
+		t.Fatal("Nim forgot the borrowed hammer after a return", card.Clue)
 	}
 }

@@ -20,7 +20,7 @@ static func cue(v: Dictionary) -> String:
 	if v.get("hold", 0) > 0:
 		return "Stay close · %.1f s" % v.hold
 	if t <= 0:
-		return "Hold the handle down"
+		return "Wait for next stroke"
 	if v.tremor:
 		return "Tremor · %.1f s" % t
 	if t < v.needed:

@@ -34,7 +34,7 @@
      "finish":"This grit’s from inside a stone mite’s shell. See the copper flecks? They’ve eaten a pocket right under the footing. Keep the chalk. We’ll need a line to tell when the press is safe."},
     {"id":"plumb_brace","name":"Out of Plumb","level":3,"xp":22,"reward":"Stable council table and the apprentices’ petition",
      "hook":"We can’t stop the press while the cage is on its way up. There’s a quiet stretch between strokes. Hold the brace down then, and the first tooth will catch. Watch your boots. The mites will come straight out at you.",
-     "goal":"Hold the lever east of the council table between tremors. Stay beside it until the tooth catches, then clear the mite. Repeat for the second tooth. Inspect the underside of the table when it settles.",
+     "goal":"At the lever east of the table, wait for “Pull now”. Press once and stay still until the tooth catches. Clear the mite, then repeat for the second tooth. Check under the table when it settles.",
      "finish":"Eleven apprentice marks. I know the last one. She takes her supper standing up so the steward can see her behind the table. All this time I thought she liked the view."}
   ],
   "press":{"site":"plumb_press","line":"The three water cups are level. From the clutch you can see all of them. One pull will bring the press down on a test billet.","task":"Trip the ore press southeast of the table","choices":["Pull the clutch once"]},
@@ -49,8 +49,9 @@
     {"site":"plumb_joint","task":"Read the copper joint along the north edge","line":"Under a thin copper strap two courses of stone meet. The western course sits flush. A draft lifts your sleeve over a gap on the east.","choices":["Probe the east gap","Probe the flush stones to the west"],"hint":"Feel for air rising from a void."},
     {"site":"plumb_foot","task":"Chalk the unsupported footing at the northeast corner","line":"The inner block is warm and still. The outer block trembles above a pocket of fresh grit. A narrow air gap opens beneath it on every stroke.","choices":["Chalk the inner block","Chalk the outer block"],"correct":1,"hint":"Mark the stone that lifts clear of its bed."}
   ],
-  "lever":{"site":"plumb_lever","task":"Hold the brace lever between tremors","line":"Watch the weight on the lever. Let it settle after a stroke, then stand close and keep the handle down for two seconds. A tremor can shake your grip loose.","choices":["Hold the handle down"]},
-  "shaken":"The press knocked the handle loose. Start your hold just after a tremor.",
+  "lever":{"site":"plumb_lever","task":"Pull once between tremors and stay close","line":"Press once when the lever says “Pull now”. Stay until the tooth catches. Missed it? Wait for the next stroke.","choices":["Pull the lever"]},
+  "witness":["Nim’s left the lodge hammer hanging low enough for the smallest apprentice to reach. She says the next time this table rings, she’ll sound it herself.","Nim’s chalked a pair of boot prints on the stone where you felt that second knock. The other apprentices are taking turns standing in them."],
+  "shaken":"Wait for the next “Pull now” cue.",
   "moved":"You let go of the brace. The last tooth is still safe.",
   "latched":"The brace catches. A mite skitters out of the dust.",
   "petition":{"site":"plumb_table","task":"Pick up the folded sheet under the north lip","line":"The ringing dies away. A folded sheet drops from the joint under the table. Eleven handprints frame a line of small, careful letters. “Please raise our seats. We keep putting up our hands.”","choices":["Carry the petition to Tarn"]}

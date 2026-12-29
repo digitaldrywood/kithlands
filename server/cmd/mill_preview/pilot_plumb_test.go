@@ -71,6 +71,18 @@ func pilotPlumbRoute(c *campaign, early bool) {
 		if len(card.Replies) != 1 {
 			c.fail("missing lever handle")
 		}
+		if early && i == 0 && job == "song" {
+			for range 120 {
+				if c.v.Plumb.Tremor && c.v.Plumb.Window > 0.3 {
+					break
+				}
+				c.tick("")
+			}
+			c.tick("reply:" + card.Replies[0].ID)
+			if c.v.Council == nil || c.v.Plumb.Hold != 0 || len(c.v.Council.Replies) != 1 || c.v.Council.Replies[0].ID != card.Replies[0].ID {
+				c.fail("premature pull lost the brace prompt")
+			}
+		}
 		for range 120 {
 			if c.v.Plumb != nil && !c.v.Plumb.Tremor && c.v.Plumb.Window >= 2.3 {
 				break

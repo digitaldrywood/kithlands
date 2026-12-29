@@ -16,6 +16,7 @@ type plumbSeat struct {
 }
 
 type plumbDef struct {
+	Witness                                                                 []string
 	Home                                                                    string `json:"plumb_table"`
 	Host, Profession, Still, Ripples, Hollow, Solid, Shaken, Moved, Latched string
 	Calm, Tremor, Hold                                                      float64
@@ -55,7 +56,7 @@ func (f *fieldSession) initPlumb(dir string) error {
 		return err
 	}
 	ok := func(id string) bool { return strings.HasPrefix(id, "plumb_") && f.place(id).Kind == "plumb" }
-	if f.story(d.Home).ID == "" || !ok(d.Host) || d.Profession == "" || len(d.Quests) != 3 || len(d.Seats) != 3 || len(d.Trace) != 3 || len(d.Mites) != 2 || d.Calm <= d.Hold || d.Hold <= 0 || d.Tremor <= 0 || d.Hammer.Site != d.Host || d.Identify.Site != d.Press.Site || d.Identify.Hint == "" || d.Identify.Line == "" || d.Identify.Task == "" {
+	if len(d.Witness) != 2 || slices.Contains(d.Witness, "") || f.story(d.Home).ID == "" || !ok(d.Host) || d.Profession == "" || len(d.Quests) != 3 || len(d.Seats) != 3 || len(d.Trace) != 3 || len(d.Mites) != 2 || d.Calm <= d.Hold || d.Hold <= 0 || d.Tremor <= 0 || d.Hammer.Site != d.Host || d.Identify.Site != d.Press.Site || d.Identify.Hint == "" || d.Identify.Line == "" || d.Identify.Task == "" {
 		return fmt.Errorf("invalid Splitstone table %q", d.Home)
 	}
 	seen := map[string]bool{}
@@ -99,6 +100,9 @@ func (f *fieldSession) plumbCard() *councilCard {
 		if f.done(d.Quest.ID) {
 			plan := d.Plans[f.knockPlan()]
 			c.Quest, c.Question, c.Clue = d.Quest.Name, plan.News, plan.Coda
+		}
+		if tool := f.Marks["plumb_tool"]; tool > 0 && tool <= len(f.plumb.Witness) {
+			c.Clue += "\n" + f.plumb.Witness[tool-1]
 		}
 	}
 	return c
@@ -289,7 +293,8 @@ func (f *fieldSession) advancePlumb(m jobStep, chosen int) string {
 	case "trace":
 		f.questItem("plumb_trace", 1)
 	case "brace":
-		if tremor, _ := f.plumbCycle(); tremor {
+		if tremor, remaining := f.plumbCycle(); tremor || remaining < d.Hold {
+			f.detourHost = d.Lever.Site
 			return d.Shaken + " · "
 		}
 		f.Refill[d.Lever.Site] = f.Elapsed + d.Hold
@@ -306,11 +311,11 @@ func (f *fieldSession) advanceBrace() {
 	if until == 0 {
 		return
 	}
-	shaking, _ := f.plumbCycle()
+	shaking, remaining := f.plumbCycle()
 	switch {
 	case f.errandID() != d.Home || !f.near(f.place(d.Lever.Site)) || f.inBattle():
 		f.Progress.Message = d.Moved
-	case shaking:
+	case shaking && until > f.Elapsed-(d.Tremor-remaining)+1e-8:
 		f.Progress.Message = d.Shaken
 	case f.Elapsed < until:
 		return

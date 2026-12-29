@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · H04 · brace the tooth between tremors
+
+A late pull leaves the lever open for another attempt. The timer tells you when to start and the tooth catches while you stay close. Nim remembers how you found the hollow. Five fresh TestPlumbEarly runs reached the third turn-in in 234.0–244.5 simulated seconds. TestPlumbReturn covered late and repeated pulls, walking away and reloading during a pull. In [Chrome 27091](proofs/expedition-brace-qVVLr5GY/pull.webp), pressed 1 during the tremor, waited with the card open and pressed 1 at the next opportunity. Verified the change to the stay-close prompt.
+
 ## December 29 · H05 · name the overweight basket
 
 The marker used to answer Sen’s question after the third weighing. Compare all three [scale readings](proofs/expedition-scales-K3xXwB4G/scales.webp) at any basket. The marker stays in the middle until you name the overloaded freight. An incorrect guess keeps the evidence on screen and leaves every seal intact. Verified saved deductions, stale replies and one payout in TestRoostReturn. Four fresh founders finished the weighing in 28.4–32.9 simulated seconds. TestRoostEarly, TestRoostExchange, TestLiftPilot, TestPilotJourney, data validation and balance checks passed. Inspected the comparison on Chrome 27089.
