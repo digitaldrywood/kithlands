@@ -1975,6 +1975,8 @@
     },
     {
       "id": "clinker_pack4",
+      "aimInside": 0.7,
+      "opener": {"name":"Cinder spit","cue":"bolt","warning":"Step back or guard before the cinders land.","windup":1.7,"radius":1.8,"reach":6,"recovery":1.6},
       "kind": "slime",
       "level": 6,
       "x": 19,

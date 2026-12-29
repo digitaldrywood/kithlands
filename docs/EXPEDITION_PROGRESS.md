@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Cloudbreak · a short step saves a hit
+
+The road ooze opens [Cinder spit](proofs/expedition-cinders-B74Tns6v/spit.webp) with a 1.7 second warning. The same trio still wins in 1.8 seconds but standing still costs 15 HP. Guard costs 2 and a backstep avoids the hit. Warden controls took 20 when standing still and 5 stepping back. Health, rewards and aggro unchanged. TestCloudbreakBackstep passed after saving during the warning. TestWildPatrolStrikes and the four TestPilotJourney routes passed in the integrated copy. Inspected the circle in Chrome 27084. The fresh vendor run took 3,201.8 simulated seconds and reached level 14 with zero downs. This encounter alone leaves the wider pacing problem open.
+
 ## December 29 · Minimap · skip unrelated regions
 
 Indexed sites by homeland and wilderness while retaining live fog, tracking, availability and quest checks. Compared two control and two patched headless Godot 4.8 runs of a fresh Alden moving at a 60 FPS cap. Median combined inspection and drawing CPU time was 3.109 versus 0.519 ms over 191 redraws per group. The 42 layer comparisons preserved 2,233 ordered matches. Reran scripts/atlas_test.gd with the full shared directory and inspected [the mill and its map](proofs/expedition-atlas-dH49lqVD/maps.webp) in Chrome 27083. The browser save and reload check passed. This measures one subsystem. Whole-frame latency remains under review.

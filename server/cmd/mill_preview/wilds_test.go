@@ -668,6 +668,43 @@ func TestWildPatrolFixture(t *testing.T) {
 	}
 }
 
+func TestCloudbreakBackstep(t *testing.T) {
+	f := fresh(t)
+	i, e := f.liveFoe("clinker_pack4")
+	if e == nil {
+		t.Fatal("missing Cloudbreak patrol")
+	}
+	f.awardXP(f.rules.Levels[e.Level-1])
+	f.rest(&f.Progress)
+	f.warp(e.add(point{Z: -4}))
+	f.Target = e.ID
+	f.advanceFoe(i, .05)
+	f.advanceFoe(i, .05)
+	if !liveBlast(e) {
+		t.Fatal("missing opening cast")
+	}
+	f = reloadOrders(t, f)
+	e = &f.Foes[i]
+	hp := f.Progress.HP[0]
+	start := f.anchor()
+	retreat := start.add(point{Z: -1.5})
+	center := point{e.AOEX, e.AOEZ}
+	if !f.insideImpact(0, center, e.Radius) || center.dist(retreat) <= e.Radius || e.Radius <= start.dist(retreat) {
+		t.Fatal("an inward aim should let a short backstep clear the shot", start, center, e.Radius)
+	}
+	for range 8 {
+		pulse(f, fieldCommand{})
+	}
+	if !liveBlast(e) {
+		t.Fatal("no time to read the warning")
+	}
+	pulse(f, fieldCommand{Go: true, point: retreat})
+	waitFor(t, f, func() bool { return !liveBlast(e) })
+	if f.Progress.HP[0] != hp || e.Stun <= 0 || e.Returning {
+		t.Fatal("a short retreat should dodge the cinders without leaving combat", f.anchor(), e.Status)
+	}
+}
+
 func TestWildPatrolStrikes(t *testing.T) {
 	f := fresh(t)
 	for _, r := range f.wild.Regions {
