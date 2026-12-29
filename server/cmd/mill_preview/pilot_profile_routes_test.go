@@ -28,6 +28,13 @@ func (r *roadRoles) observe(c *campaign, cmd fieldCommand, v fieldFrame) {
 	if cmd.Go && c.v.Combat && c.v.Party[c.f.Leader].DodgeExit != nil {
 		r.dodges++
 	}
+	if c.roadAid != nil && v.Combat {
+		for i, m := range v.Party {
+			if m.HP == 0 && c.v.Party[i].HP > 0 {
+				c.t.Logf("DOWN hero=%s encounter=%d foe=%s elapsed=%.1f aid=%+v", m.HeroID, c.pressure.episodes, c.pressure.id, c.f.Elapsed, m.Aid)
+			}
+		}
+	}
 	if v.Combat && !r.boss && c.f.bossEngaged() {
 		r.boss = true
 	}
@@ -123,6 +130,10 @@ func TestEarnedProfileRoads(t *testing.T) {
 				p.roles = &roadRoles{}
 				p.roadOrders(mode)
 				p.logRoadKit("before")
+				if assist := os.Getenv("KITHLANDS_COMPANION_ROADS"); assist == "1" || assist == "rally" {
+					p.companionsOnly = true
+					p.roadAid = &roadRecovery{name: road + "-" + mode, rally: assist == "rally"}
+				}
 				start := f.Elapsed
 				end := "shoal_light"
 				if road == "islands" {
@@ -277,4 +288,122 @@ func watchShalePair(c *campaign, site string) {
 		c.tick("")
 	}
 	c.fail("hound never came to the cask")
+}
+
+type roadRecovery struct {
+	name               string
+	saved, busy, rally bool
+	tried              int
+}
+
+func (r *roadRecovery) regroup(c *campaign) {
+	c.t.Helper()
+	r.busy = true
+	defer func() { r.busy = false }()
+	for i, m := range c.v.Party {
+		if m.HP > 0 {
+			continue
+		}
+		if i == tank && !r.saved {
+			r.capture(c, r.name+"-down")
+			r.saved = true
+		}
+		start := c.f.Elapsed
+		for range 50 {
+			a := c.v.Party[i].Aid
+			if a == nil || a.State != "busy" && a.State != "moving" {
+				break
+			}
+			c.tick("")
+			if c.v.Combat {
+				return
+			}
+		}
+		c.tick("help-up:" + m.HeroID)
+		for range 240 {
+			if c.v.Combat {
+				return
+			}
+			if c.v.Party[i].HP > 0 || c.f.helping == "" {
+				break
+			}
+			c.tick("")
+		}
+		c.t.Logf("HELP hero=%s encounter=%d foe=%s elapsed=%.1f duration=%.1f hp=%d/%d", m.HeroID, c.pressure.episodes, c.pressure.id, c.f.Elapsed, c.f.Elapsed-start, c.v.Party[i].HP, m.MaxHP)
+		if c.v.Party[i].HP <= 0 {
+			c.fail("could not help " + m.HeroID)
+		}
+	}
+	if c.f.Leader != tank {
+		leader := tank
+		c.input(fieldCommand{Leader: &leader})
+		if c.f.Leader != tank {
+			c.fail("lost tank after help")
+		}
+	}
+}
+
+func (r *roadRecovery) tryRally(c *campaign) bool {
+	if !r.rally || !c.v.Combat || r.tried == c.encounters {
+		return false
+	}
+	h := c.v.Party[healer]
+	cost := c.f.rules.Rally.Mana
+	for i, m := range c.v.Party {
+		if m.HP > 0 || m.Aid == nil || i == healer {
+			continue
+		}
+		r.tried = c.encounters
+		tag := r.name + "-" + strconv.Itoa(c.encounters)
+		r.capture(c, tag+"-fallen")
+		c.t.Logf("RALLY check encounter=%d fallen=%s healer=%d mana=%d gap=%.1f cue=%s", c.encounters, m.HeroID, h.HP, h.Mana, h.dist(m.point), m.Aid.State)
+		if h.HP <= 0 || float64(h.Mana) < cost || h.dist(m.point) > c.f.rules.Rally.Reach || m.Aid.State != "switch" && m.Aid.State != "rally" {
+			return false
+		}
+		previous := c.f.Leader
+		if previous != healer {
+			lead := healer
+			c.input(fieldCommand{Leader: &lead})
+		}
+		for range 18 {
+			a := c.v.Party[i].Aid
+			if !c.v.Combat || a == nil || a.State != "busy" {
+				break
+			}
+			c.tick("")
+		}
+		if c.v.Combat && c.f.Leader == healer {
+			start := c.f.Elapsed
+			c.tick("help-up:" + m.HeroID)
+			for range 60 {
+				if !c.f.rallying {
+					break
+				}
+				c.tick("")
+			}
+			c.t.Logf("RALLY result encounter=%d hero=%s duration=%.1f hp=%d mana=%.1f cooldown=%.1f message=%q", c.encounters, m.HeroID, c.f.Elapsed-start, c.v.Party[i].HP, c.f.Mana[healer], c.f.Cooldowns[rescueCooldown], c.v.Message)
+			if c.f.Cooldowns[rescueCooldown] > 0 {
+				r.capture(c, tag+"-raised")
+			}
+		}
+		if c.v.Party[tank].HP > 0 {
+			previous = tank
+		}
+		if c.f.Leader != previous && c.v.Party[previous].HP > 0 {
+			c.input(fieldCommand{Leader: &previous})
+		}
+		return true
+	}
+	return false
+}
+func (r *roadRecovery) capture(c *campaign, name string) {
+	if dir := os.Getenv("KITHLANDS_AID_SAVES"); dir != "" {
+		path := filepath.Join(dir, name+".json")
+		if _, err := os.Lstat(path); !os.IsNotExist(err) {
+			c.t.Fatal(path)
+		}
+		if err := c.f.save(path); err != nil {
+			c.t.Fatal(err)
+		}
+	}
 }

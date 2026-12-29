@@ -18,6 +18,7 @@ import (
 // lower-bound pacing check, not a measurement of human reading or exploration.
 type campaign struct {
 	roles                                     *roadRoles
+	roadAid                                   *roadRecovery
 	handoffs                                  *trialHandoffs
 	training                                  *founderTraining
 	travel, meals                             int
@@ -298,7 +299,11 @@ func (c *campaign) input(cmd fieldCommand) {
 	if c.pacing != nil {
 		c.pacing.record(c, v)
 	}
+	afterFight := c.v.Combat && !v.Combat && !wiped
 	c.v = v
+	if c.roadAid != nil && afterFight && !c.roadAid.busy {
+		c.roadAid.regroup(c)
+	}
 }
 
 // Sample before sending the command. Encounter entry, travel, and smaller
@@ -468,6 +473,9 @@ func (c *campaign) catchBreath() {
 }
 
 func (c *campaign) fight() {
+	if c.roadAid != nil && c.roadAid.tryRally(c) {
+		return
+	}
 	if c.handoffs != nil && c.handoffs.act(c) {
 		return
 	}
