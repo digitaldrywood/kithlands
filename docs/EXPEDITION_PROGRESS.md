@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 28 · Z06.27–29 · Net Row
+
+The number of blue tags in [Fia’s locker](proofs/expedition-netrow-2V7hpetB/trade.webp) depends on what happened to the grain boat. The combat path took 130.7–142.4 simulated seconds and earned 1,127 XP, with a low of 38% health. Fishing 2 and a spare brook trout open the reed trap route, which took 106.4–118.1 seconds with no kills and 1,115 XP. Both buyers honored a single flax trade and rejected a repeat after reload. The display changes after the final turn-in. The first camera check showed the task caption crossing the fish. The tags were still visible, but the label needs to move higher.
+
+Both projected leveling paths now reach 23 with 9,520 XP in 32 turn-ins. Reaching 24 needs another 280 XP before combat. The remaining supply gap to 30 is 13,520 solo and 12,475 for the trio. These figures are projections across 58 quests. Live progression remains capped at 15.
+
 ## December 28 · Saltglass · Stock up before sailing
 
 The [packet clerk lists the nearest Court larder](proofs/expedition-aid-kfBl0nma/packet.webp), direction, price, bundle size and bag counts once it opens. The purchase test bought four rations and two waters for 9 gold, reloaded and sailed. With the same solo founder, the automated level 15–20 route took 1,200.3 simulated seconds with 16 free bunk visits, 1,113.0 with three packed rations and 1,129.0 with neither. Lowest health was 46%, 56% and 27%. The last route had an extra rat fight and three recovery pauses. No enemy statistics or bunk prices changed.

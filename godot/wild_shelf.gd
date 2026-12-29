@@ -58,6 +58,8 @@ static func position_for(site: Dictionary) -> Vector3:
 var _signal: MeshInstance3D
 var _glow: Light3D
 var _signs := {}
+var _stock := {}
+var _tags := {}
 
 
 func _shed(land) -> void:
@@ -92,7 +94,11 @@ func _shed(land) -> void:
 		_signs[i] = Salt.add(land, signboard, base)
 
 
-func refresh(setting: int, trade: int) -> void:
+func refresh(setting: int, trade: int, buyer: int) -> void:
+	for i in _tags:
+		_tags[i].visible = setting == i
+	for i in _stock:
+		_stock[i].visible = buyer == i
 	for i in _signs:
 		_signs[i].visible = trade == i
 	if is_instance_valid(_signal):
@@ -118,6 +124,8 @@ func place(land, site: Dictionary) -> void:
 			Salt.add(land, c, at)
 		return
 	match key:
+		"bowls", "locker", "shares", "bait", "stake", "creel", "reed", "sealpot", "stall":
+			_net_row(c, key, land, at)
 		"berth", "harbor", "cove":
 			var cloth := "aa482c" if key == "harbor" else "35776e" if key == "cove" else LACQUER
 			for i in range(-5, 6):
@@ -379,3 +387,91 @@ func place(land, site: Dictionary) -> void:
 				for i in 8:
 					c.rope(Vector3(-.88, 2.47, -.68), Vector3(.88, 2.47, -.68), 1.16 + .094 * i, .037, ROPE)
 	Salt.add(land, c, at)
+
+
+static func _bowl(c: Carving, at: Vector3, full: bool) -> void:
+	c.beam(at, at + Vector3.UP * .18, .097, "a35133", .197, 12)
+	c.beam(at + Vector3.UP * .18, at + Vector3.UP * .19, .174, "f7b54b" if full else "592919", .174, 12)
+	if full:
+		for i in 3:
+			c.slab(at + Vector3(.078 * sin(i * 2.), .195, .08 * cos(i * 2.)), Vector3(.072, .032, .047), "778b3e", i)
+
+
+func _net_row(c: Carving, key: String, land, at: Vector3) -> void:
+	match key:
+		"stake", "reed", "creel":
+			for x in [-.92, .92]:
+				c.beam(Vector3(x, -.29, 0.), Vector3(x, 2.24, 0.), .115, OAK, .097)
+				for i in 5:
+					var h := Vector3(x, .37 * i + .26, 0.)
+					c.beam(h, h + Vector3.UP * .112, .129, IVORY if i % 2 else "b84730")
+			c.rope(Vector3(-.92, 2., 0.), Vector3(.92, 2., 0.), .16, .037, ROPE)
+			if key == "stake":
+				for i in 6:
+					c.beam(Vector3(-.76 + .3 * i, 1.83, 0.), Vector3(-.76 + .3 * i, 1.44, 0.), .049, IVORY, .012)
+			else:
+				var fiber := ROPE if key == "reed" else "a76b38"
+				for i in 18:
+					var ray := Vector3(cos(i * TAU / 18.), 0., sin(i * TAU / 18.))
+					c.beam(.78 * ray, .36 * ray + Vector3.UP * 1.3, .047, fiber)
+				for j in 5:
+					var center := Vector3.UP * (.12 + j * .29)
+					var r := .75 - j * .095
+					for i in 12:
+						var a := TAU * i / 12.
+						var b := TAU * (i + 1) / 12.
+						c.beam(center + Vector3(cos(a), 0., sin(a)) * r, center + Vector3(cos(b), 0., sin(b)) * r, .044, OAK)
+		"shares":
+			for x in [-1.13, 1.13]:
+				c.slab(Vector3(x, .88, 0.), Vector3(.17, 2.22, .18), OAK)
+			c.slab(Vector3.UP * 1.47, Vector3(2.39, 1.33, .15), LACQUER)
+			for i in 3:
+				c.slab(Vector3(0., 1.04 + .4 * i, .085), Vector3(1.93, .035, .033), IVORY)
+				for j in 4:
+					c.slab(Vector3(-.79 + j * .19, 1.18 + .4 * i, .085), Vector3(.043, .21, .033), IVORY)
+		"bait", "sealpot":
+			var tint := "803e36" if key == "sealpot" else "347379"
+			c.beam(Vector3.DOWN * .1, Vector3.UP * .57, .41, tint, .69, 14)
+			c.beam(Vector3.UP * .57, Vector3.UP * 1.04, .69, tint, .39, 14)
+			c.beam(Vector3.UP * 1.04, Vector3.UP * 1.16, .42, BRASS, .45, 14)
+			c.beam(Vector3.UP * 1.16, Vector3.UP * 1.17, .36, "b83220" if key == "sealpot" else LACQUER, .36, 14)
+			c.beam(Vector3(.18, 1., 0.), Vector3(.67, 1.91, .06), .051, OAK)
+		_:
+			for x in [-1.37, 1.37]:
+				c.slab(Vector3(x, .46, 0.), Vector3(.13, 1.22, 1.02), OAK)
+			c.slab(Vector3.UP * 1.07, Vector3(3.14, .16, 1.24), OAK)
+			if key == "bowls":
+				for i in 7:
+					_bowl(c, Vector3(.43 * i - 1.29, 1.15, -.28), false)
+				for i in 5:
+					_bowl(c, Vector3(.47 * i - .94, 1.15, .28), false)
+			elif key == "locker":
+				c.slab(Vector3.UP * 1.36, Vector3(2.77, .44, 1.08), LACQUER)
+				c.slab(Vector3(0., 2., -.59), Vector3(2.82, .93, .11), OAK, .0, -.11)
+				for i in 6:
+					var fish := Vector3(.42 * i - 1.04, 1.62, .13)
+					c.beam(fish - Vector3.BACK * .41, fish + Vector3.BACK * .21, .041, "97aeab", .141, 8)
+					c.beam(fish + Vector3.BACK * .21, fish + Vector3.BACK * .36, .141, "728a87", .035)
+				for decision in [1, 2]:
+					var tags := Carving.new("fish_tally" + str(decision))
+					for i in (1 if decision == 1 else 3):
+						var v := Vector3(.42 * i - 1.04, 1.73, .32)
+						tags.slab(v, Vector3(.176, .095, .26), "368abc")
+						tags.slab(v + Vector3(0., -.07, .18), Vector3(.176, .29, .07), "368abc")
+					_tags[decision] = Salt.add(land, tags, at)
+			else:
+				for x in [-1.37, 1.37]:
+					c.beam(Vector3(x, 1.1, -.51), Vector3(x, 2.8, -.51), .097, OAK)
+				for choice in [1, 2]:
+					var stock := Carving.new("net_share" + str(choice))
+					for i in 10:
+						var shade := "976033" if choice == 1 else "3e7571"
+						stock.slab(Vector3(.34 * i - 1.53, 2.64, 0.), Vector3(.337, .084, 1.96), shade if i % 2 else IVORY, 0., .26)
+					for i in 5:
+						var v := Vector3(.56 * i - 1.12, 1.15, 0.)
+						if choice == 1:
+							_bowl(stock, v, true)
+						else:
+							stock.beam(v, v + Vector3.UP * .43, .178, IVORY, .178, 12)
+							stock.beam(v + Vector3.UP * .19, v + Vector3.UP * .28, .183, BRASS, .183, 12)
+					_stock[choice] = Salt.add(land, stock, at)

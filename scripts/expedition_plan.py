@@ -7,7 +7,7 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
-REGIONAL_BRIEFS = {"Z01": 31, "Z02": 31, "Z03": 48, "Z04": 27, "Z05": 29, "Z06": 26}
+REGIONAL_BRIEFS = {"Z01": 31, "Z02": 31, "Z03": 48, "Z04": 27, "Z05": 29, "Z06": 29}
 
 
 def data(name):

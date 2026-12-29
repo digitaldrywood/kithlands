@@ -464,6 +464,7 @@ type fieldFrame struct {
 	TrialXP        *trialXPReport   `json:"trial_xp,omitempty"`
 	ShelfLight     int              `json:"shelf_light,omitempty"`
 	ShelfTrade     int              `json:"shelf_trade,omitempty"`
+	ShelfShares    int              `json:"shelf_shares,omitempty"`
 	Wood           *woodView        `json:"wood,omitempty"`
 	FryBank        string           `json:"fry_bank,omitempty"`
 	RigRescued     bool             `json:"rig_rescued,omitempty"`

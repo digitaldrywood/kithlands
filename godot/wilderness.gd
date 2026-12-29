@@ -625,7 +625,7 @@ func refresh(data: Dictionary) -> void:
 func _sync() -> void:
 	if is_instance_valid(rig_scarf):
 		rig_scarf.visible = _progress.get("rig_rescued", false)
-	_shelf.refresh(int(_progress.get("shelf_light", 0)), int(_progress.get("shelf_trade", 0)))
+	_shelf.refresh(int(_progress.get("shelf_light", 0)), int(_progress.get("shelf_trade", 0)), int(_progress.get("shelf_shares", 0)))
 	_wood.refresh(_progress.get("wood", {}))
 	_handline.refresh(_progress.get("handline", {}))
 	preload("res://wild_coal.gd").refresh(self, _progress)

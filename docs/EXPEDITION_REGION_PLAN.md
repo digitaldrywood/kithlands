@@ -291,3 +291,6 @@ The house cart at Saltglass Reach opens in the private level 20 trial. Wenna’s
 | Z06.24 shelf_trim | Level 20 after .23, trial only | Shift the ballast to keep a cup full on the rail. Test the trim again when everyone boards. | 374 XP, 22 gold |
 | Z06.25 shelf_run | Level 20 after .24, trial only | Signal with his mother’s red scarf so the boy who can’t hear the whistle knows when to duck. | 440 XP, 28 gold |
 | Z06.26 shelf_haven | Level 20 after .25, trial only | Spend the coin sewn into the scarf on a permanent crossing to Grain Harbor or Moth Cove. | 484 XP, 32 gold and a return ferry |
+| Z06.27 shelf_bowls | Level 20 after .03, trial only | Count the new mouths at Fia’s table. Check the locker and work out how much supper is missing. | 330 XP, 20 gold |
+| Z06.28 shelf_creel | Level 20 after .27, trial only | Read the tide stake. Fight the net raider or divert it with a spare brook trout at Fishing 2. Salvage the old net cord. | 380 XP, 24 gold and one flax |
+| Z06.29 shelf_dividend | Level 20 after .28, trial only | Sign a share of every catch over to the net menders. Decide whether they trade flax for fish soup or honey dressings. | 405 XP, 26 gold and a barter stall |
