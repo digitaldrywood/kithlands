@@ -61,6 +61,23 @@ func (f *fieldSession) currentUtility() (classUtility, questDef, bool) {
 	return u, q, true
 }
 
+func (f *fieldSession) utilityOffer(prefix string, lessons map[string]string, directions, handoff string) (answer, string) {
+	if u, q, ok := f.currentUtility(); ok && lessons[u.Quest.ID] != "" && f.done(q.ID) {
+		return answer{ID: prefix + q.ID, Label: lessons[u.Quest.ID]}, directions
+	}
+	for i, id := range f.Lineup[:f.Progress.Size] {
+		if i == f.Leader {
+			continue
+		}
+		h := f.hero(id)
+		q := f.classUtilities[h.ClassID].Quest
+		if lessons[q.ID] != "" && f.heroLevel(id) >= q.Level && f.done(q.ID+"_"+id) {
+			return answer{}, fmt.Sprintf(handoff, h.Name)
+		}
+	}
+	return answer{}, ""
+}
+
 func (f *fieldSession) appendClassUtility(book []questDef) []questDef {
 	u, q, ok := f.currentUtility()
 	if !ok {

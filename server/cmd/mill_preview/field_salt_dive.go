@@ -340,20 +340,7 @@ func (f *fieldSession) canRinse(site string, j *diveJob, n int, s diveStep) bool
 
 func (f *fieldSession) rinseLesson() (answer, string) {
 	r := f.secondToll.dive.Rinse
-	if u, q, ok := f.currentUtility(); ok && r.Lessons[u.Quest.ID] != "" && f.done(q.ID) {
-		return answer{ID: "rinse:" + q.ID, Label: r.Lessons[u.Quest.ID]}, r.Directions
-	}
-	for i, id := range f.Lineup[:f.Progress.Size] {
-		if i == f.Leader {
-			continue
-		}
-		h := f.hero(id)
-		q := f.classUtilities[h.ClassID].Quest
-		if r.Lessons[q.ID] != "" && f.heroLevel(id) >= q.Level && f.done(q.ID+"_"+id) {
-			return answer{}, fmt.Sprintf(r.Switch, h.Name)
-		}
-	}
-	return answer{}, ""
+	return f.utilityOffer("rinse:", r.Lessons, r.Directions, r.Switch)
 }
 
 func (f *fieldSession) diveCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {

@@ -478,6 +478,25 @@
       ]
     }
   ],
+  "secondWick": {
+    "seconds": 18,
+    "percent": 35,
+    "lessons": {
+      "widow_drum": "Lower a second wick on the chain",
+      "stolen_refrain": "Sing the ferry call for a second wick",
+      "pilgrim_rail": "Ring the shelter bells for a second wick"
+    },
+    "hint": "At the fork, you can share the coal with the families on the steps.",
+    "handoff": "Let %s lead at the fork to share the coal with the families on the steps.",
+    "offer": "A boy holds up an empty lantern. “Mum’s got the soup on, but we’ve no fire.” Share your coal and reach the brazier in at most %d seconds to earn one hot supper.",
+    "hurry": "The boy runs ahead with half your coal. Light the south brazier before yours dies.",
+    "ready": "Two lights! My sister saw the little one come bobbing down the steps and knew right where to tie up. Nell’s put a pot aside for you by the south brazier.",
+    "pot": "Nell ladles out the last of the barley soup. Her boy has fallen asleep with his bowl in his lap.",
+    "serve": "Share supper once · up to %d%% health and mana",
+    "later": "Save it for later",
+    "full": "Nell covers the pot. Come back when you need a meal.",
+    "served": "Nell’s barley soup · +%d health and +%.0f mana across the party"
+  },
   "fuel": 52,
   "timer": "Coal burns for %d more seconds.",
   "expired": "The coal went out. Take another at the cold lamp in the oil yard.",

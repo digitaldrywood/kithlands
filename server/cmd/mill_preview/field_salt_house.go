@@ -5,13 +5,19 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
 const housePrefix = "toll_pier_house_"
 
 type saltHouse struct {
-	stores  saltStores
+	stores     saltStores
+	SecondWick struct {
+		Seconds, Percent                                                    int
+		Lessons                                                             map[string]string
+		Hint, Handoff, Offer, Hurry, Ready, Pot, Serve, Later, Full, Served string
+	}
 	Hideout riverStep
 	Packing struct {
 		Meals            int
@@ -64,6 +70,15 @@ func (f *fieldSession) checkSaltHouse() error {
 		return err
 	}
 	d := &f.secondToll.house
+	w := d.SecondWick
+	if w.Seconds <= 0 || w.Seconds >= d.Fuel || w.Percent < 1 || w.Percent > 100 || len(w.Lessons) != 3 || slices.Contains([]string{w.Hint, w.Handoff, w.Offer, w.Hurry, w.Ready, w.Pot, w.Serve, w.Later, w.Full, w.Served}, "") {
+		return fmt.Errorf("incomplete second wick")
+	}
+	for _, id := range []string{"anchor", "song", "oath"} {
+		if w.Lessons[f.classUtilities[id].Quest.ID] == "" {
+			return fmt.Errorf("missing second wick lesson for %s", id)
+		}
+	}
 	a := d.Packing
 	if a.Meals <= 0 || f.place(a.Cot).Kind != "rest" || a.Learn == "" || a.Rest == "" || len(a.Skills) == 0 {
 		return fmt.Errorf("incomplete ferry provisions")
@@ -161,8 +176,16 @@ func (f *fieldSession) houseBook(book []questDef) []questDef {
 		}
 		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
+			if q.ID == houseCoal && f.Marks[houseWick] >= wickReady {
+				q.ReadyLine = f.secondToll.house.SecondWick.Ready
+			}
 		} else {
 			s := f.houseStop(j, n)
+			if q.ID == houseCoal && n < 2 {
+				if _, hint := f.wickOffer(); hint != "" {
+					q.Description += " " + hint
+				}
+			}
 			q.To, q.Objective = s.Site, s.Task
 		}
 		book = append(book, q)
@@ -182,7 +205,60 @@ func (f *fieldSession) houseJob(site string) (*riverJob, int, riverStep) {
 	return nil, 0, riverStep{}
 }
 
+func (f *fieldSession) wickOffer() (answer, string) {
+	w := f.secondToll.house.SecondWick
+	return f.utilityOffer("wick:", w.Lessons, w.Hint, w.Handoff)
+}
+
+func (f *fieldSession) supperReady(site string) bool {
+	return f.Marks[houseWick] == wickReady && site == f.secondToll.house.Jobs[2].Steps[2].Site
+}
+
+func (f *fieldSession) serveSupper(site string) {
+	if !f.supperReady(site) || f.inBattle() || !f.near(f.place(site)) || f.departed() || f.rallying || f.channeling(f.Leader) {
+		return
+	}
+	w := f.secondToll.house.SecondWick
+	health, mana := 0, 0.0
+	for i := range f.Progress.Size {
+		hp, mp := f.Progress.HP[i], f.Mana[i]
+		if hp <= 0 || f.Members[i].dist(f.place(site).point) > 8 {
+			continue
+		}
+		f.restoreHealth(f.Leader, i, (f.member(f.Progress, i).MaxHP*w.Percent+50)/100, true, "")
+		f.Mana[i] = min(fieldMaxMana, mp+fieldMaxMana*float64(w.Percent)/100)
+		health += f.Progress.HP[i] - hp
+		mana += f.Mana[i] - mp
+	}
+	f.detourHost = ""
+	if health == 0 && mana == 0 {
+		f.Progress.Message = w.Full
+		return
+	}
+	f.Marks[houseWick] = wickServed
+	f.Progress.Message = fmt.Sprintf(w.Served, health, mana)
+	f.dirty = true
+}
+
 func (f *fieldSession) houseCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+	ordinary := f.houseOffers(site, c, add)
+	if !f.supperReady(site.ID) {
+		return ordinary
+	}
+	w := f.secondToll.house.SecondWick
+	if ordinary == nil {
+		c.Quest, c.Question, c.Clue = f.secondToll.house.Jobs[2].Quest.Name, site.Name, w.Pot
+	} else {
+		c.Clue += " " + w.Pot
+	}
+	add("supper", fmt.Sprintf(w.Serve, w.Percent))
+	if ordinary == nil {
+		add("later", w.Later)
+	}
+	return c
+}
+
+func (f *fieldSession) houseOffers(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.house
 	if f.storeCard(site, c, add) {
 		return c
@@ -211,10 +287,27 @@ func (f *fieldSession) houseCard(site fieldSite, c *councilCard, add func(string
 	for i, label := range s.Choices {
 		add(fmt.Sprintf("%d:%d", n, i), label)
 	}
+	if j.Quest.ID == houseCoal && n == 1 && site.ID == j.Steps[1].Site {
+		if action, hint := f.wickOffer(); action.ID != "" {
+			w := d.SecondWick
+			c.Clue += " " + fmt.Sprintf(w.Offer, min(w.Seconds, f.houseRemaining()))
+			add(action.ID, action.Label)
+		} else if hint != "" {
+			c.Clue += " " + hint
+		}
+	}
 	return c
 }
 
 func (f *fieldSession) houseReply(site, verb string) {
+	if verb == "supper" {
+		f.serveSupper(site)
+		return
+	}
+	if verb == "later" {
+		f.detourHost = ""
+		return
+	}
 	if strings.HasPrefix(verb, "stores:") {
 		f.storeReply(site, verb)
 		return
@@ -237,6 +330,18 @@ func (f *fieldSession) houseReply(site, verb string) {
 		f.Progress.Message = f.secondToll.house.Wait
 		return
 	}
+	if strings.HasPrefix(verb, "wick:") {
+		if q.ID != houseCoal || n != 1 || site != j.Steps[1].Site {
+			return
+		}
+		action, _ := f.wickOffer()
+		if verb != action.ID {
+			return
+		}
+		f.Marks[houseWick] = wickShared
+		f.Marks[houseFuel] = min(f.Marks[houseFuel], int(f.Elapsed)+f.secondToll.house.SecondWick.Seconds)
+		verb = fmt.Sprintf("%d:%d", n, s.Correct)
+	}
 	if q.ID == houseRoute && n == 0 && verb == "0:1" {
 		s.Correct = 1
 	}
@@ -257,9 +362,13 @@ func (f *fieldSession) houseReply(site, verb string) {
 		f.Marks[houseShift] = s.Correct + 1
 	}
 	if q.ID == houseCoal && site == j.Steps[0].Site {
+		delete(f.Marks, houseWick)
 		f.Marks[houseFuel] = int(f.Elapsed) + f.secondToll.house.Fuel
 		n = 0
 		delete(f.Marks, q.Event)
+	}
+	if q.ID == houseCoal && n == 2 && f.Marks[houseWick] == wickShared {
+		f.Marks[houseWick] = wickReady
 	}
 	if q.ID == "salt_berth" && n == 2 {
 		delete(f.Marks, houseAlarm)
@@ -278,6 +387,10 @@ const (
 	houseRoute = "salt_night"
 	houseShift = "lanternhook:shift"
 	houseFuel  = "lanternhook:fuel"
+	houseWick  = "lanternhook:wick"
+	wickShared = 1
+	wickReady  = 2
+	wickServed = 3
 )
 
 func (f *fieldSession) houseRemaining() int {
@@ -296,6 +409,9 @@ func (f *fieldSession) houseStop(j riverJob, n int) riverStep {
 			return s
 		}
 		s := j.Steps[n]
+		if n == 2 && f.Marks[houseWick] == wickShared {
+			s.Task = d.SecondWick.Hurry
+		}
 		s.Task = fmt.Sprintf(d.Timer, f.houseRemaining()) + " " + s.Task
 		return s
 	}

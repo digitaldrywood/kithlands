@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Two lights on Wick Run · #346
+
+A trained Oathkeeper, Ironbound or Skald can [light a second wick for Nell’s boy](proofs/expedition-wick-ZltJ8kMd/wick.webp) at the fork. This cuts the remaining burn to at most 18 seconds. Reach the south brazier and Nell keeps a meal there until the crew needs it. TestEarnedSecondWick finished the standard crossing and four split routes from earned saves. The solo meal restored 16 health and 14 mana after the cur encounter. TestSecondWick covered expiration and retry. Confirmed the offer and later supper in headless Chrome.
+
 ## December 29 · Changing watch · #354
 
 In The second lantern, switch to the other hero, use their skill and let your original hero cover you. Switch back for Elin’s recognition. [Keyboard and touch in Chrome](proofs/expedition-watch-8vmT7fbF/watch.webp) show the suggested skill and portrait. TestFreshChangingWatch went from creation through Elin’s hand-in twice. The wolf fights took 12.7 and 17.6 simulated seconds with no downs. Both paid the ordinary 24 XP and 18 gold. TestWatchRelayControls checked disengaging, orders and empty switches. Headless Mac creation and reload passed. These are scripted runs. First-time human pacing remains unmeasured.
