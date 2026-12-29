@@ -79,6 +79,9 @@ func reservePilot(t *testing.T, source, dir string) (*pilgrimage, bandReserve) {
 			t.Error("could not reconcile trial progress", err)
 		}
 	})
+	if os.Getenv("KITHLANDS_PRESSURE") == "1" {
+		c.pressure = &partyPressure{}
+	}
 	c.measureGearWear()
 	t.Logf("Handoff L%d XP %d credit %d held %+v next %d", a.level(), a.Progress.XP, a.XPCredit, hold, a.nextLevelXP()-a.Progress.XP)
 	return p, hold

@@ -84,3 +84,67 @@ func TestShoalPressure(t *testing.T) {
 		}
 	}
 }
+
+func TestTideEelRearStrike(t *testing.T) {
+	dir := trialBandDir(t)
+	for _, response := range []string{"close", "interrupt", "evade", "guard", "ignore"} {
+		t.Run(response, func(t *testing.T) {
+			g := testGame(t)
+			f, err := g.newField(dir, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.openSchool()
+			f.unlock("rook")
+			f.unlock("mira")
+			i, e := f.liveFoe("shoal_eel")
+			if e == nil {
+				t.Fatal("missing tide eel")
+			}
+			f.awardXP(f.rules.Levels[e.Level-1])
+			f.rest(&f.Progress)
+			f.warpInFormation(e.add(point{X: -3}))
+			f.Target = e.ID
+			f.advanceFoe(i, .05)
+			f.advanceFoe(i, .2)
+			p := f.currentPatrol(i)
+			if e.Cast != p.Opener.Name || p.Opener.VolleyBeyond != 2 || e.Remaining < 2 {
+				t.Fatal("missing opening tell", e.fieldCast)
+			}
+			rear := healer
+			if response == "guard" {
+				rear = tank
+			}
+			f.Members = [3]point{e.add(point{X: -6.5}), e.add(point{X: -7}), e.add(point{X: -7.5})}
+			target := e.add(point{X: -8})
+			f.Members[rear] = target
+			switch response {
+			case "close":
+				f.Members[tank] = e.add(point{X: -1})
+			case "interrupt":
+				f.stopCast(e)
+			}
+			f.advanceFoe(i, e.Remaining+.01)
+			if response == "close" || response == "interrupt" {
+				if liveBlast(e) {
+					t.Fatal("counter failed", e.fieldCast)
+				}
+				return
+			}
+			if e.Cast != p.FollowUp.Name || e.Remaining < 2 || (point{e.AOEX, e.AOEZ}) != target || f.frame(false).Enemies[i].CastWarning != p.FollowUp.Warning {
+				t.Fatal("wrong back line tell", e.fieldCast)
+			}
+			if response == "evade" {
+				f.Members[rear] = e.point
+			}
+			if response == "guard" {
+				f.Shield = 5
+			}
+			hp := f.Progress.HP[rear]
+			f.advanceFoe(i, e.Remaining+.01)
+			if liveBlast(e) || (f.afterWound(rear, 100) < 100) != (response == "ignore") || (hp == f.Progress.HP[rear]) != (response == "evade") {
+				t.Fatal("unexpected brine outcome", hp, f.Progress.HP[rear], f.afterWound(rear, 100))
+			}
+		})
+	}
+}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Tide eel · Protect the back line
+
+The level 18 volley now punishes backing away together. Interrupt or close within two metres to prevent the second mark. Otherwise the furthest exposed ally should move or guard. Verified five responses, pressure, reload and both browser tells in docs/proofs/expedition-brine-tells-aKs25ltS/brine-tells.webp. A matched idle-led trio’s minimum HP fell from 59% to 35%, with four heals instead of two. Active solo remained at 81% minimum. A complete trio crossing skipped one incidental patrol and still needed no rest. The change improves counterplay but leaves recovery economy open. The older long suite also found a repeat wipe after reclaim on the Nameless Pilot, reproduced separately on this branch.
+
 ## December 29 · Z06.34 · One length of pipe
 
 Level 20 trial only. Ysra needs a spring line after the light decision. Use spare iron and flax or fight a shellback with a second cast for groups. A solo bypass took 98.2 simulated seconds and the trio needed 133.3 with a 6.3 second fight. Both bought water after reload. No quest XP or gold. Six pressure replays covered counters, movement and standing still. An idle solo wiped, an idle-led trio dipped to 79 front-line HP versus 149 with a counter. Checked the chosen pumps in docs/proofs/expedition-shelf-water-oJsSZYxP/shelf-water.webp and both decisions in docs/proofs/expedition-shelf-branch-Dsn5NCEz/shelf-branch.webp. Moved the valve mesh clear of the fight after inspecting the saved cast. Godot post checks, balance simulation, data validation, earned routes, Shelf recovery, browser arrival and reload passed. The 428 briefs include plans. The public cap remains 15.
