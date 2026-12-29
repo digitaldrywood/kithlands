@@ -10,10 +10,14 @@ import (
 
 const yardPrefix = coalPrefix + "yard_"
 const yardClinker = "yard_clinker"
+const yardKiteID = "yard_cowl"
+const yardSealed = "yard:lime-sealed"
 
 type coalYard struct {
 	Cage struct {
 		Water, Low, Prepare, Switch, Sip string
+		LimeReach                        float64
+		LimeWarning, LimeTask, Sealed    string
 		Fracture                         int
 		Crack                            string
 	}
@@ -97,7 +101,7 @@ func (f *fieldSession) checkCoalYard() error {
 	if f.material(bowl.Water).Use != "Drink" || f.rules.Supplies[bowl.Water].Seconds <= 0 || bowl.Low == "" || bowl.Prepare == "" || bowl.Switch == "" || bowl.Sip == "" {
 		return fmt.Errorf("invalid balance cage drink")
 	}
-	if d.Cage.Fracture < 1 || d.Cage.Fracture >= 100 || !strings.Contains(d.Cage.Crack, "%d") {
+	if bowl.LimeReach <= 0 || bowl.LimeReach > scoutRange || bowl.LimeTask == "" || bowl.LimeWarning == "" || bowl.Sealed == "" || d.Cage.Fracture < 1 || d.Cage.Fracture >= 100 || !strings.Contains(d.Cage.Crack, "%d") {
 		return fmt.Errorf("invalid balance cage")
 	}
 	for i, j := range d.Jobs {
@@ -147,6 +151,9 @@ func (f *fieldSession) hoistStep(j *worksJob, n int) riverStep {
 			}
 		}
 	case "coal_lift":
+		if n == 2 && f.Progress.Size > 1 && f.Marks[yardSealed] == 0 {
+			s.Task = d.Cage.LimeTask
+		}
 		if n <= 1 {
 			cargo := int((f.Seed >> 3) & 1)
 			s.Line += " " + d.Invoice[cargo]
@@ -295,7 +302,7 @@ func (f *fieldSession) hoistReply(site, verb string) {
 	}
 	f.questItem(j.Quest.Event, count)
 	if n+count < j.Quest.Goal {
-		f.Progress.Message = j.Steps[n+count].Task
+		f.Progress.Message = f.hoistStep(&d.Jobs[i], n+count).Task
 		return
 	}
 	f.Progress.Message = j.Quest.ReturnNote
@@ -303,6 +310,30 @@ func (f *fieldSession) hoistReply(site, verb string) {
 		f.give(d.Pay[i], 1)
 		f.Progress.Message += " · " + f.material(d.Pay[i]).Name
 	}
+}
+
+func (f *fieldSession) kilnLimeTarget(e *foeState) int {
+	if e.ID != yardKiteID || f.Progress.Size < 2 || f.Marks[yardSealed] != 0 || e.Muster != "" {
+		return -1
+	}
+	d := &f.secondToll.coal.Yard
+	if f.progress(d.Jobs[3].Quest) != 2 {
+		return -1
+	}
+	target, count, far := -1, 0, -1.
+	for i := range f.Progress.Size {
+		if !f.insideImpact(i, e.point, d.Cage.LimeReach) {
+			continue
+		}
+		count++
+		if distance := e.dist(f.Members[i]); distance > far {
+			target, far = i, distance
+		}
+	}
+	if count < 2 {
+		return -1
+	}
+	return target
 }
 
 func (f *fieldSession) dropBallast(e *foeState, strike *patrolStrike, center point, radius float64, dodge bool) {
@@ -321,4 +352,9 @@ func (f *fieldSession) dropBallast(e *foeState, strike *patrolStrike, center poi
 	damage := min(e.HP-1, max(1, e.MaxHP*d.Cage.Fracture/100))
 	e.HP -= damage
 	f.Progress.Message = fmt.Sprintf(d.Cage.Crack, damage)
+	if f.progress(d.Jobs[3].Quest) == 1 {
+		f.Marks[yardSealed] = 1
+		f.dirty = true
+		f.Progress.Message += " • " + d.Cage.Sealed
+	}
 }

@@ -191,6 +191,9 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 		e.WindupCue = p.strikeCue(e.Cast, e.WindupCue)
 		if e.Cast == p.Opener.Name {
 			travel = p.Opener.Travel
+			if e.ID == yardKiteID && f.kilnLimeTarget(e) >= 0 {
+				return f.secondToll.coal.Yard.Cage.LimeWarning, travel, false, false
+			}
 			if p.Opener.VolleyBeyond > 0 && f.volleyTarget(e, p.Opener) >= 0 {
 				return p.Opener.Warning, travel, false, false
 			}
@@ -201,6 +204,9 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 			}
 		} else if p.FollowUp != nil && e.Cast == p.FollowUp.Name {
 			warning = f.patrolWarning(p.FollowUp.Warning, p.FollowUp.CrowdPower, inside)
+			if e.ID == yardKiteID {
+				clear = p.FollowUp.Warning
+			}
 		}
 	}
 	if warning == "" || f.Progress.HP[f.Leader] <= 0 {

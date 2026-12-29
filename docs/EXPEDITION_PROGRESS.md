@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Carry a decision from the cage to the kiln
+
+Baiting the Clinker crab under the cage and dodging the throw now closes the chute. Leaving it open gives the kite a follow-up against the farthest visible party member within 12 m during the crossing. [Browser proof](proofs/expedition-lime-OnY2qUnb/lime.webp) shows the two targets. TestKilnLime covers a fallen ally, a lone survivor, quest order and the closed chute. Four Orchard runs finished with unchanged health floors and supplies. This adds a tactical consequence and leaves the wider party balance question open.
+
 ## December 29 · Leave safe meals to the eater
 
 The same 1 HP tank previously consumed both a ration and 21 points of healer mana. The integrated TestMatchedPartySupplies overlap case reached 72/119 on food alone in ten seconds with Mira at full mana. Targeted controls covered other injured allies, interruptions, emergencies, water, manual casts and NPC treatment.

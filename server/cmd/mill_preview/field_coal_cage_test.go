@@ -147,3 +147,53 @@ func checkBalanceCage(t *testing.T, dir, path, name, mode string) {
 		t.Fatal("missed interrupt")
 	}
 }
+
+func TestKilnLime(t *testing.T) {
+	f, err := testGame(t).newField(trialBandDir(t), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := &f.secondToll.coal.Yard
+	j := &d.Jobs[3]
+	q := j.Quest
+	f.questItem("accepted:"+q.ID, 1)
+	f.Marks[q.Event] = 2
+	i, kite := f.liveFoe(yardKiteID)
+	f.Progress.Size = 3
+	for k := range 3 {
+		f.Progress.HP[k] = 10
+		f.Members[k] = point{kite.X - float64(k+1), kite.Z}
+	}
+	patrol := f.currentPatrol(i)
+	kite.Cast = patrol.FollowUp.Name
+	if warning, _, _, _ := f.openingWarning(i, kite, 0); warning == f.rules.Origin.Clear {
+		t.Fatal("predicted a stun after lime")
+	}
+	kite.Cast = patrol.Opener.Name
+	warning, _, _, _ := f.openingWarning(i, kite, 0)
+	if f.kilnLimeTarget(kite) != 2 || warning != d.Cage.LimeWarning || f.hoistStep(j, 2).Task != d.Cage.LimeTask {
+		t.Fatalf("lime warning at progress %d target %d", f.progress(q), f.kilnLimeTarget(kite))
+	}
+	f.Progress.HP[2] = 0
+	if f.kilnLimeTarget(kite) != 1 {
+		t.Fatal("targeted fallen ally")
+	}
+	f.Progress.HP[1] = 0
+	if f.kilnLimeTarget(kite) != -1 {
+		t.Fatal("last survivor under crossfire")
+	}
+	f.Progress.HP[1] = 10
+	f.Marks[q.Event] = 1
+	if f.kilnLimeTarget(kite) != -1 {
+		t.Fatal("lime before ballast")
+	}
+	a, crab := f.liveFoe(yardClinker)
+	cage := f.place(j.Steps[1].Site)
+	crab.point = cage.point
+	f.dropBallast(crab, f.currentPatrol(a).FollowUp, cage.point, 3, true)
+	f.Marks[q.Event] = 2
+	warning, _, _, _ = f.openingWarning(i, kite, 1)
+	if f.Marks[yardSealed] != 1 || f.kilnLimeTarget(kite) != -1 || warning == d.Cage.LimeWarning || f.hoistStep(j, 2).Task == d.Cage.LimeTask {
+		t.Fatal("lime after closing chute")
+	}
+}

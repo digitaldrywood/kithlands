@@ -1465,6 +1465,13 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			f.finishRigFeed(e, p, feed, center, exposed)
 			return
 		}
+		if opening && e.ID == yardKiteID && p.FollowUp != nil {
+			if j := f.kilnLimeTarget(e); j >= 0 {
+				s := p.FollowUp
+				f.markCast(e, s.Name, s.Windup, s.Radius, f.Members[j])
+				return
+			}
+		}
 		if opening && e.ID == shaleSlug && p.FollowUp != nil {
 			if j, _ := f.pannierTarget(e, p.Opener); j >= 0 {
 				s := p.FollowUp
