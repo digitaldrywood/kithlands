@@ -1634,6 +1634,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 				}
 			}
 		}
+		if e.ID == sowBoss && liveBlast(&e) && !e.Aftershock {
+			f.sowWarning(&e)
+		}
 		if e.ID == shaleSlug && liveBlast(&e) {
 			f.pannierWarning(&e, i)
 		}

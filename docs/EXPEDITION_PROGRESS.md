@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Read the Ember Sow’s final charge
+
+Broken tusk now identifies the farthest hero at risk. The charge tutorial explains why blocking at the brass post prevents a stagger. A missed Aftershock no longer stuns the Sow beside the post. TestSoundingBurst, TestSoundingPost and TestSoundingTuskWarnings passed. The browser showed the name while the tank was marked for lethal damage in docs/proofs/expedition-brokentusk-ZjJ6Z1tE/tusk.webp.
+
 ## December 29 · Check recovery across the entire crossing
 
 The opt-in TestEarnedProfileRoads companion control uses KITHLANDS_COMPANION_ROADS=1 for help between fights or rally for the healer handoff. On e1631a107 without help both preset parties wiped in fight 11. Helping fallen allies let the Islands group finish, but the Orchard party wiped on the optional Ember Sow in fight 16. Its healer had 11 of 60 mana when the tank fell. On 93546ee4e the new Shale Bank fight left the Islands party at 7% minimum and the group finished 13 encounters in 1047.9 simulated seconds without needing Rally. The finale retains its own helm controls. These are automated results. Both trial ports and the regular browser port served the expected pack. Headless Mac creation, arrival, first quest and save reload passed.

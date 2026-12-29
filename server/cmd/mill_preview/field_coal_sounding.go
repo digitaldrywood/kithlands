@@ -39,7 +39,7 @@ type coalSounding struct {
 	Pressure                                                                  pressureDef
 	Sling                                                                     storyStrike
 	SlingBelow                                                                int
-	Slot                                                                      string
+	Slot, Broken                                                              string
 	Jobs                                                                      []coalJob
 	Tone, Stock                                                               []string
 	Scent, Raid, Ready, Choose, Arena, Strike, Bonus, Collect, WaitLine, Away string
@@ -133,6 +133,9 @@ func (f *fieldSession) checkSounding() error {
 		return p.ID == sowBoss && p.Level == 18 && p.Opener != nil && p.Opener.Travel > 0 && f.inCoal(p.point)
 	}) {
 		return fmt.Errorf("missing Ember Sow")
+	}
+	if d.Phases[2].Rebound != f.rules.Resonance.Name || strings.Count(d.Broken, "%s") != 1 {
+		return fmt.Errorf("invalid tusk follow-up")
 	}
 	for i, p := range d.Phases {
 		if p.Name == "" || p.Levy.Warning == "" || p.Radius <= 0 || p.Interval <= 0 || p.Frequency < 2 || p.Windup <= 0 || p.Threshold <= 0 || i > 0 && d.Phases[i-1].Threshold <= p.Threshold {
@@ -471,6 +474,19 @@ func (f *fieldSession) retreatFromCoil(e *foeState, p patrol, step float64) {
 	if next.dist(f.anchor()) <= pursuitRange && !p.beyondLeash(next) && f.mesh.clear(e.point, next) && f.mesh.clear(next, mark) {
 		e.point = next
 	}
+}
+
+func (f *fieldSession) sowWarning(e *foeState) {
+	d := &f.secondToll.coal.Sounding
+	switch e.Cast {
+	case d.Phases[0].Name:
+		e.CastWarning = d.Phases[0].Levy.Warning
+	case d.Phases[2].Name:
+		if e.ReboundTarget != "" {
+			e.CastWarning = fmt.Sprintf(d.Broken, e.ReboundTarget)
+		}
+	}
+	e.PriorityWarning = e.CastWarning != ""
 }
 
 func (f *fieldSession) sowImpact(e *foeState, cast string, center point, caught int) {

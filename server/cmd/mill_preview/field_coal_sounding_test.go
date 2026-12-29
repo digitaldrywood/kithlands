@@ -254,13 +254,54 @@ func TestSoundingPost(t *testing.T) {
 	f.sowImpact(e, d.Phases[0].Name, post, 1)
 	f.sowImpact(e, d.Phases[0].Name, f.place(sowDoor).point, 0)
 	f.sowImpact(e, d.Phases[1].Name, post, 0)
-	f.sowImpact(e, d.Phases[2].Rebound, post, 0)
+	f.sowImpact(e, f.rules.Resonance.Name, post, 0)
 	if e.HP != before || e.Stun != 0 {
 		t.Fatal("false strike")
 	}
 	f.sowImpact(e, d.Phases[0].Name, post, 0)
 	if e.HP != before-e.MaxHP*d.Fracture/100 || e.Stun != d.Stun || f.Marks[sowCrack] != 1 {
 		t.Fatal("strike failed")
+	}
+}
+
+func TestSoundingTuskWarnings(t *testing.T) {
+	dir := trialBandDir(t)
+	f := marchingTrio(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[14] - f.Progress.XP)
+	f.rest(&f.Progress)
+	c := &campaign{t: t, f: f}
+	p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "post.json")}
+	trialCheckpoint(p, dir)
+	f = c.f
+	d := &f.secondToll.coal.Sounding
+	f.questItem(sowActive, 1)
+	f.revivePatrol(sowBoss)
+	i, e := f.liveFoe(sowBoss)
+	if e == nil {
+		t.Fatal("missing sow")
+	}
+	post := f.place(sowPost).point
+	f.warpInFormation(post)
+	f.Members[tank], f.Members[striker], f.Members[healer] = post, post.add(point{X: -4}), post.add(point{X: -7})
+	f.Target, e.Chasing = e.ID, true
+	for k, phase := range d.Phases {
+		f.markCast(e, phase.Name, phase.Windup, phase.Radius, post)
+		cue := f.frame(false).Enemies[i]
+		want := phase.Levy.Warning
+		if k == 2 {
+			want = fmt.Sprintf(d.Broken, f.impactName(healer))
+			if cue.ReboundTarget != f.impactName(healer) {
+				t.Fatal("missing farthest ally", cue.ReboundTarget)
+			}
+		}
+		if !cue.PriorityWarning || cue.CastWarning != want {
+			t.Fatal("lost sow cue", phase.Name, cue.CastWarning)
+		}
+	}
+	f.advanceFoe(i, e.Remaining+.01)
+	if !e.Aftershock || e.Cast != f.rules.Resonance.Name || e.AOEX != f.Members[healer].X || f.frame(false).Enemies[i].PriorityWarning {
+		t.Fatal("one unguarded hit should mark the farthest ally", e.Cast, e.AOEX)
 	}
 }
 
