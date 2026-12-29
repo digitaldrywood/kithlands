@@ -60,6 +60,101 @@ var _glow: Light3D
 var _signs := {}
 var _stock := {}
 var _tags := {}
+var _post: Courier
+
+
+class Courier extends Node3D:
+	var bird := preload("res://roost_bird.gd").new()
+	var props := {}
+	var elapsed := 0.
+	var target := Vector3.ZERO
+	var flight := 0.
+
+
+	func setup(land) -> void:
+		add_child(bird)
+		bird.build(true)
+		bird.scale = Vector3.ONE * 1.24
+		bird.hide()
+		for part in ["wax", "relay", "letter", "office"]:
+			var c := Carving.new("post_" + part)
+			if part == "office":
+				c.slab(Vector3(0., .86, 0.), Vector3(.21, 1.72, .21), OAK)
+				c.slab(Vector3(0., 1.36, 0.), Vector3(1., .72, .56), LACQUER)
+				c.slab(Vector3(0., 1.76, 0.), Vector3(1.15, .13, .71), BRASS)
+				for face in [-1., 1.]:
+					c.slab(Vector3(0., 1.52, face * .29), Vector3(.7, .1, .04), "15151f")
+					c.slab(Vector3(0., 1.24, face * .29), Vector3(.46, .26, .04), IVORY)
+					c.slab(Vector3(0., 1.24, face * .32), Vector3(.12, .12, .04), "bb3424")
+			elif part == "letter":
+				for i in 3:
+					c.slab(Vector3(0., .05 * i, 0.), Vector3(.78, .045, .49), IVORY if i == 1 else "fff2cb", .15 * (i - 2))
+				c.slab(Vector3(0., .055, 0.), Vector3(.061, .18, .68), "ad3828")
+				c.beam(Vector3.UP * .14, Vector3.UP * .19, .103, "cf4120")
+			else:
+				c.beam(Vector3.ZERO, Vector3.UP * .084, .69, "b52e1a", .63, 24)
+				c.beam(Vector3.UP * .084, Vector3.UP * .09, .52, "821d1a", .52, 24)
+				c.slab(Vector3.UP * .10, Vector3(.38, .025, .23), IVORY)
+				for side in [-1., 1.]:
+					for i in 3:
+						c.slab(Vector3(.245 * side, .101, (i - 1) * .101), Vector3(.175, .022, .04), IVORY, side * (1 - i) * .39)
+					c.beam(Vector3(.23 * side, .1, -.21), Vector3(.23 * side, .13, -.21), .079, IVORY)
+			var prop := MeshInstance3D.new()
+			prop.mesh = c.finish()
+			prop.material_override = land.materials.Craft
+			add_child(prop)
+			props[part] = prop
+
+
+	func refresh(land, post: Dictionary) -> void:
+		for part in props:
+			var prop: MeshInstance3D = props[part]
+			prop.visible = post.has(part)
+			if prop.visible:
+				var spot: Dictionary = post[part]
+				var at := Vector3(spot.x, 0., spot.z)
+				if part == "office":
+					at.x += 1.18
+				at.y = land.footing.height(at) + (.23 if part == "letter" else .06)
+				prop.position = at
+		var snap: bool = not visible or not bird.visible or land.still_apparatus
+		show()
+		bird.visible = post.has("bird")
+		set_process(bird.visible and not land.still_apparatus)
+		if bird.visible:
+			target = Vector3(post.bird.x + .93, 0., post.bird.z)
+			target.y = land.footing.height(target) + .22
+			if snap:
+				flight = 0.
+				bird.position = target
+				bird.rotation.y = PI * .5
+				bird.pose(elapsed, 0., true)
+
+
+	func _process(delta: float) -> void:
+		elapsed += delta
+		var offset := target - bird.position
+		var distance := Vector2(offset.x, offset.z).length()
+		flight = move_toward(flight, smoothstep(.08, 1.4, distance), delta * 3.6)
+		if distance > .08:
+			bird.rotation.y = lerp_angle(bird.rotation.y, atan2(-offset.x, -offset.z), 1. - exp(-delta * 10.))
+		if distance <= .08:
+			bird.rotation.y = lerp_angle(bird.rotation.y, PI * .5, 1. - exp(-delta * 5.))
+		bird.position = bird.position.lerp(target + Vector3.UP * flight * 2.3, 1. - exp(-delta * 6.))
+		bird.pose(elapsed, flight, false)
+
+
+func mail(land, post: Dictionary) -> void:
+	if post.is_empty():
+		if is_instance_valid(_post) and _post.visible:
+			_post.hide()
+			_post.set_process(false)
+		return
+	if not is_instance_valid(_post):
+		_post = Courier.new()
+		land.add_child(_post)
+		_post.setup(land)
+	_post.refresh(land, post)
 
 
 func _shed(land) -> void:
@@ -111,6 +206,14 @@ func place(land, site: Dictionary) -> void:
 	at.y = land.footing.height(at)
 	var key: String = site.id.trim_prefix("toll_pier_shelf_")
 	var c := Carving.new(site.id)
+	if key in ["pocket", "lintel", "rope"] or key.begins_with("wax_"):
+		c.beam(Vector3.ZERO, Vector3.UP * .98, .115, OAK, .095)
+		c.slab(Vector3.UP * .86, Vector3(.83, .42, .11), LACQUER)
+		for side in [-1., 1.]:
+			c.slab(Vector3(0., .86, side * .064), Vector3(.54, .25, .023), IVORY)
+			c.slab(Vector3(0., .86, side * .09), Vector3(.105, .105, .04), "af2d20")
+		Salt.add(land, c, at)
+		return
 	if key in ["sail", "back"]:
 		if key == "back":
 			_tower(land, Vector3(9., 0., 1930.))

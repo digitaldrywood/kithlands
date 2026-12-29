@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z06.31 · The crab on the flap
+
+Neris’s daughter marks the letters with red crabs. Lure a gull away from three letters and switch tins on the last walk. Distance spent walking determines when the bird returns. The bell decision changes the order, motive and permanent mailbox. Two earned private level 20 pilots took 110.1 and 102.0 simulated seconds including turn-in and visiting the office. Each paid 405 XP and 21 gold once. The first mail test tried to send a level 20 helm to a level 1 reserve. Both branches passed with eligible equipment, including a reload. Browser proof in docs/proofs/expedition-crabpost-iY06KQpS/crabpost.webp shows the gull and mailbox. The projected level 25 slot leaves 931 solo or 121 trio XP to 27 and 6,830 or 4,975 short before 30. Public cap stays 15. The 422 briefs include unbuilt content.
+
 ## December 29 · Party footing · Reuse stationary samples
 
 Standing actors share the terrain cache that invalidates on bridge changes. Across 1,620 paired animation ticks all bones matched. The combat foot calculation median fell from 161 to 116 microseconds. Running stayed at 129. Headless foot and mounted bridge tests passed at 30, 60 and 120 Hz. Browser combat delivered 31 of 31 commands. This measurement covers script cost, not whole-frame time.

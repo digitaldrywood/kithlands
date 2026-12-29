@@ -522,6 +522,7 @@ type fieldFrame struct {
 	Lift           *liftView        `json:"lift,omitempty"`
 	Bearing        *bearingView     `json:"bearing,omitempty"`
 	Cove           *coveView        `json:"cove,omitempty"`
+	Post           *postView        `json:"post,omitempty"`
 	Moth           *soundMothView   `json:"moth,omitempty"`
 	Cistern        *cisternView     `json:"cistern,omitempty"`
 	Choir          *choirView       `json:"choir,omitempty"`

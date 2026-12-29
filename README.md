@@ -78,6 +78,8 @@ At level 20 in the trial, finish Two houses on one axle in Walking Wood or A cle
 
 Once you’ve tested Itta’s tram in Walking Wood, ask her about the knocking and ride the cooper’s cage down into Rootbound Well. Divert the stream to slip past the guards. Decide who gets the last cutting from the school tree. If you bring a party, ask Linnet about the third knock. The press quiets the echo. With the sling, get everyone clear of the second strike to tear a root loose.
 
+In the private Lantern Shelf trial, ask Neris about the crab on her daughter’s letters after settling the bell dispute. Step on a red wax tin to lure the gull away. Its return depends on how far you walk, so you can stop to read the directions. The last letter takes two tins. Bring the letters back to open a mailbox on the outer walk.
+
 On Lantern Shelf, finish the customs bell and talk to Ena at the Parcel Steps. Read both soundings before choosing the channel. You can try the ballast again if the cup spills. Your last choice opens a two-way ferry to Grain Harbor or Moth Cove. You can help the families without fighting the Ragged Kite.
 
 Ask Salka at the Rag Market about her missing bed. Look for the carving, then choose which business gets her help. At Net Row, Fia needs to know how many people can eat tonight. Blue tags mark fish owed to a buyer. Fishing 2 lets you use a spare brook trout to avoid the raider. Save a length of flax to trade at the stall once the agreement is signed.

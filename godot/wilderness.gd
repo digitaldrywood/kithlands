@@ -711,6 +711,7 @@ func _sync() -> void:
 		_carvings[side][1].visible = side == home or (side == 2 and not _progress.get("whale_tail", false))
 	if is_instance_valid(rig_scarf):
 		rig_scarf.visible = _progress.get("rig_rescued", false)
+	_shelf.mail(self, _progress.get("post", {}))
 	_shelf.refresh(int(_progress.get("shelf_light", 0)), int(_progress.get("shelf_trade", 0)), int(_progress.get("shelf_shares", 0)))
 	_wood.refresh(_progress.get("wood", {}))
 	preload("res://wild_choir.gd").refresh(self, _progress.get("cistern", {}))

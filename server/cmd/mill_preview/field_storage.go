@@ -266,7 +266,7 @@ func (f *fieldSession) nearVault() bool {
 }
 
 func (f *fieldSession) mailboxOpen(vendor bool) bool {
-	return vendor && f.Casting.Remaining <= 0 && f.Contract == nil
+	return (vendor || f.postMailbox()) && f.Casting.Remaining <= 0 && f.Contract == nil
 }
 
 func (f *fieldSession) storageFrame(v *fieldFrame, camp bool) {
