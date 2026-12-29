@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Private Coal Yard · Chain chewer
+
+[Drag under](proofs/expedition-chewer-qrEExqEy/dodge.webp) rewards a dodge with a stun. A guard stops the lash. A missed dodge leaves a second chance to avoid the wound. The integrated belt build passed all four response cases, Yard arrival, pressure and hoist orders. The earned solo browser run showed the danger circle and the opening to strike back.
+
 ## December 28 · Private Coal Yard · Myra’s fittings
 
 Myra makes a fall belt sized to a chosen wearer. [Fitting Mira](proofs/expedition-fallbelt-sVCAdUjM/fit.webp) showed both options, the set benefit and the paid reward. Her Heron belt saw 838 simulated seconds of wear in the earned Coal run, where her final collar saw 5.5. Coal and island parties finished with zero downs both with the original lead and after switching. Minimum health was 65% and 78% respectively. These level 20 trials use separate rules.

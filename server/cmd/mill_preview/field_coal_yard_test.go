@@ -170,6 +170,66 @@ func TestHoistOrders(t *testing.T) {
 	}
 }
 
+func TestYardChainChewer(t *testing.T) {
+	dir := trialBandDir(t)
+	for _, response := range []string{"dodge", "guard", "escape", "stand"} {
+		t.Run(response, func(t *testing.T) {
+			f, err := testGame(t).newField(dir, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.openSchool()
+			f.awardXP(f.rules.Levels[15] - f.Progress.XP)
+			f.rest(&f.Progress)
+			i, e := f.liveFoe("yard_jaw")
+			if e == nil {
+				t.Fatal("missing chain chewer")
+			}
+			mark := e.add(point{Z: -4})
+			f.warp(mark)
+			f.advanceFoe(i, .1)
+			p := f.currentPatrol(i)
+			if !liveBlast(e) || e.Cast != p.Opener.Name || p.FollowUp == nil {
+				t.Fatal("missing lunge")
+			}
+			initial := f.Progress.HP[tank]
+			switch response {
+			case "dodge":
+				f.Members[tank] = mark.add(point{Z: -5})
+			case "guard":
+				f.resolveCast("guard", e)
+			}
+			f.advanceFoe(i, e.Remaining+.01)
+			if e.dist(mark) < landingClearance || e.dist(mark) > foeMeleeReach {
+				t.Fatal("lunge missed its mark", e.point, mark)
+			}
+			hp := f.Progress.HP[tank]
+			switch response {
+			case "dodge":
+				if hp != initial || liveBlast(e) || e.Stun < 2 {
+					t.Fatal("clean dodge lost its opening")
+				}
+			case "guard":
+				if hp*4 < initial*3 || liveBlast(e) || f.frame(false).Party[tank].Wound > 0 {
+					t.Fatal("guard failed to stop the chain")
+				}
+			default:
+				if hp >= initial || f.frame(false).Party[tank].Wound > 0 || e.Cast != p.FollowUp.Name || e.Remaining < 2 || e.Radius <= p.Opener.Radius {
+					t.Fatal("expected an avoidable second swing")
+				}
+				if response == "escape" {
+					f.Members[tank] = mark.add(point{Z: -5})
+				}
+				f.advanceFoe(i, e.Remaining+.01)
+				wounded := f.frame(false).Party[tank].Wound > 0
+				if wounded != (response == "stand") || wounded != (hp > f.Progress.HP[tank]) || f.Progress.HP[tank] == 0 {
+					t.Fatal("chain wound applied incorrectly", hp, f.Progress.HP, wounded)
+				}
+			}
+		})
+	}
+}
+
 func TestHoistKeepsSage(t *testing.T) {
 	f := fresh(t)
 	f.openSchool()

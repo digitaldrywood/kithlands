@@ -51,7 +51,8 @@
   {"id":"yard_glint","name":"Glare mite","kind":"slime","level":15,"x":93,"z":1032,"to_x":94,"to_z":1036,"bonusHP":233,"livery":"e89661",
    "opener":{"name":"Flying chips","warning":"Duck out of the shower of glass.","windup":2.32,"impact":9,"radius":3,"reach":6,"recovery":1.7}},
   {"id":"yard_jaw","name":"Chain chewer","cut":{"item":"wolf_haunch","percent":35},"kind":"wolf","level":16,"x":65,"z":1075,"to_x":68,"to_z":1079,"bonusHP":308,"livery":"924f37",
-   "opener":{"name":"Drag under","warning":"Step clear or block the wound.","windup":2.1,"impact":9,"radius":3.1,"reach":7,"woundOnHit":true,"recovery":1.45}},
+   "opener":{"name":"Drag under","warning":"Dodge to stun the chewer. Guard to stop the chain.","windup":2.1,"impact":4,"radius":3.1,"reach":7,"travel":0.55,"landing":1.15,"recovery":2.1},
+   "followUp":{"name":"Chain lash","warning":"Leave the swinging chain or guard. A cut slows healing.","windup":2.15,"radius":3.85,"impact":3,"woundOnHit":true,"crowdPower":3}},
   {"id":"yard_light","name":"Wick thief","kind":"bat","level":16,"x":94,"z":1094,"to_x":92,"to_z":1099,"bonusHP":319,"livery":"e6cc91",
    "opener":{"name":"Lantern dive","warning":"Dodge the lamp. Blocking scatters burning oil.","windup":2.3,"impact":10,"radius":3,"reach":7,"followOnBlock":true,"recovery":1.4},
    "followUp":{"name":"Burning oil","cue":"rigging_echo","warning":"Keep moving to clear the oil.","windup":2.3,"impact":9,"radius":3.15}},
@@ -86,7 +87,7 @@
    "steps":[
     {"site":"toll_pier_coal_yard_pin","task":"Gauge the pin tray on Safety Rail south of Myra.","line":"There’s a pin this size on the broken bogie east of here.","choices":["Salvage a pin"]},
     {"site":"toll_pier_coal_yard_wreck","task":"Strip the bogie east of the tray.","line":"The long pivot has a split end. Two short pins hold the wheels.","choices":["Take the split pivot","Take a wheel pin"],"correct":1,"retry":"The thumb hangs on a short pin."},
-    {"site":"toll_pier_coal_yard_pawl","task":"Set the chain catch south of the tray. Mind the chain chewer.","line":"The gate must open to let the hook take a load but the load must never press it open.","choices":["Swing inward","Swing outward"],"retry":"If the hook opens outward the load will escape."},
+    {"site":"toll_pier_coal_yard_pawl","task":"Set the catch south of the tray. If the chewer catches you, get clear of its swinging chain.","line":"The gate must open to let the hook take a load but the load must never press it open.","choices":["Swing inward","Swing outward"],"retry":"If the hook opens outward the load will escape."},
     {"site":"toll_pier_coal_yard_bench","task":"Test the hook on the toolroom bench to the east.","line":"The thumb holds the chain inside the hook.","choices":["Apply full load"]}]},
   {"quest":{"id":"coal_reflector","level":16,"npc":"coal_myra","name":"The fireman’s answer","xp":565,"gold":23,"icon":"gem",
     "description":"Myra • From the winding drum you can’t see the oven. Put a silver reflector on the signal lamp for me. The fireman sends his signal in two parts. First is left, second is right. Give him the longer one back on the opposite rope.",
