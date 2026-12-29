@@ -61,9 +61,7 @@ func pilotLightship(p *pilgrimage, dir string, side int) {
 		if c.v.Level < q.Level {
 			c.fail(fmt.Sprintf("gap %s at %d", q.ID, c.f.Progress.XP))
 		}
-		if !p.skipBunks {
-			p.visit("shoal_bunk")
-		}
+		p.islandBunk("shoal_bunk")
 		c.acceptQuest(q.ID)
 		for n := range j.Steps {
 			if c.f.progress(q) > n {
@@ -131,9 +129,7 @@ func pilotLightship(p *pilgrimage, dir string, side int) {
 				c.fail("bad drydock step " + s.Site)
 			}
 			if c.v.Party[0].HP*2 < c.v.Party[0].MaxHP && i != 16 {
-				if !p.skipBunks {
-					p.visit("shoal_bunk")
-				}
+				p.islandBunk("shoal_bunk")
 			}
 		}
 		mintGuide(p, q.ID, q.NPC, true)

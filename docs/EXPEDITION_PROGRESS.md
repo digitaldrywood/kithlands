@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Fresh route without forced bunk detours
+
+The continuous pilot now stops for serious injuries or when recovery is needed at a nearby bunk. TestIslandBunkStops and TestFreshTwenty passed on b6d9a78ae with the new pilot. Fresh solo and recruited runs finished the return in 4,525.4 and 4,492.9 simulated seconds. Solo saw 80 encounters and reached 28% health. The party saw 85 and reached 15%. Both survived. This changes route measurement only. The existing all-bunk and no-bunk controls remain available.
+
 ## December 29 · Line the west trough
 
 Pell’s oil lamp offers a cloth for 8 gold or accepts a flax bandage. The first exposed hero avoids poison once. With the original Condense delay restored, TestEarnedWestCondense showed the same 91 solo and 69 trio direct damage across all choices, while the minimum health after a late reaction rose from 27% to 36% solo and 49% to 51% with a trio. These are automated results from earned saves. In the browser the lamp offered both payments and the paid choice updated the tracker and wallet. See docs/proofs/expedition-grate-pheRLd3o. A single cloth is too cheap to resolve the wider gold surplus.

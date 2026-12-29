@@ -26,6 +26,7 @@ func TestFreshTwenty(t *testing.T) {
 				p.fail("lost the fresh journey before leaving the Mint")
 			}
 			t.Logf("Mint %.1fs L%d XP %d downs %d wipes %d", f.Elapsed, p.v.Level, f.Progress.XP, p.downs, p.wipes)
+			p.provisioned = true
 			pilotShoals(p, dir, side)
 			pilotLightship(p, dir, side)
 			if !f.done("shoal_light") || f != p.f || p.v.Level != 20 || f.Progress.XP < f.rules.Levels[19] {

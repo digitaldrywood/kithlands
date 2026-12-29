@@ -36,6 +36,66 @@ func TestShoalCrossings(t *testing.T) {
 	}
 }
 
+func (p *pilgrimage) islandBunk(id string) {
+	if p.skipBunks {
+		return
+	}
+	if p.continuous && p.provisioned {
+		near := p.f.near(p.f.place(id))
+		needed := false
+		for _, m := range p.v.Party {
+			if m.HP*2 < m.MaxHP || near && (m.HP < m.MaxHP || m.Mana < m.MaxMana) {
+				needed = true
+				break
+			}
+		}
+		if !needed {
+			return
+		}
+	}
+	p.visit(id)
+}
+
+func TestIslandBunkStops(t *testing.T) {
+	f := marchingTrio(t)
+	f.Foes = nil
+	f.restAtBench()
+	p := &pilgrimage{campaign: &campaign{t: t, f: f, provisioned: true, low: 100}, continuous: true}
+	camp := f.place("camp")
+	start := camp.add(point{X: 5})
+	f.warpInFormation(start)
+	f.Progress.HP[healer]--
+	p.v = f.frame(false)
+	p.islandBunk(camp.ID)
+	if p.ticks != 0 || f.near(camp) {
+		t.Fatal("left the road for a scratch")
+	}
+	f.warpInFormation(camp.point)
+	p.v = f.frame(false)
+	p.islandBunk(camp.ID)
+	if p.walked > 0 || f.Progress.HP[healer] != f.member(f.Progress, healer).MaxHP {
+		t.Fatal("missed a nearby rest")
+	}
+	ticks := p.ticks
+	p.islandBunk(camp.ID)
+	if p.ticks != ticks {
+		t.Fatal("repeated a full rest")
+	}
+	f.warpInFormation(start)
+	f.Progress.HP[healer] = 1
+	p.v = f.frame(false)
+	p.skipBunks = true
+	p.islandBunk(camp.ID)
+	if p.ticks != ticks {
+		t.Fatal("lost no-bunk control")
+	}
+	p.skipBunks = false
+	p.islandBunk(camp.ID)
+	if !f.near(camp) || p.walked <= 0 || f.Progress.HP[healer] != f.member(f.Progress, healer).MaxHP {
+		t.Fatal("no detour for a wounded companion")
+	}
+}
+
 func pilotShoals(p *pilgrimage, dir string, side int) {
 	pilotShoalLeads(p, dir, side, nil)
 }
@@ -80,9 +140,7 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 		case 6:
 			pierChoice(c, shoalPrefix+"cod", ":cross")
 		}
-		if !p.skipBunks {
-			p.visit(c.f.shoalGrave(c.f.anchor()).ID)
-		}
+		p.islandBunk(c.f.shoalGrave(c.f.anchor()).ID)
 		c.acceptQuest(q.ID)
 		if q.ID == until {
 			return
@@ -179,9 +237,7 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 				c.fail("lost island step " + s.Site)
 			}
 			if c.v.Party[0].HP*2 < c.v.Party[0].MaxHP && c.f.shoalTime() == 0 {
-				if !p.skipBunks {
-					p.visit(c.f.shoalGrave(c.f.anchor()).ID)
-				}
+				p.islandBunk(c.f.shoalGrave(c.f.anchor()).ID)
 			}
 		}
 		if i == 0 {
