@@ -109,6 +109,12 @@ func pilotCloisterLifeline(c *campaign, project, premium int, earned, extra bool
 		c.fail("hold ignored")
 	}
 	p.checkpoint("Held rope")
+	if where, occupied := c.f.residentNear(held); !occupied || where != held {
+		c.fail("formation lost Nettan after reload")
+	}
+	if _, occupied := c.f.residentNear(c.f.wage.watch.start); occupied {
+		c.fail("formation still avoids the empty watch post")
+	}
 	reach("nettan")
 	s.say("nettan", 0)
 	if !earned {

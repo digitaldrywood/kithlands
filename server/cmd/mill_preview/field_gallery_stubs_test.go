@@ -121,6 +121,9 @@ func pilotGalleryStubs(c *campaign, route, seal int, earned bool) {
 	}
 	for i, id := range ids {
 		stale := say(id, 0)
+		if id == "buyer" {
+			save("Iva")
+		}
 		c.turn(stale)
 		if i == 0 {
 			before := v()

@@ -4,7 +4,7 @@
  "blocks":[],
  "patrols":[],
  "sites":[
-  {"id":"side_oven_oma","name":"Oma, night baker","kind":"side","prop":"npc","model":"Weaver","story":"brin","x":-631,"z":26},
+  {"id":"side_oven_oma","name":"Oma, night baker","kind":"side","prop":"npc","model":"Weaver","story":"brin","x":-631,"z":26.5},
   {"id":"side_oven_tally","name":"Shift register","kind":"side","prop":"treasure","story":"brin","x":-633,"z":19},
   {"id":"side_oven_cart","name":"Council bake stand","kind":"side","prop":"treasure","story":"brin","x":-635,"z":5},
   {"id":"side_oven_hearth","name":"Night kitchen","kind":"side","prop":"treasure","story":"brin","x":-634,"z":35},

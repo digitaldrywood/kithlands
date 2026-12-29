@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Party spacing at regional stops
+
+TestFormationAtRegionalHosts exposed companions standing on Nettan’s starting spot and a blocked approach to Iva. The new workshop floor also squeezed a companion into Oma’s space. Followers now avoid Nettan’s current position through hold and reload. Iva and Oma stand further from the edge of their walkable areas. All three formations passed the regional host test, as did both deposition orders, both Cloister branches, both earned oven deliveries and all nine workshop and legacy checks. [Browser review at the three stops](proofs/expedition-hosts-de3s2Wpw/hosts.webp).
+
 ## December 29 · Press Yard · Cairn’s charge
 
 After two heroes threaten Inktooth, a free Cairn can charge the position of the highest threat when Inktooth falls. The player can taunt before the kill, interrupt or [order Spread and click the escape arrow](proofs/expedition-cairn-MrFUIOPK/evade.webp). In the headless browser the party cleared the charge and Cairn was stunned. The level 14 earned replay hit 25% minimum HP with unmanaged companions, 74% with the dodge, 76% with the taunt and 82% with Daze. The solo challenge still wiped and the relief route remains open. TestPressCharge, TestEarnedPressCharge, TestSoundWatch, the Spread checks and the headless reticle suite passed. The routine single-hit test still suppresses the arrow.

@@ -11,7 +11,7 @@
   {"id":"side_stubs_frame","story":"vara","kind":"side","prop":"treasure","name":"The frost frame","x":-929,"z":10},
   {"id":"side_stubs_docket","story":"vara","kind":"side","prop":"treasure","name":"Vey’s case file","x":-937,"z":10},
   {"id":"side_stubs_row","story":"vara","kind":"side","prop":"treasure","name":"The back bench","x":-935,"z":18},
-  {"id":"side_stubs_buyer","kind":"side","prop":"npc","model":"Miner","name":"Iva, sawyer","x":-69,"z":216},
+  {"id":"side_stubs_buyer","kind":"side","prop":"npc","model":"Miner","name":"Iva, sawyer","x":-70.5,"z":219},
   {"id":"side_stubs_perrin","kind":"side","prop":"npc","model":"Trader","name":"Perrin, ticket clerk","x":58,"z":236},
   {"id":"side_stubs_talvi","kind":"side","prop":"npc","model":"Courier","name":"Talvi, runner","x":64,"z":258},
   {"id":"side_stubs_press","kind":"side","prop":"treasure","name":"Ticket shear","x":-62,"z":239},

@@ -48,6 +48,16 @@ const residentRoom = .94
 const wildernessResidentOffsetZ = -.87
 
 func (f *fieldSession) residentNear(at point) (point, bool) {
+	if watch := f.wage.watch; watch != nil {
+		center := watch.start
+		if f.Marks[lifelineQuest] != 0 {
+			center = f.lifelinePosition()
+		}
+		diff := at.sub(center)
+		if along(diff, diff) < residentRoom*residentRoom {
+			return center, true
+		}
+	}
 	for _, center := range f.residents {
 		diff := at.sub(center)
 		if along(diff, diff) < residentRoom*residentRoom {
