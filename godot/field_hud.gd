@@ -2273,6 +2273,14 @@ func _paint_overlay() -> void:
 	var tow: Dictionary = info.get("basin", {}).get("tow", {})
 	if not bag_open and not info.cast and not info.combat and int(tow.get("load", 0)) > 0:
 		_tow_gauge(tow)
+	var ember: Dictionary = info.get("side", {}).get("side_cinder", {})
+	if not bag_open and not info.cast and not info.combat and int(ember.get("heat", 0)) > 0:
+		var heat := int(ember.heat)
+		var gauge := _cast_rect("Live coal")
+		_box(gauge)
+		overlay_areas.append(gauge)
+		_bar(gauge.grow(-4.), heat, float(ember.limit), Color("ab4925"))
+		_text(gauge, "Live coal   ·   %d m left" % heat, 16, GOLD)
 	if info.cast:
 		_cast(_cast_rect(info.cast), info, Color("947035") if info.get("gathering") else Color("346ab3"))
 	var warning: String = foe.get("cast_warning", "") if foe.get("remaining", 0.) > age else ""

@@ -36,7 +36,10 @@ func (f *fieldSession) initOrchardReturn(dir string) error {
 		return err
 	}
 	h.resolve = h.crack
-	return f.addHomelandElite(d.Home, a.Previous, h)
+	if err := f.addHomelandElite(d.Home, a.Previous, h); err != nil {
+		return err
+	}
+	return f.initCinder(dir)
 }
 
 func (a *cupDef) view(f *fieldSession) cupView {

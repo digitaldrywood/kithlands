@@ -139,6 +139,9 @@ func (f *fieldSession) endVisit() {
 	if f.Visiting == "" {
 		return
 	}
+	if f.Marks[cinderHeat] > 0 {
+		f.dropCinder()
+	}
 	f.parkVisitingGuide()
 	id := rarePrefix + f.Visiting
 	delete(f.Marks, "track:town:"+f.Visiting+":visit")

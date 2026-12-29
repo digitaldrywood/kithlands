@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · H02.11 · The cold end of the pipe
+
+At level 7, return to Ashfall Orchard after the heat vote. Help whichever household lost the vote. A brazier is easier. Carrying a live coal all the way opens a kiln and earns two extra apple rings. The [windbreak, kiln and shared brazier](proofs/expedition-ember-dxmbOk43/ember.webp) show the remaining distance and both outcomes. Movement costs heat and standing still costs none. TestCinderThroughFlue started with a staged level 6 party, earned level 7 and finished both branches. TestCinderLeave checked interruption, return and duplicate rewards. The planner now checks 399 briefs, including one above the original 90 homeland estimate.
+
 ## December 28 · Watchman’s pie
 
 After The long watch, Elin offers Breakfast at midnight at level 11 and Cooking 25. [Cook the pie, eat and check the buff](proofs/expedition-watchpie-mTxBhtGt/pie.webp). Second watch adds up to 2% of maximum health on five recovery pulses outside combat. In TestPilotWatchMeal both Mint replays finished the first fight at 61 HP. After sixteen seconds of rest the control had 67 and the fed hero had 73. Browser verification showed the eight-second eating action, removal from Bags and a timed buff.

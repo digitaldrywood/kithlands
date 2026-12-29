@@ -44,13 +44,13 @@ Count one minute in one place. A battle on the way to a quest is quest time. A c
 
 | Catalog segment | Planning rule | Briefs today | Upper planning count |
 |---|---|---:|---:|
-| H01–H09 | 6 core + 4 optional per origin | 90 | 90 |
+| H01–H09 | 6 core + 4 optional per origin, plus the cold kiln | 91 | 90 |
 | CL01–CL12 | Lessons at 3, 10, 20, 40 and an optional mastery at 60 | 60 | 60 |
 | TR01–TR13 | First useful result, field decision, optional mastery | 39 | 39 |
 | Z01–Z18 | 26 assignments per shared region on average | 209 | 468 |
-| Total | Named or described work versus reserved capacity | 398 | 657 |
+| Total | Named or described work versus reserved capacity | 399 | 657 |
 
-**261 regional assignments have no individual brief yet.** The regional count includes 31 briefs in Kingfisher Vale, 31 in the Far Roads, 27 in Coal Orchard, 48 in Saltglass Reach, 30 in the Walking Wood, 30 in Lantern Shelf and 10 in White Reed Basin. Each remaining region has a conflict, side activity, boss or challenge and a packet structure. Author its first three only when the preceding route is understood. These totals include redesigns of existing content. Never add the current journal count on top. Give an overlapping activity like the infirmary and First Aid lesson a single primary ID or genuinely different objectives. Count a choice, its alternate solution and its reload as one assignment.
+**259 regional assignments have no individual brief yet.** The regional count includes 31 briefs in Kingfisher Vale, 31 in the Far Roads, 27 in Coal Orchard, 48 in Saltglass Reach, 30 in the Walking Wood, 30 in Lantern Shelf and 12 in White Reed Basin. Each remaining region has a conflict, side activity, boss or challenge and a packet structure. Author its first three only when the preceding route is understood. These totals include redesigns of existing content. Never add the current journal count on top. Give an overlapping activity like the infirmary and First Aid lesson a single primary ID or genuinely different objectives. Count a choice, its alternate solution and its reload as one assignment.
 
 ## First parallel dispatch
 

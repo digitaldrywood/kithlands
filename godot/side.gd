@@ -25,7 +25,7 @@ const GROUPS := {
 	"winter": preload("res://side_fen_return.gd"),
 	"payday": preload("res://side_cloister_return.gd")
 }
-const OTHER := {"newts":"glass", "wasps":"bowls", "ramp":"tin", "pins":"spool", "pearl":"beat", "masks":"whisper", "chair":"snails", "ladle":"salt", "hook":"alarm", "shell":"cup", "queen":"pear", "dissent":"freight", "ray":"parcel", "siphon":"refrain", "counsel":"appeal", "grazer":"winter", "treasurer":"payday"}
+const OTHER := {"newts":"glass", "wasps":"bowls", "ramp":"tin", "pins":"spool", "pearl":"beat", "masks":"whisper", "chair":"snails", "ladle":"salt", "hook":"alarm", "shell":"cup", "cinder":"cup", "queen":"pear", "dissent":"freight", "ray":"parcel", "siphon":"refrain", "counsel":"appeal", "grazer":"winter", "treasurer":"payday"}
 var groups := {}
 var props := {}
 var shirts := {}

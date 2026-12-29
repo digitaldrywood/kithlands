@@ -1,0 +1,53 @@
+{
+ "cinder":"rook",
+ "areas":[
+  {"id":"rook_trail_cinder_0","story":"rook","name":"Washer’s path","x":-411,"z":0,"w":5,"d":20},
+  {"id":"rook_trail_cinder_1","story":"rook","name":"Tin lane","x":-389,"z":0,"w":5,"d":20},
+  {"id":"rook_trail_cinder_2","story":"rook","name":"Wool house","x":-413.5,"z":10,"w":11,"d":6},
+  {"id":"rook_trail_cinder_3","story":"rook","name":"Tin house","x":-386.5,"z":10,"w":11,"d":6},
+  {"id":"rook_trail_cinder_4","story":"rook","name":"Drying racks","x":-416,"z":18,"w":6,"d":20},
+  {"id":"rook_trail_cinder_5","story":"rook","name":"Smoke sheds","x":-384,"z":18,"w":6,"d":20},
+  {"id":"rook_trail_cinder_6","story":"rook","name":"Coal lane","x":-400,"z":26,"w":38,"d":6},
+  {"id":"rook_trail_cinder_7","story":"rook","name":"The old charcoal pits","trail_label":true,"x":-400,"z":30,"w":9,"d":10}
+ ],
+ "blocks":[],"patrols":[],
+ "sites":[
+  {"id":"side_cinder_seam","name":"Hal’s sister Fenna","kind":"side","prop":"npc","model":"Weaver","story":"rook","x":-405,"z":-11},
+  {"id":"side_cinder_baths","name":"Dala, bath keeper","kind":"side","prop":"npc","model":"Weaver","story":"rook","x":-411,"z":-6},
+  {"id":"side_cinder_market","name":"Bir, soup seller","kind":"side","prop":"npc","model":"Miner","story":"rook","x":-389,"z":-6},
+  {"id":"side_cinder_wool","name":"Wool house","kind":"side","prop":"treasure","story":"rook","x":-416,"z":10},
+  {"id":"side_cinder_tin","name":"Tin house","kind":"side","prop":"treasure","story":"rook","x":-384,"z":10},
+  {"id":"side_cinder_hood","name":"Copper hood","kind":"side","prop":"treasure","story":"rook","x":-416,"z":26},
+  {"id":"side_cinder_plate","name":"Iron plate","kind":"side","prop":"treasure","story":"rook","x":-384,"z":26},
+  {"id":"side_cinder_forge","name":"Tess, charcoal burner","kind":"side","prop":"npc","model":"Miner","story":"rook","x":-400,"z":30}
+ ],
+ "errand":{
+  "id":"side_cinder","host":"side_cinder_seam","previous":"flue_choice","level":7,"xp":64,"name":"The cold end of the pipe","item":"apple","quantity":3,"reward":"Relight the cold end. Carry a live coal for two honeyed apple rings as well.",
+  "hook":"I keep the accounts for my brother Hal. He’s put in for a second pipe at the fork. I told him to ask the people at the cold end what they actually need before he tears up their floor again. He sent me.",
+  "goal":"Visit the household without heat. Trace the old flue south to Tess. Bring back a brazier, or carry a live coal through two windbreaks to wake the old kiln.",
+  "finish":"I’ll strike the pipe off Hal’s bill. Both ends of the fork have a fire now.",
+  "limit":23,"extra":"cider_rings","bonus":2,"out":"The coal went dark. Tess can give you another or lend you her brazier.","meter":"%d m left · %s","again":"Tess has fresh coals and the spare brazier if you need to start over.",
+  "forge":{"site":"side_cinder_forge","task":"Find Tess at the charcoal pits on Coal Lane.","line":"Take my brazier if all you want is a fire. Or try a live coal for the old kiln. You get 23 metres between windbreaks. Shut out the draught at each one to feed the coal. Read the smoke first. Get it wrong and you’ll need another coal.","choices":["Borrow the shared brazier","Carry a live coal · hard · two extra apple rings"],"hint":"Tess lends the brazier for free."},
+  "routes":[
+   {
+    "home":{"site":"side_cinder_baths","task":"Talk to Dala south of the baths.","line":"I voted for the market too. My boy’s got a stall there. I just want somewhere to dry the towels. Will you follow the pipe under my racks? Tess used to send heat up it from the charcoal pits.","choices":["Look for the flue south of the baths"]},
+    "near":{"site":"side_cinder_wool","task":"Follow the towels south to the wool house.","line":"Towels billow towards the east wall. A charcoal arrow on the flue points south to a copper hood.","choices":["Follow the arrow"]},
+    "far":{"site":"side_cinder_hood","task":"Trace the flue to the copper hood farther south.","line":"The copper hood creaks in the wind. Someone has scratched a rule into it. Close the shutter the wind comes FROM. The charcoal pits are east along Coal Lane.","choices":["Read the burner’s rule"]},
+    "south":{"site":"side_cinder_hood","task":"Go west to the copper hood.","line":"Smoke streams west from the copper hood. Shut the side the wind comes from, then feed the coal.","choices":["Close the west shutter","Close the east shutter"],"correct":1,"hint":"Smoke blew west. The east shutter was letting wind in."},
+    "north":{"site":"side_cinder_wool","task":"Go north to the wool house.","line":"The towels and smoke both stream east. Which shutter keeps the wind off the coal?","choices":["Close the west shutter","Close the east shutter"],"hint":"The towels streamed east. Wind came in from the west."},
+    "bring":"Bring the brazier to Dala at the baths.","run":"Go northeast to Dala at the baths.","portable":"One good fire and an armful of towels. That’ll see us through the evening. Bir can have the brazier back for the breakfast crowd.","live":"Hear the kiln drawing? My mother used to put a stool up here on washing days. I’ll fetch it down from the loft.",
+    "replay":"Ask Dala about the baths"
+   },
+   {
+    "home":{"site":"side_cinder_market","task":"Talk to Bir south of the night market.","line":"Dala and I are square. She needed those baths. But I had six bowls come back cold last night. Follow the old flue past the tin house. Ask Tess if there’s any life left in my grandmother’s kiln.","choices":["Look for the flue south of the stalls"]},
+    "near":{"site":"side_cinder_tin","task":"Follow the ladles south to the tin house.","line":"Steam trails west from a rack of empty kettles. The old flue turns south here. A line of blackened tins leads to an iron plate.","choices":["Follow the tins"]},
+    "far":{"site":"side_cinder_plate","task":"Read the iron plate farther south.","line":"The plate carries a warning. Close the shutter the wind comes FROM. Tess has left boot prints leading west along Coal Lane.","choices":["Read the burner’s rule"]},
+    "south":{"site":"side_cinder_plate","task":"Go east to the iron plate.","line":"A tail of smoke stretches east across the iron plate. Shut the side the wind comes from to feed the coal.","choices":["Close the west shutter","Close the east shutter"],"hint":"Smoke blew east. The west shutter was letting wind in."},
+    "north":{"site":"side_cinder_tin","task":"Go north to the tin house.","line":"Smoke and steam trail west past the row of kettles. Which shutter keeps the wind off the coal?","choices":["Close the west shutter","Close the east shutter"],"correct":1,"hint":"Steam trailed west. Wind came in from the east."},
+    "bring":"Bring the brazier to Bir at the market.","run":"Go northwest to Bir at the market.","portable":"Tell Tess I’ll send her supper down in the pot. She can keep it overnight. I only need the brazier when the stalls open.","live":"My gran used to bake an apple in the ashes after the last bowl went out. Sit a while. I’ve got her little iron pan here somewhere.",
+    "replay":"Ask Bir about the market"
+   }
+  ],
+  "deliver":["Set up the brazier","Touch the coal to the kindling"]
+ }
+}

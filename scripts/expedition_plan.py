@@ -7,6 +7,7 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
+EXTRA_HOMELAND_BRIEFS = {"H02.11": "cinder"}
 REGIONAL_BRIEFS = {"Z01": 31, "Z02": 31, "Z03": 48, "Z04": 27, "Z05": 30, "Z06": 30, "Z07": 12}
 TRIAL_REGIONS = {"Z05": "walking_wood", "Z06": "shelf", "Z07": "basin"}
 
@@ -118,6 +119,10 @@ def main():
         ("TR", 13, "ABC"),
     ]:
         expected.update(f"{key}{i:02d}.{s}" for i in range(1, count + 1) for s in suffixes)
+    for code, job in EXTRA_HOMELAND_BRIEFS.items():
+        quest = data(job)["errand"]
+        require(quest["id"] == f"side_{job}", f"Missing return quest for {code}")
+        expected.add(code)
     for region, count in REGIONAL_BRIEFS.items():
         expected.update(f"{region}.{i:02d}" for i in range(1, count + 1))
     actual = {row[0] for row in items}

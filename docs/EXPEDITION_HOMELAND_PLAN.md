@@ -1,4 +1,4 @@
-# Nine homelands, ninety quest briefs
+# Nine homelands and their return quests
 
 Proposed work for the 3D Expedition. Nothing in this document grants a reward or changes the live journal. The [roster](../shared/field_roster.json) supplies the cultures, traits and available classes. The [opening stories](../shared/field_origins.json), [chronicles](../shared/field_chronicles.json), [detours](../shared/field_detours.json) and [fellowships](../shared/field_fellowships.json) remain playable. Preserve their decisions, completed flags and rewards. A resident, hall or workshop named below is an existing local anchor. New suspects, objects, locations, recipes and cosmetics are proposals.
 
@@ -49,6 +49,7 @@ Coalkin Ash needs to know why young basalt shells split before they hatch. The f
 | H02.08 | 5 | Footprints That Smoke | Track three kiln newts to their cold burrow. Roll a heated stone inside to keep them out of the nursery. | A newt print boot appearance |
 | H02.09 | 8 | A Hearth of Their Own | Retrieve fireproof clay from Sootscar and cast a cup for the first hatchling. | The hatchling joins the night crowd at the site chosen in .06 |
 | H02.10 | 10 | Old Whiteback | Lure the shellback across cooling grates until its mantle cracks. Dodge the steam sweep and break the exposed plates. | Whiteback mantle appearance |
+| H02.11 | 7 | The cold end of the pipe | Follow the cold branch left by the heat vote. Set up a shared brazier or shelter a live coal at two windbreaks to relight the kiln. | 64 XP and three apples. The kiln also earns two honeyed apple rings. |
 
 ## H03 · Mira · Brightleaf Elf · Briarwell Garden
 

@@ -49,6 +49,9 @@ func (f *fieldSession) walkLeader(dt float64) {
 		}
 	}
 	if next != a {
+		if f.Marks[cinderHeat] > 0 {
+			f.carryCinder(next.dist(a))
+		}
 		if aboard && f.Marks[towLoad] > 0 {
 			f.takeTowWater(a, next)
 		}

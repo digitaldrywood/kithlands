@@ -470,6 +470,10 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		if site.kind in return_jobs:
 			if site.get("prop") == "npc":
 				story_site(site)
+				if site.id in ["side_cinder_market", "side_cinder_baths"]:
+					var stove: Dictionary = site.duplicate()
+					stove.x += 2.15 if site.id == "side_cinder_baths" else -2.15
+					return_jobs[site.kind].place(stove, materials.Craft)
 			else:
 				return_jobs[site.kind].place(site, materials.Wood)
 			continue
