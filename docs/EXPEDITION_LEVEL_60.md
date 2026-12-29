@@ -1,5 +1,7 @@
 # The road to 60
 
+The level 18 Cod’s End crossing now tests handling a loaded launch. In two fresh scripted Tidemarks runs the crossing took 42.6 and 49.3 seconds. The solo run reached 20 in 4,713.6 simulated seconds with 81 kills and the trio in 4,525.5 with 82. Neither had a down. Test whether players recognize the spray and the stretcher warning, recover a damaged load and notice the change on the next shift. Combat took only 533.4 seconds in the trio against 843.1 solo. Party pressure and first-play pacing remain open.
+
 [Audit and measurements](EXPEDITION_CLASSIC_AUDIT.md) · [Nine homelands](EXPEDITION_HOMELAND_PLAN.md) · [Twelve classes](EXPEDITION_CLASS_PLAN.md) · [Thirteen trades](EXPEDITION_TRADE_PLAN.md) · [Shared regions and bosses](EXPEDITION_REGION_PLAN.md)
 
 **Next release decision — levels 15–20.** Keep 15 in the regular game while players test the [separate campaign](../README.md#play-a-private-level-20-copy). Start with an earned party at the Mint handoff. Can a new player discover the crossing, survive by adapting tactics and use the rewards through the lightship or Orchard roof? Focus parallel work on route guidance, required fights and party pressure, input and performance, and integrated playthroughs. Defer unrelated side quests and expansion above 20.

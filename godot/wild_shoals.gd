@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Carving = preload("res://wild_carving.gd")
+const Launch = preload("res://shoal_launch.gd")
 const Salt = preload("res://wild_salt.gd")
 const OAK := "704330"
 const PINE := "bc8752"
@@ -142,9 +143,9 @@ static func _drydock(c, key: String) -> void:
 				c.beam(Vector3(x, 2.63, 0.), Vector3(x * .3, 3.93, 0.), .127, PINE)
 			c.slab(Vector3.UP * 4.02, Vector3(3.44, .34, .41), OAK)
 			for x in [-.18, .18]:
-				c.beam(Vector3(x, 4., 0.), Vector3(x, 1.61, 0.), .037, ROPE)
-			c.beam(Vector3(0., 1.73, -.24), Vector3(0., 1.73, .24), .296, METAL)
-			c.arch(Vector3(0., 1.21, 0.), .23, .092, .15, [BRASS], 15, PI * 1.72)
+				c.beam(Vector3(x, 4., 0.), Vector3(x, 2.84, 0.), .037, ROPE)
+			c.beam(Vector3(0., 2.96, -.24), Vector3(0., 2.96, .24), .296, METAL)
+			c.arch(Vector3(0., 2.44, 0.), .23, .092, .15, [BRASS], 15, PI * 1.72)
 		"wheel", "mirror":
 			c.beam(Vector3.DOWN * .22, Vector3.UP * 1.68, .138, OAK)
 			var center := Vector3.UP * 1.44 + Vector3.BACK * .21
@@ -406,31 +407,60 @@ static func _litter(land, id: String, at: Vector3) -> void:
 	sling.beam(Vector3(.6, 1.47, 1.33), Vector3(.6, 1.74, 1.33), .13, "a3354b", .106)
 	sling.beam(Vector3(.6, 1.74, 1.33), Vector3(.6, 1.84, 1.33), .062, BRASS)
 	var mesh := Salt.add(land, sling, at)
+	mesh.rotation.y = PI
 	mesh.visible = false
 	land.canvas_litters[id] = mesh
 
 
+static func position_for(site: Dictionary) -> Vector3:
+	var key: String = site.id.trim_prefix("toll_pier_shoal_")
+	var anchor := Vector3(site.x, 0., site.z)
+	if Launch.handles(site.id):
+		return anchor
+	match key:
+		"porthead", "portturn", "portfoot", "starhead", "starturn", "starfoot":
+			return anchor + Vector3.BACK * 1.05
+		"westglass", "eastglass", "westouter", "eastouter":
+			return anchor + Vector3.FORWARD * 1.17
+		"crank":
+			return anchor + Vector3(-.85, 0., -1.35)
+		"blocks", "keel", "stave":
+			return anchor + Vector3.BACK * 1.76
+		"punt":
+			return anchor + Vector3.LEFT * 1.68
+		"ward":
+			return anchor + Vector3.RIGHT * 1.88
+		"bed":
+			return anchor + Vector3(.6, 0., -1.78)
+		"yard":
+			return anchor
+		"steps", "wheel", "bank", "coast", "return", "cod", "kite", "shale", "raft":
+			return anchor + Vector3.RIGHT * 1.85
+		"flow_west", "flow_east", "flow_line", "flow_bench", "flow_smoker", "tin", "pail", "brand", "docket", "anvil", "booth":
+			return anchor + Vector3.FORWARD * 1.35
+	return anchor + Vector3.FORWARD * 1.68
+
+
 static func place(land, site: Dictionary) -> void:
 	var key: String = site.id.trim_prefix("toll_pier_shoal_")
-	var at := Vector3(site.x, 0., site.z)
-	if key == "crank":
-		at.x -= .85
-	if key.begins_with("flow_") or key in ["tin", "pail", "brand", "docket", "anvil", "punt", "booth", "crank"]:
-		at.z -= 1.35
+	var at := position_for(site)
 	at.y = land.footing.height(at)
 	var c := Carving.new(site.id)
 	if key in ["well", "ward"]:
 		_litter(land, site.id, at)
-	if key == "wheel":
-		_lightship(c)
-	elif key == "raft":
-		_landing(c)
+	if key in ["wheel", "raft"]:
+		var deck := Vector3(site.x, 0., site.z)
+		deck.y = land.footing.height(deck)
+		if key == "wheel":
+			_lightship(c)
+		else:
+			_landing(c)
+		Salt.add(land, c, deck)
+		c = Carving.new(site.id + "_control")
 	match key:
 		"porthead", "portturn", "portfoot", "starhead", "starturn", "starfoot":
-			at.z += 1.05
 			_belay(c, land, at, key)
 		"westglass", "eastglass", "westouter", "eastouter":
-			at.z -= 1.17
 			_glass(c, land, at, key)
 		"flow_west", "flow_east", "flow_line", "flow_bench", "flow_smoker":
 			_fishing(c, key)

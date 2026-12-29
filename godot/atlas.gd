@@ -647,6 +647,7 @@ func _relief(chart: Dictionary, homeland: Dictionary, anchor: Vector2) -> ImageT
 	var mask := Image.create_empty(N, N, false, Image.FORMAT_L8)
 	var tint := Image.create_empty(N, N, false, Image.FORMAT_RGB8)
 	var density := N / _span(chart)
+	var channel := Rect2i()
 	for area in world.areas:
 		if homeland and area.get("story", "") != homeland.id:
 			continue
@@ -661,6 +662,9 @@ func _relief(chart: Dictionary, homeland: Dictionary, anchor: Vector2) -> ImageT
 		var corner := (world_point(area) - anchor - extent * 0.5) * density + Vector2.ONE * N / 2
 		var r := Rect2i(corner.round(), (extent * density).round())
 		r = r.intersection(Rect2i(0, 0, N, N))
+		if area.get("id") == "shoal_run":
+			channel = r
+			continue
 		if r.has_area():
 			mask.fill_rect(r, Color.WHITE)
 			if chart:
@@ -727,7 +731,59 @@ func _relief(chart: Dictionary, homeland: Dictionary, anchor: Vector2) -> ImageT
 			layer.set_pixel(
 				i, j, color * (0.97 + n * 0.31 + noise.get_noise_2d(i * 11, j * 11) * 0.14)
 			)
+	if channel.has_area():
+		_paint_channel(layer, channel, anchor, density)
 	return ImageTexture.create_from_image(layer)
+
+
+func _paint_channel(layer: Image, channel: Rect2i, anchor: Vector2, density: float) -> void:
+	for y in range(channel.position.y, channel.end.y):
+		for x in range(channel.position.x, channel.end.x):
+			var ripple := .35 + .18 * sin(y * 2.7 + .8 * sin(x * .46))
+			if y == channel.position.y or y == channel.end.y - 1:
+				ripple = .88
+			layer.set_pixel(x, y, Color("15556e").lerp(Color("57bcbc"), ripple))
+	for block in world.get("blocks", []):
+		if block.get("house") != "RaftSnag":
+			continue
+		var at := (world_point(block) - anchor) * density + Vector2(layer.get_size()) * .5
+		var size_px := Vector2(block.w, block.d) * density
+		var ledge := Rect2i((at - size_px * .5).round(), size_px.round()).intersection(channel)
+		if ledge.has_area():
+			layer.fill_rect(ledge, Color("f7c48d"))
+			if ledge.size.x > 2 and ledge.size.y > 2:
+				layer.fill_rect(ledge.grow(-1), Color("463936"))
+
+
+static func breaker(size_px: Vector2, offset: float) -> PackedVector2Array:
+	var ridge := PackedVector2Array()
+	for i in 13:
+		var sway := .065 * sin(i * 1.135 + offset * 4.)
+		ridge.append(size_px * Vector2(offset + sway, i / 12. - .5))
+	return ridge
+
+
+func _breakers(opacity: float) -> void:
+	var launch: Dictionary = frame.get("launch", {})
+	var lines := PackedVector2Array()
+	var rotation := 0. if expanded else bearing
+	for zone in launch.get("spray", []):
+		var midpoint := project(world_point(zone))
+		var size_px := Vector2(zone.w, zone.d) * factor
+		if not map.grow(size_px.length() * .5).has_point(midpoint):
+			continue
+		for side in [-.33, 0., .33]:
+			var ridge := breaker(size_px, side)
+			var a := midpoint + ridge[0].rotated(rotation)
+			for i in range(1, ridge.size()):
+				var b := midpoint + ridge[i].rotated(rotation)
+				var ends := preload("res://atlas_route.gd").clip(map.grow(-2), not expanded, a, b)
+				if ends.x < ends.y:
+					lines.append(a.lerp(b, ends.x))
+					lines.append(a.lerp(b, ends.y))
+				a = b
+	if not lines.is_empty():
+		draw_multiline(lines, Color(Color("d5ffff"), opacity), clampf(factor * .7, 1., 2.5), true)
 
 
 func _backdrop() -> void:
@@ -755,6 +811,8 @@ func _backdrop() -> void:
 	if expedition:
 		if expanded:
 			_roads()
+		if frame.has("launch"):
+			_breakers(opacity)
 		return
 	if center.x > 150:
 		if expanded:
@@ -789,7 +847,7 @@ func _roads() -> void:
 	var zones: Array = []
 	for area in world.areas:
 		if expedition:
-			if not area.get("wild" if expedition.get("id") == "wild" else "frontier", false):
+			if area.get("id") == "shoal_run" or not area.get("wild" if expedition.get("id") == "wild" else "frontier", false):
 				continue
 		elif area.get("wild") or area.get("story", "") != story.get("id", "") or area.x > 150:
 			continue

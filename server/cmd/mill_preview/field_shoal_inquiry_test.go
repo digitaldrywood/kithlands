@@ -101,6 +101,10 @@ func TestShoalInquiry(t *testing.T) {
 				p.visit("shoal_cod_cot")
 				c.acceptQuest(q.ID)
 				for n, s := range j.Steps {
+					if q.ID == "shoal_post" && n == 2 {
+						pilotLaunch(p, nil)
+						continue
+					}
 					mintGuide(p, q.ID, s.Site, true)
 					k, token := s.Correct, 0
 					switch {

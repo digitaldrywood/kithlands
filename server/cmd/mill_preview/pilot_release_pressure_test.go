@@ -31,6 +31,10 @@ func TestReleasePressure(t *testing.T) {
 			q := jobs[9].Quest
 			c.acceptQuest(q.ID)
 			for n := range jobs[9].Steps {
+				if n == 2 {
+					pilotLaunch(p, nil)
+					continue
+				}
 				s := c.f.shoalStep(9, n)
 				pick := s.Correct
 				if n == 1 {

@@ -48,6 +48,9 @@ func (f *fieldSession) walkLeader(dt float64) {
 			f.path = f.path[1:]
 		}
 	}
+	if aboard && f.onLaunch(a) {
+		f.launchMotion(a, next)
+	}
 	if next != a {
 		if f.Marks[cinderHeat] > 0 {
 			f.carryCinder(next.dist(a))

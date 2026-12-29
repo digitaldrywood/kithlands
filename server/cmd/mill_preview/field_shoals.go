@@ -54,6 +54,7 @@ type tidalShoals struct {
 		Offer, Found, Result []string
 		Back, Inspect        string
 	}
+	Launch  provingCourse
 	Relief  reefRelief
 	Brake   rescueBrake
 	Unload  [2]unloadShift
@@ -275,6 +276,9 @@ func (f *fieldSession) checkShoals() error {
 		return err
 	}
 	if err := f.checkSupperRun(); err != nil {
+		return err
+	}
+	if err := f.checkLaunch(); err != nil {
 		return err
 	}
 	return f.checkLightship()
@@ -508,6 +512,10 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 				s.Line += " " + d.Relief.Passed
 			}
 		}
+	case 9:
+		if n == 2 && f.Marks[provingRun] > 0 {
+			return f.launchStep()
+		}
 	case 11:
 		if f.Marks[shoalFirst] == 2 {
 			s = j.Reverse[n]
@@ -612,7 +620,11 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 		if i == 11 {
 			q.Description += " " + d.Lightship.Pay[f.shoalIndex(shoalFirst)]
 			if f.progress(q) == 0 {
-				q.Description += " " + f.dockShift().Lead
+				if f.Marks[provingReceipt] > 0 {
+					q.Description += " " + f.provingCargo().Dock[f.shoalIndex(provingReceipt)]
+				} else {
+					q.Description += " " + f.dockShift().Lead
+				}
 			}
 		}
 		if i == 3 && !f.done(q.ID) && f.progress(q) == 0 {
@@ -679,6 +691,9 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 				}
 			case 9:
 				q.Coda = d.Office[f.shoalIndex(shoalFirst)]
+				if f.Marks[provingReceipt] > 0 {
+					q.ReadyLine = f.provingCargo().End[f.shoalIndex(provingReceipt)]
+				}
 				if f.Marks[shoalWatch] != 0 && f.Marks[shoreSafe] == 0 {
 					q.Coda += " " + d.Inquiry.Lead
 				}
@@ -796,6 +811,12 @@ func (f *fieldSession) packetProvisions(dock fieldSite, fallback string) string 
 func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.shoals
 	c.Quest, c.Question = d.Shoals.Name, site.Name
+	if site.ID == d.Launch.Return.Site && f.onLaunch(f.anchor()) && f.Marks[provingRun] == provingOut {
+		c.Clue = d.Launch.Back
+		add("launch:back", d.Launch.Back)
+		add("leave", d.Leave)
+		return c
+	}
 	if f.belayCard(site.ID, c, add) {
 		return c
 	}
@@ -902,6 +923,10 @@ func (f *fieldSession) litterClear() bool {
 
 func (f *fieldSession) shoalReply(site, verb string) {
 	f.detourHost = ""
+	if verb == "launch:back" && site == f.secondToll.shoals.Launch.Return.Site && f.Marks[provingRun] == provingOut && f.onLaunch(f.anchor()) && f.near(f.place(site)) {
+		f.launchBack()
+		return
+	}
 	if strings.HasPrefix(verb, "bowl:") {
 		f.bowlReply(site, verb)
 		return
@@ -1091,8 +1116,17 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		return
 	case i == 9 && n == 1:
 		f.Marks[shoalFirst] = k + 1
+		f.Marks[provingRun] = provingOut
+	case i == 9 && n == 2 && f.Marks[provingRun] != 0:
+		if f.near(f.place(site)) && !f.inBattle() {
+			f.launchTurn(site)
+		}
+		return
 	case i == 11 && n == 0 && k == 1:
 		f.Marks[unloadStage] = 1
+		if f.Marks[provingReceipt] == 1 {
+			f.Marks[unloadStage] = 2
+		}
 	case i == 11 && n == 2 && f.belayMark(unloadStage) > 0 && (k == s.Correct || k == 2):
 		f.unloadTurn(s, k)
 		return

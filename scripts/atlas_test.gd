@@ -403,6 +403,29 @@ func _check_inlays() -> void:
 				check(marks == {"outer":"dawn", "inner":"dawn", "pool":"dusk", "box":"coffer"}, "Seeded vault inlays")
 
 
+func _check_channel() -> void:
+	var chart := ATLAS.new()
+	chart.world = {"blocks": [
+		{"house":"RaftSnag", "x":14, "z":42, "w":4, "d":6},
+		{"house":"RaftSnag", "x":14, "z":64, "w":4, "d":6},
+		{"house":"Kettle", "x":10, "z":42, "w":2, "d":2}
+	]}
+	var image := Image.create_empty(48, 48, false, Image.FORMAT_RGB8)
+	chart._paint_channel(image, Rect2i(4, 14, 40, 20), Vector2(10, 42), 2.)
+	var water := image.get_pixel(24, 24)
+	check(water.b > water.r and water.g > water.r, "Open water replaced by a non-reef prop")
+	check(image.get_pixel(32, 24).is_equal_approx(Color("463936")), "Missing reef core")
+	check(image.get_pixel(28, 24).is_equal_approx(Color("f7c48d")), "Missing reef edge")
+	check(image.get_pixel(32, 38) == Color.BLACK, "Paint escaped the channel")
+	for side in [-.33, 0., .33]:
+		var crest := ATLAS.breaker(Vector2(7, 12), side)
+		check(crest[0].y == -6. and crest[-1].y == 6., "White water length diverged from the hazard")
+		for point in crest:
+			check(absf(point.x) <= 3.5, "White water outside hazard")
+	chart.options.free()
+	chart.free()
+
+
 func _check_region_levels() -> void:
 	var chart := ATLAS.new()
 	root.add_child(chart)
@@ -860,6 +883,7 @@ func _run() -> void:
 	var out := OS.get_environment("STUDIO_OUT")
 	if out and DisplayServer.get_name() != "headless":
 		await _host_proof(out)
+	_check_channel()
 	_check_region_levels()
 	_check_map_clicks()
 	_check_road_bends()

@@ -1638,6 +1638,8 @@ func prepare_world(data: Dictionary) -> void:
 			site.work_spot = preload("res://wild_shelf.gd").position_for(site)
 		elif site.id.begins_with("toll_pier_wood_"):
 			site.work_spot = preload("res://wild_wood.gd").position_for(site)
+		elif site.id.begins_with("toll_pier_shoal_"):
+			site.work_spot = preload("res://wild_shoals.gd").position_for(site)
 		sign_index.add(site)
 
 
@@ -1868,7 +1870,7 @@ func receive(data: Dictionary) -> void:
 				entity, selected, dist, focus, selected and not hostile and link.sent_movement, rescue_focus
 			)
 			if not hostile:
-				actors[entity.id].boating = data.get("basin", {}).get("boating", false)
+				actors[entity.id].boating = data.get("basin", {}).get("boating", false) or data.get("launch", {}).get("boating", false)
 				actors[entity.id].facade_stowed = not data.combat and Actor.facade_stow(
 					point(entity), region._hall, region._workshop
 				)

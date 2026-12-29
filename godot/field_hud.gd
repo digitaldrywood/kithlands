@@ -2390,6 +2390,25 @@ func _tow_gauge(tow: Dictionary) -> void:
 	_text(gauge, ("Bail now" if wet >= 80 else "Water") + "  %d%%" % wet, 13)
 
 
+func _launch_gauge(run: Dictionary) -> void:
+	var cue: String = run.get("cue", "")
+	var risk := int(run.get("risk", 0))
+	var r := _cast_rect(cue)
+	var lines := _lines(cue, r.size.x - 12., 15)
+	var extra := 0. if lines[1].is_empty() else 18.
+	r.size.y = 47. + extra
+	r.position.y -= extra
+	_box(r)
+	overlay_areas.append(r)
+	for i in lines.size():
+		if lines[i]:
+			_text(Rect2(r.position + Vector2(6, 2 + 18 * i), Vector2(r.size.x - 12., 20.)), lines[i], 15, GOLD)
+	var gauge := Rect2(r.position + Vector2(8, 25 + extra), Vector2(r.size.x - 16., 16.))
+	_bar(gauge, risk, 100., Color("bc4934") if risk >= 75 else Color("207a97"))
+	var label := "Water in hold" if run.get("cargo") == 1 else "Stretcher strain"
+	_text(gauge, "Cargo delivered" if run.get("delivered") else "%s  %d%%" % [label, risk], 13)
+
+
 func _paint_overlay() -> void:
 	overlay_areas.clear()
 	if info.is_empty() or bag_open or FOCUS.selectable_cast(self).is_empty():
@@ -2400,6 +2419,9 @@ func _paint_overlay() -> void:
 	canvas = overlay
 	if separate_tutorial and steps.visible:
 		overlay_areas.append(steps.get_rect())
+	var launch: Dictionary = info.get("launch", {})
+	if not bag_open and not info.cast and not info.combat and launch.get("boating"):
+		_launch_gauge(launch)
 	var tow: Dictionary = info.get("basin", {}).get("tow", {})
 	if not bag_open and not info.cast and not info.combat and int(tow.get("load", 0)) > 0:
 		_tow_gauge(tow)

@@ -364,6 +364,8 @@ In the private level 20 trial, learn Journeyman First Aid, bring Ollie back to R
 
 ## Play a private level 20 copy
 
+At level 18 in A berth for the living, [board the launch at Cod’s End](docs/proofs/expedition-proving-VD5dmgXB/proving.webp). For Wella, steer west between the [white water and reefs on the map](docs/proofs/expedition-proving-VD5dmgXB/channel.webp) to keep the flour dry. For Perren, go east and stop before sharp turns to keep his stretcher level. If the cargo slips or soaks through, visit the tender halfway across. Deliver the load and row back to the centre mooring for your licence. A clean crossing saves work on the next dock shift.
+
 In this trial, new heroes earn one talent point per personal level from 10 through 20. A returning hero keeps the original build. Visit Kingfisher Camp or another rest or recruitment site, press N and select **Try a free rebuild** to [compare the two point totals](docs/proofs/expedition-training-bgCqBRzp/training.webp). At level 15 the new schedule gives six points. **Start trial** saves the current build and lets you spend those six. You can restore the original at camp. If you later resume the trial build, the confirmation explains that this last switch discards the saved original within this copy. Keep using the trial launcher for this save.
 
 In Coal Orchard’s level 17 quest The travelling oven, bring the Clinker crab under the balance cage. Dodge its throw together to drop the weight, crack the shell and shut the lime chute. If the chute stays open, [the Kiln kite can hit the back line](docs/proofs/expedition-lime-OnY2qUnb/lime.webp). Interrupt Scalding pass or watch for a second ring under the farthest ally.

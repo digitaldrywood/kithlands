@@ -43,6 +43,7 @@ var drain_timer: MeshInstance3D
 var rescue_props := []
 var rig_scarf: MeshInstance3D
 var boat_lead: Node3D
+var _launch := preload("res://shoal_launch.gd").new()
 var _boat := preload("res://reedboat.gd").new()
 var _basin := preload("res://wild_basin.gd").new()
 var _shelf := preload("res://wild_shelf.gd").new()
@@ -68,7 +69,10 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		return
 	_boundary = _rectangle(world.wilderness)
 	for area in world.areas:
-		if area.get("wild"):
+		if area.get("id") == "shoal_run":
+			_launch.channel = _rectangle(area)
+			scatter.append(_launch.channel)
+		elif area.get("wild"):
 			_areas.append(_rectangle(area))
 	for c in EARTH_TONES:
 		_soil.append(Color(c).srgb_to_linear())
@@ -96,6 +100,8 @@ func _blend(z: float) -> float:
 
 
 func _elevation(p: Vector2, shore: float, bank: float) -> float:
+	if _launch.channel.has_point(p):
+		return -1.15
 	if _world.has("basin") and _rectangle(_world.basin).has_point(p):
 		for lane in _world.basin.get("ferry", []):
 			if _rectangle(lane).has_point(p):
@@ -322,9 +328,11 @@ func _initialize_land() -> void:
 	_terrain_kit()
 	_bind_piers()
 	for block in _world.blocks:
-		if not block.get("wild") or block.get("delta"):
-			continue
 		if block.get("house") == "RaftSnag":
+			if _launch.channel.has_point(Vector2(block.x, block.z)):
+				_launch.snag(self, block)
+			continue
+		if not block.get("wild") or block.get("delta"):
 			continue
 		if block.has("hunt"):
 			evidence.workshop(self, block)
@@ -360,6 +368,8 @@ func _initialize_land() -> void:
 
 
 func _station(site: Dictionary) -> void:
+	if _launch.channel.has_area() and _launch.station(self, site):
+		return
 	if site.kind == "utility":
 		var kind: String = site.id.get_slice("_", 1)
 		if not utilities.has(kind):
@@ -747,6 +757,8 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 		return
 	if not _initialized:
 		_initialize_land()
+	if _launch.channel.has_area() and is_instance_valid(boat_lead) and (_progress.has("launch") or _launch.boat.hull):
+		_launch.follow(self, _progress.get("launch", {}), boat_lead, get_process_delta_time())
 	if picker or _progress.has("coal_picker"):
 		_stations.PIERS.coal.signal_picker(self, point, int(_progress.get("coal_picker", 0)))
 	if test_wagon and (test_wagon.visible or _progress.has("choir_cart")):

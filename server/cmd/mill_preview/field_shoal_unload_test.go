@@ -102,6 +102,10 @@ func TestEarnedUnload(t *testing.T) {
 					c.acceptQuest(q.ID)
 				}
 				for n := c.f.progress(q); n < q.Goal; n++ {
+					if i == 9 && n == 2 {
+						pilotLaunch(p, save)
+						continue
+					}
 					k := c.f.shoalStep(i, n).Correct
 					if i == 9 && n == 1 {
 						k = side
@@ -127,24 +131,22 @@ func TestEarnedUnload(t *testing.T) {
 			save("offer")
 			answer(11, 0, 1)
 			answer(11, 1, c.f.shoalStep(11, 1).Correct)
-			for j, stage := range h.Stations {
-				s := c.f.shoalStep(11, 2)
-				if s.Site != stage.Site {
-					t.Fatal("wrong landing", s.Site)
-				}
-				mintGuide(p, q.ID, s.Site, true)
-				c.visit(s.Site)
-				if j == 0 {
-					answer(11, 2, 1-s.Correct)
-					if c.f.Marks["retry:"+s.Site] != 1 {
-						t.Fatal("missing correction")
-					}
-				} else {
-					save("cleat")
-				}
-				answer(11, 2, s.Correct)
-				trialCheckpoint(p, dir)
+			if c.f.Marks[unloadStage] != 2 {
+				c.fail("missing launch shortcut")
 			}
+			s := c.f.shoalStep(11, 2)
+			if s.Site != h.Stations[1].Site {
+				t.Fatal("wrong landing", s.Site)
+			}
+			mintGuide(p, q.ID, s.Site, true)
+			c.visit(s.Site)
+			answer(11, 2, 1-s.Correct)
+			if c.f.Marks["retry:"+s.Site] != 1 {
+				t.Fatal("missing correction")
+			}
+			save("cleat")
+			answer(11, 2, s.Correct)
+			trialCheckpoint(p, dir)
 			if c.f.Marks[unloadAid] != side+1 || c.f.progress(q) != 2 {
 				t.Fatal("missing shift credit")
 			}

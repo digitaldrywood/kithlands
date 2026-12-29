@@ -49,6 +49,9 @@ func (f *fieldSession) checkReedboat() error {
 }
 
 func (f *fieldSession) onReedboat(at point) bool {
+	if f.onLaunch(at) {
+		return true
+	}
 	for _, r := range f.secondToll.basin.Basin.Ferry {
 		if r.inside(at) {
 			return true
@@ -62,6 +65,9 @@ func (f *fieldSession) reedboatLanding() point {
 }
 
 func (f *fieldSession) reedboatSpeed(speed float64) float64 {
+	if f.onLaunch(f.anchor()) {
+		return speed
+	}
 	b := &f.secondToll.basin.Boat
 	if f.Marks[towLoad] == 2 {
 		speed *= f.secondToll.basin.Tow.Drag

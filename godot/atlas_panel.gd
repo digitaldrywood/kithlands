@@ -217,6 +217,22 @@ static func _button(a, box: Rect2, site: Dictionary):
 	)
 
 
+static func _key_mark(a, key: String, at: Vector2, extent: float) -> void:
+	match key:
+		"rock":
+			var box := Rect2(at - Vector2(.32, .4) * extent, Vector2(.64, .8) * extent)
+			a.draw_rect(box, Color("f7c48d"))
+			a.draw_rect(box.grow(-2.), Color("463936"))
+		"spray":
+			for offset in [-.33, 0., .33]:
+				var ridge: PackedVector2Array = a.breaker(Vector2.ONE * extent * .83, offset)
+				for i in ridge.size():
+					ridge[i] += at
+				a.draw_polyline(ridge, Color("d5ffff"), 1.45, true)
+		_:
+			a.compass.icon(a, key, at, extent)
+
+
 static func _legend(a, start: Vector2, height: float):
 	var keys := ["house", "folk", "leader", "portal", "chest", "quest"]
 	var labels := [
@@ -234,6 +250,12 @@ static func _legend(a, start: Vector2, height: float):
 		for status in a.HOST_LABELS:
 			keys.append(status)
 			labels.append(a.HOST_LABELS[status])
+	if a.frame.get("launch", {}).get("boating") and not a.preview and not a.wide_chart:
+		keys = ["leader", "rock", "quest", "portal", "folk"]
+		labels = ["Party leader", "Reef rocks", "Objectives", "Ferries & bells", "People"]
+		if a.frame.launch.get("spray"):
+			keys.insert(2, "spray")
+			labels.insert(2, "White water")
 	if a.portrait:
 		var columns := 2 if height > 102 else 3
 		var stride := minf(40., height / ceilf(6. / columns))
@@ -246,7 +268,7 @@ static func _legend(a, start: Vector2, height: float):
 					(floori(i / float(columns)) + .5) * stride
 				)
 			)
-			a.compass.icon(a, keys[i], at - Vector2(span * .5 - 22, 0), 24)
+			_key_mark(a, keys[i], at - Vector2(span * .5 - 22, 0), 24)
 			_label(a, at + Vector2.RIGHT * 14, labels[i], 16, span - 43, a.IVORY)
 		return
 	a.draw_line(start - Vector2(96, 0), start + Vector2(96, 0), Color("886936"), 1)
@@ -254,7 +276,7 @@ static func _legend(a, start: Vector2, height: float):
 	var stride := minf(29., (height - 25.) / keys.size())
 	for i in keys.size():
 		var p := start + Vector2.DOWN * (25. + (i + .5) * stride)
-		a.compass.icon(a, keys[i], p - Vector2(76, 0), minf(23., stride - 1.))
+		_key_mark(a, keys[i], p - Vector2(76, 0), minf(23., stride - 1.))
 		a.draw_string(
 			ThemeDB.fallback_font,
 			p + Vector2(-55, 5),
