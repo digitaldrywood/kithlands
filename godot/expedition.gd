@@ -1378,6 +1378,10 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 	if host:
 		return {"order": "use:" + host}
 	var stations: Array = state.available if state.available else []
+	if wilderness and wilderness.visible:
+		var work := Pick.station(camera, mouse, wilderness.station_meshes, stations, center)
+		if work:
+			return {"site": work}
 	if state.has("site_hints"):
 		stations = stations + state.site_hints.keys()
 	if is_instance_valid(region._heritage):

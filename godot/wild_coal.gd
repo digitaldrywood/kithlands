@@ -237,7 +237,7 @@ static func place(land, site: Dictionary) -> void:
 				land.lamp(at.x, at.z, Color(EMBER), 2.6, 1.37)
 		_:
 			return
-	Salt.add(land, c, at)
+	land.station_meshes[site.id] = Salt.add(land, c, at)
 
 
 static func _picker_tree(land, root: Vector3) -> void:

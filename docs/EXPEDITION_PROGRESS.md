@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Click the copper swallow and ash wagon
+
+The first Orchard lead could send a crew walking away when the mouse hit the vane above its marker. [The browser replay](proofs/expedition-swallow-B4Ps7qN5/stations.webp) reached both stations by following the journal and ferry signs. Left-click, right-click and F opened the correct card at each stop. The headless picking check also passed at three camera angles for desktop and touch. This was scripted browser play.
+
 ## December 29 · Complete four fresh journeys through level 20
 
 TestFreshTwenty now supports KITHLANDS_FRESH_TWENTY=orchard as well as KITHLANDS_FRESH_TWENTY=1 for the Lightship. Both solo and trio reached each conclusion from a blank roster in a continuous session and reloaded. [Route measurements](EXPEDITION_LEVEL_60.md) record simulated and combat minutes separately. These journeys used the runtime on e8b4600f4, before the Cod’s End chapter.

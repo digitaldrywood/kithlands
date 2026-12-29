@@ -218,6 +218,20 @@ static func host(camera: Camera3D, residents: Array, mouse: Vector2, touch: bool
 	return chosen
 
 
+static func station(camera: Camera3D, mouse: Vector2, meshes: Dictionary, available: Array, center: Vector3) -> String:
+	var front := INF
+	var result := ""
+	for id in meshes:
+		var mesh: MeshInstance3D = meshes[id]
+		if mesh.global_position.distance_to(center) > 14. or id not in available:
+			continue
+		var depth := mesh_depth(mesh, camera, camera.project_ray_origin(mouse), camera.project_ray_normal(mouse))
+		if depth < front:
+			result = id
+			front = depth
+	return result
+
+
 static func story_object(camera: Camera3D, mouse: Vector2, bounds: AABB, touch: bool) -> bool:
 	if camera.is_position_behind(bounds.get_center()):
 		return false

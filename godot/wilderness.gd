@@ -20,6 +20,7 @@ var _stations: Script:
 		if not _stations:
 			_stations = load("res://wild_stations.gd")
 		return _stations
+var station_meshes := {}
 var canvas_litters := {}
 var sight_flags := {}
 var pressure_plates: Array[Dictionary] = []

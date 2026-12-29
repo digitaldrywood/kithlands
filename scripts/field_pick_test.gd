@@ -2,6 +2,18 @@ extends SceneTree
 const Pick := preload("res://field_pick.gd")
 
 
+class Roadside extends Node3D:
+	var materials := {"Craft": null}
+	var station_meshes := {}
+	var footing := self
+
+	func _scenery(mesh: MeshInstance3D) -> void:
+		add_child(mesh)
+
+	func height(_at: Vector3) -> float:
+		return .4
+
+
 class Foe extends Node3D:
 	var actor_id := "near"
 	var anchor_height := 2.4
@@ -39,6 +51,34 @@ func _test_dials(camera: Camera3D) -> void:
 				assert(Pick.dial(camera, empty, origin, tree, true, touch) == INF)
 	camera.look_at(camera.position + Vector3.BACK)
 	assert(Pick.dial(camera, Vector2.ZERO, origin, "elm_key", true, true) == INF)
+
+
+func _test_orchard(camera: Camera3D) -> void:
+	var road := Roadside.new()
+	root.add_child(road)
+	var details := {
+		"vane": [Vector3(-.37, 4.66, -.75), Vector3(0., 2., -.75)],
+		"tram": [Vector3(0., 2.84, -1.53), Vector3(0., .84, -.76)],
+		"bin": [Vector3(0., 1.17, -.74)]
+	}
+	var index := 0
+	for key in details:
+		var id := "toll_pier_coal_" + str(key)
+		var base := Vector3(index * 20., .4, 1034.)
+		index += 1
+		preload("res://wild_coal.gd").place(road, {"id": id, "x": base.x, "z": base.z})
+		for yaw: float in [0., 1.34, 3.14]:
+			camera.position = base + Vector3(0., 5., 10.).rotated(Vector3.UP, yaw)
+			camera.look_at(base + Vector3.UP * 2.)
+			for offset: Vector3 in details[key]:
+				var at := camera.unproject_position(base + offset)
+				assert(Pick.station(camera, at, road.station_meshes, [id], base) == id)
+				assert(Pick.station(camera, at, road.station_meshes, [], base) == "")
+				assert(Pick.station(camera, at, road.station_meshes, [id], Vector3.ZERO) == "")
+			var air := camera.unproject_position(base + Vector3(.8, 2.35, -.75))
+			if key == "vane":
+				assert(Pick.station(camera, air, road.station_meshes, [id], base) == "")
+	road.free()
 
 
 func _test_story_object(camera: Camera3D) -> void:
@@ -506,6 +546,7 @@ func _test() -> void:
 	camera.cull_mask = 0xfffff
 	far.down = true
 	assert(Pick.enemy(camera, [close, far], overlap, 1., false) == "near")
+	_test_orchard(camera)
 	_test_story_object(camera)
 	_test_supplies(camera)
 	_test_shoal(camera)
