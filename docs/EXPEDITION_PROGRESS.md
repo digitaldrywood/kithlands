@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Rook’s Dusk Knight can skip the cooking lesson
+
+The pilot expected a Moss Jelly to leave a wound for cooking practice. Rook’s life drain ended the fight at full health. The Dusk Knight pilot now buys food and water instead. TestFreshFounderMatrix/rook/leech finished at 13,582 XP in 4,456.6 simulated seconds, with 72 kills and no downs or wipes. Rook’s Oathkeeper also finished at 13,599 XP in 4,770.6 simulated seconds. This brings the across-revision count to 23 of 38. Repeating the older Ember route without new trader stops still produced a wipe.
+
 ## December 29 · Twenty-one founders across revisions
 
 [Seven more successful journeys](proofs/expedition-routes-lMejksf9/runs.csv) add 9.05 simulated hours over different heroes. These runs cover overlapping content. Oren bought four meals at the Dry Court instead of reaching the Dory at 31 HP without food. Alden’s Pine Hunter resumed pursuit after dodging at the Mint. TestShoalCrossings/0 passed on retry after the solo player watched the hound move away before pulling. Rook’s Ember run on the older sweep ran out of food and wiped despite an earlier finish. The full integrated sweep remains open. Web builds on 19728, 19729 and 19730 were verified against 27b1fa800. The signed standard Mac application passed a headless first quest and reload and was installed. No measured first-time session yet.

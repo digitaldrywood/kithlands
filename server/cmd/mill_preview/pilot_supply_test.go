@@ -15,7 +15,7 @@ func pilotSupply(c *campaign) {
 		}
 		c.t.Logf("Purchased %s at %.1fs gold %d → %d count %d → %d", id, f.Elapsed, gold, f.Gold, count, f.count(id))
 	}
-	if class == "oath" {
+	if class == "oath" || class == "leech" {
 		c.visit("market")
 		buy("water")
 		buy("ration")
