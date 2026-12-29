@@ -369,13 +369,23 @@ You can switch to another face and back. The creator remembers each
 name, look and class until you leave. Choose **Begin adventure** to keep
 the one you picked.
 
-## Try the first eight Road to 60 assignments
+## Try the homeland quests
 
-Start as Alden in Kingfisher Weir. Click Ferryman Ivo in the plaza near the cart and choose **Accept quest**. Press **J**, select **Two Knots for One House** and choose **Track objective**. Follow the compass southeast to the Ropewalk and inspect the cords. Ivo has follow-ups at levels 2 and 3. Return to him after each job. If you leave, press **J** in camp, select the quest marked **Away**, then choose **Resume solo** or **Travel & track**. Kit’s bakery job and Elin’s main chapter together earn enough XP for the level 3 rescue.
+Start as Alden in Kingfisher Weir. Click Ferryman Ivo in the plaza near the cart and choose **Accept quest**. Press **J**, select **Two Knots for One House** and choose **Track objective**. Follow the compass southeast to the Ropewalk and inspect the cords. Prefer to leave tracking off? Press **J** to review [the knots, hand signals and spare key](docs/proofs/expedition-weirnotes-Y56Vqwdv/journal.webp) as you learn them. Ivo has follow-ups at levels 2 and 3. Return to him after each job. If you leave, press **J** in camp, select the quest marked **Away**, then choose **Resume solo** or **Travel & track**. Kit’s bakery job and Elin’s main chapter together earn enough XP for the level 3 rescue.
 
 Return to Ivo at levels 4, 5 and 6. Learn the silent warnings, trace a spare key and choose who keeps watch. Look for a sail sign beside the new crew at the dry pier and below Gull oven. Both crossings are free.
 
-As Rook, look for **Ash’s shell tray** under the little red flag at Coal Shrine. Compare the three shell sounds, trace the crack in the cradle and help a trapped kiln newt. Return at levels 2 and 3 for the next jobs. The brazier works even if you never train as a smith. After the nursery goes quiet, [call Isk through the cracked cradle](docs/proofs/expedition-isk-QzX6TDlq/cradle.webp). Your decision about the Tollman determines whether he helps Hal keep the mortar cool or marks the basket lids with chalk.
+As Rook, look for **Ash’s shell tray** under the little red flag at Coal Shrine. Compare the three shell sounds, trace the crack in the cradle and help a trapped kiln newt. Use **Tap again** to [check a sound](docs/proofs/expedition-recheck-ZxtVLjpr/shells.webp) before you wrap a shell. Return at levels 2 and 3 for the next jobs. The brazier works even if you never train as a smith. After the nursery goes quiet, [call Isk through the cracked cradle](docs/proofs/expedition-isk-QzX6TDlq/cradle.webp). Your decision about the Tollman determines whether he helps Hal keep the mortar cool or marks the basket lids with chalk.
+
+| Hero | Where to look | What to try |
+|---|---|---|
+| Mira | Last hive | A healer can [heal Lyra’s hand](docs/proofs/expedition-keeper-NaahVNFq/lyra.webp). She can then net the hunter. Check your mana and cooldown before committing. |
+| Brin | Brace lever | Wait for [Pull now](docs/proofs/expedition-brace-qVVLr5GY/pull.webp), press **1** once and stay beside the lever. If the ground shakes, wait for another opening. |
+| Kest | Cliff Market | Weigh all three loads. At any basket compare the [recorded weights](docs/proofs/expedition-scales-K3xXwB4G/scales.webp) before you break a seal. |
+| Fenn | Bubble Channel | Compare the gauge with the [shapes in the current](docs/proofs/expedition-current-zxKsqLT1/fork.webp). Your sample determines the route. |
+| Vara | Speaking mirror | Spend one Flax to [wrap the rim](docs/proofs/expedition-vara-mY2BWhVz/choice.webp) or keep it and sound the pipe for free. Watch the bolt either way. |
+| Oren | Sapling pool | Lure the mudfish out one at a time. [Free the shoot](docs/proofs/expedition-shoot-8gnWz7IE/lift.webp) and follow the trail back to Nel. |
+| Sol | Saltwind Stair | Take the offerings to [the basin](docs/proofs/expedition-rack-0EOwIFOp/basin.webp). Lower them separately or use the rack and compare the ribbons. |
 
 Loading a hero who was already fighting holds the battle at the saved instant. Click **Resume battle** or move when ready. Enemy attacks keep their remaining time. A fresh encounter during play still starts immediately.
 
