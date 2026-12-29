@@ -20,6 +20,7 @@ const (
 )
 
 type walkingWood struct {
+	Whale      whaleTale
 	Mender     woodMender
 	Well       rootWell
 	WellCombat wellCombat
@@ -82,7 +83,7 @@ func (f *fieldSession) initWood(dir string) error {
 		if q.ID != "wood_"+row.key || q.Level != 20 || q.Name == "" || q.XP < 1 || q.Gold < 1 || q.Description == "" || q.ReturnNote == "" || q.Benefit == "" || q.ReadyLine == "" || len(j.Steps) != row.steps || len(j.Reverse) != row.other {
 			return fmt.Errorf("invalid wood job %s", row.key)
 		}
-		if q.ID == "wood_stile" || q.ID == "wood_skep" || q.ID == "wood_shadow" || q.ID == "wood_register" {
+		if q.ID == "wood_stile" || q.ID == "wood_skep" || q.ID == "wood_shadow" || q.ID == "wood_register" || q.ID == woodWhale {
 			prev = "wood_sills"
 		}
 		if q.ID == "wood_plumb" {
@@ -113,6 +114,12 @@ func (f *fieldSession) checkWood() error {
 	for _, j := range d.Jobs {
 		if f.place(j.Quest.NPC).Kind != "npc" || !f.inWood(f.place(j.Quest.NPC).point) {
 			return fmt.Errorf("missing house mover")
+		}
+		if j.Quest.ID == woodWhale {
+			if err := f.checkWhale(j, d.Whale, woodCarver, f.inWood); err != nil {
+				return err
+			}
+			continue
 		}
 		for _, s := range append(slices.Clip(j.Steps), j.Reverse...) {
 			for side := range 2 {
@@ -220,6 +227,9 @@ func (f *fieldSession) woodStep(i, n int) riverStep {
 	side, route := f.woodIndex(), f.Marks[woodRoute]
 	j := d.Jobs[i]
 	s := j.Steps[n]
+	if j.Quest.ID == woodWhale {
+		return f.whaleStep(j, n)
+	}
 	if i >= woodRegister {
 		return f.menderStep(i, n)
 	}
@@ -291,7 +301,9 @@ func (f *fieldSession) woodBook(book []questDef) []questDef {
 			s := f.woodStep(i, n)
 			q.To, q.Objective = s.Site, s.Task
 		}
-		if i >= woodRegister {
+		if q.ID == woodWhale {
+			f.whaleDetails(&q, d.Whale)
+		} else if i >= woodRegister {
 			f.menderText(i, &q)
 		} else if i >= 21 {
 			if i == 24 && f.Marks["wood:graft"] > 0 {

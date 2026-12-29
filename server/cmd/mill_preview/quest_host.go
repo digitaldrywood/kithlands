@@ -369,6 +369,9 @@ func (f *fieldSession) openQuestHost(id string) bool {
 }
 
 func (f *fieldSession) hostCard() *councilCard {
+	if f.meeting.host == woodCarver || f.meeting.host == shelfCarver {
+		return f.whaleCard()
+	}
 	c := f.questPage(f.meeting)
 	if c == nil || len(c.Topics) < 2 {
 		return c

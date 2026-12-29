@@ -56,6 +56,8 @@ class Index:
 
 func prepare(site: Dictionary) -> void:
 	position = Vector3(site.x, 1.5, site.z)
+	if site.id in ["toll_pier_shelf_locker", "toll_pier_shelf_bowls", "toll_pier_wood_floodmark", "toll_pier_wood_seedbed"]:
+		position.y = 2.97
 	no_depth_test = true
 	font_size = 28
 	outline_size = 8

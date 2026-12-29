@@ -732,6 +732,9 @@ func (row *journalEntry) via(stop fieldSite) {
 // through the ferry whenever target and party are on different landmasses.
 func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	frame.Wood = f.woodState()
+	if frame.Wood != nil || f.inShelf(f.anchor()) {
+		frame.WhaleView = &WhaleView{WhaleHead: f.Marks[woodWhaleMark] > 0, WhaleTail: f.Marks[shelfWhaleMark] > 0, WhaleHome: f.Marks[whaleAddress]}
+	}
 	if f.inShelf(f.anchor()) {
 		frame.ShelfLight = f.Marks[shelfNight]
 		frame.ShelfTrade = f.Marks[tallowTrade]

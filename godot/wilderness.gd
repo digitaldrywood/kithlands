@@ -22,6 +22,7 @@ var _shelf := preload("res://wild_shelf.gd").new()
 var _wood := preload("res://wild_wood.gd").new()
 var _handline := preload("res://wild_handline.gd").new()
 var _witnesses := {}
+var _carvings := {}
 var specimens := {}
 var evidence := preload("res://road_props.gd").new()
 var _sunwash: Node3D
@@ -387,6 +388,8 @@ func _station(site: Dictionary) -> void:
 			"model": site.get("model", "Trader" if site.kind == "merchant" else "Warden")
 		}
 		residents.populate(site.race, [actor], [])
+		if site.id in ["wood_berna", "shelf_tomas"]:
+			_whale_bench(site, 1 if site.id == "wood_berna" else 2)
 		if site.kind == "merchant":
 			place("Bushel", site.x + 1.2, site.z - 0.7, 0.8, 0.1)
 			place("Elixirs", site.x + 1, site.z + 0.1, 1, 0.4)
@@ -622,7 +625,47 @@ func refresh(data: Dictionary) -> void:
 		_sync()
 
 
+func _whale_bench(site: Dictionary, side: int) -> void:
+	const Carving = preload("res://wild_carving.gd")
+	const Salt = preload("res://wild_salt.gd")
+	var at := Vector3(site.x + 1.78, 0., site.z - 1.)
+	at.y = footing.height(at)
+	var table := Carving.new("boatwright" + str(side))
+	for x in [-.79, .79]:
+		table.slab(Vector3(x, .41, 0.), Vector3(.137, 1.14, .81), "4f3224")
+	for z in [-.38, 0., .38]:
+		table.slab(Vector3(0., .94, z), Vector3(2.26, .16, .37), "9c6743")
+	table.slab(Vector3(.32, 1.04, .39), Vector3(.62, .03, .28), "f1d5a6", -.18)
+	table.beam(Vector3(.41, 1.05, .44), Vector3(.41, 1.09, .44), .078, "a43424")
+	var head := Carving.new("whale_head")
+	var tail := Carving.new("whale_tail")
+	var y := Vector3.UP * 1.32
+	var blue := "327685"
+	var ivory := "f8deb0"
+	head.beam(y + Vector3.LEFT * .91, y + Vector3.LEFT * .69, .12, blue, .296, 14)
+	head.beam(y + Vector3.LEFT * .69, y, .296, blue, .237, 14)
+	head.beam(y + Vector3(-.89, -.076, 0.), y + Vector3(-.67, -.124, 0.), .079, ivory, .185)
+	head.beam(y + Vector3(-.67, -.124, 0.), y + Vector3.DOWN * .103, .185, ivory, .149)
+	for z in [-1., 1.]:
+		var eye := y + Vector3(-.61, .025, z * .286)
+		head.beam(eye, eye + Vector3.BACK * z * .032, .052, "19222a", .04, 10)
+		head.beam(y + Vector3(-.37, -.02, z * .23), y + Vector3(-.05, -.17, z * .46), .105, blue, .024)
+	tail.beam(y, y + Vector3(.43, .02, 0.), .237, blue, .128, 14)
+	tail.beam(y + Vector3(.43, .02, 0.), y + Vector3(.73, .33, 0.), .128, blue, .073, 12)
+	for z in [-1., 1.]:
+		tail.beam(y + Vector3(.73, .33, 0.), y + Vector3(.8, .38, z * .18), .077, blue, .122)
+		tail.beam(y + Vector3(.8, .38, z * .18), y + Vector3(.95, .43, z * .39), .122, blue, .012)
+	for x in [.27, .48]:
+		table.beam(Vector3(x, 1., 0.), Vector3(x, 1.28, 0.), .057, "c4924a")
+	Salt.add(self, table, at)
+	_carvings[side] = [Salt.add(self, head, at), Salt.add(self, tail, at)]
+
+
 func _sync() -> void:
+	var home := int(_progress.get("whale_home", 0))
+	for side in _carvings:
+		_carvings[side][0].visible = side == home or (side == 1 and not _progress.get("whale_head", false))
+		_carvings[side][1].visible = side == home or (side == 2 and not _progress.get("whale_tail", false))
 	if is_instance_valid(rig_scarf):
 		rig_scarf.visible = _progress.get("rig_rescued", false)
 	_shelf.refresh(int(_progress.get("shelf_light", 0)), int(_progress.get("shelf_trade", 0)), int(_progress.get("shelf_shares", 0)))

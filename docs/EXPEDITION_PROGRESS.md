@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 28 · Z05.30 and Z06.30 · Carved whale
+
+Salka and Fia each open a different conversation about a divided carving. Berna and Tomas keep the pieces on their benches. Earned trial saves completed both orders and put the whale back together on either shore at 16,579 XP. [Inspected browser views](proofs/expedition-whale-9BXfG7a1/whale.webp) show the head in the Wood and the joined carving at Blind Quay. TestFrontierBandSupply now reaches 24 with 40 turn-ins and 11,826 XP, still 874 XP short of 25. The deficit to 30 is 12,895 solo or 11,850 with a trio. These are projections across 60 trial jobs. TestFrontierFullKit and TestFrontierEarnedKit exercise future gear without changing public drops. The planner counts 386 briefs. Public cap stays 15 and private stays 20.
+
 ## December 28 · Z06.27–29 · Net Row
 
 The number of blue tags in [Fia’s locker](proofs/expedition-netrow-2V7hpetB/trade.webp) depends on what happened to the grain boat. The combat path took 130.7–142.4 simulated seconds and earned 1,127 XP, with a low of 38% health. Fishing 2 and a spare brook trout open the reed trap route, which took 106.4–118.1 seconds with no kills and 1,115 XP. Both buyers honored a single flax trade and rejected a repeat after reload. The display changes after the final turn-in. The first camera check showed the task caption crossing the fish. The tags were still visible, but the label needs to move higher.

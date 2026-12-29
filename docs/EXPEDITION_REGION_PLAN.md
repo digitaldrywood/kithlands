@@ -260,6 +260,7 @@ The house cart at Saltglass Reach opens in the private level 20 trial. Wenna’s
 | Z05.27 wood_register | Level 20 after .02, trial only | Prove Salka lived in Swallow Row. The cottages’ fate changes where you find her bed and what the clerk needs to hear. | 235 XP, 14 gold |
 | Z05.28 wood_thimble | Level 20 after .27, trial only | Follow the loose thread to the spool thief. Interrupt the tightening loop and recover Salka’s thimble. | 278 XP, 17 gold |
 | Z05.29 wood_lodging | Level 20 after .28, trial only | Choose where Salka works for her rent. The linen ward sells bandages, and the crew pantry sells rations and water. Only one opens. | 295 XP, 18 gold and a supply counter |
+| Z05.30 wood_whale | Level 20 after .02, trial only | Ask Berna why she kept the head of a carved whale. Carry her message across the water. | 290 XP, 19 gold |
 
 ### Lantern Shelf · The Blind Quay
 
@@ -294,3 +295,4 @@ The house cart at Saltglass Reach opens in the private level 20 trial. Wenna’s
 | Z06.27 shelf_bowls | Level 20 after .03, trial only | Count the new mouths at Fia’s table. Check the locker and work out how much supper is missing. | 330 XP, 20 gold |
 | Z06.28 shelf_creel | Level 20 after .27, trial only | Read the tide stake. Fight the net raider or divert it with a spare brook trout at Fishing 2. Salvage the old net cord. | 380 XP, 24 gold and one flax |
 | Z06.29 shelf_dividend | Level 20 after .28, trial only | Sign a share of every catch over to the net menders. Decide whether they trade flax for fish soup or honey dressings. | 405 XP, 26 gold and a barter stall |
+| Z06.30 shelf_whale | Level 20 after .03, trial only | Ask Tomas about the missing half of his whale. With both halves choose which shore keeps the carving. | 335 XP, 22 gold |

@@ -390,6 +390,10 @@ func (f *fieldSession) reply(action string) {
 		f.meeting = questMeeting{}
 		return
 	}
+	if f.meeting.host == woodCarver || f.meeting.host == shelfCarver {
+		f.whaleReply(c, action)
+		return
+	}
 	if site := f.meeting.intakeSupply; site != "" {
 		if action == "reply:"+c.Replies[1].ID {
 			f.meeting = questMeeting{}

@@ -30,6 +30,7 @@ type lanternShelf struct {
 	Kite      shelfKite
 	Haven     shelfHavenDef
 	Nets      shelfNetsDef
+	Whale     whaleTale
 	Shelf     struct {
 		fieldRect
 		Name, Anchor string
@@ -53,7 +54,7 @@ func (f *fieldSession) initShelf(dir string) error {
 	if err = json.Unmarshal(b, d); err != nil {
 		return err
 	}
-	if len(d.Jobs) != 29 || len(d.Jobs[3].Reverse) != 2 || len(d.Jobs[1].Reverse) != 3 || len(d.Observations) != 2 || d.Shelf.Anchor != shelfBack || d.Shelf.South != d.Shelf.Z+d.Shelf.D/2 || slices.Contains([]string{d.Shelf.Name, d.Locked, d.Cross, d.Back, d.Freight, d.Hide, d.Leave, d.Plot, d.Fight, d.Reroute}, "") {
+	if len(d.Jobs) != 30 || len(d.Jobs[3].Reverse) != 2 || len(d.Jobs[1].Reverse) != 3 || len(d.Observations) != 2 || d.Shelf.Anchor != shelfBack || d.Shelf.South != d.Shelf.Z+d.Shelf.D/2 || slices.Contains([]string{d.Shelf.Name, d.Locked, d.Cross, d.Back, d.Freight, d.Hide, d.Leave, d.Plot, d.Fight, d.Reroute}, "") {
 		return fmt.Errorf("incomplete Lantern Shelf")
 	}
 	for _, a := range [][]string{d.Testimony, d.Victims, d.Rescue, d.Voices, d.Endings, d.Benefits, d.Observations[0], d.Observations[1]} {
@@ -62,13 +63,13 @@ func (f *fieldSession) initShelf(dir string) error {
 		}
 	}
 	prev := diveFinal
-	for i, id := range []string{"shelf_parallax", "shelf_sling", shelfWatch, "shelf_trace", "shelf_wing", "shelf_stays", "shelf_reply", shelfBell, "shelf_wick", "shelf_print", "shelf_screen", "shelf_tar", tallowFinished, "shelf_weir", "shelf_sort", "shelf_dam", mereFinish, "shelf_plume", "shelf_echoes", "shelf_whistle", kiteQuest, "shelf_manifest", "shelf_sound", "shelf_trim", "shelf_run", shelfHaven, "shelf_bowls", "shelf_creel", shelfDividend} {
+	for i, id := range []string{"shelf_parallax", "shelf_sling", shelfWatch, "shelf_trace", "shelf_wing", "shelf_stays", "shelf_reply", shelfBell, "shelf_wick", "shelf_print", "shelf_screen", "shelf_tar", tallowFinished, "shelf_weir", "shelf_sort", "shelf_dam", mereFinish, "shelf_plume", "shelf_echoes", "shelf_whistle", kiteQuest, "shelf_manifest", "shelf_sound", "shelf_trim", "shelf_run", shelfHaven, "shelf_bowls", "shelf_creel", shelfDividend, shelfWhale} {
 		j := &d.Jobs[i]
 		q := &j.Quest
-		if q.ID != id || q.Level != 20 || q.XP <= 0 || q.Gold < 1 || q.Name == "" || q.Description == "" || q.ReturnNote == "" || q.ReadyLine == "" || q.Benefit == "" || len(j.Steps) != [29]int{3, 3, 2, 2, 2, 3, 2, 2, 2, 4, 2, 2, 2, 2, 4, 2, 3, 2, 3, 2, 2, 2, 3, 2, 3, 2, 3, 3, 3}[i] {
+		if q.ID != id || q.Level != 20 || q.XP <= 0 || q.Gold < 1 || q.Name == "" || q.Description == "" || q.ReturnNote == "" || q.ReadyLine == "" || q.Benefit == "" || len(j.Steps) != [30]int{3, 3, 2, 2, 2, 3, 2, 2, 2, 4, 2, 2, 2, 2, 4, 2, 3, 2, 3, 2, 2, 2, 3, 2, 3, 2, 3, 3, 3, 3}[i] {
 			return fmt.Errorf("invalid shelf job %s", id)
 		}
-		if i == yardFirst || i == mereFirst || i == kiteFirst || i == netBowls {
+		if i == yardFirst || i == mereFirst || i == kiteFirst || i == netBowls || id == shelfWhale {
 			prev = shelfWatch
 		}
 		if i == havenList {
@@ -96,6 +97,12 @@ func (f *fieldSession) checkShelf() error {
 	for i, j := range d.Jobs {
 		if h := f.place(j.Quest.NPC); h.Kind != "npc" || !f.inShelf(h.point) {
 			return fmt.Errorf("missing shelf keeper")
+		}
+		if j.Quest.ID == shelfWhale {
+			if err := f.checkWhale(j, d.Whale, shelfCarver, f.inShelf); err != nil {
+				return err
+			}
+			continue
 		}
 		for _, s := range slices.Concat(j.Steps, j.Reverse) {
 			site := f.place(s.Site)
@@ -163,6 +170,9 @@ func (f *fieldSession) shelfDirection(row *journalEntry, pos point) bool {
 
 func (f *fieldSession) shelfLight() int { return int(f.Seed & 1) }
 func (f *fieldSession) shelfStep(i, n int) riverStep {
+	if i == whaleIndex {
+		return f.whaleStep(f.secondToll.shelf.Jobs[i], n)
+	}
 	if i >= netBowls {
 		return f.netStep(i, n)
 	}
@@ -215,7 +225,9 @@ func (f *fieldSession) shelfBook(book []questDef) []questDef {
 		if !f.done(q.After) || f.activeLevel() < 20 && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
 			continue
 		}
-		if i >= netBowls {
+		if q.ID == shelfWhale {
+			f.whaleDetails(&q, d.Whale)
+		} else if i >= netBowls {
 			f.netDetails(i, &q)
 		} else if i >= havenList {
 			f.havenDetails(i, &q)
