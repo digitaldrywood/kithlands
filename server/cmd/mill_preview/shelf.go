@@ -1,7 +1,9 @@
 package main
 
 import (
+	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -10,6 +12,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -30,6 +33,7 @@ type shelf struct {
 		revision string
 	}
 	previews [maxCompanies]struct {
+		mu   sync.Mutex
 		file os.FileInfo
 		card saveCard
 	}
@@ -129,8 +133,9 @@ func (s *shelf) list(w http.ResponseWriter, current *fieldSession, path string, 
 		current.dirty = false
 	}
 	cards := make([]saveCard, s.cardCount(current, pages))
+	copies := make(previewCopies)
 	for i := range cards {
-		cards[i] = s.card(i)
+		cards[i] = s.companyCard(i, copies)
 		if current == s.sessions[i] && !current.creating && s.base != "" && s.game.chooseFounder {
 			entry := &s.removal[i]
 			entry.revision = ""
@@ -164,34 +169,100 @@ func (s *shelf) deleteSave(i int, name, revision string) error {
 	entry.file = nil
 	entry.revision = ""
 	s.sessions[i] = nil
+	s.previews[i].mu.Lock()
 	s.previews[i].file = nil
+	s.previews[i].mu.Unlock()
 	return nil
 }
 
-func (s *shelf) card(i int) saveCard {
-	card := saveCard{Slot: i + 1}
-	if s.conflicts[i] {
-		card.Unavailable = true
-		return card
+type previewCopies map[[sha256.Size]byte]saveCard
+
+func (s *shelf) warm(ctx context.Context, lock *sync.Mutex) {
+	if s.base == "" || !s.game.chooseFounder {
+		return
 	}
-	f := s.sessions[i]
-	var file os.FileInfo
-	if f == nil {
-		path := s.path(i)
-		var err error
-		file, err = os.Lstat(path)
+	copies := make(previewCopies)
+	for i := 1; i < companyPageSize; i++ {
+		if ctx.Err() != nil {
+			return
+		}
+		file, err := os.Lstat(s.path(i))
 		if err != nil || !file.Mode().IsRegular() {
-			card.Unavailable = !os.IsNotExist(err)
-			return card
+			continue
 		}
-		cached := s.previews[i]
-		if cached.file != nil && os.SameFile(file, cached.file) && cached.file.Size() == file.Size() && cached.file.ModTime().Equal(file.ModTime()) {
-			return cached.card
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(150 * time.Millisecond):
 		}
-		f, err = s.game.newField(s.dir, path)
-		card.Unavailable = err != nil
+		lock.Lock()
+		needed := s.sessions[i] == nil && !s.conflicts[i]
+		lock.Unlock()
+		if needed && ctx.Err() == nil {
+			s.preview(i, copies)
+		}
 	}
-	if f != nil && !f.creating {
+}
+
+func (s *shelf) card(i int) saveCard {
+	return s.companyCard(i, nil)
+}
+
+func (s *shelf) companyCard(i int, copies previewCopies) saveCard {
+	if s.conflicts[i] {
+		return saveCard{Slot: i + 1, Unavailable: true}
+	}
+	if f := s.sessions[i]; f != nil {
+		return f.companySummary(i)
+	}
+	return s.preview(i, copies)
+}
+
+func samePreview(a, b os.FileInfo) bool {
+	return a != nil && b != nil && os.SameFile(a, b) && a.Size() == b.Size() && a.ModTime().Equal(b.ModTime())
+}
+
+func (s *shelf) preview(i int, copies previewCopies) saveCard {
+	cached := &s.previews[i]
+	cached.mu.Lock()
+	defer cached.mu.Unlock()
+	path := s.path(i)
+	file, err := os.Lstat(path)
+	if err != nil || !file.Mode().IsRegular() {
+		return saveCard{Slot: i + 1, Unavailable: !os.IsNotExist(err)}
+	}
+	if samePreview(file, cached.file) {
+		return cached.card
+	}
+	bad := saveCard{Slot: i + 1, Unavailable: true}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return bad
+	}
+	key := sha256.Sum256(data)
+	card, ok := copies[key]
+	if !ok {
+		f, err := s.game.loadField(s.dir, "", 0, data)
+		if err != nil {
+			return bad
+		}
+		card = f.companySummary(i)
+		if copies != nil {
+			copies[key] = card
+		}
+	}
+	current, err := os.Lstat(path)
+	if err != nil || !samePreview(current, file) {
+		return bad
+	}
+	card.Slot = i + 1
+	cached.file, cached.card = file, card
+	return card
+}
+
+func (f *fieldSession) companySummary(i int) saveCard {
+	card := saveCard{Slot: i + 1}
+	if !f.creating {
 		id := f.Founder
 		if id == "" || f.Progress.Size == 1 {
 			id = f.Lineup[f.Leader]
@@ -219,10 +290,6 @@ func (s *shelf) card(i int) saveCard {
 			recap = f.hero(f.Founder).Name + "’s company · " + recap
 		}
 		card.Recap = shortRecap(recap)
-	}
-	if file != nil && !card.Unavailable {
-		s.previews[i].file = file
-		s.previews[i].card = card
 	}
 	return card
 }

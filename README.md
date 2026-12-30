@@ -6,6 +6,8 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 [Start playing](docs/EXPEDITION_DELIVERY.md#your-first-quest) · [Build the game](#build-and-play-the-3d-game) · [Install on Android](docs/EXPEDITION_ANDROID.md)
 
+Press F8 to save and open [Your adventures](docs/proofs/expedition-f8-YlXn3m8J/adventures.webp). Pick an occupied slot and Continue to switch companies, or choose Create a hero for a new journey. The game prepares the first page of save previews in the background. Opening it immediately after launch may still take a few seconds.
+
 ## Prepare for the first patrol
 
 Press **2** on the first quest offer to [choose a tool](docs/proofs/expedition-kit-yvbgIYm9/kit.webp). If you already accepted, ask the quest giver about preparing. In Alden, Ivo lends you a bell line for an extra 0.65 seconds to dodge or a reed screen to shrink the danger radius by a quarter. Bring it back to Elin and fit it before the first two fights. You can also go straight to the fight.

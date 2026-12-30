@@ -2,6 +2,7 @@ package main
 
 import (
 	"cmp"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -24,6 +25,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 }
 
 func (g *game) newFieldWithSeed(dir, path string, seed int64) (*fieldSession, error) {
+	return g.loadField(dir, path, seed, g.drillSeed)
+}
+func (g *game) loadField(dir, path string, seed int64, b []byte) (*fieldSession, error) {
 	// Each expedition can have a different lineup. Never edit the legacy game.
 	local := *g
 	local.Company = slices.Clone(g.Company)
@@ -92,7 +96,6 @@ func (g *game) newFieldWithSeed(dir, path string, seed int64) (*fieldSession, er
 	f.expedition = expedition{fieldGrowth: fieldGrowth{CurveVersion: 1}, Version: 2, Formation: "wedge", Facing: point{1, 0}, Cooldowns: map[string]float64{}}
 	// Geometry and actors must be restored from the same snapshot, including
 	// a practice retry with no backing path. Read each adventure only once.
-	b := g.drillSeed
 	if b == nil && path != "" {
 		b, err = os.ReadFile(path)
 		if err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -732,10 +735,11 @@ func (f *fieldSession) writeSave(path string, publish func(string, string) error
 
 type fieldAPI struct {
 	http.Handler
-	arrival func() (origin string, returning bool)
+	arrival   func() (origin string, returning bool)
+	warmShelf func(context.Context)
 }
 
-func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
+func (g *game) fieldHandler(sharedDir, savePath string) (*fieldAPI, error) {
 	f, err := g.newField(sharedDir, savePath)
 	if err != nil {
 		return nil, err
@@ -872,7 +876,7 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 			log.Printf("field response: %v", err)
 		}
 	})
-	return &fieldAPI{Handler: mux, arrival: func() (string, bool) {
+	return &fieldAPI{Handler: mux, warmShelf: func(ctx context.Context) { saves.warm(ctx, &lock) }, arrival: func() (string, bool) {
 		lock.Lock()
 		defer lock.Unlock()
 		party := saves.sessions[0]

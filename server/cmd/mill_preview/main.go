@@ -67,6 +67,9 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	if api, ok := h.(*fieldAPI); ok {
+		go api.warmShelf(context.Background())
+	}
 	if *web != "" {
 		h = withWeb(h, *web)
 	}

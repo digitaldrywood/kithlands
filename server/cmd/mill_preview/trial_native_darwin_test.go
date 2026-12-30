@@ -99,6 +99,9 @@ func TestPlayTrial20Mac(t *testing.T) {
 	server := &http.Server{Handler: nativeTrialOnly(h), ReadHeaderTimeout: 5 * time.Second}
 	ctx, cancel := signal.NotifyContext(t.Context(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
+	if !smoke {
+		go h.warmShelf(ctx)
+	}
 	done := make(chan error, 1)
 	go func() {
 		done <- server.Serve(listener)

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Prepare F8 saves during launch · #346
+
+[Four adventure cards](proofs/expedition-f8-YlXn3m8J/adventures.webp) returned in 35.5 ms from F8 to HTTP response in a headless browser with copied trial saves. The integrated Go test measured 3.431 seconds cold, 3.862 seconds for background preparation and 7.7 ms for a prepared list. Opening immediately can still wait. All 15 focused integration tests passed. Concurrent preview lookup, save replacement, independent companies, paging and Mac trial exclusion passed a separate rerun. Browser reload, headless Mac creation and reload, data validation and balance simulation passed. Broad regression and race runs still in progress.
+
 ## December 29 · TR11 · Salt in the roots · #355
 
 [Press and recipe](proofs/expedition-seed-press-dPVbnhrX/seed-press.webp) verified in the browser after correcting the Shale Bank location. TestSeedExchange and TestEarnedSeedExchange passed on the combined build. Rook advanced Farming 4 to 10 to 16. The full trade branch run from the Mint through both finales took 2985.1 simulated seconds versus 2899.4 without the gardens, 41 fights, 391 gold spent and no downs in either. One dose restored 68.8 total mana at Haul. Patrol timing also changed, so we cannot credit the potion for the whole difference in survivability.

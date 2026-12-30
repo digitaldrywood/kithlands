@@ -165,6 +165,7 @@ func TestPlayTrial20(t *testing.T) {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	go h.warmShelf(ctx)
 	port := os.Getenv("KITHLANDS_TRIAL_PORT")
 	if port == "" {
 		port = "0"

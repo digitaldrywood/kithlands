@@ -127,7 +127,11 @@ func runDesktop(dir, resources, profile string, output *os.File, smoke bool, ori
 	server := &http.Server{Handler: h, ReadHeaderTimeout: 5 * time.Second}
 	done := make(chan error, 1)
 	go func() { done <- server.Serve(listener) }()
-	renderCtx := context.Background()
+	renderCtx, stop := context.WithCancel(context.Background())
+	defer stop()
+	if !smoke {
+		go h.warmShelf(renderCtx)
+	}
 	args := []string{"--rendering-method", "forward_plus", "--rendering-driver", "metal"}
 	env := os.Environ()
 	if smoke {
