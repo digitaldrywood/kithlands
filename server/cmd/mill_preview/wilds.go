@@ -333,6 +333,9 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 		}
 		f.warpInFormation(arrival)
 		f.Progress.Message = s.Name
+		if dest == "salt_back" && len(f.rules.Levels) >= 20 && f.done(backPayQuest) {
+			f.landAt(f.almanac.Places["reach"].Name)
+		}
 		if dest == "salt_out" {
 			f.quayArrival()
 		}

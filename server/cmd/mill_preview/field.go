@@ -1343,6 +1343,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.checkWatchRelay()
 	}
 	frame := f.frame(c.Init)
+	f.showLanding(&frame)
 	if f.direction != (point{}) && f.anchor() == priorMembers[f.Leader] && !frame.Combat && c.Action == "" {
 		f.blockedSeconds += dtGather
 		if f.blockedSeconds >= .6 {

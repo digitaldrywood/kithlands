@@ -397,6 +397,49 @@ func (f *fieldSession) mintApproach(v *fieldFrame) {
 	}
 }
 
+type landingSign struct {
+	point
+	name string
+}
+
+func (f *fieldSession) landAt(name string) {
+	f.dockSign = landingSign{f.anchor(), name}
+	f.Progress.Message = name
+}
+
+func (f *fieldSession) showLanding(v *fieldFrame) {
+	sign := f.dockSign
+	if sign.name == "" {
+		return
+	}
+	f.dockSign = landingSign{}
+	if v.Message != sign.name || v.HideObjective || v.Guidance == "" || f.anchor() != sign.point {
+		return
+	}
+	for _, row := range v.Quests {
+		if row.ID != v.Guidance || row.Done {
+			continue
+		}
+		id, ok := strings.CutPrefix(row.Action, "use:")
+		if !ok {
+			id = row.Speaker
+		}
+		site := f.place(id)
+		if row.Beacon != nil {
+			site = *row.Beacon
+		}
+		if site.Name == "" {
+			return
+		}
+		v.Message += " · " + site.Name
+		if !f.near(site) {
+			v.Message += fmt.Sprintf(" · %.0f m %s", math.Ceil(sign.dist(site.point)), compassDirection(sign.point, site.point))
+		}
+		f.Progress.Message = v.Message
+		return
+	}
+}
+
 func (f *fieldSession) quayArrival() {
 	if !f.done("coal_roof") && !f.done("shoal_light") {
 		return

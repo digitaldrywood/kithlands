@@ -755,6 +755,7 @@ type fieldSession struct {
 	blockedSeconds    float64
 	bracedTraps       map[string]*patrolTrap
 	restoredMessage   string
+	dockSign          landingSign
 	explored          map[mapCell]bool
 	vale              []fieldRect
 	valePatrols       map[string]bool

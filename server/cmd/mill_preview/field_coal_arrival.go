@@ -646,12 +646,16 @@ func (f *fieldSession) coalReply(site, verb string) {
 			dest = coalHome
 		}
 		f.warpInFormation(f.place(dest).point)
-		f.Progress.Message = f.place(dest).Name
-		if dest == coalHome && !f.done("coal_wind") && f.Marks["accepted:coal_wind"] == 0 {
-			f.Progress.Message = f.secondToll.mint.Board.Yard
-		}
-		if dest == coalTram && f.done("coal_roof") {
+		switch {
+		case dest == coalHome:
+			f.landAt(d.Coal.Name)
+			if !f.done("coal_wind") && f.Marks["accepted:coal_wind"] == 0 && (f.Pinned == "" || f.Pinned == "coal_wind") {
+				f.Progress.Message = f.secondToll.mint.Board.Yard
+			}
+		case f.done("coal_roof"):
 			f.Progress.Message = d.MillRoute
+		default:
+			f.landAt(f.almanac.Places["reach"].Name)
 		}
 		return
 	}

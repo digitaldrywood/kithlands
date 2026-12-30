@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · After the launch · #354, #346
+
+At the Mint cage, tested pinning and dismissing each choice. The [arrival view at Saltglass](proofs/expedition-stile-5GyU6kqR/arrival.webp) showed the ash wagon and direction on the Orchard pin and Tamsin on the other route. The return boat remains close enough for another F press on Orchard. A five-second browser movement sample at the Mint on the combined build drew 159 frames, with 39.9 ms at the 95th percentile and 51.5 ms worst. The 16 changes in movement reached an outgoing command in 31–94 ms. This measures the loaded headless browser during parallel tests. Native frame times remain unmeasured here.
+
 ## December 30 · The west stile · #354
 
 The hound now lunges at the party. An unguarded hit tears the hedge loose and leaves time to escape. Tested walking out after a half-second reaction, guarding, interrupting and late escape. Inspected [both saved casts](proofs/expedition-stile-5GyU6kqR/hound.webp) in the browser. Kept the whistle route. Ten combined checks passed with the landing changes, including TestGraftHound and TestEarnedMintNotices. Data validation and balance simulation passed.

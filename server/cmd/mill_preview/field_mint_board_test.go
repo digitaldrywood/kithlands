@@ -302,6 +302,22 @@ func TestEarnedMintNotices(t *testing.T) {
 				if visit() != "salt_out" {
 					t.Fatal("lost launch")
 				}
+				checkSign := func(pin, site string) {
+					t.Helper()
+					dest := c.f.place(site)
+					if c.v.Pinned != pin || c.v.Guidance != pin || !strings.Contains(c.v.Message, dest.Name) || !c.f.near(dest) && !strings.Contains(c.v.Message, compassDirection(c.f.anchor(), dest.point)) {
+						t.Fatalf("expected %s via %s, got %s / %s / %s", pin, site, c.v.Pinned, c.v.Guidance, c.v.Message)
+					}
+				}
+				if mode == "track" {
+					if route.page == "ash" {
+						checkSign(route.job, coalTram)
+					} else {
+						checkSign(route.job, "salt_clerk")
+					}
+				} else if !c.v.HideObjective || c.v.Message != c.f.almanac.Places["reach"].Name {
+					t.Fatal("displayed a hidden route", c.v.Message)
+				}
 				if route.page == "ash" {
 					replyPier(c, visit(), ":out")
 					if c.v.Message != c.f.secondToll.mint.Board.Yard {
@@ -315,6 +331,7 @@ func TestEarnedMintNotices(t *testing.T) {
 							t.Fatal("missing return ride", alt.Action)
 						}
 						pierChoice(c, coalHome, ":back")
+						checkSign(route.alt, "salt_clerk")
 						c.turn("pin:" + route.job)
 						replyPier(c, visit(), ":out")
 					}
@@ -331,6 +348,17 @@ func TestEarnedMintNotices(t *testing.T) {
 					replyPier(c, visit(), ":cross")
 					if c.v.Message != row().Objective {
 						t.Fatal("missing warrant", c.v.Message, row().Objective)
+					}
+					if mode == "track" {
+						c.turn("pin:" + route.alt)
+						trialCheckpoint(p, dir)
+						pierChoice(c, shoalReturn, ":cross")
+						checkSign(route.alt, coalTram)
+						c.turn("pin:" + route.job)
+						pierChoice(c, shoalFerry, ":cross")
+						if c.v.Message != row().Objective {
+							t.Fatal("lost active warrant", c.v.Message)
+						}
 					}
 					replyPier(c, visit(), ":0:1:0")
 					replyPier(c, visit(), ":1:0:0")
@@ -349,7 +377,49 @@ func TestEarnedMintNotices(t *testing.T) {
 					t.Fatal("wrong hand-in")
 				}
 				t.Logf("first hand-in after %.1f simulated seconds with %d kills", c.f.Elapsed-began, c.kills)
+				if mode == "track" && route.page == "coast" {
+					c.turn("pin:shoal_snag")
+					pierChoice(c, shoalFerry, ":cross")
+					checkSign("shoal_snag", "shoal_pilot")
+				}
 			})
 		}
+	}
+}
+
+func TestLandingSign(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.wild.Reach.Landing)
+	name := f.almanac.Places["reach"].Name
+	f.landAt(name)
+	v := fieldFrame{Guidance: "coal_wind", Message: name}
+	v.Quests = []journalEntry{{ID: "coal_wind", Action: "use:" + coalTram}}
+	f.showLanding(&v)
+	if !strings.Contains(v.Message, f.place(coalTram).Name) || !strings.Contains(v.Message, "northeast") {
+		t.Fatal("missing wagon direction", v.Message)
+	}
+	if f.Progress.Message != v.Message || f.dockSign.name != "" {
+		t.Fatal("arrival was not recorded once")
+	}
+	f.landAt(name)
+	v.Message = name
+	v.HideObjective = true
+	f.showLanding(&v)
+	if v.Message != name {
+		t.Fatal("hidden pin leaked")
+	}
+	f.landAt(name)
+	v.HideObjective = false
+	v.Message = "Other message"
+	f.showLanding(&v)
+	if v.Message != "Other message" {
+		t.Fatal("overrode notice")
+	}
+	f.landAt(name)
+	v.Message = name
+	f.warp(f.place("salt_out").point)
+	f.showLanding(&v)
+	if v.Message != name {
+		t.Fatal("stale landing hint")
 	}
 }

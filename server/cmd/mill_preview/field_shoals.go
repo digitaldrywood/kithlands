@@ -1349,10 +1349,15 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		if dest, _ := f.shoalCrossing(site); dest != "" {
 			f.warpInFormation(f.place(dest).point)
 			f.Progress.Message = f.place(dest).Name
+			if dest == shoalFerry {
+				f.landAt(f.almanac.Places["reach"].Name)
+			} else if n := f.shoalIsland(f.anchor()); n > 0 && n <= len(f.secondToll.shoals.Crew) {
+				f.landAt(f.secondToll.shoals.Crew[n-1])
+			}
 			if (dest == lightFerry || dest == "salt_out") && f.done("shoal_light") {
 				f.quayArrival()
 			}
-			if (dest == shoalReturn || dest == shoalFerry) && !f.done(shoalPass) && f.Marks["accepted:"+shoalPass] > 0 {
+			if (dest == shoalReturn || dest == shoalFerry) && (f.Pinned == "" || f.Pinned == shoalPass) && !f.done(shoalPass) && f.Marks["accepted:"+shoalPass] > 0 {
 				q := f.secondToll.shoals.Jobs[0].Quest
 				n := f.progress(q)
 				if dest == shoalReturn && n < q.Goal {
