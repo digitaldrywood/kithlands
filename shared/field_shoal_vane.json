@@ -1,0 +1,41 @@
+{
+ "weatherbird":"wild","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"vane_cap","name":"Coppercap driftwood","x":-51,"z":1605,"kind":"gather","prop":"Reeds","wild":true},
+  {"id":"vane_net","name":"Nettle driftwood","x":52,"z":1605,"kind":"herbs","prop":"Reeds","wild":true},
+  {"id":"vane_fruit","name":"Windfall apple","x":-11,"z":1598,"kind":"gather","prop":"Reeds","wild":true},
+  {"id":"vane_bench","name":"Rigger’s bench","x":12,"z":1585,"kind":"craft","prop":"Planks","wild":true},
+  {"id":"toll_pier_shoal_vane_mast","name":"Storm vane","x":-15,"z":1646,"kind":"toll","prop":"Planks","wild":true}
+ ],
+ "vane":{
+  "quest":{"id":"shoal_vane","level":19,"npc":"shoal_carpenter","after":"shoal_tiller","icon":"timber","name":"The bird that smelled a storm",
+   "description":"Aster • Tess’s brother told me that bird on his bow could smell a storm. He left out the part where he’d cut the tail broad enough to catch the slightest breath. Let me trace yours. We’ll make one big enough to see from shore.",
+   "partyGuide":"Optional · Logging 2 · Tess’s Keelbird pendant","objective":"Cut timber on both arms of the drydock.",
+   "benefit":"Spend one plank and pitch or heartwood. Signal a longer opening against Haul or keep the sawyers coating gear for planks.",
+   "readyLine":"That first puff came off the flour pens. Look at her go. Tess’s brother is going to hate hearing he was right.",
+   "returnNote":"Tell Aster by the landing who has the signal."},
+  "trade":"Logging","lesson":"keelbird","recipe":"cut_keelbird","plank":"plank","pitch":"pitch","core":"heartwood","coat":"Resin coat","seconds":1.8,
+  "bench":"vane_bench","mast":"toll_pier_shoal_vane_mast","apple":"vane_fruit",
+  "cuts":[
+   {"site":"vane_cap","source":"redcap","task":"Cut coppercap wood west. Watch for rats.","clue":"Flour blows east from the western pens."},
+   {"site":"vane_net","source":"moss","task":"Cut nettle wood east. Mind the fry.","clue":"The nettles on the eastern arm bend out to sea, away from the flour pens."}
+  ],
+  "lead":"Know Tess’s bird? Bring me a Keelbird pendant. Her brother’s punt gave me an idea.",
+  "train":"Lead with Tess’s carver at Logging 2.",
+  "carve":"Carve Tess’s Keelbird pendant at the bench.",
+  "split":"Split two fallen timbers into a plank.",
+  "find":"Cut apple, cap and nettle for heartwood. A prepared saw strip draws pitch.",
+  "raise":"Take your pendant to the deck’s west mast.",
+  "assign":"Choose who gets the signal at the mast.",
+  "aim":"A vane points its beak into the wind. Flour drifted east. Both nettles bent away from the pens. Which way should the beak face?",
+  "west":"Face the flour pens · west","east":"Face the infirmary · east",
+  "retry":"The broad tail swings round and slaps the mast. The wind should hit the beak first.",
+  "signal":"Fit the copy with 1 plank and 1 %s. You keep the pendant. Who needs the signal?",
+  "helm":"Helm · break Haul’s chain for %.1f s more stun",
+  "yard":"Sawyers · trade planks for Resin coat here",
+  "helmResult":"The winch crew watches the bird. Lure Haul’s chain onto the wheel and clear the blow to keep him off balance longer.",
+  "yardResult":"The sawyers can see a squall coming. They’ll treat your gear at the mast for one plank whenever the last coat wears off.",
+  "hook":"The bird turns. The crew catches an extra turn of chain.",
+  "apply":"Coat party gear · 1 spare plank","active":"Your gear still sheds water.","short":"Bring a spare plank. Split two fallen timbers at the rigger’s bench.","leave":"Leave the mast"
+ }
+}

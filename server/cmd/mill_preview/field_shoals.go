@@ -66,10 +66,12 @@ type tidalShoals struct {
 	Brake   rescueBrake
 	Unload  [2]unloadShift
 	Warrant [2]warrantPath
+	Surety  quaySurety
 	Litter  shoalLitterRun
 	Echo    bellWalk
 	rent    *shaleRent
 	bolts   *shoalBolts
+	vane    *stormOrder
 	bowl    *supperRun
 	sitting *secondSitting
 
@@ -180,6 +182,9 @@ func (f *fieldSession) initShoals(dir string) error {
 	if err := f.initSitting(dir); err != nil {
 		return err
 	}
+	if err := f.initVane(dir); err != nil {
+		return err
+	}
 	return f.initShoalBolts(dir)
 }
 
@@ -190,6 +195,9 @@ func (f *fieldSession) checkShoals() error {
 	}
 	if len(d.Jobs) != len(shoalOrders) || d.WorkSignal.Help == "" {
 		return fmt.Errorf("missing island orders")
+	}
+	if err := d.Surety.check(f); err != nil {
+		return err
 	}
 	if err := d.WorkSignal.link(f, &d.Jobs[12].riverJob, &d.Jobs[13].riverJob); err != nil {
 		return err
@@ -301,6 +309,9 @@ func (f *fieldSession) checkShoals() error {
 		return err
 	}
 	if err := f.checkShaleRent(); err != nil {
+		return err
+	}
+	if err := f.checkVane(); err != nil {
 		return err
 	}
 	if err := f.checkShoalBolts(); err != nil {
@@ -504,6 +515,16 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 			s = path.Steps[n-1]
 		} else if f.Marks[diveRuling] == 2 {
 			s = j.Reverse[n-1]
+		}
+	case 1:
+		if n == 0 && f.Marks[suretyTrail] == suretyEast {
+			s.Task = d.Surety.East
+		}
+		if n == 1 && f.Marks[suretyTrail] == suretyWest {
+			s.Line += " " + d.Surety.Flight
+		}
+		if n == 2 && f.Marks[suretyTrail] == suretyWest {
+			s.Task = d.Surety.West
 		}
 	case 2:
 		if n == 1 {
@@ -737,6 +758,20 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 				}
 			}
 		}
+		if i == 1 {
+			switch f.Marks[suretyTrail] {
+			case suretyEast, suretyWest:
+				q.Benefit = fmt.Sprintf(d.Surety.Threat, d.Surety.Bonus)
+			case suretyBook:
+				q.Gold += d.Surety.Bonus
+				q.Benefit = d.Surety.Taken
+				q.Coda = d.Surety.Paid
+			case suretyWithdrawn:
+				q.Coda = d.Surety.Shelter
+			case suretyLost:
+				q.Coda = d.Surety.Lost
+			}
+		}
 		if i == 3 && !f.done(q.ID) && f.progress(q) == 0 {
 			q.Description += " " + d.Glass.Lead
 			if f.Marks[lostPannier] == 0 {
@@ -856,6 +891,9 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 		if d.sitting != nil && q.ID == d.sitting.Quest.After && !f.done(q.ID) {
 			q.ReadyLine += " " + d.sitting.Lead
 		}
+		if v := d.vane; v != nil && q.ID == v.Quest.After && !f.done(q.ID) && f.hasProfession(v.Trade) {
+			q.ReadyLine += " " + v.Lead
+		}
 		if fish := d.Lightship.fishing; fish != nil && q.ID == fish.Quest.After && f.done(q.ID) {
 			book = append(book, f.drydockQuest())
 		}
@@ -868,7 +906,7 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 		book = append(book, f.dockPassageQuest())
 	}
 	book = f.flagBook(book)
-	return f.namesBook(f.sittingBook(f.bowlBook(f.boltBook(f.rentBook(book)))))
+	return f.vaneBook(f.namesBook(f.sittingBook(f.bowlBook(f.boltBook(f.rentBook(book))))))
 }
 
 func (f *fieldSession) litterPending(site string) bool {
@@ -962,6 +1000,9 @@ func (f *fieldSession) packetProvisions(dock fieldSite, fallback string) string 
 func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.shoals
 	c.Quest, c.Question = d.Shoals.Name, site.Name
+	if d.vane != nil && site.ID == d.vane.Mast {
+		return f.vaneCard(c, add)
+	}
 	if site.ID == d.Launch.Return.Site && f.onLaunch(f.anchor()) && f.Marks[provingRun] == provingOut {
 		c.Clue = d.Launch.Back
 		add("launch:back", d.Launch.Back)
@@ -995,6 +1036,12 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		return c
 	}
 	i, n := f.shoalCurrent(site.ID)
+	if i < 0 && f.canWithdrawWrit(site.ID) {
+		c.Quest, c.Clue = d.Jobs[1].Quest.Name, d.Surety.Return
+		add("withdraw", fmt.Sprintf(d.Surety.Withdraw, d.Surety.Bonus))
+		add("leave", d.Leave)
+		return c
+	}
 	if i >= 0 {
 		s := f.shoalStep(i, n)
 		c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
@@ -1048,6 +1095,9 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		}
 		if i == 12 && n == 2 && f.Marks[dockRigPlan] == dockRigRun && f.belayMark(belayFirst) == 0 {
 			add("dockRig:back", d.Lightship.Cradle.Back)
+		}
+		if f.canWithdrawWrit(site.ID) {
+			add("withdraw", fmt.Sprintf(d.Surety.Withdraw, d.Surety.Bonus))
 		}
 		if i == 3 && n == 0 {
 			add("alarm", d.Crossing.Alarm)
@@ -1122,6 +1172,10 @@ func (f *fieldSession) shoalReply(site, verb string) {
 	}
 	if strings.HasPrefix(verb, "names:") {
 		f.namesReply(site, verb)
+		return
+	}
+	if strings.HasPrefix(verb, "vane:") {
+		f.vaneReply(site, verb)
 		return
 	}
 	if strings.HasPrefix(verb, "loft:") {
@@ -1211,6 +1265,10 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		f.drydockReply(site, verb)
 		return
 	}
+	if verb == "withdraw" {
+		f.withdrawWrit(site)
+		return
+	}
 	i, n := f.shoalCurrent(site)
 	if i < 0 {
 		return
@@ -1253,6 +1311,9 @@ func (f *fieldSession) shoalReply(site, verb string) {
 	switch {
 	case i == 0 && n == 0:
 		f.Marks[warrantRoute] = k + 1
+		if k == 0 {
+			f.Marks[suretyTrail] = suretyRumour
+		}
 	case i == 3 && n == 0 && k == 0:
 		f.questItem(quietStride, 1)
 	case i == 3 && n == 0 && k == 1:
@@ -1430,6 +1491,7 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		f.Progress.Message = s.Retry
 		return
 	}
+	f.suretyStep(i, n)
 	delete(f.Marks, "retry:"+site)
 	if rigIndex(i, n) >= 0 {
 		delete(f.Marks, belayPhase)

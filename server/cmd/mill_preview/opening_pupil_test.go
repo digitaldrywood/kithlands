@@ -144,6 +144,9 @@ func TestPupilJourneys(t *testing.T) {
 					p.collectNearby = true
 					p.patrolQuests("letter")
 					p.patrolQuests("watch")
+					if os.Getenv("KITHLANDS_ACROSS_TERN") == "1" {
+						pilotAcross(c, true, j == 1, func(label string) { save("trained-" + label) })
+					}
 					p.refit()
 					p.route("market", "buy:potion", "buy:potion", "roads")
 					pilotTernStart(c)
@@ -168,6 +171,22 @@ func TestPupilJourneys(t *testing.T) {
 					c.visit("toll_pier_ice_reed")
 					if !c.f.cableClear() || c.wipes+c.downs != 0 {
 						c.fail("failed cable")
+					}
+					if os.Getenv("KITHLANDS_ACROSS_TERN") == "1" {
+						save("brake")
+						if j == 1 && (c.v.Council == nil || !strings.Contains(c.v.Council.Clue, k.Pupil.Name)) {
+							c.fail("no brake help")
+						}
+						startBrake := f.Elapsed
+						replyPier(c, "toll_pier_ice_reed", ":winter_brake:0:0")
+						startWindow := float64(f.Marks[ternDeadline] - f.brakeWindow())
+						if startWindow < startBrake || startWindow > f.Elapsed+1 {
+							c.fail(fmt.Sprintf("wrong deadline %.1f start %.1f expected %d s", startWindow, startBrake, f.brakeWindow()))
+						}
+						pierChoice(c, "toll_pier_ice_boat", ":winter_brake:1:0")
+						pilotTernLamp(c, ternWest)
+						pierChoice(c, ternWest, ":winter_light:1:0")
+						pilotTernFinish(c, ternWest)
 					}
 					t.Logf("Tern %s %.1fs level%d low%d", tool.Name, c.f.Elapsed, c.v.Level, c.low)
 				}

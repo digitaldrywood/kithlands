@@ -162,6 +162,9 @@ func (f *fieldSession) conversation() *councilCard {
 	if f.pending != "" {
 		return nil
 	}
+	if site := f.meeting.crossing; site != "" {
+		return f.acrossCard(site)
+	}
 	if site := f.meeting.intakeSupply; site != "" {
 		return f.intakeSupplyCard(site)
 	}
@@ -404,6 +407,10 @@ func (f *fieldSession) reply(action string) {
 			f.detourHost = ""
 		}
 		f.meeting = questMeeting{}
+		return
+	}
+	if f.meeting.crossing != "" {
+		f.acrossReply(c, action)
 		return
 	}
 	if f.meeting.host == woodCarver || f.meeting.host == shelfCarver {

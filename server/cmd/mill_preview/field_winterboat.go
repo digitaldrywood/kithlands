@@ -20,6 +20,7 @@ const (
 )
 
 type winterBoat struct {
+	Crossing     millCrossing
 	Watch        ternWatch
 	Bell         bellCoat
 	Jobs         []riverJob
@@ -91,10 +92,10 @@ func (f *fieldSession) winterStation(j riverJob, n int) riverStep {
 		d := &f.secondToll.tern.Watch
 		if f.cableClear() {
 			s.Task = d.Clear
-			s.Line = fmt.Sprintf(d.Earned, f.secondToll.tern.Seconds)
+			s.Line = fmt.Sprintf(d.Earned, f.brakeWindow())
 		} else {
 			s.Task = d.Run
-			s.Line = fmt.Sprintf(d.Risk, f.secondToll.tern.Seconds)
+			s.Line = fmt.Sprintf(d.Risk, f.brakeWindow())
 		}
 	}
 	if j.Quest.ID == "winter_light" && f.Marks[ternScreen] > 0 && n == 0 {
@@ -201,9 +202,14 @@ func (f *fieldSession) ternCard(site fieldSite, c *councilCard, add func(string,
 	}
 	c.Quest, c.Question, c.Clue = q.Name, s.Task, s.Line
 	if q.ID == "winter_brake" && site.ID == f.secondToll.tern.Jobs[1].Steps[0].Site && f.done(ivaSting) {
-		c.Clue = fmt.Sprintf(f.secondToll.nets.Helper, f.secondToll.tern.Seconds+f.secondToll.nets.Extra)
+		c.Clue = fmt.Sprintf(f.secondToll.nets.Helper, f.brakeWindow()+f.secondToll.nets.Extra)
 		if f.Marks[ivaWrapped] > 0 {
 			c.Clue = f.secondToll.nets.Boat
+		}
+	}
+	if q.ID == "winter_brake" && n == 0 && f.Marks[acrossHeld] > 0 && f.Marks[ivaWrapped] == 0 {
+		if k := f.story(f.Founder).Opening.Kit; k != nil {
+			c.Clue = k.Pupil.Name + " " + f.secondToll.tern.Crossing.Brake + " " + c.Clue
 		}
 	}
 	if s.Retry != "" && f.Marks["retry:"+s.Site] > 0 {
@@ -279,7 +285,7 @@ func (f *fieldSession) ternReply(site, verb string) {
 		case q.ID == "winter_light" && n == 0:
 			f.Marks[ternBank] = i + 1
 		case q.ID == "winter_brake" && site == f.secondToll.tern.Jobs[1].Steps[0].Site:
-			f.Marks[ternDeadline] = int(math.Ceil(f.Elapsed)) + f.secondToll.tern.Seconds
+			f.Marks[ternDeadline] = int(math.Ceil(f.Elapsed)) + f.brakeWindow()
 			if f.done(ivaSting) && f.Marks[ivaWrapped] == 0 {
 				f.Marks[ternDeadline] += f.secondToll.nets.Extra
 			}

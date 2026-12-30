@@ -2272,6 +2272,9 @@ func (f *fieldSession) questChoiceAt(action, choice string, signal *workSignal) 
 		f.questItem("done:"+q.ID, 1)
 		f.payMiningLesson(q)
 		f.payPierSupply(q)
+		if q.ID == acrossID && f.Marks[acrossHeld] == 0 {
+			f.give(f.secondToll.tern.Crossing.Meal, 1)
+		}
 		if next, _ := f.storyThread(q.Threads); next != nil {
 			f.Marks["thread:"+q.ID+":"+next.ID] = f.threadStage(*next)
 		}

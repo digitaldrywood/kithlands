@@ -166,6 +166,11 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 		}
 		for n := range j.Steps {
 			s := c.f.shoalStep(i, n)
+			if out := os.Getenv("KITHLANDS_SURETY_PROOF"); out != "" && i < 2 {
+				if err := c.f.writeSave(filepath.Join(out, fmt.Sprintf("%d-%d-%d.json", c.f.Progress.Size, i, n)), os.Link); err != nil {
+					c.t.Fatal(err)
+				}
+			}
 			if len(c.v.Party) == 1 {
 				switch s.Site {
 				case "toll_pier_shoal_cask":
@@ -211,6 +216,8 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 				}
 			case packet && i == 0 && n == 0:
 				press(side)
+			case i == 0 && n == 0 && (os.Getenv("KITHLANDS_SURETY") == "ink" || side == 0 && os.Getenv("KITHLANDS_SURETY") != "stamp"):
+				press(1)
 			case packet && i == 6 && n == 0:
 				press(1)
 			case packet && i == 6:
@@ -333,7 +340,18 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 		}
 		c.visit(q.NPC)
 		if d.Slots[q.ID] == "" {
+			gold := c.f.Gold
 			c.claim(q.ID)
+			if i == 1 {
+				reward := q.Gold
+				if c.f.Marks[suretyTrail] == suretyBook {
+					reward += d.Surety.Bonus
+				}
+				c.t.Logf("Nerik verdict %d gold %d", c.f.Marks[suretyTrail], c.f.Gold-gold)
+				if c.f.Gold != gold+reward {
+					c.fail("incorrect collection book payment")
+				}
+			}
 		} else {
 			p.turnInFitting(q, side)
 			c.equipFitting(q)

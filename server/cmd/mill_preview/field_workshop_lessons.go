@@ -419,6 +419,7 @@ func (f *fieldSession) workshopReply(c *councilCard, action string) {
 }
 
 func (f *fieldSession) workshopFind(site string) {
+	f.vaneCut(site)
 	for i := range f.workshopLessons.Orders {
 		l := &f.workshopLessons.Orders[i]
 		if l.Source != site || site == "" {

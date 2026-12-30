@@ -95,6 +95,7 @@ This is an example of the resolution required before production. Titles are work
 | Z01.43 iva_sting | Level 4 after .42 | Turn the catch away from the children and isolate the Nettle bell at the silt vent. | 21 XP, 10 gold, gloves and help at the Tern’s brake |
 | Z01.44 vale_line | Level 5 after Z02.03, optional | Follow Hal’s rope from the Tern into the Vale. Share a ration to slow Captain Minn’s second swing or send the hands straight out. | 0 XP, 0 gold, fitted shoulders and a 12 gold saving at Siv’s freight window |
 | Z01.45 vale_door | Level 6 after vale_line | Rig a quiet crossing for Kit or take the shrine winch. The rescued hands give advance warning at the sieve and the winch also buys time at the pump. | 0 XP, 7 gold, longer warnings in Sootscar |
+| Z01.46 vale_across | Level 1 after rescuing an apprentice | Return with your pupil to the ford or spring, use the class lesson or a guide line on the bridge, then get the last worker across. | 0 XP, 0 gold, a meal or help with the Tern brake |
 
 **Pilot gate.** First implement only .01–.03. Accept either choice from a clean Alden save and a nonhuman healer, including a solo noncrafter. Log outbound time, time lost, optional fights and reward. Save after finding the die, after choosing a claimant and after first use of the new service. On each reload, exactly one outcome is active, the gate stays open, the other claimant has appropriate dialogue and repeated turn-in gives no second payment. Verify prior Vale saves have a deliberate entry rule. Capture browser and Mac proof before expanding to .04–.08.
 
@@ -251,6 +252,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.63 salt_stitch | Level 12 after salt_roof | Gather flax at the nets or buy it. Bandage a runner or keep a dressing for the lookout. | 0 XP, 0 gold, Tide stitch recipe |
 | Z03.64 shoal_flag | Level 20 after .45, optional trial only | Commander Weylock is charging the families on Voss’s list to leave. Rig the winch at the mirror, call on Ida after .62, or take both guards at once. Stop the gunner’s curse shot and draw the chain clear of the crew. | 0 XP, 0 gold, one rare Chain of Free Passage fitted for power or armor. |
 | Z03.65 salt_pin | Level 13 after salt_shares, Blacksmithing | Salvage two pieces of iron for Ren and test a hoist brake or a counterweight. | 0 XP, 0 gold, a pair of fitted guards and the chosen wrist pattern |
+| Z03.66 shoal_vane | Level 19 after shoal_tiller, Logging in the trial | Bring Tess’s Keelbird to Aster, cut both banks and choose where the signal goes. | 0 XP, 0 gold, longer wheel opening or permanent sawyer service |
 
 ### Coal Orchard · Tip Yard and the leat
 

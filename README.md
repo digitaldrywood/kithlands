@@ -14,6 +14,10 @@ Press **2** on the first quest offer to [choose a tool](docs/proofs/expedition-k
 
 If you fitted a tool, look for the [rescue choice](docs/proofs/expedition-pupil-i49itrA2/pupil.webp) when you turn in the first story. Teach the apprentice how to use the tool, then walk through the marked crossings in order. A wrong signal sends them back to cover. Bring them home to keep the tool’s benefit for the Tern patrols.
 
+## Meet your apprentice at Mill bridge
+
+Rescue your apprentice before leaving home. In Kingfisher Vale, ask Elin about Last across. The tool you chose back home determines which bank needs help. Try the skill from your class lesson or walk the guide line. Send your apprentice ahead to hold the Tern brake or take food for the road.
+
 ## Put your first crafts to use
 
 At full health, you can still [practice Cooking and First Aid](docs/proofs/expedition-practice-u0z4kzS6/practice.webp). Make the supply first. Return to Elin to feed Pip or Tess to dress her son’s arm. You can change your answer without spending anything. The last button shows what you will use.
@@ -95,6 +99,12 @@ In the Orchard trial, ringing Leni’s bell drives off the flock. If you send he
 ## Build a hoist or defend the wagon
 
 At level 13, ask Ren at the Shares about the broken hoist. A smith can choose a brake shoe for armor or a lifting hook for power. In the level 20 Orchard trial, talk to Pell after you distribute the slate. Draw the coalwing away from the wagon. You can spend a supply to keep its mate away or fight both for extra provisions.
+
+## Decide who sees the warrant
+
+On Kite Island, the public stamp draws Nerik into the fight. Stop him before the hound falls or he’ll help the Chain runner on the other pier. His collection book is worth 18 extra gold. For a quieter crossing, test the ink privately. You can still withdraw at the warrant box before resolving the fight. Sealing the names gives up the bounty.
+
+At level 19, loggers who kept Tess’s Keelbird can take it to Aster. Fit a storm vane for a longer opening against Haul or give the signal to the sawyers for a lasting gear treatment service.
 
 ## Free the families on Voss’s list
 

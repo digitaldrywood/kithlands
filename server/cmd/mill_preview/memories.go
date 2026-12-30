@@ -337,6 +337,7 @@ func (f *fieldSession) completeBook(book []questDef) []questDef {
 	book = f.appendClassUtility(book)
 	book = f.drillBook(book)
 	book = f.classLessonBook(book)
+	book = f.acrossBook(book)
 	return f.appendCampLead(book)
 }
 
@@ -399,6 +400,9 @@ func (f *fieldSession) investigationAt(site string) *questDef {
 		if next == nil {
 			next = q
 		}
+	}
+	if next == nil {
+		return f.acrossAt(site)
 	}
 	return next
 }

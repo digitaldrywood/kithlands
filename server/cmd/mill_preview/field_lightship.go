@@ -113,6 +113,12 @@ func (f *fieldSession) lightTurn(k int) bool {
 	return true
 }
 func (f *fieldSession) lightshipDormant(id string) bool {
+	if id == collectorEast {
+		return f.Marks[suretyTrail] != suretyEast
+	}
+	if id == collectorWest {
+		return f.Marks[suretyTrail] != suretyWest
+	}
 	if id == namesBar || id == namesFlame {
 		return f.holdThreat() != id
 	}

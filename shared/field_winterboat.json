@@ -1,4 +1,42 @@
 {
+  "crossing":{
+    "quest":{"id":"vale_across","name":"Last across","npc":"warden","icon":"belfry","level":1,"partyGuide":"Solo","returnNote":"Tell Elin the last mill hand is safe.","readyLine":"I counted them myself. All here.","coda":"Elin blows out the watch lamp. Across the bridge a smaller light answers."},
+    "letterLead":"left a note for you. Ask me about Last across before heading to the ford.",
+    "watchLead":"needs a hand on that bridge. Ask me about Last across.",
+    "broken":"The last mill hand won’t put his weight on that plank. His boot went right through it.",
+    "rope":"Here’s the end of the guide line. It won’t reach the middle of the bridge if we knot it here.",
+    "tie":"The men are waiting. How do we get it back to them?",
+    "send":"I can pack you a meal or run ahead to the Tern and hold that brake for you.",
+    "late":"We missed the brake crew. There’s still supper at Elin’s.",
+    "retry":"Wait, he’s slipping! I’ve got the line. Try again.",
+    "brake":"is holding the brake.",
+    "banks":["barley_ford","spring_run"],"bridge":"mill_span","bend":"east_cut","meal":"ration","extra":5,
+    "sources":{
+      "alden":{"letter":"My uncle’s on the wrong side of Mill bridge. I borrowed his wheel key the day you dragged me out. I’d like to give it back myself.","work":["The wheel sends a wave downriver at every turn. Our line can warn the watch.","The wheel’s throwing spray across the bridge. Help me weave a screen."],"arrival":"He checked every tooth on that key before he’d even hug me."},
+      "rook":{"letter":"A coal from our nursery’s in the miller’s pocket. It’ll burn through the sack if he’s stuck on that bridge much longer.","work":["I can hear steam coming up through the gravel. Cap that vent so the men hear it too.","Ash keeps spilling onto the planks. Help me seal the rim."],"arrival":"The miller cupped his hands and the coal lit up again. He says I can light the first oven."},
+      "mira":{"letter":"The pump fitter lent me his best spanner. I’ve still got it. Now he’s stuck at Mill bridge with a loose joint under his feet.","work":["Listen. That drip turns to a torrent when the pump kicks. Hang the chime where the first drop falls.","A burst pipe is soaking the bridge. Help me spread a fan over it."],"arrival":"He said the spanner was mine to keep. I told him he could borrow it back."},
+      "brin":{"letter":"The trolley driver made me a boot to replace the one our chain ate. He won’t cross that bridge. He says a joist has gone hollow.","work":["A hollow seam runs under the ford. Fit the peg where it can tell us if the crack spreads.","A joist has split into splinters. Lay a guard across it."],"arrival":"I took off my new boot to show him the sole. Dry as bone, right across that joist."},
+      "kest":{"letter":"The sail mender who stitched my first flight strap is stranded. My wings won’t carry him. Think we could stop that wind?","work":["The gusts come in pairs here too. Set a quill so he can see the lull.","Help me hang this mantle between the posts. He’ll be out of the wind."],"arrival":"He tried to mend the rip in my strap with his teeth. His hands were shaking. I took the needle."},
+      "fenn":{"letter":"The diver on Mill bridge lent me the cutter you freed me with. He’s afraid of the shallows. Don’t laugh. He nearly drowned there.","work":["Fill the vial. We’ll know when the water turns slack.","I can see the stones through the oil. Give him time to see them too."],"arrival":"He crossed without once looking down. We put a cork float on his cutter."},
+      "vara":{"letter":"I found the mill hand’s signature on my ledger. He signed for every safe crossing this month. Who signs for his?","work":["The ford’s icing over. Set our warning where a boot can’t bury it.","The sun’s blinding him. Hang the veil on the cool side."],"arrival":"I signed his crossing in my best hand. There was room underneath for yours."},
+      "oren":{"letter":"Someone’s pulling my loom thread hand over hand from the far bank. It’s the old weaver. He knows I’ll follow it.","work":["There’s a reed bed where the thread goes under. I need a clean note to signal him.","I can catch the thread with a basket. Bend me a hoop."],"arrival":"He had the other end wound round his wrist. We sat a while picking out knots."},
+      "sol":{"letter":"The keeper of our last votive is on Mill bridge. He’s shielding the flame with his coat. We must get him off before it catches.","work":["Set a chime. I’ll ring it when it’s safe to open his coat.","Join our bronze plates. We can carry the flame between them."],"arrival":"He lit every lamp along the bridge from that one votive. My sleeves still smell of wax."}
+    },
+    "lessons":{
+      "cleave":{"skill":"slash","clue":"The broken plank swings toward him. Face away from the worker before you cut.","action":"Cut toward the river","wrong":"Cut toward his boots","correct":0,"move":"The plank swings clear."},
+      "ward":{"skill":"guard","clue":"The beam is falling. Stand under it so the edge of your shield takes the blow.","action":"Brace under the beam","wrong":"Guard the far post","correct":1,"move":"He slips under your shield."},
+      "anchor":{"skill":"slash","clue":"The loose hook is racing down the rail. Pin it before it reaches him.","action":"Pin the moving hook","wrong":"Wait at the end","correct":0,"move":"The hook bites into the rail."},
+      "leech":{"skill":"slash","clue":"The thorn vine gives back what it takes. Let it bite into the timber first.","action":"Cut after it bites","wrong":"Cut the loose end","correct":1,"move":"The vine shrivels around the cut."},
+      "chain":{"skill":"spark","clue":"I’ll lift one guy rope clear. Wait until you can shoot it alone.","action":"Shoot the single rope","wrong":"Shoot the whole knot","correct":1,"move":"One clean shot drops a sling."},
+      "flame":{"skill":"spark","clue":"Tar’s dripping off the counterweight. Light it mid-swing, well away from the wood.","action":"Fire over the water","wrong":"Fire over the deck","correct":0,"move":"Burning tar drops into the river."},
+      "frost":{"skill":"spark","clue":"That iron runner’s getting away. Catch it close enough to freeze it to the rail.","action":"Freeze the runner","wrong":"Freeze the distant bank","correct":1,"move":"The runner freezes in reach."},
+      "song":{"skill":"spark","clue":"Hear the bell rebound? The bolt comes loose just after the blow.","action":"Strike on the echo","wrong":"Strike before the blow","correct":0,"move":"The bolt springs loose on the echo."},
+      "spring":{"skill":"mend","clue":"He’s cut his shin. Stop the bleeding before he puts weight on it.","action":"Tend his shin","wrong":"Make him stand first","correct":0,"move":"He takes a careful step."},
+      "bloom":{"skill":"mend","clue":"The thorns close twice. Grow him a foothold between the two sweeps.","action":"Grow in the gap","wrong":"Grow into the thorns","correct":1,"move":"A green step unfurls under his heel."},
+      "barrier":{"skill":"mend","clue":"His coat is peppered with sparks. Seal it before the next shower.","action":"Seal in the lull","wrong":"Wait for the sparks","correct":0,"move":"The sparks slide off the seal."},
+      "oath":{"skill":"mend","clue":"The spray is blowing from the east. Stand between it and the worker as you pledge.","action":"Pledge on his east","wrong":"Pledge on his west","correct":1,"move":"The spray breaks over your shoulder."}
+    }
+  },
   "winterboat":"wild","areas":[],"blocks":[],"patrols":[
     {"id":"tern_rat","name":"Venn’s net thief","group":"cable","kind":"wolf","level":3,"x":-67.8,"z":147.5,"to_x":-68,"to_z":146.5,"independentPace":true,"pacePhase":2.3,
       "opener":{"name":"Net rush","warning":"Step aside to tangle the wolf in the net. Spread out first.","reach":6,"windup":2.2,"radius":1.95,"impact":4,"crowdPower":3,"travel":0.55,"landing":1.4,"recovery":2.3}},

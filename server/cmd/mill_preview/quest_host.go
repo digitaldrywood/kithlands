@@ -64,6 +64,7 @@ func compareTopics(a, b questTopic, level int, pinned string) int {
 }
 
 type questMeeting struct {
+	crossing          string
 	routeSupply       *wildRegion
 	intakeSupply      string
 	project           string
@@ -1104,6 +1105,15 @@ func (f *fieldSession) offerStoryThread(c *councilCard, details *errandDetails, 
 func (f *fieldSession) questPremise(q questDef) string {
 	if q.AfterEvidence != "" && f.done(q.After) && f.Marks["picked:"+q.After+":"+evidenceSource] > 0 {
 		q.Description = q.AfterEvidence
+	}
+	if (q.ID == "letter" || q.ID == "watch") && !f.done(q.ID) && !f.done(acrossID) && f.Marks["accepted:"+acrossID] == 0 {
+		if k, _ := f.millPupil(); k != nil {
+			lead := f.secondToll.tern.Crossing.LetterLead
+			if q.ID == "watch" {
+				lead = f.secondToll.tern.Crossing.WatchLead
+			}
+			q.Description += "\n" + k.Pupil.Name + " " + lead
+		}
 	}
 	if q.Companion == "" || f.done(q.ID) {
 		return q.Description

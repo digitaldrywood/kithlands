@@ -764,6 +764,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		f.finishShelter(e)
 		return
 	}
+	if f.collectorDown(e.ID) {
+		return
+	}
 	if bit := flagBit(e.ID); bit != 0 {
 		f.flagDown(e, bit)
 		return

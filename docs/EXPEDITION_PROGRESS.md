@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Homecoming choices, warrants and the storm vane · #346, #354, #355
+
+[Last across](proofs/expedition-last-across-7XkpC76S/last-across.webp) passed 38 staged class checks, 18 earlier apprentice saves and three trained approaches. Browser checks caught a missing event that kept the council hidden. The corrected interaction showed the bank, trained bridge and handoff choices. At [the warrant box](proofs/expedition-warrants-ArP8rhah/warrants.webp), retreat and graveyard release both led back to a single payout on the quieter route. The [storm vane](proofs/expedition-storm-vane-wjmbTKgV/storm-vane.webp) passed the earned Logging trip and both service outcomes on the preceding snapshot. Eighteen targeted tests passed together including the final recovery and apprentice changes, plus Mac and browser reloads. No manual playtime claimed.
+
 ## December 29 · Find the pump smith · #355
 
 The optional [smith pin](proofs/expedition-smith-b2ThQNAm/smith.webp) shows the current wearer’s weapon, level, price and spare iron. The order clears the pin. TestPumpDirections verified reload and no automatic pin or travel. TestPumpSmith covered 38 careers and both finishes. TestPumpReceipt, WildRoads and RegionalQuestDifficulty passed. TestTemperDirections skipped without an earned Quay input. In TestFreshTwenty with KITHLANDS_FIT_SMITH=1, both Lightship runs finished with zero downs. The weapon stayed equipped for 3,394.9 simulated seconds solo and 3,300.8 in a party. The optional purchase remains outside the default route.

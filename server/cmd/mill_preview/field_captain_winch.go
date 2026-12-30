@@ -72,6 +72,10 @@ func (f *fieldSession) winchPull(e *foeState, cast string, center point, radius 
 		e.HelmCut = true
 		e.Stun = max(e.Stun, d.Winch.Stagger)
 		f.Progress.Message = d.Winch.Success
+		if v := f.secondToll.shoals.vane; v != nil && f.done(v.Quest.ID) && f.Marks[vaneRoute] == 1 {
+			e.Stun = max(e.Stun, d.Winch.Stagger+v.Seconds)
+			f.Progress.Message += " " + v.Hook
+		}
 		f.events = append(f.events, fieldEvent{Actor: e.ID, Target: e.ID, Kind: "technique", Label: d.Winch.Credit, StoppedCast: d.Winch.Strike})
 	} else if !interrupted {
 		f.aftershock(e, center)

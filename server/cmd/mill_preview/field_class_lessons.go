@@ -134,7 +134,7 @@ func (f *fieldSession) initClassLessons(dir string) error {
 			return fmt.Errorf("unknown lesson class %q", l.Class)
 		}
 	}
-	return nil
+	return f.checkMillCrossing()
 }
 
 func (f *fieldSession) lessonArmor(h fieldHero, l *classLesson) fieldItem {

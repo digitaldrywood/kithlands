@@ -626,6 +626,11 @@ func (f *fieldSession) interact() {
 		if q := f.investigationAt(site.ID); q != nil {
 			f.gathering = ""
 			f.gatherCast = fieldCast{}
+			if q.ID == acrossID {
+				f.meeting = questMeeting{crossing: site.ID}
+				f.events = append(f.events, fieldEvent{Kind: "council", Target: site.ID})
+				return
+			}
 			f.questItem("investigate:"+q.ID, 1)
 			f.Progress.Message = q.Finding
 			f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: site.ID, Kind: "inspect"})
