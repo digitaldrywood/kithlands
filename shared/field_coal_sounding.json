@@ -235,6 +235,18 @@
   "cap":"Cool cap","nest":"The ember brood"
  },
  "leaf":{
+  "snare":{
+   "task":"Last piglet caught! East to the Windfall cart.",
+   "pitch":"Tap the quieter pipe. The pickers will cut the snare. Or drive Naisil off to save the wire for Pell’s trolley.",
+   "choices":["Tap west","Tap east","Face Naisil · +%d s at trolley"],
+   "retry":"The little one shies. Tap the side with fewer knocks.",
+   "fight":"Rush Naisil to within 2 m or interrupt the flask. Spread out for a second throw.",
+   "defend":"Stop Naisil. Close to 2 m or interrupt.",
+   "retreat":"Back to the Windfall cart. Try the quiet pipe or face Naisil again.",
+   "seconds":6,
+   "report":["One snip and the little one ran straight through Yor’s legs. I’m still pulling pear skins off his boots.","Naisil ran. Leni unwound every inch of wire from that little leg. She’ll rig a longer bell pull for Pell."],
+   "brace":"Leni spliced the snare into the pull."
+  },
   "east":["One knock. One ring.","Three quick knocks, three rings."],
   "west":"Two rings break against the rim.",
   "report":["Fold that leaf along the crease. Our graft hound knows the supper call. Use it at the windfall cart if you take the sow west.","Keep the leaf flat. My brother Pell has a crossing to make down there, and you’ve just made him a spare pair of hands."],
@@ -298,7 +310,7 @@
    "steps":[
     {"site":"toll_pier_sow_vote","task":"Choose a route at the warden’s board east of Beryl.","line":"Switch here before finishing either route.","choices":["Guide the family west","Hunt the Ember Sow"]},
     {"site":"toll_pier_sow_apple","task":"Pick up the fruit cart on Windfall Lane southwest of the arch.","line":"Thorns trail from the hound’s collar. Sidestep her leap or guard. If she catches you, get clear of the thorns.","choices":["Roll on and face the hound"]},
-    {"site":"toll_pier_sow_hedge","task":"West to the stile. Dodge or guard the hound’s leap.","line":"The latch lifts cleanly. Beyond the fence lies an empty lane away from the nest.","choices":["Leave the pears outside"]},
+    {"site":"toll_pier_sow_hedge","task":"West to the stile. Dodge or guard the hound’s leap.","line":"Two little snouts follow her through. A third squeals back at the cart. Naisil’s winding copper tight round its leg.","choices":["Hang pears · Go back for the last"]},
     {"site":"toll_pier_sow_door","task":"Sound the gate under the arch south of Beryl.","line":"Three raised bars make a chord when you draw the iron across them.","choices":["Sound the chord"]}],
    "reverse":[
     {"site":"toll_pier_sow_lure","task":"Take a party to the salt trough southeast of Beryl. You may still change routes at the board.","line":"The post is east. Spread out before you ring the gong.","choices":["Ring the dinner gong"]},

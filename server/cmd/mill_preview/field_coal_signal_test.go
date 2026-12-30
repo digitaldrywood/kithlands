@@ -15,6 +15,14 @@ func pilotSignal(c *campaign) {
 		c.fail("loaded siding selected")
 	}
 	pierChoice(c, site, ":divert:ring")
+	window := float64(c.f.Marks[cartUntil])/1000 - c.f.Elapsed
+	want := c.f.secondToll.coal.Choir.Trolley.Signal.Seconds
+	if c.f.Marks[pigletWire] == pigletCoil {
+		want += c.f.secondToll.coal.Sounding.Leaf.Snare.Seconds
+	}
+	if window < float64(want)-1 || window > float64(want)+0.01 {
+		c.fail(fmt.Sprintf("diversion received %.1fs, wanted %ds", window, want))
+	}
 	if _, ok := c.f.tollOption(c.f.place(cartStart)); !ok {
 		c.fail("timed return cannot be clicked")
 	}
@@ -23,7 +31,7 @@ func pilotSignal(c *campaign) {
 	if c.f.Marks[cartSignal] != 0 || c.f.Marks[cartUntil] != 0 || c.f.foe(cartThief) != nil {
 		c.fail("missed the trolley")
 	}
-	c.t.Logf("Ringing key at %s, returned in %.1fs of %ds", site, c.f.Elapsed-start, c.f.secondToll.coal.Choir.Trolley.Signal.Seconds)
+	c.t.Logf("Ringing key at %s, returned in %.1fs of %ds", site, c.f.Elapsed-start, c.f.signalSeconds())
 }
 
 func TestSlateSignal(t *testing.T) {

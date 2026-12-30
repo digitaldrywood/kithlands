@@ -214,6 +214,9 @@ func (f *fieldSession) resetGraft() {
 	delete(f.Marks, graftDouble)
 	f.prepareSow()
 	f.Progress.Message = f.secondToll.coal.Sounding.Frame.Reset
+	if f.Marks[pigletWire] == pigletTrapped {
+		f.Progress.Message = f.secondToll.coal.Sounding.Leaf.Snare.Retreat
+	}
 	f.dirty = true
 }
 
@@ -240,6 +243,10 @@ func (f *fieldSession) graftDefeat(e *foeState, bit int) {
 		return
 	}
 	delete(f.Marks, graftPack)
+	if f.Marks[pigletWire] == pigletTrapped {
+		f.freePiglet(pigletCoil)
+		return
+	}
 	if f.progress(d.Quest) == 3 {
 		if f.Marks[graftDouble] == 0 && bit == 2 {
 			f.Marks[graftSplit] = 1

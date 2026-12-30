@@ -246,6 +246,9 @@ func (f *fieldSession) sowStep(j *coalJob, n int) riverStep {
 		} else if n == 0 {
 			s.Line = f.leafGate() + " " + d.Choose + " " + s.Line
 		}
+		if n == 3 && f.Marks[pigletWire] == pigletTrapped {
+			return f.snareStep(j.Steps[1].Site)
+		}
 		if f.Marks[leafBlank] == leafWhistle && f.Marks[sowRoute] != 2 {
 			s = f.leafLane(s, n)
 		}
@@ -260,6 +263,9 @@ func (f *fieldSession) sowOutcome() string {
 			return d.Raid + " " + f.secondToll.coal.Choir.Shunt.Salvage
 		}
 		return d.Raid
+	}
+	if k := f.Marks[pigletWire]; k == pigletQuiet || k == pigletCoil {
+		return d.Scent + " " + d.Leaf.Snare.Report[k-pigletQuiet]
 	}
 	return d.Scent
 }
@@ -426,10 +432,13 @@ func (f *fieldSession) emberSowCard(site string, c *councilCard, add func(string
 	} else if site != s.Site {
 		return nil
 	}
-	if j.Quest.ID == sowFinish && site == j.Steps[1].Site && f.Marks[leafBlank] == leafWhistle && f.foe(graftHound) == nil {
+	if j.Quest.ID == sowFinish && n == 1 && site == j.Steps[1].Site && f.Marks[leafBlank] == leafWhistle && f.foe(graftHound) == nil {
 		s = j.Steps[1]
 	}
 	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
+	if j.Quest.ID == sowFinish && n == 3 && f.Marks[pigletWire] == pigletTrapped && f.Marks[graftPack] == 0 {
+		c.Question = ""
+	}
 	if j.Quest.ID == "coal_pitch" {
 		switch n {
 		case 1:
@@ -534,9 +543,26 @@ func (f *fieldSession) emberSowReply(site, verb string) {
 		if !f.callGraftHound(site, verb) {
 			return
 		}
-	case q.ID == sowFinish && n == 3 && f.Marks[leafCalled] == 1:
-		f.returnGraftHound()
-		f.Marks[leafCalled] = 2
+	case q.ID == sowFinish && n == 2 && f.Marks[sowRoute] == 1 && site == j.Steps[2].Site:
+		if verb != "2:0" || !f.near(f.place(site)) || f.inBattle() {
+			return
+		}
+		f.Marks[pigletWire] = pigletTrapped
+	case q.ID == sowFinish && n == 3:
+		if site != s.Site {
+			return
+		}
+		if f.Marks[pigletWire] == pigletTrapped {
+			f.snareReply(s, verb)
+			return
+		}
+		if verb != "3:0" {
+			return
+		}
+		if f.Marks[leafCalled] == 1 {
+			f.returnGraftHound()
+			f.Marks[leafCalled] = 2
+		}
 	case q.ID == coilQuest && n == 2:
 		if f.Marks[coilReserve] == 1 {
 			f.Marks[coilClue] = 1

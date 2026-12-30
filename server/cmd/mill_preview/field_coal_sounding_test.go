@@ -47,6 +47,12 @@ func pilotLeaf(p *pilgrimage, dir string, boss bool, leaf int) {
 				pilotPressure(p, dir, q, s.Site, boss)
 				continue
 			}
+			if i == 3 && n == 3 && c.f.Marks[pigletWire] == pigletTrapped {
+				pilotWindfall(p, s, os.Getenv("KITHLANDS_WINDFALL") == "fight")
+				trialCheckpoint(p, dir)
+				s = c.f.sowStep(j, n)
+				coalGuide(p, q, s.Site, true)
+			}
 			if i == 3 && n == 2 && boss {
 				pilotSowFight(p)
 				continue

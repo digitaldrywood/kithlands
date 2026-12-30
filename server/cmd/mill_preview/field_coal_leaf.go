@@ -3,25 +3,42 @@ package main
 import (
 	"fmt"
 	"slices"
+	"strings"
 )
 
 const (
-	leafBlank    = "sow:leaf"
-	leafWhistle  = 1
-	leafReed     = 2
-	graftHound   = "sow_mole"
-	leafCalled   = "sow:called"
-	leafMounted  = "choir:reed"
-	leafAnswered = "choir:answered"
+	pigletWire    = "sow:snare"
+	pigletTrapped = 1
+	pigletQuiet   = 2
+	pigletCoil    = 3
+	leafBlank     = "sow:leaf"
+	leafWhistle   = 1
+	leafReed      = 2
+	graftHound    = "sow_mole"
+	leafCalled    = "sow:called"
+	leafMounted   = "choir:reed"
+	leafAnswered  = "choir:answered"
 )
 
+type windfallSnare struct {
+	Task, Pitch, Fight, Defend, Retry, Retreat, Brace string
+	Choices                                           [3]string
+	Report                                            [2]string
+	Seconds                                           int
+}
+
 type singingLeaf struct {
+	Snare                                                windfallSnare
 	East, Report, Calls, Lines, Paths                    [2]string
 	West, Guard, Lure, Listen, Miss, Clear, Back, Direct string
 	Offer, Fit, High, Lead, Again, Thanks                string
 }
 
 func (d *singingLeaf) check(f *fieldSession) error {
+	r := d.Snare
+	if r.Seconds <= 0 || strings.Count(r.Choices[2], "%d") != 1 || slices.Contains([]string{r.Task, r.Pitch, r.Fight, r.Defend, r.Retry, r.Retreat, r.Brace, r.Report[0], r.Report[1]}, "") || slices.Contains(r.Choices[:], "") {
+		return fmt.Errorf("incomplete windfall snare")
+	}
 	if len(f.secondToll.coal.Sounding.Jobs[0].Steps[0].Choices) != 2 || slices.Contains([]string{d.West, d.Guard, d.Lure, d.Listen, d.Miss, d.Clear, d.Back, d.Direct, d.Offer, d.Fit, d.High, d.Lead, d.Again, d.Thanks}, "") {
 		return fmt.Errorf("invalid listening bowl")
 	}
@@ -104,6 +121,46 @@ func (f *fieldSession) returnGraftHound() {
 	if f.Marks[leafCalled] == 1 {
 		delete(f.Marks, leafCalled)
 		f.revivePatrol(graftHound)
+	}
+}
+
+func (f *fieldSession) snareStep(site string) riverStep {
+	d := &f.secondToll.coal.Sounding
+	r := &d.Leaf.Snare
+	if f.Marks[graftPack] != 0 {
+		return riverStep{Site: site, Task: r.Defend, Line: r.Fight}
+	}
+	choices := r.Choices
+	choices[2] = fmt.Sprintf(choices[2], r.Seconds)
+	return riverStep{Site: site, Task: r.Task, Line: d.Tone[f.leafReading()] + " " + r.Pitch, Retry: r.Retry, Choices: choices[:], Correct: 1 - f.leafReading()}
+}
+
+func (f *fieldSession) freePiglet(outcome int) {
+	f.Marks[pigletWire] = outcome
+	f.dirty = true
+	d := &f.secondToll.coal.Sounding
+	f.Progress.Message = d.Leaf.Snare.Report[outcome-pigletQuiet]
+}
+
+func (f *fieldSession) snareReply(s riverStep, verb string) {
+	if f.inBattle() || f.Marks[graftPack] != 0 || !f.near(f.place(s.Site)) {
+		return
+	}
+	retry := "retry:" + s.Site
+	switch verb {
+	case "3:2":
+		delete(f.Marks, retry)
+		f.callGraftPack(s.Site, graftBit(graftFoes[2]), f.secondToll.coal.Sounding.Leaf.Snare.Fight)
+	case "3:0", "3:1":
+		if verb != fmt.Sprintf("3:%d", s.Correct) {
+			f.Marks[retry] = 1
+			f.Progress.Message = s.Retry
+			f.dirty = true
+			f.detourHost = s.Site
+			return
+		}
+		delete(f.Marks, retry)
+		f.freePiglet(pigletQuiet)
 	}
 }
 

@@ -48,6 +48,125 @@ func pilotLeafChoice(p *pilgrimage, i, n int, s riverStep, k, leaf int) int {
 	return k
 }
 
+func pilotWindfall(p *pilgrimage, s riverStep, fight bool) {
+	c := p.campaign
+	c.visit(s.Site)
+	if c.v.Council == nil {
+		c.fail("missing Windfall rescue")
+	}
+	if c.v.Council.Question == s.Task {
+		c.fail("cart still gives arrival directions")
+	}
+	saveCopperLeaf(p, "snare")
+	xp, start := c.f.Progress.XP, c.f.Elapsed
+	expected := pigletQuiet
+	if fight {
+		expected = pigletCoil
+		replyPier(c, s.Site, ":3:2")
+		saveCopperLeaf(p, "flask")
+		for tick := 0; tick < 420 && c.f.Marks[graftPack] != 0; tick++ {
+			c.fight()
+		}
+	} else {
+		k := 0
+		if strings.Contains(c.v.Council.Clue, c.f.secondToll.coal.Sounding.Tone[0]) {
+			k = 1
+		}
+		replyPier(c, s.Site, fmt.Sprintf(":3:%d", k))
+	}
+	if c.f.Marks[pigletWire] != expected || c.f.Marks[graftPack] != 0 || c.f.Progress.XP != xp || c.f.Marks[graftDouble] != 0 || c.f.progress(c.f.secondToll.coal.Sounding.Frame.Quest) != 0 {
+		c.fail("piglet still caught or winter frame changed")
+	}
+	c.t.Logf("Windfall fight=%t %.1fs HP %v diversion %ds", fight, c.f.Elapsed-start, c.f.Progress.HP, c.f.signalSeconds())
+}
+
+func TestEarnedWindfall(t *testing.T) {
+	root := os.Getenv("KITHLANDS_WINDFALL_SLIPS")
+	if root == "" {
+		t.Skip("requires earned solo and trio fitting slips at Beryl")
+	}
+	dir := trialBandDir(t)
+	for side, team := range []string{"solo", "trio"} {
+		t.Run(team, func(t *testing.T) {
+			p := wireCrewPilot(t, dir, filepath.Join(root, team+"-beryl-slip.json"), side)
+			q := p.f.secondToll.coal.Yard.Jobs[3].Quest
+			q.NPC = p.f.secondToll.coal.Sounding.Jobs[0].Quest.NPC
+			p.visit(q.NPC)
+			p.turnInFitting(q, 0)
+			p.equipRoadFitting(q)
+			pilotLeaf(p, dir, false, leafWhistle)
+			p.continuous = false
+			trialCheckpoint(p, dir)
+			p.continuous = true
+			pilotKilnChoir(p, dir, side+1, false)
+			if !p.f.done("coal_roof") || p.wipes != 0 {
+				p.fail("no roof after Windfall")
+			}
+		})
+	}
+}
+
+func TestWindfallReturn(t *testing.T) {
+	dir := trialBandDir(t)
+	for _, mode := range []string{"quiet", "fight", "legacy"} {
+		t.Run(mode, func(t *testing.T) {
+			p := choirPilot(t, dir, false)
+			c, f := p.campaign, p.f
+			j := f.secondToll.coal.Sounding.Jobs[3]
+			delete(f.Marks, "done:"+sowFinish)
+			for _, job := range f.secondToll.coal.Sounding.Jobs {
+				f.questItem("done:"+job.Quest.After, 1)
+			}
+			f.questItem("accepted:"+sowFinish, 1)
+			f.questItem(sowRoute, 1)
+			f.questItem(leafCalled, 1)
+			f.questItem(leafBlank, leafWhistle)
+			f.prepareSow()
+			f.questItem(j.Quest.Event, 2)
+			f.warpInFormation(f.place(j.Steps[2].Site).point)
+			c.tick("")
+			if mode == "legacy" {
+				f.questItem(j.Quest.Event, 1)
+				trialCheckpoint(p, dir)
+				coalGuide(p, j.Quest, sowDoor, true)
+			} else {
+				pierChoice(c, j.Steps[2].Site, ":2:0")
+				trialCheckpoint(p, dir)
+				s := c.f.sowStep(&j, 3)
+				coalGuide(p, j.Quest, j.Steps[1].Site, true)
+				c.f.emberSowReply(sowDoor, "3:0")
+				pierChoice(c, s.Site, fmt.Sprintf(":3:%d", 1-s.Correct))
+				if c.f.progress(j.Quest) != 3 || c.f.Marks["retry:"+s.Site] == 0 {
+					c.fail("wrong pipe did not retry")
+				}
+				pierChoice(c, s.Site, ":3:2")
+				trialCheckpoint(p, dir)
+				if c.f.Marks[graftPack] == 0 {
+					c.fail("lost Naisil")
+				}
+				c.input(fieldCommand{Go: true, point: c.f.place(sowDoor).point})
+				for range 180 {
+					if c.f.Marks[graftPack] == 0 {
+						break
+					}
+					c.tick("")
+				}
+				if c.f.Marks[graftPack] != 0 || c.f.Marks[pigletWire] != pigletTrapped {
+					c.fail("lost retreat")
+				}
+				trialCheckpoint(p, dir)
+				pilotWindfall(p, s, mode == "fight")
+				trialCheckpoint(p, dir)
+				coalGuide(p, j.Quest, sowDoor, true)
+			}
+			pierChoice(c, sowDoor, ":3:0")
+			if c.f.progress(j.Quest) != 4 || c.f.Marks[leafCalled] != 2 || c.f.foe(graftHound) == nil {
+				c.fail("lost hound")
+			}
+		})
+	}
+}
+
 func TestEarnedCopperLeaf(t *testing.T) {
 	root := os.Getenv("KITHLANDS_RESERVE_DIR")
 	if root == "" {

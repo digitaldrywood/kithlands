@@ -56,6 +56,15 @@ func (d *cartDiversion) check(f *fieldSession) error {
 	return nil
 }
 
+func (f *fieldSession) signalSeconds() int {
+	d := &f.secondToll.coal
+	seconds := d.Choir.Trolley.Signal.Seconds
+	if f.Marks[pigletWire] == pigletCoil {
+		seconds += d.Sounding.Leaf.Snare.Seconds
+	}
+	return seconds
+}
+
 func (f *fieldSession) signalStep(s riverStep) riverStep {
 	d := &f.secondToll.coal.Choir.Trolley.Signal
 	k := f.shoalIndex(choirRoof)
@@ -65,7 +74,7 @@ func (f *fieldSession) signalStep(s riverStep) riverStep {
 	case cartRing:
 		s.Site = []string{hoodEast, hoodWest}[k]
 		s.Task = d.Task[k]
-		s.Line = fmt.Sprintf(d.Back, d.Seconds)
+		s.Line = fmt.Sprintf(d.Back, f.signalSeconds())
 		s.Choices = []string{d.Ring}
 	case cartQuiet:
 		s.Task = fmt.Sprintf(d.Return, max(0, int(math.Ceil((float64(f.Marks[cartUntil])-f.Elapsed*1000)/1000))))
@@ -87,7 +96,10 @@ func (f *fieldSession) signalStep(s riverStep) riverStep {
 			pitch = d.Ferra.Pitch
 			s.Choices = append(s.Choices, d.Ferra.Choice[k])
 		}
-		s.Line = fmt.Sprintf(pitch, d.Seconds)
+		s.Line = fmt.Sprintf(pitch, f.signalSeconds())
+		if f.Marks[pigletWire] == pigletCoil {
+			s.Line += " " + f.secondToll.coal.Sounding.Leaf.Snare.Brace
+		}
 		if f.wideShoe() {
 			s.Line += " " + d.Direct
 		} else {
@@ -98,7 +110,6 @@ func (f *fieldSession) signalStep(s riverStep) riverStep {
 }
 
 func (f *fieldSession) signalReply(verb string) {
-	d := &f.secondToll.coal.Choir.Trolley.Signal
 	switch f.Marks[cartSignal] {
 	case cartChoose, cartRetry:
 		switch verb {
@@ -125,7 +136,7 @@ func (f *fieldSession) signalReply(verb string) {
 			return
 		}
 		f.Marks[cartSignal] = cartQuiet
-		f.Marks[cartUntil] = int(math.Ceil(f.Elapsed*1000)) + 1000*d.Seconds
+		f.Marks[cartUntil] = int(math.Ceil(f.Elapsed*1000)) + 1000*f.signalSeconds()
 	default:
 		return
 	}
