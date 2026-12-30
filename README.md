@@ -686,6 +686,8 @@ In the private level 20 trial, learn Journeyman First Aid, bring Ollie back to R
 
 The regular campaign stops at level 15. To continue on Mac, close the regular game. From the checkout with your signed app, run `./scripts/trial20-mac.command --copy "/absolute/path/to/save.json"` once. The launcher checks the original save and opens a separate roster under `client/tmp/level20`. Keep the printed resume command. Repeating `--copy` starts another copy from the original. To start fresh instead, [create a new Mac roster](#play-the-private-campaign-on-mac).
 
+At either Mint cage after Back pay, choose **Compare roads** and then [Buy food and water](docs/proofs/expedition-mint-store-onl9sjdV/orders.webp). Four rations cost 6 gold and two bottles cost 3 gold. Choose **Compare roads** again to send a spare ration ahead to the crane. Keep enough to eat between fights.
+
 After Back pay, open the journal with J. In A bill for the dead, choose Tidemarks for the Lightship or Coal Orchard for the roof rescue. Pin your choice. From the Mint, take the Cage to the Sound, then transfer at Saffron Quay. Bring food and water. At the end, ask the boat or wagon to show the way home.
 
 On a small screen, select a bandage and press Tab to move between eligible companions. Check the highlighted name, then press Enter to [start treatment](docs/proofs/expedition-crossroads-McnKIqSF/keyboard.webp).

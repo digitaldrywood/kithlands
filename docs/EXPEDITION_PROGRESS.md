@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Buy provisions before leaving the Mint · #354
+
+After Back pay, either end of the Mint cage sells the court larder’s food and water from Compare roads. The shop uses the same prices and licensed portions. [Rowan’s purchases](proofs/expedition-mint-store-onl9sjdV/orders.webp) in a headless browser raised rations from five to nine and water from one to three. Gold fell from 731 to 722. TestMintBoard checked insufficient funds, replaying the previous order and buying off the stock page. TestEarnedMintBoard checked both ends of the cage with solo and trio saves. The initial trio fixture was already expanded. The rerun used the original public-rules save.
+
 ## December 30 · Returning to the first Orchard paycheck · #354
 
 TestLegacyMintDeparture exercised an empty purse. TestEarnedLegacyMintDeparture opened a generated level 15 company through the trial preview handler and played through the cage, a pinned destination, reload, the ash wagon and the first paid Orchard job in 127.4 simulated seconds. The Swallow’s Tail paid 17 gold and 176 XP. Reopening showed 5,793 earned XP, including the same 597 held. Both source and reserve remained byte-identical. The converter correctly rejected an already expanded trial used as the first test input.

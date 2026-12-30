@@ -53,6 +53,30 @@ func TestMintBoard(t *testing.T) {
 		f.setCount(f.secondToll.shoals.Canvas.Item, 0)
 		f.Gold = 2
 		initial := f.tollCard()
+		open("compare")
+		b := f.provisionBundles(mintReturn)[0]
+		if open("compare:stock").Quest != d.Board.Stock {
+			t.Fatal("missing supplies")
+		}
+		open(b.action(f.Gold))
+		if f.Gold != 2 || f.count(b.Item) != 0 {
+			t.Fatal("unpaid provisions")
+		}
+		f.Gold = b.Price * 2
+		buy := b.action(f.Gold)
+		open(buy)
+		open(buy)
+		if f.Gold != b.Price || f.count(b.Item) != b.Count {
+			t.Fatal("duplicate charge", f.Gold, f.count(b.Item))
+		}
+		open("compare")
+		f.mintReply(mintReturn, b.action(f.Gold))
+		if f.Gold != b.Price {
+			t.Fatal("purchased outside shop")
+		}
+		f.detourHost = mintReturn
+		f.Gold = 2
+		f.setCount(b.Item, 0)
 		c := open("compare")
 		if !strings.Contains(c.Question, "2g") || !strings.Contains(c.Clue, fmt.Sprint(d.Order.Price)) {
 			t.Fatal("missing budget", c)

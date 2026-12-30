@@ -14,6 +14,7 @@ const (
 )
 
 type mintBoard struct {
+	Stock, PackNote, StockReady                                 string
 	Parcel, Letter, Empty                                       string
 	Ship, Sent, Use                                             [2]string
 	Ask, Title, Cage, Back, Choice, Pack, Order, Recut, Missing string
@@ -24,7 +25,7 @@ type mintBoard struct {
 }
 
 func (d mintBoard) check() error {
-	if slices.Contains(d.Ship[:], "") || slices.Contains(d.Sent[:], "") || slices.Contains(d.Use[:], "") || slices.Contains([]string{d.Parcel, d.Letter, d.Empty, d.Ask, d.Title, d.Cage, d.Back, d.Choice, d.Missing, d.Coast, d.Ash, d.Harbour, d.Cart, d.TrackCoast, d.TrackAsh, d.TrackingCoast, d.TrackingAsh, d.Yard, d.Reef, d.Kiln}, "") || slices.Contains(d.Guard[:], "") || slices.Contains(d.Grate[:], "") || strings.Count(d.Pack, "%d") != 3 || strings.Count(d.Pack, "%s") != 2 || strings.Count(d.Order, "%d") != 1 || strings.Count(d.Order, "%s") != 1 || strings.Count(d.Recut, "%d") != 1 || strings.Count(d.Learned, "%s") != 1 {
+	if slices.Contains(d.Ship[:], "") || slices.Contains(d.Sent[:], "") || slices.Contains(d.Use[:], "") || slices.Contains([]string{d.Stock, d.PackNote, d.StockReady, d.Parcel, d.Letter, d.Empty, d.Ask, d.Title, d.Cage, d.Back, d.Choice, d.Missing, d.Coast, d.Ash, d.Harbour, d.Cart, d.TrackCoast, d.TrackAsh, d.TrackingCoast, d.TrackingAsh, d.Yard, d.Reef, d.Kiln}, "") || slices.Contains(d.Guard[:], "") || slices.Contains(d.Grate[:], "") || strings.Count(d.Pack, "%d") != 3 || strings.Count(d.Pack, "%s") != 2 || strings.Count(d.Order, "%d") != 1 || strings.Count(d.Order, "%s") != 1 || strings.Count(d.Recut, "%d") != 1 || strings.Count(d.Learned, "%s") != 1 {
 		return fmt.Errorf("invalid Mint route notices")
 	}
 	return nil
@@ -44,6 +45,14 @@ func (f *fieldSession) mintRoadCard(c *councilCard, add func(string, string)) *c
 	bait := f.secondToll.shoals.Canvas.Item
 	c.Quest = d.Title
 	switch d.page {
+	case "compare:stock":
+		c.Quest, c.Question, c.Clue = d.Stock, fmt.Sprintf("%d gold", f.Gold), d.StockReady
+		if f.Marks[mintParcel] == 0 {
+			c.Clue = d.PackNote
+		}
+		f.addProvisionBundles(f.detourHost, c, add)
+		add("compare", d.Ask)
+		return c
 	case "compare:parcel":
 		c.Question, c.Clue = d.Parcel, d.Letter
 		switch delivery := f.Marks[mintParcel]; delivery {
@@ -109,6 +118,7 @@ func (f *fieldSession) mintRoadCard(c *councilCard, add func(string, string)) *c
 		if f.Marks[mintParcel] != spentParcel {
 			add("compare:parcel", d.Parcel)
 		}
+		add("compare:stock", d.Stock)
 	}
 	add("compare:back", d.Back)
 	return c

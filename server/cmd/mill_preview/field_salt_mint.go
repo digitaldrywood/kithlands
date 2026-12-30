@@ -821,6 +821,19 @@ func (f *fieldSession) mintReply(site, verb string) {
 		return
 	}
 	if f.canCompareRoads(site) {
+		if strings.HasPrefix(verb, "buy:") {
+			if d.Board.page != "compare:stock" || f.inBattle() || f.departed() || !f.near(f.place(site)) {
+				return
+			}
+			for _, b := range f.provisionBundles(site) {
+				if verb == b.action(f.Gold) {
+					f.buyProvisions(site, verb)
+					break
+				}
+			}
+			f.detourHost = site
+			return
+		}
 		switch verb {
 		case "send:crane", "send:grate":
 			if d.Board.page != "compare:parcel" || f.Marks[mintParcel] != 0 || !f.near(f.place(site)) || f.inBattle() || f.departed() {
@@ -844,7 +857,7 @@ func (f *fieldSession) mintReply(site, verb string) {
 			d.Board.page = ""
 			f.detourHost = site
 			return
-		case "compare", "compare:parcel", "compare:coast", "compare:ash", "compare:back":
+		case "compare", "compare:stock", "compare:parcel", "compare:coast", "compare:ash", "compare:back":
 			d.Board.page = verb
 			if verb == "compare:back" {
 				d.Board.page = ""
