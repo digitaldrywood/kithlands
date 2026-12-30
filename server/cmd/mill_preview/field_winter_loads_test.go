@@ -211,6 +211,9 @@ func pilotWinterDeparture(c *campaign, mode string, stopAtReeds bool, rules stri
 		p.refit()
 		p.route("market", "buy:potion", "buy:potion")
 	}
+	if c.fullStories && os.Getenv("KITHLANDS_APPRENTICE_ROUTE") != "" {
+		pilotAcross(c, true, mode != "solo", func(string) {})
+	}
 	reed := os.Getenv("KITHLANDS_REED") == "1"
 	if reed && mode != "solo" {
 		p.route("camp", "trade:learn:Weaving", "market", "buy:flax")
@@ -226,6 +229,9 @@ func pilotWinterDeparture(c *campaign, mode string, stopAtReeds bool, rules stri
 	pilotTern(c, ternWest, false)
 	if c.fullStories {
 		pilotValeLine(c, mode, func(string) {})
+		if os.Getenv("KITHLANDS_APPRENTICE_ROUTE") != "" {
+			pilotDoor(c, mode != "solo", func(string) {})
+		}
 	}
 	if os.Getenv("KITHLANDS_COAT") == "1" {
 		playBellCoat(c, tank, func(string) {})

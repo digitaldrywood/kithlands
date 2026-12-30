@@ -66,8 +66,16 @@ func pilotFirstWatch(c *campaign) {
 	t.Logf("control %.1fs ration=%d water=%d", f.Elapsed, f.count("ration"), f.count("water"))
 	pilotBakery(c)
 	t.Logf("bakery %.1fs level=%d xp=%d", f.Elapsed, c.v.Level, f.Progress.XP)
-	p := pilgrimage{campaign: c}
-	p.recruit("alden")
+	if choice := os.Getenv("KITHLANDS_APPRENTICE_ROUTE"); choice == "bell" || choice == "reed" {
+		j := 0
+		if choice == "reed" {
+			j = 1
+		}
+		pilotRescuePupil(c, f.story("alden"), j)
+	} else {
+		p := pilgrimage{campaign: c}
+		p.recruit("alden")
+	}
 	t.Logf("first watch %.1fs level=%d xp=%d gold=%d kills=%d", f.Elapsed, c.v.Level, f.Progress.XP, f.Gold, c.kills)
 	c.visit("camp")
 	c.turn("story:visit:alden")

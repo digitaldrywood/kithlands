@@ -75,6 +75,9 @@ func TestFreshTwenty(t *testing.T) {
 			t.Logf("After Mint %s %s stops=%d meals=%d drinks=%d aid=%d downs=%d wipes=%d", road, name, b.rests-before.rests, b.food-before.food, b.water-before.water, b.aid-before.aid, p.downs, p.wipes)
 			p.continuous = false
 			p.checkpoint("Fresh " + road + " return")
+			if c.fullStories && os.Getenv("KITHLANDS_APPRENTICE_ROUTE") != "" && (!p.f.done(acrossID) || !p.f.done(doorQuest)) {
+				p.fail("missing apprentice or rescue on return")
+			}
 			if c.fullStories && (!p.f.done(lineQuest) || !p.f.done(stitchQuest) || !p.f.knowsPattern(p.f.secondToll.works.rescue.Recipe) || !orchard && !p.f.done(flagQuest)) {
 				p.fail("lost rescue or quarantine progress on return")
 			}

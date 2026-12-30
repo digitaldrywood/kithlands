@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Apprentice roads from a blank roster · #346
+
+[Four uninterrupted runs](proofs/expedition-apprentice-road-bm4yh3ve/journeys.csv) reached 20 and reloaded with both Vale rescues, the pump smith and Isca. Lightship took the bell and Orchard took reeds. Solo and trio covered 454 encounters in 5.85 combined simulated hours with zero downs. The lowest health on each run was 14–37%. TestFreshTwenty ran on the eff6d0807 road content before the new class actions. No human hours were measured.
+
 ## December 29 · Thirteen starting trade routes · #355
 
 [Blacksmithing](proofs/expedition-ore-guide-w0HB9oIs/ore-guide.webp) and [Cooking](proofs/expedition-first-cook-YcvJILxr/first-cook.webp) opened the intended recipes in the 1280×720 browser. The Mining instructions now fit above the action. Fresh first work tested two paths from camp. Alden could either mine and forge or gather fallen timber and cook caught trout, keeping all 10 gold. Thirteen top-level tests passed including first work, workshops across nine origins, the original pupil routes, recipes, pump orders and road validation. Data checks, balance simulation, browser reload and Mac reload passed.

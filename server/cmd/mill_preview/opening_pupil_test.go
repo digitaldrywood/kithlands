@@ -25,97 +25,8 @@ func TestPupilJourneys(t *testing.T) {
 				if toTern {
 					pilotBakery(c)
 				}
-				key := "pupil:" + d.ID + ":"
 				k := d.Opening.Kit
-				save := func(label string) {
-					if dir := os.Getenv("KITHLANDS_PUPIL_SAVES"); dir != "" {
-						path := filepath.Join(dir, fmt.Sprintf("%s-%d-%s.json", d.ID, j, label))
-						if _, err := os.Lstat(path); !os.IsNotExist(err) {
-							t.Fatal(path)
-						}
-						if err := f.save(path); err != nil {
-							t.Fatal(err)
-						}
-					}
-				}
-				choose := func(id string) {
-					t.Helper()
-					if c.v.Council == nil || !slices.ContainsFunc(c.v.Council.Replies, func(a answer) bool { return a.ID == id }) {
-						t.Fatalf("missing %s at %v in %+v (%s)", id, f.anchor(), c.v.Council, c.v.Message)
-					}
-					c.tick("reply:" + id)
-				}
-				c.visit(d.stepID(0))
-				choose("kit:" + d.ID)
-				c.visit(d.stepID(-2))
-				choose(fmt.Sprintf("fitkit:%s:1:%d", d.ID, j))
-				c.visit(d.stepID(0))
-				choose(fmt.Sprintf("fitkit:%s:%d:%d", d.ID, openingSlow+j, tool.Correct))
-				for range 600 {
-					if v := c.v.Council; v != nil && len(v.Replies) > 0 && v.Replies[0].ID == "homecoming:"+d.ID {
-						break
-					}
-					switch {
-					case c.v.Combat:
-						c.fight()
-					case f.pending != "" || c.v.Remaining > 0:
-						c.turn("")
-					case c.v.Trial != nil:
-						v := c.v.Trial
-						route := v.solution(v.Board)
-						if route == "" || v.Guided {
-							c.fail("no puzzle solution")
-						}
-						c.turn(v.Serial + route[:1])
-					default:
-						c.turn(c.storyCommand())
-					}
-				}
-				save("offer")
-				if chapterReply(d.ID, c.v.Council) != "reply:homecoming:"+d.ID {
-					c.fail("no direct return")
-				}
-				start, walk, xp, gold := f.Elapsed, c.walked, f.Progress.XP, f.Gold
-				choose(key + "begin")
-				c.visit(d.stepID(-2))
-				choose(key + "1:0")
-				c.visit(d.stepID(2))
-				save("rescue")
-				correct := (k.Pupil.First + j) % 2
-				choose(fmt.Sprintf("%s2:%d", key, 1-correct))
-				if f.pupilStep(d.ID) != pupilFind {
-					c.fail("unsafe signal skipped rescue")
-				}
-				choose(fmt.Sprintf("%s2:%d", key, correct))
-				save("cross")
-				for _, n := range []int{pupilSignal, pupilCross} {
-					if c.v.Story.Beacon == nil || f.pupilStep(d.ID) != n {
-						c.fail("missing route")
-					}
-					target := c.v.Story.Beacon.point
-					c.input(fieldCommand{Go: true, point: target})
-					for count := 0; count < 120 && f.pupilStep(d.ID) == n; count++ {
-						c.tick("")
-					}
-					if f.pupilStep(d.ID) != n+1 {
-						c.fail(fmt.Sprintf("missed %v from %v via %v host %s", target, f.anchor(), f.groundRoute(target), f.hostAt(target).ID))
-					}
-				}
-				c.visit(d.stepID(0))
-				choose(fmt.Sprintf("%s5:%d", key, tool.Correct))
-				c.visit(d.stepID(-2))
-				save("report")
-				choose(key + "6:0")
-				c.visit(d.stepID(homecoming))
-				if f.Progress.XP != xp || f.Gold != gold || f.Marks[pupilKey(d.ID)] != pupilRescued+j || c.v.Council == nil || !strings.Contains(c.v.Council.Clue, k.Pupil.Finish) {
-					c.fail("missing homecoming")
-				}
-				if c.wipes > 0 || c.downs > 0 {
-					c.fail("defeat during opening")
-				}
-				t.Logf("%s %s %.1fs +%.1fs +%.1fm %d wins", d.ID, tool.Name, f.Elapsed, f.Elapsed-start, c.walked-walk, f.Progress.Wins)
-				choose("homecoming:" + d.ID)
-				save("home")
+				save := pilotRescuePupil(c, d, j)
 				f = reloadOrders(t, f)
 				for _, id := range []string{cableRat, cableKnife, bellWest, bellEast} {
 					i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == id })
@@ -239,4 +150,101 @@ func TestPupilCrossingOffRamp(t *testing.T) {
 	if f.preparedTool(cableKnife) != 0 || !f.completedOrigin(d.ID) {
 		t.Fatal("unearned copy")
 	}
+}
+
+func pilotRescuePupil(c *campaign, d storyDef, j int) func(string) {
+	f, t := c.f, c.t
+	tool := d.Opening.Kit.Tools[j]
+	key := "pupil:" + d.ID + ":"
+	k := d.Opening.Kit
+	save := func(label string) {
+		if dir := os.Getenv("KITHLANDS_PUPIL_SAVES"); dir != "" {
+			path := filepath.Join(dir, fmt.Sprintf("%s-%d-%s.json", d.ID, j, label))
+			if _, err := os.Lstat(path); !os.IsNotExist(err) {
+				t.Fatal(path)
+			}
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	choose := func(id string) {
+		t.Helper()
+		if c.v.Council == nil || !slices.ContainsFunc(c.v.Council.Replies, func(a answer) bool { return a.ID == id }) {
+			t.Fatalf("missing %s at %v in %+v (%s)", id, f.anchor(), c.v.Council, c.v.Message)
+		}
+		c.tick("reply:" + id)
+	}
+	c.visit(d.stepID(0))
+	choose("kit:" + d.ID)
+	c.visit(d.stepID(-2))
+	choose(fmt.Sprintf("fitkit:%s:1:%d", d.ID, j))
+	c.visit(d.stepID(0))
+	choose(fmt.Sprintf("fitkit:%s:%d:%d", d.ID, openingSlow+j, tool.Correct))
+	for range 600 {
+		if v := c.v.Council; v != nil && len(v.Replies) > 0 && v.Replies[0].ID == "homecoming:"+d.ID {
+			break
+		}
+		switch {
+		case c.v.Combat:
+			c.fight()
+		case f.pending != "" || c.v.Remaining > 0:
+			c.turn("")
+		case c.v.Trial != nil:
+			v := c.v.Trial
+			route := v.solution(v.Board)
+			if route == "" || v.Guided {
+				c.fail("no puzzle solution")
+			}
+			c.turn(v.Serial + route[:1])
+		default:
+			c.turn(c.storyCommand())
+		}
+	}
+	save("offer")
+	if chapterReply(d.ID, c.v.Council) != "reply:homecoming:"+d.ID {
+		c.fail("no direct return")
+	}
+	start, walk, xp, gold := f.Elapsed, c.walked, f.Progress.XP, f.Gold
+	choose(key + "begin")
+	c.visit(d.stepID(-2))
+	choose(key + "1:0")
+	c.visit(d.stepID(2))
+	save("rescue")
+	correct := (k.Pupil.First + j) % 2
+	choose(fmt.Sprintf("%s2:%d", key, 1-correct))
+	if f.pupilStep(d.ID) != pupilFind {
+		c.fail("unsafe signal skipped rescue")
+	}
+	choose(fmt.Sprintf("%s2:%d", key, correct))
+	save("cross")
+	for _, n := range []int{pupilSignal, pupilCross} {
+		if c.v.Story.Beacon == nil || f.pupilStep(d.ID) != n {
+			c.fail("missing route")
+		}
+		target := c.v.Story.Beacon.point
+		c.input(fieldCommand{Go: true, point: target})
+		for count := 0; count < 120 && f.pupilStep(d.ID) == n; count++ {
+			c.tick("")
+		}
+		if f.pupilStep(d.ID) != n+1 {
+			c.fail(fmt.Sprintf("missed %v from %v via %v host %s", target, f.anchor(), f.groundRoute(target), f.hostAt(target).ID))
+		}
+	}
+	c.visit(d.stepID(0))
+	choose(fmt.Sprintf("%s5:%d", key, tool.Correct))
+	c.visit(d.stepID(-2))
+	save("report")
+	choose(key + "6:0")
+	c.visit(d.stepID(homecoming))
+	if f.Progress.XP != xp || f.Gold != gold || f.Marks[pupilKey(d.ID)] != pupilRescued+j || c.v.Council == nil || !strings.Contains(c.v.Council.Clue, k.Pupil.Finish) {
+		c.fail("missing homecoming")
+	}
+	if c.wipes > 0 || c.downs > 0 {
+		c.fail("defeat during opening")
+	}
+	t.Logf("%s %s %.1fs +%.1fs +%.1fm %d wins", d.ID, tool.Name, f.Elapsed, f.Elapsed-start, c.walked-walk, f.Progress.Wins)
+	choose("homecoming:" + d.ID)
+	save("home")
+	return save
 }
