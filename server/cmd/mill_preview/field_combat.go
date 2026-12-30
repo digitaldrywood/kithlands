@@ -1614,6 +1614,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		caught, exposed, damage := 0, 0, 0
 		var drained float64
 		dodged, blocked := e.Marked, uint8(0)
+		towHero := e.TowHero
 		lessonGuard := e.LessonGuard
 		e.endWindup()
 		e.Status = "Attacking"
@@ -1853,6 +1854,8 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 		} else if native != nil {
 			f.finishNative(e, native, cast, caught, damage)
+		} else if e.ID == lightCaptain && echo && towHero != "" && cast == f.secondToll.shoals.Lightship.Winch.Strike {
+			f.finishWheelBrace(e, towHero, exposed)
 		} else if e.ID == lightCaptain && rebound && f.winchPull(e, cast, center, radius, exposed, false) {
 			return
 		} else if rebound && exposed > 0 {
@@ -2111,6 +2114,7 @@ func (f *fieldSession) stopCast(e *foeState) string {
 }
 
 func (e *foeState) endWindup() {
+	e.TowHero = ""
 	e.LessonGuard = ""
 	e.Aftershock = false
 	e.Marked = 0

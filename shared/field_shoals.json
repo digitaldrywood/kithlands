@@ -759,6 +759,7 @@
    "record":"Both watches stood down. Aster paid every hand on the dock."
   },
   "winch":{
+   "brace":{"radius":4,"task":"Vesk’s tow costs %d mana. Interrupt or hold the brass ring at the helm. Dodge as well to stagger Haul.","wave":"Dodge: %s.","warning":"Wheel or interrupt • %s risks %d mana.","hold":"Wheel braced. Hold the brass ring.","success":"Wheel braced! Haul stumbles.","saved":"Wheel braced. The line went slack.","lost":"Vesk’s tow • %s lost %d mana","interrupted":"Tow interrupted. Vesk lost his grip."},
    "offer":"Catch the chain on the wheel and step clear. Signal both watches to earn the Mint’s Keelmark. Kill the mastiff first, then the slinger at two-thirds. They shield Haul. Retreat resets the fight.",
    "task":"Bait Keel chain over the wheel and dodge. Defeat Haul.",
    "lead":"Hold the brass wheel at two thirds and one third health. When the ring lands, interrupt or have everyone dodge or guard to break Haul’s chain.",

@@ -1,0 +1,5 @@
+road,order,journey_sim_s,downs,auto_handbacks,rests,food,water,aid,potions_looted,route_fights,route_combat_sim_s,route_min_hp_pct,route_min_healer_mana,route_hit_damage,route_healer_mend_hp,route_healed_fights,optional_fights,optional_combat_sim_s,optional_min_hp_pct,optional_min_healer_mana,optional_hit_damage,optional_healer_mend_hp,optional_healed_fights
+islands,miss,1147.6,0,2,0,0,0,0,0,16,116.1,64,64.4,143,88,3,1,23.3,81,41.3,60,39,1
+islands,brace,1144.9,0,2,0,0,0,0,0,16,116.1,64,64.4,143,88,3,1,20.7,85,40.3,53,39,1
+islands,preset,1153.2,0,0,0,1,1,0,0,16,100.4,44,63.6,562,417,8,1,22.4,78,43.5,80,67,1
+islands,solo,1264.8,0,0,0,5,1,0,0,18,177.2,42,,504,,,0,0.0,,,0,,

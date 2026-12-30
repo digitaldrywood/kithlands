@@ -667,6 +667,7 @@ type foeState struct {
 	PostStruck  bool          `json:"post_struck,omitempty"`
 	RingHeard   bool          `json:"ring_heard,omitempty"`
 	TauntUntil  float64       `json:"taunt_until,omitempty"`
+	TowHero     string        `json:"tow_hero,omitempty"`
 	HelmCut     bool          `json:"helm_cut,omitempty"`
 	BraceSpent  bool          `json:"brace_spent,omitempty"`
 	Muster      string        `json:"muster,omitempty"`

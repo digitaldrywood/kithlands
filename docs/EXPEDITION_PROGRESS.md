@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · The tow at Haul’s wheel · #354
+
+[Two moments at the helm](proofs/expedition-helm-HAXpKC7Q/brace.webp) show the exposed companion and the protected wheel in paused browser replays. The [four scripted Lightship runs](proofs/expedition-helm-HAXpKC7Q/crew.csv) started from earned Mint saves. Missing both tows cost Rook 18 mana per hit. A clean brace on the first tow staggered Haul and ended the fight before a second tow. The preset trio also succeeded when a follower held the ring. The solo run bypassed the optional captain. TestTowBrace covers the solo and legacy casts. TestEarnedWheelBrace verified both outcomes after reload. All nine targeted tests, make validate-data and make balance-sim passed.
+
 ## December 30 · Party supplies on both roads · #354
 
 TestMatchedMintRoads on 22284ce08 used the same earned solo Alden and Alden, Rook and Mira trio for ten [control runs](proofs/expedition-packed-FpaYYw0p/control.csv) and ten [runs with breaks enabled](proofs/expedition-packed-FpaYYw0p/packed.csv). Across both sets the pilots fought 400 encounters in 7.95 simulated hours with no downs. The control disabled only the party pilot’s packed meal breaks. Solo retained recovery throughout. With KITHLANDS_MATCHED_RECOVERY=1, Lightship presets used one meal and one water, manual handoffs used neither. Both spent three waters on Orchard. Every party had a scripted leader. Timing changes which patrols join, so the damage difference alone cannot establish the benefit of eating.

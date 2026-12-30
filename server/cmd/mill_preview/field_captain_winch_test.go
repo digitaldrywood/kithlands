@@ -76,10 +76,14 @@ func TestCaptainWinch(t *testing.T) {
 	trialCheckpoint(p, dir)
 	f = c.f
 	i, e = f.liveFoe(lightCaptain)
-	if !f.frame(false).Enemies[i].PriorityWarning {
+	if !f.frame(false).Enemies[i].PriorityWarning || e.TowHero == "" {
 		t.Fatal("lost tow warning")
 	}
+	mana := f.Mana
 	f.stopCast(e)
+	if e.TowHero != "" || mana != f.Mana || f.Progress.Message != d.Winch.Brace.Interrupted {
+		t.Fatal("interrupted tow cost mana")
+	}
 	f.markCast(e, chain.Name, .1, chain.Radius, wheel)
 	f.stopCast(e)
 	if !e.HelmCut || e.Stun <= 0 {
@@ -240,16 +244,30 @@ func TestEarnedTowWarning(t *testing.T) {
 			t.Fatal("lost wave", a.Cast, a.ReboundTarget)
 		}
 		mask := 0
+		var names []string
 		for j, m := range v.Party {
 			struck := f.insideImpact(j, center, e.Radius)
 			if struck {
 				mask |= 1 << j
+				names = append(names, f.impactName(j))
 			}
-			if struck != (m.Impact > 0) || struck != strings.Contains(a.CastWarning, f.impactName(j)) {
+			if struck != (m.Impact > 0) || e.TowHero == "" && struck != strings.Contains(a.CastWarning, f.impactName(j)) {
 				t.Fatalf("slot %d hit=%t forecast=%v warning=%s", j, struck, m.Impact, a.CastWarning)
 			}
 		}
-		if mask != a.ImpactSlots || mask == 0 && d.Winch.Clear != a.CastWarning || a.ExposedSlots&^mask != 0 {
+		if target := f.towTarget(e.TowHero); target >= 0 {
+			forecast := fmt.Sprintf(d.Winch.Brace.Warning, f.impactName(target), d.Phases[1].Levy.Mana)
+			if f.wheelBraced() {
+				forecast = d.Winch.Brace.Hold
+			}
+			if len(names) > 0 {
+				forecast = fmt.Sprintf(d.Winch.Brace.Wave, strings.Join(names, ", ")) + " " + forecast
+			}
+			if a.CastWarning != forecast {
+				t.Fatal("wrong brace", forecast, a.CastWarning)
+			}
+		}
+		if mask != a.ImpactSlots || e.TowHero == "" && mask == 0 && d.Winch.Clear != a.CastWarning || a.ExposedSlots&^mask != 0 {
 			t.Fatal("wrong impact", mask, a.ImpactSlots, a.CastWarning)
 		}
 		return a
@@ -300,5 +318,124 @@ func TestEarnedTowWarning(t *testing.T) {
 	trialCheckpoint(p, dir)
 	if after := verify(); after.CastWarning != clear.CastWarning {
 		t.Fatal("lost all-clear")
+	}
+}
+
+func TestTowBrace(t *testing.T) {
+	f := marchingTrio(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[14] - f.Progress.XP)
+	p := &pilgrimage{campaign: &campaign{t: t, f: f, low: 100}, path: filepath.Join(t.TempDir(), "wheel.json")}
+	trialCheckpoint(p, trialBandDir(t))
+	f = p.f
+	f.awardXP(f.rules.Levels[19] - f.Progress.XP)
+	f.rest(&f.Progress)
+	f.questItem(lightActive, haulCrew)
+	f.revivePatrol(lightCaptain)
+	i, e := f.liveFoe(lightCaptain)
+	d := &f.secondToll.shoals.Lightship
+	wheel := f.place(f.secondToll.shoals.Jobs[16].Steps[1].Site).point
+	far := wheel.add(point{X: 6})
+	f.warpInFormation(far)
+	for _, mode := range []string{"miss", "brace", "legacy", "solo"} {
+		t.Run(mode, func(t *testing.T) {
+			f.Members = [3]point{far, far, far}
+			f.Members[healer] = wheel.add(point{X: 8})
+			if mode == "solo" {
+				f.Progress.Size = 1
+			}
+			e.Stun = 0
+			e.Chasing = true
+			e.Threat[tank] = 1
+			e.Hits = 2
+			if !f.winchPull(e, d.Phases[0].Name, wheel.add(point{X: -7}), d.Phases[0].Radius, 0, false) || !e.Aftershock {
+				t.Fatal("chain didn't miss")
+			}
+			if mode == "solo" && e.TowHero != "" {
+				t.Fatal("solo player hooked")
+			}
+			if mode != "solo" && e.TowHero != f.Lineup[healer] {
+				t.Fatal("wrong crew member", e.TowHero)
+			}
+			if mode == "legacy" {
+				e.TowHero = ""
+			}
+			clear := wheel.add(point{X: -6})
+			f.Members = [3]point{clear, clear, clear}
+			if mode == "brace" {
+				f.Members[striker] = wheel
+			}
+			before := f.Mana
+			e.Remaining = .1
+			f.advanceFoe(i, .1)
+			if mode == "miss" {
+				before[healer] -= float64(d.Phases[1].Levy.Mana)
+			}
+			if e.TowHero != "" || f.Mana != before || (e.Stun > 0) != (mode == "brace") {
+				t.Fatal(mode, e.TowHero, e.Stun, before, f.Mana)
+			}
+		})
+	}
+}
+
+func TestEarnedWheelBrace(t *testing.T) {
+	source := os.Getenv("KITHLANDS_WHEEL_TOW")
+	if source == "" {
+		t.Skip("requires the opening crew tow while the leader is at the Lightship helm")
+	}
+	dir := trialBandDir(t)
+	for _, mode := range []string{"brace", "miss"} {
+		t.Run(mode, func(t *testing.T) {
+			p := trialMintRoad(t, source, dir, 3)
+			c, f := p.campaign, p.f
+			e := f.foe(lightCaptain)
+			if e == nil || e.TowHero == "" || !f.wheelBraced() {
+				t.Fatal("need a marked party and a reachable wheel")
+			}
+			target := f.towTarget(e.TowHero)
+			if target < 0 || target == f.Leader {
+				t.Fatal("expected a companion on the line")
+			}
+			wheel := f.place(f.shoalStep(16, 1).Site).point
+			dest := wheel
+			if mode == "miss" {
+				out := f.anchor().sub(wheel)
+				if out == (point{}) {
+					out.X = 1
+				}
+				dest = wheel.add(out.mul(6 / out.dist(point{})))
+			}
+			before := f.Mana[target]
+			c.input(fieldCommand{Go: true, point: dest})
+			for k := 0; k < 40 && e.TowHero != ""; k++ {
+				c.tick("")
+			}
+			if e.TowHero != "" || c.wipes > 0 {
+				t.Fatal("tow did not resolve")
+			}
+			after := f.Mana[target]
+			t.Logf("At impact %s mana %.1f → %.1f, stagger %.2fs", f.Lineup[target], before, after, e.Stun)
+			if mode == "brace" {
+				if e.Stun <= 0 || after < before {
+					t.Fatal("wheel did not hold")
+				}
+				return
+			}
+			if e.Stun > 0 || after >= before {
+				t.Fatal("unbraced line had no cost")
+			}
+			for k := 0; k < 640 && c.v.Combat && c.wipes == 0; k++ {
+				c.haulTurn()
+			}
+			if c.v.Combat || c.wipes != 0 || e.HP > 0 {
+				t.Fatal("could not recover after a missed tow")
+			}
+			stock := f.count("water")
+			mp := f.Mana[target]
+			c.packedBreak(target, "water")
+			if f.Mana[target] <= mp || stock-f.count("water") != 1 || f.Leader != tank {
+				t.Fatal("could not drink and return to the leader")
+			}
+		})
 	}
 }

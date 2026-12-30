@@ -711,6 +711,9 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 	case 16:
 		if n == 0 {
 			s.Line = d.Lightship.Winch.Offer
+			if f.Progress.Size > 1 {
+				s.Task = fmt.Sprintf(d.Lightship.Winch.Brace.Task, d.Lightship.Phases[1].Levy.Mana)
+			}
 		} else if cue := f.watchHint(); cue != "" {
 			s.Line, s.Task = cue, cue
 		} else if f.Marks[lightActive] == haulCrew {
