@@ -457,6 +457,10 @@ func _stacked_party(scene: Dictionary, numbers: Node2D) -> void:
 	front.impact_lethal = false
 	front.impact_damage = 12
 	check(not Focus.exposure_marks(scene, area, [])[0].tip.is_finite(), "single routine hit grew an arrow")
+	hud.info.enemies = [{"impact_slots": 1, "remaining": .6, "priority_warning": true}]
+	check(not Focus.exposure_marks(scene, area, [])[0].tip.is_finite(), "ordinary priority warning grew an arrow")
+	hud.info.enemies[0].flank_exit = true
+	check(Focus.exposure_marks(scene, area, [])[0].tip.is_finite(), "flank lost its escape route")
 	hud.info.enemies = [{"impact_slots": 1, "remaining": .6, "opener_travel": .55}]
 	check(Focus.exposure_marks(scene, area, [])[0].tip.is_finite(), "charge lost its escape route")
 	hud.info.enemies[0].impact_slots = 2

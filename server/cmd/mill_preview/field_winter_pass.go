@@ -39,7 +39,7 @@ type freightRoute struct {
 	}
 	Fitting                                  freightFitting
 	Guardian, Danger, Retreat, Saved, Rebate string
-	FittingLead                              string
+	FittingLead, Flank, CloseGuard           string
 	Jobs                                     []riverJob
 	Stock                                    []freightStock
 }
@@ -60,7 +60,7 @@ func (f *fieldSession) initFreight(dir string) error {
 	if err = json.Unmarshal(b, d); err != nil {
 		return err
 	}
-	if len(d.Jobs) != 3 || len(d.Stock) != 2 || d.Danger == "" || d.Retreat == "" || d.Saved == "" || d.Rebate == "" || d.FittingLead == "" {
+	if len(d.Jobs) != 3 || len(d.Stock) != 2 || d.Danger == "" || d.Retreat == "" || d.Saved == "" || d.Rebate == "" || d.FittingLead == "" || d.Flank == "" || strings.Count(d.CloseGuard, "%") != 1 || !strings.Contains(d.CloseGuard, "%s") {
 		return fmt.Errorf("missing winter freight")
 	}
 	for i, id := range []string{passKit, passCart, passBill} {
@@ -284,6 +284,27 @@ func (f *fieldSession) freightBook(book []questDef) []questDef {
 		book = append(book, q)
 	}
 	return book
+}
+
+func (f *fieldSession) howlHint(e *foeState, m fieldMember) {
+	if e.ID != f.Target || f.attackReach(f.Leader) > 3 || e.Returning || e.HP <= 0 || e.Stun > 0 || m.HP <= 0 {
+		return
+	}
+	d := &f.secondToll.freight
+	if liveBlast(e) {
+		if exit := m.DodgeExit; exit != nil && e.ImpactSlots != 0 && e.dist(*exit) < f.anchor().dist(*exit) {
+			e.FlankExit = true
+			e.PriorityWarning = true
+			e.CastWarning = d.Flank
+		}
+		return
+	}
+	if e.Chasing && e.dist(f.anchor()) <= 5 && !f.guarded(f.Leader) {
+		guard := f.readinessAt(f.ability(f.tacticSkill("guard")), e, false)
+		if guard.Learned && guard.Owner == f.Leader && !guard.Locked && guard.Reason == "" && guard.Remaining == 0 {
+			e.DrillHint = fmt.Sprintf(d.CloseGuard, guard.Name)
+		}
+	}
 }
 
 func (f *fieldSession) freightJob(site string) (questDef, riverStep) {

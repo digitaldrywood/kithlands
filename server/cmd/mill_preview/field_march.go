@@ -591,6 +591,8 @@ bearings:
 			gap := first.dist(end)
 			if attackRange > 3 {
 				score += min(.8, .2*max(0, gap-attackRange))
+			} else if first.ID == f.secondToll.freight.Guardian && first.ID == f.Target && gap > attackRange-.1 {
+				score += min(.8, .25*(gap-attackRange+.1))
 			}
 		}
 		if score >= cost || f.hostAt(end).ID != "" {

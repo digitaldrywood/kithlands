@@ -1741,6 +1741,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 				}
 			}
 		}
+		if e.ID == f.secondToll.freight.Guardian && f.Progress.Size == 1 {
+			f.howlHint(&e, frame.Party[0])
+		}
 		if e.ID == sowBoss && liveBlast(&e) && !e.Aftershock {
 			f.sowWarning(&e)
 		}

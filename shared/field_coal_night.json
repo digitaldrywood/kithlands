@@ -31,7 +31,7 @@
  "brief":"Ride to the Choir threshold. Bring a spare iron ore, water and a ration. Fight at three stops on foot. Keep within 10 m of the car during each attack. Retreat resets the run.",
  "start":"Ride to the Choir threshold. Pack for three fights.",
  "load":"Bring the six home",
- "plan":"Only one crate fits. Wedges split two attacks. Eat between foes before lifting the gate. The aid kit restores %d%% health and mana to survivors twice, but you’ll face the whole pack. Your own supplies can lure a third foe away. No beds or rides on the way back.",
+ "plan":"Only one crate fits. Wedges split two attacks. Eat between foes before lifting the gate. The aid kit restores %d%% health and mana to survivors twice. It won’t split the pack. Your own supplies can lure a third foe away. No beds or rides on the way back.",
  "iron":"iron","charges":2,"percent":45,
  "wedge":"Forge two wedges · 1 spare iron ore",
  "short":"Bring one spare iron ore for wedges. The aid kit is free.",

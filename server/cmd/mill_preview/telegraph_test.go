@@ -846,3 +846,45 @@ func TestDodgeExitWhiteHowl(t *testing.T) {
 		t.Fatal("failed to retry the encounter", e.Phase, f.Target)
 	}
 }
+
+func TestWhiteHowlCloseRange(t *testing.T) {
+	for home, class := range map[string]string{"mira": "cleave", "vara": "frost"} {
+		t.Run(class, func(t *testing.T) {
+			f := freshFounderPilot(t, fieldShared, home, class).f
+			f.endSolo()
+			if f.Progress.Size != 1 || f.Lineup[0] != home {
+				t.Fatal("lost the solo founder", f.Lineup)
+			}
+			f.openSchool()
+			f.awardXP(f.rules.Levels[8] - f.Progress.XP)
+			f.rest(&f.Progress)
+			d := &f.secondToll.freight
+			i, e := f.liveFoe(d.Guardian)
+			at := f.currentPatrol(i).add(point{X: 1})
+			f.warp(at)
+			e.point = at.add(point{X: 1.5})
+			e.Chasing = true
+			f.Target = e.ID
+			hint := f.frame(false).Enemies[i].DrillHint
+			if (hint != "") != (class == "cleave") || f.attackReach(0) > 3 {
+				t.Fatal("incorrect guard advice", hint, f.attackReach(0), f.Company[0].Role)
+			}
+			f.Cooldowns["guard"] = 4
+			if f.frame(false).Enemies[i].DrillHint != "" {
+				t.Fatal("suggested unavailable guard")
+			}
+			phase := f.combatSpec(e.fieldEnemy).Phases[0]
+			f.markLevy(e, phase, 0)
+			v := f.frame(false)
+			tip := v.Party[0].DodgeExit
+			if tip == nil || at.dist(*tip) <= e.Radius || e.dist(*tip) > f.attackReach(0) || !v.Enemies[i].FlankExit || v.Enemies[i].CastWarning != d.Flank {
+				t.Fatal("missed a clear melee exit", tip, v.Enemies[i].CastWarning)
+			}
+			e.Remaining = combatStep
+			v = f.frame(false)
+			if v.Enemies[i].FlankExit || v.Party[0].DodgeExit != nil || v.Enemies[i].CastWarning != phase.Levy.Warning {
+				t.Fatal("unreachable flank")
+			}
+		})
+	}
+}

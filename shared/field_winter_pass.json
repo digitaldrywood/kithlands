@@ -62,6 +62,8 @@
     {"id":"toll_pier_pass_desk","kind":"toll","prop":"Planks","wild":true,"delta":true,"name":"Saltglass freight desk","x":0,"z":492}
   ],
   "guardian":"rime_boss",
+  "flank":"Dodge past the Howl to clear the ring or interrupt.",
+  "closeGuard":"%s before the bite",
   "retreat":"Leave the bundle",
   "danger":"The White Howl circles the Blue Stair. Defeat it before you cut the bundle loose.",
   "saved":"Moll kept the packet boat’s accounts in her coat. Her note names Ett’s kit, rolled in red oilcloth, beside the Blue Stair.",

@@ -737,7 +737,7 @@ static func _needs_escape(info: Dictionary, age: float) -> bool:
 	for enemy in info.get("enemies", []):
 		if enemy.get("remaining", 0.) <= age or not (int(enemy.get("impact_slots", 0)) & slot):
 			continue
-		if exposed or enemy.get("opener_travel", 0.) > 0.:
+		if exposed or enemy.get("opener_travel", 0.) > 0. or enemy.get("flank_exit", false):
 			return true
 		exposed = true
 	return false

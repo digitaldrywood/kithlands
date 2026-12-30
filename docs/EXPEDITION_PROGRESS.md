@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · White Howl · #354
+
+[The melee warning](proofs/expedition-crossing-ggCk2PGw/howl.webp) calls out a dodge past the wolf when the exit is safe and names a ready guard between rings. In earned solo replays, following the cues took Mira’s minimum health from 4% to 39% and Vara’s from 1% to 46%. Both used a potion. Basic attacks alone still lost within nine seconds. TestWhiteHowlCloseRange, TestDodgeExitWhiteHowl and the headless reticle test passed. The night car also explains why taking the aid kit leaves the pack together.
+
 ## December 30 · A roof in Rook’s village · #354
 
 After the Orchard roof, help Hegg carry tiles around the copper hood and the iron plate. Follow the brass circles. [Sela’s choice](proofs/expedition-crossing-ggCk2PGw/beds-choice.webp) changes local work and goods on return. The first recovery check stalled on a Cinderling. TestEaveRoad, TestEarnedEaves and TestEaveRecovery passed on 716846520 after checking the actual interaction distance and resuming the walk after combat. The integrated Godot headless check verified both landmarks and marker removal. Browser review covered both departures and the choice. Combined regression checks are still running.
