@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Companion-only control · #354
+
+A companion-only run could still issue Daze and Bulwark from the leader during the Choir and ship encounters. TestCompanionRoadCounter now checks the difference between active and passive commands. TestCounterHint, TestLightship and TestIslandBunkStops passed. In a fixed-gear comparison both inactive trios wiped on the optional captain. The active configured trio won in 20.8 simulated seconds. This changes the measurement, not player controls.
+
 ## December 30 · Earned fittings audit · #355
 
 TestBandFittingRoutes passed the suggested route on both roads from the same earned trio. All eight companion upgrades stayed equipped through reload. Mira gained seven armor from the Tidemarks shoulders. Rook completed Ashwing in the Orchard, but the pilot wore that necklace for only 4.6 seconds before ending. Long-term value remains untested. The receipt check now includes the collection book bonus only when earned.

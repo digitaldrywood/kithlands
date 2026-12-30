@@ -507,6 +507,10 @@ func (c *campaign) catchBreath() {
 	}
 }
 
+func (c *campaign) companionCombat() bool {
+	return c.companionsOnly && c.v.Combat && len(c.v.Party) == cmp.Or(c.companionPartySize, 3)
+}
+
 func (c *campaign) fight() {
 	if c.roadAid != nil && c.roadAid.tryRally(c) {
 		return
@@ -517,7 +521,7 @@ func (c *campaign) fight() {
 	v := c.v
 	// Keep input cadence and auto-attacks, but leave special abilities to
 	// companions once the full party is together.
-	basicsOnly := c.soloBasics || (c.companionsOnly && v.Combat && len(v.Party) == cmp.Or(c.companionPartySize, 3))
+	basicsOnly := c.soloBasics || c.companionCombat()
 	if c.dodgeWarnings && !basicsOnly && len(v.Party) == 1 {
 		defer c.catchBreath()
 		if v.Party[0].Impact <= 0 && slices.ContainsFunc(v.Enemies, func(e fieldEnemy) bool {

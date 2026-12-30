@@ -234,7 +234,7 @@ func pilotChoirKeeper(p *pilgrimage, site string) {
 		if k > 20 && !c.v.Combat && len(c.f.path) == 0 {
 			c.fail("lost Orr")
 		}
-		if c.f.rescuing(e) && liveBlast(e) {
+		if !c.companionCombat() && c.f.rescuing(e) && liveBlast(e) {
 			if e.CrewBeat == 0 && e.Cast == d.Phases[0].Name && e.Remaining > 1.5 {
 				c.tick("interrupt")
 			} else if exit := c.v.Party[c.f.Leader].DodgeExit; exit != nil {

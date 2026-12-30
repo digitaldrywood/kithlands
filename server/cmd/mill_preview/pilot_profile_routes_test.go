@@ -24,6 +24,14 @@ func (r *roadRoles) observe(c *campaign, cmd fieldCommand, v fieldFrame) {
 	if !v.Combat && !c.v.Combat {
 		return
 	}
+	if c.companionCombat() {
+		if cmd.Action != "" && slices.ContainsFunc(c.v.Skills, func(skill fieldSkill) bool { return skill.ID == cmd.Action }) {
+			c.fail("manual skill in companion combat: " + cmd.Action)
+		}
+		if exit := c.v.Party[c.f.Leader].DodgeExit; cmd.Go && exit != nil && cmd.point == *exit {
+			c.fail("manual dodge in companion combat")
+		}
+	}
 	if (cmd.Action == "spark" || cmd.Action == "mend") && (c.handoffs == nil || c.f.Leader == tank) {
 		owned := c.f.Progress.Size == 1 && slices.ContainsFunc(c.v.Skills, func(skill fieldSkill) bool {
 			return skill.ID == cmd.Action && skill.Owner == c.f.Leader
@@ -139,6 +147,21 @@ func (p *pilgrimage) logRoadKit(at string) {
 		}
 		_, plan := f.plan(i)
 		p.t.Logf("ROLES %s %s %s level=%d hp=%d max=%d plan=%s gear=%v", at, id, f.hero(id).ClassID, f.heroLevel(id), f.Progress.HP[i], f.member(f.Progress, i).MaxHP, plan.Label, gear)
+	}
+}
+
+func TestCompanionRoadCounter(t *testing.T) {
+	for _, passive := range []bool{true, false} {
+		f, e := profileParty(t)
+		f.markCast(e, "Sweep", 1.5, 3, e.point)
+		c := &campaign{t: t, f: f, v: f.frame(false), low: 100, companionsOnly: passive}
+		if !c.v.Combat || !slices.ContainsFunc(c.v.Skills, func(s fieldSkill) bool { return s.Counter && s.ID == "interrupt" }) {
+			t.Fatal("expected a visible Daze counter")
+		}
+		c.haulTurn()
+		if passive && (c.actions != 0 || c.counters != 0) || !passive && c.counters != 1 {
+			t.Fatalf("passive=%t actions=%d counters=%d", passive, c.actions, c.counters)
+		}
 	}
 }
 

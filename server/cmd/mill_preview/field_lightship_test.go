@@ -307,6 +307,10 @@ func pilotCaptain(p *pilgrimage, site string) {
 }
 
 func (c *campaign) haulTurn() {
+	if c.companionCombat() {
+		c.fight()
+		return
+	}
 	for _, skill := range c.v.Skills {
 		if skill.Counter && (skill.ID == "interrupt" || c.v.Party[c.f.Leader].DodgeExit == nil) {
 			c.turn(skill.ID)
