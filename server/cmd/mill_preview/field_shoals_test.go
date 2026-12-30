@@ -217,6 +217,45 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 				trialCheckpoint(p, dir)
 				press(1)
 				press(1)
+			case i == 5 && n == 0:
+				start := c.f.Elapsed
+				capture := func(site string) {
+					if dir := os.Getenv("KITHLANDS_BELL_CARDS"); dir != "" {
+						path := filepath.Join(dir, fmt.Sprintf("%d-%s.json", len(c.v.Party), site))
+						if err := c.f.writeSave(path, os.Link); err != nil {
+							c.t.Fatal(err)
+						}
+					}
+				}
+				if os.Getenv("KITHLANDS_BELL_CARDS") != "" {
+					c.visit(s.Site)
+					capture("signal")
+				}
+				price := c.f.secondToll.shoals.Echo.Price
+				coins := c.f.Gold
+				hired := side == 0 && coins >= price
+				if hired {
+					press(1)
+				} else {
+					press(0)
+				}
+				if hired && coins-c.f.Gold != price || !hired && c.f.Gold != coins {
+					c.fail("signal wages")
+				}
+				for index := range 3 {
+					s = c.f.shoalStep(i, n)
+					mintGuide(p, q.ID, s.Site, true)
+					c.visit(s.Site)
+					capture(fmt.Sprintf("stop%d", index))
+					if len(c.f.shoalStep(i, n).Choices) == 0 {
+						c.fail("silent post " + s.Site)
+					}
+					press(0)
+					if c.v.Party[0].HP*2 < c.v.Party[0].MaxHP {
+						p.islandBunk(c.f.shoalGrave(c.f.anchor()).ID)
+					}
+				}
+				c.t.Logf("Signal walk %.1fs paid=%t", c.f.Elapsed-start, hired)
 			case i == 5 && n == 1:
 				tone := int(c.f.Seed & 1)
 				if !p.continuous {

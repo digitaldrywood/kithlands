@@ -232,7 +232,7 @@ func (f *fieldSession) prepareTollLookout() {
 	f.prepareBounty()
 	for i := range f.Foes {
 		e := &f.Foes[i]
-		if f.undertowDormant(e.ID) {
+		if f.undertowDormant(e.ID) || strings.HasPrefix(e.ID, "echoquay_") && f.echoDormant(e.ID) {
 			e.HP, e.Chasing, e.Returning = 0, false, false
 		}
 		if e.ID != "toll_lookout" {

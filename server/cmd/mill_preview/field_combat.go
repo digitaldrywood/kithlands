@@ -899,7 +899,7 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	}
 	f.broodDrop(e.ID, &p)
 	f.mintDrop(e, &p)
-	if strings.HasPrefix(e.ID, "undertow_") {
+	if strings.HasPrefix(e.ID, "undertow_") || strings.HasPrefix(e.ID, "echoquay_") {
 		f.questItem("down:"+e.ID, 1)
 	}
 	f.lightshipDrop(e, &p)
@@ -1207,7 +1207,7 @@ func (f *fieldSession) encounterDormant(id string) bool {
 	if id == nettleBell {
 		return !f.nettleLoose()
 	}
-	return f.undertowDormant(id) || f.mintDormant(id) || f.lightshipDormant(id) || f.kiteDormant(id) || f.sowDormant(id) || f.collarDormant(id) || f.reedDormant(id) || f.roostDormant(id) || f.wellDormant(id)
+	return strings.HasPrefix(id, "echoquay_") && f.echoDormant(id) || f.undertowDormant(id) || f.mintDormant(id) || f.lightshipDormant(id) || f.kiteDormant(id) || f.sowDormant(id) || f.collarDormant(id) || f.reedDormant(id) || f.roostDormant(id) || f.wellDormant(id)
 }
 
 const musterRadius = 10

@@ -1,0 +1,101 @@
+package main
+
+import (
+	"fmt"
+	"slices"
+)
+
+const (
+	falseBell = "tidal:echo"
+	bellHand  = "tidal:watchman"
+)
+
+type bellStop struct {
+	Site, Task, Line, Action, Warning string
+	Enemies                           []string
+}
+
+type bellWalk struct {
+	Stops                       []bellStop
+	Price                       int
+	Hire, Short, Covered, Alone string
+}
+
+func (f *fieldSession) checkBellWalk() error {
+	d := &f.secondToll.shoals.Echo
+	if len(d.Stops) != 3 || d.Price <= 0 || slices.Contains([]string{d.Hire, d.Short, d.Covered, d.Alone}, "") {
+		return fmt.Errorf("incomplete bell crossing")
+	}
+	seen := map[string]bool{}
+	for i, s := range d.Stops {
+		site := f.place(s.Site)
+		if site.Kind != "toll" || f.shoalIsland(site.point) != 2 || slices.Contains([]string{s.Line, s.Task, s.Action, s.Warning}, "") || len(s.Enemies) != 1+i/2 {
+			return fmt.Errorf("bad signal post %s", s.Site)
+		}
+		for _, id := range s.Enemies {
+			if seen[id] || id == "" || len(f.rules.Levels) >= 16 && !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == id && p.Level == 16 && p.dist(site.point) < 6 }) {
+				return fmt.Errorf("bad signal guard %s", id)
+			}
+			seen[id] = true
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) bellStop() *bellStop {
+	d := &f.secondToll.shoals.Echo
+	n := f.Marks[falseBell]
+	if n < 1 || n > len(d.Stops) {
+		return nil
+	}
+	return &d.Stops[n-1]
+}
+
+func (f *fieldSession) echoDormant(id string) bool {
+	s := f.bellStop()
+	if s == nil || f.Marks["down:"+id] > 0 || f.Marks["accepted:shoal_call"] == 0 || f.done("shoal_call") {
+		return true
+	}
+	return !slices.Contains(f.signalGuards(s), id)
+}
+
+func (f *fieldSession) signalGuards(s *bellStop) []string {
+	if f.Marks[bellHand] > 0 && len(s.Enemies) > 1 {
+		return s.Enemies[:1]
+	}
+	return s.Enemies
+}
+
+func (f *fieldSession) bellInstruction(s *bellStop) riverStep {
+	step := riverStep{Site: s.Site, Task: s.Task, Line: s.Line, Choices: []string{s.Action}}
+	for _, id := range f.signalGuards(s) {
+		if f.Marks["down:"+id] == 0 {
+			step.Task = s.Warning
+			step.Line = s.Warning
+			step.Choices = nil
+			return step
+		}
+	}
+	return step
+}
+
+func (f *fieldSession) advanceBellWalk(k int) {
+	d := &f.secondToll.shoals.Echo
+	if f.Marks[falseBell] == 0 && k == 1 {
+		if f.Gold < d.Price {
+			f.Progress.Message = d.Short
+			return
+		}
+		f.Gold -= d.Price
+		f.questItem(bellHand, 1)
+	}
+	f.questItem(falseBell, 1)
+	if s := f.bellStop(); s != nil {
+		for _, id := range f.signalGuards(s) {
+			f.revivePatrol(id)
+		}
+	} else {
+		f.questItem(f.secondToll.shoals.Jobs[5].Quest.Event, 1)
+	}
+	f.Progress.Message = f.shoalStep(5, min(1, f.progress(f.secondToll.shoals.Jobs[5].Quest))).Task
+}

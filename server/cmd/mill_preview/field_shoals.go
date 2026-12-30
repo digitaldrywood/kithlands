@@ -65,6 +65,7 @@ type tidalShoals struct {
 	Unload  [2]unloadShift
 	Warrant [2]warrantPath
 	Litter  shoalLitterRun
+	Echo    bellWalk
 	rent    *shaleRent
 	bolts   *shoalBolts
 	bowl    *supperRun
@@ -312,6 +313,9 @@ func (f *fieldSession) checkShoals() error {
 	if err := f.checkDockPassage(); err != nil {
 		return err
 	}
+	if err := f.checkBellWalk(); err != nil {
+		return err
+	}
 	return f.checkLightship()
 }
 
@@ -530,9 +534,20 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 		}
 		call := d.Chimes[int(f.Seed&1)]
 		if n == 0 {
+			if post := f.bellStop(); post != nil {
+				return f.bellInstruction(post)
+			}
+			s.Choices = []string{s.Choices[0], fmt.Sprintf(d.Echo.Hire, d.Echo.Price)}
 			s.Line += " " + call
 		}
 		if n == 1 {
+			if f.Marks[falseBell] > 0 && f.Marks[shoalSignal] == 0 {
+				if f.Marks[bellHand] != 0 {
+					s.Line = d.Echo.Covered
+				} else {
+					s.Line = d.Echo.Alone
+				}
+			}
 			s.Line += " " + fmt.Sprintf(d.Signal, f.Marks[shoalSignal]+1, call)
 			if f.Marks["retry:"+s.Site] > 0 {
 				s.Retry = d.Miss
@@ -1240,6 +1255,12 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		delete(f.Marks, shoalClicks)
 	case i == 2 && n == 2:
 		f.Marks[shoalFreight] = k + 1
+	case i == 5 && n == 0:
+		if !f.near(f.place(site)) || f.inBattle() {
+			return
+		}
+		f.advanceBellWalk(k)
+		return
 	case i == 5 && n == 1:
 		f.dirty = true
 		beat := f.Marks[shoalSignal]
