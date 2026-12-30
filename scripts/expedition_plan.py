@@ -18,7 +18,7 @@ EXTRA_HOMELAND_BRIEFS = {
     "H08.11": ("fen_shoal", "fish", "side_shoal"),
     "H09.11": ("cloister_lifeline", "watch", "side_lifeline"),
 }
-REGIONAL_BRIEFS = {"Z01": 46, "Z02": 35, "Z03": 67, "Z04": 35, "Z05": 35, "Z06": 35, "Z07": 17}
+REGIONAL_BRIEFS = {"Z01": 46, "Z02": 35, "Z03": 68, "Z04": 36, "Z05": 35, "Z06": 35, "Z07": 17}
 TRIAL_REGIONS = {"Z05": "walking_wood", "Z06": "shelf", "Z07": "basin"}
 
 
@@ -115,12 +115,14 @@ def briefs():
         extras[job["quest"]["id"]] = job["quest"]
     extras["court_escort"] = data("salt_dive")["escort"]["quest"]
     extras["coal_slice"] = data("coal_slice")["order"]["quest"]
+    extras["coal_loom"] = data("coal_yard")["loom"]["quest"]
     extras["coal_graft"] = data("coal_sounding")["frame"]["quest"]
     extras["coal_canvas"] = data("coal_choir")["shelter"]["quest"]
     extras["coal_night"] = data("coal_night")["quest"]
     extras["coal_tread"] = data("coal_yard")["tread"]["quest"]
     extras["coal_names"] = data("coal_relief")["names"]
     extras["coal_cistern"] = data("coal_cistern")["cistern"]["quest"]
+    extras["shoal_seam"] = data("shoal_seam")["seam"]["quest"]
     extras["shoal_bolts"] = data("shoal_bolts")["bolts"]["quest"]
     extras["shoal_bowl"] = data("shoal_bowl")["bowl"]["quest"]
     extras["shoal_basket"] = data("drydock_fishing")["quest"]
@@ -193,6 +195,10 @@ def main():
     for prefix in args.prefix:
         require(any(key.startswith(prefix) for key in actual), f"Unknown prefix {prefix}")
     if args.check:
+        plan = (ROOT / "docs" / "EXPEDITION_LEVEL_60.md").read_text()
+        for segment, prefix in [("H01–H09", "H"), ("CL01–CL12", "CL"), ("TR01–TR13", "TR"), ("Z01–Z18", "Z"), ("Total", "")]:
+            count = sum(key.startswith(prefix) for key in actual)
+            require(re.search(rf"^\| {segment} \| [^|]+ \| {count} \| \d+ \|$", plan, re.M), f"Update {segment} brief count to {count}")
         print(f"Checked {len(items)} design briefs, class trees, origin pairings and trade coverage")
         return
     out = csv.writer(sys.stdout, lineterminator="\n")

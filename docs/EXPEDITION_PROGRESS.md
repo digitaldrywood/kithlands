@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Supply controls and the last flask · #354
+
+[Eight delayed-input runs](proofs/expedition-weaving-hHbku05k/delayed.csv) took 3.254 simulated hours. These are no-meal controls. With the existing supply helper enabled on ade5924d0, Mira drank three waters on preset Lightship and none on party-auto. The preset Orchard pilot spent the last spare flask and could no longer choose the damped striker. The other choices remained playable. Party-auto completed Orchard after two waters. Do not infer supply demand from the no-meal controls. The next comparison needs to preserve a planned flask. The assignment exporter now checks the 470 catalog entries against the plan table. This count describes briefs, not delivered journeys.
+
 ## December 30 · A cloth that remembers fire · #354
 
 Myra’s level 16 commission carries from the Yard through Beryl’s grate to Pell. In earned Orchard replays, a hired sleeve stopped 16 on the lamp. The solo guard stayed outside the arch cloth and took the hit. Two spare flax gave the weaving party 34 cover per site and raised practice from 2 to 5. Both dodges stayed within the six-metre curtain after moving its centre north. It stopped 20 at the grate, leaving [14 of 34 stitches lit](proofs/expedition-weaving-hHbku05k/vent.webp). Both routes returned at level 20 without a down. The trip took 1,766.3 simulated seconds solo and 1,721.8 in the trio. The party’s lowest healer mana was 6.5 in optional combat. Supply breaks for companions were disabled in that run.
