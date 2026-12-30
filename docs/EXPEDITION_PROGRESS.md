@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Play from four earned saves · #346
+
+The [F8 shelf](proofs/expedition-quick-roads-1YXK2zim/quick-roads.webp) at http://127.0.0.1:19731/ opens copies of the solo mast, party crossroads, Orr rescue and first paid boss mark. It uses a different save directory from all campaign previews. TestTivSolo passed after eating and drinking. Dodging first left 30% health at the lowest point, guarding first left 5%. A [solo run from the Mint](proofs/expedition-quick-roads-1YXK2zim/solo.csv) cleared the rescue and reached 20. The integrated TestReserveTwinmarked covered both hard bosses in 41 fights and 2,899.4 simulated seconds with zero downs. The party spent 391 gold, including 385 on equipment and six on recovery. No new human time was recorded.
+
 ## December 29 · Make each hard mark count · #355
 
 The first mark from Orr had no visible benefit for either ally on an earned trio. The [new offer and receipt](proofs/expedition-watch-ward-0tlNjQUX/watch-ward.webp) use that upgrade rank for 1% Ward when the normal improvement would round away. TestMintCrewWard and TestEarnedCrewWard passed. The heavy hit fell from 102 to 101 while a 49-point basic attack stayed unchanged. The gear branch cleared both hard bosses in one 41-fight trip with no downs. Fourteen additional targeted tests passed on the release candidate, along with data validation, balance simulation, browser reload and Mac creation and reload. The integrated two-boss run is pending.

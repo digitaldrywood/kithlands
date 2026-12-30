@@ -24,6 +24,9 @@ func pilotTiv(p *pilgrimage, site string) {
 	if f.count(item) != before-1 || f.Marks[tidePilotKey] != pilotLaunched {
 		c.fail("no rescue")
 	}
+	if f.Progress.Size == 1 && c.v.Party[0].HP < c.v.Party[0].MaxHP && f.spareBait() {
+		c.packedBreak(f.Leader, item)
+	}
 	if f.Progress.Size == 1 && f.Mana[f.Leader] < 70 && f.count("water") > 0 {
 		c.packedBreak(f.Leader, "water")
 	}
@@ -42,6 +45,16 @@ func pilotTivFight(c *campaign) {
 	saveTiv(c, "fight")
 	before, xp, gold, wipes := f.Elapsed, f.Progress.XP, f.Gold, c.wipes
 	for k := 0; k < 680 && c.v.Combat && c.wipes == wipes; k++ {
+		if f.Progress.Size == 1 && os.Getenv("KITHLANDS_TIV_GUARD") == "" {
+			if exit := c.v.Party[0].DodgeExit; exit != nil {
+				if len(f.path) == 0 {
+					c.input(fieldCommand{Go: true, point: *exit})
+				} else {
+					c.tick("")
+				}
+				continue
+			}
+		}
 		if f.Marks[tidePilotKey] == pilotLaunched {
 			m := f.readyManeuver()
 			if f.pilotWindow(m) {
@@ -201,6 +214,25 @@ func TestEarnedTiv(t *testing.T) {
 			if f.Marks[provingRun] != provingOut {
 				c.fail("ferry unavailable")
 			}
+		})
+	}
+}
+
+func TestTivSolo(t *testing.T) {
+	path := os.Getenv("KITHLANDS_TIV_MAST")
+	if path == "" {
+		t.Skip("earned solo before mast")
+	}
+	for _, mode := range []string{"evade", "guard"} {
+		t.Run(mode, func(t *testing.T) {
+			if mode == "guard" {
+				t.Setenv("KITHLANDS_TIV_GUARD", "1")
+			}
+			p, _ := earnedDrillWithGame(t, trialGame20(t), trialBandDir(t), path, mode)
+			p.provisioned = true
+			site := p.f.secondToll.shoals.Jobs[9].Steps[0].Site
+			p.visit(site)
+			pilotTiv(p, site)
 		})
 	}
 }

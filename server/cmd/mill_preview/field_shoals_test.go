@@ -137,12 +137,12 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 			break
 		}
 	}
-	if os.Getenv("KITHLANDS_MATCHED_TIV") == "1" && c.roles != nil && c.roles.matched != nil && c.f.Progress.Size == 1 && c.f.count("water") == 0 {
+	if os.Getenv("KITHLANDS_MATCHED_TIV") == "1" && c.roles != nil && c.roles.matched != nil && c.f.Progress.Size == 1 && c.f.count("water") < 4 {
 		for _, b := range c.f.provisionBundles(courtLarder) {
 			if b.Item == "water" && c.f.Gold >= b.Price {
-				gold := c.f.Gold
+				gold, stock := c.f.Gold, c.f.count(b.Item)
 				pierChoice(c, courtLarder, ":"+b.action(gold))
-				if c.f.count(b.Item) != b.Count || c.f.Gold != gold-b.Price {
+				if c.f.count(b.Item) != stock+b.Count || c.f.Gold != gold-b.Price {
 					c.fail("missed ferry water")
 				}
 				break
