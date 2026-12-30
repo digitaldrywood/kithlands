@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 30 · Party supplies on both roads · #354
+
+TestMatchedMintRoads on 22284ce08 used the same earned solo Alden and Alden, Rook and Mira trio for ten [control runs](proofs/expedition-packed-FpaYYw0p/control.csv) and ten [runs with breaks enabled](proofs/expedition-packed-FpaYYw0p/packed.csv). Across both sets the pilots fought 400 encounters in 7.95 simulated hours with no downs. The control disabled only the party pilot’s packed meal breaks. Solo retained recovery throughout. With KITHLANDS_MATCHED_RECOVERY=1, Lightship presets used one meal and one water, manual handoffs used neither. Both spent three waters on Orchard. Every party had a scripted leader. Timing changes which patrols join, so the damage difference alone cannot establish the benefit of eating.
+
+The local Mac and all five web previews now run c6dc6eee2. Verified the app signature and compared arrival.bin, index.js and index.pck on each preview with the tested export. Public cap remains 15.
+
 ## December 30 · An enchanter’s return to the Mint and Netty’s bargain · #354, #355
 
 [The bench and die](proofs/expedition-assay-hI45VsL0/tally.webp) give enchanters a choice of trigger and effect. Four earned departures with a crafted tally passed TestEarnedMintTally across both roads, solo and trio. [Netty and the Rain Well](proofs/expedition-assay-hI45VsL0/netty.webp) now distinguish the two hounds and point injured crews to a bunk. Inspected both conversations and the craft in the browser. Fifteen focused tests passed on the combined build, plus disposable native creation, arrival, reload and TestPlayTrial20Mac. Human playtime remains unmeasured.
