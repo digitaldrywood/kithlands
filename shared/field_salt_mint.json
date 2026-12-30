@@ -1,5 +1,13 @@
 {
  "mint":{"name":"The Flooded Mint","x":0,"z":910,"w":153,"d":128},
+ "jam":{
+   "crew":"Taking a crew? Dodge or interrupt Shear. One cut through a safety line can jam the sluice.",
+   "shear":"Dodge or interrupt Shear to save the sluice line.",
+   "caught":"Shear cut the safety line. The next valve is under pressure.",
+   "fork":"Shear jammed the sluice. Dodge or interrupt Scald in the west or Hot vapor in the east. A hit bursts the pipe under your crew.",
+   "west":"Dodge or interrupt Scald. A hit spills molten silver.",
+   "east":"Dodge or interrupt Hot vapor. A hit bursts the steam pipe."
+ },
  "brake":{
    "window":1.5,"stun":1.6,
    "first":"Dodge the rake. Save your interrupt for his return.",
@@ -75,9 +83,11 @@
   {"id":"mint_cutlet","name":"Blank cutter","kind":"goblin","level":14,"x":0,"z":887,"to_x":0,"to_z":894,"livery":"db9f5a","bonusHP":228,
    "opener":{"name":"Shear","warning":"Clear the line of the shears.","windup":2.1,"radius":2.9,"reach":6,"recovery":1.55,"impact":7,"woundOnHit":true}},
   {"id":"mint_gilt","name":"Gilt sludge","kind":"slime","level":14,"x":-46,"z":900,"to_x":-53,"to_z":896,"livery":"fbb567","bonusHP":260,
-   "opener":{"name":"Scald","warning":"Leave the bubbling pan before the metal spills.","windup":2.25,"radius":3.3,"reach":6,"recovery":1.6,"impact":9}},
+   "opener":{"name":"Scald","warning":"Leave the bubbling pan before the metal spills.","windup":2.25,"radius":3.3,"reach":6,"recovery":1.6,"impact":9},
+   "followUp":{"name":"Pan overflow","warning":"Leave the silver! A hit slows healing.","windup":2.2,"radius":4.35,"impact":12,"woundOnHit":true}},
   {"id":"mint_steam","name":"Steam kite","kind":"bat","level":14,"x":46,"z":900,"to_x":52,"to_z":896,"livery":"93dddb","bonusHP":264,
-   "opener":{"name":"Hot vapor","warning":"Spread out. Each extra hit intensifies the burn.","windup":2.4,"radius":3.1,"reach":6,"recovery":1.55,"impact":7,"crowdPower":4}},
+   "opener":{"name":"Hot vapor","warning":"Spread out. Each extra hit intensifies the burn.","windup":2.4,"radius":3.1,"reach":6,"recovery":1.55,"impact":7,"crowdPower":4},
+   "followUp":{"name":"Boiler rupture","warning":"Spread out. Leave the steam together or it burns hotter.","windup":2.25,"radius":4.6,"impact":10,"crowdPower":5}},
   {"id":"mint_seizer","name":"Pay seizer","kind":"goblin","level":14,"x":-41,"z":931,"to_x":-34,"to_z":931,"livery":"d3846e","bonusHP":346,
    "trap":{"counterOnBrace":true,"counterThreats":2,"braceBelow":56,"bracePercent":40,"opener":{"name":"Iron rake","warning":"Dodge! He swings back on a hit or against a group.","windup":2.2,"radius":3.1,"impact":8,"recovery":1.75},"followUp":{"name":"Raking return","warning":"Interrupt the return or dodge its teeth.","windup":2.8,"radius":3.3,"impact":8,"woundOnHit":true}}},
   {"id":"mint_warden","name":"Vell the Coiner","kind":"goblin","level":15,"x":0,"z":950,"to_x":1,"to_z":950,"livery":"ffc655","bonusHP":2050}

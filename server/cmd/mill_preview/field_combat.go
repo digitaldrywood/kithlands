@@ -1695,6 +1695,10 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if followUp && e.ID == choirThief {
 			f.resolveThiefLens(nil)
 		}
+		if opening && e.ID == mintCutter && exposed > 0 && f.Progress.Size > 1 && f.Marks[mintSnag] == 0 {
+			f.questItem(mintSnag, 1)
+			f.Progress.Message = f.secondToll.mint.Jam.Caught
+		}
 		f.mintImpact(e, cast, exposed)
 		if e.ID == underBoss {
 			f.undertowImpact(cast, exposed)

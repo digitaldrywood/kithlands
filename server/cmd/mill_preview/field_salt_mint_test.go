@@ -66,7 +66,7 @@ func pilotMintShift(p *pilgrimage, valve int, boss bool, beforeCollar func(), tr
 		if i != 0 && !c.f.inMint(c.f.anchor()) {
 			pierChoice(c, mintLift, ":descend")
 		}
-		if i > 0 {
+		if i > 0 && !p.skipBunks {
 			p.visit("mint_camp")
 			p.campFit()
 		}
@@ -116,7 +116,7 @@ func pilotMintShift(p *pilgrimage, valve int, boss bool, beforeCollar func(), tr
 				trace(p, q)
 				continue
 			}
-			if c.v.Party[0].HP*2 < c.v.Party[0].MaxHP && i != 3 {
+			if c.v.Party[0].HP*2 < c.v.Party[0].MaxHP && i != 3 && !p.skipBunks {
 				p.visit("mint_camp")
 			}
 			pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, choice))

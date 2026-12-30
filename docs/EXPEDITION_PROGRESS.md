@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · A cut line at the Mint · #354
+
+[The sluice and spill](proofs/expedition-mint-line-KI0NA8ya/mint-line.webp) appeared in a headless browser after the party missed Shear. TestEarnedCounterwalk played both valves from level 14 to 15 across ten earned controls. Incoming damage was 772 and 727 unattended with presets, 320 and 356 with configured automation, 28 and 14 with active tank play and zero with timed handoffs. Solo took 84 on either route. Nobody went down. The return walk is long enough for Mira to finish healing and refill her mana. Report the mana low between pulls as well as the value at the next fight. TestMintSafetyLine, data validation and balance simulation passed.
+
 ## December 29 · Z03.67 · The tide waits for two · #354
 
 [The stranded twins and their receipts](proofs/expedition-rescue-davit-7O3gEP8b/rescue-davit.webp) were tested from the same trio at Cod’s End. A direct return took 8.2 simulated seconds. The two rescues took 194.3 seconds each including that crossing, with health lows of 62% and 82%. The unattended party lost Rook and wiped at the second winch. Both the ledger and amnesty orders, boat recovery, retreat and reward reload passed. TestBreach, TestEarnedBreach, TestLaunchRecovery, TestWinterFrame, the deputy controls, data validation and balance simulation passed. The browser showed all [seven trial adventures](proofs/expedition-rescue-davit-7O3gEP8b/adventures.webp) in an isolated copy. The plan checks 462 briefs.

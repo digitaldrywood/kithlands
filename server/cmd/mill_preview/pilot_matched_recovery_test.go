@@ -7,7 +7,7 @@ import (
 
 type roadGap struct {
 	after                        string
-	start                        float64
+	start, manaLow, lowAt        float64
 	mend, events, passive, other int
 }
 
@@ -17,8 +17,11 @@ func (g *roadGap) observe(c *campaign, v fieldFrame) {
 		g.log(c, "pull")
 		*g = roadGap{}
 	case !v.Combat && c.v.Combat:
-		*g = roadGap{after: c.pressure.id, start: c.f.Elapsed}
+		*g = roadGap{after: c.pressure.id, start: c.f.Elapsed, manaLow: c.f.Mana[healer]}
 	case !v.Combat && g.after != "":
+		if m := c.f.Mana[healer]; m < g.manaLow {
+			g.manaLow, g.lowAt = m, c.f.Elapsed-g.start
+		}
 		for _, e := range v.Events {
 			if e.Kind != "mend" || e.Amount >= 0 {
 				continue
@@ -42,7 +45,7 @@ func (g *roadGap) observe(c *campaign, v fieldFrame) {
 
 func (g *roadGap) log(c *campaign, end string) {
 	if g.after != "" && len(c.v.Party) == 3 {
-		c.t.Logf("GAP after=%s until=%s seconds=%.1f healer=%d events=%d passive=%d other=%d healerMana=%.1f", g.after, end, c.f.Elapsed-g.start, g.mend, g.events, g.passive, g.other, c.f.Mana[healer])
+		c.t.Logf("GAP after=%s until=%s seconds=%.1f healer=%d events=%d passive=%d other=%d healerMana=%.1f lowMana=%.1f at=%.1fs", g.after, end, c.f.Elapsed-g.start, g.mend, g.events, g.passive, g.other, c.f.Mana[healer], g.manaLow, g.lowAt)
 	}
 }
 

@@ -86,6 +86,10 @@ After your level 10 class lesson and the first Dry Court job, lead with that her
 
 At level 5, follow Hal’s rope from the Tern. Sharing a ration buys time against Captain Minn. At level 12, repair the cistern and ask Olsa at the Shares about Isca. Bring two spare bandages to split the rescue. At First Aid 25, the Tide stitch recipe restores 32% health and 20 mana if you can hold still without taking damage for four seconds.
 
+## Keep the Mint’s safety line intact
+
+With companions, interrupt Shear or dodge the cutter’s blade. If it cuts the line, the [twin sluice warns you about the next valve](docs/proofs/expedition-mint-line-KI0NA8ya/mint-line.webp). Avoid Scald in the west or Hot vapor in the east. If someone gets hit, use Daze on the burst or get everyone out of the circle.
+
 ## Stop the Mint’s pay seizer
 
 Dodge the first rake. On the return swing, follow your class prompt. A Hunter can [land Longshot in the last 1.5 seconds](docs/proofs/expedition-counter-fkUTunbl/counter.webp) to catch the brake. A Warden can raise Bulwark inside the ring. If you miss, watch for another strike from the vent you opened.

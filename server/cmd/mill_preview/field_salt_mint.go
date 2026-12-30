@@ -21,11 +21,16 @@ const (
 	mintSeizer   = "mint_seizer"
 	mintCalled   = "mint:called"
 	mintCooldown = "mint:cool"
+	mintCutter   = "mint_cutlet"
+	mintSludge   = "mint_gilt"
+	mintKite     = "mint_steam"
+	mintSnag     = "mint:snag"
 )
 
 type saltMint struct {
 	Board mintBoard
 	Brake mintBrake
+	Jam   struct{ Crew, Shear, Caught, Fork, West, East string }
 	News  struct {
 		Orchard, Islands, Lead, Title, Ask, Back string
 		Light, Slate                             []string
@@ -69,6 +74,9 @@ func (f *fieldSession) initSaltMint(dir string) error {
 	}
 	if err := d.Board.check(); err != nil {
 		return err
+	}
+	if j := d.Jam; slices.Contains([]string{j.Crew, j.Shear, j.Caught, j.Fork, j.West, j.East}, "") {
+		return fmt.Errorf("missing Mint safety line")
 	}
 	if !d.Brake.valid() {
 		return fmt.Errorf("invalid Mint brake")
@@ -201,6 +209,14 @@ func (f *fieldSession) mintStep(i, n int) riverStep {
 	d := &f.secondToll.mint
 	j := d.Jobs[i]
 	s := j.Steps[n]
+	if f.Progress.Size > 1 && n == 0 {
+		if i == 0 {
+			s.Line += " " + d.Jam.Crew
+		}
+		if i == 1 && f.Marks[mintSnag] != 0 {
+			s.Line = d.Jam.Fork
+		}
+	}
 	if i == 1 && n == 2 {
 		if vent := f.mintVent(); vent != nil {
 			s.Line += " " + fmt.Sprintf(d.Brake.Trial, f.brakeHint(), vent.Name)
@@ -734,6 +750,9 @@ func (f *fieldSession) mintReply(site, verb string) {
 			f.give(d.Salvage[award-1], 1)
 		}
 	}
+	if i == 1 && n == 1 {
+		delete(f.Marks, mintSnag)
+	}
 	f.questItem(q.Event, 1)
 	f.Progress.Message = q.ReturnNote
 	if n+1 < q.Goal {
@@ -748,7 +767,7 @@ func (f *fieldSession) mintCall() {
 }
 
 func (f *fieldSession) mintDormant(id string) bool {
-	return id == mintWarden && f.Marks[mintCalled] == 0 || id == "mint_cutlet" && f.Marks["mint:wheel"] != 0
+	return id == mintWarden && f.Marks[mintCalled] == 0 || id == mintCutter && f.Marks["mint:wheel"] != 0
 }
 
 func (f *fieldSession) prepareMint() {
@@ -772,6 +791,32 @@ func (f *fieldSession) mintSpec(id string, s *foeSpec) {
 	if f.Marks[mintValve] == 2 {
 		s.Phases = d.vented
 	}
+}
+
+func (f *fieldSession) mintLine(p patrol) patrol {
+	if p.Opener == nil {
+		return p
+	}
+	j := f.secondToll.mint.Jam
+	s := *p.Opener
+	if p.ID == mintCutter {
+		if f.Progress.Size < 2 {
+			return p
+		}
+		s.Warning = j.Shear
+	} else {
+		valve := f.Marks[mintValve]
+		if f.Progress.Size < 2 || f.Marks[mintSnag] == 0 || !(p.ID == mintSludge && valve == 1 || p.ID == mintKite && valve == 2) {
+			p.FollowUp = nil
+			return p
+		}
+		s.Warning = j.West
+		if valve == 2 {
+			s.Warning = j.East
+		}
+	}
+	p.Opener = &s
+	return p
 }
 
 func (f *fieldSession) mintImpact(e *foeState, cast string, exposed int) {

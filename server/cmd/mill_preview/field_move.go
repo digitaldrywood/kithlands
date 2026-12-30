@@ -1002,6 +1002,9 @@ func (f *fieldSession) approachTarget() {
 
 func (f *fieldSession) currentPatrol(i int) patrol {
 	p := f.world.Patrols[i]
+	if p.ID == mintCutter || p.ID == mintSludge || p.ID == mintKite {
+		p = f.mintLine(p)
+	}
 	if p.ID == namesFlame && f.Marks[namesCanvas] == 2 && p.Opener != nil {
 		s := *p.Opener
 		s.VolleyBeyond = 0
