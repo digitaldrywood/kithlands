@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -285,4 +286,118 @@ func TestEarnedWickSolo(t *testing.T) {
 	if c.f.progress(optic) != 1 || c.f.rigGuard(14, 0) != nil {
 		c.fail("lost the wick on reload")
 	}
+}
+
+func TestShiftSpareLine(t *testing.T) {
+	dir := trialBandDir(t)
+	f, err := trialGame20(t).newField(dir, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pulse(f, fieldCommand{})
+	f.openSchool()
+	f.awardXP(f.rules.Levels[18] - f.Progress.XP)
+	f.rest(&f.Progress)
+	d := &f.secondToll.shoals
+	q := d.Jobs[13].Quest
+	site := d.Jobs[12].Steps[2].Site
+	f.questItem("done:"+q.After, 1)
+	f.questItem("accepted:"+q.ID, 1)
+	f.questItem(q.Event, 1)
+	f.Marks[dockRigPlan] = dockRigSlow
+	f.Marks[belayFirst] = 1
+	if !f.canShiftLine() {
+		t.Fatal("no spare line at port")
+	}
+	f.belayReply(site, "belay:shift")
+	if f.Marks[belayFirst] != 1 {
+		t.Fatal("moved a distant line")
+	}
+	f.warpInFormation(f.place(site).point)
+	for _, key := range []string{"rig:clear:" + d.Lightship.Belay.Lines[0].Guard, "rig:clear:" + d.Lightship.Belay.Lines[1].Guard, "alarm:" + q.ID, belayPhase} {
+		f.Marks[key] = 1
+		f.belayReply(site, "belay:shift")
+		if f.Marks[belayFirst] != 1 {
+			t.Fatal("shifted despite", key)
+		}
+		delete(f.Marks, key)
+	}
+	f.Marks[dockRigPlan] = dockRigRun
+	if f.canShiftLine() {
+		t.Fatal("bypassed fast launch")
+	}
+	f.Marks[dockRigPlan] = dockRigSlow
+	f.belayReply(site, "belay:shift")
+	if f.Marks[belayFirst] != 2 || f.progress(q) != 1 || f.dockRigAssist() {
+		t.Fatal("incorrect starboard transfer")
+	}
+}
+
+func TestEarnedShiftSpareLine(t *testing.T) {
+	path := os.Getenv("KITHLANDS_BELAY_RECOVER")
+	if path == "" {
+		t.Skip("requires port-first earned trio at the rudder approach")
+	}
+	dir := trialBandDir(t)
+	p, save := earnedDrillWithGame(t, trialGame20(t), dir, path, "winch")
+	c, f := p.campaign, p.f
+	f.graveyards = true
+	d := &f.secondToll.shoals
+	j := d.Jobs[13]
+	q := j.Quest
+	winch := d.Jobs[12].Steps[2].Site
+	if !f.canShiftLine() {
+		p.fail("wrong departure")
+	}
+	p.input(fieldCommand{Go: true, point: f.place(j.Steps[1].Site).point})
+	for range 490 {
+		if p.v.Afterlife != nil {
+			break
+		}
+		p.tick("")
+	}
+	if p.v.Afterlife == nil || p.v.Afterlife.Stage != "fallen" {
+		p.fail("missed defeat")
+	}
+	save("fallen")
+	p.tick("recovery:release")
+	p.tick("recovery:revive")
+	row := mintGuideEntry(t, p.v, q.ID)
+	shift := d.Lightship.Belay.Shift
+	if row.Objective != shift.Tracker || !strings.Contains(row.Description, shift.Hint) {
+		t.Fatal("no route after defeat", row.Objective, row.Description)
+	}
+	save("bunk")
+	p.visit(winch)
+	if p.v.Council == nil || p.v.Council.Clue != shift.Cost {
+		p.fail("missing tradeoff")
+	}
+	save("offer")
+	xp := f.Progress.XP
+	replyPier(c, winch, ":belay:shift")
+	trialCheckpoint(p, dir)
+	l, job := c.f.activeBelay()
+	if l == nil || job.ID != q.ID || c.f.progress(q) != 1 || c.f.Marks[belayFirst] != 2 || c.f.Progress.XP != xp || c.f.dockRigAssist() {
+		p.fail("shift lost or credited early")
+	}
+	c.turn("reply:toll:" + winch + ":belay:shift")
+	save("moved")
+	pilotBelay(p, dir, q, l)
+	s := j.Steps[2]
+	pierChoice(c, s.Site, ":"+c.f.shoalAnswer(13, 2, s.Correct, s))
+	p.visit(q.NPC)
+	p.turnInFitting(q, 0)
+	c.fitBandWeapon(q)
+	optic := d.Jobs[14]
+	p.acceptQuest(optic.Quest.ID)
+	target := optic.Steps[0].Site
+	guard := c.f.rigGuard(14, 0)
+	if guard == nil || c.f.canShiftLine() || c.f.dockRigAssist() {
+		p.fail("unearned clear or help")
+	}
+	pilotRigGuard(p, 14, 0, target, guard)
+	if p.wipes != 1 || c.f.dockRigAssist() || c.f.Marks["rig:clear:"+l.Guard] != 0 || c.f.Marks["rig:clear:"+guard.Guard] != 1 {
+		p.fail("bad recovery outcome")
+	}
+	save("clear")
 }

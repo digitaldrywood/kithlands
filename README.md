@@ -256,6 +256,8 @@ In the Orchard trial, let Orr strike an empty drum once to crack it. On later sw
 
 In the level 20 trial, some fights pay part of a quest’s XP immediately. [Aster shows the split](docs/proofs/expedition-handoff-4qzzbmTz/wedge.webp) before you turn in the quest. A repeat kill cannot earn the same advance twice. Defeat Captain Haul or Orr on their bounty for a separate first-victory bonus of 125 XP each.
 
+If the Rudder bloom overwhelms your crew on the cautious route, return to the [main winch](docs/proofs/expedition-crew-lwHPAqZJ/winch.webp) before clearing either guard. You can shift the unused port line to the rudder. Work the three hooks to bypass the bloom, then deal with the mill rat at the wick.
+
 At Captain Haul’s wheel, dodge the marked wave. If Vesk calls a tow, [hold the brass ring](docs/proofs/expedition-helm-HAXpKC7Q/brace.webp) with any living party member or interrupt him. A clean dodge with the wheel held staggers Haul. An unguarded tow drains the named companion’s mana.
 
 At Edda’s cage, choose [Compare roads](docs/proofs/expedition-crossroads-7AYD2GRH/mint.webp) to pin a destination. Check the first line for the road you picked. Take the transfer when you’re ready to leave. At Cairn or Aster, choose [Fit](docs/proofs/expedition-crossroads-7AYD2GRH/crew.webp) for the companion who will wear the reward before picking a finish. On the Lightship, watch which guard your rescued crew member can help with. Look for [the crew at the quay](docs/proofs/expedition-crossroads-7AYD2GRH/sebb.webp) on the way home.

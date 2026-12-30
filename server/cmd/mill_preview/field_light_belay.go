@@ -26,6 +26,7 @@ type spareLine struct {
 
 type lightBelay struct {
 	FryWatch           point
+	Shift              struct{ Tracker, Hint, Question, Cost, Move string }
 	Lead, Reset, Retie string
 	Set                [2]string
 	Lines              [2]spareLine
@@ -37,7 +38,7 @@ type belayView struct {
 }
 
 func (d *lightBelay) check(f *fieldSession) error {
-	if d.Lead == "" || d.Reset == "" || d.Retie == "" || d.Lines[0].Guard == d.Lines[1].Guard {
+	if slices.Contains([]string{d.Shift.Tracker, d.Shift.Hint, d.Shift.Question, d.Shift.Cost, d.Shift.Move}, "") || d.Lead == "" || d.Reset == "" || d.Retie == "" || d.Lines[0].Guard == d.Lines[1].Guard {
 		return fmt.Errorf("invalid winch")
 	}
 	if len(f.rules.Levels) >= 19 {
@@ -176,6 +177,10 @@ func (f *fieldSession) rigObjective(i, n int, q *questDef) {
 	} else if l := f.rigGuard(i, n); l != nil {
 		q.Description += " " + l.Warning
 		q.Objective = t.Approach
+		if k == 1 && f.canShiftLine() {
+			q.Objective = d.Lightship.Belay.Shift.Tracker
+			q.Description += " " + d.Lightship.Belay.Shift.Hint
+		}
 		running := f.Marks[dockRigPlan] == dockRigRun
 		if running {
 			q.Objective = t.Single
@@ -210,7 +215,38 @@ func (f *fieldSession) belayView() *belayView {
 	return &belayView{Side: f.belayMark(belayFirst), Phase: f.belayMark(belayPhase)}
 }
 
+func (f *fieldSession) canShiftLine() bool {
+	d := &f.secondToll.shoals
+	if len(d.Jobs) <= 14 || f.Marks[dockRigPlan] != dockRigSlow || f.belayMark(belayFirst) != 1 || f.Marks[belayPhase] != 0 || d.WorkSignal.armed(f) {
+		return false
+	}
+	q := &d.Jobs[13].Quest
+	if !f.done(q.After) || f.Marks["accepted:"+q.ID] == 0 || f.done(q.ID) || f.progress(*q) != 1 || f.done(d.Jobs[14].Quest.ID) {
+		return false
+	}
+	for i := range d.Lightship.Belay.Lines {
+		id := d.Lightship.Belay.Lines[i].Guard
+		if f.Marks["rig:clear:"+id] != 0 || f.foe(id) == nil {
+			return false
+		}
+	}
+	return true
+}
+
+func (f *fieldSession) shiftWinch(id string) bool {
+	d := &f.secondToll.shoals
+	return len(d.Jobs) > 12 && id == d.Jobs[12].Steps[2].Site && f.canShiftLine() && !f.inBattle()
+}
+
 func (f *fieldSession) belayCard(id string, c *councilCard, add func(string, string)) bool {
+	if f.shiftWinch(id) {
+		d := &f.secondToll.shoals
+		s := d.Lightship.Belay.Shift
+		c.Quest, c.Question, c.Clue = d.Jobs[13].Quest.Name, s.Question, s.Cost
+		add("belay:shift", s.Move)
+		add("leave", d.Leave)
+		return true
+	}
 	l, q := f.activeBelay()
 	if l == nil {
 		return false
@@ -231,6 +267,14 @@ func (f *fieldSession) belayCard(id string, c *councilCard, add func(string, str
 }
 
 func (f *fieldSession) belayReply(id, verb string) {
+	if verb == "belay:shift" {
+		if f.shiftWinch(id) && f.near(f.place(id)) {
+			f.Marks[belayFirst] = 2
+			f.Progress.Message = f.secondToll.shoals.Lightship.Belay.Lines[1].Result
+			f.dirty = true
+		}
+		return
+	}
 	l, q := f.activeBelay()
 	if l == nil {
 		return

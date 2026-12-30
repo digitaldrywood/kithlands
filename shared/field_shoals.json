@@ -702,6 +702,7 @@
   },
   "belay":{
    "fryWatch":{"x":61,"z":1617},
+   "shift":{"tracker":"Skirt fry or shift at winch","hint":"Trouble with the bloom? Move the spare line at the main winch. You’ll have to fight the mill rat later.","question":"Move the wick line to the rudder?","cost":"Work three hooks to lift the blade clear of the bloom. You’ll have to drive the mill rat off the wick yourself.","move":"Move the line · Fight the rat later"},
    "lead":"Starboard gets you a weapon before the rat. Port risks a bloom and fry together.",
    "set":["Port · Sling the wick, fight the bloom","Starboard · Lift the rudder, fight the rat"],
    "reset":"Slack both ropes and choose again",

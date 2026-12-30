@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Second attempt at the rudder · #354
+
+A basic trio wiped at the bloom. TestEarnedShiftSpareLine followed the crew through release, graveyard weakness, changing the line, reloading, working three cable stages and fighting the rat. [The browser replay](proofs/expedition-crew-lwHPAqZJ/winch.webp) confirmed the choice and the new tracker from the earned winch save. On separate uninterrupted departures from the Mint, an active crew completed the original route without a fall and the basic crew finished the alternate route with one fall.
+
 ## December 30 · Supper at the Pay drum · #354
 
 [Pack and share previews](proofs/expedition-crew-lwHPAqZJ/drum.webp) show the ingredients, cooking requirement, cost and recoverable HP and mana. In two matched basic party runs, serving at the drum raised minimum health during the kite fight from 36% to 51%. Later encounters brought the route minimum down to 22% with supper versus 29% without. Both parties returned with 14,399 XP. TestCageDrink and TestYardSupper passed including repeat input and save reload.
