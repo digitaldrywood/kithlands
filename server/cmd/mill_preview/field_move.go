@@ -1068,6 +1068,9 @@ func (f *fieldSession) currentPatrol(i int) patrol {
 		}
 		p.ToX, p.ToZ = p.X, p.Z
 	}
+	if p.ID == wreckHound && i < len(f.Foes) && f.Foes[i].Cast == f.secondToll.shoals.Hawser.Snap.Name {
+		p.FollowUp = &f.secondToll.shoals.Hawser.Snap
+	}
 	if p.ID == yardChewer && p.Opener != nil && p.FollowUp != nil && i < len(f.Foes) {
 		e := &f.Foes[i]
 		if e.Cast == p.Opener.Name && f.impactCount(point{e.AOEX, e.AOEZ}, p.FollowUp.Radius) > 1 {

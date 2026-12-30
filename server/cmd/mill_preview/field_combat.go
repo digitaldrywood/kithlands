@@ -1704,6 +1704,13 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 			return
 		}
+		if opening && e.ID == wreckHound {
+			s := &f.secondToll.shoals.Hawser.Snap
+			if f.impactCount(center, s.Radius) > 1 {
+				f.markCast(e, s.Name, s.Windup, s.Radius, center)
+				return
+			}
+		}
 		if opening && e.ID == yardKiteID && p.FollowUp != nil {
 			if j := f.kilnLimeTarget(e); j >= 0 {
 				s := p.FollowUp

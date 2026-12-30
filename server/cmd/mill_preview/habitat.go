@@ -214,6 +214,11 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 			if e.ID == yardChewer && p.Opener.FollowOnBlock && inside > 0 {
 				e.PriorityWarning = true
 			}
+			if e.ID == wreckHound && f.impactCount(point{e.AOEX, e.AOEZ}, f.secondToll.shoals.Hawser.Snap.Radius) > 1 {
+				e.PriorityWarning = true
+				h := &f.secondToll.shoals.Hawser
+				return fmt.Sprintf(h.Warn, h.Snap.Radius), travel, false, false
+			}
 			if e.ID == yardKiteID && f.kilnLimeTarget(e) >= 0 {
 				return f.secondToll.coal.Yard.Cage.LimeWarning, travel, false, false
 			}
@@ -226,6 +231,10 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 				warning = f.patrolWarning(p.Opener.Warning, p.Opener.CrowdPower, inside)
 			}
 		} else if p.FollowUp != nil && e.Cast == p.FollowUp.Name {
+			if f.lineTaut(e) {
+				e.PriorityWarning = true
+				return fmt.Sprintf(p.FollowUp.Warning, f.secondToll.shoals.Hawser.Brace), travel, false, false
+			}
 			if (e.ID == flagCommander || e.ID == namesBar || e.ID == namesFlame) && inside > 0 {
 				e.PriorityWarning = true
 				return p.FollowUp.Warning, travel, false, false

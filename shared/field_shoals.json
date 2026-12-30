@@ -161,6 +161,13 @@
    }
   ]
  },
+ "hawser":{
+  "lead":"The spare turns freely. The heavy bolt is rusted. Beck points east. “Two in the coils and that hound can cinch the line. Rope burns are slow to heal.”",
+  "task":"Rig the eastern wreck. Spread when the hound leaps. Interrupt Rope burn or step clear.",
+  "brace":72,
+  "warn":"Two within %g m will snag the rope. Interrupt or scatter.",
+  "snap":{"name":"Rope burn","warning":"Braced · −%d%% damage · Interrupt or leave the ring.","windup":2.35,"radius":4.25,"impact":15,"crowdPower":6,"woundOnHit":true}
+ },
  "relief":{
   "seconds":24,"speed":4.5,
   "offer":"“I’ve skinned both palms on that rope. Bind them and I can ring the Hull splitter back to the keel. You’ll have the false pilot to yourself.”",

@@ -49,7 +49,20 @@ func (f *fieldSession) warrantPath() *warrantPath {
 	return nil
 }
 
+const wreckHound = "shoal_scavenger"
+
+type wreckHawser struct {
+	Brace            int
+	Warn, Lead, Task string
+	Snap             patrolStrike
+}
+
+func (f *fieldSession) lineTaut(e *foeState) bool {
+	return e.ID == wreckHound && liveBlast(e) && e.Cast == f.secondToll.shoals.Hawser.Snap.Name
+}
+
 type tidalShoals struct {
+	Hawser     wreckHawser
 	Names      namesBelow
 	Flag       flagWatch
 	Outfit     sailclothOrder
@@ -305,6 +318,10 @@ func (f *fieldSession) checkShoals() error {
 	if err := f.checkUnload(); err != nil {
 		return err
 	}
+	h := &d.Hawser
+	if h.Brace <= 0 || h.Brace >= 100 || h.Lead == "" || h.Task == "" || !strings.Contains(h.Warn, "%g") || !strings.Contains(h.Snap.Warning, "%d%%") || h.Snap.Name == "" || h.Snap.Windup < 2 || h.Snap.Radius <= 0 || h.Snap.Impact <= 0 || h.Snap.CrowdPower < 0 || h.Snap.CrowdPower > f.rules.Tempest.Overlap || !h.Snap.WoundOnHit {
+		return fmt.Errorf("invalid wreck line")
+	}
 	if err := f.checkInquiry(); err != nil {
 		return err
 	}
@@ -497,7 +514,7 @@ func (f *fieldSession) shoalRecovery(id string) bool {
 	switch id {
 	case "shoal_crab":
 		return f.Marks["accepted:shoal_pitch"] > 0 && !f.done("shoal_pitch")
-	case "shoal_scavenger":
+	case wreckHound:
 		return f.Marks["accepted:shoal_tow"] > 0 && !f.done("shoal_tow")
 	}
 	return false
@@ -586,6 +603,14 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 			}
 		}
 	case 7:
+		if f.Progress.Size > 1 && f.foe(wreckHound) != nil {
+			switch n {
+			case 0:
+				s.Line = d.Hawser.Lead
+			case 1:
+				s.Task = d.Hawser.Task
+			}
+		}
 		if !f.chairActive() {
 			return f.towStep(n, s)
 		}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · A dangerous pull at the eastern wreck · #354
+
+[Interrupting Rope burn](proofs/expedition-wreck-rope-ep4Ogzaq/wreck-rope.webp) worked with Daze in the browser. On the same earned preset trio, standing in the coils left the weakest hero at 21% health. Calling Spread raised the low to 45%. Dodging and interrupting left everyone at full health. The solo hound retained the leap and bite, with an active low of 55%. TestWreckLine, TestEarnedWreckLine, TestReefSignal, TestTivWindows and TestPursuitCover passed.
+
 ## December 29 · Play from four earned saves · #346
 
 The [F8 shelf](proofs/expedition-quick-roads-1YXK2zim/quick-roads.webp) at http://127.0.0.1:19731/ opens copies of the solo mast, party crossroads, Orr rescue and first paid boss mark. It uses a different save directory from all campaign previews. TestTivSolo passed after eating and drinking. Dodging first left 30% health at the lowest point, guarding first left 5%. A [solo run from the Mint](proofs/expedition-quick-roads-1YXK2zim/solo.csv) cleared the rescue and reached 20. The integrated TestReserveTwinmarked covered both hard bosses in 41 fights and 2,899.4 simulated seconds with zero downs. The party spent 391 gold, including 385 on equipment and six on recovery. No new human time was recorded.

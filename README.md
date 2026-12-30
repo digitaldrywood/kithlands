@@ -84,6 +84,10 @@ At level 5, follow Hal’s rope from the Tern. Sharing a ration buys time agains
 
 Dodge the first rake. On the return swing, follow your class prompt. A Hunter can [land Longshot in the last 1.5 seconds](docs/proofs/expedition-counter-fkUTunbl/counter.webp) to catch the brake. A Warden can raise Bulwark inside the ring. If you miss, watch for another strike from the vent you opened.
 
+## Free the line at the eastern wreck
+
+Spread out when the Tangle hound leaps. If two crew members get caught in the coils, [interrupt Rope burn](docs/proofs/expedition-wreck-rope-ep4Ogzaq/wreck-rope.webp) or leave the circle. The hound braces while the rope is taut. A Mill Warden can hold Daze for that moment.
+
 ## Cover Tiv at Cod’s End
 
 At the signal mast, bring a spare ration and choose [Send Tiv](docs/proofs/expedition-tiv-boat-DlnVlYsv/tiv-boat.webp). Stay within ten metres of the coast ferry. Your class determines the opening. A Mill Warden can [raise Bulwark and strike with Crosscut II](docs/proofs/expedition-tiv-cover-wbbx2mfm/tiv-cover.webp) while the thieves are distracted. Finish the fight to earn help at the loading steps. Wella handles the mill rat and Perren handles the bloom. Pick the threat you’d rather leave to someone else.
