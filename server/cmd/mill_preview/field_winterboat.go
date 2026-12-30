@@ -209,6 +209,13 @@ func (f *fieldSession) ternCard(site fieldSite, c *councilCard, add func(string,
 	if s.Retry != "" && f.Marks["retry:"+s.Site] > 0 {
 		c.Question = s.Retry
 	}
+	if q.ID == "winter_spar" && n == 0 && f.done(lineQuest) {
+		d := f.secondToll.survey.Rescue
+		c.Clue = d.Waiver
+		add("original", d.Receipt)
+		add("winter_spar:0:0", s.Choices[0])
+		return c
+	}
 	for i, label := range s.Choices {
 		if q.ID == "winter_spar" && n == 0 && i == 1 && f.Gold < f.secondToll.tern.Fee {
 			continue
@@ -244,6 +251,11 @@ func (f *fieldSession) ternReply(site, verb string) {
 	}
 	q, n, s := f.winterAction(site)
 	if q.ID == "" {
+		return
+	}
+	if q.ID == "winter_spar" && n == 0 && f.done(lineQuest) && verb == "original" {
+		f.questItem(q.Event, q.Goal)
+		f.Progress.Message = f.secondToll.survey.Rescue.Waiver
 		return
 	}
 	for i := range s.Choices {

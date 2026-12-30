@@ -1099,6 +1099,9 @@ func (f *fieldSession) combatSpec(e fieldEnemy) foeSpec {
 			spec.Phases = f.secondToll.reeds.tight
 		}
 	}
+	if e.ID == captainMinn {
+		spec.Phases = f.lineSwings()
+	}
 	if e.ID == surveyGuardian {
 		spec.Power += f.secondToll.survey.Power
 		spec.Phases = f.secondToll.survey.Phases
@@ -1250,7 +1253,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	if f.holdSnapclaw(e) || f.holdEcho(e) || f.holdMudfish(e) || f.holdScavenger(e) || f.holdKite(e) || f.holdGrateThief(e) || f.holdStoneMite(e) || f.holdSilkHunter(e) {
 		return
 	}
-	if e.ID == surveyGuardian && !f.surveyKeeperActive() {
+	if e.ID == surveyGuardian && !f.surveyKeeperActive() || e.ID == captainMinn && !f.minnActive() {
 		e.HP = 0
 		e.Chasing = false
 		return

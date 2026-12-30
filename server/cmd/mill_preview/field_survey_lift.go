@@ -16,6 +16,7 @@ const (
 )
 
 type surveyLiftDef struct {
+	Rescue lineRescue
 	Power  int
 	Phases []fieldPhase
 	Floors []struct {
@@ -73,6 +74,9 @@ func (f *fieldSession) surveyFloor(dir string, floor func(vaultRoom, point, int,
 }
 
 func (f *fieldSession) checkSurveyLift() error {
+	if err := f.checkLineRescue(); err != nil {
+		return err
+	}
 	d := &f.secondToll.survey
 	e := f.surveyKeeper()
 	if e == nil || e.Level != 9 || f.place(d.Owner).Kind != "npc" || !f.mesh.clear(f.place(surveyChain).point, d.Hill) || !f.mesh.clear(f.place(surveyLift).point, d.Quarry) || !f.mesh.clear(f.place("vault_exit").point, d.Sluice) || !f.mesh.clear(d.Sluice, d.Floors[1].point) {
@@ -119,6 +123,7 @@ func (f *fieldSession) appendSurveyLift(book []questDef) []questDef {
 		return book
 	}
 	d := &f.secondToll.survey
+	book = f.appendLineRescue(book, inside)
 	for _, j := range d.Jobs {
 		q := j.Quest
 		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
@@ -175,6 +180,9 @@ func (f *fieldSession) surveyLiftCard(site fieldSite) *councilCard {
 	add := func(id, label string) {
 		c.Replies = append(c.Replies, answer{ID: "toll:" + site.ID + ":" + id, Label: label})
 	}
+	if f.valeLineCard(site.ID, c, add) {
+		return c
+	}
 	if j, n := f.surveyActivity(site.ID); j != nil {
 		s := j.Steps[n]
 		c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
@@ -223,6 +231,9 @@ func (f *fieldSession) surveyLiftReply(action string) {
 	site := f.detourHost
 	verb := strings.TrimPrefix(c.Replies[idx].ID, "toll:"+site+":")
 	f.detourHost = ""
+	if f.valeLineReply(verb) {
+		return
+	}
 	switch verb {
 	case "ride":
 		f.warpInFormation(d.Quarry)

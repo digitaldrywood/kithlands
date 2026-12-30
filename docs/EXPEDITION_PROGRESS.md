@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z01.44 · Twelve feet of rope · #346
+
+[Hal’s crew](proofs/expedition-rope-vhJlEJDE/rope.webp) needs a ration to slow Captain Minn’s second swing. The integrated replay reached the captain on foot from Tern. TestLineRescue and TestEarnedLineRescue passed. Two fresh branch runs took 153.6 and 114.6 seconds for the rescue and checked the new shoulders and freight receipt. The six separate Mint comparisons on the earlier build reached both endings without a down. Low health for preset, configured and handoff runs was 38%, 39% and 60% on the Islands and 30%, 56% and 61% in the Orchard.
+
 ## December 29 · Legacy sights · #346
 
 A staged hero reached the west mastiff wounded even before Z03.62. The legacy pilot now walks to the Riggers’ bunk between glasses when wounded and fails on a wipe. TestLightSightLegacy passed all three entry stages. Direct uninterrupted journeys retain their own supply rules.

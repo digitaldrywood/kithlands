@@ -129,6 +129,7 @@ func (f *fieldSession) checkQuestRewards() error {
 		expected["basin_jaw"] = true
 	}
 	expected[f.secondToll.survey.Jobs[2].Quest.ID] = true
+	expected[f.secondToll.survey.Rescue.Quest.ID] = true
 	for _, l := range f.classLessons {
 		expected[l.Quest.ID] = true
 	}

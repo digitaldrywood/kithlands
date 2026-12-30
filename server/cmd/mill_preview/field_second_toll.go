@@ -228,6 +228,7 @@ func (f *fieldSession) prepareTollLookout() {
 	f.prepareKite()
 	f.prepareSow()
 	f.prepareSurveyKeeper()
+	f.prepareMinn()
 	f.prepareTernWatch()
 	f.prepareBounty()
 	for i := range f.Foes {

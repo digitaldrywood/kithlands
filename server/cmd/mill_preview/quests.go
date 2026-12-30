@@ -1215,6 +1215,10 @@ func (f *fieldSession) questKill(e *foeState) {
 	f.diveKill(e.ID)
 	f.rentKill(e.ID)
 	f.houseKill(e.ID)
+	if e.ID == captainMinn && f.minnActive() {
+		f.questItem(lineEvent, 1)
+		f.Progress.Message = f.secondToll.survey.Rescue.Book
+	}
 	if e.ID == surveyGuardian && f.surveyKeeperActive() {
 		f.questItem("survey:keeper", 1)
 		f.Progress.Message = f.secondToll.survey.Salvage
@@ -2010,7 +2014,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 				if active && q.Event == "kill:boss" {
 					dest = fieldSite{}
 				}
-			case active && (q.ID == "survey_marker" || q.ID == "survey_tally"):
+			case active && (q.ID == "survey_marker" || q.ID == "survey_tally" || q.ID == lineQuest):
 				dest = f.place(q.To)
 			case active && (q.ID == "bells" || q.Event == "kill:boss"):
 				dest = f.place("vault_seal")

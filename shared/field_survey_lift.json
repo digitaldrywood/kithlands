@@ -4,7 +4,44 @@
     {"id":"survey_walk","kind":"passage","name":"Chain passage","x":208,"z":11,"w":4,"d":8},
     {"id":"survey_court","kind":"forge","name":"Sounding chamber","x":208,"z":22,"w":14,"d":14}
   ],
+  "rescue":{
+    "quest":{"id":"vale_line","level":5,"after":"winter_light","npc":"winter_pilot","name":"Twelve feet of rope","icon":"armor","quality":1,
+      "description":"Nim • My brother Hal taught me to splice. Sent me twelve feet of rope this morning with a knot for every hand on his shift. The last knot’s his. Captain Minn’s got them working the flooded mine again. Take a trail ration if you can. They went down yesterday without their dinner.",
+      "benefit":"Bring the hands out for a fitted shoulder harness. Hal kept the Tern’s mast receipt. He can save you the copy fee at Siv’s freight window.",
+      "returnNote":"Take the Far Roads ferry to Nim at the Tern.",
+      "readyLine":"I counted them off as they came up the hill. Would’ve liked to have seen the look on Minn’s face when they took his pay book. Hal’s got the mast bill at Siv’s freight window now. Here. The hands plaited this for you.",
+      "keepsake":{"name":"Twelve-strand harness","icon":"armor","affixes":["Oak","Fox"]}},
+    "slot":"shoulders","food":"ration",
+    "enter":"Enter Lantern Descent at the Vale mine. Bring a trail ration for help against Minn, or fight him alone.",
+    "exit":"Leave by the Sluice. Take the Far Roads ferry to Nim.",
+    "nest":"Clear the bat from the Hall of Ropes. Check Hal’s line on the south side.",
+    "snare":"Free Hal from the line in the Hall of Ropes.",
+    "brother":"That last knot was meant for my sister. She’d have tried to haul us all up by herself. Cut my ankle loose. The others are east in the cistern, under the net.",
+    "cut":"Cut Hal free",
+    "guard":"Clear both cistern guards. Step out of the dive and leave the widening acid ring.",
+    "net":"Lift the net in the cistern.",
+    "supper":"Hal • They can walk. Give them a trail ration and they’ll haul on my signal to slow Minn’s second swing. Or get them straight out. Either way, I’m staying for that pay book.",
+    "hungry":"No spare trail ration. Send the hands ahead or fetch one from the market.",
+    "feed":"Share 1 trail ration","walk":"Send them to safety",
+    "lever":"Return west to Hal’s line. Call Captain Minn when ready.",
+    "signal":"Hal • Minn checks the line himself if it goes slack. Leave room when he casts his hook. Once he’s hurt he’ll swing the whole chain.",
+    "assist":"The hands are ready. His second swing will take longer and reach less far.",
+    "risk":"The hands are safe. Get well clear of his second swing.",
+    "pull":"Slack the line",
+    "battle":"Beat Captain Minn in the Hall of Ropes. Spread and leave his ring.",
+    "book":"Collect Minn’s payroll at Hal’s line.",
+    "recovered":"Hal • He’s been charging us for every length of rope. Even the one he tied me up with. Take this to Nim. I’ll bring her the hands.",
+    "take":"Take the pay book",
+    "waiver":"Hal left the original bill. It bears Orra’s seal, paid in full.","receipt":"Take Hal’s original",
+    "swings":[
+      {"threshold":100,"name":"Lead weight","frequency":3,"windup":2.3,"interval":2.2,"radius":2.2,"power":1},
+      {"threshold":55,"name":"Full chain","frequency":2,"windup":2.0,"interval":1.9,"radius":3.1,"power":2,"woundOnHit":true}
+    ],
+    "help":{"threshold":55,"name":"Checked chain","frequency":2,"windup":3.2,"interval":1.9,"radius":1.9,"power":2}
+  },
   "sites":[
+    {"id":"toll_chart_line","kind":"toll","prop":"treasure","name":"Hal’s line","x":233,"z":4.4},
+    {"id":"toll_chart_net","kind":"toll","prop":"treasure","name":"Cistern net","x":255,"z":-4.4},
     {"id":"vale_talla","kind":"npc","model":"Hermit","name":"Talla, hill surveyor","x":37,"z":8.2},
     {"id":"toll_chart_sight","kind":"toll","prop":"treasure","name":"High sight","x":39.7,"z":24},
     {"id":"toll_chart_low","kind":"toll","prop":"treasure","name":"Low sight","x":14.5,"z":50.4},
@@ -15,6 +52,9 @@
     {"id":"toll_chart_tally","kind":"toll","prop":"treasure","name":"Keeper’s tally","x":211,"z":26.6}
   ],
   "patrols":[
+    {"id":"vale_minn","name":"Captain Minn","kind":"goblin","level":5,"bonusHP":110,"livery":"983e36","x":228,"z":2,"to_x":231,"to_z":2,"independentPace":true,"pacePhase":3.5,
+     "opener":{"name":"Rigger’s hook","warning":"Spread and leave the hook ring. Minn pulls a second time on a hit.","windup":2.4,"reach":8,"radius":2,"crowdPower":3,"impact":3,"recovery":1.6},
+     "followUp":{"name":"Heel drag","warning":"Step out of the widening chain before it catches your ankle.","windup":2.1,"radius":2.8,"impact":2,"woundOnHit":true}},
     {"id":"chart_keeper","name":"Vorra, keeper of soundings","kind":"goblin","level":9,"bonusHP":1210,"livery":"e6a945","x":206,"z":24.6,"to_x":210,"to_z":24.6,
       "opener":{"name":"Brass peal","cue":"toll","warning":"Leave the brass ring. A blocked peal still throws shards.","windup":2.6,"reach":8,"radius":2.6,"impact":6,"followOnBlock":true,"recovery":1.4},
       "followUp":{"name":"Falling tongues","cue":"toll_shards","warning":"Step out of the wider ring or guard to avoid a wound.","windup":2.2,"radius":3.4,"impact":5,"woundOnHit":true}}
