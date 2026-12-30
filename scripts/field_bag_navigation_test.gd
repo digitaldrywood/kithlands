@@ -480,6 +480,7 @@ func _check_recovery_focus() -> void:
 	bag.show_page("bag")
 	await process_frame
 	check(bag.selection == "bag/eat", "Prefer food over water for a wounded leader")
+	check(bag.Journal.supply_label(bag.state) == "Eat", "Bags label • Prefer food over water for a wounded leader")
 	bag._filter(2, "bag/drink")
 	bag.close_all()
 	bag.show_page("bag")
@@ -488,6 +489,7 @@ func _check_recovery_focus() -> void:
 	check(bag.Journal.supply_key(bag, true) == "bag/drink", "Use the current leader's mana")
 	bag.state.combat = true
 	check(bag.Journal.supply_key(bag, true).is_empty(), "No water during combat")
+	check(bag.Journal.supply_label(bag.state) == "", "Bags label • No water during combat")
 	bag.state.leader = 0
 	check(bag.Journal.supply_key(bag, true) == "bag/bandage", "Bandage a wounded leader in combat")
 	stock[2].use_block = "Requires First Aid"
@@ -497,14 +499,17 @@ func _check_recovery_focus() -> void:
 	check(bag.Journal.supply_key(bag, true) == "bag/drink", "Still offer water without food")
 	bag.state.party[0].mana = 100
 	check(bag.Journal.supply_key(bag, true).is_empty(), "Never focus a blocked bandage")
+	check(bag.Journal.supply_label(bag.state) == "", "Bags label • Never focus a blocked bandage")
 	stock[2].erase("use_block")
 	check(bag.Journal.supply_key(bag, true) == "bag/bandage", "Fall back to a ready bandage")
+	check(bag.Journal.supply_label(bag.state) == "Bandage", "Bags label • Fall back to a ready bandage")
 	bag.state.party[0].hp = 35
 	check(bag.Journal.supply_key(bag, true).is_empty(), "Leave normal Bags alone above the threshold")
 	check(bag.Journal.supply_key(bag) == "bag/bandage", "Guide can focus supplies for light wounds")
 	bag.state.party[1].merge({"name":"Mira", "hero_id":"mira", "hp":30, "max_hp":30, "mana":10, "max_mana":100}, true)
 	stock[1].share = [{"hero":"mira"}]
 	check(bag.Journal.supply_key(bag, true) == "bag/drink", "Open on a thirsty companion’s drink")
+	check(bag.Journal.supply_label(bag.state) == "Drink", "Bags label • Open on a thirsty companion’s drink")
 	bag.state.party[1].hp = 8
 	stock[2].share = [{"hero":"mira", "block":"Move closer"}]
 	check(bag.Journal.supply_key(bag, true) == "bag/drink", "Skip an unreachable dressing")

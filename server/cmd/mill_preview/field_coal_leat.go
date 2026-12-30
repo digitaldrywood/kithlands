@@ -11,6 +11,8 @@ const (
 	leatPack   = "leat:pack"
 	leatBurn   = "coal_backburn"
 	leatMatron = "leat_matron"
+	leatStoker = "leat_stoker"
+	pearBorer  = "leat_mite"
 	leatSmoke  = "leat:smoke"
 	leatBrood  = "leat:brood"
 	paneKite   = "yard_pane_kite"
@@ -31,12 +33,13 @@ type leatRescue struct {
 	Intro, Item, Short, Cover string
 	Stops                     []riverStep
 	Guards                    []string
+	Rake, Alarm, Clear        string
 	Thanks, News              []string
 }
 
 func leatBit(id string) int {
 	switch id {
-	case "leat_stoker":
+	case leatStoker:
 		return 1
 	case "leat_scout":
 		return 2
@@ -62,7 +65,7 @@ func (d *leatRescue) check(f *fieldSession) error {
 	if t := d.Trail; t.Warning == "" || t.Clean == "" || strings.Count(t.Hit, "%") != 1 || !strings.Contains(t.Hit, "%s") || t.Line == "" || t.Dry == "" || t.Wet == "" || t.Short == "" || t.Glass == "" || t.Hook == "" || t.Washed == "" || t.Marked == "" {
 		return fmt.Errorf("incomplete pitch trail")
 	}
-	if len(d.Stops) != leatNest || len(d.Guards) != 5 || len(d.Thanks) != 2 || len(d.News) != 2 || d.Intro == "" || d.Short == "" || d.Cover == "" || f.material(d.Item).Use != "Bandage" {
+	if len(d.Stops) != leatNest || len(d.Guards) != 5 || len(d.Thanks) != 2 || len(d.News) != 2 || d.Intro == "" || d.Short == "" || d.Cover == "" || d.Rake == "" || d.Alarm == "" || d.Clear == "" || f.material(d.Item).Use != "Bandage" {
 		return fmt.Errorf("incomplete Leat rescue")
 	}
 	for i, s := range d.Stops {
@@ -111,10 +114,42 @@ func (f *fieldSession) pitchAtRisk() bool {
 	return f.Marks[leatStep] == leatNest && f.Marks[leatBell] == 2 && f.Marks[leatSmoke] == 0
 }
 
+func (f *fieldSession) looseBorer() *foeState {
+	b := f.foe(pearBorer)
+	if b == nil || b.Chasing || b.Muster != "" || f.wardedPatrol(b) || f.Contract.owns(b.ID) {
+		return nil
+	}
+	return b
+}
+
+func (f *fieldSession) rakeAlarm(cast string) {
+	if f.Marks[leatStep] != leatFind || f.Marks[leatPack] != 1 {
+		return
+	}
+	d := &f.secondToll.coal.Spill.Rescue
+	site := d.Stops[leatFind-1].Site
+	i, e := f.liveFoe(leatStoker)
+	if e == nil || f.world.Patrols[i].Opener == nil || cast != f.world.Patrols[i].Opener.Name || f.anchor().dist(f.place(site).point) > musterRadius {
+		return
+	}
+	if b := f.looseBorer(); b != nil {
+		b.Chasing, b.Muster, b.Timer = true, site, 1.25
+		f.Progress.Message = d.Alarm
+	}
+}
+
 func (f *fieldSession) leatStop() riverStep {
 	d := &f.secondToll.coal.Spill.Rescue
 	s := d.Stops[f.Marks[leatStep]-1]
 	pack := f.Marks[leatPack]
+	if f.Marks[leatStep] == leatFind && pack == 0 {
+		if b := f.foe(pearBorer); b != nil && b.Chasing && b.Muster == s.Site {
+			s.Task = d.Alarm
+		}
+	}
+	if f.Marks[leatStep] == leatLinen && f.foe(pearBorer) == nil {
+		s.Task = d.Clear
+	}
 	if f.Marks[leatStep] == leatNest && pack == 0 {
 		if f.Marks[leatSmoke] != 0 {
 			s.Line = d.Trail.Line
@@ -128,6 +163,9 @@ func (f *fieldSession) leatStop() riverStep {
 		switch pack {
 		case 1:
 			s.Task = d.Guards[0]
+			if f.Progress.Size > 1 && f.looseBorer() != nil {
+				s.Task = d.Rake
+			}
 		case 2:
 			s.Task = d.Guards[1]
 		case 8:

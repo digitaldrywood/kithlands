@@ -239,10 +239,12 @@ func refresh(data: Dictionary) -> void:
 	if stage == "weak":
 		title.text = "Graveyard weakness   ·   −20%% damage   ·   %ds" % ceili(info.remaining)
 		return
+	var touch: bool = game.hud.touch
+	var cost := "\nGraveyard revival costs 20% damage for 60 seconds."
 	if stage == "fallen":
 		shade.color = Color("07112388")
 		title.text = "Defeat   ·   Contract stage kept" if data.get("contract_id") else "Your company has fallen"
-		detail.text = "Return to your body without penalty.\nGraveyard revival costs 20% damage for 60 seconds."
+		detail.text = ("Return to your body without penalty." if touch else "Press F to release. Return to your body without penalty.") + cost
 		action = "release"
 		primary.text = "Release spirit"
 	else:
@@ -258,9 +260,13 @@ func refresh(data: Dictionary) -> void:
 		cairn.follow(hero, game.actors[hero.id], info, game.region.footing, body_distance)
 		title.text = "Spirit walk   ·   %d m to your body" % ceili(info.get("distance", body_distance))
 		if info.can_reclaim:
-			detail.text = "Your company can rise here without penalty.\nGraveyard revival costs 20% damage for 60 seconds."
+			detail.text = ("Your company can rise here without penalty." if touch else "Press F to reclaim your body without penalty.") + cost
+		elif not data.path.is_empty():
+			detail.text = ("Walking. Drag the stick to steer." if touch else "Walking. Use the movement keys to steer.") + cost
+		elif touch:
+			detail.text = "Follow the arrow or tap Walk to body." + cost
 		else:
-			detail.text = ("Drag the stick to follow the arrow, or tap Walk to body." if joystick.visible else "Follow the arrow or choose Walk to body.") + "\nGraveyard revival costs 20% damage for 60 seconds."
+			detail.text = "Follow the arrow or press F to walk to your body." + cost
 		action = "reclaim" if info.can_reclaim else "walk"
 		primary.text = "Reclaim body" if info.can_reclaim else "Walk to body"
 		shade.queue_redraw()

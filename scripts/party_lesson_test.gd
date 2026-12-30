@@ -19,6 +19,19 @@ func _test() -> void:
 	assert(shift >= 97. and home.end.y + shift <= 567.)
 	assert(HUD.guide_clearance(home, [merchant], 365., 0.) == 0.)
 	assert(HUD.guide_clearance(home, [], 567., shift) == 0.)
+	var ferry := Rect2(16., 305., 278., 126.)
+	var eyes := Rect2(261., 273., 43., 43.)
+	var displaced := HUD.guide_clearance(ferry, [eyes], 567., 0.)
+	assert(displaced == 48.)
+	for frame in 20:
+		var glance: Array[Rect2] = []
+		if frame % 2:
+			glance.append(eyes)
+		displaced = HUD.guide_clearance(ferry, glance, 567., displaced, true)
+		assert(displaced == 48.)
+	assert(HUD.guide_clearance(ferry, [], 567., displaced, false) == 0.)
+	assert(HUD.guide_clearance(ferry, [], 460., displaced, true) == 0.)
+	assert(HUD.guide_clearance(ferry, [Rect2(30., 442., 50., 24.)], 567., displaced, true) == 0.)
 	var second := Rect2(40., 335., 80., 45.)
 	assert(HUD.guide_clearance(home, [second, merchant], 567., 0.) > 215.)
 	assert(HUD.guide_clearance(home, [merchant, second], 567., 0.) == HUD.guide_clearance(home, [second, merchant], 567., 0.))

@@ -194,6 +194,10 @@ After the Lightship at level 20 in the trial, take on Commander Weylock. Rig the
 
 ## Choose a road beyond level 15 in the trial
 
+At the west trough, [watch for Ember rake](docs/proofs/expedition-control-9wMBmaB4/rake.webp). If the fire catches two heroes, the nearby pear borer can join the fight. Move out of the ring or enable Evade for companions. Guarding reduces damage but leaves you in the fire.
+
+After a fight, look below [Bags](docs/proofs/expedition-control-9wMBmaB4/supplies.webp) for Eat, Drink or Bandage. Press B to inspect the supply and choose who uses it. If you had already selected an item, Bags keeps that selection. If the whole party falls, [press F to release](docs/proofs/expedition-control-9wMBmaB4/spirit.webp), F again to walk back and F near your body to reclaim it. Touch players can use the buttons directly.
+
 Once the Mint pays you, [compare both roads](docs/proofs/expedition-notice-d3WZ3igD/notice.webp) at either end of the cage. See what you can afford, which supplies you’ve already promised and what each crossing asks of your party. You can back out without moving or buying anything.
 
 If you carry Roly out of the sick bay, look inside his boots at the wreck. At the rope bench, [ask him to guide the lift](docs/proofs/expedition-allies-WnhHKmYY/roly.webp). The line tells you how deep to fish. If the hook slips, you can still recover the guarded blocks. Ask Aster what became of Roly when you get back.

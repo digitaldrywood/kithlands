@@ -29,6 +29,13 @@ func pilotLeni(p *pilgrimage, q questDef) {
 		}
 		s := f.leatStop()
 		coalGuide(p, q, s.Site, true)
+		if n == leatFind {
+			if dir := os.Getenv("KITHLANDS_LEAT_SAVES"); dir != "" {
+				if err := f.writeSave(filepath.Join(dir, fmt.Sprintf("rake%d.json", f.Progress.Size)), os.Link); err != nil {
+					c.t.Fatal(err)
+				}
+			}
+		}
 		c.visit(s.Site)
 		if c.v.Council == nil || f.Marks[leatPack] != 0 {
 			c.fail("no Leni at " + s.Site)
@@ -159,6 +166,51 @@ func TestLeatLegacy(t *testing.T) {
 	d := f.secondToll.coal.Spill.Rescue
 	rescue := d.Stops[0].Site
 	f.warp(f.place(rescue).point)
+	t.Run("rake", func(t *testing.T) {
+		g := reopen(f)
+		i, e := g.liveFoe(leatStoker)
+		b := g.foe(pearBorer)
+		if e == nil || b == nil {
+			t.Fatal("missing trough patrols")
+		}
+		cast := g.world.Patrols[i].Opener.Name
+		g.sowImpact(e, cast, g.anchor(), 1)
+		g.sowImpact(e, "", g.anchor(), 2)
+		if b.Chasing {
+			t.Fatal("called by a lone target or a later attack")
+		}
+		b.HP = 0
+		g.sowImpact(e, cast, g.anchor(), 2)
+		if b.Chasing || b.HP != 0 {
+			t.Fatal("recalled a dead borer")
+		}
+		b.HP, b.Returning = b.MaxHP, true
+		g.sowImpact(e, cast, g.anchor(), 2)
+		if b.Chasing || !b.Returning {
+			t.Fatal("recalled a retreating borer")
+		}
+		b.Returning = false
+		g.sowImpact(e, cast, g.anchor(), 2)
+		if !b.Chasing || b.Muster != rescue || g.Progress.Message != d.Alarm {
+			t.Fatal("missing borer")
+		}
+		g.leatAdvance(leatFind, 0)
+		if g.leatStop().Task != d.Alarm {
+			t.Fatal("sent to Leni while under attack")
+		}
+		b.HP, b.Chasing = 0, false
+		g.prepareSow()
+		g.coalReply(rescue, "rescue:1:1")
+		if g.leatStop().Task != d.Clear {
+			t.Fatal("warned of a dead borer")
+		}
+		linen := g.leatStop().Site
+		g.warp(g.place(linen).point)
+		g.coalReply(linen, "rescue:2:0")
+		if g.Marks[leatStep] != leatRefuge {
+			t.Fatal("lost linen after defeating borer")
+		}
+	})
 	f.give(d.Item, 1)
 	start := f.count(d.Item)
 	f.coalReply(rescue, "rescue:1:0")
@@ -291,5 +343,119 @@ func TestLeatLegacy(t *testing.T) {
 		if f.Progress.XP != before || f.foe(wing) != nil || !f.sowDormant(wing) || f.hoistStep(j, 2).Task != j.Steps[2].Task {
 			t.Fatal("repeated pitch wing or stale warning", wing)
 		}
+	}
+}
+
+func TestEarnedEmberRake(t *testing.T) {
+	root := os.Getenv("KITHLANDS_RAKE")
+	if root == "" {
+		t.Skip("requires earned Leni approaches before Cinderback")
+	}
+	dir := trialBandDir(t)
+	for _, mode := range []string{"idle", "active", "auto", "guard", "retreat", "solo"} {
+		t.Run(mode, func(t *testing.T) {
+			side := 1
+			if mode == "solo" {
+				side = 0
+			}
+			p := wireCrewPilot(t, dir, filepath.Join(root, fmt.Sprintf("rake%d.json", 1+2*side)), side)
+			c := p.campaign
+			f := p.f
+			if f.Marks[leatStep] != leatFind || f.Marks[leatPack] != 1 {
+				c.fail("missing Cinderback")
+			}
+			if side == 1 && mode != "auto" {
+				for i := 1; i < 3; i++ {
+					plan := f.profilePair(i).Normal
+					plan.Evade = false
+					c.input(fieldCommand{Order: &fieldOrder{Mode: "profile", Hero: f.Lineup[i], Slot: "normal", Switch: "auto", Profile: &plan}})
+					if _, assigned := f.plan(i); assigned.Evade {
+						c.fail("failed to change evade")
+					}
+				}
+			}
+			c.patrolImpacts = map[string]int{}
+			target := f.leatStop().Site
+			if (f.leatStop().Task == f.secondToll.coal.Spill.Rescue.Rake) != (side == 1) {
+				c.fail("wrong trough warning")
+			}
+			begin := f.Elapsed
+			c.input(fieldCommand{Go: true, point: f.place(target).point})
+			joined, seen := false, false
+			for range 1200 {
+				e := f.foe(leatStoker)
+				borer := f.foe(pearBorer)
+				if borer != nil && borer.Chasing {
+					if !joined {
+						c.t.Logf("Borer joins at %.1f, distance %.1f", f.Elapsed-begin, borer.dist(f.anchor()))
+					}
+					if !joined && mode == "idle" {
+						p.saveMintGuide("borer")
+					}
+					joined = true
+					if mode == "retreat" {
+						p.continuous = false
+						trialCheckpoint(p, dir)
+						f = p.f
+						b := f.foe(pearBorer)
+						if b == nil || b.Muster != target || !b.Chasing {
+							c.fail("lost rescue pursuit on reload")
+						}
+						c.input(fieldCommand{Go: true, point: f.place(f.secondToll.coal.Spill.Rescue.Stops[leatRefuge-1].Site).point})
+						for range 300 {
+							if b.Muster == "" && !b.Returning && !b.Chasing && !c.v.Combat {
+								break
+							}
+							c.tick("")
+						}
+						if b.Muster != "" || b.Chasing || b.Returning || c.v.Combat {
+							c.fail("lost retreat")
+						}
+						c.visit(target)
+						c.tick("close")
+						break
+					}
+				}
+				if !c.v.Combat && f.Marks[leatPack] == 0 {
+					break
+				}
+				if e != nil && liveBlast(e) && !seen {
+					seen = true
+					if mode == "idle" {
+						p.saveMintGuide("rake")
+					}
+					if mode == "guard" {
+						c.tick("guard")
+						continue
+					}
+					c.t.Logf("Rake marked %b formation %v", e.Marked, f.Formation)
+				}
+				if !c.v.Combat || mode != "active" && mode != "solo" {
+					if c.v.Combat && e == nil && borer != nil && borer.Chasing && f.anchor().dist(borer.point) > 3 {
+						c.tick("engage:" + borer.ID)
+					} else if c.v.Combat && f.Target == "" && e != nil {
+						c.tick("engage:" + e.ID)
+					} else {
+						c.tick("")
+					}
+				} else {
+					c.fight()
+				}
+			}
+			c.t.Logf("Rake %s joined=%t combat %.1f low=%d healer mana=%.1f downs=%d", mode, joined, float64(c.combat)*fieldPulse.Seconds(), c.low, f.Mana[healer], c.downs)
+			c.t.Logf("Rake impacts %v tank %d heal %d", c.patrolImpacts, c.tankHits, c.tankHeals)
+			if joined != (mode == "idle" || mode == "guard" || mode == "retreat") {
+				c.fail("wrong response to Ember rake")
+			}
+			if !seen || c.v.Combat || f.Marks[leatPack] != 0 || c.wipes != 0 {
+				c.fail("lost rescue")
+			}
+			pierChoice(c, target, ":rescue:1:1")
+			pierChoice(c, f.leatStop().Site, ":rescue:2:0")
+			if f.Marks[leatStep] != leatRefuge {
+				c.fail("lost linen")
+			}
+			c.t.Logf("Linen %s elapsed %.1f combat %.1f low %d XP %d", mode, f.Elapsed-begin, float64(c.combat)*fieldPulse.Seconds(), c.low, f.Progress.XP)
+		})
 	}
 }

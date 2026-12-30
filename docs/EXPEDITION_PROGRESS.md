@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 30 · Controls on the two roads · #354
+
+The [Old Mill tracker](proofs/expedition-control-9wMBmaB4/ferry.webp) held its position when an idle NPC moved near its edge. Desktop and touch presses reached Sailcloth Quay. [Spirit return](proofs/expedition-control-9wMBmaB4/spirit.webp) preserved one of three wedge steps through a reload and reclaim. [Bags](proofs/expedition-control-9wMBmaB4/supplies.webp) offered food at 23 of 125 health. The player still chooses what to consume. The headless bag navigation and party lesson tests passed.
+
+At [Cinderback](proofs/expedition-control-9wMBmaB4/rake.webp), the earned trio caught in Ember rake fought for 20.6 simulated seconds and left Mira with 18.8 mana. Evade prevented the second pull and left 64.2 after 11.7 seconds. A manual dodge left 100 after 7.1 seconds. Solo drew no extra enemy. TestEarnedEmberRake included guarding and retreat. TestLeatLegacy, TestAwningBridge, make validate-data, make balance-sim, headless Mac arrival and trial reload, and Chrome saved arrival and reload passed. A draft server rejected a mismatched content directory during staging. The signed and browser candidates use the final matched data.
+
 ## December 30 · Roly’s name and the second roof · #354
 
 [Four earned trio trips](proofs/expedition-allies-WnhHKmYY/journeys.csv) with delayed inputs, early gear and edited Auto orders finished at 20 with no downs. [Roly’s lift](proofs/expedition-allies-WnhHKmYY/roly.webp) took 9.2 simulated seconds and bypassed the guard. Missing it took 32.6 seconds including a fight. Aster acknowledges both outcomes. [Yor’s mat](proofs/expedition-allies-WnhHKmYY/roof.webp) reduced the bridge to one attacker for 7.8 seconds. Saving Dessa’s tiles meant facing both for 16.8 seconds. The first browser review then caught an incorrect rescue after the roof was repaired. [Pell now sends you for the night watch](proofs/expedition-allies-WnhHKmYY/watch.webp) when both roofs survive. Reopened the affected save and checked the corrected offer. TestAwningBridge covers both roof assignments, both crews and using the material at the bridge. The runs preceded the follow-up text fix.

@@ -425,9 +425,9 @@ static func pack(hud) -> void:
 			hud.pack.size.x + 8,
 			23
 		),
-		"%d g" % hud.info.gold,
+		hud.supply_label if hud.supply_label else "%d g" % hud.info.gold,
 		14,
-		hud.GOLD
+		Color("9ff3cb") if hud.supply_label else hud.GOLD
 	)
 	if hud.gold_left > 0:
 		var label := "+%d g" % hud.gold_gain

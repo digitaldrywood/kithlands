@@ -693,8 +693,26 @@ static func _recovery_note(book, entry: Dictionary, lines: PackedStringArray) ->
 
 
 static func supply_key(book, urgent_only := false) -> String:
-	var party: Array = book.state.get("party", [])
-	var leader := int(book.state.get("leader", 0))
+	return supply_choice(book.state, book._array("inventory"), urgent_only)
+
+
+static func supply_label(data: Dictionary) -> String:
+	if data.get("combat") or data.get("recovery") or data.get("cast") or not data.get("inventory"):
+		return ""
+	var party: Array = data.get("party", [])
+	if not party.any(func(member): return member.get("hp", 0) > 0 and (member.hp * 5 < member.get("max_hp", 0) * 3 or member.get("mana", 0) * 5 < member.get("max_mana", 0) * 3)):
+		return ""
+	var choice := supply_choice(data, data.inventory, true).trim_prefix("bag/")
+	if choice:
+		for item in data.inventory:
+			if item.id == choice:
+				return item.use
+	return ""
+
+
+static func supply_choice(data: Dictionary, inventory: Array, urgent_only: bool) -> String:
+	var party: Array = data.get("party", [])
+	var leader := int(data.get("leader", 0))
 	if leader < 0 or leader >= party.size() or party[leader].get("hp", 0) <= 0:
 		return ""
 	var hero: Dictionary = party[leader]
@@ -705,9 +723,9 @@ static func supply_key(book, urgent_only := false) -> String:
 		return ""
 	var available := {}
 	var shared := {}
-	for item in book._array("inventory"):
+	for item in inventory:
 		var use: String = item.get("use", "")
-		if use not in ["Eat", "Drink", "Bandage"] or (book.state.get("combat") and use != "Bandage"):
+		if use not in ["Eat", "Drink", "Bandage"] or (data.get("combat") and use != "Bandage"):
 			continue
 		if not item.get("use_block") and not available.has(use):
 			available[use] = "bag/" + item.id

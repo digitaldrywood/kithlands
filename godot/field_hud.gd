@@ -180,6 +180,7 @@ var recipe_button := preload("res://field_hint_button.gd").new()
 var guide_bottom := 0.
 var guide_faces: Array[Rect2] = []
 var guide_offset := 0.
+var guide_view := Vector3.INF
 var guide_tucked := false
 var heritage_focus := false
 var separate_tutorial := false
@@ -244,6 +245,7 @@ const RECEIPT_SECONDS := 4.5
 const RECEIPT_ROWS := 4
 var receipt_lines := PackedStringArray()
 var receipt_covered := false
+var supply_label := ""
 var gold_gain := 0
 var gold_left := 0.0
 var sites: Dictionary = {}
@@ -1070,6 +1072,7 @@ func refresh(data: Dictionary) -> void:
 	cameos.leader = data.party[int(data.leader)].get("hero_id", "")
 	attackers = PARTY_FRAME.attackers(data, distant_attackers)
 	tracked = preload("res://field_journal.gd").tracked(info)
+	supply_label = preload("res://field_journal.gd").supply_label(info)
 	foe = {}
 	scout = {}
 	var preview: String = data.get("scout_id", "")
@@ -1138,7 +1141,16 @@ func _place(b: Button, x: float, y: float, w: float, h: float, tip: String) -> v
 	b.visible = true
 
 
-static func guide_clearance(home: Rect2, faces: Array[Rect2], limit: float, current: float) -> float:
+static func guide_clearance(home: Rect2, faces: Array[Rect2], limit: float, current: float, steady := false) -> float:
+	if steady and current > 0. and home.end.y + current <= limit:
+		var placed := Rect2(home.position + Vector2.DOWN * current, home.size)
+		var clear := true
+		for face in faces:
+			if placed.intersects(face):
+				clear = false
+				break
+		if clear:
+			return current
 	var candidate := home
 	var available := floorf(limit - home.end.y)
 	for pass_index in faces.size() + 1:
@@ -1177,7 +1189,11 @@ func position_guide() -> void:
 	var limit := joystick.position.y - 8. if touch else sheet.size.y - 153.
 	if separate_tutorial:
 		limit = minf(limit, steps.position.y - 8.)
-	var shift := guide_clearance(home, guide_faces, limit, guide_offset)
+	var leader: Dictionary = info.party[int(info.leader)]
+	var view := Vector3(leader.x, route.view_bearing, leader.z)
+	var steady: bool = not info.combat and view.is_equal_approx(guide_view)
+	guide_view = Vector3.INF if info.combat else view
+	var shift := guide_clearance(home, guide_faces, limit, guide_offset, steady)
 	var tuck := false
 	if info.combat and shift == 0. and not tracked.get("wave") and not steps.visible and not party_tip.visible:
 		for face in guide_faces:
@@ -1407,6 +1423,8 @@ func _layout() -> void:
 	_place(pack, bag_x, top + (128. if stacked_bar else 0.), pitch - 6, pitch - 6, "")
 	var free := BAR.company_free(info)
 	pack.accessibility_name = "Bags  [B]"
+	if supply_label:
+		pack.accessibility_name += "  " + supply_label
 	if free >= 0:
 		pack.accessibility_name += "  %d free company gear slots" % free
 	prompt_scale = clampf(w / maxf(1., touch_width), 1., (w - joystick.get_rect().end.x - 32.) / 265.) if phone else 1.
@@ -1422,7 +1440,7 @@ func _refresh_bar() -> void:
 	if layout != _rail_layout:
 		_rail_layout = layout
 		rail.queue_redraw()
-	var bag_display := [pack.get_rect(), touch, high_contrast, BAR.company_free(info), info.gold, gold_gain, gold_left > 0.]
+	var bag_display := [pack.get_rect(), touch, high_contrast, BAR.company_free(info), info.gold, gold_gain, gold_left > 0., supply_label]
 	if bag_display != _purse_display:
 		_purse_display = bag_display
 		purse.queue_redraw()
