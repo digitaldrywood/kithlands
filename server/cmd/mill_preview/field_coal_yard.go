@@ -457,15 +457,27 @@ func (f *fieldSession) dropBallast(e *foeState, strike *patrolStrike, center poi
 		return
 	}
 	if !dodge {
+		if order := f.sliceHelp(1); order != nil {
+			f.Progress.Message = order.Crews[0].Help
+			return
+		}
 		f.markCast(e, strike.Name, strike.Windup, strike.Radius, cage.point)
 		return
 	}
 	if e.HP < 2 || cage.dist(e.point) > strike.Radius {
 		return
 	}
-	damage := min(e.HP-1, max(1, e.MaxHP*d.Cage.Fracture/100))
+	percent := d.Cage.Fracture
+	trained := f.sliceHelp(2)
+	if trained != nil {
+		percent += trained.Bonus
+	}
+	damage := min(e.HP-1, max(1, e.MaxHP*percent/100))
 	e.HP -= damage
 	f.Progress.Message = fmt.Sprintf(d.Cage.Crack, damage)
+	if trained != nil {
+		f.Progress.Message += " " + trained.Crews[1].Help
+	}
 	if f.progress(d.Jobs[3].Quest) == 1 {
 		f.Marks[yardSealed] = 1
 		f.dirty = true

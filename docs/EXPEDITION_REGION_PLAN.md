@@ -283,6 +283,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z04.30 coal_cradle | Level 17 after .17 and .29, trial only | Take Merith’s kite to the gap. Set the catch, test the brake with ballast and choose one permanent rope crossing for the two crews. | 495 XP, 24 gold and a two-way crossing |
 | Z04.31 coal_tread | Level 16 after .15, optional trial only | Salvage a tread plate from the bogie. Use the Ironbound’s earned key or unload the pin. Forge the cleats with spare iron or pay Myra 45 gold. | 0 XP, 0 gold and fitted rare Railwalk boots |
 | Z04.32 coal_night | Level 20 after repairing the roof and passenger line, trial only | Take the relief car through three guarded stops. Plan when to split the attackers and when to recover. | 0 XP, 0 gold, fitted cuffs and either free rest or an ore counter |
+| Z04.33 coal_slice | Level 16 after First water, optional trial only | Harvest the nursery grate, bake Neve’s pie at her griddle and choose whether the cage crew or chain hands eat first. | 0 XP, 0 gold, permanent Watchman’s pie variant and one catch or stronger fracture at the Balance Cage |
 
 ### The Walking Wood · Swallow Row
 

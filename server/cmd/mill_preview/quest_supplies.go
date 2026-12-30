@@ -335,6 +335,16 @@ func (f *fieldSession) ingredientClaims() ingredientClaims {
 			}
 		}
 	}
+	if stage := f.sliceStage(); stage == 1 || stage == 2 {
+		d := f.secondToll.coal.slice
+		if stage == 2 && f.count(d.Recipe.Output) > 0 {
+			add(d.Recipe.Output, d.Quest, "", 1)
+		} else {
+			for item, n := range d.Recipe.Needs {
+				add(item, d.Quest, d.Recipe.ID, n)
+			}
+		}
+	}
 	if f.sittingStep(1) {
 		d := f.secondToll.shoals.sitting
 		add(d.Stores[0], d.Quest, d.Recipe, 1)

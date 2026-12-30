@@ -413,6 +413,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 	if err := f.registerStill(); err != nil {
 		return err
 	}
+	if err := f.registerSlice(); err != nil {
+		return err
+	}
 	if err := f.registerSitting(); err != nil {
 		return err
 	}
@@ -839,6 +842,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		}
 		if r.Pattern {
 			r.Learned = f.knowsPattern(r)
+			if r.ID == sliceRecipe && r.Learned {
+				r.LessonSource = f.secondToll.coal.slice.Quest.Name
+			}
 		}
 		v.Recipes = append(v.Recipes, r)
 		if r.ID == f.RecipePin {
@@ -1617,6 +1623,7 @@ func (f *fieldSession) makeBatch(r fieldRecipe, personal bool) bool {
 				f.questItem(smithEvent, 1)
 			}
 			f.sittingCraft(r)
+			f.sliceCraft(r)
 			f.supplyLessonCraft(r)
 			f.leatherCraft(r)
 			f.fishingCraft(r)

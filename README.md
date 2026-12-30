@@ -74,6 +74,10 @@ Dodge the first rake. On the return swing, follow your class prompt. A Hunter ca
 
 After collecting your Mint wages, take two spare rations and one water to the Court larder. Packing supper costs 24 gold, or you can do it yourself with Cooking 25. Look for [Drovers’ supper in Bags](docs/proofs/expedition-supper-SezAw5eG/supper.webp) on the Islands or in Coal Orchard. Between fights, when someone falls to 65% health or mana, serve it to restore up to 20% of both to the whole party while traveling.
 
+## Cook for the Balance Cage crew
+
+After First water, ask Neve at the Orchard Weigh House about [The last slice](docs/proofs/expedition-crust-Rqmtxwdt/crust.webp). Search the nursery grate for windfalls. At her griddle, make trail rations to reach Cooking 25. Bake the pie with one ration, an apple and sage. Feed the cage crew to catch the first falling weight, or feed the chain hands and dodge the throw to crack the crab’s shell.
+
 ## Choose a road beyond level 15 in the trial
 
 Once the Mint pays you, [compare both roads](docs/proofs/expedition-notice-d3WZ3igD/notice.webp) at either end of the cage. See what you can afford, which supplies you’ve already promised and what each crossing asks of your party. You can back out without moving or buying anything.

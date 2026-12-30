@@ -191,6 +191,12 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 		e.WindupCue = p.strikeCue(e.Cast, e.WindupCue)
 		if e.Cast == p.Opener.Name {
 			travel = p.Opener.Travel
+			if e.ID == yardClinker && inside > 0 {
+				if cue := f.sliceWarning(e, p.FollowUp); cue != "" {
+					e.PriorityWarning = true
+					return cue, travel, false, false
+				}
+			}
 			if e.ID == namesBar || e.ID == namesFlame {
 				e.PriorityWarning = true
 				if inside > 0 {

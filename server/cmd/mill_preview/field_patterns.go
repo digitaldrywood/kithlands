@@ -110,6 +110,9 @@ func (f *fieldSession) knowsPattern(r fieldRecipe) bool {
 	if r.glassMould != 0 {
 		return f.Marks[glassChoice] == r.glassMould && (f.done(glassQuest) || f.stillActive() && f.progress(f.secondToll.works.still.Quest) >= 5)
 	}
+	if r.ID == sliceRecipe {
+		return f.done(sliceQuest) || f.sliceStage() >= 1
+	}
 	if r.sittingPan != 0 {
 		return f.done(sittingQuest) && f.Marks[sittingPan] == r.sittingPan
 	}

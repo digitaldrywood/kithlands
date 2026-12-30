@@ -1,0 +1,37 @@
+{
+ "slice":"wild","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"coal_slice_pan","kind":"cook","name":"Neve’s griddle","prop":"Kettle","x":-3,"z":1085,"wild":true},
+  {"id":"toll_pier_coal_slice_tray","kind":"toll","name":"Dinner baskets","prop":"Planks","x":-13,"z":1079,"wild":true}
+ ],
+ "order":{
+  "quest":{"id":"coal_slice","level":16,"npc":"coal_neve","after":"coal_water","icon":"food","name":"The last slice",
+   "description":"Neve • Dessa fell asleep waiting for supper. Still had her fork in her hand when I woke her. I’ve got a little heat left on the griddle. Can you bake a pie? The windfalls have piled up against the nursery grate. Mind the borer.",
+   "benefit":"Learn Neve’s recipe for Watchman’s pie. Choose which crew stays at the Balance Cage to help against the Clinker crab.",
+   "returnNote":"Tell Neve at the Weigh House who got the pie.",
+   "readyLine":"I sent the others down to camp before the stew ran out."},
+  "recipe":{"id":"coal_griddle_pie","name":"Neve’s crust · Watchman’s pie","level":2,"profession":"Cooking","station":"cook","needs":{"apple":1,"ration":1,"sage":1},"output":"watch_pie","description":"Press a trail ration into a crust and fill it with russet apple and sage. Eat outside combat for the same benefit as Watchman’s pie.","source":"Help Neve sort windfalls in The last slice, Coal Orchard."},
+  "lead":"Cooks can ask Neve about the night shift’s supper.",
+  "pan":"coal_slice_pan","basket":"toll_pier_coal_slice_tray","grate":"toll_pier_coal_leat_liner","guard":"leat_mite","fruit":"apple","herb":"sage","crust":"ration","apples":6,"replace":16,"bonus":12,
+  "hunt":"Follow the west terrace, then south to the nursery grate. Defeat the Pear borer.",
+  "search":"Sort windfalls at the nursery grate. Avoid the dusty fruit.",
+  "blocked":"Something under the apples is chewing through the slats. Defeat the Pear borer first.",
+  "clue":"Neve’s note says the borer leaves a neat hole under the stem. Tap each stem against your palm. Powder means it’s been inside.",
+  "pick":["Take the flawless skins that shed dust","Take the bruised fruit with clean stems"],
+  "correct":1,"wrong":"A little pile of flour spills out. Try the other pile.",
+  "learn":"Neve’s crust learned. Take six russets and sage to the griddle northeast of the Shift kitchen.",
+  "practice":"At Neve’s griddle east of Shift kitchen, learn Cooking in Trades. Dry apples into rations to reach 25. Keep one apple.",
+  "dry":"Dry a spare apple into a trail ration at Neve’s griddle. Save one apple for the pie.",
+  "cook":"Bake Neve’s crust · Watchman’s pie at her griddle east of Shift kitchen.",
+  "missing":"Missing ingredients? Buy a basket west of Neve. Bake at her griddle.",
+  "share":"Put one pie in the dinner baskets west of Neve.",
+  "choose":"The oven’s gone cold. One crew can eat here and stay on the cage. The other walks back to camp for supper.",
+  "parts":"A spare basket holds six russets, sage and a trail ration.",
+  "buy":"Replace missing supplies · %dg","poor":"A spare basket costs %dg. You can bring your own ingredients.",
+  "served":"Give this slip to Neve. She’ll send the fed crew up to the cage.",
+  "crews":[
+   {"warning":"Move clear. The cage crew can catch one falling weight.","label":"Cage crew · Catch the first falling ballast","coda":"Dessa brought the pan back clean. If Loose bricks catches you at the Balance Cage, she’ll catch the falling ballast once.","help":"Dessa caught the ballast. That was her last spare net."},
+   {"warning":"Everyone move clear. Let the throw fall to crack the shell.","label":"Chain crew · Dodge at the cage for an extra 12% fracture","coda":"The chain hands shared it six ways. Lure the Clinker crab onto the cage and dodge Loose bricks. They’ll pull down an extra weight once.","help":"The chain hands dropped a second weight."}
+  ]
+ }
+}

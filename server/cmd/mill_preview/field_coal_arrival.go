@@ -37,6 +37,7 @@ type coalArrival struct {
 	Picker   coalPickerRun
 	relief   *coalRelief
 	sluice   *secondSluice
+	slice    *sliceOrder
 	Choir    coalChoir
 	Sounding coalSounding
 	Yard     coalYard
@@ -126,6 +127,9 @@ func (f *fieldSession) initCoalArrival(dir string) error {
 		return err
 	}
 	if err := f.initSluice(dir); err != nil {
+		return err
+	}
+	if err := f.initSlice(dir); err != nil {
 		return err
 	}
 	if err := f.initNightRun(dir); err != nil {
@@ -398,6 +402,9 @@ func (f *fieldSession) coalBook(book []questDef) []questDef {
 					q.Coda += " " + d.ShiftLine.Lead
 				}
 				q.Coda += f.supperLead(true)
+				if d.slice != nil && !f.done(sliceQuest) {
+					q.Coda += " " + d.slice.Lead
+				}
 				if len(d.Choir.Jobs) > 0 && !f.done("coal_lift") && f.Marks[kitchenRoute] == 0 {
 					q.Coda += " " + d.Spill.Runner.Lead
 				}
@@ -421,7 +428,7 @@ func (f *fieldSession) coalBook(book []questDef) []questDef {
 	}
 	book = f.hoistBook(f.flockBook(book))
 	book = f.choirBook(f.sowBook(book))
-	return f.nightBook(f.sluiceBook(f.reliefBook(book)))
+	return f.sliceBook(f.nightBook(f.sluiceBook(f.reliefBook(book))))
 }
 
 func (f *fieldSession) coalCurrent() (int, int) {
@@ -441,7 +448,7 @@ func (f *fieldSession) coalCurrent() (int, int) {
 func (f *fieldSession) coalTaskCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.coal
 	c.Quest, c.Question = d.Coal.Name, site.Name
-	if f.sluiceCard(site.ID, c, add) || f.bowlCard(site.ID, c, add) {
+	if f.sliceCard(site.ID, c, add) || f.sluiceCard(site.ID, c, add) || f.bowlCard(site.ID, c, add) {
 		return c
 	}
 	if strings.HasPrefix(site.ID, reliefPrefix) {
@@ -520,6 +527,10 @@ func (f *fieldSession) coalTaskCard(site fieldSite, c *councilCard, add func(str
 func (f *fieldSession) coalReply(site, verb string) {
 	d := &f.secondToll.coal
 	f.detourHost = ""
+	if action, ok := strings.CutPrefix(verb, "slice:"); ok {
+		f.sliceReply(site, action)
+		return
+	}
 	if action, ok := strings.CutPrefix(verb, "night:"); ok {
 		f.nightReply(site, action)
 		return
