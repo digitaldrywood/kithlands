@@ -50,6 +50,7 @@ func TestFreshTwenty(t *testing.T) {
 				}
 			}
 			p.provisioned = true
+			p.roadStories = os.Getenv("KITHLANDS_ROAD_STORIES") == "1"
 			p.skipBunks = os.Getenv("KITHLANDS_CARRY_SUPPLIES") == "1"
 			before := *p.budget
 			end, road := "shoal_light", "Lightship"
@@ -73,6 +74,15 @@ func TestFreshTwenty(t *testing.T) {
 			t.Logf("After Mint %s %s stops=%d meals=%d drinks=%d aid=%d downs=%d wipes=%d", road, name, b.rests-before.rests, b.food-before.food, b.water-before.water, b.aid-before.aid, p.downs, p.wipes)
 			p.continuous = false
 			p.checkpoint("Fresh " + road + " return")
+			if p.roadStories {
+				if orchard {
+					if !p.f.done(sliceQuest) || !p.f.knowsPattern(p.f.secondToll.coal.slice.Recipe) || p.f.Marks[sliceCrew] != side+1 {
+						p.fail("lost crew or crust after return")
+					}
+				} else if !p.f.done(holdRescue) || p.f.PaidQuests[holdRescue].GearID == "" {
+					p.fail("lost hold rescue on return")
+				}
+			}
 		})
 	}
 }

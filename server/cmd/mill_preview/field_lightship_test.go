@@ -187,6 +187,12 @@ func pilotLightshipEnd(p *pilgrimage, dir string, side int, challenge func()) {
 		} else if q.ID == "shoal_tiller" {
 			p.turnInFitting(q, 0)
 			c.fitBandWeapon(q)
+			if p.roadStories {
+				plan := []string{"wet", "dry"}[side]
+				if !pilotNamesBelow(p, "fresh-"+plan, plan) {
+					c.fail("passenger rescue failed")
+				}
+			}
 		} else {
 			c.claim(q.ID)
 		}

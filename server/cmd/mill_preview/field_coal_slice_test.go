@@ -120,56 +120,8 @@ func TestEarnedLastSlice(t *testing.T) {
 	pilotSpill(p, 1, 2)
 	pierChoice(c, coalTram, ":out")
 	p.continuous = false
-	start, kills := c.f.Elapsed, c.kills
+	pies := pilotBakeSlice(p, save)
 	d := c.f.secondToll.coal.slice
-	c.acceptQuest(sliceQuest)
-	coalGuide(p, d.Quest, d.Grate, true)
-	save("start")
-	c.visit(d.Grate)
-	save("grate")
-	replyPier(c, d.Grate, ":slice:pick:0")
-	if c.f.sliceStage() != 0 {
-		c.fail("dusty apples")
-	}
-	replyPier(c, d.Grate, ":slice:pick:1")
-	p.checkpoint("Neve’s crust")
-	coalGuide(p, d.Quest, d.Pan, true)
-	c.visit(d.Pan)
-	save("pan")
-	checkRecipe := func(id string) {
-		t.Helper()
-		if !slices.ContainsFunc(c.v.Quests, func(row journalEntry) bool { return row.ID == sliceQuest && row.Recipe == id }) {
-			c.fail("missing recipe lead " + id)
-		}
-		if !slices.ContainsFunc(c.v.Recipes, func(r fieldRecipe) bool { return r.ID == sliceRecipe && r.Learned && r.LessonSource == d.Quest.Name }) {
-			c.fail("hidden griddle lesson")
-		}
-	}
-
-	skill := func() int { return c.f.secondarySkill(d.Recipe.Profession) }
-	if skill() == 0 {
-		c.turn("trade:train:Cooking:75:" + c.f.Lineup[c.f.Leader])
-	}
-	for skill() < secondaryRequirement(d.Recipe.Level) {
-		checkRecipe(d.Crust)
-		before := skill()
-		c.turn("make:" + d.Crust)
-		if skill() <= before {
-			c.fail("no training")
-		}
-	}
-	checkRecipe(sliceRecipe)
-	save("ready")
-	pies := c.f.count(d.Recipe.Output)
-	c.turn("make:" + sliceRecipe)
-	if c.f.count(d.Recipe.Output) != pies+1 || c.f.sliceStage() != 2 {
-		c.fail("no pie")
-	}
-	coalGuide(p, d.Quest, d.Basket, true)
-	c.visit(d.Basket)
-	save("basket")
-	p.checkpoint("Dinner baskets")
-	t.Logf("Harvest and bake %.1fs kills %d Cooking %d", c.f.Elapsed-start, c.kills-kills, skill())
 	for _, crew := range []int{1, 2} {
 		t.Run(fmt.Sprint(crew), func(t *testing.T) {
 			q, snap := earnedDrillWithGame(t, trialGame20(t), dir, p.path, fmt.Sprintf("crew%d", crew))
@@ -272,4 +224,75 @@ func checkSliceCrab(c *campaign, crew int, save func(string)) {
 		c.fail("cage not cleared")
 	}
 	save("clear")
+}
+
+func pilotBakeSlice(p *pilgrimage, save func(string)) int {
+	t, c := p.t, p.campaign
+	start, kills := c.f.Elapsed, c.kills
+	d := c.f.secondToll.coal.slice
+	c.acceptQuest(sliceQuest)
+	coalGuide(p, d.Quest, d.Grate, true)
+	save("start")
+	c.visit(d.Grate)
+	save("grate")
+	replyPier(c, d.Grate, ":slice:pick:0")
+	if c.f.sliceStage() != 0 {
+		c.fail("dusty apples")
+	}
+	replyPier(c, d.Grate, ":slice:pick:1")
+	p.checkpoint("Neve’s crust")
+	coalGuide(p, d.Quest, d.Pan, true)
+	c.visit(d.Pan)
+	save("pan")
+	checkRecipe := func(id string) {
+		t.Helper()
+		if !slices.ContainsFunc(c.v.Quests, func(row journalEntry) bool { return row.ID == sliceQuest && row.Recipe == id }) {
+			c.fail("missing recipe lead " + id)
+		}
+		if !slices.ContainsFunc(c.v.Recipes, func(r fieldRecipe) bool { return r.ID == sliceRecipe && r.Learned && r.LessonSource == d.Quest.Name }) {
+			c.fail("hidden griddle lesson")
+		}
+	}
+
+	skill := func() int { return c.f.secondarySkill(d.Recipe.Profession) }
+	if skill() == 0 {
+		c.turn("trade:train:Cooking:75:" + c.f.Lineup[c.f.Leader])
+	}
+	for skill() < secondaryRequirement(d.Recipe.Level) {
+		checkRecipe(d.Crust)
+		before := skill()
+		c.turn("make:" + d.Crust)
+		if skill() <= before {
+			c.fail("no training")
+		}
+	}
+	checkRecipe(sliceRecipe)
+	save("ready")
+	pies := c.f.count(d.Recipe.Output)
+	c.turn("make:" + sliceRecipe)
+	if c.f.count(d.Recipe.Output) != pies+1 || c.f.sliceStage() != 2 {
+		c.fail("no pie")
+	}
+	coalGuide(p, d.Quest, d.Basket, true)
+	c.visit(d.Basket)
+	save("basket")
+	p.checkpoint("Dinner baskets")
+	t.Logf("Harvest and bake %.1fs kills %d Cooking %d", c.f.Elapsed-start, c.kills-kills, skill())
+
+	return pies
+}
+func pilotSliceDelivery(p *pilgrimage, crew int) {
+	c := p.campaign
+	if !c.f.inCoal(c.f.anchor()) {
+		pierChoice(c, coalTram, ":out")
+	}
+	pilotBakeSlice(p, func(string) {})
+	d := c.f.secondToll.coal.slice
+	pierChoice(c, d.Basket, fmt.Sprintf(":slice:eat:%d", crew))
+	c.visit(d.Quest.NPC)
+	c.claim(sliceQuest)
+	p.checkpoint("Fed crew")
+	if !c.f.done(sliceQuest) || c.f.Marks[sliceCrew] != crew {
+		c.fail("missing dinner")
+	}
 }

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Full journeys with both side stories · #346
+
+KITHLANDS_ROAD_STORIES=1 adds the hold rescue to Lightship and Neve’s kitchen to Orchard in TestFreshTwenty. [Four fresh campaigns](proofs/expedition-both-stories-rq_pnvhs/journeys.csv) completed 390 encounters with no downs in 5.61 hours of combined simulation. Fastest run 77.2 minutes, slowest 90.2. The orchard solo fell to 10% health. The first Shale run failed because the pilot counted leftovers on unrelated corpses. Repeated both Shale runs counting only the torch carrier’s cargo. No shortcut or reload before the final return. This covers the two side stories, before the Vale rescue, sail loft or commander joins the full route.
+
 ## December 29 · Z01.44 · Twelve feet of rope · #346
 
 [Hal’s crew](proofs/expedition-rope-vhJlEJDE/rope.webp) needs a ration to slow Captain Minn’s second swing. The integrated replay reached the captain on foot from Tern. TestLineRescue and TestEarnedLineRescue passed. Two fresh branch runs took 153.6 and 114.6 seconds for the rescue and checked the new shoulders and freight receipt. The six separate Mint comparisons on the earlier build reached both endings without a down. Low health for preset, configured and handoff runs was 38%, 39% and 60% on the Islands and 30%, 56% and 61% in the Orchard.

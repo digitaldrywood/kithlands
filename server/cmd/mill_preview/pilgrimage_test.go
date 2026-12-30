@@ -63,6 +63,7 @@ type pilgrimage struct {
 	holdBoss    bool
 	vesperRetry bool
 	skipBunks   bool
+	roadStories bool
 	shopAtShift bool
 	continuous  bool
 	bonds       int

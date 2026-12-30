@@ -349,6 +349,9 @@ func orchardPassage(p *pilgrimage, dir string, side int, hold bandReserve, meado
 		before = *p.budget
 	}
 	orchardApproach(p, side, 2-side, meadow)
+	if p.roadStories {
+		pilotSliceDelivery(p, side+1)
+	}
 	reserveGear(p, hold)
 	pilotYard(p, dir, false, 4)
 	pilotSounding(p, dir, party)

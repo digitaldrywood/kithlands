@@ -1,0 +1,5 @@
+snapshot,team,road,simulated_seconds,combat_seconds,encounters,actions,metres,level,xp,minimum_hp_pct,downs,gold
+2147,solo,Orchard,5411.4,960.7,98,2367,15142,20,14792,10,0,1314
+2147,trio,Orchard,5205.1,742.2,103,2399,15960,20,16139,20,0,1373
+2151,solo,Lightship,4936.3,957.5,93,2181,13642,20,13770,34,0,1115
+2151,trio,Lightship,4629.3,641.1,96,2154,14342,20,15109,14,0,1170

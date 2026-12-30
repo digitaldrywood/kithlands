@@ -100,72 +100,11 @@ func TestEarnedNames(t *testing.T) {
 			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, provisioned: true, pressure: &partyPressure{}, low: 100}
 			c.patrolCasts, c.patrolStops, c.patrolImpacts = map[string]int{}, map[string]int{}, map[string]int{}
 			p := &pilgrimage{campaign: c, path: path}
+			if !pilotNamesBelow(p, mode, plan) {
+				return
+			}
 			d := &f.secondToll.shoals.Names
-			c.visit("shoal_bunk")
-			c.acceptQuest(holdRescue)
-			for stage, id := range []string{namesBar, namesFlame} {
-				if stage == 1 && plan == "wet" {
-					pierChoice(c, d.Site, ":names:water")
-					pierChoice(c, d.Water, ":names:soak")
-					c.visit("shoal_bunk")
-				}
-				c.visit(d.Site)
-				yardProof(t, f, mode+"-"+id+".json")
-				action := ":names:bar"
-				if stage == 1 {
-					action = ":names:run"
-					if plan == "wet" {
-						action = ":names:ladder"
-					}
-				}
-				replyPier(c, d.Site, action)
-				if !c.v.Combat {
-					t.Fatal("missing hold challenge", id)
-				}
-				start := f.Elapsed
-				saved := false
-				for n := 0; n < 900 && c.v.Combat && c.wipes == 0; n++ {
-					if e := f.foe(id); e != nil && e.Remaining > 0 && !saved {
-						yardProof(t, f, mode+"-"+id+"-cast.json")
-						saved = true
-					}
-					if plan == "idle" {
-						c.tick("")
-					} else {
-						c.fight()
-					}
-				}
-				t.Logf("NAMES %s %s %.1fs dmg=%d low=%d heal=%d downs=%d wipe=%d casts=%v hits=%v stops=%v", mode, id, f.Elapsed-start, c.pressure.damage, c.pressure.low, c.pressure.heal, c.downs, c.wipes, c.patrolCasts, c.patrolImpacts, c.patrolStops)
-				if plan == "idle" && c.wipes > 0 {
-					return
-				}
-				if f.progress(d.Quest) != stage+1 || c.wipes > 0 {
-					c.fail("hold stage failed " + id)
-				}
-			}
-			amount := 0
-			for _, pile := range f.Drops {
-				for _, m := range pile.Items {
-					if m.ID == d.Cargo[f.shoalIndex(shoalFirst)] {
-						amount += m.Quantity
-					}
-				}
-			}
-			if (plan == "wet" && amount != 0) || (plan != "wet" && amount < 2) {
-				t.Fatal("cargo mismatch", amount)
-			}
-			pierChoice(c, d.Site, ":names:out")
-			c.visit(d.Quest.NPC)
-			if f.Progress.Size > 1 {
-				p.fittings = &trialFittings{wearers: map[string]string{holdRescue: f.Lineup[healer]}}
-			}
-			yardProof(t, f, mode+"-paid-ready.json")
-			p.turnInFitting(d.Quest, f.shoalIndex(shoalFirst))
 			paid := f.PaidQuests[holdRescue]
-			if !f.done(holdRescue) || paid.GearID == "" {
-				t.Fatal("missing cuffs")
-			}
-			c.equipFitting(d.Quest)
 			if err := f.save(path); err != nil {
 				t.Fatal(err)
 			}
@@ -183,4 +122,90 @@ func TestEarnedNames(t *testing.T) {
 			}
 		})
 	}
+}
+
+func pilotNamesBelow(p *pilgrimage, mode, plan string) bool {
+	c, t, f := p.campaign, p.t, p.f
+	start := f.Elapsed
+	savedFittings := p.fittings
+	defer func() { p.fittings = savedFittings }()
+	if c.pressure == nil {
+		c.pressure = &partyPressure{}
+	}
+	d := &f.secondToll.shoals.Names
+	c.visit("shoal_bunk")
+	c.acceptQuest(holdRescue)
+	var torchBearer string
+	for stage, id := range []string{namesBar, namesFlame} {
+		if stage == 1 && plan == "wet" {
+			pierChoice(c, d.Site, ":names:water")
+			pierChoice(c, d.Water, ":names:soak")
+			c.visit("shoal_bunk")
+		}
+		c.visit(d.Site)
+		yardProof(t, f, mode+"-"+id+".json")
+		action := ":names:bar"
+		if stage == 1 {
+			action = ":names:run"
+			if plan == "wet" {
+				action = ":names:ladder"
+			}
+		}
+		replyPier(c, d.Site, action)
+		if !c.v.Combat {
+			t.Fatal("missing hold challenge", id)
+		}
+		if id == namesFlame {
+			torchBearer = f.foe(id).Name
+		}
+		start := f.Elapsed
+		saved := false
+		for n := 0; n < 900 && c.v.Combat && c.wipes == 0; n++ {
+			if e := f.foe(id); e != nil && e.Remaining > 0 && !saved {
+				yardProof(t, f, mode+"-"+id+"-cast.json")
+				saved = true
+			}
+			if plan == "idle" {
+				c.tick("")
+			} else {
+				c.fight()
+			}
+		}
+		t.Logf("NAMES %s %s %.1fs dmg=%d low=%d heal=%d downs=%d wipe=%d casts=%v hits=%v stops=%v", mode, id, f.Elapsed-start, c.pressure.damage, c.pressure.low, c.pressure.heal, c.downs, c.wipes, c.patrolCasts, c.patrolImpacts, c.patrolStops)
+		if plan == "idle" && c.wipes > 0 {
+			return false
+		}
+		if f.progress(d.Quest) != stage+1 || c.wipes > 0 {
+			c.fail("hold stage failed " + id)
+		}
+	}
+	amount := 0
+	for _, pile := range f.Drops {
+		if pile.Name != torchBearer {
+			continue
+		}
+		for _, m := range pile.Items {
+			if m.ID == d.Cargo[f.shoalIndex(shoalFirst)] {
+				amount += m.Quantity
+			}
+		}
+	}
+	if (plan == "wet" && amount != 0) || (plan != "wet" && amount < 2) {
+		t.Fatal("cargo mismatch", amount)
+	}
+	pierChoice(c, d.Site, ":names:out")
+	c.visit(d.Quest.NPC)
+	if f.Progress.Size > 1 {
+		p.fittings = &trialFittings{wearers: map[string]string{holdRescue: f.Lineup[healer]}}
+	}
+	yardProof(t, f, mode+"-paid-ready.json")
+	p.turnInFitting(d.Quest, f.shoalIndex(shoalFirst))
+	paid := f.PaidQuests[holdRescue]
+	if !f.done(holdRescue) || paid.GearID == "" {
+		t.Fatal("missing cuffs")
+	}
+	c.equipFitting(d.Quest)
+
+	t.Logf("Passengers %s %.1fs", mode, f.Elapsed-start)
+	return true
 }
