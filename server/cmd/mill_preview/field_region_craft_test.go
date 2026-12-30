@@ -106,7 +106,7 @@ func TestFrontierCraft(t *testing.T) {
 				t.Fatal(err)
 			}
 			wolf := f.foe(yardWolf)
-			if wolf == nil || wolf.Level != 20 {
+			if wolf == nil || wolf.Level != 21 {
 				t.Fatal("missing Old Caskjaw")
 			}
 			var prior int
@@ -152,7 +152,7 @@ func TestFrontierCraft(t *testing.T) {
 				if upgraded.basic < old.basic || upgraded.normal > old.normal || upgraded.heavy > old.heavy || upgraded.guarded > upgraded.heavy || upgraded.normal < 2 || upgraded.heavy >= upgraded.hp {
 					t.Fatal("damage budget", old, upgraded)
 				}
-				t.Logf("%s L%d inputs %d sale %d HP %d vs Caskjaw L20 HP %d basic %d→%d incoming %d/%d→%d/%d guarded %d haste/ward %d/%d→%d/%d", kit.class, level, costs, sale, upgraded.hp, upgraded.enemyHP, old.basic, upgraded.basic, old.normal, old.heavy, upgraded.normal, upgraded.heavy, upgraded.guarded, oldHaste, oldWard, haste, ward)
+				t.Logf("%s L%d inputs %d sale %d HP %d vs Caskjaw L%d HP %d basic %d→%d incoming %d/%d→%d/%d guarded %d haste/ward %d/%d→%d/%d", kit.class, level, costs, sale, upgraded.hp, wolf.Level, upgraded.enemyHP, old.basic, upgraded.basic, old.normal, old.heavy, upgraded.normal, upgraded.heavy, upgraded.guarded, oldHaste, oldWard, haste, ward)
 			}
 		})
 	}

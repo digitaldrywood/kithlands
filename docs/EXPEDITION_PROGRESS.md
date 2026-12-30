@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Active and unattended gear comparisons · #354, #355
+
+TestFrontierCraft, TestFrontierFullKit and TestFrontierUnattendedKit passed on the fixed level 21 Caskjaw. The staged level 30 Warden still died unattended with both equipment sets, lasting 17.4 and 19.4 seconds. Active play after the same initial twelve seconds won with the level 30 set at 30% minimum health. The unattended healer with better equipment took 375 damage instead of 513 and finished in 34.1 seconds instead of 44.9. Its lowest health fell from 49% to 47% between heals. The comparison records this low and checks whether upgrades preserve wins, shorten a victory without increasing damage or extend survival in defeat. Level 30 remains a staged equipment check.
+
 ## December 30 · Fresh groups through reload · #355
 
 The fresh Lightship trio spent 1,170 gold on six fittings and 40 on materials. It returned after 7,916.5 simulated seconds and 124 encounters, with 953 gold, 30,831 XP and 15% minimum health. The fresh Orchard trio without fittings returned in 8,289.4 seconds with 2,278 gold, 31,196 XP and 19% minimum health. Neither went down. The gear log now counts the purchases separately from unidentified rewards. TestCampaignGearSources, TestPlayClockPurchase and both TestEarnedBarrelRoad replays passed. These are automated runs. The different routes prevent using the gold difference as a price comparison.

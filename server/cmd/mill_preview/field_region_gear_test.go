@@ -91,7 +91,7 @@ func TestFrontierFullKit(t *testing.T) {
 			for _, level := range []int{20, 22, 24, 27, 30} {
 				f := frontierFighter(t, dir, class, level)
 				e := f.foe(yardWolf)
-				if e == nil || e.Level != 20 {
+				if e == nil || e.Level != 21 {
 					t.Fatal("missing Old Caskjaw")
 				}
 				f.warpInFormation(e.add(point{Z: -2}))
@@ -116,17 +116,51 @@ func TestFrontierFullKit(t *testing.T) {
 				if level == 30 && (dps < 1.05*baseDPS || 100*taken > 95*baseDamage) {
 					t.Error("less than 5% gain", dps, baseDPS, taken, baseDamage)
 				}
-				for range time.Minute / fieldPulse {
+				finishBy := f.Elapsed + time.Minute.Seconds()
+				for f.Elapsed < finishBy {
 					if c.kills > 0 || c.wipes > 0 {
 						break
 					}
-					c.tick("")
+					c.fight()
 				}
 				elapsed := f.Elapsed - start
 				if c.kills+c.wipes != 1 || c.kills == 1 && e.HP != 0 || level == 30 && (c.downs != 0 || e.HP != 0) {
 					t.Error("unexpected outcome", level, c.downs, c.wipes, e.HP)
 				}
-				t.Logf("L%d %s kit %d time %.1fs first 12s DPS %.2f damage taken %d low %d%% total taken %d downs %d kills %d", f.level(), class, level, elapsed, dps, taken, c.low, c.pressure.damage, c.downs, c.kills)
+				t.Logf("L%d %s kit %d passive first 12s DPS %.2f damage taken %d active finish %.1fs low %d%% total taken %d downs %d kills %d", f.level(), class, level, dps, taken, elapsed-12, c.low, c.pressure.damage, c.downs, c.kills)
+			}
+		})
+	}
+}
+
+func TestFrontierUnattendedKit(t *testing.T) {
+	dir := frontierBandDir(t)
+	for _, class := range []string{"cleave", "chain", "spring"} {
+		t.Run(class, func(t *testing.T) {
+			var wins, damage int
+			var duration float64
+			for _, level := range []int{20, 30} {
+				f := frontierFighter(t, dir, class, level)
+				e := f.foe(yardWolf)
+				if e == nil || e.Level != 21 {
+					t.Fatal("missing Old Caskjaw")
+				}
+				f.warpInFormation(e.add(point{Z: -2}))
+				c := &campaign{t: t, f: f, v: f.frame(false), low: 100, pressure: &partyPressure{}}
+				start := f.Elapsed
+				c.tick("engage:" + yardWolf)
+				for f.Elapsed-start < 72 && c.kills+c.wipes == 0 {
+					c.tick("")
+				}
+				if c.kills+c.wipes != 1 || c.kills == 1 && e.HP != 0 {
+					t.Fatal("incomplete unattended fight")
+				}
+				t.Logf("Passive L%d gear, %.1fs, %d kills, %d wipes, low %d%%", level, f.Elapsed-start, c.kills, c.wipes, c.low)
+				if level == 20 {
+					wins, damage, duration = c.kills, c.pressure.damage, f.Elapsed-start
+				} else if c.kills < wins || c.kills == wins && (wins == 0 && f.Elapsed-start < duration || wins == 1 && (f.Elapsed-start > duration || c.pressure.damage > damage)) {
+					t.Fatal("upgrading gear worsened the unattended result")
+				}
 			}
 		})
 	}
