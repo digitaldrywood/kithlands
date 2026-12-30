@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Reconcile the Vale route · #346
+
+The four existing Noon jobs were missing from the regional export. Z01.36–39 now check level and payout against the quest data. The 438 entries describe planned assignments. Restoring those entries adds no playtime.
+
 ## December 29 · From the Vale to Saltglass · #346
 
 Two earned charters now change how the player can rig the customs bell. Both TestEarnedSaltPunt routes reached Tamsin with the gloves, including wrong answers and a reload. TestPuntPromise checks that a late charter never promises an already completed job. Checked the [pupils and workers](proofs/expedition-charter-rkzGIr7x/charter.webp) in the browser. The original winch and dry coil remain available. The standard founder pilot takes another road and gives no evidence of how often a new player would find the charter.

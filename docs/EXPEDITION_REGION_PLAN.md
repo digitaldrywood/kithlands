@@ -85,6 +85,10 @@ This is an example of the resolution required before production. Titles are work
 | Z01.33 cart_seat | Level 3 after Vara’s opening and the clipped order | Reassemble the recorded order for Larst and choose which crew gets a lift. | 20 XP, 0 gold, free return cart to Hearthvale or Sunspool |
 | Z01.34 walking_cutting | Level 3 after Oren’s opening and Nel’s pool | Wake a walking willow and choose which bed it waters. | 21 XP, 0 gold, wild apples or sage return 25% sooner |
 | Z01.35 short_pan | Level 3 after Sol’s opening and Tav’s assay | Swap the loads, then the pans. Balance the scales to clear Cubb and choose which tools to stamp. | 20 XP, 0 gold, save one gold on first upgrades or two on full-price sockets at the Vale bench and forge |
+| Z01.36 noon_pitch | Level 5 after the toll hearing | Lift the pitch from Pell’s log and test Corbin’s alibi. | 33 XP, 6 gold |
+| Z01.37 noon_burden | Level 6 after .36 | Decide which evidence to carry from Harl’s impound. | 46 XP, 7 gold |
+| Z01.38 noon_roll | Level 7 after .37 | Reconstruct the missing crew list with Elka. | 59 XP, 9 gold |
+| Z01.39 noon_pay | Level 9 after .38 | Recover six wages and decide who gets the boat. | 91 XP, 0 gold, a school chart or a working crew at Saltglass |
 
 **Pilot gate.** First implement only .01–.03. Accept either choice from a clean Alden save and a nonhuman healer, including a solo noncrafter. Log outbound time, time lost, optional fights and reward. Save after finding the die, after choosing a claimant and after first use of the new service. On each reload, exactly one outcome is active, the gate stays open, the other claimant has appropriate dialogue and repeated turn-in gives no second payment. Verify prior Vale saves have a deliberate entry rule. Capture browser and Mac proof before expanding to .04–.08.
 
