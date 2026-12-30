@@ -601,6 +601,7 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 func (f *fieldSession) recall() {
 	f.holdLaunch()
 	f.resetHelmWatch()
+	f.releaseLoft()
 	f.holdPump()
 	f.interrupted = ""
 	f.resetActions()
@@ -1153,6 +1154,9 @@ func (f *fieldSession) volleyTarget(e *foeState, s *storyStrike) int {
 			continue
 		}
 		distance := e.dist(f.Members[i])
+		if e.ID == loftCollector && f.Marks[secondCut] == 1 && distance <= f.secondToll.shoals.Lightship.Cutter.Harness && f.clothWearer() == i {
+			return -1
+		}
 		if distance <= s.VolleyBeyond {
 			return -1
 		}
@@ -1715,6 +1719,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			f.markLevy(e, phase, victim)
 			return
 		}
+		if e.ID == loftCollector && f.collectorAim(e, p) {
+			return
+		}
 		if e.Hits == 0 && f.lessonSparks(e, pos) {
 			return
 		}
@@ -1907,6 +1914,9 @@ func (f *fieldSession) hitAt(e *foeState, victim, hp, power int, heavy, guarded,
 	}
 	absorb := normalAbsorb(m.ArmorAbsorb + armor)
 	cover := f.crewCover(e, victim)
+	if heavy && e.ID == loftCollector && f.Marks[secondCut] == 2 && f.clothWearer() == victim {
+		cover += f.secondToll.shoals.Lightship.Cutter.Cover
+	}
 	amount := max(1, power-absorb-cover)
 	if heavy {
 		amount *= 2
@@ -2220,6 +2230,11 @@ func (f *fieldSession) fight(dt float64) {
 		f.checkCraneLine()
 	}
 	f.advanceHelmWatch()
+	if f.Marks[loftRun] == loftReady {
+		if e := f.foe(loftCollector); e == nil || !e.Chasing {
+			f.releaseLoft()
+		}
+	}
 	if f.Marks[flashStage] > 0 {
 		f.advanceFlash()
 	}

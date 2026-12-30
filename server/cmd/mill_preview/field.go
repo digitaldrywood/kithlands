@@ -1681,6 +1681,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		if e.ID == shaleSlug && liveBlast(&e) {
 			f.pannierWarning(&e, i)
 		}
+		if e.ID == loftCollector && liveBlast(&e) {
+			f.collectorWarning(&e, i)
+		}
 		if e.ID == lightCaptain || lightGuardBit(e.ID) != 0 {
 			if e.ID == lightCaptain && liveBlast(&e) {
 				f.winchWarning(&e)

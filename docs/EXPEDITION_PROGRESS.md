@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Den’s distress call · #354
+
+[Orven at the Lightship](proofs/expedition-orven-gEggu0KL/orven.webp) is an optional level 20 fight. Inspected both crew and low-health solo offers and the live targeting warning in Chrome. TestEarnedCutter passed nine scripted cases. Held in the first shot, Mira took 88 without her mantle versus 67 with it. The rested solo hero won in 39 seconds with 25% health left. The unattended mantle trio still won at 23% minimum health and 17.6 healer mana. TestLoftWatch, both ferry and ring suites, the passenger line check and Mac trial exclusion passed, along with validation, balance simulation and desktop and browser save reloads.
+
 ## December 29 · Avice’s sounding ring · #346
 
 [The port hand](proofs/expedition-avice-qxqCXdOz/avice.webp) adds a level 14 decision about bringing fishing boats home in fog. TestEarnedPortHand took 270.6 and 281.6 simulated seconds after acceptance on the merged route, with nine and seven kills, no downs and the ring still fitted after reload. TestPortHandFittings covered both choices for all 38 legal founders. Inspected the chain locker and ring selection in Chrome. The catalog now contains 444 briefs.

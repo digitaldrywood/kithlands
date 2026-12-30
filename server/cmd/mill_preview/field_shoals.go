@@ -1052,6 +1052,7 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		add("cross", label)
 		if site.ID == lightReturn {
 			f.dockPassageRides(add)
+			f.loftCard(c, add)
 		}
 		if site.ID == lightFerry && f.Marks[shoalWatch] != 0 {
 			f.quayCard(c, add)
@@ -1068,6 +1069,10 @@ func (f *fieldSession) litterClear() bool {
 
 func (f *fieldSession) shoalReply(site, verb string) {
 	f.detourHost = ""
+	if strings.HasPrefix(verb, "loft:") {
+		f.loftReply(site, verb)
+		return
+	}
 	if strings.HasPrefix(verb, "cut:") {
 		f.ferryOrderReply(site, verb)
 		return

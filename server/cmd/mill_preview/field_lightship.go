@@ -16,6 +16,7 @@ const (
 )
 
 type lightshipDef struct {
+	Cutter                                                                cutterDuel
 	Cradle                                                                dockRigPlanDef
 	Watch                                                                 helmChallenge
 	School                                                                shoalSchool
@@ -33,6 +34,9 @@ type lightshipDef struct {
 
 func (f *fieldSession) checkLightship() error {
 	d := &f.secondToll.shoals.Lightship
+	if err := d.Cutter.check(f); err != nil {
+		return err
+	}
 	if err := d.Watch.check(f); err != nil {
 		return err
 	}
@@ -109,6 +113,9 @@ func (f *fieldSession) lightTurn(k int) bool {
 	return true
 }
 func (f *fieldSession) lightshipDormant(id string) bool {
+	if id == loftCollector {
+		return f.Marks[loftRun] != loftReady
+	}
 	if bit := craneBit(id); bit != 0 {
 		return f.Marks[craneAttack]&bit == 0
 	}
@@ -145,6 +152,10 @@ func (f *fieldSession) lightshipSpec(id string, s *foeSpec) {
 	}
 }
 func (f *fieldSession) lightshipDrop(e *foeState, p *lootPile) {
+	if e.ID == loftCollector {
+		f.cutterDrop(p)
+		return
+	}
 	if bit := saltWatchBit(e.ID); bit != 0 {
 		f.Marks[saltWatch] &^= bit
 		if f.Marks[saltWatch] == 0 {
