@@ -102,6 +102,9 @@ func (f *fieldSession) coilRelayStop() (riverStep, bool) {
 		s = r.Call
 	case relayBrace:
 		s = d.Brace
+		if f.Marks[coilCopperMark] == copperSaved {
+			s.Line = f.secondToll.coal.Sounding.Copper.Choice
+		}
 	case relayDrain:
 		s = d.Drain
 	case relayVent:
@@ -116,6 +119,9 @@ func (f *fieldSession) coilRelayStop() (riverStep, bool) {
 		s.Task = r.Warning
 		if f.Marks[relayProgress] == relayEast {
 			s.Task = r.Danger
+			if f.Marks[coilCopperMark] == copperScreen {
+				s.Task = f.secondToll.coal.Sounding.Copper.Screen
+			}
 		}
 	}
 	return s, true
@@ -128,14 +134,20 @@ func (f *fieldSession) coilRelayCard(c *councilCard, s riverStep, add func(strin
 		c.Question = s.Retry
 	}
 	if f.Marks[relayGuard] == 0 {
+		saved := current == relayBrace && f.Marks[coilCopperMark] == copperSaved
 		for i, label := range s.Choices {
 			if current == relayBrace && i == 0 {
 				if _, risk := f.supplyRisk("", map[string]int{d.Item: 1}); risk != "" {
-					c.Clue += " " + d.Short
+					if !saved {
+						c.Clue += " " + d.Short
+					}
 					continue
 				}
 			}
 			add(fmt.Sprintf("relay:%d:%d", current, i), label)
+		}
+		if saved {
+			add("relay:wire", f.secondToll.coal.Sounding.Copper.Ground)
 		}
 	}
 	add("leave", f.secondToll.coal.Leave)
@@ -165,6 +177,13 @@ func (f *fieldSession) coilRelayReply(j *coalJob, s riverStep, site, verb string
 		return
 	}
 	current := f.Marks[relayProgress]
+	if current == relayBrace && verb == "relay:wire" && f.Marks[coilCopperMark] == copperSaved {
+		f.Marks[coilCopperMark] = copperGround
+		f.Marks[relayGround] = 3
+		f.setCoilRelay(relayEast)
+		f.Progress.Message = f.sowStep(j, 2).Task
+		return
+	}
 	for i := range s.Choices {
 		if verb != fmt.Sprintf("relay:%d:%d", current, i) {
 			continue
@@ -178,6 +197,9 @@ func (f *fieldSession) coilRelayReply(j *coalJob, s riverStep, site, verb string
 					return
 				}
 				next = relayEast
+			}
+			if f.Marks[coilCopperMark] == copperSaved {
+				f.Marks[coilCopperMark] = copperScreen
 			}
 			f.Marks[relayGround] = i + 1
 		} else if i != s.Correct {

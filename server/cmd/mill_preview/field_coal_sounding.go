@@ -42,6 +42,7 @@ type coilWhistle struct {
 }
 
 type coalSounding struct {
+	Copper                                                                    coilCopper
 	Relay                                                                     coilRelay
 	Leaf                                                                      singingLeaf
 	Whistle                                                                   coilWhistle
@@ -90,6 +91,9 @@ func (f *fieldSession) checkSounding() error {
 	d := &f.secondToll.coal.Sounding
 	if len(d.Jobs) == 0 {
 		return nil
+	}
+	if err := d.Copper.check(d.Sling); err != nil {
+		return err
 	}
 	if err := d.Relay.check(f); err != nil {
 		return err
@@ -185,6 +189,22 @@ func (f *fieldSession) sowStep(j *coalJob, n int) riverStep {
 				s.Task = r.Approach
 			case 2:
 				return r.Print
+			}
+		}
+		if n == 1 && f.relayRoute() != nil {
+			switch f.Marks[coilCopperMark] {
+			case copperSaved:
+				s.Line = d.Copper.Saved
+			case copperBurnt:
+				s.Line = d.Copper.Burnt
+			default:
+				if f.foe(sowWire) != nil {
+					if f.Marks[coilReserve] == 1 {
+						s.Task = d.Copper.Crew
+					} else {
+						s.Task = d.Copper.Lead
+					}
+				}
 			}
 		}
 		if k := f.Marks[coilTrail]; n == 3 && k >= 1 && k <= len(d.Whistle.Trails) {
@@ -590,7 +610,16 @@ func (f *fieldSession) sowSpec(id string, s *foeSpec) {
 func (f *fieldSession) slingShot(e *foeState, pos point) bool {
 	d := &f.secondToll.coal.Sounding
 	s := d.Sling
-	if e.Hits != 2 || e.HP*100 > e.MaxHP*d.SlingBelow || e.Bind > 0 || f.tauntLeft(e) > 0 || e.dist(pos) > s.Reach || !f.mesh.clear(e.point, pos) {
+	if e.Hits != 2 || e.HP*100 > e.MaxHP*d.SlingBelow {
+		return false
+	}
+	if f.crossfireShot(e) {
+		return true
+	}
+	if e.Bind > 0 || f.tauntLeft(e) > 0 {
+		return false
+	}
+	if e.dist(pos) > s.Reach || !f.mesh.clear(e.point, pos) {
 		return false
 	}
 	e.Hits++
@@ -604,10 +633,11 @@ func (f *fieldSession) retreatFromCoil(e *foeState, p patrol, step float64) {
 	}
 	mark := point{e.AOEX, e.AOEZ}
 	dist := e.dist(mark)
-	if dist <= 0 || dist >= p.Opener.Reach {
+	if dist <= 0 || dist == p.Opener.Reach {
 		return
 	}
-	next := e.add(e.sub(mark).mul(min(step, p.Opener.Reach-dist) / dist))
+	offset := max(-step, min(step, p.Opener.Reach-dist))
+	next := e.add(e.sub(mark).mul(offset / dist))
 	if next.dist(f.anchor()) <= pursuitRange && !p.beyondLeash(next) && f.mesh.clear(e.point, next) && f.mesh.clear(next, mark) {
 		e.point = next
 	}
@@ -627,6 +657,10 @@ func (f *fieldSession) sowWarning(e *foeState) {
 }
 
 func (f *fieldSession) sowImpact(e *foeState, cast string, center point, caught int) {
+	if e.ID == sowWire && caught > 0 && cast == f.secondToll.coal.Sounding.Sling.Name {
+		f.noteCopper(copperBurnt)
+		return
+	}
 	if e.ID == cisternBoss {
 		f.startReverse(e, cast)
 		return

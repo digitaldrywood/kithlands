@@ -98,6 +98,10 @@ At the signal mast, bring a spare ration and choose [Send Tiv](docs/proofs/exped
 
 For a safer crossing, right the flag. Taking the canvas instead protects the load.
 
+## Save the copper at Low Beacon
+
+During A nest of glass, watch for the [Coil robber’s Parting shot](docs/proofs/expedition-coil-robber-PauHTPU4/coil-robber.webp). Clear the ring or interrupt the shot before it hits the rear of the party. Take the salvaged wire to the cracked arch. Ground the line with it or work both vents to keep the wire for the second volley.
+
 ## Pack for a long crossing in the level 20 trial
 
 After collecting your Mint wages, take two spare rations and one water to the Court larder. Packing supper costs 24 gold, or you can do it yourself with Cooking 25. Look for [Drovers’ supper in Bags](docs/proofs/expedition-supper-SezAw5eG/supper.webp) on the Islands or in Coal Orchard. Between fights, when someone falls to 65% health or mana, serve it to restore up to 20% of both to the whole party while traveling.

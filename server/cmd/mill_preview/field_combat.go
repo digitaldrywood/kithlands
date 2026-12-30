@@ -753,6 +753,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 			f.markPannier(e)
 		}
 	}
+	if e.ID == sowWire {
+		f.noteCopper(copperSaved)
+	}
 	if e.ID == pressScribe {
 		f.pressCharge(e)
 	}
@@ -1472,6 +1475,13 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	heavy := e.Remaining > 0
 	if heavy {
 		if e.ID == sowWire && p.Opener != nil && e.Cast == f.secondToll.coal.Sounding.Sling.Name {
+			if (e.Bind > 0 || f.tauntLeft(e) > 0) && f.savingCopper() {
+				e.endWindup()
+				e.Status = "Attacking"
+				e.Timer = phase.Interval
+				f.Progress.Message = f.secondToll.coal.Sounding.Copper.Pinned
+				return
+			}
 			f.retreatFromCoil(e, p, spec.Speed*dt)
 		}
 		if f.thorns(e) && f.impactCount(point{e.AOEX, e.AOEZ}, e.Radius) == 0 {
@@ -1713,6 +1723,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				e.Stun = f.secondToll.shoals.Lightship.School.Recovery
 				e.Status = "Stunned"
 			}
+			return
+		}
+		if opening && e.ID == sowWire && f.crossfireShot(e) {
 			return
 		}
 		if opening && e.ID == wreckHound {

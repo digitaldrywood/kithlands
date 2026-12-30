@@ -27,6 +27,20 @@
   "leave":"Leave the box"
  },
  "slingBelow":68,
+ "copper":{
+   "reach":10.5,
+   "windup":2.6,
+   "lead":"South to the cold coil. Save Leni’s wire. Taunt, root, interrupt or dodge the parting shot.",
+   "crew":"West to the cold coil. Pin the robber, interrupt his parting shot or dodge to save Leni’s wire.",
+   "rush":"Two attackers risk a shot at the farthest. Taunt or root to pin him.",
+   "shot":"Parting shot · Interrupt or clear the ring to save the wire.",
+   "saved":"The copper’s still bright. Take it to the cracked arch. Leave the warm strands in place.",
+   "burnt":"The shot fused the copper. Bring iron to the arch or open the vents. Leave the warm strands in place.",
+   "pinned":"Pinned · No parting shot",
+   "ground":"Ground with salvaged wire",
+   "choice":"Use the wire now, or save it to stop the second volley at the east ear. Iron is quick. The vents are free.",
+   "screen":"The copper trips the safety latch. Dodge the first shot at the east ear. There won’t be a second."
+ },
  "sling":{"name":"Parting shot","warning":"Leave the ring or interrupt. Root or taunt to pin him.","reach":5.75,"windup":2.1,"impact":9,"radius":3.3,"recovery":1.5,"crowdPower":4},
  "coal_sounding":{"name":"The Listening Ground","x":0,"z":1160,"w":202,"d":70},
  "areas":[

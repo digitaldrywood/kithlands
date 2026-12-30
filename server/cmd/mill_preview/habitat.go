@@ -214,6 +214,17 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 			if e.ID == yardChewer && p.Opener.FollowOnBlock && inside > 0 {
 				e.PriorityWarning = true
 			}
+			if e.ID == sowWire && f.savingCopper() {
+				d := &f.secondToll.coal.Sounding
+				if e.Cast == d.Sling.Name {
+					e.PriorityWarning = true
+					return d.Copper.Shot, travel, false, false
+				}
+				if f.coilAttacker(e) >= 0 {
+					e.PriorityWarning = true
+					return d.Copper.Rush, travel, false, false
+				}
+			}
 			if e.ID == wreckHound && f.impactCount(point{e.AOEX, e.AOEZ}, f.secondToll.shoals.Hawser.Snap.Radius) > 1 {
 				e.PriorityWarning = true
 				h := &f.secondToll.shoals.Hawser

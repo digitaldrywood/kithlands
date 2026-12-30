@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Carry copper from Low Beacon to the arch · #354
+
+[Parting shot and the cracked arch](proofs/expedition-coil-robber-PauHTPU4/coil-robber.webp) were inspected in the browser. TestEarnedCoilSling ran from the Mint with solo, preset and automated groups. The preset party interrupted with 1.5 seconds left and saved the wire. Ignoring the same shot lost it and left 54.1% healer mana against 84.3% with the interrupt. TestCoilCrossfire passed. The copper can ground the next relay or screen the second volley.
+
 ## December 29 · Retain the last homecoming through a replay · #346
 
 The broad suite caught lost Fenn net instructions on replay, an assembly note appearing without a ferry decision, and a wrist test that tried to make every advanced guard using the same base item. Preserve the completed ferry and pupil choices while replaying. TestReplayJournal passed all nine origins including reload. TestFinishedStories, TestCraftWristSlot, TestFerryAssay, TestFerryManifest and TestFerryNetGates passed in the targeted rerun. The original broad run is still in progress.

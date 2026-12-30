@@ -1079,6 +1079,13 @@ func (f *fieldSession) currentPatrol(i int) patrol {
 			p.Opener = &open
 		}
 	}
+	if p.Opener != nil && p.FollowUp != nil && f.screenedRelay(p.ID) {
+		open := *p.Opener
+		open.VolleyBeyond = 0
+		open.FollowOnCrowd = false
+		open.Warning = f.secondToll.coal.Sounding.Copper.Screen
+		p.Opener, p.FollowUp = &open, nil
+	}
 	if p.ID == sowWire && f.Foes[i].Cast == f.secondToll.coal.Sounding.Sling.Name {
 		p.Opener = &f.secondToll.coal.Sounding.Sling
 	}
