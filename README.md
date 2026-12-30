@@ -66,6 +66,10 @@ At level 12, alchemists can help Ren investigate The glass that sweats. Gather s
 
 At Lanternhook, sidestep or interrupt the Blackwater cur’s first rush. Blocking it tightens the [mooring chain](docs/proofs/expedition-chain-NTRHFmde/chain.webp). If that happens, spread out and dodge or guard the sweep.
 
+## Protect your back line on the Bottom Stair
+
+The Deputy of seals can [stamp the ground under a distant attacker](docs/proofs/expedition-customs-routes-k5JXLlpm/stamp.webp). Spread out before the second stamp. Interrupt Red impression or move the marked companion out of the wax. Once the circle appears, it stays put.
+
 ## Search the Saltglass pumpworks
 
 At level 13, ask Ren at the Shares about Eleven buttons. Take a spare ration and a bandage east to the [intake gauge](docs/proofs/expedition-undertow-thT1509k/undertow.webp). Pick which gallery to clear first. At the bell, interrupt Harran, dodge clear or block his entire hit to turn the pump brake against him. Bring his payroll back to Ren to open a clinic or a kitchen.

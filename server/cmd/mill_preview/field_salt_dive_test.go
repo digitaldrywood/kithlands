@@ -307,6 +307,82 @@ func TestSealCutterApproach(t *testing.T) {
 	}
 }
 
+func TestEarnedDeputyStamp(t *testing.T) {
+	source := os.Getenv("KITHLANDS_DEPUTY_STAMP")
+	if source == "" {
+		t.Skip("set KITHLANDS_DEPUTY_STAMP to a trio save with a stamp on the striker")
+	}
+	g, dir := trialGame20(t), trialBandDir(t)
+	for _, action := range []string{"wait", "interrupt"} {
+		t.Run(action, func(t *testing.T) {
+			f, err := g.newField(dir, restSaveCopy(t, source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.step(fieldCommand{Init: true}, time.Unix(1, 0))
+			i, e := f.liveFoe("dive_notary")
+			if e == nil || e.Cast != f.currentPatrol(i).Trap.FollowUp.Name || e.Marked&(1<<striker) == 0 {
+				t.Fatal("expected a stamp on the striker")
+			}
+			start, hp := f.Elapsed, f.Progress.HP
+			if action == "interrupt" {
+				pulse(f, fieldCommand{Action: action})
+				if liveBlast(e) || e.Stun <= 0 {
+					t.Fatal("stamp was not interrupted", f.Progress.Message)
+				}
+			}
+			for n := 0; n < 30 && liveBlast(e); n++ {
+				pulse(f, fieldCommand{})
+			}
+			t.Logf("Stamp %s %.1fs %v to %v deputy HP %d", action, f.Elapsed-start, hp, f.Progress.HP, e.HP)
+			if liveBlast(e) || (f.Progress.HP[striker] < hp[striker]) != (action == "wait") {
+				t.Fatal("unexpected outcome")
+			}
+		})
+	}
+}
+
+func TestDeputyBackLine(t *testing.T) {
+	f := marchingTrio(t)
+	f.Progress.XP = f.rules.Levels[11]
+	f.rest(&f.Progress)
+	i, e := f.liveFoe("dive_notary")
+	if e == nil {
+		t.Fatal("missing deputy")
+	}
+	trap := f.currentPatrol(i).Trap
+	f.warp(e.add(point{X: -2}))
+	f.Target = e.ID
+	f.advanceFoe(i, .05)
+	f.stopCast(e)
+	e.Stun = 0
+	e.HP = e.MaxHP / 2
+	f.Members[striker] = e.add(point{X: -6})
+	f.Members[healer] = e.add(point{X: -8})
+	e.Threat[tank], e.Threat[striker], e.Threat[healer] = 90, 15, 0
+	at := f.Members[striker]
+	if f.counterCenter(e, trap, f.anchor()) != at {
+		t.Fatal("the deputy ignored the farthest attacker", f.Progress.Size, f.Progress.HP, trap.RearReach, f.mesh.clear(e.point, at))
+	}
+	e.Threat[healer] = 5
+	if f.counterCenter(e, trap, f.anchor()) != f.Members[healer] {
+		t.Fatal("a healer with threat should draw the stamp")
+	}
+	f.Members[healer] = e.add(point{X: -trap.RearReach - 1})
+	f.advanceFoe(i, .05)
+	if e.Cast != trap.FollowUp.Name || (point{e.AOEX, e.AOEZ}) != at {
+		t.Fatal("wrong counter", e.fieldCast, e.AOEX, e.AOEZ, at)
+	}
+	f = reloadOrders(t, f)
+	e = &f.Foes[i]
+	f.Members[striker] = f.Members[tank]
+	before := f.Progress.HP
+	f.advanceFoe(i, e.Remaining+.01)
+	if f.Progress.HP != before || !e.BraceSpent {
+		t.Fatal("stamp followed its target across reload", before, f.Progress.HP)
+	}
+}
+
 func TestSaltDeputyCounter(t *testing.T) {
 	for _, path := range []string{"interrupt", "dodge", "hit"} {
 		t.Run(path, func(t *testing.T) {

@@ -337,6 +337,9 @@ func (g *game) loadField(dir, path string, seed int64, b []byte) (*fieldSession,
 			if trap.CounterThreats < 0 || trap.CounterThreats > len(f.Progress.HP) || trap.CounterThreats > 0 && !trap.CounterOnBrace {
 				return nil, fmt.Errorf("invalid brace threat count for %q", p.ID)
 			}
+			if trap.RearReach < 0 || trap.RearReach > 0 && (!trap.CounterOnBrace || trap.RearReach <= trap.FollowUp.Radius) {
+				return nil, fmt.Errorf("invalid counter reach for %q", p.ID)
+			}
 			if trap.BracePercent < 0 || trap.BracePercent >= 100 || trap.BraceBelow < 0 || trap.BraceBelow > 100 || (trap.BracePercent == 0) != (trap.BraceBelow == 0) || trap.CounterOnBrace && trap.BraceBelow == 0 {
 				return nil, fmt.Errorf("invalid brace for %q", p.ID)
 			}

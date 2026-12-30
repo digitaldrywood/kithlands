@@ -58,11 +58,12 @@ type patrolStrike struct {
 }
 
 type patrolTrap struct {
-	CounterOnBrace   bool   `json:"counterOnBrace,omitempty"`
-	CounterThreats   int    `json:"counterThreats,omitempty"`
-	BraceBelow       int    `json:"braceBelow,omitempty"`
-	BracePercent     int    `json:"bracePercent,omitempty"`
-	Cue              string `json:"cue,omitempty"`
+	RearReach        float64 `json:"rearReach,omitempty"`
+	CounterOnBrace   bool    `json:"counterOnBrace,omitempty"`
+	CounterThreats   int     `json:"counterThreats,omitempty"`
+	BraceBelow       int     `json:"braceBelow,omitempty"`
+	BracePercent     int     `json:"bracePercent,omitempty"`
+	Cue              string  `json:"cue,omitempty"`
 	Opener, FollowUp patrolStrike
 }
 

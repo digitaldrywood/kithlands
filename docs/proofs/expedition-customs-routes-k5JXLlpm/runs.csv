@@ -1,0 +1,13 @@
+road,team,segment,fights,zero_damage,damage,healing,median_seconds,lowest_hp_pct,min_healer_mana,route_seconds,route_combat_seconds,route_downs,route_wipes,after_mint_meals,after_mint_drinks
+Lightship,solo,all,111,9,1614,0,9.2,32,,5133.6,939.3,0,0,9,3
+Lightship,solo,customs,14,0,246,0,10.55,39,,5133.6,939.3,0,0,9,3
+Lightship,solo,15-20,21,0,714,0,10.6,32,,5133.6,939.3,0,0,9,3
+Lightship,trio,all,113,37,1625,1090,4.7,13,39.8,4867.6,653.7,0,0,0,0
+Lightship,trio,customs,13,6,106,84,4.5,87,93.0,4867.6,653.7,0,0,0,0
+Lightship,trio,15-20,23,4,479,254,7.2,36,76.5,4867.6,653.7,0,0,0,0
+Orchard,solo,all,111,10,1429,0,8.3,37,,5442.6,881.6,0,0,7,4
+Orchard,solo,customs,14,0,236,0,10.85,47,,5442.6,881.6,0,0,7,4
+Orchard,solo,15-20,19,0,518,0,10.9,45,,5442.6,881.6,0,0,7,4
+Orchard,trio,all,116,37,1922,1419,4.65,12,27.0,5373.8,690.4,0,0,0,3
+Orchard,trio,customs,13,5,92,92,4.4,86,92.0,5373.8,690.4,0,0,0,3
+Orchard,trio,15-20,27,3,732,468,9.2,28,27.0,5373.8,690.4,0,0,0,3

@@ -1782,6 +1782,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 		} else if s := p.nextStrike(cast, exposed); s != nil && !ranged && (exposed > 0 || opening && p.Opener.FollowOnBlock && blocked != 0) {
 			if p.Trap != nil && p.Trap.CounterOnBrace {
+				center = f.counterCenter(e, p.Trap, center)
 				e.BraceSpent = true
 			}
 			if e.ID == worksCrawler {
@@ -1889,7 +1890,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 			e.BraceSpent = true
 			s := trap.FollowUp
-			f.markCast(e, s.Name, s.Windup, s.Radius, pos)
+			f.markCast(e, s.Name, s.Windup, s.Radius, f.counterCenter(e, trap, pos))
 			return
 		}
 		if e.Hits == 0 && (native != nil || p.storyGuardian && f.Home != nil) {
@@ -1966,6 +1967,22 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 
 // Record who was in the original warning. Swapping control never changes
 // the wearer's party slot. Interrupts cancel the mark with the cast.
+func (f *fieldSession) counterCenter(e *foeState, trap *patrolTrap, original point) point {
+	if trap.RearReach == 0 || f.Progress.Size < 2 {
+		return original
+	}
+	center, distance := original, trap.FollowUp.Radius
+	for i := range f.Progress.Size {
+		if e.Threat[i] <= 0 || !f.insideImpact(i, e.point, trap.RearReach) {
+			continue
+		}
+		if d := e.dist(f.Members[i]); d > distance {
+			center, distance = f.Members[i], d
+		}
+	}
+	return center
+}
+
 func (f *fieldSession) markCast(e *foeState, name string, duration, radius float64, center point) {
 	e.Marked = 0
 	for i := range f.Progress.Size {

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · A second stamp on the back line · #354
+
+[Four uninterrupted journeys on ca0d88b3e](proofs/expedition-customs-routes-k5JXLlpm/runs.csv) with the opposite apprentice choices reached 20 across 451 encounters in 5.78 simulated hours with no downs. In the customs office, trios took no damage on 11 of 26 pulls versus zero of 28 solo. The deputy now stamps the farthest visible threat in reach on a party counter. From the same [fresh trio save at level 12](proofs/expedition-customs-routes-k5JXLlpm/stamp.webp), waiting cost Rook 51 of 91 HP while Daze stopped the stamp without damage. The active trio finished Lightship without a wipe. All four SaltDive variants and the solo counter checks passed. An initial targeting test placed its attacker across the edge of the walkable stair. Moving both allies along the stair passed the mark and save reload checks. Data validation and balance simulation passed. No human hours added.
+
 ## December 29 · Prepare F8 saves during launch · #346
 
 [Four adventure cards](proofs/expedition-f8-YlXn3m8J/adventures.webp) returned in 35.5 ms from F8 to HTTP response in a headless browser with copied trial saves. The integrated Go test measured 3.431 seconds cold, 3.862 seconds for background preparation and 7.7 ms for a prepared list. Opening immediately can still wait. All 15 focused integration tests passed. Concurrent preview lookup, save replacement, independent companies, paging and Mac trial exclusion passed a separate rerun. Browser reload, headless Mac creation and reload, data validation and balance simulation passed. Broad regression and race runs still in progress.
