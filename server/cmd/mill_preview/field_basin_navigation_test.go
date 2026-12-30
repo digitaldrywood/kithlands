@@ -300,32 +300,37 @@ func pilotTowApproach(p *pilgrimage, dir string, side int, save func(string)) {
 			pilotBellPull(p, dir, save, false)
 			break
 		}
-		q := f.secondToll.wood.Jobs[i].Quest
-		c.acceptQuest(q.ID)
-		for n := range q.Goal {
-			s := f.woodStep(i, n)
-			mintGuide(p, q.ID, s.Site, true)
-			k := s.Correct
-			switch {
-			case i == 11 && n == 1 || i == 12 && n == 0:
-				k = f.ridgeOutlet()
-			case i == 18 && n == 0:
-				k = side
-			case i == 18 && n == 1 && side == 1:
-				c.collectNearby = false
-				fightPip(c, q)
-				c.collectNearby = true
-				continue
-			case i == 19 && n > 0:
-				k = side
-			}
-			pierChoice(c, s.Site, ":"+f.woodToken(i, n, k))
-		}
-		c.visit(q.NPC)
-		c.claim(q.ID)
+		pilotTowWoodJob(p, side, i)
 	}
 	save("marit")
 	pierChoice(c, woodHome, ":punt")
+}
+
+func pilotTowWoodJob(p *pilgrimage, side, i int) {
+	c, f := p.campaign, p.f
+	q := f.secondToll.wood.Jobs[i].Quest
+	c.acceptQuest(q.ID)
+	for n := range q.Goal {
+		s := f.woodStep(i, n)
+		mintGuide(p, q.ID, s.Site, true)
+		k := s.Correct
+		switch {
+		case i == 11 && n == 1 || i == 12 && n == 0:
+			k = f.ridgeOutlet()
+		case i == 18 && n == 0:
+			k = side
+		case i == 18 && n == 1 && side == 1:
+			c.collectNearby = false
+			fightPip(c, q)
+			c.collectNearby = true
+			continue
+		case i == 19 && n > 0:
+			k = side
+		}
+		pierChoice(c, s.Site, ":"+f.woodToken(i, n, k))
+	}
+	c.visit(q.NPC)
+	c.claim(q.ID)
 }
 
 func TestEarnedTowReturn(t *testing.T) {
@@ -384,6 +389,16 @@ func pilotTowReturn(p *pilgrimage, dir string, side int, save func(string)) {
 		}
 	}
 	runRootboundWell(p, dir, 0, f.Marks[woodShaft]-1)
+	projected := f.Progress.XP
+	for _, i := range shelfReturnJobs() {
+		q := f.secondToll.shelf.Jobs[i].Quest
+		if !f.done(q.ID) {
+			projected += f.questXP(q.Level, q.XP)
+		}
+	}
+	if projected < f.rules.Levels[27] && !f.done("wood_span") {
+		pilotTowWoodJob(p, side, 12)
+	}
 	pierChoice(c, f.woodCradle(true), ":cross")
 	whaleReunion(p, dir, 0, side, "")
 	pilotShelfReturn(p, side)
@@ -400,9 +415,13 @@ func pilotTowReturn(p *pilgrimage, dir string, side int, save func(string)) {
 	}
 }
 
+func shelfReturnJobs() []int {
+	return []int{mereRace, kiteFirst, kiteMimic, havenList, havenSound}
+}
+
 func pilotShelfReturn(p *pilgrimage, side int) {
 	c, f := p.campaign, p.f
-	for _, i := range []int{mereRace, kiteFirst, kiteMimic, havenList, havenSound} {
+	for _, i := range shelfReturnJobs() {
 		q := f.secondToll.shelf.Jobs[i].Quest
 		if f.done(q.ID) {
 			continue
