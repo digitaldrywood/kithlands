@@ -772,6 +772,10 @@ At level 20, after repairing the roof and funding the passenger line, ask Neve f
 
 When the road bends around a ditch, follow [Next turn](docs/proofs/expedition-turn-ApMKWaSV/cross.webp) on the compass. The map still marks your destination. If the ember goes cold, return to Burner’s Cross for a free retry. You can still save Ferra. At Tern, if the wolf joins the cutter, [interrupt Net sweep](docs/proofs/expedition-turn-ApMKWaSV/tern.webp) or get clear of the wider net.
 
+At the Mint cage after Back pay, choose Compare roads and [ask about the split ring](docs/proofs/expedition-slate-bYX8ZI71/guild.webp). You can commission a weapon or a ring for 160 gold and one iron. The ring comes with tackle for the crane and a wedge for the grate. Use the tools to separate the guards. Rescue both workers at either site and the crew upgrades the ring to epic once, even if you left it in the vault. The upgrade preserves a fitted gem.
+
+After The last load of slate, [look back at the landing](docs/proofs/expedition-slate-bYX8ZI71/roofs.webp). The wagon is empty. Either the pickers’ dormitory or the Soot cage has a slate roof, depending on how you set the points.
+
 On the Orchard road, give Pell the shipping stub after The last load of slate. Choose [Home to Old Mill](docs/proofs/expedition-home-EiYJ1ZQp/pell.webp) and follow the marker to the Soot cage. Pick the Tip Yard ride, then take the return wagon, launch and skiff. You can leave Orr for another visit.
 
 After turning in A star at both ends, choose [Home to Old Mill](docs/proofs/expedition-home-EiYJ1ZQp/aster.webp) on Aster’s receipt. Follow the pilot boat marker. Take the boat to Saffron Quay, then follow the skiff marker. Your previous quest stays pinned.

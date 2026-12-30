@@ -119,6 +119,8 @@ func (d *grateRescue) card(f *fieldSession, c *councilCard, add func(string, str
 	wedge := d.Wedge
 	if f.Marks[mintParcel] == grateParcel {
 		wedge = f.secondToll.mint.Board.Use[1]
+	} else if f.Marks[rescueBillet] != 0 {
+		wedge = f.secondToll.mint.Board.Guild.Wedge
 	}
 	add("grate:wedge", wedge)
 	if r != nil {
@@ -166,9 +168,11 @@ func (f *fieldSession) openGrate(verb string) {
 	case "grate:wedge":
 		if f.Marks[mintParcel] == grateParcel {
 			f.Marks[mintParcel] = spentParcel
-		} else if _, risk := f.supplyRisk("", map[string]int{d.Item: 1}); risk != "" || !f.take(d.Item, 1) {
-			f.Progress.Message = d.Need
-			return
+		} else if f.Marks[rescueBillet] == 0 {
+			if _, risk := f.supplyRisk("", map[string]int{d.Item: 1}); risk != "" || !f.take(d.Item, 1) {
+				f.Progress.Message = d.Need
+				return
+			}
 		}
 		wave = (1 << start) | grateWedge
 	case "grate:lift":
@@ -236,6 +240,7 @@ func (f *fieldSession) grateDefeat(bit int) {
 			f.Marks[grateResult] = grateWon
 			f.questItem(q.Event, 1)
 			f.Progress.Message = d.Grate.Clear
+			f.stampGuildRing(grateParcel)
 		}
 	}
 }

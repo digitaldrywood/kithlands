@@ -756,7 +756,7 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 			add("descend", d.Below)
 			f.trackMintOrder(c, add)
 			if board {
-				add("compare", d.Board.Ask)
+				add("compare", f.mintBoardLabel())
 			}
 		}
 		return c
@@ -775,11 +775,11 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 			if f.mintOrderOpen() {
 				c.Clue += " " + fmt.Sprintf(d.Order.Lead, d.Order.Price, f.material(d.Order.Item).Name)
 				f.trackMintOrder(c, add)
-			} else if f.Marks[mintGrip] == 0 && (!board || f.hasMintWeapon()) {
+			} else if f.Marks[rescueBillet] == 0 && f.Marks[mintGrip] == 0 && (!board || f.hasMintWeapon()) {
 				c.Clue += " " + d.Order.Grip.Lead
 			}
 			if board {
-				add("compare", d.Board.Ask)
+				add("compare", f.mintBoardLabel())
 			}
 		}
 		return c
@@ -835,6 +835,10 @@ func (f *fieldSession) mintReply(site, verb string) {
 		return
 	}
 	if f.canCompareRoads(site) {
+		if strings.HasPrefix(verb, "guild:") {
+			f.signGuild(site, verb)
+			return
+		}
 		if strings.HasPrefix(verb, "buy:") {
 			if d.Board.page != "compare:stock" || f.inBattle() || f.departed() || !f.near(f.place(site)) {
 				return
@@ -850,7 +854,7 @@ func (f *fieldSession) mintReply(site, verb string) {
 		}
 		switch verb {
 		case "send:crane", "send:grate":
-			if d.Board.page != "compare:parcel" || f.Marks[mintParcel] != 0 || !f.near(f.place(site)) || f.inBattle() || f.departed() {
+			if f.Marks[rescueBillet] != 0 || d.Board.page != "compare:parcel" || f.Marks[mintParcel] != 0 || !f.near(f.place(site)) || f.inBattle() || f.departed() {
 				return
 			}
 			item, route := f.secondToll.shoals.Canvas.Item, craneParcel
@@ -871,7 +875,7 @@ func (f *fieldSession) mintReply(site, verb string) {
 			d.Board.page = ""
 			f.detourHost = site
 			return
-		case "compare", "compare:stock", "compare:parcel", "compare:coast", "compare:ash", "compare:back":
+		case "compare", "compare:guild", "compare:stock", "compare:parcel", "compare:coast", "compare:ash", "compare:back":
 			d.Board.page = verb
 			if verb == "compare:back" {
 				d.Board.page = ""

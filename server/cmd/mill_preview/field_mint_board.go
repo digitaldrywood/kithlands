@@ -14,6 +14,7 @@ const (
 )
 
 type mintBoard struct {
+	Guild                                                       rescueGuild
 	Roster, Join, Finish, Change                                string
 	Stock, PackNote, StockReady                                 string
 	Parcel, Letter, Empty                                       string
@@ -26,7 +27,7 @@ type mintBoard struct {
 }
 
 func (d mintBoard) check() error {
-	if d.Roster == "" || strings.Count(d.Change, "%s") != 3 || strings.Count(d.Join, "%s") != 1 || strings.Count(d.Finish, "%s") != 1 {
+	if !d.Guild.valid() || d.Roster == "" || strings.Count(d.Change, "%s") != 3 || strings.Count(d.Join, "%s") != 1 || strings.Count(d.Finish, "%s") != 1 {
 		return fmt.Errorf("invalid Mint roster directions")
 	}
 	if slices.Contains(d.Ship[:], "") || slices.Contains(d.Sent[:], "") || slices.Contains(d.Use[:], "") || slices.Contains([]string{d.Stock, d.PackNote, d.StockReady, d.Parcel, d.Letter, d.Empty, d.Ask, d.Title, d.Cage, d.Back, d.Choice, d.Missing, d.Coast, d.Ash, d.Harbour, d.Cart, d.TrackCoast, d.TrackAsh, d.TrackingCoast, d.TrackingAsh, d.Yard, d.Reef, d.Kiln}, "") || slices.Contains(d.Guard[:], "") || slices.Contains(d.Grate[:], "") || strings.Count(d.Pack, "%d") != 3 || strings.Count(d.Pack, "%s") != 2 || strings.Count(d.Order, "%d") != 1 || strings.Count(d.Order, "%s") != 1 || strings.Count(d.Recut, "%d") != 1 || strings.Count(d.Learned, "%s") != 1 {
@@ -115,6 +116,8 @@ func (f *fieldSession) mintRoadCard(c *councilCard, add func(string, string)) *c
 	bait := f.secondToll.shoals.Canvas.Item
 	c.Quest = d.Title
 	switch d.page {
+	case "compare:guild":
+		f.guildCard(c, add)
 	case "compare:stock":
 		c.Quest, c.Question, c.Clue = d.Stock, fmt.Sprintf("%d gold", f.Gold), d.StockReady
 		if f.Marks[mintParcel] == 0 {
@@ -147,6 +150,8 @@ func (f *fieldSession) mintRoadCard(c *councilCard, add func(string, string)) *c
 		approach := d.Guard[0]
 		if f.Marks[mintParcel] == craneParcel {
 			approach = d.Sent[0]
+		} else if f.Marks[rescueBillet] != 0 {
+			approach = d.Guild.CraneHint
 		} else if f.spareBait() {
 			approach = d.Guard[1]
 		}
@@ -158,6 +163,8 @@ func (f *fieldSession) mintRoadCard(c *councilCard, add func(string, string)) *c
 		approach := d.Grate[0]
 		if f.Marks[mintParcel] == grateParcel {
 			approach = d.Sent[1]
+		} else if f.Marks[rescueBillet] != 0 {
+			approach = d.Guild.WedgeHint
 		} else if a, _, hint := grate.tool(f); a.ID != "" {
 			approach = fmt.Sprintf(d.Learned, f.hero(f.Lineup[f.Leader]).Name)
 		} else if hint != "" {
@@ -180,12 +187,17 @@ func (f *fieldSession) mintRoadCard(c *councilCard, add func(string, string)) *c
 		if f.mintOrderOpen() || f.hasMintWeapon() {
 			price, _ := f.recutPrice()
 			c.Clue += fmt.Sprintf(d.Recut, price)
+		} else if f.Marks[rescueBillet] != 0 {
+			c.Clue += d.Guild.Receipt
 		} else {
 			c.Clue += d.Missing
 		}
 		add("compare:coast", d.Coast)
 		add("compare:ash", d.Ash)
-		if f.Marks[mintParcel] != spentParcel {
+		if f.mintOrderOpen() {
+			add("compare:guild", fmt.Sprintf(d.Guild.Offer, order.Price))
+		}
+		if f.Marks[mintParcel] != spentParcel && f.Marks[rescueBillet] == 0 {
 			add("compare:parcel", d.Parcel)
 		}
 		add("compare:stock", d.Stock)

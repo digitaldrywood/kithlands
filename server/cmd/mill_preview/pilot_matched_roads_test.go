@@ -260,6 +260,9 @@ func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []strin
 	}
 	start := f.Elapsed
 	parcel := os.Getenv("KITHLANDS_MATCHED_PARCEL") == "1"
+	if os.Getenv("KITHLANDS_MATCHED_GUILD") != "" {
+		pilotGuildRing(p, road, mode, dir, false)
+	}
 	if parcel {
 		dest, item, mark := "grate", f.secondToll.coal.Choir.Grate.Item, grateParcel
 		if road == "islands" {
@@ -313,6 +316,9 @@ func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []strin
 	}
 	if p.f != f || p.v.Level != 20 || !f.done(end) || p.wipes != 0 || p.v.Combat || f.Leader != tank {
 		p.fail("incomplete matched journey")
+	}
+	if os.Getenv("KITHLANDS_MATCHED_GUILD") != "" {
+		pilotGuildRing(p, road, mode, dir, true)
 	}
 	lowest := j.route.low
 	if j.optional.count > 0 {

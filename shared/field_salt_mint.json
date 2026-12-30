@@ -173,6 +173,22 @@
   ]
  },
  "board":{
+  "guild":{
+   "name":"The split ring","ask":"Compare roads · rescue ring","slot":"ring_1","quality":2,
+   "offer":"Rescue ring instead · %dg + iron",
+   "terms":"Edda • One billet. A weapon or this ring. My tools let you fight one guard at a time. Bring both workers home and they’ll seal the gap. Rare → Epic, plus a workshop upgrade.",
+   "join":"Buy %s · %dg + 1 %s",
+   "stored":"Equip in Bags. Locked against sale.",
+   "closed":"The billet’s already struck.",
+   "receipt":"Save both workers at the crane or grate to seal your ring. Rare → Epic, plus one workshop upgrade.",
+   "crane":"Guild tackle · save both in two fights",
+   "wedge":"Guild wedge · two fights for both",
+   "craneHint":"Use guild tackle to fight one guard at a time and save both hands.",
+   "wedgeHint":"Use the guild wedge to fight one guard at a time and save both fitters.",
+   "stamped":"The crew sealed your ring. Epic · Workshop upgrade earned.",
+   "coast":"Delva and Sebb stamped two little oars across the join in your ring.",
+   "kiln":"The fitters closed your ring with brass from the grate."
+  },
   "ask":"Compare roads",
   "roster":"Open Roster at Assayer’s bunk SW of the lower cage.",
   "join":"Join party · %s",

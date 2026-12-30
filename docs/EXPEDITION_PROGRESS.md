@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 30 · A rescue commission on either road · #354
+
+At the Mint, the [split ring](proofs/expedition-slate-bYX8ZI71/guild.webp) competes with a weapon order. The crew can separate two guards and earn a single epic upgrade by bringing both workers back. [Four journeys](proofs/expedition-slate-bYX8ZI71/journeys.csv) from earned Mint saves returned and reloaded with the ring equipped at epic +1. TestMatchedMintRoads used the guild choice and first aid. Lightship took 20.2 simulated minutes preset and 22.7 solo. Orchard took 28.4 and 29.6 respectively. No one went down. Lightship solo needed five meals, water and two bandages. Orchard solo used nine meals and three waters. Neither preset crew consumed those supplies. Gold is still abundant. TestGuildRingStorage preserved the upgrade through deposit, save, reload and withdrawal. TestGuildRingCareers checked both finishes on all 38 legal pairings.
+
+[The empty wagon and the finished roof](proofs/expedition-slate-bYX8ZI71/roofs.webp) reflect the choice after hand-in and reload. TestEarnedPellHome and TestEarnedLightshipHome passed. TestEarnedLightshipFinish compared the two lantern guards on a saved crew. An idle leader left both guards alive after 60.9 seconds. Active control beat them in 16.5 seconds. Both watches on Haul took another 54.9 seconds, with healer mana falling to 19.1. Normal travel time and human completion time remain separate questions.
+
+The browser reload test rejected the earlier stale shader code and passed on the rebuilt engine, including its compressed copies. All 31 shader checks, Mac and Chromium arrival and reload, data validation and the balance simulator passed. The full server suite on the earlier revision was still running.
+
 ## December 30 · Pell’s last wagon · #354
 
 [Pell and Aster](proofs/expedition-home-EiYJ1ZQp/pell.webp) now offer the same Home to Old Mill action after their respective campaign hand-ins. TestEarnedPellHome started with the shipping stub, rejected the early request, reloaded the cage guide, took the Tip Yard wagon and ordinary return, reloaded at the launch, crossed by skiff and reloaded at Old Mill with the roof complete and pin preserved. TestEarnedLightshipHome also passed. Chromium showed the reward and the cage marker after selecting the guide. Mac and browser arrival and reload passed.

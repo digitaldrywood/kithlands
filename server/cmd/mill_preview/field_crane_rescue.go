@@ -75,9 +75,12 @@ func (f *fieldSession) craneStep(s riverStep) riverStep {
 		s.Line += " " + d.Hook
 	}
 	s.Choices = d.Choices[:]
-	if f.Marks[mintParcel] == craneParcel {
+	if f.Marks[mintParcel] == craneParcel || f.Marks[rescueBillet] != 0 {
 		s.Choices = append([]string(nil), s.Choices...)
-		s.Choices[3] = f.secondToll.mint.Board.Use[0]
+		s.Choices[3] = f.secondToll.mint.Board.Guild.Crane
+		if f.Marks[mintParcel] == craneParcel {
+			s.Choices[3] = f.secondToll.mint.Board.Use[0]
+		}
 	} else if !f.spareBait() {
 		s.Line += " " + d.Need
 		s.Choices = s.Choices[:3]
@@ -116,7 +119,7 @@ func (f *fieldSession) startCrane(k int) {
 	if k == 3 {
 		if f.Marks[mintParcel] == craneParcel {
 			f.Marks[mintParcel] = spentParcel
-		} else if !f.spareBait() || !f.take(d.Canvas.Item, 1) {
+		} else if f.Marks[rescueBillet] == 0 && (!f.spareBait() || !f.take(d.Canvas.Item, 1)) {
 			return
 		}
 		mask = craneBelayed | 1
@@ -159,6 +162,9 @@ func (f *fieldSession) finishCraneGuard(bit int) {
 	case 0:
 		delete(f.Marks, craneAttack)
 		f.Progress.Message = f.craneReport()
+		if f.Marks[craneOutcome] == 3 {
+			f.stampGuildRing(craneParcel)
+		}
 	default:
 		f.Marks[craneAttack] = mask
 	}
@@ -236,10 +242,14 @@ func (f *fieldSession) craneHome() string {
 		return ""
 	}
 	r := &f.secondToll.shoals.Crane.Relay
+	report := r.Missed[k-1]
 	if side := f.Marks[craneLine]; side == 1 || side == 2 {
-		return r.Quay[side-1]
+		report = r.Quay[side-1]
 	}
-	return r.Missed[k-1]
+	if f.Marks[rescueSeal] == craneParcel {
+		report += " " + f.secondToll.mint.Board.Guild.Coast
+	}
+	return report
 }
 
 func (f *fieldSession) craneLanding() bool {

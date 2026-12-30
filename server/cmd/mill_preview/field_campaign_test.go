@@ -395,7 +395,7 @@ func (c *campaign) gearSource(item fieldItem, action string, events []fieldEvent
 	if strings.HasPrefix(action, "reply:toll:toll_pier_") && strings.Contains(action, ":buy:") {
 		return "purchase"
 	}
-	if item.ID == mintWeaponID || strings.HasPrefix(action, "order:") {
+	if item.ID == rescueRingID || item.ID == mintWeaponID || strings.HasPrefix(action, "order:") {
 		return "commission"
 	}
 	return "other"

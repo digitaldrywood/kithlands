@@ -165,7 +165,7 @@ func pilotGrate(c *campaign, site, action string, save func(string)) {
 	downs, wipes := c.downs, c.wipes
 	item := f.secondToll.coal.Choir.Grate.Item
 	left := f.count(item)
-	if action == "wedge" && f.Marks[mintParcel] != grateParcel {
+	if action == "wedge" && f.Marks[mintParcel] != grateParcel && f.Marks[rescueBillet] == 0 {
 		left--
 	}
 	replyPier(c, site, ":grate:"+action)

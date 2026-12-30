@@ -130,7 +130,11 @@ func (f *fieldSession) fitterDelivery() fitterParcel {
 
 func (f *fieldSession) fitterReport() string {
 	if roof := f.Marks[choirRoof]; roof == 1 || roof == 2 {
-		return f.fitterDelivery().Report[roof-1]
+		report := f.fitterDelivery().Report[roof-1]
+		if f.Marks[rescueSeal] == grateParcel {
+			report += " " + f.secondToll.mint.Board.Guild.Kiln
+		}
+		return report
 	}
 	return ""
 }

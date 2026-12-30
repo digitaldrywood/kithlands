@@ -35,7 +35,7 @@ func (f *fieldSession) checkMintOrder() error {
 }
 
 func (f *fieldSession) mintOrderOpen() bool {
-	return f.done("salt_wages") && f.Marks[mintOrdered] == 0
+	return f.done("salt_wages") && f.Marks[mintOrdered] == 0 && f.Marks[rescueBillet] == 0
 }
 
 func (f *fieldSession) trackMintOrder(c *councilCard, add func(string, string)) {
@@ -151,6 +151,9 @@ func (f *fieldSession) mintOrderReply(verb string) {
 }
 
 func (f *fieldSession) placeMintOrder(verb, lead string) {
+	if !f.mintOrderOpen() {
+		return
+	}
 	d := &f.secondToll.mint.Order
 	for _, a := range d.affixes {
 		if verb != f.mintTicket(a) {
