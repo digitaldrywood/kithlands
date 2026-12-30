@@ -699,20 +699,36 @@ static func supply_key(book, urgent_only := false) -> String:
 	var threshold := 0.6 if urgent_only else 1.0
 	var wounded: bool = hero.hp < hero.get("max_hp", 0) * threshold
 	var thirsty: bool = hero.get("mana", 0) < hero.get("max_mana", 0) * threshold
-	if urgent_only and not wounded and not thirsty:
+	if urgent_only and not wounded and not thirsty and party.size() < 2:
 		return ""
 	var available := {}
+	var shared := {}
 	for item in book._array("inventory"):
 		var use: String = item.get("use", "")
-		if use not in ["Eat", "Drink", "Bandage"] or item.get("use_block") or available.has(use):
+		if use not in ["Eat", "Drink", "Bandage"] or (book.state.get("combat") and use != "Bandage"):
 			continue
-		if book.state.get("combat") and use != "Bandage":
+		if not item.get("use_block") and not available.has(use):
+			available[use] = "bag/" + item.id
+		if shared.has(use):
 			continue
-		available[use] = "bag/" + item.id
+		for option in item.get("share", []):
+			if option.get("block"):
+				continue
+			for ally in party:
+				if ally.get("hero_id") != option.hero or ally.get("hp", 0) <= 0:
+					continue
+				var pool := "mana" if use == "Drink" else "hp"
+				if ally.get(pool, 0) < ally.get("max_" + pool, 0) * threshold:
+					shared[use] = "bag/" + item.id
 	if wounded and (available.has("Eat") or available.has("Bandage")):
 		return available.get("Eat", available.get("Bandage"))
+	for use in ["Eat", "Bandage"]:
+		if shared.has(use):
+			return shared[use]
 	if thirsty and available.has("Drink"):
 		return available.Drink
+	if shared.has("Drink"):
+		return shared.Drink
 	return "" if urgent_only or available.is_empty() else available.values()[0]
 
 

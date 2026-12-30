@@ -389,3 +389,76 @@ func TestShareDrink(t *testing.T) {
 		t.Fatal("could drink while walking")
 	}
 }
+
+func TestCompanionFirstAid(t *testing.T) {
+	f := marchingTrio(t)
+	f.give("bandage", 3)
+	f.give("dawn_bandage", 1)
+	f.Progress.HP[striker] = 3
+	f.Members[striker] = f.anchor()
+	target := f.Lineup[striker]
+	pair := ":" + f.Lineup[f.Leader] + ":" + target
+	f.startSupply("dawn_bandage" + pair)
+	if f.count("dawn_bandage") != 1 || f.supply.Cast != "" {
+		t.Fatal("untrained helper")
+	}
+	f.Trades["First Aid"] = 300
+	f.Cooldowns["bandage:"+f.Lineup[tank]] = 30
+	f.Members[striker].X += 10
+	f.startSupply("bandage" + pair)
+	if f.count("bandage") != 3 || f.supply.Cast != "" {
+		t.Fatal("out of range")
+	}
+	f.Members[striker] = f.anchor()
+	f.Members[striker].X += 3.25
+	f.Foes[0].Chasing = true
+	f.startSupply("bandage" + pair)
+	if f.count("bandage") != 2 || f.bandageSeconds(target) != 60 || f.bandageSeconds(f.Lineup[tank]) != 30 {
+		t.Fatal(f.Progress.Message, f.supply)
+	}
+	f.advanceSupply(2)
+	if f.Progress.HP[striker] <= 3 {
+		t.Fatal("no first aid tick")
+	}
+	f.applyHit(&f.Foes[0], striker, 3, false, "", 0)
+	if f.supply.Cast != "" {
+		t.Fatal("damage did not interrupt")
+	}
+	f.startSupply("dawn_bandage" + pair)
+	if f.count("dawn_bandage") != 1 {
+		t.Fatal("bypassed patient cooldown")
+	}
+	delete(f.Cooldowns, "bandage:"+target)
+	f.startSupply("bandage" + pair)
+	f.Members[striker].X += 10
+	f.advanceSupply(1)
+	if f.supply.Cast != "" || f.count("bandage") != 1 {
+		t.Fatal("leaving range must interrupt")
+	}
+}
+
+func TestCompanionMeal(t *testing.T) {
+	f := marchingTrio(t)
+	f.give("ration", 2)
+	f.Progress.HP[striker] = 2
+	f.Progress.HP[tank] = 5
+	f.Members[striker], f.Members[healer] = f.anchor(), f.anchor()
+	pair := ":" + f.Lineup[tank] + ":" + f.Lineup[striker]
+	f.Foes[0].Chasing = true
+	f.startSupply("ration" + pair)
+	if f.supply.Cast != "" || f.count("ration") != 2 {
+		t.Fatal("combat meal")
+	}
+	f.Foes[0].Chasing = false
+	f.startSupply("ration" + pair)
+	if f.supply.Cast == "" || f.count("ration") != 1 {
+		t.Fatal("missing shared meal", f.Progress.Message)
+	}
+	if i := f.basicHealPatient(healer, 1, 100); i != tank {
+		t.Fatal("healer should cover the tank", i)
+	}
+	f.advanceSupply(f.supply.Duration)
+	if f.Progress.HP[striker] <= 2 || f.Progress.HP[tank] != 5 {
+		t.Fatal(f.Progress.HP)
+	}
+}

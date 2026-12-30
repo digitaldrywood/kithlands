@@ -47,6 +47,62 @@ func (f *fieldSession) serveMeal(id string) {
 	f.tradeEvent("craft")
 }
 
+type supplyTarget struct {
+	Hero  string `json:"hero"`
+	Block string `json:"block,omitempty"`
+}
+type supplyTargets []supplyTarget
+
+func (f *fieldSession) shareableSupply(m fieldItem) bool {
+	return (m.Use == "Eat" || m.Use == "Drink" || m.Use == "Bandage") && m.RestoreMana == 0 && m.Dispel == "" && f.rules.Supplies[m.ID].Seconds > 0
+}
+
+func (f *fieldSession) supplyTargets(m fieldItem) *supplyTargets {
+	if f.Progress.Size < 2 || !f.shareableSupply(m) || m.Use != "Bandage" && f.inBattle() {
+		return nil
+	}
+	var targets supplyTargets
+	for i, hero := range f.Lineup[:f.Progress.Size] {
+		if i == f.Leader || f.Progress.HP[i] <= 0 {
+			continue
+		}
+		if m.Use == "Drink" {
+			if f.Mana[i] >= fieldMaxMana {
+				continue
+			}
+		} else if f.Progress.HP[i] >= f.member(f.Progress, i).MaxHP {
+			continue
+		}
+		target := supplyTarget{Hero: hero, Block: f.shareBlock(m, i)}
+		targets = append(targets, target)
+	}
+	if len(targets) == 0 {
+		return nil
+	}
+	return &targets
+}
+
+func (f *fieldSession) supplyNear(i int) bool {
+	return f.anchor().dist(f.Members[i]) <= f.rules.SupplyReach && f.mesh.clear(f.anchor(), f.Members[i])
+}
+
+func (f *fieldSession) shareBlock(m fieldItem, i int) string {
+	if !f.supplyNear(i) {
+		return fmt.Sprintf("Within %.0f m · clear path", f.rules.SupplyReach)
+	}
+	if m.Use == "Bandage" {
+		return f.bandageBlock(m.ID, f.Lineup[i])
+	}
+	return ""
+}
+
+func (a *supplyUse) beneficiary() string {
+	if a.recipient != "" {
+		return a.recipient
+	}
+	return a.hero
+}
+
 type savedSupply struct {
 	Recipient string `json:"recipient,omitempty"`
 	Patient   bool   `json:"patient,omitempty"`
@@ -92,7 +148,7 @@ func (f *fieldSession) resumeSupply() {
 	}
 	if a.Recipient != "" {
 		i := slices.Index(f.Lineup[:f.Progress.Size], a.Recipient)
-		if i < 0 || i == f.Leader || f.Progress.HP[i] <= 0 || item.Use != "Drink" || a.Patient || item.RestoreMana != 0 {
+		if i < 0 || i == f.Leader || f.Progress.HP[i] <= 0 || !f.shareableSupply(item) || a.Patient {
 			return
 		}
 		item.Name = f.hero(a.Recipient).Name + " · " + item.Name
@@ -144,7 +200,7 @@ func (f *fieldSession) recoverBetweenFights() {
 	used := false
 	upperRoad := f.onUpperRoad()
 	for i := range f.Progress.Size {
-		if f.supply.Cast != "" && i == f.Leader || f.Progress.HP[i] <= 0 {
+		if f.supply.Cast != "" && f.Lineup[i] == f.supply.beneficiary() || f.Progress.HP[i] <= 0 {
 			continue
 		}
 		hp := f.member(f.Progress, i).MaxHP
@@ -184,6 +240,10 @@ func (f *fieldSession) bandageSeconds(hero string) int {
 }
 
 func (f *fieldSession) bandageHint(id string) string {
+	return f.bandageBlock(id, f.Lineup[f.Leader])
+}
+
+func (f *fieldSession) bandageBlock(id, hero string) string {
 	required := f.bandageRequirement(id)
 	if required == 0 {
 		return ""
@@ -191,7 +251,7 @@ func (f *fieldSession) bandageHint(id string) string {
 	if skill := f.secondarySkill("First Aid"); skill < required {
 		return fmt.Sprintf("First Aid skill %d/%d", skill, required)
 	}
-	if left := f.bandageSeconds(f.Lineup[f.Leader]); left > 0 {
+	if left := f.bandageSeconds(hero); left > 0 {
 		return fmt.Sprintf("Recently bandaged · %ds left", left)
 	}
 	return ""
@@ -205,7 +265,11 @@ func (f *fieldSession) startSupply(id string) {
 		giver, target, ok := strings.Cut(pair, ":")
 		i = slices.Index(f.Lineup[:f.Progress.Size], target)
 		m := f.material(item)
-		if !ok || target == "" || giver != f.Lineup[f.Leader] || i < 0 || i == f.Leader || f.Progress.HP[f.Leader] <= 0 || f.channeling(f.Leader) || f.departed() || m.Use != "Drink" || m.RestoreMana != 0 || m.Dispel != "" || f.rules.Supplies[item].Seconds <= 0 {
+		if !ok || target == "" || giver != f.Lineup[f.Leader] || i < 0 || i == f.Leader || f.Progress.HP[f.Leader] <= 0 || f.channeling(f.Leader) || f.departed() || !f.shareableSupply(m) {
+			return
+		}
+		if reason := f.shareBlock(m, i); reason != "" {
+			f.Progress.Message = reason
 			return
 		}
 		recipient = target
@@ -244,7 +308,7 @@ func (f *fieldSession) startSupply(id string) {
 	case m.Use != "Bandage" && f.inBattle():
 		f.Progress.Message = "Finish the fight first."
 	case m.Use == "Bandage" && f.bandageSeconds(f.Lineup[i]) > 0:
-		f.Progress.Message = f.bandageHint(id)
+		f.Progress.Message = f.bandageBlock(id, f.Lineup[i])
 	case m.Use == "Drink" && f.Mana[i] >= fieldMaxMana:
 		f.Progress.Message = "Mana is full."
 	case m.Use != "Drink" && f.Progress.HP[i] >= f.member(f.Progress, i).MaxHP && rule.Buff == "" && (rule.ManaPercent == 0 || f.Mana[i] >= fieldMaxMana):
@@ -279,7 +343,7 @@ func (f *fieldSession) advanceSupply(dt float64) {
 	}
 	if a.recipient != "" {
 		i = slices.Index(f.Lineup[:f.Progress.Size], a.recipient)
-		if i < 0 || f.Progress.HP[i] <= 0 {
+		if i < 0 || f.Progress.HP[i] <= 0 || a.use == "Bandage" && !f.supplyNear(i) {
 			f.stopSupply()
 			return
 		}
@@ -299,7 +363,7 @@ func (f *fieldSession) advanceSupply(dt float64) {
 			mana = rule.Percent
 		} else {
 			total := (f.member(f.Progress, i).MaxHP*rule.Percent + 50) / 100
-			f.restoreHealth(i, i, total*ticks/seconds-total*a.ticks/seconds, true, "")
+			f.restoreHealth(f.Leader, i, total*ticks/seconds-total*a.ticks/seconds, true, "")
 		}
 		if mana > 0 {
 			f.Mana[i] = min(fieldMaxMana, f.Mana[i]+float64(ticks-a.ticks)*fieldMaxMana*float64(mana)/(100*a.Duration))

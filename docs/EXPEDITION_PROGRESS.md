@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Field care for companions · #354
+
+[Ten matched departures on dd67d9f59](proofs/expedition-crew-lwHPAqZJ/routes.csv) completed both roads across five control modes in 3.95 simulated hours total, zero downs. [First Aid](proofs/expedition-crew-lwHPAqZJ/aid.webp) and [food](proofs/expedition-crew-lwHPAqZJ/meal.webp) were then checked in headless Chrome with isolated injured-party fixtures. TestCompanionFirstAid covered helper skill, patient cooldown, damage and range. TestCompanionMeal covered in-combat rejection, healing priority and recipient health. Godot field_bag_navigation_test.gd passed. Recheck supply use during full routes after integration.
+
 ## December 30 · Combat credit on both roads · #354
 
 [Four matched departures](proofs/expedition-handoff-4qzzbmTz/combat.csv) on the combat branch earned 13–19% of XP during fights. On Orchard, an earlier level reduced one ordinary kill by 2 XP. Each optional boss granted a separate 125 XP on first victory during its quest. [Two Aster previews](proofs/expedition-handoff-4qzzbmTz/wedge.webp) confirm that 220 plus 430 and 145 plus 505 both settle the 650 XP reward. TestRoadXP and TestRoadXPBrackets passed on the integrated build, covering old saves, partially credited saves, abandoned targets, level thresholds and regular cap isolation. The 76 full runs on the earlier build predate these rewards.

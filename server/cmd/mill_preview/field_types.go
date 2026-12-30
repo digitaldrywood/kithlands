@@ -265,7 +265,8 @@ type apprenticeSkill struct {
 }
 
 type fieldRules struct {
-	Supplies map[string]struct {
+	SupplyReach float64 `json:"supply_reach"`
+	Supplies    map[string]struct {
 		Seconds, Percent, Cooldown, Starter, ManaPercent int
 		LegacySeconds                                    int
 		Buff                                             string

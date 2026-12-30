@@ -501,6 +501,18 @@ func _check_recovery_focus() -> void:
 	bag.state.party[0].hp = 35
 	check(bag.Journal.supply_key(bag, true).is_empty(), "Leave normal Bags alone above the threshold")
 	check(bag.Journal.supply_key(bag) == "bag/bandage", "Guide can focus supplies for light wounds")
+	bag.state.party[1].merge({"name":"Mira", "hero_id":"mira", "hp":30, "max_hp":30, "mana":10, "max_mana":100}, true)
+	stock[1].share = [{"hero":"mira"}]
+	check(bag.Journal.supply_key(bag, true) == "bag/drink", "Open on a thirsty companion’s drink")
+	bag.state.party[1].hp = 8
+	stock[2].share = [{"hero":"mira", "block":"Move closer"}]
+	check(bag.Journal.supply_key(bag, true) == "bag/drink", "Skip an unreachable dressing")
+	stock[2].share[0].erase("block")
+	stock[2].use_block = "Recently bandaged"
+	check(bag.Journal.supply_key(bag, true) == "bag/bandage", "Separate the helper and patient cooldowns")
+	bag.state.combat = true
+	check(bag.Journal.supply_key(bag, true) == "bag/bandage", "Find the combat dressing")
+	bag.state.combat = false
 	bag.state.party[0].hp = 0
 	check(bag.Journal.supply_key(bag, true).is_empty(), "No supplies for a fallen leader")
 	bag.state.party[0] = {}

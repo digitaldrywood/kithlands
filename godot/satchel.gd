@@ -2209,6 +2209,7 @@ func _equipment(role: String, slot: String) -> Dictionary:
 
 func _chapter(id: String, caption: String) -> void:
 	chapter_id = id
+	chapter.disabled = false
 	chapter.text = caption
 	chapter.show()
 
@@ -2547,6 +2548,31 @@ func _surplus(lines: PackedStringArray) -> void:
 	_alternate("cancel_review", "Cancel")
 
 
+func _share_supplies(item: Dictionary) -> void:
+	var giver: Dictionary = state.party[int(state.leader)]
+	var drink: bool = item.use == "Drink"
+	if drink and giver.mana >= giver.max_mana:
+		_action("consume:" + item.id, "Mana full", false)
+	for option in item.share:
+		for ally in state.party:
+			if ally.hero_id != option.hero:
+				continue
+			var order := "consume:%s:%s:%s" % [item.id, giver.hero_id, ally.hero_id]
+			var verb := "Bandage" if item.use == "Bandage" else "Give to"
+			var current: int = ally.mana if drink else ally.hp
+			var limit: int = ally.max_mana if drink else ally.max_hp
+			var reason: String = option.get("block", "")
+			var label := "%s %s  ·  %d/%d" % [verb, ally.name, current, limit]
+			if reason:
+				label = "%s  ·  %s" % [ally.name, reason]
+			if secondary_id.is_empty():
+				_alternate(order, label)
+				secondary.disabled = not reason.is_empty()
+			else:
+				_chapter(order, label)
+				chapter.disabled = not reason.is_empty()
+
+
 func _detail(e: Dictionary) -> void:
 	if page != "bag" or e.id != shelf_item:
 		shelf.hide()
@@ -2623,20 +2649,8 @@ func _detail(e: Dictionary) -> void:
 				if state.combat and e.use not in ["Bandage", "Cure poison"] and not e.get("restore_mana", 0) and not e.get("dispel"):
 					unavailable = "In combat"
 				_action("consume:" + e.id, e.use if unavailable.is_empty() else unavailable, unavailable.is_empty())
-				if e.use == "Drink" and unavailable.is_empty() and not e.get("restore_mana", 0):
-					var drinker: Dictionary = state.party[int(state.leader)]
-					var giver: String = drinker.hero_id
-					if drinker.mana >= drinker.max_mana:
-						_action("consume:" + e.id, "Mana full", false)
-					for ally in state.party:
-						if ally.hero_id == giver or ally.hp <= 0 or ally.mana >= ally.max_mana:
-							continue
-						var order := "consume:%s:%s:%s" % [e.id, giver, ally.hero_id]
-						var label := "Give to %s  ·  %d/%d" % [ally.name, ally.mana, ally.max_mana]
-						if not secondary_id.is_empty():
-							_chapter(order, label)
-						else:
-							_alternate(order, label)
+				if e.get("share"):
+					_share_supplies(e)
 			elif e.slot:
 				_alternate("inspect", "Inspect gear")
 				if e.get("owner_id") and not e.equipped:

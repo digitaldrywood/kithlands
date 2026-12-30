@@ -465,6 +465,9 @@ func (g *game) loadField(dir, path string, seed int64, b []byte) (*fieldSession,
 	if err = f.initRounds(dir); err != nil {
 		return nil, err
 	}
+	if f.rules.SupplyReach <= 0 {
+		return nil, errors.New("invalid supply reach")
+	}
 	if !f.rules.RoadRecovery.valid() {
 		return nil, errors.New("invalid road recovery")
 	}
@@ -1534,10 +1537,7 @@ func (f *fieldSession) frameInto(init bool, out *fieldOutput) fieldFrame {
 	frame.marketView = marketView{Inventory: frameList(&out.inventory, inventoryCap), Shop: []fieldItem{}, Recipes: frameList(&out.recipes, len(f.economy.Recipes)+workshopRecipes), Professions: make([]profession, 0, len(f.economy.Professions)+len(f.school.Independent))}
 	if f.supply.Cast != "" {
 		frame.fieldCast = f.supply.fieldCast
-		frame.Caster = f.supply.hero
-		if f.supply.recipient != "" {
-			frame.Caster = f.supply.recipient
-		}
+		frame.Caster = f.supply.beneficiary()
 	} else if f.helping != "" && f.helpCast.Duration > 0 {
 		frame.fieldCast = f.helpCast
 		frame.Caster = f.Lineup[f.Leader]

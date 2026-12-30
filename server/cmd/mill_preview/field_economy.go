@@ -14,10 +14,11 @@ import (
 )
 
 type fieldItem struct {
-	WatchWard   int    `json:"watch_ward,omitempty"`
-	Dispel      string `json:"dispel,omitempty"`
-	RestoreMana int    `json:"restore_mana,omitempty"`
-	UseBlock    string `json:"use_block,omitempty"`
+	Share       *supplyTargets `json:"share,omitempty"`
+	WatchWard   int            `json:"watch_ward,omitempty"`
+	Dispel      string         `json:"dispel,omitempty"`
+	RestoreMana int            `json:"restore_mana,omitempty"`
+	UseBlock    string         `json:"use_block,omitempty"`
 	itemAttributes
 	Use         string    `json:"use,omitempty"`
 	Source      string    `json:"source,omitempty"`
@@ -676,7 +677,15 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 					m.Description = hint + ". " + m.Description
 				}
 			}
-			v.Inventory = append(v.Inventory, m)
+			entry := m
+			entry.Share = f.supplyTargets(m)
+			if entry.Share != nil && entry.UseBlock == "" && m.Use != "Drink" {
+				rule := f.rules.Supplies[m.ID]
+				if rule.Buff == "" && (rule.ManaPercent == 0 || f.Mana[f.Leader] >= fieldMaxMana) && f.Progress.HP[f.Leader] >= f.member(f.Progress, f.Leader).MaxHP {
+					entry.UseBlock = "Health full"
+				}
+			}
+			v.Inventory = append(v.Inventory, entry)
 		}
 		if price, ok := f.ask(market, m.ID); ok && v.Vendor {
 			m.Quantity = 1

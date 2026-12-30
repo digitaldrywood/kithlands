@@ -1,5 +1,6 @@
 {
   "patrol_relief_seconds":9,
+  "supply_reach":4,
   "supplies":{
     "ration":{"seconds":10,"percent":60,"starter":3},
     "water":{"seconds":10,"percent":70,"starter":2},
