@@ -178,7 +178,12 @@ func (f *fieldSession) noonStep(i, n int) riverStep {
 		return s
 	default:
 		if n == 2 {
-			return d.Charter
+			s := d.Charter
+			if f.bellNeedsLine() {
+				p := &f.secondToll.salt.Punt
+				s.Line, s.Choices = p.Charter, p.Routes[:]
+			}
+			return s
 		}
 		other := 1 - bank
 		s := riverStep{Site: d.Plans[other].Site, Task: d.Boss[other], Line: d.Danger}
@@ -203,10 +208,17 @@ func (f *fieldSession) appendNoon(book []questDef) []questDef {
 			break
 		}
 		n := f.progress(q)
+		if i == 3 && f.bellNeedsLine() {
+			q.Benefit += " " + f.secondToll.salt.Punt.Promise
+		}
 		if n >= q.Goal || f.done(q.ID) {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 			if i == 3 && f.Marks[noonCharter] > 0 {
-				q.Coda = d.Sailed[min(f.Marks[noonCharter]-1, 1)] + " " + d.Done
+				route := min(f.Marks[noonCharter]-1, 1)
+				q.Coda = d.Sailed[route] + " " + d.Done
+				if f.bellNeedsLine() {
+					q.Coda += " " + f.secondToll.salt.Punt.Lead[route]
+				}
 			}
 		} else {
 			s := f.noonStep(i, n)

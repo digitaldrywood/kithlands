@@ -27,6 +27,10 @@ func pilotSaltArrival(p *pilgrimage, route int) {
 }
 
 func (p *pilgrimage) saltArrival(route int, fit func(questDef)) {
+	p.arriveWithLine(route, fit, p.saltSafetyLine)
+}
+
+func (p *pilgrimage) arriveWithLine(route int, fit func(questDef), line func(bool)) {
 	c := p.campaign
 	d := c.f.secondToll.salt
 	start, xp, kills, gold := c.f.Elapsed, c.f.Progress.XP, c.kills, c.f.Gold
@@ -38,7 +42,7 @@ func (p *pilgrimage) saltArrival(route int, fit func(questDef)) {
 		q := j.Quest
 		c.acceptQuest(q.ID)
 		if q.ID == saltBell {
-			p.saltSafetyLine(route == 3)
+			line(route == 3)
 		}
 		for n, s := range j.Steps {
 			if route == 3 && q.ID == saltWrit && n == 1 {

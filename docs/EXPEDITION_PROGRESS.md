@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · From the Vale to Saltglass · #346
+
+Two earned charters now change how the player can rig the customs bell. Both TestEarnedSaltPunt routes reached Tamsin with the gloves, including wrong answers and a reload. TestPuntPromise checks that a late charter never promises an already completed job. Checked the [pupils and workers](proofs/expedition-charter-rkzGIr7x/charter.webp) in the browser. The original winch and dry coil remain available. The standard founder pilot takes another road and gives no evidence of how often a new player would find the charter.
+
 ## December 29 · Healer autonomy · #354
 
 Between fights, a configured healer now honors the health threshold and mana reserve. Compared [six earlier runs](proofs/expedition-mira-JnddZCy2/base.csv) with [eight earned reruns](proofs/expedition-mira-JnddZCy2/second.csv). On Auto the lowest health in required fights fell from 80% to 65% in Orchard and from 73% to 59% on the islands. No one fell. Orchard used one drink instead of two. The two manual routes each returned control to Auto twice. Verified the [normal profile](proofs/expedition-mira-JnddZCy2/mira.webp) in Chrome and ran TestProfileRecoveryBetweenPulls and TestProfileCombatReserveAndManualMend. Optional encounters still account for most of the risk.

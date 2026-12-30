@@ -14,6 +14,25 @@
     {"id":"toll_pier_salt_weights","kind":"toll","prop":"Planks","name":"Sluice weights","x":32,"z":686,"wild":true,"delta":false},
     {"id":"toll_pier_salt_bell","kind":"toll","prop":"Planks","name":"Customs diving bell","x":12,"z":676,"wild":true,"delta":false}
   ],
+  "punt":{
+    "promise":"Free the punt. Its crew can help rig the diving bell at Saltglass.",
+    "charter":"“Six pay packets, six rowers. At Saltglass, Lise can chart the bell line if I take her class to the net loft. Or send the deckhands down the Long Road and they’ll haul it with you.”",
+    "routes":["School punt · Sedgewater · Lise’s chart","Crew punt · Long Road · Six rowers"],
+    "offer":["Unroll Lise’s school chart","Wave Elka’s crew over"],
+    "lead":["Lise sent a chart to the sluice weights. Use it to free the line right there.","Elka’s six rowers are at the sluice weights. Take their towrope and you can leave the capstan alone."],
+    "soundings":"Two notches by the west eye, three by the east.",
+    "lesson":"Lise marked the two ends of the bell line. Hook the end at today’s depth.",
+    "study":"Match the wet notch to Lise’s chart",
+    "hooks":["Hook the west eye","Hook the east eye"],
+    "miss":"That hook’s scraping stone. Match the wet notch to Lise’s depth.",
+    "cross":["East edge of weights · Pull","West edge of weights · Pull"],
+    "arms":["“Take the towrope a pace east of these weights, then give us a pull. We’ll row across the line.”","“Take the towrope a pace west of these weights, then give us a pull. We’ll row across the line.”"],
+    "pull":"Pull with the six rowers",
+    "slack":"Still slack. Move to the far edge of the weights and try again.",
+    "back":"Leave the line and pick another plan",
+    "caught":["Lise’s hook lifts the bell line clear of the gate.","Six oars dip together. The rope comes up dripping in your hands."],
+    "answer":["Lise did this? I taught her to sound a channel with a stone tied to a bootlace. Give me that chart. I’m framing it.","I knew every face in that boat. Six names in Harl’s book and now six men on my payroll. I paid them before we started."]
+  },
   "cable":{
     "pick":{"site":"toll_pier_salt_weights","task":"Choose a safety line at the sluice weights east of the bell.","line":"The bell’s lifeline has parted. You can haul up the snagged line from the west bank of the sluice. Or take the dry coil from the rope poacher to the southeast. You can change plans here.","choices":["Haul it up · safe","Dry coil · level 10 fight"]},
     "winch":{"site":"toll_pier_salt_winch","task":"Take up slack at the capstan northwest of the weights.","line":"One turn of the drum takes up one notch of water. Leave the gate chain where it is.","choices":["Wind two turns","Wind three turns"],"retry":"The brake catches. Use one turn per wet notch on the sounding staff."},

@@ -40,6 +40,7 @@ type saltCableRun struct {
 }
 
 type saltArrival struct {
+	Punt                                                                        saltPunt
 	Cable                                                                       saltCableRun
 	Rubbing                                                                     riverStep
 	SeekProof, Slot                                                             string
@@ -130,6 +131,9 @@ func (f *fieldSession) checkSaltArrival() error {
 
 func (f *fieldSession) checkSaltCable() error {
 	d := &f.secondToll.salt
+	if err := d.Punt.check(); err != nil {
+		return err
+	}
 	r := d.Cable
 	if r.Pick.Site != d.Jobs[2].Steps[0].Site || len(r.Crossed) != 2 || len(r.Mark) != 2 || slices.Contains(r.Mark, "") || slices.Contains(r.Crossed, "") || slices.Contains([]string{r.Guard, r.Switch, r.Recovered, r.Stock, r.Winch.Retry, r.Pin.Retry}, "") {
 		return fmt.Errorf("incomplete bell safety cable")
@@ -225,7 +229,7 @@ func (f *fieldSession) saltStep(j riverJob, n int) riverStep {
 			r := d.Cable
 			switch f.Marks[saltCable] {
 			case cableChoose:
-				return r.Pick
+				return f.puntPlan(r.Pick)
 			case cableWinch:
 				s = r.Winch
 				s.Line = row.Reach + " " + s.Line
@@ -240,7 +244,7 @@ func (f *fieldSession) saltStep(j riverJob, n int) riverStep {
 			case cableFight:
 				return r.Spool
 			case cableSalvaged:
-				s.Line = r.Recovered + " " + s.Line
+				s.Line = f.recoveredBellLine(r.Recovered) + " " + s.Line
 			case cableDry:
 				s.Line = r.Stock + " " + s.Line
 			}
@@ -283,6 +287,9 @@ func (f *fieldSession) saltBook(book []questDef) []questDef {
 				row := d.Depths[f.saltDepth()]
 				q.Description += " " + fmt.Sprintf(d.Account, row.House) + " " + row.Reach
 			}
+		}
+		if q.ID == saltBell {
+			f.puntGuide(&q)
 		}
 		book = append(book, q)
 	}
@@ -335,6 +342,9 @@ func (f *fieldSession) saltCard(site fieldSite, c *councilCard, add func(string,
 	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
 	if j.Quest.ID == saltBell && n == 0 && f.Marks[saltCable] < cableSalvaged {
 		phase := f.Marks[saltCable]
+		if phase == cableChoose && f.puntCard(add) {
+			return c
+		}
 		if site.ID == d.Cable.Spool.Site && f.saltGuardAlive(saltCutter) {
 			c.Clue = d.Cable.Guard
 		} else {
@@ -344,6 +354,9 @@ func (f *fieldSession) saltCard(site fieldSite, c *councilCard, add func(string,
 			for i, label := range s.Choices {
 				add(fmt.Sprintf("cable:%d:%d", phase, i), label)
 			}
+		}
+		if charter := f.saltCharter(); phase == cableChoose && charter > 0 {
+			add("call-elka", d.Punt.Offer[charter-1])
 		}
 		if site.ID != d.Cable.Pick.Site {
 			add("rerig", d.Cable.Switch)
@@ -379,6 +392,9 @@ func (f *fieldSession) saltCableReply(j riverJob, s riverStep, verb string) {
 		return
 	}
 	phase := f.Marks[saltCable]
+	if phase == cableChoose && f.puntReply(j, verb) {
+		return
+	}
 	next := phase
 	r := f.secondToll.salt.Cable
 	if verb == "rerig" {

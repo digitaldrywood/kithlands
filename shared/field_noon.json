@@ -33,7 +33,7 @@
      "readyLine":"I’d forgotten the sound of six oars working together. You’ll hear them every noon now, and every last one of them’s paid.",
      "benefit":"Choose a permanent return boat to the Long Road or Sedgewater.","returnNote":"Return Elka’s signed charter to Mae at the mill."}
   ],
-  "lead":"Ask Mae where the missing salt went.",
+  "lead":"Ask Mae about the missing salt. The crew behind it knows the bell riggers at Saltglass.",
   "log":{"site":"toll_case_log","task":"Lift the pitch on Pell’s cabin log at Ember Banks.","line":"The pitch peels away in one piece. Below the repair entry it says, “One punt hired, six hands, payment at noon.” The name’s torn away.","choices":["Trace the missing corner"]},
   "caches":[
     {"site":"toll_case_reeds","task":"Pike tucked the corner in the reed basket on Willowbank, east of the millrace.","line":"A child has scratched letters into the back of the scrap. The front bears a little bell and a hire stamp.","choices":["Keep the school bell stamp"]},
