@@ -10,6 +10,7 @@ import (
 )
 
 const (
+	basicHealMana     = 7
 	soloHealingPause  = "solo:healing-pause"
 	partyHealingKey   = "healing-pause:"
 	patrolAssistRange = 8
@@ -2043,7 +2044,7 @@ func healThreshold(profile tacticProfile, useProfile bool) int {
 }
 
 func (f *fieldSession) automaticPatient(i int, target *foeState, threshold int) int {
-	if f.Mana[i] < 7 || !f.prioritizeHeal(i, target, target != nil) {
+	if f.Mana[i] < basicHealMana || !f.prioritizeHeal(i, target, target != nil) {
 		return -1
 	}
 	return f.basicHealPatient(i, f.heroLevel(f.Lineup[i]), threshold)
@@ -2264,12 +2265,17 @@ func (f *fieldSession) fight(dt float64) {
 			continue
 		}
 		role := f.roleOrder(f.Company[i].Role)
-		profile, custom := f.activeProfile(i)
-		custom = custom && i != f.Leader
+		profile, configured := f.activeProfile(i)
+		custom := configured && i != f.Leader
 		target := f.basicTarget(i, target, profile, custom)
 		if role == healer {
-			threshold := healThreshold(profile, custom && closest != nil)
+			betweenPulls := configured && f.Progress.Size > 1 && (closest == nil || !closest.Chasing && !f.inBattle())
+			threshold := healThreshold(profile, custom || betweenPulls)
 			if ally := f.automaticPatient(i, target, threshold); ally >= 0 {
+				if betweenPulls && f.Mana[i] < float64(profile.Mana+basicHealMana) {
+					f.decisions[i] = "Saving mana"
+					continue
+				}
 				level := f.heroLevel(f.Lineup[i])
 				f.decisions[i] = "Healing"
 				f.directHeal(i, ally, basicHealAmount(level))
@@ -2277,7 +2283,7 @@ func (f *fieldSession) fight(dt float64) {
 					f.relayCover(i)
 				}
 				f.Attack[i] = 3.2 - carry
-				f.spendMana(i, 7)
+				f.spendMana(i, basicHealMana)
 				if f.Progress.Size == 1 {
 					f.Cooldowns["solo-mend"] = f.Attack[i] + 1
 				}

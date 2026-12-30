@@ -537,7 +537,7 @@ func (f *fieldSession) assistAfterOrders(dt float64, focus *foeState, ordered [e
 					m.Skill, recipient, skill = counter.ID, caster, counter
 				}
 			}
-			if m.Skill == "mend" && skill.Duration > 0 && f.Mana[i] >= 7 {
+			if m.Skill == "mend" && skill.Duration > 0 && f.Mana[i] >= basicHealMana {
 				threshold := 100
 				if custom {
 					threshold = profile.Heal

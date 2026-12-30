@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Healer autonomy · #354
+
+Between fights, a configured healer now honors the health threshold and mana reserve. Compared [six earlier runs](proofs/expedition-mira-JnddZCy2/base.csv) with [eight earned reruns](proofs/expedition-mira-JnddZCy2/second.csv). On Auto the lowest health in required fights fell from 80% to 65% in Orchard and from 73% to 59% on the islands. No one fell. Orchard used one drink instead of two. The two manual routes each returned control to Auto twice. Verified the [normal profile](proofs/expedition-mira-JnddZCy2/mira.webp) in Chrome and ran TestProfileRecoveryBetweenPulls and TestProfileCombatReserveAndManualMend. Optional encounters still account for most of the risk.
+
 ## December 29 · Two knocks under the keel · #346
 
 Z06.35 follows the Net Row settlement in the level 20 trial. Four earned solo and party samples took 60.6 simulated seconds with six lifts or 51.4 with four after splicing. On a reloaded return, buying brocade unlocked a crafted Weirguard Ferry seal that traded armor for power. Verified the purchase, craft, equip and reload. Browser views are in docs/proofs/expedition-keel-z6LkGR1B/keel.webp. Native creation and saved browser arrival passed. This adds about a minute to an optional route. It leaves the public cap at 15.

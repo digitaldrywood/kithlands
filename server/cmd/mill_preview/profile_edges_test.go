@@ -121,6 +121,71 @@ func TestProfileMendAlreadyPaid(t *testing.T) {
 		})
 	}
 }
+func TestProfileRecoveryBetweenPulls(t *testing.T) {
+	f, _ := profileParty(t)
+	f.Foes, f.Target = nil, ""
+	p := f.profilePair(healer).Normal
+	p.Heal, p.Mana, p.Cooldowns = 75, 40, "hold"
+	setProfile(t, f, healer, "normal", p)
+	cutoff := f.member(f.Progress, tank).MaxHP * p.Heal / 100
+	check := func(hp, mp int, want bool) {
+		t.Helper()
+		f.Attack[healer] = 0
+		f.Progress.HP[tank] = hp
+		f.Mana[healer] = float64(mp)
+		f.fight(.05)
+		if (f.Progress.HP[tank] > hp) != want || (f.Mana[healer] < float64(mp)) != want {
+			t.Fatalf("leader %d expected heal=%t, HP %d→%d mana %d→%.1f", f.Leader, want, hp, f.Progress.HP[tank], mp, f.Mana[healer])
+		}
+	}
+	check(cutoff+1, 100, false)
+	check(cutoff, p.Mana+basicHealMana-1, false)
+	if f.decision(healer) != "Saving mana" {
+		t.Fatal(f.decision(healer))
+	}
+	check(cutoff, p.Mana+basicHealMana, true)
+	f.handoff(healer)
+	check(cutoff+1, 100, false)
+	check(cutoff, p.Mana, false)
+	f.handoff(tank)
+	check(cutoff, p.Mana, false)
+	p.Heal = 0
+	setProfile(t, f, healer, "normal", p)
+	check(4, 100, false)
+	f.command(fieldOrder{Mode: "switch", Hero: f.Lineup[healer], Switch: "preset"})
+	check(cutoff+1, p.Mana, true)
+}
+
+func TestProfileCombatReserveAndManualMend(t *testing.T) {
+	f, _ := profileParty(t)
+	p := f.profilePair(healer).Normal
+	p.Mana, p.Heal, p.Cooldowns = 100, 60, "hold"
+	setProfile(t, f, healer, "normal", p)
+	f.Attack[healer] = 0
+	f.Progress.HP[tank] = 4
+	f.fight(.1)
+	if f.Progress.HP[tank] <= 4 || f.Mana[healer] >= 100 {
+		t.Fatal("reserved mana blocked combat heal")
+	}
+	f.Foes, f.Target = nil, ""
+	p.Heal = 0
+	setProfile(t, f, healer, "normal", p)
+	f.handoff(healer)
+	f.Progress.HP[tank] = 4
+	before := f.Mana[healer]
+	f.cast("mend")
+	if f.Casting.Remaining <= 0 || f.Mana[healer] >= before {
+		t.Fatal("manual Mend blocked", f.Progress.Message, f.Casting)
+	}
+	f.handoff(tank)
+	for range 15 {
+		f.fight(.1)
+	}
+	if f.Progress.HP[tank] <= 4 {
+		t.Fatal("handoff cancelled paid Mend")
+	}
+}
+
 func TestProfileHealingWhileOutOfReach(t *testing.T) {
 	f, e := profileParty(t)
 	p := f.profilePair(healer).Normal

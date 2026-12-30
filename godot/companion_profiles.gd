@@ -182,7 +182,7 @@ func _move(id: String, up: bool) -> void:
 
 static func heal_limits(party: Array, percent: int, width: float, stacked := false) -> String:
 	if percent == 0:
-		return "Automatic healing off in combat"
+		return "Automatic healing off"
 	if percent == 100:
 		return "Heal any injured ally"
 	var names := PackedStringArray()
@@ -294,7 +294,7 @@ func _response(member: Dictionary, names: Dictionary, width: float, stacked := f
 	if medic:
 		note = heal_limits(panel.game.state.party, int(draft.heal), width, stacked)
 		if draft.heal > 0:
-			note += "\nBasic heals can use reserved mana even on Hold."
+			note += "\nBasic heals keep your reserve between fights."
 	elif tank:
 		note = tank_response(draft, names)
 	return note
