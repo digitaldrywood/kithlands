@@ -87,7 +87,10 @@ func reefRun(c *campaign, mode string, save func(string)) {
 				gap, aim := e.dist(rock), c.v.Focus
 				if aim != nil {
 					if mode == "split" {
-						clear = last > 0 && gap > last && gap >= 16 && !aim.ApproachRisk && len(aim.AssistIDs) == 0
+						clear = aim.CampCue == f.secondToll.shoals.Relief.Opening
+						if clear && (gap < 16 || gap < last || aim.ApproachRisk || len(aim.AssistIDs) != 0) {
+							c.fail("false opening at the reef")
+						}
 					} else {
 						clear = last > 0 && gap < last && gap <= 7 && slices.Contains(aim.AssistIDs, e.ID)
 					}

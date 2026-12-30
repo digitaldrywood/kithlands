@@ -12,16 +12,37 @@ const (
 )
 
 type reefRelief struct {
+	Gap                                                                                    float64
+	Approach, Withdraw, Opening                                                            string
 	Seconds                                                                                int
 	Speed                                                                                  float64
 	Offer, Aid, Learn, Short, Cast, Stay, Saved, Signal, Ring, Clear, Away, Window, Passed string
 }
 
 func (r reefRelief) check() error {
-	if r.Seconds < 1 || r.Speed <= 0 || slices.Contains([]string{r.Offer, r.Aid, r.Learn, r.Short, r.Cast, r.Stay, r.Saved, r.Signal, r.Ring, r.Clear, r.Away, r.Window, r.Passed}, "") {
+	if r.Seconds < 1 || r.Speed <= 0 || r.Gap <= 0 || slices.Contains([]string{r.Approach, r.Withdraw, r.Opening, r.Offer, r.Aid, r.Learn, r.Short, r.Cast, r.Stay, r.Saved, r.Signal, r.Ring, r.Clear, r.Away, r.Window, r.Passed}, "") {
 		return fmt.Errorf("invalid deckhand relief")
 	}
 	return nil
+}
+
+func (f *fieldSession) reefCue(pilot *foeState, aim *focusReadout) string {
+	if pilot.Chasing || !aim.Clear || aim.Distance > scoutRange || f.Marks["tidal:shoal_reef"] != 1 {
+		return ""
+	}
+	guard := f.foe("shoal_crab")
+	if guard == nil || guard.Chasing {
+		return ""
+	}
+	d := &f.secondToll.shoals
+	r := &d.Relief
+	if f.reefTime() == 0 && !guard.Reverse {
+		return r.Approach
+	}
+	if aim.ApproachRisk || len(aim.AssistIDs) > 0 || guard.dist(f.place(d.Jobs[8].Steps[1].Site).point) < r.Gap {
+		return r.Withdraw
+	}
+	return r.Opening
 }
 
 func reefStop(i, n int) bool { return i == 7 && n == 4 || i == 8 && n == 0 }

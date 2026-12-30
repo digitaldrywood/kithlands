@@ -56,6 +56,9 @@ func (f *fieldSession) campExit() point {
 }
 
 func (f *fieldSession) campCue(e *foeState, v *focusReadout) string {
+	if e.ID == "shoal_raider" {
+		return f.reefCue(e, v)
+	}
 	other := f.campPartner(e)
 	if other == nil || !v.Clear || v.Distance > scoutRange {
 		return ""

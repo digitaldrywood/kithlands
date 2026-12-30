@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Lobster ledge · #354
+
+Scout the false pilot from eleven metres east. The [target panel](proofs/expedition-warning-uRlPusN8/reef.webp) distinguishes a splitter that is leaving from one that has cleared the pull. Chromium showed both states without entering combat. TestReefDressing, TestReefWindow and TestReefSignal passed. Earned solo and trio replays pulled one foe after waiting and both foes after advancing early.
+
 ## December 30 · Local release ef8c488a6 · #354, #355
 
 The Mac app and five previews include Edda’s wages, the commission at the wagon, the bell wire, and Ferra’s return. All 15 served files matched. The native app passed local signature checks, creation and reload, and TestPlayTrial20Mac. Chromium loaded Mira in 8.40 seconds cold and 6.17 on reload. Both focused groups passed 27 tests in total, including a separate run of the founder replay with its flag enabled. The [earlier Orchard sweep](proofs/expedition-orchard-v56gj02q/founders.csv) logged 36 finishes and two wipes on 38 fresh starts. Totals to completion or first wipe were 55.58 simulated hours and 3,462 encounters. Both losses were at Foreman Joss. No first-time player duration confirmed.

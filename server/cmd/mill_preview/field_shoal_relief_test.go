@@ -106,7 +106,7 @@ func TestEarnedReefRelief(t *testing.T) {
 						r.fail("missing reef enemy")
 					}
 					proof("approach")
-					if mode == "signal" && (e.Status != d.Relief.Away || len(r.v.Focus.AssistIDs) > 0 || e.dist(rock) < 16 || !strings.Contains(f.shoalStep(8, 1).Task, fmt.Sprint(f.reefTime()))) {
+					if mode == "signal" && (r.v.Focus.CampCue != d.Relief.Opening || e.Status != d.Relief.Away || len(r.v.Focus.AssistIDs) > 0 || e.dist(rock) < 16 || !strings.Contains(f.shoalStep(8, 1).Task, fmt.Sprint(f.reefTime()))) {
 						r.fail("bell failed to split")
 					}
 					if mode == "quiet" && (len(r.v.Focus.AssistIDs) != 1 || r.v.Focus.AssistIDs[0] != e.ID) {
@@ -184,5 +184,47 @@ func TestReefDressing(t *testing.T) {
 	f.patrol(i, .1)
 	if f.reefTime() != 0 || f.progress(q) != 1 || guard.Status == d.Relief.Away || !strings.Contains(f.shoalStep(8, 1).Line, d.Relief.Passed) {
 		t.Fatal("replayed or extended signal")
+	}
+}
+
+func TestReefWindow(t *testing.T) {
+	f, err := testGame(t).newField(trialBandDir(t), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := &f.secondToll.shoals
+	job := d.Jobs[8]
+	f.openSchool()
+	f.awardXP(f.rules.Levels[job.Quest.Level-1])
+	f.rest(&f.Progress)
+	f.questItem("done:shoal_pitch", 1)
+	f.questItem("done:"+job.Quest.After, 1)
+	f.questItem("accepted:"+job.Quest.ID, 1)
+	f.questItem(job.Quest.Event, 1)
+	ledge := f.place(job.Steps[1].Site).point
+	f.warpInFormation(ledge.add(point{X: 11}))
+	f.selectTarget("scout:shoal_raider")
+	i, guard := f.liveFoe("shoal_crab")
+	guard.point = f.currentPatrol(i).point
+	start := f.anchor()
+	seen := map[string]int{}
+	for range 390 {
+		v := f.focusReadout()
+		if v == nil || v.Distance <= v.Detection || v.CampCue == "" {
+			t.Fatal("no safe lookout", v)
+		}
+		seen[v.CampCue]++
+		if v.CampCue == d.Relief.Opening && (v.ApproachRisk || len(v.AssistIDs) > 0 || !guard.Reverse || guard.dist(ledge) < 16) {
+			t.Fatal("early all-clear", v)
+		}
+		f.patrol(i, .1)
+		f.Elapsed += .1
+	}
+	if f.anchor() != start || seen[d.Relief.Approach] == 0 || seen[d.Relief.Withdraw] == 0 || seen[d.Relief.Opening] < 30 {
+		t.Fatal("patrol window", seen)
+	}
+	f.questItem(job.Quest.Event, 1)
+	if f.focusReadout().CampCue != "" {
+		t.Fatal("stale lookout")
 	}
 }
