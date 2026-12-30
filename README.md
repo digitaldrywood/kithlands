@@ -726,6 +726,10 @@ The regular campaign stops at level 15. To continue on Mac, close the regular ga
 
 In the level 20 trial, ask [Myra](docs/proofs/expedition-warrants-NUBnFb7V/myra.webp) for A knot tied backwards at level 16 after Through smoked glass. At level 17, Beck offers The holes above the waterline after Before the pitch cools. You can tackle either hunt alone or with your crew. Defeat one scout and the other joins the captain. If your healer keeps taking fire, go after the shooter first. If you’d prefer to keep the dog away from the final fight, take the west path. Rest before you follow the survivor.
 
+At [Lobster Ledge](docs/proofs/expedition-rescues-RudZIYFl/lamp.webp), flash the crescent to free Cilla. Close on Kelter and interrupt his throw. If you need to retreat, run ten metres and try again. Lowering the crescent instead sends a runner to the signal mast. Draw him away from the eel before moving in.
+
+At the [Windfall cart](docs/proofs/expedition-rescues-RudZIYFl/pipe.webp), listen for the quieter pipe to free the last piglet. Fighting Naisil instead saves the wire and gives the trolley crew twenty seconds instead of fourteen.
+
 At the twin lanterns, set your lens and [signal Aster](docs/proofs/expedition-lantern-GGCNQ6Cf/report.webp) to turn in A light for fog. Take the shutter watch if you’re ready for the guards. You can still go back to the dock to rest and accept the job there.
 
 If your party has an empty role, check either [road notice](docs/proofs/expedition-road-crew-lvjw6ZNG/crew.webp). Open Roster at Assayer’s bunk southwest of the lower cage. You can add a reserve straight away. Finish a new companion’s story to recruit them and return to Old Mill.

@@ -267,6 +267,12 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 				}
 			}
 			mintGuide(p, q.ID, s.Site, true)
+			if i == 8 && n == 1 && (os.Getenv("KITHLANDS_LAMP") == "flash" || os.Getenv("KITHLANDS_LAMP_PROOF") != "") {
+				pilotLamp(p, s.Site)
+			}
+			if i == 9 && n == 0 && c.f.Marks[lampRoad] == lampEast && len(c.v.Party) == 1 {
+				walkShore(c, []point{c.f.place(s.Site).point.add(point{X: -14})})
+			}
 			if lane := c.f.shelterGuard(i, n); lane != nil {
 				if lane.Guard == "shoal_hound" && len(c.v.Party) == 1 {
 					scoutLoft(c, s.Site, lane.Guard)
@@ -427,6 +433,9 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 				press(side)
 			default:
 				press(s.Correct)
+			}
+			if i == 9 && n == 0 && c.f.Marks[lampRoad] != lampSaved && c.f.Marks[lampRoad] != lampCleared {
+				c.fail("flag taken with a runner still on the quay")
 			}
 			if c.wipes != wipes || c.f.progress(q) != n+1 {
 				c.fail("lost island step " + s.Site)

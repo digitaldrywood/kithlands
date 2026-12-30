@@ -175,6 +175,19 @@
    }
   ]
  },
+ "runners":{
+  "offer":"Cilla • Lower the crescent and Kelter runs east. Flash it to free me. You’ll fight two for my bait fish. Close on Kelter first. Dodge the tongs. Flee 10 m to reset.",
+  "flash":"Flash crescent · fight two",
+  "fight":"Daze the thrower. Dodge the tongs. Stay within 10 m of the lamp.",
+  "lost":"The runners pulled back. Flash again or lower the crescent to send one east.",
+  "east":"Stop 14 m west of the signal mast. Draw Kelter away from the eel. Daze his throw or close to 2 m.",
+  "challenge":"Challenge Kelter",
+  "saved":"Cilla • Back on my feet! Lower the crescent. I’ll bring the fish east. That’ll save your crew a ration.",
+  "clear":"Kelter fled. Recover the flag. Dodge toward the eel if it attacks.",
+  "lead":"Cilla • My hands still shake. Let me knot the flag. My fish will draw Haul’s dog and firebrand to the ferry. Win canvas for the crossing or cover Tiv for a choice of deckhand.",
+  "freight":"Bait with Cilla’s fish",
+  "escort":"Send Tiv · Cilla’s fish"
+ },
  "hawser":{
   "reach":9,
   "notice":["Keep off the coils under the hound. Draw it away, or spread and run clear when the rope slips.","The lamp’s on the same winch. Draw the pilot off the coils or save an interrupt for Rope burn.","The signal flag pulls the winch too. If the rope slips, spread and get out of the ring."],
@@ -500,6 +513,9 @@
   {"id":"shoal_pitchman","name":"Senn the pitchman","kind":"goblin","level":19,"x":2,"z":1599,"to_x":3,"to_z":1599,"independentPace":true,"pacePhase":3.8,"bonusHP":415,"livery":"db642b","opener":{"name":"Pitch torch","windup":2.6,"reach":13,"radius":3.55,"impact":16,"crowdPower":6,"recovery":1.65,"volleyBeyond":2,"nextAttack":1.9,"warning":"Dodge. Close to 2 m or interrupt to stop the next throw."},"followUp":{"name":"Burning pitch","windup":2.5,"radius":3.9,"impact":16,"crowdPower":5,"warning":"Pitch under the farthest ally. Scatter or interrupt!"}},
   {"id":"shoal_shears","name":"Orven the Shears","x":1,"z":1581.8,"to_x":1,"to_z":1582,"kind":"goblin","level":20,"bonusHP":1040,"livery":"b7384a","opener":{"name":"Barbed bolt","cue":"bolt","warning":"Dodge or interrupt. Close to 2 m to pin the scattershot.","windup":2.65,"radius":4.1,"reach":13,"impact":18,"crowdPower":6,"woundOnHit":true,"recovery":1.4,"volleyBeyond":2,"nextAttack":1.8},"followUp":{"name":"Split shaft","cue":"scatter","warning":"Spread. Get out of the second ring.","windup":2.4,"radius":4.7,"impact":14,"crowdPower":6}},
   {"id":"echoquay_key","name":"Jory Turnkey","x":58,"z":1478,"to_x":59,"to_z":1478,"kind":"goblin","group":"well_lock","assistRange":10,"level":16,"bonusHP":220,"livery":"7f4535","opener":{"recovery":1.9,"nextAttack":1.8,"name":"Turn the screw","warning":"Step out of Jory’s circle before the shot.","windup":2,"reach":6,"radius":2.6,"impact":14,"woundOnHit":true}},
+  {"id":"shoal_wick","name":"Kelter the runner","kind":"goblin","level":17,"x":-59,"z":1548,"to_x":-59,"to_z":1548,"independentPace":true,"pacePhase":2.2,"bonusHP":277,"livery":"cf6946","opener":{"name":"Throw lamp oil","windup":2.7,"reach":11,"radius":3.1,"impact":14,"volleyBeyond":2,"nextAttack":1.8,"recovery":1.8,"warning":"Daze or close to 2 m to spare the rear."},"followUp":{"name":"Kindle the oil","windup":2.3,"radius":4.25,"impact":14,"crowdPower":6,"warning":"Scatter and leave the burning oil."}},
+  {"id":"shoal_tongs","name":"Lamp minder","kind":"goblin","level":17,"x":-67,"z":1547,"to_x":-67,"to_z":1547,"independentPace":true,"pacePhase":2.9,"bonusHP":286,"livery":"724434","opener":{"name":"Hot tongs","windup":2.15,"reach":7,"radius":3.6,"impact":14,"crowdPower":6,"followOnBlock":true,"nextAttack":1.7,"recovery":1.6,"warning":"Dodge. Even a block brings the hot iron back."},"followUp":{"name":"Branding iron","windup":2.2,"radius":4.1,"impact":13,"woundOnHit":true,"warning":"Dodge or guard. A burn weakens healing."}},
+  {"id":"shoal_fugitive","name":"Kelter the runner","kind":"goblin","level":18,"x":56,"z":1523,"to_x":56,"to_z":1523,"independentPace":true,"pacePhase":1.9,"bonusHP":295,"livery":"cf6946","opener":{"name":"Throw lamp oil","windup":2.65,"reach":11,"radius":3.2,"impact":15,"volleyBeyond":2,"nextAttack":1.8,"recovery":1.8,"warning":"Daze or close to 2 m to spare the rear."},"followUp":{"name":"Kindle the oil","windup":2.3,"radius":4.25,"impact":14,"crowdPower":6,"warning":"Scatter and leave the burning oil."}},
   {"id":"echoquay_loft","name":"Cistern bowman","x":57,"z":1474,"to_x":58,"to_z":1474,"kind":"goblin","group":"well_lock","assistRange":10,"level":16,"bonusHP":148,"livery":"584d85","opener":{"recovery":1.9,"nextAttack":1.8,"name":"Sluice volley","cue":"bolt","warning":"Close within 2 m or interrupt to stop the second shot.","windup":2.85,"reach":9,"radius":2.2,"impact":12,"volleyBeyond":2},"followUp":{"name":"Raking shot","cue":"scatter","warning":"Spread out and leave the volley.","windup":1.8,"radius":3,"impact":9}}
  ],
  "inquiry":{

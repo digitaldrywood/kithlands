@@ -21,7 +21,10 @@ func pilotTiv(p *pilgrimage, site string) {
 	item := f.secondToll.shoals.Canvas.Item
 	before := f.count(item)
 	replyPier(c, site, ":"+f.shoalAnswer(9, 0, 2, f.shoalStep(9, 0)))
-	if f.count(item) != before-1 || f.Marks[tidePilotKey] != pilotLaunched {
+	if f.Marks[lampRoad] != lampSaved {
+		before--
+	}
+	if f.count(item) != before || f.Marks[tidePilotKey] != pilotLaunched {
 		c.fail("no rescue")
 	}
 	if f.Progress.Size == 1 && c.v.Party[0].HP < c.v.Party[0].MaxHP && f.spareBait() {

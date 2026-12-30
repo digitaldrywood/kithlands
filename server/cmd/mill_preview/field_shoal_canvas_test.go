@@ -24,7 +24,10 @@ func pilotCanvas(p *pilgrimage, site string) {
 	save("flag")
 	stock := f.count(d.Item)
 	replyPier(c, site, ":"+f.shoalAnswer(9, 0, 1, f.shoalStep(9, 0)))
-	if stock != f.count(d.Item)+1 || f.Marks[canvasBait] != 1 {
+	if f.Marks[lampRoad] != lampSaved {
+		stock--
+	}
+	if stock != f.count(d.Item) || f.Marks[canvasBait] != 1 {
 		c.fail("no bait")
 	}
 	xp, gold, kills, wipes := f.Progress.XP, f.Gold, c.kills, c.wipes

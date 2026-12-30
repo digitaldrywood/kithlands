@@ -66,6 +66,7 @@ func (f *fieldSession) lineTaut(e *foeState) bool {
 }
 
 type tidalShoals struct {
+	Runners    lampRunners
 	Hawser     wreckHawser
 	Names      namesBelow
 	Flag       flagWatch
@@ -372,6 +373,9 @@ func (f *fieldSession) checkShoals() error {
 		return err
 	}
 	if err := f.checkCrane(); err != nil {
+		return err
+	}
+	if err := f.checkLampRunners(); err != nil {
 		return err
 	}
 	if err := f.checkCanvas(); err != nil {
@@ -696,6 +700,9 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 			return f.launchStep()
 		}
 		s = f.canvasStep(n, s)
+		if n == 0 {
+			s = f.lampFlag(s)
+		}
 	case 11:
 		if f.Marks[shoalFirst] == 2 {
 			s = j.Reverse[n]
@@ -1206,7 +1213,12 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		if i == 2 && f.loadedCard(c, add) {
 			return c
 		}
-		if i == 9 && n == 0 && !f.spareBait() {
+		if i == 9 && n == 0 && f.Marks[lampRoad] == lampEast {
+			c.Clue = d.Runners.East
+			add("runner", d.Runners.Challenge)
+			return c
+		}
+		if i == 9 && n == 0 && f.Marks[lampRoad] != lampSaved && !f.spareBait() {
 			s.Choices = s.Choices[:1]
 			c.Clue = d.Jobs[i].Steps[n].Line + " " + d.Canvas.Need
 		}
@@ -1269,6 +1281,18 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		}
 		for k, v := range s.Choices {
 			s.offer(c, add, f.shoalAnswer(i, n, k, s), v)
+		}
+		if i == 8 && n == 1 {
+			if c.Question == s.Task && (f.Marks[lampRoad] == 0 || f.Marks[lampRoad] == lampSaved) {
+				c.Question = ""
+			}
+			switch f.Marks[lampRoad] {
+			case 0:
+				c.Clue = d.Runners.Offer
+				add("flashlamp", d.Runners.Flash)
+			case lampSaved:
+				c.Clue = d.Runners.Saved
+			}
 		}
 		if i == 5 && n == 0 && f.canOpenCell() {
 			add("grate", d.Echo.Cell.Open)
@@ -1535,6 +1559,21 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		}
 		return
 	}
+	if i == 8 && n == 1 {
+		if verb == "flashlamp" {
+			f.flashLamp(site)
+			return
+		}
+		if f.Marks[wickWatch] != 0 || !f.near(f.place(site)) || f.inBattle() {
+			return
+		}
+	}
+	if i == 9 && n == 0 && f.Marks[lampRoad] == lampEast {
+		if verb == "runner" && f.near(f.place(site)) && !f.inBattle() {
+			f.engage(lampFugitive)
+		}
+		return
+	}
 	if i == 3 && n == 1 && f.sampleHeld() {
 		return
 	}
@@ -1690,10 +1729,12 @@ func (f *fieldSession) shoalReply(site, verb string) {
 			f.Marks[towSigned] = f.Marks[shoalEvidence]
 		}
 		delete(f.Marks, chairSpan)
+	case i == 8 && n == 1 && k == s.Correct && f.Marks[lampRoad] == 0:
+		f.Marks[lampRoad] = lampEast
 	case i == 8 && n == 2 && f.inquiryTurn(k):
 		return
 	case i == 9 && n == 0 && (k == 1 || k == 2):
-		if !f.near(f.place(site)) || f.inBattle() || !f.spareBait() || !f.take(d.Canvas.Item, 1) {
+		if !f.near(f.place(site)) || f.inBattle() || f.Marks[lampRoad] != lampSaved && (!f.spareBait() || !f.take(d.Canvas.Item, 1)) {
 			return
 		}
 		f.Marks[canvasBait] = 1

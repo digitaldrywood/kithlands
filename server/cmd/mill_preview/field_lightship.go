@@ -171,6 +171,9 @@ func (f *fieldSession) lightTurn(k int) bool {
 	return true
 }
 func (f *fieldSession) lightshipDormant(id string) bool {
+	if bit := lampRunnerBit(id); bit != 0 {
+		return f.Marks[wickWatch]&bit == 0
+	}
 	if id == collectorEast {
 		return f.Marks[suretyTrail] != suretyEast
 	}

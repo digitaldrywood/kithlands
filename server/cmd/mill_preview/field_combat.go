@@ -864,6 +864,10 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		}
 		return
 	}
+	if bit := lampRunnerBit(e.ID); bit != 0 {
+		f.lampDown(bit)
+		return
+	}
 	if bit := canvasBit(e.ID); bit != 0 {
 		f.takeCanvas(bit)
 		return
@@ -2560,6 +2564,9 @@ func (f *fieldSession) fight(dt float64) {
 	}
 	if f.Marks[petitionWatch] != 0 {
 		f.checkPetitionWatch()
+	}
+	if f.Marks[wickWatch]&3 != 0 || f.Marks[lampRoad] == lampEast && f.Marks[wickWatch] == 0 {
+		f.checkLampWatch()
 	}
 	if f.Marks[canvasBait] != 0 || f.Marks[canvasWatch] != 0 {
 		f.chaseFlag()

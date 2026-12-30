@@ -125,14 +125,14 @@ Nim, the flood pilot at Sailcloth Quay, offers and closes the first three jobs. 
 | Z02.16 load_wick | Level 8 after .15 | Cut a strip or guard the [whole bolt](proofs/expedition-wick-Ml16VTc3/rack.webp) against a second attacker. Roll wicks for Anet. The bolt extends the handline by 3 m. | 47 or 59 XP, 9 gold and sage |
 | Z02.17 load_dose | Level 9 after .16 | Secure medicine for the night ward by fighting for the chest or [towing a single case](proofs/expedition-sled-M7k61QH1/sled.webp) through the windbreaks. | 52 XP, 10 gold and potions |
 | Z02.18 winter_rush_bell | Level 7 | Find the source of the bell beneath the ice and reopen the cutters’ trail. | 48 XP, 7 gold |
-| Z02.19 winter_rush_thief | Level 8 after .18 | Take a flare and follow the wolf north and east from behind, or fight for its cache. The blind lets you abandon the drive. | 54 XP, 9 gold |
-| Z02.20 winter_rush_net | Level 9 after .19 | Weave fresh flax or repair the old net. The rigging changes the Crown’s attack. | 61 XP, 11 gold |
+| Z02.19 winter_rush_thief | Level 8 after .18 | Take a flare and follow the wolf north and east from behind, or fight for its cache. The blind lets you abandon the drive. | 54 XP, 7 gold |
+| Z02.20 winter_rush_net | Level 9 after .19 | Weave fresh flax or repair the old net. The rigging changes the Crown’s attack. | 61 XP, 7 gold |
 | Z02.21 winter_rush_crown | Level 9 after .20 | Sound the horn for an optional level 10 group hunt. Stay close enough to keep the Crown in the fight. | 95 XP, 17 gold and a choice of gear |
 | Z02.22 winter_rescue | Level 8 after .08 | Return to the bank left dark in .03. Rescue six survivors in two boatloads and register them at the infirmary. Keep each family together. | 66 XP, 12 gold |
 | Z02.23 winter_bell | Level 9 after .22 | Recover a counterweight from the berth chosen in .08. Resolve the discrepancy between the list of fares and the number of people carried. | 82 XP, 15 gold and a third crossing |
-| Z02.24 winter_roll | Level 8 | Recover Ett’s needles in White Howl territory. This optional errand lowers prices at the new counter. | 58 XP, 12 gold |
+| Z02.24 winter_roll | Level 8 | Recover Ett’s needles in White Howl territory. This optional errand lowers prices at the new counter. | 58 XP, 10 gold |
 | Z02.25 winter_cart | Level 9 | Match the brass halves and take the freight claim from the hospice to Tavra at Saffron Quay. | 46 XP, 8 gold |
-| Z02.26 winter_invoice | Level 10 after .25 | Guard or dodge the [wolf’s pounce](proofs/expedition-pounce-O15YZ9GG/pounce.webp) before inspecting spilled seeds west of the quay, or weigh thawed freight to the east. Bring the right proof for the supplier you sign with. | 68 XP, 13 gold, a permanent supplier and one optional Quayguard fitting per hero |
+| Z02.26 winter_invoice | Level 10 after .25 | Guard or dodge the [wolf’s pounce](proofs/expedition-pounce-O15YZ9GG/pounce.webp) before inspecting spilled seeds west of the quay, or weigh thawed freight to the east. Bring the right proof for the supplier you sign with. | 68 XP, 10 gold, a permanent supplier and one optional Quayguard fitting per hero |
 | Z02.27 winter_handrail | Level 8 after .16 | Run a guide rope to the choir or drivers. Wind back to the last pin if you run out. | 78 XP, 9 gold and two rations or bandages |
 | Z02.28 winter_rig | Level 6 after H05.06 | Correct the fare under Sen’s tariff and bring down four workers on a single brake. Return to Sen with news of Joss. | 48 XP, 0 gold, split-load tactic for remaining .14–17 deliveries |
 | Z02.29 winter_objection | Level 9 after H07.09 | Uphold the public or sealed appeal in a pension dispute. Hear both witnesses, challenge Orr’s claim and give Kell or Hett the public record. | 84 XP, 0 gold, a once-per-fight counter to the Deputy of Seals in Z03.08 |
@@ -151,30 +151,30 @@ The western households and the workers at the eastern pans both have a stake in 
 
 | Seat and journal ID | Entry | Decision or test | Reward |
 |---|---|---|---|
-| Z03.01 salt_names | Level 10 | Read the notched staff at the Customs Steps and use the depth to find the right household on the flooded register. | 66 XP, 11 gold |
-| Z03.02 salt_runner_note | Level 10 after .01 | Call out the family name, pay a fee or fight for the writ. A peaceful settlement keeps the runner away. | 74 XP, 12 gold |
-| Z03.03 salt_bell | Level 10 after .02 | Test the pressure rig. Choose iron for a quicker descent or slate for a larger air reserve. | 83 XP, 14 gold, Bell rigger’s gloves fitted to a party member with a choice of Kingfisher or Heron |
-| Z03.04 salt_flask | Level 10 after .03 | Bring up the clerk’s dispatch book and learn where to refill the flask. | 105 XP, 16 gold |
-| Z03.05 salt_type | Level 10 after .04 | Dodge sideways or interrupt the [Seal cutter’s throw](proofs/expedition-cutter-5McGavk6/throw.webp). Inspect the reversed letter on the counterfeit press. Decide how to collect evidence. | 120 XP, 17 gold |
-| Z03.06 salt_oath | Level 11 after .05 | Replace a missing page with impressions from the plates or a signed witness account. | 142 XP, 19 gold |
-| Z03.07 salt_wash | Level 11 after .06 | Save the lampblack before rinsing the newer charges out of the book. Compare both dates on the slate. | 160 XP, 21 gold |
+| Z03.01 salt_names | Level 10 | Read the notched staff at the Customs Steps and use the depth to find the right household on the flooded register. | 66 XP, 8 gold |
+| Z03.02 salt_runner_note | Level 10 after .01 | Call out the family name, pay a fee or fight for the writ. A peaceful settlement keeps the runner away. | 74 XP, 8 gold |
+| Z03.03 salt_bell | Level 10 after .02 | Test the pressure rig. Choose iron for a quicker descent or slate for a larger air reserve. | 83 XP, 5 gold, Bell rigger’s gloves fitted to a party member with a choice of Kingfisher or Heron |
+| Z03.04 salt_flask | Level 10 after .03 | Bring up the clerk’s dispatch book and learn where to refill the flask. | 105 XP, 9 gold |
+| Z03.05 salt_type | Level 10 after .04 | Dodge sideways or interrupt the [Seal cutter’s throw](proofs/expedition-cutter-5McGavk6/throw.webp). Inspect the reversed letter on the counterfeit press. Decide how to collect evidence. | 120 XP, 10 gold |
+| Z03.06 salt_oath | Level 11 after .05 | Replace a missing page with impressions from the plates or a signed witness account. | 142 XP, 11 gold |
+| Z03.07 salt_wash | Level 11 after .06 | Save the lampblack before rinsing the newer charges out of the book. Compare both dates on the slate. | 160 XP, 10 gold |
 | Z03.08 salt_verdict | Level 12 after .07 | Publish the accounts or negotiate amnesty. Changing course requires evidence for the other case. | 195 XP, 25 gold and copying work or the return lift |
-| Z03.09 salt_berth | Level 11 after .05 | Deliver Maud’s stew to a fugitive without alerting his guard. Match traces in pitch to a torn ferry patch and the right bunk. If the guard wakes, find the boy under the ferry cradle and pass the bowl silently. | 115 XP, 14 gold |
-| Z03.10 salt_oil | Level 12 after .09 | Find the diversion on the lamp pipe and defeat the tallow snatcher. | 134 XP, 15 gold |
-| Z03.11 salt_burn | Level 12 after .10 | Carry a coal to the south brazier by way of the fork. Replace cold fuel at the lamp. | 152 XP, 17 gold and the south light |
-| Z03.12 salt_oar | Level 12 after .11 | Trace a mooring, get past the Blackwater cur and identify who used the boat. | 144 XP, 16 gold |
-| Z03.13 salt_night | Level 13 after .12 | Commit the night crew to the fleeing families or the lighthouse. Confirm the choice with signal flags. | 164 XP, 18 gold, a two-way crossing and fitted Star-stitched deck boots with a choice of Oak or Minnow |
-| Z03.14 salt_pans | Level 11 | Weigh the workers’ catch for the widow’s pot. Fish for pike or recover fresh stock from the ice rack. | 102 XP, 12 gold |
-| Z03.15 salt_roof | Level 12 after .14 | Trace the leak in the rain cistern. Gather a reed or weave a patch from a net. Alternatively, [defend the dragnet](proofs/expedition-haul-JUr3hw7R/haul.webp) for both the patch and a mirror for the next job. | 128 XP, 14 gold |
-| Z03.16 salt_glare | Level 12 after .15 | Replace the cracked timekeeper with a mined crystal or salvage and align the spot with the end of the shift. | 132 XP, 14 gold |
-| Z03.17 salt_shares | Level 13 after .16 | Read the hoist terms and restore injured workers’ places at the table. Optionally [prove an overcharge](proofs/expedition-bills-duawZXAg/appeals.webp) for cheaper meals or compresses. | 158 XP, 18 gold and parcel exchange |
-| Z03.18 salt_gate | Level 12 | Compare the gate horns with the sighting eye to locate a drifting light. | 135 XP, 15 gold |
-| Z03.19 salt_moth | Level 13 after .18 | [Check your health at the mast](proofs/expedition-reef-4ewU0gQW/rations.webp). Hunt the beacon moth or [lead it through three patches of shade](proofs/expedition-beacon-F0VAcMGC/flight.webp). Pick a roost to keep the honey or gain earlier warning of the Bow Tax. | 151 XP, 16 gold |
-| Z03.20 salt_cove | Level 13 after .19 | [Tow Otta](proofs/expedition-cove-mIEPB7L9/rescue.webp) around the spar. Recover food to the west or bait to the east, then rig the capstan. At night or in a storm, trade the box parcel for a [second line](proofs/expedition-rescue-AR0Y714y/signal.webp) and face Hookhand Dall to save both. Cutting the line keeps the single rescue available. | 155 XP, 16 gold |
+| Z03.09 salt_berth | Level 11 after .05 | Deliver Maud’s stew to a fugitive without alerting his guard. Match traces in pitch to a torn ferry patch and the right bunk. If the guard wakes, find the boy under the ferry cradle and pass the bowl silently. | 115 XP, 9 gold |
+| Z03.10 salt_oil | Level 12 after .09 | Find the diversion on the lamp pipe and defeat the tallow snatcher. | 134 XP, 10 gold |
+| Z03.11 salt_burn | Level 12 after .10 | Carry a coal to the south brazier by way of the fork. Replace cold fuel at the lamp. | 152 XP, 8 gold and the south light |
+| Z03.12 salt_oar | Level 12 after .11 | Trace a mooring, get past the Blackwater cur and identify who used the boat. | 144 XP, 11 gold |
+| Z03.13 salt_night | Level 13 after .12 | Commit the night crew to the fleeing families or the lighthouse. Confirm the choice with signal flags. | 164 XP, 5 gold, a two-way crossing and fitted Star-stitched deck boots with a choice of Oak or Minnow |
+| Z03.14 salt_pans | Level 11 | Weigh the workers’ catch for the widow’s pot. Fish for pike or recover fresh stock from the ice rack. | 102 XP, 10 gold |
+| Z03.15 salt_roof | Level 12 after .14 | Trace the leak in the rain cistern. Gather a reed or weave a patch from a net. Alternatively, [defend the dragnet](proofs/expedition-haul-JUr3hw7R/haul.webp) for both the patch and a mirror for the next job. | 128 XP, 10 gold |
+| Z03.16 salt_glare | Level 12 after .15 | Replace the cracked timekeeper with a mined crystal or salvage and align the spot with the end of the shift. | 132 XP, 10 gold |
+| Z03.17 salt_shares | Level 13 after .16 | Read the hoist terms and restore injured workers’ places at the table. Optionally [prove an overcharge](proofs/expedition-bills-duawZXAg/appeals.webp) for cheaper meals or compresses. | 158 XP, 9 gold and parcel exchange |
+| Z03.18 salt_gate | Level 12 | Compare the gate horns with the sighting eye to locate a drifting light. | 135 XP, 9 gold |
+| Z03.19 salt_moth | Level 13 after .18 | [Check your health at the mast](proofs/expedition-reef-4ewU0gQW/rations.webp). Hunt the beacon moth or [lead it through three patches of shade](proofs/expedition-beacon-F0VAcMGC/flight.webp). Pick a roost to keep the honey or gain earlier warning of the Bow Tax. | 151 XP, 10 gold |
+| Z03.20 salt_cove | Level 13 after .19 | [Tow Otta](proofs/expedition-cove-mIEPB7L9/rescue.webp) around the spar. Recover food to the west or bait to the east, then rig the capstan. At night or in a storm, trade the box parcel for a [second line](proofs/expedition-rescue-AR0Y714y/signal.webp) and face Hookhand Dall to save both. Cutting the line keeps the single rescue available. | 155 XP, 8 gold |
 | Z03.21 salt_tax | Optional group hunt at level 14 after .20 | Face the Bow Tax with the chain set by the crew. Recover the prize from his body. | 208 XP, 24 gold and Linn’s ring |
-| Z03.22 salt_tender | Level 14 after .20 | Take Linn’s light pay down the cage. Weigh it and match the blank. | 176 XP, 16 gold |
-| Z03.23 salt_sluices | Level 14 after .22 | Divert one supply to the press. Stop Vell healing or narrow his hammer strike. | 184 XP, 18 gold |
-| Z03.24 salt_payroll | Level 14 after .23 | Reconcile the death roll with the stamp and reclaim the crew’s pay. | 202 XP, 21 gold |
+| Z03.22 salt_tender | Level 14 after .20 | Take Linn’s light pay down the cage. Weigh it and match the blank. | 176 XP, 10 gold |
+| Z03.23 salt_sluices | Level 14 after .22 | Divert one supply to the press. Stop Vell healing or narrow his hammer strike. | 184 XP, 9 gold |
+| Z03.24 salt_payroll | Level 14 after .23 | Reconcile the death roll with the stamp and reclaim the crew’s pay. | 202 XP, 12 gold |
 | Z03.25 salt_coiner | Optional group fight at level 15 after .24 | Evade the press and recover Vell’s stamp. | 245 XP, 29 gold and a collar choice |
 | Z03.26 salt_wages | Level 14 after .24 | Pay the sickroom or the kitchen first. Neither requires killing Vell. | 175 XP, 26 gold and a passage to Saffron |
 
@@ -202,20 +202,20 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.28 shoal_pulp | Level 14 after .27 | Hold the wet bill to the light and compare its watermark against the rubbing. | 262 XP, 14 gold |
 | Z03.29 shoal_cedar | Level 14 after .28 | Check the smokehouse count against the cooper’s staves under guard. | 275 XP, 14 gold |
 | Z03.30 shoal_change | Level 14 after .29 | Decide how to repay eight households and send the cook your tally. | 303 XP, 14 gold |
-| Z03.31 shoal_writ | Level 15 after Saltglass | Prove the forgery using the chipped date stamp or the clerk’s ink. Tamsin’s testimony follows your evidence and the earlier ruling. | 390 XP, 22 gold |
-| Z03.32 shoal_snag | Level 15 after .31 | Recover the hook, match the chain number and clear the spillway. | 430 XP, 22 gold |
-| Z03.33 shoal_chain | Level 15 after .32 | Decide which evidence to keep and wind exactly eleven teeth. Earn boots. At the booth, blacksmiths can salvage one spare amber setting and forge gear beside the freed capstan. | 480 XP, 22 gold |
-| Z03.34 shoal_salt | Level 16 after .33 | Wait out the hound or fight the pair for two stews on the second body. Weigh the salt and clear the sick bay. | 455 XP, 23 gold |
-| Z03.35 shoal_shelter | Level 16 after .34 | [Secure the sleeping quarters](proofs/expedition-shelter-u9D6nZPz/shelter.webp) before repairing them. Tar leads to the west loft hound. Line leads to the east well and its ooze. | 490 XP, 23 gold |
-| Z03.36 shoal_call | Level 16 after .35 | Repeat the lantern call. Reserve two beds or defeat the guard at the other shelter to bring Roly a litter. Beck remembers his arrival. | 530 XP, 23 gold, fitted rescue harness |
-| Z03.37 shoal_pitch | Level 17 after .36 | Dodge the rake. When the splitter braces against a group, [interrupt or spread out](proofs/expedition-split-keel-bJ8VcYGS/split-keel.webp). After the fight, run the hot pitch back within 39 seconds or use [Cairn’s packet](proofs/expedition-keel-packet-H11ZmpTM/keel-packet.webp) to tar the dry seam or caulk it with teased line. | 510 XP, 24 gold |
-| Z03.38 shoal_tow | Level 17 after .37 | Rig the chair. Walk back to the wreck or [work the brake from shore](proofs/expedition-chair-sWhDJanH/chair.webp). A living companion near the cradle can catch a one-knot overrun. | 550 XP, 24 gold, optional yew weapon craft for a companion |
-| Z03.39 shoal_reef | Level 17 after .38 | Trace the forged light with the earlier evidence. [Scout the reef](proofs/expedition-reef-HE0MGA8W/reef.webp) before fighting the false pilot. The hull splitter can join the fight when its patrol reaches the rocks. Optionally train a pilot whose home port opens after a rescue. Earn a mantle. | 585 XP, 24 gold |
-| Z03.40 shoal_post | Level 18 after .39 | Set a priority rule for the rescue boats and seal the licence. | 625 XP, 25 gold |
-| Z03.41 shoal_hold | Level 18 after .40 | Move flour or patients according to the ferry licence. [Help the miller or the oiler](proofs/expedition-deckhands-GiC1PXUK/deckhands.webp) to deny one guard its healing supply. | 600 XP, 28 gold and food and water for sale at the smokehouse |
-| Z03.42 shoal_rig | Level 18 after .41 | Recover the blocks and decide where the spare line goes. [Tie off](proofs/expedition-cradle-foO2bcJY/cradle.webp) to bypass one guard or fight both and stop the feeds to free Aster’s crew for the final signal. | 630 XP, 28 gold and access to the Cradle rope bench |
-| Z03.43 shoal_tiller | Level 19 after .42 | Read the waterline, free the rudder and recover the wedge. | 650 XP, 29 gold and a rare main hand fitted to a chosen party member’s class |
-| Z03.44 shoal_optic | Level 19 after .43 | Install the wick. Set the twin lanterns for smaller rings or more time to evade Captain Haul’s attacks. | 680 XP, 29 gold |
+| Z03.31 shoal_writ | Level 15 after Saltglass | Prove the forgery using the chipped date stamp or the clerk’s ink. Tamsin’s testimony follows your evidence and the earlier ruling. | 390 XP, 10 gold |
+| Z03.32 shoal_snag | Level 15 after .31 | Recover the hook, match the chain number and clear the spillway. | 430 XP, 12 gold |
+| Z03.33 shoal_chain | Level 15 after .32 | Decide which evidence to keep and wind exactly eleven teeth. Earn boots. At the booth, blacksmiths can salvage one spare amber setting and forge gear beside the freed capstan. | 480 XP, 5 gold |
+| Z03.34 shoal_salt | Level 16 after .33 | Wait out the hound or fight the pair for two stews on the second body. Weigh the salt and clear the sick bay. | 455 XP, 11 gold |
+| Z03.35 shoal_shelter | Level 16 after .34 | [Secure the sleeping quarters](proofs/expedition-shelter-u9D6nZPz/shelter.webp) before repairing them. Tar leads to the west loft hound. Line leads to the east well and its ooze. | 490 XP, 10 gold |
+| Z03.36 shoal_call | Level 16 after .35 | Repeat the lantern call. Reserve two beds or defeat the guard at the other shelter to bring Roly a litter. Beck remembers his arrival. | 530 XP, 5 gold, fitted rescue harness |
+| Z03.37 shoal_pitch | Level 17 after .36 | Dodge the rake. When the splitter braces against a group, [interrupt or spread out](proofs/expedition-split-keel-bJ8VcYGS/split-keel.webp). After the fight, run the hot pitch back within 39 seconds or use [Cairn’s packet](proofs/expedition-keel-packet-H11ZmpTM/keel-packet.webp) to tar the dry seam or caulk it with teased line. | 510 XP, 11 gold |
+| Z03.38 shoal_tow | Level 17 after .37 | Rig the chair. Walk back to the wreck or [work the brake from shore](proofs/expedition-chair-sWhDJanH/chair.webp). A living companion near the cradle can catch a one-knot overrun. | 550 XP, 12 gold, optional yew weapon craft for a companion |
+| Z03.39 shoal_reef | Level 17 after .38 | Trace the forged light with the earlier evidence. [Scout the reef](proofs/expedition-reef-HE0MGA8W/reef.webp) before fighting the false pilot. The hull splitter can join the fight when its patrol reaches the rocks. Flash the lamp to free Cilla and earn her bait, or send one runner to the signal mast. Optionally train a pilot whose home port opens after a rescue. Earn a mantle. | 585 XP, 6 gold |
+| Z03.40 shoal_post | Level 18 after .39 | Set a priority rule for the rescue boats and seal the licence. | 625 XP, 10 gold |
+| Z03.41 shoal_hold | Level 18 after .40 | Move flour or patients according to the ferry licence. [Help the miller or the oiler](proofs/expedition-deckhands-GiC1PXUK/deckhands.webp) to deny one guard its healing supply. | 600 XP, 13 gold and food and water for sale at the smokehouse |
+| Z03.42 shoal_rig | Level 18 after .41 | Recover the blocks and decide where the spare line goes. [Tie off](proofs/expedition-cradle-foO2bcJY/cradle.webp) to bypass one guard or fight both and stop the feeds to free Aster’s crew for the final signal. | 630 XP, 13 gold and access to the Cradle rope bench |
+| Z03.43 shoal_tiller | Level 19 after .42 | Read the waterline, free the rudder and recover the wedge. | 650 XP, 12 gold and a rare main hand fitted to a chosen party member’s class |
+| Z03.44 shoal_optic | Level 19 after .43 | Install the wick. Set the twin lanterns for smaller rings or more time to evade Captain Haul’s attacks. | 680 XP, 12 gold |
 | Z03.45 shoal_light | Level 19 after .44 | Choose a stencil and [face the mastiff or slinger first](proofs/expedition-crosswalk-rDOrq85x/crosswalk.webp). Align the first glass to blind the remaining guard. Sight the opposite shutter and verify the signal from the steps. | 720 XP, 29 gold |
 | Z03.46 shoal_master | Level 20 after .45 with a party | Bait Haul’s chain over the brass wheel and dodge to break it. Watch for Vesk’s wave if the chain misses the wheel. | 750 XP, 30 gold |
 
@@ -261,30 +261,30 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 
 | Assignment | Requirement | Objective | Reward |
 | --- | --- | --- | --- |
-| Z04.01 coal_wind | Level 14 with a customs ruling or Mint wages | Ride the ash wagon. Read the copper swallow and trace its dust to the pears or glass bins. | 176 XP, 17 gold |
-| Z04.02 coal_flue | Level 14 after .01 | Inspect the sieve, then hunt the winged thief or track its trail. | 184 XP, 18 gold |
-| Z04.03 coal_brake | Level 15 after .02 | Carry a live ember to either firebreak. At the roots, bank it for 50 seconds to rescue the picker from the pit hound for a second skewer. Missing the rescue leaves the brake usable. | 201 XP, 19 gold |
-| Z04.04 coal_short | Level 15 after .03 | Search the damaged trough on the side left exposed. Weigh the plug to tell lime from clay. | 171 XP, 15 gold |
-| Z04.05 coal_prime | Level 15 after .04 | Use the beam engine to draw exactly five marks of water. | 182 XP, 16 gold |
-| Z04.06 coal_lining | Level 15 after .05 | Fit the last handle to a rake or shovel and clear the nursery grate or clay pit. | 213 XP, 19 gold |
-| Z04.07 coal_backburn | Level 15 after .06 | Soak the downwind hedge and burn toward the wet line. | 193 XP, 17 gold |
-| Z04.08 coal_water | Level 15 after .07 | Decide who gets the first water. Post an order for pike or compresses. Both crews sell rations and water after turn-in. Smiths can [weigh silver or keep their gold](proofs/expedition-assay-PM5NYQcG/assay.webp) and forge at the engine tool rack. | 215 XP, 22 gold |
-| Z04.09 coal_foldcount | Level 14 after .02 | Look for the missing kid’s cord on three gates in Slate Meadow. | 185 XP, 13 gold |
-| Z04.10 coal_hoof | Level 14 after .09 | Use Gwen’s cast of Pip’s hoof to separate his tracks from the rest of the herd. | 186 XP, 15 gold |
-| Z04.11 coal_call | Level 14 after .10 | Borrow the whistle, follow the tune on the milk pail and coax Pip down. | 195 XP, 14 gold |
-| Z04.12 coal_stray | Level 14 after .11 | Work out how the herd got through an inward-opening gate. | 193 XP, 16 gold |
+| Z04.01 coal_wind | Level 14 with a customs ruling or Mint wages | Ride the ash wagon. Read the copper swallow and trace its dust to the pears or glass bins. | 176 XP, 9 gold |
+| Z04.02 coal_flue | Level 14 after .01 | Inspect the sieve, then hunt the winged thief or track its trail. | 184 XP, 10 gold |
+| Z04.03 coal_brake | Level 15 after .02 | Carry a live ember to either firebreak. At the roots, bank it for 50 seconds to rescue the picker from the pit hound for a second skewer. Missing the rescue leaves the brake usable. | 201 XP, 10 gold |
+| Z04.04 coal_short | Level 15 after .03 | Search the damaged trough on the side left exposed. Weigh the plug to tell lime from clay. | 171 XP, 10 gold |
+| Z04.05 coal_prime | Level 15 after .04 | Use the beam engine to draw exactly five marks of water. | 182 XP, 8 gold |
+| Z04.06 coal_lining | Level 15 after .05 | Fit the last handle to a rake or shovel and clear the nursery grate or clay pit. | 213 XP, 10 gold |
+| Z04.07 coal_backburn | Level 15 after .06 | Soak the downwind hedge and burn toward the wet line. | 193 XP, 12 gold |
+| Z04.08 coal_water | Level 15 after .07 | Decide who gets the first water. Post an order for pike or compresses. Both crews sell rations and water after turn-in. Smiths can [weigh silver or keep their gold](proofs/expedition-assay-PM5NYQcG/assay.webp) and forge at the engine tool rack. | 215 XP, 9 gold |
+| Z04.09 coal_foldcount | Level 14 after .02 | Look for the missing kid’s cord on three gates in Slate Meadow. | 185 XP, 8 gold |
+| Z04.10 coal_hoof | Level 14 after .09 | Use Gwen’s cast of Pip’s hoof to separate his tracks from the rest of the herd. | 186 XP, 9 gold |
+| Z04.11 coal_call | Level 14 after .10 | Borrow the whistle, follow the tune on the milk pail and coax Pip down. | 195 XP, 8 gold |
+| Z04.12 coal_stray | Level 14 after .11 | Work out how the herd got through an inward-opening gate. | 193 XP, 9 gold |
 | Z04.13 coal_ragtooth | Level 15 after .12 | Divert the old sheepdog with a scent screen or challenge her at the blind. | 212 XP, 20 gold |
-| Z04.14 coal_smoke | Level 15 after .08 | Prepare a safe rinse and fit smoked glass for Myra’s crew. Keep supper for the crossing. | 420 XP, 21 gold |
-| Z04.15 coal_catch | Level 16 after .14, trial only | Fit the safety latch and test the hook. | 545 XP, 22 gold and access to the Toolroom bench |
-| Z04.16 coal_reflector | Level 16 after .15, trial only | Repair the reflector and repeat the fireman’s two-part signal. | 565 XP, 23 gold |
-| Z04.17 coal_lift | Level 17 after .16, trial only | Balance the oven and trolley. Check healer mana and [drink before committing](proofs/expedition-supplies-BD7gvLSi/supplies.webp) to the crossing. | 590 XP, 28 gold and a choice of fitted gloves |
-| Z04.18 coal_pitch | Level 17 after .17, trial only | Compare both horns and [strike the louder side](proofs/expedition-copper-leaf-p5uppLv1/copper-leaf.webp). Spend one copper leaf on a whistle to lure the hound or a reed for the foot valves. | 470 XP, 22 gold |
-| Z04.19 coal_coil | Level 17 after .18, trial only | Protect the coil. Follow [hoofprints](proofs/expedition-nest-call-Bax4C8Qz/nest-call.webp) or [nicked wire](proofs/expedition-nest-wire-7VpbdM7t/nest-wire.webp) and sound the right call for chowder or silver ore. | 505 XP, 23 gold |
-| Z04.20 coal_draft | Level 18 after .19, trial only | Bleed the line by crossing three cool caps without stepping into steam, or burst the seal and kill the linked brood for chowder. The gauge lets you change course outside combat. | 585 XP, 26 gold and a rare main hand fitted to a chosen party member’s class |
-| Z04.21 coal_choir | Level 18 after .20, trial only | Take the hound route or lure the Ember Sow into the brass post. A withdrawal reopens the other path. | 630 XP, 28 gold and cellar supplies |
-| Z04.22 coal_breath | Level 18 after .21, trial only | Ride the cage below the soot line. Read the draught from the lamp flame. Optionally compare both grilles and trim the stronger draught to free Tova for one valve shift. | 585 XP, 28 gold |
-| Z04.23 coal_draw | Level 19 after .22, trial only | Repair the lamp room or drenching trough according to who got the first water. On the west route, [fit a steam filter](proofs/expedition-grate-pheRLd3o/grate.webp) with a bandage or 8 gold to stop the first dose of poison. At the lamp, [interrupt or close to two metres](proofs/expedition-oil-torch-nHpxHokX/oil-torch.webp) before the thief throws his torch. Send Tova to the foot valve for a kitchen supply or save her help for the timed crossing. | 670 XP, 31 gold |
-| Z04.24 coal_interval | Level 19 after .23, trial only | The whistle attracts two thieves. Saved fitters can snare one or [flood her ledge](proofs/expedition-bridge-Q1iJbbdK/bridge.webp) with the leftover rinse. Sound both foot valves before the first note fades, use Beryl’s reed from the low valve or signal Tova to cover one end. A missed note allows a retry. | 675 XP, 31 gold |
+| Z04.14 coal_smoke | Level 15 after .08 | Prepare a safe rinse and fit smoked glass for Myra’s crew. Keep supper for the crossing. | 420 XP, 10 gold |
+| Z04.15 coal_catch | Level 16 after .14, trial only | Fit the safety latch and test the hook. | 545 XP, 5 gold and access to the Toolroom bench |
+| Z04.16 coal_reflector | Level 16 after .15, trial only | Repair the reflector and repeat the fireman’s two-part signal. | 565 XP, 10 gold |
+| Z04.17 coal_lift | Level 17 after .16, trial only | Balance the oven and trolley. Check healer mana and [drink before committing](proofs/expedition-supplies-BD7gvLSi/supplies.webp) to the crossing. | 590 XP, 6 gold and a choice of fitted gloves |
+| Z04.18 coal_pitch | Level 17 after .17, trial only | Compare both horns and [strike the louder side](proofs/expedition-copper-leaf-p5uppLv1/copper-leaf.webp). Spend one copper leaf on a whistle to lure the hound or a reed for the foot valves. | 470 XP, 10 gold |
+| Z04.19 coal_coil | Level 17 after .18, trial only | Protect the coil. Follow [hoofprints](proofs/expedition-nest-call-Bax4C8Qz/nest-call.webp) or [nicked wire](proofs/expedition-nest-wire-7VpbdM7t/nest-wire.webp) and sound the right call for chowder or silver ore. | 505 XP, 12 gold |
+| Z04.20 coal_draft | Level 18 after .19, trial only | Bleed the line by crossing three cool caps without stepping into steam, or burst the seal and kill the linked brood for chowder. The gauge lets you change course outside combat. | 585 XP, 12 gold and a rare main hand fitted to a chosen party member’s class |
+| Z04.21 coal_choir | Level 18 after .20, trial only | Take the hound route or lure the Ember Sow into the brass post. A withdrawal reopens the other path. Free the last piglet quietly or fight Naisil for six extra seconds at the trolley. | 630 XP, 11 gold and cellar supplies |
+| Z04.22 coal_breath | Level 18 after .21, trial only | Ride the cage below the soot line. Read the draught from the lamp flame. Optionally compare both grilles and trim the stronger draught to free Tova for one valve shift. | 585 XP, 13 gold |
+| Z04.23 coal_draw | Level 19 after .22, trial only | Repair the lamp room or drenching trough according to who got the first water. On the west route, [fit a steam filter](proofs/expedition-grate-pheRLd3o/grate.webp) with a bandage or 8 gold to stop the first dose of poison. At the lamp, [interrupt or close to two metres](proofs/expedition-oil-torch-nHpxHokX/oil-torch.webp) before the thief throws his torch. Send Tova to the foot valve for a kitchen supply or save her help for the timed crossing. | 670 XP, 14 gold |
+| Z04.24 coal_interval | Level 19 after .23, trial only | The whistle attracts two thieves. Saved fitters can snare one or [flood her ledge](proofs/expedition-bridge-Q1iJbbdK/bridge.webp) with the leftover rinse. Sound both foot valves before the first note fades, use Beryl’s reed from the low valve or signal Tova to cover one end. A missed note allows a retry. | 675 XP, 14 gold |
 | Z04.25 coal_orr | Optional level 20 after .24, trial only | Wrap the hammer to stop repairs or plug the high pipe to prevent mana loss and echoes. Dodge the last roar to break the drum. | 720 XP, 47 gold and a choice of gear |
 | Z04.26 coal_roof | Level 19 after .24, trial only | Choose a crew, test the slate trolley and stop on the white stripe. Matching brake lining or an iron facing widens the stripe. An overrun resets at the yellow mark. Check the repair before leaving. | 680 XP, 36 gold |
 | Z04.27 kiln_measure | Level 20 after .26, payroll, Orr and TR02.B, trial only | Use the original pay packet to calibrate public scales for Linn. Forge a matching weight for one hero. | 0 XP, 0 gold, fitted epic off-hand |

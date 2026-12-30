@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 30 · Lobster Ledge and the Windfall cart · #354
+
+At [Lobster Ledge](proofs/expedition-rescues-RudZIYFl/lamp.webp) the crew can fight for Cilla’s bait or let a runner join the eel at the signal mast. TestEarnedLampWatch replays the same earned offer with both control styles. Closing on Kelter took 14.4 simulated seconds, 34% low health, no downs. An idle leader lost the rescue. The [Windfall cart](proofs/expedition-rescues-RudZIYFl/pipe.webp) gives a quiet way past Naisil or a fight that banks six extra seconds at the trolley. TestEarnedWindfall reached the roof after reloading. The fight took 42.7 seconds solo and 8.9 seconds in a trio. Both dialogs were inspected at 1024 × 630. Removed approach instructions once the player arrived.
+
+[Sixteen paired encounters](proofs/expedition-warrants-NUBnFb7V/paired.csv) on 3df43ecd5 cover each scout choice in each hunt from earned solo and trio saves. Active control won eight of eight. Engaging and then idling lost six of eight. The regional plan now lists current pay for all 63 changed jobs. A separate fresh Orchard trio run stopped at the lookout after the first enemy went down. 80a15e16c keeps the surviving guard engaged when the crew reaches Isca. TestSailSupply passed at the far end of the patrol. Keep the cap at 15 pending full journeys and progression depth.
+
 ## December 30 · The two warrants and road pay · #354
 
 The [four fresh runs](proofs/expedition-warrants-NUBnFb7V/baseline.csv) on 5a4f7e0c4 took 80.5–89.9 simulated minutes from creation through the return home. Across 427 encounters no one fell. This is a baseline for the original wages. Commit 86ded24bf changed 63 regular payments while preserving accepted offers and receipts. Commit 417bb9b9f removed the stale lift instruction after reaching the lower lamp.
