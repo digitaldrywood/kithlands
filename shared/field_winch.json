@@ -3,7 +3,7 @@
   "areas":[{"id":"ropewalk","name":"Bellringer’s Cut","x":-23,"z":24,"w":12,"d":19}],
   "blocks":[],
   "sites":[
-    {"id":"bell_roper","name":"Della, rope maker","kind":"npc","model":"Weaver","x":-20.2,"z":31.4},
+    {"id":"bell_roper","name":"Della, rope maker","kind":"npc","model":"Weaver","x":-17.45,"z":29.4},
     {"id":"toll_pier_bell","name":"Sounding bell","kind":"toll","prop":"treasure","x":-28,"z":28},
     {"id":"toll_pier_post","name":"Sunken milepost","kind":"toll","prop":"treasure","x":-18,"z":26},
     {"id":"toll_pier_drum","name":"Della’s winch","kind":"toll","prop":"treasure","x":-23,"z":20}
@@ -26,7 +26,7 @@
       "benefit":"The milepost becomes a permanent sounding point."},
     {"id":"stolen_lay","name":"A taste for red wool","npc":"bell_roper","level":6,"xp":32,"gold":7,"icon":"bag",
       "description":"Della • Every morning I tie a red tassel on the brake. Every evening I see it up in that nest. I’d like my good shears back before she takes the whole rope. Bait the winch with wool. Stop her call or she’ll slip away with the bait.",
-      "objective":"Bait the winch north of Della. Interrupt Shrill call or defeat Tassel before it finishes.",
+      "objective":"Bait the winch northwest of Della. Interrupt Shrill call or defeat Tassel before it finishes.",
       "returnNote":"Bring the shears to Della by the road.",
       "readyLine":"See the little bit of wool I left on the blade? That’s how much you need. Tie it down with two turns of the line, then tuck the end under.",
       "benefit":"Della teaches the red wool lure for the winch defense."},

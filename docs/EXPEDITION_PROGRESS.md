@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Safe rope counter · #354
+
+The first release check failed because two active punt patrols could hit Della’s customers. Della now stands southeast of the winch and Harl guards the west side of the punt. Updated the directions. TestValePatrolClearance, TestNoonBoat, TestNoonRecovery, TestWinchDefense and TestWinchRetreat passed. The punt still draws its guards.
+
 ## December 29 · The wire crew · #346
 
 In Orchard, read the three nicks on the wire at the West ear to call the crew early. The tongs arrive at the nest box. Both the normal and signal routes still require confronting the robber. Earned solo and trio replays reduced the trip from 127 to 116.9 seconds and 107.5 to 100.2 respectively with equal XP and gold. Browser proof is in docs/proofs/expedition-wire-zHeA4eLG/wire.webp.

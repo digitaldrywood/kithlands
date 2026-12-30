@@ -10,7 +10,7 @@
       "opener":{"name":"Hook and haul","warning":"Leave the hook circle or interrupt the bailiff.","reach":7,"radius":3,"windup":2.4,"impact":7,"recovery":1.7}},
     {"id":"noon_hound","name":"Loft watchdog","kind":"wolf","x":20,"z":32.8,"to_x":19.7,"to_z":32.8,"level":7,"bonusHP":86,"group":"noon_east","livery":"936141",
       "opener":{"name":"Nip the heel","warning":"Sidestep the leap. A clean bite leaves a wound.","reach":6,"radius":2.7,"windup":2.2,"impact":6,"woundOnHit":true,"recovery":1.6}},
-    {"id":"noon_foreman_west","name":"Harl, impound master","kind":"goblin","x":-22,"z":33,"to_x":-22.5,"to_z":32.8,"level":9,"bonusHP":225,"group":"noon_west","livery":"803a2c",
+    {"id":"noon_foreman_west","name":"Harl, impound master","kind":"goblin","x":-24.8,"z":31.4,"to_x":-25.2,"to_z":31,"level":9,"bonusHP":225,"group":"noon_west","livery":"803a2c",
       "opener":{"name":"Iron sweep","warning":"Move out or interrupt Harl. Spread out before he swings.","reach":7,"radius":3.6,"windup":2.6,"impact":10,"crowdPower":4,"recovery":1.5}},
     {"id":"noon_foreman_east","name":"Harl, impound master","kind":"goblin","x":19.1,"z":29.1,"to_x":19,"to_z":29.6,"level":9,"bonusHP":225,"group":"noon_east","livery":"803a2c",
       "opener":{"name":"Iron sweep","warning":"Move out or interrupt Harl. Spread out before he swings.","reach":7,"radius":3.6,"windup":2.6,"impact":10,"crowdPower":4,"recovery":1.5}}
