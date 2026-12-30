@@ -14,6 +14,7 @@ const (
 )
 
 type woodMender struct {
+	Orders             []woodOrder
 	Loss, Ends, Stores []string
 	Stock              [][]pierGood
 	Wait               string
@@ -21,7 +22,10 @@ type woodMender struct {
 
 func (f *fieldSession) checkMender() error {
 	d := &f.secondToll.wood
-	m := d.Mender
+	m := &d.Mender
+	if err := f.checkWoodOrders(); err != nil {
+		return err
+	}
 	for _, pair := range [][]string{m.Loss, m.Ends, m.Stores} {
 		if len(pair) != 2 || slices.Contains(pair, "") {
 			return fmt.Errorf("missing mender terms")
@@ -71,6 +75,9 @@ func (f *fieldSession) menderStep(i, n int) riverStep {
 
 func (f *fieldSession) menderText(i int, q *questDef) {
 	m := &f.secondToll.wood.Mender
+	if i == woodThimble {
+		f.woodOrderLead(q, 0)
+	}
 	if i == woodRegister {
 		q.Description += " " + m.Loss[f.shoalIndex(woodRoute)]
 	}
@@ -112,6 +119,10 @@ func (f *fieldSession) menderGoods(site string) []pierGood {
 }
 
 func (f *fieldSession) menderCard(site string, c *councilCard, add func(string, string)) bool {
+	if order := f.woodOrderAt(site); order != nil {
+		f.woodOrderCard(order, c, add)
+		return true
+	}
 	goods := f.menderGoods(site)
 	if len(goods) == 0 {
 		return false
@@ -124,6 +135,10 @@ func (f *fieldSession) menderCard(site string, c *councilCard, add func(string, 
 }
 
 func (f *fieldSession) menderBuy(site, verb string) {
+	if order := f.woodOrderAt(site); order != nil {
+		f.buyWoodOrder(order, verb)
+		return
+	}
 	for _, g := range f.menderGoods(site) {
 		if verb == fmt.Sprintf("buy:%s:%d:%d", g.ID, g.Price, f.Gold) {
 			f.buyPierGood([]pierGood{g}, verb)

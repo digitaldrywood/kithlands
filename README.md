@@ -1128,6 +1128,12 @@ changing the spray width and see how the pattern changes at soil level.
   A trained herbalist can look for herbs. Resource filters depend on the
   current hero's training and heritage.
 
+## Test workshop upgrades above level 20
+
+The [Walking Wood fittings](docs/proofs/expedition-work-orders-J8Nny9bz/fittings.webp) are in the private progression tests. After the thimble job, Salka’s register offers level 22 armor for 165 gold. Finish Count them by ear and reach 24 for a 225 gold weapon at Itta’s bench. Switch to the intended wearer to compare both options. Each hero can buy one piece per slot. The capped builds keep their existing shops.
+
+To test a fresh party with purchases, run `KITHLANDS_FRESH_TWENTY=1 KITHLANDS_CROSS_FRONTIER=1 KITHLANDS_FULL_STORIES=1 KITHLANDS_CARRY_SUPPLIES=1 KITHLANDS_WOOD_ORDERS=1 go test ./cmd/mill_preview -run '^TestFreshTwenty$/^trio$' -v -timeout 75m` from `server`. Use `orchard` in place of `1` for `KITHLANDS_FRESH_TWENTY` to take the second road.
+
 ## How we made it
 
 - **Storytelling** — Read [the first quests](shared/field_origins.json).

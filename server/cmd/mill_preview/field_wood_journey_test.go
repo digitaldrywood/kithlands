@@ -200,7 +200,8 @@ func TestEarnedBarrelRoad(t *testing.T) {
 				p.fail("expected first visit to Itta at L21")
 			}
 			p.continuous = true
-			pilotBarrelRoad(p, side, save)
+			orders := os.Getenv("KITHLANDS_WOOD_ORDERS") == "1"
+			pilotBarrelRoad(p, side, save, orders)
 			p.continuous = false
 			trialCheckpoint(p, dir)
 			if p.f.activeLevel() != 24 || p.f.TalentPlan.OpenThrough != 30 {
@@ -212,13 +213,14 @@ func TestEarnedBarrelRoad(t *testing.T) {
 
 func pilotFrontierToBasin(p *pilgrimage, dir string, side int) {
 	p.t.Helper()
-	pilotBarrelRoad(p, side, func(string) {})
+	pilotBarrelRoad(p, side, func(string) {}, os.Getenv("KITHLANDS_WOOD_ORDERS") == "1")
 	trialCheckpoint(p, dir)
 }
 
-func pilotBarrelRoad(p *pilgrimage, side int, save func(string)) {
+func pilotBarrelRoad(p *pilgrimage, side int, save func(string), orders bool) {
 	c, f := p.campaign, p.f
 	downs, wipes := c.downs, c.wipes
+	piles, serial := f.LootSerial, f.Serial
 	start, xp, paid, kills, combat, walk := f.Elapsed, f.Progress.XP, len(f.PaidQuests), c.kills, c.combat, c.travel
 	report := func(q questDef) {
 		if !f.done(q.ID) || f.PaidQuests[q.ID].XP != q.XP || c.wipes > wipes || f != p.f {
@@ -314,6 +316,9 @@ func pilotBarrelRoad(p *pilgrimage, side int, save func(string)) {
 		pierChoice(c, woodCart, ":cross")
 		c.visit("wood_cot")
 		wood(woodThimble)
+		if orders {
+			pilotWoodOrder(c, 0, save)
+		}
 		wood(10)
 		pierChoice(c, woodHome, ":cross")
 		pierChoice(c, shelfSail, ":cross")
@@ -329,12 +334,18 @@ func pilotBarrelRoad(p *pilgrimage, side int, save func(string)) {
 	c.visit("wood_cot")
 	if !f.done("wood_thimble") {
 		wood(woodThimble)
+		if orders {
+			pilotWoodOrder(c, 0, save)
+		}
 	}
 	wood(woodLodgingJob)
 	save("yard")
 	pierChoice(c, f.woodCradle(false), ":cross")
-	for i := 5; i <= 7 && f.level() < 24; i++ {
+	for i := 5; i <= 7 && (f.level() < 24 || orders && i <= 6); i++ {
 		wood(i)
+	}
+	if orders {
+		pilotWoodOrder(c, 1, save)
 	}
 	pierChoice(c, f.woodCradle(true), ":cross")
 	c.visit(woodHome)
@@ -342,5 +353,6 @@ func pilotBarrelRoad(p *pilgrimage, side int, save func(string)) {
 		c.fail("did not reach 24 through both shores")
 	}
 	c.t.Logf("Basin transfer L%d XP %d (+%d) %d jobs elapsed %.1fs kills %d combat %.1fs travel %.1fs downs %d", f.level(), f.Progress.XP, f.Progress.XP-xp, len(f.PaidQuests)-paid, f.Elapsed-start, c.kills-kills, float64(c.combat-combat)*fieldPulse.Seconds(), float64(c.travel-walk)*fieldPulse.Seconds(), c.downs-downs)
+	c.t.Logf("Wood loot %d new piles, %d new pieces, %d equipped", f.LootSerial-piles, f.Serial-serial, len(slices.DeleteFunc(slices.Clone(f.Equipment), func(g fieldItem) bool { return !g.Equipped })))
 	save("level24")
 }

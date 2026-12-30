@@ -88,6 +88,7 @@ func (f *fieldSession) yardText(i int, q *questDef) {
 			q.Coda = y.Bonus[woodBank(0, f.Marks[woodIron])]
 		}
 	case 6:
+		f.woodOrderLead(q, 1)
 		q.Description += " " + y.Proof[pick]
 	case 7:
 		q.Description += " " + y.Axles[pick]

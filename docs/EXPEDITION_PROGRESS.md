@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Fitting each traveler · #355
+
+TestWoodOrders checked 38 character choices, insufficient funds, bag capacity and the level 20 cap. Both earned TestEarnedBarrelRoad parties bought and equipped armor and weapons. The trio spent 1,170 gold and gained four filled slots. The solo hero spent 390 for a point each in armor, ward and power. The [browser comparison](proofs/expedition-work-orders-J8Nny9bz/fittings.webp) shows Rook and Mira. The purchases are optional. A fresh group with spare XP can finish Itta’s jobs even after reaching 24.
+
 ## December 30 · Keep the second passenger safe · #354
 
 TestEarnedBasinNavigation passed with three earned arrivals. The crew that landed 26 XP short of level 26 went back to Fia for One fish on the slate, took the punt back and brought the second passenger home with 29,729 XP. Both level 24 arrivals got directions to Swallow Row. [The two return cards](proofs/expedition-basket-punt-646IcqKq/punt.webp) were checked in headless Chrome on private copies. No change to the public or trial cap.
