@@ -1,0 +1,7 @@
+policy,sim_s,hits,damage,healing,min_hp_pct,min_healer_mana,downs,wipes,manual_handoff
+auto,13.9,3,28,47,65,60.6,0,0,false
+idle,45.2,21,604,396,0,11.6,1,0,false
+preset,15.9,8,132,122,55,43.6,0,0,false
+solo,37.9,8,89,0,29,100.0,0,0,false
+lure,12.6,2,24,0,56,100.0,0,0,false
+handoff,12.8,4,29,32,86,51.8,0,0,true

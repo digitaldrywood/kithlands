@@ -92,6 +92,10 @@ func (f *fieldSession) delayedMusterPatrol(e *foeState) bool {
 }
 
 func (f *fieldSession) musterDrop(e *foeState, p *lootPile) {
+	if e.ID == yardWick && e.Muster == yardPrefix+"drum" {
+		f.questItem(drumWick, 1)
+		return
+	}
 	if e.Muster == worksCistern {
 		f.haulDrop(e)
 		return

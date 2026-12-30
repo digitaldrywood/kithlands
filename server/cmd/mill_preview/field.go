@@ -1599,9 +1599,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			e.Lockdown = 0
 			e.StunLeft = 0
 		}
-		if f.bellGuard(e.ID) {
-			e.Aggro = max(e.Aggro, f.reprise.GuardReach)
-		}
+		e.Aggro = f.patrolReach(e.ID, e.Aggro)
 		e.AssistCount = 0
 		if e.ID == f.Target && frame.Focus != nil {
 			e.AssistCount = len(frame.Focus.AssistIDs)

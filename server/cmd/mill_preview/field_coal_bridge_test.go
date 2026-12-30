@@ -19,6 +19,7 @@ func pilotChainThieves(p *pilgrimage, action string, save func(string)) {
 	}
 	start, xp, gold, wins, downs := f.Elapsed, f.Progress.XP, f.Gold, p.kills, p.downs
 	water := f.count(d.Lamps.Inlet.Item)
+	drinks := p.waterConsumed
 	if action == "fill" {
 		water--
 	}
@@ -57,6 +58,9 @@ func pilotChainThieves(p *pilgrimage, action string, save func(string)) {
 	p.t.Logf("bridge %s opening=%d %.1fs low=%d%% mana=%d downs=%d", action, want, f.Elapsed-start, low, mana, p.downs-downs)
 	if want&bridgeSplit != 0 && !bound {
 		p.fail("lost second thief")
+	}
+	if d.Lamps.Inlet.Item == "water" {
+		water -= p.waterConsumed - drinks
 	}
 	if f.Marks[grateWave] != 0 || f.Marks[bridgeAlarm] != bridgeClear || f.count(d.Lamps.Inlet.Item) != water || f.choirTime() != 0 || f.progress(q) != 0 || f.Progress.XP != xp || f.Gold != gold || p.kills != wins || p.wipes != 0 || p.v.Combat {
 		p.fail("lost crossing or extra payout")

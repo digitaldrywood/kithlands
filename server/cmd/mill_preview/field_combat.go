@@ -1085,6 +1085,9 @@ func (f *fieldSession) combatSpec(e fieldEnemy) foeSpec {
 const foeMeleeReach = 1.55
 
 func (f *fieldSession) patrolReach(id string, base float64) float64 {
+	if (id == yardChewer && f.Marks[yardShift] != 0 || id == yardWick && f.Marks[drumWick] != 0) && !f.done("coal_lift") {
+		return 0
+	}
 	if f.bellGuard(id) {
 		return max(base, f.reprise.GuardReach)
 	}
@@ -1258,7 +1261,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if e.ID == f.Target && e.ID != f.Scouting && e.dist(f.anchor()) < f.attackReach(f.Leader) {
 			spec.Aggro = max(spec.Aggro, f.attackReach(f.Leader))
 		}
-		if e.dist(f.anchor()) > spec.Aggro || !f.mesh.clear(e.point, f.anchor()) {
+		if spec.Aggro == 0 || e.dist(f.anchor()) > spec.Aggro || !f.mesh.clear(e.point, f.anchor()) {
 			f.patrol(i, dt)
 			return
 		}

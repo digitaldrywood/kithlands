@@ -1034,6 +1034,14 @@ func (f *fieldSession) currentPatrol(i int) patrol {
 		p.point = f.secondToll.coal.Yard.Glare.Perch
 		p.ToX, p.ToZ = p.X, p.Z
 	}
+	if p.ID == yardChewer && f.Marks[yardShift] != 0 && !f.done("coal_lift") {
+		d := &f.secondToll.coal.Yard.Drum
+		p.point = d.Rail
+		if f.Marks[yardShift] == drumBaited {
+			p.point = d.Bait
+		}
+		p.ToX, p.ToZ = p.X, p.Z
+	}
 	if p.ID == yardChewer && p.Opener != nil && p.FollowUp != nil && i < len(f.Foes) {
 		e := &f.Foes[i]
 		if e.Cast == p.Opener.Name && f.impactCount(point{e.AOEX, e.AOEZ}, p.FollowUp.Radius) > 1 {

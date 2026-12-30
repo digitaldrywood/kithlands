@@ -24,7 +24,7 @@ type campaign struct {
 	roadAid                                   *roadRecovery
 	handoffs                                  *trialHandoffs
 	training                                  *founderTraining
-	travel, meals                             int
+	travel, meals, waterConsumed              int
 	provisioned                               bool
 	pressure                                  *partyPressure
 	pacing                                    *questIntervals
@@ -123,6 +123,9 @@ func (c *campaign) input(cmd fieldCommand) {
 	v := pulse(c.f, cmd)
 	if c.training != nil {
 		c.training.observe(c, v)
+	}
+	if consume && meal == "water" && c.f.supply.use == "Drink" && c.f.supply.id == meal && c.f.count(meal) == stock-1 {
+		c.waterConsumed++
 	}
 	if consume && c.f.supply.use == "Eat" && c.f.supply.id == meal && c.f.count(meal) == stock-1 {
 		c.meals++

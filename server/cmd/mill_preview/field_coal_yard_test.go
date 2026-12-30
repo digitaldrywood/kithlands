@@ -62,6 +62,9 @@ func pilotYardReturns(p *pilgrimage, dir string, skilled bool, limit int, stopBe
 			if n < c.f.progress(q) {
 				continue
 			}
+			if i == 3 && n == 1 && p.skipBunks && p.provisioned && len(c.v.Party) == 1 && c.f.drumStock(j.Steps[0].Site) {
+				packForKiln(c, j.Steps[0].Site)
+			}
 			s := c.f.hoistStep(j, n)
 			coalGuide(p, q, s.Site, true)
 			if out := os.Getenv("KITHLANDS_GLARE_SAVES"); out != "" && i == 2 && n == 2 && c.roles != nil && c.roles.matched != nil {
@@ -103,7 +106,11 @@ func pilotYardReturns(p *pilgrimage, dir string, skilled bool, limit int, stopBe
 					c.fail("unsafe load advanced")
 				}
 			}
-			pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, s.Correct))
+			if i == 3 && n == 0 && len(c.v.Party) == 1 && c.f.drumReady() {
+				pilotDrum(c, s.Site)
+			} else {
+				pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, s.Correct))
+			}
 			if c.f.progress(q) != n+1 || c.wipes != wipes {
 				c.fail("lost rigging at " + s.Site)
 			}
@@ -458,4 +465,28 @@ func TestEarnedSilverApproach(t *testing.T) {
 			})
 		}
 	}
+}
+
+func packForKiln(c *campaign, site string) {
+	c.t.Helper()
+	c.visit(site)
+	for _, item := range []string{"ration", "water"} {
+		for _, bundle := range c.f.provisionBundles(site) {
+			if bundle.Item != item {
+				continue
+			}
+			stock, gold := c.f.count(item), c.f.Gold
+			if stock < bundle.Count && gold >= bundle.Price {
+				replyPier(c, site, ":"+bundle.action(gold))
+				if c.f.count(item) != stock+bundle.Count || c.f.Gold != gold-bundle.Price {
+					c.fail("wrong kiln provisions")
+				}
+				c.t.Logf("Packed %d %s at the pay drum for %dg", bundle.Count, item, bundle.Price)
+				c.visit(site)
+			}
+			break
+		}
+	}
+	replyPier(c, site, ":leave")
+	c.catchBreath()
 }

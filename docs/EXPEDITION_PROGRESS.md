@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · The pay drum · #354
+
+The chewer and thief now rush the drum from separate approaches. [Six earned replays](proofs/expedition-drum-N7ywjzzd/guard.csv) included a manual healer handoff and a return to the saved Auto plan. Unattended took 604 damage and lost the tank. An active leader with Auto took 28 damage and nobody fell. The first fresh solo pilot spent supper on the lure, skipped the counter and died on the way to the kiln. Replaying that departure with 9 gold spent on provisions succeeded. The party test miscounted a drink taken after the bridge fight. It now checks actual water debits. The [four successful fresh runs](proofs/expedition-drum-N7ywjzzd/journeys.csv) took 75.1–83.8 simulated minutes. All four rope signal controls passed after loading earned saves with their trial talent rules. Verified the drum, net stations, both ferry cards and Mint return on the browser, native creation and reload headless. Full regression suite still running on the earlier snapshot.
+
 ## December 29 · Repeat Lightship coverage · #346
 
 TestFreshFounderMatrix completed 38 of 38 legal pairings from creation through the Lightship reload on the earlier 3e5b205cf snapshot with the loft approach correction. These are 49.70 simulated hours across repeated journeys. The median was 77.2 minutes per hero. They predate the latest batch. See docs/proofs/expedition-lightship-exl4r3gf/runs.csv. No human timing was captured by either private play clock.

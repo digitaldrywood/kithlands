@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -161,7 +162,22 @@ func TestEarnedWorkSignal(t *testing.T) {
 				prefix := fmt.Sprintf("%d-%s", size, site)
 				name := fmt.Sprintf("%s-%t", prefix, quick)
 				t.Run(name, func(t *testing.T) {
-					p, save := earnedDrillFrom(t, dir, filepath.Join(root, prefix+".json"), name)
+					path := filepath.Join(root, prefix+".json")
+					raw, err := os.ReadFile(path)
+					if err != nil {
+						t.Fatal(err)
+					}
+					var header struct {
+						Plan *talentPlan `json:"talent_plan"`
+					}
+					if err := json.Unmarshal(raw, &header); err != nil {
+						t.Fatal(err)
+					}
+					rules := testGame
+					if header.Plan != nil {
+						rules = trialGame20
+					}
+					p, save := earnedDrillWithGame(t, rules(t), dir, path, name)
 					c, f := p.campaign, p.f
 					if f.Progress.Size != size {
 						t.Fatal("wrong party")
@@ -208,7 +224,7 @@ func TestEarnedWorkSignal(t *testing.T) {
 					} else {
 						replyPier(c, s.site, ":walk")
 						if size == 1 && site == "ropes" && f.Progress.HP[0]*4 < c.v.Party[0].MaxHP*3 {
-							pilotConsume(c, "ration")
+							pilotSignalMeal(c)
 						}
 						c.visit(s.report.NPC)
 						c.claim(s.report.ID)
@@ -235,17 +251,24 @@ func TestEarnedWorkSignal(t *testing.T) {
 							pierChoice(c, step.Site, fmt.Sprintf(":%d:%d:%d", n, step.Correct, f.shoalToken()))
 						} else {
 							if size == 1 && f.Progress.HP[0]*4 < c.v.Party[0].MaxHP*3 {
-								food := "ration"
-								if n == 0 && f.count("barley_supper") > 0 {
-									food = "barley_supper"
+								if n == 0 && quick && f.count("barley_supper") > 0 {
+									pilotConsume(c, "barley_supper")
+								} else {
+									pilotSignalMeal(c)
 								}
-								pilotConsume(c, food)
 							}
 							if n == 1 && quick && size == 1 {
 								kiteBreak(c, s, save)
 							}
 							step := f.hoistStep(&f.secondToll.coal.Yard.Jobs[3], n)
-							pierChoice(c, step.Site, fmt.Sprintf(":%d:%d", n, step.Correct))
+							if n == 0 && size == 1 && f.drumReady() {
+								pilotDrum(c, step.Site)
+							} else {
+								pierChoice(c, step.Site, fmt.Sprintf(":%d:%d", n, step.Correct))
+							}
+							if n == 0 && quick && size == 1 && f.count("ration") == 0 && f.drumStock(step.Site) {
+								packForKiln(c, step.Site)
+							}
 						}
 						if f.progress(o) != n+1 {
 							c.fail("skipped order step")
@@ -255,7 +278,7 @@ func TestEarnedWorkSignal(t *testing.T) {
 						c.fail("unspent signal")
 					}
 					if size == 1 && site == "ropes" && f.Progress.HP[0]*4 < c.v.Party[0].MaxHP*3 {
-						pilotConsume(c, "ration")
+						pilotSignalMeal(c)
 					}
 					c.visit(o.NPC)
 					p.turnInFitting(o, 0)
@@ -267,6 +290,20 @@ func TestEarnedWorkSignal(t *testing.T) {
 			}
 		}
 	}
+}
+
+func pilotSignalMeal(c *campaign) {
+	if c.f.count("ration") > 0 {
+		pilotConsume(c, "ration")
+		return
+	}
+	for _, item := range c.v.Inventory {
+		if item.Use == "Eat" && item.UseBlock == "" && item.Quantity > 0 && c.f.rules.Supplies[item.ID].Buff == "" {
+			pilotConsume(c, item.ID)
+			return
+		}
+	}
+	c.visit("coal_dorm")
 }
 
 func kiteBreak(c *campaign, s *workSignal, save func(string)) {
@@ -286,9 +323,22 @@ func kiteBreak(c *campaign, s *workSignal, save func(string)) {
 	for k := 0; k < 80 && bird.Chasing; k++ {
 		c.tick("")
 	}
-	if bird.Chasing || !c.v.Combat {
-		c.fail("failed to split the kite")
+	if bird.Chasing || f.progress(*s.order) != 1 || s.armed(f) {
+		c.fail("lost the order or failed to split the kite")
 	}
 	c.t.Logf("Broke kite pursuit %.1fm north of the cage", f.anchor().dist(cage))
+	if !c.v.Combat {
+		c.t.Log("Both patrols turned back. Approach the cage again after the crab settles.")
+		for k := 0; k < 100 && f.foe(s.Foes[0]) == nil; k++ {
+			c.tick("")
+		}
+		c.input(fieldCommand{Go: true, point: cage})
+		for k := 0; k < 180 && !c.v.Combat; k++ {
+			c.tick("")
+		}
+	}
+	if crab := f.foe(s.Foes[0]); crab == nil || !crab.Chasing || bird.Chasing || f.progress(*s.order) != 1 {
+		c.fail("could not engage the crab alone")
+	}
 	c.turn("engage:" + s.Foes[0])
 }

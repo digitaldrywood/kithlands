@@ -1,0 +1,5 @@
+route,party,mint_s,level20_s,return_s,mint_to_return_s,combat_total_s,metres_total,ending_xp,min_hp_pct,ending_gold,rests_after_mint,meals_after_mint,drinks_after_mint,aid_after_mint,downs,wipes
+Orchard,solo,3473.9,4885.2,5027.2,1553.3,855.5,14409,14779,33,1288,1,6,4,0,0,0
+Orchard,trio,3398.9,4675.8,4972.0,1573.1,677.2,15344,16110,18,1371,1,0,2,0,0,0
+Lightship,solo,3519.1,4718.5,4723.0,1203.9,870.7,13170,13704,28,1157,0,5,3,0,0,0
+Lightship,trio,3397.9,4357.4,4505.5,1107.6,595.5,14049,14982,23,1170,0,0,0,0,0,0

@@ -143,7 +143,11 @@ func earnedDrillPilot(t *testing.T, dir, source, party, name string) (*pilgrimag
 
 func earnedDrillFrom(t *testing.T, dir, path, name string) (*pilgrimage, func(string)) {
 	t.Helper()
-	g := testGame(t)
+	return earnedDrillWithGame(t, testGame(t), dir, path, name)
+}
+
+func earnedDrillWithGame(t *testing.T, g *game, dir, path, name string) (*pilgrimage, func(string)) {
+	t.Helper()
 	g.chooseFounder = true
 	f, err := g.newField(dir, restSaveCopy(t, path))
 	if err != nil {

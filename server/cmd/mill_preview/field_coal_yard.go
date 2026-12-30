@@ -17,6 +17,7 @@ const yardSealed = "yard:lime-sealed"
 
 type coalYard struct {
 	Bottles    bottleRun
+	Drum       yardDrum
 	LooseChain string
 	Glare      struct {
 		Perch  point
@@ -113,6 +114,9 @@ func (f *fieldSession) checkCoalYard() error {
 	if err := d.Bottles.check(f); err != nil {
 		return err
 	}
+	if err := d.Drum.check(f); err != nil {
+		return err
+	}
 	if d.LooseChain == "" {
 		return fmt.Errorf("missing chain chewer warning")
 	}
@@ -179,8 +183,15 @@ func (f *fieldSession) hoistStep(j *worksJob, n int) riverStep {
 		}
 	case "coal_lift":
 		s = f.bottleStep(s, n)
+		if n == 0 && f.drumReady() {
+			s.Task = d.Drum.Warning
+			s.Line = d.Drum.Guide
+			s.ReadOnly = false
+		}
 		if n == 1 && d.Signal.armed(f) {
 			s.Task = d.Signal.Warning
+		} else if n == 1 && f.Marks[yardShift] != 0 {
+			s.Task = d.Drum.Back
 		}
 		if n == 2 {
 			if _, kite := f.liveFoe(yardKiteID); kite == nil {
@@ -209,6 +220,7 @@ func (f *fieldSession) hoistBook(book []questDef) []questDef {
 			break
 		}
 		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
+			q.ReturnNote = f.hoistReturn(q)
 			q.To, q.Objective = q.NPC, q.ReturnNote
 			if q.ID == "coal_lift" && f.bottlesSent() {
 				q.Coda = d.Bottles.Crews[f.Marks[bottleCrew]-1].Receipt
@@ -265,6 +277,11 @@ func (f *fieldSession) cageHealer(i, n int) (int, bool) {
 }
 
 func (f *fieldSession) hoistCard(site string, c *councilCard, add func(string, string)) *councilCard {
+	if f.drumStock(site) {
+		d := &f.secondToll.coal.Yard
+		add("leave", d.Drum.Press)
+		return f.provisionCard(f.place(site), d.Drum.Stock, c, add)
+	}
 	i, n := f.hoistJob(site)
 	if i < 0 {
 		return f.treadCard(site, c, add)
@@ -277,6 +294,10 @@ func (f *fieldSession) hoistCard(site string, c *councilCard, add func(string, s
 	}
 	if f.Marks["retry:"+site] > 0 {
 		c.Question = s.Retry
+	}
+	if i == 3 && n == 0 && f.drumReady() {
+		f.drumCard(c, add)
+		return c
 	}
 	if j.Quest.ID == "coal_lift" && n == 2 {
 		for k, crew := range f.secondToll.coal.Yard.Bottles.Crews {
@@ -312,6 +333,12 @@ func (f *fieldSession) hoistCard(site string, c *councilCard, add func(string, s
 }
 
 func (f *fieldSession) hoistReply(site, verb string) {
+	if f.drumStock(site) {
+		if f.near(f.place(site)) && !f.inBattle() && !f.departed() {
+			f.buyProvisions(site, verb)
+		}
+		return
+	}
 	i, n := f.hoistJob(site)
 	if i < 0 {
 		f.treadReply(site, verb)
@@ -332,6 +359,10 @@ func (f *fieldSession) hoistReply(site, verb string) {
 		return
 	}
 	count := 1
+	if i == 3 && n == 0 && f.drumReady() {
+		f.ringDrum(site, verb, j.Quest.Event)
+		return
+	}
 	if verb == "supply" {
 		node := f.economy.Nodes[j.Resource]
 		if n != 0 || !f.canSupplyYard(j) || !f.take(node.Item, 1) {
@@ -361,8 +392,9 @@ func (f *fieldSession) hoistReply(site, verb string) {
 	}
 	if i == 2 && d.Signal.site == site {
 		f.detourHost = site
+		f.shiftChewer(drumCalled)
 	}
-	f.Progress.Message = j.Quest.ReturnNote
+	f.Progress.Message = f.hoistReturn(j.Quest)
 	if i < len(d.Pay) {
 		f.give(d.Pay[i], 1)
 		f.Progress.Message += " · " + f.material(d.Pay[i]).Name

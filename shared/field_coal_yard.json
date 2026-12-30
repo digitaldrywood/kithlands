@@ -23,8 +23,19 @@
   "ticket":"Tip Yard wagon · %s",
   "packed":"You’ve collected their parcel."
  },
+ "drum":{
+  "rail":{"x":68,"z":1106},"bait":{"x":93,"z":1063},
+  "crossing":"The chewer’s followed the moving chain south. Report to Myra or use the ropes.",
+  "home":"Report to Myra by the north rail for your gloves.",
+  "warning":"Alone at the pay drum? Lure the chewer away with supper.",
+  "guide":"Interrupt the dive. Dodge the chain. Retreat north.",
+  "ring":"Ring · %s","feed":"Lure chewer · 1 Barley Lane supper",
+  "start":"Pay drum! %s closing in. Retreat north to regroup.",
+  "clear":"No guards in earshot. Lift the plate.",
+  "stock":"The toolroom bunk is north. Have a drink before the cage if your healer’s low.","press":"Press on to the cage","back":"Restock at the drum or head southwest. Dodge at the cage to crack the shell."
+ },
  "glare":{"perch":{"x":89,"z":1104},"shadeX":92,"alarm":"Silver flashes! The kite joins the wick thief. Run ten paces north to break away."},
- "signal":{"foes":["yard_clinker","yard_cowl"],"offer":"Myra has the other end of the rope. Send your report from here?","risk":"Eat before the cage. The kite joins the crab there. Run ten paces north to shake the kite, or return to Myra for a quiet start.","warning":"Set ballast south of the ropes. Both guards are coming. Run 10 m north of the cage to lose the kite.","alarm":"Kite inbound! Pull north to lose it."},
+ "signal":{"foes":["yard_clinker","yard_cowl"],"offer":"Myra has the other end of the rope. Send your report from here?","risk":"Eat before the cage. The kite joins the crab there. Run ten paces north to shake the kite, or return to Myra to fight them apart.","warning":"Set ballast south of the ropes. Both guards are coming. Run 10 m north of the cage to lose the kite.","alarm":"Kite inbound! Pull north to lose it."},
  "cage":{"water":"water","low":"%s has %d mana. Rest at the toolroom or interrupt the kite’s dive.","prepare":"%s has %d mana. Finish drinking before setting the weights.","switch":"Switch to %s · Drink 1 %s","sip":"Drink 1 %s","clear":"Head east to the hanging oven. Lower the bottles before the kite returns.","limeTask":"Head east. Interrupt the dive or spread out and dodge the lime aimed at your farthest ally. Release the oven.","limeReach":12,"limeWarning":"Loose lime! The kite aims for the farthest ally after its dive. Interrupt or move.","sealed":"The lime chute slammed shut. The kite has one less trick.","fracture":20,"crack":"The counterweight cracked the crab’s shell for %d damage!"},
  "splice":{
   "sites":["toll_pier_coal_yard_bench","toll_pier_shoal_nets"],
@@ -116,7 +127,7 @@
    "opener":{"name":"Scalding pass","warning":"Spread out and leave the rails. A block spills lime.","windup":2.3,"impact":10,"radius":4.15,"reach":7,"followOnBlock":true,"recovery":0.65,"crowdPower":5,"travel":0.9,"landing":1.25,"nextAttack":0.95},
    "followUp":{"name":"Quicklime cloud","cue":"rigging_echo","warning":"Stay apart. Get clear before the kite turns.","windup":2.2,"impact":9,"radius":3.75,"crowdPower":4}}
  ],
- "rest":["A chain chewer patrols the road back. Eat or rest at the toolroom bunk northeast of the ropes first.","A chain chewer patrols the road back. Eat or rest at the toolroom bunk northwest of the cradle first."],
+ "rest":["Eat or rest at the toolroom bunk northeast of the ropes first.","Eat or rest at the toolroom bunk northwest of the cradle first."],
  "slots":{"coal_catch":"waist","coal_lift":"hands"},
  "pay":["barley_supper","iron","silver"],
  "practice":2,
