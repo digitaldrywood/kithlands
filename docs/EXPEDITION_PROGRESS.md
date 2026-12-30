@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · First turn on the two roads · #354
+
+The 5a4f7e0c4 release contains the corrected shader code on ports 19728–19732. [Headless Chrome measurements](proofs/expedition-slate-bYX8ZI71/motion/frames.csv) at 1280 × 720 cover 19 seconds of forward, reverse and turning input per scene. In the Choir, the longest first forward frame fell from 139.8 to 66.6 ms, with five shader links reduced to zero. [Choir](proofs/expedition-slate-bYX8ZI71/motion/choir-forward.webp) averaged 59.45 FPS and peaked at 71.4 ms per frame. [Drydock](proofs/expedition-slate-bYX8ZI71/motion/drydock-forward.webp) averaged 58.56 FPS and peaked at 75.3 ms. First turns still hitch. These measurements do not cover native Mac frame times.
+
 ## December 30 · A rescue commission on either road · #354
 
 At the Mint, the [split ring](proofs/expedition-slate-bYX8ZI71/guild.webp) competes with a weapon order. The crew can separate two guards and earn a single epic upgrade by bringing both workers back. [Four journeys](proofs/expedition-slate-bYX8ZI71/journeys.csv) from earned Mint saves returned and reloaded with the ring equipped at epic +1. TestMatchedMintRoads used the guild choice and first aid. Lightship took 20.2 simulated minutes preset and 22.7 solo. Orchard took 28.4 and 29.6 respectively. No one went down. Lightship solo needed five meals, water and two bandages. Orchard solo used nine meals and three waters. Neither preset crew consumed those supplies. Gold is still abundant. TestGuildRingStorage preserved the upgrade through deposit, save, reload and withdrawal. TestGuildRingCareers checked both finishes on all 38 legal pairings.
