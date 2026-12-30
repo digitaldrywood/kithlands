@@ -316,3 +316,53 @@ func TestBandWeaponPulls(t *testing.T) {
 		})
 	}
 }
+
+func (f *fieldSession) payrollFitting() string {
+	if f.done("salt_cove") || !f.intakeOpen(mintPayWindow) {
+		return ""
+	}
+	for _, g := range f.Equipment {
+		if g.OwnerID == "" || !slices.Contains(f.Lineup[:f.Progress.Size], g.OwnerID) {
+			continue
+		}
+		for id, paid := range f.PaidQuests {
+			if paid.GearID != "" && g.ID == paid.GearID && g.OwnerID == paid.GearHeroID && f.done(id) && (strings.HasPrefix(id, "shoal_") || strings.HasPrefix(id, "coal_")) {
+				return id
+			}
+		}
+	}
+	return ""
+}
+
+func TestPayrollFitting(t *testing.T) {
+	f := marchingTrio(t)
+	f.questItem("done:salt_wages", 1)
+	f.questItem("done:shoal_chain", 1)
+	f.questItem(underExit, 1)
+	f.questItem(underCounter, 1)
+	f.questItem(mintWages, 1)
+	var g fieldItem
+	g.ID, g.OwnerID = "chain", f.Lineup[healer]
+	f.Equipment = append(f.Equipment, g)
+	f.recordPayout("shoal_chain", questPayout{GearID: g.ID, GearHeroID: g.OwnerID})
+	if f.payrollFitting() != "" {
+		t.Fatal("counted a road fitting before resolving the payroll")
+	}
+	f.questItem("done:"+underJob, 1)
+	if f.payrollFitting() != "shoal_chain" {
+		t.Fatal("missing replacement for the skipped ring")
+	}
+	f.Equipment[len(f.Equipment)-1].OwnerID = ""
+	if f.payrollFitting() != "" {
+		t.Fatal("counted unworn equipment")
+	}
+	f.Equipment[len(f.Equipment)-1].OwnerID = f.Lineup[tank]
+	if f.payrollFitting() != "" {
+		t.Fatal("counted another hero's receipt")
+	}
+	f.Equipment[len(f.Equipment)-1] = g
+	f.questItem("done:salt_cove", 1)
+	if f.payrollFitting() != "" {
+		t.Fatal("double-counted the Cove route")
+	}
+}

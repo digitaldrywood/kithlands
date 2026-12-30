@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Pay window equipment · #355
+
+The alternate wage route bypasses Salt Cove. A blank Lightship trio on the corrected test reached 20 with 102 kills, four early fittings and Mira wearing the chain reward from the crossing. TestPayrollFitting checks that an unworn item, a different recipient or an unearned route cannot stand in for the skipped ring. The Orchard trio replay is running separately.
+
 ## December 30 · Release focus and the parked crossing · #354, #355
 
 54cbfe770 is on the local Mac and all five browser ports. Verified the 14 targeted tests, data validation, balance simulation, headless native arrival and reload, a disposable Mac trial, browser reload and the live web assets. Public cap 15. The next decision is whether the Mint party can choose either road and earn 20 with meaningful risk. Converted saves on Mac, the alternate payroll equipment check, rewards and actual first-time play remain open. Keep the higher band internal. Four earned level 28 saves completed [Pip’s shipment](proofs/expedition-tram-86cvp7tR/pip.webp), reloaded at 29 and finished Pella’s follow-up. The crossing took 421.7–453.4 simulated seconds per crew, with two solo or four party kills. TestEarnedPaleLoad, TestPaleShipmentGates, TestBasinComb, TestBasinFrontier, data validation and balance simulation passed. Reviewed four browser interactions. Fresh full runs are separate and still pending.

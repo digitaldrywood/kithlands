@@ -105,8 +105,15 @@ func TestFreshTwenty(t *testing.T) {
 				}
 			}
 			if kit := c.partyKit; kit != nil {
-				t.Logf("Party fittings %d", kit.choices)
-				if kit.choices < 5 {
+				fits := kit.choices
+				if fits == 4 {
+					if replacement := f.payrollFitting(); replacement != "" {
+						t.Logf("Party fitting in place of salt_cove: %s", replacement)
+						fits++
+					}
+				}
+				t.Logf("Party fittings %d", fits)
+				if fits < 5 {
 					p.fail("missed fitting choices")
 				}
 				for _, h := range p.v.Party {
