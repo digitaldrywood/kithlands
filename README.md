@@ -206,6 +206,8 @@ When someone has more work after a hand-in, [Ask about the next quest](docs/proo
 
 Before the balance cage, [pack Drovers’ supper at the Pay drum](docs/proofs/expedition-crew-lwHPAqZJ/drum.webp). Bring two rations and one water. The kitchen charges 24 gold unless you have Cooking 25. When two crew members need recovery, share the meal here or carry it to the cage. Check the projected gains first.
 
+If both fitters make it through the grate, listen to Pell’s report on the roof. Their [offer at the Soot cage](docs/proofs/expedition-crossroads-McnKIqSF/fitters.webp) depends on how you got them out. Check your First Aid skill before trading the roof share for Moonblossom bandages.
+
 After the roof is finished, visit the Soot cage before fighting Orr. [Check the crew parcel](docs/proofs/expedition-shipment-9ZksoPha/cage.webp) to take the original shipment, trade some of it for three waters or leave it on the wagon. You can collect it once, here or at the Tip Yard.
 
 ## Choose your pay at the Mint

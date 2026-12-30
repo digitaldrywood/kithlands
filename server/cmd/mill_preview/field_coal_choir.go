@@ -455,6 +455,9 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 			q.ReadyLine += " " + d.Report[f.choirSupply()]
 			if k := f.Marks[grateResult]; k == grateWon || k == grateCrawl {
 				q.Coda = d.Grate.Outcome[k-1]
+				if f.done("coal_roof") && f.fitterReport() != "" {
+					q.Coda = f.fitterReport()
+				}
 				q.ReadyLine += " " + q.Coda
 			}
 		}
@@ -478,6 +481,9 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 						q.Coda += " " + fmt.Sprintf(f.secondToll.coal.Yard.Bottles.Ticket, items)
 					}
 					q.Coda += " " + f.secondToll.mint.News.Lead
+				}
+				if report := f.fitterReport(); report != "" {
+					q.Coda = report + " " + q.Coda
 				}
 				if d.Shelter.Quest.Goal > 0 && !f.done(shelterQuest) {
 					q.Coda += " " + d.Shelter.Lead

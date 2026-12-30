@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · The fitters come home · #354
+
+Two earned Orchard parties brought the fitters home. Pell reports what they did for the crew under the roof. The [Soot cage exchange](proofs/expedition-crossroads-McnKIqSF/fitters.webp) shows First Aid 31/200 before a player commits. TestFitterTrade passed with trained and untrained leaders, repeat visits and old saves.
+
 ## December 30 · Keyboard treatment · #354
 
 A compact bag skipped the second companion during a refresh. The headless field_bag_navigation_test.gd passed and the [1024×630 browser run](proofs/expedition-crossroads-McnKIqSF/keyboard.webp) shows Mira receiving a bandage and the result of trying to drink with full mana.

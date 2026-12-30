@@ -24,6 +24,11 @@
   "cage":{
    "water":"water","count":3,"check":"Check the crew parcel",
    "shares":["Yor • You roofed our bunks. My two suppers will pay the car crew to fill three flasks.","Dessa • You kept the rain out of the cage. My silver ore will pay for three full flasks."],
+   "fitters":[
+    {"item":"iron","count":2,"report":["The two you hauled through the grate bolted a handrail to the cage steps. Dessa’s crew can get down in the wet.","The two you hauled through the grate fixed the ladder to the hayloft. Yor’s pickers can get their bedding up there."]},
+    {"item":"moon_bandage","count":2,"report":["Both fitters came out by my lamp. They’re wrapping sore hands for Dessa’s crew on the cage steps.","Both fitters came out by my lamp. They’ve taken their dressings up to Yor’s pickers."]}
+   ],
+   "trade":"The fitters will swap the roof share for %s.",
    "refill":"Water in bags · %d. Take one parcel here or keep the original for Tip Yard.",
    "leave":"Keep it for the wagon","handed":"Packed · %s"
   },

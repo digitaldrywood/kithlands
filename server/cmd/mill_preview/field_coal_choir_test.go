@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -193,6 +194,13 @@ func pilotChoirRoute(p *pilgrimage, dir string, valve int, boss bool, shift int,
 		}
 		mintGuide(p, q.ID, q.NPC, true)
 		c.visit(q.NPC)
+		if i == 4 && p.continuous && os.Getenv("KITHLANDS_CAGE_PARCEL") == "fitters" {
+			saveFerra(c, "report")
+			c.tick("talk:" + q.ID)
+			if report := c.f.fitterReport(); report == "" || c.v.Council == nil || c.v.Council.Errand == nil || !strings.Contains(c.v.Council.Clue, report) {
+				c.fail("missing fitter report")
+			}
+		}
 		if i == 3 {
 			p.turnInFitting(q, 0)
 			if p.fittings != nil {

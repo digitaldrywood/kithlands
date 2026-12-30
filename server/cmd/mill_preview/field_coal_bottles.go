@@ -11,12 +11,19 @@ const (
 	bottlePaid = "yard:packed"
 )
 
+type fitterParcel struct {
+	Item   string
+	Count  int
+	Report [2]string
+}
+
 type bottleRun struct {
 	open bool
 	Cage struct {
-		Check, Leave, Refill, Handed, Water string
-		Count                               int
-		Shares                              [2]string
+		Check, Leave, Refill, Handed, Water, Trade string
+		Fitters                                    [2]fitterParcel
+		Count                                      int
+		Shares                                     [2]string
 	}
 	Send, Sign, Offer, Ticket, Packed string
 	Water, Tags                       []string
@@ -32,6 +39,14 @@ func (b *bottleRun) check(f *fieldSession) error {
 		return fmt.Errorf("invalid bottle shipment")
 	}
 	d := b.Cage
+	if strings.Count(d.Trade, "%s") != 1 {
+		return fmt.Errorf("missing fitters’ offer")
+	}
+	for _, p := range d.Fitters {
+		if p.Item == "" || f.material(p.Item).ID == "" || p.Count < 1 || slices.Contains(p.Report[:], "") {
+			return fmt.Errorf("invalid fitters’ parcel")
+		}
+	}
 	if d.Count <= 0 || f.material(d.Water).Use != "Drink" || slices.Contains([]string{d.Check, d.Leave, d.Shares[0], d.Shares[1]}, "") || strings.Count(d.Refill, "%d") != 1 || strings.Count(d.Handed, "%s") != 1 {
 		return fmt.Errorf("invalid Soot cage shipment")
 	}
@@ -82,32 +97,46 @@ func (f *fieldSession) bottleReceipt() (string, string) {
 	if f.Marks[ferraCaught] == 1 {
 		end += " " + f.secondToll.coal.Choir.Trolley.Signal.Ferra.Report[roof-1]
 	}
-	return end, f.bottleList(false)
+	return end, f.bottleList(fitterParcel{})
 }
 
-func (f *fieldSession) bottleList(water bool) string {
+func (f *fieldSession) fitterDelivery() fitterParcel {
+	if k := f.Marks[grateResult]; k == grateWon || k == grateCrawl {
+		return f.secondToll.coal.Yard.Bottles.Cage.Fitters[k-1]
+	}
+	return fitterParcel{}
+}
+
+func (f *fieldSession) fitterReport() string {
+	if roof := f.Marks[choirRoof]; roof == 1 || roof == 2 {
+		return f.fitterDelivery().Report[roof-1]
+	}
+	return ""
+}
+
+func (f *fieldSession) bottleList(trade fitterParcel) string {
 	b := &f.secondToll.coal.Yard.Bottles
 	var items []string
 	for i, v := range b.Crews {
-		n := f.bottleUnits(i, water)
+		n := f.bottleUnits(i, trade.Count > 0)
 		if n > 0 {
 			items = append(items, fmt.Sprintf("%s ×%d", f.material(v.Item).Name, n))
 		}
 	}
-	if water {
-		items = append(items, fmt.Sprintf("%s ×%d", f.material(b.Cage.Water).Name, b.Cage.Count))
+	if trade.Count > 0 {
+		items = append(items, fmt.Sprintf("%s ×%d", f.material(trade.Item).Name, trade.Count))
 	}
 	return strings.Join(items, " + ")
 }
 
-func (f *fieldSession) bottleUnits(i int, water bool) int {
+func (f *fieldSession) bottleUnits(i int, exchange bool) int {
 	b := &f.secondToll.coal.Yard.Bottles
 	crew, roof := f.Marks[bottleCrew], f.Marks[choirRoof]
 	n := 0
 	if i+1 == crew {
 		n++
 	}
-	if i+1 == roof && !water || i+1 != roof && f.Marks[ferraCaught] == 1 {
+	if i+1 == roof && !exchange || i+1 != roof && f.Marks[ferraCaught] == 1 {
 		n++
 	}
 	return n * b.Crews[i].Units
@@ -142,8 +171,16 @@ func (f *fieldSession) cageParcel(c *councilCard, add func(string, string)) {
 	b := &f.secondToll.coal.Yard.Bottles.Cage
 	c.Question = b.Check
 	c.Clue = b.Shares[f.shoalIndex(choirRoof)] + " " + fmt.Sprintf(b.Refill, f.count(b.Water))
-	add("parcel:keep", f.bottleList(false))
-	add("parcel:fill", f.bottleList(true))
+	add("parcel:keep", f.bottleList(fitterParcel{}))
+	add("parcel:fill", f.bottleList(fitterParcel{Item: b.Water, Count: b.Count}))
+	if kit := f.fitterDelivery(); kit.Count > 0 {
+		c.Clue += " " + fmt.Sprintf(b.Trade, f.material(kit.Item).Name)
+		label := f.bottleList(kit)
+		if f.bandageRequirement(kit.Item) > f.secondarySkill("First Aid") {
+			label = f.bandageHint(kit.Item) + " · " + label
+		}
+		add("parcel:fitters", label)
+	}
 	add("parcel:back", b.Leave)
 }
 
@@ -161,25 +198,32 @@ func (f *fieldSession) cageShipmentReply(verb string) {
 		return
 	}
 	b.open = false
-	if verb == "parcel:keep" || verb == "parcel:fill" {
-		f.collectBottles(choirReturn, verb == "parcel:fill")
+	switch verb {
+	case "parcel:keep":
+		f.collectBottles(choirReturn, fitterParcel{})
+	case "parcel:fill":
+		f.collectBottles(choirReturn, fitterParcel{Item: b.Cage.Water, Count: b.Cage.Count})
+	case "parcel:fitters":
+		if kit := f.fitterDelivery(); kit.Count > 0 {
+			f.collectBottles(choirReturn, kit)
+		}
 	}
 }
 
-func (f *fieldSession) packBottles() { f.collectBottles(coalHome, false) }
+func (f *fieldSession) packBottles() { f.collectBottles(coalHome, fitterParcel{}) }
 
-func (f *fieldSession) collectBottles(site string, water bool) {
+func (f *fieldSession) collectBottles(site string, trade fitterParcel) {
 	if !f.near(f.place(site)) || f.inBattle() || !f.cageShipment() {
 		return
 	}
 	b := &f.secondToll.coal.Yard.Bottles
 	for i, v := range b.Crews {
-		f.give(v.Item, f.bottleUnits(i, water))
+		f.give(v.Item, f.bottleUnits(i, trade.Count > 0))
 	}
-	if water {
-		f.give(b.Cage.Water, b.Cage.Count)
+	if trade.Count > 0 {
+		f.give(trade.Item, trade.Count)
 	}
 	f.questItem(bottlePaid, 1)
-	f.Progress.Message = fmt.Sprintf(b.Cage.Handed, f.bottleList(water))
+	f.Progress.Message = fmt.Sprintf(b.Cage.Handed, f.bottleList(trade))
 	f.detourHost = site
 }
