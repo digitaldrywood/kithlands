@@ -110,6 +110,7 @@ func (f *fieldSession) checkQuestRewards() error {
 	}
 	if len(f.rules.Levels) >= 19 {
 		expected["shoal_tiller"] = true
+		expected[holdRescue] = true
 	}
 	for _, job := range f.secondToll.coal.Yard.Jobs {
 		if job.Quest.Level <= len(f.rules.Levels) && job.Quest.Quality > 0 {

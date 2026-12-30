@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z03.62 · The names below · #346
+
+[Aster’s passenger rescue](proofs/expedition-names-QSfmxFCI/names.webp) follows the captain’s wedge. Soaking the covers stopped a second throw and cost supplies. The same active trio took 21 damage on the second guard with wet covers, 54 keeping the cargo and 245 without intervention. TestNamesBelow and five TestEarnedNames runs passed in the combined build, including equipping the cuffs and reloading. A wider legacy sight test reported a wipe before the rescue. Baseline comparison remains open. The [four fresh Mint journeys](proofs/expedition-mint-brake-kk55z_7q/journeys.csv) predate this rescue.
+
 ## December 29 · The pay seizer’s return · #354
 
 On the steam route the trio suffered 468 damage and one down when left alone, 20 damage with a timed guard and zero with a direct interrupt. The idle solo Hunter fell on both routes. TestMintBrakeClasses, TestMintBrakePartyCasts, TestMintBrakeVent, TestEarnedMintBrake and TestSaltMintRake passed with eight other tests. Browsers confirmed the [tap](proofs/expedition-rake-pOFtnopd/rake.webp) and [keyboard](proofs/expedition-counter-fkUTunbl/counter.webp) responses. The first visible spell was on key 3. Added the current binding to the warning and verified a saved fight with 1.2 seconds left, a successful counter and no damage from the return. Godot field_action_keys_test passed.

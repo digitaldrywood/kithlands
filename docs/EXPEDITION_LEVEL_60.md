@@ -2,6 +2,8 @@
 
 **Current decision.** Keep the public cap at 15. Judge the next trial by whether both roads make players choose whom to protect, what supplies to bring and when to take control. Record how those choices affect the next encounter. A rescue that plays out the same way without the player needs another pass.
 
+**Mint return swing, December 29.** [Four uninterrupted runs](proofs/expedition-mint-brake-kk55z_7q/journeys.csv) reached 20 with no downs across 387 encounters. Solo and trio took 82.8 and 76.7 simulated minutes on Lightship, 88.7 and 85.6 on Orchard. This snapshot preceded the on-screen shortcut label. No new human time was measured. Compare optional expeditions with the same heroes taking the direct route. Keep the 34-hour human target through 20 separate from automated time.
+
 **Lightship repeat, December 29.** [All 38 legal solo founders](proofs/expedition-lightship-exl4r3gf/runs.csv) finished the same road and reloaded at level 20, with no downs. Median time to return was 77.2 simulated minutes. From 15 to 20 the median trip included 779 seconds traveling and 147 in combat. The script never bought anything in that stretch. Thirty-four founders used supplies. The run began before the newer ferry and Orchard changes. Check that a player can see a good reason to spend gold before assuming a skipped purchase means a bad price.
 
 **December 29 with carried supplies.** [Four blank rosters](proofs/expedition-supplies-mknnfbf_/journeys.csv) bypassed roadside bunks after leaving the Mint. Orchard solo used six meals and three drinks. The trio drank twice. Both rested back at camp. Lightship solo used three meals and two drinks, the trio none. Minimum health on Lightship reached 11% solo and 18% in the party. All four finished without a down in 75.1–84.7 simulated minutes each. A scripted stop shows where the pilot chose to recover, regardless of need. Compare the stretch between departure and return separately from the earlier level crossings. To repeat, set KITHLANDS_CARRY_SUPPLIES=1 with KITHLANDS_FRESH_TWENTY=orchard or 1 and run TestFreshTwenty.
@@ -106,10 +108,10 @@ Count one minute in one place. A battle on the way to a quest is quest time. A c
 | H01–H09 | 6 core + 4 optional per origin, plus the kiln, bell inquiry, lantern moth, night kitchen, egg exchange, reef rescue, ticket inquiry, mudfish run and watch rescue | 99 | 90 |
 | CL01–CL12 | Lessons at 3, 10, 20, 40 and an optional mastery at 60 | 60 | 60 |
 | TR01–TR13 | First useful result, field decision, optional mastery | 39 | 39 |
-| Z01–Z18 | 26 assignments per shared region on average | 252 | 468 |
-| Total | Named or described work versus reserved capacity | 450 | 657 |
+| Z01–Z18 | 26 assignments per shared region on average | 253 | 468 |
+| Total | Named or described work versus reserved capacity | 451 | 657 |
 
-**216 regional assignments have no individual brief yet.** The regional count includes 43 briefs in Kingfisher Vale, 35 in the Far Roads, 32 in Coal Orchard, 61 in Saltglass Reach, 32 in the Walking Wood, 35 in Lantern Shelf and 14 in White Reed Basin. Each remaining region has a conflict, side activity, boss or challenge and a packet structure. Author its first three only when the preceding route is understood. These totals include redesigns of existing content. Never add the current journal count on top. Give an overlapping activity like the infirmary and First Aid lesson a single primary ID or genuinely different objectives. Count a choice, its alternate solution and its reload as one assignment.
+**215 regional assignments have no individual brief yet.** The regional count includes 43 briefs in Kingfisher Vale, 35 in the Far Roads, 32 in Coal Orchard, 62 in Saltglass Reach, 32 in the Walking Wood, 35 in Lantern Shelf and 14 in White Reed Basin. Each remaining region has a conflict, side activity, boss or challenge and a packet structure. Author its first three only when the preceding route is understood. These totals include redesigns of existing content. Never add the current journal count on top. Give an overlapping activity like the infirmary and First Aid lesson a single primary ID or genuinely different objectives. Count a choice, its alternate solution and its reload as one assignment.
 
 ## First parallel dispatch
 

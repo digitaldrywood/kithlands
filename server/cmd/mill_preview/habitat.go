@@ -191,6 +191,12 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 		e.WindupCue = p.strikeCue(e.Cast, e.WindupCue)
 		if e.Cast == p.Opener.Name {
 			travel = p.Opener.Travel
+			if e.ID == namesBar || e.ID == namesFlame {
+				e.PriorityWarning = true
+				if inside > 0 {
+					return p.Opener.Warning, travel, false, false
+				}
+			}
 			if e.ID == yardChewer && p.Opener.FollowOnBlock && inside > 0 {
 				e.PriorityWarning = true
 			}
@@ -206,6 +212,10 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 				warning = f.patrolWarning(p.Opener.Warning, p.Opener.CrowdPower, inside)
 			}
 		} else if p.FollowUp != nil && e.Cast == p.FollowUp.Name {
+			if (e.ID == namesBar || e.ID == namesFlame) && inside > 0 {
+				e.PriorityWarning = true
+				return p.FollowUp.Warning, travel, false, false
+			}
 			warning = f.patrolWarning(p.FollowUp.Warning, p.FollowUp.CrowdPower, inside)
 			if e.ID == yardKiteID {
 				clear = p.FollowUp.Warning

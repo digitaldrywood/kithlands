@@ -606,6 +606,7 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 
 func (f *fieldSession) recall() {
 	f.holdLaunch()
+	f.resetHoldThreat()
 	f.resetHelmWatch()
 	f.releaseLoft()
 	f.holdPump()
@@ -1774,6 +1775,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			f.markLevy(e, phase, victim)
 			return
 		}
+		if e.ID == namesFlame && f.lastTorch(e, p) {
+			return
+		}
 		if e.ID == loftCollector && f.collectorAim(e, p) {
 			return
 		}
@@ -2297,6 +2301,11 @@ func (f *fieldSession) fight(dt float64) {
 		f.checkCraneLine()
 	}
 	f.advanceHelmWatch()
+	if f.Marks[namesWatch] != 0 {
+		if e := f.foe(f.holdThreat()); e == nil || !e.Chasing {
+			f.resetHoldThreat()
+		}
+	}
 	if f.Marks[loftRun] == loftReady {
 		if e := f.foe(loftCollector); e == nil || !e.Chasing {
 			f.releaseLoft()

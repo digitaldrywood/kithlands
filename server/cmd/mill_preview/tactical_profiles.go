@@ -30,7 +30,7 @@ type tacticProfile struct {
 
 func (f *fieldSession) elite(e *foeState) bool {
 	spec := f.rules.Foes[e.Kind]
-	return e.ID == rushCrown || e.ID == loftCollector || f.homelandElites[e.ID] != nil || f.Hunting[e.ID] > 0 || spec.Boss || len(spec.Phases) > 0 ||
+	return e.ID == rushCrown || e.ID == namesFlame || e.ID == loftCollector || f.homelandElites[e.ID] != nil || f.Hunting[e.ID] > 0 || spec.Boss || len(spec.Phases) > 0 ||
 		(f.Rescue.Active && f.frontierStage().Elite && f.frontierStage().Patrol == e.ID) ||
 		(f.Contract.owns(e.ID) && f.contractStage().Elite != "")
 }

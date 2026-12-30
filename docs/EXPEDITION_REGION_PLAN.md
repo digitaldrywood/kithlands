@@ -245,6 +245,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.59 court_escort | Level 12 after the class lesson and first Dry Court job | Clear Teal’s two lanes. Lead the party and perform the counters Jessa asks of your class. | 0 XP, 0 gold and larger food and water packets while that hero leads |
 | Z03.60 salt_undertow | Level 13 from Ren at the Shares | Search the two galleries for eleven workers. Spend a ration to keep the gull away, counter Harran at the bell and recover the payroll. | 99 XP, 26 gold and a working clinic or kitchen |
 | Z03.61 salt_bounty | Level 11 after the berth | Lay a false trail for the hound or face both pursuers, then recover Gant’s warrant. | 0 XP, 0 gold and a choice of fitted shoulders |
+| Z03.62 shoal_names | Level 19 after .43, optional trial only | Trace Voss’s last three passengers to the fathom marks. Dodge Korr’s sledge. Save the provisions by closing on Senn or soak the covers to stop his second throw. Help Ida and her boys through the hatch. | 0 XP, 0 gold, fitted wrist armor and two stews or compresses on the dry route |
 
 ### Coal Orchard · Tip Yard and the leat
 

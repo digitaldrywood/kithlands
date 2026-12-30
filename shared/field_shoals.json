@@ -1,4 +1,34 @@
 {
+ "names":{
+  "quest":{"id":"shoal_names","name":"The names below","after":"shoal_tiller","level":19,"npc":"shoal_carpenter","icon":"armor","quality":3,
+   "description":"Aster • Fifty-seven names crossed off. I'm missing Ida and her two boys. Listen by the fathom marks. When I knock on the hull, somebody knocks back.",
+   "objective":"Tap the hull at the fathom marks south of Aster.",
+   "returnNote":"Bring Ida’s brass tag to Aster.",
+   "readyLine":"Ida kept both boys quiet for an hour. Now they’re up here, I can’t hear a word she’s saying.",
+   "benefit":"Optional rescue. Two guards, with a chance to rest between them. Fit one pair of bracers.",
+   "keepsake":{"name":"Ida’s diver cuffs","icon":"armor","affixes":["Oak","Heron"]}},
+  "slot":"wrists","site":"toll_pier_shoal_mark","water":"toll_pier_shoal_steps",
+  "lead":"Ask Aster about the last three names on the passenger list.",
+  "witness":"I checked twice against the slate you took off Voss.",
+  "call":"A second wedge, stamped with Haul’s initials. A man with a sledge is driving it deeper.",
+  "warn":"Dodge his swing. A block brings the hammer back. Stay within 10 m or withdraw to retry.",
+  "open":"Pry up the wedge · Fight",
+  "door":"Rest if needed. Return to the fathom marks to open the hatch.",
+  "escape":"Ida • I can get them up the ladder. Watch the man with the torch. He’s spilled pitch around the hatch.",
+  "risk":"Close to 2 m to stop more throws, including one at half health. Or ruin the cargo and smother them with wet canvas.",
+  "keep":["Keep flour dry · Fight for two stews","Save supplies · Fight for two wraps"],
+  "throwAt":50,"pinned":"Senn drops the last torch. The pitch goes cold.",
+  "douse":"Use the covers · Easier fight",
+  "bucket":"Drench the covers at the loading steps east of the hatch. The cargo will spoil.",
+  "soaked":"Lay the wet covers at the fathom marks.",
+  "ready":"Cover the hatch · Fight",
+  "wetWarning":"Spread and dodge. Wet canvas stops the extra throws.",
+  "clear":"Help Ida’s boys out at the fathom marks.",
+  "saved":"Ida • They took turns breathing through that crack. Help me get them up. You’ll need my tag to cross us off.",
+  "reset":"The hatch is barred. Rest, then retry at the fathom marks.",
+  "cargo":["hunters_stew","sage_wrap"],
+  "ending":["They’re all eating together now. Ida’s lad saved you a seat by the flour sacks.","Ida’s boy cleared a bench by the sick berth and helped carry the last patient in."]
+ },
  "outfit":{
   "name":"The last bolt of sailcloth",
   "cuts":[
@@ -334,6 +364,8 @@
   {"id":"shore_clerk","name":"The tally thief","kind":"goblin","level":14,"x":-66,"z":682,"to_x":-64,"to_z":683,"wild":true,"bonusHP":193,"livery":"a68232","opener":{"name":"Flying rivets","warning":"Leave the spray of rivets.","windup":2.46,"radius":3.16,"reach":6.8,"impact":11,"recovery":1.87,"woundOnHit":false}},
   {"id":"shoal_mastiff","name":"Keel mastiff","x":-29,"z":1615,"to_x":-29,"to_z":1617,"kind":"wolf","level":19,"bonusHP":286,"livery":"b85e32","opener":{"name":"Chain lunge","warning":"Sidestep or interrupt. Blocking still swings the chain.","windup":2.4,"radius":3.5,"reach":4.6,"impact":14,"crowdPower":6,"recovery":2.1,"travel":0.45,"landing":1.12,"nextAttack":1.6,"followOnBlock":true},"followUp":{"name":"Trailing chain","warning":"Clear the chain or guard. A hit weakens healing.","windup":2.2,"radius":4.1,"woundOnHit":true,"impact":9}},
   {"id":"shoal_slinger","name":"Haul’s slinger","x":29,"z":1615,"to_x":29,"to_z":1617,"kind":"goblin","level":19,"bonusHP":292,"livery":"6d95a8","opener":{"name":"Rivet sling","cue":"bolt","warning":"Close to 2 m or interrupt to spare the farthest ally.","windup":2.6,"radius":2.7,"reach":9,"impact":11,"recovery":1.8,"volleyBeyond":2,"nextAttack":1.85},"followUp":{"name":"Iron hail","cue":"scatter","warning":"Move clear or guard the rear. Spread out.","windup":2.4,"radius":3.8,"impact":9,"crowdPower":6}},
+  {"id":"shoal_sledge","name":"Korr the caulker","kind":"goblin","level":19,"x":-7,"z":1600,"to_x":-7,"to_z":1601,"independentPace":true,"pacePhase":2.2,"bonusHP":375,"livery":"744d3e","opener":{"name":"Drive the wedge","windup":2.45,"reach":10,"radius":3.45,"impact":15,"crowdPower":6,"followOnBlock":true,"recovery":1.7,"nextAttack":1.8,"warning":"Spread and dodge. Blocking still triggers the backswing."},"followUp":{"name":"Copper backswing","windup":2.35,"radius":4.25,"impact":12,"woundOnHit":true,"warning":"Daze or clear the wider ring. A hit reduces healing."}},
+  {"id":"shoal_pitchman","name":"Senn the pitchman","kind":"goblin","level":19,"x":2,"z":1599,"to_x":3,"to_z":1599,"independentPace":true,"pacePhase":3.8,"bonusHP":415,"livery":"db642b","opener":{"name":"Pitch torch","windup":2.6,"reach":13,"radius":3.55,"impact":16,"crowdPower":6,"recovery":1.65,"volleyBeyond":2,"nextAttack":1.9,"warning":"Dodge. Close to 2 m or interrupt to stop the next throw."},"followUp":{"name":"Burning pitch","windup":2.5,"radius":3.9,"impact":16,"crowdPower":5,"warning":"Pitch under the farthest ally. Scatter or interrupt!"}},
   {"id":"shoal_shears","name":"Orven the Shears","x":1,"z":1581.8,"to_x":1,"to_z":1582,"kind":"goblin","level":20,"bonusHP":1040,"livery":"b7384a","opener":{"name":"Barbed bolt","cue":"bolt","warning":"Dodge or interrupt. Close to 2 m to pin the scattershot.","windup":2.65,"radius":4.1,"reach":13,"impact":18,"crowdPower":6,"woundOnHit":true,"recovery":1.4,"volleyBeyond":2,"nextAttack":1.8},"followUp":{"name":"Split shaft","cue":"scatter","warning":"Spread. Get out of the second ring.","windup":2.4,"radius":4.7,"impact":14,"crowdPower":6}}
  ],
  "inquiry":{

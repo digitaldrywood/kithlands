@@ -113,6 +113,9 @@ func (f *fieldSession) lightTurn(k int) bool {
 	return true
 }
 func (f *fieldSession) lightshipDormant(id string) bool {
+	if id == namesBar || id == namesFlame {
+		return f.holdThreat() != id
+	}
 	if id == loftCollector {
 		return f.Marks[loftRun] != loftReady
 	}
@@ -152,6 +155,10 @@ func (f *fieldSession) lightshipSpec(id string, s *foeSpec) {
 	}
 }
 func (f *fieldSession) lightshipDrop(e *foeState, p *lootPile) {
+	if e.ID == namesBar || e.ID == namesFlame {
+		f.holdGuardDown(e, p)
+		return
+	}
 	if e.ID == loftCollector {
 		f.cutterDrop(p)
 		return

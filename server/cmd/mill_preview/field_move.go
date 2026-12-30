@@ -993,6 +993,12 @@ func (f *fieldSession) approachTarget() {
 
 func (f *fieldSession) currentPatrol(i int) patrol {
 	p := f.world.Patrols[i]
+	if p.ID == namesFlame && f.Marks[namesCanvas] == 2 && p.Opener != nil {
+		s := *p.Opener
+		s.VolleyBeyond = 0
+		s.Warning = f.secondToll.shoals.Names.WetWarning
+		p.Opener, p.FollowUp = &s, nil
+	}
 	if p.ID == "dive_spill" && f.Marks[diveRinse] > 0 && p.Opener != nil {
 		s := *p.Opener
 		r := f.secondToll.dive.Rinse
