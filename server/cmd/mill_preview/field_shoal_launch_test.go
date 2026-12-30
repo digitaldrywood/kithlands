@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -101,6 +102,26 @@ func TestEarnedLaunch(t *testing.T) {
 	}
 }
 
+func checkLaunchShorePin(p *pilgrimage) {
+	p.t.Helper()
+	d := &p.f.secondToll.shoals
+	p.turn("pin:" + d.bolts.Quest.ID)
+	moor := d.Launch.Return.Site
+	mintGuide(p, d.bolts.Quest.ID, moor, false)
+	if p.v.Pinned != d.bolts.Quest.ID || !slices.Contains(p.v.Available, moor) || !p.f.onLaunch(p.f.anchor()) {
+		p.fail("launch pin did not mark an accessible mooring")
+	}
+}
+
+func checkLandedPin(p *pilgrimage) {
+	p.t.Helper()
+	q := p.f.secondToll.shoals.bolts.Quest
+	mintGuide(p, q.ID, q.NPC, true)
+	if p.v.Pinned != q.ID || p.f.onLaunch(p.f.anchor()) {
+		p.fail("shore errand not restored after landing")
+	}
+}
+
 func TestLaunchRecovery(t *testing.T) {
 	dir := trialBandDir(t)
 	for _, mode := range []string{"meal", "stretcher", "legacy"} {
@@ -144,7 +165,11 @@ func TestLaunchRecovery(t *testing.T) {
 			pierChoice(c, shoalCoast, fmt.Sprintf(":1:%d:0", side))
 			moor := d.Launch.Return.Site
 			pierChoice(c, shoalCoast, ":2:0:0")
+			checkLaunchShorePin(p)
+			mintGuide(p, q.ID, c.f.provingCargo().Deliver.Site, true)
 			pierChoice(c, moor, ":launch:back")
+			checkLandedPin(p)
+			c.turn("pin:" + q.ID)
 			if c.v.Launch == nil || c.v.Launch.Boating || c.f.progress(q) != 2 {
 				c.fail("lost return to shore")
 			}

@@ -42,7 +42,11 @@ func TestBreach(t *testing.T) {
 			dock := d.breach.Dock
 			moor := d.Launch.Return.Site
 			pierChoice(c, dock, []string{":breach:west", ":breach:east"}[i])
+			checkLaunchShorePin(p)
+			mintGuide(p, q.ID, d.Launch.Cargo[i].Deliver.Site, true)
 			pierChoice(c, moor, ":breach:back")
+			checkLandedPin(p)
+			c.turn("pin:" + q.ID)
 			if c.v.Launch != nil || c.f.progress(q) != 1 {
 				c.fail("lost mooring")
 			}

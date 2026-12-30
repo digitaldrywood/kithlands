@@ -27,7 +27,7 @@ type provingCourse struct {
 	Spray                               []fieldRect
 	WetPerMeter, TurnDegrees, TurnShock int
 	Return, Recover                     riverStep
-	Back, Resume                        string
+	Back, Resume, Ashore                string
 	Cargo                               [2]provingCargo
 }
 
@@ -43,7 +43,7 @@ type provingView struct {
 
 func (f *fieldSession) checkLaunch() error {
 	d := &f.secondToll.shoals.Launch
-	if d.Water.W <= 0 || d.Water.D <= 0 || !slices.Contains(f.world.Areas, d.Water) || d.WetPerMeter <= 0 || d.TurnDegrees <= 0 || d.TurnDegrees >= 180 || d.TurnShock <= 0 || d.TurnShock > 100 || len(d.Spray) == 0 || d.Back == "" || d.Resume == "" {
+	if d.Water.W <= 0 || d.Water.D <= 0 || !slices.Contains(f.world.Areas, d.Water) || d.WetPerMeter <= 0 || d.TurnDegrees <= 0 || d.TurnDegrees >= 180 || d.TurnShock <= 0 || d.TurnShock > 100 || len(d.Spray) == 0 || d.Back == "" || d.Resume == "" || d.Ashore == "" {
 		return fmt.Errorf("invalid launch course")
 	}
 	at := f.place(d.Return.Site).point

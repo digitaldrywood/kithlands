@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Shore errands from the launch · #354
+
+[Olin’s errand before and after landing](proofs/expedition-moor-fRLXf7wt/return.webp) directs the crew to the centre mooring, then resumes directions to Olin. The earned comparison identified thirteen mainland destinations with no path from the water. Chromium confirmed the tracked errand survived landing. TestBreach and TestLaunchRecovery passed on both delivery routes and legacy saves.
+
 ## December 30 · Pell’s necklace and Linn’s scales · #355
 
 [The Answering Key](proofs/expedition-pell-180VME3Q/key.webp) gives an alternative to Vell’s ward necklace. Oak keeps ward, while Heron trades it for haste. Earlier necklaces in bags or on characters keep their stats. The follow-up points to the smith who repaired the kiln and distinguishes level 20 from Blacksmithing rank 3. Checked in Chromium. TestEarnedAnsweringKey passed six cases, including old choices and reload. TestBandQuestFits and TestKilnMeasureClasses covered 38 pairings. TestKilnMeasure, data validation and balance simulation passed.

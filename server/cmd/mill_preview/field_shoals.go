@@ -446,7 +446,8 @@ func (f *fieldSession) shoalDirection(q *journalEntry, pos point) bool {
 	if on == 0 && q.ID == bowlQuest && strings.HasPrefix(id, coalPrefix) {
 		return f.coalDirection(q, pos)
 	}
-	to := f.shoalIsland(f.place(id).point)
+	target := f.place(id).point
+	to := f.shoalIsland(target)
 	if to != 0 {
 		q.Region = f.secondToll.shoals.Shoals.Name
 	} else if strings.HasPrefix(q.ID, "shoal_") {
@@ -454,6 +455,12 @@ func (f *fieldSession) shoalDirection(q *journalEntry, pos point) bool {
 	}
 	q.Local = false
 	switch {
+	case on == 3 && f.onLaunch(pos) && !f.onLaunch(target):
+		d := &f.secondToll.shoals.Launch
+		stop := f.place(d.Return.Site)
+		stop.Name = d.Ashore
+		q.via(stop)
+		q.SearchNearby = false
 	case on == 4 && to != 4:
 		q.via(f.dockPassageStop(id))
 	case on == 3 && to == 4:

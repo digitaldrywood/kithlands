@@ -142,6 +142,7 @@
   "recover":{"site":"toll_pier_shoal_coast","task":"Catch the coast tender to your empty launch.","line":"The ferry still has your boat alongside. The tender can take you out to collect it.","choices":["Go back for the launch"]},
   "back":"Return the load to shore and try again",
   "resume":"Launch again from the coast pier.",
+  "ashore":"Land at the centre mooring",
   "cargo":[
    {
     "board":{"site":"toll_pier_shoal_coast","task":"Take Wella’s sacks out from the coast pier.","line":"Wella • Paddle west through the gaps. The white water will soak the flour. If it gets through the cloth, the little boat halfway out has oilskins.","choices":["Load the meal and cast off"]},
