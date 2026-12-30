@@ -44,6 +44,8 @@ Follow the night ferry and help Maud recover the skiff. Ask Dory for The third o
 
 At level 14, after freeing the seven sailors, ask Linn about The port hand. Save a Starfall crystal from the Bow Tax. [Lend the bell to the fleet](docs/proofs/expedition-avice-qxqCXdOz/avice.webp) to open the Moon Gate galley or melt it for a cheaper ring. With Blacksmithing 2 you can work the band yourself. A hired smith charges 110 or 175 gold.
 
+After your level 10 class lesson and the first Dry Court job, lead with that hero and ask Jessa for [The runner’s share](docs/proofs/expedition-teal-PzMcj5Ld/teal.webp) at level 12. Use the named skill yourself at the point she describes and clear both patrols. The seal buys half again as much food and water at expedition larders while that hero leads.
+
 ## Choose a road beyond level 15 in the trial
 
 Once the Mint pays you, [compare both roads](docs/proofs/expedition-notice-d3WZ3igD/notice.webp) at either end of the cage. See what you can afford, which supplies you’ve already promised and what each crossing asks of your party. You can back out without moving or buying anything.
@@ -473,6 +475,8 @@ After Haul, ask Aster about [The last pay boat](docs/proofs/expedition-payboat-O
 After Orr, ask Neve about [The second sluice](docs/proofs/expedition-sluice-feQKzMI5/sluice.webp). Keep the wheel you chose earlier running while you restore the other water line. If you saved the riggers, they can hold the spill shut. After a duel, use the bypass. The Shift kitchen will stock both specialties.
 
 After restoring water in Coal Orchard, go to the Brass scales. Neve can [repair the passenger line](docs/proofs/expedition-passenger-QHj3rsHu/passenger.webp) for 220 gold, or 170 gold and two spare iron ore. Look for brass bells under blue roofs as the five stops open. Clear your escort or finish hauling cargo before boarding.
+
+At level 20, after repairing the roof and funding the passenger line, ask Neve for [The last car up](docs/proofs/expedition-relief-oDyp8dyL/relief.webp). Bring food. A wedge can hold the gate while you eat between attackers. Take the car back through three guarded stops, then choose free bunks along the line or an ore counter at the scales.
 
 On the Orchard road, take your time reading [the brake choices](docs/proofs/expedition-lamps-TeEf5z2E/brake.webp) during One live coal. The ember cools again once you close the offer or start the rescue. At level 18 in [Two cold lamps](docs/proofs/expedition-lamps-TeEf5z2E/lamps.webp), ask Pell’s crew about the draught gauge. Send them up and work both footplates to gain twelve seconds on the low valve later. Or whistle, fight the Cinder leech and earn a wider braking zone for the cart.
 

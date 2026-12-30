@@ -879,6 +879,10 @@ func (f *fieldSession) interact() {
 }
 
 func (f *fieldSession) restAtBench() {
+	if f.nightRolling() {
+		f.Progress.Message = f.secondToll.coal.Night.Rest
+		return
+	}
 	picked := f.Progress.Picked
 	for i, hp := range f.Progress.HP[:f.Progress.Size] {
 		if hp == 0 {

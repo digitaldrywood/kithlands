@@ -31,6 +31,7 @@ type coalPickerRun struct {
 
 type coalArrival struct {
 	ShiftLine shiftLine
+	Night     *nightRun
 
 	follow   map[string][]orchardLink
 	Picker   coalPickerRun
@@ -127,6 +128,9 @@ func (f *fieldSession) initCoalArrival(dir string) error {
 	if err := f.initSluice(dir); err != nil {
 		return err
 	}
+	if err := f.initNightRun(dir); err != nil {
+		return err
+	}
 	d.linkOffers()
 	return nil
 }
@@ -192,6 +196,9 @@ func (f *fieldSession) checkCoalArrival() error {
 		}
 	}
 	if err := d.Spill.Runner.check(f); err != nil {
+		return err
+	}
+	if err := f.checkNightRun(); err != nil {
 		return err
 	}
 	if err := f.checkShiftLine(); err != nil {
@@ -400,7 +407,7 @@ func (f *fieldSession) coalBook(book []questDef) []questDef {
 	}
 	book = f.hoistBook(f.flockBook(book))
 	book = f.choirBook(f.sowBook(book))
-	return f.sluiceBook(f.reliefBook(book))
+	return f.nightBook(f.sluiceBook(f.reliefBook(book)))
 }
 
 func (f *fieldSession) coalCurrent() (int, int) {
@@ -495,6 +502,10 @@ func (f *fieldSession) coalTaskCard(site fieldSite, c *councilCard, add func(str
 func (f *fieldSession) coalReply(site, verb string) {
 	d := &f.secondToll.coal
 	f.detourHost = ""
+	if action, ok := strings.CutPrefix(verb, "night:"); ok {
+		f.nightReply(site, action)
+		return
+	}
 	if action, ok := strings.CutPrefix(verb, "line:"); ok {
 		f.shiftReply(site, action)
 		return

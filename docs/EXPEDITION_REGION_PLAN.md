@@ -240,6 +240,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.56 salt_skiff | Level 13 after .49 | Follow the marks from the landing that lost the original crossing. Splint the rower’s ankle or feed the porters. Decide who gets the [recovered skiff](proofs/expedition-skiff-lisdKwds/skiff.webp). | 182 XP, 17 gold and either a second ferry or one daily dressing |
 | Z03.57 salt_relay | Level 13 after .56 | Carry a spare oar to the brazier. Lash it with old wick or fight the Beacon moth for a line. [Assign Ned](proofs/expedition-west-nXhIgVeM/west.webp) to the bench or the daylight watch. | 190 XP, 18 gold and daily relief or a second line at Otta’s box |
 | Z03.58 salt_port_hand | Level 14 after .48 | Read the wake, face the Bow Tax and recover a sounding bell. [Lend it to the fleet or melt it down](proofs/expedition-avice-qxqCXdOz/avice.webp). Hire a smith or work the band yourself. | 180 XP, 0 gold, a fitted second ring and either galley service or a cheaper finish |
+| Z03.59 court_escort | Level 12 after the class lesson and first Dry Court job | Clear Teal’s two lanes. Lead the party and perform the counters Jessa asks of your class. | 0 XP, 0 gold and larger food and water packets while that hero leads |
 
 ### Coal Orchard · Tip Yard and the leat
 
@@ -276,6 +277,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z04.29 coal_names | Level 16 after .15, trial only | Neve promised the next shift to the crew left without water. Follow their work marks to Dessa or Yor and make a board that both crews can read. | 410 XP, 18 gold and a place on the next shift |
 | Z04.30 coal_cradle | Level 17 after .17 and .29, trial only | Take Merith’s kite to the gap. Set the catch, test the brake with ballast and choose one permanent rope crossing for the two crews. | 495 XP, 24 gold and a two-way crossing |
 | Z04.31 coal_tread | Level 16 after .15, optional trial only | Salvage a tread plate from the bogie. Use the Ironbound’s earned key or unload the pin. Forge the cleats with spare iron or pay Myra 45 gold. | 0 XP, 0 gold and fitted rare Railwalk boots |
+| Z04.32 coal_night | Level 20 after repairing the roof and passenger line, trial only | Take the relief car through three guarded stops. Plan when to split the attackers and when to recover. | 0 XP, 0 gold, fitted cuffs and either free rest or an ore counter |
 
 ### The Walking Wood · Swallow Row
 

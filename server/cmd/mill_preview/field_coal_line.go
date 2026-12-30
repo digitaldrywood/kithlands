@@ -52,6 +52,9 @@ func (f *fieldSession) shiftStops() []string {
 
 func (f *fieldSession) shiftHold() string {
 	d := &f.secondToll.coal
+	if f.nightRolling() {
+		return d.Night.Busy
+	}
 	if f.Afterlife != nil || f.inBattle() || f.engaging != "" || f.gathering != "" || f.channeling(f.Leader) {
 		return d.ShiftLine.Wait
 	}
@@ -87,7 +90,7 @@ func (f *fieldSession) shiftHold() string {
 	return ""
 }
 
-func (f *fieldSession) coalWorkCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+func (f *fieldSession) shiftCardAt(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	base := f.coalTaskCard(site, c, add)
 	if len(f.rules.Levels) < 20 || !f.done("coal_water") {
 		return base

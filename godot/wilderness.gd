@@ -38,6 +38,7 @@ var duct_wicks: Array[MeshInstance3D] = []
 var belay_loads := {}
 var _reeds := preload("res://wild_reed.gd").new()
 var coal_fire: Node3D
+var relief_car: MeshInstance3D
 var _sound_bearing: Node3D
 var _sound_cove: Node3D
 var _sound_moth: Node3D
@@ -773,6 +774,8 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 		_launch.follow(self, _progress.get("launch", {}), boat_lead, get_process_delta_time())
 	if _progress.has("dray") or (dray_sled and dray_sled.visible):
 		_stations.PIERS["load"].pull_dray(self, _progress.get("dray", {}), point)
+	if _progress.has("night_crew") or (is_instance_valid(relief_car) and relief_car.visible):
+		_stations.PIERS.coal.escort(self, _progress.get("night_crew", {}), get_process_delta_time())
 	if picker or _progress.has("coal_picker"):
 		_stations.PIERS.coal.signal_picker(self, point, int(_progress.get("coal_picker", 0)))
 	if test_wagon and (test_wagon.visible or _progress.has("choir_cart")):

@@ -35,6 +35,7 @@ func (b courtBundle) action(gold int) string {
 }
 
 type saltDive struct {
+	Escort courtEscort
 	Appeal saltAppeal
 	Rinse  struct {
 		Radius                                                  float64
@@ -155,7 +156,7 @@ func (f *fieldSession) checkSaltDive() error {
 			}
 		}
 	}
-	return nil
+	return f.checkCourtEscort()
 }
 
 func (f *fieldSession) diveCapacity() int {
@@ -238,6 +239,11 @@ func (f *fieldSession) diveBook(book []questDef) []questDef {
 			if k := f.Marks[diveRuling]; q.ID == diveFinal && (k == 1 || k == 2) {
 				q.ReadyLine += " " + d.Outcomes[k-1]
 				q.Coda = d.Outcomes[k-1]
+				if !f.done(q.ID) {
+					if _, lesson, ok := f.currentUtility(); ok && !f.done(lesson.ID) {
+						q.ReadyLine += " " + d.Escort.First
+					}
+				}
 			}
 		} else {
 			s := f.diveStep(j, n)
@@ -253,7 +259,7 @@ func (f *fieldSession) diveBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return f.appealBook(f.cradleBook(book))
+	return f.escortBook(f.appealBook(f.cradleBook(book)))
 }
 
 func (f *fieldSession) currentDive() (*diveJob, int, diveStep) {
@@ -272,7 +278,11 @@ func (f *fieldSession) currentDive() (*diveJob, int, diveStep) {
 }
 
 func (f *fieldSession) diveKill(id string) {
-	if !strings.HasPrefix(id, "dive_") || f.appealKill(id) {
+	if !strings.HasPrefix(id, "dive_") {
+		return
+	}
+	f.escortDefeat(id)
+	if f.appealKill(id) {
 		return
 	}
 	if f.done(diveFinal) && f.Marks[diveRuling] == 1 {
@@ -296,12 +306,16 @@ func (f *fieldSession) provisionCard(site fieldSite, offer string, c *councilCar
 }
 
 func (f *fieldSession) addProvisionOffers(site string, c *councilCard, add func(string, string)) {
+	licensed := f.escortLicensed()
 	for _, b := range f.provisionBundles(site) {
 		if b == f.secondToll.dive.Larder.Salvage {
 			c.Clue = f.secondToll.dive.Larder.Lesson
 		}
 		held := f.count(b.Item)
 		label := fmt.Sprintf("%s ×%d · %dg · In bags %d → %d", f.material(b.Item).Name, b.Count, b.Price, held, held+b.Count)
+		if licensed && b != f.secondToll.dive.Larder.Salvage {
+			label = fmt.Sprintf(f.secondToll.dive.Escort.Packet, f.material(b.Item).Name, b.Count, b.Price, held)
+		}
 		add(b.action(f.Gold), label)
 	}
 }
@@ -329,10 +343,17 @@ func (f *fieldSession) buyProvisions(site, verb string) {
 
 func (f *fieldSession) provisionBundles(site string) []courtBundle {
 	d := &f.secondToll.dive
-	if site == courtLarder && f.done(d.Jobs[1].Quest.ID) && f.Marks["salt:dies"] == 0 && f.hasProfession(d.Larder.Trade) {
-		return append(slices.Clip(d.Larder.Bundles), d.Larder.Salvage)
+	bundles := d.Larder.Bundles
+	if f.escortLicensed() {
+		bundles = slices.Clone(bundles)
+		for i := range bundles {
+			bundles[i].Count += bundles[i].Count / 2
+		}
 	}
-	return d.Larder.Bundles
+	if site == courtLarder && f.done(d.Jobs[1].Quest.ID) && f.Marks["salt:dies"] == 0 && f.hasProfession(d.Larder.Trade) {
+		return append(slices.Clip(bundles), d.Larder.Salvage)
+	}
+	return bundles
 }
 
 func (f *fieldSession) canRinse(site string, j *diveJob, n int, s diveStep) bool {

@@ -116,6 +116,7 @@ func (f *fieldSession) checkQuestRewards() error {
 	}
 	if len(f.rules.Levels) >= 20 {
 		expected[f.secondToll.coal.Choir.Jobs[3].Quest.ID] = true
+		expected[nightQuest] = true
 		expected[f.kiln.Measure.Quest.ID] = true
 		expected["shoal_master"] = true
 		expected["wood_peal"] = true

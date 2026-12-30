@@ -85,6 +85,9 @@ func (f *fieldSession) appendClassUtility(book []questDef) []questDef {
 	}
 	if f.done(q.ID) || f.progress(q) >= q.Goal {
 		q.To, q.Objective = q.NPC, q.ReturnNote
+		if !f.done(q.ID) {
+			q.ReadyLine += " " + f.secondToll.dive.Escort.Lesson
+		}
 	} else if f.Marks["accepted:"+q.ID] > 0 {
 		step := u.stop(f, q, "")
 		q.To, q.Objective = step.Site, step.Objective

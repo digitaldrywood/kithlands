@@ -118,6 +118,8 @@ func (f *fieldSession) mountCard(vendor string, combat bool) *mountCard {
 		blocked = "Leave combat first."
 	case f.gathering != "" || f.channeling(f.Leader):
 		blocked = "Finish your action first."
+	case f.nightRolling():
+		blocked = f.secondToll.coal.Night.Busy
 	case f.onReedboat(f.anchor()):
 		blocked = f.secondToll.basin.Boat.Ride
 	case !f.ridingGround():

@@ -82,6 +82,123 @@
     "benefits":["Free ferry between the court air pump and the dispatch coffer.","Your salvage share adds 8 gold to the fee."],
     "cross":"Ride the basket to %s"
   },
+  "escort":{
+    "quest": {
+      "id": "court_escort",
+      "name": "The runner’s share",
+      "npc": "salt_jessa",
+      "level": 12,
+      "icon": "bag",
+      "description": "Jessa • %s, yesterday Teal brought us our pay with holes in his coat. Clear two lanes before I send him out again. %s",
+      "benefit": "Lead each fight and cast the marked skill yourself. Defeat both patrols. Earn 50% more food and water at expedition larders while leading.",
+      "readyLine": "Jessa • Teal’s back. Both pockets full of receipts. All I’ve had to mend today is a button. Show your seal at a larder. They’ll pack extra for the road.",
+      "returnNote": "Collect the runner’s seal from Jessa in Dry Court."
+    },
+    "lesson": "At level 12, ask Jessa in Dry Court for an escort run.",
+    "first": "Learn your level 10 field skill, then ask me about escorting a runner.",
+    "packet": "Seal · %s ×%d · %dg · Have %d",
+    "finish": "Finish the patrol at %s.",
+    "retry": "Try again when the patrol returns. %s",
+    "next": "First lane clear. Take the second lane.",
+    "routes": {
+      "cleave": {
+        "skill": "slash",
+        "line": "Start with the cutter. Keep your shield up when you swing.",
+        "legs": [
+          {"enemy":"dive_bailiff","site":"toll_pier_dive_die","counter":"shield","task":"Seal cutter · Use %s under Bulwark."},
+          {"enemy":"dive_watch","site":"toll_pier_dive_cable","counter":"windup","task":"Cage hound · Hit with %s during Chain drag."}
+        ]
+      },
+      "ward": {
+        "skill": "slash",
+        "line": "The line goes tight just before the chain falls. Meet it with your knuckles.",
+        "legs": [
+          {"enemy":"dive_watch","site":"toll_pier_dive_cable","counter":"windup","task":"Cage hound · Use %s during Chain drag."},
+          {"enemy":"dive_spill","site":"toll_pier_dive_gate","counter":"echo","task":"Living ink · Land %s after Ink cloud."}
+        ]
+      },
+      "leech": {
+        "skill": "slash",
+        "line": "The night runners give blood getting a writ past that hound. Show them how to take it back.",
+        "legs": [
+          {"enemy":"dive_watch","site":"toll_pier_dive_cable","counter":"draw","task":"Cage hound · Recover lost HP with %s."},
+          {"enemy":"dive_bailiff","site":"toll_pier_dive_die","counter":"finish","task":"Seal cutter · Use %s when he’s below half HP."}
+        ]
+      },
+      "anchor": {
+        "skill": "slash",
+        "line": "Pin the cutter’s heels before he can run. Mind the wax on the way home.",
+        "legs": [
+          {"enemy":"dive_bailiff","site":"toll_pier_dive_die","counter":"bind","task":"Seal cutter · Pin him with %s."},
+          {"enemy":"dive_snuffer","site":"toll_pier_dive_lamp","counter":"windup","task":"Lamp snuffer · Hit with %s during Spilled wax."}
+        ]
+      },
+      "flame": {
+        "skill": "spark",
+        "line": "The ink burns best once the blot breaks up. Save your fire for the last half of the fight.",
+        "legs": [
+          {"enemy":"dive_spill","site":"toll_pier_dive_gate","counter":"finish","task":"Living ink · Cast %s below half enemy HP."},
+          {"enemy":"dive_snuffer","site":"toll_pier_dive_lamp","counter":"echo","task":"Lamp snuffer · Land %s after Spilled wax."}
+        ]
+      },
+      "chain": {
+        "skill": "spark",
+        "line": "Keep the hound out of biting range. Let the runner have a clear lane past the press.",
+        "legs": [
+          {"enemy":"dive_watch","site":"toll_pier_dive_cable","counter":"range","task":"Cage hound · Land %s from at least 6 m.","distance":6},
+          {"enemy":"dive_bailiff","site":"toll_pier_dive_die","counter":"finish","task":"Seal cutter · Cast %s when he’s below half HP."}
+        ]
+      },
+      "frost": {
+        "skill": "spark",
+        "line": "Stop the hound on the winch rail. Stay near enough to strike the cutter as he recovers.",
+        "legs": [
+          {"enemy":"dive_watch","site":"toll_pier_dive_cable","counter":"frost","task":"Cage hound · Freeze it with %s."},
+          {"enemy":"dive_bailiff","site":"toll_pier_dive_die","counter":"echo","task":"Seal cutter · Land %s after Flying type."}
+        ]
+      },
+      "song": {
+        "skill": "spark",
+        "line": "Listen for the lead type to hit the ground. That’s the beat to come back on.",
+        "legs": [
+          {"enemy":"dive_bailiff","site":"toll_pier_dive_die","counter":"echo","task":"Seal cutter · Land %s after Flying type."},
+          {"enemy":"dive_spill","site":"toll_pier_dive_gate","counter":"range","task":"Living ink · Land %s from at least 5 m.","distance":5}
+        ]
+      },
+      "spring": {
+        "skill": "mend",
+        "line": "Ink gets in the cut and your skin goes numb. Feel for a pulse after the cloud lifts.",
+        "legs": [
+          {"enemy":"dive_spill","site":"toll_pier_dive_gate","counter":"echo","task":"Living ink · Restore HP with %s after Ink cloud."},
+          {"enemy":"dive_snuffer","site":"toll_pier_dive_lamp","counter":"heal","task":"Lamp snuffer · Restore lost HP with %s."}
+        ]
+      },
+      "barrier": {
+        "skill": "mend",
+        "line": "The blot drinks up every drop of magic. Save your salve for the cloud, then tend any chain cuts.",
+        "legs": [
+          {"enemy":"dive_spill","site":"toll_pier_dive_gate","counter":"echo","task":"Living ink · Restore HP with %s after Ink cloud."},
+          {"enemy":"dive_watch","site":"toll_pier_dive_cable","counter":"heal","task":"Cage hound · Restore lost HP with %s."}
+        ]
+      },
+      "bloom": {
+        "skill": "mend",
+        "line": "The hound had a strip of brown wool in its teeth. Get close before you use your herbs.",
+        "legs": [
+          {"enemy":"dive_watch","site":"toll_pier_dive_cable","counter":"close","task":"Cage hound · Restore HP with %s within 4 m.","distance":4},
+          {"enemy":"dive_bailiff","site":"toll_pier_dive_die","counter":"echo","task":"Seal cutter · Restore HP with %s after Flying type."}
+        ]
+      },
+      "oath": {
+        "skill": "mend",
+        "line": "One of those bits of lead sliced right through his collar. Get your blessing in early.",
+        "legs": [
+          {"enemy":"dive_bailiff","site":"toll_pier_dive_die","counter":"pledge","task":"Seal cutter · Heal with %s before he falls below half HP."},
+          {"enemy":"dive_watch","site":"toll_pier_dive_cable","counter":"close","task":"Cage hound · Restore HP with %s within 4 m.","distance":4}
+        ]
+      }
+    }
+  },
   "larder":{
     "trade":"Blacksmithing","salvage":{"item":"iron","count":3,"price":39},
     "lesson":"Three cracked dies left. Take the lot? At the furnace south of Jessa, hammer a Stonecut edge for practice. Save two iron and a crystal for mail leggings or a cloak.",

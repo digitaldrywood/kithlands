@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Lead Teal’s escort and bring the night crew home · #346, #354
+
+[Jessa’s practical](proofs/expedition-teal-PzMcj5Ld/teal.webp) passed TestEarnedCourtEscort for twelve trial founders in 81.2–111.6 simulated seconds each. TestCourtEscortPaths checked 38 staged pairings. TestCourtEscortRelay, TestEarnedCourtSolo and TestEarnedCourtParty checked ownership and public saves. [The last car up](proofs/expedition-relief-oDyp8dyL/relief.webp) passed TestNightCar and TestEarnedNightCar. Prepared solo and trio finished in 235.4 and 197.5 simulated seconds, taking 81.7 and 86 seconds in combat. Both unattended controls wiped. Checked offer, lane, claim, larder, cart clearance during combat and after reload, and the solo wedge pause in Chrome. Browser and desktop reload, validation and balance simulation passed. These are two assignments in a catalog of 446 briefs. No human hours recorded.
+
 ## December 29 · Den’s distress call · #354
 
 [Orven at the Lightship](proofs/expedition-orven-gEggu0KL/orven.webp) is an optional level 20 fight. Inspected both crew and low-health solo offers and the live targeting warning in Chrome. TestEarnedCutter passed nine scripted cases. Held in the first shot, Mira took 88 without her mantle versus 67 with it. The rested solo hero won in 39 seconds with 25% health left. The unattended mantle trio still won at 23% minimum health and 17.6 healer mana. TestLoftWatch, both ferry and ring suites, the passenger line check and Mac trial exclusion passed, along with validation, balance simulation and desktop and browser save reloads.

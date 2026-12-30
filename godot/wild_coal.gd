@@ -363,6 +363,63 @@ static func _effect(land, shape, at: Vector3, channel: String, choice: int) -> v
 	land.set_meta("leat_effects", effects)
 
 
+static func _relief_car(land) -> MeshInstance3D:
+	var c := Carving.new("orchard_relief")
+	for row in 7:
+		c.slab(Vector3((row - 3) * .29, .67, 0.), Vector3(.28, .12, 1.2), Salt.TIMBER if row % 2 else BARK)
+	for side in [-1., 1.]:
+		c.beam(Vector3(.68 * side, .55, -.81), Vector3(.68 * side, .55, .81), .074, SOOT)
+		for end in [-1., 1.]:
+			c.slab(Vector3(.91 * end, 1., .54 * side), Vector3(.085, .85, .09), COPPER)
+		for y in [.85, 1.14]:
+			c.slab(Vector3(0., y, .55 * side), Vector3(1.98, .21, .052), "256f70")
+		c.slab(Vector3(.97 * side, 1., 0.), Vector3(.08, .46, 1.06), BARK)
+		c.slab(Vector3(-.42, 1.32, .26 * side), Vector3(.8, .09, .42), LIME)
+		c.rope(Vector3(-.92, 1.39, .45 * side), Vector3(.91, 1.39, .45 * side), .11, .028, LIME)
+	c.slab(Vector3(-.42, 1.02, 0.), Vector3(.86, .56, .9), BARK)
+	c.beam(Vector3(.74, .68, -.41), Vector3(.74, 1.95, -.41), .044, SOOT)
+	c.beam(Vector3(.74, 1.55, -.41), Vector3(.74, 1.86, -.41), .129, "ffdb72", .129, 6)
+	c.beam(Vector3(.74, 1.86, -.41), Vector3(.74, 1.98, -.41), .19, COPPER, .05)
+	var body := Salt.add(land, c, Vector3.ZERO)
+	body.hide()
+	var wheel := Carving.new("relief_wheel")
+	_wheel(wheel, Vector3.ZERO)
+	var rim := wheel.finish()
+	for side in [-1., 1.]:
+		for axle in [-.68, .68]:
+			var tire := MeshInstance3D.new()
+			tire.mesh = rim
+			tire.material_override = land.materials.Craft
+			tire.position = Vector3(axle, .55, .7 * side)
+			body.add_child(tire)
+	return body
+
+
+static func escort(land, state: Dictionary, delta: float) -> void:
+	if not is_instance_valid(land.relief_car):
+		if state.is_empty():
+			return
+		land.relief_car = _relief_car(land)
+	var car: MeshInstance3D = land.relief_car
+	if state.is_empty():
+		car.hide()
+		return
+	var target := Vector3(state.x, 0., state.z)
+	var offset := target - car.position
+	offset.y = 0.
+	if not car.visible or offset.length_squared() > 36.:
+		car.position = target
+		car.show()
+	elif offset.length_squared() > .0001:
+		var step := offset * (1. if land.still_apparatus else 1. - exp(-14. * delta))
+		car.position += step
+		car.rotation.y = lerp_angle(car.rotation.y, atan2(-offset.z, offset.x), 1. - exp(-9. * delta))
+		if not land.still_apparatus:
+			for wheel in car.get_children():
+				wheel.rotate_z(-step.length() / .55)
+	car.position.y = land.footing.height(car.position)
+
+
 static func _shift_bells(land, stops: Array) -> void:
 	if stops == land.get_meta("shift_stops", []):
 		return

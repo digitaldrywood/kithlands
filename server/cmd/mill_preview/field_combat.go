@@ -587,6 +587,9 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 	if f.WatchRelay != nil {
 		f.relaySkill(id, target, before, first, automatic)
 	}
+	if !automatic {
+		f.escortCast(id, target, before, f.events[first:])
+	}
 	f.startRhythm(id, first)
 	impacts := f.events[first:]
 	f.finishTechnique(technique)
@@ -747,6 +750,10 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	e.endWindup()
 	if f.Target == e.ID {
 		f.Target = ""
+	}
+	if strings.HasPrefix(e.ID, "night_") {
+		f.nightDefeat(e.ID)
+		return
 	}
 	if bit := grateBit(e.ID); bit != 0 {
 		f.grateDefeat(bit)
@@ -2043,6 +2050,9 @@ func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast
 	if f.Marks[flashStage] > 0 {
 		f.breakFlash()
 	}
+	if f.nightRolling() {
+		f.abortNight()
+	}
 	if f.fall() {
 		return true
 	}
@@ -2222,6 +2232,9 @@ func (f *fieldSession) fight(dt float64) {
 		if impact {
 			advanceUntilImpact()
 		}
+	}
+	if f.Marks[nightEvent] != 0 {
+		f.advanceNight()
 	}
 	if f.Marks[canvasBait] != 0 || f.Marks[canvasWatch] != 0 {
 		f.chaseFlag()
