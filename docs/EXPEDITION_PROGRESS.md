@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 30 · Returning after a wipe · #354
+
+Four [fresh journeys](proofs/expedition-bloom-JuBOLfgI/journeys.csv) on 522ee3699 reached level 20, returned and reloaded. Solo and trio respectively took 83.3 and 80.7 simulated minutes on Lightship and 89.9 and 90.2 on Orchard. Across 422 encounters nobody went down. All four retained over 1,100 gold and bought no equipment. The Lightship trio used no food or water. These are scripted runs with route knowledge. First-time player duration remains unknown.
+
+In a separate TestEarnedBloomRecovery run on 6c479bb2f the party took 624 damage and fell at the Rudder bloom. They walked 79.2 m as spirits, reclaimed with XP and gold intact and switched from Mira to Rowan. With counters and movement they took 62 damage on the retry. They finished the road and reached Tamsin at level 20 after 19 encounters and one wipe in 1,204.1 simulated seconds from the earned Mint save. The [browser replay](proofs/expedition-bloom-JuBOLfgI/recovery.webp) starts from the fallen save and covers release, walk, reclaim and selecting Rowan. Wait until Reclaim body appears before pressing F again.
+
 ## December 30 · Save the festival meal · #354
 
 At 23 of 125 HP with no rations, [Bags offers a flax bandage](proofs/expedition-meal-Rkoapx94/choice.webp) instead of the festival meal. At 32 of 131 HP with two rations, Bags still offers a ration. The server counts ingredients needed by active quests and shows how many are spare. Manual selection remains available. TestRoadSupplyChoice, TestMatchedSupplyReserves, TestCraneRescue, TestTravelProvisions, TestSupplyRecovery, TestShareDrink, TestCompanionFirstAid, field_bag_navigation_test.gd, party_lesson_test.gd and the headless Mac and browser reloads passed. BenchmarkRoadFrame showed unchanged allocation counts on both sites. Three 150-frame samples per site did not establish a timing improvement.

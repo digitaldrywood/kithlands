@@ -94,6 +94,10 @@ func pilotLightship(p *pilgrimage, dir string, side int) {
 	pilotLightshipEnd(p, dir, side, nil)
 }
 func pilotLightshipEnd(p *pilgrimage, dir string, side int, challenge func()) {
+	pilotLightshipTrip(p, dir, side, challenge, nil)
+}
+
+func pilotLightshipTrip(p *pilgrimage, dir string, side int, challenge func(), loseBloom func(string)) {
 	c := p.campaign
 	d := c.f.secondToll.shoals
 	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
@@ -156,6 +160,10 @@ func pilotLightshipEnd(p *pilgrimage, dir string, side int, challenge func()) {
 			s := c.f.shoalStep(i, n)
 			if l := c.f.rigGuard(i, n); l != nil {
 				c.beforeRoadFight()
+				if loseBloom != nil && l.Guard == "shoal_bloom" {
+					loseBloom(s.Site)
+					wipes++
+				}
 				pilotRigGuard(p, i, n, s.Site, l)
 			}
 			mintGuide(p, q.ID, s.Site, true)

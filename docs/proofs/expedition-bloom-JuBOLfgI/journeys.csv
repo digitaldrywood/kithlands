@@ -1,0 +1,5 @@
+road,mode,mint_sim_s,mint_xp,first_level20_sim_s,return_sim_s,combat_sim_s,encounters,actions,walked_m,xp,min_hp_pct,downs,gold,earned,spent,recovery_cost,materials_cost,gear_cost,items_tracked,items_worn,road_stops,road_meals,road_drinks,road_aid,road_downs,road_wipes
+Lightship,solo,3547.8,5144,4879.3,4998.3,959.9,100,2325,13913,13795,28,0,1108,1223,115,34,9,0,14,13,4,6,3,0,0,0
+Lightship,trio,3573.4,5777,4656.7,4844.8,681.1,109,2293,14949,15288,18,0,1170,1210,40,0,40,0,18,18,2,0,0,0,0,0
+Orchard,solo,3575.2,5174,5240.5,5394.4,932.7,101,2512,15644,14771,42,0,1278,1325,47,38,9,0,10,10,24,3,1,0,0,0
+Orchard,trio,3556.2,5770,5093.0,5409.5,723.0,112,2540,16754,16312,18,0,1359,1405,46,6,40,0,15,15,23,0,2,0,0,0
