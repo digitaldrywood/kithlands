@@ -1005,6 +1005,9 @@ func (f *fieldSession) approachTarget() {
 
 func (f *fieldSession) currentPatrol(i int) patrol {
 	p := f.world.Patrols[i]
+	if i < len(f.Foes) && f.Foes[i].Cast != "" && wireStop(p.ID) > 1 && f.Foes[i].Cast == f.secondToll.shoals.Echo.Wire.Strike.Name {
+		p.FollowUp = &f.secondToll.shoals.Echo.Wire.Strike
+	}
 	if p.ID == mintCutter || p.ID == mintSludge || p.ID == mintKite {
 		p = f.mintLine(p)
 	}

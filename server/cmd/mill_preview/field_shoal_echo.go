@@ -16,6 +16,7 @@ type bellStop struct {
 }
 
 type bellWalk struct {
+	Wire                        bellWire
 	Stops                       []bellStop
 	Price                       int
 	Hire, Short, Covered, Alone string
@@ -23,6 +24,9 @@ type bellWalk struct {
 
 func (f *fieldSession) checkBellWalk() error {
 	d := &f.secondToll.shoals.Echo
+	if err := d.Wire.check(); err != nil {
+		return err
+	}
 	if len(d.Stops) != 3 || d.Price <= 0 || slices.Contains([]string{d.Hire, d.Short, d.Covered, d.Alone}, "") {
 		return fmt.Errorf("incomplete bell crossing")
 	}
@@ -73,10 +77,19 @@ func (f *fieldSession) bellInstruction(s *bellStop) riverStep {
 	for _, id := range f.signalGuards(s) {
 		if f.Marks["down:"+id] == 0 {
 			step.Task = s.Warning
-			step.Line = s.Warning
+			if f.wireLive(id) {
+				step.Task += " " + f.secondToll.shoals.Echo.Wire.Next
+			}
+			step.Line = step.Task
 			step.Choices = nil
 			return step
 		}
+	}
+	if f.Marks[bellCharge] > 0 && f.Marks[falseBell] < len(f.secondToll.shoals.Echo.Stops) {
+		w := &f.secondToll.shoals.Echo.Wire
+		step.Line += " " + w.Left
+		step.Choices[0] = w.Risk
+		step.Choices = append(step.Choices, fmt.Sprintf(w.Cut, w.Cost))
 	}
 	return step
 }
@@ -91,12 +104,24 @@ func (f *fieldSession) advanceBellWalk(k int) {
 		f.Gold -= d.Price
 		f.questItem(bellHand, 1)
 	}
+	if f.Marks[falseBell] > 0 && k == 1 {
+		if f.Marks[bellCharge] == 0 || f.Marks[falseBell] >= len(d.Stops) {
+			return
+		}
+		if f.Gold < d.Wire.Cost {
+			f.Progress.Message = d.Wire.Short
+			return
+		}
+		f.Gold -= d.Wire.Cost
+		f.groundWire()
+	}
 	f.questItem(falseBell, 1)
 	if s := f.bellStop(); s != nil {
 		for _, id := range f.signalGuards(s) {
 			f.revivePatrol(id)
 		}
 	} else {
+		delete(f.Marks, bellCharge)
 		f.questItem(f.secondToll.shoals.Jobs[5].Quest.Event, 1)
 	}
 	f.Progress.Message = f.shoalStep(5, min(1, f.progress(f.secondToll.shoals.Jobs[5].Quest))).Task

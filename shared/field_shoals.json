@@ -260,7 +260,7 @@
  "pannier":{
   "prize":"hunters_stew","portions":2,"pin":2,"reach":12,
   "lead":"Step between slug and hound before sampling. Kill both in one fight to loot two Hunter’s winter stews from the last body. Once only.",
-  "task":"West cask. Wait for the hound to leave or fight both for two stews. Take a pinch.",
+  "task":"West cask. Wait out the hound or fight both for two stews. Interrupt the slug or hold within 2 m to keep the bell wire dry.",
   "threat":"Brine follows %s. Interrupt, drop the hound or close to 2 m.",
   "pinned":"Rear safe. Dodge the jet. Even a blocked hit spills brine.",
   "won":"Pannier recovered • Hunter’s winter stew ×2",
@@ -537,19 +537,33 @@
   "aboard":"Roly’s asleep in the sling. I’ve kept both beds free for Beck’s crew.",
   "landed":"Roly made it across. First thing he asked for was his boots.",
   "routes":[
-   {"site":"toll_pier_shoal_well","guard":"shoal_sour","warning":"Fight the ooze. Dodge rising water.","threat":"Clear the Sourwater ooze at the east well before the crew drinks. Step away when the water starts to rise.","defend":"Attack the Sourwater ooze","risk":"Beck needs both beds. Roly can wait here with his broken leg, or ride to the surgeon in a litter. The spare’s by the east well, past the ooze.","task":"Kill the ooze by the east well. Sidestep its burst. Return to the sick bay to cancel."},
+   {"site":"toll_pier_shoal_well","guard":"shoal_sour","warning":"Fight the ooze. Dodge or interrupt any shock to the rear.","threat":"The bell wire runs to the east well. Dodge or interrupt its shock. Close to 2 m before the ooze bursts to keep the wire dry.","defend":"Attack the Sourwater ooze","risk":"Beck needs both beds. Roly can wait here with his broken leg, or ride to the surgeon in a litter. The spare’s by the east well, past the ooze.","task":"Kill the ooze by the east well. Sidestep its burst. Return to the sick bay to cancel."},
    {"site":"toll_pier_shoal_ward","guard":"shoal_hound","warning":"Take the ferry walk. Lure the hound away from the slug.","threat":"Follow the pier past the ferry, then turn west for the loft. Wait for the hound to leave the cask before you attack or the slug may join in.","defend":"Attack the loft hound","risk":"Beck needs both beds. Roly can wait here with his broken leg, or ride to the surgeon in a litter. The spare’s in the west loft, past the hound.","task":"Fight the loft hound from the bell side to avoid the slug. Return to the sick bay to cancel."}
   ]
  },
  "echo":{
+  "wire":{
+   "strike":{"name":"Bell shock","warning":"%s · Leave the shock ring or interrupt. Guard leaves the line live.","windup":2.4,"radius":3.35,"impact":10,"crowdPower":4,"cue":"bolt"},
+   "pin":2,"reach":13,"cost":8,
+   "spill":"Interrupt or hold within 2 m to keep the wire dry. Dodge to save yourself.",
+   "live":"The wet bell wire sparks. The next sentry can shock your rear rank.",
+   "quiet":"The bell wire goes dark.",
+   "safe":"Stay clear until the wire goes dark.",
+   "next":"Live wire strikes the rear. Dodge or interrupt.",
+   "cut":"Have Netty ground the line · %dg",
+   "short":"You’re short. Dodge or interrupt the shock instead.",
+   "hit":"Still live! Watch for the follow-up.",
+   "risk":"Follow the live wire · Risk the shock",
+   "left":"The line hums. Risk a shock at the next post or pay Netty to ground it."
+  },
   "price":72,
   "hire":"Hire Netty to bar the loft · %d gold",
   "short":"Netty needs her wages in advance. You can take the watch yourself.",
   "covered":"Netty has the dog shut in the loft. The only hammer left out there belongs to Beck.",
   "alone":"The dog lies still. Out in the fog Beck tries his hammer once more.",
   "stops":[
-   {"site":"toll_pier_shoal_ward","task":"Look under the west ward steps for the second hammer.","warning":"Catch the wire puller on the west walk before you reach the steps.","line":"A length of bright wire runs from the hammer into the water. Someone has been ringing it from the far end of the pier.","action":"Wind the wire around your wrist","enemies":["echoquay_pull"]},
-   {"site":"toll_pier_shoal_well","task":"Trace the wire to the well on the east walk.","warning":"Close on the lookout on the east walk. Rest before the well if the ooze is still there.","line":"The wire snags on a brass hook. A woman’s wedding band hangs beside it. Den wears one just like it.","action":"Take the ring and cut the wire","enemies":["echoquay_hook"]},
+   {"site":"toll_pier_shoal_ward","task":"Look under the west ward steps for the second hammer.","warning":"West steps. Dodge the snare or the wire goes live.","line":"A length of bright wire runs from the hammer into the water. Someone has been ringing it from the far end of the pier.","action":"Wind the wire around your wrist","enemies":["echoquay_pull"]},
+   {"site":"toll_pier_shoal_well","task":"Trace the wire to the well on the east walk.","warning":"East well. Dodge the lookout’s first bolt to keep the wire dry.","line":"The wire snags on a brass hook. A woman’s wedding band hangs beside it. Den wears one just like it.","action":"Take the ring and cut the wire","enemies":["echoquay_hook"]},
    {"site":"toll_pier_shoal_scale","task":"Check the false bell at the eastern scales.","warning":"Stop Voss at the east scales. Save a guard for his mallet.","line":"The bell is a soup tin. Beside it, on the freight slate, Voss has written the names of sixty men and women. Every one paid him to get off this bank.","action":"Take the slate back to the ferry bell","enemies":["echoquay_voss","echoquay_dog"]}
   ]},
  "chimes":["Low. High. Low.","High. Low. High."],

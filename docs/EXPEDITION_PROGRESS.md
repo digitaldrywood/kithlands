@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · The bell wire · #354
+
+Wet brine carries a [shock to the next watch](proofs/expedition-orchard-v56gj02q/wire.webp). Pin the spill, interrupt, clear the ring together or pay Netty to ground the wire. In [four full journeys](proofs/expedition-orchard-v56gj02q/lightship.csv) from the Mint with cash, the preset trio took 579 required damage, the configured trio 158, manual switches 162 and solo 554. All reached level 20. Solo reached 16% health and used five meals. TestBellWire, TestEchoChoices and TestPlumbShaleBurst passed. Reviewed the shock ring and threatened party members in Chromium. The separate Ferra solo check initially failed when a ranged thief held back from the trap.
+
 ## December 30 · Back pay · #355
 
 Edda offers cash, a class weapon or a coat before the roads split. [Select the reward](proofs/expedition-pay-kDJ97Z9i/wages.webp) and confirm. The 38 class fits and three earned payment controls passed with TestMintPayChoices and TestEarnedBackPay. Checked both the choice and confirmation in Chromium. Pending release. The older Orchard matrix recorded two wipes against Foreman Joss, Brin Cleave and Fenn Anchor. Completion summaries excluded those attempts. Compare the three rewards there and check the route back from defeat.

@@ -604,6 +604,9 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 				return f.bellInstruction(post)
 			}
 			s.Choices = []string{s.Choices[0], fmt.Sprintf(d.Echo.Hire, d.Echo.Price)}
+			if f.wireLive(wirePuller) {
+				s.Line += " " + d.Echo.Wire.Next
+			}
 			s.Line += " " + call
 		}
 		if n == 1 {

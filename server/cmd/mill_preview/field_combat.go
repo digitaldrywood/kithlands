@@ -1742,6 +1742,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		f.triggerTrinkets(dodged, blocked)
 		f.triggerGrip(gripSlip, dodged)
+		if wireStop(e.ID) != 0 && f.wireImpact(e, p, cast, caught) {
+			return
+		}
 		if feeding {
 			f.finishRigFeed(e, p, feed, center, exposed)
 			return
@@ -1818,6 +1821,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 			e.Status = "Stunned"
 			f.Progress.Message = cast + " dodged • Strike back!"
+			if (e.ID == shaleSlug || e.ID == bankOoze) && f.Marks[bellCharge] == wireStop(e.ID) {
+				f.Progress.Message = f.secondToll.shoals.Echo.Wire.Live
+			}
 			if e.ID == yardClinker {
 				f.dropBallast(e, p.FollowUp, center, radius, true)
 			}
@@ -1916,6 +1922,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		if s := p.Opener; s != nil && e.Hits == 0 && e.dist(pos) <= s.Reach && f.mesh.clear(e.point, pos) {
 			e.Hits = 2
+			if wireStop(e.ID) > 1 && f.startWire(e) {
+				return
+			}
 			f.markOpeningCast(e, s.Name, s.Windup, s.Radius, p.openingTarget(e.point, pos))
 			return
 		}
@@ -2044,6 +2053,9 @@ func (f *fieldSession) stopCast(e *foeState) string {
 	var stopped string
 	if e.Remaining > 0 {
 		stopped = e.Cast
+		if wireStop(e.ID) > 0 && stopped == f.secondToll.shoals.Echo.Wire.Strike.Name {
+			f.groundWire()
+		}
 		if e.ID == mintSeizer {
 			f.rakeStopped(e)
 		}

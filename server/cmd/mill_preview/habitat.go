@@ -189,6 +189,12 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 		}
 	} else if p := f.currentPatrol(i); p.Opener != nil {
 		e.WindupCue = p.strikeCue(e.Cast, e.WindupCue)
+		if wireStop(e.ID) != 0 {
+			if clue := f.wireNotice(e, p); clue != "" {
+				e.PriorityWarning = true
+				return clue, 0, inside == 0, false
+			}
+		}
 		if f.eastWatch(e) {
 			s := f.secondToll.shoals.Lightship.Sights.Shield
 			if f.glassShield(e) {
