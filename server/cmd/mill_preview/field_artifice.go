@@ -232,6 +232,8 @@ func (f *fieldSession) describeStats(info *GearDetails, g fieldItem, counts map[
 	info.Attributes, info.AttributeHint = g.attributeInfo()
 	if g.Slot == "charm" {
 		info.CombatEffect = f.trinketDetail(g)
+	} else if g.ID == mintWeaponID {
+		info.CombatEffect = f.secondToll.mint.Order.Grip.effect(f.Marks[mintGrip])
 	}
 	if g.PackID != "" {
 		info.OwnerName = f.hero(g.PackID).Name

@@ -314,6 +314,7 @@ func (f *fieldSession) visitToll(site fieldSite) {
 		return
 	}
 	f.secondToll.mint.News.open = false
+	f.secondToll.mint.Order.Grip.review = ""
 	f.detourHost = site.ID
 	if strings.HasPrefix(site.ID, thrushPrefix) {
 		d := &f.secondToll.works.thrush

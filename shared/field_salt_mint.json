@@ -8,6 +8,14 @@
   "terms":"One weapon for the crew. Switch leaders to fit someone else.",
   "short":"Leave promised ore in the bag. The mill market sells iron.",
   "keep":"Keep my gear and gold",
+  "grip":{
+   "name":"A hollow grip","commission":180,"personal":90,
+   "lead":"Fit a hollow grip at the Twin sluice south of the pan.",
+   "terms":"Permanent, even after a recut. Works only while worn.",
+   "catch":"Catch · +%d%% mana on interrupt",
+   "slip":"Slip · +%d%% mana on escaping a marked ring",
+   "interrupt":5,"dodge":3
+  },
   "recut":{
    "name":"The second striking","level":20,"quality":3,"personal":80,"commission":225,"rank":2,
    "trades":["Blacksmithing","Enchanting"],"stones":["amber","crystal"],

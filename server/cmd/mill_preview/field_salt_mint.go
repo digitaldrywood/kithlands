@@ -515,6 +515,9 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 	if site.ID == d.Jobs[0].Steps[1].Site && f.done("salt_wages") {
 		return f.heirloomCard(site.ID, c, add, true)
 	}
+	if f.gripStation(site.ID) {
+		return f.gripCard(c, add)
+	}
 	if f.disputeCard(site.ID, c, add) {
 		return c
 	}
@@ -543,6 +546,8 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 			if f.mintOrderOpen() {
 				c.Clue += " " + fmt.Sprintf(d.Order.Lead, d.Order.Price, f.material(d.Order.Item).Name)
 				f.trackMintOrder(c, add)
+			} else if f.Marks[mintGrip] == 0 {
+				c.Clue += " " + d.Order.Grip.Lead
 			}
 		}
 		return c
@@ -589,6 +594,10 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 func (f *fieldSession) mintReply(site, verb string) {
 	f.detourHost = ""
 	d := &f.secondToll.mint
+	if strings.HasPrefix(verb, "grip:") && f.gripStation(site) {
+		f.gripReply(verb)
+		return
+	}
 	if strings.HasPrefix(verb, "restore:") && site == d.Jobs[0].Steps[1].Site && f.done("salt_wages") {
 		f.heirloomReply(verb, true)
 		return

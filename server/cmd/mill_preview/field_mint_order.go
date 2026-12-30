@@ -9,6 +9,7 @@ const mintOrdered = "mint:ordered"
 
 type mintOrder struct {
 	freightFitting
+	Grip                          mintGripDef
 	Recut                         mintRecutDef
 	Site, Item, Lead, Short, Keep string
 	Level                         int
@@ -18,6 +19,9 @@ func (f *fieldSession) checkMintOrder() error {
 	d := &f.secondToll.mint.Order
 	if d.Site != f.secondToll.mint.Jobs[4].Steps[1].Site || d.Level != 15 || f.material(d.Item).ID == "" || d.Short == "" || d.Keep == "" || strings.Count(d.Lead, "%d") != 1 || strings.Count(d.Lead, "%s") != 1 {
 		return fmt.Errorf("invalid Mint weapon order")
+	}
+	if !d.Grip.valid() {
+		return fmt.Errorf("invalid Mint grip")
 	}
 	if err := f.checkRecut(); err != nil {
 		return err
@@ -138,7 +142,7 @@ func (f *fieldSession) mintOrderReply(verb string) {
 		if f.Pinned == temperRoute {
 			f.Pinned = ""
 		}
-		f.Progress.Message = fmt.Sprintf("%s · −%dg · −1 %s · Equip in Bags", f.fitted(g).Name, d.Price, f.material(d.Item).Name)
+		f.Progress.Message = fmt.Sprintf("%s · −%dg · −1 %s · Equip in Bags · %s", f.fitted(g).Name, d.Price, f.material(d.Item).Name, d.Grip.Lead)
 		return
 	}
 }

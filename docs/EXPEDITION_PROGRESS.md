@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · A Hollow Grip · #346
+
+In the private trial, fit a permanent grip to a worn Mint weapon at Twin sluice. Preview the cost and confirm a choice between mana on interrupt or on dodging a marked ring. Earned solo and trio saves passed the purchase test. Interrupt, area and dodge tests passed. Browser proof is in docs/proofs/expedition-grip-SosxzcoW/grip.webp. This is an equipment choice within the same campaign, with no additional playtime credited. Deployment awaits a patrol clearance fix.
+
 ## December 29 · From the wreck to the lookout · #354
 
 Taking the second crossing in person lets the crew [identify the tow men’s bag and file the evidence at the ferry](proofs/expedition-tow-7pRlYBPv/tow.webp). The matched rescue through hiring took 232.8 then 179.9 simulated seconds solo and 184.5 then 134.8 with a trio. Wrong evidence, using the brake and old passages keep the usual search available. The [Net Loft tracker](proofs/expedition-tow-7pRlYBPv/loft.webp) now warns about the second patrol before contact. [One of four new runs wiped](proofs/expedition-tow-7pRlYBPv/fresh.csv) before the pilot followed the upper walkway and watched the hound. The same saved Mint departure and then a blank roster reached the Lightship ending. Fifteen integrated tests, including both inquiry routes, both rescue comparisons, five fallback cases and both defenses, passed.

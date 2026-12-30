@@ -693,6 +693,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	amount = f.attackImpact(e, actor, amount, kind)
 	if interrupt {
 		event.StoppedCast = f.stopCast(e)
+		if event.StoppedCast != "" {
+			f.triggerGrip(gripCatch, 1<<actor)
+		}
 	}
 	if e.ID == lightCaptain {
 		amount = f.helmDamage(e, amount)
@@ -1564,6 +1567,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 		}
 		f.triggerTrinkets(dodged, blocked)
+		f.triggerGrip(gripSlip, dodged)
 		if feeding {
 			f.finishRigFeed(e, p, feed, center, exposed)
 			return

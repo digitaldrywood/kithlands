@@ -10,6 +10,10 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 At full health, you can still [practice Cooking and First Aid](docs/proofs/expedition-practice-u0z4kzS6/practice.webp). Make the supply first. Return to Elin to feed Pip or Tess to dress her son’s arm. You can change your answer without spending anything. The last button shows what you will use.
 
+## Before you leave home
+
+At your last conversation, you can finish immediately or stay to investigate. [Fenn’s shipping labels](docs/proofs/expedition-manifest-Ylaqmmo7/manifest.webp) change what Bram sends with your daily purchase. [Rook’s footprints](docs/proofs/expedition-embers-fMJCkmkX/embers.webp) lead to a charm stone. [Sol’s rescue](docs/proofs/expedition-lastwatch-f2smhpIE/lastwatch.webp) supplies a later crafting job. [Vara’s choice](docs/proofs/expedition-ring-X5JnoLys/ring.webp) changes which move earns a bonus against Vesper.
+
 ## Restore a homeland heirloom
 
 Lead with the hero who owns the heirloom. Visit the [Customs balance or the Mint’s blanking wheel](docs/proofs/expedition-heirloom-W7x3wCIS/heirloom.webp) and compare Haste and Ward to your equipped gear. Customs work counts toward the level 15 price. The Mint cut is permanent. An item in your bags stays there until you equip it.
@@ -23,6 +27,10 @@ In Sootscar, compare the marks on the [two tally desks](docs/proofs/expedition-t
 After delivering the wicks, clear both sides of Rime and look for [brass lamps](docs/proofs/expedition-ridge-V6SRWrHS/ridge.webp). Stay near the lamp when you signal. Rescue both crews and Leth buys you three more seconds before the first flare at the dray. You can still finish the original hunts in all three districts.
 
 In Saltglass, take the family’s sale order to the Mint. What happened with the runner determines who can carry the paperwork. Find the matching stub to [contest the sale](docs/proofs/expedition-household-DX8AhW8Q/household.webp).
+
+## Fit a grip at the Mint
+
+After Back pay, equip the Mint weapon and lead with its wearer. Go to the Twin sluice south of the pan. [Check the effect and price](docs/proofs/expedition-grip-SosxzcoW/grip.webp) before you pay. The permanent grip restores mana on an interrupt or a dodge while you wear the weapon. It costs one uncommitted iron ore and 180 gold. Rank 2 Blacksmithing or Enchanting brings the cost down to 90 gold. A later recut keeps the grip.
 
 ## Try the two crew rescues
 

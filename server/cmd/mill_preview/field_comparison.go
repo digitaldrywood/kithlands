@@ -93,6 +93,14 @@ func (f *fieldSession) comparison(g fieldItem, kit *gearLoadout) *gearChange {
 			d.Gain = combineBenefits(d.Gain, to)
 		}
 	}
+	if g.ID != old.ID && (g.ID == mintWeaponID || old.ID == mintWeaponID) && f.Marks[mintGrip] != 0 {
+		effect := f.secondToll.mint.Order.Grip.effect(f.Marks[mintGrip])
+		if old.ID == mintWeaponID {
+			d.Loss = combineBenefits(d.Loss, effect)
+		} else {
+			d.Gain = combineBenefits(d.Gain, effect)
+		}
+	}
 	if kit != nil && kit.wearerArmor != nil && d.Armor != 0 {
 		d.Protection = protectionPreview(*kit.wearerArmor, d.Armor)
 	}

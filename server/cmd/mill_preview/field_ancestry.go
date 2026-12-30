@@ -78,6 +78,7 @@ func (f *fieldSession) useHeritage(s ancestralSkill) {
 		// First burst is immediate, then the same location burns once per second.
 		f.emberTick(0)
 	default:
+		interrupted := false
 		for i := range f.Foes {
 			e := &f.Foes[i]
 			if !f.heritageHits(s, center, e) {
@@ -96,6 +97,10 @@ func (f *fieldSession) useHeritage(s ancestralSkill) {
 				if length := delta.dist(point{}); length > 0 {
 					e.point = f.mesh.slide(e.point, delta.mul(2.8/length))
 				}
+			}
+			if !interrupted && event.StoppedCast != "" {
+				interrupted = true
+				f.triggerGrip(gripCatch, 1<<owner)
 			}
 			f.resolveStrike(e, owner, s.Strength+f.heroLevel(f.Lineup[owner]), event, false)
 		}
