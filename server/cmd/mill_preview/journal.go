@@ -552,6 +552,7 @@ func (f *fieldSession) journalAction(action string) bool {
 			}
 		}
 	}
+	f.endMillGuide()
 	if id != f.Pinned || f.HideObjective {
 		f.HideObjective = false
 		f.Pinned = id

@@ -276,6 +276,8 @@ static func tracked(info: Dictionary) -> Dictionary:
 		return {}
 	var route: String = info.get("guidance", "")
 	match route:
+		"@mill":
+			return info.mill_guide
 		"@frontier":
 			return info.frontier
 		"@work":

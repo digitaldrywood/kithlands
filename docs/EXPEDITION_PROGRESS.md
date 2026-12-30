@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Show the way home · #354
+
+The return wagon and Lightship boat now offer an optional guide. It leaves the journal pin in place, points to the next transport and prioritizes that interaction when a quest giver is close by. TestReturnSkiffDirections covered both departures with and without guidance, a reload at Customs, both walks to the skiff and guide removal in the Vale. Checked the [launch](proofs/expedition-home-zYRbomBM/1-launch.webp), [solo skiff](proofs/expedition-home-zYRbomBM/1-skiff.webp) and [Lightship trio](proofs/expedition-home-zYRbomBM/3-skiff.webp) in Chrome using staged return saves.
+
 ## December 30 · Pell’s two jobs · #354
 
 [Accept All at the Soot Cage](proofs/expedition-home-zYRbomBM/pell.webp) now tracks the slate job by default. The browser pilot followed it from the rail to the trolley and reloaded with the second objective intact. TestPellBatchPriority also confirmed that an explicit pin on Orr survives accepting both jobs and reloading.

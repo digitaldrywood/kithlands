@@ -114,44 +114,78 @@ func TestOrchardReturnSigns(t *testing.T) {
 }
 
 func TestReturnSkiffDirections(t *testing.T) {
-	dir := trialBandDir(t)
-	for _, light := range []bool{false, true} {
-		p := choirPilot(t, dir, light)
-		f := p.f
-		walk := func(offset point) {
-			p.input(fieldCommand{Go: true, point: f.anchor().add(offset)})
-			for n := 0; len(f.path) > 0 && n < 80; n++ {
-				p.turn("")
+	for _, guided := range []bool{false, true} {
+		dir := trialBandDir(t)
+		for _, light := range []bool{false, true} {
+			p := choirPilot(t, dir, light)
+			f := p.f
+			walk := func(offset point) {
+				p.input(fieldCommand{Go: true, point: f.anchor().add(offset)})
+				for n := 0; len(f.path) > 0 && n < 80; n++ {
+					p.turn("")
+				}
 			}
-		}
-		west := 3
-		if light {
-			west = 17
-			f.questItem("done:shoal_post", 1)
-			f.questItem("done:shoal_light", 1)
-			f.warpInFormation(f.place(lightReturn).point)
-			pierChoice(p.campaign, lightReturn, ":cross")
-		} else {
-			f.questItem("done:coal_roof", 1)
-			f.warpInFormation(f.place(coalHome).point)
-			pierChoice(p.campaign, coalHome, ":back")
-			walk(point{X: -7, Z: 7})
-			if len(p.v.Nearby) == 0 || p.v.Nearby[0].ID != "salt_back" {
-				t.Fatal("missed launch", f.anchor(), p.v.Nearby)
+			choice := func(normal string) string {
+				if guided {
+					return ":mill"
+				}
+				return normal
 			}
-			p.visit("salt_back")
-		}
-		if p.v.Message != fmt.Sprintf(f.secondToll.mint.News.Skiff, 8, west) {
-			t.Fatal("missed skiff toast", p.v.Message)
-		}
-		walk(point{Z: -8})
-		walk(point{X: -float64(west)})
-		if len(p.v.Nearby) == 0 || p.v.Nearby[0].ID != "sun_back" {
-			t.Fatal("missed skiff", f.anchor(), p.v.Nearby)
-		}
-		p.visit("sun_back")
-		if !f.near(f.place("roads")) {
-			t.Fatal("missed old mill", f.anchor())
+			if guided {
+				f.Pinned = "coal_cradle"
+			}
+			west := 3
+			if light {
+				west = 17
+				f.questItem("done:shoal_post", 1)
+				f.questItem("done:shoal_light", 1)
+				f.warpInFormation(f.place(lightReturn).point)
+				pierChoice(p.campaign, lightReturn, choice(":cross"))
+			} else {
+				f.questItem("done:coal_roof", 1)
+				f.warpInFormation(f.place(coalHome).point)
+				pierChoice(p.campaign, coalHome, choice(":back"))
+				if guided {
+					if p.v.MillGuide == nil || p.v.MillGuide.Action != "use:salt_back" || p.v.Guidance != "@mill" {
+						t.Fatal("no launch guide", p.v.Guidance)
+					}
+					saveFerra(p.campaign, "launch-home")
+					trialCheckpoint(p, dir)
+					f = p.f
+					p.tick("")
+					if p.v.MillGuide == nil || p.v.MillGuide.Action != "use:salt_back" {
+						t.Fatal("lost launch on reload")
+					}
+				}
+				walk(point{X: -7, Z: 7})
+				if len(p.v.Nearby) == 0 || p.v.Nearby[0].ID != "salt_back" {
+					t.Fatal("missed launch", f.anchor(), p.v.Nearby)
+				}
+				p.visit("salt_back")
+			}
+			if p.v.Message != fmt.Sprintf(f.secondToll.mint.News.Skiff, 8, west) {
+				t.Fatal("missed skiff toast", p.v.Message)
+			}
+			if guided {
+				if p.v.MillGuide == nil || p.v.MillGuide.Action != "use:sun_back" || p.v.Guidance != "@mill" {
+					t.Fatal("no skiff guide", p.v.Guidance)
+				}
+				saveFerra(p.campaign, "skiff-home")
+			} else if p.v.MillGuide != nil {
+				t.Fatal("unrequested guide")
+			}
+			walk(point{Z: -8})
+			walk(point{X: -float64(west)})
+			if len(p.v.Nearby) == 0 || p.v.Nearby[0].ID != "sun_back" {
+				t.Fatal("missed skiff", f.anchor(), p.v.Nearby)
+			}
+			if guided && f.Pinned != "coal_cradle" {
+				t.Fatal("lost prior pin", f.Pinned)
+			}
+			p.visit("sun_back")
+			if p.v.MillGuide != nil || f.Marks[millTrail] != 0 || !f.near(f.place("roads")) {
+				t.Fatal("missed old mill", f.anchor())
+			}
 		}
 	}
 }

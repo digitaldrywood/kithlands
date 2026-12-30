@@ -1265,6 +1265,9 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		if site.ID == shoalCoast {
 			c.Clue = d.Office[f.shoalIndex(shoalFirst)]
 		}
+		if site.ID == lightReturn && f.done("shoal_light") {
+			add("mill", f.secondToll.coal.MillGuide)
+		}
 		add("cross", label)
 		if site.ID == lightReturn {
 			f.dockPassageRides(add)
@@ -1396,8 +1399,14 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		f.quayReply(verb)
 		return
 	}
-	if verb == "cross" {
+	if verb == "cross" || verb == "mill" {
 		if dest, _ := f.shoalCrossing(site); dest != "" {
+			if verb == "mill" {
+				if site != lightReturn || !f.done("shoal_light") || !f.near(f.place(site)) || f.inBattle() {
+					return
+				}
+				f.startMillGuide(millSkiff)
+			}
 			f.warpInFormation(f.place(dest).point)
 			f.Progress.Message = f.place(dest).Name
 			if dest == shoalFerry {

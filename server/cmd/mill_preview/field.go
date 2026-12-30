@@ -2045,6 +2045,7 @@ func (f *fieldSession) frameInto(init bool, out *fieldOutput) fieldFrame {
 	f.shoalHandoff(&frame)
 	f.orchardHandoff(&frame)
 	f.preferTrackedSpeaker(&frame)
+	f.guideToMill(&frame)
 	return frame
 }
 

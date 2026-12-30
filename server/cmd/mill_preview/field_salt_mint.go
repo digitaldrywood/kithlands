@@ -440,6 +440,60 @@ func (f *fieldSession) showLanding(v *fieldFrame) {
 	}
 }
 
+const (
+	millTrail  = "travel:old_mill"
+	millLaunch = 1
+	millSkiff  = 2
+)
+
+func (f *fieldSession) startMillGuide(leg int) {
+	if f.Marks == nil {
+		f.Marks = map[string]int{}
+	}
+	f.Marks[millTrail] = leg
+	f.HideObjective = false
+	f.dirty = true
+}
+
+func (f *fieldSession) endMillGuide() {
+	if f.Marks[millTrail] != 0 {
+		delete(f.Marks, millTrail)
+		f.dirty = true
+	}
+}
+
+func (f *fieldSession) guideToMill(v *fieldFrame) {
+	var stop string
+	switch f.Marks[millTrail] {
+	case millLaunch:
+		stop = "salt_back"
+	case millSkiff:
+		stop = "sun_back"
+	default:
+		return
+	}
+	site := f.place(stop)
+	if site.ID == "" || f.anchor().dist(site.point) > 32 {
+		f.endMillGuide()
+		return
+	}
+	if v.HideObjective {
+		return
+	}
+	guide := &journalEntry{ID: millTrail, Name: f.secondToll.coal.MillTitle, Local: true}
+	guide.via(site)
+	guide.Objective = site.Name
+	v.MillGuide = guide
+	v.Guidance = "@mill"
+	for i, option := range v.Nearby {
+		if option.ID == stop {
+			copy(v.Nearby[1:i+1], v.Nearby[:i])
+			v.Nearby[0] = option
+			break
+		}
+	}
+}
+
 func (f *fieldSession) quayArrival() {
 	if !f.done("coal_roof") && !f.done("shoal_light") {
 		return

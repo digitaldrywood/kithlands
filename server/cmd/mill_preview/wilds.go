@@ -340,7 +340,13 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 		if mintLanding {
 			f.landAt(f.almanac.Places["reach"].Name)
 		}
+		if s.ID == "sun_back" && f.Marks[millTrail] != 0 {
+			f.endMillGuide()
+		}
 		if dest == "salt_out" {
+			if s.ID == "salt_back" && f.Marks[millTrail] == millLaunch {
+				f.startMillGuide(millSkiff)
+			}
 			f.quayArrival()
 		}
 		if s.ID == "roads" && f.showNoonFerry() {

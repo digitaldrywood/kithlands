@@ -604,6 +604,7 @@ type fieldFrame struct {
 	Focus          *focusReadout    `json:"focus,omitempty"`
 	fieldJournal
 	Guidance      string             `json:"guidance,omitempty"`
+	MillGuide     *journalEntry      `json:"mill_guide,omitempty"`
 	Customization []appearanceOption `json:"customization,omitempty"`
 	Headwear      []headwearOption   `json:"headwear,omitempty"`
 	Creating      bool               `json:"creating"`
