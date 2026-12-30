@@ -72,7 +72,7 @@ func (f *fieldSession) reedboatSpeed(speed float64) float64 {
 		return speed
 	}
 	b := &f.secondToll.basin.Boat
-	if f.Marks[towLoad] == 2 {
+	if f.Marks[towLoad] >= 2 {
 		speed *= f.secondToll.basin.Tow.Drag
 	}
 	d := f.direction
@@ -153,6 +153,9 @@ func (f *fieldSession) basinShoreLead(i int) string {
 		prefix = d.Boat.Sheltered[f.shoalIndex(basinFirst)] + " "
 	}
 	jobs, prefer := f.secondToll.wood.Jobs, woodRegister
+	if i == basinComb {
+		prefer = 21
+	}
 	if shore == 1 {
 		jobs, prefer = f.secondToll.shelf.Jobs, netBowls
 		if i == basinTow {

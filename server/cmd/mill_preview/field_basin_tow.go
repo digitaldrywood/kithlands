@@ -19,6 +19,7 @@ const (
 type towFamily struct{ Cargo, Name, Line, Ready string }
 
 type basinTowRule struct {
+	Lighter                                                                                  basinLighter
 	Households                                                                               []towFamily
 	Target                                                                                   int
 	Leak                                                                                     []float64
@@ -64,7 +65,7 @@ func (f *fieldSession) checkBasinTow() error {
 		}
 		at = next
 	}
-	return nil
+	return f.checkLighter()
 }
 
 func (f *fieldSession) towStepIndex() int {
@@ -104,6 +105,12 @@ func (f *fieldSession) towState() *basinTowView {
 		v.Hint = r.Home
 	case f.Marks[towLost] > 0:
 		v.Hint = r.Lost
+	case f.Marks[lighterMark]&lighterBoth != 0:
+		v.Hint = r.Lighter.Fight
+	case v.Load == 0 && f.Marks[lighterMark] == lighterHold && v.Delivered == 0:
+		v.Hint = r.Lighter.Rest
+	case v.Load == 0 && f.Marks[lighterMark] == lighterWon && v.Delivered == 0:
+		v.Hint = r.Lighter.Ready
 	case v.Load == 0:
 		v.Hint = r.Fresh
 	case v.Wet >= 80:
@@ -136,10 +143,31 @@ func (f *fieldSession) towCard(c *councilCard, site string, add func(string, str
 			add("moor", r.Moor)
 			return c
 		}
+		if f.Marks[lighterMark]&lighterBoth != 0 {
+			return nil
+		}
 		c.Clue = fmt.Sprintf(r.Count, v.Delivered, v.Target) + " " + r.Empty
+		if v.Delivered == 0 {
+			switch f.Marks[lighterMark] {
+			case lighterPlan:
+				f.lighterCard(c, add)
+				return c
+			case lighterHold:
+				c.Clue = r.Lighter.Rest
+				add("sling", r.Lighter.Second)
+			case lighterWon:
+				add("lash", r.Lighter.Load)
+				c.Clue = r.Lighter.Ready
+			default:
+				c.Clue = r.Lighter.Warn + " " + r.Empty
+			}
+		}
 		add("one", s.Choices[0])
 		if v.Remaining > 1 {
 			add("two", s.Choices[1])
+		}
+		if v.Delivered == 0 && f.Marks[lighterMark] == 0 {
+			add("flatboat", r.Lighter.Check)
 		}
 	case towDock:
 		if v.Load == 0 || f.Marks[towGate] < towDock-1 {
@@ -173,6 +201,21 @@ func (f *fieldSession) towReply(site, verb string) {
 	q := d.Jobs[basinTow].Quest
 	k := f.towScoop(site)
 	switch verb {
+	case "flatboat", "skiff":
+		if verb == "flatboat" {
+			f.Marks[lighterMark] = lighterPlan
+		} else {
+			delete(f.Marks, lighterMark)
+		}
+		f.detourHost = site
+		f.dirty = true
+		return
+	case "lash":
+		if f.Marks[lighterMark] != lighterWon || f.progress(q) > 0 {
+			return
+		}
+		f.clearTow()
+		f.Marks[towLoad] = d.Tow.Target
 	case "one", "two":
 		f.clearTow()
 		f.Marks[towLoad] = 1
@@ -190,7 +233,9 @@ func (f *fieldSession) towReply(site, verb string) {
 		f.clearTow()
 		f.warpInFormation(f.place(basinLaunch).point)
 	default:
-		return
+		if !f.boardLighter(verb) {
+			return
+		}
 	}
 	f.dirty = true
 	f.Progress.Message = f.towState().Hint
@@ -200,10 +245,13 @@ func (f *fieldSession) takeTowWater(a, next point) {
 	d := &f.secondToll.basin
 	r := &d.Tow
 	load := f.Marks[towLoad]
-	if load < 1 || load > len(r.Leak) || len(d.Basin.Ferry) < 3 {
+	if load < 1 || (load > len(r.Leak) && load != r.Target) || len(d.Basin.Ferry) < 3 {
 		return
 	}
-	rate := r.Leak[load-1]
+	rate := r.Lighter.Leak
+	if load != r.Target {
+		rate = r.Leak[load-1]
+	}
 	scrape := r.Scrape
 	if f.Marks[basinFirst] == 1 {
 		rate *= r.Lining
@@ -227,10 +275,13 @@ func (f *fieldSession) takeTowWater(a, next point) {
 	if load == 1 {
 		f.clearTow()
 	} else {
-		f.Marks[towLoad]--
+		f.Marks[towLoad] = load / 2
 		delete(f.Marks, towWet)
 	}
 	f.dirty = true
 	f.Marks[towLost] = 1
 	f.Progress.Message = r.Spill
+	if load == r.Target {
+		f.Progress.Message = r.Lighter.Split
+	}
 }

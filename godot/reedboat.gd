@@ -8,6 +8,7 @@ const CANE := ["976635", "b1874a", "997443", "c5a061"]
 
 var hull: MeshInstance3D
 var sled: MeshInstance3D
+var lighter: MeshInstance3D
 var freight := {}
 var dock := Vector3.ZERO
 var riders := {}
@@ -98,6 +99,12 @@ func _build_tow(land) -> void:
 		base.slab(Vector3(0., 0., side * .83), Vector3(1.91, .08, .16), OAK)
 	sled = Salt.add(land, base, dock)
 	sled.hide()
+	lighter = MeshInstance3D.new()
+	lighter.mesh = sled.mesh
+	lighter.material_override = sled.material_override
+	lighter.position = Vector3.FORWARD * 2.8
+	sled.add_child(lighter)
+	lighter.hide()
 	for family in [1, 2]:
 		var cargo := Carving.new("tow_load")
 		if family == 1:
@@ -115,11 +122,12 @@ func _build_tow(land) -> void:
 				cargo.beam(Vector3(0., .04, z), Vector3(0., .81, z), .033, CORD)
 		var mesh := cargo.finish()
 		freight[family] = []
-		for i in 2:
+		for i in 4:
 			var item := MeshInstance3D.new()
 			item.mesh = mesh
 			item.material_override = land.materials.Craft
-			sled.add_child(item)
+			var deck := sled if i < 2 else lighter
+			deck.add_child(item)
 			freight[family].append(item)
 
 
@@ -127,16 +135,18 @@ func _tow(state: Dictionary) -> void:
 	var tow: Dictionary = state.get("tow", {})
 	var count := int(tow.get("load", 0))
 	sled.visible = count > 0
+	lighter.visible = count > 2
 	if not sled.visible:
 		return
 	sled.rotation.y = hull.rotation.y
 	sled.position = hull.position - hull.basis.z * 3.6
 	sled.position.y = -.21 - .0017 * float(tow.wet)
 	for family in freight:
-		for i in 2:
+		for i in freight[family].size():
 			var item: MeshInstance3D = freight[family][i]
 			item.visible = family == int(tow.family) and i < count
-			item.position.x = (i - .5) * .94 if count == 2 else 0.
+			var paired := count >= 2 if i < 2 else count >= 4
+			item.position.x = (i % 2 - .5) * .94 if paired else 0.
 
 
 func follow(state: Dictionary, leader: Node3D, dt: float) -> void:

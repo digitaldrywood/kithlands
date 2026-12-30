@@ -340,6 +340,7 @@ func (f *fieldSession) fall() bool {
 	f.holdLaunch()
 	f.abandonCanvas()
 	f.abandonCrane()
+	f.abandonLighter()
 	f.holdPump()
 	if f.Marks[rimeSlack] > 0 {
 		f.dropLine()

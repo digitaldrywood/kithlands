@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Pole Reach crossing · #354
+
+[The flatboat](proofs/expedition-pole-reach-u6qVpkci/reach.webp) carries all four mats on two platforms. The trio kept 6% health fighting both guards together and 40% when they fed one guard first. The split fight took 164.0 simulated seconds against 262.3 by skiff. Solo took 184.0 with supper and 261.6 by skiff. Both choices paid the same. TestEarnedLighter passed seven routes, TestLighterRecovery covered retreat and wipe handling, and the browser showed the supper and loaded tow. TestBasinFrontier, TestBasinSieve, TestPoleReach, TestTernWatch, TestWickChoice, make validate-data and make balance-sim passed. This closes work already underway in the experimental upper band.
+
 ## December 30 · Provision cost in charter margins · #355
 
 Spring water has no resale value. TestCharterMargins now uses the vendor cost for inputs without a sale price and still requires every charter to clear the 5% margin. All seven failures observed so far in the older full suite passed together on the updated snapshot, along with TestCounterPremium, TestTernWatch and TestWickChoice. The full suite continues on the earlier revision.

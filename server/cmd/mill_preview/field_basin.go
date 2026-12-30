@@ -403,8 +403,8 @@ func (f *fieldSession) basinBook(book []questDef) []questDef {
 				}
 				q.ReadyLine += " " + q.Coda
 				q.Benefit = a.Offers[k].Line
-			} else if i == basinRelief {
-				if line := f.basinShoreLead(basinTow); line != "" {
+			} else if i == basinRelief || i == basinTow {
+				if line := f.basinShoreLead(i + 1); line != "" {
 					q.Coda = line
 					q.ReadyLine += " " + line
 				}

@@ -853,6 +853,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		f.takeCanvas(bit)
 		return
 	}
+	if f.lighterDrop(e.ID) {
+		return
+	}
 	if f.dropHelmGuard(e) {
 		return
 	}
@@ -2428,6 +2431,9 @@ func (f *fieldSession) fight(dt float64) {
 	}
 	if f.Marks[craneAttack] != 0 {
 		f.checkCraneLine()
+	}
+	if f.Marks[lighterMark]&lighterBoth != 0 {
+		f.checkLighterLine()
 	}
 	f.advanceHelmWatch()
 	if f.Marks[graftPack] != 0 {
