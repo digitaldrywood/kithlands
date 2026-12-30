@@ -85,8 +85,16 @@ func pilotChoirRoute(p *pilgrimage, dir string, valve int, boss bool, shift int,
 		}
 		if i == 0 {
 			mintGuide(p, q.ID, choirHoist, false)
+			cage := c.f.place(choirHoist).Name
+			if !strings.Contains(mintGuideEntry(c.t, c.v, q.ID).Objective, cage) {
+				c.fail("missing lift upstairs")
+			}
 			pierChoice(c, choirHoist, ":sink")
 			trialCheckpoint(p, dir)
+			task := mintGuideEntry(c.t, c.v, q.ID).Objective
+			if strings.Contains(strings.ToLower(task), "cage") || !strings.Contains(task, "lamp") {
+				c.fail("wrong directions downstairs: " + task)
+			}
 		}
 		for n := range j.Steps {
 			if i == 4 && n == 1 && c.f.Marks[cartPhase] == cartReady {

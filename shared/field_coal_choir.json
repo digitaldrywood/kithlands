@@ -378,7 +378,7 @@
     "readyLine":"You saw a steady flame? Good. If that draught holds we can spare some hands to fix the roof.",
     "returnNote":"Ride up and report to Beryl by Tuning House.","benefit":"Open the Choir’s lower platform and trace the lost supply."},
     "steps":[
-     {"site":"toll_pier_choir_lamp","task":"Take the cage by the threshold. Light Pell’s lamp by the bench below.","line":"The wick sputters once, then steadies in the still air.","choices":["Shield the flame"]},
+     {"site":"toll_pier_choir_lamp","task":"Light Pell’s lamp by the bench.","line":"The wick sputters once, then steadies in the still air.","choices":["Shield the flame"]},
      {"site":"toll_pier_choir_flame","task":"Test the lamp at the Kiln Mouth to the south.","line":"The flame bends away from you toward the fire. Its tip stays blue.","choices":["Order an evacuation","Record a steady draught"],"correct":1,"retry":"The flame is steady. Air still flows."}]},
   {"quest":{"id":"coal_draw","level":19,"name":"Oil for water","npc":"choir_pell","xp":670,"gold":14,"legacyGold":31,"icon":"ore",
     "description":"Pell • When the divider moved up top, one side of the kiln lost its feed. Fill the dry side first. Mind the vermin under the grates.",
