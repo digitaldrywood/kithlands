@@ -10,6 +10,9 @@ import (
 )
 
 func chapterReply(id string, card *councilCard) string {
+	if card != nil && len(card.Replies) > 1 && card.Replies[0].ID == "homecoming:"+id && card.Replies[len(card.Replies)-1].ID == "pupil:"+id+":begin" {
+		return "reply:" + card.Replies[0].ID
+	}
 	if card != nil && len(card.Replies) == 3 && card.Replies[0].ID == "homecoming:"+id && card.Replies[1].ID == "keeper:0" {
 		return "reply:" + card.Replies[0].ID
 	}

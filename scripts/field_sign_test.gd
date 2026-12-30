@@ -104,7 +104,20 @@ func _time_captions() -> void:
 	camera.free()
 
 
+func _rescue() -> void:
+	const Hosts := preload("res://quest_hosts.gd")
+	var site := {"id": "origin_alden_2", "kind": "story", "name": "Align the millstone pointers"}
+	var active := {"origin_alden_2": "active"}
+	assert(Hosts.cue(site, active).speaker == site.name)
+	var cue := Hosts.cue(site, active, {"beacon": site, "objective": "Find Nilo at the millstone"})
+	assert(cue.review == "Find Nilo at the millstone" and not cue.has("speaker"))
+	assert(Hosts.rescue_mark(site.id + "_guide") and not Hosts.rescue_mark(site.id))
+	var mesh := preload("res://expedition.gd")._rescue_mark()
+	assert(mesh.get_surface_count() == 1 and mesh.get_aabb().size.x >= 2.4)
+
+
 func _run() -> void:
+	_rescue()
 	if "--timing" in OS.get_cmdline_user_args():
 		_time_captions()
 	var camera := Camera3D.new()

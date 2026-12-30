@@ -339,6 +339,9 @@ func (f *fieldSession) storyNotes(d storyDef, step int) []storyNote {
 			}
 			notes[len(notes)-1].Text += " " + f.secondToll.nets.Assembly
 		}
+		if n := f.Marks[pupilKey(d.ID)] - pupilRescued; i == homecoming && n >= 0 && n <= 1 && d.Opening.Kit != nil {
+			notes[len(notes)-1].Text += " " + d.Opening.Kit.Pupil.Finish + " " + kitEffect(d.Opening.Kit, n) + " at the Tern cable and bell when you lead."
+		}
 		if i == councilVisit {
 			notes[councilVisit].Text = d.Chronicle.Speaker + " · " + d.Chronicle.Clue + "\n" + d.Chronicle.Question + "\n\n" + note.Text
 			for branch, choice := range d.Chronicle.Choices {
@@ -595,6 +598,7 @@ func (f *fieldSession) homecomingCard(d storyDef) *councilCard {
 	if manifest := d.Chronicle.Manifest; manifest != nil {
 		manifest.card(f, card)
 	}
+	f.pupilHome(d, card)
 	return card
 }
 

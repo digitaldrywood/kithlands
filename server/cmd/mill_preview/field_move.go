@@ -466,6 +466,10 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 			opt.Label = "Turn in contract"
 			return opt, true
 		}
+		if n := f.pupilStep(id); n != 0 && step == strconv.Itoa(pupilSite(n)) {
+			opt.Label = "Help " + f.story(id).Opening.Kit.Pupil.Name
+			return opt, true
+		}
 		if step == "-1" || step == "-2" {
 			return opt, true
 		}

@@ -20,12 +20,13 @@ type openingTool struct {
 }
 
 type openingKit struct {
+	Pupil       openingPupil
 	Name, Offer string
 	Tools       []openingTool
 }
 
 func (k *openingKit) valid() bool {
-	if k == nil || k.Name == "" || k.Offer == "" || len(k.Tools) != 2 {
+	if k == nil || k.Name == "" || k.Offer == "" || len(k.Tools) != 2 || !k.Pupil.valid() {
 		return false
 	}
 	for _, t := range k.Tools {
@@ -153,6 +154,16 @@ func (f *fieldSession) fitKit(c *councilCard, action string) {
 }
 
 func (f *fieldSession) preparedTool(id string) int {
+	if ternGuard(id) || id == bellWest || id == bellEast {
+		if f.Home == nil && f.Contract == nil && f.Visiting == "" && f.Leader >= 0 && f.Leader < f.Progress.Size {
+			hero := f.Lineup[f.Leader]
+			n := f.Marks[pupilKey(hero)]
+			if n >= pupilRescued && n <= pupilRescued+1 && f.completedOrigin(hero) {
+				return openingReadySlow + n - pupilRescued
+			}
+		}
+		return 0
+	}
 	if !strings.HasPrefix(id, "origin_") || f.Contract != nil || f.Visiting != "" {
 		return 0
 	}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Nine homecoming rescues · #346
+
+All 18 opening and tool pairs reached camp on the founder branch. Two Alden pilots continued through the bakery, Watch and Tern. The line extended Net rush from 2.20 to 2.85 seconds. The screen shrank its radius from 1.95 to 1.46 metres. [Alden browser run](proofs/expedition-pupil-i49itrA2/pupil.webp) revealed a stale worksite label and an invisible crossing. Verified the replacement pennants and ring, and ran field_sign_test.gd headless. Integrated campaign and visual coverage for the other origins remains separate.
+
 ## December 29 · Z03.62 · The names below · #346
 
 [Aster’s passenger rescue](proofs/expedition-names-QSfmxFCI/names.webp) follows the captain’s wedge. Soaking the covers stopped a second throw and cost supplies. The same active trio took 21 damage on the second guard with wet covers, 54 keeping the cargo and 245 without intervention. TestNamesBelow and five TestEarnedNames runs passed in the combined build, including equipping the cuffs and reloading. A wider legacy sight test reported a wipe before the rescue. Baseline comparison remains open. The [four fresh Mint journeys](proofs/expedition-mint-brake-kk55z_7q/journeys.csv) predate this rescue.

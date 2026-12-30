@@ -87,7 +87,7 @@ func (f *fieldSession) keeperReply(c *councilCard, action string) {
 		return
 	}
 	for i := range 2 {
-		if len(c.Replies) == 3 && c.Replies[i+1].ID == "keeper:"+strconv.Itoa(i) && action == "reply:"+c.Replies[i+1].ID {
+		if len(c.Replies) >= 3 && c.Replies[i+1].ID == "keeper:"+strconv.Itoa(i) && action == "reply:"+c.Replies[i+1].ID {
 			f.questItem(keeperVoice, i+1)
 			f.dirty = true
 			return

@@ -242,7 +242,9 @@ func (f *fieldSession) questHosts() map[string]string {
 		hosts[f.contractGoal().ID] = "ready"
 	}
 	if d := f.story(f.soloID()); d.ID != "" {
-		if f.kitStage(d) == openingSeek {
+		if n := f.pupilStep(d.ID); n != 0 {
+			hosts[d.stepID(pupilSite(n))] = "active"
+		} else if f.kitStage(d) == openingSeek {
 			hosts[d.stepID(-2)] = "active"
 		} else if f.fittingTool(d) {
 			hosts[d.stepID(0)] = "active"

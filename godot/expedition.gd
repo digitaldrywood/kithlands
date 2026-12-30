@@ -1699,11 +1699,31 @@ func _bee_petals() -> ArrayMesh:
 	return trail.finish()
 
 
+static func _rescue_mark() -> ArrayMesh:
+	var wood := preload("res://wild_carving.gd").new("rescue_mark")
+	for i in 32:
+		var a := i * TAU / 32.
+		var b := (i + 1) * TAU / 32.
+		var start := Vector3(cos(a), 0., sin(a))
+		var end := Vector3(cos(b), 0., sin(b))
+		wood.beam(start * 1.24 + Vector3.UP * .067, end * 1.24 + Vector3.UP * .067, .056, "ffc344" if i % 4 else "fff6ac")
+	for side in [-1., 1.]:
+		var at := Vector3(side * .17, .063, side * .18)
+		wood.slab(at, Vector3(.19, .04, .31), "fff1a1", -.14 * side)
+		wood.slab(at + Vector3(-side * .04, 0., .242), Vector3(.16, .04, .12), "ffbd46", -.14 * side)
+		var peg := Vector3(side * 1.24, 0., 0.)
+		wood.beam(peg, peg + Vector3.UP * .89, .056, "653519")
+		wood.beam(peg + Vector3.UP * .48, peg + Vector3.UP * .74, .074, "f4b635")
+		wood.slab(peg + Vector3(side * .16, .77, 0.), Vector3(.33, .21, .035), "fff5b0", .45)
+	return wood.finish()
+
+
 func _show_crossing_boards() -> void:
 	var beacon: Dictionary = hud.tracked.get("beacon", {})
 	var quiet: bool = beacon.get("id", "") == "shoal_quiet_boards"
 	var petals: bool = beacon.get("id", "") == "rowan_bee"
-	if not quiet and not petals and beacon.get("id") != "noon_boards":
+	var rescue := QuestHosts.rescue_mark(beacon.get("id", ""))
+	if not quiet and not petals and not rescue and beacon.get("id") != "noon_boards":
 		if crossing_boards:
 			crossing_boards.hide()
 		return
@@ -1712,10 +1732,10 @@ func _show_crossing_boards() -> void:
 		crossing_boards.material_override = region.materials.Craft
 		crossing_boards.visibility_range_end = 38.
 		add_child(crossing_boards)
-	if petals:
+	if petals or rescue:
 		if crossing_boards.name != beacon.id:
 			crossing_boards.name = beacon.id
-			crossing_boards.mesh = _bee_petals()
+			crossing_boards.mesh = _rescue_mark() if rescue else _bee_petals()
 			crossing_boards.rotation.y = 0.
 			crossing_boards.scale = Vector3.ONE
 	elif crossing_boards.name != beacon.id:
@@ -2028,10 +2048,16 @@ func receive(data: Dictionary) -> void:
 		if head.has_area():
 			areas.append(head)
 	hud.objective_pointer = Rect2()
+	var story: Dictionary = data.get("story", {})
+	var guide_id: String = story.get("beacon", {}).get("id", "")
+	var rescue_site := guide_id.trim_suffix("_guide") if QuestHosts.rescue_mark(guide_id) else ""
 	for id in markers:
 		var marker = markers[id]
 		var site: Dictionary = sites[id]
-		var cue := errand if id == errand.get("host") else QuestHosts.cue(site, data.get("quest_hosts"))
+		if id == rescue_site:
+			marker.hide()
+			continue
+		var cue := errand if id == errand.get("host") else QuestHosts.cue(site, data.get("quest_hosts"), story)
 		if data.get("nine") and cue.has("review") and data.story.get("action") == "use:" + id:
 			cue.review = data.story.objective if int(data.nine.rescued) == 9 else ""
 			for option in data.nearby if data.get("nearby") else []:

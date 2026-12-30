@@ -268,6 +268,9 @@ func (f *fieldSession) conversation() *councilCard {
 		return c
 	}
 	d := f.story(f.soloID())
+	if c := f.pupilCard(d); c != nil {
+		return c
+	}
 	if c := f.kitCard(d); c != nil {
 		return c
 	}
@@ -443,6 +446,10 @@ func (f *fieldSession) reply(action string) {
 	}
 	if action == "reply:unpledged:"+c.HeroID && len(c.Replies) == 2 && action == "reply:"+c.Replies[1].ID {
 		f.finishChapter(f.story(c.HeroID), fieldwork, false)
+		return
+	}
+	if strings.HasPrefix(action, "reply:pupil:") {
+		f.pupilReply(c, action)
 		return
 	}
 	if strings.HasPrefix(c.Dismiss, "fitkit:") {

@@ -500,6 +500,9 @@ func (f *fieldSession) chapterFrame(d storyDef, step int, frame *fieldFrame) {
 	if step == homecoming && d.Chronicle.Watch != nil {
 		d.Chronicle.Watch.story(f, d, &frame.Story)
 	}
+	if step == homecoming {
+		f.pupilStory(d, &frame.Story)
+	}
 	f.kitStory(d, step, &frame.Story)
 	frame.Story.Notes = f.journalNotes(d, step)
 }
@@ -640,6 +643,10 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 	if i < 0 || i >= len(d.Steps) {
 		return
 	}
+	if !kill && f.pupilStep(d.ID) != 0 && id == d.stepID(pupilSite(f.pupilStep(d.ID))) {
+		f.openStoryChoice(id)
+		return
+	}
 	if !kill && id == d.stepID(0) && (f.canRecap(d) || f.fittingTool(d)) {
 		f.openStoryChoice(id)
 		return
@@ -732,6 +739,10 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 		f.FirstSteps = false
 	}
 	pays := i+1 == len(d.Steps) && f.earnsOriginReward(d.ID)
+	if i == homecoming && f.pupilStep(d.ID) != 0 {
+		delete(f.Marks, pupilKey(d.ID))
+		delete(f.Marks, "pupil_retry:"+d.ID)
+	}
 	f.Chapters[d.ID] = i + 1
 	f.resumeStoryPatrol(d)
 	f.dirty = true

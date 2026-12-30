@@ -1227,6 +1227,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.approachTarget()
 		beforeTow := f.anchor()
 		f.move(h)
+		if f.Home != nil {
+			f.advancePupil()
+		}
 		if f.Home != nil && f.Marks[nineCargo] > 0 {
 			f.advanceNine(beforeTow, h)
 		}

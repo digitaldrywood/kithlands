@@ -10,6 +10,10 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 Press **2** on the first quest offer to [choose a tool](docs/proofs/expedition-kit-yvbgIYm9/kit.webp). If you already accepted, ask the quest giver about preparing. In Alden, Ivo lends you a bell line for an extra 0.65 seconds to dodge or a reed screen to shrink the danger radius by a quarter. Bring it back to Elin and fit it before the first two fights. You can also go straight to the fight.
 
+## Bring an apprentice home
+
+If you fitted a tool, look for the [rescue choice](docs/proofs/expedition-pupil-i49itrA2/pupil.webp) when you turn in the first story. Teach the apprentice how to use the tool, then walk through the marked crossings in order. A wrong signal sends them back to cover. Bring them home to keep the tool’s benefit for the Tern patrols.
+
 ## Put your first crafts to use
 
 At full health, you can still [practice Cooking and First Aid](docs/proofs/expedition-practice-u0z4kzS6/practice.webp). Make the supply first. Return to Elin to feed Pip or Tess to dress her son’s arm. You can change your answer without spending anything. The last button shows what you will use.

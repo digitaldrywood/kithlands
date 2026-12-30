@@ -34,10 +34,16 @@ func stamp(status: String, px: float, touch: bool, tracked: bool) -> void:
 	show()
 
 
-static func cue(site: Dictionary, hosts: Variant) -> Dictionary:
+static func rescue_mark(id: String) -> bool:
+	return id.begins_with("origin_") and id.ends_with("_2_guide")
+
+
+static func cue(site: Dictionary, hosts: Variant, story := {}) -> Dictionary:
 	if not hosts or not hosts.has(site.id):
 		return {}
 	var status: String = hosts[site.id]
+	if status == "active" and site.get("kind") == "story" and story.get("beacon", {}).get("id") == site.id and story.get("objective"):
+		return {"status": "approach", "review": story.objective, "local": true}
 	if status == "ready" and site.get("kind") == "story" and site.get("prop") == "treasure":
 		return {"status": status, "review": site.name, "local": true}
 	if status in ["approach", "pledge"]:

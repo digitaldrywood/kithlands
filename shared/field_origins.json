@@ -8,7 +8,8 @@
       "7": {"name": "Bell wash", "warning": "Leave the spray to stun Siltbell.", "windup": 2.1, "radius": 2.3, "reach": 4.7, "travel": 0, "recovery": 1.5}
     },
     "opening": {
-      "kit": {"name":"River knots","offer":"We tie one knot for warning, one for shelter. Take this line back to Elin. She’ll hold the far end.","tools":[{"name":"Bell line","clue":"Keep the brass tongue clear of the water. A dry bell rings as soon as the rope moves.","actions":["Hang above water","Sink under the wheel"],"correct":0},{"name":"Reed screen","clue":"Put the broad end of the screen against the current. Water will press the reeds together.","actions":["Narrow end upstream","Broad end upstream"],"correct":1}]},
+      "kit": {"pupil":{"name":"Nilo","crossing":3.5,"leads":["Stop the wheel","Pull Nilo clear"],"site":"the millstone","call":"Nilo crawled behind the wheel for my lost key. Now the stones are turning. I taught you river knots. Teach him to cross between strokes.","crisis":"The teeth go quiet just before the next tooth falls. Can I hear it coming or do I duck behind the reeds?","signals":["Ring before it falls","Cover the gap"],"first":0,"exit":"The line has a loose end. I can tie the knot. Hold the other end for me?","finish":"Nilo put my key back on its nail. He tied you a second line for the winter boat."},
+        "name":"River knots","offer":"We tie one knot for warning, one for shelter. Take this line back to Elin. She’ll hold the far end.","tools":[{"name":"Bell line","clue":"Keep the brass tongue clear of the water. A dry bell rings as soon as the rope moves.","actions":["Hang above water","Sink under the wheel"],"correct":0},{"name":"Reed screen","clue":"Put the broad end of the screen against the current. Water will press the reeds together.","actions":["Narrow end upstream","Broad end upstream"],"correct":1}]},
       "speaker": "Warden Elin",
       "landmark": "the warden with a lantern",
       "request": "Hear that scraping? A bat’s tangled in the sluice rope. If the wheel catches now, it’ll tear the axle out. Drive the bat off, then help me reset the stone.",
@@ -42,7 +43,8 @@
   {
     "id": "rook",
     "opening": {
-      "kit": {"name":"Ember work","offer":"A coal will tell you when it’s about to spit. You can make it sing a little sooner, or catch the spray. Which do you want?","tools":[{"name":"Whistling cap","clue":"Steam needs a way out. Leave the hole in the jar lid open for the whistle.","actions":["Seal the hole","Clear the hole"],"correct":1},{"name":"Ash collar","clue":"Seat the collar down inside the red lip. Outside, it will slide right off.","actions":["Fit inside the rim","Fit around the jar"],"correct":0}]},
+      "kit": {"pupil":{"name":"Hegg","crossing":3.5,"leads":["Block the vent","Lift Hegg through"],"site":"the ash bloom","call":"Hegg went down for a nursery coal and the vents flared up. Bring the fitting you made here. He’s too far in for me to reach him.","crisis":"The stone turns pink a breath before it spits. Which part of the jar do I need?","signals":["Catch it in the collar","Listen for steam"],"first":1,"exit":"I brought the coal out. Let me try fitting your jar before I carry it any farther.","finish":"Hegg spent the evening by the nursery fire making a second fitting for your crossing."},
+        "name":"Ember work","offer":"A coal will tell you when it’s about to spit. You can make it sing a little sooner, or catch the spray. Which do you want?","tools":[{"name":"Whistling cap","clue":"Steam needs a way out. Leave the hole in the jar lid open for the whistle.","actions":["Seal the hole","Clear the hole"],"correct":1},{"name":"Ash collar","clue":"Seat the collar down inside the red lip. Outside, it will slide right off.","actions":["Fit inside the rim","Fit around the jar"],"correct":0}]},
       "speaker": "Ember jar",
       "clearance": {"w": 1.64, "d": 1.64},
       "landmark": "the red jar with a glowing rim",
@@ -90,7 +92,8 @@
       "7": {"name": "Well dive", "warning": "Sidestep the dive to stun the Echo.", "windup": 2.15, "radius": 1.8, "reach": 4.5, "travel": 0.7, "recovery": 1.45}
     },
     "opening": {
-      "kit": {"name":"Rain craft","offer":"See the drops on those leaves? Even a bat’s wing sets them shaking. Bring one of these back to the pink flowers.","tools":[{"name":"Dew chime","clue":"The stem hardly moves. Hang the chime at the tip where the leaf trembles.","actions":["Hang at leaf tip","Tie to stem"],"correct":0},{"name":"Petal fan","clue":"The veined sides catch the spray. Face those sides out.","actions":["Smooth sides out","Veins out"],"correct":1}]},
+      "kit": {"pupil":{"name":"Meli","crossing":5.65,"leads":["Close the valve","Cross with Meli"],"site":"the pump","call":"Meli can mend this pump blindfolded. Today a split pipe trapped her behind it. Take what you learned from the garden and get her across.","crisis":"The leaves shake just before the spray cuts across the path. Which way do we cross?","signals":["Listen to the chime","Raise the petals"],"first":0,"exit":"The first plant I ever grew is here. Can you show me where to fix your tool so I can tend it again?","finish":"Meli has the pump working. She grew you a second tool and packed it in damp moss for the winter boat."},
+        "name":"Rain craft","offer":"See the drops on those leaves? Even a bat’s wing sets them shaking. Bring one of these back to the pink flowers.","tools":[{"name":"Dew chime","clue":"The stem hardly moves. Hang the chime at the tip where the leaf trembles.","actions":["Hang at leaf tip","Tie to stem"],"correct":0},{"name":"Petal fan","clue":"The veined sides catch the spray. Face those sides out.","actions":["Smooth sides out","Veins out"],"correct":1}]},
       "speaker": "Speckled petals",
       "clearance": {"w": 1.28, "d": 1.28},
       "landmark": "the pink flowers in a pot",
@@ -131,7 +134,8 @@
       "7": {"name": "Rail charge", "warning": "Dodge the charge to stun the Howler.", "windup": 2.05, "radius": 2.25, "reach": 5.5, "travel": 0.6, "landing": 1.55, "recovery": 1.4}
     },
     "opening": {
-      "kit": {"name":"Stone sounding","offer":"We listen through the floor long before we see a rock fall. My father made both these tools for the night shift.","tools":[{"name":"Echo peg","clue":"The pale spikes carry sound. Tap the peg into a vein of crystal, away from the soft clay.","actions":["Drive into clay","Drive into crystal"],"correct":1},{"name":"Shale guard","clue":"Stack each plate over the one below it, like slates on a roof. A gap lets the grit through.","actions":["Overlap the plates","Leave narrow gaps"],"correct":0}]},
+      "kit": {"pupil":{"name":"Ulf","crossing":3.5,"leads":["Release the chain","Help Ulf over"],"site":"the trolley","call":"Ulf lost a boot in the chain. I have his boot. He’s still on the wrong side of a rockfall. He needs someone who can read the stone.","crisis":"I feel the rails shiver before the roof sheds another layer. How did you get past?","signals":["Overlap the shale","Tap for an echo"],"first":1,"exit":"My good boot has a hole in it too. Can we fix your gear here before we try the long walk?","finish":"Ulf’s back at the bench in two new boots. He knocked up a spare for your journey before he went off shift."},
+        "name":"Stone sounding","offer":"We listen through the floor long before we see a rock fall. My father made both these tools for the night shift.","tools":[{"name":"Echo peg","clue":"The pale spikes carry sound. Tap the peg into a vein of crystal, away from the soft clay.","actions":["Drive into clay","Drive into crystal"],"correct":1},{"name":"Shale guard","clue":"Stack each plate over the one below it, like slates on a roof. A gap lets the grit through.","actions":["Overlap the plates","Leave narrow gaps"],"correct":0}]},
       "speaker": "Rock face",
       "clearance": {"w": 1.74, "d": 1.74},
       "landmark": "the pale crystal spikes",
@@ -172,7 +176,8 @@
       "7": {"name": "Briar ambush", "warning": "Sidestep the leap to stun the Runner.", "windup": 1.85, "radius": 1.85, "reach": 5.5, "travel": 0.45, "landing": 1.55, "recovery": 1.25}
     },
     "opening": {
-      "kit": {"name":"Roost craft","offer":"A bird on the nest feels the wind change with its tail. You’ll have to borrow a feather. Pick a long one or a handful of down.","tools":[{"name":"Wind quill","clue":"Stand the quill upright on the old nest. The vane must turn freely.","actions":["Lash it flat","Set it upright"],"correct":1},{"name":"Down mantle","clue":"Tuck the down under the outer feathers. Loose fluff won’t stop a stone.","actions":["Tuck down inside","Spread down on top"],"correct":0}]},
+      "kit": {"pupil":{"name":"Serri","crossing":3.5,"leads":["Break the wind","Lead Serri down"],"site":"the down beds","call":"Serri is on her first flight. A gust drove her down into the bracken. Don’t ask her to fly back. Show her how to cross on foot.","crisis":"The tips of the ferns turn silver before the gust hits. What should I do with the feathers?","signals":["Watch the quill","Fold the down close"],"first":0,"exit":"I can hear my mother up there. Let me fit this myself before she sees me.","finish":"Serri walked in on her own two feet. She left you the first good feather she ever shed, fitted just like yours."},
+        "name":"Roost craft","offer":"A bird on the nest feels the wind change with its tail. You’ll have to borrow a feather. Pick a long one or a handful of down.","tools":[{"name":"Wind quill","clue":"Stand the quill upright on the old nest. The vane must turn freely.","actions":["Lash it flat","Set it upright"],"correct":1},{"name":"Down mantle","clue":"Tuck the down under the outer feathers. Loose fluff won’t stop a stone.","actions":["Tuck down inside","Spread down on top"],"correct":0}]},
       "speaker": "Flattened bracken",
       "landmark": "the fallen nest by the tracks",
       "request": "A kestrel feather clings to a boot print beside the empty nest. A wolf has picked up the same trail. Get past it before it finds the eggs.",
@@ -206,7 +211,8 @@
   {
     "id": "fenn",
     "opening": {
-      "kit": {"name":"Tideglass","offer":"The glass on that table came out of my furnace. A bubble will show you a ripple. A thin film of oil will break one.","tools":[{"name":"Tide vial","clue":"Fill the vial halfway. You need an air bubble to mark the first ripple.","actions":["Fill halfway","Fill to the rim"],"correct":0},{"name":"Oil film","clue":"Oil floats. Let it settle on the surface and it’ll spread into a shield.","actions":["Shake the vial","Let it settle"],"correct":1}]},
+      "kit": {"pupil":{"name":"Ollo","crossing":3.5,"leads":["Cut the cable","Free Ollo"],"site":"the chalk reef","call":"Ollo dropped a cutter and dived after it. The current pinned him to the reef. He knows glass. You know how it behaves out there.","crisis":"The surge drags chalk across my eyes. How can I see the next one coming or turn it aside?","signals":["Float a film of oil","Read the bubbles"],"first":1,"exit":"You got me through. I have one sound vial left. Show me how to fill it.","finish":"Ollo says you’ll need another at the winter boat. He blew this one himself."},
+        "name":"Tideglass","offer":"The glass on that table came out of my furnace. A bubble will show you a ripple. A thin film of oil will break one.","tools":[{"name":"Tide vial","clue":"Fill the vial halfway. You need an air bubble to mark the first ripple.","actions":["Fill halfway","Fill to the rim"],"correct":0},{"name":"Oil film","clue":"Oil floats. Let it settle on the surface and it’ll spread into a shield.","actions":["Shake the vial","Let it settle"],"correct":1}]},
       "speaker": "Discarded vials",
       "clearance": {"w": 2.16, "d": 1.76},
       "landmark": "the blue-stained table",
@@ -254,7 +260,8 @@
       "7": {"name": "Falling seals", "warning": "Leave the circle to stun the Witness.", "windup": 2.2, "radius": 2.45, "reach": 5.8, "travel": 0, "recovery": 1.25}
     },
     "opening": {
-      "kit": {"name":"Rime seals","offer":"Our courier seals used to warn of hounds on the ice. Take one to the informant. Turn it over before you press it.","tools":[{"name":"Frost seal","clue":"The bell mark needs light. Press the unmarked face into the wax.","actions":["Press bell into wax","Leave bell visible"],"correct":1},{"name":"Snow veil","clue":"Hold the seal beside the lantern. The veil takes shape in the shadow.","actions":["Use the shaded side","Face the flame"],"correct":0}]},
+      "kit": {"pupil":{"name":"Eris","crossing":3.5,"leads":["Test the ice","Wave Eris across"],"site":"the ledger","call":"Eris carried the ledger into the light to check a signature. Now the ice is breaking up between us. Take your seal and walk her out.","crisis":"The cracks creep out from the bright ice. How should I carry the seal?","signals":["Listen for its bell","Cover with the veil"],"first":0,"exit":"The message stayed dry. I want to fix a seal like yours to the next one.","finish":"Eris sent a second seal for you, wrapped in a page from the ledger. I’ll pretend I didn’t see that."},
+        "name":"Rime seals","offer":"Our courier seals used to warn of hounds on the ice. Take one to the informant. Turn it over before you press it.","tools":[{"name":"Frost seal","clue":"The bell mark needs light. Press the unmarked face into the wax.","actions":["Press bell into wax","Leave bell visible"],"correct":1},{"name":"Snow veil","clue":"Hold the seal beside the lantern. The veil takes shape in the shadow.","actions":["Use the shaded side","Face the flame"],"correct":0}]},
       "speaker": "Court informant",
       "landmark": "the figure with a lantern",
       "request": "I saw them write your sister’s name in the ledger. The lookout keeps it under the broken clock. I can hold the door, but you’ll have to get past him.",
@@ -294,7 +301,8 @@
       "7": {"name": "Silent swoop", "warning": "Dodge the swoop to stun Hushwing.", "windup": 1.95, "radius": 2.05, "reach": 4.5, "travel": 0.62, "recovery": 1.45}
     },
     "opening": {
-      "kit": {"name":"Reed binding","offer":"We grow a boat’s ribs to take a blow and leave one reed free to sing. I’ve a few lengths left from the last hull.","tools":[{"name":"Singing reed","clue":"Cut above the joint so the pipe is hollow all the way through.","actions":["Cut above joint","Keep joint closed"],"correct":0},{"name":"Root basket","clue":"Weave the green roots between the pipes. The dry ones snap when you bend them.","actions":["Use dry roots","Use green roots"],"correct":1}]},
+      "kit": {"pupil":{"name":"Brier","crossing":3.5,"leads":["Loosen the roots","Guide Brier out"],"site":"the loom","call":"Brier has put down roots beside the loom. The flood is tugging at them. You know how to bend the reeds without breaking them. Go show her.","crisis":"I can lift my feet between waves. How will you help me across?","signals":["Brace the basket","Sound the reed"],"first":1,"exit":"I lost a few roots on the way. Hold the pipes for me while I fasten your tool.","finish":"Brier’s new roots are already winding round the loom. She wove you a spare fitting for the winter boat."},
+        "name":"Reed binding","offer":"We grow a boat’s ribs to take a blow and leave one reed free to sing. I’ve a few lengths left from the last hull.","tools":[{"name":"Singing reed","clue":"Cut above the joint so the pipe is hollow all the way through.","actions":["Cut above joint","Keep joint closed"],"correct":0},{"name":"Root basket","clue":"Weave the green roots between the pipes. The dry ones snap when you bend them.","actions":["Use dry roots","Use green roots"],"correct":1}]},
       "speaker": "Reed shrine",
       "clearance": {"w": 1.82, "d": 1.82},
       "landmark": "the green reed pipes",
@@ -335,7 +343,8 @@
       "7": {"name": "Lantern volley", "release": "lantern", "warning": "Step out of the circle to stun the Wick Thief.", "windup": 1.95, "radius": 2.15, "reach": 5.8, "travel": 0, "recovery": 1.4}
     },
     "opening": {
-      "kit": {"name":"Bell vows","offer":"Before we learned to write an oath we cast it into bronze. A strip of that old bell metal still fits the binding of your book.","tools":[{"name":"Oath chime","clue":"Lift one edge of the bronze clear of the page. A flat strip makes no sound.","actions":["Press it flat","Raise one edge"],"correct":1},{"name":"Bronze shield","clue":"The two strips meet over the spine. Lock their hooks together so the cover holds.","actions":["Link the hooks","Turn hooks apart"],"correct":0}]},
+      "kit": {"pupil":{"name":"Dun","crossing":3.5,"leads":["Catch the bell","Shield Dun"],"site":"the plinth","call":"Dun kept the votives lit through the storm. A loose bell is swinging across the way back. Show him how to use the binding you made.","crisis":"Each time the bronze taps the wall I have a moment to move. What can you do from there?","signals":["Chime before it swings","Brace the shield"],"first":0,"exit":"I almost let the last flame go out. I think I can save the binding too, if you show me how.","finish":"Dun has signed his own name beneath the lamp oath. He pressed you a second binding for the winter boat."},
+        "name":"Bell vows","offer":"Before we learned to write an oath we cast it into bronze. A strip of that old bell metal still fits the binding of your book.","tools":[{"name":"Oath chime","clue":"Lift one edge of the bronze clear of the page. A flat strip makes no sound.","actions":["Press it flat","Raise one edge"],"correct":1},{"name":"Bronze shield","clue":"The two strips meet over the spine. Lock their hooks together so the cover holds.","actions":["Link the hooks","Turn hooks apart"],"correct":0}]},
       "speaker": "Broken oath",
       "clearance": {"w": 2.16, "d": 1.76},
       "landmark": "the open book on the table",
