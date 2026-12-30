@@ -31,9 +31,22 @@ func init() {
 }
 
 func openTrialRoster(path string) (*os.File, error) {
-	file, err := os.Open(filepath.Join(filepath.Dir(path), "fresh20-v1"))
+	marker := "fresh20-v1"
+	if filepath.Base(path) == "trial.json" {
+		marker = "reserve.json"
+	}
+	lockPath := filepath.Join(filepath.Dir(path), marker)
+	info, err := os.Lstat(lockPath)
+	if err != nil || !info.Mode().IsRegular() {
+		return nil, errors.New("missing or unsafe trial roster marker")
+	}
+	file, err := os.Open(lockPath)
 	if err != nil {
 		return nil, err
+	}
+	if opened, err := file.Stat(); err != nil || !os.SameFile(info, opened) {
+		_ = file.Close()
+		return nil, errors.New("trial roster marker changed")
 	}
 	if err := syscall.Flock(int(file.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
 		_ = file.Close()
@@ -61,6 +74,13 @@ func disposableMacRoot(t *testing.T) string {
 	return root
 }
 
+func macTrialPath(root, run string) (string, error) {
+	if strings.HasPrefix(filepath.Base(run), "trial20-") {
+		return trialPreviewPath(root, run, "")
+	}
+	return trialPreviewPath(root, "", run)
+}
+
 func TestPlayTrial20Mac(t *testing.T) {
 	run := os.Getenv("KITHLANDS_TRIAL_MAC")
 	if run == "" {
@@ -83,7 +103,7 @@ func TestPlayTrial20Mac(t *testing.T) {
 		t.Fatalf("cannot start the private level 20 server: %v", err)
 	}
 	defer listener.Close()
-	path, err := trialPreviewPath(root, "", run)
+	path, err := macTrialPath(root, run)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -92,6 +112,9 @@ func TestPlayTrial20Mac(t *testing.T) {
 		t.Logf("Resume with ./scripts/trial20-mac.command %q", filepath.Dir(path))
 	}
 	g, rules := trialGame20(t), trialBandDir(t)
+	if filepath.Base(path) == "trial.json" {
+		convertedTrialReport(t, g, rules, path)
+	}
 	h, err := g.fieldHandler(rules, path)
 	if err != nil {
 		t.Fatal(err)
@@ -191,5 +214,39 @@ func TestMacTrialExclusion(t *testing.T) {
 				t.Fatalf("POST %s %q returned %d", route, header, w.Code)
 			}
 		}
+	}
+}
+
+func TestMacConvertedRosterLock(t *testing.T) {
+	root := disposableMacRoot(t)
+	dir := filepath.Join(root, "trial20-copy")
+	if err := os.Mkdir(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	path, err := macTrialPath(root, dir)
+	if err != nil || path != filepath.Join(dir, "trial.json") {
+		t.Fatal(path, err)
+	}
+	ledger := filepath.Join(dir, "reserve.json")
+	if err := os.WriteFile(ledger, []byte("immutable"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Run("browser", func(t *testing.T) {
+		browser, err := trialPreviewPath(root, dir, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		lockTrialRoster(t, browser)
+		if duplicate, err := openTrialRoster(path); err == nil {
+			duplicate.Close()
+			t.Fatal("two hosts opened converted company")
+		}
+	})
+	lockTrialRoster(t, path)
+	if data, err := os.ReadFile(ledger); err != nil || string(data) != "immutable" {
+		t.Fatal("reserve changed", err)
+	}
+	if _, err := macTrialPath(root, filepath.Join(dir, "trial.json")); err == nil {
+		t.Fatal("accepted individual file")
 	}
 }

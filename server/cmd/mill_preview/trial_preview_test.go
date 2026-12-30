@@ -151,12 +151,12 @@ func TestPlayTrial20(t *testing.T) {
 	}
 	g := trialGame20(t)
 	rules := trialBandDir(t)
+	if lockTrialRoster != nil {
+		lockTrialRoster(t, path)
+	}
 	if freshRun == "" {
 		convertedTrialReport(t, g, rules, path)
 	} else {
-		if lockTrialRoster != nil {
-			lockTrialRoster(t, path)
-		}
 		t.Logf("Resume with KITHLANDS_TRIAL_FRESH=%q", filepath.Dir(path))
 	}
 	h, err := g.fieldHandler(rules, path)

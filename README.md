@@ -733,6 +733,8 @@ export KITHLANDS_TRIAL_RUN="$KITHLANDS_TRIAL_OUT/trial20-replace-with-printed-su
 (cd server && GOMAXPROCS=1 nice -n 19 go test -p 1 ./cmd/mill_preview -v -count=1 -timeout=0 -run '^TestPlayTrial20$')
 ```
 
+To resume the [same converted party on Mac](docs/proofs/expedition-resume-CUMUBpSZ/converted.webp), stop the browser trial server with Ctrl+C. From the repository root in the same terminal, run `./scripts/trial20-mac.command "$KITHLANDS_TRIAL_RUN"`. Quit the native game before starting the browser trial again. Both use the same trial folder. On Mac only one server can open it at a time.
+
 ## Build and play the 3D game
 
 To replay a party handoff without touching your saves, run `cd server && KITHLANDS_PILOT_HEALER=1 go test -count=1 -v -run '^TestReturnVoyage$/^healer$' ./cmd/mill_preview` from the repository root. The pilot takes over Mira in Black Flood and lets the companions counter the boss. Watch the log for Springwell when a party member drops below 65% health and Moonwell when Mira has less than 55 mana. Those are the pilot’s choices. You can play the fight differently.

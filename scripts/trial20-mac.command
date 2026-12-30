@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ $(uname -s) != Darwin || $# -lt 1 || $# -gt 2 ]]; then
-  echo "On Mac, run $0 new | /full/path/to/fresh20-folder | --headless [path/to/Kithlands.app]" >&2
+  echo "On Mac, run $0 new | /full/path/to/fresh20-folder | /full/path/to/trial20-folder | --headless [path/to/Kithlands.app]" >&2
   exit 2
 fi
 app=${2:-"$PWD/client/tmp/expedition-18768/Kithlands.app"}

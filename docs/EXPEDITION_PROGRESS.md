@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Converted saves on Mac · #354
+
+The [browser to Mac round trip](proofs/expedition-resume-CUMUBpSZ/converted.webp) retained the Coal Orchard pin and the company’s 5,020 active and 597 held XP. The browser and Mac launcher lock the same converted folder on macOS. Six integration tests passed, including the original level 15 talent conversion, alternate slot isolation and duplicate launch rejection. A previously expanded fixture was rejected by the conversion test as expected. The signed renderer reported resources remaining during forced exit. Normal headless shutdown passed. No interactive Mac performance claim.
+
 ## December 30 · Keep the gloves or coat · #355
 
 On a fresh payroll replay the Orchard trio reached 20 in 5,384.9 simulated seconds, with 106 kills and no downs. The replacement fitting came from coal_catch. Separate earned solo runs kept the [Oven hood and gloves](proofs/expedition-kept-otxZWloA/testoven.webp) and [Lantern cap and coat](proofs/expedition-kept-otxZWloA/cap.webp) through both endings and reload. The hood was worn for 698.7 seconds and the cap for 802.8. Inspected both browser offers, claims, equip actions and character screens. Receipts now show what was collected without repeating the choice. Ten integrated tests passed including TestEarnedRetainedKit. Validation, balance simulation and browser reload passed. The broader equipment matrix remains in progress.

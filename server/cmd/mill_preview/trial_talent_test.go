@@ -44,13 +44,7 @@ func TestEarnedTrialTalents(t *testing.T) {
 	restart := func() http.Handler {
 		t.Helper()
 		g := trialGame20(t)
-		g.trialReport = func(f *fieldSession) *trialXPReport {
-			report, err := f.trialXPBalance(raw)
-			if err != nil {
-				t.Fatal(err)
-			}
-			return &report
-		}
+		convertedTrialReport(t, g, dir, path)
 		h, err := g.fieldHandler(dir, path)
 		if err != nil {
 			t.Fatal(err)
