@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Local and distant leads · #354
+
+[Jori’s two choices in Chrome](proofs/expedition-crew-lwHPAqZJ/jori.webp) include a local offer and a lead 81 metres west. Selecting One live coal opened the offer directly. Selecting the distant lead on a reload tracked Gwen. The first headless browser pass reached the Cinder clock at 217 seconds and the rescue at 395 seconds including inspection time. The integrated build passed field_dialogue_test.gd and field_bag_navigation_test.gd.
+
 ## December 30 · Second attempt at the rudder · #354
 
 A basic trio wiped at the bloom. TestEarnedShiftSpareLine followed the crew through release, graveyard weakness, changing the line, reloading, working three cable stages and fighting the rat. [The browser replay](proofs/expedition-crew-lwHPAqZJ/winch.webp) confirmed the choice and the new tracker from the earned winch save. On separate uninterrupted departures from the Mint, an active crew completed the original route without a fall and the basic crew finished the alternate route with one fall.

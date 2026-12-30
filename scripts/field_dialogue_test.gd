@@ -124,7 +124,7 @@ func check_offer_levels() -> void:
 
 func check_lead_sheet() -> void:
 	var receipt := {
-		"name":"Miner Linn", "quest":"A sharper edge", "clue":"The cable is loose.",
+		"hero_id":"", "name":"Miner Linn", "quest":"A sharper edge", "clue":"The cable is loose.",
 		"question":"The cart rolls free.", "replies":[{"id":"track:letter","label":"Track lead"}],
 		"errand":{"status":"done","count":1,"goal":1,"gold":30,"xp":20,"work":"Level 1 · A bell beneath the river\nSpeak to Warden Elin · 28 m east"}
 	}
@@ -138,8 +138,29 @@ func check_lead_sheet() -> void:
 	receipt.topics = [{"id":"letter","name":"A bell beneath the river","status":"offer","level":1}]
 	sheet.present(receipt, null, false)
 	check(sheet.follow_up == "letter" and sheet.accept.text == "Ask about it", "local offer should open dialogue")
-	receipt.replies.clear()
 	receipt.errand.work = ""
+	receipt.replies[0].label = receipt.topics[0].name
+	receipt.replies.append({"id":"track:crossing","label":"Follow the river"})
+	for key in [KEY_NONE, KEY_1, KEY_2]:
+		var dialogue := Council.new()
+		root.add_child(dialogue)
+		var sent := []
+		dialogue.ordered.connect(func(action): sent.append(action))
+		dialogue.refresh({"council":receipt})
+		dialogue.show_dialogue()
+		var leads := dialogue.sheet.lead_buttons
+		check(leads[0].accessibility_name.begins_with("Ask about "), "local lead should invite discussion")
+		if key == KEY_NONE:
+			leads[0].pressed.emit()
+		else:
+			var event := InputEventKey.new()
+			event.keycode = key
+			event.pressed = true
+			dialogue._input(event)
+		leads[1].pressed.emit()
+		check(sent == ["reply:track:crossing" if key == KEY_2 else "reply:topic:letter"], "misdirected or repeated next lead")
+		dialogue.free()
+	receipt.replies.clear()
 	sheet.present(receipt, null, false)
 	check(sheet.column_heading.text == "Objectives" and sheet.progress_label != null and not sheet.accept.visible, "regular receipt inherited lead")
 	sheet.hide()

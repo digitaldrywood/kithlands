@@ -307,6 +307,14 @@ func _reward_text(button: Button, text: String, x: float, y: float, width: float
 	return y + label.get_minimum_size().y
 
 
+func local_offer(action: String) -> String:
+	if action.begins_with("track:"):
+		var target := action.trim_prefix("track:")
+		if topics.any(func(t): return t.id == target and t.status == "offer"):
+			return target
+	return ""
+
+
 func _leads(replies: Array, y: float, pending: bool, heading := "Track a lead", first_index := 0) -> float:
 	if heading:
 		y = _section(heading, y + 6)
@@ -317,10 +325,13 @@ func _leads(replies: Array, y: float, pending: bool, heading := "Track a lead", 
 		button.disabled = pending
 		button.position = Vector2(MARGIN - 5, y)
 		var preview: String = reply.get("preview", "")
-		button.accessibility_name = (reply.label + " " + preview).strip_edges()
+		var caption: String = reply.label
+		if reply.get("id", "").begins_with("track:"):
+			caption = ("Ask about " if local_offer(reply.id) else "Track ") + caption
+		button.accessibility_name = (caption + " " + preview).strip_edges()
 		lead_buttons.append(button)
 		_reward_text(button, str(first_index + i + 1), 12, 12, 26, 18, GOLD)
-		var bottom := _reward_text(button, reply.label, 42, 4, BODY - 46, 17, CREAM)
+		var bottom := _reward_text(button, caption, 42, 4, BODY - 46, 17, CREAM)
 		if preview:
 			bottom = _reward_text(button, preview, 42, bottom, BODY - 46, 15, GOLD)
 		else:
@@ -624,7 +635,7 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 		y = _rewards(data, y, pending)
 	var crafting: bool = data.status == "active" and card.get("replies") is Array and card.replies.any(func(a): return a.id.begins_with("crafter:"))
 	if branching or crafting:
-		y = _leads(card.replies, y, pending, "Fill the order" if crafting else "Track a lead")
+		y = _leads(card.replies, y, pending, "Fill the order" if crafting else "Next leads")
 	y += 12 if branching or crafting else 26
 	accept.visible = not punches and not practice and not homecoming and not branching and not crafting and card.get("replies") is Array and not card.replies.is_empty() and not card.replies[0].id.ends_with(":decline")
 	follow_up = ""
@@ -633,10 +644,9 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 		accept.text = "Track story"
 	elif accept.visible:
 		accept.text = "Select a reward" if picking else card.replies[0].label
-		if data.status == "done" and card.replies.size() == 1 and card.replies[0].id.begins_with("track:"):
-			var target: String = card.replies[0].id.trim_prefix("track:")
-			if topics.any(func(t): return t.id == target and t.status == "offer"):
-				follow_up = target
+		if data.status == "done" and card.replies.size() == 1:
+			follow_up = local_offer(card.replies[0].id)
+			if follow_up:
 				accept.text = "Ask about it"
 	if accept.visible:
 		accept.position = Vector2(22, y)

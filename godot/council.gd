@@ -543,6 +543,11 @@ func _choose(i: int) -> void:
 	if card.replies[i].get("active", false):
 		return
 	var id: String = card.replies[i].id
+	if sheet.visible and card.get("errand", {}).get("status", "") == "done":
+		var offer := sheet.local_offer(id)
+		if offer:
+			_select_topic(offer)
+			return
 	if _skipping_pledge() and id == card.dismiss:
 		handle_escape()
 		return

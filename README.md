@@ -202,6 +202,8 @@ After the Lightship, the return boat offers an optional level 20 fight. Rest at 
 
 Take the west road at Burner’s Cradle and ask at the roots to help Ferra. Beat the hound before the ember goes cold. When you reach the slate trolley later, she can cut the brake thief’s sling. Step out of his sweep and [draw him into the gold ring](docs/proofs/expedition-orchard-v56gj02q/ferra.webp). The rescued crew can use the felt under his coat. The grille and the duel remain available.
 
+When someone has more work after a hand-in, [Ask about the next quest](docs/proofs/expedition-crew-lwHPAqZJ/jori.webp) opens the offer immediately. Track marks a lead from a different person. You still decide whether to accept.
+
 Before the balance cage, [pack Drovers’ supper at the Pay drum](docs/proofs/expedition-crew-lwHPAqZJ/drum.webp). Bring two rations and one water. The kitchen charges 24 gold unless you have Cooking 25. When two crew members need recovery, share the meal here or carry it to the cage. Check the projected gains first.
 
 After the roof is finished, visit the Soot cage before fighting Orr. [Check the crew parcel](docs/proofs/expedition-shipment-9ZksoPha/cage.webp) to take the original shipment, trade some of it for three waters or leave it on the wagon. You can collect it once, here or at the Tip Yard.
