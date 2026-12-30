@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · First patrol choices · #346
+
+The nine homeland openings now offer equipment before the first two fights. TestOpeningTools exercised 18 fresh and reminder paths using KITHLANDS_OPENING_TOOLS=1. Both attacks changed on each path, and the effect ended with the chapter. The isolated quest sheet test covered keyboard and mouse. [Alden browser check](proofs/expedition-kit-yvbgIYm9/kit.webp) followed the prepare action to Ivo and back to Elin. The other eight openings still need visual review.
+
 ## December 29 · Shale Bank patrols and provisions · #346
 
 [Four fresh road returns](proofs/expedition-crossings-smrdt5k1/journeys.csv) reached level 20 without a down. Orchard solo and trio ran on snapshot 2104, before the Shale changes. Lightship solo fell at encounter 84 there and at 87 after splitting the patrols on 2110. The new crossing keeps cleared sentries away until the signal is settled. On 2114 the solo pilot bought twelve rations for 18 gold at the court larder and finished in 82.1 simulated minutes with a low of 28% HP. The trio finished in 76.3 minutes and hit 20%. Other tests used the island bunk. Snapshot 2059 is the earlier comparison. These are scripted journeys. Human pacing through 20 remains unverified.

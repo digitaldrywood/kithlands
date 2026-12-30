@@ -216,6 +216,10 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 		return warning, travel, false, false
 	}
 	if inside > 0 {
+		if stage := f.preparedTool(e.ID); (stage == openingReadySlow || stage == openingReadyNarrow) && !f.isNewtPulse(e) {
+			d := f.story(f.soloID())
+			warning = d.Opening.Kit.Tools[stage-openingReadySlow].Name + " · " + warning
+		}
 		return warning, travel, false, false
 	}
 	if vent != nil {

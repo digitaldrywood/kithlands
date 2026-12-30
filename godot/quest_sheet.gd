@@ -307,19 +307,19 @@ func _reward_text(button: Button, text: String, x: float, y: float, width: float
 	return y + label.get_minimum_size().y
 
 
-func _leads(replies: Array, y: float, pending: bool, heading := "Track a lead") -> float:
+func _leads(replies: Array, y: float, pending: bool, heading := "Track a lead", first_index := 0) -> float:
 	if heading:
 		y = _section(heading, y + 6)
 	for i in replies.size():
 		var reply: Dictionary = replies[i]
 		var button := Button.new()
-		_button(button, lead_selected.emit.bind(i), INK, writing)
+		_button(button, lead_selected.emit.bind(first_index + i), INK, writing)
 		button.disabled = pending
 		button.position = Vector2(MARGIN - 5, y)
 		var preview: String = reply.get("preview", "")
 		button.accessibility_name = (reply.label + " " + preview).strip_edges()
 		lead_buttons.append(button)
-		_reward_text(button, str(i + 1), 12, 12, 26, 18, GOLD)
+		_reward_text(button, str(first_index + i + 1), 12, 12, 26, 18, GOLD)
 		var bottom := _reward_text(button, reply.label, 42, 4, BODY - 46, 17, CREAM)
 		if preview:
 			bottom = _reward_text(button, preview, 42, bottom, BODY - 46, 15, GOLD)
@@ -555,6 +555,8 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 			if review:
 				y = _write("Also needed for another quest", y, 18, RUST) + 4
 			y = _write(card.question, y, 17) + 6
+		if card.get("replies") is Array and card.replies.size() == 2 and card.replies[1].id.begins_with("kit:"):
+			y = _leads([card.replies[1]], y, pending, "", 1)
 		if practice:
 			y = _leads(card.replies, y, pending, "")
 		for i in data.get("steps", []).size():

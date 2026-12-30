@@ -35,6 +35,7 @@ func (r fieldRect) validStand() bool {
 
 type storyDef struct {
 	Opening struct {
+		Kit                        *openingKit
 		Speaker, Request, Landmark string
 		Clearance                  *fieldRect
 		Recaps                     []string
@@ -214,6 +215,9 @@ func (f *fieldSession) initStories(dir string) error {
 	for i, d := range book.Stories {
 		if seen[d.ID] || f.hero(d.ID).ID == "" || len(d.Steps) != 5 || len(d.Points) < 5 {
 			return fmt.Errorf("invalid origin %q", d.ID)
+		}
+		if !d.Opening.Kit.valid() {
+			return fmt.Errorf("incomplete opening kit for %s", d.ID)
 		}
 		if d.Opening.Speaker == "" || d.Opening.Request == "" || d.Opening.Landmark == "" {
 			return fmt.Errorf("missing opening conversation for %q", d.ID)
@@ -496,6 +500,7 @@ func (f *fieldSession) chapterFrame(d storyDef, step int, frame *fieldFrame) {
 	if step == homecoming && d.Chronicle.Watch != nil {
 		d.Chronicle.Watch.story(f, d, &frame.Story)
 	}
+	f.kitStory(d, step, &frame.Story)
 	frame.Story.Notes = f.journalNotes(d, step)
 }
 func (f *fieldSession) currentStoryCard() storyCard {
@@ -582,6 +587,8 @@ func (f *fieldSession) storyAction(action string) bool {
 		f.questItem("completed_origin:"+id, 1)
 	}
 	if f.Chapters[id] >= len(d.Steps) || f.Chapters[id] < 0 {
+		delete(f.Marks, kitKey(id))
+		delete(f.Marks, "kit_retry:"+id)
 		f.Chapters[id] = 0
 	}
 	if chapter {
@@ -633,7 +640,7 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 	if i < 0 || i >= len(d.Steps) {
 		return
 	}
-	if !kill && id == d.stepID(0) && f.canRecap(d) {
+	if !kill && id == d.stepID(0) && (f.canRecap(d) || f.fittingTool(d)) {
 		f.openStoryChoice(id)
 		return
 	}

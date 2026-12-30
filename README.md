@@ -6,6 +6,10 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 [Start playing](docs/EXPEDITION_DELIVERY.md#your-first-quest) · [Build the game](#build-and-play-the-3d-game) · [Install on Android](docs/EXPEDITION_ANDROID.md)
 
+## Prepare for the first patrol
+
+Press **2** on the first quest offer to [choose a tool](docs/proofs/expedition-kit-yvbgIYm9/kit.webp). If you already accepted, ask the quest giver about preparing. In Alden, Ivo lends you a bell line for an extra 0.65 seconds to dodge or a reed screen to shrink the danger radius by a quarter. Bring it back to Elin and fit it before the first two fights. You can also go straight to the fight.
+
 ## Put your first crafts to use
 
 At full health, you can still [practice Cooking and First Aid](docs/proofs/expedition-practice-u0z4kzS6/practice.webp). Make the supply first. Return to Elin to feed Pip or Tess to dress her son’s arm. You can change your answer without spending anything. The last button shows what you will use.

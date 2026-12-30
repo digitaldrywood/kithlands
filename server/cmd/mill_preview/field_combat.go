@@ -1779,7 +1779,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		if s := p.Opener; s != nil && e.Hits == 0 && e.dist(pos) <= s.Reach && f.mesh.clear(e.point, pos) {
 			e.Hits = 2
-			f.markCast(e, s.Name, s.Windup, s.Radius, p.openingTarget(e.point, pos))
+			f.markOpeningCast(e, s.Name, s.Windup, s.Radius, p.openingTarget(e.point, pos))
 			return
 		}
 		if e.Hits == 0 && p.Trap != nil && f.Hunting[e.ID] == 0 && f.mesh.clear(e.point, pos) {
@@ -1808,7 +1808,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 			if e.dist(pos) <= reach && f.mesh.clear(e.point, pos) {
 				e.Hits = 2
-				f.markCast(e, phase.Name, phase.Windup, phase.Radius, pos)
+				f.markOpeningCast(e, phase.Name, phase.Windup, phase.Radius, pos)
 				f.Progress.Message = warning
 				return
 			}

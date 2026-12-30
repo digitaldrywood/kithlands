@@ -28,6 +28,9 @@ func chapterReply(id string, card *councilCard) string {
 	if card != nil && len(card.Replies) == 2 && card.Replies[0].ID == "homecoming:alden" && card.Replies[1].ID == "nine:work" {
 		return "reply:" + card.Replies[0].ID
 	}
+	if card != nil && len(card.Replies) == 2 && card.Replies[0].ID == "opening:"+id && card.Replies[1].ID == "kit:"+id {
+		return "reply:" + card.Replies[0].ID
+	}
 	if card != nil && len(card.Replies) == 1 && (card.Replies[0].ID == "opening:"+id || card.Replies[0].ID == "homecoming:"+id) {
 		return "reply:" + card.Replies[0].ID
 	}
@@ -195,8 +198,8 @@ func TestOpeningRecap(t *testing.T) {
 					!strings.Contains(card.Question+" "+card.Clue+" "+card.Errand.Work, view.Story.Objective) {
 					t.Fatal("missing current objective at original speaker", card, view.Story.Objective)
 				}
-				if card.Dismiss != recap+":decline" || len(card.Replies) != 1 || card.Replies[0].ID != recap {
-					t.Fatal("expected tracking and dismissal only", card)
+				if card.Dismiss != recap+":decline" || len(card.Replies) != 2 || card.Replies[0].ID != recap || card.Replies[1].ID != "kit:"+d.ID {
+					t.Fatal("expected tracking, preparation and dismissal", card)
 				}
 			}
 			check := func(target string) {

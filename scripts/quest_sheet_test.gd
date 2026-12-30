@@ -89,7 +89,35 @@ func _keeper_punches() -> void:
 	council.free()
 
 
+func _first_preparation() -> void:
+	for keycode in [KEY_ENTER, KEY_2, KEY_NONE]:
+		var council := Council.new()
+		root.add_child(council)
+		var orders := []
+		council.ordered.connect(func(id): orders.append(id))
+		var card := {
+			"hero_id": "alden", "name": "Elin", "quest": "First watch", "clue": "We can help.",
+			"question": "Take the towpath.",
+			"errand": {"level": 1, "status": "offer", "count": 0, "goal": 1, "gold": 0, "xp": 0},
+			"replies": [{"id": "opening:alden", "label": "Accept quest"}, {"id": "kit:alden", "label": "Accept + prepare · River knots", "preview": "Pick more time to dodge or a smaller danger zone for both fights."}]
+		}
+		council.refresh({"council": card})
+		council.show_dialogue()
+		var sheet := council.sheet
+		assert(sheet.visible and sheet.lead_buttons.size() == 1 and sheet.accept.visible)
+		if keycode == KEY_NONE:
+			sheet.lead_buttons[0].pressed.emit()
+		else:
+			var key := InputEventKey.new()
+			key.keycode = keycode
+			key.pressed = true
+			council._input(key)
+		assert(orders == ["reply:opening:alden" if keycode == KEY_ENTER else "reply:kit:alden"])
+		council.free()
+
+
 func _run() -> void:
+	_first_preparation()
 	_keeper_punches()
 	_local_stories()
 	var council := Council.new()

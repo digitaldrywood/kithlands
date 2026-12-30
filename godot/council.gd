@@ -616,6 +616,8 @@ func _input(event: InputEvent) -> void:
 			sheet.cycle_topic(-1 if back else 1)
 		elif event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
 			sheet._turn(-1 if event.keycode == KEY_PAGEUP else 1)
+		elif event.keycode == KEY_2 and card.get("replies") is Array and card.replies.size() == 2 and card.replies[1].id.begins_with("kit:"):
+			_choose(1)
 		elif not sheet.lead_buttons.is_empty() and event.keycode >= KEY_1 and event.keycode < KEY_1 + sheet.lead_buttons.size():
 			_choose(event.keycode - KEY_1)
 		elif sheet.picking and event.keycode in [KEY_1, KEY_2, KEY_3]:

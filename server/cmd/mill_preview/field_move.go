@@ -482,6 +482,10 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 			return opt, site.ID == f.contractGoal().ID
 		}
 		if step == "0" {
+			if d := f.story(id); f.fittingTool(d) {
+				opt.Label = "Fit " + d.Opening.Kit.Tools[f.kitStage(d)-openingSlow].Name
+				return opt, true
+			}
 			if d := f.story(id); f.canRecap(d) {
 				opt.Label = "Talk to " + d.Opening.Speaker
 				return opt, true

@@ -113,7 +113,7 @@ func (f *fieldSession) reminderCard(d storyDef, speaker string) *councilCard {
 	} else {
 		card.Replies = []answer{{ID: "recap:" + d.ID, Label: "Track main story"}}
 	}
-	return card
+	return f.openingKitOffer(card, d)
 }
 
 func (f *fieldSession) openingOffer(d storyDef) *councilCard {
@@ -133,11 +133,11 @@ func (f *fieldSession) openingOffer(d storyDef) *councilCard {
 		seconds := int(math.Ceil(min(wait, f.rules.PatrolRelief)))
 		objective += "\nReturns within " + strconv.Itoa(seconds) + "s of accepting"
 	}
-	return &councilCard{
+	return f.openingKitOffer(&councilCard{
 		Dismiss: "opening:" + d.ID + ":decline", HeroID: d.ID, Quest: d.Name, Name: d.Opening.Speaker, Clue: request,
 		Question: objective, Errand: details,
 		Replies: []answer{{ID: "opening:" + d.ID, Label: label}},
-	}
+	}, d)
 }
 
 func (f *fieldSession) openStoryChoice(id string) {
@@ -268,6 +268,9 @@ func (f *fieldSession) conversation() *councilCard {
 		return c
 	}
 	d := f.story(f.soloID())
+	if c := f.kitCard(d); c != nil {
+		return c
+	}
 	if c := f.openingCard(d); c != nil {
 		return c
 	}
@@ -442,14 +445,23 @@ func (f *fieldSession) reply(action string) {
 		f.finishChapter(f.story(c.HeroID), fieldwork, false)
 		return
 	}
+	if strings.HasPrefix(c.Dismiss, "fitkit:") {
+		f.fitKit(c, action)
+		return
+	}
+	prepare := len(c.Replies) == 2 && c.Replies[1].ID == "kit:"+c.HeroID && action == "reply:"+c.Replies[1].ID
 	if c.Dismiss == "recap:"+c.HeroID+":decline" {
-		if len(c.Replies) == 1 && action == "reply:"+c.Replies[0].ID {
+		if prepare || len(c.Replies) > 0 && action == "reply:"+c.Replies[0].ID {
+			if prepare {
+				f.questItem(kitKey(c.HeroID), openingSeek)
+				f.Progress.Message = f.currentStoryCard().Objective
+			}
 			f.journalAction("pin:story:" + c.HeroID)
 			f.meeting = questMeeting{}
 		}
 		return
 	}
-	if f.meeting.storySite != "" && action == "reply:opening:"+c.HeroID && len(c.Replies) == 1 && action == "reply:"+c.Replies[0].ID {
+	if f.meeting.storySite != "" && len(c.Replies) > 0 && c.Replies[0].ID == "opening:"+c.HeroID && (prepare || action == "reply:"+c.Replies[0].ID) {
 		f.meeting = questMeeting{}
 		route := directOpening
 		if f.done(detourID(c.HeroID)) {
@@ -459,6 +471,9 @@ func (f *fieldSession) reply(action string) {
 			f.Marks = map[string]int{}
 		}
 		f.Marks["opening:"+c.HeroID] = route
+		if prepare {
+			f.Marks[kitKey(c.HeroID)] = openingSeek
+		}
 		run, _ := f.activeFellow()
 		if run == nil {
 			f.focusOpening(c.HeroID)
