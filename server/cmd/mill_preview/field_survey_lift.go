@@ -17,6 +17,7 @@ const (
 
 type surveyLiftDef struct {
 	Rescue lineRescue
+	Door   doorRescue
 	Power  int
 	Phases []fieldPhase
 	Floors []struct {
@@ -74,6 +75,9 @@ func (f *fieldSession) surveyFloor(dir string, floor func(vaultRoom, point, int,
 }
 
 func (f *fieldSession) checkSurveyLift() error {
+	if err := f.checkDoorRescue(); err != nil {
+		return err
+	}
 	if err := f.checkLineRescue(); err != nil {
 		return err
 	}
@@ -124,6 +128,7 @@ func (f *fieldSession) appendSurveyLift(book []questDef) []questDef {
 	}
 	d := &f.secondToll.survey
 	book = f.appendLineRescue(book, inside)
+	book = f.appendDoorRescue(book)
 	for _, j := range d.Jobs {
 		q := j.Quest
 		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
@@ -180,7 +185,7 @@ func (f *fieldSession) surveyLiftCard(site fieldSite) *councilCard {
 	add := func(id, label string) {
 		c.Replies = append(c.Replies, answer{ID: "toll:" + site.ID + ":" + id, Label: label})
 	}
-	if f.valeLineCard(site.ID, c, add) {
+	if f.valeDoorCard(site.ID, c, add) || f.valeLineCard(site.ID, c, add) {
 		return c
 	}
 	if j, n := f.surveyActivity(site.ID); j != nil {
@@ -231,7 +236,7 @@ func (f *fieldSession) surveyLiftReply(action string) {
 	site := f.detourHost
 	verb := strings.TrimPrefix(c.Replies[idx].ID, "toll:"+site+":")
 	f.detourHost = ""
-	if f.valeLineReply(verb) {
+	if f.valeDoorReply(verb) || f.valeLineReply(verb) {
 		return
 	}
 	switch verb {

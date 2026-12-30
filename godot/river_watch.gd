@@ -162,6 +162,9 @@ func marker(site: Dictionary, wood: Material) -> Node3D:
 				for y in [.75, 1.3]:
 					c.slab(base + Vector3(0., y, .13), Vector3(.8, .06, .06), METAL)
 				c.beam(base + Vector3(-.24 * side, .88, .23), base + Vector3(-.24 * side, 1.18, .23), .055, ROPE)
+		"toll_chart_line", "toll_chart_net", "toll_chart_pulley", "toll_chart_cleat", "toll_chart_brother", "toll_chart_winch", "toll_chart_raft":
+			piece.position += Vector3(-1.2, 0., -.6) if site.id == "toll_chart_cleat" else Vector3(1.51, 0., -.68)
+			_rescue_station(c, site.id.trim_prefix("toll_chart_"))
 		"toll_chart_sight", "toll_chart_low":
 			var stand := Vector3.UP * 1.24
 			for i in 3:
@@ -408,6 +411,89 @@ func marker(site: Dictionary, wood: Material) -> Node3D:
 	if _leases.has(site.id):
 		_lease_bounds[site.id] = bounds[site.id]
 	return piece
+
+
+func _rescue_station(c, kind: String) -> void:
+	const RED := "c54b32"
+	const BRASS := "e7b95c"
+	const BLUE := "388e93"
+	if kind == "raft":
+		c.crag(Vector3(0., -.09, 0.), Vector3(1.46, .23, 1.69), ["305353", "446968"], 13, .93)
+		for side in [-1., 1.]:
+			var snag := Vector3(.86 * side, .04, -.65 * side)
+			c.beam(snag, snag + Vector3(.05, .53, .18), .106, OAK, .071)
+			c.beam(snag + Vector3(.02, .23, .07), snag + Vector3(-.32 * side, .45, .16), .069, EDGE, .04)
+			for n in 4:
+				var tip := snag + Vector3(.11 * n * side, .52 + .12 * (n % 3), -.09 * n)
+				c.beam(snag, tip, .024, "849040", .015, 4)
+				c.beam(tip, tip + Vector3.UP * .19, .042, "b87c38")
+		for i in 5:
+			c.slab(Vector3((i - 2) * .23, .21, 0.), Vector3(.223, .135, 1.95), "437875" if i % 2 else "396762")
+		for end in [-.72, .72]:
+			c.slab(Vector3(0., .31, end), Vector3(1.2, .08, .145), OAK)
+			c.slab(Vector3(-.34, .37, end), Vector3(.52, .046, .074), METAL)
+			c.beam(Vector3(-.58, .39, end - .1), Vector3(-.58, .39, end + .1), .047, BRASS)
+		c.beam(Vector3(.42, .24, .27), Vector3(.42, .43, .27), .064, BRASS, .113)
+		c.rope(Vector3(.42, .36, .27), Vector3(.91, .06, -.91), .115, .031, ROPE)
+		c.crag(Vector3(0., .27, -.31), Vector3(.37, .31, .34), [RED, "a13426", "8a3525"], 9, .54)
+		c.rope(Vector3(-.28, .49, -.16), Vector3(.31, .49, -.12), .09, .032, ROPE)
+		c.beam(Vector3(-.3, .32, .19), Vector3(.23, .32, .54), .026, EDGE)
+		c.beam(Vector3(.24, .3, .55), Vector3(.24, .35, .55), .073, EDGE, .096)
+		return
+	if kind in ["net", "line", "brother"]:
+		for side in [-1., 1.]:
+			var base := Vector3(.81 * side, 0., 0.)
+			c.slab(base + Vector3.UP * .083, Vector3(.36, .17, .84), OAK)
+			c.beam(base, base + Vector3.UP * 1.87, .089, OAK)
+			c.beam(base + Vector3.UP * 1.51, base + Vector3.UP * 1.72, .105, BLUE)
+		c.beam(Vector3(-.99, 1.78, 0.), Vector3(.99, 1.78, 0.), .094, EDGE)
+		if kind == "net":
+			for i in 8:
+				var x := -.735 + i * .21
+				c.beam(Vector3(x, 1.78, 0.), Vector3(x * .85, .41, .14), .018, ROPE, -1., 4)
+				c.beam(Vector3(x * .85, .41, .14), Vector3(x * .85, .27, .14), .06, METAL)
+			for i in 7:
+				var end := Vector3(.735 - i * .018, 1.66 - i * .2, .015 + i * .02)
+				c.beam(Vector3(-end.x, end.y, end.z), end, .021, ROPE, -1., 4)
+			c.slab(Vector3(.6, 1.52, .1), Vector3(.21, .56, .05), RED)
+		elif kind == "line":
+			for depth in [0., .08]:
+				c.rope(Vector3(-.81, 1.72, depth), Vector3(.81, 1.72, depth), .87, .042, ROPE)
+			for i in 6:
+				var u := (i - 2.5) * .25
+				c.slab(Vector3(u, .85 + u * u * 1.3, .052), Vector3(.125, .148, .19), RED if i == 0 else BRASS)
+			c.rope(Vector3(-.81, 1.73, 0.), Vector3(-.38, .15, .47), .27, .046, ROPE)
+		else:
+			for i in 3:
+				var end := Vector3(-.5 + i * .48, 1.76, .07)
+				c.rope(end, end + Vector3(.15, 0., .11), 1.32 - i * .31, .036, ROPE)
+				c.slab(end + Vector3.DOWN * .18, Vector3(.18, .27, .06), RED if i == 2 else BLUE)
+		return
+	if kind == "cleat":
+		c.beam(Vector3.ZERO, Vector3.UP * .97, .216, OAK)
+		c.beam(Vector3(-.66, .92, 0.), Vector3(.66, .92, 0.), .093, METAL)
+		for i in 5:
+			c.beam(Vector3.UP * (.41 + i * .087), Vector3.UP * (.49 + i * .087), .256, RED if i == 4 else ROPE)
+		c.rope(Vector3(0., .72, .26), Vector3(.86, .055, .69), .16, .039, ROPE)
+		return
+	for side in [-1., 1.]:
+		var foot := Vector3(side * .47, 0., 0.)
+		c.slab(foot + Vector3.UP * .095, Vector3(.23, .19, 1.18), OAK)
+		c.slab(foot + Vector3.UP * .56, Vector3(.122, 1.06, .23), EDGE)
+		c.beam(foot + Vector3.UP * .9, foot * 1.2 + Vector3.UP * .9, .404, METAL, -1., 14)
+		for i in 6:
+			var angle := i * TAU / 6.
+			var hub := foot * 1.22 + Vector3.UP * .9
+			c.beam(hub, hub + Vector3(0., cos(angle), sin(angle)) * .367, .036, BRASS)
+	for i in 11:
+		c.beam(Vector3(-.44 + i * .08, .9, 0.), Vector3(-.361 + i * .08, .9, 0.), .287, ROPE if kind == "pulley" else BLUE, -1., 12)
+	c.beam(Vector3(-.68, .9, 0.), Vector3(.72, .9, 0.), .087, BRASS)
+	c.beam(Vector3(.69, .9, 0.), Vector3(.69, 1.41, .22), .062, METAL)
+	c.beam(Vector3(.69, 1.41, .22), Vector3(.97, 1.41, .22), .071, RED)
+	if kind == "winch":
+		c.beam(Vector3(-.47, 1., 0.), Vector3(-.47, 1.87, 0.), .067, OAK)
+		c.beam(Vector3(-.47, 1.85, 0.), Vector3(.16, 1.85, 0.), .055, METAL)
+		c.beam(Vector3(.03, 1.49, 0.), Vector3(.03, 1.84, 0.), .223, BRASS, .106, 12)
 
 
 func _net_station(c, kind: String) -> void:

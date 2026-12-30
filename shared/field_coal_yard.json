@@ -112,9 +112,15 @@
   {"id":"toll_pier_coal_yard_brace","kind":"toll","name":"Cooling cradle","prop":"Planks","x":94,"z":1112,"wild":true}
  ],
  "patrols":[
-  {"id":"yard_glint","name":"Glare mite","kind":"slime","level":15,"x":93,"z":1032,"to_x":94,"to_z":1036,"bonusHP":233,"livery":"e89661",
+  {"id":"yard_pane_kite","name":"Pitch-wing scout","kind":"bat","level":16,"x":94,"z":1035,"to_x":95,"to_z":1038,"bonusHP":198,"livery":"d7a348","independentPace":true,"pacePhase":1.46,"group":"yard_pane","assistRange":10,
+   "opener":{"name":"Pitch dive","warning":"Interrupt or dodge the dive. A block scatters sparks.","windup":2.85,"impact":12,"radius":3.4,"reach":9,"followOnBlock":true,"recovery":1.7,"nextAttack":1.75},
+   "followUp":{"name":"Glass fire","cue":"rigging_echo","warning":"Spread out and leave the burning glass.","windup":2.1,"impact":10,"radius":3.75,"crowdPower":3}},
+  {"id":"yard_chain_kite","name":"Pitch-wing hunter","kind":"bat","level":16,"x":64,"z":1077,"to_x":66,"to_z":1074,"bonusHP":198,"livery":"d7a348","independentPace":true,"pacePhase":2.35,"group":"yard_chain","assistRange":10,
+   "opener":{"name":"Talon rake","warning":"Interrupt or move. Guarding leaves hot pitch on the chain.","windup":2.6,"impact":13,"radius":3.65,"reach":9,"followOnBlock":true,"recovery":1.7,"nextAttack":1.75},
+   "followUp":{"name":"Pitch lash","cue":"rigging_echo","warning":"Spread and dodge. The pitch slows healing.","windup":2.15,"impact":9,"radius":3.85,"woundOnHit":true,"crowdPower":3}},
+  {"id":"yard_glint","group":"yard_pane","assistRange":10,"name":"Glare mite","kind":"slime","level":15,"x":93,"z":1032,"to_x":94,"to_z":1036,"bonusHP":233,"livery":"e89661",
    "opener":{"name":"Flying chips","warning":"Duck out of the shower of glass.","windup":2.32,"impact":9,"radius":3,"reach":6,"recovery":1.7,"nextAttack":1.85}},
-  {"id":"yard_jaw","name":"Chain chewer","cut":{"item":"wolf_haunch","percent":35},"kind":"wolf","level":16,"x":65,"z":1075,"to_x":68,"to_z":1079,"bonusHP":308,"livery":"924f37",
+  {"id":"yard_jaw","group":"yard_chain","assistRange":10,"name":"Chain chewer","cut":{"item":"wolf_haunch","percent":35},"kind":"wolf","level":16,"x":65,"z":1075,"to_x":68,"to_z":1079,"bonusHP":308,"livery":"924f37",
    "opener":{"name":"Drag under","warning":"Dodge to stun the chewer. Guard to stop the chain.","windup":2.1,"impact":4,"radius":3.1,"reach":7,"travel":0.55,"landing":1.15,"recovery":2.1,"nextAttack":1.85},
    "followUp":{"name":"Chain lash","warning":"Leave the swinging chain or guard. A cut slows healing.","windup":2.15,"radius":3.85,"impact":3,"woundOnHit":true,"crowdPower":3}},
   {"id":"yard_light","name":"Wick thief","kind":"bat","level":16,"x":94,"z":1094,"to_x":92,"to_z":1099,"bonusHP":319,"livery":"e6cc91",

@@ -23,6 +23,7 @@ func TestFreshTwenty(t *testing.T) {
 			c := pilotFounderRules(t, "cleave", &journeyBudget{}, trialGame20(t), dir)
 			f := c.f
 			c.provisioned = side == 0
+			c.fullStories = os.Getenv("KITHLANDS_FULL_STORIES") == "1"
 			p := pilotWinterRules(c, name, false, dir)
 			if !f.done("salt_wages") || f.Progress.Size != 1+2*side || f != p.f || !p.continuous {
 				p.fail("lost the fresh journey before leaving the Mint")
@@ -50,7 +51,7 @@ func TestFreshTwenty(t *testing.T) {
 				}
 			}
 			p.provisioned = true
-			p.roadStories = os.Getenv("KITHLANDS_ROAD_STORIES") == "1"
+			p.roadStories = c.fullStories || os.Getenv("KITHLANDS_ROAD_STORIES") == "1"
 			p.skipBunks = os.Getenv("KITHLANDS_CARRY_SUPPLIES") == "1"
 			before := *p.budget
 			end, road := "shoal_light", "Lightship"
@@ -74,6 +75,9 @@ func TestFreshTwenty(t *testing.T) {
 			t.Logf("After Mint %s %s stops=%d meals=%d drinks=%d aid=%d downs=%d wipes=%d", road, name, b.rests-before.rests, b.food-before.food, b.water-before.water, b.aid-before.aid, p.downs, p.wipes)
 			p.continuous = false
 			p.checkpoint("Fresh " + road + " return")
+			if c.fullStories && (!p.f.done(lineQuest) || !p.f.done(stitchQuest) || !p.f.knowsPattern(p.f.secondToll.works.rescue.Recipe) || !orchard && !p.f.done(flagQuest)) {
+				p.fail("lost rescue or quarantine progress on return")
+			}
 			if p.roadStories {
 				if orchard {
 					if !p.f.done(sliceQuest) || !p.f.knowsPattern(p.f.secondToll.coal.slice.Recipe) || p.f.Marks[sliceCrew] != side+1 {

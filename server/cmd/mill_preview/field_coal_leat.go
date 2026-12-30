@@ -6,10 +6,14 @@ import (
 )
 
 const (
-	leatStep = "leat:rescue"
-	leatBell = "leat:bell"
-	leatPack = "leat:pack"
-	leatBurn = "coal_backburn"
+	leatStep  = "leat:rescue"
+	leatBell  = "leat:bell"
+	leatPack  = "leat:pack"
+	leatBurn  = "coal_backburn"
+	leatSmoke = "leat:smoke"
+	leatBrood = "leat:brood"
+	paneKite  = "yard_pane_kite"
+	chainKite = "yard_chain_kite"
 )
 
 const (
@@ -22,6 +26,7 @@ const (
 )
 
 type leatRescue struct {
+	Trail                     struct{ Line, Dry, Wet, Short, Glass, Hook, Washed, Marked string }
 	Intro, Item, Short, Cover string
 	Stops                     []riverStep
 	Guards                    []string
@@ -42,7 +47,20 @@ func leatBit(id string) int {
 	return 0
 }
 
+func pitchWingBit(id string) int {
+	switch id {
+	case paneKite:
+		return 1
+	case chainKite:
+		return 2
+	}
+	return 0
+}
+
 func (d *leatRescue) check(f *fieldSession) error {
+	if t := d.Trail; t.Line == "" || t.Dry == "" || t.Wet == "" || t.Short == "" || t.Glass == "" || t.Hook == "" || t.Washed == "" || t.Marked == "" {
+		return fmt.Errorf("incomplete pitch trail")
+	}
 	if len(d.Stops) != leatNest || len(d.Guards) != 5 || len(d.Thanks) != 2 || len(d.News) != 2 || d.Intro == "" || d.Short == "" || d.Cover == "" || f.material(d.Item).Use != "Bandage" {
 		return fmt.Errorf("incomplete Leat rescue")
 	}
@@ -54,8 +72,14 @@ func (d *leatRescue) check(f *fieldSession) error {
 	if len(f.rules.Levels) < 16 {
 		return nil
 	}
-	seen := 0
+	seen, wings := 0, 0
 	for _, p := range f.world.Patrols {
+		if wing := pitchWingBit(p.ID); wing != 0 {
+			if p.Level != 16 || p.Opener == nil || p.FollowUp == nil || !p.OwnPace || p.Group == "" || p.AssistRange == 0 {
+				return fmt.Errorf("invalid pitch wing %s", p.ID)
+			}
+			wings |= wing
+		}
 		bit := leatBit(p.ID)
 		if bit == 0 {
 			continue
@@ -72,7 +96,7 @@ func (d *leatRescue) check(f *fieldSession) error {
 		}
 		seen |= bit
 	}
-	if seen != 15 {
+	if seen != 15 || wings != 3 {
 		return fmt.Errorf("missing Leat guard")
 	}
 	return nil
@@ -86,6 +110,10 @@ func (f *fieldSession) leatStop() riverStep {
 	d := &f.secondToll.coal.Spill.Rescue
 	s := d.Stops[f.Marks[leatStep]-1]
 	pack := f.Marks[leatPack]
+	if f.Marks[leatStep] == leatNest && f.Marks[leatSmoke] != 0 && pack == 0 {
+		s.Line = d.Trail.Line
+		s.Choices = []string{d.Trail.Dry, d.Trail.Wet}
+	}
 	if pack != 0 {
 		s.Line = s.Task
 		switch pack {
@@ -108,6 +136,10 @@ func (f *fieldSession) leatCard(c *councilCard, s riverStep, add func(string, st
 	d := &f.secondToll.coal.Spill.Rescue
 	if f.Marks[leatPack] == 0 {
 		for i, label := range s.Choices {
+			if f.Marks[leatStep] == leatNest && i == 1 && !f.canWashPitch() {
+				c.Clue += " " + d.Trail.Short
+				continue
+			}
 			if f.Marks[leatStep] == leatFind && i == 0 {
 				if _, risk := f.supplyRisk("", map[string]int{d.Item: 1}); risk != "" {
 					c.Clue += " " + d.Short
@@ -118,6 +150,11 @@ func (f *fieldSession) leatCard(c *councilCard, s riverStep, add func(string, st
 		}
 	}
 	add("leave", f.secondToll.coal.Leave)
+}
+
+func (f *fieldSession) canWashPitch() bool {
+	water := f.secondToll.coal.Yard.Cage.Water
+	return f.count(water) > f.ingredientClaims().needed(water)
 }
 
 func (f *fieldSession) leatAdvance(stage, pack int) {
@@ -146,6 +183,7 @@ func (f *fieldSession) leatReply(job int, site, verb string) {
 		if verb != fmt.Sprintf("rescue:%d:%d", stage, i) {
 			continue
 		}
+		result := ""
 		switch stage {
 		case leatFind:
 			if i == 0 {
@@ -164,14 +202,33 @@ func (f *fieldSession) leatReply(job int, site, verb string) {
 			if i == 0 {
 				f.leatAdvance(leatDecoy, 2)
 			} else {
+				f.Marks[leatSmoke] = 1
 				f.leatAdvance(leatNest, 4|8)
 			}
 		case leatDecoy:
 			f.leatAdvance(leatNest, 8)
 		case leatNest:
+			if f.Marks[leatSmoke] != 0 {
+				if i == 1 {
+					if !f.canWashPitch() || !f.take(f.secondToll.coal.Yard.Cage.Water, 1) {
+						f.Progress.Message = d.Trail.Short
+						return
+					}
+					result = d.Trail.Washed
+				} else {
+					result = d.Trail.Marked
+					f.Marks[leatBrood] = 3
+					f.revivePatrol(paneKite)
+					f.revivePatrol(chainKite)
+				}
+				delete(f.Marks, leatSmoke)
+			}
 			f.leatAdvance(leatClear, 0)
 		}
 		f.Progress.Message = f.coalStep(job, 1).Task
+		if result != "" {
+			f.Progress.Message = result + " " + f.Progress.Message
+		}
 		return
 	}
 }

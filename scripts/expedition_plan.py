@@ -18,7 +18,7 @@ EXTRA_HOMELAND_BRIEFS = {
     "H08.11": ("fen_shoal", "fish", "side_shoal"),
     "H09.11": ("cloister_lifeline", "watch", "side_lifeline"),
 }
-REGIONAL_BRIEFS = {"Z01": 44, "Z02": 35, "Z03": 65, "Z04": 34, "Z05": 32, "Z06": 35, "Z07": 14}
+REGIONAL_BRIEFS = {"Z01": 45, "Z02": 35, "Z03": 65, "Z04": 34, "Z05": 32, "Z06": 35, "Z07": 14}
 TRIAL_REGIONS = {"Z05": "walking_wood", "Z06": "shelf", "Z07": "basin"}
 
 
@@ -81,6 +81,7 @@ def briefs():
     shoals = {job["quest"]["id"]: job["quest"] for job in data("shoals")["jobs"]}
     extras.update(shoals)
     extras["vale_line"] = data("survey_lift")["rescue"]["quest"]
+    extras["vale_door"] = data("survey_lift")["door"]["quest"]
     extras["salt_stitch"] = data("salt_stitch")["rescue"]["quest"]
     extras["salt_pin"] = data("salt_pin")["pin"]["quest"]
     extras["shoal_flag"] = data("shoals")["flag"]["quest"]

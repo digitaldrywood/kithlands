@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Three rescues on the route to 20 · #346
+
+On fd791ed7f with the extended TestFreshTwenty pilot, set KITHLANDS_FULL_STORIES=1 and KITHLANDS_CARRY_SUPPLIES=1 and run KITHLANDS_FRESH_TWENTY=1 or orchard. All [four fresh campaigns](proofs/expedition-three-rescues-ojwjtyyz/journeys.csv) completed, including Hal, Isca and either the hold and quarantine or Neve’s kitchen. A final reload confirmed saved outcomes. Combined 5.786 simulated hours across 433 encounters. No downs. Time from creation to 20 ranged from 80.7 to 91.0 minutes. After the Mint the solo Lightship route required ten meals and a drink while the trio used neither. Both parties reached the Mint without a weapon upgrade. Recheck these differences before touching XP. Human timing remains open.
+
 ## December 29 · A choice at the forge and a second crew at risk · #354 and #355
 
 Ren’s [hoist repair](proofs/expedition-bridle-H37mhYtR/bridle.webp) led to fitted guards for both smiths at 13. After Coal Orchard’s roof decision, [defend the exposed crew](proofs/expedition-canvas-KyLySBU3/canvas.webp). The unattended party lost the shelter in 6.8 seconds. The solo hero drove off both attackers at 24% health and the preset party stayed above 96%. Ten targeted checks passed including both earned routes, the recipe catalog, Saltglass road coverage and the eastern hive’s close-range counter. The earlier full run had seven failures. A combined rerun of those failures is pending. No human time credited.

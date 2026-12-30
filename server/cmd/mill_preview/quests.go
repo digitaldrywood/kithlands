@@ -1215,6 +1215,10 @@ func (f *fieldSession) questKill(e *foeState) {
 	f.diveKill(e.ID)
 	f.rentKill(e.ID)
 	f.houseKill(e.ID)
+	if e.ID == winchKeeper && f.baleActive() {
+		f.questItem(doorStep, 1)
+		f.Progress.Message = f.secondToll.survey.Door.Loose
+	}
 	if e.ID == captainMinn && f.minnActive() {
 		f.questItem(lineEvent, 1)
 		f.Progress.Message = f.secondToll.survey.Rescue.Book

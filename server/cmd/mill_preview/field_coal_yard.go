@@ -173,6 +173,14 @@ func (f *fieldSession) hoistStep(j *worksJob, n int) riverStep {
 	d := &f.secondToll.coal.Yard
 	s := j.Steps[n]
 	switch j.Quest.ID {
+	case "coal_smoke":
+		if n == 2 && f.Marks[leatBrood]&1 != 0 {
+			s.Task = f.secondToll.coal.Spill.Rescue.Trail.Glass
+		}
+	case "coal_catch":
+		if n == 2 && f.Marks[leatBrood]&2 != 0 {
+			s.Task = f.secondToll.coal.Spill.Rescue.Trail.Hook
+		}
 	case "coal_reflector":
 		if n >= 2 {
 			signal := int((f.Seed >> 2) & 1)

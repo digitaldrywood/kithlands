@@ -45,6 +45,7 @@
    "opener":{"name":"Boiling pitch","warning":"Interrupt or move off the hot grate.","windup":2.5,"impact":17,"radius":3.6,"reach":6,"recovery":1.9,"nextAttack":1.85}}
  ],
  "rescue":{
+  "trail":{"washed":"The pitch rinses off. The flock circles back.","marked":"Two kites follow your trail to the Yard.","line":"Pitch smokes on your boots. Two more kites are circling. Wash it off now or they’ll follow you to the glass pane and chain catch.","dry":"Fight two pairs in the Yard","wet":"Wash boots · spend 1 water","short":"No spare water. Spread out and dodge the dives.","glass":"Wash the pane south of the herb bank. Interrupt the kite and dodge the mite’s glass.","hook":"Set the catch south of the tray. Spread out. Dodge the kite before the chain swings."},
   "intro":"Nol • Hear that pipe knocking? My girl Leni taught me that call. She went to check the fire doors. Wet the downwind bank first so we can reach her. Leave the torch till she’s clear.",
   "item":"bandage","cover":"Three knocks come from the west trough. No torch until Leni is clear.",
   "short":"No spare Flax bandage. The nursery keeps clean linen.",
@@ -52,7 +53,7 @@
   "stops":[
    {"site":"toll_pier_coal_leat_grow","task":"Answer the tapping at the scalded trough.","line":"Leni • The nursery door’s shut, but the east one’s stuck. I tried to drag it free. Look at my palms. Can you wrap them? There’s clean linen in the grate box, past the borers.","choices":["Use 1 Flax bandage","Fetch clean linen"]},
    {"site":"toll_pier_coal_leat_liner","task":"Fetch linen at the nursery grate. Mind the pear borer.","line":"The top cloth is filthy. Under it, a clean roll stamped with Nol’s thumbprint. Leni holds out both hands.","choices":["Wrap both palms"]},
-   {"site":"toll_pier_coal_leat_scale","task":"Bring Leni to shelter at the brass scales.","line":"Leni • The Hearth Eater’s wedged in the east fire door. Its kite comes to the dinner bell. I can pull the rope from inside here. Meet it alone by the brush, or let Neve take me home and fight both at the trough.","choices":["Ring · split the pair","Go home · face both"]},
+   {"site":"toll_pier_coal_leat_scale","task":"Bring Leni to shelter at the brass scales.","line":"Leni • My bell splits the pair and scares off the flock. Send me home and you fight both. Save one water to wash off the pitch or the flock follows you to the Yard.","choices":["Ring · split the pair","Go home · face both"]},
    {"site":"toll_pier_coal_leat_brush","task":"Check the bell line in the east brush.","line":"Two peals and a third cut short. The bell falls quiet. You can see Leni waving through the weigh room glass.","choices":["Signal all clear"]},
    {"site":"toll_pier_coal_leat_glass","task":"Close the east fire door at the cracked trough.","line":"You knock a clot of pitch out of the hinge. The door drops and the smoke curling round your boots thins to a thread.","choices":["Latch the door"]}
   ],

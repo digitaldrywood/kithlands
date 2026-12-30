@@ -108,10 +108,10 @@ Count one minute in one place. A battle on the way to a quest is quest time. A c
 | H01–H09 | 6 core + 4 optional per origin, plus the kiln, bell inquiry, lantern moth, night kitchen, egg exchange, reef rescue, ticket inquiry, mudfish run and watch rescue | 99 | 90 |
 | CL01–CL12 | Lessons at 3, 10, 20, 40 and an optional mastery at 60 | 60 | 60 |
 | TR01–TR13 | First useful result, field decision, optional mastery | 39 | 39 |
-| Z01–Z18 | 26 assignments per shared region on average | 259 | 468 |
-| Total | Named or described work versus reserved capacity | 457 | 657 |
+| Z01–Z18 | 26 assignments per shared region on average | 260 | 468 |
+| Total | Named or described work versus reserved capacity | 458 | 657 |
 
-**209 regional assignments have no individual brief yet.** The regional count includes 44 briefs in Kingfisher Vale, 35 in the Far Roads, 34 in Coal Orchard, 65 in Saltglass Reach, 32 in the Walking Wood, 35 in Lantern Shelf and 14 in White Reed Basin. Each remaining region has a conflict, side activity, boss or challenge and a packet structure. Author its first three only when the preceding route is understood. These totals include redesigns of existing content. Never add the current journal count on top. Give an overlapping activity like the infirmary and First Aid lesson a single primary ID or genuinely different objectives. Count a choice, its alternate solution and its reload as one assignment.
+**208 regional assignments have no individual brief yet.** The regional count includes 45 briefs in Kingfisher Vale, 35 in the Far Roads, 34 in Coal Orchard, 65 in Saltglass Reach, 32 in the Walking Wood, 35 in Lantern Shelf and 14 in White Reed Basin. Each remaining region has a conflict, side activity, boss or challenge and a packet structure. Author its first three only when the preceding route is understood. These totals include redesigns of existing content. Never add the current journal count on top. Give an overlapping activity like the infirmary and First Aid lesson a single primary ID or genuinely different objectives. Count a choice, its alternate solution and its reload as one assignment.
 
 ## First parallel dispatch
 

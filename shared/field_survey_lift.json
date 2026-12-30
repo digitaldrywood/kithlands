@@ -4,6 +4,47 @@
     {"id":"survey_walk","kind":"passage","name":"Chain passage","x":208,"z":11,"w":4,"d":8},
     {"id":"survey_court","kind":"forge","name":"Sounding chamber","x":208,"z":22,"w":14,"d":14}
   ],
+  "door":{
+    "quest":{"id":"vale_door","level":6,"after":"vale_line","npc":"winter_pilot","name":"The child on the door","icon":"bag","gold":7,
+      "description":"Nim • The mine cook never came up for his pay. Hal found him on the bank, half drowned. He’d torn his kitchen door off its hinges and put his little girl on it. All he wants to know is whether she’s still singing.",
+      "benefit":"Get Kit home. The hands will help at the east sieve in Sootscar. Recover the shrine winch for help at the west pump too.",
+      "returnNote":"Take Kit on the Far Roads ferry to Nim.",
+      "readyLine":"She’s asking why her dad’s crying. Can you hear what she’s singing? That’s his song about the cook who married a fish. He’ll have to write a verse about a door."},
+    "rigs":[
+      {"site":"toll_chart_brother","task":"Meet Kit’s brother in Rose Arbour, east of Briarwild.","line":"The hands you sent ahead found Kit’s brother Ted. “She’s on the far side of a snag. There’s a rope round the handle. Wind in eight feet and I can reach her.”","take":"Take Ted’s handline","length":8},
+      {"site":"toll_chart_pulley","task":"Fetch Hal’s pulley in Mossy Hollow, east of the ferry.","line":"Hal • The hands had enough supper in them to carry the block out of the mine. It gives us a double purchase. Seven feet of rope will bring her in.","take":"Take Hal’s pulley","length":7}
+    ],
+    "raft":"Find the kitchen door at the north edge of Moonrush Marsh.",
+    "song":"The door is wedged between two roots. Kit’s on her knees, tapping a spoon on the hinge in time with her song. Hal points to a dry cleat west. A winch glints past the shrine guards to the south.",
+    "quiet":"Cleat · avoid shrine",
+    "hard":"Winch · Lv 7 keeper",
+    "choice":"Quiet haul brings Kit in and earns help at the east sieve. Take the shrine winch for help at the west pump too. Clear two guards, then face the keeper.",
+    "lead":"Rig the dry cleat west in Briarwild. Stay north of the shrine.",
+    "wind":"Line paid in %d of %d ft. Stop exactly on the red knot or the hinge slips. Ted takes two feet, Hal takes three.",
+    "two":"Ted · pull 2 ft","three":"Hal · pull 3 ft",
+    "slip":"The hinge slipped. The line’s back at zero. Try a different order.",
+    "clear":"Clear the mire by Silver Reed and the thief to its west.",
+    "ready":"Ring the flood winch east of Silver Reed when ready.",
+    "call":"The keeper sleeps under the wheel. Cut the bell wire for a quiet haul at the dry cleat instead, or ring now and fight him here.",
+    "ring":"Ring for the keeper",
+    "risk":"Spread before his leap. Move out of the second ring even if you guard the first.",
+    "retreat":"Return to the cleat",
+    "battle":"Defeat Bale, the winch keeper, at Silver Reed. Move clear of both rings.",
+    "loose":"Bale’s grip loosens. Free the flood winch at Silver Reed.",
+    "free":"Lower the hook",
+    "back":"Return to Kit at the edge of Moonrush Marsh.",
+    "arrived":"Kit • Can I keep the spoon? Dad said I could bang it as loud as I liked till somebody came. Will you tell him I never lost it?",
+    "home":"Carry Kit to the ferry",
+    "rope":"Hal’s crew will hold the sieve line. Boiling slag gives you an extra second to dodge.",
+    "wheel":"The crew saved the winch. Boiling slag and Piston shot both give you an extra second to dodge.",
+    "east":"Hal’s hands hold the line. Boiling slag gives you one more second to dodge.",
+    "west":"Hal’s winch slows Piston shot by one second.",
+    "bonus":1,
+    "phases":[
+      {"threshold":100,"name":"Catch the drum","frequency":3,"windup":2.3,"interval":2.15,"radius":2.1,"power":1},
+      {"threshold":55,"name":"Unspooling wire","frequency":2,"windup":2.1,"interval":1.95,"radius":3.15,"power":2,"woundOnHit":true}
+    ]
+  },
   "rescue":{
     "quest":{"id":"vale_line","level":5,"after":"winter_light","npc":"winter_pilot","name":"Twelve feet of rope","icon":"armor","quality":1,
       "description":"Nim • My brother Hal taught me to splice. Sent me twelve feet of rope this morning with a knot for every hand on his shift. The last knot’s his. Captain Minn’s got them working the flooded mine again. Take a trail ration if you can. They went down yesterday without their dinner.",
@@ -40,6 +81,11 @@
     "help":{"threshold":55,"name":"Checked chain","frequency":2,"windup":3.2,"interval":1.9,"radius":1.9,"power":2}
   },
   "sites":[
+    {"id":"toll_chart_pulley","kind":"toll","prop":"treasure","name":"Hal’s pulley","x":27,"z":36.5},
+    {"id":"toll_chart_brother","kind":"toll","prop":"treasure","name":"Ted’s line","x":63,"z":35.5},
+    {"id":"toll_chart_raft","kind":"toll","prop":"treasure","name":"Kitchen door","x":52,"z":43.5},
+    {"id":"toll_chart_cleat","kind":"toll","prop":"treasure","name":"Dry cleat","x":38,"z":44},
+    {"id":"toll_chart_winch","kind":"toll","prop":"treasure","name":"Flood winch","x":55,"z":58},
     {"id":"toll_chart_line","kind":"toll","prop":"treasure","name":"Hal’s line","x":233,"z":4.4},
     {"id":"toll_chart_net","kind":"toll","prop":"treasure","name":"Cistern net","x":255,"z":-4.4},
     {"id":"vale_talla","kind":"npc","model":"Hermit","name":"Talla, hill surveyor","x":37,"z":8.2},
@@ -52,6 +98,9 @@
     {"id":"toll_chart_tally","kind":"toll","prop":"treasure","name":"Keeper’s tally","x":211,"z":26.6}
   ],
   "patrols":[
+    {"id":"vale_bale","name":"Bale, keeper of the winch","kind":"wolf","level":7,"bonusHP":192,"livery":"41626b","x":51,"z":57,"to_x":53,"to_z":58,"independentPace":true,"pacePhase":2.7,
+      "opener":{"name":"Chain leap","warning":"Spread and leave the leap. A block still brings the drum down.","reach":8,"windup":2.25,"radius":2.15,"impact":4,"crowdPower":4,"followOnBlock":true,"travel":0.55,"landing":1.35,"recovery":1.65},
+      "followUp":{"name":"Rolling drum","warning":"Step beyond the wider ring or take a wound.","windup":2.05,"radius":3.25,"impact":4,"woundOnHit":true}},
     {"id":"vale_minn","name":"Captain Minn","kind":"goblin","level":5,"bonusHP":110,"livery":"983e36","x":228,"z":2,"to_x":231,"to_z":2,"independentPace":true,"pacePhase":3.5,
      "opener":{"name":"Rigger’s hook","warning":"Spread and leave the hook ring. Minn pulls a second time on a hit.","windup":2.4,"reach":8,"radius":2,"crowdPower":3,"impact":3,"recovery":1.6},
      "followUp":{"name":"Heel drag","warning":"Step out of the widening chain before it catches your ankle.","windup":2.1,"radius":2.8,"impact":2,"woundOnHit":true}},

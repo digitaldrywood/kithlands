@@ -266,6 +266,11 @@ func (f *fieldSession) cargoCard(site fieldSite, c *councilCard, add func(string
 		}
 		c.Clue += " " + sled.Hint
 	}
+	if n == 0 {
+		if hint := f.doorHelp(j.Foes[0]); hint != "" {
+			c.Clue += " " + hint
+		}
+	}
 	if _, hint := f.ridgeDray(j); n == 0 && hint != "" {
 		c.Clue += " " + hint
 	}

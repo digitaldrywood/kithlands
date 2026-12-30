@@ -221,6 +221,9 @@ func pilotWinterDeparture(c *campaign, mode string, stopAtReeds bool, rules stri
 	}
 	p.visit("roads")
 	pilotTern(c, ternWest, false)
+	if c.fullStories {
+		pilotValeLine(c, mode, func(string) {})
+	}
 	if os.Getenv("KITHLANDS_COAT") == "1" {
 		playBellCoat(c, tank, func(string) {})
 	}

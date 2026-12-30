@@ -91,6 +91,10 @@ func pilotWorksRoute(p *pilgrimage, skilled bool, limit int, route string, save 
 		c.visit(q.NPC)
 		c.claim(q.ID)
 		p.checkpoint(q.Name)
+		if c.fullStories && q.ID == "salt_roof" {
+			p.sharesRecovery()
+			pilotTideStitch(p, func(string) {})
+		}
 	}
 	if c.downs > downs {
 		c.fail("worker down")

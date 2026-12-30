@@ -527,6 +527,9 @@ func (f *fieldSession) sowDormant(id string) bool {
 	if key := relayEnemy(id); key != 0 {
 		return f.Marks[relayGuard] != key
 	}
+	if bit := pitchWingBit(id); bit != 0 {
+		return f.Marks[leatBrood]&bit == 0
+	}
 	if bit := leatBit(id); bit != 0 {
 		return f.Marks[leatPack]&bit == 0
 	}

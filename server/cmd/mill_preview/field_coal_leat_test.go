@@ -18,7 +18,7 @@ func pilotLeni(p *pilgrimage, q questDef) {
 	switch os.Getenv("KITHLANDS_LEAT") {
 	case "split":
 		paired = false
-	case "pair":
+	case "pair", "rinse":
 		paired = true
 	}
 	wrap := false
@@ -49,7 +49,21 @@ func pilotLeni(p *pilgrimage, q questDef) {
 		if n == leatRefuge && paired {
 			k = 1
 		}
+		water := f.secondToll.coal.Yard.Cage.Water
+		drinks := f.count(water)
+		if n == leatNest && os.Getenv("KITHLANDS_LEAT") == "rinse" {
+			k = 1
+		}
 		replyPier(c, s.Site, fmt.Sprintf(":rescue:%d:%d", n, k))
+		if n == leatNest {
+			expected := 0
+			if paired && k == 0 {
+				expected = 3
+			}
+			if f.Marks[leatBrood] != expected || f.count(water) != drinks-k {
+				c.fail("wrong response to Leni's pitch warning")
+			}
+		}
 		if f.Marks[leatStep] == n || f.progress(q) != 1 {
 			c.fail("failed Leni step")
 		}
@@ -89,7 +103,7 @@ func TestEarnedLeat(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if g.Marks[leatBell] != f.Marks[leatBell] || g.Marks[leatStep] != leatClear || g.Marks[leatPack] != 0 {
+			if g.Marks[leatBrood] != f.Marks[leatBrood] || g.Marks[leatBell] != f.Marks[leatBell] || g.Marks[leatStep] != leatClear || g.Marks[leatPack] != 0 {
 				t.Fatal("lost outcome on reload")
 			}
 		})
@@ -170,5 +184,68 @@ func TestLeatLegacy(t *testing.T) {
 	f = reopen(f)
 	if f.Marks[leatBell] != 2 || f.foe("leat_sentry") == nil || f.foe("leat_matron") == nil || f.foe("leat_scout") != nil {
 		t.Fatal("changed bell decision")
+	}
+	f.leatAdvance(leatNest, 0)
+	f.prepareSow()
+	latch := f.leatStop().Site
+	f.warp(f.place(latch).point)
+	water := f.secondToll.coal.Yard.Cage.Water
+	f.setCount(water, 2)
+	f = reopen(f)
+	if s := f.leatStop(); s.Line != d.Trail.Line || len(s.Choices) != 2 || s.Choices[1] != d.Trail.Wet {
+		t.Fatal("lost pitch trail preview at latch")
+	}
+	t.Run("legacy latch", func(t *testing.T) {
+		g := reopen(f)
+		delete(g.Marks, leatSmoke)
+		g = reopen(g)
+		if len(g.leatStop().Choices) != 1 {
+			t.Fatal("forced a new choice after an old decision")
+		}
+		g.coalReply(latch, "rescue:5:0")
+		if g.Marks[leatStep] != leatClear || g.Marks[leatBrood] != 0 {
+			t.Fatal("brood appeared on an old save")
+		}
+	})
+	t.Run("rinse", func(t *testing.T) {
+		g := reopen(f)
+		g.coalReply(latch, "rescue:5:1")
+		g = reopen(g)
+		g.coalReply(latch, "rescue:5:1")
+		if g.count(water) != 1 || g.Marks[leatStep] != leatClear || g.Marks[leatBrood] != 0 || g.foe(paneKite) != nil || g.foe(chainKite) != nil {
+			t.Fatal("lost rinse or double charge")
+		}
+	})
+	f.setCount(water, 0)
+	f.coalReply(latch, "rescue:5:1")
+	if f.Marks[leatStep] != leatNest || f.Marks[leatSmoke] == 0 {
+		t.Fatal("rinsed without water")
+	}
+	f.coalReply(latch, "rescue:5:0")
+	f = reopen(f)
+	if f.Marks[leatStep] != leatClear || f.Marks[leatBrood] != 3 || f.foe(paneKite) == nil || f.foe(chainKite) == nil {
+		t.Fatal("lost pitch wings on reload")
+	}
+	before := f.Progress.XP
+	for i, wing := range []string{paneKite, chainKite} {
+		j := &f.secondToll.coal.Yard.Jobs[i]
+		if f.hoistStep(j, 2).Task != []string{d.Trail.Glass, d.Trail.Hook}[i] {
+			t.Fatal("no advance warning", wing)
+		}
+		f.warp(f.place(j.Steps[2].Site).point)
+		ally := []string{"yard_glint", yardChewer}[i]
+		guard, _ := f.liveFoe(ally)
+		if guard < 0 {
+			t.Fatal("no ally", ally)
+		}
+		ids, _ := f.patrolAssistIDs(guard)
+		if len(ids) != 1 || ids[0] != wing {
+			t.Fatal("unlinked pair", ids)
+		}
+		f.hit(f.foe(wing), tank, 10000, "attack")
+		f = reopen(f)
+		if f.Progress.XP != before || f.foe(wing) != nil || !f.sowDormant(wing) || f.hoistStep(j, 2).Task != j.Steps[2].Task {
+			t.Fatal("repeated pitch wing or stale warning", wing)
+		}
 	}
 }

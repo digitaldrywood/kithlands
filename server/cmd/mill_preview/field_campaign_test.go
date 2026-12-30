@@ -17,6 +17,7 @@ import (
 // client. No position changes, XP grants or inventory shortcuts. This is a
 // lower-bound pacing check, not a measurement of human reading or exploration.
 type campaign struct {
+	fullStories                               bool
 	rideRoad                                  bool
 	mountedMetres                             float64
 	mountCalls                                int

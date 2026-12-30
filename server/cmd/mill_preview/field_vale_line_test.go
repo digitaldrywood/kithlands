@@ -148,106 +148,10 @@ func TestEarnedLineRescue(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			guide := func(want string) {
-				t.Helper()
-				for _, row := range c.v.Quests {
-					if row.ID == lineQuest {
-						if row.Action != "use:"+want {
-							t.Errorf("route to %s: got %s %s", want, row.Action, row.Objective)
-						}
-						return
-					}
-				}
-				t.Errorf("missing guidance to %s", want)
+			item := pilotValeLine(c, mode, save)
+			if os.Getenv("KITHLANDS_DOOR") == "1" {
+				pilotDoor(c, mode == "trio", save)
 			}
-			save("start")
-			start, enc, kills := f.Elapsed, c.encounters, c.kills
-			t.Logf("measure %s level %d at Tern", mode, c.v.Level)
-			c.visit("winter_pilot")
-			c.acceptQuest(lineQuest)
-			guide("brine_back")
-			c.visit("brine_back")
-			if mode == "solo" {
-				c.visit("market")
-				c.turn("buy:ration")
-			}
-			c.visit("gateway")
-			save("entry")
-			guide(lineStation)
-			pierChoice(c, lineStation, ":cut")
-			guide(lineNet)
-			c.visit(lineNet)
-			save("net")
-			before := f.count("ration")
-			if mode == "solo" {
-				replyPier(c, lineNet, ":feed")
-				if f.count("ration") != before-1 || f.Marks[lineHelp] != 1 {
-					t.Fatal("missed supper")
-				}
-			} else {
-				replyPier(c, lineNet, ":walk")
-				if f.count("ration") != before || f.Marks[lineHelp] != 0 {
-					t.Fatal("spent supper")
-				}
-			}
-			c.visit(lineStation)
-			save("signal")
-			replyPier(c, lineStation, ":pull")
-			save("captain")
-			fightStart := f.Elapsed
-			cast := ""
-
-			for range 400 {
-				if f.Marks[lineEvent] >= 4 {
-					break
-				}
-				if e := f.foe(captainMinn); e != nil && e.Cast != "" && e.Cast != cast {
-					cast = e.Cast
-					t.Logf("Captain %.1fs · %s", f.Elapsed-fightStart, cast)
-				}
-				if c.v.Combat {
-					c.fight()
-				} else {
-					c.turn("engage:" + captainMinn)
-				}
-			}
-			if f.Marks[lineEvent] != 4 {
-				c.fail("captain survived")
-			}
-			t.Logf("Captain %s %.1fs", mode, f.Elapsed-fightStart)
-			pierChoice(c, lineStation, ":take")
-			guide("vault_exit")
-			c.visit("vault_exit")
-			guide("roads")
-			c.visit("roads")
-			c.visit("winter_pilot")
-			save("ready")
-			c.tick("talk:" + lineQuest)
-			if c.v.Council == nil || c.v.Council.Errand == nil || len(c.v.Council.Errand.Choices) != 2 {
-				c.fail("missing line reward")
-			}
-			n := len(f.Equipment)
-			for _, reply := range c.v.Council.Replies {
-				if strings.HasPrefix(reply.ID, "complete:"+lineQuest+":Oak") {
-					c.tick("reply:" + reply.ID)
-					break
-				}
-			}
-			if !f.done(lineQuest) || len(f.Equipment) != n+1 {
-				c.fail("unpaid crew")
-			}
-			item := f.Equipment[n]
-			kit := f.rewardLoadout(f.hero(f.Lineup[f.Leader]))
-			change := f.comparison(item, &kit)
-			if item.Slot != "shoulders" || !bandImprovement(change) {
-				t.Errorf("not an upgrade %s", rewardComparison(change))
-			}
-			c.turn("equip:" + item.ID)
-			if f.rewardLoadout(f.hero(f.Lineup[f.Leader])).worn[item.Slot].ID != item.ID {
-				c.fail("could not equip")
-			}
-			save("worn")
-			t.Logf("measure %s +%.1fs %d encounters %d kills %d downs %s %s", mode, f.Elapsed-start, c.encounters-enc, c.kills-kills, c.downs, item.Name, rewardComparison(change))
 			c.visit("brine_down")
 			c.visit("winter_wright")
 			c.acceptQuest("winter_spar")
@@ -260,10 +164,121 @@ func TestEarnedLineRescue(t *testing.T) {
 			}
 			c.visit("winter_wright")
 			c.claim("winter_spar")
+			if os.Getenv("KITHLANDS_DOOR") == "1" {
+				pilotDoorPayoff(c, mode == "trio", save)
+			}
 			g := reloadOrders(t, f)
 			if !g.done(lineQuest) || g.rewardLoadout(g.hero(g.Lineup[g.Leader])).worn[item.Slot].ID != item.ID || g.foe(captainMinn) != nil {
 				t.Fatal("invalid rescue reload")
 			}
 		})
 	}
+}
+
+func pilotValeLine(c *campaign, mode string, save func(string)) fieldItem {
+	t, f := c.t, c.f
+	nearby, provisioned := c.collectNearby, c.provisioned
+	c.collectNearby, c.provisioned = true, true
+	defer func() { c.collectNearby, c.provisioned = nearby, provisioned }()
+	guide := func(want string) {
+		t.Helper()
+		for _, row := range c.v.Quests {
+			if row.ID == lineQuest {
+				if row.Action != "use:"+want {
+					t.Errorf("route to %s: got %s %s", want, row.Action, row.Objective)
+				}
+				return
+			}
+		}
+		t.Errorf("missing guidance to %s", want)
+	}
+	save("start")
+	start, enc, kills := f.Elapsed, c.encounters, c.kills
+	t.Logf("measure %s level %d at Tern", mode, c.v.Level)
+	c.visit("winter_pilot")
+	c.acceptQuest(lineQuest)
+	guide("brine_back")
+	c.visit("brine_back")
+	if mode == "solo" {
+		c.visit("market")
+		c.turn("buy:ration")
+	}
+	c.visit("gateway")
+	save("entry")
+	guide(lineStation)
+	pierChoice(c, lineStation, ":cut")
+	guide(lineNet)
+	c.visit(lineNet)
+	save("net")
+	before := f.count("ration")
+	if mode == "solo" {
+		replyPier(c, lineNet, ":feed")
+		if f.count("ration") != before-1 || f.Marks[lineHelp] != 1 {
+			t.Fatal("missed supper")
+		}
+	} else {
+		replyPier(c, lineNet, ":walk")
+		if f.count("ration") != before || f.Marks[lineHelp] != 0 {
+			t.Fatal("spent supper")
+		}
+	}
+	c.visit(lineStation)
+	save("signal")
+	replyPier(c, lineStation, ":pull")
+	save("captain")
+	fightStart := f.Elapsed
+	cast := ""
+
+	for range 400 {
+		if f.Marks[lineEvent] >= 4 {
+			break
+		}
+		if e := f.foe(captainMinn); e != nil && e.Cast != "" && e.Cast != cast {
+			cast = e.Cast
+			t.Logf("Captain %.1fs · %s", f.Elapsed-fightStart, cast)
+		}
+		if c.v.Combat {
+			c.fight()
+		} else {
+			c.turn("engage:" + captainMinn)
+		}
+	}
+	if f.Marks[lineEvent] != 4 {
+		c.fail("captain survived")
+	}
+	t.Logf("Captain %s %.1fs", mode, f.Elapsed-fightStart)
+	pierChoice(c, lineStation, ":take")
+	guide("vault_exit")
+	c.visit("vault_exit")
+	guide("roads")
+	c.visit("roads")
+	c.visit("winter_pilot")
+	save("ready")
+	c.tick("talk:" + lineQuest)
+	if c.v.Council == nil || c.v.Council.Errand == nil || len(c.v.Council.Errand.Choices) != 2 {
+		c.fail("missing line reward")
+	}
+	n := len(f.Equipment)
+	for _, reply := range c.v.Council.Replies {
+		if strings.HasPrefix(reply.ID, "complete:"+lineQuest+":Oak") {
+			c.tick("reply:" + reply.ID)
+			break
+		}
+	}
+	if !f.done(lineQuest) || len(f.Equipment) != n+1 {
+		c.fail("unpaid crew")
+	}
+	item := f.Equipment[n]
+	kit := f.rewardLoadout(f.hero(f.Lineup[f.Leader]))
+	change := f.comparison(item, &kit)
+	if item.Slot != "shoulders" || !bandImprovement(change) {
+		t.Errorf("not an upgrade %s", rewardComparison(change))
+	}
+	c.turn("equip:" + item.ID)
+	if f.rewardLoadout(f.hero(f.Lineup[f.Leader])).worn[item.Slot].ID != item.ID {
+		c.fail("could not equip")
+	}
+	save("worn")
+	t.Logf("measure %s +%.1fs %d encounters %d kills %d downs %s %s", mode, f.Elapsed-start, c.encounters-enc, c.kills-kills, c.downs, item.Name, rewardComparison(change))
+	return item
 }

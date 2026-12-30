@@ -199,6 +199,10 @@ func pilotLightshipEnd(p *pilgrimage, dir string, side int, challenge func()) {
 		trialCheckpoint(p, dir)
 		c.t.Logf("Drydock %s XP %d L%d at %.1fs", q.ID, c.f.Progress.XP, c.v.Level, c.f.Elapsed)
 	}
+	if c.fullStories {
+		pilotQuarantine(p, side == 0)
+		c.equipFitting(c.f.secondToll.shoals.Flag.Quest)
+	}
 	pierChoice(c, lightReturn, ":cross")
 	trialCheckpoint(p, dir)
 	if c.v.Level < 20 || !c.f.near(c.f.place(lightFerry)) || c.f.Marks[lightLens] != side+1 || c.f.foe(lightCaptain) != nil {

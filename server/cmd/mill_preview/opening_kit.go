@@ -184,6 +184,9 @@ func (f *fieldSession) fittingTool(d storyDef) bool {
 }
 
 func (f *fieldSession) markOpeningCast(e *foeState, name string, duration, radius float64, center point) {
+	if f.doorHelp(e.ID) != "" {
+		duration += f.secondToll.survey.Door.Bonus
+	}
 	switch f.preparedTool(e.ID) {
 	case openingReadySlow:
 		duration += .65

@@ -792,6 +792,11 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		}
 		return
 	}
+	if bit := pitchWingBit(e.ID); bit != 0 {
+		f.Marks[leatBrood] &^= bit
+		f.dirty = true
+		return
+	}
 	if bit := leatBit(e.ID); bit != 0 {
 		f.Marks[leatPack] &^= bit
 		f.dirty = true
@@ -1115,6 +1120,9 @@ func (f *fieldSession) combatSpec(e fieldEnemy) foeSpec {
 			spec.Phases = f.secondToll.reeds.tight
 		}
 	}
+	if e.ID == winchKeeper {
+		spec.Phases = f.secondToll.survey.Door.Phases
+	}
 	if e.ID == captainMinn {
 		spec.Phases = f.lineSwings()
 	}
@@ -1272,7 +1280,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	if f.holdSnapclaw(e) || f.holdEcho(e) || f.holdMudfish(e) || f.holdScavenger(e) || f.holdKite(e) || f.holdGrateThief(e) || f.holdStoneMite(e) || f.holdSilkHunter(e) {
 		return
 	}
-	if e.ID == surveyGuardian && !f.surveyKeeperActive() || e.ID == captainMinn && !f.minnActive() {
+	if e.ID == surveyGuardian && !f.surveyKeeperActive() || e.ID == captainMinn && !f.minnActive() || e.ID == winchKeeper && !f.baleActive() {
 		e.HP = 0
 		e.Chasing = false
 		return
