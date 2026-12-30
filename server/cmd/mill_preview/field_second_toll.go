@@ -320,6 +320,7 @@ func (f *fieldSession) visitToll(site fieldSite) {
 	}
 	f.secondToll.mint.News.open = false
 	f.secondToll.mint.Board.page = ""
+	f.secondToll.coal.ShiftLine.open = false
 	f.secondToll.mint.Order.Grip.review = ""
 	f.detourHost = site.ID
 	if strings.HasPrefix(site.ID, thrushPrefix) {

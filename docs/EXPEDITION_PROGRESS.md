@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · The pickers’ passenger line · #346
+
+In the level 20 trial, TestShiftLine and TestEarnedShiftLine passed both fares, reload, five stops and ordinary exit. The 173 m crossing took 38.8 seconds on foot and 2.7 by rail with scripted controls. This saves time on repeat visits. It adds no measured human hours. Inspected the [quote and destination list](proofs/expedition-passenger-QHj3rsHu/passenger.webp) and moved the Choir bell clear of the arch. Headless desktop creation and reload, web arrival and reload, validation and balance simulation passed.
+
 ## December 29 · One bolt of sailcloth · #354
 
 TestFerryOrder and TestEarnedFerryOrder passed. [Both offers](proofs/expedition-fittings-sA4h875c/fittings.webp) were confirmed on disposable Chrome saves. In matched automated runs Rook’s harness reduced damage taken across 13 required fights from 186 to 153. Mira’s mantle made no difference to damage on the same route. Back-line pressure remains open. Native creation and save reload, Chrome saved arrival and reload, data validation and balance simulation passed for the combined build.

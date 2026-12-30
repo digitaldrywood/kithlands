@@ -1,5 +1,28 @@
 {
  "coal":{"name":"Coal Orchard","x":0,"z":1100,"w":218,"d":200},
+ "shiftLine":{
+  "price":220,"packed":170,"item":"iron","units":2,
+  "lead":"Ask at the brass scales east of the kitchen about Neve’s passenger line.",
+  "offer":"Price the passenger line",
+  "terms":"Neve • Half my pickers walk home in the dark. We’ve got a spare car, but the brake shoes are worn through. Cover the repair once and your party rides free. We can run from here to the wagon today. Myra and Beryl will open three more stops as you clear their yards.",
+  "quote":"Purse %d g · %d spare %s. Pay %d g or bring %d spare %s and %d g.",
+  "hire":"Pay %d g for the full repair",
+  "supply":"Give %d %s and %d g",
+  "receipt":"The first car is full of pickers. Your party can ride free at every open stop.",
+  "open":"Ride the passenger line",
+  "route":"Choose a stop. Your whole party rides free.",
+  "locked":"Next stop · %s after %s.",
+  "busy":"Passengers only. Finish your escort or unload your cargo before boarding.",
+  "wait":"Gather your party and finish what you’re doing before boarding.",
+  "arrival":"Passenger line · %s",
+  "stops":[
+   {"site":"toll_pier_coal_home","after":"coal_water"},
+   {"site":"toll_pier_coal_leat_scale","after":"coal_water"},
+   {"site":"toll_pier_coal_yard_fitter","after":"coal_smoke"},
+   {"site":"toll_pier_sow_basin","after":"coal_pitch"},
+   {"site":"toll_pier_sow_door","after":"coal_choir"}
+  ]
+ },
  "areas":[
   {"id":"coal_tip","name":"The Tip Yard","x":0,"z":1020,"w":29,"d":25,"kind":"clearing","wild":true,"district":"coal"},
   {"id":"coal_cut","name":"The Lime Line","x":0,"z":1045,"w":11,"d":40,"kind":"road","wild":true,"district":"coal"},

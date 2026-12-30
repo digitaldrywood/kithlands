@@ -30,6 +30,8 @@ type coalPickerRun struct {
 }
 
 type coalArrival struct {
+	ShiftLine shiftLine
+
 	follow   map[string][]orchardLink
 	Picker   coalPickerRun
 	relief   *coalRelief
@@ -190,6 +192,9 @@ func (f *fieldSession) checkCoalArrival() error {
 		}
 	}
 	if err := d.Spill.Runner.check(f); err != nil {
+		return err
+	}
+	if err := f.checkShiftLine(); err != nil {
 		return err
 	}
 	if err := f.checkCoalAssay(); err != nil {
@@ -368,6 +373,9 @@ func (f *fieldSession) coalBook(book []questDef) []questDef {
 				if !f.done("coal_smoke") {
 					q.Coda = d.Spill.Next + " " + q.Coda
 				}
+				if len(f.rules.Levels) >= 20 && f.Marks[shiftPaid] == 0 {
+					q.Coda += " " + d.ShiftLine.Lead
+				}
 				q.Coda += f.supperLead(true)
 				if len(d.Choir.Jobs) > 0 && !f.done("coal_lift") && f.Marks[kitchenRoute] == 0 {
 					q.Coda += " " + d.Spill.Runner.Lead
@@ -409,7 +417,7 @@ func (f *fieldSession) coalCurrent() (int, int) {
 	return -1, 0
 }
 
-func (f *fieldSession) coalWorkCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+func (f *fieldSession) coalTaskCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.coal
 	c.Quest, c.Question = d.Coal.Name, site.Name
 	if f.sluiceCard(site.ID, c, add) || f.bowlCard(site.ID, c, add) {
@@ -487,6 +495,10 @@ func (f *fieldSession) coalWorkCard(site fieldSite, c *councilCard, add func(str
 func (f *fieldSession) coalReply(site, verb string) {
 	d := &f.secondToll.coal
 	f.detourHost = ""
+	if action, ok := strings.CutPrefix(verb, "line:"); ok {
+		f.shiftReply(site, action)
+		return
+	}
 	if order, ok := strings.CutPrefix(verb, "basket:"); ok {
 		f.kitchenReply(site, order)
 		return

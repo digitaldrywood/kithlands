@@ -363,7 +363,44 @@ static func _effect(land, shape, at: Vector3, channel: String, choice: int) -> v
 	land.set_meta("leat_effects", effects)
 
 
+static func _shift_bells(land, stops: Array) -> void:
+	if stops == land.get_meta("shift_stops", []):
+		return
+	land.set_meta("shift_stops", stops)
+	var bells: Dictionary = land.get_meta("shift_bells", {})
+	for id in bells:
+		if is_instance_valid(bells[id]):
+			bells[id].visible = id in stops
+	for id in stops:
+		if is_instance_valid(bells.get(id)):
+			continue
+		for site in land._world.sites:
+			if site.id != id:
+				continue
+			var offset := Vector3(2.9, 0., 1.97) if id == "toll_pier_sow_door" else Vector3(1.85, 0., .55)
+			var at := Vector3(site.x, 0., site.z) + offset
+			at.y = land.footing.height(at)
+			var c := Carving.new("shift_bell")
+			for side in [-1., 1.]:
+				var post := Vector3(.51 * side, 0., 0.)
+				c.beam(post - Vector3.UP * .25, post + Vector3.UP * 2.65, .115, BARK, .085)
+				for y in [.44, 1.96, 2.08]:
+					c.beam(post + Vector3.UP * y, post + Vector3.UP * (y + .095), .128, "43b8ac")
+				c.slab(Vector3(.34 * side, 2.74, 0.), Vector3(.84, .09, .94), "285860", 0., -side * .38)
+			c.slab(Vector3(0., 2.49, 0.), Vector3(1.46, .16, .23), BARK)
+			c.beam(Vector3.UP * 2.45, Vector3.UP * 2.22, .074, SOOT)
+			c.beam(Vector3.UP * 2.28, Vector3.UP * 2.1, .11, "f3c467", .23, 12)
+			c.beam(Vector3.UP * 2.1, Vector3.UP * 1.77, .23, COPPER, .31, 12)
+			c.beam(Vector3.UP * 1.77, Vector3.UP * 1.67, .31, "f3c467", .41, 12)
+			c.beam(Vector3.UP * 1.7, Vector3.UP * .86, .027, LIME)
+			c.beam(Vector3.UP * 1.04, Vector3.UP * .84, .075, COPPER, .11)
+			bells[id] = Salt.add(land, c, at)
+			land.set_meta("shift_bells", bells)
+			break
+
+
 static func refresh(land, data: Dictionary) -> void:
+	_shift_bells(land, data.get("shift_line", []))
 	var effects: Array = land.get_meta("leat_effects", [])
 	for i in range(effects.size() - 1, -1, -1):
 		var row: Array = effects[i]

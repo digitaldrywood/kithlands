@@ -803,6 +803,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	}
 	pos := f.anchor()
 	if f.inCoal(pos) {
+		frame.ShiftLine = f.shiftStops()
 		frame.CoalBurn = f.Marks[coalFirst]
 		if stage := f.Marks[coalPicker]; stage != 0 && f.coalRemaining() > 0 {
 			frame.CoalPicker = stage
