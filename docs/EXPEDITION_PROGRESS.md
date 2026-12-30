@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Both level 20 endings · #354, #355
+
+[All 76 solo journeys](proofs/expedition-matrix-8nT7OjVf/founders.csv) on 9cbae1bc6 reached the chosen ending and reloaded the same founder and class at 20. Matched all nine origins, all twelve classes and every legal pairing across the roads. The combined 107.37 simulated hours span 76 different characters. [Ten later party and solo runs](proofs/expedition-matrix-8nT7OjVf/mint.csv) from the Mint took another 3.95 simulated hours across 200 fights. No new human time verified. The current local build includes cd1ab054e and the trial launcher changes in 1967e1e9b. Checked the installed ad hoc signature, desktop arrival and reload, browser reload and the live arrival.bin, index.js and index.pck on ports 19728 through 19732. These checks do not requalify every class on the newest build. Public cap remains 15.
+
 ## December 30 · Converted saves on Mac · #354
 
 The [browser to Mac round trip](proofs/expedition-resume-CUMUBpSZ/converted.webp) retained the Coal Orchard pin and the company’s 5,020 active and 597 held XP. The browser and Mac launcher lock the same converted folder on macOS. Six integration tests passed, including the original level 15 talent conversion, alternate slot isolation and duplicate launch rejection. A previously expanded fixture was rejected by the conversion test as expected. The signed renderer reported resources remaining during forced exit. Normal headless shutdown passed. No interactive Mac performance claim.
