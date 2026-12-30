@@ -344,6 +344,10 @@ func reserveOrchard(t *testing.T, continuous, meadow bool) {
 
 func orchardPassage(p *pilgrimage, dir string, side int, hold bandReserve, meadow bool) {
 	party := side == 1
+	var before journeyBudget
+	if p.skipBunks && p.provisioned {
+		before = *p.budget
+	}
 	orchardApproach(p, side, 2-side, meadow)
 	reserveGear(p, hold)
 	pilotYard(p, dir, false, 4)
@@ -351,10 +355,15 @@ func orchardPassage(p *pilgrimage, dir string, side int, hold bandReserve, meado
 	reserveGear(p, hold)
 	pilotKilnChoir(p, dir, side+1, party)
 	if p.skipBunks && p.provisioned {
-		b := p.budget
+		b := *p.budget
+		b.food -= before.food
+		b.water -= before.water
+		b.aid -= before.aid
+		b.mealsSpent -= before.mealsSpent
+		b.rests -= before.rests
 		left, _ := p.f.recoveryStock()
 		p.t.Logf("Packed Orchard meals=%d water=%d aid=%d charged=%d left=%d stops=%d", b.food, b.water, b.aid, b.mealsSpent, left, b.rests)
-		if b.rests != 0 || b.food == 0 || b.mealsSpent != b.food {
+		if b.rests != 0 || !party && b.food == 0 || b.mealsSpent != b.food {
 			p.fail("expected recovery from carried meals")
 		}
 	}

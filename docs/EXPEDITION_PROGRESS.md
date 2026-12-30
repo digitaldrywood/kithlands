@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Carry supplies from the Mint · #354
+
+TestFreshTwenty now records actual consumption from the Mint departure and can bypass the roadside bunks. Both roads, solo and party, completed from creation and reloaded at 20 in 5.37 combined simulated hours across four repeated runs. See docs/proofs/expedition-supplies-mknnfbf_/journeys.csv. One Lightship trio finished without a meal or drink and carried 1,156 gold home. First-play hours remain unknown.
+
 ## December 29 · Iva’s seal · #346
 
 Fenn can trade the daily shipment for a cure that stays useful after recruitment. All five classes completed the new branch in TestFreshFerryAssay. TestFerryAssayParty checked the actual patient, a fallen Fenn and unrelated ailments. Both previous shipments passed. Inspected the choice, vials, overflow and return in the browser. See [the choice and test tank](proofs/expedition-iva-nAbC2EiQ/iva.webp).

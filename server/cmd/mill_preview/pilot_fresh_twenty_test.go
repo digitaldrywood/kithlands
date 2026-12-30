@@ -50,6 +50,8 @@ func TestFreshTwenty(t *testing.T) {
 				}
 			}
 			p.provisioned = true
+			p.skipBunks = os.Getenv("KITHLANDS_CARRY_SUPPLIES") == "1"
+			before := *p.budget
 			end, road := "shoal_light", "Lightship"
 			if orchard {
 				end, road = "coal_roof", "Orchard"
@@ -67,6 +69,8 @@ func TestFreshTwenty(t *testing.T) {
 				p.fail("incomplete fresh journey")
 			}
 			t.Logf("%s %.1fs L%d XP %d combat %.1fs kills %d downs %d wipes %d", road, f.Elapsed, p.v.Level, f.Progress.XP, float64(p.combat)*fieldPulse.Seconds(), p.kills, p.downs, p.wipes)
+			b := p.budget
+			t.Logf("After Mint %s %s stops=%d meals=%d drinks=%d aid=%d downs=%d wipes=%d", road, name, b.rests-before.rests, b.food-before.food, b.water-before.water, b.aid-before.aid, p.downs, p.wipes)
 			p.continuous = false
 			p.checkpoint("Fresh " + road + " return")
 		})
