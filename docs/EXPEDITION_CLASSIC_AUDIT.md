@@ -8,6 +8,8 @@
 
 This is an audit and proposed design. No balance, saves, level limits or live game content changed. The reference is original-era PvE through Naxxramas, excluding expansions, seasonal rules and modern scaling. “Present” means found in this revision. It does not certify quality. Exact measurements, historical evidence and proposed targets are separated below.
 
+**December 30 follow-up.** Across four scripted journeys, [intervals ending at hero levels 15–20](proofs/expedition-pace-0oobmxsr/intervals.csv) spent 63–68% of the time travelling and 10–14% in combat. Quest turn-ins paid 97–98% of XP. The level grouping includes some later regions. [Moving patrols without hand-ins](proofs/expedition-pace-0oobmxsr/patrol.csv) paid 25–34 XP per minute over three laps. The immediate problem is how much of each journey asks the player to make a decision. Count the moments that change the outcome before extending a route or increasing enemy health.
+
 ## 1. The scale gap
 
 | Measure | Kithlands today | Classic reference | What matters |

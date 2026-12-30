@@ -169,6 +169,12 @@ func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []strin
 		t.Fatal("expected an earned level 15 Mint departure")
 	}
 	p.continuous, p.skipBunks = true, true
+	p.relaxedCombat = os.Getenv("KITHLANDS_MATCHED_RELAXED") == "1"
+	if p.relaxedCombat {
+		defer func() {
+			t.Logf("Combat decisions %d delayed turns, %d skipped interrupts", p.slowTurns, p.skippedInterrupts)
+		}()
+	}
 	var j roadJourney
 	p.pressure = &partyPressure{}
 	p.roles = &roadRoles{matched: &j}
@@ -308,6 +314,12 @@ func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []strin
 	}
 	j.gap.log(p.campaign, "finish")
 	b := p.budget
+	if p.relaxedCombat {
+		if p.slowTurns == 0 {
+			t.Fatal("expected delayed combat decisions")
+		}
+		mode += "-relaxed"
+	}
 	record := []string{road, mode, fmt.Sprintf("%.1f", f.Elapsed-start), strconv.Itoa(p.downs), strconv.Itoa(handbacks), strconv.Itoa(b.rests), strconv.Itoa(b.food), strconv.Itoa(b.water), strconv.Itoa(b.aid), strconv.Itoa(p.potionsTaken)}
 	record = append(record, j.route.fields(solo)...)
 	record = append(record, j.optional.fields(solo)...)

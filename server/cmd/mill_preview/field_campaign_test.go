@@ -59,6 +59,7 @@ type campaign struct {
 	tankHits, tankHeals, tankBasics           int
 	aidCasts                                  int
 	relaxed, relaxedParty, companionsOnly     bool
+	relaxedCombat                             bool
 	companionPartySize                        int
 	soloBasics                                bool
 	slowTurns, skippedInterrupts, wipes       int
@@ -347,7 +348,7 @@ func (c *campaign) input(cmd fieldCommand) {
 // Sample before sending the command. Encounter entry, travel, and smaller
 // parties retain the baseline pacing in the paired profiles comparison.
 func (c *campaign) slowDecision() bool {
-	return c.relaxed || (c.relaxedParty && c.v.Combat && len(c.v.Party) == 3)
+	return c.relaxed || c.v.Combat && (c.relaxedCombat || c.relaxedParty && len(c.v.Party) == 3)
 }
 
 func (c *campaign) gearSource(item fieldItem, action string, events []fieldEvent) string {

@@ -6,6 +6,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -199,6 +200,61 @@ func TestReserveCrew(t *testing.T) {
 		}
 	}
 	t.Logf("Crew return %.1fs earned %d lifetime %d low HP %d%% downs %d", p.f.Elapsed-start, p.f.Progress.XP-xp, p.f.Progress.XP+hold.Company, p.low, p.downs)
+}
+
+func TestEarnedPatrolCircuit(t *testing.T) {
+	root := os.Getenv("KITHLANDS_CIRCUIT_DIR")
+	if root == "" {
+		t.Skip("requires earned solo183.json and trio183.json at the Mint")
+	}
+	dir := trialBandDir(t)
+	for side, name := range []string{"solo", "trio"} {
+		for _, route := range []struct {
+			until string
+			foes  []string
+		}{
+			{"shoal_snag", []string{"shoal_snare", "shoal_brute"}},
+			{"shoal_salt", []string{"shoal_slug", "shoal_hound", "shoal_sour"}},
+		} {
+			t.Run(name+"/"+route.until, func(t *testing.T) {
+				p := trialMintRoad(t, filepath.Join(root, name+"183.json"), dir, 1+2*side)
+				p.continuous, p.skipBunks = true, true
+				pilotShoalRoute(p, dir, side, nil, "", route.until)
+				f, c := p.f, p.campaign
+				start, xp, gold := f.Elapsed, f.Progress.XP, f.Gold
+				bag, kills, food, water, deaths := c.pilesTaken, c.kills, f.count("ration"), f.count("water"), c.downs
+				routePoints := make([]point, 0, len(route.foes))
+				for _, id := range route.foes {
+					i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == id })
+					if i < 0 {
+						t.Fatal("missing patrol", id)
+					}
+					routePoints = append(routePoints, f.Foes[i].point)
+				}
+				walked, claims := c.walked, len(f.PaidQuests)
+				for lap := 1; lap <= 3; lap++ {
+					for _, dest := range routePoints {
+						walkShore(c, []point{dest})
+						for _, pile := range slices.Clone(c.v.Loot) {
+							if pile.point.dist(dest) > 14 {
+								continue
+							}
+							walkShore(c, []point{pile.point})
+							c.turn("")
+						}
+					}
+					if c.wipes > 0 || len(f.PaidQuests) != claims || c.f != f {
+						c.fail("patrol interrupted or rewarded by a quest")
+					}
+					seconds := f.Elapsed - start
+					t.Logf("Circuit %s %s lap %d seconds %.1f metres %.1f kills %d xp %d xp/min %.1f coins %+d piles %d food %d water %d downs %d", name, route.until, lap, seconds, c.walked-walked, c.kills-kills, f.Progress.XP-xp, 60*float64(f.Progress.XP-xp)/seconds, f.Gold-gold, c.pilesTaken-bag, food-f.count("ration"), water-f.count("water"), c.downs-deaths)
+				}
+				if c.kills <= kills || c.walked <= walked || f.Elapsed <= start {
+					c.fail("no moving patrol sample")
+				}
+			})
+		}
+	}
 }
 
 func TestPatrolReturns(t *testing.T) {

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Combat pacing on both roads · #354
+
+All six [standard departures](proofs/expedition-pace-0oobmxsr/roads0443-standard.csv) and six [slower departures](proofs/expedition-pace-0oobmxsr/roads0443-relaxed.csv) reached 20 without a down. Slower decisions took solo minimum health from 42% to 1% on Lightship and 43% to 30% in Orchard. Party automation stayed above half on both required routes. [Four separate patrols](proofs/expedition-pace-0oobmxsr/patrol.csv) produced 30 kills with 13 loot piles collected. Solo used three meals on each route and the trio used none. These are automated comparisons. First-time player hours remain unmeasured.
+
 ## December 30 · Internal level 29 continuations · #354
 
 All four fresh solo and trio combinations across the two roads have now reached 29 without a wipe and reloaded across two builds. On bea5672ba the Lightship trio took 9,536.9 simulated seconds and the two Orchard runs took 10,286.9 solo and 9,838.7 in a trio. The Lightship solo pilot initially came up 146 XP short at Doss. It now checks remaining shore work before leaving the Wood and completes the span if needed. The failed save earned 260 XP from the span, reached 28 with 114 to spare and finished the shipment with 39,493 XP. An independent fresh Lightship solo replay on the corrected pilot took 9,903.2 simulated seconds and ended at 39,536 XP. These private results do not certify a single release build. Normal play remains capped at 15. The old pilot spent under 20 minutes in combat over the entire run on each route. Pacing, combat variety and rewards still require work.
