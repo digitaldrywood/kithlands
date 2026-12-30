@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Four fresh campaigns with companion suggestions · #355
+
+[All four from creation through return and reload](proofs/expedition-return-20-qp8xnfvm/journeys.csv) reached 20 with full stories enabled in TestFreshTwenty. The runs took 81.1–89.7 simulated minutes each, 425 encounters and 5.72 simulated hours in total. The closest call was 14% health in the Orchard trio. No one fell. Fixed equipment assignments remain available with KITHLANDS_FIXED_FITTINGS=1. These are active scripted runs, not player duration.
+
 ## December 30 · Playable release aeeb00081 and separate upper-band evidence · #346, #354, #355
 
 The local Mac build passed headless creation, first quest, save reload, ad hoc signature checks and TestPlayTrial20Mac. All four servers on 19728–19731 served matching engine scripts, shader bundles and game archives. Mira reached the field in 8.34 seconds cold and 6.18 seconds on reload in headless Chromium. Twenty-two focused tests, data checks and balance simulation passed. The regular cap remains 15 and the private trials stop at 20. The earlier full run remains open. Separately, [four uninterrupted automated journeys](proofs/expedition-return-27-a5fpjglp/journeys.csv) on the experimental rules reached 27 and reloaded after 491 encounters in 9.86 simulated hours combined, with zero downs. Each took 142–154 minutes from creation. Neither experiment establishes first-time player duration.

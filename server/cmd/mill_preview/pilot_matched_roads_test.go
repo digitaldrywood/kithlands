@@ -199,7 +199,7 @@ func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []strin
 		if os.Getenv("KITHLANDS_MATCHED_RECOVERY") == "1" {
 			p.roadAid = &roadRecovery{packed: true}
 		}
-		p.fittings = &trialFittings{compare: true, wearers: roadWearers(road == "islands")}
+		p.fittings = roadFittings(road == "islands")
 	}
 	var plans [3]profilePair
 	for i := range f.Progress.Size {

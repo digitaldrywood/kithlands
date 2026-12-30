@@ -140,6 +140,13 @@ func roadWearers(islands bool) map[string]string {
 	return map[string]string{"coal_catch": "mira", "coal_lift": "rook", "coal_orr": "mira", "coal_draft": "mira"}
 }
 
+func roadFittings(islands bool) *trialFittings {
+	if os.Getenv("KITHLANDS_FIXED_FITTINGS") == "1" {
+		return &trialFittings{compare: true, wearers: roadWearers(islands)}
+	}
+	return &trialFittings{compare: true, suggest: true, wearers: map[string]string{}}
+}
+
 func TestBandFittingRoutes(t *testing.T) {
 	root := os.Getenv("KITHLANDS_FITTING_DIR")
 	if root == "" && os.Getenv("KITHLANDS_MATCHED_TRIO") == "" {
@@ -193,7 +200,10 @@ func TestBandFittingRoutes(t *testing.T) {
 				}
 				if plan.suggest {
 					for _, hero := range p.f.Lineup[1:p.f.Progress.Size] {
-						if len(p.f.rewardLoadout(p.f.hero(hero)).worn) < 2 {
+						kit := p.f.rewardLoadout(p.f.hero(hero))
+						if len(kit.worn) < 2 || !slices.ContainsFunc(p.wear.upgrades, func(u bandUpgrade) bool {
+							return u.hero == hero && u.source == "quest" && kit.worn[u.slot].ID == u.id && p.wear.items[u.id].worn > 0
+						}) {
 							t.Fatal("no additional equipment worn by", hero)
 						}
 					}

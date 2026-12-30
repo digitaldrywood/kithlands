@@ -78,7 +78,7 @@ func TestFreshTwenty(t *testing.T) {
 				if side == 1 {
 					p.roadOrders("auto")
 					p.roadAid = &roadRecovery{packed: true}
-					p.fittings = &trialFittings{compare: true, wearers: roadWearers(false)}
+					p.fittings = roadFittings(false)
 				}
 				if frontier {
 					orchardToReach(p, dir, side, bandReserve{}, true)
@@ -86,6 +86,9 @@ func TestFreshTwenty(t *testing.T) {
 					orchardPassage(p, dir, side, bandReserve{}, true)
 				}
 			} else {
+				if side == 1 && os.Getenv("KITHLANDS_FIXED_FITTINGS") != "1" {
+					p.fittings = roadFittings(true)
+				}
 				pilotShoals(p, dir, side)
 				pilotLightship(p, dir, side)
 			}
