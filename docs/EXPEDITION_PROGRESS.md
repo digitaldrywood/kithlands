@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Repeat Lightship coverage · #346
+
+TestFreshFounderMatrix completed 38 of 38 legal pairings from creation through the Lightship reload on the earlier 3e5b205cf snapshot with the loft approach correction. These are 49.70 simulated hours across repeated journeys. The median was 77.2 minutes per hero. They predate the latest batch. See docs/proofs/expedition-lightship-exl4r3gf/runs.csv. No human timing was captured by either private play clock.
+
 ## December 29 · Liss and the Tern · #346
 
 TestFreshFerryNets reached Sootscar by taking the shore line, using First Aid, following the watch route or bringing a party. Each reloaded after the first cargo fight. The extra level on the wetlands path did not skip the Hartwood encounter. Verified the net drum, hooks, gate and vent in Chrome. Moved the net drum clear of the character after checking the opening view. Z01.42–43 and the two Vale flood briefs bring the planning catalog to 442. The regular cap stays at 15.
