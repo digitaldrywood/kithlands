@@ -63,14 +63,7 @@ func pilotTern(c *campaign, bank string, expire bool) {
 func pilotTernBrake(c *campaign, bank string, expire bool, atBrake func()) {
 	c.t.Helper()
 	start, xp, encounters := c.f.Elapsed, c.f.Progress.XP, c.encounters
-	c.acceptQuest("winter_oar")
-	pierChoice(c, ternBow, ":winter_oar:0:0")
-	pierChoice(c, "toll_pier_ice_shed", ":winter_oar:1:0")
-	pierChoice(c, "toll_pier_ice_shed", ":winter_oar:1:1")
-	pierChoice(c, "toll_pier_ice_boat", ":winter_oar:2:0")
-	c.visit("winter_pilot")
-	c.claim("winter_oar")
-	c.acceptQuest("winter_brake")
+	pilotTernStart(c)
 	c.visit("toll_pier_ice_reed")
 	if atBrake != nil {
 		atBrake()
@@ -86,6 +79,24 @@ func pilotTernBrake(c *campaign, bank string, expire bool, atBrake func()) {
 		pierChoice(c, "toll_pier_ice_reed", ":winter_brake:1:0")
 	}
 	pierChoice(c, "toll_pier_ice_boat", ":winter_brake:1:0")
+	pilotTernLamp(c, bank)
+	pierChoice(c, bank, ":winter_light:1:0")
+	pilotTernFinish(c, bank)
+	c.t.Logf("Tern %s %.1fs XP %d→%d encounters %d minHP %d%% downs %d", bank, c.f.Elapsed-start, xp, c.f.Progress.XP, c.encounters-encounters, c.low, c.downs)
+}
+
+func pilotTernStart(c *campaign) {
+	c.acceptQuest("winter_oar")
+	pierChoice(c, ternBow, ":winter_oar:0:0")
+	pierChoice(c, "toll_pier_ice_shed", ":winter_oar:1:0")
+	pierChoice(c, "toll_pier_ice_shed", ":winter_oar:1:1")
+	pierChoice(c, "toll_pier_ice_boat", ":winter_oar:2:0")
+	c.visit("winter_pilot")
+	c.claim("winter_oar")
+	c.acceptQuest("winter_brake")
+}
+
+func pilotTernLamp(c *campaign, bank string) {
 	c.visit("winter_pilot")
 	c.claim("winter_brake")
 	c.acceptQuest("winter_light")
@@ -94,7 +105,9 @@ func pilotTernBrake(c *campaign, bank string, expire bool, atBrake func()) {
 		plate = "1"
 	}
 	pierChoice(c, "toll_pier_ice_lamp", ":winter_light:0:"+plate)
-	pierChoice(c, bank, ":winter_light:1:0")
+}
+
+func pilotTernFinish(c *campaign, bank string) {
 	c.visit("winter_pilot")
 	c.claim("winter_light")
 	if c.v.Tern != bank || c.f.questAction("quest:winter_light") {
@@ -108,5 +121,4 @@ func pilotTernBrake(c *campaign, bank string, expire bool, atBrake func()) {
 	if !c.f.near(c.f.place(ternBow)) {
 		c.fail("wrong return")
 	}
-	c.t.Logf("Tern %s %.1fs XP %d→%d encounters %d minHP %d%% downs %d", bank, c.f.Elapsed-start, xp, c.f.Progress.XP, c.encounters-encounters, c.low, c.downs)
 }

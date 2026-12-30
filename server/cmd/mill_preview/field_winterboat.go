@@ -20,6 +20,7 @@ const (
 )
 
 type winterBoat struct {
+	Watch        ternWatch
 	Bell         bellCoat
 	Jobs         []riverJob
 	Seconds, Fee int
@@ -86,6 +87,19 @@ func (f *fieldSession) winterBerth() string {
 
 func (f *fieldSession) winterStation(j riverJob, n int) riverStep {
 	s := j.Steps[n]
+	if j.Quest.ID == "winter_brake" && n == 0 && f.Marks[ternTrail] > 0 {
+		d := &f.secondToll.tern.Watch
+		if f.cableClear() {
+			s.Task = d.Clear
+			s.Line = fmt.Sprintf(d.Earned, f.secondToll.tern.Seconds)
+		} else {
+			s.Task = d.Run
+			s.Line = fmt.Sprintf(d.Risk, f.secondToll.tern.Seconds)
+		}
+	}
+	if j.Quest.ID == "winter_light" && f.Marks[ternScreen] > 0 && n == 0 {
+		s.Line = f.secondToll.tern.Watch.Covered
+	}
 	if n != 1 {
 		return s
 	}
@@ -108,6 +122,11 @@ func (f *fieldSession) winterStation(j riverJob, n int) riverStep {
 	case "winter_light":
 		s.Site = f.ternLanding()
 		s.Task = "Raise the lamp at " + f.place(s.Site).Name + "."
+		if f.Marks[ternScreen] > 0 {
+			d := &f.secondToll.tern.Watch
+			s.Task = fmt.Sprintf(d.Quiet, f.place(s.Site).Name)
+			s.Choices = []string{d.Stay, d.Ride}
+		}
 	}
 	return s
 }
@@ -123,6 +142,9 @@ func (f *fieldSession) winterBook(book []questDef) []questDef {
 		} else {
 			s := f.winterStation(j, n)
 			q.To, q.Objective = s.Site, s.Task
+		}
+		if q.ID == "winter_brake" && f.progress(q) == 0 && !f.done(q.ID) && (f.Marks["accepted:"+q.ID] == 0 || f.Marks[ternTrail] > 0) {
+			q.Description, q.Benefit = f.secondToll.tern.Watch.Offer, f.secondToll.tern.Watch.Benefit
 		}
 		book = append(book, q)
 	}
@@ -240,6 +262,8 @@ func (f *fieldSession) ternReply(site, verb string) {
 			f.questItem(q.Event, q.Goal)
 			f.Progress.Message = "The copy reads ‘Paid from Orra’s widow purse’. " + q.ReturnNote
 			return
+		case q.ID == "winter_light" && n == 1 && i == 1:
+			f.warpInFormation(f.place(ternBow).point)
 		case q.ID == "winter_light" && n == 0:
 			f.Marks[ternBank] = i + 1
 		case q.ID == "winter_brake" && site == f.secondToll.tern.Jobs[1].Steps[0].Site:
@@ -248,6 +272,9 @@ func (f *fieldSession) ternReply(site, verb string) {
 				f.Marks[ternDeadline] += f.secondToll.nets.Extra
 			}
 			f.dirty = true
+			if f.cableClear() && n == 0 {
+				f.questItem(ternScreen, 1)
+			}
 			if n == 1 {
 				f.Progress.Message = "The rope runs free again. Run south to Venn."
 				return
@@ -259,6 +286,9 @@ func (f *fieldSession) ternReply(site, verb string) {
 			return
 		}
 		f.questItem(q.Event, 1)
+		if q.ID == "winter_brake" && n == 1 {
+			f.prepareTernWatch()
+		}
 		if n+1 == q.Goal {
 			f.Progress.Message = q.ReturnNote
 		} else {

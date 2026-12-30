@@ -374,6 +374,9 @@ func (g *game) newFieldWithSeed(dir, path string, seed int64) (*fieldSession, er
 			f.holdDrill(&f.Foes[i])
 		}
 	}
+	if err = f.checkTernWatch(); err != nil {
+		return nil, err
+	}
 	f.prepareFreight()
 	f.prepareWatchBats()
 	f.prepareSnapclaws()

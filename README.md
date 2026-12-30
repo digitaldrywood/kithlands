@@ -114,6 +114,8 @@ On Resonance Ridge, [approach the tuning fork from the west](docs/proofs/expedit
 
 After Nim’s oar job, ask Leora for A letter in the wool at level 4. The sender’s message tells you how to [open Mara’s case](docs/proofs/expedition-mara-QF4OUjMw/mara.webp). At level 5, follow the wheel ruts and bring the jack to Mara. She can stay and fit shoulder guards or take the tools home and arrange supply swaps at the broken wagon.
 
+At the reed ferry, pass through the reeds or fight to free both nets before you [release the brake](docs/proofs/expedition-cable-epDFUDfz/cable.webp). Rest before you start the timed run. At the landing, decide whether to stay or return with Venn.
+
 At level 8 in Rime, choose your fight at the [wick rack](docs/proofs/expedition-wick-Ml16VTc3/rack.webp). Cut a strip to face the bat alone. Take the bolt and a wolf joins the fight. Anet pays 12 extra XP at level 8 for the whole bolt and saves enough cloth for three more metres of handline.
 
 Return to Anet after delivering the wicks. Take [A hand on the way home](docs/proofs/expedition-handrail-oDBqky3l/handrail.webp) and choose a route at the hospice reel. The east route earns rations and the west earns bandages. Tie off at each flag. If the rope runs out, wind it back at the last post.

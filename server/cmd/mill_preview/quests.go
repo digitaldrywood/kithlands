@@ -2210,6 +2210,10 @@ func (f *fieldSession) questChoiceAt(action, choice string, signal *workSignal) 
 			}
 			f.questItem("accepted:"+q.ID, 1)
 			f.deliverLampAid(q)
+			if q.ID == "winter_brake" {
+				f.questItem(ternTrail, 1)
+				f.prepareTernWatch()
+			}
 			if q.ID == f.secondToll.pier.Charter.Quest.ID {
 				if j := f.charterSupplier(); j != nil {
 					f.questItem("manifest:"+j.Quest.ID, 1)

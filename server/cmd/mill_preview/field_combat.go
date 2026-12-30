@@ -870,6 +870,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	f.reedDrop(e.ID, &p)
 	f.roostDrop(e.ID, &p)
 	f.wellDrop(e.ID)
+	if ternGuard(e.ID) {
+		f.questItem("cleared:"+e.ID, 1)
+	}
 	if bellThief(e.ID) && f.Marks[bellEvent] == 2 {
 		delete(f.Marks, bellWound)
 		delete(f.Cooldowns, bellWound)
@@ -1099,6 +1102,9 @@ func (f *fieldSession) combatSpec(e fieldEnemy) foeSpec {
 const foeMeleeReach = 1.55
 
 func (f *fieldSession) patrolReach(id string, base float64) float64 {
+	if f.screenWolf(id) {
+		return 0
+	}
 	if (id == yardChewer && f.Marks[yardShift] != 0 || id == yardWick && f.Marks[drumWick] != 0) && !f.done("coal_lift") {
 		return 0
 	}
@@ -1198,7 +1204,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		e.HP, e.Chasing = 0, false
 		return
 	}
-	if f.encounterDormant(e.ID) {
+	if e.HP == 0 && ternGuard(e.ID) || f.encounterDormant(e.ID) {
 		return
 	}
 	if e.HP == 0 && strings.HasPrefix(e.ID, "load_") {

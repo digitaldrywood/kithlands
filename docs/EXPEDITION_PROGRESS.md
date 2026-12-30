@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Reed ferry ambush · #346
+
+The ferry now offers a fight before the timed run. Nine founders and a trio took both paths in automated checks. Clearing raised median combat from 10.4 to 25 seconds and lowered minimum health from 85% to 69% with little change in total time. The brake and landing choices were reviewed in Chrome. No extra human playtime credited.
+
 ## December 29 · The second sitting · TR12 Cooking · #346
 
 [Aster’s commission](proofs/expedition-galley-Pv4NtgnW/galley.webp) connects Drydock to the Choir. The two earned trios took 178.9 and 177.0 simulated seconds, spent 72 and 67 gold and learned mutually exclusive recipes. TestSecondSitting and TestEarnedSecondSitting passed both branches, reload, cooking and serving. Bulk training still reaches 50 too quickly. An absent Wake pool prop blocked loading and two stone patterns indexed past the palette. Fixed and retested the save in native Godot and Chrome. Rechecked saved arrival, desktop creation and reload, data validation and balance simulation.

@@ -1,10 +1,28 @@
 {
   "winterboat":"wild","areas":[],"blocks":[],"patrols":[
+    {"id":"tern_rat","name":"Venn’s net thief","group":"cable","kind":"wolf","level":3,"x":-67.8,"z":147.5,"to_x":-68,"to_z":146.5,"independentPace":true,"pacePhase":2.3,
+      "opener":{"name":"Net rush","warning":"Step aside to tangle the wolf in the net. Spread out first.","reach":6,"windup":2.2,"radius":1.95,"impact":4,"crowdPower":3,"travel":0.55,"landing":1.4,"recovery":2.3}},
+    {"id":"tern_cutter","name":"Cable cutter","group":"cable","kind":"goblin","level":3,"x":-67.8,"z":137,"to_x":-68,"to_z":138,"independentPace":true,"pacePhase":3.7,
+      "opener":{"name":"Loose hook","warning":"Step away or interrupt. A hit scatters barbs over a wider circle.","reach":7,"windup":2.2,"radius":2.1,"impact":2,"recovery":1.8},
+      "followUp":{"name":"Snapped wire","warning":"Leave the wire to avoid a wound.","windup":2.4,"radius":2.95,"impact":1,"woundOnHit":true}},
     {"id":"bell_west","name":"Clapper thief","kind":"wolf","level":5,"x":-78,"z":161,"to_x":-78,"to_z":159,"bonusHP":58,"livery":"a77d4a",
      "opener":{"name":"Catch the bell","warning":"Guard, strike or dodge. Heal anyone hit.","reach":6,"radius":3.1,"windup":2.6,"impact":4,"recovery":1.6}},
     {"id":"bell_east","name":"Clapper thief","kind":"wolf","level":5,"x":60,"z":150.5,"to_x":62,"to_z":150.5,"bonusHP":58,"livery":"a77d4a",
      "opener":{"name":"Catch the bell","warning":"Guard, strike or dodge. Heal anyone hit.","reach":6,"radius":3.1,"windup":2.6,"impact":4,"recovery":1.6}}
   ],
+  "watch":{
+    "west":"brine_pack0","east":"brine_pack2",
+    "run":"Brake north of Venn · fight singly or skirt the west reeds.",
+    "clear":"Both nets are free. Release the brake to start the run.",
+    "risk":"Free both nets first for a ride home later, or slip south along the west reeds. After release you have %d s to reach Venn.",
+    "earned":"The nets are free. Rest here if you need to. Once you release the brake, run south to Venn within %d s.",
+    "covered":"Venn’s nets hide you from the trail wolf. Pick one landing. He’ll row you back when he sees your light.",
+    "quiet":"Screen up · Carry the lamp to %s.",
+    "ride":"Raise the lamp and ride back with Venn",
+    "stay":"Raise the lamp and stay ashore",
+    "offer":"Nim • Brida’s punt is hanging from our cable by one loop. Fight the net thief and cutter one at a time north of Venn, or sneak along the west reeds. Release the brake and run south to him.",
+    "benefit":"Free both nets before release. Venn will screen your lamp from wolves and row you home."
+  },
   "bell":{
     "quest":{"id":"winter_clasp","name":"Brida’s bell coat","level":5,"after":"winter_light","npc":"winter_pilot","icon":"armor","xp":0,"gold":0,"quality":1,
       "description":"Brida sews little brass bells along her oilskin. Hear one in the fog, you know there’s a punt coming. Last night I heard one run up the bank on four feet. Take the Tern to the lit landing and look under the boards before her next crossing.",

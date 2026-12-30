@@ -228,6 +228,7 @@ func (f *fieldSession) prepareTollLookout() {
 	f.prepareKite()
 	f.prepareSow()
 	f.prepareSurveyKeeper()
+	f.prepareTernWatch()
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if e.ID != "toll_lookout" {
