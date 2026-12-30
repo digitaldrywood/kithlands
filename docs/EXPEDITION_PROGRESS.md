@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · From the Mill to Orr and home in Chrome · #354
+
+A [scripted headless browser trip](proofs/expedition-orchard-ui-afIkPo2P/session.csv) with feedback from game state took 2,675 wall seconds including inspection. The earned Mint trio began at the Mill. The party collected [21 receipts](proofs/expedition-orchard-ui-afIkPo2P/receipts.csv), gained 9,607 XP and 576 net gold, and finished [25 combat spans](proofs/expedition-orchard-ui-afIkPo2P/combat.csv) without a death. After the [cold reload](proofs/expedition-orchard-ui-afIkPo2P/cold.webp) all 13 worn pieces remained. Two problems stood out. Accept All kept [Orr highlighted](proofs/expedition-orchard-ui-afIkPo2P/rail.webp) during the slate run. On the way home the tracker promoted the next region before the party reached its ferry. This is browser automation on 36acbbb19 with the bag fix, not first-time player timing.
+
 ## December 30 · A flask ahead of the party · #354
 
 After the Pay drum fight, [send one water](proofs/expedition-flask-E5Z5wWXa/send.webp) to Pell’s runner. The flask leaves the bag immediately. At the [Glass striker](proofs/expedition-flask-E5Z5wWXa/striker.webp) it can split the scavengers even with an empty bag. Both [delayed-input replays](proofs/expedition-flask-E5Z5wWXa/returns.csv) returned without a down. The party drank four waters and spent 1,750.2 simulated seconds on the road. Solo drank two, ate ten meals and spent 1,804.7 seconds. TestStrikerDelivery checked stale stock, duplicate requests, reload and spending the delivery without another charge. Separate tests exercised the ordinary flask and the Pay drum. The solo shelter replay in bcf7a65c8 also drew the louse under cover, taking 16 damage instead of 26 outside.
