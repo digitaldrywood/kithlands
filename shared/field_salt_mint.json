@@ -86,6 +86,26 @@
    "Pell sent the first cage straight to the Tip Yard. My deckhand came home a day early with his pay. Spent half of it on oiled cloth for the pickers’ roof."
   ]
  },
+ "board":{
+  "ask":"Compare roads",
+  "title":"Beyond the Mint",
+  "cage":"Travel or compare both roads.",
+  "back":"Back to cage",
+  "choice":"Both roads stay open. Read either notice before you travel.",
+  "pack":"%dg in hand · spare %s ×%d · %s ×%d",
+  "order":"Pan weapon · %dg + 1 %s.",
+  "recut":"Lv 20 recut at the pan · %dg + amber or crystal.",
+  "missing":"The pan can only recut the original Mint weapon. Both roads offer another weapon.",
+  "coast":"Tidemarks · Save the lightship",
+  "ash":"Coal Orchard · Keep the cage running",
+  "harbour":"At Saltglass Reach, ask Tamsin about the island bill.",
+  "cart":"Take the ash wagon northeast of Tamsin to Jori.",
+  "reef":"Steer through reefs and cover a crane rescue. Drydock weapon at Lv 19. Optional crew fight for a storm belt and amber.",
+  "guard":["Lift one and fight one guard. Lift both and face them together.","Spend a spare ration to fight the guards in turn."],
+  "kiln":"Brake a runaway cart and vent a kiln. Flue-forged weapon at Lv 18. Optional crew fight for a necklace and crystals.",
+  "grate":["Keep the grate shut and work both valves yourself.","Wedge the grate with one spare iron to fight in turns. The fitters can take a valve."],
+  "learned":"%s can split the grate fight without spending iron."
+ },
  "departure":{
   "stores":"Still short of level 15? Ride the cage up to the Sound. Head north to Maud on Chain Walk for %s · %d XP.",
   "fork":"At the cage, transfer to Saffron Quay. Take the launch to Saltglass Reach. See Tamsin for the Tidemarks or take the ash wagon northeast of her to Coal Orchard.",

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Compare the roads before leaving the Mint · #346
+
+TestMintBoard and TestEarnedMintBoard passed with solo and party saves. The [trial comparison](proofs/expedition-notice-d3WZ3igD/notice.webp) was inspected in Chrome at 860×540 and 1280×720. It leaves travel, supplies and quest tracking alone until the player acts.
+
 ## December 29 · A western route to the Mint · #346
 
 The third oar completes a western alternative to Ren’s four jobs. [Bench or watch](proofs/expedition-west-nXhIgVeM/west.webp) changes the work available the next time through. TestFreshWestRoadMint ran from creation to level 15 and reloaded the paid Mint solo in 3,393.5 simulated seconds and as a trio in 3,525.9, with no downs. TestEarnedLanternRelay and TestRelayRoutes passed. These results establish route choice, not human pacing or difficulty. The catalog now lists 443 briefs.

@@ -42,6 +42,10 @@ At level 13, finish The Other Landing and ask Maud about **Two coats on a peg**.
 
 Follow the night ferry and help Maud recover the skiff. Ask Dory for The third oar, then [give Ned his orders](docs/proofs/expedition-west-nXhIgVeM/west.webp). Leave him at the bench for daily relief or send him to Otta to open the daylight fight. This route can reach the Mint without taking Ren’s four jobs.
 
+## Choose a road beyond level 15 in the trial
+
+Once the Mint pays you, [compare both roads](docs/proofs/expedition-notice-d3WZ3igD/notice.webp) at either end of the cage. See what you can afford, which supplies you’ve already promised and what each crossing asks of your party. You can back out without moving or buying anything.
+
 ## Fit a grip at the Mint
 
 After Back pay, equip the Mint weapon and lead with its wearer. Go to the Twin sluice south of the pan. [Check the effect and price](docs/proofs/expedition-grip-SosxzcoW/grip.webp) before you pay. The permanent grip restores mana on an interrupt or a dodge while you wear the weapon. It costs one uncommitted iron ore and 180 gold. Rank 2 Blacksmithing or Enchanting brings the cost down to 90 gold. A later recut keeps the grip.

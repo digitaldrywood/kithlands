@@ -24,7 +24,8 @@ const (
 )
 
 type saltMint struct {
-	News struct {
+	Board mintBoard
+	News  struct {
 		Orchard, Islands, Lead, Title, Ask, Back string
 		Light, Slate                             []string
 		open                                     bool
@@ -63,6 +64,9 @@ func (f *fieldSession) initSaltMint(dir string) error {
 	}
 	d := &f.secondToll.mint
 	if err = json.Unmarshal(b, d); err != nil {
+		return err
+	}
+	if err := d.Board.check(); err != nil {
 		return err
 	}
 	news := &d.News
@@ -524,19 +528,30 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 	if f.familyShop(site.ID) {
 		return f.provisionCard(site, f.familyLine(d.Stay.Shop), c, add)
 	}
+	board := f.canCompareRoads(site.ID)
+	if board && d.Board.page != "" && f.detourHost == site.ID {
+		return f.mintRoadCard(c, add)
+	}
+	ride := d.Ride
+	if board {
+		ride = d.Board.Cage
+	}
 	switch site.ID {
 	case mintLift:
 		if !f.mintAccess() {
 			c.Clue = d.Need
 			add("leave", d.Leave)
 		} else {
-			c.Clue = d.Ride
+			c.Clue = ride
 			add("descend", d.Below)
 			f.trackMintOrder(c, add)
+			if board {
+				add("compare", d.Board.Ask)
+			}
 		}
 		return c
 	case mintReturn:
-		c.Clue = d.Ride
+		c.Clue = ride
 		add("ascend", d.Above)
 		if f.done(d.Jobs[4].Quest.ID) {
 			add("quay", d.Quay)
@@ -546,8 +561,11 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 			if f.mintOrderOpen() {
 				c.Clue += " " + fmt.Sprintf(d.Order.Lead, d.Order.Price, f.material(d.Order.Item).Name)
 				f.trackMintOrder(c, add)
-			} else if f.Marks[mintGrip] == 0 {
+			} else if f.Marks[mintGrip] == 0 && (!board || f.hasMintWeapon()) {
 				c.Clue += " " + d.Order.Grip.Lead
+			}
+			if board {
+				add("compare", d.Board.Ask)
 			}
 		}
 		return c
@@ -594,6 +612,17 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 func (f *fieldSession) mintReply(site, verb string) {
 	f.detourHost = ""
 	d := &f.secondToll.mint
+	if f.canCompareRoads(site) {
+		switch verb {
+		case "compare", "compare:coast", "compare:ash", "compare:back":
+			d.Board.page = verb
+			if verb == "compare:back" {
+				d.Board.page = ""
+			}
+			f.detourHost = site
+			return
+		}
+	}
 	if strings.HasPrefix(verb, "grip:") && f.gripStation(site) {
 		f.gripReply(verb)
 		return
