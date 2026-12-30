@@ -15,6 +15,8 @@ import (
 )
 
 type roadJourney struct {
+	keepMint        bool
+	mintKit         []string
 	route, optional roadFights
 	gap             roadGap
 }
@@ -24,7 +26,34 @@ type roadFights struct {
 	seconds, mana                       float64
 }
 
+func (c *campaign) keepingMintKit() bool {
+	return c.roles != nil && c.roles.matched != nil && c.roles.matched.keepMint
+}
+
+func (c *campaign) wornKit() []string {
+	var kit []string
+	for _, g := range c.f.Equipment {
+		if g.Equipped {
+			kit = append(kit, g.ID)
+		}
+	}
+	slices.Sort(kit)
+	return kit
+}
+
+func (j *roadJourney) checkKit(c *campaign, stage string) {
+	if j.mintKit == nil {
+		return
+	}
+	hero := c.v.Party[0]
+	c.t.Logf("Road kit %s armor %d absorb %d power %d HP %d", stage, hero.Armor, normalAbsorb(hero.Armor), hero.Power, hero.MaxHP)
+	if j.keepMint && !slices.Equal(j.mintKit, c.wornKit()) {
+		c.fail("changed departure equipment at " + stage)
+	}
+}
+
 func (j *roadJourney) record(c *campaign, r *roadRoles) {
+	j.checkKit(c, c.pressure.id)
 	e := c.pressure
 	b := &j.route
 	if strikerBit(e.id) != 0 || grateBit(e.id) != 0 || e.id == coalHound && c.f.Marks[coalPicker] != 0 {
@@ -70,6 +99,9 @@ func TestMatchedMintRoads(t *testing.T) {
 		modes = append(modes, "preset", "party-auto", "auto", "handoffs")
 	}
 	if solo != "" {
+		if os.Getenv("KITHLANDS_MATCHED_KIT") == "1" {
+			modes = append(modes, "mint")
+		}
 		modes = append(modes, "solo")
 	}
 	if len(modes) == 0 {
@@ -152,7 +184,7 @@ func trialMintRoad(t *testing.T, source, dir string, size int) *pilgrimage {
 func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []string {
 	var p *pilgrimage
 	var hold bandReserve
-	solo := mode == "solo"
+	solo := mode == "solo" || mode == "mint"
 	side := 1
 	if solo {
 		side = 0
@@ -176,6 +208,14 @@ func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []strin
 		}()
 	}
 	var j roadJourney
+	if solo && os.Getenv("KITHLANDS_MATCHED_KIT") == "1" {
+		j.keepMint = mode == "mint"
+		j.mintKit = p.wornKit()
+		if len(j.mintKit) == 0 {
+			t.Fatal("missing departure gear")
+		}
+		j.checkKit(p.campaign, "departure")
+	}
 	p.pressure = &partyPressure{}
 	p.roles = &roadRoles{matched: &j}
 	profile := mode
@@ -298,6 +338,10 @@ func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []strin
 	p.continuous = false
 	if solo || f.talentBand != nil {
 		p.checkpoint(mode + " return")
+		j.checkKit(p.campaign, "return")
+		if j.mintKit != nil && !j.keepMint && slices.Equal(p.wornKit(), j.mintKit) {
+			t.Fatal("no upgrades worn")
+		}
 	} else {
 		trialCheckpoint(p, dir)
 	}

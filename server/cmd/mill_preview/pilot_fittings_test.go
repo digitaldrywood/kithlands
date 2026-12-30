@@ -136,6 +136,14 @@ func (p *pilgrimage) turnInFitting(q questDef, pick int) {
 
 func (c *campaign) equipFitting(q questDef) {
 	paid := c.f.PaidQuests[q.ID]
+	if c.keepingMintKit() {
+		if !slices.ContainsFunc(c.v.Inventory, func(g fieldItem) bool { return g.ID == paid.GearID && !g.Equipped }) {
+			c.fail("missing held reward for " + q.ID)
+		}
+		c.t.Logf("Carried %s for %s", paid.GearID, q.ID)
+		c.turn("")
+		return
+	}
 	command := "wear_reward:" + q.ID + ":" + paid.GearHeroID + ":" + paid.GearID
 	if c.v.Council == nil || !slices.ContainsFunc(c.v.Council.Batch, func(a answer) bool { return a.ID == command }) {
 		c.turn("equip:" + paid.GearID)
@@ -159,7 +167,7 @@ func (c *campaign) equipRoadFitting(q questDef) bool {
 		}
 	}
 	c.equipFitting(q)
-	return true
+	return !c.keepingMintKit()
 }
 
 func roadWearers(islands bool) map[string]string {

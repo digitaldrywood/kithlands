@@ -37,7 +37,7 @@ func pilotWool(c *campaign, q questDef, id string) {
 	gold := c.f.Gold
 	c.turn("reply:" + card.Replies[pick].ID)
 	paid := c.f.PaidQuests[q.ID]
-	if !c.f.done(q.ID) || c.f.Gold != gold || paid.Gold != 0 || paid.GearHeroID != id || paid.GearID == "" || !c.equipRoadFitting(q) {
+	if !c.f.done(q.ID) || c.f.Gold != gold || paid.Gold != 0 || paid.GearHeroID != id || paid.GearID == "" || c.equipRoadFitting(q) == c.keepingMintKit() {
 		c.fail("meadow payout")
 	}
 	c.t.Logf("Meadow %s took %s, %s, %s", id, offer.Name, offer.Summary, offer.Comparison)

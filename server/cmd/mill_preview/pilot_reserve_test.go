@@ -401,7 +401,9 @@ func reserveOrchard(t *testing.T, continuous, meadow bool) {
 func orchardPassage(p *pilgrimage, dir string, side int, hold bandReserve, meadow bool) {
 	orchardToReach(p, dir, side, hold, meadow)
 	p.route("salt_back", "sun_back", "camp")
-	p.campFit()
+	if !p.keepingMintKit() {
+		p.campFit()
+	}
 	p.checkpoint("Orchard return")
 	reserveGear(p, hold)
 }

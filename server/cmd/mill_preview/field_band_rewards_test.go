@@ -49,6 +49,9 @@ func (c *campaign) fitBandWeapon(q questDef) {
 		}
 		before := c.f.gearBonus(hero.ID)
 		c.equipFitting(q)
+		if c.keepingMintKit() {
+			return
+		}
 		if c.f.rewardLoadout(hero).worn[shown.Slot].ID != shown.ID || c.f.gearBonus(hero.ID).Power-before.Power != shown.Change.Power {
 			c.fail("weapon preview disagrees with equipped power for " + q.ID)
 		}

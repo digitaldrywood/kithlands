@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · What the road upgrades buy · #354
+
+An Alden solo hero left the Mint twice on each road with the same equipment. One run kept it through reload. The other wore earned upgrades. Across [18 matched opponents per road](proofs/expedition-kit-DOoNAKTL/encounters.csv), [damage taken](proofs/expedition-kit-DOoNAKTL/roads.csv) fell from 606 to 504 on Lightship and from 585 to 513 on Orchard. Lowest health rose from 6% to 42% and from 34% to 45%. These are scripted runs on 83f39a41f measuring all equipment effects together for one founder. In [two separate Orchard trips](proofs/expedition-kit-DOoNAKTL/orchard.csv) with the fitting, flask and loom, solo and preset parties finished 21 and 26 fights respectively with no downs. No human hours were measured.
+
 ## December 30 · One XP short at Starfall Hospice · #354
 
 The Orchard sweep stopped on the 24th founder. Fenn’s Frostblade reached 924 XP after the hunt and could not accept The last blue bottle at level 8. [Replaying seed 3129375711775222](proofs/expedition-home-zYRbomBM/frost.txt) reproduced the stop. The [camp now names a nearby patrol](proofs/expedition-home-zYRbomBM/hospice.webp) and the XP shortfall. The staged image uses a separate camp save. Fenn’s uninterrupted replay fought once to reach 936, unlocked the level 9 job and came home at level 20 in 4,974 simulated seconds with 86 encounters and zero downs. Neither the XP schedule nor the rewards changed. The remaining founder sweeps are still open.
