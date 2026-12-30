@@ -1011,6 +1011,9 @@ func (f *fieldSession) currentPatrol(i int) patrol {
 	if p.ID == mintCutter || p.ID == mintSludge || p.ID == mintKite {
 		p = f.mintLine(p)
 	}
+	if p.ID == lightThief || lightGuardBit(p.ID) != 0 {
+		f.seamPatrol(&p)
+	}
 	if p.ID == namesFlame && f.Marks[namesCanvas] == 2 && p.Opener != nil {
 		s := *p.Opener
 		s.VolleyBeyond = 0

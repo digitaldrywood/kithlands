@@ -254,6 +254,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.65 salt_pin | Level 13 after salt_shares, Blacksmithing | Salvage two pieces of iron for Ren and test a hoist brake or a counterweight. | 0 XP, 0 gold, a pair of fitted guards and the chosen wrist pattern |
 | Z03.66 shoal_vane | Level 19 after shoal_tiller, Logging in the trial | Bring Tess’s Keelbird to Aster, cut both banks and choose where the signal goes. | 0 XP, 0 gold, longer wheel opening or permanent sawyer service |
 | Z03.67 shoal_breach | Level 18 after .40, optional trial only | Take both twins off the ferries and defend their tow winches. The ledger ruling determines which crew comes under attack first. | 0 XP, 0 gold. File receipts for three shared bag slots or carry the seal upriver for a rare fitted belt. |
+| Z03.68 shoal_seam | Level 18 after .40, optional trial only | Help Aster read the hem, make linen with Tailoring 2 and identify Telda’s rescue boat. | 0 XP, 0 gold. The hood stops rear shots. The pennant redirects charges. The same choice changes a Lightship guard. |
 
 ### Coal Orchard · Tip Yard and the leat
 

@@ -785,6 +785,10 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		f.oarDown(e)
 		return
 	}
+	if e.ID == lightThief {
+		f.seamDown(e)
+		return
+	}
 	if bit := takeBit(e.ID); bit != 0 {
 		f.loadedDown(e, bit)
 		return
@@ -1280,6 +1284,9 @@ func (f *fieldSession) holdRepeatPatrol(e *foeState, spec foeSpec) bool {
 }
 
 func (f *fieldSession) volleyTarget(e *foeState, s *storyStrike) int {
+	if (e.ID == lightThief || e.ID == eastSlinger && f.sailGuard(e.ID)) && f.Marks[sailCut] == 1 {
+		return -1
+	}
 	target, farthest := -1, s.VolleyBeyond
 	for i := range f.Progress.Size {
 		if !f.insideImpact(i, e.point, s.Reach) {
@@ -1316,7 +1323,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	if f.drills != nil && f.holdDrill(e) {
 		return
 	}
-	if f.saltCeasefire(e.ID) || f.wickQuiet(e.ID) || takeBit(e.ID) != 0 && !e.Chasing {
+	if f.saltCeasefire(e.ID) || f.wickQuiet(e.ID) || (takeBit(e.ID) != 0 || e.ID == lightThief) && !e.Chasing {
 		e.HP, e.Chasing = 0, false
 		return
 	}
@@ -1968,7 +1975,11 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			if wireStop(e.ID) > 1 && f.startWire(e) {
 				return
 			}
-			f.markOpeningCast(e, s.Name, s.Windup, s.Radius, p.openingTarget(e.point, pos))
+			aim := p.openingTarget(e.point, pos)
+			if e.ID == lightThief || e.ID == westMastiff {
+				aim = f.sailAim(e, aim)
+			}
+			f.markOpeningCast(e, s.Name, s.Windup, s.Radius, aim)
 			return
 		}
 		if e.Hits == 0 && p.Trap != nil && f.Hunting[e.ID] == 0 && f.mesh.clear(e.point, pos) {

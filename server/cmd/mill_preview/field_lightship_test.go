@@ -122,6 +122,9 @@ func pilotLightshipEnd(p *pilgrimage, dir string, side int, challenge func()) {
 			c.fail(fmt.Sprintf("gap %s at %d", q.ID, c.f.Progress.XP))
 		}
 		p.islandBunk("shoal_bunk")
+		if plan := os.Getenv("KITHLANDS_SEAM_CUT"); plan != "" && i < 15 {
+			pilotSeamStop(p, dir, i, plan)
+		}
 		if c.f.Marks["accepted:"+q.ID] == 0 {
 			c.acceptQuest(q.ID)
 		} else {

@@ -89,6 +89,7 @@ type tidalShoals struct {
 	rent    *shaleRent
 	bolts   *shoalBolts
 	vane    *stormOrder
+	seam    *seamOrder
 	breach  *breachOrder
 	bowl    *supperRun
 	sitting *secondSitting
@@ -201,6 +202,9 @@ func (f *fieldSession) initShoals(dir string) error {
 		return err
 	}
 	if err := f.initBreach(dir); err != nil {
+		return err
+	}
+	if err := f.initWhiteSeam(dir); err != nil {
 		return err
 	}
 	if err := f.initVane(dir); err != nil {
@@ -340,6 +344,9 @@ func (f *fieldSession) checkShoals() error {
 		return err
 	}
 	if err := f.checkShaleRent(); err != nil {
+		return err
+	}
+	if err := d.seam.check(f); err != nil {
 		return err
 	}
 	if err := f.checkVane(); err != nil {
@@ -975,6 +982,16 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 		if d.sitting != nil && q.ID == d.sitting.Quest.After && !f.done(q.ID) {
 			q.ReadyLine += " " + d.sitting.Lead
 		}
+		if s := d.seam; s != nil {
+			if q.ID == s.Quest.After && !f.done(q.ID) && f.tradeLevel(s.Trade) >= 2 {
+				q.ReadyLine += " " + s.Invite
+			}
+			if q.ID == "shoal_light" && f.done(whiteSeam) {
+				signal := s.Routes[f.shoalIndex(sailCut)]
+				q.Description += " " + signal.Home
+				q.ReadyLine += " " + signal.Ending
+			}
+		}
 		if v := d.vane; v != nil && q.ID == v.Quest.After && !f.done(q.ID) && f.hasProfession(v.Trade) {
 			q.ReadyLine += " " + v.Lead
 		}
@@ -991,6 +1008,7 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 	}
 	book = f.breachBook(book)
 	book = f.flagBook(book)
+	book = f.whiteSeamBook(book)
 	return f.vaneBook(f.namesBook(f.sittingBook(f.bowlBook(f.boltBook(f.rentBook(book))))))
 }
 
@@ -1090,6 +1108,9 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 	d := &f.secondToll.shoals
 	c.Quest, c.Question = d.Shoals.Name, site.Name
 	if f.breachCard(site.ID, c, add) {
+		return c
+	}
+	if f.seamCard(site.ID, c, add) {
 		return c
 	}
 	if d.vane != nil && site.ID == d.vane.Mast {
@@ -1282,6 +1303,10 @@ func (f *fieldSession) shoalReply(site, verb string) {
 	}
 	if strings.HasPrefix(verb, "names:") {
 		f.namesReply(site, verb)
+		return
+	}
+	if strings.HasPrefix(verb, "hem:") {
+		f.seamReply(site, verb)
 		return
 	}
 	if strings.HasPrefix(verb, "vane:") {

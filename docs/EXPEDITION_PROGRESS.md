@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · The White Seam · #354
+
+At the Lightship, a rank 2 tailor can use one roll to [hide the rear line or divert a charge](proofs/expedition-weaving-hHbku05k/seam.webp). The cut changes Corl’s attack, the reply from Telda’s boat and one later guard. Earned landing saves reached level 20 and returned home in 466.2 simulated seconds solo with the hood and 402.5 with the trio’s pennant. Minimum health was 53% and 44% respectively. Both recovered from wrong signals and reloaded after the cut and after Corl. The timed sections start at the landing and exclude learning Tailoring.
+
 ## December 30 · Ember cloth on the ground · #354
 
 In an isolated browser trial using an earned party save, the [lamp stays](proofs/expedition-weaving-hHbku05k/loom.webp) offered a tight sleeve or a wide curtain. Choosing the curtain drew a [stitched boundary](proofs/expedition-weaving-hHbku05k/curtain.webp) east of the post. The bright length shows remaining cover. The headless field test checked both diameters, damage updates without replacing the mesh, spent cloth and clearing the field. This verifies the renderer. The full return and deployment are separate checks.

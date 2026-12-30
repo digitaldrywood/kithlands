@@ -270,6 +270,8 @@ After the Lightship, go back to Customs Steps and [ask Tamsin about her father�
 
 During Eleven clicks, open the Box of warrants and choose [Tow barge](docs/proofs/expedition-pump-AiGQbNSe/tow.webp). Carry the papers to draw Medra east or the seal to draw Hask west. Match the bar to the brake teeth to face them separately. Recover the iron for a Kingfisher tread option. If both come aboard, interrupt the riveter and dodge the hook, or retreat and cut the tow to take the normal ferry.
 
+At level 18 in the Lightship trial, ask Aster about The White Seam after sealing the ferry licence. With Tailoring 2, inspect the torn hem, then make a fresh linen roll. [Hood the light or fly a pennant](docs/proofs/expedition-weaving-hHbku05k/seam.webp) to protect the back line or draw a charge. Watch for Telda’s reply before you wave a boat in.
+
 At Captain Haul’s wheel, dodge the marked wave. If Vesk calls a tow, [hold the brass ring](docs/proofs/expedition-helm-HAXpKC7Q/brace.webp) with any living party member or interrupt him. A clean dodge with the wheel held staggers Haul. An unguarded tow drains the named companion’s mana.
 
 At Edda’s cage, choose [Compare roads](docs/proofs/expedition-crossroads-7AYD2GRH/mint.webp) to pin a destination. Check the first line for the road you picked. Take the transfer when you’re ready to leave. At Cairn or Aster, choose [Fit](docs/proofs/expedition-crossroads-7AYD2GRH/crew.webp) for the companion who will wear the reward before picking a finish. On the Lightship, watch which guard your rescued crew member can help with. Look for [the crew at the quay](docs/proofs/expedition-crossroads-7AYD2GRH/sebb.webp) on the way home.

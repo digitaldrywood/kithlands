@@ -1,0 +1,57 @@
+{
+  "whiteseam":"wild",
+  "areas":[], "blocks":[],
+  "sites":[
+    {"id":"toll_pier_shoal_hem","name":"Wreckage basket","x":2,"z":1598,"kind":"toll","wild":true,"prop":"Planks"},
+    {"id":"toll_pier_shoal_bale","name":"Sailmaker’s bale","x":-9,"z":1611,"kind":"toll","wild":true,"prop":"Planks"},
+    {"id":"toll_pier_shoal_lantern","name":"Sailmaker’s light","x":-11,"z":1624,"kind":"toll","wild":true,"prop":"Planks"}
+  ],
+  "patrols":[
+    {"id":"shoal_wrecker","name":"Corl the light thief","x":-16,"z":1624,"to_x":-15,"to_z":1624,"kind":"goblin","level":19,"bonusHP":320,"independentPace":true,"pacePhase":1.9,"livery":"80294e",
+     "opener":{"name":"Burning wick","cue":"bolt","warning":"Close or interrupt. He’ll throw oil at the rear.","windup":2.7,"radius":3.2,"reach":11,"impact":12,"recovery":2,"volleyBeyond":2,"nextAttack":1.8},
+     "followUp":{"name":"Blazing oil","cue":"scatter","warning":"Leave the oil. Keep the party apart.","windup":2.5,"radius":3.9,"impact":11,"crowdPower":4}}
+  ],
+  "seam":{
+    "quest":{"id":"shoal_seam","name":"The White Seam","level":18,"npc":"shoal_carpenter","after":"shoal_post","icon":"robe",
+      "description":"Aster • Beck counted two lights where my sister went down. Corl steals lamps off wrecks and calls the rescuers onto the rocks. Telda knows he’s out there. She’ll show us her sail.",
+      "partyGuide":"Optional · Tailoring 2 · Fight at level 19",
+      "objective":"Read the hem in the wreckage basket by the steps.",
+      "benefit":"Spin one new roll of flax linen. Recover Telda’s crew and choose help against the slinger or the mastiff.",
+      "readyLine":"I heard Telda calling for a needle before I saw her face. Said she’d be back out tomorrow if I’d mend that sail.",
+      "returnNote":"Tell Aster which boat carried Telda’s crew."},
+    "trade":"Tailoring","recipe":"guild_flaxlinen","roll":"flaxlinen","herb":"mint","fiber":"flax","practice":2,
+    "hem":"toll_pier_shoal_hem","bale":"toll_pier_shoal_bale","light":"toll_pier_shoal_lantern","bench":"toll_pier_shoal_nets",
+    "legacy":"Both lanterns are lit. You can still rescue Telda and practice Tailoring for one fresh roll. The guards are gone.",
+    "invite":"Two boats are flying Telda’s colours. Tailors, ask Aster about The White Seam.",
+    "leave":"Leave the light alone","locked":"Ask Aster about The White Seam. Bring a rank 2 tailor.",
+    "hemClue":"Telda doubles the hem on the mast side. One piece has a row of little holes beside a row of thread. The other has a single row of thread.",
+    "sample":["Single row","Thread and holes"],
+    "wrong":"Look at the empty holes. A second thread wore through.",
+    "matched":"Two rows. Mint kept the moths out. Take a sprig and check the bale after unloading.",
+    "unload":"Unload Aster’s cargo first. Then open the sailmaker’s bale.",
+    "fetch":"Take flax by the rope bench. Check the other half of the sail.",
+    "baleClue":"Two hems on the torn edge. Someone’s stitched three white bars under them, the last one twice as wide.",
+    "salvage":"Keep the flax · Remember the bars",
+    "rig":"Finish Aster’s rope cradle to free the bench.",
+    "spin":"Spin fresh flax linen at the Cradle rope bench.",
+    "short":"Keep one unreserved roll. The Vale market sells flax and mint.",
+    "fit":"Fit the fresh roll to the sailmaker’s light.",
+    "choose":"One roll, one signal. Hood the light to blind Corl and the slinger, or fly a pennant to bait Corl and the mastiff. Sew it now to keep it.",
+    "tiller":"Free the rudder for Aster. Then signal from the sailmaker’s light.",
+    "answer":"Two boats answer. Which one wore Telda’s three white bars?",
+    "false":"The wide bar went on last. That boat’s copying the signal backwards.",
+    "land":"Telda pulls her brother and two deckhands aboard. Report to Aster.",
+    "routes":[
+      {"choice":"Hood · Stop rear shots","task":"Flash the hood twice at the sailmaker’s light.","clue":"A long flash marks the wide bar. Two short bars came first. Corl can’t aim at the rear through the hood. Sidestep his wick.",
+       "right":"Two short, one long","wrong":"Long, then two short","retry":"The boat backed off. Put the long flash last.",
+       "warning":"Hood up. No rear shot. Dodge the wick.","guard":"Telda covers the slinger’s lamp. No rear shot. Dodge the rivet.",
+       "boat":"Two quick lights, then a long one","decoy":"Long light, then two quick ones","home":"Telda’s sitting by the east glass with that hood across her lap. She’ll blind the slinger for you.",
+       "ending":"Telda brought her crew in under your lamp hood. All four made the roll."},
+      {"choice":"Pennant · Draw lunges away","task":"Raise the pennant at the sailmaker’s light.","clue":"The wide bar flies at the tail. Two narrow bars go by the mast. Corl will fire at the pennant west of you. Keep clear of it.",
+       "right":"Wide bar at the tail","wrong":"Wide bar at the mast","retry":"Lead with the two narrow bars. The wide end flies loose.",
+       "warning":"Corl aims at the pennant. Leave the mark.","guard":"Pennant on the outer west glass. The mastiff will lunge there. Stay clear.",
+       "boat":"Two narrow bars, wide tail","decoy":"Wide head, two narrow bars","home":"Telda tied your pennant to the outer west glass. The mastiff will go for that instead of you.",
+       "ending":"Four hands over the rail, Telda last of all with your pennant between her teeth."}
+    ]
+  }
+}
