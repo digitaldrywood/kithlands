@@ -211,6 +211,27 @@ func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []strin
 		p.logRoadKit("before")
 	}
 	start := f.Elapsed
+	parcel := os.Getenv("KITHLANDS_MATCHED_PARCEL") == "1"
+	if parcel {
+		dest, item, mark := "grate", f.secondToll.coal.Choir.Grate.Item, grateParcel
+		if road == "islands" {
+			dest, item, mark = "crane", f.secondToll.shoals.Canvas.Item, craneParcel
+			t.Setenv("KITHLANDS_CRANE", "feed")
+		} else {
+			t.Setenv("KITHLANDS_GRATE", "wedge")
+		}
+		stock := f.count(item)
+		p.visit(mintReturn)
+		for _, verb := range []string{":compare", ":compare:parcel", ":send:" + dest} {
+			replyPier(p.campaign, mintReturn, verb)
+		}
+		if f.Marks[mintParcel] != mark || f.count(item) != stock-1 {
+			p.fail("missing Mint delivery for " + dest)
+		}
+		replyPier(p.campaign, mintReturn, ":compare:back")
+		replyPier(p.campaign, mintReturn, ":quay")
+		p.visit("salt_out")
+	}
 	if os.Getenv("KITHLANDS_MATCHED_RIDE") == "1" {
 		p.visit("market")
 		m := p.v.Mount
@@ -234,6 +255,9 @@ func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []strin
 	} else {
 		end = "coal_roof"
 		orchardPassage(p, dir, side, hold, true)
+	}
+	if parcel && f.Marks[mintParcel] != spentParcel {
+		p.fail("unused Mint parcel")
 	}
 	if p.f != f || p.v.Level != 20 || !f.done(end) || p.wipes != 0 || p.v.Combat || f.Leader != tank {
 		p.fail("incomplete matched journey")

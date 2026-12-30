@@ -105,8 +105,8 @@ func (f *fieldSession) previewReplacement(r *fieldRecipe, kit *gearLoadout) {
 	}
 	change := f.comparison(next, kit)
 	wearer := f.hero(f.wearer(next)).Name
-	r.NoUpgrade = change.Gain == "" && max(change.Power, change.Armor, change.Mana, change.Haste, change.Ward) <= 0
-	loss := change.Loss != "" || min(change.Power, change.Armor, change.Mana, change.Haste, change.Ward) < 0
+	r.NoUpgrade = change.noGain()
+	loss := change.hasLoss()
 	r.directUpgrade = !r.NoUpgrade && !loss
 	label := "Next craft"
 	if r.NoUpgrade && loss {

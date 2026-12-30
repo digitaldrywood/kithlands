@@ -23,7 +23,12 @@ type memorySignal struct {
 	Beats          int
 }
 
+type extraFitting struct {
+	Name, Slot, Affix string
+}
+
 type memoryKeepsake struct {
+	Alternate         *extraFitting
 	Name, Icon, Haste string
 	Affixes           []string
 }

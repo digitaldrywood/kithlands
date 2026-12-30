@@ -68,7 +68,7 @@ func (f *fieldSession) fittingBenefit(q questDef, hero string, kit *gearLoadout)
 			return "", ""
 		}
 		change := f.comparison(g, kit)
-		if change.Loss != "" || min(change.Power, change.Armor, change.Haste, change.Mana, change.Ward) < 0 {
+		if change.hasLoss() {
 			continue
 		}
 		stats := [5]int{change.Power, change.Armor, change.Haste, change.Mana, change.Ward}
@@ -159,7 +159,18 @@ func (f *fieldSession) fittedReceipt(c *councilCard, hero string) {
 		f.showGearReceipt(&details, *g)
 		c.Errand = &details
 		if g.OwnerID == "" && !g.Equipped && f.wearer(*g) == hero && f.requirement(*g) == "" {
-			label := fmt.Sprintf("Equip %s · Lv %d %s", f.hero(hero).Name, g.Level, f.slotLabel(g.Slot))
+			h := f.hero(hero)
+			info := fmt.Sprintf("Lv %d %s", g.Level, f.slotLabel(g.Slot))
+			if g.Level >= 15 && g.Level <= 20 {
+				kit := f.rewardLoadout(h)
+				if change := f.comparison(*g, &kit); kit.worn[g.Slot].ID != "" && change.noGain() {
+					info = "Same stats"
+					if change.hasLoss() {
+						info = "Downgrade"
+					}
+				}
+			}
+			label := fmt.Sprintf("Equip %s · %s", h.Name, info)
 			c.Batch = append(c.Batch, answer{ID: "wear_reward:" + c.Selected + ":" + hero + ":" + g.ID, Label: label})
 		}
 		return
@@ -171,6 +182,15 @@ func (f *fieldSession) fitKeepsake(q questDef, choice string) (fieldItem, string
 	affix, ok := strings.CutPrefix(choice, prefix)
 	if !ok {
 		return fieldItem{}, ""
+	}
+	if affix == "alternate" && preview.Keepsake.Alternate != nil {
+		id := preview.Companion
+		if id == "" {
+			id = f.Lineup[f.Leader]
+		}
+		hero := f.hero(id)
+		kit := f.rewardLoadout(hero)
+		return f.alternateFitting(preview, hero, &kit), id
 	}
 	g := f.keepsakeGear(preview, affix)
 	if q.ID == f.kiln.Measure.Quest.ID && g.ID != "" && (f.requirement(g) != "" || f.bagFull(companyBag) && f.sparePack(g) == "") {

@@ -378,7 +378,7 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 			}
 		} else {
 			p.turnInFitting(q, side)
-			c.equipFitting(q)
+			c.equipRoadFitting(q)
 		}
 		if switchLead {
 			c.input(fieldCommand{Leader: &prior})

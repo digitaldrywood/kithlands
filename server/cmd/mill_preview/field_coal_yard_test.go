@@ -148,10 +148,10 @@ func pilotYardReturns(p *pilgrimage, dir string, skilled bool, limit int, stopBe
 			if !c.f.done(q.ID) || uid == "" {
 				c.fail("lost yard fitting")
 			}
-			c.equipFitting(q)
+			worn := c.equipRoadFitting(q)
 			trialCheckpoint(p, dir)
 			if !slices.ContainsFunc(c.f.Equipment, func(g fieldItem) bool {
-				return g.ID == uid && g.Slot == c.f.economy.Drops.QuestSlots[q.ID] && g.Equipped
+				return g.ID == uid && (g.Slot == c.f.economy.Drops.QuestSlots[q.ID] || q.Keepsake.Alternate != nil && g.Slot == q.Keepsake.Alternate.Slot) && g.Equipped == worn
 			}) {
 				c.fail("cannot wear yard fitting")
 			}

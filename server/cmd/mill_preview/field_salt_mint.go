@@ -670,6 +670,19 @@ func (f *fieldSession) mintReply(site, verb string) {
 	d := &f.secondToll.mint
 	if f.canCompareRoads(site) {
 		switch verb {
+		case "send:crane", "send:grate":
+			if d.Board.page != "compare:parcel" || f.Marks[mintParcel] != 0 || !f.near(f.place(site)) || f.inBattle() || f.departed() {
+				return
+			}
+			item, route := f.secondToll.shoals.Canvas.Item, craneParcel
+			if verb == "send:grate" {
+				item, route = f.secondToll.coal.Choir.Grate.Item, grateParcel
+			}
+			if f.count(item) > f.ingredientClaims().needed(item) && f.take(item, 1) {
+				f.questItem(mintParcel, route)
+			}
+			f.detourHost = site
+			return
 		case "compare:track:coast", "compare:track:ash":
 			if d.Board.page == "compare:coast" && verb == "compare:track:coast" {
 				f.journalAction("pin:" + shoalPass)
@@ -679,7 +692,7 @@ func (f *fieldSession) mintReply(site, verb string) {
 			d.Board.page = ""
 			f.detourHost = site
 			return
-		case "compare", "compare:coast", "compare:ash", "compare:back":
+		case "compare", "compare:parcel", "compare:coast", "compare:ash", "compare:back":
 			d.Board.page = verb
 			if verb == "compare:back" {
 				d.Board.page = ""

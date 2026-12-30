@@ -159,8 +159,8 @@
     {"site":"toll_pier_coal_yard_fitter","task":"Fit the glass at the block south of Myra.","line":"The leather straps close around both panes.","choices":["Rivet the straps"]}]},
   {"quest":{"id":"coal_catch","level":16,"npc":"coal_myra","name":"A hook with a thumb","xp":545,"gold":22,"icon":"ore","quality":1,
     "description":"Myra • A hook alone can spill its load. We put a little iron thumb across the mouth. My brother used to set them with his teeth. Fortunately for you I’ve found his pliers.",
-    "returnNote":"Show Myra how the new thumb catches.","readyLine":"Hear that click? Same catch I put on my brother’s belt. He went through a rotten plank last winter. We hauled him out by it. Use the bench whenever you like.","benefit":"Keep the iron blank and fit a safety belt. The toolroom bench opens and teaches Starsplice. Save flax for wrist armor or bandages.",
-    "keepsake":{"name":"Myra’s fall belt","icon":"armor","affixes":["Heron","Oak"]}},
+    "returnNote":"Show Myra how the new thumb catches.","readyLine":"Hear that click? Same catch I put on my brother’s belt. He went through a rotten plank last winter. We hauled him out by it. Use the bench whenever you like.","benefit":"Keep the iron blank. If both belts cost you stats or tie, Myra can clasp a cloak for an empty slot. The toolroom bench opens and teaches Starsplice. Save flax for wrist armor or bandages.",
+    "keepsake":{"name":"Myra’s fall belt","icon":"armor","affixes":["Heron","Oak"],"alternate":{"name":"Hook-clasp cloak","slot":"cloak","affix":"Minnow"}}},
    "resource":"yard_iron","source":"iron","hint":"Miners can bring black iron from north of the pin tray. Otherwise strip the bogie.","donate":"Use spare iron",
    "steps":[
     {"site":"toll_pier_coal_yard_pin","task":"Gauge the pin tray on Safety Rail south of Myra.","line":"There’s a pin this size on the broken bogie east of here.","choices":["Salvage a pin"]},

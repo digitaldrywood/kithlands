@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 30 · When the reward costs you stats · #355
+
+Compare the [deck boot warnings](proofs/expedition-parcel-p7RZEdIy/warnings.webp), [ratchet ring](proofs/expedition-parcel-p7RZEdIy/shoal_chain.webp) and [hook-clasp cloak](proofs/expedition-parcel-p7RZEdIy/coal_catch.webp). Cairn and Myra can fill a missing slot if neither ordinary finish offers a clear gain. The player still chooses one reward. Chromium checks used separate earned saves. The two-choice warning captures predate the third option.
+
+## December 30 · One parcel from the Mint · #354, #355
+
+[Edda can send one spare ration or iron](proofs/expedition-parcel-p7RZEdIy/parcel.webp) to the crane or kiln. The choice consumes the item at dispatch. The later encounter uses it once, even after reloading. [Two continuous solo journeys](proofs/expedition-parcel-p7RZEdIy/roads.csv) from the same earned Mint cage save reached level 20 without a down. Lightship took 1,333.1 simulated seconds, used 9 food and 2 water and reached 29% health. The ring stayed on for 1,088.4 seconds. Orchard took 1,780.3 seconds, used 8 food and 4 water and reached 12% at the yard lamp. The grate fight lasted 30.5 seconds. Both receipts were required for the run to pass. These are 51.9 minutes of scripted play across two alternatives. The earlier failed scripts walked toward the Old Mill from the quay. The corrected pilots boarded the launch.
+
 ## December 30 · Local release b4c318b93 · #354, #355
 
 The signed Mac app and five browser previews now serve the crew rescue, gear comparison and Mint route selection. The combined run passed 13 focused tests. TestCraneRelay, TestMintBoard and TestEarnedMintNotices passed again after correcting the test to preserve a preexisting pin. Data validation, balance simulation, desktop arrival and reload, TestPlayTrial20Mac, Chromium reload and 15 web file comparisons passed. The ongoing 76 journeys began on 9cbae1bc6. Keep their outcomes separate from this build. Public cap 15. No first-time hours measured.

@@ -41,6 +41,14 @@ type gearChange struct {
 	Loss       string `json:"loss,omitempty"`
 }
 
+func (d *gearChange) noGain() bool {
+	return d.Gain == "" && max(d.Power, d.Armor, d.Mana, d.Haste, d.Ward) <= 0
+}
+
+func (d *gearChange) hasLoss() bool {
+	return d.Loss != "" || min(d.Power, d.Armor, d.Mana, d.Haste, d.Ward) < 0
+}
+
 // Compare an unowned piece against its active role, before ratedView adds
 // primary attributes to the displayed values. Only call on fresh view copies.
 func (f *fieldSession) compareGear(g *fieldItem, kit *gearLoadout) {

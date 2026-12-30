@@ -89,8 +89,17 @@ func (p *pilgrimage) turnInFitting(q questDef, pick int) {
 		c.tick("reply:fit:" + q.ID + ":" + hero)
 	}
 	card := c.v.Council
-	if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 {
+	if card == nil || card.Errand == nil || len(card.Errand.Choices) < 2 {
 		c.fail("no fittings for " + q.ID)
+	}
+	if choices := card.Errand.Choices; len(choices) > 2 {
+		if len(choices) != 3 || q.Keepsake.Alternate == nil || choices[2].Slot != q.Keepsake.Alternate.Slot || !strings.HasSuffix(choices[2].ID, "alternate") {
+			c.fail("unexpected fitting for " + q.ID)
+		}
+		if p.fittings == nil || p.fittings.suggest {
+			pick = 2
+			c.t.Logf("Alternate fitting %s · %s · %s", q.ID, choices[pick].Name, choices[pick].Comparison)
+		}
 	}
 	pick, preview := c.compareMintFitting(q, hero, card.Errand.Choices, pick)
 	c.turn("reply:complete:" + q.ID + ":" + card.Errand.Choices[pick].ID)
@@ -131,6 +140,18 @@ func (c *campaign) equipFitting(q questDef) {
 		c.fail("stale fitted receipt for " + q.ID)
 	}
 	c.t.Logf("Receipt equipped %s for %s", q.ID, paid.GearHeroID)
+}
+
+func (c *campaign) equipRoadFitting(q questDef) bool {
+	paid := c.f.PaidQuests[q.ID]
+	for _, g := range c.v.Inventory {
+		if g.ID == paid.GearID && g.Change != nil && g.Change.noGain() {
+			c.t.Logf("Kept existing %s for %s · %s", g.Slot, q.ID, rewardComparison(g.Change))
+			return false
+		}
+	}
+	c.equipFitting(q)
+	return true
 }
 
 func roadWearers(islands bool) map[string]string {

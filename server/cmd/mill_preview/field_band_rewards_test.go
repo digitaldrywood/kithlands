@@ -123,6 +123,28 @@ func TestBandQuestFits(t *testing.T) {
 					for _, affix := range q.Keepsake.Affixes {
 						check(f.keepsakeGear(q, affix))
 					}
+					if alt := q.Keepsake.Alternate; alt != nil {
+						if extra := f.alternateFitting(q, hero, &gearLoadout{}); extra.ID != "" {
+							t.Fatal("spare when regular slot empty", class, q.ID)
+						}
+						if extra := f.alternateFitting(q, hero, &kit); extra.ID != "" {
+							t.Fatal("spare despite clear starter upgrade", class, q.ID)
+						}
+						prior := f.keepsakeGear(q, q.Keepsake.Affixes[0])
+						prior.ID, prior.Equipped, prior.OwnerID = "worn", true, hero.ID
+						previous := f.Equipment
+						f.Equipment = []fieldItem{prior}
+						worn := f.rewardLoadout(hero)
+						extra := f.alternateFitting(q, hero, &worn)
+						if extra.Slot != alt.Slot || extra.Affix != alt.Affix || !bandImprovement(f.comparison(extra, &worn)) || f.requirement(extra) != "" || !f.validAttributes(extra, f.classPiece(hero, alt.Slot)) {
+							t.Fatal("unusable spare fitting", class, q.ID, extra.Name)
+						}
+						f.Equipment = append(f.Equipment, extra)
+						if g, _ := f.fitKeepsake(q, "alternate"); g.ID != "" {
+							t.Fatal("duplicate spare already in bag", q.ID)
+						}
+						f.Equipment = previous
+					}
 				} else {
 					if slot != "main_hand" || q.Quality <= 0 {
 						t.Fatal("missing weapon", q.ID)
@@ -314,5 +336,129 @@ func checkEarnedFinishes(t *testing.T, source, questID, slot string, job func(*f
 			}
 			t.Logf("%s %s %s", id, saved.Name, rewardComparison(delta))
 		})
+	}
+}
+
+func TestEarnedDeckBoots(t *testing.T) {
+	source := os.Getenv("KITHLANDS_DECK_BOOTS")
+	if source == "" {
+		t.Skip("requires a solo shoal_chain hand-in with the fitted deck boots")
+	}
+	dir := trialBandDir(t)
+	for pick, warning := range []string{"Downgrade", "Same stats"} {
+		t.Run(warning, func(t *testing.T) {
+			p := soloMintRoad(t, source, dir)
+			c := p.campaign
+			q := c.f.secondToll.shoals.Jobs[2].Quest
+			hero := c.f.hero(c.f.Founder)
+			before := c.f.rewardLoadout(hero).worn["feet"]
+			if q.ID != "shoal_chain" || before.ID == "" {
+				t.Fatal(q.ID, before.Name)
+			}
+			c.tick("talk:" + q.ID)
+			card := c.v.Council
+			if card == nil || card.Errand == nil || len(card.Errand.Choices) < 2 {
+				t.Fatal("missing hand-in")
+			}
+			c.turn("reply:complete:" + q.ID + ":" + card.Errand.Choices[pick].ID)
+			paid := c.f.PaidQuests[q.ID]
+			command := "wear_reward:" + q.ID + ":" + hero.ID + ":" + paid.GearID
+			if c.v.Council == nil || !slices.ContainsFunc(c.v.Council.Batch, func(a answer) bool { return a.ID == command && strings.HasSuffix(a.Label, warning) }) {
+				t.Fatal("missing warning for " + before.Name)
+			}
+			if c.equipRoadFitting(q) || c.f.rewardLoadout(hero).worn["feet"].ID != before.ID {
+				t.Fatal("lost deck boots")
+			}
+			c.equipFitting(q)
+			if c.f.rewardLoadout(hero).worn["feet"].ID != paid.GearID {
+				t.Fatal("manual swap should remain possible")
+			}
+		})
+	}
+}
+
+func TestEarnedRoadFittings(t *testing.T) {
+	root := os.Getenv("KITHLANDS_FIELD_FITTINGS_DIR")
+	if root == "" {
+		t.Skip("requires solo shoal_chain and coal_catch hand-ins with fitted deck boots and a Fox belt")
+	}
+	dir := trialBandDir(t)
+	for _, id := range []string{"shoal_chain", "coal_catch"} {
+		t.Run(id, func(t *testing.T) {
+			p := soloMintRoad(t, filepath.Join(root, id+".json"), dir)
+			c := p.campaign
+			q := c.f.secondToll.shoals.Jobs[2].Quest
+			if id == "coal_catch" {
+				q = c.f.secondToll.coal.Yard.Jobs[1].Quest
+			}
+			hero := c.f.hero(c.f.Founder)
+			kit := c.f.rewardLoadout(hero)
+			slot := c.f.rewardSlot(id, hero)
+			gold, count := c.f.Gold, len(c.f.Equipment)
+			c.tick("talk:" + id)
+			card := c.v.Council
+			if card == nil || card.Errand == nil || len(card.Errand.Choices) != 3 || len(card.Replies) != 3 || c.f.done(id) {
+				t.Fatal("no alternative on earned hand-in", id)
+			}
+			offer := card.Errand.Choices[2]
+			claim := "reply:" + card.Replies[2].ID
+			c.turn(claim)
+			paid := c.f.PaidQuests[id]
+			if paid.GearHeroID != hero.ID || c.f.Gold != gold+q.Gold || len(c.f.Equipment) != count+1 {
+				t.Fatal("wrong fitting cost, count or owner", paid)
+			}
+			item := c.f.Equipment[count]
+			change := c.f.comparison(item, &kit)
+			if paid.GearID != item.ID || item.Slot != q.Keepsake.Alternate.Slot || item.Slot != offer.Slot || item.Name != offer.Name || item.Level != q.Level || !bandImprovement(change) || rewardComparison(change) != offer.Comparison || item.Equipped {
+				t.Fatal("bad claim", offer, item.Name, change)
+			}
+			c.t.Log(id, offer.Name, offer.Comparison)
+			c.equipFitting(q)
+			trialCheckpoint(p, dir)
+			c.tick(claim)
+			after := c.f.rewardLoadout(hero)
+			if c.f.Gold != gold+q.Gold || len(c.f.Equipment) != count+1 || after.worn[slot].ID != kit.worn[slot].ID || after.worn[offer.Slot].ID != paid.GearID {
+				t.Fatal("lost either piece or paid twice", id)
+			}
+		})
+	}
+}
+
+func TestEarnedCrewFittingSwitch(t *testing.T) {
+	source := os.Getenv("KITHLANDS_CREW_BOOT")
+	if source == "" {
+		t.Skip("requires a trio shoal_chain turn-in with fitted deck boots")
+	}
+	dir := trialBandDir(t)
+	p := trialMintRoad(t, source, dir, 3)
+	c := p.campaign
+	q := c.f.secondToll.shoals.Jobs[2].Quest
+	count, gold := len(c.f.Equipment), c.f.Gold
+	c.tick("talk:" + q.ID)
+	card := c.v.Council
+	if card == nil || card.Errand == nil || len(card.Errand.Choices) != 3 || card.Errand.Choices[2].ID != "alternate" {
+		t.Fatal("missing founder ring")
+	}
+	claim := "reply:" + card.Replies[2].ID
+	c.tick("reply:fit:" + q.ID + ":rook")
+	card = c.v.Council
+	if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 || card.Errand.Choices[0].Slot != "feet" {
+		t.Fatal("expected two ordinary boot choices for Rook")
+	}
+	c.tick(claim)
+	c.tick("reply:complete:" + q.ID + ":fit:rook:alternate")
+	if c.f.done(q.ID) || len(c.f.Equipment) != count || c.f.Gold != gold {
+		t.Fatal("paid for stale or unavailable alternative")
+	}
+	c.tick("reply:fit:" + q.ID + ":" + c.f.Founder)
+	card = c.v.Council
+	if card == nil || len(card.Replies) != 3 {
+		t.Fatal("missing leader offer after refit")
+	}
+	c.tick("reply:" + card.Replies[2].ID)
+	c.equipFitting(q)
+	trialCheckpoint(p, dir)
+	if c.f.PaidQuests[q.ID].GearHeroID != c.f.Founder || len(c.f.Equipment) != count+1 || c.f.Equipment[count].Slot != "ring_2" || c.f.Equipment[count].OwnerID != c.f.Founder || c.f.Gold != gold+q.Gold {
+		t.Fatal("incorrect ring recipient")
 	}
 }

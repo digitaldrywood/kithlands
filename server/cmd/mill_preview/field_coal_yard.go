@@ -157,7 +157,9 @@ func (f *fieldSession) checkCoalYard() error {
 			return fmt.Errorf("invalid hoist fitting %s", q.ID)
 		}
 		if q.Level <= len(f.rules.Levels) {
-			slots[q.ID] = slot
+			if err := f.registerSaltFitting(q, slot, slot); err != nil {
+				return err
+			}
 		}
 	}
 	if err := f.checkTread(); err != nil {

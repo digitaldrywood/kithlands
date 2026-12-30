@@ -72,7 +72,10 @@ func (f *fieldSession) craneStep(s riverStep) riverStep {
 	d := &f.secondToll.shoals.Crane
 	s.Task, s.Line = d.Task, d.Offer
 	s.Choices = d.Choices[:]
-	if !f.spareBait() {
+	if f.Marks[mintParcel] == craneParcel {
+		s.Choices = append([]string(nil), s.Choices...)
+		s.Choices[3] = f.secondToll.mint.Board.Use[0]
+	} else if !f.spareBait() {
 		s.Line += " " + d.Need
 		s.Choices = s.Choices[:3]
 	}
@@ -87,7 +90,9 @@ func (f *fieldSession) startCrane(k int) {
 	}
 	mask := k + 1
 	if k == 3 {
-		if !f.spareBait() || !f.take(d.Canvas.Item, 1) {
+		if f.Marks[mintParcel] == craneParcel {
+			f.Marks[mintParcel] = spentParcel
+		} else if !f.spareBait() || !f.take(d.Canvas.Item, 1) {
 			return
 		}
 		mask = craneBelayed | 1

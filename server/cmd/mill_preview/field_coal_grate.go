@@ -116,7 +116,11 @@ func (d *grateRescue) card(f *fieldSession, c *councilCard, add func(string, str
 	}
 	add("1:0", f.choirStep(1, 1).Choices[0])
 	add("grate:lift", d.Lift)
-	add("grate:wedge", d.Wedge)
+	wedge := d.Wedge
+	if f.Marks[mintParcel] == grateParcel {
+		wedge = f.secondToll.mint.Board.Use[1]
+	}
+	add("grate:wedge", wedge)
 	if r != nil {
 		add(a.ID, a.Label)
 	} else if hint != "" {
@@ -160,7 +164,9 @@ func (f *fieldSession) openGrate(verb string) {
 	message := d.Hold
 	switch verb {
 	case "grate:wedge":
-		if _, risk := f.supplyRisk("", map[string]int{d.Item: 1}); risk != "" || !f.take(d.Item, 1) {
+		if f.Marks[mintParcel] == grateParcel {
+			f.Marks[mintParcel] = spentParcel
+		} else if _, risk := f.supplyRisk("", map[string]int{d.Item: 1}); risk != "" || !f.take(d.Item, 1) {
 			f.Progress.Message = d.Need
 			return
 		}

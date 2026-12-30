@@ -97,7 +97,7 @@ func TestCraneRescue(t *testing.T) {
 		}
 	}
 	dir := trialBandDir(t)
-	for _, mode := range []string{"retreat", "wipe", "promised", "old", "staggered", "paired"} {
+	for _, mode := range []string{"retreat", "wipe", "promised", "old", "staggered", "paired", "parcel"} {
 		t.Run(mode, func(t *testing.T) {
 			f := marchingTrio(t)
 			f.openSchool()
@@ -143,7 +143,16 @@ func TestCraneRescue(t *testing.T) {
 				p.claim(q.ID)
 				return
 			}
-			paid := mode == "staggered" || mode == "retreat"
+			if mode == "parcel" {
+				f.Marks[mintParcel] = craneParcel
+				f.setCount(d.Canvas.Item, 0)
+				trialCheckpoint(p, dir)
+				f = p.f
+				if got := f.shoalStep(11, 2).Choices; len(got) != 4 || got[3] != f.secondToll.mint.Board.Use[0] {
+					t.Fatal("delivery missing", got)
+				}
+			}
+			paid := mode == "parcel" || mode == "staggered" || mode == "retreat"
 			action := "2:2:0"
 			mask, stock := 3, 1
 			if paid {
@@ -154,6 +163,9 @@ func TestCraneRescue(t *testing.T) {
 			f.shoalReply(site.ID, action)
 			trialCheckpoint(p, dir)
 			f = p.f
+			if mode == "parcel" && f.Marks[mintParcel] != spentParcel {
+				t.Fatal("unspent delivery")
+			}
 			if !p.v.Combat || f.Marks[craneAttack] != mask || f.count(d.Canvas.Item) != stock || f.progress(q) != 3 || f.foe(craneGuard) == nil || (f.foe(craneArcher) == nil) != paid {
 				t.Fatal("bad crane reload", f.craneReport(), p.v.Combat)
 			}

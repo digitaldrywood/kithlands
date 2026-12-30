@@ -153,6 +153,12 @@
  },
  "board":{
   "ask":"Compare roads",
+  "parcel":"Send supplies ahead",
+  "letter":"Edda • I’ve room for one parcel. Pick a crew and I’ll put it on the next boat. Once it leaves, I can’t get it back.",
+  "ship":["Send 1 ration to the crane", "Send 1 iron to the grate"],
+  "sent":["Your ration’s at the crane. Call the relief crew to lift both hands one at a time.", "Your iron’s at the kiln grate. Wedge it to let one guard through at a time."],
+  "use":["Call relief crew · ration delivered", "Use delivered iron · one at a time"],
+  "empty":"Bring a spare ration for the crane or iron for the kiln grate.",
   "title":"Beyond the Mint",
   "cage":"Travel or compare both roads.",
   "back":"Back to cage",

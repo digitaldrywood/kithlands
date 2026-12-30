@@ -6,7 +6,16 @@ import (
 	"strings"
 )
 
+const (
+	mintParcel  = "mint:parcel"
+	craneParcel = 1
+	grateParcel = 2
+	spentParcel = 3
+)
+
 type mintBoard struct {
+	Parcel, Letter, Empty                                       string
+	Ship, Sent, Use                                             [2]string
 	Ask, Title, Cage, Back, Choice, Pack, Order, Recut, Missing string
 	Coast, Ash, Harbour, Cart, Reef, Kiln, Learned              string
 	TrackCoast, TrackAsh, TrackingCoast, TrackingAsh, Yard      string
@@ -15,7 +24,7 @@ type mintBoard struct {
 }
 
 func (d mintBoard) check() error {
-	if slices.Contains([]string{d.Ask, d.Title, d.Cage, d.Back, d.Choice, d.Missing, d.Coast, d.Ash, d.Harbour, d.Cart, d.TrackCoast, d.TrackAsh, d.TrackingCoast, d.TrackingAsh, d.Yard, d.Reef, d.Kiln}, "") || slices.Contains(d.Guard[:], "") || slices.Contains(d.Grate[:], "") || strings.Count(d.Pack, "%d") != 3 || strings.Count(d.Pack, "%s") != 2 || strings.Count(d.Order, "%d") != 1 || strings.Count(d.Order, "%s") != 1 || strings.Count(d.Recut, "%d") != 1 || strings.Count(d.Learned, "%s") != 1 {
+	if slices.Contains(d.Ship[:], "") || slices.Contains(d.Sent[:], "") || slices.Contains(d.Use[:], "") || slices.Contains([]string{d.Parcel, d.Letter, d.Empty, d.Ask, d.Title, d.Cage, d.Back, d.Choice, d.Missing, d.Coast, d.Ash, d.Harbour, d.Cart, d.TrackCoast, d.TrackAsh, d.TrackingCoast, d.TrackingAsh, d.Yard, d.Reef, d.Kiln}, "") || slices.Contains(d.Guard[:], "") || slices.Contains(d.Grate[:], "") || strings.Count(d.Pack, "%d") != 3 || strings.Count(d.Pack, "%s") != 2 || strings.Count(d.Order, "%d") != 1 || strings.Count(d.Order, "%s") != 1 || strings.Count(d.Recut, "%d") != 1 || strings.Count(d.Learned, "%s") != 1 {
 		return fmt.Errorf("invalid Mint route notices")
 	}
 	return nil
@@ -35,10 +44,31 @@ func (f *fieldSession) mintRoadCard(c *councilCard, add func(string, string)) *c
 	bait := f.secondToll.shoals.Canvas.Item
 	c.Quest = d.Title
 	switch d.page {
+	case "compare:parcel":
+		c.Question, c.Clue = d.Parcel, d.Letter
+		switch delivery := f.Marks[mintParcel]; delivery {
+		case craneParcel, grateParcel:
+			c.Clue = d.Sent[delivery-1]
+		case 0:
+			claims := f.ingredientClaims()
+			ration, iron := f.count(bait) > claims.needed(bait), f.count(grate.Item) > claims.needed(grate.Item)
+			if ration {
+				add("send:crane", d.Ship[0])
+			}
+			if iron {
+				add("send:grate", d.Ship[1])
+			}
+			if !ration && !iron {
+				c.Clue = d.Empty
+			}
+		}
+		add("compare", d.Ask)
 	case "compare:coast":
 		c.Quest, c.Question, c.Clue = d.Coast, d.Harbour, d.Reef
 		approach := d.Guard[0]
-		if f.spareBait() {
+		if f.Marks[mintParcel] == craneParcel {
+			approach = d.Sent[0]
+		} else if f.spareBait() {
 			approach = d.Guard[1]
 		}
 		c.Clue += "\n" + approach
@@ -47,7 +77,9 @@ func (f *fieldSession) mintRoadCard(c *councilCard, add func(string, string)) *c
 	case "compare:ash":
 		c.Quest, c.Question, c.Clue = d.Ash, d.Cart, d.Kiln
 		approach := d.Grate[0]
-		if a, _, hint := grate.tool(f); a.ID != "" {
+		if f.Marks[mintParcel] == grateParcel {
+			approach = d.Sent[1]
+		} else if a, _, hint := grate.tool(f); a.ID != "" {
 			approach = fmt.Sprintf(d.Learned, f.hero(f.Lineup[f.Leader]).Name)
 		} else if hint != "" {
 			approach = hint
@@ -74,6 +106,9 @@ func (f *fieldSession) mintRoadCard(c *councilCard, add func(string, string)) *c
 		}
 		add("compare:coast", d.Coast)
 		add("compare:ash", d.Ash)
+		if f.Marks[mintParcel] != spentParcel {
+			add("compare:parcel", d.Parcel)
+		}
 	}
 	add("compare:back", d.Back)
 	return c

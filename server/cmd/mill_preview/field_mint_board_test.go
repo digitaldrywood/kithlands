@@ -90,6 +90,30 @@ func TestMintBoard(t *testing.T) {
 		if !strings.Contains(open("compare:ash").Clue, d.Board.Grate[1]) || !strings.Contains(open("compare:coast").Clue, d.Board.Guard[1]) {
 			t.Fatal("spare items ignored")
 		}
+		open("send:crane")
+		if f.Marks[mintParcel] != 0 {
+			t.Fatal("stale shipment")
+		}
+		open("compare:back")
+		open("compare")
+		open("compare:parcel")
+		item := f.secondToll.shoals.Canvas.Item
+		f.memories = append(f.memories, questDef{ID: "promised", Item: item, Goal: 2})
+		f.questItem("accepted:promised", 1)
+		open("send:crane")
+		if f.Marks[mintParcel] != 0 || f.count(item) != 2 {
+			t.Fatal("promised supplies spent")
+		}
+		f.setCount(item, 3)
+		c = open("send:crane")
+		if c.Clue != d.Board.Sent[0] {
+			t.Fatal("missing shipping receipt", c)
+		}
+		f.detourHost = mintReturn
+		open("send:grate")
+		if f.count(item) != 2 || f.count(d.Order.Item) != 2 || f.Marks[mintParcel] != craneParcel {
+			t.Fatal("duplicate shipment")
+		}
 		f.detourHost = ""
 		f.visitToll(f.place(mintReturn))
 		if f.tollCard().Quest == d.Board.Title || d.Board.page != "" {

@@ -10,7 +10,7 @@ import (
 
 func TestValveGrate(t *testing.T) {
 	dir := trialBandDir(t)
-	for _, mode := range []string{"crawl", "lift", "wedge", "retreat"} {
+	for _, mode := range []string{"crawl", "lift", "wedge", "retreat", "parcel"} {
 		t.Run(mode, func(t *testing.T) {
 			p := choirPilot(t, dir, true)
 			f := p.f
@@ -26,7 +26,11 @@ func TestValveGrate(t *testing.T) {
 			if f.Marks[grateWave] != 0 || f.progress(q) != 1 {
 				t.Fatal("free wedge")
 			}
-			f.give(item, 1)
+			if mode == "parcel" {
+				f.Marks[mintParcel] = grateParcel
+			} else {
+				f.give(item, 1)
+			}
 			trialCheckpoint(p, dir)
 			if mode == "crawl" {
 				pierChoice(p.campaign, site, ":1:0")
@@ -37,12 +41,15 @@ func TestValveGrate(t *testing.T) {
 				return
 			}
 			action := mode
-			if mode == "retreat" {
+			if mode == "parcel" || mode == "retreat" {
 				action = "wedge"
 			}
 			pierChoice(p.campaign, site, ":grate:"+action)
 			trialCheckpoint(p, dir)
 			f = p.f
+			if mode == "parcel" && f.Marks[mintParcel] != spentParcel {
+				t.Fatal("unspent delivery")
+			}
 			if !p.v.Combat || f.progress(q) != 1 || f.Marks[grateResult] != 0 || (f.count(item) == 0) != (action == "wedge") {
 				t.Fatal("commitment", f.Marks[grateWave], f.count(item))
 			}
@@ -158,7 +165,7 @@ func pilotGrate(c *campaign, site, action string, save func(string)) {
 	downs, wipes := c.downs, c.wipes
 	item := f.secondToll.coal.Choir.Grate.Item
 	left := f.count(item)
-	if action == "wedge" {
+	if action == "wedge" && f.Marks[mintParcel] != grateParcel {
 		left--
 	}
 	replyPier(c, site, ":grate:"+action)

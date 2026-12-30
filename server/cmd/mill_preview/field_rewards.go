@@ -448,6 +448,35 @@ func (f *fieldSession) keepsakeGear(q questDef, choice string) fieldItem {
 	return fieldItem{}
 }
 
+func (f *fieldSession) alternateFitting(q questDef, hero fieldHero, kit *gearLoadout) fieldItem {
+	alt := q.Keepsake.Alternate
+	if alt == nil || kit.worn[f.rewardSlot(q.ID, hero)].ID == "" || f.wearablePiece(hero, alt.Slot, f.Equipment) {
+		return fieldItem{}
+	}
+	q.Companion = hero.ID
+	for _, finish := range q.Keepsake.Affixes {
+		g := f.keepsakeGear(q, finish)
+		change := f.comparison(g, kit)
+		if g.ID == "" || !change.noGain() && !change.hasLoss() {
+			return fieldItem{}
+		}
+	}
+	base := f.classPiece(hero, alt.Slot)
+	if base.ID == "" {
+		return fieldItem{}
+	}
+	base.Name = alt.Name
+	for _, affix := range f.economy.Affixes {
+		if affix.Name == alt.Affix {
+			g := f.buildGear(base, fmt.Sprintf("gear-%d", f.Serial+1), q.Quality, q.Level, affix, false)
+			if f.wearer(g) == hero.ID && f.requirement(g) == "" && !f.comparison(g, kit).noGain() {
+				return g
+			}
+		}
+	}
+	return fieldItem{}
+}
+
 func (f *fieldSession) keepsakeChoices(q questDef) []errandChoice {
 	return f.keepsakeOptions(q, true)
 }
@@ -470,6 +499,14 @@ func (f *fieldSession) keepsakeOptions(q questDef, showImpact bool) []errandChoi
 			choice.Summary += f.fittingImpact(hero, kit, change)
 		}
 		choices = append(choices, choice)
+	}
+	if showImpact && q.Keepsake.Alternate != nil {
+		if g := f.alternateFitting(q, hero, &kit); g.ID != "" {
+			change := f.comparison(g, &kit)
+			choice := f.choiceForChange("alternate", g, hero, change)
+			choice.Summary += f.fittingImpact(hero, kit, change)
+			choices = append(choices, choice)
+		}
 	}
 	return choices
 }
