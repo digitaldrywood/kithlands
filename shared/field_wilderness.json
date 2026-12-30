@@ -2033,11 +2033,12 @@
     },
     {
       "id": "rime_pack1",
+      "group": "fork_watch",
       "bonusHP": 84,
       "opener": {"name":"Floe split","warning":"Move off the crack. Nearby allies take extra damage.","windup":1.8,"radius":2.6,"reach":6,"recovery":1.6,"impact":4,"crowdPower":5},
       "kind": "slime",
       "level": 8,
-      "x": 70,
+      "x": 68,
       "z": 426,
       "to_x": 67,
       "to_z": 426
@@ -2333,7 +2334,7 @@
       "hunt": {
         "host": "rime_watch",
         "title": "Silence on the ridge",
-        "story": "Bell crews are stranded above the snow line. Hunt a bat and an ooze on each ridge, plus two more bats and one more ooze anywhere on the pass.",
+        "story": "Bell crews are stranded above the snow line. Hunt a bat and an ooze on each ridge, then two more bats and an ooze. Keep west of the tuning fork to avoid the poacher and his hound.",
         "finish": "Three bells, three crews home. The little one came down the pass in a shepherd’s coat.",
         "objective": "Hunt in Cloudbreak",
         "targets": [
@@ -2366,7 +2367,7 @@
         {
           "site": "rime_0",
           "objective": "Search for the missing choir",
-          "text": "No singers. A star chart marks a crystal tuning fork on the ridge to the south."
+          "text": "A singer scratched a note in the harp. “Tuning fork south. Lure the ooze west. East side’s got a poacher and his hound.”"
         },
         {
           "site": "rime_1",

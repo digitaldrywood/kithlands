@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Resonance Ridge pulls · #354
+
+[The tuning fork](proofs/expedition-lookouts-GSChiXfU/lookouts.webp) can draw one, two or three enemies. TestEarnedRidgeWatch used earned solo and trio saves. Both active triple pulls won at 44% minimum health. Both idle and basic-only trios wiped on the triple. The idle trio survived the pair at 23% while the idle solo hero died. TestEarnedRidgeBell completed the hunt and lamp paths on both saves. Retreat, retry, web reload, native reload, validation and balance simulation passed. Checked the single and linked fight warnings in Chrome. Fresh level 20 runs remain separate.
+
 ## December 29 · Lead Teal’s escort and bring the night crew home · #346, #354
 
 [Jessa’s practical](proofs/expedition-teal-PzMcj5Ld/teal.webp) passed TestEarnedCourtEscort for twelve trial founders in 81.2–111.6 simulated seconds each. TestCourtEscortPaths checked 38 staged pairings. TestCourtEscortRelay, TestEarnedCourtSolo and TestEarnedCourtParty checked ownership and public saves. [The last car up](proofs/expedition-relief-oDyp8dyL/relief.webp) passed TestNightCar and TestEarnedNightCar. Prepared solo and trio finished in 235.4 and 197.5 simulated seconds, taking 81.7 and 86 seconds in combat. Both unattended controls wiped. Checked offer, lane, claim, larder, cart clearance during combat and after reload, and the solo wedge pause in Chrome. Browser and desktop reload, validation and balance simulation passed. These are two assignments in a catalog of 446 briefs. No human hours recorded.

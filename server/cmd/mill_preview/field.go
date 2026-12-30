@@ -418,6 +418,20 @@ func (g *game) newFieldWithSeed(dir, path string, seed int64) (*fieldSession, er
 	if err = f.initEconomy(dir); err != nil {
 		return nil, err
 	}
+	phase := 0
+	for i := range f.world.Patrols {
+		p := &f.world.Patrols[i]
+		if p.OwnPace {
+			if p.PacePhase <= 0 {
+				return nil, fmt.Errorf("missing independent patrol phase for %q", p.ID)
+			}
+			continue
+		}
+		if i != phase && p.PacePhase == 0 {
+			p.PacePhase = float64(phase)
+		}
+		phase++
+	}
 	if err = f.classUtilities[f.rules.Tracking.Hunter].trail.checkTrails(f); err != nil {
 		return nil, err
 	}

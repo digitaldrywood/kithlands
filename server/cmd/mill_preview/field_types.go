@@ -91,6 +91,7 @@ func (t *patrolTrap) braced(e *foeState) bool {
 }
 
 type patrol struct {
+	OwnPace       bool          `json:"independentPace,omitempty"`
 	PacePhase     float64       `json:"pacePhase,omitempty"`
 	Cut           *cookingCut   `json:"cut,omitempty"`
 	AssistRange   float64       `json:"assistRange,omitempty"`
