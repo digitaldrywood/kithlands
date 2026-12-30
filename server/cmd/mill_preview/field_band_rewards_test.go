@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -84,6 +85,11 @@ func TestBandQuestFits(t *testing.T) {
 			hero := f.hero(origin.ID)
 			if hero.ClassID != class {
 				t.Fatal("wrong class", origin.ID, class)
+			}
+			key := d.coal.Choir.Jobs[3].Quest
+			oak, heron := f.keepsakeGear(key, "Oak"), f.keepsakeGear(key, "Heron")
+			if oak.Slot != "neck" || heron.Slot != "neck" || oak.Ward != 1 || oak.Haste != 0 || heron.Ward != 0 || heron.Haste != 1 || f.requirement(oak) != "" || f.requirement(heron) != "" {
+				t.Fatal("wrong key finishes", class, oak, heron)
 			}
 			for _, q := range rewards {
 				slot := f.economy.Drops.QuestSlots[q.ID]
@@ -207,5 +213,86 @@ func TestBandRewardRoute(t *testing.T) {
 	}
 	if c.v.Level != 20 || log.bought == 0 || log.earned < log.bought || c.wipes > 0 {
 		c.fail("cannot sustain band")
+	}
+}
+
+func TestEarnedAnsweringKey(t *testing.T) {
+	source := os.Getenv("KITHLANDS_ORR_FITTING")
+	if source == "" {
+		t.Skip("set KITHLANDS_ORR_FITTING to the suggested coal_orr.json from TestBandFittingRoutes")
+	}
+	dir := trialBandDir(t)
+	for _, mode := range []string{"old-selected", "old-bag", "old-worn", "leader", "rook-oak", "rook-heron"} {
+		t.Run(mode, func(t *testing.T) {
+			p := trialMintRoad(t, source, dir, 3)
+			c := p.campaign
+			q := c.f.secondToll.coal.Choir.Jobs[3].Quest
+			original := c.f.rewardLoadout(c.f.hero("alden")).worn["neck"]
+			if q.ID != "coal_orr" || c.f.done(q.ID) || c.f.progress(q) != q.Goal || original.Level != 15 || original.ID != c.f.PaidQuests["salt_coiner"].GearID {
+				t.Fatal("expected Orr hand-in with Vell's necklace")
+			}
+			count, gold := len(c.f.Equipment), c.f.Gold
+			if strings.HasPrefix(mode, "old-") {
+				q.Keepsake.Haste = ""
+			}
+			if mode == "old-selected" {
+				c.tick("talk:" + q.ID)
+				c.tick("reply:fit:" + q.ID + ":rook")
+				if c.v.Council == nil || c.f.meeting.fitHero != "rook" {
+					t.Fatal("lost selection")
+				}
+				trialCheckpoint(p, dir)
+				c.tick("reply:complete:" + q.ID + ":fit:rook:Heron")
+				if c.f.done(q.ID) || c.f.Gold != gold || len(c.f.Equipment) != count {
+					t.Fatal("paid a stale selection")
+				}
+				q = c.f.secondToll.coal.Choir.Jobs[3].Quest
+			}
+			id, pick := "rook", 1
+			if mode == "leader" {
+				id = "alden"
+			}
+			if mode == "rook-oak" {
+				pick = 0
+			}
+			q.Companion = id
+			hero := c.f.hero(id)
+			kit := c.f.rewardLoadout(hero)
+			expected := c.f.keepsakeGear(q, q.Keepsake.Affixes[pick])
+			delta := c.f.comparison(expected, &kit)
+			if id == "rook" && (delta.Gain == "" || delta.Power <= 0) {
+				t.Fatal("lost the set bonus", delta)
+			}
+			if id == "alden" && (delta.Haste != 1 || delta.Ward != -1) {
+				t.Fatal("expected ward for haste", delta)
+			}
+			q.Companion = ""
+			if id == "rook" {
+				p.fittings = &trialFittings{compare: true, wearers: map[string]string{q.ID: id}}
+			}
+			p.turnInFitting(q, pick)
+			paid := c.f.PaidQuests[q.ID]
+			if len(c.f.Equipment) != count+1 || paid.GearHeroID != id || c.f.Gold != gold+q.Gold {
+				t.Fatal("wrong receipt", paid)
+			}
+			g := c.f.Equipment[count]
+			if g.ID != paid.GearID || g.itemAttributes != expected.itemAttributes || g.Name != expected.Name {
+				t.Fatal("wrong finish", g)
+			}
+			if mode != "old-bag" {
+				c.equipFitting(q)
+			}
+			trialCheckpoint(p, dir)
+			c.tick("reply:complete:" + q.ID + ":Heron")
+			if c.f.PaidQuests[q.ID] != paid || len(c.f.Equipment) != count+1 || c.f.Gold != gold+q.Gold {
+				t.Fatal("duplicate key")
+			}
+			saved := c.f.Equipment[count]
+			old := mode == "old-bag" || mode == "old-worn" || mode == "rook-oak"
+			if saved.Ward+saved.Haste != 1 || (saved.Ward == 1) != old || saved.Equipped != (mode != "old-bag") || id != "alden" && c.f.rewardLoadout(c.f.hero("alden")).worn["neck"] != original {
+				t.Fatal("lost key or changed Vell's reward", saved)
+			}
+			t.Logf("%s %s %s", id, saved.Name, rewardComparison(delta))
+		})
 	}
 }

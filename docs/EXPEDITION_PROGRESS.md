@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Pell’s necklace and Linn’s scales · #355
+
+[The Answering Key](proofs/expedition-pell-180VME3Q/key.webp) gives an alternative to Vell’s ward necklace. Oak keeps ward, while Heron trades it for haste. Earlier necklaces in bags or on characters keep their stats. The follow-up points to the smith who repaired the kiln and distinguishes level 20 from Blacksmithing rank 3. Checked in Chromium. TestEarnedAnsweringKey passed six cases, including old choices and reload. TestBandQuestFits and TestKilnMeasureClasses covered 38 pairings. TestKilnMeasure, data validation and balance simulation passed.
+
 ## December 30 · Silver vat route · #354
 
 [The trail to the silver vat](proofs/expedition-silver-eMIIzC57/shade.webp) gives players a choice to stay in shade or pull both sentries. It turns back to the lamp once the crossing is safe. Seven TestEarnedSilverApproach cases passed from solo and trio saves. In the passive comparison, an early fight that cost 640 damage and a knockdown cost 210 via the vat. The shade crew lost a member later at the cage. Both earned 20. The change leaves enemy levels and damage alone.

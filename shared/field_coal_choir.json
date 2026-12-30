@@ -331,8 +331,8 @@
   {"quest":{"id":"coal_orr","level":20,"name":"Orr and the fire drum","npc":"choir_pell","xp":720,"gold":47,"quality":3,"icon":"charm",
     "description":"Pell • Orr thinks the drum keeps us safe. The last time he struck it, every pane of glass cracked in its frame. Take a party south and get those hammers away from him.",
     "readyLine":"He’s sitting on the step with his ears covered. I’ll get my sister to talk to him.",
-    "returnNote":"Return Orr’s hammers to Pell.","benefit":"Optional group fight. Recover a glassworker’s necklace and loot two crystals.",
-    "keepsake":{"name":"The answering key","icon":"charm","affixes":["Oak","Heron"]}},
+    "returnNote":"Return Orr’s hammers to Pell.","benefit":"Optional group fight. Choose Oak for ward or Heron for haste on Pell’s necklace. Loot two crystals.",
+    "keepsake":{"name":"The answering key","icon":"charm","affixes":["Oak","Heron"],"haste":"Heron"}},
     "steps":[
      {"site":"toll_pier_choir_bell","task":"Gather a party at the glass striker south of Pell.","line":"Pell left one strip of felt. Wrap the hammer to stop Orr repairing his armour, or plug the high pipe to stop Choir pitch echoing and draining your mana.","choices":["Wrap the hammer · Call Orr","Plug the pipe · Call Orr"]},
      {"site":"toll_pier_choir_drum","task":"Defeat Orr at the fire drum south of the striker.","line":"Hammer blows repair his armour for each target caught. Spread out.","choices":["Study the drum"]}]},

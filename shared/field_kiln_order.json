@@ -34,8 +34,8 @@
       "keepsake":{"name":"The weighmaster’s off-hand","icon":"charm","affixes":["Fox","Heron"]}
     },
     "slot":"off_hand","mark":"Linn’s","rank":3,"stone":"crystal","quantity":2,
-    "lead":"Vell’s die and Orr’s drum hoop belong together. Settle the Mint wages and the roof order. A level 20 Blacksmith 3 with Linn’s tongs can then meet her at Starfall Quarry.",
-    "training":"Lead with a level 20 Blacksmith 3 who repaired Cora’s kiln. Relearn the trade at camp if needed.",
+    "lead":"Linn can make a set of scales from Vell’s die and Orr’s drum hoop. Settle the Mint wages and the roof order, then meet her at Starfall Quarry. Bring the smith who repaired Cora’s kiln (level 20, Blacksmithing rank 3).",
+    "training":"Switch to the smith who repaired Cora’s kiln. They need level 20 and rank 3 in Blacksmithing. You can relearn the trade at camp.",
     "assay":"Cora • Edda sealed the first purse before the tide came in. The later one sat in salt water all night. Which set of coins should we weigh against the die?",
     "stamps":["The first seal bears a mortar and pestle.","The first seal bears a ladle."],
     "answers":["Use the sickroom’s coins","Use the kitchen’s coins"],
