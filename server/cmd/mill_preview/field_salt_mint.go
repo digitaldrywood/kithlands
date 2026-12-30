@@ -25,6 +25,7 @@ const (
 
 type saltMint struct {
 	Board mintBoard
+	Brake mintBrake
 	News  struct {
 		Orchard, Islands, Lead, Title, Ask, Back string
 		Light, Slate                             []string
@@ -68,6 +69,9 @@ func (f *fieldSession) initSaltMint(dir string) error {
 	}
 	if err := d.Board.check(); err != nil {
 		return err
+	}
+	if !d.Brake.valid() {
+		return fmt.Errorf("invalid Mint brake")
 	}
 	news := &d.News
 	if len(news.Light) != 3 || len(news.Slate) != 3 || slices.Contains(news.Light, "") || slices.Contains(news.Slate, "") || slices.Contains([]string{news.Orchard, news.Islands, news.Lead, news.Title, news.Ask, news.Back}, "") {
@@ -197,6 +201,11 @@ func (f *fieldSession) mintStep(i, n int) riverStep {
 	d := &f.secondToll.mint
 	j := d.Jobs[i]
 	s := j.Steps[n]
+	if i == 1 && n == 2 {
+		if vent := f.mintVent(); vent != nil {
+			s.Line += " " + fmt.Sprintf(d.Brake.Trial, f.brakeHint(), vent.Name)
+		}
+	}
 	if i == 1 && n == 1 && f.Marks[mintValve] == 2 {
 		return j.Alternate
 	}

@@ -387,7 +387,8 @@ type fieldMember struct {
 }
 
 type fieldEnemy struct {
-	PriorityWarning bool `json:"priority_warning,omitempty"`
+	WarningSkill    string `json:"warning_skill,omitempty"`
+	PriorityWarning bool   `json:"priority_warning,omitempty"`
 
 	OpenerTravel  float64 `json:"opener_travel,omitempty"`
 	ImpactSlots   int     `json:"impact_slots,omitempty"`

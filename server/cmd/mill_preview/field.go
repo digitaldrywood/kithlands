@@ -1655,6 +1655,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 						e.SpillOrigin = trap.Opener.Radius
 					}
 				}
+				if e.ID == mintSeizer {
+					f.brakeWarning(&e, trap)
+				}
 			}
 			for _, phase := range spec.Phases {
 				if phase.Name == e.Cast {

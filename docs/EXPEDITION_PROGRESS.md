@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · The pay seizer’s return · #354
+
+On the steam route the trio suffered 468 damage and one down when left alone, 20 damage with a timed guard and zero with a direct interrupt. The idle solo Hunter fell on both routes. TestMintBrakeClasses, TestMintBrakePartyCasts, TestMintBrakeVent, TestEarnedMintBrake and TestSaltMintRake passed with eight other tests. Browsers confirmed the [tap](proofs/expedition-rake-pOFtnopd/rake.webp) and [keyboard](proofs/expedition-counter-fkUTunbl/counter.webp) responses. The first visible spell was on key 3. Added the current binding to the warning and verified a saved fight with 1.2 seconds left, a successful counter and no damage from the return. Godot field_action_keys_test passed.
+
 ## December 29 · Drovers’ supper · #346
 
 TestRoadSupper, TestEarnedRoadSupper, TestJourneySpending and TestJourneyRecovery passed. Both roads used provisions from earned saves. [Browser check](proofs/expedition-supper-SezAw5eG/supper.webp) selected the meal in Bags, served it in the Orchard and confirmed +24 health and +20 mana. The group replay recovered 40 mana on the Islands. The meal shares its icon with other food.

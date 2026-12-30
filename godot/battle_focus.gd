@@ -77,6 +77,14 @@ static func refresh_notice(hud, data: Dictionary, pickup := "") -> void:
 			return
 
 
+static func bound_warning(text: String, skill_id: String, skills: Array, keys: String) -> String:
+	for i in mini(keys.length(), skills.size()):
+		if skills[i].id == skill_id:
+			var label: String = skills[i].name
+			return text.replace(label, "%s [%s]" % [label, keys[i]])
+	return text
+
+
 static func first_heal(info: Dictionary, skills: Array, keys: String, touch: bool) -> PackedStringArray:
 	if info.get("origin_step") != 1 or info.get("combat") or not info.get("story", {}).get("id"):
 		return []

@@ -1,5 +1,19 @@
 {
  "mint":{"name":"The Flooded Mint","x":0,"z":910,"w":153,"d":128},
+ "brake":{
+   "window":1.5,"stun":1.6,
+   "first":"Dodge the rake. Save your interrupt for his return.",
+   "trial":"The pay seizer wears the same catch. %s Miss it and the live pipe bursts (%s).",
+   "counter":"%s in the last %.1f s, interrupt or dodge twice.",
+   "cast":"Start %s at %.1f s left. It must hit or heal. Or dodge twice.",
+   "credit":"Brake caught",
+   "land":["Raise %s in the ring","Hit him with %s","Restore HP with %s"],
+   "stopped":"The brake catches! Pay seizer stunned. The pipe holds.",
+   "vents":[
+     {"name":"Steam exhaust","warning":"Steam under the farthest ally! Leave the ring.","windup":2.6,"radius":3.6},
+     {"name":"Silver spill","warning":"Filings at his feet! Back away from the seizer.","windup":2.4,"radius":3.4}
+   ]
+ },
  "temperGuide":{"name":"The last bar of steel","lead":"Edda saved the last bar for your crew. Take the cage down and switch to the wearer before you order.","task":"Use the Receiver’s pan southwest of Edda.","reward":"One fitted weapon per crew","refit":"Bring the original weapon. Switch to its owner at the pan.","stamp":"The night shift heard what you did. Bring the twice-struck weapon to the pan for a free mark.","mark":"Two marks unlock both Haste and Ward"},
  "order":{
   "site":"toll_pier_mint_weigh","item":"iron","level":15,
@@ -65,7 +79,7 @@
   {"id":"mint_steam","name":"Steam kite","kind":"bat","level":14,"x":46,"z":900,"to_x":52,"to_z":896,"livery":"93dddb","bonusHP":264,
    "opener":{"name":"Hot vapor","warning":"Spread out. Each extra hit intensifies the burn.","windup":2.4,"radius":3.1,"reach":6,"recovery":1.55,"impact":7,"crowdPower":4}},
   {"id":"mint_seizer","name":"Pay seizer","kind":"goblin","level":14,"x":-41,"z":931,"to_x":-34,"to_z":931,"livery":"d3846e","bonusHP":346,
-   "trap":{"counterOnBrace":true,"counterThreats":2,"braceBelow":56,"bracePercent":40,"opener":{"name":"Iron rake","warning":"Dodge! He swings back on a hit or against a group.","windup":2.2,"radius":3.1,"impact":8,"recovery":1.75},"followUp":{"name":"Raking return","warning":"Interrupt the return or dodge its teeth.","windup":2.4,"radius":3.3,"impact":8,"woundOnHit":true}}},
+   "trap":{"counterOnBrace":true,"counterThreats":2,"braceBelow":56,"bracePercent":40,"opener":{"name":"Iron rake","warning":"Dodge! He swings back on a hit or against a group.","windup":2.2,"radius":3.1,"impact":8,"recovery":1.75},"followUp":{"name":"Raking return","warning":"Interrupt the return or dodge its teeth.","windup":2.8,"radius":3.3,"impact":8,"woundOnHit":true}}},
   {"id":"mint_warden","name":"Vell the Coiner","kind":"goblin","level":15,"x":0,"z":950,"to_x":1,"to_z":950,"livery":"ffc655","bonusHP":2050}
  ],
  "news":{
@@ -185,7 +199,7 @@
     "steps":[
       {"site":"toll_pier_mint_split","task":"Choose a gallery at the twin sluice in the Blank House.","line":"West sends silver back to the press. East feeds the steam hammer. The balance bar will lock the opposite valve open.","choices":["West · deny healing","East · narrow the sweep"]},
       {"site":"toll_pier_mint_west","task":"Drain the settling room at the end of the west culvert.","line":"The upper valve feeds the pan. The outlet empties through a grate in the floor.","choices":["Turn the inlet","Open the outlet"],"correct":1,"retry":"Drain through the floor."},
-      {"site":"toll_pier_mint_test","task":"Test the pressure on the trial die south of the twin sluice.","line":"The die falls unevenly. A brass catch holds a test coin out of reach of the hammer.","choices":["Pull the catch","Reach below the die"],"retry":"Use the catch to free the test coin."}],
+      {"site":"toll_pier_mint_test","task":"Test the pressure on the trial die south of the twin sluice.","line":"A brass catch holds the test coin.","choices":["Pull the catch","Reach below the die"],"retry":"Use the catch to free the test coin."}],
     "alternate":{"site":"toll_pier_mint_east","task":"Vent the boiler at the end of the east culvert.","line":"One pipe ends in a chimney. The second sends pressure into the hammer.","choices":["Open the chimney","Feed the hammer"],"retry":"Send steam up the chimney."}},
   {"quest":{"id":"salt_payroll","name":"The dead shift","level":14,"npc":"mint_edda","icon":"bag","xp":202,"gold":21,
     "description":"Edda • Vell marked the whole night shift dead when the floor flooded. I was standing beside him and he put a cross by my name too. Fetch the roll west of the Counterwalk and check the stamp on the east side. The pay seizer still makes his rounds.",

@@ -531,7 +531,7 @@ func (f *fieldSession) dodgeExit(deadline float64) *point {
 	}
 	var boundary patrol
 	var attackRange float64
-	if !preferExit && firstIndex < len(f.world.Patrols) && f.world.Patrols[firstIndex].ID == first.ID && f.bossEncounter(first) {
+	if !preferExit && firstIndex < len(f.world.Patrols) && f.world.Patrols[firstIndex].ID == first.ID && (f.bossEncounter(first) || first.ID == mintSeizer && f.mintVent() != nil) {
 		boundary = f.currentPatrol(firstIndex)
 		if f.Progress.Size == 1 {
 			attackRange = f.attackReach(f.Leader)

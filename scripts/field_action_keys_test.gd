@@ -40,6 +40,8 @@ func _healer_controls() -> void:
 	const Book := preload("res://spellbook.gd")
 	var info := {"origin_step": 1, "story": {"id": "fenn"}, "party": [{}]}
 	var skills := [{"id": "strike"}, {"id": "mend", "name": "Salve", "learned": true, "basic": true}]
+	check(Focus.bound_warning("Use Salve now", "mend", skills, "2Q") == "Use Salve [Q] now", "counter uses rebound key")
+	check(Focus.bound_warning("Use Salve now", "mend", skills, "2") == "Use Salve now", "unbound counter")
 	var desktop := Focus.first_heal(info, skills, "2Q", false)
 	check(desktop.size() == 2 and "Enter" in desktop[0] and "Q" in desktop[1] and "Salve" in desktop[1], "bound heal prompt")
 	var touch := Focus.first_heal(info, skills, "", true)

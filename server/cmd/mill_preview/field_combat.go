@@ -584,6 +584,9 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 			f.hit(target, tank, f.power()+8, id)
 		}
 	}
+	if f.Marks[mintValve] != 0 && (target != nil && target.ID == mintSeizer || (id == "guard" || id == "mend") && f.inMint(f.anchor())) {
+		f.catchRake(id, target, before, f.events[first:])
+	}
 	if f.WatchRelay != nil {
 		f.relaySkill(id, target, before, first, automatic)
 	}
@@ -1647,6 +1650,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			f.finishRigFeed(e, p, feed, center, exposed)
 			return
 		}
+		if e.ID == mintSeizer && p.Trap != nil && cast == p.Trap.FollowUp.Name && f.ventMint(e) {
+			return
+		}
 		if e.ID == stingingFry && p.Trap != nil && cast == p.Trap.Opener.Name {
 			if caught > 0 || p.Trap.counterReady(e, f.Progress.HP) {
 				f.schoolRush(e, p.Trap, center)
@@ -1791,7 +1797,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if !e.BraceSpent && e.Hits > 0 && p.FollowUp != nil && f.startRigFeed(e, p, pos) {
 			return
 		}
-		if trap := p.Trap; trap.counterReady(e, f.Progress.HP) && f.Hunting[e.ID] == 0 && f.mesh.clear(e.point, pos) {
+		if trap := p.Trap; (trap.counterReady(e, f.Progress.HP) || e.ID == mintSeizer && f.pressureReturn(e, trap)) && f.Hunting[e.ID] == 0 && f.mesh.clear(e.point, pos) {
 			if e.ID == stingingFry {
 				f.schoolRush(e, trap, pos)
 				return
@@ -1891,6 +1897,9 @@ func (f *fieldSession) stopCast(e *foeState) string {
 	var stopped string
 	if e.Remaining > 0 {
 		stopped = e.Cast
+		if e.ID == mintSeizer {
+			f.rakeStopped(e)
+		}
 		f.tollInterrupt(e)
 		if e.ID == underBoss {
 			f.underBrake(e)
