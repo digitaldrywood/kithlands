@@ -508,6 +508,7 @@ type fieldFrame struct {
 	Nine           *nineView        `json:"nine,omitempty"`
 	Dray           *drayView        `json:"dray,omitempty"`
 	Lamps          *lampView        `json:"lamps,omitempty"`
+	EmberCloth     *emberCloth      `json:"ember_cloth,omitempty"`
 	ChoirCart      *cartView        `json:"choir_cart,omitempty"`
 	ChoirWicks     *[2]int          `json:"choir_wicks,omitempty"`
 	ShoalLitter    string           `json:"shoal_litter,omitempty"`

@@ -33,6 +33,7 @@ type coalYard struct {
 		Fracture                             int
 		Crack                                string
 	}
+	Loom                         loomWork
 	Tread                        railTread
 	Splice                       benchSplice
 	Muster                       patrolMuster
@@ -83,6 +84,15 @@ func (f *fieldSession) mergeCoalBand(key string, b []byte) error {
 	var layer map[string]json.RawMessage
 	if err = json.Unmarshal(b, &layer); err != nil {
 		return err
+	}
+	if key == "coal_yard" && len(f.rules.Levels) >= 20 {
+		var sites []json.RawMessage
+		if err = json.Unmarshal(layer["sites"], &sites); err != nil {
+			return err
+		}
+		if layer["sites"], err = json.Marshal(append(sites, f.secondToll.coal.Yard.Loom.Sites...)); err != nil {
+			return err
+		}
 	}
 	var patrols []json.RawMessage
 	if err = json.Unmarshal(layer["patrols"], &patrols); err != nil {
@@ -163,6 +173,9 @@ func (f *fieldSession) checkCoalYard() error {
 		if q.Level <= len(f.rules.Levels) {
 			slots[q.ID] = slot
 		}
+	}
+	if err := d.Loom.check(f); err != nil {
+		return err
 	}
 	if err := f.checkTread(); err != nil {
 		return err
@@ -245,6 +258,9 @@ func (f *fieldSession) hoistBook(book []questDef) []questDef {
 		}
 		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
 			q.ReturnNote = f.hoistReturn(q)
+			if d.Loom.Quest.Goal > 0 && q.ID == d.Loom.Quest.After && !f.done(loomJob) {
+				q.ReadyLine += " " + d.Loom.Lead
+			}
 			q.To, q.Objective = q.NPC, q.ReturnNote
 			if q.ID == "coal_lift" && f.bottlesSent() {
 				q.Coda = d.Bottles.Crews[f.Marks[bottleCrew]-1].Receipt
@@ -265,7 +281,7 @@ func (f *fieldSession) hoistBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return f.treadBook(book)
+	return f.loomBook(f.treadBook(book))
 }
 
 func (f *fieldSession) hoistJob(site string) (int, int) {

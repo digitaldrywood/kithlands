@@ -122,6 +122,9 @@ func pilotYardReturns(p *pilgrimage, dir string, skilled bool, limit int, stopBe
 			} else {
 				pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, s.Correct))
 			}
+			if i == 2 && n == 2 && c.v.EmberCloth != nil {
+				saveFerra(c, "loom-lamp")
+			}
 			if c.f.progress(q) != n+1 || c.wipes != wipes {
 				c.fail("lost rigging at " + s.Site)
 			}
@@ -161,6 +164,7 @@ func pilotYardReturns(p *pilgrimage, dir string, skilled bool, limit int, stopBe
 		}
 		trialCheckpoint(p, dir)
 		c.t.Logf("Yard %s XP %d level %d", q.ID, c.f.Progress.XP, c.v.Level)
+		pilotLoom(p, q.ID)
 	}
 	pierChoice(c, coalHome, ":back")
 	c.t.Logf("Hoist skilled %t %.1fs XP %d to %d kills %d min HP %d%% downs %d", skilled, c.f.Elapsed-start, xp, c.f.Progress.XP, c.kills-kills, c.low, c.downs)

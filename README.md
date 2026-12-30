@@ -212,6 +212,8 @@ If both fitters make it through the grate, listen to Pell’s report on the roof
 
 During A walking chord, listen for the tapping beneath the Glass striker. [Ring for the repair crew](docs/proofs/expedition-pump-AiGQbNSe/chord.webp) to take both scavengers together, or save a water from the Pay drum to flood the flue and separate them. Return to the striker after the fight. Use the felt against Orr or cover the crew that missed out on the roof.
 
+At level 16 after the safety latch, ask Myra about A cloth that remembers fire. Recover an old sling and weave two panels with two spare flax or hire help for 28 gold. Stay inside the [bright stitching](docs/proofs/expedition-weaving-hHbku05k/vent.webp) during a hit. The dark section shows how much cover has burned away. At Beryl’s bowl, keep the repair pattern or send the last panel to Pell’s oil grate.
+
 After the roof is finished, visit the Soot cage before fighting Orr. [Check the crew parcel](docs/proofs/expedition-shipment-9ZksoPha/cage.webp) to take the original shipment, trade some of it for three waters or leave it on the wagon. You can collect it once, here or at the Tip Yard.
 
 ## Choose your pay at the Mint

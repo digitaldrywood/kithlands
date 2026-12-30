@@ -458,7 +458,7 @@ func (f *fieldSession) coalCurrent() (int, int) {
 func (f *fieldSession) coalTaskCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.coal
 	c.Quest, c.Question = d.Coal.Name, site.Name
-	if f.sliceCard(site.ID, c, add) || f.sluiceCard(site.ID, c, add) || f.bowlCard(site.ID, c, add) {
+	if f.loomCard(site.ID, c, add) || f.sliceCard(site.ID, c, add) || f.sluiceCard(site.ID, c, add) || f.bowlCard(site.ID, c, add) {
 		return c
 	}
 	if strings.HasPrefix(site.ID, reliefPrefix) {
@@ -555,6 +555,10 @@ func (f *fieldSession) coalTaskCard(site fieldSite, c *councilCard, add func(str
 func (f *fieldSession) coalReply(site, verb string) {
 	d := &f.secondToll.coal
 	f.detourHost = ""
+	if strings.HasPrefix(verb, "loom:") {
+		f.loomReply(site, verb)
+		return
+	}
 	if site == coalTram && f.mintOrderOpen() && f.coalPass() >= 0 && !f.done("coal_roof") {
 		board := &f.secondToll.mint.Board
 		switch {

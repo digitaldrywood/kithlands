@@ -67,6 +67,9 @@ func pilotLeaf(p *pilgrimage, dir string, boss bool, leaf int) {
 				k = 1
 			}
 			pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, k))
+			if i == 2 && n == 0 && c.v.EmberCloth != nil {
+				saveFerra(c, "loom-vent")
+			}
 			if i == 3 && n == 0 && !boss && !p.continuous {
 				pierChoice(c, j.Reverse[0].Site, ":1:0")
 				trialCheckpoint(p, dir)
@@ -104,6 +107,7 @@ func pilotLeaf(p *pilgrimage, dir string, boss bool, leaf int) {
 		}
 		trialCheckpoint(p, dir)
 		c.t.Logf("Listening %s reached %d XP", q.ID, c.f.Progress.XP)
+		pilotLoom(p, q.ID)
 	}
 	k := 1
 	if boss {

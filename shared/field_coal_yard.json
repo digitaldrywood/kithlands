@@ -62,6 +62,47 @@
   "original":"makestarwrap",
   "recipe":{"id":"starsplice","name":"Starsplice · DPS","needs":{"flax":2,"crystal":1},"source":"Finish A hook with a thumb in Coal Orchard or A cradle for a ship on the islands.","description":"Bind Starlight wraps with a crystal instead of mint."}
  },
+ "loom":{
+  "sites":[
+   {"id":"toll_pier_coal_loom_yard_strap","kind":"toll","name":"Retired lifting sling","prop":"Planks","x":76,"z":1063,"wild":true},
+   {"id":"toll_pier_coal_loom_yard_loom","kind":"toll","name":"Field loom","prop":"Planks","x":83,"z":1083,"wild":true},
+   {"id":"toll_pier_coal_loom_yard_stays","kind":"toll","name":"Lamp stays","prop":"Planks","x":81,"z":1093,"wild":true},
+   {"id":"toll_pier_coal_loom_sow_stays","kind":"toll","name":"Arch stays","prop":"Planks","x":22,"z":1161,"wild":true},
+   {"id":"toll_pier_coal_loom_sow_tenter","kind":"toll","name":"Beryl’s tenter","prop":"Planks","x":3,"z":1146,"wild":true}
+  ],
+  "quest":{"id":"coal_loom","npc":"coal_myra","after":"coal_catch","level":16,"icon":"robe","name":"A cloth that remembers fire",
+   "description":"Myra • I used to throw the old slings away. Beryl held one up to a lamp and there was my brother’s thumbprint, right where the steam caught him. Hang a strip on each shift. Let’s see what slides past the glass.",
+   "benefit":"Weave two screens or hire help. Test them along the oven and vent routes. Keep a repair pattern or shield Pell’s fitters.",
+   "returnNote":"Tell Beryl at the Tuning House where the last panel goes."},
+  "lead":"I saved you an old sling. Ask me about the fire cloth.",
+  "trade":"Weaving","end":"coal_beryl","fibre":"flax","price":28,"quantity":2,"practice":3,"repair":9,
+  "limit":[16,34,44],"radius":[2.6,6.0],"cover":[22,10],
+  "kit":"Cloth hung. Stand inside the stitching for cover.",
+  "offer":"Weaving rank %d. Both cuts are ready.",
+  "hired":"Myra tied off the two hired panels.",
+  "short":"Weave with spare flax or pay a hand. Learn Weaving in Trades or switch to a weaver.",
+  "empty":"Make room for flax in your bags first.",
+  "guarded":"Cloth caught %d damage · %d cover left",
+  "replace":"Patch this screen?",
+  "learned":"Weave in one spare flax",
+  "cost":"Weavers can patch with flax. The loom hands will do it for coin.",
+  "sell":"Hire the loom hand · %dg",
+  "hold":"Use the lamp screen on Myra’s signal and oven jobs.",
+  "wait":["Follow Beryl’s road through the coil.","Use the screen north of the grate on Beryl’s draught test."],
+  "receipt":["I’ll cut a copy of your pattern. Patch either post with one flax as a weaver or pay the hand nine gold.","See the black splash? That went through three coats last winter. Pell’s crew will hang the last curtain over the oil grate."],
+  "panels":[
+   {"post":"toll_pier_coal_loom_yard_stays","x":91,"z":1097,"fold":"loom:signal","wear":"loom:lamp","foes":["yard_light","yard_cowl"]},
+   {"post":"toll_pier_coal_loom_sow_stays","x":35,"z":1157,"fold":"loom:arch","wear":"loom:vent","foes":["sow_vent"]},
+   {"x":49,"z":1254,"fold":"loom:grate","wear":"loom:oil","foes":["choir_snuff"]}
+  ],
+  "stops":[
+   {"site":"toll_pier_coal_loom_yard_strap","task":"Take the old sling east of the pin tray.","line":"Oil runs down the warp in dark streaks. Only the short threads across the sling come away clean.","choices":["Split along the dark warp","Pull out the cross threads"],"correct":1,"retry":"The long strands drip oil. Try the short ones."},
+   {"site":"toll_pier_coal_loom_yard_loom","task":"Weave or hire at the loom by the toolroom.","line":"Weave for 34 cover per panel, 44 from rank two. A hired hand has only light cloth, 16 per panel. Learn Weaving in Trades or switch weavers.","choices":["Weave from %d flax · Weaving %d","Hire both panels · %dg"]},
+   {"site":"toll_pier_coal_loom_yard_stays","task":"Rig the lamp stays south of the loom.","line":"Take cover at the signal lamp to catch the wick thief’s oil or the kite’s dive. A sleeve stops a heavier hit. A curtain covers more ground.","choices":["Sleeve %.1f m · %d per hit · %d total","Curtain %.1f m · %d per hit · %d total"]},
+   {"site":"toll_pier_coal_loom_sow_stays","task":"Rig the arch stays east of the nest box.","line":"Fight the boiler louse under the cloth north of the grate. The curtain gives you room to dodge steam. The sleeve stops more of a single hit.","choices":["Sleeve %.1f m · %d per hit · %d total","Curtain %.1f m · %d per hit · %d total"]},
+   {"site":"toll_pier_coal_loom_sow_tenter","task":"Compare the cloth west of Beryl’s bowl.","line":"Beryl lays one panel over the other. The edges line up. There’s enough unburnt cloth to trace a repair pattern or make a curtain for Pell’s oil grate.","choices":["Patch either post · 1 flax or 9g","Send to Pell · cover by the oil thief"]}
+  ]
+ },
  "tread":{
   "quest":{"id":"coal_tread","level":16,"npc":"coal_myra","name":"A bite on wet iron","quality":2,"icon":"armor",
    "description":"Myra • See that smooth patch on the rail? That’s where I lost my footing. We used to cut heel plates from the teeth of a brake shoe. The broken bogie’s still got its brakes.",

@@ -796,6 +796,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	frame.Launch = f.launchView()
 	frame.Dray = f.drayView()
 	frame.Lamps = f.lampView()
+	frame.EmberCloth = f.emberView()
 	frame.ChoirCart = f.slateView()
 	frame.Basin = f.basinState()
 	frame.SowPressure = f.pressureView()

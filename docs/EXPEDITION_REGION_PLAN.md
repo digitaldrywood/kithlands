@@ -295,6 +295,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z04.33 coal_slice | Level 16 after First water, optional trial only | Harvest the nursery grate, bake Neve’s pie at her griddle and choose whether the cage crew or chain hands eat first. | 0 XP, 0 gold, permanent Watchman’s pie variant and one catch or stronger fracture at the Balance Cage |
 | Z04.34 coal_canvas | Level 20 after .26, optional trial only | Protect the crew left without a roof. Draw the coalwing away from the slate wagon or interrupt its dive. Spend the pickers’ oil or glassworks’ water to drive off its mate and prevent one fire. The kitchen runner can help once. | 0 XP, 0 gold. One fitted helm and two stews or sage compresses if both attackers are defeated. |
 | Z04.35 coal_graft | Level 18 after .21, optional trial only | Choose a nursery window or a clean dressing tent. Fit a frame, fight the rope cutter and decide whether to split the Windfall cart attackers. | 0 XP, 0 gold. One fitted coat and a parcel of chowder or a compress at the Soot cage. Defending both loads earns a second parcel. Each completed Choir job adds one delivery. |
+| Z04.36 coal_loom | Level 16 after .15, optional trial only | Salvage sling thread for Myra. Weave or hire, then match sleeve or curtain to each site. | 0 XP, 0 gold. Patch either screen or send the last cloth to protect Pell’s fitters at the oil grate. |
 
 ### The Walking Wood · Swallow Row
 

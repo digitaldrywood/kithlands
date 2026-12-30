@@ -2247,6 +2247,9 @@ func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast
 	incoming := f.hitValue(e, victim, f.Progress.HP[victim], power, heavy, f.guarded(victim), f.Cooldowns["curse:"+f.Lineup[victim]] > 0, nil)
 	amount := f.absorbIntercede(victim, incoming)
 	absorbed := incoming - amount
+	if amount > 0 && f.Marks[loomQuality] > 0 && len(f.rules.Levels) >= 20 {
+		amount = f.clothHit(e, victim, amount)
+	}
 	if incoming == 0 {
 		absorbed = 1
 	}

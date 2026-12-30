@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · A cloth that remembers fire · #354
+
+Myra’s level 16 commission carries from the Yard through Beryl’s grate to Pell. In earned Orchard replays, a hired sleeve stopped 16 on the lamp. The solo guard stayed outside the arch cloth and took the hit. Two spare flax gave the weaving party 34 cover per site and raised practice from 2 to 5. Both dodges stayed within the six-metre curtain after moving its centre north. It stopped 20 at the grate, leaving [14 of 34 stitches lit](proofs/expedition-weaving-hHbku05k/vent.webp). Both routes returned at level 20 without a down. The trip took 1,766.3 simulated seconds solo and 1,721.8 in the trio. The party’s lowest healer mana was 6.5 in optional combat. Supply breaks for companions were disabled in that run.
+
 ## December 30 · The White Seam · #354
 
 At the Lightship, a rank 2 tailor can use one roll to [hide the rear line or divert a charge](proofs/expedition-weaving-hHbku05k/seam.webp). The cut changes Corl’s attack, the reply from Telda’s boat and one later guard. Earned landing saves reached level 20 and returned home in 466.2 simulated seconds solo with the hood and 402.5 with the trio’s pennant. Minimum health was 53% and 44% respectively. Both recovered from wrong signals and reloaded after the cut and after Corl. The timed sections start at the landing and exclude learning Tailoring.
