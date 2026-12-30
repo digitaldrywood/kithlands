@@ -98,6 +98,10 @@ At the signal mast, bring a spare ration and choose [Send Tiv](docs/proofs/exped
 
 For a safer crossing, right the flag. Taking the canvas instead protects the load.
 
+## Grow a party cordial on the two roads
+
+In the level 20 trial, take Salt in the roots at level 16 or later after the Mint. Switch to your farmer. Visit the Weigh House for Moonblossom and Shale Bank for Sunroot. At each press, [save cuttings for free replanting or take two doses now](docs/proofs/expedition-seed-press-dPVbnhrX/seed-press.webp). Talk to either grower after both stops to learn Ash and brine cordial. A dose restores up to 24 mana to each living companion and uses the drinker’s potion cooldown.
+
 ## Save the copper at Low Beacon
 
 During A nest of glass, watch for the [Coil robber’s Parting shot](docs/proofs/expedition-coil-robber-PauHTPU4/coil-robber.webp). Clear the ring or interrupt the shot before it hits the rear of the party. Take the salvaged wire to the cracked arch. Ground the line with it or work both vents to keep the wire for the second volley.

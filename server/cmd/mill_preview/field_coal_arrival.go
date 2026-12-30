@@ -38,6 +38,7 @@ type coalArrival struct {
 	relief   *coalRelief
 	sluice   *secondSluice
 	slice    *sliceOrder
+	roots    *rootExchange
 	Choir    coalChoir
 	Sounding coalSounding
 	Yard     coalYard
@@ -127,6 +128,9 @@ func (f *fieldSession) initCoalArrival(dir string) error {
 		return err
 	}
 	if err := f.initSluice(dir); err != nil {
+		return err
+	}
+	if err := f.initRoots(dir); err != nil {
 		return err
 	}
 	if err := f.initSlice(dir); err != nil {
@@ -278,7 +282,7 @@ func (f *fieldSession) coalDirection(q *journalEntry, pos point) bool {
 	if f.choirDirection(q, pos) {
 		return true
 	}
-	if !strings.HasPrefix(q.ID, "coal_") && !(q.ID == bowlQuest && strings.HasPrefix(q.Action, "use:"+coalPrefix)) {
+	if !strings.HasPrefix(q.ID, "coal_") && !(q.ID == bowlQuest && strings.HasPrefix(q.Action, "use:"+coalPrefix)) && !(q.ID == rootQuest && f.inCoal(f.place(strings.TrimPrefix(q.Action, "use:")).point)) {
 		if !f.inCoal(pos) {
 			return false
 		}
@@ -428,7 +432,7 @@ func (f *fieldSession) coalBook(book []questDef) []questDef {
 	}
 	book = f.hoistBook(f.flockBook(book))
 	book = f.choirBook(f.sowBook(book))
-	return f.sliceBook(f.nightBook(f.sluiceBook(f.reliefBook(book))))
+	return f.rootBook(f.sliceBook(f.nightBook(f.sluiceBook(f.reliefBook(book)))))
 }
 
 func (f *fieldSession) coalCurrent() (int, int) {

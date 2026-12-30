@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · TR11 · Salt in the roots · #355
+
+[Press and recipe](proofs/expedition-seed-press-dPVbnhrX/seed-press.webp) verified in the browser after correcting the Shale Bank location. TestSeedExchange and TestEarnedSeedExchange passed on the combined build. Rook advanced Farming 4 to 10 to 16. The full trade branch run from the Mint through both finales took 2985.1 simulated seconds versus 2899.4 without the gardens, 41 fights, 391 gold spent and no downs in either. One dose restored 68.8 total mana at Haul. Patrol timing also changed, so we cannot credit the potion for the whole difference in survivability.
+
 ## December 29 · Carry copper from Low Beacon to the arch · #354
 
 [Parting shot and the cracked arch](proofs/expedition-coil-robber-PauHTPU4/coil-robber.webp) were inspected in the browser. TestEarnedCoilSling ran from the Mint with solo, preset and automated groups. The preset party interrupted with 1.5 seconds left and saved the wire. Ignoring the same shot lost it and left 54.1% healer mana against 84.3% with the interrupt. TestCoilCrossfire passed. The copper can ground the next relay or screen the second volley.

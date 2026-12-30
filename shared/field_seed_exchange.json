@@ -1,0 +1,52 @@
+{
+ "roots":"wild","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"coal_grower","name":"Estel, ash gardener","kind":"npc","prop":"npc","race":"mira","x":14,"z":1079,"wild":true},
+  {"id":"coal_rootbed","name":"Ash bed","kind":"plant","prop":"Reeds","x":16,"z":1084,"wild":true},
+  {"id":"toll_pier_coal_rootpress","name":"Ash press","kind":"toll","prop":"Planks","x":15,"z":1089,"wild":true},
+  {"id":"shoal_grower","name":"Farris, wrack farmer","kind":"npc","prop":"npc","race":"brin","x":-13,"z":1445,"wild":true},
+  {"id":"shoal_rootbed","name":"Wrack bed","kind":"plant","prop":"Reeds","x":-14,"z":1451,"wild":true},
+  {"id":"toll_pier_shoal_rootpress","name":"Wrack press","kind":"toll","prop":"Planks","x":-13,"z":1458,"wild":true},
+  {"id":"shoal_root_pan","name":"Farris’s copper","kind":"cook","prop":"Kettle","x":-5,"z":1445,"wild":true}
+ ],
+ "exchange":{
+  "quest":{"id":"shoal_roots","level":16,"npc":"coal_grower","after":"salt_wages","icon":"crop","name":"Salt in the roots",
+   "benefit":"Grow a crop at each press. Each can bottle two party cordials now or keep cuttings for free replanting. Learn the recipe at the second garden.",
+   "returnNote":"Talk to either grower for the recipe.",
+   "readyLine":"Try a drop. Sour, isn’t it? Now stir in the petals. That’s the taste I remember."},
+  "recipe":{"id":"root_cordial","name":"Ash and brine cordial","profession":"Farming","level":3,"station":"cook","needs":{"sunroot":1,"blossom":1},"output":"root_cordial","description":"Restore up to 24 mana to each living party member at once. Uses the potion cooldown.","source":"Finish Salt in the roots at the Weigh House and Shale Bank. Use either kitchen."},
+  "dose":{"id":"root_cordial","name":"Ash and brine cordial","value":2,"icon":"potion","use":"Share","restore_mana":24,"description":"Share now for up to 24 mana per living hero. Requires 20 missing mana in total. Uses the health potion cooldown."},
+  "voyage":"Follow %s to open Shale Bank.",
+  "training":"%s has the most Farming practice (%d). Switch portraits to work the garden with them.",
+  "minimum":20,"portions":2,
+  "plots":[
+   {"npc":"coal_grower","place":"Weigh House","bed":"coal_rootbed","press":"toll_pier_coal_rootpress","base":"apple","crop":"blossom","hint":"East edge of the Weigh House, south of Estel.",
+    "intro":"My brother sent me a jar of salt water and a dead flower. There’s a note under the lid. ‘Sister, if you can coax one more blossom out of this, I’ll put up the roots.’ Help me hold him to it?",
+    "start":"Raise apples at the Ash bed by Estel. Farming 2 for blossom.",
+    "swap":"Trade 1 apple for planting at the Ash press.",
+    "bring":"Take 1 moonblossom to the Ash press.",
+    "offer":"My trees live on peelings. Give me an apple for the compost and I’ll set a moonblossom in the ash.",
+    "pick":"A bottle apiece for the crews, or shall I take cuttings for next spring? I can do one with that flower.",
+    "renewed":"Estel keeps a tray of moonblossom cuttings for you.",
+    "served":"Estel filled the glassworkers’ flasks and packed two for you."},
+   {"npc":"shoal_grower","place":"Shale Bank","bed":"shoal_rootbed","press":"toll_pier_shoal_rootpress","base":"sage","crop":"sunroot","hint":"West edge of Shale Bank, south of Farris.",
+    "intro":"I promised my sister a basket of sunroot. All I’ve got to show her is a scar where the first shoot burned my thumb. The next one goes in a bed of wrack. Will you give me a hand?",
+    "start":"Raise sage in the Wrack bed by Farris. Farming 3 for sunroot.",
+    "swap":"Trade 1 sage for planting at the Wrack press.",
+    "bring":"Take 1 sunroot to the Wrack press.",
+    "offer":"A sprig of sage keeps the sand lice off. Bring me one and I’ll set a sunroot in your bed.",
+    "pick":"The next crew leaves at dawn. I can press the root for their flasks, or keep the crown and put down fresh roots for you.",
+    "renewed":"Farris keeps a box of sunroot crowns for you.",
+    "served":"Farris filled the deckhands’ flasks and packed two for you."}
+  ],
+  "grow":"Tend %s. Solve the channels for an early harvest.",
+  "clear":"Harvest %s to clear the bed.",
+  "reserve":"Keep that for your other order. Raise a spare in the bed.",
+  "trade":"Plant %s for 1 %s",
+  "plant":"Replant %s from saved stock",
+  "supply":"Press 1 %s · Keep %d party cordials",
+  "save":"Save 1 %s · Free replanting here",
+  "low":"The party needs at least %d missing mana.",
+  "used":"Shared cordial · %.0f party mana restored"
+ }
+}

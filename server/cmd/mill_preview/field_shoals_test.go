@@ -164,6 +164,15 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 			pierChoice(c, shoalFerry, ":cross")
 		case 3:
 			pierChoice(c, shoalPrefix+"shale", ":cross")
+			if os.Getenv("KITHLANDS_TWIN_ROOTS") == "1" && c.f.Marks["accepted:"+rootQuest] != 0 {
+				pilotGardenStop(c, 1, func(stage string) {
+					if dest := os.Getenv("KITHLANDS_DRILL_SAVES"); dest != "" {
+						if err := c.f.writeSave(filepath.Join(dest, stage+".json"), os.Link); err != nil {
+							c.t.Fatal(err)
+						}
+					}
+				})
+			}
 		case 6:
 			pierChoice(c, shoalPrefix+"cod", ":cross")
 		}

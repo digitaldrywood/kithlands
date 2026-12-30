@@ -110,6 +110,11 @@ func (f *fieldSession) draughtBlock(m fieldItem, potion fieldSkill) string {
 		return "Unavailable"
 	case f.Cooldowns[potion.ID] > 0:
 		return fmt.Sprintf("Potion %.0fs", math.Ceil(f.Cooldowns[potion.ID]))
+	case m.ID == rootRecipe:
+		d := f.secondToll.coal.roots
+		if f.cordialMana(m, false) < float64(d.Minimum) {
+			return fmt.Sprintf(d.Low, d.Minimum)
+		}
 	case f.Mana[f.Leader] >= fieldMaxMana:
 		return "Mana full"
 	}
@@ -124,6 +129,11 @@ func (f *fieldSession) drinkDraught(m fieldItem) {
 		return
 	}
 	if !f.take(m.ID, 1) {
+		return
+	}
+	if m.ID == rootRecipe {
+		f.Progress.Message = fmt.Sprintf(f.secondToll.coal.roots.Used, f.cordialMana(m, true))
+		f.startCooldown(potion)
 		return
 	}
 	before := f.Mana[i]

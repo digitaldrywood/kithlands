@@ -212,14 +212,18 @@ func (f *fieldSession) sow(plot, id string) {
 	case s.Stock != "" && !f.take(s.Stock, 1):
 		f.Progress.Message = f.seedSource(s.ID)
 	default:
-		f.Beds[plot] = farmBed{ID: id, Due: f.Elapsed + f.bloomSeason(plot, s), Flow: f.startChannels(plot, id)}
-		if plot == "plot" {
-			f.Progress.Growth = 1
-		}
-		f.Progress.Message = s.Name + " planted • Water for speed or add compost in Garden › Crops."
-		f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: plot, Kind: "gather", Label: "sow"})
-		f.questItem("seed:"+id, 1)
+		f.startCrop(plot, s)
 	}
+}
+func (f *fieldSession) startCrop(plot string, s seedKind) {
+	id := s.ID
+	f.Beds[plot] = farmBed{ID: id, Due: f.Elapsed + f.bloomSeason(plot, s), Flow: f.startChannels(plot, id)}
+	if plot == "plot" {
+		f.Progress.Growth = 1
+	}
+	f.Progress.Message = s.Name + " planted • Water for speed or add compost in Garden › Crops."
+	f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: plot, Kind: "gather", Label: "sow"})
+	f.questItem("seed:"+id, 1)
 }
 
 func (s seedKind) wateringTimeSaved() float64 {
@@ -259,6 +263,7 @@ func (f *fieldSession) tend(plot string) {
 		previous := f.LastCrop[plot]
 		f.LastCrop[plot] = s.ID
 		f.give(s.ID, n)
+		f.rootHarvest(plot, s.ID)
 		xp := f.practice("Farming", 2)
 		f.questItem("harvest:"+s.ID, n)
 		f.Progress.Message = fmt.Sprintf("+%d %s • Farming +%d", n, s.Name, xp)

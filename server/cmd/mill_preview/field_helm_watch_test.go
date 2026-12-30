@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -128,6 +129,7 @@ func pilotHelmWatch(p *pilgrimage, dir, mode string, save func(string)) {
 	}
 	c.turn("engage:" + lightCaptain)
 	seen := map[string]bool{}
+	share := os.Getenv("KITHLANDS_TWIN_ROOTS") == "1" && f.done(rootQuest)
 	for k := 0; k < 1300 && e.HP > 0 && c.wipes == 0; k++ {
 		guard := f.helmGuard()
 		if guard != "" && !seen[guard] {
@@ -160,6 +162,17 @@ func pilotHelmWatch(p *pilgrimage, dir, mode string, save func(string)) {
 			} else {
 				c.tick("")
 			}
+			continue
+		}
+		if share && c.v.Combat && f.cordialMana(f.material(rootRecipe), false) >= 36 && slices.ContainsFunc(c.v.Inventory, func(m fieldItem) bool { return m.ID == rootRecipe && m.UseBlock == "" }) {
+			save("share")
+			before, stock := f.Mana, f.count(rootRecipe)
+			c.tick("consume:" + rootRecipe)
+			if f.count(rootRecipe) != stock-1 || f.Cooldowns[f.tacticSkill("potion").ID] <= 0 {
+				c.fail("missing cordial")
+			}
+			t.Logf("Haul cordial %.1fs %v → %v", f.Elapsed, before, f.Mana)
+			share = false
 			continue
 		}
 		c.haulTurn()

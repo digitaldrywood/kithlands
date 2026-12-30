@@ -433,6 +433,9 @@ func (f *fieldSession) shoalDirection(q *journalEntry, pos point) bool {
 	if on == 0 && q.ID == sittingQuest && f.choirDirection(q, pos) {
 		return true
 	}
+	if on == 0 && q.ID == rootQuest && f.inCoal(f.place(id).point) {
+		return f.coalDirection(q, pos)
+	}
 	if on == 0 && q.ID == bowlQuest && strings.HasPrefix(id, coalPrefix) {
 		return f.coalDirection(q, pos)
 	}

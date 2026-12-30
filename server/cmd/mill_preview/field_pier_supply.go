@@ -380,6 +380,9 @@ func (f *fieldSession) fillPierCard(site fieldSite, c *councilCard) *councilCard
 	add := func(id, label string) {
 		c.Replies = append(c.Replies, answer{ID: "toll:" + site.ID + ":" + id, Label: label})
 	}
+	if p := f.rootPlotAt(site.ID); p != nil {
+		return f.rootCard(p, c, add)
+	}
 	if strings.HasPrefix(site.ID, reinPrefix) {
 		return f.reinCard(site, c, add)
 	}
@@ -592,6 +595,10 @@ func (f *fieldSession) pierReply(action string) {
 		return
 	}
 	verb := strings.TrimPrefix(action, "reply:toll:"+host+":")
+	if p := f.rootPlotAt(host); p != nil {
+		f.rootReply(p, verb)
+		return
+	}
 	if strings.HasPrefix(host, reinPrefix) {
 		f.reinReply(host, verb)
 		return

@@ -166,6 +166,9 @@ func pilotTwinmarked(p *pilgrimage, dir string, orrFirst bool, save func(string)
 			c.fail("unfinished Orchard")
 		}
 		save("rescued")
+		if crew && os.Getenv("KITHLANDS_TWIN_ROOTS") == "1" {
+			pilotGardenStop(c, 0, save)
+		}
 		pierChoice(c, coalHome, ":back")
 	}
 	initial, stage := 0, "keel"
