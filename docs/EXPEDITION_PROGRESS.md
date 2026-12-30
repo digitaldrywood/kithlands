@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · A reason to take the lead at Cod’s End · #354
+
+[Tiv’s offer and the loading steps](proofs/expedition-tiv-boat-DlnVlYsv/tiv-boat.webp) connect the choice at the mast to the crew at the hold. The [browser capture](proofs/expedition-tiv-cover-wbbx2mfm/tiv-cover.webp) shows a guarded Crosscut II covering the crossing. TestTivWindows exercised 12 class conditions in staged fights. TestEarnedTiv passed the handoff to Rook, the ordinary fallback and reloading a covered boat. A solo attempt died after covering Tiv. The safe route remains open. Solo success on the optional fight is unverified.
+
 ## December 29 · Take control in a real fight · #354
 
 [Six continuations](proofs/expedition-road-controls-rw24bgwu/returns.csv) from the same fresh2250-1 Mint trio reached 20 and restored party orders. TestEarnedProfileRoads used the preset and custom plans. TestEarnedControlRoutes used a separate healer setting with manual switches, so results do not isolate switching alone. Rook landed 99 damage on each road. Mira healed 40 and 39 after a party member lost at least 20% HP. Both resumed automatically. The first Orchard control stalled after dodging out of range of the Pitch Stoker. Replaying that case with explicit pursuit passed. These times cover the stretch from the Mint only.

@@ -76,6 +76,9 @@ func (f *fieldSession) useManeuver(id string) {
 		return
 	}
 	i := m.Owner
+	if f.Marks[tidePilotKey] == pilotLaunched && f.pilotWindow(m) {
+		f.Marks[tidePilotKey] = pilotCovered
+	}
 	f.spendMana(i, float64(m.Cost))
 	f.startCooldown(m.fieldSkill)
 	f.dirty = true

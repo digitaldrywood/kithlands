@@ -15,6 +15,7 @@ const (
 )
 
 type canvasPursuit struct {
+	Trainee                                                            tidePilot
 	Item, Offer, Need, Task, Warning, Joined, Won, Lost, Board, Frayed string
 	Shift                                                              [2]string
 }
@@ -31,6 +32,9 @@ func canvasBit(id string) int {
 
 func (f *fieldSession) checkCanvas() error {
 	d := f.secondToll.shoals.Canvas
+	if err := d.Trainee.check(f); err != nil {
+		return err
+	}
 	if f.material(d.Item).Use != "Eat" || slices.Contains([]string{d.Offer, d.Need, d.Task, d.Warning, d.Joined, d.Won, d.Lost, d.Board, d.Frayed, d.Shift[0], d.Shift[1]}, "") {
 		return fmt.Errorf("invalid coast pursuit")
 	}
@@ -60,7 +64,25 @@ func (f *fieldSession) canvasStep(n int, s riverStep) riverStep {
 	switch n {
 	case 0:
 		s.Choices = append(slices.Clip(s.Choices), d.Offer)
+		if f.heroLevel(f.Lineup[f.Leader]) >= maneuverMastery {
+			s.Line = d.Trainee.Lead + " " + f.tidePilotCue() + "."
+			s.Choices = append(s.Choices, d.Trainee.Offer)
+		}
 	case 1:
+		switch f.Marks[tidePilotKey] {
+		case pilotLaunched:
+			s.Task = d.Trainee.Waiting + " " + f.tidePilotCue() + "."
+			return s
+		case pilotCovered:
+			s.Task = d.Trainee.Clear
+			return s
+		case pilotLanded:
+			s.Line = d.Trainee.Won + " " + s.Line
+			return s
+		case pilotMissed:
+			s.Line = d.Trainee.Miss + " " + s.Line
+			return s
+		}
 		switch {
 		case f.Marks[canvasWatch] != 0:
 			s.Task = d.Joined
@@ -94,6 +116,9 @@ func (f *fieldSession) chaseFlag() {
 		}
 		f.Target = canvasTorch
 		f.Progress.Message = d.Joined
+		if f.Marks[tidePilotKey] == pilotLaunched {
+			f.Progress.Message = f.tidePilotCue()
+		}
 		f.dirty = true
 	}
 	watch := f.Marks[canvasWatch]
@@ -107,6 +132,9 @@ func (f *fieldSession) chaseFlag() {
 		if e := f.foe(id); e == nil || !e.Chasing || f.departed() {
 			f.abandonCanvas()
 			f.Progress.Message = d.Lost
+			if f.Marks[tidePilotKey] == pilotMissed {
+				f.Progress.Message = d.Trainee.Miss
+			}
 			f.dirty = true
 			return
 		}
@@ -118,6 +146,9 @@ func (f *fieldSession) abandonCanvas() {
 		return
 	}
 	delete(f.Marks, canvasWatch)
+	if f.Marks[tidePilotKey] != 0 {
+		f.Marks[tidePilotKey] = pilotMissed
+	}
 	f.prepareLightship()
 	f.dirty = true
 }
@@ -133,6 +164,16 @@ func (f *fieldSession) takeCanvas(bit int) {
 		return
 	}
 	delete(f.Marks, canvasWatch)
+	switch f.Marks[tidePilotKey] {
+	case pilotLaunched:
+		f.Marks[tidePilotKey] = pilotMissed
+		f.Progress.Message = f.secondToll.shoals.Canvas.Trainee.Miss
+		return
+	case pilotCovered:
+		f.Marks[tidePilotKey] = pilotLanded
+		f.Progress.Message = f.secondToll.shoals.Canvas.Trainee.Won
+		return
+	}
 	f.Marks[canvasWon] = 1
 	f.Progress.Message = f.secondToll.shoals.Canvas.Won
 }

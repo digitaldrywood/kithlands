@@ -84,6 +84,12 @@ At level 5, follow Hal’s rope from the Tern. Sharing a ration buys time agains
 
 Dodge the first rake. On the return swing, follow your class prompt. A Hunter can [land Longshot in the last 1.5 seconds](docs/proofs/expedition-counter-fkUTunbl/counter.webp) to catch the brake. A Warden can raise Bulwark inside the ring. If you miss, watch for another strike from the vent you opened.
 
+## Cover Tiv at Cod’s End
+
+At the signal mast, bring a spare ration and choose [Send Tiv](docs/proofs/expedition-tiv-boat-DlnVlYsv/tiv-boat.webp). Stay within ten metres of the coast ferry. Your class determines the opening. A Mill Warden can [raise Bulwark and strike with Crosscut II](docs/proofs/expedition-tiv-cover-wbbx2mfm/tiv-cover.webp) while the thieves are distracted. Finish the fight to earn help at the loading steps. Wella handles the mill rat and Perren handles the bloom. Pick the threat you’d rather leave to someone else.
+
+For a safer crossing, right the flag. Taking the canvas instead protects the load.
+
 ## Pack for a long crossing in the level 20 trial
 
 After collecting your Mint wages, take two spare rations and one water to the Court larder. Packing supper costs 24 gold, or you can do it yourself with Cooking 25. Look for [Drovers’ supper in Bags](docs/proofs/expedition-supper-SezAw5eG/supper.webp) on the Islands or in Coal Orchard. Between fights, when someone falls to 65% health or mana, serve it to restore up to 20% of both to the whole party while traveling.

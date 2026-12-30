@@ -123,7 +123,7 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 	if !c.f.wild.Reach.inside(c.f.anchor()) {
 		p.route("roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out")
 	}
-	if p.skipBunks && side == 0 && c.f.count("ration") < 5 && c.f.done("salt_wages") {
+	if p.skipBunks && (side == 0 || os.Getenv("KITHLANDS_MATCHED_TIV") == "1") && c.f.count("ration") < 5 && c.f.done("salt_wages") {
 		for _, bundle := range c.f.provisionBundles(courtLarder) {
 			if bundle.Item != "ration" || bundle.Count < 10 || c.f.Gold < bundle.Price {
 				continue
@@ -135,6 +135,18 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 			}
 			c.t.Logf("Packed %d trail rations for %d gold at the court larder", bundle.Count, bundle.Price)
 			break
+		}
+	}
+	if os.Getenv("KITHLANDS_MATCHED_TIV") == "1" && c.roles != nil && c.roles.matched != nil && c.f.Progress.Size == 1 && c.f.count("water") == 0 {
+		for _, b := range c.f.provisionBundles(courtLarder) {
+			if b.Item == "water" && c.f.Gold >= b.Price {
+				gold := c.f.Gold
+				pierChoice(c, courtLarder, ":"+b.action(gold))
+				if c.f.count(b.Item) != b.Count || c.f.Gold != gold-b.Price {
+					c.fail("missed ferry water")
+				}
+				break
+			}
 		}
 	}
 	pierChoice(c, shoalFerry, ":leave")
@@ -203,6 +215,9 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 				pierChoice(c, s.Site, fmt.Sprintf(":%d:%d:%d", n, k, c.f.Marks[shoalClicks]+c.f.Marks[shoalSignal]))
 			}
 			switch {
+			case i == 9 && n == 0 && os.Getenv("KITHLANDS_MATCHED_TIV") == "1" && c.roles != nil && c.roles.matched != nil:
+				c.visit(s.Site)
+				pilotTiv(p, s.Site)
 			case i == 9 && n == 0 && os.Getenv("KITHLANDS_MATCHED_CANVAS") == "1" && c.roles != nil && c.roles.matched != nil:
 				c.visit(s.Site)
 				pilotCanvas(p, s.Site)

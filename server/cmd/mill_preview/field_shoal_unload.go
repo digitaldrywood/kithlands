@@ -46,6 +46,12 @@ func (f *fieldSession) unloadStep(n int, s riverStep) riverStep {
 	h := f.dockShift()
 	switch n {
 	case 0:
+		if f.Marks[tidePilotKey] == pilotLanded {
+			d := f.secondToll.shoals.Canvas.Trainee
+			s.Line = d.Dock
+			s.Choices = d.Helpers[:]
+			return s
+		}
 		if f.Marks[canvasWon] > 0 {
 			s.Line += " " + f.secondToll.shoals.Canvas.Shift[f.shoalIndex(shoalFirst)]
 			return s

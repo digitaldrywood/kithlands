@@ -749,7 +749,9 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 			}
 			q.Description += " " + d.Lightship.Pay[f.shoalIndex(shoalFirst)]
 			if f.progress(q) == 0 {
-				if f.Marks[canvasWon] > 0 {
+				if f.Marks[tidePilotKey] == pilotLanded {
+					q.Description += " " + d.Canvas.Trainee.Dock
+				} else if f.Marks[canvasWon] > 0 {
 					q.Description += " " + d.Canvas.Shift[f.shoalIndex(shoalFirst)]
 				} else if f.Marks[provingReceipt] > 0 {
 					q.Description += " " + f.provingCargo().Dock[f.shoalIndex(provingReceipt)]
@@ -1047,7 +1049,7 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
 		if i == 9 && n == 0 && !f.spareBait() {
 			s.Choices = s.Choices[:1]
-			c.Clue += " " + d.Canvas.Need
+			c.Clue = d.Jobs[i].Steps[n].Line + " " + d.Canvas.Need
 		}
 		if i == 3 && n == 0 {
 			c.Question = d.Crossing.Choice
@@ -1427,11 +1429,14 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		delete(f.Marks, chairSpan)
 	case i == 8 && n == 2 && f.inquiryTurn(k):
 		return
-	case i == 9 && n == 0 && k == 1:
+	case i == 9 && n == 0 && (k == 1 || k == 2):
 		if !f.near(f.place(site)) || f.inBattle() || !f.spareBait() || !f.take(d.Canvas.Item, 1) {
 			return
 		}
 		f.Marks[canvasBait] = 1
+		if k == 2 {
+			f.Marks[tidePilotKey] = pilotLaunched
+		}
 	case i == 9 && n == 1:
 		if f.Marks[canvasBait] != 0 || f.Marks[canvasWatch] != 0 {
 			return
@@ -1443,6 +1448,11 @@ func (f *fieldSession) shoalReply(site, verb string) {
 			f.launchTurn(site)
 		}
 		return
+	case i == 11 && n == 0 && f.Marks[tidePilotKey] == pilotLanded:
+		if !f.near(f.place(site)) || f.inBattle() {
+			return
+		}
+		f.Marks[unloadAid] = k + 1
 	case i == 11 && n == 0 && f.Marks[canvasWon] > 0:
 		f.Marks[unloadAid] = 1 + f.shoalIndex(shoalFirst)
 	case i == 11 && n == 0 && k == 1:

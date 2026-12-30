@@ -96,9 +96,35 @@
   "gifts":["ration","water"],"full":"Serve your packed meal first. We’ll keep the pike warm.","claim":"Crew share · %s"
  },
  "canvas":{
+  "trainee":{
+   "now":"now · cover Tiv",
+   "badge":"Tiv!",
+   "offer":"Send Tiv · 1 ration",
+   "lead":"Tiv • My sister’s stranded. One ration draws both thieves to the ferry. Canvas shields your load. Cover me instead within 10 m to choose your deckhand.",
+   "waiting":"Escort Tiv to the coast ferry. Stay within 10 m.",
+   "clear":"Tiv’s clear. Finish both thieves.",
+   "miss":"Tiv • I couldn’t get past the dog. I’ll take the long way round. You load the ferry.",
+   "won":"Tiv • My sister’s aboard! I’ll bring whoever you need at the crane house.",
+   "dock":"Tiv • She’s in Beck’s bunk now, asleep in my coat. Name your hand. Wella stops the mill rat healing. Perren stops the bloom healing.",
+   "helpers":["Wella · mill rat","Perren · bloom"],
+   "cues":{
+    "cleave":"Crosscut under Bulwark",
+    "ward":"Stone shelter during a cast",
+    "leech":"Borrowed blood while hurt",
+    "anchor":"Grapnel a casting thief",
+    "flame":"Kiln spark on a foe below half",
+    "chain":"Barbed shot from 6 m out",
+    "frost":"Split ice on root or stun",
+    "song":"Quick march while both live",
+    "spring":"Heal with Second breath",
+    "oath":"Keep faith on a wound",
+    "barrier":"Draw charge during a cast",
+    "bloom":"Green rush on a wound"
+   }
+  },
   "item":"ration",
   "offer":"Bait the thieves · 1 ration",
-  "need":"Bring a spare ration to lure them.",
+  "need":"Bring a spare ration for sailcloth or to send Tiv after his sister.",
   "task":"Get to the coast ferry. Fight within 10 m.",
   "warning":"Stop the firebrand. Dodge the tow dog. Run clear to abandon the bait.",
   "joined":"Stay by the ferry. Stop the firebrand and dodge the dog.",

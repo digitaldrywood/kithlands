@@ -1779,6 +1779,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	if !f.drillCounter(&frame) {
 		f.counterHint(frame.Skills)
 	}
+	if f.Marks[canvasWatch] != 0 {
+		f.tidePilotHint(&frame)
+	}
 	for _, site := range f.world.Sites {
 		if site.Tone > 0 && f.Marks["visit:"+site.ID] > 0 {
 			frame.RungBells = append(frame.RungBells, site.ID)
