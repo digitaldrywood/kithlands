@@ -344,6 +344,7 @@ The house cart at Saltglass Reach opens in the private level 20 trial. Wenna’s
 | Z06.32 shelf_knock | Level 20 after .03, trial only | Listen for the pilot’s loose rudder on the two sounding boards. Use the light decision to tell which knock is the echo. | 350 XP, 22 gold |
 | Z06.33 shelf_decoy | Level 20 after .32, trial only | Hide the families, then draw the collector and hound to a false boat at Bell Cut. Give up a chart to separate them or fight them together. | 410 XP, 25 gold and passage to one or both landings |
 | Z06.34 shelf_pump | Level 20 after .03, trial only | Find the leak. Fight the shellback or bind an iron and flax bypass. Choose a permanent water stop. | 0 XP, 0 gold, drinking water for sale at the quay or hut |
+| Z06.35 shelf_keel | Level 20 after .29, trial only | Lift the overturned boat evenly at both winches. Splice a spare flax for more slack. Choose who gets the drying rack after both menders are safe. | 0 XP, 0 gold and a permanent supplier of weir brocade or river hide |
 | Z07.01 basin_fry | Level 20 after Z05.02 or Z06.03, trial only | Follow the mill draw and release the stranded fry into either pool while it has water. | 285 XP, 16 gold |
 | Z07.02 basin_snag | Level 20 after .01, trial only | Treat Siv’s wound to learn how to call Tow away from the net, or fight the dog. | 330 XP, 21 gold |
 | Z07.03 basin_march | Level 20 after .02, trial only | Set a nursery channel past the wheel and follow the school to its new pool. | 380 XP, 24 gold |

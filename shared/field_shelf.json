@@ -35,6 +35,29 @@
     {"id":"shelf_supper","district":"shelf","kind":"clearing","wild":true,"name":"Net Row","x":0,"z":1970,"w":48,"d":32}
   ],
   "blocks":[],
+  "tow":{
+    "quest":{"id":"shelf_keel","level":20,"npc":"shelf_fia","name":"Two knocks under the keel","icon":"fish",
+      "description":"Fia • Luce and her dad were bringing their looms over on my brother’s boat when she rolled. Listen. That’s Luce tapping on the hull. We’ve got a line round each end. Come out to the flats and help me lift her level so they can crawl out.",
+      "objective":"Rig the tow at the capstan on the western flats. A spare flax makes the lift easier.",
+      "returnNote":"Tell Fia who gets the drying rack.",
+      "benefit":"Save both menders. Choose a permanent source of weir brocade or river hide on Net Row."},
+    "capstan":"toll_pier_shelf_capstan","posts":["toll_pier_shelf_bow","toll_pier_shelf_stern"],"rack":"toll_pier_shelf_dryer",
+    "first":["The kitchen crew took up one notch at the bow.","The cooper’s crew took up one notch at the stern."],
+    "line":"Lift both ends to %d. If either gets more than %d notches ahead, the ropes slip. A flax splice allows a lead of %d.",
+    "plain":"Take the crew’s line","splice":"Splice · 1 spare flax","need":"The crew can manage without extra flax. Promised stock stays in your bag.",
+    "limit":6,"lead":[2,3],
+    "reading":"Bow %d · Stern %d · Goal %d each · Max lead %d",
+    "task":"Pull at the %s. %s",
+    "pull":"Haul %d","switch":"Take the other winch","slip":"Luce knocks hard. The boat tilted and both ropes slipped one notch.",
+    "clear":"Two heads break the surface. Fia hauls them out. Take the wet bundles to the drying rack.",
+    "dry":"Choose whose gear to save at the drying rack beside Fia.",
+    "choice":"Luce spreads out a length of silk. Her dad is wringing out hides. One rack and an hour of sun left. Choose one permanent supplier. Prices are per piece.",
+    "trades":[
+      {"id":"weircloth","price":48,"label":"Luce · brocade %dg","line":"Luce weaves weir brocade here for %d gold. Enchanters bind it into rings with iron ink.","paid":"Luce held that cloth up to the sun. Every strand came through. She’s saving the first strip for her dad’s boots."},
+      {"id":"riverhide","price":10,"label":"Dad · river hide %dg","line":"Ed cures river hide here for %d gold. Use one with pine pitch and fallen timber for a Towpath harness.","paid":"Ed’s leather dried soft enough to fold in half. He’s cutting Luce a pair of gloves. She lost hers under the boat."}
+    ],
+    "shop":"Buy %s · %dg"
+  },
   "pump":{
     "quest":{"id":"shelf_pump","level":20,"npc":"shelf_keeper","name":"One length of pipe","icon":"water","description":"Ysra • My husband came home to find four children taking turns with his shaving mug. They’ve been catching rain in it all night. I promised them spring water by supper. There’s a pipe under the east stair and two old pumps. We’ve only got the leather for one seal.","benefit":"Open a permanent spring water counter at the quay or the inland hut. One gold per bottle.","returnNote":"Tell Ysra at the Blind Quay which pump drew clear water."},
     "branches":[
@@ -57,6 +80,10 @@
     "water":{"id":"water","price":1},"fill":"Fill one bottle · %d gold"
   },
   "sites":[
+    {"id":"toll_pier_shelf_capstan","kind":"toll","prop":"Planks","name":"Flats capstan","wild":true,"x":-59,"z":1966},
+    {"id":"toll_pier_shelf_bow","kind":"toll","prop":"Planks","name":"Bow winch","wild":true,"x":-81,"z":1968},
+    {"id":"toll_pier_shelf_stern","kind":"toll","prop":"Planks","name":"Stern winch","wild":true,"x":-68,"z":1968},
+    {"id":"toll_pier_shelf_dryer","kind":"toll","prop":"Planks","name":"Net Row drying rack","wild":true,"x":-26,"z":1957},
     {"id":"toll_pier_shelf_quaypump","name":"Quay pump","kind":"toll","prop":"Planks","x":-10,"z":1935,"wild":true},
     {"id":"toll_pier_shelf_hutpump","name":"Hut pump","kind":"toll","prop":"Planks","x":8,"z":2055,"wild":true},
     {"id":"toll_pier_shelf_valve","name":"East stair intake","kind":"toll","prop":"Planks","x":56,"z":1974,"wild":true},

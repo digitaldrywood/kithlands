@@ -784,6 +784,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		frame.WhaleView = &WhaleView{WhaleHead: f.Marks[woodWhaleMark] > 0, WhaleTail: f.Marks[shelfWhaleMark] > 0, WhaleHome: f.Marks[whaleAddress]}
 	}
 	if f.inShelf(f.anchor()) {
+		frame.ShelfTow = f.shelfTowState()
 		frame.ShelfLight = f.Marks[shelfNight]
 		frame.ShelfLaunch = f.launchMask()
 		if f.done(shelfPump) {

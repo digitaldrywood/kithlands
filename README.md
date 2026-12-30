@@ -192,6 +192,8 @@ On Lantern Shelf, finish the customs bell and talk to Ena at the Parcel Steps. R
 
 Ask Salka at the Rag Market about her missing bed. Look for the carving, then choose which business gets her help. At Net Row, Fia needs to know how many people can eat tonight. Blue tags mark fish owed to a buyer. Fishing 2 lets you use a spare brook trout to avoid the raider. Save a length of flax to trade at the stall once the agreement is signed.
 
+In the level 20 trial, return to Net Row after signing the agreement. Listen for the knocks beneath the boat and [raise both ends together](docs/proofs/expedition-keel-z6LkGR1B/keel.webp). A spare length of flax gives you more slack. Both survivors make it home. Pick whose goods to stock on the drying rack permanently, brocade for a seal or river hide for a harness.
+
 At level 6 after Iron for a Hinge, ask Elin about **Six nails for a coffin**. Follow the inscriptions through Candlefen, Hartwood and Sootscar. The western iron seam leads to Len’s handguard, the eastern amber seam to Len’s ovenfire. Bring the stamp to Elin and forge the piece at Emberforge with Mining 2. You can still recover the other pattern from the second seam.
 
 After Iron for a Hinge, return to Elin at level 12 with Mining 2 for The last good file. Take a double cut at Starfall Quarry and follow the vein clues. Search for “File rift glass” at Emberforge. You can reinforce an item with the filings or use Enchanting to set a permanent socket.

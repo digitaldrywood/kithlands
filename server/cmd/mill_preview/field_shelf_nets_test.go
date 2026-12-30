@@ -42,6 +42,10 @@ func TestShelfNets(t *testing.T) {
 }
 
 func pilotShelfNets(p *pilgrimage, dir string, bait, buyer int) {
+	pilotNetShares(p, dir, bait, buyer, true)
+}
+
+func pilotNetShares(p *pilgrimage, dir string, bait, buyer int, barter bool) {
 	c := p.campaign
 	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
 	out := ""
@@ -142,6 +146,9 @@ func pilotShelfNets(p *pilgrimage, dir string, bait, buyer int) {
 		c.fail("lost shares")
 	}
 	save("stall")
+	if !barter {
+		return
+	}
 	spare := c.f.count(cord) - c.f.ingredientClaims().needed(cord)
 	gift := c.f.count(offer.Gift)
 	verb := fmt.Sprintf(":barter:%s:%d", cord, spare)

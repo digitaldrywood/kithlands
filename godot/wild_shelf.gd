@@ -65,6 +65,11 @@ var _tags := {}
 var _launches := {}
 var _pumps := {}
 var _post: Courier
+var _keel: MeshInstance3D
+var _moorings := {}
+var _tethers := {}
+var _lift_state := Vector2i(-1, -1)
+var _roll: Tween
 
 
 class Courier extends Node3D:
@@ -214,6 +219,9 @@ func place(land, site: Dictionary) -> void:
 	at.y = land.footing.height(at)
 	var key: String = site.id.trim_prefix("toll_pier_shelf_")
 	var c := Carving.new(site.id)
+	if key in ["bow", "stern", "capstan", "dryer"]:
+		_flat_station(land, c, key, at)
+		return
 	if key in ["quaypump", "hutpump", "valve", "casement"]:
 		_waterworks(land, c, key, at)
 		return
@@ -679,3 +687,107 @@ func _waterworks(land, c: Carving, key: String, at: Vector3) -> void:
 		_pumps[side] = Salt.add(land, pump, at)
 		_pumps[side].hide()
 	Salt.add(land, c, at)
+
+
+func _flat_station(land, c: Carving, key: String, at: Vector3) -> void:
+	if key == "dryer":
+		for x in [-1.44, 1.44]:
+			c.beam(Vector3(x, -.18, 0.), Vector3(x, 2.4, 0.), .11, OAK)
+			c.beam(Vector3(x, 2.28, 0.), Vector3(x, 2.45, 0.), .13, BRASS)
+			c.slab(Vector3(x, .16, 0.), Vector3(.27, .27, 1.52), OAK)
+		c.beam(Vector3(-1.6, 2.1, 0.), Vector3(1.6, 2.1, 0.), .084, OAK)
+		for i in 4:
+			var x := (i - 1.5) * .64
+			c.slab(Vector3(x, 1.46, 0.), Vector3(.55, 1.42, .07), ["17626a", IVORY, "924629", LACQUER][i])
+			c.slab(Vector3(x, .92, 0.), Vector3(.56, .09, .08), BRASS)
+	else:
+		for i in 6:
+			c.slab(Vector3(0., .07, (i - 2.5) * .28), Vector3(1.89, .18, .265), OAK)
+		for sign_x in [-1., 1.]:
+			c.slab(Vector3(.55 * sign_x, .75, 0.), Vector3(.19, 1.18, .51), LACQUER)
+			var hub := Vector3(.71 * sign_x, 1.16, 0.)
+			for j in 8:
+				var ray := Vector3.UP.rotated(Vector3.RIGHT, TAU * j / 8.)
+				c.beam(hub, hub + ray * .59, .047, OAK)
+				c.beam(hub + ray * .46, hub + ray.rotated(Vector3.RIGHT, PI / 4.) * .46, .051, BRASS)
+			c.beam(hub, hub + Vector3.RIGHT * .12 * sign_x, .114, BRASS)
+		for i in 9:
+			var axle := Vector3(-.45 + .1 * i, 1.16, 0.)
+			c.beam(axle, axle + Vector3.RIGHT * .098, .32, ROPE if i % 2 else "a17743", -1., 12)
+	Salt.add(land, c, at)
+	if key not in ["bow", "stern"]:
+		return
+	_moorings[key] = at + Vector3.UP * 1.16
+	if _moorings.size() != 2 or is_instance_valid(_keel):
+		return
+	var center: Vector3 = (_moorings.bow + _moorings.stern) * .5
+	center.z -= 1.75
+	center.y = land.footing.height(center) + .91
+	_keel = Salt.add(land, _rescue_boat(), center)
+	_keel.hide()
+	for end in _moorings:
+		var line := Carving.new(end)
+		line.rope(Vector3.ZERO, Vector3.FORWARD, .043, .039, ROPE)
+		_tethers[end] = Salt.add(land, line, _moorings[end])
+		_tethers[end].hide()
+
+
+static func _rescue_boat() -> Carving:
+	var c := Carving.new("Luce")
+	var bands := ["513428", "773e25", "994b29", "bf753f", LACQUER, "19626d", BRASS]
+	for i in 16:
+		var a := i / 8. - 1.
+		var b := (i + 1) / 8. - 1.
+		for side in [-1., 1.]:
+			for j in bands.size():
+				var base := j / 7.
+				var top := (j + 1) / 7.
+				var p := _plank(a, base, side)
+				var q := _plank(b, base, side)
+				var r := _plank(b, top, side)
+				var s := _plank(a, top, side)
+				c.quad(p, q, r, s, bands[j])
+				c.quad(s, r, q, p, OAK)
+			c.beam(_plank(a, 1., side), _plank(b, 1., side), .061, ROPE)
+		c.beam(_plank(a, 0., 0.), _plank(b, 0., 0.), .073, OAK)
+	for x in [-1.5, 0., 1.5]:
+		c.slab(Vector3(x, .14, 0.), Vector3(.39, .1, 1.73 - .21 * x * x), "b47943")
+	return c
+
+
+static func _plank(u: float, height: float, side: float) -> Vector3:
+	return Vector3(3.3 * u, -.52 + height * .93 + .35 * pow(u, 4.), side * (1. - u * u) * sqrt(height))
+
+
+func lift(state: Dictionary) -> void:
+	if not is_instance_valid(_keel):
+		return
+	var load_pair := Vector2i(state.get("bow", -1), state.get("stern", -1))
+	if load_pair == _lift_state:
+		return
+	var was_visible := _keel.visible
+	_lift_state = load_pair
+	if _roll and _roll.is_valid():
+		_roll.kill()
+	_keel.visible = not state.is_empty()
+	for tether in _tethers.values():
+		tether.visible = _keel.visible
+	if not _keel.visible:
+		return
+	var limit := maxf(1., float(state.limit))
+	var fraction := float(mini(load_pair.x, load_pair.y)) / limit
+	var pose := Vector3(PI * (1. - fraction), 0., (load_pair.y - load_pair.x) * .052)
+	if was_visible:
+		_roll = _keel.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_roll.tween_method(_tilt, _keel.rotation, pose, .68)
+	else:
+		_tilt(pose)
+
+
+func _tilt(pose: Vector3) -> void:
+	_keel.rotation = pose
+	for end in _tethers:
+		var attachment := Vector3(-3.15 if end == "bow" else 3.15, .58, 0.)
+		var span: Vector3 = _keel.transform * attachment - _moorings[end]
+		var cable: MeshInstance3D = _tethers[end]
+		cable.basis = Basis.looking_at(span).scaled_local(Vector3(1., 1., span.length()))

@@ -507,6 +507,7 @@ type fieldFrame struct {
 	Launch         *provingView     `json:"launch,omitempty"`
 	ShoalBelay     *belayView       `json:"shoal_belay,omitempty"`
 	ShoalSights    *sightView       `json:"shoal_sights,omitempty"`
+	ShelfTow       *shelfTowView    `json:"shelf_tow,omitempty"`
 	ShelfPump      int              `json:"shelf_pump,omitempty"`
 	ShelfLaunch    int              `json:"shelf_launch,omitempty"`
 	ShelfLight     int              `json:"shelf_light,omitempty"`

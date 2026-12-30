@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Two knocks under the keel · #346
+
+Z06.35 follows the Net Row settlement in the level 20 trial. Four earned solo and party samples took 60.6 simulated seconds with six lifts or 51.4 with four after splicing. On a reloaded return, buying brocade unlocked a crafted Weirguard Ferry seal that traded armor for power. Verified the purchase, craft, equip and reload. Browser views are in docs/proofs/expedition-keel-z6LkGR1B/keel.webp. Native creation and saved browser arrival passed. This adds about a minute to an optional route. It leaves the public cap at 15.
+
 ## December 29 · Lightship warnings · #354
 
 The two lines in the quest tracker now show both enemies and the response. The journal retains the longer explanation. The Chrome capture docs/proofs/expedition-tracker-juR3OzQ5/tracker.webp shows the full warning at the slip. Seventeen selected tests and the separate sled reload check passed. Four earlier fresh runs, after the bridge and running launch but before the new Rime options, reached level 20 and reloaded without wipes in docs/proofs/expedition-crossings-8wAvoePP/fresh.csv. Those runs sum to 5.39 simulated hours over four characters.
