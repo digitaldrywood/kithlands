@@ -7,6 +7,7 @@ import (
 )
 
 const (
+	strikerFlask = "choir:delivery"
 	strikerWave  = "choir:scavengers"
 	strikerFelt  = "choir:felt"
 	strikerQuiet = "choir:quiet"
@@ -20,6 +21,7 @@ const (
 )
 
 type strikerCrew struct {
+	Send, Sent, Delivered                                   string
 	Water, Ring, Wet, Empty, Alone, Together, Last, Retreat string
 	Saved, Offer, Both, Wrapped, Ferra, Later               string
 	Choices, Report, Parcel                                 [2]string
@@ -36,7 +38,7 @@ func strikerBit(id string) int {
 }
 
 func (d *strikerCrew) check(f *fieldSession) error {
-	if f.material(d.Water).Use != "Drink" || strings.Count(d.Wet, "%d") != 1 || slices.Contains([]string{d.Ring, d.Empty, d.Alone, d.Together, d.Last, d.Retreat, d.Saved, d.Offer, d.Both, d.Wrapped, d.Ferra, d.Later}, "") || slices.Contains(d.Choices[:], "") || slices.Contains(d.Report[:], "") || slices.Contains(d.Parcel[:], "") {
+	if strings.Count(d.Send, "%d") != 1 || d.Sent == "" || d.Delivered == "" || f.material(d.Water).Use != "Drink" || strings.Count(d.Wet, "%d") != 1 || slices.Contains([]string{d.Ring, d.Empty, d.Alone, d.Together, d.Last, d.Retreat, d.Saved, d.Offer, d.Both, d.Wrapped, d.Ferra, d.Later}, "") || slices.Contains(d.Choices[:], "") || slices.Contains(d.Report[:], "") || slices.Contains(d.Parcel[:], "") {
 		return fmt.Errorf("invalid striker crew")
 	}
 	bell := f.place(strikerSite)
@@ -55,6 +57,20 @@ func (d *strikerCrew) check(f *fieldSession) error {
 	return nil
 }
 
+func (f *fieldSession) spareFlask() int {
+	water := f.secondToll.coal.Choir.Crew.Water
+	return f.count(water) - f.ingredientClaims().needed(water)
+}
+
+func (f *fieldSession) dispatchFlask(verb string) {
+	d := &f.secondToll.coal.Choir.Crew
+	if f.Marks[strikerFlask] != 0 || verb != fmt.Sprintf("dispatch:%d", f.count(d.Water)) || f.spareFlask() < 1 || !f.take(d.Water, 1) {
+		return
+	}
+	f.questItem(strikerFlask, 1)
+	f.Progress.Message = d.Sent
+}
+
 func (f *fieldSession) strikerStep(s riverStep) riverStep {
 	d := &f.secondToll.coal.Choir.Crew
 	switch f.Marks[strikerWave] {
@@ -71,7 +87,11 @@ func (f *fieldSession) strikerStep(s riverStep) riverStep {
 				s.Line += " " + d.Ferra
 			}
 		} else {
-			s.Choices = []string{s.Choices[0], d.Ring, fmt.Sprintf(d.Wet, f.count(d.Water))}
+			wet := fmt.Sprintf(d.Wet, f.count(d.Water))
+			if f.Marks[strikerFlask] == 1 {
+				wet = d.Delivered
+			}
+			s.Choices = []string{s.Choices[0], d.Ring, wet}
 		}
 	}
 	return s
@@ -101,7 +121,9 @@ func (f *fieldSession) ringRepair(verb string) bool {
 	case "3:1":
 		f.Marks[strikerWave] = wickBit | potBit
 	case "3:2":
-		if _, risk := f.supplyRisk("", map[string]int{d.Water: 1}); risk != "" || !f.take(d.Water, 1) {
+		if f.Marks[strikerFlask] == 1 {
+			f.questItem(strikerFlask, 1)
+		} else if f.spareFlask() < 1 || !f.take(d.Water, 1) {
 			f.Progress.Message = d.Empty
 			return false
 		}

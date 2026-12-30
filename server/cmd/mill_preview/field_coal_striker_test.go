@@ -11,6 +11,25 @@ func saveStrikerWater(c *campaign) bool {
 	return c.provisioned && c.f.done("coal_water") && !c.f.done("coal_interval") && os.Getenv("KITHLANDS_STRIKER") == "wet"
 }
 
+func pilotSendFlask(c *campaign, site string) {
+	c.t.Helper()
+	f := c.f
+	packForKiln(c, site)
+	c.visit(site)
+	saveFerra(c, "dispatch")
+	water := f.secondToll.coal.Choir.Crew.Water
+	held := f.count(water)
+	verb := fmt.Sprintf("dispatch:%d", held)
+	replyPier(c, site, ":"+verb)
+	if f.Marks[strikerFlask] != 1 || f.count(water) != held-1 {
+		c.fail("dispatch water")
+	}
+	f.hoistReply(site, verb)
+	if f.count(water) != held-1 {
+		c.fail("repeated dispatch")
+	}
+}
+
 func pilotStriker(c *campaign, site, mode string) {
 	c.t.Helper()
 	f := c.f
@@ -19,14 +38,19 @@ func pilotStriker(c *campaign, site, mode string) {
 	start, xp, coins, stock, kills, downs, wipes := f.Elapsed, f.Progress.XP, f.Gold, f.count(d.Water), c.kills, c.downs, c.wipes
 	saveFerra(c, "striker")
 	action, gift := 1, wrapDrum
-	if mode == "wet" {
+	if mode == "send" {
+		if f.Marks[strikerFlask] != 1 {
+			c.fail("missing delivery")
+		}
+		action, gift = 2, coverCrew
+	} else if mode == "wet" {
 		action, gift = 2, coverCrew
 		stock--
 	} else if mode != "dry" {
 		c.fail("choose wet or dry")
 	}
 	replyPier(c, site, fmt.Sprintf(":3:%d", action))
-	if f.Marks[strikerWave] == 0 || f.count(d.Water) != stock {
+	if f.Marks[strikerWave] == 0 || f.count(d.Water) != stock || mode == "send" && f.Marks[strikerFlask] != 2 {
 		c.fail("striker start")
 	}
 	saveFerra(c, "striker-fight")
@@ -133,5 +157,42 @@ func TestStrikerPayoff(t *testing.T) {
 	f.questItem(ferraCaught, 1)
 	if _, dup := f.bottleReceipt(); dup != items {
 		t.Fatal("double parcel credit")
+	}
+}
+
+func TestStrikerDelivery(t *testing.T) {
+	dir := trialBandDir(t)
+	p := choirPilot(t, dir, false)
+	f := p.f
+	d := &f.secondToll.coal.Choir
+	q := d.Jobs[2].Quest
+	f.awardXP(f.rules.Levels[18] - f.Progress.XP)
+	f.questItem("done:coal_breath", 1)
+	f.questItem("done:coal_draw", 1)
+	f.questItem("accepted:"+q.ID, 1)
+	f.questItem(q.Event, 3)
+	f.warpInFormation(f.place(strikerSite).point)
+	f.setCount(d.Crew.Water, 0)
+
+	f.give(d.Crew.Water, 2)
+	f.dispatchFlask("dispatch:1")
+	if f.Marks[strikerFlask] != 0 || f.count(d.Crew.Water) != 2 {
+		t.Fatal("stale count")
+	}
+	f.dispatchFlask("dispatch:2")
+	f.dispatchFlask("dispatch:1")
+	if f.Marks[strikerFlask] != 1 || f.count(d.Crew.Water) != 1 {
+		t.Fatal("repeat send")
+	}
+	f.setCount(d.Crew.Water, 0)
+	p.tick("")
+	trialCheckpoint(p, dir)
+	f = p.f
+	if f.choirStep(2, 3).Choices[2] != d.Crew.Delivered {
+		t.Fatal("missing flask")
+	}
+	pierChoice(p.campaign, strikerSite, ":3:2")
+	if f.Marks[strikerWave] != wickBit || f.Marks[strikerFlask] != 2 || f.count(d.Crew.Water) != 0 {
+		t.Fatal("failed to spend sent flask")
 	}
 }

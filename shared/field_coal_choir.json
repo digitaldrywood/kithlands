@@ -330,6 +330,9 @@
  "clock":"%d s until the low valve springs back.","expired":"The valve has sprung back. Start again at the first pipe.",
  "crew":{
   "water":"water",
+  "send":"Send 1 water to the striker · %d left in bags",
+  "sent":"Pell’s runner has your water. Flood the flue at the glass striker to face one scavenger at a time.",
+  "delivered":"Flood the flue · use Pell’s flask · one at a time",
   "ring":"Ring now · fight both scavengers",
   "wet":"Flood the flue · one at a time · 1 water (%d held)",
   "empty":"You need one spare water. Ring now for both, or lift the key quietly.",

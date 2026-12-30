@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · A flask ahead of the party · #354
+
+After the Pay drum fight, [send one water](proofs/expedition-flask-E5Z5wWXa/send.webp) to Pell’s runner. The flask leaves the bag immediately. At the [Glass striker](proofs/expedition-flask-E5Z5wWXa/striker.webp) it can split the scavengers even with an empty bag. Both [delayed-input replays](proofs/expedition-flask-E5Z5wWXa/returns.csv) returned without a down. The party drank four waters and spent 1,750.2 simulated seconds on the road. Solo drank two, ate ten meals and spent 1,804.7 seconds. TestStrikerDelivery checked stale stock, duplicate requests, reload and spending the delivery without another charge. Separate tests exercised the ordinary flask and the Pay drum. The solo shelter replay in bcf7a65c8 also drew the louse under cover, taking 16 damage instead of 26 outside.
+
 ## December 30 · Supply controls and the last flask · #354
 
 [Eight delayed-input runs](proofs/expedition-weaving-hHbku05k/delayed.csv) took 3.254 simulated hours. These are no-meal controls. With the existing supply helper enabled on ade5924d0, Mira drank three waters on preset Lightship and none on party-auto. The preset Orchard pilot spent the last spare flask and could no longer choose the damped striker. The other choices remained playable. Party-auto completed Orchard after two waters. Do not infer supply demand from the no-meal controls. The next comparison needs to preserve a planned flask. The assignment exporter now checks the 470 catalog entries against the plan table. This count describes briefs, not delivered journeys.

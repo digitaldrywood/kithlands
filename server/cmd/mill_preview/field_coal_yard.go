@@ -320,10 +320,18 @@ func (f *fieldSession) hoistCard(site string, c *councilCard, add func(string, s
 	if f.drumStock(site) {
 		d := &f.secondToll.coal.Yard
 		add("leave", d.Drum.Press)
-		if f.Progress.Size < 2 || !f.upperKitchen() {
-			return f.provisionCard(f.place(site), d.Drum.Stock, c, add)
+		crew := &f.secondToll.coal.Choir.Crew
+		stock := d.Drum.Stock
+		if f.Marks[strikerFlask] == 1 {
+			stock = crew.Sent
+		} else if f.Marks[strikerFlask] == 0 && f.spareFlask() > 0 {
+			held := f.count(crew.Water)
+			add(fmt.Sprintf("dispatch:%d", held), fmt.Sprintf(crew.Send, held-1))
 		}
-		c.Quest, c.Question, c.Clue = f.place(site).Name, fmt.Sprintf("%d gold", f.Gold), d.Drum.Stock
+		if f.Progress.Size < 2 || !f.upperKitchen() {
+			return f.provisionCard(f.place(site), stock, c, add)
+		}
+		c.Quest, c.Question, c.Clue = f.place(site).Name, fmt.Sprintf("%d gold", f.Gold), stock
 		if f.Marks[roadSupper] == 0 {
 			action, label, _ := f.supperOrder()
 			add(action, label)
@@ -398,6 +406,10 @@ func (f *fieldSession) hoistReply(site, verb string) {
 	}
 	if f.drumStock(site) {
 		if f.near(f.place(site)) && !f.inBattle() && !f.departed() {
+			if strings.HasPrefix(verb, "dispatch:") {
+				f.dispatchFlask(verb)
+				return
+			}
 			f.buyProvisions(site, verb)
 			if f.Progress.Size > 1 && strings.HasPrefix(verb, "buy:supper:") && f.Marks[roadSupper] != 0 {
 				f.detourHost = site

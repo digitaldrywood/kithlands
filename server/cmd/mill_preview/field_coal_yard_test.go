@@ -63,7 +63,9 @@ func pilotYardReturns(p *pilgrimage, dir string, skilled bool, limit int, stopBe
 			if n < c.f.progress(q) {
 				continue
 			}
-			if i == 3 && n == 1 && p.skipBunks && p.provisioned && len(c.v.Party) == 1 && c.f.drumStock(j.Steps[0].Site) {
+			if i == 3 && n == 1 && p.continuous && os.Getenv("KITHLANDS_STRIKER") == "send" {
+				pilotSendFlask(c, j.Steps[0].Site)
+			} else if i == 3 && n == 1 && p.skipBunks && p.provisioned && len(c.v.Party) == 1 && c.f.drumStock(j.Steps[0].Site) {
 				packForKiln(c, j.Steps[0].Site)
 			}
 			if i == 3 && n == 1 && p.directCoal != "" && os.Getenv("KITHLANDS_YARD_SUPPER") != "" {
