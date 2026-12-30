@@ -9,6 +9,7 @@ import (
 const reinPrefix = "toll_pier_rein_"
 
 type reinLesson struct {
+	Mail                                                                                                                              nightPost
 	Post, Requires, Title, Lead, Terms, Buy, Enroll, Ride, Progress, Miss, Half, Complete, Fit, Poor, Fitted, Supplies, Locked, Close string
 	Stops, Directions                                                                                                                 []string
 	Level, Price, Spaces, Turn                                                                                                        int
@@ -50,6 +51,9 @@ func (f *fieldSession) checkLongRein() error {
 		if !strings.HasPrefix(id, reinPrefix) || s.Kind != "toll" || s.Prop == "" || f.mountObstructed(s.point) {
 			return fmt.Errorf("invalid saddle post %s", id)
 		}
+	}
+	if err := d.Mail.check(f, d); err != nil {
+		return err
 	}
 	prev := f.place(d.Post).point
 	for i, g := range d.Gates {
@@ -129,7 +133,11 @@ func (f *fieldSession) reinCard(site fieldSite, c *councilCard, add func(string,
 	}
 	hero := f.Lineup[f.Leader]
 	c.Quest, c.Question = d.Title, site.Name
+	if site.ID == d.Mail.Office || f.postReview(site.ID) {
+		return f.postCard(site.ID, c, add)
+	}
 	if slices.Contains(d.Stops, site.ID) {
+		f.postOffer(add)
 		if f.saddleSpace(hero) > 0 {
 			f.addProvisionOffers(site.ID, c, func(verb, label string) { add(hero+":"+verb, label) })
 			c.Clue = d.Supplies
@@ -168,6 +176,9 @@ func (f *fieldSession) reinCard(site fieldSite, c *councilCard, add func(string,
 	} else {
 		return nil
 	}
+	if site.ID == d.Post {
+		f.postOffer(add)
+	}
 	add("leave", d.Close)
 	return c
 }
@@ -175,6 +186,10 @@ func (f *fieldSession) reinCard(site fieldSite, c *councilCard, add func(string,
 func (f *fieldSession) reinReply(site, verb string) {
 	d := f.reins
 	if d == nil || f.level() < d.Level || !f.done(d.Requires) || !f.near(f.place(site)) || f.inBattle() || f.departed() {
+		return
+	}
+	if strings.HasPrefix(verb, "post:") {
+		f.postReply(site, verb)
 		return
 	}
 	id := f.Lineup[f.Leader]

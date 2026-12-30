@@ -1,11 +1,42 @@
 {
  "rein_course":"wild","areas":[],"blocks":[],"patrols":[],
  "sites":[
+  {"id":"toll_pier_rein_vale","kind":"toll","name":"Old Mill post","prop":"Planks","x":-10.8,"z":-4.9},
   {"id":"toll_pier_rein_post","kind":"toll","name":"Long rein · Saddle post","prop":"Planks","wild":true,"x":-14,"z":661},
   {"id":"toll_pier_rein_coal","kind":"toll","name":"Orchard pack rail","prop":"Planks","wild":true,"x":9,"z":1085},
   {"id":"toll_pier_rein_shale","kind":"toll","name":"Shale pack rail","prop":"Planks","wild":true,"x":-9,"z":1455}
  ],
  "lesson":{
+  "mail":{
+   "title":"The night post",
+   "price":260,
+   "office":"toll_pier_rein_vale",
+   "stops":[
+    {"site":"toll_pier_rein_vale","landmark":"camp","after":"salt_wages","label":"Vale · Old Mill post"},
+    {"site":"toll_pier_rein_post","landmark":"salt_back","after":"salt_wages","label":"Reach · Long rein"},
+    {"site":"toll_pier_rein_coal","landmark":"toll_pier_rein_coal","after":"coal_water","label":"Orchard · Leat rail"},
+    {"site":"toll_pier_rein_shale","landmark":"toll_pier_rein_shale","after":"shoal_salt","label":"Shale · Pack rail"}
+   ],
+   "pitch":"Ride the post · %dg once",
+   "open":"Ride the post · Paid",
+   "hint":"Old Mill post west of camp · %dg once to ride between known stops.",
+   "owned":"Ride free from Old Mill post west of camp to Long rein in Saltglass.",
+   "lead":"My riders take letters out. Your crew can take the empty saddles home.",
+   "terms":"Unlimited rides between known posts. Visit the pack rails after First Water and the salt crossing to open those stops.",
+   "newMount":"%s for %s · %dg + post %dg",
+   "mounted":"%s owns %s · post %dg",
+   "buy":"Pay %dg once · %dg left",
+   "paid":"Post paid. Rides are free for your company.",
+   "need":"Short by %dg. No charge.",
+   "order":"Only the rider who founded the company can sign.",
+   "directions":"Board at Old Mill west of camp or Long rein west of Imri. Take the cage up to the quay first.",
+   "held":"Unload cargo and finish your escort or activity before riding.",
+   "closed":"No other posts visited yet.",
+   "known":"Ride for free. Still to open · %s",
+   "all":"All four stops are open. Choose a free ride.",
+   "arrival":"The rider takes the mailbag. You step down at %s.",
+   "leave":"Leave the post"
+  },
   "post":"toll_pier_rein_post","stops":["toll_pier_rein_coal","toll_pier_rein_shale"],"requires":"salt_wages","level":15,"price":280,"spaces":8,
   "radius":1.8,"gates":[{"x":-21,"z":658},{"x":-29,"z":662},{"x":-39,"z":658},{"x":-48,"z":662},{"x":-45,"z":658},{"x":-35,"z":662},{"x":-25,"z":658},{"x":-18,"z":662}],
   "turn":4,"title":"Long rein","lead":"My brother lost half a crate of glass on this pier. I won’t hang a pack off your saddle till I see you turn with a load.",
@@ -18,7 +49,7 @@
   "fit":"Fit %s’s saddlebags · +%d slots · %dg","poor":"Short by %dg. Your place is held.",
   "fitted":"%s’s saddlebags add %d slots even on foot. Buy provisions by the bunks on the Orchard leat and at Shale Bank.",
   "supplies":"The pack train is in. Load up before the next crossing.",
-  "locked":"Ride the Long rein course and fit a pack at the saddle post west of Imri in Saltglass Reach.",
+  "locked":"For supplies, fit a pack after the Long rein course west of Imri. Post rides need no pack.",
   "close":"Leave the post"
  }
 }

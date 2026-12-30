@@ -603,6 +603,14 @@ func (f *fieldSession) mintDeparture(v *fieldFrame) {
 	}
 	orchard.PartyGuide, shore.PartyGuide = guide, guide
 	supplies := f.mintStableNote(v, shore.Action)
+	if stop == "roads" && f.nightPostReady() {
+		line := f.reins.Mail.Owned
+		if f.Marks[postPaid] == 0 {
+			_, price := f.postPrice()
+			line = fmt.Sprintf(f.reins.Mail.Hint, price)
+		}
+		supplies += "\n" + line
+	}
 	if stop == "roads" && f.mintOrderOpen() && f.canTrackPan() {
 		d := &f.secondToll.mint
 		supplies += fmt.Sprintf("\nOptional weapon · Track %s · %dg + 1 %s.", d.TemperGuide.Name, d.Order.Price, f.material(d.Order.Item).Name)
@@ -728,6 +736,9 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 	if f.familyShop(site.ID) {
 		return f.provisionCard(site, f.familyLine(d.Stay.Shop), c, add)
 	}
+	if site.ID == mintReturn && f.postReview(site.ID) {
+		return f.postCard(site.ID, c, add)
+	}
 	board := f.canCompareRoads(site.ID)
 	if board && d.Board.page != "" && f.detourHost == site.ID {
 		return f.mintRoadCard(c, add)
@@ -765,6 +776,7 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 		add("ascend", d.Above)
 		if f.done(d.Jobs[4].Quest.ID) {
 			add("quay", d.Quay)
+			f.postOffer(add)
 			if route := f.disputeOutcome(); route != nil {
 				if tracking {
 					c.Clue += " " + route.Receipt
@@ -824,6 +836,10 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 }
 
 func (f *fieldSession) mintReply(site, verb string) {
+	if site == mintReturn && strings.HasPrefix(verb, "post:") {
+		f.postReply(site, verb)
+		return
+	}
 	f.detourHost = ""
 	d := &f.secondToll.mint
 	if site == mintPayWindow && strings.HasPrefix(verb, "pump:") {

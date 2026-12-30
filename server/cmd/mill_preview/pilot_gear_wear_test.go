@@ -64,7 +64,7 @@ func (log *gearWearLog) spendDetail() string {
 
 func (log *gearWearLog) charge(f *fieldSession, action string, cost int) {
 	switch {
-	case strings.HasPrefix(action, "mount:buy:"), strings.HasPrefix(action, "reply:toll:"+reinPrefix+"post:buy:"), strings.HasPrefix(action, "reply:toll:"+reinPrefix+"post:fit:"):
+	case strings.HasPrefix(action, "mount:buy:"), strings.HasPrefix(action, "reply:toll:") && strings.Contains(action, ":post:buy:"), strings.HasPrefix(action, "reply:toll:"+reinPrefix+"post:buy:"), strings.HasPrefix(action, "reply:toll:"+reinPrefix+"post:fit:"):
 		log.mounts += cost
 	case strings.HasPrefix(action, "reply:toll:") && strings.Contains(action, ":buy:supper:"):
 		log.bought += cost
