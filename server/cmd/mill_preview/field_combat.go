@@ -888,6 +888,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	}
 	f.broodDrop(e.ID, &p)
 	f.mintDrop(e, &p)
+	if strings.HasPrefix(e.ID, "undertow_") {
+		f.questItem("down:"+e.ID, 1)
+	}
 	f.lightshipDrop(e, &p)
 	if e.ID == eastSlinger && f.Marks[flashStage] > 0 {
 		f.releaseFlashHound()
@@ -1052,6 +1055,9 @@ func (f *fieldSession) combatSpec(e fieldEnemy) foeSpec {
 	f.soundSpec(e, &spec)
 	f.sowSpec(e.ID, &spec)
 	f.mintSpec(e.ID, &spec)
+	if e.ID == underBoss {
+		spec.Phases = f.underPhases()
+	}
 	f.lightshipSpec(e.ID, &spec)
 	f.kiteSpec(e.ID, &spec)
 	if e.ID == basinWeirjaw {
@@ -1190,7 +1196,7 @@ func (f *fieldSession) encounterDormant(id string) bool {
 	if id == nettleBell {
 		return !f.nettleLoose()
 	}
-	return f.mintDormant(id) || f.lightshipDormant(id) || f.kiteDormant(id) || f.sowDormant(id) || f.collarDormant(id) || f.reedDormant(id) || f.roostDormant(id) || f.wellDormant(id)
+	return f.undertowDormant(id) || f.mintDormant(id) || f.lightshipDormant(id) || f.kiteDormant(id) || f.sowDormant(id) || f.collarDormant(id) || f.reedDormant(id) || f.roostDormant(id) || f.wellDormant(id)
 }
 
 const musterRadius = 10
@@ -1596,6 +1602,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			f.resolveThiefLens(nil)
 		}
 		f.mintImpact(e, cast, exposed)
+		if e.ID == underBoss {
+			f.undertowImpact(cast, exposed)
+		}
 		f.sowImpact(e, cast, center, caught)
 		if e.ID == choirKeeper && f.rescueNote(e, cast, center, radius, caught) {
 			return
@@ -1862,6 +1871,9 @@ func (f *fieldSession) stopCast(e *foeState) string {
 	if e.Remaining > 0 {
 		stopped = e.Cast
 		f.tollInterrupt(e)
+		if e.ID == underBoss {
+			f.underBrake(e)
+		}
 		if f.rescuing(e) && stopped == f.secondToll.coal.Choir.Phases[e.CrewBeat].Name {
 			e.CrewPatient = 0
 			e.CrewBeat++

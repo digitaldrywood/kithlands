@@ -1115,7 +1115,7 @@ func (f *fieldSession) bondEntrance(q questDef) string {
 	at := f.anchor()
 	switch q.Event {
 	case "kill:boss":
-		if at.X > 150 && at.X <= 310 {
+		if f.beyondGateway(at) && at.X <= 310 {
 			return ""
 		}
 		if f.Marks["bells"] >= 2 {

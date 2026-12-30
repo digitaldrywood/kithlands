@@ -1847,7 +1847,8 @@ func receive(data: Dictionary) -> void:
 		data.get("contract_id", "") if data.get("contract_id", "") else data.story.id,
 		feedback.muted,
 		feedback.indoors,
-		data.get("sky", {})
+		data.get("sky", {}),
+		wilderness != null and wilderness._boundary.has_point(Vector2(hero.x, hero.z))
 	)
 	if world.has("almanac") and data.has("sky"):
 		almanac.refresh(data.sky, world.almanac)

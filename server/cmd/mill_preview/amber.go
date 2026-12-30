@@ -143,7 +143,7 @@ func (f *fieldSession) carvingLessons() []fieldOption {
 	var choices []fieldOption
 	at := f.anchor()
 	busy := f.inBattle()
-	canTrack := !busy && f.Marks["amber:opened"] > 0 && f.homelandID() == "" && (at.X < 150 || at.X > 310 && at.X < 400 && at.Z >= -34)
+	canTrack := !busy && f.Marks["amber:opened"] > 0 && f.homelandID() == "" && (!f.beyondGateway(at) || at.X > 310 && at.X < 400 && at.Z >= -34)
 	for _, wing := range f.court.Wings {
 		id := wing.Site.ID
 		note := f.court.Carvings[id]

@@ -263,10 +263,10 @@ func _road_crossing(road: String, z: float) -> void:
 
 
 func update(
-	pos: Vector3, id: String, _muted: bool, sheltered := false, report: Dictionary = {}
+	pos: Vector3, id: String, _muted: bool, sheltered := false, report: Dictionary = {}, on_frontier := false
 ) -> void:
-	var zone := "vault" if pos.x > 150 else id
-	if pos.x > 310:
+	var zone := "vault" if pos.x > 150 and not on_frontier else id
+	if pos.x > 310 and not on_frontier:
 		zone = "court"
 	var previous_weight := neighbor_weight
 	var previous_neighbor := neighbor

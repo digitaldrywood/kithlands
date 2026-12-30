@@ -709,7 +709,7 @@ func (f *fieldSession) patrolState(q questDef) ([2]int, [2]float64) {
 }
 
 func (f *fieldSession) patrolChoices(q questDef) []fieldOption {
-	if len(q.Patrols) != 2 || !f.questUnlocked(q) || f.hostStatus(q) != "active" || f.homelandID() != "" || f.anchor().X > 150 {
+	if len(q.Patrols) != 2 || !f.questUnlocked(q) || f.hostStatus(q) != "active" || f.homelandID() != "" || f.beyondGateway(f.anchor()) {
 		return nil
 	}
 	first, second := f.patrolCounts(q)
@@ -1378,7 +1378,7 @@ func (f *fieldSession) chestChoices(q questDef) (fieldSite, []fieldOption, *jour
 	for _, id := range q.Chests {
 		site := f.place(id)
 		inspect := f.Marks["inspect:"+id] > 0
-		if (x > 150) != (site.X > 150) || f.Refill[id] != 0 && !inspect {
+		if f.beyondGateway(f.anchor()) != f.beyondGateway(site.point) || f.Refill[id] != 0 && !inspect {
 			continue
 		}
 		if f.Marks["chest-route:"+id] > 0 {
@@ -1762,7 +1762,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 	hunts := make(map[string][]hunt)
 	soloOffers := make(map[string]int)
 	partyOffers := make(map[string]int)
-	inside := f.anchor().X > 150 && f.anchor().X < 400
+	inside := f.beyondGateway(f.anchor()) && f.anchor().X < 400
 	court := inside && f.anchor().X > 310
 	if court {
 		frame.Lights = f.lights()

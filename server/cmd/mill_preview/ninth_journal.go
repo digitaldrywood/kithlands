@@ -172,7 +172,7 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 		}
 	}
 	if !inside {
-		if f.soloID() != "" || f.Contract != nil || f.anchor().X > 150 {
+		if f.soloID() != "" || f.Contract != nil || f.beyondGateway(f.anchor()) {
 			next = fieldSite{}
 			q.Label = "Bring three heroes from the Vale"
 		} else if f.Progress.Size < 3 {

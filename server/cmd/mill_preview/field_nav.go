@@ -44,6 +44,10 @@ func (r fieldRect) inside(p point) bool {
 	return math.Abs(p.X-r.X) <= r.W/2 && math.Abs(p.Z-r.Z) <= r.D/2
 }
 
+func (f *fieldSession) beyondGateway(p point) bool {
+	return p.X > 150 && !f.wild.Wilderness.inside(p)
+}
+
 type navCell struct {
 	lo, hi point
 	edges  []portal

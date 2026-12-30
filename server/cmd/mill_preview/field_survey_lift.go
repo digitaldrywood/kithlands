@@ -110,7 +110,7 @@ func (f *fieldSession) checkSurveyLift() error {
 }
 
 func (f *fieldSession) inSurveyVault() bool {
-	return f.anchor().X > 150 && f.anchor().X < 285 && f.ExplicitOffers && f.Studies != nil && f.homelandID() == "" && f.Progress.Size > 0 && f.Initiate == ""
+	return f.beyondGateway(f.anchor()) && f.anchor().X < 285 && f.ExplicitOffers && f.Studies != nil && f.homelandID() == "" && f.Progress.Size > 0 && f.Initiate == ""
 }
 
 func (f *fieldSession) appendSurveyLift(book []questDef) []questDef {

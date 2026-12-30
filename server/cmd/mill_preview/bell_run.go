@@ -268,7 +268,7 @@ func (f *fieldSession) bellReward(w bellRoute) string {
 }
 
 func (f *fieldSession) bellCard() *councilCard {
-	if !f.bellReady() || f.anchor().X < 190 || f.anchor().X > 285 {
+	if !f.bellReady() || !f.beyondGateway(f.anchor()) || f.anchor().X < 190 || f.anchor().X > 285 {
 		return nil
 	}
 	p, r := &f.reprise, f.Replay
@@ -578,9 +578,9 @@ func (f *fieldSession) bellTask() journalEntry {
 		} else {
 			dest = f.place("vault_return")
 		}
-	case a.X < 190 || a.X > 310 || a.Z < -75:
+	case !f.beyondGateway(a) || a.X < 190 || a.X > 310 || a.Z < -75:
 		dest = f.place("gateway")
-		if f.homelandID() != "" || a.X > 150 {
+		if f.homelandID() != "" || f.beyondGateway(a) {
 			q.Label = "Available in the Vale"
 			return q
 		}
@@ -604,7 +604,7 @@ func (f *fieldSession) bellFrame(v *fieldFrame) {
 }
 
 func (f *fieldSession) inBellRun() bool {
-	return f.Replay != nil && f.anchor().X >= 190 && f.anchor().X < 310 && !f.inLock()
+	return f.Replay != nil && f.beyondGateway(f.anchor()) && f.anchor().X >= 190 && f.anchor().X < 310 && !f.inLock()
 }
 
 // An interaction stops up to 1.9m from a bell or chest. The guard can

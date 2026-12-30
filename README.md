@@ -38,6 +38,10 @@ At level 9, you can [pull the medicine sled](docs/proofs/expedition-sled-M7k61QH
 
 At level 13, finish The Other Landing and ask Maud about **Two coats on a peg**. Start at the landing the night boat missed. Bring a flax bandage or two trail rations. A cook can stretch one ration between the porters. At the [night winch](docs/proofs/expedition-skiff-lisdKwds/skiff.webp), put the recovered skiff on the second crossing or ask Dory to bring a fresh bandage to her locker each dawn. You keep your original crossing and daily share either way.
 
+## Search the Saltglass pumpworks
+
+At level 13, ask Ren at the Shares about Eleven buttons. Take a spare ration and a bandage east to the [intake gauge](docs/proofs/expedition-undertow-thT1509k/undertow.webp). Pick which gallery to clear first. At the bell, interrupt Harran, dodge clear or block his entire hit to turn the pump brake against him. Bring his payroll back to Ren to open a clinic or a kitchen.
+
 ## Take the western route through Saltglass
 
 Follow the night ferry and help Maud recover the skiff. Ask Dory for The third oar, then [give Ned his orders](docs/proofs/expedition-west-nXhIgVeM/west.webp). Leave him at the bench for daily relief or send him to Otta to open the daylight fight. This route can reach the Mint without taking Ren’s four jobs.

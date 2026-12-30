@@ -19,6 +19,7 @@ const (
 )
 
 type saltWorks struct {
+	undertow                            pumpworks
 	Haul                                wetHaul
 	Parcel                              pilotParcel
 	thrush                              thrushFlight
@@ -76,6 +77,9 @@ func (f *fieldSession) initSaltWorks(dir string) error {
 		}
 		prev = id
 	}
+	if err := f.initUndertow(dir); err != nil {
+		return err
+	}
 	if err := f.initThrush(dir); err != nil {
 		return err
 	}
@@ -87,6 +91,9 @@ func (f *fieldSession) checkSaltWorks() error {
 		return err
 	}
 	if err := f.checkParcel(); err != nil {
+		return err
+	}
+	if err := f.checkUndertow(); err != nil {
 		return err
 	}
 	if err := f.checkThrush(); err != nil {
@@ -177,7 +184,7 @@ func (f *fieldSession) worksBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return f.parcelBook(f.appendThrush(book))
+	return f.undertowBook(f.parcelBook(f.appendThrush(book)))
 }
 
 func (f *fieldSession) worksStep(site string) (*worksJob, int) {
@@ -197,6 +204,9 @@ func (f *fieldSession) worksStep(site string) (*worksJob, int) {
 
 func (f *fieldSession) worksCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.works
+	if strings.HasPrefix(site.ID, underPrefix) {
+		return f.undertowCard(site, c, add)
+	}
 	if site.ID == worksCistern && f.canHaul() {
 		c.Quest, c.Question, c.Clue = d.Jobs[1].Quest.Name, d.Haul.Question, d.Haul.Warning
 		if f.Marks[thrushQuiet] > 0 {
@@ -271,6 +281,10 @@ func (f *fieldSession) worksCard(site fieldSite, c *councilCard, add func(string
 func (f *fieldSession) worksReply(site, verb string) {
 	d := &f.secondToll.works
 	f.detourHost = ""
+	if strings.HasPrefix(site, underPrefix) {
+		f.undertowReply(site, verb)
+		return
+	}
 	if site == worksCistern && (verb == "walk" || verb == "haul") {
 		if f.near(f.place(site)) && f.canHaul() {
 			if verb == "haul" {

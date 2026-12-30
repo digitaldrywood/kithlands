@@ -185,7 +185,7 @@ func (f *fieldSession) initSecondToll(dir string) error {
 }
 
 func (f *fieldSession) tollAvailable() bool {
-	return f.ExplicitOffers && f.Studies != nil && f.Initiate == "" && f.homelandID() == "" && f.Progress.Size > 0 && f.anchor().X < 150
+	return f.ExplicitOffers && f.Studies != nil && f.Initiate == "" && f.homelandID() == "" && f.Progress.Size > 0 && !f.beyondGateway(f.anchor())
 }
 
 func (f *fieldSession) tollCurrent() (*shiftQuest, int) {
@@ -231,6 +231,9 @@ func (f *fieldSession) prepareTollLookout() {
 	f.prepareTernWatch()
 	for i := range f.Foes {
 		e := &f.Foes[i]
+		if f.undertowDormant(e.ID) {
+			e.HP, e.Chasing, e.Returning = 0, false, false
+		}
 		if e.ID != "toll_lookout" {
 			continue
 		}
@@ -243,7 +246,6 @@ func (f *fieldSession) prepareTollLookout() {
 			e.Returning = false
 			e.Status = ""
 		}
-		return
 	}
 }
 

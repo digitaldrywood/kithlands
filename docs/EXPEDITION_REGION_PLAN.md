@@ -243,6 +243,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.57 salt_relay | Level 13 after .56 | Carry a spare oar to the brazier. Lash it with old wick or fight the Beacon moth for a line. [Assign Ned](proofs/expedition-west-nXhIgVeM/west.webp) to the bench or the daylight watch. | 190 XP, 18 gold and daily relief or a second line at Otta’s box |
 | Z03.58 salt_port_hand | Level 14 after .48 | Read the wake, face the Bow Tax and recover a sounding bell. [Lend it to the fleet or melt it down](proofs/expedition-avice-qxqCXdOz/avice.webp). Hire a smith or work the band yourself. | 180 XP, 0 gold, a fitted second ring and either galley service or a cheaper finish |
 | Z03.59 court_escort | Level 12 after the class lesson and first Dry Court job | Clear Teal’s two lanes. Lead the party and perform the counters Jessa asks of your class. | 0 XP, 0 gold and larger food and water packets while that hero leads |
+| Z03.60 salt_undertow | Level 13 from Ren at the Shares | Search the two galleries for eleven workers. Spend a ration to keep the gull away, counter Harran at the bell and recover the payroll. | 99 XP, 26 gold and a working clinic or kitchen |
 
 ### Coal Orchard · Tip Yard and the leat
 
