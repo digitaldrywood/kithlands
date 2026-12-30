@@ -222,6 +222,11 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 					return cue, travel, false, false
 				}
 			}
+			if f.coolingLine(e.ID) {
+				h := &f.secondToll.coal.Spill.HeaderTank
+				e.PriorityWarning = true
+				return fmt.Sprintf(h.Warning, h.Mana), travel, inside == 0, false
+			}
 			if shelterBit(e.ID) != 0 {
 				e.PriorityWarning = true
 				d := &f.secondToll.coal.Choir.Shelter

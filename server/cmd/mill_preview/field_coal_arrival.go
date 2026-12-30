@@ -733,6 +733,12 @@ func (f *fieldSession) coalReply(site, verb string) {
 		if !f.adjustPump(k == 1) {
 			return
 		}
+	case n == 1 && q.ID == "coal_prime" && len(f.rules.Levels) >= 20:
+		if site != s.Site || !f.near(f.place(site)) || f.inBattle() || verb != fmt.Sprintf("1:%d", k) || f.Marks[coalHeader] != 0 {
+			return
+		}
+		f.Marks[coalHeader] = k + 1
+		q.ReturnNote = d.Spill.HeaderTank.Ready[k]
 	case n == 0 && q.ID == "coal_lining":
 		f.Marks[coalTool] = k + 1
 	case n == 0 && q.ID == "coal_water":

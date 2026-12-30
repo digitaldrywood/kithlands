@@ -5,9 +5,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 const (
+	coalHeader = "coal:header"
 	coalLevel  = "coal:level"
 	coalTool   = "coal:tool"
 	coalWater  = "coal:water"
@@ -17,10 +19,54 @@ const (
 	coalAssay  = "coal:assay"
 )
 
+type coolingTank struct {
+	Mana                               int
+	Task, Line, Warning, Spent, Broken string
+	Choices, Ready                     []string
+}
+
+func (h coolingTank) valid() bool {
+	if h.Mana <= 0 || h.Mana > fieldMaxMana || h.Task == "" || h.Broken == "" || len(h.Choices) != 2 || len(h.Ready) != 2 {
+		return false
+	}
+	for _, line := range []string{h.Line, h.Warning, h.Spent} {
+		if strings.Count(line, "%d") != 1 {
+			return false
+		}
+	}
+	for i, choice := range h.Choices {
+		if choice == "" || h.Ready[i] == "" {
+			return false
+		}
+	}
+	return true
+}
+
+func (f *fieldSession) coolingLine(id string) bool {
+	return id == leatMatron && f.Marks[coalHeader] == 1 || id == yardClinker && f.Marks[coalHeader] == 2
+}
+
+func (f *fieldSession) dischargeTank(clear bool) {
+	h := &f.secondToll.coal.Spill.HeaderTank
+	f.Marks[coalHeader] = 3
+	f.dirty = true
+	if !clear {
+		f.Progress.Message = h.Broken
+		return
+	}
+	for i := range f.Progress.Size {
+		if f.Progress.HP[i] > 0 {
+			f.Mana[i] = min(fieldMaxMana, f.Mana[i]+float64(h.Mana))
+		}
+	}
+	f.Progress.Message = fmt.Sprintf(h.Spent, h.Mana)
+}
+
 type coalSpill struct {
-	Rescue leatRescue
-	Runner kitchenRunner
-	Assay  struct {
+	HeaderTank coolingTank
+	Rescue     leatRescue
+	Runner     kitchenRunner
+	Assay      struct {
 		forgeStock
 		Trade, Learn, Retry, Sold, Weigh string
 		Orders, Pans                     []string
@@ -47,7 +93,7 @@ func (f *fieldSession) initCoalSpill(dir string) error {
 	if err = json.Unmarshal(b, r); err != nil {
 		return err
 	}
-	if r.Next == "" || r.Skill == "" || r.Short == "" || r.Stash == "" || len(r.Jobs) != 5 || len(r.Wind) != 2 || len(r.Posted) != 2 || len(r.Wares) != 2 || r.Target < 1 || r.Bleed < 1 || r.Raise < 1 || r.Target+r.Bleed != r.Maximum || r.Maximum%r.Raise != 0 || r.Meter == "" || r.High == "" || r.Low == "" || r.Offer == "" || r.Leave == "" || r.Empty == "" || r.Poor == "" {
+	if !r.HeaderTank.valid() || r.Next == "" || r.Skill == "" || r.Short == "" || r.Stash == "" || len(r.Jobs) != 5 || len(r.Wind) != 2 || len(r.Posted) != 2 || len(r.Wares) != 2 || r.Target < 1 || r.Bleed < 1 || r.Raise < 1 || r.Target+r.Bleed != r.Maximum || r.Maximum%r.Raise != 0 || r.Meter == "" || r.High == "" || r.Low == "" || r.Offer == "" || r.Leave == "" || r.Empty == "" || r.Poor == "" {
 		return fmt.Errorf("invalid beam engine")
 	}
 	for i, id := range []string{"coal_short", "coal_prime", "coal_lining", "coal_backburn", "coal_water"} {
@@ -101,6 +147,9 @@ func (f *fieldSession) spillStep(j coalJob, n int) riverStep {
 	case "coal_prime":
 		if n == 0 {
 			s.Task = fmt.Sprintf(r.Meter, f.Marks[coalLevel], r.Maximum, r.Target) + " · " + s.Task
+		} else if len(f.rules.Levels) >= 20 {
+			h := r.HeaderTank
+			s.Task, s.Line, s.Choices = h.Task, fmt.Sprintf(h.Line, h.Mana), h.Choices
 		}
 	case "coal_lining":
 		if n == 1 && f.Marks[coalTool] == 2 {

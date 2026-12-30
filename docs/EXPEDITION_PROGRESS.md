@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Nol’s cooling lines · #354
+
+[The Piston lock in Chrome](proofs/expedition-pump-AiGQbNSe/pump.webp) offered both lines and confirmed the cage choice. TestPumpLines checked persistence and interrupts. TestPumpDodge checked a healer left inside, a full dodge and the mana limit. Both solo and trio journeys from the Mint finished with either line. In the trio comparison the healer’s mana after the crab fight was 36.5 on the terrace route and 59.6 with the cage spray. The lowest health across the road stayed the same. These are automated comparisons.
+
 ## December 30 · The return to Customs Steps · #354
 
 Tamsin remembers whose evidence went to court. TestEarnedWarrantReturn passed on three earned returns with reloads. The first browser pass exposed a hidden reply while The soaked mail was available. The [second pass](proofs/expedition-crossroads-McnKIqSF/tamsin.webp) opened her answer above that offer by mouse without taking the quest. All eleven integrated checks passed.

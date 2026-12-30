@@ -1657,6 +1657,10 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 					}
 				}
 				if defeated {
+					if opening && f.coolingLine(e.ID) {
+						f.Marks[coalHeader] = 3
+						f.dirty = true
+					}
 					if usedParcel {
 						f.questItem(parcelSpent, 1)
 					}
@@ -1787,6 +1791,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				return
 			}
 		}
+		if opening && f.coolingLine(e.ID) && (caught != 0 || dodged == 0) {
+			f.dischargeTank(false)
+		}
 		if opening && e.ID == yardKiteID && p.FollowUp != nil {
 			if j := f.kilnLimeTarget(e); j >= 0 {
 				s := p.FollowUp
@@ -1837,6 +1844,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 			if e.ID == yardClinker {
 				f.dropBallast(e, p.FollowUp, center, radius, true)
+			}
+			if f.coolingLine(e.ID) {
+				f.dischargeTank(true)
 			}
 			if e.ID == westMastiff || closeSling {
 				f.catchCraneLine(e)
@@ -2083,6 +2093,13 @@ func (f *fieldSession) stopCast(e *foeState) string {
 		}
 		if e.ID == mintSeizer {
 			f.rakeStopped(e)
+		}
+		if f.coolingLine(e.ID) {
+			if i, live := f.liveFoe(e.ID); live == e {
+				if op := f.currentPatrol(i).Opener; op != nil && stopped == op.Name {
+					f.dischargeTank(true)
+				}
+			}
 		}
 		f.tollInterrupt(e)
 		if e.ID == oarHauler {

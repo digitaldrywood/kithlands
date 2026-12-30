@@ -73,6 +73,16 @@
   "receipt":"%s ×1 · Paid %dg. Forge at Nol’s tool rack south of the brass scales.",
   "sold":"That was the last silver in the sweepings. The forge is by Nol’s tool rack to the south."
  },
+ "headerTank":{
+  "mana":25,
+  "task":"Seat the pin south of Nol. Choose which crew gets the cooling spray.",
+  "line":"Nol’s daughter scratched two arrows into the brass. One points to the Hearth Eater, one to the cage crab. On the first blast, interrupt or get everyone clear to recover %d mana each. A hit cracks the pipe.",
+  "choices":["Open the terrace line · Hearth Eater","Save the spray for the Balance Cage"],
+  "ready":["The terrace line is full. Tell Nol.","The cage line is full. Tell Nol."],
+  "warning":"Dodge or interrupt for +%d mana each",
+  "spent":"Cooling spray · up to %d mana each",
+  "broken":"The pipe burst. The cooling water is gone."
+ },
  "target":5,"raise":2,"bleed":3,"maximum":8,
  "meter":"Water %d / %d · target %d","high":"The safety plug flies out at nine. The drum drains to zero.",
  "low":"The bleed cup needs three marks of water. Fill the drum first.",

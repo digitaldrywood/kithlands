@@ -156,6 +156,8 @@ During A nest of glass, watch for the [Coil robber’s Parting shot](docs/proofs
 
 After collecting your Mint wages, take two spare rations and one water to the Court larder. Packing supper costs 24 gold, or you can do it yourself with Cooking 25. Look for [Drovers’ supper in Bags](docs/proofs/expedition-supper-SezAw5eG/supper.webp) on the Islands or in Coal Orchard. Between fights, when someone falls to 65% health or mana, serve it to restore up to 20% of both to the whole party while traveling.
 
+In Five on the glass, get the pump to five marks and [choose where the water goes](docs/proofs/expedition-pump-AiGQbNSe/pump.webp). The terrace line protects the Hearth Eater fight. The other line saves the spray for the Clinker crab at the cage. Interrupt the first blast or get everyone outside its ring to restore up to 25 mana per living hero. A hit breaks the pipe.
+
 ## Cook for the Balance Cage crew
 
 After First water, ask Neve at the Orchard Weigh House about [The last slice](docs/proofs/expedition-crust-Rqmtxwdt/crust.webp). Search the nursery grate for windfalls. At her griddle, make trail rations to reach Cooking 25. Bake the pie with one ration, an apple and sage. Feed the cage crew to catch the first falling weight, or feed the chain hands and dodge the throw to crack the crab’s shell.

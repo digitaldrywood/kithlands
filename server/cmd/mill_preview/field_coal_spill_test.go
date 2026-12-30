@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -40,6 +41,10 @@ func pilotSpill(p *pilgrimage, tool, water int) {
 					}
 				}
 				choice = 1
+			case q.ID == "coal_prime" && n == 1 && len(c.f.rules.Levels) >= 20:
+				if os.Getenv("KITHLANDS_PUMP") == "cage" {
+					choice = 1
+				}
 			case q.ID == "coal_lining" && n == 0:
 				choice = tool - 1
 			case q.ID == "coal_backburn" && n == 0 && !p.continuous:
@@ -50,7 +55,15 @@ func pilotSpill(p *pilgrimage, tool, water int) {
 			case q.ID == "coal_water" && n == 0:
 				choice = water - 1
 			}
-			pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, choice))
+			c.visit(s.Site)
+			if q.ID == "coal_prime" && n == 1 && len(c.f.rules.Levels) >= 20 {
+				if path := os.Getenv("KITHLANDS_PUMP_SAVE"); path != "" {
+					if err := c.f.save(filepath.Join(path, fmt.Sprintf("pump%d.json", c.f.Progress.Size))); err != nil {
+						c.t.Fatal(err)
+					}
+				}
+			}
+			replyPier(c, s.Site, fmt.Sprintf(":%d:%d", n, choice))
 			if c.f.progress(q) != n+1 || c.wipes != wipes {
 				c.fail("lost " + q.ID)
 			}
@@ -189,5 +202,110 @@ func TestLeatPumpAndStall(t *testing.T) {
 	f.reply(bundle)
 	if f.count(b.Item) != base+b.Count || f.Gold != b.Price {
 		t.Fatal("missing purchase or stale kitchen order")
+	}
+}
+
+func TestPumpLines(t *testing.T) {
+	dir := trialBandDir(t)
+	g := testGame(t)
+	for slot, id := range []string{leatMatron, yardClinker} {
+		t.Run(id, func(t *testing.T) {
+			f, err := g.newField(dir, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.openSchool()
+			f.awardXP(5230 - f.Progress.XP)
+			f.rest(&f.Progress)
+			for _, done := range []string{diveFinal, "coal_wind", "coal_flue", "coal_brake", "coal_short"} {
+				f.questItem("done:"+done, 1)
+			}
+			j := f.secondToll.coal.Jobs[4]
+			f.questItem("accepted:"+j.Quest.ID, 1)
+			f.warp(f.place(j.Steps[0].Site).point)
+			use(t, f, j.Steps[0].Site)
+			for _, k := range []int{0, 0, 0, 0, 1} {
+				f.reply(fmt.Sprintf("reply:toll:%s:0:%d", j.Steps[0].Site, k))
+			}
+			lock := j.Steps[1].Site
+			f.warp(f.place(lock).point)
+			use(t, f, lock)
+			f.reply(fmt.Sprintf("reply:toll:%s:1:%d", lock, slot))
+			if !f.coolingLine(id) || f.progress(j.Quest) != 2 {
+				t.Fatal("wrong line", f.Progress.Message)
+			}
+			f.coalReply(lock, fmt.Sprintf("1:%d", 1-slot))
+			path := filepath.Join(t.TempDir(), "pin.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			f, err = g.newField(dir, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if id == leatMatron {
+				f.leatAdvance(leatNest, leatBit(id))
+			}
+			i, e := f.liveFoe(id)
+			if e == nil || !f.coolingLine(id) || f.coolingLine([]string{yardClinker, leatMatron}[slot]) {
+				t.Fatal("lost line")
+			}
+			op := f.currentPatrol(i).Opener
+			f.Mana[0] = 12
+			f.markCast(e, op.Name, op.Windup, op.Radius, f.anchor())
+			h := f.secondToll.coal.Spill.HeaderTank
+			if hint, _, _, _ := f.openingWarning(i, e, 1); hint != fmt.Sprintf(h.Warning, h.Mana) {
+				t.Fatal("no spray warning", hint)
+			}
+			f.stopCast(e)
+			f.markCast(e, op.Name, op.Windup, op.Radius, f.anchor())
+			f.stopCast(e)
+			if f.Mana[0] != 12+float64(h.Mana) || f.coolingLine(id) {
+				t.Fatal("spray must fire once", f.Mana)
+			}
+		})
+	}
+}
+
+func TestPumpDodge(t *testing.T) {
+	dir := trialBandDir(t)
+	g := testGame(t)
+	for _, clear := range []bool{false, true} {
+		f, err := g.newField(dir, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.unlock("rook")
+		f.unlock("mira")
+		f.awardXP(f.rules.Levels[16] - f.Progress.XP)
+		f.rest(&f.Progress)
+		f.questItem(coalHeader, 2)
+		i, e := f.liveFoe(yardClinker)
+		if e == nil {
+			t.Fatal("no cage crab")
+		}
+		f.warpInFormation(e.point)
+		e.Chasing = true
+		op := f.currentPatrol(i).Opener
+		h := f.secondToll.coal.Spill.HeaderTank
+		for j := range f.Progress.Size {
+			f.Members[j] = e.point
+		}
+		f.markCast(e, op.Name, op.Windup, op.Radius, e.point)
+		for j := range f.Progress.Size {
+			if clear || j != healer {
+				f.Members[j].X += op.Radius + 1
+			}
+			f.Mana[j] = 15
+		}
+		f.Mana[tank] = 99
+		f.advanceFoe(i, op.Windup)
+		want := 15.
+		if clear {
+			want += float64(h.Mana)
+		}
+		if f.coolingLine(e.ID) || f.Mana[healer] != want || f.Mana[striker] != want || f.Mana[tank] != min(fieldMaxMana, 99+want-15) {
+			t.Fatalf("clear=%t mana=%v remaining=%.1f message=%s", clear, f.Mana, e.Remaining, f.Progress.Message)
+		}
 	}
 }
