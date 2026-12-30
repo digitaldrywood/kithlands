@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · The price on his coat · #346
+
+After the berth, bait the hound or fight a pair before confronting Gant. Earned solo runs bottomed at 63% with bait and 51% on the linked pull. The unattended solo wiped. Fitting checks covered both choices for 38 combinations. Inspected the pitch bucket, linked pull and turn-in in Chrome. The hunt is optional and grants no quest XP.
+
 ## December 29 · Eleven buttons · #346
 
 Ren sends a level 13 crew through both pumpworks galleries to face Harran. A clinic or kitchen survives the return. Four automated runs from earned saves passed. Solo took 281.8 seconds with 37% minimum health. Three crew routes took 211.7–218.3 seconds with 28% minimum. A ration prevented a seventh enemy on the matched clinic run. The staged control lost two members. Checked all ten stations headlessly and reviewed the intake, turbine and bunk in Chrome. Seventeen focused tests, data validation, simulation and Mac and browser reload passed. Optional content adds no time to the measured required path.

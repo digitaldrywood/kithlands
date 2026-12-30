@@ -1,0 +1,43 @@
+{
+  "saltbounty":"wild","areas":[],"blocks":[],"sites":[],
+  "patrols":[
+    {"id":"bounty_lurcher","kind":"wolf","name":"Pitch hound","livery":"846357","x":-54,"z":718,"to_x":-54,"to_z":718,"level":11,"group":"writ","assistRange":11,"independentPace":true,"pacePhase":1.2,
+      "opener":{"name":"Hock bite","warning":"Sidestep the leap. Stand apart to spare the crew.","reach":8,"windup":2.25,"radius":2.6,"impact":5,"crowdPower":5,"travel":0.55,"landing":1.4,"recovery":1.5}},
+    {"id":"bounty_driver","kind":"goblin","name":"The hooded beater","livery":"bb823c","x":-56,"z":716,"to_x":-56,"to_z":716,"level":11,"group":"writ","assistRange":11,"independentPace":true,"pacePhase":2.7,
+      "opener":{"name":"Split bolt","cue":"bolt","warning":"Interrupt or close within 2 m to stop a second shot.","windup":2.8,"radius":2.9,"impact":6,"reach":12,"recovery":1.4,"volleyBeyond":2},
+      "followUp":{"name":"Forked shaft","cue":"scatter","warning":"Farthest ally marked. Scatter and leave the ring.","windup":2.55,"radius":3.3,"impact":8,"crowdPower":6}},
+    {"id":"bounty_gant","kind":"goblin","name":"Gant, bailiff of the quay","livery":"84558d","x":-74,"z":718,"to_x":-74,"to_z":718,"level":12,"independentPace":true,"pacePhase":4.1,
+      "trap":{"counterOnBrace":true,"braceBelow":65,"bracePercent":55,
+        "opener":{"name":"Writ of seizure","warning":"Step clear. Save your interrupt for the manacles.","windup":2.4,"radius":3.2,"impact":8},
+        "followUp":{"name":"Iron manacles","warning":"Interrupt the cuffs or move away to avoid a wound.","windup":2.45,"radius":3.6,"impact":11,"crowdPower":5,"woundOnHit":true}}}
+  ],
+  "bounty":{
+    "quest":{"id":"salt_bounty","level":11,"npc":"salt_netkeeper","after":"salt_berth","name":"The price on his coat","icon":"armor","quality":2,"xp":0,"gold":0,
+      "description":"Maud • The lad’s safe until Gant brings his hound up here. See this coat? I stitched his name inside when he got his first boat. Take it to the pitch bucket. Draw the pack away, then bring me Gant’s warrant.",
+      "objective":"Set a trail at the pitch bucket west of Maud.",
+      "benefit":"Optional hunt · Lv 11 pair, then Lv 12 Gant. Bring a spare ration to split the pair. Choose fitted shoulder guards.",
+      "returnNote":"Take the warrant east to Maud.",
+      "readyLine":"Three silver pennies for a boy who can steer a ferry by ear. You’d pay more for a dog.",
+      "coda":"Maud lays the warrant on her stove. A moment later she turns it over with the tongs to be sure his name burns too.",
+      "keepsake":{"name":"Towline mantle","icon":"armor","affixes":["Oak","Fox"]}},
+    "slot":"shoulders","food":"ration",
+    "plan":"The hound follows the lad’s coat. The beater follows her.",
+    "terms":"A ration draws the hound out alone. Or face both and keep your food. Run east past the bucket to escape. Gant waits by the cradle.",
+    "bait":"Use 1 trail ration · separate the pair",
+    "pack":"Drag the coat · fight both",
+    "wait":"Leave for now",
+    "short":"No spare ration. The Court larder southeast of Maud sells them. Or fight the pair together and flee east if needed.",
+    "rest":"Soak the coat · clear the road for now",
+    "resume":"Pick up the trail again",
+    "shelter":"The scent washes out. The west walk is safe. Return to the bucket when you’re ready.",
+    "off":"Resume at the pitch bucket west of Maud.",
+    "watch":"Follow the pitch west to the cradle. Come back here to hide the scent if you need to leave.",
+    "alone":"Hound first. Leave room to dodge. Rest before you approach the beater.",
+    "pair":"Beater and hound to the west. Close on the beater to stop his second bolt.",
+    "hound":"Finish the pitch hound on the towline.",
+    "shot":"Beater to the west · interrupt or close in.",
+    "final":"Gant at the cradle · save a counter for Iron manacles.",
+    "master":"Gant is waiting by the ferry cradle to the west. Eat before you go. Dodge the writ and interrupt his manacles.",
+    "taken":"Gant’s warrant secured. Bring it back to Maud."
+  }
+}

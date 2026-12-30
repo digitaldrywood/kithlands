@@ -12,6 +12,7 @@ import (
 const housePrefix = "toll_pier_house_"
 
 type saltHouse struct {
+	bounty     saltBounty
 	stores     saltStores
 	SecondWick struct {
 		Seconds, Percent                                                    int
@@ -62,10 +63,16 @@ func (f *fieldSession) initSaltHouse(dir string) error {
 	if err := f.mergeRealms(realmLayer{"salthouse", b}); err != nil {
 		return err
 	}
-	return f.initSaltStores(dir)
+	if err := f.initSaltStores(dir); err != nil {
+		return err
+	}
+	return f.initSaltBounty(dir)
 }
 
 func (f *fieldSession) checkSaltHouse() error {
+	if err := f.checkSaltBounty(); err != nil {
+		return err
+	}
 	if err := f.checkSaltStores(); err != nil {
 		return err
 	}
@@ -196,7 +203,7 @@ func (f *fieldSession) houseBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return f.storeBook(book)
+	return f.bountyBook(f.storeBook(book))
 }
 
 func (f *fieldSession) houseJob(site string) (*riverJob, int, riverStep) {
@@ -267,6 +274,10 @@ func (f *fieldSession) houseCard(site fieldSite, c *councilCard, add func(string
 
 func (f *fieldSession) houseOffers(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.house
+	if site.ID == bountyBucket && f.bountyAtBucket() {
+		f.bountyCard(c, add)
+		return c
+	}
 	if f.skiffCard(site, c, add) || f.storeCard(site, c, add) {
 		return c
 	}
@@ -307,6 +318,10 @@ func (f *fieldSession) houseOffers(site fieldSite, c *councilCard, add func(stri
 }
 
 func (f *fieldSession) houseReply(site, verb string) {
+	if strings.HasPrefix(verb, "writ:") {
+		f.bountyReply(site, verb)
+		return
+	}
 	if strings.HasPrefix(verb, "relay:") {
 		f.relayReply(site, verb)
 		return

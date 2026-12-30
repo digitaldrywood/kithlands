@@ -38,6 +38,8 @@ At level 9, you can [pull the medicine sled](docs/proofs/expedition-sled-M7k61QH
 
 At level 13, finish The Other Landing and ask Maud about **Two coats on a peg**. Start at the landing the night boat missed. Bring a flax bandage or two trail rations. A cook can stretch one ration between the porters. At the [night winch](docs/proofs/expedition-skiff-lisdKwds/skiff.webp), put the recovered skiff on the second crossing or ask Dory to bring a fresh bandage to her locker each dawn. You keep your original crossing and daily share either way.
 
+At level 11, ask Maud about The price on his coat after securing the berth. A spare trail ration lets you [separate the hound from the beater](docs/proofs/expedition-bounty-hgjTtyAm/bounty.webp). Bring back Gant’s warrant and choose a finish for your shoulder guards.
+
 ## Search the Saltglass pumpworks
 
 At level 13, ask Ren at the Shares about Eleven buttons. Take a spare ration and a bandage east to the [intake gauge](docs/proofs/expedition-undertow-thT1509k/undertow.webp). Pick which gallery to clear first. At the bell, interrupt Harran, dodge clear or block his entire hit to turn the pump brake against him. Bring his payroll back to Ren to open a clinic or a kitchen.

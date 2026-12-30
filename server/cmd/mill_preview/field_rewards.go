@@ -91,6 +91,7 @@ func (f *fieldSession) checkQuestRewards() error {
 	expected[saltBell] = true
 	expected[appealQuest] = true
 	expected[houseRoute] = true
+	expected[bountyQuest] = true
 	expected[f.secondToll.sound.Jobs[3].Quest.ID] = true
 	expected[f.secondToll.sound.Press.Quest.ID] = true
 	expected[portQuest] = true

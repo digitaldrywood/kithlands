@@ -229,6 +229,7 @@ func (f *fieldSession) prepareTollLookout() {
 	f.prepareSow()
 	f.prepareSurveyKeeper()
 	f.prepareTernWatch()
+	f.prepareBounty()
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if f.undertowDormant(e.ID) {

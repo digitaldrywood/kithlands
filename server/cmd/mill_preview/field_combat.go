@@ -870,6 +870,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	f.reedDrop(e.ID, &p)
 	f.roostDrop(e.ID, &p)
 	f.wellDrop(e.ID)
+	if bountyPatrol(e.ID) {
+		trailNotice = f.bountyDrop(e.ID)
+	}
 	if ternGuard(e.ID) {
 		f.questItem("cleared:"+e.ID, 1)
 	}
@@ -1210,7 +1213,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		e.HP, e.Chasing = 0, false
 		return
 	}
-	if e.HP == 0 && ternGuard(e.ID) || f.encounterDormant(e.ID) {
+	if e.HP == 0 && (ternGuard(e.ID) || bountyPatrol(e.ID)) || f.encounterDormant(e.ID) {
 		return
 	}
 	if e.HP == 0 && strings.HasPrefix(e.ID, "load_") {
