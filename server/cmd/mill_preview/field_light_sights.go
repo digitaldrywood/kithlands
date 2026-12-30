@@ -106,6 +106,7 @@ func (f *fieldSession) breakGlassShield(e *foeState, p patrol) bool {
 	e.Stun = p.Opener.Recovery
 	e.Status = "Stunned"
 	f.Progress.Message = f.secondToll.shoals.Lightship.Sights.Shield.Broken
+	f.catchCraneLine(e)
 	return true
 }
 
@@ -136,6 +137,12 @@ func (f *fieldSession) sightStep() riverStep {
 	guards := f.Marks[lightGuards]
 	if guards == 3 {
 		task = d.First
+		if plan := f.cranePlan(); plan != "" {
+			task = plan
+			if f.craneHands() == 2 {
+				side = 1
+			}
+		}
 	} else if guards == pending {
 		task = d.Glare[side]
 	}

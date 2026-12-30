@@ -900,6 +900,12 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 				}
 			case 15:
 				q.Coda = f.secondToll.mint.News.Lead
+				if note := f.craneHome(); note != "" {
+					q.ReadyLine += " " + note
+					if f.Marks[craneLine] != 0 && f.Marks[craneServed] == 0 {
+						q.Coda = d.Crane.Relay.Landing + " " + q.Coda
+					}
+				}
 				if d.Flag.Quest.Goal > 0 && !f.done(flagQuest) {
 					q.Coda += " " + d.Flag.Lead
 				}
@@ -1211,6 +1217,14 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		if site.ID == lightFerry && f.Marks[shoalWatch] != 0 {
 			f.quayCard(c, add)
 		}
+		if site.ID == lightFerry && f.done("shoal_light") {
+			if note := f.craneHome(); note != "" {
+				c.Clue += "\n" + note
+			}
+			if f.craneLanding() {
+				f.craneMenu(d.Lightship.fishing, c, add)
+			}
+		}
 		f.ferryOrderCard(site.ID, c, add)
 	}
 	return c
@@ -1311,6 +1325,13 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		f.bindYew(site, verb)
 		return
 	}
+	if site == lightFerry && verb == "crane" {
+		if f.craneLanding() && f.near(f.place(site)) && !f.inBattle() && !f.departed() {
+			d := f.secondToll.shoals.Lightship.fishing
+			f.collectCrewShare(d)
+		}
+		return
+	}
 	if site == lightFerry && strings.HasPrefix(verb, "watch:") {
 		f.quayReply(verb)
 		return
@@ -1319,6 +1340,15 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		if dest, _ := f.shoalCrossing(site); dest != "" {
 			f.warpInFormation(f.place(dest).point)
 			f.Progress.Message = f.place(dest).Name
+			if (dest == shoalReturn || dest == shoalFerry) && !f.done(shoalPass) && f.Marks["accepted:"+shoalPass] > 0 {
+				q := f.secondToll.shoals.Jobs[0].Quest
+				n := f.progress(q)
+				if dest == shoalReturn && n < q.Goal {
+					f.Progress.Message = f.shoalStep(0, n).Task
+				} else if dest == shoalFerry && n >= q.Goal {
+					f.Progress.Message = q.ReturnNote
+				}
+			}
 		}
 		return
 	}

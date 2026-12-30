@@ -717,6 +717,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		event.StoppedCast = f.stopCast(e)
 		if event.StoppedCast != "" {
 			f.triggerGrip(gripCatch, 1<<actor)
+			if lightGuardBit(e.ID) != 0 {
+				f.catchCraneLine(e)
+			}
 		}
 	}
 	if e.ID == lightCaptain {
@@ -1808,6 +1811,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if opening && e.ID == chainHound && f.catchChain(e, center, caught, blocked, dodged) {
 			return
 		}
+		closeSling := opening && e.ID == eastSlinger && f.craneSide(e.ID) != 0 && f.impactCount(e.point, p.Opener.VolleyBeyond) > 0
 		if opening && caught == 0 && dodged != 0 {
 			e.Stun = p.Opener.Recovery
 			if d := f.drillTargets[e.ID]; d != nil && d.Class == "frost" && d.Steps[1].ID == e.ID {
@@ -1827,6 +1831,11 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			if e.ID == yardClinker {
 				f.dropBallast(e, p.FollowUp, center, radius, true)
 			}
+			if e.ID == westMastiff || closeSling {
+				f.catchCraneLine(e)
+			}
+		} else if closeSling {
+			f.catchCraneLine(e)
 		} else if opening && e.ID == yardClinker {
 			if exposed > 0 {
 				f.dropBallast(e, p.FollowUp, center, radius, false)

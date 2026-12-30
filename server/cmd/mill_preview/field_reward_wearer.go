@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -25,6 +26,22 @@ func (f *fieldSession) keepsakeFit(q questDef, m questMeeting) (questDef, string
 		return q, "fit:" + m.fitHero + ":"
 	}
 	return q, ""
+}
+
+func (f *fieldSession) fittingImpact(hero fieldHero, kit gearLoadout, change *gearChange) string {
+	slot := slices.Index(f.Lineup[:f.Progress.Size], hero.ID)
+	if slot < 0 || change.Armor == 0 && change.Power == 0 {
+		return ""
+	}
+	power, armor, _, _, _ := f.heroBonuses(hero.ID, kit)
+	if slot == f.roleIndex(healer) && change.Power != 0 {
+		return fmt.Sprintf(" · Base heal %+d", (power+change.Power)/2-power/2)
+	}
+	if change.Armor != 0 {
+		armor += f.member(f.Progress, slot).ArmorAbsorb
+		return fmt.Sprintf(" · Absorb cap %d→%d", normalAbsorb(armor), normalAbsorb(armor+change.Armor))
+	}
+	return ""
 }
 
 func fittingGain(stats [5]int) string {

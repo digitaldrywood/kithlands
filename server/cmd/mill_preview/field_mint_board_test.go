@@ -68,6 +68,22 @@ func TestMintBoard(t *testing.T) {
 		if !reflect.DeepEqual(initial, open("compare:back")) {
 			t.Fatal("cage options changed")
 		}
+		open("compare:track:ash")
+		if f.Pinned != "" {
+			t.Fatal("stale notice changed tracking")
+		}
+		open("compare")
+		open("compare:ash")
+		open("compare:track:ash")
+		if f.Pinned != "coal_wind" {
+			t.Fatal("missing orchard pin", f.Pinned)
+		}
+		open("compare")
+		open("compare:coast")
+		open("compare:track:coast")
+		if f.Pinned != shoalPass {
+			t.Fatal("missing island pin", f.Pinned)
+		}
 		f.setCount(d.Order.Item, 2)
 		f.setCount(f.secondToll.shoals.Canvas.Item, 2)
 		open("compare")
@@ -180,5 +196,136 @@ func TestEarnedMintBoard(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestEarnedMintNotices(t *testing.T) {
+	root := os.Getenv("KITHLANDS_MINT_CAGE")
+	if root == "" {
+		t.Skip("set KITHLANDS_MINT_CAGE to the earned Mint cage save after Back pay")
+	}
+	dir := trialBandDir(t)
+	for _, route := range []struct{ page, job, other, alt string }{
+		{"ash", "coal_wind", "coast", shoalPass},
+		{"coast", shoalPass, "ash", "coal_wind"},
+	} {
+		for _, mode := range []string{"track", "dismiss"} {
+			t.Run(route.page+"/"+mode, func(t *testing.T) {
+				p := soloMintRoad(t, root, dir)
+				c := p.campaign
+				start, began := c.f.anchor(), c.f.Elapsed
+				row := func() journalEntry { return mintGuideEntry(t, c.v, route.job) }
+				if q := row(); q.Action != "use:"+mintReturn || q.Label != c.f.secondToll.mint.Quay || !strings.HasPrefix(q.Objective, q.Label) {
+					t.Fatalf("cage step %s %s %s", q.Action, q.Label, q.Objective)
+				}
+				visit := func() string {
+					t.Helper()
+					q := row()
+					if q.Speaker != "" && (q.Action == "quest:accept:"+route.job || q.Action == "quest:"+route.job) {
+						c.visit(q.Speaker)
+						return q.Speaker
+					}
+					site, ok := strings.CutPrefix(q.Action, "use:")
+					if !ok {
+						t.Fatalf("expected travel, got %s %s", q.Action, q.Objective)
+					}
+					c.visit(site)
+					return site
+				}
+				notice := func(page string) {
+					t.Helper()
+					visit()
+					replyPier(c, mintReturn, ":compare")
+					replyPier(c, mintReturn, ":compare:"+page)
+				}
+				if mode == "track" {
+					notice(route.other)
+					replyPier(c, mintReturn, ":compare:track:"+route.other)
+					trialCheckpoint(p, dir)
+					if c.v.Pinned != route.alt {
+						t.Fatal("lost original pin", c.v.Pinned)
+					}
+					notice(route.page)
+					replyPier(c, mintReturn, ":compare:track:"+route.page)
+					m := &c.f.secondToll.mint
+					hint := m.Board.TrackingCoast
+					if route.page == "ash" {
+						hint = m.Board.TrackingAsh
+					}
+					if c.v.Council == nil || !strings.HasPrefix(c.v.Council.Clue, hint+" "+m.Quay) {
+						t.Fatal("missing visible choice confirmation")
+					}
+					trialCheckpoint(p, dir)
+					if c.v.Pinned != route.job || c.v.Guidance != route.job {
+						t.Fatal("failed to switch", c.v.Pinned, c.v.Guidance)
+					}
+				} else {
+					before := c.v.Pinned
+					c.turn("tracking:off")
+					notice(route.page)
+					replyPier(c, mintReturn, ":compare:back")
+					trialCheckpoint(p, dir)
+					if !c.v.HideObjective || c.v.Pinned != before {
+						t.Fatal("read-only comparison changed tracking")
+					}
+				}
+				p.saveMintGuide(route.page + "-" + mode)
+				if !row().Offer || !mintGuideEntry(t, c.v, route.alt).Offer || start != c.f.anchor() {
+					t.Fatal("notice committed to a road")
+				}
+				visit()
+				replyPier(c, mintReturn, ":quay")
+				if visit() != "salt_out" {
+					t.Fatal("lost launch")
+				}
+				if route.page == "ash" {
+					replyPier(c, visit(), ":out")
+					if c.v.Message != c.f.secondToll.mint.Board.Yard {
+						t.Fatal("missing Jori", c.v.Message)
+					}
+					if mode == "track" {
+						c.turn("pin:" + route.alt)
+						trialCheckpoint(p, dir)
+						alt := mintGuideEntry(t, c.v, route.alt)
+						if alt.Action != "use:"+coalHome {
+							t.Fatal("missing return ride", alt.Action)
+						}
+						pierChoice(c, coalHome, ":back")
+						c.turn("pin:" + route.job)
+						replyPier(c, visit(), ":out")
+					}
+				}
+				visit()
+				replyPier(c, row().Speaker, "accept:"+route.job)
+				if mode == "dismiss" {
+					c.turn("tracking:off")
+				}
+				if route.page == "ash" {
+					replyPier(c, visit(), ":0:0")
+					replyPier(c, visit(), ":1:1")
+				} else {
+					replyPier(c, visit(), ":cross")
+					if c.v.Message != row().Objective {
+						t.Fatal("missing warrant", c.v.Message, row().Objective)
+					}
+					replyPier(c, visit(), ":0:1:0")
+					replyPier(c, visit(), ":1:0:0")
+					replyPier(c, visit(), ":2:1:0")
+					replyPier(c, visit(), ":cross")
+					if c.v.Message != c.f.secondToll.shoals.Jobs[0].Quest.ReturnNote {
+						t.Fatal("missing Tamsin", c.v.Message)
+					}
+				}
+				visit()
+				if q := row(); !q.Ready || c.v.QuestHosts[q.Speaker] != "ready" {
+					t.Fatal("no turn-in marker", q.Speaker, q.Action)
+				}
+				replyPier(c, row().Speaker, "complete:"+route.job)
+				if !c.f.done(route.job) || c.f.done(route.alt) {
+					t.Fatal("wrong hand-in")
+				}
+				t.Logf("first hand-in after %.1f simulated seconds with %d kills", c.f.Elapsed-began, c.kills)
+			})
+		}
 	}
 }

@@ -449,6 +449,10 @@ func (f *fieldSession) keepsakeGear(q questDef, choice string) fieldItem {
 }
 
 func (f *fieldSession) keepsakeChoices(q questDef) []errandChoice {
+	return f.keepsakeOptions(q, true)
+}
+
+func (f *fieldSession) keepsakeOptions(q questDef, showImpact bool) []errandChoice {
 	if q.Companion == "" {
 		q.Companion = f.Lineup[f.Leader]
 	}
@@ -457,9 +461,13 @@ func (f *fieldSession) keepsakeChoices(q questDef) []errandChoice {
 	var choices []errandChoice
 	for _, affix := range q.Keepsake.Affixes {
 		g := f.keepsakeGear(q, affix)
-		choice := f.gearChoice(affix, g, hero, &kit)
+		change := f.comparison(g, &kit)
+		choice := f.choiceForChange(affix, g, hero, change)
 		if previous := kit.worn[g.Slot]; previous.ID == mintWeaponID && f.proficiency(hero, g) == "" {
 			choice.Summary = fmt.Sprintf("%s · %s · %s Lv %d → %d", hero.Name, g.Rarity, f.slotLabel(g.Slot), previous.Level, g.Level)
+		}
+		if showImpact && q.Level >= 15 && q.Level <= 20 && f.requirement(g) == "" {
+			choice.Summary += f.fittingImpact(hero, kit, change)
 		}
 		choices = append(choices, choice)
 	}
@@ -467,11 +475,15 @@ func (f *fieldSession) keepsakeChoices(q questDef) []errandChoice {
 }
 
 func (f *fieldSession) gearChoice(id string, g fieldItem, hero fieldHero, kit *gearLoadout) errandChoice {
+	return f.choiceForChange(id, g, hero, f.comparison(g, kit))
+}
+
+func (f *fieldSession) choiceForChange(id string, g fieldItem, hero fieldHero, change *gearChange) errandChoice {
 	summary := fmt.Sprintf("%s · %s · %s", hero.Name, g.Rarity, f.slotLabel(g.Slot))
 	if g.Minimum > 1 {
 		summary += fmt.Sprintf(" · Requires Lv %d", g.Minimum)
 	}
-	return errandChoice{ID: id, Name: g.Name, Icon: g.Icon, rewardArt: g.rewardArt(), Summary: summary, Comparison: rewardComparison(f.comparison(g, kit))}
+	return errandChoice{ID: id, Name: g.Name, Icon: g.Icon, rewardArt: g.rewardArt(), Summary: summary, Comparison: rewardComparison(change)}
 }
 
 func (f *fieldSession) questQuality(q questDef) int {

@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 30 · Party camera benchmark · #346
+
+[Headless Chromium frame samples](proofs/expedition-crossroads-7AYD2GRH/frames.csv) at 1280 × 720 on 9cbae1bc6 recorded 30–32 FPS turning with a level 15 trio. Disabling shadows improved forward movement from 36 to 50 FPS but the slowest turn frame rose from 88 to 394 ms. A smaller shadow map and simpler foliage did not improve turning. Kept existing quality. These samples cannot establish native Mac frame times.
+
+## December 30 · From the Mint to the quay · #354, #355
+
+[Edda’s cage](proofs/expedition-crossroads-7AYD2GRH/mint.webp) now confirms a pinned destination before the player boards. [Fitting a reward](proofs/expedition-crossroads-7AYD2GRH/crew.webp) shows the wearer’s effective healing or absorption where it changes the decision. Aster offers ward or haste. [The rescued crew](proofs/expedition-crossroads-7AYD2GRH/sebb.webp) can help stop a guard and collect their share at home. Four earned saves took the safer rudder path from the crane to town without a down. Solo Rook reached 43% and 34% minimum health in 303 and 322 simulated seconds. The trios reached 84% and 87% in 234 and 235 seconds. Delva’s counter required switching to the tank under threat. The risky solo route wiped. These are short replay segments and add no verified first-time hours.
+
 ## December 30 · Local release 9cbae1bc6 · #354, #355
 
 The Mac app and five browser previews now include the shelter, reef lookout and cage exchange. Seventeen focused tests, validation, balance simulation, Mac signature, arrival and reload, TestPlayTrial20Mac, Chromium reload and fifteen web comparisons passed. The older 36/38 Orchard sweep remains recorded with both failures. Fresh replays on the shelter build finished Brin Cleave in 5,538 simulated seconds across 92 encounters and Fenn Anchor in 5,189.4 across 95. Both reached level 20 with zero downs. Two sweeps from creation started on the same current build using the 38 recorded seeds on both roads. No first-time player duration verified.

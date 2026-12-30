@@ -234,17 +234,8 @@ func pilotLightshipEnd(p *pilgrimage, dir string, side int, challenge func()) {
 		mintGuide(p, q.ID, q.NPC, true)
 		c.visit(q.NPC)
 		if i == 16 {
-			c.tick("talk:" + q.ID)
-			card := c.v.Council
-			if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 {
-				c.fail("missing belt")
-			}
-			c.turn("reply:complete:" + q.ID + ":" + card.Errand.Choices[0].ID)
-			uid := c.f.PaidQuests[q.ID].GearID
-			if uid == "" {
-				c.fail("missing storm belt")
-			}
-			c.turn("equip:" + uid)
+			p.turnInFitting(q, 0)
+			c.equipFitting(q)
 		} else if q.ID == "shoal_tiller" {
 			p.turnInFitting(q, 0)
 			c.fitBandWeapon(q)

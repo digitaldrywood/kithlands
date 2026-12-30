@@ -86,8 +86,13 @@ func TestBandQuestFits(t *testing.T) {
 			if hero.ClassID != class {
 				t.Fatal("wrong class", origin.ID, class)
 			}
+			belt := d.shoals.Jobs[16].Quest
+			oak, heron := f.keepsakeGear(belt, "Oak"), f.keepsakeGear(belt, "Heron")
+			if belt.ID != "shoal_master" || oak.Slot != "waist" || heron.Slot != "waist" || oak.Ward != 1 || oak.Haste != 0 || heron.Ward != 0 || heron.Haste != 1 || f.requirement(oak) != "" || f.requirement(heron) != "" {
+				t.Fatal("wrong storm belt finishes", origin.ID, class, oak, heron)
+			}
 			key := d.coal.Choir.Jobs[3].Quest
-			oak, heron := f.keepsakeGear(key, "Oak"), f.keepsakeGear(key, "Heron")
+			oak, heron = f.keepsakeGear(key, "Oak"), f.keepsakeGear(key, "Heron")
 			if oak.Slot != "neck" || heron.Slot != "neck" || oak.Ward != 1 || oak.Haste != 0 || heron.Ward != 0 || heron.Haste != 1 || f.requirement(oak) != "" || f.requirement(heron) != "" {
 				t.Fatal("wrong key finishes", class, oak, heron)
 			}
@@ -221,14 +226,29 @@ func TestEarnedAnsweringKey(t *testing.T) {
 	if source == "" {
 		t.Skip("set KITHLANDS_ORR_FITTING to the suggested coal_orr.json from TestBandFittingRoutes")
 	}
+	checkEarnedFinishes(t, source, "coal_orr", "neck", func(f *fieldSession) questDef { return f.secondToll.coal.Choir.Jobs[3].Quest })
+}
+
+func TestEarnedStormBelt(t *testing.T) {
+	source := os.Getenv("KITHLANDS_BELT_FITTING")
+	if source == "" {
+		t.Skip("requires a suggested shoal_master.json from TestBandFittingRoutes")
+	}
+	checkEarnedFinishes(t, source, "shoal_master", "waist", func(f *fieldSession) questDef { return f.secondToll.shoals.Jobs[16].Quest })
+}
+
+func checkEarnedFinishes(t *testing.T, source, questID, slot string, job func(*fieldSession) questDef) {
 	dir := trialBandDir(t)
 	for _, mode := range []string{"old-selected", "old-bag", "old-worn", "leader", "rook-oak", "rook-heron"} {
 		t.Run(mode, func(t *testing.T) {
 			p := trialMintRoad(t, source, dir, 3)
 			c := p.campaign
-			q := c.f.secondToll.coal.Choir.Jobs[3].Quest
-			original := c.f.rewardLoadout(c.f.hero("alden")).worn["neck"]
-			if q.ID != "coal_orr" || c.f.done(q.ID) || c.f.progress(q) != q.Goal || original.Level != 15 || original.ID != c.f.PaidQuests["salt_coiner"].GearID {
+			q := job(c.f)
+			original := c.f.rewardLoadout(c.f.hero("alden")).worn[slot]
+			if q.ID != questID || c.f.done(q.ID) || c.f.progress(q) != q.Goal {
+				t.Fatal("expected a ready hand-in", questID)
+			}
+			if slot == "neck" && (original.Level != 15 || original.Ward != 1 || original.ID != c.f.PaidQuests["salt_coiner"].GearID) {
 				t.Fatal("expected Orr hand-in with Vell's necklace")
 			}
 			count, gold := len(c.f.Equipment), c.f.Gold
@@ -246,7 +266,7 @@ func TestEarnedAnsweringKey(t *testing.T) {
 				if c.f.done(q.ID) || c.f.Gold != gold || len(c.f.Equipment) != count {
 					t.Fatal("paid a stale selection")
 				}
-				q = c.f.secondToll.coal.Choir.Jobs[3].Quest
+				q = job(c.f)
 			}
 			id, pick := "rook", 1
 			if mode == "leader" {
@@ -260,10 +280,10 @@ func TestEarnedAnsweringKey(t *testing.T) {
 			kit := c.f.rewardLoadout(hero)
 			expected := c.f.keepsakeGear(q, q.Keepsake.Affixes[pick])
 			delta := c.f.comparison(expected, &kit)
-			if id == "rook" && (delta.Gain == "" || delta.Power <= 0) {
+			if id == "rook" && (delta.Gain == "" || slot == "neck" && delta.Power <= 0 || slot == "waist" && delta.Armor <= 0) {
 				t.Fatal("lost the set bonus", delta)
 			}
-			if id == "alden" && (delta.Haste != 1 || delta.Ward != -1) {
+			if id == "alden" && (delta.Haste != 1 || delta.Ward != -original.Ward) {
 				t.Fatal("expected ward for haste", delta)
 			}
 			q.Companion = ""
@@ -285,12 +305,12 @@ func TestEarnedAnsweringKey(t *testing.T) {
 			trialCheckpoint(p, dir)
 			c.tick("reply:complete:" + q.ID + ":Heron")
 			if c.f.PaidQuests[q.ID] != paid || len(c.f.Equipment) != count+1 || c.f.Gold != gold+q.Gold {
-				t.Fatal("duplicate key")
+				t.Fatal("duplicate fitted reward")
 			}
 			saved := c.f.Equipment[count]
 			old := mode == "old-bag" || mode == "old-worn" || mode == "rook-oak"
-			if saved.Ward+saved.Haste != 1 || (saved.Ward == 1) != old || saved.Equipped != (mode != "old-bag") || id != "alden" && c.f.rewardLoadout(c.f.hero("alden")).worn["neck"] != original {
-				t.Fatal("lost key or changed Vell's reward", saved)
+			if saved.Ward+saved.Haste != 1 || (saved.Ward == 1) != old || saved.Equipped != (mode != "old-bag") || id != "alden" && c.f.rewardLoadout(c.f.hero("alden")).worn[slot] != original {
+				t.Fatal("lost finish or changed leader gear", saved)
 			}
 			t.Logf("%s %s %s", id, saved.Name, rewardComparison(delta))
 		})

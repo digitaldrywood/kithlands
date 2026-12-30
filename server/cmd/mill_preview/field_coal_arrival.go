@@ -647,6 +647,9 @@ func (f *fieldSession) coalReply(site, verb string) {
 		}
 		f.warpInFormation(f.place(dest).point)
 		f.Progress.Message = f.place(dest).Name
+		if dest == coalHome && !f.done("coal_wind") && f.Marks["accepted:coal_wind"] == 0 {
+			f.Progress.Message = f.secondToll.mint.Board.Yard
+		}
 		if dest == coalTram && f.done("coal_roof") {
 			f.Progress.Message = d.MillRoute
 		}

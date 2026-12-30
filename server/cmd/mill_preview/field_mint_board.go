@@ -9,12 +9,13 @@ import (
 type mintBoard struct {
 	Ask, Title, Cage, Back, Choice, Pack, Order, Recut, Missing string
 	Coast, Ash, Harbour, Cart, Reef, Kiln, Learned              string
+	TrackCoast, TrackAsh, TrackingCoast, TrackingAsh, Yard      string
 	Guard, Grate                                                [2]string
 	page                                                        string
 }
 
 func (d mintBoard) check() error {
-	if slices.Contains([]string{d.Ask, d.Title, d.Cage, d.Back, d.Choice, d.Missing, d.Coast, d.Ash, d.Harbour, d.Cart, d.Reef, d.Kiln}, "") || slices.Contains(d.Guard[:], "") || slices.Contains(d.Grate[:], "") || strings.Count(d.Pack, "%d") != 3 || strings.Count(d.Pack, "%s") != 2 || strings.Count(d.Order, "%d") != 1 || strings.Count(d.Order, "%s") != 1 || strings.Count(d.Recut, "%d") != 1 || strings.Count(d.Learned, "%s") != 1 {
+	if slices.Contains([]string{d.Ask, d.Title, d.Cage, d.Back, d.Choice, d.Missing, d.Coast, d.Ash, d.Harbour, d.Cart, d.TrackCoast, d.TrackAsh, d.TrackingCoast, d.TrackingAsh, d.Yard, d.Reef, d.Kiln}, "") || slices.Contains(d.Guard[:], "") || slices.Contains(d.Grate[:], "") || strings.Count(d.Pack, "%d") != 3 || strings.Count(d.Pack, "%s") != 2 || strings.Count(d.Order, "%d") != 1 || strings.Count(d.Order, "%s") != 1 || strings.Count(d.Recut, "%d") != 1 || strings.Count(d.Learned, "%s") != 1 {
 		return fmt.Errorf("invalid Mint route notices")
 	}
 	return nil
@@ -41,6 +42,7 @@ func (f *fieldSession) mintRoadCard(c *councilCard, add func(string, string)) *c
 			approach = d.Guard[1]
 		}
 		c.Clue += "\n" + approach
+		add("compare:track:coast", d.TrackCoast)
 		add("compare:ash", d.Ash)
 	case "compare:ash":
 		c.Quest, c.Question, c.Clue = d.Ash, d.Cart, d.Kiln
@@ -53,6 +55,7 @@ func (f *fieldSession) mintRoadCard(c *councilCard, add func(string, string)) *c
 			approach = d.Grate[1]
 		}
 		c.Clue += "\n" + approach
+		add("compare:track:ash", d.TrackAsh)
 		add("compare:coast", d.Coast)
 	default:
 		claims := f.ingredientClaims()

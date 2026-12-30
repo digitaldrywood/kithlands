@@ -459,6 +459,12 @@ func (f *fieldSession) mintDeparture(v *fieldFrame) {
 	guide := route.Track
 	if stop == mintReturn {
 		guide = route.Cage
+		for _, q := range []*journalEntry{shore, orchard} {
+			if q.Action == "use:"+mintReturn {
+				q.Objective = strings.Replace(q.Objective, q.Label, f.secondToll.mint.Quay, 1)
+				q.Label = f.secondToll.mint.Quay
+			}
+		}
 	}
 	orchard.PartyGuide, shore.PartyGuide = guide, guide
 	supplies := f.mintStableNote(v, shore.Action)
@@ -569,8 +575,18 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 		return f.mintRoadCard(c, add)
 	}
 	ride := d.Ride
+	tracking := board && !f.HideObjective && (f.Pinned == shoalPass || f.Pinned == "coal_wind")
 	if board {
 		ride = d.Board.Cage
+		if tracking {
+			ride = d.Board.TrackingAsh
+			if f.Pinned == shoalPass {
+				ride = d.Board.TrackingCoast
+			}
+			if site.ID == mintReturn {
+				ride += " " + d.Quay + "."
+			}
+		}
 	}
 	switch site.ID {
 	case mintLift:
@@ -592,7 +608,11 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 		if f.done(d.Jobs[4].Quest.ID) {
 			add("quay", d.Quay)
 			if route := f.disputeOutcome(); route != nil {
-				c.Clue = route.Receipt
+				if tracking {
+					c.Clue += " " + route.Receipt
+				} else {
+					c.Clue = route.Receipt
+				}
 			}
 			if f.mintOrderOpen() {
 				c.Clue += " " + fmt.Sprintf(d.Order.Lead, d.Order.Price, f.material(d.Order.Item).Name)
@@ -650,6 +670,15 @@ func (f *fieldSession) mintReply(site, verb string) {
 	d := &f.secondToll.mint
 	if f.canCompareRoads(site) {
 		switch verb {
+		case "compare:track:coast", "compare:track:ash":
+			if d.Board.page == "compare:coast" && verb == "compare:track:coast" {
+				f.journalAction("pin:" + shoalPass)
+			} else if d.Board.page == "compare:ash" && verb == "compare:track:ash" {
+				f.journalAction("pin:coal_wind")
+			}
+			d.Board.page = ""
+			f.detourHost = site
+			return
 		case "compare", "compare:coast", "compare:ash", "compare:back":
 			d.Board.page = verb
 			if verb == "compare:back" {

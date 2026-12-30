@@ -208,6 +208,10 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 		}
 		if e.Cast == p.Opener.Name {
 			travel = p.Opener.Travel
+			if bit := f.craneSide(e.ID); bit != 0 && !e.BraceSpent {
+				e.PriorityWarning = true
+				return f.secondToll.shoals.Crane.Relay.Warning[bit-1], travel, inside == 0, false
+			}
 			if e.ID == leatMatron && inside > 0 && f.pitchAtRisk() {
 				e.PriorityWarning = true
 				return f.secondToll.coal.Spill.Rescue.Trail.Warning, travel, false, false

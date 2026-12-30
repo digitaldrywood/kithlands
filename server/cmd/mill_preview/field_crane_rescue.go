@@ -11,10 +11,18 @@ const (
 	craneAttack  = "crane:attack"
 	craneOutcome = "crane:crew"
 	craneServed  = "crane:served"
+	craneLine    = "crane:line"
 	craneBelayed = 4
 )
 
 type craneRescue struct {
+	Relay struct {
+		Seconds             float64
+		Turns               [3]string
+		Warning, Held, Quay [2]string
+		Missed              [4]string
+		Landing             string
+	}
 	Lead, Task, Offer, Need, Hold, Split, Full, Claim string
 	Choices, Results                                  [4]string
 	Gifts                                             [2]string
@@ -39,6 +47,10 @@ func (f *fieldSession) checkCrane() error {
 	if slices.Contains([]string{d.Lead, d.Task, d.Offer, d.Need, d.Hold, d.Split, d.Full, d.Claim}, "") || slices.Contains(d.Choices[:], "") || slices.Contains(d.Results[:], "") ||
 		f.material(d.Gifts[0]).Use != "Eat" || f.material(d.Gifts[1]).Use != "Drink" {
 		return fmt.Errorf("missing crane rescue choices")
+	}
+	r := d.Relay
+	if r.Seconds <= 0 || slices.Contains(slices.Concat(r.Turns[:], r.Warning[:], r.Held[:], r.Quay[:], r.Missed[:], []string{r.Landing}), "") {
+		return fmt.Errorf("missing crane relay")
 	}
 	site := f.craneHouse()
 	seen := 0
@@ -156,6 +168,55 @@ func (f *fieldSession) abandonCrane() {
 	f.dirty = true
 }
 
+func (f *fieldSession) craneHands() int {
+	k := f.Marks[craneOutcome]
+	if k < 1 || k > 3 || f.Marks[craneAttack] != 0 || !f.done("shoal_hold") {
+		return 0
+	}
+	return k
+}
+
+func (f *fieldSession) cranePlan() string {
+	if k := f.craneHands(); k != 0 && f.Marks[craneLine] == 0 {
+		return f.secondToll.shoals.Crane.Relay.Turns[k-1]
+	}
+	return ""
+}
+
+func (f *fieldSession) craneSide(id string) int {
+	bit := lightGuardBit(id)
+	if bit == 0 || f.Marks[lightPending] != 3 || f.Marks[lightGuards]&bit == 0 || f.Marks[craneLine] != 0 || f.craneHands()&bit == 0 {
+		return 0
+	}
+	return bit
+}
+
+func (f *fieldSession) catchCraneLine(e *foeState) {
+	if bit := f.craneSide(e.ID); bit != 0 {
+		r := &f.secondToll.shoals.Crane.Relay
+		f.questItem(craneLine, bit)
+		e.Stun += r.Seconds
+		e.Status = "Stunned"
+		f.Progress.Message = r.Held[bit-1]
+	}
+}
+
+func (f *fieldSession) craneHome() string {
+	k := f.Marks[craneOutcome]
+	if k < 1 || k > 4 || !f.done("shoal_hold") {
+		return ""
+	}
+	r := &f.secondToll.shoals.Crane.Relay
+	if side := f.Marks[craneLine]; side == 1 || side == 2 {
+		return r.Quay[side-1]
+	}
+	return r.Missed[k-1]
+}
+
+func (f *fieldSession) craneLanding() bool {
+	return f.done("shoal_light") && f.craneHands()&f.Marks[craneLine] != 0
+}
+
 func (f *fieldSession) craneGift(d *drydockFishery) int {
 	k := f.Marks[craneOutcome]
 	if k < 1 || k > 3 || f.Marks[craneAttack] != 0 || f.Marks[craneServed] != 0 || !f.done(d.Quest.After) {
@@ -184,8 +245,15 @@ func (f *fieldSession) craneMenu(d *drydockFishery, c *councilCard, add func(str
 }
 
 func (f *fieldSession) serveCrane(d *drydockFishery) {
+	if !f.near(f.place(d.Smokehouse)) || f.inBattle() || f.departed() {
+		return
+	}
+	f.collectCrewShare(d)
+}
+
+func (f *fieldSession) collectCrewShare(d *drydockFishery) {
 	k := f.craneGift(d)
-	if k == 0 || !f.near(f.place(d.Smokehouse)) || f.inBattle() || f.departed() {
+	if k == 0 {
 		return
 	}
 	if k == 3 {

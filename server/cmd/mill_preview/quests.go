@@ -1754,7 +1754,7 @@ func (f *fieldSession) previewJournalReward(row *journalEntry, q questDef, compa
 			}
 			row.Prize.Affixes = q.Keepsake.Affixes
 			row.Prize.Comparisons = make(map[string]string, len(q.Keepsake.Affixes))
-			for _, choice := range f.keepsakeChoices(q) {
+			for _, choice := range f.keepsakeOptions(q, false) {
 				row.Prize.Comparisons[choice.ID] = choice.Comparison
 			}
 		}

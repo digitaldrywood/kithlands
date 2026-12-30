@@ -61,6 +61,9 @@ func (f *fieldSession) flashBaitReady() bool {
 func (f *fieldSession) flashChoices(c *councilCard, add func(string, string)) {
 	d := &f.secondToll.shoals.Lightship.Sights.Flash
 	c.Clue = d.Choice
+	if plan := f.cranePlan(); plan != "" {
+		c.Question = plan
+	}
 	if f.Marks[lightPending] == 0 {
 		s := f.shoalStep(15, 2)
 		add(f.shoalAnswer(15, 2, s.Correct, s), d.Walk)

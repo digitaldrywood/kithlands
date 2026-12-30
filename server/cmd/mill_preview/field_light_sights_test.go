@@ -25,13 +25,16 @@ func pilotSight(p *pilgrimage, dir string, first int) {
 		}
 	}
 	save("pins")
+	if os.Getenv("KITHLANDS_CRANE_COUNTER") == "1" {
+		first = c.f.craneHands() - 1
+	}
 	if c.v.ShoalSights == nil || c.v.ShoalSights.Lens != lens+1 || c.v.ShoalSights.Checked != 0 || c.f.pierCard(c.f.place(c.f.secondToll.shoals.Jobs[15].Steps[3].Site)) != nil {
 		c.fail("unchecked shutters")
 	}
 	for n, side := range []int{first, 1 - first} {
 		pending := c.f.Marks[lightPending]
 		active := 0
-		if pending == 2 {
+		if pending == 2 || pending == 3 && c.f.Marks[lightGuards] == 3 && c.f.craneHands() == 2 && c.f.Marks[craneLine] == 0 {
 			active = 1
 		}
 		mintGuide(p, q.ID, d.Pegs[2*active+1-lens], true)
@@ -52,6 +55,9 @@ func pilotSight(p *pilgrimage, dir string, first int) {
 				c.fail("wrong aim advanced sight")
 			}
 			trialCheckpoint(p, dir)
+		}
+		if n == 0 && os.Getenv("KITHLANDS_CRANE_COUNTER") == "1" {
+			pilotCraneGuard(c, side)
 		}
 		c.visit(good)
 		save(fmt.Sprintf("sight%d", side))

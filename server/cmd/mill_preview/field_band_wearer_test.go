@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -70,6 +71,9 @@ func TestBandCompanionRewards(t *testing.T) {
 			t.Fatal("wrong hero", q.ID, choice.Summary)
 		}
 		before := f.gearBonus(id)
+		slot := slices.Index(f.Lineup[:f.Progress.Size], id)
+		beforeHeal := f.baseHealing(slot, 0)
+		beforeArmor := normalAbsorb(offer.Party[slot].Armor)
 		leader := f.Lineup[f.Leader]
 		base := f.gearBonus(leader)
 		frame := pulse(f, fieldCommand{Action: "reply:" + card.Replies[run.pick].ID})
@@ -85,7 +89,18 @@ func TestBandCompanionRewards(t *testing.T) {
 		if delta == nil || rewardComparison(delta) != choice.Comparison {
 			t.Fatal("misleading comparison", q.ID, choice.Comparison, delta)
 		}
-		pulse(f, fieldCommand{Action: "equip:" + paid.GearID})
+		worn := pulse(f, fieldCommand{Action: "equip:" + paid.GearID})
+		if slot == f.roleIndex(healer) && delta.Power != 0 {
+			want := fmt.Sprintf(" · Base heal %+d", f.baseHealing(slot, 0)-beforeHeal)
+			if !strings.HasSuffix(choice.Summary, want) {
+				t.Fatal(q.ID, choice.Summary, want)
+			}
+		} else if delta.Armor != 0 {
+			want := fmt.Sprintf(" · Absorb cap %d→%d", beforeArmor, normalAbsorb(worn.Party[slot].Armor))
+			if !strings.HasSuffix(choice.Summary, want) {
+				t.Fatal(q.ID, choice.Summary, want)
+			}
+		}
 		expected := gearStats{Power: before.Power + delta.Power, Armor: before.Armor + delta.Armor, Mana: before.Mana + delta.Mana}
 		if f.Lineup[f.Leader] != leader || f.gearBonus(leader) != base || f.gearBonus(id) != expected || f.rewardLoadout(f.hero(id)).worn[frame.Inventory[i].Slot].ID != paid.GearID {
 			t.Fatal("unexpected equipment change", q.ID, id, expected, f.gearBonus(id))
