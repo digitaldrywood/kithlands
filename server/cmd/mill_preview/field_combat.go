@@ -785,6 +785,10 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		f.oarDown(e)
 		return
 	}
+	if bit := takeBit(e.ID); bit != 0 {
+		f.loadedDown(e, bit)
+		return
+	}
 	if f.collectorDown(e.ID) {
 		return
 	}
@@ -1308,7 +1312,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	if f.drills != nil && f.holdDrill(e) {
 		return
 	}
-	if f.saltCeasefire(e.ID) || f.wickQuiet(e.ID) {
+	if f.saltCeasefire(e.ID) || f.wickQuiet(e.ID) || takeBit(e.ID) != 0 && !e.Chasing {
 		e.HP, e.Chasing = 0, false
 		return
 	}

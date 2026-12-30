@@ -200,6 +200,21 @@
   "window":"Bell · %ds left. Lower the west decoy. The Hull splitter is heading back to the keel.",
   "passed":"The bell has fallen silent. Watch the Hull splitter’s patrol."
  },
+ "takeup":{
+  "lead":"Two thieves took my iron shoe. At the warrant box, tow their barge in and I’ll fit the iron to your boots. Or just take the empty ferry.",
+  "offer":"Tow barge · Fight for iron treads",
+  "question":"Which exhibit should we wave at the thieves?",
+  "risk":"Match the bar to the brake teeth to split them. Miss and both attack. Win Kingfisher tread for power and armor, or cut the tow to escape.",
+  "back":"Back to the empty ferry",
+  "cut":"Cut tow · Lose iron tread",
+  "quit":"The iron barge drifts free. Wind eleven teeth at the east capstan as usual.",
+  "lost":"Wrong brake! Both aboard. Interrupt the riveter and dodge the hook. Run ten paces to break away.",
+  "finish":"Kingfisher","win":"Cairn can now fit Kingfisher tread for power and armor.",
+  "posts":[
+   {"fight":"Bring Medra alongside","choice":"Keep papers · Draw Medra east","target":"Medra · East capstan","brake":0,"sign":"Three teeth shine on the brake. Match the bar or both thieves board.","last":"Medra’s trapped on the iron barge. Pull her alongside.","counter":"Close to 2 m or interrupt the riveter. Run ten paces to escape."},
+   {"fight":"Pull Hask over the rail","choice":"Keep seal · Draw Hask west","target":"Hask · Chain ferry","brake":1,"sign":"Four teeth shine on the brake. Match the bar or both thieves board.","last":"Hask has a hook in the ferry rail. Bring him over.","counter":"Sidestep Hask’s hook. Run ten paces to escape."}
+  ]
+ },
  "surety":{"bonus":18,
   "home":{
    "route":"At Saffron Quay, take the west launch to Tamsin in Saltglass.",
@@ -430,6 +445,8 @@
   {"id":"toll_pier_shoal_cash","name":"Repayment box","x":41,"z":660,"kind":"toll","wild":true,"prop":"Planks"}
  ],
  "patrols":[
+  {"id":"shoal_rivet","name":"Medra the riveter","x":26,"z":1407,"to_x":27,"to_z":1407,"kind":"goblin","level":15,"bonusHP":231,"independentPace":true,"pacePhase":1.7,"livery":"347a88","opener":{"name":"Red rivet","cue":"bolt","warning":"Close to 2 m or interrupt. A second rivet targets the rear.","windup":2.6,"reach":11,"radius":3,"impact":11,"recovery":1.8,"volleyBeyond":2,"nextAttack":1.75},"followUp":{"name":"Iron spray","cue":"scatter","warning":"Move apart. Hot iron cuts healing.","windup":2.2,"radius":3.6,"impact":12,"woundOnHit":true,"crowdPower":3}},
+  {"id":"shoal_grapple","name":"Hask Longhook","x":5,"z":1410,"to_x":6,"to_z":1410,"kind":"goblin","level":15,"bonusHP":244,"independentPace":true,"pacePhase":2.7,"livery":"ad5a42","opener":{"name":"Rail hook","warning":"Sidestep or interrupt. A block leaves the hook in reach.","windup":3.7,"reach":6.5,"radius":3.1,"impact":12,"recovery":1.6,"followOnBlock":true,"nextAttack":1.7},"followUp":{"name":"Keel swing","warning":"Leave the swing. Spread to protect the crew.","windup":2.25,"radius":4.1,"impact":12,"crowdPower":5}},
   {"id":"shoal_quill_east","name":"Nerik, debt collector","x":66,"z":1408,"to_x":67,"to_z":1409,"kind":"goblin","level":15,"bonusHP":184,"group":"quill_east","assistRange":11,"independentPace":true,"pacePhase":1.95,"livery":"aa614a","opener":{"name":"Quill shot","cue":"bolt","warning":"Rush Nerik to 2 m or interrupt to save the rear. Drop him before his hound.","windup":2.75,"radius":3,"reach":12,"impact":11,"recovery":1.75,"volleyBeyond":2,"nextAttack":1.85},"followUp":{"name":"Ink barb","cue":"scatter","warning":"Spread and leave the shot. A barb slows healing.","windup":2.2,"radius":3.7,"impact":12,"woundOnHit":true,"crowdPower":3}},
   {"id":"shoal_quill_west","name":"Nerik, debt collector","x":-67,"z":1407,"to_x":-68,"to_z":1409,"kind":"goblin","level":15,"bonusHP":184,"group":"quill_west","assistRange":11,"independentPace":true,"pacePhase":3.6,"livery":"aa614a","opener":{"name":"Ratchet shot","cue":"bolt","warning":"Close to 2 m or interrupt to stop Nerik’s volley.","windup":2.75,"radius":3.1,"reach":12,"impact":13,"recovery":1.7,"volleyBeyond":2,"nextAttack":1.85},"followUp":{"name":"Spillway volley","cue":"scatter","warning":"Spread out and dodge the bolts. Barbs slow healing.","windup":2.1,"radius":3.85,"impact":11,"woundOnHit":true,"crowdPower":4}},
   {"id":"shoal_snare","group":"quill_west","assistRange":11,"name":"Chain runner","x":-66,"z":1408,"to_x":-64,"to_z":1409,"kind":"goblin","level":15,"bonusHP":189,"livery":"c66c3e","opener":{"name":"Hook and drag","warning":"Guard or dodge the first shot to stop the scatter.","windup":2.15,"reach":7,"radius":3.15,"impact":6,"recovery":1.7,"cue":"bolt","nextAttack":1.85},"followUp":{"name":"Deck scatter","warning":"Clear the splinters or guard.","cue":"scatter","windup":1.9,"radius":3.65,"impact":2}},

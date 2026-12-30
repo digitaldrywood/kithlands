@@ -249,6 +249,11 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 			case i == 3 && n == 1:
 				pilotQuietBoards(c)
 				press(s.Correct)
+			case i == 2 && n == 0 && os.Getenv("KITHLANDS_TOW") != "":
+				pierChoice(c, s.Site, ":tow:offer")
+				replyPier(c, s.Site, []string{":tow:papers", ":tow:seal"}[side])
+			case i == 2 && n == 1 && c.f.Marks[takePlan] == takeLive:
+				pilotLoadedTow(p, os.Getenv("KITHLANDS_TOW"))
 			case i == 2 && n == 1:
 				if !p.continuous {
 					for _, k := range []int{1, 1, 1} {

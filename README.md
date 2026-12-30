@@ -266,6 +266,8 @@ If the Rudder bloom overwhelms your crew on the cautious route, return to the [m
 
 After the Lightship, go back to Customs Steps and [ask Tamsin about her father’s bill](docs/proofs/expedition-crossroads-McnKIqSF/tamsin.webp). The evidence you brought and what you did with the witness list change her answer. You can ask even if she has other work for you.
 
+During Eleven clicks, open the Box of warrants and choose [Tow barge](docs/proofs/expedition-pump-AiGQbNSe/tow.webp). Carry the papers to draw Medra east or the seal to draw Hask west. Match the bar to the brake teeth to face them separately. Recover the iron for a Kingfisher tread option. If both come aboard, interrupt the riveter and dodge the hook, or retreat and cut the tow to take the normal ferry.
+
 At Captain Haul’s wheel, dodge the marked wave. If Vesk calls a tow, [hold the brass ring](docs/proofs/expedition-helm-HAXpKC7Q/brace.webp) with any living party member or interrupt him. A clean dodge with the wheel held staggers Haul. An unguarded tow drains the named companion’s mana.
 
 At Edda’s cage, choose [Compare roads](docs/proofs/expedition-crossroads-7AYD2GRH/mint.webp) to pin a destination. Check the first line for the road you picked. Take the transfer when you’re ready to leave. At Cairn or Aster, choose [Fit](docs/proofs/expedition-crossroads-7AYD2GRH/crew.webp) for the companion who will wear the reward before picking a finish. On the Lightship, watch which guard your rescued crew member can help with. Look for [the crew at the quay](docs/proofs/expedition-crossroads-7AYD2GRH/sebb.webp) on the way home.

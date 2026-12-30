@@ -460,6 +460,9 @@ func (f *fieldSession) alternateFitting(q questDef, hero fieldHero, kit *gearLoa
 	q.Companion = hero.ID
 	preserve := alt.Keep != "" && f.PaidQuests[alt.Keep].GearID == worn
 	for _, finish := range q.Keepsake.Affixes {
+		if q.ID == "shoal_chain" && f.Marks[takeClear] == takeWon && finish == f.secondToll.shoals.Takeup.Finish {
+			continue
+		}
 		g := f.keepsakeGear(q, finish)
 		change := f.comparison(g, kit)
 		if g.ID == "" || !preserve && !change.noGain() && !change.hasLoss() {

@@ -92,12 +92,20 @@ func (p *pilgrimage) turnInFitting(q questDef, pick int) {
 	if card == nil || card.Errand == nil || len(card.Errand.Choices) < 2 {
 		c.fail("no fittings for " + q.ID)
 	}
-	if choices := card.Errand.Choices; len(choices) > 2 {
-		if len(choices) != 3 || q.Keepsake.Alternate == nil || choices[2].Slot != q.Keepsake.Alternate.Slot || !strings.HasSuffix(choices[2].ID, "alternate") {
+	choices := card.Errand.Choices
+	finishes := 2
+	if q.ID == "shoal_chain" && c.f.Marks[takeClear] == takeWon {
+		if len(choices) < 3 || !strings.HasSuffix(choices[2].ID, c.f.secondToll.shoals.Takeup.Finish) {
+			c.fail("missing iron tread")
+		}
+		finishes = 3
+	}
+	if len(choices) > finishes {
+		if len(choices) != finishes+1 || q.Keepsake.Alternate == nil || choices[finishes].Slot != q.Keepsake.Alternate.Slot || !strings.HasSuffix(choices[finishes].ID, "alternate") {
 			c.fail("unexpected fitting for " + q.ID)
 		}
 		if p.fittings == nil || p.fittings.suggest {
-			pick = 2
+			pick = finishes
 			c.t.Logf("Alternate fitting %s · %s · %s", q.ID, choices[pick].Name, choices[pick].Comparison)
 		}
 	}

@@ -170,7 +170,7 @@ func (f *fieldSession) lightshipDormant(id string) bool {
 func (f *fieldSession) prepareLightship() {
 	for i := range f.Foes {
 		e := &f.Foes[i]
-		if f.lightshipDormant(e.ID) {
+		if f.lightshipDormant(e.ID) || takeBit(e.ID) != 0 && !e.Chasing {
 			e.HP, e.Chasing, e.Returning = 0, false, false
 			if f.Target == e.ID {
 				f.Target = ""
@@ -179,7 +179,7 @@ func (f *fieldSession) prepareLightship() {
 	}
 }
 func (f *fieldSession) lightshipSpec(id string, s *foeSpec) {
-	if id == flagCommander {
+	if id == flagCommander || id == takeHook {
 		s.Reach, s.Projectile = 0, ""
 		return
 	}

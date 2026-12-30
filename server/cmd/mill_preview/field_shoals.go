@@ -83,6 +83,7 @@ type tidalShoals struct {
 	Unload  [2]unloadShift
 	Warrant [2]warrantPath
 	Surety  quaySurety
+	Takeup  loadedTow
 	Litter  shoalLitterRun
 	Echo    bellWalk
 	rent    *shaleRent
@@ -215,6 +216,9 @@ func (f *fieldSession) checkShoals() error {
 	}
 	if len(d.Jobs) != len(shoalOrders) || d.WorkSignal.Help == "" {
 		return fmt.Errorf("missing island orders")
+	}
+	if err := d.Takeup.check(f); err != nil {
+		return err
 	}
 	if err := d.Surety.check(f); err != nil {
 		return err
@@ -565,6 +569,9 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 		}
 	case 2:
 		if n == 1 {
+			if f.Marks[takePlan] == takeLive {
+				return f.loadedStep(s)
+			}
 			s.Line += " " + fmt.Sprintf(d.Haul, f.Marks[shoalClicks], d.Target)
 		}
 	case 3:
@@ -772,6 +779,9 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 		}
 		if i == 17 {
 			q.Description += " " + d.Shore.Ruling[f.shoalIndex(diveRuling)]
+		}
+		if i == 2 {
+			f.loadedOffer(&q)
 		}
 		if i == 0 {
 			q.Description += " " + d.Paper[f.shoalIndex(diveRuling)]
@@ -1127,6 +1137,9 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 	if i >= 0 {
 		s := f.shoalStep(i, n)
 		c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
+		if i == 2 && f.loadedCard(c, add) {
+			return c
+		}
 		if i == 9 && n == 0 && !f.spareBait() {
 			s.Choices = s.Choices[:1]
 			c.Clue = d.Jobs[i].Steps[n].Line + " " + d.Canvas.Need
@@ -1180,6 +1193,9 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		}
 		if f.canWithdrawWrit(site.ID) {
 			add("withdraw", fmt.Sprintf(d.Surety.Withdraw, d.Surety.Bonus))
+		}
+		if i == 2 && n == 0 {
+			add("tow:offer", d.Takeup.Offer)
 		}
 		if i == 3 && n == 0 {
 			add("alarm", d.Crossing.Alarm)
@@ -1389,6 +1405,10 @@ func (f *fieldSession) shoalReply(site, verb string) {
 	}
 	i, n := f.shoalCurrent(site)
 	if i < 0 {
+		return
+	}
+	if i == 2 && (f.Marks[takePlan] != 0 || strings.HasPrefix(verb, "tow:")) {
+		f.loadedReply(site, verb, n)
 		return
 	}
 	d := &f.secondToll.shoals
