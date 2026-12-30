@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Continue an ordinary company on Mac · #354
+
+The [Mac trial launcher](../README.md#play-a-private-level-20-copy) takes --copy with an absolute save path and opens a separate roster without a browser build. TestMacTrialCopyLaunch checked a generated trio, reserve validation, handler setup, reopening the same path, rejecting another conversion and the original bytes. TestTrialCopyLegacy, TestFreshTrialIsolation and TestMacConvertedRosterLock passed. TestPlayTrial20Mac independently verified a fresh arrival and reload in the signed app headlessly. No personal save or interactive Mac window was used.
+
 ## December 30 · What the road upgrades buy · #354
 
 An Alden solo hero left the Mint twice on each road with the same equipment. One run kept it through reload. The other wore earned upgrades. Across [18 matched opponents per road](proofs/expedition-kit-DOoNAKTL/encounters.csv), [damage taken](proofs/expedition-kit-DOoNAKTL/roads.csv) fell from 606 to 504 on Lightship and from 585 to 513 on Orchard. Lowest health rose from 6% to 42% and from 34% to 45%. These are scripted runs on 83f39a41f measuring all equipment effects together for one founder. In [two separate Orchard trips](proofs/expedition-kit-DOoNAKTL/orchard.csv) with the fitting, flask and loom, solo and preset parties finished 21 and 26 fights respectively with no downs. No human hours were measured.

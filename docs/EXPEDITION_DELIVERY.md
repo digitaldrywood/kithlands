@@ -2,6 +2,8 @@
 
 [Resume the level 15 campaign](http://127.0.0.1:19728/) or open the [Mac app](../client/tmp/expedition-18768/Kithlands.app). For levels 16–20, [carry on from the Mint copy](http://127.0.0.1:19729/) or [start from the beginning](http://127.0.0.1:19730/). These local previews save separately and keep your progress between visits.
 
+To try the two roads with an earned party, [open the Mint crossroads](http://127.0.0.1:19731/) and choose slot 2 with F8. Press J and pin Tidemarks or Coal Orchard. To take your own company beyond level 15 on Mac, [open a private copy](../README.md#play-a-private-level-20-copy).
+
 [What to try](#try-the-latest-changes) · [Your first quest](#your-first-quest) · [Build your own copy](../README.md#build-and-play-the-3d-game)
 
 ## December 27 archive

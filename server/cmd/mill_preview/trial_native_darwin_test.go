@@ -81,6 +81,29 @@ func macTrialPath(root, run string) (string, error) {
 	return trialPreviewPath(root, "", run)
 }
 
+func launchMacTrial(t *testing.T, root, run, source string) (string, error) {
+	t.Helper()
+	if run != "--copy" {
+		return macTrialPath(root, run)
+	}
+	if !filepath.IsAbs(source) {
+		return "", errors.New("choose an absolute path to an ordinary save")
+	}
+	parent := filepath.Join(root, "level20")
+	if err := os.Mkdir(parent, 0700); err != nil && !os.IsExist(err) {
+		return "", err
+	}
+	parent, err := trialOutputParent(root, parent)
+	if err != nil {
+		return "", err
+	}
+	folder, _, err := convertTrial20(t, source, parent, trialBandDir(t))
+	if err != nil {
+		return "", err
+	}
+	return macTrialPath(root, folder)
+}
+
 func TestPlayTrial20Mac(t *testing.T) {
 	run := os.Getenv("KITHLANDS_TRIAL_MAC")
 	if run == "" {
@@ -103,7 +126,7 @@ func TestPlayTrial20Mac(t *testing.T) {
 		t.Fatalf("cannot start the private level 20 server: %v", err)
 	}
 	defer listener.Close()
-	path, err := macTrialPath(root, run)
+	path, err := launchMacTrial(t, root, run, os.Getenv("KITHLANDS_TRIAL_MAC_COPY"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -248,5 +271,43 @@ func TestMacConvertedRosterLock(t *testing.T) {
 	}
 	if _, err := macTrialPath(root, filepath.Join(dir, "trial.json")); err == nil {
 		t.Fatal("accepted individual file")
+	}
+}
+
+func TestMacTrialCopyLaunch(t *testing.T) {
+	root := disposableMacRoot(t)
+	source := filepath.Join(t.TempDir(), "ordinary save.json")
+	f := marchingTrio(t)
+	f.awardXP(5617 - f.Progress.XP)
+	if err := f.save(source); err != nil {
+		t.Fatal(err)
+	}
+	before, err := os.ReadFile(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path, err := launchMacTrial(t, root, "--copy", source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if filepath.Base(path) != "trial.json" || filepath.Dir(filepath.Dir(path)) != filepath.Join(root, "level20") {
+		t.Fatal(path)
+	}
+	lockTrialRoster(t, path)
+	g, rules := trialGame20(t), trialBandDir(t)
+	convertedTrialReport(t, g, rules, path)
+	if _, err := g.fieldHandler(rules, path); err != nil {
+		t.Fatal(err)
+	}
+	resumed, err := launchMacTrial(t, root, filepath.Dir(path), "")
+	if err != nil || resumed != path {
+		t.Fatal(resumed, err)
+	}
+	if _, err := launchMacTrial(t, root, "--copy", path); err == nil {
+		t.Fatal("accepted a converted roster")
+	}
+	after, err := os.ReadFile(source)
+	if err != nil || !bytes.Equal(before, after) {
+		t.Fatal("source changed", err)
 	}
 }
