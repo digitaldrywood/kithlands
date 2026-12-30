@@ -765,6 +765,16 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		f.grateDefeat(bit)
 		return
 	}
+	if key := relayEnemy(e.ID); key != 0 {
+		if f.Marks[relayGuard] == key {
+			delete(f.Marks, relayGuard)
+			f.dirty = true
+			if s, ok := f.coilRelayStop(); ok {
+				f.Progress.Message = s.Task
+			}
+		}
+		return
+	}
 	if bit := leatBit(e.ID); bit != 0 {
 		f.Marks[leatPack] &^= bit
 		f.dirty = true

@@ -65,7 +65,38 @@
   {"id":"toll_pier_sow_pillar","kind":"toll","name":"Brass strike post","prop":"Planks","x":72,"z":1172,"wild":true},
   {"id":"toll_pier_sow_door","kind":"toll","name":"Choir threshold","prop":"Planks","x":0,"z":1187,"wild":true}
  ],
+ "relay":{
+  "item":"iron","short":"No spare iron. Use the two vents instead.",
+  "routes":[
+   {"intro":"Leni says Joss has locked the cutters in till they fill his order. Cut the wire and give her three knocks at the split gong.",
+    "warning":"Stop the whistle thief at the split gong. Interrupt the warning blast.",
+    "call":{"site":"toll_pier_sow_gong","task":"Give Leni’s signal on the split gong.","line":"The bell above the Leat gives three short taps. A single heavy blow here starts the press. Leni keeps repeating her call.","choices":["Three quick taps","One heavy blow"],"retry":"Leni’s warning is three quick taps."},
+    "danger":"Stop the foreman at the east ear. Spread out or interrupt his bottles.",
+    "east":{"site":"toll_pier_sow_horn","task":"Count the glass crew out at the east ear.","line":"The foreman had his boot on the exit rope. Four cutters scramble out, then a fifth, carrying a boot with a wooden sole. “That’s all of us. Tell the bell girl we heard every knock.”","choices":["Free the exit rope"]},
+    "thanks":"Five cutters at my stove tonight. Leni’s earned a place at the table. That print in the glass came from an Ember Sow."},
+   {"intro":"Leni sketched a latch while she was home. When you cut the wire, set it at the west ear to keep the steam out of the glassworks.",
+    "warning":"Drive the ram hound off the west ear. A block draws a second charge.",
+    "call":{"site":"toll_pier_sow_fork","task":"Fit Leni’s latch to the west ear.","line":"Leni drew the catch hanging below the hinge. She’s added a little arrow for you. “Let the door’s own weight keep the steam out.”","choices":["Catch above hinge","Catch below hinge"],"correct":1,"retry":"Hang the catch below the hinge."},
+    "danger":"Clear the clinker queen at the east ear. Close to 2 m or dodge her second shot.",
+    "east":{"site":"toll_pier_sow_horn","task":"Open the inspection hatch at the east ear.","line":"You hear laughter. A cutter pushes out a tray of glass birds, each with a little iron catch for a tail. “Look at that. We didn’t lose a single one. Give the green one to Leni.”","choices":["Send Leni her bird"]},
+    "thanks":"The glass crew asked for six more latches and a bigger sheet of paper for Leni. The print in your glass is an Ember Sow’s."}
+  ],
+  "brace":{"site":"toll_pier_sow_hatch","task":"Check the pressure line at the cracked arch.","line":"The loose cable spits sparks into the steam. Pack one lump of iron ore under the clamp, or vent the line by hand at the nest box and singing bowl. Either way you’ll have to clear the east ear.","choices":["Use 1 iron ore","Use both vents"]},
+  "drain":{"site":"toll_pier_sow_box","task":"Drain the line at the nest box west of the arch.","line":"A pin rattles in the steam pipe. A bead of water hangs from the other tap. The plate reads “Water before steam.”","choices":["Open wet tap","Lift rattling pin"],"retry":"Drain the water first. Look for the wet tap."},
+  "vent":{"site":"toll_pier_sow_basin","task":"Release steam at the singing bowl by Beryl.","line":"The bowl’s stopped dripping. A copper tail leads back to the live wire. The wooden handle above the bowl is marked with a cloud.","choices":["Pull copper tail","Lift wooden handle"],"correct":1,"retry":"Leave the wire alone. Lift the wooden handle."}
+ },
  "patrols":[
+  {"id":"relay_cut","name":"Whistle thief","kind":"goblin","level":17,"x":-2,"z":1152,"to_x":-1,"to_z":1151,"bonusHP":275,"livery":"de9c3e","independentPace":true,"pacePhase":0.47,
+   "opener":{"name":"Warning blast","cue":"bolt","warning":"Interrupt or clear the blast together.","reach":9,"windup":2.3,"impact":15,"radius":3.4,"crowdPower":4,"recovery":1.7,"nextAttack":1.8}},
+  {"id":"relay_ram","name":"Ram hound","kind":"wolf","level":17,"x":-35,"z":1144,"to_x":-34,"to_z":1142,"bonusHP":270,"livery":"c79475","independentPace":true,"pacePhase":1.28,
+   "opener":{"name":"Pipe rush","warning":"Sidestep or interrupt. A block draws a second charge.","reach":6,"windup":2.4,"impact":15,"radius":3.4,"recovery":1.75,"nextAttack":1.8,"followOnBlock":true},
+   "followUp":{"name":"Return rush","warning":"Step out of its path.","windup":2.1,"impact":13,"radius":3.1}},
+  {"id":"relay_throw","name":"Foreman Joss","kind":"goblin","level":17,"x":37,"z":1143,"to_x":38,"to_z":1142,"bonusHP":438,"livery":"d6a448","independentPace":true,"pacePhase":1.72,
+   "opener":{"name":"Pitch bottle","cue":"bolt","warning":"Spread out or interrupt. Two hits shatter the second bottle.","reach":10,"windup":2.55,"impact":16,"radius":3.7,"crowdPower":5,"followOnCrowd":true,"recovery":1.8},
+   "followUp":{"name":"Glass rain","warning":"Dodge the falling glass or guard.","windup":2.25,"impact":14,"radius":3.4}},
+  {"id":"relay_brood","name":"Clinker queen","kind":"goblin","level":17,"x":37,"z":1143,"to_x":38,"to_z":1142,"bonusHP":429,"livery":"b25634","independentPace":true,"pacePhase":2.58,
+   "opener":{"name":"Clinker shot","cue":"bolt","warning":"Interrupt or close to 2 m. A distant hit triggers another shot.","reach":10,"windup":2.6,"impact":15,"radius":3.3,"volleyBeyond":2,"crowdPower":4,"recovery":1.85},
+   "followUp":{"name":"Scatter slag","cue":"scatter","warning":"Spread out. Dodge or guard the second shot.","windup":2.2,"impact":14,"radius":3.7,"crowdPower":4}},
   {"id":"sow_wire","kind":"goblin","name":"Coil robber","level":17,"x":-74,"z":1161,"to_x":-73,"to_z":1157,"livery":"ab7544","bonusHP":268,
    "opener":{"name":"Copper snare","warning":"Leave the wire before it tightens.","reach":6,"windup":2.45,"impact":9,"radius":3,"recovery":1.55,"nextAttack":1.85}},
   {"id":"sow_vent","kind":"slime","name":"Boiler louse","level":18,"x":36,"z":1162,"to_x":38,"to_z":1164,"livery":"df6228","bonusHP":331,

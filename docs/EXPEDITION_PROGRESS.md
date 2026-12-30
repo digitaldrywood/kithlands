@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Beryl and the relay · #346
+
+The earlier rescue now determines the route through the glassworks. Earned Mint continuations added two fights and 99.6 seconds solo or 54.3 seconds in a group. Quest XP remained fixed. Verified both wire orders, late saves and stale replies. Chrome showed the call, the clamp decision and the release at the east ear.
+
 ## December 29 · Starfall freight tally · #346
 
 Four earned runs matched the freight slip and chose whether to name Edro. Naming him lowered the coat from 39 to 31 gold. Protecting him paid a sample from the other load. Checked old saves, full bags, duplicate actions and both supplier choices. Chrome confirmed the loading book, the witness decision and arrival at the quay.

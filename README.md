@@ -212,6 +212,8 @@ After collecting Mint wages in the level 20 trial, visit Long rein at Saltglass.
 
 In Against the wind, follow the tapping at the scalded trough. [Use a bandage or go for linen](docs/proofs/expedition-leat-E866btTO/leat.webp). Get Leni under cover, then decide whether she rings the bell or leaves with Neve.
 
+In A nest of glass, remember where you sent Leni. Her bell call or her drawing tells you how to free the crew. At the [cracked arch](docs/proofs/expedition-relay-LuxVe8i1/relay.webp), use iron to clamp the cable or vent the pressure by hand.
+
 At level 15 in Coal Orchard, finish the water allocation and bring two iron to the engine tool rack. Smiths can [use a crystal for a cloak or buy silver for shoulder guards](docs/proofs/expedition-assay-PM5NYQcG/assay.webp). Check the Brass scales for the 18 gold silver lot. Press K at the tool rack and choose Here to see forge recipes.
 
 In the private level 20 trial, bring two iron to Kite Island. After **Eleven clicks**, a blacksmith can recover amber from a spare seal at the bond booth. Check which end of the pin has a rim before you strike it. Take the iron to the capstan forge for a blade, or spend the amber too for a fitted off-hand at Blacksmithing rank 2.

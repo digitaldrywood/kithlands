@@ -32,6 +32,9 @@ func pilotLeaf(p *pilgrimage, dir string, boss bool, leaf int) {
 			if n < c.f.progress(q) {
 				continue
 			}
+			if q.ID == coilQuest && n == 2 && c.f.Marks[relayProgress] == relayCall {
+				pilotCoilRelay(p, q, "voyage")
+			}
 			s := c.f.sowStep(j, n)
 			coalGuide(p, q, s.Site, true)
 			if i == 2 && n == 1 {

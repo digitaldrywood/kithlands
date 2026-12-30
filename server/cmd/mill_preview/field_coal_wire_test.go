@@ -79,6 +79,9 @@ func TestEarnedWireCrew(t *testing.T) {
 				p.continuous = false
 				p.checkpoint("Wire commission")
 				for n := range coil.Goal {
+					if n == 2 && p.f.Marks[relayProgress] == relayCall {
+						pilotCoilRelay(p, coil, label)
+					}
 					s := p.f.sowStep(&d.Jobs[1], n)
 					coalGuide(p, coil, s.Site, true)
 					p.visit(s.Site)

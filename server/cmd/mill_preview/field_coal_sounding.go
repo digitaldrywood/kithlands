@@ -42,6 +42,7 @@ type coilWhistle struct {
 }
 
 type coalSounding struct {
+	Relay                                                                     coilRelay
 	Leaf                                                                      singingLeaf
 	Whistle                                                                   coilWhistle
 	Pressure                                                                  pressureDef
@@ -89,6 +90,9 @@ func (f *fieldSession) checkSounding() error {
 	d := &f.secondToll.coal.Sounding
 	if len(d.Jobs) == 0 {
 		return nil
+	}
+	if err := d.Relay.check(f); err != nil {
+		return err
 	}
 	if err := d.Leaf.check(f); err != nil {
 		return err
@@ -167,6 +171,11 @@ func (f *fieldSession) sowStep(j *coalJob, n int) riverStep {
 	s := j.Steps[n]
 	switch j.Quest.ID {
 	case coilQuest:
+		if n == 2 {
+			if step, ok := f.coilRelayStop(); ok {
+				return step
+			}
+		}
 		if f.Marks[coilReserve] == 1 {
 			r := &d.Whistle.Reserve
 			switch n {
@@ -228,6 +237,14 @@ func (f *fieldSession) sowBook(book []questDef) []questDef {
 		}
 		n := f.progress(q)
 		if q.ID == coilQuest {
+			if r := f.relayRoute(); r != nil {
+				if n < 2 || f.Marks[relayProgress] != 0 {
+					q.Description += " " + r.Intro
+				}
+				if f.Marks[relayProgress] == relaySafe {
+					q.ReadyLine = r.Thanks
+				}
+			}
 			if f.Marks[coilReserve] == 1 && n == 0 {
 				q.Benefit = d.Whistle.Reserve.Brief
 			} else if k := f.Marks[coilTrail]; k >= 1 && k <= len(d.Stock) {
@@ -345,6 +362,12 @@ func (f *fieldSession) emberSowCard(site string, c *councilCard, add func(string
 		s = j.Steps[1]
 	}
 	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
+	if j.Quest.ID == coilQuest && n == 2 {
+		if _, ok := f.coilRelayStop(); ok {
+			f.coilRelayCard(c, s, add)
+			return c
+		}
+	}
 	if f.Marks["retry:"+site] > 0 && s.Retry != "" {
 		c.Question = s.Retry
 	}
@@ -384,6 +407,12 @@ func (f *fieldSession) emberSowReply(site, verb string) {
 	}
 	q := j.Quest
 	s := f.sowStep(j, n)
+	if q.ID == coilQuest && n == 2 {
+		if _, ok := f.coilRelayStop(); ok {
+			f.coilRelayReply(j, s, site, verb)
+			return
+		}
+	}
 	k := 0
 	if strings.HasSuffix(verb, ":1") {
 		k = 1
@@ -461,6 +490,12 @@ func (f *fieldSession) emberSowReply(site, verb string) {
 		f.dirty = true
 		return
 	}
+	if q.ID == coilQuest && n == 1 && f.relayRoute() != nil {
+		if site != s.Site || verb != "1:1" || !f.near(f.place(site)) || f.inBattle() {
+			return
+		}
+		f.setCoilRelay(relayCall)
+	}
 	if q.ID == coilQuest && n == 3 && f.Marks[coilTrail] != 0 && f.Marks[coilClue] == 0 {
 		f.questItem(coilClue, 1)
 		f.Progress.Message = f.sowStep(j, n).Task
@@ -485,6 +520,9 @@ func (f *fieldSession) sowDormant(id string) bool {
 	}
 	if bit := grateBit(id); bit != 0 {
 		return f.Marks[grateWave]&bit == 0
+	}
+	if key := relayEnemy(id); key != 0 {
+		return f.Marks[relayGuard] != key
 	}
 	if bit := leatBit(id); bit != 0 {
 		return f.Marks[leatPack]&bit == 0
