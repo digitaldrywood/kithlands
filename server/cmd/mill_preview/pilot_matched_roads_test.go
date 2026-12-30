@@ -15,10 +15,10 @@ import (
 )
 
 type roadJourney struct {
-	keepMint        bool
-	mintKit         []string
-	route, optional roadFights
-	gap             roadGap
+	keepMint, rescues bool
+	mintKit           []string
+	route, optional   roadFights
+	gap               roadGap
 }
 
 type roadFights struct {
@@ -56,7 +56,7 @@ func (j *roadJourney) record(c *campaign, r *roadRoles) {
 	j.checkKit(c, c.pressure.id)
 	e := c.pressure
 	b := &j.route
-	if strikerBit(e.id) != 0 || grateBit(e.id) != 0 || e.id == coalHound && c.f.Marks[coalPicker] != 0 {
+	if slices.Contains(breachCrew[:], e.id) || slices.Contains(c.f.secondToll.shoals.Echo.Cell.Guards, e.id) || strikerBit(e.id) != 0 || grateBit(e.id) != 0 || e.id == coalHound && c.f.Marks[coalPicker] != 0 {
 		b = &j.optional
 	}
 	switch e.id {
@@ -209,6 +209,7 @@ func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []strin
 		}()
 	}
 	var j roadJourney
+	j.rescues = road == "islands" && !solo && os.Getenv("KITHLANDS_MATCHED_RESCUES") == "1"
 	if solo && os.Getenv("KITHLANDS_MATCHED_KIT") == "1" {
 		j.keepMint = mode == "mint"
 		j.mintKit = p.wornKit()
@@ -296,6 +297,10 @@ func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []strin
 	if road == "islands" {
 		pilotShoals(p, dir, side)
 		pilotLightship(p, dir, side)
+		if j.rescues && (f.Marks[openCell] != 1 || !f.done(breachQuest) || f.PaidQuests[breachQuest].GearID == "") {
+			p.fail("lost rescue on return")
+		}
+
 		if os.Getenv("KITHLANDS_MATCHED_CANVAS") == "1" && (f.Marks[canvasWon] != 1 || f.Marks[unloadAid] != f.Marks[shoalFirst]) {
 			p.fail("lost earned deckhand")
 		}
@@ -369,4 +374,8 @@ func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []strin
 	record = append(record, j.route.fields(solo)...)
 	record = append(record, j.optional.fields(solo)...)
 	return record
+}
+
+func (c *campaign) matchingRescues() bool {
+	return c.roles != nil && c.roles.matched != nil && c.roles.matched.rescues
 }

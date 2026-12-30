@@ -342,18 +342,7 @@ func TestEarnedRainCell(t *testing.T) {
 				site := c.f.bellStop().Site
 				start := c.f.Elapsed
 				if route == "rescue" {
-					pierChoice(c, site, ":grate")
-					save("alarm")
-					for range 300 {
-						if c.f.shoalStep(5, 0).Task == c.f.secondToll.shoals.Echo.Cell.Clear {
-							break
-						}
-						c.fight()
-					}
-					if c.f.Marks[openCell] != 1 || c.f.shoalStep(5, 0).Task != c.f.secondToll.shoals.Echo.Cell.Clear {
-						c.fail("grate blocked")
-					}
-					save("free")
+					pilotRainCell(c, site, save)
 				}
 				pierChoice(c, site, ":0:0:0")
 				if c.f.Marks[falseBell] != 3 {
@@ -384,4 +373,19 @@ func TestEarnedRainCell(t *testing.T) {
 			})
 		}
 	}
+}
+
+func pilotRainCell(c *campaign, site string, save func(string)) {
+	pierChoice(c, site, ":grate")
+	save("alarm")
+	for range 300 {
+		if c.f.shoalStep(5, 0).Task == c.f.secondToll.shoals.Echo.Cell.Clear {
+			break
+		}
+		c.fight()
+	}
+	if c.f.Marks[openCell] != 1 || c.f.shoalStep(5, 0).Task != c.f.secondToll.shoals.Echo.Cell.Clear {
+		c.fail("grate blocked")
+	}
+	save("free")
 }

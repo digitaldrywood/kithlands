@@ -52,6 +52,10 @@ func pilotLaunch(p *pilgrimage, save func(string)) {
 			save("crossing")
 		}
 	}
+	if c.matchingRescues() {
+		pilotReturnRescue(p, p.trialDir, f.shoalIndex(shoalFirst), start, nil)
+		return
+	}
 	answer(cargo.Deliver.Site)
 	if c.v.Launch == nil || !c.v.Launch.Delivered {
 		c.fail("passenger still aboard")

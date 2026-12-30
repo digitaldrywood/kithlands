@@ -265,42 +265,7 @@ func TestEarnedReturnRescue(t *testing.T) {
 			post, q := d.Jobs[9].Quest, d.breach.Quest
 			start, xp, limit := p.f.Elapsed, p.f.Progress.XP, p.f.bagLimit(companyBag, 0)
 			pilotBreachCourse(c, i, false)
-			site := d.Launch.Cargo[i].Deliver.Site
-			c.visit(site)
-			save("rescue")
-			replyPier(c, site, fmt.Sprintf(":2:1:%d", p.f.shoalToken()))
-			c.tick("reply:toll:" + site + ":2:1:0")
-			if p.f.progress(q) != 2 || p.f.progress(post) != 2 || !p.f.returningWithTwins() || p.v.Pinned != q.ID {
-				c.fail("missing first passenger")
-			}
-			trialCheckpoint(p, dir)
-			other := d.Launch.Cargo[1-i].Deliver.Site
-			mintGuide(p, q.ID, other, true)
-			pilotBreachCourse(c, i, true)
-			pilotBreachCourse(c, 1-i, false)
-			pierChoice(c, other, []string{":breach:nerin", ":breach:iska"}[i])
-			pilotBreachCourse(c, 1-i, true)
-			pierChoice(c, d.Launch.Return.Site, ":breach:land")
-			if p.v.Launch != nil || p.f.progress(q) != 4 || p.f.progress(post) != 3 || p.f.Marks[provingReceipt] != 1 {
-				c.fail("missing rescue licence")
-			}
-			save("ashore")
-			t.Logf("Twin landing %.1fs, %d XP", p.f.Elapsed-start, p.f.Progress.XP)
-			for n := 4; n < 6; n++ {
-				wing := p.f.breachWing()
-				pierChoice(c, d.breach.Winch[wing], ":breach:fight")
-				if !c.v.Combat || (p.f.foe(breachCrew[2*wing]).Stun > 0) != (wing == i) {
-					c.fail("wrong snare")
-				}
-				for k := 0; k < 600 && c.v.Combat; k++ {
-					c.fight()
-				}
-				if p.f.progress(q) != n+1 || c.wipes > 0 {
-					c.fail("failed to clear winch")
-				}
-			}
-			pierChoice(c, d.breach.Dock, []string{":breach:locker", ":breach:belt"}[i])
-			save("twins")
+			pilotReturnRescue(p, dir, i, start, save)
 			c.visit(post.NPC)
 			c.claim(post.ID)
 			if i == 0 {
@@ -381,4 +346,50 @@ func TestReturnRescuePutIn(t *testing.T) {
 	if c.v.Launch == nil || !c.v.Launch.Boating || !c.f.done(post.ID) || c.f.progress(q) != 2 || c.f.Marks[provingReceipt] != 2 {
 		t.Fatal("lost first twin on resume")
 	}
+}
+
+func pilotReturnRescue(p *pilgrimage, dir string, i int, start float64, save func(string)) {
+	c := p.campaign
+	d := &p.f.secondToll.shoals
+	post, q := d.Jobs[9].Quest, d.breach.Quest
+	if save == nil {
+		save = p.saveMintGuide
+	}
+	site := d.Launch.Cargo[i].Deliver.Site
+	c.visit(site)
+	save("rescue")
+	replyPier(c, site, fmt.Sprintf(":2:1:%d", p.f.shoalToken()))
+	c.tick("reply:toll:" + site + ":2:1:0")
+	if p.f.progress(q) != 2 || p.f.progress(post) != 2 || !p.f.returningWithTwins() || p.v.Pinned != q.ID {
+		c.fail("missing first passenger")
+	}
+	trialCheckpoint(p, dir)
+	other := d.Launch.Cargo[1-i].Deliver.Site
+	mintGuide(p, q.ID, other, true)
+	pilotBreachCourse(c, i, true)
+	pilotBreachCourse(c, 1-i, false)
+	pierChoice(c, other, []string{":breach:nerin", ":breach:iska"}[i])
+	pilotBreachCourse(c, 1-i, true)
+	pierChoice(c, d.Launch.Return.Site, ":breach:land")
+	if p.v.Launch != nil || p.f.progress(q) != 4 || p.f.progress(post) != 3 || p.f.Marks[provingReceipt] != 1 {
+		c.fail("missing rescue licence")
+	}
+	save("ashore")
+	c.t.Logf("Twin landing %.1fs, %d XP", p.f.Elapsed-start, p.f.Progress.XP)
+	for n := 4; n < 6; n++ {
+		wing := p.f.breachWing()
+		pierChoice(c, d.breach.Winch[wing], ":breach:fight")
+		if !c.v.Combat || (p.f.foe(breachCrew[2*wing]).Stun > 0) != (wing == i) {
+			c.fail("wrong snare")
+		}
+		for k := 0; k < 600 && c.v.Combat; k++ {
+			c.fight()
+		}
+		if p.f.progress(q) != n+1 || c.wipes > 0 {
+			c.fail("failed to clear winch")
+		}
+	}
+	pierChoice(c, d.breach.Dock, []string{":breach:locker", ":breach:belt"}[i])
+	save("twins")
+
 }

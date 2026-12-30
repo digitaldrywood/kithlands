@@ -310,6 +310,9 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 					}
 					c.visit(s.Site)
 					capture(fmt.Sprintf("stop%d", index))
+					if index == 1 && c.matchingRescues() {
+						pilotRainCell(c, s.Site, p.saveMintGuide)
+					}
 					if len(c.f.shoalStep(i, n).Choices) == 0 {
 						c.fail("silent post " + s.Site)
 					}
@@ -390,6 +393,11 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 			if c.f.Leader != prior {
 				c.fail("lost prior leader after " + q.ID)
 			}
+		}
+		if i == 9 && c.matchingRescues() {
+			twin := d.breach.Quest
+			p.turnInFitting(twin, 1)
+			c.equipRoadFitting(twin)
 		}
 		if !c.f.done(q.ID) {
 			c.fail("not paid")

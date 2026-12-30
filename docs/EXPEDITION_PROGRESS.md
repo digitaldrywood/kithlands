@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Both rescues on a single crossing · #354
+
+Six TestMatchedMintRoads journeys from the same earned level 15 Mint trio finished at level 20 and reloaded on the gameplay in 5cf9ec665. [Three direct runs](proofs/expedition-return-rescues-wirgiTBp/direct.csv) took 18.9–19.2 simulated minutes apiece. [The same controls with both rescues](proofs/expedition-return-rescues-wirgiTBp/rescues.csv) took 21.3–21.8 minutes. Set KITHLANDS_MATCHED_RESCUES=1 for the rain well and both winches. Default followers, edited orders and two manual handoffs each added three encounters. With default followers damage rose from 615 to 863. Across 111 fights and 2.03 aggregate simulated hours there were no downs, meals, drinks or bandages. The need for recovery remains unresolved. No first-time player hours were measured.
+
 ## December 30 · Two passengers on the way back · #354
 
 The [licence run at Cod’s End](proofs/expedition-twin-Hwtd2o5F/pickup.webp) now lets a trio collect both twins without repeating the outbound journey. The first passenger snares the attackers at one winch. [West and east replays](proofs/expedition-twin-Hwtd2o5F/returns.txt) finished both fights and hand-ins in 185.8 and 184.5 simulated seconds with 52% and 71% minimum health. TestEarnedReturnRescue reloaded afloat and after payment, checked that the licence paid once, and followed the lead to Aster. TestBreach, TestLaunchRecovery and TestReturnRescuePutIn covered the original route, solo delivery, older saves and putting in early.
