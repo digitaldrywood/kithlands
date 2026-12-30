@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -32,6 +33,19 @@ func TestPilotShelfPost(t *testing.T) {
 func pilotShelfPost(p *pilgrimage, dir string, side int, save func(string)) {
 	c := p.campaign
 	start := c.f.Elapsed
+	payment := pilotPostLetters(p, dir, side, save, nil)
+	office := c.f.postOffice()
+	c.visit(office.ID)
+	trialCheckpoint(p, dir)
+	if c.v.Post == nil || c.v.Post.Office == nil || *c.v.Post.Office != office.point || !c.f.mailboxOpen(false) {
+		c.fail("office unavailable")
+	}
+	save("office")
+	c.t.Logf("post %d %.1fs, %dg, %s", side, c.f.Elapsed-start, payment, office.ID)
+}
+
+func pilotPostLetters(p *pilgrimage, dir string, side int, save func(string), atRope func()) int {
+	c := p.campaign
 	q := c.f.secondToll.shelf.Jobs[postIndex].Quest
 	if c.f.postState() != nil || c.f.Marks[shelfKey] != side+1 || c.f.postMailbox() {
 		c.fail("early office")
@@ -67,10 +81,16 @@ func pilotShelfPost(p *pilgrimage, dir string, side int, save func(string)) {
 		if !c.f.postReady(n) {
 			c.fail("out of cover at " + dest)
 		}
+		if atRope != nil && dest == shelfPrefix+"rope" && (c.v.Council == nil || !strings.Contains(c.v.Council.Clue, c.f.secondToll.shelf.Errands.Wick)) {
+			c.fail("missing Tallow lead")
+		}
 		save("letter" + label)
 		pierChoice(c, dest, ":"+c.f.shelfToken(postIndex, n)+"0")
 		if c.f.progress(q) != n+1 || c.f.Marks[postRange] != 0 {
 			c.fail("lost letter " + dest)
+		}
+		if atRope != nil && dest == shelfPrefix+"rope" {
+			atRope()
 		}
 	}
 	if c.v.Post != nil {
@@ -85,14 +105,7 @@ func pilotShelfPost(p *pilgrimage, dir string, side int, save func(string)) {
 	if c.f.Gold != gold+q.Gold || !c.f.done(shelfPost) {
 		c.fail("bad post reward")
 	}
-	office := c.f.postOffice()
-	c.visit(office.ID)
-	trialCheckpoint(p, dir)
-	if c.v.Post == nil || c.v.Post.Office == nil || *c.v.Post.Office != office.point || !c.f.mailboxOpen(false) {
-		c.fail("office unavailable")
-	}
-	save("office")
-	c.t.Logf("post %d %.1fs, %dg, %s", side, c.f.Elapsed-start, c.f.Gold-gold, office.ID)
+	return c.f.Gold - gold
 }
 
 func TestShelfPostRecovery(t *testing.T) {

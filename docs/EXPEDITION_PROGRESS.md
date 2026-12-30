@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Run errands on the way back · #354
+
+[The letter at East Rope Walk](proofs/expedition-rope-walk-upItO13V/letter.webp) points east to Loen while the stall job is available. At the bell, Kelda can take the dam report on the return leg. TestEarnedUpperShelf retained all 17 payments and five fights on each earned save. Walking fell from 910.8 to 840.1 simulated seconds solo and 930.7 to 833.0 with companions. This comparison includes removing test-only trips to check fares and the mailbox. TestShelfPostRecovery and TestShelfDecoyRecovery passed separately. Most of the route still consists of walking.
+
 ## December 30 · The first fresh crossing to 26 · #354
 
 TestFreshTwenty with the private frontier rules took a solo Orchard founder from a blank roster through the second rescue and reload in 8,306.8 simulated seconds. The journey covered 25,089 metres and 117 encounters with 1,182.3 seconds in combat. The lowest health was 38% and no one fell. The final balance was 2,251 gold and 29,766 XP. No workshop purchases on this run. The older pilot stopped at the punt because its fixed job count rejected the 18-job route. Both earned TestEarnedUpperShelf parties also finished separately. Other fresh routes remain under test.

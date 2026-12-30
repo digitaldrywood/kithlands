@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -88,10 +89,9 @@ func pilotUpperShelfRun(p *pilgrimage, dir string, side int, save func(string)) 
 	pierChoice(c, shelfSail, ":cross")
 	c.visit("shelf_inn")
 	save("quay")
-	pilotDecoy(p, dir, side, save)
+	pilotDecoyCharts(p, dir, side, save)
 	report("decoy")
 	pilotWhale(p, dir, 1, side, "")
-	upperShelfJob(p, mereRace-1, side)
 	upperShelfJob(p, 6, side)
 	report("reply")
 	save("reply")
@@ -101,8 +101,7 @@ func pilotUpperShelfRun(p *pilgrimage, dir string, side int, save func(string)) 
 	c.visit("shelf_hut")
 	upperShelfJob(p, 7, side)
 	save("bell")
-	pilotShelfPost(p, dir, side, save)
-	upperShelfJob(p, yardStall, side)
+	pilotPostLetters(p, dir, side, save, func() { upperShelfJob(p, yardStall, side) })
 	report("yard")
 	save("yard")
 	pierChoice(c, shelfBack, ":punt")
@@ -112,7 +111,6 @@ func pilotUpperShelfRun(p *pilgrimage, dir string, side int, save func(string)) 
 		c.fail("failed to reach 26 on two shores")
 	}
 	save("level26")
-
 }
 
 func upperShelfJob(p *pilgrimage, i, side int) {
@@ -129,6 +127,12 @@ func upperShelfJob(p *pilgrimage, i, side int) {
 			for a := range call {
 				press(call[len(call)-1-a])
 			}
+		case i == 6 && n == 1:
+			c.visit(s.Site)
+			if c.v.Council == nil || !strings.Contains(c.v.Council.Clue, f.secondToll.shelf.Errands.Dam) {
+				c.fail("missing dam lead")
+			}
+			replyPier(c, s.Site, ":"+f.shelfToken(i, n)+fmt.Sprint(s.Correct))
 		case i == 7 && n == 1 || i == yardStall && n == 0:
 			press(side)
 		default:
@@ -137,6 +141,9 @@ func upperShelfJob(p *pilgrimage, i, side int) {
 		if f.progress(q) != n+1 {
 			c.fail("lost step " + s.Site)
 		}
+	}
+	if i == 6 {
+		upperShelfJob(p, mereRace-1, side)
 	}
 	c.visit(q.NPC)
 	if q.ID == shelfBell {

@@ -174,6 +174,10 @@
     {"id":"toll_pier_shelf_sealpot","kind":"toll","prop":"Planks","name":"Sealing wax","wild":true,"x":-30,"z":1954},
     {"id":"toll_pier_shelf_stall","kind":"toll","prop":"Planks","name":"Net Row stall","wild":true,"x":-13,"z":1954}
   ],
+  "errands":{
+    "dam":"Kelda needs help at the dam. Stop southwest at the lodge on your way back.",
+    "wick":"After this letter, walk east to Loen. The stall at Tallow Yard needs a keeper."
+  },
   "frontier":{
     "quests": {
       "shelf_parallax": 20,

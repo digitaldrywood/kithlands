@@ -22,6 +22,7 @@ const (
 
 type lanternShelf struct {
 	Frontier  frontierLevels
+	Errands   struct{ Dam, Wick string }
 	Habitat   habitat
 	Circle    streetCircle
 	Tradition tradition
@@ -59,7 +60,7 @@ func (f *fieldSession) initShelf(dir string) error {
 	if err = json.Unmarshal(b, d); err != nil {
 		return err
 	}
-	if len(d.Jobs) != 33 || len(d.Jobs[3].Reverse) != 2 || len(d.Jobs[1].Reverse) != 3 || len(d.Observations) != 2 || d.Shelf.Anchor != shelfBack || d.Shelf.South != d.Shelf.Z+d.Shelf.D/2 || slices.Contains([]string{d.Shelf.Name, d.Locked, d.Cross, d.Back, d.Freight, d.Hide, d.Leave, d.Plot, d.Fight, d.Reroute}, "") {
+	if len(d.Jobs) != 33 || len(d.Jobs[3].Reverse) != 2 || len(d.Jobs[1].Reverse) != 3 || len(d.Observations) != 2 || d.Shelf.Anchor != shelfBack || d.Shelf.South != d.Shelf.Z+d.Shelf.D/2 || slices.Contains([]string{d.Errands.Dam, d.Errands.Wick, d.Shelf.Name, d.Locked, d.Cross, d.Back, d.Freight, d.Hide, d.Leave, d.Plot, d.Fight, d.Reroute}, "") {
 		return fmt.Errorf("incomplete Lantern Shelf")
 	}
 	for _, a := range [][]string{d.Testimony, d.Victims, d.Rescue, d.Voices, d.Endings, d.Benefits, d.Observations[0], d.Observations[1]} {
@@ -430,6 +431,16 @@ func (f *fieldSession) shelfCard(site fieldSite, c *councilCard, add func(string
 		add("leave", d.Leave)
 		return c
 	}
+	switch site.ID {
+	case shelfPrefix + "trace":
+		if i == 6 && f.shelfErrand(mereRace-1) {
+			c.Clue += " " + d.Errands.Dam
+		}
+	case shelfPrefix + "rope":
+		if i == postIndex && f.shelfErrand(yardStall) {
+			c.Clue += " " + d.Errands.Wick
+		}
+	}
 	if i == netCreel && f.netCard(n, c, add) {
 		return c
 	}
@@ -614,4 +625,9 @@ func (f *fieldSession) shelfReply(site, verb string) {
 	} else if f.skiffAt(site) {
 		f.detourHost = site
 	}
+}
+
+func (f *fieldSession) shelfErrand(i int) bool {
+	q := &f.secondToll.shelf.Jobs[i].Quest
+	return f.activeLevel() >= q.Level && f.done(q.After) && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0
 }

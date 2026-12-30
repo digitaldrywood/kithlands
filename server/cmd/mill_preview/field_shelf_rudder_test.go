@@ -38,12 +38,38 @@ func TestEarnedDecoy(t *testing.T) {
 
 func pilotDecoy(p *pilgrimage, dir string, linked int, save func(string)) {
 	c := p.campaign
-	start, kills, wipes := c.f.Elapsed, c.kills, c.wipes
 	for _, id := range []string{woodWhale, shelfWhale, "wood_plumb", "wood_scions", "wood_head"} {
 		if c.f.done(id) {
 			c.fail("unexpected prior quest " + id)
 		}
 	}
+	want := pilotDecoyCharts(p, dir, linked, save)
+	c.visit(launchSlip)
+	save("passages")
+	gold, xp := c.f.Gold, c.f.Progress.XP
+	for k, id := range landingIDs {
+		if want&(1<<k) == 0 {
+			if c.f.shelfPass(launchSlip, "launch:"+id) != "" {
+				c.fail("sacrificed chart still works")
+			}
+			continue
+		}
+		pierChoice(c, launchSlip, ":launch:"+id)
+		if !c.f.near(c.f.place(id)) {
+			c.fail("wrong landing")
+		}
+		trialCheckpoint(p, dir)
+		save(fmt.Sprintf("landing-%d", k))
+		pierChoice(c, id, ":launch:"+launchSlip)
+		if !c.f.near(c.f.place(launchSlip)) || gold != c.f.Gold || xp != c.f.Progress.XP {
+			c.fail("repeat return reward")
+		}
+	}
+}
+
+func pilotDecoyCharts(p *pilgrimage, dir string, linked int, save func(string)) int {
+	c := p.campaign
+	start, kills, wipes := c.f.Elapsed, c.kills, c.wipes
 	if c.f.launchMask() != 0 || c.f.foe(launchFoes[0]) != nil || c.f.foe(launchFoes[1]) != nil {
 		c.fail("early launch")
 	}
@@ -119,27 +145,7 @@ func pilotDecoy(p *pilgrimage, dir string, linked int, save func(string)) {
 		c.fail("wrong launch or kills")
 	}
 	c.t.Logf("Launch party=%d spent=%.1fs kills=%d wipes=%d mask=%d", c.f.Progress.Size, c.f.Elapsed-start, c.kills-kills, c.wipes-wipes, want)
-	c.visit(launchSlip)
-	save("passages")
-	gold, xp := c.f.Gold, c.f.Progress.XP
-	for k, id := range landingIDs {
-		if want&(1<<k) == 0 {
-			if c.f.shelfPass(launchSlip, "launch:"+id) != "" {
-				c.fail("sacrificed chart still works")
-			}
-			continue
-		}
-		pierChoice(c, launchSlip, ":launch:"+id)
-		if !c.f.near(c.f.place(id)) {
-			c.fail("wrong landing")
-		}
-		trialCheckpoint(p, dir)
-		save(fmt.Sprintf("landing-%d", k))
-		pierChoice(c, id, ":launch:"+launchSlip)
-		if !c.f.near(c.f.place(launchSlip)) || gold != c.f.Gold || xp != c.f.Progress.XP {
-			c.fail("repeat return reward")
-		}
-	}
+	return want
 }
 
 func pilotLaunchFight(c *campaign, save func(string), label string) {
