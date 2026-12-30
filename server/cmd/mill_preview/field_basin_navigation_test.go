@@ -318,3 +318,124 @@ func pilotTowApproach(p *pilgrimage, dir string, side int, save func(string)) {
 	save("marit")
 	pierChoice(c, woodHome, ":punt")
 }
+
+func TestEarnedTowReturn(t *testing.T) {
+	root := os.Getenv("KITHLANDS_TOW_RETURNS")
+	if root == "" {
+		t.Skip("set KITHLANDS_TOW_RETURNS to the four fresh tow deliveries")
+	}
+	dir := frontierBandDir(t)
+	g, _ := frontierGame(t, dir)
+	for _, road := range []string{"Lightship", "Orchard"} {
+		for side, party := range []string{"solo", "trio"} {
+			name := road + "-" + party
+			t.Run(name, func(t *testing.T) {
+				p, save := earnedDrillWithGame(t, g, dir, filepath.Join(root, name+"-tow.json"), name)
+				c, f := p.campaign, p.f
+				if !f.done("basin_tow") || f.done("basin_comb") || f.level() != 27 || f.Progress.Size != 1+2*side {
+					t.Fatal("expected earned Pole Reach delivery")
+				}
+				p.continuous = true
+				c.collectNearby = true
+				c.provisioned = true
+				c.pressure = &partyPressure{}
+				pilotTowReturn(p, dir, side, save)
+				p.continuous = false
+				trialCheckpoint(p, dir)
+				if !p.f.done(combQuest) || p.f.Marks[combCut] != f.Marks[combCut] || p.f.Progress.XP != f.Progress.XP {
+					t.Fatal("lost fish ladder on return")
+				}
+				save("return")
+			})
+		}
+	}
+}
+
+func pilotTowReturn(p *pilgrimage, dir string, side int, save func(string)) {
+	c, f := p.campaign, p.f
+	t, kills := c.t, c.kills
+	start, xp := f.Elapsed, f.Progress.XP
+	offer := f.basinShoreOffer(basinComb, f.shoalIndex(basinFrom))
+	if offer.ID == "" || !strings.Contains(f.basinShoreLead(basinComb), offer.Name) {
+		c.fail("missing next shore job")
+	}
+	pierChoice(c, basinBack, ":return")
+	if f.inShelf(f.anchor()) {
+		pierChoice(c, shelfBack, ":cross")
+		pierChoice(c, woodCart, ":cross")
+	}
+	pilotWhale(p, dir, 0, side, "")
+	if !f.done("wood_batch") {
+		pilotGarthBatch(p, side)
+	}
+	pierChoice(c, f.woodCradle(false), ":cross")
+	q := f.secondToll.wood.Jobs[7].Quest
+	c.acceptQuest(q.ID)
+	for n := range q.Goal {
+		s := f.woodStep(7, n)
+		mintGuide(p, q.ID, s.Site, true)
+		k := 0
+		if n == 1 {
+			k = 2 - f.Marks[woodShaft]
+		}
+		pierChoice(c, s.Site, ":"+f.woodToken(7, n, k))
+	}
+	c.visit(q.NPC)
+	c.claim(q.ID)
+	runRootboundWell(p, dir, 0, f.Marks[woodShaft]-1)
+	pierChoice(c, f.woodCradle(true), ":cross")
+	whaleReunion(p, dir, 0, side, "")
+	pilotShelfReturn(p, side)
+	pierChoice(c, shelfBack, ":punt")
+	t.Logf("Return %.1fs XP %d gain %d margin %d kills %d", f.Elapsed-start, f.Progress.XP, f.Progress.XP-xp, f.Progress.XP-f.rules.Levels[27], c.kills-kills)
+
+	if c.f != f || !p.continuous || f.level() < 28 || !f.inBasin(f.anchor()) || f.Marks[whaleAddress] != side+1 || !f.done("wood_graft") || f.done("wood_drawroot") || f.done(kiteQuest) || c.wipes > 0 {
+		c.fail("lost return to Doss")
+	}
+	save("ladder")
+	pilotCombRun(p, dir, 0)
+	if c.f != f || !f.done(combQuest) || f.Marks[combCut] != f.Marks[basinFirst] || c.wipes > 0 {
+		c.fail("lost fish ladder")
+	}
+}
+
+func pilotShelfReturn(p *pilgrimage, side int) {
+	c, f := p.campaign, p.f
+	for _, i := range []int{mereRace, kiteFirst, kiteMimic, havenList, havenSound} {
+		q := f.secondToll.shelf.Jobs[i].Quest
+		if f.done(q.ID) {
+			continue
+		}
+		c.acceptQuest(q.ID)
+		for n := range q.Goal {
+			s := f.shelfStep(i, n)
+			mintGuide(p, q.ID, s.Site, true)
+			k := s.Correct
+			if i == mereRace && n == 2 || i == kiteMimic && n == 0 || i == havenList && n == 1 {
+				k = side
+			}
+			pierChoice(c, s.Site, ":"+f.shelfToken(i, n)+fmt.Sprint(k))
+		}
+		c.visit(q.NPC)
+		c.claim(q.ID)
+	}
+}
+
+func pilotGarthBatch(p *pilgrimage, side int) {
+	c, f := p.campaign, p.f
+	q := f.secondToll.wood.Jobs[15].Quest
+	c.acceptQuest(q.ID)
+	for n := range q.Goal {
+		s := f.woodStep(15, n)
+		mintGuide(p, q.ID, s.Site, true)
+		k := 0
+		if n == 0 {
+			k = side
+		} else if n == 2 {
+			k = 1 - side
+		}
+		pierChoice(c, s.Site, ":"+f.woodToken(15, n, k))
+	}
+	c.visit(q.NPC)
+	c.claim(q.ID)
+}

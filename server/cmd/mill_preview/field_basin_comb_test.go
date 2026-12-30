@@ -49,6 +49,13 @@ func TestEarnedComb(t *testing.T) {
 func pilotComb(t *testing.T, f *fieldSession, dir string, mode int) *campaign {
 	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, dodgeWarnings: true}
 	p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "comb.json"), trialDir: dir}
+	pilotCombRun(p, dir, mode)
+	return c
+}
+
+func pilotCombRun(p *pilgrimage, dir string, mode int) {
+	c := p.campaign
+	t, f, kills := c.t, c.f, c.kills
 	d := &f.secondToll.basin
 	j := d.Jobs[basinComb]
 	q := j.Quest
@@ -57,7 +64,7 @@ func pilotComb(t *testing.T, f *fieldSession, dir string, mode int) *campaign {
 		at.Z += 3
 		yardFixture(c, fmt.Sprintf("comb%d%s", mode, name), at)
 	}
-	start, xp, gold := c.f.Elapsed, c.f.Progress.XP, c.f.Gold
+	start, xp := c.f.Elapsed, c.f.Progress.XP
 	for _, id := range d.Comb.Guards {
 		if f.foe(id) != nil {
 			c.fail("fish ladder active before warning")
@@ -102,7 +109,7 @@ func pilotComb(t *testing.T, f *fieldSession, dir string, mode int) *campaign {
 		}
 		t.Logf("screen %d %.1fs low %d kills %d", index, c.f.Elapsed-start, c.low, c.kills)
 	}
-	if c.kills != want {
+	if c.kills-kills != want {
 		c.fail("unearned teeth")
 	}
 	fork := j.Steps[4].Site
@@ -115,10 +122,11 @@ func pilotComb(t *testing.T, f *fieldSession, dir string, mode int) *campaign {
 		c.fail("opened before turn-in")
 	}
 	c.visit(q.NPC)
+	gold := c.f.Gold
 	c.claim(q.ID)
 	trialCheckpoint(p, dir)
-	if c.v.Basin.Refuge != cut+1 || c.f.Gold-gold != q.Gold || c.f.PaidQuests[q.ID].XP != q.XP {
-		c.fail("wrong ladder outcome")
+	if c.v.Basin.Refuge != cut+1 || c.f.Gold-gold != q.Gold || c.f.PaidQuests[q.ID].Gold != q.Gold || c.f.PaidQuests[q.ID].XP != q.XP {
+		c.fail(fmt.Sprintf("ladder refuge %d, cut %d, gold gain %d, receipt %+v", c.v.Basin.Refuge, cut+1, c.f.Gold-gold, c.f.PaidQuests[q.ID]))
 	}
 	save("refuge", fork)
 	offer := d.Comb.Offers[cut]
@@ -154,8 +162,7 @@ func pilotComb(t *testing.T, f *fieldSession, dir string, mode int) *campaign {
 			t.Fatal(err)
 		}
 	}
-	t.Logf("comb %d %.1fs XP %d kills %d low %d%% %s", mode, c.f.Elapsed-start, c.f.Progress.XP-xp, c.kills, c.low, offer.Gift)
-	return c
+	t.Logf("comb %d %.1fs XP %d kills %d low %d%% %s", mode, c.f.Elapsed-start, c.f.Progress.XP-xp, c.kills-kills, c.low, offer.Gift)
 }
 
 func TestCombFullBags(t *testing.T) {

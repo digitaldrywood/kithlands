@@ -106,6 +106,22 @@ func pilotUpperShelfRun(p *pilgrimage, dir string, side int, save func(string)) 
 	save("yard")
 	pierChoice(c, shelfBack, ":punt")
 	next := pilotBasinRescue(p, dir, name, side, save)
+	if next == basinRelief {
+		c.visit(basinBack)
+		if c.v.Council == nil || !strings.Contains(c.v.Council.Clue, f.secondToll.wood.Jobs[15].Quest.Name) {
+			c.fail("missing transfer to Orren")
+		}
+		save("transfer")
+		replyPier(c, basinBack, ":return")
+		pierChoice(c, shelfBack, ":cross")
+		pierChoice(c, woodCart, ":cross")
+		pilotGarthBatch(p, side)
+		pierChoice(c, woodHome, ":punt")
+		if f.level() >= 26 {
+			pilotBasinCrossing(p, dir, name, side, basinRelief)
+			next = basinTow
+		}
+	}
 	report("rescue")
 	if next != basinTow || f.level() < 26 || !f.done("basin_relief") || f.done("basin_jaw") || c.wipes > wipes || f != c.f {
 		c.fail("failed to reach 26 on two shores")

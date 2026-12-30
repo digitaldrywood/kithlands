@@ -21,7 +21,7 @@ const (
 type basinBoatRule struct {
 	Skill                      int
 	Sheltered                  [2]string
-	Next, Elsewhere            string
+	Next, Transfer, Elsewhere  string
 	Skip, Ride, Launch         string
 	Current, Helpers, Shelters []string
 	Winding, Tow               float64
@@ -31,7 +31,7 @@ func (f *fieldSession) checkReedboat() error {
 	d := &f.secondToll.basin
 	b := &d.Boat
 	m := &d.Basin
-	if b.Skill <= 0 || b.Winding <= 0 || b.Winding >= 4 || b.Tow <= 0 || b.Tow > b.Winding || b.Next == "" || b.Elsewhere == "" || slices.Contains(b.Sheltered[:], "") || b.Skip == "" || b.Ride == "" || b.Launch == "" || len(b.Current) != 2 || len(b.Helpers) != 2 || len(b.Shelters) != 2 || slices.Contains(slices.Concat(b.Current, b.Helpers, b.Shelters), "") {
+	if b.Skill <= 0 || b.Winding <= 0 || b.Winding >= 4 || b.Tow <= 0 || b.Tow > b.Winding || b.Next == "" || b.Transfer == "" || b.Elsewhere == "" || slices.Contains(b.Sheltered[:], "") || b.Skip == "" || b.Ride == "" || b.Launch == "" || len(b.Current) != 2 || len(b.Helpers) != 2 || len(b.Shelters) != 2 || slices.Contains(slices.Concat(b.Current, b.Helpers, b.Shelters), "") {
 		return fmt.Errorf("incomplete reedboat instructions")
 	}
 	if len(m.Ferry) != 3 || len(m.Snags) != 6 || f.onReedboat(f.place(basinLaunch).point) || !f.onReedboat(f.reedboatLanding()) {
@@ -152,6 +152,22 @@ func (f *fieldSession) basinShoreLead(i int) string {
 	if i == basinRelief {
 		prefix = d.Boat.Sheltered[f.shoalIndex(basinFirst)] + " "
 	}
+	berth := d.Passage.Berths[shore]
+	for _, destination := range []int{shore, 1 - shore} {
+		offer := f.basinShoreOffer(i, destination)
+		if offer.ID == "" {
+			continue
+		}
+		host, _, _ := strings.Cut(f.place(offer.NPC).Name, ",")
+		if destination != shore {
+			return prefix + fmt.Sprintf(d.Boat.Transfer, next.Level, berth, d.Passage.Berths[destination], host, offer.Name)
+		}
+		return prefix + fmt.Sprintf(d.Boat.Next, next.Level, berth, host, offer.Name)
+	}
+	return prefix + fmt.Sprintf(d.Boat.Elsewhere, next.Level, berth)
+}
+
+func (f *fieldSession) basinShoreOffer(i, shore int) questDef {
 	jobs, prefer := f.secondToll.wood.Jobs, woodRegister
 	if i == basinComb {
 		prefer = 21
@@ -161,15 +177,15 @@ func (f *fieldSession) basinShoreLead(i int) string {
 		if i == basinTow {
 			prefer = mereRace
 		}
+	} else if i == basinRelief && f.done("wood_windfall") {
+		prefer = 15
 	}
-	berth := d.Passage.Berths[shore]
 	for n := range len(jobs) {
 		offer := jobs[(prefer+n)%len(jobs)].Quest
 		if offer.Level > f.activeLevel() || !f.done(offer.After) || f.done(offer.ID) || offer.ID == kiteQuest || offer.ID == "wood_drawroot" {
 			continue
 		}
-		host, _, _ := strings.Cut(f.place(offer.NPC).Name, ",")
-		return prefix + fmt.Sprintf(d.Boat.Next, next.Level, berth, host, offer.Name)
+		return offer
 	}
-	return prefix + fmt.Sprintf(d.Boat.Elsewhere, next.Level, berth)
+	return questDef{}
 }

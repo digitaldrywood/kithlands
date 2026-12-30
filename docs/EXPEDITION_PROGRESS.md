@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 30 · Crossing the Basin with no local work left · #355
+
+A fresh Lightship solo run stopped at 28,975 XP. Blind Quay had no eligible work left. The [punt now names a job on the other shore](proofs/expedition-helm-HAXpKC7Q/boat.webp). Replaying that same level 24 arrival through TestEarnedUpperShelf/solo, the founder finished Orren’s batch, rescued both families and reloaded at 29,635 XP. The threshold for 26 remains 29,000.
+
+TestEarnedTowReturn carried four earlier level 27 tow saves through the carved whale reunion, Rootbound Well, Shelf work and Doss’s fish ladder. Lightship solo and trio reloaded at 36,618 and 36,523 XP. Orchard solo and trio reached 37,317 and 37,531. The four sections took 11.4, 11.4, 11.1 and 13.5 simulated minutes respectively. Both solo crews chose fish and both trios chose reeds. The test checks quest gold at turn-in separately from fight loot. These are saved sections. Uninterrupted runs from creation remain under test with KITHLANDS_CROSS_FRONTIER=1 and KITHLANDS_FISH_LADDER=1.
+
 ## December 30 · The tow at Haul’s wheel · #354
 
 [Two moments at the helm](proofs/expedition-helm-HAXpKC7Q/brace.webp) show the exposed companion and the protected wheel in paused browser replays. The [four scripted Lightship runs](proofs/expedition-helm-HAXpKC7Q/crew.csv) started from earned Mint saves. Missing both tows cost Rook 18 mana per hit. A clean brace on the first tow staggered Haul and ended the fight before a second tow. The preset trio also succeeded when a follower held the ring. The solo run bypassed the optional captain. TestTowBrace covers the solo and legacy casts. TestEarnedWheelBrace verified both outcomes after reload. All nine targeted tests, make validate-data and make balance-sim passed.

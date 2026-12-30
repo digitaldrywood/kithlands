@@ -138,9 +138,16 @@ func TestFreshTwenty(t *testing.T) {
 					p.fail("lost the fresh party on the tow")
 				}
 				snapshot("tow")
+				if os.Getenv("KITHLANDS_FISH_LADDER") == "1" {
+					pilotTowReturn(p, dir, side, snapshot)
+					snapshot("refuge")
+				}
 			}
 			p.continuous = false
 			p.checkpoint("Fresh " + road + " return")
+			if frontier && os.Getenv("KITHLANDS_FISH_LADDER") == "1" && (!p.f.done(combQuest) || p.f.level() < 28 || p.f.Marks[combCut] != f.Marks[combCut] || p.f.Progress.XP != f.Progress.XP) {
+				t.Fatal("lost fish ladder on reload")
+			}
 			if frontier && (p.f.level() < 27 || p.f.Marks[sieveSupper] != 1 || !p.f.done(p.f.secondToll.basin.Jobs[basinTow].Quest.ID) || !p.f.done("basin_relief") || !p.f.done(shelfBell) || !p.f.done(shelfPost) || p.f.level() != f.level() || p.f.TalentPlan.OpenThrough != len(f.rules.Levels)) {
 				t.Fatal("lost frontier build")
 			}
