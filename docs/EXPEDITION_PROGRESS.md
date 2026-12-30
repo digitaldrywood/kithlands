@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 30 · How much of the road is required? · #354
+
+[Four fresh pilots](proofs/expedition-fieldwork-b9Bd7Qgk/baseline.csv) on af87a9ebe reached 20 and came home in 80.6–88.7 simulated minutes. From the first level 15 checkpoint to home took 24.8–32.7 minutes. Across 423 encounters no one went down. Human hours remain unmeasured. Keep the public cap at 15. Measure required story encounters and optional detours separately. A skipped side job adds no depth to the direct route.
+
+The next build connects the [Night Post](proofs/expedition-fieldwork-b9Bd7Qgk/post.webp), [Beryl’s cooking](proofs/expedition-fieldwork-b9Bd7Qgk/wheel.webp) and [Ida’s First Aid](proofs/expedition-fieldwork-b9Bd7Qgk/sling.webp). The [Windfall piglet](proofs/expedition-fieldwork-b9Bd7Qgk/cart.webp) leaves the cart [when freed](proofs/expedition-fieldwork-b9Bd7Qgk/released.webp). Reviewed the web scenes, ran 24 targeted tests plus TestWindfallReturn, make validate-data balance-sim, browser reload and headless Mac trial reload. These changes have no new full-route timing yet.
+
 ## December 30 · Lobster Ledge and the Windfall cart · #354
 
 At [Lobster Ledge](proofs/expedition-rescues-RudZIYFl/lamp.webp) the crew can fight for Cilla’s bait or let a runner join the eel at the signal mast. TestEarnedLampWatch replays the same earned offer with both control styles. Closing on Kelter took 14.4 simulated seconds, 34% low health, no downs. An idle leader lost the rescue. The [Windfall cart](proofs/expedition-rescues-RudZIYFl/pipe.webp) gives a quiet way past Naisil or a fight that banks six extra seconds at the trolley. TestEarnedWindfall reached the roof after reloading. The fight took 42.7 seconds solo and 8.9 seconds in a trio. Both dialogs were inspected at 1024 × 630. Removed approach instructions once the player arrived.

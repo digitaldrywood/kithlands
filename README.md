@@ -730,6 +730,8 @@ At [Lobster Ledge](docs/proofs/expedition-rescues-RudZIYFl/lamp.webp), flash the
 
 At the [Windfall cart](docs/proofs/expedition-rescues-RudZIYFl/pipe.webp), listen for the quieter pipe to free the last piglet. Fighting Naisil instead saves the wire and gives the trolley crew twenty seconds instead of fourteen.
 
+After Back Pay, the [Old Mill post](docs/proofs/expedition-fieldwork-b9Bd7Qgk/post.webp) offers unlimited rides between discovered stops for 260 gold, plus 100 if you need a mount. On the Orchard road, ask Beryl about [the red wheel](docs/proofs/expedition-fieldwork-b9Bd7Qgk/wheel.webp) to learn Steam broth. On the Lightship road, [bind Ida’s hand](docs/proofs/expedition-fieldwork-b9Bd7Qgk/sling.webp) at the fathom marks so she can help save the cargo.
+
 At the twin lanterns, set your lens and [signal Aster](docs/proofs/expedition-lantern-GGCNQ6Cf/report.webp) to turn in A light for fog. Take the shutter watch if you’re ready for the guards. You can still go back to the dock to rest and accept the job there.
 
 If your party has an empty role, check either [road notice](docs/proofs/expedition-road-crew-lvjw6ZNG/crew.webp). Open Roster at Assayer’s bunk southwest of the lower cage. You can add a reserve straight away. Finish a new companion’s story to recruit them and return to Old Mill.

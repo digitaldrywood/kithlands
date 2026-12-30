@@ -256,6 +256,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.67 shoal_breach | Level 18 after .40, optional trial only | Take both twins off the ferries and defend their tow winches. The ledger ruling determines which crew comes under attack first. | 0 XP, 0 gold. File receipts for three shared bag slots or carry the seal upriver for a rare fitted belt. |
 | Z03.68 shoal_seam | Level 18 after .40, optional trial only | Help Aster read the hem, make linen with Tailoring 2 and identify Telda’s rescue boat. | 0 XP, 0 gold. The hood stops rear shots. The pennant redirects charges. The same choice changes a Lightship guard. |
 | Z03.69 quay_warrant | Level 17 after .37, optional trial only | Hunt the hound or bowman first. The survivor joins Hask on the south beam. Report to Beck. | 385 XP, no cash. |
+| Z03.70 shoal_names, First Aid branch | Level 19 during .62, trial only | Recover the pattern, train at the rope bench and bind Ida’s hand. She can catch the last torch. | Cold sling pattern, no additional XP or gold |
 
 ### Coal Orchard · Tip Yard and the leat
 
@@ -298,6 +299,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z04.35 coal_graft | Level 18 after .21, optional trial only | Choose a nursery window or a clean dressing tent. Fit a frame, fight the rope cutter and decide whether to split the Windfall cart attackers. | 0 XP, 0 gold. One fitted coat and a parcel of chowder or a compress at the Soot cage. Defending both loads earns a second parcel. Each completed Choir job adds one delivery. |
 | Z04.36 coal_loom | Level 16 after .15, optional trial only | Salvage sling thread for Myra. Weave or hire, then match sleeve or curtain to each site. | 0 XP, 0 gold. Patch either screen or send the last cloth to protect Pell’s fitters at the oil grate. |
 | Z04.37 yard_warrant | Level 16 after .14, optional trial only | Follow Safety Rail for the dog or Nail Walk for the thrower. Catch Len at the winding drum. Report to Myra. | 330 XP, no cash. |
+| Z04.38 coal_kettle | Level 17 after coal_pitch, optional trial only | Pick the renewable west bed or fight for three roots in the east. Cook for Beryl’s pipe tenders. | Steam broth recipe, no XP or gold |
 
 ### The Walking Wood · Swallow Row
 
