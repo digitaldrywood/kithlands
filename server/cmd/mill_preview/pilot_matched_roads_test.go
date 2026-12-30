@@ -61,12 +61,12 @@ func (b roadFights) fields(solo bool) []string {
 func TestMatchedMintRoads(t *testing.T) {
 	out := os.Getenv("KITHLANDS_MATCHED_CSV")
 	if out == "" {
-		t.Skip("set KITHLANDS_MATCHED_CSV and KITHLANDS_RESERVE_DIR for the earned Mint trio")
+		t.Skip("set KITHLANDS_MATCHED_CSV and KITHLANDS_MATCHED_TRIO or KITHLANDS_RESERVE_DIR for the earned Mint trio")
 	}
 	root := os.Getenv("KITHLANDS_RESERVE_DIR")
 	solo := os.Getenv("KITHLANDS_MATCHED_SOLO")
 	var modes []string
-	if root != "" {
+	if root != "" || os.Getenv("KITHLANDS_MATCHED_TRIO") != "" {
 		modes = append(modes, "preset", "auto", "handoffs")
 	}
 	if solo != "" {
@@ -112,6 +112,18 @@ func TestMatchedMintRoads(t *testing.T) {
 }
 
 func soloMintRoad(t *testing.T, source, dir string) *pilgrimage {
+	return trialMintRoad(t, source, dir, 1)
+}
+
+func trioMintRoad(t *testing.T, root, dir string) (*pilgrimage, bandReserve) {
+	if source := os.Getenv("KITHLANDS_MATCHED_TRIO"); source != "" {
+		return trialMintRoad(t, source, dir, 3), bandReserve{}
+	}
+	return reservePilot(t, filepath.Join(root, "trio183.json"), dir)
+}
+
+func trialMintRoad(t *testing.T, source, dir string, size int) *pilgrimage {
+	t.Helper()
 	raw, err := os.ReadFile(source)
 	if err != nil {
 		t.Fatal(err)
@@ -121,7 +133,7 @@ func soloMintRoad(t *testing.T, source, dir string) *pilgrimage {
 			t.Error("changed Mint source", err)
 		}
 	})
-	path := filepath.Join(t.TempDir(), "trial-solo.json")
+	path := filepath.Join(t.TempDir(), "trial-mint.json")
 	if err := os.WriteFile(path, raw, 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -129,8 +141,8 @@ func soloMintRoad(t *testing.T, source, dir string) *pilgrimage {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if f.TrialReserveID != "" || f.Progress.Size != 1 || f.Founder == "" || f.Lineup[tank] != f.Founder {
-		t.Fatal("expected a fresh trial solo founder")
+	if f.TrialReserveID != "" || f.Progress.Size != size || f.Founder == "" || f.Lineup[tank] != f.Founder {
+		t.Fatal("expected an earned trial founder at the Mint")
 	}
 	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100, budget: &journeyBudget{}, provisioned: true, collectNearby: true}
 	c.measureGearWear()
@@ -146,7 +158,7 @@ func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []strin
 		side = 0
 		p = soloMintRoad(t, source, dir)
 	} else {
-		p, hold = reservePilot(t, filepath.Join(root, "trio183.json"), dir)
+		p, hold = trioMintRoad(t, root, dir)
 		if p.f.Progress.Size != 3 || p.f.Lineup != [3]string{"alden", "rook", "mira"} {
 			t.Fatal("expected Alden, Rook and Mira")
 		}
@@ -240,8 +252,8 @@ func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []strin
 		p.logRoadKit("after")
 	}
 	p.continuous = false
-	if solo {
-		p.checkpoint("solo return")
+	if solo || f.talentBand != nil {
+		p.checkpoint(mode + " return")
 	} else {
 		trialCheckpoint(p, dir)
 	}

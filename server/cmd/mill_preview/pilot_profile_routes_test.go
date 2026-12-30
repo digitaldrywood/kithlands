@@ -144,7 +144,7 @@ func (p *pilgrimage) logRoadKit(at string) {
 
 func TestEarnedProfileRoads(t *testing.T) {
 	root := os.Getenv("KITHLANDS_RESERVE_DIR")
-	if root == "" {
+	if root == "" && os.Getenv("KITHLANDS_MATCHED_TRIO") == "" {
 		t.Skip("requires the earned post-Mint trio183.json")
 	}
 	dir := trialBandDir(t)
@@ -156,7 +156,7 @@ func TestEarnedProfileRoads(t *testing.T) {
 	for _, road := range []string{"islands", "orchard"} {
 		for _, mode := range modes {
 			t.Run(road+"/"+mode, func(t *testing.T) {
-				p, hold := reservePilot(t, filepath.Join(root, "trio183.json"), dir)
+				p, hold := trioMintRoad(t, root, dir)
 				f := p.f
 				if f.Progress.Size != 3 || p.v.Level != 15 || f.Leader != tank || !f.done("salt_wages") || f.done("coal_wind") || f.done(shoalPass) {
 					p.fail("expected Mint trio")
@@ -189,7 +189,11 @@ func TestEarnedProfileRoads(t *testing.T) {
 				p.budget.log(p.campaign)
 				t.Logf("ROLES ROAD %s %s time=%.1f combat=%.1f encounters=%d low=%d downs=%d", road, mode, f.Elapsed-start, float64(p.combat)*fieldPulse.Seconds(), p.pressure.episodes, p.low, p.downs)
 				p.continuous = false
-				trialCheckpoint(p, dir)
+				if f.talentBand != nil {
+					p.checkpoint("profile return")
+				} else {
+					trialCheckpoint(p, dir)
+				}
 				for i, id := range f.Lineup {
 					if p.f.Lineup[i] != id || !reflect.DeepEqual(expected[i], p.f.profilePair(i)) {
 						p.fail("profile lost for " + id)

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Fresh Mint parties on both routes · #346
+
+TestMatchedMintRoads now accepts KITHLANDS_MATCHED_TRIO and KITHLANDS_MATCHED_SOLO saved in the private trial. [Eight continuations](proofs/expedition-matched-oIsEKLUb/matches.csv) completed before Leni’s alarm changed. Each road included a solo player, preset party, configured party and two manual switches. The configured party reached 18.1% healer mana in the Orchard and 64.6% on the Islands. These trials reuse two earned Mint saves and do not count as new campaigns. On c25c84001 the seven tests that failed during the earlier make test all passed together. No fresh full-suite pass claimed.
+
 ## December 29 · Kit’s crossing and Leni’s warning · #346
 
 On c25c84001, [the two crossings](proofs/expedition-moonrush-JF8pNgjP/moonrush.webp) took 74.2 and 88.1 simulated seconds on earned saves. The shrine route added a second of warning to the pump fight. [Leni’s bell and washing the pitch](proofs/expedition-leat-WU3p4xBN/leat.webp) affect two later Yard battles. TestEarnedLeat passed using the earned trio from the extended run. Thirteen targeted tests passed including TestLeatLegacy, TestDoorRescue and TestEarnedLineRescue. The Mac app and browser both passed arrival and reload. The cleat is visible. The stranded raft still reads as sitting on grass in the overhead view.
