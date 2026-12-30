@@ -232,10 +232,19 @@ func (f *fieldSession) healerStrike(i int) int {
 	return power
 }
 
+func (f *fieldSession) lastStanding(i int) bool {
+	for other := range f.Progress.Size {
+		if other != i && f.Progress.HP[other] > 0 {
+			return false
+		}
+	}
+	return true
+}
+
 // A solo healer used to spend successive turns matching the enemy's
 // incoming damage, even while the enemy had only one hit point left.
 func (f *fieldSession) prioritizeHeal(i int, target *foeState, canHit bool) bool {
-	if f.Progress.Size > 1 {
+	if !f.lastStanding(i) {
 		return true
 	}
 	hp, capHP := f.Progress.HP[i], f.member(f.Progress, i).MaxHP

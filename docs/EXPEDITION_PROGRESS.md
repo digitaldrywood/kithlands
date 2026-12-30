@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Last healer and Captain Haul · #354
+
+The wide lens exposed a difference between the original CaptainChain control and party profiles used on the road. Replaying both sides with automatic profiles exposed a second problem. With two companions down Mira kept trying to heal as if they could still help. After 180 simulated seconds the captain still had 282 HP. The last healer now follows the solo attack cadence until an ally stands. TestCareerLastHealer and TestCaptainChain passed. Both lens responses preserved 59% minimum health. Ignoring the chain cost two downs on one lens and one on the other. TestCraftWristSlot, TestReplayJournal and TestFinishedStories also passed in the targeted rerun. The old full suite remains a separate run.
+
 ## December 30 · Z05.33–35 · The night shift · #355
 
 TestEarnedWoodWatch continued from the two Lightship returns. The solo logger rescued Nell and Len in 264.9 simulated seconds for 700 XP and opened Bell road. The trio fought Axle biter in the 245.7 second Press road run and earned 716 XP. Both equipped their necklace, rested and reloaded. [The family and the lit shelter](proofs/expedition-lampkeepers-CTkbmm23/lampkeepers.webp) were checked in the browser. The level 20 trial stays separate. The exporter counts 468 briefs. These two test runs add no human playtime.

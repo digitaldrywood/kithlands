@@ -518,3 +518,28 @@ func TestCareerRippleWarnings(t *testing.T) {
 		})
 	}
 }
+
+func TestCareerLastHealer(t *testing.T) {
+	f := marchingTrio(t)
+	f.Progress.HP[tank], f.Progress.HP[striker] = 0, 0
+	f.Progress.HP[healer] = f.member(f.Progress, healer).MaxHP / 2
+	enemy := &foeState{}
+	enemy.HP = 1
+	if f.prioritizeHeal(healer, enemy, true) {
+		t.Fatal("last survivor missed a finishing strike")
+	}
+	enemy.HP = 200
+	f.Cooldowns["solo-mend"] = 1
+	if f.prioritizeHeal(healer, enemy, true) || !f.prioritizeHeal(healer, enemy, false) {
+		t.Fatal("last healer lost attack cadence")
+	}
+	f.Progress.HP[healer] = 1
+	if !f.prioritizeHeal(healer, enemy, true) {
+		t.Fatal("last healer ignored lethal pressure")
+	}
+	f.Progress.HP[healer] = f.member(f.Progress, healer).MaxHP
+	f.Progress.HP[striker] = 1
+	if !f.prioritizeHeal(healer, enemy, true) {
+		t.Fatal("ignored a revived ally")
+	}
+}

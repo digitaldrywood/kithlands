@@ -2536,7 +2536,7 @@ func (f *fieldSession) fight(dt float64) {
 				}
 				f.Attack[i] = 3.2 - carry
 				f.spendMana(i, basicHealMana)
-				if f.Progress.Size == 1 {
+				if f.lastStanding(i) {
 					f.Cooldowns["solo-mend"] = f.Attack[i] + 1
 				}
 				f.releaseRhythm(i, nil, ally)
@@ -2565,7 +2565,7 @@ func (f *fieldSession) fight(dt float64) {
 		case healer:
 			f.hit(target, i, f.healerStrike(i), "attack")
 			f.Attack[i] = healerAttackInterval
-			if f.Progress.Size == 1 && target.HP < hp {
+			if f.lastStanding(i) && target.HP < hp {
 				delete(f.Cooldowns, "solo-mend")
 			}
 		}

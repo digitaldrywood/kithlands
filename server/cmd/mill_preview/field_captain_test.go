@@ -56,9 +56,7 @@ func captainChainRun(t *testing.T, dir, path string, lens int, answer bool) chai
 	f.Marks[lightLens] = lens
 	e := f.foe(lightCaptain)
 	c := &campaign{t: t, f: f, v: f.frame(false), low: 100, dodgeWarnings: true, pressure: &partyPressure{}}
-	if earned {
-		c.input(fieldCommand{Order: &fieldOrder{Mode: "party_profiles", Hero: f.Lineup[f.Leader], Switch: "auto"}})
-	}
+	c.input(fieldCommand{Order: &fieldOrder{Mode: "party_profiles", Hero: f.Lineup[f.Leader], Switch: "auto"}})
 	c.input(fieldCommand{Formation: "spread"})
 	if earned {
 		c.input(fieldCommand{Go: true, point: f.place(f.secondToll.shoals.Jobs[16].Steps[1].Site).point})
@@ -70,7 +68,7 @@ func captainChainRun(t *testing.T, dir, path string, lens int, answer bool) chai
 	var result chainResult
 	chain := f.secondToll.shoals.Lightship.Phases[0]
 	warned := false
-	for c.ticks < 950 && c.wipes == 0 && e.HP > 0 {
+	for c.ticks < 1800 && c.wipes == 0 && e.HP > 0 {
 		marked := e.Cast == chain.Name && e.Remaining > 0
 		if marked && !warned {
 			result.chains++
@@ -93,7 +91,7 @@ func captainChainRun(t *testing.T, dir, path string, lens int, answer bool) chai
 	}
 	result.damage, result.heals = c.pressure.damage, c.pressure.heal
 	if c.wipes == 0 && c.kills == 0 {
-		t.Fatal("unresolved duel")
+		t.Fatalf("unresolved duel lens=%d answer=%t hp=%v captain=%d combat=%t distance=%.1f leader=%d target=%s mana=%v message=%q", lens, answer, f.Progress.HP, e.HP, c.v.Combat, e.dist(f.anchor()), f.Leader, f.Target, f.Mana, c.v.Message)
 	}
 	result.low, result.wipes, result.down = c.low, c.wipes, c.downs
 	t.Logf("Captain lens=%d respond=%t combat=%.1fs result=%+v mana=%v", lens, answer, float64(c.combat)/10, result, f.Mana)
