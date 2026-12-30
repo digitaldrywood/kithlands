@@ -333,6 +333,17 @@ func (f *fieldSession) tollFrame(frame *fieldFrame) {
 	frame.FryBank = f.fryBank()
 	rig := f.secondToll.cargo.rig.Quest
 	frame.RigRescued = rig.ID != "" && (f.done(rig.ID) || f.progress(rig) >= rig.Goal)
+	if f.done(storeQuest) {
+		d := &f.secondToll.house.stores
+		switch {
+		case f.done(skiffQuest) || f.progress(d.Rescue.Quest) >= 3:
+			frame.SkiffAt = skiffWinch
+		case f.progress(d.Rescue.Quest) == 2:
+			frame.SkiffAt = d.order(f).Site
+		case f.Marks["accepted:"+skiffQuest] > 0:
+			frame.SkiffAt = d.Cart
+		}
+	}
 	frame.WillowBed = f.cuttingSite()
 	frame.KnockRoute = f.knockDisplay()
 	frame.Handline = f.lineView()

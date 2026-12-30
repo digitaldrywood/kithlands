@@ -12,6 +12,14 @@ static func place(land, site: Dictionary) -> void:
 	at.y = land.footing.height(at)
 	var c := Carving.new(site.id)
 	var key: String = site.id.trim_prefix("toll_pier_house_")
+	if key in ["cart", "winch", "loft", "pyre"]:
+		var offset := Vector2(3.6, -2.4) if key != "loft" else Vector2(4.6, -.6)
+		var boat: MeshInstance3D = land.prop("Skiff", at.x + offset.x, at.z + offset.y)
+		boat.rotation.y = .48
+		boat.scale = Vector3.ONE * .85
+		boat.position.y -= .12
+		boat.visible = land._progress.get("skiff_at", "") == site.id
+		land.rescue_boats[site.id] = boat
 	match key:
 		"bag2", "bag3", "bag4", "jug2", "jug3", "jug4":
 			var count := int(key.right(1))

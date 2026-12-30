@@ -22,6 +22,29 @@
    "followUp":{"name":"Snap at the heels","warning":"Dodge the second bite.","windup":1.9,"radius":2,"impact":4}}
  ],
  "stores":{
+  "rescue":{
+   "quest":{"id":"salt_skiff","level":13,"npc":"salt_netkeeper","name":"Two coats on a peg","icon":"bag","xp":182,"gold":17,
+    "description":"Maud • When I was small, Dory would count the coats on the peg before she let anybody clear the table. Two still hanging there tonight. Ned and his mother went to fetch an old skiff so the landing could have a boat of its own. They should’ve been back by supper.",
+    "benefit":"Put the skiff on a second ferry run or stock Dory’s locker with a daily dressing.",
+    "returnNote":"Tell Maud who came home."},
+   "tasks":["Look for the missing pair at %s","Follow the wet footprints to the cooper’s wreck","Get mother and son ashore at %s","Assign the skiff at the night ferry winch"],
+   "trail":["A boot print in the cold ash. Beside it, the small half moons a pair of crutches leaves in the mud. Both sets head north, past the sacks of flour.","Somebody’s thrown the loft ladder down flat. The rungs have left stripes in the mud all the way north to the cooper’s wreck."],
+   "follow":"Follow the marks north",
+   "wreck":"Ned has his mother propped up on the skiff. Her ankle’s swollen. “I can row,” she says, “if someone can get me up on that seat.”",
+   "care":[
+    {"item":"bandage","cost":1,"label":"Splint her ankle · 1 flax bandage","ashore":"Ned holds the tiller steady. His mother brings them in on the first try. “Right. Who wants to learn to tie one of these?”"},
+    {"item":"ration","trade":"Cooking","cost":2,"label":"Feed the crew to carry her · 2 trail rations","ashore":"The porters come ashore hungry again, laughing. Ned’s mother has made them carry the skiff all the way up the steps with her still in it."}
+   ],
+   "trained":"Cooking · Share 1 trail ration between the porters",
+   "training":"A cook can stretch one ration between the porters.",
+   "short":"Bring one flax bandage or two trail rations. A cook only needs one ration. Check Dory’s night locker.",
+   "carry":"Bring them ashore",
+   "decision":"Dory has one crew. They can take passengers to the other landing or collect fresh dressings each dawn. Once she posts the roster, it stands.",
+   "routes":["Open a ferry to %s","Add a daily flax bandage at the locker"],
+   "ending":["Dory’s cut two little boats into the post at the winch. Just run your finger along the grain if it’s too dark to see the names.","There’s a clean dressing under the lid at Dory’s, fresh every morning. Ned folds them himself now."],
+   "medicine":"Collect today’s flax bandage",
+   "later":"Come back later"
+  },
   "quest":{"id":"salt_stores","npc":"salt_netkeeper","level":13,"name":"The Other Landing","icon":"bag","xp":167,"gold":16,
    "description":"Maud • Dory sent a boy down here for supper. Same lad I used to leave a bowl for. He handed it straight to his little sister. The night boat feeds its own landing. Who’s feeding the other one?",
    "returnNote":"Take the tally to Maud on Chain Walk.","benefit":"One daily share at Dory’s night locker."},

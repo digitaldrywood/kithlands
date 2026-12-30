@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z03.56 · Two coats on a peg · #346
+
+Maud offers a level 13 rescue after The Other Landing. The landing passed over on the night crossing supplies the trail. Bring a dressing or feed the porters, then choose a second ferry service or a daily dressing. TestEarnedSkiff on two earned night saves took 177.5 and 127.0 simulated seconds including checking the service. Both finished with zero downs. TestSkiffRoster passed after correcting the test setup to initialize quest marks. It checks boat position, the passenger restriction, duplicate requests, dawn refresh and the existing allowance. Chrome showed the skiff at the wreck and winch in docs/proofs/expedition-skiff-lisdKwds/skiff.webp. The regional plan now covers 432 of 657 briefs across all categories. No claim of 432 playable jobs.
+
 ## December 29 · Oil for water · #354
 
 Rook can now apply a level 10 class lesson at the Orchard grate. A Stonebreaker can hold the mite back with a slab. An Ember Mage can smoke it out first. Both earned solo Rooks cleared the fight and kept all five iron. The fights took 21.7 and 33.9 simulated seconds. TestValveGrate, TestValveCompanion and TestEarnedValveLessons passed including retreat and reload. The two class offers were inspected in Chrome. See docs/proofs/expedition-grate-Z254cjgL/grate.webp.

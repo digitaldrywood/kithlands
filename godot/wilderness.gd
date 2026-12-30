@@ -43,6 +43,7 @@ var drain_rim: MeshInstance3D
 var drain_timer: MeshInstance3D
 var rescue_props := []
 var rig_scarf: MeshInstance3D
+var rescue_boats := {}
 var boat_lead: Node3D
 var _launch := preload("res://shoal_launch.gd").new()
 var _boat := preload("res://reedboat.gd").new()
@@ -728,6 +729,10 @@ func _sync() -> void:
 	for side in _carvings:
 		_carvings[side][0].visible = side == home or (side == 1 and not _progress.get("whale_head", false))
 		_carvings[side][1].visible = side == home or (side == 2 and not _progress.get("whale_tail", false))
+	var skiff_at: String = _progress.get("skiff_at", "")
+	for mooring in rescue_boats:
+		if is_instance_valid(rescue_boats[mooring]):
+			rescue_boats[mooring].visible = mooring == skiff_at
 	if is_instance_valid(rig_scarf):
 		rig_scarf.visible = _progress.get("rig_rescued", false)
 	_shelf.mail(self, _progress.get("post", {}))

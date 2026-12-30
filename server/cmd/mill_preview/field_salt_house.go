@@ -260,7 +260,7 @@ func (f *fieldSession) houseCard(site fieldSite, c *councilCard, add func(string
 
 func (f *fieldSession) houseOffers(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.house
-	if f.storeCard(site, c, add) {
+	if f.skiffCard(site, c, add) || f.storeCard(site, c, add) {
 		return c
 	}
 	if dest, label := f.housePassage(site.ID); dest != "" {
@@ -306,6 +306,10 @@ func (f *fieldSession) houseReply(site, verb string) {
 	}
 	if verb == "later" {
 		f.detourHost = ""
+		return
+	}
+	if strings.HasPrefix(verb, "skiff:") {
+		f.skiffReply(verb)
 		return
 	}
 	if strings.HasPrefix(verb, "stores:") {
