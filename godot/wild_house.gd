@@ -115,10 +115,9 @@ static func place(land, site: Dictionary) -> void:
 			flame.add_child(light)
 			land.coal_fire = flame
 		"oar":
-			for i in 5:
-				c.slab(Vector3(0., .13 + .163 * i, -.86), Vector3(2.4 + .42 * i, .156, .69 + i * .22), "352c27")
-			c.beam(Vector3(-1.66, .88, -.68), Vector3(1.42, 1.19, -.42), .064, WOOD)
-			c.slab(Vector3(1.56, 1.19, -.42), Vector3(.85, .31, .09), IRON, 0., .08)
+			at += Vector3(.84, 0., 1.85)
+			at.y = land.footing.height(at)
+			_black_oar(c)
 		"winch":
 			for x in [-.86, .86]:
 				c.slab(Vector3(x, .64, -.86), Vector3(.24, 1.27, .59), WOOD)
@@ -165,3 +164,31 @@ static func _store(c: Carving, p: Vector3, jug: bool) -> void:
 	else:
 		c.beam(p + Vector3.UP * .69, p + Vector3.UP * .8, .093, shade, .185)
 		c.beam(p + Vector3.UP * .31, p + Vector3.UP * .4, .286, CLOTH[0], .274, 11)
+
+
+static func _black_oar(c: Carving) -> void:
+	for side in [-1., 1.]:
+		for i in 10:
+			var a := (i - 5) * .38
+			var b := a + .38
+			var bow := 1. - a * a / 3.61
+			var stern := 1. - b * b / 3.61
+			for band in 4:
+				var width := .33 + .096 * band
+				var y := .12 + band * .136
+				var p := Vector3(a, y + .21 * (1. - bow), side * width * bow)
+				var q := Vector3(b, y + .21 * (1. - stern), side * width * stern)
+				c.beam(p, q, .088, ["513728", "986747", "77503b", "45706e"][band], -1., 6)
+				if band == 3:
+					c.beam(p + Vector3.UP * .091, q + Vector3.UP * .091, .042, "dfb579")
+	for i in range(-4, 5):
+		var x := .38 * i
+		c.slab(Vector3(x, .13 + .04 * x * x, 0.), Vector3(.38, .082, .7 * (1. - x * x / 3.61)), WOOD)
+	for i in [-1., 0., 1.]:
+		c.slab(Vector3(i * .83, .48, 0.), Vector3(.27, .085, 1.08 - .18 * absf(i)), "bc8555")
+	c.beam(Vector3(-1.42, .65, -.45), Vector3(1.24, .71, .36), .049, "362824")
+	c.slab(Vector3(1.49, .71, .436), Vector3(.64, .065, .25), "28262a", -.295)
+	c.slab(Vector3(1.25, .715, .36), Vector3(.055, .074, .264), Salt.BRASS, -.295)
+	for i in 7:
+		var p := Vector3(-1.81 - i * .12, .65 - i * .1, 0.)
+		c.beam(p, p + Vector3(-.14, -.105, 0.), .038, IRON)

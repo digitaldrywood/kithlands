@@ -129,11 +129,20 @@
       "bonusHP": 260,
       "opener": {
         "name": "Low rush",
-        "warning": "Sidestep the rush or interrupt the cur.",
-        "windup": 1.8,
-        "radius": 2.2,
+        "warning": "Sidestep or interrupt. Even a block pulls the chain tight.",
+        "windup": 2.2,
+        "radius": 3.05,
         "reach": 6,
+        "followOnBlock": true,
         "recovery": 1.6
+      },
+      "followUp": {
+        "name": "Mooring chain",
+        "warning": "Spread out. Dodge the sweep or guard to avoid a wound.",
+        "windup": 2.5,
+        "radius": 4.1,
+        "crowdPower": 5,
+        "woundOnHit": true
       }
     }
   ],
@@ -332,7 +341,7 @@
         },
         {
           "site": "toll_pier_house_still",
-          "task": "Defeat the tallow snatcher and reopen the pipe. When he throws, dodge toward him so he can’t reach for another flask.",
+          "task": "Defeat the tallow snatcher and reopen the pipe. Dodge toward him. If he gets a second throw, he aims for whoever’s farthest away.",
           "line": "One tap runs to a tin under the bench. The pipe to the cold lamp is marked with a star.",
           "choices": [
             "Open the star tap",
@@ -410,8 +419,8 @@
       "steps": [
         {
           "site": "toll_pier_house_pyre",
-          "task": "Read the mooring marks below the brazier.",
-          "line": "The slack line floats loose. A shorter one pulls east along the jetty.",
+          "task": "Read the mooring marks below the brazier. Eat here if hurt.",
+          "line": "The short rope jerks east. A dog barks and a chain scrapes the boards.",
           "choices": [
             "Follow the tight line",
             "Haul on the loose rope"
@@ -421,7 +430,7 @@
         },
         {
           "site": "toll_pier_house_oar",
-          "task": "Defeat the Blackwater cur and search the hidden boat.",
+          "task": "Defeat the Blackwater cur and search the boat. Dodge or interrupt its rush. Blocking draws the chain.",
           "line": "The seats have just been scrubbed. A trail of flour leads under the thwart.",
           "choices": [
             "Open the bow locker",

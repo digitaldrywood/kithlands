@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Lanternhook chain · #346
+
+The Blackwater cur follows a connected or blocked rush with a sweep that punishes clustering. Twenty-one guard comparisons and the six sweep checks passed. The unattended trio took 203 damage at the cur instead of 45. The trained trio took 11. Chrome showed the original boat hiding the enemy. Replaced the stacked slabs with a curved hull and moved it clear. Reviewed the same solo and trio casts again and confirmed the target stays visible. The earned second-wick replay needs an older lamp save. The regular second-wick checks passed.
+
 ## December 29 · Quay rescue handoff · #346
 
 The lookout’s report can share its window with second-crew fitting terms. TestShoalInquiry now checks the exact report and the exact terms when a fitting is available. Both rescue routes passed including retry, sailing and reload.
