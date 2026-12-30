@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Two thieves at Tern · #354
+
+When both thieves engage, the wolf stretches the cutter’s [net](proofs/expedition-turn-ApMKWaSV/tern.webp) across a wider area. On the same earned preset party, attacking the wolf first dropped minimum health to 40%. Interrupting the cutter first kept everyone at full health. Single pulls retain the shorter cast. TestTernWatch and TestTernNetSweep passed, including reload after the wolf fell. The browser showed the warning and escape distance on the resumed fight.
+
 ## December 30 · A missed counter at the east well · #354
 
 [Four trips from the same Mint save](proofs/expedition-well-Z3rBzW6N/watch.csv) took the loaded tow and rang the bell. A local test driver and the integrated TestMatchedMintRoads pilot both withheld leader commands during casts by the wire puller and lookout. Companions kept acting. The lookout dealt 130 damage when Nell cut the wire and 283 with the wire intact in both pairs. Both parties carrying water lost one member and recovered. Neither party used a drink. The last fight with Voss and his dog varied in opening target and duration. All four returned at 20 after 16 required and three optional fights. These are deliberate mistakes on a scripted route. See the [replay command](../README.md#build-and-play-the-3d-game).

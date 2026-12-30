@@ -57,6 +57,7 @@
      "opener":{"name":"Catch the bell","warning":"Guard, strike or dodge. Heal anyone hit.","reach":6,"radius":3.1,"windup":2.6,"impact":4,"recovery":1.6}}
   ],
   "watch":{
+    "sweep":{"name":"Net sweep","warning":"The wolf pulls the net wide. Interrupt the cutter or step clear before the barbs snap.","windup":2.55,"radius":2.75},
     "edge":["north","south"],
     "trail":"Without the nets, two wolves will follow the light. Bring a trail ration for bait or take the long way back.",
     "warning":"Two wolves watch the road home. Draw them out one at a time or keep to the %s edge. Toss a ration downstream to lead both away.",
@@ -68,13 +69,13 @@
     "west":"brine_pack0","east":"brine_pack2",
     "run":"Brake north of Venn · fight singly or skirt the west reeds.",
     "clear":"Both nets are free. Release the brake to start the run.",
-    "risk":"Free both nets first for a ride home later, or slip south along the west reeds. After release you have %d s to reach Venn.",
+    "risk":"Free both nets for a ride home or slip through the west reeds. Step clear of Net sweep. After release you have %d s to reach Venn.",
     "earned":"The nets are free. Rest here if you need to. Once you release the brake, run south to Venn within %d s.",
     "covered":"Venn’s nets hide you from the trail wolf. Pick one landing. He’ll row you back when he sees your light.",
     "quiet":"Screen up · Carry the lamp to %s.",
     "ride":"Raise the lamp and ride back with Venn",
     "stay":"Raise the lamp and stay ashore",
-    "offer":"Nim • Brida’s punt is hanging from our cable by one loop. Fight the net thief and cutter one at a time north of Venn, or sneak along the west reeds. Release the brake and run south to him.",
+    "offer":"Nim • One loop holds Brida’s punt. North of Venn, take the thieves singly or slip through the west reeds. If the wolf pulls the net wide, interrupt the cutter.",
     "benefit":"Free both nets before release. Venn will screen your lamp from wolves and row you home."
   },
   "bell":{

@@ -1044,6 +1044,9 @@ func (f *fieldSession) currentPatrol(i int) patrol {
 		s.Warning = f.testimony.Wrap.Warning
 		p.Opener, p.FollowUp = &s, nil
 	}
+	if p.ID == cableKnife && p.Opener != nil && i < len(f.Foes) {
+		p.Opener = f.cableSweep(&f.Foes[i], p.Opener)
+	}
 	if p.ID == passWolf && f.Marks[passJoint] > 0 {
 		p.Opener, p.FollowUp = nil, nil
 	}

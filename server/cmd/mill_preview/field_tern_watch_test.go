@@ -45,6 +45,44 @@ func TestTernWatch(t *testing.T) {
 	}
 }
 
+func TestTernNetSweep(t *testing.T) {
+	f := marchingTrio(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[3] - f.Progress.XP)
+	f.rest(&f.Progress)
+	f.questItem("done:winter_oar", 1)
+	f.warpInFormation(f.place("winter_pilot").point)
+	c := &campaign{t: t, f: f, v: f.frame(true), walkQuests: true, low: 100}
+	c.acceptQuest("winter_brake")
+	i, cutter := f.liveFoe(cableKnife)
+	wolf := f.foe(cableRat)
+	if cutter == nil || wolf == nil {
+		t.Fatal("missing cable patrols")
+	}
+	hook := *f.world.Patrols[i].Opener
+	if *f.currentPatrol(i).Opener != hook {
+		t.Fatal("single pull changed")
+	}
+	f.warpInFormation(cutter.add(point{Z: 4}))
+	f.Target = cableKnife
+	wolf.Chasing = true
+	f.advanceFoe(i, .05)
+	f.advanceFoe(i, .05)
+	net := f.secondToll.tern.Watch.Sweep
+	if cutter.Cast != net.Name || cutter.Radius != net.Radius || cutter.Duration != net.Windup || *f.world.Patrols[i].Opener != hook {
+		t.Fatal("wrong sweep or mutated hook", cutter.Cast, cutter.Radius, cutter.Duration)
+	}
+	f.hit(wolf, f.Leader, 2*wolf.HP, "strike")
+	g := reloadOrders(t, f)
+	if e := g.frame(false).Enemies[i]; e.Cast != net.Name || e.CastWarning != net.Warning || e.Radius != net.Radius {
+		t.Fatal("lost sweep after wolf fell", e.Cast, e.CastWarning, e.Radius)
+	}
+	g.Foes[i].disengage()
+	if *g.currentPatrol(i).Opener != hook {
+		t.Fatal("lone cutter kept the wide net")
+	}
+}
+
 func challengeTern(c *campaign, mode, bank, proof string) {
 	f := c.f
 	snapshot := func(at string) {

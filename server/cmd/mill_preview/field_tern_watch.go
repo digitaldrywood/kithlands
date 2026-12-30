@@ -12,6 +12,10 @@ const (
 )
 
 type ternWatch struct {
+	Sweep struct {
+		Name, Warning  string
+		Windup, Radius float64
+	}
 	Edge                                                        [2]string
 	Clear, Run, Risk, Earned, Covered, Quiet, East, West        string
 	Trail, Warning, Challenge, Bait, Short, Return, QuietReturn string
@@ -37,8 +41,32 @@ func (f *fieldSession) checkTernWatch() error {
 		if e == nil || ((id == cableRat || id == cableKnife) && (e.Level != f.secondToll.tern.Jobs[1].Quest.Level || f.world.Patrols[i].Opener == nil)) {
 			return fmt.Errorf("invalid Tern patrol %q", id)
 		}
+		if id == cableKnife {
+			p := f.world.Patrols[i]
+			net := d.Sweep
+			if net.Name == "" || net.Warning == "" || net.Name == p.Opener.Name || net.Windup <= p.Opener.Windup || net.Radius <= p.Opener.Radius || p.FollowUp == nil || net.Radius >= p.FollowUp.Radius || net.Name == p.FollowUp.Name {
+				return fmt.Errorf("invalid Tern net sweep")
+			}
+		}
 	}
 	return nil
+}
+
+func (f *fieldSession) cableSweep(e *foeState, hook *storyStrike) *storyStrike {
+	net := f.secondToll.tern.Watch.Sweep
+	if e.Cast == "" {
+		if e.HP == 0 || e.Hits != 0 {
+			return hook
+		}
+		if wolf := f.foe(cableRat); wolf == nil || !wolf.Chasing {
+			return hook
+		}
+	} else if e.Cast != net.Name {
+		return hook
+	}
+	s := *hook
+	s.Name, s.Warning, s.Windup, s.Radius = net.Name, net.Warning, net.Windup, net.Radius
+	return &s
 }
 
 func wickBank(id string) int {
