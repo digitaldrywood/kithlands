@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 	"math"
+	"slices"
+	"strings"
 )
 
 // Packed food is a single company slot. Its satchel row is a projection, so
@@ -46,7 +48,8 @@ func (f *fieldSession) serveMeal(id string) {
 }
 
 type savedSupply struct {
-	Patient   bool `json:"patient,omitempty"`
+	Recipient string `json:"recipient,omitempty"`
+	Patient   bool   `json:"patient,omitempty"`
 	ID, Hero  string
 	Origin    point
 	Remaining float64
@@ -87,11 +90,19 @@ func (f *fieldSession) resumeSupply() {
 			return
 		}
 	}
-	f.supply = supplyUse{patient: a.Patient, fieldCast: fieldCast{Cast: item.Name, Remaining: a.Remaining, Duration: duration}, id: a.ID, hero: a.Hero, use: item.Use, origin: a.Origin, ticks: int(duration - a.Remaining + 1e-7)}
+	if a.Recipient != "" {
+		i := slices.Index(f.Lineup[:f.Progress.Size], a.Recipient)
+		if i < 0 || i == f.Leader || f.Progress.HP[i] <= 0 || item.Use != "Drink" || a.Patient || item.RestoreMana != 0 {
+			return
+		}
+		item.Name = f.hero(a.Recipient).Name + " · " + item.Name
+	}
+	f.supply = supplyUse{recipient: a.Recipient, patient: a.Patient, fieldCast: fieldCast{Cast: item.Name, Remaining: a.Remaining, Duration: duration}, id: a.ID, hero: a.Hero, use: item.Use, origin: a.Origin, ticks: int(duration - a.Remaining + 1e-7)}
 }
 
 type supplyUse struct {
-	patient bool
+	recipient string
+	patient   bool
 	fieldCast
 	id, hero, use string
 	origin        point
@@ -187,6 +198,20 @@ func (f *fieldSession) bandageHint(id string) string {
 }
 
 func (f *fieldSession) startSupply(id string) {
+	item, pair, shared := strings.Cut(id, ":")
+	i := f.Leader
+	recipient := ""
+	if shared {
+		giver, target, ok := strings.Cut(pair, ":")
+		i = slices.Index(f.Lineup[:f.Progress.Size], target)
+		m := f.material(item)
+		if !ok || target == "" || giver != f.Lineup[f.Leader] || i < 0 || i == f.Leader || f.Progress.HP[f.Leader] <= 0 || f.channeling(f.Leader) || f.departed() || m.Use != "Drink" || m.RestoreMana != 0 || m.Dispel != "" || f.rules.Supplies[item].Seconds <= 0 {
+			return
+		}
+		recipient = target
+		id = item
+	}
+
 	if f.useAntitoxin(id) {
 		return
 	}
@@ -204,7 +229,6 @@ func (f *fieldSession) startSupply(id string) {
 		f.drinkDraught(m)
 		return
 	}
-	i := f.Leader
 	key := "bandage:" + f.Lineup[i]
 	required := 0
 	if m.Use == "Bandage" {
@@ -236,7 +260,10 @@ func (f *fieldSession) startSupply(id string) {
 		if quick := f.leatherLesson.Sling.timing(id); quick > 0 && f.wearingSling() {
 			duration = quick
 		}
-		f.supply = supplyUse{fieldCast: fieldCast{m.Name, duration, duration}, hero: f.Lineup[i], id: id, use: m.Use, origin: f.anchor()}
+		if shared {
+			m.Name = f.hero(recipient).Name + " · " + m.Name
+		}
+		f.supply = supplyUse{recipient: recipient, fieldCast: fieldCast{m.Name, duration, duration}, hero: f.Lineup[f.Leader], id: id, use: m.Use, origin: f.anchor()}
 		f.Progress.Message = m.Name + " · Stay still"
 		f.dirty = true
 	}
@@ -249,6 +276,13 @@ func (f *fieldSession) advanceSupply(dt float64) {
 	if f.departed() || a.hero != f.Lineup[i] || f.Progress.HP[i] <= 0 || f.anchor().dist(a.origin) > .01 || f.rider != "" || a.use != "Bandage" && f.inBattle() {
 		f.stopSupply()
 		return
+	}
+	if a.recipient != "" {
+		i = slices.Index(f.Lineup[:f.Progress.Size], a.recipient)
+		if i < 0 || f.Progress.HP[i] <= 0 {
+			f.stopSupply()
+			return
+		}
 	}
 	a.Remaining = max(0, a.Remaining-dt)
 	if a.patient {
@@ -283,7 +317,9 @@ func (f *fieldSession) advanceSupply(dt float64) {
 			f.Buffs[rule.Buff] = f.Elapsed + f.boonDuration("Cooking", effect)
 		}
 		f.Progress.Message = a.Cast + " finished."
-		f.supplyLessonUse(a.id)
+		if a.recipient == "" {
+			f.supplyLessonUse(a.id)
+		}
 		f.supply = supplyUse{}
 		f.dirty = true
 	}

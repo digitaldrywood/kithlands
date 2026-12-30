@@ -343,3 +343,49 @@ func TestPlainSupplyEndsAtFull(t *testing.T) {
 		})
 	}
 }
+
+func TestShareDrink(t *testing.T) {
+	f := marchingTrio(t)
+	f.give("water", 3)
+	f.give("ration", 1)
+	f.Mana[healer] = 1
+	f.Mana[striker] = 100
+	leader, target := f.Lineup[f.Leader], f.Lineup[healer]
+	pair := ":" + leader + ":" + target
+	for _, action := range []string{"consume:water:" + leader + ":gone", "consume:water:gone:" + target, "consume:water:" + leader + ":" + f.Lineup[striker], "consume:ration" + pair} {
+		pulse(f, fieldCommand{Action: action})
+		if f.supply.Cast != "" || f.count("water") != 3 || f.count("ration") != 1 {
+			t.Fatal(action, f.supply)
+		}
+	}
+	cmd := fieldCommand{Action: "consume:water" + pair}
+	v := pulse(f, cmd)
+	if v.Caster != target || f.count("water") != 2 || f.Leader != tank {
+		t.Fatal(v.Caster, f.supply, f.Lineup, f.Progress.Size, v.Message)
+	}
+	pulse(f, cmd)
+	if f.count("water") != 2 || f.supply.Cast == "" {
+		t.Fatal("repeated drink", f.supply)
+	}
+	f.advanceSupply(2)
+	path := filepath.Join(t.TempDir(), "drink.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if loaded.supply.recipient != target || loaded.supply.Remaining != f.supply.Remaining {
+		t.Fatal("lost drink", loaded.supply, f.supply)
+	}
+	before := loaded.Mana
+	loaded.advanceSupply(loaded.supply.Remaining)
+	if loaded.Mana[healer] <= before[healer] || loaded.Mana[tank] != before[tank] || loaded.Mana[striker] != before[striker] || loaded.supply.Cast != "" || loaded.count("water") != 2 {
+		t.Fatal(before, loaded.Mana, loaded.supply)
+	}
+	pulse(f, fieldCommand{DX: 1})
+	if f.supply.Cast != "" {
+		t.Fatal("could drink while walking")
+	}
+}

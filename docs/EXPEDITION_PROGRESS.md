@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Give a companion water · #354
+
+[Two thirsty companions in Bags](proofs/expedition-drinks-F7eVpzVG/water.webp) show their current mana. On an isolated Mint copy with reduced mana for the UI test, headless Chromium selected Mira and Rook in separate runs. Both cast bars named the recipient while Rowan stayed in control. TestShareDrink verified the target, one charge across repeated taps and a reload, cancellation by movement and invalid requests. TestSupplyRecovery, legacy meal saves, mixed meals and field frame lifetime passed.
+
 ## December 30 · Lightship signal · #354
 
 [Aster and the fathom marks](proofs/expedition-choices-sjHsogbZ/bloom.webp) warn about the second enemy and point out the southern approach. TestEarnedWorkSignal passed eight earned departures. A solo hero at the winch who signalled dropped to 13% health fighting two enemies in 85.9 simulated seconds. Walking the report back and approaching from the south took 68.5 seconds, one kill and a low of 53%. The trio stayed at or above 79% on both winch routes. Integrated headless Mac creation, trial load, Chromium saved arrival and reload, make validate-data and make balance-sim passed. Full suite still running on the earlier revision.

@@ -315,7 +315,10 @@ func _ready() -> void:
 	_button(compare, "", _compare)
 	compare.hide()
 	_button(chapter, "", func():
-		if chapter_id.begins_with("review_contract:"):
+		if chapter_id.begins_with("consume:"):
+			ordered.emit(chapter_id)
+			close_all()
+		elif chapter_id.begins_with("review_contract:"):
 			_review_contract(chapter_id)
 		elif page == "quests" and chapter_id.begins_with("pin:"):
 			ordered.emit(chapter_id)
@@ -2620,6 +2623,20 @@ func _detail(e: Dictionary) -> void:
 				if state.combat and e.use not in ["Bandage", "Cure poison"] and not e.get("restore_mana", 0) and not e.get("dispel"):
 					unavailable = "In combat"
 				_action("consume:" + e.id, e.use if unavailable.is_empty() else unavailable, unavailable.is_empty())
+				if e.use == "Drink" and unavailable.is_empty() and not e.get("restore_mana", 0):
+					var drinker: Dictionary = state.party[int(state.leader)]
+					var giver: String = drinker.hero_id
+					if drinker.mana >= drinker.max_mana:
+						_action("consume:" + e.id, "Mana full", false)
+					for ally in state.party:
+						if ally.hero_id == giver or ally.hp <= 0 or ally.mana >= ally.max_mana:
+							continue
+						var order := "consume:%s:%s:%s" % [e.id, giver, ally.hero_id]
+						var label := "Give to %s  ·  %d/%d" % [ally.name, ally.mana, ally.max_mana]
+						if not secondary_id.is_empty():
+							_chapter(order, label)
+						else:
+							_alternate(order, label)
 			elif e.slot:
 				_alternate("inspect", "Inspect gear")
 				if e.get("owner_id") and not e.equipped:

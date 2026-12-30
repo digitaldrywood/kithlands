@@ -658,6 +658,8 @@ In the private level 20 trial, learn Journeyman First Aid, bring Ollie back to R
 
 ## Play a private level 20 copy
 
+To refill a companion’s mana, stop between fights and open Bags with B. Select Spring water and [choose the companion by name](docs/proofs/expedition-drinks-F7eVpzVG/water.webp). You keep control of your hero. One bottle is spent when drinking starts. Moving, starting combat or switching heroes interrupts the drink.
+
 From level 15 in the Shoals and Coal Orchard, natural healing stops at 75% health and mana recovers more slowly above 40. Press B and [select a ration or water](docs/proofs/expedition-recovery-EgU3pqYY/recovery.webp) between fights. Stay still while you eat or drink. These limits apply only in the private trial.
 
 At level 18 in A berth for the living, [board the launch at Cod’s End](docs/proofs/expedition-proving-VD5dmgXB/proving.webp). For Wella, steer west between the [white water and reefs on the map](docs/proofs/expedition-proving-VD5dmgXB/channel.webp) to keep the flour dry. For Perren, go east and stop before sharp turns to keep his stretcher level. If the cargo slips or soaks through, visit the tender halfway across. Deliver the load and row back to the centre mooring for your licence. A clean crossing saves work on the next dock shift.

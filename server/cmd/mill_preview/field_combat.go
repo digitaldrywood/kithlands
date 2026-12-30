@@ -256,7 +256,7 @@ func (f *fieldSession) manualCaster() int {
 }
 
 func (f *fieldSession) channeling(i int) bool {
-	return f.Support[i].Remaining > 0 || f.manualCaster() == i || (f.supply.Cast != "" && f.Lineup[i] == f.supply.hero)
+	return f.Support[i].Remaining > 0 || f.manualCaster() == i || (f.supply.Cast != "" && (f.Lineup[i] == f.supply.hero || f.Lineup[i] == f.supply.recipient))
 }
 
 func (s fieldSkill) duringCompanionCast() bool {
@@ -2224,7 +2224,7 @@ func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast
 			}
 		}
 	}
-	if amount > 0 && f.supply.Cast != "" && f.supply.hero == f.Lineup[victim] {
+	if amount > 0 && f.supply.Cast != "" && (f.supply.hero == f.Lineup[victim] || f.supply.recipient == f.Lineup[victim]) {
 		f.stopSupply()
 	}
 	if f.rallying && victim == f.Leader && heavy && amount > 0 && !f.guarded(victim) {

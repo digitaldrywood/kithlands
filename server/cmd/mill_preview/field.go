@@ -736,7 +736,7 @@ func (f *fieldSession) writeSave(path string, publish func(string, string) error
 	}()
 	saved := f.expedition
 	if a := f.supply; a.id != "" && a.Remaining > 0 {
-		saved.RecoveryUse = &savedSupply{Patient: a.patient, ID: a.id, Hero: a.hero, Origin: a.origin, Remaining: a.Remaining, Duration: a.Duration}
+		saved.RecoveryUse = &savedSupply{Recipient: a.recipient, Patient: a.patient, ID: a.id, Hero: a.hero, Origin: a.origin, Remaining: a.Remaining, Duration: a.Duration}
 	}
 	if err = errors.Join(json.NewEncoder(tmp).Encode(saved), tmp.Close()); err != nil {
 		return err
@@ -1145,6 +1145,9 @@ func (f *fieldSession) stepInto(c fieldCommand, now time.Time, out *fieldOutput)
 		f.engaging = ""
 	}
 	// Repeated taps on the same site must not restart a running channel.
+	if a := f.supply; a.recipient != "" && c.Action == "consume:"+a.id+":"+a.hero+":"+a.recipient {
+		c.Action = ""
+	}
 	if f.supply.Cast != "" && (c.Action != "" || c.Go || f.direction != (point{}) || f.supply.hero != f.Lineup[f.Leader]) {
 		f.stopSupply()
 	}
@@ -1529,6 +1532,9 @@ func (f *fieldSession) frameInto(init bool, out *fieldOutput) fieldFrame {
 	if f.supply.Cast != "" {
 		frame.fieldCast = f.supply.fieldCast
 		frame.Caster = f.supply.hero
+		if f.supply.recipient != "" {
+			frame.Caster = f.supply.recipient
+		}
 	} else if f.helping != "" && f.helpCast.Duration > 0 {
 		frame.fieldCast = f.helpCast
 		frame.Caster = f.Lineup[f.Leader]
