@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 30 · One weapon for the crew · #354
+
+[The first packet](proofs/expedition-packet-lso3vBAK/weapon.webp) offers the same order as the Mint. The party can keep the gold for later, choose a weapon for one member or spend a second iron on a permanent grip. In the headless browser Rowan saw +3 power solo and +2 in the trio for Fox. After equipping it, he could review Catch or Slip before paying. Sailing remains the first reply.
+
+TestMatchedMintRoads/islands/preset with Fox and Catch on an earned level 15 party took 1,143.7 simulated seconds to return. Rowan wore the blade for 1,117.6 seconds. Mira equipped Aster’s crook. The party spent 340 gold, finished with 904 and took 124 seconds of combat over 17 fights. The controlled run does not establish that the grip is worth its fee. TestPacketCounter, TestMintOrderCareers, TestMintWeaponLegacy, TestMintGrip, TestFerryOrder and all three TestEarnedPacketCoat routes passed, along with make validate-data balance-sim and headless browser and Mac arrival and reload.
+
 ## December 30 · Returning after a wipe · #354
 
 Four [fresh journeys](proofs/expedition-bloom-JuBOLfgI/journeys.csv) on 522ee3699 reached level 20, returned and reloaded. Solo and trio respectively took 83.3 and 80.7 simulated minutes on Lightship and 89.9 and 90.2 on Orchard. Across 422 encounters nobody went down. All four retained over 1,100 gold and bought no equipment. The Lightship trio used no food or water. These are scripted runs with route knowledge. First-time player duration remains unknown.

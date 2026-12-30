@@ -19,12 +19,16 @@ type ferryCut struct {
 }
 
 type sailclothOrder struct {
+	Counter                                                     struct{ Weapon, Grip, Later, Back, Receipt string }
 	Cuts                                                        [3]ferryCut
 	Name, Review, Buy, Back, Empty, Full, Poor, Receipt, Stitch string
 	review                                                      string
 }
 
 func (d sailclothOrder) check(jobs []coalJob) error {
+	if err := d.checkCounter(); err != nil {
+		return err
+	}
 	if slices.Contains([]string{d.Name, d.Review, d.Buy, d.Back, d.Empty, d.Full, d.Poor, d.Receipt, d.Stitch}, "") {
 		return fmt.Errorf("incomplete ferry outfitter")
 	}

@@ -246,6 +246,12 @@ After the roof is finished, visit the Soot cage before fighting Orr. [Check the 
 
 When you return to Edda for [Back pay](docs/proofs/expedition-pay-kDJ97Z9i/wages.webp), take 26 gold or trade the wages for a weapon or coat fitted to your leader. Select a reward and confirm it. New equipment goes into your bags. You decide when to equip it. If you keep the gold, the [Orchard wagon](docs/proofs/expedition-wagon-1mXnQL7h/weapon.webp) gives you another chance to compare the smith’s commission before you ride.
 
+## Choose a weapon before sailing
+
+On the [level 20 trial](#play-a-private-level-20-copy), accept the crossing after Back pay. At the Packet to the Tidemarks, [compare the two finishes](docs/proofs/expedition-packet-lso3vBAK/weapon.webp) with your leader’s current weapon. Fox adds haste and Oak adds armor and ward. The crew shares one Mint order. Switch to the intended wearer before paying 160 gold and one iron ore, or sail for free and earn Aster’s weapon at level 19.
+
+Equip the weapon in Bags and talk to the ferryman again before sailing to fit a permanent grip. Catch restores mana on interrupts. Slip restores mana when you escape a marked attack. The grip costs another iron ore and a separate fee. You can leave with just the weapon.
+
 ## Fit a grip at the Mint
 
 After Back pay, equip the Mint weapon and lead with its wearer. Go to the Twin sluice south of the pan. [Check the effect and price](docs/proofs/expedition-grip-SosxzcoW/grip.webp) before you pay. The permanent grip restores mana on an interrupt or a dodge while you wear the weapon. It costs one uncommitted iron ore and 180 gold. Rank 2 Blacksmithing or Enchanting brings the cost down to 90 gold. A later recut keeps the grip.

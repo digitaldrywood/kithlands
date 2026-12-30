@@ -105,6 +105,11 @@ func (f *fieldSession) gripCard(c *councilCard, add func(string, string)) *counc
 	if f.detourHost != f.secondToll.mint.Jobs[1].Steps[0].Site {
 		return c
 	}
+	return f.gripOptions(c, add, "leave", d.Keep)
+}
+
+func (f *fieldSession) gripOptions(c *councilCard, add func(string, string), back, label string) *councilCard {
+	d := &f.secondToll.mint.Order
 	q := f.gripOffer()
 	c.Question = f.hero(f.Lineup[f.Leader]).Name
 	c.Clue = q.reason
@@ -123,7 +128,7 @@ func (f *fieldSession) gripCard(c *councilCard, add func(string, string)) *counc
 			c.Question = q.weapon + " · Only while equipped"
 			c.Clue = d.Grip.effect(choice) + " · Once per cast."
 			add("grip:back", "Review the options")
-			add("leave", d.Keep)
+			add(back, label)
 			add(d.Grip.review+":pay", "Pay "+price+" · Permanent")
 			return c
 		}
@@ -133,11 +138,15 @@ func (f *fieldSession) gripCard(c *councilCard, add func(string, string)) *counc
 		}
 		add(q.ticket+"slip", d.Grip.effect(gripSlip))
 	}
-	add("leave", d.Keep)
+	add(back, label)
 	return c
 }
 
 func (f *fieldSession) gripReply(verb string) {
+	f.fitMintGrip(verb, f.secondToll.mint.Jobs[1].Steps[0].Site)
+}
+
+func (f *fieldSession) fitMintGrip(verb, site string) {
 	d := &f.secondToll.mint.Order
 	q := f.gripOffer()
 	review := d.Grip.review
@@ -146,7 +155,7 @@ func (f *fieldSession) gripReply(verb string) {
 		if verb != "grip:back" {
 			d.Grip.review = verb
 		}
-		f.detourHost = f.secondToll.mint.Jobs[1].Steps[0].Site
+		f.detourHost = site
 		return
 	}
 	choice := f.gripChoice(q, review)

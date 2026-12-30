@@ -1306,7 +1306,13 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		if site.ID == lightReturn && f.done("shoal_light") {
 			add("mill", f.secondToll.coal.MillGuide)
 		}
+		if site.ID == shoalFerry && f.packetCounterCard(c, add) {
+			return c
+		}
 		add("cross", label)
+		if site.ID == shoalFerry && f.detourHost == shoalFerry {
+			f.packetCounterOffer(c, add)
+		}
 		if site.ID == lightReturn {
 			f.dockPassageRides(add)
 			f.loftCard(c, add)
@@ -1334,6 +1340,9 @@ func (f *fieldSession) litterClear() bool {
 
 func (f *fieldSession) shoalReply(site, verb string) {
 	f.detourHost = ""
+	if site == shoalFerry && f.packetCounterReply(verb) {
+		return
+	}
 	if s := f.lanternSignal(site); s != nil && s.offered(f) != nil {
 		if verb == "report" {
 			f.signalDispatch(s, verb)

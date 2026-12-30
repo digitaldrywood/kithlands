@@ -87,6 +87,14 @@ func (f *fieldSession) mintOrderCard(c *councilCard, add func(string, string)) *
 	if !tram && f.detourHost != d.Site {
 		return c
 	}
+	if tram {
+		return f.mintOrderOptions(c, add, "wagon-back", d.WagonBack)
+	}
+	return f.mintOrderOptions(c, add, "leave", d.Keep)
+}
+
+func (f *fieldSession) mintOrderOptions(c *councilCard, add func(string, string), back, label string) *councilCard {
+	d := &f.secondToll.mint.Order
 	h := f.hero(f.Lineup[f.Leader])
 	kit := f.rewardLoadout(h)
 	item := f.material(d.Item).Name
@@ -134,15 +142,15 @@ func (f *fieldSession) mintOrderCard(c *councilCard, add func(string, string)) *
 			c.Replies[len(c.Replies)-1].Preview = preview
 		}
 	}
-	if tram {
-		add("wagon-back", d.WagonBack)
-	} else {
-		add("leave", d.Keep)
-	}
+	add(back, label)
 	return c
 }
 
 func (f *fieldSession) mintOrderReply(verb string) {
+	f.placeMintOrder(verb, f.secondToll.mint.Order.Grip.Lead)
+}
+
+func (f *fieldSession) placeMintOrder(verb, lead string) {
 	d := &f.secondToll.mint.Order
 	for _, a := range d.affixes {
 		if verb != f.mintTicket(a) {
@@ -158,7 +166,7 @@ func (f *fieldSession) mintOrderReply(verb string) {
 		if f.Pinned == temperRoute {
 			f.Pinned = ""
 		}
-		f.Progress.Message = fmt.Sprintf("%s · −%dg · −1 %s · Equip in Bags · %s", f.fitted(g).Name, d.Price, f.material(d.Item).Name, d.Grip.Lead)
+		f.Progress.Message = fmt.Sprintf("%s · −%dg · −1 %s · Equip in Bags · %s", f.fitted(g).Name, d.Price, f.material(d.Item).Name, lead)
 		return
 	}
 }

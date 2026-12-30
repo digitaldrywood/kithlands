@@ -55,6 +55,7 @@
   "ending":["They’re all eating together now. Ida’s lad saved you a seat by the flour sacks.","Ida’s boy cleared a bench by the sick berth and helped carry the last patient in."]
  },
  "outfit":{
+  "counter":{"weapon":"Mint weapon · %dg + 1 %s","grip":"Hollow grip · %dg + 1 %s","later":"Or save your gold. Aster offers a free weapon at Lv %d.","back":"Keep gold · back to packet","receipt":"Fit a grip here before sailing."},
   "name":"The last bolt of sailcloth",
   "cuts":[
    {"price":125,"lining":"Line harness · %dg","benefit":"Stop the loft collector’s volley within 4 m.","affix":"Kingfisher","offer":"Preview %s’s harness · %dg","terms":"Den • One cut left. A harness for the crossing, or save the cloth for Beck’s mantle at the Lightship ferry.","other":"Paying uses the last cloth. Beck can’t make a mantle later."},
