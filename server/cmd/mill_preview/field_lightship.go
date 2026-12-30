@@ -15,7 +15,12 @@ const (
 	lightStarboard = "tidal:starboard"
 )
 
+type lanternReply struct {
+	Offer, Answer, Accept, Later string
+}
+
 type lightshipDef struct {
+	Reply                                                                 lanternReply
 	Recovery                                                              struct{ Down, Hurt string }
 	Cutter                                                                cutterDuel
 	Cradle                                                                dockRigPlanDef
@@ -37,6 +42,11 @@ func (f *fieldSession) checkLightship() error {
 	d := &f.secondToll.shoals.Lightship
 	if d.Recovery.Down == "" || d.Recovery.Hurt == "" || f.shoalGrave(f.place("shoal_carpenter").point).Kind != "rest" {
 		return fmt.Errorf("invalid drydock recovery")
+	}
+	reply := d.Reply
+	jobs := f.secondToll.shoals.Jobs
+	if slices.Contains([]string{reply.Offer, reply.Answer, reply.Accept, reply.Later}, "") || len(jobs[14].Steps) != 3 || jobs[14].Quest.NPC != jobs[15].Quest.NPC || jobs[15].Quest.After != jobs[14].Quest.ID || jobs[14].Quest.Keepsake != nil || jobs[14].Quest.Item != "" {
+		return fmt.Errorf("invalid lantern report")
 	}
 	if err := d.Cutter.check(f); err != nil {
 		return err
@@ -100,6 +110,32 @@ func (f *fieldSession) lightshipRest(site fieldSite) *restLead {
 		}
 	}
 	return nil
+}
+
+func (f *fieldSession) lanternSignal(site string) *workSignal {
+	d := &f.secondToll.shoals
+	if f.Marks[lightLens] < 1 || f.Marks[lightLens] > 2 || len(f.rules.Levels) < d.Jobs[15].Quest.Level || site != d.Jobs[14].Steps[2].Site {
+		return nil
+	}
+	return &workSignal{site: site, report: &d.Jobs[14].Quest, order: &d.Jobs[15].Quest, Offer: d.Lightship.Reply.Offer}
+}
+
+func (f *fieldSession) lanternCard(site string, c *councilCard, add func(string, string)) bool {
+	s := f.lanternSignal(site)
+	if s == nil {
+		return false
+	}
+	switch s.offered(f) {
+	case s.report:
+		return f.signalCard(s, c, add)
+	case s.order:
+		r := f.secondToll.shoals.Lightship.Reply
+		c.Quest, c.Question, c.Clue = s.order.Name, s.order.Description, r.Answer
+		add("lantern", r.Accept)
+		add("leave", r.Later)
+		return true
+	}
+	return false
 }
 
 func (f *fieldSession) lightSpliceReady() bool {

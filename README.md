@@ -686,6 +686,8 @@ In the private level 20 trial, learn Journeyman First Aid, bring Ollie back to R
 
 The regular campaign stops at level 15. To continue on Mac, close the regular game. From the checkout with your signed app, run `./scripts/trial20-mac.command --copy "/absolute/path/to/save.json"` once. The launcher checks the original save and opens a separate roster under `client/tmp/level20`. Keep the printed resume command. Repeating `--copy` starts another copy from the original. To start fresh instead, [create a new Mac roster](#play-the-private-campaign-on-mac).
 
+At the twin lanterns, set your lens and [signal Aster](docs/proofs/expedition-lantern-GGCNQ6Cf/report.webp) to turn in A light for fog. Take the shutter watch if you’re ready for the guards. You can still go back to the dock to rest and accept the job there.
+
 At either Mint cage after Back pay, choose **Compare roads** and then [Buy food and water](docs/proofs/expedition-mint-store-onl9sjdV/orders.webp). Four rations cost 6 gold and two bottles cost 3 gold. Choose **Compare roads** again to send a spare ration ahead to the crane. Keep enough to eat between fights.
 
 In Hear the floor, listen to each pipe when you open it. Count the knocks on the east and [west](docs/proofs/expedition-pipes-7rfokpWs/west.webp) sides and strike the side with more knocks at the split gong. The written clue gives the same count if you play without sound.

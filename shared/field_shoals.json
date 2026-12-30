@@ -675,6 +675,7 @@
  ],
  "slots":{"shoal_chain":"feet","shoal_call":"body","shoal_reef":"shoulders","shoal_tiller":"main_hand"},
  "lightship":{
+  "reply":{"offer":"Aster waves a lamp from the steps. Flash your beam to report now or walk back to rest at the dock.","answer":"Two quick flashes. Aster wants the latch checked just east of here. The outer glasses are guarded.","accept":"Take the shutter watch","later":"Decide at the dock"},
   "recovery":{"down":"%s is down. Rest to bring the party back.","hurt":"%s is hurt. Rest for full health and mana."},
   "cutter":{
    "name":"The cutter’s due",

@@ -1107,6 +1107,9 @@ func (f *fieldSession) packetProvisions(dock fieldSite, fallback string) string 
 func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.shoals
 	c.Quest, c.Question = d.Shoals.Name, site.Name
+	if f.lanternCard(site.ID, c, add) {
+		return c
+	}
 	if f.breachCard(site.ID, c, add) {
 		return c
 	}
@@ -1296,6 +1299,14 @@ func (f *fieldSession) litterClear() bool {
 
 func (f *fieldSession) shoalReply(site, verb string) {
 	f.detourHost = ""
+	if s := f.lanternSignal(site); s != nil && s.offered(f) != nil {
+		if verb == "report" {
+			f.signalDispatch(s, verb)
+		} else if verb == "lantern" {
+			f.questChoiceAt("quest:accept:"+s.order.ID, "", s)
+		}
+		return
+	}
 	if strings.HasPrefix(verb, "breach:") {
 		f.breachReply(site, verb)
 		return
@@ -1650,6 +1661,7 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		f.revivePatrol(eastSlinger)
 	case i == 14 && n == 2:
 		f.Marks[lightLens] = k + 1
+		f.detourHost = site
 	case i == 16:
 		if n == 0 {
 			if k == 1 {

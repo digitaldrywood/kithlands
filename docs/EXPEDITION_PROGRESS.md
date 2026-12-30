@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Signal Aster at the twin lanterns · #354
+
+The [first signal](proofs/expedition-lantern-GGCNQ6Cf/report.webp) reports the lens and pays the crew. Accepting the next job takes a separate reply. From the same earned trio midway through the western belay, TestEarnedLanternReport measured 312.0 metres and 117.3 simulated seconds via the dock against 229.7 metres and 97.1 seconds by lamp. Both departures had 13,550 XP, 1,126 gold and two guards defeated. TestLanternReport, TestLightship solo and trio, TestLightBelay, TestLightshipRest and TestSignalBoundaries passed. The browser proof used a copy of the crew at the lanterns.
+
 ## December 30 · Hear the floor at Tuning House · #354
 
 Open an ear to hear the knocks. The seed determines whether the east pipe gives one or three. The [west pipe](proofs/expedition-pipes-7rfokpWs/west.webp) gives two. TestListeningPipes checked both answers and the silent bowl and gong. TestSounding passed solo and trio, along with TestCopperLeafChord and TestCopperLeafCall. The Godot headless station test checked mute, the three waveform lengths, peak amplitudes and voice cleanup. The browser image uses a staged west-ear stop. No listening session on physical speakers was measured.
