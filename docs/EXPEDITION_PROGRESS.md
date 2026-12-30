@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Solo healer maneuvers · #354
+
+The prior pilot skipped the maneuver on key 0. [Eight matched fights](proofs/expedition-road-crew-lvjw6ZNG/solo.txt) against the Bond hound showed four healers finishing 3.2–4.5 simulated seconds sooner when using one learned maneuver. TestClassManeuver and TestEarnedHealerPacing passed. No live damage values changed. The running full founder sweep still uses the previous pilot.
+
 ## December 30 · Signal Aster at the twin lanterns · #354
 
 The [first signal](proofs/expedition-lantern-GGCNQ6Cf/report.webp) reports the lens and pays the crew. Accepting the next job takes a separate reply. From the same earned trio midway through the western belay, TestEarnedLanternReport measured 312.0 metres and 117.3 simulated seconds via the dock against 229.7 metres and 97.1 seconds by lamp. Both departures had 13,550 XP, 1,126 gold and two guards defeated. TestLanternReport, TestLightship solo and trio, TestLightBelay, TestLightshipRest and TestSignalBoundaries passed. The browser proof used a copy of the crew at the lanterns.

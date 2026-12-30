@@ -1,0 +1,8 @@
+alden-spring Bond hound casts=0 combat=17.4s minHP=51% minMana=70.5 hits=4 damage=72
+alden-spring Bond hound casts=1 combat=14.2s minHP=67% minMana=71.0 hits=3 damage=54
+alden-oath Bond hound casts=0 combat=18.8s minHP=59% minMana=77.3 hits=4 damage=60
+alden-oath Bond hound casts=1 combat=15.4s minHP=64% minMana=72.0 hits=4 damage=55
+mira-bloom Bond hound casts=0 combat=17.5s minHP=52% minMana=77.7 hits=4 damage=72
+mira-bloom Bond hound casts=1 combat=13.0s minHP=68% minMana=75.0 hits=3 damage=54
+fenn-barrier Bond hound casts=0 combat=17.6s minHP=54% minMana=77.4 hits=4 damage=68
+fenn-barrier Bond hound casts=1 combat=14.4s minHP=68% minMana=78.0 hits=3 damage=51

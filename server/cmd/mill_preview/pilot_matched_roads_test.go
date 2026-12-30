@@ -189,6 +189,7 @@ func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []strin
 	if solo {
 		side = 0
 		p = soloMintRoad(t, source, dir)
+		p.planSoloHealer()
 	} else {
 		p, hold = trioMintRoad(t, root, dir)
 		if p.f.Progress.Size != 3 || p.f.Lineup != [3]string{"alden", "rook", "mira"} {

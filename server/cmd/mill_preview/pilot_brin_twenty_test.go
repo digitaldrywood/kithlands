@@ -30,6 +30,7 @@ func pilotSoloTwenty(t *testing.T, origin, class string, early func(*campaign, b
 	c := freshFounderPilot(t, dir, origin, class)
 	f := c.f
 	c.walkBackFromGrave = true
+	c.planSoloHealer()
 	completed := false
 	defer func() {
 		t.Logf("Founder result %s/%s road=%s seed=%d finished=%t clean=%t level=%d elapsed=%.1fs encounters=%d downs=%d wipes=%d", origin, class, road, f.Seed, completed, completed && !t.Failed() && c.wipes == 0, c.v.Level, c.f.Elapsed, c.encounters, c.downs, c.wipes)

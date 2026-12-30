@@ -201,8 +201,15 @@ func TestLegacyManeuverKey(t *testing.T) {
 }
 
 type maneuverLog struct {
-	name   string
-	counts [2]int
+	planned bool
+	name    string
+	counts  [2]int
+}
+
+func (c *campaign) planSoloHealer() {
+	if c.f.Progress.Size == 1 && c.f.roleIndex(healer) == c.f.Leader {
+		c.maneuvers = &maneuverLog{planned: true, name: c.f.Lineup[c.f.Leader]}
+	}
 }
 
 func (l *maneuverLog) try(c *campaign) bool {
@@ -216,6 +223,19 @@ func (l *maneuverLog) try(c *campaign) bool {
 	rank := 0
 	if s.Upgraded {
 		rank = 1
+	}
+	if l.planned {
+		if len(c.v.Party) != 1 || s.Owner != c.f.Leader || c.onlySkill != "" && c.onlySkill != s.ID {
+			return false
+		}
+		if s.Range > 0 && c.v.Party[0].HP == c.v.Party[0].MaxHP && c.v.Party[0].Impact <= 0 {
+			return false
+		}
+		c.turn(s.ID)
+		if c.f.Cooldowns[s.ID] > 0 {
+			l.counts[rank]++
+		}
+		return true
 	}
 	save := func(stage string) {
 		if dir := os.Getenv("KITHLANDS_MANEUVER_PROOF"); dir != "" && l.counts[rank] == 0 {
@@ -309,5 +329,41 @@ func TestEarnedManeuverTiming(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestEarnedHealerPacing(t *testing.T) {
+	root := os.Getenv("KITHLANDS_HEALER_MINT")
+	if root == "" {
+		t.Skip("set KITHLANDS_HEALER_MINT to fresh founder Mint saves")
+	}
+	dir := trialBandDir(t)
+	for _, hero := range []string{"alden-spring", "alden-oath", "mira-bloom", "fenn-barrier"} {
+		t.Run(hero, func(t *testing.T) {
+			for _, cast := range []bool{false, true} {
+				p := trialMintRoad(t, filepath.Join(root, hero+"-mint.json"), dir, 1)
+				f := p.f
+				if f.Founder+"-"+f.hero(f.Founder).ClassID != hero || f.activeLevel() != 15 || !f.done("salt_wages") || f.done(shoalPass) {
+					t.Fatal("expected solo healer at the Mint")
+				}
+				p.continuous, p.skipBunks = true, true
+				p.pressure = &partyPressure{}
+				if cast {
+					p.planSoloHealer()
+				}
+				pilotShoalRoute(p, dir, 0, nil, "", "shoal_snag")
+				if !f.done(shoalPass) || p.wipes != 0 || p.encounters != 1 || p.pressure.id != "shoal_brute" {
+					t.Fatal("expected the Bond hound alone", p.encounters, p.pressure.id, p.wipes)
+				}
+				casts := 0
+				if cast {
+					if p.maneuvers == nil || p.maneuvers.counts[1] == 0 {
+						t.Fatal("mastered ability never used")
+					}
+					casts = p.maneuvers.counts[1]
+				}
+				t.Logf("%s Bond hound casts=%d combat=%.1fs minHP=%d%% minMana=%.1f hits=%d damage=%d", hero, casts, float64(p.combat)*fieldPulse.Seconds(), p.pressure.low, p.pressure.mana, p.pressure.hits, p.pressure.damage)
+			}
+		})
 	}
 }
