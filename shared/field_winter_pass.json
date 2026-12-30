@@ -3,6 +3,28 @@
     {"id":"freight_guard_west","kind":"wolf","name":"Quay wolf","level":10,"x":-14,"z":467,"to_x":-12,"to_z":467,"bonusHP":10,"group":"pass_cargo","assistRange":11,"opener":{"name":"Quay pounce","warning":"Clear the circle or guard. One hit draws a second bite.","reach":6,"travel":0.58,"windup":2.25,"radius":2.65,"recovery":1.4},"followUp":{"name":"Hamstring","warning":"Step clear or block the bite. A wound weakens healing.","windup":1.85,"radius":2.35,"woundOnHit":true}},
     {"id":"freight_guard_east","kind":"bat","name":"Icehouse bat","level":10,"x":14,"z":467,"to_x":12,"to_z":467,"bonusHP":40,"group":"pass_cargo","assistRange":11,"opener":{"name":"Shattering ice","warning":"Spread out or interrupt the bat. The ice cuts deeper in a crowd.","windup":2.1,"radius":3.5,"reach":8,"impact":8,"crowdPower":4,"recovery":1.8}}
   ],
+  "petition":{
+    "back":"Withdraw at the balance","prepare":"Sign and take the witness","lead":"Read the names, then meet the other claimant at the sounding staff. You can send them home safely there.",
+    "delay":12,"follow":"The other collector is here. Keep the staff in reach.","hold":"Return to the sounding staff. Choose how to protect the witness.",
+    "fight":"Hold within 10 m of the staff. Dodge the hound, interrupt the sling.",
+    "both":"Face both · keep both lots","leave":"Send the witness home",
+    "families":[
+      {"name":"Pip’s last furrow","offer":"Help Pip · fight wolf","ask":"The infirmary can have the stall. Pip needs proof his mother owns her garden. Check the west sacks too. Guard him at Customs for a chance to buy seeds or a blossom. Cancel at the balance.",
+       "confirm":"Pip • They came for our fence yesterday. Took it right out of the ground, posts and all. If I can show them Mother paid, they’ll have to put it back. You’ll still sign for the infirmary.",
+       "tell":"Pip has his seed label. Take him to the Customs Steps at Saltglass and read the wet register. Keep the collectors off him while he copies his mother’s name.",
+       "cover":"Pip • The dog knows the smell of our oilseed. Spill the sunroot to draw it off for up to 12 seconds. Beat the slinger first. Stay within 10 m or I’ll have to run.",
+       "spend":"Spill sunroot · sling first","saved":"Pip • I’ve got her name and the date. Mother says to charge them for every bent nail. I’ll sell you what’s left at the sounding staff.",
+       "lost":"Pip caught the boat with his seed sack. His mother’s garden will have to wait. You can still show Tamsin the copy.",
+       "alternative":{"id":"blossom","price":11},"counter":"Pip • Seeds or a picked blossom? I need the other for the garden. Any sunroot left is yours to buy too. You’ll need Farming 2 or 3 to sow."},
+      {"name":"Bela’s night bed","offer":"Help Bela · fight bat","ask":"The growers can have the stall. Bela’s clinic is losing its last bed. Check the east box too. Guard her at Customs for a chance to buy herbs or a potion. Cancel at the balance.",
+       "confirm":"Bela • Every evening a carter comes in with a burn. I’ve nowhere to put him if they carry out that bed. Bring me to the register. I’ll show you our rent’s paid. You’ll still sign for the growers.",
+       "tell":"Take Bela to the Customs Steps at Saltglass. Find the clinic’s name and guard her while she copies the entry. She’s saved some herbs for you.",
+       "cover":"Bela • Tip the mint onto the ice. He’ll slip when he winds up his sling. That gives you up to 12 seconds with just the dog. Stay within 10 m or I’m leaving.",
+       "spend":"Spill mint · hound first","saved":"Bela • Paid through midsummer! I can take carters again tonight. I’ll leave the cold box by the sounding staff if you need herbs.",
+       "lost":"Bela made the boat. She’ll tend her patients at home until the clinic can reopen. Take the other entry to Tamsin.",
+       "alternative":{"id":"potion","price":13},"counter":"Bela • If you want a potion, I’ll brew it with the last sage. Any mint we saved is for sale too. The money buys clean sheets."}
+    ]
+  },
   "joint":{"offer":"West · both guards + sample","task":"Clear the west sacks of both beasts. Spread or interrupt the bat.","line":"We strapped the cold box to the seed cart. Now the bat’s diving at the wolf. Drive them off and the crew without a stall will give you a sample. Return to the balance to split the loads.","split":"Separate the loads · growers only · lose sample","perch":{"x":-11,"z":465}},
   "fitting":{"slot":"body","name":"Quayguard","quality":1,"price":39,"finishes":["Fox","Heron"],"haste":"Fox","terms":"One coat per hero."},
   "restoration":{

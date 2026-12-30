@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Defend a second freight claim · #346
+
+[The second claim](proofs/expedition-customs-appeal-a1BAIYUv/customs-appeal.webp) passed four earned runs including both Edro choices. Solo took 108.1 and 108.3 simulated seconds with health lows of 38% and 46%. Trios took 86.9 and 87.0 seconds with a 71% low. No downs or duplicate XP. Verified the offer and stall in a headless browser, saved homeland reload, native creation and reload, data validation and balance simulation. The broader regression suite remains open.
+
 ## December 29 · A dangerous pull at the eastern wreck · #354
 
 [Interrupting Rope burn](proofs/expedition-wreck-rope-ep4Ogzaq/wreck-rope.webp) worked with Daze in the browser. On the same earned preset trio, standing in the coils left the weakest hero at 21% health. Calling Spread raised the low to 45%. Dodging and interrupting left everyone at full health. The solo hound retained the leap and bite, with an active low of 55%. TestWreckLine, TestEarnedWreckLine, TestReefSignal, TestTivWindows and TestPursuitCover passed.

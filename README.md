@@ -84,6 +84,10 @@ At level 5, follow Hal’s rope from the Tern. Sharing a ration buys time agains
 
 Dodge the first rake. On the return swing, follow your class prompt. A Hunter can [land Longshot in the last 1.5 seconds](docs/proofs/expedition-counter-fkUTunbl/counter.webp) to catch the brake. A Warden can raise Bulwark inside the ring. If you miss, watch for another strike from the vent you opened.
 
+## Defend a second freight claim
+
+At level 10, sign for one supplier at the Saltglass freight desk in A cart charged twice. [Help Bela or Pip](docs/proofs/expedition-customs-appeal-a1BAIYUv/customs-appeal.webp) by inspecting the other consignment and checking both signatures. Stay within 10 metres of the sounding staff at Customs. Defend both lots against two collectors at once or give up cargo to split the fight. Dodge the hound and interrupt the sling. Pip offers seeds or a blossom. Bela offers herbs or a potion. You can still keep Edro’s name off the record.
+
 ## Free the line at the eastern wreck
 
 Spread out when the Tangle hound leaps. If two crew members get caught in the coils, [interrupt Rope burn](docs/proofs/expedition-wreck-rope-ep4Ogzaq/wreck-rope.webp) or leave the circle. The hound braces while the rope is taut. A Mill Warden can hold Daze for that moment.

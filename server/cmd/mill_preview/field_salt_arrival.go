@@ -159,6 +159,9 @@ func (f *fieldSession) checkSaltCable() error {
 }
 
 func (f *fieldSession) saltCeasefire(id string) bool {
+	if bit := petitionBit(id); bit != 0 {
+		return f.Marks[petitionWatch]&bit == 0
+	}
 	if id == pumpGuard {
 		return f.Marks[pumpAlarm] == 0
 	}
@@ -208,6 +211,14 @@ func (f *fieldSession) saltStep(j riverJob, n int) riverStep {
 	switch j.Quest.ID {
 	case saltNames:
 		if n == 1 {
+			if f.Marks[petitionStage] == petitionWaiting {
+				s = j.Steps[0]
+				s.Task = f.secondToll.freight.Petition.Hold
+				if f.Marks[petitionWatch] != 0 {
+					s.Task = f.secondToll.freight.Petition.Fight
+				}
+				return s
+			}
 			s.Correct = f.saltDepth()
 			s.Task += " " + row.Reach
 			s.Line = row.Reading + " " + s.Line
@@ -273,6 +284,15 @@ func (f *fieldSession) saltBook(book []questDef) []questDef {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 			if q.ID == saltNames {
 				q.ReadyLine = fmt.Sprintf(d.Match, d.Depths[f.saltDepth()].House) + " " + q.ReadyLine
+				if r := f.petitionFamily(); r != nil {
+					switch f.Marks[petitionStage] {
+					case petitionEscorted:
+						q.ReadyLine = r.Saved
+						q.Coda = r.Counter
+					case petitionFled:
+						q.ReadyLine = r.Lost
+					}
+				}
 			}
 			if q.ID == saltWrit && f.Marks[householdPaper] != 0 && f.done(f.secondToll.mint.Jobs[2].Quest.ID) {
 				q.Coda = f.stayedHouse()
@@ -287,6 +307,9 @@ func (f *fieldSession) saltBook(book []questDef) []questDef {
 				row := d.Depths[f.saltDepth()]
 				q.Description += " " + fmt.Sprintf(d.Account, row.House) + " " + row.Reach
 			}
+		}
+		if q.ID == saltNames && f.Marks[petitionStage] == petitionAboard {
+			q.Description += " " + f.secondToll.freight.Petition.Lead
 		}
 		if q.ID == saltBell {
 			f.puntGuide(&q)
@@ -331,6 +354,9 @@ func (d *saltArrival) retryKey(quest, site string) string {
 }
 
 func (f *fieldSession) saltCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+	if f.petitionPlan(c, add, site.ID) {
+		return c
+	}
 	if f.familyShop(site.ID) {
 		return f.provisionCard(site, f.familyLine(f.secondToll.mint.Stay.Shop), c, add)
 	}
@@ -440,6 +466,9 @@ func (f *fieldSession) saltCableReply(j riverJob, s riverStep, verb string) {
 }
 
 func (f *fieldSession) saltReply(site, verb string) {
+	if f.petitionReply(site, verb) {
+		return
+	}
 	if f.familyShop(site) {
 		f.detourHost = ""
 		f.buyProvisions(site, verb)
@@ -490,6 +519,14 @@ func (f *fieldSession) saltReply(site, verb string) {
 	} else if k != s.Correct {
 		f.questItem(d.retryKey(q.ID, site), 1)
 		f.Progress.Message = s.Retry
+		return
+	} else if q.ID == saltNames && n == 1 && f.Marks[petitionStage] == petitionAboard && f.done(passBill) && f.petitionFamily() != nil {
+		if !f.near(f.place(site)) || f.inBattle() || f.departed() {
+			return
+		}
+		f.Marks[petitionStage] = petitionWaiting
+		f.dirty = true
+		f.Progress.Message = f.secondToll.freight.Petition.Hold
 		return
 	} else if q.ID == saltWrit && n == 0 {
 		if site == j.Steps[0].Site || site == d.Rubbing.Site {

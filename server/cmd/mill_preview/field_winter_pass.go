@@ -31,6 +31,7 @@ type freightFitting struct {
 
 type freightRoute struct {
 	Witness     freightWitness
+	Petition    freightPetition
 	Restoration heirloomWorkshop
 	Joint       struct {
 		Offer, Task, Line, Split string
@@ -96,6 +97,9 @@ func (f *fieldSession) checkFitting(fit *freightFitting, slot string, level, reb
 }
 
 func (f *fieldSession) checkFreight() error {
+	if err := f.checkPetition(); err != nil {
+		return err
+	}
 	if !f.validWorkshop() {
 		return fmt.Errorf("invalid heirloom workshops")
 	}
@@ -257,6 +261,9 @@ func (f *fieldSession) freightBook(book []questDef) []questDef {
 					hero := f.hero(f.Lineup[f.Leader])
 					piece := f.classPiece(hero, d.Fitting.Slot)
 					q.Benefit = fmt.Sprintf("Buy %s %s for %dg at the %s.", d.Fitting.Name, piece.Name, f.coatPrice(), f.place(j.Steps[1].Site).Name)
+					if r := f.petitionFamily(); r != nil {
+						q.ReadyLine = r.Tell
+					}
 				}
 				if sample := f.witnessSample(f.Marks[passCounter]); sample != "" {
 					msg := fmt.Sprintf(d.Witness.Parcel, f.material(sample).Name)
@@ -283,7 +290,7 @@ func (f *fieldSession) freightJob(site string) (questDef, riverStep) {
 	for _, j := range f.secondToll.freight.Jobs {
 		q := j.Quest
 		if n := f.progress(q); f.Marks["accepted:"+q.ID] != 0 && !f.done(q.ID) && f.done(q.After) && n < q.Goal {
-			if q.ID == passBill && n == 1 && site == j.Steps[0].Site && f.jointPending() && !f.inBattle() {
+			if q.ID == passBill && n == 1 && site == j.Steps[0].Site && (f.jointPending() || f.petitionFamily() != nil) && !f.inBattle() {
 				return q, j.Steps[0]
 			}
 			if s := f.freightStep(j, n); s.Site == site {
@@ -396,6 +403,11 @@ func (f *fieldSession) freightCard(site fieldSite, c *councilCard, add func(stri
 	}
 	if claim := f.freightClaim(); q.ID == passBill && f.progress(q) == 1 && claim != nil {
 		if site.ID == d.Jobs[2].Steps[0].Site {
+			if r := f.petitionFamily(); r != nil {
+				c.Question, c.Clue = r.Name, r.Ask
+				add("cancel", d.Petition.Back)
+				return c
+			}
 			c.Question, c.Clue = d.Joint.Task, d.Joint.Line
 			add("split", d.Joint.Split)
 			return c
@@ -413,6 +425,12 @@ func (f *fieldSession) freightCard(site fieldSite, c *councilCard, add func(stri
 				c.Question = s.Retry
 			}
 		} else {
+			if r := f.petitionFamily(); r != nil {
+				c.Question, c.Clue = r.Name, r.Confirm
+				add("confirm:"+claim.Cargo.Site, d.Petition.Prepare)
+				add("cancel", d.Petition.Back)
+				return c
+			}
 			sign := claim.Sign
 			if sample := f.freightSample(); sample != "" {
 				sign += " · +1 " + f.material(sample).Name
@@ -422,6 +440,11 @@ func (f *fieldSession) freightCard(site fieldSite, c *councilCard, add func(stri
 			}
 			add("sign:"+claim.Cargo.Site, sign)
 			add("switch", claim.Switch)
+			if f.petitionOffer() {
+				r := d.Petition.Families[2-f.Marks[passCargo]]
+				c.Clue = r.Ask
+				add("carry:"+claim.Cargo.Site, r.Offer)
+			}
 			return c
 		}
 	} else if f.Marks["retry:"+q.ID] != 0 && s.Retry != "" {
@@ -495,6 +518,13 @@ func (f *fieldSession) freightReply(site, verb string) {
 	}
 	if q.ID == passBill {
 		claim := f.freightClaim()
+		if f.progress(q) == 1 && (strings.HasPrefix(verb, "carry:") || strings.HasPrefix(verb, "confirm:") || verb == "cancel") {
+			f.petitionSign(site, verb)
+			return
+		}
+		if f.petitionFamily() != nil && (claim == nil || site != claim.Cargo.Site) {
+			return
+		}
 		switch {
 		case f.progress(q) == 0:
 			if verb == "joint" {

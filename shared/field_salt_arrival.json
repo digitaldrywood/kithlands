@@ -1,5 +1,9 @@
 {
   "saltarrival":"wild","areas":[],"blocks":[],"patrols":[
+    {"id":"freight_hound","independentPace":true,"pacePhase":0.4,"name":"Ledger hound","kind":"wolf","level":10,"livery":"9c5c41","x":-9,"z":675,"to_x":-8,"to_z":675,"bonusHP":184,
+     "opener":{"name":"Snap the satchel","warning":"Dodge sideways or guard. An open hit leaves a wound.","reach":6,"radius":2.5,"windup":2.2,"travel":0.52,"impact":6,"woundOnHit":true,"recovery":1.8}},
+    {"id":"freight_slinger","independentPace":true,"pacePhase":0.8,"name":"Tally slinger","kind":"goblin","level":10,"livery":"745389","x":-9,"z":668,"to_x":-8,"to_z":668,"bonusHP":210,
+     "opener":{"name":"Crock of ink","warning":"Interrupt the throw or spread out of the splash.","reach":8,"radius":3.4,"windup":2.5,"cue":"bolt","impact":7,"crowdPower":4,"recovery":1.6}},
     {"id":"salt_cutter","name":"Rope poacher","kind":"goblin","level":10,"livery":"bc8c52","x":42,"z":694,"to_x":44,"to_z":694,"bonusHP":236,
      "opener":{"name":"Grappling hook","cue":"bolt","warning":"Step past the hook or guard. An open cut bleeds.","reach":6,"radius":2.8,"windup":2.3,"recovery":1.6,"impact":7,"woundOnHit":true}}
   ],

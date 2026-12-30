@@ -820,6 +820,17 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		f.finishCraneGuard(bit)
 		return
 	}
+	if f.Marks[petitionSeal] != 0 && (e.ID == passWolf || e.ID == passBat) {
+		f.freightKill(e.ID)
+		return
+	}
+	if bit := petitionBit(e.ID); bit != 0 {
+		if f.Marks[petitionWatch]&bit != 0 {
+			f.Marks[petitionWatch] &^= bit
+			f.checkPetitionWatch()
+		}
+		return
+	}
 	if bit := canvasBit(e.ID); bit != 0 {
 		f.takeCanvas(bit)
 		return
@@ -2350,6 +2361,9 @@ func (f *fieldSession) fight(dt float64) {
 	}
 	if f.Marks[nightEvent] != 0 {
 		f.advanceNight()
+	}
+	if f.Marks[petitionWatch] != 0 {
+		f.checkPetitionWatch()
 	}
 	if f.Marks[canvasBait] != 0 || f.Marks[canvasWatch] != 0 {
 		f.chaseFlag()
