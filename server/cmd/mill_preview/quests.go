@@ -1739,8 +1739,8 @@ func (f *fieldSession) previewJournalReward(row *journalEntry, q questDef, compa
 	}
 	prize := questPayout{XP: companyXP, Gold: q.Gold, Training: f.trainingPreview(heroes, companyXP, q.Level, q.XP)}
 	var loot []string
-	if q.Benefit != "" {
-		loot = append(loot, q.Benefit)
+	if offer := q.rewardOffer(); offer != "" {
+		loot = append(loot, offer)
 	}
 	if q.Companion != "" {
 		loot = append(loot, f.material(f.memoryGift(q.Companion)).Name)

@@ -130,6 +130,18 @@ func TestBandQuestFits(t *testing.T) {
 						if extra := f.alternateFitting(q, hero, &kit); extra.ID != "" {
 							t.Fatal("spare despite clear starter upgrade", class, q.ID)
 						}
+						if alt.Keep != "" {
+							f.recordPayout(alt.Keep, questPayout{GearID: starter.ID, GearHeroID: hero.ID})
+							extra := f.alternateFitting(q, hero, &kit)
+							if extra.Slot != "head" || extra.ArmorType == "" || f.requirement(extra) != "" || !bandImprovement(f.comparison(extra, &kit)) {
+								t.Fatal("missing earned choice", class, q.ID, extra.Name)
+							}
+							f.recordPayout(alt.Keep, questPayout{GearID: "swapped", GearHeroID: hero.ID})
+							if f.alternateFitting(q, hero, &kit).ID != "" {
+								t.Fatal("stale retained gear", class, q.ID)
+							}
+							delete(f.PaidQuests, alt.Keep)
+						}
 						prior := f.keepsakeGear(q, q.Keepsake.Affixes[0])
 						prior.ID, prior.Equipped, prior.OwnerID = "worn", true, hero.ID
 						previous := f.Equipment
@@ -460,5 +472,65 @@ func TestEarnedCrewFittingSwitch(t *testing.T) {
 	trialCheckpoint(p, dir)
 	if c.f.PaidQuests[q.ID].GearHeroID != c.f.Founder || len(c.f.Equipment) != count+1 || c.f.Equipment[count].Slot != "ring_2" || c.f.Equipment[count].OwnerID != c.f.Founder || c.f.Gold != gold+q.Gold {
 		t.Fatal("incorrect ring recipient")
+	}
+}
+
+func TestEarnedRetainedKit(t *testing.T) {
+	root := os.Getenv("KITHLANDS_RETAINED_KIT")
+	if root == "" {
+		t.Skip("requires solo183.json after Saltglass gloves and coat.json at Edda after fitting her coat")
+	}
+	dir := trialBandDir(t)
+	for _, r := range []struct{ save, quest, prior, slot, end string }{
+		{"solo183", "coal_lift", saltBell, "hands", "coal_roof"},
+		{"coat", "shoal_call", backPayQuest, "body", "shoal_light"},
+	} {
+		t.Run(r.quest, func(t *testing.T) {
+			p := soloMintRoad(t, filepath.Join(root, r.save+".json"), dir)
+			f := p.f
+			hero := f.hero(f.Founder)
+			prior := f.PaidQuests[r.prior].GearID
+			if prior == "" || f.rewardLoadout(hero).worn[r.slot].ID != prior || f.wearablePiece(hero, "head", f.Equipment) {
+				t.Fatal("need earned equipment", r.prior)
+			}
+			out := t.TempDir()
+			if dest := os.Getenv("KITHLANDS_RETAINED_PROOF"); dest != "" {
+				var err error
+				out, err = os.MkdirTemp(dest, r.quest+"-")
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Log(out)
+			}
+			p.fittings = &trialFittings{proofs: out, suggest: true, wearers: map[string]string{}}
+			p.continuous, p.skipBunks = true, true
+			start := f.Elapsed
+			if f.inMint(f.anchor()) {
+				pierChoice(p.campaign, mintReturn, ":quay")
+				p.visit("salt_out")
+			}
+			if r.quest == "shoal_call" {
+				pilotShoals(p, dir, 0)
+				pilotLightship(p, dir, 0)
+			} else {
+				orchardPassage(p, dir, 0, bandReserve{}, true)
+			}
+			gear := f.PaidQuests[r.quest].GearID
+			wear := p.wear.items[gear]
+			if p.f != f || p.v.Level != 20 || !f.done(r.end) || p.wipes != 0 || wear == nil || wear.worn <= 0 {
+				t.Fatal("incomplete journey", p.v.Level, p.wipes, gear)
+			}
+			t.Logf("%s %.1fs %.1fs combat %d encounters %d%% low, wore %s %.1fs", r.end, f.Elapsed-start, float64(p.combat)/10, p.encounters, p.low, wear.name, wear.worn)
+			p.continuous = false
+			trialCheckpoint(p, dir)
+			kit := p.f.rewardLoadout(hero)
+			receipt := p.f.PaidQuests[r.quest].Loot
+			if !strings.Contains(receipt, wear.name) || strings.Contains(receipt, "no headgear") {
+				t.Fatal("expected the selected item without the offer", receipt)
+			}
+			if kit.worn[r.slot].ID != prior || kit.worn["head"].ID != gear {
+				t.Fatal("lost either equipped piece after reload", kit.worn[r.slot].Name, kit.worn["head"].Name)
+			}
+		})
 	}
 }

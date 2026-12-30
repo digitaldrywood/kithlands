@@ -230,6 +230,8 @@ When both regular rewards would leave you even or cost you a stat, look for a th
 
 On the Tidemarks, watch for [Rope burn](docs/proofs/expedition-rigging-EAY9mjuD/rope.webp) if two party members stand close together near the coils. Draw the guard away, interrupt the cast or order Spread and step clear. In Coal Orchard, keep a Barley Lane supper for the [pay drum](docs/proofs/expedition-rigging-EAY9mjuD/drum.webp). If you ate it, the drumkeeper will sell you bait for 12 gold. Ringing the drum without bait is free.
 
+In the level 20 trial, Myra can fit an [Oven hood](docs/proofs/expedition-kept-otxZWloA/testoven.webp) if you’re wearing the bell rigger’s gloves. Den offers a [Lantern cap](docs/proofs/expedition-kept-otxZWloA/cap.webp) if you’re wearing Edda’s coat. Bring the original piece and have no usable headgear. Choose the third reward, claim it and click Equip. Press C after closing the conversation to see both pieces on your hero.
+
 Short of level 13 after Moon Gate? [Ask Linn for nearby work](docs/proofs/expedition-tram-86cvp7tR/linn.webp). Maud needs a meal delivered and Ren needs a dry packet. Check the patrols before heading out.
 
 After clearing the moth for Linn, [choose your evidence](docs/proofs/expedition-wages-GZHoo9Jw/evidence.webp). Search the castaway box or ask Ren at the Shares for Eleven buttons. The pumpworks have level 13 guards and a level 14 boss. Pack extra food and a spare bandage before taking the stairs. Take Harran’s payroll back to Linn at level 14. If you pay the crew you helped first, their runner opens a [supply counter](docs/proofs/expedition-wages-GZHoo9Jw/window.webp) at the Mint after Back pay. The original counter stays at Intake Walk.

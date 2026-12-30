@@ -128,6 +128,9 @@ func (f *fieldSession) previewFits(q questDef, m questMeeting, c *councilCard) {
 			if best < 0 || count < least || count == least && item.Level < level {
 				best, least, level = len(fits), count, item.Level
 				hint = fmt.Sprintf("Suggested · %s · %d worn · %s or more", h.Name, count, gain)
+				if extra := f.alternateFitting(q, h, &kit); extra.ID != "" {
+					hint = fmt.Sprintf("Suggested · %s · %s %s or more", h.Name, f.slotLabel(slot), gain)
+				}
 			}
 		} else if finish != "" {
 			detail = finish

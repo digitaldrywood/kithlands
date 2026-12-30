@@ -602,8 +602,8 @@ func (f *fieldSession) questPage(m questMeeting) *councilCard {
 		}
 	}
 	var loot []string
-	if q.Benefit != "" {
-		loot = append(loot, q.Benefit)
+	if offer := q.rewardOffer(); offer != "" {
+		loot = append(loot, offer)
 		details.Icon = q.Icon
 	}
 	if q.Keepsake != nil {

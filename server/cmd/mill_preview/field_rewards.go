@@ -450,14 +450,19 @@ func (f *fieldSession) keepsakeGear(q questDef, choice string) fieldItem {
 
 func (f *fieldSession) alternateFitting(q questDef, hero fieldHero, kit *gearLoadout) fieldItem {
 	alt := q.Keepsake.Alternate
-	if alt == nil || kit.worn[f.rewardSlot(q.ID, hero)].ID == "" || f.wearablePiece(hero, alt.Slot, f.Equipment) {
+	if alt == nil {
+		return fieldItem{}
+	}
+	worn := kit.worn[f.rewardSlot(q.ID, hero)].ID
+	if worn == "" || f.wearablePiece(hero, alt.Slot, f.Equipment) {
 		return fieldItem{}
 	}
 	q.Companion = hero.ID
+	preserve := alt.Keep != "" && f.PaidQuests[alt.Keep].GearID == worn
 	for _, finish := range q.Keepsake.Affixes {
 		g := f.keepsakeGear(q, finish)
 		change := f.comparison(g, kit)
-		if g.ID == "" || !change.noGain() && !change.hasLoss() {
+		if g.ID == "" || !preserve && !change.noGain() && !change.hasLoss() {
 			return fieldItem{}
 		}
 	}
@@ -475,6 +480,13 @@ func (f *fieldSession) alternateFitting(q questDef, hero fieldHero, kit *gearLoa
 		}
 	}
 	return fieldItem{}
+}
+
+func (q questDef) rewardOffer() string {
+	if q.Keepsake != nil && q.Keepsake.Alternate != nil && q.Keepsake.Alternate.Offer != "" {
+		return q.Keepsake.Alternate.Offer
+	}
+	return q.Benefit
 }
 
 func (f *fieldSession) keepsakeChoices(q questDef) []errandChoice {

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Keep the gloves or coat · #355
+
+On a fresh payroll replay the Orchard trio reached 20 in 5,384.9 simulated seconds, with 106 kills and no downs. The replacement fitting came from coal_catch. Separate earned solo runs kept the [Oven hood and gloves](proofs/expedition-kept-otxZWloA/testoven.webp) and [Lantern cap and coat](proofs/expedition-kept-otxZWloA/cap.webp) through both endings and reload. The hood was worn for 698.7 seconds and the cap for 802.8. Inspected both browser offers, claims, equip actions and character screens. Receipts now show what was collected without repeating the choice. Ten integrated tests passed including TestEarnedRetainedKit. Validation, balance simulation and browser reload passed. The broader equipment matrix remains in progress.
+
 ## December 30 · Pay window equipment · #355
 
 The alternate wage route bypasses Salt Cove. A blank Lightship trio on the corrected test reached 20 with 102 kills, four early fittings and Mira wearing the chain reward from the crossing. TestPayrollFitting checks that an unworn item, a different recipient or an unearned route cannot stand in for the skipped ring. The Orchard trio replay is running separately.

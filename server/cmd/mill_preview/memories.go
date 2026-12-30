@@ -24,7 +24,7 @@ type memorySignal struct {
 }
 
 type extraFitting struct {
-	Name, Slot, Affix string
+	Name, Slot, Affix, Keep, Offer string
 }
 
 type memoryKeepsake struct {

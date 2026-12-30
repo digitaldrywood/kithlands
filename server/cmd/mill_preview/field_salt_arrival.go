@@ -104,6 +104,9 @@ func (f *fieldSession) registerSaltFitting(q questDef, slot, expected string) er
 
 func (f *fieldSession) checkAlternateFitting(q questDef, slot string) error {
 	if alt := q.Keepsake.Alternate; alt != nil {
+		if alt.Keep != "" && !(alt.Keep == saltBell && slot == "hands" || alt.Keep == backPayQuest && slot == "body") {
+			return fmt.Errorf("invalid retained fitting for %q", q.ID)
+		}
 		if alt.Name == "" || alt.Slot == slot || f.slotLabel(alt.Slot) == "" || !slices.ContainsFunc(f.economy.Affixes, func(item itemAffix) bool { return item.Name == alt.Affix }) {
 			return fmt.Errorf("invalid alternative fitting for %q", q.ID)
 		}
