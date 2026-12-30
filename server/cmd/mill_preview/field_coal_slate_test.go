@@ -32,6 +32,24 @@ func pilotSlate(p *pilgrimage, dir string, q questDef, retry bool) {
 	mintGuide(p, q.ID, cartStart, true)
 	c.visit(cartStart)
 	save("launch")
+	prior := c.f.Leader
+	boots := p.continuous && os.Getenv("KITHLANDS_CLEATS") != "" && c.f.done("coal_tread")
+	if boots {
+		p.saveMintGuide("brakes")
+		hero := c.f.cleatWearer()
+		if hero == "" {
+			c.fail("no boots")
+		}
+		for i, id := range c.f.Lineup[:c.f.Progress.Size] {
+			if id == hero && i != prior {
+				c.input(fieldCommand{Leader: &i})
+				c.visit(cartStart)
+			}
+		}
+		if c.f.Lineup[c.f.Leader] != hero {
+			c.fail("missing booted leader")
+		}
+	}
 	start := c.f.Elapsed
 	d := c.f.secondToll.coal.Choir.Trolley
 	k := c.f.shoalIndex(choirRoof)
@@ -78,7 +96,13 @@ func pilotSlate(p *pilgrimage, dir string, q questDef, retry bool) {
 			c.fail("reel back")
 		}
 	}
-	if k == 1 {
+	if boots {
+		click(cart.Dock)
+		if c.f.Marks[treadSpent] != 1 || c.f.Marks[cartPhase] != cartCoasting {
+			c.fail("missed cleat catch")
+		}
+		c.input(fieldCommand{Leader: &prior})
+	} else if k == 1 {
 		for n := 0; n < 100 && sign*c.f.anchor().X < d.Stripe; n++ {
 			c.input(fieldCommand{DX: sign})
 		}
@@ -187,5 +211,43 @@ func TestSlateResume(t *testing.T) {
 				t.Fatal("incomplete roof")
 			}
 		})
+	}
+}
+
+func TestEarnedCleatBrake(t *testing.T) {
+	source := os.Getenv("KITHLANDS_CLEAT_REPLAY")
+	if source == "" {
+		t.Skip("requires a crew wearing Myra’s boots at the trolley")
+	}
+	dir := trialBandDir(t)
+	p := wireCrewPilot(t, dir, source, 1)
+	wearer := p.f.cleatWearer()
+	if wearer == "" || wearer == p.f.Lineup[p.f.Leader] {
+		t.Fatal("expected a companion in Railwalk boots")
+	}
+	pierChoice(p.campaign, cartStart, ":1:0")
+	cart := p.v.ChoirCart
+	for range 110 {
+		if p.f.Marks[cartPhase] == cartMissed {
+			break
+		}
+		p.input(fieldCommand{DX: math.Copysign(1, cart.Dock)})
+	}
+	if p.f.Marks[cartPhase] != cartMissed || p.f.cleatWearer() != wearer {
+		t.Fatal("borrowed a companion’s grip")
+	}
+	p.continuous = false
+	trialCheckpoint(p, dir)
+	if p.f.cleatWearer() != wearer {
+		t.Fatal("boots lost on reload")
+	}
+	p = wireCrewPilot(t, dir, source, 1)
+	t.Setenv("KITHLANDS_CLEATS", "early")
+	t.Setenv("KITHLANDS_MINT_GUIDE_SAVES", "")
+	pilotSlate(p, dir, p.f.secondToll.coal.Choir.Jobs[4].Quest, false)
+	p.continuous = false
+	trialCheckpoint(p, dir)
+	if p.f.cleatWearer() != "" || p.f.Marks[treadSpent] != 1 || p.f.Marks[cartPhase] != cartDocked {
+		t.Fatal("lost brake outcome or refilled catch")
 	}
 }

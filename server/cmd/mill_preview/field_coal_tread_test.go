@@ -123,3 +123,111 @@ func TestEarnedRailTread(t *testing.T) {
 	save("worn")
 	t.Logf("Boots in %.1fs, %d kills, %d wipes, %s wears %s worth %d gold for %d", c.f.Elapsed-start, c.kills, c.wipes, id, boots.Name, boots.Value, d.Price)
 }
+
+func pilotWheelPin(p *pilgrimage, site string, early bool) {
+	c := p.campaign
+	d := &c.f.secondToll.coal.Yard.Tread
+	if c.v.Council == nil || c.v.Council.Question != d.Chock {
+		c.fail("lost bogie lead")
+	}
+	p.saveMintGuide("wheel")
+	if !early {
+		replyPier(c, site, ":tread:skip")
+		return
+	}
+	replyPier(c, site, fmt.Sprintf(":tread:%d", d.Steps[0].Correct))
+	replyPier(c, site, fmt.Sprintf(":tread:split:%d", d.Steps[1].Correct))
+	if c.f.Marks[d.Quest.Event] != 2 || c.f.Marks["accepted:"+d.Quest.ID] != 0 {
+		c.fail("lost salvage or automatic acceptance")
+	}
+}
+
+func pilotHeelFitting(p *pilgrimage, early bool) {
+	c := p.campaign
+	d := &c.f.secondToll.coal.Yard.Tread
+	q := d.Quest
+	p.saveMintGuide("offer")
+	c.acceptQuest(q.ID)
+	start := 0
+	if early {
+		start = 2
+	}
+	if c.f.progress(q) != start {
+		c.fail("incorrect boot start")
+	}
+	for i := start; i < 2; i++ {
+		pierChoice(c, d.Steps[i].Site, fmt.Sprintf(":tread:%d", d.Steps[i].Correct))
+	}
+	gold := c.f.Gold
+	pierChoice(c, d.Steps[2].Site, ":tread:hire")
+	if c.f.Gold != gold-d.Price || c.f.progress(q) != q.Goal {
+		c.fail("boot hire")
+	}
+	c.visit(q.NPC)
+	prior := p.fittings
+	id := c.f.Lineup[c.f.Progress.Size-1]
+	p.fittings = &trialFittings{wearers: map[string]string{q.ID: id}, compare: true}
+	p.turnInFitting(q, 0)
+	c.equipFitting(q)
+	p.fittings = prior
+	if c.f.cleatWearer() != id {
+		c.fail("cleats do not grip")
+	}
+	p.saveMintGuide("worn")
+}
+
+func TestPairedSalvage(t *testing.T) {
+	dir := trialBandDir(t)
+	for _, skip := range []bool{false, true} {
+		t.Run(fmt.Sprint(skip), func(t *testing.T) {
+			p := choirPilot(t, dir, false)
+			f := p.f
+			y := &f.secondToll.coal.Yard
+			d := y.Tread
+			hook := y.Jobs[1].Quest
+			q := d.Quest
+			wreck := d.Steps[0].Site
+			f.questItem("done:"+hook.After, 1)
+			f.questItem("accepted:"+hook.ID, 1)
+			f.questItem(hook.Event, 1)
+			f.warpInFormation(f.place(wreck).point)
+			p.tick("")
+			pierChoice(p.campaign, wreck, ":1:0")
+			if f.pairedSalvage(wreck) {
+				t.Fatal("unearned wheel pin")
+			}
+			pierChoice(p.campaign, wreck, ":1:1")
+			if p.v.Council == nil || p.v.Council.Question != d.Chock {
+				t.Fatal("no optional salvage prompt")
+			}
+			want := 0
+			if skip {
+				replyPier(p.campaign, wreck, ":tread:skip")
+			} else {
+				replyPier(p.campaign, wreck, ":tread:0")
+				if p.v.Council == nil || p.v.Council.Question != d.Steps[0].Retry {
+					t.Fatal("no retry")
+				}
+				replyPier(p.campaign, wreck, ":tread:1")
+				trialCheckpoint(p, dir)
+				f = p.f
+				f.treadReply(wreck, "tread:0")
+				if f.Marks[q.Event] != 1 || !f.pairedSalvage(wreck) {
+					t.Fatal("lost chock or accepted stale reply")
+				}
+				pierChoice(p.campaign, wreck, ":tread:split:0")
+				want = 2
+			}
+			f.treadReply(wreck, "tread:split:0")
+			if f.Marks[q.Event] != want || f.Marks["accepted:"+q.ID] != 0 || f.pairedSalvage(wreck) || f.progress(hook) != 2 {
+				t.Fatal("wrong hook progress or order")
+			}
+			f.questItem("done:"+hook.ID, 1)
+			trialCheckpoint(p, dir)
+			book := p.f.treadBook(nil)
+			if len(book) != 1 || book[0].To != d.Steps[want].Site {
+				t.Fatal("wrong offer after reload")
+			}
+		})
+	}
+}

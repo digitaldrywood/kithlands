@@ -65,6 +65,9 @@ func pilotYardRoute(p *pilgrimage, dir string, skilled bool, limit int, stopBefo
 			p.bunk("coal_bay")
 			c.acceptQuest(q.ID)
 		}
+		cleats := i == 1 && stay && !skilled && os.Getenv("KITHLANDS_CLEATS") != ""
+		early := os.Getenv("KITHLANDS_CLEATS") == "early"
+		begin, distance := c.f.Elapsed, c.walked
 		for n := range j.Steps {
 			if n < c.f.progress(q) {
 				continue
@@ -130,6 +133,9 @@ func pilotYardRoute(p *pilgrimage, dir string, skilled bool, limit int, stopBefo
 			} else {
 				pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, s.Correct))
 			}
+			if cleats && n == 1 {
+				pilotWheelPin(p, s.Site, early)
+			}
 			if i == 2 && n == 2 && c.v.EmberCloth != nil {
 				saveFerra(c, "loom-lamp")
 			}
@@ -176,6 +182,10 @@ func pilotYardRoute(p *pilgrimage, dir string, skilled bool, limit int, stopBefo
 		}
 		trialCheckpoint(p, dir)
 		c.t.Logf("Yard %s XP %d level %d", q.ID, c.f.Progress.XP, c.v.Level)
+		if cleats {
+			pilotHeelFitting(p, early)
+			c.t.Logf("Hook and cleats %.1fs %.1fm", c.f.Elapsed-begin, c.walked-distance)
+		}
 		pilotLoom(p, q.ID)
 	}
 	if !stay {

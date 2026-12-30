@@ -195,6 +195,9 @@ func (f *fieldSession) hoistStep(j *worksJob, n int) riverStep {
 			s.Task = f.secondToll.coal.Spill.Rescue.Trail.Glass
 		}
 	case "coal_catch":
+		if n == 0 {
+			s.Line += " " + d.Tread.Lead
+		}
 		if n == 2 && f.Marks[leatBrood]&2 != 0 {
 			s.Task = f.secondToll.coal.Spill.Rescue.Trail.Hook
 		}
@@ -260,6 +263,9 @@ func (f *fieldSession) hoistBook(book []questDef) []questDef {
 			q.ReturnNote = f.hoistReturn(q)
 			if d.Loom.Quest.Goal > 0 && q.ID == d.Loom.Quest.After && !f.done(loomJob) {
 				q.ReadyLine += " " + d.Loom.Lead
+			}
+			if q.ID == "coal_catch" && !f.done(q.ID) && f.Marks[d.Tread.Quest.Event] == 2 {
+				q.ReadyLine += " " + d.Tread.Bench
 			}
 			if q.ID == "coal_lift" && f.bottlesSent() {
 				if f.Marks[bottleSlip] == 1 && len(f.secondToll.coal.Sounding.Jobs) > 0 {
@@ -487,6 +493,13 @@ func (f *fieldSession) hoistReply(site, verb string) {
 		return
 	}
 	f.questItem(j.Quest.Event, count)
+	if j.Quest.ID == "coal_catch" && n == 2 {
+		delete(f.Marks, treadPin)
+	}
+	if j.Quest.ID == "coal_catch" && n == 1 {
+		f.questItem(treadPin, 1)
+		f.detourHost = site
+	}
 	if n+count < j.Quest.Goal {
 		f.Progress.Message = f.hoistStep(&d.Jobs[i], n+count).Task
 		return

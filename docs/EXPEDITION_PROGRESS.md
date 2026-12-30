@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Salvage for the slate trolley · #354
+
+A hook run can now include [salvaging the two heels](proofs/expedition-cleats-u0ODqLHz/rail.webp). The player still chooses whether to accept Myra’s order and forge the boots or pay the fitter. TestPairedSalvage, TestTreadKeyAndHammer and TestEarnedCleatBrake passed. The integrated trio wore the Railwalk boots for 887.3 simulated seconds through the end. This does not bring the first upgrade forward.
+
 ## December 30 · Mana between the landings · #354
 
 The short walk between the Cod’s End ferry and Lightship pilot had been granting town recovery during the crossing. On a [matched 51.6 second transfer](proofs/expedition-quay-Vm52h2NF/crossing.txt), the healer now enters the next pull with 75.9 mana instead of 100. TestRoadRecoveryQuay checks both directions, reload, sleeping at the bunk, unrelated visitors and the finished voyage. The default party still finished without supplies.

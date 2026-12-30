@@ -88,6 +88,19 @@ func (f *fieldSession) slateView() *cartView {
 	return &cartView{point: point{X: x * sign, Z: f.place(cartStart).Z}, Stop: sign * d.Stripe, Reset: sign * d.Reset, Band: band, Dock: sign * d.Dock, Phase: phase}
 }
 
+func (f *fieldSession) cleatWearer() string {
+	d := &f.secondToll.coal.Yard.Tread
+	if f.Marks[treadSpent] != 0 || d.Quest.ID == "" || !f.done(d.Quest.ID) {
+		return ""
+	}
+	for _, g := range f.Equipment {
+		if g.Equipped && g.ID != "" && g.OwnerID != "" && g.ID == f.PaidQuests[d.Quest.ID].GearID && g.Slot == d.Slot && slices.Contains(f.Lineup[:f.Progress.Size], g.OwnerID) {
+			return g.OwnerID
+		}
+	}
+	return ""
+}
+
 func (f *fieldSession) slateStep(s riverStep) riverStep {
 	d := &f.secondToll.coal.Choir.Trolley
 	k := f.shoalIndex(choirRoof)
@@ -98,6 +111,9 @@ func (f *fieldSession) slateStep(s riverStep) riverStep {
 		}
 		s.Site, s.Task, s.Line = cartStart, d.Start, d.Instructions
 		s.Choices = []string{d.Pull[k]}
+		if id := f.cleatWearer(); id != "" {
+			s.Line += " " + fmt.Sprintf(f.secondToll.coal.Yard.Tread.Grip, f.hero(id).Name)
+		}
 		if f.Marks[lampCrew] == crewBelow {
 			s.Line += " " + f.secondToll.coal.Choir.Lamps.Fitted
 		}
@@ -159,6 +175,10 @@ func (f *fieldSession) pullSlate(before point, dt float64) {
 			delete(f.Marks, cartTime)
 			f.Progress.Message = d.Success
 		}
+	case along > d.Stripe+band && f.cleatWearer() == f.Lineup[f.Leader]:
+		f.questItem(treadSpent, 1)
+		f.Marks[cartPhase] = cartCoasting
+		f.Progress.Message = f.secondToll.coal.Yard.Tread.Catch
 	case along > d.Stripe+band:
 		f.Marks[cartPhase] = cartMissed
 		f.Progress.Message = d.Retry

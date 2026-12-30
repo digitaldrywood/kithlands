@@ -220,6 +220,8 @@ During A walking chord, listen for the tapping beneath the Glass striker. [Ring 
 
 On the Orchard road, Gwen offers 20 gold or a pair of [Foldwalker’s greaves](docs/proofs/expedition-home-zYRbomBM/guards.webp) after The dog that stayed. Select the wearer first, compare the two fittings, then choose the reward. You can equip it from the receipt.
 
+At the broken bogie in Hook Yard, [keep the brake shoe](docs/proofs/expedition-cleats-u0ODqLHz/rail.webp) while collecting the hook. Ask Myra for A bite on wet iron. Use Blacksmithing 2 and spare iron or hire the fitter for 45 gold. Switch to the hero wearing Railwalk boots to catch one trolley overrun.
+
 At the cooling cradle in the Orchard trial, [choose who fits your gear](docs/proofs/expedition-beryl-QxSTFFCj/fitting.webp). Myra has a bunk where you can recover. Beryl keeps spare linings at Tuning House. Take the tag straight to her if you can get past the crab at the cage.
 
 At level 16 after the safety latch, ask Myra about A cloth that remembers fire. Recover an old sling and weave two panels with two spare flax or hire help for 28 gold. Stay inside the [bright stitching](docs/proofs/expedition-weaving-hHbku05k/vent.webp) during a hit. The dark section shows how much cover has burned away. At Beryl’s bowl, keep the repair pattern or send the last panel to Pell’s oil grate.
