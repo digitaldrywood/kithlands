@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z07.15–17 · White Reed Basin freight · #355
+
+[The missing cargo and the fork](proofs/expedition-short-oar-eDjy7Hvi/short-oar.webp) were verified in the browser. TestShortOar and TestEarnedShortOar passed with both landing choices. The barge route took 197.5 simulated seconds including both rides. The ring route took 216.4 seconds. Both kept all three baskets and stayed above 93% health. A late response left two baskets and dropped the party to 36%. Declining took 3.7 seconds. The new quests give transport or equipment without extra XP or gold. Data validation, balance simulation and all 465 brief checks passed. The separate route audit found a misleading punt marker before the local crossing opens.
+
 ## December 29 · A cut line at the Mint · #354
 
 [The sluice and spill](proofs/expedition-mint-line-KI0NA8ya/mint-line.webp) appeared in a headless browser after the party missed Shear. TestEarnedCounterwalk played both valves from level 14 to 15 across ten earned controls. Incoming damage was 772 and 727 unattended with presets, 320 and 356 with configured automation, 28 and 14 with active tank play and zero with timed handoffs. Solo took 84 on either route. Nobody went down. The return walk is long enough for Mira to finish healing and refill her mana. Report the mana low between pulls as well as the value at the next fight. TestMintSafetyLine, data validation and balance simulation passed.

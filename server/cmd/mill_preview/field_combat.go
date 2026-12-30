@@ -611,6 +611,7 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 func (f *fieldSession) recall() {
 	f.holdLaunch()
 	f.resetHoldThreat()
+	f.oarReset()
 	f.resetBreach()
 	f.resetFlag()
 	f.resetGraft()
@@ -775,6 +776,10 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	}
 	if shelterBit(e.ID) != 0 {
 		f.finishShelter(e)
+		return
+	}
+	if e.ID == oarHauler {
+		f.oarDown(e)
 		return
 	}
 	if f.collectorDown(e.ID) {
@@ -1708,6 +1713,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			return
 		}
 		f.wellImpact(e, cast, caught)
+		if e.ID == oarHauler && opening {
+			f.oarImpact(e, caught == 0 && center.dist(f.place(e.Muster).point) <= radius)
+		}
 		if caught == 0 && dodged != 0 {
 			for j := range f.Progress.Size {
 				if dodged&(1<<j) != 0 && f.Progress.HP[j] > 0 {
@@ -2017,6 +2025,9 @@ func (f *fieldSession) stopCast(e *foeState) string {
 			f.rakeStopped(e)
 		}
 		f.tollInterrupt(e)
+		if e.ID == oarHauler {
+			f.oarImpact(e, true)
+		}
 		if e.ID == underBoss {
 			f.underBrake(e)
 		}
@@ -2424,6 +2435,11 @@ func (f *fieldSession) fight(dt float64) {
 	}
 	if f.Marks[breachWatch] != 0 {
 		f.checkBreachWatch()
+	}
+	if f.Marks[oarWatch] != 0 {
+		if e := f.foe(oarHauler); e == nil || !e.Chasing {
+			f.oarReset()
+		}
 	}
 	if f.Marks[flagActive] != 0 {
 		f.checkFlagWatch()

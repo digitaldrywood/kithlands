@@ -133,6 +133,7 @@ func (f *fieldSession) checkQuestRewards() error {
 		expected["shelf_bell"] = true
 		expected["shelf_kite"] = true
 		expected["basin_jaw"] = true
+		expected[oarBalance] = true
 	}
 	expected[f.secondToll.survey.Jobs[2].Quest.ID] = true
 	expected[f.secondToll.survey.Rescue.Quest.ID] = true
@@ -493,6 +494,9 @@ func (f *fieldSession) heirloomAlternative(id string, h fieldHero) bool {
 }
 
 func (f *fieldSession) rewardSlot(id string, h fieldHero) string {
+	if id == oarBalance && f.Marks[oarFate] != 2 {
+		return ""
+	}
 	if id == breachQuest && f.Marks[breachFate] != 2 {
 		return ""
 	}

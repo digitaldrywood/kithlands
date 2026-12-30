@@ -26,6 +26,7 @@ const (
 )
 
 type whiteBasin struct {
+	Oar      oarOrder
 	Landings []string
 	Rounds   basinRoundsRule
 	Comb     basinCombRule
@@ -121,7 +122,10 @@ func (f *fieldSession) initBasin(dir string) error {
 		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
 		prev = id
 	}
-	return f.mergeRealms(realmLayer{"basin", b})
+	if err := f.mergeRealms(realmLayer{"basin", b}); err != nil {
+		return err
+	}
+	return f.initOar(dir)
 }
 
 func (f *fieldSession) inBasin(p point) bool {
@@ -200,6 +204,9 @@ func (f *fieldSession) checkBasin() error {
 		}
 	}
 	if err := f.checkBasinRounds(); err != nil {
+		return err
+	}
+	if err := f.checkOar(); err != nil {
 		return err
 	}
 	return f.expandWildChart("basin", b.South)
@@ -351,7 +358,7 @@ func (f *fieldSession) basinBook(book []questDef) []questDef {
 				q.ReadyLine += " " + q.Coda
 				q.Benefit = a.Offers[k].Line
 			} else if i == basinLights {
-				q.Coda = f.secondToll.basin.Landings[f.shoalIndex(basinNight)]
+				q.Coda = f.secondToll.basin.Landings[f.shoalIndex(basinNight)] + " " + f.secondToll.basin.Oar.Lead
 				q.ReadyLine += " " + q.Coda
 			} else if i == basinRounds {
 				q.Coda = f.secondToll.basin.Rounds.Results[f.shoalIndex(combCut)]
@@ -366,7 +373,7 @@ func (f *fieldSession) basinBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return book
+	return f.oarBook(book)
 }
 
 func (f *fieldSession) basinDirection(row *journalEntry, pos point) bool {

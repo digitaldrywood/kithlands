@@ -18,7 +18,7 @@ EXTRA_HOMELAND_BRIEFS = {
     "H08.11": ("fen_shoal", "fish", "side_shoal"),
     "H09.11": ("cloister_lifeline", "watch", "side_lifeline"),
 }
-REGIONAL_BRIEFS = {"Z01": 46, "Z02": 35, "Z03": 67, "Z04": 35, "Z05": 32, "Z06": 35, "Z07": 14}
+REGIONAL_BRIEFS = {"Z01": 46, "Z02": 35, "Z03": 67, "Z04": 35, "Z05": 32, "Z06": 35, "Z07": 17}
 TRIAL_REGIONS = {"Z05": "walking_wood", "Z06": "shelf", "Z07": "basin"}
 
 
@@ -141,6 +141,10 @@ def briefs():
     require("Z06.34" not in trials, "Shelf pump overlaps another assignment")
     trials["Z06.34"] = {"xp": 0, "gold": 0, **pump}
     trials["Z06.35"] = {"xp": 0, "gold": 0, **data("shelf")["tow"]["quest"]}
+    for index, quest in enumerate(data("basin_oar")["oar"]["jobs"], 15):
+        code = f"Z07.{index:02d}"
+        require(code not in trials, f"Basin freight overlaps {code}")
+        trials[code] = {"xp": 0, "gold": 0, **quest}
     for label, *cells in rows("REGION"):
         code = label.split(" ", 1)[0]
         if re.fullmatch(r"Z[0-9]{2}", code):

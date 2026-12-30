@@ -183,6 +183,9 @@ func (f *fieldSession) saltCeasefire(id string) bool {
 	if id == coveRaider {
 		return f.Marks[coveSignal] != signalFighting || f.Marks[coveStage] != 1
 	}
+	if id == oarHauler {
+		return f.Marks[oarWatch] == 0
+	}
 	return f.combDormant(id) || id == basinWeirjaw && f.Marks[basinTrap] != 1 || id == basinDog && !f.basinGuarded() || id == saltRunner && f.Marks[saltSettlement] != 0 || id == f.secondToll.works.thrush.Wing && f.Marks[thrushQuiet] > 0
 }
 

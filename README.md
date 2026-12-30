@@ -108,6 +108,10 @@ At the signal mast, bring a spare ration and choose [Send Tiv](docs/proofs/exped
 
 For a safer crossing, right the flag. Taking the canvas instead protects the load.
 
+## Recover the missing baskets in White Reed Basin
+
+After lighting the channel at level 20 in the trial, ask Lute about [The short oar](docs/proofs/expedition-short-oar-eDjy7Hvi/short-oar.webp). Compare the wedge under the lit landing with the cut on the far bank. At the lower bridge, draw Perek’s swing onto the chain and step away, or interrupt Grab line. Balance the remaining cargo at the upper bridge. Saving all three baskets lets you reopen both barge stops or fit an epic second ring. With two baskets you can keep the lit stop or take a rare ring.
+
 ## Rescue Beck’s family at Cod’s End
 
 After earning the ferry licence at level 18 in the trial, talk to Beck for [The tide waits for two](docs/proofs/expedition-rescue-davit-7O3gEP8b/rescue-davit.webp). Bring a party for the level 19 and 20 pairs. Take the rescue boat east of the coast ferry. The first twin back can slow the attackers at their winch. Your earlier choice about the ledger determines which winch needs help first. File the receipts for three extra shared bag slots or warn the next crew for a fitted belt.

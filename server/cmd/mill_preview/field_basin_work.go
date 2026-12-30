@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"slices"
+	"strings"
 )
 
 func (f *fieldSession) basinCurrent(site string) (int, int, riverStep) {
@@ -63,6 +64,10 @@ func (f *fieldSession) basinCard(site fieldSite, c *councilCard, add func(string
 	c.Quest, c.Question = d.Basin.Name, site.Name
 	if dest := f.basinPass(site.ID, "return"); dest != "" {
 		add("return", fmt.Sprintf(d.Back, f.place(dest).Name))
+		f.oarCard(site.ID, c, add)
+		return c
+	}
+	if f.oarCard(site.ID, c, add) {
 		return c
 	}
 	if site.ID == sieveKiln && f.done(sieveQuest) {
@@ -156,6 +161,10 @@ func (f *fieldSession) basinReply(site, verb string) {
 		f.warpInFormation(landing.point)
 		f.Progress.Message = landing.Name
 		f.dirty = true
+		return
+	}
+	if strings.HasPrefix(verb, "oar:") {
+		f.oarReply(site, verb)
 		return
 	}
 	if site == sieveKiln && f.done(sieveQuest) {

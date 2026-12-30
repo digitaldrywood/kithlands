@@ -1,0 +1,54 @@
+{
+ "shortOar":"wild","areas":[],"blocks":[],
+ "sites":[
+  {"id":"toll_pier_basin_capstan","name":"Mill tow chain","kind":"toll","prop":"Planks","x":-29,"z":2218,"wild":true},
+  {"id":"toll_pier_basin_anchor","name":"Marsh tow chain","kind":"toll","prop":"Planks","x":29,"z":2218,"wild":true},
+  {"id":"toll_pier_basin_barwest","name":"West end of the scale","kind":"toll","prop":"Planks","x":-10,"z":2176,"wild":true},
+  {"id":"toll_pier_basin_bareast","name":"East end of the scale","kind":"toll","prop":"Planks","x":10,"z":2176,"wild":true}
+ ],
+ "patrols":[
+  {"id":"basin_hauler","name":"Perek, wheelwright","kind":"goblin","level":20,"x":-29,"z":2216,"to_x":-29,"to_z":2216,"independentPace":true,"pacePhase":2.7,"bonusHP":800,"livery":"a65139",
+   "opener":{"name":"Grab line","windup":2.7,"reach":17,"radius":4.2,"impact":29,"crowdPower":6,"followOnCrowd":true,"recovery":1.4,"nextAttack":1.9,"warning":"Interrupt now or dodge off the chain together. A miss costs a basket."},
+   "followUp":{"name":"Rope burn","windup":2.3,"radius":4.5,"impact":24,"woundOnHit":true,"warning":"Clear the coils or guard to prevent a wound."}}
+ ],
+ "oar":{
+  "jobs":[
+   {"id":"basin_oar","name":"The short oar","after":"basin_lights","level":20,"npc":"basin_lute","icon":"fish","description":"Lute • Father came back with one oar a foot shorter than the other. Look at that end. A saw did that. Someone’s using the missing piece to wedge a tow line under a boat.","objective":"Read the cuts at the night landing.","returnNote":"Show Lute which way the line runs.","readyLine":"That wedge came off our oar all right. That’s where I scratched my height when I was nine. Find Doss. He knows who owns that line.","benefit":"Trace the line across both pools. Doss can help you reclaim the baskets."},
+   {"id":"basin_hook","name":"Three baskets on a hook","after":"basin_oar","level":20,"npc":"basin_doss","icon":"ore","description":"Doss • We owe Perek for a new wheel. That doesn’t entitle him to three baskets off every boat on the river. He’s tied a grab line to the brake. When he swings, let him catch his own chain.","objective":"Confront Perek on the lower bridge.","returnNote":"Bring Perek’s hook to Doss.","readyLine":"He’s agreed to a proper count of the debt. We’ll put his hook on the scales. Lute can weigh what’s left.","benefit":"Level 20 fight. Interrupt Grab line or dodge off the chain to save all three baskets and improve either reward."},
+   {"id":"basin_balance","name":"An honest counterweight","after":"basin_hook","level":20,"npc":"basin_lute","icon":"gem","quality":2,"keepsake":{"name":"Oarlock ring","icon":"gem","affixes":["Fox","Oak"]},"description":"Lute • He says our baskets weigh half what Father wrote down. That’s a pretty good way to get paid twice. Hang them by the fork, would you? He can watch me weigh them.","objective":"Hang the baskets at the fork.","returnNote":"Tell Lute what to do with the hook.","readyLine":"Perek’s put his mark on the tally. Father’s fetched a pair of oars the same length, and tonight I’m rowing.","benefit":"Choose a permanent barge route or a fitted second ring. Three baskets add a second route or improve the ring to epic."}
+  ],
+  "slot":"ring_2","fullQuality":3,
+  "lead":"Ask Lute about the saw marks on the oar.",
+  "pool":["toll_pier_basin_millpool","toll_pier_basin_reedpool"],
+  "chain":["toll_pier_basin_capstan","toll_pier_basin_anchor"],
+  "arm":["toll_pier_basin_barwest","toll_pier_basin_bareast"],
+  "fork":"toll_pier_basin_split",
+  "lit":["Two blue lamps hang by the mill crane. Orven’s last load should be under them.","Children’s boots have left a trail from the reed landing. A small shawl still hangs off the lamp."],
+  "start":["Inspect the lit west wheel pool.","Inspect the lit east reed pool."],
+  "other":["Compare the unlit west wheel pool.","Compare the unlit east reed pool."],
+  "score":["The wedge is caught under the lit dock. A fresh groove on the east edge runs towards the reeds.","The wedge is caught under the lit dock. A fresh groove on the west edge runs towards the wheel."],
+  "worn":["Wet rope climbs out here. A pile of fresh curls lies under the mill brake. The line ends on the west bank.","The rope surfaces here, tight on a ratchet under the reeds. Its wet end is coiled on the east bank."],
+  "trace":"Lift the wedge and follow the groove",
+  "which":"Where is the winch that’s pulling in the baskets?",
+  "deduce":["West under the wheel","East under the reeds"],
+  "retry":"The wedge only guides the rope. Look for the bank with the wet coil or fresh shavings.",
+  "duel":["West chain on the lower bridge","East chain on the lower bridge"],
+  "terms":"Stand on the chain. Interrupt Grab line or move everyone out of the circle. Lose a basket on a miss. Fall back 10 m to retry.",
+  "pull":"Call out Perek · Level 20","escape":"Perek hauls his line back. Try again at the same chain.",
+  "caught":"His hook caught the chain. Three baskets safe.","lost":"One basket fell. Two still hang on the hook.",
+  "report":["Two baskets survived. Lute can still open one route or fit a rare ring.","All three baskets made it. Lute can open both routes or fit an epic ring."],
+  "rig":"Hang %d baskets on peg 2 of the %s arm. Set one equal weight on the opposite arm. Count two pegs per basket.",
+  "where":["west","east"],"hang":"Hang the load and free the weight",
+  "weigh":"Balance %d baskets on peg 2 of the %s arm.",
+  "peg":["Set the weight on peg 4","Set the weight on peg 6"],
+  "reverse":"That’s the loaded end. Carry the weight across the fork.",
+  "shift":["The baskets drag. Shift the weight farther out.","The weight drags. Bring it closer to the middle."],
+  "ready":"The beam floats level. Settle the account at the fork.",
+  "termsEnd":"Perek’s square with the mill. We’ve enough iron left to refit the barge or hammer out a ring for your crew.",
+  "pass":["Refit the barge · night landing only","Refit the barge · both pools"],
+  "ring":["Forge a rare second ring","Forge an epic second ring"],
+  "paid":["At the basket punt, take the barge to the lit landing and back.","At the basket punt, take the barge to either landing and back."],
+  "kept":"The notch inside your ring matches the mark I left on that oar.",
+  "ride":["Ride to the west wheel pool","Ride to the east reed pool"],"home":"Ride back to the basket punt"
+ }
+}
