@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Returning to the first Orchard paycheck · #354
+
+TestLegacyMintDeparture exercised an empty purse. TestEarnedLegacyMintDeparture opened a generated level 15 company through the trial preview handler and played through the cage, a pinned destination, reload, the ash wagon and the first paid Orchard job in 127.4 simulated seconds. The Swallow’s Tail paid 17 gold and 176 XP. Reopening showed 5,793 earned XP, including the same 597 held. Both source and reserve remained byte-identical. The converter correctly rejected an already expanded trial used as the first test input.
+
 ## December 30 · Continue an ordinary company on Mac · #354
 
 The [Mac trial launcher](../README.md#play-a-private-level-20-copy) takes --copy with an absolute save path and opens a separate roster without a browser build. TestMacTrialCopyLaunch checked a generated trio, reserve validation, handler setup, reopening the same path, rejecting another conversion and the original bytes. TestTrialCopyLegacy, TestFreshTrialIsolation and TestMacConvertedRosterLock passed. TestPlayTrial20Mac independently verified a fresh arrival and reload in the signed app headlessly. No personal save or interactive Mac window was used.
