@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Matched supply breaks · #354
+
+The [four scripted controls](proofs/expedition-home-zYRbomBM/provisions.csv) with delayed inputs used the same Mint party and pre-fight checks. Mira drank once on preset Lightship and never with handoffs. Both Orchard controls spent one drink and retained the water for the glass striker. All four completed without a down. This changes the pilot’s timing for rest, food and drinks. Players still decide when to use their supplies.
+
 ## December 30 · Show the way home · #354
 
 The return wagon and Lightship boat now offer an optional guide. It leaves the journal pin in place, points to the next transport and prioritizes that interaction when a quest giver is close by. TestReturnSkiffDirections covered both departures with and without guidance, a reload at Customs, both walks to the skiff and guide removal in the Vale. Checked the [launch](proofs/expedition-home-zYRbomBM/1-launch.webp), [solo skiff](proofs/expedition-home-zYRbomBM/1-skiff.webp) and [Lightship trio](proofs/expedition-home-zYRbomBM/3-skiff.webp) in Chrome using staged return saves.

@@ -150,6 +150,7 @@ func pilotLightshipEnd(p *pilgrimage, dir string, side int, challenge func()) {
 			}
 			s := c.f.shoalStep(i, n)
 			if l := c.f.rigGuard(i, n); l != nil {
+				c.beforeRoadFight()
 				pilotRigGuard(p, i, n, s.Site, l)
 			}
 			mintGuide(p, q.ID, s.Site, true)
@@ -223,6 +224,7 @@ func pilotLightshipEnd(p *pilgrimage, dir string, side int, challenge func()) {
 			case i == 15 && n == 2 && c.roles != nil && c.roles.matched != nil && c.f.Progress.Size == 3 && os.Getenv("KITHLANDS_MATCHED_FLASH") != "":
 				pilotFlash(p, s.Site, os.Getenv("KITHLANDS_MATCHED_FLASH"))
 			case i == 16 && n == 1:
+				c.beforeRoadFight()
 				pilotCaptain(p, s.Site)
 			default:
 				press(s.Correct)

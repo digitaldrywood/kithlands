@@ -101,6 +101,7 @@ func pilotChoirRoute(p *pilgrimage, dir string, valve int, boss bool, shift int,
 				pilotHood(p, dir, q, s.Site)
 			}
 			if i == 0 && n == 1 && c.f.Marks[lampPhase] == lampChoice {
+				c.beforeRoadFight()
 				pilotLamps(p, dir, boss, nil)
 				s = c.f.choirStep(i, n)
 			}
@@ -109,6 +110,7 @@ func pilotChoirRoute(p *pilgrimage, dir string, valve int, boss bool, shift int,
 				if c.f.Marks[bridgeAlarm] == bridgeWet {
 					action = "hose"
 				}
+				c.beforeRoadFight()
 				pilotChainThieves(p, action, nil)
 				s = c.f.choirStep(i, n)
 			}
@@ -121,6 +123,7 @@ func pilotChoirRoute(p *pilgrimage, dir string, valve int, boss bool, shift int,
 				continue
 			}
 			if i == 3 && n == 1 {
+				c.beforeRoadFight()
 				pilotChoirKeeper(p, s.Site)
 				break
 			}

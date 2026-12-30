@@ -32,6 +32,7 @@ func pilotSight(p *pilgrimage, dir string, first int) {
 		c.fail("unchecked shutters")
 	}
 	for n, side := range []int{first, 1 - first} {
+		c.beforeRoadFight()
 		pending := c.f.Marks[lightPending]
 		active := 0
 		if pending == 2 || pending == 3 && c.f.Marks[lightGuards] == 3 && c.f.craneHands() == 2 && c.f.Marks[craneLine] == 0 {
