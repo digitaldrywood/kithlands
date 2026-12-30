@@ -97,3 +97,35 @@ export function addFirstWalks(seed) {
   }
   return seed;
 }
+
+export function addFishingPools(seed, pools) {
+  const { blocks, programs, pairs } = seed;
+  const index = new Map(blocks.map((text, i) => [text, i]));
+  assert(Array.isArray(pools) && pools.length > 0 && pools.length <= 10);
+  for (const pair of pools) {
+    assert(pair.length === 2 && pair[0].includes("float m_wake("));
+    const encoded = pair.map((stage) => {
+      assert(
+        stage.startsWith("#version 300 es\n") &&
+          Buffer.byteLength(stage) <= 256 * 1024,
+      );
+      const direct = stage.replace(
+        "#define DISABLE_LIGHT_DIRECTIONAL\n#define DISABLE_LIGHT_SPOT\n",
+        "#define DISABLE_LIGHT_DIRECTIONAL\n#define DISABLE_LIGHT_OMNI\n#define DISABLE_LIGHT_SPOT\n",
+      );
+      return direct.split("\n\n").map((block) => {
+        if (!index.has(block)) {
+          index.set(block, blocks.length);
+          blocks.push(block);
+        }
+        return index.get(block);
+      });
+    });
+    const key = JSON.stringify(encoded);
+    let id = programs.findIndex((item) => JSON.stringify(item) === key);
+    if (id < 0) id = programs.push(encoded) - 1;
+    if (!pairs.includes(id)) pairs.push(id);
+  }
+  assert(pairs.length <= 320, "Fishing shaders exceed arrival budget");
+  return seed;
+}

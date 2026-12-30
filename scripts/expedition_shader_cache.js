@@ -57,14 +57,19 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     return lights;
   }
 
-  function firstWarning(sources, total) {
+  function roadTerrain(code) {
+    return code.slice(0, 1024).includes("#define DO_SIDE_CHECK\n#define NORMAL_USED") &&
+      code.includes("m_natural_rock");
+  }
+
+  function roadLighting(sources, total, matches) {
     if (sources.length >= maxPairs) return;
     const start = "#version 300 es\n#define DISABLE_LIGHTMAP\n#define DISABLE_LIGHT_DIRECTIONAL\n";
     const lit = start + "#define DISABLE_LIGHT_SPOT\n";
-    const warning = sources.find(([code]) =>
-      code.startsWith(lit) && code.slice(0, 512).includes("#define USE_DEPTH_FOG") && code.includes("m_spill_origin"));
-    if (!warning || !warning[1].startsWith(lit)) return;
-    const pair = warning.map(code => start + "#define DISABLE_LIGHT_OMNI\n" + code.slice(start.length));
+    const source = sources.find(([code]) =>
+      code.startsWith(lit) && code.slice(0, 512).includes("#define USE_DEPTH_FOG") && matches(code));
+    if (!source || !source[1].startsWith(lit)) return;
+    const pair = source.map(code => start + "#define DISABLE_LIGHT_OMNI\n" + code.slice(start.length));
     return uniquePair(sources, pair, total);
   }
 
@@ -134,7 +139,7 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
       s.street = streetLights(sources, total);
       s.turns.unshift(...s.street);
     } else if (s.origin === "") {
-      const warning = firstWarning(sources, total);
+      const warning = roadLighting(sources, total, code => code.includes("m_spill_origin"));
       s.turns = sources.filter(([code]) => {
         const flags = code.slice(0, 1024);
         if (flags.includes("#define DISABLE_LIGHT_OMNI") && flags.includes("#define USE_DEPTH_FOG") &&
@@ -149,7 +154,20 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
       if (warning) {
         sources.push(warning);
         s.turns.unshift(warning);
+        total += warning[0].length + warning[1].length + 4;
       }
+      const fog = roadLighting(sources, total, code => code.slice(0, 1024).includes("#define USE_INSTANCING") && roadTerrain(code));
+      if (fog) sources.push(fog);
+      const terrain = sources.filter(([code]) => {
+        const flags = code.slice(0, 1024);
+        return (code.startsWith(sceneBase) || (flags.includes("#define DISABLE_LIGHT_OMNI") &&
+          flags.includes("#define DISABLE_LIGHT_SPOT") && flags.includes("#define USE_INSTANCING") &&
+          flags.includes("#define USE_DEPTH_FOG"))) && roadTerrain(code);
+      }).slice(0, 5);
+      const pools = sources.filter(([code]) => code.includes("float m_wake(") &&
+        code.includes("m_echo") && code.includes("m_arc")).slice(0, 5);
+      s.coastalPairs = new Set([...terrain, ...pools]);
+      s.turns.unshift(...s.coastalPairs);
     } else if (s.origin === "vale" || s.origin === "ropewalk") {
       s.turns = sources.filter(([code]) => code.includes("m_mill_cut") || code.includes("m_millrace"));
       if (s.origin === "ropewalk") s.turns.unshift(...sources.filter(winchMaterial));
@@ -228,7 +246,7 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
       pending: new Map(), programs: [], sources: new WeakMap(),
       blocks: new Map(), pairs: [], total: 0,
     };
-    if (["alden", "rook", "mira"].includes(origin) && seed) s.version += "/" + seed;
+    if (["", "alden", "rook", "mira"].includes(origin) && seed) s.version += "/" + seed;
     try {
       const store = await caches.open("kithlands-shaders");
       if (session !== s || s.drawing) return;
@@ -358,19 +376,22 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     const pending = new Map();
     const programs = [], reserve = [], walk = [];
     const limit = s.origin === "vale" || s.origin === "ropewalk" ? 42 : Math.max(12, 8 + (s.walk?.size || 0));
-    for (const [left, right] of s.turns) {
+    const shore = [];
+    for (const pair of s.turns) {
+      const [left, right] = pair;
       const a = s.pending.get(left), b = s.pending.get(right);
       if (a?.length !== 1 || b?.length !== 1 || a[0].entry !== b[0].entry || a === b) continue;
       programs.push(a[0].entry);
-      if (s.walk?.has(left)) walk.push([left, right]);
+      if (s.coastalPairs?.has(pair)) shore.push(pair);
+      else if (s.walk?.has(left)) walk.push([left, right]);
       else if (s.origin === "ropewalk" || s.street?.some(pair => pair[0] === left)) reserve.push([left, right]);
-      if (s.origin === "" && reserve.length < 2 && left.slice(0, 512).includes("#define DISABLE_LIGHT_SPOT") &&
+      else if (s.origin === "" && reserve.length < 2 && left.slice(0, 512).includes("#define DISABLE_LIGHT_SPOT") &&
           left.includes("m_natural_rock")) reserve.push([left, right]);
       pending.set(left, a);
       pending.set(right, b);
       s.pending.delete(left);
       s.pending.delete(right);
-      if (programs.length === limit) break;
+      if (programs.length === limit + shore.length) break;
     }
     if (!programs.length) return;
     s.programs = s.programs.filter(entry => !programs.includes(entry));
@@ -380,6 +401,7 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
       release(held);
     }, 30000);
     s.walkCount = walk.length;
+    s.shore = shore;
     return reserve.concat(walk);
   }
 
@@ -398,14 +420,24 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     if (!save || !s.store || !s.pairs.length || (s.local && matched >= s.pairs.length * .95)) return;
     try {
       const initial = s.pairs.length, blocks = s.blocks.size;
-      for (const [left, right] of reserve || []) {
-        s.total += left.length + right.length + 4;
-        if (s.total > maxTotal || s.pairs.length >= maxPairs) break;
-        encodePair(s, left, right);
+      function append(pairs) {
+        for (const [left, right] of pairs || []) {
+          s.total += left.length + right.length + 4;
+          if (s.total > maxTotal || s.pairs.length >= maxPairs) break;
+          encodePair(s, left, right);
+        }
       }
+      append(reserve);
+      const saved = s.pairs.length, savedBlocks = s.blocks.size;
+      append(s.shore);
       const data = { blocks: [...s.blocks.keys()], pairs: s.pairs };
       if (s.walkCount && data.pairs.length === initial + reserve.length) data.walks = { [s.origin]: s.walkCount };
       let body = new Blob([JSON.stringify(data)]);
+      if (body.size > maxBytes && data.pairs.length > saved) {
+        data.pairs.length = saved;
+        data.blocks.length = savedBlocks;
+        body = new Blob([JSON.stringify(data)]);
+      }
       if (body.size > maxBytes && data.pairs.length > initial) {
         delete data.walks;
         data.pairs.length = initial;

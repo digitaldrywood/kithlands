@@ -165,6 +165,7 @@ try {
     graphics ||
     process.argv.includes("--timing");
   if (fieldFrames) await recordDraws(page, false);
+  if (capture && company) await page.addInitScript(observePool);
   assert(!(timing && retry), "Use --retry separately from --timing");
   const worlds = JSON.parse(
     readFileSync(join(build, "game/world_index.json"), "utf8"),
@@ -665,6 +666,37 @@ try {
   await closeProofBrowser(context, dir);
 }
 
+function observePool() {
+  const api = WebGL2RenderingContext.prototype;
+  const link = api.linkProgram;
+  const source = api.shaderSource;
+  const attach = api.attachShader;
+  const stages = new WeakMap();
+  const attached = new WeakMap();
+  window.poolPrograms = [];
+  api.shaderSource = function (shader, code) {
+    stages.set(shader, code);
+    return source.call(this, shader, code);
+  };
+  api.attachShader = function (program, shader) {
+    const pair = attached.get(program) ?? [];
+    pair.push(stages.get(shader));
+    attached.set(program, pair);
+    return attach.call(this, program, shader);
+  };
+  api.linkProgram = function (program) {
+    const pair = attached.get(program) ?? [];
+    const fragment = pair.find((code) => code?.includes("float m_wake("));
+    if (fragment && pair.length === 2)
+      window.poolPrograms.push([
+        fragment,
+        pair.find((code) => code !== fragment),
+      ]);
+    attached.delete(program);
+    return link.call(this, program);
+  };
+}
+
 async function captureMount(page, scratch) {
   await page.evaluate(() => {
     const api = WebGL2RenderingContext.prototype;
@@ -698,6 +730,10 @@ async function captureMount(page, scratch) {
     undefined,
     { timeout: 10000 },
   );
+  const pools = await page.evaluate(() => window.poolPrograms);
+  writeFileSync(join(scratch, "pool.json"), JSON.stringify(pools), {
+    flag: "wx",
+  });
   const pairs = await page.evaluate(() => window.mountPrograms);
   writeFileSync(join(scratch, "mount.json"), JSON.stringify(pairs), {
     flag: "wx",

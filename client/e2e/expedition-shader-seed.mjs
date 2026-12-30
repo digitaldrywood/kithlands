@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync, gzipSync } from "node:zlib";
 
-import { addFirstWalks } from "./expedition-paths.mjs";
+import { addFirstWalks, addFishingPools } from "./expedition-paths.mjs";
 
 const port = Number(process.argv[2]);
 assert(
@@ -161,7 +161,10 @@ function arrivalSeed(scratch) {
     }
   }
   const saddle = mount.map(identify);
-  return { blocks: [...blocks.keys()], programs, pairs, origins, saddle };
+  return addFishingPools(
+    { blocks: [...blocks.keys()], programs, pairs, origins, saddle },
+    JSON.parse(readFileSync(join(scratch, "pool.json"), "utf8")),
+  );
 }
 
 const scratch = mkdtempSync(join(tmp, "shader-samples-"));

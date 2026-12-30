@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · First turn at the lanterns · #354
+
+The [same camera turn](proofs/expedition-webgl-PAuZmMga/lanterns.webp) on Lightship went from 138.8 to 30.8 ms for the slowest frame in headless Chrome at 1024 × 630 on this Mac. A separate instrumented replay linked ten programs on the first turn before and zero after. Preloading the pool and retaining the coastal terrain added 796 compressed bytes to the arrival data. [Matched movement tests](proofs/expedition-webgl-PAuZmMga/turns.csv) still show a 70.4 ms frame walking at the Mint and 60.7 ms turning in Orchard. These short scripted checks establish neither sustained performance nor first-time player hours. All 31 shader tests and 880 client tests passed and the client built.
+
 ## December 30 · Build a crew for either crossing · #354
 
 The [Mint notices](proofs/expedition-road-crew-lvjw6ZNG/crew.webp) distinguish joining now, switching to a compatible class and completing a story. TestEarnedMintRecruit took a solo founder through Rook’s story, three fights and the return to Old Mill and back to the cage. TestMintCrewClassFallback, TestMintCrewNotice, TestMintBoard and both TestEarnedMintBoard departures passed. The two notices were checked in a 1024 by 630 headless browser.

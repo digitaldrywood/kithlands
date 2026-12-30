@@ -904,3 +904,81 @@ test("the garden path prepares the shaded ledge, footprint and river shadow", ()
   invalid.walks.mira = 5;
   assert.throws(() => addFirstWalks(invalid));
 });
+
+test("Shared roads keep four terrain passes, fog and five fishing passes without evicting battle programs", async () => {
+  const rock = "#define DO_SIDE_CHECK\n#define NORMAL_USED\nfloat m_natural_rock;";
+  const wake = "float m_wake() { return m_echo + m_arc; }";
+  const ground = [base, instanced, depth, both].map(code => code.replace("void main() {}", rock));
+  const lit = "#version 300 es\n#define DISABLE_LIGHTMAP\n#define DISABLE_LIGHT_DIRECTIONAL\n" +
+    "#define DISABLE_LIGHT_SPOT\n#define USE_DEPTH_FOG\n#define USE_ADDITIVE_LIGHTING\n#define USE_INSTANCING\n" + rock;
+  const fog = lit.replace("#define DISABLE_LIGHT_SPOT", "#define DISABLE_LIGHT_OMNI\n#define DISABLE_LIGHT_SPOT");
+  const pool = [base, instanced, depth, both, fragment].map(code => code + "\n" + wake);
+  const gear = Array.from({ length: 12 }, (_, i) =>
+    header + "#define MODE_UNSHADED\n#define COLOR_USED\nfloat m_roughness_texture_channel" + i + ";");
+  const stages = [fragment, lit, ...gear, ...ground, ...pool, fragment + "float m_wake();"];
+  const packed = gzipSync(JSON.stringify({
+    blocks: stages.flatMap(code => [code, code + " "]),
+    pairs: stages.map((_, i) => [[2 * i], [2 * i + 1]]),
+  }));
+  const store = {
+    match: async () => store.response?.clone(),
+    put: async (_, response) => { store.response = response; },
+  };
+  let requests = 0;
+  for (const mode of ["cold", "local", "expired", "cancel"]) {
+    const { gl, cache, link, deadlines } = startup(store, async () => {
+      requests++;
+      return new Response(packed);
+    });
+    await cache.start(gl.canvas, engine, pack, "1f".repeat(32), "");
+    assert.equal(requests, 1);
+    assert.equal(gl.links.length, mode === "cold" ? stages.length + 1 : 12);
+    assert.equal(link(fragment, fragment + " "), gl.links[0]);
+    await cache.finish(mode !== "cancel");
+    if (mode === "cancel") {
+      assert.equal(deadlines.length, 0);
+      assert.equal(gl.programs.size, 1);
+      continue;
+    }
+    assert.equal((await store.response.clone().json()).pairs.length, 12);
+    if (mode === "expired") {
+      deadlines[0].run();
+      assert.equal(gl.programs.size, 1);
+      continue;
+    }
+    const passes = [...ground, fog, ...pool, lit];
+    if (mode === "cold") passes.push(...gear.slice(0, 11));
+    const count = gl.links.length;
+    for (const stage of passes) link(stage, stage + " ");
+    assert.equal(gl.links.length, count);
+    deadlines[0].run();
+    assert.equal(gl.programs.size, passes.length + 1);
+  }
+});
+
+test("A changed shared road seed replaces a local arrival even when the engine and pack match", async () => {
+  const store = {
+    match: async () => store.response?.clone(),
+    put: async (_, response) => { store.response = response; },
+  };
+  const wake = fragment + "float m_wake(){return m_echo + m_arc;}";
+  const blocks = [fragment, vertex, wake, wake + " "];
+  let requests = 0;
+  for (const mode of ["old", "updated", "repeat"]) {
+    const old = mode === "old";
+    const { gl, cache, link, deadlines } = startup(store, async () => {
+      requests++;
+      const pairs = [[[0], [1]]];
+      if (!old) pairs.push([[2], [3]]);
+      return new Response(gzipSync(JSON.stringify({ blocks, pairs })));
+    });
+    await cache.start(gl.canvas, engine, pack, (old ? "aa" : "bb").repeat(32), "");
+    link(fragment, vertex);
+    await cache.finish(true);
+    assert.equal(requests, old ? 1 : 2);
+    if (!old) {
+      assert.equal(link(wake, wake + " "), gl.links[1]);
+      deadlines[0].run();
+    }
+  }
+});
