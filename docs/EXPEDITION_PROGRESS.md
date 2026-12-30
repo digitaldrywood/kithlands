@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Finish missing tram work on the way to Doss · #355
+
+A fresh trio reached 24 before finishing the axle and pawl, so the pilot later tried to take Riders before barrels without its prerequisites. The return now checks the earned quest history and finishes only the missing work before riding down to the family well. Replayed the actual Lightship departure from Pole Reach through Doss and reload, solo at 36,574 XP and trio at 37,659. TestEarnedTowReturn/Lightship, TestBeeLine and all four TestWildDistrictHunts regions passed together.
+
 ## December 30 · Local build 841c71e30 and a district hunt crash · #354, #355
 
 Mac and all five previews now run 841c71e30. The 18 combined checks, data validation, balance smoke, signed local app verification, headless creation, save reload and private Mac trial passed. Verified 15 files across the five web servers. The earlier full Go run stopped at TestWildDistrictHunts after nine other failures. Those nine passed on 841c71e30. The Rowan crash reproduced there when a patrol fell before a fresh session had any quest marks. Initializing the marks before recording the cleared comb fixed it. TestWildDistrictHunts passed across Brine, Rowan, Clinker and Rime on the patch. A full clean run is still outstanding.

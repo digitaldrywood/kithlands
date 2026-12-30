@@ -217,6 +217,36 @@ func pilotFrontierToBasin(p *pilgrimage, dir string, side int) {
 	trialCheckpoint(p, dir)
 }
 
+func pilotBarrelJob(p *pilgrimage, side, i int) questDef {
+	c, f := p.campaign, p.f
+	j := f.secondToll.wood.Jobs[i]
+	q := j.Quest
+	c.acceptQuest(q.ID)
+	for n := range j.Steps {
+		s := f.woodStep(i, n)
+		mintGuide(p, q.ID, s.Site, true)
+		press := func(k int) { pierChoice(c, s.Site, ":"+f.woodToken(i, n, k)) }
+		switch {
+		case i == woodLodgingJob && n == 0 || i == 5 && n == 2:
+			press(side)
+		case i == 7 && n == 1:
+			press(2 - f.Marks[woodShaft])
+		case i == 6 && n == 1:
+			press(0)
+			c.turn("reply:toll:" + s.Site + ":" + f.woodToken(i, n, 1))
+			c.turn("reply:toll:" + s.Site + ":" + f.woodToken(i, n, side))
+		default:
+			press(s.Correct)
+		}
+		if f.progress(q) != n+1 {
+			c.fail("lost wood step " + s.Site)
+		}
+	}
+	c.visit(q.NPC)
+	c.claim(q.ID)
+	return q
+}
+
 func pilotBarrelRoad(p *pilgrimage, side int, save func(string), orders bool) {
 	c, f := p.campaign, p.f
 	downs, wipes := c.downs, c.wipes
@@ -228,32 +258,7 @@ func pilotBarrelRoad(p *pilgrimage, side int, save func(string), orders bool) {
 		}
 		c.t.Logf("Barrel road %s L%d XP %d (+%d) elapsed %.1fs kills %d combat %.1fs travel %.1fs downs %d", q.ID, f.level(), f.Progress.XP, f.Progress.XP-xp, f.Elapsed-start, c.kills-kills, float64(c.combat-combat)*fieldPulse.Seconds(), float64(c.travel-walk)*fieldPulse.Seconds(), c.downs-downs)
 	}
-	wood := func(i int) {
-		j := f.secondToll.wood.Jobs[i]
-		q := j.Quest
-		c.acceptQuest(q.ID)
-		for n := range j.Steps {
-			s := f.woodStep(i, n)
-			mintGuide(p, q.ID, s.Site, true)
-			press := func(k int) { pierChoice(c, s.Site, ":"+f.woodToken(i, n, k)) }
-			switch {
-			case i == woodLodgingJob && n == 0 || i == 5 && n == 2:
-				press(side)
-			case i == 6 && n == 1:
-				press(0)
-				c.turn("reply:toll:" + s.Site + ":" + f.woodToken(i, n, 1))
-				c.turn("reply:toll:" + s.Site + ":" + f.woodToken(i, n, side))
-			default:
-				press(s.Correct)
-			}
-			if f.progress(q) != n+1 {
-				c.fail("lost wood step " + s.Site)
-			}
-		}
-		c.visit(q.NPC)
-		c.claim(q.ID)
-		report(q)
-	}
+	wood := func(i int) { report(pilotBarrelJob(p, side, i)) }
 	shelf := func(i int) {
 		j := f.secondToll.shelf.Jobs[i]
 		q := j.Quest

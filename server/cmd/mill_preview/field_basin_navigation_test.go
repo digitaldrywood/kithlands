@@ -369,19 +369,11 @@ func pilotTowReturn(p *pilgrimage, dir string, side int, save func(string)) {
 		pilotGarthBatch(p, side)
 	}
 	pierChoice(c, f.woodCradle(false), ":cross")
-	q := f.secondToll.wood.Jobs[7].Quest
-	c.acceptQuest(q.ID)
-	for n := range q.Goal {
-		s := f.woodStep(7, n)
-		mintGuide(p, q.ID, s.Site, true)
-		k := 0
-		if n == 1 {
-			k = 2 - f.Marks[woodShaft]
+	for i := 5; i <= 7; i++ {
+		if !f.done(f.secondToll.wood.Jobs[i].Quest.ID) {
+			pilotBarrelJob(p, side, i)
 		}
-		pierChoice(c, s.Site, ":"+f.woodToken(7, n, k))
 	}
-	c.visit(q.NPC)
-	c.claim(q.ID)
 	runRootboundWell(p, dir, 0, f.Marks[woodShaft]-1)
 	pierChoice(c, f.woodCradle(true), ":cross")
 	whaleReunion(p, dir, 0, side, "")
