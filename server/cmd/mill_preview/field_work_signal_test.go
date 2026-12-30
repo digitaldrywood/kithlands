@@ -41,6 +41,13 @@ func TestSignalBoundaries(t *testing.T) {
 		if s.offered(f) != nil || f.questChoiceAt("quest:"+q.ID, "", s) {
 			t.Fatal("reported unfinished job")
 		}
+		before := f.Progress.XP
+		if !islands {
+			f.payRoadXP("yard_light")
+			if f.roadCredit(q.ID) == 0 {
+				t.Fatal("expected credit for Wick thief")
+			}
+		}
 		f.questItem(q.Event, q.Goal)
 		if islands {
 			f.Marks[belayFirst] = 2
@@ -57,8 +64,19 @@ func TestSignalBoundaries(t *testing.T) {
 			t.Fatal("reported away from station")
 		}
 		f.warpInFormation(f.place(s.site).point)
+		var offer string
+		f.signalCard(s, &councilCard{}, func(id, label string) {
+			if id == "report" {
+				offer = label
+			}
+		})
+		atSignal := f.Progress.XP
 		if !f.questChoiceAt("quest:"+q.ID, "", s) || f.questChoiceAt("quest:"+q.ID, "", s) {
 			t.Fatal("expected a single receipt", q.ID, f.Progress.Message, f.near(f.place(s.site)))
+		}
+		want := fmt.Sprintf("Turn in · %d XP · %dg", f.Progress.XP-atSignal, q.Gold)
+		if offer != want || f.Progress.XP-before != q.XP || s.report.XP != q.XP {
+			t.Fatal("signal pay mismatch", offer, want, f.Progress.XP-before, q.XP)
 		}
 		f.questItem("reported:"+q.ID, 1)
 		if s.offered(f) != nil || f.questChoiceAt("quest:accept:"+o.ID, "", s) {

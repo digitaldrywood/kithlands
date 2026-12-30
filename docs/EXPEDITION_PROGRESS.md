@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Remote pay after combat · #354
+
+The browser party earned 90 XP for the Wick thief, then Myra’s signal offered 565 and paid 475. The [corrected preview](proofs/expedition-relay-YBmCg3XC/relay.webp) used a copy of an older station save staged with the 90 XP credit. TestSignalBoundaries awards the credit through combat accounting, compares the remote offer against the actual award, checks the total and rejects duplicate payment. The Lightship signal and TestRoadXPBrackets passed too.
+
 ## December 30 · A walking chord · #354
 
 [The Glass striker in Chrome](proofs/expedition-pump-AiGQbNSe/chord.webp) offers a quiet crossing or a rescue. Skipping a drink and spending the water on the flue raised solo minimum health in the rescue from 20% to 54% and reduced trio damage from 92 to zero. The Orchard pilot finished from Mint to home both ways in solo and trio play. The first combined dry run also returned both parties home. TestStrikerRetry and TestStrikerPayoff passed. On the other road [the two attacks](proofs/expedition-pump-AiGQbNSe/brake.webp) showed 2.1 and 3.2 seconds remaining after choosing the wrong brake. The combined split tow reached home with the solo hero and trio. Human reaction time remains unmeasured.

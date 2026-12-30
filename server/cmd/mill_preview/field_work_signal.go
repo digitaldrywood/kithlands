@@ -77,7 +77,9 @@ func (f *fieldSession) signalCard(s *workSignal, c *councilCard, add func(string
 	c.Name, c.Quest = f.place(q.NPC).Name, q.Name
 	if q == s.report {
 		c.Question, c.Clue = s.Offer, q.ReadyLine
-		add("report", fmt.Sprintf("Turn in · %d XP · %dg", f.questXP(q.Level, q.XP), q.Gold))
+		preview := []questDef{*q}
+		f.previewRoadXP(preview)
+		add("report", fmt.Sprintf("Turn in · %d XP · %dg", f.remainingQuestXP(preview[0]), q.Gold))
 	} else {
 		c.Question, c.Clue = q.Description, s.risk(f)
 		add("dispatch", "Accept · Sound the signal")
