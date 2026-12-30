@@ -42,6 +42,7 @@ type coalChoir struct {
 	Striker  struct {
 		Drain, Repair              int
 		Hammer, Pitch, Muted, Live string
+		Empty, Bait, Slate         string
 		hammerOff, pipeOff         []fieldPhase
 	}
 	Trolley slateTrolley
@@ -215,7 +216,7 @@ func (f *fieldSession) checkChoir() error {
 		return fmt.Errorf("invalid choir rescue")
 	}
 	r := &d.Striker
-	if len(d.Jobs[3].Steps) != 2 || len(d.Jobs[3].Steps[0].Choices) != 2 || r.Drain < 1 || r.Drain > fieldMaxMana || r.Repair <= d.Repair || r.Repair > 100 || r.Hammer == "" || r.Pitch == "" || r.Muted == "" || r.Live == "" || d.Phases[1].Levy.Aim != "mana" {
+	if len(d.Jobs[3].Steps) != 2 || len(d.Jobs[3].Steps[0].Choices) != 2 || r.Drain < 1 || r.Drain > fieldMaxMana || r.Repair <= d.Repair || r.Repair > 100 || r.Hammer == "" || r.Pitch == "" || r.Muted == "" || r.Live == "" || r.Slate == "" || r.Bait == "" || strings.Count(r.Empty, "%s") != 1 || d.Phases[2].Rebound == "" || d.Phases[1].Levy.Aim != "mana" {
 		return fmt.Errorf("invalid glass striker")
 	}
 	r.hammerOff = slices.Clone(d.Phases)
@@ -837,7 +838,8 @@ func (f *fieldSession) choirImpact(e *foeState, cast string, caught int) {
 		amount := min(e.MaxHP-e.HP, e.MaxHP*rate*caught/100)
 		e.HP += amount
 		f.Progress.Message = fmt.Sprintf(d.Heal, amount)
-	} else if cast == d.Phases[2].Name && caught == 0 {
+	} else if cast == d.Phases[2].Name && caught == 0 && !e.DrumCracked {
+		e.DrumCracked = true
 		amount := min(e.HP-1, e.MaxHP*d.Shatter/100)
 		e.HP -= amount
 		f.Progress.Message = fmt.Sprintf(d.Crack, amount)

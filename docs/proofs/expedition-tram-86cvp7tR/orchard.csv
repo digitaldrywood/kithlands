@@ -1,0 +1,4 @@
+road,order,journey_sim_s,downs,auto_handbacks,rests,food,water,aid,potions_looted,route_fights,route_combat_sim_s,route_min_hp_pct,route_min_healer_mana,route_hit_damage,route_healer_mend_hp,route_healed_fights,optional_fights,optional_combat_sim_s,optional_min_hp_pct,optional_min_healer_mana,optional_hit_damage,optional_healer_mend_hp,optional_healed_fights
+orchard,preset,1691.5,0,0,1,0,3,0,0,17,139.0,35,26.7,986,865,15,7,99.2,39,12.7,881,620,6
+orchard,handoffs,1681.7,0,2,1,0,3,0,0,17,131.9,65,40.3,232,172,4,7,103.3,65,57.4,320,261,6
+orchard,solo,1708.5,0,0,1,8,3,0,0,18,203.7,43,,541,,,0,0.0,,,0,,

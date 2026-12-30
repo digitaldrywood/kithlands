@@ -1105,6 +1105,7 @@ func (e *foeState) disengage() {
 	e.BraceSpent = false
 	e.RingHeard = false
 	e.HelmCut = false
+	e.DrumCracked = false
 	e.PostStruck = false
 	e.CrewBeat, e.CrewPatient = 0, 0
 	e.Muster = ""
@@ -1614,6 +1615,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		caught, exposed, damage := 0, 0, 0
 		var drained float64
 		dodged, blocked := e.Marked, uint8(0)
+		emptyDrum := e.ID == choirKeeper && e.DrumCracked && e.Marked == 0 && rebound
 		towHero := e.TowHero
 		lessonGuard := e.LessonGuard
 		e.endWindup()
@@ -1858,8 +1860,12 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			f.finishWheelBrace(e, towHero, exposed)
 		} else if e.ID == lightCaptain && rebound && f.winchPull(e, cast, center, radius, exposed, false) {
 			return
-		} else if rebound && exposed > 0 {
+		} else if rebound && (exposed > 0 || emptyDrum) {
 			f.aftershock(e, center)
+			if e.ID == choirKeeper {
+				e.Cast = f.secondToll.coal.Choir.Phases[2].Rebound
+				f.Progress.Message = f.secondToll.coal.Choir.Striker.Slate
+			}
 		} else if !echo && ((resonant && caught >= 2) || (resonateOnHit && exposed >= 2)) {
 			if e.ID == choirKeeper && f.Marks[choirCall] == pipeDamped && cast == f.secondToll.coal.Choir.Phases[1].Name {
 				return

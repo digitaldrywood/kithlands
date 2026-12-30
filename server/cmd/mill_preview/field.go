@@ -1744,6 +1744,23 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		if e.ID == f.secondToll.freight.Guardian && f.Progress.Size == 1 {
 			f.howlHint(&e, frame.Party[0])
 		}
+		if e.ID == choirKeeper && liveBlast(&e) && !f.rescuing(&e) {
+			d := &f.secondToll.coal.Choir
+			switch e.Cast {
+			case d.Phases[2].Name:
+				e.PriorityWarning = true
+				if e.DrumCracked {
+					e.CastWarning = d.Striker.Bait
+					if e.Marked == 0 {
+						e.ReboundTarget = f.impactName(f.aftershockTarget(&e, point{e.AOEX, e.AOEZ}))
+						e.CastWarning = fmt.Sprintf(d.Striker.Empty, e.ReboundTarget)
+					}
+				}
+			case d.Phases[2].Rebound:
+				e.PriorityWarning = true
+				e.CastWarning = d.Striker.Slate
+			}
+		}
 		if e.ID == sowBoss && liveBlast(&e) && !e.Aftershock {
 			f.sowWarning(&e)
 		}

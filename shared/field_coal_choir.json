@@ -149,7 +149,7 @@
  "phases":[
   {"name":"Hammer stroke","release":"howl","levy":{"aim":"threat","warning":"Step clear. Each party member caught repairs Orr’s armour."},"threshold":100,"power":8,"impact":13,"frequency":3,"radius":3.21,"interval":1.96,"windup":2.4,"woundOnHit":true},
   {"name":"Choir pitch","release":"vent","levy":{"aim":"mana","warning":"Spread out. Two hits cause a second blast."},"threshold":65,"power":8,"impact":14,"frequency":3,"radius":3.79,"interval":1.99,"windup":2.66,"resonateOnHit":true},
-  {"name":"Kiln roar","release":"vent","levy":{"aim":"self","warning":"Clear the floor to split the fire drum. Stay out for the echo."},"threshold":32,"power":9,"impact":15,"frequency":2,"radius":4.25,"interval":2.07,"windup":2.58,"rebound":"Falling slate"}
+  {"name":"Kiln roar","release":"vent","levy":{"aim":"self","warning":"Everyone out to split the drum. A hit brings down slate."},"threshold":32,"power":9,"impact":15,"frequency":2,"radius":4.25,"interval":2.07,"windup":2.58,"rebound":"Falling slate"}
  ],
  "slot":"neck","prize":"crystal","repair":2,"shatter":7,"seconds":38,
  "rise":"Return to the Listening Ground","sink":"Ride down to Pell","home":"Ride to the Tip Yard","ride":"The cage runs on a chain. Pull the red loop to return here from the floor below.","leave":"Step back","need":"Reach level 18 and clear Beryl’s threshold. Ask her for a lamp test.",
@@ -325,12 +325,15 @@
  "clock":"You have %d seconds to reach the opposite end.","expired":"The valve has sprung back. Start again at the first pipe.",
  "striker":{
   "drain":30,"repair":4,
+  "empty":"Empty drum! Interrupt or slate falls on %s.",
+  "bait":"Dodge the roar. A hit brings down slate.",
+  "slate":"Falling slate! Leave the ring or interrupt.",
   "hammer":"The pipe is plugged. Spread out for Hammer stroke. Each hit repairs Orr’s armour.",
   "pitch":"Pipe plugged. No echo or mana loss. Dodge the blast.",
   "muted":"Hammer wrapped. No repairs. Step clear to avoid a wound.",
   "live":"Spread out. Dodge or block to save %d mana. Two hits cause an echo."
  },
- "danger":"The pitch follows whoever has the most mana. A clean dodge on the last roar breaks the fire drum.","heal":"Orr repairs %d armour.","crack":"Orr loses %d health to a broken drum.",
+ "danger":"Pitch follows the most mana. The drum breaks once. Then bait each roar and dodge, or watch for falling slate.","heal":"Orr repairs %d armour.","crack":"Drum broken! Orr loses %d health. Bait the next roar, then dodge.",
  "jobs":[
   {"quest":{"id":"coal_breath","level":18,"name":"Two cold lamps","npc":"coal_beryl","xp":585,"gold":28,"icon":"gem",
     "description":"Beryl • My brother Pell went down to mend the Choir. He’s sent a lamp up twice, both times cold. Take the cage beside the threshold. If his lamp dies at the mouth we need to get the crew out.",

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Orchard’s optional fight · #354
+
+Two of eight idle parties won when Orr repeatedly struck his own drum. All eight now lose without intervention. Four active victories took 17.3–20.3 simulated seconds. [Route comparisons](proofs/expedition-tram-86cvp7tR/orchard.csv) include solo bypass and party play. Checked [both warnings](proofs/expedition-tram-86cvp7tR/orr.webp) in the browser from saved combat frames. Internal level 20 only.
+
 ## December 30 · The boat and the tracker agree · #354
 
 The [solo and party trackers](proofs/expedition-tram-86cvp7tR/tracker.webp) now point to work on the other shore when the next tow job is above the crew’s level. The lead follows the receipt back to Florrie or Jeth. TestEarnedShoreTracker exercised all four saved routes, including hiding guidance and keeping a manual pin through reload. BasinFrontier and BasinFlow passed. These are internal journeys beyond the public cap of 15.

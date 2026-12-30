@@ -236,6 +236,8 @@ After Back pay, press K to learn Enchanting if you have a free trade slot. Make 
 
 On the Lightship road, [Netty’s 72 gold offer](docs/proofs/expedition-assay-hI45VsL0/netty.webp) covers Voss’s mastiff at the east scales. Watch for the other hound on the west steps.
 
+In the Orchard trial, let Orr strike an empty drum once to crack it. On later swings [watch the farthest party member](docs/proofs/expedition-tram-86cvp7tR/orr.webp). Interrupt the roar or move out of the falling slate.
+
 At Captain Haul’s wheel, dodge the marked wave. If Vesk calls a tow, [hold the brass ring](docs/proofs/expedition-helm-HAXpKC7Q/brace.webp) with any living party member or interrupt him. A clean dodge with the wheel held staggers Haul. An unguarded tow drains the named companion’s mana.
 
 At Edda’s cage, choose [Compare roads](docs/proofs/expedition-crossroads-7AYD2GRH/mint.webp) to pin a destination. Check the first line for the road you picked. Take the transfer when you’re ready to leave. At Cairn or Aster, choose [Fit](docs/proofs/expedition-crossroads-7AYD2GRH/crew.webp) for the companion who will wear the reward before picking a finish. On the Lightship, watch which guard your rescued crew member can help with. Look for [the crew at the quay](docs/proofs/expedition-crossroads-7AYD2GRH/sebb.webp) on the way home.

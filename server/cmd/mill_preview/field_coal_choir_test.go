@@ -726,3 +726,82 @@ func TestEarnedOrrStriker(t *testing.T) {
 		})
 	}
 }
+
+func TestOrrDrum(t *testing.T) {
+	dir := trialBandDir(t)
+	for _, trio := range []bool{false, true} {
+		t.Run(fmt.Sprintf("trio=%t", trio), func(t *testing.T) {
+			p := choirPilot(t, dir, trio)
+			f := p.f
+			d := &f.secondToll.coal.Choir
+			for _, j := range d.Jobs[:3] {
+				f.questItem("done:"+j.Quest.ID, 1)
+			}
+			f.questItem("accepted:"+d.Jobs[3].Quest.ID, 1)
+			f.questItem(choirCall, hammerDamped)
+			f.revivePatrol(choirKeeper)
+			i, e := f.liveFoe(choirKeeper)
+			center := e.point
+			far := center.add(point{Z: -6})
+			f.warpInFormation(far)
+			for j := range f.Progress.Size {
+				f.Members[j] = far
+			}
+			e.HP = e.MaxHP / 4
+			e.Phase = 3
+			e.Threat[0] = 1
+			e.Chasing = true
+			phase := d.Phases[2]
+			want := e.HP - e.MaxHP*d.Shatter/100
+			roar := func() { f.markCast(e, phase.Name, phase.Windup, phase.Radius, center) }
+			roar()
+			f.advanceFoe(i, phase.Windup)
+			if !e.DrumCracked || e.Aftershock || e.HP != want {
+				t.Fatal("first miss", e.DrumCracked, e.Cast, e.HP, want)
+			}
+			f.Members[0] = center
+			roar()
+			if cue := f.frame(false).Enemies[i]; !cue.PriorityWarning || cue.CastWarning != d.Striker.Bait {
+				t.Fatal("missing bait cue", cue.CastWarning)
+			}
+			f.Members[0] = far
+			f.advanceFoe(i, phase.Windup)
+			if e.HP != want || e.Aftershock {
+				t.Fatal("bait and evade", e.HP, e.Cast)
+			}
+			roar()
+			trialCheckpoint(p, dir)
+			f = p.f
+			i, e = f.liveFoe(choirKeeper)
+			if cue := f.frame(false).Enemies[i]; !cue.PriorityWarning || cue.ReboundTarget == "" || cue.CastWarning != fmt.Sprintf(d.Striker.Empty, cue.ReboundTarget) {
+				t.Fatal("empty after reload", cue.CastWarning, cue.ReboundTarget)
+			}
+			f.advanceFoe(i, phase.Windup)
+			if !e.Aftershock || e.Cast != phase.Rebound || e.HP != want || e.Remaining != f.rules.Resonance.Windup || (point{e.AOEX, e.AOEZ}) != far {
+				t.Fatal("empty drum follow-up", e.Cast, e.Remaining, e.HP)
+			}
+			trialCheckpoint(p, dir)
+			f = p.f
+			i, e = f.liveFoe(choirKeeper)
+			if cue := f.frame(false).Enemies[i]; !cue.PriorityWarning || cue.CastWarning != d.Striker.Slate {
+				t.Fatal("missing slate cue", cue.CastWarning)
+			}
+			hp := f.Progress.HP
+			for j := range f.Progress.Size {
+				f.Members[j] = center
+			}
+			f.advanceFoe(i, e.Remaining)
+			if f.Progress.HP != hp || e.Aftershock {
+				t.Fatal("escaped slate", hp, f.Progress.HP, e.Cast)
+			}
+			roar()
+			if f.stopCast(e) != phase.Name || e.Aftershock {
+				t.Fatal("interrupted roar still dropped slate")
+			}
+			e.disengage()
+			if e.DrumCracked {
+				t.Fatal("drum stayed broken after retreat")
+			}
+		})
+	}
+}
