@@ -166,3 +166,155 @@ func pilotBasinCrossing(p *pilgrimage, dir, name string, side, i int) {
 	c.visit(q.NPC)
 	c.claim(q.ID)
 }
+
+func TestEarnedBasinKitchen(t *testing.T) {
+	root := os.Getenv("KITHLANDS_BASIN_UPPER")
+	if root == "" {
+		t.Skip("requires solo and active saves after both rescues")
+	}
+	dir := frontierBandDir(t)
+	g, _ := frontierGame(t, dir)
+	for side, name := range []string{"solo", "active"} {
+		t.Run(name, func(t *testing.T) {
+			p, save := earnedDrillWithGame(t, g, dir, filepath.Join(root, "upper-"+name+"-level26.json"), name)
+			p.continuous = true
+			p.pressure = &partyPressure{}
+			offer := p.f.secondToll.basin.Sieve.Offers[side]
+			before := p.f.count(offer.Gift)
+			pilotBasinKitchenRun(p, dir, side, save)
+			reportPassage(t, "Tow delivered", p.campaign)
+			p.continuous = false
+			trialCheckpoint(p, dir)
+			if p.f.Marks[sieveSupper] != 1 || p.f.count(offer.Gift) != before+1 {
+				p.fail("supper lost after tow")
+			}
+		})
+	}
+}
+
+func pilotBasinKitchen(p *pilgrimage, dir string, side int) {
+	pilotBasinKitchenRun(p, dir, side, func(string) {})
+}
+
+func pilotBasinKitchenRun(p *pilgrimage, dir string, side int, save func(string)) {
+	c, f := p.campaign, p.f
+	t := c.t
+	t.Helper()
+	if !p.continuous {
+		c.fail("expected continuous upper Basin route")
+	}
+	previous := c.collectNearby
+	defer func() { c.collectNearby = previous }()
+	kills, wipes := c.kills, c.wipes
+	c.collectNearby = true
+	if f.Progress.Size != 1+2*side || f.level() != 26 || !f.done("basin_relief") || f.done(sieveQuest) || f.done("basin_jaw") {
+		t.Fatal("expected a level 26 crew after both rescues")
+	}
+	start := f.Progress.XP
+	c.turn("pin:auto")
+	d := &f.secondToll.basin
+	if f.basinShoreLead(basinTow) != fmt.Sprintf(d.Sieve.Lead, d.Jobs[basinTow].Quest.Level) || slices.ContainsFunc(f.basinBook(nil), func(q questDef) bool { return q.ID == d.Jobs[basinTow].Quest.ID }) {
+		c.fail("missing lead before tow opens")
+	}
+	pilotSieve(p, dir, []string{"release", "fight"}[side], save)
+	offer := f.secondToll.basin.Sieve.Offers[side]
+	if c.f != f || c.wipes != wipes || c.kills-kills != side || !f.done(sieveQuest) || f.done("basin_jaw") || f.foe(basinWeirjaw) != nil {
+		c.fail("lost non-elite route")
+	}
+	t.Logf("kitchen L%d XP %d to %d, %d to 27, %s needs %s (%d owned)", f.level(), start, f.Progress.XP, f.rules.Levels[26]-f.Progress.XP, offer.Gift, offer.Item, f.count(offer.Item))
+	before := f.count(offer.Gift)
+	replyPier(c, sieveKiln, ":supper")
+	if f.count(offer.Gift) != before+1 || f.Marks[sieveSupper] != 1 {
+		c.fail("missing supper")
+	}
+	if f.level() < d.Jobs[basinTow].Quest.Level {
+		c.visit(basinBack)
+		if c.v.Council == nil || !strings.Contains(c.v.Council.Clue, f.secondToll.shelf.Jobs[mereRace].Quest.Name) {
+			c.fail("missing Kelda lead")
+		}
+		save("lead")
+		replyPier(c, basinBack, ":return")
+		save("shore")
+		pilotTowApproach(p, dir, side, save)
+	}
+	if c.f != f || !f.inBasin(f.anchor()) || f.level() != 27 || c.wipes != wipes || f.done("basin_jaw") || f.done(kiteQuest) || f.foe(brassRoarer) != nil {
+		c.fail("did not unlock tow without the elite branches")
+	}
+	t.Logf("Tow unlocked at %d XP, %d past 27", f.Progress.XP, f.Progress.XP-f.rules.Levels[26])
+	save("tow")
+	pilotTowRun(p, dir, 1+side, save)
+	if c.f != f || f.Marks[towLost] != 0 || !f.done(d.Jobs[basinTow].Quest.ID) || c.wipes != wipes {
+		c.fail("lost load on tow")
+	}
+	t.Logf("Tow delivered at %d XP, %d short of 28", f.Progress.XP, f.rules.Levels[27]-f.Progress.XP)
+}
+
+func pilotTowApproach(p *pilgrimage, dir string, side int, save func(string)) {
+	c, f := p.campaign, p.f
+	for _, i := range []int{mereRace, kiteFirst, havenList} {
+		if f.level() >= f.secondToll.basin.Jobs[basinTow].Quest.Level {
+			pierChoice(c, shelfBack, ":punt")
+			return
+		}
+		q := f.secondToll.shelf.Jobs[i].Quest
+		c.acceptQuest(q.ID)
+		for n := range q.Goal {
+			s := f.shelfStep(i, n)
+			mintGuide(p, q.ID, s.Site, true)
+			k := s.Correct
+			if i == mereRace && n == 2 || i == havenList && n == 1 {
+				k = side
+			}
+			pierChoice(c, s.Site, ":"+f.shelfToken(i, n)+fmt.Sprint(k))
+		}
+		c.visit(q.NPC)
+		c.claim(q.ID)
+	}
+	save("manifest")
+	if f.level() >= f.secondToll.basin.Jobs[basinTow].Quest.Level {
+		pierChoice(c, shelfBack, ":punt")
+		return
+	}
+	pierChoice(c, shelfBack, ":cross")
+	pierChoice(c, woodCart, ":cross")
+	jobs := []int{11, 17, 18, 19, pullIndex}
+	projected := f.Progress.XP
+	for _, i := range jobs {
+		q := f.secondToll.wood.Jobs[i].Quest
+		projected += f.questXP(q.Level, q.XP)
+	}
+	if projected < f.nextLevelXP() {
+		jobs = slices.Insert(jobs, 1, 12)
+	}
+	for _, i := range jobs {
+		if i == pullIndex {
+			pilotBellPull(p, dir, save, false)
+			break
+		}
+		q := f.secondToll.wood.Jobs[i].Quest
+		c.acceptQuest(q.ID)
+		for n := range q.Goal {
+			s := f.woodStep(i, n)
+			mintGuide(p, q.ID, s.Site, true)
+			k := s.Correct
+			switch {
+			case i == 11 && n == 1 || i == 12 && n == 0:
+				k = f.ridgeOutlet()
+			case i == 18 && n == 0:
+				k = side
+			case i == 18 && n == 1 && side == 1:
+				c.collectNearby = false
+				fightPip(c, q)
+				c.collectNearby = true
+				continue
+			case i == 19 && n > 0:
+				k = side
+			}
+			pierChoice(c, s.Site, ":"+f.woodToken(i, n, k))
+		}
+		c.visit(q.NPC)
+		c.claim(q.ID)
+	}
+	save("marit")
+	pierChoice(c, woodHome, ":punt")
+}

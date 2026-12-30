@@ -67,7 +67,7 @@ func (f *fieldSession) basinCard(site fieldSite, c *councilCard, add func(string
 	c.Quest, c.Question = d.Basin.Name, site.Name
 	if f.basinPass(site.ID, "return") != "" {
 		add("return", fmt.Sprintf(d.Back, d.Passage.Berths[f.shoalIndex(basinFrom)]))
-		for _, i := range []int{basinGrist, basinRelief} {
+		for _, i := range []int{basinGrist, basinRelief, basinTow} {
 			if f.done(d.Jobs[i-1].Quest.ID) {
 				if line := f.basinShoreLead(i); line != "" {
 					c.Clue = line
@@ -82,6 +82,13 @@ func (f *fieldSession) basinCard(site fieldSite, c *councilCard, add func(string
 		return c
 	}
 	if site.ID == sieveKiln && f.done(sieveQuest) {
+		if f.Marks[sieveSupper] == 0 {
+			offer := d.Sieve.Offers[f.shoalIndex(sieveMethod)]
+			c.Quest, c.Clue = d.Jobs[basinSieve].Quest.Name, d.Sieve.Welcome
+			add("supper", fmt.Sprintf(d.Sieve.Serve, f.material(offer.Gift).Name))
+			add("leave", d.Leave)
+			return c
+		}
 		f.shelfStore(site.ID, c, add)
 		return c
 	}

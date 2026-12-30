@@ -398,8 +398,16 @@ func (f *fieldSession) basinBook(book []questDef) []questDef {
 				a := &f.secondToll.basin.Sieve
 				k := f.shoalIndex(sieveMethod)
 				q.Coda = a.Results[k]
+				if f.Marks[sieveSupper] == 0 {
+					q.Coda += " " + a.Supper
+				}
 				q.ReadyLine += " " + q.Coda
 				q.Benefit = a.Offers[k].Line
+			} else if i == basinRelief {
+				if line := f.basinShoreLead(basinTow); line != "" {
+					q.Coda = line
+					q.ReadyLine += " " + line
+				}
 			} else if i == basinLights {
 				q.Coda = f.secondToll.basin.Landings[f.shoalIndex(basinNight)] + " " + f.secondToll.basin.Oar.Lead
 				q.ReadyLine += " " + q.Coda
@@ -453,6 +461,9 @@ func (f *fieldSession) basinHandoff(v *fieldFrame) {
 			next := i + 1
 			if next == basinBounty {
 				next++
+			}
+			if next == basinTow && v.Level < d.Jobs[basinTow].Quest.Level {
+				next = basinSieve
 			}
 			f.chainHandoff(v, d.Jobs[i].Quest, d.Jobs[next].Quest)
 			return

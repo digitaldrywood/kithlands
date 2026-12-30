@@ -130,10 +130,15 @@ func TestFreshTwenty(t *testing.T) {
 					p.fail("lost the fresh journey before the second rescue")
 				}
 				snapshot("relief")
+				pilotBasinKitchen(p, dir, side)
+				if p.f != f || !p.continuous || f.Progress.Size != 1+2*side || p.wipes != 0 {
+					p.fail("lost the fresh party on the tow")
+				}
+				snapshot("tow")
 			}
 			p.continuous = false
 			p.checkpoint("Fresh " + road + " return")
-			if frontier && (!p.f.done("basin_relief") || !p.f.done(shelfBell) || !p.f.done(shelfPost) || p.f.level() != f.level() || p.f.TalentPlan.OpenThrough != len(f.rules.Levels)) {
+			if frontier && (p.f.level() < 27 || p.f.Marks[sieveSupper] != 1 || !p.f.done(p.f.secondToll.basin.Jobs[basinTow].Quest.ID) || !p.f.done("basin_relief") || !p.f.done(shelfBell) || !p.f.done(shelfPost) || p.f.level() != f.level() || p.f.TalentPlan.OpenThrough != len(f.rules.Levels)) {
 				t.Fatal("lost frontier build")
 			}
 			if c.fullStories && os.Getenv("KITHLANDS_APPRENTICE_ROUTE") != "" && (!p.f.done(acrossID) || !p.f.done(doorQuest)) {

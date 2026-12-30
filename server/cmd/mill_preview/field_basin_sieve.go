@@ -11,21 +11,22 @@ const (
 	sifterID     = "basin_sifter"
 	sieveKiln    = basinPrefix + "kiln"
 	sieveMethod  = "basin:sieve"
+	sieveSupper  = "basin:supper"
 	sieveCleared = "basin:sifted"
 )
 
 type basinSieveRule struct {
-	Skill                   int
-	Guard, Shortcut         string
-	Traces, Stream, Results []string
-	Offers                  []tallowOffer
+	Skill                                         int
+	Guard, Shortcut, Lead, Supper, Serve, Welcome string
+	Traces, Stream, Results                       []string
+	Offers                                        []tallowOffer
 }
 
 func (f *fieldSession) checkBasinSieve() error {
 	d := &f.secondToll.basin
 	a := &d.Sieve
 	j := d.Jobs[basinSieve]
-	if a.Skill <= 0 || a.Guard == "" || a.Shortcut == "" || len(a.Traces) != 2 || len(a.Stream) != 2 || len(a.Offers) != 2 || len(a.Results) != 2 || slices.Contains(slices.Concat(a.Traces, a.Stream, a.Results), "") || len(j.Reverse[0].Choices) != 2 || j.Reverse[0].Site != j.Steps[1].Site || len(j.Steps[1].Choices) != 2 || len(j.Steps[2].Choices) != 2 || len(j.Steps[3].Choices) != 2 || j.Steps[1].Site != j.Reverse[1].Site || j.Reverse[3].Site != sieveKiln {
+	if a.Lead == "" || a.Supper == "" || a.Serve == "" || a.Welcome == "" || a.Skill <= 0 || a.Guard == "" || a.Shortcut == "" || len(a.Traces) != 2 || len(a.Stream) != 2 || len(a.Offers) != 2 || len(a.Results) != 2 || slices.Contains(slices.Concat(a.Traces, a.Stream, a.Results), "") || len(j.Reverse[0].Choices) != 2 || j.Reverse[0].Site != j.Steps[1].Site || len(j.Steps[1].Choices) != 2 || len(j.Steps[2].Choices) != 2 || len(j.Steps[3].Choices) != 2 || j.Steps[1].Site != j.Reverse[1].Site || j.Reverse[3].Site != sieveKiln {
 		return fmt.Errorf("invalid mill sieve routes")
 	}
 	for _, o := range a.Offers {
@@ -69,8 +70,14 @@ func (f *fieldSession) sieveStep(n int) riverStep {
 
 func (f *fieldSession) sieveTrade(verb string) {
 	a := f.secondToll.basin.Sieve.Offers[f.shoalIndex(sieveMethod)]
+	if verb == "supper" && f.done(sieveQuest) && f.Marks[sieveSupper] == 0 {
+		f.give(a.Gift, 1)
+		f.Marks[sieveSupper] = 1
+		f.Progress.Message = f.material(a.Gift).Name
+		return
+	}
 	spare := f.count(a.Item) - f.ingredientClaims().needed(a.Item)
-	if spare > 0 && verb == fmt.Sprintf("barter:%s:%d", a.Item, spare) {
+	if f.Marks[sieveSupper] != 0 && spare > 0 && verb == fmt.Sprintf("barter:%s:%d", a.Item, spare) {
 		f.shelfBarter(sieveKiln)
 	}
 }

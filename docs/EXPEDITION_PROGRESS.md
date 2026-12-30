@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · From the sieve to Pole Reach · #354
+
+[The Baking Stone and punt](proofs/expedition-sieve-YVkkcsA7/supper.webp) now explain Orven’s free meal before any barter and give directions back to Kelda. TestEarnedBasinKitchen took four earned level 26 saves to 27 via both roads. Those last stretches took 373.5–927.9 simulated seconds with 84–88% travel and zero or one fight. TestBasinSieve, TestBasinFlow and TestPoleReach passed on the combined trial. A fresh Orchard solo run reached 27 in 9,222.7 simulated seconds with 117 encounters. Further expansion is deferred while the two level 15–20 routes are tested against the release criteria.
+
 ## December 30 · Walking Wood equipment choices · #355
 
 [Salka’s fitting counter](proofs/expedition-wood-fits-t3hmKImt/armor.webp) shows how much damage the Oak coat would absorb and how much armor the next point takes. For the earned trio it also identifies the companion who can finish a two-piece set. Checked solo and trio in headless Chromium. TestWoodOrders, TestWoodCompanionFit, TestWoodWorkshopNames, make validate-data and make balance-sim passed. This is staged above the live cap.

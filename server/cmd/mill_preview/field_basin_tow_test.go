@@ -66,7 +66,15 @@ func pilotTow(t *testing.T, f *fieldSession, dir string, mode int) *campaign {
 			}
 		}
 	}
+	pilotTowRun(p, dir, mode, save)
+	return c
+}
+
+func pilotTowRun(p *pilgrimage, dir string, mode int, save func(string)) {
+	c := p.campaign
+	t := c.t
 	start, xp, gold := c.f.Elapsed, c.f.Progress.XP, c.f.Gold
+	kills, wipes := c.kills, c.wipes
 	j := c.f.secondToll.basin.Jobs[basinTow]
 	q := j.Quest
 	c.acceptQuest(q.ID)
@@ -99,7 +107,7 @@ func pilotTow(t *testing.T, f *fieldSession, dir string, mode int) *campaign {
 				if v.Load != load || v.Wet == 0 || v.Delivered != delivered {
 					c.fail("unexpected loss")
 				}
-				if trip == 0 && n == 1 {
+				if trip == 0 && n == 1 && !p.continuous {
 					trialCheckpoint(p, dir)
 					if *c.v.Basin.Tow != v {
 						c.fail("lost tow on reload")
@@ -144,10 +152,9 @@ func pilotTow(t *testing.T, f *fieldSession, dir string, mode int) *campaign {
 	c.visit(q.NPC)
 	c.claim(q.ID)
 	trialCheckpoint(p, dir)
-	if c.v.Basin.Tow != nil || c.f.Progress.XP-xp != q.XP || c.f.Gold-gold != q.Gold || c.kills != 0 || c.wipes != 0 {
+	if c.v.Basin.Tow != nil || c.f.Progress.XP-xp != q.XP || c.f.Gold-gold != q.Gold || c.kills != kills || c.wipes != wipes {
 		c.fail("bad receipt")
 	}
 	t.Logf("tow %d %.1fs %d XP %d gold walked %.0f m", mode, c.f.Elapsed-start, c.f.Progress.XP-xp, c.f.Gold-gold, c.walked)
 	save("result")
-	return c
 }

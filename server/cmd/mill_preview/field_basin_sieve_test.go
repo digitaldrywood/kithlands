@@ -31,7 +31,22 @@ func TestBasinSieve(t *testing.T) {
 			p := &pilgrimage{campaign: c, path: t.TempDir() + "/sieve.json", trialDir: dir}
 			pilotSieve(p, dir, mode, func(string) {})
 			offer := c.f.secondToll.basin.Sieve.Offers[c.f.shoalIndex(sieveMethod)]
+			if c.v.Council.Clue != c.f.secondToll.basin.Sieve.Welcome {
+				t.Fatal("kitchen asks for payment before serving supper")
+			}
+			before := c.f.count(offer.Gift)
+			for i := 0; i < 100 && !c.f.bagFull(companyBag); i++ {
+				c.f.rollGear("", 1)
+			}
+			gear := len(c.f.Equipment)
+			pierChoice(c, sieveKiln, ":supper")
+			trialCheckpoint(p, dir)
+			c.visit(sieveKiln)
+			c.turn("reply:toll:" + sieveKiln + ":supper")
 			count := c.f.count(offer.Gift)
+			if !c.f.bagFull(companyBag) || len(c.f.Equipment) != gear || c.f.Marks[sieveSupper] != 1 || count != before+1 || c.f.count(offer.Item) != 2 {
+				c.fail("first supper was lost or duplicated")
+			}
 			reply := ":barter:" + offer.Item + ":2"
 			pierChoice(c, sieveKiln, reply)
 			c.turn("reply:toll:" + sieveKiln + reply)
@@ -39,6 +54,20 @@ func TestBasinSieve(t *testing.T) {
 			if c.f.count(offer.Item) != 1 || c.f.count(offer.Gift) != count+1 {
 				c.fail("invalid repeat of a kitchen order")
 			}
+			hero := c.f.Leader
+			c.f.Progress.HP[hero], c.f.Mana[hero] = 1, 0
+			c.tick("consume:" + offer.Gift)
+			for range 100 {
+				if c.f.supply.id == "" {
+					break
+				}
+				c.tick("")
+			}
+			maxHP := c.f.member(c.f.Progress, hero).MaxHP
+			if c.f.count(offer.Gift) != count || c.f.Progress.HP[hero] < 3*maxHP/4 || mode == "fight" && c.f.Progress.HP[hero] < 85*maxHP/100 || mode != "fight" && c.f.Mana[hero] < 19 {
+				c.fail("supper did not deliver its recovery")
+			}
+			t.Logf("after %s %d/%d HP, %.1f mana", offer.Gift, c.f.Progress.HP[hero], maxHP, c.f.Mana[hero])
 		})
 	}
 }
@@ -91,7 +120,7 @@ func pilotSieve(p *pilgrimage, dir, mode string, save func(string)) {
 				press(0)
 			}
 			trialCheckpoint(p, dir)
-		case mode == "release" && n == 2:
+		case mode == "release" && n == 2 && !p.continuous:
 			press(1 - s.Correct)
 			if c.f.progress(q) != n {
 				c.fail("took wrong bait")

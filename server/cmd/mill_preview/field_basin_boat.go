@@ -140,6 +140,13 @@ func (f *fieldSession) basinShoreLead(i int) string {
 	if !f.done(q.ID) && (f.progress(q) < q.Goal || f.Progress.XP+f.XPCredit+f.questXP(q.Level, q.XP) >= f.rules.Levels[next.Level-1]) {
 		return ""
 	}
+	sieve := d.Jobs[basinSieve].Quest
+	if i == basinTow && !f.done(sieve.ID) && f.activeLevel() >= sieve.Level && f.done(sieve.After) {
+		if f.Marks["accepted:"+sieve.ID] != 0 {
+			return ""
+		}
+		return fmt.Sprintf(d.Sieve.Lead, next.Level)
+	}
 	shore := f.shoalIndex(basinFrom)
 	prefix := ""
 	if i == basinRelief {
@@ -148,6 +155,9 @@ func (f *fieldSession) basinShoreLead(i int) string {
 	jobs, prefer := f.secondToll.wood.Jobs, woodRegister
 	if shore == 1 {
 		jobs, prefer = f.secondToll.shelf.Jobs, netBowls
+		if i == basinTow {
+			prefer = mereRace
+		}
 	}
 	berth := d.Passage.Berths[shore]
 	for n := range len(jobs) {
