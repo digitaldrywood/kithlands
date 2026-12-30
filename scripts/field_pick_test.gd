@@ -5,6 +5,7 @@ const Pick := preload("res://field_pick.gd")
 class Roadside extends Node3D:
 	var materials := {"Craft": null}
 	var station_meshes := {}
+	var ember_cloth: MeshInstance3D
 	var footing := self
 
 	func _scenery(mesh: MeshInstance3D) -> void:
@@ -94,6 +95,27 @@ func _test_orchard(camera: Camera3D) -> void:
 				lit += 1
 				assert(row[2] == level)
 		assert(lit == (1 if level else 0))
+	var cloth := {"x": 91., "z": 1097., "radius": 5.2, "wide": true}
+	Orchard.refresh(road, {"ember_cloth": cloth})
+	var wide := road.ember_cloth
+	assert(wide.visible and wide.position.is_equal_approx(Vector3(91., .4, 1097.)))
+	assert(absf(wide.get_child(0).mesh.get_aabb().size.x - 10.4) < .15)
+	Orchard.refresh(road, {"ember_cloth": cloth.duplicate()})
+	assert(road.ember_cloth == wide)
+	cloth.limit = 40
+	cloth.remaining = 10
+	Orchard.refresh(road, {"ember_cloth": cloth})
+	assert(road.ember_cloth == wide)
+	assert(wide.get_child(0).material_override.get_shader_parameter("remaining") == .25)
+	cloth.spent = true
+	Orchard.refresh(road, {"ember_cloth": cloth})
+	assert(wide.is_queued_for_deletion() and not wide.visible)
+	assert(road.ember_cloth.mesh.get_aabb().size.y < wide.mesh.get_aabb().size.y)
+	Orchard.refresh(road, {"ember_cloth": {"x": 35., "z": 1162., "radius": 2.6}})
+	var tight := road.ember_cloth
+	assert(absf(tight.get_child(0).mesh.get_aabb().size.x - 5.2) < .15)
+	Orchard.refresh(road, {})
+	assert(tight.is_queued_for_deletion() and road.ember_cloth == null)
 	road.free()
 
 

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Ember cloth on the ground · #354
+
+In an isolated browser trial using an earned party save, the [lamp stays](proofs/expedition-weaving-hHbku05k/loom.webp) offered a tight sleeve or a wide curtain. Choosing the curtain drew a [stitched boundary](proofs/expedition-weaving-hHbku05k/curtain.webp) east of the post. The bright length shows remaining cover. The headless field test checked both diameters, damage updates without replacing the mesh, spent cloth and clearing the field. This verifies the renderer. The full return and deployment are separate checks.
+
 ## December 30 · Two roads, eight returns · #354
 
 [Eight uninterrupted scripted journeys](proofs/expedition-relay-YBmCg3XC/returns.csv) on the c894c1e87 gameplay build took 3.25 simulated hours combined from the Mint. All eight returned home with no downs. Solo minimum health fell from 42% to 23% when rushing the tow and from 45% to 20% when taking both scavengers without the flask. The default trio needed no food or drink. The wet rescue spends one water in addition to the drinks shown. The tray of supplies in this test included a larger water reserve for the wet pilot. A separate solo comparison finished with the ordinary shopping list by saving the last water. No first-time human timing is available for these runs.

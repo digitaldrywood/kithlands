@@ -25,6 +25,7 @@ var canvas_litters := {}
 var sight_flags := {}
 var bellows: Array[Dictionary] = []
 var pressure_plates: Array[Dictionary] = []
+var ember_cloth: MeshInstance3D
 var picker_tree := Vector3.ZERO
 var picker_brake := Vector3.ZERO
 var picker: Dictionary

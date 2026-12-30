@@ -456,7 +456,79 @@ static func _shift_bells(land, stops: Array) -> void:
 			break
 
 
+static func _ember_cloth(land, state: Dictionary) -> void:
+	var old: MeshInstance3D = land.ember_cloth
+	if state.is_empty() or state.get("radius", 0.) <= 0.:
+		if is_instance_valid(old):
+			old.hide()
+			old.queue_free()
+			land.ember_cloth = null
+		return
+	var spent := bool(state.get("spent", false))
+	var limit := maxf(1., float(state.get("limit", 1)))
+	var left := 0. if spent else clampf(float(state.get("remaining", limit)) / limit, 0., 1.)
+	var wide := bool(state.get("wide", false))
+	var shape := Vector4(state.x, state.z, state.radius, float(int(spent) + 2 * int(wide)))
+	if is_instance_valid(old):
+		if old.get_meta("weave") == shape:
+			if old.get_meta("left") != left:
+				old.set_meta("left", left)
+				old.get_child(0).material_override.set_shader_parameter("remaining", left)
+			return
+		old.hide()
+		old.queue_free()
+	var at := Vector3(state.x, 0., state.z)
+	at.y = land.footing.height(at)
+	var radius := float(state.radius)
+	var canvas := Carving.new("ember_cloth")
+	var hem := Carving.new("ember_hem")
+	var pegs := 8 if wide else 4
+	var steps := pegs * 8
+	var last := Vector3.ZERO
+	var last_top := Vector3.ZERO
+	var dye := "2d4150" if wide else "186c66"
+	for i in steps + 1:
+		var angle := TAU * i / steps
+		var outward := Vector3(cos(angle), 0., sin(angle))
+		var edge := outward * radius
+		edge.y = land.footing.height(at + edge) - at.y + .067
+		var drop := sin(PI * float(i % 8) / 8.)
+		var top := edge + Vector3.UP * (.48 - .29 * drop if not spent else .18 * (1. - drop))
+		if i > 0 and (not spent or i % 8 in [0, 1, 2, 7]):
+			hem.beam(last, edge, .046, "79f7dd" if not spent else "ba683c", .046, 5)
+			if i % 8 in [0, 1, 2, 7]:
+				var color := SOOT if spent else LIME if i % 8 in [2, 7] else dye
+				canvas.quad(last, last_top, top, edge, color)
+				canvas.quad(edge, top, last_top, last, color)
+		if i % 8 == 0 and i < steps:
+			var foot := edge + outward * .065
+			var cap := foot + Vector3.UP * (.23 if spent else .59)
+			canvas.beam(foot - Vector3.UP * .22, cap, .057, BARK)
+			canvas.beam(cap, cap + Vector3.UP * .061, .084, COPPER)
+			if not spent:
+				var inward := edge - outward * .46
+				for side in [-1., 1.]:
+					hem.beam(inward, edge + outward.cross(Vector3.UP) * side * .23, .035, "fff1b8")
+		last = edge
+		last_top = top
+	var frame := Salt.add(land, canvas, at)
+	frame.set_meta("weave", shape)
+	frame.set_meta("left", left)
+	frame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var rim := MeshInstance3D.new()
+	rim.mesh = hem.finish()
+	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var thread := ShaderMaterial.new()
+	thread.shader = preload("res://ember_hem.gdshader")
+	thread.set_shader_parameter("remaining", left)
+	rim.material_override = thread
+	frame.add_child(rim)
+	land.ember_cloth = frame
+
+
 static func refresh(land, data: Dictionary) -> void:
+	if data.has("ember_cloth") or is_instance_valid(land.ember_cloth):
+		_ember_cloth(land, data.get("ember_cloth", {}))
 	_shift_bells(land, data.get("shift_line", []))
 	var effects: Array = land.get_meta("leat_effects", [])
 	for i in range(effects.size() - 1, -1, -1):
