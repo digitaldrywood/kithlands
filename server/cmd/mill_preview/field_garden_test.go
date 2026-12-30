@@ -88,6 +88,28 @@ func TestFieldGarden(t *testing.T) {
 
 func TestFieldStationNames(t *testing.T) {
 	f := fresh(t)
+	works := &f.secondToll.works
+	local := map[string]string{works.still.Bench: "alchemy", works.bridle.Forge: "forge", works.rescue.Bench: "craft"}
+	for id, kind := range local {
+		s := f.place(id)
+		f.warp(s.point)
+		v := f.frame(true)
+		if s.Name == "" || s.Kind != kind || v.Station != kind || v.StationName != s.Name {
+			t.Fatalf("wrong local station at %s: %s / %s", id, v.Station, v.StationName)
+		}
+		matched := 0
+		for _, r := range v.Recipes {
+			if r.Station == kind {
+				matched++
+				if r.StationName != s.Name {
+					t.Errorf("%s directs the player to %s at %s", r.ID, r.StationName, s.Name)
+				}
+			}
+		}
+		if matched == 0 {
+			t.Errorf("no recipes for %s", id)
+		}
+	}
 	for _, s := range f.world.Sites {
 		name := f.economy.Stations[s.Kind]
 		for _, region := range f.storyDefs {
@@ -99,7 +121,7 @@ func TestFieldStationNames(t *testing.T) {
 				break
 			}
 		}
-		if name != "" && s.Name != name {
+		if name != "" && local[s.ID] == "" && s.Name != name {
 			t.Errorf("station names disagree: %q / %q", s.Name, name)
 		}
 	}
