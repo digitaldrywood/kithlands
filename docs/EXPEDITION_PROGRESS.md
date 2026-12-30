@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Can a caster leave water in the bag · #354
+
+Mira reached the Lightship ending at 5,139.3 simulated seconds with 82 encounters. Rook took 4,538.8 seconds and 81 encounters. Both started with a blank roster and survived. [Six replays](proofs/expedition-casters-9pGzYCr3/caster-runs.csv) started at their earned level 15 departures. The dry control omitted water from the test driver’s meal break. Rook took 593 damage dry versus 493 with two waters and finished a fight below 1% without a down. Mira traded a drink for a meal and avoided a fight in the dry run. Comparing total time alone would miss the different pulls. A solo founder can cast their own Mend or Spark without tripping the party test’s manual companion check.
+
 ## December 29 · Vara’s ring remembers a voice · #346
 
 [Choose a voice at Siv and cut the ring with Linn](proofs/expedition-ring-X5JnoLys/ring.webp). The keeper’s song can heal an ally after a Briar dodge. The order can shorten Vara’s primary cooldown after a Wildfire interrupt. Both earned routes reached the court lesson from a new save. Controlled copies verified one benefit per fight, with no bonus for a miss. The complete fight under manual control remains unobserved. The combined branch passed the quest sheet checks, browser reload, Mac creation and reload.

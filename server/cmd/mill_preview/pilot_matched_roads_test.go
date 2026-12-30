@@ -129,8 +129,8 @@ func soloMintRoad(t *testing.T, source, dir string) *pilgrimage {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if f.TrialReserveID != "" || f.Progress.Size != 1 || f.Lineup[tank] != "alden" {
-		t.Fatal("expected a fresh trial solo Alden")
+	if f.TrialReserveID != "" || f.Progress.Size != 1 || f.Founder == "" || f.Lineup[tank] != f.Founder {
+		t.Fatal("expected a fresh trial solo founder")
 	}
 	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100, budget: &journeyBudget{}, provisioned: true, collectNearby: true}
 	c.measureGearWear()

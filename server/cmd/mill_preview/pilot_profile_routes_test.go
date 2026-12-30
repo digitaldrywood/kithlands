@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strconv"
 	"testing"
 )
@@ -24,7 +25,12 @@ func (r *roadRoles) observe(c *campaign, cmd fieldCommand, v fieldFrame) {
 		return
 	}
 	if (cmd.Action == "spark" || cmd.Action == "mend") && (c.handoffs == nil || c.f.Leader == tank) {
-		c.fail("manual companion spell in profile comparison")
+		owned := c.f.Progress.Size == 1 && slices.ContainsFunc(c.v.Skills, func(skill fieldSkill) bool {
+			return skill.ID == cmd.Action && skill.Owner == c.f.Leader
+		})
+		if !owned {
+			c.fail("manual companion spell in profile comparison")
+		}
 	}
 	if c.f.Shield > 0 {
 		r.shieldTicks++

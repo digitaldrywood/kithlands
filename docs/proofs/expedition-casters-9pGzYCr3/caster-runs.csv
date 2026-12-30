@@ -1,0 +1,7 @@
+hero,class,water_policy,route,mode,simulated_seconds,downs,meals,water,fights,combat_seconds,minimum_hp_pct_truncated,incoming_damage
+mira,spring,with_meals,islands,solo,1299.2,0,3,2,15,283.5,49,1195
+mira,spring,also_low_mana,islands,solo,1296.4,0,3,3,15,274.9,51,1086
+mira,spring,never,islands,solo,1251.1,0,4,0,14,264.4,50,1106
+rook,flame,with_meals,islands,solo,1168.5,0,6,2,14,113.1,37,493
+rook,flame,also_low_mana,islands,solo,1168.5,0,6,2,14,113.1,37,493
+rook,flame,never,islands,solo,1149.3,0,6,0,14,123.8,0,593
