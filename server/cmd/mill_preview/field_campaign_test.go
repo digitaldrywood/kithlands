@@ -531,6 +531,14 @@ func (c *campaign) companionCombat() bool {
 }
 
 func (c *campaign) fight() {
+	if c.roles != nil && c.roles.matched != nil && os.Getenv("KITHLANDS_MISS_BELL") == "1" {
+		for _, id := range []string{wirePuller, hookWatch} {
+			if e := c.f.foe(id); e != nil && e.Chasing && e.Cast != "" {
+				c.tick("")
+				return
+			}
+		}
+	}
 	if c.roadAid != nil && c.roadAid.tryRally(c) {
 		return
 	}

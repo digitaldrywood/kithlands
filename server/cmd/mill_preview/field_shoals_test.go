@@ -111,8 +111,68 @@ func pilotShoalCrew(p *pilgrimage, dir string, side int, leads map[string]int, y
 func pilotShoalRoute(p *pilgrimage, dir string, side int, leads map[string]int, yew, until string) {
 	pilotShoalPassage(p, dir, side, leads, yew, until, false, nil)
 }
+
+func bellCardCapture(c *campaign) func(string) {
+	return func(site string) {
+		if dir := os.Getenv("KITHLANDS_BELL_CARDS"); dir != "" {
+			path := filepath.Join(dir, fmt.Sprintf("%d-%s.json", len(c.v.Party), site))
+			if err := c.f.writeSave(path, os.Link); err != nil {
+				c.t.Fatal(err)
+			}
+		}
+	}
+}
+
+func pilotWatchWell(c *campaign, site, watch string) {
+	c.t.Helper()
+	kills, wipes, start := c.kills, c.wipes, c.f.Elapsed
+	walk := fieldCommand{Go: true, point: c.f.place(site).point}
+	c.input(walk)
+	linked := false
+	for i := 0; i < 860 && c.f.Marks[saltWatch] > 0 && c.wipes == wipes; i++ {
+		if dog, guard := c.f.foe("shoal_barker"), c.f.foe("shoal_decoy"); !linked && dog != nil && guard != nil && dog.Chasing && guard.Chasing {
+			linked = true
+		}
+		if c.v.Combat && !linked && c.f.foe("shoal_decoy") != nil {
+			c.tick("engage:shoal_decoy")
+		} else if c.v.Combat {
+			c.fight()
+		} else if len(c.f.path) == 0 {
+			c.input(walk)
+		} else {
+			c.tick("")
+		}
+	}
+	if !linked || c.kills != kills+2 || c.wipes != wipes || !c.f.wellOpen() {
+		c.fail(fmt.Sprintf("salt watch linked=%v kills=%d wipes=%d mask=%d", linked, c.kills-kills, c.wipes-wipes, c.f.Marks[saltWatch]))
+	}
+	c.visit(site)
+	capture := bellCardCapture(c)
+	capture("well-" + watch + "-before")
+	drink := c.f.secondToll.dive.Supper.Drink
+	water := c.f.count(drink)
+	want := wellWire
+	if watch == "water" {
+		want = wellWater
+		water += c.f.secondToll.shoals.Crossing.Well.Bottles
+	}
+	replyPier(c, site, ":well:"+watch)
+	if c.f.Marks[wellChoice] != want || c.f.count(drink) != water || want == wellWire && c.f.Marks[bellCharge] != 0 {
+		c.fail("salt watch missed well choice " + watch)
+	}
+	capture("well-" + watch + "-after")
+	c.t.Logf("Salt watch: linked pair to %s in %.1fs, %d drinks packed", watch, c.f.Elapsed-start, water)
+}
+
 func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int, yew, until string, packet bool, afterChain func()) {
 	c := p.campaign
+	watch := ""
+	if c.roles != nil && c.roles.matched != nil {
+		watch = os.Getenv("KITHLANDS_MATCHED_WATCH")
+		if watch != "" && watch != "water" && watch != "wire" {
+			c.fail("expected KITHLANDS_MATCHED_WATCH=water or wire")
+		}
+	}
 	d := c.f.secondToll.shoals
 	if len(d.Jobs) == 0 {
 		c.fail("no offer")
@@ -252,8 +312,17 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 				press(1)
 			case packet && i == 6:
 				press(s.Correct)
+			case i == 3 && n == 0 && watch != "":
+				pierChoice(c, s.Site, ":alarm")
+				if c.f.Marks[saltWatch] != 3 {
+					c.fail("salt watch did not deploy")
+				}
 			case i == 3 && n == 1:
-				pilotQuietBoards(c)
+				if watch != "" {
+					pilotWatchWell(c, s.Site, watch)
+				} else {
+					pilotQuietBoards(c)
+				}
 				press(s.Correct)
 			case i == 2 && n == 0 && os.Getenv("KITHLANDS_TOW") != "":
 				pierChoice(c, s.Site, ":tow:offer")
@@ -275,14 +344,7 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 				press(1)
 			case i == 5 && n == 0:
 				start := c.f.Elapsed
-				capture := func(site string) {
-					if dir := os.Getenv("KITHLANDS_BELL_CARDS"); dir != "" {
-						path := filepath.Join(dir, fmt.Sprintf("%d-%s.json", len(c.v.Party), site))
-						if err := c.f.writeSave(path, os.Link); err != nil {
-							c.t.Fatal(err)
-						}
-					}
-				}
+				capture := bellCardCapture(c)
 				if os.Getenv("KITHLANDS_BELL_CARDS") != "" {
 					c.visit(s.Site)
 					capture("signal")

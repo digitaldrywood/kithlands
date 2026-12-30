@@ -56,7 +56,7 @@ func (j *roadJourney) record(c *campaign, r *roadRoles) {
 	j.checkKit(c, c.pressure.id)
 	e := c.pressure
 	b := &j.route
-	if slices.Contains(breachCrew[:], e.id) || slices.Contains(c.f.secondToll.shoals.Echo.Cell.Guards, e.id) || strikerBit(e.id) != 0 || grateBit(e.id) != 0 || e.id == coalHound && c.f.Marks[coalPicker] != 0 {
+	if slices.Contains(breachCrew[:], e.id) || slices.Contains(c.f.secondToll.shoals.Echo.Cell.Guards, e.id) || saltWatchBit(e.id) != 0 || strikerBit(e.id) != 0 || grateBit(e.id) != 0 || e.id == coalHound && c.f.Marks[coalPicker] != 0 {
 		b = &j.optional
 	}
 	switch e.id {

@@ -1,0 +1,5 @@
+driver,decision,sim_s,downs,required_fights,optional_fights,lookout_damage,last_target,last_fight_s,last_damage,last_min_healer_mana
+local,wire,1149.3,0,16,3,130,echoquay_voss,11.20,32,30.1
+local,water,1258.4,1,16,3,283,echoquay_voss,28.20,187,5.1
+integrated,wire,1144.9,0,16,3,130,echoquay_dog,11.50,17,33.0
+integrated,water,1238.8,1,16,3,283,echoquay_voss,16.40,118,14.3
