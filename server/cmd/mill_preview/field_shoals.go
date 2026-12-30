@@ -469,6 +469,9 @@ func (f *fieldSession) shelterGuard(i, n int) *litterRoute {
 }
 
 func (f *fieldSession) shoalRecovery(id string) bool {
+	if (id == loftHound || id == "shoal_sour") && f.done("shoal_shelter") && !f.done("shoal_call") {
+		return true
+	}
 	if f.Marks["accepted:shoal_shelter"] > 0 && !f.done("shoal_shelter") && id == f.secondToll.shoals.Litter.Routes[1-f.shoalIndex(shoalFreight)].Guard {
 		return true
 	}

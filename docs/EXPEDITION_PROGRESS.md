@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Shale Bank patrols and provisions · #346
+
+[Four fresh road returns](proofs/expedition-crossings-smrdt5k1/journeys.csv) reached level 20 without a down. Orchard solo and trio ran on snapshot 2104, before the Shale changes. Lightship solo fell at encounter 84 there and at 87 after splitting the patrols on 2110. The new crossing keeps cleared sentries away until the signal is settled. On 2114 the solo pilot bought twelve rations for 18 gold at the court larder and finished in 82.1 simulated minutes with a low of 28% HP. The trio finished in 76.3 minutes and hit 20%. Other tests used the island bunk. Snapshot 2059 is the earlier comparison. These are scripted journeys. Human pacing through 20 remains unverified.
+
 ## December 29 · Beryl and the relay · #346
 
 The earlier rescue now determines the route through the glassworks. Earned Mint continuations added two fights and 99.6 seconds solo or 54.3 seconds in a group. Quest XP remained fixed. Verified both wire orders, late saves and stale replies. Chrome showed the call, the clamp decision and the release at the east ear.

@@ -33,7 +33,9 @@ func (f *fieldSession) checkBellWalk() error {
 			return fmt.Errorf("bad signal post %s", s.Site)
 		}
 		for _, id := range s.Enemies {
-			if seen[id] || id == "" || len(f.rules.Levels) >= 16 && !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == id && p.Level == 16 && p.dist(site.point) < 6 }) {
+			if seen[id] || id == "" || len(f.rules.Levels) >= 16 && !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
+				return p.ID == id && p.Level == 16 && p.dist(site.point) < 22 && f.mesh.clear(p.point, site.point)
+			}) {
 				return fmt.Errorf("bad signal guard %s", id)
 			}
 			seen[id] = true

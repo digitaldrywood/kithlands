@@ -123,6 +123,20 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 	if !c.f.wild.Reach.inside(c.f.anchor()) {
 		p.route("roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out")
 	}
+	if p.skipBunks && side == 0 && c.f.count("ration") < 5 && c.f.done("salt_wages") {
+		for _, bundle := range c.f.provisionBundles(courtLarder) {
+			if bundle.Item != "ration" || bundle.Count < 10 || c.f.Gold < bundle.Price {
+				continue
+			}
+			gold, stock := c.f.Gold, c.f.count(bundle.Item)
+			pierChoice(c, courtLarder, ":"+bundle.action(gold))
+			if c.f.Gold != gold-bundle.Price || c.f.count(bundle.Item) != stock+bundle.Count {
+				c.fail("short stores for the crossing")
+			}
+			c.t.Logf("Packed %d trail rations for %d gold at the court larder", bundle.Count, bundle.Price)
+			break
+		}
+	}
 	pierChoice(c, shoalFerry, ":leave")
 	for _, i := range []int{10, 17, 18, 19, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9} {
 		j := d.Jobs[i]
@@ -245,6 +259,19 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 				for index := range 3 {
 					s = c.f.shoalStep(i, n)
 					mintGuide(p, q.ID, s.Site, true)
+					if len(c.v.Party) == 1 && index < 2 {
+						direction := 1.
+						if index == 0 {
+							direction = -1
+						}
+						bell := c.f.place(shoalPrefix + "cod").point
+						walkShore(c, []point{bell.add(point{X: direction * 44})})
+						if c.v.Party[0].HP*4 < c.v.Party[0].MaxHP*3 && !p.skipBunks {
+							walkShore(c, []point{bell})
+							p.visit("shoal_shale_cot")
+							walkShore(c, []point{bell})
+						}
+					}
 					c.visit(s.Site)
 					capture(fmt.Sprintf("stop%d", index))
 					if len(c.f.shoalStep(i, n).Choices) == 0 {
