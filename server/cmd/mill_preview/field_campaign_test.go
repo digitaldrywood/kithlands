@@ -497,6 +497,15 @@ func (c *campaign) catchBreath() {
 	if c.provisioned && !c.v.Combat && c.v.Afterlife == nil && len(c.v.Party) == 1 {
 		if c.v.Party[0].HP*5 < c.v.Party[0].MaxHP*3 || c.f.Marks["accepted:"+passKit] > 0 && !c.f.done(passKit) {
 			(&homelandPilot{c: c}).recover()
+			if c.roles != nil && c.roles.matched != nil && os.Getenv("KITHLANDS_MATCHED_AID") == "1" && !c.v.Combat && c.v.Afterlife == nil && c.v.Party[0].HP*2 < c.v.Party[0].MaxHP {
+				claims := c.f.ingredientClaims()
+				for _, item := range c.v.Inventory {
+					if item.Use == "Bandage" && item.UseBlock == "" && item.Quantity > claims.needed(item.ID) {
+						c.packedBreak(c.f.Leader, item.ID)
+						break
+					}
+				}
+			}
 		} else if c.roles != nil && c.roles.matched != nil && c.v.Party[0].Mana <= c.f.rules.RoadRecovery.Reserve && c.f.count("water") > 0 && os.Getenv("KITHLANDS_MATCHED_DRINK") == "1" {
 			c.packedBreak(c.f.Leader, "water")
 		}

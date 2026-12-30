@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · One death at the Drydock · #354
+
+[Ten completed departures](proofs/expedition-delayed-i3DSHPtc/roads.csv) from earned level 15 saves took 4.196 simulated hours combined on the e44c57967 game. All eight party runs finished with delayed reactions and zero downs. Each handoff run changed leaders twice. The required fights left the parties at 44–67% health at their lowest. The two solo rows allow first aid when still below half health after ordinary recovery. Orchard used none. On Lightship the pilot bandaged twice for six seconds each, first from 30 to 85 HP, then from 53 to 113. A separate control without first aid died on fight 15 against shoal_gang and did not complete. That failed control used the test camp fallback, so it does not verify the player graveyard. Repeat TestMatchedMintRoads with KITHLANDS_MATCHED_RELAXED=1 and toggle KITHLANDS_MATCHED_AID=1 for solo. No change to healing, damage or automated spending in the game.
+
 ## December 30 · Outfit the party before the first hunt · #354
 
 [Browser views of the ferry, Gwen and the crane](proofs/expedition-road-party-5PppHBIf/party.webp). The earned Mint trio with delayed reactions finished Lightship in 1,298 simulated seconds on preset orders and 1,353.5 on customized Auto. Mira kept the coat on for 1,272.7 and 1,328.2 seconds respectively. The preset Orchard party finished in 1,663.2 seconds with Rook wearing the cuffs for 1,501.4. No deaths on these three trips. These are changes to existing journeys. They add no new level band or measured human hours. The ordinary cap stays at 15. First-time navigation and fight difficulty remain open.
