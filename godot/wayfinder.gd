@@ -87,6 +87,11 @@ func inspect(a) -> void:
 		elif next and next == site.id and a._on_layer(site):
 			target_id = next
 			bearing = a.world_point(site) - a.center
+	var turn: Dictionary = a.frame.get("guide_turn", {})
+	if not a.expanded and target_id and turn.get("site") == target_id:
+		var leg: Vector2 = a.world_point(turn) - a.center
+		if leg.length_squared() > .0001:
+			bearing = leg.normalized() * maxf(2., leg.length())
 
 
 func highlight(a, at: Vector2, radius := 14.) -> void:

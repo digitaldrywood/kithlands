@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · A second chance at Burner’s Cross · #354
+
+The compass now points to a walkable turn when the direct route is blocked on the Orchard or Shoals. The map keeps the destination. Both brakes were reached by directional input in TestCoalTurn. The [browser run](proofs/expedition-turn-ApMKWaSV/cross.webp) checked the turn, map and both retry options after waiting out the ember. TestCoalEmber, TestCoalBrakeReading, TestCoalPicker, TestMeadowTracking, TestQuietBoardRecovery, TestShaleWell, the headless journal check, make validate-data and make balance-sim passed. Mac and browser startup and reload passed on disposable saves. End-to-end screen play is still in progress.
+
 ## December 30 · Two thieves at Tern · #354
 
 When both thieves engage, the wolf stretches the cutter’s [net](proofs/expedition-turn-ApMKWaSV/tern.webp) across a wider area. On the same earned preset party, attacking the wolf first dropped minimum health to 40%. Interrupting the cutter first kept everyone at full health. Single pulls retain the shorter cast. TestTernWatch and TestTernNetSweep passed, including reload after the wolf fell. The browser showed the warning and escape distance on the resumed fight.

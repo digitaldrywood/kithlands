@@ -186,6 +186,12 @@ func refresh(hud, y: float) -> void:
 		if nearby.is_empty() and site.get("kind") not in preload("res://wayfinder.gd").RESOURCE_KINDS:
 			destination_delta = offset
 		caption = bearing(offset) + "   ·   Show on map"
+		var turn: Dictionary = hud.info.get("guide_turn", {})
+		if destination_delta != Vector2.ZERO and turn.get("site") == destination:
+			var leg := Vector2(turn.x - leader.x, turn.z - leader.z)
+			if leg.length_squared() > .0001:
+				destination_delta = leg.normalized() * maxf(2., leg.length())
+				caption = "Next turn  ·  " + bearing(leg) + "  ·  Map"
 	_place_goal(hud, y)
 
 

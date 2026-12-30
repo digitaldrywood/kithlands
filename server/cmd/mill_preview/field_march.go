@@ -3,6 +3,7 @@ package main
 import (
 	"cmp"
 	"math"
+	"strings"
 )
 
 const formationTether = 6.8
@@ -108,6 +109,77 @@ func (f *fieldSession) groundRoute(destination point) []point {
 		}
 	}
 	return f.travelMesh().route(f.anchor(), destination)
+}
+
+type guideTurn struct {
+	Site string `json:"site"`
+	point
+}
+
+type turnCache struct {
+	from, goal point
+	ride       string
+	turn       *guideTurn
+	site       string
+}
+
+func (f *fieldSession) nextTurn(v *fieldFrame) *guideTurn {
+	if v.Guidance == "" || v.HideObjective || v.Combat || f.departed() || f.Progress.Size == 0 {
+		return nil
+	}
+	at := f.anchor()
+	if !f.inCoal(at) && !f.inShoals(at) {
+		return nil
+	}
+	for i := range v.Quests {
+		q := &v.Quests[i]
+		if q.ID != v.Guidance {
+			continue
+		}
+		if q.Done || q.SearchNearby || q.Beacon != nil || q.TrophySite != nil {
+			return nil
+		}
+		id, ok := strings.CutPrefix(q.Action, "use:")
+		if !ok {
+			id = q.NextSite
+		}
+		if id == "" {
+			return nil
+		}
+		site := f.place(id)
+		if site.Kind != "toll" && site.Kind != "npc" && site.Kind != "rest" || f.near(site) {
+			return nil
+		}
+		if f.inCoal(at) != f.inCoal(site.point) || f.shoalIsland(at) != f.shoalIsland(site.point) {
+			return nil
+		}
+		mesh := f.travelMesh()
+		cache := &f.directions
+		if cache.site == id && cache.goal == site.point && cache.ride == f.rider {
+			if cache.turn != nil && at.dist(cache.turn.point) > .8 && closestOnSegment(cache.from, cache.turn.point, at).dist(at) < .6 && mesh.clear(at, cache.turn.point) {
+				return cache.turn
+			}
+			if cache.turn == nil && cache.from == at {
+				return nil
+			}
+		}
+		*cache = turnCache{site: id, from: at, goal: site.point, ride: f.rider}
+		if mesh.clear(at, site.point) {
+			return nil
+		}
+		for _, bend := range [2]point{{at.X, site.Z}, {site.X, at.Z}} {
+			if at.dist(bend)+site.dist(bend) <= 1.2*at.dist(site.point) && mesh.clear(at, bend) && mesh.clear(bend, site.point) {
+				cache.turn = &guideTurn{Site: id, point: bend}
+				return cache.turn
+			}
+		}
+		route := mesh.route(at, site.point)
+		if len(route) > 1 && route[len(route)-1].dist(site.point) <= interactionReach && mesh.clear(at, route[0]) {
+			cache.turn = &guideTurn{Site: id, point: route[0]}
+		}
+		return cache.turn
+	}
+	return nil
 }
 
 func (f *fieldSession) siteRoute(site fieldSite) []point {

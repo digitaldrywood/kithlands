@@ -2061,6 +2061,7 @@ func (f *fieldSession) frameInto(init bool, out *fieldOutput) fieldFrame {
 	f.orchardHandoff(&frame)
 	f.preferTrackedSpeaker(&frame)
 	f.guideToMill(&frame)
+	frame.GuideTurn = f.nextTurn(&frame)
 	return frame
 }
 

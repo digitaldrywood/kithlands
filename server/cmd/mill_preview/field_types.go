@@ -603,6 +603,7 @@ type fieldFrame struct {
 	Difficulty     difficultyCard   `json:"difficulty"`
 	Focus          *focusReadout    `json:"focus,omitempty"`
 	fieldJournal
+	GuideTurn     *guideTurn         `json:"guide_turn,omitempty"`
 	Guidance      string             `json:"guidance,omitempty"`
 	MillGuide     *journalEntry      `json:"mill_guide,omitempty"`
 	Customization []appearanceOption `json:"customization,omitempty"`
@@ -853,6 +854,7 @@ type fieldSession struct {
 	holdGuide   bool
 	last, saved time.Time
 	path        []point
+	directions  turnCache
 	direction   point
 	pending     string
 	detourHost  string

@@ -184,6 +184,67 @@ func checkCoalClock(t *testing.T, f *fieldSession, task string, seconds int) {
 	}
 }
 
+func TestCoalTurn(t *testing.T) {
+	for _, side := range []int{0, 1} {
+		f := fresh(t)
+		f.openSchool()
+		f.awardXP(f.rules.Levels[14] - f.Progress.XP)
+		f.rest(&f.Progress)
+		for _, id := range []string{"done:" + diveFinal, diveRuling, "done:coal_wind", "done:coal_flue"} {
+			f.questItem(id, 1)
+		}
+		j := f.secondToll.coal.Jobs[2]
+		f.questItem("accepted:"+j.Quest.ID, 1)
+		f.Pinned = j.Quest.ID
+		start := f.place(j.Steps[0].Site)
+		f.warpInFormation(start.point)
+		use(t, f, start.ID)
+		f.reply(fmt.Sprintf("reply:toll:%s:0:%d", start.ID, side))
+		site := f.place(f.coalStep(2, 1).Site)
+		if root := os.Getenv("KITHLANDS_TURN_SAVES"); root != "" {
+			if err := f.writeSave(filepath.Join(root, fmt.Sprintf("ditch-%d.json", side)), os.Link); err != nil {
+				t.Fatal(err)
+			}
+		}
+		v := f.frame(true)
+		t.Logf("from %v to %v guidance %s turn %v path %v", f.anchor(), site.point, v.Guidance, v.GuideTurn, f.mesh.route(f.anchor(), site.point))
+		if v.GuideTurn == nil || v.GuideTurn.Site != site.ID || len(f.path) > 0 {
+			t.Fatal("missing turn or automatic movement")
+		}
+		v.HideObjective = true
+		if f.nextTurn(&v) != nil {
+			t.Fatal("hidden route")
+		}
+		if v.GuideTurn.X != start.X || v.GuideTurn.Z != site.Z {
+			t.Fatal("expected a turn onto the firebreak")
+		}
+		for i := 0; i < 130 && !f.near(site); i++ {
+			goal := site.point
+			if turn := f.frame(false).GuideTurn; turn != nil {
+				goal = turn.point
+			}
+			at := f.anchor()
+			if !f.mesh.clear(at, goal) || at.dist(goal) < .01 {
+				t.Fatal("blocked turn", goal)
+			}
+			f.direction = at.toward(goal, 1).sub(at)
+			f.walkLeader(.1)
+			if at == f.anchor() {
+				t.Fatal("stalled at", at)
+			}
+		}
+		if root := os.Getenv("KITHLANDS_TURN_SAVES"); root != "" {
+			f.direction = point{}
+			if err := f.writeSave(filepath.Join(root, fmt.Sprintf("brake-%d.json", side)), os.Link); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if !f.near(site) || f.frame(false).GuideTurn != nil || len(f.path) != 0 {
+			t.Fatal("failed to walk to brake", f.anchor())
+		}
+	}
+}
+
 func TestCoalEmber(t *testing.T) {
 	f := fresh(t)
 	f.openSchool()
@@ -204,6 +265,8 @@ func TestCoalEmber(t *testing.T) {
 		use(t, f, site)
 		f.reply("reply:toll:" + site + ":" + key)
 	}
+	f.Pinned = j.Quest.ID
+	opening := f.coalStep(2, 0)
 	act(j.Steps[0].Site, "0:0")
 	if f.Progress.Message != d.Carry {
 		t.Fatal("missing road guidance", f.Progress.Message)
@@ -217,6 +280,21 @@ func TestCoalEmber(t *testing.T) {
 	if f.progress(j.Quest) != 1 || f.Marks[coalFirst] != 0 || f.coalStep(2, 1).Site != j.Steps[0].Site {
 		t.Fatal("cold ember credited")
 	}
+	if root := os.Getenv("KITHLANDS_TURN_SAVES"); root != "" {
+		if err := f.writeSave(filepath.Join(root, "retry.json"), os.Link); err != nil {
+			t.Fatal(err)
+		}
+	}
+	retry := f.coalStep(2, 1)
+	if retry.Line != d.Picker.Lead || retry.Task != d.Starter || retry.Choices[0] != d.Picker.West || retry.Choices[1] != opening.Choices[1] || f.Pinned != j.Quest.ID {
+		t.Fatalf("lost rescue after expiry and reload: %+v, pin %q", retry, f.Pinned)
+	}
+	act(j.Steps[0].Site, "1:0")
+	f = reloadOrders(t, f)
+	if west := f.coalStep(2, 1); west.Site != j.Steps[1].Site || len(west.Choices) != 2 || west.Choices[1] != d.Picker.Accept || f.Pinned != j.Quest.ID {
+		t.Fatalf("lost west choice on retry: %+v, pin %q", west, f.Pinned)
+	}
+	f.Elapsed += float64(d.Seconds)
 	act(j.Steps[0].Site, "1:1")
 	if f.Progress.Message != d.Carry {
 		t.Fatal("missing retry guidance", f.Progress.Message)

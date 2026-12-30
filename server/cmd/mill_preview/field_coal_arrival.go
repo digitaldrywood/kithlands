@@ -362,7 +362,7 @@ func (f *fieldSession) coalStep(i, n int) riverStep {
 			}
 		} else if n == 1 {
 			if f.coalRemaining() == 0 {
-				s = j.Steps[0]
+				s = f.coalStep(i, 0)
 				s.Task = d.Starter
 			} else {
 				if f.Marks[coalSide] == 2 {

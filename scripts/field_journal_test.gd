@@ -903,6 +903,14 @@ func _check_rescue_actions() -> void:
 	hud.ordered.connect(func(id): events.append(id))
 	route.refresh(hud, 10)
 	assert(route.order == "map:inn" and route.caption.ends_with("Show on map"))
+	hud.info.guide_turn = {"site": "inn", "x": 1, "z": 9}
+	route.refresh(hud, 10)
+	assert(route.order == "map:inn" and route.destination_delta == Vector2(0, 7))
+	assert(route.caption.begins_with("Next turn") and route.caption.contains("7 m"))
+	hud.info.guide_turn.site = "other"
+	route.refresh(hud, 10)
+	assert(route.destination_delta == Vector2(-3, 4))
+	hud.info.erase("guide_turn")
 	hud.info.nearby = [{"id": "inn", "label": "Forge bridge links"}]
 	route.refresh(hud, 10)
 	assert(route.order == "use:inn" and route.caption == "Forge links  ›")
