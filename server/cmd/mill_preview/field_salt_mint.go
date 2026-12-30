@@ -29,6 +29,7 @@ const (
 
 type saltMint struct {
 	Board mintBoard
+	Bee   beeFreight
 	Brake mintBrake
 	Jam   struct{ Crew, Shear, Caught, Fork, West, East string }
 	News  struct {
@@ -122,6 +123,9 @@ func (f *fieldSession) checkSaltMint() error {
 	g := d.TemperGuide
 	if slices.Contains([]string{g.Name, g.Lead, g.Task, g.Reward, g.Refit, g.Stamp, g.Mark}, "") {
 		return fmt.Errorf("missing directions to receiver")
+	}
+	if err := f.checkBeeFreight(); err != nil {
+		return err
 	}
 	if err := f.checkMintOrder(); err != nil {
 		return err

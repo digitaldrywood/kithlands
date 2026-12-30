@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · The Bee’s next tide · #354, #355
+
+Both level 20 endings feed into [one shipment](proofs/expedition-bee-gdugt1EF/freight.webp). Nessa asks for the cargo left behind, the player balances the boat and the destination determines the returning supplier. One uncommitted iron lets both communities board. All three branches passed from an earned trio save with a reload during loading and another before purchase. TestBeeFreight covered recovery and the earlier dock story. TestMillNews, TestQuayReturn, TestSecondToll, data validation and the balance simulation passed. Chromium showed [two pike becoming three](proofs/expedition-bee-gdugt1EF/shop.webp) as gold fell from 1,346 to 1,338. A complete scripted shipment took about 22 seconds. No additional human time has been measured.
+
 ## December 30 · Run the second route with every founder · #354
 
 TestFreshFounderMatrix now honors KITHLANDS_FRESH_TWENTY=orchard and verifies the chosen ending, founder, class and level after reloading. Lightship remains the default. The first six Orchard solo journeys finished with zero downs. The full matrix is still running. The crossing and assay pilots can eat their existing provisions. Both previously lost their solo hero and now pass. The assay pilot also chooses the exit by action when there is another passenger to talk to. With Auto and Spread in both controls, Captain Haul wiped the idle crew at 25.3 seconds. Eight counters helped the active crew win at 59.9 seconds with no downs. These are test changes only.

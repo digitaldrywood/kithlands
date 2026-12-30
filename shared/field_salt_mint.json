@@ -92,6 +92,36 @@
    "trap":{"counterOnBrace":true,"counterThreats":2,"braceBelow":56,"bracePercent":40,"opener":{"name":"Iron rake","warning":"Dodge! He swings back on a hit or against a group.","windup":2.2,"radius":3.1,"impact":8,"recovery":1.75},"followUp":{"name":"Raking return","warning":"Interrupt the return or dodge its teeth.","windup":2.8,"radius":3.3,"impact":8,"woundOnHit":true}}},
   {"id":"mint_warden","name":"Vell the Coiner","kind":"goblin","level":15,"x":0,"z":950,"to_x":1,"to_z":950,"livery":"ffc655","bonusHP":2050}
  ],
+ "bee":{
+  "name":"The Bee’s next tide",
+  "terms":"One berth left. Brace the deck to fit both. They’ll sell you food here.",
+  "islands":[
+   {"cargo":"Stretcher poles","shortFill":true,"ask":"The sick need poles for the flats. Light load, so fill the keg.","result":"They lashed the poles in pairs. Two people can carry a patient all the way from the tide line now."},
+   {"cargo":"Meal sacks","ask":"My brother took the place of six sacks of meal. He’d like to put them back.","result":"My brother took the first sack up the hill himself. He sat on it twice, but he got there."}
+  ],
+  "orchard":[
+   {"cargo":"Cage shingles","shortFill":true,"ask":"Pell needs the last shingles. Top up the keg for ballast.","result":"Pell sent back my pail. Says he’s done catching drips."},
+   {"cargo":"Oiled cloth","ask":"The pickers need dry cloth to patch their shelter.","result":"One of the pickers cut a scrap off the roll for my hat. First dry crossing I’ve had in a month."}
+  ],
+  "runs":[
+   {"order":"Islanders · Pike 8g · HP + mana","benefit":"Islanders · Sage-wrapped pike for 8g","weights":[4,2,3],"port":1,"limit":2},
+   {"order":"Orchard · Chowder 11g · HP + mana","benefit":"Orchard · Orchard chowder for 11g","weights":[2,3,4],"port":1,"limit":2},
+   {"order":"Both · Spend 1 iron at launch","benefit":"Pike 8g and chowder 11g · Spend 1 iron at launch","weights":[4,5,3],"port":2,"limit":3}
+  ],
+  "stock":[{"item":"pike_parcels","price":8},{"item":"orchard_chowder","price":11}],
+  "iron":"iron","need":"For both, bring one unpromised iron ore.",
+  "load":"Load the dry dock crates 26 m south of Nessa.",
+  "return":"Return to Nessa · News from the quay · The Bee’s next tide.",
+  "balance":"Port %d · Starboard %d",
+  "rules":"Choose what goes aboard next. I’ll stow it on the lighter side. Keep the difference at %d or less and finish even.",
+  "ballast":"Water keg","ropes":"Hawser",
+  "unsafe":"She listed. We’ve set everything back on the dock. Try a different order.",
+  "restart":"Unload and retry",
+  "change":"Unload and change destinations",
+  "ready":"We’re sitting level. Once I cast off, the agreement stands.",
+  "send":"Cast off","brace":"Fit brace and sail · Spend 1 iron",
+  "buy":"%s · %dg · In bags %d","purse":"Purse · %dg","poor":"You’re short on gold.","receipt":"Packed %s."
+ },
  "news":{
   "orchard":"The pickers sleep under a broken roof. The kiln needs that same load of slate to run its cage in the rain.",
   "islands":"Even the free boats can’t sail in fog with the lightship dark. The islanders need meal and a way to get their sick ashore.",

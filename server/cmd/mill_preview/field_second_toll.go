@@ -201,6 +201,9 @@ func (f *fieldSession) tollCurrent() (*shiftQuest, int) {
 }
 
 func (f *fieldSession) canPinToll(id string) bool {
+	if id == beeTide {
+		return f.beeActive()
+	}
 	q, _ := f.tollCurrent()
 	return q != nil && q.ID == id && (f.activeLevel() >= q.Level || f.Marks["accepted:"+id] > 0)
 }
@@ -332,6 +335,9 @@ func (f *fieldSession) tollOption(site fieldSite) (option, bool) {
 		var card councilCard
 		return option{ID: site.ID, Label: site.Name}, f.fillPierCard(site, &card) != nil
 	}
+	if site.ID == beeDock && f.beeActive() && !f.beeReady() && !f.beeSharedDock() {
+		return option{ID: site.ID, Label: f.secondToll.mint.Bee.Load}, true
+	}
 	if site.Prop == "npc" {
 		return option{ID: site.ID, Label: "Talk to " + site.Name}, true
 	}
@@ -347,6 +353,7 @@ func (f *fieldSession) visitToll(site fieldSite) {
 		return
 	}
 	f.secondToll.mint.News.open = false
+	f.secondToll.mint.Bee.open = false
 	f.secondToll.mint.Board.page = ""
 	f.secondToll.coal.ShiftLine.open = false
 	if d := f.secondToll.coal.Night; d != nil {
@@ -403,6 +410,7 @@ func (f *fieldSession) tollFrame(frame *fieldFrame) {
 	if frame.QuestHosts == nil {
 		frame.QuestHosts = map[string]string{}
 	}
+	f.beeTideJournal(frame)
 	for i := range f.secondToll.Quests {
 		q := &f.secondToll.Quests[i]
 		done := f.done(q.ID)
@@ -455,6 +463,9 @@ func (f *fieldSession) tollFrame(frame *fieldFrame) {
 
 func (f *fieldSession) tollCard() *councilCard {
 	c := f.tollBusiness()
+	if c != nil && f.detourHost == beeDock && f.beeActive() && !f.beeReady() {
+		return f.beeDockCard(c)
+	}
 	if c == nil || f.detourHost != "toll_crew" || len(f.rules.Levels) < 19 {
 		return c
 	}
@@ -473,7 +484,11 @@ func (f *fieldSession) tollCard() *councilCard {
 		c.Replies = append(c.Replies, answer{ID: "toll:toll_crew:news", Label: d.Title})
 		return c
 	}
-	return &councilCard{Name: c.Name, HeroID: c.HeroID, Quest: d.Ask, Clue: strings.Join(lines, "\n\n"), Replies: []answer{{ID: "toll:toll_crew:back", Label: d.Back}}}
+	card := &councilCard{Name: c.Name, HeroID: c.HeroID, Quest: d.Ask, Clue: strings.Join(lines, "\n\n"), Replies: []answer{{ID: "toll:toll_crew:back", Label: d.Back}}}
+	if f.beeAvailable() {
+		return f.beeNewsCard(card)
+	}
+	return card
 }
 
 func ferryChoice(k int) int {
@@ -630,7 +645,12 @@ func (f *fieldSession) tollReply(c *councilCard, action string) {
 		return
 	}
 	verb := strings.TrimPrefix(action, "reply:toll:"+host+":")
+	if strings.HasPrefix(verb, "bee:") {
+		f.beeReply(verb)
+		return
+	}
 	if host == "toll_crew" && (verb == "news" || verb == "back") {
+		f.secondToll.mint.Bee.open = false
 		f.secondToll.mint.News.open = verb == "news"
 		return
 	}
