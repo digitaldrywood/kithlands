@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · The return from Orren · #354
+
+An uninterrupted solo pilot detoured to help Orren and returned to the Basin by the Wood ferry. The pilot still expected Kelda’s Shelf directions there. Reproduced on its level 26 save and corrected the pilot to verify the boat operator’s actual offer before taking the connecting ferry to Kelda. TestEarnedBasinKitchen passed the solo and party saves through the level 27 tow. The fresh rerun is still in progress. This change affects only the internal test.
+
 ## December 30 · Both level 20 endings · #354, #355
 
 [All 76 solo journeys](proofs/expedition-matrix-8nT7OjVf/founders.csv) on 9cbae1bc6 reached the chosen ending and reloaded the same founder and class at 20. Matched all nine origins, all twelve classes and every legal pairing across the roads. The combined 107.37 simulated hours span 76 different characters. [Ten later party and solo runs](proofs/expedition-matrix-8nT7OjVf/mint.csv) from the Mint took another 3.95 simulated hours across 200 fights. No new human time verified. The current local build includes cd1ab054e and the trial launcher changes in 1967e1e9b. Checked the installed ad hoc signature, desktop arrival and reload, browser reload and the live arrival.bin, index.js and index.pck on ports 19728 through 19732. These checks do not requalify every class on the newest build. Public cap remains 15.

@@ -229,12 +229,21 @@ func pilotBasinKitchenRun(p *pilgrimage, dir string, side int, save func(string)
 	}
 	if f.level() < d.Jobs[basinTow].Quest.Level {
 		c.visit(basinBack)
-		if c.v.Council == nil || !strings.Contains(c.v.Council.Clue, f.secondToll.shelf.Jobs[mereRace].Quest.Name) {
-			c.fail("missing Kelda lead")
+		shore := f.shoalIndex(basinFrom)
+		offer := f.basinShoreOffer(basinTow, shore)
+		if offer.ID == "" {
+			offer = f.basinShoreOffer(basinTow, 1-shore)
+		}
+		if offer.ID == "" || c.v.Council == nil || !strings.Contains(c.v.Council.Clue, offer.Name) {
+			c.fail("missing tow lead for " + offer.ID)
 		}
 		save("lead")
 		replyPier(c, basinBack, ":return")
 		save("shore")
+		if f.inWood(f.anchor()) {
+			pierChoice(c, woodHome, ":cross")
+			pierChoice(c, shelfSail, ":cross")
+		}
 		pilotTowApproach(p, dir, side, save)
 	}
 	if c.f != f || !f.inBasin(f.anchor()) || f.level() != 27 || c.wipes != wipes || f.done("basin_jaw") || f.done(kiteQuest) || f.foe(brassRoarer) != nil {
