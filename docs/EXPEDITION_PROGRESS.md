@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Thirteen starting trade routes · #355
+
+[Blacksmithing](proofs/expedition-ore-guide-w0HB9oIs/ore-guide.webp) and [Cooking](proofs/expedition-first-cook-YcvJILxr/first-cook.webp) opened the intended recipes in the 1280×720 browser. The Mining instructions now fit above the action. Fresh first work tested two paths from camp. Alden could either mine and forge or gather fallen timber and cook caught trout, keeping all 10 gold. Thirteen top-level tests passed including first work, workshops across nine origins, the original pupil routes, recipes, pump orders and road validation. Data checks, balance simulation, browser reload and Mac reload passed.
+
 ## December 29 · Homecoming choices, warrants and the storm vane · #346, #354, #355
 
 [Last across](proofs/expedition-last-across-7XkpC76S/last-across.webp) passed 38 staged class checks, 18 earlier apprentice saves and three trained approaches. Browser checks caught a missing event that kept the council hidden. The corrected interaction showed the bank, trained bridge and handoff choices. At [the warrant box](proofs/expedition-warrants-ArP8rhah/warrants.webp), retreat and graveyard release both led back to a single payout on the quieter route. The [storm vane](proofs/expedition-storm-vane-wjmbTKgV/storm-vane.webp) passed the earned Logging trip and both service outcomes on the preceding snapshot. Eighteen targeted tests passed together including the final recovery and apprentice changes, plus Mac and browser reloads. No manual playtime claimed.

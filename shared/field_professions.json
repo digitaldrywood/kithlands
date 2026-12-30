@@ -25,6 +25,36 @@
       "Logging": []
     }
   },
+  "firstWork":{
+    "trades":{
+      "Blacksmithing":{"recipe":"oreblade","alternate":"field_wedge"},
+      "Weaving":{"recipe":"coat"},
+      "Alchemy":{"recipe":"brew"},
+      "Tailoring":{"recipe":"guild_riverwrap","part":"guild_flaxlinen"},
+      "Leatherworking":{"recipe":"guild_pineguard","part":"guild_riverhide"},
+      "Enchanting":{"recipe":"guild_shard","part":"guild_ironink"},
+      "Logging":{"recipe":"sawstrip","focus":"deadfall","alternate":"smoke_trout"},
+      "Mining":{"recipe":"field_wedge","focus":"iron"},
+      "Herbalism":{"recipe":"broth","focus":"mint"},
+      "Fishing":{"recipe":"fish","focus":"trout"},
+      "Farming":{"recipe":"ration","focus":"apple"},
+      "Cooking":{"recipe":"ration"},
+      "First Aid":{"recipe":"bandage"}
+    },
+    "sources":{
+      "iron":[{"site":"mill_iron","where":"Mill road W"},{"site":"ridge_iron","where":"S of Emberforge"},{"site":"iron","where":"NE quarry"}],
+      "deadfall":[{"site":"redcap","where":"Coppercap E"},{"site":"moss","where":"SW nettles"},{"site":"apple","where":"W of Hearthvale"}],
+      "mint":[{"site":"mint","where":"Camp riverbank"}],
+      "trout":[{"site":"crossing","where":"N of camp"}],
+      "brook":[{"site":"millrace","where":"S of camp"}],
+      "apple":[{"site":"apple","where":"W of Hearthvale"}],
+      "sage":[{"site":"well","where":"N of Bram"}],
+      "moss":[{"site":"moss","where":"SW nettles"}],
+      "reed":[{"site":"marsh","where":"SE marsh"}],
+      "amber":[{"site":"barrow","where":"SW barrow"}],
+      "flax":[{"site":"plot","where":"at camp"}]
+    }
+  },
   "artificer":"Enchanting",
   "woodlot":{"trade":"Logging","yield":"deadfall"},
   "licenses": [

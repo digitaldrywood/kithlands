@@ -113,6 +113,7 @@ type fieldRecipe struct {
 	Output        string         `json:"output"`
 }
 type profession struct {
+	First *workStep `json:"first,omitempty"`
 	secondaryCard
 	Suggested string `json:"suggested,omitempty"`
 	enrollment
@@ -240,6 +241,7 @@ type starterRewards struct {
 }
 
 type economyRules struct {
+	firstWork            firstWorkGuide
 	valeSources          map[string][]fieldSite
 	treasureLevels       map[string]int
 	Mounts               map[string]mountOffer
@@ -490,6 +492,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 		return err
 	}
 	if err := f.checkKilnOrder(); err != nil {
+		return err
+	}
+	if err := f.indexFirstWork(); err != nil {
 		return err
 	}
 	return f.recipeGuide()
@@ -883,6 +888,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	}
 	v.Services = f.serviceRoutes()
 	v.MerchantPrices = f.merchantPrices(v.Services)
+	f.guideFirstWork(v)
 	f.prioritizeHunts(v)
 	if station.Kind == "craft" {
 		if r, ok := f.leatherPatch(station); ok {

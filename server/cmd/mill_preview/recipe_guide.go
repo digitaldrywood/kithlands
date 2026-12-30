@@ -419,10 +419,12 @@ func (f *fieldSession) planRecipe(r fieldRecipe, sky skyReport) *recipePlan {
 	var local, sample, crop, harvest, bite string
 	d := f.heritageStory()
 	_, secondary := f.school.Secondary[r.Profession]
-	inVale := secondary && d.ID == "" && slices.ContainsFunc(f.vale, func(area fieldRect) bool { return area.inside(f.anchor()) })
+	inVale := d.ID == "" && slices.ContainsFunc(f.vale, func(area fieldRect) bool { return area.inside(f.anchor()) })
+	_, starter := f.economy.firstWork.recipes[r.ID]
+	first := starter && inVale && f.Studies != nil && f.hasProfession(r.Profession)
 	for _, id := range slices.Sorted(maps.Keys(r.Needs)) {
 		have := f.count(id)
-		if inVale {
+		if inVale && secondary {
 			gather, fish := f.recipeHarvest(id, have < r.Needs[id])
 			if fish != "" {
 				bite = fish
@@ -446,6 +448,11 @@ func (f *fieldSession) planRecipe(r fieldRecipe, sky skyReport) *recipePlan {
 				line = fmt.Sprintf("%s %d/%d · %s", f.material(id).Name, have, r.Needs[id], progress)
 				if sample == "" {
 					sample = next
+				}
+			}
+			if first {
+				if where := f.firstHarvest(id); where != "" {
+					line = fmt.Sprintf("%s %d/%d · %s", f.material(id).Name, have, r.Needs[id], where)
 				}
 			}
 			p.Lines = append(p.Lines, line)

@@ -41,6 +41,12 @@ At camp, press N and choose a hero portrait. Each hero has three talent trees. H
 
 ## Try the latest changes
 
+**At Mill bridge**, ask Elin about [Last across](proofs/expedition-last-across-7XkpC76S/last-across.webp) after rescuing your apprentice. If a bat interrupts, finish the fight and press F again. The guide line works without a class lesson.
+
+**At Kingfisher camp**, press K and choose Trades. Select your skill and open the suggested recipe. You can pin a recipe while your story remains tracked. For an early weapon, [mine and forge your own](proofs/expedition-ore-guide-w0HB9oIs/ore-guide.webp) or repair the Sootscar pump at level 7 and follow [The pump smith](proofs/expedition-smith-b2ThQNAm/smith.webp).
+
+**At the warrant box in the Islands trial**, publish the evidence for a fight with Nerik or test it quietly. You can [seal the names again](proofs/expedition-warrants-ArP8rhah/warrants.webp) after retreating. If you brought Tess’s pendant, speak to Aster about the [storm vane](proofs/expedition-storm-vane-wjmbTKgV/storm-vane.webp) at level 19.
+
 **At home**, press 2 on the opening offer. Fit a tool before the first battle, then look for an apprentice in trouble when you turn in the story. [Follow the gold flags](proofs/expedition-pupil-i49itrA2/pupil.webp) and watch for the same tool’s effect at Tern.
 
 **In the Mint**, watch the pay seizer’s return swing. Your [class counter and shortcut](proofs/expedition-counter-fkUTunbl/counter.webp) appear under his health bar. The first visible attack can be on key 3. On a touchscreen, tap the matching icon.

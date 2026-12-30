@@ -20,6 +20,8 @@ Rescue your apprentice before leaving home. In Kingfisher Vale, ask Elin about L
 
 ## Put your first crafts to use
 
+Press K, select Trades and choose a learned skill. Open recipe shows what you need and where to work. A [smith](docs/proofs/expedition-ore-guide-w0HB9oIs/ore-guide.webp) can mine iron and forge a weapon. A [cook](docs/proofs/expedition-first-cook-YcvJILxr/first-cook.webp) can make a ration. If you chose Logging and can’t afford iron, gather fallen timber and catch a trout for a hot meal.
+
 At full health, you can still [practice Cooking and First Aid](docs/proofs/expedition-practice-u0z4kzS6/practice.webp). Make the supply first. Return to Elin to feed Pip or Tess to dress her son’s arm. You can change your answer without spending anything. The last button shows what you will use.
 
 ## Before you leave home

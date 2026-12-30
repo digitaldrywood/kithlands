@@ -396,7 +396,7 @@ func _samples(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		_tracking(bag, trades, lines)
 		if before == lines.size() and e.get("common"):
 			lines.append("Gather once to unlock map tracking.")
-		lines.append("Find a resource by sight. Right-click or tap it, then stand still to gather.")
+		lines.append("Right-click or tap a resource, then stand still.")
 		lines.append("\n".join(samples))
 
 
@@ -426,10 +426,27 @@ static func _career_actions(bag, e: Dictionary) -> void:
 		bag._alternate(prefix + "broker", "Train Broker")
 
 
+static func _first_work(bag, e: Dictionary, lines: PackedStringArray, offer: bool) -> void:
+	var step: Dictionary = e.get("first", {})
+	if step.is_empty():
+		return
+	var target: String = step.get("recipe", "")
+	var caption := "Open recipe"
+	if step.get("trade"):
+		target = "trade/" + step.trade
+		caption = "Show " + str(step.trade)
+	if not target.is_empty():
+		lines.append("[color=#8dd9ec][url=%s][u]%s[/u][/url][/color]" % [target, step.label])
+		if offer and bag.action_id.is_empty():
+			bag._action("notebook/" + target, caption)
+	lines.append("[color=#9edebe]%s[/color]" % step.hint)
+
+
 func _training(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	var skill := int(e.get("skill", 0))
 	var cost := int(e.get("cost", 0))
 	bag.lore.add_theme_font_size_override("normal_font_size", 16)
+	_first_work(bag, e, lines, not e.get("train") and not e.get("choice"))
 	if e.get("lesson"):
 		lines.append("[color=#f3ce87]%s[/color]" % e.lesson)
 	if e.get("choice") and e.get("train"):
@@ -507,12 +524,13 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		if harvest:
 			lines.append("[color=#9edebe]Ready here   ·   %s[/color]" % harvest.label)
 			lines.append("Stand still until gathering finishes.")
-		elif e.get("reason"):
+		elif e.get("reason") and (not e.get("first") or not direct):
 			lines.append(e.reason)
+		_first_work(bag, e, lines, not harvest and not e.get("choice"))
 		if e.get("editable") and not harvest:
 			if direct:
-				if e.get("choice"):
-					lines.append("[url=release/%s]Release %s[/url]" % [e.name, e.name])
+				if e.get("choice") or not bag.action_id.is_empty():
+					lines.append("[url=release/%s]Review release of %s[/url]" % [e.name, e.name])
 				else:
 					bag._action("review_release", "Review release")
 			else:
@@ -521,7 +539,7 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 			for trade in bag._array("professions"):
 				if e.name in trade.get("supports", []):
 					lines.append("Included with [color=#8dd9ec][url=trade/%s]%s[/url][/color]" % [trade.name, trade.name])
-		if e.get("suggested"):
+		if e.get("suggested") and not e.get("first"):
 			for recipe in bag._array("recipes"):
 				if recipe.id == e.suggested:
 					lines.append("[color=#8dd9ec][url=%s]For your party   ·   %s[/url][/color]" % [recipe.id, recipe.name])
