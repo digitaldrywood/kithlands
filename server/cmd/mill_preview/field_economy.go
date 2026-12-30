@@ -14,11 +14,12 @@ import (
 )
 
 type fieldItem struct {
-	Share       *supplyTargets `json:"share,omitempty"`
-	WatchWard   int            `json:"watch_ward,omitempty"`
-	Dispel      string         `json:"dispel,omitempty"`
-	RestoreMana int            `json:"restore_mana,omitempty"`
-	UseBlock    string         `json:"use_block,omitempty"`
+	ManualSupply bool           `json:"manual_supply,omitempty"`
+	Share        *supplyTargets `json:"share,omitempty"`
+	WatchWard    int            `json:"watch_ward,omitempty"`
+	Dispel       string         `json:"dispel,omitempty"`
+	RestoreMana  int            `json:"restore_mana,omitempty"`
+	UseBlock     string         `json:"use_block,omitempty"`
 	itemAttributes
 	Use         string    `json:"use,omitempty"`
 	Source      string    `json:"source,omitempty"`
@@ -563,6 +564,10 @@ func (f *fieldSession) facilities() (fieldSite, string) {
 	return station, vendor
 }
 func (f *fieldSession) economyFrame(v *fieldFrame) {
+	f.economyWithStock(v, nil)
+}
+
+func (f *fieldSession) economyWithStock(v *fieldFrame, scan *siteScan) {
 	v.GearSlots = f.economy.GearSlots
 	v.Benefits = f.boonCards()
 	v.Blessings = f.blessingActions()
@@ -608,10 +613,22 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		}
 	}
 	var claims ingredientClaims
+	stock := func() ingredientClaims {
+		if claims == nil {
+			if scan == nil {
+				claims = f.ingredientClaims()
+			} else if scan.claims != nil {
+				claims = scan.claims
+			} else {
+				claims = f.claimsForBook(scan.regional)
+			}
+		}
+		return claims
+	}
 	var shipment *ferryShipment
 	if v.Vendor {
 		shipment = f.ferryDelivery(vendor)
-		claims = f.ingredientClaims()
+		stock()
 	}
 	upperRoad := f.onUpperRoad()
 	for i := range f.economy.Materials {
@@ -678,6 +695,13 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 				}
 			}
 			entry := m
+			if f.shareableSupply(m) {
+				entry.ManualSupply = f.rules.Supplies[m.ID].Buff != ""
+				if need := stock().needed(m.ID); need > 0 {
+					entry.ManualSupply = entry.ManualSupply || count <= need
+					entry.Description = fmt.Sprintf("Quests need %d · %d spare. %s", need, max(0, count-need), entry.Description)
+				}
+			}
 			entry.Share = f.supplyTargets(m)
 			if entry.Share != nil && entry.UseBlock == "" && m.Use != "Drink" {
 				rule := f.rules.Supplies[m.ID]

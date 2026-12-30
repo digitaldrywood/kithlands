@@ -481,6 +481,14 @@ func _check_recovery_focus() -> void:
 	await process_frame
 	check(bag.selection == "bag/eat", "Prefer food over water for a wounded leader")
 	check(bag.Journal.supply_label(bag.state) == "Eat", "Bags label • Prefer food over water for a wounded leader")
+	stock[3].manual_supply = true
+	check(bag.Journal.supply_label(bag.state) == "Bandage", "Save a special meal when a bandage is ready")
+	check(bag.Journal.supply_key(bag) == "bag/eat", "Manual supply browsing includes special meals")
+	stock[2].manual_supply = true
+	stock[1].manual_supply = true
+	check(bag.Journal.supply_label(bag.state).is_empty(), "Never recommend quest stock to the party")
+	for item in stock:
+		item.erase("manual_supply")
 	bag._filter(2, "bag/drink")
 	bag.close_all()
 	bag.show_page("bag")

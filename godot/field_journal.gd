@@ -724,6 +724,8 @@ static func supply_choice(data: Dictionary, inventory: Array, urgent_only: bool)
 	var available := {}
 	var shared := {}
 	for item in inventory:
+		if urgent_only and item.get("manual_supply", false):
+			continue
 		var use: String = item.get("use", "")
 		if use not in ["Eat", "Drink", "Bandage"] or (data.get("combat") and use != "Bandage"):
 			continue

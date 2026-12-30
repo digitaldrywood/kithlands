@@ -1899,7 +1899,8 @@ func (f *fieldSession) frameInto(init bool, out *fieldOutput) fieldFrame {
 	if f.Marks[canvasWatch] != 0 {
 		f.tidePilotHint(&frame)
 	}
-	f.siteScan = f.beginSiteScan(book)
+	scan := f.beginSiteScan(book)
+	f.siteScan = scan
 	for _, site := range f.world.Sites {
 		if site.Tone > 0 && f.Marks["visit:"+site.ID] > 0 {
 			frame.RungBells = append(frame.RungBells, site.ID)
@@ -2024,7 +2025,7 @@ func (f *fieldSession) frameInto(init bool, out *fieldOutput) fieldFrame {
 		}
 	}
 	frame.Sky = f.skyReport()
-	f.economyFrame(&frame)
+	f.economyWithStock(&frame, scan)
 	f.partyEffects(&frame)
 	f.gardenFrame(&frame)
 	f.rosterFrame(&frame)

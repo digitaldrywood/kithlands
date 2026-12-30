@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Save the festival meal · #354
+
+At 23 of 125 HP with no rations, [Bags offers a flax bandage](proofs/expedition-meal-Rkoapx94/choice.webp) instead of the festival meal. At 32 of 131 HP with two rations, Bags still offers a ration. The server counts ingredients needed by active quests and shows how many are spare. Manual selection remains available. TestRoadSupplyChoice, TestMatchedSupplyReserves, TestCraneRescue, TestTravelProvisions, TestSupplyRecovery, TestShareDrink, TestCompanionFirstAid, field_bag_navigation_test.gd, party_lesson_test.gd and the headless Mac and browser reloads passed. BenchmarkRoadFrame showed unchanged allocation counts on both sites. Three 150-frame samples per site did not establish a timing improvement.
+
 ## December 30 · Controls on the two roads · #354
 
 The [Old Mill tracker](proofs/expedition-control-9wMBmaB4/ferry.webp) held its position when an idle NPC moved near its edge. Desktop and touch presses reached Sailcloth Quay. [Spirit return](proofs/expedition-control-9wMBmaB4/spirit.webp) preserved one of three wedge steps through a reload and reclaim. [Bags](proofs/expedition-control-9wMBmaB4/supplies.webp) offered food at 23 of 125 health. The player still chooses what to consume. The headless bag navigation and party lesson tests passed.

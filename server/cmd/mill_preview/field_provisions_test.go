@@ -7,6 +7,36 @@ import (
 	"testing"
 )
 
+func TestRoadSupplyChoice(t *testing.T) {
+	f := fresh(t)
+	f.setCount("ration", 1)
+	f.setCount("midsummer_pike", 1)
+	f.memories = append(f.memories, questDef{ID: "waiting_crew", Name: "Waiting crew", Item: "ration", Goal: 1})
+	f.questItem("accepted:waiting_crew", 1)
+	for _, held := range []int{1, 2, 1} {
+		f.setCount("ration", held)
+		v := f.frame(false)
+		for _, id := range []string{"ration", "midsummer_pike"} {
+			i := slices.IndexFunc(v.Inventory, func(m fieldItem) bool { return m.ID == id })
+			if i < 0 {
+				t.Fatal("missing supply", id)
+			}
+			item := v.Inventory[i]
+			if item.ManualSupply != (id == "midsummer_pike" || held == 1) || item.UseBlock != "" || f.count(id) != item.Quantity {
+				t.Fatal("incorrect recovery choice", held, item)
+			}
+			if id == "ration" && !strings.Contains(item.Description, "Quests need 1") {
+				t.Fatal("missing promised count", item)
+			}
+		}
+	}
+	f.Progress.HP[0] = 1
+	f.startSupply("ration")
+	if f.supply.Cast == "" || f.count("ration") != 0 {
+		t.Fatal("manual use should remain available")
+	}
+}
+
 func TestTravelProvisions(t *testing.T) {
 	f := fresh(t)
 	f.warp(f.place("hearth").point)
