@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Recovery at the dry dock · #354
+
+[Aster’s recovery prompt and map](proofs/expedition-riggers-PFtqggI0/bunk.webp) show the bunk 16 metres west without moving the party. The first browser run still showed the pinned shutter latch. Resolving the site on the active map corrected that. Verified by clicking the button in Chromium and running the headless atlas and quest sheet tests. TestEarnedLightshipRest restored all three party members while preserving the pin. In a companion-only replay, regrouping and returning control to Alden reduced incoming damage at the sentries from 321 to 73. Both passive crews still wiped at the optional captain.
+
 ## December 30 · A finish worth equipping · #355
 
 Companion tabs identify the finish with a clear gain when the other finish costs stats. Checked [Cairn and Aster](proofs/expedition-reward-fits-wTLmZI51/chain.webp) and [Myra and Pell](proofs/expedition-reward-fits-wTLmZI51/orchard.webp) in Chromium from earned turn-ins. Cairn now gives the forging directions once. TestChainForgeDirections, TestKiteForge, TestChainwalkerSingleFinish, TestPilotRingSuggestion and TestValePartyFit passed. The choice remains with the player.

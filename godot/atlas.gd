@@ -224,6 +224,11 @@ func toggle(requested: Dictionary = {}, prefer_pin := true) -> void:
 	pin_button = Rect2()
 	if expanded and prefer_pin and not requested and choice_pin and _active_choice(choice_pin.id):
 		requested = choice_pin
+	if expanded and requested.get("kind") == "rest" and expedition.get("id") == "wild" and not requested.get("wild", false):
+		for site in layer_sites():
+			if site.id == requested.id and site.kind == "rest":
+				requested = site
+				break
 	service = _map_site(requested) if expanded and requested and _on_layer(requested) and not compass.resource(requested) else {}
 	wide_chart = false
 	preview = {}

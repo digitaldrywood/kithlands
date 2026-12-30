@@ -16,6 +16,7 @@ const (
 )
 
 type lightshipDef struct {
+	Recovery                                                              struct{ Down, Hurt string }
 	Cutter                                                                cutterDuel
 	Cradle                                                                dockRigPlanDef
 	Watch                                                                 helmChallenge
@@ -34,6 +35,9 @@ type lightshipDef struct {
 
 func (f *fieldSession) checkLightship() error {
 	d := &f.secondToll.shoals.Lightship
+	if d.Recovery.Down == "" || d.Recovery.Hurt == "" || f.shoalGrave(f.place("shoal_carpenter").point).Kind != "rest" {
+		return fmt.Errorf("invalid drydock recovery")
+	}
 	if err := d.Cutter.check(f); err != nil {
 		return err
 	}
@@ -80,6 +84,24 @@ func (f *fieldSession) checkLightship() error {
 	}
 	return nil
 }
+func (f *fieldSession) lightshipRest(site fieldSite) *restLead {
+	if site.ID != "shoal_carpenter" {
+		return nil
+	}
+	lines := f.secondToll.shoals.Lightship.Recovery
+	for i, hp := range f.Progress.HP[:f.Progress.Size] {
+		if hp == 0 {
+			return &restLead{Site: f.shoalGrave(site.point), Notice: fmt.Sprintf(lines.Down, f.hero(f.Lineup[i]).Name)}
+		}
+	}
+	for i, hp := range f.Progress.HP[:f.Progress.Size] {
+		if hp*2 < f.member(f.Progress, i).MaxHP {
+			return &restLead{Site: f.shoalGrave(site.point), Notice: fmt.Sprintf(lines.Hurt, f.hero(f.Lineup[i]).Name)}
+		}
+	}
+	return nil
+}
+
 func (f *fieldSession) lightSpliceReady() bool {
 	d := &f.secondToll.shoals.Lightship
 	return f.hasProfession(d.Trade) && f.count(d.Fiber) > f.ingredientClaims().needed(d.Fiber)

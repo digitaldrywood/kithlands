@@ -186,6 +186,8 @@ Once the Mint pays you, [compare both roads](docs/proofs/expedition-notice-d3WZ3
 
 The Tidemarks ferries are free. You have enough sailcloth for [one commission](docs/proofs/expedition-fittings-sA4h875c/fittings.webp). Spend 125 gold on a harness at the Cod’s End crossing or keep the cloth for a 155 gold mantle at the Lightship. Check who will wear it and what they’ll gain before you pay.
 
+If someone falls or drops below half health at the dry dock, speak to Aster and choose [Show Riggers’ bunk on map](docs/proofs/expedition-riggers-PFtqggI0/bunk.webp). Walk west to the bunk to recover. Your tracked quest stays pinned. Switch back to your tank when you’re ready.
+
 After the Lightship, the return boat offers an optional level 20 fight. Rest at the riggers’ bunk before answering [Den’s distress call](docs/proofs/expedition-orven-gEggu0KL/orven.webp). Orven aims at the farthest party member. Interrupt or move out of the circle, then close to two metres to stop the follow-up. The boat home stays free.
 
 ## Fit a grip at the Mint

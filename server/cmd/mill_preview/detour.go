@@ -7,7 +7,13 @@ import (
 	"strings"
 )
 
+type restLead struct {
+	Site   fieldSite `json:"site"`
+	Notice string    `json:"notice"`
+}
+
 type errandDetails struct {
+	Regroup      *restLead     `json:"regroup,omitempty"`
 	PartyGuide   string        `json:"party_guide,omitempty"`
 	NextStory    string        `json:"next_story,omitempty"`
 	OptionalLoot *optionalLoot `json:"optional_loot,omitempty"`

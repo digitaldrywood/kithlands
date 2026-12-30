@@ -116,7 +116,43 @@ func _first_preparation() -> void:
 		council.free()
 
 
+func _regroup_map() -> void:
+	var council := Council.new()
+	root.add_child(council)
+	var orders := []
+	var locations := []
+	council.ordered.connect(func(id): orders.append(id))
+	council.sheet.locate_clue.connect(func(site): locations.append(site))
+	var shoals: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_shoals.json"))
+	var bunk: Dictionary = shoals.sites.filter(func(site): return site.id == "shoal_bunk").front()
+	var card := {
+		"hero_id": "", "name": "Aster", "quest": "A star at both ends", "clue": "Raise the lights.",
+		"question": "Guard the ship.",
+		"errand": {"level": 19, "status": "active", "count": 0, "goal": 4, "gold": 0, "xp": 0},
+		"replies": []
+	}
+	card.errand.regroup = {"site": bunk, "notice": shoals.lightship.recovery.down % "Alden"}
+	council.refresh({"council": card.duplicate(true)})
+	council.show_dialogue()
+	var sheet := council.sheet
+	var button: Button = sheet.batch_buttons.front()
+	assert("Alden" in button.text and bunk.name in button.text)
+	for view in [Vector2(1280, 720), Vector2(390, 844)]:
+		sheet.layout(view, view.x < 1000)
+		assert(Rect2(Vector2.ZERO, view).encloses(button.get_global_rect()))
+	sheet.set_pending(true)
+	assert(button.disabled)
+	sheet.set_pending(false)
+	button.pressed.emit()
+	assert(locations == [bunk] and orders.is_empty())
+	card.errand.erase("regroup")
+	council.refresh({"council": card})
+	assert(sheet.batch_buttons.is_empty())
+	council.free()
+
+
 func _run() -> void:
+	_regroup_map()
 	_first_preparation()
 	_keeper_punches()
 	_local_stories()

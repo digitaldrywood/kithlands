@@ -8,6 +8,58 @@ import (
 	"time"
 )
 
+func TestLightshipRest(t *testing.T) {
+	f, err := testGame(t).newField(trialBandDir(t), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.unlock("rook")
+	f.unlock("mira")
+	f.rest(&f.Progress)
+	aster := f.place("shoal_carpenter")
+	if f.lightshipRest(aster) != nil {
+		t.Fatal("healthy crew redirected")
+	}
+	f.Progress.HP[tank] = 1
+	lead := f.lightshipRest(aster)
+	if lead == nil || lead.Site.ID != "shoal_bunk" || lead.Notice != fmt.Sprintf(f.secondToll.shoals.Lightship.Recovery.Hurt, f.hero("alden").Name) {
+		t.Fatal("missing wounded warning", lead)
+	}
+	f.Progress.HP[healer] = 0
+	lead = f.lightshipRest(aster)
+	if lead == nil || lead.Notice != fmt.Sprintf(f.secondToll.shoals.Lightship.Recovery.Down, f.hero("mira").Name) || f.lightshipRest(f.place("camp")) != nil {
+		t.Fatal("downed crew must come first, at Aster only", lead)
+	}
+}
+
+func TestEarnedLightshipRest(t *testing.T) {
+	path := os.Getenv("KITHLANDS_LIGHTSHIP_DOWN")
+	if path == "" {
+		t.Skip("earned crew at Aster with fallen companion")
+	}
+	p := trialMintRoad(t, path, trialBandDir(t), 3)
+	f := p.f
+	start, pin, hp := f.anchor(), f.Pinned, f.Progress.HP
+	card := f.questPage(questMeeting{host: "shoal_carpenter"})
+	if card == nil || card.Errand == nil || card.Errand.Regroup == nil || card.Errand.Regroup.Site.ID != "shoal_bunk" {
+		t.Fatal("Aster gave no directions")
+	}
+	if f.anchor() != start || pin != f.Pinned || f.Progress.HP != hp || len(f.path) != 0 || f.pending != "" {
+		t.Fatal("directions took control of the party")
+	}
+	p.visit(card.Errand.Regroup.Site.ID)
+	for i := range f.Progress.Size {
+		if f.Progress.HP[i] != f.member(f.Progress, i).MaxHP || f.Mana[i] != 100 {
+			t.Fatal("crew did not recover", f.Progress.HP, f.Mana)
+		}
+	}
+	p.visit("shoal_carpenter")
+	if f.Pinned != pin || f.lightshipRest(f.place("shoal_carpenter")) != nil {
+		t.Fatal("stale advice or lost pin")
+	}
+	t.Logf("Regrouped %v to %v at %s", hp, f.Progress.HP, card.Errand.Regroup.Site.Name)
+}
+
 func TestLightship(t *testing.T) {
 	dir := trialBandDir(t)
 	for i, mk := range []func(*testing.T) *fieldSession{fresh, marchingTrio} {

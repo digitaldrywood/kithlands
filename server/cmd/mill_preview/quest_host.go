@@ -564,6 +564,7 @@ func (f *fieldSession) questPage(m questMeeting) *councilCard {
 		details.Count, details.Goal = 2, 2
 	}
 	details.Training = f.questTraining(q.Level, q.XP)
+	details.Regroup = f.lightshipRest(site)
 	if status == "offer" || status == "active" {
 		details.Work = f.questAdvice(q)
 		if q.ID == "salt_berth" && details.Work == "" {

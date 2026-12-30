@@ -514,6 +514,17 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	begin(card, portrait, pending, subtitle, Journal.level_color(level, hero_level) if warning else GOLD)
 	back.show()
 	var start := 116 if topics.size() <= 1 else 116 + mini(topics.size(), PAGE_SIZE) * topic_pitch
+	if data.get("regroup"):
+		var rest: Dictionary = data.regroup
+		var bunk := Button.new()
+		_button(bunk, locate_clue.emit.bind(rest.site), RUST, writing)
+		bunk.text = "%s\nShow %s on map" % [rest.notice, rest.site.name]
+		bunk.add_theme_font_size_override("font_size", 16)
+		bunk.disabled = pending
+		bunk.position = Vector2(MARGIN - 6, start)
+		bunk.size = Vector2(BODY + 12, maxi(56, topic_pitch))
+		batch_buttons.append(bunk)
+		start += int(bunk.size.y) + 6
 	var batch: Array = card.get("batch", [])
 	for group in ["fit", "wear_reward", "bulk"]:
 		var actions := batch.filter(func(a): return _batch_group(a.id) == group)

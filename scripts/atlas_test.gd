@@ -608,6 +608,31 @@ func _check_story_markers() -> void:
 	chart.free()
 
 
+func _check_drydock_bunk() -> void:
+	var chart := ATLAS.new()
+	root.add_child(chart)
+	var bunk := {"id": "shoal_bunk", "kind": "rest", "name": "Riggers’ bunk", "x": -8., "z": 1590., "wild": true}
+	var latch := {"id": "latch", "kind": "toll", "name": "Latch", "x": 8., "z": 1629., "wild": true}
+	chart.world = {"areas": [], "sites": [bunk, latch], "wilderness": {"id": "wild", "x": 0., "z": 1590., "d": 240., "w": 220.}}
+	chart.tracked = {"action": "use:latch"}
+	var frame := {"leader": 0, "party": [{"x": 8., "z": 1590.}], "available": [bunk.id, latch.id]}
+	chart.update_state(frame)
+	var request := bunk.duplicate()
+	request.erase("wild")
+	chart.toggle(request)
+	chart.update_state(frame)
+	chart.compass.inspect(chart)
+	check(chart.service == bunk and chart.compass.target_id == bunk.id and chart.compass.bearing == Vector2(-16, 0), "Map the bunk west of Aster")
+	chart.toggle()
+	chart.compass.inspect(chart)
+	check(chart.service.is_empty() and chart.compass.target_id == latch.id, "Restore the shutter latch when the map closes")
+	frame.available = [latch.id]
+	chart.update_state(frame)
+	chart.toggle(request)
+	check(chart.service.is_empty(), "Do not reveal a disabled bunk")
+	chart.free()
+
+
 func _check_service_map() -> void:
 	var chart := ATLAS.new()
 	root.add_child(chart)
@@ -890,6 +915,7 @@ func _run() -> void:
 	_check_spirit_chart()
 	_check_coach_payment()
 	_check_story_markers()
+	_check_drydock_bunk()
 	_check_service_map()
 	_check_vault()
 	_check_inlays()
