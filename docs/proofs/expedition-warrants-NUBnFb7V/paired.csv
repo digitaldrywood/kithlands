@@ -1,0 +1,17 @@
+hunt,team,first_scout,leader,surviving_guard,paired_sim_s,low_hp_percent,damage,healing,downs,wipes,handin_xp,total_hunt_sim_s
+yard,trio,west,active,shot,8.9,19,254,112,0,0,330,58.8
+yard,trio,west,idle,shot,15.2,27,285,217,0,0,330,65.0
+yard,trio,east,active,hound,11.2,87,63,48,0,0,330,68.1
+yard,trio,east,idle,hound,9.9,0,376,0,3,1,0,
+yard,solo,west,active,shot,25.8,16,100,0,0,0,330,104.8
+yard,solo,west,idle,shot,7.6,0,91,0,1,1,0,
+yard,solo,east,active,hound,25.9,48,98,0,0,0,330,122.7
+yard,solo,east,idle,hound,13.0,0,131,0,1,1,0,
+quay,trio,west,active,shot,10.0,86,66,66,0,0,385,51.8
+quay,trio,west,idle,shot,27.5,0,572,188,3,1,0,
+quay,trio,east,active,hound,8.9,82,37,37,0,0,385,46.8
+quay,trio,east,idle,hound,11.8,75,74,74,0,0,385,49.7
+quay,solo,west,active,shot,28.5,12,115,0,0,0,385,90.5
+quay,solo,west,idle,shot,2.7,0,131,0,1,1,0,
+quay,solo,east,active,hound,28.5,13,113,0,0,0,385,85.8
+quay,solo,east,idle,hound,13.0,0,131,0,1,1,0,
