@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Hear the floor at Tuning House · #354
+
+Open an ear to hear the knocks. The seed determines whether the east pipe gives one or three. The [west pipe](proofs/expedition-pipes-7rfokpWs/west.webp) gives two. TestListeningPipes checked both answers and the silent bowl and gong. TestSounding passed solo and trio, along with TestCopperLeafChord and TestCopperLeafCall. The Godot headless station test checked mute, the three waveform lengths, peak amplitudes and voice cleanup. The browser image uses a staged west-ear stop. No listening session on physical speakers was measured.
+
 ## December 30 · Both watches on the Lightship · #354
 
 [Four runs of TestEarnedHelmWatch](proofs/expedition-helm-sgq7PWre/comparison.txt) started from the same earned trio on the 9012fca8d gameplay rules. Actively killing both guards but ignoring the chain and tow raised incoming damage from 211 to 542 and lowered the healer’s mana floor from 33.7 to 0.2. The party survived at 11% minimum health. The idle control wiped in 6.6 seconds. Reloading and responding matched the first active run. TestHelmWatch, TestCaptainWinch and TestTowBrace passed. This evidence concerns the optional challenge only.

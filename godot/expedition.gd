@@ -2406,6 +2406,8 @@ func play_event(hit: Dictionary) -> void:
 		var target: String = hit.get("target", "")
 		var locals: Array = wilderness.residents.locals if wilderness and sites.get(target, {}).get("wild", false) else region.residents.locals
 		council.show_dialogue(target, locals, shelf.settings.values.motion > 0)
+		if council.visible and council.card.has("pipe_knocks"):
+			feedback.pipe_knocks(int(council.card.pipe_knocks))
 		return
 	if hit.kind == "review_trade":
 		hud.review_gathering(hit.target, hit.label, state)

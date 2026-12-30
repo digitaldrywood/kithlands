@@ -27,6 +27,7 @@ func _run() -> void:
 	var bus := AudioServer.get_bus_index(&"Effects")
 	fx.muted = true
 	fx.signal_station("rook", 1, 7)
+	fx.pipe_knocks(3)
 	fx.muted = false
 	AudioServer.set_bus_mute(bus, true)
 	fx.signal_station("fenn", 3, 4)
@@ -35,6 +36,17 @@ func _run() -> void:
 	AudioServer.set_bus_mute(bus, false)
 	fx.signal_station("rook", 0, 0)
 	check(fx.voices == 0 and fx.sounds.is_empty(), "muted station")
+	for taps in range(1, 4):
+		fx.pipe_knocks(taps)
+		var cue: AudioStreamWAV = fx.sounds["pipe_knocks_%d" % taps]
+		var pcm := cue.data
+		check(pcm.size() == 26400 + (taps - 1) * 5760, "missing pipe echo")
+		for beat in taps:
+			var peak := 0
+			for offset in range(beat * 5760, beat * 5760 + 1200, 2):
+				peak = maxi(peak, absi(pcm.decode_s16(offset)))
+			check(peak > 5000, "inaudible pipe knock")
+	await wait_for_voices(fx, "listening pipes")
 	for id in ["shell_bell", "kiln_pipe", "mirror", "ratchet"]:
 		var start := Time.get_ticks_usec()
 		var sound := (

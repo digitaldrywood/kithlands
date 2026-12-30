@@ -688,6 +688,8 @@ The regular campaign stops at level 15. To continue on Mac, close the regular ga
 
 At either Mint cage after Back pay, choose **Compare roads** and then [Buy food and water](docs/proofs/expedition-mint-store-onl9sjdV/orders.webp). Four rations cost 6 gold and two bottles cost 3 gold. Choose **Compare roads** again to send a spare ration ahead to the crane. Keep enough to eat between fights.
 
+In Hear the floor, listen to each pipe when you open it. Count the knocks on the east and [west](docs/proofs/expedition-pipes-7rfokpWs/west.webp) sides and strike the side with more knocks at the split gong. The written clue gives the same count if you play without sound.
+
 After Back pay, open the journal with J. In A bill for the dead, choose Tidemarks for the Lightship or Coal Orchard for the roof rescue. Pin your choice. From the Mint, take the Cage to the Sound, then transfer at Saffron Quay. Bring food and water. At the end, ask the boat or wagon to show the way home.
 
 On a small screen, select a bandage and press Tab to move between eligible companions. Check the highlighted name, then press Enter to [start treatment](docs/proofs/expedition-crossroads-McnKIqSF/keyboard.webp).

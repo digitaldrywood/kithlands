@@ -268,3 +268,31 @@ func TestGraftHound(t *testing.T) {
 		})
 	}
 }
+
+func TestListeningPipes(t *testing.T) {
+	dir := trialBandDir(t)
+	for tone := range 2 {
+		f, err := testGame(t).newField(dir, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.openSchool()
+		f.Seed = f.Seed&^16 | int64(tone<<4)
+		f.awardXP(f.rules.Levels[16] - f.Progress.XP)
+		j := f.secondToll.coal.Sounding.Jobs[0]
+		f.questItem("done:"+j.Quest.After, 1)
+		f.questItem("accepted:"+j.Quest.ID, 1)
+		for n, want := range []int{0, 1 + tone*2, 2, 0} {
+			f.Marks[j.Quest.Event] = n
+			site := j.Steps[n].Site
+			f.warpInFormation(f.place(site).point)
+			card := f.emberSowCard(site, &councilCard{}, func(string, string) {})
+			if card == nil || card.Knocks != want {
+				t.Fatalf("tone %d site %s expected %d knocks, got %+v", tone, site, want, card)
+			}
+			if n == 3 && f.sowStep(&j, n).Correct != tone {
+				t.Fatal("gong answer disagrees with pipe count")
+			}
+		}
+	}
+}

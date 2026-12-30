@@ -401,6 +401,14 @@ func (f *fieldSession) emberSowCard(site string, c *councilCard, add func(string
 		s = j.Steps[1]
 	}
 	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
+	if j.Quest.ID == "coal_pitch" {
+		switch n {
+		case 1:
+			c.Knocks = 1 + 2*f.leafReading()
+		case 2:
+			c.Knocks = 2
+		}
+	}
 	if j.Quest.ID == coilQuest && n == 2 {
 		if _, ok := f.coilRelayStop(); ok {
 			f.coilRelayCard(c, s, add)

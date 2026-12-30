@@ -659,6 +659,34 @@ func _apparatus_voice(glass: bool) -> AudioStreamWAV:
 	return wave
 
 
+func pipe_knocks(count: int) -> void:
+	if count < 1 or count > 3 or muted or _closing or voices >= 12:
+		return
+	var bus := AudioServer.get_bus_index(&"Effects")
+	if bus < 0 or AudioServer.is_bus_mute(bus) or is_zero_approx(AudioServer.get_bus_volume_linear(bus)):
+		return
+	var key := "pipe_knocks_%d" % count
+	if not sounds.has(key):
+		if not sounds.has("shell_bell"):
+			sounds.shell_bell = _station_voice(true)
+		var bell: AudioStreamWAV = sounds.shell_bell
+		var strike := bell.data
+		var interval := int(bell.mix_rate * .24)
+		var samples := PackedByteArray()
+		samples.resize(strike.size() + (count - 1) * interval * 2)
+		for hit in count:
+			for offset in range(0, strike.size(), 2):
+				var dest := offset + hit * interval * 2
+				var mixed := samples.decode_s16(dest) + roundi(.68 * strike.decode_s16(offset))
+				samples.encode_s16(dest, clampi(mixed, -32767, 32767))
+		var wave := AudioStreamWAV.new()
+		wave.format = bell.format
+		wave.mix_rate = bell.mix_rate
+		wave.data = samples
+		sounds[key] = wave
+	play_effect(key, Vector2.INF, -1., .8)
+
+
 func signal_station(
 	region_id: String, n: int, mask: int, at := Vector2.INF, reduced := false
 ) -> void:
