@@ -365,6 +365,9 @@ func (f *fieldSession) mintApproach(v *fieldFrame) {
 	if len(sound.Jobs) == 0 || v.Level < sound.Jobs[0].Quest.Level {
 		return
 	}
+	if f.soundRendezvous(v) {
+		return
+	}
 	if f.wild.Reach.inside(pos) {
 		entry := jobs[0].Quest
 		f.applyMintEvidence(&entry)
@@ -435,6 +438,7 @@ func (f *fieldSession) quayReturn(v *fieldFrame) {
 }
 
 func (f *fieldSession) mintDeparture(v *fieldFrame) {
+	f.soloAppealLead(v)
 	if f.done("shoal_light") || f.done("coal_roof") {
 		f.quayReturn(v)
 		f.basinHandoff(v)

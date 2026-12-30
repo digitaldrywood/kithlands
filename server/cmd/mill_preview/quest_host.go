@@ -549,9 +549,16 @@ func (f *fieldSession) questPage(m questMeeting) *councilCard {
 		receipt := *m.paid
 		f.fittedReceipt(&receipt, m.fitHero)
 		receipt.Topics = append(slices.Clip(receipt.Topics), topics...)
+		f.pilotDirections(&receipt, site)
 		return &receipt
 	}
 	if len(topics) == 0 {
+		if site.ID == "salt_linn" {
+			card := &councilCard{Name: site.Name, Place: site.Name, Selected: "salt_gate", Solved: true}
+			if f.pilotDirections(card, site) {
+				return card
+			}
+		}
 		return nil
 	}
 	q := f.questDirections(selected)

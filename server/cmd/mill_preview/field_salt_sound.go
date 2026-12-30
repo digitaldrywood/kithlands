@@ -18,6 +18,7 @@ const (
 )
 
 type saltSound struct {
+	Rendezvous                              soundRendezvous
 	Port                                    portHand
 	Bearing                                 pilotBearing
 	Cove                                    coveTow
@@ -75,6 +76,10 @@ func (f *fieldSession) initSaltSound(dir string) error {
 
 func (f *fieldSession) checkSaltSound() error {
 	d := &f.secondToll.sound
+	r := d.Rendezvous
+	if len(r.Solo) == 0 || slices.Contains([]string{r.Wait, r.Ren, r.Maud, r.Rest, r.Return}, "") || strings.Count(r.Wait, "%d") != 1 || strings.Count(r.Rest, "%s") != 2 || strings.Count(r.Rest, "%.0f") != 1 {
+		return fmt.Errorf("incomplete night pilot directions")
+	}
 	for _, id := range []string{d.Bait, d.Prize, d.Provisions[0], d.Provisions[1]} {
 		if f.material(id).ID == "" {
 			return fmt.Errorf("unknown pilot supplies %s", id)

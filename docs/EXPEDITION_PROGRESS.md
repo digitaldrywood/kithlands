@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · A way forward at Moon Gate · #354
+
+The solo Skald reached Linn 33 XP short. Maud and Ren each paid enough to return at 13. Leaving the party bell quiet now lets the solo tracker continue, and explicit pins still win. Checked [the offer, Dory and Tamsin](proofs/expedition-tram-86cvp7tR/linn.webp) in the browser. Fourteen focused integration tests passed including the four shore saves and the Orchard changes. The full suite is still running.
+
 ## December 30 · Orchard’s optional fight · #354
 
 Two of eight idle parties won when Orr repeatedly struck his own drum. All eight now lose without intervention. Four active victories took 17.3–20.3 simulated seconds. [Route comparisons](proofs/expedition-tram-86cvp7tR/orchard.csv) include solo bypass and party play. Checked [both warnings](proofs/expedition-tram-86cvp7tR/orr.webp) in the browser from saved combat frames. Internal level 20 only.

@@ -1,5 +1,13 @@
 {
  "saltsound":"wild","blocks":[],
+ "rendezvous":{
+  "solo":["salt_wages","salt_payroll","salt_sluices","salt_tender","shoal_writ","shoal_paper","salt_cove","salt_moth","salt_gate","salt_shares","salt_glare","salt_roof","salt_pans","salt_berth","salt_oil","salt_burn"],
+  "wait":"Meet me back here at level 13 to track the light. %d XP to go.",
+  "ren":"Ren · Pack a dry pocket",
+  "maud":"Maud · Feed the missing lad",
+  "rest":"Patrols ahead. Eat or use %s, %.0f m %s.",
+  "return":"Linn has a lead on the light. Return to the Pilots’ Steps."
+ },
  "port":{
   "quest":{"id":"salt_port_hand","level":14,"npc":"salt_linn","name":"The port hand","icon":"charm","xp":180,"gold":0,"quality":3,
    "description":"Linn • My sister Avice used to stand at the wheel with her left hand on the sounding line. Could feel a shoal through two feet of oak. She wants a boat again. Meet her at the Moon Gate. Bring a crew for Anchor Court.",
