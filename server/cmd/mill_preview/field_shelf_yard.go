@@ -19,16 +19,17 @@ const (
 
 type tallowOffer struct{ Item, Gift, Line string }
 type tallowYard struct {
-	Night, Panes, Nets    []string
-	Hunt, Dial, Pay, Need string
-	Loss, Rate            int
-	Offers                []tallowOffer
+	Night, Panes, Nets            []string
+	Outward, Cart, Launch, Tracks string
+	Hunt, Dial, Pay, Need         string
+	Loss, Rate                    int
+	Offers                        []tallowOffer
 }
 
 func (f *fieldSession) checkTallow() error {
 	d := &f.secondToll.shelf
 	a := d.Yard
-	if len(d.Jobs[yardFirst].Reverse) != 2 || len(d.Jobs[yardTar].Reverse) != 1 || len(d.Jobs[yardScreen].Steps[0].Choices) != 3 || len(a.Offers) != 2 || f.place("shelf_tallow").Kind != "rest" || a.Loss < 1 || a.Loss >= d.Jobs[yardTar].Quest.Gold || a.Rate < 1 || slices.Contains([]string{a.Hunt, a.Dial, a.Pay, a.Need}, "") {
+	if len(d.Jobs[yardFirst].Reverse) != 2 || len(d.Jobs[yardTar].Reverse) != 1 || len(d.Jobs[yardScreen].Steps[0].Choices) != 3 || len(a.Offers) != 2 || f.place("shelf_tallow").Kind != "rest" || a.Loss < 1 || a.Loss >= d.Jobs[yardTar].Quest.Gold || a.Rate < 1 || slices.Contains([]string{a.Hunt, a.Dial, a.Pay, a.Need, a.Outward, a.Cart, a.Launch, a.Tracks}, "") {
 		return fmt.Errorf("incomplete Tallow Yard")
 	}
 	for _, pair := range [][]string{a.Night, a.Panes, a.Nets} {
@@ -75,6 +76,10 @@ func (f *fieldSession) yardDetails(i int, q *questDef) {
 	switch i {
 	case yardFirst:
 		q.Description += " " + a.Night[f.shoalIndex(shelfNight)]
+		tracks := f.secondToll.shelf.Jobs[yardPrint].Quest
+		if f.activeLevel() < tracks.Level && f.progress(*q) >= q.Goal && !f.done(q.ID) && !f.done("wood_rings") && f.Progress.XP+f.questXP(q.Level, q.XP) < f.nextLevelXP() {
+			q.ReadyLine += " " + fmt.Sprintf(a.Outward, tracks.Level)
+		}
 	case yardTar:
 		if f.Marks[tallowNets] == 2 {
 			q.Gold -= a.Loss
@@ -163,5 +168,58 @@ func (f *fieldSession) shelfBarter(site string) {
 	if f.count(offer.Item)-f.ingredientClaims().needed(offer.Item) >= rate && f.take(offer.Item, rate) {
 		f.give(offer.Gift, 1)
 		f.Progress.Message = fmt.Sprintf(a.Pay, rate, f.material(offer.Item).Name, f.material(offer.Gift).Name)
+	}
+}
+
+func (f *fieldSession) tallowHandoff(v *fieldFrame) {
+	if len(f.rules.Levels) <= 20 || v.Level < 20 || len(f.Recent) == 0 || v.HideObjective || v.Pinned != "" {
+		return
+	}
+	pos := f.anchor()
+	if !f.inShelf(pos) && !f.inWood(pos) && !f.wild.Reach.inside(pos) {
+		return
+	}
+	d := &f.secondToll.shelf
+	w, s := f.secondToll.wood.Jobs, d.Jobs
+	wick, tracks := s[yardFirst].Quest, s[yardPrint].Quest
+	if v.Level > tracks.Level {
+		return
+	}
+	choose := func(from *questDef, options ...*questDef) bool {
+		if f.Recent[0].Name != from.Name {
+			return false
+		}
+		for _, to := range options {
+			if !f.chainHandoff(v, *from, *to) {
+				continue
+			}
+			for i := range v.Quests {
+				q := &v.Quests[i]
+				if q.ID != to.ID || q.Local {
+					continue
+				}
+				switch to.NPC {
+				case w[0].Quest.NPC:
+					q.PartyGuide = d.Yard.Cart
+				case s[0].Quest.NPC:
+					q.PartyGuide = d.Yard.Launch
+				case wick.NPC:
+					q.PartyGuide = d.Yard.Tracks
+				}
+				break
+			}
+			return true
+		}
+		return false
+	}
+	rings, sills, grate := &w[0].Quest, &w[1].Quest, &w[2].Quest
+	if choose(&s[2].Quest, &wick) || choose(&wick, &tracks, rings, sills, grate) || choose(rings, sills) || choose(sills, grate) {
+		return
+	}
+	stile, skep, tokens := &w[8].Quest, &w[13].Quest, &w[woodTokens].Quest
+	for _, from := range []*questDef{grate, stile, skep, tokens} {
+		if choose(from, &s[0].Quest, &wick, &tracks) || v.Level < tracks.Level && choose(from, stile, skep, tokens) {
+			return
+		}
 	}
 }

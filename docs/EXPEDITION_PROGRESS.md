@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Directions between the two shores · #354
+
+After the local work ends, the private route offers the next crossing in either direction. TestShelfLevels, TestEarnedShelfLevels and TestEarnedShoreLeads passed. The [browser comparison](proofs/expedition-shore-leads-V6jwQRAa/shore-leads.webp) shows Wenna’s house cart after Loen and Ysra’s launch from Customs Steps. A pinned assignment retains priority and hiding the tracker still works. The public and trial caps stay unchanged.
+
 ## December 30 · Fixed levels across three crossings · #354, #355
 
 Walking Wood, Lantern Shelf and White Reed Basin now describe 87 fixed quest levels and 41 patrol levels in shared data. Private rules above 20 apply them to the journal, encounters and map. The capped trial keeps its prior levels. TestBasinFrontier, TestEarnedBasinFrontier, TestFrontierPatrolPublication, TestShelfLevels, TestEarnedShelfLevels, TestWoodFrontierLevels, TestEarnedWoodFrontier, TestFrontierCrossing and the level 20 school run passed together. The earlier test expected dormant foes to start alive. Its replacement checked the inactive state, then verified full health on activation. An earned team retained its accepted cargo order across the higher gate. The Wood agent extended two earned barrel saves to the level 24 punt in 1,093.3 and 1,068.8 simulated seconds. They cleared 21 more assignments with no downs. The continuous fresh route to the punt still needs verification. Human time is unmeasured.
