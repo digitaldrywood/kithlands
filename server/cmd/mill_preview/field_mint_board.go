@@ -14,6 +14,7 @@ const (
 )
 
 type mintBoard struct {
+	Roster, Join, Finish, Change                                string
 	Stock, PackNote, StockReady                                 string
 	Parcel, Letter, Empty                                       string
 	Ship, Sent, Use                                             [2]string
@@ -25,6 +26,9 @@ type mintBoard struct {
 }
 
 func (d mintBoard) check() error {
+	if d.Roster == "" || strings.Count(d.Change, "%s") != 3 || strings.Count(d.Join, "%s") != 1 || strings.Count(d.Finish, "%s") != 1 {
+		return fmt.Errorf("invalid Mint roster directions")
+	}
 	if slices.Contains(d.Ship[:], "") || slices.Contains(d.Sent[:], "") || slices.Contains(d.Use[:], "") || slices.Contains([]string{d.Stock, d.PackNote, d.StockReady, d.Parcel, d.Letter, d.Empty, d.Ask, d.Title, d.Cage, d.Back, d.Choice, d.Missing, d.Coast, d.Ash, d.Harbour, d.Cart, d.TrackCoast, d.TrackAsh, d.TrackingCoast, d.TrackingAsh, d.Yard, d.Reef, d.Kiln}, "") || slices.Contains(d.Guard[:], "") || slices.Contains(d.Grate[:], "") || strings.Count(d.Pack, "%d") != 3 || strings.Count(d.Pack, "%s") != 2 || strings.Count(d.Order, "%d") != 1 || strings.Count(d.Order, "%s") != 1 || strings.Count(d.Recut, "%d") != 1 || strings.Count(d.Learned, "%s") != 1 {
 		return fmt.Errorf("invalid Mint route notices")
 	}
@@ -37,6 +41,72 @@ func (f *fieldSession) canCompareRoads(site string) bool {
 
 func (f *fieldSession) hasMintWeapon() bool {
 	return slices.ContainsFunc(f.Equipment, func(g fieldItem) bool { return g.ID == mintWeaponID })
+}
+
+func (f *fieldSession) mintCrewOptions() []recruitOption {
+	roster := slices.Clone(f.heroes)
+	for i, h := range roster {
+		roster[i] = f.hero(h.ID)
+		roster[i].Active = slices.Contains(f.Lineup[:f.Progress.Size], h.ID)
+		roster[i].Available = f.unlocked(h.ID)
+		roster[i].Checkpoint = f.storyCheckpoint(h.ID)
+	}
+	picks := f.recruitOptions(roster)
+	for role, slot := range f.heroes[:3] {
+		if f.roleIndex(role) >= 0 || slices.ContainsFunc(picks, func(p recruitOption) bool { return p.Role == slot.Role }) {
+			continue
+		}
+		var alt recruitOption
+		for _, h := range roster {
+			if h.Active || slices.ContainsFunc(picks, func(p recruitOption) bool { return p.Hero == h.ID }) {
+				continue
+			}
+			for _, class := range h.Classes {
+				if class.Role == slot.Role {
+					alt = recruitOption{Hero: h.ID, Role: class.Role, Class: class.ID}
+					break
+				}
+			}
+			if alt.Hero == h.ID && h.Available {
+				break
+			}
+		}
+		if alt.Hero != "" {
+			picks = append(picks, alt)
+		}
+	}
+	return picks
+}
+
+func (f *fieldSession) mintCrewNotice() string {
+	if f.Progress.Size >= 3 {
+		return ""
+	}
+	d := &f.secondToll.mint.Board
+	var ready, stories []string
+	for _, pick := range f.mintCrewOptions() {
+		hero := f.hero(pick.Hero)
+		label := fmt.Sprintf("%s (%s)", hero.Name, hero.Role)
+		if pick.Class != hero.ClassID {
+			label = fmt.Sprintf(d.Change, hero.Name, f.specialize(hero, pick.Class).Title, pick.Role)
+		}
+		if f.unlocked(hero.ID) {
+			ready = append(ready, label)
+		} else {
+			stories = append(stories, label)
+		}
+	}
+	var lines []string
+	if len(ready) > 0 {
+		lines = append(lines, fmt.Sprintf(d.Join, strings.Join(ready, ", ")))
+	}
+	if len(stories) > 0 {
+		lines = append(lines, fmt.Sprintf(d.Finish, strings.Join(stories, ", ")))
+	}
+	if len(lines) == 0 {
+		return ""
+	}
+	return "\n" + d.Roster + "\n" + strings.Join(lines, "\n")
 }
 
 func (f *fieldSession) mintRoadCard(c *councilCard, add func(string, string)) *councilCard {
@@ -119,6 +189,9 @@ func (f *fieldSession) mintRoadCard(c *councilCard, add func(string, string)) *c
 			add("compare:parcel", d.Parcel)
 		}
 		add("compare:stock", d.Stock)
+	}
+	if d.page == "compare:coast" || d.page == "compare:ash" {
+		c.Clue += f.mintCrewNotice()
 	}
 	add("compare:back", d.Back)
 	return c

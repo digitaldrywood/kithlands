@@ -471,3 +471,91 @@ func TestLandingSign(t *testing.T) {
 		t.Fatal("stale landing hint")
 	}
 }
+
+func TestMintCrewNotice(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("mint_camp").point)
+	f.Unlocked["mira"] = true
+	hint := f.mintCrewNotice()
+	if !strings.Contains(hint, "Join party · Mira (Healer)") || !strings.Contains(hint, "Finish story to recruit · Rook (DPS)") {
+		t.Fatal("reserve and new hero need different actions", hint)
+	}
+	v := pulse(f, fieldCommand{Action: "swap:mira"})
+	if len(v.Party) != 2 || v.Party[1].HeroID != "mira" || strings.Contains(f.mintCrewNotice(), "Mira") {
+		t.Fatal("healer did not fill vacancy", f.mintCrewNotice())
+	}
+	f.Unlocked["rook"] = true
+	if hint = f.mintCrewNotice(); strings.Contains(hint, "story") || !strings.Contains(hint, "Join party · Rook") {
+		t.Fatal("unnecessary story", hint)
+	}
+	v = pulse(f, fieldCommand{Action: "swap:rook"})
+	if len(v.Party) != 3 || f.mintCrewNotice() != "" {
+		t.Fatal("full party still offered a recruit")
+	}
+}
+
+func TestMintCrewClassFallback(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("mint_camp").point)
+	f.addCompanion("rook")
+	for _, change := range []string{"mira:chain", "fenn:frost", "oren:cleave"} {
+		pulse(f, fieldCommand{Action: "class:" + change})
+	}
+	f.unlock("mira")
+	if f.Progress.Size != 2 {
+		t.Fatal("expected two damage dealers and no healer in the roster defaults")
+	}
+	picks := f.mintCrewOptions()
+	h := f.hero("mira")
+	path := f.vacancyClass(h)
+	if len(picks) != 1 || picks[0].Hero != h.ID || picks[0].Class != path.ID || path.ID == "" || !strings.Contains(f.mintCrewNotice(), path.Title) {
+		t.Fatal("wrong healer suggestion", picks, f.mintCrewNotice())
+	}
+	pulse(f, fieldCommand{Action: "join-class:" + h.ID + ":" + path.ID})
+	if f.Lineup[healer] != h.ID || f.mintCrewNotice() != "" {
+		t.Fatal("reserve could not fill the suggested slot")
+	}
+}
+
+func TestEarnedMintRecruit(t *testing.T) {
+	source := os.Getenv("KITHLANDS_MATCHED_SOLO")
+	if source == "" {
+		t.Skip("set KITHLANDS_MATCHED_SOLO to a solo founder after Back pay")
+	}
+	p := soloMintRoad(t, source, trialBandDir(t))
+	cage := func() {
+		p.route("roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "salt_out", mintLift)
+		replyPier(p.campaign, mintLift, ":descend")
+		p.visit(mintReturn)
+	}
+	cage()
+	p.saveMintGuide("recruit-cage")
+	replyPier(p.campaign, mintReturn, ":compare")
+	for _, key := range []string{"ash", "coast"} {
+		replyPier(p.campaign, mintReturn, ":compare:"+key)
+		c := p.v.Council
+		if c == nil || !strings.Contains(c.Clue, p.f.place("mint_camp").Name) || !strings.Contains(c.Clue, "Finish story") || strings.Contains(c.Clue, "Join party") {
+			p.fail("missing recruitment terms")
+		}
+		t.Log(c.Clue)
+	}
+	hint := p.v.Council.Clue
+	replyPier(p.campaign, mintReturn, ":compare:back")
+	p.visit("mint_camp")
+	p.saveMintGuide("recruit-bunk")
+	id := p.v.RecruitPick
+	if !p.v.CanSwap || id == "" || !strings.Contains(hint, p.f.hero(id).Name) {
+		p.fail("bunk recommendation did not match notice")
+	}
+	p.recruit(id)
+	if p.f.Progress.Size != 2 || !p.f.unlocked(id) || p.f.anchor().dist(p.f.rules.Spawn) > 2 {
+		p.fail("missing recruit on return")
+	}
+	cage()
+	p.saveMintGuide("recruit-duo")
+	replyPier(p.campaign, mintReturn, ":compare")
+	replyPier(p.campaign, mintReturn, ":compare:ash")
+	if c := p.v.Council; c == nil || strings.Contains(c.Clue, p.f.hero(id).Name) || !strings.Contains(c.Clue, "Finish story") {
+		p.fail("stale advice after recruiting")
+	}
+}

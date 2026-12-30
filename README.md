@@ -688,6 +688,8 @@ The regular campaign stops at level 15. To continue on Mac, close the regular ga
 
 At the twin lanterns, set your lens and [signal Aster](docs/proofs/expedition-lantern-GGCNQ6Cf/report.webp) to turn in A light for fog. Take the shutter watch if you’re ready for the guards. You can still go back to the dock to rest and accept the job there.
 
+If your party has an empty role, check either [road notice](docs/proofs/expedition-road-crew-lvjw6ZNG/crew.webp). Open Roster at Assayer’s bunk southwest of the lower cage. You can add a reserve straight away. Finish a new companion’s story to recruit them and return to Old Mill.
+
 At either Mint cage after Back pay, choose **Compare roads** and then [Buy food and water](docs/proofs/expedition-mint-store-onl9sjdV/orders.webp). Four rations cost 6 gold and two bottles cost 3 gold. Choose **Compare roads** again to send a spare ration ahead to the crane. Keep enough to eat between fights.
 
 In Hear the floor, listen to each pipe when you open it. Count the knocks on the east and [west](docs/proofs/expedition-pipes-7rfokpWs/west.webp) sides and strike the side with more knocks at the split gong. The written clue gives the same count if you play without sound.

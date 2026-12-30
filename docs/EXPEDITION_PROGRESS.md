@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Build a crew for either crossing · #354
+
+The [Mint notices](proofs/expedition-road-crew-lvjw6ZNG/crew.webp) distinguish joining now, switching to a compatible class and completing a story. TestEarnedMintRecruit took a solo founder through Rook’s story, three fights and the return to Old Mill and back to the cage. TestMintCrewClassFallback, TestMintCrewNotice, TestMintBoard and both TestEarnedMintBoard departures passed. The two notices were checked in a 1024 by 630 headless browser.
+
 ## December 30 · Solo healer maneuvers · #354
 
 The prior pilot skipped the maneuver on key 0. [Eight matched fights](proofs/expedition-road-crew-lvjw6ZNG/solo.txt) against the Bond hound showed four healers finishing 3.2–4.5 simulated seconds sooner when using one learned maneuver. TestClassManeuver and TestEarnedHealerPacing passed. No live damage values changed. The running full founder sweep still uses the previous pilot.
