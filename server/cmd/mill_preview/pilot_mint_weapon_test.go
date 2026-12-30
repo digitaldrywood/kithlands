@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -82,11 +83,15 @@ func TestEarnedMintWeapons(t *testing.T) {
 				pierChoice(c, mintLift, ":descend")
 				p.visit(mintReturn)
 				card := p.v.Council
-				if card == nil || len(card.Replies) != 3 || !strings.Contains(card.Replies[2].Label, fmt.Sprintf("%dg", order.Price)) || card.Replies[2].Preview == "" {
+				if card == nil {
+					t.Fatal("missing cage dialogue")
+				}
+				track := slices.IndexFunc(card.Replies, func(a answer) bool { return strings.HasSuffix(a.ID, ":track-order") })
+				if track < 0 || !strings.Contains(card.Replies[track].Label, fmt.Sprintf("%dg", order.Price)) || card.Replies[track].Preview == "" {
 					t.Fatal("missing cage comparison", card)
 				}
 				p.saveMintGuide(name + "-offer")
-				t.Logf("Cage %s · %s", card.Replies[2].Label, card.Replies[2].Preview)
+				t.Logf("Cage %s · %s", card.Replies[track].Label, card.Replies[track].Preview)
 				at, gold, iron := f.anchor(), f.Gold, f.count(order.Item)
 				replyPier(c, mintReturn, ":track-order")
 				if p.v.Pinned != temperRoute || p.v.Guidance != temperRoute || f.anchor() != at || f.Gold != gold || f.count(order.Item) != iron {

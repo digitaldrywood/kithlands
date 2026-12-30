@@ -395,7 +395,7 @@ func (c *campaign) gearSource(item fieldItem, action string, events []fieldEvent
 	if strings.HasPrefix(action, "reply:toll:toll_pier_") && strings.Contains(action, ":buy:") {
 		return "purchase"
 	}
-	if strings.HasPrefix(action, "order:") || strings.HasPrefix(action, "reply:toll:"+c.f.secondToll.mint.Order.Site+":order:") {
+	if item.ID == mintWeaponID || strings.HasPrefix(action, "order:") {
 		return "commission"
 	}
 	return "other"
@@ -1086,6 +1086,12 @@ func TestCampaignGearSources(t *testing.T) {
 	c.f.Recent = []questPayout{{GearID: legacy.ID, GearHeroID: d.ID, Name: d.Resident}}
 	if c.gearSource(legacy, "", nil) != "resident" {
 		t.Fatal("missed a legacy resident reward")
+	}
+	for _, site := range []string{c.f.secondToll.mint.Order.Site, shoalFerry, coalTram} {
+		action := "reply:toll:" + site + ":order:alden:cleave:Fox:200"
+		if c.gearSource(fieldItem{ID: mintWeaponID}, action, nil) != "commission" {
+			t.Fatal("missed Mint commission at", site)
+		}
 	}
 }
 
