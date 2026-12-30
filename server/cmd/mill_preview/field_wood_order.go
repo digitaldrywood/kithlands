@@ -80,14 +80,38 @@ func (f *fieldSession) woodOrderCard(o *woodOrder, c *councilCard, add func(stri
 	base := f.classPiece(h, o.Slot)
 	c.Question = fmt.Sprintf("%s · Lv %d %s", h.Name, o.Level, f.fitted(base).Name)
 	c.Clue = fmt.Sprintf("%s %dg on hand.", o.Terms, f.Gold)
-	for _, a := range o.affixes {
+	for i, a := range o.affixes {
 		g, verb, reason := f.woodOffer(o, h, a)
 		if reason != "" {
 			c.Clue += fmt.Sprintf(" %dg · %s", o.Price, reason)
 			break
 		}
 		add(verb, fmt.Sprintf("%s · %dg", a.Name, o.Price))
-		c.Replies[len(c.Replies)-1].Preview = rewardComparison(f.comparison(g, &kit))
+		change := f.comparison(g, &kit)
+		c.Replies[len(c.Replies)-1].Preview = rewardComparison(change)
+		if i == 0 {
+			_, armor, _, _, _ := f.heroBonuses(h.ID, kit)
+			armor += f.member(f.Progress, f.Leader).ArmorAbsorb
+			c.Clue += "\n" + a.Name + " · " + protectionPreview(armor, change.Armor)
+		}
+	}
+	for _, id := range f.Lineup[:f.Progress.Size] {
+		if id == h.ID {
+			continue
+		}
+		other := f.hero(id)
+		g, ticket, _ := f.woodOffer(o, other, o.affixes[0])
+		if ticket == "" {
+			continue
+		}
+		load := f.rewardLoadout(other)
+		if load.worn[g.Slot].ID != "" || load.counts[g.SetName] != 1 {
+			continue
+		}
+		if d := f.comparison(g, &load); d.Gain != "" {
+			c.Clue += fmt.Sprintf("\nLead with %s for %s.", other.Name, d.Gain)
+			break
+		}
 	}
 	add("leave", f.secondToll.wood.Leave)
 }

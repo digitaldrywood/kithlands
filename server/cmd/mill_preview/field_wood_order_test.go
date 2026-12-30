@@ -35,6 +35,11 @@ func pilotWoodOrder(c *campaign, index int, save func(string)) {
 		g, verb, _ := f.woodOffer(o, h, o.affixes[k])
 		change := f.comparison(g, &kit)
 		option := card.Replies[k]
+		oak, _, _ := f.woodOffer(o, h, o.affixes[0])
+		absorb := protectionPreview(c.v.Party[f.Leader].Armor, f.comparison(oak, &kit).Armor)
+		if !strings.Contains(card.Clue, absorb) {
+			c.fail("absorb forecast missing for " + id)
+		}
 		if !strings.HasSuffix(option.ID, ":"+verb) || option.Preview != rewardComparison(change) {
 			c.fail("unstable terms " + id)
 		}
@@ -179,5 +184,39 @@ func TestWoodWorkshopNames(t *testing.T) {
 	}
 	if f.woodSalvageOpen(woodPrefix + "weight") {
 		t.Fatal("future salvage at 20")
+	}
+}
+
+func TestWoodCompanionFit(t *testing.T) {
+	f, err := testGame(t).newField(frontierBandDir(t), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.openSchool()
+	f.unlock("rook")
+	f.awardXP(f.rules.Levels[23] - f.Progress.XP)
+	f.Masteries["rook"] = f.Masteries["alden"]
+	o := &f.secondToll.wood.Mender.Orders[0]
+	f.questItem("done:wood_thimble", 1)
+	f.warpInFormation(f.place(o.Site).point)
+	f.detourHost = o.Site
+	f.Gold = o.Price
+	h := f.hero("rook")
+	kit := f.classPiece(h, "ring_1")
+	ring := f.rollLimitedItem(kit.ID, 0, 0, 20)
+	f.storeGear(ring)
+	f.commerce("equip:" + ring.ID)
+	mark := "Lead with " + h.Name + " for " + kit.SetName + " 2pc."
+	if card := f.tollCard(); card == nil || !strings.Contains(card.Clue, mark) {
+		t.Fatal("no set advice", mark, card)
+	}
+	f.Gold--
+	if strings.Contains(f.tollCard().Clue, mark) {
+		t.Fatal("unaffordable suggestion")
+	}
+	f.Gold++
+	f.questItem(o.mark(h.ID), 1)
+	if strings.Contains(f.tollCard().Clue, mark) {
+		t.Fatal("repeated fit")
 	}
 }

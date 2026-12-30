@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Walking Wood equipment choices · #355
+
+[Salka’s fitting counter](proofs/expedition-wood-fits-t3hmKImt/armor.webp) shows how much damage the Oak coat would absorb and how much armor the next point takes. For the earned trio it also identifies the companion who can finish a two-piece set. Checked solo and trio in headless Chromium. TestWoodOrders, TestWoodCompanionFit, TestWoodWorkshopNames, make validate-data and make balance-sim passed. This is staged above the live cap.
+
 ## December 30 · Local release ef69dad49 · #346, #354, #355
 
 The locally signed Mac app passed headless creation, homeland arrival, first quest and save reload. TestPlayTrial20Mac passed with a disposable roster. Fifteen targeted tests passed together. The public browser on 19728 and trials on 19729–19731 serve matching shader, engine script and game archives. The Mira headless browser check reached play after 8.25 seconds cold and 6.22 seconds on reload. The public cap is 15, the trials cap at 20 and all eight quickplay slots remain. The new solo Lightship replay through the grain captain, workshop and second passenger finished at 26 after 7,941.2 simulated seconds, 115 encounters and no downs. No new human playtime was measured on the instrumented trials. The older broad suite is still running. Its six failures so far passed focused reruns, including the separately corrected mastery test covering 31 buyable recipes.
