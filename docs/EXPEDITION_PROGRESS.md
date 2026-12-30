@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Kite Island smiths · #355
+
+[The booth](proofs/expedition-kite-v6JqrvWc/booth.webp) lets a smith who lacks iron exchange one unclaimed amber for two iron once. A solo founder wore the level 16 Fox leg guards for 1,080.4 simulated seconds and a trio leader wore Minnow guards for 970.4. Both finished Lightship at 20 without a down and kept the guards after reload. TestKiteSmithVoyage started at earned Mint saves. TestKiteClamps, TestEarnedKiteClamps, TestKiteForge, TestPressPattern and TestCoalAssay passed. Chromium showed the alternate fern purchase and iron exchange on independent copies.
+
 ## December 30 · Late journey server cost · #346
 
 The server builds the list of active work once per frame across five regions. For 1,400 replayed inputs at levels 15, 18 and 20, the 95th percentile fell from 5.96 to 5.07 ms, 6.33 to 4.92 ms and 5.62 to 5.04 ms. All tick digests and 17 sampled frames agreed after sorting benefit order. Seven focused checks passed including journal invalidation, scratch cleanup and return signs. Client frame time remains unmeasured in this comparison.

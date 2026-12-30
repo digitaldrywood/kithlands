@@ -10,6 +10,7 @@ const (
 	shoalForge  = shoalPrefix + "crank"
 	amberTaken  = "shoal:amber"
 	amberRetry  = "shoal:pin"
+	clampsTaken = "shoal:clamps"
 	liningTaken = "shoal:lining"
 )
 
@@ -18,6 +19,10 @@ type forgeStock struct {
 	Price                                              int
 }
 type shoalAnvil struct {
+	Clamps struct {
+		Ask, Terms, Offer, Receipt string
+		Count                      int
+	}
 	Lining   forgeStock
 	Patterns [2]pressPattern
 
@@ -30,6 +35,9 @@ func (d shoalAnvil) check(f *fieldSession) error {
 	forge := f.place(shoalForge)
 	if forge.BenchAfter != "shoal_chain" || forge.BenchKind != "forge" || f.place(shoalBooth).Kind != "toll" || d.Practice <= 0 || !f.knownTrade(d.Trade) || f.material(d.Material).ID == "" || slices.Contains([]string{d.Lead, d.Learn, d.Task, d.Retry, d.Receipt, d.Source}, "") {
 		return fmt.Errorf("incomplete Kite Island forge")
+	}
+	if c := d.Clamps; c.Count != 2 || slices.Contains([]string{c.Ask, c.Terms, c.Offer, c.Receipt}, "") {
+		return fmt.Errorf("invalid Kite press salvage")
 	}
 	for i, p := range d.Patterns {
 		if err := p.check(d.Lining, i); err != nil {
@@ -93,6 +101,21 @@ func (f *fieldSession) liningChoices() (string, string) {
 	return "", ""
 }
 
+func (f *fieldSession) clampOffer() string {
+	d := &f.secondToll.shoals.Anvil
+	if len(f.rules.Levels) < 16 || !f.done("shoal_chain") || f.Marks[amberTaken] == 0 || f.Marks[clampsTaken] != 0 || !f.hasProfession(d.Trade) || f.inBattle() || f.disputeOutcome() != nil || f.Marks[patternStep] != 0 {
+		return ""
+	}
+	iron, amber := f.count(d.Lining.Ore), f.count(d.Material)
+	if iron >= d.Clamps.Count || amber < 1 {
+		return ""
+	}
+	if _, risk := f.supplyRisk("", map[string]int{d.Material: 1}); risk != "" {
+		return ""
+	}
+	return fmt.Sprintf("pin:clamps:%s:%d:%d", f.Lineup[f.Leader], iron, amber)
+}
+
 func (f *fieldSession) shoalSalvageCard(c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.shoals.Anvil
 	switch {
@@ -103,9 +126,16 @@ func (f *fieldSession) shoalSalvageCard(c *councilCard, add func(string, string)
 				return c
 			}
 		}
+		offer := f.clampOffer()
+		if offer != "" {
+			c.Question, c.Clue = d.Clamps.Ask, d.Clamps.Terms
+			add(offer, d.Clamps.Offer)
+		}
 		if action, clue := f.liningChoices(); action != "" {
 			l := d.Lining
-			c.Question, c.Clue = l.Ask, clue
+			if offer == "" {
+				c.Question, c.Clue = l.Ask, clue
+			}
 			add(action, fmt.Sprintf(l.Buy, f.material(l.Item).Name, l.Price))
 		}
 	case !f.hasProfession(d.Trade):
@@ -132,6 +162,16 @@ func (f *fieldSession) liftAmber(verb string) {
 	}
 	if f.Marks[amberTaken] != 0 {
 		if p := f.pressPattern(); p != nil && p.play(f, verb) {
+			return
+		}
+		if action := f.clampOffer(); action != "" && verb == action && f.take(d.Material, 1) {
+			f.questItem(clampsTaken, 1)
+			f.give(d.Lining.Ore, d.Clamps.Count)
+			f.Progress.Message = d.Clamps.Receipt
+			f.chestReceipt(f.place(shoalBooth), f.Progress.Message)
+			if next, _ := f.liningChoices(); next != "" {
+				f.detourHost = shoalBooth
+			}
 			return
 		}
 		if action, _ := f.liningChoices(); action == "" || verb != action {
@@ -163,7 +203,7 @@ func (f *fieldSession) liftAmber(verb string) {
 	f.give(d.Material, 1)
 	xp := f.practice(d.Trade, d.Practice)
 	f.Progress.Message = fmt.Sprintf(d.Receipt, xp)
-	if action, _ := f.liningChoices(); action != "" || f.pressPattern() != nil {
+	if action, _ := f.liningChoices(); action != "" || f.pressPattern() != nil || f.clampOffer() != "" {
 		f.detourHost = shoalBooth
 	}
 	f.chestReceipt(f.place(shoalBooth), f.Progress.Message)
