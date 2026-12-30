@@ -445,6 +445,8 @@ const (
 	millLaunch = 1
 	millSkiff  = 2
 	millPilot  = 3
+	millCage   = 4
+	millWagon  = 5
 )
 
 func (f *fieldSession) startMillGuide(leg int) {
@@ -463,16 +465,25 @@ func (f *fieldSession) endMillGuide() {
 	}
 }
 
-func (f *fieldSession) guideToMill(v *fieldFrame) {
-	var stop string
-	switch f.Marks[millTrail] {
+func millStop(leg int) string {
+	switch leg {
 	case millLaunch:
-		stop = "salt_back"
+		return "salt_back"
 	case millPilot:
-		stop = lightReturn
+		return lightReturn
 	case millSkiff:
-		stop = "sun_back"
-	default:
+		return "sun_back"
+	case millCage:
+		return choirReturn
+	case millWagon:
+		return coalHome
+	}
+	return ""
+}
+
+func (f *fieldSession) guideToMill(v *fieldFrame) {
+	stop := millStop(f.Marks[millTrail])
+	if stop == "" {
 		return
 	}
 	site := f.place(stop)

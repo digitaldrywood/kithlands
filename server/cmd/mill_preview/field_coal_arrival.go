@@ -643,7 +643,7 @@ func (f *fieldSession) coalReply(site, verb string) {
 		}
 		return
 	case "out", "back", "mill":
-		if verb == "mill" {
+		if verb == "mill" || verb == "back" && f.Marks[millTrail] == millWagon {
 			if site != coalHome || !f.done("coal_roof") || !f.near(f.place(site)) || f.inBattle() {
 				return
 			}

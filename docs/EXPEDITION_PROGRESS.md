@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Pell’s last wagon · #354
+
+[Pell and Aster](proofs/expedition-home-EiYJ1ZQp/pell.webp) now offer the same Home to Old Mill action after their respective campaign hand-ins. TestEarnedPellHome started with the shipping stub, rejected the early request, reloaded the cage guide, took the Tip Yard wagon and ordinary return, reloaded at the launch, crossed by skiff and reloaded at Old Mill with the roof complete and pin preserved. TestEarnedLightshipHome also passed. Chromium showed the reward and the cage marker after selecting the guide. Mac and browser arrival and reload passed.
+
 ## December 30 · Aster’s way home · #354
 
 An agent following the screen from an earned Mint crew reached Old Mill at 20 on the earlier Lightship build. It spent 63 minutes 43 seconds across multiple sessions, including 55 minutes 46 seconds uninterrupted. Drydock sent the party toward water and the final boat had no marker. The new guide uses the central dock crossing and [Aster’s receipt](proofs/expedition-home-EiYJ1ZQp/aster.webp) offers a route home. TestDrydockDirections reached all six dock targets. TestEarnedLightshipHome reloaded the guide, continued on the ordinary boat and cleared it on arriving home. Chromium confirmed the button and pilot marker on a saved level 19 turn-in. Mac and web startup and reload passed. No human duration measured.

@@ -709,6 +709,9 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 		dest = choirHoist
 	case site == choirReturn && verb == "home" && f.done("coal_roof"):
 		dest = coalHome
+		if f.Marks[millTrail] == millCage {
+			f.startMillGuide(millWagon)
+		}
 	}
 	if dest != "" {
 		f.warpInFormation(f.place(dest).point)

@@ -383,18 +383,35 @@ func (f *fieldSession) openQuestHost(id string) bool {
 	return true
 }
 
-const dockHomeGuide = "guide:lightship"
+const dockHomeGuide = "guide:home"
+
+func (f *fieldSession) homeFromHost() (string, int) {
+	var quest string
+	var leg int
+	switch f.meeting.host {
+	case "shoal_carpenter":
+		quest, leg = "shoal_light", millPilot
+	case "choir_pell":
+		quest, leg = "coal_roof", millCage
+	default:
+		return "", 0
+	}
+	if !f.done(quest) || !f.near(f.place(f.meeting.host)) || f.inBattle() {
+		return "", 0
+	}
+	return quest, leg
+}
 
 func (f *fieldSession) hostCard() *councilCard {
 	if f.meeting.host == woodCarver || f.meeting.host == shelfCarver {
 		return f.whaleCard()
 	}
 	c := f.warrantCard(f.questPage(f.meeting))
-	if f.meeting.host == "shoal_carpenter" && f.done("shoal_light") {
-		if c == nil && f.near(f.place(f.meeting.host)) && !f.inBattle() {
-			c = &councilCard{Selected: "shoal_light", Name: f.place(f.meeting.host).Name, Quest: f.secondToll.coal.MillTitle, Question: f.place(lightReturn).Name}
+	if quest, leg := f.homeFromHost(); leg != 0 {
+		if c == nil {
+			c = &councilCard{Selected: quest, Name: f.place(f.meeting.host).Name, Quest: f.secondToll.coal.MillTitle, Question: f.place(millStop(leg)).Name}
 			c.Replies = []answer{{ID: dockHomeGuide, Label: f.secondToll.coal.MillTitle}}
-		} else if c != nil {
+		} else {
 			c.Batch = append(c.Batch, answer{ID: dockHomeGuide, Label: f.secondToll.coal.MillTitle})
 		}
 	}
@@ -761,10 +778,14 @@ func (f *fieldSession) questPage(m questMeeting) *councilCard {
 
 func (f *fieldSession) hostReply(c *councilCard, action string) {
 	m := &f.meeting
-	if action == "reply:"+dockHomeGuide && m.host == "shoal_carpenter" && f.done("shoal_light") && f.near(f.place(m.host)) && !f.inBattle() {
-		f.startMillGuide(millPilot)
+	if action == "reply:"+dockHomeGuide {
+		_, leg := f.homeFromHost()
+		if leg == 0 {
+			return
+		}
+		f.startMillGuide(leg)
 		f.meeting = questMeeting{}
-		f.Progress.Message = f.secondToll.coal.MillTitle + " · " + f.place(lightReturn).Name
+		f.Progress.Message = f.secondToll.coal.MillTitle + " · " + f.place(millStop(leg)).Name
 		return
 	}
 	for _, batch := range c.Batch {

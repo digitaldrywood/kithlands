@@ -95,3 +95,47 @@ func TestEarnedLightshipHome(t *testing.T) {
 		t.Fatal("did not arrive home")
 	}
 }
+
+func TestEarnedPellHome(t *testing.T) {
+	source := os.Getenv("KITHLANDS_PELL_HOME")
+	if source == "" {
+		t.Skip("requires an earned shipping stub before the roof hand-in")
+	}
+	dir := trialBandDir(t)
+	p, save := earnedDrillFrom(t, dir, source, "roof")
+	p.visit("choir_pell")
+	p.turn("reply:" + dockHomeGuide)
+	if p.f.Marks[millTrail] != 0 {
+		t.Fatal("early home guide")
+	}
+	p.claim("coal_roof")
+	if p.v.Council == nil || !slices.ContainsFunc(p.v.Council.Batch, func(a answer) bool { return a.ID == dockHomeGuide }) {
+		t.Fatal("missing Pell return directions")
+	}
+	pin := p.f.Pinned
+	p.turn("reply:" + dockHomeGuide)
+	check := func(stop string) {
+		t.Helper()
+		if p.v.MillGuide == nil || p.v.MillGuide.Action != "use:"+stop || p.v.Guidance != "@mill" || p.f.Pinned != pin || len(p.f.path) != 0 {
+			t.Fatal("lost home directions", stop, p.v.Guidance, p.f.Pinned, p.v.MillGuide)
+		}
+	}
+	check(choirReturn)
+	save("cage")
+	trialCheckpoint(p, dir)
+	check(choirReturn)
+	pierChoice(p.campaign, choirReturn, ":home")
+	check(coalHome)
+	save("wagon")
+	pierChoice(p.campaign, coalHome, ":back")
+	check("salt_back")
+	trialCheckpoint(p, dir)
+	check("salt_back")
+	p.visit("salt_back")
+	check("sun_back")
+	p.visit("sun_back")
+	trialCheckpoint(p, dir)
+	if !p.f.near(p.f.place("roads")) || p.f.Marks[millTrail] != 0 || !p.f.done("coal_roof") || p.f.Pinned != pin {
+		t.Fatal("wrong homecoming", p.f.anchor(), p.f.Pinned)
+	}
+}
