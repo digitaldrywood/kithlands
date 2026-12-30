@@ -51,6 +51,7 @@ type campaign struct {
 	potionsTaken                              int
 	approaches                                int
 	techniqueHits                             map[string]int
+	walkBackFromGrave                         bool
 	onlySkill                                 string
 	ignoreCounters, skipAncestry              bool
 	followGuardHint                           bool
@@ -102,6 +103,9 @@ func (c *campaign) approachQuest(action string) {
 }
 
 func (c *campaign) input(cmd fieldCommand) {
+	if c.walkBackFromGrave {
+		c.f.graveyards = true
+	}
 	if c.rideRoad && cmd.Action == "" && !cmd.Go && !cmd.intentional() && !c.v.Combat && c.v.Council == nil && c.v.Remaining == 0 && len(c.f.path) > 0 && c.f.anchor().dist(c.f.path[len(c.f.path)-1]) >= 12 {
 		if m := c.v.Mount; m != nil && m.Owned && !m.Riding && m.RideBlocked == "" {
 			cmd.Action = "mount:ride:" + m.Hero
@@ -332,6 +336,9 @@ func (c *campaign) input(cmd fieldCommand) {
 	}
 	afterFight := c.v.Combat && !v.Combat && !wiped
 	c.v = v
+	if fallen && c.walkBackFromGrave {
+		c.reclaimFounder()
+	}
 	if c.roadAid != nil && afterFight && !c.roadAid.busy {
 		c.roadAid.regroup(c)
 	}

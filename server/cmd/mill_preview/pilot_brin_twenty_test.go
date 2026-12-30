@@ -29,6 +29,11 @@ func pilotSoloTwenty(t *testing.T, origin, class string, early func(*campaign, b
 	dir := trialBandDir(t)
 	c := freshFounderPilot(t, dir, origin, class)
 	f := c.f
+	c.walkBackFromGrave = true
+	completed := false
+	defer func() {
+		t.Logf("Founder result %s/%s road=%s seed=%d finished=%t clean=%t level=%d elapsed=%.1fs encounters=%d downs=%d wipes=%d", origin, class, road, f.Seed, completed, completed && !t.Failed() && c.wipes == 0, c.v.Level, c.f.Elapsed, c.encounters, c.downs, c.wipes)
+	}()
 	early(c, true)
 	if c.v.Visiting == origin {
 		c.turn("story:leave")
@@ -70,6 +75,42 @@ func pilotSoloTwenty(t *testing.T, origin, class string, early func(*campaign, b
 	p.checkpoint(origin + " " + strings.ToLower(label) + " return")
 	if !p.f.done(end) || p.f.Founder != origin || p.f.heroLevel(origin) != 20 || p.f.Lineup[0] != origin || p.f.hero(origin).ClassID != class {
 		p.fail("lost founder or ending on reload")
+	}
+	completed = true
+}
+
+func (c *campaign) reclaimFounder() {
+	start := c.ticks
+	c.tick("recovery:release")
+	if c.v.Afterlife == nil || c.v.Afterlife.Stage != "spirit" {
+		c.fail("could not release at graveyard")
+	}
+	if !c.f.canReclaim() {
+		c.tick("recovery:walk")
+	}
+	for range 2400 {
+		if c.f.canReclaim() || len(c.f.path) == 0 {
+			break
+		}
+		c.tick("")
+	}
+	if !c.f.canReclaim() {
+		c.fail("spirit could not reach the body")
+	}
+	c.tick("recovery:reclaim")
+	if c.f.departed() || c.v.Afterlife != nil {
+		c.fail("could not reclaim the body")
+	}
+	c.t.Logf("Reclaimed after %.1f simulated seconds at encounter %d", float64(c.ticks-start)*fieldPulse.Seconds(), c.encounters)
+}
+
+func TestFounderGraveyard(t *testing.T) {
+	f := fallenCompany(t)
+	c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{}), walkBackFromGrave: true}
+	at := f.anchor()
+	c.reclaimFounder()
+	if f.anchor().dist(at) > reclaimReach || c.v.Party[0].HP <= 0 || !f.graveyards {
+		t.Fatal("founder did not return to the fight")
 	}
 }
 

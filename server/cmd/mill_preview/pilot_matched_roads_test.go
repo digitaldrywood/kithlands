@@ -27,11 +27,11 @@ type roadFights struct {
 func (j *roadJourney) record(c *campaign, r *roadRoles) {
 	e := c.pressure
 	b := &j.route
-	if grateBit(e.id) != 0 {
+	if grateBit(e.id) != 0 || e.id == coalHound && c.f.Marks[coalPicker] != 0 {
 		b = &j.optional
 	}
 	switch e.id {
-	case canvasTorch, canvasDog, lightCaptain, coalClock, coalHound, cartThief, flockWolf, cinderback, pitchLarva, pitchStoker, sowBoss, choirKeeper, lampLeech, inletCaller, inletRunner, inletHound:
+	case canvasTorch, canvasDog, lightCaptain, coalClock, cartThief, flockWolf, cinderback, pitchLarva, pitchStoker, sowBoss, choirKeeper, lampLeech, inletCaller, inletRunner, inletHound:
 		b = &j.optional
 	}
 	if b.count == 0 {

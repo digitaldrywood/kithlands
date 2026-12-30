@@ -80,8 +80,15 @@ func pilotLeaf(p *pilgrimage, dir string, boss bool, leaf int) {
 				}
 				p.bunk("sow_camp")
 			}
-			if c.f.progress(q) != n+1 || c.wipes != wipes {
+			if c.f.progress(q) != n+1 {
 				c.fail("station " + s.Site)
+			}
+			if c.wipes != wipes {
+				if !c.walkBackFromGrave {
+					c.fail("station " + s.Site)
+				}
+				c.t.Errorf("station %s required recovery after defeat", s.Site)
+				wipes = c.wipes
 			}
 			if n == 1 {
 				trialCheckpoint(p, dir)

@@ -114,3 +114,55 @@ func TestFerra(t *testing.T) {
 		})
 	}
 }
+
+func TestEarnedFerraReturn(t *testing.T) {
+	root := os.Getenv("KITHLANDS_FERRA_REPLAY")
+	if root == "" {
+		t.Skip("set KITHLANDS_FERRA_REPLAY to the two earned trolley decisions")
+	}
+	dir := trialBandDir(t)
+	for _, size := range []int{1, 3} {
+		for _, catch := range []bool{false, true} {
+			t.Run(fmt.Sprintf("party%d/catch%t", size, catch), func(t *testing.T) {
+				p := trialMintRoad(t, filepath.Join(root, fmt.Sprintf("%d-catch.json", size)), dir, size)
+				c := p.campaign
+				if !c.f.ferraReady() || c.f.Marks[cartSignal] != cartChoose {
+					t.Fatal("expected rescue before the trolley")
+				}
+				if !catch {
+					pierChoice(c, cartStart, ":divert:1")
+					if c.f.ferraChase() || c.f.foe(cartThief) == nil || c.f.combatSpec(c.f.foe(cartThief).fieldEnemy).Projectile == "" {
+						t.Fatal("ordinary fight lost its sling")
+					}
+					for range 350 {
+						if c.kills > 0 || c.wipes > 0 {
+							break
+						}
+						c.haulTurn()
+					}
+					if c.kills != 1 || c.f.Marks[cartShoe] != cartRecovered || c.f.Marks[ferraCaught] != 0 || c.f.Marks[cartSignal] != 0 {
+						c.fail("lost the ordinary fight")
+					}
+					return
+				}
+				pilotCatch(p, dir)
+				j := c.f.secondToll.coal.Choir.Jobs[4]
+				pilotSlate(p, dir, j.Quest, false)
+				pierChoice(c, j.Steps[1].Site, ":1:0")
+				c.visit(j.Quest.NPC)
+				c.claim(j.Quest.ID)
+				pierChoice(c, choirReturn, ":home")
+				trialCheckpoint(p, dir)
+				beforeFood, beforeOre := c.f.count("barley_supper"), c.f.count("silver")
+				saveFerra(c, "parcel")
+				pierChoice(c, coalHome, ":parcel")
+				trialCheckpoint(p, dir)
+				c.tick("reply:toll:" + coalHome + ":parcel")
+				food, ore := c.f.count("barley_supper")-beforeFood, c.f.count("silver")-beforeOre
+				if food != 2*(3-c.f.Marks[bottleCrew]) || ore != c.f.Marks[bottleCrew] || c.f.Marks[bottlePaid] != 1 {
+					t.Fatal("wrong parcel", food, ore)
+				}
+			})
+		}
+	}
+}
