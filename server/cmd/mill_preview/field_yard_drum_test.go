@@ -53,7 +53,17 @@ func TestPayDrum(t *testing.T) {
 	if f.inBattle() || f.progress(j.Quest) != 0 {
 		t.Fatal("free lure")
 	}
+	f.Gold = d.Drum.Price - 1
+	f.hoistReply(site, "buy-lure")
+	if f.inBattle() || f.Gold != d.Drum.Price-1 || f.progress(j.Quest) != 0 {
+		t.Fatal("charged for unaffordable bait")
+	}
+	f.Gold = d.Drum.Price
 	f.setCount(item, 1)
+	f.hoistReply(site, "buy-lure")
+	if f.inBattle() || f.Gold != d.Drum.Price || f.count(item) != 1 || f.progress(j.Quest) != 0 {
+		t.Fatal("replaced the original supper with a purchase")
+	}
 	f.hoistReply(site, "lure")
 	f.hoistReply(site, "lure")
 	if f.count(item) != 0 || f.progress(j.Quest) != 1 || f.Marks[yardShift] != drumBaited || !f.foe(yardWick).Chasing {
@@ -103,6 +113,52 @@ func TestPayDrum(t *testing.T) {
 		return
 	}
 	t.Fatal("missing water offer")
+}
+
+func TestEarnedDrumkeeper(t *testing.T) {
+	source := os.Getenv("KITHLANDS_DRUMKEEPER")
+	if source == "" {
+		t.Skip("set KITHLANDS_DRUMKEEPER to a solo founder reaching the drum after eating the supper")
+	}
+	dir := trialBandDir(t)
+	for _, mode := range []string{"buy-lure", "0:0"} {
+		t.Run(mode, func(t *testing.T) {
+			p := soloMintRoad(t, source, dir)
+			c := p.campaign
+			d := &c.f.secondToll.coal.Yard
+			j := d.Jobs[3]
+			site := j.Steps[0].Site
+			c.visit(site)
+			if c.v.Council == nil || len(c.v.Council.Replies) != 2 || c.f.drumBait() || c.f.count(d.Pay[0]) != 0 {
+				t.Fatal("missing earned bait choice")
+			}
+			gold := c.f.Gold
+			paid := mode == "buy-lure"
+			price := 0
+			if paid {
+				price = d.Drum.Price
+			}
+			replyPier(c, site, ":"+mode)
+			chewer, wick := c.f.foe(yardChewer), c.f.foe(yardWick)
+			if !c.v.Combat || c.f.Gold != gold-price || c.f.progress(j.Quest) != 1 || (chewer != nil && chewer.Chasing) == paid || wick == nil || !wick.Chasing {
+				t.Fatal("wrong guard or charge", c.v.Message)
+			}
+			trialCheckpoint(p, dir)
+			c.turn("reply:toll:" + site + ":buy-lure")
+			if c.f.Gold != gold-price || c.f.count(d.Pay[0]) != 0 || (c.f.Marks[yardShift] == drumBaited) != paid {
+				t.Fatal("changed pay drum after reload")
+			}
+			if paid {
+				for n := 0; c.v.Combat && n < 120; n++ {
+					c.fight()
+				}
+				if c.v.Combat || c.wipes != 0 || c.f.progress(j.Quest) != 1 || c.kills != 1 || c.f.Marks[drumWick] == 0 {
+					t.Fatal("failed to isolate the thief")
+				}
+				t.Logf("bought bait for %dg, %d HP left", price, c.v.Party[0].HP)
+			}
+		})
+	}
 }
 
 func TestEarnedPayDrum(t *testing.T) {

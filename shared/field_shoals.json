@@ -173,11 +173,13 @@
   ]
  },
  "hawser":{
-  "lead":"The spare turns freely. The heavy bolt is rusted. Beck points east. “Two in the coils and that hound can cinch the line. Rope burns are slow to heal.”",
-  "task":"Rig the eastern wreck. Spread when the hound leaps. Interrupt Rope burn or step clear.",
+  "reach":9,
+  "notice":["Keep off the coils under the hound. Draw it away, or spread and run clear when the rope slips.","The lamp’s on the same winch. Draw the pilot off the coils or save an interrupt for Rope burn.","The signal flag pulls the winch too. If the rope slips, spread and get out of the ring."],
+  "lead":"The spare turns freely. The heavy bolt is rusted. “See those coils under the hound? Two of you in one loop and it’ll take your ankles. Draw him away from the wreck.”",
+  "task":"Rig the eastern wreck. Lure the hound away. Interrupt Rope burn or spread and step clear.",
   "brace":72,
-  "warn":"Two within %g m will snag the rope. Interrupt or scatter.",
-  "snap":{"name":"Rope burn","warning":"Braced · −%d%% damage · Interrupt or leave the ring.","windup":2.35,"radius":4.25,"impact":15,"crowdPower":6,"woundOnHit":true}
+  "warn":"Two within %g m snag the rope. Interrupt or scatter.",
+  "snap":{"name":"Rope burn","warning":"Braced · −%d%% damage · Spread and step clear, or interrupt.","windup":2.35,"radius":4.25,"impact":15,"crowdPower":6,"woundOnHit":true}
  },
  "relief":{
   "seconds":24,"speed":4.5,"gap":16,

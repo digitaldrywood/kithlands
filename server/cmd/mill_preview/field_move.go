@@ -1080,7 +1080,7 @@ func (f *fieldSession) currentPatrol(i int) patrol {
 		}
 		p.ToX, p.ToZ = p.X, p.Z
 	}
-	if p.ID == wreckHound && i < len(f.Foes) && f.Foes[i].Cast == f.secondToll.shoals.Hawser.Snap.Name {
+	if job, _ := coilWatch(p.ID); job != 0 && i < len(f.Foes) && f.Foes[i].Cast == f.secondToll.shoals.Hawser.Snap.Name {
 		p.FollowUp = &f.secondToll.shoals.Hawser.Snap
 	}
 	if p.ID == yardChewer && p.Opener != nil && p.FollowUp != nil && i < len(f.Foes) {

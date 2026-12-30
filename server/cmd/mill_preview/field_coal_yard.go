@@ -156,10 +156,11 @@ func (f *fieldSession) checkCoalYard() error {
 		if q.Keepsake == nil || q.Keepsake.Name == "" || len(q.Keepsake.Affixes) != 2 || q.Quality <= 0 || q.Quality >= len(f.economy.Rarities) || slot == "" || slots[q.ID] != "" && slots[q.ID] != slot {
 			return fmt.Errorf("invalid hoist fitting %s", q.ID)
 		}
+		if err := f.checkAlternateFitting(q, slot); err != nil {
+			return err
+		}
 		if q.Level <= len(f.rules.Levels) {
-			if err := f.registerSaltFitting(q, slot, slot); err != nil {
-				return err
-			}
+			slots[q.ID] = slot
 		}
 	}
 	if err := f.checkTread(); err != nil {
@@ -194,7 +195,10 @@ func (f *fieldSession) hoistStep(j *worksJob, n int) riverStep {
 	case "coal_lift":
 		s = f.bottleStep(s, n)
 		if n == 0 && f.drumReady() {
-			s.Task = d.Drum.Warning
+			s.Task = fmt.Sprintf(d.Drum.Warning, d.Drum.Price)
+			if f.drumGuard(yardChewer) == nil {
+				s.Task = d.Drum.Alone
+			}
 			s.Line = d.Drum.Guide
 			s.ReadOnly = false
 		}

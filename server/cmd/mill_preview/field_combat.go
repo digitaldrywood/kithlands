@@ -1773,9 +1773,10 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if opening && e.ID == sowWire && f.crossfireShot(e) {
 			return
 		}
-		if opening && e.ID == wreckHound {
+		if opening && e.ID == wreckHound && !e.BraceSpent {
 			s := &f.secondToll.shoals.Hawser.Snap
 			if f.impactCount(center, s.Radius) > 1 {
+				e.BraceSpent = true
 				f.markCast(e, s.Name, s.Windup, s.Radius, center)
 				return
 			}
@@ -1930,6 +1931,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			pos = f.anchor()
 		}
 		if s := p.Opener; s != nil && e.Hits == 0 && e.dist(pos) <= s.Reach && f.mesh.clear(e.point, pos) {
+			if f.Progress.Size > 1 && f.catchCoils(e) {
+				return
+			}
 			e.Hits = 2
 			if wireStop(e.ID) > 1 && f.startWire(e) {
 				return

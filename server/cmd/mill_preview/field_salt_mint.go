@@ -34,10 +34,10 @@ type saltMint struct {
 	Brake mintBrake
 	Jam   struct{ Crew, Shear, Caught, Fork, West, East string }
 	News  struct {
-		Orchard, Islands, Lead, Title, Ask, Back string
-		AshRun, LightRun, Track                  string
-		Light, Slate                             []string
-		open                                     bool
+		Orchard, Islands, Lead, Title, Ask, Back, Skiff string
+		AshRun, LightRun, Track                         string
+		Light, Slate                                    []string
+		open                                            bool
 	}
 	Departure struct {
 		Fork, Wagon, Orchard, Paper, Packet, Track            string
@@ -85,7 +85,7 @@ func (f *fieldSession) initSaltMint(dir string) error {
 		return fmt.Errorf("invalid Mint brake")
 	}
 	news := &d.News
-	if news.AshRun == "" || news.LightRun == "" || strings.Count(news.Track, "%s") != 1 || len(news.Light) != 3 || len(news.Slate) != 3 || slices.Contains(news.Light, "") || slices.Contains(news.Slate, "") || slices.Contains([]string{news.Orchard, news.Islands, news.Lead, news.Title, news.Ask, news.Back}, "") {
+	if strings.Count(news.Skiff, "%d") != 2 || news.AshRun == "" || news.LightRun == "" || strings.Count(news.Track, "%s") != 1 || len(news.Light) != 3 || len(news.Slate) != 3 || slices.Contains(news.Light, "") || slices.Contains(news.Slate, "") || slices.Contains([]string{news.Orchard, news.Islands, news.Lead, news.Title, news.Ask, news.Back}, "") {
 		return fmt.Errorf("missing Old Mill ferry news")
 	}
 	route := d.Departure
@@ -380,6 +380,14 @@ func (f *fieldSession) mintApproach(v *fieldFrame) {
 			return
 		}
 	}
+}
+
+func (f *fieldSession) quayArrival() {
+	if !f.done("coal_roof") && !f.done("shoal_light") {
+		return
+	}
+	skiff, here := f.place("sun_back"), f.anchor()
+	f.Progress.Message = fmt.Sprintf(f.secondToll.mint.News.Skiff, int(math.Round(here.Z-skiff.Z)), int(math.Round(here.X-skiff.X)))
 }
 
 func (f *fieldSession) quayReturn(v *fieldFrame) {

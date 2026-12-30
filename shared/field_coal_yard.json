@@ -33,7 +33,10 @@
   "rail":{"x":68,"z":1106},"bait":{"x":93,"z":1063},
   "crossing":"The chewer’s followed the moving chain south. Report to Myra or use the ropes.",
   "home":"Report to Myra by the north rail for your gloves.",
-  "warning":"Alone at the pay drum? Lure the chewer away with supper.",
+  "warning":"Pay drum · Lure with Barley Lane supper or %dg. Ring free to fight.",
+  "price":12,"buy":"Buy the drumkeeper’s supper as bait · %dg",
+  "short":"No spare supper or gold for bait. Ring to fight or return later.",
+  "alone":"The chewer is away. Check the pay drum.",
   "guide":"Interrupt the dive. Dodge the chain. Retreat north.",
   "ring":"Ring · %s","feed":"Lure chewer · 1 Barley Lane supper",
   "start":"Pay drum! %s closing in. Retreat north to regroup.",
@@ -150,7 +153,7 @@
  "jobs":[
   {"quest":{"id":"coal_smoke","level":15,"npc":"coal_myra","name":"Through smoked glass","xp":420,"gold":21,"icon":"herb",
     "description":"Myra • We need the spare hoist to carry a batch of bottles over the firebreak. Last time we ran it the glare took a chip out of my eye. I’ve got a crate of smoked glass to fit for the crew. Wash the grit off it first.",
-    "returnNote":"Show Myra the finished pair at Hoist House.","readyLine":"I can see the ridge again. That’s where the chain came off.","benefit":"Barley Lane supper for the crossing. Herbalists can bring fresh sage for practice."},
+    "returnNote":"Show Myra the finished pair at Hoist House.","readyLine":"I can see the ridge again. That’s where the chain came off. Save this supper for the pay drum. A chewer will follow the smell right off the rail.","benefit":"Barley Lane supper to lure the chewer at the pay drum. Herbalists can bring fresh sage for practice."},
    "resource":"yard_sage","source":"well","hint":"Herbalists can skip the chest with sage from the bank east of the eye bath.","donate":"Use spare sage",
    "steps":[
     {"site":"toll_pier_coal_yard_rinse","task":"Prepare the eye bath east of Myra.","line":"A brass label reads ‘Rinse in strained sage water’. The medicine chest is west along Iron Track.","choices":["Fetch the sage tin"]},
@@ -177,7 +180,7 @@
     {"site":"toll_pier_coal_yard_lamp","task":"Take the vat route or fight both at the lamp.","line":"The new plate catches the fireman’s light.","choices":["Remember the signal"]},
     {"site":"toll_pier_coal_yard_rope","task":"Answer on the signal ropes west of the lamp.","line":"The longer signal comes back on the opposite side.","choices":["Double pull left","Double pull right"],"retry":"The longer part goes on the opposite rope. First is left, second is right."}]},
   {"quest":{"id":"coal_lift","level":17,"npc":"coal_myra","name":"The travelling oven","xp":590,"gold":28,"icon":"armor","quality":2,
-    "description":"Myra • That’s a full load. Read the brass plate on the drum and remember to count the trolley. Pack a hot supper for the crossing from cage to oven. You can also rest in the toolroom by the alley.",
+    "description":"Myra • That’s a full load. Read the brass plate on the drum and remember to count the trolley. Save a Barley Lane supper to lure the chewer off the rail. You can also rest in the toolroom by the alley.",
     "returnNote":"The chain chewer patrols the way back. Stop at the toolroom bunk northwest of the cradle before reporting to Myra.","readyLine":"Not a single chip. Here, I lined these myself. Don’t touch anything red with them.","benefit":"Choose a fitting for Myra’s insulated gloves.",
     "keepsake":{"name":"The sling maker’s gloves","icon":"armor","affixes":["Kingfisher","Heron"]}},
    "steps":[

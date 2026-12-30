@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Pay drum, deck coils and the road home · #354
+
+[The pay drum](proofs/expedition-rigging-EAY9mjuD/drum.webp) keeps the direct fight free. An unreserved supper draws off the chewer. The drumkeeper offers bait for 12 gold if the player has no spare meal. [Rope burn](proofs/expedition-rigging-EAY9mjuD/rope.webp) can now catch two nearby crew at three Tidemarks posts. In the [combat branch replays](proofs/expedition-rigging-EAY9mjuD/crew.csv), the preset trio fell to 44% and spent a meal and water. Two manual handoffs kept the trio at 64% or above with no supplies spent. Solo took 554 damage in 18 encounters, matching the prior run. [The return message](proofs/expedition-rigging-EAY9mjuD/quay.webp) now gives the two legs to the skiff from the actual landing. TestReturnSkiffDirections reached the skiff first on both paths. The browser check used a test landing save.
+
 ## December 30 · Local release 90d93fdfc · #354, #355
 
 The signed local Mac app and five previews passed desktop arrival and reload, TestPlayTrial20Mac, Chromium reload and fifteen file comparisons. Twelve combined controls passed alongside two continuous Mint departures and a separate stale recipient check across party changes. Retested nine older suite failures against 90d93fdfc. All nine passed, including both ShoalCrossings variants. The full older suite is still running. The fresh creation sweeps use 9cbae1bc6. They cannot establish timing for this release.

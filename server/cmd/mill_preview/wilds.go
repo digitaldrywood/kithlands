@@ -333,6 +333,9 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 		}
 		f.warpInFormation(arrival)
 		f.Progress.Message = s.Name
+		if dest == "salt_out" {
+			f.quayArrival()
+		}
 		if s.ID == "roads" && f.showNoonFerry() {
 			f.Progress.Message += " · " + f.secondToll.hearing.Noon.Flood.Return
 		}

@@ -14,12 +14,17 @@ const (
 )
 
 type yardDrum struct {
+	Price                                                                        int
+	Buy, Short, Alone                                                            string
 	Rail, Bait                                                                   point
 	Crossing, Home, Warning, Guide, Ring, Feed, Start, Clear, Back, Stock, Press string
 }
 
 func (d *yardDrum) check(f *fieldSession) error {
 	yard := &f.secondToll.coal.Yard
+	if d.Price <= 0 || strings.Count(d.Buy, "%d") != 1 || strings.Count(d.Warning, "%d") != 1 || d.Short == "" || d.Alone == "" {
+		return fmt.Errorf("invalid pay drum bait")
+	}
 	if len(yard.Jobs[3].Steps) == 0 || f.material(yard.Pay[0]).Use != "Eat" || slices.Contains([]string{d.Crossing, d.Home, d.Warning, d.Guide, d.Feed, d.Clear, d.Back, d.Stock, d.Press}, "") || strings.Count(d.Ring, "%s") != 1 || strings.Count(d.Start, "%s") != 1 {
 		return fmt.Errorf("incomplete pay drum")
 	}
@@ -88,8 +93,16 @@ func (f *fieldSession) drumCard(c *councilCard, add func(string, string)) {
 		return
 	}
 	add("0:0", fmt.Sprintf(d.Ring, strings.Join(names, " + ")))
-	if f.drumBait() {
+	if f.drumGuard(yardChewer) == nil {
+		return
+	}
+	switch {
+	case f.drumBait():
 		add("lure", d.Feed)
+	case f.Gold >= d.Price:
+		add("buy-lure", fmt.Sprintf(d.Buy, d.Price))
+	default:
+		c.Question = d.Short
 	}
 }
 
@@ -98,12 +111,20 @@ func (f *fieldSession) ringDrum(site, verb, event string) {
 		return
 	}
 	yard := &f.secondToll.coal.Yard
-	if verb == "lure" {
+	switch verb {
+	case "lure":
 		if !f.drumBait() || !f.take(yard.Pay[0], 1) {
 			return
 		}
 		f.shiftChewer(drumBaited)
-	} else if verb != "0:0" {
+	case "buy-lure":
+		if f.Gold < yard.Drum.Price || f.drumGuard(yardChewer) == nil || f.drumBait() {
+			return
+		}
+		f.Gold -= yard.Drum.Price
+		f.shiftChewer(drumBaited)
+	case "0:0":
+	default:
 		return
 	}
 	f.questItem(event, 1)

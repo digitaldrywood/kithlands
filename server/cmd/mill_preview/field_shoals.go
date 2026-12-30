@@ -52,13 +52,16 @@ func (f *fieldSession) warrantPath() *warrantPath {
 const wreckHound = "shoal_scavenger"
 
 type wreckHawser struct {
+	Reach            float64
+	Notice           [3]string
 	Brace            int
 	Warn, Lead, Task string
 	Snap             patrolStrike
 }
 
 func (f *fieldSession) lineTaut(e *foeState) bool {
-	return e.ID == wreckHound && liveBlast(e) && e.Cast == f.secondToll.shoals.Hawser.Snap.Name
+	job, _ := coilWatch(e.ID)
+	return job != 0 && liveBlast(e) && e.Cast == f.secondToll.shoals.Hawser.Snap.Name
 }
 
 type tidalShoals struct {
@@ -326,7 +329,7 @@ func (f *fieldSession) checkShoals() error {
 		return err
 	}
 	h := &d.Hawser
-	if h.Brace <= 0 || h.Brace >= 100 || h.Lead == "" || h.Task == "" || !strings.Contains(h.Warn, "%g") || !strings.Contains(h.Snap.Warning, "%d%%") || h.Snap.Name == "" || h.Snap.Windup < 2 || h.Snap.Radius <= 0 || h.Snap.Impact <= 0 || h.Snap.CrowdPower < 0 || h.Snap.CrowdPower > f.rules.Tempest.Overlap || !h.Snap.WoundOnHit {
+	if h.Reach < h.Snap.Radius || slices.Contains(h.Notice[:], "") || h.Brace <= 0 || h.Brace >= 100 || h.Lead == "" || h.Task == "" || !strings.Contains(h.Warn, "%g") || !strings.Contains(h.Snap.Warning, "%d%%") || h.Snap.Name == "" || h.Snap.Windup < 2 || h.Snap.Radius <= 0 || h.Snap.Impact <= 0 || h.Snap.CrowdPower < 0 || h.Snap.CrowdPower > f.rules.Tempest.Overlap || !h.Snap.WoundOnHit {
 		return fmt.Errorf("invalid wreck line")
 	}
 	if err := f.checkInquiry(); err != nil {
@@ -787,6 +790,9 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 			} else if i < 15 {
 				q.Benefit += " " + d.Lightship.Cradle.Return
 			}
+		}
+		if i >= 7 && i <= 9 && f.Progress.Size > 1 && !f.done(q.ID) {
+			q.Description += " " + d.Hawser.Notice[i-7]
 		}
 		if i == 11 {
 			if f.Marks[provingReceipt] > 0 {
@@ -1340,6 +1346,9 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		if dest, _ := f.shoalCrossing(site); dest != "" {
 			f.warpInFormation(f.place(dest).point)
 			f.Progress.Message = f.place(dest).Name
+			if (dest == lightFerry || dest == "salt_out") && f.done("shoal_light") {
+				f.quayArrival()
+			}
 			if (dest == shoalReturn || dest == shoalFerry) && !f.done(shoalPass) && f.Marks["accepted:"+shoalPass] > 0 {
 				q := f.secondToll.shoals.Jobs[0].Quest
 				n := f.progress(q)

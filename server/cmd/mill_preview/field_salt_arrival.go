@@ -95,12 +95,19 @@ func (f *fieldSession) registerSaltFitting(q questDef, slot, expected string) er
 			return fmt.Errorf("unknown finish %q for %q", affix, q.ID)
 		}
 	}
+	if err := f.checkAlternateFitting(q, slot); err != nil {
+		return err
+	}
+	slots[q.ID] = slot
+	return nil
+}
+
+func (f *fieldSession) checkAlternateFitting(q questDef, slot string) error {
 	if alt := q.Keepsake.Alternate; alt != nil {
 		if alt.Name == "" || alt.Slot == slot || f.slotLabel(alt.Slot) == "" || !slices.ContainsFunc(f.economy.Affixes, func(item itemAffix) bool { return item.Name == alt.Affix }) {
 			return fmt.Errorf("invalid alternative fitting for %q", q.ID)
 		}
 	}
-	slots[q.ID] = slot
 	return nil
 }
 

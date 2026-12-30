@@ -131,6 +131,7 @@
   "buy":"%s · %dg · In bags %d","purse":"Purse · %dg","poor":"You’re short on gold.","receipt":"Packed %s."
  },
  "news":{
+  "skiff":"Old Mill · Walk %d m north, then %d m west to the Kingfisher Vale skiff.",
   "orchard":"The pickers sleep under a broken roof. The kiln needs that same load of slate to run its cage in the rain.",
   "islands":"Even the free boats can’t sail in fog with the lightship dark. The islanders need meal and a way to get their sick ashore.",
   "lead":"Skipper Nessa at the Old Mill ferry will hear how it went before I do.",

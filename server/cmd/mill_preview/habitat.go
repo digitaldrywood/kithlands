@@ -257,7 +257,7 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 					return d.Copper.Rush, travel, false, false
 				}
 			}
-			if e.ID == wreckHound && f.impactCount(point{e.AOEX, e.AOEZ}, f.secondToll.shoals.Hawser.Snap.Radius) > 1 {
+			if e.ID == wreckHound && !e.BraceSpent && f.impactCount(point{e.AOEX, e.AOEZ}, f.secondToll.shoals.Hawser.Snap.Radius) > 1 {
 				e.PriorityWarning = true
 				h := &f.secondToll.shoals.Hawser
 				return fmt.Sprintf(h.Warn, h.Snap.Radius), travel, false, false
