@@ -89,6 +89,10 @@ This is an example of the resolution required before production. Titles are work
 | Z01.37 noon_burden | Level 6 after .36 | Decide which evidence to carry from Harl’s impound. | 46 XP, 7 gold |
 | Z01.38 noon_roll | Level 7 after .37 | Reconstruct the missing crew list with Elka. | 59 XP, 9 gold |
 | Z01.39 noon_pay | Level 9 after .38 | Recover six wages and decide who gets the boat. | 91 XP, 0 gold, a school chart or a working crew at Saltglass |
+| Z01.40 noon_six | Level 9 after .39 | Select tools or bedding, drive the thief from Harl’s impound and lift the gate. | 73 XP, 11 gold |
+| Z01.41 noon_fare | Level 9 after .40 | Guide the displaced families to dry ground using the school chart or the crew’s tow. | 80 XP, 13 gold, a lasting service at the landing |
+| Z01.42 iva_mesh | Level 4 with Fenn after Glasshouse | Free Liss at Ravenglass with a bandage or take the load on the hooks. | 16 XP, 8 gold, the condition of her wrist affects the crossing |
+| Z01.43 iva_sting | Level 4 after .42 | Turn the catch away from the children and isolate the Nettle bell at the silt vent. | 21 XP, 10 gold, gloves and help at the Tern’s brake |
 
 **Pilot gate.** First implement only .01–.03. Accept either choice from a clean Alden save and a nonhuman healer, including a solo noncrafter. Log outbound time, time lost, optional fights and reward. Save after finding the die, after choosing a claimant and after first use of the new service. On each reload, exactly one outcome is active, the gate stays open, the other claimant has appropriate dialogue and repeated turn-in gives no second payment. Verify prior Vale saves have a deliberate entry rule. Capture browser and Mac proof before expanding to .04–.08.
 

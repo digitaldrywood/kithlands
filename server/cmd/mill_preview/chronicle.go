@@ -337,6 +337,7 @@ func (f *fieldSession) storyNotes(d storyDef, step int) []storyNote {
 				a := d.Chronicle.Manifest.Assay
 				notes[len(notes)-1].Text = a.Result + " " + a.Benefit
 			}
+			notes[len(notes)-1].Text += " " + f.secondToll.nets.Assembly
 		}
 		if i == councilVisit {
 			notes[councilVisit].Text = d.Chronicle.Speaker + " · " + d.Chronicle.Clue + "\n" + d.Chronicle.Question + "\n\n" + note.Text

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Liss and the Tern · #346
+
+TestFreshFerryNets reached Sootscar by taking the shore line, using First Aid, following the watch route or bringing a party. Each reloaded after the first cargo fight. The extra level on the wetlands path did not skip the Hartwood encounter. Verified the net drum, hooks, gate and vent in Chrome. Moved the net drum clear of the character after checking the opening view. Z01.42–43 and the two Vale flood briefs bring the planning catalog to 442. The regular cap stays at 15.
+
 ## December 29 · An alternate road through the Vale · #346
 
 Z01.40–41 carry the court decision into a flood evacuation, a permanent service and the crossing. [Matched solo runs](proofs/expedition-flood-B2Rg2LEV/vale-control.csv) used the same seeds and builds per character. The school route cut 555.6 simulated seconds for Mira. The workers cut 449.6 for Rook. Both reached Lightship and reloaded at 20 with no downs, as did both controls. This adds route variety and shortens the fastest known path. Checked both dock cards again after replacing outdated wage instructions. TestNoonFlood, TestEarnedNoonFlood, TestNoonFerryOffer, TestNoonBoat and TestNoonRecovery passed.

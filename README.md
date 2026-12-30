@@ -248,6 +248,8 @@ Finish Grain or Iron in Kingfisher Weir. Click a signal ring once or use F nearb
 
 In Glasshouse Hollow, take shelter in the marked shell after each press of the bellows. Click Vent glass or tap F before the surge ends to set the rib early. Vent all three ribs for a spare Starfall crystal. Waiting in shelter still completes each rib.
 
+At level 4 with Fenn in the crew, meet Iva near the mill. Follow [the net drum and the silt vent](docs/proofs/expedition-net-J607KG12/net.webp) to find what caught Liss. A leader trained in First Aid can spend a bandage to protect her wrist. Otherwise take the strain on the shore hooks. Liss will remember it when you work the Tern’s brake.
+
 After Fenn helps Pip, find Ansel on the second pier south of the Old Mill at level 3 or later. Compare the second bite at the millrace and Pilgrim’s Crossing. Cinn will help you pick one bank for a nursery. Look for three glass tubes beside the water. They catch one bad pull per cast there.
 
 ## Cover a shift at Saffron Quay

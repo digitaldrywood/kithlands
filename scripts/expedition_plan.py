@@ -18,7 +18,7 @@ EXTRA_HOMELAND_BRIEFS = {
     "H08.11": ("fen_shoal", "fish", "side_shoal"),
     "H09.11": ("cloister_lifeline", "watch", "side_lifeline"),
 }
-REGIONAL_BRIEFS = {"Z01": 39, "Z02": 33, "Z03": 56, "Z04": 31, "Z05": 32, "Z06": 35, "Z07": 14}
+REGIONAL_BRIEFS = {"Z01": 43, "Z02": 33, "Z03": 56, "Z04": 31, "Z05": 32, "Z06": 35, "Z07": 14}
 TRIAL_REGIONS = {"Z05": "walking_wood", "Z06": "shelf", "Z07": "basin"}
 
 
@@ -87,6 +87,8 @@ def briefs():
     extras["short_pan"] = data("short_pan")["quest"]
     extras["walking_cutting"] = data("cutting")["quest"]
     extras["fry_glass"] = data("fry")["quest"]
+    extras.update({job["id"]: job for job in [j["quest"] for j in data("ferry_nets")["jobs"]]})
+    extras.update({job["id"]: job for job in data("noon")["flood"]["jobs"]})
     extras.update({job["id"]: job for job in data("noon")["jobs"]})
     extras["winter_relief"] = data("relief")["quest"]
     extras["winter_thrush"] = data("thrush")["quest"]

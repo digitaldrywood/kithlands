@@ -37,6 +37,7 @@ type secondTollDef struct {
 	rescue                                                  winterRescue
 	cargo                                                   winterCargo
 	collar                                                  collarHunt
+	nets                                                    ferryNets
 	hind                                                    hindCensus
 	tern                                                    winterBoat
 	walk                                                    ropewalk
@@ -171,6 +172,9 @@ func (f *fieldSession) initSecondToll(dir string) error {
 	if err := f.initCollar(dir); err != nil {
 		return err
 	}
+	if err := f.initFerryNets(dir); err != nil {
+		return err
+	}
 	if err := f.initHind(dir); err != nil {
 		return err
 	}
@@ -214,6 +218,7 @@ func (f *fieldSession) prepareTollLookout() {
 		f.endCargo("")
 	}
 	f.prepareSaltCeasefire()
+	f.prepareNettleBell()
 	f.hideCollarHound()
 	f.prepareReedCrown()
 	f.prepareRoost()

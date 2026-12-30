@@ -33,6 +33,15 @@ func marker(site: Dictionary, wood: Material) -> Node3D:
 	piece.visibility_range_end = 42.
 	var c := Carving.new(site.id)
 	match site.id:
+		"toll_pier_iva_drum", "toll_pier_iva_rope", "toll_pier_iva_gate", "toll_pier_iva_vent":
+			var station: String = site.id.trim_prefix("toll_pier_iva_")
+			if station == "drum":
+				piece.position += Vector3(1.53, 0., .52)
+			elif station == "gate":
+				piece.position += Vector3(1.41, 0., -.46)
+			elif station == "rope":
+				piece.position += Vector3(.88, 0., -.65)
+			_net_station(c, station)
 		"toll_pier_cutting_west", "toll_pier_cutting_east":
 			_willow(c, piece, site.id, wood)
 		"toll_pier_knock_heath", "toll_pier_knock_ruin":
@@ -399,6 +408,68 @@ func marker(site: Dictionary, wood: Material) -> Node3D:
 	if _leases.has(site.id):
 		_lease_bounds[site.id] = bounds[site.id]
 	return piece
+
+
+func _net_station(c, kind: String) -> void:
+	var copper := "ce7840"
+	var faded := "467678"
+	var tar := "402c25"
+	if kind == "rope":
+		c.beam(Vector3.ZERO, Vector3.UP * 1.72, .156, OAK, .123, 9)
+		for i in 3:
+			var hook := Vector3(0., .46 + .44 * i, .17)
+			c.slab(hook, Vector3(.35, .19, .1), METAL)
+			c.beam(hook, hook + Vector3(0., -.07, .25), .045, copper)
+			c.beam(hook + Vector3(0., -.07, .25), hook + Vector3(0., .08, .28), .045, copper)
+		for i in 5:
+			var y := .08 + .066 * i
+			c.beam(Vector3(0., y, 0.), Vector3(0., y + .061, 0.), .38 - i * .023, ROPE, -1., 12)
+		c.rope(Vector3(.25, .29, .15), Vector3(0., 1.32, .35), .22, .028, ROPE)
+		c.rope(Vector3(0., 1.32, .35), Vector3(-.49, .58, .16), .2, .028, ROPE)
+		c.beam(Vector3(-.49, .36, .16), Vector3(-.49, .63, .16), .13, copper, .09)
+		return
+	if kind == "vent":
+		for side in [-1., 1.]:
+			c.crag(Vector3(.69 * side, .06, 0.), Vector3(.32, .33, .44), ["5b5951", "746956", "5c624a"])
+		c.beam(Vector3(0., -.09, .28), Vector3(0., .037, .28), .79, "2b5451", .7, 11)
+		c.arch(Vector3(0., .35, 0.), .49, .21, .62, ["776653", "93816b", "685953"], 11)
+		c.slab(Vector3(0., .35, 0.), Vector3(1.37, .7, .55), tar)
+		c.beam(Vector3(0., .35, 0.), Vector3(0., .35, .28), .48, "152d2d", -1., 14)
+		for i in range(-2, 3):
+			var x := .18 * i
+			c.beam(Vector3(x, .03, .32), Vector3(x, .35 + sqrt(.24 - x * x), .32), .031, METAL)
+			c.rope(Vector3(x, .45, .34), Vector3(x + .088, .04, .58), .14, .022, "779642")
+		c.slab(Vector3(0., .42, .35), Vector3(1.27, .095, .06), copper)
+		return
+	var drum := kind == "drum"
+	for side in [-1., 1.]:
+		var x: float = side * .73
+		c.slab(Vector3(x, .1, 0.), Vector3(.22, .2, .86), tar)
+		c.beam(Vector3(x, 0., 0.), Vector3(x, 1.15, 0.), .122, OAK)
+		c.beam(Vector3(x, .93, 0.), Vector3(x, 1.02, 0.), .133, copper)
+		if drum:
+			c.beam(Vector3(x * .67, .76, 0.), Vector3(x * .79, .76, 0.), .44, EDGE, -1., 14)
+	if drum:
+		c.beam(Vector3(-.92, .76, 0.), Vector3(1., .76, 0.), .081, METAL)
+		for i in 13:
+			var x := -.49 + .075 * i
+			c.beam(Vector3(x, .76, 0.), Vector3(x + .073, .76, 0.), .34, faded if i % 3 else ROPE, -1., 12)
+		c.beam(Vector3(.98, .76, 0.), Vector3(.98, 1.05, .2), .047, METAL)
+		c.beam(Vector3(.98, 1.05, .2), Vector3(1.21, 1.05, .2), .06, EDGE)
+		for i in 6:
+			var x := -.4 + i * .16
+			c.rope(Vector3(x, .81, .33), Vector3(x * 1.23, .03, .78), .23, .012, ROPE)
+		for i in 4:
+			var z := .36 + .096 * i
+			c.rope(Vector3(-.47, .72 - .19 * i, z), Vector3(.47, .72 - .19 * i, z), .053, .013, faded)
+	else:
+		for i in 3:
+			c.slab(Vector3(0., .28 + .2 * i, 0.), Vector3(1.42, .175, .105), faded if i != 1 else OAK)
+		c.rope(Vector3(-.74, 1.1, 0.), Vector3(.74, 1.1, 0.), .15, .028, ROPE)
+		for i in 5:
+			var x := (i - 2) * .265
+			var y := .95 + .28 * x * x
+			c.beam(Vector3(x, y - .12, 0.), Vector3(x, y + .065, 0.), .086, copper if i % 2 else ROPE)
 
 
 func _speaking_pipe(c, piece: MeshInstance3D, route: String) -> void:

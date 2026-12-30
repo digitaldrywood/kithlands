@@ -57,6 +57,11 @@ func TestPilotTernHealer(t *testing.T) {
 
 func pilotTern(c *campaign, bank string, expire bool) {
 	c.t.Helper()
+	pilotTernBrake(c, bank, expire, nil)
+}
+
+func pilotTernBrake(c *campaign, bank string, expire bool, atBrake func()) {
+	c.t.Helper()
 	start, xp, encounters := c.f.Elapsed, c.f.Progress.XP, c.encounters
 	c.acceptQuest("winter_oar")
 	pierChoice(c, ternBow, ":winter_oar:0:0")
@@ -66,7 +71,11 @@ func pilotTern(c *campaign, bank string, expire bool) {
 	c.visit("winter_pilot")
 	c.claim("winter_oar")
 	c.acceptQuest("winter_brake")
-	pierChoice(c, "toll_pier_ice_reed", ":winter_brake:0:0")
+	c.visit("toll_pier_ice_reed")
+	if atBrake != nil {
+		atBrake()
+	}
+	replyPier(c, "toll_pier_ice_reed", ":winter_brake:0:0")
 	if expire {
 		for i := 0; i < 500 && c.f.Elapsed < float64(c.f.Marks[ternDeadline])+1; i++ {
 			c.tick("")

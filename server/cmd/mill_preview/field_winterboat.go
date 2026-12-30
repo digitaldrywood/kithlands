@@ -91,6 +91,10 @@ func (f *fieldSession) winterStation(j riverJob, n int) riverStep {
 	}
 	switch j.Quest.ID {
 	case "winter_brake":
+		if f.done(ivaSting) && f.Marks[ivaWrapped] > 0 {
+			s.Task = f.secondToll.nets.Held
+			break
+		}
 		left := f.Marks[ternDeadline] - int(math.Floor(f.Elapsed))
 		if left <= 0 {
 			s = j.Steps[0]
@@ -174,6 +178,12 @@ func (f *fieldSession) ternCard(site fieldSite, c *councilCard, add func(string,
 		return nil
 	}
 	c.Quest, c.Question, c.Clue = q.Name, s.Task, s.Line
+	if q.ID == "winter_brake" && site.ID == f.secondToll.tern.Jobs[1].Steps[0].Site && f.done(ivaSting) {
+		c.Clue = fmt.Sprintf(f.secondToll.nets.Helper, f.secondToll.tern.Seconds+f.secondToll.nets.Extra)
+		if f.Marks[ivaWrapped] > 0 {
+			c.Clue = f.secondToll.nets.Boat
+		}
+	}
 	if s.Retry != "" && f.Marks["retry:"+s.Site] > 0 {
 		c.Question = s.Retry
 	}
@@ -234,6 +244,9 @@ func (f *fieldSession) ternReply(site, verb string) {
 			f.Marks[ternBank] = i + 1
 		case q.ID == "winter_brake" && site == f.secondToll.tern.Jobs[1].Steps[0].Site:
 			f.Marks[ternDeadline] = int(math.Ceil(f.Elapsed)) + f.secondToll.tern.Seconds
+			if f.done(ivaSting) && f.Marks[ivaWrapped] == 0 {
+				f.Marks[ternDeadline] += f.secondToll.nets.Extra
+			}
 			f.dirty = true
 			if n == 1 {
 				f.Progress.Message = "The rope runs free again. Run south to Venn."

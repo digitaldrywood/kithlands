@@ -1,0 +1,46 @@
+{
+  "iva_nets":"vale","areas":[],"blocks":[],
+  "sites":[
+    {"id":"iva_diver","kind":"npc","name":"Iva, net diver","model":"Courier","x":-10.5,"z":6.8},
+    {"id":"toll_pier_iva_drum","kind":"toll","name":"Ravenglass net drum","prop":"treasure","x":-4.9,"z":39.2},
+    {"id":"toll_pier_iva_rope","kind":"toll","name":"Shore line","prop":"treasure","x":-12.2,"z":33.2},
+    {"id":"toll_pier_iva_diver","kind":"toll","name":"Liss, net fisher","prop":"npc","model":"Weaver","x":7.85,"z":43.4},
+    {"id":"toll_pier_iva_gate","kind":"toll","name":"Float gate","prop":"treasure","x":20,"z":56.3},
+    {"id":"toll_pier_iva_vent","kind":"toll","name":"Silt vent","prop":"treasure","x":29,"z":52.6}
+  ],
+  "patrols":[
+    {"id":"iva_jelly","name":"Nettle bell","kind":"slime","level":4,"x":25,"z":55,"to_x":26,"to_z":54,
+     "trap":{"opener":{"name":"Nettle sting","warning":"Guard or step away from the stinging tentacles.","windup":2.55,"radius":2.4},
+             "followUp":{"name":"Tangled net","warning":"Back out of the spreading net.","windup":2.1,"radius":3.65,"impact":3}}}
+  ],
+  "jobs":[
+    {"quest":{"id":"iva_mesh","name":"Three knocks under the bridge","level":4,"npc":"iva_diver","campaign":true,"icon":"fish","xp":16,"gold":8,
+       "description":"Iva • Liss and I knock on the posts when the river gets too loud to shout. Three knocks means cut the net. I’ve been cutting all morning and she’s still knocking.",
+       "partyGuide":"Solo","partyAdvice":"Follow the shore south. Bring a spare bandage if you know First Aid, or use the shore line.",
+       "returnNote":"Tell Iva on the second pier that Liss is free.","readyLine":"She came in here tapping three times on every post she passed. I very nearly threw my knife at her.",
+       "benefit":"Find what dragged Liss under. A sound wrist lets her hold the Tern’s brake."},
+     "steps":[
+       {"site":"toll_pier_iva_drum","task":"Inspect the net drum south of Ravenglass Bridge","line":"The net bites into a wrist just below the surface. Each turn of the drum tightens it. The shore line can take the strain, or a bandage under the mesh would let Liss slip her hand out.","choices":["Rig the shore line","Use 1 bandage"],"correct":0},
+       {"site":"toll_pier_iva_rope","task":"Rig the shore line west of the bridge","line":"The upper hook lifts the float. The middle hook holds it. The lower hook lets the drum unwind. Lift the float, hold it, then ease the drum.","choices":["Lift the float","Hold the float","Ease the drum"],"correct":0,"retry":"The line slips off. Lift, hold, then ease."},
+       {"site":"toll_pier_iva_diver","task":"Reach Liss beside the skiff, east of the bridge","line":"Liss rubs the marks on her wrist. “I thought that bell was one of our floats. It folded round my oar. Look at those welts.”","choices":["Bring Iva the oar"],"correct":0}]},
+    {"quest":{"id":"iva_sting","name":"The bell in the net","level":4,"npc":"iva_diver","campaign":true,"icon":"guard","xp":21,"gold":10,"quality":1,
+       "description":"Iva • Feel those fine hairs? They’ll sting for days. If that bell drifts up to the ferry, the next child trailing a hand over the side will get the lot.",
+       "partyGuide":"Solo if isolated","partyAdvice":"Go south past the ferry landing, then east. Guard the sting or step clear.",
+       "returnNote":"Report to Iva and Liss at the second pier.","readyLine":"Liss wants to know if you’ve met Nim. She’s bringing her good rope to Sailcloth Quay. Ask her to help with the Tern.",
+       "benefit":"Gloves and a second pair of hands at the Tern’s brake."},
+     "steps":[
+       {"site":"toll_pier_iva_gate","task":"Set the float gate on the Old Ferry Path","line":"Downstream lie the skiffs. Upriver is a dry pocket with one vent. Where will you send the catch?","choices":["Toward the skiffs","Toward the vent"],"correct":1,"retry":"A child is leaning over the gunwale. Turn it upstream."},
+       {"site":"toll_pier_iva_vent","task":"Open the silt vent east of the gate","line":"A green bell fills the vent. Opening it will draw out a level 4 jelly. Guard or step clear of the sting. If it catches you, leave the spreading net.","choices":["Open the vent"],"correct":0},
+       {"site":"toll_pier_iva_vent","task":"Defeat the Nettle bell by the silt vent","line":"Follow the green strands west toward the float gate.","choices":["Leave the vent open"],"correct":0}]}
+  ],
+  "aid":"A leader with First Aid can use 1 spare bandage. The shore line needs no supplies.",
+  "braced":"Liss slides free. “Still got my grip!”",
+  "rope":["The float sits low.","The float rises.","The float holds. Ease it now."],
+  "seal":"Iva • You remember the seal I fitted? If the bell poisons you, a health potion clears the sting too. Bram sells them west of camp.",
+  "boat":"Liss steps out of the shed. “I can hold the brake. Get down to Venn. I won’t let it roll back on you.”",
+  "held":"Liss holds the brake. Take the line from Venn to the south.",
+  "helper":"Liss sets a loop of rope beneath the pawl. “My wrist won’t take the weight. This’ll give you %d seconds to get to Venn.”",
+  "slot":"hands","extra":12,"wrap":"bandage",
+  "coda":"Liss takes her good rope to the Tern at Sailcloth Quay.",
+  "assembly":"At level 4, look for Iva beside the second pier south of camp."
+}

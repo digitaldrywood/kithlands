@@ -848,6 +848,11 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	if (e.ID == chainHound || e.ID == chainSlinger) && !f.collarDormant(e.ID) {
 		trailNotice = f.collarDefeat(e.ID)
 	}
+	if e.ID == nettleBell && f.nettleLoose() {
+		q := f.secondToll.nets.Jobs[1].Quest
+		f.questItem(q.Event, 1)
+		trailNotice = q.ReturnNote
+	}
 	f.reedDrop(e.ID, &p)
 	f.roostDrop(e.ID, &p)
 	f.wellDrop(e.ID)
@@ -1156,6 +1161,9 @@ func (f *fieldSession) volleyTarget(e *foeState, s *storyStrike) int {
 }
 
 func (f *fieldSession) encounterDormant(id string) bool {
+	if id == nettleBell {
+		return !f.nettleLoose()
+	}
 	return f.mintDormant(id) || f.lightshipDormant(id) || f.kiteDormant(id) || f.sowDormant(id) || f.collarDormant(id) || f.reedDormant(id) || f.roostDormant(id) || f.wellDormant(id)
 }
 
