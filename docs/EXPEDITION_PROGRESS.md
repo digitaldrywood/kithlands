@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Two roads from the Mint · #354, #355
+
+TestMatchedMintRoads from a solo level 15 save finished [both roads](proofs/expedition-crossing-ggCk2PGw/solo.csv) on the 4054890ca game code in 3,025.1 simulated seconds combined. No downs. Lightship used five meals and one drink, Orchard eight meals and three drinks. The basic trio avoided damage across four consecutive early Lightship pulls on 80779dfd8. On Orchard the summary missed four equipped companion rewards visible in the wear records. Check the next fight after each choice and reconcile the rewards before tuning. No first-time player minutes verified.
+
 ## December 30 · White Howl · #354
 
 [The melee warning](proofs/expedition-crossing-ggCk2PGw/howl.webp) calls out a dodge past the wolf when the exit is safe and names a ready guard between rings. In earned solo replays, following the cues took Mira’s minimum health from 4% to 39% and Vara’s from 1% to 46%. Both used a potion. Basic attacks alone still lost within nine seconds. TestWhiteHowlCloseRange, TestDodgeExitWhiteHowl and the headless reticle test passed. The night car also explains why taking the aid kit leaves the pack together.
