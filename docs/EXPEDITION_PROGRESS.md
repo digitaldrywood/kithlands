@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Two passengers on the way back · #354
+
+The [licence run at Cod’s End](proofs/expedition-twin-Hwtd2o5F/pickup.webp) now lets a trio collect both twins without repeating the outbound journey. The first passenger snares the attackers at one winch. [West and east replays](proofs/expedition-twin-Hwtd2o5F/returns.txt) finished both fights and hand-ins in 185.8 and 184.5 simulated seconds with 52% and 71% minimum health. TestEarnedReturnRescue reloaded afloat and after payment, checked that the licence paid once, and followed the lead to Aster. TestBreach, TestLaunchRecovery and TestReturnRescuePutIn covered the original route, solo delivery, older saves and putting in early.
+
 ## December 30 · Learn the move before the next pull · #354
 
 The level 8 receipt now shows the class move, bound control and short combat effect on its first page, including a tap instruction on touch. The spellbook keeps targeting and conditions with the level 12 upgrade. [Dara’s earned unlock and spellbook](proofs/expedition-maneuver-JwjvKKxY/lesson.webp) show when Second breath doubles its heal. All 38 TestClassManeuver cases, TestManeuverSwitch, TestLegacyManeuverKey and the headless Godot pickup review passed.

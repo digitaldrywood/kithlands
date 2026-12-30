@@ -80,6 +80,13 @@ func (f *fieldSession) provingCargo() *provingCargo {
 
 func (f *fieldSession) launchStep() riverStep {
 	cargo := f.provingCargo()
+	if f.returningWithTwins() {
+		if !f.onLaunch(f.anchor()) {
+			d := f.secondToll.shoals.breach
+			return riverStep{Site: d.Dock, Task: d.Resume}
+		}
+		return riverStep{Site: f.secondToll.shoals.Launch.Return.Site, Task: f.secondToll.shoals.breach.PutIn}
+	}
 	switch {
 	case !f.onLaunch(f.anchor()):
 		if f.Marks[provingRun] == provingBack {
@@ -92,15 +99,20 @@ func (f *fieldSession) launchStep() riverStep {
 		return s
 	case f.Marks[provingRun] == provingBack:
 		return f.secondToll.shoals.Launch.Return
-	case f.Marks[provingCover] != 0:
-		s := cargo.Deliver
-		s.Task = cargo.Safe
-		return s
-	case f.Marks[provingRisk] >= 10000:
+	case f.Marks[provingRisk] >= 10000 && f.Marks[provingCover] == 0:
 		return cargo.Shelter
-	default:
-		return cargo.Deliver
 	}
+	s := cargo.Deliver
+	if f.Marks[provingCover] != 0 {
+		s.Task = cargo.Safe
+	}
+	if f.offerReturnRescue() {
+		i := f.shoalIndex(shoalFirst)
+		d := f.secondToll.shoals.breach
+		s.Line = d.Aboard[i] + " " + d.Run
+		s.Choices = append(slices.Clip(s.Choices), d.Together[i])
+	}
+	return s
 }
 
 func (f *fieldSession) launchView() *provingView {
@@ -174,7 +186,10 @@ func (f *fieldSession) launchMotion(a, b point) {
 	}
 }
 
-func (f *fieldSession) launchTurn(site string) {
+func (f *fieldSession) launchTurn(site string, choice int) {
+	if f.returningWithTwins() {
+		return
+	}
 	d := &f.secondToll.shoals
 	cargo := f.provingCargo()
 	switch site {
@@ -190,6 +205,18 @@ func (f *fieldSession) launchTurn(site string) {
 		f.Marks[provingCover] = 1
 		delete(f.Marks, provingRisk)
 	case cargo.Deliver.Site:
+		if choice == 1 {
+			if !f.offerReturnRescue() {
+				return
+			}
+			f.Marks[provingReceipt] = 1 + f.Marks[provingCover]
+			delete(f.Marks, provingCover)
+			delete(f.Marks, provingRisk)
+			f.Marks[breachFirst] = 1 + f.shoalIndex(shoalFirst)
+			f.questItem("accepted:"+breachQuest, 1)
+			f.questItem(d.breach.Quest.Event, 2)
+			f.Pinned = breachQuest
+		}
 		delete(f.Marks, provingHeading)
 		f.Marks[provingRun] = provingBack
 	case d.Launch.Return.Site:
@@ -204,7 +231,11 @@ func (f *fieldSession) launchTurn(site string) {
 		return
 	}
 	f.dirty = true
-	f.Progress.Message = f.launchStep().Task
+	if f.returningWithTwins() {
+		_, f.Progress.Message = f.breachTarget()
+	} else {
+		f.Progress.Message = f.launchStep().Task
+	}
 }
 
 func (f *fieldSession) launchBack() {

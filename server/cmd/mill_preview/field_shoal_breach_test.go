@@ -250,3 +250,135 @@ func TestEarnedBreach(t *testing.T) {
 		})
 	}
 }
+
+func TestEarnedReturnRescue(t *testing.T) {
+	src := os.Getenv("KITHLANDS_TWIN_LAUNCH")
+	if src == "" {
+		t.Skip("requires earned trio crossings from TestEarnedLaunch")
+	}
+	dir := trialBandDir(t)
+	for i, name := range []string{"west", "east"} {
+		t.Run(name, func(t *testing.T) {
+			p, save := earnedDrillFrom(t, dir, filepath.Join(src, fmt.Sprintf("boat%d-board.json", i)), name)
+			c := p.campaign
+			d := &p.f.secondToll.shoals
+			post, q := d.Jobs[9].Quest, d.breach.Quest
+			start, xp, limit := p.f.Elapsed, p.f.Progress.XP, p.f.bagLimit(companyBag, 0)
+			pilotBreachCourse(c, i, false)
+			site := d.Launch.Cargo[i].Deliver.Site
+			c.visit(site)
+			save("rescue")
+			replyPier(c, site, fmt.Sprintf(":2:1:%d", p.f.shoalToken()))
+			c.tick("reply:toll:" + site + ":2:1:0")
+			if p.f.progress(q) != 2 || p.f.progress(post) != 2 || !p.f.returningWithTwins() || p.v.Pinned != q.ID {
+				c.fail("missing first passenger")
+			}
+			trialCheckpoint(p, dir)
+			other := d.Launch.Cargo[1-i].Deliver.Site
+			mintGuide(p, q.ID, other, true)
+			pilotBreachCourse(c, i, true)
+			pilotBreachCourse(c, 1-i, false)
+			pierChoice(c, other, []string{":breach:nerin", ":breach:iska"}[i])
+			pilotBreachCourse(c, 1-i, true)
+			pierChoice(c, d.Launch.Return.Site, ":breach:land")
+			if p.v.Launch != nil || p.f.progress(q) != 4 || p.f.progress(post) != 3 || p.f.Marks[provingReceipt] != 1 {
+				c.fail("missing rescue licence")
+			}
+			save("ashore")
+			t.Logf("Twin landing %.1fs, %d XP", p.f.Elapsed-start, p.f.Progress.XP)
+			for n := 4; n < 6; n++ {
+				wing := p.f.breachWing()
+				pierChoice(c, d.breach.Winch[wing], ":breach:fight")
+				if !c.v.Combat || (p.f.foe(breachCrew[2*wing]).Stun > 0) != (wing == i) {
+					c.fail("wrong snare")
+				}
+				for k := 0; k < 600 && c.v.Combat; k++ {
+					c.fight()
+				}
+				if p.f.progress(q) != n+1 || c.wipes > 0 {
+					c.fail("failed to clear winch")
+				}
+			}
+			pierChoice(c, d.breach.Dock, []string{":breach:locker", ":breach:belt"}[i])
+			save("twins")
+			c.visit(post.NPC)
+			c.claim(post.ID)
+			if i == 0 {
+				c.claim(q.ID)
+				limit += d.breach.Spaces
+			} else {
+				p.turnInFitting(q, 1)
+			}
+			trialCheckpoint(p, dir)
+			if !p.f.done(post.ID) || !p.f.done(q.ID) || p.f.bagLimit(companyBag, 0) != limit || (p.f.PaidQuests[q.ID].GearID != "") != (i == 1) || p.f.Progress.XP-xp+p.f.roadCredit(post.ID) != post.XP {
+				c.fail("lost payment")
+			}
+			save("paid")
+			t.Logf("Both jobs %.1fs, %d XP, min HP %d%%, downs %d", p.f.Elapsed-start, p.f.Progress.XP, c.low, c.downs)
+			pierChoice(c, shoalCoast, ":cross")
+			if !c.f.near(c.f.place("salt_out")) || c.v.Guidance != "shoal_hold" {
+				c.fail("lost route to Aster")
+			}
+			mintGuide(p, "shoal_hold", lightFerry, false)
+			c.visit("salt_out")
+			if !c.f.near(c.f.place("salt_back")) || c.v.Guidance != "shoal_hold" {
+				c.fail("lost route after returning to Saltglass")
+			}
+			mintGuide(p, "shoal_hold", "salt_back", false)
+		})
+	}
+}
+
+func TestReturnRescuePutIn(t *testing.T) {
+	dir := trialBandDir(t)
+	f := marchingTrio(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[14] - f.Progress.XP)
+	p := &pilgrimage{campaign: &campaign{t: t, f: f, low: 100, walkQuests: true}, path: filepath.Join(t.TempDir(), "run.json")}
+	c := p.campaign
+	trialCheckpoint(p, dir)
+	f = c.f
+	f.awardXP(f.rules.Levels[17] - f.Progress.XP)
+	f.rest(&f.Progress)
+	d := &f.secondToll.shoals
+	post, q := d.Jobs[9].Quest, d.breach.Quest
+	f.questItem("done:"+diveFinal, 1)
+	for _, j := range d.Jobs[:9] {
+		f.questItem("done:"+j.Quest.ID, 1)
+	}
+	f.questItem("accepted:"+post.ID, 1)
+	f.questItem(post.Event, 1)
+	f.warpInFormation(f.place(shoalCoast).point)
+	trialCheckpoint(p, dir)
+	pierChoice(c, shoalCoast, ":1:1:0")
+	pierChoice(c, shoalCoast, ":2:0:0")
+	f = c.f
+	cargo := f.provingCargo()
+	f.Marks[provingRisk] = 10000
+	if len(f.launchStep().Choices) != 1 || f.launchStep().Site != cargo.Shelter.Site {
+		t.Fatal("lost tender")
+	}
+	pierChoice(c, cargo.Shelter.Site, ":2:0:0")
+	f.Progress.Size = 1
+	if len(f.launchStep().Choices) != 1 {
+		t.Fatal("solo rescue offer")
+	}
+	f.Progress.Size = 3
+	pierChoice(c, cargo.Deliver.Site, ":2:1:0")
+	if f.Marks[provingReceipt] != 2 || f.Marks[provingCover] != 0 || f.progress(q) != 2 {
+		t.Fatal("lost assisted receipt or carried cover forward")
+	}
+	trialCheckpoint(p, dir)
+	moor := d.Launch.Return.Site
+	pierChoice(c, moor, ":breach:back")
+	if c.f.progress(post) != 3 || c.f.progress(q) != 2 || c.f.Marks[provingRun] != 0 {
+		t.Fatal("wrong early landing progress")
+	}
+	c.visit(post.NPC)
+	c.claim(post.ID)
+	trialCheckpoint(p, dir)
+	pierChoice(c, d.breach.Dock, ":breach:resume")
+	if c.v.Launch == nil || !c.v.Launch.Boating || !c.f.done(post.ID) || c.f.progress(q) != 2 || c.f.Marks[provingReceipt] != 2 {
+		t.Fatal("lost first twin on resume")
+	}
+}

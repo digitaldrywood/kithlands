@@ -14,6 +14,8 @@ const (
 
 type breachOrder struct {
 	Quest                                                                                       questDef
+	Aboard, Together                                                                            [2]string
+	Run, PutIn                                                                                  string
 	Slot, Dock, Lead, Plan, Home, Land, Back, Resume, Snare, Fight, Escape, Reset, Judge, Terms string
 	Rulings, First, Out, Across, Load, Take, Shelter, Wing, Winch, Threat, Offer, End           [2]string
 	Spaces                                                                                      int
@@ -51,10 +53,10 @@ func (f *fieldSession) checkBreach() error {
 		return nil
 	}
 	q := d.Quest
-	if q.ID != breachQuest || q.After != "shoal_post" || q.NPC != "shoal_keeper" || q.Level != 18 || q.XP != 0 || q.Gold != 0 || d.Spaces != 3 || d.Delay != 12 || slices.Contains([]string{q.Name, q.Description, q.Objective, q.ReturnNote, q.ReadyLine, q.Benefit, d.Lead, d.Plan, d.Home, d.Land, d.Back, d.Resume, d.Snare, d.Fight, d.Escape, d.Reset, d.Judge, d.Terms}, "") {
+	if q.ID != breachQuest || q.After != "shoal_post" || q.NPC != "shoal_keeper" || q.Level != 18 || q.XP != 0 || q.Gold != 0 || d.Spaces != 3 || d.Delay != 12 || slices.Contains([]string{q.Name, q.Description, q.Objective, q.ReturnNote, q.ReadyLine, q.Benefit, d.Run, d.PutIn, d.Lead, d.Plan, d.Home, d.Land, d.Back, d.Resume, d.Snare, d.Fight, d.Escape, d.Reset, d.Judge, d.Terms}, "") {
 		return fmt.Errorf("invalid twin ferry rescue")
 	}
-	for _, pair := range [][2]string{d.Rulings, d.First, d.Out, d.Across, d.Load, d.Take, d.Shelter, d.Wing, d.Winch, d.Threat, d.Offer, d.End} {
+	for _, pair := range [][2]string{d.Aboard, d.Together, d.Rulings, d.First, d.Out, d.Across, d.Load, d.Take, d.Shelter, d.Wing, d.Winch, d.Threat, d.Offer, d.End} {
 		if pair[0] == pair[1] || slices.Contains(pair[:], "") {
 			return fmt.Errorf("invalid twin ferry choices")
 		}
@@ -77,6 +79,24 @@ func (f *fieldSession) checkBreach() error {
 		}
 	}
 	return f.registerSaltFitting(q, d.Slot, "waist")
+}
+
+func (f *fieldSession) offerReturnRescue() bool {
+	d := &f.secondToll.shoals
+	if d.breach == nil || f.Progress.Size != 3 || f.Marks[provingRun] != provingOut || f.Marks[breachFirst] != 0 || f.Marks["accepted:"+breachQuest] != 0 || f.done(breachQuest) || f.activeLevel() < d.breach.Quest.Level {
+		return false
+	}
+	post := d.Jobs[9].Quest
+	return !f.done(post.ID) && f.done(post.After) && f.progress(post) == 2
+}
+
+func (f *fieldSession) returningWithTwins() bool {
+	return f.Marks[breachFirst] != 0 && f.Marks[provingRun] == provingBack
+}
+
+func (f *fieldSession) rescueUnderway() bool {
+	d := &f.secondToll.shoals
+	return d.breach != nil && (f.done(d.breach.Quest.After) || f.Marks[breachFirst] != 0 && f.progress(d.Jobs[9].Quest) >= 2)
 }
 
 func (f *fieldSession) breachCargo() int {
@@ -129,10 +149,13 @@ func (f *fieldSession) breachTarget() (string, string) {
 
 func (f *fieldSession) breachBook(book []questDef) []questDef {
 	d := f.secondToll.shoals.breach
-	if d == nil || !f.done(d.Quest.After) {
+	if !f.rescueUnderway() {
 		return book
 	}
 	q := d.Quest
+	if !f.done(q.After) {
+		q.After = f.secondToll.shoals.Jobs[9].Quest.After
+	}
 	q.To, q.Objective = f.breachTarget()
 	q.Description += " " + d.Rulings[f.shoalIndex(diveRuling)]
 	if f.Marks[breachFate] != 2 {
@@ -163,7 +186,7 @@ func (f *fieldSession) breachView() *provingView {
 
 func (f *fieldSession) breachCard(site string, c *councilCard, add func(string, string)) bool {
 	d := f.secondToll.shoals.breach
-	if d == nil || !f.done(d.Quest.After) || f.Marks["accepted:"+breachQuest] == 0 || f.Marks[breachWatch] != 0 {
+	if !f.rescueUnderway() || f.Marks["accepted:"+breachQuest] == 0 || f.Marks[breachWatch] != 0 {
 		return false
 	}
 	n := f.progress(d.Quest)
@@ -185,7 +208,11 @@ func (f *fieldSession) breachCard(site string, c *councilCard, add func(string, 
 		if target == site {
 			add("breach:land", d.Land)
 		} else {
-			add("breach:back", d.Back)
+			if f.returningWithTwins() {
+				add("breach:back", d.PutIn)
+			} else {
+				add("breach:back", d.Back)
+			}
 		}
 	case n <= 3:
 		if site == d.Dock {
@@ -243,6 +270,10 @@ func (f *fieldSession) breachReply(site, verb string) {
 		f.Facing = point{Z: 1}
 		f.seatReedboat()
 	case "breach:land", "breach:back":
+		if f.returningWithTwins() {
+			delete(f.Marks, provingRun)
+			f.questItem(f.secondToll.shoals.Jobs[9].Quest.Event, 1)
+		}
 		f.warpInFormation(f.place(d.Dock).point)
 		if verb == "breach:land" {
 			delete(f.Marks, provingCover)

@@ -136,6 +136,8 @@ After lighting the channel at level 20 in the trial, ask Lute about [The short o
 
 ## Rescue Beck’s family at Cod’s End
 
+With three heroes aboard, [pick up Iska or Nerin on the licence run](docs/proofs/expedition-twin-Hwtd2o5F/pickup.webp). Deliver the cargo, take the first twin, then steer for the other ferry. You can put in for the licence and finish the rescue later.
+
 After earning the ferry licence at level 18 in the trial, talk to Beck for [The tide waits for two](docs/proofs/expedition-rescue-davit-7O3gEP8b/rescue-davit.webp). Bring a party for the level 19 and 20 pairs. Take the rescue boat east of the coast ferry. The first twin back can slow the attackers at their winch. Your earlier choice about the ledger determines which winch needs help first. File the receipts for three extra shared bag slots or warn the next crew for a fitted belt.
 
 ## Who gets the last pane?

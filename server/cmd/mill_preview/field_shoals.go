@@ -408,7 +408,11 @@ func (f *fieldSession) shoalHandoff(v *fieldFrame) {
 	}
 	for i := range jobs {
 		prev := &jobs[i].Quest
-		if prev.Name != f.Recent[0].Name {
+		receipt := prev
+		if rescue := f.secondToll.shoals.breach; rescue != nil && prev.ID == rescue.Quest.After && f.Recent[0].Name == rescue.Quest.Name && f.done(prev.ID) {
+			receipt = &rescue.Quest
+		}
+		if receipt.Name != f.Recent[0].Name {
 			continue
 		}
 		k := -1
@@ -431,13 +435,13 @@ func (f *fieldSession) shoalHandoff(v *fieldFrame) {
 				return
 			}
 		} else if prev.ID == "shoal_post" {
-			if pos.dist(f.place(lightFerry).point) > 18 {
+			if pos.dist(f.place(lightFerry).point) > 18 && pos.dist(f.place("salt_back").point) > 15 {
 				return
 			}
 		} else if shoalOrders[i].host != 0 || pos.dist(f.place(prev.NPC).point) > 15 {
 			return
 		}
-		f.chainHandoff(v, *prev, jobs[k].Quest)
+		f.chainHandoff(v, *receipt, jobs[k].Quest)
 		return
 	}
 }
@@ -959,7 +963,7 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 				}
 			case 9:
 				q.Coda = d.Office[f.shoalIndex(shoalFirst)]
-				if d.breach != nil && !f.done(breachQuest) {
+				if d.breach != nil && !f.done(breachQuest) && f.Marks["accepted:"+breachQuest] == 0 {
 					q.Coda += " " + d.breach.Lead
 				}
 				if f.Marks[provingReceipt] > 0 {
@@ -1637,7 +1641,7 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		f.Marks[provingRun] = provingOut
 	case i == 9 && n == 2 && f.Marks[provingRun] != 0:
 		if f.near(f.place(site)) && !f.inBattle() {
-			f.launchTurn(site)
+			f.launchTurn(site, k)
 		}
 		return
 	case i == 11 && n == 0 && f.Marks[tidePilotKey] == pilotLanded:

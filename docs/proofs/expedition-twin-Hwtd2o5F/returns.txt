@@ -1,0 +1,8 @@
+=== RUN   TestEarnedReturnRescue/west
+    field_shoal_breach_test.go:288: Twin landing 99.5s, 9568 XP
+    field_shoal_breach_test.go:317: Both jobs 185.8s, 10193 XP, min HP 52%, downs 0
+=== RUN   TestEarnedReturnRescue/east
+    field_shoal_breach_test.go:288: Twin landing 99.5s, 9568 XP
+    field_shoal_breach_test.go:317: Both jobs 184.5s, 10193 XP, min HP 71%, downs 0
+--- PASS: TestEarnedReturnRescue (25.93s)
+--- PASS: TestReturnRescuePutIn (9.14s)
