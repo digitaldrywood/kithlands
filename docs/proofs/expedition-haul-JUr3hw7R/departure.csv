@@ -1,0 +1,7 @@
+party,route,simulated_seconds,metres,end_xp,kills,combat_seconds,min_hp_percent,downs,wipes,rests,food,water,bandage
+solo,direct,809.9,2347,5279,15,162.7,42,0,0,3,0,0,0
+solo,camp,796.1,2701,5186,6,64.7,75,0,0,9,0,0,0
+solo,haul,784.2,2244,5279,15,165.1,39,0,0,3,0,0,0
+trio,direct,889.1,2872,5767,17,117.8,83,0,0,6,0,0,0
+trio,camp,951.6,3171,5747,15,109.7,83,0,0,10,0,0,0
+trio,haul,872.0,2771,5767,17,123.2,83,0,0,6,0,0,0

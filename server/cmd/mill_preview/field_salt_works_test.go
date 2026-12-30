@@ -38,7 +38,7 @@ func pilotWorksRoute(p *pilgrimage, skilled bool, limit int, route string, save 
 		}
 		if i > 0 && route == "camp" {
 			p.visit("salt_camp")
-		} else if i > 0 && route == "field" {
+		} else if i > 0 && (route == "field" || route == "haul") {
 			p.sharesRecovery()
 		}
 		c.acceptQuest(q.ID)
@@ -315,14 +315,50 @@ func TestEarnedWetHaul(t *testing.T) {
 					t.Fatal("expected a first trip to Ren after the night crossing")
 				}
 				start, xp := p.f.Elapsed, p.f.Progress.XP
-				if mode == "camp" {
-					p.visit("salt_camp")
+				p.previous = start
+				p.budget = &journeyBudget{}
+				through := os.Getenv("KITHLANDS_WORKS_DEPART") == "1"
+				stop := func() {
+					if mode == "camp" {
+						p.visit("salt_camp")
+					} else if through {
+						p.sharesRecovery()
+					}
 				}
-				pilotWorksRoute(p, false, 3, mode, save)
+				stop()
+				route := mode
+				if through && mode == "direct" {
+					route = "field"
+				}
+				pilotWorksRoute(p, false, 3, route, save)
 				if !p.f.done("salt_glare") || p.wipes != 0 || (p.f.Marks[wetLine] == haulWon) != (mode == "haul") {
 					p.fail("lost the salvage decision after reload")
 				}
 				t.Logf("Shares %s %s %.1fs %.0fm +%d XP %d kills %.1fs combat minimum HP %d%% downs %d wipes %d hp %v", team, mode, p.f.Elapsed-start, p.walked, p.f.Progress.XP-xp, p.kills, float64(p.combat)*fieldPulse.Seconds(), p.low, p.downs, p.wipes, p.f.Progress.HP)
+				if !through {
+					return
+				}
+				if i == 0 {
+					stop()
+				}
+				pilotSaltSound(p, false, 1, 1)
+				pilotNight(p, 5, 1)
+				pilotWorksRoute(p, false, 4, route, save)
+				if i == 0 {
+					stop()
+				}
+				pilotSaltSound(p, false, 1, 3)
+				if i == 1 {
+					pilotSaltSound(p, true, 1, 4)
+				}
+				pilotMint(p, 1, i == 1)
+				p.checkpoint("Paid shift")
+				if p.v.Level < 15 || !p.f.done("salt_wages") || p.wipes != 0 {
+					p.fail("could not depart from Saltglass")
+				}
+				save("departure")
+				b := p.budget
+				t.Logf("Departure %s %s %.1fs %.0fm %d XP %d kills %.1fs combat minimum HP %d%% downs %d wipes %d rests %d food %d water %d aid %d", team, mode, p.f.Elapsed-start, p.walked, p.f.Progress.XP, p.kills, float64(p.combat)*fieldPulse.Seconds(), p.low, p.downs, p.wipes, b.rests, b.food, b.water, b.aid)
 			})
 		}
 	}

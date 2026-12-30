@@ -270,16 +270,16 @@ func pilotWinterDeparture(c *campaign, mode string, stopAtReeds bool, rules stri
 					p.visit("salt_camp")
 					p.campFit()
 					pilotNight(p, 4, path)
-					p.visit("salt_camp")
+					p.sharesRecovery()
 					pilotSaltWorks(p, false, 3)
 					if mode == "solo" {
-						p.visit("salt_camp")
+						p.sharesRecovery()
 					}
 					pilotSaltSound(p, false, path, 1)
 					pilotNight(p, 5, path)
 					pilotSaltWorks(p, false, 4)
 					if mode == "solo" {
-						p.visit("salt_camp")
+						p.sharesRecovery()
 					}
 					pilotSaltSound(p, false, path, 3)
 					if mode != "solo" && c.v.Level >= 14 {
