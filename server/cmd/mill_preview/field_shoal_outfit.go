@@ -5,28 +5,31 @@ import (
 	"slices"
 )
 
-const secondCut = "shoal:second-cut"
+const (
+	secondCut  = "shoal:second-cut"
+	sailLining = "shoal:sail-lining"
+)
 
 var ferryCutJobs = [...]int{5, 8}
 
 type ferryCut struct {
-	Price                      int
-	Affix, Offer, Terms, Other string
+	Price                                       int
+	Affix, Offer, Terms, Other, Lining, Benefit string
 }
 
 type sailclothOrder struct {
-	Cuts                                                [2]ferryCut
-	Name, Review, Buy, Back, Empty, Full, Poor, Receipt string
-	review                                              string
+	Cuts                                                        [2]ferryCut
+	Name, Review, Buy, Back, Empty, Full, Poor, Receipt, Stitch string
+	review                                                      string
 }
 
 func (d sailclothOrder) check(jobs []coalJob) error {
-	if slices.Contains([]string{d.Name, d.Review, d.Buy, d.Back, d.Empty, d.Full, d.Poor, d.Receipt}, "") {
+	if slices.Contains([]string{d.Name, d.Review, d.Buy, d.Back, d.Empty, d.Full, d.Poor, d.Receipt, d.Stitch}, "") {
 		return fmt.Errorf("incomplete ferry outfitter")
 	}
 	for i, cut := range d.Cuts {
 		q := jobs[ferryCutJobs[i]].Quest
-		if cut.Price <= gearPrice(q.Quality, q.Level) || q.Keepsake == nil || !slices.Contains(q.Keepsake.Affixes, cut.Affix) || cut.Offer == "" || cut.Terms == "" || cut.Other == "" {
+		if cut.Price <= gearPrice(q.Quality, q.Level) || q.Keepsake == nil || !slices.Contains(q.Keepsake.Affixes, cut.Affix) || cut.Offer == "" || cut.Terms == "" || cut.Other == "" || cut.Lining == "" || cut.Benefit == "" {
 			return fmt.Errorf("invalid ferry cut for %s", q.ID)
 		}
 	}
@@ -34,8 +37,36 @@ func (d sailclothOrder) check(jobs []coalJob) error {
 }
 
 type ferryFitting struct {
+	original                  *fieldItem
 	gear                      fieldItem
 	ticket, hero, worn, delta string
+}
+
+func (f *fieldSession) ferryLining(q questDef) []ferryFitting {
+	receipt := f.PaidQuests[q.ID]
+	id := f.Lineup[0]
+	if receipt.GearID == "" || receipt.GearHeroID != id || f.Marks[loftRun] >= loftSafe {
+		return nil
+	}
+	for i := range f.Equipment {
+		original := &f.Equipment[i]
+		if original.ID != receipt.GearID || !original.Equipped || original.OwnerID != id || original.Locked || original.Slot != f.secondToll.shoals.Slots[q.ID] || f.requirement(*original) != "" {
+			continue
+		}
+		g := *original
+		for g.Upgrade < len(f.economy.Artifice.Upgrades) {
+			f.stampUpgrade(&g)
+		}
+		h := f.hero(id)
+		kit := f.rewardLoadout(h)
+		change := f.comparison(g, &kit)
+		if max(change.Power, change.Armor, change.Mana) <= 0 {
+			return nil
+		}
+		ticket := fmt.Sprintf("cut:line:%s:%s:%s:%s:%s:%d:%d", q.ID, id, h.ClassID, g.ID, original.disposalKey(), change.Power, change.Armor)
+		return []ferryFitting{{original: original, gear: g, ticket: ticket, hero: id, delta: rewardComparison(change)}}
+	}
+	return nil
 }
 
 func (f *fieldSession) ferryFittings(site string) (int, []ferryFitting) {
@@ -48,7 +79,7 @@ func (f *fieldSession) ferryFittings(site string) (int, []ferryFitting) {
 		return 0, nil
 	}
 	d := &f.secondToll.shoals
-	if f.Marks[secondCut] != 0 || f.Progress.Size < 2 || len(d.Jobs) < 9 {
+	if f.Marks[secondCut] != 0 || f.Progress.Size < 1 || len(d.Jobs) < 9 {
 		return 0, nil
 	}
 	q := d.Jobs[ferryCutJobs[i]].Quest
@@ -58,6 +89,9 @@ func (f *fieldSession) ferryFittings(site string) (int, []ferryFitting) {
 	dest, _ := f.shoalCrossing(site)
 	if dest == "" {
 		return 0, nil
+	}
+	if f.Progress.Size == 1 {
+		return i, f.ferryLining(q)
 	}
 	var fits []ferryFitting
 	for _, id := range f.Lineup[:f.Progress.Size] {
@@ -82,7 +116,7 @@ func (f *fieldSession) ferryFittings(site string) (int, []ferryFitting) {
 			worn = d.Outfit.Empty
 		}
 		ticket := fmt.Sprintf("cut:%s:%s:%s:%s:%s", q.ID, id, h.ClassID, old.ID, g.ID)
-		fits = append(fits, ferryFitting{g, ticket, id, worn, rewardComparison(change)})
+		fits = append(fits, ferryFitting{gear: g, ticket: ticket, hero: id, worn: worn, delta: rewardComparison(change)})
 	}
 	return i, fits
 }
@@ -103,10 +137,15 @@ func (f *fieldSession) ferryOrderCard(site string, c *councilCard, add func(stri
 		c.Quest = d.Name
 		c.Question = fmt.Sprintf(d.Review, h.Name, g.Level, g.Name)
 		c.Clue = fmt.Sprintf("%s → %s\n%s", fit.worn, fit.delta, cut.Other)
+		if fit.original != nil {
+			c.Clue = fmt.Sprintf("%s · %s\n%s", fit.delta, cut.Benefit, cut.Other)
+		}
 		c.Replies = nil
 		switch {
 		case f.Gold < cut.Price:
 			c.Clue += " " + fmt.Sprintf(d.Poor, f.Gold, cut.Price)
+		case fit.original != nil:
+			add(fit.ticket+":buy", fmt.Sprintf(d.Stitch, cut.Price))
 		case f.bagFull(companyBag) && f.sparePack(g) == "":
 			c.Clue += " " + d.Full
 		default:
@@ -116,7 +155,11 @@ func (f *fieldSession) ferryOrderCard(site string, c *councilCard, add func(stri
 		return
 	}
 	for _, fit := range fits {
-		add(fit.ticket, fmt.Sprintf(cut.Offer, f.hero(fit.hero).Name, cut.Price))
+		label := fmt.Sprintf(cut.Offer, f.hero(fit.hero).Name, cut.Price)
+		if fit.original != nil {
+			label = fmt.Sprintf(cut.Lining, cut.Price)
+		}
+		add(fit.ticket, label)
 		c.Replies[len(c.Replies)-1].Preview = fit.delta
 	}
 	c.Clue += "\n" + cut.Terms
@@ -145,13 +188,18 @@ func (f *fieldSession) ferryOrderReply(site, verb string) {
 		}
 		price := d.Cuts[i].Price
 		g := fit.gear
-		if f.Gold < price || f.bagFull(companyBag) && f.sparePack(g) == "" {
+		if f.Gold < price || fit.original == nil && f.bagFull(companyBag) && f.sparePack(g) == "" {
 			return
 		}
 		f.Gold -= price
-		f.Serial++
-		f.storeGear(g)
-		f.commerce("equip:" + g.ID)
+		if fit.original != nil {
+			*fit.original = g
+			f.questItem(sailLining, i+1)
+		} else {
+			f.Serial++
+			f.storeGear(g)
+			f.commerce("equip:" + g.ID)
+		}
 		f.questItem(secondCut, i+1)
 		f.Progress.Message = fmt.Sprintf(d.Receipt, f.hero(fit.hero).Name, g.Name, price)
 		f.detourHost = site

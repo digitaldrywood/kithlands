@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · The last bolt for solo travelers · #355
+
+Rook and Mira could each buy [a lining for their earned mantle](proofs/expedition-lining-Li4r9JRG/offer.webp) or keep the free reward. From separate copies the first unguarded blow fell from 82 to 64 for Rook and 79 to 61 for Mira. The four active runs reached level 20 with no downs. The harness has staged coverage only. TestSoloLining, TestEarnedSoloLining, TestLoftWatch and TestFerryOrder passed. Chromium showed both previews. This change follows the 61a566f96 release.
+
 ## December 30 · Local release 61a566f96 · #346, #354, #355
 
 The signed Mac app and ports 19728 through 19732 now include the return directions, smith barter and Nessa’s freight. The separate 19732 trial opens at her ferry. F8 slots two and three start at the dock and departure. Verified all fifteen web file comparisons, headless native creation and reload, TestPlayTrial20Mac, the saved Mira browser handoff and reload, data validation, balance simulation and 38 release tests. The nine failures seen so far in the older suite passed in those 38. The older suite is still running. The first ten fresh Orchard runs took 14.91 simulated hours across 933 encounters. Lowest health was 24 percent. No one fell. No human duration measured.

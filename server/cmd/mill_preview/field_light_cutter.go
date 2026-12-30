@@ -50,7 +50,14 @@ func (f *fieldSession) clothWearer() int {
 	d := &f.secondToll.shoals
 	q := d.Jobs[ferryCutJobs[cut-1]].Quest
 	for _, g := range f.Equipment {
-		if !g.Equipped || g.OwnerID == "" || g.ID == f.PaidQuests[q.ID].GearID || g.Slot != d.Slots[q.ID] || g.Affix != d.Outfit.Cuts[cut-1].Affix || !strings.HasPrefix(g.Name, q.Keepsake.Name+" ") {
+		if !g.Equipped || g.OwnerID == "" || g.Slot != d.Slots[q.ID] || !strings.HasPrefix(g.Name, q.Keepsake.Name+" ") {
+			continue
+		}
+		if f.Marks[sailLining] == cut {
+			if g.ID != f.PaidQuests[q.ID].GearID {
+				continue
+			}
+		} else if g.ID == f.PaidQuests[q.ID].GearID || g.Affix != d.Outfit.Cuts[cut-1].Affix {
 			continue
 		}
 		return slices.Index(f.Lineup[:f.Progress.Size], g.OwnerID)

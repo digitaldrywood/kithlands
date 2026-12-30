@@ -57,11 +57,12 @@
  "outfit":{
   "name":"The last bolt of sailcloth",
   "cuts":[
-   {"price":125,"affix":"Kingfisher","offer":"Preview %s’s harness · %dg","terms":"Den • One cut left. A harness for the crossing, or save the cloth for Beck’s mantle at the Lightship ferry.","other":"Paying uses the last cloth. Beck can’t make a mantle later."},
-   {"price":155,"affix":"Heron","offer":"Preview %s’s mantle · %dg","terms":"Beck • Den sent the cloth along. I can cut a mantle or send it back for a harness.","other":"Paying uses the last cloth. Den can’t make a harness at Shale Bank."}
+   {"price":125,"lining":"Line harness · %dg","benefit":"Stop the loft collector’s volley within 4 m.","affix":"Kingfisher","offer":"Preview %s’s harness · %dg","terms":"Den • One cut left. A harness for the crossing, or save the cloth for Beck’s mantle at the Lightship ferry.","other":"Paying uses the last cloth. Beck can’t make a mantle later."},
+   {"price":155,"lining":"Line mantle · %dg","benefit":"Soften the loft collector’s heavy blows.","affix":"Heron","offer":"Preview %s’s mantle · %dg","terms":"Beck • Den sent the cloth along. I can cut a mantle or send it back for a harness.","other":"Paying uses the last cloth. Den can’t make a harness at Shale Bank."}
   ],
   "review":"%s · Lv %d %s",
   "buy":"Pay %dg and equip %s",
+  "stitch":"Masterwork · %dg",
   "back":"Keep the cloth",
   "empty":"Empty slot",
   "full":"Clear a bag slot first.",
