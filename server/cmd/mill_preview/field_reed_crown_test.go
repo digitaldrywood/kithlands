@@ -123,7 +123,9 @@ func pilotReedBait(p *pilgrimage, team, weave bool, bait string) {
 			if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 {
 				c.fail("missing chime choice")
 			}
-			c.turn("reply:complete:" + q.ID + ":" + card.Errand.Choices[0].ID)
+			if !c.choosePartyKit() {
+				c.turn("reply:complete:" + q.ID + ":" + card.Errand.Choices[0].ID)
+			}
 			if !c.f.done(q.ID) || c.f.PaidQuests[q.ID].GearID == "" {
 				c.fail("missing chime receipt")
 			}

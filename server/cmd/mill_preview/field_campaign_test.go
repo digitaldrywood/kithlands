@@ -19,6 +19,7 @@ import (
 type campaign struct {
 	fullStories                               bool
 	maneuvers                                 *maneuverLog
+	partyKit                                  *partyKitPilot
 	rideRoad                                  bool
 	mountedMetres                             float64
 	mountCalls                                int
@@ -134,6 +135,9 @@ func (c *campaign) input(cmd fieldCommand) {
 		if c.budget != nil {
 			c.budget.mealsSpent++
 		}
+	}
+	if c.partyKit != nil {
+		c.partyKit.observe(c, v)
 	}
 	if c.pressure != nil {
 		c.pressure.observe(c, v)

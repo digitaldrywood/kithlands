@@ -438,7 +438,9 @@ func (p *pilgrimage) claimSaltFitting(q questDef) {
 	if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 {
 		c.fail("missing fittings for " + q.ID)
 	}
-	c.turn("reply:complete:" + q.ID + ":" + p.campPrize(q, card.Errand.Choices))
+	if !c.choosePartyKit() {
+		c.turn("reply:complete:" + q.ID + ":" + p.campPrize(q, card.Errand.Choices))
+	}
 	if !c.f.done(q.ID) || c.f.PaidQuests[q.ID].GearID == "" {
 		c.fail("missing fitting receipt for " + q.ID)
 	}

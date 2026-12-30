@@ -992,6 +992,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	details.Status = "done"
 	details.OptionalLoot = nil
 	if choice != "" {
+		m.fitHero = paid.GearHeroID
 		details.Icon = details.Choices[index].Icon
 		details.rewardArt = details.Choices[index].rewardArt
 	}

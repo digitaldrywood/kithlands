@@ -41,6 +41,12 @@ At camp, press N and choose a hero portrait. Each hero has three talent trees. H
 
 ## Try the latest changes
 
+**At Sailcloth Quay**, turn in Twelve feet of rope with Rook and Mira in the party. Compare the three Fit buttons. [Fit Rook](proofs/expedition-fit-rook-6VkVwuR8/fit-rook.webp) lets you choose his shoulder harness while you keep control of the tank.
+
+**At level 8**, open P → Class tree and try your new move on 0. A Mill Warden can use Bulwark before Crosscut for a stronger hit. At 12, the [guarded strike](proofs/expedition-class-book-vdEL2N8t/class-book.webp) readies another basic attack.
+
+**On Resonance Ridge**, watch for [Floe split](proofs/expedition-ice-break-Omrfb4Cq/ice-break.webp). Get clear, interrupt or guard. Two unprotected party members caught together will break the ice. A charging hound needs only one.
+
 **At Mill bridge**, ask Elin about [Last across](proofs/expedition-last-across-7XkpC76S/last-across.webp) after rescuing your apprentice. If a bat interrupts, finish the fight and press F again. The guide line works without a class lesson.
 
 **At Kingfisher camp**, press K and choose Trades. Select your skill and open the suggested recipe. You can pin a recipe while your story remains tracked. For an early weapon, [mine and forge your own](proofs/expedition-ore-guide-w0HB9oIs/ore-guide.webp) or repair the Sootscar pump at level 7 and follow [The pump smith](proofs/expedition-smith-b2ThQNAm/smith.webp).

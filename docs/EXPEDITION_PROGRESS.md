@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Fit the whole party · #346
+
+[Nim’s harness](proofs/expedition-fit-rook-6VkVwuR8/fit-rook.webp) showed minimum gains for all three wearers and the selected finish for Rook in the browser. In paired TestFreshPartyKit runs to 15 with the same seed, six choices changed worn counts from 7/1/1 to 4/4/3. Neither party wiped. Mira healed 736 instead of 894. The two routes differed by one kill. The combined build passed 73 targeted tests including the ability roadmap, party profiles, reward choices, ice damage and patrols. Data validation, balance simulation, saved browser load and Mac character creation and reload passed.
+
 ## December 29 · Ice at Resonance Ridge · #354
 
 [Floe split and the party guard](proofs/expedition-ice-break-Omrfb4Cq/ice-break.webp) appeared together on the browser road. Two unguarded hits in the circle or one unguarded Snow rush now break the ice. The paired preset party took 218 damage instead of 137 on a two-pull. The unattended triple defeated both solo and preset parties and dropped the Auto tank. All three active routes returned. TestRidgeSplinters, TestRidgeWatchApproaches and TestEarnedRidgeWatch passed in the encounter branch.

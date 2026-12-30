@@ -36,6 +36,8 @@ Lead with the hero who owns the heirloom. Visit the [Customs balance or the Mint
 
 In Rowan, clear the hive trails before tipping a comb. Follow the [white petals](docs/proofs/expedition-colonies-4q6nHCFF/colonies.webp) on foot to bring both queens home. Sable’s wax can seal a leak later in Sunwash.
 
+When Nim offers the shoulder harness, choose [Fit Rook](docs/proofs/expedition-fit-rook-6VkVwuR8/fit-rook.webp) or another eligible wearer before choosing a finish. The number under each name is the smallest gain available from either finish. Choose a finish for its exact stats. You can equip the reward without switching leaders.
+
 At level 8, press **0** in combat to use your class move. Press **P → Class tree** to see what changes at 12. A Mill Warden can strike immediately with [Crosscut](docs/proofs/expedition-class-keys-cQLSAxHK/class-keys.webp) or spend mana on Bulwark first for a stronger blow. [Crosscut II](docs/proofs/expedition-class-book-vdEL2N8t/class-book.webp) also readies the next basic strike on a guarded hit. Switch leaders to use a companion’s move.
 
 In Sootscar, compare the marks on the [two tally desks](docs/proofs/expedition-tallies-RWe34ty1/tallies.webp). Iva will knock 15 gold off one weapon if you send her the charcoal. Anet can use it to cook a barley supper instead. If you still need level 8, look for **The last eight gallons** at Enna’s hand-in.

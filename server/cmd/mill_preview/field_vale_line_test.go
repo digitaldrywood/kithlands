@@ -259,6 +259,13 @@ func pilotValeLine(c *campaign, mode string, save func(string)) fieldItem {
 		c.fail("missing line reward")
 	}
 	n := len(f.Equipment)
+	if c.choosePartyKit() {
+		if !f.done(lineQuest) || len(f.Equipment) != n+1 || f.Equipment[n].Slot != "shoulders" {
+			c.fail("unpaid crew fitting")
+		}
+		save("worn")
+		return f.Equipment[n]
+	}
 	for _, reply := range c.v.Council.Replies {
 		if strings.HasPrefix(reply.ID, "complete:"+lineQuest+":Oak") {
 			c.tick("reply:" + reply.ID)

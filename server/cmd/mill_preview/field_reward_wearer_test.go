@@ -160,3 +160,59 @@ func TestPilotRingSuggestion(t *testing.T) {
 		t.Fatal("one equal choice cannot guarantee an upgrade", card)
 	}
 }
+
+func TestValePartyFit(t *testing.T) {
+	for _, id := range []string{"alden", "rook", "mira"} {
+		t.Run(id, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.openSchool()
+			f.awardXP(f.rules.Levels[4] - f.Progress.XP)
+			f.rest(&f.Progress)
+			f.questItem("done:winter_light", 1)
+			q := f.secondToll.survey.Rescue.Quest
+			f.warpInFormation(f.place(q.NPC).point)
+			if !f.questAction("quest:accept:" + q.ID) {
+				t.Fatal("missing offer")
+			}
+			f.questItem(q.Event, q.Goal)
+			card := pulse(f, fieldCommand{Action: "talk:" + q.ID}).Council
+			if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 {
+				t.Fatal("missing harness")
+			}
+			for _, h := range f.Lineup {
+				i := slices.IndexFunc(card.Batch, func(a answer) bool { return a.ID == "fit:"+q.ID+":"+h })
+				if i < 0 {
+					t.Fatal("missing fit", h, card.Batch)
+				}
+				kit := f.rewardLoadout(f.hero(h))
+				if gain := f.fittingBenefit(q, h, &kit); gain == "" || card.Batch[i].Preview != "empty · "+gain {
+					t.Fatal("missing guaranteed benefit", h, card.Batch[i])
+				}
+			}
+			if id != f.Lineup[f.Leader] {
+				card = pulse(f, fieldCommand{Action: "reply:fit:" + q.ID + ":" + id}).Council
+			}
+			lead, count := f.Leader, len(f.Equipment)
+			view := card.Errand.Choices[0]
+			card = pulse(f, fieldCommand{Action: "reply:complete:" + q.ID + ":" + view.ID}).Council
+			paid := f.PaidQuests[q.ID]
+			if card == nil || paid.GearHeroID != id || len(f.Equipment) != count+1 {
+				t.Fatal("lost fitting", paid)
+			}
+			kit := f.rewardLoadout(f.hero(id))
+			if actual := rewardComparison(f.comparison(f.Equipment[count], &kit)); actual != view.Comparison {
+				t.Fatalf("preview %s, received %s", view.Comparison, actual)
+			}
+			equip := "wear_reward:" + q.ID + ":" + id + ":" + paid.GearID
+			if !slices.ContainsFunc(card.Batch, func(a answer) bool { return a.ID == equip }) {
+				t.Fatal("no equip on receipt", card.Batch)
+			}
+			pulse(f, fieldCommand{Action: "reply:" + equip})
+			pulse(f, fieldCommand{Action: "reply:" + equip})
+			f = reloadOrders(t, f)
+			if f.Leader != lead || len(f.Equipment) != count+1 || f.rewardLoadout(f.hero(id)).worn["shoulders"].ID != paid.GearID {
+				t.Fatal("harness lost after reload")
+			}
+		})
+	}
+}

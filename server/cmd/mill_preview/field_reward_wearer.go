@@ -6,7 +6,7 @@ import (
 )
 
 func (f *fieldSession) canFitKeepsake(q questDef, hero string) bool {
-	if hero == "" || q.Companion != "" || q.Level < 10 || q.Keepsake == nil || len(q.Keepsake.Affixes) < 2 || f.questQuality(q) <= 0 {
+	if hero == "" || q.Companion != "" || q.Refit != nil || q.Keepsake == nil || len(q.Keepsake.Affixes) < 2 || f.questQuality(q) <= 0 {
 		return false
 	}
 	for _, id := range f.Lineup[:f.Progress.Size] {
@@ -75,26 +75,28 @@ func (f *fieldSession) previewFits(q questDef, m questMeeting, c *councilCard) {
 	var fits []answer
 	best, least, level := -1, 0, 0
 	hint := ""
-	slot := c.Errand.Choices[0].Slot
 	for _, id := range f.Lineup[:f.Progress.Size] {
 		if !f.canFitKeepsake(q, id) {
 			continue
 		}
 		h := f.hero(id)
 		kit := f.rewardLoadout(h)
+		slot := f.rewardSlot(q.ID, h)
 		item := kit.worn[slot]
 		worn := "empty"
 		if item.ID != "" {
 			worn = fmt.Sprintf("Lv %d", item.Level)
 		}
 		count := len(kit.worn)
-		if best < 0 || count < least || count == least && item.Level < level {
-			if gain := f.fittingBenefit(q, id, &kit); gain != "" {
+		detail := f.slotLabel(slot) + " · " + worn
+		if gain := f.fittingBenefit(q, id, &kit); gain != "" {
+			detail = worn + " · " + gain
+			if best < 0 || count < least || count == least && item.Level < level {
 				best, least, level = len(fits), count, item.Level
-				hint = fmt.Sprintf("Suggested · %s · %d worn · %s", h.Name, count, gain)
+				hint = fmt.Sprintf("Suggested · %s · %d worn · %s or more", h.Name, count, gain)
 			}
 		}
-		fits = append(fits, answer{ID: "fit:" + q.ID + ":" + id, Label: "Fit " + h.Name, Active: id == current, Preview: f.slotLabel(slot) + " · " + worn})
+		fits = append(fits, answer{ID: "fit:" + q.ID + ":" + id, Label: "Fit " + h.Name, Active: id == current, Preview: detail})
 	}
 	if len(fits) > 1 || len(fits) == 1 && !fits[0].Active {
 		if best >= 0 {
