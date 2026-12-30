@@ -79,6 +79,9 @@ func (f *fieldSession) mountObstructed(p point) bool {
 }
 
 func (f *fieldSession) stableVendor(offer mountOffer, vendor string) string {
+	if d := f.reins; d != nil && vendor == d.Post && f.done(d.Requires) && f.level() >= d.Level {
+		return vendor
+	}
 	cargo := &f.secondToll.cargo
 	if vendor != "" && vendor == cargo.Stable && f.done(cargo.Jobs[1].Quest.ID) {
 		return vendor
@@ -190,6 +193,12 @@ func (f *fieldSession) mountedAction(action string) bool {
 	return false
 }
 
+func (f *fieldSession) purchaseMount(card *mountCard) {
+	f.Gold -= card.Cost
+	f.questItem("mount:"+card.Hero, 1)
+	f.Progress.Message = "Purchased " + card.Name + "."
+}
+
 func (f *fieldSession) mountAction(request string) {
 	if request == "off" {
 		f.rider = ""
@@ -205,9 +214,7 @@ func (f *fieldSession) mountAction(request string) {
 				f.Progress.Message = card.BuyBlocked
 				return
 			}
-			f.Gold -= card.Cost
-			f.questItem("mount:"+card.Hero, 1)
-			f.Progress.Message = "Purchased " + card.Name + "."
+			f.purchaseMount(card)
 			return
 		case "ride:" + card.Hero:
 			if card.RideBlocked != "" {

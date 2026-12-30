@@ -52,6 +52,9 @@ func (f *fieldSession) walkLeader(dt float64) {
 		f.launchMotion(a, next)
 	}
 	if next != a {
+		if f.reins != nil && f.rider != "" {
+			f.rideGate(a, next)
+		}
 		if f.Marks[quietStride] > 0 && f.Marks[quietStride] <= 3 {
 			f.quietStep(a, next)
 		}

@@ -570,6 +570,7 @@ type fieldFrame struct {
 	PartyGray      int              `json:"party_gray,omitempty"`
 	SurveyRev      int              `json:"survey_rev,omitempty"`
 	Surveyed       []mapCell        `json:"surveyed,omitempty"`
+	Rein           *reinView        `json:"rein,omitempty"`
 	Mount          *mountCard       `json:"mount,omitempty"`
 	Escape         *point           `json:"escape,omitempty"`
 	ReturningGrace float64          `json:"returning_grace,omitempty"`
@@ -750,6 +751,7 @@ type fieldSession struct {
 	vale              []fieldRect
 	valePatrols       map[string]bool
 	lastPatrolInput   float64
+	reins             *reinLesson
 	rider             string
 	graveyards        bool
 	recentHits        [3]recoveryHit

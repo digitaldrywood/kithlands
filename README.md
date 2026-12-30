@@ -206,6 +206,8 @@ At the dry dock in the level 20 trial, Aster needs [a reading from each side of 
 
 In the private level 20 trial, return to Ysra after lighting the channel or hiding the families. [Recover the filter or build a bypass](docs/proofs/expedition-shelf-branch-Dsn5NCEz/shelf-branch.webp) with one spare iron and one spare flax. The shellback can follow its stamp with a brine wash when two party members attack. Interrupt it or get clear. [The pump you connect](docs/proofs/expedition-shelf-water-oJsSZYxP/shelf-water.webp) sells spring water for one gold a bottle.
 
+After collecting Mint wages in the level 20 trial, visit Long rein at Saltglass. A mount costs 100 gold. [Ride through eight gates](docs/proofs/expedition-longrein-yM1JNP8o/longrein.webp) to qualify for a 280-gold fitting. It adds eight permanent gear slots for that rider and opens supply purchases at the Orchard and Shale rails.
+
 In Against the wind, follow the tapping at the scalded trough. [Use a bandage or go for linen](docs/proofs/expedition-leat-E866btTO/leat.webp). Get Leni under cover, then decide whether she rings the bell or leaves with Neve.
 
 At level 15 in Coal Orchard, finish the water allocation and bring two iron to the engine tool rack. Smiths can [use a crystal for a cloak or buy silver for shoulder guards](docs/proofs/expedition-assay-PM5NYQcG/assay.webp). Check the Brass scales for the 18 gold silver lot. Press K at the tool rack and choose Here to see forge recipes.

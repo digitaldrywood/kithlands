@@ -1,0 +1,24 @@
+{
+ "rein_course":"wild","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"toll_pier_rein_post","kind":"toll","name":"Long rein · Saddle post","prop":"Planks","wild":true,"x":-14,"z":661},
+  {"id":"toll_pier_rein_coal","kind":"toll","name":"Orchard pack rail","prop":"Planks","wild":true,"x":9,"z":1085},
+  {"id":"toll_pier_rein_shale","kind":"toll","name":"Shale pack rail","prop":"Planks","wild":true,"x":-9,"z":1455}
+ ],
+ "lesson":{
+  "post":"toll_pier_rein_post","stops":["toll_pier_rein_coal","toll_pier_rein_shale"],"requires":"salt_wages","level":15,"price":280,"spaces":8,
+  "radius":1.8,"gates":[{"x":-21,"z":658},{"x":-29,"z":662},{"x":-39,"z":658},{"x":-48,"z":662},{"x":-45,"z":658},{"x":-35,"z":662},{"x":-25,"z":658},{"x":-18,"z":662}],
+  "turn":4,"title":"Long rein","lead":"My brother lost half a crate of glass on this pier. I won’t hang a pack off your saddle till I see you turn with a load.",
+  "terms":"Ride the course free. A fitted pack costs %dg and adds %d permanent gear slots to this rider’s bag. Buy supplies at the Orchard and Shale pack rails.",
+  "buy":"Buy %s for %s · %dg","enroll":"Ride the gates · Free","ride":"Mount up. Follow the gold arrows west through four gates, then turn back east through four more.",
+  "progress":"Gate %d of %d · Ride %s between the posts. No timer. Cross a missed gate again in the arrow’s direction.",
+  "directions":["west","east"],"miss":"Missed the gate. Turn back and cross in the arrow’s direction.",
+  "half":"Good turn out. Ride east through the return gates.",
+  "complete":"Gates clear. Return to the Long rein saddle post for a fitting.",
+  "fit":"Fit %s’s saddlebags · +%d slots · %dg","poor":"Short by %dg. Your place is held.",
+  "fitted":"%s’s saddlebags add %d slots even on foot. Buy provisions by the bunks on the Orchard leat and at Shale Bank.",
+  "supplies":"The pack train is in. Load up before the next crossing.",
+  "locked":"Ride the Long rein course and fit a pack at the saddle post west of Imri in Saltglass Reach.",
+  "close":"Leave the post"
+ }
+}

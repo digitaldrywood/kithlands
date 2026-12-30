@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Pack saddles on both roads · #346
+
+Both earned mounts passed eight gates and the midpoint reload. The solo rider went from 763 to 383 gold and the crew from 751 to 371 after buying mount and pack. Both bought four rations for six gold. The initial steering test omitted initialization. TestLongRein and TestEarnedLongRein passed after restoring the first input pulse. Inspected the saddle post, mounted gate, purchase and Shale rail in Chrome. The lesson is optional and trial only.
+
 ## December 29 · Lanternhook chain · #346
 
 The Blackwater cur follows a connected or blocked rush with a sweep that punishes clustering. Twenty-one guard comparisons and the six sweep checks passed. The unattended trio took 203 damage at the cur instead of 45. The trained trio took 11. Chrome showed the original boat hiding the enemy. Replaced the stacked slabs with a curved hull and moved it clear. Reviewed the same solo and trio casts again and confirmed the target stays visible. The earned second-wick replay needs an older lamp save. The regular second-wick checks passed.

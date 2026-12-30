@@ -555,6 +555,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	v.Station, v.StationName = station.Kind, station.Name
 	v.Vendor = vendor != ""
 	v.Mount = f.mountCard(vendor, v.Combat)
+	v.Rein = f.reinView()
 	v.Rework = f.reworkChoices(v.Station, v.Combat)
 	f.packedMealCard(v)
 	f.antitoxinCard(v)

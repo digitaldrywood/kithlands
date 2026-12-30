@@ -49,6 +49,7 @@ var rescue_props := []
 var rig_scarf: MeshInstance3D
 var rescue_boats := {}
 var boat_lead: Node3D
+var _rein := preload("res://long_rein.gd").new()
 var _launch := preload("res://shoal_launch.gd").new()
 var _boat := preload("res://reedboat.gd").new()
 var _basin := preload("res://wild_basin.gd").new()
@@ -374,6 +375,9 @@ func _initialize_land() -> void:
 
 
 func _station(site: Dictionary) -> void:
+	if site.id.begins_with("toll_pier_rein_"):
+		_rein.station(self, site)
+		return
 	if _launch.channel.has_area() and _launch.station(self, site):
 		return
 	if site.kind == "utility":
@@ -745,6 +749,7 @@ func _sync() -> void:
 	_shelf.mail(self, _progress.get("post", {}))
 	_shelf.lift(_progress.get("shelf_tow", {}))
 	_shelf.refresh(int(_progress.get("shelf_light", 0)), int(_progress.get("shelf_trade", 0)), int(_progress.get("shelf_shares", 0)), int(_progress.get("shelf_launch", 0)), int(_progress.get("shelf_pump", 0)))
+	_rein.refresh(self, _progress.get("rein", {}))
 	_wood.refresh(_progress.get("wood", {}))
 	if _progress.has("lamps") or bellows:
 		_stations.PIERS.choir.bellows(self, _progress.get("lamps", {}))

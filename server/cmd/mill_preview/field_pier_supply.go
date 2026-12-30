@@ -59,6 +59,9 @@ func (f *fieldSession) initPierSupply(dir string) error {
 	if err := f.mergeRealms(realmLayer{"pier_supply", b}); err != nil {
 		return err
 	}
+	if err := f.initLongRein(dir); err != nil {
+		return err
+	}
 	if err := f.initCulvert(dir); err != nil {
 		return err
 	}
@@ -93,6 +96,9 @@ func (f *fieldSession) initPierSupply(dir string) error {
 }
 
 func (f *fieldSession) checkPierSupply() error {
+	if err := f.checkLongRein(); err != nil {
+		return err
+	}
 	p := &f.secondToll.pier
 	seen := map[string]bool{}
 	valid := func(q questDef) bool {
@@ -374,6 +380,9 @@ func (f *fieldSession) fillPierCard(site fieldSite, c *councilCard) *councilCard
 	add := func(id, label string) {
 		c.Replies = append(c.Replies, answer{ID: "toll:" + site.ID + ":" + id, Label: label})
 	}
+	if strings.HasPrefix(site.ID, reinPrefix) {
+		return f.reinCard(site, c, add)
+	}
 	if s := f.workSignalAt(site.ID); s != nil && f.signalCard(s, c, add) {
 		return c
 	}
@@ -583,6 +592,10 @@ func (f *fieldSession) pierReply(action string) {
 		return
 	}
 	verb := strings.TrimPrefix(action, "reply:toll:"+host+":")
+	if strings.HasPrefix(host, reinPrefix) {
+		f.reinReply(host, verb)
+		return
+	}
 	if strings.HasPrefix(verb, "port:") {
 		f.portReply(host, verb)
 		return
