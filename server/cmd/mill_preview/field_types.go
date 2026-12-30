@@ -520,6 +520,7 @@ type fieldFrame struct {
 	ShelfPump      int              `json:"shelf_pump,omitempty"`
 	ShelfLaunch    int              `json:"shelf_launch,omitempty"`
 	ShelfLight     int              `json:"shelf_light,omitempty"`
+	WindfallSnare  bool             `json:"windfall_snare,omitempty"`
 	SowPressure    *pressureView    `json:"sow_pressure,omitempty"`
 	ShelfTrade     int              `json:"shelf_trade,omitempty"`
 	ShelfShares    int              `json:"shelf_shares,omitempty"`

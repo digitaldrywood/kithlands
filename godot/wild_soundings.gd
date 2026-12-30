@@ -9,6 +9,56 @@ const FIRE := "ff9638"
 const TILE := ["70372a", "985034", "713940", "89433b"]
 
 
+static func _windfall(land, c, at: Vector3) -> void:
+	const Coal = preload("res://wild_coal.gd")
+	const WOOD := ["683a22", "884126", "ac6337"]
+	const FRUIT := ["ae2716", "c73e1c", "e69324", "ada337"]
+	for i in 8:
+		c.slab(Vector3(.26 * i - .91, .66, 0.), Vector3(.25, .11, 1.19), WOOD[i % 3])
+	c.beam(Vector3(-.12, .54, -.91), Vector3(-.12, .54, .91), .087, IRON)
+	for side in [-1., 1.]:
+		Coal._wheel(c, Vector3(-.12, .54, side * .78))
+		c.beam(Vector3(.35, .58, side * .41), Vector3(2.27, .07, side * .47), .066, WOOD[1], .049)
+		for row in 3:
+			var h := .76 + row * .135
+			c.slab(Vector3(0., h, .59 * side), Vector3(2.18, .112, .05), WOOD[row])
+			c.slab(Vector3(side * 1.02, h, 0.), Vector3(.07, .112, 1.13), WOOD[2 - row])
+		for x in [-.88, .88]:
+			c.slab(Vector3(x, .87, side * .63), Vector3(.075, .62, .055), IRON)
+			c.beam(Vector3(x, 1.04, side * .64), Vector3(x, 1.04, side * .68), .031, BRASS)
+	c.slab(Vector3(0., .87, 0.), Vector3(1.99, .28, 1.1), "b9914f")
+	for i in 36:
+		var fruit := Vector3((i % 8 - 3.5) * .239, 1.066, (floorf(i / 8.) - 1.5) * .236)
+		if i >= 32:
+			fruit = Vector3((i - 33.5) * .231, 1.21, 0.)
+		fruit.y += c.rng.randf_range(-.027, .038)
+		c.crag(fruit, Vector3(.205, .202, .205), [FRUIT[c.rng.randi_range(0, 3)]], 6)
+		c.beam(fruit + Vector3.UP * .07, fruit + Vector3(.034, .148, 0.), .012, OAK, .009, 4)
+	var pig := Carving.new("windfall_snare")
+	var base := Vector3(-.52, 0., 1.38)
+	var spine := base + Vector3.UP * .44
+	pig.beam(spine + Vector3.LEFT * .47, spine + Vector3.LEFT * .24, .115, "773c2a", .29, 10)
+	pig.beam(spine + Vector3.LEFT * .24, spine + Vector3.RIGHT * .27, .29, "a45a35", .235, 10)
+	pig.beam(spine + Vector3.RIGHT * .27, spine + Vector3(.52, -.04, 0.), .235, "be7547", .068, 10)
+	var nose := spine + Vector3(.47, -.08, .06)
+	pig.beam(nose, nose + Vector3(.18, -.035, .035), .114, "d89064", .096, 9)
+	for side in [-1., 1.]:
+		var ear := spine + Vector3(.27, .13, side * .126)
+		pig.beam(ear, ear + Vector3(-.07, .164, side * .107), .083, "713021", .008, 5)
+		var eye := spine + Vector3(.413, .047, .137 * side)
+		pig.beam(eye, eye + Vector3(.012, 0., .022 * side), .027, "211611")
+		for x in [-.25, .214]:
+			var hoof := base + Vector3(x + .035 * side, .05, side * .131)
+			pig.beam(hoof, hoof + Vector3.UP * .27, .048, "7f482d", .082)
+			pig.beam(hoof - Vector3.UP * .057, hoof, .059, IRON)
+		for j in 2:
+			var stripe := spine + Vector3(-.31, .117 + j * .071, side * (.24 - .053 * j))
+			pig.beam(stripe, stripe + Vector3(.52, -.012, -.025 * side), .022, "eac37c", .01)
+	pig.rope(Vector3(-.88, .75, .66), base + Vector3(-.26, .176, .13), .19, .018, BRASS)
+	land.windfall_snare = Salt.add(land, pig, at)
+	land.windfall_snare.visible = land._progress.get("windfall_snare", false)
+
+
 static func _heat_gauge(c) -> void:
 	c.slab(Vector3(0., .13, 0.), Vector3(1.34, .41, 1.02), TILE[0])
 	c.beam(Vector3.UP * .32, Vector3.UP * 1.31, .29, IRON, .19, 12)
@@ -41,7 +91,7 @@ static func position_for(site: Dictionary) -> Vector3:
 
 static func place(land, site: Dictionary) -> void:
 	var key: String = site.id.trim_prefix("toll_pier_sow_")
-	var at := position_for(site) if key == "gauge" else Vector3(site.x, 0., site.z)
+	var at := position_for(site) if key in ["gauge", "apple"] else Vector3(site.x, 0., site.z)
 	at.y = land.footing.height(at)
 	var c := Carving.new(site.id)
 	match key:
@@ -97,13 +147,15 @@ static func place(land, site: Dictionary) -> void:
 					c.slab(Vector3((i - 1) * .61, 1.26, .21), Vector3(.46, .74, .05), "e9cd87", 0., .12 * (i - 1))
 			if key == "pan":
 				c.slab(Vector3(0., 2.1, 0.), Vector3(3., .16, 2.), IRON)
-		"grate", "smith", "apple", "lure", "box", "stone":
+		"apple":
+			_windfall(land, c, at)
+		"grate", "smith", "lure", "box", "stone":
 			c.slab(Vector3.UP * .38, Vector3(1.62, .68, 1.03), OAK)
 			c.slab(Vector3.UP * .77, Vector3(1.55, .14, .96), FIRE if key == "grate" else IRON)
 			for i in 8:
 				var x := (i - 3.5) * .194
 				c.slab(Vector3(x, .88, 0.), Vector3(.084, .095, 1.09), IRON if key == "grate" else BRASS)
-				if key in ["apple", "lure", "stone"]:
+				if key in ["lure", "stone"]:
 					c.crag(Vector3(x, .91, .22 * sin(i * 2.)), Vector3(.21, .32, .21), ["63a399"] if key == "stone" else ["cb4223", "de8228"])
 			if key == "smith" or key == "box":
 				c.beam(Vector3.UP * .94, Vector3.UP * 1.4, .2, IRON, .51)

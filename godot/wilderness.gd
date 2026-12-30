@@ -24,6 +24,7 @@ var station_meshes := {}
 var canvas_litters := {}
 var sight_flags := {}
 var bellows: Array[Dictionary] = []
+var windfall_snare: MeshInstance3D
 var pressure_plates: Array[Dictionary] = []
 var ember_cloth: MeshInstance3D
 var picker_tree := Vector3.ZERO
@@ -757,6 +758,8 @@ func _sync() -> void:
 		_stations.PIERS.choir.bellows(self, _progress.get("lamps", {}))
 	_stations.PIERS.choir.refresh(self, _progress.get("cistern", {}))
 	_handline.refresh(_progress.get("handline", {}))
+	if is_instance_valid(windfall_snare):
+		windfall_snare.visible = _progress.get("windfall_snare", false)
 	if _progress.has("sow_pressure") or pressure_plates:
 		_stations.PIERS.sow.pressure(self, _progress.get("sow_pressure", {}))
 	_stations.PIERS.coal.refresh(self, _progress)

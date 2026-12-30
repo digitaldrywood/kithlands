@@ -808,6 +808,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	frame.EmberCloth = f.emberView()
 	frame.ChoirCart = f.slateView()
 	frame.Basin = f.basinState()
+	frame.WindfallSnare = f.Marks[pigletWire] == pigletTrapped
 	frame.SowPressure = f.pressureView()
 	frame.Wood = f.woodState()
 	if frame.Wood != nil || f.inShelf(f.anchor()) {

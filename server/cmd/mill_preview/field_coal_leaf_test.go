@@ -54,6 +54,9 @@ func pilotWindfall(p *pilgrimage, s riverStep, fight bool) {
 	if c.v.Council == nil {
 		c.fail("missing Windfall rescue")
 	}
+	if !c.v.WindfallSnare {
+		c.fail("missing Windfall piglet")
+	}
 	if c.v.Council.Question == s.Task {
 		c.fail("cart still gives arrival directions")
 	}
@@ -74,7 +77,7 @@ func pilotWindfall(p *pilgrimage, s riverStep, fight bool) {
 		}
 		replyPier(c, s.Site, fmt.Sprintf(":3:%d", k))
 	}
-	if c.f.Marks[pigletWire] != expected || c.f.Marks[graftPack] != 0 || c.f.Progress.XP != xp || c.f.Marks[graftDouble] != 0 || c.f.progress(c.f.secondToll.coal.Sounding.Frame.Quest) != 0 {
+	if c.v.WindfallSnare || c.f.Marks[pigletWire] != expected || c.f.Marks[graftPack] != 0 || c.f.Progress.XP != xp || c.f.Marks[graftDouble] != 0 || c.f.progress(c.f.secondToll.coal.Sounding.Frame.Quest) != 0 {
 		c.fail("piglet still caught or winter frame changed")
 	}
 	c.t.Logf("Windfall fight=%t %.1fs HP %v diversion %ds", fight, c.f.Elapsed-start, c.f.Progress.HP, c.f.signalSeconds())
