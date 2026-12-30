@@ -18,7 +18,7 @@ type mintRecutDef struct {
 	Name, Terms, Missing, Both, Plain          string
 	Level, Quality, Personal, Commission, Rank int
 	TwinBonus                                  int
-	TwinClue                                   string
+	TwinClue, CrewClue                         string
 	Trades, Stones                             []string
 	Watch                                      []mintWatch
 }
@@ -26,7 +26,7 @@ type mintRecutDef struct {
 func (f *fieldSession) checkRecut() error {
 	d := &f.secondToll.mint.Order
 	r := d.Recut
-	if r.TwinBonus != 1 || r.TwinClue == "" || r.Name == "" || r.Terms == "" || r.Missing == "" || r.Both == "" || r.Plain == "" || r.Level != 20 || r.Quality <= d.Quality || r.Quality >= len(f.economy.Rarities) || r.Rank < 1 || r.Personal <= gearPrice(r.Quality, r.Level) || r.Personal >= r.Commission || len(r.Trades) != 2 || len(r.Stones) != 2 || len(r.Watch) != 2 || r.Trades[0] == r.Trades[1] || r.Stones[0] == r.Stones[1] || r.Watch[0].Mark == r.Watch[1].Mark {
+	if r.TwinBonus != 1 || r.TwinClue == "" || r.CrewClue == "" || r.Name == "" || r.Terms == "" || r.Missing == "" || r.Both == "" || r.Plain == "" || r.Level != 20 || r.Quality <= d.Quality || r.Quality >= len(f.economy.Rarities) || r.Rank < 1 || r.Personal <= gearPrice(r.Quality, r.Level) || r.Personal >= r.Commission || len(r.Trades) != 2 || len(r.Stones) != 2 || len(r.Watch) != 2 || r.Trades[0] == r.Trades[1] || r.Stones[0] == r.Stones[1] || r.Watch[0].Mark == r.Watch[1].Mark {
 		return fmt.Errorf("invalid Mint second striking")
 	}
 	for i, w := range r.Watch {
@@ -92,13 +92,65 @@ func (f *fieldSession) twinWeapon(g fieldItem) bool {
 }
 
 type mintRefit struct {
+	ally                      *fieldItem
 	item                      fieldItem
 	charge                    int
 	stone, trade, mark, label string
 }
 
 func (q mintRefit) ticket(h fieldHero, g fieldItem) string {
-	return fmt.Sprintf("recut:%s:%s:%s:%d:%s:%s:%s:%s", h.ID, h.ClassID, g.disposalKey(), q.charge, q.stone, q.trade, q.mark, g.Affix)
+	ticket := fmt.Sprintf("recut:%s:%s:%s:%d:%s:%s:%s:%s", h.ID, h.ClassID, g.disposalKey(), q.charge, q.stone, q.trade, q.mark, g.Affix)
+	if q.ally != nil {
+		ticket += ":" + q.ally.OwnerID + ":" + q.ally.ID + ":" + q.ally.disposalKey() + ":" + q.ally.Affix
+	}
+	return ticket
+}
+
+func (f *fieldSession) stampUpgrade(g *fieldItem) string {
+	steps := f.economy.Artifice.Upgrades
+	if g.Upgrade >= len(steps) {
+		return ""
+	}
+	step := steps[g.Upgrade]
+	g.Upgrade++
+	g.Power += step.Power
+	g.Armor += step.Armor
+	g.Mana += step.Mana
+	return step.Name
+}
+
+func (f *fieldSession) crewStamp(hero string, w mintWatch) (mintRefit, bool) {
+	h := f.hero(hero)
+	kit := f.rewardLoadout(h)
+	var pick mintRefit
+	for i := range f.Equipment {
+		g := &f.Equipment[i]
+		if g.OwnerID != hero || !g.Equipped || g.Level < f.secondToll.mint.Order.Level || g.Level <= pick.item.Level || g.Locked || f.requirement(*g) != "" {
+			continue
+		}
+		if !f.earnedFit(*g) {
+			continue
+		}
+		next := *g
+		if f.stampUpgrade(&next) == "" {
+			continue
+		}
+		delta := f.comparison(next, &kit)
+		if max(delta.Power, delta.Armor, delta.Mana) <= 0 {
+			continue
+		}
+		pick = mintRefit{item: next, mark: w.receipt(), ally: g, label: w.Name + " · " + h.Name + " · " + f.slotLabel(g.Slot)}
+	}
+	return pick, pick.ally != nil
+}
+
+func (f *fieldSession) earnedFit(g fieldItem) bool {
+	for _, receipt := range f.PaidQuests {
+		if receipt.GearID == g.ID && receipt.GearHeroID == g.OwnerID {
+			return true
+		}
+	}
+	return false
 }
 
 func (f *fieldSession) recutWeapon(g, base fieldItem) fieldItem {
@@ -143,19 +195,17 @@ func (f *fieldSession) mintRefits(g fieldItem) ([]mintRefit, string) {
 		if g.Level != r.Level {
 			return nil, "Bring the twice-struck weapon."
 		}
+		var first mintWatch
 		for _, w := range r.Watch {
 			if f.Marks[w.Mark] == 0 || f.Marks[w.receipt()] > 0 {
 				continue
 			}
+			if len(offers) == 0 {
+				first = w
+			}
 			q := mintRefit{item: g, mark: w.receipt(), label: w.Name + " · Free"}
-			steps := f.economy.Artifice.Upgrades
-			if g.Upgrade < len(steps) {
-				t := steps[g.Upgrade]
-				q.item.Upgrade++
-				q.item.Power += t.Power
-				q.item.Armor += t.Armor
-				q.item.Mana += t.Mana
-				q.label += " · " + t.Name
+			if rank := f.stampUpgrade(&q.item); rank != "" {
+				q.label += " · " + rank
 			} else {
 				q.label += " · Fully upgraded"
 			}
@@ -164,6 +214,17 @@ func (f *fieldSession) mintRefits(g fieldItem) ([]mintRefit, string) {
 				q.label = r.Both + " · " + q.label
 			}
 			offers = append(offers, q)
+		}
+		if len(offers) > 0 && f.Progress.Size > 1 {
+			for _, id := range f.Lineup[:f.Progress.Size] {
+				if id == h.ID {
+					continue
+				}
+				if gift, ok := f.crewStamp(id, first); ok {
+					offers = append(offers, gift)
+				}
+			}
+			return offers, r.CrewClue
 		}
 		return offers, r.TwinClue
 	}
@@ -213,6 +274,12 @@ func (f *fieldSession) mintRecutCard(c *councilCard, add func(string, string)) *
 	offers, clue := f.mintRefits(*g)
 	c.Clue = clue
 	for _, q := range offers {
+		if q.ally != nil {
+			other := f.rewardLoadout(f.hero(q.ally.OwnerID))
+			add(q.ticket(h, *g), q.label)
+			c.Replies[len(c.Replies)-1].Preview = f.fitted(q.item).Name + " · " + rewardComparison(f.comparison(q.item, &other))
+			continue
+		}
 		delta := f.comparison(q.item, &kit)
 		if delta.Gain == "" && max(delta.Power, delta.Armor, delta.Mana, delta.Haste, delta.Ward) <= 0 && q.mark == mintRecut {
 			q.label += " · No upgrade"
@@ -238,7 +305,14 @@ func (f *fieldSession) mintRecutReply(verb string) {
 			return
 		}
 		f.Gold -= q.charge
-		*g = q.item
+		if q.ally != nil {
+			*q.ally = q.item
+			if f.mintStampName() != f.secondToll.mint.Order.Recut.Plain {
+				f.twinFinish(g)
+			}
+		} else {
+			*g = q.item
+		}
 		f.questItem(q.mark, 1)
 		if f.Pinned == "salt_temper" {
 			f.Pinned = ""

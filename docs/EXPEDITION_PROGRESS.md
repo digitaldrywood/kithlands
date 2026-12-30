@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Share a hard boss reward · #355
+
+At the [Receiver’s pan](proofs/expedition-crew-stamp-fryQDJff/crew-stamp.webp), Rook could put his one reinforcement on Mira’s worn boots. The browser showed the eligible item and the result. The earned Haul replay kept Rook’s original stats and raised the armor on Mira’s item from 1 to 2. TestMintCrewStamp covered two marks, a fully upgraded weapon, locked equipment and repeat attempts. TestMintBoard and TestFerryOrder also passed on the combined branch. A continuous two-road trip with both marks is still outstanding.
+
 ## December 29 · Fit the whole party · #346
 
 [Nim’s harness](proofs/expedition-fit-rook-6VkVwuR8/fit-rook.webp) showed minimum gains for all three wearers and the selected finish for Rook in the browser. In paired TestFreshPartyKit runs to 15 with the same seed, six choices changed worn counts from 7/1/1 to 4/4/3. Neither party wiped. Mira healed 736 instead of 894. The two routes differed by one kill. The combined build passed 73 targeted tests including the ability roadmap, party profiles, reward choices, ice damage and patrols. Data validation, balance simulation, saved browser load and Mac character creation and reload passed.

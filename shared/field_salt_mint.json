@@ -37,7 +37,7 @@
    "missing":"Bring an unpromised amber from Haul or a crystal from Orr.",
    "watch":[{"mark":"tidal:watchwon","name":"Keelmarked"},{"mark":"choir:rescue-won","name":"Bellmarked"}],
    "both":"Twinmarked","plain":"Twice-struck","twinBonus":1,
-   "twinClue":"Each mark pays for one upgrade if there’s room. With both marks, Fox also grants 1% Ward and Oak grants 1% Haste."
+   "crewClue":"Stamp your weapon. Upgrade it or a companion’s best eligible piece. Wear an unlocked Lv 15+ quest reward. Both marks add 1% Ward to Fox or 1% Haste to Oak.", "twinClue":"Each mark pays for one upgrade if there’s room. With both marks, Fox also grants 1% Ward and Oak grants 1% Haste."
   }
  },
  "areas":[

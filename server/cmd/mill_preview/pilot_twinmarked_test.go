@@ -78,7 +78,13 @@ func pilotTwinmarked(p *pilgrimage, dir string, orrFirst bool, save func(string)
 		c.turn("reply:" + c.v.Council.Replies[0].ID)
 	}
 	stamp := func(n int, title string) {
-		if !f.mintStampOpen() || c.v.Council == nil || len(c.v.Council.Replies) != 2 || !strings.Contains(c.v.Council.Replies[0].Label, r.Watch[n].Name) {
+		expected := 2
+		for i, id := range f.Lineup[:f.Progress.Size] {
+			if _, ok := f.crewStamp(id, r.Watch[n]); i != f.Leader && ok {
+				expected++
+			}
+		}
+		if !f.mintStampOpen() || c.v.Council == nil || len(c.v.Council.Replies) != expected || !strings.Contains(c.v.Council.Replies[0].Label, r.Watch[n].Name) {
 			c.fail("missing stamp")
 		}
 		action := "reply:" + c.v.Council.Replies[0].ID
