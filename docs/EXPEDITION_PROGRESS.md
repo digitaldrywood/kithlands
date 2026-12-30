@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · The cistern and the lens · #354
+
+At the cracked cistern, haul the net to bring two enemies to you or collect the parts separately. The mirror from the net fits the lens in the next job. A previous agreement with Saltwing holds. The first direct pilot skipped every camp visit and died in TestSaltWorks. It now checks supplies and health before deciding to return to camp. All 14 combined tests passed including the six earned controls, retreat, quiet Saltwing, recovery, both rescue endings and the valve lessons. On the same solo save, direct versus net took 193.8 versus 165.5 seconds, minimum HP 68% versus 49%. Trio took 169.2 versus 142.9 seconds, minimum HP 87% versus 83%. Each earned 408 XP. These figures cover three jobs only. Headless Chrome and the native app reloaded. See docs/proofs/expedition-haul-JUr3hw7R/haul.webp.
+
 ## December 29 · Z03.56 · Two coats on a peg · #346
 
 Maud offers a level 13 rescue after The Other Landing. The landing passed over on the night crossing supplies the trail. Bring a dressing or feed the porters, then choose a second ferry service or a daily dressing. TestEarnedSkiff on two earned night saves took 177.5 and 127.0 simulated seconds including checking the service. Both finished with zero downs. TestSkiffRoster passed after correcting the test setup to initialize quest marks. It checks boat position, the passenger restriction, duplicate requests, dawn refresh and the existing allowance. Chrome showed the skiff at the wreck and winch in docs/proofs/expedition-skiff-lisdKwds/skiff.webp. The regional plan now covers 432 of 657 briefs across all categories. No claim of 432 playable jobs.

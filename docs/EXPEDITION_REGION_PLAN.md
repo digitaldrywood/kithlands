@@ -151,7 +151,7 @@ The western households and the workers at the eastern pans both have a stake in 
 | Z03.12 salt_oar | Level 12 after .11 | Trace a mooring, get past the Blackwater cur and identify who used the boat. | 144 XP, 16 gold |
 | Z03.13 salt_night | Level 13 after .12 | Commit the night crew to the fleeing families or the lighthouse. Confirm the choice with signal flags. | 164 XP, 18 gold, a two-way crossing and fitted Star-stitched deck boots with a choice of Oak or Minnow |
 | Z03.14 salt_pans | Level 11 | Weigh the workers’ catch for the widow’s pot. Fish for pike or recover fresh stock from the ice rack. | 102 XP, 12 gold |
-| Z03.15 salt_roof | Level 12 after .14 | Trace the leak in the rain cistern. Gather a reed or weave a patch from a net. | 128 XP, 14 gold |
+| Z03.15 salt_roof | Level 12 after .14 | Trace the leak in the rain cistern. Gather a reed or weave a patch from a net. Alternatively, [defend the dragnet](proofs/expedition-haul-JUr3hw7R/haul.webp) for both the patch and a mirror for the next job. | 128 XP, 14 gold |
 | Z03.16 salt_glare | Level 12 after .15 | Replace the cracked timekeeper with a mined crystal or salvage and align the spot with the end of the shift. | 132 XP, 14 gold |
 | Z03.17 salt_shares | Level 13 after .16 | Read the hoist terms and restore injured workers’ places at the table. Optionally [prove an overcharge](proofs/expedition-bills-duawZXAg/appeals.webp) for cheaper meals or compresses. | 158 XP, 18 gold and parcel exchange |
 | Z03.18 salt_gate | Level 12 | Compare the gate horns with the sighting eye to locate a drifting light. | 135 XP, 15 gold |

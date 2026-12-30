@@ -19,6 +19,7 @@ const (
 )
 
 type saltWorks struct {
+	Haul                                wetHaul
 	Parcel                              pilotParcel
 	thrush                              thrushFlight
 	Jobs                                []worksJob
@@ -82,6 +83,9 @@ func (f *fieldSession) initSaltWorks(dir string) error {
 }
 
 func (f *fieldSession) checkSaltWorks() error {
+	if err := f.secondToll.works.Haul.check(f); err != nil {
+		return err
+	}
 	if err := f.checkParcel(); err != nil {
 		return err
 	}
@@ -120,6 +124,9 @@ func (f *fieldSession) checkSaltWorks() error {
 }
 
 func (f *fieldSession) worksStation(j *worksJob, n int) riverStep {
+	if j.Quest.ID == "salt_roof" && n == 1 {
+		return f.haulStep(j.Steps[n])
+	}
 	if j.Quest.ID == worksEnd && n == 1 {
 		d := &f.secondToll.works
 		if k := f.Marks[worksAppeal]; k > 0 && k <= len(d.Accounts) && f.Marks[worksProven] == 0 {
@@ -144,12 +151,16 @@ func (f *fieldSession) worksBook(book []questDef) []questDef {
 		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
 			break
 		}
+		mirror := q.ID == "salt_glare" && f.Marks[wetLine] == haulWon
+		if mirror {
+			q.ReadyLine = d.Haul.Thanks
+		}
 		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 		} else {
 			s := f.worksStation(&j, n)
 			q.To, q.Objective = s.Site, s.Task
-			if q.ID == "salt_roof" && n < 2 && f.done(d.thrush.Quest.ID) {
+			if q.ID == "salt_roof" && n < 2 && f.Marks[wetLine] == 0 && f.done(d.thrush.Quest.ID) {
 				if f.Marks[thrushQuiet] > 0 {
 					q.Objective += " " + d.thrush.Safe
 				} else {
@@ -157,7 +168,11 @@ func (f *fieldSession) worksBook(book []questDef) []questDef {
 				}
 			}
 			if n == 0 && j.Resource != "" {
-				q.Description += " " + j.Hint
+				if mirror {
+					q.Description, q.Objective = d.Haul.Report, d.Haul.Hint
+				} else {
+					q.Description += " " + j.Hint
+				}
 			}
 		}
 		book = append(book, q)
@@ -182,6 +197,15 @@ func (f *fieldSession) worksStep(site string) (*worksJob, int) {
 
 func (f *fieldSession) worksCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.works
+	if site.ID == worksCistern && f.canHaul() {
+		c.Quest, c.Question, c.Clue = d.Jobs[1].Quest.Name, d.Haul.Question, d.Haul.Warning
+		if f.Marks[thrushQuiet] > 0 {
+			c.Clue = d.Haul.Quiet
+		}
+		add("walk", d.Haul.Walk)
+		add("haul", d.Haul.Pull)
+		return c
+	}
 	if site.ID == worksTable && f.done(worksEnd) {
 		c.Quest, c.Question, c.Clue = d.Jobs[3].Quest.Name, site.Name, fmt.Sprintf(d.Market, f.tablePrice(0), f.tablePrice(1))
 		if !f.near(site) {
@@ -217,6 +241,11 @@ func (f *fieldSession) worksCard(site fieldSite, c *councilCard, add func(string
 	if f.Marks["mistake:"+s.Site+":"+strconv.Itoa(n)] > 0 {
 		c.Question = s.Retry
 	}
+	mirror := n == 0 && j.Quest.ID == "salt_glare" && f.Marks[wetLine] == haulWon
+	if mirror {
+		c.Clue += " " + d.Haul.Hint
+		add("mirror", d.Haul.Mirror)
+	}
 	for k, label := range s.Choices {
 		add(fmt.Sprintf("%d:%d", n, k), label)
 	}
@@ -229,7 +258,7 @@ func (f *fieldSession) worksCard(site fieldSite, c *councilCard, add func(string
 			}
 		}
 	}
-	if n == 0 && j.Resource != "" {
+	if !mirror && n == 0 && j.Resource != "" {
 		c.Clue += " " + j.Hint
 		node := f.economy.Nodes[j.Resource]
 		if f.hasProfession(node.Profession) && f.count(node.Item) > 0 && f.near(site) && f.count(node.Item) > f.ingredientClaims().needed(node.Item) {
@@ -242,6 +271,16 @@ func (f *fieldSession) worksCard(site fieldSite, c *councilCard, add func(string
 func (f *fieldSession) worksReply(site, verb string) {
 	d := &f.secondToll.works
 	f.detourHost = ""
+	if site == worksCistern && (verb == "walk" || verb == "haul") {
+		if f.near(f.place(site)) && f.canHaul() {
+			if verb == "haul" {
+				f.castNet()
+			} else {
+				f.Progress.Message = d.Jobs[1].Steps[1].Task
+			}
+		}
+		return
+	}
 	if strings.HasPrefix(verb, "parcel:") {
 		f.parcelReply(site, verb)
 		return
@@ -283,7 +322,9 @@ func (f *fieldSession) worksReply(site, verb string) {
 		}
 	}
 	advance := 1
-	if verb == "supply" {
+	if verb == "mirror" && j.Quest.ID == "salt_glare" && n == 0 && f.Marks[wetLine] == haulWon {
+		advance = 2
+	} else if verb == "supply" {
 		node := f.economy.Nodes[j.Resource]
 		if n != 0 || !f.hasProfession(node.Profession) || !f.take(node.Item, 1) {
 			return
@@ -304,6 +345,9 @@ func (f *fieldSession) worksReply(site, verb string) {
 	f.Progress.Message = q.ReturnNote
 	if next := n + advance; next < q.Goal {
 		f.Progress.Message = j.Steps[next].Task
+		if site == worksCistern && next == 1 && f.canHaul() {
+			f.detourHost = site
+		}
 	}
 }
 

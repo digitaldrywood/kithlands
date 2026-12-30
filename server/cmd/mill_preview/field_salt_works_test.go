@@ -2,12 +2,29 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
 )
 
 func pilotSaltWorks(p *pilgrimage, skilled bool, limit int) {
+	pilotWorksRoute(p, skilled, limit, "field", nil)
+}
+
+func (p *pilgrimage) sharesRecovery() {
+	if len(p.v.Party) == 1 && 3*p.v.Party[0].HP < 2*p.v.Party[0].MaxHP {
+		(&homelandPilot{c: p.campaign}).recover()
+	}
+	for _, member := range p.v.Party {
+		if 3*member.HP < 2*member.MaxHP {
+			p.visit("salt_camp")
+			return
+		}
+	}
+}
+
+func pilotWorksRoute(p *pilgrimage, skilled bool, limit int, route string, save func(string)) {
 	c := p.campaign
 	start, xp, kills, downs := c.f.Elapsed, c.f.Progress.XP, c.kills, c.downs
 	d := c.f.secondToll.works
@@ -19,15 +36,30 @@ func pilotSaltWorks(p *pilgrimage, skilled bool, limit int) {
 		if c.v.Level < q.Level {
 			c.fail("underlevel for " + q.ID)
 		}
-		if i > 0 {
+		if i > 0 && route == "camp" {
 			p.visit("salt_camp")
+		} else if i > 0 && route == "field" {
+			p.sharesRecovery()
 		}
 		c.acceptQuest(q.ID)
 		for n, s := range j.Steps {
 			if n < c.f.progress(q) {
 				continue
 			}
+			if route == "haul" && i == 1 && n == 1 {
+				c.sweepNet(save)
+				continue
+			}
 			p.saltDirection(q.ID, s.Site, true, false)
+			if route == "haul" && i == 2 && n == 0 {
+				c.visit(s.Site)
+				save("lens")
+				replyPier(c, s.Site, ":mirror")
+				if c.f.progress(q) != 2 {
+					c.fail("salvaged mirror lost on return to Ren")
+				}
+				continue
+			}
 			if skilled && n == 0 && j.Resource != "" {
 				node := c.f.economy.Nodes[j.Resource]
 				before := c.f.count(node.Item)
@@ -51,6 +83,9 @@ func pilotSaltWorks(p *pilgrimage, skilled bool, limit int) {
 				}
 			}
 			pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, s.Correct))
+			if i == 1 && n == 0 && route != "haul" && c.v.Council != nil && c.v.Council.Question == d.Haul.Question {
+				replyPier(c, s.Site, ":walk")
+			}
 		}
 		p.saltDirection(q.ID, q.NPC, true, true)
 		c.visit(q.NPC)
@@ -241,6 +276,122 @@ func TestShutterReflection(t *testing.T) {
 			f.advanceFoe(i, e.Remaining+.01)
 			if liveBlast(e) || (f.Progress.HP[healer] < hp) != (move != "evade") {
 				t.Fatal("reflection should hit its mark once", e.fieldCast, f.Progress.HP, hp)
+			}
+		})
+	}
+}
+
+func (c *campaign) sweepNet(save func(string)) {
+	c.t.Helper()
+	if c.v.Council == nil || c.v.Council.Question != c.f.secondToll.works.Haul.Question {
+		c.fail("net choice missing after marking the split")
+	}
+	save("offer")
+	replyPier(c, worksCistern, ":haul")
+	if !c.v.Combat || c.f.Marks[wetLine] != hauling {
+		c.fail("no dragnet fight")
+	}
+	save("hold")
+	for k := 0; k < 600 && c.v.Combat; k++ {
+		c.fight()
+	}
+	if c.f.Marks[wetLine] != haulWon {
+		c.fail("crew cut the line")
+	}
+	save("saved")
+	pierChoice(c, worksCistern, ":1:0")
+}
+
+func TestEarnedWetHaul(t *testing.T) {
+	dir := os.Getenv("KITHLANDS_WORKS_REPLAY")
+	if dir == "" {
+		t.Skip("needs solo.json and trio.json after The boat without a light")
+	}
+	for i, team := range []string{"solo", "trio"} {
+		for _, mode := range []string{"direct", "camp", "haul"} {
+			t.Run(team+"/"+mode, func(t *testing.T) {
+				p, save := earnedDrillFrom(t, fieldShared, filepath.Join(dir, team+".json"), team+"-"+mode)
+				if p.f.Progress.Size != 1+2*i || !p.f.done("salt_oar") || p.f.done("salt_pans") {
+					t.Fatal("expected a first trip to Ren after the night crossing")
+				}
+				start, xp := p.f.Elapsed, p.f.Progress.XP
+				if mode == "camp" {
+					p.visit("salt_camp")
+				}
+				pilotWorksRoute(p, false, 3, mode, save)
+				if !p.f.done("salt_glare") || p.wipes != 0 || (p.f.Marks[wetLine] == haulWon) != (mode == "haul") {
+					p.fail("lost the salvage decision after reload")
+				}
+				t.Logf("Shares %s %s %.1fs %.0fm +%d XP %d kills %.1fs combat minimum HP %d%% downs %d wipes %d hp %v", team, mode, p.f.Elapsed-start, p.walked, p.f.Progress.XP-xp, p.kills, float64(p.combat)*fieldPulse.Seconds(), p.low, p.downs, p.wipes, p.f.Progress.HP)
+			})
+		}
+	}
+}
+
+func TestWetHaulRecovery(t *testing.T) {
+	for _, quiet := range []bool{false, true} {
+		t.Run(fmt.Sprint(quiet), func(t *testing.T) {
+			f := fresh(t)
+			f.openSchool()
+			f.awardXP(f.rules.Levels[12] - f.Progress.XP)
+			f.rest(&f.Progress)
+			d := &f.secondToll.works
+			j := d.Jobs[1]
+			f.questItem("done:"+j.Quest.After, 1)
+			f.questItem("accepted:"+j.Quest.ID, 1)
+			f.questItem(j.Quest.Event, 1)
+			if quiet {
+				f.questItem("done:"+d.thrush.Quest.ID, 1)
+				f.questItem(thrushQuiet, 1)
+			}
+			f.warp(f.place(worksCistern).point)
+			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100}
+			p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "dragnet.json")}
+			p.checkpoint("Old split")
+			c.visit(worksCistern)
+			replyPier(c, worksCistern, ":walk")
+			if c.f.Marks[wetLine] != 0 || c.v.Combat || c.f.worksStation(&j, 1).Site != j.Steps[1].Site {
+				c.fail("ordinary path lost after reload")
+			}
+			pierChoice(c, worksCistern, ":haul")
+			p.checkpoint("Hauling")
+			if !c.v.Combat || c.f.worksStation(&j, 1).Site != worksCistern {
+				c.fail("lost the haul")
+			}
+			if quiet {
+				if c.f.foe(d.thrush.Wing) != nil {
+					c.fail("disturbed Saltwing")
+				}
+				for k := 0; k < 400 && c.v.Combat; k++ {
+					c.fight()
+				}
+				if c.f.Marks[wetLine] != haulWon {
+					c.fail("missing quiet haul")
+				}
+				p.checkpoint("Saved salvage")
+				pierChoice(c, worksCistern, ":1:0")
+				c.turn("reply:toll:" + worksCistern + ":1:0")
+				if c.f.progress(j.Quest) != 2 {
+					c.fail("repeated salvage")
+				}
+				return
+			}
+			c.input(fieldCommand{Go: true, point: point{X: 73, Z: 748}})
+			for k := 0; k < 90 && c.v.Combat; k++ {
+				c.tick("")
+			}
+			p.checkpoint("Lost net")
+			if c.v.Combat || c.f.Marks[wetLine] != hauling || c.f.worksStation(&j, 1).Site != j.Steps[1].Site || c.f.canHaul() {
+				c.fail("lost the quiet road")
+			}
+			for n := 1; n <= 2; n++ {
+				s := j.Steps[n]
+				pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, s.Correct))
+			}
+			c.visit(j.Quest.NPC)
+			c.claim(j.Quest.ID)
+			if !c.f.done(j.Quest.ID) || c.f.Marks[wetLine] == haulWon {
+				c.fail("failed to walk after the cut")
 			}
 		})
 	}

@@ -27,6 +27,23 @@
     {"id":"works_gleam","name":"Glass crawler","kind":"slime","x":94,"z":793,"to_x":94,"to_z":798,"level":12,"livery":"bcf8e7","bonusHP":255,"opener":{"name":"Shattered light","warning":"Guard or dodge. An unblocked hit flashes back at an ally.","reach":7,"windup":2.4,"radius":3,"impact":10,"recovery":1.7},
      "followUp":{"name":"Mirror flare","warning":"Move out of the reflected light or interrupt.","windup":2.2,"radius":3.5,"impact":12}}
   ],
+  "haul":{
+    "watch":[{"x":70,"z":771},{"x":76,"z":772}],
+    "question":"Wind in the crew’s dragnet?",
+    "warning":"A strip of sailcloth and a shutter mirror are tangled in the net. Hauling it in brings Saltwing and the glass crawler together. Stay within 10 m of the cistern or the crew cut the line.",
+    "quiet":"Saltwing is quiet. Only the glass crawler will follow the net. Hold within 10 m of the cistern to save the patch and mirror.",
+    "walk":"Walk south for cloth",
+    "pull":"Haul both parts · Defend the cistern",
+    "hold":"Hold within 10 m of the cistern.",
+    "lost":"Line cut. Find cloth at the south rail.",
+    "won":"Net safe. Take the patch and mirror at the cistern.",
+    "take":"Strip the net",
+    "bundle":"The deckhands drag a length of sailcloth over the rim. A square of silvered glass slides out of the folds. Ren’s initials are scratched into the back.",
+    "mirror":"Fit the mirror from the net",
+    "report":"Ren • That’s my shaving glass. Used to sit on a shelf by the long nail, where the sun tells us when to knock off. Someone cracked the lens above it. Will you see if the glass can put the shadow back on the nail?",
+    "hint":"Fit Ren’s mirror at the Sun House lens.",
+    "thanks":"There goes the last pan. First time in a month I’ll get home before my sister puts the children to bed."
+  },
   "parcel":{
     "quest":{"id":"salt_parcel","npc":"salt_ren","name":"One dry pocket","icon":"fish","level":12,"xp":107,"gold":9,
       "description":"Ren • My boy ran into the Bow Tax. He ducked the anchor and took a length of chain across the ribs. The whole boat was ankle deep in water. All he could find to bind the cut was his shirt. I’ve sewn a dry pocket inside every pilot’s coat since. Bring a pike and I’ll show you what goes in yours.",
