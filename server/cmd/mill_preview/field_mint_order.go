@@ -6,8 +6,10 @@ import (
 )
 
 const mintOrdered = "mint:ordered"
+const tramOrder = "wagon-order"
 
 type mintOrder struct {
+	Wagon, WagonBack, WagonLine string
 	freightFitting
 	Grip                          mintGripDef
 	Recut                         mintRecutDef
@@ -17,6 +19,9 @@ type mintOrder struct {
 
 func (f *fieldSession) checkMintOrder() error {
 	d := &f.secondToll.mint.Order
+	if d.WagonLine == "" || d.WagonBack == "" || strings.Count(d.Wagon, "%d") != 1 || strings.Count(d.Wagon, "%s") != 1 {
+		return fmt.Errorf("invalid wagon weapon order")
+	}
 	if d.Site != f.secondToll.mint.Jobs[4].Steps[1].Site || d.Level != 15 || f.material(d.Item).ID == "" || d.Short == "" || d.Keep == "" || strings.Count(d.Lead, "%d") != 1 || strings.Count(d.Lead, "%s") != 1 {
 		return fmt.Errorf("invalid Mint weapon order")
 	}
@@ -40,7 +45,11 @@ func (f *fieldSession) trackMintOrder(c *councilCard, add func(string, string)) 
 	d := &f.secondToll.mint.Order
 	h := f.hero(f.Lineup[f.Leader])
 	add("track-order", fmt.Sprintf("Track Lv %d weapon · %dg + 1 %s", d.Level, d.Price, f.material(d.Item).Name))
-	option := &c.Replies[len(c.Replies)-1]
+	f.previewMintOrder(&c.Replies[len(c.Replies)-1], h)
+}
+
+func (f *fieldSession) previewMintOrder(option *answer, h fieldHero) {
+	d := &f.secondToll.mint.Order
 	if f.heroLevel(h.ID) < d.Level {
 		option.Preview = fmt.Sprintf("%s · Lv %d · Switch to a Lv %d hero", h.Name, f.heroLevel(h.ID), d.Level)
 		return
@@ -74,7 +83,8 @@ func (f *fieldSession) mintTicket(a itemAffix) string {
 func (f *fieldSession) mintOrderCard(c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.mint.Order
 	c.Quest = d.Name
-	if f.detourHost != d.Site {
+	tram := f.detourHost == coalTram && f.secondToll.mint.Board.page == tramOrder
+	if !tram && f.detourHost != d.Site {
 		return c
 	}
 	h := f.hero(f.Lineup[f.Leader])
@@ -83,6 +93,8 @@ func (f *fieldSession) mintOrderCard(c *councilCard, add func(string, string)) *
 	c.Question = fmt.Sprintf("%s · %s · Lv %d", h.Name, f.regalia(h).Main, d.Level)
 	if old := kit.worn[d.Slot]; old.ID != "" {
 		c.Question += fmt.Sprintf(" · Wearing %s (Lv %d)", f.fitted(old).Name, old.Level)
+	} else {
+		c.Question += " · Starter kit"
 	}
 	c.Clue = fmt.Sprintf("%s  %d/%dg · %s %d/1", d.Terms, f.Gold, d.Price, item, f.count(d.Item))
 	g := f.mintWeapon(d.affixes[0])
@@ -122,7 +134,11 @@ func (f *fieldSession) mintOrderCard(c *councilCard, add func(string, string)) *
 			c.Replies[len(c.Replies)-1].Preview = preview
 		}
 	}
-	add("leave", d.Keep)
+	if tram {
+		add("wagon-back", d.WagonBack)
+	} else {
+		add("leave", d.Keep)
+	}
 	return c
 }
 

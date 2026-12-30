@@ -474,6 +474,9 @@ func (f *fieldSession) coalTaskCard(site fieldSite, c *councilCard, add func(str
 	}
 	switch site.ID {
 	case coalTram:
+		if f.detourHost == coalTram && f.secondToll.mint.Board.page == tramOrder && f.mintOrderOpen() && f.coalPass() >= 0 && !f.done("coal_roof") {
+			return f.mintOrderCard(c, add)
+		}
 		if k := f.coalPass(); k < 0 {
 			c.Clue = d.Passage
 			add("leave", d.Leave)
@@ -483,6 +486,14 @@ func (f *fieldSession) coalTaskCard(site fieldSite, c *councilCard, add func(str
 				c.Clue += " " + d.MillRoute
 			}
 			add("out", d.Out)
+			if f.mintOrderOpen() && !f.done("coal_roof") {
+				m := &f.secondToll.mint.Order
+				c.Clue += " " + m.WagonLine
+				add(tramOrder, fmt.Sprintf(m.Wagon, m.Price, f.material(m.Item).Name))
+				if f.detourHost == coalTram {
+					f.previewMintOrder(&c.Replies[len(c.Replies)-1], f.hero(f.Lineup[f.Leader]))
+				}
+			}
 		}
 		return c
 	case coalScales:
@@ -540,6 +551,23 @@ func (f *fieldSession) coalTaskCard(site fieldSite, c *councilCard, add func(str
 func (f *fieldSession) coalReply(site, verb string) {
 	d := &f.secondToll.coal
 	f.detourHost = ""
+	if site == coalTram && f.mintOrderOpen() && f.coalPass() >= 0 && !f.done("coal_roof") {
+		board := &f.secondToll.mint.Board
+		switch {
+		case verb == tramOrder:
+			board.page = tramOrder
+			f.detourHost = site
+			return
+		case verb == "wagon-back":
+			board.page = ""
+			f.detourHost = site
+			return
+		case board.page == tramOrder && strings.HasPrefix(verb, "order:"):
+			board.page = ""
+			f.mintOrderReply(verb)
+			return
+		}
+	}
 	if action, ok := strings.CutPrefix(verb, "slice:"); ok {
 		f.sliceReply(site, action)
 		return

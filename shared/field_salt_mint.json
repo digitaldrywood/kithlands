@@ -27,6 +27,7 @@
   "site":"toll_pier_mint_weigh","item":"iron","level":15,
   "name":"The night shift’s last billet","slot":"main_hand","quality":1,"price":160,"finishes":["Fox","Oak"],"haste":"Fox",
   "lead":"The Receiver’s pan southwest of Edda takes one weapon order per crew · %dg + 1 %s.",
+  "wagonLine":"The driver has your crew’s weapon order from the Mint. Compare both finishes here or ride on.","wagon":"Compare · %dg + 1 %s","wagonBack":"Keep gold · back to wagon",
   "terms":"One weapon for the crew. Switch leaders to fit someone else.",
   "short":"Leave promised ore in the bag. The mill market sells iron.",
   "keep":"Keep my gear and gold",

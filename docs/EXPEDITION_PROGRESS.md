@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · The Orchard wagon · #355
+
+At the [wagon](proofs/expedition-wagon-1mXnQL7h/weapon.webp) compare the Mint order, buy a fitting or keep the gold. It uses the same one-per-party commission as the smith. The earned level 15 matrix found 27 starter weapons, four intentional bare hands and seven bonus weapons. The matched Cinder Clock fights took 9.9 and 9.5 seconds for Alden before and after fitting, 11.9 and 9.2 for Rook. No change in minimum health. TestCoalArrival, TestMintOrder, TestMintOrderCareers, TestMintWagonOffer, TestEarnedWagonFounders and TestEarnedMintWagon passed with data validation and balance simulation. Browser inspection covered both classes. Pending the next combined release.
+
 ## December 30 · Local release 4054890ca · #354, #355
 
 The Mac app and all five local previews now include White Howl, the Rook homecoming and Net Row. The [party crossroads](http://127.0.0.1:19731/) is in F8 slot 2. All fifteen web file comparisons passed. The Mac app passed signature verification, headless arrival, quest and reload checks, and TestPlayTrial20Mac. Chromium loaded Mira in 8.47 seconds cold and 6.58 on reload. The focused run passed 56 tests including nine failures from the earlier snapshot. TestEaveRoad skipped without its save and passed separately from the earned Rook save. The full suite on the earlier snapshot is still running.
