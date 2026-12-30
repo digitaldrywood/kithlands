@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Den’s ring · #354
+
+Three knocks on tin now branches at the rain well. Opening the grate grounds the wire and brings Jory and the bowman together. Clear both to free Den’s wife. Her intervention lowers the mallet’s base impact from 17 to 8 and prevents its wound. Ignoring the [overlapping warnings](proofs/expedition-rain-c5MUxFzb/grate.webp) dropped Rowan and switched control to Rook in headless Chrome. [Den’s response](proofs/expedition-rain-c5MUxFzb/den.webp) depends on the rescue. [Four earned replays](proofs/expedition-rain-c5MUxFzb/crossings.txt) ran both options solo and with the trio, then turned in the quest and reloaded. The solo rescue reached 1% health and the trio reached 47%. The well-to-scales timings exclude the return trip. TestRainCell also covers remote attempts, replay, saving between guards and the unchanged original strike. Both direct Mint-to-ferry pilots and the existing bell wire checks passed.
+
 ## December 30 · A choice after the cradle · #354
 
 After sending both bottles, crews who qualify for Tuning House can [take the stub to Beryl](proofs/expedition-beryl-QxSTFFCj/fitting.webp) or return to Myra for the bunk. In [four earned trials](proofs/expedition-beryl-QxSTFFCj/choices.txt) the solo trip through the wire fight fell from 149.0 to 135.5 simulated seconds and added a crab fight. The trio took 100.1 instead of 133.5 seconds. Both branches retained the equipment choice and listening puzzle. TestOrchardBottles and TestEarnedFittingSlip passed. The continuous test pilot also stopped making a needless wagon trip between chapters. That change affects the test only.

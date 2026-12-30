@@ -891,8 +891,12 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 					q.Coda += " " + d.rent.Lead
 				}
 			case 5:
+				if f.Marks[openCell] > 0 {
+					q.ReadyLine = d.Echo.Cell.Home
+					q.Coda = d.Echo.Cell.Record
+				}
 				if f.Marks[shoalLitter] == 2 {
-					q.Coda = d.Litter.Aboard
+					q.Coda = strings.TrimSpace(q.Coda + " " + d.Litter.Aboard)
 					q.ReturnNote = d.Litter.Back
 					q.Objective = q.ReturnNote
 				}
@@ -1212,6 +1216,9 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		for k, v := range s.Choices {
 			s.offer(c, add, f.shoalAnswer(i, n, k, s), v)
 		}
+		if i == 5 && n == 0 && f.canOpenCell() {
+			add("grate", d.Echo.Cell.Open)
+		}
 		if i == 12 && n == 2 && f.Marks[dockRigPlan] == dockRigRun && f.belayMark(belayFirst) == 0 {
 			add("dockRig:back", d.Lightship.Cradle.Back)
 		}
@@ -1479,6 +1486,10 @@ func (f *fieldSession) shoalReply(site, verb string) {
 			f.questItem(q.Event, 2)
 			f.Progress.Message = d.Jobs[i].Steps[2].Task
 		}
+		return
+	}
+	if i == 5 && n == 0 && verb == "grate" && f.canOpenCell() && f.near(f.place(site)) && !f.inBattle() {
+		f.openRainCell()
 		return
 	}
 	k := -1

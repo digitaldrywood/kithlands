@@ -1011,6 +1011,13 @@ func (f *fieldSession) currentPatrol(i int) patrol {
 	if i < len(f.Foes) && f.Foes[i].Cast != "" && wireStop(p.ID) > 1 && f.Foes[i].Cast == f.secondToll.shoals.Echo.Wire.Strike.Name {
 		p.FollowUp = &f.secondToll.shoals.Echo.Wire.Strike
 	}
+	if p.ID == ferryman && f.Marks[openCell] > 0 && p.Opener != nil {
+		strike := *p.Opener
+		strike.Impact = f.secondToll.shoals.Echo.Cell.Impact
+		strike.Warning = f.secondToll.shoals.Echo.Cell.Warning
+		strike.WoundOnHit = false
+		p.Opener = &strike
+	}
 	if p.ID == mintCutter || p.ID == mintSludge || p.ID == mintKite {
 		p = f.mintLine(p)
 	}

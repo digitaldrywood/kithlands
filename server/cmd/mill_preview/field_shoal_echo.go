@@ -6,6 +6,7 @@ import (
 )
 
 const (
+	openCell  = "tidal:cistern"
 	falseBell = "tidal:echo"
 	bellHand  = "tidal:watchman"
 )
@@ -15,7 +16,14 @@ type bellStop struct {
 	Enemies                           []string
 }
 
+type rainCell struct {
+	Guards                                                                 []string
+	Knock, Open, Alarm, Clear, Line, Action, Warning, Scales, Home, Record string
+	Impact                                                                 int
+}
+
 type bellWalk struct {
+	Cell                              rainCell
 	Wire                              bellWire
 	Stops                             []bellStop
 	Price                             int
@@ -30,13 +38,21 @@ func (f *fieldSession) checkBellWalk() error {
 	if len(d.Stops) != 3 || d.Price <= 0 || slices.Contains([]string{d.Hire, d.Short, d.Covered, d.Alone, d.Rest}, "") {
 		return fmt.Errorf("incomplete bell crossing")
 	}
+	r := d.Cell
+	if len(r.Guards) != 2 || r.Impact <= 0 || slices.Contains([]string{r.Knock, r.Open, r.Alarm, r.Clear, r.Line, r.Action, r.Warning, r.Scales, r.Home, r.Record}, "") {
+		return fmt.Errorf("invalid rain well rescue")
+	}
 	seen := map[string]bool{}
 	for i, s := range d.Stops {
 		site := f.place(s.Site)
 		if site.Kind != "toll" || f.shoalIsland(site.point) != 2 || slices.Contains([]string{s.Line, s.Task, s.Action, s.Warning}, "") || len(s.Enemies) != 1+i/2 {
 			return fmt.Errorf("bad signal post %s", s.Site)
 		}
-		for _, id := range s.Enemies {
+		guards := s.Enemies
+		if i == 1 {
+			guards = slices.Concat(guards, r.Guards)
+		}
+		for _, id := range guards {
 			if seen[id] || id == "" || len(f.rules.Levels) >= 16 && !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
 				return p.ID == id && p.Level == 16 && p.dist(site.point) < 22 && f.mesh.clear(p.point, site.point)
 			}) {
@@ -66,6 +82,9 @@ func (f *fieldSession) echoDormant(id string) bool {
 }
 
 func (f *fieldSession) signalGuards(s *bellStop) []string {
+	if f.Marks[openCell] > 0 && s.Site == f.secondToll.shoals.Echo.Stops[1].Site {
+		return f.secondToll.shoals.Echo.Cell.Guards
+	}
 	if f.Marks[bellHand] > 0 && len(s.Enemies) > 1 {
 		return s.Enemies[:1]
 	}
@@ -73,6 +92,15 @@ func (f *fieldSession) signalGuards(s *bellStop) []string {
 }
 
 func (f *fieldSession) bellInstruction(s *bellStop) riverStep {
+	r := f.secondToll.shoals.Echo.Cell
+	if f.Marks[openCell] > 0 && f.Marks[falseBell] == 2 {
+		for _, id := range r.Guards {
+			if f.Marks["down:"+id] == 0 {
+				return riverStep{Site: s.Site, Task: r.Alarm, Line: r.Alarm}
+			}
+		}
+		return riverStep{Site: s.Site, Task: r.Clear, Line: r.Line, Choices: []string{r.Action}}
+	}
 	step := riverStep{Site: s.Site, Task: s.Task, Line: s.Line, Choices: []string{s.Action}}
 	for _, id := range f.signalGuards(s) {
 		if f.Marks["down:"+id] == 0 {
@@ -85,7 +113,13 @@ func (f *fieldSession) bellInstruction(s *bellStop) riverStep {
 			return step
 		}
 	}
+	if f.Marks[falseBell] == 2 {
+		step.Line += " " + r.Knock
+	}
 	if f.Marks[falseBell] >= len(f.secondToll.shoals.Echo.Stops) {
+		if f.Marks[openCell] > 0 {
+			step.Line = r.Scales + " " + step.Line
+		}
 		return step
 	}
 	if f.Progress.HP[f.Leader]*5 < f.member(f.Progress, f.Leader).MaxHP*3 && !f.inBattle() && f.near(f.place(s.Site)) {
@@ -100,6 +134,20 @@ func (f *fieldSession) bellInstruction(s *bellStop) riverStep {
 		step.Choices = append(step.Choices, fmt.Sprintf(w.Cut, w.Cost))
 	}
 	return step
+}
+
+func (f *fieldSession) canOpenCell() bool {
+	return f.Marks[falseBell] == 2 && f.Marks[openCell] == 0 && f.Marks["down:"+hookWatch] > 0
+}
+
+func (f *fieldSession) openRainCell() {
+	f.questItem(openCell, 1)
+	r := f.secondToll.shoals.Echo.Cell
+	for _, id := range r.Guards {
+		f.revivePatrol(id)
+	}
+	f.groundWire()
+	f.Progress.Message = r.Alarm
 }
 
 func (f *fieldSession) advanceBellWalk(k int) {

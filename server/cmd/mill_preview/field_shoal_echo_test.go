@@ -256,3 +256,132 @@ func TestEarnedNetty(t *testing.T) {
 		})
 	}
 }
+
+func TestRainCell(t *testing.T) {
+	dir := trialBandDir(t)
+	c := &campaign{t: t, f: marchingTrio(t), low: 100}
+	c.f.openSchool()
+	c.f.awardXP(c.f.rules.Levels[14] - c.f.Progress.XP)
+	p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "cell.json")}
+	trialCheckpoint(p, dir)
+	f := c.f
+	f.awardXP(f.rules.Levels[15] - f.Progress.XP)
+	f.rest(&f.Progress)
+	q := f.secondToll.shoals.Jobs[5].Quest
+	f.questItem("done:"+q.After, 1)
+	f.questItem("accepted:"+q.ID, 1)
+	f.questItem(falseBell, 2)
+	r := f.secondToll.shoals.Echo.Cell
+	site := f.bellStop().Site
+	f.warpInFormation(f.place(site).point)
+	f.shoalReply(site, "grate")
+	if f.Marks[openCell] != 0 {
+		t.Fatal("bypassed lookout")
+	}
+	f.questItem("down:"+hookWatch, 1)
+	f.questItem(bellCharge, 4)
+	f.warpInFormation(f.place(f.secondToll.shoals.Echo.Stops[0].Site).point)
+	f.shoalReply(site, "grate")
+	if f.Marks[openCell] != 0 {
+		t.Fatal("opened remotely")
+	}
+	f.warpInFormation(f.place(site).point)
+	f.shoalReply(site, "grate")
+	if f.Marks[openCell] != 1 || f.Marks[bellCharge] != 0 {
+		t.Fatal("grate did not ground the wire")
+	}
+	for _, id := range r.Guards {
+		trialCheckpoint(p, dir)
+		f = c.f
+		f.shoalReply(site, "0:0:0")
+		if f.Marks[falseBell] != 2 || f.shoalStep(5, 0).Task != r.Alarm {
+			t.Fatal("walked past guards")
+		}
+		e := f.foe(id)
+		if e == nil {
+			t.Fatal("missing guard", id)
+		}
+		f.hit(e, tank, e.HP, "link")
+		f.shoalReply(site, "grate")
+		if f.Marks[openCell] != 1 || !f.echoDormant(id) {
+			t.Fatal("repeat rescue", id)
+		}
+	}
+	f.shoalReply(site, "0:0:0")
+	trialCheckpoint(p, dir)
+	f = c.f
+	i, e := f.liveFoe(ferryman)
+	if e == nil || f.Marks[falseBell] != 3 {
+		t.Fatal("missing ferryman")
+	}
+	a := f.currentPatrol(i).Opener
+	b := f.world.Patrols[i].Opener
+	if a.WoundOnHit || a.Impact != r.Impact || a.Warning != r.Warning || !b.WoundOnHit || b.Impact <= a.Impact {
+		t.Fatal("mallet unchanged or leaked", a, b)
+	}
+	f.questItem(q.Event, q.Goal)
+	for _, entry := range f.shoalBook(nil) {
+		if entry.ID == q.ID && strings.Contains(entry.ReadyLine, r.Home) && strings.Contains(entry.Coda, r.Record) {
+			return
+		}
+	}
+	t.Fatal("Den forgot the rescue")
+}
+
+func TestEarnedRainCell(t *testing.T) {
+	root := os.Getenv("KITHLANDS_WELL_SAVES")
+	if root == "" {
+		t.Skip("requires earned solo and party rain well saves")
+	}
+	dir := trialBandDir(t)
+	for _, size := range []string{"1", "3"} {
+		for _, route := range []string{"direct", "rescue"} {
+			t.Run(size+route, func(t *testing.T) {
+				p, save := earnedDrillWithGame(t, trialGame20(t), dir, filepath.Join(root, size+"-stop1.json"), size+route)
+				c := p.campaign
+				site := c.f.bellStop().Site
+				start := c.f.Elapsed
+				if route == "rescue" {
+					pierChoice(c, site, ":grate")
+					save("alarm")
+					for range 300 {
+						if c.f.shoalStep(5, 0).Task == c.f.secondToll.shoals.Echo.Cell.Clear {
+							break
+						}
+						c.fight()
+					}
+					if c.f.Marks[openCell] != 1 || c.f.shoalStep(5, 0).Task != c.f.secondToll.shoals.Echo.Cell.Clear {
+						c.fail("grate blocked")
+					}
+					save("free")
+				}
+				pierChoice(c, site, ":0:0:0")
+				if c.f.Marks[falseBell] != 3 {
+					c.fail("no scales")
+				}
+				c.visit(c.f.bellStop().Site)
+				if c.wipes != 0 || c.f.Marks["down:"+ferryman] == 0 {
+					c.fail("lost to Voss")
+				}
+				t.Logf("Well to scales %.1fs, %d kills, %d%% low HP", c.f.Elapsed-start, c.kills, c.low)
+				replyPier(c, c.f.bellStop().Site, ":0:0:0")
+				tone := int(c.f.Seed & 1)
+				for beat := range 3 {
+					s := c.f.shoalStep(5, 1)
+					pierChoice(c, s.Site, ":"+c.f.shoalAnswer(5, 1, tone^(beat%2), s))
+				}
+				s := c.f.shoalStep(5, 2)
+				pierChoice(c, s.Site, ":"+c.f.shoalAnswer(5, 2, s.Correct, s))
+				q := c.f.secondToll.shoals.Jobs[5].Quest
+				c.visit(q.NPC)
+				save("home")
+				p.turnInFitting(q, 0)
+				trialCheckpoint(p, dir)
+				if !p.f.done(q.ID) || (p.f.Marks[openCell] > 0) != (route == "rescue") || p.wipes != 0 {
+					c.fail("lost Den's outcome")
+				}
+
+			})
+		}
+	}
+}

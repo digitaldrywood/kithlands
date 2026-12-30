@@ -260,6 +260,8 @@ After clearing the moth for Linn, [choose your evidence](docs/proofs/expedition-
 
 After Back pay, press K to learn Enchanting if you have a free trade slot. Make iron ink at the bench west of the cage. The [tally die](docs/proofs/expedition-assay-hI45VsL0/tally.webp) takes 54 gold, the ink and one stone. Choose Guard or Dodge to trigger the effect. Crystal shortens your primary cooldown and amber heals you. Equip the tally in Bags. After defeating Haul or Orr at level 20, the maker can wear it back to the die and change the setting once.
 
+During Three knocks on tin, [listen at the rain well](docs/proofs/expedition-rain-c5MUxFzb/grate.webp) after clearing the lookout. Take the ring straight to the scales or free Den’s wife. Opening the grate draws two guards at once. Interrupt the bowman or close on him, and get clear of Jory’s circle. Help her up afterward and she’ll weaken Voss’s mallet.
+
 On the Lightship road, [Netty’s 72 gold offer](docs/proofs/expedition-assay-hI45VsL0/netty.webp) covers Voss’s mastiff at the east scales. Watch for the other hound on the west steps.
 
 At the Orchard balance cage, [watch the Clinker crab](docs/proofs/expedition-handoff-4qzzbmTz/bricks.webp). If two heroes crowd the rails and the crab lands its strike, the Kiln kite joins the fight. Interrupt Loose bricks, dodge or keep the others clear.

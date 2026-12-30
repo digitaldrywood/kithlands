@@ -1,0 +1,10 @@
+--- PASS: TestRainCell (6.76s)
+=== RUN   TestEarnedRainCell/1direct
+    field_shoal_echo_test.go:366: Well to scales 19.1s, 1 kills, 56% low HP
+=== RUN   TestEarnedRainCell/1rescue
+    field_shoal_echo_test.go:366: Well to scales 68.2s, 3 kills, 1% low HP
+=== RUN   TestEarnedRainCell/3direct
+    field_shoal_echo_test.go:366: Well to scales 22.2s, 2 kills, 51% low HP
+=== RUN   TestEarnedRainCell/3rescue
+    field_shoal_echo_test.go:366: Well to scales 39.7s, 4 kills, 47% low HP
+--- PASS: TestEarnedRainCell (28.78s)
