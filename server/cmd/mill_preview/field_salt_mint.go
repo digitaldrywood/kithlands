@@ -150,7 +150,7 @@ func (f *fieldSession) checkSaltMint() error {
 			return fmt.Errorf("missing mint reward %s", item)
 		}
 	}
-	if f.place(mintLift).Kind != "toll" || f.place(mintReturn).Kind != "toll" || !f.inMint(f.place(mintReturn).point) || f.inMint(f.place(mintLift).point) {
+	if d.Jobs[4].Steps[0].Site != mintPayWindow || f.place(mintLift).Kind != "toll" || f.place(mintReturn).Kind != "toll" || !f.inMint(f.place(mintReturn).point) || f.inMint(f.place(mintLift).point) {
 		return fmt.Errorf("missing receiving cage")
 	}
 	for i, j := range d.Jobs {
@@ -251,6 +251,9 @@ func (f *fieldSession) mintStep(i, n int) riverStep {
 	}
 	if i == 4 && n == 0 {
 		s.Line = d.Stamps[f.mintLedger()] + " " + s.Line
+		if counter := f.intakeCrew(); counter != nil {
+			s.Line += " " + counter.First
+		}
 	}
 	return s
 }
@@ -363,7 +366,12 @@ func (f *fieldSession) mintApproach(v *fieldFrame) {
 		return
 	}
 	if f.wild.Reach.inside(pos) {
-		f.mintLandingWork(v, &jobs[0].Quest)
+		entry := jobs[0].Quest
+		f.applyMintEvidence(&entry)
+		if entry.After == underJob && (f.chainHandoff(v, f.secondToll.works.undertow.Quest, entry) || f.chainHandoff(v, sound.Jobs[1].Quest, entry)) {
+			return
+		}
+		f.mintLandingWork(v, &entry)
 	}
 	if !f.inMint(pos) && pos.dist(f.place(sound.Jobs[0].Quest.NPC).point) > 16 {
 		return
@@ -507,6 +515,9 @@ func (f *fieldSession) mintBook(book []questDef) []questDef {
 	d := &f.secondToll.mint
 	for i, j := range d.Jobs {
 		q := j.Quest
+		if i == 0 {
+			f.applyMintEvidence(&q)
+		}
 		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
 			continue
 		}
@@ -524,6 +535,13 @@ func (f *fieldSession) mintBook(book []questDef) []questDef {
 					}
 				}
 				q.ReadyLine += " " + d.Payments[k-1]
+				if counter := f.intakeCrew(); counter != nil {
+					if f.Marks[underCounter] == k {
+						q.ReadyLine += " " + counter.Receipt
+					} else {
+						q.ReadyLine += " " + f.secondToll.works.undertow.Lost
+					}
+				}
 				if route := f.disputeOutcome(); route != nil {
 					q.ReadyLine += " " + route.Receipt
 				}
@@ -535,6 +553,9 @@ func (f *fieldSession) mintBook(book []questDef) []questDef {
 				q.Description += " " + f.familyLine(d.Stay.Lead)
 			}
 			if i == 4 {
+				if counter := f.intakeCrew(); counter != nil {
+					q.Description = f.secondToll.works.undertow.Filed + " " + counter.First
+				}
 				q.Description += " " + d.Stamps[f.mintLedger()]
 			}
 		}
@@ -546,6 +567,9 @@ func (f *fieldSession) mintBook(book []questDef) []questDef {
 func (f *fieldSession) mintCurrent(id string) (int, int) {
 	for i, j := range f.secondToll.mint.Jobs {
 		q := j.Quest
+		if i == 0 {
+			f.applyMintEvidence(&q)
+		}
 		if !f.done(q.After) || f.done(q.ID) || f.Marks["accepted:"+q.ID] == 0 {
 			continue
 		}
@@ -558,12 +582,16 @@ func (f *fieldSession) mintCurrent(id string) (int, int) {
 
 func (f *fieldSession) mintAccess() bool {
 	q := f.secondToll.mint.Jobs[0].Quest
+	f.applyMintEvidence(&q)
 	return f.done(q.After) && f.activeLevel() >= q.Level && (f.done(q.ID) || f.Marks["accepted:"+q.ID] > 0)
 }
 
 func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.mint
 	c.Quest, c.Question = d.Mint.Name, site.Name
+	if site.ID == mintPayWindow && f.intakeOpen(site.ID) {
+		return f.undertowCard(site, c, add)
+	}
 	if site.ID == mintAssay {
 		return f.mintTallyCard(c, add)
 	}
@@ -683,6 +711,10 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 func (f *fieldSession) mintReply(site, verb string) {
 	f.detourHost = ""
 	d := &f.secondToll.mint
+	if site == mintPayWindow && strings.HasPrefix(verb, "pump:") {
+		f.undertowReply(site, verb)
+		return
+	}
 	if site == mintAssay {
 		f.mintTallyReply(verb)
 		return
@@ -813,6 +845,9 @@ func (f *fieldSession) mintReply(site, verb string) {
 		return
 	case i == 4 && n == 0:
 		f.questItem(mintWages, k+1)
+		if f.intakeCrew() != nil && f.Marks[underExit] == k+1 {
+			f.questItem(underCounter, k+1)
+		}
 	case k != s.Correct:
 		f.questItem("retry:"+s.Site, 1)
 		f.Progress.Message = s.Retry

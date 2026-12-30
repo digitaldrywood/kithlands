@@ -156,7 +156,8 @@ func (f *fieldSession) soundBook(book []questDef) []questDef {
 		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
 			break
 		}
-		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
+		n := f.progress(q)
+		if f.done(q.ID) || n >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 		} else {
 			s := f.soundStep(i, n)
@@ -166,8 +167,14 @@ func (f *fieldSession) soundBook(book []questDef) []questDef {
 			f.describeBearing(&q)
 		} else if i == 1 {
 			f.describeMoth(&q)
+			if !f.done(q.ID) && n >= q.Goal && !f.done(underJob) && !f.done("salt_cove") {
+				q.ReadyLine += " " + f.secondToll.works.undertow.Fork + f.intakePacking()
+			}
 		} else if i == 2 {
 			f.describeCove(&q)
+			if !f.done(underJob) && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
+				q.Benefit += " " + f.secondToll.works.undertow.Fork
+			}
 		}
 		book = append(book, q)
 	}

@@ -106,6 +106,9 @@ func TestEarnedUndertow(t *testing.T) {
 }
 
 func pilotUndertow(p *pilgrimage, order, supply, exit int, save func(string)) {
+	pilotPumpRoll(p, order, supply, exit, save, false)
+}
+func pilotPumpRoll(p *pilgrimage, order, supply, exit int, save func(string), onward bool) {
 	c := p.campaign
 	q := c.f.secondToll.works.undertow.Quest
 	c.visit(q.NPC)
@@ -132,6 +135,9 @@ func pilotUndertow(p *pilgrimage, order, supply, exit int, save func(string)) {
 			c.t.Logf("DRUM %.1fs, HP %v, hook %d gull %d", c.f.Elapsed-before, c.f.Progress.HP, c.f.Marks[underAlarm+":undertow_hook"], c.f.Marks[underAlarm+":undertow_wing"])
 		}
 		room = c.f.underRoom(n)
+		if onward && n == 8 && c.f.Progress.Size > 1 {
+			c.input(fieldCommand{Formation: "spread"})
+		}
 		c.visit(room.Site)
 		if e := c.f.foe(room.Enemy); room.Enemy != "" && e != nil {
 			c.turn("engage:" + room.Enemy)
@@ -189,13 +195,18 @@ func pilotUndertow(p *pilgrimage, order, supply, exit int, save func(string)) {
 	c.visit(q.NPC)
 	save("claim")
 	c.claim(q.ID)
-	p.continuous = false
+	if !onward {
+		p.continuous = false
+	}
 	p.checkpoint("Foreman's pay roll")
 	svc := c.f.underService()
 	if svc == nil || !c.f.done(q.ID) || c.f.Marks[underExit] != exit+1 || c.wipes != 0 || c.f.foe(underBoss) != nil {
 		c.fail("lost resolution")
 	}
 	c.t.Logf("UNDERTOW order=%d supply=%d rescue=%d %.1fs %.0fm XP+%d %d kills %.1fs combat %d%% minimum HP %d downs", order, supply, exit, c.f.Elapsed-start, p.walked-walk, c.f.Progress.XP-xp, c.kills-kills, float64(c.combat-combat)*fieldPulse.Seconds(), c.low, c.downs)
+	if onward {
+		return
+	}
 	site := underPrefix + "board"
 	c.visit(site)
 	save("service")

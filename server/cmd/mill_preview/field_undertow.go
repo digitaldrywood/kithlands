@@ -27,17 +27,24 @@ type pumpExchange struct {
 	Supply, Reward, Offer, Ending string
 	Fee                           int
 }
+type intakeCounter struct{ First, Receipt, Line string }
 type pumpworks struct {
-	Backlash                               int
-	Crack                                  string
-	EarlyWarning                           float64
-	timely                                 [2][]fieldPhase
-	Quest                                  questDef
-	Stops                                  []underRoom
-	Phases                                 []fieldPhase
-	Services                               []pumpExchange
-	Watch, Aid                             []string
-	Guard, Short, Safe, Spare, Trade, Paid string
+	Supplies struct {
+		Meals int
+		Pack  string
+	}
+	Fork, Lead, Papers, Delivery, Filed, Lost string
+	Counters                                  []intakeCounter
+	Backlash                                  int
+	Crack                                     string
+	EarlyWarning                              float64
+	timely                                    [2][]fieldPhase
+	Quest                                     questDef
+	Stops                                     []underRoom
+	Phases                                    []fieldPhase
+	Services                                  []pumpExchange
+	Watch, Aid                                []string
+	Guard, Short, Safe, Spare, Trade, Paid    string
 }
 
 func (f *fieldSession) initUndertow(dir string) error {
@@ -51,8 +58,11 @@ func (f *fieldSession) initUndertow(dir string) error {
 	}
 	q := &d.Quest
 	q.Goal, q.Event = 10, "undertow:progress"
-	if q.ID != underJob || q.Level != 13 || q.XP < 1 || q.Gold < 1 || len(d.Stops) != 11 || len(d.Phases) != 3 || len(d.Services) != 2 || len(d.Watch) != 3 || len(d.Aid) != 2 || slices.Contains([]string{q.Name, q.Description, q.Benefit, q.ReturnNote, d.Guard, d.Short, d.Safe, d.Spare, d.Trade, d.Paid}, "") {
+	if q.ID != underJob || q.Level != 13 || q.XP < 1 || q.Gold < 1 || len(d.Stops) != 11 || len(d.Phases) != 3 || len(d.Services) != 2 || len(d.Watch) != 3 || len(d.Aid) != 2 || slices.Contains([]string{q.Name, q.Description, q.Benefit, q.ReturnNote, d.Guard, d.Short, d.Safe, d.Spare, d.Trade, d.Paid, d.Fork, d.Lead, d.Papers, d.Delivery, d.Filed, d.Lost}, "") || len(d.Counters) != 2 {
 		return fmt.Errorf("incomplete pumpworks")
+	}
+	if d.Supplies.Meals < 1 || strings.Count(d.Supplies.Pack, "%d") != 2 {
+		return fmt.Errorf("invalid pumpworks packing advice")
 	}
 	if d.EarlyWarning <= 0 || d.Backlash <= 0 || d.Backlash > 10 || d.Crack == "" {
 		return fmt.Errorf("missing lookout warning")
@@ -85,7 +95,11 @@ func (f *fieldSession) checkUndertow() error {
 			}
 		}
 	}
-	for _, s := range d.Services {
+	for i, s := range d.Services {
+		desk := d.Counters[i]
+		if desk.First == "" || desk.Receipt == "" || desk.Line == "" {
+			return fmt.Errorf("incomplete Mint counter %d", i)
+		}
 		if s.Fee <= f.material(s.Reward).Value || f.material(s.Supply).ID == "" || f.material(s.Reward).ID == "" || s.Offer == "" || s.Ending == "" {
 			return fmt.Errorf("invalid intake service %s", s.Supply)
 		}
@@ -134,12 +148,20 @@ func (f *fieldSession) undertowBook(book []questDef) []questDef {
 	if f.activeLevel() < q.Level && f.Marks["accepted:"+q.ID] == 0 && !f.done(q.ID) {
 		return book
 	}
+	lead := f.done("salt_moth") && !f.done("salt_cove") && !f.done(mintStart) && f.Marks["accepted:"+mintStart] == 0
+	if lead {
+		q.Benefit += " " + d.Lead
+	}
 	n := f.progress(q)
 	if n >= q.Goal || f.done(q.ID) {
 		q.To, q.Objective = q.NPC, q.ReturnNote
 		if svc := f.underService(); svc != nil {
 			q.ReadyLine = svc.Ending
 			q.Coda = q.ReadyLine
+			if lead {
+				q.ReadyLine += " " + d.Delivery
+				q.Coda = d.Delivery
+			}
 		}
 	} else {
 		room := f.underRoom(n)
@@ -161,10 +183,13 @@ func (f *fieldSession) undertowCard(site fieldSite, c *councilCard, add func(str
 	c.Quest, c.Question = q.Name, site.Name
 	if f.done(q.ID) {
 		svc := f.underService()
-		if svc == nil || site.ID != d.Stops[0].Site {
+		if svc == nil || !f.intakeOpen(site.ID) {
 			return nil
 		}
 		c.Clue = fmt.Sprintf(d.Trade, f.material(svc.Supply).Name, svc.Fee, f.material(svc.Reward).Name)
+		if site.ID != d.Stops[0].Site {
+			c.Clue = d.Counters[f.Marks[underExit]-1].Line + " " + c.Clue
+		}
 		add(fmt.Sprintf("pump:trade:%d", f.Gold), svc.Offer)
 		return c
 	}
@@ -209,7 +234,7 @@ func (f *fieldSession) undertowReply(site, verb string) {
 	}
 	if f.done(q.ID) {
 		svc := f.underService()
-		if svc != nil && site == d.Stops[0].Site && verb == fmt.Sprintf("pump:trade:%d", f.Gold) && f.underSpend(*svc, svc.Fee) {
+		if svc != nil && f.intakeOpen(site) && verb == fmt.Sprintf("pump:trade:%d", f.Gold) && f.underSpend(*svc, svc.Fee) {
 			f.give(svc.Reward, 1)
 			f.Progress.Message = fmt.Sprintf(d.Paid, f.material(svc.Reward).Name, f.material(svc.Supply).Name, svc.Fee)
 		}
@@ -316,4 +341,48 @@ func (f *fieldSession) underBrake(e *foeState) {
 		f.Progress.Message = fmt.Sprintf(d.Crack, n)
 		f.dirty = true
 	}
+}
+
+const (
+	mintPayWindow = mintPrefix + "pay"
+	underCounter  = "undertow:counter"
+)
+
+func (f *fieldSession) intakeCrew() *intakeCounter {
+	if !f.done(underJob) || f.underService() == nil {
+		return nil
+	}
+	return &f.secondToll.works.undertow.Counters[f.Marks[underExit]-1]
+}
+
+func (f *fieldSession) intakeOpen(site string) bool {
+	if !f.done(underJob) {
+		return false
+	}
+	if site == f.secondToll.works.undertow.Stops[0].Site {
+		return true
+	}
+	return site == mintPayWindow && f.done("salt_wages") && f.Marks[underCounter] > 0 && f.Marks[underCounter] == f.Marks[mintWages] && f.Marks[underCounter] == f.Marks[underExit]
+}
+
+func (f *fieldSession) applyMintEvidence(q *questDef) {
+	if q.ID == mintStart && !f.done(q.After) && f.done("salt_moth") && f.intakeCrew() != nil {
+		q.After = underJob
+		q.Description = f.secondToll.works.undertow.Papers
+	}
+}
+
+func (f *fieldSession) intakePacking() string {
+	d := f.secondToll.works.undertow.Supplies
+	if f.Progress.Size != 1 || !f.done("salt_flask") {
+		return ""
+	}
+	if meals, _ := f.recoveryStock(); meals >= d.Meals {
+		return ""
+	}
+	b := f.courtPrices()["Eat"]
+	if b.Count == 0 {
+		return ""
+	}
+	return " " + fmt.Sprintf(d.Pack, b.Count, b.Price)
 }

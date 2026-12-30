@@ -1,5 +1,16 @@
 {
   "undertow":"wild",
+  "fork":"For the Mint, check the castaway box or ask Ren at the Shares for Eleven buttons. Lv 14 boss.",
+  "supplies":{"meals":6,"pack":"Pack food for the walk back. Court larder north of Linn sells %d rations for %dg."},
+  "lead":"At level 14, Linn can take Harran’s roll to the Mint instead of the hook from the castaway box.",
+  "papers":"Linn • Six names rubbed clean off Harran’s roll. He’d still be drawing six wages, then. Here, weigh my coin against a blank at the Mint. Let’s see what he’s paying the others.",
+  "delivery":"Take the roll to Linn at the Pilots’ Steps for The light coin at level 14.",
+  "filed":"Edda • I held your copy to the light. All eleven names. Leave one purse at the window, the other at the pan.",
+  "lost":"Nell will keep trading at Intake Walk. Her runners missed the last cage.",
+  "counters":[
+    {"first":"Pay the sickroom first and Nell can send a dresser to this window. Otherwise the clinic stays at Intake Walk.","receipt":"Nell’s dresser now binds sage wraps at the pay window.","line":"Nell sent me up with the first pay packet. I can dress a bandage while you wait."},
+    {"first":"Pay the kitchen first and Nell can send a cook to this window. Otherwise the kitchen stays at Intake Walk.","receipt":"Nell’s cook now serves pike at the pay window.","line":"Nell sent lunch up in the pay cage. Her boy counted out eleven bowls and set a twelfth aside for you."}
+  ],
   "areas":[
     {"id":"undertow_gate","name":"Intake Walk","x":120,"z":744,"w":50,"d":9,"kind":"road","district":"reach","wild":true},
     {"id":"undertow_collar","name":"Undertow Pumpworks","x":120,"z":744,"w":15,"d":18,"kind":"clearing","district":"reach","wild":true},
@@ -67,11 +78,11 @@
     {"site":"drum","enemy":"undertow_burr","task":"Fit the key inside the shattered turbine to the east.","line":"The top socket shines like a new penny. Down near your boots the brass has worn away to a shallow groove. Which way should the notch point?","choices":["Notch up","Notch down"],"correct":1,"retry":"The key rattles in its seat. Look for worn brass."},
     {"site":"rope","enemy":"undertow_bite","task":"Take up the ferry line at the south end of Settling Steps.","line":"A boatman has drawn the ferry on the rail. A long rope runs to its bow. A short rope circles a post on the bank.","choices":["Coil both lines"]},
     {"site":"ferry","enemy":"undertow_silt","task":"Haul the skiff clear at the east end of the Wet Gallery.","line":"A hand comes over the gunwale. “I can hold her off the rocks if you give me the bow line!”","choices":["Throw the long rope","Throw the short rope"],"retry":"The short line won’t reach beyond the bank."},
-    {"site":"cot","task":"Find Ren’s sister at the keeper’s bunk between the galleries.","line":"Nell • Eleven of us. I can walk, but I can’t hold a lever with this hand. Bind it and I’ll lock out Harran’s hook. Feed the boatman and he’ll net the gull. Or keep your supplies and dodge both calls.","choices":["Bind · 1 bandage","Feed · 1 ration","Save the supplies"]},
+    {"site":"cot","task":"Find Ren’s sister at the keeper’s bunk between the galleries.","line":"Nell • Eleven of us. I can walk, but I can’t hold a lever with this hand. Bind it and I’ll lock out Harran’s hook. Feed the boatman and he’ll net the gull before the drain. Or keep your supplies and dodge both calls.","choices":["Bind · 1 bandage","Feed · 1 ration","Save the supplies"]},
     {"site":"cot","task":"Give Nell the skiff’s one good cable.","line":"Nell • Raise the injured and we’ll open a clinic. The lift crew can warn you early of the weight. Tow the fleet for a kitchen and a lookout on the drain. Whoever’s left walks out.","choices":["Raise the injured","Tow the fleet"]},
     {"site":"cage","enemy":"undertow_lifter","task":"Raise the injured in the hanging cradle north of the sump.","line":"The cradle jerks sideways. One of the patients leans over the edge. “Slowly! We need to keep this cot level.”","choices":["Haul the left side","Lift both sides"],"correct":1,"retry":"The patient slips toward the rail. Keep the cot level."},
     {"site":"slip","enemy":"undertow_skimmer","task":"Launch the boats from the greased slip south of the sump.","line":"A pin holds each boat to the slip. The boatman shouts, “If you launch two together they’ll knock each other to bits.”","choices":["Stagger the boats","Pull every pin"],"retry":"The prows touch. Send them down one at a time."},
-    {"site":"bell","task":"Ring the brass bell in the eastern Tally Drum. Level 14 boss.","line":"Harran • Eleven coats? No. Look at my roll. Four hands and a boy. Ring it and see. Nell • Dodge, guard or interrupt a whole swing to turn the brake on him.","choices":["Ring for Harran"]},
+    {"site":"bell","task":"Ring the brass bell in the eastern Tally Drum. Level 14 boss.","line":"Harran • Eleven coats? No. Look at my roll. Four hands and a boy. Ring it and see. Nell • Spread before you ring. Dodge, guard or interrupt a whole swing to turn the brake on him.","choices":["Ring for Harran"]},
     {"site":"ledger","enemy":"undertow_foreman","task":"Take the pay roll at the back of the Tally Drum.","line":"The paper is thin where six names were scraped out. Nell hands you a pencil. “Hold the page up to the light. You can still see where they pressed hard to sign.”","choices":["Trace the signatures"]}
   ],
   "services":[

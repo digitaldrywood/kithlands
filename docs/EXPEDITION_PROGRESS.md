@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 30 · The payroll on Intake Walk · #354, #355
+
+After the moth, [Ren’s rescue and Linn’s castaway box](proofs/expedition-wages-GZHoo9Jw/evidence.webp) each provide evidence for The light coin. Neither completes the other. Choosing the same crew at both stops brings the [counter](proofs/expedition-wages-GZHoo9Jw/window.webp) to the pay window. Inspected the offer, hand-in, second offer and exchange in Chromium. TestEarnedMintEvidence took copies of each earned departure through both routes and reload. Solo reached payment in 396.7 seconds by cove and 760.2 by payroll. The trio took 419.2 and 747.4 seconds respectively. Two companions went down on the hard route. These are scripted times.
+
+Separately, the first uninterrupted private Lightship solo run with full stories through the fish ladder reached level 28 with 36,605 XP, 117 encounters, 25% minimum health and zero downs in 9,618.3 simulated seconds. Combat occupied 1,236.6 seconds. This run preceded the payroll change. No first-time human duration has been measured.
+
 ## December 30 · Crossing the Basin with no local work left · #355
 
 A fresh Lightship solo run stopped at 28,975 XP. Blind Quay had no eligible work left. The [punt now names a job on the other shore](proofs/expedition-helm-HAXpKC7Q/boat.webp). Replaying that same level 24 arrival through TestEarnedUpperShelf/solo, the founder finished Orren’s batch, rescued both families and reloaded at 29,635 XP. The threshold for 26 remains 29,000.

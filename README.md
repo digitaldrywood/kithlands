@@ -230,6 +230,8 @@ When both regular rewards would leave you even or cost you a stat, look for a th
 
 On the Tidemarks, watch for [Rope burn](docs/proofs/expedition-rigging-EAY9mjuD/rope.webp) if two party members stand close together near the coils. Draw the guard away, interrupt the cast or order Spread and step clear. In Coal Orchard, keep a Barley Lane supper for the [pay drum](docs/proofs/expedition-rigging-EAY9mjuD/drum.webp). If you ate it, the drumkeeper will sell you bait for 12 gold. Ringing the drum without bait is free.
 
+After clearing the moth for Linn, [choose your evidence](docs/proofs/expedition-wages-GZHoo9Jw/evidence.webp). Search the castaway box or ask Ren at the Shares for Eleven buttons. The pumpworks have level 13 guards and a level 14 boss. Pack extra food and a spare bandage before taking the stairs. Take Harran’s payroll back to Linn at level 14. If you pay the crew you helped first, their runner opens a [supply counter](docs/proofs/expedition-wages-GZHoo9Jw/window.webp) at the Mint after Back pay. The original counter stays at Intake Walk.
+
 After Back pay, press K to learn Enchanting if you have a free trade slot. Make iron ink at the bench west of the cage. The [tally die](docs/proofs/expedition-assay-hI45VsL0/tally.webp) takes 54 gold, the ink and one stone. Choose Guard or Dodge to trigger the effect. Crystal shortens your primary cooldown and amber heals you. Equip the tally in Bags. After defeating Haul or Orr at level 20, the maker can wear it back to the die and change the setting once.
 
 On the Lightship road, [Netty’s 72 gold offer](docs/proofs/expedition-assay-hI45VsL0/netty.webp) covers Voss’s mastiff at the east scales. Watch for the other hound on the west steps.
