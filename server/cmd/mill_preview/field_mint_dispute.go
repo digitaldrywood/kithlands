@@ -77,7 +77,11 @@ func (f *fieldSession) disputeStep(pan riverStep) riverStep {
 	case hearClaim:
 		return d.Hearing
 	case checkClaim, checkClaim + 1:
-		s := d.Routes[stage-checkClaim].Proof
+		route := stage - checkClaim
+		s := d.Routes[route].Proof
+		if len(f.rules.Levels) >= 16 {
+			s.Line += " " + f.secondToll.shoals.Anvil.Patterns[route].Promise
+		}
 		if f.Marks[disputeRetry] != 0 {
 			s.Line = s.Retry + " " + s.Line
 		}

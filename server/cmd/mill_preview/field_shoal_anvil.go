@@ -18,7 +18,8 @@ type forgeStock struct {
 	Price                                              int
 }
 type shoalAnvil struct {
-	Lining forgeStock
+	Lining   forgeStock
+	Patterns [2]pressPattern
 
 	Trade, Material, Lead, Learn, Task, Retry, Receipt, Source string
 	Practice                                                   int
@@ -29,6 +30,11 @@ func (d shoalAnvil) check(f *fieldSession) error {
 	forge := f.place(shoalForge)
 	if forge.BenchAfter != "shoal_chain" || forge.BenchKind != "forge" || f.place(shoalBooth).Kind != "toll" || d.Practice <= 0 || !f.knownTrade(d.Trade) || f.material(d.Material).ID == "" || slices.Contains([]string{d.Lead, d.Learn, d.Task, d.Retry, d.Receipt, d.Source}, "") {
 		return fmt.Errorf("incomplete Kite Island forge")
+	}
+	for i, p := range d.Patterns {
+		if err := p.check(d.Lining, i); err != nil {
+			return err
+		}
 	}
 	if err := f.checkForgeStock(d.Lining); err != nil {
 		return err
@@ -92,6 +98,11 @@ func (f *fieldSession) shoalSalvageCard(c *councilCard, add func(string, string)
 	switch {
 	case f.Marks[amberTaken] != 0:
 		c.Clue = d.Source
+		if p := f.pressPattern(); p != nil && f.hasProfession(d.Trade) {
+			if p.card(f, c, add) {
+				return c
+			}
+		}
 		if action, clue := f.liningChoices(); action != "" {
 			l := d.Lining
 			c.Question, c.Clue = l.Ask, clue
@@ -120,6 +131,9 @@ func (f *fieldSession) liftAmber(verb string) {
 		return
 	}
 	if f.Marks[amberTaken] != 0 {
+		if p := f.pressPattern(); p != nil && p.play(f, verb) {
+			return
+		}
 		if action, _ := f.liningChoices(); action == "" || verb != action {
 			return
 		}
@@ -149,7 +163,7 @@ func (f *fieldSession) liftAmber(verb string) {
 	f.give(d.Material, 1)
 	xp := f.practice(d.Trade, d.Practice)
 	f.Progress.Message = fmt.Sprintf(d.Receipt, xp)
-	if action, _ := f.liningChoices(); action != "" {
+	if action, _ := f.liningChoices(); action != "" || f.pressPattern() != nil {
 		f.detourHost = shoalBooth
 	}
 	f.chestReceipt(f.place(shoalBooth), f.Progress.Message)

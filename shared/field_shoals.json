@@ -97,6 +97,32 @@
    "compare":"At the capstan, two iron and this fern make %s. Use a crystal instead for %s. In your bags · %d iron, %d crystal, %d fern.",
    "buy":"Lift %s ×1 · %dg",
    "receipt":"%s ×1 · Paid %dg. Walk south, then west along the rail to the capstan forge."},
+  "patterns":[
+   {
+    "promise":"Her apprentice can send a smith the punch pattern for two iron at Kite Island.",
+    "lead":"Imrie’s apprentice left a punch pattern at the bond booth east of me. Smiths can free two iron after the amber.",
+    "offer":"Fit the apprentice’s punch · 2 iron",
+    "note":"“I signed my first piece today. Look for my little gull in the jaw.” The punch will split the shank only if the gull faces up.",
+    "work":["The gull is on the underside of the jaw.","The gull is on top of the jaw."],
+    "moves":["Turn the jaw over and strike","Strike the jaw as it lies"],
+    "retry":"The punch sticks. Lift it out and turn the gull to the sky.",
+    "reset":"Lever out the punch",
+    "result":"The shank splits cleanly. Iron ore ×2. Forge a weapon at the capstan southwest of the booth.",
+    "item":"iron","count":2
+   },
+   {
+    "promise":"From Maud’s boat she can send a smith a tracing for one crystal at Kite Island.",
+    "lead":"Maud left a wax tracing at the bond booth east of me. Smiths can lift a crystal after the amber.",
+    "offer":"Read the unsigned tracing · 1 crystal",
+    "note":"The note bears only a tally number. “Heat the brass. A hot lens will crack.” Maud’s tracing shows the lens under the smooth half.",
+    "work":["A row of notches runs down the left half.","A row of notches runs down the right half."],
+    "moves":["Heat the left half","Heat the right half"],
+    "retry":"The wax runs over the lens. Cool it and heat the notched brass instead.",
+    "reset":"Cool the lens in the trough",
+    "result":"The brass curls back. Starfall crystal ×1. Forge a cloak with two iron at the capstan southwest of the booth.",
+    "item":"crystal","count":1
+   }
+  ],
   "source":"Walk south, then west along the rail to the capstan forge. Need iron? Mine a seam or ask about the last lot of broken dies at the Court larder in Saltglass."},
  "patch":{"inspect":"Choose how to seal the split in the keel.","offer":["Use Cairn’s spare tar here","Use Cairn’s spare line here"],"found":["A packet marked with Cairn’s seal is tucked under the seat. The spare tar you sent is still soft.","Cairn’s packet made it through. Your spare line is coiled under the seat."],"back":"Show Beck the repaired seam.","result":["Cairn’s tar held. I’ll be sending him my best net for that.","You picked that rope apart by hand? Let me see your fingers. I’ve got a salve for that."]},
  "crossing":{

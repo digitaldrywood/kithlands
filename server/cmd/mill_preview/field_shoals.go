@@ -694,8 +694,12 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 					q.Coda = path.Coda[f.shoalIndex(diveRuling)]
 				}
 			case 2:
-				q.Coda = d.Cord[f.shoalIndex(shoalEvidence)] + " " + d.Prices[f.shoalIndex(shoalFreight)] + " " + d.Anvil.Lead
-				q.ReadyLine += " " + d.Anvil.Lead
+				lead := d.Anvil.Lead
+				if pattern := f.pressPattern(); pattern != nil {
+					lead = pattern.Lead
+				}
+				q.Coda = d.Cord[f.shoalIndex(shoalEvidence)] + " " + d.Prices[f.shoalIndex(shoalFreight)] + " " + lead
+				q.ReadyLine += " " + lead
 			case 3:
 				if f.Marks[caskSaved] > 0 {
 					q.Coda = d.Glass.Saved

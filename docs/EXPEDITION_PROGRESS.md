@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Imrie’s punch reaches Kite Island · #354
+
+The name on the claim now determines [what the crew can salvage](proofs/expedition-press-SO0yBus2/press.webp). A signed claim supplies the smith’s pattern for iron. A numbered slip points to a reusable lens. Three earned tests reached level 16 and crafted gear after completing the island work. The no-claim control retained normal amber salvage. The two claim runs shared a departure. The no-claim run used a separate earned hero. TestBackPayDispute, TestEarnedPressPatterns, TestPressPattern and TestKiteForge passed.
+
 ## December 29 · Can a caster leave water in the bag · #354
 
 Mira reached the Lightship ending at 5,139.3 simulated seconds with 82 encounters. Rook took 4,538.8 seconds and 81 encounters. Both started with a blank roster and survived. [Six replays](proofs/expedition-casters-9pGzYCr3/caster-runs.csv) started at their earned level 15 departures. The dry control omitted water from the test driver’s meal break. Rook took 593 damage dry versus 493 with two waters and finished a fight below 1% without a down. Mira traded a drink for a meal and avoided a fight in the dry run. Comparing total time alone would miss the different pulls. A solo founder can cast their own Mend or Spark without tripping the party test’s manual companion check.

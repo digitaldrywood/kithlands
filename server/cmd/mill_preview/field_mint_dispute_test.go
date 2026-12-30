@@ -84,7 +84,8 @@ func TestBackPayDispute(t *testing.T) {
 			}
 			r := d.Dispute.Routes[index]
 			p.visit(mintReturn)
-			if c.v.Council == nil || c.v.Council.Clue != r.Receipt {
+			notice := r.Receipt + " " + fmt.Sprintf(d.Order.Lead, d.Order.Price, c.f.material(d.Order.Item).Name)
+			if c.v.Council == nil || c.v.Council.Clue != notice {
 				c.fail("missing cage notice")
 			}
 			pierChoice(c, j.Steps[0].Site, ":dispute:ride")
