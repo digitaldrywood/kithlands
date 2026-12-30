@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Local release 9cbae1bc6 · #354, #355
+
+The Mac app and five browser previews now include the shelter, reef lookout and cage exchange. Seventeen focused tests, validation, balance simulation, Mac signature, arrival and reload, TestPlayTrial20Mac, Chromium reload and fifteen web comparisons passed. The older 36/38 Orchard sweep remains recorded with both failures. Fresh replays on the shelter build finished Brin Cleave in 5,538 simulated seconds across 92 encounters and Fenn Anchor in 5,189.4 across 95. Both reached level 20 with zero downs. Two sweeps from creation started on the same current build using the 38 recorded seeds on both roads. No first-time player duration verified.
+
 ## December 30 · Supplies before Orr · #355
 
 After completing the roof, [open the crew parcel](proofs/expedition-shipment-9ZksoPha/cage.webp) at the Soot cage or keep it on the wagon. The full crew originally came home with zero water. In the matched exchange it traded one silver ore for three waters. Rook drank before Orr and Mira afterward. Both versions finished with the same XP and gold. TestOrchardBottles, TestSootCageParcel and TestEarnedFerraReturn passed. Reviewed the cage menu and payout choices in the browser.
