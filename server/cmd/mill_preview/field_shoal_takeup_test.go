@@ -87,7 +87,8 @@ func TestEarnedLoadedTow(t *testing.T) {
 				c := p.campaign
 				j := c.f.secondToll.shoals.Jobs[2]
 				q := j.Quest
-				c.roles = &roadRoles{}
+				var journey roadJourney
+				c.roles = &roadRoles{matched: &journey}
 				c.pressure = &partyPressure{}
 				if size == "trio" {
 					p.roadOrders("preset")
@@ -175,6 +176,9 @@ func TestEarnedLoadedTow(t *testing.T) {
 						first = 3 - first
 						brake = "last"
 					}
+				}
+				if journey.route.count != 0 || journey.optional.count != c.encounters {
+					c.fail("tow mixed with required fights")
 				}
 				if c.f.Progress.XP != xp {
 					c.fail("unearned kill XP")

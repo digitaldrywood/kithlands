@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Two roads, eight returns · #354
+
+[Eight uninterrupted scripted journeys](proofs/expedition-relay-YBmCg3XC/returns.csv) on the c894c1e87 gameplay build took 3.25 simulated hours combined from the Mint. All eight returned home with no downs. Solo minimum health fell from 42% to 23% when rushing the tow and from 45% to 20% when taking both scavengers without the flask. The default trio needed no food or drink. The wet rescue spends one water in addition to the drinks shown. The tray of supplies in this test included a larger water reserve for the wet pilot. A separate solo comparison finished with the ordinary shopping list by saving the last water. No first-time human timing is available for these runs.
+
 ## December 30 · Remote pay after combat · #354
 
 The browser party earned 90 XP for the Wick thief, then Myra’s signal offered 565 and paid 475. The [corrected preview](proofs/expedition-relay-YBmCg3XC/relay.webp) used a copy of an older station save staged with the 90 XP credit. TestSignalBoundaries awards the credit through combat accounting, compares the remote offer against the actual award, checks the total and rejects duplicate payment. The Lightship signal and TestRoadXPBrackets passed too.

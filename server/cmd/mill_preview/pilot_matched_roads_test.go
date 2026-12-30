@@ -31,7 +31,7 @@ func (j *roadJourney) record(c *campaign, r *roadRoles) {
 		b = &j.optional
 	}
 	switch e.id {
-	case canvasTorch, canvasDog, lightCaptain, coalClock, cartThief, flockWolf, cinderback, pitchLarva, pitchStoker, sowBoss, choirKeeper, lampLeech, inletCaller, inletRunner, inletHound:
+	case takeRivet, takeHook, canvasTorch, canvasDog, lightCaptain, coalClock, cartThief, flockWolf, cinderback, pitchLarva, pitchStoker, sowBoss, choirKeeper, lampLeech, inletCaller, inletRunner, inletHound:
 		b = &j.optional
 	}
 	if b.count == 0 {

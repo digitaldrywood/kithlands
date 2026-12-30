@@ -1,0 +1,9 @@
+road,party,choice,journey_sim_s,downs,food,water_drunk,min_required_and_optional_hp_pct,total_encounters,combat_sim_s
+islands,preset,split,1158.5,0,0,0,42,20,144.1
+islands,solo,split,1283.7,0,5,1,42,20,199.2
+orchard,preset,wet,1660.8,0,0,0,33,25,231.5
+orchard,solo,wet,1751.6,0,9,4,45,19,227.7
+islands,preset,rush,1134.1,0,0,0,44,18,134.8
+islands,solo,rush,1320.4,0,5,1,23,19,204.2
+orchard,preset,dry,1662.9,0,0,0,33,25,232.6
+orchard,solo,dry,1739.4,0,9,3,20,19,224.5
