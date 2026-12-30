@@ -661,6 +661,7 @@ type fieldFrame struct {
 }
 
 type foeState struct {
+	PostStruck  bool          `json:"post_struck,omitempty"`
 	RingHeard   bool          `json:"ring_heard,omitempty"`
 	TauntUntil  float64       `json:"taunt_until,omitempty"`
 	HelmCut     bool          `json:"helm_cut,omitempty"`

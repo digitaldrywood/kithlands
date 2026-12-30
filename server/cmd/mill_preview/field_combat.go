@@ -1070,6 +1070,7 @@ func (e *foeState) disengage() {
 	e.BraceSpent = false
 	e.RingHeard = false
 	e.HelmCut = false
+	e.PostStruck = false
 	e.CrewBeat, e.CrewPatient = 0, 0
 	e.Muster = ""
 	e.Trial = nil

@@ -31,6 +31,7 @@ type coalChoir struct {
 	Lens     struct{ Item, Lead, Saved, Lost string }
 	cistern  *ashCistern
 	Hood     choirHood
+	Shunt    shuntRule
 	Lamps    lampRule
 	Grate    grateRescue
 	Bridge   bridgeDefense
@@ -159,6 +160,9 @@ func (f *fieldSession) checkChoir() error {
 		return err
 	}
 	if err := d.Filter.check(f); err != nil {
+		return err
+	}
+	if err := d.Shunt.check(); err != nil {
 		return err
 	}
 	if err := d.Lamps.check(f); err != nil {
@@ -544,6 +548,10 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 	if f.Marks["retry:"+s.Site] > 0 && s.Retry != "" {
 		c.Question = s.Retry
 	}
+	if i == 0 && n == 0 && f.Marks[shuntRing] == 1 {
+		f.shuntCard(c, add)
+		return c
+	}
 	if i == 2 && n == 0 && f.bridgeThreat() {
 		f.bridgeCard(c, add)
 		return c
@@ -641,7 +649,7 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 	}
 	switch {
 	case i == 0 && n == 0:
-		if verb != "0:0" {
+		if verb != "0:0" && !f.fitShunt(verb) {
 			return
 		}
 		f.Marks[lampPhase] = lampChoice

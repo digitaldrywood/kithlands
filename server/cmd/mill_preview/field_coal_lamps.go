@@ -88,7 +88,7 @@ func (f *fieldSession) lampView() *lampView {
 		v.Plate = 2 - f.choirSupply()
 		v.Duration = d.Cross
 	case lampReturn:
-		v.Duration = d.Back
+		v.Duration = f.returnSeconds()
 	}
 	if v.Duration > 0 {
 		v.Seconds = math.Max(0, float64(f.Marks[lampUntil])*.001-f.Elapsed)
@@ -111,6 +111,9 @@ func (f *fieldSession) lampCue() string {
 	case lampSecond:
 		return d.Second[1-f.choirSupply()]
 	case lampReturn:
+		if f.Marks[shuntFit] == returnCatch {
+			return fmt.Sprintf(f.secondToll.coal.Choir.Shunt.Return, f.returnSeconds())
+		}
 		return d.Return
 	case lampDefend:
 		if cue := f.inletCue(); cue != "" {
@@ -135,9 +138,15 @@ func (f *fieldSession) lampCard(c *councilCard, add func(string, string)) {
 		return
 	}
 	if f.workingBellows() {
-		c.Clue = fmt.Sprintf(d.Run, d.Cross, d.Back)
+		c.Clue = fmt.Sprintf(d.Run, d.Cross, f.returnSeconds())
 		add("air:stop", d.Stop)
 		return
+	}
+	switch f.Marks[shuntFit] {
+	case returnCatch:
+		c.Clue = fmt.Sprintf(f.secondToll.coal.Choir.Shunt.Return, f.returnSeconds()) + " " + c.Clue
+	case splitFlank:
+		c.Clue = f.secondToll.coal.Choir.Shunt.Pen + " " + c.Clue
 	}
 	add("air:0", d.Evacuate)
 	add("air:1", d.Whistle)
@@ -209,7 +218,7 @@ func (f *fieldSession) advanceLamps() {
 			if phase == lampFirst {
 				f.changeLamps(lampSecond, d.Cross)
 			} else {
-				f.changeLamps(lampReturn, d.Back)
+				f.changeLamps(lampReturn, f.returnSeconds())
 			}
 		}
 	case lampReturn:

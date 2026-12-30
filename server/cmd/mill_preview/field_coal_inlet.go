@@ -54,6 +54,14 @@ func (d *inletRule) check(f *fieldSession) error {
 
 func (f *fieldSession) inletCue() string {
 	d := &f.secondToll.coal.Choir.Lamps.Inlet
+	if f.Marks[shuntFit] == splitFlank {
+		switch f.Marks[inletWatch] {
+		case inletBit(inletHound):
+			return f.secondToll.coal.Choir.Shunt.Pen
+		case inletBit(inletRunner):
+			return f.secondToll.coal.Choir.Shunt.Runner
+		}
+	}
 	switch f.Marks[inletWatch] {
 	case inletBit(inletCaller):
 		return d.First
@@ -113,6 +121,16 @@ func (f *fieldSession) clearInlet(id string) {
 	}
 	f.dirty = true
 	wave &^= inletBit(id)
+	if f.Marks[shuntFit] == splitFlank && (id == inletCaller || id == inletHound) {
+		next := inletHound
+		if id == inletHound {
+			next = inletRunner
+		}
+		f.Marks[inletWatch] = inletBit(next)
+		f.callInlet(next)
+		f.Progress.Message = f.lampCue()
+		return
+	}
 	if id == inletCaller {
 		f.Marks[inletWatch] = inletBit(inletRunner) | inletBit(inletHound)
 		f.callInlet(inletHound)

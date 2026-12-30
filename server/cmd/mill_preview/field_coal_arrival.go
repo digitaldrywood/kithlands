@@ -717,7 +717,7 @@ func (f *fieldSession) coalDrop(e *foeState, p *lootPile) {
 		return
 	}
 	if e.ID == sowBoss {
-		f.sowDrop(p)
+		f.sowDrop(e, p)
 		return
 	}
 	if e.ID == flockWolf {

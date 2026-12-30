@@ -155,10 +155,10 @@
  "scent":"Her family has moved to Windfall Lane. The pickers leave orchard chowder at the door every ten minutes.",
  "raid":"The gate crew sold the tusk to a smith. They leave silver ore at the door every ten minutes.",
  "ready":"The red door under the arch is open. The Choir of Kilns is below.",
- "choose":"Hang the windfall basket west, or bait the Ember Sow in the east with a party.",
+ "choose":"Go west for chowder or east for silver. A clean post strike in the winning fight earns brass for Pell’s valves.",
  "arena":"Stand at the brass post until she marks the ground. Everyone step out. If she clips even a shield, she stays on her feet. Back away when the mud boils.",
  "broken":"Dodge! One unguarded hit sends Aftershock at %s.",
- "strike":"The post rings. She reels for %d damage.",
+ "strike":"The brass collar cracks loose. She reels for %d damage.",
  "offset":4.1,"fracture":7,"stun":2.2,"bonus":"amber","stock":["orchard_chowder","silver"],"wait":600,
  "collect":"Take %s","waitLine":"The next shift arrives in %d seconds.","away":"Leave the door",
  "jobs":[

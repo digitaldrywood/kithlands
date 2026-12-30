@@ -214,6 +214,18 @@
   "low":"Tap back · Start the crossing",
   "outcome":["Pell • Found them under the grate, did you? They’ve gone to the low valve. Give them a tap on the first pipe and they’ll pin it.","Pell • They’re still crawling out. I’d better keep a lamp by the hatch. Both valves are yours."]
  },
+ "shunt":{
+  "extra":5,
+  "salvage":"You knocked a brass collar loose. Take it and one amber to Pell’s lamp bench.",
+  "bench":"Pell • You pulled this off the post? I can seal it with one amber. Pick a fitting now. It’ll hold through retries.",
+  "keep":"Shield the flame · No fitting",
+  "need":"Bring one spare amber to fit the collar.",
+  "catch":"Bellows · +%d s on return · 1 amber",
+  "split":"Whistle · Split wave two · 1 amber",
+  "return":"The catch holds for %d s on the run back to the gauge.",
+  "pen":"The brass gate holds the runner until the mastiff falls.",
+  "runner":"The gate swings open. Stop the runner’s pitch jar."
+ },
  "lamps":{
   "blue":{"x":-9,"z":1248},"red":{"x":9,"z":1248},"radius":2.1,"cross":8,"back":5,"extra":12,"brake":0.7,
   "prompt":"Ask Pell’s crew about the cold lamps at the draught gauge south of the bench.",

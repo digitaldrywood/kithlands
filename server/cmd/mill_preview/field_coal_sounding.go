@@ -222,6 +222,9 @@ func (f *fieldSession) sowStep(j *coalJob, n int) riverStep {
 func (f *fieldSession) sowOutcome() string {
 	d := &f.secondToll.coal.Sounding
 	if f.Marks[sowRoute] == 2 {
+		if f.Marks[shuntRing] == 1 {
+			return d.Raid + " " + f.secondToll.coal.Choir.Shunt.Salvage
+		}
 		return d.Raid
 	}
 	return d.Scent
@@ -642,16 +645,20 @@ func (f *fieldSession) sowImpact(e *foeState, cast string, center point, caught 
 	amount := min(e.HP-1, max(1, e.MaxHP*d.Fracture/100))
 	e.HP -= amount
 	e.Stun = d.Stun
+	e.PostStruck = true
 	f.questItem(sowCrack, 1)
 	f.Progress.Message = fmt.Sprintf(d.Strike, amount)
 }
 
-func (f *fieldSession) sowDrop(p *lootPile) {
+func (f *fieldSession) sowDrop(e *foeState, p *lootPile) {
 	if f.Marks[sowActive] == 0 {
 		return
 	}
 	if j, n := f.sowCurrent(); j != nil && j.Quest.ID == sowFinish && n == 2 && f.Marks[sowRoute] == 2 {
 		f.questItem(j.Quest.Event, 1)
+		if e.PostStruck {
+			f.questItem(shuntRing, 1)
+		}
 		p.Items = append(p.Items, f.lootMaterial(f.secondToll.coal.Sounding.Bonus, 2))
 	}
 	delete(f.Marks, sowActive)

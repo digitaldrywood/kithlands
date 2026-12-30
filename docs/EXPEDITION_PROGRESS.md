@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · The Hot Wallow changes Two cold lamps · #354
+
+On the winning attempt, lure the Ember Sow to strike the post without clipping the party. [Pell’s bench](proofs/expedition-sow-bench-gr17eb6l/sow-bench.webp) then accepts brass and one spare amber. In the earned trio, the split defense took 38.4 seconds of combat and 96 damage against 31.5 seconds and 112 damage with no fitting. The bellows extended the plate return from five to ten seconds. All three paths reached hand-in and reloaded. TestEarnedPost, TestColdLamps, TestSoundingPost, TestPostWithdrawal and TestPostShunt passed in combination.
+
 ## December 29 · Share a hard boss reward · #355
 
 At the [Receiver’s pan](proofs/expedition-crew-stamp-fryQDJff/crew-stamp.webp), Rook could put his one reinforcement on Mira’s worn boots. The browser showed the eligible item and the result. The earned Haul replay kept Rook’s original stats and raised the armor on Mira’s item from 1 to 2. TestMintCrewStamp covered two marks, a fully upgraded weapon, locked equipment and repeat attempts. TestMintBoard and TestFerryOrder also passed on the combined branch. A continuous two-road trip with both marks is still outstanding.
