@@ -67,6 +67,10 @@ func pilotSight(p *pilgrimage, dir string, first int) {
 				c.fail("lost sight")
 			}
 			save("one")
+			if !p.continuous && c.v.Party[0].HP < c.v.Party[0].MaxHP {
+				c.t.Logf("Rest at the bunk between glasses with %d/%d HP", c.v.Party[0].HP, c.v.Party[0].MaxHP)
+				p.islandBunk("shoal_bunk")
+			}
 		} else if c.v.ShoalSights != nil || c.f.Marks[lightPending] != 0 {
 			c.fail("sight still pending")
 		}
@@ -110,7 +114,7 @@ func TestLightSightLegacy(t *testing.T) {
 			xp := c.f.Progress.XP
 			c.claim(q.ID)
 			trialCheckpoint(p, dir)
-			if !c.f.done(q.ID) || c.f.Progress.XP-xp != q.XP || c.v.ShoalSights != nil || c.f.Marks[lightLens] != 2 {
+			if c.wipes != 0 || !c.f.done(q.ID) || c.f.Progress.XP-xp != q.XP || c.v.ShoalSights != nil || c.f.Marks[lightLens] != 2 {
 				c.fail("lost old handoff")
 			}
 		})

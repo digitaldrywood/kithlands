@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Legacy sights · #346
+
+A staged hero reached the west mastiff wounded even before Z03.62. The legacy pilot now walks to the Riggers’ bunk between glasses when wounded and fails on a wipe. TestLightSightLegacy passed all three entry stages. Direct uninterrupted journeys retain their own supply rules.
+
 ## December 29 · Z04.33 · The last slice · #355
 
 Neve teaches a permanent pie recipe in the Orchard. [Browser verification](proofs/expedition-crust-Rqmtxwdt/crust.webp) found the new recipe buried below two locked pies. The bench now highlights practice rations for a beginner and Neve’s crust once trained. TestLastSlice, TestEarnedLastSlice and TestEarnedSliceCage passed on the combined build, including the catch and fracture outcomes. The plan exporter checks 452 briefs, including 254 regional briefs.
