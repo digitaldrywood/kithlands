@@ -15,13 +15,33 @@ import {
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
-import { gunzipSync } from "node:zlib";
+import { brotliDecompressSync, gunzipSync } from "node:zlib";
 import { chromium, expect, webkit } from "@playwright/test";
 import { closeProofBrowser } from "./expedition-cleanup.mjs";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const buildPort = Number(process.argv[2]);
 assert(Number.isInteger(buildPort) && buildPort > 1023 && buildPort < 65536);
 const build = join(root, "client/tmp/expedition-" + buildPort);
+const enginePath = join(build, "web/index.js");
+const bundle = readFileSync(enginePath);
+if (bundle.includes("window.kithlandsShaderCache =")) {
+  const cache = readFileSync(join(root, "scripts/expedition_shader_cache.js"));
+  assert(
+    bundle.subarray(-cache.length).equals(cache),
+    "Staged index.js has a stale shader cache. Rebuild from current scripts.",
+  );
+}
+for (const [extension, decode] of [
+  [".gz", gunzipSync],
+  [".br", brotliDecompressSync],
+]) {
+  if (existsSync(enginePath + extension)) {
+    assert(
+      decode(readFileSync(enginePath + extension)).equals(bundle),
+      "Stale compressed browser engine " + extension,
+    );
+  }
+}
 const content = existsSync(join(build, "shared"))
   ? join(build, "shared")
   : join(root, "shared");
