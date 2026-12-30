@@ -66,6 +66,10 @@ At level 14, after freeing the seven sailors, ask Linn about The port hand. Save
 
 After your level 10 class lesson and the first Dry Court job, lead with that hero and ask Jessa for [The runner’s share](docs/proofs/expedition-teal-PzMcj5Ld/teal.webp) at level 12. Use the named skill yourself at the point she describes and clear both patrols. The seal buys half again as much food and water at expedition larders while that hero leads.
 
+## Rescue the hands and learn field medicine
+
+At level 5, follow Hal’s rope from the Tern. Sharing a ration buys time against Captain Minn. At level 12, repair the cistern and ask Olsa at the Shares about Isca. Bring two spare bandages to split the rescue. At First Aid 25, the Tide stitch recipe restores 32% health and 20 mana if you can hold still without taking damage for four seconds.
+
 ## Stop the Mint’s pay seizer
 
 Dodge the first rake. On the return swing, follow your class prompt. A Hunter can [land Longshot in the last 1.5 seconds](docs/proofs/expedition-counter-fkUTunbl/counter.webp) to catch the brake. A Warden can raise Bulwark inside the ring. If you miss, watch for another strike from the vent you opened.
@@ -77,6 +81,10 @@ After collecting your Mint wages, take two spare rations and one water to the Co
 ## Cook for the Balance Cage crew
 
 After First water, ask Neve at the Orchard Weigh House about [The last slice](docs/proofs/expedition-crust-Rqmtxwdt/crust.webp). Search the nursery grate for windfalls. At her griddle, make trail rations to reach Cooking 25. Bake the pie with one ration, an apple and sage. Feed the cage crew to catch the first falling weight, or feed the chain hands and dodge the throw to crack the crab’s shell.
+
+## Free the families on Voss’s list
+
+After the Lightship at level 20 in the trial, take on Commander Weylock. Rig the winch at the mirror or ask Ida for help if you rescued her. Interrupt the gunner and pull the chain away from the crew.
 
 ## Choose a road beyond level 15 in the trial
 

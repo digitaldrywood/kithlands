@@ -401,6 +401,7 @@
     {"id":"pumpkin_seed","name":"Squash seeds","icon":"crop","value":2,"description":"Plant in any open plot. Compost to save a seed at harvest."},
     {"id":"blossom_seed","name":"Moonblossom seeds","icon":"herb","value":3,"description":"Requires Farming 2. Grow moonblossom at home."},
     {"id":"sunroot_seed","name":"Sunroot seeds","icon":"herb","value":4,"description":"Requires Farming 3. Grow hard-to-find sunroot."},
+    {"id":"tide_stitch","name":"Tide stitch","icon":"robe","value":2,"description":"First Aid 25. Restore 32% health and 20 mana in 4 seconds. Movement or damage interrupts. Shares the 60 second bandage cooldown.","use":"Bandage"},
     {"id":"brook","name":"Brook trout","icon":"fish","value":3,"description":"Fish beside Kingfisher Camp. Land the second bite for another trout. Cook with mint for broth or grill a skewer at Cooking 25."}
   ],
   "effects":{

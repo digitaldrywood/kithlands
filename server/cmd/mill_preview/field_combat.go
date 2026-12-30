@@ -607,6 +607,7 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 func (f *fieldSession) recall() {
 	f.holdLaunch()
 	f.resetHoldThreat()
+	f.resetFlag()
 	f.resetHelmWatch()
 	f.releaseLoft()
 	f.holdPump()
@@ -754,6 +755,10 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	e.endWindup()
 	if f.Target == e.ID {
 		f.Target = ""
+	}
+	if bit := flagBit(e.ID); bit != 0 {
+		f.flagDown(e, bit)
+		return
 	}
 	if strings.HasPrefix(e.ID, "mess_") {
 		if f.sittingGuard(e.ID) {
@@ -910,6 +915,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	f.coalDrop(e, &p)
 	if e.ID == lampLeech && f.Marks[lampPhase] == lampDefend {
 		f.finishLamps(crewBelow)
+	}
+	if e.ID == stitchWolf || e.ID == stitchWing {
+		f.stitchDrop(e.ID)
 	}
 	f.broodDrop(e.ID, &p)
 	f.mintDrop(e, &p)
@@ -1221,6 +1229,9 @@ func (f *fieldSession) volleyTarget(e *foeState, s *storyStrike) int {
 }
 
 func (f *fieldSession) encounterDormant(id string) bool {
+	if id == stitchWolf || id == stitchWing {
+		return f.stitchDormant(id)
+	}
 	if id == nettleBell {
 		return !f.nettleLoose()
 	}
@@ -1778,6 +1789,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			f.markLevy(e, phase, victim)
 			return
 		}
+		if e.ID == flagGunner && f.fireFlagShot(e, p) {
+			return
+		}
 		if e.ID == namesFlame && f.lastTorch(e, p) {
 			return
 		}
@@ -2304,6 +2318,9 @@ func (f *fieldSession) fight(dt float64) {
 		f.checkCraneLine()
 	}
 	f.advanceHelmWatch()
+	if f.Marks[flagActive] != 0 {
+		f.checkFlagWatch()
+	}
 	if f.Marks[namesWatch] != 0 {
 		if e := f.foe(f.holdThreat()); e == nil || !e.Chasing {
 			f.resetHoldThreat()

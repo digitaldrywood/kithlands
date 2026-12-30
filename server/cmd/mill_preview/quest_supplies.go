@@ -350,6 +350,10 @@ func (f *fieldSession) ingredientClaims() ingredientClaims {
 		add(d.Stores[0], d.Quest, d.Recipe, 1)
 		add(f.economy.Nodes[d.Pool].Item, d.Quest, d.Recipe, 1)
 	}
+	if stage := f.stitchStep(); stage == 2 || stage == 3 {
+		d := &f.secondToll.works.rescue
+		add(d.Item, d.Quest, "", 1)
+	}
 	f.kilnClaims(add)
 	f.fishingClaims(add)
 	for i := range f.supplyLessons {

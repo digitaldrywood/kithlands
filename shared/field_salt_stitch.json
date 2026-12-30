@@ -1,0 +1,59 @@
+{
+ "stitch":"wild",
+ "areas":[
+  {"id":"stitch_walk","name":"Sailmakers’ walk","kind":"road","district":"reach","x":84,"z":720,"w":8,"d":48,"wild":true},
+  {"id":"stitch_rise","name":"Lookout steps","kind":"road","district":"reach","x":84,"z":681,"w":8,"d":38,"wild":true},
+  {"id":"stitch_posts","name":"The Two Masts","kind":"clearing","district":"reach","x":93,"z":665,"w":26,"d":20,"wild":true}
+ ],
+ "blocks":[],
+ "sites":[
+  {"id":"salt_olsa","kind":"npc","race":"fenn","name":"Olsa, sail mender","prop":"npc","x":84,"z":742,"wild":true},
+  {"id":"stitch_bench","kind":"craft","name":"Olsa’s workbench","prop":"Planks","x":89,"z":746,"wild":true},
+  {"id":"toll_pier_works_stitch_stores","kind":"toll","name":"Sail loft","prop":"Planks","x":84,"z":735,"wild":true},
+  {"id":"toll_pier_works_stitch_net","kind":"toll","name":"Washed nets","prop":"Planks","x":62,"z":720,"wild":true},
+  {"id":"toll_pier_works_stitch_line","kind":"toll","name":"Alby, kite runner","race":"fenn","prop":"npc","x":84,"z":698,"wild":true},
+  {"id":"toll_pier_works_stitch_lookout","kind":"toll","name":"Isca, lookout","race":"fenn","prop":"npc","x":99,"z":664,"wild":true}
+ ],
+ "patrols":[
+  {"id":"stitch_wolf","name":"Salt snout","kind":"wolf","level":12,"x":91,"z":666,"to_x":93,"to_z":665,"livery":"ba7350","bonusHP":205,"group":"salt_stitch","assistRange":11,"independentPace":true,"pacePhase":0.8,
+   "opener":{"name":"Reef rush","warning":"Move clear or interrupt. The bite leaves a wound.","reach":6,"windup":2.1,"radius":2.8,"impact":9,"travel":0.9,"landing":1.2,"recovery":2,"woundOnHit":true}},
+  {"id":"stitch_wing","name":"Kite shredder","kind":"bat","level":12,"x":94,"z":661,"to_x":92,"to_z":665,"livery":"5f849a","bonusHP":194,"group":"salt_stitch","assistRange":11,"independentPace":true,"pacePhase":1.3,
+   "opener":{"name":"Fouled lines","warning":"Leave the ring. Several caught take extra damage.","reach":8,"windup":2.45,"radius":3.3,"impact":9,"crowdPower":6,"recovery":1.8}}
+ ],
+ "rescue":{
+  "quest":{"id":"salt_stitch","npc":"salt_olsa","level":12,"after":"salt_roof","icon":"robe","name":"A sail for two",
+   "description":"Olsa • See that scrap of red above the steps? It’s half a sail. Isca and Alby used to sit under it to eat their lunch. Today Alby came down alone, both hands wrapped in the other half. Fetch flax and meet him on the walk. I’ll show you what to do.",
+   "benefit":"Learn Tide stitch at First Aid 25. Restore 32% health and 20 mana in four seconds, even in combat.",
+   "readyLine":"Alby asked how much I’d charge for another sail. I said I’d patch the old one if he promised to have lunch with his sister tomorrow.",
+   "returnNote":"Tell Olsa at the Shares that Isca got down."},
+  "recipe":{"id":"tide_stitch","output":"tide_stitch","name":"Tide stitch","description":"A field dressing for a quiet moment in a fight. Recover 32% health and 20 mana in four seconds. Damage or movement interrupts. Shares the one-minute bandage cooldown.","level":2,"profession":"First Aid","station":"craft","needs":{"flax":1,"mint":1,"water":1},"source":"Join Olsa at the Shares for A sail for two after repairing the cistern."},
+  "lead":"Olsa needs a first aider. Look east of Ren at the Shares.",
+  "bench":"stitch_bench","item":"bandage","cloth":"flax","stock":7,"price":24,
+  "stores":"toll_pier_works_stitch_stores","net":"toll_pier_works_stitch_net","line":"toll_pier_works_stitch_line","lookout":"toll_pier_works_stitch_lookout",
+  "collect":"Visit the sail loft north of Olsa. Salvage flax for free or buy a bolt.",
+  "offer":"The nets by the ice rack have clean flax in them. Watch for the Ice thief. A bolt off the shelf saves the trip.",
+  "salvage":"Strip seven flax from the nets west of the ice rack",
+  "buy":"Buy seven flax · %dg","own":"Use my own flax","return":"Leave",
+  "fetch":"Strip flax from the washed nets west of the ice rack. Avoid the brittle line.",
+  "inspect":"One edge snaps like frozen grass. The other has a little give and smells of rain. Olsa needs thread she can bend.",
+  "pick":["Cut the stiff edge","Unpick the springy edge"],"correct":1,"retry":"The line crumbles. Try the other edge.",
+  "practice":"Learn First Aid at Olsa’s bench east of the Shares. Make flax bandages until skill 25.",
+  "make":"Make a flax bandage at Olsa’s workbench. Take two to split the attackers.",
+  "lack":"Short of flax? Visit the sail loft for a bolt or bring your own.",
+  "bring":"Take bandages north to Alby. Bring two to split the attackers.",
+  "alarm":"Alby • The hound’s got the scent. The bat follows my red kite. Wrap my hands and I can hold her off till you’ve dealt with the hound.",
+  "alone":"Wrap Alby’s hands · Spend one, fight separately",
+  "both":"Save the roll · Fight both together",
+  "short":"To split them, bring two unpromised bandages. Save one for Isca.",
+  "fight":"North to the Two Masts. Defeat Salt snout and the Kite shredder. Retreat south down the steps to regroup.",
+  "diverted":"Alby holds the bat back until the hound falls.",
+  "danger":"Two attackers ahead. Spread out and dodge the rush.",
+  "aid":"Find Isca by the east mast. Stand still on foot and apply a flax bandage.",
+  "voice":"Isca • You’re the second person today who’s asked me to sit still. The first was my little brother.",
+  "dress":"Use one flax bandage · 6 seconds","cast":"Tending Isca","stay":"Stay still by Isca. Moving stops the work and keeps the dressing.",
+  "thanks":"Isca whistles twice. Alby answers from the steps. Take the loose end of the sail back to Olsa.",
+  "finish":"Tide stitch learned. Take Olsa’s flax, water and mint to a workbench.",
+  "first":"Alby’s practising his knots again. I’ve put a proper handle on his line this time.",
+  "fast":"Isca says you walked right into both of them for her. She’s sewn a little red kite into this stitch."
+ }
+}

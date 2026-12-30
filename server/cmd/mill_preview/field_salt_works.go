@@ -19,6 +19,7 @@ const (
 )
 
 type saltWorks struct {
+	rescue                              sailRescue
 	undertow                            pumpworks
 	still                               saltStill
 	Haul                                wetHaul
@@ -82,6 +83,9 @@ func (f *fieldSession) initSaltWorks(dir string) error {
 		return err
 	}
 	if err := f.initSaltStill(dir); err != nil {
+		return err
+	}
+	if err := f.initStitch(dir); err != nil {
 		return err
 	}
 	if err := f.initThrush(dir); err != nil {
@@ -162,6 +166,9 @@ func (f *fieldSession) worksBook(book []questDef) []questDef {
 		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
 			break
 		}
+		if q.ID == d.rescue.Quest.After && !f.done(stitchQuest) {
+			q.ReadyLine += " " + d.rescue.Lead
+		}
 		mirror := q.ID == "salt_glare" && f.Marks[wetLine] == haulWon
 		if mirror {
 			q.ReadyLine = d.Haul.Thanks
@@ -188,7 +195,7 @@ func (f *fieldSession) worksBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	book = f.stillBook(book)
+	book = f.stitchBook(f.stillBook(book))
 	return f.undertowBook(f.parcelBook(f.appendThrush(book)))
 }
 
@@ -209,6 +216,9 @@ func (f *fieldSession) worksStep(site string) (*worksJob, int) {
 
 func (f *fieldSession) worksCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.works
+	if strings.HasPrefix(site.ID, stitchPrefix) {
+		return f.stitchCard(site, c, add)
+	}
 	if strings.HasPrefix(site.ID, underPrefix) {
 		return f.undertowCard(site, c, add)
 	}
@@ -289,6 +299,12 @@ func (f *fieldSession) worksCard(site fieldSite, c *councilCard, add func(string
 func (f *fieldSession) worksReply(site, verb string) {
 	d := &f.secondToll.works
 	f.detourHost = ""
+	if strings.HasPrefix(site, stitchPrefix) {
+		if action, ok := strings.CutPrefix(verb, "rescue:"); ok {
+			f.stitchReply(site, action)
+		}
+		return
+	}
 	if strings.HasPrefix(site, underPrefix) {
 		f.undertowReply(site, verb)
 		return

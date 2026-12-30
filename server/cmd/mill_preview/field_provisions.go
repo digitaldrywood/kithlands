@@ -75,7 +75,9 @@ func (f *fieldSession) resumeSupply() {
 		return
 	}
 	if a.Patient {
-		if f.reefPatient(a.ID) {
+		if f.stitchPatient(a.ID) {
+			item.Name = f.secondToll.works.rescue.Cast
+		} else if f.reefPatient(a.ID) {
 			item.Name = f.secondToll.shoals.Relief.Cast
 		} else if _, patient, ok := f.hayloftPatient(); ok && a.ID == patient.Item {
 			item.Name = patient.Cast

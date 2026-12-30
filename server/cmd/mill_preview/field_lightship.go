@@ -116,6 +116,9 @@ func (f *fieldSession) lightshipDormant(id string) bool {
 	if id == namesBar || id == namesFlame {
 		return f.holdThreat() != id
 	}
+	if bit := flagBit(id); bit != 0 {
+		return f.Marks[flagActive]&bit == 0
+	}
 	if id == loftCollector {
 		return f.Marks[loftRun] != loftReady
 	}
@@ -145,6 +148,10 @@ func (f *fieldSession) prepareLightship() {
 	}
 }
 func (f *fieldSession) lightshipSpec(id string, s *foeSpec) {
+	if id == flagCommander {
+		s.Reach, s.Projectile = 0, ""
+		return
+	}
 	if id != lightCaptain {
 		return
 	}

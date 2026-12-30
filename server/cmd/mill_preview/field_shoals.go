@@ -51,6 +51,7 @@ func (f *fieldSession) warrantPath() *warrantPath {
 
 type tidalShoals struct {
 	Names      namesBelow
+	Flag       flagWatch
 	Outfit     sailclothOrder
 	Passage    dockPassage
 	WorkSignal workSignal
@@ -191,6 +192,9 @@ func (f *fieldSession) checkShoals() error {
 		return fmt.Errorf("missing island orders")
 	}
 	if err := d.WorkSignal.link(f, &d.Jobs[12].riverJob, &d.Jobs[13].riverJob); err != nil {
+		return err
+	}
+	if err := f.checkFlag(); err != nil {
 		return err
 	}
 	if err := f.checkNames(); err != nil {
@@ -815,6 +819,9 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 				}
 			case 15:
 				q.Coda = f.secondToll.mint.News.Lead
+				if d.Flag.Quest.Goal > 0 && !f.done(flagQuest) {
+					q.Coda += " " + d.Flag.Lead
+				}
 			case 19:
 				q.Coda = d.Shore.Giving[f.shoalIndex("tidal:relief")]
 			case 14:
@@ -860,6 +867,7 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 	if f.dockPassageAvailable() && f.done(d.Passage.Quest.After) {
 		book = append(book, f.dockPassageQuest())
 	}
+	book = f.flagBook(book)
 	return f.namesBook(f.sittingBook(f.bowlBook(f.boltBook(f.rentBook(book)))))
 }
 
@@ -1049,7 +1057,7 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		}
 		return c
 	}
-	if f.namesCard(site.ID, c, add) {
+	if f.flagCard(site.ID, c, add) || f.namesCard(site.ID, c, add) {
 		return c
 	}
 	if f.sittingCard(site.ID, c, add) || f.bowlCard(site.ID, c, add) {
@@ -1108,6 +1116,10 @@ func (f *fieldSession) litterClear() bool {
 
 func (f *fieldSession) shoalReply(site, verb string) {
 	f.detourHost = ""
+	if strings.HasPrefix(verb, "flag:") {
+		f.flagReply(site, verb)
+		return
+	}
 	if strings.HasPrefix(verb, "names:") {
 		f.namesReply(site, verb)
 		return

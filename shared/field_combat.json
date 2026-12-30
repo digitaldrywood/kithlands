@@ -24,6 +24,7 @@
     "harvest_pie":{"seconds":7,"percent":98,"manaPercent":50,"buff":"Harvest"},
     "hunters_stew":{"seconds":6,"percent":100,"manaPercent":60,"buff":"Suncomb"},
     "midsummer_pike":{"seconds":6,"percent":100,"manaPercent":60,"buff":"Festival"},
+    "tide_stitch":{"seconds":4,"percent":32,"manaPercent":20,"cooldown":60},
     "quickstrip":{"seconds":3,"percent":28,"cooldown":60},
     "honey_wrap":{"seconds":6,"percent":45,"cooldown":60},
     "padded_wrap":{"seconds":6,"percent":50,"cooldown":60},

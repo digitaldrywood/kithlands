@@ -197,7 +197,7 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 					return cue, travel, false, false
 				}
 			}
-			if e.ID == namesBar || e.ID == namesFlame {
+			if flagBit(e.ID) != 0 || e.ID == namesBar || e.ID == namesFlame {
 				e.PriorityWarning = true
 				if inside > 0 {
 					return p.Opener.Warning, travel, false, false
@@ -218,7 +218,7 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 				warning = f.patrolWarning(p.Opener.Warning, p.Opener.CrowdPower, inside)
 			}
 		} else if p.FollowUp != nil && e.Cast == p.FollowUp.Name {
-			if (e.ID == namesBar || e.ID == namesFlame) && inside > 0 {
+			if (e.ID == flagCommander || e.ID == namesBar || e.ID == namesFlame) && inside > 0 {
 				e.PriorityWarning = true
 				return p.FollowUp.Warning, travel, false, false
 			}

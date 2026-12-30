@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Isca and Commander Weylock · #354
+
+The level 12 [Isca rescue](proofs/expedition-sail-MTEj5gIc/sail.webp) took 117.9 and 74.9 seconds in two automated runs. Both earned Tide stitch. The level 20 [quarantine fight](proofs/expedition-quarantine-CDA38GqO/quarantine.webp) took 49.1 seconds solo with the brake and 14.2 seconds with a preset party without it. The healer removed the curse after reload with lower healing and mana reserves. Eleven focused tests passed along with desktop creation and reload and browser reload. The 455 briefs are plans. Continuous runs with these detours and human timing remain open.
+
 ## December 29 · Full journeys with both side stories · #346
 
 KITHLANDS_ROAD_STORIES=1 adds the hold rescue to Lightship and Neve’s kitchen to Orchard in TestFreshTwenty. [Four fresh campaigns](proofs/expedition-both-stories-rq_pnvhs/journeys.csv) completed 390 encounters with no downs in 5.61 hours of combined simulation. Fastest run 77.2 minutes, slowest 90.2. The orchard solo fell to 10% health. The first Shale run failed because the pilot counted leftovers on unrelated corpses. Repeated both Shale runs counting only the torch carrier’s cargo. No shortcut or reload before the final return. This covers the two side stories, before the Vale rescue, sail loft or commander joins the full route.

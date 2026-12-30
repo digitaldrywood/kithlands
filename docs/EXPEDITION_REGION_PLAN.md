@@ -247,6 +247,8 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.60 salt_undertow | Level 13 from Ren at the Shares | Search the two galleries for eleven workers. Spend a ration to keep the gull away, counter Harran at the bell and recover the payroll. | 99 XP, 26 gold and a working clinic or kitchen |
 | Z03.61 salt_bounty | Level 11 after the berth | Lay a false trail for the hound or face both pursuers, then recover Gant’s warrant. | 0 XP, 0 gold and a choice of fitted shoulders |
 | Z03.62 shoal_names | Level 19 after .43, optional trial only | Trace Voss’s last three passengers to the fathom marks. Dodge Korr’s sledge. Save the provisions by closing on Senn or soak the covers to stop his second throw. Help Ida and her boys through the hatch. | 0 XP, 0 gold, fitted wrist armor and two stews or compresses on the dry route |
+| Z03.63 salt_stitch | Level 12 after salt_roof | Gather flax at the nets or buy it. Bandage a runner or keep a dressing for the lookout. | 0 XP, 0 gold, Tide stitch recipe |
+| Z03.64 shoal_flag | Level 20 after .45, optional trial only | Commander Weylock is charging the families on Voss’s list to leave. Rig the winch at the mirror, call on Ida after .62, or take both guards at once. Stop the gunner’s curse shot and draw the chain clear of the crew. | 0 XP, 0 gold, one rare Chain of Free Passage fitted for power or armor. |
 
 ### Coal Orchard · Tip Yard and the leat
 
