@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Pell’s two jobs · #354
+
+[Accept All at the Soot Cage](proofs/expedition-home-zYRbomBM/pell.webp) now tracks the slate job by default. The browser pilot followed it from the rail to the trolley and reloaded with the second objective intact. TestPellBatchPriority also confirmed that an explicit pin on Orr survives accepting both jobs and reloading.
+
 ## December 30 · From the Mill to Orr and home in Chrome · #354
 
 A [scripted headless browser trip](proofs/expedition-orchard-ui-afIkPo2P/session.csv) with feedback from game state took 2,675 wall seconds including inspection. The earned Mint trio began at the Mill. The party collected [21 receipts](proofs/expedition-orchard-ui-afIkPo2P/receipts.csv), gained 9,607 XP and 576 net gold, and finished [25 combat spans](proofs/expedition-orchard-ui-afIkPo2P/combat.csv) without a death. After the [cold reload](proofs/expedition-orchard-ui-afIkPo2P/cold.webp) all 13 worn pieces remained. Two problems stood out. Accept All kept [Orr highlighted](proofs/expedition-orchard-ui-afIkPo2P/rail.webp) during the slate run. On the way home the tracker promoted the next region before the party reached its ferry. This is browser automation on 36acbbb19 with the bag fix, not first-time player timing.
