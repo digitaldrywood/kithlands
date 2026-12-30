@@ -79,7 +79,7 @@ func (f *fieldSession) startNightFight(verb string) {
 		if verb == "divert" && pending == 4 && f.nightSpare(s.Item) && f.take(s.Item, 1) {
 			delete(f.Marks, nightQueue)
 			f.finishNightStop()
-		} else if verb == "release" && (pending == 6 || pending == 4) {
+		} else if verb == "release" && (pending == 6 || pending == 4 || pending == 1 && f.canSmokeBowl()) {
 			bit := pending & -pending
 			f.Marks[nightQueue] &^= bit
 			f.callNight(s, bit)
@@ -89,6 +89,11 @@ func (f *fieldSession) startNightFight(verb string) {
 	}
 	first, next := 3, 4
 	switch verb {
+	case "smoke":
+		if !f.canSmokeBowl() {
+			return
+		}
+		first, next = 2, 1
 	case "pack":
 	case "lure":
 		if !f.nightSpare(s.Item) || !f.take(s.Item, 1) {
@@ -115,6 +120,9 @@ func (f *fieldSession) startNightFight(verb string) {
 	f.Marks[nightQueue] = next
 	f.callNight(s, first)
 	f.Progress.Message = d.Hold
+	if verb == "smoke" {
+		f.Progress.Message = d.Root.Smoke
+	}
 }
 
 func (f *fieldSession) callNight(s *nightStage, mask int) {
@@ -154,6 +162,9 @@ func (f *fieldSession) nightDefeat(id string) {
 	if pending := f.Marks[nightQueue]; pending != 0 {
 		if f.Marks[nightWave] == 0 {
 			f.Progress.Message = d.Paused
+			if pending == 1 {
+				f.Progress.Message = d.Root.Gate
+			}
 			return
 		}
 		bit := pending & -pending

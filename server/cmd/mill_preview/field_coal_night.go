@@ -25,6 +25,7 @@ type nightStage struct {
 	Foes                          []string
 }
 type nightRun struct {
+	Root                                                                              nightRoot
 	Quest                                                                             questDef
 	Slot, Lead, Brief, Start, Load, Plan, Iron, Wedge, Short, Medicine                string
 	Paused, Release, Drive, Fight, Hold, Split, Triage, Empty, Away, Busy, Lost, Rest string
@@ -79,6 +80,9 @@ func (f *fieldSession) checkNightRun() error {
 	f.economy.Drops.QuestSlots[q.ID] = d.Slot
 	if f.place(q.NPC).Kind != "npc" || slices.Contains([]string{q.Name, q.Description, q.Benefit, q.ReadyLine, q.ReturnNote, d.Lead, d.Brief, d.Start, d.Load, d.Plan, d.Wedge, d.Short, d.Medicine, d.Paused, d.Release, d.Drive, d.Fight, d.Hold, d.Split, d.Triage, d.Empty, d.Away, d.Busy, d.Lost, d.Rest, d.Assign, d.Decision, d.Arrival, d.Ore.Poor}, "") {
 		return fmt.Errorf("missing night instructions")
+	}
+	if err := f.checkNightRoot(d.Root); err != nil {
+		return err
 	}
 	if d.Ore.Units <= 0 || f.material(d.Iron).ID == "" || f.material(d.Ore.Silver).ID == "" || d.Ore.Price <= d.Ore.Units*f.material(d.Iron).Value+f.material(d.Ore.Silver).Value {
 		return fmt.Errorf("invalid night crew order")
@@ -137,7 +141,12 @@ func (f *fieldSession) nightBook(book []questDef) []questDef {
 	case f.done(q.ID) || f.progress(q) >= q.Goal:
 		q.To, q.Objective = q.NPC, q.ReturnNote
 		q.Coda = d.Ends[f.shoalIndex(nightEnd)].Coda
+		if cut := f.Marks[nightSprig]; cut >= 1 && cut <= len(d.Root.Return) {
+			q.Coda += " " + d.Root.Return[cut-1]
+		}
 		q.ReadyLine += " " + q.Coda
+	case f.Marks[nightEvent] == 0 && f.Marks[nightSprig] == 0:
+		q.Description += " " + d.Root.Lead
 	case f.Marks[nightEvent] == 4:
 		q.To, q.Objective = coalScales, d.Assign
 	case f.nightRolling():
@@ -182,6 +191,9 @@ func (f *fieldSession) coalWorkCard(site fieldSite, c *councilCard, add func(str
 		switch f.Marks[nightEvent] {
 		case 0:
 			c.Question, c.Clue = d.Load, fmt.Sprintf(d.Plan, d.Percent)
+			if f.nightRootCard(c, add) {
+				return c
+			}
 			if f.nightSpare(d.Iron) {
 				add("night:iron", d.Wedge)
 			} else {
@@ -198,6 +210,9 @@ func (f *fieldSession) coalWorkCard(site fieldSite, c *councilCard, add func(str
 			s := f.nightBattle()
 			if f.Marks[nightQueue] > 0 {
 				c.Question, c.Clue = d.Paused, s.Clue+" "+d.Hold
+				if f.Marks[nightQueue] == 1 {
+					c.Clue = d.Root.Gate + " " + d.Hold
+				}
 				add("night:release", d.Release)
 				if f.Marks[nightQueue] == 4 && f.nightSpare(s.Item) {
 					add("night:divert", s.Offer)
@@ -206,6 +221,10 @@ func (f *fieldSession) coalWorkCard(site fieldSite, c *councilCard, add func(str
 				return c
 			}
 			c.Question, c.Clue = s.Task, s.Clue+" "+d.Hold
+			if f.canSmokeBowl() {
+				c.Clue = d.Root.Packed + " " + d.Hold
+				add("night:smoke", d.Root.Light)
+			}
 			if n := f.Marks[nightTools]; n > 0 {
 				add("night:split", fmt.Sprintf(d.Split, n))
 			} else if n := f.Marks[nightAid]; n > 0 {
@@ -288,6 +307,7 @@ func (f *fieldSession) nightReply(site, verb string) {
 		return
 	}
 	if verb == "open" {
+		d.Root.step = 0
 		d.open = true
 		f.detourHost = site
 		return
@@ -298,6 +318,9 @@ func (f *fieldSession) nightReply(site, verb string) {
 	d.open = false
 	switch f.Marks[nightEvent] {
 	case 0:
+		if f.nightRootReply(verb) {
+			return
+		}
 		if verb == "iron" && f.nightSpare(d.Iron) && f.take(d.Iron, 1) {
 			f.Marks[nightTools] = d.Charges
 		} else if verb == "aid" {

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Herbalism on the night car · #355
+
+An herbalist can [divide the root or burn it](proofs/expedition-herbal-eJSQvf7b/root.webp). In TestEarnedNightRoot both a solo hero and a trio learned Herbalism, picked Dusty sage, spent one sage and water, reloaded after the choice and tested retreat. All four runs passed. Smoke removed the tracker and let the party face the two thieves separately. Only the cutting brought a dewheart home. The old loading advice about facing the whole pack needs to reflect that choice.
+
 ## December 30 · One breath between us · #354
 
 At Pell’s kiln, a trio must switch to the Springkeeper and cover both workers in each cast. [Both crews](proofs/expedition-spring-bu7uEbPl/crews.webp) appeared in Chromium. The first label had no countdown and the second showed six seconds left. The left edge of a name can touch the tracker at this camera angle. Solo healing took four casts and 24.4 simulated seconds. Two trio casts took 21.5. TestEarnedSpringWatch passed with reload and payment. The headless party_lesson_test.gd passed on imported game assets. Fresh browser arrival and reload passed. No measured player time.

@@ -164,6 +164,8 @@ After repairing the pump at level 7, open the journal and track [The pump smith]
 
 After Hal’s rescue, return to Nim at level 6. Rig the dry cleat for the quiet crossing or take the flood winch at the shrine. The rescued hands warn you about boiling slag. If you took the winch they can warn you about the piston shot too.
 
+Herbalists can change the fight in **The last car up**. Bring Dusty sage and spare water to the Choir threshold. [Examine the driver’s roots](docs/proofs/expedition-herbal-eJSQvf7b/root.webp). Keep a cutting for brewing or pack smoke. At the Singing bowl, use the smoke to drive off the hound and fight the two thieves separately.
+
 In the Orchard trial, ring Leni’s bell to split the pair and drive off the flock. If you send her home, dodge or interrupt Boiling Pitch. If it burns anyone, [wash the boots or fight two more birds](docs/proofs/expedition-pitch-f6JnsjIs/latch.webp) at the glass and chain crews.
 
 ## Build a hoist or defend the wagon
