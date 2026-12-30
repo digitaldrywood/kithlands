@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Four blank rosters to both passengers · #354, #355
+
+[Four runs and two purchase variants](proofs/expedition-first-rescues-btgate4z/journeys.csv) completed TestFreshTwenty through the level 26 rescue and reload. Lightship and Orchard each had one solo and one trio without purchases at the new workshops. These four runs total 9.01 simulated hours, 490 encounters and zero downs. Each run took 131–138 minutes. The two additional trios spent 1,170 gold each on fittings and finished with 953 and 1,172 gold. They took extra jobs for the weapons, so the XP and gold differences include that work. These snapshots predate the shorter letter route, grain ambush and Ren’s provisions cue. None measures human playtime.
+
 ## December 30 · Reuse the working quest list · #346
 
 Two alternating 1,200-frame BenchmarkRoadFrame passes at each site saved about 40 KiB allocated per server update. At Coal home the comparison was 629,430 to 588,469 bytes. Salt back went from 630,694 to 589,734. Timing varied, so no frame rate improvement is claimed. TestFrameBookScratch, TestCompanionEvidence, TestFerryLights, TestMemoryBranches, TestKeepsakeDelivery, TestMemoryLegacyBranchPriority and TestJournalSectionInvalidation passed.

@@ -1,0 +1,7 @@
+party,workshop_orders,route,simulated_seconds,combat_seconds,encounters,actions,metres,level,xp,minimum_hp_percent,downs,gold
+solo,False,Lightship,8002.3,1160.4,117,3372,24128,26,29463,34,0,2032
+trio,False,Lightship,7840.0,796.3,125,3278,25325,26,30177,19,0,2086
+solo,False,Orchard,8306.8,1182.3,117,3483,25089,26,29766,38,0,2251
+trio,False,Orchard,8289.4,862.5,131,3489,26832,26,31196,19,0,2278
+trio,True,Lightship,7916.5,794.3,124,3360,25755,26,30831,15,0,953
+trio,True,Orchard,8477.3,855.7,131,3580,27247,26,31853,14,0,1172
