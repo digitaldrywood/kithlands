@@ -145,3 +145,39 @@ func TestWoodOrders(t *testing.T) {
 		t.Fatal("missing bag warning", card)
 	}
 }
+
+func TestWoodWorkshopNames(t *testing.T) {
+	f, err := testGame(t).newField(trialBandDir(t), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct{ site, quest, kind string }{
+		{"coals", "wood_pawl", "forge"}, {"spool", "wood_thimble", "craft"},
+	} {
+		s := f.place(woodPrefix + test.site)
+		f.warp(s.point)
+		if f.workshopSite(s).Kind != "toll" {
+			t.Fatal("early workshop", s.ID)
+		}
+		f.questItem("done:"+test.quest, 1)
+		v := f.frame(true)
+		if v.Station != test.kind || v.StationName != s.Name || s.Name == "" {
+			t.Fatal("wrong workshop", s.ID, v.Station, v.StationName)
+		}
+		n := 0
+		for _, r := range v.Recipes {
+			if r.Station == test.kind {
+				n++
+				if r.StationName != s.Name {
+					t.Fatal("wrong local recipe directions", r.ID, r.StationName, s.Name)
+				}
+			}
+		}
+		if n == 0 {
+			t.Fatal("no local recipes", s.ID)
+		}
+	}
+	if f.woodSalvageOpen(woodPrefix + "weight") {
+		t.Fatal("future salvage at 20")
+	}
+}

@@ -356,3 +356,77 @@ func pilotBarrelRoad(p *pilgrimage, side int, save func(string), orders bool) {
 	c.t.Logf("Wood loot %d new piles, %d new pieces, %d equipped", f.LootSerial-piles, f.Serial-serial, len(slices.DeleteFunc(slices.Clone(f.Equipment), func(g fieldItem) bool { return !g.Equipped })))
 	save("level24")
 }
+
+func TestEarnedPressSalvage(t *testing.T) {
+	root := os.Getenv("KITHLANDS_WOOD_SALVAGE")
+	if root == "" {
+		t.Skip("requires both level 24 returns from TestEarnedBarrelRoad")
+	}
+	dir := frontierBandDir(t)
+	for i, run := range []struct{ name, bench, pattern, hero string }{
+		{"solo", "coals", "bind_weirguard_shoulders", "alden"},
+		{"active", "spool", "bind_moondrop_cloak", "mira"},
+	} {
+		t.Run(run.name, func(t *testing.T) {
+			g, _ := frontierGame(t, dir)
+			p, save := earnedDrillWithGame(t, g, dir, filepath.Join(root, run.name+"-level24.json"), run.name)
+			c, f := p.campaign, p.f
+			s := f.secondToll.wood.Mender.Salvage
+			if f.level() != 24 || !f.done("wood_thimble") || !f.done("wood_pawl") || !f.woodSalvageOpen(s.Site) {
+				c.fail("expected level 24 Wood return")
+			}
+			begin := f.Elapsed
+			c.visit(s.Site)
+			if c.v.Council == nil || len(c.v.Council.Replies) != 3 {
+				c.fail("no salvage offer")
+			}
+			save("salvage")
+			b := s.Shares[i]
+			stock, trim := f.count(b.Stock), f.count(b.Trim)
+			pick := "reply:" + c.v.Council.Replies[i].ID
+			other := "reply:" + c.v.Council.Replies[1-i].ID
+			c.turn("reply:" + c.v.Council.Replies[2].ID)
+			if f.Marks[woodShare] != 0 || f.count(b.Stock) != stock || f.count(b.Trim) != trim {
+				c.fail("took salvage on decline")
+			}
+			c.visit(s.Site)
+			c.turn(pick)
+			c.turn(pick)
+			c.turn(other)
+			if f.Marks[woodShare] != i+1 || f.count(b.Stock) != stock+2 || f.count(b.Trim) != trim+1 {
+				c.fail("wrong salvage")
+			}
+			trialCheckpoint(p, dir)
+			f = c.f
+			if f.woodSalvageOpen(s.Site) {
+				c.fail("duplicate salvage")
+			}
+			if i == 0 && !f.hasProfession("Blacksmithing") {
+				c.turn("trade:learn:Blacksmithing")
+			}
+			site := f.place(woodPrefix + run.bench)
+			c.visit(site.ID)
+			r := hollowRecipe(t, f, run.pattern)
+			if !r.CanMake || c.v.StationName != site.Name || r.StationName != site.Name {
+				t.Fatalf("unavailable %s %s %s %s %v", r.ID, r.StationName, c.v.StationName, c.v.Message, r.Needs)
+			}
+			save("workshop")
+			before := f.rewardLoadout(f.hero(run.hero))
+			n := len(f.Equipment)
+			c.tick("make:" + r.ID)
+			if len(f.Equipment) != n+1 || f.count(b.Stock) != stock+2-r.Needs[b.Stock] || f.count(b.Trim) != trim {
+				c.fail("wrong salvage consumption")
+			}
+			item := f.Equipment[n]
+			diff := f.comparison(item, &before)
+			c.tick("equip:" + item.ID)
+			trialCheckpoint(p, dir)
+			got := c.f.rewardLoadout(c.f.hero(run.hero)).worn[item.Slot]
+			if got.ID != item.ID || got.Level != 24 || got.OwnerID != run.hero || max(diff.Power, diff.Armor, diff.Mana, diff.Haste, diff.Ward) <= 0 {
+				t.Fatal("did not equip a real upgrade", got, diff)
+			}
+			t.Logf("Salvage %.1fs %s crafted %s level %d for %s %s", c.f.Elapsed-begin, site.Name, r.Name, got.Level, run.hero, rewardComparison(diff))
+			save("worn")
+		})
+	}
+}

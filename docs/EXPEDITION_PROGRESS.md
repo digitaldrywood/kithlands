@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Salvage a share of the press · #355
+
+TestEarnedPressSalvage took 53.5 simulated seconds to learn smithing and forge Weirguard Mantle guards, and 85.9 for the party to weave Mira’s Moondrop River cape. Both equipped and reloaded. TestWoodWorkshopNames, TestWoodOrders and TestFieldStationNames passed. The [headless Chrome review](proofs/expedition-press-salvage-BqlKbm6k/workshops.webp) shows both sets of materials, the matching blue thread at the bench and the two local recipe lists. This route uses private progression rules.
+
 ## December 30 · Active and unattended gear comparisons · #354, #355
 
 TestFrontierCraft, TestFrontierFullKit and TestFrontierUnattendedKit passed on the fixed level 21 Caskjaw. The staged level 30 Warden still died unattended with both equipment sets, lasting 17.4 and 19.4 seconds. Active play after the same initial twelve seconds won with the level 30 set at 30% minimum health. The unattended healer with better equipment took 375 damage instead of 513 and finished in 34.1 seconds instead of 44.9. Its lowest health fell from 49% to 47% between heals. The comparison records this low and checks whether upgrades preserve wins, shorten a victory without increasing damage or extend survival in defeat. Level 30 remains a staged equipment check.

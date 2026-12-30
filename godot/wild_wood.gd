@@ -676,14 +676,15 @@ func _lodging(c: Carving, key: String, land, at: Vector3) -> void:
 					c.crag(Vector3(side * 1.35, -.17, 0.), Vector3(.49, .93, .58), ["514941", "706663"])
 				c.arch(Vector3.UP * .51, 1.12, .58, .49, ["4e4943", "5e564b", "79756a"], 9)
 				c.crag(Vector3(0., 0., -.59), Vector3(1.18, 1.47, .84), ["312624", "302423"])
+			var thread := "388ade" if key == "spool" else "bc4134"
 			for i in 3:
 				var foot := Vector3(i * .54 - .54, 0., .57 + sin(i) * .21)
 				var height := .47 if key == "den" else 1.24 - .27 * i
 				c.beam(foot, foot + Vector3.UP * height, .18, PINE)
 				for j in 7:
 					var a := foot + Vector3.UP * (.07 + j * (height - .15) / 7.)
-					c.beam(a, a + Vector3.UP * (height - .12) / 7., .236, "bc4134" if i == 1 else ROPE, .228, 12)
-				c.rope(foot + Vector3.UP * .22, foot + Vector3(.5, .02, .45), .051, .024, "bc4134")
+					c.beam(a, a + Vector3.UP * (height - .12) / 7., .236, thread if i == 1 else ROPE, .228, 12)
+				c.rope(foot + Vector3.UP * .22, foot + Vector3(.5, .02, .45), .051, .024, thread)
 		_:
 			for x in [-.84, .84]:
 				c.slab(Vector3(x, .82, 0.), Vector3(.16, 2.2, .15), BARK)

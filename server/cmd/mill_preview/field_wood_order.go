@@ -10,6 +10,9 @@ type woodOrder struct {
 
 func (f *fieldSession) checkWoodOrders() error {
 	d := &f.secondToll.wood
+	if err := f.checkWoodSalvage(); err != nil {
+		return err
+	}
 	if len(d.Mender.Orders) != 2 {
 		return fmt.Errorf("missing Wood work orders")
 	}
@@ -27,6 +30,9 @@ func (f *fieldSession) checkWoodOrders() error {
 
 func (f *fieldSession) woodOrderLead(q *questDef, i int) {
 	o := f.secondToll.wood.Mender.Orders[i]
+	if i == 1 && len(f.rules.Levels) >= 22 {
+		q.ReadyLine += " " + f.secondToll.wood.Mender.Salvage.Lead
+	}
 	if len(f.rules.Levels) >= o.Level {
 		q.ReadyLine += " " + o.Lead
 	}
@@ -100,4 +106,63 @@ func (f *fieldSession) buyWoodOrder(o *woodOrder, verb string) {
 		f.Progress.Message = fmt.Sprintf("%s · −%dg · B to equip", f.fitted(g).Name, o.Price)
 		return
 	}
+}
+
+const woodShare = "wood:salvage"
+
+type woodSalvage struct {
+	Site, Lead, Question, Clue string
+	Shares                     []woodBundle
+}
+
+type woodBundle struct {
+	Stock, Trim, Use string
+}
+
+func (f *fieldSession) checkWoodSalvage() error {
+	d := f.secondToll.wood.Mender.Salvage
+	if d.Site != woodPrefix+"weight" || f.place(d.Site).Kind != "toll" || len(d.Shares) != 2 || d.Lead == "" || d.Question == "" || d.Clue == "" {
+		return fmt.Errorf("missing press salvage")
+	}
+	for i, b := range d.Shares {
+		site := f.place(woodPrefix + []string{"coals", "spool"}[i])
+		if site.BenchAfter != []string{"wood_pawl", "wood_thimble"}[i] || site.workshopKind() != []string{"forge", "craft"}[i] || f.material(b.Stock).ID == "" || f.material(b.Trim).ID == "" || b.Stock == b.Trim || b.Use == "" {
+			return fmt.Errorf("invalid salvage for %s", site.Name)
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) woodSalvageOpen(site string) bool {
+	return site == f.secondToll.wood.Mender.Salvage.Site && len(f.rules.Levels) >= 22 && f.done("wood_pawl") && f.Marks[woodShare] == 0
+}
+
+func (f *fieldSession) woodSalvageCard(site string, c *councilCard, add func(string, string)) bool {
+	if !f.woodSalvageOpen(site) {
+		return false
+	}
+	d := f.secondToll.wood.Mender.Salvage
+	c.Question, c.Clue = d.Question, d.Clue
+	for _, b := range d.Shares {
+		add("buy:salvage:"+b.Stock, fmt.Sprintf("2 %s + %s", f.material(b.Stock).Name, f.material(b.Trim).Name))
+		c.Replies[len(c.Replies)-1].Preview = b.Use
+	}
+	add("leave", f.secondToll.wood.Leave)
+	return true
+}
+
+func (f *fieldSession) takeWoodShare(site, verb string) bool {
+	if !f.woodSalvageOpen(site) || !f.near(f.place(site)) || f.inBattle() || f.departed() {
+		return false
+	}
+	for i, b := range f.secondToll.wood.Mender.Salvage.Shares {
+		if verb == "buy:salvage:"+b.Stock {
+			f.questItem(woodShare, i+1)
+			f.give(b.Stock, 2)
+			f.give(b.Trim, 1)
+			f.Progress.Message = b.Use
+			return true
+		}
+	}
+	return false
 }

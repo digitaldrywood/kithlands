@@ -15,6 +15,7 @@ const (
 
 type woodMender struct {
 	Orders             []woodOrder
+	Salvage            woodSalvage
 	Loss, Ends, Stores []string
 	Stock              [][]pierGood
 	Wait               string
@@ -119,6 +120,9 @@ func (f *fieldSession) menderGoods(site string) []pierGood {
 }
 
 func (f *fieldSession) menderCard(site string, c *councilCard, add func(string, string)) bool {
+	if f.woodSalvageCard(site, c, add) {
+		return true
+	}
 	if order := f.woodOrderAt(site); order != nil {
 		f.woodOrderCard(order, c, add)
 		return true
@@ -135,6 +139,9 @@ func (f *fieldSession) menderCard(site string, c *councilCard, add func(string, 
 }
 
 func (f *fieldSession) menderBuy(site, verb string) {
+	if f.takeWoodShare(site, verb) {
+		return
+	}
 	if order := f.woodOrderAt(site); order != nil {
 		f.buyWoodOrder(order, verb)
 		return
