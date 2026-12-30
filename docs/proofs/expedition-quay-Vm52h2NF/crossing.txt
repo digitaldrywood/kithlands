@@ -1,0 +1,2 @@
+    pilot_matched_recovery_test.go:50: GAP after=shoal_notary until=pull seconds=51.6 healer=0 events=0 passive=0 other=0 healerMana=100.0 lowMana=59.9 at=0.0s
+    pilot_matched_recovery_test.go:50: GAP after=shoal_notary until=pull seconds=51.6 healer=0 events=0 passive=0 other=0 healerMana=75.9 lowMana=59.9 at=0.0s

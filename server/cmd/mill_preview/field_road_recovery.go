@@ -16,7 +16,15 @@ func (f *fieldSession) onUpperRoad() bool {
 		return false
 	}
 	pos := f.anchor()
-	return (f.inCoal(pos) || f.inShoals(pos)) && f.activeLevel() >= f.rules.RoadRecovery.Level
+	return (f.inCoal(pos) || f.inShoals(pos) || f.crossingLightshipQuay(pos)) && f.activeLevel() >= f.rules.RoadRecovery.Level
+}
+
+func (f *fieldSession) crossingLightshipQuay(pos point) bool {
+	if !f.wild.Delta.Sunwash.inside(pos) || !f.done("shoal_post") || f.done("shoal_light") {
+		return false
+	}
+	landing, pilot := f.place("salt_out"), f.place(lightFerry)
+	return pos.dist(closestOnSegment(landing.point, pilot.point, pos)) <= 2*interactionReach
 }
 
 func (r roadRecoveryRule) manaGain(mana, gain float64) float64 {

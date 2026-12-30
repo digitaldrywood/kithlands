@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Mana between the landings · #354
+
+The short walk between the Cod’s End ferry and Lightship pilot had been granting town recovery during the crossing. On a [matched 51.6 second transfer](proofs/expedition-quay-Vm52h2NF/crossing.txt), the healer now enters the next pull with 75.9 mana instead of 100. TestRoadRecoveryQuay checks both directions, reload, sleeping at the bunk, unrelated visitors and the finished voyage. The default party still finished without supplies.
+
 ## December 30 · One wedge for two guards · #354
 
 The [Crane House choice](proofs/expedition-wedge-5wgYVrHr/yard.webp) lets a crew trade the crane counter for a jam on one side. [Four earned runs](proofs/expedition-wedge-5wgYVrHr/glass.txt) reached the ending and reloaded. At the first glass the east-first trio lost 16 HP over 14.5 simulated seconds with the jam versus 30 HP over 25.1 seconds without it. The solo pilot handled the west guard equally well either way. TestSightWedge and all three TestLightSightLegacy stages passed, including claiming the remaining quest XP after combat credit.

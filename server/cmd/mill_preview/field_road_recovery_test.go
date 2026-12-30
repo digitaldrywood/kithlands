@@ -94,3 +94,52 @@ func TestRoadRecoveryLimits(t *testing.T) {
 		t.Fatal("affected public cap")
 	}
 }
+
+func TestRoadRecoveryQuay(t *testing.T) {
+	dir := trialBandDir(t)
+	p := choirPilot(t, dir, true)
+	f := p.f
+	landing, pilot := f.place("salt_out"), f.place(lightFerry)
+	f.warpInFormation(landing.point)
+	if f.onUpperRoad() {
+		t.Fatal("unaffiliated visit")
+	}
+	f.questItem("done:shoal_post", 1)
+	f.Leader = healer
+	f.rest(&f.Progress)
+	f.Mana[healer] = 60
+	trialCheckpoint(p, dir)
+	f = p.f
+	if !f.onUpperRoad() || f.Mana[healer] >= 61 {
+		t.Fatal("missed old licence on restart", f.Mana[healer])
+	}
+	for _, pt := range []point{landing.point, landing.point.add(pilot.point).mul(.5), pilot.point} {
+		f.warpInFormation(pt)
+		before := f.Mana[healer]
+		_, _, regen, _, _ := f.memberBonuses(healer)
+		f.fight(.25)
+		want := f.rules.RoadRecovery.manaGain(before, (f.rules.ManaRecovery.Full+float64(regen))*.25)
+		if !f.onUpperRoad() || math.Abs(f.Mana[healer]-before-want) > 1e-6 {
+			t.Fatal("regeneration on transfer", pt, f.Mana[healer]-before, want)
+		}
+	}
+	pierChoice(p.campaign, lightFerry, ":cross")
+	p.visit("shoal_bunk")
+	if f.Mana[healer] != 100 {
+		t.Fatal("real bunk refused")
+	}
+	f.Mana[healer] = 60
+	pierChoice(p.campaign, lightReturn, ":cross")
+	if !f.onUpperRoad() || f.Mana[healer] >= 70 {
+		t.Fatal("returning to quay", f.Mana[healer])
+	}
+	f.warpInFormation(f.place("salt_back").point)
+	if f.onUpperRoad() {
+		t.Fatal("affected Saltglass")
+	}
+	f.warpInFormation(landing.point)
+	f.questItem("done:shoal_light", 1)
+	if f.onUpperRoad() {
+		t.Fatal("held past final return")
+	}
+}
