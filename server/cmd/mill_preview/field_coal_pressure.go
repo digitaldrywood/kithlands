@@ -12,6 +12,8 @@ const (
 	pressureCaps  = "sow:caps"
 	pressureKills = "sow:brood"
 	pressureWave  = "sow:stoker"
+	pressureGrate = "sow:grate"
+	boilerLouse   = "sow_vent"
 	pitchStoker   = "sow_stoker"
 	cinderback    = "sow_cinder"
 	pitchLarva    = "sow_slug"
@@ -23,12 +25,20 @@ const (
 	pressureClear
 )
 
+const (
+	grateScorched = iota + 1
+	grateHot
+	grateShut
+)
+
 type pressureDef struct {
-	Caps                                      [3]point
-	Fight, Hold, Rush                         string
-	Radius                                    float64
-	Meal, Step, Slip, Hunt, Switch, Cap, Nest string
-	Side, End                                 [2]string
+	Burn, Bait, Quiet, Hot, Detour, Steam, Quench string
+	Stun, Reach                                   float64
+	Caps                                          [3]point
+	Fight, Hold, Rush                             string
+	Radius                                        float64
+	Meal, Step, Slip, Hunt, Switch, Cap, Nest     string
+	Side, End                                     [2]string
 }
 type pressureView struct {
 	Safe   [3]point `json:"safe"`
@@ -49,6 +59,9 @@ func broodBit(id string) int {
 	return 0
 }
 func (d *pressureDef) check(f *fieldSession) error {
+	if d.Stun <= 0 || d.Reach <= 0 || slices.Contains([]string{d.Burn, d.Bait, d.Quiet, d.Hot, d.Detour, d.Steam, d.Quench}, "") {
+		return fmt.Errorf("invalid boiler grate")
+	}
 	if d.Radius < 1 || d.Radius > 2 || f.material(d.Meal).ID == "" || slices.Contains([]string{d.Step, d.Slip, d.Fight, d.Hold, d.Rush, d.Hunt, d.Switch, d.Cap, d.Nest, d.Side[0], d.Side[1], d.End[0], d.End[1]}, "") {
 		return fmt.Errorf("invalid boiler pressure")
 	}
@@ -160,6 +173,12 @@ func (f *fieldSession) openPressure(mode int, wave bool) {
 func (f *fieldSession) clearPressure(mode int) {
 	j := &f.secondToll.coal.Sounding.Jobs[2]
 	f.Marks[pressureRoute] = mode
+	if mode == pressureClear && f.Marks[pressureGrate] == grateScorched {
+		f.Marks[pressureGrate] = grateHot
+	} else {
+		f.Marks[pressureGrate] = grateShut
+		f.prepareSow()
+	}
 	f.questItem(j.Quest.Event, 1)
 	f.Progress.Message = j.Steps[2].Task
 }
@@ -194,6 +213,10 @@ func (f *fieldSession) stepCaps(before point) {
 }
 
 func (f *fieldSession) broodDrop(id string, p *lootPile) {
+	if id == boilerLouse && f.Marks[pressureGrate] == grateHot {
+		f.Marks[pressureGrate] = grateShut
+		f.dirty = true
+	}
 	mask := broodBit(id)
 	if mask == 0 || f.sowDormant(id) {
 		return
@@ -214,4 +237,50 @@ func (f *fieldSession) broodDrop(id string, p *lootPile) {
 		f.clearPressure(pressureClear)
 		p.Items = append(p.Items, f.lootMaterial(f.secondToll.coal.Sounding.Pressure.Meal, meals))
 	}
+}
+
+func (f *fieldSession) fallingCoals(center point, radius float64, exposed int) {
+	if f.Marks[pressureRoute] != pressureBurst || f.Marks[pressureWave] == 0 {
+		return
+	}
+	d := &f.secondToll.coal.Sounding.Pressure
+	if exposed != 0 {
+		f.Marks[pressureGrate] = grateScorched
+		f.dirty = true
+		f.Progress.Message = d.Burn
+		return
+	}
+	for _, id := range []string{cinderback, pitchLarva} {
+		other := f.foe(id)
+		if other == nil || !other.Chasing || other.dist(center) > radius || !f.mesh.clear(center, other.point) {
+			continue
+		}
+		other.endWindup()
+		other.Stun = max(other.Stun, d.Stun)
+		other.Status = "Stunned"
+		f.Progress.Message = d.Bait
+	}
+}
+
+func (f *fieldSession) steamAim(e *foeState, at point) point {
+	reach := f.secondToll.coal.Sounding.Pressure.Reach
+	for i := range f.Progress.Size {
+		if f.insideImpact(i, e.point, reach) && e.dist(f.Members[i]) > e.dist(at) {
+			at = f.Members[i]
+		}
+	}
+	return at
+}
+
+func (f *fieldSession) flashSteam(e *foeState, trap *patrolTrap, at point, exposed int) {
+	e.BraceSpent = true
+	if exposed != 0 {
+		s := trap.FollowUp
+		f.markCast(e, s.Name, s.Windup, s.Radius, at)
+		return
+	}
+	d := &f.secondToll.coal.Sounding.Pressure
+	e.Stun = max(e.Stun, d.Stun)
+	e.Status = "Stunned"
+	f.Progress.Message = d.Quench
 }

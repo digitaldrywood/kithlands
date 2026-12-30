@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · The return past the grate · #354
+
+A stoker’s coals can leave the [grate open on the way back](proofs/expedition-grate-5rNudSEs/coals.webp). A clean run removes the repeated louse fight. The [earned checks](proofs/expedition-grate-5rNudSEs/heat.txt) covered getting scorched, avoiding the grate by going east, missing the warning, the cold grate and solo play. TestPressureSwap initially rejected a trio fixture with expanded talents. It passed with the original legacy pair, and TestEarnedGrateReturn passed with expanded talents. [Two continuous journeys from the Mint](proofs/expedition-grate-5rNudSEs/roads.csv) with edited companion orders finished at level 20 and reloaded. Lightship with both rescues took 21.6 simulated minutes and Orchard with cleats and Beryl took 27.1. Neither group needed consumables. No first-time player hours were recorded.
+
 ## December 30 · Salvage for the slate trolley · #354
 
 A hook run can now include [salvaging the two heels](proofs/expedition-cleats-u0ODqLHz/rail.webp). The player still chooses whether to accept Myra’s order and forge the boots or pay the fitter. TestPairedSalvage, TestTreadKeyAndHammer and TestEarnedCleatBrake passed. The integrated trio wore the Railwalk boots for 887.3 simulated seconds through the end. This does not bring the first upgrade forward.

@@ -1,0 +1,11 @@
+--- PASS: TestBurntGrate (3.20s)
+    field_coal_grate_return_test.go:113: after brood overreach state=2 low=32 HP [143 133 136] elapsed 19.3s
+    field_coal_grate_return_test.go:130: at trough overreach state=3 fights=1 return=1 low=32 HP [143 133 136] elapsed 67.0s
+    field_coal_grate_return_test.go:113: after brood active state=3 low=23 HP [140 133 136] elapsed 25.8s
+    field_coal_grate_return_test.go:130: at trough active state=3 fights=1 return=0 low=23 HP [137 133 136] elapsed 67.0s
+    field_coal_grate_return_test.go:113: after brood idle state=3 low=9 HP [137 133 136] elapsed 34.3s
+    field_coal_grate_return_test.go:130: at trough idle state=3 fights=1 return=0 low=9 HP [137 133 136] elapsed 75.5s
+    field_coal_grate_return_test.go:113: after brood solo state=3 low=63 HP [91 0 0] elapsed 11.2s
+    field_coal_grate_return_test.go:130: at trough solo state=3 fights=0 return=0 low=63 HP [107 0 0] elapsed 50.6s
+--- PASS: TestEarnedGrateReturn (39.29s)
+--- PASS: TestPressureRemembered (12.86s)

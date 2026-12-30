@@ -232,6 +232,9 @@ func (f *fieldSession) sowStep(j *coalJob, n int) riverStep {
 	case sowFinish:
 		if f.Marks[sowRoute] == 2 && (n == 1 || n == 2) {
 			s = j.Reverse[n-1]
+			if n == 1 && f.Marks[pressureGrate] == grateHot {
+				s.Task = d.Pressure.Detour
+			}
 			s.Line += " " + d.Arena
 		} else if n == 0 {
 			s.Line = f.leafGate() + " " + d.Choose + " " + s.Line
@@ -287,6 +290,12 @@ func (f *fieldSession) sowBook(book []questDef) []questDef {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 			if v := f.Marks[pressureRoute]; q.ID == draftQuest && (v == pressureBled || v == pressureClear) {
 				q.Coda = d.Pressure.End[v-pressureBled]
+				switch f.Marks[pressureGrate] {
+				case grateHot:
+					q.Coda = d.Pressure.Hot
+				case grateShut:
+					q.Coda += " " + d.Pressure.Quiet
+				}
 				q.ReadyLine += " " + q.Coda
 			}
 			if k := f.Marks[coilTrail]; q.ID == coilQuest && k >= 1 && k <= len(d.Stock) && f.Marks[coilClue] == 1 {
@@ -560,6 +569,9 @@ func (f *fieldSession) emberSowReply(site, verb string) {
 }
 
 func (f *fieldSession) sowDormant(id string) bool {
+	if id == boilerLouse {
+		return f.Marks[pressureGrate] == grateShut
+	}
 	if bit := graftBit(id); bit != 0 {
 		return f.Marks[graftPack]&bit == 0
 	}

@@ -1770,6 +1770,13 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		f.triggerTrinkets(dodged, blocked)
 		f.triggerGrip(gripSlip, dodged)
+		if e.ID == pitchStoker && followUp {
+			f.fallingCoals(center, radius, exposed)
+		}
+		if e.ID == boilerLouse && f.Marks[pressureGrate] == grateHot && p.Trap != nil && cast == p.Trap.Opener.Name {
+			f.flashSteam(e, p.Trap, pos, exposed)
+			return
+		}
 		if wireStop(e.ID) != 0 && f.wireImpact(e, p, cast, caught) {
 			return
 		}
@@ -1831,6 +1838,11 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		ranged := opening && p.Opener.VolleyBeyond > 0
 		if ranged && !(e.BraceSpent && f.eastWatch(e)) {
+			if e.ID == pitchStoker && exposed > 0 {
+				s := p.FollowUp
+				f.markCast(e, s.Name, s.Windup, s.Radius, f.steamAim(e, pos))
+				return
+			}
 			if j := f.volleyTarget(e, p.Opener); j >= 0 {
 				s := p.FollowUp
 				f.markCast(e, s.Name, s.Windup, s.Radius, f.Members[j])
@@ -1991,7 +2003,11 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if e.Hits == 0 && p.Trap != nil && f.Hunting[e.ID] == 0 && f.mesh.clear(e.point, pos) {
 			e.Hits = 2
 			s := p.Trap.Opener
-			f.markCast(e, s.Name, s.Windup, s.Radius, p.openingTarget(e.point, pos))
+			aim := p.openingTarget(e.point, pos)
+			if e.ID == boilerLouse && f.Marks[pressureGrate] == grateHot {
+				aim = f.steamAim(e, pos)
+			}
+			f.markCast(e, s.Name, s.Windup, s.Radius, aim)
 			return
 		}
 		if !e.BraceSpent && e.Hits > 0 && p.FollowUp != nil && f.startRigFeed(e, p, pos) {

@@ -1740,6 +1740,10 @@ func (f *fieldSession) frameInto(init bool, out *fieldOutput) fieldFrame {
 						e.WindupCue = trap.Cue
 					}
 					e.CastWarning = f.patrolWarning(trap.Opener.Warning, trap.Opener.CrowdPower, inside)
+					if e.ID == boilerLouse && f.Marks[pressureGrate] == grateHot {
+						e.PriorityWarning = true
+						e.CastWarning = f.secondToll.coal.Sounding.Pressure.Steam
+					}
 				case trap.FollowUp.Name:
 					e.CastWarning = f.patrolWarning(trap.FollowUp.Warning, trap.FollowUp.CrowdPower, inside)
 					if trap.braced(&e) {
@@ -1807,6 +1811,12 @@ func (f *fieldSession) frameInto(init bool, out *fieldOutput) fieldFrame {
 			case d.Phases[2].Rebound:
 				e.PriorityWarning = true
 				e.CastWarning = d.Striker.Slate
+			}
+		}
+		if e.ID == pitchStoker && liveBlast(&e) && !e.Aftershock {
+			if s := f.world.Patrols[i].patrolStrike(e.Cast); s.Warning != "" {
+				e.PriorityWarning = true
+				e.CastWarning = s.Warning
 			}
 		}
 		if e.ID == sowBoss && liveBlast(&e) && !e.Aftershock {
