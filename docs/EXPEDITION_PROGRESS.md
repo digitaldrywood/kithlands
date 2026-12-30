@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Back pay · #355
+
+Edda offers cash, a class weapon or a coat before the roads split. [Select the reward](proofs/expedition-pay-kDJ97Z9i/wages.webp) and confirm. The 38 class fits and three earned payment controls passed with TestMintPayChoices and TestEarnedBackPay. Checked both the choice and confirmation in Chromium. Pending release. The older Orchard matrix recorded two wipes against Foreman Joss, Brin Cleave and Fenn Anchor. Completion summaries excluded those attempts. Compare the three rewards there and check the route back from defeat.
+
 ## December 30 · Companion upgrade counts · #355
 
 The journey summary missed equipment put on from the reward receipt. It now checks whether the item was actually worn and counts each new piece once. TestCampaignGearSources, TestCampaignFittedUpgrade, TestCampaignCraftedUpgrade, TestCampaignContractUpgrade and TestFitReceipt passed. Earlier zero-upgrade reports need comparison with item wear records. This change affects measurement only.

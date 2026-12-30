@@ -28,6 +28,7 @@ const (
 )
 
 type saltMint struct {
+	Pay   wageKit
 	Board mintBoard
 	Bee   beeFreight
 	Brake mintBrake
@@ -126,6 +127,9 @@ func (f *fieldSession) checkSaltMint() error {
 		return fmt.Errorf("missing directions to receiver")
 	}
 	if err := f.checkBeeFreight(); err != nil {
+		return err
+	}
+	if err := d.Pay.validate(); err != nil {
 		return err
 	}
 	if err := f.checkMintOrder(); err != nil {

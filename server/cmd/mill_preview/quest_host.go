@@ -567,6 +567,9 @@ func (f *fieldSession) questPage(m questMeeting) *councilCard {
 	details.Regroup = f.lightshipRest(site)
 	if status == "offer" || status == "active" {
 		details.Work = f.questAdvice(q)
+		if q.ID == backPayQuest {
+			details.Work = f.secondToll.mint.Pay.Hint
+		}
 		if q.ID == "salt_berth" && details.Work == "" {
 			details.Work = f.ferryPackingAdvice(site)
 		}
@@ -675,7 +678,9 @@ func (f *fieldSession) questPage(m questMeeting) *councilCard {
 		if warning != "" {
 			c.Question += "\n" + warning
 		}
-		if q.Keepsake != nil {
+		if q.ID == backPayQuest {
+			f.backPayCard(q, c, token)
+		} else if q.Keepsake != nil {
 			f.previewFits(q, m, c)
 			for _, choice := range details.Choices {
 				c.Replies = append(c.Replies, answer{ID: "complete:" + q.ID + ":" + choice.ID + token, Label: choice.Name})

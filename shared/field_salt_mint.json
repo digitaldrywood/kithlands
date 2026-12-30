@@ -23,6 +23,13 @@
    ]
  },
  "temperGuide":{"name":"The last bar of steel","lead":"Edda saved the last bar for your crew. Take the cage down and switch to the wearer before you order.","task":"Use the Receiver’s pan southwest of Edda.","reward":"One fitted weapon per crew","refit":"Bring the original weapon. Switch to its owner at the pan.","stamp":"The night shift heard what you did. Bring the twice-struck weapon to the pan for a free mark.","mark":"Two marks unlock both Haste and Ward"},
+ "pay":{
+  "slots":["main_hand","body"],
+  "cash":"Take all %d gold","summary":"Keep your current gear","save":"Save toward a mount or Mint weapon.",
+  "offer":"We found two dry crates in the shift locker. Take your pay in coin or take one piece of kit for the road.",
+  "cost":"%s · %s · instead of %dg","full":"Make room in Bags to take gear.",
+  "hint":"Choose your wages or a piece of equipment fitted to your leader."
+ },
  "order":{
   "site":"toll_pier_mint_weigh","item":"iron","level":15,
   "name":"The night shift’s last billet","slot":"main_hand","quality":1,"price":160,"finishes":["Fox","Oak"],"haste":"Fox",

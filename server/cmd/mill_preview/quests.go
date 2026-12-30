@@ -2253,7 +2253,13 @@ func (f *fieldSession) questChoiceAt(action, choice string, signal *workSignal) 
 		f.offerRefit(&q)
 		var keepsake fieldItem
 		recipient := q.Companion
-		if q.Keepsake != nil {
+		if q.ID == backPayQuest && choice != "" {
+			keepsake = f.takeWageKit(q, choice)
+			if keepsake.ID == "" {
+				return false
+			}
+			q.Gold = 0
+		} else if q.Keepsake != nil {
 			keepsake, recipient = f.fitKeepsake(q, choice)
 			if keepsake.ID == "" {
 				return false
@@ -2312,8 +2318,8 @@ func (f *fieldSession) questChoiceAt(action, choice string, signal *workSignal) 
 			f.Progress.Message = q.Coda
 		}
 		var gear fieldItem
-		if quality := f.questQuality(q); quality > 0 {
-			if q.Keepsake != nil {
+		if quality := f.questQuality(q); quality > 0 || keepsake.ID != "" {
+			if keepsake.ID != "" {
 				f.Serial++
 				f.storeGear(keepsake)
 				gear = keepsake

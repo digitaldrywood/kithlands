@@ -769,13 +769,17 @@ func (c *campaign) questReply(id, verb string) {
 		slot := c.f.rewardSlot(id, c.f.hero(c.f.Lineup[c.f.Leader]))
 		c.turn("reply:" + reply.ID)
 		if verb == "complete" && c.f.done(id) {
+			quotedGold := card.Errand.Gold
+			if len(card.Errand.Choices) > 0 && card.Errand.Choices[0].Cash > 0 {
+				quotedGold = card.Errand.Choices[0].Cash
+			}
 			paid := c.v.Council
-			if paid == nil || paid.Selected != id || paid.Errand == nil || paid.Errand.Status != "done" || paid.Errand.XP != card.Errand.XP || paid.Errand.Gold != card.Errand.Gold {
+			if paid == nil || paid.Selected != id || paid.Errand == nil || paid.Errand.Status != "done" || paid.Errand.XP != card.Errand.XP || paid.Errand.Gold != quotedGold {
 				c.fail("missing or mismatched receipt for " + id)
 			}
 			receipt, ok := c.f.PaidQuests[id]
-			if !ok || receipt.Gold != card.Errand.Gold || receipt.XP != card.Errand.XP || c.f.Gold-gold != receipt.Gold || c.f.Progress.XP-xp != receipt.XP {
-				c.fail(fmt.Sprintf("%s promised %d gold and %d XP, recorded %d and %d, received %d and %d", id, card.Errand.Gold, card.Errand.XP, receipt.Gold, receipt.XP, c.f.Gold-gold, c.f.Progress.XP-xp))
+			if !ok || receipt.Gold != quotedGold || receipt.XP != card.Errand.XP || c.f.Gold-gold != receipt.Gold || c.f.Progress.XP-xp != receipt.XP {
+				c.fail(fmt.Sprintf("%s promised %d gold and %d XP, recorded %d and %d, received %d and %d", id, quotedGold, card.Errand.XP, receipt.Gold, receipt.XP, c.f.Gold-gold, c.f.Progress.XP-xp))
 			}
 			if slices.ContainsFunc(c.f.openBook(), func(q questDef) bool {
 				return q.ID == id && q.LegacyQuality > 0 && c.f.questQuality(q) == 0

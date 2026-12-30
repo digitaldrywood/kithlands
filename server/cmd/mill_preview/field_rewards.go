@@ -242,6 +242,7 @@ func (g fieldItem) rewardArt() rewardArt {
 
 type errandChoice struct {
 	rewardArt
+	Cash       int    `json:"cash,omitempty"`
 	ID         string `json:"id"`
 	Name       string `json:"name"`
 	Icon       string `json:"icon"`
