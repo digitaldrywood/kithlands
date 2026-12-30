@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Fresh route comparison and local release · #354
+
+At 56bcbec7b, TestFreshTwenty with full stories and carried supplies on both roads passed from blank rosters through return and reload. The [four runs](proofs/expedition-two-shores-dzvOigMf/fresh.csv) totaled 5.78 simulated hours and 434 encounters without a down. The later build at 52a449987 passed nine targeted release tests including TestCaptainChain, TestEarnedSchoolRoad and all Net Walk choices, data validation, balance simulation, native creation and reload and a browser return check. Verified served assets on ports 19728 through 19731 and eight slots in the quick-play directory. The public cap remains 15, trial 20. No new human duration recorded. The old full suite is still running independently.
+
 ## December 30 · The Oak Yoke and Net Walk · #354, #355
 
 The Wood and Basin teams verified the [ambush choices](proofs/expedition-two-ambushes-16JXSpKJ/two-ambushes.webp) on earned departures, with separate browser inspection. The paid solo defense took 12.3 simulated seconds with 61% HP remaining at the low point. The trio fought both in 7.1 seconds with 78% at the low point. The nine assignments on the school route paid 2,220 XP before kills against the 2,180 needed for a projected level 21. TestEarnedSchoolRoad returned 2,232 and 2,260 XP. The Basin team passed the prior save and all three Net Walk tactics, and played through the freight choice from both active roads. These were level 20 trials. No human hours were recorded.

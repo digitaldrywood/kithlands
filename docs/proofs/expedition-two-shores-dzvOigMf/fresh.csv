@@ -1,0 +1,5 @@
+revision,road,party,simulated_seconds,combat_seconds,encounters,actions,metres,level,xp,minimum_hp_percent,downs,gold
+56bcbec7b,Lightship,solo,5119.4,1040.7,105,2332,13932,20,13837,21,0,1078
+56bcbec7b,Lightship,trio,4860.1,693.8,110,2276,14948,20,15186,19,0,1170
+56bcbec7b,Orchard,solo,5424.4,988.3,103,2451,15277,20,14798,40,0,1272
+56bcbec7b,Orchard,trio,5387.6,775.5,116,2494,16508,20,16209,19,0,1326
