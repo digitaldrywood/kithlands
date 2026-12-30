@@ -356,6 +356,7 @@ func (f *fieldSession) visitToll(site fieldSite) {
 	f.secondToll.mint.Bee.open = false
 	f.secondToll.mint.Board.page = ""
 	f.secondToll.coal.ShiftLine.open = false
+	f.secondToll.coal.Yard.Bottles.open = false
 	if d := f.secondToll.coal.Night; d != nil {
 		d.open = false
 	}

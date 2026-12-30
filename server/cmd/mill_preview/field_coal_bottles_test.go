@@ -126,3 +126,83 @@ func TestEarnedOrchardParcel(t *testing.T) {
 		t.Fatal("trapped in Orchard")
 	}
 }
+
+func pilotCageShipment(p *pilgrimage, dir string) {
+	c := p.campaign
+	mode := os.Getenv("KITHLANDS_CAGE_PARCEL")
+	if mode != "fill" && mode != "keep" {
+		c.t.Fatal("choose fill or keep")
+	}
+	c.visit(choirReturn)
+	saveFerra(c, "cage")
+	replyPier(c, choirReturn, ":parcel:open")
+	food, ore, water := c.f.count("barley_supper"), c.f.count("silver"), c.f.count("water")
+	trade := c.f.Marks[choirRoof]
+	crew := c.f.Marks[bottleCrew]
+	felt := c.f.Marks[ferraCaught]
+	foodLots, oreLots := 2-crew, crew-1
+	if mode == "keep" {
+		foodLots += 2 - trade
+		oreLots += trade - 1
+	}
+	foodLots += felt * (trade - 1)
+	oreLots += felt * (2 - trade)
+	bottles := 0
+	if mode == "fill" {
+		bottles = c.f.secondToll.coal.Yard.Bottles.Cage.Count
+	}
+	replyPier(c, choirReturn, ":parcel:"+mode)
+	trialCheckpoint(p, dir)
+	c.tick("reply:toll:" + choirReturn + ":parcel:" + mode)
+	if c.f.Marks[bottlePaid] != 1 || c.f.count("barley_supper") != food+2*foodLots || c.f.count("silver") != ore+oreLots || c.f.count("water") != water+bottles {
+		c.fail("wrong early shipment")
+	}
+	c.t.Logf("Cage %s at %.1fs, +%d suppers, +%d ore, water %d→%d, mana %v", mode, c.f.Elapsed, 2*foodLots, oreLots, water, c.f.count("water"), c.f.Mana)
+	if mode == "fill" {
+		slot := 0
+		for i := range c.f.Progress.Size {
+			if c.f.Mana[i] < c.f.Mana[slot] {
+				slot = i
+			}
+		}
+		if c.f.Mana[slot] < 80 {
+			c.packedBreak(slot, "water")
+		}
+	}
+}
+
+func TestSootCageParcel(t *testing.T) {
+	dir := trialBandDir(t)
+	for roof := 1; roof <= 2; roof++ {
+		p := choirPilot(t, dir, false)
+		f := p.f
+		f.awardXP(f.rules.Levels[18] - f.Progress.XP)
+		f.warpInFormation(f.place(choirReturn).point)
+		f.questItem(choirRoof, roof)
+		f.questItem(bottleCrew, roof)
+		f.kilnChoirReply(choirReturn, "parcel:open")
+		if f.secondToll.coal.Yard.Bottles.open {
+			t.Fatal("premature shipment")
+		}
+		f.questItem("done:coal_roof", 1)
+		for !f.bagFull(companyBag) {
+			f.Equipment = append(f.Equipment, fieldItem{ID: fmt.Sprint(len(f.Equipment))})
+		}
+		c := p.campaign
+		c.tick("")
+		pierChoice(c, choirReturn, ":parcel:open")
+		replyPier(c, choirReturn, ":parcel:back")
+		if !f.cageShipment() || f.secondToll.coal.Yard.Bottles.open {
+			t.Fatal("declining spent the parcel")
+		}
+		replyPier(c, choirReturn, ":parcel:open")
+		item := f.secondToll.coal.Yard.Bottles.Crews[roof-1]
+		stock, water, gold := f.count(item.Item), f.count("water"), f.Gold
+		replyPier(c, choirReturn, ":parcel:fill")
+		pierChoice(c, choirReturn, ":home")
+		f.packBottles()
+		if f.count("water") != water+3 || f.count(item.Item) != stock+item.Units || f.Gold != gold || !f.bagFull(companyBag) || f.Marks[bottlePaid] != 1 {
+			t.Fatal("cross-site delivery lost or repeated goods")
+		}
+	}
+}

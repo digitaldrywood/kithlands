@@ -151,18 +151,35 @@ func TestEarnedFerraReturn(t *testing.T) {
 				pierChoice(c, j.Steps[1].Site, ":1:0")
 				c.visit(j.Quest.NPC)
 				c.claim(j.Quest.ID)
+				if os.Getenv("KITHLANDS_CAGE_PARCEL") != "" {
+					pilotCageShipment(p, dir)
+					pierChoice(c, choirReturn, ":home")
+					if c.f.cageShipment() || !c.f.near(c.f.place(coalHome)) {
+						c.fail("lost cage delivery")
+					}
+					return
+				}
 				pierChoice(c, choirReturn, ":home")
 				trialCheckpoint(p, dir)
-				beforeFood, beforeOre := c.f.count("barley_supper"), c.f.count("silver")
-				saveFerra(c, "parcel")
-				pierChoice(c, coalHome, ":parcel")
-				trialCheckpoint(p, dir)
-				c.tick("reply:toll:" + coalHome + ":parcel")
-				food, ore := c.f.count("barley_supper")-beforeFood, c.f.count("silver")-beforeOre
-				if food != 2*(3-c.f.Marks[bottleCrew]) || ore != c.f.Marks[bottleCrew] || c.f.Marks[bottlePaid] != 1 {
-					t.Fatal("wrong parcel", food, ore)
-				}
+				pilotFerraParcel(p, dir)
 			})
 		}
 	}
+}
+
+func pilotFerraParcel(p *pilgrimage, dir string) {
+	c := p.campaign
+	if !c.f.near(c.f.place(coalHome)) || c.f.Marks[ferraCaught] != 1 || c.f.Marks[bottlePaid] != 0 {
+		c.fail("missing return parcel")
+	}
+	beforeFood, beforeOre := c.f.count("barley_supper"), c.f.count("silver")
+	saveFerra(c, "parcel")
+	pierChoice(c, coalHome, ":parcel")
+	trialCheckpoint(p, dir)
+	c.tick("reply:toll:" + coalHome + ":parcel")
+	food, ore := c.f.count("barley_supper")-beforeFood, c.f.count("silver")-beforeOre
+	if food != 2*(3-c.f.Marks[bottleCrew]) || ore != c.f.Marks[bottleCrew] || c.f.Marks[bottlePaid] != 1 {
+		c.fail(fmt.Sprintf("wrong parcel %d food %d ore", food, ore))
+	}
+	c.t.Logf("Ferra parcel at %.1fs XP %d gold %d barley supper %d → %d silver %d → %d", c.f.Elapsed, c.f.Progress.XP, c.f.Gold, beforeFood, c.f.count("barley_supper"), beforeOre, c.f.count("silver"))
 }

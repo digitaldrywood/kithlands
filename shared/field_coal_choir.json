@@ -372,7 +372,7 @@
      {"site":"toll_pier_choir_drum","task":"Defeat Orr at the fire drum south of the striker.","line":"Hammer blows repair his armour for each target caught. Spread out.","choices":["Study the drum"]}]},
   {"quest":{"id":"coal_roof","level":19,"name":"The last load of slate","npc":"choir_pell","xp":680,"gold":36,"icon":"bag",
     "description":"Pell • Every slate on that wagon is sound. There’s enough for one roof. Send it to the pickers’ dormitory or the main cage. Test the brakes with the iron weights first. I’ve only got the one wagon.",
-    "readyLine":"My sister promised to send food down on the return trip. You should ride up before the wagon comes back.",
+    "readyLine":"My sister just sent the empty car down. Check the Soot cage before you face Orr or head up to the wagon.",
     "returnNote":"Give Pell the shipping stub.","benefit":"Open a direct return to the Tip Yard without having to fight Orr."},
     "steps":[
      {"site":"toll_pier_choir_rail","task":"Set the points east of the Kiln Mouth.","line":"The west line serves the pickers. The east line leads to the cage.","choices":["Roof the dormitory","Roof the cage"]},

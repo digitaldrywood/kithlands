@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Supplies before Orr · #355
+
+After completing the roof, [open the crew parcel](proofs/expedition-shipment-9ZksoPha/cage.webp) at the Soot cage or keep it on the wagon. The full crew originally came home with zero water. In the matched exchange it traded one silver ore for three waters. Rook drank before Orr and Mira afterward. Both versions finished with the same XP and gold. TestOrchardBottles, TestSootCageParcel and TestEarnedFerraReturn passed. Reviewed the cage menu and payout choices in the browser.
+
 ## December 30 · The Tuning House · #354, #355
 
 At the Singing Bowl a wounded party can [mark the free bunk](proofs/expedition-warning-uRlPusN8/bunk.webp) before facing Joss. The journal returns to the wire after resting. The Brin replay from creation reached 20 with 92 encounters and no downs. Six shorter replays from payday through the relay survived. Brin finished Joss with 69 HP taking gold, 89 taking the weapon and 77 taking the coat. Fenn had 71, 87 and 75. Both cash runs used the bunk. TestRelayRecovery and TestRelayMigration passed, including release, reclaim, switching and reload. The extra immediate equipment assertion was added during the shorter runs. Wear was confirmed from saved gear.

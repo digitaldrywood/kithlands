@@ -202,12 +202,18 @@ func pilotChoirRoute(p *pilgrimage, dir string, valve int, boss bool, shift int,
 			c.claim(q.ID)
 		}
 		trialCheckpoint(p, dir)
+		if i == 4 && p.continuous && os.Getenv("KITHLANDS_CAGE_PARCEL") != "" {
+			pilotCageShipment(p, dir)
+		}
 		c.t.Logf("Choir %s %d XP at %.1fs", q.ID, c.f.Progress.XP, c.f.Elapsed)
 	}
 	if c.f.Marks[choirRoof] != valve || c.f.foe(choirKeeper) != nil || c.v.Level < 20 {
 		c.fail("lost Choir progress")
 	}
 	pierChoice(c, choirReturn, ":home")
+	if p.continuous && os.Getenv("KITHLANDS_FERRA") == "1" && os.Getenv("KITHLANDS_CAGE_PARCEL") == "" {
+		pilotFerraParcel(p, dir)
+	}
 	if !c.f.near(c.f.place(coalHome)) {
 		c.fail("wrong return")
 	}

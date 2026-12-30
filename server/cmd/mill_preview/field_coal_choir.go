@@ -530,6 +530,11 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 		}
 		return c
 	case choirReturn:
+		b := &f.secondToll.coal.Yard.Bottles
+		if b.open && f.cageShipment() {
+			f.cageParcel(c, add)
+			return c
+		}
 		c.Clue = d.Upstairs
 		add("rise", d.Rise)
 		if item, left := f.frameDelivery(); left > 0 {
@@ -538,6 +543,9 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 		if f.done("coal_roof") {
 			c.Clue = d.Wagon
 			add("home", d.Home)
+			if f.cageShipment() {
+				add("parcel:open", b.Cage.Check)
+			}
 		}
 		return c
 	}
@@ -623,6 +631,9 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 	switch {
 	case site == choirHoist && verb == "sink" && f.choirAccess():
 		dest = choirReturn
+	case site == choirReturn && strings.HasPrefix(verb, "parcel:"):
+		f.cageShipmentReply(verb)
+		return
 	case site == choirReturn && verb == "frame":
 		f.collectFrame(site)
 		return

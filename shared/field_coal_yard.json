@@ -20,7 +20,13 @@
   ],
   "split":"Both crews got a shift in before the rain. Yor packed supper. Dessa tucked a lump of silver ore under the cloth.",
   "offer":"Collect %s",
-  "ticket":"Tip Yard wagon · %s",
+  "ticket":"Parcel at Soot cage or Tip Yard · %s",
+  "cage":{
+   "water":"water","count":3,"check":"Check the crew parcel",
+   "shares":["Yor • You roofed our bunks. My two suppers will pay the car crew to fill three flasks.","Dessa • You kept the rain out of the cage. My silver ore will pay for three full flasks."],
+   "refill":"Water in bags · %d. Take one parcel here or keep the original for Tip Yard.",
+   "leave":"Keep it for the wagon","handed":"Packed · %s"
+  },
   "packed":"You’ve collected their parcel."
  },
  "drum":{

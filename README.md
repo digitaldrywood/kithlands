@@ -198,6 +198,8 @@ After the Lightship, the return boat offers an optional level 20 fight. Rest at 
 
 Take the west road at Burner’s Cradle and ask at the roots to help Ferra. Beat the hound before the ember goes cold. When you reach the slate trolley later, she can cut the brake thief’s sling. Step out of his sweep and [draw him into the gold ring](docs/proofs/expedition-orchard-v56gj02q/ferra.webp). The rescued crew can use the felt under his coat. The grille and the duel remain available.
 
+After the roof is finished, visit the Soot cage before fighting Orr. [Check the crew parcel](docs/proofs/expedition-shipment-9ZksoPha/cage.webp) to take the original shipment, trade some of it for three waters or leave it on the wagon. You can collect it once, here or at the Tip Yard.
+
 ## Choose your pay at the Mint
 
 When you return to Edda for [Back pay](docs/proofs/expedition-pay-kDJ97Z9i/wages.webp), take 26 gold or trade the wages for a weapon or coat fitted to your leader. Select a reward and confirm it. New equipment goes into your bags. You decide when to equip it. If you keep the gold, the [Orchard wagon](docs/proofs/expedition-wagon-1mXnQL7h/weapon.webp) gives you another chance to compare the smith’s commission before you ride.
