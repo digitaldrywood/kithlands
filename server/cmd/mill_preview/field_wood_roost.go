@@ -157,6 +157,9 @@ func roostBit(id string) int {
 }
 
 func (f *fieldSession) roostDormant(id string) bool {
+	if bit := yokeBit(id); bit != 0 {
+		return f.Marks[yokeGuard]&bit == 0
+	}
 	if id == bellPip {
 		return f.Marks[woodLure] != 2 || f.Marks["walk:pip"] != 1
 	}
@@ -191,6 +194,10 @@ func (f *fieldSession) roostSpec(id string, s *foeSpec) {
 }
 
 func (f *fieldSession) roostDrop(id string, p *lootPile) {
+	if bit := yokeBit(id); bit != 0 {
+		f.yokeDrop(bit)
+		return
+	}
 	d := &f.secondToll.wood
 	if id == bellPip && !f.roostDormant(id) {
 		q := d.Jobs[18].Quest

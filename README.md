@@ -112,6 +112,10 @@ At the signal mast, bring a spare ration and choose [Send Tiv](docs/proofs/exped
 
 For a safer crossing, right the flag. Taking the canvas instead protects the load.
 
+## Protect the cart and the nursery
+
+In the level 20 trial, [the Oak Yoke and Net Walk](docs/proofs/expedition-two-ambushes-16JXSpKJ/two-ambushes.webp) give you a choice before combat. At the yoke, lure the wolf away with a ration or fight it alongside the bat. The run begins after the fight. At Net Walk, take the west route for one cutter. To the east, use the screen to separate the archer and cutter or fight both for amber.
+
 ## Split the watch at the Tide Vane
 
 On Lantern Shelf, follow the wires between the two lamps. [Cut the wires separately](docs/proofs/expedition-tide-vane-VuiBnrwT/tide-vane.webp) to split the guards, pull both for a faster fight or spend a ration to lure the dog away. Once you signal, take the skiff back to Ena.

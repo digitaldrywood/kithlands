@@ -30,6 +30,7 @@ type whiteBasin struct {
 		Orchard, Light, Board, ViaWood, ViaShelf string
 		Wood, Shelf, Berths                      [2]string
 	}
+	Nets     basinNets
 	Oar      oarOrder
 	Landings []string
 	Rounds   basinRoundsRule
@@ -145,6 +146,9 @@ func (f *fieldSession) checkBasin() error {
 	d := &f.secondToll.basin
 	if len(d.Jobs) == 0 {
 		return nil
+	}
+	if err := f.checkBasinNets(); err != nil {
+		return err
 	}
 	b := d.Basin
 	start := f.place(basinBack)
@@ -298,6 +302,14 @@ func (f *fieldSession) basinPass(site, verb string) string {
 
 func (f *fieldSession) basinStep(i, n int) riverStep {
 	j := f.secondToll.basin.Jobs[i]
+	if i == 2 && n == 1 && f.Marks[netWatch] != 0 {
+		s := j.Steps[1]
+		if f.Marks[basinPin] == 2 {
+			s = j.Reverse[0]
+		}
+		s.Task, s.Line = f.netWarning()
+		return s
+	}
 	if i == basinSieve {
 		return f.sieveStep(n)
 	}

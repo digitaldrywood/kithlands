@@ -339,6 +339,10 @@ func TestFrontierPassageWithoutRepeats(t *testing.T) {
 							t.Fatal("no route to White Reed Basin")
 						}
 						switch q.ID {
+						case "wood_sills":
+							f.questItem(yokeGuard, 2)
+							f.revivePatrol(yokeBat)
+							required += fight(yokeBat)
 						case "wood_hoop":
 							if iron {
 								optional += fight(yardWolf)

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · The Oak Yoke and Net Walk · #354, #355
+
+The Wood and Basin teams verified the [ambush choices](proofs/expedition-two-ambushes-16JXSpKJ/two-ambushes.webp) on earned departures, with separate browser inspection. The paid solo defense took 12.3 simulated seconds with 61% HP remaining at the low point. The trio fought both in 7.1 seconds with 78% at the low point. The nine assignments on the school route paid 2,220 XP before kills against the 2,180 needed for a projected level 21. TestEarnedSchoolRoad returned 2,232 and 2,260 XP. The Basin team passed the prior save and all three Net Walk tactics, and played through the freight choice from both active roads. These were level 20 trials. No human hours were recorded.
+
 ## December 30 · Lantern Shelf and the two landings · #354, #355
 
 TestShelfCampaign crossed the 13 assignments on both earned saves and verified reload. The party walked 2,758 m instead of 3,048 m, fought eight enemies instead of five and returned in 792.6 simulated seconds instead of 840.6. Solo combat rose from 45.8 to 79.8 seconds with a 42% low. The solo run took 832.7 seconds including recovery. TestChainWatch and TestBasinConnections passed. [The lamp and the return skiff](proofs/expedition-tide-vane-VuiBnrwT/tide-vane.webp) were verified in the browser. The Basin agent completed TestEarnedBasinPassage on both roads, with four fights each. The public level limit is unchanged.

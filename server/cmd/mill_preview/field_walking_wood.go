@@ -21,6 +21,7 @@ const (
 
 type walkingWood struct {
 	Watch      woodWatch
+	Yoke       woodYoke
 	Pull       woodPullRule
 	Dew        woodDew
 	Whale      whaleTale
@@ -188,6 +189,9 @@ func (f *fieldSession) checkWood() error {
 	if err := f.checkWoodWatch(); err != nil {
 		return err
 	}
+	if err := f.checkWoodYoke(); err != nil {
+		return err
+	}
 	return f.checkRoost()
 }
 
@@ -256,6 +260,9 @@ func (f *fieldSession) woodStep(i, n int) riverStep {
 	side, route := f.woodIndex(), f.Marks[woodRoute]
 	j := d.Jobs[i]
 	s := j.Steps[n]
+	if i == 1 && n == 1 && f.Marks[yokeGuard] != 0 {
+		return f.yokeStep()
+	}
 	if i >= woodTokens && i <= woodLamp {
 		return f.woodWatchStep(i, n)
 	}
@@ -592,6 +599,10 @@ func (f *fieldSession) woodReply(site, verb string) {
 			continue
 		}
 		f.dirty = true
+		if i == 1 && n == 1 && f.Marks[yokeGuard] != 0 {
+			f.defendYoke(site, k)
+			return
+		}
 		if q.ID == woodPullQuest {
 			if !f.pullWork(n, k, s) {
 				return
@@ -635,6 +646,8 @@ func (f *fieldSession) woodReply(site, verb string) {
 			f.Marks[woodShaft] = k + 1
 		} else if i == 1 && n == 0 {
 			f.Marks[woodRoute] = k + 1
+			f.Marks[yokeGuard] = yokeOffer
+			f.detourHost = site
 		} else if k != s.Correct {
 			f.detourHost = site
 			f.Marks["retry:"+site] = 1

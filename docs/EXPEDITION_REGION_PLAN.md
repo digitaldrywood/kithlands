@@ -302,7 +302,7 @@ The house cart at Saltglass Reach opens in the private level 20 trial. Wenna’s
 | Assignment | Requirement | Objective | Reward |
 | --- | --- | --- | --- |
 | Z05.01 wood_rings | Level 20 after Saltglass customs, trial only | Compare the exposed rings on two buried gauges and mark the threatened house. | 170 XP, 9 gold |
-| Z05.02 wood_sills | Level 20 after .01 | Divert the root front into the press yard, or move both cottages south. Brace the sill and reach the other bank before the roots settle. | 240 XP, 14 gold and permanent use of the surviving cradle |
+| Z05.02 wood_sills | Level 20 after .01 | Flood the press or move both cottages south. Guard the yoke against the wolf and bat together or lure the wolf away with a spare ration. Brace the sill before the timed crossing. | 240 XP, 14 gold and permanent use of the surviving cradle |
 | Z05.03 wood_grate | Level 20 after .02 | Carry a live coal from the clamp kiln, relight the bakehouse and ring the supper bell that reaches the families. | 195 XP, 12 gold |
 | Z05.04 wood_burr | Level 20 after .03, trial only | Follow germinating pips from the flooded press or trace bee damage from the relocated cottages. Match the evidence to a branch above the well. | 240 XP, 14 gold |
 | Z05.05 wood_hoop | Level 20 after .04, trial only | Bind a split shaft with a bent hazel rod from the orchard or clear Old Caskjaw from the iron cart and cool its band. | 285 XP, 18 gold and two flax or two iron |

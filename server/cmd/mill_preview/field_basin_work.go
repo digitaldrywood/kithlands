@@ -131,6 +131,13 @@ func (f *fieldSession) basinCard(site fieldSite, c *councilCard, add func(string
 		c.Clue = d.Guard
 		add("leave", d.Leave)
 		return c
+	case i == 2 && n == 1 && f.Marks[netWatch] != 0:
+		if f.Marks[netWatch] == netScreen {
+			add("lower", d.Nets.Release)
+		} else {
+			add("leave", d.Leave)
+		}
+		return c
 	case i == 2 && n == 2:
 		if f.basinFlow().Fraction < 1 {
 			c.Clue = d.Late
@@ -144,6 +151,9 @@ func (f *fieldSession) basinCard(site fieldSite, c *councilCard, add func(string
 	}
 	for k, label := range s.Choices {
 		add(fmt.Sprintf("%d:%d:%d", i, n, k), label)
+	}
+	if i == 2 && n == 0 {
+		add("rush", d.Nets.Rush)
 	}
 	return c
 }
@@ -184,6 +194,17 @@ func (f *fieldSession) basinReply(site, verb string) {
 	}
 	d := &f.secondToll.basin
 	q := d.Jobs[i].Quest
+	rush := i == 2 && n == 0 && verb == "rush"
+	if rush {
+		verb = "2:0:1"
+	}
+	if i == 2 && n == 1 && f.Marks[netWatch] != 0 {
+		if verb == "lower" && f.Marks[netWatch] == netScreen && !f.inBattle() {
+			f.postNet(netEast)
+			f.Progress.Message = f.basinStep(i, n).Task
+		}
+		return
+	}
 	if i == basinSieve && n == 1 && verb == "knead" && f.secondarySkill("Cooking") >= d.Sieve.Skill {
 		f.Marks[sieveMethod] = 1
 		f.questItem(q.Event, 2)
@@ -242,6 +263,14 @@ func (f *fieldSession) basinReply(site, verb string) {
 			return
 		case i == 2 && n == 0:
 			f.Marks[basinPin] = k + 1
+			switch {
+			case k == 0:
+				f.postNet(netWest)
+			case rush:
+				f.postNet(netBow | netEast | netRush)
+			default:
+				f.postNet(netBow | netScreen)
+			}
 		case i == 2 && n == 1:
 			f.Marks[basinRun] = 1 + int(f.Elapsed*1000)
 		case i == 2 && n == 2 && f.basinFlow().Fraction < 1:

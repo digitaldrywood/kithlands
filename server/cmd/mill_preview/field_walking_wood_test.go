@@ -60,6 +60,7 @@ func woodFixture(c *campaign, label string) {
 func pilotWood(p *pilgrimage, dir string, choice, side int) {
 	c := p.campaign
 	start, xp, kills := c.f.Elapsed, c.f.Progress.XP, c.kills
+	defended := 0
 	d := &c.f.secondToll.wood
 	guide := func(id, site string) { c.t.Helper(); mintGuide(p, id, site, true) }
 	mintGuide(p, "wood_rings", woodCart, false)
@@ -77,6 +78,9 @@ func pilotWood(p *pilgrimage, dir string, choice, side int) {
 			woodFixture(c, fmt.Sprintf("before%d", choice))
 		}
 		for n := range j.Steps {
+			if i == 1 && n == 1 {
+				defended = pilotYoke(p, dir)
+			}
 			if i == 2 && n < 2 {
 				to := c.f.woodCradle(n == 1)
 				guide(q.ID, to)
@@ -152,7 +156,7 @@ func pilotWood(p *pilgrimage, dir string, choice, side int) {
 	trialCheckpoint(p, dir)
 	pierChoice(c, c.f.woodCradle(true), ":cross")
 	pierChoice(c, woodHome, ":cross")
-	if !c.f.wild.Reach.inside(c.f.anchor()) || c.v.Wood != nil || c.kills != kills || c.wipes > 0 {
+	if !c.f.wild.Reach.inside(c.f.anchor()) || c.v.Wood != nil || c.kills != kills+defended || c.wipes > 0 {
 		c.fail("unsafe return")
 	}
 	c.t.Logf("Wood elapsed=%.1f xp=%d route=%d side=%d kills=%d", c.f.Elapsed-start, c.f.Progress.XP-xp, choice, side, c.kills-kills)

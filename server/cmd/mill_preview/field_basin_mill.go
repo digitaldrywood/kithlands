@@ -59,6 +59,9 @@ func (f *fieldSession) checkBasinMill() error {
 }
 
 func (f *fieldSession) basinWeirDrop(e *foeState, p *lootPile) {
+	if f.netDrop(e, p) {
+		return
+	}
 	if e.ID == sifterID && f.Marks[sieveMethod] == 2 {
 		f.Marks[sieveCleared] = 1
 		return

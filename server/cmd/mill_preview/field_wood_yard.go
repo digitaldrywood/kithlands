@@ -131,6 +131,9 @@ func (f *fieldSession) yardStep(i, n int) riverStep {
 	return s
 }
 func (f *fieldSession) woodToken(i, n, k int) string {
+	if i == 1 && n == 1 && f.Marks[yokeGuard] != 0 {
+		return fmt.Sprintf("yoke:%d:%d", f.Marks[yokeGuard], k)
+	}
 	v := fmt.Sprintf("%d:%d:%d", i, n, k)
 	if i == 23 && n == 1 {
 		v += fmt.Sprintf(":%d", f.Marks["wood:strokes"])

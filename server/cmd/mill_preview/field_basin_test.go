@@ -270,9 +270,36 @@ func pilotBasinUntil(p *pilgrimage, dir, label string, side, fight int, earned b
 				}
 				press(0)
 			case i == 2 && n == 0:
-				press(side)
+				c.visit(s.Site)
+				if dest := os.Getenv("KITHLANDS_DRILL_SAVES"); dest != "" && earned {
+					if err := c.f.writeSave(filepath.Join(dest, label+"-fork.json"), os.Link); err != nil {
+						c.t.Fatal(err)
+					}
+				}
+				if c.v.Council == nil || len(c.v.Council.Replies) < 3 {
+					c.fail("missing Net Walk warning")
+				}
+				if earned && side == 1 {
+					replyPier(c, s.Site, ":rush")
+				} else {
+					replyPier(c, s.Site, fmt.Sprintf(":2:0:%d", side))
+				}
 			case i == 2 && n == 1:
-				press(0)
+				before := c.kills
+				begin := c.f.Elapsed
+				c.visit(s.Site)
+				if c.f.Marks[netWatch] == netScreen {
+					if c.kills-before != 1 {
+						c.fail("screen failed")
+					}
+					pilotLowerScreen(p, s.Site)
+					c.visit(s.Site)
+				}
+				if c.f.Marks[netWatch] != 0 || c.kills-before != side+1 {
+					c.fail("guards lost at Net Walk")
+				}
+				c.t.Logf("Net Walk %d %.1fs kills %d low %d%%", side, c.f.Elapsed-begin, c.kills-before, c.low)
+				replyPier(c, s.Site, ":2:1:0")
 				trialCheckpoint(p, dir)
 				if c.v.Basin.Nursery != side+1 {
 					c.fail("lost school")
@@ -316,7 +343,7 @@ func pilotBasinUntil(p *pilgrimage, dir, label string, side, fight int, earned b
 		}
 		c.t.Logf("%s %s %.1fs XP %d kills %d low %d%%", label, q.ID, c.f.Elapsed-start, c.f.Progress.XP-xp, c.kills-kills, c.low)
 	}
-	want := fight
+	want := fight + side + 1
 	if earned {
 		want++
 	}
