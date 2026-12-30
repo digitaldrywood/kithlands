@@ -28,6 +28,8 @@ const (
 
 type coalChoir struct {
 	HomeLead string
+	Upstairs string
+	Wagon    string
 	Lens     struct{ Item, Lead, Saved, Lost string }
 	cistern  *ashCistern
 	Hood     choirHood
@@ -69,7 +71,7 @@ func (f *fieldSession) initKilnChoir(dir string) error {
 	if err = json.Unmarshal(b, d); err != nil {
 		return err
 	}
-	if len(d.Jobs) != 5 || len(d.Clue) != 2 || len(d.Report) != 2 || len(d.Tune) != 2 || len(d.Switch) != 2 || len(d.Phases) != 3 || d.Choir.Name == "" || d.Choir.Anchor != choirReturn || d.Choir.South != d.Choir.Z+d.Choir.D/2 || d.Seconds <= 0 || d.Repair <= 0 || d.Shatter <= 0 || d.Ride == "" || d.Leave == "" || d.Clock == "" || d.Expired == "" || d.Heal == "" || d.Crack == "" || d.Danger == "" || d.Sink == "" || d.Rise == "" || d.Home == "" || d.HomeLead == "" || d.Need == "" {
+	if len(d.Jobs) != 5 || len(d.Clue) != 2 || len(d.Report) != 2 || len(d.Tune) != 2 || len(d.Switch) != 2 || len(d.Phases) != 3 || d.Choir.Name == "" || d.Choir.Anchor != choirReturn || d.Choir.South != d.Choir.Z+d.Choir.D/2 || d.Seconds <= 0 || d.Repair <= 0 || d.Shatter <= 0 || d.Ride == "" || d.Leave == "" || d.Clock == "" || d.Expired == "" || d.Heal == "" || d.Crack == "" || d.Danger == "" || d.Sink == "" || d.Rise == "" || d.Home == "" || d.HomeLead == "" || d.Upstairs == "" || d.Wagon == "" || d.Need == "" {
 		return fmt.Errorf("incomplete Choir")
 	}
 	prev := sowFinish
@@ -516,11 +518,13 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 		}
 		return c
 	case choirReturn:
+		c.Clue = d.Upstairs
 		add("rise", d.Rise)
 		if item, left := f.frameDelivery(); left > 0 {
 			add("frame", fmt.Sprintf(f.secondToll.coal.Sounding.Frame.Served, f.material(item).Name, left))
 		}
 		if f.done("coal_roof") {
+			c.Clue = d.Wagon
 			add("home", d.Home)
 		}
 		return c

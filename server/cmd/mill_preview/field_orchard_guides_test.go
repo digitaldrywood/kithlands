@@ -74,3 +74,41 @@ func TestEarnedOrchardGuides(t *testing.T) {
 		})
 	}
 }
+
+func TestOrchardReturnSigns(t *testing.T) {
+	dir := trialBandDir(t)
+	for _, roof := range []bool{false, true} {
+		p := choirPilot(t, dir, roof)
+		f := p.f
+		d := &f.secondToll.coal
+		if roof {
+			f.questItem("done:coal_roof", 1)
+			f.questItem(choirRoof, 2)
+		}
+		f.warpInFormation(f.place(choirReturn).point)
+		p.visit(choirReturn)
+		c := p.v.Council
+		if c == nil || len(c.Replies) == 0 || c.Replies[0].Label != d.Choir.Rise || strings.Contains(c.Clue, d.Choir.Wagon) != roof || strings.Contains(c.Clue, d.Choir.Upstairs) == roof {
+			t.Fatal("wrong direction below the cage", c)
+		}
+		if roof {
+			pierChoice(p.campaign, choirReturn, ":home")
+		} else {
+			f.warpInFormation(f.place(coalHome).point)
+		}
+		p.visit(coalHome)
+		if c := p.v.Council; c == nil || strings.Contains(c.Clue, d.MillRoute) != roof {
+			t.Fatal("wrong wagon directions", c)
+		}
+		pin := f.Pinned
+		pierChoice(p.campaign, coalHome, ":back")
+		if !f.near(f.place(coalTram)) || (p.v.Message == d.MillRoute) != roof || p.v.Pinned != pin {
+			t.Fatal("wrong landing", p.v.Message, p.v.Pinned)
+		}
+		trialCheckpoint(p, dir)
+		p.visit(coalTram)
+		if c := p.v.Council; c == nil || strings.Contains(c.Clue, d.MillRoute) != roof {
+			t.Fatal("wrong onward directions after reload", c)
+		}
+	}
+}

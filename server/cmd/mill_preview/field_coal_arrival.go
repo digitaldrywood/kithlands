@@ -51,6 +51,7 @@ type coalArrival struct {
 	Jobs                                                        []coalJob
 	Writ, Winds, First, Gifts                                   []string
 	Passage, Leave, Out, Back, Starter, Countdown, Carry, Prize string
+	MillRoute                                                   string
 	Seconds                                                     int
 }
 
@@ -69,7 +70,7 @@ func (f *fieldSession) initCoalArrival(dir string) error {
 	if err = json.Unmarshal(b, d); err != nil {
 		return err
 	}
-	if d.Coal.Name == "" || len(d.Jobs) != 3 || len(d.Writ) != 3 || len(d.Winds) != 2 || len(d.First) != 2 || len(d.Gifts) != 2 || d.Passage == "" || d.Leave == "" || d.Out == "" || d.Back == "" || d.Starter == "" || !strings.HasPrefix(d.Countdown, "%d") || strings.Count(d.Countdown, "%s") != 1 || d.Carry == "" || d.Seconds <= 0 {
+	if d.Coal.Name == "" || len(d.Jobs) != 3 || len(d.Writ) != 3 || len(d.Winds) != 2 || len(d.First) != 2 || len(d.Gifts) != 2 || d.Passage == "" || d.Leave == "" || d.Out == "" || d.Back == "" || d.MillRoute == "" || d.Starter == "" || !strings.HasPrefix(d.Countdown, "%d") || strings.Count(d.Countdown, "%s") != 1 || d.Carry == "" || d.Seconds <= 0 {
 		return fmt.Errorf("missing orchard terms")
 	}
 	r := d.Picker
@@ -478,6 +479,9 @@ func (f *fieldSession) coalTaskCard(site fieldSite, c *councilCard, add func(str
 			add("leave", d.Leave)
 		} else {
 			c.Clue = d.Writ[k]
+			if f.done("coal_roof") {
+				c.Clue += " " + d.MillRoute
+			}
 			add("out", d.Out)
 		}
 		return c
@@ -487,7 +491,11 @@ func (f *fieldSession) coalTaskCard(site fieldSite, c *councilCard, add func(str
 		}
 	case coalHome:
 		c.Clue = d.Back
-		f.bottleCard(c, add)
+		if f.done("coal_roof") {
+			c.Clue = ""
+			f.bottleCard(c, add)
+			c.Clue = strings.TrimSpace(d.MillRoute + " " + c.Clue)
+		}
 		add("back", d.Back)
 		return c
 	}
@@ -607,6 +615,9 @@ func (f *fieldSession) coalReply(site, verb string) {
 		}
 		f.warpInFormation(f.place(dest).point)
 		f.Progress.Message = f.place(dest).Name
+		if dest == coalTram && f.done("coal_roof") {
+			f.Progress.Message = d.MillRoute
+		}
 		return
 	}
 	i, n := f.coalCurrent()

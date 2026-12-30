@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · The way home from Orr · #354
+
+[Three stops on the way home](proofs/expedition-orchard-home-h9Tf2Ixf/home.webp) show where to ride from the cage, which two boats to board and where to walk after arriving at Customs. These directions appear after the roof job. The trio returned with the orchard report intact. Verified in headless Chromium and with TestKilnChoir on both routes, TestQuayReturn and TestOrchardReturnSigns.
+
 ## December 30 · Local build 2fb9a7e03 · #346, #354, #355
 
 The signed Mac installation and ports 19728–19731 include the Silver vat guide, Pell’s gear choice, the kiln requirements and the mooring correction. The browser handoff took 8.48 seconds cold and 6.28 on reload. Verified twelve served files, TestPlayTrial20Mac, desktop arrival and reload, 29 targeted tests, data validation and balance simulation. The older full run still has seven recorded failures. All seven passed together in the focused rerun. The [receipt audit](proofs/expedition-return-20-qp8xnfvm/receipts.csv) attributes 65.6–78.4% of last campaign XP to observed standard hand-ins. No claim of human play duration.

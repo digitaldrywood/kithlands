@@ -287,6 +287,8 @@
  "report":["The pickers send jars of oil for Pell’s lamps.","Pell’s men carry water in the old cullet bins."],
  "tune":["West rings low. East rings high.","West rings high. East rings low."],
  "switch":["The pickers got the slate. They’ll have the roof on before it rains.","The cage crew got the slate. They can run the hoist in the rain now."],
+ "upstairs":"The cage takes you up to the Listening Ground at the Choir threshold.",
+ "wagon":"Going home? Ride to the Tip Yard for the Saltglass wagon. The Listening Ground stop is at the Choir threshold.",
  "homeLead":"The Soot cage is just northwest of me. Pick ‘Ride to the Tip Yard’ to go straight back.",
  "clock":"You have %d seconds to reach the opposite end.","expired":"The valve has sprung back. Start again at the first pipe.",
  "striker":{
