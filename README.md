@@ -194,6 +194,10 @@ If someone falls or drops below half health at the dry dock, speak to Aster and 
 
 After the Lightship, the return boat offers an optional level 20 fight. Rest at the riggers’ bunk before answering [Den’s distress call](docs/proofs/expedition-orven-gEggu0KL/orven.webp). Orven aims at the farthest party member. Interrupt or move out of the circle, then close to two metres to stop the follow-up. The boat home stays free.
 
+## Bring Ferra back to the trolley
+
+Take the west road at Burner’s Cradle and ask at the roots to help Ferra. Beat the hound before the ember goes cold. When you reach the slate trolley later, she can cut the brake thief’s sling. Step out of his sweep and [draw him into the gold ring](docs/proofs/expedition-orchard-v56gj02q/ferra.webp). The rescued crew can use the felt under his coat. The grille and the duel remain available.
+
 ## Choose your pay at the Mint
 
 When you return to Edda for [Back pay](docs/proofs/expedition-pay-kDJ97Z9i/wages.webp), take 26 gold or trade the wages for a weapon or coat fitted to your leader. Select a reward and confirm it. New equipment goes into your bags. You decide when to equip it. If you keep the gold, the [Orchard wagon](docs/proofs/expedition-wagon-1mXnQL7h/weapon.webp) gives you another chance to compare the smith’s commission before you ride.

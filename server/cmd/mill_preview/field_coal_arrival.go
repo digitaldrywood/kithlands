@@ -25,8 +25,8 @@ const (
 )
 
 type coalPickerRun struct {
-	Seconds                                                       int
-	Offer, Accept, Hunt, Back, Late, Leave, Claim, Thanks, Report string
+	Seconds                                                                   int
+	Lead, West, Offer, Accept, Hunt, Back, Late, Leave, Claim, Thanks, Report string
 }
 
 type coalArrival struct {
@@ -74,7 +74,7 @@ func (f *fieldSession) initCoalArrival(dir string) error {
 		return fmt.Errorf("missing orchard terms")
 	}
 	r := d.Picker
-	if r.Seconds <= 0 || strings.Count(r.Offer, "%d") != 1 || r.Accept == "" || r.Hunt == "" || r.Back == "" || r.Late == "" || r.Leave == "" || r.Claim == "" || r.Thanks == "" || r.Report == "" {
+	if r.Lead == "" || r.West == "" || r.Seconds <= 0 || strings.Count(r.Offer, "%d") != 1 || r.Accept == "" || r.Hunt == "" || r.Back == "" || r.Late == "" || r.Leave == "" || r.Claim == "" || r.Thanks == "" || r.Report == "" {
 		return fmt.Errorf("invalid picker rescue")
 	}
 	prev := ""
@@ -343,6 +343,10 @@ func (f *fieldSession) coalStep(i, n int) riverStep {
 			s = j.Alternate
 		}
 	case 2:
+		if n == 0 && f.foe(coalHound) != nil {
+			s.Line = d.Picker.Lead
+			s.Choices = []string{d.Picker.West, s.Choices[1]}
+		}
 		if n == 1 && f.Marks[coalPicker] > 0 {
 			r := d.Picker
 			s.Choices = []string{r.Leave}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Ferra’s catch · #354
+
+Saving the picker at Burner’s Cross opens a third choice at the last trolley. She cuts the thief’s sling so even a solo hero can [lead him into the catch](proofs/expedition-orchard-v56gj02q/ferra.webp). The first solo test failed when he stayed at range. TestFerra passed on both sides with the sling cut and the ring inside the retreat limit. TestSlateEdges, TestCoalPicker, TestCoalBrakeReading and TestOrchardHandoff passed. Inspected the initial choice, trolley pitch and trap during the sweep in Chromium. The earlier eight-metre version cleared both full routes. The final seven-and-a-quarter-metre placement still needs full journey verification.
+
 ## December 30 · The bell wire · #354
 
 Wet brine carries a [shock to the next watch](proofs/expedition-orchard-v56gj02q/wire.webp). Pin the spill, interrupt, clear the ring together or pay Netty to ground the wire. In [four full journeys](proofs/expedition-orchard-v56gj02q/lightship.csv) from the Mint with cash, the preset trio took 579 required damage, the configured trio 158, manual switches 162 and solo 554. All reached level 20. Solo reached 16% health and used five meals. TestBellWire, TestEchoChoices and TestPlumbShaleBurst passed. Reviewed the shock ring and threatened party members in Chromium. The separate Ferra solo check initially failed when a ranged thief held back from the trap.

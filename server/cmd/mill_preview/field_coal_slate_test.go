@@ -23,7 +23,11 @@ func pilotSlate(p *pilgrimage, dir string, q questDef, retry bool) {
 	}
 	if c.f.Marks[cartSignal] != 0 {
 		save("decision")
-		pilotSignal(c)
+		if p.continuous && os.Getenv("KITHLANDS_FERRA") == "1" {
+			pilotCatch(p, dir)
+		} else {
+			pilotSignal(c)
+		}
 	}
 	mintGuide(p, q.ID, cartStart, true)
 	c.visit(cartStart)

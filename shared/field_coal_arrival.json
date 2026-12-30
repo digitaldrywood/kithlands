@@ -67,16 +67,18 @@
  "first":["The first line holds around the pear roots. The growers lend you a meal for the next shift.","The first line holds around the kiln. The glassmakers send a sage compress for a medic with First Aid 75."],
  "gifts":["brook_skewer","sage_wrap"],
  "picker":{
+  "lead":"Ferra’s trapped above the west ditch. Ask at the roots to help her. East saves the kiln. Take the lower road and light your brake within 28 seconds.",
+  "west":"West · roots and Ferra",
   "seconds":50,
-  "offer":"A picker’s up a tree at the cinder comb, with the pit hound snapping at his boots. I can bank the coal for %d seconds. Kill the hound and get back for an extra trout skewer. Too late? You can still light the ditch.",
-  "accept":"Rescue the picker · +1 skewer",
+  "offer":"Ferra runs the slate trolley. A pit hound’s got her up a tree. I can bank the ember for %d seconds. Kill it and return in time for a skewer and her help at the trolley.",
+  "accept":"Rescue Ferra · +1 skewer",
   "hunt":"Kill the pit hound NW. Dodge its rush.",
   "back":"Return to the root brake.",
   "late":"The rescue window closed. Light the root brake.",
   "leave":"Finish without the bonus",
   "claim":"Collect both skewers",
-  "thanks":"The picker slips down the last few feet and lands in the lime. “Take my skewer as well. I couldn’t eat a thing.”",
-  "report":"The picker made it down. He says he’ll wait for a ladder next time."
+  "thanks":"Ferra drops into the lime. “Here. Have mine too. I’ll meet you at the slate trolley if I can get this stuff off my boots.”",
+  "report":"Ferra’s gone ahead to the slate trolley. She knows how to catch the brake thief alive."
  },
  "jobs":[
   {"quest":{"id":"coal_wind","level":14,"npc":"coal_jori","name":"The swallow’s tail","xp":176,"gold":17,"icon":"herb",
@@ -96,11 +98,11 @@
     {"site":"toll_pier_coal_leaf","task":"Check the cinder comb west of Burner’s Cross. Watch for the pit hound.","line":"Red clay, still wet, fills the first few dents. There are blue flecks in the last three. A hard claw would have cut the wire.","readOnly":true,"choices":["A hound tore it","Hot slag pressed through"],"correct":1,"retry":"The wire bent where it got hot."}],
    "alternate":{"site":"toll_pier_coal_grub","task":"Hunt the cinder clock east of the sieve or return to the sieve to follow tracks.","line":"A blue iron crust rings the old flue.","choices":["Watch the flue"]}},
   {"quest":{"id":"coal_brake","level":15,"npc":"coal_jori","name":"One live coal","xp":201,"gold":19,"icon":"bag",
-    "description":"Jori • One bed of clean lime will keep the fire from crossing. I can give you an ember to wake either brake. Clear your route first. The ember only lasts twenty-eight seconds, so pick a side before you take it.",
+    "description":"Jori • One bed of clean lime will keep the fire from crossing. I can give you an ember to wake either brake. Ferra went west to check the roots. If you hear a hound, ask after her. The ember only lasts twenty-eight seconds.",
     "readyLine":"That white strip will hold until morning. The kiln master and the growers both want a word with you. I’d let them cool down first.",
     "returnNote":"Report the burn line to Jori at the Tip Yard.","benefit":"Protect the western roots or the eastern kiln first. Cold embers are free to replace."},
    "steps":[
-    {"site":"toll_pier_coal_brazier","task":"Choose a side at Burner’s Cross south of the swallow.","line":"The western ditch guards the pear roots. The eastern ditch guards the kiln. Take a live ember when ready, then carry it along the lower road within 28 seconds.","choices":["West · save roots","East · save kiln"]},
+    {"site":"toll_pier_coal_brazier","task":"Choose a side at Burner’s Cross. Ferra went west.","line":"The western ditch guards the pear roots. The eastern ditch guards the kiln. Take a live ember when ready, then carry it along the lower road within 28 seconds.","choices":["West · save roots","East · save kiln"]},
     {"site":"toll_pier_coal_roots","task":"Lower road west to the root brake.","line":"A channel runs across the line of lime. The clay cup fits the iron socket.","choices":["Wake the root brake"]}],
    "alternate":{"site":"toll_pier_coal_kiln","task":"Lower road east to the kiln brake.","line":"The lime is damp. The iron socket is still warm.","choices":["Wake the kiln brake"]}}
  ]

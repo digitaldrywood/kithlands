@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -23,6 +24,10 @@ func coalGuide(p *pilgrimage, q questDef, site string, local bool) {
 
 func pilotCoal(p *pilgrimage, hunt bool, side, limit int) {
 	c := p.campaign
+	rescue := p.continuous && os.Getenv("KITHLANDS_FERRA") == "1"
+	if rescue {
+		side = 1
+	}
 	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
 	d := c.f.secondToll.coal
 	if !c.f.done(d.Jobs[0].Quest.ID) {
@@ -84,6 +89,33 @@ func pilotCoal(p *pilgrimage, hunt bool, side, limit int) {
 			}
 			if i == 2 && n == 0 {
 				choice = side - 1
+				if rescue {
+					c.visit(s.Site)
+					saveFerra(c, "fork")
+				}
+			}
+			if rescue && i == 2 && n == 1 {
+				pierChoice(c, s.Site, ":1:1")
+				c.turn("engage:" + coalHound)
+				for range 280 {
+					if c.f.Marks[coalPicker] != 1 || c.f.coalRemaining() == 0 || c.wipes != wipes {
+						break
+					}
+					if c.v.Combat {
+						c.fight()
+					} else {
+						c.turn("")
+					}
+				}
+				c.visit(s.Site)
+				if c.f.Marks[coalPicker] != 2 {
+					c.fail("missing picker")
+				}
+				replyPier(c, s.Site, ":1:0")
+				if c.f.Marks[coalPicker] != 2 || c.f.progress(q) != 2 {
+					c.fail("lost Ferra")
+				}
+				continue
 			}
 			if i == 0 && n == 0 && !p.continuous {
 				pierChoice(c, s.Site, ":0:1")

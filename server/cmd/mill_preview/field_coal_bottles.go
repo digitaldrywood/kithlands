@@ -69,21 +69,26 @@ func (f *fieldSession) bottleReceipt() (string, string) {
 	if crew == roof {
 		end = b.Crews[crew-1].End
 	}
+	if f.Marks[ferraCaught] == 1 {
+		end += " " + f.secondToll.coal.Choir.Trolley.Signal.Ferra.Report[roof-1]
+	}
 	var items []string
 	for i, v := range b.Crews {
-		if n := b.units(i, crew, roof); n > 0 {
+		if n := f.bottleUnits(i); n > 0 {
 			items = append(items, fmt.Sprintf("%s ×%d", f.material(v.Item).Name, n))
 		}
 	}
 	return end, strings.Join(items, " + ")
 }
 
-func (b *bottleRun) units(i, crew, roof int) int {
+func (f *fieldSession) bottleUnits(i int) int {
+	b := &f.secondToll.coal.Yard.Bottles
+	crew, roof := f.Marks[bottleCrew], f.Marks[choirRoof]
 	n := 0
 	if i+1 == crew {
 		n++
 	}
-	if i+1 == roof {
+	if i+1 == roof || f.Marks[ferraCaught] == 1 {
 		n++
 	}
 	return n * b.Crews[i].Units
@@ -116,7 +121,7 @@ func (f *fieldSession) packBottles() {
 	}
 	b := &f.secondToll.coal.Yard.Bottles
 	for i, v := range b.Crews {
-		f.give(v.Item, b.units(i, f.Marks[bottleCrew], f.Marks[choirRoof]))
+		f.give(v.Item, f.bottleUnits(i))
 	}
 	f.questItem(bottlePaid, 1)
 	f.Progress.Message = fmt.Sprintf(b.Ticket, items)

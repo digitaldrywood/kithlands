@@ -155,6 +155,14 @@
  "rise":"Return to the Listening Ground","sink":"Ride down to Pell","home":"Ride to the Tip Yard","ride":"The cage runs on a chain. Pull the red loop to return here from the floor below.","leave":"Step back","need":"Reach level 18 and clear Beryl’s threshold. Ask her for a lamp test.",
  "trolley":{
   "signal":{
+   "ferra":{
+    "offset":7.25,"radius":2.5,"name":"Ferra’s catch",
+    "pitch":"Ring the grille and return in %d s. Ferra • Or I cut his sling. Draw him into my trap for his roofing felt.",
+    "choice":["Trap west · +1 silver ore","Trap east · +2 suppers"],
+    "task":["Dodge west. Lead him into Ferra’s catch.","Dodge east. Lead him into Ferra’s catch."],
+    "clear":"Ferra drops the latch. “Look at the roll of felt under his coat!” Back to the test trolley.",
+    "report":["Ferra patched the cage roof with the thief’s felt. Dessa added a silver ore to your parcel.","Ferra stretched the thief’s felt over the bunks. Yor added two suppers to your parcel."]
+   },
    "seconds":14,"choice":"Clear the track at the test trolley.",
    "risk":"A thief is stripping the brakes. Ring the key on the empty siding to draw him away. Get back in %d s.",
    "recovered":"You’ve fitted the wide shoe he took.","direct":"Your brake is already reinforced.","fitted":"Fight him instead to recover a wide brake shoe.",

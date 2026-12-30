@@ -1718,12 +1718,32 @@ static func _rescue_mark() -> ArrayMesh:
 	return wood.finish()
 
 
+static func _siding_catch() -> ArrayMesh:
+	var rail := preload("res://wild_carving.gd").new("siding_catch")
+	for i in 48:
+		var a := i * TAU / 48.
+		var b := (i + 1) * TAU / 48.
+		var start := Vector3(cos(a), 0., sin(a)) * 2.46
+		var end := Vector3(cos(b), 0., sin(b)) * 2.46
+		rail.beam(start + Vector3.UP * .1, end + Vector3.UP * .1, .08, "ffd053" if i % 3 else "fff2b0")
+	for side in [-1., 1.]:
+		var peg := Vector3(side * 2.46, 0., 0.)
+		rail.beam(peg, peg + Vector3.UP * .82, .095, "472f27")
+		rail.beam(peg + Vector3.UP * .55, peg + Vector3.UP * .76, .11, "ffd053")
+		for end in [-1., 1.]:
+			var tip := Vector3(side * .74, .12, end * .74)
+			rail.beam(tip, tip + Vector3(side * .54, 0., 0.), .095, "fff2b0")
+			rail.beam(tip, tip + Vector3(0., 0., end * .54), .095, "fff2b0")
+	return rail.finish()
+
+
 func _show_crossing_boards() -> void:
 	var beacon: Dictionary = hud.tracked.get("beacon", {})
 	var quiet: bool = beacon.get("id", "") == "shoal_quiet_boards"
 	var petals: bool = beacon.get("id", "") == "rowan_bee"
 	var rescue := QuestHosts.rescue_mark(beacon.get("id", ""))
-	if not quiet and not petals and not rescue and beacon.get("id") != "noon_boards":
+	var siding: bool = beacon.get("id") == "toll_pier_choir_catch"
+	if not quiet and not petals and not rescue and not siding and beacon.get("id") != "noon_boards":
 		if crossing_boards:
 			crossing_boards.hide()
 		return
@@ -1732,10 +1752,13 @@ func _show_crossing_boards() -> void:
 		crossing_boards.material_override = region.materials.Craft
 		crossing_boards.visibility_range_end = 38.
 		add_child(crossing_boards)
-	if petals or rescue:
+	if petals or rescue or siding:
 		if crossing_boards.name != beacon.id:
 			crossing_boards.name = beacon.id
-			crossing_boards.mesh = _rescue_mark() if rescue else _bee_petals()
+			if siding:
+				crossing_boards.mesh = _siding_catch()
+			else:
+				crossing_boards.mesh = _rescue_mark() if rescue else _bee_petals()
 			crossing_boards.rotation.y = 0.
 			crossing_boards.scale = Vector3.ONE
 	elif crossing_boards.name != beacon.id:

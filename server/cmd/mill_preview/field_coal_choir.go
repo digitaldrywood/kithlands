@@ -260,7 +260,10 @@ func (f *fieldSession) choirDirection(q *journalEntry, pos point) bool {
 			}
 		}
 		if q.ID == "coal_roof" {
-			if cart := f.slateView(); cart != nil && (cart.Phase == cartRolling || cart.Phase == cartMissed) {
+			if f.ferraChase() {
+				a := f.secondToll.coal.Choir.Trolley.Signal.Ferra
+				q.Beacon = &fieldSite{ID: choirPrefix + "catch", Name: a.Name, Kind: "search", Prop: "quest", point: f.ferraCatch()}
+			} else if cart := f.slateView(); cart != nil && (cart.Phase == cartRolling || cart.Phase == cartMissed) {
 				d := &f.secondToll.coal.Choir.Trolley
 				x, name := cart.Stop, d.Mark
 				if cart.Phase == cartMissed {

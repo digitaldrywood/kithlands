@@ -114,6 +114,9 @@ func _rescue() -> void:
 	assert(Hosts.rescue_mark(site.id + "_guide") and not Hosts.rescue_mark(site.id))
 	var mesh := preload("res://expedition.gd")._rescue_mark()
 	assert(mesh.get_surface_count() == 1 and mesh.get_aabb().size.x >= 2.4)
+	var catch_area := preload("res://expedition.gd")._siding_catch().get_aabb()
+	assert(catch_area.size.x >= 4.9 and catch_area.size.z >= 4.9)
+	assert(catch_area.size.x < 5.2 and catch_area.size.z < 5.2)
 
 
 func _run() -> void:

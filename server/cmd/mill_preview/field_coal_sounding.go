@@ -605,6 +605,9 @@ func (f *fieldSession) prepareSow() {
 }
 
 func (f *fieldSession) sowSpec(id string, s *foeSpec) {
+	if id == cartThief && f.ferraChase() {
+		s.Reach, s.Projectile = 0, ""
+	}
 	if id == cisternBoss {
 		s.Phases = f.secondToll.coal.Choir.cistern.Phases
 	}
