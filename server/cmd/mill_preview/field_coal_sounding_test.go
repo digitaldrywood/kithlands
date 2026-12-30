@@ -70,7 +70,11 @@ func pilotLeaf(p *pilgrimage, dir string, boss bool, leaf int) {
 			if i == 3 && n == 0 && (boss || !p.continuous) {
 				k = 1
 			}
-			pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, k))
+			if i == 2 && n == 3 && p.wantAwning() {
+				pilotAwning(p, q, s.Site)
+			} else {
+				pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, k))
+			}
 			if i == 2 && n == 0 && c.v.EmberCloth != nil {
 				saveFerra(c, "loom-vent")
 			}

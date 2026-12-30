@@ -256,6 +256,7 @@ func (f *fieldSession) checkGrate() {
 			f.dirty = true
 			f.Progress.Message = f.secondToll.coal.Choir.Grate.Return
 			if wave&bridgeBoth != 0 {
+				delete(f.Marks, awningBridge)
 				f.Progress.Message = f.secondToll.coal.Choir.Bridge.Failed
 			}
 			return

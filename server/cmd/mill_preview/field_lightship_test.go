@@ -187,6 +187,8 @@ func pilotLightshipEnd(p *pilgrimage, dir string, side int, challenge func()) {
 				if c.f.Marks[craneOutcome] != min(k+1, 3) {
 					c.fail("did not start the requested rescue")
 				}
+			case i == 12 && n < 2 && os.Getenv("KITHLANDS_ROLY") != "":
+				pilotRolyRig(p, dir, q, n, s)
 			case i == 12 && n == 0 && c.f.lightSpliceReady():
 				before, skill := c.f.count(d.Lightship.Fiber), c.f.tradeXP(d.Lightship.Trade)
 				pierChoice(c, s.Site, ":splice")
@@ -268,6 +270,9 @@ func pilotLightshipEnd(p *pilgrimage, dir string, side int, challenge func()) {
 		}
 		mintGuide(p, q.ID, q.NPC, true)
 		c.visit(q.NPC)
+		if i == 15 && os.Getenv("KITHLANDS_ROLY") != "" {
+			saveRoly(c, "aster")
+		}
 		if i == 16 {
 			p.turnInFitting(q, 0)
 			c.equipFitting(q)

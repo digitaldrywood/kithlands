@@ -25,7 +25,9 @@ func pilotChainThieves(p *pilgrimage, action string, save func(string)) {
 	}
 	replyPier(p.campaign, at, ":bridge:"+action)
 	want := bridgeBoth
-	if action != "fight" {
+	if action == "awning" && f.Marks[coalWater] == 1 {
+		want = bridgeShot
+	} else if action != "fight" {
 		want = bridgeHook
 	} else if f.Marks[grateResult] == grateWon {
 		want = bridgeHook | bridgeSplit

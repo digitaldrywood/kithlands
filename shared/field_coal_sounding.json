@@ -1,5 +1,48 @@
 {
  "slot":"main_hand",
+ "awning":{
+  "water":["Irrigate · Yor’s pear mat","Reopen kiln · Dessa’s tiles"],
+  "lines":[
+   {
+    "offer":"Yor • First water saved our pear trees. Lend me the spare dark pane. I can cut rods above the hot arch and weave a second roof.",
+    "pledge":"Rivet and lend Yor a pane",
+    "lead":"Yor waits at the gate iron with a coil of green rods.",
+    "plan":"Brace the gate now, or fetch green rods from the windfall cart. Mind the hound. Yor can tie off a thief at the bridge or cover the roof that gets no slate.",
+    "start":"Help Yor weave a roof",
+    "gather":{"site":"toll_pier_sow_apple","task":"West to the windfall cart. Watch for the hound.","line":"Yor • Bend a twig round your wrist. The silver ones snap. The red ones spring back.","choices":["Cut the silver rods","Cut the red rods"],"correct":1,"retry":"Choose wood that bends without snapping."},
+    "finish":"Weave and brace the gate",
+    "build":"Yor • Feed them through the gate iron while they bend. I’ll knot the ends and carry the mat down.",
+    "thanks":"Yor rolls the pear mat round his shoulders. ‘Find me at the first pipe.’",
+    "call":"Bind Hess · face Sive",
+    "cost":"Yor can cut the mat into ties for Hess. That costs the spare roof. Fight Sive alone.",
+    "spent":"Yor • Hess is still picking twigs out of his boots. That was the last of the mat.",
+    "kept":"Yor will stretch his pear mat over the other roof.",
+    "end":["Yor lashed pear rods above the cage. The chain runs dry under a roof of red twigs.","Yor tucked his mat under the dormitory eaves. The pickers sleep through the rain."]
+   },
+   {
+    "offer":"Dessa • First water kept our batch alive. Lend me a dark pane and I’ll cut the offcuts into tiles for a second roof.",
+    "pledge":"Rivet and lend Dessa a pane",
+    "lead":"Dessa needs the width of the gate iron for her tiles.",
+    "plan":"Brace the gate now, or fit two glass tiles across it. Dessa can turn a slinger back at the bridge or cover the roof that gets no slate.",
+    "start":"Help Dessa fit a roof",
+    "gather":{"site":"toll_pier_sow_grate","task":"Choose a tile at the grate east of the arch.","line":"Dessa • Take one tile. The rack at the gauge has widths three to five. Lap the edges by one rib to keep the rain out.","choices":["Take three ribs","Take four ribs"],"retry":"Take one tile from the rack."},
+    "finish":"Glaze and brace the gate",
+    "build":"Dessa • Slide the top edge under the lap. No daylight. That’ll hold a whole winter.",
+    "thanks":"Dessa packs the tiles in straw. ‘I’ll meet you by the first pipe.’",
+    "call":"Wall off Sive · stun Hess",
+    "cost":"Dessa can smash the tiles to bar Sive and stun Hess. That costs the spare roof.",
+    "spent":"Dessa • Sive took one look at the splinters and fled. No tile survived.",
+    "kept":"Dessa will lay her glass tiles on the other roof.",
+    "end":["Dessa glazed the cage roof. The chain crew can see the signal ropes through blue glass.","Dessa glazed the dormitory roof. The pickers wake to blue light instead of rain."]
+   }
+  ],
+  "join":{"site":"toll_pier_sow_gauge","task":"Fit a second tile at the gauge south of the grate.","line":"Span %d ribs. Your first tile covers %d. Overlap one rib. Which width covers the rest?","choices":["Three ribs","Four ribs","Five ribs"],"retry":"Count the shared rib only once."},
+  "seconds":13,
+  "width":"The span is %d ribs.",
+  "carry":"East to gate iron · weave within %d s.",
+  "retry":"The rods dried stiff. Recut or brace the gate alone.",
+  "leave":"Leave the spare roof"
+ },
  "whistle":{
   "reserve":{
    "offer":"A brass tag reads “Wire crew • three cuts.” Three nicks cross the thin wire, one the thick. Ring the crew for a shorter walk and silver instead of the pickers’ chowder. Or decide later.",

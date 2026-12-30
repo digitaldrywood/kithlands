@@ -58,6 +58,9 @@ func (g *shoalGlass) step(f *fieldSession, s riverStep, n int) riverStep {
 }
 
 func (f *fieldSession) shoalAnswer(i, n, k int, s riverStep) string {
+	if i == 12 && n == 1 && f.reelingPawl() {
+		return fmt.Sprintf("pawl:%d:%d", f.Marks[rolyMark], k)
+	}
 	if i == 5 && n == 0 && k == 1 && f.bellStop() != nil {
 		return fmt.Sprintf("earth:%d", f.Marks[falseBell])
 	}

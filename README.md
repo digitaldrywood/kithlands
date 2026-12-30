@@ -196,6 +196,10 @@ After the Lightship at level 20 in the trial, take on Commander Weylock. Rig the
 
 Once the Mint pays you, [compare both roads](docs/proofs/expedition-notice-d3WZ3igD/notice.webp) at either end of the cage. See what you can afford, which supplies you’ve already promised and what each crossing asks of your party. You can back out without moving or buying anything.
 
+If you carry Roly out of the sick bay, look inside his boots at the wreck. At the rope bench, [ask him to guide the lift](docs/proofs/expedition-allies-WnhHKmYY/roly.webp). The line tells you how deep to fish. If the hook slips, you can still recover the guarded blocks. Ask Aster what became of Roly when you get back.
+
+In the Orchard, your first water decides [who can help at the gate](docs/proofs/expedition-allies-WnhHKmYY/roof.webp). Lend a smoked pane and help Yor weave wet pear rods or fit Dessa’s glass tiles. Spend their work at the bridge to take one attacker out of the fight, or save it for the building that gets no slate.
+
 The Tidemarks ferries are free. You have enough sailcloth for [one commission](docs/proofs/expedition-fittings-sA4h875c/fittings.webp). Before boarding, [preview a companion’s stormcoat](docs/proofs/expedition-road-party-5PppHBIf/party.webp) for 90 gold at Tamsin’s ferry. If you save the bolt, spend 125 gold on a harness at the Cod’s End crossing or keep the cloth for a 155 gold mantle at the Lightship. Check who will wear it and what they’ll gain before you pay.
 
 At the crane, if you lift Delva alone, dodge Garr’s first swing. Hold the others back or interrupt him up close before he hooks the farthest attacker.

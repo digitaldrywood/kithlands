@@ -1,0 +1,5 @@
+choice,road,order,journey_sim_s,downs,auto_handbacks,rests,food,water,aid,potions_looted,route_fights,route_combat_sim_s,route_min_hp_pct,route_min_healer_mana,route_hit_damage,route_healer_mend_hp,route_healed_fights,optional_fights,optional_combat_sim_s,optional_min_hp_pct,optional_min_healer_mana,optional_hit_damage,optional_healer_mend_hp,optional_healed_fights
+lift,islands,auto-relaxed,1395.8,0,0,0,0,1,0,0,17,157.6,65,40.0,328,179,4,4,71.9,64,40.0,153,155,4
+pear-call,orchard,auto-relaxed,1683.3,0,0,1,0,1,0,0,16,139.1,44,37.9,293,193,4,7,100.5,43,20.7,444,306,4
+miss,islands,auto-relaxed,1445.6,0,0,0,0,1,0,0,18,180.6,66,40.0,390,226,5,4,72.0,64,40.0,153,158,4
+glass-keep,orchard,auto-relaxed,1701.8,0,0,1,0,1,0,0,16,137.4,44,37.0,290,193,4,7,109.8,36,18.1,473,329,5

@@ -572,17 +572,38 @@
  },
  "health":["Den moves her cookfire to the sick bay. The roof keeps the pots hot.","Den shares the rain well with the fish sheds. Everyone drinks fresh water."],
  "litter":{
-  "prize":"potion","offer":"Fetch the litter · +1 potion",
+  "prize":"potion","offer":"Fetch litter · Potion + rigger",
   "reserve":"Reserve two beds",
   "wait":"Roly can wait here with Den. Reserve the beds for Beck’s crew now, or keep looking for the litter.",
   "secured":"Take the litter",
   "line":"A canvas litter hangs from the rafters. A bottle of medicine is tucked into the sling.",
   "back":"Bring the litter to Den for Roly.",
   "aboard":"Roly’s asleep in the sling. I’ve kept both beds free for Beck’s crew.",
-  "landed":"Roly made it across. First thing he asked for was his boots.",
+  "landed":"Roly’s leg is set. His boots are under the stern. He swears they’ll get us past Haul’s thieves at the drydock.",
+  "pawl":{
+   "boots":"Turn out Roly’s boots",
+   "found":"A brass catch drops from the heel. Roly’s cut a tally beside it. Bring both to the cradle bench.",
+   "news":"Roly • Haul swore I sold that pulley. I sank it when he came for it. Meet me at Aster’s rope bench.",
+   "lead":"Roly can fish up the old pulley at the rope bench. Check the tide first.",
+   "plan":"Roly taps his splint. “You do the hauling. I’ll tell you where to fish up my pulley. One slip and we’ll need the thieves’ blocks.”",
+   "offer":"Fish up Roly’s pulley",
+   "sounding":[
+    {"site":"toll_pier_shoal_mark","task":"Read the Fathom marks north of the rope bench.","line":"The heel tally shows six fathoms at high tide. The water has fallen two. How far down is the pulley?","choices":["Lower four fathoms","Lower eight fathoms"],"correct":0},
+    {"site":"toll_pier_shoal_mark","task":"Read the Fathom marks north of the rope bench.","line":"The heel tally shows four fathoms at low tide. The water has risen two. How far down is the pulley?","choices":["Lower two fathoms","Lower six fathoms"],"correct":1}
+   ],
+   "lift":[
+    {"site":"toll_pier_shoal_nets","task":"Take the slack line south to Roly at the rope bench.","line":"Roly • Four fathoms. Each turn lifts two. Seat the brass catch when the pulley breaks water.","choices":["Catch after one turn","Catch after two turns"],"correct":1},
+    {"site":"toll_pier_shoal_nets","task":"Take the slack line south to Roly at the rope bench.","line":"Roly • Six fathoms. Each turn lifts two. Seat the brass catch when the pulley breaks water.","choices":["Catch after three turns","Catch after six turns"],"correct":0}
+   ],
+   "lost":"The hook slips off. Recover the guarded blocks west of the crane.",
+   "retrieved":"The pulley locks. Haul’s knife marks run deep across Roly’s stamp.",
+   "record":"Aster • I know that knife. Haul tried to cut Roly’s name off the wheel. I owe the lad an apology.",
+   "dive":"Roly’s marked the spot for the morning divers. I’ll take him out myself.",
+   "ending":"Roly’s back on the books. He took his first watch sitting down."
+  },
   "routes":[
-   {"site":"toll_pier_shoal_well","guard":"shoal_sour","warning":"Fight the ooze. Dodge or interrupt any shock to the rear.","threat":"The bell wire runs to the east well. Dodge or interrupt its shock. Close to 2 m before the ooze bursts to keep the wire dry.","defend":"Attack the Sourwater ooze","risk":"Beck needs both beds. Roly can wait here with his broken leg, or ride to the surgeon in a litter. The spare’s by the east well, past the ooze.","task":"Kill the ooze by the east well. Sidestep its burst. Return to the sick bay to cancel."},
-   {"site":"toll_pier_shoal_ward","guard":"shoal_hound","warning":"Take the ferry walk. Lure the hound away from the slug.","threat":"Follow the pier past the ferry, then turn west for the loft. Wait for the hound to leave the cask before you attack or the slug may join in.","defend":"Attack the loft hound","risk":"Beck needs both beds. Roly can wait here with his broken leg, or ride to the surgeon in a litter. The spare’s in the west loft, past the hound.","task":"Fight the loft hound from the bell side to avoid the slug. Return to the sick bay to cancel."}
+   {"site":"toll_pier_shoal_well","guard":"shoal_sour","warning":"Fight the ooze. Dodge or interrupt any shock to the rear.","threat":"The bell wire runs to the east well. Dodge or interrupt its shock. Close to 2 m before the ooze bursts to keep the wire dry.","defend":"Attack the Sourwater ooze","risk":"Beck needs both beds. Roly can wait here with his broken leg, or ride to the surgeon and help rig Aster’s ship. The spare’s by the east well, past the ooze.","task":"Kill the ooze by the east well. Sidestep its burst. Return to the sick bay to cancel."},
+   {"site":"toll_pier_shoal_ward","guard":"shoal_hound","warning":"Take the ferry walk. Lure the hound away from the slug.","threat":"Follow the pier past the ferry, then turn west for the loft. Wait for the hound to leave the cask before you attack or the slug may join in.","defend":"Attack the loft hound","risk":"Beck needs both beds. Roly can wait here with his broken leg, or ride to the surgeon and help rig Aster’s ship. The spare’s in the west loft, past the hound.","task":"Fight the loft hound from the bell side to avoid the slug. Return to the sick bay to cancel."}
   ]
  },
  "echo":{

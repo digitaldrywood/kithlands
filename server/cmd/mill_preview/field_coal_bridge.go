@@ -19,8 +19,8 @@ const (
 var bridgeCrew = [...]string{"choir_claw", "choir_shard"}
 
 type bridgeDefense struct {
-	Bind                                                                                          float64
-	Warning, Approach, Ready, Fight, Split, Hose, Fill, Dry, Failed, Second, Cleared, Hold, Chain string
+	Bind                                                                                                   float64
+	Warning, Approach, Ready, Fight, Split, Hose, Fill, Dry, Failed, Second, Cleared, Hold, Chain, Slinger string
 }
 
 func bridgeBit(id string) int {
@@ -34,7 +34,7 @@ func bridgeBit(id string) int {
 }
 
 func (d *bridgeDefense) check(f *fieldSession) error {
-	if d.Bind <= 0 || d.Bind > 5 || slices.Contains([]string{d.Warning, d.Approach, d.Ready, d.Fight, d.Split, d.Hose, d.Fill, d.Dry, d.Failed, d.Second, d.Cleared, d.Hold, d.Chain}, "") {
+	if d.Bind <= 0 || d.Bind > 5 || slices.Contains([]string{d.Warning, d.Approach, d.Ready, d.Fight, d.Split, d.Hose, d.Fill, d.Dry, d.Failed, d.Second, d.Cleared, d.Hold, d.Chain, d.Slinger}, "") {
 		return fmt.Errorf("missing bridge defense instructions")
 	}
 	j := f.secondToll.coal.Choir.Jobs[2]
@@ -65,6 +65,10 @@ func (f *fieldSession) bridgeThreat() bool {
 func (f *fieldSession) bridgeCard(c *councilCard, add func(string, string)) {
 	d := &f.secondToll.coal.Choir.Bridge
 	c.Clue = d.Approach
+	if b := f.builtAwning(); b != nil && f.Marks[awningBridge] == 0 {
+		c.Clue = b.Cost
+		add("bridge:awning", b.Call)
+	}
 	if f.Marks[grateResult] == grateWon {
 		add("bridge:fight", d.Split)
 	} else {
@@ -86,6 +90,15 @@ func (f *fieldSession) bridgeReply(site, verb string) {
 	d := &f.secondToll.coal.Choir
 	wave := bridgeBoth
 	switch verb {
+	case "bridge:awning":
+		if f.builtAwning() == nil || f.Marks[awningBridge] != 0 {
+			return
+		}
+		f.questItem(awningBridge, 1)
+		wave = bridgeShot
+		if f.Marks[coalWater] == 2 {
+			wave = bridgeHook
+		}
 	case "bridge:fight":
 		if f.Marks[grateResult] == grateWon {
 			wave = bridgeHook | bridgeSplit
@@ -113,6 +126,11 @@ func (f *fieldSession) bridgeReply(site, verb string) {
 	for _, id := range bridgeCrew {
 		if wave&bridgeBit(id) != 0 {
 			f.callBridgeGuard(id)
+			if f.Marks[awningBridge] == 1 && id == bridgeCrew[0] {
+				if e := f.foe(id); e != nil {
+					e.Stun = d.Bridge.Bind
+				}
+			}
 		}
 	}
 	f.Progress.Message = d.Bridge.instruction(wave)
@@ -120,6 +138,9 @@ func (f *fieldSession) bridgeReply(site, verb string) {
 }
 
 func (d *bridgeDefense) instruction(wave int) string {
+	if wave == bridgeShot {
+		return d.Slinger
+	}
 	if wave&bridgeShot == 0 {
 		return d.Chain
 	}

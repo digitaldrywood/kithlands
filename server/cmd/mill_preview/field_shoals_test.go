@@ -325,6 +325,16 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 					}
 				}
 				c.t.Logf("Signal walk %.1fs paid=%t", c.f.Elapsed-start, hired)
+			case i == 5 && n == 2 && os.Getenv("KITHLANDS_ROLY") != "":
+				pilotRolyLitter(c, s)
+			case i == 6 && n == 0 && os.Getenv("KITHLANDS_ROLY") != "":
+				c.visit(s.Site)
+				saveRoly(c, "boots")
+				replyPier(c, s.Site, ":roly")
+				if c.f.Marks[rolyMark] != rolyBoots {
+					c.fail("lost Roly’s boots")
+				}
+				replyPier(c, s.Site, ":"+c.f.shoalAnswer(i, n, s.Correct, s))
 			case i == 5 && n == 1:
 				tone := int(c.f.Seed & 1)
 				if !p.continuous {

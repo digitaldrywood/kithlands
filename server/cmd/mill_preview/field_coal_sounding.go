@@ -47,6 +47,7 @@ type coalSounding struct {
 	Relay                                                                     coilRelay
 	Leaf                                                                      singingLeaf
 	Whistle                                                                   coilWhistle
+	Awning                                                                    spareAwning
 	Pressure                                                                  pressureDef
 	Sling                                                                     storyStrike
 	SlingBelow                                                                int
@@ -92,6 +93,9 @@ func (f *fieldSession) checkSounding() error {
 	d := &f.secondToll.coal.Sounding
 	if len(d.Jobs) == 0 {
 		return nil
+	}
+	if err := d.Awning.check(f); err != nil {
+		return err
 	}
 	if err := f.checkFrameCrew(); err != nil {
 		return err
@@ -218,6 +222,9 @@ func (f *fieldSession) sowStep(j *coalJob, n int) riverStep {
 			return d.Whistle.Settings[k-1]
 		}
 	case draftQuest:
+		if n == 3 {
+			return f.awningStep(s)
+		}
 		if n == 1 {
 			return f.pressureStep(s)
 		}
@@ -266,6 +273,11 @@ func (f *fieldSession) sowBook(book []questDef) []questDef {
 			break
 		}
 		n := f.progress(q)
+		if q.ID == draftQuest && f.Marks[awningWork] == awningPledged {
+			if b := f.awningLine(); b != nil {
+				q.Description += " " + b.Lead
+			}
+		}
 		if q.ID == sowFinish && n == 0 {
 			q.Description += " " + f.leafGate()
 		}
@@ -307,6 +319,11 @@ func (f *fieldSession) sowBook(book []questDef) []questDef {
 				q.ReadyLine += " " + q.Coda
 				if f.Marks[coilReserve] == 1 {
 					q.ReadyLine += " " + d.Whistle.Reserve.Reply
+				}
+			}
+			if q.ID == draftQuest && f.Marks[awningWork] == awningBuilt {
+				if b := f.awningLine(); b != nil {
+					q.ReadyLine += " " + b.Thanks
 				}
 			}
 			if q.ID == sowFinish {
@@ -401,6 +418,9 @@ func (f *fieldSession) emberSowCard(site string, c *councilCard, add func(string
 		return nil
 	}
 	s := f.sowStep(j, n)
+	if j.Quest.ID == draftQuest && n == 3 && f.awningCard(j, site, c, add) {
+		return c
+	}
 	if j.Quest.ID == sowFinish && site == j.Steps[0].Site && (n == 1 || n == 2) {
 		s = f.sowStep(j, 0)
 	} else if site != s.Site {
@@ -466,6 +486,13 @@ func (f *fieldSession) emberSowReply(site, verb string) {
 		return
 	}
 	q := j.Quest
+	if q.ID == draftQuest && n == 3 && f.awningLine() != nil && f.Marks[awningWork] >= awningPledged && f.Marks[awningWork] <= awningReturn {
+		f.awningReply(j, site, verb)
+		return
+	}
+	if strings.HasPrefix(verb, "awning:") {
+		return
+	}
 	s := f.sowStep(j, n)
 	if q.ID == coilQuest && n == 2 {
 		if _, ok := f.coilRelayStop(); ok {

@@ -29,6 +29,7 @@ const (
 type litterRoute struct{ Site, Guard, Risk, Task, Warning, Threat, Defend string }
 
 type shoalLitterRun struct {
+	Pawl                                                             rolyPawl
 	Prize, Offer, Reserve, Wait, Secured, Line, Back, Aboard, Landed string
 	Routes                                                           [2]litterRoute
 }
@@ -258,6 +259,9 @@ func (f *fieldSession) checkShoals() error {
 		return err
 	}
 	r := d.Litter
+	if err := r.Pawl.check(f); err != nil {
+		return err
+	}
 	if f.material(r.Prize).ID == "" || slices.Contains([]string{r.Offer, r.Reserve, r.Wait, r.Secured, r.Line, r.Back, r.Aboard, r.Landed}, "") {
 		return fmt.Errorf("missing litter terms")
 	}
@@ -787,7 +791,7 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 			}
 		}
 	}
-	return s
+	return f.rolyStep(i, n, s)
 }
 
 func (f *fieldSession) shoalIndex(id string) int {
@@ -1000,6 +1004,7 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 				q.Objective = lane.Warning
 			}
 		}
+		f.rolyStory(&q)
 		if q.ID == d.Passage.Quest.After && !f.done(q.ID) && f.dockPassageAvailable() {
 			q.ReadyLine += " " + d.Passage.Lead
 		}
@@ -1224,6 +1229,9 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		c.Pilots = i == 8 && n == 2 && f.Marks[shoalInquiryStage] == 2
 		if s.Retry != "" && f.Marks["retry:"+site.ID] > 0 {
 			c.Question = s.Retry
+		}
+		if offer := f.rolyOffer(i, n); offer != "" {
+			add("roly", offer)
 		}
 		if i == 12 && n == 0 && f.lightSpliceReady() {
 			add("splice", d.Lightship.Rig)
@@ -1499,6 +1507,10 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		f.reefReply(i, site, verb)
 		return
 	}
+	if verb == "roly" {
+		f.takePawl(i, n, s, q)
+		return
+	}
 	if i == 12 && n == 0 && verb == "splice" {
 		l := d.Lightship
 		if f.lightSpliceReady() && f.take(l.Fiber, 1) {
@@ -1678,6 +1690,10 @@ func (f *fieldSession) shoalReply(site, verb string) {
 	case i == 11 && n == 2 && f.Marks[provingReceipt] > 0 && f.belayMark(unloadStage) == 0:
 		f.startCrane(k)
 		return
+	case i == 12 && n == 1 && f.reelingPawl():
+		if !f.haulPawl(q, k == s.Correct) {
+			return
+		}
 	case i == 12 && n == 2:
 		if !f.lightTurn(k) {
 			return

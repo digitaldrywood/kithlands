@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -53,9 +54,18 @@ func pilotSpill(p *pilgrimage, tool, water int) {
 					c.fail("unsafe burn accepted")
 				}
 			case q.ID == "coal_water" && n == 0:
+				if p.wantAwning() {
+					water = 1
+					if strings.HasPrefix(os.Getenv("KITHLANDS_AWNING"), "glass") {
+						water = 2
+					}
+				}
 				choice = water - 1
 			}
 			c.visit(s.Site)
+			if q.ID == "coal_water" && n == 0 && p.wantAwning() {
+				p.saveMintGuide("water")
+			}
 			if q.ID == "coal_prime" && n == 1 && len(c.f.rules.Levels) >= 20 {
 				if path := os.Getenv("KITHLANDS_PUMP_SAVE"); path != "" {
 					if err := c.f.save(filepath.Join(path, fmt.Sprintf("pump%d.json", c.f.Progress.Size))); err != nil {

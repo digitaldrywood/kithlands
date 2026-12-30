@@ -17,6 +17,7 @@ const (
 )
 
 type slateShelter struct {
+	WatchLead, WatchCrew, WatchFinish                                        string
 	Quest                                                                    questDef
 	At                                                                       int
 	Joins                                                                    string
@@ -31,7 +32,7 @@ func (f *fieldSession) checkShelter() error {
 	}
 	d := &f.secondToll.coal.Choir.Shelter
 	q := &d.Quest
-	if d.Joins == "" || d.At < 1 || d.At > 99 || d.Prep < 1 || q.ID != shelterQuest || q.NPC != "choir_pell" || q.Level != 20 || q.After != "coal_roof" || q.Gold != 0 || q.XP != 0 || slices.Contains([]string{q.Name, q.Description, q.Objective, q.ReadyLine, q.ReturnNote, q.Benefit, d.Lead, d.Terms, d.Runner, d.Stop, d.Warning, d.Clear, d.Reset, d.Loss, d.Task}, "") {
+	if d.Joins == "" || d.At < 1 || d.At > 99 || d.Prep < 1 || q.ID != shelterQuest || q.NPC != "choir_pell" || q.Level != 20 || q.After != "coal_roof" || q.Gold != 0 || q.XP != 0 || slices.Contains([]string{q.Name, q.Description, q.Objective, q.ReadyLine, q.ReturnNote, q.Benefit, d.Lead, d.WatchLead, d.WatchCrew, d.WatchFinish, d.Terms, d.Runner, d.Stop, d.Warning, d.Clear, d.Reset, d.Loss, d.Task}, "") {
 		return fmt.Errorf("missing canvas rescue")
 	}
 	for side := range 2 {
@@ -54,6 +55,15 @@ func (f *fieldSession) checkShelter() error {
 	return f.registerSaltFitting(*q, d.Slot, "head")
 }
 
+func (f *fieldSession) shelterStory() (string, string, string) {
+	d := &f.secondToll.coal.Choir.Shelter
+	if f.Marks[awningBridge] == 0 && f.awningEnd() != "" {
+		return d.WatchLead, d.WatchCrew, d.WatchFinish
+	}
+	side := f.shoalIndex(choirRoof)
+	return d.Lead, d.Crew[side], d.Finish[side]
+}
+
 func (f *fieldSession) shelterBook(book []questDef) []questDef {
 	d := &f.secondToll.coal.Choir.Shelter
 	q := d.Quest
@@ -61,11 +71,11 @@ func (f *fieldSession) shelterBook(book []questDef) []questDef {
 		return book
 	}
 	q.To = d.Site
-	side := f.shoalIndex(choirRoof)
-	q.Description += " " + d.Crew[side]
+	_, crew, finish := f.shelterStory()
+	q.Description += " " + crew
 	if f.progress(q) > 0 {
 		q.To, q.Objective = q.NPC, q.ReturnNote
-		q.Coda = d.Finish[side]
+		q.Coda = finish
 		q.ReadyLine += " " + q.Coda
 	} else if f.Marks[shelterWatch] != 0 {
 		q.Objective = d.Task

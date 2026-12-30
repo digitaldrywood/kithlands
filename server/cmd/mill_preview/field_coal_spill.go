@@ -170,6 +170,9 @@ func (f *fieldSession) spillStep(j coalJob, n int) riverStep {
 			s.Line = r.Wind[wind] + " " + s.Line
 		}
 	case "coal_water":
+		if n == 0 && len(f.rules.Levels) >= 20 {
+			s.Choices = f.secondToll.coal.Sounding.Awning.Water[:]
+		}
 		if k := f.Marks[coalWater]; n == 1 && k >= 1 && k <= 2 {
 			s.Line = r.Posted[k-1]
 		}

@@ -75,6 +75,9 @@
    "keepsake":{"name":"Slatewatch helm","icon":"armor","affixes":["Oak","Fox"]}},
   "site":"toll_pier_choir_cart","slot":"head","prep":4,"at":52,"joins":"Its mate dives for you! Keep both away from the wagon.",
   "lead":"Ask Pell who got left under canvas.",
+  "watchLead":"Ask Pell about the night watch at the wagon.",
+  "watchCrew":"Both roofs are up. The night watch is still out there, pinned under the wagon sheet.",
+  "watchFinish":"The watch came in at dawn. One of them left a feather as long as my arm on the breakfast table.",
   "crew":["The pickers have a roof. The cage hands are under a sheet on that wagon.","The cage got the slate. The pickers are sheltering under the wagon sheet."],
   "offer":["The pickers’ oil will lure its mate away and spare the sheet one hit. Otherwise we’ll cook with it.","Water from the glassworks will drive off its mate and stop one fire. Or we can make compresses."],
   "spend":["Light decoy · Fight","Soak sheet · Fight"],
@@ -205,6 +208,7 @@
  "bridge":{
   "bind":4,
   "chain":"Hold within 10 m of the pipe. Evade Hess’s chain.",
+  "slinger":"Hold within 10 m of the pipe. Scatter for Sive’s bottle.",
   "warning":"Two thieves heard the whistle. Free the fitters to snare Sive after you beat Hess.",
   "ready":"Defend the first pipe on Bellows Landing before sounding the chord.",
   "approach":"Hess has the chain half cut. Sive has a fire bottle. Flood her ledge to fight only Hess. The crossing clock waits until the bridge is clear.",

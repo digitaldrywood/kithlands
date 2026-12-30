@@ -128,7 +128,11 @@ func pilotYardRoute(p *pilgrimage, dir string, skilled bool, limit int, stopBefo
 					c.fail("unsafe load advanced")
 				}
 			}
-			if i == 3 && n == 0 && len(c.v.Party) == 1 && c.f.drumReady() {
+			if i == 0 && n == 3 && p.wantAwning() {
+				c.visit(s.Site)
+				p.saveMintGuide("pane")
+				replyPier(c, s.Site, ":awning:lend")
+			} else if i == 3 && n == 0 && len(c.v.Party) == 1 && c.f.drumReady() {
 				pilotDrum(c, s.Site)
 			} else {
 				pierChoice(c, s.Site, fmt.Sprintf(":%d:%d", n, s.Correct))

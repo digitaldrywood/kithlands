@@ -425,7 +425,11 @@ func (f *fieldSession) choirStep(i, n int) riverStep {
 			if q := d.Jobs[3].Quest; q.Level <= len(f.rules.Levels) && !f.done(q.ID) && f.progress(q) < q.Goal {
 				s.Choices = d.RoofHelp.Choices[:]
 			}
-			return f.bottleShipping(s)
+			s = f.bottleShipping(s)
+			if b := f.builtAwning(); b != nil && f.Marks[awningBridge] == 0 {
+				s.Line += " " + b.Kept
+			}
+			return s
 		}
 		if n == 1 {
 			return f.slateStep(s)
@@ -529,8 +533,12 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 				if report := f.fitterReport(); report != "" {
 					q.Coda = report + " " + q.Coda
 				}
+				if result := f.awningEnd(); result != "" {
+					q.Coda = result + " " + q.Coda
+				}
 				if d.Shelter.Quest.Goal > 0 && !f.done(shelterQuest) {
-					q.Coda += " " + d.Shelter.Lead
+					lead, _, _ := f.shelterStory()
+					q.Coda += " " + lead
 				}
 				q.ReadyLine += " " + q.Coda
 			}
@@ -593,6 +601,9 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 		}
 		if f.done("coal_roof") {
 			c.Clue = d.Wagon
+			if result := f.awningEnd(); result != "" {
+				c.Clue = result + " " + c.Clue
+			}
 			add("home", d.Home)
 			if f.cageShipment() {
 				add("parcel:open", b.Cage.Check)

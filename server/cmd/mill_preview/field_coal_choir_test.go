@@ -111,7 +111,11 @@ func pilotChoirRoute(p *pilgrimage, dir string, valve int, boss bool, shift int,
 					action = "hose"
 				}
 				c.beforeRoadFight()
-				pilotChainThieves(p, action, nil)
+				if p.wantAwning() && strings.HasSuffix(os.Getenv("KITHLANDS_AWNING"), "call") {
+					pilotChainThieves(p, "awning", p.saveMintGuide)
+				} else {
+					pilotChainThieves(p, action, nil)
+				}
 				s = c.f.choirStep(i, n)
 			}
 			if shift == i && i > 0 && n == 0 {
@@ -221,6 +225,14 @@ func pilotChoirRoute(p *pilgrimage, dir string, valve int, boss bool, shift int,
 		trialCheckpoint(p, dir)
 		if i == 4 && p.continuous && os.Getenv("KITHLANDS_CAGE_PARCEL") != "" {
 			pilotCageShipment(p, dir)
+		}
+		if q.ID == "coal_roof" && p.wantAwning() {
+			p.saveMintGuide("roof")
+			c.visit(choirReturn)
+			if c.v.Council == nil || c.f.awningEnd() == "" || !strings.Contains(c.v.Council.Clue, c.f.awningEnd()) {
+				c.fail("missing spare roof outcome")
+			}
+			c.t.Logf("Shelter: %s", c.f.awningEnd())
 		}
 		c.t.Logf("Choir %s %d XP at %.1fs", q.ID, c.f.Progress.XP, c.f.Elapsed)
 	}

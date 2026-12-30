@@ -384,6 +384,12 @@ func (f *fieldSession) hoistCard(site string, c *councilCard, add func(string, s
 	for k, label := range s.Choices {
 		s.offer(c, add, fmt.Sprintf("%d:%d", n, k), label)
 	}
+	if i == 0 && n == 3 {
+		if b := f.awningLine(); b != nil {
+			c.Clue = b.Offer
+			add("awning:lend", b.Pledge)
+		}
+	}
 	if i == 3 && n == 1 {
 		f.offerYardSupper(add)
 	}
@@ -470,7 +476,9 @@ func (f *fieldSession) hoistReply(site, verb string) {
 		f.ringDrum(site, verb, j.Quest.Event)
 		return
 	}
-	if verb == "supply" {
+	if i == 0 && n == 3 && verb == "awning:lend" && f.awningLine() != nil && f.near(f.place(site)) {
+		f.Marks[awningWork] = awningPledged
+	} else if verb == "supply" {
 		node := f.economy.Nodes[j.Resource]
 		if n != 0 || !f.canSupplyYard(j) || !f.take(node.Item, 1) {
 			return
