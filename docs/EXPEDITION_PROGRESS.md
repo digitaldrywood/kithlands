@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Local release 22284ce08 · #354
+
+Mac and all five browser previews use 22284ce08. Fifteen focused checks passed plus a separate rerun of TestCodCoils, TestPayDrum and TestReturnSkiffDirections. Verified the local signature, headless native arrival and reload, private native trial, Chromium reload and 15 served files. Data validation and the legacy balance simulator passed. The combined-build comparison now runs TestMatchedMintRoads from fresh0120-1 on both roads in solo, preset, party-auto, auto and handoff modes. Keep those results separate from the earlier combat-only trials and creation sweeps.
+
 ## December 30 · Pay drum, deck coils and the road home · #354
 
 [The pay drum](proofs/expedition-rigging-EAY9mjuD/drum.webp) keeps the direct fight free. An unreserved supper draws off the chewer. The drumkeeper offers bait for 12 gold if the player has no spare meal. [Rope burn](proofs/expedition-rigging-EAY9mjuD/rope.webp) can now catch two nearby crew at three Tidemarks posts. In the [combat branch replays](proofs/expedition-rigging-EAY9mjuD/crew.csv), the preset trio fell to 44% and spent a meal and water. Two manual handoffs kept the trio at 64% or above with no supplies spent. Solo took 554 damage in 18 encounters, matching the prior run. [The return message](proofs/expedition-rigging-EAY9mjuD/quay.webp) now gives the two legs to the skiff from the actual landing. TestReturnSkiffDirections reached the skiff first on both paths. The browser check used a test landing save.
