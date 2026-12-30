@@ -80,6 +80,13 @@ func (f *fieldSession) assignAttributes(g *fieldItem, offensive, haste bool) {
 }
 
 func (f *fieldSession) validAttributes(g fieldItem, base fieldItem) bool {
+	if g.WatchWard != 0 {
+		r := f.secondToll.mint.Order.Recut
+		if g.WatchWard < 0 || g.WatchWard > g.Upgrade || g.WatchWard > len(r.Watch) || g.ID == mintWeaponID || g.Level < f.secondToll.mint.Order.Level || g.Ward < g.WatchWard {
+			return false
+		}
+		g.Ward -= g.WatchWard
+	}
 	if g.itemAttributes == (itemAttributes{}) {
 		return true
 	}

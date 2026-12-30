@@ -14,6 +14,7 @@ import (
 )
 
 type fieldItem struct {
+	WatchWard   int    `json:"watch_ward,omitempty"`
 	Dispel      string `json:"dispel,omitempty"`
 	RestoreMana int    `json:"restore_mana,omitempty"`
 	UseBlock    string `json:"use_block,omitempty"`

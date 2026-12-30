@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Make each hard mark count · #355
+
+The first mark from Orr had no visible benefit for either ally on an earned trio. The [new offer and receipt](proofs/expedition-watch-ward-0tlNjQUX/watch-ward.webp) use that upgrade rank for 1% Ward when the normal improvement would round away. TestMintCrewWard and TestEarnedCrewWard passed. The heavy hit fell from 102 to 101 while a 49-point basic attack stayed unchanged. The gear branch cleared both hard bosses in one 41-fight trip with no downs. Fourteen additional targeted tests passed on the release candidate, along with data validation, balance simulation, browser reload and Mac creation and reload. The integrated two-boss run is pending.
+
 ## December 29 · A reason to take the lead at Cod’s End · #354
 
 [Tiv’s offer and the loading steps](proofs/expedition-tiv-boat-DlnVlYsv/tiv-boat.webp) connect the choice at the mast to the crew at the hold. The [browser capture](proofs/expedition-tiv-cover-wbbx2mfm/tiv-cover.webp) shows a guarded Crosscut II covering the crossing. TestTivWindows exercised 12 class conditions in staged fights. TestEarnedTiv passed the handoff to Rook, the ordinary fallback and reloading a covered boat. A solo attempt died after covering Tiv. The safe route remains open. Solo success on the optional fight is unverified.

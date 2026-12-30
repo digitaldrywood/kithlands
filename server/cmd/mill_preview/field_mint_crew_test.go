@@ -144,6 +144,9 @@ func TestEarnedCrewStamp(t *testing.T) {
 	gold := f.Gold
 	ticket := "reply:" + card.Replies[chosen].ID
 	p.turn(ticket)
+	if p.v.Message != f.hero("mira").Name+" · "+card.Replies[chosen].Preview {
+		t.Fatal("wrong gift receipt", p.v.Message)
+	}
 	p.turn(ticket)
 	p.turn("reply:" + card.Replies[0].ID)
 	if f.Gold != gold || f.Marks[w.receipt()] != 1 || f.mintStampOpen() || f.gearBonus("mira").Armor <= old.Armor || *f.mintOriginal() != original {
@@ -155,4 +158,84 @@ func TestEarnedCrewStamp(t *testing.T) {
 	if p.f.mintStampOpen() || p.f.mintStampName() != w.Name || p.f.gearBonus("mira").Armor <= old.Armor {
 		t.Fatal("lost gift")
 	}
+}
+
+func TestMintCrewWard(t *testing.T) {
+	f := mintPilot(t, true).f
+	d := f.secondToll.mint
+	q := d.Jobs[3].Quest
+	q.Companion = "mira"
+	g := f.keepsakeGear(q, q.Keepsake.Affixes[0])
+	g.Armor = f.economy.Artifice.ArmorKnee - g.Fortitude
+	f.storeGear(g)
+	f.commerce("equip:" + g.ID)
+	f.questReceiptFor(q.ID, q.Name, 0, 0, g.Name, "", g.ID, q.Companion)
+	offer, ok := f.crewStamp(q.Companion, d.Order.Recut.Watch[0])
+	if !ok || offer.item.WatchWard != 1 || offer.item.Ward != g.Ward+1 || offer.item.Upgrade != 1 || offer.item.Armor != g.Armor {
+		t.Fatal("expected one Ward in place of ineffective armor", offer)
+	}
+	e := &foeState{}
+	e.ID, e.Level = "test", 20
+	_, _, _, _, before := f.memberBonuses(healer)
+	_, _, _, _, tankBefore := f.memberBonuses(tank)
+	normal := f.incomingDamage(e, healer, 54, false, false)
+	heavy := f.incomingDamage(e, healer, 54, true, false)
+	*offer.ally = offer.item
+	_, _, _, _, after := f.memberBonuses(healer)
+	_, _, _, _, tankAfter := f.memberBonuses(tank)
+	guarded := f.incomingDamage(e, healer, 54, true, false)
+	if tankAfter != tankBefore || after != before+1 || guarded >= heavy || f.incomingDamage(e, healer, 54, false, false) != normal {
+		t.Fatal("ward failed on heavy hit", before, after, heavy, guarded)
+	}
+	t.Logf("Ward %d→%d, heavy %d→%d, basic %d", before, after, heavy, guarded, normal)
+	base, ok := f.equipmentTemplate(offer.item)
+	if !ok || !f.validAttributes(offer.item, base) {
+		t.Fatal("ward failed to load")
+	}
+	for _, count := range []int{-1, 0, 2, 3} {
+		invalid := offer.item
+		invalid.WatchWard = count
+		if f.validAttributes(invalid, base) {
+			t.Fatal("malformed ward", count)
+		}
+	}
+}
+
+func TestEarnedCrewWard(t *testing.T) {
+	path := os.Getenv("KITHLANDS_CREW_WARD")
+	if path == "" {
+		t.Skip("requires a post-Orr party with ineffective Reinforce at the pan")
+	}
+	dir := trialBandDir(t)
+	p, save := earnedDrillWithGame(t, trialGame20(t), dir, path, "ward")
+	f := p.f
+	if f.mintOriginal() == nil || f.mintOriginal().Equipped || !f.mintStampOpen() {
+		t.Fatal("not ready for upgrade")
+	}
+	p.visit(f.secondToll.mint.Order.Site)
+	card := p.v.Council
+	if card == nil {
+		t.Fatal("missing offer")
+	}
+	recipient := f.hero(f.Lineup[tank])
+	i := slices.IndexFunc(card.Replies, func(a answer) bool {
+		return strings.Contains(a.Label, recipient.Name) && strings.Contains(a.Preview, "+1% Ward")
+	})
+	if i < 0 {
+		t.Fatal("no ward option", card.Replies)
+	}
+	_, _, _, _, prior := f.memberBonuses(tank)
+	action := "reply:" + card.Replies[i].ID
+	p.turn(action)
+	if p.v.Message != recipient.Name+" · "+card.Replies[i].Preview {
+		t.Fatal("wrong receipt", p.v.Message)
+	}
+	t.Log("Receipt", p.v.Message)
+	p.turn(action)
+	trialCheckpoint(p, dir)
+	_, _, _, _, after := p.f.memberBonuses(tank)
+	if after != prior+1 || p.f.mintStampOpen() || p.f.mintOriginal().Equipped || p.f.mintOriginal().Upgrade != 0 {
+		t.Fatal("reload or replay", prior, after)
+	}
+	save("reloaded")
 }

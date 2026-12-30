@@ -20,6 +20,7 @@ func trialCheckpoint(p *pilgrimage, dir string) {
 		return
 	}
 	g := testGame(c.t)
+	g.talentBand = c.f.talentBand
 	g.chooseFounder = true
 	loaded, err := g.newField(dir, p.path)
 	if err != nil {

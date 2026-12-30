@@ -92,10 +92,10 @@ func (f *fieldSession) twinWeapon(g fieldItem) bool {
 }
 
 type mintRefit struct {
-	ally                      *fieldItem
-	item                      fieldItem
-	charge                    int
-	stone, trade, mark, label string
+	ally                               *fieldItem
+	item                               fieldItem
+	charge                             int
+	stone, trade, mark, label, preview string
 }
 
 func (q mintRefit) ticket(h fieldHero, g fieldItem) string {
@@ -136,10 +136,15 @@ func (f *fieldSession) crewStamp(hero string, w mintWatch) (mintRefit, bool) {
 			continue
 		}
 		delta := f.comparison(next, &kit)
+		benefit := rewardComparison(delta)
 		if max(delta.Power, delta.Armor, delta.Mana) <= 0 {
-			continue
+			next = *g
+			next.Upgrade++
+			next.WatchWard++
+			next.Ward++
+			benefit = fmt.Sprintf("+%d%% Ward", next.Ward-g.Ward)
 		}
-		pick = mintRefit{item: next, mark: w.receipt(), ally: g, label: w.Name + " · " + h.Name + " · " + f.slotLabel(g.Slot)}
+		pick = mintRefit{item: next, mark: w.receipt(), ally: g, preview: f.fitted(next).Name + " · " + benefit, label: w.Name + " · " + h.Name + " · " + f.slotLabel(g.Slot)}
 	}
 	return pick, pick.ally != nil
 }
@@ -275,9 +280,8 @@ func (f *fieldSession) mintRecutCard(c *councilCard, add func(string, string)) *
 	c.Clue = clue
 	for _, q := range offers {
 		if q.ally != nil {
-			other := f.rewardLoadout(f.hero(q.ally.OwnerID))
 			add(q.ticket(h, *g), q.label)
-			c.Replies[len(c.Replies)-1].Preview = f.fitted(q.item).Name + " · " + rewardComparison(f.comparison(q.item, &other))
+			c.Replies[len(c.Replies)-1].Preview = q.preview
 			continue
 		}
 		delta := f.comparison(q.item, &kit)
@@ -322,6 +326,10 @@ func (f *fieldSession) mintRecutReply(verb string) {
 			f.craftEvent(q.trade)
 		} else {
 			f.tradeEvent("craft")
+		}
+		if q.ally != nil {
+			f.Progress.Message = f.hero(q.item.OwnerID).Name + " · " + q.preview
+			return
 		}
 		f.Progress.Message = f.fitted(*g).Name + " · " + q.label
 		if f.mintStampOpen() {

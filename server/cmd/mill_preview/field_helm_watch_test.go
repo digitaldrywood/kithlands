@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -202,8 +203,20 @@ func pilotHelmWatch(p *pilgrimage, dir, mode string, save func(string)) {
 	if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 {
 		c.fail("lost belt choices")
 	}
+	if p.fittings != nil && p.fittings.suggest {
+		for _, offer := range card.Batch {
+			if strings.HasPrefix(offer.ID, "fit:") && !offer.Active && offer.Task != "" {
+				c.tick("reply:" + offer.ID)
+				card = c.v.Council
+				break
+			}
+		}
+	}
 	action := "reply:complete:" + q.ID + ":" + card.Errand.Choices[0].ID
 	c.turn(action)
+	if p.fittings != nil && p.fittings.suggest {
+		c.equipFitting(q)
+	}
 	uid := f.PaidQuests[q.ID].GearID
 	if uid == "" || !f.done(q.ID) {
 		c.fail("lost reward")

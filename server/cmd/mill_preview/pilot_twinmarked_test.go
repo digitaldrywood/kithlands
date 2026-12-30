@@ -23,11 +23,17 @@ func TestEarnedTwinmarked(t *testing.T) {
 
 func TestReserveTwinmarked(t *testing.T) {
 	src := os.Getenv("KITHLANDS_TWIN_MINT")
-	if src == "" {
+	crew := os.Getenv("KITHLANDS_TWIN_CREW")
+	if src == "" && crew == "" {
 		t.Skip("requires an earned Mint trio before either road")
 	}
 	dir := trialBandDir(t)
-	p, _ := reservePilot(t, src, dir)
+	var p *pilgrimage
+	if crew != "" {
+		p = trialMintRoad(t, crew, dir, 3)
+	} else {
+		p, _ = reservePilot(t, src, dir)
+	}
 	f := p.f
 	if p.v.Level != 15 || f.Progress.Size != 3 || !f.done("salt_wages") || f.done(shoalPass) || f.done("coal_wind") || f.Marks[mintRecut] != 0 {
 		t.Fatal("expected an uncommitted Mint crew")
@@ -54,7 +60,14 @@ func pilotTwinmarked(p *pilgrimage, dir string, orrFirst bool, save func(string)
 	p.pressure = &partyPressure{}
 	p.roles = &roadRoles{}
 	p.roadAid = &roadRecovery{packed: true}
-	p.fittings = &trialFittings{compare: true, wearers: roadWearers(false)}
+	crew := orrFirst && os.Getenv("KITHLANDS_TWIN_CREW") != ""
+	fitRoad := func(islands bool) *trialFittings {
+		if crew {
+			return &trialFittings{compare: true, suggest: true, wearers: map[string]string{}}
+		}
+		return &trialFittings{compare: true, wearers: roadWearers(islands)}
+	}
+	p.fittings = fitRoad(false)
 	start := f.Elapsed
 	d := f.secondToll.mint.Order
 	r := d.Recut
@@ -87,9 +100,43 @@ func pilotTwinmarked(p *pilgrimage, dir string, orrFirst bool, save func(string)
 		if !f.mintStampOpen() || c.v.Council == nil || len(c.v.Council.Replies) != expected || !strings.Contains(c.v.Council.Replies[0].Label, r.Watch[n].Name) {
 			c.fail("missing stamp")
 		}
-		action := "reply:" + c.v.Council.Replies[0].ID
+		choice := c.v.Council.Replies[0]
+		if crew {
+			if expected < 3 {
+				c.fail("no companion received an upgrade option")
+			}
+			for i, option := range c.v.Council.Replies[:expected-1] {
+				t.Logf("STAMP option %d %s %s", i, option.Label, option.Preview)
+				if i == 1 {
+					choice = option
+				}
+			}
+		}
+		action := "reply:" + choice.ID
+		t.Logf("STAMP chosen %.1fs %s %s", f.Elapsed-start, choice.Label, choice.Preview)
 		gold, amber, crystal := f.Gold, f.count(r.Stones[0]), f.count(r.Stones[1])
-		first()
+		var id string
+		var prior fieldItem
+		if crew {
+			for _, g := range f.Equipment {
+				if g.OwnerID != "" && strings.Contains(action, ":"+g.OwnerID+":"+g.ID+":") {
+					id, prior = g.ID, g
+					break
+				}
+			}
+			if id == "" {
+				c.fail("missing companion item in stamp")
+			}
+		}
+		c.turn(action)
+		if crew {
+			kit := f.rewardLoadout(f.hero(prior.OwnerID))
+			upgraded := kit.worn[prior.Slot]
+			if upgraded.ID != id || upgraded.Upgrade != prior.Upgrade+1 {
+				c.fail("companion lost a stamp")
+			}
+			t.Logf("STAMP wearer %s %s rank %d→%d Ward %d→%d", prior.OwnerID, id, prior.Upgrade, upgraded.Upgrade, prior.Ward, upgraded.Ward)
+		}
 		item := *f.mintOriginal()
 		c.tick(action)
 		if f.Marks[r.Watch[n].receipt()] != 1 || f.mintStampOpen() || f.mintStampName() != title || !strings.HasPrefix(f.fitted(item).Name, title+" ") || gold != f.Gold || amber != f.count(r.Stones[0]) || crystal != f.count(r.Stones[1]) || f.mintOriginal().Upgrade != item.Upgrade {
@@ -149,6 +196,9 @@ func pilotTwinmarked(p *pilgrimage, dir string, orrFirst bool, save func(string)
 		spent = r.Stones[1]
 	}
 	c.visit(d.Site)
+	if crew {
+		save("first")
+	}
 	stamp(initial, r.Watch[initial].Name)
 	c.turn("equip:" + mintWeaponID)
 	if !f.mintOriginal().Equipped {
@@ -159,7 +209,7 @@ func pilotTwinmarked(p *pilgrimage, dir string, orrFirst bool, save func(string)
 	t.Logf("%s %.1fs %d gold, paid one %s", r.Watch[initial].Name, f.Elapsed-start, f.Gold, spent)
 
 	if orrFirst {
-		p.fittings = &trialFittings{compare: true, wearers: roadWearers(true)}
+		p.fittings = fitRoad(true)
 		pilotShoals(p, dir, 1)
 		pilotLightshipEnd(p, dir, 1, func() {
 			pilotHelmWatch(p, dir, "mint", save)
