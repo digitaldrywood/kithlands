@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Local release 90d93fdfc · #354, #355
+
+The signed local Mac app and five previews passed desktop arrival and reload, TestPlayTrial20Mac, Chromium reload and fifteen file comparisons. Twelve combined controls passed alongside two continuous Mint departures and a separate stale recipient check across party changes. Retested nine older suite failures against 90d93fdfc. All nine passed, including both ShoalCrossings variants. The full older suite is still running. The fresh creation sweeps use 9cbae1bc6. They cannot establish timing for this release.
+
 ## December 30 · When the reward costs you stats · #355
 
 Compare the [deck boot warnings](proofs/expedition-parcel-p7RZEdIy/warnings.webp), [ratchet ring](proofs/expedition-parcel-p7RZEdIy/shoal_chain.webp) and [hook-clasp cloak](proofs/expedition-parcel-p7RZEdIy/coal_catch.webp). Cairn and Myra can fill a missing slot if neither ordinary finish offers a clear gain. The player still chooses one reward. Chromium checks used separate earned saves. The two-choice warning captures predate the third option.
