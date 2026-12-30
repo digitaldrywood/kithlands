@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 30 · The two warrants and road pay · #354
+
+The [four fresh runs](proofs/expedition-warrants-NUBnFb7V/baseline.csv) on 5a4f7e0c4 took 80.5–89.9 simulated minutes from creation through the return home. Across 427 encounters no one fell. This is a baseline for the original wages. Commit 86ded24bf changed 63 regular payments while preserving accepted offers and receipts. Commit 417bb9b9f removed the stale lift instruction after reaching the lower lamp.
+
+Z03.69 and Z04.37 give Beck and Myra an optional hunt each in the level 20 trial. [Myra’s offer](proofs/expedition-warrants-NUBnFb7V/myra.webp) and [tracking after acceptance](proofs/expedition-warrants-NUBnFb7V/rail.webp) were inspected in headless Chromium at 1024 × 630. Both scouts on each road and both orders of finishing the pair passed TestRoadHunts including reload and one-time payout. Direct routing originally crossed the chain dog on the way to the nail thrower. Nail Walk connects Herb Bank to Hook Yard. The revised routes passed the navigation check. The staged build passed TestPlayTrial20Mac, browser arrival and reload, make validate-data and make balance-sim.
+
+An earned trio faced [Hask and his bowman](proofs/expedition-warrants-NUBnFb7V/hask.webp) in a separate encounter test. Active control won in 10 seconds. An idle leader lost the party in 27.5 seconds. The same party could beat Hask and his dog with an idle leader. Solo active attempts against both combinations finished with minimum health of 12–13%. The new hunts do not establish first-time human duration or sufficient depth through level 20. The regular cap remains 15.
+
 ## December 30 · First turn on the two roads · #354
 
 The 5a4f7e0c4 release contains the corrected shader code on ports 19728–19732. [Headless Chrome measurements](proofs/expedition-slate-bYX8ZI71/motion/frames.csv) at 1280 × 720 cover 19 seconds of forward, reverse and turning input per scene. In the Choir, the longest first forward frame fell from 139.8 to 66.6 ms, with five shader links reduced to zero. [Choir](proofs/expedition-slate-bYX8ZI71/motion/choir-forward.webp) averaged 59.45 FPS and peaked at 71.4 ms per frame. [Drydock](proofs/expedition-slate-bYX8ZI71/motion/drydock-forward.webp) averaged 58.56 FPS and peaked at 75.3 ms. First turns still hitch. These measurements do not cover native Mac frame times.

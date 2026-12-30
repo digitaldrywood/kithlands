@@ -298,6 +298,7 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 	book = f.shelfBook(book)
 	book = f.basinBook(book)
 	book = f.coalBook(book)
+	book = f.roadHuntBook(book)
 	f.previewRoadXP(book[roadStart:])
 	book = f.reedBook(book)
 	book = f.lineBook(f.cargoBook(book))

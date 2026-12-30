@@ -1,0 +1,412 @@
+{
+  "roadhunts": "wild",
+  "areas": [
+    {
+      "id": "yard_gantry",
+      "name": "Nail Walk",
+      "kind": "road",
+      "district": "coal",
+      "wild": true,
+      "x": 94,
+      "z": 1054,
+      "w": 8,
+      "d": 16
+    }
+  ],
+  "blocks": [],
+  "sites": [],
+  "patrols": [
+    {
+      "id": "warrant_quay_warrant_west",
+      "kind": "wolf",
+      "name": "Sail hound",
+      "livery": "ac6945",
+      "level": 17,
+      "x": -36,
+      "z": 1521,
+      "to_x": -36,
+      "to_z": 1521,
+      "independentPace": true,
+      "pacePhase": 1.4,
+      "bonusHP": 188,
+      "opener": {
+        "name": "Deck leap",
+        "warning": "Sidestep the leap. Stay clear of your healer.",
+        "reach": 8,
+        "windup": 2.25,
+        "radius": 2.7,
+        "impact": 12,
+        "crowdPower": 5,
+        "travel": 0.55,
+        "landing": 1.4,
+        "recovery": 1.5
+      }
+    },
+    {
+      "id": "warrant_quay_warrant_east",
+      "kind": "goblin",
+      "name": "Hask’s bowman",
+      "livery": "789990",
+      "level": 17,
+      "x": 37,
+      "z": 1521,
+      "to_x": 37,
+      "to_z": 1521,
+      "independentPace": true,
+      "pacePhase": 2.4,
+      "bonusHP": 165,
+      "opener": {
+        "name": "Reef bolt",
+        "cue": "bolt",
+        "warning": "Close within 2 m or interrupt the second shot.",
+        "windup": 2.65,
+        "radius": 3,
+        "impact": 10,
+        "reach": 12,
+        "recovery": 1.4,
+        "volleyBeyond": 2
+      },
+      "followUp": {
+        "name": "Raking fire",
+        "cue": "scatter",
+        "warning": "Spread out. The farthest ally draws fire.",
+        "windup": 2.5,
+        "radius": 3.3,
+        "impact": 11,
+        "crowdPower": 5
+      }
+    },
+    {
+      "id": "warrant_quay_warrant_hound",
+      "kind": "wolf",
+      "name": "Sail hound",
+      "livery": "ac6945",
+      "level": 17,
+      "x": -33,
+      "z": 1548,
+      "to_x": -33,
+      "to_z": 1548,
+      "independentPace": true,
+      "pacePhase": 3.4,
+      "bonusHP": 188,
+      "group": "quay_warrant",
+      "assistRange": 11,
+      "opener": {
+        "name": "Deck leap",
+        "warning": "Sidestep the leap. Stay clear of your healer.",
+        "reach": 8,
+        "windup": 2.25,
+        "radius": 2.7,
+        "impact": 12,
+        "crowdPower": 5,
+        "travel": 0.55,
+        "landing": 1.4,
+        "recovery": 1.5
+      }
+    },
+    {
+      "id": "warrant_quay_warrant_shot",
+      "kind": "goblin",
+      "name": "Hask’s bowman",
+      "livery": "789990",
+      "level": 17,
+      "x": -33,
+      "z": 1548,
+      "to_x": -33,
+      "to_z": 1548,
+      "independentPace": true,
+      "pacePhase": 4.4,
+      "bonusHP": 165,
+      "group": "quay_warrant",
+      "assistRange": 11,
+      "opener": {
+        "name": "Reef bolt",
+        "cue": "bolt",
+        "warning": "Close within 2 m or interrupt the second shot.",
+        "windup": 2.65,
+        "radius": 3,
+        "impact": 10,
+        "reach": 12,
+        "recovery": 1.4,
+        "volleyBeyond": 2
+      },
+      "followUp": {
+        "name": "Raking fire",
+        "cue": "scatter",
+        "warning": "Spread out. The farthest ally draws fire.",
+        "windup": 2.5,
+        "radius": 3.3,
+        "impact": 11,
+        "crowdPower": 5
+      }
+    },
+    {
+      "id": "warrant_quay_warrant_chief",
+      "kind": "goblin",
+      "name": "Hask the passage man",
+      "livery": "a54a44",
+      "level": 17,
+      "x": -29,
+      "z": 1548,
+      "to_x": -29,
+      "to_z": 1548,
+      "independentPace": true,
+      "pacePhase": 5.4,
+      "bonusHP": 355,
+      "group": "quay_warrant",
+      "assistRange": 11,
+      "opener": {
+        "name": "Tiller sweep",
+        "warning": "Leave the ring. Save a counter for the next strike.",
+        "windup": 2.4,
+        "radius": 3.1,
+        "impact": 12,
+        "reach": 9,
+        "recovery": 1.6
+      },
+      "followUp": {
+        "name": "Keel hook",
+        "warning": "Interrupt or move clear. A hit leaves a wound.",
+        "windup": 2.3,
+        "radius": 3.7,
+        "impact": 15,
+        "crowdPower": 5,
+        "woundOnHit": true
+      }
+    },
+    {
+      "id": "warrant_yard_warrant_west",
+      "kind": "wolf",
+      "name": "Chain dog",
+      "livery": "ac6945",
+      "level": 16,
+      "x": 65,
+      "z": 1047,
+      "to_x": 65,
+      "to_z": 1047,
+      "independentPace": true,
+      "pacePhase": 1.4,
+      "bonusHP": 188,
+      "opener": {
+        "name": "Chain leap",
+        "warning": "Sidestep the leap. Stay clear of your healer.",
+        "reach": 8,
+        "windup": 2.25,
+        "radius": 2.7,
+        "impact": 12,
+        "crowdPower": 5,
+        "travel": 0.55,
+        "landing": 1.4,
+        "recovery": 1.5
+      }
+    },
+    {
+      "id": "warrant_yard_warrant_east",
+      "kind": "goblin",
+      "name": "Nail thrower",
+      "livery": "789990",
+      "level": 16,
+      "x": 94,
+      "z": 1057,
+      "to_x": 94,
+      "to_z": 1057,
+      "independentPace": true,
+      "pacePhase": 2.4,
+      "bonusHP": 165,
+      "opener": {
+        "name": "Nail gun",
+        "cue": "bolt",
+        "warning": "Close within 2 m or interrupt the second shot.",
+        "windup": 2.65,
+        "radius": 3,
+        "impact": 10,
+        "reach": 12,
+        "recovery": 1.4,
+        "volleyBeyond": 2
+      },
+      "followUp": {
+        "name": "Flying iron",
+        "cue": "scatter",
+        "warning": "Spread out. The farthest ally draws fire.",
+        "windup": 2.5,
+        "radius": 3.3,
+        "impact": 11,
+        "crowdPower": 5
+      }
+    },
+    {
+      "id": "warrant_yard_warrant_hound",
+      "kind": "wolf",
+      "name": "Chain dog",
+      "livery": "ac6945",
+      "level": 16,
+      "x": 82,
+      "z": 1100,
+      "to_x": 82,
+      "to_z": 1100,
+      "independentPace": true,
+      "pacePhase": 3.4,
+      "bonusHP": 188,
+      "group": "yard_warrant",
+      "assistRange": 11,
+      "opener": {
+        "name": "Chain leap",
+        "warning": "Sidestep the leap. Stay clear of your healer.",
+        "reach": 8,
+        "windup": 2.25,
+        "radius": 2.7,
+        "impact": 12,
+        "crowdPower": 5,
+        "travel": 0.55,
+        "landing": 1.4,
+        "recovery": 1.5
+      }
+    },
+    {
+      "id": "warrant_yard_warrant_shot",
+      "kind": "goblin",
+      "name": "Nail thrower",
+      "livery": "789990",
+      "level": 16,
+      "x": 82,
+      "z": 1100,
+      "to_x": 82,
+      "to_z": 1100,
+      "independentPace": true,
+      "pacePhase": 4.4,
+      "bonusHP": 165,
+      "group": "yard_warrant",
+      "assistRange": 11,
+      "opener": {
+        "name": "Nail gun",
+        "cue": "bolt",
+        "warning": "Close within 2 m or interrupt the second shot.",
+        "windup": 2.65,
+        "radius": 3,
+        "impact": 10,
+        "reach": 12,
+        "recovery": 1.4,
+        "volleyBeyond": 2
+      },
+      "followUp": {
+        "name": "Flying iron",
+        "cue": "scatter",
+        "warning": "Spread out. The farthest ally draws fire.",
+        "windup": 2.5,
+        "radius": 3.3,
+        "impact": 11,
+        "crowdPower": 5
+      }
+    },
+    {
+      "id": "warrant_yard_warrant_chief",
+      "kind": "goblin",
+      "name": "Len of the loose knot",
+      "livery": "a54a44",
+      "level": 16,
+      "x": 78,
+      "z": 1100,
+      "to_x": 78,
+      "to_z": 1100,
+      "independentPace": true,
+      "pacePhase": 5.4,
+      "bonusHP": 355,
+      "group": "yard_warrant",
+      "assistRange": 11,
+      "opener": {
+        "name": "Brake swing",
+        "warning": "Leave the ring. Save a counter for the next strike.",
+        "windup": 2.4,
+        "radius": 3.1,
+        "impact": 12,
+        "reach": 9,
+        "recovery": 1.6
+      },
+      "followUp": {
+        "name": "Cut sling",
+        "warning": "Interrupt or move clear. A hit leaves a wound.",
+        "windup": 2.3,
+        "radius": 3.7,
+        "impact": 15,
+        "crowdPower": 5,
+        "woundOnHit": true
+      }
+    }
+  ],
+  "hunts": [
+    {
+      "quest": {
+        "id": "quay_warrant",
+        "level": 17,
+        "npc": "shoal_keeper",
+        "after": "shoal_pitch",
+        "name": "The holes above the waterline",
+        "icon": "armor",
+        "xp": 385,
+        "gold": 0,
+        "description": "Beck • My boy came home with three arrows through his sail. I found a fourth in the tiller, right where he rests his hand. Hask wants us paying for safe passage on our own quay.",
+        "objective": "West quay for the hound or east for the bowman. The survivor runs to Hask.",
+        "benefit": "Stop the bowman to spare the back line. Stop the hound to keep your footing. Rest before you pursue.",
+        "partyGuide": "Optional hunt · Paired fight",
+        "returnNote": "Bring word to Beck at Cod’s End.",
+        "readyLine": "It’s the tiller I keep thinking about. I can mend the sail in an afternoon."
+      },
+      "scouts": [
+        "warrant_quay_warrant_west",
+        "warrant_quay_warrant_east"
+      ],
+      "partners": [
+        "warrant_quay_warrant_hound",
+        "warrant_quay_warrant_shot"
+      ],
+      "captain": "warrant_quay_warrant_chief",
+      "muster": "toll_pier_shoal_reef",
+      "leads": [
+        "The bowman fled to Hask on the south beam, west of the gate. Close on him first.",
+        "The hound joined Hask on the south beam, west of the gate. Sidestep its leap."
+      ],
+      "finish": "Finish the survivor on the south beam, west of the gate.",
+      "results": [
+        "Beck picks a copper head from the timber. He shows his son how to draw the grain back together with steam.",
+        "His son whistles once across the empty quay. A dozen skiffs put out from under the pier."
+      ]
+    },
+    {
+      "quest": {
+        "id": "yard_warrant",
+        "level": 16,
+        "npc": "coal_myra",
+        "after": "coal_smoke",
+        "name": "A knot tied backwards",
+        "icon": "armor",
+        "xp": 330,
+        "gold": 0,
+        "description": "Myra • I tie every sling in this yard. That knot at the lift would come loose under a child’s weight. Orr pays Len by the week to keep our carts off the hill. I want him off it first.",
+        "objective": "Take Safety Rail for the dog or follow Herb Bank south to the nail thrower. The other will warn Len.",
+        "benefit": "East past the sage, then south for the thrower. Stay west for the dog. Rest before meeting Len.",
+        "partyGuide": "Optional hunt · Paired fight",
+        "returnNote": "Return to Myra at the sling racks.",
+        "readyLine": "Look at his palms. Smooth as soap. I thought it was strange he never took a turn on a rope."
+      },
+      "scouts": [
+        "warrant_yard_warrant_west",
+        "warrant_yard_warrant_east"
+      ],
+      "partners": [
+        "warrant_yard_warrant_hound",
+        "warrant_yard_warrant_shot"
+      ],
+      "captain": "warrant_yard_warrant_chief",
+      "muster": "toll_pier_coal_yard_drum",
+      "leads": [
+        "The thrower joined Len at the winding drum. Cross at the wreck to avoid the chain chewer.",
+        "The dog joined Len at the winding drum. Stay on Silver Stair, then turn west at the lamp."
+      ],
+      "finish": "Clear the last attacker at the winding drum between the lift and oven.",
+      "results": [
+        "Myra hangs the bent nails in a jar above her bench. Each driver gives it a shake on the way through.",
+        "Myra cuts the chain into short lengths. By sundown every cart on the hill has a second brake."
+      ]
+    }
+  ]
+}

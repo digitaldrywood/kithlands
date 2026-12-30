@@ -2241,6 +2241,9 @@ func (f *fieldSession) questChoiceAt(action, choice string, signal *workSignal) 
 			delete(f.PriorWages, q.ID)
 			f.questItem("accepted:"+q.ID, 1)
 			f.deliverLampAid(q)
+			if strings.HasPrefix(q.Event, "road-hunt:") {
+				f.prepareRoadHunts()
+			}
 			if q.ID == "winter_brake" {
 				f.questItem(ternTrail, 1)
 				f.prepareTernWatch()

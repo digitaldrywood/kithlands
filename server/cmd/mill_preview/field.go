@@ -226,6 +226,9 @@ func (g *game) loadField(dir, path string, seed int64, b []byte) (*fieldSession,
 	if err = f.initWild(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initRoadHunts(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initMasterDrills(dir); err != nil {
 		return nil, err
 	}

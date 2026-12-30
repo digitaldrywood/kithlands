@@ -20,6 +20,7 @@ const (
 )
 
 type secondTollDef struct {
+	hunts                                                   roadHunts
 	basin                                                   whiteBasin
 	line                                                    rimeHandrail
 	mint                                                    saltMint
@@ -235,6 +236,7 @@ func (f *fieldSession) prepareTollLookout() {
 	f.prepareBale()
 	f.prepareTernWatch()
 	f.prepareBounty()
+	f.prepareRoadHunts()
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if (e.ID == stitchWolf || e.ID == stitchWing) && f.stitchDormant(e.ID) || f.undertowDormant(e.ID) || strings.HasPrefix(e.ID, "echoquay_") && f.echoDormant(e.ID) {

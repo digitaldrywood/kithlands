@@ -982,6 +982,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		f.noonDefeat(e.ID)
 	}
 	f.soundDrop(e, &p)
+	if h := f.secondToll.hunts.byFoe[e.ID]; h != nil {
+		trailNotice = f.roadHuntDrop(h, e.ID)
+	}
 	f.coalDrop(e, &p)
 	if e.ID == lampLeech && f.Marks[lampPhase] == lampDefend {
 		f.finishLamps(crewBelow)
@@ -1320,6 +1323,9 @@ const musterRadius = 10
 
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
+	if e.HP == 0 && strings.HasPrefix(e.ID, "warrant_") {
+		return
+	}
 	if f.drills != nil && f.holdDrill(e) {
 		return
 	}
