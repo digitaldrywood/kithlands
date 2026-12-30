@@ -1247,6 +1247,9 @@ func (f *fieldSession) detectionRange(id string, p patrol, base float64) float64
 	}
 	reach := f.patrolReach(id, base)
 	assist := max(patrolAssistRange, p.AssistRange)
+	if (id == stitchWing || id == stitchWolf) && !f.stitchDormant(id) && f.near(f.place(f.secondToll.works.rescue.Lookout)) {
+		return max(reach, assist)
+	}
 	if p.Group != "" && reach < assist {
 		for j := range f.Foes {
 			if f.Foes[j].Chasing && f.world.Patrols[j].Group == p.Group {

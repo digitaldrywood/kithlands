@@ -57,6 +57,20 @@ func TestSailSupply(t *testing.T) {
 	if f.foe(stitchWolf) == nil || f.foe(stitchWing) == nil || f.encounterDormant(stitchWolf) || f.encounterDormant(stitchWing) || f.count(d.Item) != 1 {
 		t.Fatal("missing pair")
 	}
+	wolf := f.foe(stitchWolf)
+	f.hit(wolf, f.Leader, wolf.HP*2, "attack")
+	f.warpInFormation(f.place(d.Lookout).point)
+	index, wing := f.liveFoe(stitchWing)
+	if wing == nil {
+		t.Fatal("missing remaining guard")
+	}
+	wing.point = point{92, 665}
+	wing.Chasing = false
+	f.advanceFoe(index, 0.1)
+	if !wing.Chasing {
+		t.Fatal("the surviving guard ignored the lookout")
+	}
+
 }
 
 func TestEarnedTideStitch(t *testing.T) {
