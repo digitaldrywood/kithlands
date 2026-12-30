@@ -49,6 +49,12 @@ func TestReplayJournal(t *testing.T) {
 			f.unlock(d.ID)
 			f.Chapters = map[string]int{d.ID: len(d.Steps)}
 			f.Marks = map[string]int{"opening:" + d.ID: directOpening, "done:" + detourID(d.ID): 1, "settled:" + d.ID: standWatch, "pledge:" + d.ID + ":0": 1, "vow:" + d.ID: 1, "evidence:" + d.ID: 1}
+			if d.Chronicle.Manifest != nil {
+				f.Marks[ferryService] = 1
+			}
+			if d.Opening.Kit != nil {
+				f.Marks[pupilKey(d.ID)] = pupilRescued
+			}
 			read := func() []storyNote {
 				t.Helper()
 				for _, hero := range pulse(f, fieldCommand{ReadStory: d.ID}).Roster {

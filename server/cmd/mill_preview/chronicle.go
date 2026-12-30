@@ -275,6 +275,9 @@ func (f *fieldSession) keepFinishedStory(d storyDef) {
 			marks[key] = 1
 		}
 	}
+	if key := pupilKey(d.ID); f.Marks[key] > 0 {
+		marks[key] = f.Marks[key]
+	}
 	if d.Chronicle.Manifest != nil && f.Marks[ferryService] != 0 {
 		marks[ferryService] = f.Marks[ferryService]
 	}
@@ -289,7 +292,7 @@ func (f *fieldSession) finishedNotes(d storyDef) []storyNote {
 		return f.journalNotes(d, f.Chapters[d.ID])
 	}
 	if prior, ok := f.PriorStories[d.ID]; ok && f.Chapters[d.ID] < len(d.Steps) {
-		saved := fieldSession{economy: f.economy}
+		saved := fieldSession{economy: f.economy, secondToll: f.secondToll}
 		saved.Marks = prior
 		return f.withOpening(d, saved.storyNotes(d, len(d.Steps)), prior["opening:"+d.ID])
 	}
@@ -330,7 +333,7 @@ func (f *fieldSession) storyNotes(d storyDef, step int) []storyNote {
 				notes[len(notes)-1].Text += " " + d.Chronicle.Watch.Aid[n-1].Receipt
 			}
 		}
-		if i == homecoming && d.Chronicle.Manifest != nil {
+		if i == homecoming && d.Chronicle.Manifest != nil && f.Marks[ferryService] > 0 {
 			if route := d.Chronicle.Manifest.chosen(f); route != nil {
 				notes[len(notes)-1].Text = route.Result + " " + route.Benefit
 			} else if f.Marks[ferryService] == ferryAssaySeal {

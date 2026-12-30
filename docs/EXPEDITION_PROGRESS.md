@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Retain the last homecoming through a replay · #346
+
+The broad suite caught lost Fenn net instructions on replay, an assembly note appearing without a ferry decision, and a wrist test that tried to make every advanced guard using the same base item. Preserve the completed ferry and pupil choices while replaying. TestReplayJournal passed all nine origins including reload. TestFinishedStories, TestCraftWristSlot, TestFerryAssay, TestFerryManifest and TestFerryNetGates passed in the targeted rerun. The original broad run is still in progress.
+
 ## December 29 · Defend a second freight claim · #346
 
 [The second claim](proofs/expedition-customs-appeal-a1BAIYUv/customs-appeal.webp) passed four earned runs including both Edro choices. Solo took 108.1 and 108.3 simulated seconds with health lows of 38% and 46%. Trios took 86.9 and 87.0 seconds with a 71% low. No downs or duplicate XP. Verified the offer and stall in a headless browser, saved homeland reload, native creation and reload, data validation and balance simulation. The broader regression suite remains open.

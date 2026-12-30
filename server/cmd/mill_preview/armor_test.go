@@ -81,7 +81,7 @@ func TestCraftWristSlot(t *testing.T) {
 	f.rollGear("bracken", 1)
 	f.commerce("equip:" + f.Equipment[0].ID)
 	for _, r := range f.economy.Recipes {
-		if r.Output != "weircuff" {
+		if r.ID != "makeweircuff" {
 			continue
 		}
 		for material, n := range r.Needs {
