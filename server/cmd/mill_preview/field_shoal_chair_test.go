@@ -124,7 +124,7 @@ func TestEarnedChair(t *testing.T) {
 			p.claim(q.ID)
 			p.continuous = false
 			trialCheckpoint(p, dir)
-			if p.f.chairActive() || p.wipes > 0 || !p.f.yewAvailable(site) || p.f.PaidQuests[q.ID].XP != q.XP {
+			if p.f.chairActive() || p.wipes > 0 || !p.f.yewAvailable(site) || p.f.PaidQuests[q.ID].XP+p.f.roadCredit(q.ID) != q.XP {
 				t.Fatal("lost rescue or yew")
 			}
 			t.Logf("Chair %.1fs %d kills", p.f.Elapsed-start, p.kills-kills)

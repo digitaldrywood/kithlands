@@ -94,7 +94,7 @@ func TestEarnedColdLamps(t *testing.T) {
 			xp := c.f.Progress.XP
 			c.claim(q.ID)
 			trialCheckpoint(p, dir)
-			if !c.f.done(q.ID) || c.f.Progress.XP-xp != q.XP || c.f.Marks[lampCrew] != k+1 || c.f.Marks[lampPhase] != 0 {
+			if !c.f.done(q.ID) || c.f.Progress.XP-xp+c.f.roadCredit(q.ID) != q.XP || c.f.Marks[lampCrew] != k+1 || c.f.Marks[lampPhase] != 0 {
 				c.fail("lost outcome after turn-in")
 			}
 		})

@@ -90,12 +90,12 @@ func TestEarnedLaunch(t *testing.T) {
 			save("stamped")
 			xp, gold := f.Progress.XP, f.Gold
 			c.claim(j.Quest.ID)
-			if !f.done(j.Quest.ID) || f.Gold != gold+j.Quest.Gold || f.Progress.XP != xp+j.Quest.XP {
+			if !f.done(j.Quest.ID) || f.Gold != gold+j.Quest.Gold || f.Progress.XP-xp+f.roadCredit(j.Quest.ID) != j.Quest.XP {
 				c.fail("licence still waiting")
 			}
 			save("paid")
 			c.tick("reply:toll:" + f.secondToll.shoals.Launch.Return.Site + ":2:0:0")
-			if f.progress(j.Quest) != 3 || f.Gold != gold+j.Quest.Gold || f.Progress.XP != xp+j.Quest.XP {
+			if f.progress(j.Quest) != 3 || f.Gold != gold+j.Quest.Gold || f.Progress.XP-xp+f.roadCredit(j.Quest.ID) != j.Quest.XP {
 				t.Fatal("duplicate approval")
 			}
 		})

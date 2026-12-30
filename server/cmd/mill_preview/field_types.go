@@ -270,6 +270,7 @@ type fieldRules struct {
 		LegacySeconds                                    int
 		Buff                                             string
 	}
+	RoadXP         map[string]roadReward                    `json:"road_xp"`
 	RoadRecovery   roadRecoveryRule                         `json:"road_recovery"`
 	ManaRecovery   struct{ Full, Casting, Seconds float64 } `json:"mana_recovery"`
 	ValePatrolXP   struct{ Duo, Trio int }                  `json:"vale_patrol_xp"`

@@ -43,7 +43,7 @@ func TestKeelRoute(t *testing.T) {
 			p.claim(q.ID)
 			p.continuous = false
 			trialCheckpoint(p, dir)
-			if !p.f.done(q.ID) || p.kills != kills+1 || p.f.PaidQuests[q.ID].XP != q.XP {
+			if !p.f.done(q.ID) || p.kills != kills+1 || p.f.PaidQuests[q.ID].XP+p.f.roadCredit(q.ID) != q.XP {
 				p.fail("lost keel progress")
 			}
 			t.Logf("Keel %.1fs casts=%v", p.f.Elapsed-before, p.patrolCasts)
@@ -220,7 +220,7 @@ func TestEarnedKeelPatch(t *testing.T) {
 			p.visit(q.NPC)
 			p.claim(q.ID)
 			trialCheckpoint(p, dir)
-			if !p.f.done(q.ID) || p.f.PaidQuests[q.ID].XP != q.XP || p.kills != 1 || p.wipes != 0 {
+			if !p.f.done(q.ID) || p.f.PaidQuests[q.ID].XP+p.f.roadCredit(q.ID) != q.XP || p.kills != 1 || p.wipes != 0 {
 				p.fail("keel handoff")
 			}
 			t.Logf("repair %s %.1fs", name, p.f.Elapsed-start)

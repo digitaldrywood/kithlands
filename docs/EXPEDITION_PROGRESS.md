@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Combat credit on both roads · #354
+
+[Four matched departures](proofs/expedition-handoff-4qzzbmTz/combat.csv) on the combat branch earned 13–19% of XP during fights. On Orchard, an earlier level reduced one ordinary kill by 2 XP. Each optional boss granted a separate 125 XP on first victory during its quest. [Two Aster previews](proofs/expedition-handoff-4qzzbmTz/wedge.webp) confirm that 220 plus 430 and 145 plus 505 both settle the 650 XP reward. TestRoadXP and TestRoadXPBrackets passed on the integrated build, covering old saves, partially credited saves, abandoned targets, level thresholds and regular cap isolation. The 76 full runs on the earlier build predate these rewards.
+
 ## December 30 · Pressure at the balance cage · #354
 
 [Loose bricks in Chromium](proofs/expedition-handoff-4qzzbmTz/bricks.webp) warns the group that a hit can draw the kite. On the same earned trio approach, ignoring the strike increased damage from 122 to 278 and healing casts from two to seven. Minimum health fell from 58% to 9%. An active trio took three damage and an active solo took 56, unchanged. A manual switch to Rook interrupted the strike. The browser check used a saved encounter, the figures came from TestEarnedBalanceCage on the encounter branch.

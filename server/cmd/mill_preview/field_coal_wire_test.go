@@ -107,7 +107,7 @@ func TestEarnedWireCrew(t *testing.T) {
 				p.claim(coil.ID)
 				duration[branch], distance[branch] = p.f.Elapsed-start, p.walked-walk
 				t.Logf("%s %.1fs %.1fm %d kills %d downs", label, duration[branch], distance[branch], p.kills-kills, p.downs)
-				if p.f.PaidQuests[coil.ID].XP != coil.XP || p.f.PaidQuests[pitch.ID].XP != pitch.XP || p.f.Marks[coilTrail] != 2 || p.f.Marks[coilClue] != 1 || p.downs != 0 || p.kills <= kills {
+				if p.f.PaidQuests[coil.ID].XP+p.f.roadCredit(coil.ID) != coil.XP || p.f.PaidQuests[pitch.ID].XP != pitch.XP || p.f.Marks[coilTrail] != 2 || p.f.Marks[coilClue] != 1 || p.downs != 0 || p.kills <= kills {
 					p.fail("lost robber or changed wages")
 				}
 				site, item := d.Whistle.Settings[1].Site, d.Stock[1]

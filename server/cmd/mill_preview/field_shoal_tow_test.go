@@ -45,7 +45,7 @@ func TestEarnedTowProof(t *testing.T) {
 					p.fail("bad record")
 				}
 				p.claim(q.ID)
-				if p.f.PaidQuests[q.ID].XP != q.XP {
+				if p.f.PaidQuests[q.ID].XP+p.f.roadCredit(q.ID) != q.XP {
 					p.fail("extra credit")
 				}
 				p.acceptQuest(reef.ID)
@@ -95,7 +95,7 @@ func TestEarnedTowProof(t *testing.T) {
 					p.tick("talk:" + reef.ID)
 					p.turn("reply:complete:" + reef.ID + ":" + p.v.Council.Errand.Choices[watch].ID)
 					trialCheckpoint(p, dir)
-					if !p.f.done(reef.ID) || p.f.Marks[shoalWatch] != watch+1 || p.f.PaidQuests[reef.ID].XP != reef.XP || p.wipes != 0 {
+					if !p.f.done(reef.ID) || p.f.Marks[shoalWatch] != watch+1 || p.f.PaidQuests[reef.ID].XP+p.f.roadCredit(reef.ID) != reef.XP || p.wipes != 0 {
 						p.fail("light not safe")
 					}
 					save("paid")

@@ -566,11 +566,11 @@ func (f *fieldSession) questPage(m questMeeting) *councilCard {
 	if f.revisiting(q) {
 		count = f.progress(q)
 	}
-	details := &errandDetails{PartyGuide: q.PartyGuide, Status: status, Level: q.Level, Count: min(count, q.Goal), Goal: q.Goal, XP: f.questXP(q.Level, q.XP), Gold: q.Gold}
+	details := &errandDetails{PartyGuide: q.PartyGuide, Status: status, Level: q.Level, Count: min(count, q.Goal), Goal: q.Goal, XP: f.remainingQuestXP(q), Gold: q.Gold}
 	if pair := q.PairedVictory; pair != nil && pair.AlternatePartner == "" && f.Marks["paired:"+q.ID] > 0 {
 		details.Count, details.Goal = 2, 2
 	}
-	details.Training = f.questTraining(q.Level, q.XP)
+	details.Training = f.questTrainingFor(details.XP, q.Level, q.XP)
 	details.Regroup = f.lightshipRest(site)
 	if status == "offer" || status == "active" {
 		details.Work = f.questAdvice(q)
@@ -940,7 +940,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		} else if id == "salt_wages" && q.ID == storeQuest && f.activeLevel() < 15 && f.hostStatus(q) == "offer" {
 			leads = append(leads, q)
 		} else if id == fuelHunt && q.ID == f.secondToll.cargo.Quench.Quest.ID && f.activeLevel() < f.secondToll.cargo.Jobs[2].Quest.Level && f.hostStatus(q) == "offer" {
-			q.Name = fmt.Sprintf("%s · %d XP", q.Name, f.questXP(q.Level, q.XP))
+			q.Name = fmt.Sprintf("%s · %d XP", q.Name, f.remainingQuestXP(q))
 			leads = append(leads, q)
 		} else if q.ID == passCart && f.freightHuntLead(id, q) {
 			q.Name = "Solo · " + q.Name

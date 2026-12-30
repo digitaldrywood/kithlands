@@ -886,6 +886,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	if bonus > 0 {
 		s.Message += " • Includes " + strconv.Itoa(bonus) + " rested XP"
 	}
+	if xp > 0 && !f.Contract.owns(e.ID) {
+		f.payRoadXP(e.ID)
+	}
 	if f.Contract.owns(e.ID) {
 		elite := f.contractStage().Elite != ""
 		for _, other := range f.contractEnemies() {

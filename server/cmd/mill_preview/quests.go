@@ -126,6 +126,7 @@ type rewardRefit struct {
 }
 
 type questDef struct {
+	combatPaid                                                    int
 	Refit                                                         *rewardRefit
 	SplitApproach                                                 *splitApproach
 	BankRoute                                                     *bankRoute
@@ -1815,7 +1816,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			}
 		}
 		row.Companion = q.Companion
-		f.previewJournalReward(&row, q, f.questXP(q.Level, q.XP))
+		f.previewJournalReward(&row, q, f.remainingQuestXP(q))
 		if q.Companion != "" {
 			row.Description = f.hero(q.Companion).Name + " • " + row.Description
 		}
@@ -2298,7 +2299,7 @@ func (f *fieldSession) questChoiceAt(action, choice string, signal *workSignal) 
 		if f.Pinned == q.ID {
 			f.Pinned = ""
 		}
-		xp, training := f.awardQuestXP(q.Level, q.XP)
+		xp, training := f.payQuestBalance(q)
 		f.Gold += q.Gold
 		f.Progress.Message = fmt.Sprintf("%s  •  +%d XP  •  +%d gold", q.Name, xp, q.Gold)
 		var loot []string

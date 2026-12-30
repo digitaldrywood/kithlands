@@ -128,7 +128,7 @@ func TestShoalInquiry(t *testing.T) {
 				} else {
 					c.claim(q.ID)
 				}
-				if !c.f.done(q.ID) || c.f.Gold != gold+q.Gold || c.f.Progress.XP != xp+q.XP {
+				if !c.f.done(q.ID) || c.f.Gold != gold+q.Gold || c.f.Progress.XP-xp+c.f.roadCredit(q.ID) != q.XP {
 					c.fail("changed payout " + q.ID)
 				}
 				trialCheckpoint(p, dir)

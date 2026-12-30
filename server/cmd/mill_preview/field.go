@@ -456,6 +456,9 @@ func (g *game) loadField(dir, path string, seed int64, b []byte) (*fieldSession,
 	if err = f.checkPierSupply(); err != nil {
 		return nil, err
 	}
+	if err = f.checkRoadXP(); err != nil {
+		return nil, err
+	}
 	if err = f.initFrontierLevels(); err != nil {
 		return nil, err
 	}
