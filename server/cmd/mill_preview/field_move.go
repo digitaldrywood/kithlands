@@ -1030,6 +1030,10 @@ func (f *fieldSession) currentPatrol(i int) patrol {
 	if p.ID == pressHound && f.Foes[i].Cast == f.secondToll.sound.Press.Charge.Name {
 		p.Opener = &f.secondToll.sound.Press.Charge
 	}
+	if p.ID == yardKiteID && f.watchingSilver() {
+		p.point = f.secondToll.coal.Yard.Glare.Perch
+		p.ToX, p.ToZ = p.X, p.Z
+	}
 	if p.ID == yardChewer && p.Opener != nil && p.FollowUp != nil && i < len(f.Foes) {
 		e := &f.Foes[i]
 		if e.Cast == p.Opener.Name && f.impactCount(point{e.AOEX, e.AOEZ}, p.FollowUp.Radius) > 1 {

@@ -1271,6 +1271,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		f.pending = ""
 		f.Progress.Message = e.Name + " spotted you!"
+		if e.ID == yardWick {
+			f.silverAlarm()
+		}
 		if joining && f.sharedPatrolXP(e.ID) && !f.elite(e) {
 			f.Progress.Message = e.Name + " joined • Run or click open ground to break away."
 		}

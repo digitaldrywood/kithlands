@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · The exposed silver can call a second patrol · #354
+
+[The tracker now fits the safer approach](proofs/expedition-reflector-zwTJgaSn/reflector.webp). Returning by the vat keeps the silver out of sight. Walking straight across the bright apron draws the Kiln kite while the Wick thief dives. Seven earned probes covered direct and shaded approaches, retreat and basic attacks. The same trio took 19 damage when actively led against the pair and 582 damage with a down on basic attacks. Both exits remained available to a solo founder. TestSilverAlarm, TestEarnedSilverApproach and both TestHoistOrders runs passed.
+
 ## December 29 · Imrie’s punch reaches Kite Island · #354
 
 The name on the claim now determines [what the crew can salvage](proofs/expedition-press-SO0yBus2/press.webp). A signed claim supplies the smith’s pattern for iron. A numbered slip points to a reusable lens. Three earned tests reached level 16 and crafted gear after completing the island work. The no-claim control retained normal amber salvage. The two claim runs shared a departure. The no-claim run used a separate earned hero. TestBackPayDispute, TestEarnedPressPatterns, TestPressPattern and TestKiteForge passed.

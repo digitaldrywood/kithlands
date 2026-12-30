@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"maps"
+	"os"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -63,6 +64,14 @@ func pilotYardReturns(p *pilgrimage, dir string, skilled bool, limit int, stopBe
 			}
 			s := c.f.hoistStep(j, n)
 			coalGuide(p, q, s.Site, true)
+			if out := os.Getenv("KITHLANDS_GLARE_SAVES"); out != "" && i == 2 && n == 2 && c.roles != nil && c.roles.matched != nil {
+				if err := c.f.writeSave(filepath.Join(out, fmt.Sprintf("lining-%d.json", c.f.Progress.Size)), os.Link); err != nil {
+					c.t.Fatal(err)
+				}
+			}
+			if i == 2 && n == 2 && len(c.v.Party) == 1 {
+				c.approachQuest("use:" + j.Steps[0].Site)
+			}
 			if n == 0 && i < 3 && skilled {
 				node := c.f.economy.Nodes[j.Resource]
 				before := c.f.count(node.Item)
@@ -329,5 +338,124 @@ func TestHoistKeepsSage(t *testing.T) {
 	f.reply(verb)
 	if f.count("sage") != 1 || f.progress(j.Quest) != 2 {
 		t.Fatal("spare sage rejected")
+	}
+}
+
+func TestSilverAlarm(t *testing.T) {
+	f, err := testGame(t).newField(trialBandDir(t), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.openSchool()
+	f.awardXP(f.rules.Levels[15] - f.Progress.XP)
+	f.rest(&f.Progress)
+	d := &f.secondToll.coal.Yard
+	j := d.Jobs[2]
+	lamp := f.place(j.Steps[2].Site)
+	wi, wick := f.liveFoe(yardWick)
+	ki, kite := f.liveFoe(yardKiteID)
+	if wick == nil || kite == nil {
+		t.Fatal("missing reflector patrols")
+	}
+	old := f.currentPatrol(ki)
+	f.questItem("accepted:"+j.Quest.ID, 1)
+	f.questItem(j.Quest.Event, 1)
+	f.warpInFormation(lamp.add(point{X: -5}))
+	f.silverAlarm()
+	if kite.Chasing {
+		t.Fatal("alarm before collecting silver")
+	}
+	f.Marks[j.Quest.Event] = 2
+	f.warpInFormation(lamp.add(point{Z: -4}))
+	f.silverAlarm()
+	if kite.Chasing {
+		t.Fatal("alarm in shade")
+	}
+	f.warpInFormation(lamp.add(point{X: -5}))
+	wick.point = f.anchor()
+	kite.point = d.Glare.Perch
+	f.advanceFoe(wi, .1)
+	if !wick.Chasing || !kite.Chasing || kite.Muster != lamp.ID {
+		t.Fatal("west approach did not link the patrols")
+	}
+	f.warpInFormation(f.place(j.Steps[0].Site).point)
+	f.advanceFoe(ki, .1)
+	if kite.Chasing || kite.Muster != "" || !kite.Returning {
+		t.Fatal("kite followed past silver vat")
+	}
+	f.Marks[j.Quest.Event] = 3
+	if f.currentPatrol(ki).point != old.point {
+		t.Fatal("kite never returned to the oven")
+	}
+}
+
+func TestEarnedSilverApproach(t *testing.T) {
+	root := os.Getenv("KITHLANDS_GLARE_REPLAY")
+	if root == "" {
+		t.Skip("set the directory containing the solo and Auto silver lining saves")
+	}
+	dir := trialBandDir(t)
+	for _, size := range []int{1, 3} {
+		g := testGame(t)
+		g.chooseFounder = true
+		modes := []string{"direct", "shade", "retreat"}
+		if size == 1 {
+			g = trialGame20(t)
+		} else {
+			modes = append(modes, "basic")
+		}
+		for _, mode := range modes {
+			t.Run(fmt.Sprintf("%d-%s", size, mode), func(t *testing.T) {
+				path := restSaveCopy(t, filepath.Join(root, fmt.Sprintf("lining-%d.json", size)))
+				f, err := g.newField(dir, path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, dodgeWarnings: true, provisioned: true, pressure: &partyPressure{}, roles: &roadRoles{}, companionsOnly: mode == "basic"}
+				j := f.secondToll.coal.Yard.Jobs[2]
+				if f.Progress.Size != size || f.progress(j.Quest) != 2 {
+					t.Fatal("expected silver on the apron")
+				}
+				vat, lamp := f.place(j.Steps[0].Site), f.place(j.Steps[2].Site)
+				if mode == "shade" {
+					c.approachQuest("use:" + vat.ID)
+				}
+				paired, escaped := false, false
+				for range 500 {
+					kite := f.foe(yardKiteID)
+					if kite != nil && kite.Chasing {
+						if mode == "shade" || escaped {
+							c.fail("kite followed through the shade")
+						}
+						if !paired && kite.Muster == lamp.ID {
+							paired = true
+							if out := os.Getenv("KITHLANDS_GLARE_ALARM"); mode == "direct" && out != "" {
+								if err := f.writeSave(filepath.Join(out, fmt.Sprintf("kite-%d.json", size)), os.Link); err != nil {
+									t.Fatal(err)
+								}
+							}
+						}
+					}
+					switch {
+					case mode == "retreat" && paired && !escaped:
+						eliteWalk(c, vat.point)
+						escaped = f.near(vat) && !c.v.Combat
+					case c.v.Combat:
+						c.fight()
+					case f.near(lamp):
+						pierChoice(c, lamp.ID, ":2:0")
+					default:
+						eliteWalk(c, lamp.point)
+					}
+					if f.progress(j.Quest) == 3 {
+						break
+					}
+				}
+				t.Logf("linked=%t escaped=%t kills=%d minHP=%d downs=%d", paired, escaped, c.kills, c.low, c.downs)
+				if paired != (mode != "shade") || escaped != (mode == "retreat") || f.progress(j.Quest) != 3 || c.wipes != 0 {
+					c.fail("wrong silver outcome")
+				}
+			})
+		}
 	}
 }

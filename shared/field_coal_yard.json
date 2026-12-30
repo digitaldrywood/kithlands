@@ -23,6 +23,7 @@
   "ticket":"Tip Yard wagon · %s",
   "packed":"You’ve collected their parcel."
  },
+ "glare":{"perch":{"x":89,"z":1104},"shadeX":92,"alarm":"Silver flashes! The kite joins the wick thief. Run ten paces north to break away."},
  "signal":{"foes":["yard_clinker","yard_cowl"],"offer":"Myra has the other end of the rope. Send your report from here?","risk":"Eat before the cage. The kite joins the crab there. Run ten paces north to shake the kite, or return to Myra for a quiet start.","warning":"Set ballast south of the ropes. Both guards are coming. Run 10 m north of the cage to lose the kite.","alarm":"Kite inbound! Pull north to lose it."},
  "cage":{"water":"water","low":"%s has %d mana. Rest at the toolroom or interrupt the kite’s dive.","prepare":"%s has %d mana. Finish drinking before setting the weights.","switch":"Switch to %s · Drink 1 %s","sip":"Drink 1 %s","clear":"Head east to the hanging oven. Lower the bottles before the kite returns.","limeTask":"Head east. Interrupt the dive or spread out and dodge the lime aimed at your farthest ally. Release the oven.","limeReach":12,"limeWarning":"Loose lime! The kite aims for the farthest ally after its dive. Interrupt or move.","sealed":"The lime chute slammed shut. The kite has one less trick.","fracture":20,"crack":"The counterweight cracked the crab’s shell for %d damage!"},
  "splice":{
@@ -148,9 +149,9 @@
     "returnNote":"Rest at the toolroom before passing the chain catch on the way back to Myra.","readyLine":"I can see his lamp on the floor of the shed. Good. He knows we’re coming.","benefit":"Keep a piece of silver. Miners can use ore from the White Silver seam."},
    "resource":"yard_silver","source":"silver","hint":"Miners can use white silver north of the vat. Otherwise melt down the cracked cup.","donate":"Use spare silver",
    "steps":[
-    {"site":"toll_pier_coal_yard_silver","task":"Prime the vat south of the silver seam.","line":"A dented cup lies west on the Iron Apron. Its lining will coat the reflector.","choices":["Look for the cup"]},
-    {"site":"toll_pier_coal_yard_cup","task":"Salvage the cracked cup west of the vat.","line":"The outside is tin. A rag of silver peels away inside.","choices":["Strip the lining","Melt the shell"],"retry":"Take the silver alone."},
-    {"site":"toll_pier_coal_yard_lamp","task":"Rest in the toolroom if the chain chewer caught you. Silver the lamp south of the vat. Watch for the wick thief.","line":"The new plate catches the fireman’s light.","choices":["Remember the signal"]},
+    {"site":"toll_pier_coal_yard_silver","task":"Prime the vat south of the silver seam.","line":"The cup west of here has a silver lining. Bring silver back through the shade here. In the open, the kite spots the glint and joins the wick thief.","choices":["Look for the cup"]},
+    {"site":"toll_pier_coal_yard_cup","task":"Salvage the cracked cup west of the vat.","line":"The outside is tin. The silver lining catches the light. Go back to the vat before turning south to lose the kite.","choices":["Strip the lining","Melt the shell"],"retry":"Take the silver alone."},
+    {"site":"toll_pier_coal_yard_lamp","task":"Reach the lamp via the vat to avoid the kite.","line":"The new plate catches the fireman’s light.","choices":["Remember the signal"]},
     {"site":"toll_pier_coal_yard_rope","task":"Answer on the signal ropes west of the lamp.","line":"The longer signal comes back on the opposite side.","choices":["Double pull left","Double pull right"],"retry":"The longer part goes on the opposite rope. First is left, second is right."}]},
   {"quest":{"id":"coal_lift","level":17,"npc":"coal_myra","name":"The travelling oven","xp":590,"gold":28,"icon":"armor","quality":2,
     "description":"Myra • That’s a full load. Read the brass plate on the drum and remember to count the trolley. Pack a hot supper for the crossing from cage to oven. You can also rest in the toolroom by the alley.",

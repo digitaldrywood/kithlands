@@ -9,6 +9,7 @@ import (
 )
 
 const yardPrefix = coalPrefix + "yard_"
+const yardWick = "yard_light"
 const yardChewer = "yard_jaw"
 const yardClinker = "yard_clinker"
 const yardKiteID = "yard_cowl"
@@ -17,8 +18,13 @@ const yardSealed = "yard:lime-sealed"
 type coalYard struct {
 	Bottles    bottleRun
 	LooseChain string
-	Signal     workSignal
-	Cage       struct {
+	Glare      struct {
+		Perch  point
+		ShadeX float64
+		Alarm  string
+	}
+	Signal workSignal
+	Cage   struct {
 		Water, Low, Prepare, Switch, Sip     string
 		LimeReach                            float64
 		LimeWarning, LimeTask, Sealed, Clear string
@@ -109,6 +115,11 @@ func (f *fieldSession) checkCoalYard() error {
 	}
 	if d.LooseChain == "" {
 		return fmt.Errorf("missing chain chewer warning")
+	}
+	lamp := f.place(d.Jobs[2].Steps[2].Site)
+	glare := d.Glare
+	if glare.Alarm == "" || glare.ShadeX >= lamp.X || glare.ShadeX <= glare.Perch.X || glare.Perch.dist(lamp.point) > musterRadius || !f.mesh.clear(glare.Perch, lamp.point) {
+		return fmt.Errorf("invalid reflector perch")
 	}
 	bowl := d.Cage
 	if f.material(bowl.Water).Use != "Drink" || f.rules.Supplies[bowl.Water].Seconds <= 0 || bowl.Low == "" || bowl.Prepare == "" || bowl.Switch == "" || bowl.Sip == "" {
@@ -356,6 +367,31 @@ func (f *fieldSession) hoistReply(site, verb string) {
 		f.give(d.Pay[i], 1)
 		f.Progress.Message += " · " + f.material(d.Pay[i]).Name
 	}
+}
+
+func (f *fieldSession) watchingSilver() bool {
+	d := &f.secondToll.coal.Yard
+	if len(d.Jobs) < 3 || f.Marks["accepted:coal_reflector"] == 0 || f.done("coal_reflector") {
+		return false
+	}
+	return f.progress(d.Jobs[2].Quest) < 3
+}
+
+func (f *fieldSession) silverAlarm() {
+	d := &f.secondToll.coal.Yard
+	if !f.watchingSilver() || f.anchor().X >= d.Glare.ShadeX || f.progress(d.Jobs[2].Quest) != 2 {
+		return
+	}
+	lamp := d.Jobs[2].Steps[2].Site
+	if f.anchor().dist(f.place(lamp).point) > musterRadius {
+		return
+	}
+	kite := f.foe(yardKiteID)
+	if kite == nil || kite.Chasing || f.wardedPatrol(kite) || f.Contract.owns(kite.ID) || kite.Muster != "" {
+		return
+	}
+	kite.Chasing, kite.Muster, kite.Timer = true, lamp, 1.25
+	f.Progress.Message = d.Glare.Alarm
 }
 
 func (f *fieldSession) kilnLimeTarget(e *foeState) int {
