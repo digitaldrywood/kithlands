@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Two earned crossings beyond the Lightship · #354
+
+On cfe9def4f with the private frontier rules, TestFrontierCrossing took the same earned Lightship heroes across Walking Wood and Lantern Shelf without resetting the party, assigning rewards or changing their position. The solo founder crossed from 13,638 to 19,387 XP in 1,139.2 simulated seconds, 829.4 moving and 43.9 fighting. The trio went from 13,561 to 19,322 XP in 1,090.7 seconds, 861.6 moving and 25.6 fighting. Both reached 22 and reloaded, neither fell. These were 16 trial jobs at level 20 and a projected equipment and talent schedule. Both parties fell short of 21 after the first six assignments. TestShelfCampaign repeated the 13 Shelf jobs separately at cap 20. Level 21 remains closed. Fix the long stretches of empty walking, the first progression gap and the fixed enemy tiers before judging the route. Human playtime remains unmeasured.
+
 ## December 29 · Ink across the customs office · #354
 
 TestEarnedCourtRoad passed six controls from earned saves. Both solo recovery runs took Chain drag and Ink cloud, fell to 41% and finished without a down. Interrupting the echo took 285.1 simulated seconds. Spending one water to prevent it took 286.9. The [Court air pump](proofs/expedition-ink-echo-jBiJ7EAb/ink-echo.webp) was checked in the browser. TestShortOar, TestMintSafetyLine, TestSaltDiveAir and TestSealCutterApproach passed together. No human playtime measured.

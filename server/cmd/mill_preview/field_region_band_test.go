@@ -383,8 +383,8 @@ func TestFrontierPassageWithoutRepeats(t *testing.T) {
 	}
 }
 
-func TestFrontierBandKit(t *testing.T) {
-	dir := frontierBandDir(t)
+func frontierGame(t *testing.T, dir string) (*game, fieldRules) {
+	t.Helper()
 	prior := fresh(t)
 	proposeTwentyFromSave(t, prior)
 	raw, err := os.ReadFile(filepath.Join(dir, "field_combat.json"))
@@ -400,6 +400,12 @@ func TestFrontierBandKit(t *testing.T) {
 	g := testGame(t)
 	g.talentBand = &book
 	g.chooseFounder = true
+	return g, rules
+}
+
+func TestFrontierBandKit(t *testing.T) {
+	dir := frontierBandDir(t)
+	g, rules := frontierGame(t, dir)
 	f, err := g.newField(dir, "")
 	if err != nil {
 		t.Fatal(err)
