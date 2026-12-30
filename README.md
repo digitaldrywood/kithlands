@@ -214,6 +214,8 @@ Before the balance cage, [pack Drovers’ supper at the Pay drum](docs/proofs/ex
 
 If both fitters make it through the grate, listen to Pell’s report on the roof. Their [offer at the Soot cage](docs/proofs/expedition-crossroads-McnKIqSF/fitters.webp) depends on how you got them out. Check your First Aid skill before trading the roof share for Moonblossom bandages.
 
+In The last load of slate, [choose which roof to repair](docs/proofs/expedition-bell-IRmDFxhE/orr.webp). Get everyone clear of Orr’s first Quenching bell and let it ring. If you roofed the cage, Dessa catches the hammer and buys two more seconds to strike. If you roofed the dorm, [Yor’s crew pours brine](docs/proofs/expedition-bell-IRmDFxhE/brine.webp) for 6% of Orr’s maximum health.
+
 During A walking chord, listen for the tapping beneath the Glass striker. [Ring for the repair crew](docs/proofs/expedition-pump-AiGQbNSe/chord.webp) to take both scavengers together, or spend one water to separate them. At the Pay drum after the fight, you can [send one flask ahead](docs/proofs/expedition-flask-E5Z5wWXa/send.webp) with Pell’s runner. This takes it out of your bags. Choose [Flood the flue](docs/proofs/expedition-flask-E5Z5wWXa/striker.webp) at the Glass striker to use the delivery even if the party drank everything else. Return to the striker after the fight. Use the felt against Orr or cover the crew that missed out on the roof.
 
 On the Orchard road, Gwen offers 20 gold or a pair of [Foldwalker’s greaves](docs/proofs/expedition-home-zYRbomBM/guards.webp) after The dog that stayed. Select the wearer first, compare the two fittings, then choose the reward. You can equip it from the receipt.

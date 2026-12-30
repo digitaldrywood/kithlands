@@ -39,7 +39,13 @@ type coalChoir struct {
 	Bridge   bridgeDefense
 	Filter   steamFilter
 	Rescue   choirRescueDef
-	Striker  struct {
+	bell     string
+	RoofHelp struct {
+		Brine                           int
+		Hold                            float64
+		Choices, Offer, Warning, Result [2]string
+	}
+	Striker struct {
 		Drain, Repair               int
 		Hammer, Pitch, Muted, Live  string
 		Empty, Bait, Slate          string
@@ -158,6 +164,10 @@ func (f *fieldSession) checkChoir() error {
 	if f.material(d.Lens.Item).ID == "" || d.Lens.Lead == "" || d.Lens.Saved == "" || d.Lens.Lost == "" {
 		return fmt.Errorf("missing oil thief lens")
 	}
+	h := &d.RoofHelp
+	if h.Brine < 1 || h.Brine > d.Shatter || h.Hold <= 0 || slices.Contains(h.Choices[:], "") || slices.Contains(h.Offer[:], "") || slices.Contains(h.Warning[:], "") || strings.Count(h.Result[0], "%d") != 1 || strings.Count(h.Result[1], "%g") != 1 {
+		return fmt.Errorf("invalid roof crew help")
+	}
 	if err := d.Spring.check(f); err != nil {
 		return err
 	}
@@ -233,7 +243,12 @@ func (f *fieldSession) checkChoir() error {
 	r.bothOff = slices.Clone(r.pipeOff)
 	r.bothOff[0].Levy.Warning = r.Muted
 	q := d.Jobs[3].Quest
-	if d.Slot == "" || q.Keepsake == nil || q.Quality < 1 || q.Quality >= len(f.economy.Rarities) || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == choirKeeper && p.Level == 20 && f.inChoir(p.point) }) {
+	for _, p := range f.world.Patrols {
+		if p.ID == choirKeeper && p.Level == 20 && f.inChoir(p.point) && p.Opener != nil {
+			d.bell = p.Opener.Name
+		}
+	}
+	if d.bell == "" || d.Slot == "" || q.Keepsake == nil || q.Quality < 1 || q.Quality >= len(f.economy.Rarities) {
 		return fmt.Errorf("invalid Choir keeper")
 	}
 	f.economy.Drops.QuestSlots[q.ID] = d.Slot
@@ -383,6 +398,9 @@ func (f *fieldSession) choirStep(i, n int) riverStep {
 			s.Line = d.Crew.Wrapped
 			s.Choices = []string{d.Crew.Both}
 		}
+		if roof := f.roofCrew(); n == 0 && roof != 0 {
+			s.Line += " " + d.RoofHelp.Offer[roof-1]
+		}
 		if n == 0 && f.Marks[choirRetry] > 0 {
 			s.Task = d.Rescue.Retry
 		}
@@ -404,6 +422,9 @@ func (f *fieldSession) choirStep(i, n int) riverStep {
 		}
 	case 4:
 		if n == 0 {
+			if q := d.Jobs[3].Quest; q.Level <= len(f.rules.Levels) && !f.done(q.ID) && f.progress(q) < q.Goal {
+				s.Choices = d.RoofHelp.Choices[:]
+			}
 			return f.bottleShipping(s)
 		}
 		if n == 1 {
@@ -860,6 +881,36 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 	f.Progress.Message = q.ReturnNote
 	if n+1 < q.Goal {
 		f.Progress.Message = f.choirStep(i, n+1).Task
+	}
+}
+
+func (f *fieldSession) roofCrew() int {
+	if k := f.Marks[choirRoof]; (k == 1 || k == 2) && f.done("coal_roof") {
+		return k
+	}
+	return 0
+}
+
+func (f *fieldSession) bellCrew(e *foeState) int {
+	if e.ID == choirKeeper && e.Cast != "" && e.Cast == f.secondToll.coal.Choir.bell && f.Marks[choirCall] > 0 && e.Marked != 0 {
+		return f.roofCrew()
+	}
+	return 0
+}
+
+func (f *fieldSession) catchBell(e *foeState) {
+	if f.Marks[choirCall] == 0 || e.HP <= 1 {
+		return
+	}
+	h := &f.secondToll.coal.Choir.RoofHelp
+	switch f.roofCrew() {
+	case 1:
+		damage := min(e.HP-1, e.MaxHP*h.Brine/100)
+		e.HP -= damage
+		f.Progress.Message = fmt.Sprintf(h.Result[0], damage)
+	case 2:
+		e.Stun += h.Hold
+		f.Progress.Message = fmt.Sprintf(h.Result[1], h.Hold)
 	}
 }
 

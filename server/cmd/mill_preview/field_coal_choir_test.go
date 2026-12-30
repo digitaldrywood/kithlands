@@ -822,3 +822,151 @@ func TestOrrDrum(t *testing.T) {
 		})
 	}
 }
+
+func TestEarnedRoofBell(t *testing.T) {
+	source := os.Getenv("KITHLANDS_ROOF_BELL")
+	if source == "" {
+		t.Skip("set KITHLANDS_ROOF_BELL to a fresh trial trio at the striker before opening the roof line")
+	}
+	dir := trialBandDir(t)
+	for side, name := range []string{"dorm", "cage"} {
+		t.Run(name, func(t *testing.T) {
+			p := wireCrewPilot(t, dir, source, 1)
+			c := p.campaign
+			d := c.f.secondToll.coal.Choir
+			j := d.Jobs[4]
+			orr := d.Jobs[3]
+			if c.f.Marks[choirRoof] != 0 || c.f.progress(d.Jobs[2].Quest) != 3 {
+				t.Fatal("expected unopened slate line")
+			}
+			pierChoice(c, strikerSite, ":3:0")
+			p.claim("coal_interval")
+			p.acceptQuest(j.Quest.ID)
+			c.visit(j.Steps[0].Site)
+			if c.v.Council == nil || len(c.v.Council.Replies) < 2 || c.v.Council.Replies[side].Label != d.RoofHelp.Choices[side] {
+				c.fail("no slate preview")
+			}
+			p.saveMintGuide(name + "-points")
+			replyPier(c, j.Steps[0].Site, fmt.Sprintf(":0:%d", side))
+			if c.f.roofCrew() != 0 {
+				t.Fatal("crew before delivery")
+			}
+			pilotSlate(p, dir, j.Quest, false)
+			pierChoice(c, j.Steps[1].Site, ":1:0")
+			p.claim(j.Quest.ID)
+			p.acceptQuest(orr.Quest.ID)
+			c.visit(strikerSite)
+			p.saveMintGuide(name + "-striker")
+			p.continuous = false
+			trialCheckpoint(p, dir)
+			if c.f.roofCrew() != side+1 {
+				t.Fatal("roof lost")
+			}
+			c.visit(strikerSite)
+			if c.v.Council == nil || !strings.Contains(c.v.Council.Clue, d.RoofHelp.Offer[side]) {
+				c.fail("missing crew pledge")
+			}
+			replyPier(c, strikerSite, ":0:0")
+			c.input(fieldCommand{Order: &fieldOrder{Mode: "party_profiles", Hero: c.f.Lineup[c.f.Leader], Switch: "auto"}})
+			c.input(fieldCommand{Formation: "spread"})
+			start := c.f.Elapsed
+			i, e := c.f.liveFoe(choirKeeper)
+			op := c.f.currentPatrol(i).Opener
+			c.input(fieldCommand{Go: true, point: c.f.place(orr.Steps[1].Site).point})
+			for k := 0; k < 60 && e.dist(c.f.anchor()) > 12 && !c.v.Combat; k++ {
+				c.tick("")
+			}
+			c.tick("engage:" + choirKeeper)
+			seen := false
+			for k := 0; k < 750 && c.f.Marks[choirCall] != 0 && c.wipes == 0; k++ {
+				if e.Cast == op.Name && liveBlast(e) {
+					if !seen {
+						cue := c.v.Enemies[i]
+						if cue.CastWarning != d.RoofHelp.Warning[side] || !cue.PriorityWarning {
+							t.Fatal("lost bell warning", cue.CastWarning)
+						}
+						p.saveMintGuide(name + "-bell")
+						seen = true
+					}
+					if exit := c.v.Party[c.f.Leader].DodgeExit; exit != nil {
+						c.input(fieldCommand{Go: true, point: *exit})
+					} else {
+						c.tick("")
+					}
+					if !liveBlast(e) {
+						t.Logf("after bell HP=%d/%d stun=%.2f message=%s", e.HP, e.MaxHP, e.Stun, c.f.Progress.Message)
+						if e.Stun < op.Recovery-.15 || side == 1 && e.Stun < op.Recovery+d.RoofHelp.Hold-.15 || side == 0 && e.HP > e.MaxHP-e.MaxHP*d.RoofHelp.Brine/100 {
+							t.Logf("crew positions %+v", c.f.Members)
+							c.fail("missed crew response")
+						}
+					}
+					continue
+				}
+				c.fight()
+			}
+			if !seen || c.wipes > 0 || c.f.progress(orr.Quest) != orr.Quest.Goal || e.LootID == "" {
+				c.fail("lost duel")
+			}
+			t.Logf("Orr %.1fs, min %d%%", c.f.Elapsed-start, c.low)
+		})
+	}
+}
+
+func TestRoofBell(t *testing.T) {
+	dir := trialBandDir(t)
+	for _, team := range []bool{false, true} {
+		t.Run(fmt.Sprint(team), func(t *testing.T) {
+			p := choirPilot(t, dir, team)
+			f := p.f
+			f.questItem(choirCall, choirRescue)
+			f.questItem("done:coal_roof", 1)
+			d := &f.secondToll.coal.Choir
+			for _, test := range []struct {
+				roof     int
+				response string
+			}{
+				{0, "clear"}, {1, "clear"}, {2, "clear"}, {1, "block"}, {2, "hit"}, {1, "empty"}, {2, "interrupt"},
+			} {
+				f.Marks[choirRoof] = test.roof
+				f.revivePatrol(choirKeeper)
+				i, e := f.liveFoe(choirKeeper)
+				op := f.currentPatrol(i).Opener
+				center := e.point
+				far := e.add(point{Z: -6})
+				f.warpInFormation(far)
+				for j := range f.Progress.Size {
+					f.Members[j] = far
+				}
+				if test.response != "empty" {
+					f.Members[0] = center
+				}
+				f.Shield = 0
+				e.Chasing = true
+				e.Hits = 2
+				f.markCast(e, op.Name, op.Windup, op.Radius, center)
+				want, stun := e.MaxHP, 0.0
+				switch test.response {
+				case "clear":
+					f.Members[0] = far
+					stun = op.Recovery
+					switch test.roof {
+					case 1:
+						want -= want * d.RoofHelp.Brine / 100
+					case 2:
+						stun += d.RoofHelp.Hold
+					}
+				case "block":
+					f.Shield = 5
+				case "interrupt":
+					f.stopCast(e)
+				}
+				if e.Remaining > 0 {
+					f.advanceFoe(i, e.Remaining)
+				}
+				if e.HP != want || e.Stun != stun || e.CrewBeat != 0 || f.Marks[choirCall] != choirRescue {
+					t.Fatalf("%+v hp %d/%d stun %.2f/%.2f beat %d", test, e.HP, want, e.Stun, stun, e.CrewBeat)
+				}
+			}
+		})
+	}
+}

@@ -369,7 +369,7 @@ func (f *fieldSession) forecast(frame *fieldFrame) {
 				m.Impact = e.Remaining
 				m.ImpactDuration = e.Duration
 				if j == f.Leader {
-					mustEvade = f.kiteSnare(e) || f.rescuing(e)
+					mustEvade = f.kiteSnare(e) || f.rescuing(e) || f.bellCrew(e) != 0
 				}
 				m.ImpactGuarded = guarded
 			}

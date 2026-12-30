@@ -1857,6 +1857,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			if (e.ID == shaleSlug || e.ID == bankOoze) && f.Marks[bellCharge] == wireStop(e.ID) {
 				f.Progress.Message = f.secondToll.shoals.Echo.Wire.Live
 			}
+			if e.ID == choirKeeper {
+				f.catchBell(e)
+			}
 			if e.ID == yardClinker {
 				f.dropBallast(e, p.FollowUp, center, radius, true)
 			}

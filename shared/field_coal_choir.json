@@ -350,6 +350,13 @@
   "wrapped":"The repair crew covered both ends. No hammer repairs or pitch echoes. Dodge the blows.",
   "parcel":["The repair crew lined the cage roof. Dessa added one silver ore.","The repair crew lined the bunks. Yor added two suppers."]
  },
+ "roofHelp":{
+  "brine":6,"hold":2,
+  "choices":["Roof the dorm · Crack Orr’s armour","Roof the cage · Hold Orr’s hammer"],
+  "offer":["Yor • Dry beds tonight! Clear the first bell and we’ll pour brine on his hot plates.","Dessa • The winch is dry. Clear the first bell and we’ll snag his hammer."],
+  "warning":["Everyone out for Yor’s brine. Let it ring!","Everyone out for Dessa’s chain. Let it ring!"],
+  "result":["Yor’s brine cracks Orr’s plates! −%d HP","Dessa catches the hammer! +%g s stun"]
+ },
  "striker":{
   "drain":30,"repair":4,
   "empty":"Empty drum! Interrupt or slate falls on %s.",

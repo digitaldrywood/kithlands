@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Who answers the bell · #354
+
+The [roof choice](proofs/expedition-bell-IRmDFxhE/orr.webp) now pays off at Orr. In two earned browser saves I backed away with S and saw Dessa hold the hammer or [Yor crack the plates](proofs/expedition-bell-IRmDFxhE/brine.webp). [TestEarnedRoofBell](proofs/expedition-bell-IRmDFxhE/choices.txt) measured a 4.15 second stun for the cage versus 2.15 seconds and 140 damage for the dorm. TestRoofBell checked that blocking, being hit and interrupting did not trigger help. TestSlateEdges, TestOrrDrum, TestKilnChoir and the rescue checks passed. No extra XP or loot.
+
 ## December 30 · Both rescues on a single crossing · #354
 
 Six TestMatchedMintRoads journeys from the same earned level 15 Mint trio finished at level 20 and reloaded on the gameplay in 5cf9ec665. [Three direct runs](proofs/expedition-return-rescues-wirgiTBp/direct.csv) took 18.9–19.2 simulated minutes apiece. [The same controls with both rescues](proofs/expedition-return-rescues-wirgiTBp/rescues.csv) took 21.3–21.8 minutes. Set KITHLANDS_MATCHED_RESCUES=1 for the rain well and both winches. Default followers, edited orders and two manual handoffs each added three encounters. With default followers damage rose from 615 to 863. Across 111 fights and 2.03 aggregate simulated hours there were no downs, meals, drinks or bandages. The need for recovery remains unresolved. No first-time player hours were measured.

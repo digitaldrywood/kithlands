@@ -1719,6 +1719,10 @@ func (f *fieldSession) frameInto(init bool, out *fieldOutput) fieldFrame {
 				e.PulseRadius = f.pendingPulse(&e)
 			}
 			e.CastWarning, e.OpenerTravel, e.OpeningClear, e.PulseRisk = f.openingWarning(i, &e, inside)
+			if roof := f.bellCrew(&e); roof != 0 {
+				e.CastWarning = f.secondToll.coal.Choir.RoofHelp.Warning[roof-1]
+				e.PriorityWarning = true
+			}
 			if f.chainBraced(&e) && !e.OpeningClear {
 				e.PriorityWarning = true
 				e.CastWarning = fmt.Sprintf("Collar · −%d%% damage · %s", f.secondToll.collar.Brace, e.CastWarning)

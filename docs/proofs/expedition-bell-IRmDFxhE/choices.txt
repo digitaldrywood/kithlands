@@ -1,0 +1,8 @@
+--- PASS: TestOrrDrum (9.37s)
+=== RUN   TestEarnedRoofBell/dorm
+    field_coal_choir_test.go:897: after bell HP=1871/2334 stun=2.15 message=Yor’s brine cracks Orr’s plates! −140 HP
+=== RUN   TestEarnedRoofBell/cage
+    field_coal_choir_test.go:897: after bell HP=1976/2334 stun=4.15 message=Dessa catches the hammer! +2 s stun
+--- PASS: TestEarnedRoofBell (15.08s)
+--- PASS: TestRoofBell (4.53s)
+--- PASS: TestSlateEdges (13.73s)
