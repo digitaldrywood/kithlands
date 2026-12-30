@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Party controls on both roads · #354
+
+[Ten journeys](proofs/expedition-party-control-dxbwl98d/roads.csv) passed TestMatchedMintRoads. All began from copies of the same earned Mint trio or solo source. The two party-auto runs exercised the whole-party command without editing the profiles. Both restored their plans on reload. TestPartyProfileShortcut also passed after switching leaders. TestBandTwentyMatrix passed for 38 legal class and homeland pairings. Human playtime remains unmeasured.
+
 ## December 30 · Two independent water decisions · #354
 
 Hettie’s school or infirmary choice and the Rootbound Well dial shared a save field. Each now has its own field. Older saves keep the last visible result. A choice already overwritten by the dial cannot be reconstructed. TestWrenhookWellIndependence covered fresh, legacy pipe, legacy well and tipped saves. TestWrenhook, TestRootboundWell, TestTrialCopyLegacy and TestFreshTrialIsolation passed.

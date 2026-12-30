@@ -67,7 +67,7 @@ func TestMatchedMintRoads(t *testing.T) {
 	solo := os.Getenv("KITHLANDS_MATCHED_SOLO")
 	var modes []string
 	if root != "" || os.Getenv("KITHLANDS_MATCHED_TRIO") != "" {
-		modes = append(modes, "preset", "auto", "handoffs")
+		modes = append(modes, "preset", "party-auto", "auto", "handoffs")
 	}
 	if solo != "" {
 		modes = append(modes, "solo")
@@ -181,7 +181,21 @@ func matchedMintRoad(t *testing.T, root, source, dir, road, mode string) []strin
 		p.handoffs = hand
 	}
 	if !solo {
-		p.roadOrders(profile)
+		if mode == "party-auto" {
+			var expected [3]profilePair
+			for i := range f.Progress.Size {
+				expected[i] = f.profilePair(i)
+				expected[i].Switch = "auto"
+			}
+			p.input(fieldCommand{Order: &fieldOrder{Mode: "party_profiles", Hero: f.Lineup[f.Leader], Switch: "auto"}})
+			for i := range f.Progress.Size {
+				if !reflect.DeepEqual(f.profilePair(i), expected[i]) {
+					p.fail("party auto changed the saved plan for " + f.Lineup[i])
+				}
+			}
+		} else {
+			p.roadOrders(profile)
+		}
 		if os.Getenv("KITHLANDS_MATCHED_RECOVERY") == "1" {
 			p.roadAid = &roadRecovery{packed: true}
 		}

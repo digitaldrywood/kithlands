@@ -490,6 +490,10 @@ Hold Shift before moving to walk. While running, use Shift+F to change formation
 
 Outside combat, a companion healer lets you finish your meal or bandage and can tend another ally instead. Drinking restores mana, so it still allows healing. If a fight starts, your healer can step in immediately.
 
+Press **Shift+T** with a party to turn on **Auto for all**. Each companion uses their saved Normal plan and switches to Boss for elite fights. **Shift+N** and **Shift+B** pin one plan for everyone. **Shift+T** restores automatic switching. You still control the leader. When you take over another hero, your previous leader follows their plan.
+
+For a more aggressive crossing, open **Party orders** with **T**. Set your damage dealer’s Normal plan to **When ready** and **Keep mana** to 20. On your healer, try **Heal at** 75% for Normal and 90% for Boss. Enable rebuffing and dispelling on both plans where available. Save each plan. Changing these settings is optional.
+
 During a shared attack warning, open **Party orders** with **T** and choose **Spread**, even if it’s already selected. Companions who can move will try to clear the blast. Move your own hero and release any held posts. **Shift+F** cycles Wedge, Column and Spread. At the east sluice, two heroes caught together in the Ink cloud can each lose 34 mana. Interrupt the cast or separate before it lands.
 
 For automatic dodging, check **Dodge on** under each companion’s name in **Party orders** (**T**). Select their portrait to change orders. If you prefer presets, **Skirmish** lets damage dealers dodge and **Lifeline** does the same for healers. **Auto** uses the dodge setting in the active Normal or Boss profile. If you see **Dodge paused**, choose **Follow** to release the companion from their post.
