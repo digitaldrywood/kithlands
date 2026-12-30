@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Party health in a crowded fight · #354
+
+The [incoming attack](proofs/expedition-forecast-TvGXa8tg/forecast.webp) uses small ticks along the bottom of the damage or healing region. Compare the [same paused attack](proofs/expedition-rigging-EAY9mjuD/rope.webp) before the change. Current health, projected damage and the timer keep their own space. Godot ran field_resume_test.gd headlessly, including keyboard and touch cases for concurrent three-digit health, damage and healing labels. The 1024 × 630 browser capture uses an earned combat save.
+
 ## December 30 · Local release 22284ce08 · #354
 
 Mac and all five browser previews use 22284ce08. Fifteen focused checks passed plus a separate rerun of TestCodCoils, TestPayDrum and TestReturnSkiffDirections. Verified the local signature, headless native arrival and reload, private native trial, Chromium reload and 15 served files. Data validation and the legacy balance simulator passed. The combined-build comparison now runs TestMatchedMintRoads from fresh0120-1 on both roads in solo, preset, party-auto, auto and handoff modes. Keep those results separate from the earlier combat-only trials and creation sweeps.

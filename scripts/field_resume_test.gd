@@ -24,6 +24,7 @@ class HealthDisplay:
 	var age := 0.
 	var labels := {}
 	var bands := {}
+	var edges: Array[Vector2] = []
 	var canvas:
 		get:
 			return self
@@ -34,8 +35,9 @@ class HealthDisplay:
 	func draw_rect(rect: Rect2, color: Color, _filled := true, _width := -1.) -> void:
 		bands[color] = rect
 
-	func draw_line(_from: Vector2, _to: Vector2, _color: Color, _width: float) -> void:
-		pass
+	func draw_line(start: Vector2, finish: Vector2, _color: Color, _width: float) -> void:
+		edges.append(start)
+		edges.append(finish)
 
 	func _text(rect: Rect2, text: String, pt: int, _color: Color) -> void:
 		assert(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x + 8. <= rect.size.x)
@@ -320,7 +322,12 @@ func _initialize() -> void:
 			var forecast := {"hp": 70, "max_hp": 91, "impact_damage": 18, "impact_total": 54, "impact": 1.2}
 			forecast.merge(support)
 			display.labels.clear()
+			display.edges.clear()
 			Frame.draw_health(display, bar, forecast)
+			assert(not display.edges.is_empty())
+			for edge in display.edges:
+				assert(edge.y >= bar.end.y - 1. - bar.size.y * .2 and edge.y < bar.end.y)
+				assert(edge.x >= bar.position.x and edge.x <= bar.end.x)
 			assert(display.labels.has("−18"))
 			assert(display.labels.has("+12" if support.has("incoming_heal") else "0.3s"))
 			assert(display.labels.has("70") or display.labels.has("70 / 91"))

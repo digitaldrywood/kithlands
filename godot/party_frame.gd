@@ -499,6 +499,22 @@ static func draw_mana(hud, bar: Rect2, member: Dictionary, cost: int, tooltip :=
 	hud._text(bar, label, _fit_label(hud.font, label, bar.size.x, 13 if tooltip else size), Color.WHITE)
 
 
+static func draw_forecast_edge(hud, segment: Rect2, tint: Color, rising: bool) -> void:
+	var depth := minf(segment.size.y * .2, 4.)
+	var bottom := segment.end.y
+	var x := segment.position.x
+	while x < segment.end.x:
+		var width := minf(depth, segment.end.x - x)
+		var start := Vector2(x, bottom - 1.)
+		var finish := Vector2(x + width, bottom - 1.)
+		if rising:
+			finish.y -= width
+		else:
+			start.y -= width
+		hud.canvas.draw_line(start, finish, tint, 1.)
+		x += 6.
+
+
 static func draw_health(hud, bar: Rect2, member: Dictionary) -> void:
 	var loss := impact_segment(bar, member, hud.age)
 	var later := impact_segment(bar, member, hud.age, true)
@@ -507,16 +523,7 @@ static func draw_health(hud, bar: Rect2, member: Dictionary) -> void:
 		hud.canvas.draw_rect(later, Color("9a551b"))
 	if loss.has_area():
 		hud.canvas.draw_rect(loss, Color("812112"))
-		var x := loss.position.x - loss.size.y
-		while x < loss.end.x:
-			var start := maxf(x, loss.position.x)
-			var end := minf(x + loss.size.y, loss.end.x)
-			hud.canvas.draw_line(
-				Vector2(start, loss.position.y + start - x),
-				Vector2(end, loss.position.y + end - x), Color("ce6339"), 2.
-			)
-			x += 6.
-		hud.canvas.draw_rect(Rect2(loss.position, Vector2(1., loss.size.y)), Color("ffe2a5"))
+		draw_forecast_edge(hud, loss, Color("ffe2a5"), false)
 	var support := draw_aid(hud, bar, member)
 	bar.size.x -= support
 	if loss.has_area() or later.has_area():
@@ -562,16 +569,7 @@ static func draw_aid(hud, bar: Rect2, member: Dictionary) -> float:
 		hud._text(badge.grow_side(SIDE_LEFT, -11.), timer, 12, mint)
 		return badge.size.x
 	hud.canvas.draw_rect(segment, Color("11625f"))
-	var x := segment.position.x - segment.size.y
-	while x < segment.end.x:
-		var start := maxf(x, segment.position.x)
-		var end := minf(x + segment.size.y, segment.end.x)
-		hud.canvas.draw_line(
-			Vector2(start, segment.end.y - (start - x)),
-			Vector2(end, segment.end.y - (end - x)), Color("4baea2"), 2.
-		)
-		x += 6.
-	hud.canvas.draw_rect(Rect2(segment.end.x - 1., segment.position.y, 1., segment.size.y), Color("aeffe5"))
+	draw_forecast_edge(hud, segment, Color("aeffe5"), true)
 	var amount := "+%d" % int(member.incoming_heal)
 	var pt := 15 if hud.touch else 13
 	var width: float = hud.font.get_string_size(amount, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x + 10.
