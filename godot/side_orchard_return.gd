@@ -134,10 +134,11 @@ func refresh(v: Dictionary) -> void:
 		var home := 1 if id == "side_cinder_baths" else 2
 		props[id].visible = int(route.get("cold", 0)) == home and int(route.get("fire", 0)) > 0
 		kilns[id].visible = int(route.get("fire", 0)) == 2
+	var carrying := int(v.get("side_eaves", {}).get("leg", 0))
 	for id: String in hot_vents:
 		var lane := 1 if id in ["side_cinder_wool", "side_cinder_hood"] else 2
 		var bit := 1 if id in ["side_cinder_hood", "side_cinder_plate"] else 2
-		props[id].visible = lane == int(route.get("cold", 0))
+		props[id].visible = lane == int(route.get("cold", 0)) or (bit == 1 and lane == carrying)
 		hot_vents[id].visible = int(route.get("fire", 0)) == 2 or (int(route.get("wards", 0)) & bit) != 0
 	var a: Dictionary = v.get("side_cup",{})
 	var h: Dictionary = v.get("side_shell",{})

@@ -39,7 +39,24 @@ func (f *fieldSession) initOrchardReturn(dir string) error {
 	if err := f.addHomelandElite(d.Home, a.Previous, h); err != nil {
 		return err
 	}
-	return f.initCinder(dir)
+	if err := f.initCinder(dir); err != nil {
+		return err
+	}
+	if len(f.rules.Levels) < 20 {
+		return nil
+	}
+	var plan struct {
+		Home  string `json:"rook_eaves"`
+		Eaves eaveJob
+	}
+	if err := f.loadLocalJobs(dir, "rook_eaves", "rook_eaves", &plan); err != nil {
+		return err
+	}
+	if plan.Home != d.Home {
+		return fmt.Errorf("invalid tile yard")
+	}
+	f.flue.eaves = &plan.Eaves
+	return nil
 }
 
 func (a *cupDef) view(f *fieldSession) cupView {

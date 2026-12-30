@@ -431,6 +431,11 @@ func (g *game) loadField(dir, path string, seed int64, b []byte) (*fieldSession,
 	if err = f.initEconomy(dir); err != nil {
 		return nil, err
 	}
+	if d := f.flue.eaves; d != nil {
+		if err = d.register(f, f.flue.Home); err != nil {
+			return nil, err
+		}
+	}
 	phase := 0
 	for i := range f.world.Patrols {
 		p := &f.world.Patrols[i]

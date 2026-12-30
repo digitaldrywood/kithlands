@@ -69,6 +69,9 @@ func (f *fieldSession) walkLeader(dt float64) {
 		}
 		f.Facing = next.sub(a).mul(1 / next.dist(a))
 		f.Members[f.Leader] = next
+		if f.Marks[eaveCarry] > 0 {
+			f.turnEaves(a, next)
+		}
 		if f.rider != "" && !f.ridingGround() {
 			f.rider = ""
 		}

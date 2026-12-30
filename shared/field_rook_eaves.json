@@ -1,0 +1,38 @@
+{
+ "rook_eaves":"rook","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"side_eaves_hegg","name":"Hegg, tile carrier","kind":"side","prop":"npc","model":"Miner","story":"rook","x":-411,"z":1},
+  {"id":"side_eaves_west","name":"Lil at the west trestle","kind":"side","prop":"npc","model":"Weaver","story":"rook","x":-416,"z":18},
+  {"id":"side_eaves_rack","name":"Coal Lane braces","kind":"side","prop":"npc","model":"Miner","story":"rook","x":-400,"z":26},
+  {"id":"side_eaves_east","name":"Len at the east trestle","kind":"side","prop":"npc","model":"Warden","story":"rook","x":-384,"z":18},
+  {"id":"side_eaves_shed","name":"Sela at the eaves","kind":"side","prop":"npc","model":"Weaver","story":"rook","x":-389,"z":1}
+ ],
+ "eaves":{
+  "id":"side_eaves","host":"side_eaves_hegg","previous":"coal_roof","level":20,"xp":0,"item":"barley_supper","quantity":1,"name":"An eave for the rain",
+  "hook":"You remember Seta’s little coal jar? Hal showed me how to fire the same clay flat. We’ve a rack of sound tiles now.",
+  "goal":"Carry the tiles with the twins along Coal Lane. Give the crew a bunkhouse or a stall. Come back for wraps or spiced wings.",
+  "finish":"They’re laying the ridge now. Seta says you’re to eat before you go.",
+  "reward":"A working bunkhouse or stall on Tin Lane",
+  "company":["The pickers have their slate, but Pell’s cage crew still changes in the rain.","The cage has its slate, but the pickers still sleep in wet coats."],
+  "radius":1.45,
+  "west":{"site":"side_eaves_west","task":"South to Lil at the west trestle","line":"My twin’s at the far end. There’s a cracked tile under his rope. Put three stones on each end. I’ve got two singles. You’ve a double and two singles.","choices":["Give Lil the double","Give Lil a single","Take all four"],"correct":1,"hint":"Lil needs one more stone. Leave a double and a single for Len."},
+  "rack":{"site":"side_eaves_rack","task":"Set the tray on the Coal Lane braces","line":"The rack tips toward the low end. Tuck Hegg’s spare shingle under the low foot or we’ll lose the lot at the bend.","choices":["Shim the west foot","Shim the east foot"],"hint":"Prop up the end where the rain pools."},
+  "tilt":["Rain runs west under the cage ties.","Rain runs east under the bed rails."],
+  "east":{"site":"side_eaves_east","task":"North to Len at the east trestle","line":"Did Lil tell you about the cracked one? She made me promise her the first dry bed. Ma wants us to open a stall so we can pay for a second roof.","choices":["Unlash the tray with Len"]},
+  "shed":{"site":"side_eaves_shed","task":"Meet the twins’ mother Sela on Tin Lane","line":"A bunkhouse gets the night shift dry. A stall earns us a living. For five gold and your own honey or bat wing I’ll keep making whichever you choose.","choices":["Bunks · 2 padded wraps","Stall · spiced honey wings"],"hint":"Sela can run one service."},
+  "turns":[
+   [{"x":-414,"z":24,"task":"Pass just NE of the copper hood"},{"x":-386,"z":24,"task":"Pass just NW of the iron plate"}],
+   [{"x":-417.7,"z":27.6,"task":"Pass just SW of the copper hood"},{"x":-382.3,"z":27.6,"task":"Pass just SE of the iron plate"}]],
+  "missed":"The tray slipped. Your end is safe on the last stand.",
+  "resume":"Lift together again","retry":"Back to the last stand for another lift.",
+  "braced":"The twins steady the tray.",
+  "outcomes":[
+    {"stock":"padded_wrap","units":2,"take":"honey","cost":5,
+     "end":"Lil picked the bunk where she can hear the rain on the tiles. Sela left you two padded wraps. Bring her honey and 5 gold for two more.",
+     "visit":"Lil’s working the late shift now. Her bed’s the first on the left. She won’t let anybody leave wet boots underneath it."},
+    {"stock":"honey_wings","units":1,"take":"bat_wing","cost":5,
+     "end":"The twins have sold their first tray. Sela’s kept you a plate of spiced wings. Bring her a bat wing and 5 gold for another.",
+     "visit":"Len’s marked a line on the till for every tile they can afford. He’s got the whole of the back wall drawn out already."}],
+  "greet":"Ask Hegg about the twins","trade":"%s + %d g for %d × %s","short":"Sela needs %s free of promises and %d gold.","receipt":"Sela packs %d × %s. Paid %d gold."
+ }
+}

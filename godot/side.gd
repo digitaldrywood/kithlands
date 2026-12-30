@@ -34,6 +34,7 @@ var shirts := {}
 var sacks: Array[MeshInstance3D] = []
 var wheel: MeshInstance3D
 var rim: MeshInstance3D
+var eaves_mark: MeshInstance3D
 
 
 func _init() -> void:
@@ -138,7 +139,38 @@ func _wheel(prop: Node3D, c: Carving, mat: Material) -> void:
 	wheel.position.y = 1.1
 
 
+func _mark_eaves(job: Dictionary) -> void:
+	var turn: Dictionary = job.get("turn", {})
+	var radius := float(job.get("radius", 0.))
+	if turn.is_empty() or radius <= 0.:
+		if eaves_mark:
+			eaves_mark.hide()
+		return
+	if not eaves_mark:
+		eaves_mark = MeshInstance3D.new()
+		var ring := TorusMesh.new()
+		ring.inner_radius = .94
+		ring.outer_radius = 1.
+		ring.rings = 48
+		ring.ring_segments = 6
+		var chalk := StandardMaterial3D.new()
+		chalk.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		chalk.albedo_color = Color("ffcf65")
+		eaves_mark.mesh = ring
+		eaves_mark.material_override = chalk
+		eaves_mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		eaves_mark.visibility_range_end = 45.
+		add_child(eaves_mark)
+	var at := Vector3(turn.x, 0., turn.z)
+	if ground:
+		at.y = ground.height(at)
+	eaves_mark.position = at + Vector3.UP * .09
+	eaves_mark.scale = Vector3.ONE * radius
+	eaves_mark.show()
+
+
 func refresh(v: Dictionary, still: bool) -> void:
+	_mark_eaves(v.get("side_eaves", {}))
 	visible = not v.is_empty()
 	if not visible:
 		return

@@ -8,6 +8,7 @@ import (
 )
 
 type flueDef struct {
+	eaves                                                     *eaveJob
 	Home                                                      string `json:"branch_flue"`
 	Host, Previous, Slot, Gloves, Answer, Again, Safe, Unsafe string
 	Pulse                                                     float64

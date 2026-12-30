@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · A roof in Rook’s village · #354
+
+After the Orchard roof, help Hegg carry tiles around the copper hood and the iron plate. Follow the brass circles. [Sela’s choice](proofs/expedition-crossing-ggCk2PGw/beds-choice.webp) changes local work and goods on return. The first recovery check stalled on a Cinderling. TestEaveRoad, TestEarnedEaves and TestEaveRecovery passed on 716846520 after checking the actual interaction distance and resuming the walk after combat. The integrated Godot headless check verified both landmarks and marker removal. Browser review covered both departures and the choice. Combined regression checks are still running.
+
 ## December 30 · Net Row repairs · #355
 
 At the [drying rack](proofs/expedition-crossing-ggCk2PGw/solo-plain-offer.webp) take a pattern, then [test the seam](proofs/expedition-crossing-ggCk2PGw/active-splice-test.webp) at the winch. TestShelfMending, TestEarnedShelfMending and TestShelfTowRecovery passed. The solo run spent 62 gold and the crew spent 64 on materials. Both are simulated trips from existing saves. Data validation and balance simulation passed.

@@ -288,5 +288,5 @@ func (j homelandJobs) appendRows(frame *fieldFrame) {
 }
 
 func (q homelandJob) valid(prefix string) bool {
-	return strings.HasPrefix(q.ID, prefix+"_") && q.Name != "" && q.Hook != "" && q.Finish != "" && q.Goal != "" && q.Level > 0 && q.XP > 0 && (q.Item == "") == (q.Quantity == 0) && q.Quantity >= 0 && q.Reward != ""
+	return strings.HasPrefix(q.ID, prefix+"_") && q.Name != "" && q.Hook != "" && q.Finish != "" && q.Goal != "" && q.Level > 0 && (q.XP > 0 || prefix == "side" && q.Item != "" && q.XP == 0) && (q.Item == "") == (q.Quantity == 0) && q.Quantity >= 0 && q.Reward != ""
 }

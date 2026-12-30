@@ -7,6 +7,8 @@ import (
 )
 
 type localSide struct {
+	detail                        func(*fieldSession, *journalEntry, jobStep)
+	revise                        func(*fieldSession, *homelandJob)
 	service                       func(*fieldSession, fieldSite, bool) string
 	road                          []string
 	bench                         func(*fieldSession) string
@@ -39,6 +41,12 @@ func (f *fieldSession) addSide(s *localSide, prompts ...jobPrompt) error {
 
 func (s *localSide) jobs(f *fieldSession) homelandJobs {
 	j := homelandJobs{f: f, home: s.home, previous: s.previous, host: s.host, kind: "side", quests: []homelandJob{s.quest}, speaker: f.place(s.host).Name}
+	if s.revise != nil {
+		s.revise(f, &j.quests[0])
+	}
+	if s.detail != nil {
+		j.detail = func(row *journalEntry, m jobStep) { s.detail(f, row, m) }
+	}
 	j.road = s.isRoad(f)
 	if len(s.road) > 0 && f.errandID() == s.home {
 		j.detail = func(row *journalEntry, m jobStep) {
