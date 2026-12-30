@@ -22,7 +22,7 @@ func TestShoalCrossings(t *testing.T) {
 			f.warpInFormation(f.place("salt_clerk").point)
 			f.questItem("done:"+diveFinal, 1)
 			f.questItem(diveRuling, i+1)
-			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, dodgeWarnings: true}
+			c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, dodgeWarnings: true, provisioned: true}
 			p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "tidal.json")}
 			trialCheckpoint(p, dir)
 			for _, id := range []string{shoalReturn, shoalPrefix + "kite", shoalPrefix + "bank"} {

@@ -58,6 +58,7 @@ func TestShoalPressure(t *testing.T) {
 				b.warpInFormation(e.point.add(point{Z: -9}))
 				c := &campaign{t: t, f: &b, v: b.frame(false), low: 100, dodgeWarnings: mode == "react", patrolCasts: map[string]int{}}
 				if id == lightCaptain {
+					c.input(fieldCommand{Order: &fieldOrder{Mode: "party_profiles", Hero: b.Lineup[b.Leader], Switch: "auto"}})
 					c.input(fieldCommand{Formation: "spread"})
 				}
 				c.turn("engage:" + id)

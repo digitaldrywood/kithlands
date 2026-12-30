@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -15,7 +16,8 @@ func TestFreshBrinTwenty(t *testing.T) {
 
 func pilotSoloTwenty(t *testing.T, origin, class string, early func(*campaign, bool), lesson func(*campaign)) {
 	t.Helper()
-	if os.Getenv("KITHLANDS_FRESH_TWENTY") != "1" {
+	road := os.Getenv("KITHLANDS_FRESH_TWENTY")
+	if road != "1" && road != "orchard" {
 		t.Skip("set KITHLANDS_FRESH_TWENTY=1 to play the solo founder route")
 	}
 	for _, key := range []string{"REED", "FREIGHT", "SALT", "DIVE", "NIGHT", "MINT"} {
@@ -52,14 +54,23 @@ func pilotSoloTwenty(t *testing.T, origin, class string, early func(*campaign, b
 			t.Fatal(err)
 		}
 	}
-	pilotShoals(p, dir, 0)
-	pilotLightship(p, dir, 0)
-	if !f.done("shoal_light") || p.f != f || p.v.Level != 20 || f.heroLevel(origin) != 20 || f.Lineup[0] != origin || f.hero(origin).ClassID != class || f.Progress.XP < f.rules.Levels[19] {
+	end, label := "shoal_light", "Lightship"
+	if road == "orchard" {
+		end, label = "coal_roof", "Orchard"
+		orchardPassage(p, dir, 0, bandReserve{}, true)
+	} else {
+		pilotShoals(p, dir, 0)
+		pilotLightship(p, dir, 0)
+	}
+	if !f.done(end) || p.f != f || p.v.Level != 20 || f.heroLevel(origin) != 20 || f.Lineup[0] != origin || f.hero(origin).ClassID != class || f.Progress.XP < f.rules.Levels[19] {
 		p.fail("incomplete solo founder journey")
 	}
-	t.Logf("Lightship %.1fs L%d XP %d combat %.1fs kills %d downs %d wipes %d", f.Elapsed, p.v.Level, f.Progress.XP, float64(p.combat)*fieldPulse.Seconds(), p.kills, p.downs, p.wipes)
+	t.Logf("%s %.1fs L%d XP %d combat %.1fs kills %d downs %d wipes %d", label, f.Elapsed, p.v.Level, f.Progress.XP, float64(p.combat)*fieldPulse.Seconds(), p.kills, p.downs, p.wipes)
 	p.continuous = false
-	p.checkpoint(origin + " lightship return")
+	p.checkpoint(origin + " " + strings.ToLower(label) + " return")
+	if !p.f.done(end) || p.f.Founder != origin || p.f.heroLevel(origin) != 20 || p.f.Lineup[0] != origin || p.f.hero(origin).ClassID != class {
+		p.fail("lost founder or ending on reload")
+	}
 }
 
 func freshFounderPilot(t *testing.T, dir, origin, class string) *campaign {
@@ -76,7 +87,7 @@ func freshFounderPilot(t *testing.T, dir, origin, class string) *campaign {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Logf("Replay %s/%s: KITHLANDS_FOUNDER_MATRIX=1 KITHLANDS_FOUNDER_SEED=%d go test -count=1 -v -run '^TestFreshFounderMatrix$/^%s$/^%s$' .", origin, class, f.Seed, origin, class)
+	t.Logf("Replay %s/%s: KITHLANDS_FOUNDER_MATRIX=1 KITHLANDS_FRESH_TWENTY=%s KITHLANDS_FOUNDER_SEED=%d go test -count=1 -v -run '^TestFreshFounderMatrix$/^%s$/^%s$' .", origin, class, os.Getenv("KITHLANDS_FRESH_TWENTY"), f.Seed, origin, class)
 	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), walkQuests: true, dodgeWarnings: true, low: 100, budget: &journeyBudget{}, pressure: &partyPressure{}, provisioned: true, collectNearby: true}
 	if !c.v.Creating || len(c.v.Party) != 0 {
 		t.Fatal("expected blank roster")
@@ -112,7 +123,9 @@ func TestFreshFounderMatrix(t *testing.T) {
 	if os.Getenv("KITHLANDS_FOUNDER_MATRIX") != "1" {
 		t.Skip("set KITHLANDS_FOUNDER_MATRIX=1 for all solo journeys through level 20")
 	}
-	t.Setenv("KITHLANDS_FRESH_TWENTY", "1")
+	if os.Getenv("KITHLANDS_FRESH_TWENTY") != "orchard" {
+		t.Setenv("KITHLANDS_FRESH_TWENTY", "1")
+	}
 	openings := map[string]func(*campaign, bool){
 		"alden": func(c *campaign, _ bool) { pilotFirstWatch(c) },
 	}

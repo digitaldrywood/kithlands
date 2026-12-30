@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Run the second route with every founder · #354
+
+TestFreshFounderMatrix now honors KITHLANDS_FRESH_TWENTY=orchard and verifies the chosen ending, founder, class and level after reloading. Lightship remains the default. The first six Orchard solo journeys finished with zero downs. The full matrix is still running. The crossing and assay pilots can eat their existing provisions. Both previously lost their solo hero and now pass. The assay pilot also chooses the exit by action when there is another passenger to talk to. With Auto and Spread in both controls, Captain Haul wiped the idle crew at 25.3 seconds. Eight counters helped the active crew win at 59.9 seconds with no downs. These are test changes only.
+
 ## December 30 · Kite Island smiths · #355
 
 [The booth](proofs/expedition-kite-v6JqrvWc/booth.webp) lets a smith who lacks iron exchange one unclaimed amber for two iron once. A solo founder wore the level 16 Fox leg guards for 1,080.4 simulated seconds and a trio leader wore Minnow guards for 970.4. Both finished Lightship at 20 without a down and kept the guards after reload. TestKiteSmithVoyage started at earned Mint saves. TestKiteClamps, TestEarnedKiteClamps, TestKiteForge, TestPressPattern and TestCoalAssay passed. Chromium showed the alternate fern purchase and iron exchange on independent copies.

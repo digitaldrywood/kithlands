@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -77,6 +78,7 @@ func TestEarnedCoalAssay(t *testing.T) {
 	t.Run("trial", func(t *testing.T) {
 		dir := trialBandDir(t)
 		p, _ := reservePilot(t, source, dir)
+		p.provisioned = true
 		p.continuous = true
 		orchardApproach(p, 0, 2, false)
 		id := pilotCoalAssay(p, true)
@@ -124,17 +126,22 @@ func pilotCoalAssay(p *pilgrimage, buy bool) string {
 	}
 	pierChoice(c, coalScales, fmt.Sprintf(":assay:%d", index))
 	card := c.v.Council
-	if card == nil || len(card.Replies) != 2 || !strings.Contains(card.Clue, "Weirguard Mantle guards") || !strings.Contains(card.Clue, "Weirguard Tide cloak") || !strings.Contains(card.Replies[0].Label, fmt.Sprintf("%dg", d.Price)) {
+	offer := ":assay:buy:" + f.Lineup[f.Leader]
+	if card == nil || !strings.Contains(card.Clue, "Weirguard Mantle guards") || !strings.Contains(card.Clue, "Weirguard Tide cloak") {
 		c.fail("missing weighing terms")
+	}
+	i := slices.IndexFunc(card.Replies, func(a answer) bool { return strings.HasSuffix(a.ID, offer) })
+	if i < 0 || !strings.Contains(card.Replies[i].Label, fmt.Sprintf("%dg", d.Price)) || !slices.ContainsFunc(card.Replies, func(a answer) bool { return strings.HasSuffix(a.ID, ":leave") }) {
+		c.fail("missing silver price or exit")
 	}
 	save("choice")
 	if buy {
-		cmd := "reply:" + card.Replies[0].ID
+		cmd := "reply:" + card.Replies[i].ID
 		c.turn(cmd)
 		c.tick(cmd)
 		gold -= d.Price
 	} else {
-		c.turn("reply:" + card.Replies[1].ID)
+		replyPier(c, coalScales, ":leave")
 		crystal--
 	}
 	c.visit(coalForge)
