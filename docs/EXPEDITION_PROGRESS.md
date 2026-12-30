@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Fresh groups through reload · #355
+
+The fresh Lightship trio spent 1,170 gold on six fittings and 40 on materials. It returned after 7,916.5 simulated seconds and 124 encounters, with 953 gold, 30,831 XP and 15% minimum health. The fresh Orchard trio without fittings returned in 8,289.4 seconds with 2,278 gold, 31,196 XP and 19% minimum health. Neither went down. The gear log now counts the purchases separately from unidentified rewards. TestCampaignGearSources, TestPlayClockPurchase and both TestEarnedBarrelRoad replays passed. These are automated runs. The different routes prevent using the gold difference as a price comparison.
+
 ## December 30 · Run errands on the way back · #354
 
 [The letter at East Rope Walk](proofs/expedition-rope-walk-upItO13V/letter.webp) points east to Loen while the stall job is available. At the bell, Kelda can take the dam report on the return leg. TestEarnedUpperShelf retained all 17 payments and five fights on each earned save. Walking fell from 910.8 to 840.1 simulated seconds solo and 930.7 to 833.0 with companions. This comparison includes removing test-only trips to check fares and the mailbox. TestShelfPostRecovery and TestShelfDecoyRecovery passed separately. Most of the route still consists of walking.

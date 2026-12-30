@@ -45,7 +45,14 @@ func pilotWoodOrder(c *campaign, index int, save func(string)) {
 		if f.Gold != cost-o.Price || len(f.Equipment) != items+1 || !reflect.DeepEqual(f.Equipment[items], g) {
 			c.fail("wrong piece or charged twice")
 		}
+		if c.upgradeSources[g.ID] != "purchase" {
+			c.fail("missing workshop purchase " + id)
+		}
+		worn := c.gearEquipped["purchase"]
 		c.turn("equip:" + g.ID)
+		if c.gearEquipped["purchase"] != worn+1 {
+			c.fail("missing equipped purchase " + id)
+		}
 		after := f.gearBonus(id)
 		if got := f.rewardLoadout(h).worn[g.Slot]; got.ID != g.ID || !got.Equipped || after.Power-before.Power != change.Power || after.Armor-before.Armor != change.Armor || after.Mana-before.Mana != change.Mana || got.Haste-kit.worn[g.Slot].Haste != change.Haste || got.Ward-kit.worn[g.Slot].Ward != change.Ward {
 			c.fail("wrong power after equipping " + id)
