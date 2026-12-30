@@ -1,0 +1,5 @@
+snapshot,team,road,simulated_seconds,combat_seconds,encounters,actions,metres,level,xp,minimum_hp_pct,downs,gold,rank_one_casts,rank_two_casts,meals_after_mint,drinks_after_mint,aid_after_mint,alden_worn_trio,rook_worn_trio,mira_worn_trio
+2250,solo,Lightship,5189.8,988.0,113,2466,14562,20,13877,28,0,1011,29,43,9,3,0,,,
+2250,trio,Lightship,4852.7,643.7,115,2356,15061,20,15116,15,0,1065,18,40,0,0,0,9,4,4
+2250,solo,Orchard,5476.5,923.4,108,2562,15854,20,14792,34,0,1201,27,39,7,3,0,,,
+2250,trio,Orchard,5404.5,727.6,118,2596,16638,20,16146,22,0,1246,19,36,0,3,0,4,4,5

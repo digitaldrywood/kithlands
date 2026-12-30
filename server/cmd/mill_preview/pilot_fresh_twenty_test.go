@@ -24,6 +24,12 @@ func TestFreshTwenty(t *testing.T) {
 			f := c.f
 			c.provisioned = side == 0
 			c.fullStories = os.Getenv("KITHLANDS_FULL_STORIES") == "1"
+			if os.Getenv("KITHLANDS_MANEUVER") == "1" {
+				c.maneuvers = &maneuverLog{name: name}
+			}
+			if side == 1 && os.Getenv("KITHLANDS_PARTY_KIT") == "1" {
+				c.partyKit = &partyKitPilot{suggest: true, members: map[string]*kitPressure{}}
+			}
 			p := pilotWinterRules(c, name, false, dir)
 			if !f.done("salt_wages") || f.Progress.Size != 1+2*side || f != p.f || !p.continuous {
 				p.fail("lost the fresh journey before leaving the Mint")
@@ -73,6 +79,25 @@ func TestFreshTwenty(t *testing.T) {
 			t.Logf("%s %.1fs L%d XP %d combat %.1fs kills %d downs %d wipes %d", road, f.Elapsed, p.v.Level, f.Progress.XP, float64(p.combat)*fieldPulse.Seconds(), p.kills, p.downs, p.wipes)
 			b := p.budget
 			t.Logf("After Mint %s %s stops=%d meals=%d drinks=%d aid=%d downs=%d wipes=%d", road, name, b.rests-before.rests, b.food-before.food, b.water-before.water, b.aid-before.aid, p.downs, p.wipes)
+			if log := c.maneuvers; log != nil {
+				t.Logf("Class actions by rank %v", log.counts)
+				if log.counts[0] == 0 || log.counts[1] == 0 {
+					p.fail("missing class rank")
+				}
+			}
+			if kit := c.partyKit; kit != nil {
+				t.Logf("Party fittings %d", kit.choices)
+				if kit.choices < 5 {
+					p.fail("missed fitting choices")
+				}
+				for _, h := range p.v.Party {
+					worn := len(f.rewardLoadout(f.hero(h.HeroID)).worn)
+					t.Logf("Return %s worn %d pressure %+v", h.HeroID, worn, kit.members[h.HeroID])
+					if worn < 2 {
+						p.fail("companion without an upgrade")
+					}
+				}
+			}
 			p.continuous = false
 			p.checkpoint("Fresh " + road + " return")
 			if c.fullStories && os.Getenv("KITHLANDS_APPRENTICE_ROUTE") != "" && (!p.f.done(acrossID) || !p.f.done(doorQuest)) {

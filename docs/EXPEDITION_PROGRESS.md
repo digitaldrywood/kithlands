@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Keep the kit through both finales · #346
+
+[Four uninterrupted TestFreshTwenty journeys](proofs/expedition-party-road-t98p2xa1/journeys.csv) from new rosters on 8456a4b5b reached 20 and reloaded. In 454 encounters, Alden used rank I 93 times and rank II 158 times. Solo used nine meals and three drinks beyond the Mint on Lightship, seven meals and three drinks in the Orchard. The trios used zero and three drinks respectively and no meals. Rook returned wearing four pieces on both roads. Mira wore four and five. These are 5.81 combined simulated hours, with no downs. Run with KITHLANDS_MANEUVER=1 and KITHLANDS_PARTY_KIT=1 alongside the full stories, apprentice, smith and packed supplies options. No human hours were recorded.
+
 ## December 29 · The Hot Wallow changes Two cold lamps · #354
 
 On the winning attempt, lure the Ember Sow to strike the post without clipping the party. [Pell’s bench](proofs/expedition-sow-bench-gr17eb6l/sow-bench.webp) then accepts brass and one spare amber. In the earned trio, the split defense took 38.4 seconds of combat and 96 damage against 31.5 seconds and 112 damage with no fitting. The bellows extended the plate return from five to ten seconds. All three paths reached hand-in and reloaded. TestEarnedPost, TestColdLamps, TestSoundingPost, TestPostWithdrawal and TestPostShunt passed in combination.
