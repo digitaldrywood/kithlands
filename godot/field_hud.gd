@@ -1060,13 +1060,14 @@ func refresh(data: Dictionary) -> void:
 	foe = {}
 	scout = {}
 	var preview: String = data.get("scout_id", "")
-	for enemy in data.enemies if data.enemies else []:
-		if preview and enemy.id == preview:
-			scout = enemy
-			break
-		if enemy.id == data.target and enemy.hp > 0:
-			foe = enemy
-			break
+	if preview or data.get("target"):
+		for enemy in data.enemies if data.enemies else []:
+			if preview and enemy.id == preview:
+				scout = enemy
+				break
+			if enemy.id == data.target and enemy.hp > 0:
+				foe = enemy
+				break
 	cleared_circle = (
 		same_leader and data.get("combat", false) and data.party[int(data.leader)].hp > 0
 		and FOCUS.left_circle(previous_foe, foe, int(data.leader), cleared_circle)

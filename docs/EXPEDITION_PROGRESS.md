@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Party HUD during travel · #346
+
+In a headless level 15 trio run over 450 frames, the mean time to refresh the HUD fell from 515 to 390 microseconds. Scouting, retargeting and threat switches were exercised in the Mint. Godot 4.8 passed field_resume_test.gd on the integrated game. Rendered frame pacing needs a separate test.
+
 ## December 30 · Combat pacing on both roads · #354
 
 All six [standard departures](proofs/expedition-pace-0oobmxsr/roads0443-standard.csv) and six [slower departures](proofs/expedition-pace-0oobmxsr/roads0443-relaxed.csv) reached 20 without a down. Slower decisions took solo minimum health from 42% to 1% on Lightship and 43% to 30% in Orchard. Party automation stayed above half on both required routes. [Four separate patrols](proofs/expedition-pace-0oobmxsr/patrol.csv) produced 30 kills with 13 loot piles collected. Solo used three meals on each route and the trio used none. These are automated comparisons. First-time player hours remain unmeasured.

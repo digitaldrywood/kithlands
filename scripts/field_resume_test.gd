@@ -232,6 +232,10 @@ func _initialize() -> void:
 	fight.enemies = [{"victim": "0", "name": "Wolf", "hp": 9, "outside_reach": true}]
 	assert(Frame.attackers(fight, distant).is_empty() and distant == {"0": ["Wolf"]})
 	assert(Frame.notice(fight, 0).contains("Out of range   ·   Wolf"))
+	fight.combat = false
+	assert(Frame.attackers(fight, distant).is_empty() and distant.is_empty())
+	fight.combat = true
+	assert(Frame.attackers(fight, distant).is_empty() and distant == {"0": ["Wolf"]})
 	var panel := Frame.new()
 	assert(panel.configure_intercept(member.name, [], distant["0"]) == "Out of range   ·   Wolf")
 	assert(panel.intercept.disabled and panel.intercept.mouse_default_cursor_shape == Control.CURSOR_ARROW)

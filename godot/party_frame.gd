@@ -192,7 +192,7 @@ static func summary(member: Dictionary, leading: bool, party_size: int) -> Strin
 static func attackers(data: Dictionary, distant: Dictionary = {}) -> Dictionary:
 	var result := {}
 	distant.clear()
-	if data.party.size() < 2 or not data.get("enemies"):
+	if data.party.size() < 2 or not data.get("combat", true) or not data.get("enemies"):
 		return result
 	var spells := []
 	for enemy in data.enemies:
