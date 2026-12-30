@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Net Row repairs · #355
+
+At the [drying rack](proofs/expedition-crossing-ggCk2PGw/solo-plain-offer.webp) take a pattern, then [test the seam](proofs/expedition-crossing-ggCk2PGw/active-splice-test.webp) at the winch. TestShelfMending, TestEarnedShelfMending and TestShelfTowRecovery passed. The solo run spent 62 gold and the crew spent 64 on materials. Both are simulated trips from existing saves. Data validation and balance simulation passed.
+
 ## December 30 · Local release 017e245a1 · #346, #354, #355
 
 The signed Mac app and ports 19728–19732 use the new build. All fifteen served files matched, 49 release tests passed, both native arrival and trial reload passed, Chromium reloaded Mira, and data validation and balance simulation passed. On the separate [ferry trial](http://127.0.0.1:19732/) press F8 for eight earned copies. Slots 1–3 cover Nessa’s offer, loading and departure. Slots 4–5 start with the healer handoff and solo treatment. Slot 6 starts at the threshold with Herbalism, 7 during Iron hail and 8 at the lining offer. The first 22 Orchard solos completed 2,002 encounters over 32.23 simulated hours. Vara Frost survived White Howl at 1 percent. Zero downs so far. These figures include repeated journeys by different heroes. No human playtime verified.

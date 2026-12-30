@@ -14,6 +14,7 @@ const (
 )
 
 type shelfTowDef struct {
+	Mend                                                                                                  shelfMending
 	Quest                                                                                                 questDef
 	Capstan, Rack, Line, Plain, Splice, Need, Reading, Task, Pull, Switch, Slip, Clear, Dry, Choice, Shop string
 	Posts, First                                                                                          [2]string
@@ -43,7 +44,7 @@ func (f *fieldSession) checkShelfTow() error {
 			return fmt.Errorf("invalid drying rack order %q", offer.ID)
 		}
 	}
-	return nil
+	return d.checkMending()
 }
 
 func (f *fieldSession) keelReading() string {
@@ -84,13 +85,7 @@ func (f *fieldSession) keelCard(site string, c *councilCard, add func(string, st
 	d := &f.secondToll.shelf.Tow
 	q := d.Quest
 	if f.done(q.ID) {
-		if site != d.Rack || f.Marks[towShop] == 0 {
-			return false
-		}
-		t := d.Trades[f.shoalIndex(towShop)]
-		c.Clue = fmt.Sprintf(t.Line, t.Price)
-		add(fmt.Sprintf("tow:buy:%s:%d:%d", t.ID, t.Price, f.Gold), fmt.Sprintf(d.Shop, f.material(t.ID).Name, t.Price))
-		return true
+		return f.mendingCard(site, c, add)
 	}
 	if f.Marks["accepted:"+q.ID] == 0 || !f.done(q.After) {
 		return false
@@ -134,10 +129,7 @@ func (f *fieldSession) keelReply(site, verb string) {
 		return
 	}
 	if f.done(q.ID) {
-		t := d.Trades[f.shoalIndex(towShop)]
-		if site == d.Rack && f.Marks[towShop] > 0 && verb == fmt.Sprintf("tow:buy:%s:%d:%d", t.ID, t.Price, f.Gold) {
-			f.buyPierGood([]pierGood{t.pierGood}, strings.TrimPrefix(verb, "tow:"))
-		}
+		f.mendingReply(site, verb)
 		return
 	}
 	if f.Marks["accepted:"+q.ID] == 0 || !f.done(q.After) {

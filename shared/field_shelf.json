@@ -36,6 +36,29 @@
   ],
   "blocks":[],
   "tow":{
+    "mend":{
+      "trade":"Leatherworking","practice":2,
+      "learn":"Learn Leatherworking at Keeper’s kitchen to help the other mender.",
+      "start":"Take a pattern","need":"Keep promised cloth and hides. Bring 1 spare %s to fit the pattern.",
+      "patterns":[
+        {"name":"Ed’s boots","price":14,"fit":"Line boots · 1 brocade",
+         "offer":"Line Ed’s boots with 1 spare brocade and he’ll sell river hide for 14g here. Test the soles for free.",
+         "lead":"Ed left wet prints by the Bow winch west of here. Check where the water gets in.",
+         "test":"Ed stamps a foot in the shallows. A bead of water runs down inside his boot. His socks are wet at the top and dry at the toes.",
+         "options":["Wrap the toe","Raise the cuff"],"correct":1,
+         "retry":"The toe stays dry. Ed points at the tide mark above his ankle.",
+         "ready":"The high cuff sheds the spray. Take the pattern back to the Net Row drying rack.",
+         "paid":"Ed wades in up to his shins. “Dry as flour, Luce!” He’ll sell river hide here for 14g."},
+        {"name":"Luce’s gloves","price":54,"fit":"Sew gloves · 1 hide",
+         "offer":"Stitch Luce a pair of gloves with 1 spare river hide and she’ll sell brocade for 54g here. Test the grip for free.",
+         "lead":"Take Luce’s pattern west to the Stern winch. See where the line bites.",
+         "test":"Luce draws the rope across a scrap of hide. It catches at a ridge running right across the palm. She needs a smooth grip.",
+         "options":["Move seam to back","Double palm seam"],"correct":0,
+         "retry":"Luce’s hand jerks open. The thick seam snagged the line again.",
+         "ready":"The rope glides over a smooth palm. Take the pattern back to the Net Row drying rack.",
+         "paid":"Luce knots a fine thread without taking off her gloves. “Dad, watch this.” She’ll sell brocade here for 54g."}
+      ]
+    },
     "quest":{"id":"shelf_keel","level":20,"npc":"shelf_fia","name":"Two knocks under the keel","icon":"fish",
       "description":"Fia • Luce and her dad were bringing their looms over on my brother’s boat when she rolled. Listen. That’s Luce tapping on the hull. We’ve got a line round each end. Come out to the flats and help me lift her level so they can crawl out.",
       "objective":"Rig the tow at the capstan on the western flats. A spare flax makes the lift easier.",
@@ -51,7 +74,7 @@
     "pull":"Haul %d","switch":"Take the other winch","slip":"Luce knocks hard. The boat tilted and both ropes slipped one notch.",
     "clear":"Two heads break the surface. Fia hauls them out. Take the wet bundles to the drying rack.",
     "dry":"Choose whose gear to save at the drying rack beside Fia.",
-    "choice":"Luce spreads out a length of silk. Her dad is wringing out hides. One rack and an hour of sun left. Choose one permanent supplier. Prices are per piece.",
+    "choice":"Luce spreads out a length of silk. Her dad is wringing out hides. One rack and an hour of sun left. Pick who sells at the rack rate. Leatherworkers can help the other sell at a higher price later.",
     "trades":[
       {"id":"weircloth","price":48,"label":"Luce · brocade %dg","line":"Luce weaves weir brocade here for %d gold. Enchanters bind it into rings with iron ink.","paid":"Luce held that cloth up to the sun. Every strand came through. She’s saving the first strip for her dad’s boots."},
       {"id":"riverhide","price":10,"label":"Dad · river hide %dg","line":"Ed cures river hide here for %d gold. Use one with pine pitch and fallen timber for a Towpath harness.","paid":"Ed’s leather dried soft enough to fold in half. He’s cutting Luce a pair of gloves. She lost hers under the boat."}
