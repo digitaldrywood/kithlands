@@ -1,5 +1,9 @@
 # Expedition handoff
 
+## Current playtest
+
+[Choose a campaign and follow the latest routes](EXPEDITION_DELIVERY.md). The regular game ends at level 15. The level 20 trial uses separate saves. [The road to 60](EXPEDITION_LEVEL_60.md) tracks the current progression goals.
+
 ## December 27 playtest
 
 Start with [your campaign](http://127.0.0.1:19728/) or the [Mac app](../client/tmp/expedition-18768/Kithlands.app). [Your first quest](EXPEDITION_DELIVERY.md#your-first-quest) covers controls, combat and saves. There are 38 race and class combinations across nine homelands. The [playable level cap is 15](../shared/field_combat.json). Level 50 and 60 calculations test how talents scale. Repeat Vault runs change the route and riddle within a saved layout.

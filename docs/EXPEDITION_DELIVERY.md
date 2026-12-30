@@ -1,4 +1,12 @@
-# Play the December 27 expedition
+# Play the expedition
+
+[Resume the level 15 campaign](http://127.0.0.1:19728/) or open the [Mac app](../client/tmp/expedition-18768/Kithlands.app). For levels 16–20, [carry on from the Mint copy](http://127.0.0.1:19729/) or [start from the beginning](http://127.0.0.1:19730/). These local previews save separately and keep your progress between visits.
+
+[What to try](#try-the-latest-changes) · [Your first quest](#your-first-quest) · [Build your own copy](../README.md#build-and-play-the-3d-game)
+
+## December 27 archive
+
+Earlier test links below depend on their original local servers.
 
 [Open the playtest guide](EXPEDITION_HANDOFF.md#december-27-playtest) for the current builds, starter areas, armor comparisons and remaining checks. [Practice Black Flood](http://127.0.0.1:23418/#flood) to compare your interrupts without changing a campaign save.
 
@@ -32,6 +40,14 @@ At camp, press N and choose a hero portrait. Each hero has three talent trees. H
 [Starter areas](#starter-areas) · [Quest leads and crafting](#quest-leads-and-crafting) · [Party controls](EXPEDITION_PARTY_PLAY.md) · [Android setup](EXPEDITION_ANDROID.md)
 
 ## Try the latest changes
+
+**At home**, press 2 on the opening offer. Fit a tool before the first battle, then look for an apprentice in trouble when you turn in the story. [Follow the gold flags](proofs/expedition-pupil-i49itrA2/pupil.webp) and watch for the same tool’s effect at Tern.
+
+**In the Mint**, watch the pay seizer’s return swing. Your [class counter and shortcut](proofs/expedition-counter-fkUTunbl/counter.webp) appear under his health bar. The first visible attack can be on key 3. On a touchscreen, tap the matching icon.
+
+**In the level 20 trial**, pack supper before leaving Saltglass. Follow either road. On the Islands, ask Aster about [The names below](proofs/expedition-names-QSfmxFCI/names.webp) after recovering the captain’s wedge. In Coal Orchard, return to Neve after First water for [The last slice](proofs/expedition-crust-Rqmtxwdt/crust.webp). Both quests change the next fight.
+
+## Earlier combat and animation checks
 
 Watch the amber part of a party member’s health bar when two enemies are winding up. [Alden’s first hit is covered](proofs/expedition-pulses-dlVH6iBz/refund.webp) because Ripple restores all 7 HP he loses. The amber band still warns about the next 45 HP. [The water rings](proofs/expedition-pulses-dlVH6iBz/combat.webp) show who received the heal. Hover over the party portrait for the breakdown.
 
