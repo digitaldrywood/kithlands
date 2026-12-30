@@ -873,6 +873,9 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 				q.Benefit = fmt.Sprintf(d.Surety.Threat, d.Surety.Bonus)
 			case suretyBook:
 				q.Gold += d.Surety.Bonus
+				if q.LegacyGold > 0 {
+					q.LegacyGold += d.Surety.Bonus
+				}
 				q.Benefit = d.Surety.Taken
 				q.Coda = d.Surety.Paid
 			case suretyWithdrawn:

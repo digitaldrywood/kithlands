@@ -293,13 +293,13 @@
   {"name":"Closing strike","release":"levy_debt","levy":{"aim":"self","warning":"Move out or guard! The press crushes and slows healing."},"threshold":35,"power":7,"impact":23,"frequency":2,"radius":4.55,"interval":1.85,"windup":2.6,"woundOnHit":true}
  ],
  "jobs":[
-  {"quest":{"id":"salt_tender","name":"The light coin","level":14,"npc":"salt_linn","icon":"ore","xp":176,"gold":16,
+  {"quest":{"id":"salt_tender","name":"The light coin","level":14,"npc":"salt_linn","icon":"ore","xp":176,"gold":10,"legacyGold":16,
     "description":"Linn • Edda sent my pay up from the mint this morning. Feel how light that coin is. Take the cage east of me, weigh it at the receiving pan and look for a matching blank down the Silver Run. The cage always comes back up.",
     "readyLine":"The blank weighs twice as much? Edda will want to know where the other half goes. Take the cage back down and ask her.","returnNote":"Ride the receiving cage back to Linn in the Sound.","benefit":"Permanent access to the Flooded Mint. The bunk and return cage are on the north landing."},
     "steps":[
       {"site":"toll_pier_mint_weigh","task":"Below the cage, weigh Linn’s coin southwest of the receiving platform.","line":"Two of Linn’s coins balance a single brass weight marked ‘one blank’.","choices":["Record half weight","Record full weight"],"retry":"Two coins weigh as much as one blank."},
       {"site":"toll_pier_mint_cast","task":"Check a blank in the Blank House south of the cage. Beware the cutter.","line":"A circular offcut fits beneath the hollow face of the coin. Stopping the wheel will send the cutters home and clear the Silver Run.","choices":["Take the offcut and stop the wheel"]}]},
-  {"quest":{"id":"salt_sluices","name":"Where the silver goes","level":14,"npc":"mint_edda","icon":"ore","xp":184,"gold":18,
+  {"quest":{"id":"salt_sluices","name":"Where the silver goes","level":14,"npc":"mint_edda","icon":"ore","xp":184,"gold":9,"legacyGold":18,
     "description":"Edda • He’s been sending the filings down both pipes. I can starve one side of the press. Decide which at the twin sluice south of the landing, then close the valve in that room. The other side stays live.",
     "readyLine":"I can hear the press changing its step. Let’s find the names he struck off the pay roll.","returnNote":"Report the valve setting to Edda beside the cage.","benefit":"Permanently alter Vell’s press. Choose between stopping his healing and reducing his striking distance."},
     "steps":[
@@ -307,7 +307,7 @@
       {"site":"toll_pier_mint_west","task":"Drain the settling room at the end of the west culvert.","line":"The upper valve feeds the pan. The outlet empties through a grate in the floor.","choices":["Turn the inlet","Open the outlet"],"correct":1,"retry":"Drain through the floor."},
       {"site":"toll_pier_mint_test","task":"Test the pressure on the trial die south of the twin sluice.","line":"A brass catch holds the test coin.","choices":["Pull the catch","Reach below the die"],"retry":"Use the catch to free the test coin."}],
     "alternate":{"site":"toll_pier_mint_east","task":"Vent the boiler at the end of the east culvert.","line":"One pipe ends in a chimney. The second sends pressure into the hammer.","choices":["Open the chimney","Feed the hammer"],"retry":"Send steam up the chimney."}},
-  {"quest":{"id":"salt_payroll","name":"The dead shift","level":14,"npc":"mint_edda","icon":"bag","xp":202,"gold":21,
+  {"quest":{"id":"salt_payroll","name":"The dead shift","level":14,"npc":"mint_edda","icon":"bag","xp":202,"gold":12,"legacyGold":21,
     "description":"Edda • Vell marked the whole night shift dead when the floor flooded. I was standing beside him and he put a cross by my name too. Fetch the roll west of the Counterwalk and check the stamp on the east side. The pay seizer still makes his rounds.",
     "readyLine":"That’s my mark. I’ve waited five years to strike that cross out. Let’s get these people paid.","returnNote":"Bring the roll back to Edda on the receiving platform.","benefit":"Open the pay window and an optional challenge at the Last Press."},
     "steps":[

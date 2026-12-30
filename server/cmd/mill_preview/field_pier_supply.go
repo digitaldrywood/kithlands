@@ -286,6 +286,7 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 		return book
 	}
 	p := &f.secondToll.pier
+	start := len(book)
 	book = f.diveBook(f.saltBook(f.freightBook(book)))
 	book = f.houseBook(book)
 	book = f.worksBook(book)
@@ -304,6 +305,11 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 	book = f.ferryNetBook(book)
 	book = f.hindBook(book)
 	book = f.rescueBook(f.winterBook(f.ropeBook(book)))
+	if len(f.PriorWages) > 0 {
+		for i := start; i < len(book); i++ {
+			book[i].Gold = f.offerGold(&book[i])
+		}
+	}
 	supplied := false
 	book = f.appendBarge(book)
 	book = f.appendCulvert(book)

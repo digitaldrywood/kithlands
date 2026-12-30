@@ -137,7 +137,7 @@ type questDef struct {
 	AlsoAfter, AlsoVia                                            string
 	PartyGuide                                                    string
 	PairedVictory                                                 *pairedVictory
-	LegacyQuality                                                 int
+	LegacyQuality, LegacyGold                                     int
 	PartyAdvice                                                   string
 	LegacyOrder                                                   *questOrderHistory
 	Letter                                                        *questLetter
@@ -175,6 +175,7 @@ type questDef struct {
 	Level, Goal, XP, Gold, Quality                                int
 }
 type fieldQuests struct {
+	PriorWages     map[string]bool        `json:"prior_wages"`
 	PaidQuests     map[string]questPayout `json:"paid_quests,omitempty"`
 	ExplicitOffers bool                   `json:"explicit_offers,omitempty"`
 	LocalPatrols   bool                   `json:"local_patrols,omitempty"`
@@ -428,7 +429,22 @@ func (f *fieldSession) initQuests(dir string) error {
 	}
 	return f.checkQuestRewards()
 }
+func (f *fieldSession) offerGold(q *questDef) int {
+	if q.LegacyGold > 0 && f.PriorWages[q.ID] && f.Marks["accepted:"+q.ID] > 0 && !f.done(q.ID) {
+		return q.LegacyGold
+	}
+	return q.Gold
+}
+
 func (f *fieldSession) migrateOffers() {
+	if f.PriorWages == nil {
+		f.PriorWages = make(map[string]bool)
+		for key, n := range f.Marks {
+			if id, ok := strings.CutPrefix(key, "accepted:"); ok && n > 0 && !f.done(id) {
+				f.PriorWages[id] = true
+			}
+		}
+	}
 	if f.ExplicitOffers {
 		return
 	}
@@ -2222,6 +2238,7 @@ func (f *fieldSession) questChoiceAt(action, choice string, signal *workSignal) 
 			if f.heirloomAlternative(q.ID, f.hero(f.Lineup[f.Leader])) {
 				f.questItem("heirloom_fit:"+q.ID, 1)
 			}
+			delete(f.PriorWages, q.ID)
 			f.questItem("accepted:"+q.ID, 1)
 			f.deliverLampAid(q)
 			if q.ID == "winter_brake" {
@@ -2287,6 +2304,7 @@ func (f *fieldSession) questChoiceAt(action, choice string, signal *workSignal) 
 				f.Marks["introduced:"+child.ID] = 1
 			}
 		}
+		delete(f.PriorWages, q.ID)
 		f.questItem("done:"+q.ID, 1)
 		f.payMiningLesson(q)
 		f.payPierSupply(q)

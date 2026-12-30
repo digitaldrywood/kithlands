@@ -385,3 +385,85 @@ func kiteBreak(c *campaign, s *workSignal, save func(string)) {
 	}
 	c.turn("engage:" + s.Foes[0])
 }
+
+func TestPromisedWages(t *testing.T) {
+	dir := trialBandDir(t)
+	g := testGame(t)
+	for _, path := range []string{"promised", "reaccepted", "new"} {
+		t.Run(path, func(t *testing.T) {
+			f, err := g.newField(dir, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			pulse(f, fieldCommand{})
+			f.openSchool()
+			q := *f.secondToll.coal.Yard.Signal.report
+			f.awardXP(f.rules.Levels[q.Level-1] - f.Progress.XP)
+			f.questItem("done:coal_water", 1)
+			f.questItem("done:coal_smoke", 1)
+			f.questItem("done:"+q.After, 1)
+			f.warp(f.place(q.NPC).point)
+			save := filepath.Join(t.TempDir(), "wages.json")
+			reload := func() {
+				t.Helper()
+				if err := f.save(save); err != nil {
+					t.Fatal(err)
+				}
+				f, err = g.newField(dir, save)
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			if q.LegacyGold <= q.Gold || q.Gold < 1 {
+				t.Fatal("missing wage history", q.ID)
+			}
+			if path != "new" {
+				f.questItem("accepted:"+q.ID, 1)
+				f.PriorWages = nil
+				reload()
+				if !f.PriorWages[q.ID] {
+					t.Fatal("lost promise")
+				}
+				if path == "reaccepted" {
+					delete(f.Marks, "accepted:"+q.ID)
+				}
+			}
+			want := q.Gold
+			if path == "promised" {
+				want = q.LegacyGold
+			} else if !f.questAction("quest:accept:" + q.ID) {
+				t.Fatal("could not take new offer", q.ID)
+			}
+			reload()
+			f.questItem(q.Event, q.Goal)
+			card := f.questPage(questMeeting{host: q.NPC, selected: q.ID})
+			if card == nil || card.Errand == nil || card.Errand.Gold != want {
+				t.Fatal("host preview", card, want)
+			}
+			s := &f.secondToll.coal.Yard.Signal
+			f.warp(f.place(s.site).point)
+			var label string
+			f.signalCard(s, &councilCard{}, func(id, text string) {
+				if id == "report" {
+					label = text
+				}
+			})
+			if !strings.HasSuffix(label, fmt.Sprintf(" · %dg", want)) {
+				t.Fatal("station preview", label, want)
+			}
+			gold := f.Gold
+			if !f.questChoiceAt("quest:"+q.ID, "", s) || f.Gold-gold != want {
+				t.Fatal("station payout", f.Gold-gold, want)
+			}
+			reload()
+			if f.PriorWages[q.ID] || f.PaidQuests[q.ID].Gold != want || f.questChoiceAt("quest:"+q.ID, "", &f.secondToll.coal.Yard.Signal) || f.Gold != gold+want {
+				t.Fatal("wrong receipt after reload", f.PaidQuests[q.ID])
+			}
+			rows := []journalEntry{{ID: q.ID, Done: true}}
+			f.paidRewards(rows)
+			if !strings.Contains(rows[0].Reward, fmt.Sprintf(" · %d gold", want)) {
+				t.Fatal("history", rows[0].Reward)
+			}
+		})
+	}
+}

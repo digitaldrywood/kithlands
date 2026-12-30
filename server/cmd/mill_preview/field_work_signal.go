@@ -79,7 +79,7 @@ func (f *fieldSession) signalCard(s *workSignal, c *councilCard, add func(string
 		c.Question, c.Clue = s.Offer, q.ReadyLine
 		preview := []questDef{*q}
 		f.previewRoadXP(preview)
-		add("report", fmt.Sprintf("Turn in · %d XP · %dg", f.remainingQuestXP(preview[0]), q.Gold))
+		add("report", fmt.Sprintf("Turn in · %d XP · %dg", f.remainingQuestXP(preview[0]), f.offerGold(q)))
 	} else {
 		c.Question, c.Clue = q.Description, s.risk(f)
 		add("dispatch", "Accept · Sound the signal")

@@ -83,7 +83,7 @@
   "report":"Ferra’s gone ahead to the slate trolley. She knows how to catch the brake thief alive."
  },
  "jobs":[
-  {"quest":{"id":"coal_wind","level":14,"npc":"coal_jori","name":"The swallow’s tail","xp":176,"gold":17,"icon":"herb",
+  {"quest":{"id":"coal_wind","level":14,"npc":"coal_jori","name":"The swallow’s tail","xp":176,"gold":9,"legacyGold":17,"icon":"herb",
     "description":"Jori • At dawn I could see the ridge through the pear trees. Now I can’t see the end of my sleeve. The glassmakers swear their chimneys are cold. Look at the copper bird on the lime road south of here and check the cloth downwind.",
     "readyLine":"See these blue flecks? My father used to grind the same stuff for cobalt glass. Somebody lit a kiln in the night.",
     "returnNote":"Take the ash sample to Jori in the Tip Yard.","benefit":"Identify the source of the glass ash."},
@@ -91,7 +91,7 @@
     {"site":"toll_pier_coal_vane","task":"Read the copper swallow at the first fork south of the Tip Yard.","line":"The bird’s beak points into the wind. A ribbon trails behind it.","readOnly":true,"choices":["Follow the tail","Follow the beak"],"retry":"Where would the wind carry the ash?"},
     {"site":"toll_pier_coal_pear","task":"Follow the west road to the gauze above the pears.","line":"Blue dust lies on the outer fold. The inner fold is still white.","choices":["Take the inner fold","Take the blue sample"],"correct":1,"retry":"Jori needs the material that fell in the night."}],
    "alternate":{"site":"toll_pier_coal_bin","task":"Follow the east road to the screen by the glass bins.","line":"The screen has caught a blue powder above the older layer of clear glass chips.","choices":["Take the powder","Take the chips"],"retry":"Look at the most recent layer."}},
-  {"quest":{"id":"coal_flue","level":14,"npc":"coal_jori","name":"A fire with wings","xp":184,"gold":18,"icon":"ore",
+  {"quest":{"id":"coal_flue","level":14,"npc":"coal_jori","name":"A fire with wings","xp":184,"gold":10,"legacyGold":18,"icon":"ore",
     "description":"Jori • I came up here to check the iron grates. A pair of red wings shot out of the ash and took half my eyebrow. Check the sieve on the east bank. You can hunt the thing in the flue or trace it by the tracks in the pear rows. Mind the pit hound there.",
     "readyLine":"That’s a clock all right. You can hear them ticking just before they burst. They were after the damp roots. The glassmakers will have to move their ash heaps.",
     "returnNote":"Show Jori how the cinder clock got out.","benefit":"Follow the iron tracks with no trade required or hunt the clock and loot its ore."},
@@ -99,7 +99,7 @@
     {"site":"toll_pier_coal_fork","task":"Inspect the sieve south of the eastern glass bins.","line":"A lattice of iron has buckled outwards. A trail leads across the lower road to the west. A steady tick comes from the flue to the east.","readOnly":true,"choices":["Follow the tracks west","Hunt the clock east"]},
     {"site":"toll_pier_coal_leaf","task":"Check the cinder comb west of Burner’s Cross. Watch for the pit hound.","line":"Red clay, still wet, fills the first few dents. There are blue flecks in the last three. A hard claw would have cut the wire.","readOnly":true,"choices":["A hound tore it","Hot slag pressed through"],"correct":1,"retry":"The wire bent where it got hot."}],
    "alternate":{"site":"toll_pier_coal_grub","task":"Hunt the cinder clock east of the sieve or return to the sieve to follow tracks.","line":"A blue iron crust rings the old flue.","choices":["Watch the flue"]}},
-  {"quest":{"id":"coal_brake","level":15,"npc":"coal_jori","name":"One live coal","xp":201,"gold":19,"icon":"bag",
+  {"quest":{"id":"coal_brake","level":15,"npc":"coal_jori","name":"One live coal","xp":201,"gold":10,"legacyGold":19,"icon":"bag",
     "description":"Jori • One bed of clean lime will keep the fire from crossing. I can give you an ember to wake either brake. Ferra went west to check the roots. If you hear a hound, ask after her. The ember only lasts twenty-eight seconds.",
     "readyLine":"That white strip will hold until morning. The kiln master and the growers both want a word with you. I’d let them cool down first.",
     "returnNote":"Report the burn line to Jori at the Tip Yard.","benefit":"Protect the western roots or the eastern kiln first. Cold embers are free to replace."},

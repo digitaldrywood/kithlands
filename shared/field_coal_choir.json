@@ -373,14 +373,14 @@
  },
  "danger":"Pitch follows the most mana. The drum breaks once. Then bait each roar and dodge, or watch for falling slate.","heal":"Orr repairs %d armour.","crack":"Drum broken! Orr loses %d health. Bait the next roar, then dodge.",
  "jobs":[
-  {"quest":{"id":"coal_breath","level":18,"name":"Two cold lamps","npc":"coal_beryl","xp":585,"gold":28,"icon":"gem",
+  {"quest":{"id":"coal_breath","level":18,"name":"Two cold lamps","npc":"coal_beryl","xp":585,"gold":13,"legacyGold":28,"icon":"gem",
     "description":"Beryl • My brother Pell went down to mend the Choir. He’s sent a lamp up twice, both times cold. Take the cage beside the threshold. If his lamp dies at the mouth we need to get the crew out.",
     "readyLine":"You saw a steady flame? Good. If that draught holds we can spare some hands to fix the roof.",
     "returnNote":"Ride up and report to Beryl by Tuning House.","benefit":"Open the Choir’s lower platform and trace the lost supply."},
     "steps":[
      {"site":"toll_pier_choir_lamp","task":"Take the cage by the threshold. Light Pell’s lamp by the bench below.","line":"The wick sputters once, then steadies in the still air.","choices":["Shield the flame"]},
      {"site":"toll_pier_choir_flame","task":"Test the lamp at the Kiln Mouth to the south.","line":"The flame bends away from you toward the fire. Its tip stays blue.","choices":["Order an evacuation","Record a steady draught"],"correct":1,"retry":"The flame is steady. Air still flows."}]},
-  {"quest":{"id":"coal_draw","level":19,"name":"Oil for water","npc":"choir_pell","xp":670,"gold":31,"icon":"ore",
+  {"quest":{"id":"coal_draw","level":19,"name":"Oil for water","npc":"choir_pell","xp":670,"gold":14,"legacyGold":31,"icon":"ore",
     "description":"Pell • When the divider moved up top, one side of the kiln lost its feed. Fill the dry side first. Mind the vermin under the grates.",
     "readyLine":"Now there’s a sound I thought I’d never hear again. Hear the pipes answering across the bridge?",
     "returnNote":"Tell Pell which side you restored.","benefit":"Supply one of two rooms, based on the first water order."},
@@ -391,7 +391,7 @@
     "reverse":[
      {"site":"toll_pier_choir_sump","task":"Restore the drenching trough west of the Kiln Mouth. Interrupt Condense or step clear of the poisonous steam.","line":"The clay trough is white hot. A second basin lies underneath it.","choices":["Fill the lower basin","Flood the trough"],"retry":"Give the clay time to cool."},
      {"site":"toll_pier_choir_west","task":"Open the west foot valve south of the trough.","line":"Glass hisses in the trough.","choices":["Pin it · Send them through the crawl"]}]},
-  {"quest":{"id":"coal_interval","level":19,"name":"A walking chord","npc":"choir_pell","xp":675,"gold":31,"icon":"gem",
+  {"quest":{"id":"coal_interval","level":19,"name":"A walking chord","npc":"choir_pell","xp":675,"gold":14,"legacyGold":31,"icon":"gem",
     "description":"Pell • The valve on the low pipe springs back in %d seconds. Two taps on the glass? That’s my sister’s repair crew below the striker. When you’re ready, take the low note, then the high one before the low one fades.",
     "readyLine":"That chord caught the ratchet. The old roof wagon can roll again.",
     "returnNote":"Bring the ringing brass key to Pell.","benefit":"Bring the bridge back into tune. You can retry the chord for free."},

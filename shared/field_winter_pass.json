@@ -81,7 +81,7 @@
      "clue":"The dispensary has room for a cold box. Buy herbs to brew potions and make dressings.","goods":[{"id":"sage","price":5},{"id":"mint","price":4}]}
   ],
   "jobs":[
-    {"quest":{"id":"winter_roll","npc":"pass_packer","name":"A needle for Ett","level":8,"icon":"herb","xp":58,"gold":12,
+    {"quest":{"id":"winter_roll","npc":"pass_packer","name":"A needle for Ett","level":8,"icon":"herb","xp":58,"gold":10,"legacyGold":12,
      "description":"Ive • Ett can stitch up a torn eyelid. Right now she’s got a sailmaker’s needle and a ball of twine. Her good kit fell out at the Blue Stair. If you’ve friends to take on the White Howl, look behind it for a roll of red oilcloth.",
      "readyLine":"Look at those little silver hooks. I’ll take this straight up to the ward. If you’re headed south, tell Tavra you’ve earned our freight rate.",
      "returnNote":"Return Ett’s kit to Ive, south of the hospice.","benefit":"Optional L8 elite. Save one gold per purchase at the Saltglass desk."},
@@ -91,7 +91,7 @@
      "readyLine":"See where the brass broke? The halves fit. A single cart. Now I can ask the clerk to bring out both bills.",
      "returnNote":"Take the Sunwash arch at Starfall and find Tavra by the boats on Saffron Quay.","benefit":"Deliver the half tally to Tavra on Saffron Quay."},
      "steps":[{"site":"toll_pier_pass_cart","task":"Take the half tally from the cart beside Starfall’s south arch.","line":"The tally on the yoke has snapped in half. The driver holds out a spare. “Take this one. I can’t afford to lose this run.”","choices":["Keep the broken half","Take a spare disc"],"retry":"Only one piece fits Tavra’s half. Look for the crack."}]},
-    {"quest":{"id":"winter_invoice","npc":"pass_factor","name":"A cart charged twice","level":10,"icon":"bag","xp":68,"gold":13,
+    {"quest":{"id":"winter_invoice","npc":"pass_factor","name":"A cart charged twice","level":10,"icon":"bag","xp":68,"gold":10,"legacyGold":13,
      "description":"Tavra • I owe the growers a stall, and the infirmary needs a cold box. One refund won’t pay for both. The carters dropped both loads when the beasts came down. Check the weights east of the landing, then bring proof of one shipment to the desk. I can get that crew back to work.",
      "readyLine":"The guard left some coats at the freight desk. They’ll sell you one cut to fit. Now look at the address on that bill. The customs office has been under water since spring. Who’s still collecting?",
      "returnNote":"Tell Tavra who gets the stall on Saffron Quay.","benefit":"Choose a permanent supplier on the quay. Buy freight supplies or order a chest fitting."},

@@ -519,6 +519,7 @@ func (g *game) loadField(dir, path string, seed int64, b []byte) (*fieldSession,
 	f.indexServices()
 	if b == nil {
 		f.ExplicitOffers = true
+		f.PriorWages = make(map[string]bool)
 		f.LocalPatrols = true
 		return f.startField()
 	}
