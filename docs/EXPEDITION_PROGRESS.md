@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Local release ef69dad49 · #346, #354, #355
+
+The locally signed Mac app passed headless creation, homeland arrival, first quest and save reload. TestPlayTrial20Mac passed with a disposable roster. Fifteen targeted tests passed together. The public browser on 19728 and trials on 19729–19731 serve matching shader, engine script and game archives. The Mira headless browser check reached play after 8.25 seconds cold and 6.22 seconds on reload. The public cap is 15, the trials cap at 20 and all eight quickplay slots remain. The new solo Lightship replay through the grain captain, workshop and second passenger finished at 26 after 7,941.2 simulated seconds, 115 encounters and no downs. No new human playtime was measured on the instrumented trials. The older broad suite is still running. Its six failures so far passed focused reruns, including the separately corrected mastery test covering 31 buyable recipes.
+
 ## December 30 · Ren’s low-stock directions · #354
 
 [Ren’s hand-in](proofs/expedition-ren-larder-fvKJ6ri2/ren.webp) points to the court larder when provisions run low, with the actual offer for the current ferry licence. The matching Frostblade replay bought four rations for six gold. The former level 13 wipe became a clear with 70% health at the lowest point in that fight. Seed 2980553685000732 reached 20 in 4,682.7 simulated seconds after 85 kills. TestRenPackingAdvice and the browser hand-in passed. Movement and purchases remain manual.
