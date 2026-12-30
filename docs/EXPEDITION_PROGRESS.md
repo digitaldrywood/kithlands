@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Take control in a real fight · #354
+
+[Six continuations](proofs/expedition-road-controls-rw24bgwu/returns.csv) from the same fresh2250-1 Mint trio reached 20 and restored party orders. TestEarnedProfileRoads used the preset and custom plans. TestEarnedControlRoutes used a separate healer setting with manual switches, so results do not isolate switching alone. Rook landed 99 damage on each road. Mira healed 40 and 39 after a party member lost at least 20% HP. Both resumed automatically. The first Orchard control stalled after dodging out of range of the Pitch Stoker. Replaying that case with explicit pursuit passed. These times cover the stretch from the Mint only.
+
 ## December 29 · Keep the kit through both finales · #346
 
 [Four uninterrupted TestFreshTwenty journeys](proofs/expedition-party-road-t98p2xa1/journeys.csv) from new rosters on 8456a4b5b reached 20 and reloaded. In 454 encounters, Alden used rank I 93 times and rank II 158 times. Solo used nine meals and three drinks beyond the Mint on Lightship, seven meals and three drinks in the Orchard. The trios used zero and three drinks respectively and no meals. Rook returned wearing four pieces on both roads. Mira wore four and five. These are 5.81 combined simulated hours, with no downs. Run with KITHLANDS_MANEUVER=1 and KITHLANDS_PARTY_KIT=1 alongside the full stories, apprentice, smith and packed supplies options. No human hours were recorded.

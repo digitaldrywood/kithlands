@@ -134,6 +134,8 @@ func pilotBrood(p *pilgrimage) {
 			} else {
 				c.fail("untracked brood")
 			}
+		} else if aim := c.v.Focus; c.v.Target == pitchStoker && aim != nil && !aim.Closing && aim.Distance > aim.Reach && len(c.f.path) == 0 && c.v.Party[c.f.Leader].DodgeExit == nil {
+			c.turn("engage:" + pitchStoker)
 		} else {
 			c.fight()
 		}

@@ -2,7 +2,6 @@ package main
 
 import (
 	"os"
-	"path/filepath"
 	"reflect"
 	"slices"
 	"strconv"
@@ -10,8 +9,9 @@ import (
 )
 
 type trialHandoffs struct {
-	orders [3]profilePair
-	swaps  [3]takeover
+	waitForInjury bool
+	orders        [3]profilePair
+	swaps         [3]takeover
 }
 
 type takeover struct {
@@ -66,8 +66,15 @@ func (h *trialHandoffs) act(c *campaign) bool {
 		if s.Owner != slot || s.Locked || s.Reason != "" || c.v.Party[slot].DodgeExit != nil {
 			continue
 		}
-		if slot == healer && f.injured(f.Progress) < 0 {
-			continue
+		if slot == healer {
+			patient := f.injured(f.Progress)
+			if patient < 0 {
+				continue
+			}
+			m := c.v.Party[patient]
+			if h.waitForInjury && (m.HP+m.IncomingHeal)*5 > m.MaxHP*4 {
+				continue
+			}
 		}
 		previous := f.Leader
 		state.attempted++
@@ -105,18 +112,19 @@ func (h *trialHandoffs) act(c *campaign) bool {
 
 func TestEarnedControlRoutes(t *testing.T) {
 	root := os.Getenv("KITHLANDS_RESERVE_DIR")
-	if root == "" {
+	if root == "" && os.Getenv("KITHLANDS_MATCHED_TRIO") == "" {
 		t.Skip("requires the post-Mint trio183.json")
 	}
 	dir := trialBandDir(t)
 	for _, road := range []string{"islands", "orchard"} {
 		t.Run(road, func(t *testing.T) {
-			p, hold := reservePilot(t, filepath.Join(root, "trio183.json"), dir)
+			p, hold := trioMintRoad(t, root, dir)
 			f, start := p.f, p.f.Elapsed
 			if p.v.Level != 15 || f.Leader != tank || f.Progress.Size != 3 || !f.done("salt_wages") || f.done("coal_wind") || f.done(shoalPass) {
 				p.fail("not an earned Mint trio")
 			}
 			p.continuous = true
+			p.skipBunks = f.talentBand != nil
 			p.pressure = &partyPressure{}
 			p.input(fieldCommand{Order: &fieldOrder{Mode: "party_profiles", Hero: f.Lineup[tank], Switch: "auto"}})
 			profile := f.profilePair(healer).Normal
@@ -125,7 +133,7 @@ func TestEarnedControlRoutes(t *testing.T) {
 			if f.profilePair(healer).Normal.Heal != 67 || !f.allAutomatic() {
 				p.fail("profile not configured")
 			}
-			hand := &trialHandoffs{}
+			hand := &trialHandoffs{waitForInjury: f.talentBand != nil}
 			for i := range hand.orders {
 				hand.orders[i] = f.profilePair(i)
 				hand.orders[i].Normal.Moves = slices.Clone(hand.orders[i].Normal.Moves)
@@ -151,7 +159,11 @@ func TestEarnedControlRoutes(t *testing.T) {
 				}
 			}
 			p.continuous = false
-			trialCheckpoint(p, dir)
+			if f.talentBand != nil {
+				p.checkpoint("manual control return")
+			} else {
+				trialCheckpoint(p, dir)
+			}
 			for _, session := range []*fieldSession{f, p.f} {
 				for i, want := range hand.orders {
 					if session.Leader != tank || !session.allAutomatic() || !reflect.DeepEqual(session.Profiles[f.Lineup[i]], want) {
