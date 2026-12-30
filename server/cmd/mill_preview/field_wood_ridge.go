@@ -6,10 +6,11 @@ import (
 )
 
 const (
-	westSpan  = woodPrefix + "west_span"
-	eastSpan  = woodPrefix + "east_span"
-	woodWater = "wood:water"
-	woodAwake = "wood:awake"
+	westSpan        = woodPrefix + "west_span"
+	eastSpan        = woodPrefix + "east_span"
+	woodWater       = "wood:outlet"
+	legacyWoodWater = "wood:water"
+	woodAwake       = "wood:awake"
 )
 
 type wrenhook struct {
@@ -47,12 +48,25 @@ func (f *fieldSession) checkWrenhook() error {
 	return nil
 }
 
+func (f *fieldSession) ridgeWater() int {
+	if outlet := f.Marks[woodWater]; outlet > 0 {
+		return outlet
+	}
+	if f.Marks["walk:spout"] < 2 && !f.done("wood_spout") {
+		return 0
+	}
+	if f.Marks[legacyWoodWater] == 2 {
+		return 2
+	}
+	return 1
+}
+
 func (f *fieldSession) ridgeState() woodRidgeView {
-	return woodRidgeView{Water: f.Marks[woodWater], Awake: f.Marks[woodAwake] > 0, Footbridge: f.done("wood_span")}
+	return woodRidgeView{Water: f.ridgeWater(), Awake: f.Marks[woodAwake] > 0, Footbridge: f.done("wood_span")}
 }
 
 func (f *fieldSession) ridgeOutlet() int {
-	if f.Marks[woodWater] == 2 {
+	if f.ridgeWater() == 2 {
 		return 1
 	}
 	return 0
@@ -78,7 +92,7 @@ func (f *fieldSession) ridgeText(i int, q *questDef) {
 	case 8:
 		q.Description += " " + r.Report[woodBank(0, f.Marks[woodRoute])]
 	case 10:
-		if f.Marks[woodWater] > 0 {
+		if f.ridgeWater() > 0 {
 			q.Coda = r.Wet[f.ridgeOutlet()]
 		}
 	case 11:

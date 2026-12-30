@@ -130,14 +130,14 @@ func runRootboundWell(p *pilgrimage, dir string, homes, shaft int) {
 				for range 3 {
 					press(0)
 				}
-				if c.f.progress(q) != n || c.f.Marks["wood:water"] != 0 {
+				if c.f.progress(q) != n || c.f.wellDepth() != 0 {
 					c.fail("bucket failed to tip")
 				}
 				old := "reply:toll:" + s.Site + ":" + c.f.woodToken(i, n, 0)
 				press(0)
 				c.turn(old)
 				trialCheckpoint(p, dir)
-				if c.f.Marks["wood:water"] != 3 {
+				if c.f.wellDepth() != 3 {
 					c.fail("duplicate stroke or lost water")
 				}
 				yardFixture(c, "inlet"+id, c.f.place(s.Site).point)
@@ -286,5 +286,62 @@ func pilotDrawroot(p *pilgrimage, dir string, shaft int, id string) {
 	trialCheckpoint(p, dir)
 	if !c.f.done(q.ID) || c.f.PaidQuests[q.ID].GearID == "" {
 		c.fail("lost Knot receipt")
+	}
+}
+
+func TestWrenhookWellIndependence(t *testing.T) {
+	dir := trialBandDir(t)
+	for _, stage := range []string{"fresh", "legacy pipe", "legacy well", "tipped"} {
+		t.Run(stage, func(t *testing.T) {
+			f, err := testGame(t).newField(dir, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.openSchool()
+			f.Marks = map[string]int{}
+
+			p := &pilgrimage{campaign: &campaign{t: t, f: f}, path: filepath.Join(t.TempDir(), "water.json")}
+			switch stage {
+			case "fresh":
+				f.Marks[woodWater] = 2
+			case "legacy pipe":
+				f.Marks["walk:spout"] = 2
+				f.Marks[legacyWoodWater] = 2
+			case "legacy well", "tipped":
+				f.Marks["wood:strokes"] = 1
+				f.Marks[legacyWoodWater] = 3
+			}
+			trialCheckpoint(p, dir)
+			f = p.f
+			if stage == "legacy well" || stage == "tipped" {
+				if f.wellDepth() != 3 || f.ridgeState().Water != 0 {
+					t.Fatal("misread unfinished dial")
+				}
+				f.Marks[woodWater] = 2
+				if stage == "tipped" {
+					for range 2 {
+						f.rootWork(23, 1, 0, riverStep{})
+					}
+					trialCheckpoint(p, dir)
+					f = p.f
+					if f.wellDepth() != 0 {
+						t.Fatal("reused legacy water after tipping")
+					}
+				}
+			} else if f.wellDepth() != 0 {
+				t.Fatal("pipe changed starting water")
+			}
+			if f.wellDepth() == 0 {
+				f.rootWork(23, 1, 0, riverStep{})
+			}
+			f.rootWork(23, 1, 0, riverStep{})
+			if !f.rootWork(23, 1, 1, riverStep{}) {
+				t.Fatal("not calibrated")
+			}
+			trialCheckpoint(p, dir)
+			if p.f.wellDepth() != 4 || p.f.ridgeOutlet() != 1 || p.f.ridgeState().Water != 2 {
+				t.Fatal("lost the well or school choice")
+			}
+		})
 	}
 }

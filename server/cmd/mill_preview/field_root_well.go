@@ -6,8 +6,9 @@ import (
 )
 
 const (
-	upperCage = woodPrefix + "winchlift"
-	lowerCage = woodPrefix + "basketlift"
+	wellDepthMark = "wood:well_depth"
+	upperCage     = woodPrefix + "winchlift"
+	lowerCage     = woodPrefix + "basketlift"
 )
 
 type rootWell struct {
@@ -45,6 +46,16 @@ func (f *fieldSession) checkRootWell() error {
 func (f *fieldSession) graftSide() int { return clampWellSide(f.Marks["wood:graft"]) }
 func clampWellSide(mark int) int       { return min(1, max(0, mark-1)) }
 
+func (f *fieldSession) wellDepth() int {
+	if depth, ok := f.Marks[wellDepthMark]; ok {
+		return depth
+	}
+	if f.Marks["wood:strokes"] > 0 {
+		return f.Marks[legacyWoodWater]
+	}
+	return 0
+}
+
 func (f *fieldSession) rootStep(i, n int, s riverStep) riverStep {
 	w := f.secondToll.wood.Well
 	machine := clampWellSide(f.Marks[woodShaft])
@@ -65,7 +76,7 @@ func (f *fieldSession) rootStep(i, n int, s riverStep) riverStep {
 		}
 	case 23:
 		if n < 2 {
-			s.Line += " " + fmt.Sprintf(w.Dial, f.Marks["wood:water"], w.Heights[machine])
+			s.Line += " " + fmt.Sprintf(w.Dial, f.wellDepth(), w.Heights[machine])
 		}
 	case 25:
 		if n == 0 {
@@ -96,7 +107,7 @@ func (f *fieldSession) rootWork(i, n, k int, s riverStep) bool {
 			return retry(w.Blocked)
 		}
 	case i == 23 && n == 1:
-		water := f.Marks["wood:water"]
+		water := f.wellDepth()
 		if k == 1 {
 			water = max(0, water-2)
 		} else {
@@ -104,10 +115,10 @@ func (f *fieldSession) rootWork(i, n, k int, s riverStep) bool {
 		}
 		f.Marks["wood:strokes"]++
 		if water > 7 {
-			f.Marks["wood:water"] = 0
+			f.Marks[wellDepthMark] = 0
 			return retry(w.Tipped)
 		}
-		f.Marks["wood:water"] = water
+		f.Marks[wellDepthMark] = water
 		if water != w.Heights[clampWellSide(f.Marks[woodShaft])] {
 			return retry("")
 		}
