@@ -46,6 +46,9 @@ func (d *beeLine) check(f *fieldSession, r wildRegion) error {
 func (f *fieldSession) freeComb(id string) {
 	for i, run := range f.wild.BeeLine.Runs {
 		if run.Foe == id && !f.done(beeHunt) {
+			if f.Marks == nil {
+				f.Marks = make(map[string]int)
+			}
 			f.Marks[beeCleared] |= 1 << i
 			f.dirty = true
 		}

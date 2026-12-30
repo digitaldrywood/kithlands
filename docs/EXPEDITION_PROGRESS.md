@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Local build 841c71e30 and a district hunt crash · #354, #355
+
+Mac and all five previews now run 841c71e30. The 18 combined checks, data validation, balance smoke, signed local app verification, headless creation, save reload and private Mac trial passed. Verified 15 files across the five web servers. The earlier full Go run stopped at TestWildDistrictHunts after nine other failures. Those nine passed on 841c71e30. The Rowan crash reproduced there when a patrol fell before a fresh session had any quest marks. Initializing the marks before recording the cleared comb fixed it. TestWildDistrictHunts passed across Brine, Rowan, Clinker and Rime on the patch. A full clean run is still outstanding.
+
 ## December 30 · The payroll on Intake Walk · #354, #355
 
 After the moth, [Ren’s rescue and Linn’s castaway box](proofs/expedition-wages-GZHoo9Jw/evidence.webp) each provide evidence for The light coin. Neither completes the other. Choosing the same crew at both stops brings the [counter](proofs/expedition-wages-GZHoo9Jw/window.webp) to the pay window. Inspected the offer, hand-in, second offer and exchange in Chromium. TestEarnedMintEvidence took copies of each earned departure through both routes and reload. Solo reached payment in 396.7 seconds by cove and 760.2 by payroll. The trio took 419.2 and 747.4 seconds respectively. Two companions went down on the hard route. These are scripted times.
