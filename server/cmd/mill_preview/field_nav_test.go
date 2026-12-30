@@ -215,3 +215,63 @@ func TestTorTurnInStaysPeaceful(t *testing.T) {
 		t.Fatal("the road to Tor must remain guarded")
 	}
 }
+
+func TestPortalChoiceAcrossSearches(t *testing.T) {
+	split := makeMesh([]fieldRect{{W: 20, D: 20}}, []fieldRect{{W: 4, D: 6}})
+	blocked := makeMesh([]fieldRect{{W: 20, D: 20}}, []fieldRect{{W: 4, D: 20}})
+	start, end := point{-8, 0}, point{8, 0}
+	turn := split.route(start, end)
+	if len(turn) < 2 || turn[0].Z >= 0 {
+		t.Fatal("expected the lower-index portal at equal cost", turn)
+	}
+	original := slices.Clone(turn)
+	for k, order := range []navMesh{split, blocked, split} {
+		for _, z := range []float64{1, -1, 0} {
+			a, b := start.add(point{Z: z}), end.add(point{Z: z})
+			route := order.route(a, b)
+			if k == 1 {
+				if len(route) > 0 {
+					t.Fatalf("crossed blocked strip %v", route)
+				}
+			} else if z == 0 {
+				if !slices.Equal(original, route) {
+					t.Fatalf("unstable tie %v", route)
+				}
+			} else if len(route) < 2 || route[0].Z*z <= 0 {
+				t.Fatalf("wrong portal at %v: %v", z, route)
+			}
+		}
+	}
+	if !slices.Equal(turn, original) {
+		t.Fatal("later searches altered a live path")
+	}
+}
+
+func BenchmarkRoadDetour(b *testing.B) {
+	game, err := loadGame(fieldShared)
+	if err != nil {
+		b.Fatal(err)
+	}
+	f, err := game.newField(fieldShared, "")
+	if err != nil {
+		b.Fatal(err)
+	}
+	var detours [][2]point
+	sites := f.world.Sites
+	for i, start := range sites {
+		end := sites[(i+17)%len(sites)]
+		if !f.mesh.clear(start.point, end.point) {
+			detours = append(detours, [2]point{start.point, end.point})
+		}
+	}
+	if len(detours) == 0 {
+		b.Fatal("expected blocked routes between sites")
+	}
+	i := 0
+	b.ReportAllocs()
+	for b.Loop() {
+		pair := detours[i%len(detours)]
+		f.mesh.route(pair[0], pair[1])
+		i++
+	}
+}

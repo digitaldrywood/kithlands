@@ -4,6 +4,7 @@ import (
 	"math"
 	"slices"
 	"sort"
+	"sync"
 )
 
 // World rectangles describe legal agent centers (the art author has already
@@ -216,6 +217,20 @@ func (m navMesh) clear(a, b point) bool {
 	return false
 }
 
+type routeNode struct {
+	via             int
+	pos             point
+	cost            float64
+	queued, visited bool
+}
+
+type routeSearch struct {
+	nodes    []routeNode
+	frontier []int
+}
+
+var routeSearches = sync.Pool{New: func() any { return new(routeSearch) }}
+
 // Use A* over portals, then string-pull the route to remove unnecessary bends.
 func (m navMesh) route(a, b point) []point {
 	a, start := m.project(a)
@@ -226,26 +241,23 @@ func (m navMesh) route(a, b point) []point {
 	if start == goal || m.clear(a, b) {
 		return []point{b}
 	}
-	type node struct {
-		via     int
-		pos     point
-		cost    float64
-		visited bool
-	}
-	nodes := make([]node, len(m))
-	for i := range nodes {
-		nodes[i].cost = math.Inf(1)
-	}
-	nodes[start] = node{via: -1, pos: a}
+	search := routeSearches.Get().(*routeSearch)
+	defer routeSearches.Put(search)
+	search.nodes = slices.Grow(search.nodes[:0], len(m))[:len(m)]
+	nodes := search.nodes
+	clear(nodes)
+	nodes[start] = routeNode{via: -1, pos: a, queued: true}
+	search.frontier = append(search.frontier[:0], start)
 	for {
-		current := -1
+		current, slot := -1, -1
 		best := math.Inf(1)
-		for i, n := range nodes {
-			if n.visited || n.cost >= best {
+		for index, i := range search.frontier {
+			n := &nodes[i]
+			if n.cost > best {
 				continue
 			}
-			if f := n.cost + n.pos.dist(b); f < best {
-				best, current = f, i
+			if rank := n.cost + n.pos.dist(b); rank < best || rank == best && i < current {
+				best, current, slot = rank, i, index
 			}
 		}
 		if current < 0 {
@@ -254,6 +266,9 @@ func (m navMesh) route(a, b point) []point {
 		if current == goal {
 			break
 		}
+		last := len(search.frontier) - 1
+		search.frontier[slot] = search.frontier[last]
+		search.frontier = search.frontier[:last]
 		nodes[current].visited = true
 		n := nodes[current]
 		for _, e := range m[current].edges {
@@ -269,9 +284,14 @@ func (m navMesh) route(a, b point) []point {
 			}
 			e.Z = max(lo+pad, min(hi-pad, z))
 			cost := n.cost + n.pos.dist(e.point)
-			if !nodes[e.to].visited && cost < nodes[e.to].cost {
-				nodes[e.to] = node{via: current, pos: e.point, cost: cost}
+			next := &nodes[e.to]
+			if next.visited || next.queued && cost >= next.cost {
+				continue
 			}
+			if !next.queued {
+				search.frontier = append(search.frontier, e.to)
+			}
+			*next = routeNode{via: current, pos: e.point, cost: cost, queued: true}
 		}
 	}
 	path := []point{b}

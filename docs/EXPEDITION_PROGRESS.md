@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Route search and release checks · #354
+
+The server now checks open portals when planning a detour. BenchmarkRoadDetour averaged 0.625 ms and 2,309 allocated bytes per search in the targeted run. The straight approach in Coal Orchard did not improve at p99. This is a route planning result only. The combined build passed 16 targeted tests, four additional punt tests, make validate-data, make balance-sim, the headless native Sol reload and the Mira browser reload. Founder coverage and the earlier full suite remain in progress.
+
 ## December 29 · Safe rope counter · #354
 
 The first release check failed because two active punt patrols could hit Della’s customers. Della now stands southeast of the winch and Harl guards the west side of the punt. Updated the directions. TestValePatrolClearance, TestNoonBoat, TestNoonRecovery, TestWinchDefense and TestWinchRetreat passed. The punt still draws its guards.
