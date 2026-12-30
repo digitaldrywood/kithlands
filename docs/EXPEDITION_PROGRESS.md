@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Both watches on the Lightship · #354
+
+[Four runs of TestEarnedHelmWatch](proofs/expedition-helm-sgq7PWre/comparison.txt) started from the same earned trio on the 9012fca8d gameplay rules. Actively killing both guards but ignoring the chain and tow raised incoming damage from 211 to 542 and lowered the healer’s mana floor from 33.7 to 0.2. The party survived at 11% minimum health. The idle control wiped in 6.6 seconds. Reloading and responding matched the first active run. TestHelmWatch, TestCaptainWinch and TestTowBrace passed. This evidence concerns the optional challenge only.
+
 ## December 30 · Buy provisions before leaving the Mint · #354
 
 After Back pay, either end of the Mint cage sells the court larder’s food and water from Compare roads. The shop uses the same prices and licensed portions. [Rowan’s purchases](proofs/expedition-mint-store-onl9sjdV/orders.webp) in a headless browser raised rations from five to nine and water from one to three. Gold fell from 731 to 722. TestMintBoard checked insufficient funds, replaying the previous order and buying off the stock page. TestEarnedMintBoard checked both ends of the cage with solo and trio saves. The initial trio fixture was already expanded. The rerun used the original public-rules save.

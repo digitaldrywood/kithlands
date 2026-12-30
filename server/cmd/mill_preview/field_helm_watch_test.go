@@ -88,7 +88,7 @@ func TestEarnedHelmWatch(t *testing.T) {
 		t.Skip("requires a level 20 crew after lighting the ship")
 	}
 	dir := trialBandDir(t)
-	for _, mode := range []string{"active", "idle", "reload"} {
+	for _, mode := range []string{"active", "ignore", "idle", "reload"} {
 		t.Run(mode, func(t *testing.T) {
 			p, save := earnedDrillFrom(t, dir, src, mode)
 			pilotHelmWatch(p, dir, mode, save)
@@ -109,7 +109,9 @@ func pilotHelmWatch(p *pilgrimage, dir, mode string, save func(string)) {
 	if c.v.Level != 20 || f.Progress.Size != 3 || !f.done("shoal_light") || f.done(q.ID) {
 		t.Fatal("expected a lightship crew before Haul")
 	}
-	c.acceptQuest(q.ID)
+	if f.Marks["accepted:"+q.ID] == 0 {
+		c.acceptQuest(q.ID)
+	}
 	s := f.shoalStep(16, 0)
 	c.visit(s.Site)
 	save("latch")
@@ -129,8 +131,36 @@ func pilotHelmWatch(p *pilgrimage, dir, mode string, save func(string)) {
 	}
 	c.turn("engage:" + lightCaptain)
 	seen := map[string]bool{}
+	d := &f.secondToll.shoals.Lightship
+	chains, waves := 0, 0
+	prior := ""
 	share := os.Getenv("KITHLANDS_TWIN_ROOTS") == "1" && f.done(rootQuest)
 	for k := 0; k < 1300 && e.HP > 0 && c.wipes == 0; k++ {
+		if prior != e.Cast {
+			prior = e.Cast
+			if prior == d.Phases[0].Name || prior == d.Winch.Strike {
+				if prior == d.Phases[0].Name {
+					chains++
+					if chains == 1 && mode == "ignore" {
+						save("chain")
+					}
+				} else {
+					waves++
+					if waves == 1 && mode == "ignore" {
+						save("tow")
+					}
+				}
+				i := slices.IndexFunc(c.v.Enemies, func(v fieldEnemy) bool { return v.ID == lightCaptain })
+				if i < 0 {
+					c.fail("watch threat absent from the deck")
+				}
+				v := c.v.Enemies[i]
+				if v.Cast != prior || !v.PriorityWarning || v.CastWarning == "" || v.Remaining <= 0 {
+					c.fail("unannounced watch threat " + prior)
+				}
+				t.Logf("watch cue %s %.1fs %s, %q HP %v mana %.0f", mode, v.Remaining, v.Cast, v.CastWarning, f.Progress.HP, f.Mana[healer])
+			}
+		}
 		guard := f.helmGuard()
 		if guard != "" && !seen[guard] {
 			save(guard)
@@ -156,7 +186,7 @@ func pilotHelmWatch(p *pilgrimage, dir, mode string, save func(string)) {
 			c.tick("engage:" + target)
 			continue
 		}
-		if guard == "" && !e.HelmCut && e.Remaining <= 0 && f.anchor().dist(wheel) > 1 && e.HP*100 <= e.MaxHP*89 {
+		if mode != "ignore" && guard == "" && !e.HelmCut && e.Remaining <= 0 && f.anchor().dist(wheel) > 1 && e.HP*100 <= e.MaxHP*89 {
 			if len(f.path) == 0 {
 				c.input(fieldCommand{Go: true, point: wheel})
 			} else {
@@ -175,10 +205,22 @@ func pilotHelmWatch(p *pilgrimage, dir, mode string, save func(string)) {
 			share = false
 			continue
 		}
-		c.haulTurn()
+		if mode == "ignore" && (e.Cast == d.Phases[0].Name || e.Cast == d.Winch.Strike) {
+			c.ignoreCounters = true
+			c.dodgeWarnings = false
+			c.fight()
+			c.ignoreCounters = false
+			c.dodgeWarnings = true
+		} else {
+			c.haulTurn()
+		}
 	}
 	t.Logf("watch %s combat %.1fs guards %d cut %t damage %d healed %d mana %.1f min %d%% downs %d wipes %d", mode, float64(c.combat-start)*fieldPulse.Seconds(), len(seen), e.HelmCut, c.pressure.damage, c.pressure.heal, c.pressure.mana, c.pressure.low, c.downs, c.wipes)
-	if mode == "idle" {
+	t.Logf("watch %s chains %d waves %d", mode, chains, waves)
+	if mode == "ignore" && waves == 0 {
+		t.Fatal("unanswered chain never provoked Vesk")
+	}
+	if mode == "idle" || mode == "ignore" && c.wipes > 0 {
 		if c.wipes == 0 || f.Marks[helmWatch] != 0 || f.progress(q) != 0 || f.Marks[watchWon] != 0 || f.foe(westMastiff) != nil || f.foe(eastSlinger) != nil {
 			t.Fatal("expected clean wipe with no payout")
 		}

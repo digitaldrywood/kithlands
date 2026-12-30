@@ -1,0 +1,8 @@
+watch active combat 42.3s guards 2 cut true damage 211 healed 198 mana 33.7 min 72% downs 0 wipes 0
+watch active chains 2 waves 0
+watch ignore combat 50.9s guards 2 cut true damage 542 healed 512 mana 0.2 min 11% downs 0 wipes 0
+watch ignore chains 2 waves 1
+watch idle combat 6.6s guards 1 cut false damage 430 healed 0 mana 77.0 min 0% downs 3 wipes 1
+watch idle chains 0 waves 0
+watch reload combat 42.3s guards 2 cut true damage 211 healed 198 mana 33.7 min 72% downs 0 wipes 0
+watch reload chains 2 waves 0
