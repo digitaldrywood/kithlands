@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Kit’s crossing and Leni’s warning · #346
+
+On c25c84001, [the two crossings](proofs/expedition-moonrush-JF8pNgjP/moonrush.webp) took 74.2 and 88.1 simulated seconds on earned saves. The shrine route added a second of warning to the pump fight. [Leni’s bell and washing the pitch](proofs/expedition-leat-WU3p4xBN/leat.webp) affect two later Yard battles. TestEarnedLeat passed using the earned trio from the extended run. Thirteen targeted tests passed including TestLeatLegacy, TestDoorRescue and TestEarnedLineRescue. The Mac app and browser both passed arrival and reload. The cleat is visible. The stranded raft still reads as sitting on grass in the overhead view.
+
 ## December 29 · Three rescues on the route to 20 · #346
 
 On fd791ed7f with the extended TestFreshTwenty pilot, set KITHLANDS_FULL_STORIES=1 and KITHLANDS_CARRY_SUPPLIES=1 and run KITHLANDS_FRESH_TWENTY=1 or orchard. All [four fresh campaigns](proofs/expedition-three-rescues-ojwjtyyz/journeys.csv) completed, including Hal, Isca and either the hold and quarantine or Neve’s kitchen. A final reload confirmed saved outcomes. Combined 5.786 simulated hours across 433 encounters. No downs. Time from creation to 20 ranged from 80.7 to 91.0 minutes. After the Mint the solo Lightship route required ten meals and a drink while the trio used neither. Both parties reached the Mint without a weapon upgrade. Recheck these differences before touching XP. Human timing remains open.

@@ -82,6 +82,12 @@ After collecting your Mint wages, take two spare rations and one water to the Co
 
 After First water, ask Neve at the Orchard Weigh House about [The last slice](docs/proofs/expedition-crust-Rqmtxwdt/crust.webp). Search the nursery grate for windfalls. At her griddle, make trail rations to reach Cooking 25. Bake the pie with one ration, an apple and sage. Feed the cage crew to catch the first falling weight, or feed the chain hands and dodge the throw to crack the crab’s shell.
 
+## Bring Kit home and look for the crew in Sootscar
+
+After Hal’s rescue, return to Nim at level 6. Rig the dry cleat for the quiet crossing or take the flood winch at the shrine. The rescued hands warn you about boiling slag. If you took the winch they can warn you about the piston shot too.
+
+In the Orchard trial, ringing Leni’s bell drives off the flock. If you send her home, save a drink to wash off the pitch or the birds will follow you to the glass and chain crews.
+
 ## Build a hoist or defend the wagon
 
 At level 13, ask Ren at the Shares about the broken hoist. A smith can choose a brake shoe for armor or a lifting hook for power. In the level 20 Orchard trial, talk to Pell after you distribute the slate. Draw the coalwing away from the wagon. You can spend a supply to keep its mate away or fight both for extra provisions.
