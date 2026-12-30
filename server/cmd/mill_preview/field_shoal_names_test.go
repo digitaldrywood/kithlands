@@ -88,7 +88,7 @@ func TestEarnedNames(t *testing.T) {
 		t.Skip("Set KITHLANDS_NAMES to earned solo-boat.json and auto-boat.json")
 	}
 	dir := trialBandDir(t)
-	for _, mode := range []string{"solo-wet", "solo-dry", "auto-dry", "auto-wet", "auto-idle"} {
+	for _, mode := range []string{"solo-wet", "solo-dry", "auto-dry", "auto-wet", "auto-idle", "solo-sling", "auto-sling"} {
 		t.Run(mode, func(t *testing.T) {
 			who, plan, _ := strings.Cut(mode, "-")
 			path := restSaveCopy(t, filepath.Join(root, who+"-boat.json"))
@@ -111,6 +111,9 @@ func TestEarnedNames(t *testing.T) {
 			c.f, err = g.newField(dir, path)
 			if err != nil {
 				t.Fatal(err)
+			}
+			if plan == "sling" && (c.f.Marks[linenBound] != 1 || !c.f.knowsPattern(c.f.secondToll.shoals.linen.Recipe)) {
+				t.Fatal("lost cold sling")
 			}
 			worn := c.f.rewardLoadout(c.f.hero(paid.GearHeroID)).worn[d.Slot]
 			if worn.ID != paid.GearID {
@@ -137,6 +140,9 @@ func pilotNamesBelow(p *pilgrimage, mode, plan string) bool {
 	c.acceptQuest(holdRescue)
 	var torchBearer string
 	for stage, id := range []string{namesBar, namesFlame} {
+		if stage == 1 && plan == "sling" {
+			pilotLinen(c, mode)
+		}
 		if stage == 1 && plan == "wet" {
 			pierChoice(c, d.Site, ":names:water")
 			pierChoice(c, d.Water, ":names:soak")

@@ -64,6 +64,7 @@ func (f *fieldSession) namesBook(book []questDef) []questDef {
 	switch f.progress(q) {
 	case 1:
 		q.Objective = d.Door
+		f.linenRoute(&q)
 		if f.Marks[namesCanvas] == 1 {
 			q.To, q.Objective = d.Water, d.Bucket
 		}
@@ -75,6 +76,9 @@ func (f *fieldSession) namesBook(book []questDef) []questDef {
 	case 3:
 		q.To, q.Objective = q.NPC, q.ReturnNote
 		q.Coda = d.Ending[f.shoalIndex(shoalFirst)]
+		if f.Marks[linenBound] != 0 {
+			q.Coda += " " + f.secondToll.shoals.linen.Ending
+		}
 		q.ReadyLine += " " + q.Coda
 	}
 	return append(book, q)
@@ -82,11 +86,18 @@ func (f *fieldSession) namesBook(book []questDef) []questDef {
 
 func (f *fieldSession) namesCard(site string, c *councilCard, add func(string, string)) bool {
 	d := &f.secondToll.shoals.Names
-	if site != d.Site && site != d.Water || d.Quest.Goal == 0 || !f.done(d.Quest.After) || f.Marks["accepted:"+holdRescue] == 0 || f.done(holdRescue) || f.Marks[namesWatch] != 0 {
+	if site != d.Site && site != d.Water && site != f.secondToll.shoals.linen.Stretcher || d.Quest.Goal == 0 || !f.done(d.Quest.After) || f.Marks["accepted:"+holdRescue] == 0 || f.done(holdRescue) || f.Marks[namesWatch] != 0 {
 		return false
 	}
 	n := f.progress(d.Quest)
 	c.Quest = d.Quest.Name
+	if n == 1 && f.linenCard(site, c, add) {
+		add("leave", f.secondToll.shoals.Leave)
+		return true
+	}
+	if site == f.secondToll.shoals.linen.Stretcher {
+		return false
+	}
 	if site == d.Water {
 		if n != 1 || f.Marks[namesCanvas] != 1 {
 			return false
@@ -109,7 +120,12 @@ func (f *fieldSession) namesCard(site string, c *councilCard, add func(string, s
 			default:
 				c.Clue = d.Risk
 				add("names:run", d.Keep[f.shoalIndex(shoalFirst)])
-				add("names:water", d.Douse)
+				if f.Marks[linenBound] != 0 {
+					c.Question, c.Clue = f.secondToll.shoals.linen.Ready, f.secondToll.shoals.linen.Warning
+				} else {
+					add("names:water", d.Douse)
+					add("names:linen", f.secondToll.shoals.linen.Rescue)
+				}
 			}
 		case 2:
 			c.Question, c.Clue = d.Saved, d.Quest.ReturnNote
@@ -136,6 +152,8 @@ func (f *fieldSession) namesReply(site, verb string) {
 		return
 	}
 	switch verb {
+	case "names:linen", "names:fetch", "names:back", "names:cut:0", "names:cut:1", "names:bind":
+		f.linenReply(verb)
 	case "names:water":
 		f.questItem(namesCanvas, 1)
 		f.Progress.Message = d.Bucket
@@ -156,6 +174,9 @@ func (f *fieldSession) namesReply(site, verb string) {
 			f.Progress.Message = d.Warn
 			if stage == 1 {
 				f.Progress.Message = d.Risk
+				if f.Marks[linenBound] != 0 {
+					f.Progress.Message = f.secondToll.shoals.linen.Warning
+				}
 				if f.Marks[namesCanvas] == 2 {
 					f.Progress.Message = d.WetWarning
 				}
@@ -208,6 +229,10 @@ func (f *fieldSession) lastTorch(e *foeState, p patrol) bool {
 		return false
 	}
 	e.CrewBeat++
+	if f.Marks[linenBound] != 0 {
+		f.Progress.Message = f.secondToll.shoals.linen.Caught
+		return true
+	}
 	target := f.volleyTarget(e, p.Opener)
 	if target < 0 {
 		f.Progress.Message = d.Pinned

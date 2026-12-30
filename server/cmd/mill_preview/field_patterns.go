@@ -113,6 +113,9 @@ func (f *fieldSession) knowsPattern(r fieldRecipe) bool {
 	if r.glassMould != 0 {
 		return f.Marks[glassChoice] == r.glassMould && (f.done(glassQuest) || f.stillActive() && f.progress(f.secondToll.works.still.Quest) >= 5)
 	}
+	if r.ID == brothRecipe {
+		return f.done(kettleQuest) || f.kettleStage() >= 2
+	}
 	if r.ID == rootRecipe {
 		return f.done(rootQuest)
 	}
@@ -121,6 +124,9 @@ func (f *fieldSession) knowsPattern(r fieldRecipe) bool {
 	}
 	if r.sittingPan != 0 {
 		return f.done(sittingQuest) && f.Marks[sittingPan] == r.sittingPan
+	}
+	if r.ID == linenRecipe {
+		return f.Leader >= 0 && f.Leader < f.Progress.Size && (f.Marks["linen:pattern:"+f.Lineup[f.Leader]] != 0 || f.Marks[linenFound] != 0 && f.linenLesson())
 	}
 	if len(r.benchLessons) > 0 {
 		for _, quest := range r.benchLessons {

@@ -69,6 +69,7 @@ type tidalShoals struct {
 	Runners    lampRunners
 	Hawser     wreckHawser
 	Names      namesBelow
+	linen      shoalLinen
 	Flag       flagWatch
 	Outfit     sailclothOrder
 	Passage    dockPassage
@@ -157,6 +158,13 @@ func (f *fieldSession) initShoals(dir string) error {
 		return err
 	}
 	if len(f.rules.Levels) >= 19 {
+		linen, err := os.ReadFile(filepath.Join(dir, "field_shoal_linen.json"))
+		if err != nil {
+			return err
+		}
+		if err = json.Unmarshal(linen, &d.linen); err != nil {
+			return err
+		}
 		data, err := os.ReadFile(filepath.Join(dir, "field_shoal_wedge.json"))
 		if err != nil {
 			return err

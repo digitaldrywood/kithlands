@@ -425,6 +425,12 @@ func (f *fieldSession) initEconomy(dir string) error {
 	if err := f.registerStitch(); err != nil {
 		return err
 	}
+	if err := f.registerLinen(); err != nil {
+		return err
+	}
+	if err := f.registerKettle(); err != nil {
+		return err
+	}
 	if err := f.registerRoots(); err != nil {
 		return err
 	}
@@ -886,17 +892,21 @@ func (f *fieldSession) economyWithStock(v *fieldFrame, scan *siteScan) {
 			r.LessonSource = r.lesson.source
 			r.Description = strings.TrimSpace(fmt.Sprintf("%s · +1 %s XP per craft. %s\n%s", r.lesson.source, r.Profession, r.lesson.Note, r.Description))
 		}
-		if r.teacher != nil || len(r.benchLessons) > 0 || r.glassMould != 0 || r.bridle != 0 {
+		if r.ID == linenRecipe || r.teacher != nil || len(r.benchLessons) > 0 || r.glassMould != 0 || r.bridle != 0 {
 			r.Pattern = true
 		}
 		if r.Pattern {
 			r.Learned = f.knowsPattern(r)
 			if r.bridle != 0 && r.Learned {
 				r.LessonSource = f.secondToll.works.bridle.Quest.Name
+			} else if r.ID == brothRecipe && r.Learned {
+				r.LessonSource = f.secondToll.coal.Sounding.Kettle.Quest.Name
 			} else if r.ID == rootRecipe && r.Learned {
 				r.LessonSource = f.secondToll.coal.roots.Quest.Name
 			} else if r.ID == sliceRecipe && r.Learned {
 				r.LessonSource = f.secondToll.coal.slice.Quest.Name
+			} else if r.ID == linenRecipe && r.Learned {
+				r.LessonSource = f.secondToll.shoals.linen.Name
 			} else if r.ID == stitchRecipe && r.Learned {
 				r.LessonSource = f.secondToll.works.rescue.Quest.Name
 			}
@@ -1682,6 +1692,9 @@ func (f *fieldSession) makeBatch(r fieldRecipe, personal bool) bool {
 				f.questItem(smithEvent, 1)
 			}
 			f.sittingCraft(r)
+			if r.ID == brothRecipe && f.kettleStage() == 2 {
+				f.questItem(f.secondToll.coal.Sounding.Kettle.Quest.Event, 1)
+			}
 			f.sliceCraft(r)
 			f.stitchCraft(r)
 			f.supplyLessonCraft(r)

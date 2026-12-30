@@ -42,6 +42,7 @@ type coilWhistle struct {
 }
 
 type coalSounding struct {
+	Kettle                                                                    bankedFire
 	Frame                                                                     winterFrame
 	Copper                                                                    coilCopper
 	Relay                                                                     coilRelay
@@ -322,6 +323,9 @@ func (f *fieldSession) sowBook(book []questDef) []questDef {
 			}
 			if q.ID == "coal_pitch" && f.Marks[leafBlank] > 0 && f.Marks[leafBlank] <= 2 {
 				q.Coda = d.Leaf.Report[f.Marks[leafBlank]-1]
+				if d.Kettle.Quest.Goal > 0 && !f.done(kettleQuest) {
+					q.Coda += " " + d.Kettle.Lead
+				}
 				q.ReadyLine += " " + q.Coda
 				if f.Marks[coilReserve] == 1 {
 					q.ReadyLine += " " + d.Whistle.Reserve.Reply
@@ -351,7 +355,7 @@ func (f *fieldSession) sowBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return f.graftBook(book)
+	return f.kettleBook(f.graftBook(book))
 }
 
 func (f *fieldSession) sowCurrent() (*coalJob, int) {
@@ -394,7 +398,7 @@ func (f *fieldSession) whistleDelivery(site string) (int, int) {
 
 func (f *fieldSession) emberSowCard(site string, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.coal.Sounding
-	if f.graftCard(site, c, add) {
+	if f.kettleCard(site, c, add) || f.graftCard(site, c, add) {
 		return c
 	}
 	if k, alternate := f.whistleDelivery(site); k != 0 {
@@ -472,6 +476,10 @@ func (f *fieldSession) emberSowCard(site string, c *councilCard, add func(string
 
 func (f *fieldSession) emberSowReply(site, verb string) {
 	d := &f.secondToll.coal.Sounding
+	if action, ok := strings.CutPrefix(verb, "kettle:"); ok {
+		f.kettleReply(site, action)
+		return
+	}
 	if strings.HasPrefix(verb, "frame:") {
 		f.graftReply(site, verb)
 		return

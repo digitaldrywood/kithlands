@@ -345,6 +345,16 @@ func (f *fieldSession) claimsForBook(regional []questDef) ingredientClaims {
 			}
 		}
 	}
+	if stage := f.kettleStage(); stage == 2 || stage == 3 {
+		d := &f.secondToll.coal.Sounding.Kettle
+		if stage == 3 && f.count(d.Recipe.Output) > 0 {
+			add(d.Recipe.Output, d.Quest, "", 1)
+		} else {
+			for item, n := range d.Recipe.Needs {
+				add(item, d.Quest, d.Recipe.ID, n)
+			}
+		}
+	}
 	if stage := f.sliceStage(); stage == 1 || stage == 2 {
 		d := f.secondToll.coal.slice
 		if stage == 2 && f.count(d.Recipe.Output) > 0 {

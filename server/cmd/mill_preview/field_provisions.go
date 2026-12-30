@@ -134,7 +134,9 @@ func (f *fieldSession) resumeSupply() {
 		return
 	}
 	if a.Patient {
-		if f.stitchPatient(a.ID) {
+		if f.linenPatient(a.ID) {
+			item.Name = f.secondToll.shoals.linen.Cast
+		} else if f.stitchPatient(a.ID) {
 			item.Name = f.secondToll.works.rescue.Cast
 		} else if f.reefPatient(a.ID) {
 			item.Name = f.secondToll.shoals.Relief.Cast

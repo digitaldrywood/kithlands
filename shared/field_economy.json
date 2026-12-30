@@ -356,6 +356,7 @@
     {"id":"cider_rings","name":"Honeyed apple rings","icon":"food","value":1,"description":"Eat outside combat to restore 65% health and 10% mana over 10 seconds.","use":"Eat"},
     {"id":"roast_wings","name":"Roasted bat wings","icon":"food","value":1,"description":"Eat outside combat to restore 70% health over 8 seconds.","use":"Eat"},
     {"id":"squash_cakes","name":"Squash cakes","icon":"food","value":2,"description":"Eat outside combat to restore 70% health and 15% mana over 9 seconds.","use":"Eat"},
+    {"id":"steam_broth","name":"Steam broth","icon":"food","value":3,"description":"Eat between fights for 30% health and 70% mana over 7 seconds.","use":"Eat"},
     {"id":"mill_soup","name":"Miller's fish soup","icon":"food","value":2,"description":"Eat outside combat to restore 75% health and 20% mana over 9 seconds.","use":"Eat"},
     {"id":"briar_roast","name":"Briar roast","icon":"food","value":2,"description":"Eat outside combat to restore 85% health over 8 seconds.","use":"Eat"},
     {"id":"glazed_trout","name":"Honey-glazed trout","icon":"food","value":2,"description":"Eat outside combat to restore 80% health and 25% mana over 9 seconds.","use":"Eat"},
@@ -402,6 +403,7 @@
     {"id":"blossom_seed","name":"Moonblossom seeds","icon":"herb","value":3,"description":"Requires Farming 2. Grow moonblossom at home."},
     {"id":"sunroot_seed","name":"Sunroot seeds","icon":"herb","value":4,"description":"Requires Farming 3. Grow hard-to-find sunroot."},
     {"id":"tide_stitch","name":"Tide stitch","icon":"robe","value":2,"description":"First Aid 25. Restore 32% health and 20 mana in 4 seconds. Movement or damage interrupts. Shares the 60 second bandage cooldown.","use":"Bandage"},
+    {"id":"ida_sling","name":"Ida’s cold sling","icon":"robe","value":2,"description":"First Aid 25. Restore 30% health and 10 mana in 2 seconds. Damage or movement interrupts. Shares the 60 second bandage cooldown.","use":"Bandage"},
     {"id":"brook","name":"Brook trout","icon":"fish","value":3,"description":"Fish beside Kingfisher Camp. Land the second bite for another trout. Cook with mint for broth or grill a skewer at Cooking 25."}
   ],
   "effects":{

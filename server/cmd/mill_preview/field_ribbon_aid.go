@@ -201,6 +201,10 @@ func (f *fieldSession) startDressing(id, hero, cast, wait string) {
 func (f *fieldSession) finishDressing() {
 	id := f.supply.id
 	f.supply = supplyUse{}
+	if id == linenRecipe {
+		f.finishLinen()
+		return
+	}
 	if f.stitchPatient(id) {
 		f.finishStitch()
 		return
