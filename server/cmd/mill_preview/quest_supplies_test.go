@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -1127,5 +1128,36 @@ func TestPatchSupplyReview(t *testing.T) {
 				t.Fatal("expected one patch", f.Progress.Message)
 			}
 		})
+	}
+}
+
+func TestSiteScanIngredients(t *testing.T) {
+	f := marchingTrio(t)
+	f.openSchool()
+	f.warp(f.place("farmer").point)
+	if !f.questAction("quest:accept:brew") {
+		t.Fatal("missing active order")
+	}
+	expected := f.ingredientClaims()
+	if len(expected) == 0 {
+		t.Fatal("order reserves nothing")
+	}
+	regional := f.regionalBook()
+	f.siteScan = f.beginSiteScan(regional)
+	for range 2 {
+		if got := f.ingredientClaims(); !reflect.DeepEqual(got, expected) {
+			t.Fatal("site scan lost reservation", got, expected)
+		}
+	}
+	probe := *f
+	probe.Marks = map[string]int{}
+	if got := probe.ingredientClaims(); reflect.DeepEqual(got, expected) {
+		t.Fatal("preview reused the party's reservations")
+	}
+	f.siteScan = nil
+	f.frame(false)
+	f.questItem("done:brew", 1)
+	if got := f.ingredientClaims(); reflect.DeepEqual(got, expected) {
+		t.Fatal("kept reservations after the frame")
 	}
 }

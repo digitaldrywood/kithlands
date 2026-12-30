@@ -290,13 +290,23 @@ type ingredientClaim struct {
 type ingredientClaims map[string][]ingredientClaim
 
 func (f *fieldSession) ingredientClaims() ingredientClaims {
+	if scan := f.siteScan; scan != nil && scan.owner == f {
+		if scan.claims == nil {
+			scan.claims = f.claimsForBook(scan.regional)
+		}
+		return scan.claims
+	}
+	return f.claimsForBook(f.regionalBook())
+}
+
+func (f *fieldSession) claimsForBook(regional []questDef) ingredientClaims {
 	claims := make(ingredientClaims)
 	add := func(item string, quest questDef, recipe string, quantity int) {
 		if quantity > 0 {
 			claims[item] = append(claims[item], ingredientClaim{quest.ID, quest.Name, recipe, quantity})
 		}
 	}
-	for _, book := range [][]questDef{f.regionalBook(), f.memories} {
+	for _, book := range [][]questDef{regional, f.memories} {
 		for _, q := range book {
 			if f.done(q.ID) || !f.memoryAccepted(q) {
 				continue

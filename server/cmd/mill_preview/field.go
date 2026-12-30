@@ -767,6 +767,7 @@ func (g *game) fieldHandler(sharedDir, savePath string) (*fieldAPI, error) {
 	clock := newPlayClock(os.Stderr, os.Getenv("KITHLANDS_PLAY_CLOCK"))
 	clockSlot := -1
 	var lock sync.Mutex
+	var output fieldOutput
 	mux := http.NewServeMux()
 	mux.Handle("POST /preferences", preferences(base))
 	mux.HandleFunc("POST /step", func(w http.ResponseWriter, r *http.Request) {
@@ -840,7 +841,8 @@ func (g *game) fieldHandler(sharedDir, savePath string) (*fieldAPI, error) {
 		}
 		f.holdGuide = f.holdGuide || cmd.Init
 		creating := f.creating
-		frame := f.step(cmd, now)
+		defer output.release()
+		frame := f.stepInto(cmd, now, &output)
 		if clock != nil {
 			if creating || f.creating || attempt > 0 {
 				clock.pause()
@@ -977,7 +979,11 @@ func (f *fieldSession) drillOrder(id string) *drillCounter {
 	return reply
 }
 
-func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
+func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
+	return f.stepInto(c, now, &fieldOutput{})
+}
+
+func (f *fieldSession) stepInto(c fieldCommand, now time.Time, out *fieldOutput) (result fieldFrame) {
 	defer f.chartPosition(&result, c.SurveyRev)
 	if f.TalentPlan != nil && f.TalentPlan.pending != nil {
 		defer f.expireTalentChoice()
@@ -1033,7 +1039,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	f.settleRest(now)
 	if f.departed() {
 		f.recoverStep(c, dt)
-		return f.frame(c.Init)
+		return f.frameInto(c.Init, out)
 	}
 	if strings.HasPrefix(c.Action, "recovery:") {
 		c.Action = ""
@@ -1308,7 +1314,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 			f.advanceHelp(h)
 		}
 		if f.departed() {
-			return f.frame(c.Init)
+			return f.frameInto(c.Init, out)
 		}
 		f.contractTick(h)
 		f.frontierTick(h)
@@ -1342,7 +1348,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	if f.WatchRelay != nil {
 		f.checkWatchRelay()
 	}
-	frame := f.frame(c.Init)
+	frame := f.frameInto(c.Init, out)
 	f.showLanding(&frame)
 	if f.direction != (point{}) && f.anchor() == priorMembers[f.Leader] && !frame.Combat && c.Action == "" {
 		f.blockedSeconds += dtGather
@@ -1428,12 +1434,15 @@ func (f *fieldSession) impactName(i int) string {
 }
 
 type siteScan struct {
+	owner          *fieldSession
+	regional       []questDef
+	claims         ingredientClaims
 	jobs           map[*coalJob][]int
 	investigations map[string]*questDef
 }
 
-func (f *fieldSession) beginSiteScan() *siteScan {
-	scan := &siteScan{jobs: make(map[*coalJob][]int), investigations: make(map[string]*questDef)}
+func (f *fieldSession) beginSiteScan(regional []questDef) *siteScan {
+	scan := &siteScan{owner: f, regional: regional, jobs: make(map[*coalJob][]int), investigations: make(map[string]*questDef)}
 	for i := range f.questBook {
 		q := &f.questBook[i]
 		if q.WorkSite != "" && f.needsInvestigation(*q) {
@@ -1450,7 +1459,32 @@ func (f *fieldSession) beginSiteScan() *siteScan {
 	return scan
 }
 
+type fieldOutput struct {
+	enemies   []fieldEnemy
+	available []string
+	inventory []fieldItem
+	recipes   []fieldRecipe
+}
+
+func frameList[T any](dest *[]T, size int) []T {
+	if *dest == nil || cap(*dest) < size || cap(*dest) > 2*size {
+		*dest = make([]T, size)
+	}
+	return (*dest)[:0]
+}
+
+func (o *fieldOutput) release() {
+	clear(o.enemies)
+	clear(o.available)
+	clear(o.inventory)
+	clear(o.recipes)
+}
+
 func (f *fieldSession) frame(init bool) fieldFrame {
+	return f.frameInto(init, &fieldOutput{})
+}
+
+func (f *fieldSession) frameInto(init bool, out *fieldOutput) fieldFrame {
 	if f.creating {
 		return f.creationFrame(init, "")
 	}
@@ -1476,10 +1510,10 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		gear = base.Name
 	}
 	bag := fmt.Sprintf("%s %d • %s %d • %s %d", f.Herb, s.Herbs, f.Crop, s.Crops, f.data.ConsumableByID(f.Potion).Name, s.Potions)
-	frame := fieldFrame{AutoLoot: f.AutoLoot, Trackable: []string{}, fieldCast: f.Casting, Party: make([]fieldMember, 0, s.Size), Enemies: make([]fieldEnemy, 0, len(f.Foes)), Leader: f.Leader, Formation: f.Formation,
+	frame := fieldFrame{AutoLoot: f.AutoLoot, Trackable: []string{}, fieldCast: f.Casting, Party: make([]fieldMember, 0, s.Size), Enemies: frameList(&out.enemies, len(f.Foes)), Leader: f.Leader, Formation: f.Formation,
 		Target: f.Target, Skills: append(make([]fieldSkill, 0, len(f.rules.Skills)+2), f.rules.Skills...), Events: f.events, Nearby: []fieldOption{}, Level: f.level(), NextLevelXP: f.nextLevelXP(), XP: s.XP, Gold: f.Gold,
 		Gear: gear, GearRank: f.companyGear(s, f.Lineup[tank]).Weave + s.Weapon, Bag: bag, Message: s.Message,
-		Planted: s.Growth > 0, Ripe: s.Growth == ripe, Herbs: !s.Picked || f.investigationAt("mint") != nil, Boons: []string{}, Available: make([]string, 0, len(f.world.Sites)), Path: append([]point{}, f.path...)}
+		Planted: s.Growth > 0, Ripe: s.Growth == ripe, Herbs: !s.Picked || f.investigationAt("mint") != nil, Boons: []string{}, Available: frameList(&out.available, len(f.world.Sites)), Path: append([]point{}, f.path...)}
 	frame.Cistern = f.cisternView()
 	frame.Moth = f.mothState()
 	frame.Post = f.postState()
@@ -1491,7 +1525,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	const legacyStacks, mealSlot, rescueReward = 3, 1, 1
 	const workshopRecipes = 2
 	inventoryCap := len(f.Equipment) + len(f.Goods) + legacyStacks + mealSlot + rescueReward
-	frame.marketView = marketView{Inventory: make([]fieldItem, 0, inventoryCap), Shop: []fieldItem{}, Recipes: make([]fieldRecipe, 0, len(f.economy.Recipes)+workshopRecipes), Professions: make([]profession, 0, len(f.economy.Professions)+len(f.school.Independent))}
+	frame.marketView = marketView{Inventory: frameList(&out.inventory, inventoryCap), Shop: []fieldItem{}, Recipes: frameList(&out.recipes, len(f.economy.Recipes)+workshopRecipes), Professions: make([]profession, 0, len(f.economy.Professions)+len(f.school.Independent))}
 	if f.supply.Cast != "" {
 		frame.fieldCast = f.supply.fieldCast
 		frame.Caster = f.supply.hero
@@ -1842,7 +1876,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	if f.Marks[canvasWatch] != 0 {
 		f.tidePilotHint(&frame)
 	}
-	f.siteScan = f.beginSiteScan()
+	f.siteScan = f.beginSiteScan(book)
 	for _, site := range f.world.Sites {
 		if site.Tone > 0 && f.Marks["visit:"+site.ID] > 0 {
 			frame.RungBells = append(frame.RungBells, site.ID)

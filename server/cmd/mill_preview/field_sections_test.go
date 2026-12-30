@@ -460,3 +460,54 @@ func TestCombatSections(t *testing.T) {
 	f.Combat = true
 	full(tag)
 }
+
+func TestFieldOutputLifetime(t *testing.T) {
+	f := marchingTrio(t)
+	f.openSchool()
+	var out fieldOutput
+	for range 48 {
+		f.rollGear("", 2)
+	}
+	before := f.frame(false)
+	large := f.frameInto(false, &out)
+	if !reflect.DeepEqual(large.Enemies, before.Enemies) || !reflect.DeepEqual(large.Inventory, before.Inventory) || !reflect.DeepEqual(large.Available, before.Available) || !reflect.DeepEqual(large.Recipes, before.Recipes) {
+		t.Fatal("response diverged")
+	}
+	old := cap(out.inventory)
+	stored, validator := sectionsReply(t, large, "5", true)
+	out.release()
+	for _, list := range []any{out.inventory, out.recipes, out.enemies, out.available} {
+		v := reflect.ValueOf(list)
+		for i := range v.Len() {
+			if !v.Index(i).IsZero() {
+				t.Fatal("response retained a reference", v.Type(), i)
+			}
+		}
+	}
+	other := fresh(t)
+	small := other.frameInto(false, &out)
+	if cap(out.inventory) >= old {
+		t.Fatal("held oversized party gear", old, cap(out.inventory))
+	}
+	changed, _ := sectionsReply(t, small, validator, false)
+	if changed["inventory"] == nil {
+		t.Fatal("smaller inventory not sent")
+	}
+	out.release()
+	retained, _ := sectionsReply(t, before, "5", false)
+	for _, section := range []string{"inventory", "recipes", "enemies", "available"} {
+		if !reflect.DeepEqual(stored[section], retained[section]) {
+			t.Fatal("prior snapshot changed", section)
+		}
+	}
+
+	if allocated := testing.AllocsPerRun(20, func() {
+		frameList(&out.enemies, len(out.enemies))
+		frameList(&out.recipes, len(out.recipes))
+		frameList(&out.inventory, len(out.inventory))
+		frameList(&out.available, len(out.available))
+		out.release()
+	}); allocated != 0 {
+		t.Fatal("fresh backing arrays after warmup", allocated)
+	}
+}

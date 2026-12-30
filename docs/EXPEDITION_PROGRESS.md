@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Movement under load · #346
+
+[Eight blocks of 500 updates](proofs/expedition-customs-jEPMJJB2/server.csv) on an earned level 18 trial reduced mean allocation per request from 1.86 to 1.42 MB. One request still took 69.3 ms. [Four alternating movement samples](proofs/expedition-customs-jEPMJJB2/movement.csv) at the Mint in headless Chromium stayed near 32 FPS with and without buffer reuse. Each five-second sample included one frame over 50 ms. Input times run from the keyboard command to the outgoing request. No material rendering improvement demonstrated. Fourteen integrated tests passed including the response lifetime, ingredient claims and both landing directions.
+
 ## December 30 · Stay at customs on a second press · #354
 
 On both tracked roads, press F at the cage, choose Saffron Quay, take the launch, then press F at Saltglass. [Tamsin now answers](proofs/expedition-customs-jEPMJJB2/tamsin.webp). Checked both conversations in the browser and exercised keyboard reboarding, clicking the return launch and hidden tracking in TestEarnedMintNotices. The normal untracked landing stays in place.

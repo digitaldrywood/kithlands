@@ -1,0 +1,5 @@
+build,frames,fps,p95_ms,worst_ms,frames_above_50ms,min_input_ms,max_input_ms,snapshots,max_displacement_m
+reuse,161,32.0,39.3,50.2,1,32,96,65,2.59
+baseline,157,31.33,40.3,55.3,1,31,92,65,2.62
+baseline,164,32.65,39.2,50.7,1,27,98,62,2.51
+reuse,162,32.24,39,51.8,1,30,91,59,2.36
