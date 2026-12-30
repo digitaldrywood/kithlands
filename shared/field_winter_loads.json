@@ -1,5 +1,26 @@
 {
   "winterloads":"wild","stable":"clinker_trade","areas":[],"blocks":[],
+  "glint":{
+    "quest":{"id":"winter_glint","npc":"load_steward","name":"The wrong side of the light","level":8,"icon":"robe","xp":42,"quality":1,
+      "keepsake":{"name":"Lamplighter’s cloak","icon":"robe","affixes":["Fox","Oak"]},
+      "description":"Anet • My sister Nell went out to fetch the last two singers. She hung her cloak over a cot to warm it for them. Now all three are out there in their shirts. Take it down to the ink slab. We’ll make the hem shine so they can follow you in.",
+      "objective":"Mark Nell’s cloak at the ink slab beside Anet. Bring iron ink, grind your own or hire the scribe.",
+      "returnNote":"Take Nell and both singers to Anet at Starfall Hospice.",
+      "readyLine":"Nell’s already teaching those two to whistle through their fingers. I can hear them clear across the ward. Keep the cloak. She says you can have her next shift, too.",
+      "benefit":"Choose a fitted Lamplighter’s cloak. Fox adds power, Oak adds armor.",
+      "coda":"Two small pairs of boots dry under Nell’s cot."},
+    "slot":"cloak","fee":36,"slab":"toll_pier_load_slab",
+    "mix":"A groove in the slab fits the hem. Set the ink into it while the wool is warm. Enchanters can grind iron and sage here. A scribe can supply the lot for %d gold.",
+    "train":"At Starfall Hospice, learn Enchanting in Crafting › Trades. Or bring ink or hire the scribe.",
+    "need":"Bring one spare iron and one spare sage. Leave promised stock packed.",
+    "own":"Use 1 iron ink","grind":"Grind · 1 iron + 1 sage","hire":"Hire scribe · %dg",
+    "shine":"The hem shines white. Follow Nell’s whistle east to the lookout.",
+    "steps":[
+      {"site":"toll_pier_load_lookout","task":"Find Nell at the lookout east of the hospice.","line":"Two lights answer from the slope. One repeats every dip of your hand. The other blinks twice while you stand still. A whistle comes from that side.","choices":["Wave at the echo","Raise the hem twice"],"correct":1,"retry":"You’re waving at ice. Watch for the light that moves on its own."},
+      {"site":"toll_pier_load_shadow","task":"Lead the singers west to the bend in the trail.","line":"Nell takes the littler boy’s hand. “The fog throws the light straight back at us. I can’t see his feet. Can you light the stones instead?”","choices":["Trail the hem low","Hold it overhead"],"correct":0,"retry":"White glare hides the drop beside the path. Let the light fall below their eyes."}
+    ],
+    "found":"Nell whistles twice. Two small hands take hold of the shining hem."
+  },
   "provisions":{
     "stops":{"rowan_watch":"rowan","clinker_watch":"clinker","load_carter":"clinker","rime_watch":"rime","load_steward":"rime","pass_packer":"rime"},
     "meals":5,"food":"ration","drink":"water",
@@ -55,6 +76,9 @@
     ]
   },
   "sites":[
+    {"id":"toll_pier_load_slab","kind":"toll","prop":"Planks","name":"Hospice ink slab","wild":true,"x":11,"z":402},
+    {"id":"toll_pier_load_lookout","kind":"toll","prop":"Planks","name":"Singers’ lookout","wild":true,"x":43,"z":401},
+    {"id":"toll_pier_load_shadow","kind":"toll","prop":"Planks","name":"Fog bend","wild":true,"x":20,"z":399},
     {"id":"toll_pier_load_regulator","kind":"toll","prop":"Planks","name":"Hill tally desk","wild":true,"x":-51,"z":299},
     {"id":"toll_pier_load_pit","kind":"toll","prop":"Planks","name":"Pit tally desk","wild":true,"x":75,"z":346},
     {"id":"load_carter","kind":"npc","prop":"npc","wild":true,"race":"brin","name":"Tobel, hospice carter","x":16,"z":315},

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z02.33 · The wrong side of the light · #346
+
+Anet now offers the Lamplighter’s cloak after the level 8 wick delivery. TestCloakFits checked both affixes on 38 legal paths. TestFogLamp covered prepared ink at level 8. Two earned level 15 returns passed TestEarnedFogLamp with a trained enchanter and a player paying a scribe. Both equipped their reward and reloaded. The two offers were inspected in Chrome at docs/proofs/expedition-glint-3xskv1hX/glint.webp. The planning checker now validates 433 briefs.
+
 ## December 29 · The running launch · #354
 
 Tie off to skip one guard or run with the tide and interrupt both feeds to secure Aster’s help at the signal. TestCradleVoyage cleared the ending with three approaches. The active crew finished in 223.7 simulated seconds and the prepared solo in 251.8. In a separate paired pull, the passive trio wiped while a one-second delayed response killed both and retained 59% minimum HP. The two endpoints and a warning were inspected in Chrome. See docs/proofs/expedition-cradle-foO2bcJY/cradle.webp. The tracker can truncate the second enemy warning. Fifteen combined checks passed including the bridge, both Lightship endings, retreat, valve lessons and trial isolation. Browser and native reloads passed. The first uninterrupted Orchard solo with the revised camp policy reached level 20 in 5098.4 simulated seconds with 88 kills and zero downs.

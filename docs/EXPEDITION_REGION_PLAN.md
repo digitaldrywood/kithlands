@@ -128,6 +128,7 @@ Nim, the flood pilot at Sailcloth Quay, offers and closes the first three jobs. 
 | Z02.30 winter_thrush | Level 9 after H08.09 | Answer the missing thrush in Hartwood with the call Moss taught at Willow porch or Shingle Row. | 86 XP, 0 gold, an optional level 12 refuge on Roof Run with peaceful access to the catch cloth and rested XP |
 | Z02.31 winter_relief | Level 9 after H09.09 | Use Tav’s purchase to cover both workers’ breaks and serve three boats at Saffron Quay. | 88 XP, 0 gold, soup or reinforcement supplies and a permanent local service |
 | Z02.32 winter_rush_roof | Level 9 after .20 | Read the rigging and lash a roof at the hospice. Weavers can splice the tie on site. | 0 XP, 0 gold, one local First Aid or Cooking station |
+| Z02.33 winter_glint | Level 8 after .16 | Use iron ink to light a cloak and follow Nell’s reply. Grind it as an enchanter, use ink from your pack or pay the scribe. | 42 XP, 0 gold and the Lamplighter’s cloak |
 
 TestWinterBoat covers both banks and expired attempts. With KITHLANDS_TERN=1 and KITHLANDS_SIDE=1, TestPilotWinterBoat follows Alden and TestPilotTernHealer follows Mira from creation. Voice recording, mid-task abandonment review and unassisted timing remain open.
 

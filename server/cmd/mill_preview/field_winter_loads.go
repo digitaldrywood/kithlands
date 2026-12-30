@@ -21,6 +21,7 @@ type winterCargo struct {
 		Food, Drink, Eat, Sip string
 	}
 	rig     winterRig
+	Glint   rescueCloak
 	Ridge   ridgeRescue
 	Tallies charcoalTallies
 	Forge   freightFitting
@@ -80,6 +81,9 @@ func (f *fieldSession) initCargo(dir string) error {
 }
 
 func (f *fieldSession) checkCargo() error {
+	if err := f.checkRescueCloak(); err != nil {
+		return err
+	}
 	if err := f.checkTallies(); err != nil {
 		return err
 	}
@@ -189,7 +193,7 @@ func (f *fieldSession) cargoBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return f.appendRig(f.quenchBook(book))
+	return f.cloakBook(f.appendRig(f.quenchBook(book)))
 }
 
 func (f *fieldSession) cargoActivity(site string) (*cargoJob, int) {
@@ -224,6 +228,9 @@ func (f *fieldSession) cargoCard(site fieldSite, c *councilCard, add func(string
 	}
 	if f.cargoForgeOpen(site.ID) {
 		return f.cargoForgeCard(site, c, add)
+	}
+	if f.cloakCard(site.ID, c, add) {
+		return c
 	}
 	j, _ := f.cargoActivity(site.ID)
 	if j == nil && f.tallySupperReady(site.ID) {
@@ -297,6 +304,10 @@ func (f *fieldSession) cargoReply(site, verb string) {
 	}
 	if f.cargoForgeOpen(site) {
 		f.cargoForgeReply(verb)
+		return
+	}
+	if strings.HasPrefix(verb, "glint:") {
+		f.cloakReply(site, verb)
 		return
 	}
 	j, index := f.cargoActivity(site)
