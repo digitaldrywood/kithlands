@@ -6,14 +6,15 @@ import (
 )
 
 const (
-	leatStep  = "leat:rescue"
-	leatBell  = "leat:bell"
-	leatPack  = "leat:pack"
-	leatBurn  = "coal_backburn"
-	leatSmoke = "leat:smoke"
-	leatBrood = "leat:brood"
-	paneKite  = "yard_pane_kite"
-	chainKite = "yard_chain_kite"
+	leatStep   = "leat:rescue"
+	leatBell   = "leat:bell"
+	leatPack   = "leat:pack"
+	leatBurn   = "coal_backburn"
+	leatMatron = "leat_matron"
+	leatSmoke  = "leat:smoke"
+	leatBrood  = "leat:brood"
+	paneKite   = "yard_pane_kite"
+	chainKite  = "yard_chain_kite"
 )
 
 const (
@@ -26,7 +27,7 @@ const (
 )
 
 type leatRescue struct {
-	Trail                     struct{ Line, Dry, Wet, Short, Glass, Hook, Washed, Marked string }
+	Trail                     struct{ Line, Dry, Wet, Short, Glass, Hook, Washed, Marked, Warning, Hit, Clean string }
 	Intro, Item, Short, Cover string
 	Stops                     []riverStep
 	Guards                    []string
@@ -41,7 +42,7 @@ func leatBit(id string) int {
 		return 2
 	case "leat_sentry":
 		return 4
-	case "leat_matron":
+	case leatMatron:
 		return 8
 	}
 	return 0
@@ -58,7 +59,7 @@ func pitchWingBit(id string) int {
 }
 
 func (d *leatRescue) check(f *fieldSession) error {
-	if t := d.Trail; t.Line == "" || t.Dry == "" || t.Wet == "" || t.Short == "" || t.Glass == "" || t.Hook == "" || t.Washed == "" || t.Marked == "" {
+	if t := d.Trail; t.Warning == "" || t.Clean == "" || strings.Count(t.Hit, "%") != 1 || !strings.Contains(t.Hit, "%s") || t.Line == "" || t.Dry == "" || t.Wet == "" || t.Short == "" || t.Glass == "" || t.Hook == "" || t.Washed == "" || t.Marked == "" {
 		return fmt.Errorf("incomplete pitch trail")
 	}
 	if len(d.Stops) != leatNest || len(d.Guards) != 5 || len(d.Thanks) != 2 || len(d.News) != 2 || d.Intro == "" || d.Short == "" || d.Cover == "" || f.material(d.Item).Use != "Bandage" {
@@ -106,13 +107,21 @@ func (f *fieldSession) rescuingLeni() bool {
 	return f.Marks[leatStep] >= leatFind && f.Marks[leatStep] < leatClear && len(f.rules.Levels) >= 16
 }
 
+func (f *fieldSession) pitchAtRisk() bool {
+	return f.Marks[leatStep] == leatNest && f.Marks[leatBell] == 2 && f.Marks[leatSmoke] == 0
+}
+
 func (f *fieldSession) leatStop() riverStep {
 	d := &f.secondToll.coal.Spill.Rescue
 	s := d.Stops[f.Marks[leatStep]-1]
 	pack := f.Marks[leatPack]
-	if f.Marks[leatStep] == leatNest && f.Marks[leatSmoke] != 0 && pack == 0 {
-		s.Line = d.Trail.Line
-		s.Choices = []string{d.Trail.Dry, d.Trail.Wet}
+	if f.Marks[leatStep] == leatNest && pack == 0 {
+		if f.Marks[leatSmoke] != 0 {
+			s.Line = d.Trail.Line
+			s.Choices = []string{d.Trail.Dry, d.Trail.Wet}
+		} else if f.pitchAtRisk() {
+			s.Line = d.Trail.Clean
+		}
 	}
 	if pack != 0 {
 		s.Line = s.Task
@@ -202,7 +211,6 @@ func (f *fieldSession) leatReply(job int, site, verb string) {
 			if i == 0 {
 				f.leatAdvance(leatDecoy, 2)
 			} else {
-				f.Marks[leatSmoke] = 1
 				f.leatAdvance(leatNest, 4|8)
 			}
 		case leatDecoy:

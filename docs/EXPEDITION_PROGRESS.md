@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Watch the pitch at the east door · #354
+
+[A clean latch or a trail](proofs/expedition-pitch-f6JnsjIs/latch.webp) now depends on whether the opening cast actually costs health. In two runs with the same Auto party, active control took 41 damage and finished clean. An idle leader took 346 party damage with one down and attracted two extra birds unless the crew used water. TestEarnedLeat passed solo and trio. TestLeatLegacy verified the bell split, guard, dodge, interrupt, direct hit, old saves and washing. Chromium showed Leni’s warning and both latch prompts.
+
 ## December 30 · The road you left unfinished · #354
 
 After either ending, [Nessa offers the next required quest](proofs/expedition-road-choice-DjlHt3zh/news.webp) on the other road. Track changes the pin without accepting the quest. The first-ending saves reached Tamsin or Jori. From the opposite pair of decisions the solo hero could load all three freight orders. The pin switched to Nessa after loading and survived both reloads. TestEarnedMillHandoff, TestMillHandoffProgress, TestEarnedBeeTide, TestBeeFreight and TestMillNews passed, with both Track replies checked in Chromium.

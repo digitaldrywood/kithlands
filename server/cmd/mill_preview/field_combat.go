@@ -1636,7 +1636,15 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				}
 				hp := f.Progress.HP[j]
 				depth := radius - f.Members[j].dist(center)
-				if f.applyHit(e, j, spec.Power+e.Level+phase.Power+bonusPower, true, cast, depth) {
+				defeated := f.applyHit(e, j, spec.Power+e.Level+phase.Power+bonusPower, true, cast, depth)
+				if opening && e.ID == leatMatron && f.pitchAtRisk() && (defeated || hp > f.Progress.HP[j]) {
+					f.Marks[leatSmoke] = 1
+					f.dirty = true
+					if !defeated {
+						f.Progress.Message = fmt.Sprintf(f.secondToll.coal.Spill.Rescue.Trail.Hit, f.impactName(j))
+					}
+				}
+				if defeated {
 					if usedParcel {
 						f.questItem(parcelSpent, 1)
 					}

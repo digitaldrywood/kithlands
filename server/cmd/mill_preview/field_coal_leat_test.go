@@ -51,13 +51,14 @@ func pilotLeni(p *pilgrimage, q questDef) {
 		}
 		water := f.secondToll.coal.Yard.Cage.Water
 		drinks := f.count(water)
-		if n == leatNest && os.Getenv("KITHLANDS_LEAT") == "rinse" {
+		marked := f.Marks[leatSmoke] != 0
+		if n == leatNest && marked && os.Getenv("KITHLANDS_LEAT") == "rinse" {
 			k = 1
 		}
 		replyPier(c, s.Site, fmt.Sprintf(":rescue:%d:%d", n, k))
 		if n == leatNest {
 			expected := 0
-			if paired && k == 0 {
+			if paired && marked && k == 0 {
 				expected = 3
 			}
 			if f.Marks[leatBrood] != expected || f.count(water) != drinks-k {
@@ -185,6 +186,49 @@ func TestLeatLegacy(t *testing.T) {
 	if f.Marks[leatBell] != 2 || f.foe("leat_sentry") == nil || f.foe("leat_matron") == nil || f.foe("leat_scout") != nil {
 		t.Fatal("changed bell decision")
 	}
+	if f.Marks[leatSmoke] != 0 {
+		t.Fatal("marked before a hit")
+	}
+	for _, mode := range []string{"split", "interrupt", "guard", "dodge", "hit"} {
+		t.Run(mode, func(t *testing.T) {
+			g := reopen(f)
+			if mode == "split" {
+				g.Marks[leatBell] = 1
+				g.leatAdvance(leatNest, 8)
+				g.prepareSow()
+			}
+			i, e := g.liveFoe(leatMatron)
+			g.warp(e.add(point{Z: -4}))
+			g.advanceFoe(i, .1)
+			if !liveBlast(e) || (g.frame(false).Enemies[i].CastWarning == d.Trail.Warning) != (mode != "split") {
+				t.Fatal("wrong pitch forecast", e.Cast)
+			}
+			hp := g.Progress.HP[0]
+			switch mode {
+			case "interrupt":
+				g.stopCast(e)
+			case "guard":
+				g.Shield = 2
+			case "dodge":
+				g.Members[0].Z -= 5
+			}
+			g.advanceFoe(i, e.Remaining+.01)
+			hurt := mode != "dodge" && mode != "interrupt"
+			if (g.Progress.HP[0] < hp) != hurt || (g.Marks[leatSmoke] > 0) != (hurt && mode != "split") {
+				t.Fatal("wrong contamination", hp, g.Progress.HP, g.Marks[leatSmoke])
+			}
+			g.leatAdvance(leatNest, 0)
+			g.prepareSow()
+			g = reopen(g)
+			if !hurt && g.leatStop().Line != d.Trail.Clean {
+				t.Fatal("missing clean outcome")
+			}
+			if (len(g.leatStop().Choices) == 2) != (hurt && mode != "split") {
+				t.Fatal("wrong latch options")
+			}
+		})
+	}
+	f.Marks[leatSmoke] = 1
 	f.leatAdvance(leatNest, 0)
 	f.prepareSow()
 	latch := f.leatStop().Site

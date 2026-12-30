@@ -191,6 +191,10 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 		e.WindupCue = p.strikeCue(e.Cast, e.WindupCue)
 		if e.Cast == p.Opener.Name {
 			travel = p.Opener.Travel
+			if e.ID == leatMatron && inside > 0 && f.pitchAtRisk() {
+				e.PriorityWarning = true
+				return f.secondToll.coal.Spill.Rescue.Trail.Warning, travel, false, false
+			}
 			if e.ID == yardClinker && inside > 0 {
 				if cue := f.sliceWarning(e, p.FollowUp); cue != "" {
 					e.PriorityWarning = true
