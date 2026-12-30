@@ -1011,7 +1011,10 @@ func (f *fieldSession) currentPatrol(i int) patrol {
 		s.Warning = f.secondToll.shoals.Names.WetWarning
 		p.Opener, p.FollowUp = &s, nil
 	}
-	if p.ID == "dive_spill" && f.Marks[diveRinse] > 0 && p.Opener != nil {
+	if (p.ID == inkID || p.ID == cageID) && f.Foes[i].Cast == f.secondToll.dive.Trace.Echo.Name {
+		p.FollowUp = &f.secondToll.dive.Trace.Echo
+	}
+	if p.ID == inkID && f.Marks[diveRinse] > 0 && p.Opener != nil {
 		s := *p.Opener
 		r := f.secondToll.dive.Rinse
 		s.Warning, s.Radius, s.CrowdDrain = r.Warning, r.Radius, 0

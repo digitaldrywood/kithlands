@@ -1747,6 +1747,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 			return
 		}
+		if opening && (e.ID == cutterID || e.ID == cageID || e.ID == inkID) && f.pressSpill(e, exposed) {
+			return
+		}
 		if opening && e.ID == sowWire && f.crossfireShot(e) {
 			return
 		}

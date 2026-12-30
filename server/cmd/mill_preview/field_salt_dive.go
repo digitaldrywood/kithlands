@@ -36,6 +36,7 @@ func (b courtBundle) action(gold int) string {
 
 type saltDive struct {
 	Supper supperTerms
+	Trace  courtTrace
 	Escort courtEscort
 	Appeal saltAppeal
 	Rinse  struct {
@@ -104,6 +105,9 @@ func (f *fieldSession) initSaltDive(dir string) error {
 
 func (f *fieldSession) checkSaltDive() error {
 	d := &f.secondToll.dive
+	if err := d.Trace.check(f); err != nil {
+		return err
+	}
 	r := d.Rinse
 	wash := d.Jobs[3].Steps[0]
 	if wash.Cost < 1 || wash.Cost >= d.Air[0] || len(r.Lessons) != 3 || r.Directions == "" || r.Switch == "" || r.Offer == "" || r.Active == "" || r.Task == "" || r.Clear == "" || r.Warning == "" || r.Radius <= 0 || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
@@ -199,6 +203,13 @@ func (f *fieldSession) diveStep(j diveJob, n int) diveStep {
 			s = f.hearingOffer(s)
 		}
 	}
+	if j.Quest.ID != diveFinal && s.Enemy != "" && f.Marks["cleared:"+s.Enemy] == 0 {
+		if f.Marks[courtStain] != 0 && (s.Enemy == cageID || s.Enemy == inkID) {
+			s.Task += " " + d.Trace.Route
+		} else if s.Enemy == cutterID || s.Enemy == cageID {
+			s.Task += " " + d.Trace.Lead
+		}
+	}
 	if o := &f.secondToll.pier.objection; s.Enemy != "" && s.Enemy == o.Target && f.done(o.Quest.ID) {
 		s.Task += " " + o.Before
 	}
@@ -261,6 +272,12 @@ func (f *fieldSession) diveBook(book []questDef) []questDef {
 				q.Description += " " + d.Claims[k-1]
 			}
 		}
+		if !f.done(q.ID) && f.Marks[courtStain] != 0 && q.ID != diveFinal {
+			q.Description += " " + d.Trace.Marked
+			if f.progress(q) >= q.Goal {
+				q.ReadyLine += " " + d.Trace.Marked
+			}
+		}
 		book = append(book, q)
 	}
 	return f.escortBook(f.appealBook(f.cradleBook(book)))
@@ -298,6 +315,7 @@ func (f *fieldSession) diveKill(id string) {
 	if j, _, s := f.currentDive(); j != nil && s.Enemy == id {
 		if j.Quest.ID == "salt_wash" {
 			delete(f.Marks, diveRinse)
+			delete(f.Marks, courtStain)
 		}
 		f.questItem("cleared:"+id, 1)
 	}
@@ -418,10 +436,13 @@ func (f *fieldSession) diveCard(site fieldSite, c *councilCard, add func(string,
 		return c
 	}
 	j, n, s := f.currentDive()
-	if j == nil {
+	if j != nil {
+		c.Quest = j.Quest.Name
+	} else if f.washStain(site.ID) {
+		c.Quest = site.Name
+	} else {
 		return nil
 	}
-	c.Quest = j.Quest.Name
 	if site.ID != s.Site {
 		if !slices.Contains(d.Stops, site.ID) {
 			return nil
@@ -437,6 +458,14 @@ func (f *fieldSession) diveCard(site fieldSite, c *councilCard, add func(string,
 				add(action.ID, action.Label)
 			} else if hint != "" {
 				c.Clue = hint
+			}
+		}
+		if f.washStain(site.ID) {
+			c.Question += " · " + d.Trace.Clean
+			if f.haveWashWater() {
+				add("scrub", d.Trace.Wash)
+			} else {
+				c.Question += " " + d.Trace.Short
 			}
 		}
 		return c
@@ -487,6 +516,9 @@ func (f *fieldSession) diveReply(site, verb string) {
 	switch verb {
 	case "leave":
 		return
+	case "scrub":
+		f.wipePressInk(site)
+		return
 	case "air":
 		delete(f.Marks, diveRinse)
 		f.Marks[diveAir] = f.diveCapacity()
@@ -510,6 +542,7 @@ func (f *fieldSession) diveReply(site, verb string) {
 	j, n, s := f.currentDive()
 	if strings.HasPrefix(verb, "rinse:") {
 		if action, _ := f.rinseLesson(); verb == action.ID && f.canRinse(site, j, n, s) {
+			delete(f.Marks, courtStain)
 			f.Marks[diveAir], f.Marks[diveRinse] = s.Cost, 1
 			f.Progress.Message = d.Rinse.Task + " · " + f.diveAirText()
 			f.dirty = true

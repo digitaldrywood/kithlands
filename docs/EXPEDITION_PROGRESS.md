@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Ink across the customs office · #354
+
+TestEarnedCourtRoad passed six controls from earned saves. Both solo recovery runs took Chain drag and Ink cloud, fell to 41% and finished without a down. Interrupting the echo took 285.1 simulated seconds. Spending one water to prevent it took 286.9. The [Court air pump](proofs/expedition-ink-echo-jBiJ7EAb/ink-echo.webp) was checked in the browser. TestShortOar, TestMintSafetyLine, TestSaltDiveAir and TestSealCutterApproach passed together. No human playtime measured.
+
 ## December 29 · Z07.15–17 · White Reed Basin freight · #355
 
 [The missing cargo and the fork](proofs/expedition-short-oar-eDjy7Hvi/short-oar.webp) were verified in the browser. TestShortOar and TestEarnedShortOar passed with both landing choices. The barge route took 197.5 simulated seconds including both rides. The ring route took 216.4 seconds. Both kept all three baskets and stayed above 93% health. A late response left two baskets and dropped the party to 36%. Declining took 3.7 seconds. The new quests give transport or equipment without extra XP or gold. Data validation, balance simulation and all 465 brief checks passed. The separate route audit found a misleading punt marker before the local crossing opens.

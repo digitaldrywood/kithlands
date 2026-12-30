@@ -70,6 +70,10 @@ At Lanternhook, sidestep or interrupt the Blackwater cur’s first rush. Blockin
 
 The Deputy of seals can [stamp the ground under a distant attacker](docs/proofs/expedition-customs-routes-k5JXLlpm/stamp.webp). Spread out before the second stamp. Interrupt Red impression or move the marked companion out of the wax. Once the circle appears, it stays put.
 
+## Wash off the printer’s ink
+
+Dodge or guard Flying type and Chain drag. Ink on your gear can draw a second strike from a Cage hound or living ink. Interrupt the echo, or spend one Spring water at the [Court air pump](docs/proofs/expedition-ink-echo-jBiJ7EAb/ink-echo.webp) to wash before moving on. You can still take air for free.
+
 ## Search the Saltglass pumpworks
 
 At level 13, ask Ren at the Shares about Eleven buttons. Take a spare ration and a bandage east to the [intake gauge](docs/proofs/expedition-undertow-thT1509k/undertow.webp). Pick which gallery to clear first. At the bell, interrupt Harran, dodge clear or block his entire hit to turn the pump brake against him. Bring his payroll back to Ren to open a clinic or a kitchen.

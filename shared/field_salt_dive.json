@@ -218,12 +218,25 @@
     "receipt":"%s ×%d · −%d gold",
     "bundles":[{"item":"ration","count":4,"price":6},{"item":"ration","count":12,"price":18},{"item":"water","count":2,"price":3}]
   },
+  "trace":{
+   "item":"water","reach":11,
+   "lead":"Dodge or guard to keep ink off your gear.",
+   "marked":"Printer’s ink draws a second strike. Wash at the Court air pump with one spring water.",
+   "route":"Ink trail! Wash at the Court air pump or interrupt the opener.",
+   "clean":"Wash off the trail. Keep apart to avoid fresh splashes.",
+   "wash":"Wash gear · 1 spring water",
+   "short":"No spare spring water.",
+   "washed":"Clean gear. Spread out to keep the ink from splashing back.",
+   "brace":"Ink trail · Interrupt or dodge twice. The echo targets the farthest.",
+   "stacked":"Spread to save mana. Interrupt to prevent an echo.",
+   "echo":{"name":"Ink echo","warning":"Ink echo · Step out of the second ring or interrupt.","cue":"scatter","radius":3.1,"windup":2.4,"impact":9,"crowdPower":3}
+  },
   "rinse":{
     "radius":1.55,
     "lessons":{"high_water":"Divert the sluice","winter_hives":"Freeze the inlet","dyers_daughter":"Flush the ink trap"},
     "directions":"You can thin the ink at the Court air pump if you spare some air.",
     "switch":"Put %s in the lead at the Court air pump to thin the ink.",
-    "offer":"Fill to %d air or thin the ink. Thin ink has half the reach and drains no mana, but leaves you %d air. Refill after the first rubbing.",
+    "offer":"Fill to %d air or thin the ink. Thinning cleans gear, halves reach and stops mana loss, but leaves %d air. Refill after the first rubbing.",
     "active":"The ink runs thin. Filling the flask now will restore the full cloud and its mana drain.",
     "task":"Clear the living ink at the east sluice. The cloud still hurts but won’t drain mana.",
     "clear":"Press linen to the receipts at the east sluice.",

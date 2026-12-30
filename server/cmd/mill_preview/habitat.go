@@ -214,6 +214,13 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 			if e.ID == yardChewer && p.Opener.FollowOnBlock && inside > 0 {
 				e.PriorityWarning = true
 			}
+			if (e.ID == cageID || e.ID == inkID) && f.traceWing(e.ID) && (f.Marks[courtStain] != 0 || e.ID == inkID && inside > 1 && f.Marks[diveRinse] == 0) {
+				e.PriorityWarning = true
+				if e.ID == inkID && inside > 1 {
+					return f.secondToll.dive.Trace.Stacked, travel, false, false
+				}
+				return f.secondToll.dive.Trace.Brace, travel, false, false
+			}
 			if e.ID == sowWire && f.savingCopper() {
 				d := &f.secondToll.coal.Sounding
 				if e.Cast == d.Sling.Name {
@@ -242,6 +249,10 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 				warning = f.patrolWarning(p.Opener.Warning, p.Opener.CrowdPower, inside)
 			}
 		} else if p.FollowUp != nil && e.Cast == p.FollowUp.Name {
+			if e.ID == cageID || e.ID == inkID {
+				e.PriorityWarning = true
+				return p.FollowUp.Warning, travel, false, false
+			}
 			if f.lineTaut(e) {
 				e.PriorityWarning = true
 				return fmt.Sprintf(p.FollowUp.Warning, f.secondToll.shoals.Hawser.Brace), travel, false, false
