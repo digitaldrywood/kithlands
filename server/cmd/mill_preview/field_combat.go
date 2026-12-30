@@ -1492,6 +1492,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	}
 	heavy := e.Remaining > 0
 	if heavy {
+		if e.ID == eastSlinger && f.breakGlassShield(e, p) {
+			return
+		}
 		if e.ID == sowWire && p.Opener != nil && e.Cast == f.secondToll.coal.Sounding.Sling.Name {
 			if (e.Bind > 0 || f.tauntLeft(e) > 0) && f.savingCopper() {
 				e.endWindup()
@@ -1785,8 +1788,14 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				return
 			}
 		}
+		if followUp && f.eastWatch(e) && !e.BraceSpent {
+			e.BraceSpent = true
+			s := p.Opener
+			f.markCast(e, s.Name, s.Windup, s.Radius, f.Members[f.threatTarget(e, 0)])
+			return
+		}
 		ranged := opening && p.Opener.VolleyBeyond > 0
-		if ranged {
+		if ranged && !(e.BraceSpent && f.eastWatch(e)) {
 			if j := f.volleyTarget(e, p.Opener); j >= 0 {
 				s := p.FollowUp
 				f.markCast(e, s.Name, s.Windup, s.Radius, f.Members[j])

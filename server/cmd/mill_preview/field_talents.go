@@ -918,6 +918,9 @@ func (f *fieldSession) strikeWithBalance(e *foeState, i, amount int, kind string
 	if amount > 0 && f.thorns(e) && !expiresBeforeImpact(e.Remaining, delay) {
 		return max(1, (amount*(100-f.court.Collar.Block)+50)/100)
 	}
+	if amount > 0 && f.glassShield(e) && !expiresBeforeImpact(e.Remaining, delay) {
+		return max(1, (amount*(100-f.secondToll.shoals.Lightship.Sights.Shield.Block)+50)/100)
+	}
 	if amount > 0 && f.lineTaut(e) && !expiresBeforeImpact(e.Remaining, delay) {
 		return max(1, (amount*(100-f.secondToll.shoals.Hawser.Brace)+50)/100)
 	}

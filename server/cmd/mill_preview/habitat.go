@@ -189,6 +189,17 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 		}
 	} else if p := f.currentPatrol(i); p.Opener != nil {
 		e.WindupCue = p.strikeCue(e.Cast, e.WindupCue)
+		if f.eastWatch(e) {
+			s := f.secondToll.shoals.Lightship.Sights.Shield
+			if f.glassShield(e) {
+				e.PriorityWarning = true
+				return fmt.Sprintf(s.Brace, s.Block), 0, inside == 0, false
+			}
+			if e.BraceSpent && e.Cast == p.Opener.Name && inside > 0 {
+				e.PriorityWarning = true
+				return s.Reload, 0, false, false
+			}
+		}
 		if e.Cast == p.Opener.Name {
 			travel = p.Opener.Travel
 			if e.ID == leatMatron && inside > 0 && f.pitchAtRisk() {

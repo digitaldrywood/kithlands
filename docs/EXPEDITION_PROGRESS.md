@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · The east slinger · #354
+
+[The shield warning](proofs/expedition-hail-cWDu5iKd/shield.webp) tells the crew how to stop a second shot. Starting east with an idle leader now cost the trio 81 damage and 64 healing. Active control took 34 damage and no healing. Both used to take 17. Active solo was unchanged at 34 damage and 10.2 seconds. TestEastGlassShield and eight earned replays passed. The west approach still blinds the slinger.
+
 ## December 30 · Herbalism on the night car · #355
 
 An herbalist can [divide the root or burn it](proofs/expedition-herbal-eJSQvf7b/root.webp). In TestEarnedNightRoot both a solo hero and a trio learned Herbalism, picked Dusty sage, spent one sage and water, reloaded after the choice and tested retreat. All four runs passed. Smoke removed the tracker and let the party face the two thieves separately. Only the cutting brought a dewheart home. The old loading advice about facing the whole pack needs to reflect that choice.

@@ -178,3 +178,87 @@ func TestLegacySignal(t *testing.T) {
 		})
 	}
 }
+
+func TestEastGlassShield(t *testing.T) {
+	dir := trialBandDir(t)
+	f, err := testGame(t).newField(dir, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.openSchool()
+	f.awardXP(f.rules.Levels[18] - f.Progress.XP)
+	f.rest(&f.Progress)
+	q := f.secondToll.shoals.Jobs[15].Quest
+	f.questItem("done:"+q.After, 1)
+	f.questItem("accepted:"+q.ID, 1)
+	f.questItem(lightLens, 2)
+	f.questItem(q.Event, 3)
+	f.questItem(lightPending, 3)
+	f.questItem(lightGuards, 3)
+	f.revivePatrol(eastSlinger)
+	f.revivePatrol(westMastiff)
+	i, e := f.liveFoe(eastSlinger)
+	p := f.currentPatrol(i)
+	f.warp(e.add(point{X: -4}))
+	e.Chasing = true
+	e.Hits = 2
+	hail := func() {
+		f.markCast(e, p.FollowUp.Name, p.FollowUp.Windup, p.FollowUp.Radius, f.anchor())
+	}
+	hail()
+	s := f.secondToll.shoals.Lightship.Sights.Shield
+	v := f.frame(false).Enemies[i]
+	if !v.PriorityWarning || v.CastWarning != fmt.Sprintf(s.Brace, s.Block) || !f.glassShield(e) {
+		t.Fatal("missing shield warning", v.CastWarning)
+	}
+	blocked := f.strikeAmount(e, 0, 100, "strike", false)
+	f.Marks[flashStage] = flashCall
+	full := f.strikeAmount(e, 0, 100, "strike", false)
+	if f.glassShield(e) || blocked != (full*(100-s.Block)+50)/100 {
+		t.Fatal("wrong shield reduction", full, blocked)
+	}
+	delete(f.Marks, flashStage)
+	f.Marks[lightPending] = 2
+	if f.glassShield(e) {
+		t.Fatal("shield despite glare")
+	}
+	f.Marks[lightPending] = 3
+	f.stopCast(e)
+	if f.glassShield(e) || e.BraceSpent || e.Cast != "" {
+		t.Fatal("interrupt did not break shield")
+	}
+	hail()
+	f.Members[0] = e.add(point{X: -1.9})
+	f.advanceFoe(i, .1)
+	if e.Cast != "" || e.Stun <= 0 || f.Progress.Message != s.Broken {
+		t.Fatal("close did not break shield")
+	}
+	e.Stun = 0
+	f.Members[0] = e.add(point{X: -4})
+	hail()
+	f.Members[0] = e.add(point{X: 4})
+	f.advanceFoe(i, e.Remaining+.01)
+	if !e.BraceSpent || e.Cast != p.Opener.Name || f.frame(false).Enemies[i].CastWarning != s.Reload {
+		t.Fatal("lost final shot", e.Cast)
+	}
+	path := filepath.Join(t.TempDir(), "slinger.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	f, err = testGame(t).newField(dir, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	i, e = f.liveFoe(eastSlinger)
+	if e == nil || !e.BraceSpent || e.Cast != p.Opener.Name {
+		t.Fatal("lost reload on resume")
+	}
+	f.advanceFoe(i, e.Remaining+.01)
+	if e.Cast != "" {
+		t.Fatal("endless volleys", e.Cast)
+	}
+	e.disengage()
+	if e.BraceSpent {
+		t.Fatal("reload stayed spent after retreat")
+	}
+}

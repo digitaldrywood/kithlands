@@ -693,6 +693,7 @@
    ]
   },
   "sights":{
+   "shield":{"block":70,"brace":"Shield blocks %d%%. Close to 2 m or interrupt to stop the reload.","broken":"Shield knocked aside. No second shot.","reload":"Last rivet · Step clear or guard."},
    "flash":{
     "site":"toll_pier_shoal_beams","item":"ration","callAt":70,
     "watch":[{"x":-4,"z":1628},{"x":1,"z":1632}],
@@ -710,10 +711,10 @@
    "pegs":["toll_pier_shoal_westglass","toll_pier_shoal_westouter","toll_pier_shoal_eastglass","toll_pier_shoal_eastouter"],
    "lens":["Narrow beam · Use the outer glasses, farther from the crane.","Broad beam · Use the inner glasses, closer to the crane."],
    "miss":["A crane chain cuts the star in half. Go eight paces farther out from the crane.","The spray catches the broad light and turns the whole glass white. Move eight paces toward the crane."],
-   "pin":"Haul’s men are on the crosswalk. West, dodge the mastiff’s chain. East, close to 2 m or the slinger fires at the rear. Set one glass to blind the other guard’s opening attack.",
-   "watch":["West · Dodge the mastiff’s chain. Blocking won’t stop it.","East · Close to 2 m or interrupt to protect the rear."],
+   "pin":"Haul’s men are on the crosswalk. West, dodge the mastiff’s chain. East, close to 2 m or interrupt Iron hail to break the shield. Set one glass to blind the other guard’s opening attack.",
+   "watch":["West · Dodge the mastiff’s chain. Blocking won’t stop it.","East · Close to 2 m or interrupt Iron hail to break his shield and stop the reload."],
    "glare":["West mastiff blinded. No chain lunge.","East slinger blinded. No rivet sling."],
-   "first":"Set either glass to blind the other guard.",
+   "first":"West first blinds the slinger. East first blinds the mastiff.",
    "remaining":["Set the west shutter from the crosswalk.","Set the east shutter from the crosswalk.","Sight both shutters on the crosswalk north of the keel gate. Either side first."],
    "readings":["West glass · The top point disappears behind the upper rim. The bottom point hangs clear.","East glass · The bottom point disappears under the lower rim. The top point hangs clear."],
    "adjust":["Raise the star one notch","Lower the star one notch"],

@@ -24,6 +24,11 @@ func lightGuardBit(id string) int {
 }
 
 type lightSights struct {
+	Shield struct {
+		Block                 int
+		Brace, Broken, Reload string
+		hail                  string
+	}
 	Flash                        lanternFlash
 	Pegs                         [4]string
 	Watch, Glare                 [2]string
@@ -55,6 +60,9 @@ func (d *lightSights) check(f *fieldSession) error {
 			}
 		}
 	}
+	if s := d.Shield; s.Block < 1 || s.Block >= 100 || strings.Count(s.Brace, "%") != 3 || !strings.Contains(s.Brace, "%d%%") || s.Broken == "" || s.Reload == "" {
+		return fmt.Errorf("invalid glass shield")
+	}
 	if len(f.rules.Levels) >= 19 {
 		if err := d.Flash.check(f); err != nil {
 			return err
@@ -70,6 +78,9 @@ func (d *lightSights) check(f *fieldSession) error {
 			if p.Level != 19 || p.Opener == nil || p.FollowUp == nil || !f.mesh.clear(p.point, inner) || !f.mesh.clear(p.point, outer) || p.dist(inner) > f.rules.Foes[p.Kind].Aggro || p.ID == westMastiff && !p.Opener.FollowOnBlock || p.ID == eastSlinger && p.Opener.VolleyBeyond != 2 {
 				return fmt.Errorf("bad glass guard %s", p.ID)
 			}
+			if p.ID == eastSlinger {
+				d.Shield.hail = p.FollowUp.Name
+			}
 			found |= bit
 		}
 		if found != 3 {
@@ -77,6 +88,25 @@ func (d *lightSights) check(f *fieldSession) error {
 		}
 	}
 	return nil
+}
+
+func (f *fieldSession) eastWatch(e *foeState) bool {
+	return e.ID == eastSlinger && f.Marks[lightPending] == 3 && f.Marks[lightGuards]&2 != 0 && f.Marks[flashStage] == 0
+}
+
+func (f *fieldSession) glassShield(e *foeState) bool {
+	return f.eastWatch(e) && !e.BraceSpent && liveBlast(e) && e.Cast == f.secondToll.shoals.Lightship.Sights.Shield.hail
+}
+
+func (f *fieldSession) breakGlassShield(e *foeState, p patrol) bool {
+	if !f.glassShield(e) || p.Opener == nil || f.impactCount(e.point, p.Opener.VolleyBeyond) == 0 {
+		return false
+	}
+	f.stopCast(e)
+	e.Stun = p.Opener.Recovery
+	e.Status = "Stunned"
+	f.Progress.Message = f.secondToll.shoals.Lightship.Sights.Shield.Broken
+	return true
 }
 
 func (f *fieldSession) sightView() *sightView {

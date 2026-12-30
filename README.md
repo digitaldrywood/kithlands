@@ -332,6 +332,8 @@ At Cod’s End, Beck asks who should get the first seats on the rescue boat. [He
 
 If the Orchard sends you to the west trough, [check the oil lamp](docs/proofs/expedition-grate-pheRLd3o/grate.webp). A flax bandage or 8 gold buys protection from one dose of poison. You still need to dodge the blast. You can also save your supplies and interrupt Condense.
 
+If you fight the east slinger first, [watch for his glass shield](docs/proofs/expedition-hail-cWDu5iKd/shield.webp). It blocks 70% of damage during Iron hail. Close to two metres or interrupt the cast to stop him reloading. Taking the west side first still blinds him.
+
 At the dry dock in the level 20 trial, Aster needs [a reading from each side of the crosswalk](docs/proofs/expedition-drydock-siSwrTDP/drydock.webp). [Pick your first fight](docs/proofs/expedition-crosswalk-rDOrq85x/crosswalk.webp). Dodge the mastiff’s chain on the west side or rush the slinger on the east side before he fires at your back line. Align the first glass to blind the other guard and prevent its opening attack. Use the outer glasses for a narrow beam and the inner glasses for a broad one. Check which point of the star disappears, then adjust the shutter. A white pennant marks the side you’ve finished.
 
 In the private level 20 trial, return to Ysra after lighting the channel or hiding the families. [Recover the filter or build a bypass](docs/proofs/expedition-shelf-branch-Dsn5NCEz/shelf-branch.webp) with one spare iron and one spare flax. The shellback can follow its stamp with a brine wash when two party members attack. Interrupt it or get clear. [The pump you connect](docs/proofs/expedition-shelf-water-oJsSZYxP/shelf-water.webp) sells spring water for one gold a bottle.
