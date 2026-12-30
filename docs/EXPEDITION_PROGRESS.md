@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Local release 61a566f96 · #346, #354, #355
+
+The signed Mac app and ports 19728 through 19732 now include the return directions, smith barter and Nessa’s freight. The separate 19732 trial opens at her ferry. F8 slots two and three start at the dock and departure. Verified all fifteen web file comparisons, headless native creation and reload, TestPlayTrial20Mac, the saved Mira browser handoff and reload, data validation, balance simulation and 38 release tests. The nine failures seen so far in the older suite passed in those 38. The older suite is still running. The first ten fresh Orchard runs took 14.91 simulated hours across 933 encounters. Lowest health was 24 percent. No one fell. No human duration measured.
+
 ## December 30 · The Bee’s next tide · #354, #355
 
 Both level 20 endings feed into [one shipment](proofs/expedition-bee-gdugt1EF/freight.webp). Nessa asks for the cargo left behind, the player balances the boat and the destination determines the returning supplier. One uncommitted iron lets both communities board. All three branches passed from an earned trio save with a reload during loading and another before purchase. TestBeeFreight covered recovery and the earlier dock story. TestMillNews, TestQuayReturn, TestSecondToll, data validation and the balance simulation passed. Chromium showed [two pike becoming three](proofs/expedition-bee-gdugt1EF/shop.webp) as gold fell from 1,346 to 1,338. A complete scripted shipment took about 22 seconds. No additional human time has been measured.
