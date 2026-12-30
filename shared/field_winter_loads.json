@@ -50,6 +50,7 @@
     "rack":"Pell’s back on his feet. His whistle holds the wolf off for four extra seconds on the full load.",
     "dray":"Tobel’s second cart blocks the hound for four extra seconds on the full load."
   },
+  "smithLead":"Take a piece of spare iron to Iva at the Coke sieve, east of the stable. Switch to whoever needs the weapon before you place the order.",
   "forge":{"slot":"main_hand","name":"The pump smith","quality":1,"price":65,"finishes":["Fox","Oak"],"haste":"Fox","terms":"The pump’s running. I can quench one weapon for your company."},
   "tallies":{
     "hint":"Or check both tally desks beside the thieves after clearing each slope. Find the dry wagon and skip the return hunt.",

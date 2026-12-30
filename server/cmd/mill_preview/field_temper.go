@@ -3,6 +3,42 @@ package main
 import "fmt"
 
 const temperRoute = "salt_temper"
+const pumpRoute = "load_smith"
+
+func (f *fieldSession) canTrackSmith() bool {
+	d := &f.secondToll.cargo
+	if len(d.Jobs) < 2 || !f.done(d.Jobs[1].Quest.ID) || f.Marks[cargoOrder] != 0 || f.Initiate != "" || f.Contract != nil {
+		return false
+	}
+	level := f.activeLevel()
+	return level >= d.Jobs[1].Quest.Level && (level < f.secondToll.mint.Order.Level || f.Pinned == pumpRoute) && f.homelandID() == ""
+}
+
+func (f *fieldSession) smithFrame(v *fieldFrame) {
+	if !f.canTrackSmith() {
+		return
+	}
+	d := &f.secondToll.cargo
+	target := f.place(d.Jobs[0].Step.Site)
+	h := f.hero(f.Lineup[f.Leader])
+	level := d.Jobs[1].Quest.Level
+	item := d.Jobs[0].Item
+	price := f.fuelPrice()
+	label := fmt.Sprintf("%s · Lv %d · %dg", f.regalia(h).Main, level, price)
+	spare := max(0, f.count(item)-f.ingredientClaims().needed(item))
+	entry := journalEntry{
+		ID: pumpRoute, Name: d.Forge.Name, Level: level, Icon: "ore", Offer: true,
+		Action: "use:" + target.ID, Label: target.Name, Description: d.SmithLead, Reward: label,
+		Objective: fmt.Sprintf("%s · %s %d/1 · %d/%dg", target.Name, f.material(item).Name, spare, f.Gold, price),
+	}
+	for i := range v.Quests {
+		q := &v.Quests[i]
+		if q.ID == d.Jobs[2].Quest.ID && !q.Done && q.AlternateQuest == nil {
+			q.AlternateQuest = &fieldOption{ID: pumpRoute, Label: label}
+		}
+	}
+	v.Quests = append(v.Quests, entry)
+}
 
 func (f *fieldSession) canTrackPan() bool {
 	return f.Initiate == "" && f.homelandID() == "" && f.Contract == nil && f.activeLevel() >= f.secondToll.mint.Order.Level && (f.mintOrderOpen() || f.mintRecutOpen() || f.mintStampOpen())

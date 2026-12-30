@@ -20,16 +20,16 @@ type winterCargo struct {
 		Meals                 int
 		Food, Drink, Eat, Sip string
 	}
-	rig     winterRig
-	Glint   rescueCloak
-	Ridge   ridgeRescue
-	Tallies charcoalTallies
-	Forge   freightFitting
-	Quench  winterQuench
-	Stable  string
-	Jobs    []cargoJob
-	Reset   string
-	Dray    winterDray
+	rig               winterRig
+	Glint             rescueCloak
+	Ridge             ridgeRescue
+	Tallies           charcoalTallies
+	Forge             freightFitting
+	Quench            winterQuench
+	Stable, SmithLead string
+	Jobs              []cargoJob
+	Reset             string
+	Dray              winterDray
 }
 
 type cargoJob struct {
@@ -50,7 +50,7 @@ func (f *fieldSession) initCargo(dir string) error {
 	if err = json.Unmarshal(b, d); err != nil {
 		return err
 	}
-	if len(d.Jobs) != 4 || d.Reset == "" {
+	if len(d.Jobs) != 4 || d.Reset == "" || d.SmithLead == "" {
 		return fmt.Errorf("missing winter loads")
 	}
 	prev := ""
@@ -565,6 +565,9 @@ func (f *fieldSession) cargoForgeReply(verb string) {
 		f.Gold -= price
 		f.storeGear(g)
 		f.questItem(cargoOrder, 1)
+		if f.Pinned == pumpRoute {
+			f.Pinned = ""
+		}
 		f.Progress.Message = fmt.Sprintf("%s · −%dg · −1 ore", f.fitted(g).Name, price)
 		return
 	}

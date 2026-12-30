@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Find the pump smith · #355
+
+The optional [smith pin](proofs/expedition-smith-b2ThQNAm/smith.webp) shows the current wearer’s weapon, level, price and spare iron. The order clears the pin. TestPumpDirections verified reload and no automatic pin or travel. TestPumpSmith covered 38 careers and both finishes. TestPumpReceipt, WildRoads and RegionalQuestDifficulty passed. TestTemperDirections skipped without an earned Quay input. In TestFreshTwenty with KITHLANDS_FIT_SMITH=1, both Lightship runs finished with zero downs. The weapon stayed equipped for 3,394.9 simulated seconds solo and 3,300.8 in a party. The optional purchase remains outside the default route.
+
 ## December 29 · Fresh Mint parties on both routes · #346
 
 TestMatchedMintRoads now accepts KITHLANDS_MATCHED_TRIO and KITHLANDS_MATCHED_SOLO saved in the private trial. [Eight continuations](proofs/expedition-matched-oIsEKLUb/matches.csv) completed before Leni’s alarm changed. Each road included a solo player, preset party, configured party and two manual switches. The configured party reached 18.1% healer mana in the Orchard and 64.6% on the Islands. These trials reuse two earned Mint saves and do not count as new campaigns. On c25c84001 the seven tests that failed during the earlier make test all passed together. No fresh full-suite pass claimed.

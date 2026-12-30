@@ -166,6 +166,9 @@ func pilotWinterDeliveries(p *pilgrimage, first int, party bool) {
 			continue
 		}
 		pilotLoad(p, i, party)
+		if i == 1 && os.Getenv("KITHLANDS_FIT_SMITH") == "1" {
+			pilotSmithOrder(p)
+		}
 		if mode := os.Getenv("KITHLANDS_WATER_SHARE"); i == 1 && (mode == "equal" || mode == "ward") {
 			pilotQuench(c, mode, true)
 			p.checkpoint("First quench")
@@ -641,6 +644,49 @@ func TestPumpSmith(t *testing.T) {
 	t.Logf("%d careers × 2 finishes", n)
 }
 
+func TestPumpDirections(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	d := &f.secondToll.cargo
+	q := d.Jobs[1].Quest
+	f.awardXP(f.rules.Levels[q.Level-1] - f.Progress.XP)
+	f.rest(&f.Progress)
+	f.warp(f.place(q.NPC).point)
+	at := f.anchor()
+	f.journalAction("pin:" + pumpRoute)
+	if f.Pinned == pumpRoute || f.canTrackSmith() {
+		t.Fatal("early order")
+	}
+	f.questItem("done:"+d.Jobs[0].Quest.ID, 1)
+	f.questItem("done:"+q.ID, 1)
+	f.Gold = d.Forge.Price
+	f.setCount(d.Jobs[0].Item, 1)
+	if !f.canTrackSmith() || f.frame(false).Guidance == pumpRoute {
+		t.Fatal("unexpected automatic smith directions")
+	}
+	f.journalAction("pin:" + pumpRoute)
+	f = reloadOrders(t, f)
+	v := f.frame(false)
+	if v.Pinned != pumpRoute || v.Guidance != pumpRoute || at != f.anchor() {
+		t.Fatal("lost optional smith directions", v.Pinned, v.Guidance)
+	}
+	yardProof(t, f, "pump-pin.json")
+	for _, row := range v.Quests {
+		if row.ID != pumpRoute {
+			continue
+		}
+		if !row.Offer || row.Action != "use:"+d.Jobs[0].Step.Site || !strings.Contains(row.Objective, "1/1") || !strings.Contains(row.Reward, f.regalia(f.hero(f.Lineup[f.Leader])).Main) {
+			t.Fatal("wrong pump order", row)
+		}
+		f.journalAction("pin:auto")
+		if f.Pinned == pumpRoute || f.Gold != d.Forge.Price || f.count(d.Jobs[0].Item) != 1 {
+			t.Fatal("unpin charged the order")
+		}
+		return
+	}
+	t.Fatal("missing smith")
+}
+
 func TestPumpReceipt(t *testing.T) {
 	f := marchingTrio(t)
 	f.openSchool()
@@ -665,6 +711,7 @@ func TestPumpReceipt(t *testing.T) {
 		t.Fatal("missing offer", card)
 	}
 	buy := "reply:" + card.Replies[0].ID
+	f.journalAction("pin:" + pumpRoute)
 	before, serial := len(f.Equipment), f.Serial
 	f.memories = append(f.memories, questDef{ID: "reserved_ore", Item: ore, Goal: 1})
 	f.Marks["accepted:reserved_ore"] = 1
@@ -685,7 +732,7 @@ func TestPumpReceipt(t *testing.T) {
 	}
 	f.pierReply(buy)
 	f.pierReply(buy)
-	if f.cargoForgeOpen(site.ID) || len(f.Equipment) != before+1 || f.Gold != 0 || f.count(ore) != 0 || f.Serial != serial {
+	if f.canTrackSmith() || f.Pinned == pumpRoute || f.cargoForgeOpen(site.ID) || len(f.Equipment) != before+1 || f.Gold != 0 || f.count(ore) != 0 || f.Serial != serial {
 		t.Fatal("wrong price, quantity or serial")
 	}
 	f = reloadOrders(t, f)
@@ -741,4 +788,42 @@ func TestWickSling(t *testing.T) {
 	if f.questAction("quest:"+q.ID) || f.Progress.XP != xp || f.PaidQuests[q.ID].XP != 36 {
 		t.Fatal("paid twice")
 	}
+}
+
+func pilotSmithOrder(p *pilgrimage) {
+	c, f := p.campaign, p.f
+	d := &f.secondToll.cargo
+	site := d.Jobs[0].Step.Site
+	start := f.anchor()
+	gold := f.Gold
+	price := f.fuelPrice()
+	ore := f.count(d.Jobs[0].Item)
+	if c.v.Guidance == pumpRoute {
+		c.fail("weapon offer overrode guidance")
+	}
+	c.turn("pin:" + pumpRoute)
+	yardProof(c.t, f, fmt.Sprintf("order-%d.json", f.Progress.Size))
+	if c.v.Pinned != pumpRoute || c.v.Guidance != pumpRoute || start != f.anchor() {
+		c.fail("smith track changed location or failed")
+	}
+	for _, row := range c.v.Quests {
+		if row.ID == pumpRoute && row.Action != "use:"+site {
+			c.fail("wrong smith lead " + row.Action)
+		}
+	}
+	c.visit(site)
+	card := c.v.Council
+	if card == nil || len(card.Replies) != 3 || card.Replies[0].Preview == "" {
+		c.fail("missing smith choice")
+	}
+	g := f.cargoWeapon(d.Forge.affixes[0])
+	c.turn("reply:" + card.Replies[0].ID)
+	if c.v.Pinned == pumpRoute || f.Gold != gold-price || f.count(d.Jobs[0].Item) != ore-1 || f.canTrackSmith() {
+		c.fail("wrong smith receipt")
+	}
+	c.turn("equip:" + g.ID)
+	if f.rewardLoadout(f.hero(f.Lineup[f.Leader])).worn[d.Forge.Slot].ID != g.ID {
+		c.fail("weapon not equipped")
+	}
+	p.checkpoint("Sootscar smith")
 }

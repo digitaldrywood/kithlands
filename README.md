@@ -82,6 +82,10 @@ After collecting your Mint wages, take two spare rations and one water to the Co
 
 After First water, ask Neve at the Orchard Weigh House about [The last slice](docs/proofs/expedition-crust-Rqmtxwdt/crust.webp). Search the nursery grate for windfalls. At her griddle, make trail rations to reach Cooking 25. Bake the pie with one ration, an apple and sage. Feed the cage crew to catch the first falling weight, or feed the chain hands and dodge the throw to crack the crab’s shell.
 
+## Find a weapon before the Mint
+
+After repairing the pump at level 7, open the journal and track [The pump smith](docs/proofs/expedition-smith-b2ThQNAm/smith.webp). The marker shows spare iron and the price after any charcoal discount. At the Coke sieve, switch to the hero who needs a weapon. Compare both finishes before spending the crew’s one order. Equip it in Bags.
+
 ## Bring Kit home and look for the crew in Sootscar
 
 After Hal’s rescue, return to Nim at level 6. Rig the dry cleat for the quiet crossing or take the flood winch at the shrine. The rescued hands warn you about boiling slag. If you took the winch they can warn you about the piston shot too.
