@@ -59,7 +59,11 @@ func pilotQuayRescue(p *pilgrimage, dir string, watch int) {
 	}
 	trialCheckpoint(p, dir)
 	pierChoice(c, lightFerry, fmt.Sprintf(":watch:%d", r.Correct))
-	if c.f.Marks[shoreSafe] == 0 || c.v.Council == nil || c.v.Council.Clue != w.Report {
+	report := w.Report
+	if cut, fits := c.f.ferryFittings(lightFerry); len(fits) > 0 {
+		report += "\n" + c.f.secondToll.shoals.Outfit.Cuts[cut].Terms
+	}
+	if c.f.Marks[shoreSafe] == 0 || c.v.Council == nil || c.v.Council.Clue != report {
 		c.fail("lookout lost")
 	}
 	c.turn("reply:toll:" + lightFerry + ":watch:0")

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Quay rescue handoff · #346
+
+The lookout’s report can share its window with second-crew fitting terms. TestShoalInquiry now checks the exact report and the exact terms when a fitting is available. Both rescue routes passed including retry, sailing and reload.
+
 ## December 29 · Three knocks on tin · #346
 
 The fresh Lightship solo hand-in took 164.0 seconds, including 40.7 seconds in combat, up from 37.5 seconds with no fighting. It used two meals. Separate earned Mint saves cleared with a hired lookout and without one. Verified insufficient gold, duplicate commands, legacy signal progress and the optional litter. Inspected the offer, well and scales in Chrome. The full fresh solo reached level 20 in 4802.1 simulated seconds with no downs. These measurements do not establish human duration.
