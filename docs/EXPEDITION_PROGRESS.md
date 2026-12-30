@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Keyboard treatment · #354
+
+A compact bag skipped the second companion during a refresh. The headless field_bag_navigation_test.gd passed and the [1024×630 browser run](proofs/expedition-crossroads-McnKIqSF/keyboard.webp) shows Mira receiving a bandage and the result of trying to drink with full mana.
+
 ## December 30 · Local and distant leads · #354
 
 [Jori’s two choices in Chrome](proofs/expedition-crew-lwHPAqZJ/jori.webp) include a local offer and a lead 81 metres west. Selecting One live coal opened the offer directly. Selecting the distant lead on a reload tracked Gwen. The first headless browser pass reached the Cinder clock at 217 seconds and the rescue at 395 seconds including inspection time. The integrated build passed field_dialogue_test.gd and field_bag_navigation_test.gd.

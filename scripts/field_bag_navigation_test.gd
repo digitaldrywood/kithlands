@@ -130,6 +130,7 @@ func _run() -> void:
 	_check_battle_supplies()
 	await _check_recovery_focus()
 	check(commands.is_empty(), "Focusing recovery must not consume supplies")
+	await _check_companion_keys()
 	bag.queue_free()
 	await process_frame
 	print("Bag navigation failures: ", failures)
@@ -519,3 +520,41 @@ func _check_recovery_focus() -> void:
 	check(bag.Journal.supply_key(bag, true).is_empty(), "Ignore preview characters without vitals")
 	bag.state.leader = -1
 	check(bag.Journal.supply_key(bag, true).is_empty(), "Ignore missing leaders")
+
+
+func _check_companion_keys() -> void:
+	bag.state.leader = 0
+	bag.state.party = [
+		{"name":"Alden", "hero_id":"alden", "hp":37, "max_hp":37, "mana":100, "max_mana":100},
+		{"name":"Rook", "hero_id":"rook", "hp":18, "max_hp":30, "mana":12, "max_mana":100},
+		{"name":"Mira", "hero_id":"mira", "hp":10, "max_hp":30, "mana":6, "max_mana":100},
+	]
+	for use in ["Bandage", "Drink"]:
+		var item := {
+			"id":use.to_lower(), "name":use, "icon":"gem", "use":use, "quantity":3, "value":2,
+			"slot":"", "description":"", "equipped":false, "share":[{"hero":"rook"}, {"hero":"mira"}]
+		}
+		bag.state.inventory = [item]
+		bag.refresh(bag.state)
+		bag.show_page("bag")
+		bag._filter(0, "bag/" + item.id)
+		await process_frame
+		bag.secondary.grab_focus()
+		await key(KEY_TAB)
+		check(bag.chapter.has_focus(), "Tab reaches the second patient")
+		bag.state.party[2].hp += 1
+		bag.refresh(bag.state)
+		check(bag.chapter.has_focus(), "Keep the focused patient on refresh")
+		bag.secondary.grab_focus()
+		item.share.pop_front()
+		bag.refresh(bag.state)
+		check(not bag.secondary.has_focus(), "Do not transfer focus when a recovered patient drops out")
+		item.share.push_front({"hero":"rook", "block":"Move closer"})
+		bag.refresh(bag.state)
+		bag.capacity.grab_focus()
+		await key(KEY_TAB, true)
+		check(bag.chapter.has_focus(), "Reverse Tab reaches a companion when the other is unavailable")
+		check(commands.is_empty(), "Focusing a patient must not spend an item")
+		await key(KEY_ENTER)
+		check(commands == ["consume:" + item.id + ":alden:mira"] and not bag.visible, "Confirm the second recipient and resume play")
+		commands.clear()

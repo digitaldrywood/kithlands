@@ -668,6 +668,8 @@ In the private level 20 trial, learn Journeyman First Aid, bring Ollie back to R
 
 ## Play a private level 20 copy
 
+On a small screen, select a bandage and press Tab to move between eligible companions. Check the highlighted name, then press Enter to [start treatment](docs/proofs/expedition-crossroads-McnKIqSF/keyboard.webp).
+
 When a companion gets hurt, open Bags with B. [Pass them a meal](docs/proofs/expedition-crew-lwHPAqZJ/meal.webp) outside combat or [use a bandage](docs/proofs/expedition-crew-lwHPAqZJ/aid.webp) even during a fight. Stay within four metres and keep a clear path. The helper needs First Aid. The patient gets the cooldown. Damage to either hero interrupts treatment. Bags highlights supplies for injured companions when you have no explicit selection.
 
 To refill a companion’s mana, stop between fights and open Bags with B. Select Spring water and [choose the companion by name](docs/proofs/expedition-drinks-F7eVpzVG/water.webp). You keep control of your hero. One bottle is spent when drinking starts. Moving, starting combat or switching heroes interrupts the drink.

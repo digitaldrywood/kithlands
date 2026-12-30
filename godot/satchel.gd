@@ -657,7 +657,7 @@ func _input(event: InputEvent) -> void:
 		else:
 			controls.append_array([bag_category, sort_mode, organize])
 			controls.append_array(list.get_children())
-			controls.append_array([action, compare, secondary, shelf, report_body, capacity, last_loot, auto_loot, loot_route, auto_pack, bag_help])
+			controls.append_array([action, compare, secondary, chapter, shelf, report_body, capacity, last_loot, auto_loot, loot_route, auto_pack, bag_help])
 		if page == "shop":
 			controls.append(mailbox)
 		if compact_bag or page in ["craft", "shop"]:
@@ -2578,10 +2578,11 @@ func _detail(e: Dictionary) -> void:
 		shelf.hide()
 	var paired := false
 	picker.refresh(e if page == "roster" and category == 0 else {}, state)
+	var previous_secondary := secondary_id
+	var previous_chapter := chapter_id
 	action_id = ""
 	secondary_id = ""
 	chapter_id = ""
-	chapter.hide()
 	secondary.disabled = false
 	var lines := PackedStringArray()
 	var hero_page: bool = page == "roster" or e.get("prologue", false) or e.get("expedition", false)
@@ -2672,6 +2673,12 @@ func _detail(e: Dictionary) -> void:
 		action.hide()
 	if secondary_id.is_empty():
 		secondary.hide()
+	elif secondary.has_focus() and previous_secondary != secondary_id and previous_secondary.begins_with("consume:"):
+		secondary.release_focus()
+	if chapter_id.is_empty():
+		chapter.hide()
+	elif chapter.has_focus() and previous_chapter != chapter_id:
+		chapter.release_focus()
 	_place_actions()
 	_set_text(
 		(
