@@ -687,6 +687,8 @@ func (f *fieldSession) questPage(m questMeeting) *councilCard {
 		}
 		if q.ID == backPayQuest {
 			f.backPayCard(q, c, token)
+		} else if f.woolOffer(q) {
+			f.woolCard(q, m, c, token)
 		} else if q.Keepsake != nil {
 			f.previewFits(q, m, c)
 			for _, choice := range details.Choices {
@@ -921,7 +923,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	var threads []questThread
 	for _, q := range f.openBook() {
 		if q.ID == id {
-			if q.ReturnNote != "" && c.Question == q.ReturnNote {
+			if f.woolOffer(q) || q.ReturnNote != "" && c.Question == q.ReturnNote {
 				c.Question = ""
 			}
 			if q.Evidence != nil {

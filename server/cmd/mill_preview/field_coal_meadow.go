@@ -18,6 +18,7 @@ const (
 )
 
 type coalMeadow struct {
+	Wool                                                       flockWool
 	Braid                                                      braidPattern
 	Jobs                                                       []coalJob
 	Tracker, Inspect, Bad, Again, Hunt, Danger, Retreat, Prize string
@@ -68,7 +69,7 @@ func (f *fieldSession) checkCoalMeadow() error {
 	if f.material(d.Prize).ID == "" || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == flockWolf && p.Level == 15 && f.inCoal(p.point) }) {
 		return fmt.Errorf("missing meadow hunt")
 	}
-	return nil
+	return d.Wool.check(f, d.Jobs[4].Quest)
 }
 
 func (f *fieldSession) flockStep(j *coalJob, n int, site string) riverStep {
@@ -132,6 +133,13 @@ func (f *fieldSession) flockBook(book []questDef) []questDef {
 		} else {
 			s := f.flockStep(j, n, "")
 			q.To, q.Objective = s.Site, s.Task
+		}
+		if f.woolOffer(q) && !f.done(q.ID) {
+			if f.progress(q) >= q.Goal {
+				q.Benefit = ""
+			} else {
+				q.Benefit += " " + d.Wool.Lead
+			}
 		}
 		book = append(book, q)
 	}

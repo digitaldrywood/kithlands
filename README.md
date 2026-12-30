@@ -212,6 +212,8 @@ If both fitters make it through the grate, listen to Pell’s report on the roof
 
 During A walking chord, listen for the tapping beneath the Glass striker. [Ring for the repair crew](docs/proofs/expedition-pump-AiGQbNSe/chord.webp) to take both scavengers together, or spend one water to separate them. At the Pay drum after the fight, you can [send one flask ahead](docs/proofs/expedition-flask-E5Z5wWXa/send.webp) with Pell’s runner. This takes it out of your bags. Choose [Flood the flue](docs/proofs/expedition-flask-E5Z5wWXa/striker.webp) at the Glass striker to use the delivery even if the party drank everything else. Return to the striker after the fight. Use the felt against Orr or cover the crew that missed out on the roof.
 
+On the Orchard road, Gwen offers 20 gold or a pair of [Foldwalker’s greaves](docs/proofs/expedition-home-zYRbomBM/guards.webp) after The dog that stayed. Select the wearer first, compare the two fittings, then choose the reward. You can equip it from the receipt.
+
 At level 16 after the safety latch, ask Myra about A cloth that remembers fire. Recover an old sling and weave two panels with two spare flax or hire help for 28 gold. Stay inside the [bright stitching](docs/proofs/expedition-weaving-hHbku05k/vent.webp) during a hit. The dark section shows how much cover has burned away. At Beryl’s bowl, keep the repair pattern or send the last panel to Pell’s oil grate.
 
 After the roof is finished, visit the Soot cage before fighting Orr. [Check the crew parcel](docs/proofs/expedition-shipment-9ZksoPha/cage.webp) to take the original shipment, trade some of it for three waters or leave it on the wagon. You can collect it once, here or at the Tip Yard.

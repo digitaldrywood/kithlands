@@ -114,6 +114,7 @@ func (f *fieldSession) checkQuestRewards() error {
 		expected[holdRescue] = true
 	}
 	if len(f.rules.Levels) >= 20 {
+		expected[woolQuest] = true
 		expected[flagQuest] = true
 		expected[breachQuest] = true
 		expected[shelterQuest] = true
@@ -253,6 +254,7 @@ type errandChoice struct {
 
 func (f *fieldSession) showGearReceipt(details *errandDetails, g fieldItem) {
 	details.GearID = g.ID
+	details.Quantity = 1
 	switch {
 	case g.OwnerID != "":
 		details.GearBag = "Worn by " + f.hero(g.OwnerID).Name

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Gwen’s wages · #354
+
+The dog that stayed now offers a fitting or 20 gold in the trial. TestWoolWages checked all 38 legal combinations, stale offers, full bags, all three wearers and the cash option. In the browser the original payment screen omitted the gear because quantity was missing. [Mira’s fitting and final receipt](proofs/expedition-home-zYRbomBM/guards.webp) now show the greaves and the XP. The two earned controls kept the greaves equipped for 1,354 simulated seconds on Mira and 1,404 on the solo hero.
+
 ## December 30 · Matched supply breaks · #354
 
 The [four scripted controls](proofs/expedition-home-zYRbomBM/provisions.csv) with delayed inputs used the same Mint party and pre-fight checks. Mira drank once on preset Lightship and never with handoffs. Both Orchard controls spent one drink and retained the water for the glass striker. All four completed without a down. This changes the pilot’s timing for rest, food and drinks. Players still decide when to use their supplies.

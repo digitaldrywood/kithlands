@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -93,7 +94,11 @@ func pilotFlock(p *pilgrimage, hunt bool, cuffs string) {
 		}
 		coalGuide(p, q, q.NPC, true)
 		c.visit(q.NPC)
-		c.claim(q.ID)
+		if hero := os.Getenv("KITHLANDS_WOOL"); hero != "" && q.ID == woolQuest && c.roles != nil && c.roles.matched != nil {
+			pilotWool(c, q, hero)
+		} else {
+			c.claim(q.ID)
+		}
 		p.checkpoint(q.Name)
 	}
 	if cuffs != "" {

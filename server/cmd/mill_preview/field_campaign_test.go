@@ -797,6 +797,12 @@ func (c *campaign) questReply(id, verb string) {
 				}
 				slot = ""
 			}
+			if len(card.Errand.Choices) > 0 && card.Errand.Choices[0].Cash > 0 && reply.ID == "complete:"+id {
+				if receipt.GearID != "" || len(c.f.Equipment) != items {
+					c.fail("cash also paid gear for " + id)
+				}
+				slot = ""
+			}
 			if slot != "" || receipt.GearID != "" {
 				if receipt.GearID == "" || len(c.f.Equipment) != items+1 {
 					c.fail("missing or duplicated gear for " + id)

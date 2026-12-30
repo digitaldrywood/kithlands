@@ -2258,7 +2258,13 @@ func (f *fieldSession) questChoiceAt(action, choice string, signal *workSignal) 
 		f.offerRefit(&q)
 		var keepsake fieldItem
 		recipient := q.Companion
-		if q.ID == backPayQuest && choice != "" {
+		if f.woolOffer(q) && choice != "" {
+			keepsake, recipient = f.takeWool(q, choice)
+			if keepsake.ID == "" {
+				return false
+			}
+			q.Gold = 0
+		} else if q.ID == backPayQuest && choice != "" {
 			keepsake = f.takeWageKit(q, choice)
 			if keepsake.ID == "" {
 				return false

@@ -43,6 +43,13 @@
  "danger":"A pale muzzle lifts in the dark. There’s still time to turn back.",
  "retreat":"Return to the pack for the screen",
  "prize":"hunters_stew",
+ "wool":{
+  "slot":"legs","quality":1,"value":10,
+  "kit":{"name":"Foldwalker’s greaves","icon":"armor","affixes":["Oak","Heron"]},
+  "lead":"Gwen pays in gold or warm leg guards made to fit one crew member.",
+  "offer":"Take %dg or line one pair of leg guards with Pip’s wool.",
+  "cash":"Take %dg","save":"Keep the wages for the road.","cost":" · replaces %dg","full":"Take the wages, or make room and bring a wearer who can use the guards."
+ },
  "braid":{
   "name":"Drover’s cuffs","slot":"wrists","affix":"Heron","quality":1,"price":36,"trade":"Leatherworking","rank":2,
   "hint":"The Keeper’s pack just south of Gwen holds tools to turn the torn braid into one pair of cuffs.",
