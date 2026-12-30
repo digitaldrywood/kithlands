@@ -1,0 +1,11 @@
+--- PASS: TestLightSightLegacy (27.19s)
+=== RUN   TestEarnedSightWedge/1-1
+    field_light_sights_test.go:69: First glass 0, 19.1s, HP [143 0 0] to [111 0 0], wedge=1
+=== RUN   TestEarnedSightWedge/1-0
+    field_light_sights_test.go:69: First glass 0, 19.1s, HP [143 0 0] to [111 0 0], wedge=0
+=== RUN   TestEarnedSightWedge/3-1
+    field_light_sights_test.go:69: First glass 1, 14.5s, HP [143 133 136] to [127 133 136], wedge=1
+=== RUN   TestEarnedSightWedge/3-0
+    field_light_sights_test.go:69: First glass 1, 25.1s, HP [143 133 136] to [139 107 136], wedge=0
+--- PASS: TestEarnedSightWedge (49.43s)
+--- PASS: TestSightWedge (1.90s)

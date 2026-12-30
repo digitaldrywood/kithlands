@@ -7,6 +7,8 @@ import (
 )
 
 const (
+	lightWedge   = "tidal:wedge"
+	wedgeSpent   = "tidal:wedge-spent"
 	lightPending = "tidal:sights"
 	lightGuards  = "tidal:sentries"
 	westMastiff  = "shoal_mastiff"
@@ -23,7 +25,26 @@ func lightGuardBit(id string) int {
 	return 0
 }
 
+type sightWedge struct {
+	Offer, Cost        string
+	Fit, Order, Caught [2]string
+}
+
+func (f *fieldSession) catchSightWedge(e *foeState, opener *storyStrike) bool {
+	side := lightGuardBit(e.ID)
+	if side == 0 || f.Marks[lightPending] != 3 || f.Marks[lightWedge] != side || f.Marks[lightGuards] != 3 || f.Marks[wedgeSpent] != 0 || f.Marks[flashStage] != 0 {
+		return false
+	}
+	f.questItem(wedgeSpent, 1)
+	e.Stun = opener.Windup + opener.Recovery
+	e.Status = "Stunned"
+	f.Progress.Message = f.secondToll.shoals.Lightship.Sights.wedge.Caught[side-1]
+	f.events = append(f.events, fieldEvent{Kind: "technique", Actor: e.ID, Target: e.ID, Label: f.Progress.Message, StoppedCast: opener.Name})
+	return true
+}
+
 type lightSights struct {
+	wedge  sightWedge
 	Shield struct {
 		Block                 int
 		Brace, Broken, Reload string
@@ -64,6 +85,10 @@ func (d *lightSights) check(f *fieldSession) error {
 		return fmt.Errorf("invalid glass shield")
 	}
 	if len(f.rules.Levels) >= 19 {
+		w := d.wedge
+		if slices.Contains(slices.Concat(w.Fit[:], w.Order[:], w.Caught[:], []string{w.Offer, w.Cost}), "") {
+			return fmt.Errorf("missing copper wedge directions")
+		}
 		if err := d.Flash.check(f); err != nil {
 			return err
 		}
@@ -143,8 +168,14 @@ func (f *fieldSession) sightStep() riverStep {
 				side = 1
 			}
 		}
+		if jam := f.Marks[lightWedge]; (jam == 1 || jam == 2) && f.Marks[wedgeSpent] == 0 {
+			side = jam - 1
+			task = d.wedge.Order[side]
+		}
 	} else if guards == pending {
 		task = d.Glare[side]
+	} else if pending == 3 && guards == 1 {
+		side = 1
 	}
 	return riverStep{Site: d.Pegs[2*side+1-lens], Task: task + " " + d.Lens[lens]}
 }

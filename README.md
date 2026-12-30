@@ -284,6 +284,8 @@ After the Lightship, go back to Customs Steps and [ask Tamsin about her father�
 
 During Eleven clicks, open the Box of warrants and choose [Tow barge](docs/proofs/expedition-pump-AiGQbNSe/tow.webp). Carry the papers to draw Medra east or the seal to draw Hask west. Match the bar to the brake teeth to face them separately. Recover the iron for a Kingfisher tread option. If both come aboard, interrupt the riveter and dodge the hook, or retreat and cut the tow to take the normal ferry.
 
+At Crane House in The captain’s wedge, [choose which guard to jam](docs/proofs/expedition-wedge-5wgYVrHr/yard.webp). Approach that side first when you align the lights. The wedge replaces the crane crew’s counter and gift. Flashing both lights together bypasses it.
+
 At level 18 in the Lightship trial, ask Aster about The White Seam after sealing the ferry licence. With Tailoring 2, inspect the torn hem, then make a fresh linen roll. [Hood the light or fly a pennant](docs/proofs/expedition-weaving-hHbku05k/seam.webp) to protect the back line or draw a charge. Watch for Telda’s reply before you wave a boat in.
 
 At Captain Haul’s wheel, dodge the marked wave. If Vesk calls a tow, [hold the brass ring](docs/proofs/expedition-helm-HAXpKC7Q/brace.webp) with any living party member or interrupt him. A clean dodge with the wheel held staggers Haul. An unguarded tow drains the named companion’s mana.

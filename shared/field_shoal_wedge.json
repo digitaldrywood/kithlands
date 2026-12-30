@@ -1,0 +1,7 @@
+{
+  "offer":"Aster • Haul’s stamp, under that stain. Want his wedge back in his works? Go to that guard first and it’ll jam the first lunge or volley. No good if you flash both together.",
+  "cost":"A jam takes the place of the crew’s counter and quay gift.",
+  "fit":["Jam west chain drum","Jam east rivet hopper"],
+  "order":["West first · jam the mastiff’s chain.","East first · jam the rivet sling."],
+  "caught":["Chain drum jammed!","Rivet hopper jammed!"]
+}

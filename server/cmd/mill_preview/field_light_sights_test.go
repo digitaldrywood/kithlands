@@ -38,6 +38,9 @@ func pilotSight(p *pilgrimage, dir string, first int) {
 		if pending == 2 || pending == 3 && c.f.Marks[lightGuards] == 3 && c.f.craneHands() == 2 && c.f.Marks[craneLine] == 0 {
 			active = 1
 		}
+		if n == 0 && c.f.Marks[lightWedge] != 0 {
+			active = c.f.Marks[lightWedge] - 1
+		}
 		mintGuide(p, q.ID, d.Pegs[2*active+1-lens], true)
 		good := d.Pegs[2*side+1-lens]
 		wrong := d.Pegs[2*side+lens]
@@ -60,7 +63,11 @@ func pilotSight(p *pilgrimage, dir string, first int) {
 		if n == 0 && os.Getenv("KITHLANDS_CRANE_COUNTER") == "1" {
 			pilotCraneGuard(c, side)
 		}
+		before, hp := c.f.Elapsed, c.f.Progress.HP
 		c.visit(good)
+		if n == 0 && os.Getenv("KITHLANDS_WEDGE_REPLAY") != "" {
+			c.t.Logf("First glass %d, %.1fs, HP %v to %v, wedge=%d", side, c.f.Elapsed-before, hp, c.f.Progress.HP, c.f.Marks[wedgeSpent])
+		}
 		save(fmt.Sprintf("sight%d", side))
 		if c.v.Council == nil || c.v.Council.Clue != d.Readings[side] {
 			c.fail("missing bearing")
@@ -119,11 +126,86 @@ func TestLightSightLegacy(t *testing.T) {
 			}
 			c.visit(q.NPC)
 			xp := c.f.Progress.XP
+			credit := c.f.roadCredit(q.ID)
 			c.claim(q.ID)
 			trialCheckpoint(p, dir)
-			if c.wipes != 0 || !c.f.done(q.ID) || c.f.Progress.XP-xp != q.XP || c.v.ShoalSights != nil || c.f.Marks[lightLens] != 2 {
+			if c.wipes != 0 || !c.f.done(q.ID) || c.f.Progress.XP-xp != q.XP-credit || c.v.ShoalSights != nil || c.f.Marks[lightLens] != 2 {
 				c.fail("lost old handoff")
 			}
 		})
+	}
+}
+
+func TestEarnedSightWedge(t *testing.T) {
+	root := os.Getenv("KITHLANDS_WEDGE_REPLAY")
+	if root == "" {
+		t.Skip("requires earned winch turns from TestEarnedManualRig")
+	}
+	dir := trialBandDir(t)
+	for first, size := range []string{"1", "3"} {
+		for _, fit := range []string{"1", "0"} {
+			t.Run(size+"-"+fit, func(t *testing.T) {
+				t.Setenv("KITHLANDS_WEDGE", fit)
+				p, _ := earnedDrillFrom(t, dir, filepath.Join(root, size+"-turn.json"), size)
+				p.continuous = true
+				if fit == "0" {
+					t.Setenv("KITHLANDS_RIG_PROOF", "")
+					t.Setenv("KITHLANDS_SIGHT_PROOF", "")
+				}
+				d := &p.f.secondToll.shoals
+				pilotDockRig(p.campaign, d.Jobs[12].Steps[2].Site)
+				for i := 0; i < d.Lightship.Tension; i++ {
+					for _, k := range []int{1 - first, first} {
+						pierChoice(p.campaign, d.Jobs[12].Steps[2].Site, fmt.Sprintf(":2:%d:%d", k, p.f.shoalToken()))
+					}
+				}
+				p.visit(d.Jobs[12].Quest.NPC)
+				p.claim(d.Jobs[12].Quest.ID)
+				pilotLightshipEnd(p, dir, first, func() {})
+				p.continuous = false
+				trialCheckpoint(p, dir)
+				if (p.f.Marks[wedgeSpent] == 1) != (fit == "1") || p.wipes != 0 || !p.f.done("shoal_light") {
+					p.fail("missing intervention")
+				}
+			})
+		}
+	}
+}
+
+func TestSightWedge(t *testing.T) {
+	f, err := testGame(t).newField(trialBandDir(t), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := &f.secondToll.shoals.Lightship.Sights
+	s := f.shoalStep(13, 2)
+	if len(s.Choices) != 3 || s.Line != d.wedge.Offer || len(f.secondToll.shoals.Jobs[13].Steps[2].Choices) != 1 {
+		t.Fatal("missing offer or mutated base")
+	}
+	for i, id := range []string{westMastiff, eastSlinger} {
+		guard := i + 1
+		e := &foeState{}
+		e.ID = id
+		a := &storyStrike{Reach: 4, Recovery: 1}
+		a.Name, a.Windup = "First strike", 2
+		f.Marks = map[string]int{lightWedge: guard}
+		f.Marks[lightPending], f.Marks[lightGuards] = 3, 3
+		if f.sightStep().Site != d.Pegs[2*i+1] {
+			t.Fatal("wrong approach", id)
+		}
+		f.Marks[lightGuards] = guard
+		if f.catchSightWedge(e, a) {
+			t.Fatal("jam after approaching from the other side", id)
+		}
+		f.Marks[lightGuards] = 3
+		f.Marks[flashStage] = 1
+		if f.catchSightWedge(e, a) {
+			t.Fatal("jam during paired flash")
+		}
+		delete(f.Marks, flashStage)
+		if !f.catchSightWedge(e, a) || e.Stun != 3 || f.catchSightWedge(e, a) || f.Marks[wedgeSpent] != 1 {
+			t.Fatal("jam not single use", id)
+		}
+		delete(f.Marks, wedgeSpent)
 	}
 }

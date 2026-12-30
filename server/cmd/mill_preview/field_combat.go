@@ -1975,6 +1975,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				return
 			}
 			e.Hits = 2
+			if (e.ID == westMastiff || e.ID == eastSlinger) && f.catchSightWedge(e, s) {
+				return
+			}
 			if wireStop(e.ID) > 1 && f.startWire(e) {
 				return
 			}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · One wedge for two guards · #354
+
+The [Crane House choice](proofs/expedition-wedge-5wgYVrHr/yard.webp) lets a crew trade the crane counter for a jam on one side. [Four earned runs](proofs/expedition-wedge-5wgYVrHr/glass.txt) reached the ending and reloaded. At the first glass the east-first trio lost 16 HP over 14.5 simulated seconds with the jam versus 30 HP over 25.1 seconds without it. The solo pilot handled the west guard equally well either way. TestSightWedge and all three TestLightSightLegacy stages passed, including claiming the remaining quest XP after combat credit.
+
 ## December 30 · Who answers the bell · #354
 
 The [roof choice](proofs/expedition-bell-IRmDFxhE/orr.webp) now pays off at Orr. In two earned browser saves I backed away with S and saw Dessa hold the hammer or [Yor crack the plates](proofs/expedition-bell-IRmDFxhE/brine.webp). [TestEarnedRoofBell](proofs/expedition-bell-IRmDFxhE/choices.txt) measured a 4.15 second stun for the cage versus 2.15 seconds and 140 damage for the dorm. TestRoofBell checked that blocking, being hit and interrupting did not trigger help. TestSlateEdges, TestOrrDrum, TestKilnChoir and the rescue checks passed. No extra XP or loot.

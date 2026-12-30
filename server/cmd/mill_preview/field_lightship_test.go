@@ -217,6 +217,13 @@ func pilotLightshipEnd(p *pilgrimage, dir string, side int, challenge func()) {
 				if c.f.Marks[belayFirst] != 2-side {
 					c.fail("wrong spare line")
 				}
+			case i == 13 && n == 2 && os.Getenv("KITHLANDS_WEDGE") == "1":
+				c.visit(s.Site)
+				saveRig(p, "wedge")
+				replyPier(c, s.Site, ":"+c.f.shoalAnswer(i, n, side+1, s))
+				if c.f.Marks[lightWedge] != side+1 {
+					c.fail("wrong drum fitted")
+				}
 			case i == 14 && n == 2:
 				c.visit(s.Site)
 				card := c.v.Council

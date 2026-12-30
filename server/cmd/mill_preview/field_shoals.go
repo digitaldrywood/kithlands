@@ -154,6 +154,15 @@ func (f *fieldSession) initShoals(dir string) error {
 	if err = json.Unmarshal(b, d); err != nil {
 		return err
 	}
+	if len(f.rules.Levels) >= 19 {
+		data, err := os.ReadFile(filepath.Join(dir, "field_shoal_wedge.json"))
+		if err != nil {
+			return err
+		}
+		if err = json.Unmarshal(data, &d.Lightship.Sights.wedge); err != nil {
+			return err
+		}
+	}
 	if len(f.rules.Levels) >= 18 {
 		if err := f.initDrydockFishing(dir); err != nil {
 			return err
@@ -708,6 +717,13 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 			}
 		}
 	case 13:
+		if n == 2 && d.Lightship.Sights.wedge.Offer != "" {
+			s.Line = d.Lightship.Sights.wedge.Offer
+			if f.craneHands() != 0 {
+				s.Line += " " + d.Lightship.Sights.wedge.Cost
+			}
+			s.Choices = append(slices.Clip(s.Choices), d.Lightship.Sights.wedge.Fit[:]...)
+		}
 		if n == 0 && (f.belayMark(belayFirst) == 1 || f.Marks[dockRigPlan] == dockRigRun) {
 			if guard := f.rigGuard(i, 1); guard != nil {
 				s.Line += " " + guard.Warning
@@ -1669,6 +1685,11 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		if d.WorkSignal.site == site && f.belayMark(belayFirst) == 1 {
 			f.detourHost = site
 		}
+	case i == 13 && n == 2 && k > 0:
+		if !f.near(f.place(site)) || f.inBattle() {
+			return
+		}
+		f.Marks[lightWedge] = k
 	case i == 15 && n == 2:
 		f.Marks[lightPending] = 3
 		f.Marks[lightGuards] = 3
