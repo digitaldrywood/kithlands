@@ -419,7 +419,7 @@ func orchardToReach(p *pilgrimage, dir string, side int, hold bandReserve, meado
 		pilotSliceDelivery(p, side+1)
 	}
 	reserveGear(p, hold)
-	pilotYard(p, dir, false, 4)
+	pilotYardRoute(p, dir, false, 4, false, nil, p.continuous)
 	hunt := party && p.directCoal == ""
 	pilotSounding(p, dir, hunt)
 	reserveGear(p, hold)

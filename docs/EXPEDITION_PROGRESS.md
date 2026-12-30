@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · A choice after the cradle · #354
+
+After sending both bottles, crews who qualify for Tuning House can [take the stub to Beryl](proofs/expedition-beryl-QxSTFFCj/fitting.webp) or return to Myra for the bunk. In [four earned trials](proofs/expedition-beryl-QxSTFFCj/choices.txt) the solo trip through the wire fight fell from 149.0 to 135.5 simulated seconds and added a crab fight. The trio took 100.1 instead of 133.5 seconds. Both branches retained the equipment choice and listening puzzle. TestOrchardBottles and TestEarnedFittingSlip passed. The continuous test pilot also stopped making a needless wagon trip between chapters. That change affects the test only.
+
 ## December 30 · First turn at the lanterns · #354
 
 The [same camera turn](proofs/expedition-webgl-PAuZmMga/lanterns.webp) on Lightship went from 138.8 to 30.8 ms for the slowest frame in headless Chrome at 1024 × 630 on this Mac. A separate instrumented replay linked ten programs on the first turn before and zero after. Preloading the pool and retaining the coastal terrain added 796 compressed bytes to the arrival data. [Matched movement tests](proofs/expedition-webgl-PAuZmMga/turns.csv) still show a 70.4 ms frame walking at the Mint and 60.7 ms turning in Orchard. These short scripted checks establish neither sustained performance nor first-time player hours. All 31 shader tests and 880 client tests passed and the client built.

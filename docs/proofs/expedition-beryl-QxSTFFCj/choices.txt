@@ -1,0 +1,7 @@
+=== RUN   TestEarnedFittingSlip/solo
+    field_coal_bottles_test.go:395: return through wire 149.0s 492.6m XP=10452 gold=1034 kills=1
+    field_coal_bottles_test.go:395: forward through wire 135.5s 339.4m XP=10463 gold=1034 kills=2
+=== RUN   TestEarnedFittingSlip/trio
+    field_coal_bottles_test.go:395: return through wire 133.5s 494.5m XP=10133 gold=925 kills=1
+    field_coal_bottles_test.go:395: forward through wire 100.1s 343.5m XP=10133 gold=925 kills=1
+--- PASS: TestEarnedFittingSlip (56.53s)

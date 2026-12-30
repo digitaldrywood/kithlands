@@ -1,5 +1,12 @@
 {
  "bottles":{
+  "slip":{
+   "offer":"Myra’s note • Beryl keeps my linings at Tuning House. Take her the tag stub if the cage is clear. Watch for the crab. Need a bunk? Bring it back to me.",
+   "forward":"Take the stub to Beryl · Past the cage",
+   "return":"Go back to Myra · Toolroom bunk",
+   "route":"Pass the oven, cross west, then turn south at Rail End. Give Beryl the stub at Tuning House.",
+   "ready":"Myra still cuts those little notches so I can feel the size in the dark. Here, try this."
+  },
   "water":["The trees got water. The kiln crew are working by touch.","The kiln has water. The pickers are drinking from the ditch."],
   "send":"One crate. Yor needs water flasks. Dessa needs oil for the cage lamps. Whoever gets it can work until the rain.",
   "tags":["Tie on the pear tag","Tie on the lamp tag"],

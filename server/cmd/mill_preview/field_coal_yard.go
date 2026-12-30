@@ -261,11 +261,15 @@ func (f *fieldSession) hoistBook(book []questDef) []questDef {
 			if d.Loom.Quest.Goal > 0 && q.ID == d.Loom.Quest.After && !f.done(loomJob) {
 				q.ReadyLine += " " + d.Loom.Lead
 			}
-			q.To, q.Objective = q.NPC, q.ReturnNote
 			if q.ID == "coal_lift" && f.bottlesSent() {
+				if f.Marks[bottleSlip] == 1 && len(f.secondToll.coal.Sounding.Jobs) > 0 {
+					q.NPC = f.secondToll.coal.Sounding.Jobs[0].Quest.NPC
+					q.ReturnNote, q.ReadyLine = d.Bottles.Slip.Route, d.Bottles.Slip.Ready
+				}
 				q.Coda = d.Bottles.Crews[f.Marks[bottleCrew]-1].Receipt
 				q.ReadyLine += " " + q.Coda
 			}
+			q.To, q.Objective = q.NPC, q.ReturnNote
 		} else {
 			s := f.hoistStep(j, n)
 			q.To, q.Objective = s.Site, s.Task
@@ -317,6 +321,13 @@ func (f *fieldSession) cageHealer(i, n int) (int, bool) {
 }
 
 func (f *fieldSession) hoistCard(site string, c *councilCard, add func(string, string)) *councilCard {
+	if f.openFittingSlip(site) {
+		d := &f.secondToll.coal.Yard
+		c.Quest, c.Question, c.Clue = d.Jobs[3].Quest.Name, f.place(site).Name, d.Bottles.Slip.Offer
+		add("forward", d.Bottles.Slip.Forward)
+		add("return", d.Bottles.Slip.Return)
+		return c
+	}
 	if f.drumStock(site) {
 		d := &f.secondToll.coal.Yard
 		add("leave", d.Drum.Press)
@@ -395,6 +406,18 @@ func (f *fieldSession) hoistCard(site string, c *councilCard, add func(string, s
 }
 
 func (f *fieldSession) hoistReply(site, verb string) {
+	if f.openFittingSlip(site) {
+		d := &f.secondToll.coal.Yard
+		switch verb {
+		case "forward":
+			f.questItem(bottleSlip, 1)
+			f.Progress.Message = d.Bottles.Slip.Route
+		case "return":
+			f.questItem(bottleSlip, 2)
+			f.Progress.Message = f.hoistReturn(d.Jobs[3].Quest)
+		}
+		return
+	}
 	if ticket, serve := strings.CutPrefix(verb, "serve:"); serve {
 		i, n := f.hoistJob(site)
 		if (f.drumStock(site) || i == 3 && n == 1) && f.near(f.place(site)) {
@@ -471,6 +494,9 @@ func (f *fieldSession) hoistReply(site, verb string) {
 	if i == 2 && d.Signal.site == site {
 		f.detourHost = site
 		f.shiftChewer(drumCalled)
+	}
+	if f.openFittingSlip(site) {
+		f.detourHost = site
 	}
 	f.Progress.Message = f.hoistReturn(j.Quest)
 	if i < len(d.Pay) {

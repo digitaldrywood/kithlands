@@ -42,6 +42,10 @@ func pilotYardLeg(p *pilgrimage, dir string, skilled bool, limit int, stopBefore
 }
 
 func pilotYardReturns(p *pilgrimage, dir string, skilled bool, limit int, stopBeforeKite bool, beforeReturn func(questDef)) {
+	pilotYardRoute(p, dir, skilled, limit, stopBeforeKite, beforeReturn, false)
+}
+
+func pilotYardRoute(p *pilgrimage, dir string, skilled bool, limit int, stopBeforeKite bool, beforeReturn func(questDef), stay bool) {
 	c := p.campaign
 	d := c.f.secondToll.coal.Yard
 	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
@@ -57,8 +61,10 @@ func pilotYardReturns(p *pilgrimage, dir string, skilled bool, limit int, stopBe
 		if c.v.Level < q.Level {
 			c.fail(fmt.Sprintf("underlevel %s with %d XP", q.ID, c.f.Progress.XP))
 		}
-		p.bunk("coal_bay")
-		c.acceptQuest(q.ID)
+		if c.f.Marks["accepted:"+q.ID] == 0 {
+			p.bunk("coal_bay")
+			c.acceptQuest(q.ID)
+		}
 		for n := range j.Steps {
 			if n < c.f.progress(q) {
 				continue
@@ -137,9 +143,13 @@ func pilotYardReturns(p *pilgrimage, dir string, skilled bool, limit int, stopBe
 		if i >= 2 && beforeReturn != nil {
 			beforeReturn(q)
 		}
+		if i == 3 && stay && os.Getenv("KITHLANDS_BERYL") == "1" {
+			replyPier(c, j.Steps[3].Site, ":forward")
+			q.NPC = c.f.secondToll.coal.Sounding.Jobs[0].Quest.NPC
+		}
 		leader := c.v.Party[0]
 		injuredSolo := len(c.v.Party) == 1 && leader.HP < leader.MaxHP
-		if i >= 2 && (injuredSolo || leader.HP*2 < leader.MaxHP) {
+		if i >= 2 && q.NPC == j.Quest.NPC && (injuredSolo || leader.HP*2 < leader.MaxHP) {
 			p.bunk("coal_dorm")
 		}
 		coalGuide(p, q, q.NPC, true)
@@ -168,7 +178,9 @@ func pilotYardReturns(p *pilgrimage, dir string, skilled bool, limit int, stopBe
 		c.t.Logf("Yard %s XP %d level %d", q.ID, c.f.Progress.XP, c.v.Level)
 		pilotLoom(p, q.ID)
 	}
-	pierChoice(c, coalHome, ":back")
+	if !stay {
+		pierChoice(c, coalHome, ":back")
+	}
 	c.t.Logf("Hoist skilled %t %.1fs XP %d to %d kills %d min HP %d%% downs %d", skilled, c.f.Elapsed-start, xp, c.f.Progress.XP, c.kills-kills, c.low, c.downs)
 }
 

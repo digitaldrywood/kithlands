@@ -9,6 +9,7 @@ import (
 const (
 	bottleCrew = "yard:bottles"
 	bottlePaid = "yard:packed"
+	bottleSlip = "yard:slip"
 )
 
 type fitterParcel struct {
@@ -18,6 +19,9 @@ type fitterParcel struct {
 }
 
 type bottleRun struct {
+	Slip struct {
+		Offer, Forward, Return, Route, Ready string
+	}
 	open bool
 	Cage struct {
 		Check, Leave, Refill, Handed, Water, Trade string
@@ -35,6 +39,9 @@ type bottleRun struct {
 }
 
 func (b *bottleRun) check(f *fieldSession) error {
+	if s := b.Slip; slices.Contains([]string{s.Offer, s.Forward, s.Return, s.Route, s.Ready}, "") {
+		return fmt.Errorf("incomplete fitting slip")
+	}
 	if len(b.Crews) != 2 || len(b.Water) != 2 || len(b.Tags) != 2 || slices.Contains(b.Water, "") || slices.Contains(b.Tags, "") || b.Tags[0] == b.Tags[1] || b.Crews[0].Item == b.Crews[1].Item || slices.Contains([]string{b.Send, b.Sign, b.Split, b.Packed}, "") || strings.Count(b.Offer, "%s") != 1 || strings.Count(b.Ticket, "%s") != 1 {
 		return fmt.Errorf("invalid bottle shipment")
 	}
@@ -73,6 +80,18 @@ func (f *fieldSession) bottleStep(s riverStep, n int) riverStep {
 
 func (f *fieldSession) bottlesSent() bool {
 	return f.Marks[bottleCrew] == 1 || f.Marks[bottleCrew] == 2
+}
+
+func (f *fieldSession) openFittingSlip(site string) bool {
+	d := &f.secondToll.coal
+	if len(d.Yard.Jobs) < 4 {
+		return false
+	}
+	j := &d.Yard.Jobs[3]
+	q := j.Quest
+	return site == j.Steps[3].Site && f.bottlesSent() && len(d.Sounding.Jobs) > 0 &&
+		f.activeLevel() >= d.Sounding.Jobs[0].Quest.Level && !f.done(q.ID) && f.progress(q) == q.Goal &&
+		f.Marks[bottleSlip] == 0 && f.near(f.place(site)) && !f.inBattle() && !f.departed()
 }
 
 func (f *fieldSession) bottleShipping(s riverStep) riverStep {
