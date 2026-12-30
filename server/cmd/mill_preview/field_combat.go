@@ -1630,6 +1630,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 		}
 		usedParcel := false
+		cuffWearer := -1
 		caught, exposed, damage := 0, 0, 0
 		var drained float64
 		dodged, blocked := e.Marked, uint8(0)
@@ -1657,6 +1658,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 						f.Cooldowns["wound:"+id] = f.rules.Resonance.RepeatSeconds
 					} else if wounding && parcel == 2 {
 						usedParcel = true
+					} else if wounding && f.braidGuards(e.ID, id) {
+						cuffWearer = j
+						f.questItem(braidCaught, 1)
 					} else if wounding {
 						f.Cooldowns["wound:"+id] = max(f.Cooldowns["deep:"+id], f.rules.Resonance.WoundSeconds)
 					}
@@ -1703,6 +1707,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				damage += loss
 				f.tideImpact(e, cast, j, loss)
 			}
+		}
+		if cuffWearer >= 0 {
+			f.Progress.Message = fmt.Sprintf(f.secondToll.coal.Meadow.Braid.Caught, f.hero(f.Lineup[cuffWearer]).Name)
 		}
 		if usedParcel {
 			f.triggerParcel(parcel)
@@ -1815,6 +1822,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		if opening && f.coolingLine(e.ID) && (caught != 0 || dodged == 0) {
 			f.dischargeTank(false)
+		}
+		if opening && e.ID == craneGuard && f.returnCraneHook(e, p.FollowUp) {
+			return
 		}
 		if opening && e.ID == yardKiteID && p.FollowUp != nil {
 			if j := f.kilnLimeTarget(e); j >= 0 {

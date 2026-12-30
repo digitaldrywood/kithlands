@@ -123,6 +123,9 @@ func (f *fieldSession) flockBook(book []questDef) []questDef {
 		}
 		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
+			if q.ID == "coal_foldcount" && !f.done(q.ID) {
+				q.ReadyLine += " " + d.Braid.Lead
+			}
 			if k := f.Marks[flockHunt]; q.ID == "coal_ragtooth" && k >= 1 && k <= 2 {
 				q.Coda = d.Endings[k-1]
 				q.ReadyLine += " " + q.Coda
@@ -133,6 +136,9 @@ func (f *fieldSession) flockBook(book []questDef) []questDef {
 		} else {
 			s := f.flockStep(j, n, "")
 			q.To, q.Objective = s.Site, s.Task
+			if q.ID == "coal_hoof" && n == 0 && f.Marks[braidMade] == 0 {
+				q.Description += " " + d.Braid.Lead
+			}
 		}
 		if f.woolOffer(q) && !f.done(q.ID) {
 			if f.progress(q) >= q.Goal {

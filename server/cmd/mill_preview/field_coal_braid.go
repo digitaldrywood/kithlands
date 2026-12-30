@@ -3,11 +3,17 @@ package main
 import (
 	"fmt"
 	"slices"
+	"strings"
 )
 
-const braidMade = "coal:braid"
+const (
+	braidMade   = "coal:braid"
+	braidSerial = "coal:cuff-serial"
+	braidCaught = "coal:cuff-catch"
+)
 
 type braidPattern struct {
+	Early, Lead, Caught                                           string
 	Name, Slot, Affix, Trade                                      string
 	Quality, Price, Rank                                          int
 	Hint, Story, Offer, Make, Order, Decline, Full, Novice, Ready string
@@ -15,7 +21,7 @@ type braidPattern struct {
 
 func (f *fieldSession) checkBraid() error {
 	b := f.secondToll.coal.Meadow.Braid
-	if b.Name == "" || b.Hint == "" || b.Story == "" || b.Make == "" || b.Order == "" || b.Decline == "" || b.Offer == "" || b.Ready == "" || b.Full == "" || b.Novice == "" {
+	if b.Early == "" || b.Lead == "" || strings.Count(b.Caught, "%s") != 1 || b.Name == "" || b.Hint == "" || b.Story == "" || b.Make == "" || b.Order == "" || b.Decline == "" || b.Offer == "" || b.Ready == "" || b.Full == "" || b.Novice == "" {
 		return fmt.Errorf("missing meadow cuff instructions")
 	}
 	if b.Rank < 1 || b.Quality != 1 || b.Price <= gearPrice(b.Quality, f.secondToll.coal.Meadow.Jobs[4].Quest.Level) || !f.knownTrade(b.Trade) {
@@ -28,7 +34,13 @@ func (f *fieldSession) checkBraid() error {
 }
 
 func (f *fieldSession) canBraid(site string) bool {
-	return site == f.secondToll.coal.Meadow.Jobs[4].Steps[0].Site && f.done("coal_stray") && f.done("coal_ragtooth") && f.Marks[braidMade] == 0
+	if site != f.secondToll.coal.Meadow.Jobs[4].Steps[0].Site || f.Marks[braidMade] != 0 {
+		return false
+	}
+	if f.done("coal_stray") {
+		return f.done("coal_ragtooth")
+	}
+	return f.done("coal_foldcount")
 }
 
 func (f *fieldSession) braidPiece(id string) fieldItem {
@@ -51,6 +63,9 @@ func (f *fieldSession) braidCard(c *councilCard, add func(string, string)) *coun
 	d := &f.secondToll.coal.Meadow
 	b := d.Braid
 	c.Quest, c.Clue = b.Name, b.Story
+	if !f.done("coal_ragtooth") {
+		c.Clue = b.Early
+	}
 	c.Question = fmt.Sprintf(b.Offer, b.Trade, b.Rank, b.Price, f.Gold)
 	skilled := f.tradeLevel(b.Trade) >= b.Rank
 	eligible := false
@@ -107,8 +122,25 @@ func (f *fieldSession) finishBraid(verb string) {
 		f.Serial++
 		f.storeGear(g)
 		f.questItem(braidMade, 1)
+		if !f.done("coal_ragtooth") {
+			f.questItem(braidSerial, f.Serial)
+		}
 		f.craftEvent(b.Trade).GearID = g.ID
 		f.Progress.Message = fmt.Sprintf(b.Ready, g.Name, f.hero(id).Name)
 		return
 	}
+}
+
+func (f *fieldSession) braidGuards(foe, id string) bool {
+	if foe != flockWolf {
+		return false
+	}
+	serial := f.Marks[braidSerial]
+	if serial <= 0 || f.Marks[braidCaught] != 0 {
+		return false
+	}
+	cuffs := fmt.Sprintf("gear-%d", serial)
+	return slices.ContainsFunc(f.Equipment, func(g fieldItem) bool {
+		return g.ID == cuffs && g.Equipped && g.OwnerID == id && g.Slot == f.secondToll.coal.Meadow.Braid.Slot
+	})
 }

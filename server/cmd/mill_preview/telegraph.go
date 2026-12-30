@@ -256,7 +256,7 @@ func (party *impactParty) blast(f *fieldSession, e *foeState, shield float64) (d
 				blocked |= 1 << j
 			} else if effects.deepSlots&(1<<j) != 0 {
 				party[j].deepUntil = elapsed + f.rules.Resonance.RepeatSeconds
-			} else if effects.wounds {
+			} else if effects.wounds && !f.braidGuards(e.ID, f.Lineup[j]) {
 				party[j].woundUntil = elapsed + f.rules.Resonance.WoundSeconds
 			}
 			damage[j] = party[j].add(f, j, e, effects.power, guarded)

@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -97,7 +98,7 @@ func TestCraneRescue(t *testing.T) {
 		}
 	}
 	dir := trialBandDir(t)
-	for _, mode := range []string{"retreat", "wipe", "promised", "old", "staggered", "paired", "parcel"} {
+	for _, mode := range []string{"retreat", "wipe", "promised", "old", "staggered", "paired", "parcel", "hook"} {
 		t.Run(mode, func(t *testing.T) {
 			f := marchingTrio(t)
 			f.openSchool()
@@ -121,6 +122,51 @@ func TestCraneRescue(t *testing.T) {
 			f.setCount(d.Canvas.Item, 1)
 			if f.foe(craneGuard) != nil || f.foe(craneArcher) != nil {
 				t.Fatal("sentries appeared before committing")
+			}
+			if mode == "hook" {
+				if !strings.Contains(f.shoalStep(11, 2).Line, d.Crane.Hook) {
+					t.Fatal("missing crew warning")
+				}
+				f.shoalReply(site.ID, "2:0:0")
+				idx, e := f.liveFoe(craneGuard)
+				if e == nil {
+					t.Fatal("no hookman")
+				}
+				patrol := f.currentPatrol(idx)
+				r := patrol.FollowUp
+				e.Threat = [3]float64{}
+				e.Threat[tank] = 5
+				if f.returnCraneHook(e, r) {
+					t.Fatal("lone attacker drew a counter")
+				}
+				f.Members[tank] = site.point
+				f.Members[healer] = point{X: site.X + 2, Z: site.Z}
+				e.Threat[healer] = 1
+				f.Marks[craneOutcome] = 3
+				if f.returnCraneHook(e, r) {
+					t.Fatal("extra counter in double rescue")
+				}
+				f.Marks[craneOutcome] = 1
+				if !f.returnCraneHook(e, r) || e.AOEX != f.Members[healer].X || e.Remaining != r.Windup || f.stopCast(e) != r.Name || e.Remaining > 0 {
+					t.Fatal("rear hook could not be read or interrupted")
+				}
+				for _, shield := range []float64{5, 0} {
+					f.Shield = shield
+					f.markCast(e, patrol.Opener.Name, patrol.Opener.Windup, patrol.Opener.Radius, point{X: site.X - 6, Z: site.Z})
+					e.Remaining = .05
+					f.advanceFoe(idx, .1)
+					if e.Cast != r.Name || e.AOEX != f.Members[healer].X || e.Remaining != r.Windup {
+						t.Fatal("missed sweep did not turn on rear", e.Cast, e.Status)
+					}
+					f.Members[tank] = point{X: site.X - 2, Z: site.Z}
+					e.Remaining = .05
+					f.advanceFoe(idx, .1)
+					if f.Cooldowns["wound:"+f.Lineup[tank]] > 0 || (f.Cooldowns["wound:"+f.Lineup[healer]] > 0) != (shield == 0) {
+						t.Fatal("sidestep, guard or wound failed", shield, f.Cooldowns)
+					}
+					f.Members[tank] = site.point
+				}
+				return
 			}
 			if mode == "promised" {
 				f.memories = append(f.memories, questDef{ID: "pending_ration", Item: d.Canvas.Item, Goal: 1})

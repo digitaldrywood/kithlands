@@ -23,9 +23,9 @@ type craneRescue struct {
 		Missed              [4]string
 		Landing             string
 	}
-	Lead, Task, Offer, Need, Hold, Split, Full, Claim string
-	Choices, Results                                  [4]string
-	Gifts                                             [2]string
+	Lead, Task, Offer, Hook, Need, Hold, Split, Full, Claim string
+	Choices, Results                                        [4]string
+	Gifts                                                   [2]string
 }
 
 func craneBit(id string) int {
@@ -44,7 +44,7 @@ func (f *fieldSession) craneHouse() fieldSite {
 
 func (f *fieldSession) checkCrane() error {
 	d := &f.secondToll.shoals.Crane
-	if slices.Contains([]string{d.Lead, d.Task, d.Offer, d.Need, d.Hold, d.Split, d.Full, d.Claim}, "") || slices.Contains(d.Choices[:], "") || slices.Contains(d.Results[:], "") ||
+	if slices.Contains([]string{d.Lead, d.Task, d.Offer, d.Hook, d.Need, d.Hold, d.Split, d.Full, d.Claim}, "") || slices.Contains(d.Choices[:], "") || slices.Contains(d.Results[:], "") ||
 		f.material(d.Gifts[0]).Use != "Eat" || f.material(d.Gifts[1]).Use != "Drink" {
 		return fmt.Errorf("missing crane rescue choices")
 	}
@@ -71,6 +71,9 @@ func (f *fieldSession) checkCrane() error {
 func (f *fieldSession) craneStep(s riverStep) riverStep {
 	d := &f.secondToll.shoals.Crane
 	s.Task, s.Line = d.Task, d.Offer
+	if f.Progress.Size > 1 {
+		s.Line += " " + d.Hook
+	}
 	s.Choices = d.Choices[:]
 	if f.Marks[mintParcel] == craneParcel {
 		s.Choices = append([]string(nil), s.Choices...)
@@ -80,6 +83,27 @@ func (f *fieldSession) craneStep(s riverStep) riverStep {
 		s.Choices = s.Choices[:3]
 	}
 	return s
+}
+
+func (f *fieldSession) returnCraneHook(e *foeState, tine *patrolStrike) bool {
+	if f.Marks[craneOutcome] != 1 || f.Marks[craneAttack] != 1 || tine == nil {
+		return false
+	}
+	count, far, target := 0, -1., point{}
+	for i := range f.Progress.Size {
+		if e.Threat[i] <= 0 || !f.threatCandidate(e, i) {
+			continue
+		}
+		count++
+		if gap := e.dist(f.Members[i]); gap > far {
+			target, far = f.Members[i], gap
+		}
+	}
+	if count < 2 {
+		return false
+	}
+	f.markCast(e, tine.Name, tine.Windup, tine.Radius, target)
+	return true
 }
 
 func (f *fieldSession) startCrane(k int) {

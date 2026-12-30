@@ -51,6 +51,9 @@ func pilotFlock(p *pilgrimage, hunt bool, cuffs string) {
 					}
 				}
 			} else if i == 4 && n == 1 && hunt {
+				if c.f.Marks[braidSerial] != 0 {
+					p.saveMintGuide("teeth")
+				}
 				e := c.f.foe(flockWolf)
 				if e == nil {
 					c.fail("no Ragtooth")
@@ -100,6 +103,15 @@ func pilotFlock(p *pilgrimage, hunt bool, cuffs string) {
 			c.claim(q.ID)
 		}
 		p.checkpoint(q.Name)
+		if hero := os.Getenv("KITHLANDS_BRAID_EARLY"); i == 0 && hero != "" && c.roles != nil && c.roles.matched != nil {
+			p.saveMintGuide("cords")
+			pilotBraid(p, hero)
+			if !c.f.braidGuards(flockWolf, hero) {
+				c.fail("cuffs not fitted")
+			}
+			c.t.Logf("Cuffs worn at %.1fs by %s", c.f.Elapsed, hero)
+			p.saveMintGuide("cuffs")
+		}
 	}
 	if cuffs != "" {
 		pilotBraid(p, cuffs)

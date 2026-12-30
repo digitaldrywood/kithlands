@@ -183,6 +183,9 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 		}
 		if i == 0 {
 			mintGuide(p, q.ID, shoalFerry, false)
+			if wearer := os.Getenv("KITHLANDS_PACKET_COAT"); wearer != "" {
+				pilotPacketCoat(c, wearer)
+			}
 			pierChoice(c, shoalFerry, ":cross")
 		}
 		for n := range j.Steps {

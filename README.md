@@ -196,7 +196,11 @@ After the Lightship at level 20 in the trial, take on Commander Weylock. Rig the
 
 Once the Mint pays you, [compare both roads](docs/proofs/expedition-notice-d3WZ3igD/notice.webp) at either end of the cage. See what you can afford, which supplies you’ve already promised and what each crossing asks of your party. You can back out without moving or buying anything.
 
-The Tidemarks ferries are free. You have enough sailcloth for [one commission](docs/proofs/expedition-fittings-sA4h875c/fittings.webp). Spend 125 gold on a harness at the Cod’s End crossing or keep the cloth for a 155 gold mantle at the Lightship. Check who will wear it and what they’ll gain before you pay.
+The Tidemarks ferries are free. You have enough sailcloth for [one commission](docs/proofs/expedition-fittings-sA4h875c/fittings.webp). Before boarding, [preview a companion’s stormcoat](docs/proofs/expedition-road-party-5PppHBIf/party.webp) for 90 gold at Tamsin’s ferry. If you save the bolt, spend 125 gold on a harness at the Cod’s End crossing or keep the cloth for a 155 gold mantle at the Lightship. Check who will wear it and what they’ll gain before you pay.
+
+At the crane, if you lift Delva alone, dodge Garr’s first swing. Hold the others back or interrupt him up close before he hooks the farthest attacker.
+
+In the Orchard, talk to Gwen after her third job. At the Keeper’s pack south of her, braid the cords with Leatherworking 2 or pay 36 gold. Put the cuffs on the person taking Ragtooth’s bites. They stop the first wound but the bite still hurts.
 
 Traveling solo? Wear the harness or mantle you earned and ask the ferryman to [line it with the last sailcloth](docs/proofs/expedition-lining-Li4r9JRG/offer.webp). A lined harness blocks the loft collector’s volley within four metres. A lined mantle takes the edge off heavy hits. Both use the same bolt, so check the preview before you decide.
 

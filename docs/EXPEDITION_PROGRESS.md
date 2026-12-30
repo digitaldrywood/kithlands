@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 30 · Outfit the party before the first hunt · #354
+
+[Browser views of the ferry, Gwen and the crane](proofs/expedition-road-party-5PppHBIf/party.webp). The earned Mint trio with delayed reactions finished Lightship in 1,298 simulated seconds on preset orders and 1,353.5 on customized Auto. Mira kept the coat on for 1,272.7 and 1,328.2 seconds respectively. The preset Orchard party finished in 1,663.2 seconds with Rook wearing the cuffs for 1,501.4. No deaths on these three trips. These are changes to existing journeys. They add no new level band or measured human hours. The ordinary cap stays at 15. First-time navigation and fight difficulty remain open.
+
+TestCoalBraid, TestCoalBraidFullParty, TestEarlyBraid, TestEarnedBraidBite, TestMeadowProgression, TestCraneRescue, TestEarnedPacketCoat and TestPacketCloth passed together. The hook tests cover dodging, interrupting and drawing a second attacker. The bite tests compare the same party with and without the cuffs. The browser saved arrival and reload, native headless creation and reload, TestPlayTrial20Mac, make validate-data and make balance-sim passed.
+
 ## December 30 · The return past the grate · #354
 
 A stoker’s coals can leave the [grate open on the way back](proofs/expedition-grate-5rNudSEs/coals.webp). A clean run removes the repeated louse fight. The [earned checks](proofs/expedition-grate-5rNudSEs/heat.txt) covered getting scorched, avoiding the grate by going east, missing the warning, the cold grate and solo play. TestPressureSwap initially rejected a trio fixture with expanded talents. It passed with the original legacy pair, and TestEarnedGrateReturn passed with expanded talents. [Two continuous journeys from the Mint](proofs/expedition-grate-5rNudSEs/roads.csv) with edited companion orders finished at level 20 and reloaded. Lightship with both rescues took 21.6 simulated minutes and Orchard with cleats and Beryl took 27.1. Neither group needed consumables. No first-time player hours were recorded.
