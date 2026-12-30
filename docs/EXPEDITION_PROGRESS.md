@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Through the soles of my boots · #354
+
+The [grain chute decision and overlapping attacks](proofs/expedition-grain-convoy-EVyQ4YRR/convoy.webp) were checked in Chrome. TestGrainBank, TestEarnedGrainBank, TestEarnedSoloGrain, TestBasinFrontier and TestBasinFlow passed. The earned solo hero fought the captain for 14.3 seconds and stayed above 62% health. The earned trio kept both sacks, faced three enemies and found two rations on the captain. The earlier fresh journeys predate this encounter.
+
 ## December 30 · Salvage a share of the press · #355
 
 TestEarnedPressSalvage took 53.5 simulated seconds to learn smithing and forge Weirguard Mantle guards, and 85.9 for the party to weave Mira’s Moondrop River cape. Both equipped and reloaded. TestWoodWorkshopNames, TestWoodOrders and TestFieldStationNames passed. The [headless Chrome review](proofs/expedition-press-salvage-BqlKbm6k/workshops.webp) shows both sets of materials, the matching blue thread at the bench and the two local recipe lists. This route uses private progression rules.

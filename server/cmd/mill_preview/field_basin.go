@@ -32,6 +32,7 @@ type whiteBasin struct {
 		Wood, Shelf, Berths                             [2]string
 	}
 	Nets     basinNets
+	Grain    basinGrain
 	Oar      oarOrder
 	Landings []string
 	Rounds   basinRoundsRule
@@ -147,6 +148,9 @@ func (f *fieldSession) checkBasin() error {
 	d := &f.secondToll.basin
 	if len(d.Jobs) == 0 {
 		return nil
+	}
+	if err := f.checkGrain(); err != nil {
+		return err
 	}
 	if err := f.checkBasinNets(); err != nil {
 		return err
@@ -311,6 +315,13 @@ func (f *fieldSession) basinPass(site, verb string) string {
 
 func (f *fieldSession) basinStep(i, n int) riverStep {
 	j := f.secondToll.basin.Jobs[i]
+	if i == basinGrist && n == 1 && f.Marks[grainWatch] != 0 {
+		a := &f.secondToll.basin.Grain
+		if f.Marks[grainWatch] == grainLast {
+			return a.Gate
+		}
+		return a.Bank
+	}
 	if i == 2 && n == 1 && f.Marks[netWatch] != 0 {
 		s := j.Steps[1]
 		if f.Marks[basinPin] == 2 {
@@ -376,6 +387,9 @@ func (f *fieldSession) basinBook(book []questDef) []questDef {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 			if i == 2 {
 				q.Coda = strings.TrimSpace(f.secondToll.basin.Ending[f.shoalIndex(basinPin)] + " " + f.basinShoreLead(basinGrist))
+				q.ReadyLine += " " + q.Coda
+			} else if i == basinGrist && f.Marks[grainFull] > 0 {
+				q.Coda = f.secondToll.basin.Grain.Kept
 				q.ReadyLine += " " + q.Coda
 			} else if i == basinTide {
 				q.Coda = f.secondToll.basin.Mill.Coda[f.shoalIndex(basinDrive)]

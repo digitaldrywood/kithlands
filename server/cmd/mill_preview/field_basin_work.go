@@ -16,6 +16,9 @@ func (f *fieldSession) basinCurrent(site string) (int, int, riverStep) {
 		if n >= q.Goal {
 			continue
 		}
+		if i == basinGrist && n == 1 && f.Marks[grainWatch]&grainCrew != 0 && site == j.Steps[0].Site {
+			return i, n, f.secondToll.basin.Grain.Bank
+		}
 		if i == basinRounds && (n == 1 || n == 2) {
 			if step, ok := f.roundsWorker(site, n); ok {
 				return i, n, step
@@ -112,7 +115,13 @@ func (f *fieldSession) basinCard(site fieldSite, c *councilCard, add func(string
 	case i == basinRelief && n == 0:
 		c.Clue = d.Boat.Helpers[f.shoalIndex(basinRescued)] + " " + d.Boat.Launch
 	case i == basinGrist && n == 0:
-		c.Clue = d.Mill.Flour[f.basinGrind()]
+		c.Clue = d.Mill.Flour[f.basinGrind()] + " " + d.Grain.Warn
+	case i == basinGrist && n == 1 && f.Marks[grainWatch] != 0:
+		if site.ID == d.Jobs[i].Steps[0].Site {
+			add("lighten", d.Grain.Lighten)
+		}
+		add("leave", d.Leave)
+		return c
 	case i == basinTide && n == 2:
 		c.Clue = d.Mill.Report[f.shoalIndex(basinDrive)]
 		add("switch", d.Mill.Retrial)
@@ -202,6 +211,13 @@ func (f *fieldSession) basinReply(site, verb string) {
 	}
 	d := &f.secondToll.basin
 	q := d.Jobs[i].Quest
+	if i == basinGrist && n == 1 && f.Marks[grainWatch] != 0 {
+		if verb == "lighten" && site == d.Jobs[i].Steps[0].Site && f.Marks[grainWatch]&grainCrew != 0 && !f.inBattle() {
+			f.haulGrain(false)
+			f.Progress.Message = d.Grain.Lost
+		}
+		return
+	}
 	rush := i == 2 && n == 0 && verb == "rush"
 	if rush {
 		verb = "2:0:1"
@@ -299,6 +315,7 @@ func (f *fieldSession) basinReply(site, verb string) {
 			}
 		case i == basinGrist && n == 0:
 			f.Marks[basinMeal] = 1 + f.basinGrind()
+			f.haulGrain(k == 1)
 		case i == basinTide && n == 0:
 			f.Marks[basinTrial] = 1 + k
 		case i == basinTide && n == 1:

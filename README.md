@@ -126,6 +126,8 @@ After finishing the Lightship or Orchard road, follow the lead to White Reed Bas
 
 After moving the houses in the level 20 Walking Wood trial, ask Wenna about A pair of boots too many. Fight the wolf or use Logging to free the wagon. Take Len’s lamp to Bell road for the ward necklace or Press road for haste. [Nell and Len keep the shelter open](docs/proofs/expedition-lampkeepers-CTkbmm23/lampkeepers.webp) on the road you choose. Speak to Nell there to rest.
 
+At the [grain chute](docs/proofs/expedition-grain-convoy-EVyQ4YRR/convoy.webp), you can leave a decoy and fight the captain alone. Keep both sacks and two raiders ambush you first. Spread out before the flail lands, interrupt the archer if you can, and loot the captain for two extra rations. Retreat to the chute to change your mind.
+
 ## Recover the missing baskets in White Reed Basin
 
 After lighting the channel at level 20 in the trial, ask Lute about [The short oar](docs/proofs/expedition-short-oar-eDjy7Hvi/short-oar.webp). Compare the wedge under the lit landing with the cut on the far bank. At the lower bridge, draw Perek’s swing onto the chain and step away, or interrupt Grab line. Balance the remaining cargo at the upper bridge. Saving all three baskets lets you reopen both barge stops or fit an epic second ring. With two baskets you can keep the lit stop or take a rare ring.

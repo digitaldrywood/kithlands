@@ -189,7 +189,7 @@ func (f *fieldSession) saltCeasefire(id string) bool {
 	if id == oarHauler {
 		return f.Marks[oarWatch] == 0
 	}
-	return f.netDormant(id) || f.combDormant(id) || id == basinWeirjaw && f.Marks[basinTrap] != 1 || id == basinDog && !f.basinGuarded() || id == saltRunner && f.Marks[saltSettlement] != 0 || id == f.secondToll.works.thrush.Wing && f.Marks[thrushQuiet] > 0
+	return f.grainDormant(id) || f.netDormant(id) || f.combDormant(id) || id == basinWeirjaw && f.Marks[basinTrap] != 1 || id == basinDog && !f.basinGuarded() || id == saltRunner && f.Marks[saltSettlement] != 0 || id == f.secondToll.works.thrush.Wing && f.Marks[thrushQuiet] > 0
 }
 
 func (f *fieldSession) prepareSaltCeasefire() {

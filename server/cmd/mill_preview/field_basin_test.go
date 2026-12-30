@@ -181,9 +181,27 @@ func pilotBasinLeg(p *pilgrimage, dir, label string, side, fight int, earned boo
 				pilotBoat(p, dir, label, i, n, side, s, press)
 			case i == basinGrist && n == 0:
 				save("weigh", s.Site)
+				if m := c.v.Party[c.f.Leader]; len(c.v.Party) == 1 && m.HP*10 < m.MaxHP*9 {
+					c.visit("basin_hut")
+					if !c.f.near(c.f.place("basin_hut")) || c.v.Party[c.f.Leader].HP <= m.HP {
+						c.fail("failed to prepare at the Dressing hut")
+					}
+				}
+				c.visit(s.Site)
+				if dest := os.Getenv("KITHLANDS_DRILL_SAVES"); dest != "" {
+					if err := c.f.writeSave(filepath.Join(dest, label+"-grain.json"), os.Link); err != nil {
+						c.t.Fatal(err)
+					}
+				}
 				press(0)
 				trialCheckpoint(p, dir)
 			case i == basinGrist && n == 1:
+				c.visit(s.Site)
+				if c.f.Marks[grainWatch] != 0 {
+					c.fail("uncleared gate")
+				}
+				s = c.f.basinStep(i, n)
+				mintGuide(p, q.ID, s.Site, true)
 				press(1 - s.Correct)
 				if c.f.progress(q) != n {
 					c.fail("wrong grind")
@@ -350,6 +368,9 @@ func pilotBasinLeg(p *pilgrimage, dir, label string, side, fight int, earned boo
 	want := 0
 	if first == 0 {
 		want = fight + side + 1
+	}
+	if stop > basinGrist {
+		want++
 	}
 	if earned && stop > basinBounty {
 		want++

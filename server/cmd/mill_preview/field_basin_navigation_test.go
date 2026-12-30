@@ -26,6 +26,7 @@ func TestEarnedBasinNavigation(t *testing.T) {
 			c, f := p.campaign, p.f
 			p.continuous = true
 			c.collectNearby = true
+			c.pressure = &partyPressure{}
 			side := 1
 			if name == "solo-level24" {
 				side = 0
