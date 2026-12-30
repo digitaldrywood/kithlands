@@ -319,11 +319,15 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 		return true
 	}
 	if dest := f.wild.Routes[s.ID]; dest != "" {
+		mintLanding := dest == "salt_back" && len(f.rules.Levels) >= 20 && f.done(backPayQuest)
 		arrival := f.place(dest).point
 		if dest == "sun_home" {
 			arrival = f.wild.Delta.Sunwash.Landing
 		} else if dest == "salt_back" {
 			arrival = f.wild.Reach.Landing
+			if mintLanding && !f.HideObjective && (f.Pinned == "coal_wind" || f.Pinned == shoalPass) {
+				arrival = arrival.toward(f.place("salt_clerk").point, .5)
+			}
 		}
 		for _, r := range f.wild.Regions {
 			if r.Steps[0].Site == dest {
@@ -333,7 +337,7 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 		}
 		f.warpInFormation(arrival)
 		f.Progress.Message = s.Name
-		if dest == "salt_back" && len(f.rules.Levels) >= 20 && f.done(backPayQuest) {
+		if mintLanding {
 			f.landAt(f.almanac.Places["reach"].Name)
 		}
 		if dest == "salt_out" {

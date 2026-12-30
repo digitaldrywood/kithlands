@@ -315,7 +315,31 @@ func TestEarnedMintNotices(t *testing.T) {
 					} else {
 						checkSign(route.job, "salt_clerk")
 					}
-				} else if !c.v.HideObjective || c.v.Message != c.f.almanac.Places["reach"].Name {
+					p.saveMintGuide(route.page + "-customs")
+					trialCheckpoint(p, dir)
+					skiff := c.f.place("salt_back")
+					if c.f.near(skiff) || len(c.v.Nearby) == 0 || c.v.Nearby[0].ID != "salt_clerk" {
+						t.Fatal("unsafe landing", c.f.anchor(), c.v.Nearby)
+					}
+					if route.page == "ash" {
+						for n := 0; n < 8 && (len(c.v.Nearby) == 0 || c.v.Nearby[0].ID != skiff.ID); n++ {
+							c.input(fieldCommand{DX: -1})
+						}
+						if len(c.v.Nearby) == 0 || c.v.Nearby[0].ID != skiff.ID {
+							t.Fatal("walking back did not restore the return prompt")
+						}
+						c.turn("use:" + c.v.Nearby[0].ID)
+					} else {
+						c.turn("use:" + c.v.Nearby[0].ID)
+						if c.v.Council == nil || !c.f.near(c.f.place("salt_clerk")) {
+							t.Fatal("repeat interaction failed to open customs")
+						}
+						c.visit(skiff.ID)
+					}
+					if !c.f.near(c.f.place("salt_out")) || visit() != "salt_out" || c.f.near(skiff) {
+						t.Fatal("failed to retrace a tracked crossing")
+					}
+				} else if c.f.anchor() != c.f.wild.Reach.Landing || !c.v.HideObjective || c.v.Message != c.f.almanac.Places["reach"].Name {
 					t.Fatal("displayed a hidden route", c.v.Message)
 				}
 				if route.page == "ash" {

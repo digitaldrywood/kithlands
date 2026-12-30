@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Stay at customs on a second press · #354
+
+On both tracked roads, press F at the cage, choose Saffron Quay, take the launch, then press F at Saltglass. [Tamsin now answers](proofs/expedition-customs-jEPMJJB2/tamsin.webp). Checked both conversations in the browser and exercised keyboard reboarding, clicking the return launch and hidden tracking in TestEarnedMintNotices. The normal untracked landing stays in place.
+
 ## December 30 · After the launch · #354, #346
 
 At the Mint cage, tested pinning and dismissing each choice. The [arrival view at Saltglass](proofs/expedition-stile-5GyU6kqR/arrival.webp) showed the ash wagon and direction on the Orchard pin and Tamsin on the other route. The return boat remains close enough for another F press on Orchard. A five-second browser movement sample at the Mint on the combined build drew 159 frames, with 39.9 ms at the 95th percentile and 51.5 ms worst. The 16 changes in movement reached an outgoing command in 31–94 ms. This measures the loaded headless browser during parallel tests. Native frame times remain unmeasured here.
