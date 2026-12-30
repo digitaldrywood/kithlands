@@ -16,9 +16,9 @@ const (
 
 type winterCargo struct {
 	Provisions struct {
-		Stops                 map[string]string
-		Meals                 int
-		Food, Drink, Eat, Sip string
+		Stops                           map[string]string
+		Meals                           int
+		Food, Drink, Eat, Sip, Practice string
 	}
 	rig               winterRig
 	Glint             rescueCloak
@@ -93,7 +93,7 @@ func (f *fieldSession) checkCargo() error {
 	}
 	cargo := &f.secondToll.cargo
 	stock := cargo.Provisions
-	if len(stock.Stops) == 0 || stock.Meals < 1 || stock.Eat == "" || stock.Sip == "" || f.material(stock.Food).Use != "Eat" || f.material(stock.Drink).Use != "Drink" || f.economy.Vendor[stock.Food] <= 0 || f.economy.Vendor[stock.Drink] <= 0 {
+	if strings.Count(stock.Practice, "%s") != 3 || strings.Count(stock.Practice, "%d") != 1 || strings.Count(stock.Practice, "%.0f") != 1 || len(stock.Stops) == 0 || stock.Meals < 1 || stock.Eat == "" || stock.Sip == "" || f.material(stock.Food).Use != "Eat" || f.material(stock.Drink).Use != "Drink" || f.economy.Vendor[stock.Food] <= 0 || f.economy.Vendor[stock.Drink] <= 0 {
 		return fmt.Errorf("invalid winter provisions")
 	}
 	for host, town := range stock.Stops {
@@ -153,6 +153,27 @@ func (f *fieldSession) recoveryStock() (int, int) {
 		}
 	}
 	return meals, drinks
+}
+
+func (f *fieldSession) winterPractice() (fieldSite, string) {
+	cargo := &f.secondToll.cargo
+	for _, j := range cargo.Jobs {
+		q := j.Quest
+		if q.Level < 2 || q.Level > len(f.rules.Levels) || f.activeLevel()+1 != q.Level || !f.done(q.After) || f.done(q.ID) || f.Marks["accepted:"+q.ID] != 0 {
+			continue
+		}
+		for _, r := range f.wild.Regions {
+			if r.ID != cargo.Provisions.Stops[q.NPC] || !f.done(r.Hunt.Host) || !f.inHuntDistrict(r, f.anchor()) {
+				continue
+			}
+			site, _ := f.huntingGround(r.Hunt, nil)
+			needed := f.rules.Levels[q.Level-1] - f.Progress.XP
+			if site.ID != "" && needed > 0 {
+				return site, fmt.Sprintf(cargo.Provisions.Practice, needed, q.Name, site.Name, site.dist(f.anchor()), compassDirection(f.anchor(), site.point))
+			}
+		}
+	}
+	return fieldSite{}, ""
 }
 
 func (f *fieldSession) winterPackingAdvice(host fieldSite) string {

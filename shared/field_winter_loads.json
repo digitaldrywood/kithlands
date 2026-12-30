@@ -22,6 +22,7 @@
     "found":"Nell whistles twice. Two small hands take hold of the shining hem."
   },
   "provisions":{
+    "practice":"%d XP to %s · Hunt at %s, %.0f m %s",
     "stops":{"rowan_watch":"rowan","clinker_watch":"clinker","load_carter":"clinker","rime_watch":"rime","load_steward":"rime","pass_packer":"rime"},
     "meals":5,"food":"ration","drink":"water",
     "eat":"Eat between fights from Bags (B). Stand still until you finish.",

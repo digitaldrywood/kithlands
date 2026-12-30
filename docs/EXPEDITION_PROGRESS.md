@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · One XP short at Starfall Hospice · #354
+
+The Orchard sweep stopped on the 24th founder. Fenn’s Frostblade reached 924 XP after the hunt and could not accept The last blue bottle at level 8. [Replaying seed 3129375711775222](proofs/expedition-home-zYRbomBM/frost.txt) reproduced the stop. The [camp now names a nearby patrol](proofs/expedition-home-zYRbomBM/hospice.webp) and the XP shortfall. The staged image uses a separate camp save. Fenn’s uninterrupted replay fought once to reach 936, unlocked the level 9 job and came home at level 20 in 4,974 simulated seconds with 86 encounters and zero downs. Neither the XP schedule nor the rewards changed. The remaining founder sweeps are still open.
+
 ## December 30 · Gwen’s wages · #354
 
 The dog that stayed now offers a fitting or 20 gold in the trial. TestWoolWages checked all 38 legal combinations, stale offers, full bags, all three wearers and the cash option. In the browser the original payment screen omitted the gear because quantity was missing. [Mira’s fitting and final receipt](proofs/expedition-home-zYRbomBM/guards.webp) now show the greaves and the XP. The two earned controls kept the greaves equipped for 1,354 simulated seconds on Mira and 1,404 on the solo hero.

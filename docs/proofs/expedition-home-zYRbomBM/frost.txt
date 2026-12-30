@@ -1,0 +1,4 @@
+    field_winter_loads_test.go:67: did not accept load_dose at 1306.7s {-4.3 397}, "Play a hero’s story at the company banner" / "Party restored.", target "", HP [72 0 0], pending
+    pilot_brin_twenty_test.go:35: Founder result fenn/frost road=orchard seed=3129375711775222 finished=false clean=false level=8 elapsed=1306.7s encounters=40 downs=0 wipes=0
+    field_winter_loads_test.go:147: Qualified for load_dose from 924 to 936 XP with ordinary patrols
+    pilot_brin_twenty_test.go:35: Founder result fenn/frost road=orchard seed=3129375711775222 finished=true clean=true level=20 elapsed=4974.0s encounters=86 downs=0 wipes=0

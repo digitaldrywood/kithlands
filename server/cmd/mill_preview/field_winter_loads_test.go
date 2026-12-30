@@ -135,6 +135,41 @@ func TestPilotWinterLoads(t *testing.T) {
 	pilotWinterLoads(c, mode)
 }
 
+func (p *pilgrimage) practiceForCargo(r wildRegion, q questDef) {
+	c := p.campaign
+	start := c.f.Progress.XP
+	for range 500 {
+		if c.v.Combat {
+			c.fight()
+			continue
+		}
+		if c.v.Level >= q.Level {
+			c.t.Logf("Qualified for %s from %d to %d XP with ordinary patrols", q.ID, start, c.f.Progress.XP)
+			p.visit(r.ID + "_camp")
+			return
+		}
+		if len(c.f.path) > 0 || c.f.engaging != "" {
+			c.turn("")
+			continue
+		}
+		site, lead := c.f.winterPractice()
+		if lead == "" || !strings.HasSuffix(site.ID, "_ground") {
+			c.fail("missing patrol advice for " + q.ID)
+		}
+		if !c.f.near(site) {
+			c.input(fieldCommand{Go: true, point: site.point})
+			continue
+		}
+		id := strings.TrimSuffix(site.ID, "_ground")
+		if e := c.f.foe(id); e != nil && e.HP > 0 {
+			c.turn("engage:" + id)
+		} else {
+			c.turn("")
+		}
+	}
+	c.fail("could not reach " + q.ID)
+}
+
 func pilotWinterDeliveries(p *pilgrimage, first int, party bool) {
 	c := p.campaign
 	for i := first; i < 4; i++ {
@@ -161,6 +196,9 @@ func pilotWinterDeliveries(p *pilgrimage, first int, party bool) {
 		}
 		p.campFit()
 		p.checkpoint("Supply departure")
+		if c.v.Level < c.f.secondToll.cargo.Jobs[i].Quest.Level {
+			p.practiceForCargo(r, c.f.secondToll.cargo.Jobs[i].Quest)
+		}
 		if i == 3 && os.Getenv("KITHLANDS_DRAY_SLED") == "1" {
 			pilotMedicineSled(p)
 			continue

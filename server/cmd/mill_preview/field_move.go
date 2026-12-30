@@ -915,6 +915,9 @@ func (f *fieldSession) restAtBench() {
 		clear(f.ReserveVitals)
 	}
 	f.Progress.Message = "Party restored."
+	if _, lead := f.winterPractice(); lead != "" {
+		f.Progress.Message += " " + lead
+	}
 	for i := range f.Mana {
 		f.Mana[i] = 100
 	}
