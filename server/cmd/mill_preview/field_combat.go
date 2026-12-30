@@ -523,12 +523,16 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 			hp := f.Progress.HP[i]
 			f.Progress.Potions--
 			f.restoreHealth(i, i, f.data.ConsumableByID(f.Potion).Value, true, "")
-			if !automatic {
+			cure := f.ferryAssayCure(i)
+			if !automatic || cure != "" {
 				supply := fmt.Sprintf("%d left", f.Progress.Potions)
 				if f.Progress.Potions == 0 {
 					supply = "Last potion used"
 				}
 				f.Progress.Message = fmt.Sprintf("%s +%d HP • %s", f.impactName(i), f.Progress.HP[i]-hp, supply)
+				if cure != "" {
+					f.Progress.Message += " · " + cure
+				}
 			}
 		}
 	case "retreat":

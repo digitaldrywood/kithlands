@@ -247,6 +247,8 @@ func (f *fieldSession) questHosts() map[string]string {
 		}
 		if f.Chapters[d.ID] == 0 {
 			hosts[d.stepID(0)] = "offer"
+		} else if step := f.ferryAssayStep(); step != nil {
+			hosts[step.Site] = "active"
 		} else if f.Chapters[d.ID] == homecoming {
 			hosts[d.stepID(homecoming)] = "ready"
 		} else if target, ok := f.vowTarget(d); ok && target.Site == councilVisit {

@@ -99,6 +99,9 @@ func (f *fieldSession) conchJobs() homelandJobs {
 func (f *fieldSession) conchPin(id string) bool            { return f.conchJobs().canPin(id) }
 func (f *fieldSession) conchHosts(hosts map[string]string) { f.conchJobs().hosts(hosts) }
 func (f *fieldSession) conchCard() *councilCard {
+	if s := f.ferryAssayStep(); s != nil && f.detourHost == s.Site {
+		return f.ferryAssayCard(s)
+	}
 	j := f.conchJobs()
 	c := j.card()
 	if c != nil && f.detourHost == f.conch.Host && j.next() == &f.conch.Quests[1] && f.Marks["conch_sample"] == 0 {
@@ -115,6 +118,10 @@ func (f *fieldSession) conchCard() *councilCard {
 	return c
 }
 func (f *fieldSession) conchReply(c *councilCard, action string) {
+	if s := f.ferryAssayStep(); s != nil && f.detourHost == s.Site {
+		f.ferryAssayReply(c, action, s)
+		return
+	}
 	f.conchJobs().reply(c, action, f.advanceConch)
 }
 func (f *fieldSession) pendingConch(home string) *journalEntry { return f.conchJobs().pending(home) }
@@ -129,6 +136,9 @@ func (f *fieldSession) conchFrame(frame *fieldFrame) {
 }
 
 func (f *fieldSession) conchOption(site fieldSite) (option, bool) {
+	if s := f.ferryAssayStep(); s != nil && site.ID == s.Site {
+		return option{ID: s.Site, Label: s.Task}, true
+	}
 	if site.ID == f.conch.Shell.Site && f.errandID() == f.conch.Home && f.done(f.conch.Quests[2].ID) {
 		return option{ID: site.ID, Label: "Play the concert shell"}, true
 	}
@@ -136,6 +146,13 @@ func (f *fieldSession) conchOption(site fieldSite) (option, bool) {
 }
 
 func (f *fieldSession) visitConch(site fieldSite) {
+	if s := f.ferryAssayStep(); s != nil && site.ID == s.Site {
+		if !f.inBattle() && f.near(site) {
+			f.detourHost = site.ID
+			f.events = append(f.events, fieldEvent{Kind: "council", Target: site.ID})
+		}
+		return
+	}
 	if site.ID == f.conch.Shell.Site && f.done(f.conch.Quests[2].ID) {
 		if f.errandID() == f.conch.Home && !f.inBattle() && f.near(site) {
 			f.ringConch()

@@ -121,7 +121,7 @@ func TestFreshFerryManifest(t *testing.T) {
 					}
 					c.turn(v.Serial + route[:1])
 				case c.v.Council != nil && len(c.v.Council.Replies) > 0 && c.v.Council.Replies[0].ID == "homecoming:fenn":
-					if len(c.v.Council.Replies) != 2 || !strings.Contains(c.v.Council.Replies[branch].Preview, "Bram") {
+					if len(c.v.Council.Replies) != 3 || !strings.Contains(c.v.Council.Replies[branch].Preview, "Bram") {
 						c.fail("missing shipment preview")
 					}
 					save("choice")

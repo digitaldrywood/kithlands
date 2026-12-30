@@ -12,6 +12,7 @@ const (
 )
 
 type ferryManifest struct {
+	Assay                         ferryAssay
 	Shop, Line, Trial, Hint, Back string
 	Seals                         [3]string
 	Correct                       int
@@ -25,6 +26,9 @@ type ferryShipment struct {
 func (m *ferryManifest) check(f *fieldSession) error {
 	if m == nil || f.place(m.Shop).Kind != "merchant" || m.Correct < 0 || m.Correct >= len(m.Seals) || slices.Contains(m.Seals[:], "") || slices.Contains([]string{m.Line, m.Trial, m.Hint, m.Back}, "") || m.Routes[0].Item == m.Routes[1].Item || m.Routes[0].Gift == m.Routes[1].Gift {
 		return fmt.Errorf("invalid ferry manifest")
+	}
+	if err := m.Assay.check(f); err != nil {
+		return err
 	}
 	for _, r := range m.Routes {
 		g := f.material(r.Gift)
@@ -53,6 +57,14 @@ func (m *ferryManifest) card(f *fieldSession, c *councilCard) {
 		c.Clue = r.Result + " " + r.Benefit + "\n" + c.Clue
 		return
 	}
+	if a := &m.Assay; f.Marks[ferryService] == ferryAssaySeal {
+		c.Clue = a.Result + " " + a.Benefit + "\n" + c.Clue
+		return
+	} else if s := f.ferryAssayStep(); s != nil {
+		c.Quest, c.Clue, c.Question, c.Errand = a.Title, a.Intro, s.Task, nil
+		c.Replies = []answer{{ID: "manifest:resume", Label: a.Resume}, {ID: "manifest:cancel", Label: a.Cancel}}
+		return
+	}
 	if step := f.Marks[ferryTest]; step > 0 {
 		c.Errand = nil
 		c.Clue = m.Trial
@@ -71,6 +83,9 @@ func (m *ferryManifest) card(f *fieldSession, c *councilCard) {
 	c.Replies[0].Label = m.Routes[0].Action
 	c.Replies[0].Preview = m.Routes[0].Benefit
 	c.Replies = append(c.Replies, answer{ID: "manifest:test", Label: m.Routes[1].Action, Preview: m.Routes[1].Benefit})
+	if f.hero(f.conch.Home).Passive.Profession == f.conch.Profession {
+		c.Replies = append(c.Replies, answer{ID: "manifest:assay", Label: m.Assay.Offer, Preview: m.Assay.Benefit})
+	}
 }
 
 func (f *fieldSession) manifestReply(c *councilCard, action string) {
@@ -80,6 +95,14 @@ func (f *fieldSession) manifestReply(c *councilCard, action string) {
 		return
 	}
 	switch action {
+	case "reply:manifest:assay", "reply:manifest:resume":
+		if f.Marks[ferryAssayTrail] == 0 {
+			f.questItem(ferryAssayTrail, 1)
+		}
+		f.meeting = questMeeting{}
+		f.Progress.Message = f.ferryAssayStep().Task
+	case "reply:manifest:cancel":
+		f.clearAssay()
 	case "reply:manifest:test":
 		f.Marks[ferryTest] = 1
 	case "reply:manifest:back":

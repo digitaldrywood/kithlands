@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Iva’s seal · #346
+
+Fenn can trade the daily shipment for a cure that stays useful after recruitment. All five classes completed the new branch in TestFreshFerryAssay. TestFerryAssayParty checked the actual patient, a fallen Fenn and unrelated ailments. Both previous shipments passed. Inspected the choice, vials, overflow and return in the browser. See [the choice and test tank](proofs/expedition-iva-nAbC2EiQ/iva.webp).
+
 ## December 29 · Reconcile the Vale route · #346
 
 The four existing Noon jobs were missing from the regional export. Z01.36–39 now check level and payout against the quest data. The 438 entries describe planned assignments. Restoring those entries adds no playtime.

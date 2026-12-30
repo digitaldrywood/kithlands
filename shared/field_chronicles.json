@@ -67,8 +67,19 @@
  },
  "fenn":{
   "manifest":{
+    "assay":{
+      "title":"The diver’s share","offer":"Stay for Iva",
+      "intro":"“Iva pulled my apprentice out of the nettles. Now she can’t open her hands. I’ve got two vials and the labels floated off.”",
+      "benefit":"Forgo deliveries. With Fenn standing in your party, a health potion also clears poison on its patient.",
+      "report":"Return Iva’s seal to Kes","result":"Iva flexes her fingers, then crimps a copper seal round your flask. “Now you can carry both in one bottle. See that groove? My thumb fits there.”",
+      "cure":"Iva’s seal cleared poison","resume":"Keep looking","cancel":"Go back to shipments",
+      "sample":{"site":"conch_tank","task":"Test Iva’s vials in the public tank","line":"Both vials bear the apprentice’s three tiny bubbles. Tidal lore tells you nettle venom clings to rising air. One vial trails green threads to the surface. In the other they sink.","choices":["Take the rising green","Take the sinking green"],"correct":1,"hint":"The rising threads are venom. Keep the vial that draws them down."},
+      "vent":{"site":"conch_plume","task":"Set the dose at the sinking plume","line":"Iva’s flask has three grooves. Fill it to the third. The current draws one measure from a short pipe or two from a long one. Any overflow washes the whole dose back into the vial.","hint":"The flask spills. Start with an empty flask.","choices":["Short pipe · +1","Long pipe · +2"]},
+      "scale":["Empty · 0 of 3","One groove · 1 of 3","Two grooves · 2 of 3"],
+      "patient":{"site":"conch_pearl","task":"Bring the dose to the Pearl door","line":"Two divers sit on the steps. One ties a fresh dressing over a cut. The other keeps dropping her cup. “I can’t even hold a spoon,” she mutters.","choices":["Help her hold the cup","Offer it to the first"],"correct":0,"hint":"The first diver ties knots easily. Which one has lost the use of her hands?"}
+    },
     "shop":"market",
-    "line":"Nobody switched the labels. See how they float from one bottle to the next? The ferry leaves in a minute. We can send fresh water now or check the glass and save the galley’s stock.",
+    "line":"The labels floated off. Send water, check the cook’s glass or stay ashore. Iva took a nettle sting saving my apprentice. I need a second pair of eyes on her vials.",
     "trial":"The cook blew a large bubble between two small ones. My apprentice blew three small bubbles. Which crate belongs in the galley?",
     "seals":["Small, small, small","Small, large, small","Large, small, small"],
     "correct":1,

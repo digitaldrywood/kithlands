@@ -12,7 +12,7 @@ At full health, you can still [practice Cooking and First Aid](docs/proofs/exped
 
 ## Before you leave home
 
-At your last conversation, you can finish immediately or stay to investigate. [Fenn’s shipping labels](docs/proofs/expedition-manifest-Ylaqmmo7/manifest.webp) change what Bram sends with your daily purchase. [Rook’s footprints](docs/proofs/expedition-embers-fMJCkmkX/embers.webp) lead to a charm stone. [Sol’s rescue](docs/proofs/expedition-lastwatch-f2smhpIE/lastwatch.webp) supplies a later crafting job. [Vara’s choice](docs/proofs/expedition-ring-X5JnoLys/ring.webp) changes which move earns a bonus against Vesper.
+At your last conversation, you can finish immediately or stay to investigate. [Fenn’s shipping labels](docs/proofs/expedition-manifest-Ylaqmmo7/manifest.webp) change what Bram sends with your daily purchase. Or choose [Stay for Iva](docs/proofs/expedition-iva-nAbC2EiQ/iva.webp) and treat the diver in Glasshouse Hollow. You give up the shipments. While Fenn is conscious in the active party, a health potion also cures poison on the person who drinks it. [Rook’s footprints](docs/proofs/expedition-embers-fMJCkmkX/embers.webp) lead to a charm stone. [Sol’s rescue](docs/proofs/expedition-lastwatch-f2smhpIE/lastwatch.webp) supplies a later crafting job. [Vara’s choice](docs/proofs/expedition-ring-X5JnoLys/ring.webp) changes which move earns a bonus against Vesper.
 
 ## Restore a homeland heirloom
 

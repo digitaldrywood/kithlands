@@ -22,7 +22,7 @@ func chapterReply(id string, card *councilCard) string {
 	if card != nil && len(card.Replies) == 2 && card.Replies[0].ID == "homecoming:sol" && card.Replies[1].ID == "lastwatch:stay" {
 		return "reply:" + card.Replies[0].ID
 	}
-	if card != nil && len(card.Replies) == 2 && card.Replies[0].ID == "homecoming:fenn" && card.Replies[1].ID == "manifest:test" {
+	if card != nil && len(card.Replies) == 3 && card.Replies[0].ID == "homecoming:fenn" && card.Replies[1].ID == "manifest:test" && card.Replies[2].ID == "manifest:assay" {
 		return "reply:" + card.Replies[0].ID
 	}
 	if card != nil && len(card.Replies) == 2 && card.Replies[0].ID == "homecoming:alden" && card.Replies[1].ID == "nine:work" {

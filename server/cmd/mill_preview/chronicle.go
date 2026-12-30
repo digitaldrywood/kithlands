@@ -333,6 +333,9 @@ func (f *fieldSession) storyNotes(d storyDef, step int) []storyNote {
 		if i == homecoming && d.Chronicle.Manifest != nil {
 			if route := d.Chronicle.Manifest.chosen(f); route != nil {
 				notes[len(notes)-1].Text = route.Result + " " + route.Benefit
+			} else if f.Marks[ferryService] == ferryAssaySeal {
+				a := d.Chronicle.Manifest.Assay
+				notes[len(notes)-1].Text = a.Result + " " + a.Benefit
 			}
 		}
 		if i == councilVisit {
