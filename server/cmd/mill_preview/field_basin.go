@@ -26,6 +26,10 @@ const (
 )
 
 type whiteBasin struct {
+	Passage struct {
+		Orchard, Light, Board, ViaWood, ViaShelf string
+		Wood, Shelf, Berths                      [2]string
+	}
 	Oar      oarOrder
 	Landings []string
 	Rounds   basinRoundsRule
@@ -88,6 +92,10 @@ func (f *fieldSession) initBasin(dir string) error {
 	}
 	if len(d.Jobs) != basinSieve+1 || len(d.Landings) != 2 || slices.Contains(d.Landings, "") || d.Basin.Anchor != basinBack || d.Basin.Name == "" || d.Basin.South != d.Basin.Z+d.Basin.D/2 || d.Pulse < 4 || d.Minimum < 1 || d.Gate < d.Minimum || d.Gate > d.Inflow || len(d.Draw) != 2 || len(d.Ending) != 2 || slices.Contains(d.Ending, "") {
 		return fmt.Errorf("invalid White Reed Basin")
+	}
+	a := &d.Passage
+	if slices.Contains([]string{a.Orchard, a.Light, a.Board, a.ViaWood, a.ViaShelf}, "") || slices.Contains(a.Wood[:], "") || slices.Contains(a.Shelf[:], "") || slices.Contains(a.Berths[:], "") {
+		return fmt.Errorf("incomplete White Reed passage")
 	}
 	if slices.Contains([]string{d.Punt, d.Back, d.Leave, d.Dry, d.Wet, d.Held, d.Release, d.Guard, d.Help, d.Late, d.Arrived}, "") {
 		return fmt.Errorf("missing Basin dialogue")
@@ -376,6 +384,51 @@ func (f *fieldSession) basinBook(book []questDef) []questDef {
 	return f.oarBook(book)
 }
 
+func (f *fieldSession) basinHandoff(v *fieldFrame) {
+	d := &f.secondToll.basin
+	if len(d.Jobs) == 0 || v.Level < 20 || v.HideObjective || v.Pinned != "" || len(f.Recent) == 0 {
+		return
+	}
+	pos := f.anchor()
+	switch {
+	case f.inWood(pos):
+		w := f.secondToll.wood.Jobs
+		if !f.chainHandoff(v, w[0].Quest, w[1].Quest) {
+			f.chainHandoff(v, w[1].Quest, d.Jobs[0].Quest)
+		}
+	case f.inShelf(pos):
+		s := f.secondToll.shelf.Jobs
+		if !f.chainHandoff(v, s[0].Quest, s[1].Quest) && !f.chainHandoff(v, s[1].Quest, s[2].Quest) {
+			f.chainHandoff(v, s[2].Quest, d.Jobs[0].Quest)
+		}
+	case f.inBasin(pos):
+		if !f.done(d.Jobs[0].Quest.ID) {
+			if !f.chainHandoff(v, f.secondToll.wood.Jobs[1].Quest, d.Jobs[0].Quest) {
+				f.chainHandoff(v, f.secondToll.shelf.Jobs[2].Quest, d.Jobs[0].Quest)
+			}
+			return
+		}
+		for i := 0; i < basinLights; i++ {
+			if f.Recent[0].Name != d.Jobs[i].Quest.Name {
+				continue
+			}
+			next := i + 1
+			if next == basinBounty {
+				next++
+			}
+			f.chainHandoff(v, d.Jobs[i].Quest, d.Jobs[next].Quest)
+			return
+		}
+		prev := d.Jobs[basinLights].Quest
+		for _, next := range d.Oar.Jobs {
+			if f.chainHandoff(v, prev, next) {
+				return
+			}
+			prev = next
+		}
+	}
+}
+
 func (f *fieldSession) basinDirection(row *journalEntry, pos point) bool {
 	inside := f.inBasin(pos)
 	if !strings.HasPrefix(row.ID, "basin_") {
@@ -389,10 +442,22 @@ func (f *fieldSession) basinDirection(row *journalEntry, pos point) bool {
 	row.Local = inside
 	switch {
 	case inside:
-	case f.inWood(pos):
-		row.via(f.place(woodHome))
-	case f.inShelf(pos):
-		row.via(f.place(shelfBack))
+	case f.inWood(pos) && f.belowWell(pos):
+		row.via(f.place(lowerCage))
+	case f.inWood(pos) && f.woodOpen() && pos.Z >= f.place(f.woodCradle(true)).Z-2:
+		row.via(f.place(f.woodCradle(true)))
+	case f.inWood(pos), f.inShelf(pos):
+		d := &f.secondToll.basin
+		stop := f.place(woodHome)
+		stop.Name = d.Passage.ViaShelf
+		if f.inShelf(pos) {
+			stop = f.place(shelfBack)
+			stop.Name = d.Passage.ViaWood
+		}
+		if f.basinPass(stop.ID, "punt") != "" {
+			stop.Name = d.Punt
+		}
+		row.via(stop)
 	case f.wild.Reach.inside(pos):
 		if f.done("wood_sills") {
 			row.via(f.place(woodCart))

@@ -289,7 +289,11 @@ func (f *fieldSession) shelfBook(book []questDef) []questDef {
 			}
 			if i == 2 {
 				k := f.shoalIndex(shelfNight)
-				q.ReadyLine, q.Coda, q.Benefit = d.Endings[k], d.Endings[k], d.Benefits[k]
+				ending := d.Endings[k]
+				if !f.done("basin_fry") {
+					ending += " " + f.secondToll.basin.Passage.Shelf[k]
+				}
+				q.ReadyLine, q.Coda, q.Benefit = ending, ending, d.Benefits[k]
 			}
 		} else {
 			s := f.shelfStep(i, n)
@@ -323,6 +327,8 @@ func (f *fieldSession) shelfPass(site, verb string) string {
 		if f.launchPass(site, dest) {
 			return dest
 		}
+	case verb == "skiff" && f.skiffAt(site):
+		return havenBerth
 	case verb == "ferry":
 		return f.havenFerry(site)
 	case site == shelfSail && verb == "cross" && f.activeLevel() >= 20 && f.done(diveFinal):
@@ -363,6 +369,9 @@ func (f *fieldSession) shelfCard(site fieldSite, c *councilCard, add func(string
 	if f.launchCard(site.ID, add) {
 		return c
 	}
+	if f.chainCard(site.ID, c, add) {
+		return c
+	}
 	if dest := f.havenFerry(site.ID); dest != "" {
 		add("ferry", fmt.Sprintf(d.Haven.Ferry, f.place(dest).Name))
 		return c
@@ -396,6 +405,20 @@ func (f *fieldSession) shelfCard(site fieldSite, c *councilCard, add func(string
 	}
 	s := f.shelfStep(i, n)
 	c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
+	if i == havenRun && n == 0 && !f.canBaitDog() {
+		s.Choices = s.Choices[:2]
+		c.Clue += " " + d.Haven.Watch.Short
+	}
+	if f.chainHint(i, n) != "" {
+		c.Clue = ""
+		add("leave", d.Leave)
+		return c
+	}
+	if i == decoyJob && (n == 2 || n == 3) && f.Marks[scarfActive]&wirePair != 0 {
+		c.Clue = d.Haven.Watch.Blocked
+		add("leave", d.Leave)
+		return c
+	}
 	if i == decoyJob && n == 3 && f.Marks[launchActive] != 0 {
 		c.Clue = ""
 		add("leave", d.Leave)
@@ -468,6 +491,9 @@ func (f *fieldSession) shelfReply(site, verb string) {
 		f.buyPierGood(f.secondToll.shelf.Bell.Stock, verb)
 		return
 	}
+	if f.chainReply(site, verb) {
+		return
+	}
 	if dest := f.shelfPass(site, verb); dest != "" {
 		landing := f.place(dest)
 		f.clearPost()
@@ -514,6 +540,9 @@ func (f *fieldSession) shelfReply(site, verb string) {
 	}
 	k, err := strconv.Atoi(suffix)
 	if err != nil || k < 0 || k >= len(s.Choices) {
+		return
+	}
+	if (i == havenSound || i == havenRun) && !f.chainWork(i, n, k) {
 		return
 	}
 	switch {
@@ -581,5 +610,7 @@ func (f *fieldSession) shelfReply(site, verb string) {
 	f.Progress.Message = q.ReturnNote
 	if n+1 < q.Goal {
 		f.Progress.Message = f.shelfStep(i, n+1).Task
+	} else if f.skiffAt(site) {
+		f.detourHost = site
 	}
 }

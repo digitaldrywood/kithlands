@@ -424,6 +424,9 @@ func (f *fieldSession) fillPierCard(site fieldSite, c *councilCard) *councilCard
 	}
 	if strings.HasPrefix(site.ID, coalPrefix) || strings.HasPrefix(site.ID, sowPrefix) || strings.HasPrefix(site.ID, choirPrefix) {
 		if primary := f.coalCard(site, c, add); primary != nil {
+			if site.ID == coalHome && f.activeLevel() >= 20 && f.done("coal_roof") && !f.done("wood_sills") {
+				primary.Clue = strings.TrimSpace(primary.Clue + " " + f.secondToll.basin.Passage.Orchard)
+			}
 			return primary
 		}
 		return f.musterCard(site.ID, c, add)
@@ -439,6 +442,9 @@ func (f *fieldSession) fillPierCard(site fieldSite, c *councilCard) *councilCard
 		}
 		if f.basinPass(site.ID, "punt") != "" {
 			add("punt", f.secondToll.basin.Punt)
+			if !f.done("basin_fry") {
+				c.Clue = strings.TrimSpace(c.Clue + " " + f.secondToll.basin.Passage.Board)
+			}
 		}
 		return c
 	}
@@ -450,6 +456,9 @@ func (f *fieldSession) fillPierCard(site fieldSite, c *councilCard) *councilCard
 	}
 	if strings.HasPrefix(site.ID, shoalPrefix) {
 		if primary := f.shoalCard(site, c, add); primary != nil {
+			if site.ID == lightReturn && f.activeLevel() >= 20 && f.done("shoal_light") && !f.done(shelfWatch) {
+				primary.Clue = strings.TrimSpace(primary.Clue + " " + f.secondToll.basin.Passage.Light)
+			}
 			return primary
 		}
 		return f.musterCard(site.ID, c, add)

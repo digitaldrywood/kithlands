@@ -343,6 +343,9 @@ func (f *fieldSession) woodBook(book []questDef) []questDef {
 			if i == 1 {
 				route := f.Marks[woodRoute]
 				q.Coda = d.Endings[woodBank(0, route)] + " " + fmt.Sprintf(d.Crossing, d.Sides[woodBank(f.woodIndex(), route)])
+				if !f.done("basin_fry") {
+					q.Coda += " " + f.secondToll.basin.Passage.Wood[woodBank(0, route)]
+				}
 				q.ReadyLine += " " + q.Coda
 			}
 		} else {

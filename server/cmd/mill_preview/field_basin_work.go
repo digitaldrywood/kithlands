@@ -62,8 +62,8 @@ func (f *fieldSession) basinGuarded() bool {
 func (f *fieldSession) basinCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.basin
 	c.Quest, c.Question = d.Basin.Name, site.Name
-	if dest := f.basinPass(site.ID, "return"); dest != "" {
-		add("return", fmt.Sprintf(d.Back, f.place(dest).Name))
+	if f.basinPass(site.ID, "return") != "" {
+		add("return", fmt.Sprintf(d.Back, d.Passage.Berths[f.shoalIndex(basinFrom)]))
 		f.oarCard(site.ID, c, add)
 		return c
 	}
@@ -160,6 +160,9 @@ func (f *fieldSession) basinReply(site, verb string) {
 		landing := f.place(dest)
 		f.warpInFormation(landing.point)
 		f.Progress.Message = landing.Name
+		if dest != basinBack {
+			f.Progress.Message = f.secondToll.basin.Passage.Berths[f.shoalIndex(basinFrom)]
+		}
 		f.dirty = true
 		return
 	}

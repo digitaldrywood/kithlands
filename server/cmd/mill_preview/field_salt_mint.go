@@ -408,6 +408,7 @@ func (f *fieldSession) quayReturn(v *fieldFrame) {
 func (f *fieldSession) mintDeparture(v *fieldFrame) {
 	if f.done("shoal_light") || f.done("coal_roof") {
 		f.quayReturn(v)
+		f.basinHandoff(v)
 	}
 	if !f.done("salt_wages") {
 		f.mintApproach(v)

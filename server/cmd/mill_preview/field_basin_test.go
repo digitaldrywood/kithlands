@@ -345,6 +345,7 @@ func waitBasin(p *pilgrimage, site, verb string) {
 func pilotWeirjaw(p *pilgrimage, dir string) {
 	c := p.campaign
 	g := testGame(c.t)
+	g.talentBand = c.f.talentBand
 	g.chooseFounder = true
 	f, err := g.newField(dir, p.path)
 	if err != nil {

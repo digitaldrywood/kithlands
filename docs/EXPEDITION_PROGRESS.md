@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Lantern Shelf and the two landings · #354, #355
+
+TestShelfCampaign crossed the 13 assignments on both earned saves and verified reload. The party walked 2,758 m instead of 3,048 m, fought eight enemies instead of five and returned in 792.6 simulated seconds instead of 840.6. Solo combat rose from 45.8 to 79.8 seconds with a 42% low. The solo run took 832.7 seconds including recovery. TestChainWatch and TestBasinConnections passed. [The lamp and the return skiff](proofs/expedition-tide-vane-VuiBnrwT/tide-vane.webp) were verified in the browser. The Basin agent completed TestEarnedBasinPassage on both roads, with four fights each. The public level limit is unchanged.
+
 ## December 30 · Last healer and Captain Haul · #354
 
 The wide lens exposed a difference between the original CaptainChain control and party profiles used on the road. Replaying both sides with automatic profiles exposed a second problem. With two companions down Mira kept trying to heal as if they could still help. After 180 simulated seconds the captain still had 282 HP. The last healer now follows the solo attack cadence until an ally stands. TestCareerLastHealer and TestCaptainChain passed. Both lens responses preserved 59% minimum health. Ignoring the chain cost two downs on one lens and one on the other. TestCraftWristSlot, TestReplayJournal and TestFinishedStories also passed in the targeted rerun. The old full suite remains a separate run.

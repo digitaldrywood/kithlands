@@ -62,11 +62,14 @@ func TestEarnedShortOar(t *testing.T) {
 	if src == "" {
 		t.Skip("requires the earned Pella handoff")
 	}
-	dir := trialBandDir(t)
-	for i, mode := range []string{"barge", "ring", "late", "direct"} {
+	g := testGame(t)
+	g.chooseFounder = true
+	pilotShortOar(t, g, trialBandDir(t), src, "", "barge", "ring", "late", "direct")
+}
+
+func pilotShortOar(t *testing.T, g *game, dir, src, prefix string, modes ...string) {
+	for _, mode := range modes {
 		t.Run(mode, func(t *testing.T) {
-			g := testGame(t)
-			g.chooseFounder = true
 			f, err := g.newField(dir, src)
 			if err != nil {
 				t.Fatal(err)
@@ -78,14 +81,14 @@ func TestEarnedShortOar(t *testing.T) {
 			p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "freight.json"), trialDir: dir}
 			save := func(label string) {
 				if dest := os.Getenv("KITHLANDS_DRILL_SAVES"); dest != "" {
-					if err := c.f.writeSave(filepath.Join(dest, mode+"-"+label+".json"), os.Link); err != nil {
+					if err := c.f.writeSave(filepath.Join(dest, prefix+mode+"-"+label+".json"), os.Link); err != nil {
 						t.Fatal(err)
 					}
 				}
 			}
-			side := i % 2
-			if mode == "direct" {
-				side = 0
+			side := 0
+			if mode == "ring" {
+				side = 1
 			}
 			lamp := f.secondToll.basin.Jobs[basinLights].Quest
 			c.acceptQuest(lamp.ID)
@@ -107,6 +110,9 @@ func TestEarnedShortOar(t *testing.T) {
 				t.Logf("Oar %s %.1fs low %d%% downs %d wipes %d load %d XP %d gold %d", mode, c.f.Elapsed-start, c.low, c.downs, c.wipes, c.f.Marks[oarBaskets], c.f.Progress.XP-xp, c.f.Gold-gold)
 			}()
 			if mode != "direct" {
+				if c.v.Guidance != oarCut && c.v.Pinned == "" && !c.v.HideObjective {
+					t.Errorf("missing Short oar lead, showing %s", c.v.Guidance)
+				}
 				save("offer")
 				d := &f.secondToll.basin.Oar
 				c.acceptQuest(oarCut)
@@ -219,6 +225,7 @@ func TestEarnedShortOar(t *testing.T) {
 			if !c.f.near(c.f.place(dest)) {
 				c.fail("lost normal return")
 			}
+			reportPassage(t, "Night and Oar", c)
 		})
 	}
 }

@@ -46,7 +46,7 @@ func TestEarnedComb(t *testing.T) {
 	}
 }
 
-func pilotComb(t *testing.T, f *fieldSession, dir string, mode int) {
+func pilotComb(t *testing.T, f *fieldSession, dir string, mode int) *campaign {
 	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, dodgeWarnings: true}
 	p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "comb.json"), trialDir: dir}
 	d := &f.secondToll.basin
@@ -155,6 +155,7 @@ func pilotComb(t *testing.T, f *fieldSession, dir string, mode int) {
 		}
 	}
 	t.Logf("comb %d %.1fs XP %d kills %d low %d%% %s", mode, c.f.Elapsed-start, c.f.Progress.XP-xp, c.kills, c.low, offer.Gift)
+	return c
 }
 
 func TestCombFullBags(t *testing.T) {

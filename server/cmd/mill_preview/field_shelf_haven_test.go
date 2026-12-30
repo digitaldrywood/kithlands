@@ -36,6 +36,10 @@ func TestLanternHaven(t *testing.T) {
 }
 
 func pilotShelfHaven(p *pilgrimage, dir string, side int) {
+	pilotHavenRoute(p, dir, side, side, true)
+}
+
+func pilotHavenRoute(p *pilgrimage, dir string, side, wire int, ride bool) {
 	c := p.campaign
 	start, xp := c.f.Elapsed, c.f.Progress.XP
 	out := ""
@@ -62,13 +66,39 @@ func pilotShelfHaven(p *pilgrimage, dir string, side int) {
 		}
 		c.acceptQuest(q.ID)
 		for n := range j.Steps {
+			if c.f.progress(q) > n {
+				continue
+			}
 			s := c.f.havenStep(i, n)
 			mintGuide(p, q.ID, s.Site, true)
 			press := func(k int) { pierChoice(c, s.Site, ":"+c.f.shelfToken(i, n)+fmt.Sprint(k)) }
 			switch {
 			case i == havenList && n == 1:
 				press(side)
+			case i == havenRun && n == 0:
+				c.visit(s.Site)
+				save("lamp")
+				replyPier(c, s.Site, ":"+c.f.shelfToken(i, n)+fmt.Sprint(wire))
+				save("wire")
+				if wire > 0 && c.f.progress(q) == 2 {
+					continue
+				}
 			case i == havenSound && n == 2 || i == havenRun && n == 2:
+				if i == havenRun && wire == 0 {
+					c.visit(s.Site)
+					save("pause")
+					if m := c.v.Party[0]; len(c.v.Party) == 1 && m.HP*4 < m.MaxHP*3 {
+						replyPier(c, s.Site, ":leave")
+						if c.f.count("ration") > 0 {
+							(&homelandPilot{c: c}).recover()
+						} else {
+							c.visit("shelf_hut")
+						}
+						c.visit(s.Site)
+					}
+					replyPier(c, s.Site, ":draw")
+				}
+
 				press(1 - s.Correct)
 				if c.f.progress(q) != n || c.f.Marks["retry:"+s.Site] == 0 {
 					c.fail("lost reef")
@@ -105,6 +135,20 @@ func pilotShelfHaven(p *pilgrimage, dir string, side int) {
 			}
 			if c.f.progress(q) != n+1 {
 				c.fail("lost " + q.ID)
+			}
+		}
+		if i == havenSound || i == havenRun || i == havenFinal {
+			site := c.f.havenStep(i, q.Goal-1).Site
+			if i == havenRun {
+				save("skiff")
+			}
+			if ride {
+				replyPier(c, site, ":skiff")
+				if !c.f.near(c.f.place(havenBerth)) {
+					c.fail("missed short ride")
+				}
+			} else {
+				replyPier(c, site, ":leave")
 			}
 		}
 		mintGuide(p, q.ID, q.NPC, true)

@@ -1238,6 +1238,7 @@ func (f *fieldSession) questKill(e *foeState) {
 	f.testimonyKill(e)
 	f.conchKill(e)
 	f.combKill(e.ID)
+	f.chainDrop(e.ID)
 	f.launchDrop(e.ID)
 	if e.ID == pumpGuard && f.Marks[pumpAlarm] > 0 {
 		delete(f.Marks, pumpAlarm)

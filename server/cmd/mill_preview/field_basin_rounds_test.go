@@ -54,7 +54,7 @@ func TestEarnedBasinRounds(t *testing.T) {
 	}
 }
 
-func pilotBasinRounds(t *testing.T, f *fieldSession, dir string, mode int, learn bool) {
+func pilotBasinRounds(t *testing.T, f *fieldSession, dir string, mode int, learn bool) *campaign {
 	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, dodgeWarnings: true}
 	p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "rounds.json"), trialDir: dir}
 	j := f.secondToll.basin.Jobs[basinRounds]
@@ -111,11 +111,13 @@ func pilotBasinRounds(t *testing.T, f *fieldSession, dir string, mode int, learn
 			trialCheckpoint(p, dir)
 			check(n)
 		}
+		if n >= 4 && learn {
+			aid := c.f.training("First Aid")
+			_, gain := aid.grade(c.f.roundsRecipe().Level)
+			want = min(aid.Cap, want+gain)
+		}
 		pierChoice(c, s.Site, token(s.Correct))
 		c.turn("reply:toll:" + s.Site + token(s.Correct))
-		if n >= 4 && learn && want < 26 {
-			want += 5
-		}
 		check(n + 1)
 		trialCheckpoint(p, dir)
 		check(n + 1)
@@ -136,6 +138,7 @@ func pilotBasinRounds(t *testing.T, f *fieldSession, dir string, mode int, learn
 		}
 	}
 	t.Logf("rounds %d %.1fs XP %d First Aid %d to %d refuge %d", mode, c.f.Elapsed-start, c.f.Progress.XP-xp, before, want, cut+1)
+	return c
 }
 
 func TestBasinApprenticeSwitch(t *testing.T) {

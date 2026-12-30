@@ -165,6 +165,9 @@ func (f *fieldSession) saltCeasefire(id string) bool {
 	if id == pumpGuard {
 		return f.Marks[pumpAlarm] == 0
 	}
+	if bit := watchBit(id); bit != 0 {
+		return f.Marks[scarfActive]&bit == 0
+	}
 	if bit := launchBit(id); bit != 0 {
 		return f.Marks[launchActive]&bit == 0
 	}

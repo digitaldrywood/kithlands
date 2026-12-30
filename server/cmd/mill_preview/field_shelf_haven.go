@@ -19,6 +19,7 @@ const (
 )
 
 type shelfHavenDef struct {
+	Watch                                      shelfChain
 	Night, Load, Leads, Reach, Result, Benefit []string
 	Ferry, Gauge                               string
 }
@@ -39,7 +40,7 @@ func (f *fieldSession) checkHaven() error {
 			return fmt.Errorf("missing launch decision")
 		}
 	}
-	return nil
+	return a.Watch.check(f)
 }
 
 func (f *fieldSession) havenFerry(site string) string {
@@ -85,6 +86,9 @@ func (f *fieldSession) havenStep(i, n int) riverStep {
 			s.Correct = key
 		} else {
 			s.Line += " " + d.Haven.Leads[n^key]
+			if n == 0 {
+				s.Line += " " + d.Haven.Watch.Warning
+			}
 		}
 	case i == havenTrim && n == 0:
 		s.Line = fmt.Sprintf(d.Haven.Gauge, f.launchTrim()) + " " + s.Line
@@ -93,10 +97,18 @@ func (f *fieldSession) havenStep(i, n int) riverStep {
 			s.Correct = key ^ f.shoalIndex(havenLoad)
 			s.Line += " " + d.Haven.Reach[s.Correct]
 		} else if key == 1 {
-			return j.Reverse[n]
+			s = j.Reverse[n]
+		}
+		if n == 0 {
+			w := &d.Haven.Watch
+			s.Line = w.Choice
+			s.Choices = []string{w.Slow, w.Fast, w.Feed}
 		}
 	case i == havenFinal && n == 1 && f.Marks[havenPort] == 2:
 		return j.Reverse[0]
+	}
+	if hint := f.chainHint(i, n); hint != "" {
+		s.Task = hint
 	}
 	return s
 }

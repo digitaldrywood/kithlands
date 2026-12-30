@@ -47,10 +47,10 @@ func TestEarnedPoleReach(t *testing.T) {
 	}
 }
 
-func pilotTow(t *testing.T, f *fieldSession, dir string, mode int) {
+func pilotTow(t *testing.T, f *fieldSession, dir string, mode int) *campaign {
 	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true}
 	p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "tow.json"), trialDir: dir}
-	if mode > 0 {
+	if mode > 0 && !f.done("basin_relief") {
 		c.visit("basin_vaska")
 		c.claim("basin_relief")
 		trialCheckpoint(p, dir)
@@ -149,4 +149,5 @@ func pilotTow(t *testing.T, f *fieldSession, dir string, mode int) {
 	}
 	t.Logf("tow %d %.1fs %d XP %d gold walked %.0f m", mode, c.f.Elapsed-start, c.f.Progress.XP-xp, c.f.Gold-gold, c.walked)
 	save("result")
+	return c
 }
