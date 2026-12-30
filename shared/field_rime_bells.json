@@ -32,7 +32,8 @@
     {"id":"load_bell_west_ice","name":"Ice Floe Ooze","kind":"slime","level":8,"x":-77,"z":374,"to_x":-77,"to_z":374,"livery":"60a8b8","bonusHP":100,
       "opener":{"name":"Ice spray","warning":"Leave the ring. Spread to avoid extra damage.","reach":6,"windup":1.8,"radius":2.6,"crowdPower":5,"impact":4,"recovery":1.6}},
     {"id":"fork_hound","independentPace":true,"pacePhase":0.39,"name":"Crag hound","group":"fork_watch","kind":"wolf","level":8,"x":74.7,"z":430.4,"to_x":74.8,"to_z":431,
-      "opener":{"name":"Snow rush","warning":"Sidestep the hound. It stumbles if it misses.","reach":7,"windup":2.6,"radius":1.85,"impact":1,"travel":0.5,"landing":1.45,"recovery":1.5}},
+      "opener":{"name":"Snow rush","warning":"Sidestep or guard. A hit splinters the ice.","reach":7,"windup":2.6,"radius":1.85,"impact":1,"travel":0.5,"landing":1.45,"recovery":1.5},
+      "followUp":{"name":"Ice splinters","warning":"Leave the cracked ice. Splinters slow healing.","windup":1.85,"radius":3.4,"impact":1,"woundOnHit":true}},
     {"id":"fork_slinger","independentPace":true,"pacePhase":1.39,"name":"Ridge poacher","group":"fork_watch","assistRange":9,"kind":"goblin","level":8,"x":74.6,"z":433,"to_x":74.8,"to_z":433,
       "opener":{"name":"Shale shot","warning":"Scatter or interrupt the poacher. Shale cuts through a tight group.","reach":9,"windup":3.4,"radius":2.8,"impact":4,"crowdPower":4,"recovery":1.8}}
   ]

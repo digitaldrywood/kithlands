@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Ice at Resonance Ridge · #354
+
+[Floe split and the party guard](proofs/expedition-ice-break-Omrfb4Cq/ice-break.webp) appeared together on the browser road. Two unguarded hits in the circle or one unguarded Snow rush now break the ice. The paired preset party took 218 damage instead of 137 on a two-pull. The unattended triple defeated both solo and preset parties and dropped the Auto tank. All three active routes returned. TestRidgeSplinters, TestRidgeWatchApproaches and TestEarnedRidgeWatch passed in the encounter branch.
+
 ## December 29 · A new move at 8 and mastery at 12 · #346
 
 TestClassManeuver passed across 38 legal starts. TestManeuverSwitch and TestLegacyManeuverKey passed. The headless Godot action key and hold tests passed. [Crosscut at both ranks](proofs/expedition-class-keys-cQLSAxHK/class-keys.webp) fired on 0 in a 1280×720 browser. [The Class tree](proofs/expedition-class-book-vdEL2N8t/class-book.webp) focused rank II at 12. The separate solo and trio journeys to 15 used the new action 50 and 40 times. These runs do not establish balance at 20.

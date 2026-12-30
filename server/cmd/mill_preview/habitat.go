@@ -205,7 +205,7 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 				}
 				return p.Opener.Warning, travel, false, false
 			}
-			if flagBit(e.ID) != 0 || e.ID == namesBar || e.ID == namesFlame {
+			if flagBit(e.ID) != 0 || e.ID == namesBar || e.ID == namesFlame || e.ID == "rime_pack1" || e.ID == "rime_pack3" || e.ID == "fork_hound" {
 				e.PriorityWarning = true
 				if inside > 0 {
 					return p.Opener.Warning, travel, false, false

@@ -101,6 +101,11 @@ func TestEarnedRidgeWatch(t *testing.T) {
 				c := ferryCheckpoint(t, restSaveCopy(t, path))
 				f := c.f
 				c.pressure = &partyPressure{}
+				p := &pilgrimage{campaign: c}
+				profile := os.Getenv("KITHLANDS_RIDGE_ORDER")
+				if profile != "" && f.Progress.Size > 1 {
+					p.roadOrders(profile)
+				}
 				c.dodgeWarnings = true
 				c.visit(ridgeHunt)
 				c.turn("reply:accept:" + ridgeHunt)
@@ -109,11 +114,14 @@ func TestEarnedRidgeWatch(t *testing.T) {
 					t.Fatal("could not reach ridge")
 				}
 				c.low, c.kills = 100, 0
+				c.patrolCasts, c.patrolStops, c.patrolImpacts = map[string]int{}, map[string]int{}, map[string]int{}
+				start, initial := f.Elapsed, f.Progress.HP
+				meals, drinks := f.count("ration"), f.count("water")
 				c.dodgeWarnings, c.soloBasics = mode == "active", mode == "basic"
 				c.input(fieldCommand{Go: true, point: at})
 				peak := 0
 				walking := true
-				for range 550 {
+				for range 1000 {
 					if c.wipes > 0 || c.v.Afterlife != nil {
 						break
 					}
@@ -159,9 +167,123 @@ func TestEarnedRidgeWatch(t *testing.T) {
 						c.fight()
 					}
 				}
+				t.Logf("profile=%s hp=%v to %v %.1fs damage=%d healing=%d mana=%.0f casts=%v stops=%v hits=%v", profile, initial, f.Progress.HP, f.Elapsed-start, c.pressure.damage, c.pressure.heal, c.pressure.mana, c.patrolCasts, c.patrolStops, c.patrolImpacts)
 				t.Logf("heroes=%d peak=%d wins=%d low=%d%% downs=%d wipes=%d", f.Progress.Size, peak, c.kills, c.low, c.downs, c.wipes)
 				if peak == 0 || lane == 0 && peak != 1 || c.v.Combat && c.wipes == 0 || mode == "active" && (c.wipes > 0 || f.Marks["sweep:rime_pack1"] == 0) {
 					t.Fatal("unresolved ridge approach")
+				}
+				if plan := os.Getenv("KITHLANDS_RIDGE_CHAIN"); (plan == "press" || plan == "rest") && mode == "basic" && c.downs == 0 {
+					ridgeFollow(c, plan)
+				}
+				if os.Getenv("KITHLANDS_RIDGE_CONTINUE") == "1" && mode == "active" {
+					c.provisioned = f.Progress.Size == 1
+					c.catchBreath()
+					p.completeDistrictHunt(f.wild.Regions[3])
+					t.Logf("Return %.1fs kills=%d downs=%d wipes=%d food=%d water=%d hp=%v", f.Elapsed-start, c.kills, c.downs, c.wipes, meals-f.count("ration"), drinks-f.count("water"), f.Progress.HP)
+					if c.wipes != 0 || !f.done(ridgeHunt) {
+						t.Fatal("hunt incomplete")
+					}
+				}
+			})
+		}
+	}
+}
+
+func ridgeFollow(c *campaign, plan string) {
+	c.t.Helper()
+	f := c.f
+	start, before, meals, drinks := f.Elapsed, c.kills, c.meals, c.waterConsumed
+	c.low = 100
+	for range 2 {
+		if plan == "rest" {
+			for i := range c.v.Party {
+				m := c.v.Party[i]
+				if m.HP*4 < m.MaxHP*3 && f.count("ration") > 0 {
+					c.packedBreak(i, "ration")
+				}
+				if f.Mana[i] < 70 && f.count("water") > 0 {
+					c.packedBreak(i, "water")
+				}
+			}
+		}
+		foe := strings.TrimSuffix(strings.TrimPrefix(f.huntNotice(f.wild.Regions[3]).Action, "use:"), "_ground")
+		if f.foe(foe) == nil {
+			c.fail("no ridge lead " + foe)
+		}
+		kill := c.kills
+		for n := 0; n < 1500 && c.downs == 0 && (c.v.Combat || c.kills == kill); n++ {
+			switch {
+			case c.v.Combat:
+				c.fight()
+			case len(f.path) > 0 || f.engaging != "":
+				c.turn("")
+			case f.foe(foe).dist(f.anchor()) <= engageRange:
+				c.turn("engage:" + foe)
+			default:
+				c.input(fieldCommand{Go: true, point: f.place(foe + "_ground").point})
+			}
+		}
+		if c.downs > 0 {
+			break
+		}
+		if c.v.Combat || c.kills <= kill {
+			c.fail("no further kill " + foe)
+		}
+	}
+	c.t.Logf("CHAIN %s %.1fs kills=%d downs=%d low=%d%% food=%d drinks=%d hp=%v", plan, f.Elapsed-start, c.kills-before, c.downs, c.low, c.meals-meals, c.waterConsumed-drinks, f.Progress.HP)
+}
+
+func TestRidgeSplinters(t *testing.T) {
+	for _, id := range []string{"fork_hound", "rime_pack1", "rime_pack3"} {
+		for _, response := range []string{"spread", "guard", "interrupt", "escape", "ignore"} {
+			t.Run(id+"/"+response, func(t *testing.T) {
+				f := fresh(t)
+				f.unlock("rook")
+				f.unlock("mira")
+				i, e := f.liveFoe(id)
+				f.awardXP(f.rules.Levels[e.Level-1])
+				f.rest(&f.Progress)
+				f.warpInFormation(e.add(point{X: -2}))
+				f.advanceFoe(i, .05)
+				f.advanceFoe(i, .2)
+				p := f.currentPatrol(i)
+				if e.Cast != p.Opener.Name || p.FollowUp == nil {
+					t.Fatal("missing ridge attack", e.fieldCast)
+				}
+				at := point{e.AOEX, e.AOEZ}
+				away := at.add(point{Z: -5})
+				f.Members = [3]point{at, at, away}
+				if warn := f.frame(false).Enemies[i]; warn.CastWarning != p.Opener.Warning || !warn.PriorityWarning {
+					t.Fatal("missing counter", warn.CastWarning)
+				}
+				switch response {
+				case "guard":
+					f.Shield = 4
+					f.Members[striker] = away
+				case "interrupt":
+					f.stopCast(e)
+				case "spread":
+					f.Members[striker] = away
+					if id == "fork_hound" {
+						f.Members[tank] = away
+					}
+				}
+				f.advanceFoe(i, e.Remaining+.01)
+				if response != "escape" && response != "ignore" {
+					if liveBlast(e) {
+						t.Fatal("counter failed", e.fieldCast)
+					}
+					return
+				}
+				if e.Cast != p.FollowUp.Name || e.Remaining < 1.8 || f.frame(false).Enemies[i].CastWarning != p.FollowUp.Warning {
+					t.Fatal("unreadable burst", e.fieldCast)
+				}
+				if response == "escape" {
+					f.Members[tank] = away
+				}
+				f.advanceFoe(i, e.Remaining+.01)
+				if (f.afterWound(tank, 100) < 100) != (response == "ignore") || f.afterWound(healer, 100) < 100 {
+					t.Fatal("incorrect injury", f.Progress.HP)
 				}
 			})
 		}

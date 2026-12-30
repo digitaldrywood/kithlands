@@ -2035,7 +2035,8 @@
       "id": "rime_pack1",
       "group": "fork_watch",
       "bonusHP": 84,
-      "opener": {"name":"Floe split","warning":"Move off the crack. Nearby allies take extra damage.","windup":1.8,"radius":2.6,"reach":6,"recovery":1.6,"impact":4,"crowdPower":5},
+      "opener": {"name":"Floe split","followOnCrowd":true,"warning":"Spread out. Two unguarded hits splinter the ice.","windup":1.8,"radius":2.6,"reach":6,"recovery":1.6,"impact":4,"crowdPower":5},
+      "followUp": {"name":"Ice splinters","warning":"Leave the cracked ice. Splinters slow healing.","windup":1.85,"radius":3.4,"impact":1,"woundOnHit":true},
       "kind": "slime",
       "level": 8,
       "x": 68,
@@ -2058,7 +2059,8 @@
     {
       "id": "rime_pack3",
       "bonusHP": 140,
-      "opener": {"name":"Ice spray","warning":"Leave the ring. Ice splinters hit harder when the party stacks.","windup":1.5,"radius":2.7,"reach":6,"recovery":1.4,"impact":6,"crowdPower":5},
+      "opener": {"name":"Ice spray","followOnCrowd":true,"warning":"Spread out. Two unguarded hits splinter the ice.","windup":1.5,"radius":2.7,"reach":6,"recovery":1.4,"impact":6,"crowdPower":5},
+      "followUp": {"name":"Ice splinters","warning":"Leave the cracked ice. Splinters slow healing.","windup":1.85,"radius":3.4,"impact":1,"woundOnHit":true},
       "kind": "slime",
       "level": 8,
       "x": -79,
@@ -2334,7 +2336,7 @@
       "hunt": {
         "host": "rime_watch",
         "title": "Silence on the ridge",
-        "story": "Bell crews are stranded above the snow line. Hunt a bat and an ooze on each ridge, then two more bats and an ooze. Keep west of the tuning fork to avoid the poacher and his hound.",
+        "story": "Bell crews are stranded above the snow line. Hunt a bat and an ooze on each ridge, then two more bats and an ooze. Stay west of the fork to avoid the poacher and his hound. Spread on thin ice. Regroup south if chased.",
         "finish": "Three bells, three crews home. The little one came down the pass in a shepherd’s coat.",
         "objective": "Hunt in Cloudbreak",
         "targets": [
