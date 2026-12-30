@@ -166,12 +166,23 @@ func (f *fieldSession) rigObjective(i, n int, q *questDef) {
 	if k < 0 || f.belayMark(belayFirst) == 0 {
 		return
 	}
+	d := &f.secondToll.shoals
+	t := &d.Lightship.Cradle.Tracker[k]
 	if f.belayMark(belayFirst) == k+1 && f.Marks[dockRigPlan] != dockRigRun {
 		l := &f.secondToll.shoals.Lightship.Belay.Lines[k]
 		s := l.Stages[f.belayMark(belayPhase)]
-		q.To, q.Objective = s.Site, s.Task+" "+l.Manual
+		q.To, q.Objective = s.Site, t.Posts[f.belayMark(belayPhase)]
+		q.Description += " " + s.Task + " " + l.Manual
 	} else if l := f.rigGuard(i, n); l != nil {
-		q.Objective = l.Warning
+		q.Description += " " + l.Warning
+		q.Objective = t.Approach
+		running := f.Marks[dockRigPlan] == dockRigRun
+		if running {
+			q.Objective = t.Single
+		}
+		if (running && f.belayMark(belayFirst) != k+1 || k == 1 && d.WorkSignal.armed(f)) && f.foe(d.Lightship.Cradle.Helpers[k]) != nil {
+			q.Objective = t.Pair
+		}
 	}
 }
 

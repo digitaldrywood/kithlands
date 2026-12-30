@@ -15,7 +15,13 @@ const (
 	dockRigRun   = 3
 )
 
+type dockRigTracker struct {
+	Approach, Single, Pair string
+	Posts                  [3]string
+}
+
 type dockRigPlanDef struct {
+	Tracker                                                                                                              [2]dockRigTracker
 	Question, Lead, Station, Running, Ready, Lost, Prepped, Reward, Call, Back, Retry, Return, Forfeit, Signal, Dispatch string
 	Wear, Pin, Set, Alert, Watch, Relief, Helpers                                                                        [2]string
 }
@@ -27,6 +33,10 @@ func (d *dockRigPlanDef) check(f *fieldSession) error {
 	for i, id := range d.Helpers {
 		if slices.Contains([]string{id, d.Wear[i], d.Pin[i], d.Set[i], d.Alert[i], d.Watch[i], d.Relief[i]}, "") {
 			return fmt.Errorf("missing dockRig instructions")
+		}
+		t := &d.Tracker[i]
+		if slices.Contains([]string{t.Approach, t.Single, t.Pair}, "") || slices.Contains(t.Posts[:], "") {
+			return fmt.Errorf("missing winch directions for %s", id)
 		}
 		if len(f.rules.Levels) < 19 {
 			continue

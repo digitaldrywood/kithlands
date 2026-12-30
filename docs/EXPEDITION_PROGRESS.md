@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Lightship warnings · #354
+
+The two lines in the quest tracker now show both enemies and the response. The journal retains the longer explanation. The Chrome capture docs/proofs/expedition-tracker-juR3OzQ5/tracker.webp shows the full warning at the slip. Seventeen selected tests and the separate sled reload check passed. Four earlier fresh runs, after the bridge and running launch but before the new Rime options, reached level 20 and reloaded without wipes in docs/proofs/expedition-crossings-8wAvoePP/fresh.csv. Those runs sum to 5.39 simulated hours over four characters.
+
 ## December 29 · Rime’s hospital dray · #346
 
 The last bottle delivery offers the sled, a defended case or the whole chest. Through three windbreaks the sled follows its tow ropes, shows the next shelter and marks a missed crossing in orange. Steering, an active Bulwark, retreat, a previous chest save and both earned reloads passed. TestDrayEarnedReload was skipped in the main selection and passed separately with KITHLANDS_SLED_REPLAY. The matched Mira delivery took 51.3 simulated seconds versus 73.5, although total time through 20 rose from 4941 to 4948.5 seconds with one fewer meal consumed. Chrome proof is in docs/proofs/expedition-sled-M7k61QH1/sled.webp. A 360-sample headless Godot check verified hitch position, marker resets and cleanup.

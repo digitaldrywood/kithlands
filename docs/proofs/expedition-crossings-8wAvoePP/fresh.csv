@@ -1,0 +1,5 @@
+route,group,level15_s,level20_s,ending_s,ending_xp,combat_s,kills,downs,wipes,food_15_to_20,water_15_to_20,aid_15_to_20,rests_15_to_20
+Orchard,solo,3481.5,4948.1,5098.4,14777,897.5,88,0,0,0,0,0,21
+Orchard,trio,3175.8,4819.0,5143.4,16099,743.4,92,0,0,0,1,0,22
+Lightship,solo,3460.3,4663.8,4668.3,13733,868.4,88,0,0,1,3,0,1
+Lightship,trio,3177.7,4341.7,4486.2,14966,598.2,84,0,0,0,0,0,4

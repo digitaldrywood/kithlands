@@ -18,6 +18,69 @@ func pilotDockRig(c *campaign, site string) {
 	}
 }
 
+func TestCradleTracker(t *testing.T) {
+	dir := trialBandDir(t)
+	f := fresh(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[14] - f.Progress.XP)
+	p := &pilgrimage{campaign: &campaign{t: t, f: f}, path: filepath.Join(t.TempDir(), "tracker.json")}
+	trialCheckpoint(p, dir)
+	f = p.f
+	f.awardXP(f.rules.Levels[18] - f.Progress.XP)
+	f.rest(&f.Progress)
+	f.questItem("done:shoal_rig", 1)
+	d := &f.secondToll.shoals
+	for k, track := range d.Lightship.Cradle.Tracker {
+		i, n := 14-k, k
+		q := d.Jobs[i].Quest
+		check := func(want, detail string) {
+			t.Helper()
+			view := q
+			f.rigObjective(i, n, &view)
+			if view.Objective != want || !strings.Contains(view.Description, detail) {
+				t.Fatalf("guard %d got %q / %q, want %q / %q", k, view.Objective, view.Description, want, detail)
+			}
+		}
+		f.Marks[belayFirst] = k + 1
+		f.Marks[dockRigPlan] = dockRigSlow
+		for j, s := range d.Lightship.Belay.Lines[k].Stages {
+			f.Marks[belayPhase] = j
+			check(track.Posts[j], s.Task)
+		}
+		f.Marks[belayFirst] = 2 - k
+		check(track.Approach, d.Lightship.Belay.Lines[k].Warning)
+		f.Marks[dockRigPlan] = dockRigRun
+		check(track.Pair, d.Lightship.Cradle.Alert[k])
+		f.Marks[belayFirst] = k + 1
+		check(track.Single, d.Lightship.Cradle.Watch[k])
+	}
+}
+
+func TestEarnedCradleTracker(t *testing.T) {
+	source := os.Getenv("KITHLANDS_CRADLE_TIED")
+	if source == "" {
+		t.Skip("requires an earned port-first launch before reporting the winch")
+	}
+	dir := trialBandDir(t)
+	p, save := earnedDrillFrom(t, dir, source, "cradle")
+	c := p.campaign
+	d := &c.f.secondToll.shoals
+	winch := d.Jobs[12].Steps[2].Site
+	pierChoice(c, winch, ":report")
+	if c.v.Council == nil || c.v.Council.Clue != d.Lightship.Cradle.Dispatch {
+		c.fail("missing pair warning")
+	}
+	replyPier(c, winch, ":dispatch")
+	s := c.f.shoalStep(13, 0)
+	pierChoice(c, s.Site, ":"+c.f.shoalAnswer(13, 0, s.Correct, s))
+	trialCheckpoint(p, dir)
+	row := mintGuideEntry(t, c.v, d.Jobs[13].Quest.ID)
+	if row.Objective != d.Lightship.Cradle.Tracker[1].Pair || !strings.Contains(row.Description, d.Lightship.Cradle.Alert[1]) || c.v.Combat {
+		c.fail("lost pair clue " + row.Objective + " " + row.Description)
+	}
+	save("approach")
+}
+
 func TestCradlePlan(t *testing.T) {
 	dir := trialBandDir(t)
 	f := fresh(t)

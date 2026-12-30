@@ -501,6 +501,10 @@
    "ready":"Wind the side to barricade first. Block, dodge or interrupt both feeds to earn the crew’s help.",
    "set":["Port · Hold the thief, face bloom + fry","Starboard · Hold the fry, face rat + thief"],
    "helpers":["shoal_gang","shoal_darter"],
+   "tracker":[
+    {"approach":"Wick · Fight the rat by the top sack","single":"West wick · Dodge the rat’s leap","pair":"Rat + thief · Dodge both at the wick","posts":["Hook the wick west of the glass","Pull the spool to the west brake","Land the spool at the west cleat"]},
+    {"approach":"Rudder · Skirt the fry to the south","single":"East rudder · Spread for the bloom","pair":"Bloom + fry · Spread and dodge","posts":["Lift the blade east of the glass","Pull the wedge to the east brake","Land the wedge at the east cleat"]}
+   ],
    "alert":["Thief at the wick! Step out of Gantry fall.","Fry at the rudder! Dodge both rings."],
    "watch":["West wick. Stop Grease gnaw. Dodge the leap.","East rudder. Spread before pulling. Stop Oil siphon."],
    "lost":"The feed snapped a line. The crew must stay to mend it. Finish the launch without them.",
