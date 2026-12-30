@@ -69,7 +69,7 @@ func TestFrameBookScratch(t *testing.T) {
 	if !reflect.DeepEqual(first["quests"], kept["quests"]) {
 		t.Fatal("prior journal changed")
 	}
-	if f.frameBook != nil || len(f.bookScratch) != 0 || cap(f.bookScratch) == 0 {
+	if f.frameBook != nil || f.siteScan != nil || len(f.bookScratch) != 0 || cap(f.bookScratch) == 0 {
 		t.Fatal("working book still active")
 	}
 	for _, q := range f.bookScratch[:cap(f.bookScratch)] {

@@ -792,6 +792,7 @@ type fieldSession struct {
 	wild              wildRoads
 	questBook         []questDef
 	frameBook         []questDef
+	siteScan          *siteScan
 	frameBookSize     int
 	bookScratch       []questDef
 	classUtilities    map[string]classUtility

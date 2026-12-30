@@ -388,6 +388,12 @@ func (f *fieldSession) investigationAt(site string) *questDef {
 	if site == "" {
 		return nil
 	}
+	if f.siteScan != nil {
+		if q := f.siteScan.investigations[site]; q != nil {
+			return q
+		}
+		return f.acrossAt(site)
+	}
 	for i := range f.questBook {
 		q := &f.questBook[i]
 		if q.WorkSite == site && f.needsInvestigation(*q) && f.hostStatus(*q) == "active" {

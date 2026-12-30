@@ -966,9 +966,10 @@ func (f *fieldSession) litterPending(site string) bool {
 }
 
 func (f *fieldSession) shoalCurrent(site string) (int, int) {
-	for i := range f.secondToll.shoals.Jobs {
-		q := &f.secondToll.shoals.Jobs[i].Quest
-		if q.Level > len(f.rules.Levels) || f.Marks["accepted:"+q.ID] == 0 || !f.done(q.After) || f.done(q.ID) {
+	jobs := f.secondToll.shoals.Jobs
+	for _, i := range f.activeSiteJobs(jobs) {
+		q := &jobs[i].Quest
+		if q.Level > len(f.rules.Levels) {
 			continue
 		}
 		if n := f.progress(*q); n < q.Goal && f.shoalStep(i, n).Site == site {

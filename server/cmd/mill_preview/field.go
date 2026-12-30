@@ -1421,6 +1421,29 @@ func (f *fieldSession) impactName(i int) string {
 	return name
 }
 
+type siteScan struct {
+	jobs           map[*coalJob][]int
+	investigations map[string]*questDef
+}
+
+func (f *fieldSession) beginSiteScan() *siteScan {
+	scan := &siteScan{jobs: make(map[*coalJob][]int), investigations: make(map[string]*questDef)}
+	for i := range f.questBook {
+		q := &f.questBook[i]
+		if q.WorkSite != "" && f.needsInvestigation(*q) {
+			scan.investigations[q.WorkSite] = f.investigationAt(q.WorkSite)
+		}
+	}
+	for i := range f.memories {
+		q := &f.memories[i]
+		if f.needsInvestigation(*q) {
+			site := q.inspectionSite()
+			scan.investigations[site] = f.investigationAt(site)
+		}
+	}
+	return scan
+}
+
 func (f *fieldSession) frame(init bool) fieldFrame {
 	if f.creating {
 		return f.creationFrame(init, "")
@@ -1793,6 +1816,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	if f.Marks[canvasWatch] != 0 {
 		f.tidePilotHint(&frame)
 	}
+	f.siteScan = f.beginSiteScan()
 	for _, site := range f.world.Sites {
 		if site.Tone > 0 && f.Marks["visit:"+site.ID] > 0 {
 			frame.RungBells = append(frame.RungBells, site.ID)
@@ -1871,6 +1895,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			}
 		}
 	}
+	f.siteScan = nil
 	slices.SortStableFunc(frame.Nearby, func(a, b fieldOption) int {
 		qa, qb := f.investigationAt(a.ID), f.investigationAt(b.ID)
 		if (qa != nil) != (qb != nil) {

@@ -296,6 +296,28 @@ func (f *fieldSession) tollStep(q *shiftQuest, i int) (site, task string, ready 
 	return "toll_crew", "Report to Skipper Nessa", true
 }
 
+func (f *fieldSession) activeSiteJobs(jobs []coalJob) []int {
+	if len(jobs) == 0 {
+		return nil
+	}
+	if f.siteScan != nil {
+		if ids, ok := f.siteScan.jobs[&jobs[0]]; ok {
+			return ids
+		}
+	}
+	var active []int
+	for i := range jobs {
+		q := &jobs[i].Quest
+		if f.Marks["accepted:"+q.ID] != 0 && !f.done(q.ID) && f.done(q.After) {
+			active = append(active, i)
+		}
+	}
+	if f.siteScan != nil {
+		f.siteScan.jobs[&jobs[0]] = active
+	}
+	return active
+}
+
 func (f *fieldSession) tollOption(site fieldSite) (option, bool) {
 	if strings.HasPrefix(site.ID, "toll_chart_") {
 		return option{ID: site.ID, Label: site.Name}, f.surveyLiftCard(site) != nil

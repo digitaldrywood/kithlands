@@ -486,9 +486,11 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 }
 
 func (f *fieldSession) choirCurrent(site string) (int, int) {
-	for i, j := range f.secondToll.coal.Choir.Jobs {
+	jobs := f.secondToll.coal.Choir.Jobs
+	for _, i := range f.activeSiteJobs(jobs) {
+		j := &jobs[i]
 		q := j.Quest
-		if q.Level > len(f.rules.Levels) || !f.done(q.After) || f.done(q.ID) || f.Marks["accepted:"+q.ID] == 0 {
+		if q.Level > len(f.rules.Levels) {
 			continue
 		}
 		if i == 3 && site == j.Steps[0].Site && f.Marks[choirCall] == choirRescue && f.progress(q) == 1 && !f.inBattle() {

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Late journey server cost · #346
+
+The server builds the list of active work once per frame across five regions. For 1,400 replayed inputs at levels 15, 18 and 20, the 95th percentile fell from 5.96 to 5.07 ms, 6.33 to 4.92 ms and 5.62 to 5.04 ms. All tick digests and 17 sampled frames agreed after sorting benefit order. Seven focused checks passed including journal invalidation, scratch cleanup and return signs. Client frame time remains unmeasured in this comparison.
+
 ## December 30 · The way home from Orr · #354
 
 [Three stops on the way home](proofs/expedition-orchard-home-h9Tf2Ixf/home.webp) show where to ride from the cage, which two boats to board and where to walk after arriving at Customs. These directions appear after the roof job. The trio returned with the orchard report intact. Verified in headless Chromium and with TestKilnChoir on both routes, TestQuayReturn and TestOrchardReturnSigns.

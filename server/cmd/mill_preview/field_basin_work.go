@@ -7,11 +7,10 @@ import (
 )
 
 func (f *fieldSession) basinCurrent(site string) (int, int, riverStep) {
-	for i, j := range f.secondToll.basin.Jobs {
+	jobs := f.secondToll.basin.Jobs
+	for _, i := range f.activeSiteJobs(jobs) {
+		j := &jobs[i]
 		q := j.Quest
-		if f.done(q.ID) || !f.done(q.After) || f.Marks["accepted:"+q.ID] == 0 {
-			continue
-		}
 		n := f.progress(q)
 		if n >= q.Goal {
 			continue
