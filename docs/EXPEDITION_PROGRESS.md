@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Fresh journeys after the Ridge change · #354
+
+[Four uninterrupted trial journeys](proofs/expedition-ridge-AGy9c489/journeys.csv) from creation through the level 20 return and reload passed on 7e5ac287f. TestFreshTwenty took 75.2–83.5 simulated minutes per route and 5.36 hours in aggregate, with zero downs. Solo Lightship reached 10% health. The first batch lost its temporary data during cleanup and is excluded. These direct routes skip the optional escort and elite challenge. Neither first-time player duration nor the 34-hour budget through level 20 has been demonstrated.
+
 ## December 29 · Resonance Ridge pulls · #354
 
 [The tuning fork](proofs/expedition-lookouts-GSChiXfU/lookouts.webp) can draw one, two or three enemies. TestEarnedRidgeWatch used earned solo and trio saves. Both active triple pulls won at 44% minimum health. Both idle and basic-only trios wiped on the triple. The idle trio survived the pair at 23% while the idle solo hero died. TestEarnedRidgeBell completed the hunt and lamp paths on both saves. Retreat, retry, web reload, native reload, validation and balance simulation passed. Checked the single and linked fight warnings in Chrome. Fresh level 20 runs remain separate.

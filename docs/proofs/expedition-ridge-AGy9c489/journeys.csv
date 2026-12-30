@@ -1,0 +1,5 @@
+commit,route,party,simulated_seconds,combat_seconds,encounters,actions,metres,level,xp,minimum_hp_pct,downs,gold
+7e5ac287f,Orchard,solo,5010.2,865.2,89,2215,14458,20,14759,37,0,1294
+7e5ac287f,Orchard,trio,4957.7,671.1,94,2301,15353,20,16094,19,0,1351
+7e5ac287f,Lightship,solo,4807.8,936.4,90,2111,13104,20,13723,10,0,1180
+7e5ac287f,Lightship,trio,4509.0,610.2,89,2073,14011,20,14998,22,0,1156
