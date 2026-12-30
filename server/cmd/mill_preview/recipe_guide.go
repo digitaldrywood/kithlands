@@ -98,6 +98,10 @@ func (f *fieldSession) previewReplacement(r *fieldRecipe, kit *gearLoadout) {
 	next := f.gearAtSerial(r.Output, lo, hi, f.craftedLevel(*r), f.Serial+1)
 	if r.pattern != nil {
 		r.pattern.applyBonus(&next)
+	} else if r.bridle != 0 {
+		if v := f.bridleFit(); v != nil {
+			(&gearPattern{Bonus: v.Bonus}).applyBonus(&next)
+		}
 	}
 	change := f.comparison(next, kit)
 	wearer := f.hero(f.wearer(next)).Name

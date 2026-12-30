@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · A choice at the forge and a second crew at risk · #354 and #355
+
+Ren’s [hoist repair](proofs/expedition-bridle-H37mhYtR/bridle.webp) led to fitted guards for both smiths at 13. After Coal Orchard’s roof decision, [defend the exposed crew](proofs/expedition-canvas-KyLySBU3/canvas.webp). The unattended party lost the shelter in 6.8 seconds. The solo hero drove off both attackers at 24% health and the preset party stayed above 96%. Ten targeted checks passed including both earned routes, the recipe catalog, Saltglass road coverage and the eastern hive’s close-range counter. The earlier full run had seven failures. A combined rerun of those failures is pending. No human time credited.
+
 ## December 29 · Isca and Commander Weylock · #354
 
 The level 12 [Isca rescue](proofs/expedition-sail-MTEj5gIc/sail.webp) took 117.9 and 74.9 seconds in two automated runs. Both earned Tide stitch. The level 20 [quarantine fight](proofs/expedition-quarantine-CDA38GqO/quarantine.webp) took 49.1 seconds solo with the brake and 14.2 seconds with a preset party without it. The healer removed the curse after reload with lower healing and mana reserves. Eleven focused tests passed along with desktop creation and reload and browser reload. The 455 briefs are plans. Continuous runs with these detours and human timing remain open.

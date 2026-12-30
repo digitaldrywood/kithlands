@@ -42,6 +42,7 @@ type coalChoir struct {
 		hammerOff, pipeOff         []fieldPhase
 	}
 	Trolley slateTrolley
+	Shelter slateShelter
 
 	Choir struct {
 		fieldRect
@@ -150,6 +151,9 @@ func (f *fieldSession) checkChoir() error {
 	}
 	if f.material(d.Lens.Item).ID == "" || d.Lens.Lead == "" || d.Lens.Saved == "" || d.Lens.Lost == "" {
 		return fmt.Errorf("missing oil thief lens")
+	}
+	if err := f.checkShelter(); err != nil {
+		return err
 	}
 	if err := d.Trolley.check(f); err != nil {
 		return err
@@ -458,6 +462,9 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 					}
 					q.Coda += " " + f.secondToll.mint.News.Lead
 				}
+				if d.Shelter.Quest.Goal > 0 && !f.done(shelterQuest) {
+					q.Coda += " " + d.Shelter.Lead
+				}
 				q.ReadyLine += " " + q.Coda
 			}
 		} else {
@@ -469,7 +476,7 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return f.cisternBook(book)
+	return f.shelterBook(f.cisternBook(book))
 }
 
 func (f *fieldSession) choirCurrent(site string) (int, int) {
@@ -511,7 +518,7 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 		}
 		return c
 	}
-	if f.sittingCard(site.ID, c, add) || f.cisternCard(site.ID, c, add) || !f.workingBellows() && f.hoodCard(site.ID, c, add) || f.filterCard(site.ID, c, add) {
+	if f.shelterCard(site.ID, c, add) || f.sittingCard(site.ID, c, add) || f.cisternCard(site.ID, c, add) || !f.workingBellows() && f.hoodCard(site.ID, c, add) || f.filterCard(site.ID, c, add) {
 		return c
 	}
 	i, n := f.choirCurrent(site.ID)
@@ -597,6 +604,10 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 	if dest != "" {
 		f.warpInFormation(f.place(dest).point)
 		f.Progress.Message = f.place(dest).Name
+		return
+	}
+	if strings.HasPrefix(verb, "canvas:") {
+		f.shelterReply(site, verb)
 		return
 	}
 	if strings.HasPrefix(verb, "sitting:") {

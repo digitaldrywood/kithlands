@@ -82,6 +82,10 @@ After collecting your Mint wages, take two spare rations and one water to the Co
 
 After First water, ask Neve at the Orchard Weigh House about [The last slice](docs/proofs/expedition-crust-Rqmtxwdt/crust.webp). Search the nursery grate for windfalls. At her griddle, make trail rations to reach Cooking 25. Bake the pie with one ration, an apple and sage. Feed the cage crew to catch the first falling weight, or feed the chain hands and dodge the throw to crack the crab’s shell.
 
+## Build a hoist or defend the wagon
+
+At level 13, ask Ren at the Shares about the broken hoist. A smith can choose a brake shoe for armor or a lifting hook for power. In the level 20 Orchard trial, talk to Pell after you distribute the slate. Draw the coalwing away from the wagon. You can spend a supply to keep its mate away or fight both for extra provisions.
+
 ## Free the families on Voss’s list
 
 After the Lightship at level 20 in the trial, take on Commander Weylock. Rig the winch at the mirror or ask Ida for help if you rescued her. Interrupt the gunner and pull the chain away from the crew.

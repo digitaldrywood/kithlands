@@ -107,6 +107,9 @@ func (f *fieldSession) bindPatterns() error {
 // Use permanent discoveries, including those from older saves. The client
 // only sees a preview. Always check the server flags again when crafting.
 func (f *fieldSession) knowsPattern(r fieldRecipe) bool {
+	if r.bridle != 0 {
+		return f.Marks[bridleChoice] == r.bridle && (f.done(bridleQuest) || f.bridleStage() >= 5)
+	}
 	if r.glassMould != 0 {
 		return f.Marks[glassChoice] == r.glassMould && (f.done(glassQuest) || f.stillActive() && f.progress(f.secondToll.works.still.Quest) >= 5)
 	}

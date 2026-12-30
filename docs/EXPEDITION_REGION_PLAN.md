@@ -249,6 +249,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.62 shoal_names | Level 19 after .43, optional trial only | Trace Voss’s last three passengers to the fathom marks. Dodge Korr’s sledge. Save the provisions by closing on Senn or soak the covers to stop his second throw. Help Ida and her boys through the hatch. | 0 XP, 0 gold, fitted wrist armor and two stews or compresses on the dry route |
 | Z03.63 salt_stitch | Level 12 after salt_roof | Gather flax at the nets or buy it. Bandage a runner or keep a dressing for the lookout. | 0 XP, 0 gold, Tide stitch recipe |
 | Z03.64 shoal_flag | Level 20 after .45, optional trial only | Commander Weylock is charging the families on Voss’s list to leave. Rig the winch at the mirror, call on Ida after .62, or take both guards at once. Stop the gunner’s curse shot and draw the chain clear of the crew. | 0 XP, 0 gold, one rare Chain of Free Passage fitted for power or armor. |
+| Z03.65 salt_pin | Level 13 after salt_shares, Blacksmithing | Salvage two pieces of iron for Ren and test a hoist brake or a counterweight. | 0 XP, 0 gold, a pair of fitted guards and the chosen wrist pattern |
 
 ### Coal Orchard · Tip Yard and the leat
 
@@ -287,6 +288,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z04.31 coal_tread | Level 16 after .15, optional trial only | Salvage a tread plate from the bogie. Use the Ironbound’s earned key or unload the pin. Forge the cleats with spare iron or pay Myra 45 gold. | 0 XP, 0 gold and fitted rare Railwalk boots |
 | Z04.32 coal_night | Level 20 after repairing the roof and passenger line, trial only | Take the relief car through three guarded stops. Plan when to split the attackers and when to recover. | 0 XP, 0 gold, fitted cuffs and either free rest or an ore counter |
 | Z04.33 coal_slice | Level 16 after First water, optional trial only | Harvest the nursery grate, bake Neve’s pie at her griddle and choose whether the cage crew or chain hands eat first. | 0 XP, 0 gold, permanent Watchman’s pie variant and one catch or stronger fracture at the Balance Cage |
+| Z04.34 coal_canvas | Level 20 after .26, optional trial only | Protect the crew left without a roof. Draw the coalwing away from the slate wagon or interrupt its dive. Spend the pickers’ oil or glassworks’ water to drive off its mate and prevent one fire. The kitchen runner can help once. | 0 XP, 0 gold. One fitted helm and two stews or sage compresses if both attackers are defeated. |
 
 ### The Walking Wood · Swallow Row
 

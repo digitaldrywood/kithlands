@@ -9,6 +9,15 @@ import (
 )
 
 func learnPatternForTest(f *fieldSession, r fieldRecipe) {
+	if len(r.benchLessons) > 0 {
+		f.questItem("done:"+r.benchLessons[0], 1)
+		return
+	}
+	if r.bridle != 0 {
+		f.questItem("done:"+bridleQuest, 1)
+		f.Marks[bridleChoice] = r.bridle
+		return
+	}
 	if r.glassMould != 0 {
 		f.questItem("done:"+glassQuest, 1)
 		f.Marks[glassChoice] = r.glassMould

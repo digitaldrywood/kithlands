@@ -197,6 +197,14 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 					return cue, travel, false, false
 				}
 			}
+			if shelterBit(e.ID) != 0 {
+				e.PriorityWarning = true
+				d := &f.secondToll.coal.Choir.Shelter
+				if f.place(d.Site).dist(point{e.AOEX, e.AOEZ}) <= e.Radius {
+					return d.Warning, travel, false, false
+				}
+				return p.Opener.Warning, travel, false, false
+			}
 			if flagBit(e.ID) != 0 || e.ID == namesBar || e.ID == namesFlame {
 				e.PriorityWarning = true
 				if inside > 0 {

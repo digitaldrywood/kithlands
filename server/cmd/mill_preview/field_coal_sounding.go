@@ -509,6 +509,9 @@ func (f *fieldSession) emberSowReply(site, verb string) {
 }
 
 func (f *fieldSession) sowDormant(id string) bool {
+	if bit := shelterBit(id); bit != 0 {
+		return f.Marks[shelterFlock]&bit == 0
+	}
 	if strings.HasPrefix(id, "mess_") {
 		return !f.sittingGuard(id)
 	}

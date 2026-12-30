@@ -79,11 +79,15 @@ func TestWildPursuit(t *testing.T) {
 
 func wildRoadSites(t *testing.T, f *fieldSession) map[string]string {
 	t.Helper()
-	files, err := filepath.Glob(filepath.Join(fieldShared, "field_winter*.json"))
-	if err != nil {
-		t.Fatal(err)
+	var files []string
+	for _, pattern := range []string{"field_winter*.json", "field_salt_*.json"} {
+		matches, err := filepath.Glob(filepath.Join(fieldShared, pattern))
+		if err != nil || len(matches) == 0 {
+			t.Fatalf("missing site layers for %s: %v", pattern, err)
+		}
+		files = append(files, matches...)
 	}
-	for _, name := range []string{"wilderness", "crossing", "sunwash", "pier_supply", "hind", "reed_crown", "orchard_return", "garden_return", "lodge_return", "pines_return", "salt_reach", "salt_arrival", "salt_dive", "salt_house", "salt_stores", "tide_return", "gallery_return", "stag", "floe", "salt_works", "undertow", "collar", "rime_bells", "fen_return", "cloister_return", "ballad", "salt_sound", "salt_mint", "springhead", "glasscase", "seedbed", "shelter", "coal_arrival", "coal_spill", "coal_meadow", "coal_yard", "objection", "relief", "thrush", "rime_line", "oven", "roost_exchange", "gallery_stubs", "beacon", "print", "tide_beacon"} {
+	for _, name := range []string{"wilderness", "crossing", "sunwash", "pier_supply", "hind", "reed_crown", "orchard_return", "garden_return", "lodge_return", "pines_return", "tide_return", "gallery_return", "stag", "floe", "undertow", "collar", "rime_bells", "fen_return", "cloister_return", "ballad", "springhead", "glasscase", "seedbed", "shelter", "coal_arrival", "coal_spill", "coal_meadow", "coal_yard", "objection", "relief", "thrush", "rime_line", "oven", "roost_exchange", "gallery_stubs", "beacon", "print", "tide_beacon"} {
 		files = append(files, filepath.Join(fieldShared, "field_"+name+".json"))
 	}
 	expected := map[string]string{}
@@ -883,7 +887,11 @@ func TestWildPatrolStrikes(t *testing.T) {
 						t.Fatal("lost the patrol warning", e.Cast)
 					}
 					if dodge {
-						f.Members[0] = point{e.AOEX, e.AOEZ - strike.Radius - 1}
+						if strike.VolleyBeyond > 0 {
+							f.Members[0] = e.add(point{X: -f.approachReach()})
+						} else {
+							f.Members[0] = point{e.AOEX, e.AOEZ - strike.Radius - 1}
+						}
 					}
 					before := f.Progress.HP[0]
 					f.advanceFoe(i, e.Remaining+.01)

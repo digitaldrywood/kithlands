@@ -608,6 +608,7 @@ func (f *fieldSession) recall() {
 	f.holdLaunch()
 	f.resetHoldThreat()
 	f.resetFlag()
+	f.resetShelter(false)
 	f.resetHelmWatch()
 	f.releaseLoft()
 	f.holdPump()
@@ -723,6 +724,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		f.lessonHit(e, actor, kind, amount)
 	}
 	e.HP -= amount
+	if e.ID == shelterWing {
+		f.callSootwing(e)
+	}
 	if amount > 0 && (kind == "slash" || kind == "rush") {
 		f.Attack[actor] = max(f.Attack[actor], f.tacticSkill(kind).Recovery)
 	}
@@ -755,6 +759,10 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	e.endWindup()
 	if f.Target == e.ID {
 		f.Target = ""
+	}
+	if shelterBit(e.ID) != 0 {
+		f.finishShelter(e)
+		return
 	}
 	if bit := flagBit(e.ID); bit != 0 {
 		f.flagDown(e, bit)
@@ -1668,6 +1676,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if e.ID == mintSeizer && p.Trap != nil && cast == p.Trap.FollowUp.Name && f.ventMint(e) {
 			return
 		}
+		if shelterBit(e.ID) != 0 && opening && f.coalwingImpact(center, radius) {
+			return
+		}
 		if e.ID == stingingFry && p.Trap != nil && cast == p.Trap.Opener.Name {
 			if caught > 0 || p.Trap.counterReady(e, f.Progress.HP) {
 				f.schoolRush(e, p.Trap, center)
@@ -1787,6 +1798,12 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if e.ID == cisternBoss && e.Hits == 0 && e.Timer <= 0 && e.dist(pos) <= phase.Pursuit && f.mesh.clear(e.point, pos) {
 			e.Hits = 2
 			f.markLevy(e, phase, victim)
+			return
+		}
+		if shelterBit(e.ID) != 0 && e.Timer <= 0 && e.Hits != 2 && p.Opener != nil {
+			s := p.Opener
+			e.Hits = 2
+			f.markCast(e, s.Name, s.Windup, s.Radius, f.anchor())
 			return
 		}
 		if e.ID == flagGunner && f.fireFlagShot(e, p) {
@@ -2318,6 +2335,9 @@ func (f *fieldSession) fight(dt float64) {
 		f.checkCraneLine()
 	}
 	f.advanceHelmWatch()
+	if f.Marks[shelterWatch] != 0 {
+		f.checkShelterWatch()
+	}
 	if f.Marks[flagActive] != 0 {
 		f.checkFlagWatch()
 	}

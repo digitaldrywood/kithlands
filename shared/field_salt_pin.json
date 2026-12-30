@@ -1,0 +1,48 @@
+{
+ "bridle":"wild","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"pin_rail","name":"Broken iron rail","kind":"mine","prop":"Ore","wild":true,"x":72,"z":756},
+  {"id":"pin_runner","name":"Bent iron runner","kind":"mine","prop":"Ore","wild":true,"x":95,"z":788},
+  {"id":"toll_pier_works_bridle","name":"Pin swage","kind":"toll","prop":"Anvil","wild":true,"x":93,"z":741},
+  {"id":"pin_forge","name":"Hoist forge","kind":"forge","prop":"Anvil","wild":true,"x":96,"z":749}
+ ],
+ "pin":{
+  "quest":{"id":"salt_pin","name":"The bridle pin","npc":"salt_ren","after":"salt_shares","level":13,"icon":"ore","partyGuide":"Solo · Blacksmithing",
+   "description":"Ren • My sister’s been practising knots with one hand. She wants her spot at the winch back. I asked what I could do to help. She held out this pin, bent double, and said, ‘Stand under a load with that in it.’ I’ll work the bellows if you can mend it.",
+   "objective":"Salvage the broken iron rail south of Ren and the bent runner below the Sun House.",
+   "benefit":"Learn one fitted wrist pattern. Brake adds 2 armor. Counterweight adds 2 power. Keep the first pair.",
+   "readyLine":"She’s already hoisted two baskets. Left me a note in the third. ‘Your turn to carry lunch.’",
+   "returnNote":"Show Ren your new guards at the Shares."},
+  "trade":"Blacksmithing","ore":"iron","stone":"crystal","vein":"salt_glass","forge":"pin_forge","swage":"toll_pier_works_bridle",
+  "lead":"If you’re a smith, I still need a hand with the winch. You can learn Blacksmithing in Trades.",
+  "training":"Put a Blacksmith in charge. Relearn Blacksmithing in Crafting › Trades if needed.",
+  "seams":[
+   {"site":"pin_rail","task":"Mine the broken iron rail on Roof Run south of Ren."},
+   {"site":"pin_runner","task":"Mine the bent runner south of Starfall crystal. Watch for the glass crawler."}
+  ],
+  "spare":"Two iron shoes come loose. Keep the extra ore.",
+  "short":"Each heat takes one unpromised iron ore. Mine either broken rail or bring your own.",
+  "choose":"Pick a repair at the pin swage just south of the share hoist. Bring three iron ore.",
+  "offer":"The brake stops a basket if she lets go. The counterweight lets her raise one with her good arm. Your first stroke fixes the design. Three heats, one iron each.",
+  "leave":"Leave the forge","retry":"The test strip buckles. The pin and ore are safe. Try again.",
+  "practice":"Forge Stonecut edges until Blacksmithing 2, or switch back to the smith who fitted the pin.",
+  "glass":"Mine Starfall crystal south of the Sun lens for the wrist joint.",
+  "make":"At the hoist forge southeast of the swage, make %s.",
+  "repairs":[
+   {"label":"Hammer a brake shoe · +2 armor guards","bonus":{"armor":2},
+    "result":"The shoe bites into the drum as soon as she lets go.",
+    "recipe":{"id":"pin_brake","name":"Catchpaw guards","station":"forge","level":2,"quality":3,"needs":{"iron":1,"crystal":1},"output":"weircuff","profession":"Blacksmithing","description":"Fitted wrists · Brake shoe adds 2 armor.","source":"The bridle pin · Ren at the Shares"},
+    "heats":[
+     {"task":"Flatten the brake shoe at the pin swage. Keep the tooth clear.","clue":"The heel carries the pin. The sharp tooth has to catch the drum before the basket slips. Where can you strike it flat?","choices":["Strike the tooth","Flatten the heel"],"correct":1},
+     {"task":"Fit the spring at the pin swage. Test the brake without a hand on the lever.","clue":"She needs to let go to tie each sack. Where should the spring push when her hand leaves the lever?","choices":["Press the shoe against the drum","Pull the shoe clear"],"correct":0}
+    ]},
+   {"label":"Draw a lifting hook · +2 power guards","bonus":{"power":2},
+    "result":"She lifts the load with one hand. The little weight stops just shy of the ground.",
+    "recipe":{"id":"pin_lift","name":"Loadbinder guards","station":"forge","level":2,"quality":3,"needs":{"iron":1,"crystal":1},"output":"weircuff","profession":"Blacksmithing","description":"Fitted wrists · Counterweight adds 2 power.","source":"The bridle pin · Ren at the Shares"},
+    "heats":[
+     {"task":"Set the lifting hook at the pin swage. Balance the beam.","clue":"A six-pound basket hangs two holes from the pivot. Hang the four-pound weight on the opposite arm. The farther out it sits, the more it lifts.","choices":["Use the third hole","Use the second hole"],"correct":0},
+     {"task":"Shorten the travel at the pin swage. Leave room beneath the weight.","clue":"The weight drops three feet for every two feet the basket rises. The basket must rise four feet. Allow one foot for the stop. How much clearance?","choices":["Five feet","Seven feet"],"correct":1}
+    ]}
+  ]
+ }
+}
