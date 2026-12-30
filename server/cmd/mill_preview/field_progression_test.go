@@ -293,9 +293,25 @@ func TestRegionalQuestDifficulty(t *testing.T) {
 	for _, r := range f.wild.Regions {
 		check(r.Hunt.Title, r.Level, r.Hunt.Patrols)
 		for _, p := range f.world.Patrols {
-			if f.inHuntDistrict(r, p.point) {
-				check(r.Name, r.Level, []string{p.ID})
+			if !f.inHuntDistrict(r, p.point) {
+				continue
 			}
+			district, level := r.Name, r.Level
+			switch p.ID {
+			case bellEast, bellWest:
+				if !f.saltCeasefire(p.ID) {
+					t.Errorf("%s hunts before the bell coat encounter", p.ID)
+				}
+				q := f.secondToll.tern.Bell.Quest
+				district, level = q.Name, q.Level
+			case chainHound, chainSlinger:
+				if !f.encounterDormant(p.ID) {
+					t.Errorf("%s hunts before the collar encounter", p.ID)
+				}
+				q := f.secondToll.collar.Quest
+				district, level = q.Name, q.Level
+			}
+			check(district, level, []string{p.ID})
 		}
 	}
 }

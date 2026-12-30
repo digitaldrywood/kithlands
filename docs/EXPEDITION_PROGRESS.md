@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Check ambushes at their own level · #354
+
+The regional test treated two level 5 clapper thieves and a level 9 riveter as freely roaming in level 2 and 6 zones. They only appear in later quest encounters. TestRegionalQuestDifficulty now requires the ambushers to be inactive before their quests and checks the same two-level limit against each quest. The ordinary patrol check is unchanged. Bell coat, collar counterplay, pay dispute, Vale clearance and pledge homecoming passed together.
+
 ## December 29 · Carry supplies from the Mint · #354
 
 TestFreshTwenty now records actual consumption from the Mint departure and can bypass the roadside bunks. Both roads, solo and party, completed from creation and reloaded at 20 in 5.37 combined simulated hours across four repeated runs. See docs/proofs/expedition-supplies-mknnfbf_/journeys.csv. One Lightship trio finished without a meal or drink and carried 1,156 gold home. First-play hours remain unknown.
