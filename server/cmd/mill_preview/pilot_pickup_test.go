@@ -8,7 +8,7 @@ import (
 
 func (c *campaign) reviewTrialPickup(id string) {
 	f := c.f
-	if c.budget == nil || len(f.rules.Levels) != 20 || c.v.Level < 15 || !f.done("salt_wages") || c.v.Combat || c.v.Council != nil {
+	if c.budget == nil || len(f.rules.Levels) < 20 || c.v.Level < 15 || !f.done("salt_wages") || c.v.Combat || c.v.Council != nil {
 		return
 	}
 	hero := f.Lineup[f.Leader]

@@ -20,6 +20,7 @@ const (
 )
 
 type walkingWood struct {
+	Frontier   frontierLevels
 	Watch      woodWatch
 	Yoke       woodYoke
 	Pull       woodPullRule
@@ -351,7 +352,7 @@ func (f *fieldSession) woodBook(book []questDef) []questDef {
 				route := f.Marks[woodRoute]
 				q.Coda = d.Endings[woodBank(0, route)] + " " + fmt.Sprintf(d.Crossing, d.Sides[woodBank(f.woodIndex(), route)])
 				if !f.done("basin_fry") {
-					q.Coda += " " + f.secondToll.basin.Passage.Wood[woodBank(0, route)]
+					q.Coda += " " + f.basinLead(f.secondToll.basin.Passage.Wood[woodBank(0, route)])
 				}
 				q.ReadyLine += " " + q.Coda
 			}

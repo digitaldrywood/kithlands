@@ -21,6 +21,7 @@ const (
 )
 
 type lanternShelf struct {
+	Frontier  frontierLevels
 	Habitat   habitat
 	Circle    streetCircle
 	Tradition tradition
@@ -249,7 +250,7 @@ func (f *fieldSession) shelfBook(book []questDef) []questDef {
 	d := &f.secondToll.shelf
 	for i, j := range d.Jobs {
 		q := j.Quest
-		if !f.done(q.After) || f.activeLevel() < 20 && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
+		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
 			continue
 		}
 		if q.ID == shelfKnock || q.ID == shelfDecoy {
@@ -291,7 +292,7 @@ func (f *fieldSession) shelfBook(book []questDef) []questDef {
 				k := f.shoalIndex(shelfNight)
 				ending := d.Endings[k]
 				if !f.done("basin_fry") {
-					ending += " " + f.secondToll.basin.Passage.Shelf[k]
+					ending += " " + f.basinLead(f.secondToll.basin.Passage.Shelf[k])
 				}
 				q.ReadyLine, q.Coda, q.Benefit = ending, ending, d.Benefits[k]
 			}

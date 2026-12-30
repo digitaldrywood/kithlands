@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Fixed levels across three crossings · #354, #355
+
+Walking Wood, Lantern Shelf and White Reed Basin now describe 87 fixed quest levels and 41 patrol levels in shared data. Private rules above 20 apply them to the journal, encounters and map. The capped trial keeps its prior levels. TestBasinFrontier, TestEarnedBasinFrontier, TestFrontierPatrolPublication, TestShelfLevels, TestEarnedShelfLevels, TestWoodFrontierLevels, TestEarnedWoodFrontier, TestFrontierCrossing and the level 20 school run passed together. The earlier test expected dormant foes to start alive. Its replacement checked the inactive state, then verified full health on activation. An earned team retained its accepted cargo order across the higher gate. The Wood agent extended two earned barrel saves to the level 24 punt in 1,093.3 and 1,068.8 simulated seconds. They cleared 21 more assignments with no downs. The continuous fresh route to the punt still needs verification. Human time is unmeasured.
+
 ## December 30 · Fresh route comparison and local release · #354
 
 At 56bcbec7b, TestFreshTwenty with full stories and carried supplies on both roads passed from blank rosters through return and reload. The [four runs](proofs/expedition-two-shores-dzvOigMf/fresh.csv) totaled 5.78 simulated hours and 434 encounters without a down. The later build at 52a449987 passed nine targeted release tests including TestCaptainChain, TestEarnedSchoolRoad and all Net Walk choices, data validation, balance simulation, native creation and reload and a browser return check. Verified served assets on ports 19728 through 19731 and eight slots in the quick-play directory. The public cap remains 15, trial 20. No new human duration recorded. The old full suite is still running independently.

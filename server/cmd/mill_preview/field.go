@@ -361,7 +361,7 @@ func (g *game) loadField(dir, path string, seed int64, b []byte) (*fieldSession,
 				return nil, fmt.Errorf("invalid phase for %q", p.ID)
 			}
 		}
-		hp := spec.HP + 12*(p.Level-1) + p.BonusHP
+		hp := spec.HP + patrolLevelHealth(p.Level) + p.BonusHP
 		if strings.HasPrefix(p.ID, "origin_") {
 			o := f.rules.Origin
 			if p.Level > len(o.MinimumHP) || o.MinimumHP[p.Level-1] <= 0 || o.Damage[p.Level-1] <= 0 || o.Health <= 0 {
@@ -449,6 +449,9 @@ func (g *game) loadField(dir, path string, seed int64, b []byte) (*fieldSession,
 		return nil, err
 	}
 	if err = f.checkPierSupply(); err != nil {
+		return nil, err
+	}
+	if err = f.initFrontierLevels(); err != nil {
 		return nil, err
 	}
 	if err = f.initRounds(dir); err != nil {

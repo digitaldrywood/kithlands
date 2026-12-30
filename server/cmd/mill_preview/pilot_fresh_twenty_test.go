@@ -17,10 +17,22 @@ func TestFreshTwenty(t *testing.T) {
 	for _, key := range []string{"COAL", "HOUSE", "CROWN_BAIT", "HANDLINE", "PRESS"} {
 		t.Setenv("KITHLANDS_"+key, "")
 	}
-	dir := trialBandDir(t)
+	frontier := os.Getenv("KITHLANDS_CROSS_FRONTIER") == "1"
+	var dir string
+	if frontier {
+		dir = frontierBandDir(t)
+	} else {
+		dir = trialBandDir(t)
+	}
 	for side, name := range []string{"solo", "trio"} {
 		t.Run(name, func(t *testing.T) {
-			c := pilotFounderRules(t, "cleave", &journeyBudget{}, trialGame20(t), dir)
+			var g *game
+			if frontier {
+				g, _ = frontierGame(t, dir)
+			} else {
+				g = trialGame20(t)
+			}
+			c := pilotFounderRules(t, "cleave", &journeyBudget{}, g, dir)
 			f := c.f
 			c.provisioned = side == 0
 			c.fullStories = os.Getenv("KITHLANDS_FULL_STORIES") == "1"
@@ -68,12 +80,16 @@ func TestFreshTwenty(t *testing.T) {
 					p.roadAid = &roadRecovery{packed: true}
 					p.fittings = &trialFittings{compare: true, wearers: roadWearers(false)}
 				}
-				orchardPassage(p, dir, side, bandReserve{}, true)
+				if frontier {
+					orchardToReach(p, dir, side, bandReserve{}, true)
+				} else {
+					orchardPassage(p, dir, side, bandReserve{}, true)
+				}
 			} else {
 				pilotShoals(p, dir, side)
 				pilotLightship(p, dir, side)
 			}
-			if !f.done(end) || f != p.f || p.v.Level != 20 || f.Progress.XP < f.rules.Levels[19] {
+			if !f.done(end) || f != p.f || p.v.Level < 20 || !frontier && p.v.Level != 20 || f.Progress.XP < f.rules.Levels[19] {
 				p.fail("incomplete fresh journey")
 			}
 			t.Logf("%s %.1fs L%d XP %d combat %.1fs kills %d downs %d wipes %d", road, f.Elapsed, p.v.Level, f.Progress.XP, float64(p.combat)*fieldPulse.Seconds(), p.kills, p.downs, p.wipes)
@@ -98,8 +114,14 @@ func TestFreshTwenty(t *testing.T) {
 					}
 				}
 			}
+			if frontier {
+				pilotFrontier(p, dir, side)
+			}
 			p.continuous = false
 			p.checkpoint("Fresh " + road + " return")
+			if frontier && (p.f.level() != f.level() || p.f.TalentPlan.OpenThrough != len(f.rules.Levels)) {
+				t.Fatal("lost frontier build")
+			}
 			if c.fullStories && os.Getenv("KITHLANDS_APPRENTICE_ROUTE") != "" && (!p.f.done(acrossID) || !p.f.done(doorQuest)) {
 				p.fail("missing apprentice or rescue on return")
 			}

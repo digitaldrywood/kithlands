@@ -443,7 +443,7 @@ func (f *fieldSession) fillPierCard(site fieldSite, c *councilCard) *councilCard
 		if f.basinPass(site.ID, "punt") != "" {
 			add("punt", f.secondToll.basin.Punt)
 			if !f.done("basin_fry") {
-				c.Clue = strings.TrimSpace(c.Clue + " " + f.secondToll.basin.Passage.Board)
+				c.Clue = strings.TrimSpace(c.Clue + " " + f.basinLead(f.secondToll.basin.Passage.Board))
 			}
 		}
 		return c

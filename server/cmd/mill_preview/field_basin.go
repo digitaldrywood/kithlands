@@ -26,9 +26,10 @@ const (
 )
 
 type whiteBasin struct {
-	Passage struct {
-		Orchard, Light, Board, ViaWood, ViaShelf string
-		Wood, Shelf, Berths                      [2]string
+	Frontier frontierLevels
+	Passage  struct {
+		Orchard, Light, Board, ViaWood, ViaShelf, Later string
+		Wood, Shelf, Berths                             [2]string
 	}
 	Nets     basinNets
 	Oar      oarOrder
@@ -95,7 +96,7 @@ func (f *fieldSession) initBasin(dir string) error {
 		return fmt.Errorf("invalid White Reed Basin")
 	}
 	a := &d.Passage
-	if slices.Contains([]string{a.Orchard, a.Light, a.Board, a.ViaWood, a.ViaShelf}, "") || slices.Contains(a.Wood[:], "") || slices.Contains(a.Shelf[:], "") || slices.Contains(a.Berths[:], "") {
+	if slices.Contains([]string{a.Orchard, a.Light, a.Board, a.ViaWood, a.ViaShelf, a.Later}, "") || slices.Contains(a.Wood[:], "") || slices.Contains(a.Shelf[:], "") || slices.Contains(a.Berths[:], "") {
 		return fmt.Errorf("incomplete White Reed passage")
 	}
 	if slices.Contains([]string{d.Punt, d.Back, d.Leave, d.Dry, d.Wet, d.Held, d.Release, d.Guard, d.Help, d.Late, d.Arrived}, "") {
@@ -282,6 +283,14 @@ func (f *fieldSession) basinFlow() *basinView {
 
 func (f *fieldSession) basinAccess() bool {
 	return len(f.secondToll.basin.Jobs) > 0 && (f.done("wood_sills") || f.done(shelfWatch))
+}
+
+func (f *fieldSession) basinLead(line string) string {
+	d := &f.secondToll.basin
+	if len(d.Jobs) > 0 && f.activeLevel() < d.Jobs[0].Quest.Level && f.Marks["accepted:basin_fry"] == 0 {
+		return fmt.Sprintf(d.Passage.Later, d.Jobs[0].Quest.Level)
+	}
+	return line
 }
 
 func (f *fieldSession) basinPass(site, verb string) string {

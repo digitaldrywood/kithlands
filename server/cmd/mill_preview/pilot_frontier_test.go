@@ -41,18 +41,47 @@ func pilotFrontier(p *pilgrimage, dir string, side int) {
 		c.t.Logf("Frontier %s L%d XP %d (+%d) elapsed %.1fs kills %d combat %.1fs travel %.1fs downs %d", stage, f.level(), f.Progress.XP, f.Progress.XP-xp, f.Elapsed-start, c.kills-kills, float64(c.combat-combat)*fieldPulse.Seconds(), float64(c.travel-walk)*fieldPulse.Seconds(), c.downs)
 	}
 	report("start")
-	p.route("salt_out")
+	if !f.wild.Reach.inside(f.anchor()) {
+		p.route("salt_out")
+	}
 	pilotWood(p, dir, side, f.woodIndex())
 	report("wood")
+	pilotWoodSchool(p)
+	report("school")
 	pilotShelf(p, dir, side)
 	report("shelf")
-	pierChoice(c, shelfSail, ":cross")
-	pilotShelfBell(p, dir, side)
-	report("bell")
-	pilotShelfHaven(p, dir, side)
-	pierChoice(c, shelfBack, ":cross")
-	report("haven")
-	if c.f != f || !p.continuous || c.wipes != 0 || !f.wild.Reach.inside(f.anchor()) || f.level() < 22 || !f.done("wood_grate") || !f.done(shelfWatch) {
-		c.fail("incomplete frontier journey")
+	if f.level() < 21 {
+		c.fail("level 21 unavailable after both shores")
 	}
+	pilotWoodYardUntil(p, dir, side, side, 4)
+	report("barrel")
+	if c.f != f || !p.continuous || c.wipes != 0 || !f.done("wood_hoop") || !f.done(shelfWatch) || f.Marks[woodIron] != side+1 || f.Progress.XP-xp < 2745 {
+		c.fail("lost the earned opening route")
+	}
+	pilotFrontierToBasin(p, dir, side)
+	report("basin")
+	if c.f != f || !p.continuous || !f.near(f.place(woodHome)) || f.level() < 24 || c.wipes != 0 {
+		c.fail("lost the party before the punt")
+	}
+
+}
+
+func pilotWoodSchool(p *pilgrimage) {
+	c, f := p.campaign, p.f
+	pierChoice(c, woodCart, ":cross")
+	for _, i := range []int{8, 13, woodTokens} {
+		q := f.secondToll.wood.Jobs[i].Quest
+		c.acceptQuest(q.ID)
+		for n := range q.Goal {
+			s := f.woodStep(i, n)
+			mintGuide(p, q.ID, s.Site, true)
+			pierChoice(c, s.Site, ":"+f.woodToken(i, n, s.Correct))
+			if f.progress(q) != n+1 {
+				c.fail("missing progress at " + s.Site)
+			}
+		}
+		c.visit(q.NPC)
+		c.claim(q.ID)
+	}
+	pierChoice(c, woodHome, ":cross")
 }

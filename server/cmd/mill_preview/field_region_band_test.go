@@ -19,9 +19,9 @@ type frontierBand struct {
 func frontierBands(t *testing.T) []frontierBand {
 	t.Helper()
 	bands := []frontierBand{
-		{name: "wood", file: "field_walking_wood.json", levels: []int{20, 20, 20, 21, 21, 22, 22, 23, 20, 21, 22, 23, 24, 20, 21, 24, 25, 24, 25, 26, 28, 24, 25, 26, 27, 29, 21, 22, 23, 23, 28, 26, 20, 21, 22}},
-		{name: "shelf", file: "field_shelf.json", levels: []int{20, 20, 20, 21, 22, 23, 24, 25, 20, 21, 22, 23, 25, 21, 22, 24, 26, 26, 27, 28, 30, 26, 27, 28, 29, 30, 22, 22, 23, 23, 25, 23, 24}},
-		{name: "basin", file: "field_basin.json", levels: []int{24, 24, 24, 25, 25, 26, 25, 25, 26, 27, 28, 29, 29, 26}},
+		{name: "wood", file: "field_walking_wood.json"},
+		{name: "shelf", file: "field_shelf.json"},
+		{name: "basin", file: "field_basin.json"},
 	}
 	for i := range bands {
 		b := &bands[i]
@@ -29,12 +29,19 @@ func frontierBands(t *testing.T) []frontierBand {
 		if err != nil {
 			t.Fatal(err)
 		}
-		var data struct{ Jobs []struct{ Quest questDef } }
+		var data struct {
+			Jobs     []struct{ Quest questDef }
+			Frontier frontierLevels
+		}
 		if err = json.Unmarshal(raw, &data); err != nil {
 			t.Fatal(err)
 		}
-		if len(data.Jobs) != len(b.levels) {
-			t.Fatalf("%s has %d assignments and %d forecast levels", b.name, len(data.Jobs), len(b.levels))
+		for _, row := range data.Jobs {
+			lv := data.Frontier.Quests[row.Quest.ID]
+			if lv < 20 || lv > 30 {
+				t.Fatal("missing frontier level", row.Quest.ID)
+			}
+			b.levels = append(b.levels, lv)
 		}
 		prev := ""
 		for k, row := range data.Jobs {

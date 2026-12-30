@@ -343,6 +343,14 @@ func reserveOrchard(t *testing.T, continuous, meadow bool) {
 }
 
 func orchardPassage(p *pilgrimage, dir string, side int, hold bandReserve, meadow bool) {
+	orchardToReach(p, dir, side, hold, meadow)
+	p.route("salt_back", "sun_back", "camp")
+	p.campFit()
+	p.checkpoint("Orchard return")
+	reserveGear(p, hold)
+}
+
+func orchardToReach(p *pilgrimage, dir string, side int, hold bandReserve, meadow bool) {
 	party := side == 1
 	var before journeyBudget
 	if p.skipBunks && p.provisioned {
@@ -371,10 +379,6 @@ func orchardPassage(p *pilgrimage, dir string, side int, hold bandReserve, meado
 		}
 	}
 	pierChoice(p.campaign, coalHome, ":back")
-	p.route("salt_back", "sun_back", "camp")
-	p.campFit()
-	p.checkpoint("Orchard return")
-	reserveGear(p, hold)
 }
 
 func approachYard(p *pilgrimage, side int) { orchardApproach(p, side, 2-side, true) }

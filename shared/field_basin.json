@@ -1,4 +1,38 @@
 {
+  "frontier":{
+    "quests":{
+      "basin_fry":24,
+      "basin_snag":24,
+      "basin_march":24,
+      "basin_grist":25,
+      "basin_tide":25,
+      "basin_jaw":26,
+      "basin_wrap":25,
+      "basin_boat":25,
+      "basin_relief":26,
+      "basin_tow":27,
+      "basin_comb":28,
+      "basin_rounds":29,
+      "basin_lights":29,
+      "basin_sieve":26,
+      "basin_oar":29,
+      "basin_hook":29,
+      "basin_balance":29
+    },
+    "patrols":{
+      "basin_bypass_hook":24,
+      "basin_reed_bow":24,
+      "basin_reed_hook":24,
+      "basin_dog":24,
+      "basin_weirjaw":26,
+      "basin_belly":28,
+      "basin_bladder":28,
+      "basin_reaver":28,
+      "basin_sifter":26,
+      "basin_sickle":28,
+      "basin_hauler":29
+    }
+  },
   "basin":{
     "id":"wild","name":"White Reed Basin","quest":"basin_fry","anchor":"toll_pier_basin_back","x":0,"z":2240,"w":206,"d":200,"south":2340,
     "wheel":{"x":-36,"z":2197},
@@ -138,6 +172,7 @@
   "mill":{"weak":2,"flour":["The floor jumps under your heels. The fast stone is throwing a fine white dust.","The floor barely trembles. Broken grains the size of pebbles spill into the sack."],"retrial":"Try the other drive before I promise anything","report":["The stalks stay under water. Small silver fish are already weaving between them.","The mud lies open between floods. A flock of little waders is picking over it."],"coda":["I’ve made Lute a pair of gloves. She’ll need them hauling that sheet in a gale.","The boots on our doorstep are full of mud again. Means the children can go clamming."],"guard":"Clear the pool before touching that winch. Spread out when the Weirjaw starts thrashing.","slot":"hands","gift":"sunfibre","phases":[{"name":"Drag under","release":"dive","levy":{"aim":"threat","warning":"Sidestep or guard the bite. A clean bite slows healing."},"threshold":100,"power":15,"impact":22,"frequency":3,"radius":3.1,"interval":2.1,"windup":2.55,"woundOnHit":true},{"name":"Flood the bank","release":"vent","levy":{"aim":"self","warning":"Get off the bank or guard. Two open targets draw another surge."},"threshold":65,"power":14,"impact":24,"frequency":2,"radius":4.55,"interval":2.05,"windup":2.5,"resonateOnHit":true},{"name":"Jaw lock","release":"dive","levy":{"aim":"mana","warning":"Watch your caster. Dodge or guard the snap to stop a second bite."},"threshold":34,"power":15,"impact":23,"frequency":2,"radius":3.4,"interval":2,"windup":2.25,"rebound":"Second bite"}]},
   "pulse":8,"inflow":10,"draw":[8,2],"gate":5,"minimum":5,
   "passage":{
+    "later":"The punt runs to White Reed. Lute takes mill hands from level %d.",
     "orchard":"Wenna’s cart leaves Saltglass for the Walking Wood. She needs help clearing a punt route to Lute’s mill.",
     "light":"From Saffron take the Saltglass ferry, then the Lantern Shelf launch. Ysra’s trying to get a punt through to Lute’s mill.",
     "wood":["Lute runs a mill up at White Reed. Her wheel’s been pulling fish out of the stream like our press used to pull apples. Take the punt by the cart.","Lute lent us the punt that shifted the children. She needs hands at the mill. You’ll find her boat by the cart."],

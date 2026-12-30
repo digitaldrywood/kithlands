@@ -9,6 +9,11 @@ import (
 )
 
 func pilotWoodYard(p *pilgrimage, dir string, homes, machine int) {
+	p.t.Helper()
+	pilotWoodYardUntil(p, dir, homes, machine, 7)
+}
+
+func pilotWoodYardUntil(p *pilgrimage, dir string, homes, machine, last int) {
 	c := p.campaign
 	c.t.Helper()
 	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
@@ -20,7 +25,7 @@ func pilotWoodYard(p *pilgrimage, dir string, homes, machine int) {
 	mintGuide(p, "wood_burr", c.f.woodCradle(false), true)
 	pierChoice(c, c.f.woodCradle(false), ":cross")
 	pierChoice(c, westTruck, ":leave")
-	for i := 3; i < 8; i++ {
+	for i := 3; i <= last; i++ {
 		j := d.Jobs[i]
 		q := j.Quest
 		c.acceptQuest(q.ID)
@@ -118,6 +123,9 @@ func pilotWoodYard(p *pilgrimage, dir string, homes, machine int) {
 		if !c.f.done(q.ID) {
 			c.fail("lost yard turn-in")
 		}
+	}
+	if last < 7 {
+		return
 	}
 	if !c.v.Wood.Tram || c.v.Wood.Shaft != machine+1 || !hunt && c.kills != kills {
 		c.fail("lost axle or unexpected fight")
