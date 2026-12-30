@@ -390,6 +390,9 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 			c.fail("not paid")
 		}
 		trialCheckpoint(p, dir)
+		if q.ID == "shoal_post" && until == breachQuest {
+			saveBreach(c, "post")
+		}
 		if q.ID == "shoal_chain" && afterChain != nil {
 			afterChain()
 		}

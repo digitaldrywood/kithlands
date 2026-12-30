@@ -41,7 +41,7 @@ At camp, press N and choose a hero portrait. Each hero has three talent trees. H
 
 ## Try the latest changes
 
-Open the [late-game playtest on this Mac](http://127.0.0.1:19731/) and press **F8** for [four independent adventures](proofs/expedition-quick-roads-1YXK2zim/quick-roads.webp). These are local copies from played routes. Progress in each slot persists while you try the others. To keep an untouched starting point, use **Copy current** before setting out.
+Open the [late-game playtest on this Mac](http://127.0.0.1:19731/) and press **F8** for [seven independent adventures](proofs/expedition-rescue-davit-7O3gEP8b/adventures.webp). These are local copies from played routes. Progress in each slot persists while you try the others. To keep an untouched starting point, use **Copy current** before setting out.
 
 | Slot | Where you start | What to try |
 |---|---|---|
@@ -49,6 +49,9 @@ Open the [late-game playtest on this Mac](http://127.0.0.1:19731/) and press **F
 | 02 | Far Roads, party, level 15 | Follow the journal to Saltglass and pick a road. Press T to configure the companions. F2 and F3 take direct control. F1 returns to Rowan. |
 | 03 | Coal Orchard, party, level 20 | At the glass striker, ask to rescue the chain crew before fighting Orr. |
 | 04 | Receiver’s pan, party, level 20 | Talk to the pan with F. Compare the weapon reinforcement with Ward on a companion’s gear. Spend the boss mark once. |
+| 05 | Beryl, party, level 19 | Press F and choose A window for winter. Read the board to the east. Split the attackers and use Spread or risk both loads for a second parcel. |
+| 06 | Cod’s End, party, level 18 | Talk to Beck for The tide waits for two before taking the ordinary ferry. Rescue the twins and choose between extra bag space and a belt. |
+| 07 | Bottom Stair, party, level 12 | You resume in combat. Protect Rook with Daze on 5 before Red impression lands. |
 
 **At Sailcloth Quay**, turn in Twelve feet of rope with Rook and Mira in the party. Compare the three Fit buttons. [Fit Rook](proofs/expedition-fit-rook-6VkVwuR8/fit-rook.webp) lets you choose his shoulder harness while you keep control of the tank.
 

@@ -611,6 +611,7 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 func (f *fieldSession) recall() {
 	f.holdLaunch()
 	f.resetHoldThreat()
+	f.resetBreach()
 	f.resetFlag()
 	f.resetGraft()
 	f.resetShelter(false)
@@ -777,6 +778,10 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		return
 	}
 	if f.collectorDown(e.ID) {
+		return
+	}
+	if bit := breachBit(e.ID); bit != 0 {
+		f.breachDown(e, bit)
 		return
 	}
 	if bit := flagBit(e.ID); bit != 0 {
@@ -2412,6 +2417,9 @@ func (f *fieldSession) fight(dt float64) {
 	}
 	if f.Marks[shelterWatch] != 0 {
 		f.checkShelterWatch()
+	}
+	if f.Marks[breachWatch] != 0 {
+		f.checkBreachWatch()
 	}
 	if f.Marks[flagActive] != 0 {
 		f.checkFlagWatch()

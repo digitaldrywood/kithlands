@@ -219,6 +219,9 @@ func (f *fieldSession) bagLimit(id string, tier int) int {
 	base := r.Personal
 	if id == companyBag {
 		base = r.Company
+		if d := f.secondToll.shoals.breach; d != nil && f.Marks[breachFate] == 1 && f.done(breachQuest) {
+			base += d.Spaces
+		}
 	}
 	if tier > 0 {
 		base += r.Tiers[tier-1].Extra

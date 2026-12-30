@@ -115,6 +115,7 @@ func (f *fieldSession) checkQuestRewards() error {
 	}
 	if len(f.rules.Levels) >= 20 {
 		expected[flagQuest] = true
+		expected[breachQuest] = true
 		expected[shelterQuest] = true
 	}
 	for _, job := range f.secondToll.coal.Yard.Jobs {
@@ -492,6 +493,9 @@ func (f *fieldSession) heirloomAlternative(id string, h fieldHero) bool {
 }
 
 func (f *fieldSession) rewardSlot(id string, h fieldHero) string {
+	if id == breachQuest && f.Marks[breachFate] != 2 {
+		return ""
+	}
 	if id == driverEnd && f.Marks[driverFate] == driverHome {
 		return ""
 	}

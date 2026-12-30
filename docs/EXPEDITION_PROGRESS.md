@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z03.67 · The tide waits for two · #354
+
+[The stranded twins and their receipts](proofs/expedition-rescue-davit-7O3gEP8b/rescue-davit.webp) were tested from the same trio at Cod’s End. A direct return took 8.2 simulated seconds. The two rescues took 194.3 seconds each including that crossing, with health lows of 62% and 82%. The unattended party lost Rook and wiped at the second winch. Both the ledger and amnesty orders, boat recovery, retreat and reward reload passed. TestBreach, TestEarnedBreach, TestLaunchRecovery, TestWinterFrame, the deputy controls, data validation and balance simulation passed. The browser showed all [seven trial adventures](proofs/expedition-rescue-davit-7O3gEP8b/adventures.webp) in an isolated copy. The plan checks 462 briefs.
+
 ## December 29 · Z04.35 · A window for winter · #354
 
 [Beryl and the Windfall cart](proofs/expedition-winter-pane-4m3QhySK/winter-pane.webp) verified in the browser including the corrected rare coat preview. From the same earned solo save, taking both loads left 2% health and splitting them left 55%. With preset companions, rushing the split left 36% and waiting for guard with Spread left 84%. Taking both loads actively left 48% but the unattended preset group wiped. The automated profile survived both ways at 67%. TestEarnedWinterFrame, TestWinterFrame, TestCoilCrossfire, data validation and balance simulation passed. The catalog now checks 461 briefs.

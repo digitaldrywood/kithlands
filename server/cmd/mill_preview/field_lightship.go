@@ -122,6 +122,9 @@ func (f *fieldSession) lightshipDormant(id string) bool {
 	if id == namesBar || id == namesFlame {
 		return f.holdThreat() != id
 	}
+	if bit := breachBit(id); bit != 0 {
+		return f.Marks[breachWatch]&bit == 0
+	}
 	if bit := flagBit(id); bit != 0 {
 		return f.Marks[flagActive]&bit == 0
 	}

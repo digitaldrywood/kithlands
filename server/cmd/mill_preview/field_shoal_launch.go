@@ -104,6 +104,9 @@ func (f *fieldSession) launchStep() riverStep {
 }
 
 func (f *fieldSession) launchView() *provingView {
+	if f.Marks[breachFirst] != 0 && f.onLaunch(f.anchor()) {
+		return f.breachView()
+	}
 	if f.Marks[provingRun] == 0 || f.shoalIsland(f.anchor()) != 3 {
 		return nil
 	}
@@ -122,12 +125,17 @@ func (f *fieldSession) launchView() *provingView {
 }
 
 func (f *fieldSession) launchMotion(a, b point) {
-	if f.Marks[provingRun] != provingOut || f.Marks[provingCover] != 0 || f.Marks[provingRisk] >= 10000 {
+	rescue := f.Marks[breachFirst] != 0
+	if (!rescue && f.Marks[provingRun] != provingOut) || f.Marks[provingCover] != 0 || f.Marks[provingRisk] >= 10000 {
 		return
 	}
 	d := &f.secondToll.shoals.Launch
 	risk := f.Marks[provingRisk]
-	if f.Marks[shoalFirst] == 1 {
+	cargo := f.shoalIndex(shoalFirst)
+	if rescue {
+		cargo = f.breachCargo()
+	}
+	if cargo == 0 {
 		mid := a.add(b).mul(.5)
 		for _, r := range d.Spray {
 			if r.inside(mid) {
@@ -147,7 +155,7 @@ func (f *fieldSession) launchMotion(a, b point) {
 		}
 		f.Marks[provingHeading] = h
 	}
-	if risk >= 10000 && f.Marks[canvasWon] > 0 && f.Marks[canvasSpent] == 0 {
+	if !rescue && risk >= 10000 && f.Marks[canvasWon] > 0 && f.Marks[canvasSpent] == 0 {
 		f.Marks[canvasSpent] = 1
 		delete(f.Marks, provingRisk)
 		f.Progress.Message = f.secondToll.shoals.Canvas.Frayed
@@ -157,7 +165,10 @@ func (f *fieldSession) launchMotion(a, b point) {
 	if risk != f.Marks[provingRisk] {
 		f.Marks[provingRisk] = min(10000, risk)
 		if risk >= 10000 {
-			f.Progress.Message = f.provingCargo().Shelter.Task
+			f.Progress.Message = d.Cargo[cargo].Shelter.Task
+			if rescue {
+				f.Progress.Message = f.secondToll.shoals.breach.Shelter[cargo]
+			}
 		}
 		f.dirty = true
 	}

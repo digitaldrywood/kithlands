@@ -85,6 +85,7 @@ type tidalShoals struct {
 	rent    *shaleRent
 	bolts   *shoalBolts
 	vane    *stormOrder
+	breach  *breachOrder
 	bowl    *supperRun
 	sitting *secondSitting
 
@@ -195,6 +196,9 @@ func (f *fieldSession) initShoals(dir string) error {
 	if err := f.initSitting(dir); err != nil {
 		return err
 	}
+	if err := f.initBreach(dir); err != nil {
+		return err
+	}
 	if err := f.initVane(dir); err != nil {
 		return err
 	}
@@ -213,6 +217,9 @@ func (f *fieldSession) checkShoals() error {
 		return err
 	}
 	if err := d.WorkSignal.link(f, &d.Jobs[12].riverJob, &d.Jobs[13].riverJob); err != nil {
+		return err
+	}
+	if err := f.checkBreach(); err != nil {
 		return err
 	}
 	if err := f.checkFlag(); err != nil {
@@ -897,6 +904,9 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 				}
 			case 9:
 				q.Coda = d.Office[f.shoalIndex(shoalFirst)]
+				if d.breach != nil && !f.done(breachQuest) {
+					q.Coda += " " + d.breach.Lead
+				}
 				if f.Marks[provingReceipt] > 0 {
 					q.ReadyLine = f.provingCargo().End[f.shoalIndex(provingReceipt)]
 				}
@@ -935,6 +945,7 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 	if f.dockPassageAvailable() && f.done(d.Passage.Quest.After) {
 		book = append(book, f.dockPassageQuest())
 	}
+	book = f.breachBook(book)
 	book = f.flagBook(book)
 	return f.vaneBook(f.namesBook(f.sittingBook(f.bowlBook(f.boltBook(f.rentBook(book))))))
 }
@@ -1030,6 +1041,9 @@ func (f *fieldSession) packetProvisions(dock fieldSite, fallback string) string 
 func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.shoals
 	c.Quest, c.Question = d.Shoals.Name, site.Name
+	if f.breachCard(site.ID, c, add) {
+		return c
+	}
 	if d.vane != nil && site.ID == d.vane.Mast {
 		return f.vaneCard(c, add)
 	}
@@ -1196,6 +1210,10 @@ func (f *fieldSession) litterClear() bool {
 
 func (f *fieldSession) shoalReply(site, verb string) {
 	f.detourHost = ""
+	if strings.HasPrefix(verb, "breach:") {
+		f.breachReply(site, verb)
+		return
+	}
 	if strings.HasPrefix(verb, "flag:") {
 		f.flagReply(site, verb)
 		return

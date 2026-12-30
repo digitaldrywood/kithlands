@@ -104,6 +104,10 @@ At the signal mast, bring a spare ration and choose [Send Tiv](docs/proofs/exped
 
 For a safer crossing, right the flag. Taking the canvas instead protects the load.
 
+## Rescue Beck’s family at Cod’s End
+
+After earning the ferry licence at level 18 in the trial, talk to Beck for [The tide waits for two](docs/proofs/expedition-rescue-davit-7O3gEP8b/rescue-davit.webp). Bring a party for the level 19 and 20 pairs. Take the rescue boat east of the coast ferry. The first twin back can slow the attackers at their winch. Your earlier choice about the ledger determines which winch needs help first. File the receipts for three extra shared bag slots or warn the next crew for a fitted belt.
+
 ## Who gets the last pane?
 
 After the Choir at level 18 in the trial, ask Beryl for [A window for winter](docs/proofs/expedition-winter-pane-4m3QhySK/winter-pane.webp). Shelter the seedlings for chowder or protect the burn ward for compresses. Split the raiders at the Windfall cart for a safer solo fight. With a party, wait for a guard and spread out before facing the thrower. Defending both loads together earns an extra parcel. Collect supplies at the Soot cage and return to Beryl for her coat.

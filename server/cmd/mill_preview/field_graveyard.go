@@ -397,6 +397,7 @@ func (f *fieldSession) fall() bool {
 	f.resetHelmWatch()
 	f.releaseLoft()
 	f.resetHoldThreat()
+	f.resetBreach()
 	f.resetFlag()
 	f.resetGraft()
 	f.resetShelter(false)

@@ -1,0 +1,44 @@
+{
+ "breach":"wild","areas":[],"blocks":[],
+ "sites":[
+  {"id":"toll_pier_shoal_davit","name":"Rescue davit","kind":"toll","prop":"Planks","x":16,"z":1548,"wild":true},
+  {"id":"toll_pier_shoal_bollard","name":"West tow winch","kind":"toll","prop":"Planks","x":-44,"z":1548,"wild":true},
+  {"id":"toll_pier_shoal_chain","name":"East tow winch","kind":"toll","prop":"Planks","x":44,"z":1548,"wild":true}
+ ],
+ "patrols":[
+  {"id":"shoal_gavel","name":"Berth broker","kind":"goblin","level":19,"x":-47,"z":1549,"to_x":-46,"to_z":1549,"independentPace":true,"pacePhase":1.6,"bonusHP":420,"livery":"705642","opener":{"name":"Capstan bar","windup":2.3,"reach":13,"radius":4.1,"impact":25,"crowdPower":5,"followOnCrowd":true,"recovery":1.2,"nextAttack":1.4,"warning":"Spread out. Two exposed bring the bar back."},"followUp":{"name":"Return swing","windup":2.1,"radius":4.5,"impact":21,"woundOnHit":true,"warning":"Step clear or guard to prevent a wound."}},
+  {"id":"shoal_biter","name":"Broker’s mastiff","kind":"wolf","level":19,"x":-41,"z":1547,"to_x":-42,"to_z":1547,"independentPace":true,"pacePhase":2.2,"bonusHP":220,"opener":{"name":"Hamstring","windup":1.8,"reach":12,"radius":3,"impact":23,"woundOnHit":true,"recovery":1.3,"nextAttack":1.6,"warning":"Interrupt the mastiff or sidestep its bite."}},
+  {"id":"shoal_notary","name":"Writ collector","kind":"goblin","level":20,"x":47,"z":1547,"to_x":46,"to_z":1547,"independentPace":true,"pacePhase":2.6,"bonusHP":510,"livery":"893841","opener":{"name":"Hot seal","windup":2.4,"reach":14,"radius":4.2,"impact":27,"crowdPower":6,"followOnCrowd":true,"recovery":1.2,"nextAttack":1.5,"warning":"Leave the seal. Two caught ignite the wax."},"followUp":{"name":"Wax fire","windup":2.2,"radius":4.7,"impact":24,"woundOnHit":true,"warning":"Dodge or guard. Burns weaken healing."}},
+  {"id":"shoal_blade","name":"Writ cutter","kind":"goblin","level":19,"x":41,"z":1549,"to_x":42,"to_z":1549,"independentPace":true,"pacePhase":3.1,"bonusHP":260,"livery":"c8a642","opener":{"name":"Hawser knife","windup":2.1,"reach":14,"radius":3.6,"impact":22,"recovery":1.1,"nextAttack":1.4,"warning":"Sidestep the knife or interrupt the cutter."}}
+ ],
+ "order":{
+  "quest":{"id":"shoal_breach","name":"The tide waits for two","level":18,"after":"shoal_post","npc":"shoal_keeper","icon":"fish","quality":2,
+   "description":"Beck • That’s my niece waving her apron on the west ferry. Her brother’s on the east one with a broken ankle. The collectors have unpinned both rudders. Can you bring them in?",
+   "objective":"Board at the davit east of the coast ferry.","returnNote":"Tell Beck the twins are ashore.",
+   "readyLine":"I knew they were safe when I heard them arguing over who’d have to tell their mother.",
+   "benefit":"Optional expedition for three. Two pairs at Lv 19–20. Earn 3 shared bag slots or a rare fitted belt.",
+   "keepsake":{"name":"The twins’ rescue belt","icon":"ore","affixes":["Fox","Oak"]}},
+  "slot":"waist","spaces":3,"delay":12,
+  "dock":"toll_pier_shoal_davit","lead":"Beck’s family needs a rescue crew at Cod’s End.",
+  "rulings":["The collectors found Iska’s name in the public ledger. Defend her west winch first.","Nerin kept his neighbours’ names private. He’s spotted a false amnesty seal. Defend his east winch first."],
+  "plan":"Rescue both. The first aboard gets time to rig a 12 s snare at their winch.",
+  "first":["Iska west · avoid spray","Nerin east · stop before turns"],
+  "out":["West ferry · avoid the spray","East ferry · stop before turns"],
+  "across":["East to Nerin · avoid spray","West to Iska · stop before turns"],
+  "load":["Iska • There’s a hole in the bow! I’ll bail if you steer. Mind the white water.","Nerin • I can get in by myself. Give me a breath before each turn or I’ll roll off this board."],
+  "take":["Take Iska aboard","Lift Nerin aboard"],
+  "shelter":["Bail at the west tender","Bind the splint at the east tender"],
+  "home":"Both aboard · return to centre mooring",
+  "land":"Land both at the rescue davit","back":"Put in at the davit · keep progress","resume":"Take the launch back out",
+  "wing":["Clear the west tow winch · Lv 19 pair","Clear the east tow winch · Lv 20 pair"],
+  "winch":["toll_pier_shoal_bollard","toll_pier_shoal_chain"],
+  "threat":["Iska • I’ll take the tow rope. Keep the dog away from my hands and spread out when the broker swings.","Nerin • That cutter’s after our mooring. Go for him first. Spread out when the collector sets his seal."],
+  "snare":"The first twin rigged a snare. The collector hangs back for 12 seconds.",
+  "fight":"Defend the winch","escape":"Fall back more than 10 m to try this winch again.",
+  "reset":"The twins hauled the line out of reach. Try the winch again.",
+  "judge":"Meet both twins at the rescue davit.",
+  "terms":"Iska • The quay clerk will stamp us a locker if we file our own receipts. Nerin would rather take the seal upriver to warn the other crews. We’ve only enough tide for one.",
+  "offer":["File only our receipts · +3 shared bag slots","Carry the seal upriver · rare belt"],
+  "end":["Iska hung two keys by your locker. She kept the third. Nobody can auction your goods without that one.","Nerin’s already got three crews checking their papers. He left his best rescue belt for you."]
+ }
+}
