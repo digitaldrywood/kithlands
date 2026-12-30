@@ -142,14 +142,14 @@ func roadWearers(islands bool) map[string]string {
 
 func TestBandFittingRoutes(t *testing.T) {
 	root := os.Getenv("KITHLANDS_FITTING_DIR")
-	if root == "" {
-		t.Skip("requires the earned post-Mint trio183.json save")
+	if root == "" && os.Getenv("KITHLANDS_MATCHED_TRIO") == "" {
+		t.Skip("requires an earned post-Mint trio via KITHLANDS_FITTING_DIR or KITHLANDS_MATCHED_TRIO")
 	}
 	dir := trialBandDir(t)
 	for _, route := range []string{"coal", "islands"} {
 		for _, mode := range []string{"counter", "switch", "default", "receipt", "suggested"} {
 			t.Run(route+"/"+mode, func(t *testing.T) {
-				p, _ := reservePilot(t, filepath.Join(root, "trio183.json"), dir)
+				p, _ := trioMintRoad(t, root, dir)
 				start := p.f.Elapsed
 				plan := &trialFittings{switchLead: mode == "switch", compare: mode == "default" || mode == "receipt"}
 				plan.wearers = roadWearers(route == "islands")

@@ -64,6 +64,9 @@ func (a *capAudit) observe(c *campaign, action string) {
 				continue
 			}
 			q, ok := a.jobs[id]
+			if id == "shoal_snag" && f.Marks[suretyTrail] == suretyBook {
+				q.Gold += f.secondToll.shoals.Surety.Bonus
+			}
 			if !ok || q.XP != r.XP || q.Gold != r.Gold || f.questQuality(q) > 0 && r.GearID == "" {
 				c.t.Fatal("unexpected cap receipt", id, r, q.XP, q.Gold)
 			}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Earned fittings audit · #355
+
+TestBandFittingRoutes passed the suggested route on both roads from the same earned trio. All eight companion upgrades stayed equipped through reload. Mira gained seven armor from the Tidemarks shoulders. Rook completed Ashwing in the Orchard, but the pilot wore that necklace for only 4.6 seconds before ending. Long-term value remains untested. The receipt check now includes the collection book bonus only when earned.
+
 ## December 30 · Party controls on both roads · #354
 
 [Ten journeys](proofs/expedition-party-control-dxbwl98d/roads.csv) passed TestMatchedMintRoads. All began from copies of the same earned Mint trio or solo source. The two party-auto runs exercised the whole-party command without editing the profiles. Both restored their plans on reload. TestPartyProfileShortcut also passed after switching leaders. TestBandTwentyMatrix passed for 38 legal class and homeland pairings. Human playtime remains unmeasured.
