@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · A finish worth equipping · #355
+
+Companion tabs identify the finish with a clear gain when the other finish costs stats. Checked [Cairn and Aster](proofs/expedition-reward-fits-wTLmZI51/chain.webp) and [Myra and Pell](proofs/expedition-reward-fits-wTLmZI51/orchard.webp) in Chromium from earned turn-ins. Cairn now gives the forging directions once. TestChainForgeDirections, TestKiteForge, TestChainwalkerSingleFinish, TestPilotRingSuggestion and TestValePartyFit passed. The choice remains with the player.
+
 ## December 30 · Companion-only control · #354
 
 A companion-only run could still issue Daze and Bulwark from the leader during the Choir and ship encounters. TestCompanionRoadCounter now checks the difference between active and passive commands. TestCounterHint, TestLightship and TestIslandBunkStops passed. In a fixed-gear comparison both inactive trios wiped on the optional captain. The active configured trio won in 20.8 simulated seconds. This changes the measurement, not player controls.

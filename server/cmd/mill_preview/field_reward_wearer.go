@@ -27,36 +27,53 @@ func (f *fieldSession) keepsakeFit(q questDef, m questMeeting) (questDef, string
 	return q, ""
 }
 
-func (f *fieldSession) fittingBenefit(q questDef, hero string, kit *gearLoadout) string {
-	q.Companion = hero
-	var floor [5]int
-	for i, affix := range q.Keepsake.Affixes {
-		g := f.keepsakeGear(q, affix)
-		if g.TemplateID == "" || f.requirement(g) != "" {
-			return ""
-		}
-		change := f.comparison(g, kit)
-		if change.Loss != "" || min(change.Power, change.Armor, change.Haste, change.Mana, change.Ward) < 0 {
-			return ""
-		}
-		stats := [5]int{change.Power, change.Armor, change.Haste, change.Mana, change.Ward}
-		for k, stat := range stats {
-			if i == 0 || stat < floor[k] {
-				floor[k] = stat
-			}
-		}
-	}
+func fittingGain(stats [5]int) string {
 	names := [5]string{"power", "armor", "haste", "mana/s", "ward"}
 	best := 0
-	for i, v := range floor {
-		if v > floor[best] {
+	for i, v := range stats {
+		if v > stats[best] {
 			best = i
 		}
 	}
-	if floor[best] <= 0 {
+	if stats[best] <= 0 {
 		return ""
 	}
-	return fmt.Sprintf("+%d %s", floor[best], names[best])
+	return fmt.Sprintf("+%d %s", stats[best], names[best])
+}
+
+func (f *fieldSession) fittingBenefit(q questDef, hero string, kit *gearLoadout) (guaranteed, finish string) {
+	q.Companion = hero
+	var floor [5]int
+	gains := 0
+	for _, affix := range q.Keepsake.Affixes {
+		g := f.keepsakeGear(q, affix)
+		if g.TemplateID == "" || f.requirement(g) != "" {
+			return "", ""
+		}
+		change := f.comparison(g, kit)
+		if change.Loss != "" || min(change.Power, change.Armor, change.Haste, change.Mana, change.Ward) < 0 {
+			continue
+		}
+		stats := [5]int{change.Power, change.Armor, change.Haste, change.Mana, change.Ward}
+		gain := fittingGain(stats)
+		if gain == "" {
+			continue
+		}
+		for k, stat := range stats {
+			if gains == 0 || stat < floor[k] {
+				floor[k] = stat
+			}
+		}
+		gains++
+		finish = affix + " " + gain
+	}
+	if gains == len(q.Keepsake.Affixes) {
+		return fittingGain(floor), ""
+	}
+	if gains == 1 && q.Level >= 15 && q.Level <= 20 {
+		return "", finish
+	}
+	return "", ""
 }
 
 func (f *fieldSession) previewFits(q questDef, m questMeeting, c *councilCard) {
@@ -89,12 +106,14 @@ func (f *fieldSession) previewFits(q questDef, m questMeeting, c *councilCard) {
 		}
 		count := len(kit.worn)
 		detail := f.slotLabel(slot) + " · " + worn
-		if gain := f.fittingBenefit(q, id, &kit); gain != "" {
+		if gain, finish := f.fittingBenefit(q, id, &kit); gain != "" {
 			detail = worn + " · " + gain
 			if best < 0 || count < least || count == least && item.Level < level {
 				best, least, level = len(fits), count, item.Level
 				hint = fmt.Sprintf("Suggested · %s · %d worn · %s or more", h.Name, count, gain)
 			}
+		} else if finish != "" {
+			detail = finish
 		}
 		fits = append(fits, answer{ID: "fit:" + q.ID + ":" + id, Label: "Fit " + h.Name, Active: id == current, Preview: detail})
 	}

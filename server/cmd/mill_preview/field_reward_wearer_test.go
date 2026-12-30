@@ -185,7 +185,7 @@ func TestValePartyFit(t *testing.T) {
 					t.Fatal("missing fit", h, card.Batch)
 				}
 				kit := f.rewardLoadout(f.hero(h))
-				if gain := f.fittingBenefit(q, h, &kit); gain == "" || card.Batch[i].Preview != "empty · "+gain {
+				if gain, finish := f.fittingBenefit(q, h, &kit); finish != "" || gain == "" || card.Batch[i].Preview != "empty · "+gain {
 					t.Fatal("missing guaranteed benefit", h, card.Batch[i])
 				}
 			}
@@ -214,5 +214,50 @@ func TestValePartyFit(t *testing.T) {
 				t.Fatal("harness lost after reload")
 			}
 		})
+	}
+}
+
+func TestChainwalkerSingleFinish(t *testing.T) {
+	f, err := testGame(t).newField(trialBandDir(t), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pulse(f, fieldCommand{})
+	f.unlock("rook")
+	f.unlock("mira")
+	f.openSchool()
+	f.awardXP(f.rules.Levels[19] - f.Progress.XP)
+	f.rest(&f.Progress)
+	q := f.secondToll.shoals.Jobs[2].Quest
+	q.Companion = "mira"
+	boots := f.keepsakeGear(q, "Oak")
+	boots.ID, boots.OwnerID, boots.Equipped = "prior-mira", "mira", true
+	boots.Power, boots.Might = 0, 0
+	f.Equipment = append(f.Equipment, boots)
+	kit := f.rewardLoadout(f.hero("mira"))
+	oak := f.comparison(f.keepsakeGear(q, "Oak"), &kit)
+	heron := f.comparison(f.keepsakeGear(q, "Heron"), &kit)
+	if !bandImprovement(oak) || heron.Armor >= 0 {
+		t.Fatal("expected an Oak upgrade and Heron tradeoff", q.ID, oak, heron)
+	}
+	q.Companion = ""
+	tab := func() answer {
+		t.Helper()
+		card := &councilCard{Errand: &errandDetails{Choices: f.keepsakeChoices(q)}}
+		f.previewFits(q, questMeeting{}, card)
+		for _, a := range card.Batch {
+			if a.ID == "fit:"+q.ID+":mira" {
+				return a
+			}
+		}
+		t.Fatal("missing Mira", card.Batch)
+		return answer{}
+	}
+	if a := tab(); a.Task != "" || a.Preview != "Oak "+rewardComparison(oak) {
+		t.Fatal("did not distinguish the safe finish", a)
+	}
+	f.Equipment[len(f.Equipment)-1].Ward++
+	if a := tab(); a.Task != "" || strings.Contains(a.Preview, "Oak") {
+		t.Fatal("advised losing ward", a)
 	}
 }

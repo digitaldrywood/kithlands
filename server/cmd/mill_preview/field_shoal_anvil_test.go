@@ -173,6 +173,26 @@ func TestEarnedKiteLining(t *testing.T) {
 	}
 }
 
+func TestChainForgeDirections(t *testing.T) {
+	f, err := testGame(t).newField(trialBandDir(t), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := &f.secondToll.shoals
+	q := d.Jobs[2].Quest
+	f.questItem("done:"+q.After, 1)
+	f.questItem("done:"+q.ID, 1)
+	for _, entry := range f.shoalBook(nil) {
+		if entry.ID == q.ID {
+			if strings.Count(entry.ReadyLine, d.Anvil.Lead) != 1 || !strings.Contains(entry.Coda, d.Anvil.Lead) {
+				t.Fatal("Cairn must give the directions once and keep them in the journal")
+			}
+			return
+		}
+	}
+	t.Fatal("missing chain crossing")
+}
+
 func TestKiteForge(t *testing.T) {
 	dir := trialBandDir(t)
 	f := fresh(t)
