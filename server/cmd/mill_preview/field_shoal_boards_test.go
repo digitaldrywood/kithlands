@@ -109,14 +109,31 @@ func TestReserveQuietBoards(t *testing.T) {
 						}
 					}
 					trialCheckpoint(p, dir)
+					if route == "ring" {
+						site := j.Steps[1].Site
+						c.visit(site)
+						save("well")
+						choice := []string{"water", "wire"}[side]
+						replyPier(c, site, ":well:"+choice)
+						save("draw")
+						trialCheckpoint(p, dir)
+						if c.f.Marks[wellChoice] != []int{wellWater, wellWire}[side] {
+							c.fail("lost the well at the scales")
+						}
+					}
 					pierChoice(c, j.Steps[1].Site, ":1:1:0")
 					pierChoice(c, j.Steps[2].Site, ":2:0:0")
 					c.visit(j.Quest.NPC)
 					save("return")
 					xp := c.f.Progress.XP
+					paid := c.f.roadCredit(j.Quest.ID)
+					want := c.f.questXP(j.Quest.Level, j.Quest.XP)
+					if paid != c.f.rules.RoadXP[j.Quest.ID].Foes[shaleSlug] {
+						c.fail("missing slug credit before turn-in")
+					}
 					c.claim(j.Quest.ID)
 					trialCheckpoint(p, dir)
-					if !c.f.done(j.Quest.ID) || c.f.Progress.XP-xp != j.Quest.XP || c.wipes != reclaimed {
+					if !c.f.done(j.Quest.ID) || c.f.Progress.XP-xp+paid != want || c.wipes != reclaimed {
 						c.fail("wrong salt outcome")
 					}
 					t.Logf("Crossed in %.1fs, %d kills, low %d%%, %d meals, %d wipes, %d reclaims", c.f.Elapsed-start, c.kills, c.low, c.meals, c.wipes, reclaimed)
@@ -248,5 +265,67 @@ func TestEarnedBoardRecovery(t *testing.T) {
 	pierChoice(p.campaign, j.Steps[1].Site, ":1:1:0")
 	if p.f.progress(j.Quest) != 2 || p.wipes != 1 {
 		p.fail("recovery lost sample")
+	}
+}
+
+func TestShaleWell(t *testing.T) {
+	dir := trialBandDir(t)
+	for _, choice := range []string{"wire", "water", "muffle"} {
+		t.Run(choice, func(t *testing.T) {
+			f, err := testGame(t).newField(dir, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.openSchool()
+			f.awardXP(f.rules.Levels[15] - f.Progress.XP)
+			f.rest(&f.Progress)
+			j := f.secondToll.shoals.Jobs[3]
+			f.questItem("done:"+j.Quest.After, 1)
+			f.questItem("accepted:"+j.Quest.ID, 1)
+			f.Pinned = j.Quest.ID
+			cask, scale := j.Steps[0].Site, j.Steps[1].Site
+			f.warpInFormation(f.place(cask).point)
+			f.shoalReply(cask, "alarm")
+			if f.Marks[saltWatch] != 3 {
+				t.Fatal("no guards")
+			}
+			start := f.count("water")
+			if choice == "muffle" {
+				f.shoalReply(cask, "muffle")
+				f.Marks[quietStride] = 4
+			} else {
+				for _, id := range []string{"shoal_barker", "shoal_decoy"} {
+					if f.wellOpen() {
+						t.Fatal("living guard at well")
+					}
+					f.lightshipDrop(f.foe(id), &lootPile{})
+				}
+				f.shoalReply(scale, "well:water")
+				if f.Marks[wellChoice] != 0 {
+					t.Fatal("remote draw")
+				}
+			}
+			f.warpInFormation(f.place(scale).point)
+			f.Marks[bellCharge] = 1
+			f.shoalReply(scale, "well:"+choice)
+			f.shoalReply(scale, "well:water")
+			f.shoalReply(scale, "well:wire")
+			want := start
+			if choice == "water" {
+				want += f.secondToll.shoals.Crossing.Well.Bottles
+			}
+			if choice == "wire" {
+				d := &f.secondToll.shoals
+				for i, label := range []string{d.Crossing.Well.West, d.Crossing.Well.East} {
+					f.Marks[falseBell] = i + 1
+					if cue := f.bellInstruction(&d.Echo.Stops[i]); cue.Task != label || cue.Line != label {
+						t.Fatal("stale shock warning", cue)
+					}
+				}
+			}
+			if f.count("water") != want || f.progress(j.Quest) != 1 || f.wellOpen() || f.wireLive(bankOoze) != (choice != "wire") || f.onBellWire(ferryman) != (choice != "wire") || (f.Marks[bellCharge] == 0) != (choice == "wire") {
+				t.Fatalf("well %d bottles %d charge %d", f.Marks[wellChoice], f.count("water"), f.Marks[bellCharge])
+			}
+		})
 	}
 }

@@ -290,7 +290,20 @@
    {"x":40,"z":1448,"name":"North chalk · 3/3","task":"Cross the north mark before the scales."}
   ],
   "choice":"How will you take the salt east?",
-  "alarm":"Ring for both guards · Crew advised",
+  "alarm":"Two guards · Free the well (party)",
+  "well":{
+   "offer":"Nell sets down her pails. “First free draw in six years. Want a fill, or shall I take my cutters to Voss’s bell wire?”",
+   "wire":"Cut the wire · Stop shocks through Voss",
+   "water":"Take spring water",
+   "bottles":2,
+   "ooze":"Nell cut the wire. Sidestep the ooze’s burst at the east well.",
+   "west":"West steps. The wire’s dead. Watch for the snare.",
+   "east":"East well. Dodge the lookout’s bolt. The wire can’t shock you.",
+   "cut":"Nell cuts the wire. No more shocks on Shale Bank.",
+   "filled":"Nell fills your flasks. Voss still has his bell wire.",
+   "cutHome":"Nell came in with a coil of copper round her arm. I think she’s been waiting six years to cut that wire.",
+   "waterHome":"I saw Nell fill your flasks. She’s kept that penny on a string round her neck for years. Today she spent it on a bun."
+  },
   "fight":"Beat the guards east or retry at cask.",
   "noise":"Too many for you? Muffle the bell and follow the chalk east. You can’t call them out twice.",
   "back":"Muffle it · Take the quiet boards",

@@ -105,6 +105,14 @@ func (f *fieldSession) bellInstruction(s *bellStop) riverStep {
 	for _, id := range f.signalGuards(s) {
 		if f.Marks["down:"+id] == 0 {
 			step.Task = s.Warning
+			if f.Marks[wellChoice] == wellWire {
+				switch id {
+				case wirePuller:
+					step.Task = f.secondToll.shoals.Crossing.Well.West
+				case hookWatch:
+					step.Task = f.secondToll.shoals.Crossing.Well.East
+				}
+			}
 			if f.wireLive(id) {
 				step.Task += " " + f.secondToll.shoals.Echo.Wire.Next
 			}

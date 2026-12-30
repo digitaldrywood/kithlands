@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 30 · Nell’s first free draw · #354
+
+Clearing both Shale Bank guards opens [Nell’s choice](proofs/expedition-well-Z3rBzW6N/choice.webp) before weighing the salt. Two waters travel with you. Cutting the wire instead removes the charge and stops later shocks through Voss. The west and east sentries have different warnings afterward. Den remembers the decision. Taking the chalk route or backing out after ringing the bell keeps the well closed.
+
+TestReserveQuietBoards replayed four crossings from earlier earned saves. The quiet route took 55.7 simulated seconds on both saves. Fighting took 84.1 seconds solo with one wipe, reclaim and meal, or 76.4 seconds with the trio at 57% minimum health. Both choices survived reload. TestRoadXP and the crossing now check the 80 XP earned on the slug plus 375 at hand-in. TestQuietBoardRecovery, TestShaleWell and TestBellWire passed. Browser replays verified the choice, the changed dialogue and the water receipt. Mac and browser arrival and reload, make validate-data and make balance-sim passed.
+
+[Three weapon runs](proofs/expedition-well-Z3rBzW6N/weapon.csv) and [eight delayed party runs](proofs/expedition-well-Z3rBzW6N/party-orders.csv) use fccae76fb before Nell. Changing orders explained most of the reduction in damage. Switching manually did not reliably improve on edited Auto profiles.
+
 ## December 30 · One weapon for the crew · #354
 
 [The first packet](proofs/expedition-packet-lso3vBAK/weapon.webp) offers the same order as the Mint. The party can keep the gold for later, choose a weapon for one member or spend a second iron on a permanent grip. In the headless browser Rowan saw +3 power solo and +2 in the trio for Fox. After equipping it, he could review Catch or Slip before paying. Sailing remains the first reply.

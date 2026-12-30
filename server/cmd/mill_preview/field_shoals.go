@@ -546,6 +546,12 @@ func (f *fieldSession) shelterGuard(i, n int) *litterRoute {
 	lane := &f.secondToll.shoals.Litter.Routes[1-f.shoalIndex(shoalFreight)]
 	for j := range f.Foes {
 		if e := &f.Foes[j]; e.ID == lane.Guard && e.HP > 0 {
+			if lane.Guard == bankOoze && f.Marks[wellChoice] == wellWire {
+				clear := *lane
+				clear.Warning = f.secondToll.shoals.Crossing.Well.Ooze
+				clear.Threat = clear.Warning
+				return &clear
+			}
 			return lane
 		}
 	}
@@ -906,6 +912,10 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 					q.Coda = d.Glass.Saved
 				} else if f.Marks[quietStride] > 0 {
 					q.Coda = d.Crossing.Safe
+				} else if f.Marks[wellChoice] == wellWire {
+					q.Coda = d.Crossing.Well.CutHome
+				} else if f.Marks[wellChoice] == wellWater {
+					q.Coda = d.Crossing.Well.WaterHome
 				} else if f.Marks[saltAlarm] != 0 {
 					q.Coda = d.Crossing.Clear
 				}
@@ -1196,6 +1206,19 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		if i == 9 && n == 0 && !f.spareBait() {
 			s.Choices = s.Choices[:1]
 			c.Clue = d.Jobs[i].Steps[n].Line + " " + d.Canvas.Need
+		}
+		if i == 3 && n == 1 {
+			w := d.Crossing.Well
+			switch {
+			case f.wellOpen():
+				c.Clue += " " + w.Offer
+				add("well:wire", w.Wire)
+				add("well:water", fmt.Sprintf("%s ×%d", w.Water, w.Bottles))
+			case f.Marks[wellChoice] == wellWire:
+				c.Clue = w.Cut + " " + c.Clue
+			case f.Marks[wellChoice] == wellWater:
+				c.Clue = w.Filled + " " + c.Clue
+			}
 		}
 		if i == 3 && n == 0 {
 			c.Question = d.Crossing.Choice
@@ -1510,6 +1533,10 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		return
 	}
 	if i == 3 && n == 1 && f.sampleHeld() {
+		return
+	}
+	if i == 3 && n == 1 && strings.HasPrefix(verb, "well:") {
+		f.drawWell(site, verb)
 		return
 	}
 	if reefStop(i, n) && (verb == "bandage" || verb == "bell") {

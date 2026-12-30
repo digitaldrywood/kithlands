@@ -342,6 +342,10 @@ At the Keel Cradle, a trained first aider can [bind the deckhand’s hands](docs
 
 At the west cask on Shale Bank, wait for the hound to wander off for a safer fight. For two winter stews, step between the hound and the barrel slug and fight them together. [Watch who the brine follows](docs/proofs/expedition-pannier-dIRVzCvM/pannier.webp). Close to within two metres of the slug to pin it, or save your interrupt for Rising brine. Loot the second body.
 
+At the west cask in The singing cask, follow the chalk marks to avoid the guards or ring the bell to draw both into a fight. A party helps here. If you get in trouble, return to the cask and muffle the bell to take the chalk route instead.
+
+If you beat both guards, [speak to Nell at the fish scales](docs/proofs/expedition-well-Z3rBzW6N/choice.webp) before identifying the salt. Take two spring waters for later or ask Nell to cut the bell wire. Cutting it stops shocks through the fight with Voss. His mallet still works.
+
 Help Den shelter the patients on Shale Bank and decide who gets the first water in Coal Orchard. At level 16 or higher, ask Tamsin at Saltglass customs about **A bowl with two marks**. You can visit the two districts in either order. Bring both rubbings to the sorting bench and [decide which cargo gets the spare berth](docs/proofs/expedition-supper-wEBd5b9I/supper.webp). Choose hot pike for Shale Bank or drinking water and apple rings for the Orchard. The choice lasts for the rest of this save.
 
 Watch the [combat warnings](docs/proofs/expedition-warnings-ga0NwFIw/warnings.webp) at the Salt Works and Coal Orchard. If the crawler catches someone with its first flash, the mirror can redirect the next strike toward the back of the party. Move that companion clear or interrupt the cast. At the balance cage, lure the crab under the weights and get everyone out of the ring. A clean dodge drops the load onto its shell.

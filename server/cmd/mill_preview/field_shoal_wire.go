@@ -49,7 +49,7 @@ func wireStop(id string) int {
 }
 
 func (f *fieldSession) onBellWire(id string) bool {
-	return wireStop(id) > 0 && f.Marks["accepted:shoal_salt"] > 0 && !f.done("shoal_call") && f.Marks[falseBell] < 4
+	return f.Marks[wellChoice] != wellWire && wireStop(id) > 0 && f.Marks["accepted:shoal_salt"] > 0 && !f.done("shoal_call") && f.Marks[falseBell] < 4
 }
 
 func (f *fieldSession) wireLive(id string) bool {

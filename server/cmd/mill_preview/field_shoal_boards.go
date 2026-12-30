@@ -9,6 +9,9 @@ const (
 	quietStride = "shoal:boards"
 	saltWatch   = "shoal:watch"
 	saltAlarm   = "shoal:alarm"
+	wellChoice  = "shoal:well"
+	wellWire    = 1
+	wellWater   = 2
 )
 
 type chalkBoard struct {
@@ -17,7 +20,11 @@ type chalkBoard struct {
 }
 
 type shoalBoards struct {
-	Boards                                                 []chalkBoard
+	Boards []chalkBoard
+	Well   struct {
+		Offer, Wire, Water, Cut, Filled, CutHome, WaterHome, Ooze, West, East string
+		Bottles                                                               int
+	}
 	Radius                                                 float64
 	Choice, Alarm, Noise, Fight, Back, Missed, Safe, Clear string
 }
@@ -25,6 +32,10 @@ type shoalBoards struct {
 func (r shoalBoards) check(f *fieldSession) error {
 	if len(r.Boards) != 3 || r.Radius <= 0 || r.Radius > 2 || slices.Contains([]string{r.Choice, r.Alarm, r.Noise, r.Fight, r.Back, r.Missed, r.Safe, r.Clear}, "") {
 		return fmt.Errorf("invalid Shale Bank crossing")
+	}
+	w := r.Well
+	if w.Bottles <= 0 || slices.Contains([]string{w.Offer, w.Wire, w.Water, w.Cut, w.Filled, w.CutHome, w.WaterHome, w.Ooze, w.West, w.East}, "") {
+		return fmt.Errorf("incomplete Shale Bank well")
 	}
 	for i, b := range r.Boards {
 		if b.Name == "" || b.Task == "" || f.shoalIsland(b.point) != 2 || i > 0 && b.X <= r.Boards[i-1].X {
@@ -120,4 +131,30 @@ func (f *fieldSession) saltCrossingReply(site, verb string) {
 		f.prepareLightship()
 	}
 	f.Progress.Message = f.shoalStep(3, 1).Task
+}
+
+func (f *fieldSession) wellOpen() bool {
+	return f.Marks[saltAlarm] != 0 && f.Marks[saltWatch] == 0 && f.Marks[quietStride] == 0 && f.Marks[wellChoice] == 0
+}
+
+func (f *fieldSession) drawWell(site, verb string) {
+	if !f.wellOpen() || f.inBattle() || f.departed() || !f.near(f.place(site)) {
+		return
+	}
+	w := f.secondToll.shoals.Crossing.Well
+	switch verb {
+	case "well:wire":
+		f.questItem(wellChoice, wellWire)
+		delete(f.Marks, bellCharge)
+		f.Progress.Message = w.Cut
+	case "well:water":
+		f.questItem(wellChoice, wellWater)
+		drink := f.secondToll.dive.Supper.Drink
+		f.give(drink, w.Bottles)
+		f.chestReceipt(f.place(site), fmt.Sprintf("%s ×%d", f.material(drink).Name, w.Bottles))
+		f.Progress.Message = w.Filled
+	default:
+		return
+	}
+	f.detourHost = site
 }
