@@ -294,6 +294,7 @@ func (f *fieldSession) coalDirection(q *journalEntry, pos point) bool {
 	q.Local = f.inCoal(pos)
 	switch {
 	case q.Local:
+		f.silverDirection(q, pos)
 	case f.inMint(pos):
 		q.via(f.place(mintReturn))
 	case f.wild.Reach.inside(pos):

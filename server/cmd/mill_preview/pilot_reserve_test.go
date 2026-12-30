@@ -362,9 +362,10 @@ func orchardToReach(p *pilgrimage, dir string, side int, hold bandReserve, meado
 	}
 	reserveGear(p, hold)
 	pilotYard(p, dir, false, 4)
-	pilotSounding(p, dir, party)
+	hunt := party && p.directCoal == ""
+	pilotSounding(p, dir, hunt)
 	reserveGear(p, hold)
-	pilotKilnChoir(p, dir, side+1, party)
+	pilotKilnChoir(p, dir, side+1, hunt)
 	if p.skipBunks && p.provisioned {
 		b := *p.budget
 		b.food -= before.food
@@ -383,7 +384,7 @@ func orchardToReach(p *pilgrimage, dir string, side int, hold bandReserve, meado
 
 func approachYard(p *pilgrimage, side int) { orchardApproach(p, side, 2-side, true) }
 func orchardApproach(p *pilgrimage, side, water int, meadow bool) {
-	party := side == 1
+	party := side == 1 && p.directCoal == ""
 	p.previous = p.f.Elapsed
 	p.prepared = true
 	p.refit()

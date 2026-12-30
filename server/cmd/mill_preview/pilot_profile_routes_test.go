@@ -203,7 +203,18 @@ func TestEarnedProfileRoads(t *testing.T) {
 					pilotLightship(p, dir, 1)
 				} else {
 					end = "coal_roof"
-					orchardPassage(p, dir, 1, hold, true)
+					p.directCoal = os.Getenv("KITHLANDS_ORCHARD_DIRECT")
+					switch p.directCoal {
+					case "":
+					case "rush", "shade":
+						t.Setenv("KITHLANDS_LEAT", "split")
+					default:
+						t.Fatal("set KITHLANDS_ORCHARD_DIRECT to rush or shade")
+					}
+					orchardPassage(p, dir, 1, hold, p.directCoal == "")
+					if p.directCoal != "" && (f.done("coal_foldcount") || f.done("coal_orr") || f.Marks[leatBell] != 1) {
+						p.fail("lost direct Orchard route")
+					}
 				}
 				if f != p.f || !f.done(end) || p.v.Level != 20 || p.wipes != 0 || p.pressure.episodes == 0 {
 					p.fail("incomplete profile comparison")

@@ -68,13 +68,20 @@ func pilotYardReturns(p *pilgrimage, dir string, skilled bool, limit int, stopBe
 			}
 			s := c.f.hoistStep(j, n)
 			coalGuide(p, q, s.Site, true)
-			if out := os.Getenv("KITHLANDS_GLARE_SAVES"); out != "" && i == 2 && n == 2 && c.roles != nil && c.roles.matched != nil {
+			if out := os.Getenv("KITHLANDS_GLARE_SAVES"); out != "" && i == 2 && n == 2 && c.roles != nil && (c.roles.matched != nil || p.directCoal != "") {
 				if err := c.f.writeSave(filepath.Join(out, fmt.Sprintf("lining-%d.json", c.f.Progress.Size)), os.Link); err != nil {
 					c.t.Fatal(err)
 				}
 			}
-			if i == 2 && n == 2 && len(c.v.Party) == 1 {
-				c.approachQuest("use:" + j.Steps[0].Site)
+			if i == 2 && n == 2 && (len(c.v.Party) == 1 || p.directCoal == "shade") {
+				row := mintGuideEntry(c.t, c.v, q.ID)
+				if row.Beacon == nil || row.Beacon.ID != j.Steps[0].Site {
+					c.fail("no shade route at the cup")
+				}
+				c.approachQuest("use:" + row.Beacon.ID)
+				if r := mintGuideEntry(c.t, c.v, q.ID); r.Beacon != nil || r.Objective != d.Glare.Shade {
+					c.fail("missing lamp direction at the vat")
+				}
 			}
 			if n == 0 && i < 3 && skilled {
 				node := c.f.economy.Nodes[j.Resource]
@@ -374,6 +381,13 @@ func TestSilverAlarm(t *testing.T) {
 		t.Fatal("alarm before collecting silver")
 	}
 	f.Marks[j.Quest.Event] = 2
+	vat := f.place(j.Steps[0].Site)
+	row := journalEntry{ID: j.Quest.ID, Action: "use:" + lamp.ID}
+	f.warpInFormation(f.place(j.Steps[1].Site).point)
+	f.coalDirection(&row, f.anchor())
+	if row.Beacon == nil || row.Beacon.ID != vat.ID || row.Action != "use:"+lamp.ID {
+		t.Fatal("missing shade or direct approach", row)
+	}
 	f.warpInFormation(lamp.add(point{Z: -4}))
 	f.silverAlarm()
 	if kite.Chasing {
@@ -404,12 +418,9 @@ func TestEarnedSilverApproach(t *testing.T) {
 	}
 	dir := trialBandDir(t)
 	for _, size := range []int{1, 3} {
-		g := testGame(t)
-		g.chooseFounder = true
+		g := trialGame20(t)
 		modes := []string{"direct", "shade", "retreat"}
-		if size == 1 {
-			g = trialGame20(t)
-		} else {
+		if size == 3 {
 			modes = append(modes, "basic")
 		}
 		for _, mode := range modes {
@@ -425,8 +436,15 @@ func TestEarnedSilverApproach(t *testing.T) {
 					t.Fatal("expected silver on the apron")
 				}
 				vat, lamp := f.place(j.Steps[0].Site), f.place(j.Steps[2].Site)
+				row := mintGuideEntry(t, c.v, j.Quest.ID)
+				if row.Beacon == nil || row.Beacon.ID != vat.ID || row.Action != "use:"+lamp.ID {
+					t.Fatal("expected both routes after reload", row)
+				}
 				if mode == "shade" {
-					c.approachQuest("use:" + vat.ID)
+					c.approachQuest("use:" + row.Beacon.ID)
+					if row := mintGuideEntry(t, c.v, j.Quest.ID); row.Beacon != nil || row.Objective != f.secondToll.coal.Yard.Glare.Shade {
+						t.Fatal("no onward direction from shaded vat", row)
+					}
 				}
 				paired, escaped := false, false
 				for range 500 {
@@ -437,6 +455,10 @@ func TestEarnedSilverApproach(t *testing.T) {
 						}
 						if !paired && kite.Muster == lamp.ID {
 							paired = true
+							row := mintGuideEntry(t, c.v, j.Quest.ID)
+							if row.Beacon == nil || row.Beacon.ID != vat.ID || row.Objective != f.secondToll.coal.Yard.Glare.Flee {
+								t.Fatal("missing escape route", row)
+							}
 							if out := os.Getenv("KITHLANDS_GLARE_ALARM"); mode == "direct" && out != "" {
 								if err := f.writeSave(filepath.Join(out, fmt.Sprintf("kite-%d.json", size)), os.Link); err != nil {
 									t.Fatal(err)

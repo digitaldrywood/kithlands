@@ -20,9 +20,9 @@ type coalYard struct {
 	Drum       yardDrum
 	LooseChain string
 	Glare      struct {
-		Perch  point
-		ShadeX float64
-		Alarm  string
+		Perch                    point
+		ShadeX                   float64
+		Alarm, Shade, Safe, Flee string
 	}
 	Signal workSignal
 	Cage   struct {
@@ -122,7 +122,7 @@ func (f *fieldSession) checkCoalYard() error {
 	}
 	lamp := f.place(d.Jobs[2].Steps[2].Site)
 	glare := d.Glare
-	if glare.Alarm == "" || glare.ShadeX >= lamp.X || glare.ShadeX <= glare.Perch.X || glare.Perch.dist(lamp.point) > musterRadius || !f.mesh.clear(glare.Perch, lamp.point) {
+	if glare.Alarm == "" || glare.Shade == "" || glare.Safe == "" || glare.Flee == "" || glare.ShadeX >= lamp.X || glare.ShadeX <= glare.Perch.X || glare.Perch.dist(lamp.point) > musterRadius || !f.mesh.clear(glare.Perch, lamp.point) {
 		return fmt.Errorf("invalid reflector perch")
 	}
 	bowl := d.Cage
@@ -406,6 +406,27 @@ func (f *fieldSession) hoistReply(site, verb string) {
 	if i < len(d.Pay) {
 		f.give(d.Pay[i], 1)
 		f.Progress.Message += " · " + f.material(d.Pay[i]).Name
+	}
+}
+
+func (f *fieldSession) silverDirection(q *journalEntry, pos point) {
+	d := &f.secondToll.coal.Yard
+	if q.ID != "coal_reflector" || !f.watchingSilver() || f.progress(d.Jobs[2].Quest) != 2 {
+		return
+	}
+	kite := f.foe(yardKiteID)
+	if kite == nil {
+		q.Objective = d.Glare.Safe
+		return
+	}
+	vat := f.place(d.Jobs[2].Steps[0].Site)
+	switch {
+	case kite.Chasing:
+		q.Beacon, q.Objective = &vat, d.Glare.Flee
+	case pos.X >= d.Glare.ShadeX || f.near(vat):
+		q.Objective = d.Glare.Shade
+	default:
+		q.Beacon = &vat
 	}
 }
 

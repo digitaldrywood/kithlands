@@ -64,6 +64,7 @@ type pilgrimage struct {
 	vesperRetry bool
 	skipBunks   bool
 	roadStories bool
+	directCoal  string
 	shopAtShift bool
 	continuous  bool
 	bonds       int

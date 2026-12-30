@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Silver vat route · #354
+
+[The trail to the silver vat](proofs/expedition-silver-eMIIzC57/shade.webp) gives players a choice to stay in shade or pull both sentries. It turns back to the lamp once the crossing is safe. Seven TestEarnedSilverApproach cases passed from solo and trio saves. In the passive comparison, an early fight that cost 640 damage and a knockdown cost 210 via the vat. The shade crew lost a member later at the cage. Both earned 20. The change leaves enemy levels and damage alone.
+
 ## December 30 · Four fresh campaigns with companion suggestions · #355
 
 [All four from creation through return and reload](proofs/expedition-return-20-qp8xnfvm/journeys.csv) reached 20 with full stories enabled in TestFreshTwenty. The runs took 81.1–89.7 simulated minutes each, 425 encounters and 5.72 simulated hours in total. The closest call was 14% health in the Orchard trio. No one fell. Fixed equipment assignments remain available with KITHLANDS_FIXED_FITTINGS=1. These are active scripted runs, not player duration.
