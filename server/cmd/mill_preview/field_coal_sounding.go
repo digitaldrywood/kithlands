@@ -11,22 +11,30 @@ import (
 )
 
 const (
-	sowPrefix = "toll_pier_sow_"
-	sowDoor   = sowPrefix + "door"
-	sowPost   = sowPrefix + "pillar"
-	sowRoute  = "sow:route"
-	sowActive = "sow:active"
-	sowShift  = "sow:shift"
-	sowCrack  = "sow:post"
-	sowWire   = "sow_wire"
-	sowBoss   = "ember_sow"
-	sowFinish = "coal_choir"
-	coilQuest = "coal_coil"
-	coilTrail = "sow:trail"
-	coilClue  = "sow:clue"
+	sowPrefix   = "toll_pier_sow_"
+	sowDoor     = sowPrefix + "door"
+	sowPost     = sowPrefix + "pillar"
+	sowRoute    = "sow:route"
+	sowActive   = "sow:active"
+	sowShift    = "sow:shift"
+	sowCrack    = "sow:post"
+	sowWire     = "sow_wire"
+	sowBoss     = "ember_sow"
+	sowFinish   = "coal_choir"
+	coilQuest   = "coal_coil"
+	coilTrail   = "sow:trail"
+	coilClue    = "sow:clue"
+	coilReserve = "sow:reserve"
 )
 
+type coilReservation struct {
+	Offer, Retry, Reply, Brief, Approach string
+	Calls                                [2]string
+	Collect, Print                       riverStep
+}
+
 type coilWhistle struct {
+	Reserve                      coilReservation
 	Trails, Settings             [2]riverStep
 	Outcomes                     [2]string
 	Delivery, Shared, Leave      string
@@ -92,6 +100,15 @@ func (f *fieldSession) checkSounding() error {
 	if w.DeliveryOffer == "" || strings.Count(w.DeliveryPrize, "%s") != 1 || w.Delivery == "" || w.Shared == "" || w.Leave == "" || w.Trails[0].Site == w.Trails[1].Site || len(d.Jobs[1].Steps[2].Choices) != len(w.Trails) {
 		return fmt.Errorf("invalid nest whistle")
 	}
+	r := w.Reserve
+	if r.Offer == "" || r.Retry == "" || r.Reply == "" || r.Brief == "" || r.Approach == "" || r.Calls[0] == "" || r.Calls[1] == "" || r.Calls[0] == r.Calls[1] || w.Trails[1].Site != d.Jobs[0].Steps[2].Site || r.Collect.Site != d.Jobs[1].Steps[3].Site || r.Print.Site != d.Jobs[1].Steps[2].Site || len(r.Collect.Choices) != 2 || len(r.Print.Choices) != 1 {
+		return fmt.Errorf("invalid early crew call")
+	}
+	for _, step := range []riverStep{r.Collect, r.Print} {
+		if step.Task == "" || step.Line == "" || slices.Contains(step.Choices, "") || step.Correct != 0 {
+			return fmt.Errorf("invalid crew pickup %s", step.Site)
+		}
+	}
 	for i, trail := range w.Trails {
 		if w.Outcomes[i] == "" || w.Settings[i].Site != d.Jobs[1].Steps[3].Site || trail.Site == w.Settings[i].Site {
 			return fmt.Errorf("invalid nest trail %d", i)
@@ -150,6 +167,17 @@ func (f *fieldSession) sowStep(j *coalJob, n int) riverStep {
 	s := j.Steps[n]
 	switch j.Quest.ID {
 	case coilQuest:
+		if f.Marks[coilReserve] == 1 {
+			r := &d.Whistle.Reserve
+			switch n {
+			case 0:
+				return r.Collect
+			case 1:
+				s.Task = r.Approach
+			case 2:
+				return r.Print
+			}
+		}
 		if k := f.Marks[coilTrail]; n == 3 && k >= 1 && k <= len(d.Whistle.Trails) {
 			if f.Marks[coilClue] == 0 {
 				return d.Whistle.Trails[k-1]
@@ -161,7 +189,13 @@ func (f *fieldSession) sowStep(j *coalJob, n int) riverStep {
 			return f.pressureStep(s)
 		}
 	case "coal_pitch":
-		return f.leafPitch(s, n)
+		s = f.leafPitch(s, n)
+		if n == 2 {
+			r := &d.Whistle.Reserve
+			s.Line += " " + r.Offer
+			s.Choices = append(slices.Clip(s.Choices), r.Calls[:]...)
+			s.Retry = r.Retry
+		}
 	case sowFinish:
 		if f.Marks[sowRoute] == 2 && (n == 1 || n == 2) {
 			s = j.Reverse[n-1]
@@ -194,7 +228,9 @@ func (f *fieldSession) sowBook(book []questDef) []questDef {
 		}
 		n := f.progress(q)
 		if q.ID == coilQuest {
-			if k := f.Marks[coilTrail]; k >= 1 && k <= len(d.Stock) {
+			if f.Marks[coilReserve] == 1 && n == 0 {
+				q.Benefit = d.Whistle.Reserve.Brief
+			} else if k := f.Marks[coilTrail]; k >= 1 && k <= len(d.Stock) {
 				q.Benefit = fmt.Sprintf(d.Whistle.DeliveryPrize, f.material(d.Stock[k-1]).Name)
 			} else if n < 3 && !f.done(q.ID) {
 				q.Benefit = d.Whistle.DeliveryOffer
@@ -213,6 +249,9 @@ func (f *fieldSession) sowBook(book []questDef) []questDef {
 			if q.ID == "coal_pitch" && f.Marks[leafBlank] > 0 && f.Marks[leafBlank] <= 2 {
 				q.Coda = d.Leaf.Report[f.Marks[leafBlank]-1]
 				q.ReadyLine += " " + q.Coda
+				if f.Marks[coilReserve] == 1 {
+					q.ReadyLine += " " + d.Whistle.Reserve.Reply
+				}
 			}
 			if q.ID == sowFinish {
 				q.Coda = f.sowOutcome()
@@ -355,6 +394,26 @@ func (f *fieldSession) emberSowReply(site, verb string) {
 			return
 		}
 		f.Marks[leafBlank] = k + 1
+	case q.ID == "coal_pitch" && n == 2:
+		if verb != "2:0" {
+			if verb != fmt.Sprintf("2:%d", d.Whistle.Trails[1].Correct+1) {
+				f.Marks["retry:"+site] = 1
+				f.Progress.Message = s.Retry
+				f.detourHost = site
+				f.dirty = true
+				return
+			}
+			f.Marks[coilReserve] = 1
+		}
+		delete(f.Marks, "retry:"+site)
+	case q.ID == coilQuest && n == 0 && f.Marks[coilReserve] == 1:
+		if k == 1 {
+			delete(f.Marks, coilReserve)
+			f.Progress.Message = f.sowStep(j, 0).Task
+			f.dirty = true
+			return
+		}
+		f.Marks[coilTrail] = 2
 	case q.ID == sowFinish && n == 1 && site == j.Steps[1].Site && f.Marks[sowRoute] == 1 && f.Marks[leafBlank] == leafWhistle:
 		if !f.callGraftHound(site, verb) {
 			return
@@ -363,7 +422,11 @@ func (f *fieldSession) emberSowReply(site, verb string) {
 		f.returnGraftHound()
 		f.Marks[leafCalled] = 2
 	case q.ID == coilQuest && n == 2:
-		f.Marks[coilTrail] = k + 1
+		if f.Marks[coilReserve] == 1 {
+			f.Marks[coilClue] = 1
+		} else {
+			f.Marks[coilTrail] = k + 1
+		}
 	case q.ID == draftQuest && n == 1:
 		if verb == "1:2" {
 			f.openPressure(pressureBurst, true)

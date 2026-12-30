@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · The wire crew · #346
+
+In Orchard, read the three nicks on the wire at the West ear to call the crew early. The tongs arrive at the nest box. Both the normal and signal routes still require confronting the robber. Earned solo and trio replays reduced the trip from 127 to 116.9 seconds and 107.5 to 100.2 respectively with equal XP and gold. Browser proof is in docs/proofs/expedition-wire-zHeA4eLG/wire.webp.
+
 ## December 29 · A Hollow Grip · #346
 
 In the private trial, fit a permanent grip to a worn Mint weapon at Twin sluice. Preview the cost and confirm a choice between mana on interrupt or on dodging a marked ring. Earned solo and trio saves passed the purchase test. Interrupt, area and dodge tests passed. Browser proof is in docs/proofs/expedition-grip-SosxzcoW/grip.webp. This is an equipment choice within the same campaign, with no additional playtime credited. Deployment awaits a patrol clearance fix.

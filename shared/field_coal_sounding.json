@@ -1,6 +1,16 @@
 {
  "slot":"main_hand",
  "whistle":{
+  "reserve":{
+   "offer":"A brass tag reads “Wire crew • three cuts.” Three nicks cross the thin wire, one the thick. Ring the crew for a shorter walk and silver instead of the pickers’ chowder. Or decide later.",
+   "calls":["Ring thin wire","Ring thick wire"],
+   "retry":"One hollow click. Look for three cuts, or just record the note.",
+   "reply":"The wire crew will leave tongs at the nest box. You can still send them back.",
+   "brief":"Pick up the crew’s tongs at the nest box south of here. Keeping them commits the whistle to silver instead of chowder.",
+   "collect":{"site":"toll_pier_sow_box","task":"Check the wire crew’s tongs at the nest box south of Beryl.","line":"“Keep these and you owe us the whistle,” the smith says. “We’ll pay in silver. If you’d rather call the pickers for chowder, leave the tongs and fetch a pair from the tin shelter.”","choices":["Keep tongs · Silver","Return · Walk west"]},
+   "approach":"Head west along the glass to the cold coil. Interrupt the robber’s parting shot or move out of the ring.",
+   "print":{"site":"toll_pier_sow_stone","task":"Match the crew’s mark at the nest east of the coil.","line":"Three cuts across the copper, just like the wire that rang at the west ear. Press the hoofprint into clay before you call the crew.","choices":["Cast print · Silver"]}
+  },
   "trails":[
    {"site":"toll_pier_sow_apple","task":"Compare the paired hoofprints at the windfall cart south of the glass.","line":"Your cast shows a tiny print between two deep crescents. By the axle, little tracks follow a larger pair. A single heavy track runs under the wheel.","choices":["Search under the wheel","Look behind the axle"],"correct":1,"retry":"The single track belongs to an adult. Look where the little ones went."},
    {"site":"toll_pier_sow_fork","task":"Match three nicks in the copper to a wire at the west ear, north of the glass.","line":"A single groove runs round the thick wire. The thin wire has three cuts, each the width of your thumbnail.","choices":["Trace the thin wire","Trace the thick wire"],"retry":"The stolen coil bears three cuts, just like the thin wire."}
