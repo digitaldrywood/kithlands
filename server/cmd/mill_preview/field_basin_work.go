@@ -64,6 +64,14 @@ func (f *fieldSession) basinCard(site fieldSite, c *councilCard, add func(string
 	c.Quest, c.Question = d.Basin.Name, site.Name
 	if f.basinPass(site.ID, "return") != "" {
 		add("return", fmt.Sprintf(d.Back, d.Passage.Berths[f.shoalIndex(basinFrom)]))
+		for _, i := range []int{basinGrist, basinRelief} {
+			if f.done(d.Jobs[i-1].Quest.ID) {
+				if line := f.basinShoreLead(i); line != "" {
+					c.Clue = line
+					break
+				}
+			}
+		}
 		f.oarCard(site.ID, c, add)
 		return c
 	}

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Keep the second passenger safe · #354
+
+TestEarnedBasinNavigation passed with three earned arrivals. The crew that landed 26 XP short of level 26 went back to Fia for One fish on the slate, took the punt back and brought the second passenger home with 29,729 XP. Both level 24 arrivals got directions to Swallow Row. [The two return cards](proofs/expedition-basket-punt-646IcqKq/punt.webp) were checked in headless Chrome on private copies. No change to the public or trial cap.
+
 ## December 30 · Directions between the two shores · #354
 
 After the local work ends, the private route offers the next crossing in either direction. TestShelfLevels, TestEarnedShelfLevels and TestEarnedShoreLeads passed. The [browser comparison](proofs/expedition-shore-leads-V6jwQRAa/shore-leads.webp) shows Wenna’s house cart after Loen and Ysra’s launch from Customs Steps. A pinned assignment retains priority and hiding the tracker still works. The public and trial caps stay unchanged.

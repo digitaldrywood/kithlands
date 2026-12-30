@@ -120,6 +120,10 @@ func pilotBasin(p *pilgrimage, dir, label string, side, fight int, earned bool) 
 	pilotBasinUntil(p, dir, label, side, fight, earned, basinTow)
 }
 func pilotBasinUntil(p *pilgrimage, dir, label string, side, fight int, earned bool, stop int) {
+	pilotBasinLeg(p, dir, label, side, fight, earned, 0, stop)
+}
+
+func pilotBasinLeg(p *pilgrimage, dir, label string, side, fight int, earned bool, first, stop int) {
 	c := p.campaign
 	start, xp, kills, wipes := c.f.Elapsed, c.f.Progress.XP, c.kills, c.wipes
 	save := func(tag, site string) {
@@ -127,12 +131,12 @@ func pilotBasinUntil(p *pilgrimage, dir, label string, side, fight int, earned b
 		at.Z += 3
 		yardFixture(c, label+tag, at)
 	}
-	save("arrival", "basin_lute")
-	for i, j := range c.f.secondToll.basin.Jobs {
+	if first == 0 {
+		save("arrival", "basin_lute")
+	}
+	for i := first; i < stop; i++ {
+		j := c.f.secondToll.basin.Jobs[i]
 		q := j.Quest
-		if i == stop {
-			break
-		}
 		if i == basinBounty && !earned {
 			if c.f.foe(basinWeirjaw) != nil || c.f.Marks[basinTrap] != 0 {
 				c.fail("uninvited Weirjaw")
@@ -343,11 +347,14 @@ func pilotBasinUntil(p *pilgrimage, dir, label string, side, fight int, earned b
 		}
 		c.t.Logf("%s %s %.1fs XP %d kills %d low %d%%", label, q.ID, c.f.Elapsed-start, c.f.Progress.XP-xp, c.kills-kills, c.low)
 	}
-	want := fight + side + 1
-	if earned {
+	want := 0
+	if first == 0 {
+		want = fight + side + 1
+	}
+	if earned && stop > basinBounty {
 		want++
 	}
-	if c.kills-kills != want || c.v.Basin.Drive != side+1 || c.v.Basin.DogSafe != (fight == 0) || c.v.Basin.Nursery != side+1 {
+	if c.kills-kills != want || stop > basinTide && c.v.Basin.Drive != side+1 || c.v.Basin.DogSafe != (fight == 0) || c.v.Basin.Nursery != side+1 {
 		c.fail("bad migration")
 	}
 }

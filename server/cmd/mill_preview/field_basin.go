@@ -375,7 +375,7 @@ func (f *fieldSession) basinBook(book []questDef) []questDef {
 		if n := f.progress(q); n >= q.Goal || f.done(q.ID) {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 			if i == 2 {
-				q.Coda = f.secondToll.basin.Ending[f.shoalIndex(basinPin)]
+				q.Coda = strings.TrimSpace(f.secondToll.basin.Ending[f.shoalIndex(basinPin)] + " " + f.basinShoreLead(basinGrist))
 				q.ReadyLine += " " + q.Coda
 			} else if i == basinTide {
 				q.Coda = f.secondToll.basin.Mill.Coda[f.shoalIndex(basinDrive)]
@@ -393,7 +393,10 @@ func (f *fieldSession) basinBook(book []questDef) []questDef {
 				q.Coda = f.secondToll.basin.Rounds.Results[f.shoalIndex(combCut)]
 				q.ReadyLine += " " + q.Coda
 			} else if i == basinBoat {
-				q.Coda = f.secondToll.basin.Boat.Shelters[f.shoalIndex(basinFirst)]
+				q.Coda = f.basinShoreLead(basinRelief)
+				if q.Coda == "" {
+					q.Coda = f.secondToll.basin.Boat.Shelters[f.shoalIndex(basinFirst)]
+				}
 				q.ReadyLine += " " + q.Coda
 			}
 		} else {
