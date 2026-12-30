@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · The road you left unfinished · #354
+
+After either ending, [Nessa offers the next required quest](proofs/expedition-road-choice-DjlHt3zh/news.webp) on the other road. Track changes the pin without accepting the quest. The first-ending saves reached Tamsin or Jori. From the opposite pair of decisions the solo hero could load all three freight orders. The pin switched to Nessa after loading and survived both reloads. TestEarnedMillHandoff, TestMillHandoffProgress, TestEarnedBeeTide, TestBeeFreight and TestMillNews passed, with both Track replies checked in Chromium.
+
 ## December 30 · The last bolt for solo travelers · #355
 
 Rook and Mira could each buy [a lining for their earned mantle](proofs/expedition-lining-Li4r9JRG/offer.webp) or keep the free reward. From separate copies the first unguarded blow fell from 82 to 64 for Rook and 79 to 61 for Mira. The four active runs reached level 20 with no downs. The harness has staged coverage only. TestSoloLining, TestEarnedSoloLining, TestLoftWatch and TestFerryOrder passed. Chromium showed both previews. This change follows the 61a566f96 release.

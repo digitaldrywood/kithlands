@@ -34,6 +34,7 @@ type saltMint struct {
 	Jam   struct{ Crew, Shear, Caught, Fork, West, East string }
 	News  struct {
 		Orchard, Islands, Lead, Title, Ask, Back string
+		AshRun, LightRun, Track                  string
 		Light, Slate                             []string
 		open                                     bool
 	}
@@ -83,7 +84,7 @@ func (f *fieldSession) initSaltMint(dir string) error {
 		return fmt.Errorf("invalid Mint brake")
 	}
 	news := &d.News
-	if len(news.Light) != 3 || len(news.Slate) != 3 || slices.Contains(news.Light, "") || slices.Contains(news.Slate, "") || slices.Contains([]string{news.Orchard, news.Islands, news.Lead, news.Title, news.Ask, news.Back}, "") {
+	if news.AshRun == "" || news.LightRun == "" || strings.Count(news.Track, "%s") != 1 || len(news.Light) != 3 || len(news.Slate) != 3 || slices.Contains(news.Light, "") || slices.Contains(news.Slate, "") || slices.Contains([]string{news.Orchard, news.Islands, news.Lead, news.Title, news.Ask, news.Back}, "") {
 		return fmt.Errorf("missing Old Mill ferry news")
 	}
 	route := d.Departure

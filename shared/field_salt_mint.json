@@ -127,6 +127,9 @@
   "islands":"Even the free boats can’t sail in fog with the lightship dark. The islanders need meal and a way to get their sick ashore.",
   "lead":"Skipper Nessa at the Old Mill ferry will hear how it went before I do.",
   "title":"News from the quay",
+  "ashRun":"Pell needs slate in the Orchard. Get a roof up and I can take orders from both crews here.",
+  "lightRun":"Light the ship off Cod’s End and I can freight for both crews. Come back here to load the Bee.",
+  "track":"Track · %s",
   "ask":"What came in on the tide?",
   "back":"Back to the ferry",
   "light":[

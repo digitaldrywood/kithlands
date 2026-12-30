@@ -51,6 +51,19 @@ func TestEarnedBeeTide(t *testing.T) {
 			if !c.f.beeActive() {
 				t.Fatal("no order")
 			}
+			c.tick("pin:" + beeTide)
+			checkPin := func(ready bool) {
+				t.Helper()
+				q := mintGuideEntry(t, c.v, beeTide)
+				dest := beeDock
+				if ready {
+					dest = "toll_crew"
+				}
+				if q.Action != "use:"+dest || q.Ready != ready || c.v.Pinned != beeTide || c.v.Guidance != beeTide {
+					t.Fatal("wrong Bee pin", q.Action, c.v.Pinned, c.v.Guidance)
+				}
+			}
+			checkPin(false)
 			c.visit(beeDock)
 			save("dock")
 			if len(c.v.Nearby) == 0 || c.v.Nearby[0].ID != beeDock {
@@ -72,12 +85,17 @@ func TestEarnedBeeTide(t *testing.T) {
 				}
 				if j == 0 {
 					trialCheckpoint(p, dir)
+					checkPin(false)
 					c.visit(beeDock)
 				}
 			}
 			if !c.f.beeReady() || c.f.count("iron") != iron {
 				t.Fatal("bad final trim")
 			}
+			checkPin(true)
+			trialCheckpoint(p, dir)
+			checkPin(true)
+			save("loaded")
 			visit()
 			save("ready")
 			t.Log("Return prompt", c.v.Nearby)

@@ -488,7 +488,46 @@ func (f *fieldSession) tollCard() *councilCard {
 	if f.beeAvailable() {
 		return f.beeNewsCard(card)
 	}
+	if next, why := f.otherMillRoad(); next != nil {
+		card.Question = why
+		card.Replies = append(card.Replies, answer{ID: "toll:toll_crew:road:" + next.ID, Label: fmt.Sprintf(d.Track, next.Name)})
+	}
 	return card
+}
+
+func (f *fieldSession) otherMillRoad() (*questDef, string) {
+	d := &f.secondToll
+	if f.done("coal_roof") == f.done("shoal_light") {
+		return nil, ""
+	}
+	first := func(jobs []coalJob) *questDef {
+		for i := range jobs {
+			q := &jobs[i].Quest
+			if q.ID != "shoal_paper" && q.ID != "coal_orr" && !f.done(q.ID) && f.done(q.After) && q.Level <= f.activeLevel() {
+				return q
+			}
+		}
+		return nil
+	}
+	if f.done("coal_roof") {
+		return first(d.shoals.Jobs), d.mint.News.LightRun
+	}
+	if len(d.coal.Jobs) == 0 || f.coalPass() < 0 {
+		return nil, ""
+	}
+	if q := first(d.coal.Jobs); q != nil {
+		return q, d.mint.News.AshRun
+	}
+	for i := range d.coal.Yard.Jobs {
+		q := &d.coal.Yard.Jobs[i].Quest
+		if !f.done(q.ID) && f.done(q.After) && q.Level <= f.activeLevel() {
+			return q, d.mint.News.AshRun
+		}
+	}
+	if q := first(d.coal.Sounding.Jobs); q != nil {
+		return q, d.mint.News.AshRun
+	}
+	return first(d.coal.Choir.Jobs), d.mint.News.AshRun
 }
 
 func ferryChoice(k int) int {
@@ -645,6 +684,11 @@ func (f *fieldSession) tollReply(c *councilCard, action string) {
 		return
 	}
 	verb := strings.TrimPrefix(action, "reply:toll:"+host+":")
+	if id, ok := strings.CutPrefix(verb, "road:"); ok && host == "toll_crew" {
+		f.journalAction("pin:" + id)
+		f.detourHost = ""
+		return
+	}
 	if strings.HasPrefix(verb, "bee:") {
 		f.beeReply(verb)
 		return
