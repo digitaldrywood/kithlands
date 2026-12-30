@@ -285,20 +285,26 @@ func (f *fieldSession) awayBonds(frame *fieldFrame) {
 }
 
 func (f *fieldSession) regionalBook() []questDef {
-	book := slices.Clip(f.questBook)
+	return f.regionalChapters(slices.Clip(f.questBook), false)
+}
+
+func (f *fieldSession) regionalChapters(book []questDef, owned bool) []questDef {
 	book = f.watchQuest(book)
 	book = f.addHomecoming(book)
+	owned = owned || len(book) > len(f.questBook)
 	for i, q := range book {
 		if f.pairIntroduction(q) && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
-			if len(book) == len(f.questBook) {
+			if !owned {
 				book = slices.Clone(book)
+				owned = true
 			}
 			book[i].pairStart = true
 			book[i].PartyGuide = q.SplitApproach.Hint
 		}
 		if len(q.Sources) > 0 && f.Marks["accepted:"+q.ID] > 0 && f.Marks["fresh:"+q.ID] == 0 {
-			if i < len(f.questBook) {
+			if !owned {
 				book = slices.Clone(book)
+				owned = true
 			}
 			book[i] = f.legacySource(q)
 		}

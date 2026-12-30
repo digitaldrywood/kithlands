@@ -1425,7 +1425,8 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	if f.creating {
 		return f.creationFrame(init, "")
 	}
-	f.frameBook = f.completeBook(append(f.bookScratch, f.regionalBook()...))
+	book := f.regionalChapters(append(f.bookScratch, f.questBook...), true)
+	f.frameBook = f.completeBook(book)
 	f.bookScratch = nil
 	f.frameBookSize = len(f.frameBook)
 	defer func() {

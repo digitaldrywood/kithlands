@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Reuse the working quest list · #346
+
+Two alternating 1,200-frame BenchmarkRoadFrame passes at each site saved about 40 KiB allocated per server update. At Coal home the comparison was 629,430 to 588,469 bytes. Salt back went from 630,694 to 589,734. Timing varied, so no frame rate improvement is claimed. TestFrameBookScratch, TestCompanionEvidence, TestFerryLights, TestMemoryBranches, TestKeepsakeDelivery, TestMemoryLegacyBranchPriority and TestJournalSectionInvalidation passed.
+
 ## December 30 · Through the soles of my boots · #354
 
 The [grain chute decision and overlapping attacks](proofs/expedition-grain-convoy-EVyQ4YRR/convoy.webp) were checked in Chrome. TestGrainBank, TestEarnedGrainBank, TestEarnedSoloGrain, TestBasinFrontier and TestBasinFlow passed. The earned solo hero fought the captain for 14.3 seconds and stayed above 62% health. The earned trio kept both sacks, faced three enemies and found two rations on the captain. The earlier fresh journeys predate this encounter.
