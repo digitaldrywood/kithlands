@@ -751,6 +751,12 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	if f.Target == e.ID {
 		f.Target = ""
 	}
+	if strings.HasPrefix(e.ID, "mess_") {
+		if f.sittingGuard(e.ID) {
+			f.questItem(sittingClear, 1)
+		}
+		return
+	}
 	if strings.HasPrefix(e.ID, "night_") {
 		f.nightDefeat(e.ID)
 		return

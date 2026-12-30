@@ -474,6 +474,9 @@ func (f *fieldSession) emberSowReply(site, verb string) {
 }
 
 func (f *fieldSession) sowDormant(id string) bool {
+	if strings.HasPrefix(id, "mess_") {
+		return !f.sittingGuard(id)
+	}
 	if strings.HasPrefix(id, "night_") {
 		return f.nightDormant(id)
 	}

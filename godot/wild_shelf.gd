@@ -42,7 +42,7 @@ static func _tower(land, at: Vector3) -> void:
 	c.beam(Vector3.UP * 10.3, Vector3.UP * 12.1, .128, BRASS, .028)
 	c.slab(Vector3(.71, 11.53, 0.), Vector3(1.45, .58, .057), "a8432c")
 	for i in 4:
-		c.slab(Vector3(0., i * .16, 2.93 - i * .32), Vector3(2.47, .16, .46), STONE[i])
+		c.slab(Vector3(0., i * .16, 2.93 - i * .32), Vector3(2.47, .16, .46), STONE[i % STONE.size()])
 	c.slab(Vector3(0., 1.48, 2.38), Vector3(1.44, 2.19, .19), OAK)
 	c.arch(Vector3(0., 2.58, 2.38), .72, .19, .215, STONE)
 	Salt.add(land, c, at)
@@ -354,7 +354,7 @@ func place(land, site: Dictionary) -> void:
 			c.slab(Vector3.UP * 1.23, Vector3(.16, .091, 1.9), "ce4837", .58)
 		"fire":
 			for i in 4:
-				c.beam(Vector3.UP * i * .25, Vector3.UP * (i + 1) * .25, 1.02 - .09 * i, STONE[i], .98 - .09 * i, 10)
+				c.beam(Vector3.UP * i * .25, Vector3.UP * (i + 1) * .25, 1.02 - .09 * i, STONE[i % STONE.size()], .98 - .09 * i, 10)
 			c.beam(Vector3.UP, Vector3.UP * 1.41, .31, BRASS, 1., 10)
 			var flame := Carving.new("lantern")
 			for i in 11:
@@ -482,14 +482,14 @@ func place(land, site: Dictionary) -> void:
 			c.slab(Vector3(.76, .37, .24), Vector3(.42, .1, .11), BRASS)
 		"print":
 			for i in 5:
-				c.slab(Vector3(0., .24 + i * .46, -.54), Vector3(3.3, .45, .55), STONE[i])
+				c.slab(Vector3(0., .24 + i * .46, -.54), Vector3(3.3, .45, .55), STONE[i % STONE.size()])
 			for i in 4:
 				for j in [-1., 0., 1.]:
 					var toe := Vector3(.61 * i - .95, .04, .75 - .21 * i)
 					c.beam(toe, toe + Vector3(.21, 0., .19 * j), .065, "ffcb54", .018)
 		"roosting":
 			for i in 9:
-				c.beam(Vector3.UP * (.373 * i), Vector3.UP * (.373 * i + .36), .89 - .04 * i, STONE[i % 5], .86 - .04 * i, 8)
+				c.beam(Vector3.UP * (.373 * i), Vector3.UP * (.373 * i + .36), .89 - .04 * i, STONE[i % STONE.size()], .86 - .04 * i, 8)
 			for i in 2:
 				c.slab(Vector3(0., .43 + .48 * i, .82), Vector3(.69, .44, .09), LACQUER)
 		"shutters", "cage", "cargo", "screen", "cagelet":

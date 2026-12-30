@@ -511,7 +511,7 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 		}
 		return c
 	}
-	if f.cisternCard(site.ID, c, add) || !f.workingBellows() && f.hoodCard(site.ID, c, add) || f.filterCard(site.ID, c, add) {
+	if f.sittingCard(site.ID, c, add) || f.cisternCard(site.ID, c, add) || !f.workingBellows() && f.hoodCard(site.ID, c, add) || f.filterCard(site.ID, c, add) {
 		return c
 	}
 	i, n := f.choirCurrent(site.ID)
@@ -597,6 +597,10 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 	if dest != "" {
 		f.warpInFormation(f.place(dest).point)
 		f.Progress.Message = f.place(dest).Name
+		return
+	}
+	if strings.HasPrefix(verb, "sitting:") {
+		f.sittingReply(site, verb)
 		return
 	}
 	if strings.HasPrefix(verb, "filter:") {

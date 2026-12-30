@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · The second sitting · TR12 Cooking · #346
+
+[Aster’s commission](proofs/expedition-galley-Pv4NtgnW/galley.webp) connects Drydock to the Choir. The two earned trios took 178.9 and 177.0 simulated seconds, spent 72 and 67 gold and learned mutually exclusive recipes. TestSecondSitting and TestEarnedSecondSitting passed both branches, reload, cooking and serving. Bulk training still reaches 50 too quickly. An absent Wake pool prop blocked loading and two stone patterns indexed past the palette. Fixed and retested the save in native Godot and Chrome. Rechecked saved arrival, desktop creation and reload, data validation and balance simulation.
+
 ## December 29 · Mara’s missing tools · #346
 
 Leora’s new jobs give all nine origins [a clue from home](proofs/expedition-mara-QF4OUjMw/mara.webp). TestEarnedDriver and TestDriverCensusControl verified the optional route, the existing census, the supply exchange, the shoulder guards and reload. Checked the split bales, three clasps, jack and broken wagon in Chrome. The regional catalog now has 250 briefs and the whole catalog 448.

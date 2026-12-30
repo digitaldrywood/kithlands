@@ -480,6 +480,8 @@ After Orr, ask Neve about [The second sluice](docs/proofs/expedition-sluice-feQK
 
 After restoring water in Coal Orchard, go to the Brass scales. Neve can [repair the passenger line](docs/proofs/expedition-passenger-QHj3rsHu/passenger.webp) for 220 gold, or 170 gold and two spare iron ore. Look for brass bells under blue roofs as the five stops open. Clear your escort or finish hauling cargo before boarding.
 
+At level 20, ask Aster for The second sitting at Drydock. Keep one apple and one silver pike for Festival feast. [Choose the haulers or stokers](docs/proofs/expedition-galley-Pv4NtgnW/galley.webp) at the ferry galley. Finish at the guarded pan in the Choir and report back for a permanent recipe. The kettle grants six armor and the roast grants six power.
+
 At level 20, after repairing the roof and funding the passenger line, ask Neve for [The last car up](docs/proofs/expedition-relief-oDyp8dyL/relief.webp). Bring food. A wedge can hold the gate while you eat between attackers. Take the car back through three guarded stops, then choose free bunks along the line or an ore counter at the scales.
 
 On the Orchard road, take your time reading [the brake choices](docs/proofs/expedition-lamps-TeEf5z2E/brake.webp) during One live coal. The ember cools again once you close the offer or start the rescue. At level 18 in [Two cold lamps](docs/proofs/expedition-lamps-TeEf5z2E/lamps.webp), ask Pell’s crew about the draught gauge. Send them up and work both footplates to gain twelve seconds on the low valve later. Or whistle, fight the Cinder leech and earn a wider braking zone for the cart.

@@ -60,6 +60,7 @@ type fieldItem struct {
 	Level       int    `json:"level"`
 }
 type fieldRecipe struct {
+	sittingPan   int
 	benchLessons []string
 	teacher      interface {
 		forHero(string) questDef
@@ -407,6 +408,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 		if spot.Kind != "fish" || e.Nodes[tip.Site].Item == "" || landmark.Name == "" || spot.dist(landmark.point) > 15 {
 			return fmt.Errorf("invalid fishing directions at %s", tip.Site)
 		}
+	}
+	if err := f.registerSitting(); err != nil {
+		return err
 	}
 	if err := f.readPatterns(dir); err != nil {
 		return err
@@ -1601,6 +1605,7 @@ func (f *fieldSession) makeBatch(r fieldRecipe, personal bool) bool {
 			if smithEvent != "" {
 				f.questItem(smithEvent, 1)
 			}
+			f.sittingCraft(r)
 			f.supplyLessonCraft(r)
 			f.leatherCraft(r)
 			f.fishingCraft(r)

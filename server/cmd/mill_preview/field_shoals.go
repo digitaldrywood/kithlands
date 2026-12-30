@@ -68,6 +68,7 @@ type tidalShoals struct {
 	rent    *shaleRent
 	bolts   *shoalBolts
 	bowl    *supperRun
+	sitting *secondSitting
 
 	Anvil     shoalAnvil
 	Glass     shoalGlass
@@ -171,6 +172,9 @@ func (f *fieldSession) initShoals(dir string) error {
 		return err
 	}
 	if err := f.initSupperRun(dir); err != nil {
+		return err
+	}
+	if err := f.initSitting(dir); err != nil {
 		return err
 	}
 	return f.initShoalBolts(dir)
@@ -385,6 +389,9 @@ func (f *fieldSession) shoalDirection(q *journalEntry, pos point) bool {
 	id, ok := strings.CutPrefix(q.Action, "use:")
 	if !ok {
 		id = q.Speaker
+	}
+	if on == 0 && q.ID == sittingQuest && f.choirDirection(q, pos) {
+		return true
 	}
 	if on == 0 && q.ID == bowlQuest && strings.HasPrefix(id, coalPrefix) {
 		return f.coalDirection(q, pos)
@@ -813,6 +820,9 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 		if q.ID == d.Passage.Quest.After && !f.done(q.ID) && f.dockPassageAvailable() {
 			q.ReadyLine += " " + d.Passage.Lead
 		}
+		if d.sitting != nil && q.ID == d.sitting.Quest.After && !f.done(q.ID) {
+			q.ReadyLine += " " + d.sitting.Lead
+		}
 		if fish := d.Lightship.fishing; fish != nil && q.ID == fish.Quest.After && f.done(q.ID) {
 			book = append(book, f.drydockQuest())
 		}
@@ -824,7 +834,7 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 	if f.dockPassageAvailable() && f.done(d.Passage.Quest.After) {
 		book = append(book, f.dockPassageQuest())
 	}
-	return f.bowlBook(f.boltBook(f.rentBook(book)))
+	return f.sittingBook(f.bowlBook(f.boltBook(f.rentBook(book))))
 }
 
 func (f *fieldSession) litterPending(site string) bool {
@@ -1013,7 +1023,7 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		}
 		return c
 	}
-	if f.bowlCard(site.ID, c, add) {
+	if f.sittingCard(site.ID, c, add) || f.bowlCard(site.ID, c, add) {
 		return c
 	}
 	if site.ID == shoalBooth && f.done("shoal_chain") {
@@ -1088,6 +1098,10 @@ func (f *fieldSession) shoalReply(site, verb string) {
 	}
 	if verb == "launch:back" && site == f.secondToll.shoals.Launch.Return.Site && f.Marks[provingRun] == provingOut && f.onLaunch(f.anchor()) && f.near(f.place(site)) {
 		f.launchBack()
+		return
+	}
+	if strings.HasPrefix(verb, "sitting:") {
+		f.sittingReply(site, verb)
 		return
 	}
 	if strings.HasPrefix(verb, "bowl:") {

@@ -386,6 +386,9 @@ func _station(site: Dictionary) -> void:
 		return
 	if site.kind == "search":
 		return
+	if not site.has("prop"):
+		site = site.duplicate()
+		site.prop = "Reeds" if site.kind == "fish" else "Planks"
 	var p := Vector2(site.x, site.z)
 	var band := 1 if site.get("delta") else _district(site.z)
 	if band == 4:

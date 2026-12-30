@@ -1,0 +1,57 @@
+{
+ "sitting":"wild",
+ "areas":[],"blocks":[],"patrols":[
+  {"id":"mess_crab","name":"Steam scuttler","kind":"slime","level":20,"independentPace":true,"pacePhase":1.17,"x":-49,"z":1281,"to_x":-49,"to_z":1281,"bonusHP":359,"livery":"50a19e",
+   "opener":{"name":"Steam jet","warning":"Step out of the steam or guard. Two exposed draw a second jet.","windup":2.5,"radius":3.5,"cue":"bolt","reach":10,"impact":12,"crowdPower":4,"followOnCrowd":true,"recovery":1.7},
+   "followUp":{"name":"Scald","warning":"Leave the spray or guard.","windup":2.3,"radius":3.1,"impact":11}},
+  {"id":"mess_dog","name":"Cinder hound","kind":"wolf","level":20,"independentPace":true,"pacePhase":2.17,"x":49,"z":1281,"to_x":49,"to_z":1281,"bonusHP":341,"livery":"a86431",
+   "opener":{"name":"Hearth bite","warning":"Leave its path or guard the bite to prevent a wound.","windup":3.1,"travel":0.5,"radius":3,"reach":10,"impact":11,"woundOnHit":true,"recovery":1.5}}
+ ],
+ "sites":[
+  {"id":"shoal_ferry_pool","kind":"fish","prop":"Reeds","name":"Wake pool","wild":true,"x":-13,"z":1602},
+  {"id":"toll_pier_shoal_mess","kind":"toll","name":"Ferry galley","prop":"Kettle","wild":true,"x":-8,"z":1596},
+  {"id":"shoal_ferry_stove","kind":"cook","name":"Ferry stove","prop":"Kettle","wild":true,"x":-3,"z":1596},
+  {"id":"toll_pier_choir_steam","kind":"toll","name":"Steam chest","prop":"Kettle","wild":true,"x":-51,"z":1284},
+  {"id":"toll_pier_choir_ash","kind":"toll","name":"Ash oven","prop":"Kettle","wild":true,"x":51,"z":1284}
+ ],
+ "order":{
+  "quest":{"id":"shoal_sitting","name":"The second sitting","level":20,"npc":"shoal_carpenter","icon":"fish","after":"shoal_hold","xp":0,"gold":0,
+    "description":"Aster • I used to send two pans down to the quay. The ferry hands ate the first. By the time the kiln shift got up here, the other was stone cold. I’d like you to eat with them once. See what survives the trip.",
+    "partyGuide":"Optional · Fishing 1 and Cooking 50 · Defeat Orr in Coal Orchard",
+    "objective":"Land the second pike at Wake pool southwest of Aster.",
+    "benefit":"Learn one portable meal for the whole company. Steam for armor or roast for power. Meet Pell in the Choir on the Coal Orchard road before finishing.",
+    "returnNote":"Return to Aster in Drydock with the lid.",
+    "readyLine":"You brought my lid back! Look at the scratches on the inside. Every one’s a name. That’s how I know who wants supper tomorrow."},
+  "pool":"shoal_ferry_pool","source":"jetty","water":{"name":"Wake pool","pulls":[2,-1,-2,1],"marks":2,"land":1,"releaseXP":2},
+  "stove":"shoal_ferry_stove","galley":"toll_pier_shoal_mess","recipe":"pike","trade":"Cooking",
+  "lead":"Aster needs a cook for the late ferry. Ask her about the second sitting at level 20.",
+  "learn":"Learn Fishing and Cooking free at Riggers’ bunk north of the galley. Cast at Wake pool southwest of Aster. Work the line and land the second fish.",
+  "practice":"Cooking %d/50. At the stove east of the galley, make trail rations to 25, brook trout skewers to 50. Save an apple and a pike.",
+  "cook":"Cook Festival feast at the ferry stove with one silver pike and one apple. Check what the meal does before serving.",
+  "missing":"Need another pike? Fish Wake pool. Buy an apple at the galley or gather one in the Vale.",
+  "stores":["apple","brook","market_spice","sage"],"basket":"%d apples, %d brook trout · %dg","order":"Buy %s · %dg","poor":"You’re short of coin. The apple trees and brook trout in the Vale are free.",
+  "question":"The hands are clearing the tables. What does the feast give them?",
+  "answers":["Six power","Six armor","Six mana"],"correct":1,
+  "wrong":"Aster taps the little shield stamped on the lid. Check the Festival feast in Crafting. The plates are still warm.",
+  "served":"Ferry hands fed. Which crew will keep the second pan?",
+  "choose":"Choose a crew at the galley. Only one can keep the pan.",
+  "hold":"Settle with Orr first. Follow the Coal Orchard road to Pell in the Choir. Your pan will keep.",
+  "kiln":"Use the lid at the fire drum behind Orr.",
+  "note":"Pell • Nobody here gets to eat twice. Whoever has the pan leaves a share for the next shift. How did you keep it warm?",
+  "retry":"Pell lifts the lid. No smoke or water’s getting through that seal. Think about which side the heat comes from.",
+  "take":"Fit the pan and take a rubbing of the lid",
+  "endings":[
+    {"site":"toll_pier_choir_steam","offer":"Steam for the haulers · +6 armor","task":"Steam chest at the west foot valve.","guard":"mess_crab","alarm":"Open the chest · Fight the steam scuttler",
+     "clue":"The lid has a lip like a gutter. It sends the steam back round the outside. Leave water under the pan so it never touches the fish.",
+     "answer":"Steam underneath, tight lid above","ending":"The haulers pass the first spoon round before anyone sits. One of them writes the recipe on your cuff.",
+     "recipe":{"id":"mess_steam","name":"Haulers’ kettle","output":"Haulers’ kettle","profession":"Cooking","level":3,"station":"cook","provision":true,"needs":{"pike":1,"apple":1,"market_spice":1},"source":"The second sitting · Aster in Drydock · Choose the haulers"},
+     "effect":{"armor":6,"duration":180}},
+    {"site":"toll_pier_choir_ash","offer":"Roast for the stokers · +6 power","task":"Ash oven at the east foot valve.","guard":"mess_dog","alarm":"Open the oven · Fight the cinder hound",
+     "clue":"The stokers slide a scoop of ash over the lid. The embers sit in the rim. No fire under the pan. The fruit would burn.",
+     "answer":"Dry hearth, embers above","ending":"A little girl takes a piece home on a skewer. Her father scratches the recipe on the back of your spoon.",
+     "recipe":{"id":"mess_roast","name":"Stokers’ roast","output":"Stokers’ roast","profession":"Cooking","level":3,"station":"cook","provision":true,"needs":{"pike":1,"sage":1,"market_spice":1},"source":"The second sitting · Aster in Drydock · Choose the stokers"},
+     "effect":{"power":6,"duration":180}}
+  ],
+  "drum":"toll_pier_choir_drum","finish":"coal_orr"
+ }
+}
