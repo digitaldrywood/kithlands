@@ -103,6 +103,14 @@ func pilotChoirRoute(p *pilgrimage, dir string, valve int, boss bool, shift int,
 				pilotLamps(p, dir, boss, nil)
 				s = c.f.choirStep(i, n)
 			}
+			if i == 2 && n == 0 && c.f.bridgeThreat() {
+				action := "fight"
+				if c.f.Marks[bridgeAlarm] == bridgeWet {
+					action = "hose"
+				}
+				pilotChainThieves(p, action, nil)
+				s = c.f.choirStep(i, n)
+			}
 			if shift == i && i > 0 && n == 0 {
 				pilotTovaCall(p, dir, i, q, s)
 				continue

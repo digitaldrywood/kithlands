@@ -60,6 +60,12 @@
   {"id":"choir_west_mite","kind":"slime","name":"Boiler mite","level":19,"x":-40,"z":1283,"to_x":-40,"to_z":1283,"bonusHP":176,"livery":"7fb2b3",
    "opener":{"name":"Boiling spit","warning":"Interrupt or spread out. Two hits draw a second burst.","windup":2.5,"radius":3.5,"cue":"bolt","reach":10,"impact":11,"crowdPower":4,"followOnCrowd":true,"recovery":1.7},
    "followUp":{"name":"Scald","warning":"Leave the spray or guard.","windup":2.3,"radius":3.1,"impact":11}},
+  {"id":"choir_claw","kind":"goblin","name":"Hess, chain cutter","level":19,"x":-8,"z":1284,"to_x":-8,"to_z":1284,"bonusHP":314,"livery":"a35b42",
+   "opener":{"name":"Chain drag","warning":"Sidestep the chain. Blocking leaves the hook loose.","windup":3.65,"radius":3.6,"reach":9,"impact":17,"followOnBlock":true,"recovery":1.45},
+   "followUp":{"name":"Loose hook","warning":"Clear the hook or guard to avoid a wound.","windup":2.2,"radius":3.6,"impact":12,"woundOnHit":true}},
+  {"id":"choir_shard","kind":"goblin","name":"Sive, glass slinger","level":19,"x":0,"z":1279,"to_x":0,"to_z":1279,"bonusHP":278,"livery":"6369ab",
+   "opener":{"name":"Bottled fire","warning":"Spread out or interrupt. Two hits shatter the bottle.","windup":2.35,"radius":3.8,"reach":10,"impact":16,"cue":"bolt","crowdPower":5,"followOnCrowd":true,"recovery":1.6},
+   "followUp":{"name":"Flying glass","warning":"Dodge the shards or guard to avoid a wound.","windup":2.15,"radius":3.9,"impact":14,"woundOnHit":true}},
   {"id":"choir_keeper","kind":"goblin","name":"Orr, the last stoker","level":20,"x":0,"z":1317,"to_x":0,"to_z":1316,"bonusHP":2020,"livery":"ff8226",
    "opener":{"name":"Quenching bell","warning":"Split before the bell shakes the floor.","windup":2.64,"radius":3.2,"reach":7,"impact":15,"recovery":2.15}},
   {"id":"choir_leech","kind":"slime","name":"Cinder leech","level":18,"x":4,"z":1257,"to_x":4,"to_z":1257,"bonusHP":300,"livery":"d76134",
@@ -131,6 +137,22 @@
   "ready":"West trough · Cloth fitted. Step clear of Condense to avoid the blast.",
   "spent":"Cloth spent · Poison stopped"
  },
+ "bridge":{
+  "bind":4,
+  "chain":"Hold within 10 m of the pipe. Evade Hess’s chain.",
+  "warning":"Two thieves heard the whistle. Free the fitters to snare Sive after you beat Hess.",
+  "ready":"Defend the first pipe on Bellows Landing before sounding the chord.",
+  "approach":"Hess has the chain half cut. Sive has a fire bottle. Flood her ledge to fight only Hess. The crossing clock waits until the bridge is clear.",
+  "fight":"Face both · Lv 19",
+  "split":"Snare Sive · Lv 19",
+  "hose":"Use the rinse · Hess only",
+  "fill":"1 water · Hess only",
+  "dry":"Bring one spare water to flood the ledge.",
+  "failed":"The thieves took the bridge back. Regroup at the first pipe.",
+  "second":"The fitters caught Sive in a sling! Strike before she gets a hand free.",
+  "cleared":"Pell splices the chain. Sound the first pipe when you’re ready.",
+  "hold":"Hold within 10 m of the pipe. Evade Hess’s chain. Scatter for Sive’s bottle."
+ },
  "grate":{
   "handoff":"Let %s lead here to split the fight without iron.",
   "practice":"A trained Stonebreaker or Ember Mage can split the fight without iron.",
@@ -167,7 +189,7 @@
  "lamps":{
   "blue":{"x":-9,"z":1248},"red":{"x":9,"z":1248},"radius":2.1,"cross":8,"back":5,"extra":12,"brake":0.7,
   "prompt":"Ask Pell’s crew about the cold lamps at the draught gauge south of the bench.",
-  "risk":"Pell • Work both plates and run back to earn %d extra seconds at the low valve. For better brakes, bring a party. Hold three waves within 10 m of the gauge. Close on the raker, split for the runner and mastiff, then stop the leech.",
+  "risk":"Pell • Work both plates and run back for %d extra seconds at the low valve. Or whistle and fight three waves within 10 m for better brakes. The whistle draws two thieves to the bridge. A rinse there drives one off.",
   "evacuate":"Work the bellows · No fight",
   "whistle":"Hard · Whistle without a rinse",
   "inlet":{

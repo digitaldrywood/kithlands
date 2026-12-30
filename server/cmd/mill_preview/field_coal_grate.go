@@ -38,7 +38,7 @@ func grateBit(id string) int {
 	if i := slices.Index(grateCrew[:], id); i >= 0 {
 		return 1 << i
 	}
-	return 0
+	return bridgeBit(id)
 }
 
 func (d *grateRescue) check(f *fieldSession) error {
@@ -60,7 +60,7 @@ func (d *grateRescue) check(f *fieldSession) error {
 		return fmt.Errorf("missing foot valve")
 	}
 	for _, p := range f.world.Patrols {
-		if bit := grateBit(p.ID); bit != 0 {
+		if bit := grateBit(p.ID); bit != 0 && bit < grateWedge {
 			s := j.Steps[1]
 			if bit > 2 {
 				s = j.Reverse[1]
@@ -81,6 +81,9 @@ func (d *grateRescue) check(f *fieldSession) error {
 func (f *fieldSession) grateStep(s *riverStep) {
 	d := &f.secondToll.coal.Choir.Grate
 	s.Line += " " + d.Offer
+	if f.bridgeThreat() {
+		s.Line += " " + f.secondToll.coal.Choir.Bridge.Warning
+	}
 	if f.Marks[grateWave] != 0 {
 		s.Task = d.Hold
 		s.Choices = nil
@@ -204,6 +207,10 @@ func (f *fieldSession) grateDefeat(bit int) {
 	d := &f.secondToll.coal.Choir
 	f.dirty = true
 	wave &^= bit
+	if bit&bridgeBoth != 0 {
+		f.bridgeDefeat(wave)
+		return
+	}
 	if wave == grateWedge || wave == grateSlab || wave == grateSmoke {
 		next, warning := bit<<1, d.Grate.Second
 		if wave == grateSmoke {
@@ -229,8 +236,12 @@ func (f *fieldSession) grateDefeat(bit int) {
 
 func (f *fieldSession) checkGrate() {
 	wave := f.Marks[grateWave]
-	for i, id := range grateCrew {
-		if wave&(1<<i) == 0 {
+	crew := grateCrew[:]
+	if wave&bridgeBoth != 0 {
+		crew = bridgeCrew[:]
+	}
+	for _, id := range crew {
+		if wave&grateBit(id) == 0 {
 			continue
 		}
 		if e := f.foe(id); e == nil || !e.Chasing || f.departed() {
@@ -238,6 +249,9 @@ func (f *fieldSession) checkGrate() {
 			f.prepareSow()
 			f.dirty = true
 			f.Progress.Message = f.secondToll.coal.Choir.Grate.Return
+			if wave&bridgeBoth != 0 {
+				f.Progress.Message = f.secondToll.coal.Choir.Bridge.Failed
+			}
 			return
 		}
 	}

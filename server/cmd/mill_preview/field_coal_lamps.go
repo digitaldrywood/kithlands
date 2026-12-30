@@ -194,6 +194,7 @@ func (f *fieldSession) advanceLamps() {
 		if phase == lampDefend {
 			delete(f.Marks, inletWatch)
 			delete(f.Marks, inletPrimed)
+			delete(f.Marks, bridgeAlarm)
 			f.prepareSow()
 		}
 		return

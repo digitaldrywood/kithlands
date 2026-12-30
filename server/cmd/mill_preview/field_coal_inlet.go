@@ -81,6 +81,9 @@ func (f *fieldSession) startInlet(prime bool) {
 			return
 		}
 		f.Marks[inletPrimed] = 1
+		f.Marks[bridgeAlarm] = bridgeWet
+	} else {
+		f.Marks[bridgeAlarm] = bridgeDry
 	}
 	f.Marks[inletWatch] = inletBit(inletCaller)
 	f.changeLamps(lampDefend, 0)

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · A walking chord · #354
+
+The whistle now draws Hess and Sive to the first pipe. Fitters freed in Oil for water can delay Sive. A saved rinse or one water cuts off her approach. The quiet route and in-progress crews keep their earlier rules. Five earned routes passed TestEarnedBridgeCrew. On the bridge, the trio reached 74% HP and 15 mana with both thieves, 97% and 6 mana with a snare, 97% and 29 mana with a rinse. The fight took 16.2, 16.3 and 6.3 simulated seconds respectively. TestBridgeRetreat passed. Browser proof is in docs/proofs/expedition-bridge-Q1iJbbdK/bridge.webp.
+
 ## December 29 · Salt Works to the Mint · #346
 
 Six earned journeys from Dory through Mint departure are in docs/proofs/expedition-haul-JUr3hw7R/departure.csv. Each used explicit checkpoint reloads. Solo, visiting camp added 354 metres versus the direct route but avoided nine kills, arriving 13.8 seconds sooner. Taking the net arrived in 784.2 seconds with 39% minimum HP. In the trio the net saved 79.6 seconds versus camp, yet all three routes stayed at or above 83% and spent no food or water. The pilot now checks recovery before going to camp on the outer legs too. The current 38-founder run began before that change.

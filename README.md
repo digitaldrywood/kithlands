@@ -44,6 +44,8 @@ In Orchard, listen for knocking under the [foot valve](docs/proofs/expedition-fi
 
 A trained [Stonebreaker or Ember Mage](docs/proofs/expedition-grate-Z254cjgL/grate.webp) can save the ore. Switch to the specialist before opening the grate. Read the seam to let the hound through first or use smoke to draw out the mite.
 
+If you sounded the whistle, look for Hess and Sive at the [first pipe](docs/proofs/expedition-bridge-Q1iJbbdK/bridge.webp). The fitters can snare Sive for four seconds. To keep her off the bridge entirely, flood her ledge with the rinse from the lamp room or spend one water. The crossing timer starts after the fight.
+
 ## Test the island crossing
 
 After **Half a biscuit**, check for a [turn-in with Dory](docs/proofs/expedition-dory-GJPOwDRL/dory.webp) if you’re still level 13. At level 14, [ask Linn about the light coin](docs/proofs/expedition-mintlead-hFoCIMZH/mintlead.webp), then take the diving cage to Edda. The tracker suggests the next lead unless you’ve pinned another quest.

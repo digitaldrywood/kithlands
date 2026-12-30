@@ -33,6 +33,7 @@ type coalChoir struct {
 	Hood     choirHood
 	Lamps    lampRule
 	Grate    grateRescue
+	Bridge   bridgeDefense
 	Filter   steamFilter
 	Rescue   choirRescueDef
 	Striker  struct {
@@ -157,6 +158,9 @@ func (f *fieldSession) checkChoir() error {
 		return err
 	}
 	if err := d.Lamps.check(f); err != nil {
+		return err
+	}
+	if err := d.Bridge.check(f); err != nil {
 		return err
 	}
 	if err := d.Grate.check(f); err != nil {
@@ -310,6 +314,14 @@ func (f *fieldSession) choirStep(i, n int) riverStep {
 			}
 		}
 	case 2:
+		if n == 0 && f.bridgeThreat() {
+			s.Task = d.Bridge.Ready
+			if f.Marks[grateWave]&bridgeBoth != 0 {
+				s.Task = d.Bridge.instruction(f.Marks[grateWave])
+				s.Choices = nil
+			}
+			return s
+		}
 		tone := int(f.Seed & 1)
 		if n == 2 && f.choirTime() == 0 {
 			s = j.Steps[0]
@@ -384,6 +396,9 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 		}
 		if i == 2 {
 			q.Description = fmt.Sprintf(q.Description, f.chordSeconds())
+			if f.bridgeThreat() {
+				q.Description += " " + d.Bridge.Approach
+			}
 			if f.Marks[grateResult] == grateWon {
 				q.Description += " " + d.Grate.Relay
 			}
@@ -522,6 +537,10 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 	if f.Marks["retry:"+s.Site] > 0 && s.Retry != "" {
 		c.Question = s.Retry
 	}
+	if i == 2 && n == 0 && f.bridgeThreat() {
+		f.bridgeCard(c, add)
+		return c
+	}
 	if i == 1 && n == 1 {
 		d.Grate.card(f, c, add)
 		return c
@@ -645,6 +664,9 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 		f.give(f.hoodSupply(), 1)
 		f.questItem(q.Event, 2)
 		f.Progress.Message = f.hoodOffer(d.Hood.Opened)
+		return
+	case i == 2 && n == 0 && f.bridgeThreat():
+		f.bridgeReply(site, verb)
 		return
 	case i == 2 && n == 0 && strings.HasPrefix(verb, "assist:") && f.Marks[hoodHelp] == 1:
 		if (verb == "assist:west") != (f.Seed&1 == 0) {
