@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -54,6 +55,25 @@ func TestLightFlashRetreat(t *testing.T) {
 	}
 }
 
+func earnedLanternCrew(t *testing.T, dir, path, name string) (*pilgrimage, func(string)) {
+	t.Helper()
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var header struct {
+		Plan *talentPlan `json:"talent_plan"`
+	}
+	if err := json.Unmarshal(raw, &header); err != nil {
+		t.Fatal(err)
+	}
+	rules := testGame
+	if header.Plan != nil {
+		rules = trialGame20
+	}
+	return earnedDrillWithGame(t, rules(t), dir, path, name)
+}
+
 func TestEarnedLightFlash(t *testing.T) {
 	root := os.Getenv("KITHLANDS_FLASH_REPLAY")
 	if root == "" {
@@ -68,7 +88,7 @@ func TestEarnedLightFlash(t *testing.T) {
 		for _, mode := range []string{"walk", "call", "bait"} {
 			name := strings.TrimSuffix(filepath.Base(path), "-pins.json") + "-" + mode
 			t.Run(name, func(t *testing.T) {
-				p, save := earnedDrillFrom(t, dir, path, name)
+				p, save := earnedLanternCrew(t, dir, path, name)
 				c := p.campaign
 				d := c.f.secondToll.shoals.Lightship.Sights.Flash
 				q := c.f.secondToll.shoals.Jobs[15].Quest
@@ -79,7 +99,11 @@ func TestEarnedLightFlash(t *testing.T) {
 				c.patrolStops = map[string]int{}
 				c.visit(d.Site)
 				save("offer")
-				if c.v.Council == nil || !strings.Contains(c.v.Council.Clue, "mastiff") || !strings.Contains(c.v.Council.Clue, "slinger") {
+				animal := "mastiff"
+				if c.f.dockRigAssist() {
+					animal = "hound"
+				}
+				if c.v.Council == nil || !strings.Contains(c.v.Council.Clue, animal) || !strings.Contains(c.v.Council.Clue, "slinger") {
 					c.fail("no risk preview")
 				}
 				if mode == "walk" {
@@ -92,9 +116,14 @@ func TestEarnedLightFlash(t *testing.T) {
 					}
 					return
 				}
-				replyPier(c, d.Site, ":flash:"+mode)
+				action := mode
+				if mode == "bait" && c.f.dockRigAssist() {
+					action = "crew"
+					t.Log("Clean cradle rescue replaces bait with Aster's crew")
+				}
+				replyPier(c, d.Site, ":flash:"+action)
 				cost := 0
-				if mode == "bait" {
+				if action == "bait" {
 					cost = 1
 				}
 				if c.f.Marks[flashStage] == 0 || c.f.count(d.Item) != before-cost || c.f.progress(q) != 3 {

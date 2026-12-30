@@ -125,7 +125,11 @@ func pilotHelmWatch(p *pilgrimage, dir, mode string, save func(string)) {
 	c.input(fieldCommand{Formation: "spread"})
 	wheel := f.place(f.shoalStep(16, 1).Site).point
 	e := f.foe(lightCaptain)
-	c.input(fieldCommand{Go: true, point: wheel})
+	approach := wheel
+	if mode == "ignore" {
+		approach.X += 6
+	}
+	c.input(fieldCommand{Go: true, point: approach})
 	for k := 0; k < 60 && e.dist(f.anchor()) > 12 && !c.v.Combat; k++ {
 		c.turn("")
 	}
