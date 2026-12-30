@@ -1,9 +1,18 @@
 import assert from "node:assert/strict";
 
 export function addFirstWalks(seed) {
-  if (seed.walks) return seed;
   const { blocks, programs, origins } = seed;
   const paths = { alden: [], rook: [], mira: [] };
+  for (const hero of Object.keys(paths)) {
+    const count = seed.walks?.[hero] ?? 0;
+    assert(
+      Number.isInteger(count) &&
+        count >= 0 &&
+        count <= 10 &&
+        count <= origins[hero].length,
+    );
+    if (count) origins[hero].splice(-count);
+  }
   const combined =
     "#define DISABLE_LIGHT_DIRECTIONAL\n#define DISABLE_LIGHT_AREA\n";
   const spot =
@@ -20,11 +29,11 @@ export function addFirstWalks(seed) {
 
     const instanced = flags.includes("#define USE_INSTANCING");
     const colored = flags.includes("#define COLOR_USED");
-    const trail =
-      base &&
+    const footprint =
       code.includes("m_shelf;") &&
       code.includes("m_footprint;") &&
       !code.includes("m_age;");
+    const trail = base && footprint;
     const waterShadow =
       flags.includes("#define RENDER_SHADOWS") &&
       code.includes("m_tide_drift") &&
@@ -36,6 +45,8 @@ export function addFirstWalks(seed) {
       code.includes("m_texture_emission;") &&
       code.includes("m_roughness_texture_channel");
     if (trail || waterShadow || glow) paths.alden.push(id);
+    if (trail || (footprint && fog && direct) || waterShadow)
+      paths.mira.push(id);
     if (
       code.includes("m_spirit;") &&
       code.includes("m_still;") &&
@@ -43,7 +54,10 @@ export function addFirstWalks(seed) {
     )
       paths.rook.push(id);
     if (shaded && fog && code.includes("m_natural_rock;")) {
-      if (direct && !instanced && colored) paths.rook.push(id);
+      if (direct && !instanced && colored) {
+        paths.rook.push(id);
+        paths.mira.push(id);
+      }
       if (flags.includes(spot) && (instanced || colored)) paths.mira.push(id);
     }
     if (

@@ -402,8 +402,12 @@ test("starter walks share exact compiled passes across reload and leave other ho
   };
   const legacy = structuredClone(data);
   const packed = gzipSync(JSON.stringify(addFirstWalks(data)));
-  assert.deepEqual(data.origins, { alden: [0, 1], rook: [0, 2, 4], mira: [0, 3], sol: [0] });
-  assert.deepEqual(data.walks, { alden: 1, rook: 1, mira: 1 });
+  assert.deepEqual(data.origins, { alden: [0, 1], rook: [0, 2, 4], mira: [0, 1, 3], sol: [0] });
+  assert.deepEqual(data.walks, { alden: 1, rook: 1, mira: 2 });
+  const older = structuredClone(data);
+  older.origins.mira.splice(1, 1);
+  older.walks.mira = 1;
+  assert.deepEqual(addFirstWalks(older), data);
   assert.deepEqual(addFirstWalks(structuredClone(data)), data);
   for (const [hero, exit] of Object.entries({ alden: trail, rook: lit, mira: grove, sol: null })) {
     const store = {
@@ -879,4 +883,24 @@ test("Ropewalk uses the Vale archive and keeps its first fight ready across a lo
     assert.equal(gl.live.size, 8);
   }
   assert.equal(requests, 1);
+});
+
+test("the garden path prepares the shaded ledge, footprint and river shadow", () => {
+  const fog = "#define DISABLE_LIGHT_OMNI\n#define DISABLE_LIGHT_SPOT\n#define USE_DEPTH_FOG\n";
+  const rock = fog + "#define USE_ADDITIVE_LIGHTING\n#define COLOR_USED\nfloat m_natural_rock;";
+  const track = fog + "float m_shelf; float m_footprint;";
+  const river = "#define RENDER_SHADOWS\nfloat m_tide_drift; float m_texture_field;";
+  const stages = [base, rock, track, river, track + " float m_age;"];
+  const data = {
+    blocks: stages,
+    programs: stages.map((_, i) => [[i], [i]]),
+    origins: { alden: [0, 3], rook: [0, 1], mira: [0], brin: [0] },
+  };
+  addFirstWalks(data);
+  assert.deepEqual(data.origins, { alden: [0, 3], rook: [0, 1], mira: [0, 1, 2, 3], brin: [0] });
+  assert.deepEqual(data.walks, { alden: 0, rook: 0, mira: 3 });
+  assert.deepEqual(addFirstWalks(structuredClone(data)), data);
+  const invalid = structuredClone(data);
+  invalid.walks.mira = 5;
+  assert.throws(() => addFirstWalks(invalid));
 });

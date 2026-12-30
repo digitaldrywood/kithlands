@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Mira’s first ten metres · #346
+
+A 2.25 second northbound walk in headless Chrome at 1280 × 720 now starts with seven more shaders prepared. [Frame intervals](proofs/expedition-garden-IZcj4bgh/frames.csv) peaked at 107.6 then 32.0 ms on the regular game, 109.8 then 39.6 ms on the trial. Both comparisons went from two frames over 50 ms to zero. This measures the first crossing only. The return direction showed a small regression in trial p95 from 25.6 to 26.7 ms. No Mac performance inference. The staged archive grew by six compressed bytes. All 29 shader checks passed.
+
 ## December 29 · The exposed silver can call a second patrol · #354
 
 [The tracker now fits the safer approach](proofs/expedition-reflector-zwTJgaSn/reflector.webp). Returning by the vat keeps the silver out of sight. Walking straight across the bright apron draws the Kiln kite while the Wick thief dives. Seven earned probes covered direct and shaded approaches, retreat and basic attacks. The same trio took 19 damage when actively led against the pair and 582 damage with a down on basic attacks. Both exits remained available to a solo founder. TestSilverAlarm, TestEarnedSilverApproach and both TestHoistOrders runs passed.
