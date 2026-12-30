@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Avice’s sounding ring · #346
+
+[The port hand](proofs/expedition-avice-qxqCXdOz/avice.webp) adds a level 14 decision about bringing fishing boats home in fog. TestEarnedPortHand took 270.6 and 281.6 simulated seconds after acceptance on the merged route, with nine and seven kills, no downs and the ring still fitted after reload. TestPortHandFittings covered both choices for all 38 legal founders. Inspected the chain locker and ring selection in Chrome. The catalog now contains 444 briefs.
+
 ## December 29 · The pickers’ passenger line · #346
 
 In the level 20 trial, TestShiftLine and TestEarnedShiftLine passed both fares, reload, five stops and ordinary exit. The 173 m crossing took 38.8 seconds on foot and 2.7 by rail with scripted controls. This saves time on repeat visits. It adds no measured human hours. Inspected the [quote and destination list](proofs/expedition-passenger-QHj3rsHu/passenger.webp) and moved the Choir bell clear of the arch. Headless desktop creation and reload, web arrival and reload, validation and balance simulation passed.

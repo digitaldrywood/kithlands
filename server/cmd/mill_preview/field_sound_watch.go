@@ -145,6 +145,9 @@ func (f *fieldSession) pressBook(book []questDef) []questDef {
 		q.Benefit = route.Benefit
 	}
 	q.ReadyLine = route.Ending
+	if !f.done(q.ID) {
+		q.ReadyLine += " " + f.secondToll.sound.Port.Lead
+	}
 	if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
 		q.To, q.Objective = q.NPC, q.ReturnNote
 	} else {

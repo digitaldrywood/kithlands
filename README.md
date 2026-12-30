@@ -42,6 +42,8 @@ At level 13, finish The Other Landing and ask Maud about **Two coats on a peg**.
 
 Follow the night ferry and help Maud recover the skiff. Ask Dory for The third oar, then [give Ned his orders](docs/proofs/expedition-west-nXhIgVeM/west.webp). Leave him at the bench for daily relief or send him to Otta to open the daylight fight. This route can reach the Mint without taking Ren’s four jobs.
 
+At level 14, after freeing the seven sailors, ask Linn about The port hand. Save a Starfall crystal from the Bow Tax. [Lend the bell to the fleet](docs/proofs/expedition-avice-qxqCXdOz/avice.webp) to open the Moon Gate galley or melt it for a cheaper ring. With Blacksmithing 2 you can work the band yourself. A hired smith charges 110 or 175 gold.
+
 ## Choose a road beyond level 15 in the trial
 
 Once the Mint pays you, [compare both roads](docs/proofs/expedition-notice-d3WZ3igD/notice.webp) at either end of the cage. See what you can afford, which supplies you’ve already promised and what each crossing asks of your party. You can back out without moving or buying anything.

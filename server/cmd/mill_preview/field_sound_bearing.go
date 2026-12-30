@@ -60,6 +60,9 @@ func (f *fieldSession) checkBearing() error {
 
 func (f *fieldSession) bearingState() *bearingView {
 	n := f.Marks[bearingStage]
+	if n == 0 {
+		n = f.portBearing()
+	}
 	if n < 1 || n > 3 {
 		return nil
 	}

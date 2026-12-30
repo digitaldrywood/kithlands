@@ -446,16 +446,16 @@ func (f *fieldSession) fillPierCard(site fieldSite, c *councilCard) *councilCard
 		return f.mintCard(site, c, add)
 	}
 	if strings.HasPrefix(site.ID, soundPrefix) {
-		return f.soundCard(site, c, add)
+		return f.portCard(site, c, add, f.soundCard(site, c, add))
 	}
 	if strings.HasPrefix(site.ID, worksPrefix) {
-		return f.worksCard(site, c, add)
+		return f.portCard(site, c, add, f.worksCard(site, c, add))
 	}
 	if strings.HasPrefix(site.ID, housePrefix) {
 		return f.houseCard(site, c, add)
 	}
 	if strings.HasPrefix(site.ID, divePrefix) || site.ID == diveBell && f.done(saltBell) {
-		return f.diveCard(site, c, add)
+		return f.portCard(site, c, add, f.diveCard(site, c, add))
 	}
 	if strings.HasPrefix(site.ID, saltPrefix) {
 		return f.saltCard(site, c, add)
@@ -583,6 +583,10 @@ func (f *fieldSession) pierReply(action string) {
 		return
 	}
 	verb := strings.TrimPrefix(action, "reply:toll:"+host+":")
+	if strings.HasPrefix(verb, "port:") {
+		f.portReply(host, verb)
+		return
+	}
 	if s := f.workSignalAt(host); s != nil && s.offered(f) != nil {
 		f.signalDispatch(s, verb)
 		return

@@ -18,6 +18,7 @@ const (
 )
 
 type saltSound struct {
+	Port                                    portHand
 	Bearing                                 pilotBearing
 	Cove                                    coveTow
 	Flight                                  soundFlight
@@ -68,6 +69,7 @@ func (f *fieldSession) initSaltSound(dir string) error {
 		prev = id
 	}
 	d.Press.Quest.After, d.Press.Quest.Goal, d.Press.Quest.Event = "salt_cove", 3, "sound:press"
+	d.Port.Quest.After, d.Port.Quest.Event, d.Port.Quest.Goal = d.Press.Quest.ID, "sound:"+portQuest, len(d.Port.Steps)
 	return f.mergeRealms(realmLayer{"saltsound", b})
 }
 
@@ -112,7 +114,10 @@ func (f *fieldSession) checkSaltSound() error {
 	if err := f.checkCove(); err != nil {
 		return err
 	}
-	return f.checkPress()
+	if err := f.checkPress(); err != nil {
+		return err
+	}
+	return f.checkPortHand()
 }
 
 func (f *fieldSession) soundStep(i, n int) riverStep {
@@ -166,7 +171,7 @@ func (f *fieldSession) soundBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return f.pressBook(book)
+	return f.portBook(f.pressBook(book))
 }
 
 func (f *fieldSession) currentSound() (int, int) {

@@ -93,6 +93,7 @@ func (f *fieldSession) checkQuestRewards() error {
 	expected[houseRoute] = true
 	expected[f.secondToll.sound.Jobs[3].Quest.ID] = true
 	expected[f.secondToll.sound.Press.Quest.ID] = true
+	expected[portQuest] = true
 	expected[f.secondToll.mint.Jobs[3].Quest.ID] = true
 	if len(f.rules.Levels) >= 16 {
 		expected[f.secondToll.coal.Yard.Tread.Quest.ID] = true

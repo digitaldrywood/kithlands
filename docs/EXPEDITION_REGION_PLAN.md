@@ -239,6 +239,7 @@ This alternative to Coal Orchard starts after Saltglass. The shore claims help f
 | Z03.55 shoal_bowl | Level 16 after .35 and Z04.08 in either order, optional trial only | Identify two marks on a broken bowl at the customs bench. Choose who gets the spare berth. | 0 XP, 0 gold, permanent supper service at Shale Bank or relief stock in Coal Orchard |
 | Z03.56 salt_skiff | Level 13 after .49 | Follow the marks from the landing that lost the original crossing. Splint the rower’s ankle or feed the porters. Decide who gets the [recovered skiff](proofs/expedition-skiff-lisdKwds/skiff.webp). | 182 XP, 17 gold and either a second ferry or one daily dressing |
 | Z03.57 salt_relay | Level 13 after .56 | Carry a spare oar to the brazier. Lash it with old wick or fight the Beacon moth for a line. [Assign Ned](proofs/expedition-west-nXhIgVeM/west.webp) to the bench or the daylight watch. | 190 XP, 18 gold and daily relief or a second line at Otta’s box |
+| Z03.58 salt_port_hand | Level 14 after .48 | Read the wake, face the Bow Tax and recover a sounding bell. [Lend it to the fleet or melt it down](proofs/expedition-avice-qxqCXdOz/avice.webp). Hire a smith or work the band yourself. | 180 XP, 0 gold, a fitted second ring and either galley service or a cheaper finish |
 
 ### Coal Orchard · Tip Yard and the leat
 
