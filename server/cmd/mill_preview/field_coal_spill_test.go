@@ -18,6 +18,9 @@ func pilotSpill(p *pilgrimage, tool, water int) {
 		q := d.Jobs[i].Quest
 		c.acceptQuest(q.ID)
 		for n := 0; n < 2; n++ {
+			if n == 1 && q.ID == leatBurn && c.f.Marks[leatStep] == leatFind {
+				pilotLeni(p, q)
+			}
 			s := c.f.coalStep(i, n)
 			coalGuide(p, q, s.Site, true)
 			choice := s.Correct

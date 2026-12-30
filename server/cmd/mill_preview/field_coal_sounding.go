@@ -486,6 +486,9 @@ func (f *fieldSession) sowDormant(id string) bool {
 	if bit := grateBit(id); bit != 0 {
 		return f.Marks[grateWave]&bit == 0
 	}
+	if bit := leatBit(id); bit != 0 {
+		return f.Marks[leatPack]&bit == 0
+	}
 	if bit := inletBit(id); bit != 0 {
 		return f.Marks[lampPhase] != lampDefend || f.Marks[inletWatch]&bit == 0
 	}

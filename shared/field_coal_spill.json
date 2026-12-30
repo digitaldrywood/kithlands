@@ -32,8 +32,33 @@
    "opener":{"name":"Bitter sap","warning":"Step out before the sap sticks.","windup":2.6,"impact":10,"radius":3,"reach":7,"recovery":1.55,"nextAttack":1.85}},
   {"id":"leat_crow","name":"Coke crow","kind":"bat","level":15,"x":52,"z":1100,"to_x":51,"to_z":1106,"bonusHP":282,"livery":"bc6745",
    "opener":{"name":"Whistle dive","warning":"Clear the circle. A block scatters hot grit.","windup":2.3,"impact":11,"radius":3.2,"reach":7,"followOnBlock":true,"recovery":1.5,"nextAttack":1.85},
-   "followUp":{"name":"Hot grit","cue":"rigging_echo","warning":"Keep moving until the grit settles.","windup":2.2,"impact":9,"radius":3.2}}
+   "followUp":{"name":"Hot grit","cue":"rigging_echo","warning":"Keep moving until the grit settles.","windup":2.2,"impact":9,"radius":3.2}},
+  {"id":"leat_stoker","name":"Cinderback","kind":"wolf","level":16,"x":-39,"z":1084,"to_x":-41,"to_z":1085,"bonusHP":285,"livery":"cb713f","independentPace":true,"pacePhase":0.41,
+   "opener":{"name":"Ember rake","warning":"Guard or sidestep the burning claws.","windup":2.4,"impact":14,"radius":3.1,"reach":6,"recovery":1.8,"nextAttack":1.7}},
+  {"id":"leat_scout","name":"Gong kite","kind":"bat","level":16,"x":27,"z":1114,"to_x":28,"to_z":1113,"bonusHP":198,"livery":"d7a348","independentPace":true,"pacePhase":1.25,
+   "opener":{"name":"Whistling stoop","warning":"Move aside or interrupt the dive. Guarding scatters sparks.","windup":2.7,"impact":12,"radius":3.4,"reach":8,"followOnBlock":true,"recovery":1.7,"nextAttack":1.75},
+   "followUp":{"name":"Cinder spray","cue":"rigging_echo","warning":"Leave the sparks.","windup":2.1,"impact":10,"radius":3.4}},
+  {"id":"leat_sentry","name":"Gong kite","kind":"bat","level":16,"x":42,"z":1082,"to_x":41,"to_z":1084,"bonusHP":198,"livery":"d7a348","independentPace":true,"pacePhase":1.52,"group":"leat_roost","assistRange":8,
+   "opener":{"name":"Whistling stoop","warning":"Move aside or interrupt the dive. Guarding scatters sparks.","windup":2.7,"impact":12,"radius":3.4,"reach":8,"followOnBlock":true,"recovery":1.7,"nextAttack":1.75},
+   "followUp":{"name":"Cinder spray","cue":"rigging_echo","warning":"Leave the sparks.","windup":2.1,"impact":10,"radius":3.4}},
+  {"id":"leat_matron","name":"The Hearth Eater","kind":"slime","level":16,"x":38,"z":1085,"to_x":39,"to_z":1083,"bonusHP":393,"livery":"e3682e","independentPace":true,"pacePhase":2.09,"group":"leat_roost",
+   "opener":{"name":"Boiling pitch","warning":"Interrupt or move off the hot grate.","windup":2.5,"impact":17,"radius":3.6,"reach":6,"recovery":1.9,"nextAttack":1.85}}
  ],
+ "rescue":{
+  "intro":"Nol • Hear that pipe knocking? My girl Leni taught me that call. She went to check the fire doors. Wet the downwind bank first so we can reach her. Leave the torch till she’s clear.",
+  "item":"bandage","cover":"Three knocks come from the west trough. No torch until Leni is clear.",
+  "short":"No spare Flax bandage. The nursery keeps clean linen.",
+  "guards":["Drive Cinderback off the scalded trough to the west.","Catch the lone gong kite by the east brush. Sidestep its dive.","Kill the Hearth Eater at the cracked trough. Step out of the pitch.","Break the pair at the cracked trough. Dodge the kite first.","Finish the gong kite at the cracked trough."],
+  "stops":[
+   {"site":"toll_pier_coal_leat_grow","task":"Answer the tapping at the scalded trough.","line":"Leni • The nursery door’s shut, but the east one’s stuck. I tried to drag it free. Look at my palms. Can you wrap them? There’s clean linen in the grate box, past the borers.","choices":["Use 1 Flax bandage","Fetch clean linen"]},
+   {"site":"toll_pier_coal_leat_liner","task":"Fetch linen at the nursery grate. Mind the pear borer.","line":"The top cloth is filthy. Under it, a clean roll stamped with Nol’s thumbprint. Leni holds out both hands.","choices":["Wrap both palms"]},
+   {"site":"toll_pier_coal_leat_scale","task":"Bring Leni to shelter at the brass scales.","line":"Leni • The Hearth Eater’s wedged in the east fire door. Its kite comes to the dinner bell. I can pull the rope from inside here. Meet it alone by the brush, or let Neve take me home and fight both at the trough.","choices":["Ring · split the pair","Go home · face both"]},
+   {"site":"toll_pier_coal_leat_brush","task":"Check the bell line in the east brush.","line":"Two peals and a third cut short. The bell falls quiet. You can see Leni waving through the weigh room glass.","choices":["Signal all clear"]},
+   {"site":"toll_pier_coal_leat_glass","task":"Close the east fire door at the cracked trough.","line":"You knock a clot of pitch out of the hinge. The door drops and the smoke curling round your boots thins to a thread.","choices":["Latch the door"]}
+  ],
+  "thanks":["Nol • Seven years I’ve told her off for ringing that bell early. Tonight she can bang it till the rope breaks.","Nol • Neve brought her straight to me. We’ve been sitting here counting your footsteps. You took on both of them?"],
+  "news":["Neve • Leni’s asked for the bell shift. I said yes.","Neve • I sat with Leni till Nol got back. She wants to show you the new latch she’s drawn."]
+ },
  "assay":{
   "trade":"Blacksmithing","item":"silver","ore":"iron","alternative":"crystal","price":18,
   "learn":"The sweepings are for smiths who wear mail or plate. Learn Blacksmithing at the Weigh House cot north of here.",

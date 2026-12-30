@@ -18,6 +18,7 @@ const (
 )
 
 type coalSpill struct {
+	Rescue leatRescue
 	Runner kitchenRunner
 	Assay  struct {
 		forgeStock
@@ -60,7 +61,7 @@ func (f *fieldSession) initCoalSpill(dir string) error {
 		d.Jobs = append(d.Jobs, j)
 	}
 	r.Jobs = nil
-	return f.mergeRealms(realmLayer{"coal_spill", b})
+	return f.mergeCoalBand("coal_spill", b)
 }
 
 func (f *fieldSession) adjustPump(bleed bool) bool {
@@ -109,6 +110,12 @@ func (f *fieldSession) spillStep(j coalJob, n int) riverStep {
 		wind := int(f.Seed & 1)
 		if wind != 0 {
 			s = j.Reverse[n]
+		}
+		if n == 1 && f.rescuingLeni() {
+			return f.leatStop()
+		}
+		if n == 0 && len(f.rules.Levels) >= 16 {
+			s.Line += " " + r.Rescue.Cover
 		}
 		if n == 0 {
 			s.Line = r.Wind[wind] + " " + s.Line

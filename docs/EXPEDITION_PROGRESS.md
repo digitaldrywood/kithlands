@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Leni at the feeder · #346
+
+Five compulsory Leat jobs previously took 190.3 seconds solo and 180.2 seconds as a trio. From the same Mint saves the new route took 307.8 and 252 seconds respectively. Both crews brought Leni back without a down. Quest XP stayed fixed. Verified migration, stale replies and both approaches. Chrome showed the choice of bandage or linen, the bell and the fire door.
+
 ## December 29 · The glass that sweats · #346
 
 Three earned parties used the still and learned a permanent role formula. Fenn started below the required level, finished the intervening jobs, reloaded and equipped the charm. Matched patrols took 40.0 to 39.5 seconds for Alden, 15.3 to 14.2 for Rook and 14.9 to 14.3 for Fenn. Damage taken varied. Chrome verified both the test and the wearer warnings. Still, recipe, Saltglass and pumpworks checks passed together.

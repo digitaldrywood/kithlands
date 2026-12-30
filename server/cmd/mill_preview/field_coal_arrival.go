@@ -195,6 +195,9 @@ func (f *fieldSession) checkCoalArrival() error {
 			return fmt.Errorf("missing orchard supply %s", id)
 		}
 	}
+	if err := d.Spill.Rescue.check(f); err != nil {
+		return err
+	}
 	if err := d.Spill.Runner.check(f); err != nil {
 		return err
 	}
@@ -370,6 +373,17 @@ func (f *fieldSession) coalBook(book []questDef) []questDef {
 		if !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 && (!f.done(q.After) || f.activeLevel() < q.Level || f.coalPass() < 0) {
 			break
 		}
+		if q.ID == leatBurn && len(f.rules.Levels) >= 16 && (f.Marks[leatStep] != 0 || f.progress(q) == 0) {
+			q.Description = d.Spill.Rescue.Intro
+		}
+		if bell := f.Marks[leatBell]; bell >= 1 && bell <= 2 && f.Marks[leatStep] == leatClear {
+			if q.ID == leatBurn {
+				q.ReadyLine = d.Spill.Rescue.Thanks[bell-1]
+			}
+			if q.ID == "coal_water" {
+				q.Description = d.Spill.Rescue.News[bell-1] + " " + q.Description
+			}
+		}
 		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 			if k := f.Marks[coalWater]; q.ID == "coal_water" && k >= 1 && k <= 2 {
@@ -487,6 +501,10 @@ func (f *fieldSession) coalTaskCard(site fieldSite, c *councilCard, add func(str
 		}
 	}
 	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
+	if j.Quest.ID == leatBurn && n == 1 && f.rescuingLeni() {
+		f.leatCard(c, s, add)
+		return c
+	}
 	if i == 2 && f.readingCoalBrake() {
 		c.Dismiss = coalClose + site.ID
 	}
@@ -582,6 +600,15 @@ func (f *fieldSession) coalReply(site, verb string) {
 	j := d.Jobs[i]
 	q := j.Quest
 	s := f.coalStep(i, n)
+	if q.ID == leatBurn {
+		if n == 1 && f.rescuingLeni() {
+			f.leatReply(i, site, verb)
+			return
+		}
+		if s.Site != site || !f.near(f.place(site)) || f.inBattle() || verb != fmt.Sprintf("%d:0", n) && verb != fmt.Sprintf("%d:1", n) {
+			return
+		}
+	}
 	k := 0
 	if strings.HasSuffix(verb, ":1") {
 		k = 1
@@ -648,6 +675,9 @@ func (f *fieldSession) coalReply(site, verb string) {
 		f.questItem("retry:"+site, 1)
 		f.Progress.Message = s.Retry
 		return
+	}
+	if q.ID == leatBurn && n == 0 && len(f.rules.Levels) >= 16 {
+		f.leatAdvance(leatFind, 1)
 	}
 	f.questItem(q.Event, 1)
 	f.Progress.Message = q.ReturnNote

@@ -765,6 +765,14 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		f.grateDefeat(bit)
 		return
 	}
+	if bit := leatBit(e.ID); bit != 0 {
+		f.Marks[leatPack] &^= bit
+		f.dirty = true
+		if f.rescuingLeni() {
+			f.Progress.Message = f.leatStop().Task
+		}
+		return
+	}
 	if inletBit(e.ID) != 0 {
 		f.clearInlet(e.ID)
 		return
