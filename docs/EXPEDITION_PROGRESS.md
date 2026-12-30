@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Pressure at the balance cage · #354
+
+[Loose bricks in Chromium](proofs/expedition-handoff-4qzzbmTz/bricks.webp) warns the group that a hit can draw the kite. On the same earned trio approach, ignoring the strike increased damage from 122 to 278 and healing casts from two to seven. Minimum health fell from 58% to 9%. An active trio took three damage and an active solo took 56, unchanged. A manual switch to Rook interrupted the strike. The browser check used a saved encounter, the figures came from TestEarnedBalanceCage on the encounter branch.
+
 ## December 30 · Tamsin’s packet · #354
 
 The quest receipt used to send the party west to Saffron Quay. [The corrected receipt and tracker](proofs/expedition-handoff-4qzzbmTz/east.webp) both point eight metres east to the packet. An input-driven Chromium run through two hand-ins, Nerik, the hound and the runner took 618 seconds including inspection. A second copy confirmed the revised route. This was agent time, not a human playtime sample.

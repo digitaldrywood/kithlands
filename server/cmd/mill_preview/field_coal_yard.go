@@ -27,8 +27,9 @@ type coalYard struct {
 	Signal workSignal
 	Cage   struct {
 		Water, Low, Prepare, Switch, Sip     string
-		LimeReach                            float64
+		LimeReach, RailReach                 float64
 		LimeWarning, LimeTask, Sealed, Clear string
+		Alert, Spread, Incoming              string
 		Fracture                             int
 		Crack                                string
 	}
@@ -129,7 +130,7 @@ func (f *fieldSession) checkCoalYard() error {
 	if f.material(bowl.Water).Use != "Drink" || f.rules.Supplies[bowl.Water].Seconds <= 0 || bowl.Low == "" || bowl.Prepare == "" || bowl.Switch == "" || bowl.Sip == "" {
 		return fmt.Errorf("invalid balance cage drink")
 	}
-	if bowl.LimeReach <= 0 || bowl.LimeReach > scoutRange || bowl.LimeTask == "" || bowl.Clear == "" || bowl.LimeWarning == "" || bowl.Sealed == "" || d.Cage.Fracture < 1 || d.Cage.Fracture >= 100 || !strings.Contains(d.Cage.Crack, "%d") {
+	if bowl.RailReach <= 0 || bowl.RailReach > musterRadius || bowl.Alert == "" || bowl.Spread == "" || bowl.Incoming == "" || bowl.LimeReach <= 0 || bowl.LimeReach > scoutRange || bowl.LimeTask == "" || bowl.Clear == "" || bowl.LimeWarning == "" || bowl.Sealed == "" || d.Cage.Fracture < 1 || d.Cage.Fracture >= 100 || !strings.Contains(d.Cage.Crack, "%d") {
 		return fmt.Errorf("invalid balance cage")
 	}
 	for i, j := range d.Jobs {
@@ -204,6 +205,8 @@ func (f *fieldSession) hoistStep(j *worksJob, n int) riverStep {
 		}
 		if n == 1 && d.Signal.armed(f) {
 			s.Task = d.Signal.Warning
+		} else if n == 1 && f.Progress.Size > 1 && f.foe(yardClinker) != nil && f.cageKite() != nil {
+			s.Task = d.Cage.Alert
 		} else if n == 1 && f.Marks[yardShift] != 0 {
 			s.Task = d.Drum.Back
 		}
@@ -483,6 +486,42 @@ func (f *fieldSession) kilnLimeTarget(e *foeState) int {
 		return -1
 	}
 	return target
+}
+
+func (f *fieldSession) cageKite() *foeState {
+	s := &f.secondToll.coal.Yard.Signal
+	if s.order == nil || f.Marks["accepted:"+s.order.ID] == 0 || f.done(s.order.ID) || f.progress(*s.order) != 1 {
+		return nil
+	}
+	return f.drumGuard(yardKiteID)
+}
+
+func (f *fieldSession) rattleCage(cast string) {
+	d := &f.secondToll.coal.Yard
+	kite := f.cageKite()
+	if kite == nil || f.anchor().dist(f.place(d.Signal.anchor).point) > musterRadius {
+		return
+	}
+	crowded := 0
+	for i := 0; i < f.Progress.Size; i++ {
+		if f.insideImpact(i, f.place(d.Signal.anchor).point, d.Cage.RailReach) {
+			crowded++
+		}
+	}
+	if crowded < 2 {
+		return
+	}
+	i, crab := f.liveFoe(yardClinker)
+	if crab == nil {
+		return
+	}
+	p := f.currentPatrol(i)
+	if p.Opener == nil || p.FollowUp == nil || cast != p.Opener.Name && cast != p.FollowUp.Name {
+		return
+	}
+	kite.Chasing, kite.Muster, kite.Timer = true, d.Signal.anchor, 1.25
+	f.Progress.Message = d.Cage.Incoming
+	f.dirty = true
 }
 
 func (f *fieldSession) dropBallast(e *foeState, strike *patrolStrike, center point, radius float64, dodge bool) {

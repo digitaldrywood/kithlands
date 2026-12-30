@@ -264,6 +264,9 @@ func (f *fieldSession) sliceShift() int {
 
 func (f *fieldSession) sliceWarning(e *foeState, strike *patrolStrike) string {
 	n := f.sliceShift()
+	if n == 0 && f.Progress.Size > 1 && f.cageKite() != nil {
+		return f.secondToll.coal.Yard.Cage.Spread
+	}
 	if n == 0 || strike == nil {
 		return ""
 	}

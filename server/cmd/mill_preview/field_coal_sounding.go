@@ -683,6 +683,10 @@ func (f *fieldSession) sowWarning(e *foeState) {
 }
 
 func (f *fieldSession) sowImpact(e *foeState, cast string, center point, caught int) {
+	if e.ID == yardClinker && caught > 0 {
+		f.rattleCage(cast)
+		return
+	}
 	if e.ID == sowWire && caught > 0 && cast == f.secondToll.coal.Sounding.Sling.Name {
 		f.noteCopper(copperBurnt)
 		return

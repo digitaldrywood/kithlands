@@ -62,7 +62,7 @@ func TestEarnedBalanceCage(t *testing.T) {
 	for side, name := range []string{"solo", "trio"} {
 		t.Run(name, func(t *testing.T) {
 			p, hold := reservePilot(t, filepath.Join(root, name+"183.json"), dir)
-			p.continuous = true
+			p.continuous, p.provisioned = true, true
 			orchardApproach(p, side, side+1, false)
 			reserveGear(p, hold)
 			pilotYard(p, dir, false, 3)
@@ -78,6 +78,11 @@ func TestEarnedBalanceCage(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "plate.json")
 			if err := p.f.save(path); err != nil {
 				t.Fatal(err)
+			}
+			if out := os.Getenv("KITHLANDS_DRILL_SAVES"); out != "" {
+				if err := p.f.writeSave(filepath.Join(out, name+"-plate.json"), os.Link); err != nil {
+					t.Fatal(err)
+				}
 			}
 			modes := []string{"active", "basic"}
 			if side == 1 {
@@ -115,10 +120,17 @@ func checkBalanceCage(t *testing.T, dir, path, name, mode string) {
 	save("pull")
 	start := f.Elapsed
 	strike := f.currentPatrol(i)
+	overCage := site.dist(point{X: e.AOEX, Z: e.AOEZ}) <= e.Radius
+	joined := false
 	if mode == "basic" {
 		c.tick("engage:" + e.ID)
 	}
 	for i := 0; i < 480 && c.v.Combat; i++ {
+		if kite := f.foe(yardKiteID); !joined && kite != nil && kite.Chasing {
+			joined = true
+			save("linked")
+			t.Logf("kite after %.1fs, crab HP=%d", f.Elapsed-start, e.HP)
+		}
 		if mode == "basic" {
 			c.tick("")
 		} else {
@@ -132,15 +144,15 @@ func checkBalanceCage(t *testing.T, dir, path, name, mode string) {
 	spill := c.patrolCasts[strike.FollowUp.Name]
 	if mode == "basic" {
 		if f.Progress.Size == 1 {
-			if spill != 0 || c.wipes != 1 {
-				t.Fatal("unexpected solo outcome on outer approach")
+			if joined || (spill == 1) != overCage || spill > 1 || c.wipes != 1 {
+				t.Fatal("incorrect solo spill or wipe", overCage, spill, c.wipes)
 			}
-		} else if spill != 1 || c.pressure.casts == 0 || c.kills != 1 || c.downs != 0 {
+		} else if !joined || spill != 1 || c.pressure.casts == 0 || c.kills != 2 || c.downs != 0 {
 			t.Fatal("expected recoverable ballast hit")
 		}
 		return
 	}
-	if spill != 0 || c.kills != 1 || c.downs != 0 {
+	if joined || spill != 0 || c.kills != 1 || c.downs != 0 {
 		t.Fatal("failed to clear cage")
 	}
 	if mode == "handoff" && c.patrolStops[strike.Opener.Name] != 1 {
@@ -195,5 +207,59 @@ func TestKilnLime(t *testing.T) {
 	warning, _, _, _ = f.openingWarning(i, kite, 1)
 	if f.Marks[yardSealed] != 1 || f.kilnLimeTarget(kite) != -1 || warning == d.Cage.LimeWarning || f.hoistStep(j, 2).Task == d.Cage.LimeTask {
 		t.Fatal("lime after closing chute")
+	}
+}
+
+func TestCageRails(t *testing.T) {
+	f, err := testGame(t).newField(trialBandDir(t), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := &f.secondToll.coal.Yard
+	j := &d.Jobs[3]
+	f.questItem("accepted:"+j.Quest.ID, 1)
+	f.Marks[j.Quest.Event] = 1
+	site := f.place(j.Steps[1].Site).point
+	i, crab := f.liveFoe(yardClinker)
+	k, kite := f.liveFoe(yardKiteID)
+	crab.Cast = f.currentPatrol(i).Opener.Name
+	f.Progress.Size = 2
+	f.Progress.HP[0], f.Progress.HP[1] = 50, 50
+	f.Members[0], f.Members[1] = site, site
+	if warning, _, _, _ := f.openingWarning(i, crab, 1); warning != d.Cage.Spread || !crab.PriorityWarning || f.hoistStep(j, 1).Task != d.Cage.Alert {
+		t.Fatal("missing warning before impact", warning, f.hoistStep(j, 1).Task)
+	}
+	hit := func() { f.sowImpact(crab, crab.Cast, site, 1) }
+	f.sowImpact(crab, crab.Cast, site, 0)
+	f.sowImpact(crab, "", site, 1)
+	f.Members[1].Z -= d.Cage.RailReach + 0.1
+	hit()
+	f.Members[1] = site
+	f.Progress.HP[1] = 0
+	hit()
+	if kite.Chasing {
+		t.Fatal("kite joined without a hit on crowded rails")
+	}
+	f.Progress.HP[1] = 50
+	hit()
+	if !kite.Chasing || kite.Muster != d.Signal.anchor || f.Progress.Message != d.Cage.Incoming {
+		t.Fatal("no reinforcement on crowded rails")
+	}
+	kite.Timer = 0.1
+	hit()
+	if kite.Timer != 0.1 {
+		t.Fatal("restarted pursuit")
+	}
+	f.Members[0].Z -= musterRadius + 0.1
+	f.advanceFoe(k, 0.1)
+	f.Members[0] = site
+	hit()
+	if kite.Chasing || kite.Muster != "" || !kite.Returning {
+		t.Fatal("retreat failed")
+	}
+	kite.Returning, kite.HP = false, 0
+	hit()
+	if kite.Chasing || kite.HP != 0 {
+		t.Fatal("revived dead kite")
 	}
 }

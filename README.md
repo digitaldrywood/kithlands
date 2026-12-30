@@ -246,6 +246,8 @@ After Back pay, press K to learn Enchanting if you have a free trade slot. Make 
 
 On the Lightship road, [Netty’s 72 gold offer](docs/proofs/expedition-assay-hI45VsL0/netty.webp) covers Voss’s mastiff at the east scales. Watch for the other hound on the west steps.
 
+At the Orchard balance cage, [watch the Clinker crab](docs/proofs/expedition-handoff-4qzzbmTz/bricks.webp). If two heroes crowd the rails and the crab lands its strike, the Kiln kite joins the fight. Interrupt Loose bricks, dodge or keep the others clear.
+
 In the Orchard trial, let Orr strike an empty drum once to crack it. On later swings [watch the farthest party member](docs/proofs/expedition-tram-86cvp7tR/orr.webp). Interrupt the roar or move out of the falling slate.
 
 [Aster’s signal](docs/proofs/expedition-choices-sjHsogbZ/bloom.webp) brings the fry in with the rudder bloom. For a quieter approach, walk your report back to Aster, then skirt the fry to the south. If you signal, interrupt Fouled tiller or dodge clear.
