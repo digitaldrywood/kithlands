@@ -98,6 +98,15 @@ func (f *fieldSession) winterStation(j riverJob, n int) riverStep {
 			s.Line = fmt.Sprintf(d.Risk, f.brakeWindow())
 		}
 	}
+	if j.Quest.ID == "winter_light" && f.wickRisk() {
+		d := &f.secondToll.tern.Watch
+		if n == 0 {
+			s.Line += " " + d.Trail
+		} else {
+			s.Line = f.wickRoute(d.Warning)
+			s.Choices = []string{d.Challenge}
+		}
+	}
 	if j.Quest.ID == "winter_light" && f.Marks[ternScreen] > 0 && n == 0 {
 		s.Line = f.secondToll.tern.Watch.Covered
 	}
@@ -140,6 +149,9 @@ func (f *fieldSession) winterBook(book []questDef) []questDef {
 		}
 		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
 			q.To, q.Objective = q.NPC, q.ReturnNote
+			if q.ID == "winter_light" && f.Marks[ternPack] != 0 && !f.done(q.ID) {
+				q.Objective = f.wickRoute(f.secondToll.tern.Watch.Return)
+			}
 		} else {
 			s := f.winterStation(j, n)
 			q.To, q.Objective = s.Site, s.Task
@@ -222,6 +234,16 @@ func (f *fieldSession) ternCard(site fieldSite, c *councilCard, add func(string,
 		add("winter_spar:0:0", s.Choices[0])
 		return c
 	}
+	if q.ID == "winter_light" && n == 1 && f.wickRisk() {
+		d := &f.secondToll.tern.Watch
+		add("winter_light:1:0", d.Challenge)
+		if f.wickSpare() {
+			add("wick:bait", d.Bait)
+		} else {
+			c.Clue += " " + d.Short
+		}
+		return c
+	}
 	for i, label := range s.Choices {
 		if q.ID == "winter_spar" && n == 0 && i == 1 && f.Gold < f.secondToll.tern.Fee {
 			continue
@@ -264,6 +286,15 @@ func (f *fieldSession) ternReply(site, verb string) {
 		f.Progress.Message = f.secondToll.survey.Rescue.Waiver
 		return
 	}
+	if q.ID == "winter_light" && n == 1 && f.wickRisk() && verb == "wick:bait" {
+		if !f.wickSpare() || !f.take(f.secondToll.tern.Crossing.Meal, 1) {
+			return
+		}
+		f.questItem(ternFed, 1)
+		f.questItem(q.Event, 1)
+		f.Progress.Message = f.secondToll.tern.Watch.QuietReturn
+		return
+	}
 	for i := range s.Choices {
 		if verb != fmt.Sprintf("%s:%d:%d", q.ID, n, i) {
 			continue
@@ -280,6 +311,10 @@ func (f *fieldSession) ternReply(site, verb string) {
 			f.questItem(q.Event, q.Goal)
 			f.Progress.Message = "The copy reads ‘Paid from Orra’s widow purse’. " + q.ReturnNote
 			return
+		case q.ID == "winter_light" && n == 1 && f.wickRisk():
+			f.Marks[ternPack] = f.Marks[ternBank]
+			f.prepareTernWatch()
+			q.ReturnNote = f.wickRoute(f.secondToll.tern.Watch.Return)
 		case q.ID == "winter_light" && n == 1 && i == 1:
 			f.warpInFormation(f.place(ternBow).point)
 		case q.ID == "winter_light" && n == 0:

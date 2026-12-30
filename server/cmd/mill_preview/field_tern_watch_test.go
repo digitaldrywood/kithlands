@@ -54,7 +54,7 @@ func challengeTern(c *campaign, mode, bank, proof string) {
 			}
 		}
 	}
-	sneak := mode == "reeds"
+	sneak := mode == "basic" || mode == "reeds" || mode == "bait" || mode == "edge"
 	clear := mode == "clear"
 	snapshot("start")
 	if sneak {
@@ -90,12 +90,49 @@ func challengeTern(c *campaign, mode, bank, proof string) {
 		if _, _, step := f.winterAction(bank); len(step.Choices) != 1 {
 			c.fail("unearned return ride")
 		}
-		replyPier(c, bank, ":winter_light:1:0")
+		before := f.count("ration")
+		if mode == "bait" {
+			replyPier(c, bank, ":wick:bait")
+			if f.count("ration") != before-1 || f.Marks[ternFed] != 1 {
+				c.fail("did not bait the wolves")
+			}
+		} else {
+			replyPier(c, bank, ":winter_light:1:0")
+			if f.count("ration") != before || f.Marks[ternFed] != 0 {
+				c.fail("spent food without permission")
+			}
+		}
+		if sneak && mode != "bait" {
+			if f.Marks[ternPack] != f.Marks[ternBank] {
+				c.fail("no wick pack")
+			}
+			snapshot("pack")
+			if mode == "basic" {
+				c.dodgeWarnings = false
+				c.soloBasics = true
+			}
+			if mode == "edge" {
+				if bank == ternWest {
+					valeWalk(c, point{-70, 148}, "")
+					valeWalk(c, point{-36.5, 148}, "")
+				} else {
+					valeWalk(c, point{60, 164}, "")
+					valeWalk(c, point{28, 164}, "")
+				}
+			}
+		}
 	}
 	if f.screenWolf(f.secondToll.tern.Watch.West) || f.screenWolf(f.secondToll.tern.Watch.East) {
 		c.fail("permanent wolf cover")
 	}
 	pilotTernFinish(c, bank)
+	if mode == "edge" || mode == "bait" {
+		for _, id := range []string{"wick_west0", "wick_west1", "wick_east0", "wick_east1"} {
+			if f.Marks["cleared:"+id] != 0 || f.foe(id) != nil {
+				c.fail("unwanted hunt on safe return " + id)
+			}
+		}
+	}
 	c.t.Logf("lamp to Nim and both crossings %.1fs", f.Elapsed-start)
 	if mode == "clear" {
 		g := reloadOrders(c.t, f)
@@ -111,7 +148,11 @@ func TestEarnedTernTrail(t *testing.T) {
 		t.Skip("set KITHLANDS_TERN_ROOT to earned pre-Tern departures")
 	}
 	for _, hero := range []string{"alden", "mira", "rook", "trio", "brin", "fenn", "kest", "oren", "sol", "vara"} {
-		for _, mode := range []string{"clear", "reeds"} {
+		modes := []string{"clear", "reeds", "bait", "edge"}
+		if hero == "trio" {
+			modes = append(modes, "basic")
+		}
+		for _, mode := range modes {
 			t.Run(hero+"/"+mode, func(t *testing.T) {
 				c := ferryCheckpoint(t, restSaveCopy(t, filepath.Join(dir, hero+".json")))
 				c.dodgeWarnings = true
@@ -189,5 +230,59 @@ func TestTernAttrition(t *testing.T) {
 				t.Logf("ATTRITION %s %s both=%t time=%.1f pause=%.1f low=%d HP=%v kills=%d meals=%d bandages=%d downs=%d wipes=%d", hero, mode, joined, f.Elapsed-start, stop, c.low, f.Progress.HP, c.kills, c.meals, f.count("bandage"), c.downs, c.wipes)
 			})
 		}
+	}
+}
+
+func TestWickChoice(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.awardXP(f.rules.Levels[4] - f.Progress.XP)
+	f.rest(&f.Progress)
+	q := f.secondToll.tern.Jobs[2].Quest
+	for _, id := range []string{"winter_oar", "winter_brake"} {
+		f.questItem("done:"+id, 1)
+	}
+	f.questItem("accepted:"+q.ID, 1)
+	f.questItem(q.Event, 1)
+	f.questItem(ternTrail, 1)
+	f.questItem(ternBank, 2)
+	f.warp(f.place(ternEast).point)
+	f.setCount("ration", 0)
+	card := func() *councilCard {
+		f.detourHost = ternEast
+		return f.tollCard()
+	}
+	if c := card(); c == nil || len(c.Replies) != 1 {
+		t.Fatal("expected food-free path")
+	}
+	f.ternReply(ternEast, "wick:bait")
+	if f.progress(q) != 1 || f.Marks[ternFed] != 0 {
+		t.Fatal("unpaid bait")
+	}
+	f.setCount("ration", 2)
+	if c := card(); c == nil || len(c.Replies) != 2 || c.Replies[1].Label != f.secondToll.tern.Watch.Bait {
+		t.Fatal("missing price")
+	}
+	g := reloadOrders(t, f)
+	f.ternReply(ternEast, "wick:bait")
+	f.ternReply(ternEast, "wick:bait")
+	h := reloadOrders(t, f)
+	if h.count("ration") != 1 || h.Marks[ternFed] != 1 || h.Marks[ternPack] != 0 || h.progress(q) != q.Goal || h.foe("wick_east0") != nil {
+		t.Fatal("invalid bait save")
+	}
+	g.ternReply(ternEast, "winter_light:1:0")
+	g = reloadOrders(t, g)
+	wolf := g.foe("wick_east0")
+	if wolf == nil || g.foe("wick_east1") == nil || g.foe("wick_west0") != nil || g.count("ration") != 2 {
+		t.Fatal("wrong pack on reload")
+	}
+	g.hit(wolf, g.Leader, 2*wolf.HP, "strike")
+	g = reloadOrders(t, g)
+	if g.foe("wick_east0") != nil || g.foe("wick_east1") == nil {
+		t.Fatal("lost partial clear")
+	}
+	g.questItem("done:"+q.ID, 1)
+	if reloadOrders(t, g).foe("wick_east1") != nil {
+		t.Fatal("pack after hand-in")
 	}
 }

@@ -949,7 +949,7 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	if bountyPatrol(e.ID) {
 		trailNotice = f.bountyDrop(e.ID)
 	}
-	if ternGuard(e.ID) {
+	if ternGuard(e.ID) || wickBank(e.ID) != 0 {
 		f.questItem("cleared:"+e.ID, 1)
 	}
 	if bellThief(e.ID) && f.Marks[bellEvent] == 2 {
@@ -1298,7 +1298,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	if f.drills != nil && f.holdDrill(e) {
 		return
 	}
-	if f.saltCeasefire(e.ID) {
+	if f.saltCeasefire(e.ID) || f.wickQuiet(e.ID) {
 		e.HP, e.Chasing = 0, false
 		return
 	}

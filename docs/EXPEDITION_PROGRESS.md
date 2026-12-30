@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · One Wick Left · #354
+
+[The landing choice](proofs/expedition-reed-watch-Le29IsII/wolves.webp) lets a party spend a trail ration to lure the wolves away, take a longer path, or fight. The same solo return took 164.8 simulated seconds with a potion and a 49% low on the direct path, versus 137.5 seconds and an 89% low with bait. Headless Chromium showed both choices. TestWickChoice, TestTernWatch, make validate-data and make balance-sim passed. Available only in the upper test band.
+
 ## December 30 · From the sieve to Pole Reach · #354
 
 [The Baking Stone and punt](proofs/expedition-sieve-YVkkcsA7/supper.webp) now explain Orven’s free meal before any barter and give directions back to Kelda. TestEarnedBasinKitchen took four earned level 26 saves to 27 via both roads. Those last stretches took 373.5–927.9 simulated seconds with 84–88% travel and zero or one fight. TestBasinSieve, TestBasinFlow and TestPoleReach passed on the combined trial. A fresh Orchard solo run reached 27 in 9,222.7 simulated seconds with 117 encounters. Further expansion is deferred while the two level 15–20 routes are tested against the release criteria.
