@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · The boat and the tracker agree · #354
+
+The [solo and party trackers](proofs/expedition-tram-86cvp7tR/tracker.webp) now point to work on the other shore when the next tow job is above the crew’s level. The lead follows the receipt back to Florrie or Jeth. TestEarnedShoreTracker exercised all four saved routes, including hiding guidance and keeping a manual pin through reload. BasinFrontier and BasinFlow passed. These are internal journeys beyond the public cap of 15.
+
 ## December 30 · Finish missing tram work on the way to Doss · #355
 
 A fresh trio reached 24 before finishing the axle and pawl, so the pilot later tried to take Riders before barrels without its prerequisites. The return now checks the earned quest history and finishes only the missing work before riding down to the family well. Replayed the actual Lightship departure from Pole Reach through Doss and reload, solo at 36,574 XP and trio at 37,659. TestEarnedTowReturn/Lightship, TestBeeLine and all four TestWildDistrictHunts regions passed together.

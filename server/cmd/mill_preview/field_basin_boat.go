@@ -167,6 +167,49 @@ func (f *fieldSession) basinShoreLead(i int) string {
 	return prefix + fmt.Sprintf(d.Boat.Elsewhere, next.Level, berth)
 }
 
+func (f *fieldSession) basinReturnHandoff(v *fieldFrame) bool {
+	d := &f.secondToll.basin
+	if !f.done(d.Jobs[basinBoat].Quest.ID) || f.done(combQuest) {
+		return false
+	}
+	for _, i := range []int{basinRelief, basinTow, basinComb} {
+		next := d.Jobs[i].Quest
+		if f.done(next.ID) {
+			continue
+		}
+		previous := d.Jobs[i-1].Quest
+		if paid := f.PaidQuests[previous.ID]; paid.Name != "" {
+			previous.Name = paid.Name
+		}
+		if previous.Name != f.Recent[0].Name {
+			if v.Level < next.Level {
+				return false
+			}
+			for _, jobs := range [][]coalJob{f.secondToll.wood.Jobs, f.secondToll.shelf.Jobs} {
+				for j := range jobs {
+					if q := &jobs[j].Quest; q.Name == f.Recent[0].Name {
+						return f.chainHandoff(v, *q, next)
+					}
+				}
+			}
+			return false
+		}
+		if v.Level >= next.Level {
+			return f.chainHandoff(v, previous, next)
+		}
+		if i == basinTow && !f.done(sieveQuest) {
+			return f.chainHandoff(v, previous, d.Jobs[basinSieve].Quest)
+		}
+		shore := f.shoalIndex(basinFrom)
+		offer := f.basinShoreOffer(i, shore)
+		if offer.ID == "" {
+			offer = f.basinShoreOffer(i, 1-shore)
+		}
+		return f.chainHandoff(v, previous, offer)
+	}
+	return false
+}
+
 func (f *fieldSession) basinShoreOffer(i, shore int) questDef {
 	jobs, prefer := f.secondToll.wood.Jobs, woodRegister
 	if i == basinComb {

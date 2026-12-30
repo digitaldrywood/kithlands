@@ -431,3 +431,46 @@ func pilotGarthBatch(p *pilgrimage, side int) {
 	c.visit(q.NPC)
 	c.claim(q.ID)
 }
+
+func TestEarnedShoreTracker(t *testing.T) {
+	root := os.Getenv("KITHLANDS_TOW_RETURNS")
+	if root == "" {
+		t.Skip("requires earned Pole Reach deliveries")
+	}
+	dir := frontierBandDir(t)
+	g, _ := frontierGame(t, dir)
+	for _, name := range []string{"Lightship-solo", "Lightship-trio", "Orchard-solo", "Orchard-trio"} {
+		t.Run(name, func(t *testing.T) {
+			p, _ := earnedDrillWithGame(t, g, dir, filepath.Join(root, name+"-tow.json"), name)
+			c, f := p.campaign, p.f
+			c.turn("pin:auto")
+			offer := f.basinShoreOffer(basinComb, f.shoalIndex(basinFrom))
+			assertOffer := func() {
+				row := mintGuideEntry(t, c.v, offer.ID)
+				if offer.ID == "" || !row.Offer || !strings.Contains(f.basinShoreLead(basinComb), offer.Name) || c.v.Guidance != offer.ID || c.v.Pinned != "" {
+					t.Fatalf("shore %s, guidance %s pin %s", offer.ID, c.v.Guidance, c.v.Pinned)
+				}
+			}
+			assertOffer()
+			if row := mintGuideEntry(t, c.v, offer.ID); row.Action != "use:"+basinBack {
+				t.Fatal("missing punt", row.Action)
+			}
+			c.turn("tracking:off")
+			if !c.v.HideObjective {
+				t.Fatal("lost hidden tracker")
+			}
+			c.turn("tracking:on")
+			assertOffer()
+			pierChoice(c, basinBack, ":return")
+			assertOffer()
+			if row := mintGuideEntry(t, c.v, offer.ID); !row.Local || row.Action == "use:"+basinBack {
+				t.Fatal("did not reach shore", row.Action)
+			}
+			c.turn("pin:" + offer.ID)
+			trialCheckpoint(p, dir)
+			if c.v.Pinned != offer.ID {
+				t.Fatal("lost explicit pin")
+			}
+		})
+	}
+}

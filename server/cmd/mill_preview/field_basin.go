@@ -435,6 +435,9 @@ func (f *fieldSession) basinHandoff(v *fieldFrame) {
 	if len(d.Jobs) == 0 || v.Level < 20 || v.HideObjective || v.Pinned != "" || len(f.Recent) == 0 {
 		return
 	}
+	if len(f.rules.Levels) > 20 && f.basinReturnHandoff(v) {
+		return
+	}
 	pos := f.anchor()
 	switch {
 	case f.inWood(pos):
