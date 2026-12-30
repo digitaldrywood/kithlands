@@ -108,6 +108,9 @@ func TestEarnedPellHome(t *testing.T) {
 	if p.f.Marks[millTrail] != 0 {
 		t.Fatal("early home guide")
 	}
+	if p.v.ChoirRoof != 0 {
+		t.Fatal("roof was built before the hand-in")
+	}
 	p.claim("coal_roof")
 	if p.v.Council == nil || !slices.ContainsFunc(p.v.Council.Batch, func(a answer) bool { return a.ID == dockHomeGuide }) {
 		t.Fatal("missing Pell return directions")
@@ -116,6 +119,9 @@ func TestEarnedPellHome(t *testing.T) {
 	p.turn("reply:" + dockHomeGuide)
 	check := func(stop string) {
 		t.Helper()
+		if p.v.ChoirRoof == 0 || p.v.ChoirRoof != p.f.Marks[choirRoof] {
+			t.Fatal("lost slate destination", p.v.ChoirRoof)
+		}
 		if p.v.MillGuide == nil || p.v.MillGuide.Action != "use:"+stop || p.v.Guidance != "@mill" || p.f.Pinned != pin || len(p.f.path) != 0 {
 			t.Fatal("lost home directions", stop, p.v.Guidance, p.f.Pinned, p.v.MillGuide)
 		}

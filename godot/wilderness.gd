@@ -35,6 +35,7 @@ var dray_reset: MeshInstance3D
 var test_wagon: MeshInstance3D
 var braking_strip: MeshInstance3D
 var retry_strip: MeshInstance3D
+var slate_roofs := {}
 var duct_wicks: Array[MeshInstance3D] = []
 var belay_loads := {}
 var _reeds := preload("res://wild_reed.gd").new()
@@ -765,6 +766,7 @@ func _sync() -> void:
 	if is_instance_valid(coal_fire):
 		coal_fire.visible = _progress.get("lamp_lit", false)
 	_reeds.shelter(int(_progress.get("hospice_roof", 0)))
+	_stations.PIERS.choir.roof_choice(self, int(_progress.get("choir_roof", 0)))
 	for id in _tern_lights:
 		_tern_lights[id].visible = id == _progress.get("tern", "") or id == _progress.get("winter_berth", "")
 	_outposts.still_flames(still_apparatus)

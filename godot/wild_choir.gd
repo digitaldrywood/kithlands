@@ -197,11 +197,18 @@ static func place(land, site: Dictionary) -> void:
 				for x in [-.81, .81]:
 					c.beam(Vector3(x, .37, .65 * side), Vector3(x, .37, .86 * side), .39, SOOT, .39, 12)
 					c.beam(Vector3(x, .37, .64 * side), Vector3(x, .37, .91 * side), .15, COPPER)
+			var load_slates := Carving.new("roof_wagon_load")
 			for i in 8:
-				c.slab(Vector3(sin(i) * .13, .69 + .126 * i, 0.), Vector3(1.97, .119, 1.28), SLATE[i % 4])
+				load_slates.slab(Vector3(sin(i) * .13, .69 + .126 * i, 0.), Vector3(1.97, .119, 1.28), SLATE[i % 4])
+			land.slate_roofs[0] = Salt.add(land, load_slates, at)
+			roof_choice(land, int(land._progress.get("choir_roof", 0)))
 		_:
 			return
 	Salt.add(land, c, at)
+	if key == "return":
+		_bunkhouse(land, at + Vector3(8.2, 0., -6.8))
+		_roof(land, 2, at + Vector3.UP * 4.54, 2.34, 2.16)
+		roof_choice(land, int(land._progress.get("choir_roof", 0)))
 	if key in ["cart", "sled"]:
 		_ladder(land, at + Vector3(1.86, 0., .28), site.id)
 
@@ -283,3 +290,79 @@ static func roll(land, state: Dictionary, delta: float) -> void:
 	land.braking_strip.scale.x = float(state.band) * 2.
 	if phase == 4:
 		land.retry_strip.position.x = float(state.reset)
+
+
+static func roof_choice(land, side: int) -> void:
+	for id in land.slate_roofs:
+		var roof: MeshInstance3D = land.slate_roofs[id]
+		if is_instance_valid(roof):
+			roof.visible = id == side
+
+
+static func _bunkhouse(land, at: Vector3) -> void:
+	var c := Carving.new("pickers_hall")
+	var wood := ["75452d", "895a3e", "683c2c", "885035"]
+	for side in [-1., 1.]:
+		for x in [-3.4, 0., 3.4]:
+			c.slab(Vector3(x, -.57, side * 1.99), Vector3(.39, 5.14, .4), SOOT)
+			c.slab(Vector3(x, -.12, side * 1.99), Vector3(.49, .23, .51), COPPER)
+		c.beam(Vector3(0., -1.8, side * 2.), Vector3(side * 3.42, .23, side * 2.), .16, wood[2])
+	c.slab(Vector3.ZERO, Vector3(7.9, .48, 4.89), SOOT)
+	for j in 10:
+		c.slab(Vector3(0., .37 + .265 * j, 0.), Vector3(6.94, .25, 3.83), wood[j % 4])
+	for x in [-3.49, -1.2, 1.2, 3.49]:
+		c.slab(Vector3(x, 1.57, 1.98), Vector3(.2, 2.99, .23), SOOT)
+	for x in [-2.3, 2.3]:
+		c.slab(Vector3(x, 1.56, 1.98), Vector3(1.46, 1.52, .18), SOOT)
+		for i in 3:
+			for j in 2:
+				c.slab(Vector3(x + (i - 1) * .4, 1.27 + .58 * j, 2.08), Vector3(.34, .51, .05), "ffc278" if j else "d77839")
+		c.slab(Vector3(x, .81, 2.14), Vector3(1.65, .14, .41), BRASS)
+	c.slab(Vector3(0., 1.33, 1.99), Vector3(1.72, 2.24, .16), SOOT)
+	for i in 6:
+		c.slab(Vector3((i - 2.5) * .23, 1.28, 2.1), Vector3(.214, 2.05, .15), wood[(i + 1) % 4])
+	for y in [.57, 1.95]:
+		c.slab(Vector3(0., y, 2.21), Vector3(1.46, .09, .08), COPPER)
+	c.slab(Vector3(0., 2.88, 0.), Vector3(7.37, .24, 4.27), SOOT)
+	for i in 7:
+		c.slab(Vector3(0., 3.07 + .26 * i, 0.), Vector3(6.94 - .93 * i, .254, 3.75), wood[(i + 2) % 4])
+	for i in 12:
+		c.slab(Vector3(0., .19 - .015 * i, 2.53 + .26 * i), Vector3(2.45, .13, .25), wood[i % 4])
+	for side in [-1., 1.]:
+		for z in [2.45, 3.9, 5.29]:
+			var post := Vector3(1.23 * side, 0., z)
+			c.beam(post + Vector3.DOWN * 1.9, post + Vector3.UP * 1.22, .087, SOOT)
+			c.beam(post + Vector3.UP * 1.18, post + Vector3.UP * 1.28, .11, BRASS)
+		for h in [.65, 1.11]:
+			c.beam(Vector3(1.23 * side, h, 2.45), Vector3(1.23 * side, h - .12, 5.29), .058, wood[1])
+		var post := Vector3(1.23 * side, 1.27, 5.29)
+		c.beam(post, post + Vector3.UP * .47, .123, "ffd282", .11, 6)
+		c.beam(post + Vector3.UP * .47, post + Vector3.UP * .68, .213, SOOT, .025)
+		c.beam(Vector3(3.57 * side, -.7, 2.35), Vector3(3.57 * side, 1.4, 2.35), .13, wood[0])
+		c.beam(Vector3(3.57 * side, 1.12, 2.35), Vector3(1.23 * side, 1.12, 2.35), .05, wood[1])
+	Salt.add(land, c, at)
+	_roof(land, 1, at + Vector3.UP * 2.94, 3.85, 2.51)
+
+
+static func _roof(land, side: int, at: Vector3, half_width: float, depth: float) -> void:
+	var frame := Carving.new("truss" + str(side))
+	var slate := Carving.new("slate" + str(side))
+	var ridge := half_width * .54
+	for sign_x in [-1., 1.]:
+		for i in 5:
+			var z := depth * (i * .5 - 1.)
+			frame.beam(Vector3(0., ridge, z), Vector3(half_width * sign_x, 0., z), .129, "713e24")
+		frame.slab(Vector3(half_width * sign_x, 0., 0.), Vector3(.19, .18, depth * 2.1), COPPER)
+		for row in 7:
+			var x := half_width * (row + .5) / 7.
+			var y := ridge - x * .54 + .15
+			for col in 8:
+				var z := (col - 3.5) * depth * .25
+				var tint: String = ["405367", "566e83", "47586c", "607589"][(row * 7 + col * 3) % 4]
+				slate.slab(Vector3(sign_x * x, y, z), Vector3(half_width * .162, .095, depth * .245), tint, 0., -sign_x * atan(.54))
+			if row % 2 == 1:
+				frame.slab(Vector3(sign_x * x, y - .14, 0.), Vector3(.12, .12, depth * 2.), "926047")
+	frame.beam(Vector3(0., ridge, -depth), Vector3(0., ridge, depth), .143, SOOT)
+	slate.beam(Vector3(0., ridge + .18, -depth), Vector3(0., ridge + .18, depth), .142, BRASS)
+	Salt.add(land, frame, at)
+	land.slate_roofs[side] = Salt.add(land, slate, at)

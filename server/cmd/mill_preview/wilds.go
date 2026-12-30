@@ -787,6 +787,9 @@ func (f *fieldSession) regionalDirection(q *journalEntry, pos point) bool {
 // Keep the local tale above other unpinned contracts, and send navigation
 // through the ferry whenever target and party are on different landmasses.
 func (f *fieldSession) wildFrame(frame *fieldFrame) {
+	if f.done("coal_roof") {
+		frame.ChoirRoof = f.Marks[choirRoof]
+	}
 	if f.done(roofQuest) {
 		frame.HospiceRoof = f.Marks[roofSide]
 	}
