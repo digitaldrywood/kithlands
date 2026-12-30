@@ -94,7 +94,8 @@ func (b *journeyBudget) observe(c *campaign, v fieldFrame, action string) {
 		}
 	}
 	resting := v.Message == "Party restored." && c.v.Message != v.Message
-	b.journeyRecovery.observe(c.v, v, b.cast != "" || f.supply.id != "", resting)
+	served := strings.HasPrefix(action, "serve:"+roadSupper+":") && f.Marks[roadSupper] == 0 && slices.ContainsFunc(c.v.Inventory, func(item fieldItem) bool { return item.Serve == action })
+	b.journeyRecovery.observe(c.v, v, served || b.cast != "" || f.supply.id != "", resting)
 	if f.supply.id != b.cast {
 		b.cast = f.supply.id
 		switch f.supply.use {

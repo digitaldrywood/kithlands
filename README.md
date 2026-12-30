@@ -62,6 +62,10 @@ At level 14, after freeing the seven sailors, ask Linn about The port hand. Save
 
 After your level 10 class lesson and the first Dry Court job, lead with that hero and ask Jessa for [The runner’s share](docs/proofs/expedition-teal-PzMcj5Ld/teal.webp) at level 12. Use the named skill yourself at the point she describes and clear both patrols. The seal buys half again as much food and water at expedition larders while that hero leads.
 
+## Pack for a long crossing in the level 20 trial
+
+After collecting your Mint wages, take two spare rations and one water to the Court larder. Packing supper costs 24 gold, or you can do it yourself with Cooking 25. Look for [Drovers’ supper in Bags](docs/proofs/expedition-supper-SezAw5eG/supper.webp) on the Islands or in Coal Orchard. Between fights, when someone falls to 65% health or mana, serve it to restore up to 20% of both to the whole party while traveling.
+
 ## Choose a road beyond level 15 in the trial
 
 Once the Mint pays you, [compare both roads](docs/proofs/expedition-notice-d3WZ3igD/notice.webp) at either end of the cage. See what you can afford, which supplies you’ve already promised and what each crossing asks of your party. You can back out without moving or buying anything.

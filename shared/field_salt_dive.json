@@ -199,6 +199,18 @@
       }
     }
   },
+  "supper":{
+    "food":"ration","drink":"water","trade":"Cooking","cost":24,"skill":25,"portions":2,"recover":20,"threshold":65,
+    "name":"Drovers’ supper",
+    "pack":"Pack supper · %d rations + 1 water · %s · Party +%d%% HP and mana",
+    "price":"%dg or Cooking %d","kitchen":"Cooking %d · no fee",
+    "short":"Bring %d spare rations, 1 water and %dg to pack supper.",
+    "ready":"Supper packed for %dg. Serve from Bags in Coal Orchard or the Islands when an ally reaches %d%% health or mana.",
+    "serve":"On the Islands or in Coal Orchard, serve between fights once someone has %d%% health or mana or less. Restores up to %d%% of both to each living hero, even on the move.",
+    "wait":"Keep the supper packed until someone falls to %d%% health or mana.",
+    "later":"Keep it packed. Serve between fights in Coal Orchard or the Islands.",
+    "served":"Shared the drovers’ supper · Party gained %d health and %.0f mana."
+  },
   "larder":{
     "trade":"Blacksmithing","salvage":{"item":"iron","count":3,"price":39},
     "lesson":"Three cracked dies left. Take the lot? At the furnace south of Jessa, hammer a Stonecut edge for practice. Save two iron and a crystal for mail leggings or a cloak.",

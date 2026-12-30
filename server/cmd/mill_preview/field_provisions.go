@@ -8,6 +8,7 @@ import (
 // Packed food is a single company slot. Its satchel row is a projection, so
 // it cannot be counted twice, sold as a commodity or consumed by a recipe.
 func (f *fieldSession) packedMealCard(v *fieldFrame) {
+	f.roadSupperCard(v)
 	r, ok := f.economy.Provisions[f.PackedMeal]
 	if !ok {
 		return
@@ -24,6 +25,10 @@ func (f *fieldSession) packedMealCard(v *fieldFrame) {
 }
 
 func (f *fieldSession) serveMeal(id string) {
+	if f.Marks[roadSupper] == 1 && id == f.supperTicket() {
+		f.shareSupper(id)
+		return
+	}
 	r, ok := f.economy.Provisions[id]
 	if !ok || id != f.PackedMeal {
 		f.Progress.Message = "Check your packed meal."

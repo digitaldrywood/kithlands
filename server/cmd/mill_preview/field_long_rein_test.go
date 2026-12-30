@@ -134,7 +134,7 @@ func TestEarnedLongRein(t *testing.T) {
 			save("passed")
 			replyPier(c, d.Post, fmt.Sprintf(":fit:%s:%d", id, c.f.Gold))
 			p.checkpoint("Long rein fitting")
-			if c.f.freeSpaces(id) != base+d.Spaces || c.f.Gold != gold-d.Price-c.f.economy.Mounts[id].Cost {
+			if c.wear.mounts != gold-c.f.Gold || c.f.freeSpaces(id) != base+d.Spaces || c.f.Gold != gold-d.Price-c.f.economy.Mounts[id].Cost {
 				t.Fatal("missing saddle", base, c.f.freeSpaces(id), gold, c.f.Gold)
 			}
 			t.Logf("%s mounted course %.1fs %d→%dg", name, c.f.Elapsed-start, gold, c.f.Gold)

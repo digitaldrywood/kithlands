@@ -35,6 +35,7 @@ func (b courtBundle) action(gold int) string {
 }
 
 type saltDive struct {
+	Supper supperTerms
 	Escort courtEscort
 	Appeal saltAppeal
 	Rinse  struct {
@@ -119,6 +120,9 @@ func (f *fieldSession) checkSaltDive() error {
 		return err
 	}
 	if err := f.checkCradle(); err != nil {
+		return err
+	}
+	if err := d.Supper.check(f); err != nil {
 		return err
 	}
 	if f.place(courtLarder).Kind != "toll" || d.Larder.Offer == "" || d.Larder.Receipt == "" || len(d.Larder.Bundles) != 3 {
@@ -318,9 +322,17 @@ func (f *fieldSession) addProvisionOffers(site string, c *councilCard, add func(
 		}
 		add(b.action(f.Gold), label)
 	}
+	if f.upperKitchen() && f.Marks[roadSupper] == 0 {
+		action, label, _ := f.supperOrder()
+		add(action, label)
+	}
 }
 
 func (f *fieldSession) buyProvisions(site, verb string) {
+	if strings.HasPrefix(verb, "buy:supper:") {
+		f.packSupper(site, verb)
+		return
+	}
 	d := &f.secondToll.dive
 	for _, b := range f.provisionBundles(site) {
 		if verb != b.action(f.Gold) {

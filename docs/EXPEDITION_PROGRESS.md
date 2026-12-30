@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Drovers’ supper · #346
+
+TestRoadSupper, TestEarnedRoadSupper, TestJourneySpending and TestJourneyRecovery passed. Both roads used provisions from earned saves. [Browser check](proofs/expedition-supper-SezAw5eG/supper.webp) selected the meal in Bags, served it in the Orchard and confirmed +24 health and +20 mana. The group replay recovered 40 mana on the Islands. The meal shares its icon with other food.
+
 ## December 29 · First patrol choices · #346
 
 The nine homeland openings now offer equipment before the first two fights. TestOpeningTools exercised 18 fresh and reminder paths using KITHLANDS_OPENING_TOOLS=1. Both attacks changed on each path, and the effect ended with the chapter. The isolated quest sheet test covered keyboard and mouse. [Alden browser check](proofs/expedition-kit-yvbgIYm9/kit.webp) followed the prepare action to Ivo and back to Elin. The other eight openings still need visual review.
