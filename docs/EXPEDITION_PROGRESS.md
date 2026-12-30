@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Local build 2fb9a7e03 · #346, #354, #355
+
+The signed Mac installation and ports 19728–19731 include the Silver vat guide, Pell’s gear choice, the kiln requirements and the mooring correction. The browser handoff took 8.48 seconds cold and 6.28 on reload. Verified twelve served files, TestPlayTrial20Mac, desktop arrival and reload, 29 targeted tests, data validation and balance simulation. The older full run still has seven recorded failures. All seven passed together in the focused rerun. The [receipt audit](proofs/expedition-return-20-qp8xnfvm/receipts.csv) attributes 65.6–78.4% of last campaign XP to observed standard hand-ins. No claim of human play duration.
+
 ## December 30 · Shore errands from the launch · #354
 
 [Olin’s errand before and after landing](proofs/expedition-moor-fRLXf7wt/return.webp) directs the crew to the centre mooring, then resumes directions to Olin. The earned comparison identified thirteen mainland destinations with no path from the water. Chromium confirmed the tracked errand survived landing. TestBreach and TestLaunchRecovery passed on both delivery routes and legacy saves.
