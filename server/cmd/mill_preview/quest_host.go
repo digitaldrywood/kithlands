@@ -383,11 +383,21 @@ func (f *fieldSession) openQuestHost(id string) bool {
 	return true
 }
 
+const dockHomeGuide = "guide:lightship"
+
 func (f *fieldSession) hostCard() *councilCard {
 	if f.meeting.host == woodCarver || f.meeting.host == shelfCarver {
 		return f.whaleCard()
 	}
 	c := f.warrantCard(f.questPage(f.meeting))
+	if f.meeting.host == "shoal_carpenter" && f.done("shoal_light") {
+		if c == nil && f.near(f.place(f.meeting.host)) && !f.inBattle() {
+			c = &councilCard{Selected: "shoal_light", Name: f.place(f.meeting.host).Name, Quest: f.secondToll.coal.MillTitle, Question: f.place(lightReturn).Name}
+			c.Replies = []answer{{ID: dockHomeGuide, Label: f.secondToll.coal.MillTitle}}
+		} else if c != nil {
+			c.Batch = append(c.Batch, answer{ID: dockHomeGuide, Label: f.secondToll.coal.MillTitle})
+		}
+	}
 	if c == nil || len(c.Topics) < 2 {
 		return c
 	}
@@ -751,6 +761,12 @@ func (f *fieldSession) questPage(m questMeeting) *councilCard {
 
 func (f *fieldSession) hostReply(c *councilCard, action string) {
 	m := &f.meeting
+	if action == "reply:"+dockHomeGuide && m.host == "shoal_carpenter" && f.done("shoal_light") && f.near(f.place(m.host)) && !f.inBattle() {
+		f.startMillGuide(millPilot)
+		f.meeting = questMeeting{}
+		f.Progress.Message = f.secondToll.coal.MillTitle + " · " + f.place(lightReturn).Name
+		return
+	}
 	for _, batch := range c.Batch {
 		if action == "reply:"+batch.ID && !batch.Active {
 			if strings.HasPrefix(batch.ID, "wear_reward:") {

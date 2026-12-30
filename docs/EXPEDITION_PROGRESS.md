@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Aster’s way home · #354
+
+An agent following the screen from an earned Mint crew reached Old Mill at 20 on the earlier Lightship build. It spent 63 minutes 43 seconds across multiple sessions, including 55 minutes 46 seconds uninterrupted. Drydock sent the party toward water and the final boat had no marker. The new guide uses the central dock crossing and [Aster’s receipt](proofs/expedition-home-EiYJ1ZQp/aster.webp) offers a route home. TestDrydockDirections reached all six dock targets. TestEarnedLightshipHome reloaded the guide, continued on the ordinary boat and cleared it on arriving home. Chromium confirmed the button and pilot marker on a saved level 19 turn-in. Mac and web startup and reload passed. No human duration measured.
+
 ## December 30 · From Hanging Oven to Beryl · #354
 
 The first screen run lost over six minutes between the oven and Beryl. A directional replay at the Beam edge found a turn less than a centimetre from the leader. Short turns now look farther down the next walkable segment and allow room to round the corner. TestOrchardTurns reached Beryl from the oven, the Beam, the western edge and Rail End. TestCoalTurn still reached both brakes. These are directional tests on a trial map. A full screen replay with the change remains open.

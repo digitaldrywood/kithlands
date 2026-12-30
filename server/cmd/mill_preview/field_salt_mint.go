@@ -444,6 +444,7 @@ const (
 	millTrail  = "travel:old_mill"
 	millLaunch = 1
 	millSkiff  = 2
+	millPilot  = 3
 )
 
 func (f *fieldSession) startMillGuide(leg int) {
@@ -467,6 +468,8 @@ func (f *fieldSession) guideToMill(v *fieldFrame) {
 	switch f.Marks[millTrail] {
 	case millLaunch:
 		stop = "salt_back"
+	case millPilot:
+		stop = lightReturn
 	case millSkiff:
 		stop = "sun_back"
 	default:

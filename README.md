@@ -772,6 +772,8 @@ At level 20, after repairing the roof and funding the passenger line, ask Neve f
 
 When the road bends around a ditch, follow [Next turn](docs/proofs/expedition-turn-ApMKWaSV/cross.webp) on the compass. The map still marks your destination. If the ember goes cold, return to Burner’s Cross for a free retry. You can still save Ferra. At Tern, if the wolf joins the cutter, [interrupt Net sweep](docs/proofs/expedition-turn-ApMKWaSV/tern.webp) or get clear of the wider net.
 
+After turning in A star at both ends, choose [Home to Old Mill](docs/proofs/expedition-home-EiYJ1ZQp/aster.webp) on Aster’s receipt. Follow the pilot boat marker. Take the boat to Saffron Quay, then follow the skiff marker. Your previous quest stays pinned.
+
 On the Orchard road, take your time reading [the brake choices](docs/proofs/expedition-lamps-TeEf5z2E/brake.webp) during One live coal. The ember cools again once you close the offer or start the rescue. At level 18 in [Two cold lamps](docs/proofs/expedition-lamps-TeEf5z2E/lamps.webp), ask Pell’s crew about the draught gauge. Send them up and work both footplates to gain twelve seconds on the low valve later. Or whistle, fight the Cinder leech and earn a wider braking zone for the cart.
 
 In Coal Orchard’s level 17 quest The travelling oven, bring the Clinker crab under the balance cage. Dodge its throw together to drop the weight, crack the shell and shut the lime chute. If the chute stays open, [the Kiln kite can hit the back line](docs/proofs/expedition-lime-OnY2qUnb/lime.webp). Interrupt Scalding pass or watch for a second ring under the farthest ally.

@@ -1479,7 +1479,7 @@ func (f *fieldSession) shoalReply(site, verb string) {
 	}
 	if verb == "cross" || verb == "mill" {
 		if dest, _ := f.shoalCrossing(site); dest != "" {
-			if verb == "mill" {
+			if verb == "mill" || site == lightReturn && f.Marks[millTrail] == millPilot {
 				if site != lightReturn || !f.done("shoal_light") || !f.near(f.place(site)) || f.inBattle() {
 					return
 				}
