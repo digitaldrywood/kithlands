@@ -65,6 +65,12 @@ func TestFieldTradeAtMastery(t *testing.T) {
 		if f.recipeCost(r) == 0 {
 			continue
 		}
+		if len(r.benchLessons) > 0 && !f.knowsPattern(r) {
+			f.questItem("done:"+r.benchLessons[0], 1)
+			if !f.knowsPattern(r) {
+				t.Fatalf("missing %s after %s", r.ID, r.benchLessons[0])
+			}
+		}
 		if r.teacher != nil {
 			lesson := r.teacher.forHero(f.Lineup[f.Leader])
 			if !f.done(lesson.ID) {
