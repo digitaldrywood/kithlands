@@ -58,7 +58,7 @@ func TestEarnedCopperLeaf(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			p, hold := reservePilot(t, filepath.Join(root, name+"183.json"), dir)
 			start, f := p.f.Elapsed, p.f
-			p.continuous = true
+			p.continuous, p.provisioned = true, true
 			orchardApproach(p, side, 2-side, false)
 			reserveGear(p, hold)
 			pilotYard(p, dir, false, 4)
@@ -105,6 +105,10 @@ func TestCopperLeafChord(t *testing.T) {
 		trialCheckpoint(p, dir)
 		pipe := j.Steps[0].Site
 		mintGuide(p, q.ID, pipe, true)
+		task := mintGuideEntry(t, p.v, q.ID).Objective
+		if !strings.Contains(task, p.f.secondToll.coal.Sounding.Leaf.High) || strings.Contains(task, "opposite end") {
+			t.Fatal("wrong timed reed destination", task)
+		}
 		if p.f.choirStep(2, 2).Correct != 1-tone || p.f.choirTime() == 0 {
 			t.Fatal("lost note")
 		}
@@ -134,12 +138,32 @@ func TestCopperLeafCall(t *testing.T) {
 	q := j.Quest
 	site := j.Steps[1].Site
 	f.warpInFormation(f.place(site).point)
+	f.questItem("done:"+d.Jobs[0].Quest.After, 1)
 	for _, prior := range d.Jobs[:3] {
 		f.questItem("done:"+prior.Quest.ID, 1)
 	}
 	f.questItem("accepted:"+q.ID, 1)
-	f.questItem(q.Event, 1)
-	f.questItem(sowRoute, 1)
+	for leaf, hint := range []string{d.Leaf.Guard, d.Leaf.Paths[0], d.Leaf.Paths[1]} {
+		f.Marks[leafBlank] = leaf
+		f.Marks[q.Event] = 0
+		f.Marks[sowRoute] = 0
+		if !strings.Contains(mintGuideEntry(t, f.frame(false), q.ID).Description, hint) {
+			t.Fatal("unexplained route", leaf)
+		}
+		for n := range 3 {
+			f.Marks[q.Event] = n
+			if n > 0 {
+				f.Marks[sowRoute] = n
+			}
+			card := f.emberSowCard(j.Steps[0].Site, &councilCard{}, func(string, string) {})
+			if card == nil || !strings.Contains(card.Clue, hint) || !strings.Contains(card.Clue, d.Choose) {
+				t.Fatal("missing decision at returning board", leaf, n, card)
+			}
+		}
+	}
+	delete(f.Marks, leafBlank)
+	f.Marks[q.Event] = 1
+	f.Marks[sowRoute] = 1
 	for i := range 2 {
 		f.Seed = f.Seed&^16 | int64(i<<4)
 		for n := 1; n <= 3; n++ {

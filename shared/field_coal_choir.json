@@ -322,7 +322,7 @@
  "upstairs":"The cage takes you up to the Listening Ground at the Choir threshold.",
  "wagon":"Going home? Ride to the Tip Yard for the Saltglass wagon. The Listening Ground stop is at the Choir threshold.",
  "homeLead":"The Soot cage is just northwest of me. Pick ‘Ride to the Tip Yard’ to go straight back.",
- "clock":"You have %d seconds to reach the opposite end.","expired":"The valve has sprung back. Start again at the first pipe.",
+ "clock":"%d s until the low valve springs back.","expired":"The valve has sprung back. Start again at the first pipe.",
  "striker":{
   "drain":30,"repair":4,
   "empty":"Empty drum! Interrupt or slate falls on %s.",

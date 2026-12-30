@@ -16,16 +16,16 @@ const (
 )
 
 type singingLeaf struct {
-	East, Report, Calls, Lines                    [2]string
-	West, Lure, Listen, Miss, Clear, Back, Direct string
-	Offer, Fit, High, Lead, Again, Thanks         string
+	East, Report, Calls, Lines, Paths                    [2]string
+	West, Guard, Lure, Listen, Miss, Clear, Back, Direct string
+	Offer, Fit, High, Lead, Again, Thanks                string
 }
 
 func (d *singingLeaf) check(f *fieldSession) error {
-	if len(f.secondToll.coal.Sounding.Jobs[0].Steps[0].Choices) != 2 || slices.Contains([]string{d.West, d.Lure, d.Listen, d.Miss, d.Clear, d.Back, d.Direct, d.Offer, d.Fit, d.High, d.Lead, d.Again, d.Thanks}, "") {
+	if len(f.secondToll.coal.Sounding.Jobs[0].Steps[0].Choices) != 2 || slices.Contains([]string{d.West, d.Guard, d.Lure, d.Listen, d.Miss, d.Clear, d.Back, d.Direct, d.Offer, d.Fit, d.High, d.Lead, d.Again, d.Thanks}, "") {
 		return fmt.Errorf("invalid listening bowl")
 	}
-	for _, pair := range [][2]string{d.East, d.Report, d.Calls, d.Lines} {
+	for _, pair := range [][2]string{d.East, d.Report, d.Calls, d.Lines, d.Paths} {
 		if pair[0] == "" || pair[1] == "" || pair[0] == pair[1] {
 			return fmt.Errorf("missing copper leaf alternatives")
 		}
@@ -53,12 +53,18 @@ func (f *fieldSession) leafPitch(s riverStep, n int) riverStep {
 	return s
 }
 
+func (f *fieldSession) leafGate() string {
+	l := &f.secondToll.coal.Sounding.Leaf
+	if k := f.Marks[leafBlank]; k == leafWhistle || k == leafReed {
+		return l.Paths[k-1]
+	}
+	return l.Guard
+}
+
 func (f *fieldSession) leafLane(s riverStep, n int) riverStep {
 	d := &f.secondToll.coal.Sounding
 	l := &d.Leaf
 	switch n {
-	case 0:
-		s.Line += " " + l.Lure
 	case 1:
 		s.Task = l.Listen
 		s.Line = d.Tone[f.leafReading()] + " " + l.Lure

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Beryl’s last copper leaf · #354
+
+[The bowl and west gate](proofs/expedition-choices-sjHsogbZ/guidebowl.webp) explain who the whistle protects. [The other path](proofs/expedition-choices-sjHsogbZ/reedboard.webp) warns about the hound and offers the reed at the valve. Inspected six headless Chromium scenes across both roads. TestEarnedCopperLeaf reached the roof uninterrupted in 1,697.6 simulated seconds solo and 1,582.9 with a trio, zero downs. The solo pilot used all seven meals and three waters. The trio needed none.
+
 ## December 30 · Party HUD during travel · #346
 
 In a headless level 15 trio run over 450 frames, the mean time to refresh the HUD fell from 515 to 390 microseconds. Scouting, retargeting and threat switches were exercised in the Mint. Godot 4.8 passed field_resume_test.gd on the integrated game. Rendered frame pacing needs a separate test.

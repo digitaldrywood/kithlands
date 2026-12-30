@@ -234,7 +234,7 @@ func (f *fieldSession) sowStep(j *coalJob, n int) riverStep {
 			s = j.Reverse[n-1]
 			s.Line += " " + d.Arena
 		} else if n == 0 {
-			s.Line += " " + d.Choose
+			s.Line = f.leafGate() + " " + d.Choose + " " + s.Line
 		}
 		if f.Marks[leafBlank] == leafWhistle && f.Marks[sowRoute] != 2 {
 			s = f.leafLane(s, n)
@@ -263,6 +263,9 @@ func (f *fieldSession) sowBook(book []questDef) []questDef {
 			break
 		}
 		n := f.progress(q)
+		if q.ID == sowFinish && n == 0 {
+			q.Description += " " + f.leafGate()
+		}
 		if q.ID == coilQuest {
 			if r := f.relayRoute(); r != nil {
 				if n < 2 || f.Marks[relayProgress] != 0 {
@@ -390,7 +393,7 @@ func (f *fieldSession) emberSowCard(site string, c *councilCard, add func(string
 	}
 	s := f.sowStep(j, n)
 	if j.Quest.ID == sowFinish && site == j.Steps[0].Site && (n == 1 || n == 2) {
-		s = j.Steps[0]
+		s = f.sowStep(j, 0)
 	} else if site != s.Site {
 		return nil
 	}

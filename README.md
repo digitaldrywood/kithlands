@@ -138,6 +138,8 @@ After earning the ferry licence at level 18 in the trial, talk to Beck for [The 
 
 ## Who gets the last pane?
 
+Beryl has one copper leaf. [Fold a whistle](docs/proofs/expedition-choices-sjHsogbZ/guidebowl.webp) to call the hound off the family, or [save a reed](docs/proofs/expedition-choices-sjHsogbZ/reedboard.webp) and face it at the stile. The reed lets you play the high note from the first pipe on Pell’s bridge.
+
 At the west stile, [watch the hound’s leap](docs/proofs/expedition-stile-5GyU6kqR/hound.webp). Guard, interrupt or sidestep before it lands. If it catches you, move out of the thorns before the second strike. Beryl’s whistle can get you through without fighting.
 
 After the Choir at level 18 in the trial, ask Beryl for [A window for winter](docs/proofs/expedition-winter-pane-4m3QhySK/winter-pane.webp). Shelter the seedlings for chowder or protect the burn ward for compresses. Split the raiders at the Windfall cart for a safer solo fight. With a party, wait for a guard and spread out before facing the thrower. Defending both loads together earns an extra parcel. Collect supplies at the Soot cage and return to Beryl for her coat.
