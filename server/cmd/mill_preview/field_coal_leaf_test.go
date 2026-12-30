@@ -163,3 +163,84 @@ func TestCopperLeafCall(t *testing.T) {
 		t.Fatal("missing hound on route change")
 	}
 }
+
+func TestGraftHound(t *testing.T) {
+	dir := trialBandDir(t)
+	g := testGame(t)
+	f, err := g.newField(dir, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.openSchool()
+	f.awardXP(f.rules.Levels[17] - f.Progress.XP)
+	f.rest(&f.Progress)
+	i, e := f.liveFoe(graftHound)
+	if e == nil {
+		t.Fatal("missing graft hound")
+	}
+	p := f.currentPatrol(i)
+	start := e.point
+	mark := start.add(point{X: 4})
+	f.warp(mark)
+	f.advanceFoe(i, combatStep)
+	if p.FollowUp == nil || !liveBlast(e) || e.Cast != p.Opener.Name || f.frame(false).Enemies[i].OpenerTravel <= 0 {
+		t.Fatal("missing lunge", e.Cast)
+	}
+	path := filepath.Join(t.TempDir(), "leap.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	for _, reply := range []string{"evade", "guard", "interrupt", "late", "stand"} {
+		t.Run(reply, func(t *testing.T) {
+			f, err := g.newField(dir, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.graveyards = true
+			e := &f.Foes[i]
+			if cue := f.frame(false).Enemies[i]; cue.CastWarning != p.Opener.Warning || cue.Remaining <= p.Opener.Travel {
+				t.Fatal("lost bite warning", cue.CastWarning)
+			}
+			hp := f.Progress.HP[0]
+			switch reply {
+			case "guard":
+				f.resolveCast("guard", e)
+			case "interrupt":
+				f.resolveCast("interrupt", e)
+			}
+			for liveBlast(e) && e.Cast == p.Opener.Name {
+				if reply == "evade" && e.Duration-e.Remaining >= .5 {
+					f.direction = point{Z: -1}
+					f.walkLeader(combatStep)
+				}
+				f.advanceFoe(i, combatStep)
+			}
+			if reply != "interrupt" && e.dist(mark) >= start.dist(mark) {
+				t.Fatal("hound stayed put")
+			}
+			if reply != "late" && reply != "stand" {
+				if liveBlast(e) || reply != "guard" && hp != f.Progress.HP[0] {
+					t.Fatal("failed to prevent sweep", e.Cast, hp, f.Progress.HP[0])
+				}
+				return
+			}
+			if cue := f.frame(false).Enemies[i]; cue.Cast != p.FollowUp.Name || cue.CastWarning != p.FollowUp.Warning || cue.Remaining != p.FollowUp.Windup || hp <= f.Progress.HP[0] {
+				t.Fatal("missing second chance", cue.Cast, cue.CastWarning)
+			}
+			hp = f.Progress.HP[0]
+			for liveBlast(e) && e.Cast == p.FollowUp.Name {
+				if reply == "late" && e.Duration-e.Remaining >= .5 {
+					f.direction = point{Z: -1}
+					f.walkLeader(combatStep)
+				}
+				f.advanceFoe(i, combatStep)
+			}
+			if reply == "late" && (f.Afterlife != nil || hp != f.Progress.HP[0]) {
+				t.Fatal("could not escape after the bite", hp, f.Progress.HP[0], f.anchor())
+			}
+			if reply == "stand" && f.Afterlife == nil && hp <= f.Progress.HP[0] {
+				t.Fatal("missed sweep did no damage")
+			}
+		})
+	}
+}

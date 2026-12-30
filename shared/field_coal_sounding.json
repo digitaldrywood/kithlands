@@ -159,7 +159,8 @@
    "opener":{"name":"Coal shovel","cue":"bolt","warning":"Interrupt or close to 2 m to stop the second throw.","windup":2.6,"impact":14,"radius":3.6,"reach":11,"recovery":1.65,"crowdPower":4,"volleyBeyond":2,"nextAttack":1.75},
    "followUp":{"name":"Live coals","cue":"scatter","warning":"Coals on the farthest hero. Spread out or guard.","windup":2.25,"impact":15,"radius":3.7,"crowdPower":4}},
   {"id":"sow_mole","kind":"wolf","name":"Graft hound","level":18,"x":-68,"z":1182,"to_x":-72,"to_z":1183,"livery":"95683a","bonusHP":313,
-   "opener":{"name":"Briar bite","warning":"Sidestep or guard to avoid a wound.","reach":7,"windup":2.18,"impact":10,"radius":3,"woundOnHit":true,"recovery":1.6,"nextAttack":1.85}},
+   "opener":{"name":"Briar bite","warning":"Sidestep or guard. A bite wounds and tears the hedge loose.","reach":4.5,"windup":2.45,"travel":0.58,"landing":1.1,"impact":10,"radius":3.35,"woundOnHit":true,"recovery":1.6,"nextAttack":1.85},
+   "followUp":{"name":"Thorn sweep","warning":"Spread and leave the thorns or interrupt.","windup":2.25,"radius":4.2,"impact":12}},
   {"id":"ember_sow","kind":"wolf","name":"Ember Sow","level":18,"x":78,"z":1172,"to_x":79,"to_z":1172,"bonusHP":1730,"livery":"e36836",
    "opener":{"name":"Tusk charge","warning":"Draw her charge to the brass post. Everyone out of the ring!","windup":2.45,"radius":2.78,"reach":7,"travel":0.68,"impact":14,"woundOnHit":true,"recovery":2.24}}
  ],
@@ -186,7 +187,7 @@
   "east":["One knock. One ring.","Three quick knocks, three rings."],
   "west":"Two rings break against the rim.",
   "report":["Fold that leaf along the crease. Our graft hound knows the supper call. Use it at the windfall cart if you take the sow west.","Keep the leaf flat. My brother Pell has a crossing to make down there, and you’ve just made him a spare pair of hands."],
-  "lure":"The hound comes in for supper when the whistle sounds the stronger pipe’s count.",
+  "lure":"Whistle the louder pipe’s count to call her off. Otherwise, sidestep her leap or guard.",
   "listen":"Roll the cart west. Use the supper call here if you want the stile clear.",
   "direct":"Roll on and face the hound","calls":["Whistle twice","Whistle three times"],
   "miss":"She pricks up one ear. How many knocks did you hear on the louder side?",
@@ -243,8 +244,8 @@
    "returnNote":"Tell Beryl the door is clear.","benefit":"Either way opens the Choir. The Ember Sow is an optional group fight. Loot her amber by hand."},
    "steps":[
     {"site":"toll_pier_sow_vote","task":"Choose a route at the warden’s board east of Beryl.","line":"West leads to a hungry hound. East leads to the sow. Choose again here before finishing either route.","choices":["Guide the family west","Hunt the Ember Sow"]},
-    {"site":"toll_pier_sow_apple","task":"Pick up the fruit cart on Windfall Lane southwest of the arch.","line":"Pears spill over the rails at every bump.","choices":["Set the cart rolling"]},
-    {"site":"toll_pier_sow_hedge","task":"Open the meadow stile west of the cart. Beware of a graft hound.","line":"The latch lifts cleanly. Beyond the fence lies an empty lane away from the nest.","choices":["Leave the pears outside"]},
+    {"site":"toll_pier_sow_apple","task":"Pick up the fruit cart on Windfall Lane southwest of the arch.","line":"Thorns trail from the hound’s collar. Sidestep her leap or guard. If she catches you, get clear of the thorns.","choices":["Set the cart rolling"]},
+    {"site":"toll_pier_sow_hedge","task":"West to the stile. Dodge or guard the hound’s leap.","line":"The latch lifts cleanly. Beyond the fence lies an empty lane away from the nest.","choices":["Leave the pears outside"]},
     {"site":"toll_pier_sow_door","task":"Sound the gate under the arch south of Beryl.","line":"Three raised bars make a chord when you draw the iron across them.","choices":["Sound the chord"]}],
    "reverse":[
     {"site":"toll_pier_sow_lure","task":"Take a party to the salt trough southeast of Beryl. You may still change routes at the board.","line":"The post is east. Spread out before you ring the gong.","choices":["Ring the dinner gong"]},

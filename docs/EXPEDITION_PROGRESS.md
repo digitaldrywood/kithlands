@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · The west stile · #354
+
+The hound now lunges at the party. An unguarded hit tears the hedge loose and leaves time to escape. Tested walking out after a half-second reaction, guarding, interrupting and late escape. Inspected [both saved casts](proofs/expedition-stile-5GyU6kqR/hound.webp) in the browser. Kept the whistle route. Ten combined checks passed with the landing changes, including TestGraftHound and TestEarnedMintNotices. Data validation and balance simulation passed.
+
 ## December 30 · The return from Orren · #354
 
 An uninterrupted solo pilot detoured to help Orren and returned to the Basin by the Wood ferry. The pilot still expected Kelda’s Shelf directions there. Reproduced on its level 26 save and corrected the pilot to verify the boat operator’s actual offer before taking the connecting ferry to Kelda. TestEarnedBasinKitchen passed the solo and party saves through the level 27 tow. The fresh rerun is still in progress. This change affects only the internal test.
