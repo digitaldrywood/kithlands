@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Local release 4054890ca · #354, #355
+
+The Mac app and all five local previews now include White Howl, the Rook homecoming and Net Row. The [party crossroads](http://127.0.0.1:19731/) is in F8 slot 2. All fifteen web file comparisons passed. The Mac app passed signature verification, headless arrival, quest and reload checks, and TestPlayTrial20Mac. Chromium loaded Mira in 8.47 seconds cold and 6.58 on reload. The focused run passed 56 tests including nine failures from the earlier snapshot. TestEaveRoad skipped without its save and passed separately from the earned Rook save. The full suite on the earlier snapshot is still running.
+
 ## December 30 · Two roads from the Mint · #354, #355
 
 TestMatchedMintRoads from a solo level 15 save finished [both roads](proofs/expedition-crossing-ggCk2PGw/solo.csv) on the 4054890ca game code in 3,025.1 simulated seconds combined. No downs. Lightship used five meals and one drink, Orchard eight meals and three drinks. The basic trio avoided damage across four consecutive early Lightship pulls on 80779dfd8. On Orchard the summary missed four equipped companion rewards visible in the wear records. Check the next fight after each choice and reconcile the rewards before tuning. No first-time player minutes verified.
