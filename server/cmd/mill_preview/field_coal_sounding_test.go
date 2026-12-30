@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -39,6 +40,9 @@ func pilotLeaf(p *pilgrimage, dir string, boss bool, leaf int) {
 			}
 			s := c.f.sowStep(j, n)
 			coalGuide(p, q, s.Site, true)
+			if i == 2 && n == 0 && c.roles != nil && c.roles.matched != nil && os.Getenv("KITHLANDS_LOOM") == "hire" {
+				pilotLoomShelter(c, s.Site)
+			}
 			if i == 2 && n == 1 {
 				pilotPressure(p, dir, q, s.Site, boss)
 				continue

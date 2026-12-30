@@ -55,8 +55,8 @@ func pilotLoom(p *pilgrimage, after string) {
 		if c.f.Gold != gold || c.f.Progress.XP != xp {
 			c.fail("unexpected loom payout")
 		}
-		if pick == 0 && (c.f.Marks[d.Panels[0].Wear] == 0 || c.f.Marks[d.Panels[1].Wear] == 0) {
-			c.fail("weaver missed lamp or vent protection")
+		if c.f.Marks[d.Panels[0].Wear] == 0 || c.f.Marks[d.Panels[1].Wear] == 0 {
+			c.fail("missed lamp or vent protection")
 		}
 		if c.f.Marks[loomGift] != pick+1 {
 			c.fail("loom ending")
@@ -66,6 +66,39 @@ func pilotLoom(p *pilgrimage, after string) {
 		return
 	}
 	c.t.Logf("loom %s after %s strength=%d spent lamp=%d vent=%d gold=%d practice=%d", mode, after, c.f.clothStrength(), c.f.Marks[d.Panels[0].Wear], c.f.Marks[d.Panels[1].Wear], c.f.Gold, c.f.tradeXP(d.Trade))
+}
+
+func pilotLoomShelter(c *campaign, site string) {
+	c.input(fieldCommand{Go: true, point: c.f.place(site).point})
+	for range 200 {
+		if c.v.Combat {
+			break
+		}
+		c.tick("")
+	}
+	v := c.v.EmberCloth
+	if !c.v.Combat || v == nil || v.Spent {
+		c.fail("missing arch curtain")
+	}
+	c.input(fieldCommand{Go: true, point: v.point})
+	for range 100 {
+		if c.f.anchor().dist(v.point) < 1 {
+			saveFerra(c, "loom-under")
+			for range 60 {
+				if !c.v.Combat || c.v.EmberCloth == nil || c.v.EmberCloth.Remaining < v.Limit {
+					break
+				}
+				c.tick("")
+			}
+			return
+		}
+		if len(c.f.path) == 0 {
+			c.input(fieldCommand{Go: true, point: v.point})
+		} else {
+			c.tick("")
+		}
+	}
+	c.fail("cannot take shelter at the vent")
 }
 
 func TestEmberLoom(t *testing.T) {
