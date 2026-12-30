@@ -29,6 +29,10 @@ var _bell: MeshInstance3D
 var _baffles := {}
 var _stalls := {}
 var _nurseries := {}
+var _lanterns := {}
+var _watch_positions := {}
+var _rescue := []
+var _family_at := ""
 
 
 func _house(land, side: int, ridge := false) -> void:
@@ -126,6 +130,14 @@ func _house(land, side: int, ridge := false) -> void:
 
 
 func refresh(state: Dictionary) -> void:
+	var shelter: String = state.get("shelter", "")
+	for id in _lanterns:
+		if is_instance_valid(_lanterns[id]):
+			_lanterns[id].visible = id == shelter
+	_family_at = "toll_pier_wood_litter" if state.get("family", false) else shelter
+	if _family_at.is_empty():
+		for visitor in _rescue:
+			visitor.rig.hide()
 	if state.is_empty() or _cottages.is_empty():
 		return
 	var moved: bool = state.stage == 3 and state.route == 2
@@ -184,6 +196,10 @@ func place(land, site: Dictionary) -> void:
 	var c := Carving.new(site.id)
 	var at := position_for(site)
 	at.y = land.footing.height(at)
+	if key in ["pins", "rack", "heel", "sledge", "wedges", "splitlog", "oilpot", "litter", "millrest", "bellrest"]:
+		_night_watch(c, key, land, site.id, at)
+		Salt.add(land, c, at)
+		return
 	if key in ["classbed", "pearbed", "glint", "shade"]:
 		_nursery(land, c, at, key)
 		return
@@ -677,3 +693,113 @@ func _lodging(c: Carving, key: String, land, at: Vector3) -> void:
 				for i in 4:
 					c.slab(Vector3(x, 1.63 - .12 * i, .14), Vector3(.31 + .088 * sin(i + x), .023, .021), BARK)
 				c.beam(Vector3(x, 1.17, .14), Vector3(x, 1.17, .19), .068, "a43524" if key == "lease" else BRASS)
+
+
+func _night_watch(c: Carving, key: String, land, id: String, at: Vector3) -> void:
+	match key:
+		"pins", "rack":
+			for x in [-.73, .73]:
+				c.beam(Vector3(x, -.16, 0), Vector3(x, 1.62, 0), .086, BARK)
+			for i in 4:
+				c.slab(Vector3(0, .77 + .22 * i, 0), Vector3(1.52, .2, .08), OAK)
+			for i in 7:
+				var x := -.57 + .19 * i
+				c.beam(Vector3(x, 1.29, 0), Vector3(x, 1.31, .21), .036, BRASS)
+				if (i < 5) == (key == "pins"):
+					c.slab(Vector3(x, 1.16, .12), Vector3(.14, .36, .05), ROPE)
+					c.beam(Vector3(x, 1.08, .13), Vector3(x, 1.08, .15), .034, TAR)
+		"litter", "sledge", "heel":
+			for side in [-1., 1.]:
+				c.beam(Vector3(-1.44, .19, side * .44), Vector3(1.44, .19, side * .44), .077, BARK)
+			if key == "heel":
+				for i in 5:
+					c.slab(Vector3(-.85 + .42 * i, .035, .13 if i % 2 else -.13), Vector3(.31, .07, .16), TAR)
+			elif key == "litter":
+				_watch_positions[id] = at
+				c.slab(Vector3(0, .19, 0), Vector3(2.04, .058, .91), ROPE)
+				c.beam(Vector3(-.83, .335, -.44), Vector3(-.83, .335, .44), .145, "80503a")
+			else:
+				for j in 8:
+					c.slab(Vector3(.28 * j - 1., .27, 0), Vector3(.26, .14, 1.25), PINE)
+				c.beam(Vector3(-1.72, .68, -.21), Vector3(.61, .43, .25), .3, BARK)
+				c.beam(Vector3(-1.72, .68, -.21), Vector3(-1.73, .68, -.21), .24, PINE)
+		"wedges", "splitlog":
+			c.beam(Vector3(-1.45, .53, .09), Vector3(0, .28, 0), .25, BARK)
+			c.beam(Vector3(0, .28, 0), Vector3(1.55, .57, 0), .25, OAK)
+			for x in [-.15, .15]:
+				c.beam(Vector3(x, .25, .12), Vector3(x, .74, .15), .055, BRASS, .114)
+			if key == "wedges":
+				c.beam(Vector3(.16, .36, 0), Vector3(.84, 1.28, -.23), .084, TAR)
+		"oilpot":
+			c.beam(Vector3.ZERO, Vector3.UP * .51, .46, TAR, .32, 12)
+			c.beam(Vector3.UP * .5, Vector3.UP * .59, .41, BRASS)
+			c.beam(Vector3.UP * .58, Vector3.UP * .78, .39, TAR, .21)
+			c.rope(Vector3(-.37, .59, 0), Vector3(.37, .59, 0), -.58, .037, TAR)
+		"bellrest", "millrest":
+			_watch_positions[id] = at
+			for x in [-1.38, 1.38]:
+				c.beam(Vector3(x, -.2, -.57), Vector3(x, 2.48, -.57), .123, BARK)
+				c.slab(Vector3(x, .22, 0), Vector3(.2, .45, .6), BARK)
+			for j in 7:
+				c.slab(Vector3(.5 * j - 1.5, 2.48, -.34), Vector3(.51, .106, 1.84), "476f68" if j % 2 else "dee1c2", 0., .17)
+			c.slab(Vector3(0, .48, 0), Vector3(3.1, .12, .67), OAK)
+			c.beam(Vector3(1.38, 2.24, -.57), Vector3(1.38, 4.56, -.57), .1, OAK)
+			c.beam(Vector3(1.63, 4.42, -.57), Vector3(.03, 4.42, -.57), .082, PINE)
+			c.beam(Vector3(1.38, 3.81, -.57), Vector3(.79, 4.42, -.57), .063, PINE)
+			var lantern := Carving.new(id + "_light")
+			lantern.beam(Vector3(.35, 4.42, -.57), Vector3(.35, 4.08, -.57), .045, TAR)
+			lantern.beam(Vector3(.35, 4.14, -.57), Vector3(.35, 3.91, -.57), .12, BRASS, .41, 8)
+			lantern.beam(Vector3(.35, 3.19, -.57), Vector3(.35, 3.32, -.57), .24, BRASS, .36, 8)
+			for j in 6:
+				var offset := Vector3(cos(j * PI / 3.), 0, sin(j * PI / 3.)) * .29
+				lantern.beam(Vector3(.35, 3.29, -.57) + offset, Vector3(.35, 3.95, -.57) + offset, .026, TAR)
+			var holder := Salt.add(land, lantern, at)
+			_lanterns[id] = holder
+			var glow := MeshInstance3D.new()
+			var wick := CylinderMesh.new()
+			wick.top_radius = .279
+			wick.bottom_radius = .279
+			wick.height = .64
+			wick.radial_segments = 12
+			glow.mesh = wick
+			var glass := StandardMaterial3D.new()
+			glass.emission_enabled = true
+			glass.emission = Color("ffb33a")
+			glass.emission_energy_multiplier = 2.2
+			glass.albedo_color = Color("ffda8e")
+			glow.material_override = glass
+			glow.position = Vector3(.35, 3.61, -.57)
+			holder.add_child(glow)
+			var light := OmniLight3D.new()
+			light.light_color = Color("ffaf45")
+			light.light_energy = 2.4
+			light.omni_range = 5.8
+			light.position = glow.position + Vector3.FORWARD * -.22
+			holder.add_child(light)
+			holder.hide()
+
+
+func follow_watch(land, point: Vector3) -> void:
+	if not _watch_positions.has(_family_at):
+		return
+	var at: Vector3 = _watch_positions[_family_at]
+	if at.distance_squared_to(point) > 38. * 38.:
+		for visitor in _rescue:
+			visitor.rig.hide()
+		return
+	if _rescue.is_empty():
+		_rescue.append(land.residents.resident("alden", at, 1, "Weaver", false))
+		_rescue.append(land.residents.resident("alden", at + Vector3.RIGHT, 2, "Courier", false))
+		_rescue[1].rig.scale *= .79
+		for visitor in _rescue:
+			visitor.prop.hide()
+	var clock := 0. if land.still_apparatus else Time.get_ticks_msec() * .001
+	for i in 2:
+		var rig: Node3D = _rescue[i].rig
+		var side := 1. if i else -1.
+		var pos := at + Vector3(side * 1.37, 0., .86)
+		pos.y = land.footing.resident_height(pos)
+		rig.position = pos
+		rig.rotation.y = -side * .94
+		rig.show()
+		preload("res://pose.gd").pose(rig, clock + float(i), false, 0., false)

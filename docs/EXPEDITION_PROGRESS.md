@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Z05.33–35 · The night shift · #355
+
+TestEarnedWoodWatch continued from the two Lightship returns. The solo logger rescued Nell and Len in 264.9 simulated seconds for 700 XP and opened Bell road. The trio fought Axle biter in the 245.7 second Press road run and earned 716 XP. Both equipped their necklace, rested and reloaded. [The family and the lit shelter](proofs/expedition-lampkeepers-CTkbmm23/lampkeepers.webp) were checked in the browser. The level 20 trial stays separate. The exporter counts 468 briefs. These two test runs add no human playtime.
+
 ## December 29 · Two earned crossings beyond the Lightship · #354
 
 On cfe9def4f with the private frontier rules, TestFrontierCrossing took the same earned Lightship heroes across Walking Wood and Lantern Shelf without resetting the party, assigning rewards or changing their position. The solo founder crossed from 13,638 to 19,387 XP in 1,139.2 simulated seconds, 829.4 moving and 43.9 fighting. The trio went from 13,561 to 19,322 XP in 1,090.7 seconds, 861.6 moving and 25.6 fighting. Both reached 22 and reloaded, neither fell. These were 16 trial jobs at level 20 and a projected equipment and talent schedule. Both parties fell short of 21 after the first six assignments. TestShelfCampaign repeated the 13 Shelf jobs separately at cap 20. Level 21 remains closed. Fix the long stretches of empty walking, the first progression gap and the fixed enemy tiers before judging the route. Human playtime remains unmeasured.

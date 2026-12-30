@@ -26,6 +26,7 @@ var woodOrders = [...]struct {
 	{"shadow", 3, 0}, {"pip", 2, 1}, {"baffle", 3, 1}, {"peal", 2, 0},
 	{"plumb", 3, 0}, {"scions", 3, 0}, {"head", 3, 0}, {"graft", 3, 0}, {"drawroot", 2, 0},
 	{"register", 2, 1}, {"thimble", 2, 0}, {"lodging", 2, 1}, {"whale", 3, 1}, {"dew", 4, 4}, {"pull", 6, 2},
+	{"tokens", 3, 0}, {"skids", 3, 1}, {"lamp", 3, 1},
 }
 
 type southernYard struct {

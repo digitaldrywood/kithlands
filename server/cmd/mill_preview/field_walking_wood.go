@@ -20,6 +20,7 @@ const (
 )
 
 type walkingWood struct {
+	Watch      woodWatch
 	Pull       woodPullRule
 	Dew        woodDew
 	Whale      whaleTale
@@ -46,6 +47,8 @@ type walkingWood struct {
 }
 
 type woodView struct {
+	Shelter string `json:"shelter,omitempty"`
+	Family  bool   `json:"family,omitempty"`
 	woodYardView
 	woodRidgeView
 	woodGarthView
@@ -88,7 +91,7 @@ func (f *fieldSession) initWood(dir string) error {
 		if q.ID != "wood_"+row.key || q.Level != 20 || q.Name == "" || q.XP < 1 || q.Gold < 1 || q.Description == "" || q.ReturnNote == "" || q.Benefit == "" || q.ReadyLine == "" || len(j.Steps) != row.steps || len(j.Reverse) != row.other {
 			return fmt.Errorf("invalid wood job %s", row.key)
 		}
-		if q.ID == "wood_stile" || q.ID == "wood_skep" || q.ID == "wood_shadow" || q.ID == "wood_register" || q.ID == woodWhale {
+		if q.ID == "wood_stile" || q.ID == "wood_skep" || q.ID == "wood_shadow" || q.ID == "wood_register" || q.ID == woodWhale || i == woodTokens {
 			prev = "wood_sills"
 		}
 		if q.ID == "wood_plumb" {
@@ -182,6 +185,9 @@ func (f *fieldSession) checkWood() error {
 	if err := f.checkPull(); err != nil {
 		return err
 	}
+	if err := f.checkWoodWatch(); err != nil {
+		return err
+	}
 	return f.checkRoost()
 }
 
@@ -203,6 +209,8 @@ func (f *fieldSession) woodState() *woodView {
 	d := &f.secondToll.wood
 	v := &woodView{woodYardView: f.yardState(), woodRidgeView: f.ridgeState(), woodGarthView: f.garthState(), woodRoostView: f.westBellState(), Side: f.woodIndex()*2 - 1, Route: f.Marks[woodRoute], Seconds: f.woodSeconds(), Open: f.woodOpen()}
 	v.Lodging = f.woodLodging()
+	v.Shelter = f.woodWatchStand()
+	v.Family = v.Shelter == "" && (f.done("wood_skids") || f.progress(d.Jobs[woodSkids].Quest) >= 3)
 	f.bellPullView(v)
 	if f.done(woodDewQuest) {
 		v.Nursery = f.graftSide() + 1
@@ -248,6 +256,9 @@ func (f *fieldSession) woodStep(i, n int) riverStep {
 	side, route := f.woodIndex(), f.Marks[woodRoute]
 	j := d.Jobs[i]
 	s := j.Steps[n]
+	if i >= woodTokens && i <= woodLamp {
+		return f.woodWatchStep(i, n)
+	}
 	if j.Quest.ID == woodPullQuest {
 		return f.pullStep(n)
 	}
@@ -316,6 +327,10 @@ func (f *fieldSession) woodBook(book []questDef) []questDef {
 		q := j.Quest
 		if !f.done(q.After) || f.activeLevel() < q.Level && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
 			continue
+		}
+		if i == woodLamp && f.progress(q) >= q.Goal {
+			q.Coda = d.Watch.Ends[f.shoalIndex(woodWatchPost)]
+			q.ReadyLine += " " + q.Coda
 		}
 		if q.ID == woodPullQuest {
 			f.pullDetails(&q)
@@ -490,6 +505,14 @@ func (f *fieldSession) woodDirection(q *journalEntry, pos point) bool {
 func (f *fieldSession) woodCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.wood
 	c.Quest, c.Question = d.Wood.Name, site.Name
+	if site.ID == f.woodWatchStand() {
+		c.Clue = d.Watch.Greeting
+		if !f.inBattle() {
+			add("watch", d.Watch.Rest)
+		}
+		add("leave", d.Leave)
+		return c
+	}
 	if f.woodDewCard(site.ID, c, add) || f.menderCard(site.ID, c, add) {
 		return c
 	}
@@ -497,6 +520,11 @@ func (f *fieldSession) woodCard(site fieldSite, c *councilCard, add func(string,
 		c.Quest, c.Question, c.Clue = d.Jobs[i].Quest.Name, s.Task, s.Line
 		if d.Jobs[i].Quest.ID == woodPullQuest && n == 5 && f.Marks[pullMark] != pullReady {
 			c.Clue = d.Pull.Hold
+			add("leave", d.Leave)
+			return c
+		}
+		if f.watchGuarded(i, n) {
+			c.Clue = d.Watch.Wait
 			add("leave", d.Leave)
 			return c
 		}
@@ -528,6 +556,13 @@ func (f *fieldSession) woodCard(site fieldSite, c *councilCard, add func(string,
 
 func (f *fieldSession) woodReply(site, verb string) {
 	f.detourHost = ""
+	if verb == "watch" {
+		if site != "" && site == f.woodWatchStand() && !f.inBattle() && f.near(f.place(site)) {
+			f.restAtBench()
+			f.dirty = true
+		}
+		return
+	}
 	if strings.HasPrefix(verb, "dew:") {
 		f.dewHarvest(site, verb)
 		return
@@ -560,6 +595,10 @@ func (f *fieldSession) woodReply(site, verb string) {
 			}
 		} else if q.ID == woodDewQuest {
 			if !f.dewWork(n, k, s) {
+				return
+			}
+		} else if i >= woodTokens && i <= woodLamp {
+			if !f.woodWatchWork(i, n, k, s) {
 				return
 			}
 		} else if i >= woodRegister {

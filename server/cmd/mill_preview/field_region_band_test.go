@@ -19,7 +19,7 @@ type frontierBand struct {
 func frontierBands(t *testing.T) []frontierBand {
 	t.Helper()
 	bands := []frontierBand{
-		{name: "wood", file: "field_walking_wood.json", levels: []int{20, 20, 20, 21, 21, 22, 22, 23, 20, 21, 22, 23, 24, 20, 21, 24, 25, 24, 25, 26, 28, 24, 25, 26, 27, 29, 21, 22, 23, 23, 28, 26}},
+		{name: "wood", file: "field_walking_wood.json", levels: []int{20, 20, 20, 21, 21, 22, 22, 23, 20, 21, 22, 23, 24, 20, 21, 24, 25, 24, 25, 26, 28, 24, 25, 26, 27, 29, 21, 22, 23, 23, 28, 26, 20, 21, 22}},
 		{name: "shelf", file: "field_shelf.json", levels: []int{20, 20, 20, 21, 22, 23, 24, 25, 20, 21, 22, 23, 25, 21, 22, 24, 26, 26, 27, 28, 30, 26, 27, 28, 29, 30, 22, 22, 23, 23, 25, 23, 24}},
 		{name: "basin", file: "field_basin.json", levels: []int{24, 24, 24, 25, 25, 26, 25, 25, 26, 27, 28, 29, 29, 26}},
 	}
@@ -43,7 +43,10 @@ func frontierBands(t *testing.T) []frontierBand {
 				t.Fatal("review trial baseline", q.ID)
 			}
 			branch := b.name != "basin" && (k == 8 || k == 13 || k == 17 || k == 21 || k == 26 || k == 29)
-			if q.ID == woodPullQuest {
+			if q.ID == "wood_tokens" {
+				branch = true
+				prev = "wood_sills"
+			} else if q.ID == woodPullQuest {
 				branch = true
 				prev = "wood_pip"
 			} else if q.ID == shelfKnock {
@@ -288,9 +291,10 @@ func TestFrontierPassageWithoutRepeats(t *testing.T) {
 						}
 						fought[id] = true
 						before := f.Progress.XP
+						gray := e.Level <= grayThrough(f.activeLevel())
 						f.hit(e, 0, 1<<18, "attack")
-						if e.HP != 0 || f.Progress.XP <= before {
-							t.Fatal("missing first kill credit", id)
+						if e.HP != 0 || gray && f.Progress.XP != before || !gray && f.Progress.XP <= before {
+							t.Fatal("unexpected first kill credit", id, gray, f.Progress.XP-before)
 						}
 						return f.Progress.XP - before
 					}

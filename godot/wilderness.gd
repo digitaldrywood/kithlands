@@ -784,6 +784,8 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 		_stations.PIERS["load"].pull_dray(self, _progress.get("dray", {}), point)
 	if _progress.has("night_crew") or (is_instance_valid(relief_car) and relief_car.visible):
 		_stations.PIERS.coal.escort(self, _progress.get("night_crew", {}), get_process_delta_time())
+	if _progress.has("wood"):
+		_wood.follow_watch(self, point)
 	if picker or _progress.has("coal_picker"):
 		_stations.PIERS.coal.signal_picker(self, point, int(_progress.get("coal_picker", 0)))
 	if test_wagon and (test_wagon.visible or _progress.has("choir_cart")):
