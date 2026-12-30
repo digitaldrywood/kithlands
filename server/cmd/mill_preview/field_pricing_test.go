@@ -27,10 +27,14 @@ func TestCharterMargins(t *testing.T) {
 	cost := func(needs map[string]int) int {
 		total := 0
 		for k, n := range needs {
-			if price[k] == 0 {
-				t.Fatalf("no sale value %s", k)
+			unit := price[k]
+			if unit == 0 {
+				unit = f.economy.Vendor[k]
 			}
-			total += price[k] * n
+			if unit <= 0 {
+				t.Fatalf("no sale or vendor price for %s", k)
+			}
+			total += unit * n
 		}
 		return total
 	}

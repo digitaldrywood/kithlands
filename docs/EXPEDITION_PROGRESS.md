@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Provision cost in charter margins · #355
+
+Spring water has no resale value. TestCharterMargins now uses the vendor cost for inputs without a sale price and still requires every charter to clear the 5% margin. All seven failures observed so far in the older full suite passed together on the updated snapshot, along with TestCounterPremium, TestTernWatch and TestWickChoice. The full suite continues on the earlier revision.
+
 ## December 30 · One Wick Left · #354
 
 [The landing choice](proofs/expedition-reed-watch-Le29IsII/wolves.webp) lets a party spend a trail ration to lure the wolves away, take a longer path, or fight. The same solo return took 164.8 simulated seconds with a potion and a 49% low on the direct path, versus 137.5 seconds and an 89% low with bait. Headless Chromium showed both choices. TestWickChoice, TestTernWatch, make validate-data and make balance-sim passed. Available only in the upper test band.
