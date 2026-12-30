@@ -19,6 +19,7 @@ const (
 )
 
 type hindCensus struct {
+	Driver                                lostDriver
 	Jobs                                  []riverJob
 	Goods                                 []pierGood
 	Hunter, Late, Passage, Pantry, Guided string
@@ -48,6 +49,9 @@ func (f *fieldSession) initHind(dir string) error {
 		q.To, q.Objective = j.Steps[0].Site, j.Steps[0].Task
 		prev = id
 	}
+	if err := d.Driver.init(); err != nil {
+		return err
+	}
 	return f.mergeRealms(realmLayer{"hind", b})
 }
 
@@ -68,7 +72,7 @@ func (f *fieldSession) checkHind() error {
 			return fmt.Errorf("invalid pantry price %q", g.ID)
 		}
 	}
-	return nil
+	return f.checkDriver()
 }
 
 func (f *fieldSession) hindStep(j riverJob, n int) riverStep {
@@ -101,7 +105,7 @@ func (f *fieldSession) hindBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return book
+	return f.driverBook(book)
 }
 
 func (f *fieldSession) hindActivity(id string) (questDef, int, riverStep) {
@@ -135,6 +139,9 @@ func (f *fieldSession) hindDestination(id string) string {
 
 func (f *fieldSession) hindCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.hind
+	if f.driverCard(site, c, add) {
+		return c
+	}
 	if dest := f.hindDestination(site.ID); dest != "" {
 		c.Question = d.Passage + f.place(dest).Name
 		add("guide", c.Question)
@@ -165,6 +172,10 @@ func (f *fieldSession) hindCard(site fieldSite, c *councilCard, add func(string,
 }
 
 func (f *fieldSession) hindReply(site, verb string) {
+	if strings.HasPrefix(verb, "driver:") {
+		f.driverReply(site, verb)
+		return
+	}
 	f.detourHost = ""
 	d := &f.secondToll.hind
 	if dest := f.hindDestination(site); dest != "" && verb == "guide" {

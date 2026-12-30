@@ -1,6 +1,58 @@
 {
   "hind":"wild","areas":[],"blocks":[],"patrols":[],
+  "driver":{
+    "slot":"shoulders","fee":4,
+    "letter":"Parcel for %s. %s",
+    "opener":"%s • %s",
+    "reset":"The clasps spring open. Start again.",
+    "leave":"Leave the case",
+    "blocked":"Deal with the guard first.",
+    "send":"Mara • I can take these tools back to %s. My return cart will trade %s for %s, either way, plus freight. Or keep me here and I’ll make you shoulder guards.",
+    "home":"Mara made it. %s sent a note. The tools are already back at work. Trade at Mara’s cart on the south road for %s or %s.",
+    "stay":"Mara • I’ve taken the wheelwright’s shed by the inn. Hold your arms out. I want the seam to sit just above your pack straps.",
+    "service":"%s sent another wagon. Swap one spare workshop ingredient for the other. Freight includes any difference in value. Promised goods stay packed.",
+    "swap":"%s → %s","short":"Bring one spare.",
+    "paid":"Mara’s delivery • +1 %s for 1 %s and %dg",
+    "letters":{
+      "alden":"The axle pin wore through its sleeve. The bread boats are unloading by hand again.",
+      "rook":"Send the long tongs. Little hands are carrying the nursery coals with two kitchen spoons.",
+      "mira":"The new gardener put her ear to the well and heard the chain slip. We need the winding key.",
+      "brin":"Jory’s supper came down upside down. Put the lift spanner in the next cart.",
+      "kest":"Alder has a line of children outside his door. They want their kites back before the wind turns.",
+      "fenn":"Our last pair of glass shears snapped at the hinge. The apothecary is counting bottles.",
+      "vara":"The names we put on the ice are running together. Send the deep cutter before the thaw.",
+      "oren":"The little ones won’t sleep on shore. We need the awl to finish the last two cradles.",
+      "sol":"The choir is sharing a single lamp. We need the wick trimmer before the midnight tide."
+    },
+    "jobs":[
+      {"quest":{"id":"hind_seal","name":"A letter in the wool","level":4,"icon":"quest","xp":55,"gold":8,
+        "description":"Leora • I know that stamp. %s paid Mara to carry a case of tools home. We found her pony here at dawn. The hive raiders split the load between the east and west trails.",
+        "returnNote":"Bring the open case to Leora at Hind’s Rest.",
+        "readyLine":"Leora • See the mud on the hinges? Mara never crossed the ford. She took the south road and left the tools where we’d find them.",
+        "benefit":"Recover the tools. The letter inside the wool tells you how to work the clasps."},
+        "steps":[
+          {"site":"toll_pier_hind_bales","enemy":"rowan_pack0","danger":"Clear the eastern Hive Raider. Close in during Hive shot to stop a second throw.","task":"Read the letter in the split bales on the east trail.","line":"A corner of paper sticks out of a rip in the wool.","choices":["Take the letter"]},
+          {"site":"toll_pier_hind_satchel","enemy":"rowan_pack2","danger":"Clear the western Hive Raider. Watch for the wax bat.","task":"Open the brass clasps on the west trail. Read the letter first.","line":"The letter is folded under the strap."}
+        ]},
+      {"quest":{"id":"hind_wain","name":"A wheel short of home","level":5,"icon":"armor","xp":50,"gold":10,"quality":2,
+        "keepsake":{"name":"Mara’s pack guards","icon":"armor","affixes":["Fox","Oak"]},
+        "description":"Leora • The pony came in with a broken trace and half a wheel spoke caught in its tail. Look for Mara at the wet ford. If the cart’s rolled, you’ll need a jack.",
+        "returnNote":"Take Mara’s answer to Leora at Hind’s Rest.",
+        "readyLine":"Mara gets up and tests her ankle.",
+        "benefit":"Send Mara home to open a workshop exchange on the south road, or hire her here for fitted level 5 shoulder guards."},
+        "steps":[
+          {"site":"toll_pier_hind_ford","task":"Read the wheel ruts at the wet ford north of town.","line":"Two ruts go into the stream. Two come out on this bank, on top of the first pair. Across the stream, the sand is smooth.","choices":["She crossed","She turned back"],"correct":1,"retry":"The far bank would show wheel marks. Look at the sand."},
+          {"site":"toll_pier_hind_jack","enemy":"rowan_pack1","danger":"Defeat the Burr Wolf at Waxpress Hill. Sidestep its lunge.","task":"Recover the screw jack on Waxpress Hill, southeast of the salt lick.","line":"A streak of bright metal runs down the screw. A wooden shoe hangs from its handle. The road south of the inn is soft with rain.","choices":["Take jack and shoe","Take the screw alone"],"retry":"The screw will sink into the mud. Take its wooden base."},
+          {"site":"toll_pier_hind_wain","enemy":"rowan_pack4","danger":"Clear the Hive Raider on the road south of the inn. Spread out for Hive toss.","task":"Lift the broken cart on the Sootscar road south of town.","line":"Mara • Thank the stars. My ankle’s under the axle. Don’t lift it straight away. The good wheel will roll right over me.","choices":["Turn the screw","Chock the good wheel"],"correct":1,"retry":"The wheel starts to roll. Wedge it in place before you lift."},
+          {"site":"toll_pier_hind_wain","task":"Set Mara’s course before you take the jack down.","line":"Mara flexes her ankle.","choices":["Home · trade route","Stay · shoulder guards"]}
+        ]}
+    ]
+  },
   "sites":[
+    {"id":"toll_pier_hind_bales","kind":"toll","prop":"Planks","name":"Split bales","wild":true,"x":16,"z":237},
+    {"id":"toll_pier_hind_satchel","kind":"toll","prop":"Planks","name":"Brass tool case","wild":true,"x":-44,"z":237},
+    {"id":"toll_pier_hind_jack","kind":"toll","prop":"Planks","name":"Waxpress jack","wild":true,"x":66,"z":262},
+    {"id":"toll_pier_hind_wain","kind":"toll","prop":"Planks","name":"Mara’s cart","wild":true,"x":-24,"z":264},
     {"id":"hind_counter","kind":"npc","prop":"npc","wild":true,"race":"mira","name":"Leora, herd keeper","x":-32.5,"z":250.5},
     {"id":"toll_pier_hind_rail","kind":"toll","prop":"Planks","name":"Split rail","wild":true,"x":-4,"z":239},
     {"id":"toll_pier_hind_salt","kind":"toll","prop":"Planks","name":"Salt lick","wild":true,"x":41,"z":242},

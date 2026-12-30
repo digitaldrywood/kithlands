@@ -141,26 +141,9 @@ func (f *fieldSession) restoreHouse(site fieldSite) {
 		}
 	}
 	f.Progress.Message = h.Name
-	complete := false
-	switch h.Mode {
-	case "sequence":
-		step := values[0] + values[1] + values[2]
-		if step < 0 || step >= 3 || h.Pattern[step] != index {
-			values = [3]int{}
-			f.Progress.Message = "The mechanism resets. " + h.Hint
-		} else {
-			values[index] = 1
-			complete = step == 2
-		}
-	case "links":
-		values[index] ^= 1
-		if index < 2 {
-			values[index+1] ^= 1
-		}
-		complete = values == [3]int{1, 1, 1}
-	case "dials":
-		values[index] = (values[index] + 1) % 3
-		complete = values == h.Pattern
+	values, complete, reset := h.turnControl(values, index)
+	if reset {
+		f.Progress.Message = "The mechanism resets. " + h.Hint
 	}
 	for i, n := range values {
 		if n != v.Values[i] {
@@ -178,4 +161,30 @@ func (f *fieldSession) restoreHouse(site fieldSite) {
 		f.Progress.Message = fmt.Sprintf("Learned %s • Crafting → Here • +2 %s • +8 gold", d.Technique.Name, f.material(h.Reward).Name)
 		f.events = append(f.events, fieldEvent{Kind: "gather", Target: site.ID, Actor: strconv.Itoa(f.Leader)})
 	}
+}
+
+func (h heritageHouse) turnControl(values [3]int, index int) ([3]int, bool, bool) {
+	complete := false
+	switch h.Mode {
+	case "sequence":
+		step := values[0] + values[1] + values[2]
+		if step < 0 || step >= 3 || h.Pattern[step] != index {
+			values = [3]int{}
+			return values, false, true
+		} else {
+			values[index] = 1
+			complete = step == 2
+		}
+	case "links":
+		values[index] ^= 1
+		if index < 2 {
+			values[index+1] ^= 1
+		}
+		complete = values == [3]int{1, 1, 1}
+	case "dials":
+		values[index] = (values[index] + 1) % 3
+		complete = values == h.Pattern
+	}
+
+	return values, complete, false
 }

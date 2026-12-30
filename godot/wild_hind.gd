@@ -14,7 +14,7 @@ static func place(land, site: Dictionary) -> void:
 	shape.position = at
 	shape.material_override = land.materials.Craft
 	shape.visibility_range_end = 38.
-	if site.id.begins_with("toll_pier_chain_"):
+	if site.id.begins_with("toll_pier_chain_") or site.id in ["toll_pier_hind_bales", "toll_pier_hind_satchel", "toll_pier_hind_jack", "toll_pier_hind_wain"]:
 		land.station_meshes[site.id] = shape
 	land._scenery(shape)
 
@@ -26,6 +26,8 @@ static func carve(id: String) -> ArrayMesh:
 	if id.begins_with("toll_pier_thrush_"):
 		return _perch(c, id.ends_with("south"))
 	var key := id.trim_prefix("toll_pier_hind_")
+	if key in ["bales", "satchel", "jack", "wain"]:
+		return _freight(c, key)
 	for x in [-.78, .78]:
 		var h := 1.86 if key in ["bend", "hut"] else 1.22
 		c.beam(Vector3(x, 0, -.54), Vector3(x, h, -.54), .104, "653f29", .084)
@@ -69,6 +71,71 @@ static func carve(id: String) -> ArrayMesh:
 			c.beam(Vector3(.24, .73, -.54), Vector3(.81, 1., -.54), .25, "b88441", .4)
 			c.beam(Vector3(.8, 1., -.54), Vector3(.89, 1.04, -.54), .41, "edc066")
 			c.beam(Vector3(.89, 1.04, -.54), Vector3(.91, 1.05, -.54), .34, "412d23")
+	return c.finish()
+
+
+static func _freight(c, key: String) -> ArrayMesh:
+	const WOOD := "794629"
+	const EDGE := "b67841"
+	const ROPE := "dfb979"
+	const IRON := "393b41"
+	const BRASS := "ffc165"
+	match key:
+		"bales":
+			for i in 3:
+				var at := Vector3((i - 1) * .82, .39, -1.16 if i == 1 else -.73)
+				c.slab(at, Vector3(.75, .76, .72), "93704b" if i == 1 else "c69d62")
+				for x in [-.24, .24]:
+					c.slab(at + Vector3.RIGHT * x, Vector3(.052, .8, .76), "553527")
+				c.slab(at, Vector3(.78, .06, .79), ROPE)
+			for i in 2:
+				c.slab(Vector3(.13 - .24 * i, .82, -.99 - .19 * i), Vector3(.28, .025, .36), "f9deb0", .24 - .67 * i)
+			c.beam(Vector3(.14, .83, -.97), Vector3(.14, .86, -.97), .064, "bf3021")
+			c.rope(Vector3(.61, .75, -.31), Vector3(1.58, .025, -.06), .22, .024, ROPE)
+		"satchel":
+			c.slab(Vector3(0., .35, -.77), Vector3(1.54, .71, .92), WOOD)
+			for x in [-.64, .64]:
+				c.slab(Vector3(x, .35, -.77), Vector3(.09, .77, .96), IRON)
+			c.slab(Vector3(0., .99, -.71), Vector3(1.13, .51, .51), "551f16")
+			c.slab(Vector3(0., 1.18, -.7), Vector3(1.19, .24, .57), "994124")
+			c.rope(Vector3(-.51, 1.24, -.66), Vector3(.51, 1.24, -.66), -.27, .047, WOOD)
+			for i in 3:
+				var p := Vector3(.34 * (i - 1), 1.11, -.396)
+				c.beam(p, p + Vector3.BACK * .08, .138, BRASS, .13, 10)
+				c.slab(p + Vector3.BACK * .091, Vector3(.041, .19, .025), IRON, 0., (i - 1) * .88)
+		"jack":
+			for side in [-1., 1.]:
+				c.slab(Vector3(side * .46, .1, -.79), Vector3(.32, .28, 1.33), WOOD)
+				c.beam(Vector3(side * .46, .16, -.79), Vector3(side * .2, 1.4, -.79), .099, EDGE)
+			for h in [.34, 1.38]:
+				c.slab(Vector3(0., h, -.79), Vector3(1.12, .17, .35), WOOD)
+			c.beam(Vector3(0., .28, -.79), Vector3(0., 1.92, -.79), .1, IRON)
+			for i in 12:
+				c.slab(Vector3(0., .52 + .109 * i, -.79), Vector3(.29, .041, .29), "8c8780", 0., -.17)
+			c.beam(Vector3(-.78, 1.74, -.79), Vector3(.78, 1.74, -.79), .049, BRASS)
+			c.slab(Vector3(0., 1.94, -.79), Vector3(.72, .13, .44), IRON)
+		"wain":
+			var axle := Vector3(0., .57, -1.29)
+			c.beam(axle + Vector3.FORWARD, axle + Vector3.BACK, .09, IRON)
+			for i in 8:
+				c.slab(Vector3((i - 3.5) * .27, .72, -1.29), Vector3(.25, .15, 1.5), EDGE if i % 2 else WOOD)
+			for side in [-1., 1.]:
+				var center: Vector3 = axle + Vector3.BACK * (.89 * side)
+				for i in (8 if side > 0 else 14):
+					var a := TAU * i / 14. - .26
+					var b := a + TAU / 14.
+					var rim: Vector3 = center + Vector3(cos(a), sin(a), 0.) * .54
+					c.beam(rim, center + Vector3(cos(b), sin(b), 0.) * .54, .06, IRON)
+					if i % 2 == 0:
+						c.beam(center, rim, .044, EDGE)
+				c.beam(center - Vector3.BACK * .16, center + Vector3.BACK * .16, .124, BRASS)
+				for i in 3:
+					c.slab(Vector3(0., .9 + i * .19, -1.29 + side * .71), Vector3(2.21, .167, .086), WOOD if i < 2 else "35645b")
+				for end in [-1., 1.]:
+					c.slab(Vector3(end * .97, 1.1, -1.29 + side * .72), Vector3(.11, 1., .12), EDGE)
+				c.beam(Vector3(.96, .72, -1.29 + side * .54), Vector3(2.58, .07, -1.29 + side * .42), .076, WOOD)
+			for i in 3:
+				c.slab(Vector3(.66 - .48 * i, .061, -.21 + .17 * i), Vector3(.53, .1, .092), EDGE, .27 + i)
 	return c.finish()
 
 

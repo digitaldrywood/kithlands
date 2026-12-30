@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Mara’s missing tools · #346
+
+Leora’s new jobs give all nine origins [a clue from home](proofs/expedition-mara-QF4OUjMw/mara.webp). TestEarnedDriver and TestDriverCensusControl verified the optional route, the existing census, the supply exchange, the shoulder guards and reload. Checked the split bales, three clasps, jack and broken wagon in Chrome. The regional catalog now has 250 briefs and the whole catalog 448.
+
 ## December 29 · Fresh journeys after the Ridge change · #354
 
 [Four uninterrupted trial journeys](proofs/expedition-ridge-AGy9c489/journeys.csv) from creation through the level 20 return and reload passed on 7e5ac287f. TestFreshTwenty took 75.2–83.5 simulated minutes per route and 5.36 hours in aggregate, with zero downs. Solo Lightship reached 10% health. The first batch lost its temporary data during cleanup and is excluded. These direct routes skip the optional escort and elite challenge. Neither first-time player duration nor the 34-hour budget through level 20 has been demonstrated.

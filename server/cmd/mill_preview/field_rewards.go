@@ -94,6 +94,7 @@ func (f *fieldSession) checkQuestRewards() error {
 	expected[f.secondToll.sound.Jobs[3].Quest.ID] = true
 	expected[f.secondToll.sound.Press.Quest.ID] = true
 	expected[portQuest] = true
+	expected[driverEnd] = true
 	expected[f.secondToll.mint.Jobs[3].Quest.ID] = true
 	if len(f.rules.Levels) >= 16 {
 		expected[f.secondToll.coal.Yard.Tread.Quest.ID] = true
@@ -483,6 +484,9 @@ func (f *fieldSession) heirloomAlternative(id string, h fieldHero) bool {
 }
 
 func (f *fieldSession) rewardSlot(id string, h fieldHero) string {
+	if id == driverEnd && f.Marks[driverFate] == driverHome {
+		return ""
+	}
 	base := f.economy.Drops.QuestSlots[id]
 	alt := f.economy.Drops.StarterRewardAlternatives[id]
 	if alt == "" {

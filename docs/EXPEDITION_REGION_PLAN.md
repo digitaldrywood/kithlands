@@ -137,6 +137,8 @@ Nim, the flood pilot at Sailcloth Quay, offers and closes the first three jobs. 
 | Z02.31 winter_relief | Level 9 after H09.09 | Use Tav’s purchase to cover both workers’ breaks and serve three boats at Saffron Quay. | 88 XP, 0 gold, soup or reinforcement supplies and a permanent local service |
 | Z02.32 winter_rush_roof | Level 9 after .20 | Read the rigging and lash a roof at the hospice. Weavers can splice the tie on site. | 0 XP, 0 gold, one local First Aid or Cooking station |
 | Z02.33 winter_glint | Level 8 after .16 | Use iron ink to light a cloak and follow Nell’s reply. Grind it as an enchanter, use ink from your pack or pay the scribe. | 42 XP, 0 gold and the Lamplighter’s cloak |
+| Z02.34 hind_seal | Level 4 after .01 | Recover the letter in the bales, identify the sender and open the three clasps on the family tool case. | 55 XP, 8 gold |
+| Z02.35 hind_wain | Level 5 after .34 | Fetch a jack from Waxpress Hill, free Mara and decide who needs the tools most. | 50 XP, 10 gold and either a supply service or fitted shoulder guards |
 
 TestWinterBoat covers both banks and expired attempts. With KITHLANDS_TERN=1 and KITHLANDS_SIDE=1, TestPilotWinterBoat follows Alden and TestPilotTernHealer follows Mira from creation. Voice recording, mid-task abandonment review and unassisted timing remain open.
 
