@@ -393,6 +393,9 @@ func (f *fieldSession) tollFrame(frame *fieldFrame) {
 		switch {
 		case offer:
 			row.Description = q.Hook + "\n" + q.Goal
+			if i == tollReceipts {
+				row.Description = f.secondToll.hearing.Noon.Flood.Lead + "\n" + row.Description
+			}
 			frame.QuestHosts["toll_crew"] = "offer"
 		case ready:
 			frame.QuestHosts[target] = "ready"
@@ -496,6 +499,7 @@ func (f *fieldSession) tollBusiness() *councilCard {
 	if f.Marks["accepted:"+q.ID] == 0 {
 		c.Clue = q.Hook
 		if i == tollReceipts {
+			c.Clue += " " + w.hearing.Noon.Flood.Lead
 			c.Clue += " " + w.Accounts[min(2, max(0, f.Marks["shift_crew"]))]
 		}
 		c.Question = q.Goal

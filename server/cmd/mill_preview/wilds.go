@@ -230,6 +230,9 @@ func (f *fieldSession) wildOption(s fieldSite) (option, bool) {
 		return o, f.Marks["clue:"+s.ID] > 0 && f.Marks["cache:"+s.ID] == 0
 	}
 	if f.wild.Routes[s.ID] != "" {
+		if s.ID == "roads" && f.showNoonFerry() {
+			o.Label += " · " + f.secondToll.hearing.Noon.Flood.Sign
+		}
 		return o, true
 	}
 	for _, secret := range f.wild.Secrets {
@@ -330,6 +333,9 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 		}
 		f.warpInFormation(arrival)
 		f.Progress.Message = s.Name
+		if s.ID == "roads" && f.showNoonFerry() {
+			f.Progress.Message += " · " + f.secondToll.hearing.Noon.Flood.Return
+		}
 		return true
 	}
 	for id, secret := range f.wild.Secrets {

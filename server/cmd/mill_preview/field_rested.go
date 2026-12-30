@@ -36,6 +36,9 @@ func (f *fieldSession) restArea() string {
 	if f.departed() || f.Contract != nil || f.Casting.Remaining > 0 || f.gathering != "" {
 		return ""
 	}
+	if name := f.floodRest(); name != "" {
+		return name
+	}
 	if name := f.thrushRest(); name != "" {
 		return name
 	}

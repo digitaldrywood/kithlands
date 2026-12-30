@@ -161,42 +161,7 @@ func TestPilotNoon(t *testing.T) {
 			pilotSupply(c)
 			c.visit("camp")
 			p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "river.json"), bonds: 1}
-			p.checkpoint("First supplies")
-			pilotToll(c, i+1)
-			p.checkpoint("Die delivered")
-			h, d := c.f.secondToll.hearing, c.f.secondToll.pier.barge
-			for _, j := range []riverJob{d.Jobs[0], d.Jobs[1], h.Jobs[0], h.Jobs[1], d.Jobs[2], d.Jobs[3], h.Jobs[2], h.Jobs[3]} {
-				pilotRiverJob(p, j, i)
-			}
-			pilotNoon(p, i, 0, false, root)
-			pilotRiverJob(p, d.Jobs[4], i)
-			pilotRiverJob(p, h.Jobs[4], i)
-			pilotNoon(p, i, 1, false, root)
-			pilotRiverJob(p, d.Jobs[5], i)
-			pilotRiverJob(p, h.Petitions[i], i)
-			p.prepared, c.provisioned = true, true
-			p.refit()
-			pilotNoon(p, i, 2, false, root)
-			if i == 1 {
-				for _, id := range []string{"rook", "mira"} {
-					p.visit("camp")
-					p.recruit(id)
-				}
-				p.orders()
-			}
-			if p.v.Level < 9 {
-				pilotPier(c)
-			}
-			p.refit()
-			if p.v.Level < 9 {
-				pilotWinchCaller(c)
-			}
-			if p.v.Level < 9 {
-				p.patrolQuests("letter")
-				p.patrolQuests("watch")
-			}
-			p.refit()
-			pilotNoon(p, i, 3, i == 1, root)
+			pilotValeCharter(p, i, i == 1, root)
 		})
 	}
 }
@@ -274,4 +239,44 @@ func TestNoonRecovery(t *testing.T) {
 			t.Fatal("wrong fighters after reload")
 		}
 	}
+}
+
+func pilotValeCharter(p *pilgrimage, i int, recruit bool, root string) {
+	c := p.campaign
+	p.checkpoint("First supplies")
+	pilotToll(c, i+1)
+	p.checkpoint("Die delivered")
+	h, d := c.f.secondToll.hearing, c.f.secondToll.pier.barge
+	for _, j := range []riverJob{d.Jobs[0], d.Jobs[1], h.Jobs[0], h.Jobs[1], d.Jobs[2], d.Jobs[3], h.Jobs[2], h.Jobs[3]} {
+		pilotRiverJob(p, j, i)
+	}
+	pilotNoon(p, i, 0, false, root)
+	pilotRiverJob(p, d.Jobs[4], i)
+	pilotRiverJob(p, h.Jobs[4], i)
+	pilotNoon(p, i, 1, false, root)
+	pilotRiverJob(p, d.Jobs[5], i)
+	pilotRiverJob(p, h.Petitions[i], i)
+	p.prepared, c.provisioned = true, true
+	p.refit()
+	pilotNoon(p, i, 2, false, root)
+	if recruit {
+		for _, id := range []string{"rook", "mira"} {
+			p.visit("camp")
+			p.recruit(id)
+		}
+		p.orders()
+	}
+	if p.v.Level < 9 {
+		pilotPier(c)
+	}
+	p.refit()
+	if p.v.Level < 9 {
+		pilotWinchCaller(c)
+	}
+	if p.v.Level < 9 {
+		p.patrolQuests("letter")
+		p.patrolQuests("watch")
+	}
+	p.refit()
+	pilotNoon(p, i, 3, recruit, root)
 }

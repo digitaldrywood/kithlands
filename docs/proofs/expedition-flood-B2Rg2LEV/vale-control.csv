@@ -1,0 +1,5 @@
+source,mode,hero,class,seed,route,level10_sim_s,level10_xp,verdict_margin,mint_sim_s,mint_xp,level20_sim_s,spent_g,food,water,aid,lightship_sim_s,final_xp,combat_sim_s,kills,downs,wipes
+mirabase,scripted_solo,mira,cleave,43105158291459,roads,1782.1,1191,88,3746.3,5140,4958.3,56,17,4,1,4962.8,13683,1028.1,82,0,0
+mira2,scripted_solo,mira,cleave,43105158291459,school,1260.4,1217,37,3160.8,5081,4402.7,53,14,4,1,4407.2,13624,742.5,79,0,0
+rookbase,scripted_solo,rook,leech,1995238103693283,roads,1582.6,1246,82,3308.4,5160,4419.5,33,0,1,0,4424.0,13703,887.1,84,0,0
+rook2,scripted_solo,rook,leech,1995238103693283,crew,1122.1,1249,69,2864.2,5166,3969.9,36,1,1,0,3974.4,13709,671.5,77,0,0

@@ -2,10 +2,14 @@
   "noon":"vale","areas":[],"blocks":[],
   "mill":{"x":-13.3,"z":1.1},"landings":[{"x":-23.1,"z":30.6},{"x":20.3,"z":29}],
   "sites":[
+    {"id":"toll_case_school","name":"School loft","kind":"toll","prop":"Planks","workbench_after":"noon_fare","x":17.5,"z":29},
+    {"id":"toll_case_slip","name":"Slip shelter","kind":"toll","prop":"Planks","workbench_after":"noon_fare","x":-23,"z":39},
     {"id":"toll_case_punt","name":"Impounded punt","kind":"toll","prop":"treasure","x":-23.8,"z":31.7},
     {"id":"toll_case_net","name":"Sedgewater net loft","kind":"toll","prop":"treasure","x":21,"z":30.2}
   ],
   "patrols":[
+    {"id":"noon_broker","name":"Lorric, salvage broker","kind":"goblin","x":-24.8,"z":31.4,"to_x":-25.2,"to_z":31,"level":9,"bonusHP":210,"livery":"974b30",
+      "opener":{"name":"Salvage hook","warning":"Step clear or interrupt. The hook tears an open wound.","reach":7,"radius":3.2,"windup":2.3,"impact":9,"woundOnHit":true,"recovery":1.7}},
     {"id":"noon_chain","name":"Punt bailiff","kind":"goblin","x":-25.2,"z":33.5,"to_x":-24.5,"to_z":33.9,"level":7,"bonusHP":91,"group":"noon_west","livery":"be7835",
       "opener":{"name":"Hook and haul","warning":"Leave the hook circle or interrupt the bailiff.","reach":7,"radius":3,"windup":2.4,"impact":7,"recovery":1.7}},
     {"id":"noon_hound","name":"Loft watchdog","kind":"wolf","x":20,"z":32.8,"to_x":19.7,"to_z":32.8,"level":7,"bonusHP":86,"group":"noon_east","livery":"936141",
@@ -15,6 +19,51 @@
     {"id":"noon_foreman_east","name":"Harl, impound master","kind":"goblin","x":19.1,"z":29.1,"to_x":19,"to_z":29.6,"level":9,"bonusHP":225,"group":"noon_east","livery":"803a2c",
       "opener":{"name":"Iron sweep","warning":"Move out or interrupt Harl. Spread out before he swings.","reach":7,"radius":3.6,"windup":2.6,"impact":10,"crowdPower":4,"recovery":1.5}}
   ],
+  "flood":{
+    "sign":"Vale jobs east with Nessa",
+    "passage":"Noon ferry",
+    "free":"The crossing is free both ways.",
+    "ashore":["Look west of the net loft.","Go south along the bank."],
+    "lead":"Stay in the Vale through level 9. Take Nessa’s case to court for a Saltglass charter and a share in the noon boat.",
+    "return":"For the Vale story, take Return to Vale. Skipper Nessa stands beside the Far Roads ferry.",
+    "next":"Stay in the Vale at level 9. Mae needs hands at the flooded impound.",
+    "out":"For Saltglass, take the Far Roads ferry west of Nessa and follow the ferries to Cloudbreak. Ive has freight for Saffron Quay by the pass.",
+    "jobs":[
+      {"id":"noon_six","name":"Six beds under water","level":9,"xp":73,"gold":11,"npc":"vale_reeve","icon":"bag",
+       "description":"Mae • They spent their first pay on rent. Now the river’s in their rooms. Pell stacked everything he could reach on Harl’s loading stage. The planks are going. Choose what to lift, then get that gate open.",
+       "benefit":"Save bedding for a guest room or tools for a workbench. Only one can stay dry.",
+       "readyLine":"I’ve got six families at my kitchen table. They’ll eat well tonight. Where do we put them tomorrow?",
+       "returnNote":"Tell Mae at the mill which load you saved.","coda":"Ask Mae to send the first boat with the families’ belongings."},
+      {"id":"noon_fare","name":"The first fare","level":9,"xp":80,"gold":13,"npc":"vale_reeve","icon":"bag",
+       "description":"Mae • The ferry’s yours for the morning. Elka can get the families across, but there’s nowhere dry to unload. Go with her. Make the landing safe before the next boat comes.",
+       "benefit":"Open a permanent shelter on your charter route.",
+       "readyLine":"Lise came back for the key. Said she’d sweep up if I’d let her paint the door.",
+       "returnNote":"Take Elka’s return boat and speak to Mae at the mill."}
+    ],
+    "dry":{"site":"toll_case_log","task":"Choose a load at Pell’s cabin log on Ember Banks.","line":"“Six quilts in the sailcloth. Six tool rolls under the hatch. Tell me what to winch up. What we leave goes under.”","choices":["Save bedding · guest room","Save tools · workbench"]},
+    "lift":{"site":"toll_case_punt","task":"Defend the lift at the impounded punt northwest of Pell.","line":"Harl’s broker has a hook through your load. Level 9. Move clear or interrupt his swing. A clean hit opens a wound.","choices":["Start the lift and face the broker"]},
+    "fight":"Defeat the broker by the impounded punt.",
+    "release":{"site":"toll_case_punt","task":"Open the flood hatch at the impounded punt.","line":"One rope holds the load. Cut the other to swing the hatch.","choices":["Cut the sailcloth rope","Cut the hatch rope"],"retry":"Pell catches the load. Leave its rope alone."},
+    "loads":["The quilts hang from the sailcloth rope.","The tools hang from the hatch rope."],
+    "launch":{"site":"toll_case_elka","task":"Board with Elka at the mill’s west door.","line":"“Nobody pays to move house in a flood.”","choices":["Load the first boat and cross"]},
+    "banks":[
+      {"site":"toll_case_net","task":"Read Lise’s tide slate at Sedgewater net loft.","line":"“Look south. Grass lies flat under the high water mark. Walk down to the water, then inland to the ridge. Hang the bell where the grass is upright.”","choices":["Scout a dry route on foot"]},
+      {"site":"toll_case_punt","task":"Pick up the towline at the impounded punt.","line":"“Take up the line to the east. Then pull straight south to the bank. Stay on foot and keep the rope taut or you’ll have to pick it up again.”","choices":["Take the towline"]}
+    ],
+    "routes":[
+      {"marks":[{"x":19,"z":37.8},{"x":12,"z":34.5}],"titles":["Bent grass","Dry ridge"],"tasks":["Find the high water mark south of the loft.","Walk northwest to the dry ridge."]},
+      {"marks":[{"x":-19.8,"z":32.8},{"x":-19.8,"z":39}],"titles":["Line under tension","Raised slip"],"tasks":["Walk east to take up the line.","Tow straight south on foot."]}
+    ],
+    "slack":"The rope’s slack. Return to the first stake east of the punt.",
+    "houses":[
+      {"site":"toll_case_school","task":"Open the loft northeast of the ridge.","line":"The ridge is dry. Lise wants the next boat to find it without her. Where should she hang the bell?","choices":["In the flattened grass","On the ridge above the flood"],"correct":1,"retry":"Water flattened the grass below the ridge."},
+      {"site":"toll_case_slip","task":"Tie off at the shelter west of the slip.","line":"The skid’s still pulling downhill. A piling stands above it. The ferry has to make another trip.","choices":["Tie to the piling","Tie to the ferry"],"retry":"Elka needs the ferry free."}
+    ],
+    "open":["The quilts are dry. Rest here or leave your party here for rested experience.","The tools are on the bench. Use the shelter to craft."],
+    "rest":"Sleep in the guest room",
+    "result":["The guest room is open.","The workbench is open."],
+    "where":["Take Elka’s boat and look west of the net loft.","Take Elka’s boat and go south along the bank."]
+  },
   "jobs":[
     {"id":"noon_pitch","npc":"vale_reeve","name":"Salt in the seams","level":5,"after":"toll_accounts","xp":33,"gold":6,"icon":"bag",
      "description":"Mae • Corbin admitted the Bee was out of the water at noon. But the salt was real. Pell’s been picking it out of his boots for a week. Try lifting the pitch on that page of his log.",

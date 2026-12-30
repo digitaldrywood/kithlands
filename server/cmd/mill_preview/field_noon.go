@@ -30,6 +30,7 @@ type noonPath struct {
 }
 
 type noonBoat struct {
+	Flood                                                                   noonFlood
 	Mill                                                                    point
 	Landings                                                                [2]point
 	Jobs                                                                    [4]questDef
@@ -48,6 +49,9 @@ func (f *fieldSession) initNoon(dir string) error {
 	}
 	d := &f.secondToll.hearing.Noon
 	if err = json.Unmarshal(b, d); err != nil {
+		return err
+	}
+	if err = d.Flood.init(); err != nil {
 		return err
 	}
 	prev := "toll_accounts"
@@ -109,7 +113,7 @@ func (f *fieldSession) checkNoon() error {
 	if len(d.Pick.Choices) != 2 || len(d.Roll.Choices) != 2 || len(d.Charter.Choices) != 2 || d.Admit.Retry == "" {
 		return fmt.Errorf("missing noon choices")
 	}
-	return nil
+	return f.checkFlood()
 }
 
 func (f *fieldSession) noonBank() int {
@@ -215,7 +219,7 @@ func (f *fieldSession) appendNoon(book []questDef) []questDef {
 			q.To, q.Objective = q.NPC, q.ReturnNote
 			if i == 3 && f.Marks[noonCharter] > 0 {
 				route := min(f.Marks[noonCharter]-1, 1)
-				q.Coda = d.Sailed[route] + " " + d.Done
+				q.Coda = d.Sailed[route] + " " + d.Done + " " + d.Flood.Next
 				if f.bellNeedsLine() {
 					q.Coda += " " + f.secondToll.salt.Punt.Lead[route]
 				}
@@ -230,7 +234,7 @@ func (f *fieldSession) appendNoon(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return book
+	return f.floodBook(book)
 }
 
 func (f *fieldSession) noonLanding() string {
@@ -274,6 +278,14 @@ func (f *fieldSession) noonCard(site string, c *councilCard, add func(string, st
 	if !f.done(d.Jobs[3].ID) || f.Marks[noonCharter] < 1 || f.Marks[noonCharter] > 2 {
 		return false
 	}
+	if f.floodCard(site, c, add) {
+		if site == d.Charter.Site {
+			add("noon:out", d.Service[f.floodRoute()])
+		} else if site == f.noonLanding() {
+			add("noon:back", d.Home)
+		}
+		return true
+	}
 	route := f.Marks[noonCharter] - 1
 	switch site {
 	case d.Charter.Site:
@@ -283,7 +295,7 @@ func (f *fieldSession) noonCard(site string, c *councilCard, add func(string, st
 	default:
 		return false
 	}
-	c.Quest, c.Clue, c.Question = d.Jobs[3].Name, d.Sailed[route], d.Done
+	f.floodCrossing(site, c)
 	return true
 }
 
@@ -294,15 +306,18 @@ func (f *fieldSession) noonReply(action string, idx int) bool {
 		return false
 	}
 	key := strings.TrimPrefix(action, prefix)
+	if f.floodReply(key, idx) {
+		return true
+	}
 	if key == "out" || key == "back" {
-		at := d.Mill
+		at, landing := d.Mill, d.Charter.Site
 		if key == "out" {
-			at = d.Landings[2-f.Marks[noonCharter]]
+			at, landing = d.Landings[2-f.Marks[noonCharter]], f.noonLanding()
 		}
 		f.detourHost = ""
 		f.resetActions()
 		f.warpInFormation(at)
-		f.Progress.Message = d.Sailed[f.Marks[noonCharter]-1]
+		f.Progress.Message = f.floodCrossing(landing, &councilCard{})
 		return true
 	}
 	for i, q := range d.Jobs {
@@ -396,6 +411,9 @@ func (f *fieldSession) callNoon(bank int, guard, boss bool) {
 }
 
 func (f *fieldSession) noonDormant(id string) bool {
+	if id == floodBroker {
+		return f.Marks["case:"+floodLift] != 2 || f.Marks["accepted:"+floodLift] == 0 || f.done(floodLift)
+	}
 	for i := range noonGuards {
 		if id == noonGuards[i] {
 			return f.Marks[noonGuardActive] != i+1
@@ -409,6 +427,11 @@ func (f *fieldSession) noonDormant(id string) bool {
 
 func (f *fieldSession) noonDefeat(id string) {
 	if f.noonDormant(id) {
+		return
+	}
+	if id == floodBroker {
+		f.questItem("case:"+floodLift, 1)
+		f.Progress.Message = f.secondToll.hearing.Noon.Flood.Release.Task
 		return
 	}
 	if slices.Contains(noonGuards[:], id) {

@@ -215,6 +215,10 @@ func pilotWinterDeparture(c *campaign, mode string, stopAtReeds bool, rules stri
 			c.fail("missing net supplies")
 		}
 	}
+	if choice := os.Getenv("KITHLANDS_VALE_FERRY"); choice != "" && mode == "solo" && reed {
+		pilotValeFloodJourney(p, choice)
+		return p.winterAfterReeds(mode, stopAtReeds, reed, true)
+	}
 	p.visit("roads")
 	pilotTern(c, ternWest, false)
 	if os.Getenv("KITHLANDS_COAT") == "1" {
@@ -240,6 +244,10 @@ func pilotWinterDeparture(c *campaign, mode string, stopAtReeds bool, rules stri
 		p.visit("rime_camp")
 		pilotReedBait(p, mode != "solo", mode != "solo", os.Getenv("KITHLANDS_CROWN_BAIT"))
 	}
+	return p.winterAfterReeds(mode, stopAtReeds, reed, false)
+}
+func (p *pilgrimage) winterAfterReeds(mode string, stopAtReeds, reed, vale bool) *pilgrimage {
+	t, c := p.t, p.campaign
 	if stopAtReeds {
 		return p
 	}
@@ -247,7 +255,7 @@ func pilotWinterDeparture(c *campaign, mode string, stopAtReeds bool, rules stri
 		p.visit("rime_camp")
 		p.campFit()
 		dive := os.Getenv("KITHLANDS_DIVE") == "1" && os.Getenv("KITHLANDS_SALT") == "1"
-		hunt := dive && mode == "solo" && os.Getenv("KITHLANDS_HOUSE") != "1"
+		hunt := dive && !vale && mode == "solo" && os.Getenv("KITHLANDS_HOUSE") != "1"
 		if hunt {
 			r := c.f.wild.Regions[3]
 			if !c.f.done(r.Hunt.Host) {
@@ -257,13 +265,17 @@ func pilotWinterDeparture(c *campaign, mode string, stopAtReeds bool, rules stri
 				p.visit("rime_camp")
 			}
 		}
-		pilotFreight(p, mode != "solo" || hunt)
+		pilotFreight(p, mode != "solo" || hunt || vale)
 		if os.Getenv("KITHLANDS_SALT") == "1" {
 			route := 3
-			if mode == "solo" && !hunt {
+			if mode == "solo" && !hunt && !vale {
 				route = 1
 			}
-			pilotSaltArrival(p, route)
+			if vale {
+				p.arriveWithLine(route, p.claimSaltFitting, func(bool) { pilotPuntLine(p, func(string) {}) })
+			} else {
+				pilotSaltArrival(p, route)
+			}
 			if dive {
 				path := 1
 				if mode == "solo" {

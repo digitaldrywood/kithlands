@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · An alternate road through the Vale · #346
+
+Z01.40–41 carry the court decision into a flood evacuation, a permanent service and the crossing. [Matched solo runs](proofs/expedition-flood-B2Rg2LEV/vale-control.csv) used the same seeds and builds per character. The school route cut 555.6 simulated seconds for Mira. The workers cut 449.6 for Rook. Both reached Lightship and reloaded at 20 with no downs, as did both controls. This adds route variety and shortens the fastest known path. Checked both dock cards again after replacing outdated wage instructions. TestNoonFlood, TestEarnedNoonFlood, TestNoonFerryOffer, TestNoonBoat and TestNoonRecovery passed.
+
 ## December 29 · Check ambushes at their own level · #354
 
 The regional test treated two level 5 clapper thieves and a level 9 riveter as freely roaming in level 2 and 6 zones. They only appear in later quest encounters. TestRegionalQuestDifficulty now requires the ambushers to be inactive before their quests and checks the same two-level limit against each quest. The ordinary patrol check is unchanged. Bell coat, collar counterplay, pay dispute, Vale clearance and pledge homecoming passed together.
