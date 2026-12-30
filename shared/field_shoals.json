@@ -1,4 +1,18 @@
 {
+ "outfit":{
+  "name":"The last bolt of sailcloth",
+  "cuts":[
+   {"price":125,"affix":"Kingfisher","offer":"Preview %s’s harness · %dg","terms":"Den • One cut left. A harness for the crossing, or save the cloth for Beck’s mantle at the Lightship ferry.","other":"Paying uses the last cloth. Beck can’t make a mantle later."},
+   {"price":155,"affix":"Heron","offer":"Preview %s’s mantle · %dg","terms":"Beck • Den sent the cloth along. I can cut a mantle or send it back for a harness.","other":"Paying uses the last cloth. Den can’t make a harness at Shale Bank."}
+  ],
+  "review":"%s · Lv %d %s",
+  "buy":"Pay %dg and equip %s",
+  "back":"Keep the cloth",
+  "empty":"Empty slot",
+  "full":"Clear a bag slot first.",
+  "poor":"You have %dg of %dg.",
+  "receipt":"%s equipped %s for %dg. The last bolt is gone."
+ },
  "passage":{
   "quest":{"id":"shoal_passage","name":"The last pay boat","level":20,"npc":"shoal_carpenter","icon":"fish","after":"shoal_master","description":"Aster • Every hand got paid. Then I saw two of them sleeping on the steps. Haul charged the night shift a full week’s wages for a berth home. I’ve a boat for them, if you can find my pilot.","returnNote":"Tell Aster who brought the night shift in."},
   "lead":"Two of the night shift missed the boat. Meet me back here.",

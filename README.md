@@ -46,6 +46,8 @@ Follow the night ferry and help Maud recover the skiff. Ask Dory for The third o
 
 Once the Mint pays you, [compare both roads](docs/proofs/expedition-notice-d3WZ3igD/notice.webp) at either end of the cage. See what you can afford, which supplies you’ve already promised and what each crossing asks of your party. You can back out without moving or buying anything.
 
+The Tidemarks ferries are free. You have enough sailcloth for [one commission](docs/proofs/expedition-fittings-sA4h875c/fittings.webp). Spend 125 gold on a harness at the Cod’s End crossing or keep the cloth for a 155 gold mantle at the Lightship. Check who will wear it and what they’ll gain before you pay.
+
 ## Fit a grip at the Mint
 
 After Back pay, equip the Mint weapon and lead with its wearer. Go to the Twin sluice south of the pan. [Check the effect and price](docs/proofs/expedition-grip-SosxzcoW/grip.webp) before you pay. The permanent grip restores mana on an interrupt or a dodge while you wear the weapon. It costs one uncommitted iron ore and 180 gold. Rank 2 Blacksmithing or Enchanting brings the cost down to 90 gold. A later recut keeps the grip.

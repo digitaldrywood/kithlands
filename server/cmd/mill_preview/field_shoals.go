@@ -50,6 +50,7 @@ func (f *fieldSession) warrantPath() *warrantPath {
 }
 
 type tidalShoals struct {
+	Outfit     sailclothOrder
 	Passage    dockPassage
 	WorkSignal workSignal
 	Patch      struct {
@@ -273,6 +274,9 @@ func (f *fieldSession) checkShoals() error {
 		if f.material(item).ID == "" {
 			return fmt.Errorf("missing shore stores %s", item)
 		}
+	}
+	if err := d.Outfit.check(d.Jobs); err != nil {
+		return err
 	}
 	if err := f.checkRescueYew(); err != nil {
 		return err
@@ -1052,6 +1056,7 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		if site.ID == lightFerry && f.Marks[shoalWatch] != 0 {
 			f.quayCard(c, add)
 		}
+		f.ferryOrderCard(site.ID, c, add)
 	}
 	return c
 }
@@ -1063,6 +1068,11 @@ func (f *fieldSession) litterClear() bool {
 
 func (f *fieldSession) shoalReply(site, verb string) {
 	f.detourHost = ""
+	if strings.HasPrefix(verb, "cut:") {
+		f.ferryOrderReply(site, verb)
+		return
+	}
+	f.secondToll.shoals.Outfit.review = ""
 	if strings.HasPrefix(verb, "passage:") {
 		f.dockPassageReply(site, verb)
 		return

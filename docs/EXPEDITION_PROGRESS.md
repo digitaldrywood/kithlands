@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · One bolt of sailcloth · #354
+
+TestFerryOrder and TestEarnedFerryOrder passed. [Both offers](proofs/expedition-fittings-sA4h875c/fittings.webp) were confirmed on disposable Chrome saves. In matched automated runs Rook’s harness reduced damage taken across 13 required fights from 186 to 153. Mira’s mantle made no difference to damage on the same route. Back-line pressure remains open. Native creation and save reload, Chrome saved arrival and reload, data validation and balance simulation passed for the combined build.
+
 ## December 29 · Compare the roads before leaving the Mint · #346
 
 TestMintBoard and TestEarnedMintBoard passed with solo and party saves. The [trial comparison](proofs/expedition-notice-d3WZ3igD/notice.webp) was inspected in Chrome at 860×540 and 1280×720. It leaves travel, supplies and quest tracking alone until the player acts.
