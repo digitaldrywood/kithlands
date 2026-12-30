@@ -212,6 +212,9 @@ func (f *fieldSession) lessonActor() *lessonActor {
 			return a
 		}
 	}
+	if a := f.springWorker(); a != nil {
+		return a
+	}
 	if a := f.wardPatient(); a != nil {
 		return a
 	}

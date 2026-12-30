@@ -345,6 +345,11 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 }
 
 func (f *fieldSession) payPierSupply(q questDef) {
+	if q.ID == springShift {
+		d := &f.secondToll.coal.Choir.Spring
+		f.give(d.Stock, d.Quantity)
+		return
+	}
 	f.payCargo(q)
 	if q.ID == f.secondToll.pier.rota.Quest.ID {
 		if b := f.rotaService(); b != nil {

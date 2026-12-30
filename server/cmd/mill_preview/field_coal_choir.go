@@ -46,6 +46,7 @@ type coalChoir struct {
 	}
 	Trolley slateTrolley
 	Shelter slateShelter
+	Spring  springWatch
 
 	Choir struct {
 		fieldRect
@@ -155,6 +156,9 @@ func (f *fieldSession) checkChoir() error {
 	if f.material(d.Lens.Item).ID == "" || d.Lens.Lead == "" || d.Lens.Saved == "" || d.Lens.Lost == "" {
 		return fmt.Errorf("missing oil thief lens")
 	}
+	if err := d.Spring.check(f); err != nil {
+		return err
+	}
 	if err := f.checkShelter(); err != nil {
 		return err
 	}
@@ -247,6 +251,9 @@ func (f *fieldSession) choirDirection(q *journalEntry, pos point) bool {
 	q.Local = inside
 	switch {
 	case inside:
+		if q.ID == springShift && !q.Ready && !q.Offer && !q.Done {
+			q.Beacon = f.springSpot()
+		}
 		if q.ID == "coal_breath" {
 			if v := f.lampView(); v != nil && v.Plate != 0 {
 				q.Beacon = &fieldSite{ID: choirPrefix + "plate", Name: f.secondToll.coal.Choir.Lamps.Plates[v.Plate-1], Kind: "search", Prop: "quest", point: [2]point{v.Blue, v.Red}[v.Plate-1]}
@@ -482,7 +489,7 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return f.shelterBook(f.cisternBook(book))
+	return f.springWatchBook(f.shelterBook(f.cisternBook(book)))
 }
 
 func (f *fieldSession) choirCurrent(site string) (int, int) {

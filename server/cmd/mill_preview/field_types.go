@@ -567,6 +567,7 @@ type fieldFrame struct {
 	WatchScreen    *watchScreen     `json:"watch_screen,omitempty"`
 	Utility        map[string]int   `json:"utility,omitempty"`
 	LessonActor    *lessonActor     `json:"lesson_actor,omitempty"`
+	LessonPartner  *lessonActor     `json:"lesson_partner,omitempty"`
 	Blessings      []blessingAction `json:"blessings,omitempty"`
 	DrillCounter   *drillCounter    `json:"drill_counter,omitempty"`
 	LeaderGray     int              `json:"leader_gray,omitempty"`

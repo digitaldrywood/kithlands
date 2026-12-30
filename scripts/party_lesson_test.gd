@@ -81,6 +81,16 @@ func _test() -> void:
 	hud.coach_party(duration, true, false)
 	assert(not hud.party_tip.visible and hud.party_tip_left == 0)
 	_check_handoff(hud)
+	var label := Label3D.new()
+	var worker := {"name": "Fitter", "hint": "Stand between the workers"}
+	for seconds in [0., .1, 2.01, -1., 0.]:
+		worker.seconds = seconds
+		preload("res://region.gd")._update_lesson_label(label, worker)
+		var expected := "Fitter\nStand between the workers"
+		if seconds > 0:
+			expected += "  ·  %d s" % ceili(seconds)
+		assert(label.text == expected)
+	label.free()
 	hud.free()
 	print("PASS party lesson visibility, timeout, handoff, controls and menu dismissal")
 	quit()

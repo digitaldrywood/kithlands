@@ -1380,7 +1380,7 @@ func refresh(data: Dictionary) -> void:
 	if renewal:
 		restore_site(int(data.get("renewal", 0)), int(data.get("tending", 0)))
 	residents.fellow.refresh(data, indoors())
-	_lesson_people_update(data.get("lesson_actor", {}))
+	_lesson_people_update(data.get("lesson_actor", {}), data.get("lesson_partner", {}))
 	_watch_update(data.get("watch_screen", {}))
 	_river_watch.lease(data.get("willowbank", ""))
 	_river_watch.planted(data.get("willow_bed", ""))
@@ -1412,11 +1412,17 @@ func refresh(data: Dictionary) -> void:
 	_garden.refresh(beds, library, materials, data)
 
 
-func _lesson_people_update(actor: Dictionary) -> void:
-	var role: String = actor.get("role", "")
+func _lesson_people_update(actor: Dictionary, partner: Dictionary) -> void:
 	for key in _lesson_people:
-		if key != role:
+		if key != actor.get("role", "") and key != partner.get("role", ""):
 			_lesson_people[key].rescue_target = Vector3.INF
+	_place_lesson_actor(actor)
+	if not partner.is_empty():
+		_place_lesson_actor(partner)
+
+
+func _place_lesson_actor(actor: Dictionary) -> void:
+	var role: String = actor.get("role", "")
 	if not role:
 		return
 	var at := Vector3(actor.x, 0., actor.z)
@@ -1436,14 +1442,20 @@ func _lesson_people_update(actor: Dictionary) -> void:
 		_lesson_people[role] = person
 	var entry: Dictionary = _lesson_people[role]
 	entry.rescue_target = at
-	var tag: Label3D = entry.lesson_name
+	_update_lesson_label(entry.lesson_name, actor)
+
+
+static func _update_lesson_label(tag: Label3D, actor: Dictionary) -> void:
 	tag.text = actor.name
 	tag.modulate = Color("ffdc92")
 	if actor.get("max_hp"):
 		tag.text += "   %d / %d" % [actor.hp, actor.max_hp]
 		tag.modulate = Color("a9f6b4") if actor.hp == actor.max_hp else Color("ffaf89")
 	if actor.get("hint"):
-		tag.text += "\n%s  ·  %d s" % [actor.hint, ceili(actor.get("seconds", 0.))]
+		tag.text += "\n" + actor.hint
+		var seconds := ceili(actor.get("seconds", 0.))
+		if seconds > 0:
+			tag.text += "  ·  %d s" % seconds
 		tag.modulate = Color("b2ffca") if actor.get("can_tend") else Color("ff9b88") if actor.get("thorns") else Color("ffe4ac")
 
 

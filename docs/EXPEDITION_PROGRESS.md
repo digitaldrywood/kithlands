@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · One breath between us · #354
+
+At Pell’s kiln, a trio must switch to the Springkeeper and cover both workers in each cast. [Both crews](proofs/expedition-spring-bu7uEbPl/crews.webp) appeared in Chromium. The first label had no countdown and the second showed six seconds left. The left edge of a name can touch the tracker at this camera angle. Solo healing took four casts and 24.4 simulated seconds. Two trio casts took 21.5. TestEarnedSpringWatch passed with reload and payment. The headless party_lesson_test.gd passed on imported game assets. Fresh browser arrival and reload passed. No measured player time.
+
 ## December 30 · Watch the pitch at the east door · #354
 
 [A clean latch or a trail](proofs/expedition-pitch-f6JnsjIs/latch.webp) now depends on whether the opening cast actually costs health. In two runs with the same Auto party, active control took 41 damage and finished clean. An idle leader took 346 party damage with one down and attracted two extra birds unless the crew used water. TestEarnedLeat passed solo and trio. TestLeatLegacy verified the bell split, guard, dodge, interrupt, direct hit, old saves and washing. Chromium showed Leni’s warning and both latch prompts.

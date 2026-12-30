@@ -1,5 +1,29 @@
 {
  "choir":{"name":"Choir of Kilns","x":0,"z":1275,"w":162,"d":130,"id":"wild","quest":"coal_breath","anchor":"toll_pier_choir_return","south":1340},
+ "spring":{
+  "quest":{"id":"coal_spring","name":"One breath between us","level":20,"icon":"mend","npc":"choir_pell","after":"coal_roof","goal":1,"event":"choir:spring",
+   "description":"Pell • We opened a pipe and four of us went down coughing. I had the crew drag them out in pairs. Can you get a breath into all four before I open the next vent?",
+   "benefit":"Two Barley Lane suppers · restore health and mana and bolster party armor",
+   "readyLine":"“Hear that?” Pell asks. Somebody’s laughing down by the gauge. “Yesterday we had to put an ear to his chest to hear a thing.”",
+   "returnNote":"Report to Pell by the Soot cage."},
+  "class":"spring","stock":"barley_supper","quantity":2,"radius":5.5,"solo":3,"window":14,
+  "group":"Trio · Stand between the workers. Both need to be within 5.5 m when {spell} lands.",
+  "single":"Treat them one at a time. Cast {spell} within 3 m of each worker.",
+  "terms":"You have 14 s between heals. A missed vent sends everyone back to the bench for another try.",
+  "take":"Switch to %s to tend the crews.",
+  "missing":"Return with a level 20 Springkeeper.",
+  "pair":["Between bench and oil lamp · Cast {spell}","South to the gauge · Cast {spell} between workers"],
+  "one":["Tend the fitter by the bench","Tend the carrier near the lamp","South to the gauge’s west side","Cross to the gauge’s east side"],
+  "again":"Steam rose before the next heal. Start again by the bench.",
+  "move":"Close in · %.1f m","wide":"Get between them · %.1f / %.1f m","safe":"Cast {spell}",
+  "last":"The steam beat you. Start again by the bench.",
+  "school":"For healing through cover, see the Warden in Hearthvale.",
+  "patients":[
+   {"name":"Bench fitter","role":"Clerk","x":-9,"z":1229},
+   {"name":"Lamp carrier","role":"Weaver","x":-7,"z":1237},
+   {"name":"West stoker","role":"Courier","x":-4,"z":1255},
+   {"name":"East stoker","role":"Clerk","x":4,"z":1255}]
+ },
  "areas":[
   {"id":"choir_wharf","name":"The Soot Cage","kind":"clearing","district":"choir","x":0,"z":1228,"w":29,"d":22,"wild":true},
   {"id":"choir_hearth","name":"The Kiln Mouth","kind":"clearing","district":"choir","x":0,"z":1255,"w":23,"d":21,"wild":true},

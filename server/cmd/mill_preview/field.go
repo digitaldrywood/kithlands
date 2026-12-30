@@ -1970,6 +1970,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		frame.Willowbank = d.Plans[f.brenPlan()].Sign.Site
 	}
 	frame.LessonActor = f.lessonActor()
+	frame.LessonPartner = f.springPartner(frame.LessonActor)
 	frame.Guidance = frame.guidance()
 	f.mintDeparture(&frame)
 	f.shoalHandoff(&frame)
