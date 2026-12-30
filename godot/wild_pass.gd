@@ -89,7 +89,7 @@ static func carve(id: String) -> ArrayMesh:
 				c.beam(pan-.15*Vector3.UP, pan, .14, brass, .42, 12)
 				if x < 0:
 					c.slab(pan+.14*Vector3.UP, Vector3(.46, .28, .37), wax)
-		"desk":
+		"desk", "register":
 			for x in [-.81, .81]:
 				for z in [-.35, .35]:
 					c.slab(Vector3(x, .42, z), Vector3(.135, .84, .13), wood)

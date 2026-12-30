@@ -114,6 +114,18 @@ func (p *pilgrimage) runFreight(elite bool, choice int, dir string) {
 		}
 		host := q.NPC
 		if q.ID == passCart {
+			p.checkpoint("Broken brass")
+			book := d.Witness.Site
+			p.freightDirection(q.ID, book, false, true, false)
+			p.visit(book)
+			proof("book")
+			replyPier(c, book, fmt.Sprintf(":row:%d", p.f.loadingRecord()))
+			proof("witness")
+			if choice == 0 {
+				replyPier(c, book, ":sign")
+			} else {
+				replyPier(c, book, ":protect")
+			}
 			host = d.Jobs[2].Quest.NPC
 			p.checkpoint("Southbound cart")
 			p.freightDirection(q.ID, "sun_road", true, false, true)
@@ -420,11 +432,12 @@ func TestPilotQuayguard(t *testing.T) {
 			if choice != 0 {
 				g := coats[choice-1]
 				id = g.ID
+				price := c.f.coatPrice()
 				action := "reply:" + c.v.Council.Replies[choice+1].ID
 				t.Log(c.v.Council.Clue, c.v.Council.Replies[choice+1].Label)
 				c.turn(action)
 				c.turn(action)
-				if c.f.Gold != gold-c.f.coatPrice() || len(c.f.freightCoats()) != 0 {
+				if c.f.Gold != gold-price || len(c.f.freightCoats()) != 0 {
 					c.fail("invalid cost")
 				}
 				c.turn("equip:" + id)
@@ -642,9 +655,12 @@ func TestFreightJoint(t *testing.T) {
 			}
 			reload()
 			extra := d.Stock[1-choice].Goods[0].ID
+			parcel := d.Stock[1-choice].Goods[1].ID
+			heldParcel := f.count(parcel)
 			f.setCount(extra, 0)
 			if mode == "infirmary" {
 				f.give(extra, 2)
+				f.questItem(passWitness, 2)
 			}
 			f.RouteLoot = false
 			hero := f.Lineup[f.Leader]
@@ -662,7 +678,7 @@ func TestFreightJoint(t *testing.T) {
 			other := d.Stock[choice].Goods[0].ID
 			held, want := f.count(other), f.count(extra)
 			reply(desk, "sign:"+d.Stock[1-choice].Cargo.Site)
-			if f.Marks[passCounter] != 0 || f.count(extra) != want || f.count(other) != held {
+			if f.Marks[passCounter] != 0 || f.count(extra) != want || f.count(other) != held || f.count(parcel) != heldParcel {
 				t.Fatal("stale signature paid out")
 			}
 			if mode != "split" {
@@ -675,7 +691,7 @@ func TestFreightJoint(t *testing.T) {
 			if f.freeSpaces(hero) != 0 || f.freeSpaces(companyBag) != 0 || f.count(other) != held {
 				t.Fatal("sample affected equipment slots or supplied both crews")
 			}
-			if f.Marks[passCounter] != choice+1 || f.count(extra) != want || f.progress(j.Quest) != j.Quest.Goal {
+			if f.Marks[passCounter] != choice+1 || f.count(extra) != want || f.count(parcel) != heldParcel+choice || f.progress(j.Quest) != j.Quest.Goal {
 				t.Fatal("wrong supplier or duplicate sample")
 			}
 		})

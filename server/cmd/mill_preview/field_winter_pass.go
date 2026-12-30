@@ -30,6 +30,7 @@ type freightFitting struct {
 }
 
 type freightRoute struct {
+	Witness     freightWitness
 	Restoration heirloomWorkshop
 	Joint       struct {
 		Offer, Task, Line, Split string
@@ -99,7 +100,10 @@ func (f *fieldSession) checkFreight() error {
 		return fmt.Errorf("invalid heirloom workshops")
 	}
 	d := &f.secondToll.freight
-	if err := f.checkFitting(&d.Fitting, "body", d.Jobs[2].Quest.Level, 1); err != nil {
+	if !d.Witness.valid(f) {
+		return fmt.Errorf("invalid loading book")
+	}
+	if err := f.checkFitting(&d.Fitting, "body", d.Jobs[2].Quest.Level, 1+d.Witness.Credit); err != nil {
 		return err
 	}
 	if !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool {
@@ -209,6 +213,9 @@ func (f *fieldSession) freightKill(id string) {
 }
 
 func (f *fieldSession) freightStep(j riverJob, n int) riverStep {
+	if j.Quest.ID == passCart {
+		return f.tallyStep(j.Steps[n])
+	}
 	if j.Quest.ID == passBill && n == 1 {
 		if claim := f.freightClaim(); claim != nil && f.Marks["proved:"+claim.Cargo.Site] == 0 {
 			s := claim.Cargo
@@ -238,6 +245,10 @@ func (f *fieldSession) freightBook(book []questDef) []questDef {
 		if n := f.progress(q); f.done(q.ID) || n >= q.Goal {
 			if q.ID == passCart {
 				q.NPC = d.Jobs[2].Quest.NPC
+				if note := f.witnessNote(); note != "" {
+					q.ReadyLine += " " + note
+					q.Coda = note
+				}
 			}
 			if q.ID == passBill {
 				if f.done(q.ID) {
@@ -246,6 +257,13 @@ func (f *fieldSession) freightBook(book []questDef) []questDef {
 					hero := f.hero(f.Lineup[f.Leader])
 					piece := f.classPiece(hero, d.Fitting.Slot)
 					q.Benefit = fmt.Sprintf("Buy %s %s for %dg at the %s.", d.Fitting.Name, piece.Name, f.coatPrice(), f.place(j.Steps[1].Site).Name)
+				}
+				if sample := f.witnessSample(f.Marks[passCounter]); sample != "" {
+					msg := fmt.Sprintf(d.Witness.Parcel, f.material(sample).Name)
+					q.ReadyLine += " " + msg
+					if f.done(q.ID) {
+						q.Coda += " " + msg
+					}
 				}
 			}
 			q.To, q.Objective = q.NPC, q.ReturnNote
@@ -323,7 +341,7 @@ func (f *fieldSession) coatPrice() int {
 	if f.done(passKit) {
 		price--
 	}
-	return price
+	return price - f.witnessCredit()
 }
 
 func (f *fieldSession) coatOffer(g fieldItem) string {
@@ -352,6 +370,9 @@ func (f *fieldSession) freightCard(site fieldSite, c *councilCard, add func(stri
 			kit := f.rewardLoadout(hero)
 			c.Quest = strings.TrimSuffix(coats[0].Name, " of the "+coats[0].Affix)
 			c.Clue = fmt.Sprintf("%s · %s · %dg. %s", hero.Name, coats[0].ArmorType, f.Gold, d.Fitting.Terms)
+			if credit := f.witnessCredit(); credit > 0 {
+				c.Clue += " " + fmt.Sprintf(d.Witness.Coupon, credit)
+			}
 			for _, g := range coats {
 				add(f.coatOffer(g), fmt.Sprintf("Buy %s coat · %dg", g.Affix, f.coatPrice()))
 				c.Replies[len(c.Replies)-1].Preview = rewardComparison(f.comparison(g, &kit))
@@ -364,6 +385,10 @@ func (f *fieldSession) freightCard(site fieldSite, c *councilCard, add func(stri
 		return nil
 	}
 	c.Quest, c.Question, c.Clue = q.Name, s.Task, s.Line
+	if site.ID == d.Witness.Site {
+		f.witnessCard(c, add)
+		return c
+	}
 	if q.ID == passKit && slices.ContainsFunc(f.Foes, func(e foeState) bool { return e.ID == d.Guardian && e.HP > 0 }) {
 		c.Clue = d.Danger
 		add("wait", d.Retreat)
@@ -390,6 +415,9 @@ func (f *fieldSession) freightCard(site fieldSite, c *councilCard, add func(stri
 		} else {
 			sign := claim.Sign
 			if sample := f.freightSample(); sample != "" {
+				sign += " · +1 " + f.material(sample).Name
+			}
+			if sample := f.witnessSample(f.Marks[passCargo]); sample != "" {
 				sign += " · +1 " + f.material(sample).Name
 			}
 			add("sign:"+claim.Cargo.Site, sign)
@@ -427,6 +455,9 @@ func (f *fieldSession) freightReply(site, verb string) {
 				f.Progress.Message = f.secondToll.pier.Empty
 				return
 			}
+			if f.witnessCredit() > 0 {
+				f.questItem(passCredit, 1)
+			}
 			f.Gold -= price
 			f.storeGear(g)
 			f.questItem("coat:"+f.Lineup[f.Leader], 1)
@@ -452,6 +483,10 @@ func (f *fieldSession) freightReply(site, verb string) {
 	}
 	q, s := f.freightJob(site)
 	if q.ID == "" {
+		return
+	}
+	if q.ID == passCart && site == f.secondToll.freight.Witness.Site {
+		f.witnessReply(q, site, verb)
 		return
 	}
 	choice := 0
@@ -497,6 +532,9 @@ func (f *fieldSession) freightReply(site, verb string) {
 			if sample := f.freightSample(); sample != "" {
 				f.give(sample, 1)
 			}
+			if sample := f.witnessSample(f.Marks[passCargo]); sample != "" {
+				f.give(sample, 1)
+			}
 			f.questItem(passCounter, f.Marks[passCargo])
 		default:
 			return
@@ -504,6 +542,11 @@ func (f *fieldSession) freightReply(site, verb string) {
 	} else if choice != s.Correct {
 		f.questItem("retry:"+q.ID, 1)
 		f.Progress.Message = s.Retry
+		return
+	}
+	if q.ID == passCart {
+		f.questItem(passRecord, 1)
+		f.Progress.Message = f.tallyStep(s).Task
 		return
 	}
 	f.questItem(q.Event, 1)

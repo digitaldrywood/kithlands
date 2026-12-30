@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Starfall freight tally · #346
+
+Four earned runs matched the freight slip and chose whether to name Edro. Naming him lowered the coat from 39 to 31 gold. Protecting him paid a sample from the other load. Checked old saves, full bags, duplicate actions and both supplier choices. Chrome confirmed the loading book, the witness decision and arrival at the quay.
+
 ## December 29 · Pack saddles on both roads · #346
 
 Both earned mounts passed eight gates and the midpoint reload. The solo rider went from 763 to 383 gold and the crew from 751 to 371 after buying mount and pack. Both bought four rations for six gold. The initial steering test omitted initialization. TestLongRein and TestEarnedLongRein passed after restoring the first input pulse. Inspected the saddle post, mounted gate, purchase and Shale rail in Chrome. The lesson is optional and trial only.

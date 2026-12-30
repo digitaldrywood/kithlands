@@ -38,6 +38,8 @@ At level 9, you can [pull the medicine sled](docs/proofs/expedition-sled-M7k61QH
 
 At level 13, finish The Other Landing and ask Maud about **Two coats on a peg**. Start at the landing the night boat missed. Bring a flax bandage or two trail rations. A cook can stretch one ration between the porters. At the [night winch](docs/proofs/expedition-skiff-lisdKwds/skiff.webp), put the recovered skiff on the second crossing or ask Dory to bring a fresh bandage to her locker each dawn. You keep your original crossing and daily share either way.
 
+At Starfall, compare the damaged brass tally with the [hospice loading book](docs/proofs/expedition-tally-u1zVKP8d/tally.webp). Edro’s signature saves eight gold on a coat. Keep his name out of it and he’ll slip you a sample from the other load.
+
 At level 11, ask Maud about The price on his coat after securing the berth. A spare trail ration lets you [separate the hound from the beater](docs/proofs/expedition-bounty-hgjTtyAm/bounty.webp). Bring back Gant’s warrant and choose a finish for your shoulder guards.
 
 At level 12, alchemists can help Ren investigate The glass that sweats. Gather samples, [test the panes and choose one mould](docs/proofs/expedition-still-kc7kVOXc/still.webp). Check the intended wearer’s level before picking a formula.
