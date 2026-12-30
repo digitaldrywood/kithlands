@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Supper at the Pay drum · #354
+
+[Pack and share previews](proofs/expedition-crew-lwHPAqZJ/drum.webp) show the ingredients, cooking requirement, cost and recoverable HP and mana. In two matched basic party runs, serving at the drum raised minimum health during the kite fight from 36% to 51%. Later encounters brought the route minimum down to 22% with supper versus 29% without. Both parties returned with 14,399 XP. TestCageDrink and TestYardSupper passed including repeat input and save reload.
+
 ## December 30 · Field care for companions · #354
 
 [Ten matched departures on dd67d9f59](proofs/expedition-crew-lwHPAqZJ/routes.csv) completed both roads across five control modes in 3.95 simulated hours total, zero downs. [First Aid](proofs/expedition-crew-lwHPAqZJ/aid.webp) and [food](proofs/expedition-crew-lwHPAqZJ/meal.webp) were then checked in headless Chrome with isolated injured-party fixtures. TestCompanionFirstAid covered helper skill, patient cooldown, damage and range. TestCompanionMeal covered in-combat rejection, healing priority and recipient health. Godot field_bag_navigation_test.gd passed. Recheck supply use during full routes after integration.

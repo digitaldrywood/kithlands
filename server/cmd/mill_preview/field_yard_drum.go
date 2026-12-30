@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"slices"
 	"strings"
 )
@@ -15,6 +16,7 @@ const (
 
 type yardDrum struct {
 	Price                                                                        int
+	Share, Kitchen, Carry                                                        string
 	Buy, Short, Alone                                                            string
 	Rail, Bait                                                                   point
 	Crossing, Home, Warning, Guide, Ring, Feed, Start, Clear, Back, Stock, Press string
@@ -22,7 +24,7 @@ type yardDrum struct {
 
 func (d *yardDrum) check(f *fieldSession) error {
 	yard := &f.secondToll.coal.Yard
-	if d.Price <= 0 || strings.Count(d.Buy, "%d") != 1 || strings.Count(d.Warning, "%d") != 1 || d.Short == "" || d.Alone == "" {
+	if strings.Count(d.Share, "%d") != 2 || d.Kitchen == "" || d.Carry == "" || d.Price <= 0 || strings.Count(d.Buy, "%d") != 1 || strings.Count(d.Warning, "%d") != 1 || d.Short == "" || d.Alone == "" {
 		return fmt.Errorf("invalid pay drum bait")
 	}
 	if len(yard.Jobs[3].Steps) == 0 || f.material(yard.Pay[0]).Use != "Eat" || slices.Contains([]string{d.Crossing, d.Home, d.Warning, d.Guide, d.Feed, d.Clear, d.Back, d.Stock, d.Press}, "") || strings.Count(d.Ring, "%s") != 1 || strings.Count(d.Start, "%s") != 1 {
@@ -142,5 +144,32 @@ func (f *fieldSession) ringDrum(site, verb, event string) {
 	if len(names) > 0 {
 		f.rider = ""
 		f.Progress.Message = fmt.Sprintf(yard.Drum.Start, strings.Join(names, " + "))
+	}
+}
+
+func (f *fieldSession) yardPortions() (int, int, bool) {
+	if f.Marks[roadSupper] != 1 || f.Progress.Size < 2 || !f.upperKitchen() || !f.onUpperRoad() || f.inBattle() || f.departed() || f.supply.Cast != "" || f.engaging != "" {
+		return 0, 0, false
+	}
+	s := f.secondToll.dive.Supper
+	hungry, health, mana := 0, 0, 0.
+	for i := range f.Progress.Size {
+		hp, mp := f.Progress.HP[i], f.Mana[i]
+		if hp <= 0 {
+			continue
+		}
+		maximum := f.member(f.Progress, i).MaxHP
+		if hp*100 <= s.Threshold*maximum || mp <= float64(s.Threshold) {
+			hungry++
+		}
+		health += min(max(0, maximum-hp), f.afterWound(i, (maximum*s.Recover+50)/100))
+		mana += min(float64(fieldMaxMana)-mp, float64(s.Recover))
+	}
+	return health, int(math.Round(mana)), hungry >= 2
+}
+
+func (f *fieldSession) offerYardSupper(add func(string, string)) {
+	if hp, mp, ok := f.yardPortions(); ok {
+		add("serve:"+f.supperTicket(), fmt.Sprintf(f.secondToll.coal.Yard.Drum.Share, hp, mp))
 	}
 }

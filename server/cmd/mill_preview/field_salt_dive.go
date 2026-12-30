@@ -328,6 +328,14 @@ func (f *fieldSession) provisionCard(site fieldSite, offer string, c *councilCar
 }
 
 func (f *fieldSession) addProvisionOffers(site string, c *councilCard, add func(string, string)) {
+	f.addProvisionBundles(site, c, add)
+	if f.upperKitchen() && f.Marks[roadSupper] == 0 {
+		action, label, _ := f.supperOrder()
+		add(action, label)
+	}
+}
+
+func (f *fieldSession) addProvisionBundles(site string, c *councilCard, add func(string, string)) {
 	licensed := f.escortLicensed()
 	for _, b := range f.provisionBundles(site) {
 		if b == f.secondToll.dive.Larder.Salvage {
@@ -339,10 +347,6 @@ func (f *fieldSession) addProvisionOffers(site string, c *councilCard, add func(
 			label = fmt.Sprintf(f.secondToll.dive.Escort.Packet, f.material(b.Item).Name, b.Count, b.Price, held)
 		}
 		add(b.action(f.Gold), label)
-	}
-	if f.upperKitchen() && f.Marks[roadSupper] == 0 {
-		action, label, _ := f.supperOrder()
-		add(action, label)
 	}
 }
 

@@ -217,6 +217,13 @@ func (f *fieldSession) hoistStep(j *worksJob, n int) riverStep {
 				s.Task = d.Cage.LimeTask
 			}
 		}
+		if n == 0 && f.Progress.Size > 1 && f.Marks[yardShift] != 0 && f.upperKitchen() {
+			if f.Marks[roadSupper] == 1 {
+				s.Line += " " + d.Drum.Carry
+			} else {
+				s.Line += " " + d.Drum.Kitchen
+			}
+		}
 		if n <= 1 {
 			cargo := int((f.Seed >> 3) & 1)
 			s.Line += " " + d.Invoice[cargo]
@@ -297,7 +304,18 @@ func (f *fieldSession) hoistCard(site string, c *councilCard, add func(string, s
 	if f.drumStock(site) {
 		d := &f.secondToll.coal.Yard
 		add("leave", d.Drum.Press)
-		return f.provisionCard(f.place(site), d.Drum.Stock, c, add)
+		if f.Progress.Size < 2 || !f.upperKitchen() {
+			return f.provisionCard(f.place(site), d.Drum.Stock, c, add)
+		}
+		c.Quest, c.Question, c.Clue = f.place(site).Name, fmt.Sprintf("%d gold", f.Gold), d.Drum.Stock
+		if f.Marks[roadSupper] == 0 {
+			action, label, _ := f.supperOrder()
+			add(action, label)
+		} else {
+			f.offerYardSupper(add)
+		}
+		f.addProvisionBundles(site, c, add)
+		return c
 	}
 	i, n := f.hoistJob(site)
 	if i < 0 {
@@ -325,6 +343,9 @@ func (f *fieldSession) hoistCard(site string, c *councilCard, add func(string, s
 	for k, label := range s.Choices {
 		s.offer(c, add, fmt.Sprintf("%d:%d", n, k), label)
 	}
+	if i == 3 && n == 1 {
+		f.offerYardSupper(add)
+	}
 	if h, ready := f.cageHealer(i, n); h >= 0 {
 		d := &f.secondToll.coal.Yard.Cage
 		name := f.Company[h].Name
@@ -350,9 +371,21 @@ func (f *fieldSession) hoistCard(site string, c *councilCard, add func(string, s
 }
 
 func (f *fieldSession) hoistReply(site, verb string) {
+	if ticket, serve := strings.CutPrefix(verb, "serve:"); serve {
+		i, n := f.hoistJob(site)
+		if (f.drumStock(site) || i == 3 && n == 1) && f.near(f.place(site)) {
+			if _, _, ok := f.yardPortions(); ok {
+				f.shareSupper(ticket)
+			}
+		}
+		return
+	}
 	if f.drumStock(site) {
 		if f.near(f.place(site)) && !f.inBattle() && !f.departed() {
 			f.buyProvisions(site, verb)
+			if f.Progress.Size > 1 && strings.HasPrefix(verb, "buy:supper:") && f.Marks[roadSupper] != 0 {
+				f.detourHost = site
+			}
 		}
 		return
 	}

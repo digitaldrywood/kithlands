@@ -72,8 +72,8 @@ func TestEarnedCage(t *testing.T) {
 	t.Logf("L%d kills=%d downs=%d wipes=%d HP=%v", c.v.Level, c.kills, c.downs, c.wipes, f.Progress.HP)
 }
 
-func TestCageDrink(t *testing.T) {
-	dir := trialBandDir(t)
+func atBalanceCage(t *testing.T, dir string) *pilgrimage {
+	t.Helper()
 	initial := marchingTrio(t)
 	initial.openSchool()
 	initial.awardXP(initial.rules.Levels[14] - initial.Progress.XP)
@@ -89,6 +89,14 @@ func TestCageDrink(t *testing.T) {
 	j := d.Jobs[3]
 	f.questItem("accepted:"+j.Quest.ID, 1)
 	f.questItem(j.Quest.Event, 1)
+	return p
+}
+func TestCageDrink(t *testing.T) {
+	dir := trialBandDir(t)
+	p := atBalanceCage(t, dir)
+	f := p.f
+	d := &f.secondToll.coal.Yard
+	j := d.Jobs[3]
 	site := j.Steps[1].Site
 	item := d.Cage.Water
 	f.warpInFormation(f.place(site).point)
@@ -141,5 +149,121 @@ func TestCageDrink(t *testing.T) {
 	p.input(fieldCommand{DX: 1})
 	if f.supply.id != "" || f.count(item) != 1 || f.progress(j.Quest) != 1 {
 		t.Fatal("movement did not interrupt")
+	}
+}
+
+func pilotYardSupper(c *campaign, j *worksJob) {
+	c.t.Helper()
+	mode := os.Getenv("KITHLANDS_YARD_SUPPER")
+	if mode == "skip" {
+		return
+	}
+	f := c.f
+	save := func(name string) {
+		if out := os.Getenv("KITHLANDS_YARD_SAVES"); out != "" {
+			if err := f.writeSave(filepath.Join(out, mode+"-"+name+".json"), os.Link); err != nil {
+				c.t.Fatal(err)
+			}
+		}
+	}
+	site := j.Steps[0].Site
+	c.visit(site)
+	save("pack")
+	s := f.secondToll.dive.Supper
+	gold, food, water := f.Gold, f.count(s.Food), f.count(s.Drink)
+	action, _, cost := f.supperOrder()
+	if card := c.v.Council; card == nil || len(card.Replies) < 2 || !strings.HasSuffix(card.Replies[1].ID, ":"+action) {
+		c.fail("pack not visible at drum")
+	}
+	replyPier(c, site, ":"+action)
+	if f.Marks[roadSupper] != 1 || f.Gold != gold-cost || f.count(s.Food) != food-s.Portions || f.count(s.Drink) != water-1 {
+		c.fail("incorrect drum bill")
+	}
+	save("packed")
+	if mode == "cage" || mode == "hold" {
+		replyPier(c, site, ":leave")
+		if f.Marks[roadSupper] != 1 || c.v.Council != nil || f.progress(j.Quest) != 1 {
+			c.fail("failed to keep the packed supper")
+		}
+	}
+	at := 1
+	switch mode {
+	case "drum":
+	case "cage":
+		at = 2
+		site = j.Steps[1].Site
+		c.visit(site)
+	case "hold":
+		return
+	default:
+		c.fail("unknown break")
+	}
+	save("share")
+	hp, mp, ok := f.yardPortions()
+	if !ok || c.v.Council == nil || len(c.v.Council.Replies) <= at || !strings.HasSuffix(c.v.Council.Replies[at].ID, ":serve:"+f.supperTicket()) {
+		c.fail(fmt.Sprintf("supper hidden HP=%v MP=%v council=%+v", f.Progress.HP, f.Mana, c.v.Council))
+	}
+	before := c.budget.supplies.pulses
+	c.t.Logf("BREAK %s +%d HP +%d mana %dg HP=%v MP=%v", mode, hp, mp, cost, f.Progress.HP, f.Mana)
+	replyPier(c, site, ":serve:"+f.supperTicket())
+	if f.Marks[roadSupper] != 0 || c.budget.supplies.pulses != before+1 || f.progress(j.Quest) != 1 {
+		c.fail("missing or advanced supper")
+	}
+	c.t.Logf("BREAK served HP=%v MP=%v", f.Progress.HP, f.Mana)
+	save("used")
+}
+
+func TestYardSupper(t *testing.T) {
+	dir := trialBandDir(t)
+	p := atBalanceCage(t, dir)
+	f := p.f
+	f.questItem("done:salt_wages", 1)
+	f.questItem(yardShift, drumCalled)
+	j := f.secondToll.coal.Yard.Jobs[3]
+	drum, cage := j.Steps[0].Site, j.Steps[1].Site
+	f.warpInFormation(f.place(drum).point)
+	s := f.secondToll.dive.Supper
+	f.Gold = 0
+	f.setCount(s.Food, s.Portions)
+	f.setCount(s.Drink, 2)
+	action, _, _ := f.supperOrder()
+	f.hoistReply(drum, action)
+	if f.Marks[roadSupper] != 0 || f.count(s.Food) != s.Portions {
+		t.Fatal("unpaid pack")
+	}
+	f.saveTraining(s.Trade, tradeTraining{Skill: s.Skill, Cap: 75})
+	action, _, cost := f.supperOrder()
+	f.hoistReply(drum, action)
+	f.hoistReply(drum, action)
+	if cost != 0 || f.Marks[roadSupper] != 1 || f.count(s.Food) != 0 || f.count(s.Drink) != 1 {
+		t.Fatal("duplicate pack or cooking fee")
+	}
+	f.warpInFormation(f.place(cage).point)
+	f.Mana[healer] = 10
+	serve := "serve:" + f.supperTicket()
+	f.hoistReply(cage, serve)
+	if f.Marks[roadSupper] != 1 {
+		t.Fatal("group prompt spent on one hungry hero")
+	}
+	f.Mana[striker] = 20
+	f.Progress.HP[tank] -= 40
+	f.Cooldowns["wound:"+f.Lineup[tank]] = 10
+	hp, mp, ok := f.yardPortions()
+	card := f.pierCard(f.place(cage))
+	if !ok || len(card.Replies) != 4 || !strings.HasSuffix(card.Replies[2].ID, serve) || !strings.HasSuffix(card.Replies[3].ID, ":drink:"+f.Lineup[healer]) || card.Replies[2].Label != fmt.Sprintf(f.secondToll.coal.Yard.Drum.Share, hp, mp) {
+		t.Fatal("lost share or drink", card.Replies)
+	}
+	f.hoistReply(drum, serve)
+	f.hoistReply(cage, serve+"-stale")
+	if f.Marks[roadSupper] != 1 {
+		t.Fatal("stale or remote meal")
+	}
+	trialCheckpoint(p, dir)
+	f = p.f
+	before := f.Progress.HP[tank]
+	f.hoistReply(cage, serve)
+	f.hoistReply(cage, serve)
+	if f.Marks[roadSupper] != 0 || f.Progress.HP[tank] != before+hp || f.Mana[striker]+f.Mana[healer] != float64(30+mp) || f.count(s.Drink) != 1 || f.progress(j.Quest) != 1 || f.Leader != tank {
+		t.Fatal("wrong crew result", hp, mp, f.Progress.HP, f.Mana)
 	}
 }

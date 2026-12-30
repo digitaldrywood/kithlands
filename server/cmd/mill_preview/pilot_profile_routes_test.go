@@ -204,6 +204,11 @@ func TestEarnedProfileRoads(t *testing.T) {
 				} else {
 					end = "coal_roof"
 					p.directCoal = os.Getenv("KITHLANDS_ORCHARD_DIRECT")
+					if os.Getenv("KITHLANDS_YARD_SUPPER") != "" {
+						p.dodgeWarnings, p.skipCounters = false, true
+						p.roadAid = &roadRecovery{}
+						p.roles.matched = &roadJourney{}
+					}
 					switch p.directCoal {
 					case "":
 					case "rush", "shade":

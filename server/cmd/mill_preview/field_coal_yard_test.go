@@ -66,6 +66,9 @@ func pilotYardReturns(p *pilgrimage, dir string, skilled bool, limit int, stopBe
 			if i == 3 && n == 1 && p.skipBunks && p.provisioned && len(c.v.Party) == 1 && c.f.drumStock(j.Steps[0].Site) {
 				packForKiln(c, j.Steps[0].Site)
 			}
+			if i == 3 && n == 1 && p.directCoal != "" && os.Getenv("KITHLANDS_YARD_SUPPER") != "" {
+				pilotYardSupper(c, j)
+			}
 			s := c.f.hoistStep(j, n)
 			coalGuide(p, q, s.Site, true)
 			if out := os.Getenv("KITHLANDS_GLARE_SAVES"); out != "" && i == 2 && n == 2 && c.roles != nil && (c.roles.matched != nil || p.directCoal != "") {

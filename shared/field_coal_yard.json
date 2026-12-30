@@ -41,6 +41,9 @@
   "ring":"Ring · %s","feed":"Lure chewer · 1 Barley Lane supper",
   "start":"Pay drum! %s closing in. Retreat north to regroup.",
   "clear":"No guards in earshot. Lift the plate.",
+  "share":"Share Drovers’ supper · Crew +%d HP, +%d mana",
+  "kitchen":"After the fight, use this drum to pack a crew supper.",
+  "carry":"Share your packed supper here after the fight or at the cage.",
   "stock":"The toolroom bunk is north. Have a drink before the cage if your healer’s low.","press":"Press on to the cage","back":"Restock at the drum or head southwest. Dodge at the cage to crack the shell."
  },
  "glare":{"perch":{"x":89,"z":1104},"shadeX":92,"shade":"Stay east. Walk south to the signal lamp.","safe":"Fit the silver at the signal lamp.","flee":"Fight the kite or flee north to the vat.","alarm":"Silver flashes! The kite joins the wick thief. Run ten paces north to break away."},
