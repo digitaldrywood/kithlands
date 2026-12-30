@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · From Hanging Oven to Beryl · #354
+
+The first screen run lost over six minutes between the oven and Beryl. A directional replay at the Beam edge found a turn less than a centimetre from the leader. Short turns now look farther down the next walkable segment and allow room to round the corner. TestOrchardTurns reached Beryl from the oven, the Beam, the western edge and Rail End. TestCoalTurn still reached both brakes. These are directional tests on a trial map. A full screen replay with the change remains open.
+
 ## December 30 · A second chance at Burner’s Cross · #354
 
 The compass now points to a walkable turn when the direct route is blocked on the Orchard or Shoals. The map keeps the destination. Both brakes were reached by directional input in TestCoalTurn. The [browser run](proofs/expedition-turn-ApMKWaSV/cross.webp) checked the turn, map and both retry options after waiting out the ember. TestCoalEmber, TestCoalBrakeReading, TestCoalPicker, TestMeadowTracking, TestQuietBoardRecovery, TestShaleWell, the headless journal check, make validate-data and make balance-sim passed. Mac and browser startup and reload passed on disposable saves. End-to-end screen play is still in progress.

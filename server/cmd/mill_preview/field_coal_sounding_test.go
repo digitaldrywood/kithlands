@@ -537,3 +537,43 @@ func TestNestWhistle(t *testing.T) {
 		})
 	}
 }
+
+func TestOrchardTurns(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.awardXP(8456 - f.Progress.XP)
+	f.rest(&f.Progress)
+	f.warpInFormation(f.place("salt_clerk").point)
+	for _, id := range []string{diveFinal, "coal_wind", "coal_flue", "coal_brake", "coal_water", "coal_lift"} {
+		f.questItem("done:"+id, 1)
+	}
+	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, dodgeWarnings: true}
+	p := &pilgrimage{campaign: c, path: filepath.Join(t.TempDir(), "sounding.json")}
+	trialCheckpoint(p, trialBandDir(t))
+	f = p.f
+	f.Pinned = "coal_pitch"
+	site := f.place("coal_beryl")
+	for _, start := range []point{{94, 1112}, {73, 1125}, {47, 1124}, {54, 1133}} {
+		f.warpInFormation(start)
+		for i := 0; i < 500 && !f.near(site); i++ {
+			goal := site.point
+			if turn := f.frame(false).GuideTurn; turn != nil {
+				goal = turn.point
+			}
+			at := f.anchor()
+			if !f.mesh.clear(at, goal) || at.dist(goal) < .01 {
+				t.Error("blocked", at, goal)
+				break
+			}
+			f.direction = goal.sub(at).mul(1 / at.dist(goal))
+			f.walkLeader(.1)
+			if at == f.anchor() {
+				t.Error("stuck", at)
+				break
+			}
+		}
+		if !f.near(site) {
+			t.Error("miss", f.anchor())
+		}
+	}
+}

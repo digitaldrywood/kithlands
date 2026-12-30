@@ -175,7 +175,24 @@ func (f *fieldSession) nextTurn(v *fieldFrame) *guideTurn {
 		}
 		route := mesh.route(at, site.point)
 		if len(route) > 1 && route[len(route)-1].dist(site.point) <= interactionReach && mesh.clear(at, route[0]) {
-			cache.turn = &guideTurn{Site: id, point: route[0]}
+			turn := route[0]
+			if at.dist(turn) < 2 {
+				for _, lead := range [...]float64{4, 2, 1, .5} {
+					ahead := turn.toward(route[1], lead)
+					if distance := at.dist(turn); distance > 0 && distance < .8 {
+						past := ahead.add(turn.sub(at).mul(.8 / distance))
+						if mesh.clear(at, past) && mesh.clear(past, route[1]) {
+							turn = past
+							break
+						}
+					}
+					if at.dist(ahead) > at.dist(turn) && mesh.clear(at, ahead) {
+						turn = ahead
+						break
+					}
+				}
+			}
+			cache.turn = &guideTurn{Site: id, point: turn}
 		}
 		return cache.turn
 	}
