@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Return wave coverage · #346
+
+The shared test party started at level six and replayed visit three while checking the fourth visit’s entry points. TestReturnWaveRoutes now satisfies each visit’s level requirement and asserts the booked tier before testing both aid states. All 27 visits passed on rerun. No gameplay balance change.
+
 ## December 29 · Learn Cooking on the ferry · #346
 
 New cooks can gather dry fruit and fish near the galley. Recipe previews show what to reserve. Automated training took 64–68 seconds with no gold spent versus 65 gold in 7.4 seconds buying supplies. Two complete quest runs took 233 and 227.5 seconds. Inspected the fruit choice, fishing and feast preview in Chrome. Desktop creation through reload and targeted integrated tests passed.

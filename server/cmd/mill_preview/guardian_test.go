@@ -182,11 +182,16 @@ func TestReturnWaveRoutes(t *testing.T) {
 			t.Run(fmt.Sprintf("%s/%d", d.ID, index+2), func(t *testing.T) {
 				for _, aid := range []bool{false, true} {
 					f := contractParty(t, d.ID)
+					tier := index + 2
+					f.Progress.XP = max(f.Progress.XP, f.rules.Levels[contractLevel(tier)-1])
 					f.questItem("contract:"+d.ID, index+1)
 					if aid {
 						f.questItem("settled:"+d.ID, offerAid)
 					}
 					f.contractAction(d.ID)
+					if f.Contract == nil || f.Contract.Tier != tier {
+						t.Fatalf("expected visit %d, got %+v", tier, f.Contract)
+					}
 					f.Contract.Index = slices.IndexFunc(d.Stages, func(s contractStage) bool { return s.Waves > 1 })
 					origin := f.contractGoal().point
 					f.warp(origin)
