@@ -46,11 +46,17 @@ func TestCradleTracker(t *testing.T) {
 		for j, s := range d.Lightship.Belay.Lines[k].Stages {
 			f.Marks[belayPhase] = j
 			check(track.Posts[j], s.Task)
+			if k == 1 && f.shoalStep(i, 0).Line != d.Jobs[i].Steps[0].Line {
+				t.Fatal("forecast a bypassed guard")
+			}
 		}
 		f.Marks[belayFirst] = 2 - k
 		check(track.Approach, d.Lightship.Belay.Lines[k].Warning)
 		f.Marks[dockRigPlan] = dockRigRun
 		check(track.Pair, d.Lightship.Cradle.Alert[k])
+		if k == 1 && !strings.Contains(f.shoalStep(i, 0).Line, d.Lightship.Cradle.Alert[k]) {
+			t.Fatal("missing pair warning on slip")
+		}
 		f.Marks[belayFirst] = k + 1
 		check(track.Single, d.Lightship.Cradle.Watch[k])
 	}

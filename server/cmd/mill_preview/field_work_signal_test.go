@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -80,6 +81,11 @@ func TestSignalBoundaries(t *testing.T) {
 		if islands {
 			if l := f.rigGuard(13, 1); l == nil || l.Warning != s.Warning {
 				t.Fatal("lost rudder clue")
+			}
+			f.Marks["done:shoal_hold"] = 1
+			f.Marks[unloadAid] = 2
+			if line := f.shoalStep(13, 0).Line; !strings.Contains(line, s.Help) || strings.Contains(line, s.Warning) {
+				t.Fatal("Perren's help missing on the slip", line)
 			}
 		} else if f.hoistStep(&d.coal.Yard.Jobs[3], 1).Task != s.Warning {
 			t.Fatal("lost cage clue")
@@ -248,7 +254,26 @@ func TestEarnedWorkSignal(t *testing.T) {
 								}
 								pilotRigGuard(p, 13, n, step.Site, guard)
 							}
-							pierChoice(c, step.Site, fmt.Sprintf(":%d:%d:%d", n, step.Correct, f.shoalToken()))
+							c.visit(step.Site)
+							if n == 0 {
+								guard := f.rigGuard(13, 1)
+								if guard == nil || c.v.Combat || c.v.Council == nil || !strings.Contains(c.v.Council.Clue, guard.Warning) || !strings.Contains(c.v.Council.Clue, "Fouled tiller") {
+									c.fail("missing advance warning on the slip")
+								}
+								save("slip")
+							}
+							replyPier(c, step.Site, fmt.Sprintf(":%d:%d:%d", n, step.Correct, f.shoalToken()))
+							if n == 0 {
+								track := f.secondToll.shoals.Lightship.Cradle.Tracker[1]
+								want := track.Approach
+								if quick {
+									want = track.Pair
+								}
+								if f.Progress.Message != want || mintGuideEntry(t, c.v, o.ID).Objective != want {
+									c.fail("wrong rudder approach: " + f.Progress.Message)
+								}
+								save("approach")
+							}
 						} else {
 							if size == 1 && f.Progress.HP[0]*4 < c.v.Party[0].MaxHP*3 {
 								if n == 0 && quick && f.count("barley_supper") > 0 {

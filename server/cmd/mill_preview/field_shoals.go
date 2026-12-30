@@ -689,6 +689,12 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 				}
 			}
 		}
+	case 13:
+		if n == 0 && (f.belayMark(belayFirst) == 1 || f.Marks[dockRigPlan] == dockRigRun) {
+			if guard := f.rigGuard(i, 1); guard != nil {
+				s.Line += " " + guard.Warning
+			}
+		}
 	case 17:
 		mark := int(f.Seed >> 3 & 1)
 		if n == 0 {
@@ -1616,6 +1622,8 @@ func (f *fieldSession) shoalReply(site, verb string) {
 	f.questItem(q.Event, 1)
 	f.Progress.Message = q.ReturnNote
 	if n+1 < q.Goal {
-		f.Progress.Message = f.shoalStep(i, n+1).Task
+		q.Objective = f.shoalStep(i, n+1).Task
+		f.rigObjective(i, n+1, &q)
+		f.Progress.Message = q.Objective
 	}
 }

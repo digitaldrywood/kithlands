@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Lightship signal · #354
+
+[Aster and the fathom marks](proofs/expedition-choices-sjHsogbZ/bloom.webp) warn about the second enemy and point out the southern approach. TestEarnedWorkSignal passed eight earned departures. A solo hero at the winch who signalled dropped to 13% health fighting two enemies in 85.9 simulated seconds. Walking the report back and approaching from the south took 68.5 seconds, one kill and a low of 53%. The trio stayed at or above 79% on both winch routes. Integrated headless Mac creation, trial load, Chromium saved arrival and reload, make validate-data and make balance-sim passed. Full suite still running on the earlier revision.
+
 ## December 30 · Beryl’s last copper leaf · #354
 
 [The bowl and west gate](proofs/expedition-choices-sjHsogbZ/guidebowl.webp) explain who the whistle protects. [The other path](proofs/expedition-choices-sjHsogbZ/reedboard.webp) warns about the hound and offers the reed at the valve. Inspected six headless Chromium scenes across both roads. TestEarnedCopperLeaf reached the roof uninterrupted in 1,697.6 simulated seconds solo and 1,582.9 with a trio, zero downs. The solo pilot used all seven meals and three waters. The trio needed none.

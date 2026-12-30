@@ -149,7 +149,7 @@ func (f *fieldSession) rigGuard(i, n int) *spareLine {
 		advised := *l
 		advised.Warning = s.Warning
 		if f.guardHelper(l.Guard) != nil {
-			advised.Warning += " " + s.Help
+			advised.Warning = s.Help
 		}
 		return &advised
 	}
