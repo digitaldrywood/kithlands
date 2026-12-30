@@ -29,6 +29,7 @@ type winterCargo struct {
 	Stable  string
 	Jobs    []cargoJob
 	Reset   string
+	Dray    winterDray
 }
 
 type cargoJob struct {
@@ -100,6 +101,9 @@ func (f *fieldSession) checkCargo() error {
 		if f.place(host).ID == "" || f.place(shop).Kind != "merchant" || f.place(town+"_camp").Kind != "rest" {
 			return fmt.Errorf("invalid winter stop %s", host)
 		}
+	}
+	if err := cargo.Dray.check(); err != nil {
+		return err
 	}
 	if f.place(cargo.Stable).Kind != "merchant" {
 		return fmt.Errorf("missing pump stable")
@@ -191,6 +195,9 @@ func (f *fieldSession) cargoBook(book []questDef) []questDef {
 		} else if n == 1 {
 			q.Objective = j.Finish.Task
 		}
+		if q.ID == drayJob {
+			f.drayGuide(&q)
+		}
 		book = append(book, q)
 	}
 	return f.cloakBook(f.appendRig(f.quenchBook(book)))
@@ -250,6 +257,15 @@ func (f *fieldSession) cargoCard(site fieldSite, c *councilCard, add func(string
 		}
 	}
 	c.Quest, c.Question, c.Clue = j.Quest.Name, s.Task, s.Line
+	if j.Quest.ID == drayJob && n == 0 {
+		sled := &f.secondToll.cargo.Dray
+		if f.Marks[drayStage] > 0 {
+			c.Question, c.Clue = f.drayTask(), sled.Guide
+			add("park", sled.Park)
+			return c
+		}
+		c.Clue += " " + sled.Hint
+	}
 	if _, hint := f.ridgeDray(j); n == 0 && hint != "" {
 		c.Clue += " " + hint
 	}
@@ -262,6 +278,9 @@ func (f *fieldSession) cargoCard(site fieldSite, c *councilCard, add func(string
 			label += fmt.Sprintf(" · +%d XP", f.questXP(q.Level, q.XP+j.ExtraXP)-f.questXP(q.Level, q.XP))
 		}
 		add(fmt.Sprintf("%d:%d", n, i), label)
+	}
+	if j.Quest.ID == drayJob && n == 0 {
+		add("sled", f.secondToll.cargo.Dray.Offer)
 	}
 	if n == 0 && f.done(d.Quest.ID) {
 		add("0:2", d.Split)
@@ -326,6 +345,9 @@ func (f *fieldSession) cargoReply(site, verb string) {
 		f.Progress.Message = q.ReturnNote
 		return
 	}
+	if q.ID == drayJob && f.drayReply(verb) {
+		return
+	}
 	size := 1
 	switch verb {
 	case "0:0":
@@ -382,6 +404,9 @@ func (f *fieldSession) endCargo(msg string) {
 }
 
 func (f *fieldSession) checkCargoDefense() {
+	if f.Marks[drayStage] != 0 {
+		f.advanceDray()
+	}
 	i := f.Marks[cargoDefense]
 	if i == 0 {
 		return

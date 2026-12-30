@@ -32,6 +32,8 @@ In Saltglass, take the family’s sale order to the Mint. What happened with the
 
 At level 8, finish the wick delivery and ask Anet for **The wrong side of the light**. At the [hospice ink slab](docs/proofs/expedition-glint-3xskv1hX/glint.webp), use iron ink, pay the scribe 36 gold or grind one iron and one sage if you know Enchanting. Follow Nell’s whistle to the lookout, then choose a cloak suited to the wearer.
 
+At level 9, you can [pull the medicine sled](docs/proofs/expedition-sled-M7k61QH1/sled.webp) east on foot. Aim for the blue flags. If the brake catches, walk back west to the orange flags before trying again. Bulwark can steady a crossing. Bringing Anet the whole bolt of cloth on the previous delivery widens the shelters.
+
 ## Bring the night crew home
 
 At level 13, finish The Other Landing and ask Maud about **Two coats on a peg**. Start at the landing the night boat missed. Bring a flax bandage or two trail rations. A cook can stretch one ration between the porters. At the [night winch](docs/proofs/expedition-skiff-lisdKwds/skiff.webp), put the recovered skiff on the second crossing or ask Dory to bring a fresh bandage to her locker each dawn. You keep your original crossing and daily share either way.

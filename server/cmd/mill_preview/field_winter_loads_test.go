@@ -161,6 +161,10 @@ func pilotWinterDeliveries(p *pilgrimage, first int, party bool) {
 		}
 		p.campFit()
 		p.checkpoint("Supply departure")
+		if i == 3 && os.Getenv("KITHLANDS_DRAY_SLED") == "1" {
+			pilotMedicineSled(p)
+			continue
+		}
 		pilotLoad(p, i, party)
 		if mode := os.Getenv("KITHLANDS_WATER_SHARE"); i == 1 && (mode == "equal" || mode == "ward") {
 			pilotQuench(c, mode, true)

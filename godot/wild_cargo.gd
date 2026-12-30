@@ -119,3 +119,97 @@ static func carve(id: String) -> ArrayMesh:
 			for x in [-.51,.51]:
 				c.slab(Vector3(x, 1., -.64), Vector3(.095, .7, .87), brass)
 	return c.finish()
+
+
+static func _medicine_sled(land) -> MeshInstance3D:
+	var c := preload("res://wild_carving.gd").new("hospice runners")
+	var reins := preload("res://wild_carving.gd").new("sled reins")
+	for side in [-1., 1.]:
+		var x: float = side * .36
+		c.slab(Vector3(x, .08, 0.), Vector3(.08, .13, 1.52), "512f20")
+		c.slab(Vector3(x, .025, 0.), Vector3(.084, .035, 1.54), "686673")
+		c.beam(Vector3(x, .08, -.75), Vector3(x, .27, -.95), .062, "b38450")
+		c.beam(Vector3(x, .27, -.95), Vector3(x, .38, -.92), .052, "c69954")
+		reins.rope(Vector3(x, .28, 0.), Vector3(0., .83, -1.), .09, .027, "b58349")
+	for i in 7:
+		c.slab(Vector3(0., .19, -.66 + .21 * i), Vector3(.95, .095, .195), "a56e3e" if i % 2 else "825130")
+	c.slab(Vector3(0., .48, .05), Vector3(.77, .49, .93), "6b3d25")
+	c.slab(Vector3(0., .77, .05), Vector3(.84, .12, 1.), "216791")
+	for z in [-.29, .39]:
+		c.slab(Vector3(0., .56, z), Vector3(.86, .61, .075), "d4a451")
+	c.slab(Vector3(0., .85, .05), Vector3(.33, .036, .33), "e7d5a4", PI * .25)
+	c.slab(Vector3(0., .878, .05), Vector3(.19, .032, .19), "0e4c71", PI * .25)
+	var sled := MeshInstance3D.new()
+	sled.mesh = c.finish()
+	sled.material_override = land.materials.Craft
+	var traces := MeshInstance3D.new()
+	traces.name = "Traces"
+	traces.mesh = reins.finish()
+	traces.material_override = land.materials.Craft
+	traces.position.z = -.94
+	sled.add_child(traces)
+	sled.hide()
+	land._scenery(sled)
+	return sled
+
+
+static func _windbreak(land, retry: bool) -> MeshInstance3D:
+	var c := preload("res://wild_carving.gd").new("hospice flags")
+	var cloth := "e35b27" if retry else "138a9e"
+	for i in 32:
+		var a := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 32.)
+		var b := a.rotated(Vector3.UP, TAU / 32.)
+		c.beam(a, b, .042, cloth if i % 4 else "f1c560", -1., 5)
+	for sign_z in [-1., 1.]:
+		var base := Vector3(0., -.1, sign_z)
+		c.beam(base, base + Vector3.UP * .99, .034, "693f2a")
+		for i in 3:
+			var pos := base + Vector3(0., .58 + i * .15, 0.)
+			c.beam(pos, pos + Vector3.UP * .1, .038, "efbb5f")
+		var flag := Vector3(-.38 if retry else .38, -.1, .08)
+		var tip := base + Vector3.UP * .94
+		var hem := tip - Vector3.UP * .24
+		c.quad(tip, tip + flag, hem, tip, cloth)
+		c.quad(tip, hem, tip + flag, tip, cloth)
+	var marker := MeshInstance3D.new()
+	marker.mesh = c.finish()
+	marker.material_override = land.materials.Craft
+	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	marker.hide()
+	land._scenery(marker)
+	return marker
+
+
+static func pull_dray(land, state: Dictionary, point: Vector3) -> void:
+	if not land.dray_sled:
+		land.dray_sled = _medicine_sled(land)
+		land.dray_shelter = _windbreak(land, false)
+		land.dray_reset = _windbreak(land, true)
+	var sled: MeshInstance3D = land.dray_sled
+	var retry := bool(state.get("reset", false))
+	land.dray_shelter.visible = not state.is_empty() and not retry
+	land.dray_reset.visible = not state.is_empty() and retry
+	if state.is_empty():
+		sled.hide()
+		return
+	var marker: MeshInstance3D = land.dray_reset if retry else land.dray_shelter
+	var target := Vector3(state.x, 0., state.z)
+	target.y = land.footing.height(target) + .09
+	marker.position = target
+	marker.scale = Vector3(state.radius, 1., state.radius)
+	var link := point - sled.position
+	link.y = 0.
+	var length := link.length()
+	if not sled.visible or length > 6.:
+		link = Vector3.RIGHT
+		length = 2.
+	elif length < .1:
+		link = -sled.basis.z
+	var heading := link.normalized()
+	var reach := clampf(length, 1.3, 2.)
+	var at := point - heading * reach
+	sled.get_node("Traces").scale.z = reach - .94
+	at.y = land.footing.height(at)
+	sled.position = at
+	sled.rotation.y = atan2(-heading.x, -heading.z)
+	sled.show()

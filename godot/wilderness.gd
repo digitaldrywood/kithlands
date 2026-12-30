@@ -28,6 +28,9 @@ var pressure_plates: Array[Dictionary] = []
 var picker_tree := Vector3.ZERO
 var picker_brake := Vector3.ZERO
 var picker: Dictionary
+var dray_sled: MeshInstance3D
+var dray_shelter: MeshInstance3D
+var dray_reset: MeshInstance3D
 var test_wagon: MeshInstance3D
 var braking_strip: MeshInstance3D
 var retry_strip: MeshInstance3D
@@ -767,6 +770,8 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 		_initialize_land()
 	if _launch.channel.has_area() and is_instance_valid(boat_lead) and (_progress.has("launch") or _launch.boat.hull):
 		_launch.follow(self, _progress.get("launch", {}), boat_lead, get_process_delta_time())
+	if _progress.has("dray") or (dray_sled and dray_sled.visible):
+		_stations.PIERS["load"].pull_dray(self, _progress.get("dray", {}), point)
 	if picker or _progress.has("coal_picker"):
 		_stations.PIERS.coal.signal_picker(self, point, int(_progress.get("coal_picker", 0)))
 	if test_wagon and (test_wagon.visible or _progress.has("choir_cart")):

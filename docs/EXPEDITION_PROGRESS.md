@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Rime’s hospital dray · #346
+
+The last bottle delivery offers the sled, a defended case or the whole chest. Through three windbreaks the sled follows its tow ropes, shows the next shelter and marks a missed crossing in orange. Steering, an active Bulwark, retreat, a previous chest save and both earned reloads passed. TestDrayEarnedReload was skipped in the main selection and passed separately with KITHLANDS_SLED_REPLAY. The matched Mira delivery took 51.3 simulated seconds versus 73.5, although total time through 20 rose from 4941 to 4948.5 seconds with one fewer meal consumed. Chrome proof is in docs/proofs/expedition-sled-M7k61QH1/sled.webp. A 360-sample headless Godot check verified hitch position, marker resets and cleanup.
+
 ## December 29 · Z02.33 · The wrong side of the light · #346
 
 Anet now offers the Lamplighter’s cloak after the level 8 wick delivery. TestCloakFits checked both affixes on 38 legal paths. TestFogLamp covered prepared ink at level 8. Two earned level 15 returns passed TestEarnedFogLamp with a trained enchanter and a player paying a scribe. Both equipped their reward and reloaded. The two offers were inspected in Chrome at docs/proofs/expedition-glint-3xskv1hX/glint.webp. The planning checker now validates 433 briefs.
