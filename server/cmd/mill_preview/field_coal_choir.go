@@ -40,14 +40,15 @@ type coalChoir struct {
 	Filter   steamFilter
 	Rescue   choirRescueDef
 	Striker  struct {
-		Drain, Repair              int
-		Hammer, Pitch, Muted, Live string
-		Empty, Bait, Slate         string
-		hammerOff, pipeOff         []fieldPhase
+		Drain, Repair               int
+		Hammer, Pitch, Muted, Live  string
+		Empty, Bait, Slate          string
+		hammerOff, pipeOff, bothOff []fieldPhase
 	}
 	Trolley slateTrolley
 	Shelter slateShelter
 	Spring  springWatch
+	Crew    strikerCrew
 
 	Choir struct {
 		fieldRect
@@ -215,6 +216,9 @@ func (f *fieldSession) checkChoir() error {
 	if len(a.Warning) != len(d.Phases) || slices.Contains(a.Warning, "") || slices.Contains([]string{a.Offer, a.Question, a.Plan, a.Launch, a.Cancel, a.Task, a.Retry, a.Failed, a.Help, a.Clear, a.Won}, "") || strings.Count(a.Help, "%s") != 1 {
 		return fmt.Errorf("invalid choir rescue")
 	}
+	if err := d.Crew.check(f); err != nil {
+		return err
+	}
 	r := &d.Striker
 	if len(d.Jobs[3].Steps) != 2 || len(d.Jobs[3].Steps[0].Choices) != 2 || r.Drain < 1 || r.Drain > fieldMaxMana || r.Repair <= d.Repair || r.Repair > 100 || r.Hammer == "" || r.Pitch == "" || r.Muted == "" || r.Live == "" || r.Slate == "" || r.Bait == "" || strings.Count(r.Empty, "%s") != 1 || d.Phases[2].Rebound == "" || d.Phases[1].Levy.Aim != "mana" {
 		return fmt.Errorf("invalid glass striker")
@@ -226,6 +230,8 @@ func (f *fieldSession) checkChoir() error {
 	r.hammerOff[1].Levy.Warning = fmt.Sprintf(r.Live, r.Drain)
 	r.pipeOff[1].ResonateOnHit = false
 	r.pipeOff[1].Levy.Warning = r.Pitch
+	r.bothOff = slices.Clone(r.pipeOff)
+	r.bothOff[0].Levy.Warning = r.Muted
 	q := d.Jobs[3].Quest
 	if d.Slot == "" || q.Keepsake == nil || q.Quality < 1 || q.Quality >= len(f.economy.Rarities) || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == choirKeeper && p.Level == 20 && f.inChoir(p.point) }) {
 		return fmt.Errorf("invalid Choir keeper")
@@ -343,6 +349,9 @@ func (f *fieldSession) choirStep(i, n int) riverStep {
 			}
 			return s
 		}
+		if n == 3 {
+			return f.strikerStep(s)
+		}
 		tone := int(f.Seed & 1)
 		if n == 2 && f.choirTime() == 0 {
 			s = j.Steps[0]
@@ -370,6 +379,10 @@ func (f *fieldSession) choirStep(i, n int) riverStep {
 			s.Task += " " + fmt.Sprintf(d.Clock, f.choirTime())
 		}
 	case 3:
+		if n == 0 && f.Marks[strikerFelt] == wrapDrum {
+			s.Line = d.Crew.Wrapped
+			s.Choices = []string{d.Crew.Both}
+		}
 		if n == 0 && f.Marks[choirRetry] > 0 {
 			s.Task = d.Rescue.Retry
 		}
@@ -383,6 +396,9 @@ func (f *fieldSession) choirStep(i, n int) riverStep {
 				s.Line = fmt.Sprintf(d.Striker.Live, d.Striker.Drain)
 			case pipeDamped:
 				s.Line = d.Striker.Hammer
+				if f.Marks[strikerFelt] == wrapDrum {
+					s.Line = d.Crew.Wrapped
+				}
 			}
 			s.Line += " " + d.Danger
 		}
@@ -437,6 +453,13 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 		}
 		if i > 0 && i <= 2 && f.Marks[hoodHelp] == i+1 {
 			q.Coda = d.Hood.After[i-1]
+		}
+		if k := f.Marks[strikerFelt]; i == 2 && (k == wrapDrum || k == coverCrew) {
+			q.Coda = strings.TrimSpace(q.Coda + " " + d.Crew.Report[k-1])
+			q.ReadyLine += " " + d.Crew.Report[k-1]
+		} else if i == 2 && f.Marks[strikerQuiet] == 2 {
+			q.Coda = strings.TrimSpace(q.Coda + " " + d.Crew.Later)
+			q.ReadyLine += " " + d.Crew.Later
 		}
 		if i == 1 {
 			if f.Marks[hoodHelp] == 1 {
@@ -592,6 +615,12 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 	}
 	if i == 1 && n == 1 {
 		d.Grate.card(f, c, add)
+		return c
+	}
+	if i == 2 && n == 3 && f.Marks[strikerQuiet] > 0 {
+		for k, label := range s.Choices {
+			add(fmt.Sprintf("felt:%d", k), label)
+		}
 		return c
 	}
 	if i == 4 && n == 1 && f.Marks[cartSignal] != 0 {
@@ -778,7 +807,14 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 			f.Marks[leafAnswered] = 1
 		}
 		delete(f.Marks, choirUntil)
+	case i == 2 && n == 3:
+		if !f.ringRepair(verb) {
+			return
+		}
 	case i == 3:
+		if n == 0 && f.Marks[strikerFelt] == wrapDrum && verb == "0:0" {
+			verb = "0:1"
+		}
 		if n == 0 {
 			f.ringOrr(site, verb, q)
 			return
@@ -839,6 +875,10 @@ func (f *fieldSession) choirImpact(e *foeState, cast string, caught int) {
 			f.Progress.Message = d.Striker.Muted
 			return
 		case pipeDamped:
+			if f.Marks[strikerFelt] == wrapDrum {
+				f.Progress.Message = d.Striker.Muted
+				return
+			}
 			rate = d.Striker.Repair
 		}
 		amount := min(e.MaxHP-e.HP, e.MaxHP*rate*caught/100)

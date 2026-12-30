@@ -810,6 +810,10 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		f.nightDefeat(e.ID)
 		return
 	}
+	if bit := strikerBit(e.ID); bit != 0 {
+		f.scavengerDown(bit)
+		return
+	}
 	if bit := grateBit(e.ID); bit != 0 {
 		f.grateDefeat(bit)
 		return
@@ -2510,6 +2514,9 @@ func (f *fieldSession) fight(dt float64) {
 	}
 	if f.Marks[lighterMark]&lighterBoth != 0 {
 		f.checkLighterLine()
+	}
+	if f.Marks[strikerWave] != 0 {
+		f.checkScavengers()
 	}
 	f.advanceHelmWatch()
 	if f.Marks[graftPack] != 0 {

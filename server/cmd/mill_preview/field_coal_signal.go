@@ -172,7 +172,7 @@ func (f *fieldSession) advanceSignal() {
 }
 
 func (f *fieldSession) ferraReady() bool {
-	return f.Marks[coalPicker] == 2 && f.done("coal_brake") && f.bottlesSent() && f.done("coal_lift") && f.Marks[ferraCaught] == 0 && f.Marks[bottlePaid] == 0
+	return f.Marks[coalPicker] == 2 && f.done("coal_brake") && f.bottlesSent() && f.done("coal_lift") && !f.extraFelt() && f.Marks[bottlePaid] == 0
 }
 
 func (f *fieldSession) ferraChase() bool {

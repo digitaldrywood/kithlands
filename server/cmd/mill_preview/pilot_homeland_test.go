@@ -110,6 +110,9 @@ func (p *homelandPilot) recover() {
 		}
 	}
 	for _, item := range []string{meal, "water"} {
+		if item == "water" && c.f.count(item) == 1 && saveStrikerWater(c) {
+			continue
+		}
 		if item == meal && c.v.Party[0].HP*5 >= c.v.Party[0].MaxHP*4 || item == "water" && c.f.Mana[0] >= 70 || c.f.count(item) == 0 {
 			continue
 		}

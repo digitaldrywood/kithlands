@@ -27,7 +27,7 @@ type roadFights struct {
 func (j *roadJourney) record(c *campaign, r *roadRoles) {
 	e := c.pressure
 	b := &j.route
-	if grateBit(e.id) != 0 || e.id == coalHound && c.f.Marks[coalPicker] != 0 {
+	if strikerBit(e.id) != 0 || grateBit(e.id) != 0 || e.id == coalHound && c.f.Marks[coalPicker] != 0 {
 		b = &j.optional
 	}
 	switch e.id {

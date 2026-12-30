@@ -127,6 +127,9 @@ func pilotChoirRoute(p *pilgrimage, dir string, valve int, boss bool, shift int,
 			choice := s.Correct
 			if i == 3 && n == 0 {
 				choice = c.f.choirSupply()
+				if c.f.Marks[strikerFelt] == wrapDrum {
+					choice = 0
+				}
 				if out := os.Getenv("KITHLANDS_ORR_PROOF"); out != "" {
 					c.visit(s.Site)
 					c.t.Setenv("KITHLANDS_YARD_PROOF", out)
@@ -175,7 +178,10 @@ func pilotChoirRoute(p *pilgrimage, dir string, valve int, boss bool, shift int,
 					s = c.f.choirStep(i, n)
 				}
 			}
-			if i == 1 && n == 1 && c.roles != nil && c.roles.matched != nil && os.Getenv("KITHLANDS_GRATE") != "" {
+			if i == 2 && n == 3 && p.continuous && os.Getenv("KITHLANDS_STRIKER") != "" {
+				c.visit(s.Site)
+				pilotStriker(c, s.Site, os.Getenv("KITHLANDS_STRIKER"))
+			} else if i == 1 && n == 1 && c.roles != nil && c.roles.matched != nil && os.Getenv("KITHLANDS_GRATE") != "" {
 				c.visit(s.Site)
 				pilotGrate(c, s.Site, os.Getenv("KITHLANDS_GRATE"), nil)
 			} else {

@@ -96,6 +96,8 @@ func (f *fieldSession) bottleReceipt() (string, string) {
 	}
 	if f.Marks[ferraCaught] == 1 {
 		end += " " + f.secondToll.coal.Choir.Trolley.Signal.Ferra.Report[roof-1]
+	} else if f.Marks[strikerFelt] == coverCrew {
+		end += " " + f.secondToll.coal.Choir.Crew.Parcel[roof-1]
 	}
 	return end, f.bottleList(fitterParcel{})
 }
@@ -136,7 +138,7 @@ func (f *fieldSession) bottleUnits(i int, exchange bool) int {
 	if i+1 == crew {
 		n++
 	}
-	if i+1 == roof && !exchange || i+1 != roof && f.Marks[ferraCaught] == 1 {
+	if i+1 == roof && !exchange || i+1 != roof && f.extraFelt() {
 		n++
 	}
 	return n * b.Crews[i].Units

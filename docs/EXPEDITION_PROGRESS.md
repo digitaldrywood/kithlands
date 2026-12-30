@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · A walking chord · #354
+
+[The Glass striker in Chrome](proofs/expedition-pump-AiGQbNSe/chord.webp) offers a quiet crossing or a rescue. Skipping a drink and spending the water on the flue raised solo minimum health in the rescue from 20% to 54% and reduced trio damage from 92 to zero. The Orchard pilot finished from Mint to home both ways in solo and trio play. The first combined dry run also returned both parties home. TestStrikerRetry and TestStrikerPayoff passed. On the other road [the two attacks](proofs/expedition-pump-AiGQbNSe/brake.webp) showed 2.1 and 3.2 seconds remaining after choosing the wrong brake. The combined split tow reached home with the solo hero and trio. Human reaction time remains unmeasured.
+
 ## December 30 · The loaded tow · #354
 
 [The Box of warrants in Chrome](proofs/expedition-pump-AiGQbNSe/tow.webp) lets the crew choose an exhibit before risking the barge. Twelve earned departures on the first pass covered both exhibits, both attackers together, escape, the ordinary ferry and wipe recovery in solo and trio play. The hook now lands later than the rivet. The second solo comparison reached 62% minimum health when splitting the attackers and 42% when rushing. The party recovered the shoe in the combined split run. Full road checks remain open.

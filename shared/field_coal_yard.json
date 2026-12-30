@@ -49,7 +49,7 @@
   "share":"Share Drovers’ supper · Crew +%d HP, +%d mana",
   "kitchen":"After the fight, use this drum to pack a crew supper.",
   "carry":"Share your packed supper here after the fight or at the cage.",
-  "stock":"The toolroom bunk is north. Have a drink before the cage if your healer’s low.","press":"Press on to the cage","back":"Restock at the drum or head southwest. Dodge at the cage to crack the shell."
+  "stock":"Toolroom bunk north. Drink for the cage. Save one water to split the scavengers at the glass striker.","press":"Press on to the cage","back":"Restock at the drum or head southwest. Dodge at the cage to crack the shell."
  },
  "glare":{"perch":{"x":89,"z":1104},"shadeX":92,"shade":"Stay east. Walk south to the signal lamp.","safe":"Fit the silver at the signal lamp.","flee":"Fight the kite or flee north to the vat.","alarm":"Silver flashes! The kite joins the wick thief. Run ten paces north to break away."},
  "signal":{"foes":["yard_clinker","yard_cowl"],"offer":"Myra has the other end of the rope. Send your report from here?","risk":"Eat before the cage. The kite joins the crab there. Run ten paces north to shake it. Return to Myra to avoid the alarm, then spread at the cage.","warning":"Set ballast south of the ropes. Both guards are coming. Run 10 m north of the cage to lose the kite.","alarm":"Kite inbound! Pull north to lose it."},

@@ -210,6 +210,8 @@ Before the balance cage, [pack Drovers’ supper at the Pay drum](docs/proofs/ex
 
 If both fitters make it through the grate, listen to Pell’s report on the roof. Their [offer at the Soot cage](docs/proofs/expedition-crossroads-McnKIqSF/fitters.webp) depends on how you got them out. Check your First Aid skill before trading the roof share for Moonblossom bandages.
 
+During A walking chord, listen for the tapping beneath the Glass striker. [Ring for the repair crew](docs/proofs/expedition-pump-AiGQbNSe/chord.webp) to take both scavengers together, or save a water from the Pay drum to flood the flue and separate them. Return to the striker after the fight. Use the felt against Orr or cover the crew that missed out on the roof.
+
 After the roof is finished, visit the Soot cage before fighting Orr. [Check the crew parcel](docs/proofs/expedition-shipment-9ZksoPha/cage.webp) to take the original shipment, trade some of it for three waters or leave it on the wagon. You can collect it once, here or at the Tip Yard.
 
 ## Choose your pay at the Mint

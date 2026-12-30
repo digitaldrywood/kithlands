@@ -147,7 +147,10 @@ func pilotCageShipment(p *pilgrimage, dir string) {
 	food, ore, water := c.f.count("barley_supper"), c.f.count("silver"), c.f.count("water")
 	trade := c.f.Marks[choirRoof]
 	crew := c.f.Marks[bottleCrew]
-	felt := c.f.Marks[ferraCaught]
+	felt := 0
+	if c.f.extraFelt() {
+		felt = 1
+	}
 	foodLots, oreLots := 2-crew, crew-1
 	if mode == "keep" {
 		foodLots += 2 - trade

@@ -567,6 +567,9 @@ func (f *fieldSession) sowDormant(id string) bool {
 	if id == graftHound {
 		return f.Marks[leafCalled] == 1
 	}
+	if bit := strikerBit(id); bit != 0 {
+		return f.Marks[strikerWave]&bit == 0
+	}
 	if bit := grateBit(id); bit != 0 {
 		return f.Marks[grateWave]&bit == 0
 	}
@@ -624,6 +627,9 @@ func (f *fieldSession) sowSpec(id string, s *foeSpec) {
 			s.Phases = d.Striker.hammerOff
 		case pipeDamped:
 			s.Phases = d.Striker.pipeOff
+			if f.Marks[strikerFelt] == wrapDrum {
+				s.Phases = d.Striker.bothOff
+			}
 		default:
 			s.Phases = d.Phases
 		}
