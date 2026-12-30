@@ -55,7 +55,11 @@ func (g *game) newFieldWithSeed(dir, path string, seed int64) (*fieldSession, er
 	if err := f.initBlessings(dir); err != nil {
 		return nil, err
 	}
-	for _, card := range careerCards(f.heroes) {
+	for id, card := range careerCards(f.heroes) {
+		m := f.rules.Maneuvers[id]
+		if m.Name == "" || m.Icon == "" || m.Description == "" || m.UpgradeDescription == "" || m.Cost <= 0 || m.Cost > 100 || m.Cooldown <= 0 || m.Range < 0 {
+			return nil, fmt.Errorf("invalid maneuver for %s", id)
+		}
 		if f.rules.StarterDefense[card.StarterArmor] < 1 {
 			return nil, fmt.Errorf("missing starting defense for %s (%s)", card.Title, card.StarterArmor)
 		}
@@ -1433,7 +1437,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	}
 	bag := fmt.Sprintf("%s %d • %s %d • %s %d", f.Herb, s.Herbs, f.Crop, s.Crops, f.data.ConsumableByID(f.Potion).Name, s.Potions)
 	frame := fieldFrame{AutoLoot: f.AutoLoot, Trackable: []string{}, fieldCast: f.Casting, Party: make([]fieldMember, 0, s.Size), Enemies: make([]fieldEnemy, 0, len(f.Foes)), Leader: f.Leader, Formation: f.Formation,
-		Target: f.Target, Skills: append(make([]fieldSkill, 0, len(f.rules.Skills)+1), f.rules.Skills...), Events: f.events, Nearby: []fieldOption{}, Level: f.level(), NextLevelXP: f.nextLevelXP(), XP: s.XP, Gold: f.Gold,
+		Target: f.Target, Skills: append(make([]fieldSkill, 0, len(f.rules.Skills)+2), f.rules.Skills...), Events: f.events, Nearby: []fieldOption{}, Level: f.level(), NextLevelXP: f.nextLevelXP(), XP: s.XP, Gold: f.Gold,
 		Gear: gear, GearRank: f.companyGear(s, f.Lineup[tank]).Weave + s.Weapon, Bag: bag, Message: s.Message,
 		Planted: s.Growth > 0, Ripe: s.Growth == ripe, Herbs: !s.Picked || f.investigationAt("mint") != nil, Boons: []string{}, Available: make([]string, 0, len(f.world.Sites)), Path: append([]point{}, f.path...)}
 	frame.Cistern = f.cisternView()
@@ -1769,6 +1773,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		}
 	}
 	frame.Skills = append(frame.Skills, f.ancestralAbility().fieldSkill)
+	if f.activeLevel() >= maneuverLevel-1 {
+		frame.Skills = append(frame.Skills, f.readyManeuver().fieldSkill)
+	}
 	if !f.drillCounter(&frame) {
 		f.counterHint(frame.Skills)
 	}

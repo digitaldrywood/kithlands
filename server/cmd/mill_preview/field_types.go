@@ -295,6 +295,7 @@ type fieldRules struct {
 	BasicSkills     map[string]fieldSkill `json:"basic_skills"`
 	Levels          []int
 	Mastery         masteryRules
+	Maneuvers       map[string]classManeuver
 	Ancestry        map[string]ancestralSkill
 	Origin          struct {
 		Health         float64

@@ -346,7 +346,7 @@ const impactTolerance = 1e-9
 
 func (f *fieldSession) expiredCounter(id string, dt float64) bool {
 	switch id {
-	case "interrupt":
+	case "art_anchor_" + f.Lineup[f.Leader], "interrupt":
 		e := f.foe(f.Target)
 		return e != nil && liveBlast(e) && e.Remaining <= dt+impactTolerance
 	case "guard":
@@ -413,6 +413,10 @@ func (f *fieldSession) patientReason(skill fieldSkill, slot int) string {
 }
 
 func (f *fieldSession) castFor(id, patient string) {
+	if strings.HasPrefix(id, "art_") {
+		f.useManeuver(id)
+		return
+	}
 	if s := f.ancestralAbility(); s.ID == id {
 		f.useHeritage(s)
 		return

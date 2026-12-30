@@ -168,6 +168,7 @@ var inspecting := false
 var hold_serial := 0
 var held_skill := -1
 var lineage_press := ""
+var maneuver_press := ""
 var gains: Array[int] = []
 var glow := 0.0
 var march := preload("res://field_hint_button.gd").new()
@@ -207,7 +208,7 @@ var skills: Array = []:
 		_check_lineage()
 var danger := 0
 var high_contrast := false
-var action_keys := "123456789"
+var action_keys := "1234567890"
 var incoming_hero := "":
 	set(value):
 		incoming_hero = value
@@ -290,7 +291,7 @@ static func portrait(id: String, fallback: Texture2D = null) -> Texture2D:
 
 
 func _init() -> void:
-	for i in 9:
+	for i in 10:
 		slots.append(Node2D.new())
 		_slot_display.append([])
 
@@ -531,6 +532,15 @@ func _lineage_id() -> String:
 
 
 func _check_lineage() -> void:
+	if held_skill == 9 or hovered == 9:
+		if incoming_hero or skills.size() <= 9 or skills[9].id != maneuver_press:
+			if held_skill == 9:
+				_release_skill(9)
+				inspecting = true
+			if hovered == 9:
+				hovered = -1
+				touch_tip_left = 0.
+				_redraw()
 	if (held_skill != 8 and hovered != 8) or _lineage_id() == lineage_press:
 		return
 	if held_skill == 8:
@@ -543,6 +553,10 @@ func _check_lineage() -> void:
 
 
 func _preview(i: int) -> void:
+	if i == 9:
+		if incoming_hero or skills.size() <= 9:
+			return
+		maneuver_press = skills[9].id
 	if i == 8:
 		lineage_press = _lineage_id()
 		if skills.size() <= 8 or skills[8].id != lineage_press:
@@ -554,6 +568,8 @@ func _preview(i: int) -> void:
 
 func _hold(i: int) -> void:
 	inspecting = false
+	if i == 9 and skills.size() > 9:
+		maneuver_press = skills[9].id
 	if i == 8:
 		lineage_press = _lineage_id()
 	held_skill = i
@@ -605,8 +621,8 @@ func _activate(i: int) -> void:
 func use_slot(i: int, check_lock := false) -> void:
 	if i < 0 or i >= skills.size():
 		return
-	# Only the ninth slot follows control. Resolve it at input time, before
-	# a later switch can redirect the order. The server validates readiness.
+	if i == 9 and incoming_hero:
+		return
 	if i == 8 and incoming_hero:
 		var lineage := _lineage_id()
 		if lineage:
@@ -1250,9 +1266,9 @@ func _layout() -> void:
 		if skills[i].get("learned", true):
 			length += 1
 	var phone := touch and h >= w * 1.65 and touch_width <= 540
-	var columns := mini(length + 1, 5) if phone else length + 1
+	var columns := mini(length + 1, 6 if length == 10 else 5) if phone else length + 1
 	var stacked_bar := columns < length + 1
-	var pitch := 100. if phone else minf(72, (w - (40 if portrait else 580)) / float(columns))
+	var pitch := minf(100., (w - 12.) / columns) if phone else minf(72, (w - (40 if portrait else 580)) / float(columns))
 	bar_offset = (150. if stacked_bar else 22.) if phone else 0.
 	var row := 94 if phone else 70
 	var party_end := 0

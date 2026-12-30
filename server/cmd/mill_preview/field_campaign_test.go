@@ -18,6 +18,7 @@ import (
 // lower-bound pacing check, not a measurement of human reading or exploration.
 type campaign struct {
 	fullStories                               bool
+	maneuvers                                 *maneuverLog
 	rideRoad                                  bool
 	mountedMetres                             float64
 	mountCalls                                int
@@ -582,6 +583,9 @@ func (c *campaign) fight() {
 		}
 	}
 	for _, slot := range []int{4, 1, 3, 6, 8, 0, 2, 5} {
+		if slot == 8 && c.maneuvers != nil && c.maneuvers.try(c) {
+			return
+		}
 		if slot == 8 && c.skipAncestry {
 			continue
 		}

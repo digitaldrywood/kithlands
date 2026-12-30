@@ -32,6 +32,8 @@ static func thresholds(level: int, count: int) -> String:
 
 static func status(s: Dictionary) -> String:
 	if s.get("learned", not s.locked):
+		if str(s.get("id", "")).begins_with("art_"):
+			return s.role + "   ·   " + ("Mastered" if s.get("upgraded") else "Class skill")
 		return s.role + "   ·   " + ("Signature" if s.get("upgraded") else "Learned")
 	return s.role + "   ·   " + thresholds(s.unlock_level, s.get("min_party", 1))
 

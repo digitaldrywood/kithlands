@@ -168,7 +168,13 @@ func _art(e: Dictionary) -> Texture2D:
 	return HUD.ICONS.get(key, HUD.ART.get(key, HUD.ART.gem))
 
 
+static func _maneuver(e: Dictionary) -> bool:
+	return str(e.get("id", "")).begins_with("art_")
+
+
 static func skill_label(e: Dictionary) -> String:
+	if _maneuver(e):
+		return "Class mastery" if e.get("replaces") else "Class skill"
 	if e.get("id") == "mend":
 		if e.kind == "basic":
 			return "Basic heal"
@@ -184,7 +190,7 @@ func _status(e: Dictionary) -> String:
 		return "Chosen"
 	if e.kind in ["talent", "technique"]:
 		return "Earned"
-	if e.kind in ["basic", "apprentice"] and entries.any(func(a): return a.get("replaces") == e.name and a.learned):
+	if (e.kind in ["basic", "apprentice"] or _maneuver(e)) and entries.any(func(a): return a.get("replaces") == e.name and a.learned):
 		return "Upgraded"
 	var key: String = bindings.get(e.name, "")
 	return "Key " + key if key else "Learned"
@@ -201,14 +207,17 @@ func _render() -> void:
 		b.add_theme_color_override("font_color", GOLD if i == track else Color("dcc7a1"))
 	prompt.text = "Loading abilities…" if entries.is_empty() else ["All abilities", "Class progression", "%d training XP" % training, "Choose one at your homeland council"][track]
 	var upcoming := -1
+	var current_move := -1
 	for i in entries.size():
 		var e: Dictionary = entries[i]
 		var group := 3 if e.kind == "lesson" else 2 if e.kind in ["talent", "technique"] else 0
 		if track == 1:
-			if e.kind not in ["basic", "apprentice", "signature"]:
+			if e.kind not in ["basic", "apprentice", "signature"] and not _maneuver(e):
 				continue
 		elif group != track:
 			continue
+		if track == 1 and _maneuver(e) and e.learned:
+			current_move = i
 		if e.get("next", false) or track == 2 and upcoming < 0 and not e.learned:
 			upcoming = i
 			if track == 0:
@@ -239,7 +248,9 @@ func _render() -> void:
 			path.add_child(b)
 	if expanded not in visible_indices:
 		expanded = visible_indices.front() if visible_indices else -1
-		if track < 2:
+		if current_move >= 0:
+			expanded = current_move
+		elif track < 2:
 			for i in visible_indices:
 				if entries[i].learned and _status(entries[i]) != "Upgraded":
 					expanded = i
@@ -249,13 +260,18 @@ func _render() -> void:
 			expanded = upcoming
 	_arrange()
 	_inspect(expanded)
-	if track == 2 and expanded >= 0:
-		_reveal_training.call_deferred()
+	if track in [1, 2] and expanded >= 0:
+		_reveal_entry.call_deferred()
 
 
-func _reveal_training() -> void:
-	if track == 2 and expanded in visible_indices and is_visible_in_tree():
+func _reveal_entry() -> void:
+	if track in [1, 2] and expanded in visible_indices and is_visible_in_tree():
 		scroll.ensure_control_visible(path.get_child(visible_indices.find(expanded)))
+
+
+func _primary_count() -> int:
+	var first := visible_indices.find_custom(func(i): return _maneuver(entries[i]))
+	return visible_indices.size() if first < 0 else first
 
 
 func _arrange() -> void:
@@ -263,8 +279,9 @@ func _arrange() -> void:
 	var twocol := w >= 425 and track != 1 and track != 3
 	var step := 69. if twocol else 63.
 	var n := visible_indices.size()
+	var main := _primary_count() if track == 1 else n
 	var h := 0.
-	for i in n:
+	for i in main:
 		var b := path.get_child(i) as Button
 		if track == 1:
 			h = i * 83.
@@ -282,7 +299,13 @@ func _arrange() -> void:
 			var option := path.get_child(n + i) as Button
 			option.position = Vector2(i * w * .5 + 3., h)
 			option.size = Vector2(maxf(1., w * .5 - 6.), 51.)
-		h += 55.
+		if techniques:
+			h += 65.
+		for i in range(main, n):
+			var b := path.get_child(i) as Button
+			b.position = Vector2(w * .14, h)
+			b.size = Vector2(w * .72, 63)
+			h += 83.
 	path.custom_minimum_size.y = h
 	path.queue_redraw()
 
@@ -291,9 +314,12 @@ func _connections() -> void:
 	if track != 1 or visible_indices.is_empty():
 		return
 	var w := path.size.x
-	var bottom := (visible_indices.size() - 1) * 83. + 63.
+	var main := _primary_count()
+	var bottom := (main - 1) * 83. + 63.
 	for i in visible_indices.size() - 1:
-		var p := Vector2(w * .5, i * 83. + 63.)
+		if i == main - 1:
+			continue
+		var p := Vector2(w * .5, path.get_child(i).position.y + 63.)
 		path.draw_line(p, p + Vector2.DOWN * 20., BROWN, 3., true)
 		path.draw_circle(p + Vector2.DOWN * 10., 4., BROWN, true, -1, true)
 	if techniques.size() == 2:

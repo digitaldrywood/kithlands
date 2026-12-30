@@ -78,6 +78,13 @@ func (f *fieldSession) abilityRoadmap(id string) []abilityMilestone {
 			Requirement: "Control this healer", Learned: f.heroLevel(id) >= r.Level,
 		})
 	}
+	move := f.maneuver(i, h, false)
+	art := f.skillMilestone(move.fieldSkill, "ability")
+	art.Learned, art.Requirement = f.heroLevel(id) >= maneuverLevel, "Control this hero in combat"
+	master := art
+	master.Level, master.Name, master.Detail = maneuverMastery, move.Name+" II", move.UpgradeDescription
+	master.Learned, master.Replaces = f.heroLevel(id) >= maneuverMastery, move.Name
+	rows = append(rows, art, master)
 	lineage := f.skillMilestone(f.rules.Ancestry[id].fieldSkill, "racial")
 	lineage.Requirement = "Control this hero"
 	rows = append(rows, lineage, abilityMilestone{

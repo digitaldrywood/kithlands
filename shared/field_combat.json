@@ -167,6 +167,20 @@
       {"label":"Lifeline","critical":40,"detail":"Evade and heal below 70%. Prioritize allies under 40%.","evade":true,"moves":[{"skill":"mend","trigger":"injury","threshold":70}]}
     ]
   },
+  "maneuvers":{
+    "cleave":{"name":"Crosscut","short_name":"Crosscut","icon":"slash","cost":14,"recovery":0.65,"cooldown":14,"range":3,"description":"Strike a foe under Bulwark for double base damage, or hit once without it.","upgrade_description":"A guarded hit readies your next basic attack.","seconds":0},
+    "ward":{"name":"Stone shelter","short_name":"Shelter","icon":"bedrock","cost":18,"recovery":0.65,"cooldown":22,"range":0,"description":"Raise Bulwark for 2s. Time it to catch a heavy blow.","upgrade_description":"Advance Bulwark’s own recharge by 4s.","seconds":2},
+    "leech":{"name":"Borrowed blood","short_name":"Borrow","icon":"leech","cost":13,"recovery":0.65,"cooldown":20,"range":3,"description":"Strike and draw back half the damage as health.","upgrade_description":"Below half health, draw back all damage instead.","seconds":0},
+    "anchor":{"name":"Grapnel","short_name":"Grapnel","icon":"anchor","cost":16,"recovery":0.65,"cooldown":22,"range":8,"description":"Interrupt a cast and pin the target in place for 3s.","upgrade_description":"Stopping a cast also puts you first on threat.","seconds":3},
+    "flame":{"name":"Kiln spark","short_name":"Kindle","icon":"caldera","cost":20,"recovery":0.65,"cooldown":17,"range":12,"description":"Burn a foe below half health for double base damage.","upgrade_description":"A killing blow refunds the mana cost.","seconds":0},
+    "chain":{"name":"Barbed shot","short_name":"Barbs","icon":"chain","cost":15,"recovery":0.65,"cooldown":16,"range":13,"description":"Pin a foe in place for 3s from at least 6 m away.","upgrade_description":"The shot halves your threat against that foe.","seconds":3},
+    "frost":{"name":"Split ice","short_name":"Split ice","icon":"frost","cost":15,"recovery":0.65,"cooldown":15,"range":3,"description":"Strike a rooted or stunned target for double base damage.","upgrade_description":"An empowered strike extends the root by 2s.","seconds":2},
+    "song":{"name":"Quick march","short_name":"March","icon":"song","cost":20,"recovery":0.65,"cooldown":23,"range":0,"description":"Speed up basic attacks by 60% for 3s.","upgrade_description":"Ready your next basic attack immediately.","seconds":3},
+    "oath":{"name":"Keep faith","short_name":"Faith","icon":"oath","cost":20,"recovery":0.65,"cooldown":19,"range":0,"description":"Heal the most wounded ally or yourself and blunt their next hit for 5s.","upgrade_description":"Ready the patient’s next basic attack.","seconds":5},
+    "barrier":{"name":"Draw charge","short_name":"Charge","icon":"barrier","cost":14,"recovery":0.65,"cooldown":20,"range":12,"description":"Strike a foe and heal the most wounded ally or yourself.","upgrade_description":"Hitting a casting foe returns 10 mana.","seconds":0},
+    "spring":{"name":"Second breath","short_name":"Breath","icon":"tide","cost":21,"recovery":0.65,"cooldown":20,"range":0,"description":"Heal the most wounded ally or yourself. Heal twice as much below half health.","upgrade_description":"An emergency heal readies Mend.","seconds":0},
+    "bloom":{"name":"Green rush","short_name":"Growth","icon":"bloom","cost":17,"recovery":0.65,"cooldown":20,"range":0,"description":"Heal the most wounded ally or yourself and ready their next basic attack.","upgrade_description":"Speed up basic attacks by 60% for 2s.","seconds":2}
+  },
   "apprentice_level":2,
   "apprentice":{
     "anchor":{"name":"Heel lock","description":"Pin one foe in place for 1.2 s with a strike.","seconds":1.2},

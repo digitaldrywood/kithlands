@@ -216,7 +216,7 @@ func _defaults() -> void:
 	# The initial call seeds both pages. Later resets affect only the open one.
 	if bindings.visible or values.is_empty():
 		bindings.clear_undo()
-		for i in 9:
+		for i in 10:
 			values["action_%d" % i] = i
 	if bindings.visible:
 		_apply()
@@ -334,7 +334,7 @@ func _apply() -> void:
 	if game.founding:
 		game.founding.zoom_in_button = zoom_in_button()
 	var letters := ""
-	for i in 9:
+	for i in 10:
 		letters += bindings.KEYS[int(values["action_%d" % i])]
 	game.hud.action_keys = letters
 	game.bag.action_keys = letters

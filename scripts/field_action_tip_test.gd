@@ -473,3 +473,28 @@ func _lineage_handoff(hud: HUD) -> void:
 	guard.pressed.emit()
 	hud.use_slot(8)
 	assert(orders == ["moonwell", "moonwell", "guard", "rally"])
+
+	hud.incoming_hero = ""
+	hud.skills.resize(10)
+	hud.skills[9] = {"id": "art_bloom_mira", "locked": false}
+	var move: Button = hud.hotkeys[9]
+	orders.clear()
+	move.button_down.emit()
+	hud._preview(9)
+	hud.incoming_hero = "alden"
+	hud.use_slot(9)
+	move.button_up.emit()
+	move.pressed.emit()
+	assert(orders.is_empty() and hud.held_skill == -1 and hud.hovered == -1)
+	hud.incoming_hero = ""
+	alden.resize(10)
+	alden[9] = {"id": "art_cleave_alden", "locked": false}
+	move.button_down.emit()
+	hud.skills = alden
+	move.button_up.emit()
+	move.pressed.emit()
+	assert(orders.is_empty(), "A different hero inherited a class move")
+	move.button_down.emit()
+	move.button_up.emit()
+	move.pressed.emit()
+	assert(orders == ["art_cleave_alden"])

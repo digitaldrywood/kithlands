@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · A new move at 8 and mastery at 12 · #346
+
+TestClassManeuver passed across 38 legal starts. TestManeuverSwitch and TestLegacyManeuverKey passed. The headless Godot action key and hold tests passed. [Crosscut at both ranks](proofs/expedition-class-keys-cQLSAxHK/class-keys.webp) fired on 0 in a 1280×720 browser. [The Class tree](proofs/expedition-class-book-vdEL2N8t/class-book.webp) focused rank II at 12. The separate solo and trio journeys to 15 used the new action 50 and 40 times. These runs do not establish balance at 20.
+
 ## December 29 · Apprentice roads from a blank roster · #346
 
 [Four uninterrupted runs](proofs/expedition-apprentice-road-bm4yh3ve/journeys.csv) reached 20 and reloaded with both Vale rescues, the pump smith and Isca. Lightship took the bell and Orchard took reeds. Solo and trio covered 454 encounters in 5.85 combined simulated hours with zero downs. The lowest health on each run was 14–37%. TestFreshTwenty ran on the eff6d0807 road content before the new class actions. No human hours were measured.

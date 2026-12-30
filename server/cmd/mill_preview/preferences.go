@@ -7,18 +7,21 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"sync"
 )
 
-// A permutation of nine distinct keys from the action bar palette.
-// Missing assignments in older files retain the original number row.
 func validActionKeys(values map[string]int) bool {
 	var seen [18]bool
-	for i := range 9 {
+	for i := range 10 {
 		key, ok := values["action_"+strconv.Itoa(i)]
 		if !ok {
 			key = i
+			if i == 9 && seen[i] {
+				key = slices.Index(seen[:i], false)
+				values["action_9"] = key
+			}
 		}
 		if key < 0 || key >= len(seen) || seen[key] {
 			return false
@@ -34,7 +37,7 @@ func preferences(base string) http.Handler {
 	limits := map[string]int{"Master": 100, "Music": 100, "Ambience": 100, "Effects": 100,
 		"graphics": 2, "resolution": 2, "shadows": 1, "motion": 1, "movement": 3, "wheel": 1, "numbers": 1, "danger": 2, "contrast": 1, "map_size": 2, "map_zoom": 2, "map_opacity": 4,
 		"map_party": 1, "map_objective": 1, "map_tracks": 1}
-	for i := range 9 {
+	for i := range 10 {
 		limits["action_"+strconv.Itoa(i)] = 17
 	}
 	var mu sync.Mutex
@@ -70,7 +73,7 @@ func preferences(base string) http.Handler {
 			}
 		}
 		if !validActionKeys(values) {
-			for i := range 9 {
+			for i := range 10 {
 				delete(values, "action_"+strconv.Itoa(i))
 			}
 		}
