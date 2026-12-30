@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Playable release aeeb00081 and separate upper-band evidence · #346, #354, #355
+
+The local Mac build passed headless creation, first quest, save reload, ad hoc signature checks and TestPlayTrial20Mac. All four servers on 19728–19731 served matching engine scripts, shader bundles and game archives. Mira reached the field in 8.34 seconds cold and 6.18 seconds on reload in headless Chromium. Twenty-two focused tests, data checks and balance simulation passed. The regular cap remains 15 and the private trials stop at 20. The earlier full run remains open. Separately, [four uninterrupted automated journeys](proofs/expedition-return-27-a5fpjglp/journeys.csv) on the experimental rules reached 27 and reloaded after 491 encounters in 9.86 simulated hours combined, with zero downs. Each took 142–154 minutes from creation. Neither experiment establishes first-time player duration.
+
 ## December 30 · Recovery at the dry dock · #354
 
 [Aster’s recovery prompt and map](proofs/expedition-riggers-PFtqggI0/bunk.webp) show the bunk 16 metres west without moving the party. The first browser run still showed the pinned shutter latch. Resolving the site on the active map corrected that. Verified by clicking the button in Chromium and running the headless atlas and quest sheet tests. TestEarnedLightshipRest restored all three party members while preserving the pin. In a companion-only replay, regrouping and returning control to Alden reduced incoming damage at the sentries from 321 to 73. Both passive crews still wiped at the optional captain.

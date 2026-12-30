@@ -1,0 +1,5 @@
+party,route,simulated_seconds,combat_seconds,encounters,actions,distance_m,level,xp,low_hp_percent,downs,gold
+solo,Lightship,8992.7,1179.9,117,3623,27324,27,33229,25,0,1926
+trio,Lightship,8513.7,805.0,127,3469,27898,27,33118,20,0,1077
+solo,Orchard,9222.7,1165.8,117,3745,28506,27,33930,34,0,2102
+trio,Orchard,8754.9,880.9,130,3660,28283,27,33107,13,0,1246
