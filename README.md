@@ -104,6 +104,10 @@ At the signal mast, bring a spare ration and choose [Send Tiv](docs/proofs/exped
 
 For a safer crossing, right the flag. Taking the canvas instead protects the load.
 
+## Who gets the last pane?
+
+After the Choir at level 18 in the trial, ask Beryl for [A window for winter](docs/proofs/expedition-winter-pane-4m3QhySK/winter-pane.webp). Shelter the seedlings for chowder or protect the burn ward for compresses. Split the raiders at the Windfall cart for a safer solo fight. With a party, wait for a guard and spread out before facing the thrower. Defending both loads together earns an extra parcel. Collect supplies at the Soot cage and return to Beryl for her coat.
+
 ## Grow a party cordial on the two roads
 
 In the level 20 trial, take Salt in the roots at level 16 or later after the Mint. Switch to your farmer. Visit the Weigh House for Moonblossom and Shale Bank for Sunroot. At each press, [save cuttings for free replanting or take two doses now](docs/proofs/expedition-seed-press-dPVbnhrX/seed-press.webp). Talk to either grower after both stops to learn Ash and brine cordial. A dose restores up to 24 mana to each living companion and uses the drinker’s potion cooldown.

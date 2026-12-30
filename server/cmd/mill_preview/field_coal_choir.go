@@ -517,6 +517,9 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 		return c
 	case choirReturn:
 		add("rise", d.Rise)
+		if item, left := f.frameDelivery(); left > 0 {
+			add("frame", fmt.Sprintf(f.secondToll.coal.Sounding.Frame.Served, f.material(item).Name, left))
+		}
 		if f.done("coal_roof") {
 			add("home", d.Home)
 		}
@@ -604,6 +607,9 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 	switch {
 	case site == choirHoist && verb == "sink" && f.choirAccess():
 		dest = choirReturn
+	case site == choirReturn && verb == "frame":
+		f.collectFrame(site)
+		return
 	case site == choirReturn && verb == "rise":
 		dest = choirHoist
 	case site == choirReturn && verb == "home" && f.done("coal_roof"):

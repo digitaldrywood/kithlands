@@ -107,6 +107,7 @@ func (f *fieldSession) checkQuestRewards() error {
 	}
 	if len(f.rules.Levels) >= 18 {
 		expected["coal_draft"] = true
+		expected[graftQuest] = true
 	}
 	if len(f.rules.Levels) >= 19 {
 		expected["shoal_tiller"] = true

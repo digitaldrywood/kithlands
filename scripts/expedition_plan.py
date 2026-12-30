@@ -18,7 +18,7 @@ EXTRA_HOMELAND_BRIEFS = {
     "H08.11": ("fen_shoal", "fish", "side_shoal"),
     "H09.11": ("cloister_lifeline", "watch", "side_lifeline"),
 }
-REGIONAL_BRIEFS = {"Z01": 46, "Z02": 35, "Z03": 66, "Z04": 34, "Z05": 32, "Z06": 35, "Z07": 14}
+REGIONAL_BRIEFS = {"Z01": 46, "Z02": 35, "Z03": 66, "Z04": 35, "Z05": 32, "Z06": 35, "Z07": 14}
 TRIAL_REGIONS = {"Z05": "walking_wood", "Z06": "shelf", "Z07": "basin"}
 
 
@@ -114,6 +114,7 @@ def briefs():
         extras[job["quest"]["id"]] = job["quest"]
     extras["court_escort"] = data("salt_dive")["escort"]["quest"]
     extras["coal_slice"] = data("coal_slice")["order"]["quest"]
+    extras["coal_graft"] = data("coal_sounding")["frame"]["quest"]
     extras["coal_canvas"] = data("coal_choir")["shelter"]["quest"]
     extras["coal_night"] = data("coal_night")["quest"]
     extras["coal_tread"] = data("coal_yard")["tread"]["quest"]

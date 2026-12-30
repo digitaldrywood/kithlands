@@ -27,7 +27,9 @@ func pilotLeaf(p *pilgrimage, dir string, boss bool, leaf int) {
 			c.fail(fmt.Sprintf("underlevel %s at %d XP", q.ID, c.f.Progress.XP))
 		}
 		p.bunk("sow_camp")
-		c.acceptQuest(q.ID)
+		if c.f.Marks["accepted:"+q.ID] == 0 {
+			c.acceptQuest(q.ID)
+		}
 		for n := range j.Steps {
 			if n < c.f.progress(q) {
 				continue

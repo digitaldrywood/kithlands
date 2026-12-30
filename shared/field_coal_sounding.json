@@ -42,6 +42,31 @@
    "screen":"The copper trips the safety latch. Dodge the first shot at the east ear. There won’t be a second."
  },
  "sling":{"name":"Parting shot","warning":"Leave the ring or interrupt. Root or taunt to pin him.","reach":5.75,"windup":2.1,"impact":9,"radius":3.3,"recovery":1.5,"crowdPower":4},
+ "frame":{
+  "quest":{"id":"coal_graft","npc":"coal_beryl","level":18,"after":"coal_choir","name":"A window for winter","icon":"armor","quality":2,
+   "description":"Beryl • One pane left. Filca wants it for the seedlings. Asbrin needs clean air for the burn ward. Get it past the raiders and my old work coat is yours.",
+   "objective":"Read the claims at the Warden’s board east of Beryl.",
+   "benefit":"Optional. Fit a rare coat and collect food or dressings at the Soot cage below.",
+   "readyLine":"I’ll send a parcel down with the cage. You’ll get another for every Choir job. Ask about “Two cold lamps” for the ride down.",
+   "returnNote":"Return to Beryl at the Tuning House for your coat.",
+   "keepsake":{"name":"Graft keeper’s coat","icon":"armor","affixes":["Oak","Fox"]}},
+  "slot":"body","lead":"Ask Beryl who needs the last pane.",
+  "board":{"site":"toll_pier_sow_vote","task":"Read the claims east of Beryl. Your choice is final.","line":"Filca can raise winter greens under glass. Asbrin can dress burns without picking grit out of the linen. Your crew will provision the cage.","choices":["Filca · Orchard chowder","Asbrin · Moonblossom compress"]},
+  "parts":[
+   {"site":"toll_pier_sow_pan","task":"Take a seed frame from the Tin shelter at the west end of the ridge.","line":"Condensation beads on the sloping lid. A row of pale roots has rotted under the flat one.","choices":["Take the sloping lid","Take the flat lid"],"retry":"The lid has to shed water away from the roots."},
+   {"site":"toll_pier_sow_horn","task":"Fetch Asbrin’s casing at the East ear along the ridge.","line":"The black felt has a streak of ash inside the seam. A fold of clean wool lies under it.","choices":["Seal it with felt","Pack it with clean wool"],"correct":1,"retry":"Ash in the seal will spoil the linen."}],
+  "fork":{"site":"toll_pier_sow_fork","task":"At the West ear, clear the raider from the runners’ path.","line":"A cutter has a hook through Filca’s cart rope. Spread out and dodge his swing. Two caught bring down the pulley.","choices":["Pull the rope · Fight"]},
+  "wagon":{"site":"toll_pier_sow_apple","task":"South to the Windfall cart. Rest before you open the gate.","line":"A wet sack splits the pair and douses one flask. Save the sack for a parcel instead? Rush the thrower or interrupt.","choices":["Split · One fight at a time","Both · Extra parcel"]},
+  "finish":{"site":"toll_pier_sow_stone","task":"North to the Vitrified nest. Fit the window.","line":"The runners lift the frame. Beneath the ash every sill still bears the stamp of Beryl’s old workshop.","choices":["Seat the pane"]},
+  "stock":["orchard_chowder","moon_compress"],
+  "results":["Filca’s first shoots are up. Take chowder from the Soot cage below.","Asbrin hangs white bandages behind the glass. Take compresses from the Soot cage below."],
+  "extra":"You saved an extra parcel.","served":"Take %s · %d left","reset":"Return to the marked post to try again. Your pane is safe.",
+  "start":"Dodge the hook. Two hits drop the pulley. Run ten metres to retreat.",
+  "release":"Lift the gate · Fight","hound":"Dodge the bite or block. The wet sack holds the gate.",
+  "single":"The wet sack doused the spare. Dodge or interrupt the last flask.",
+  "paired":"Stop the flask first. Spread out and dodge the bite. Retreat ten metres to try again.",
+  "wait":"Spread out and let your guard recover. Lift the gate at the Windfall cart."
+ },
  "coal_sounding":{"name":"The Listening Ground","x":0,"z":1160,"w":202,"d":70},
  "areas":[
   {"id":"sow_walk","name":"The Listening Ground","kind":"road","district":"coal","x":0,"z":1151,"w":14,"d":80,"wild":true},
@@ -100,6 +125,14 @@
   "vent":{"site":"toll_pier_sow_basin","task":"Release steam at the singing bowl by Beryl.","line":"The bowl’s stopped dripping. A copper tail leads back to the live wire. The wooden handle above the bowl is marked with a cloud.","choices":["Pull copper tail","Lift wooden handle"],"correct":1,"retry":"Leave the wire alone. Lift the wooden handle."}
  },
  "patrols":[
+  {"id":"sow_splitter","kind":"goblin","name":"Rope cutter","level":18,"x":-40,"z":1142,"to_x":-39,"to_z":1142,"bonusHP":325,"independentPace":true,"pacePhase":0.4,"livery":"ba5934",
+   "opener":{"name":"Pulley hook","warning":"Dodge the hook. Two hits drop the pulley.","windup":2.7,"reach":8,"impact":15,"radius":3.8,"followOnCrowd":true,"recovery":1.7},
+   "followUp":{"name":"Falling block","warning":"Dodge the pulley or guard.","windup":2.3,"impact":16,"radius":3.7,"crowdPower":5}},
+  {"id":"sow_loper","kind":"wolf","name":"Flour hound","level":18,"x":-41,"z":1181,"to_x":-40,"to_z":1181,"bonusHP":271,"independentPace":true,"pacePhase":1.2,"livery":"c39762",
+   "opener":{"name":"Hamstring bite","warning":"Sidestep or guard to avoid a wound.","windup":2.65,"impact":13,"radius":3.4,"reach":7,"recovery":1.5,"woundOnHit":true}},
+  {"id":"sow_flask","kind":"goblin","name":"Naisil, fire thrower","level":18,"x":-30,"z":1181,"to_x":-31,"to_z":1181,"bonusHP":289,"independentPace":true,"pacePhase":1.9,"livery":"da6435",
+   "opener":{"name":"Naphtha flask","cue":"bolt","warning":"Interrupt or close to 2 m to stop a second throw.","reach":10,"windup":3.2,"impact":15,"radius":3.4,"crowdPower":5,"volleyBeyond":2,"recovery":1.8},
+   "followUp":{"name":"Burning wick","cue":"scatter","warning":"Wick on the farthest hero. Spread out or guard.","windup":2.2,"impact":16,"radius":3.7,"crowdPower":5}},
   {"id":"relay_cut","name":"Whistle thief","kind":"goblin","level":17,"x":-2,"z":1152,"to_x":-1,"to_z":1151,"bonusHP":275,"livery":"de9c3e","independentPace":true,"pacePhase":0.47,
    "opener":{"name":"Warning blast","cue":"bolt","warning":"Interrupt or clear the blast together.","reach":9,"windup":2.3,"impact":15,"radius":3.4,"crowdPower":4,"recovery":1.7,"nextAttack":1.8}},
   {"id":"relay_ram","name":"Ram hound","kind":"wolf","level":17,"x":-35,"z":1144,"to_x":-34,"to_z":1142,"bonusHP":270,"livery":"c79475","independentPace":true,"pacePhase":1.28,

@@ -398,6 +398,7 @@ func (f *fieldSession) fall() bool {
 	f.releaseLoft()
 	f.resetHoldThreat()
 	f.resetFlag()
+	f.resetGraft()
 	f.resetShelter(false)
 	f.Progress.HP[f.Leader] = 1
 	f.Progress.Message = "Defeated • Release your spirit or revive at the graveyard."

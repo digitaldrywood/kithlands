@@ -612,6 +612,7 @@ func (f *fieldSession) recall() {
 	f.holdLaunch()
 	f.resetHoldThreat()
 	f.resetFlag()
+	f.resetGraft()
 	f.resetShelter(false)
 	f.resetHelmWatch()
 	f.releaseLoft()
@@ -766,6 +767,10 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	e.endWindup()
 	if f.Target == e.ID {
 		f.Target = ""
+	}
+	if bit := graftBit(e.ID); bit != 0 {
+		f.graftDefeat(e, bit)
+		return
 	}
 	if shelterBit(e.ID) != 0 {
 		f.finishShelter(e)
@@ -2402,6 +2407,9 @@ func (f *fieldSession) fight(dt float64) {
 		f.checkCraneLine()
 	}
 	f.advanceHelmWatch()
+	if f.Marks[graftPack] != 0 {
+		f.watchGraft()
+	}
 	if f.Marks[shelterWatch] != 0 {
 		f.checkShelterWatch()
 	}

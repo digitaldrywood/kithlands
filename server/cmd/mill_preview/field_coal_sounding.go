@@ -42,6 +42,7 @@ type coilWhistle struct {
 }
 
 type coalSounding struct {
+	Frame                                                                     winterFrame
 	Copper                                                                    coilCopper
 	Relay                                                                     coilRelay
 	Leaf                                                                      singingLeaf
@@ -91,6 +92,9 @@ func (f *fieldSession) checkSounding() error {
 	d := &f.secondToll.coal.Sounding
 	if len(d.Jobs) == 0 {
 		return nil
+	}
+	if err := f.checkFrameCrew(); err != nil {
+		return err
 	}
 	if err := d.Copper.check(d.Sling); err != nil {
 		return err
@@ -295,6 +299,9 @@ func (f *fieldSession) sowBook(book []questDef) []questDef {
 			}
 			if q.ID == sowFinish {
 				q.Coda = f.sowOutcome()
+				if d.Frame.Quest.Goal > 0 && !f.done(graftQuest) {
+					q.Coda += " " + d.Frame.Lead
+				}
 				if f.Marks[leafCalled] == 2 {
 					q.Coda += " " + d.Leaf.Back
 				}
@@ -306,7 +313,7 @@ func (f *fieldSession) sowBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return book
+	return f.graftBook(book)
 }
 
 func (f *fieldSession) sowCurrent() (*coalJob, int) {
@@ -349,6 +356,9 @@ func (f *fieldSession) whistleDelivery(site string) (int, int) {
 
 func (f *fieldSession) emberSowCard(site string, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.coal.Sounding
+	if f.graftCard(site, c, add) {
+		return c
+	}
 	if k, alternate := f.whistleDelivery(site); k != 0 {
 		leave := d.Away
 		if site == sowDoor {
@@ -410,6 +420,10 @@ func (f *fieldSession) emberSowCard(site string, c *councilCard, add func(string
 
 func (f *fieldSession) emberSowReply(site, verb string) {
 	d := &f.secondToll.coal.Sounding
+	if strings.HasPrefix(verb, "frame:") {
+		f.graftReply(site, verb)
+		return
+	}
 	if k, alternate := f.whistleDelivery(site); k != 0 {
 		if verb == "whistle" {
 			k = alternate
@@ -532,6 +546,9 @@ func (f *fieldSession) emberSowReply(site, verb string) {
 }
 
 func (f *fieldSession) sowDormant(id string) bool {
+	if bit := graftBit(id); bit != 0 {
+		return f.Marks[graftPack]&bit == 0
+	}
 	if bit := shelterBit(id); bit != 0 {
 		return f.Marks[shelterFlock]&bit == 0
 	}

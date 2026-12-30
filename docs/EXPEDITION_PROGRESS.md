@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Z04.35 · A window for winter · #354
+
+[Beryl and the Windfall cart](proofs/expedition-winter-pane-4m3QhySK/winter-pane.webp) verified in the browser including the corrected rare coat preview. From the same earned solo save, taking both loads left 2% health and splitting them left 55%. With preset companions, rushing the split left 36% and waiting for guard with Spread left 84%. Taking both loads actively left 48% but the unattended preset group wiped. The automated profile survived both ways at 67%. TestEarnedWinterFrame, TestWinterFrame, TestCoilCrossfire, data validation and balance simulation passed. The catalog now checks 461 briefs.
+
 ## December 29 · A second stamp on the back line · #354
 
 [Four uninterrupted journeys on ca0d88b3e](proofs/expedition-customs-routes-k5JXLlpm/runs.csv) with the opposite apprentice choices reached 20 across 451 encounters in 5.78 simulated hours with no downs. In the customs office, trios took no damage on 11 of 26 pulls versus zero of 28 solo. The deputy now stamps the farthest visible threat in reach on a party counter. From the same [fresh trio save at level 12](proofs/expedition-customs-routes-k5JXLlpm/stamp.webp), waiting cost Rook 51 of 91 HP while Daze stopped the stamp without damage. The active trio finished Lightship without a wipe. All four SaltDive variants and the solo counter checks passed. An initial targeting test placed its attacker across the edge of the walkable stair. Moving both allies along the stair passed the mark and save reload checks. Data validation and balance simulation passed. No human hours added.
