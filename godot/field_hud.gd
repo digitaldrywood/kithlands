@@ -823,7 +823,7 @@ func _receipt_start() -> int:
 	return floori((reward_duration - reward_left) / RECEIPT_SECONDS) * RECEIPT_ROWS
 
 
-func _show_loot(entries: Array, feature: Dictionary) -> void:
+func _show_loot(entries: Array, feature: Dictionary, lesson: Array = []) -> void:
 	var elapsed := 0.
 	if reward_left > 0. and not receipt_lines.is_empty():
 		receipt_lines = receipt_lines.slice(_receipt_start())
@@ -836,6 +836,10 @@ func _show_loot(entries: Array, feature: Dictionary) -> void:
 		find_button.accessibility_name = "View " + feature.name
 		reward_art = RELICS.gear_icon(feature, ART.get(feature.icon, ART.bag))
 		reward_color = Color(RARITY.get(feature.rarity, "f4d18c"))
+	if lesson:
+		entries = lesson + Array(receipt_lines) + entries
+		receipt_lines.clear()
+		elapsed = 0.
 	var width := _reward_rect().size.x - 74
 	for entry in entries:
 		var remaining := str(entry).strip_edges()
@@ -955,6 +959,7 @@ func _gain(data: Dictionary) -> String:
 	if entries or learned or training or (rank and live_receipt):
 		if rank:
 			entries.append(rank)
+		var lesson: Array = []
 		for slot in learned:
 			var power: Dictionary = data.skills[slot]
 			var label: String = power.name
@@ -962,11 +967,19 @@ func _gain(data: Dictionary) -> String:
 				label = power.follow_through.get_slice(" · ", 0)
 			elif not touch and slot < action_keys.length():
 				label = "[%s] %s" % [action_keys[slot], label]
+			var maneuver := str(power.get("id", "")).begins_with("art_")
+			if maneuver and touch:
+				var caption: String = power.short_name if power.get("short_name") else power.name
+				label = "Tap " + caption + (" · " + label if caption != label else "")
 			if GUIDE.owner_id(data, power):
 				label = data.party[int(power.owner)].name + " · " + label
-			entries.append(label)
+			if maneuver:
+				var mastery: bool = power.get("upgraded") and info.skills[slot].get("learned")
+				lesson = [label, power.upgrade_description if mastery else power.description]
+			else:
+				entries.append(label)
 		entries.append_array(training)
-		_show_loot(entries, feature)
+		_show_loot(entries, feature, lesson)
 		if not mixed:
 			reward_title = ("Spellbook" if touch else "P   Spellbook") if learned else "Training"
 			reward_art = ICONS.get(data.skills[learned[0]].get("icon", ""), SCROLL) if learned else SCROLL

@@ -53,6 +53,9 @@ func TestClassManeuver(t *testing.T) {
 							continue
 						}
 						rows++
+						if row.Level == maneuverMastery && level >= maneuverMastery && row.Detail != s.Description {
+							t.Fatalf("mastery lost its trigger: %q, want %q", row.Detail, s.Description)
+						}
 						if row.Learned != (level >= row.Level) || row.Level != 8 && row.Level != 12 || row.Cost != s.Cost || row.Cooldown != s.Cooldown || row.Detail == "" {
 							t.Fatal("bad roadmap", level, row)
 						}

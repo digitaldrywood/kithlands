@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Learn the move before the next pull · #354
+
+The level 8 receipt now shows the class move, bound control and short combat effect on its first page, including a tap instruction on touch. The spellbook keeps targeting and conditions with the level 12 upgrade. [Dara’s earned unlock and spellbook](proofs/expedition-maneuver-JwjvKKxY/lesson.webp) show when Second breath doubles its heal. All 38 TestClassManeuver cases, TestManeuverSwitch, TestLegacyManeuverKey and the headless Godot pickup review passed.
+
 ## December 30 · Den’s ring · #354
 
 Three knocks on tin now branches at the rain well. Opening the grate grounds the wire and brings Jory and the bowman together. Clear both to free Den’s wife. Her intervention lowers the mallet’s base impact from 17 to 8 and prevents its wound. Ignoring the [overlapping warnings](proofs/expedition-rain-c5MUxFzb/grate.webp) dropped Rowan and switched control to Rook in headless Chrome. [Den’s response](proofs/expedition-rain-c5MUxFzb/den.webp) depends on the rescue. [Four earned replays](proofs/expedition-rain-c5MUxFzb/crossings.txt) ran both options solo and with the trio, then turned in the quest and reloaded. The solo rescue reached 1% health and the trio reached 47%. The well-to-scales timings exclude the return trip. TestRainCell also covers remote attempts, replay, saving between guards and the unchanged original strike. Both direct Mint-to-ferry pilots and the existing bell wire checks passed.

@@ -348,6 +348,32 @@ func _run() -> void:
 	unlock.level = 3
 	hud._gain(unlock)
 	check(hud.receipt_lines[0] == "+6 gold" and hud.receipt_lines[-1] == "Level 3", "level erased loot")
+	var old_keys := hud.action_keys
+	var old_touch := hud.touch
+	hud.action_keys = "123456789Q"
+	for mobile in [false, true]:
+		hud.touch = mobile
+		hud.reward_left = 0.
+		hud.info = base.duplicate(true)
+		for slot in 10:
+			hud.info.skills.append({"learned": false})
+		hud._show_loot(["Unread loot"], {})
+		var art := hud.info.duplicate(true)
+		art.level = 8
+		art.skills[9] = {"id": "art_spring_mira", "name": "Second breath", "short_name": "Breath", "learned": true, "description": "Double below half health.", "upgrade_description": "Readies Mend."}
+		hud._gain(art)
+		var notice := " ".join(hud.receipt_lines.slice(0, Hud.RECEIPT_ROWS))
+		check("Unread loot" in hud.receipt_lines and "Level 8" in hud.receipt_lines, "lesson lost loot")
+		check(("Tap Breath" if mobile else "[Q] Second breath") in notice and "Double below half health." in notice, notice)
+		hud.info = art.duplicate(true)
+		hud.reward_left = 0.
+		art.skills[9].upgraded = true
+		art.skills[9].name += " II"
+		art.level = 12
+		hud._gain(art)
+		check("Readies Mend." in hud.receipt_lines and "Double below half health." not in hud.receipt_lines, "mastery hint")
+	hud.action_keys = old_keys
+	hud.touch = old_touch
 	hud.reward_left = 0.
 	hud.info = base.duplicate(true)
 	hud.info.quests = [{"id": "ford", "done": false}]
