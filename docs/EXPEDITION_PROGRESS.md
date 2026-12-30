@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · The return to Customs Steps · #354
+
+Tamsin remembers whose evidence went to court. TestEarnedWarrantReturn passed on three earned returns with reloads. The first browser pass exposed a hidden reply while The soaked mail was available. The [second pass](proofs/expedition-crossroads-McnKIqSF/tamsin.webp) opened her answer above that offer by mouse without taking the quest. All eleven integrated checks passed.
+
 ## December 30 · The fitters come home · #354
 
 Two earned Orchard parties brought the fitters home. Pell reports what they did for the crew under the roof. The [Soot cage exchange](proofs/expedition-crossroads-McnKIqSF/fitters.webp) shows First Aid 31/200 before a player commits. TestFitterTrade passed with trained and untrained leaders, repeat visits and old saves.

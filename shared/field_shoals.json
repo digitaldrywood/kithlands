@@ -201,6 +201,15 @@
   "passed":"The bell has fallen silent. Watch the Hull splitter’s patrol."
  },
  "surety":{"bonus":18,
+  "home":{
+   "route":"At Saffron Quay, take the west launch to Tamsin in Saltglass.",
+   "ask":"What became of your father’s bill?",
+   "leave":"Safe tides, Tamsin.",
+   "ledger":{"aster":"First boat under the light’s taking Nerik’s book home. Pilot boat’s northwest.","tamsin":"See that crooked line? Cairn let my youngest strike Granddad’s name out of Nerik’s book. Then the whole street came down with their children. We ran out of red ink."},
+   "sealed":{"aster":"First boat under the light’s carrying the witness list, still sealed. Pilot boat’s northwest.","tamsin":"I kept your seal on the witness list. The bench took Cairn’s broken stamp as proof and struck the May bills. Dad’s went first. Nobody had to stand up and point at Nerik."},
+   "ink":{"aster":"First boat under the light’s carrying a crate of wet bills. Pilot boat’s northwest.","tamsin":"A girl came to my steps with a bill and a cup of water. The seal ran blue down her arm. By noon the fishers had filled a wash tub. Dad’s bill is the rag I wipe my pen on."},
+   "hearing":{"aster":"First boat under the light’s full of families bound for the hearing. Pilot boat’s northwest.","tamsin":"Nerik sailed off with the book, so I’ve got every household here giving evidence. Dad’s bill took all morning. The potters brought stools for the folk still waiting."}
+  },
   "withdraw":"Seal names · forfeit %dg bounty",
   "return":"Cairn • Lock the witnesses’ names in here and Nerik will leave both piers. You can still free the ferry.",
   "shelter":"Names sealed. Nerik left with the book. The ferry crew can still use your help.",

@@ -915,6 +915,10 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 				}
 			case 15:
 				q.Coda = f.secondToll.mint.News.Lead
+				if ending := f.warrantEnding(); ending != nil {
+					q.ReadyLine = ending.Aster
+					q.Coda = d.Surety.Home.Route + " " + q.Coda
+				}
 				if note := f.craneHome(); note != "" {
 					q.ReadyLine += " " + note
 					if f.Marks[craneLine] != 0 && f.Marks[craneServed] == 0 {

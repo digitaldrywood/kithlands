@@ -387,7 +387,7 @@ func (f *fieldSession) hostCard() *councilCard {
 	if f.meeting.host == woodCarver || f.meeting.host == shelfCarver {
 		return f.whaleCard()
 	}
-	c := f.questPage(f.meeting)
+	c := f.warrantCard(f.questPage(f.meeting))
 	if c == nil || len(c.Topics) < 2 {
 		return c
 	}
@@ -757,6 +757,10 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 			}
 			if hero, ok := strings.CutPrefix(batch.ID, "fit:"+c.Selected+":"); ok {
 				m.selected, m.fitHero = c.Selected, hero
+				return
+			}
+			if batch.ID == warrantNews {
+				m.selected = warrantNews
 				return
 			}
 			f.replyBatch(batch.ID)

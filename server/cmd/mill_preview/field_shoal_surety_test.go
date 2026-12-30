@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -251,5 +252,111 @@ func TestEarnedWarrantChoice(t *testing.T) {
 	c := p.v.Council
 	if c == nil || len(c.Replies) < 2 || !strings.Contains(c.Clue, "Nerik") || !strings.Contains(c.Replies[0].Label, "bounty") || !strings.Contains(c.Replies[1].Label, "Quiet") {
 		p.fail("missing warning or choice")
+	}
+}
+
+func TestWarrantReturn(t *testing.T) {
+	f, err := testGame(t).newField(trialBandDir(t), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pulse(f, fieldCommand{})
+	d := &f.secondToll.shoals
+	h := &d.Surety.Home
+	site := d.Jobs[0].Quest.NPC
+	f.warp(f.place(site).point)
+	f.meeting = questMeeting{host: site}
+	f.questItem("done:"+shoalPass, 1)
+	f.Marks[suretyTrail] = suretyBook
+	if f.warrantCard(nil) != nil {
+		t.Fatal("ending leaked before the light")
+	}
+	f.questItem("done:shoal_light", 1)
+	for _, s := range []struct {
+		trail, route int
+		want         *warrantEnding
+	}{
+		{suretyBook, 1, &h.Ledger}, {suretyLost, 1, &h.Hearing}, {suretyWithdrawn, 1, &h.Sealed}, {0, 2, &h.Ink}, {0, 0, nil}, {0, 1, nil}, {suretyEast, 1, nil},
+	} {
+		f.Marks[suretyTrail] = s.trail
+		f.Marks[warrantRoute] = s.route
+		card := f.warrantCard(nil)
+		if s.want == nil {
+			if card != nil {
+				t.Fatal("invented warrant outcome", s)
+			}
+			continue
+		}
+		if card == nil || card.Clue != s.want.Tamsin || card.Dismiss == "" {
+			t.Fatal("wrong warrant outcome", s)
+		}
+		f.meeting = questMeeting{host: site, paid: &councilCard{}}
+		if f.warrantCard(nil) != nil {
+			t.Fatal("receipt replaced")
+		}
+		f.meeting = questMeeting{host: site}
+	}
+}
+
+func TestEarnedWarrantReturn(t *testing.T) {
+	root := os.Getenv("KITHLANDS_WARRANT_RETURN")
+	if root == "" {
+		t.Skip("requires stamp, withdrawn and ink trio saves at Aster before shoal_light hand-in")
+	}
+	dir := trialBandDir(t)
+	g := trialGame20(t)
+	for _, route := range []string{"stamp", "withdrawn", "ink"} {
+		t.Run(route, func(t *testing.T) {
+			p, save := earnedDrillWithGame(t, g, dir, filepath.Join(root, route+"-aster.json"), route)
+			d := &p.f.secondToll.shoals
+			h := &d.Surety.Home
+			want := map[string]warrantEnding{"stamp": h.Ledger, "withdrawn": h.Sealed, "ink": h.Ink}[route]
+			q := d.Jobs[15].Quest
+			save("aster")
+			p.tick("talk:" + q.ID)
+			if c := p.v.Council; c == nil || !strings.Contains(c.Clue, want.Aster) || !strings.Contains(c.Clue, h.Route) || !strings.Contains(c.Clue, p.f.secondToll.mint.News.Lead) {
+				p.fail("lost Aster's news or onward directions")
+			}
+			p.claim(q.ID)
+			pierChoice(p.campaign, lightReturn, ":cross")
+			if !p.f.near(p.f.place(lightFerry)) {
+				p.fail("missed Saffron Quay")
+			}
+			p.visit("salt_out")
+			clerk := d.Jobs[0].Quest.NPC
+			walkShore(p.campaign, []point{p.f.place(clerk).point})
+			save("steps")
+			xp, gold, pin := p.f.Progress.XP, p.f.Gold, p.f.Pinned
+			previous := ""
+			for n := range 2 {
+				p.tick("use:" + clerk)
+				a := p.v.Council
+				if a == nil {
+					p.fail("no tallywoman")
+				}
+				if a.Errand != nil {
+					if n > 0 && a.Selected != previous {
+						p.fail("lost work after warrant")
+					}
+					if !slices.ContainsFunc(a.Batch, func(b answer) bool { return b.ID == warrantNews && b.Label == h.Ask }) {
+						p.fail("missing warrant action on quest sheet")
+					}
+					previous = a.Selected
+					p.tick("reply:" + warrantNews)
+				}
+				c := p.v.Council
+				if c == nil || c.Clue != want.Tamsin || c.Dismiss == "" {
+					p.fail("missing household news")
+				}
+				p.tick("reply:" + c.Dismiss)
+				if p.v.Council != nil || p.f.Gold != gold || p.f.Progress.XP != xp || p.f.Pinned != pin {
+					p.fail("warrant changed rewards or tracking")
+				}
+				if n == 0 {
+					trialCheckpoint(p, dir)
+				}
+			}
+			t.Logf("WARRANT %s at %s alongside %q: %s", route, clerk, previous, want.Tamsin)
+		})
 	}
 }

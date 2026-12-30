@@ -18,7 +18,15 @@ const (
 	suretyWithdrawn
 )
 
+type warrantEnding struct {
+	Aster, Tamsin string
+}
+
 type quaySurety struct {
+	Home struct {
+		Route, Ask, Leave            string
+		Ledger, Sealed, Ink, Hearing warrantEnding
+	}
 	Bonus                                         int
 	East, West, Threat, Flight, Taken, Paid, Lost string
 	Withdraw, Return, Shelter                     string
@@ -27,6 +35,15 @@ type quaySurety struct {
 func (d quaySurety) check(f *fieldSession) error {
 	if d.Bonus <= 0 || d.East == "" || d.West == "" || d.Threat == "" || d.Flight == "" || d.Taken == "" || d.Paid == "" || d.Lost == "" || d.Withdraw == "" || d.Return == "" || d.Shelter == "" {
 		return fmt.Errorf("incomplete collection book")
+	}
+	h := d.Home
+	if h.Route == "" || h.Ask == "" || h.Leave == "" {
+		return fmt.Errorf("missing warrant return")
+	}
+	for _, reply := range []warrantEnding{h.Ledger, h.Sealed, h.Ink, h.Hearing} {
+		if reply.Aster == "" || reply.Tamsin == "" {
+			return fmt.Errorf("missing warrant outcome")
+		}
 	}
 	for i, id := range []string{collectorEast, collectorWest} {
 		found := false
@@ -124,4 +141,45 @@ func (f *fieldSession) withdrawWrit(site string) {
 	}
 	f.moveCollector(suretyWithdrawn)
 	f.Progress.Message = f.secondToll.shoals.Surety.Shelter
+}
+
+func (f *fieldSession) warrantEnding() *warrantEnding {
+	h := &f.secondToll.shoals.Surety.Home
+	switch f.Marks[suretyTrail] {
+	case suretyBook:
+		return &h.Ledger
+	case suretyWithdrawn:
+		return &h.Sealed
+	case suretyLost:
+		return &h.Hearing
+	case 0:
+		if f.Marks[warrantRoute] == 2 {
+			return &h.Ink
+		}
+	}
+	return nil
+}
+
+const warrantNews = "warrant:news"
+
+func (f *fieldSession) warrantCard(c *councilCard) *councilCard {
+	d := &f.secondToll.shoals
+	m := f.meeting
+	if len(d.Jobs) == 0 || m.host != d.Jobs[0].Quest.NPC || m.paid != nil || !f.done("shoal_light") || !f.done(shoalPass) {
+		return c
+	}
+	ending := f.warrantEnding()
+	if ending == nil {
+		return c
+	}
+	h := &d.Surety.Home
+	if c != nil && m.selected != warrantNews {
+		c.Batch = append(c.Batch, answer{ID: warrantNews, Label: h.Ask})
+		return c
+	}
+	site := f.place(m.host)
+	if !f.near(site) || f.inBattle() {
+		return nil
+	}
+	return &councilCard{Name: site.Name, Quest: d.Jobs[0].Quest.Name, Question: h.Ask, Clue: ending.Tamsin, Dismiss: "warrant:leave", Replies: []answer{{ID: "warrant:leave", Label: h.Leave}}}
 }
