@@ -4,12 +4,83 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
 
 func pilotSaltWorks(p *pilgrimage, skilled bool, limit int) {
 	pilotWorksRoute(p, skilled, limit, "field", nil)
+}
+
+func (p *pilgrimage) packForLinn() {
+	f := p.f
+	if meals, _ := f.recoveryStock(); meals >= f.secondToll.house.Packing.Meals || !f.done("salt_flask") {
+		return
+	}
+	bundle := f.courtPrices()["Eat"]
+	if bundle.Price == 0 || f.Gold < bundle.Price {
+		return
+	}
+	p.visit(courtLarder)
+	gold, before := f.Gold, f.count(bundle.Item)
+	replyPier(p.campaign, courtLarder, ":"+bundle.action(gold))
+	if f.Gold != gold-bundle.Price || f.count(bundle.Item) != before+bundle.Count {
+		p.fail("missing provisions for Linn")
+	}
+	p.t.Logf("Court larder before Linn · %d to %d rations · %dg", before, f.count(bundle.Item), bundle.Price)
+}
+
+func TestRenPackingAdvice(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.ExplicitOffers = true
+	f.awardXP(f.rules.Levels[12] - f.Progress.XP)
+	f.rest(&f.Progress)
+	q := f.secondToll.works.Jobs[2].Quest
+	f.questItem("done:salt_pans", 1)
+	f.warp(f.place(q.NPC).point)
+	f.questItem("done:"+q.After, 1)
+	f.questItem("accepted:"+q.ID, 1)
+	f.questItem(q.Event, q.Goal)
+	f.Gold = 80
+	f.setCount("ration", 0)
+	f.setCount("water", 1)
+	tip := func() string {
+		t.Helper()
+		page := f.questPage(questMeeting{host: q.NPC, selected: q.ID})
+		if page == nil || page.Errand == nil || page.Errand.Status != "ready" || page.Selected != q.ID {
+			t.Fatal("missing ready hand-in at Ren")
+		}
+		return page.Errand.Work
+	}
+	if tip() != "" {
+		t.Fatal("directions before the Court opens")
+	}
+	f.questItem("done:salt_flask", 1)
+	if advice := tip(); !strings.Contains(advice, "Court larder · 64 m west") || !strings.Contains(advice, "Trail ration ×4 · 6g") {
+		t.Fatal(advice)
+	}
+	if f.Gold != 80 || f.count("ration") != 0 {
+		t.Fatal("checking directions spent gold")
+	}
+	_, lesson, ok := f.currentUtility()
+	if !ok {
+		t.Fatal("no utility")
+	}
+	f.questItem("done:"+lesson.ID, 1)
+	license, _ := f.escortQuest()
+	if license.ID == "" {
+		t.Fatal("no escort")
+	}
+	f.questItem("done:"+license.ID, 1)
+	if advice := tip(); !strings.Contains(advice, "Trail ration ×6 · 6g") {
+		t.Fatal(advice)
+	}
+	f.setCount("ration", 4)
+	if tip() != "" {
+		t.Fatal("packing advice with full supplies")
+	}
 }
 
 func (p *pilgrimage) sharesRecovery() {
@@ -89,6 +160,9 @@ func pilotWorksRoute(p *pilgrimage, skilled bool, limit int, route string, save 
 		}
 		p.saltDirection(q.ID, q.NPC, true, true)
 		c.visit(q.NPC)
+		if p.continuous && q.ID == "salt_glare" {
+			yardProof(c.t, c.f, fmt.Sprintf("%s-%d-ren.json", c.f.Lineup[0], c.f.Progress.Size))
+		}
 		c.claim(q.ID)
 		p.checkpoint(q.Name)
 		if c.fullStories && q.ID == "salt_roof" {

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Ren’s low-stock directions · #354
+
+[Ren’s hand-in](proofs/expedition-ren-larder-fvKJ6ri2/ren.webp) points to the court larder when provisions run low, with the actual offer for the current ferry licence. The matching Frostblade replay bought four rations for six gold. The former level 13 wipe became a clear with 70% health at the lowest point in that fight. Seed 2980553685000732 reached 20 in 4,682.7 simulated seconds after 85 kills. TestRenPackingAdvice and the browser hand-in passed. Movement and purchases remain manual.
+
 ## December 30 · Four blank rosters to both passengers · #354, #355
 
 [Four runs and two purchase variants](proofs/expedition-first-rescues-btgate4z/journeys.csv) completed TestFreshTwenty through the level 26 rescue and reload. Lightship and Orchard each had one solo and one trio without purchases at the new workshops. These four runs total 9.01 simulated hours, 490 encounters and zero downs. Each run took 131–138 minutes. The two additional trios spent 1,170 gold each on fittings and finished with 953 and 1,172 gold. They took extra jobs for the weapons, so the XP and gold differences include that work. These snapshots predate the shorter letter route, grain ambush and Ren’s provisions cue. None measures human playtime.

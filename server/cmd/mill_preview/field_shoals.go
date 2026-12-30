@@ -1011,8 +1011,11 @@ func (f *fieldSession) shoalCrossing(id string) (string, string) {
 
 func (f *fieldSession) courtPrices() map[string]courtBundle {
 	deals := map[string]courtBundle{}
-	for _, b := range f.secondToll.dive.Larder.Bundles {
+	for _, b := range f.provisionBundles(courtLarder) {
 		use := f.material(b.Item).Use
+		if use != "Eat" && use != "Drink" {
+			continue
+		}
 		if deal := deals[use]; deal.Price == 0 || b.Price < deal.Price {
 			deals[use] = b
 		}

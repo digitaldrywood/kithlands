@@ -573,6 +573,9 @@ func (f *fieldSession) questPage(m questMeeting) *councilCard {
 			details.Work = f.winterPackingAdvice(site)
 		}
 	}
+	if status == "ready" && q.ID == "salt_glare" && f.done("salt_flask") {
+		details.Work = f.ferryPackingAdvice(site)
+	}
 	if status == "ready" && q.Evidence != nil && f.Marks["picked:"+q.ID+":"+evidenceSource] == 0 {
 		details.Work = f.evidenceHint(q)
 		q.Description = strings.TrimSuffix(q.Description, "\n"+details.Work)

@@ -305,6 +305,9 @@ func (p *pilgrimage) winterAfterReeds(mode string, stopAtReeds, reed, vale bool)
 						p.sharesRecovery()
 						pilotSaltWorks(p, false, 3)
 						if mode == "solo" {
+							if p.continuous {
+								p.packForLinn()
+							}
 							p.sharesRecovery()
 						}
 						pilotSaltSound(p, false, path, 1)
