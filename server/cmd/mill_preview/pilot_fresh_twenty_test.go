@@ -116,10 +116,24 @@ func TestFreshTwenty(t *testing.T) {
 			}
 			if frontier {
 				pilotFrontier(p, dir, side)
+				snapshot := func(stage string) {
+					if out := os.Getenv("KITHLANDS_FRONTIER_SOURCES"); out != "" {
+						file := filepath.Join(out, road+"-"+name+"-"+stage+".json")
+						if err := f.writeSave(file, os.Link); err != nil {
+							t.Fatal(err)
+						}
+					}
+				}
+				snapshot("punt")
+				pilotUpperShelf(p, dir, side)
+				if p.f != f || !p.continuous || f.Progress.Size != 1+2*side || !f.done("basin_relief") || f.level() < 26 || p.wipes > 0 {
+					p.fail("lost the fresh journey before the second rescue")
+				}
+				snapshot("relief")
 			}
 			p.continuous = false
 			p.checkpoint("Fresh " + road + " return")
-			if frontier && (p.f.level() != f.level() || p.f.TalentPlan.OpenThrough != len(f.rules.Levels)) {
+			if frontier && (!p.f.done("basin_relief") || !p.f.done(shelfBell) || !p.f.done(shelfPost) || p.f.level() != f.level() || p.f.TalentPlan.OpenThrough != len(f.rules.Levels)) {
 				t.Fatal("lost frontier build")
 			}
 			if c.fullStories && os.Getenv("KITHLANDS_APPRENTICE_ROUTE") != "" && (!p.f.done(acrossID) || !p.f.done(doorQuest)) {

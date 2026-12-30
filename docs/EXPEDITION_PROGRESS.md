@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · The first fresh crossing to 26 · #354
+
+TestFreshTwenty with the private frontier rules took a solo Orchard founder from a blank roster through the second rescue and reload in 8,306.8 simulated seconds. The journey covered 25,089 metres and 117 encounters with 1,182.3 seconds in combat. The lowest health was 38% and no one fell. The final balance was 2,251 gold and 29,766 XP. No workshop purchases on this run. The older pilot stopped at the punt because its fixed job count rejected the 18-job route. Both earned TestEarnedUpperShelf parties also finished separately. Other fresh routes remain under test.
+
 ## December 30 · Fitting each traveler · #355
 
 TestWoodOrders checked 38 character choices, insufficient funds, bag capacity and the level 20 cap. Both earned TestEarnedBarrelRoad parties bought and equipped armor and weapons. The trio spent 1,170 gold and gained four filled slots. The solo hero spent 390 for a point each in armor, ward and power. The [browser comparison](proofs/expedition-work-orders-J8Nny9bz/fittings.webp) shows Rook and Mira. The purchases are optional. A fresh group with spare XP can finish Itta’s jobs even after reaching 24.
