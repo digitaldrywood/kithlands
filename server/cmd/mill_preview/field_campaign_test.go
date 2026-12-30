@@ -219,6 +219,8 @@ func (c *campaign) input(cmd fieldCommand) {
 		if hit.Kind == "equip" {
 			if id, ok := strings.CutPrefix(cmd.Action, "equip:"); ok {
 				c.recordUpgrade(id)
+			} else if strings.HasPrefix(cmd.Action, "reply:wear_reward:") && c.v.Council != nil && c.v.Council.Errand != nil {
+				c.recordUpgrade(c.v.Council.Errand.GearID)
 			}
 		}
 		if hit.Kind == "unseal" {
@@ -1049,6 +1051,32 @@ func TestCampaignGearSources(t *testing.T) {
 	c.f.Recent = []questPayout{{GearID: legacy.ID, GearHeroID: d.ID, Name: d.Resident}}
 	if c.gearSource(legacy, "", nil) != "resident" {
 		t.Fatal("missed a legacy resident reward")
+	}
+}
+
+func TestCampaignFittedUpgrade(t *testing.T) {
+	f, q := readyPilotRing(t)
+	c := campaign{t: t, f: f, low: 100, collectNearby: true}
+	c.tick("talk:" + q.ID)
+	c.tick("reply:fit:" + q.ID + ":mira")
+	c.tick("reply:" + c.v.Council.Replies[0].ID)
+	id := f.PaidQuests[q.ID].GearID
+	if id == "" || c.gearReceived["quest"] != 1 || c.gearEquipped["quest"] != 0 {
+		t.Fatal("unworn gear", c.gearReceived, c.gearEquipped)
+	}
+	c.tick("reply:wear_reward:" + q.ID + ":rook:" + id)
+	if c.gearEquipped["quest"] != 0 {
+		t.Fatal("invalid recipient counted")
+	}
+	c.equipFitting(q)
+	if c.gearEquipped["quest"] != 1 || c.upgradeSources[id] != "" {
+		t.Fatal("receipt wear missed", c.gearEquipped)
+	}
+	c.tick("reply:wear_reward:" + q.ID + ":mira:" + id)
+	c.tick("equip:" + id)
+	c.tick("equip:" + id)
+	if c.gearEquipped["quest"] != 1 {
+		t.Fatal("counted gear twice", c.gearEquipped)
 	}
 }
 

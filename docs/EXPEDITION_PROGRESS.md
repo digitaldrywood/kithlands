@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Companion upgrade counts · #355
+
+The journey summary missed equipment put on from the reward receipt. It now checks whether the item was actually worn and counts each new piece once. TestCampaignGearSources, TestCampaignFittedUpgrade, TestCampaignCraftedUpgrade, TestCampaignContractUpgrade and TestFitReceipt passed. Earlier zero-upgrade reports need comparison with item wear records. This change affects measurement only.
+
 ## December 30 · The Orchard wagon · #355
 
 At the [wagon](proofs/expedition-wagon-1mXnQL7h/weapon.webp) compare the Mint order, buy a fitting or keep the gold. It uses the same one-per-party commission as the smith. The earned level 15 matrix found 27 starter weapons, four intentional bare hands and seven bonus weapons. The matched Cinder Clock fights took 9.9 and 9.5 seconds for Alden before and after fitting, 11.9 and 9.2 for Rook. No change in minimum health. TestCoalArrival, TestMintOrder, TestMintOrderCareers, TestMintWagonOffer, TestEarnedWagonFounders and TestEarnedMintWagon passed with data validation and balance simulation. Browser inspection covered both classes. Pending the next combined release.
