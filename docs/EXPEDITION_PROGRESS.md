@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Release focus and the parked crossing · #354, #355
+
+54cbfe770 is on the local Mac and all five browser ports. Verified the 14 targeted tests, data validation, balance simulation, headless native arrival and reload, a disposable Mac trial, browser reload and the live web assets. Public cap 15. The next decision is whether the Mint party can choose either road and earn 20 with meaningful risk. Converted saves on Mac, the alternate payroll equipment check, rewards and actual first-time play remain open. Keep the higher band internal. Four earned level 28 saves completed [Pip’s shipment](proofs/expedition-tram-86cvp7tR/pip.webp), reloaded at 29 and finished Pella’s follow-up. The crossing took 421.7–453.4 simulated seconds per crew, with two solo or four party kills. TestEarnedPaleLoad, TestPaleShipmentGates, TestBasinComb, TestBasinFrontier, data validation and balance simulation passed. Reviewed four browser interactions. Fresh full runs are separate and still pending.
+
 ## December 30 · A way forward at Moon Gate · #354
 
 The solo Skald reached Linn 33 XP short. Maud and Ren each paid enough to return at 13. Leaving the party bell quiet now lets the solo tracker continue, and explicit pins still win. Checked [the offer, Dory and Tamsin](proofs/expedition-tram-86cvp7tR/linn.webp) in the browser. Fourteen focused integration tests passed including the four shore saves and the Orchard changes. The full suite is still running.

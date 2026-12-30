@@ -1,0 +1,52 @@
+{
+ "paleLoad": {}, "areas": [], "sites": [], "blocks": [],
+ "patrols": [
+  {"id":"basin_flicker","name":"Glasswing mate","kind":"bat","x":36,"z":2291,"to_x":35,"to_z":2291,"level":20,"livery":"c27e56","bonusHP":147,"independentPace":true,"pacePhase":5,"opener":{"name":"Amber flash","warning":"Interrupt or leave the amber circle before it flares.","reach":6,"radius":3.1,"windup":3.3,"impact":16,"recovery":2.6}},
+  {"id":"basin_glasswing","name":"Glasswing","kind":"bat","x":35,"z":2290,"to_x":36,"to_z":2291,"level":20,"livery":"82cdcd","bonusHP":205,"independentPace":true,"pacePhase":13,"opener":{"name":"Lamp dive","warning":"Step out of the light or interrupt the dive.","reach":7,"radius":3.6,"windup":2.35,"impact":17,"recovery":2}},
+  {"id":"basin_blindside","name":"Rush bat","kind":"bat","x":35,"z":2268,"to_x":36,"to_z":2269,"level":20,"livery":"d09b75","bonusHP":148,"independentPace":true,"pacePhase":19,"opener":{"name":"Rush cutter","warning":"Dodge the sweep or guard.","reach":6,"radius":3.1,"windup":2.15,"impact":14,"recovery":1.7}}
+ ],
+ "pale": {
+  "rings":"cider_rings",
+  "bait":"Use 1 honeyed ring · one bat",
+  "bonus":"Doss has lent Pella the file to smooth the hooks. Dip the swatch to keep a spare flax bandage.",
+  "lead":"Ena’s found an iron file on her ferry. Take the punt back and look for her by the Shelf customs bell.",
+  "whistle":"Whit’s three short notes will bring the bird. She can fetch the file while you help Pip.",
+  "trim":"You balanced the skiff for Ena. She can bring Pip back alone while you track the file.",
+  "extra":"Help Pip · keep the file",
+  "wood":"Your crew can shade the lamps and save the fruit.",
+  "screen":"Crew · darken the barge",
+  "risk":"Fight the rush bat at the trough before the pair at the bed.",
+  "safe":"Pip will darken the trough. A pair of Glasswings hunts at the bed.",
+  "guard":"Clear the bats first.",
+  "care":"Pip can shut the lamps against the rush bat now.",
+  "proof":"Pip’s file matches the teeth. Pella can borrow it to fix her hooks.",
+  "fire":"Orren’s set his empty baskets on the step. The crew will have to buy fruit this winter.",
+  "kept":"Orren packed two honeyed apple rings. Save one as bat bait at the trough.",
+  "sample":"Dip Pip’s swatch",
+  "compare":"Hold Pip’s swatch between the cuffs. The live glimmerlings will all hop onto it.",
+  "diagnosis":"Pip takes the swatch back to Orren. Pella sets the clean flax aside.",
+  "jobs":[
+   {"quest":{"id":"shelf_pale","level":28,"npc":"shelf_ena","name":"A fare in filings","icon":"fish","xp":515,"gold":26,"description":"Ena • Pip gave me a file for the crossing. He said he’d broken something at the fish ladder. Now he’s locked himself in my parcel shed and there’s light under the door. What did he bring aboard? Check the port ledger.","returnNote":"Bring Pip back to Ena.","readyLine":"Pip, look at me. You can pay me next week. Tell Orren we need to see the other baskets before anybody opens one. Take the return boat to the mill and the cart to Walking Wood.","benefit":"Protect Pip or keep the evidence. Help Whit or balance Ena’s skiff first to do both."},
+    "steps":[
+     {"site":"toll_pier_shelf_ledger","task":"Read Pip’s entry in the port ledger.","line":"Pip signed for six baskets of apples. Ena crossed out the sixth. ‘Loose lid. Stowed apart from the food, where we keep the birds.’","choices":["Look in the parcel shed","Check the courier cage"],"correct":1,"retry":"Look where birds ride out a storm."},
+     {"site":"toll_pier_shelf_cage","task":"Check the loose lid in the courier cage.","line":"The split willow is crawling with sparks. They follow your lamp all the way to the bars. A strip of wool runs under the lid.","choices":["Shade the lamp and pull","Hold the lamp over an empty tin"],"correct":1,"retry":"The sparks climb straight up your sleeve. Give them a light to follow."},
+     {"site":"toll_pier_shelf_parcel","task":"Help Pip inside the parcel shed.","line":"Pip • I took the file back. It’s in the bilge. Look at my hands! I can’t row like this. Take me now and I can work the shutters against the rush bat. Pella needs the file to mend her hooks.","choices":["Pip · fewer bats","File · spare dressing"]},
+     {"site":"toll_pier_shelf_berth","task":"Get Pip’s account at Ena’s berth.","line":"Pip • I saw the fish tearing their sides on the iron. I thought if I gave them a wider gap they could slip through. I didn’t know what else would get out. Here, keep my cuff.","choices":["Wrap the cuff in oilskin"]}
+    ]},
+   {"quest":{"id":"wood_pale","level":28,"npc":"wood_orren","name":"Six baskets in the dark","icon":"crop","xp":550,"gold":28,"description":"Orren • Pip’s got good eyes. He’d see a fish in trouble from halfway up a tree. Did he tell you he spent the morning here weaving handles? See whether he left his spare willow in the carrier’s box.","returnNote":"Tell Orren what became of his fruit.","readyLine":"I’ve sent word to Pella. Doss ought to hear the rest from Pip himself. Take the punt to White Reed Basin.","benefit":"Destroy the load or risk an extra bat to keep it. Help with deliveries, the nursery or the lamp to save the fruit under cover."},
+    "steps":[
+     {"site":"toll_pier_wood_parcel","task":"Compare the willow in the carrier’s box.","line":"Every handle Pip wove has a stripe of gray wool. His cuff is the same color. There’s a bright speck on the underside of each knot.","choices":["Untie one over a dark cloth"]},
+     {"site":"toll_pier_wood_shuttle","task":"Test the knot on the drying frame.","line":"The speck jumps when sunlight catches a brass pin. Ten more fall onto the frame and lie still. The ones that jump are getting into the apples.","choices":["Save the jumping one in a jar","Save the still ones in a jar"],"retry":"The empty shells don’t move. Pella needs something alive."},
+     {"site":"toll_pier_wood_windfall","task":"Decide the fate of the fruit at the apple sling.","line":"Orren • Burn the lot or strain out the sparks under lamps? Light will draw a rush bat. Save my fruit and I’ll pack two honeyed rings. One will lure a Glasswing away.","choices":["Burn the load","Float it under lamps"]},
+     {"site":"toll_pier_wood_kettle","task":"Seal the sample at the preserving kettle.","line":"Orren • Watch that wax. Let it cool a little before you pour. My old man did a whole summer’s picking with his hands wrapped in cabbage leaves.","choices":["Seal the jar for Pella"]}
+    ]},
+   {"quest":{"id":"basin_pale","level":28,"npc":"basin_doss","name":"A finger’s width","icon":"fish","xp":705,"gold":38,"description":"Doss • I laid those teeth myself. Pip showed me the cuts behind the gills. A finger’s width more and the fish could have passed clean. Take him up the bank. I’ll show him how to dress the iron properly when you get back.","returnNote":"Bring Pip and the swatch back to Doss.","readyLine":"Hear him counting under his breath? Three strokes on each side. That’s the way. We’ll get the rest done before the run.","benefit":"Clear the glasswort bed and bring Pella a live swatch for her rounds at level 29."},
+    "steps":[
+     {"site":"toll_pier_basin_cache","task":"Pick up dark cloth at the dressing chest.","line":"Pip • The bats go for anything that shines. Save a honeyed apple ring for the trough.","choices":["Set out along Rush Bank"]},
+     {"site":"toll_pier_basin_trough","task":"Secure the kneading trough on Rush Bank.","line":"Pip • Two Glasswings ahead. Crack a honeyed ring over the slats and the smaller one will stay here to feed.","choices":["Fight both at the bed"]},
+     {"site":"toll_pier_basin_bed","task":"Clear the Glasswings from the glasswort bed.","line":"Pip • Here. Tie my cuff around the jar. That should give the little ones something to cling to when you let them out.","choices":["Make Pella’s swatch"]},
+     {"site":"toll_pier_basin_reedpool","task":"Try Pip’s swatch in the reed pool.","line":"The sparks hop to the swatch. Empty shells drift past it. Pip leans over your shoulder. ‘See that one with the red tail? No cuts at all.’","choices":["Bring the live swatch to Doss"]}
+    ]}
+  ]
+ }
+}

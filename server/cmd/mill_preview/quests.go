@@ -1238,6 +1238,10 @@ func (f *fieldSession) questKill(e *foeState) {
 	f.testimonyKill(e)
 	f.conchKill(e)
 	f.combKill(e.ID)
+	if e.ID == paleRush || e.ID == paleGlass || e.ID == paleMate {
+		f.Marks["pale:"+e.ID] = 2
+		f.dirty = true
+	}
 	f.chainDrop(e.ID)
 	f.launchDrop(e.ID)
 	if e.ID == pumpGuard && f.Marks[pumpAlarm] > 0 {

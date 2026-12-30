@@ -141,10 +141,20 @@ func TestFreshTwenty(t *testing.T) {
 				if os.Getenv("KITHLANDS_FISH_LADDER") == "1" {
 					pilotTowReturn(p, dir, side, snapshot)
 					snapshot("refuge")
+					if os.Getenv("KITHLANDS_PALE_LOAD") == "1" {
+						pilotPaleLoad(p, dir, side, snapshot)
+						if p.f != f || !p.continuous || f.Progress.Size != 1+2*side || p.wipes != 0 {
+							p.fail("lost the crew on the crossing")
+						}
+						snapshot("crossing")
+					}
 				}
 			}
 			p.continuous = false
 			p.checkpoint("Fresh " + road + " return")
+			if os.Getenv("KITHLANDS_PALE_LOAD") == "1" && (!p.f.done(paleCase) || p.f.level() < 29 || p.f.Marks[palePip] != f.Marks[palePip] || p.f.Marks[paleFruit] != f.Marks[paleFruit]) {
+				t.Fatal("lost shipment on reload")
+			}
 			if frontier && os.Getenv("KITHLANDS_FISH_LADDER") == "1" && (!p.f.done(combQuest) || p.f.level() < 28 || p.f.Marks[combCut] != f.Marks[combCut] || p.f.Progress.XP != f.Progress.XP) {
 				t.Fatal("lost fish ladder on reload")
 			}

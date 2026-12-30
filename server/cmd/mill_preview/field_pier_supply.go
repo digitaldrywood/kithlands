@@ -345,6 +345,14 @@ func (f *fieldSession) appendPierSupply(book []questDef) []questDef {
 }
 
 func (f *fieldSession) payPierSupply(q questDef) {
+	if q.ID == "wood_pale" && f.Marks[paleFruit] >= 2 {
+		f.give(f.secondToll.basin.Pale.Rings, 2)
+		return
+	}
+	if q.ID == roundsQuest && f.Marks[paleCare] == 1 && f.Marks[palePip] >= 2 {
+		f.give(f.roundsRecipe().Output, 1)
+		return
+	}
 	if q.ID == springShift {
 		d := &f.secondToll.coal.Choir.Spring
 		f.give(d.Stock, d.Quantity)
@@ -435,6 +443,9 @@ func (f *fieldSession) fillPierCard(site fieldSite, c *councilCard) *councilCard
 			return primary
 		}
 		return f.musterCard(site.ID, c, add)
+	}
+	if f.paleCard(site.ID, c, add) {
+		return c
 	}
 	if strings.HasPrefix(site.ID, basinPrefix) {
 		return f.basinCard(site, c, add)
@@ -609,6 +620,10 @@ func (f *fieldSession) pierReply(action string) {
 		return
 	}
 	verb := strings.TrimPrefix(action, "reply:toll:"+host+":")
+	if strings.HasPrefix(verb, "pale:") {
+		f.paleReply(host, verb)
+		return
+	}
 	if p := f.rootPlotAt(host); p != nil {
 		f.rootReply(p, verb)
 		return

@@ -34,6 +34,7 @@ type whiteBasin struct {
 	Nets     basinNets
 	Grain    basinGrain
 	Oar      oarOrder
+	Pale     paleOrder
 	Landings []string
 	Rounds   basinRoundsRule
 	Comb     basinCombRule
@@ -136,7 +137,10 @@ func (f *fieldSession) initBasin(dir string) error {
 	if err := f.mergeRealms(realmLayer{"basin", b}); err != nil {
 		return err
 	}
-	return f.initOar(dir)
+	if err := f.initOar(dir); err != nil {
+		return err
+	}
+	return f.initPale(dir)
 }
 
 func (f *fieldSession) inBasin(p point) bool {
@@ -377,6 +381,9 @@ func (f *fieldSession) basinBook(book []questDef) []questDef {
 				a := &f.secondToll.basin.Comb
 				q.Coda, q.Benefit = a.Results[k], a.Offers[k].Line
 				q.ReadyLine += " " + q.Coda
+				if len(f.secondToll.basin.Pale.Jobs) > 0 && !f.done("shelf_pale") {
+					q.ReadyLine += " " + f.secondToll.basin.Pale.Lead
+				}
 			}
 		}
 		if i == basinTow {
@@ -413,6 +420,9 @@ func (f *fieldSession) basinBook(book []questDef) []questDef {
 				q.ReadyLine += " " + q.Coda
 			} else if i == basinRounds {
 				q.Coda = f.secondToll.basin.Rounds.Results[f.shoalIndex(combCut)]
+				if f.Marks[paleCare] != 0 {
+					q.Coda += " " + f.secondToll.basin.Pale.Diagnosis
+				}
 				q.ReadyLine += " " + q.Coda
 			} else if i == basinBoat {
 				q.Coda = f.basinShoreLead(basinRelief)
@@ -427,7 +437,7 @@ func (f *fieldSession) basinBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
-	return f.oarBook(book)
+	return f.paleBook(f.oarBook(book))
 }
 
 func (f *fieldSession) basinHandoff(v *fieldFrame) {
@@ -437,6 +447,13 @@ func (f *fieldSession) basinHandoff(v *fieldFrame) {
 	}
 	if len(f.rules.Levels) > 20 && f.basinReturnHandoff(v) {
 		return
+	}
+	prevPale := d.Jobs[basinComb].Quest
+	for _, next := range d.Pale.Jobs {
+		if f.chainHandoff(v, prevPale, next.Quest) {
+			return
+		}
+		prevPale = next.Quest
 	}
 	pos := f.anchor()
 	switch {

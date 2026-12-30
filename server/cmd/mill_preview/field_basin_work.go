@@ -107,6 +107,12 @@ func (f *fieldSession) basinCard(site fieldSite, c *councilCard, add func(string
 		c.Clue = d.Sieve.Guard
 		add("leave", d.Leave)
 		return c
+	case i == basinRounds && n == 3 && f.done(paleCase):
+		c.Clue += " " + d.Pale.Compare
+		if f.Marks[palePip] >= 2 {
+			c.Clue += " " + d.Pale.Bonus
+		}
+		add("sample", d.Pale.Sample)
 	case i == basinRounds && f.roundsChoice(c, s, n, add):
 		return c
 	case i == basinComb:
@@ -240,6 +246,10 @@ func (f *fieldSession) basinReply(site, verb string) {
 		f.questItem(q.Event, 2)
 		f.Progress.Message = f.sieveStep(3).Task
 		return
+	}
+	if i == basinRounds && n == 3 && verb == "sample" && f.done(paleCase) {
+		f.Marks[paleCare] = 1
+		verb = fmt.Sprintf("%d:%d:%d", i, n, s.Correct)
 	}
 	if i == basinRounds && n == 0 {
 		f.roundsBegin(verb)
