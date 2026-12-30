@@ -1,5 +1,23 @@
 {
  "mint":{"name":"The Flooded Mint","x":0,"z":910,"w":153,"d":128},
+ "tally":{
+   "name":"Watch tally","recipe":"guild_ironink","slot":"charm","level":15,"blank":34,
+   "story":"Edda used to stamp these for the furnace hands. The tally answers when its wearer dodges a marked strike or guards through the hit.",
+   "learn":"Learn Enchanting in Crafting › Trades. Grind iron ink at the Ink bench to the west. The pan weapon needs the same iron.",
+   "stock":"Bring spare iron ink and one stone. Crystal cuts your primary cooldown. Amber heals an injured ally in sight.",
+   "return":"After Haul or Orr, wear the tally here at Lv 20. One more stone can change how it works, once.",
+   "reset":"Keep the tally or spend one more stone to change it once. The original setting is lost. That stone can also pay for a pan refit.",
+   "done":"Both faces bear your mark. The die has no room for another stroke.",
+   "choices":[{"station":"forge","stone":"crystal","label":"Cooldown"},{"station":"craft","stone":"amber","label":"Heal"}],
+   "triggers":["Guard","Dodge"],
+   "maker":"Lead with the maker and wear the original tally. Unlock it in Bags first.",
+   "wearer":"Choose a wearer in the active party.",
+   "full":"Make room in Bags.",
+   "terms":"One trinket per crew. Spend 1 iron ink and one stone.",
+   "budget":"Other settings need %dg.",
+   "spent":"Bring an unpromised crystal or amber. Changing the setting costs a stone, just like the pan refit.",
+   "equip":"Equip in Bags"
+ },
  "jam":{
    "crew":"Taking a crew? Dodge or interrupt Shear. One cut through a safety line can jam the sluice.",
    "shear":"Dodge or interrupt Shear to save the sluice line.",
@@ -74,6 +92,8 @@
   {"id":"toll_pier_mint_lift","kind":"toll","name":"Mint diving cage","prop":"Planks","x":7,"z":817,"wild":true},
   {"id":"toll_pier_mint_return","kind":"toll","name":"Cage to the Sound","prop":"Planks","x":0,"z":858,"wild":true},
   {"id":"mint_edda","kind":"npc","race":"brin","name":"Edda, assayer","prop":"npc","x":8,"z":865,"wild":true},
+  {"id":"toll_pier_mint_assay","kind":"toll","name":"Enchanter’s tally die","prop":"Anvil","x":-5,"z":859,"wild":true},
+  {"id":"toll_pier_mint_ink","kind":"toll","name":"Ink bench","prop":"Planks","workbench_after":"salt_wages","x":-11,"z":859,"wild":true},
   {"id":"mint_camp","kind":"rest","name":"Assayer’s bunk","prop":"Kettle","x":-8,"z":865,"wild":true},
   {"id":"toll_pier_mint_weigh","kind":"toll","name":"Receiver’s pan","prop":"Planks","x":-6,"z":873,"wild":true},
   {"id":"toll_pier_mint_cast","kind":"toll","name":"Blanking wheel","prop":"Planks","x":6,"z":896,"wild":true},

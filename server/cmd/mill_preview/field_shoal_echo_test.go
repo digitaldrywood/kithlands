@@ -199,3 +199,60 @@ func TestBellWire(t *testing.T) {
 		})
 	}
 }
+
+func TestEarnedNetty(t *testing.T) {
+	root := os.Getenv("KITHLANDS_NETTY")
+	if root == "" {
+		t.Skip("set KITHLANDS_NETTY to the solo lantern, loft and well saves")
+	}
+	dir := trialBandDir(t)
+	for i, name := range []string{"offer", "loft", "well"} {
+		t.Run(name, func(t *testing.T) {
+			p := soloMintRoad(t, filepath.Join(root, name+".json"), dir)
+			c := p.campaign
+			d := &c.f.secondToll.shoals
+			if i == 0 {
+				c.visit(d.Jobs[5].Steps[0].Site)
+				a := c.v.Council
+				if a == nil || len(a.Replies) != 2 || !strings.Contains(a.Clue, "loft hound") || !strings.Contains(a.Clue, "east scales") || !strings.Contains(a.Replies[1].Label, "Voss") {
+					t.Fatal("unclear hire", a)
+				}
+				before := c.f.Gold
+				c.turn("reply:" + a.Replies[1].ID)
+				if c.f.Gold != before-d.Echo.Price || c.f.Marks[bellHand] != 1 {
+					t.Fatal("wrong fee")
+				}
+				return
+			}
+			step := d.Echo.Stops[i-1]
+			c.visit(step.Site)
+			bunk := c.f.shoalGrave(c.f.anchor())
+			if a := c.v.Council; a == nil || !strings.Contains(a.Clue, bunk.Name) || bunk.ID != "shoal_shale_cot" || c.f.Marks[bellHand] != 1 {
+				t.Fatal("missing field advice", a)
+			}
+			if i == 1 {
+				c.visit(bunk.ID)
+				if c.v.Party[0].HP != c.v.Party[0].MaxHP {
+					t.Fatal("bunk failed")
+				}
+			} else {
+				c.turn("consume:midsummer_pike")
+				for range 9 {
+					c.turn("")
+				}
+			}
+			c.visit(step.Site)
+			a := c.v.Council
+			if a == nil || len(a.Replies) == 0 || strings.Contains(a.Clue, bunk.Name) {
+				t.Fatal("stale recovery advice", a)
+			}
+			c.turn("reply:" + a.Replies[0].ID)
+			next := d.Echo.Stops[i]
+			c.visit(next.Site)
+			if c.wipes != 0 || c.f.Marks["down:"+next.Enemies[0]] == 0 || !c.f.echoDormant("echoquay_dog") {
+				t.Fatal("guards", c.v.Message)
+			}
+			t.Logf("%s recovered, %d HP after fight", name, c.v.Party[0].HP)
+		})
+	}
+}

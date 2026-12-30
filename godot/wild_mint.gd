@@ -122,6 +122,32 @@ static func place(land, site: Dictionary) -> void:
 		"stamp", "test", "dais":
 			_machine(c, 1.62 if key == "dais" else .81)
 			land.lamp(site.x, site.z, Color("ffab61"), 2.15, 1.43)
+		"assay":
+			_machine(c, .94)
+			_wheel(c, Vector3(0., 2.46, -.56), .51, COPPER)
+			for side in [-1., 1.]:
+				var stem := Vector3(side * .72, 2.31, -.82)
+				c.beam(stem, stem + Vector3.UP * .25, .12, COPPER, .23, 8)
+				c.beam(stem + Vector3.UP * .25, stem + Vector3.UP * .63, .15, "82edeb", .01, 5)
+			for j in 4:
+				var plate := Vector3(-.25 + j * .16, .82, -.67)
+				c.slab(plate, Vector3(.12, .05, .24), LIT, .13 * j)
+			land.lamp(site.x, site.z - .82, Color("85deed"), 2.65, 2.05)
+		"ink":
+			for side in [-1., 1.]:
+				c.slab(Vector3(.81 * side, .75, -.88), Vector3(.22, 1.01, .84), Salt.TIMBER)
+				c.slab(Vector3(.81 * side, .42, -.88), Vector3(.33, .17, .93), COPPER)
+			c.slab(Vector3(0., 1.21, -.88), Vector3(2.21, .19, 1.08), Salt.TIMBER)
+			c.slab(Vector3(0., 1.33, -.88), Vector3(2.15, .06, 1.05), SLATE[2])
+			c.beam(Vector3(-.47, 1.36, -.89), Vector3(-.47, 1.78, -.89), .24, COPPER, .39, 12)
+			c.beam(Vector3(-.47, 1.78, -.89), Vector3(-.47, 1.79, -.89), .33, IRON, .33, 12)
+			c.beam(Vector3(-.47, 1.79, -.89), Vector3(-.87, 2.28, -.97), .1, SILVER, .065)
+			c.slab(Vector3(.41, 1.38, -.71), Vector3(.7, .04, .47), "e6c894", -.16)
+			for j in 3:
+				var jar := Vector3(.17 + .3 * j, 1.36, -1.19)
+				c.beam(jar, jar + Vector3.UP * .28, .12, Salt.PATINA, .1, 9)
+				c.beam(jar + Vector3.UP * .28, jar + Vector3.UP * .39, .065, LIT)
+			land.lamp(site.x, site.z - .96, Color(LIT), 1.92, 1.63)
 		"pay", "writ", "weigh":
 			c.slab(Vector3(0., .56, -.9), Vector3(1.78, .63, .81), Salt.TIMBER)
 			c.slab(Vector3(0., .93, -.9), Vector3(1.91, .15, .93), SLATE[2])

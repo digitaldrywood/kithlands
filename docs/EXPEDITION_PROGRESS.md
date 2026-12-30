@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · An enchanter’s return to the Mint and Netty’s bargain · #354, #355
+
+[The bench and die](proofs/expedition-assay-hI45VsL0/tally.webp) give enchanters a choice of trigger and effect. Four earned departures with a crafted tally passed TestEarnedMintTally across both roads, solo and trio. [Netty and the Rain Well](proofs/expedition-assay-hI45VsL0/netty.webp) now distinguish the two hounds and point injured crews to a bunk. Inspected both conversations and the craft in the browser. Fifteen focused tests passed on the combined build, plus disposable native creation, arrival, reload and TestPlayTrial20Mac. Human playtime remains unmeasured.
+
 ## December 30 · Party health in a crowded fight · #354
 
 The [incoming attack](proofs/expedition-forecast-TvGXa8tg/forecast.webp) uses small ticks along the bottom of the damage or healing region. Compare the [same paused attack](proofs/expedition-rigging-EAY9mjuD/rope.webp) before the change. Current health, projected damage and the timer keep their own space. Godot ran field_resume_test.gd headlessly, including keyboard and touch cases for concurrent three-digit health, damage and healing labels. The 1024 × 630 browser capture uses an earned combat save.

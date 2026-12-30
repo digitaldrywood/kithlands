@@ -16,10 +16,10 @@ type bellStop struct {
 }
 
 type bellWalk struct {
-	Wire                        bellWire
-	Stops                       []bellStop
-	Price                       int
-	Hire, Short, Covered, Alone string
+	Wire                              bellWire
+	Stops                             []bellStop
+	Price                             int
+	Hire, Short, Covered, Alone, Rest string
 }
 
 func (f *fieldSession) checkBellWalk() error {
@@ -27,7 +27,7 @@ func (f *fieldSession) checkBellWalk() error {
 	if err := d.Wire.check(); err != nil {
 		return err
 	}
-	if len(d.Stops) != 3 || d.Price <= 0 || slices.Contains([]string{d.Hire, d.Short, d.Covered, d.Alone}, "") {
+	if len(d.Stops) != 3 || d.Price <= 0 || slices.Contains([]string{d.Hire, d.Short, d.Covered, d.Alone, d.Rest}, "") {
 		return fmt.Errorf("incomplete bell crossing")
 	}
 	seen := map[string]bool{}
@@ -85,7 +85,15 @@ func (f *fieldSession) bellInstruction(s *bellStop) riverStep {
 			return step
 		}
 	}
-	if f.Marks[bellCharge] > 0 && f.Marks[falseBell] < len(f.secondToll.shoals.Echo.Stops) {
+	if f.Marks[falseBell] >= len(f.secondToll.shoals.Echo.Stops) {
+		return step
+	}
+	if f.Progress.HP[f.Leader]*5 < f.member(f.Progress, f.Leader).MaxHP*3 && !f.inBattle() && f.near(f.place(s.Site)) {
+		bunk := f.shoalGrave(f.anchor())
+		pos := f.anchor()
+		step.Line += " " + fmt.Sprintf(f.secondToll.shoals.Echo.Rest, bunk.Name, pos.dist(bunk.point), compassDirection(pos, bunk.point))
+	}
+	if f.Marks[bellCharge] > 0 {
 		w := &f.secondToll.shoals.Echo.Wire
 		step.Line += " " + w.Left
 		step.Choices[0] = w.Risk

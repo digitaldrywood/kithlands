@@ -28,6 +28,7 @@ const (
 )
 
 type saltMint struct {
+	Tally mintTallyPlan
 	Pay   wageKit
 	Board mintBoard
 	Bee   beeFreight
@@ -130,6 +131,9 @@ func (f *fieldSession) checkSaltMint() error {
 		return err
 	}
 	if err := d.Pay.validate(); err != nil {
+		return err
+	}
+	if err := f.checkMintTally(); err != nil {
 		return err
 	}
 	if err := f.checkMintOrder(); err != nil {
@@ -560,6 +564,9 @@ func (f *fieldSession) mintAccess() bool {
 func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	d := &f.secondToll.mint
 	c.Quest, c.Question = d.Mint.Name, site.Name
+	if site.ID == mintAssay {
+		return f.mintTallyCard(c, add)
+	}
 	if f.mintOrderOpen() && site.ID == d.Order.Site {
 		return f.mintOrderCard(c, add)
 	}
@@ -676,6 +683,10 @@ func (f *fieldSession) mintCard(site fieldSite, c *councilCard, add func(string,
 func (f *fieldSession) mintReply(site, verb string) {
 	f.detourHost = ""
 	d := &f.secondToll.mint
+	if site == mintAssay {
+		f.mintTallyReply(verb)
+		return
+	}
 	if f.canCompareRoads(site) {
 		switch verb {
 		case "send:crane", "send:grate":
