@@ -9,6 +9,11 @@ import (
 )
 
 func learnPatternForTest(f *fieldSession, r fieldRecipe) {
+	if r.glassMould != 0 {
+		f.questItem("done:"+glassQuest, 1)
+		f.Marks[glassChoice] = r.glassMould
+		return
+	}
 	if r.teacher != nil {
 		f.questItem("done:"+r.teacher.forHero(f.Lineup[f.Leader]).ID, 1)
 		return

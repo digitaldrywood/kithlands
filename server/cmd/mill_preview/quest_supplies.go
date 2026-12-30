@@ -323,6 +323,18 @@ func (f *fieldSession) ingredientClaims() ingredientClaims {
 	f.leatherClaims(add)
 	f.inkClaims(add)
 	f.workshopClaims(add)
+	if f.stillActive() {
+		d := &f.secondToll.works.still
+		if f.progress(d.Quest) < d.Quest.Goal {
+			r := d.Moulds[0].Recipe
+			if m := f.mould(); m != nil {
+				r = m.Recipe
+			}
+			for item, quantity := range r.Needs {
+				add(item, d.Quest, r.ID, quantity)
+			}
+		}
+	}
 	if f.sittingStep(1) {
 		d := f.secondToll.shoals.sitting
 		add(d.Stores[0], d.Quest, d.Recipe, 1)

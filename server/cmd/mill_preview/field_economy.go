@@ -60,6 +60,7 @@ type fieldItem struct {
 	Level       int    `json:"level"`
 }
 type fieldRecipe struct {
+	glassMould   int
 	sittingPan   int
 	benchLessons []string
 	teacher      interface {
@@ -409,6 +410,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 			return fmt.Errorf("invalid fishing directions at %s", tip.Site)
 		}
 	}
+	if err := f.registerStill(); err != nil {
+		return err
+	}
 	if err := f.registerSitting(); err != nil {
 		return err
 	}
@@ -722,6 +726,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	fitNotes := map[string]string{}
 	v.CraftWearers = map[string]string{}
 	for _, r := range f.economy.Recipes {
+		if r.glassMould != 0 && !f.knowsPattern(r) {
+			continue
+		}
 		if r.Station == v.Station {
 			r.StationName = v.StationName
 		}
@@ -826,7 +833,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			r.LessonSource = r.lesson.source
 			r.Description = strings.TrimSpace(fmt.Sprintf("%s · +1 %s XP per craft. %s\n%s", r.lesson.source, r.Profession, r.lesson.Note, r.Description))
 		}
-		if r.teacher != nil || len(r.benchLessons) > 0 {
+		if r.teacher != nil || len(r.benchLessons) > 0 || r.glassMould != 0 {
 			r.Pattern = true
 		}
 		if r.Pattern {
@@ -1534,6 +1541,9 @@ func (f *fieldSession) keepBatch(r fieldRecipe) {
 			piece := &f.Equipment[len(f.Equipment)-1]
 			f.craftPrice(r, piece)
 			f.finishPattern(r, piece)
+			if r.glassMould != 0 {
+				f.castGlass(r, piece)
+			}
 			if r.teacher != nil && r.fittedOutput != nil {
 				if _, rivet := r.teacher.(*rivetCut); rivet {
 					piece.Source = f.miningLesson.Trail.Quest.ID
@@ -1693,6 +1703,7 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		s.Message = fmt.Sprintf("+%d %s • %s +%d", count, f.material(n.Item).Name, n.Profession, xp)
 		f.harvestSource(site.ID)
 		f.parcelCatch(site.ID)
+		f.stillSample(site.ID)
 		f.recordHerbSample(site.ID)
 		f.slingFind(site.ID)
 		f.recordSurveyCut(site.ID)

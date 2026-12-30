@@ -40,6 +40,8 @@ At level 13, finish The Other Landing and ask Maud about **Two coats on a peg**.
 
 At level 11, ask Maud about The price on his coat after securing the berth. A spare trail ration lets you [separate the hound from the beater](docs/proofs/expedition-bounty-hgjTtyAm/bounty.webp). Bring back Gant’s warrant and choose a finish for your shoulder guards.
 
+At level 12, alchemists can help Ren investigate The glass that sweats. Gather samples, [test the panes and choose one mould](docs/proofs/expedition-still-kc7kVOXc/still.webp). Check the intended wearer’s level before picking a formula.
+
 ## Search the Saltglass pumpworks
 
 At level 13, ask Ren at the Shares about Eleven buttons. Take a spare ration and a bandage east to the [intake gauge](docs/proofs/expedition-undertow-thT1509k/undertow.webp). Pick which gallery to clear first. At the bell, interrupt Harran, dodge clear or block his entire hit to turn the pump brake against him. Bring his payroll back to Ren to open a clinic or a kitchen.

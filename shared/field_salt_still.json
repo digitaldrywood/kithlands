@@ -1,0 +1,41 @@
+{
+ "still":"wild","areas":[],"blocks":[],"patrols":[],
+ "sites":[
+  {"id":"salt_still","name":"Pan still","kind":"alchemy","prop":"Kettle","wild":true,"x":60,"z":744},
+  {"id":"toll_pier_works_glass","name":"Test panes","kind":"toll","prop":"Planks","wild":true,"x":60,"z":718},
+  {"id":"salt_bitter","name":"Bitter sage","kind":"herbs","prop":"Reeds","wild":true,"x":87,"z":796},
+  {"id":"salt_shade","name":"Shade mint","kind":"herbs","prop":"Reeds","wild":true,"x":77,"z":796}
+ ],
+ "glass":{
+  "quest":{"id":"salt_condense","name":"The glass that sweats","npc":"salt_ren","icon":"charm","level":12,"after":"salt_pans",
+   "description":"Ren • We lost a whole night’s salt to a leak. I hung three panes above the cistern. One fogged up hours before the drip reached my bunk. Help me work out which side caught the damp and I’ll show you how to seal a sprig under glass.",
+   "partyGuide":"Optional · Alchemy 2 · Level 12 patrols",
+   "benefit":"Choose one lasting formula for a Weirguard, Ashwing or Moondrop charm. Alchemy includes Herbalism. Practice by distilling potions at the pan still.",
+   "objective":"Cut night reed south of the cistern, shade mint by Saltwing and sage by the glass crawler.",
+   "readyLine":"Look. Clear on top, cloudy underneath. Put your thumb here and you can feel the crack. I’ll have the boys mend the roof before we load another cart.",
+   "returnNote":"Show Ren the sealed charm. Keep it and the formula."},
+  "trade":"Alchemy","rank":2,"bench":"salt_still","glass":"toll_pier_works_glass","resin":"dewheart","practice":"brew",
+  "learn":"Learn Alchemy in Crafting › Trades. It includes Herbalism. Free a primary slot at camp if needed.",
+  "train":"Distill potions at the pan still west of Ren until Alchemy 2. Use sage and mint from Wages Walk.",
+  "samples":[
+   {"site":"salt_reed","source":"marsh","task":"Cut night reed south of the cracked cistern."},
+   {"site":"salt_shade","source":"mint","task":"Cut shade mint on Wages Walk. Mind Saltwing."},
+   {"site":"salt_bitter","source":"well","task":"Take sage east of the mint. Watch the glass crawler."}
+  ],
+  "extra":2,"bundle":"Ren packed a larger cutting for practice. Extra %s ×%d.",
+  "test":"Read the panes northwest of Ren. Watch for the ice thief.",
+  "clue":"You wipe all three with a dry sleeve. The left stays clear. Drops on the right wipe away. The middle stays cloudy until you wipe underneath. Damp rises from a crack below. Which pane sits over it?",
+  "answers":["Left · clear","Middle · wet below","Right · wet above"],"correct":1,
+  "retry":"Your sleeve only touched the top. Find the pane that stayed wet underneath.",
+  "choose":"Pick one formula at the test panes. You can remake that charm for another expedition.",
+  "offer":"Keep one mould. Each charm takes one Dewheart and one reed at a still.",
+  "ready":"%s · %s · Lv %d+","wait":"%s · %s Lv %d needs %d","absent":"%s · Recruit Lv %d+",
+  "recover":"For Dewheart, cut different herbs. Try reed, shade mint and bitter sage in the Shares.",
+  "make":"Craft %s at the pan still west of Ren. Use one night reed and one Dewheart.",
+  "moulds":[
+   {"label":"Tank · Weirguard · Fog bell","recipe":{"id":"fog_bell","name":"Fog bell","station":"alchemy","level":2,"profession":"Alchemy","quality":3,"output":"sunrise","needs":{"dewheart":1,"reed":1},"source":"Ren’s glass mould · The glass that sweats","description":"Seal a reed under glass. Weirguard charm for a tank."}},
+   {"label":"Damage · Ashwing · Kiln spark","recipe":{"id":"kiln_spark","name":"Kiln spark","station":"alchemy","level":2,"profession":"Alchemy","quality":3,"output":"shard","needs":{"dewheart":1,"reed":1},"source":"Ren’s glass mould · The glass that sweats","description":"Seal a reed under glass. Ashwing charm for damage."}},
+   {"label":"Healer · Moondrop · Rain eye","recipe":{"id":"rain_eye","name":"Rain eye","station":"alchemy","level":2,"profession":"Alchemy","quality":3,"output":"feather","needs":{"dewheart":1,"reed":1},"source":"Ren’s glass mould · The glass that sweats","description":"Seal a reed under glass. Moondrop charm for a healer."}}
+  ]
+ }
+}

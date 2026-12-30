@@ -20,6 +20,7 @@ const (
 
 type saltWorks struct {
 	undertow                            pumpworks
+	still                               saltStill
 	Haul                                wetHaul
 	Parcel                              pilotParcel
 	thrush                              thrushFlight
@@ -78,6 +79,9 @@ func (f *fieldSession) initSaltWorks(dir string) error {
 		prev = id
 	}
 	if err := f.initUndertow(dir); err != nil {
+		return err
+	}
+	if err := f.initSaltStill(dir); err != nil {
 		return err
 	}
 	if err := f.initThrush(dir); err != nil {
@@ -184,6 +188,7 @@ func (f *fieldSession) worksBook(book []questDef) []questDef {
 		}
 		book = append(book, q)
 	}
+	book = f.stillBook(book)
 	return f.undertowBook(f.parcelBook(f.appendThrush(book)))
 }
 
@@ -237,6 +242,9 @@ func (f *fieldSession) worksCard(site fieldSite, c *councilCard, add func(string
 		if offers == 0 {
 			add("leave", d.Withdraw)
 		}
+		return c
+	}
+	if f.stillCard(site.ID, c, add) {
 		return c
 	}
 	j, n := f.worksStep(site.ID)
@@ -293,6 +301,10 @@ func (f *fieldSession) worksReply(site, verb string) {
 				f.Progress.Message = d.Jobs[1].Steps[1].Task
 			}
 		}
+		return
+	}
+	if strings.HasPrefix(verb, "glass:") {
+		f.stillReply(site, verb)
 		return
 	}
 	if strings.HasPrefix(verb, "parcel:") {
