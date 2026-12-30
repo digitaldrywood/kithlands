@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · Tamsin’s packet · #354
+
+The quest receipt used to send the party west to Saffron Quay. [The corrected receipt and tracker](proofs/expedition-handoff-4qzzbmTz/east.webp) both point eight metres east to the packet. An input-driven Chromium run through two hand-ins, Nerik, the hound and the runner took 618 seconds including inspection. A second copy confirmed the revised route. This was agent time, not a human playtime sample.
+
 ## December 30 · Give a companion water · #354
 
 [Two thirsty companions in Bags](proofs/expedition-drinks-F7eVpzVG/water.webp) show their current mana. On an isolated Mint copy with reduced mana for the UI test, headless Chromium selected Mira and Rook in separate runs. Both cast bars named the recipient while Rowan stayed in control. TestShareDrink verified the target, one charge across repeated taps and a reload, cancellation by movement and invalid requests. TestSupplyRecovery, legacy meal saves, mixed meals and field frame lifetime passed.

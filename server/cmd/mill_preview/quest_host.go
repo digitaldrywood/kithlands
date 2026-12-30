@@ -992,7 +992,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 			} else if destination := f.place(next.To).Name; host.ID == m.host && status == "offer" && next.PartyGuide != "" && destination != "" {
 				a.Preview = fmt.Sprintf("Lv %d · %s · %s", next.Level, next.PartyGuide, destination)
 			} else {
-				a.Preview += f.leadRoute(host)
+				a.Preview += f.leadRoute(next.ID, host)
 				if road, warn := f.guardedApproach(host); warn {
 					a.Preview += fmt.Sprintf("\nRoad patrol · Lv %d %s", road.guard.Level, road.guard.Name)
 				}
@@ -1063,7 +1063,7 @@ func (f *fieldSession) leadDirections(q questDef, status string) string {
 	if host.ID == f.meeting.host {
 		action = "Here with "
 	}
-	text := title + "\n" + action + host.Name + f.leadRoute(host)
+	text := title + "\n" + action + host.Name + f.leadRoute(q.ID, host)
 	if status == "offer" {
 		if hint := f.questAdvice(q); hint != "" {
 			text += "\n" + hint
@@ -1072,11 +1072,13 @@ func (f *fieldSession) leadDirections(q questDef, status string) string {
 	return text
 }
 
-func (f *fieldSession) leadRoute(host fieldSite) string {
+func (f *fieldSession) leadRoute(id string, host fieldSite) string {
 	text := ""
 	if host.ID != "" && !f.near(host) {
-		var route journalEntry
-		f.routeToWildSite(&route, host)
+		route := journalEntry{ID: id, Speaker: host.ID}
+		if !f.regionalDirection(&route, f.anchor()) {
+			f.routeToWildSite(&route, host)
+		}
 		if stop, ok := strings.CutPrefix(route.Action, "use:"); ok {
 			host = f.place(stop)
 			text += "\nVia " + host.Name

@@ -21,7 +21,7 @@ func (f *fieldSession) pilotDirections(c *councilCard, site fieldSite) bool {
 		if f.activeLevel() < moth.Level || c.Errand == nil {
 			return false
 		}
-		next := answer{ID: "track:" + moth.ID, Label: moth.Name, Preview: r.Return + f.leadRoute(f.place(moth.NPC))}
+		next := answer{ID: "track:" + moth.ID, Label: moth.Name, Preview: r.Return + f.leadRoute(moth.ID, f.place(moth.NPC))}
 		c.Replies = append([]answer{next}, c.Replies...)
 		if len(c.Replies) == 1 {
 			details := *c.Errand
@@ -48,7 +48,7 @@ func (f *fieldSession) pilotDirections(c *councilCard, site fieldSite) bool {
 		if q.ID == parcelQuest {
 			name = r.Ren
 		}
-		c.Replies = append(c.Replies, answer{ID: "track:" + q.ID, Label: fmt.Sprintf("%s · %d XP", name, f.questXP(q.Level, q.XP)), Preview: q.Name + f.leadRoute(f.place(q.NPC))})
+		c.Replies = append(c.Replies, answer{ID: "track:" + q.ID, Label: fmt.Sprintf("%s · %d XP", name, f.questXP(q.Level, q.XP)), Preview: q.Name + f.leadRoute(q.ID, f.place(q.NPC))})
 	}
 	if len(c.Replies) == 1 && c.Errand != nil {
 		details := *c.Errand

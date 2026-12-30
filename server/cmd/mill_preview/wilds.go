@@ -774,6 +774,10 @@ func (row *journalEntry) via(stop fieldSite) {
 	}
 }
 
+func (f *fieldSession) regionalDirection(q *journalEntry, pos point) bool {
+	return f.basinDirection(q, pos) || f.woodDirection(q, pos) || f.shelfDirection(q, pos) || f.shoalDirection(q, pos) || f.coalDirection(q, pos) || f.mintDirection(q, pos)
+}
+
 // Keep the local tale above other unpinned contracts, and send navigation
 // through the ferry whenever target and party are on different landmasses.
 func (f *fieldSession) wildFrame(frame *fieldFrame) {
@@ -856,7 +860,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		if q.ID == draftQuest && f.inCoal(pos) {
 			q.Beacon = f.pressureBeacon(frame.SowPressure)
 		}
-		if f.basinDirection(q, pos) || f.woodDirection(q, pos) || f.shelfDirection(q, pos) || f.shoalDirection(q, pos) || f.coalDirection(q, pos) || f.mintDirection(q, pos) {
+		if f.regionalDirection(q, pos) {
 			continue
 		}
 		if strings.HasPrefix(q.ID, "salt_") || strings.HasPrefix(q.ID, "glass_ward_") || strings.HasPrefix(q.ID, "glass_whistle_") {

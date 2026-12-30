@@ -7,6 +7,31 @@ import (
 	"testing"
 )
 
+func TestTidemarksReceiptDirections(t *testing.T) {
+	f, err := testGame(t).newField(trialBandDir(t), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pulse(f, fieldCommand{})
+	f.questItem("done:"+diveFinal, 1)
+	f.questItem("done:"+shoalPass, 1)
+	jobs := f.secondToll.shoals.Jobs
+	for _, trip := range []struct {
+		from, to int
+		stop     string
+	}{
+		{0, 1, shoalFerry},
+		{1, 0, shoalReturn},
+	} {
+		f.warp(f.place(jobs[trip.from].Quest.NPC).point)
+		q := jobs[trip.to].Quest
+		got := f.leadDirections(q, "offer")
+		if want := f.place(trip.stop).Name; want == "" || !strings.Contains(got, "Via "+want) {
+			t.Fatalf("%s receipt should route via %s, got %q", q.ID, trip.stop, got)
+		}
+	}
+}
+
 func TestQuaySurety(t *testing.T) {
 	dir := trialBandDir(t)
 	for _, path := range []string{"quiet", "east", "west", "escape", "legacy"} {
