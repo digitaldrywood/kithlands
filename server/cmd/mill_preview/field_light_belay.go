@@ -85,6 +85,9 @@ func (f *fieldSession) belayMark(key string) int {
 }
 
 func (f *fieldSession) slackRig() {
+	if f.Marks[dockRigPlan] == 0 {
+		f.Marks[dockRigPlan] = dockRigSlow
+	}
 	delete(f.Marks, lightPort)
 	delete(f.Marks, lightStarboard)
 	delete(f.Marks, belayFirst)
@@ -103,8 +106,14 @@ func rigIndex(i, n int) int {
 }
 
 func (f *fieldSession) clearRigGuard(id string) {
-	for _, l := range f.secondToll.shoals.Lightship.Belay.Lines {
+	for i, l := range f.secondToll.shoals.Lightship.Belay.Lines {
 		if l.Guard == id {
+			if f.Marks[dockRigPlan] == dockRigRun && f.Marks["rig:clear:"+id] == 0 {
+				f.Marks[dockRigSaved] |= 1 << i
+				if f.dockRigAssist() {
+					f.Progress.Message += " · " + f.secondToll.shoals.Lightship.Cradle.Reward
+				}
+			}
 			f.Marks["rig:clear:"+id] = 1
 		}
 	}
@@ -123,6 +132,18 @@ func (f *fieldSession) rigGuard(i, n int) *spareLine {
 		if f.Foes[j].ID == l.Guard && f.Foes[j].HP <= 0 {
 			return nil
 		}
+	}
+	if f.Marks[dockRigPlan] == dockRigRun {
+		a := *l
+		d := &f.secondToll.shoals.Lightship.Cradle
+		a.Warning = d.Watch[k]
+		if f.guardHelper(l.Guard) != nil {
+			a.Warning = d.Relief[k]
+		}
+		if f.belayMark(belayFirst) != k+1 && f.foe(d.Helpers[k]) != nil {
+			a.Warning += " " + d.Alert[k]
+		}
+		return &a
 	}
 	if s := &f.secondToll.shoals.WorkSignal; s.Foes[0] == l.Guard && s.armed(f) {
 		advised := *l
@@ -145,7 +166,7 @@ func (f *fieldSession) rigObjective(i, n int, q *questDef) {
 	if k < 0 || f.belayMark(belayFirst) == 0 {
 		return
 	}
-	if f.belayMark(belayFirst) == k+1 {
+	if f.belayMark(belayFirst) == k+1 && f.Marks[dockRigPlan] != dockRigRun {
 		l := &f.secondToll.shoals.Lightship.Belay.Lines[k]
 		s := l.Stages[f.belayMark(belayPhase)]
 		q.To, q.Objective = s.Site, s.Task+" "+l.Manual
@@ -156,7 +177,7 @@ func (f *fieldSession) rigObjective(i, n int, q *questDef) {
 
 func (f *fieldSession) activeBelay() (*spareLine, *questDef) {
 	side := f.belayMark(belayFirst)
-	if side < 1 || side > 2 || !f.done("shoal_rig") || len(f.secondToll.shoals.Jobs) < 15 {
+	if f.Marks[dockRigPlan] == dockRigRun || side < 1 || side > 2 || !f.done("shoal_rig") || len(f.secondToll.shoals.Jobs) < 15 {
 		return nil, nil
 	}
 	d := &f.secondToll.shoals
@@ -229,7 +250,7 @@ func (f *fieldSession) belayReply(id, verb string) {
 func (f *fieldSession) rigFeed(id string) *rigFeed {
 	lines := &f.secondToll.shoals.Lightship.Belay.Lines
 	for i := range lines {
-		if id == lines[i].Guard && f.belayMark(belayFirst) == 2-i && f.Marks["rig:clear:"+id] == 0 {
+		if id == lines[i].Guard && (f.belayMark(belayFirst) == 2-i || f.Marks[dockRigPlan] == dockRigRun && f.belayMark(belayFirst) != 0) && f.Marks["rig:clear:"+id] == 0 {
 			return &lines[i].Feed
 		}
 	}
@@ -264,6 +285,10 @@ func (f *fieldSession) finishRigFeed(e *foeState, p patrol, b *rigFeed, center p
 	e.HP += gain
 	f.events = append(f.events, fieldEvent{Actor: e.ID, Target: e.ID, Kind: "mend", Amount: -gain})
 	f.Progress.Message = fmt.Sprintf("%s recovered %d HP", e.Name, gain)
+	if f.Marks[dockRigPlan] == dockRigRun && f.Marks[dockRigMiss] == 0 {
+		f.questItem(dockRigMiss, 1)
+		f.Progress.Message += " · " + f.secondToll.shoals.Lightship.Cradle.Lost
+	}
 	if s := p.FollowUp; s != nil {
 		f.markCast(e, s.Name, s.Windup, s.Radius, center)
 	}

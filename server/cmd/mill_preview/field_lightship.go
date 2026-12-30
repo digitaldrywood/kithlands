@@ -16,6 +16,7 @@ const (
 )
 
 type lightshipDef struct {
+	Cradle                                                                dockRigPlanDef
 	Watch                                                                 helmChallenge
 	School                                                                shoalSchool
 	Winch                                                                 captainWinch
@@ -39,6 +40,9 @@ func (f *fieldSession) checkLightship() error {
 		return err
 	}
 	if err := d.Belay.check(f); err != nil {
+		return err
+	}
+	if err := d.Cradle.check(f); err != nil {
 		return err
 	}
 	if err := d.Sights.check(f); err != nil {

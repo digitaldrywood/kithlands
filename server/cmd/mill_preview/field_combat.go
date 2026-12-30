@@ -1089,6 +1089,9 @@ func (p patrol) openingTarget(attacker, target point) point {
 }
 
 func (f *fieldSession) detectionRange(id string, p patrol, base float64) float64 {
+	if f.Marks[dockRigPlan] == dockRigRun && f.dockRigPinned(id) {
+		return 0
+	}
 	reach := f.patrolReach(id, base)
 	assist := max(patrolAssistRange, p.AssistRange)
 	if p.Group != "" && reach < assist {
@@ -1283,6 +1286,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	}
 	if e.Muster == "" {
 		f.signalAlarm(e)
+		if f.Marks[dockRigPlan] == dockRigRun {
+			f.dockRigAlarm(e)
+		}
 	}
 	if e.Muster != "" {
 		if f.anchor().dist(f.place(e.Muster).point) > musterRadius {

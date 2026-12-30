@@ -62,6 +62,13 @@ func (s *workSignal) offered(f *fieldSession) *questDef {
 	return nil
 }
 
+func (s *workSignal) risk(f *fieldSession) string {
+	if s == &f.secondToll.shoals.WorkSignal && f.Marks[dockRigPlan] == dockRigRun {
+		return f.secondToll.shoals.Lightship.Cradle.Dispatch
+	}
+	return s.Risk
+}
+
 func (f *fieldSession) signalCard(s *workSignal, c *councilCard, add func(string, string)) bool {
 	q := s.offered(f)
 	if q == nil {
@@ -72,7 +79,7 @@ func (f *fieldSession) signalCard(s *workSignal, c *councilCard, add func(string
 		c.Question, c.Clue = s.Offer, q.ReadyLine
 		add("report", fmt.Sprintf("Turn in · %d XP · %dg", f.questXP(q.Level, q.XP), q.Gold))
 	} else {
-		c.Question, c.Clue = q.Description, s.Risk
+		c.Question, c.Clue = q.Description, s.risk(f)
 		add("dispatch", "Accept · Sound the signal")
 	}
 	add("walk", "Go back to "+c.Name)
@@ -92,7 +99,7 @@ func (f *fieldSession) signalDispatch(s *workSignal, verb string) {
 		}
 	} else if verb == "dispatch" && q == s.order && f.questChoiceAt("quest:accept:"+q.ID, "", s) {
 		f.questItem("alarm:"+q.ID, 1)
-		f.Progress.Message = s.Risk
+		f.Progress.Message = s.risk(f)
 	}
 }
 

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · The running launch · #354
+
+Tie off to skip one guard or run with the tide and interrupt both feeds to secure Aster’s help at the signal. TestCradleVoyage cleared the ending with three approaches. The active crew finished in 223.7 simulated seconds and the prepared solo in 251.8. In a separate paired pull, the passive trio wiped while a one-second delayed response killed both and retained 59% minimum HP. The two endpoints and a warning were inspected in Chrome. See docs/proofs/expedition-cradle-foO2bcJY/cradle.webp. The tracker can truncate the second enemy warning. Fifteen combined checks passed including the bridge, both Lightship endings, retreat, valve lessons and trial isolation. Browser and native reloads passed. The first uninterrupted Orchard solo with the revised camp policy reached level 20 in 5098.4 simulated seconds with 88 kills and zero downs.
+
 ## December 29 · A walking chord · #354
 
 The whistle now draws Hess and Sive to the first pipe. Fitters freed in Oil for water can delay Sive. A saved rinse or one water cuts off her approach. The quiet route and in-progress crews keep their earlier rules. Five earned routes passed TestEarnedBridgeCrew. On the bridge, the trio reached 74% HP and 15 mana with both thieves, 97% and 6 mana with a snare, 97% and 29 mana with a rinse. The fight took 16.2, 16.3 and 6.3 simulated seconds respectively. TestBridgeRetreat passed. Browser proof is in docs/proofs/expedition-bridge-Q1iJbbdK/bridge.webp.

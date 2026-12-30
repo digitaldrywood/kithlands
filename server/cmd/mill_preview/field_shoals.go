@@ -571,8 +571,16 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 				}
 				s.Line = lead + " " + f.lightReadout()
 				s.Choices = d.Lightship.Belay.Set[:]
+				if f.Marks[dockRigPlan] == dockRigRun {
+					s.Line = d.Lightship.Cradle.Ready
+					s.Choices = d.Lightship.Cradle.Set[:]
+				}
 			} else if f.belayMark(belayFirst) != 0 {
-				s.Line += " " + d.Lightship.Belay.Lines[f.belayMark(belayFirst)-1].Result
+				if f.Marks[dockRigPlan] == dockRigRun {
+					s.Line += " " + d.Lightship.Cradle.Set[f.belayMark(belayFirst)-1]
+				} else {
+					s.Line += " " + d.Lightship.Belay.Lines[f.belayMark(belayFirst)-1].Result
+				}
 			}
 		}
 	case 17:
@@ -654,9 +662,27 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 			q.Description += " " + d.Paper[f.shoalIndex(diveRuling)]
 		}
 		if i == 12 {
-			q.Description += " " + d.Lightship.Belay.Lead
-			if f.belayMark(belayFirst) != 0 {
-				q.Benefit += " " + d.Lightship.Belay.Lines[f.belayMark(belayFirst)-1].Result
+			if f.Marks[dockRigPlan] == dockRigRun {
+				q.Description += " " + d.Lightship.Cradle.Ready
+				if f.belayMark(belayFirst) != 0 {
+					q.Benefit += " " + d.Lightship.Cradle.Set[f.belayMark(belayFirst)-1]
+				}
+			} else if f.Marks[dockRigPlan] == 0 && f.belayMark(belayFirst) == 0 {
+				q.Description += " " + d.Lightship.Cradle.Lead
+			} else {
+				q.Description += " " + d.Lightship.Belay.Lead
+				if f.belayMark(belayFirst) != 0 {
+					q.Benefit += " " + d.Lightship.Belay.Lines[f.belayMark(belayFirst)-1].Result
+				}
+			}
+		}
+		if i >= 13 && i <= 15 && f.Marks[dockRigPlan] == dockRigRun {
+			if f.dockRigAssist() {
+				q.Benefit += " " + d.Lightship.Cradle.Reward
+			} else if f.Marks[dockRigMiss] != 0 {
+				q.Benefit += " " + d.Lightship.Cradle.Lost
+			} else if i < 15 {
+				q.Benefit += " " + d.Lightship.Cradle.Return
 			}
 		}
 		if i == 11 {
@@ -900,6 +926,9 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 	if f.saltCrossingCard(site.ID, c, add) {
 		return c
 	}
+	if f.dockRigRetie(site.ID, c, add) {
+		return c
+	}
 	if f.belayCard(site.ID, c, add) {
 		return c
 	}
@@ -939,6 +968,9 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 			add("leave", d.Leave)
 			return c
 		}
+		if i == 12 && n == 2 && f.dockRigCard(c, add) {
+			return c
+		}
 		if line := f.rigGuard(i, n); line != nil {
 			c.Clue = line.Warning
 			add("leave", d.Leave)
@@ -965,6 +997,9 @@ func (f *fieldSession) shoalCard(site fieldSite, c *councilCard, add func(string
 		}
 		for k, v := range s.Choices {
 			s.offer(c, add, f.shoalAnswer(i, n, k, s), v)
+		}
+		if i == 12 && n == 2 && f.Marks[dockRigPlan] == dockRigRun && f.belayMark(belayFirst) == 0 {
+			add("dockRig:back", d.Lightship.Cradle.Back)
 		}
 		if i == 3 && n == 0 {
 			add("alarm", d.Crossing.Alarm)
@@ -1053,6 +1088,10 @@ func (f *fieldSession) shoalReply(site, verb string) {
 	}
 	if site == shoalBooth && strings.HasPrefix(verb, "pin:") {
 		f.liftAmber(verb)
+		return
+	}
+	if strings.HasPrefix(verb, "dockRig:") {
+		f.dockRigReply(site, verb)
 		return
 	}
 	if strings.HasPrefix(verb, "belay:") {

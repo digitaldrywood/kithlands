@@ -48,6 +48,8 @@ If you sounded the whistle, look for Hess and Sive at the [first pipe](docs/proo
 
 ## Test the island crossing
 
+At Aster’s [main winch](docs/proofs/expedition-cradle-foO2bcJY/cradle.webp), tie off to bypass one guard or run with the tide and fight both. Watch the cast bars. Stop both feeds and Aster can hold the hound while you fight the slinger later. If a line snaps, the crew stays behind to repair it. You can still finish the voyage.
+
 After **Half a biscuit**, check for a [turn-in with Dory](docs/proofs/expedition-dory-GJPOwDRL/dory.webp) if you’re still level 13. At level 14, [ask Linn about the light coin](docs/proofs/expedition-mintlead-hFoCIMZH/mintlead.webp), then take the diving cage to Edda. The tracker suggests the next lead unless you’ve pinned another quest.
 
 In the [level 20 trial](#play-a-private-level-20-copy), an earned level 15 crew can start at the Old Mill. Open the journal with J. In **A bill for the dead**, [choose your road](docs/proofs/expedition-mintfork-0aHyEDRm/mintfork.webp). Pin Tidemarks to meet Tamsin, or select Coal Orchard and pin the route to Jori. Both start with the Far Roads ferry. If you’re leaving the Mint after Back pay, use the Cage to the Sound and [transfer to Saffron Quay](docs/proofs/expedition-transfer-IeRfILA4/transfer.webp) for the launch. Riding up to Linn takes the longer road. At Saltglass Reach, Tamsin stands at the landing and the ash wagon waits northeast of her. If you can afford a mount, scroll down for the nearest [stable and price](docs/proofs/expedition-departure-3P5GejpC/departure.webp).

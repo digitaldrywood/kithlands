@@ -129,6 +129,7 @@ func pilotLightshipEnd(p *pilgrimage, dir string, side int, challenge func()) {
 				continue
 			case i == 12 && n == 2:
 				saveRig(p, "winch")
+				pilotDockRig(c, s.Site)
 				if !p.continuous {
 					press(0)
 					press(0)
@@ -153,6 +154,8 @@ func pilotLightshipEnd(p *pilgrimage, dir string, side int, challenge func()) {
 					c.fail("missing lens tradeoff before choice")
 				}
 				c.turn("reply:" + card.Replies[side].ID)
+			case i == 15 && n == 2 && c.f.dockRigAssist():
+				pilotFlash(p, s.Site, "crew")
 			case i == 15 && n == 2 && c.roles != nil && c.roles.matched != nil && c.f.Progress.Size == 3 && os.Getenv("KITHLANDS_MATCHED_FLASH") != "":
 				pilotFlash(p, s.Site, os.Getenv("KITHLANDS_MATCHED_FLASH"))
 			case i == 16 && n == 1:
@@ -217,7 +220,7 @@ func pilotFlash(p *pilgrimage, site, option string) {
 	rations := c.f.count(item)
 	if option == "bait" {
 		rations--
-	} else if option != "call" {
+	} else if option != "call" && (option != "crew" || !c.f.dockRigAssist()) {
 		c.fail("unknown flash choice " + option)
 	}
 	replyPier(c, site, ":flash:"+option)

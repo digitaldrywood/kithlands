@@ -176,6 +176,7 @@ func TestEarnedWorkSignal(t *testing.T) {
 						if f.progress(*s.report) != 2 || f.shoalToken() != 0 {
 							t.Fatal("need winch approach")
 						}
+						pilotDockRig(c, s.site)
 						for range f.secondToll.shoals.Lightship.Tension {
 							for _, k := range []int{0, 1} {
 								pierChoice(c, s.site, fmt.Sprintf(":2:%d:%d", k, f.shoalToken()))

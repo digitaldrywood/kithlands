@@ -143,8 +143,13 @@ func TestEarnedManualRig(t *testing.T) {
 			start, save := earnedDrillFrom(t, dir, filepath.Join(root, size+"-winch.json"), size)
 			d := start.f.secondToll.shoals
 			winch := d.Jobs[12].Steps[2].Site
+			pilotDockRig(start.campaign, winch)
 			start.visit(winch)
-			if c := start.v.Council; c == nil || c.Clue != d.Lightship.Belay.Lead+" "+start.f.lightReadout() || len(c.Replies) != 2 || c.Replies[0].Label != d.Lightship.Belay.Set[0] || c.Replies[1].Label != d.Lightship.Belay.Set[1] {
+			lead := d.Lightship.Belay.Lead
+			if hand := start.f.deckhand(); hand != nil {
+				lead = hand.Winch
+			}
+			if c := start.v.Council; c == nil || c.Clue != lead+" "+start.f.lightReadout() || len(c.Replies) != 2 || c.Replies[0].Label != d.Lightship.Belay.Set[0] || c.Replies[1].Label != d.Lightship.Belay.Set[1] {
 				start.fail("missing load choice")
 			}
 			save("turn")

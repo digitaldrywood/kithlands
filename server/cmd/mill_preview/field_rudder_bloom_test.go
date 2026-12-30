@@ -27,6 +27,7 @@ func TestEarnedRudderBloom(t *testing.T) {
 				if f.Progress.Size != size || f.progress(d.Jobs[12].Quest) != 2 || f.shoalToken() != 0 {
 					t.Fatal("expected unloaded winch")
 				}
+				pilotDockRig(c, d.Jobs[12].Steps[2].Site)
 				for range d.Lightship.Tension {
 					for _, k := range []int{0, 1} {
 						pierChoice(c, d.Jobs[12].Steps[2].Site, fmt.Sprintf(":2:%d:%d", k, f.shoalToken()))

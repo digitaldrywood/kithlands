@@ -68,7 +68,10 @@ func (f *fieldSession) flashChoices(c *councilCard, add func(string, string)) {
 		add("leave", d.Walk)
 	}
 	add("flash:call", d.Call)
-	if f.flashBaitReady() {
+	if f.dockRigAssist() {
+		c.Clue = f.secondToll.shoals.Lightship.Cradle.Signal
+		add("flash:crew", f.secondToll.shoals.Lightship.Cradle.Call)
+	} else if f.flashBaitReady() {
 		add("flash:bait", d.Bait+" · 1 "+f.material(d.Item).Name)
 	}
 }
@@ -116,7 +119,7 @@ func (f *fieldSession) flashReply(site, verb string) {
 	}
 	pending := f.Marks[lightPending]
 	if f.Marks[flashStage] == 0 {
-		if verb != "flash:call" && verb != "flash:bait" {
+		if verb != "flash:call" && verb != "flash:bait" && verb != "flash:crew" {
 			return
 		}
 		n := f.progress(q)
@@ -124,8 +127,13 @@ func (f *fieldSession) flashReply(site, verb string) {
 			return
 		}
 		stage := flashCall
-		if verb == "flash:bait" {
-			if !f.flashBaitReady() || !f.take(d.Flash.Item, 1) {
+		if verb == "flash:crew" {
+			if !f.dockRigAssist() {
+				return
+			}
+			stage = flashBait
+		} else if verb == "flash:bait" {
+			if f.dockRigAssist() || !f.flashBaitReady() || !f.take(d.Flash.Item, 1) {
 				return
 			}
 			stage = flashBait
