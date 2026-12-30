@@ -363,28 +363,36 @@ func (f *fieldSession) saveTraining(name string, t tradeTraining) {
 	f.dirty = true
 }
 
+func (t tradeTraining) grade(level int) (string, int) {
+	switch delta := t.Skill - secondaryRequirement(level); {
+	case delta < 0:
+		return "Locked", 0
+	case delta < 25:
+		return "Orange", 5
+	case delta < 40:
+		return "Yellow", 3
+	case delta < 50:
+		return "Green", 1
+	default:
+		return "Gray", 0
+	}
+}
+
 func (f *fieldSession) describeDifficulty(r *fieldRecipe) {
 	if _, ok := f.school.Secondary[r.Profession]; !ok || f.Studies == nil {
 		return
 	}
 	t := f.training(r.Profession)
 	r.SkillRequired = secondaryRequirement(r.Level)
-	switch delta := t.Skill - r.SkillRequired; {
-	case delta < 0:
-		r.Difficulty = "Locked"
+	grade, gain := t.grade(r.Level)
+	r.Difficulty = grade
+	switch r.Difficulty {
+	case "Locked":
 		r.SkillHint = fmt.Sprintf("Requires %s %d", r.Profession, r.SkillRequired)
-	case delta < 25:
-		r.Difficulty = "Orange"
-		r.SkillHint = "+5 skill"
-	case delta < 40:
-		r.Difficulty = "Yellow"
-		r.SkillHint = "+3 skill"
-	case delta < 50:
-		r.Difficulty = "Green"
-		r.SkillHint = "+1 skill"
-	default:
-		r.Difficulty = "Gray"
+	case "Gray":
 		r.SkillHint = "No skill gain"
+	default:
+		r.SkillHint = fmt.Sprintf("+%d skill", gain)
 	}
 	if t.Skill > 0 && t.Skill == t.Cap && r.Difficulty != "Locked" {
 		r.SkillHint = "Train the next rank first"
@@ -396,8 +404,10 @@ func (f *fieldSession) describeDifficulty(r *fieldRecipe) {
 
 func (f *fieldSession) practiceSecondary(r fieldRecipe) {
 	t := f.training(r.Profession)
-	f.describeDifficulty(&r)
-	gain := map[string]int{"Orange": 5, "Yellow": 3, "Green": 1}[r.Difficulty]
+	if _, ok := f.school.Secondary[r.Profession]; !ok || f.Studies == nil {
+		return
+	}
+	_, gain := t.grade(r.Level)
 	gain = min(gain, t.Cap-t.Skill)
 	if gain <= 0 {
 		return

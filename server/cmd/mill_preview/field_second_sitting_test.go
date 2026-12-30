@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -46,6 +47,62 @@ func TestSecondSitting(t *testing.T) {
 	buy(price)
 	if f.Gold != 0 || f.count(id) != before+1 {
 		t.Fatal("duplicate purchase")
+	}
+	f.saveTraining(d.Trade, tradeTraining{Skill: 6, Cap: 75})
+	f.warp(f.place(d.Crate).point)
+	f.setCount(id, 0)
+	f.sittingReply(d.Crate, "sitting:sort:1")
+	f.setCount(id, 2)
+	f.sittingReply(d.Crate, "sitting:sort:1")
+	if f.Marks[sittingCrate] != 1 || f.count(id) != 2 {
+		t.Fatal("repeated crate")
+	}
+	f.setCount(id, 6)
+	f.setCount("pike", 1)
+	if f.ingredientClaims().needed("pike") != 1 || f.ingredientClaims().needed(id) != 1 {
+		t.Fatal("missing supplies")
+	}
+	f.warp(f.place(d.Stove).point)
+	for _, r := range f.economy.Recipes {
+		if r.ID != d.Bait {
+			continue
+		}
+		lot := f.recipeLot(r, d.Stove)
+		if lot == nil || lot.quantity != 5 || !strings.Contains(lot.Detail, "Cooking 6 → 29") {
+			t.Fatalf("projected lot %+v", lot)
+		}
+		f.saveTraining(d.Trade, tradeTraining{Skill: 73, Cap: 75})
+		f.tradeLot(strings.TrimPrefix(lot.Command, "lot:"), f.place(d.Stove), "")
+		capped := f.recipeLot(r, d.Stove)
+		if f.count(id) != 6 || capped == nil || !strings.Contains(capped.Detail, "Cooking 73 → 73") {
+			t.Fatal("stale lot or gray practice")
+		}
+	}
+	f.saveTraining(d.Trade, tradeTraining{Skill: 25, Cap: 75})
+	f.setCount(d.Stores[1], 1)
+	f.warp(f.place(d.Galley).point)
+	f.setCount(d.Bait, 2)
+	f.landSittingSchool(d.Bank, false)
+	if f.Marks[sittingNet] != 0 {
+		t.Fatal("unearned catch")
+	}
+	f.sittingReply(d.Galley, sittingBait)
+	f.sittingReply(d.Galley, sittingBait)
+	if f.count(d.Bait) != 1 {
+		t.Fatal("duplicate bait")
+	}
+	f.landSittingSchool(d.Bank, false)
+	if f.count(d.Stores[1]) != 5 {
+		t.Fatal("missing bait reward")
+	}
+	f.setCount(d.Stores[1], 0)
+	f.landSittingSchool(d.Bank, true)
+	if f.count(d.Stores[1]) != 0 {
+		t.Fatal("duplicate crew catch")
+	}
+	f.saveTraining(d.Trade, tradeTraining{Skill: 50, Cap: 75})
+	if site, _ := f.sittingPrep(d); site != d.Stove {
+		t.Fatal("skilled cook sent to train")
 	}
 	f.Marks[sittingPan] = 3
 	if f.sittingCrew() != nil {
@@ -96,7 +153,6 @@ func TestEarnedSecondSitting(t *testing.T) {
 				}
 			}
 			land()
-			mintGuide(p, q.ID, d.Galley, true)
 			trialCheckpoint(p, dir)
 			buy := func(id string) {
 				was := c.f.count(id)
@@ -105,32 +161,74 @@ func TestEarnedSecondSitting(t *testing.T) {
 					c.fail("missing purchase " + id)
 				}
 			}
-			if a, b, cost := c.f.sittingBasket(d); a+b > 1 {
-				prev := c.f.Gold
-				pierChoice(c, d.Galley, fmt.Sprintf(":sitting:kit:%d:%d:%d", a, b, prev))
-				if c.f.Gold != prev-cost {
-					c.fail("basket")
-				}
-			}
-			c.visit(d.Stove)
-			for range 20 {
+			training := c.f.Elapsed
+			beforeGold := c.f.Gold
+			cook := func(id string) {
+				mintGuide(p, q.ID, d.Stove, true)
+				c.visit(d.Stove)
 				old := c.f.secondarySkill(d.Trade)
-				if old >= 50 {
-					break
+				command, detail := "make:"+id, ""
+				for _, r := range c.v.Recipes {
+					if r.ID == id && r.Lot != nil {
+						command, detail = r.Lot.Command, r.Lot.Detail
+					}
 				}
-				item, recipe := "apple", "ration"
-				if old >= 25 {
-					item, recipe = "brook", "brook_skewer"
+				c.turn(command)
+				now := c.f.secondarySkill(d.Trade)
+				if now <= old || detail != "" && !strings.Contains(detail, fmt.Sprintf("%s %d → %d", d.Trade, old, now)) {
+					t.Fatalf("bad projection %s %d to %d: %s", id, old, now, detail)
 				}
-				if c.f.count(item) < 1 {
-					buy(item)
-					c.visit(d.Stove)
+				t.Logf("Cooking order %s %d→%d at %.1fs", id, old, now, c.f.Elapsed-training)
+			}
+			if c.f.secondarySkill(d.Trade) < 25 {
+				if a, _ := c.f.sittingNeeds(d); a > 0 {
+					mintGuide(p, q.ID, d.Crate, true)
+					c.visit(d.Crate)
+					save("fruit")
+					replyPier(c, d.Crate, ":sitting:sort:0")
+					if c.f.Marks[sittingCrate] != 0 {
+						c.fail("wet crate")
+					}
+					pierChoice(c, d.Crate, ":sitting:sort:1")
+					trialCheckpoint(p, dir)
 				}
-				c.turn("make:" + recipe)
-				if c.f.secondarySkill(d.Trade) <= old {
-					c.fail("no practice " + recipe)
+				cook("ration")
+				if c.f.count(d.Stores[0]) < 1 {
+					c.fail("did not reserve an apple")
 				}
 			}
+			if _, fish := c.f.sittingNeeds(d); fish > 0 {
+				if k == 0 && c.f.canBaitNet(d) {
+					mintGuide(p, q.ID, d.Galley, true)
+					old := c.f.count(d.Bait)
+					pierChoice(c, d.Galley, ":sitting:bait")
+					if c.f.count(d.Bait) != old-1 || c.f.canBaitNet(d) {
+						c.fail("bad bait")
+					}
+					trialCheckpoint(p, dir)
+					mintGuide(p, q.ID, d.Bank, true)
+				}
+				c.visit(d.Bank)
+				save("bank")
+				for range 10 {
+					cmd := troutPull(c.v, d.Bank)
+					if cmd == "" {
+						break
+					}
+					c.turn(cmd)
+				}
+				if c.f.Marks[sittingNet] != 1 {
+					c.fail("no crew net")
+				}
+				trialCheckpoint(p, dir)
+			}
+			if c.f.secondarySkill(d.Trade) < 50 {
+				cook("brook_skewer")
+			}
+			if c.f.secondarySkill(d.Trade) < 50 || c.f.Gold != beforeGold || c.f.count("pike") < 1 {
+				c.fail("missing training or fish")
+			}
+			t.Logf("Practice: %d→%d · %.1fs · %dg · bait=%d", skill, c.f.secondarySkill(d.Trade), c.f.Elapsed-training, beforeGold-c.f.Gold, c.f.Marks[sittingBait])
 			if c.f.count("apple") < 1 {
 				buy("apple")
 			}

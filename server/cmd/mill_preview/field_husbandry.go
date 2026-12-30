@@ -78,6 +78,7 @@ func (f *fieldSession) readHusbandry(dir string) error {
 	}
 	if d := f.secondToll.shoals.sitting; d != nil {
 		b.Waters[d.Pool] = d.Water
+		b.Waters[d.Bank] = d.School
 	}
 	for site, w := range b.Waters {
 		if f.economy.Nodes[site].Profession != "Fishing" || w.Name == "" || len(w.Pulls) < 3 || w.Marks < 1 || w.Marks > len(w.Pulls) || w.Land < 1 || w.ReleaseXP < 1 {
@@ -180,6 +181,7 @@ func (f *fieldSession) drawLine(id string, turn int, op string) {
 			f.Progress.Message += " • " + f.story("alden").Chronicle.Nine.Fish
 		}
 		f.landSittingFish(id)
+		f.landSittingSchool(id, r.Marks >= w.Marks)
 		f.landLessonFish(r.Lesson, id)
 		f.landCurrent(r.Lesson, id)
 		f.releaseProof(id, r, false)

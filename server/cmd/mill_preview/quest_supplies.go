@@ -323,6 +323,11 @@ func (f *fieldSession) ingredientClaims() ingredientClaims {
 	f.leatherClaims(add)
 	f.inkClaims(add)
 	f.workshopClaims(add)
+	if f.sittingStep(1) {
+		d := f.secondToll.shoals.sitting
+		add(d.Stores[0], d.Quest, d.Recipe, 1)
+		add(f.economy.Nodes[d.Pool].Item, d.Quest, d.Recipe, 1)
+	}
 	f.kilnClaims(add)
 	f.fishingClaims(add)
 	for i := range f.supplyLessons {

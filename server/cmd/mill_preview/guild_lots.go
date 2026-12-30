@@ -183,8 +183,18 @@ func (f *fieldSession) planRecipeLot(r fieldRecipe, bench string, claims ingredi
 	}
 
 	bonus := ""
+	if _, ok := f.school.Secondary[r.Profession]; f.Studies != nil && ok {
+		training := f.training(r.Profession)
+		before := training.Skill
+		for range n {
+			_, gain := training.grade(r.Level)
+			training.Skill = min(training.Cap, training.Skill+gain)
+		}
+		bonus = fmt.Sprintf("\n%s %d → %d", r.Profession, before, training.Skill)
+		reservations += fmt.Sprintf(":%s:%d:%d", f.Lineup[f.Leader], before, training.Cap)
+	}
 	if p := f.economy.Projects[r.Profession]; p.Trigger == r.ID && f.completedProject(p) {
-		bonus = fmt.Sprintf("\nProject bonus · %d %s", n, f.material(p.Grant).Name)
+		bonus += fmt.Sprintf("\nProject bonus · %d %s", n, f.material(p.Grant).Name)
 	}
 	return &guildLot{
 		quantity: n, Label: fmt.Sprintf("Craft ×%d", n),

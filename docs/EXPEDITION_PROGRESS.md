@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Learn Cooking on the ferry · #346
+
+New cooks can gather dry fruit and fish near the galley. Recipe previews show what to reserve. Automated training took 64–68 seconds with no gold spent versus 65 gold in 7.4 seconds buying supplies. Two complete quest runs took 233 and 227.5 seconds. Inspected the fruit choice, fishing and feast preview in Chrome. Desktop creation through reload and targeted integrated tests passed.
+
 ## December 29 · Reed ferry ambush · #346
 
 The ferry now offers a fight before the timed run. Nine founders and a trio took both paths in automated checks. Clearing raised median combat from 10.4 to 25 seconds and lowered minimum health from 85% to 69% with little change in total time. The brake and landing choices were reviewed in Chrome. No extra human playtime credited.
