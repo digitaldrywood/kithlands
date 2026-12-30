@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 30 · The Tuning House · #354, #355
+
+At the Singing Bowl a wounded party can [mark the free bunk](proofs/expedition-warning-uRlPusN8/bunk.webp) before facing Joss. The journal returns to the wire after resting. The Brin replay from creation reached 20 with 92 encounters and no downs. Six shorter replays from payday through the relay survived. Brin finished Joss with 69 HP taking gold, 89 taking the weapon and 77 taking the coat. Fenn had 71, 87 and 75. Both cash runs used the bunk. TestRelayRecovery and TestRelayMigration passed, including release, reclaim, switching and reload. The extra immediate equipment assertion was added during the shorter runs. Wear was confirmed from saved gear.
+
 ## December 30 · Recovering after a wipe · #354
 
 The solo founder runs now use the same graveyards as the live game. Both failing seeds reclaimed their bodies and beat Joss on the second try. The first check still stopped on the next station. Record the failed no-wipe check and continue to measure whether the story can finish after recovery. TestFounderGraveyard, TestFreshFounderReplay, TestEarnedFerraReturn and TestRelayRecovery passed. Ferra’s hound counts as optional only when it belongs to the rescue.

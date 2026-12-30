@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -38,6 +39,14 @@ func pilotCoilRelay(p *pilgrimage, q questDef, tag string) {
 		if n == relayBrace && (f.Progress.Size == 1 || !strings.HasSuffix(c.v.Council.Replies[0].ID, ":relay:2:0")) {
 			k = 1
 		}
+		rest := fmt.Sprintf(":relay:rest:%d", n)
+		if !p.skipBunks && (n == relayVent || n == relayBrace && k == 0) && slices.ContainsFunc(c.v.Council.Replies, func(a answer) bool { return strings.HasSuffix(a.ID, rest) }) {
+			replyPier(c, s.Site, rest)
+			coalGuide(p, q, d.Rest.Site, true)
+			p.bunk(d.Rest.Site)
+			coalGuide(p, q, s.Site, true)
+			c.visit(s.Site)
+		}
 		replyPier(c, s.Site, fmt.Sprintf(":relay:%d:%d", n, k))
 		if f.Marks[relayProgress] == n || f.progress(q) != 2 {
 			c.fail("stuck relay")
@@ -56,6 +65,9 @@ func TestRelayMigration(t *testing.T) {
 			f, err := testGame(t).newField(dir, "")
 			if err != nil {
 				t.Fatal(err)
+			}
+			if bell == 2 {
+				f.unlock("rook")
 			}
 			f.openSchool()
 			f.awardXP(f.rules.Levels[17] - f.Progress.XP)
@@ -123,11 +135,30 @@ func TestRelayMigration(t *testing.T) {
 			if f.Marks[relayProgress] != relayBrace {
 				t.Fatal("iron bypass")
 			}
+			if bell == 2 {
+				f.Progress.HP[0] = 10
+				f.emberSowReply(s.Site, "relay:rest:4")
+				if f.Marks[relayRest] != 0 {
+					t.Fatal("accepted stale rest")
+				}
+				f.emberSowReply(s.Site, "relay:rest:2")
+				next := 1
+				pulse(f, fieldCommand{Leader: &next})
+				reopen()
+				if f.Leader != next || !f.relayWounded() || f.Marks[relayRest] != relayBrace || f.Pinned != coilQuest {
+					t.Fatal("lost wounded member on handoff")
+				}
+				if !slices.ContainsFunc(f.sowBook(nil), func(row questDef) bool {
+					return row.ID == coilQuest && row.To == f.secondToll.coal.Sounding.Relay.Rest.Site
+				}) {
+					t.Fatal("lost bunk directions")
+				}
+			}
 			f.give("iron", 2)
 			f.emberSowReply(s.Site, "relay:2:0")
 			f.emberSowReply(s.Site, "relay:2:0")
 			reopen()
-			if f.count("iron") != 1 || f.Marks[relayGuard] != bell+2 || f.Marks[relayProgress] != relayEast {
+			if f.Marks[relayRest] != 0 || f.count("iron") != 1 || f.Marks[relayGuard] != bell+2 || f.Marks[relayProgress] != relayEast {
 				t.Fatal("lost eastern defense or double charge")
 			}
 		})

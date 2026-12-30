@@ -105,12 +105,13 @@
   {"id":"toll_pier_sow_door","kind":"toll","name":"Choir threshold","prop":"Planks","x":0,"z":1187,"wild":true}
  ],
  "relay":{
+  "rest":{"site":"sow_camp","below":65,"lead":"Hurt? Eat now or rest free at the Tuning House.","track":"Mark the bunk","task":"Rest at the Tuning House bunk, then return to %s."},
   "item":"iron","short":"No spare iron. Use the two vents instead.",
   "routes":[
    {"intro":"Leni says Joss has locked the cutters in till they fill his order. Cut the wire and give her three knocks at the split gong.",
     "warning":"Stop the whistle thief at the split gong. Interrupt the warning blast.",
     "call":{"site":"toll_pier_sow_gong","task":"Give Leni’s signal on the split gong.","line":"The bell above the Leat gives three short taps. A single heavy blow here starts the press. Leni keeps repeating her call.","choices":["Three quick taps","One heavy blow"],"retry":"Leni’s warning is three quick taps."},
-    "danger":"Stop the foreman at the east ear. Spread out or interrupt his bottles.",
+    "danger":"Joss guards the east ear. Interrupt his bottle or step clear.",
     "east":{"site":"toll_pier_sow_horn","task":"Count the glass crew out at the east ear.","line":"The foreman had his boot on the exit rope. Four cutters scramble out, then a fifth, carrying a boot with a wooden sole. “That’s all of us. Tell the bell girl we heard every knock.”","choices":["Free the exit rope"]},
     "thanks":"Five cutters at my stove tonight. Leni’s earned a place at the table. That print in the glass came from an Ember Sow."},
    {"intro":"Leni sketched a latch while she was home. When you cut the wire, set it at the west ear to keep the steam out of the glassworks.",

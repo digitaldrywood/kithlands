@@ -310,6 +310,9 @@ func (f *fieldSession) sowBook(book []questDef) []questDef {
 		} else {
 			s := f.sowStep(j, n)
 			q.To, q.Objective = s.Site, s.Task
+			if q.ID == coilQuest && n == 2 && f.Marks[relayRest] > 0 && f.Marks[relayRest] == f.Marks[relayProgress] && f.relayWounded() {
+				q.To, q.Objective = d.Relay.Rest.Site, fmt.Sprintf(d.Relay.Rest.Task, f.place(s.Site).Name)
+			}
 		}
 		book = append(book, q)
 	}

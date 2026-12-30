@@ -6,6 +6,7 @@ import (
 )
 
 const (
+	relayRest     = "sow:rest"
 	relayProgress = "sow:relay"
 	relayGuard    = "sow:relayGuard"
 	relayGround   = "sow:relayGround"
@@ -26,7 +27,13 @@ type coilSignal struct {
 	Call, East                     riverStep
 }
 
+type relayShelter struct {
+	Site, Lead, Track, Task string
+	Below                   int
+}
+
 type coilRelay struct {
+	Rest               relayShelter
 	Item, Short        string
 	Brace, Drain, Vent riverStep
 	Routes             []coilSignal
@@ -49,6 +56,9 @@ func relayEnemy(id string) int {
 func (d *coilRelay) check(f *fieldSession) error {
 	if len(d.Routes) != 2 || d.Item == "" || f.material(d.Item).ID == "" || d.Short == "" {
 		return fmt.Errorf("incomplete relay crisis")
+	}
+	if f.place(d.Rest.Site).Kind != "rest" || d.Rest.Lead == "" || d.Rest.Track == "" || !strings.Contains(d.Rest.Task, "%s") || d.Rest.Below <= 0 || d.Rest.Below >= 100 {
+		return fmt.Errorf("invalid relay shelter")
 	}
 	seen := 0
 	for i, r := range d.Routes {
@@ -127,6 +137,19 @@ func (f *fieldSession) coilRelayStop() (riverStep, bool) {
 	return s, true
 }
 
+func (f *fieldSession) relayWounded() bool {
+	stage := f.Marks[relayProgress]
+	if (stage != relayBrace && stage != relayVent) || f.Marks[relayGuard] != 0 || f.relayRoute() == nil {
+		return false
+	}
+	for i := 0; i < f.Progress.Size; i++ {
+		if f.Progress.HP[i]*100 < f.secondToll.coal.Sounding.Relay.Rest.Below*f.member(f.Progress, i).MaxHP {
+			return true
+		}
+	}
+	return false
+}
+
 func (f *fieldSession) coilRelayCard(c *councilCard, s riverStep, add func(string, string)) {
 	d := &f.secondToll.coal.Sounding.Relay
 	current := f.Marks[relayProgress]
@@ -150,12 +173,17 @@ func (f *fieldSession) coilRelayCard(c *councilCard, s riverStep, add func(strin
 			add("relay:wire", f.secondToll.coal.Sounding.Copper.Ground)
 		}
 	}
+	if f.relayWounded() {
+		c.Question += " " + f.relayRoute().Danger + " " + d.Rest.Lead
+		add(fmt.Sprintf("relay:rest:%d", current), d.Rest.Track)
+	}
 	add("leave", f.secondToll.coal.Leave)
 }
 
 func (f *fieldSession) setCoilRelay(stage int) {
 	f.Marks[relayProgress] = stage
 	delete(f.Marks, relayError)
+	delete(f.Marks, relayRest)
 	f.dirty = true
 	if stage == relayCall || stage == relayEast {
 		key := f.Marks[leatBell]
@@ -174,6 +202,13 @@ func (f *fieldSession) setCoilRelay(stage int) {
 
 func (f *fieldSession) coilRelayReply(j *coalJob, s riverStep, site, verb string) {
 	if site != s.Site || !f.near(f.place(site)) || f.inBattle() || f.Marks[relayGuard] != 0 {
+		return
+	}
+	if stage := f.Marks[relayProgress]; verb == fmt.Sprintf("relay:rest:%d", stage) && f.relayWounded() {
+		f.Marks[relayRest] = stage
+		f.Pinned = coilQuest
+		f.Progress.Message = fmt.Sprintf(f.secondToll.coal.Sounding.Relay.Rest.Task, f.place(site).Name)
+		f.dirty = true
 		return
 	}
 	current := f.Marks[relayProgress]
