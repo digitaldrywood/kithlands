@@ -11,7 +11,15 @@ const (
 	chairStop = "shoal:stop"
 )
 
+type towWitness struct {
+	Bag, Check, Proof string
+	Keep, Sign        []string
+	Right, Correct    int
+}
+
 type rescueBrake struct {
+	Lead, Unchecked, Saved, File                                string
+	Witnesses                                                   []towWitness
 	Pull                                                        [2]int
 	Controls                                                    [2]string
 	Stops, Calls                                                [2]string
@@ -19,6 +27,14 @@ type rescueBrake struct {
 }
 
 func (d *rescueBrake) check(j coalJob) error {
+	if len(d.Witnesses) != 2 || slices.Contains([]string{d.Lead, d.Unchecked, d.Saved, d.File}, "") {
+		return fmt.Errorf("missing tow witnesses")
+	}
+	for _, w := range d.Witnesses {
+		if w.Bag == "" || w.Check == "" || w.Proof == "" || len(w.Keep) != 2 || len(w.Sign) != 2 || w.Right < 0 || w.Right >= 2 || w.Correct < 0 || w.Correct >= 2 || slices.Contains(w.Keep, "") || slices.Contains(w.Sign, "") {
+			return fmt.Errorf("invalid tow testimony")
+		}
+	}
 	if len(j.Steps) != 5 || j.Steps[2].Site != j.Steps[4].Site || len(j.Steps[2].Choices) != 2 || d.Pull[0] != 2 || d.Pull[1] != 3 || slices.Contains(d.Controls[:], "") || slices.Contains(d.Stops[:], "") || slices.Contains(d.Calls[:], "") || slices.Contains([]string{d.Task, d.Distance, d.Calm, d.Solo, d.Crew, d.Jam, d.Caught, d.Landed, d.Walk}, "") {
 		return fmt.Errorf("invalid rescue brake")
 	}
@@ -113,4 +129,49 @@ func (f *fieldSession) pullChair(site string, k int) bool {
 	f.detourHost = site
 	f.Progress.Message = f.shoalStep(7, 3).Task
 	return false
+}
+
+const (
+	towTaken  = "shoal:tow-bag"
+	towSigned = "shoal:tow-signed"
+)
+
+func (f *fieldSession) towWitness() *towWitness {
+	i := f.Marks[shoalEvidence] - 1
+	list := f.secondToll.shoals.Brake.Witnesses
+	if i < 0 || i >= len(list) {
+		return nil
+	}
+	return &list[i]
+}
+
+func (f *fieldSession) towFiled() bool {
+	w := f.towWitness()
+	return w != nil && f.Marks[towTaken] == w.Right+1 && f.Marks[towSigned] == f.Marks[shoalEvidence]
+}
+
+func (f *fieldSession) towStep(n int, s riverStep) riverStep {
+	w := f.towWitness()
+	if w == nil {
+		return s
+	}
+	b := f.secondToll.shoals.Brake
+	switch n {
+	case 2:
+		s.Line += " " + b.Lead
+	case 3:
+		s.Line = w.Bag
+		s.Choices = append(slices.Clip(s.Choices), w.Keep...)
+	case 4:
+		switch f.Marks[towTaken] {
+		case 0:
+		case w.Right + 1:
+			s.Line = w.Check
+			s.Choices = w.Sign
+			s.Correct = w.Correct
+		default:
+			s.Line += " " + b.Unchecked
+		}
+	}
+	return s
 }

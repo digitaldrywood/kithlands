@@ -26,7 +26,7 @@ const (
 	shoalFirst    = "shoal:first"
 )
 
-type litterRoute struct{ Site, Guard, Risk, Task, Threat, Defend string }
+type litterRoute struct{ Site, Guard, Risk, Task, Warning, Threat, Defend string }
 
 type shoalLitterRun struct {
 	Prize, Offer, Reserve, Wait, Secured, Line, Back, Aboard, Landed string
@@ -200,7 +200,7 @@ func (f *fieldSession) checkShoals() error {
 		return fmt.Errorf("missing litter terms")
 	}
 	for i, path := range r.Routes {
-		if path.Threat == "" || path.Defend == "" || path.Task == "" || path.Risk == "" || path.Site != []string{d.Jobs[4].Reverse[1].Site, d.Jobs[4].Steps[1].Site}[i] || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == path.Guard && p.dist(f.place(path.Site).point) < 4 }) {
+		if path.Warning == "" || path.Threat == "" || path.Defend == "" || path.Task == "" || path.Risk == "" || path.Site != []string{d.Jobs[4].Reverse[1].Site, d.Jobs[4].Steps[1].Site}[i] || !slices.ContainsFunc(f.world.Patrols, func(p patrol) bool { return p.ID == path.Guard && p.dist(f.place(path.Site).point) < 4 }) {
 			return fmt.Errorf("invalid litter route %s", path.Site)
 		}
 	}
@@ -528,13 +528,14 @@ func (f *fieldSession) shoalStep(i, n int) riverStep {
 			}
 		}
 	case 7:
-		if f.chairActive() {
-			if n == 3 {
-				return f.chairStep(s)
-			}
-			if n == 4 {
-				s.Line = d.Brake.Landed
-			}
+		if !f.chairActive() {
+			return f.towStep(n, s)
+		}
+		if n == 3 {
+			return f.chairStep(s)
+		}
+		if n == 4 {
+			s.Line = d.Brake.Landed
 		}
 	case 8:
 		if n == 2 {
@@ -726,6 +727,11 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 					q.Coda = d.Patch.Result[f.shoalIndex(shoalPatch)]
 				}
 			case 7:
+				if f.towFiled() {
+					q.ReadyLine += " " + d.Brake.Saved
+				} else if w := f.towWitness(); w != nil && f.Marks[towTaken] == w.Right+1 {
+					q.ReadyLine += " " + d.Brake.Unchecked
+				}
 				if d.bolts != nil && !f.done(d.bolts.Quest.ID) {
 					q.Coda = d.bolts.Lead
 				}
@@ -771,7 +777,7 @@ func (f *fieldSession) shoalBook(book []questDef) []questDef {
 			q.To, q.Objective = s.Site, s.Task
 			f.rigObjective(i, n, &q)
 			if lane := f.shelterGuard(i, n); lane != nil {
-				q.Objective = lane.Threat
+				q.Objective = lane.Warning
 			}
 		}
 		if q.ID == d.Passage.Quest.After && !f.done(q.ID) && f.dockPassageAvailable() {
@@ -1226,7 +1232,18 @@ func (f *fieldSession) shoalReply(site, verb string) {
 		if !f.pullChair(site, k) {
 			return
 		}
+	case i == 7 && n == 3 && k > 0:
+		if !f.near(f.place(site)) || f.inBattle() {
+			return
+		}
+		f.Marks[towTaken] = k
 	case i == 7 && n == 4:
+		if w := f.towWitness(); w != nil && f.Marks[towTaken] == w.Right+1 && w.Correct == k && !f.chairActive() {
+			if !f.near(f.place(site)) || f.inBattle() {
+				return
+			}
+			f.Marks[towSigned] = f.Marks[shoalEvidence]
+		}
 		delete(f.Marks, chairSpan)
 	case i == 8 && n == 2 && f.inquiryTurn(k):
 		return

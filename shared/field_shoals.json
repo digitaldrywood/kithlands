@@ -410,8 +410,8 @@
   "aboard":"Roly’s asleep in the sling. I’ve kept both beds free for Beck’s crew.",
   "landed":"Roly made it across. First thing he asked for was his boots.",
   "routes":[
-   {"site":"toll_pier_shoal_well","guard":"shoal_sour","threat":"Clear the Sourwater ooze at the east well before the crew drinks. Step away when the water starts to rise.","defend":"Attack the Sourwater ooze","risk":"Beck needs both beds. Roly can wait here with his broken leg, or ride to the surgeon in a litter. The spare’s by the east well, past the ooze.","task":"Kill the ooze by the east well. Sidestep its burst. Return to the sick bay to cancel."},
-   {"site":"toll_pier_shoal_ward","guard":"shoal_hound","threat":"Drive the loft hound off the west reef. Wait for it to leave the cask before you attack or the slug may join in.","defend":"Attack the loft hound","risk":"Beck needs both beds. Roly can wait here with his broken leg, or ride to the surgeon in a litter. The spare’s in the west loft, past the hound.","task":"Fight the loft hound from the bell side to avoid the slug. Return to the sick bay to cancel."}
+   {"site":"toll_pier_shoal_well","guard":"shoal_sour","warning":"Fight the ooze. Dodge rising water.","threat":"Clear the Sourwater ooze at the east well before the crew drinks. Step away when the water starts to rise.","defend":"Attack the Sourwater ooze","risk":"Beck needs both beds. Roly can wait here with his broken leg, or ride to the surgeon in a litter. The spare’s by the east well, past the ooze.","task":"Kill the ooze by the east well. Sidestep its burst. Return to the sick bay to cancel."},
+   {"site":"toll_pier_shoal_ward","guard":"shoal_hound","warning":"Take the ferry walk. Lure the hound away from the slug.","threat":"Follow the pier past the ferry, then turn west for the loft. Wait for the hound to leave the cask before you attack or the slug may join in.","defend":"Attack the loft hound","risk":"Beck needs both beds. Roly can wait here with his broken leg, or ride to the surgeon in a litter. The spare’s in the west loft, past the hound.","task":"Fight the loft hound from the bell side to avoid the slug. Return to the sick bay to cancel."}
   ]
  },
  "chimes":["Low. High. Low.","High. Low. High."],
@@ -422,6 +422,26 @@
  "seconds":39,
  "office":["The free route now carries sacks of meal before any paying cargo.","The coast ferry now takes sick passengers first. Beck has made room for a second stretcher."],
  "brake":{
+  "lead":"“Go yourself and he can show you the tow men’s bag. Bring back proof and we can hire a lookout at the ferry without another search.”",
+  "unchecked":"“Wrong piece. Never mind, I’ll show you where to look when we get our breath back.”",
+  "saved":"“I’ve signed for it. When you’ve found that false lamp, show the coast ferry our proof to hire a lookout.”",
+  "file":"File proof · hire lookout",
+  "witnesses":[
+   {
+    "bag":"“I’m buckled in. Take a paper out of my pocket before I go. Cairn put us on the rocks on the sixth, but the tow men were paid the day before. Which paper proves it?”",
+    "keep":["Tow fee · fifth","Repairs · seventh"],"right":0,
+    "check":"Dobbin unfolds the receipt you saved. “That’s my thumbprint under the five. The ship went down on the sixth. What do I swear to?”",
+    "sign":["Paid after the wreck","Paid before the wreck"],"correct":1,
+    "proof":"Dobbin’s thumbprint and the date agree. The tow men took payment before the Starling hit the reef."
+   },
+   {
+    "bag":"“The belt’s tight. See the lead tags on my line? The fish on Cairn’s false seal has a split tail. Cut one loose for my brother.”",
+    "keep":["Whole fish","Split tail"],"right":1,
+    "check":"Orrick fits the tag you cut into the dent in the rope. “Our inspector stamps a whole fish. The tow men split its tail with a nail. Whose mark is on my line?”",
+    "sign":["The tow men’s","The inspector’s"],"correct":0,
+    "proof":"Orrick’s tow tag bears the same split tail as Cairn’s false seal."
+   }
+  ],
   "pull":[2,3],"controls":["Short pull · 2 knots","Long pull · 3 knots"],"walk":"Go to the wreck instead",
   "stops":["Over the bar","At the rail"],"calls":["The swell adds 1 knot to this pull.","The undertow costs 1 knot on this pull."],
   "task":"Bring the chair to each stop at the Keel cradle.","distance":"%s · Knots remaining %d.","calm":"The water is still.","solo":"Stop exactly on the mark. Overshoot and the brake resets this stretch.","crew":"%s holds the brake and can catch 1 extra knot. Any more resets this stretch.",

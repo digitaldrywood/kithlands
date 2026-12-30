@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · From the wreck to the lookout · #354
+
+Taking the second crossing in person lets the crew [identify the tow men’s bag and file the evidence at the ferry](proofs/expedition-tow-7pRlYBPv/tow.webp). The matched rescue through hiring took 232.8 then 179.9 simulated seconds solo and 184.5 then 134.8 with a trio. Wrong evidence, using the brake and old passages keep the usual search available. The [Net Loft tracker](proofs/expedition-tow-7pRlYBPv/loft.webp) now warns about the second patrol before contact. [One of four new runs wiped](proofs/expedition-tow-7pRlYBPv/fresh.csv) before the pilot followed the upper walkway and watched the hound. The same saved Mint departure and then a blank roster reached the Lightship ending. Fifteen integrated tests, including both inquiry routes, both rescue comparisons, five fallback cases and both defenses, passed.
+
 ## December 29 · Mira’s first ten metres · #346
 
 A 2.25 second northbound walk in headless Chrome at 1280 × 720 now starts with seven more shaders prepared. [Frame intervals](proofs/expedition-garden-IZcj4bgh/frames.csv) peaked at 107.6 then 32.0 ms on the regular game, 109.8 then 39.6 ms on the trial. Both comparisons went from two frames over 50 ms to zero. This measures the first crossing only. The return direction showed a small regression in trial p95 from 25.6 to 26.7 ms. No Mac performance inference. The staged archive grew by six compressed bytes. All 29 shader checks passed.

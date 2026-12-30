@@ -79,7 +79,10 @@ func (f *fieldSession) inquiryStep(base riverStep) riverStep {
 	d := &f.secondToll.shoals.Inquiry
 	switch stage := f.Marks[shoalInquiryStage]; stage {
 	case 0:
-		if f.Marks[shoalEvidence] != 0 {
+		if f.towFiled() {
+			base.Choices = append(slices.Clip(base.Choices), f.secondToll.shoals.Brake.File)
+			base.Line += " " + f.towWitness().Proof
+		} else if f.Marks[shoalEvidence] != 0 {
 			base.Choices = append(slices.Clip(base.Choices), d.Open)
 			base.Line += " " + d.Evidence[f.shoalIndex(shoalEvidence)].Task
 		}
@@ -101,6 +104,8 @@ func (f *fieldSession) inquiryTurn(k int) bool {
 	s := f.shoalStep(8, 2)
 	f.dirty = true
 	switch {
+	case stage == 0 && k == 1 && f.towFiled():
+		stage++
 	case stage == 2:
 		f.Marks[shoalWatch] = k + 1
 	case stage != 0 && k != s.Correct:

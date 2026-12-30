@@ -162,6 +162,9 @@ func pilotShoalPassage(p *pilgrimage, dir string, side int, leads map[string]int
 			}
 			mintGuide(p, q.ID, s.Site, true)
 			if lane := c.f.shelterGuard(i, n); lane != nil {
+				if lane.Guard == "shoal_hound" && len(c.v.Party) == 1 {
+					scoutLoft(c, s.Site, lane.Guard)
+				}
 				c.visit(s.Site)
 				if c.f.shelterGuard(i, n) != nil {
 					replyPier(c, s.Site, ":defend:"+lane.Guard)
@@ -444,4 +447,28 @@ func scoutShoal(c *campaign, site, target, patrol string, offset point) {
 		}
 	}
 	c.fail("no safe opening at " + site)
+}
+
+func scoutLoft(c *campaign, site, guard string) {
+	c.t.Helper()
+	dest := c.f.place(site).point
+	walkShore(c, []point{c.f.place(shoalPrefix + "cod").point, dest.add(point{X: 13})})
+	previous := 0.
+	for range 390 {
+		if c.v.Combat {
+			return
+		}
+		for _, e := range c.v.Enemies {
+			if e.ID != guard {
+				continue
+			}
+			gap := e.dist(dest)
+			if e.HP <= 0 || gap < 7 && gap < previous {
+				return
+			}
+			previous = gap
+		}
+		c.tick("")
+	}
+	c.fail("hound never returned to the loft")
 }

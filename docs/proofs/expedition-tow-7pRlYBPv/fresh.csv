@@ -1,0 +1,6 @@
+route,party,attempt,result,simulated_seconds,combat_seconds,fights,xp,min_hp_pct,downs,ending_gold
+Orchard,solo,original,returned,4950.3,718.9,80,14675,28,0,1280
+Orchard,trio,original,returned,5117.7,637.6,91,16068,19,0,1340
+Lightship,solo,original,wipe at loft,3880.5,,72,,0,1,
+Lightship,trio,original,returned,4569.5,595.7,87,14979,20,0,1170
+Lightship,solo,ferry walk,returned,4803.8,843.5,82,13638,29,0,1193
