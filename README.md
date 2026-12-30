@@ -38,6 +38,8 @@ In the [level 20 trial](#play-a-private-level-20-copy), take a spare trail ratio
 
 In Orchard, listen for knocking under the [foot valve](docs/proofs/expedition-fitters-oJoIDVmA/fitters.webp) during **Oil for water**. The crawlway is safe. Raising the grate brings two attackers, and a piece of iron ore lets you wedge it halfway to split them up. If you hold the grate, the fitters can take the low valve when you tune the bridge.
 
+A trained [Stonebreaker or Ember Mage](docs/proofs/expedition-grate-Z254cjgL/grate.webp) can save the ore. Switch to the specialist before opening the grate. Read the seam to let the hound through first or use smoke to draw out the mite.
+
 ## Test the island crossing
 
 After **Half a biscuit**, check for a [turn-in with Dory](docs/proofs/expedition-dory-GJPOwDRL/dory.webp) if you’re still level 13. At level 14, [ask Linn about the light coin](docs/proofs/expedition-mintlead-hFoCIMZH/mintlead.webp), then take the diving cage to Edda. The tracker suggests the next lead unless you’ve pinned another quest.

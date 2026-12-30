@@ -132,6 +132,24 @@
   "spent":"Cloth spent · Poison stopped"
  },
  "grate":{
+  "handoff":"Let %s lead here to split the fight without iron.",
+  "practice":"A trained Stonebreaker or Ember Mage can split the fight without iron.",
+  "cancel":"Back to the grate",
+  "lessons":{"bell_tunnel":"Read the seam","ridge_signal":"Light a signal"},
+  "seam":{
+   "class":"ward","question":"Which slab will hold the mite back?",
+   "clue":"A fitter knocks three times on the loose slab. One short note rings under your heel. Three answer near the hinge. Split the loose slab to let the hound out first. The mite follows. No iron needed.",
+   "choices":["Split the heel slab","Split by the hinge"],"correct":1,
+   "retry":"The heel slab rings solid. Follow the fitter’s three knocks.",
+   "start":"The loose slab traps the mite. Dodge the hound’s bite within 10 m of the grate.",
+   "second":"The slab cracked through. Stop the mite’s spit."},
+  "beacon":{
+   "class":"flame","question":"Where will the beacon smoke draw the mite?",
+   "clue":"The draught blows east, toward the mite’s hole. Shield the flame from the wind so the smoke finds the hole. The mite will come out first, then the hound. No iron needed.",
+   "choices":["Shield the west side","Shield the east side"],"correct":0,
+   "retry":"The smoke curls back. Shield the side the wind blows from.",
+   "start":"Smoke draws the mite out. Stop its spit within 10 m of the grate.",
+   "second":"The hound breaks through the smoke. Dodge the bite."},
   "item":"iron",
   "offer":"Two fitters knock below. Send them the long way out, or lift the grate and fight within 10 m. They’ll work the low valve for you.",
   "lift":"Lift the grate · Fight both",

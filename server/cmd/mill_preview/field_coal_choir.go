@@ -407,6 +407,9 @@ func (f *fieldSession) choirBook(book []questDef) []questDef {
 				q.Description += " " + f.hoodOffer(d.Hood.Feed)
 			}
 			q.Description += " " + d.Clue[f.choirSupply()]
+			if f.Marks["accepted:"+q.ID] == 0 && !f.done(q.ID) {
+				q.Description += " " + d.Grate.Practice
+			}
 			if f.choirSupply() == 0 && f.Marks["accepted:"+q.ID] == 0 && !f.done(q.ID) {
 				q.Description += " " + d.Lens.Lead
 			}
@@ -519,6 +522,10 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 	if f.Marks["retry:"+s.Site] > 0 && s.Retry != "" {
 		c.Question = s.Retry
 	}
+	if i == 1 && n == 1 {
+		d.Grate.card(f, c, add)
+		return c
+	}
 	if i == 4 && n == 1 && f.Marks[cartSignal] != 0 {
 		if f.Marks[cartSignal] == cartRing {
 			add("divert:ring", s.Choices[0])
@@ -540,9 +547,6 @@ func (f *fieldSession) kilnChoirCard(site fieldSite, c *councilCard, add func(st
 		}
 	}
 	switch {
-	case i == 1 && n == 1 && f.Marks[grateWave] == 0:
-		add("grate:lift", d.Grate.Lift)
-		add("grate:wedge", d.Grate.Wedge)
 	case i == 3 && n == 0:
 		add("rescue", d.Rescue.Offer)
 	case i == 0 && n == 1 && f.Marks[hoodHelp] == 0:
@@ -623,6 +627,7 @@ func (f *fieldSession) kilnChoirReply(site, verb string) {
 			f.openGrate(verb)
 			return
 		}
+		d.Grate.reading = ""
 		f.Marks[grateResult] = grateCrawl
 	case i == 1 && n == 0 && verb == "assist:feed" && f.Marks[hoodHelp] == 1:
 		f.Marks[hoodStandby] = 1

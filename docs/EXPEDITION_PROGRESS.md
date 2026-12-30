@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · Oil for water · #354
+
+Rook can now apply a level 10 class lesson at the Orchard grate. A Stonebreaker can hold the mite back with a slab. An Ember Mage can smoke it out first. Both earned solo Rooks cleared the fight and kept all five iron. The fights took 21.7 and 33.9 simulated seconds. TestValveGrate, TestValveCompanion and TestEarnedValveLessons passed including retreat and reload. The two class offers were inspected in Chrome. See docs/proofs/expedition-grate-Z254cjgL/grate.webp.
+
 ## December 29 · Route search and release checks · #354
 
 The server now checks open portals when planning a detour. BenchmarkRoadDetour averaged 0.625 ms and 2,309 allocated bytes per search in the targeted run. The straight approach in Coal Orchard did not improve at p99. This is a route planning result only. The combined build passed 16 targeted tests, four additional punt tests, make validate-data, make balance-sim, the headless native Sol reload and the Mira browser reload. Founder coverage and the earlier full suite remain in progress.
