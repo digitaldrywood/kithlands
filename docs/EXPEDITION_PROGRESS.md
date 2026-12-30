@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 29 · A western route to the Mint · #346
+
+The third oar completes a western alternative to Ren’s four jobs. [Bench or watch](proofs/expedition-west-nXhIgVeM/west.webp) changes the work available the next time through. TestFreshWestRoadMint ran from creation to level 15 and reloaded the paid Mint solo in 3,393.5 simulated seconds and as a trio in 3,525.9, with no downs. TestEarnedLanternRelay and TestRelayRoutes passed. These results establish route choice, not human pacing or difficulty. The catalog now lists 443 briefs.
+
 ## December 29 · The pay drum · #354
 
 The chewer and thief now rush the drum from separate approaches. [Six earned replays](proofs/expedition-drum-N7ywjzzd/guard.csv) included a manual healer handoff and a return to the saved Auto plan. Unattended took 604 damage and lost the tank. An active leader with Auto took 28 damage and nobody fell. The first fresh solo pilot spent supper on the lure, skipped the counter and died on the way to the kiln. Replaying that departure with 9 gold spent on provisions succeeded. The party test miscounted a drink taken after the bridge fight. It now checks actual water debits. The [four successful fresh runs](proofs/expedition-drum-N7ywjzzd/journeys.csv) took 75.1–83.8 simulated minutes. All four rope signal controls passed after loading earned saves with their trial talent rules. Verified the drum, net stations, both ferry cards and Mint return on the browser, native creation and reload headless. Full regression suite still running on the earlier snapshot.

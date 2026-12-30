@@ -188,6 +188,12 @@ func (f *fieldSession) houseBook(book []questDef) []questDef {
 			}
 			q.To, q.Objective = s.Site, s.Task
 		}
+		if q.ID == "salt_oar" && !f.done(houseRoute) && !f.done(worksEnd) {
+			q.ReadyLine += " " + f.secondToll.house.stores.Relay.Fork
+		}
+		if q.ID == houseRoute && !f.done(storeQuest) {
+			q.ReadyLine += " " + f.secondToll.house.stores.Relay.Next
+		}
 		book = append(book, q)
 	}
 	return f.storeBook(book)
@@ -242,6 +248,7 @@ func (f *fieldSession) serveSupper(site string) {
 
 func (f *fieldSession) houseCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	ordinary := f.houseOffers(site, c, add)
+	ordinary = f.relayCard(site, c, add, ordinary)
 	if !f.supperReady(site.ID) {
 		return ordinary
 	}
@@ -300,6 +307,10 @@ func (f *fieldSession) houseOffers(site fieldSite, c *councilCard, add func(stri
 }
 
 func (f *fieldSession) houseReply(site, verb string) {
+	if strings.HasPrefix(verb, "relay:") {
+		f.relayReply(site, verb)
+		return
+	}
 	if verb == "supper" {
 		f.serveSupper(site)
 		return

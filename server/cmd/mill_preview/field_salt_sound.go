@@ -184,6 +184,9 @@ func (f *fieldSession) currentSound() (int, int) {
 }
 
 func (f *fieldSession) soundCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
+	return f.relayCard(site, c, add, f.ordinarySoundCard(site, c, add))
+}
+func (f *fieldSession) ordinarySoundCard(site fieldSite, c *councilCard, add func(string, string)) *councilCard {
 	if f.pressCard(site, c, add) {
 		return c
 	}
@@ -235,6 +238,9 @@ func (f *fieldSession) soundCard(site fieldSite, c *councilCard, add func(string
 		add(fmt.Sprintf("%d:%d", n, k), label)
 	}
 	if signal {
+		if f.done(relayQuest) && f.Marks[relayCrew] == 1 {
+			c.Clue += " " + f.secondToll.house.stores.Relay.Light
+		}
 		add("signal:review", d.Cove.Signal.Offer)
 	}
 	return c
@@ -242,6 +248,10 @@ func (f *fieldSession) soundCard(site fieldSite, c *councilCard, add func(string
 
 func (f *fieldSession) soundReply(site, verb string) {
 	f.detourHost = ""
+	if strings.HasPrefix(verb, "relay:") {
+		f.relayReply(site, verb)
+		return
+	}
 	if strings.HasPrefix(verb, "press:") {
 		f.pressReply(site, verb)
 		return

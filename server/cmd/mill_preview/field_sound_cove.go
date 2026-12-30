@@ -85,7 +85,7 @@ func (f *fieldSession) checkCove() error {
 func (f *fieldSession) coveSignalAvailable() bool {
 	r := f.secondToll.sound.Cove.Signal
 	sky := f.skyReport()
-	return sky.Place == "reach" && (sky.Weather == r.Weather || f.almanac.Watches[sky.Watch].Name == r.Watch)
+	return sky.Place == "reach" && (f.done(relayQuest) && f.Marks[relayCrew] == 1 || sky.Weather == r.Weather || f.almanac.Watches[sky.Watch].Name == r.Watch)
 }
 
 func (f *fieldSession) coveSignalReply(site, verb string) {

@@ -38,6 +38,10 @@ At level 9, you can [pull the medicine sled](docs/proofs/expedition-sled-M7k61QH
 
 At level 13, finish The Other Landing and ask Maud about **Two coats on a peg**. Start at the landing the night boat missed. Bring a flax bandage or two trail rations. A cook can stretch one ration between the porters. At the [night winch](docs/proofs/expedition-skiff-lisdKwds/skiff.webp), put the recovered skiff on the second crossing or ask Dory to bring a fresh bandage to her locker each dawn. You keep your original crossing and daily share either way.
 
+## Take the western route through Saltglass
+
+Follow the night ferry and help Maud recover the skiff. Ask Dory for The third oar, then [give Ned his orders](docs/proofs/expedition-west-nXhIgVeM/west.webp). Leave him at the bench for daily relief or send him to Otta to open the daylight fight. This route can reach the Mint without taking Ren’s four jobs.
+
 ## Fit a grip at the Mint
 
 After Back pay, equip the Mint weapon and lead with its wearer. Go to the Twin sluice south of the pan. [Check the effect and price](docs/proofs/expedition-grip-SosxzcoW/grip.webp) before you pay. The permanent grip restores mana on an interrupt or a dodge while you wear the weapon. It costs one uncommitted iron ore and 180 gold. Rank 2 Blacksmithing or Enchanting brings the cost down to 90 gold. A later recut keeps the grip.

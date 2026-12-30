@@ -22,6 +22,37 @@
    "followUp":{"name":"Snap at the heels","warning":"Dodge the second bite.","windup":1.9,"radius":2,"impact":4}}
  ],
  "stores":{
+  "relay":{
+   "quest":{"id":"salt_relay","level":13,"npc":"salt_netkeeper","name":"The third oar","icon":"bag","xp":190,"gold":18,
+    "description":"Maud • Ned was counting oars when his mother asked him why a boat with two rowlocks needed three. He showed her the split in the night boat’s side. They’ve gone to the south brazier to fetch her in. Will you take the spare oar down?",
+    "benefit":"Send Ned to help Otta save both sacks in daylight, or have him bring your daily share to the Sound.",
+    "returnNote":"Check the night boat in with Linn at the Pilots’ Steps."},
+   "fork":"Stay west at level 13 for my night boat and Maud’s missing crew, or head east to help Ren feed the salt workers.",
+   "next":"Maud still needs hands at the other landing. Ask her on Chain Walk.",
+   "tasks":["Take the spare oar to the South brazier.","Fetch wick rope at the Forked wick.","Lash the spare oar at the black oar.","Defeat the Beacon moth and take the line at False light ledge.","Signal the boat from the Pilot’s mast.","Give Ned his orders at the West pilot bench."],
+   "lines":[
+    "Ned’s mother slides the spare oar across the split. “Pass the rope under here. We can tow her close in if you fetch more wick rope. Or take the short line out past the moth.”",
+    "Dory’s left two lengths of old wick to dry on the rail. Smells like the last inch of a candle.",
+    "Ned takes one end in his teeth and clambers across. “Pull when I nod. Mind your fingers.”",
+    "The moth’s gone. Ned’s line comes whistling over the ledge, a little brass bell tied to the end.",
+    "Ned’s mum can’t see the rocks from her seat. Red sends her through the family landing. White takes her past the lamps. Keep her clear of the night ferry.",
+    "Ned’s blistered both hands. He’s already asking for the next job. Send him to help Otta launch a second line in daylight and fight Dall, or have him bring your daily share here from Dory’s locker."
+   ],
+   "covered":"Tow inside · fetch rope",
+   "open":"Cross the ledge · Lv 13 fight",
+   "led":"Catch Ned’s line at False light ledge.",
+   "guard":"The Beacon moth is still circling the line. Sidestep the golden pool. You can still go back for the long rope.",
+   "back":"Take the inside tow",
+   "actions":["Gather the wick rope","Brace the split","Catch the line"],
+   "signals":["The ferry is at the lamps.","The ferry is at the family landing."],
+   "choices":["Show red","Show white"],
+   "retry":"Too close! Ned backs water. Signal the empty channel.",
+   "crews":["Otta · daylight fight","Bring my share here"],
+   "outcomes":["Ned’s waiting at the castaway box. Even in daylight you can risk the spare line for both sacks. Dall still guards the capstan.","Ned brings your share to the West pilot bench. Pick it up there or at Dory’s locker once each dawn."],
+   "depot":"Ned’s left a parcel under the bench. Take it here or at Dory’s locker. There’s one between the two each dawn.",
+   "light":"Ned’s on the spare line. You can risk both sacks even in daylight.",
+   "missed":"Otta’s already under way. Ned can bring your daily share to this bench from Dory’s locker."
+  },
   "rescue":{
    "quest":{"id":"salt_skiff","level":13,"npc":"salt_netkeeper","name":"Two coats on a peg","icon":"bag","xp":182,"gold":17,
     "description":"Maud • When I was small, Dory would count the coats on the peg before she let anybody clear the table. Two still hanging there tonight. Ned and his mother went to fetch an old skiff so the landing could have a boat of its own. They should’ve been back by supper.",

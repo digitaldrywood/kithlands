@@ -286,18 +286,23 @@ func (p *pilgrimage) winterAfterReeds(mode string, stopAtReeds, reed, vale bool)
 					p.visit("salt_camp")
 					p.campFit()
 					pilotNight(p, 4, path)
-					p.sharesRecovery()
-					pilotSaltWorks(p, false, 3)
-					if mode == "solo" {
+					if west := os.Getenv("KITHLANDS_WEST_ROAD"); west != "" {
+						pilotNight(p, 5, path)
+						pilotWestRoad(p, path, west)
+					} else {
 						p.sharesRecovery()
+						pilotSaltWorks(p, false, 3)
+						if mode == "solo" {
+							p.sharesRecovery()
+						}
+						pilotSaltSound(p, false, path, 1)
+						pilotNight(p, 5, path)
+						pilotSaltWorks(p, false, 4)
+						if mode == "solo" {
+							p.sharesRecovery()
+						}
+						pilotSaltSound(p, false, path, 3)
 					}
-					pilotSaltSound(p, false, path, 1)
-					pilotNight(p, 5, path)
-					pilotSaltWorks(p, false, 4)
-					if mode == "solo" {
-						p.sharesRecovery()
-					}
-					pilotSaltSound(p, false, path, 3)
 					if mode != "solo" && c.v.Level >= 14 {
 						switch trial := os.Getenv("KITHLANDS_PRESS"); trial {
 						case "active", "signal", baitBuy, baitPack:

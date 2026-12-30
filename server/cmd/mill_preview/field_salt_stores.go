@@ -24,6 +24,7 @@ type shoreOrder struct {
 	Flour, Water                      int
 }
 type saltStores struct {
+	Relay                                                                               lanternRelay
 	Rescue                                                                              lanternRescue
 	Quest                                                                               questDef
 	Guard, Cart, Locker                                                                 string
@@ -53,6 +54,9 @@ func (f *fieldSession) initSaltStores(dir string) error {
 	q.After, q.Event, q.Goal = houseRoute, "lanternhook:"+storeQuest, 4
 	q.To, q.Objective = d.Runs[0].Site, d.Runs[0].Task
 	if err := d.Rescue.init(*q); err != nil {
+		return err
+	}
+	if err := d.Relay.init(d.Rescue.Quest); err != nil {
 		return err
 	}
 	f.secondToll.house.stores = *d
@@ -168,6 +172,9 @@ func (f *fieldSession) storeBook(book []questDef) []questDef {
 	book = append(book, d.book(f))
 	if f.done(storeQuest) {
 		book = append(book, d.skiffBook(f))
+		if f.done(skiffQuest) {
+			book = append(book, f.relayBook())
+		}
 	}
 	return book
 }
